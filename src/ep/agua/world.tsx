@@ -3,7 +3,8 @@
 // (x -30..-6, frente de vidro) → filtro em camadas (x -2..10) → casa do cloro e tanque de contato (x 14..26) → bomba →
 // morro com a caixa d'água (x≈40, y 14..20) → cano que desce até as casas (x 54..74) → torneira gigante e o copo (x≈82).
 import React, { useMemo } from "react";
-import { Box, Cone, Cyl, G, Pipe, Sph, V3, clamp, ease, fract, lerp, rnd } from "../../toy/kit";
+import { CatmullRomCurve3, Vector3 } from "three";
+import { Box, Cone, Cyl, G, Pipe, Sph, V3, clamp, ease, fract, lerp, mat, rnd } from "../../toy/kit";
 import { Clouds, Ground, GroundPal, Puffs, Sky, Trees } from "../../toy/scenery";
 import { T } from "./cues";
 
@@ -17,7 +18,7 @@ const st = (t: number) => ({
   debris: ease(t, T.so - 0.2, T.so + 0.6),
   floc: ease(t, T.produto, T.flocos + 0.4),
   sink: ease(t, T.quieta, T.decantador),
-  sand: ease(t, T.camadas - 0.2, T.peneira),
+  sand: ease(t, T.miuda, T.camadas),
   clog: ease(t, T.filtro + 0.6, T.entope + 0.8) * (1 - ease(t, T.debaixo, T.lava + 0.8)),
   back: ease(t, T.debaixo - 0.2, T.debaixo + 0.3) * (1 - ease(t, T.lava + 0.8, T.lava + 1.4)),
   bugs: ease(t, T.parece, T.parece + 0.5) * (1 - ease(t, T.cloro + 0.3, T.fluor)),
@@ -90,17 +91,25 @@ const Decanter: React.FC<{ t: number; s: S }> = ({ t, s }) => {
   );
 };
 
-// ---------------------------------------------------------------- filtro em camadas (corte): pedra, areia, água; entope e é lavado de baixo pra cima
+// ---------------------------------------------------------------- filtro em camadas (corte): pedra, areia, carvão e água; entope e é lavado de baixo pra cima
 const Filter: React.FC<{ t: number; s: S }> = ({ t, s }) => (
   <G p={[4, 0, 0]}>
     <Box s={[12, 0.4, 10]} p={[0, 0.2, 0]} c={CONC2} />
     <Box s={[12, 7, 0.4]} p={[0, 3.5, -5]} c={CONC} /><Box s={[0.4, 7, 10]} p={[-6, 3.5, 0]} c={CONC} /><Box s={[0.4, 7, 10]} p={[6, 3.5, 0]} c={CONC} />
     <G sc={[1, Math.max(0.01, s.sand), 1]}>
       {/* pedra (cascalho) */}
-      {Array.from({ length: 40 }, (_, i) => <Sph key={i} rad={0.45} p={[-5.3 + (i % 10) * 1.18, 0.75 + Math.floor(i / 10) * 0.3, -4 + rnd(i) * 8]} c={i % 2 ? "#8a8f94" : "#6b7680"} ws={6} hs={4} o={{ flat: true }} />)}
-      {/* areia */}
-      <Box s={[11.4, 2.2, 9.4]} p={[0, 2.7, 0]} c="#e6c98e" />
-      {/* sujeira presa no alto da areia */}
+      {Array.from({ length: 40 }, (_, i) => <Sph key={i} rad={0.45} p={[-5.3 + (i % 10) * 1.18, 0.75 + Math.floor(i / 10) * 0.19, i < 20 ? 4.38 - rnd(i) * 0.5 : -4 + rnd(i) * 8]} c={i % 2 ? "#8a8f94" : "#6b7680"} ws={6} hs={4} o={{ flat: true }} />)}
+      <Box s={[11.4, 1.2, 9.4]} p={[0, 2.2, 0]} c="#e6c98e" />
+      {Array.from({ length: 28 }, (_, i) => (
+        <Sph key={i} rad={0.09 + rnd(i) * 0.05} p={[-5.4 + rnd(i + 1) * 10.8, 1.75 + rnd(i + 3) * 0.9, 4.71]}
+          c={i % 2 ? "#b99861" : "#f4dfae"} ws={5} hs={3} cast={false} />
+      ))}
+      <Box s={[11.4, 1, 9.4]} p={[0, 3.3, 0]} c="#303537" />
+      {Array.from({ length: 20 }, (_, i) => (
+        <Sph key={i} rad={0.20 + rnd(i) * 0.09} p={[-5.2 + (i % 10) * 1.12 + rnd(i) * 0.2, 3.04 + Math.floor(i / 10) * 0.46, 4.62]}
+          c={i % 2 ? "#505354" : "#222629"} ws={5} hs={4} o={{ flat: true }} cast={false} />
+      ))}
+      {/* sujeira presa no topo do leito */}
       <Box s={[11.4, 0.9 * s.clog + 0.01, 9.4]} p={[0, 3.8 + 0.45 * s.clog, 0]} c="#7a5a32" vis={s.clog > 0.02} />
     </G>
     {/* água em cima: limpa descendo; na lavagem, sobe barrenta e transborda na calha */}
@@ -108,7 +117,7 @@ const Filter: React.FC<{ t: number; s: S }> = ({ t, s }) => (
     {s.back > 0.01 ? Array.from({ length: 24 }, (_, i) => { const u = fract(t * 1.2 + rnd(i)); return <Sph key={i} rad={0.2} p={[-5 + rnd(i + 2) * 10, 0.8 + u * 5.6, -3 + rnd(i + 4) * 7]} c="#ffffff" o={{ opacity: 0.85 }} cast={false} sc={s.back} ws={6} hs={4} />; }) : null}
     {s.back > 0.01 ? [-3, 0, 3].map((x, i) => <Cone key={i} rad={0.6} h={1.4} seg={6} p={[x, 2 + fract(t * 1.4 + i * 0.3) * 3, 5.2]} c="#2fb4ff" o={{ emissive: "#2fb4ff", ei: 0.6 }} sc={s.back} cast={false} />) : null}
     <Puffs t={t} p={[6.4, 6.6, 0]} n={6} period={1.2} rise={1.5} size={0.6} c="#9a7a4a" on={s.back} drift={[2, -1, 0]} />
-    <Box s={[12, 7, 0.12]} p={[0, 3.5, 5]} c={GLASS} o={{ opacity: 0.16 }} cast={false} />
+    <Box s={[12, 7, 0.12]} p={[0, 3.5, 5]} c={GLASS} o={{ opacity: 0.16, depthWrite: false }} cast={false} />
     <Pipe a={[6.2, 1.0, 0]} b={[10, 1.0, 0]} rad={0.55} c="#9aa3a6" />
   </G>
 );
@@ -142,6 +151,11 @@ const Chlorine: React.FC<{ t: number; s: S }> = ({ t, s }) => (
 
 // ---------------------------------------------------------------- bomba, morro, caixa d'água e o cano até as casas
 export const TOWER: V3 = [40, 14, 0];
+// A tubulação transparente e a água usam o mesmo eixo até a entrada no fundo da caixa.
+const inlet = new CatmullRomCurve3([
+  new Vector3(30.3, 1.6, 0), new Vector3(33, 5.4, 0.6), new Vector3(37.9, 8.3, 1.4),
+  new Vector3(38.9, 10.1, 1.5), new Vector3(39.2, 14.8, 0.8),
+]);
 const Tower: React.FC<{ t: number; s: S }> = ({ t, s }) => {
   const lvl = s.tower;
   return (
@@ -149,16 +163,22 @@ const Tower: React.FC<{ t: number; s: S }> = ({ t, s }) => {
       <Sph rad={10} p={[40, -3, 0]} c="#6fbe40" ws={20} hs={12} />
       {/* bomba com rotor girando */}
       <G p={[29, 0, 0]}><Box s={[2.6, 2.4, 2.6]} p={[0, 1.2, 0]} c="#2f6fb0" /><G p={[0, 1.4, 1.35]} r={[0, 0, t * 8 * s.pump]}><Cyl rt={0.8} h={0.2} r={[PI / 2, 0, 0]} c="#ffd400" seg={8} /><Box s={[1.6, 0.25, 0.25]} p={[0, 0, 0.1]} c="#e0b400" /></G></G>
-      <Pipe a={[30.3, 1.6, 0]} b={[39, 8, 0]} rad={0.5} c="#9aa3a6" /><Pipe a={[39, 8, 0]} b={[40, 14.5, 0]} rad={0.5} c="#9aa3a6" />
-      {s.pump > 0.05 ? Array.from({ length: 6 }, (_, i) => { const u = fract(t * 1.2 + i / 6); return <Sph key={i} rad={0.35} p={[lerp(30.3, 40, u), lerp(1.6, 14.5, u), 0.5]} c="#7cc8ff" o={{ emissive: "#3aa0ff", ei: 0.5 }} cast={false} sc={s.pump} ws={6} hs={4} />; }) : null}
+      <mesh material={mat("#9dcde0", { opacity: 0.34, depthWrite: false })}>
+        <tubeGeometry args={[inlet, 48, 0.5, 12, false]} />
+      </mesh>
+      {s.pump > 0.05 && Array.from({ length: 6 }, (_, i) => {
+        const point = inlet.getPointAt(fract(t * 0.48 + i / 6));
+        return <Sph key={i} rad={0.27} p={[point.x, point.y, point.z]} c="#228be6"
+          o={{ emissive: "#218fe2", ei: 0.4 }} cast={false} sc={s.pump} ws={8} hs={6} />;
+      })}
       {/* caixa d'água: pernas + tanque com nível que sobe */}
       {[-1.6, 1.6].map((dx) => [-1.6, 1.6].map((dz) => <Cyl key={`${dx}${dz}`} rt={0.25} h={8} p={[40 + dx, 10.5, dz]} c="#d8dcdb" seg={6} />))}
-      <Cyl rt={3.2} h={5} p={[40, 16.9, 0]} c="#e9ecea" seg={18} o={{ opacity: 0.55 }} cast={false} />
+      <Cyl rt={3.2} h={5} p={[40, 16.9, 0]} c="#e9ecea" seg={18} o={{ opacity: 0.40, depthWrite: false }} cast={false} />
       <Cyl rt={3.0} h={Math.max(0.05, 4.6 * lvl)} p={[40, 14.6 + 2.3 * lvl, 0]} c={CLEAR} seg={18} cast={false} />
       <Cone rad={3.5} h={1.4} seg={18} p={[40, 20.1, 0]} c="#ff8a1a" />
       {/* seta do peso empurrando a água para baixo */}
       {s.houses > 0.01 && s.houses < 0.99 ? <Cone rad={0.9} h={1.8} seg={6} p={[40, 12.5 - fract(t * 1.2) * 4, 3.6]} r={[PI, 0, 0]} c="#2fb4ff" o={{ emissive: "#2fb4ff", ei: 0.6 }} cast={false} /> : null}
-      <Pipe a={[41, 13, 0]} b={[48, 4, 0]} rad={0.5} c="#9aa3a6" /><Pipe a={[48, 4, 0]} b={[56, 1, 0]} rad={0.5} c="#9aa3a6" />
+      <Pipe a={[41, 14.65, 0]} b={[48, 4, 0]} rad={0.5} c="#9aa3a6" /><Pipe a={[48, 4, 0]} b={[56, 1, 0]} rad={0.5} c="#9aa3a6" />
     </G>
   );
 };

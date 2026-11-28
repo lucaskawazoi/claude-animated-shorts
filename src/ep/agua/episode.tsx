@@ -8,10 +8,9 @@ import type { WorkerState } from "../../toy/story";
 import { COSTUMES } from "../../toy/worker";
 import { SFX, T } from "./cues";
 import { World } from "./world";
-import { EXPOSURE } from "./exposure";
 
 const [C1, C2, C3, C4, C5, C6, C7] = CUTS;
-const W3 = WINS[3], W6 = WINS[6], W10 = WINS[10];
+const W3 = WINS[3], W10 = WINS[10];
 
 const SHOTS: Shot[] = [
   { name: "gancho: a estação inteira → rio barrento", t0: 0, keys: [
@@ -23,31 +22,29 @@ const SHOTS: Shot[] = [
   { name: "água marrom no tanque → flocos", t0: C2, keys: [
     K(C2, [-22, 4, 16], [-22, 2.5, 0], 50, -3), K(W3, [-22.4, 4, 15.6], [-22, 2.6, 0], 50, -2),
     K(W3 + 0.7, [-8, 13, 25], [-20, 2, 0], 60, 5), K(T.produto, [-24, 11, 24], [-24, 2, 0], 58, -2),
-    K(T.flocos, [-34, 8, 17], [-20, 2.5, 0], 56, 3), K(C3 - 0.45, [-10, 18, 34], [-22, 9, -20], 62, -2), K(C3 - 0.05, [-10, 18.2, 34], [-22, 9, -20], 62, -2)] },
+    K(T.flocos, [-24, 7, 19], [-20, 2.5, 0], 54, 0), K(C3 - 0.05, [-20, 5, 17], [-18, 2.4, 0], 50, 0)] },
   { name: "flocos afundam → decantador → filtro", t0: C3, keys: [
-    K(C3, [-14, 1.6, 8.5], [-18, 1.2, 0], 40, 2), K(T.decantador, [-10, 6, 16], [-16, 2, 0], 52, -1),
-    K(T.z2, [-4, 8, 18], [-14, 2, 0], 56, 1), K(T.miuda, [10, 8, 18], [4, 3, 0], 54, -2),
-    K(T.camadas, [9, 6, 16], [4, 2.8, 0], 50, 1), K(T.peneira, [5.5, 3.0, 9], [4, 2.6, 0], 40, 0), K(C4 - 0.05, [5.5, 3.0, 8.9], [4, 2.6, 0], 40, 0)] },
-  { name: "filtro por cima → entope → ⏪ lavagem", t0: C4, keys: [
-    K(C4, [12, 11, 20], [4, 3, 0], 56, 1), K(T.z3, [12.3, 10.8, 19.8], [4, 3, 0], 56, 0),
-    K(T.entope, [12.5, 9, 18.5], [4, 3.2, 0], 54, 1), K(T.volta, [12.7, 9, 18.6], [4, 3.2, 0], 54, -1),
-    K(T.debaixo, [12.4, 8, 17.6], [4, 3, 0], 52, 0), K(W6, [12.4, 8, 17.5], [4, 3, 0], 52, 0),
-    K(C5 - 0.42, [12, 6, 13], [30, 4, 0], 56, 4), K(C5 - 0.02, [12, 6.1, 13], [30, 4, 0], 56, 4)] },
-  { name: "lavagem de lado → micróbios → cloro e flúor → casa longe", t0: C5, keys: [
-    K(C5, [-6, 10, 14], [4, 3, 0], 54, 2), K(T.parece, [22, 4, 12], [20, 1.6, 0], 46, -2),
+    K(C3, [-19, 4.8, 16], [-18, 2.35, 0], 50, 0), K(T.decantador, [-16, 6, 18], [-17, 2.5, 0], 52, 0),
+    K(T.z2, [-12, 8, 20], [-14, 2, 0], 55, 0), K(T.miuda, [6, 7, 22], [4, 3, 0], 55, 0),
+    K(T.camadas, [5, 4.8, 20], [4, 3, 2.5], 50, 0), K(C4 - 0.05, [5, 4.6, 19], [4, 3, 2.5], 50, 0)] },
+  { name: "filtro entope → lavagem por baixo até a areia ficar limpa", t0: C4, keys: [
+    K(C4, [5, 4.6, 19], [4, 3, 2.5], 50, 0), K(T.entope, [5, 5.2, 19], [4, 3.5, 2.5], 51, 0),
+    K(T.debaixo, [4, 4, 19], [4, 3, 2.5], 50, 0), K(T.parece - 0.05, [4, 5, 19], [4, 3.5, 2.5], 50, 0)] },
+  { name: "micróbios → cloro e flúor → casa longe", t0: T.parece, keys: [
+    K(T.parece, [22, 4, 12], [20, 1.6, 0], 46, 0),
     K(T.microbio, [17, 3.2, 8.5], [20, 1.6, 0], 42, 3), K(T.cloro, [28, 9, 11], [18, 2, -6], 54, -3),
     K(T.fluor, [30, 7, 3], [22, 2, -9], 52, 3), K(T.z4, [34, 13, 18], [20, 2, 0], 58, -3),
-    K(T.longe, [64, 22, 34], [52, 5, 0], 62, 2), K(C6 - 0.45, [50, 2.5, 18], [41, 16, -2], 60, -2), K(C6 - 0.05, [50, 2.6, 18.2], [41, 16, -2], 60, -2)] },
+    K(T.longe, [64, 22, 34], [52, 5, 0], 62, 2), K(C6 - 0.05, [34, 10, 24], [32, 5, 0], 55, 0)] },
   { name: "bomba → caixa d'água → desce", t0: C6, keys: [
-    K(C6, [25, 3.0, 6.2], [29, 1.4, 0], 40, 2), K(T.bombeia + 1.2, [28, 12, 21], [38, 10, 0], 56, -1),
-    K(T.desce, [47, 19, 18], [40, 15, 0], 52, 2), K(T.reservatorio, [55, 16, 25], [47, 8, 0], 58, -1), K(C7 - 0.05, [57, 15, 25], [49, 8, 0], 58, 0)] },
+    K(C6, [34, 10, 24], [32, 5, 0], 55, 0), K(T.bombeia + 1.2, [36, 12, 30], [35, 9, 0], 54, 0),
+    K(T.desce, [43, 17, 25], [39, 13, 0], 52, 0), K(T.reservatorio, [55, 16, 25], [47, 8, 0], 58, -1), K(C7 - 0.05, [57, 15, 25], [49, 8, 0], 58, 0)] },
   { name: "cano rachado → cloro residual → torneira e copo", t0: C7, keys: [
     K(C7, [64, 3, 17], [65, 0.8, 10], 42, 2), K(T.tiquinho, [67, 3, 17], [66, 0.8, 10], 44, -1),
     K(T.ultima, [74, 4, 18], [77, 1, 10], 46, 1), K(T.agoraSim, [72, 8, 13], [80, 4.5, 0], 52, 2),
     K(T.copo, [73, 6, 11], [80, 3, 0], 50, -1), K(W10, [73.2, 6, 10.8], [80, 3, 0], 50, 0),
     K(T.end, [73.5, 6.2, 10.4], [80, 3, 0], 50, 0)] },
 ];
-const DYN = [6.0, 0.7, 5.0, 4.0, 0.15, 0.3, 3.6, 3.8, 0.3, 0.8, 0.05];
+const DYN = [0.7, 0.7, 0.5, 0.4, 0.15, 0.2, 0.2, 0.3, 0.3, 0.5, 0.05];
 
 const S = (p: V3, yaw: number, pose: WorkerState["pose"], o: Partial<WorkerState> = {}): WorkerState => ({ p, yaw, pose, ...o });
 const WORKER: [number, WorkerState][] = [
@@ -67,7 +64,7 @@ const WORKER: [number, WorkerState][] = [
   [C4, S([11, 0, -7.4], 2.8, "present")],
   [T.entope, S([11, 0, 7.4], 0.4, "alarm")],
   [T.debaixo, S([11, 0, 7.4], 0.2, "point")],
-  [C5, S([-3, 0, 7.6], 0.4, "cheer")],
+  [C5, S([11, 0, 7.4], 0.2, "cheer")],
   [T.parece, S([17, 0, 6.6], 0.6, "think")],
   [T.cloro, S([17, 0, 6.6], 0.8, "point")],
   [T.z4, S([17, 0, 6.6], 0.6, "cheer")],
@@ -102,6 +99,6 @@ const hud: HudData = {
 };
 
 export const EP: Episode = {
-  SHOTS, DYN, WORKER, COSTUME: COSTUMES.mep, HUD: hud, World, SFX, EXPOSURE,
+  SHOTS, DYN, WORKER, COSTUME: COSTUMES.mep, HUD: hud, World, SFX, EXPOSURE: [],
   ENV: { bg: "#9fd0ff", fog: "#e6f2ff", fogNear: 150, fogFar: 560, hemiSky: "#eef6ff", hemiGround: "#7cbf4a", hemiI: 1.2, sun: "#fff3dc", sunI: 2.6 },
 };
