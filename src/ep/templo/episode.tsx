@@ -65,10 +65,14 @@ const SHOTS: Shot[] = [
     K(T.pero1, [7, 3, 10], [3, 1.5, 0], 56, 1.5), K(T.como1 - 0.05, [6, 0.4, 9], [3, -0.8, 0], 56, 0)]),
   shot("«¿cómo levantas una pirámide sobre barro?»: o mestre pensa na beira", T.como1, [
     K(T.como1, [3.2, 1.8, 11.5], [0.6, 1.0, 0], 56, 1.0), K(T.c1 - 0.15, [1.4, 0.2, 8.4], [0.5, -1.0, 0], 56, 0), K(T.clavan - 0.05, [0.4, -0.2, 9.2], [0.2, -1.5, 0], 54, 0)]),
+  // voz real (28/11): o corte C2 da régua (18,9 s) cai ANTES de «clavan» (20,1 s); o empurrão até a lama não dava corte.
+  // «Con ingenio» ganha um plano alto do terreno no C2; as estacas de lado em «clavan»; o tezontle do alto em «rellenan».
+  shot("«Con ingenio»: o terreno de lodo visto do alto, antes das estacas", C2, [
+    K(C2, [-3, 10, 9], [-2, -3.5, 0.5], 56, -1.5), K(T.clavan - 0.05, [-2.2, 9, 10], [-1.6, -3.5, 0.5], 56, 0)]),
   shot("«clavan estacas de madera»: as estacas descem a marretadas", T.clavan, [
-    K(T.clavan, [-1, 1.4, 13], [0, -1.5, 0], 54, 1.5), ...hold(C2, [2, 0.8, 13], [1, -1.8, 0], 54, 0)]),
-  shot("«rellenan con tezontle»: as pedras vermelhas enchem entre as estacas", C2, [
-    K(C2, [-3, 10, 9], [-2, -3.5, 0.5], 56, -1.5), K(T.piedra - 0.05, [3, 8, 11], [2, -3, 0.5], 56, 0)]),
+    K(T.clavan, [-1, 1.4, 13], [0, -1.5, 0], 54, 1.5), ...hold(T.rellenan, [2, 0.8, 13], [1, -1.8, 0], 54, 0)]),
+  shot("«rellenan con tezontle»: as pedras vermelhas enchem entre as estacas", T.rellenan, [
+    K(T.rellenan, [-3, 10, 9], [-2, -3.5, 0.5], 56, -1.5), K(T.piedra - 0.05, [3, 8, 11], [2, -3, 0.5], 56, 0)]),
   shot("«una piedra volcánica llena de huecos»: a pedra em close", T.piedra, [
     K(T.piedra, [STONE_P0[0] - 4, 2.6, STONE_P0[2] + 6], [STONE_P0[0], 1.9, STONE_P0[2]], 50, 1.5), K(T.casi - 0.05, [STONE_P0[0] - 2, 2.4, STONE_P0[2] + 5.4], [STONE_P0[0], 2.0, STONE_P0[2]], 48, 0)]),
   shot("«casi la mitad de pesada que el basalto»: a balança", T.casi, [

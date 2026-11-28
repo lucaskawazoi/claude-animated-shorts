@@ -47,7 +47,7 @@ export const TW = (() => {
 })();
 
 /** cortes duros extras: o início de cada plano que não é um dos 7 da régua */
-export const XCUTS = [T.ydentro, T.todas, T.tenoch, T.mexicas, T.quieren, T.sinmot, T.pero1, T.como1, T.clavan, T.piedra, T.casi, T.esta, T.pero2, T.como2, T.rellenan2,
+export const XCUTS = [T.ydentro, T.todas, T.tenoch, T.mexicas, T.quieren, T.sinmot, T.pero1, T.como1, T.clavan, T.rellenan, T.piedra, T.casi, T.esta, T.pero2, T.como2, T.rellenan2,
   T.construyen, T.cada, T.asi, T.pero3, T.como3, T.c3, T.canoa1, T.pueblos, T.estas, TW.giro, TW.nola, TW.may, TW.pueblo, T.enmenos, T.arriba, T.m1521,
   T.m1978, T.cavaban, T.toparon, T.asi2, T.manda];
 
