@@ -73,7 +73,7 @@ const pencilAt = (t: number) => {
     spin = t > T.soSegura && t < T.z1 ? t * 5 : t * 0.4;
   }
   if (t > T.gira && t < T.z2) spin = t * 7;
-  if (t > T.quebrou - 0.05) { cut = 0.25; tipX = SHOULDER - lc + 0.15; spin = 0; } // a pontinha ficou lá dentro
+  if (t > T.quebrou - 0.05) { cut = 0.25; tipX = SHOULDER - lc + 0.15 + 0.6 * ease(t, T.quebrou, T.quebrou + 0.5); spin = 0; } // a pontinha ficou lá dentro
   if (t > T.diaInteiro) { cut = 0; tipX = SHOULDER - lc; }
   return { lc, tipX, spin, wob, cut };
 };
@@ -102,18 +102,20 @@ const Block: React.FC<{ t: number }> = ({ t }) => {
       <Cyl rt={0.5} h={1.4} p={[1.3, 1.3, 0]} r={[0, 0, PI / 2]} c="#3a3f47" open o={{ opacity: 0.55 * hole, side: "double", emissive: "#ffd23f", ei: 1.4 * hiHole, depthWrite: false }} cast={false} vis={hole > 0.02} />
       <Cyl rt={0.62} h={0.06} p={[2.0, 1.3, 0]} r={[0, 0, PI / 2]} c="#ff3b30" open o={{ emissive: "#ff3b30", ei: 1.2, side: "double" }} cast={false} vis={loose > 0} />
       {/* o cone que dá a ponta (ponta para -x) */}
-      <Cone rad={0.5} h={2.0} p={[-0.4, 1.3, 0]} r={[0, 0, PI / 2]} c="#2f343b" seg={28} o={{ opacity: 0.45 * cone, side: "double", emissive: "#ff9d2e", ei: 1.5 * hiCone, depthWrite: false }} cast={false} vis={cone > 0.02} />
+      <Cone rad={0.5} h={2.0} p={[-0.4, 1.3, 0]} r={[0, 0, PI / 2]} c="#ffb347" seg={28} o={{ opacity: 0.5 * cone, side: "double", emissive: "#ff9d2e", ei: 0.35 + 1.5 * hiCone, depthWrite: false }} cast={false} vis={cone > 0.02} />
       {/* furinho no fim do cone (a ponta quebrada sai por aqui) */}
       <Cyl rt={0.12} h={0.6} p={[-1.7, 1.3, 0]} r={[0, 0, PI / 2]} c="#1b1e22" o={{ emissive: "#ffd23f", ei: 2 * hiExit }} cast={false} vis={cone > 0.5} />
       {/* a lâmina: placa de aço deitada em cima do cone (sem tapar a vista), o fio encostando de raspão na linha de cima do cone */}
-      <G p={[-0.4, 1.56 + 2.4 * (1 - bladeIn), 0]} r={[0, 0, 0.245]}>
+      <G p={[-0.4, 1.56, -2.6 * (1 - bladeIn)]} r={[0, 0, 0.245]} vis={bladeIn > 0.02}>
         <Box s={[2.1, 0.05, 1.0]} p={[0, 0, -0.5]} c="#cfd6dd" o={{ metal: 0.7, rough: 0.25 }} />
         <Box s={[2.1, 0.07, 0.07]} p={[0, 0, 0.0]} c="#ffffff" o={{ emissive: "#9fe7ff", ei: 0.4 + 2.2 * hiEdge }} cast={false} />
         <Cyl rt={0.14} h={0.08} p={[0, 0.05, -0.7]} c="#9aa3ab" seg={12} o={{ metal: 0.6 }} cast={false} />
         <Box s={[0.2, 0.02, 0.03]} p={[0, 0.1, -0.7]} c="#5b636b" cast={false} />
+        {/* a fenda: a abertura colada no fio, por onde a raspa sobe */}
+        <Box s={[2.0, 0.035, 0.16]} p={[0, 0.02, 0.11]} c="#15181c" o={{ emissive: "#ffd23f", ei: 0.2 + 2.4 * hiSlot }} cast={false} />
       </G>
       {/* a fenda ao longo da lâmina, na tampa */}
-      <Box s={[2.0, 0.03, 0.18]} p={[-0.4, 2.61, 0.12]} c="#15181c" o={{ emissive: "#ffd23f", ei: 1.8 * hiSlot }} cast={false} vis={bladeIn > 0.9} />
+
     </G>
   );
 };
@@ -151,7 +153,7 @@ const BrokenTip: React.FC<{ t: number }> = ({ t }) => {
   const x = lerp(-1.25, -2.5, out) - 0.4 * fall, y = lerp(1.3, 0.12, fall * fall);
   return (
     <G p={[x, y, 0]} r={[0, 0, PI / 2 + fall * 1.2]}>
-      <Cone rad={0.11} h={0.45} c="#2b2b30" seg={14} o={{ emissive: "#ff3b30", ei: t < T.furinho ? pulse(t, T.presa, T.furinho) : 0 }} />
+      <Cone rad={0.11} h={0.45} c="#2b2b30" seg={14} o={{ emissive: "#ff3b30", ei: t < T.furinho ? 1.6 * pulse(t, T.quebrou, T.furinho) : 0 }} />
     </G>
   );
 };
@@ -170,9 +172,9 @@ const Cutter: React.FC<{ phase: number; spin: number }> = ({ phase, spin }) => (
     <G p={[-0.1, 0.52, 0]} r={[0, 0, -0.245]}>
       <G r={[spin, 0, 0]}>
         <Cyl rt={0.26} h={2.1} r={[0, 0, PI / 2]} c="#aab3bc" seg={18} o={{ metal: 0.7, rough: 0.3 }} />
-        {Array.from({ length: 4 }, (_, h) => Array.from({ length: 10 }, (_, j) => {
-          const a = (h * PI) / 2 + j * 0.62;
-          return <Box key={`${h}${j}`} s={[0.2, 0.05, 0.07]} p={[-0.95 + j * 0.21, 0.27 * Math.cos(a), 0.27 * Math.sin(a)]} r={[a, 0, 0]} c="#e8eef3" o={{ metal: 0.6 }} cast={false} />;
+        {Array.from({ length: 3 }, (_, h) => Array.from({ length: 24 }, (_, j) => {
+          const a = (h * 2 * PI) / 3 + j * 0.42; // ponytail: 3 filetes contínuos = a espiral
+          return <Box key={`${h}${j}`} s={[0.11, 0.07, 0.13]} p={[-0.98 + j * 0.085, 0.28 * Math.cos(a), 0.28 * Math.sin(a)]} r={[a, 0, 0.5]} c="#e8eef3" o={{ metal: 0.6 }} cast={false} />;
         }))}
       </G>
     </G>
@@ -191,8 +193,8 @@ const Crank: React.FC<{ t: number }> = ({ t }) => {
         <Box s={[0.25, 2.4, 2.6]} p={[-1.9, 1.5, 0]} c="#2f5fb3" />
         {/* manivela: eixo no -x, gira em torno do eixo do lápis */}
         <G p={[-2.15, 1.3, 0]} r={[run, 0, 0]}>
-          <Box s={[0.2, 1.6, 0.25]} p={[0, 0.7, 0]} c="#2f5fb3" />
-          <Cyl rt={0.18} h={0.7} p={[-0.35, 1.45, 0]} r={[0, 0, PI / 2]} c="#ffd23f" seg={12} />
+          <Box s={[0.25, 2.0, 0.32]} p={[0, 0.9, 0]} c="#ffd23f" />
+          <Cyl rt={0.26} h={0.9} p={[-0.45, 1.85, 0]} r={[0, 0, PI / 2]} c="#ff6b2e" seg={12} />
         </G>
         {/* os dois cortadores em espiral orbitando o lápis parado */}
         <G p={[-0.2, 1.3, 0]}><Cutter phase={run * 0.5} spin={run * 2.2} /><Cutter phase={run * 0.5 + PI} spin={run * 2.2} /></G>
@@ -218,7 +220,7 @@ const Room: React.FC<{ t: number }> = ({ t }) => {
           <TextPlane lines={[["1847", "#f4f1ea", 150]]} p={[0, 0, 0]} w={12} h={4} bg="#244a36" glow={0.35} />
         </G>
         <G p={[0, 6.8, -17.2]} sc={Math.max(0.001, pk(t, T.nobre, 0.4))}>
-          <TextPlane lines={[["UM NOBRE FRANCÊS", "#ffe08a", 54]]} p={[0, 0, 0]} w={12} h={1.6} bg="#244a36" glow={0.35} />
+          <TextPlane lines={[["UM NOBRE FRANCÊS", "#ffe08a", 42]]} p={[0, 0, 0]} w={9} h={1.4} bg="#244a36" glow={0.35} />
         </G>
       </G>
       {/* lápis de cor de enfeite na carteira, para escala */}
@@ -230,7 +232,7 @@ const Room: React.FC<{ t: number }> = ({ t }) => {
 // ---------------------------------------------------------------- a fábrica de lápis (São Carlos)
 const Factory: React.FC<{ t: number }> = ({ t }) => {
   if (t < T.fabrica - 0.5 || t > T.voce - 0.2) return null;
-  const flow = ((t - T.fabrica) * 1.6) % 1, pile = ease(t, T.bilhoes, T.dez);
+  const flow = ((t - T.fabrica) * 1.6) % 1, pile = ease(t, T.fabrica + 0.4, T.bilhoes + 0.8);
   const nDez = t > T.dez ? Math.min(10, Math.floor((t - T.dez) * 7) + 1) : 0;
   return (
     <G p={FP}>
@@ -242,7 +244,7 @@ const Factory: React.FC<{ t: number }> = ({ t }) => {
       <Cyl rt={0.9} h={9} p={[9, 11, -8]} c="#b0552f" seg={12} />
       <Puffs t={t} p={[9, 15.5, -8]} n={6} period={2.4} rise={6} size={1.0} c="#eeeeee" />
       <Box s={[5, 4.2, 0.2]} p={[0, 2.1, 2.05]} c="#3a3f47" />
-      <TextPlane lines={[["SÃO CARLOS · SP", "#ffffff", 64]]} p={[0, 6.2, 2.1]} w={11} h={1.6} bg="#1f6b3a" glow={0.5} />
+      <TextPlane lines={[["SÃO CARLOS · SP", "#ffffff", 56]]} p={[0, 6.2, 2.1]} w={10} h={1.6} bg="#1f6b3a" glow={0.5} />
       {/* esteira com lápis saindo da porta */}
       <Box s={[3, 0.5, 18]} p={[0, 0.6, 11]} c="#3a3f47" />
       {Array.from({ length: 12 }, (_, k) => (
@@ -250,7 +252,7 @@ const Factory: React.FC<{ t: number }> = ({ t }) => {
       ))}
       {/* o monte de lápis crescendo */}
       <G p={[-8, 0, 14]} sc={Math.max(0.001, pile)}>
-        {Array.from({ length: 40 }, (_, k) => <G key={k} p={[(rnd(k) - 0.5) * 5, 0.3 + rnd(k + 2) * 2.2 * (1 - Math.abs(rnd(k) - 0.5) * 1.6), (rnd(k + 5) - 0.5) * 4]} r={[0, rnd(k + 1) * PI, rnd(k + 9) * 0.4]}><Cyl rt={0.25} h={2.6} r={[0, 0, PI / 2]} c={k % 5 ? "#ffc61a" : "#f28fa8"} seg={8} /></G>)}
+        {Array.from({ length: 70 }, (_, k) => <G key={k} p={[(rnd(k) - 0.5) * 5, 0.3 + rnd(k + 2) * 2.2 * (1 - Math.abs(rnd(k) - 0.5) * 1.6), (rnd(k + 5) - 0.5) * 4]} r={[0, rnd(k + 1) * PI, rnd(k + 9) * 0.4]}><Cyl rt={0.25} h={2.6} r={[0, 0, PI / 2]} c={k % 5 ? "#ffc61a" : "#f28fa8"} seg={8} /></G>)}
       </G>
       {/* dez lápis em pé, um a um, ao lado do operário */}
       {Array.from({ length: nDez }, (_, k) => (
@@ -266,7 +268,12 @@ const Factory: React.FC<{ t: number }> = ({ t }) => {
 const Ghost: React.FC<{ t: number }> = ({ t }) => {
   const k = t > T.cone && t < T.bloquinho + 0.2 ? ease(t, T.cone, T.cone + 0.4) * (1 - ease(t, T.bloquinho - 0.1, T.bloquinho + 0.2)) : 0;
   if (k <= 0) return null;
-  return <Cone rad={0.45} h={1.8} p={[4.6 - 0.9 + 0.25, 1.3, 0]} r={[0, 0, PI / 2]} c="#ff9d2e" seg={24} o={{ opacity: 0.55 * k, emissive: "#ff9d2e", ei: 0.8, depthWrite: false }} cast={false} />;
+  const g = Math.max(0.001, ease(t, T.cone, T.cone + 0.6));
+  return (
+    <G p={[4.85, 1.3, 0]} sc={[g, 1, 1]}>
+      <Cone rad={0.45} h={1.8} p={[-0.9, 0, 0]} r={[0, 0, PI / 2]} c="#ff9d2e" seg={24} o={{ opacity: 0.9 * k, emissive: "#ff9d2e", ei: 0.6 }} cast={false} />
+    </G>
+  );
 };
 
 export const World: React.FC<{ t: number }> = ({ t }) => {
