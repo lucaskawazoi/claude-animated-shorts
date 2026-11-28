@@ -67,8 +67,8 @@ const SHOTS: Shot[] = [
     K(T.como1, [3.2, 1.8, 11.5], [0.6, 1.0, 0], 56, 1.0), K(T.c1 - 0.15, [1.4, 0.2, 8.4], [0.5, -1.0, 0], 56, 0), K(T.clavan - 0.05, [0.4, -0.2, 9.2], [0.2, -1.5, 0], 54, 0)]),
   // voz real (28/11): o corte C2 da régua (18,9 s) cai ANTES de «clavan» (20,1 s); o empurrão até a lama não dava corte.
   // «Con ingenio» ganha um plano alto do terreno no C2; as estacas de lado em «clavan»; o tezontle do alto em «rellenan».
-  shot("«Con ingenio»: o terreno de lodo visto do alto, antes das estacas", C2, [
-    K(C2, [-3, 10, 9], [-2, -3.5, 0.5], 56, -1.5), K(T.clavan - 0.05, [-2.2, 9, 10], [-1.6, -3.5, 0.5], 56, 0)]),
+  shot("«Con ingenio»: a ilha no lago vista do alto, o terreno do templo (azul do lago: a régua precisa ver o corte)", C2, [
+    K(C2, [-30, 11, 40], [0, 3.4, 0], 60, 1.5), K(T.clavan - 0.05, [-24, 9, 33], [0, 2.4, 0], 58, 0)]),
   shot("«clavan estacas de madera»: as estacas descem a marretadas", T.clavan, [
     K(T.clavan, [-1, 1.4, 13], [0, -1.5, 0], 54, 1.5), ...hold(T.rellenan, [2, 0.8, 13], [1, -1.8, 0], 54, 0)]),
   shot("«rellenan con tezontle»: as pedras vermelhas enchem entre as estacas", T.rellenan, [
