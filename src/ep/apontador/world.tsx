@@ -149,11 +149,12 @@ const Jam: React.FC<{ t: number }> = ({ t }) => {
 /** a pontinha quebrada: fica presa no fim do cone e sai pelo furinho */
 const BrokenTip: React.FC<{ t: number }> = ({ t }) => {
   if (t < T.quebrou || t > T.diaInteiro) return null;
-  const out = ease(t, T.sair + 0.2, T.sair + 1.0), fall = ease(t, T.sair + 0.9, T.sair + 1.4);
-  const x = lerp(-1.25, -2.5, out) - 0.4 * fall, y = lerp(1.3, 0.12, fall * fall);
+  const out = ease(t, T.sair + 0.1, T.sair + 1.3), fall = ease(t, T.sair + 1.3, T.sair + 1.9);
+  const x = lerp(-1.2, -2.6, out) - 0.5 * fall, y = lerp(1.3, 0.2, fall * fall);
+  const glow = t < T.sair + 2.2 ? 0.9 + 0.8 * Math.max(0, Math.sin((t - T.quebrou) * 7)) : 0.3; // vermelho aceso até cair: o olho segue a pontinha
   return (
     <G p={[x, y, 0]} r={[0, 0, PI / 2 + fall * 1.2]}>
-      <Cone rad={0.11} h={0.45} c="#2b2b30" seg={14} o={{ emissive: "#ff3b30", ei: t < T.furinho ? 1.6 * pulse(t, T.quebrou, T.furinho) : 0 }} />
+      <Cone rad={0.2} h={0.6} c="#2b2b30" seg={16} o={{ emissive: "#ff3b30", ei: glow }} />
     </G>
   );
 };
