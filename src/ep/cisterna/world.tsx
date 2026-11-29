@@ -47,7 +47,7 @@ const levelAt = (t: number) => {
   if (t < T.conta) return lerp(0.18, 0.55, ease(t, T.daiPraFrente, T.z2)) - 0.05 * ease(t, T.bomba + 0.4, T.agoraSim);
   return lerp(0.5, 0.97, ease(t, T.telhado40 + 0.6, T.enchem + 1.2));
 };
-const rainOn = (t: number) => t < T.monta - 0.2 || between(t, T.folha - 0.6, T.z2 - 0.3) || between(t, T.cadaMm, T.enchem + 1.4);
+const rainOn = (t: number) => between(t, T.folha - 0.6, T.z2 - 0.3) || between(t, T.cadaMm, T.enchem + 1.4);
 /** cor da água que desce: suja na primeira chuva, limpa depois que o descarte encheu */
 const dirtyAt = (t: number) => between(t, T.lava - 0.3, T.enche + 0.6);
 
@@ -96,7 +96,7 @@ const House: React.FC<{ t: number }> = ({ t }) => {
   const a = (t0: number) => (hookOn(t) ? 1 : pk(t, t0, 0.45));
   const sRoof = a(T.monta), sCalha = a(T.calha), sCano = a(T.cano);
   const dirt = hookOn(t) ? 0 : t < T.lava ? 1 : 1 - ease(t, T.lava + 0.3, T.enche);
-  const roofGlow = pulse(t, T.telhado40, T.enchem + 0.8);
+  const roofGlow = between(t, T.telhado40, T.enchem + 0.8) ? ease(t, T.telhado40, T.telhado40 + 0.4) : 0; // ponytail: destaque fixo (o pulso piscava de cor)
   const coador = hookOn(t) ? 1 : ease(t, T.coador, T.coador + 0.4);
   return (
     <G>
@@ -106,13 +106,13 @@ const House: React.FC<{ t: number }> = ({ t }) => {
       <Box s={[1.6, 1.2, 0.1]} p={[2.4, 2.4, -2.45]} c="#3c7ad6" />
       {/* telhado de telha: a água da frente desce para a calha */}
       <G sc={[1, Math.max(0.001, sRoof), 1]}>
-        <Box s={[11, 0.25, 4.6]} p={[0, 5.1, -3.95]} r={[0.48, 0, 0]} c="#c8553a" o={{ emissive: "#4fb3ff", ei: 1.2 * roofGlow }} />
+        <Box s={[11, 0.25, 4.6]} p={[0, 5.1, -3.95]} r={[0.48, 0, 0]} c="#c8553a" o={{ emissive: "#ff9a3c", ei: 0.45 * roofGlow }} />
         <Box s={[11, 0.25, 4.6]} p={[0, 5.1, -8.05]} r={[-0.48, 0, 0]} c="#b34a31" />
         {Array.from({ length: 9 }, (_, i) => <Box key={i} s={[0.08, 0.06, 4.4]} p={[-4.8 + i * 1.2, 5.25, -3.95]} r={[0.48, 0, 0]} c="#a8432c" cast={false} />)}
         {/* sujeira do telhado (poeira, folhas, cocô de passarinho) que a primeira chuva lava */}
-        {dirt > 0.02 ? Array.from({ length: 26 }, (_, i) => {
+        {dirt > 0.02 ? Array.from({ length: 56 }, (_, i) => {
           const u = rnd(i), v = rnd(i + 11), z = -2.3 - v * 3.6, y = 4.15 + (-2.3 - z) * 0.52;
-          return <Box key={`d${i}`} s={[0.35, 0.06, 0.25].map((x) => x * dirt) as V3} p={[-5 + u * 10, y + 0.2, z]} r={[0.48, u * 3, 0]} c={["#8a6a3e", "#5f8f3a", "#f2f2ea", "#7a5a32"][i % 4]} cast={false} />;
+          return <Box key={`d${i}`} s={[0.6, 0.1, 0.42].map((x) => x * dirt * (i % 4 === 2 ? 0.8 : 1)) as V3} p={[-5 + u * 10, y + 0.2, z]} r={[0.48, u * 3, 0]} c={["#6b4a26", "#5f8f3a", "#f7f7f0", "#4a3218"][i % 4]} cast={false} />;
         }) : null}
       </G>
       {/* calha na beira do telhado */}
@@ -190,7 +190,7 @@ const Cistern: React.FC<{ t: number }> = ({ t }) => {
         {pumping ? <Flow t={t} pts={[[0, 1.25, 0.6], [0, 0.0, 0.85]]} n={6} c="#4fb3ff" speed={1.6} rad={0.09} /> : null}
       </G>
       {/* balde ao pé da bomba */}
-      <G p={[-1.0, CTOP + 0.2, 1.7]} vis={t > T.bomba - 0.2 || hookOn(t)}>
+      <G p={[-1.0, CTOP + 0.2, 1.7]} sc={Math.max(0.001, hookOn(t) ? 1 : pk(t, T.bomba, 0.4))}>
         <Cyl rt={0.4} rb={0.32} h={0.6} c="#ff6b2e" seg={14} open o={{ side: "double" }} />
         <Cyl rt={0.36} h={0.05} p={[0, -0.05 + 0.45 * ease(t, T.bomba + 0.4, T.agoraSim + 0.4), 0]} c="#4fb3ff" seg={14} cast={false} />
       </G>
@@ -204,7 +204,7 @@ const Rain: React.FC<{ t: number }> = ({ t }) => {
   return <G>{Array.from({ length: 90 }, (_, k) => { const ph = (t * 1.3 + rnd(k)) % 1; return <Box key={k} s={[0.04, 0.5, 0.04]} p={[-12 + rnd(k + 1) * 26, 14 - ph * 14, -10 + rnd(k + 2) * 18]} c="#bfe3ff" o={{ opacity: 0.7 }} cast={false} />; })}</G>;
 };
 const Water: React.FC<{ t: number }> = ({ t }) => {
-  if (!rainOn(t) && !hookOn(t)) return null;
+  if (!rainOn(t)) return null;
   const dirty = dirtyAt(t), c = dirty ? "#8a6a3e" : "#4fb3ff";
   const roof: V3[] = [[-4.5, 3.95, -1.75], [FX, 3.95, -1.75], [FX, TJ[1], -1.75], [FX, TJ[1], TJ[2]]];
   const toCistern: V3[] = [TJ, [C[0] - 1.2, TJ[1], TJ[2]], [C[0] - 1.2, CTOP + 0.2, TJ[2]], [C[0] - 1.2, CTOP - CH + 0.4 + levelAt(t) * (CH - 0.3), TJ[2]]];
@@ -214,7 +214,7 @@ const Water: React.FC<{ t: number }> = ({ t }) => {
     <G>
       <Flow t={t} pts={roof} n={14} c={c} speed={0.7} />
       {flushing ? <Flow t={t} pts={toFlush} n={5} c="#8a6a3e" speed={1.1} /> : null}
-      {!flushing && t > T.daiPraFrente - 0.2 || hookOn(t) || t > T.conta ? <Flow t={t} pts={toCistern} n={10} c="#4fb3ff" speed={0.8} /> : null}
+      {!flushing && t > T.daiPraFrente - 0.2 || t > T.conta ? <Flow t={t} pts={toCistern} n={10} c="#4fb3ff" speed={0.8} /> : null}
     </G>
   );
 };
@@ -252,19 +252,20 @@ const MeterSquare: React.FC<{ t: number }> = ({ t }) => {
         <Cyl rt={0.42} h={1.5} p={[0, 0.75, 0]} c="#bfe3ff" seg={16} o={{ opacity: 0.7 }} />
         <Cyl rt={0.18} h={0.35} p={[0, 1.65, 0]} c="#bfe3ff" seg={12} o={{ opacity: 0.7 }} />
         <Cyl rt={0.4} h={1.2} p={[0, 0.65, 0]} c="#3d9be9" seg={16} cast={false} />
-        <TextPlane lines={[["1 LITRO", "#ffffff", 70]]} p={[0, 2.25, 0.05]} w={1.6} h={0.5} bg="#1e6fd0" />
+        <TextPlane lines={[["1 LITRO", "#ffffff", 70]]} p={[0, 0.8, 0.46]} w={1.5} h={0.47} bg="#1e6fd0" />
       </G>
     </G>
   );
 };
 const FAM = { ...COSTUMES.mep };
 const Family: React.FC<{ t: number }> = ({ t }) => {
-  if (t < T.familia5 - 0.3 || t > T.governo + 0.1) return null;
-  const list = Array.from({ length: 5 }, (_, i) => ({ p: [C[0] - 4 + i * 1.6, 0, C[2] + 6.2] as V3, yaw: 0.2, pose: (i % 2 ? "present" : "cheer") as "present" | "cheer", ph: i * 0.3 }));
-  return <Crowd list={list.filter((_, i) => t > T.familia5 + i * 0.18)} t={t} c={FAM} scale={0.72} />;
+  const hook = t < T.bora - 0.05;
+  if (!hook && (t < T.familia5 - 0.3 || t > T.governo + 0.1)) return null;
+  const list = Array.from({ length: 5 }, (_, i) => ({ p: [C[0] - 2.8 + i * 1.0, 0, C[2] + 6.2] as V3, yaw: 0.2, pose: (i % 2 ? "present" : "cheer") as "present" | "cheer", ph: i * 0.3 }));
+  return <Crowd list={hook ? list : list.filter((_, i) => t > T.familia5 + i * 0.18)} t={t} c={FAM} scale={0.72} />;
 };
 const Field: React.FC<{ t: number }> = ({ t }) => {
-  if (t < T.governo - 0.4 || t > T.voce - 0.2) return null;
+  if (t < T.governo - 0.4 || t >= T.voce) return null;
   const n = Math.floor(lerp(20, 400, ease(t, T.governo, T.voce - 0.8)));
   return (
     <G p={FIELD}>
@@ -284,7 +285,7 @@ const Field: React.FC<{ t: number }> = ({ t }) => {
 };
 
 export const World: React.FC<{ t: number }> = ({ t }) => {
-  const field = t > T.governo - 0.1 && t < T.voce - 0.2;
+  const field = t > T.governo - 0.1 && t < T.voce;
   return (
     <>
       <Sky top="#2f86e8" mid="#7cc0f7" low="#f3e6c8" />

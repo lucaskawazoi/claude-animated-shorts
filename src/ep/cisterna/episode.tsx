@@ -15,17 +15,17 @@ import { SIDE, World } from "./world";
 type R = [number, V3, V3, V3, V3, number, number, number, number, string];
 const W1: V3 = [SIDE[0], 3.0, SIDE[2]];
 const ROWS: R[] = [
-  [0, [9, 5.5, 18], [6.5, 1.6, 0], [8.6, 5.4, 17.3], [6.5, 1.6, 0], 48, 46, 0, 0, "gancho: a casa e a cisterna na chuva"],
+  [0, [9, 5.5, 18], [6.5, 1.6, 0], [8.6, 5.4, 17.3], [6.5, 1.6, 0], 48, 46, 0, 0, "gancho: a casa, a família e a cisterna no seco"],
   [T.familia, [11.4, 3.4, 13], [9.6, -0.2, 0.5], [11.0, 3.4, 12.4], [9.6, -0.2, 0.5], 46, 44, 0, 0, "a água guardada lá dentro"],
   [T.bora, [6, 16, 26], [4.5, 1, -2], [5.4, 16.4, 25.2], [4.5, 1, -2], 50, 48, 0, 0, "o quintal do alto"],
-  [T.monta, [0.5, 6.4, 17.5], [0.5, 4, -4], [0.1, 6.4, 16.8], [0.5, 4, -4], 48, 46, 0, 0, "montagem: telhado, calha, cano"],
+  [T.monta, [2.2, 7.0, 21], [2.2, 3.8, -2], [1.8, 7.0, 20.3], [2.2, 3.8, -2], 48, 46, 0, 0, "montagem: telhado, calha, cano"],
   [T.cisterna, [10.6, 0.5, 12.8], [9.6, -1.0, 0.5], [10.3, 0.5, 12.2], [9.6, -1.0, 0.5], 46, 44, 0, 0, "a cisterna enterrada (vala)"],
   [T.tampa, [11.4, 6.2, 7.4], [9.8, 1.6, 0.5], [11.0, 6.2, 7.0], [9.8, 1.6, 0.5], 46, 44, 0, 0, "a tampa com cadeado"],
   [T.chefe1, [-0.4, 3.1, 11.2], W1, [-0.8, 3.1, 10.6], W1, 46, 44, 1, -1, "operário: Chefe, tem um probleminha"],
   [T.coador, [7.8, 5.6, 3.8], [5.6, 3.9, -1.75], [7.5, 5.6, 3.4], [5.6, 3.9, -1.75], 44, 42, 0, 0, "o coador na boca da calha"],
   [T.z1, [-6.6, 3.0, 10.8], W1, [-6.2, 3.0, 10.2], W1, 44, 42, -1, 1, "Resolveu? (operário)"],
   [T.poeira, [2.2, 8.2, 6.4], [0, 4.6, -3.5], [1.8, 8.2, 6.0], [0, 4.6, -3.5], 46, 44, 0, 0, "a sujeira no telhado"],
-  [T.lava, [3.4, 6.2, 9.4], [2.8, 3.8, -1.75], [3.0, 6.2, 9.0], [2.8, 3.8, -1.75], 46, 44, 0, 0, "a primeira chuva desce suja"],
+  [T.lava, [6.0, 6.4, 13], [6.6, 2.6, -0.5], [5.6, 6.4, 12.5], [6.6, 2.6, -0.5], 46, 44, 0, 0, "a primeira chuva desce suja"],
   [T.emPe, [8.4, 3.4, 7.4], [5.6, 1.8, 0.5], [8.0, 3.4, 7.0], [5.6, 1.8, 0.5], 44, 42, 0, 0, "o cano em pé do descarte"],
   [T.enche, [7.4, 2.6, 5.2], [5.6, 2.0, 0.5], [7.1, 2.7, 4.9], [5.6, 2.1, 0.5], 44, 42, 0, 0, "o descarte enche"],
   [T.bolinha, [7.2, 3.9, 4.6], [5.6, 2.7, 0.5], [7.0, 3.9, 4.3], [5.6, 2.7, 0.5], 44, 42, 0, 0, "a bolinha sobe e ajuda a fechar"],
@@ -36,9 +36,9 @@ const ROWS: R[] = [
   [T.agoraSim, [-0.8, 3.6, 12.6], [SIDE[0], 2.5, SIDE[2]], [-1.0, 3.7, 12.0], [SIDE[0], 2.5, SIDE[2]], 50, 48, 0, 0, "Agora sim: o operário comemora"],
   [T.conta, [-3.4, 5.6, 14.6], [-5.4, 1.0, 6], [-3.7, 5.7, 14.0], [-5.4, 1.0, 6], 48, 46, 0, 0, "E a conta? 1 m² × 1 mm = 1 litro"],
   [T.telhado40, [6.5, 9.5, 21], [4, 2.2, -2], [6.0, 9.7, 20.3], [4, 2.2, -2], 50, 48, 0, 0, "o telhado todo enche a cisterna"],
-  [T.familia5, [9.2, 3.6, 16.5], [8.8, 1.2, 6.2], [8.9, 3.6, 15.9], [8.8, 1.2, 6.2], 48, 46, 0, 0, "a família de cinco"],
+  [T.familia5, [8.8, 3.8, 18.8], [8.8, 1.2, 6.2], [8.6, 3.8, 18.2], [8.8, 1.2, 6.2], 48, 46, 0, 0, "a família de cinco"],
   [T.governo, [0, 70, -40], [0, 0, -120], [0, 74, -44], [0, 0, -120], 55, 53, 0, 0, "o campo de cisternas do alto"],
-  [T.voce, [-0.4, 3.1, 11.2], W1, [6, 9, 24], [4, 2, 0], 44, 54, 0, 0, "comenta aí: aponta e recua até a casa"],
+  [T.voce, [-0.4, 3.1, 11.2], W1, [1.5, 7, 22], [0, 2, 0], 44, 52, 0, 0, "comenta aí: aponta e recua até a casa"],
 ];
 const linCam = (i: number) => (t: number): CamState => {
   const r = ROWS[i], t1 = ROWS[i + 1] ? ROWS[i + 1][0] : T.end, x = Math.min(1, Math.max(0, (t - r[0]) / (t1 - r[0]))), u = 0.6 * (sstep(x) * 0.6 + 0.4 * x); // ponytail: 60% do deslocamento planejado (calma), knob único
