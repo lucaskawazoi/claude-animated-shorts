@@ -16,7 +16,7 @@ type R = [number, V3, V3, V3, V3, number, number, number, number, string];
 const W1: V3 = [SIDE[0], 3.0, SIDE[2]];
 const ROWS: R[] = [
   [0, [9, 5.5, 18], [6.5, 1.6, 0], [8.6, 5.4, 17.3], [6.5, 1.6, 0], 48, 46, 0, 0, "gancho: a casa, a família e a cisterna no seco"],
-  [T.familia, [11.4, 3.4, 13], [9.6, -0.2, 0.5], [11.0, 3.4, 12.4], [9.6, -0.2, 0.5], 46, 44, 0, 0, "a água guardada lá dentro"],
+  [T.familia, [9.2, 2.6, 14], [9.2, 0, 2], [9.2, 2.8, 13.4], [9.2, 0, 2], 48, 46, 0, 0, "a família na frente da cisterna"],
   [T.bora, [6, 16, 26], [4.5, 1, -2], [5.4, 16.4, 25.2], [4.5, 1, -2], 50, 48, 0, 0, "o quintal do alto"],
   [T.monta, [2.2, 7.0, 21], [2.2, 3.8, -2], [1.8, 7.0, 20.3], [2.2, 3.8, -2], 48, 46, 0, 0, "montagem: telhado, calha, cano"],
   [T.cisterna, [10.6, 0.5, 12.8], [9.6, -1.0, 0.5], [10.3, 0.5, 12.2], [9.6, -1.0, 0.5], 46, 44, 0, 0, "a cisterna enterrada (vala)"],
@@ -38,7 +38,7 @@ const ROWS: R[] = [
   [T.telhado40, [6.5, 9.5, 21], [4, 2.2, -2], [6.0, 9.7, 20.3], [4, 2.2, -2], 50, 48, 0, 0, "o telhado todo enche a cisterna"],
   [T.familia5, [8.8, 3.8, 18.8], [8.8, 1.2, 6.2], [8.6, 3.8, 18.2], [8.8, 1.2, 6.2], 48, 46, 0, 0, "a família de cinco"],
   [T.governo, [0, 70, -40], [0, 0, -120], [0, 74, -44], [0, 0, -120], 55, 53, 0, 0, "o campo de cisternas do alto"],
-  [T.voce, [-0.4, 3.1, 11.2], W1, [1.5, 7, 22], [0, 2, 0], 44, 52, 0, 0, "comenta aí: aponta e recua até a casa"],
+  [T.voce, [-0.4, 3.1, 11.2], W1, [-2.6, 3.4, 14.5], [-3.5, 1.5, 3.6], 44, 48, 0, 0, "comenta aí: aponta e recua até a casa"],
 ];
 const linCam = (i: number) => (t: number): CamState => {
   const r = ROWS[i], t1 = ROWS[i + 1] ? ROWS[i + 1][0] : T.end, x = Math.min(1, Math.max(0, (t - r[0]) / (t1 - r[0]))), u = 0.6 * (sstep(x) * 0.6 + 0.4 * x); // ponytail: 60% do deslocamento planejado (calma), knob único

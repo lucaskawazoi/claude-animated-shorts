@@ -21,7 +21,7 @@ const GR = { x0: C[0] - 3.4, x1: C[0] + 3.4, z0: C[2], z1: C[2] + 4.6 }; // a va
 
 const pk = (t: number, t0: number, d = 0.4) => (t < t0 ? 0 : outBack(prog(t, t0, t0 + d)));
 const pulse = (t: number, a: number, b: number) => (t > a && t < b ? 0.55 + 0.45 * Math.sin((t - a) * 7) : 0);
-const hookOn = (t: number) => t < T.monta - 0.05;
+const hookOn = (t: number) => t < T.monta; // até o corte exato: antes, 1–2 quadros mostravam a casa sem telhado
 const between = (t: number, a: number, b: number) => t > a && t < b;
 
 /** textura de texto em canvas */
@@ -96,7 +96,7 @@ const House: React.FC<{ t: number }> = ({ t }) => {
   const a = (t0: number) => (hookOn(t) ? 1 : pk(t, t0, 0.45));
   const sRoof = a(T.monta), sCalha = a(T.calha), sCano = a(T.cano);
   const dirt = hookOn(t) ? 0 : t < T.lava ? 1 : 1 - ease(t, T.lava + 0.3, T.enche);
-  const roofGlow = between(t, T.telhado40, T.enchem + 0.8) ? ease(t, T.telhado40, T.telhado40 + 0.4) : 0; // ponytail: destaque fixo (o pulso piscava de cor)
+  const roofGlow = between(t, T.telhado40, T.governo) ? ease(t, T.telhado40, T.telhado40 + 0.4) : 0; // ponytail: destaque fixo (o pulso piscava de cor)
   const coador = hookOn(t) ? 1 : ease(t, T.coador, T.coador + 0.4);
   return (
     <G>
@@ -259,9 +259,9 @@ const MeterSquare: React.FC<{ t: number }> = ({ t }) => {
 };
 const FAM = { ...COSTUMES.mep };
 const Family: React.FC<{ t: number }> = ({ t }) => {
-  const hook = t < T.bora - 0.05;
+  const hook = t > T.familia - 0.05 && t < T.bora - 0.05; // «essa família»: os 5 juntos, de frente, acima da legenda
   if (!hook && (t < T.familia5 - 0.3 || t > T.governo + 0.1)) return null;
-  const list = Array.from({ length: 5 }, (_, i) => ({ p: [C[0] - 2.8 + i * 1.0, 0, C[2] + 6.2] as V3, yaw: 0.2, pose: (i % 2 ? "present" : "cheer") as "present" | "cheer", ph: i * 0.3 }));
+  const list = Array.from({ length: 5 }, (_, i) => ({ p: (hook ? [C[0] - 0.4 + (i - 2) * 0.65, 0, C[2] + 6.2] : [C[0] - 2.8 + i * 1.0, 0, C[2] + 6.2]) as V3, yaw: 0.2, pose: (i % 2 ? "present" : "cheer") as "present" | "cheer", ph: i * 0.3 }));
   return <Crowd list={hook ? list : list.filter((_, i) => t > T.familia5 + i * 0.18)} t={t} c={FAM} scale={0.72} />;
 };
 const Field: React.FC<{ t: number }> = ({ t }) => {
