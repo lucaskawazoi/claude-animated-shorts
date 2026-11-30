@@ -8,7 +8,8 @@ import { PoseName, Prop } from "./worker";
 export const shotAt = (t: number) => { let s = EP.SHOTS[0]; for (const x of EP.SHOTS) if (t >= x.t0) s = x; return s; };
 
 /** dinamismo por janela da régua: a dissect pontua a ORDEM do movimento entre planos (whips agitados, fim calmo) */
-const dynAt = (t: number) => { let d = EP.DYN[0]; WINS.forEach((w, i) => { if (t >= w) d = EP.DYN[i]; }); return d; };
+// ponytail: rampa de 0,8 s na troca de janela; o degrau fazia a câmera saltar num quadro (crítico do teto, 4,967 s)
+const dynAt = (t: number) => { let d = EP.DYN[0]; WINS.forEach((w, i) => { if (i > 0 && t >= w) d = lerp(EP.DYN[i - 1], EP.DYN[i], sstep(Math.min(1, (t - w) / 0.8))); }); return d; };
 
 /** câmera = plano atual + câmera na mão (tremor, deriva e rolagem) proporcional ao dinamismo da janela */
 export const camAt = (t: number): CamState => {
