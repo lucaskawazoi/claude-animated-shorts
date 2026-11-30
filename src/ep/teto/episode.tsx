@@ -22,7 +22,7 @@ const ROWS: R[] = [
   [T.chegando, [0.75, 1.95, 2.9], [0.25, 2.45, 0.9], [0.72, 1.98, 2.75], [0.25, 2.45, 0.9], 42, 41, "de volta ao teto: a mancha cresce, uma gota se forma na linha do ferro, a ponta do ferro no corte escurece"],
   [T.ferrugem, [LX, 3.35, LZ + 5.2], [LX, 3.15, LZ], [LX + 0.35, 3.3, LZ + 4.5], [LX, 3.15, LZ], 42, 40, "a ferrugem cresce em volta da barra, além do anel branco (o tamanho antigo)"],
   [T.presa, [0.62, 2.25, 2.35], [0.3, 2.62, 1.2], [0.58, 2.28, 2.2], [0.3, 2.62, 1.2], 40, 39, "de volta ao teto: no corte da beira, setas saem do ferro e a casca dá um tranco"],
-  [T.basta, [MX + 0.2, 2.55, MZ + 8.5], [MX + 0.2, 2.55, MZ], [MX + 0.2, 2.5, MZ + 8.0], [MX + 0.2, 2.5, MZ], 40, 40, "a lupa: o corte grande em miniatura e a janela ampliada da borda da barra; a camada, o papel ao lado; incha e racha para baixo"],
+  [T.basta, [MX + 0.05, 2.55, MZ + 8.5], [MX + 0.05, 2.55, MZ], [MX + 0.05, 2.5, MZ + 8.0], [MX + 0.05, 2.5, MZ], 40, 40, "a lupa: o corte grande em miniatura e a janela ampliada da borda da barra; a camada, o papel ao lado; incha e racha para baixo"],
   [T.reta, [1.2, 1.0, 2.6], [0.3, 2.6, 0.2], [1.15, 1.05, 2.45], [0.3, 2.6, 0.2], 48, 47, "o teto de baixo: a rachadura reta na linha do ferro; a casca estufa e cai"],
   [T.pintar, [1.17, 1.03, 2.51], [0.3, 2.6, 0.2], [1.25, 1.15, 2.55], [0.3, 2.55, 0.3], 47.4, 47, "o rolo pinta por cima; a tinta estufa de novo e racha"],
   [T.certo, [LX + 0.25, 3.15, LZ + 5.0], [LX + 0.1, 3.05, LZ], [LX + 0.2, 3.2, LZ + 4.1], [LX + 0.15, 3.15, LZ], 40, 34, "o conserto no corte grande: a casca solta sai, a ferrugem some, o paquímetro fecha na barra"],

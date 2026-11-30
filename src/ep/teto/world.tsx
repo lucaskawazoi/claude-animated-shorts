@@ -125,13 +125,13 @@ const Bathroom: React.FC<{ t: number }> = ({ t }) => {
       {inW(t, T.pintar, T.certo) ? <Box s={[W, HC, L]} p={[X0, 0.05 + HC / 2, ZA + L / 2]} r={[0, 0.05, 0]} c={CONC} /> : null}
       {/* tinta: faixa branca lisa que o rolo deixa no teto, e o rolo */}
       {pnt > 0 ? <Quad w={W + 0.5} h={L * pnt} p={[X0, CY - 0.006, ZA + (L * pnt) / 2]} r={[PI / 2, 0, 0]} c="#dcd8cc" o={{ rough: 1 }} /> : null}
-      {inW(t, T.pintar, T.esconde + 0.5) ? (
-        <G p={[X0, CY - 0.07 - 0.7 * (1 - ease(t, T.pintar, T.pintar + 0.3)), ZA + L * pnt]}>{/* o rolo sobe até o teto, não aparece pronto */}
+      {inW(t, T.pintar, T.esconde + 0.62) ? (() => { const out = ease(t, T.esconde + 0.25, T.esconde + 0.6); return (
+        <G p={[X0 - 1.9 * out, CY - 0.07 - 0.7 * (1 - ease(t, T.pintar, T.pintar + 0.3)), ZA + L * pnt]}>{/* o rolo sobe até o teto e, depois de «esconde», sai do quadro deslizando (não some) */}
           <Cyl rt={0.065} h={0.5} r={[0, 0, PI / 2]} c="#f6f4ee" />
           <Box s={[0.03, 0.03, 0.12]} p={[0.27, -0.03, 0]} c="#e0262b" />
           <Box s={[0.03, 1.1, 0.03]} p={[0.27, -0.6, 0.22]} r={[-0.4, 0, 0]} c="#e0262b" />
         </G>
-      ) : null}
+      ); })() : null}
       {/* gota que pinga da mancha (gancho e volta) */}
       {inW(t, 0, T.dentro) || inW(t, T.proxima, 999) ? (() => {
         const u = ((t + 0.4) % 1.4) / 1.4;
@@ -149,7 +149,7 @@ const front = (t: number) => (t < T.ar ? Y0 : lerp(Y0, YB - R0 * 0.2, ease(t, T.
 const rustAt = (t: number) => {
   // o plano abre com o filete que a ponta do ferro já mostrava; cresce a partir de «ocupa». c final 0,24: o aço perde ~13% do
   // raio, folga que se vê no celular quando o paquímetro mede (a 1ª leitura do crítico achou 3%, invisível)
-  const c = 0.1 * ease(t, T.enferruja, T.ferrugem) + 0.14 * ease(t, T.ocupa, T.comeu + 0.1);
+  const c = 0.12 * ease(t, T.enferruja, T.ferrugem) + 0.12 * ease(t, T.ocupa, T.comeu + 0.1);
   const ratio = lerp(2, 6, ease(t, T.duas + 0.1, T.comeu));
   return { c, rc: R0 * Math.sqrt(1 - c), ro: R0 * Math.sqrt(1 - c + ratio * c) };
 };
@@ -179,14 +179,14 @@ const Lab: React.FC<{ t: number }> = ({ t }) => {
       {/* a barra (ponta no corte): aço que afina, ferrugem em volta, anel branco do tamanho antigo */}
       {rOut > rc + 0.003 && t >= T.enferruja ? <Cyl rt={rOut} h={BD + 0.03} p={[X, YB, Z]} r={[PI / 2, 0, 0]} c={RUST_L} seg={48} o={{ rough: 1 }} /> : null}
       <Cyl rt={rc} h={BD + 0.06} p={[X, YB, Z]} r={[PI / 2, 0, 0]} c={STEEL} seg={48} o={STEEL_O} />
-      {t >= T.ferrugem ? <mesh position={[X, YB, FZ + 0.05]} material={mat("#ffffff", { emissive: "#ffffff", ei: 0.6 })}><torusGeometry args={[R0, 0.014, 6, 64]} /></mesh> : null}
+      {t >= T.duas || t >= T.certo - 0.3 ? <mesh position={[X, YB, FZ + 0.05]} material={mat("#ffffff", { emissive: "#ffffff", ei: 0.6 })}><torusGeometry args={[R0, 0.014, 6, 64]} /></mesh> : null}{/* o anel do tamanho antigo entra em «duas»: antes, ele cobria o filete de ferrugem e a barra parecia limpa */}
       {/* proteção: aura azul em volta da barra enquanto o concreto em volta está rosado */}
       {inW(t, T.dentro, T.chegando + 0.4) ? <mesh position={[X, YB, FZ + 0.03]} material={mat("#7cc8ff", { emissive: "#7cc8ff", ei: 0.7, opacity: q(0.75 * (1 - ease(t, T.chegando - 0.3, T.chegando + 0.3))) })}><torusGeometry args={[R0 + 0.07, 0.035, 6, 48]} /></mesh> : null}
       {/* ar entrando por baixo (branco) e, depois de «quando chega», umidade (azul) */}
       {dots ? Array.from({ length: 16 }, (_, i) => {
         const u = (t * 0.45 + rnd(i)) % 1, x = X - 1.35 + 2.7 * rnd(i + 3), y = Y0 - 0.8 + u * (Math.max(front(t), Y0) - Y0 + 0.8);
         const wet = t > T.chegando + 0.2 && i % 2 === 0;
-        return <Sph key={i} rad={wet ? 0.06 : 0.045} p={[x, y, FZ + 0.06]} c={wet ? "#4fa3e0" : "#ffffff"} o={{ opacity: q(0.9 * Math.sin(PI * u)) }} cast={false} />;
+        return <Sph key={i} rad={wet ? 0.06 : 0.045} p={[x, y, FZ + 0.06]} c={wet ? "#4fa3e0" : "#ffffff"} o={{ opacity: q(0.9 * Math.sin(PI * u) * ease(t, T.ar, T.ar + 0.5)) }} cast={false} />;
       }) : null}
       {/* o que o ferro perdeu: a faixa entre o aço limpo e o anel branco, acesa em «quanto» */}
       {lost > 0 ? <mesh position={[X, YB, FZ + 0.034]} material={mat("#ff7a4d", { emissive: "#ff7a4d", ei: q(0.35 + 0.25 * Math.sin(t * 8)), opacity: q(lost) })}><ringGeometry args={[rc, R0, 64]} /></mesh> : null}
@@ -213,7 +213,7 @@ const Mag: React.FC<{ t: number }> = ({ t }) => {
   const [X, , Z] = MAG, hL = 0.12, E = 2.45, WL = X - 1.4, WR = X + 0.7, WT = 3.05, WB = 1.5; // camada, borda do aço, janela
   const k = ease(t, T.camada, T.camada + 0.5), sw = ease(t, T.rachar, T.rachar + 0.5), hR = hL * lerp(1, 3, sw); // incha 3× (entre 2 e 6)
   const cr = ease(t, T.rachar + 0.3, T.rachar + 0.8), gap = 0.06 * ease(t, T.rachar + 0.5, T.rachar + 0.9), dn = hR - hL; // o concreto desce o que a ferrugem inchou
-  const pIn = ease(t, T.papel, T.papel + 0.5), mx = X - 0.35, my = 4.0, mr = 0.26; // miniatura: centro e raio da barra
+  const pIn = ease(t, T.papel, T.papel + 0.5), mx = X - 0.35, my = 3.9, mr = 0.26; // miniatura: centro e raio da barra
   const F = Z + 0.3; // plano da moldura e das linhas
   return (
     <>
