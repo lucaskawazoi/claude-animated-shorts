@@ -33,9 +33,9 @@ const SHOTS: Shot[] = [
   shot("«entre ellas teje una cerca de ramas» (corte da régua): de cima, a cerca trançada peça por peça", C1, [Kc(B, C1, [-2.0, 5.6, 8.8], [0, 1.5, -0.9], 48, -1.2), Kc(B, T.adentro - 0.05, [-1.4, 5.2, 8.2], [0, 1.5, -0.9], 46, 0)]),
   shot("«Adentro echa lodo… plantas del agua. La cerca lo aguanta»: a seção, camadas e setas", T.adentro, [Kc(C, T.adentro, [0, 3.4, 19.5], [0, 2.4, 0], 44, 1), Kc(C, C2 - 0.05, [0.4, 3.4, 18.0], [0, 2.4, 0], 42, 0)]),
   shot("«Capa sobre capa… hasta que la tierra sale del agua» (corte da régua): perto, a terra rompe a superfície", C2, [Kc(C, C2, [0.9, 3.3, 8.6], [-0.2, 3.0, 0.8], 34, -3), Kc(C, T.pero - 0.05, [0.5, 3.4, 8.0], [-0.1, 3.1, 0.8], 31, 0)]),
-  shot("«Pero el agua se come las orillas»: de cima, as ondas mordem a borda", T.pero, [Kc(D, T.pero, [-1.6, 10.4, 14.5], [2.0, 0.4, 0], 46, 1.2), Kc(D, C3 - 0.05, [-0.8, 9.6, 13.5], [2.1, 0.4, 0], 44, 0)]),
+  shot("«Pero el agua se come las orillas»: de cima, as ondas mordem a borda", T.pero, [Kc(D, T.pero, [-1.6, 10.4, 14.5], [2.0, 0.4, 0], 46, 1.2), Kc(D, C3 - 0.05, [-1.1, 9.6, 13.5], [1.6, 0.4, 0], 44, 0)]),
   shot("«¿Cómo se queda en su lugar?» (corte da régua): ele pensa, o «?» sobre a cabeça", C3, [Kc(D, C3, [3.6, 3.6, 11.0], [-0.9, 3.3, 0.3], 40, -1.2), Kc(D, T.arb - 0.05, [3.2, 3.5, 10.2], [-0.9, 3.3, 0.3], 38, 0)]),
-  shot("«Con árboles»: rente ao chão, a fila de árvores nasce", T.arb, [Kc(D, T.arb, [-11.5, 1.8, 3.4], [1.6, 3.0, 2.6], 54, 1.2), Kc(D, T.plantan - 0.05, [-10.2, 1.9, 3.4], [1.6, 3.2, 2.6], 52, 0)]),
+  shot("«Con árboles»: rente ao chão, a fila de árvores nasce", T.arb, [Kc(D, T.arb, [-11.5, 1.8, 2.9], [1.6, 3.0, 2.1], 54, 1.2), Kc(D, T.plantan - 0.05, [-10.2, 1.9, 2.9], [1.6, 3.2, 2.1], 52, 0)]),
   shot("«plantan árboles altos, en fila»: de cima, a fila nos dois lados, AHUEJOTE", T.plantan, [Kc(D, T.plantan, [10.5, 9.0, 14.0], [0, 2.8, 0], 48, -1), Kc(D, T.raices - 0.05, [9.5, 8.4, 13.0], [0, 2.8, 0], 46, 0)]),
   shot("«Sus raíces bajan, se enredan y sujetan la tierra»: a seção com as árvores e as raízes", T.raices, [Kc(C, T.raices, [0, 4.2, 18], [0, 4.2, 0], 46, 1), Kc(C, C4 - 0.05, [0, 3.8, 15.5], [0, 3.4, 0], 44, 0)]),
   shot("«la tierra» (corte da régua): a chinampa firme, com as árvores, carimbo ¡CON INGENIO!", C4, [Kc(D, C4, [-5.8, 3.4, 9.8], [0, 2.4, 0], 42, -1.2), Kc(D, T.mant - 0.05, [-4.2, 3.2, 8.6], [0, 2.4, 0], 40, 0)]),
@@ -145,7 +145,7 @@ const Question: React.FC<{ t: number }> = ({ t }) => {
 /** o título do livro, na página */
 const BookTitle: React.FC<{ t: number }> = ({ t }) => {
   const a = T.jardines - 0.25, b = T.sujetas - 0.05, k = win(t, a, b, 0.15); if (k <= 0) return null;
-  const g = ease(t, T.freeze, T.freeze + 0.12), [x, y] = proj(t, add(H, [2.4, 0.65, -2.2]));
+  const g = ease(t, T.freeze, T.freeze + 0.12), [px, y] = proj(t, add(H, [2.4, 0.65, -2.2])), x = Math.min(715, Math.max(365, px)); // ponytail: título (≈660 px) sempre inteiro no quadro
   return <div style={{ position: "absolute", left: x - 450, width: 900, top: y - 60, display: "flex", justifyContent: "center", opacity: k, transform: `rotate(-2deg) scale(${pop(t, a, 0.3)})` }}><span style={{ fontFamily: FONT, fontSize: 68, lineHeight: 1, color: g > 0.5 ? "#4a4a4a" : "#4a2e12", textAlign: "center", whiteSpace: "nowrap" }}>JARDINES FLOTANTES</span></div>;
 };
 /** o «?» sobre a cabeça dele: texto grande do painel (billboard), acompanha a câmera */

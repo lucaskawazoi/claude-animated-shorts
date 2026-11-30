@@ -535,7 +535,7 @@ const Book: React.FC<{ t: number }> = ({ t }) => {
       {/* a página da direita: título (DOM) e o desenho de uma ilha boiando, em sépia */}
       {open > 0.95 ? (
         <G p={[2.4, 0.62, 0]}>
-          <Box s={[3.6, 0.02, 0.1]} p={[0, 0, -2.5]} c={gc("#7a5a30")} cast={false} /><Box s={[3.6, 0.02, 0.1]} p={[0, 0, -1.6]} c={gc("#7a5a30")} cast={false} />
+          <Box s={[3.6, 0.02, 0.1]} p={[0, 0, -1.6]} c={gc("#7a5a30")} cast={false} />
           <Cyl rt={1.05} rb={1.25} h={0.18} p={[0, 0.1, 0.55 + 0.04 * Math.sin(tf * 2)]} c={gc("#9a7a40")} seg={14} sc={[1, 1, 0.7]} />
           <Cyl rt={0.95} rb={1.0} h={0.05} p={[0, 0.22, 0.55]} c={gc("#7fa060")} seg={14} sc={[1, 1, 0.7]} cast={false} />
           {[[-0.5, 0.3], [0.1, 0.6], [0.55, 0.35]].map((q, i) => <G key={i} p={[q[0], 0.25, 0.4 + q[1] * 0.2]}><Cone rad={0.2} h={0.5} seg={5} p={[0, 0.3, 0]} c={gc("#4f8a3a")} cast={false} /></G>)}
