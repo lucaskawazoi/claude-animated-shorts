@@ -9,7 +9,7 @@ import { FONT, HudData, count, pop, stroke, win } from "../../toy/hud";
 import { V3, ease, lerp, prog } from "../../toy/kit";
 import type { WorkerState } from "../../toy/story";
 import { C1, C2, C3, C4, C5, C6, C7, SFX, T } from "./cues";
-import { CAM0, FIELD, FZ, FZ_CAM, LAST_T, DT, ST, World } from "./world";
+import { CAM0, FIELD, FZ, FZ_CAM, FZ_END, LAST_T, DT, ST, World } from "./world";
 import { EXPOSURE } from "./exposure";
 
 // DYN[0] e DYN[10] = 0: nenhuma câmera na mão no quadro zero nem no último plano (a emenda precisa de câmera EXATA)
@@ -27,10 +27,15 @@ const Kc = (st: V3, t: number, pos: V3, look: V3, fov = 46, roll = 0) => K(t, ad
 /** a câmera do quadro zero e do último plano: UMA constante, sem tremor */
 const FZC: CamState = { pos: add(FIELD, FZ_CAM.pos), look: add(FIELD, FZ_CAM.look), fov: FZ_CAM.fov, roll: 0 };
 const SHOTS: Shot[] = [
-  { name: "quadro zero: o camponês come a papa, a colher a meio caminho, olhos em espiral", t0: 0, keys: [], fn: () => FZC },
+  { name: "quadro zero: colher na boca; a câmera fecha no rosto em ≈0,5 s (só na B); o último plano usa FZC exato", t0: 0, keys: [], fn: (t: number) => {
+    if (FZ !== "B") return FZC;
+    const u = ease(t, 0.1, 0.6), m = (a: V3, b: V3): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+    return { pos: m(FZC.pos, add(FIELD, FZ_END.pos)), look: m(FZC.look, add(FIELD, FZ_END.look)), fov: lerp(FZC.fov, FZ_END.fov, u), roll: 0 };
+  } },
   shot("«y México lo come todos los días»: corte seco para a cozinheira comendo um taco", T.mexico, [K(T.mexico, [-4.6, 2.9, 4.8], [-0.4, 2.0, -1.1], 34, 0), K(T.grano - 0.05, [-4.1, 2.8, 4.3], [-0.4, 2.0, -1.1], 30, 0)]),
-  shot("«Es el mismo grano»: o mesmo grão amarelo em duas mãos", T.grano, [Kc(ST.A, T.grano, [0, 3.4, 13.4], [0, 2.1, 0], 46, 1), Kc(ST.A, C1 - 0.05, [0, 3.2, 12.2], [0, 2.1, 0], 44, 0)]),
-  shot("«vivían de maíz… polenta mañana y noche» (corte da régua): a tigela, sol e lua", C1, [Kc(ST.P, C1, [0.8, 4.4, 13.5], [0, 4.2, 0], 52, -1), Kc(ST.P, T.enferm - 0.05, [0.4, 4.2, 12.2], [0, 4.2, 0], 50, 0)]),
+  shot("«Es el mismo grano»: o mesmo grão amarelo em duas mãos", T.grano, [Kc(ST.A, T.grano, [0, 3.4, 13.4], [0, 2.1, 0], 46, 1), Kc(ST.A, T.pero - 0.05, [0, 3.2, 12.2], [0, 2.1, 0], 44, 0)]),
+  shot("«Pero en Europa»: desliza para o lado europeu (mão de camponês com a espiga)", T.pero, [Kc(ST.A, T.pero, [-0.6, 3.0, 9.0], [-1.6, 2.2, 0], 44, -1.2), Kc(ST.A, C1 - 0.05, [-1.4, 2.9, 7.6], [-2.0, 2.2, 0], 42, 0)]),
+  shot("«vivían de maíz… polenta mañana y noche» (corte da régua): a tigela, sol e lua", C1, [Kc(ST.P, C1, [0.8, 3.3, 9.6], [0, 2.8, 0], 52, -1), Kc(ST.P, T.enferm - 0.05, [0.4, 3.2, 8.6], [0, 2.8, 0], 50, 0)]),
   shot("«y enfermaban… se les quemaba la piel, perdían la razón, y morían»: o camponês de perto, as barras caindo, ele cai", T.enferm,
     [Kc(FIELD, T.enferm, [1.8, 3.2, 6.4], [0.2, 2.4, 0.3], 42, -1), Kc(FIELD, T.morian - 0.1, [1.6, 3.0, 6.0], [0.2, 2.4, 0.3], 40, 0), Kc(FIELD, T.morian + 0.55, [2.4, 4.2, 6.8], [0, 0.8, -0.8], 46, 0)]),
   shot("«Solo en Italia, unos cien mil enfermos» (corte da régua): a plateia de doentes, o contador", C2, [Kc(ST.Q, C2, [0, 4.2, 13], [0, 2.0, -0.5], 48, 1.2), Kc(ST.Q, T.medicos - 0.05, [0, 3.8, 11.6], [0, 2.0, -0.5], 46, 0)]),
@@ -38,13 +43,13 @@ const SHOTS: Shot[] = [
   shot("«Luego, a una infección»: o germe", T.infec - 0.1, [Kc(ST.D, T.infec - 0.1, [2.0, 4.4, 10.8], [0, 3.2, 0], 48, 1), Kc(ST.D, C3 - 0.05, [1.4, 4.2, 10.0], [0, 3.2, 0], 46, 0)]),
   shot("«nadie pudo probar la causa» (corte da régua): os médicos com «?»", C3, [Kc(ST.D, C3, [0, 3.0, 12.4], [0, 2.8, 0], 50, -1.2), Kc(ST.D, T.mientras - 0.05, [0, 3.2, 11.4], [0, 2.8, 0], 48, 0)]),
   shot("«Mientras tanto, en México… casi nadie enfermaba»: a família à mesa, barras cheias", T.mientras, [Kc(ST.F, T.mientras, [0, 3.4, 11.0], [0, 2.0, 0], 46, 1), Kc(ST.F, T.casi2 - 0.05, [0.2, 3.2, 10.2], [0, 2.0, 0], 45, 0)]),
-  shot("«¿Por qué?»: de perto, a cozinheira e a avó", T.casi2, [Kc(ST.F, T.casi2, [0, 3.6, 9.4], [0, 2.1, -0.2], 46, -1.2), Kc(ST.F, T.paso - 0.05, [0, 3.4, 8.6], [0, 2.1, -0.2], 45, 0)]),
+  shot("«¿Por qué?»: de perto, a cozinheira e a avó", T.casi2, [Kc(ST.F, T.casi2, [-0.9, 2.9, 6.4], [-0.9, 2.0, -0.4], 40, -1.2), Kc(ST.F, T.paso - 0.05, [-0.5, 2.8, 5.8], [-0.7, 2.0, -0.4], 38, 0)]),
   shot("«Por un paso de la receta»: o cartão de receita (fundo verde)", T.paso, [Kc(ST.Z, T.paso, [0, 3.0, 10], [0, 2.0, 0], 46, 1), Kc(ST.Z, T.europa - 0.05, [0, 3.0, 9.4], [0, 2.0, 0], 45, 0)]),
-  shot("«que Europa nunca copió»: o passo do meio apagado ✖ (fundo azul)", T.europa, [Kc(ST.Z, T.europa, [0, 3.2, 10.4], [0, 2.0, 0], 48, -1.2), Kc(ST.Z, C4 - 0.05, [0, 3.2, 9.8], [0, 2.0, 0], 46, 0)]),
-  shot("«antes de moler el maíz» (corte da régua): fechado na mão, a pedra cai na panela, a água amarela", C4, [K(C4, CAM0.pos, CAM0.look, CAM0.fov, 0), K(T.noche2 - 0.05, [0, 3.6, 3.5], [0, 1.95, -0.3], 41, 0)]),
+  shot("«que Europa nunca copió»: o passo do meio apagado ✖ (fundo azul)", T.europa, [Kc(ST.Z, T.europa, [0, 3.2, 10.4], [0, 2.0, 0], 48, -1.2), Kc(ST.Z, T.copio - 0.05, [0, 3.2, 9.8], [0, 2.0, 0], 46, 0)]),
+  shot("«antes de moler el maíz» (corte da régua, depois de «copió»): fechado na mão, a pedra cai na panela, a água amarela", T.copio, [K(T.copio, CAM0.pos, CAM0.look, CAM0.fov, 0), K(T.noche2 - 0.05, [0, 3.6, 3.5], [0, 1.95, -0.3], 41, 0)]),
   shot("«toda la noche en agua con cal»: a panela de noite, a lua cruza, «CAL»", T.noche2, [Kc(ST.C, T.noche2, [3.0, 3.0, 8.4], [0, 3.2, 0], 60, 1.2), Kc(ST.C, T.parece - 0.05, [2.0, 3.4, 7.8], [0, 3.6, 0], 60, 0)]),
   shot("«Parece poca cosa… una vitamina»: o grão e a pedra pequena", T.parece, [Kc(ST.J, T.parece, [0, 3.4, 12], [0, 2.0, 0.6], 46, -1), Kc(ST.J, C5 - 0.05, [0, 3.2, 11], [0, 2.0, 0.6], 46, 0)]),
-  shot("«encerrada… el cuerpo no puede sacarla» (corte da régua): o cadeado fecha, o corpo puxa ✖", C5, [Kc(ST.J, C5, [3.0, 5.0, 8.4], [-0.4, 2.4, 1.0], 48, 1.2), Kc(ST.J, T.lacal - 0.05, [2.4, 4.4, 8.0], [-0.4, 2.4, 1.0], 46, 0)]),
+  shot("«encerrada… el cuerpo no puede sacarla» (corte da régua): o cadeado fecha, o corpo puxa ✖", C5, [Kc(ST.J, C5, [2.6, 4.6, 9.0], [-0.7, 2.4, 1.0], 50, 1.2), Kc(ST.J, T.lacal - 0.05, [2.0, 4.2, 8.6], [-0.7, 2.4, 1.0], 48, 0)]),
   shot("«La cal la libera»: a cal toca, o cadeado abre, selo e carimbo", T.lacal, [Kc(ST.J, T.lacal, [-0.6, 3.6, 10.2], [0, 2.6, 1.0], 44, -1.2), Kc(ST.J, T.sincal - 0.05, [-0.2, 3.4, 9.2], [0, 2.6, 1.0], 42, 0)]),
   shot("«Sin cal, la vitamina se queda encerrada»: a mó europeia, o cadeado continua fechado", T.sincal, [Kc(ST.K, T.sincal, [3.6, 6.0, 14], [3.0, 1.4, 0.8], 52, -1.5), Kc(ST.K, T.quien - 0.05, [3.6, 5.2, 13], [3.2, 1.6, 0.8], 50, 0)]),
   shot("«Y quien vive casi solo de maíz, enferma»: o camponês doente", T.quien, [Kc(FIELD, T.quien, [1.6, 3.2, 6.6], [0.2, 2.3, 0.3], 42, 1.2), Kc(FIELD, T.mejor - 0.05, [1.4, 3.0, 6.0], [0.2, 2.3, 0.3], 40, 0)]),
@@ -83,10 +88,10 @@ const FrameZero: React.FC<{ t: number }> = ({ t }) => {
   const v = t >= T.poreso ? 1 : 1 - ease(t, 0.05, 1.05), col = v > 0.5 ? "#5cff7a" : v > 0.25 ? "#ffd400" : "#ff3b30";
   return (
     <div style={{ position: "absolute", left: 0, width: 1080, top: FZ === "B" ? 1385 : 1190, display: "flex", justifyContent: "center", opacity: k }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 22, padding: "10px 36px 14px", borderRadius: 60, background: "#15202bf0", border: "6px solid #ffffff44", boxShadow: "0 10px 0 #00000066" }}>
-        <span style={{ fontFamily: FONT, fontSize: 70, color: "#fff", lineHeight: 1, ...stroke(9, "#101820") }}>MENTE</span>
-        <div style={{ width: 430, height: 54, borderRadius: 30, background: "#0a1118", border: "5px solid #ffffff55", overflow: "hidden" }}><div style={{ width: `${Math.max(0.0, v) * 100}%`, height: "100%", background: col }} /></div>
-        <span style={{ fontFamily: FONT, fontSize: 84, color: col, lineHeight: 1, width: 190, textAlign: "left", ...stroke(10, "#101820") }}>{Math.round(v * 100)}%</span>
+      <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "10px 30px 14px", borderRadius: 60, background: "#15202bf0", border: "6px solid #ffffff44", boxShadow: "0 10px 0 #00000066" }}>
+        <span style={{ fontFamily: FONT, fontSize: 60, color: "#fff", lineHeight: 1, ...stroke(8, "#101820") }}>MENTE</span>
+        <div style={{ width: 330, height: 54, borderRadius: 30, background: "#0a1118", border: "5px solid #ffffff55", overflow: "hidden" }}><div style={{ width: `${Math.max(0.0, v) * 100}%`, height: "100%", background: col }} /></div>
+        <span style={{ fontFamily: FONT, fontSize: 70, color: col, lineHeight: 1, width: 150, textAlign: "left", ...stroke(10, "#101820") }}>{Math.round(v * 100)}%</span>
       </div>
     </div>
   );
@@ -121,7 +126,7 @@ const Bars: React.FC<{ t: number }> = ({ t }) => {
       </div>
     </div>
   );
-  return <div style={{ position: "absolute", inset: 0, opacity: k }}>{bar("PIEL", v(T.piel), 470)}{bar("MENTE", v(T.razon), 560)}</div>;
+  return <div style={{ position: "absolute", inset: 0, opacity: k, transform: mode === "full" && t >= T.casi2 ? `scale(${1 + 0.05 * Math.abs(Math.sin((t - T.casi2) * 7))})` : undefined, transformOrigin: "50% 15%" }}>{bar("PIEL", v(T.piel), 470)}{bar("MENTE", v(T.razon), 560)}</div>;
 };
 /** o contador dos cem mil («SOLO EN ITALIA» em cima; sobe depressa e FICA em 100.000) e o dos 3.000 anos */
 const Counters: React.FC<{ t: number }> = ({ t }) => {
@@ -133,12 +138,12 @@ const Counters: React.FC<{ t: number }> = ({ t }) => {
     </div>
   );
   const k1 = win(t, T.solo, T.medicos - 0.05, 0.2), k2 = win(t, T.mas - 0.05, T.poreso - 0.05, 0.2);
-  return <>{k1 > 0 ? big(count(t, T.cien - 0.1, T.cien + 0.5, 0, 100000), "ENFERMOS", k1, 260, "#ff5a40", "SOLO EN ITALIA") : null}{k2 > 0 ? big(count(t, T.mas, T.tres + 0.3, 0, 3000).replace(/^(\d)(\d{3})$/, "$1.$2"), "AÑOS", k2, 440, "#ffd400") : null}</>;
+  return <>{k1 > 0 ? big(t >= T.cien - 0.05 ? count(t, T.cien - 0.05, T.cien + 0.5, 0, 100000) : "", t >= T.cien - 0.05 ? "ENFERMOS" : "", k1, 260, "#ff5a40", "SOLO EN ITALIA") : null}{k2 > 0 ? big(count(t, T.mas, T.tres + 0.3, 0, 3000).replace(/^(\d)(\d{3})$/, "$1.$2"), "AÑOS", k2, 440, "#ffd400") : null}</>;
 };
 /** o cartão de receita de jogo: [MAÍZ] → [AGUA + CAL, toda la noche] → [MOLER]; na linha da Europa o passo do meio apaga com ✖ e o milho vai direto à mó */
 const Recipe: React.FC<{ t: number }> = ({ t }) => {
-  const k = win(t, T.paso - 0.05, C4 - 0.02, 0.15); if (k <= 0) return null;
-  const eu = t >= T.europa, grey = eu ? ease(t, T.europa + 0.05, T.europa + 0.4) : 0, xs = t >= T.nunca ? pop(t, T.nunca, 0.25) : 0;
+  const k = t >= T.copio ? 0 : Math.min(1, (t - (T.paso - 0.05)) / 0.15); if (k <= 0) return null;
+  const eu = t >= T.europa, grey = eu ? ease(t, T.europa, T.europa + 0.25) : 0, xs = t >= T.europa + 0.2 ? pop(t, T.europa + 0.2, 0.25) : 0;
   const step = (a: number, txt: string, sub: string, y: number, dim: number, col: string) => {
     const s = pop(t, a, 0.28); if (s <= 0) return null;
     return (
@@ -151,7 +156,7 @@ const Recipe: React.FC<{ t: number }> = ({ t }) => {
   const arrow = (y: number, o: number) => <svg style={{ position: "absolute", left: 480, top: y }} width="120" height="90" viewBox="0 0 120 90" opacity={o}><path d="M60 6 L60 56 M30 40 L60 76 L90 40" stroke="#14202b" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round" fill="none" /><path d="M60 6 L60 56 M30 40 L60 76 L90 40" stroke="#ffd400" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>;
   return (
     <div style={{ position: "absolute", inset: 0, opacity: k }}>
-      <div style={{ position: "absolute", left: 0, width: 1080, top: 250, textAlign: "center", fontFamily: FONT, fontSize: 70, color: "#fff", ...stroke(10, "#101820") }}>RECETA</div>
+      <div style={{ position: "absolute", left: 0, width: 1080, top: 250, textAlign: "center", fontFamily: FONT, fontSize: 70, color: eu ? "#ff8a7a" : "#ffe066", ...stroke(10, "#101820") }}>{eu ? "RECETA DE EUROPA" : "RECETA DE MÉXICO"}</div>
       {step(T.paso, "MAÍZ", "", 380, 0, "#f2c230")}
       {arrow(580, 1 - grey)}
       {step(T.receta, "AGUA + CAL", "toda la noche", 680, grey, "#9fd8f4")}
@@ -180,8 +185,8 @@ const VitSeal: React.FC<{ t: number }> = ({ t }) => {
 };
 /** o rótulo «B3» sobre o frasco do laboratório */
 const B3: React.FC<{ t: number }> = ({ t }) => {
-  const k = win(t, T.vit2, T.tu - 0.05, 0.2); if (k <= 0) return null;
-  return <div style={{ position: "absolute", left: 0, width: 1080, top: 790, display: "flex", justifyContent: "center", opacity: k, transform: `scale(${pop(t, T.vit2, 0.3)}) rotate(-3deg)` }}><span style={{ fontFamily: FONT, fontSize: 190, color: "#1a3a5a", lineHeight: 1, ...stroke(10, "#ffffff") }}>B3</span></div>;
+  const k = win(t, T.ciencia - 0.05, T.tu + 0.05, 0.05); if (k <= 0) return null;
+  return <div style={{ position: "absolute", left: 0, width: 1080, top: 790, display: "flex", justifyContent: "center", opacity: k, transform: `scale(${pop(t, T.ciencia, 0.3)}) rotate(-3deg)` }}><span style={{ fontFamily: FONT, fontSize: 190, color: "#1a3a5a", lineHeight: 1, ...stroke(10, "#ffffff") }}>B3</span></div>;
 };
 /** «CAL» exatamente na palavra «cal», grande, com ≥1,2 s de plateau */
 const CalTitle: React.FC<{ t: number }> = ({ t }) => {
@@ -196,15 +201,17 @@ const Extras: React.FC<{ t: number }> = ({ t }) => <><Hook t={t} /><FrameZero t=
 
 const hud: HudData = {
   pills: [
+    { a: T.norte - 0.1, b: T.enferm - 0.05, label: "", value: () => "NORTE DE ITALIA", tone: "gold", y: 300 },
     { a: T.m1937, b: T.tu - 0.1, label: "VITAMINA B3 ·", value: () => "1937", tone: "green", y: 440 },
     { a: T.proteg + 0.2, b: T.ciencia - 0.05, label: "+", value: () => "VITAMINA B3", tone: "green", y: 330 },
   ],
   titles: [],
   alerts: [],
   rewinds: [],
-  crosses: [[T.sacarla + 0.25, T.lacal - 0.1], [T.encerr2 + 0.5, T.quien], [T.rompe + 0.35, T.querian - 0.05]],
+  crosses: [[T.sacarla + 0.25, T.lacal - 0.1], [T.encerr2 + 0.1, T.quien + 0.05], [T.rompe + 0.05, T.querian - 0.02]],
   stamps: [],
-  capOff: [-1, T.dias + 0.15],
+  capOff: [-1, T.grano],
+  capBig: [T.poreso, 1215, 124],
   reward: { a: T.end + 5, len: 0, top: "", big: () => "", sub: "" },
   Extra: Extras,
 };

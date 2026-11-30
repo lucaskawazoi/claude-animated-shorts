@@ -15,7 +15,7 @@ export const win = (t: number, a: number, b: number, fade = 0.2) => clamp(Math.m
 export type Pill = { a: number; b: number; label: string; value?: (t: number) => string; y?: number; tone?: "dark" | "red" | "green" | "gold" };
 export type Title = { a: number; text: string; len?: number };
 export type Reward = { a: number; len: number; top: string; big: (t: number) => string; sub: string; stars?: boolean };
-export type HudData = { pills: Pill[]; titles: Title[]; alerts: number[]; rewinds: number[]; crosses: [number, number][]; stamps: [number, number, string?, boolean?][]; reward: Reward; Extra?: React.FC<{ t: number }>; capOff?: [number, number] };
+export type HudData = { pills: Pill[]; titles: Title[]; alerts: number[]; rewinds: number[]; crosses: [number, number][]; stamps: [number, number, string?, boolean?][]; reward: Reward; Extra?: React.FC<{ t: number }>; capOff?: [number, number]; capBig?: [number, number, number] };
 
 /** contador que sobe de a até b entre t0 e t1, com separador de milhar em espanhol */
 export const count = (t: number, t0: number, t1: number, a: number, b: number, dec = 0) => {
@@ -108,6 +108,7 @@ const RewardEl: React.FC<{ t: number; r: Reward }> = ({ t, r }) => {
 };
 
 const Caption: React.FC<{ t: number }> = ({ t }) => {
+  const big = EP.HUD.capBig && t >= EP.HUD.capBig[0] ? EP.HUD.capBig : null; // [a partir de (s), topo (px), corpo (px)]
   let i = -1;
   for (let k = 0; k < words.length; k++) if (t >= words[k].start - 0.04) i = k; else break;
   if (i < 0) return null;
@@ -115,8 +116,8 @@ const Caption: React.FC<{ t: number }> = ({ t }) => {
   if (t > hold) return null;
   const txt = w.text.replace(/[.,!?;:¿¡]/g, "").toUpperCase(), s = lerp(1.18, 1, prog(t, w.start - 0.04, w.start + 0.1));
   return (
-    <div style={{ position: "absolute", left: 0, width: W, top: 1325, display: "flex", justifyContent: "center", transform: `scale(${s})` }}>
-      <span style={{ fontFamily: FONT, fontSize: 84, color: "#fff", ...stroke(11, "#101820") }}>{txt}</span>
+    <div style={{ position: "absolute", left: 0, width: W, top: big ? big[1] : 1325, display: "flex", justifyContent: "center", transform: `scale(${s})` }}>
+      <span style={{ fontFamily: FONT, fontSize: big ? big[2] : 84, color: "#fff", ...stroke(11, "#101820") }}>{txt}</span>
     </div>
   );
 };

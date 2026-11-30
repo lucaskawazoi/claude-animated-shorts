@@ -140,10 +140,12 @@ export const FIELD: V3 = [0, 0, -170];
 export const FZ: "A" | "B" | "C" = "B";
 const FZ_CAMS = {
   A: { pos: [0.1, 2.3, 5.5] as V3, look: [-0.35, 2.0, 0.3] as V3, fov: 38 },
-  B: { pos: [0.1, 2.4, 4.8] as V3, look: [-0.35, 2.25, 0.3] as V3, fov: 38 },
+  B: { pos: [0.5, 2.4, 4.8] as V3, look: [0.1, 2.25, 0.3] as V3, fov: 38 },
   C: { pos: [-0.3, 0.5, 3.6] as V3, look: [-0.1, 1.75, 0.3] as V3, fov: 56 },
 };
 export const FZ_CAM = FZ_CAMS[FZ];
+/** fim da aproximação do 1º segundo (só na B): rosto vermelho de espiral centrado, ≥55% da largura */
+export const FZ_END = { pos: [-0.75, 2.3, 3.6] as V3, look: [-0.25, 2.15, 0.25] as V3, fov: 36 };
 export const FZ_YAW = -0.75;
 export const PEAS_SICK = "#d4563c";
 const EAT_P = 1.1, EAT_X0 = 0.68; // no quadro zero a colher está a meio caminho da boca (subindo); o último quadro é um quadro ANTES
@@ -184,9 +186,9 @@ const EuropeBack: React.FC = () => (
   <G>
     <Box s={[6.4, 4.6, 4]} p={[-3.4, 2.3, -9]} c="#b9b2a2" /><Cone rad={5.0} h={2.6} seg={4} p={[-3.4, 5.9, -9]} r={[0, PI / 4, 0]} sc={[1.15, 1, 0.8]} c="#b0402a" o={{ flat: true }} />
     <Box s={[1.2, 2.2, 0.2]} p={[-3.4, 1.1, -6.95]} c="#4a2e1a" cast={false} /><Box s={[1.0, 1.0, 0.2]} p={[-5.4, 2.8, -6.95]} c="#2a3a4a" cast={false} /><Box s={[1.0, 1.0, 0.2]} p={[-1.6, 2.8, -6.95]} c="#2a3a4a" cast={false} />
-    <Box s={[1.6, 3.0, 1.6]} p={[1.1, 1.5, -5]} c="#d2cbb8" /><Cone rad={1.35} h={1.5} seg={4} p={[1.1, 3.75, -5]} r={[0, PI / 4, 0]} c="#8a2f22" o={{ flat: true }} />
-    <Box s={[0.7, 1.0, 0.2]} p={[1.1, 2.4, -4.15]} c="#2a2a30" cast={false} /><Sph rad={0.2} p={[1.1, 2.2, -4.2]} c="#d4a63a" o={{ emissive: "#d4a63a", ei: 0.4 }} ws={8} hs={6} cast={false} />
-    <Box s={[0.12, 0.8, 0.12]} p={[1.1, 4.9, -5]} c="#3a2a1a" cast={false} /><Box s={[0.46, 0.12, 0.12]} p={[1.1, 5.05, -5]} c="#3a2a1a" cast={false} />
+    <Box s={[1.5, 1.9, 1.5]} p={[1.6, 0.95, -3.5]} c="#d2cbb8" /><Cone rad={1.2} h={0.95} seg={4} p={[1.6, 2.35, -3.5]} r={[0, PI / 4, 0]} c="#b0402a" o={{ flat: true }} />
+    <Box s={[0.6, 0.8, 0.2]} p={[1.6, 1.2, -2.7]} c="#2a2a30" cast={false} /><Sph rad={0.2} p={[1.6, 1.1, -2.65]} c="#d4a63a" o={{ emissive: "#d4a63a", ei: 0.4 }} ws={8} hs={6} cast={false} />
+    <Box s={[0.14, 0.75, 0.14]} p={[1.6, 3.1, -3.5]} c="#2a1a0a" cast={false} /><Box s={[0.5, 0.14, 0.14]} p={[1.6, 3.25, -3.5]} c="#2a1a0a" cast={false} />
   </G>
 );
 const Field: React.FC<{ t: number }> = ({ t }) => {
@@ -208,7 +210,7 @@ const Field: React.FC<{ t: number }> = ({ t }) => {
       <G p={[0, 0.35 * fall, 0]} r={[-PI / 2 * fall, 0, 0]}>
         <Worker p={[0, 0, 0]} yaw={FZ_YAW + 0.04 * Math.sin(tl * 2)} pose={pose} t={tl} scale={1.25} c={PEAS(skin)} mustache prop="spoon" dizzy={mind > 0.04 ? 3.5 * mind : 0} />
       </G>
-      {e7 ? <G p={[0.8, 3.4, -0.2]} sc={popK(t, T.quien, 0.3) * 0.55}><Kernel sc={0.5} peel={1} /><Padlock p={[0, 0, 0.55]} open={0} sc={0.7} /></G> : null}
+      {e7 ? <G p={[1.0, 2.35, 0.1]} sc={popK(t, T.quien, 0.3) * 0.5}><Kernel sc={0.5} peel={1} /><Padlock p={[0, 0, 0.55]} open={0} sc={0.7} /></G> : null}
       <G vis={fall < 0.3}>
         <Cyl rt={0.42} rb={0.48} h={BOWL_P[1]} p={[BOWL_P[0], BOWL_P[1] / 2, BOWL_P[2]]} c="#7a4a2a" seg={9} />
         <Bowl p={BOWL_P} />
@@ -321,10 +323,11 @@ const StationP: React.FC<{ t: number }> = ({ t }) => {
     <G p={ST_P}>
       <Box s={[90, 50, 0.5]} p={[0, 14, -9]} c={bg} o={{ rough: 1 }} cast={false} recv={false} />
       <Stage p={[0, 0, 0]} c="#9a6a3a" />
-      <Box s={[10, 0.5, 5]} p={[0, 1.3, 0]} c="#7a4a2a" /><Box s={[0.5, 1.3, 0.5]} p={[-4.4, 0.65, 1.8]} c="#5a3a20" /><Box s={[0.5, 1.3, 0.5]} p={[4.4, 0.65, 1.8]} c="#5a3a20" />
-      <Cyl rt={2.3} rb={1.4} h={1.5} p={[0, 2.3, 0]} c="#b8602f" seg={16} /><Cyl rt={2.05} h={0.1} p={[0, 3.05, 0]} c="#f2c230" o={{ emissive: "#f2c230", ei: 0.4 }} seg={16} cast={false} />
-      <Sph rad={1.6} p={[0, 3.1, 0]} sc={[1, 0.5, 1]} c="#ffd84a" o={{ emissive: "#f2c230", ei: 0.3 }} ws={12} hs={8} />
-      <Puffs t={t} p={[0, 4.0, 0]} n={5} period={1.4} rise={1.8} size={0.5} c="#ffffff" drift={[0.2, 0, 0]} />
+      <Box s={[10, 0.4, 3.6]} p={[0, 0.8, 0.9]} c="#7a4a2a" /><Box s={[0.5, 0.8, 0.5]} p={[-4.4, 0.4, 1.8]} c="#5a3a20" /><Box s={[0.5, 0.8, 0.5]} p={[4.4, 0.4, 1.8]} c="#5a3a20" />
+      <Cyl rt={1.5} rb={0.95} h={1.0} p={[0, 1.55, 0.9]} c="#b8602f" seg={16} /><Cyl rt={1.35} h={0.1} p={[0, 2.05, 0.9]} c="#f2c230" o={{ emissive: "#f2c230", ei: 0.4 }} seg={16} cast={false} />
+      <Sph rad={1.1} p={[0, 2.1, 0.9]} sc={[1, 0.5, 1]} c="#ffd84a" o={{ emissive: "#f2c230", ei: 0.3 }} ws={12} hs={8} />
+      {[[-2.0, -0.2, 0, 1.45, PEAS("#e0aa82")], [0, -0.9, 0.7, 1.35, { ...PEAS("#e0aa82"), hat: "none" as const, female: true, hair: "#3a2a1a", bun: true, top: "#7a6a8a" }], [2.0, -0.2, 1.4, 1.2, PEAS("#d9a07a")]].map(([x, z, ph, sc, cs], i) => <Worker key={i} p={[x as number, 0, z as number]} yaw={(x as number) * -0.1} pose={{ ...eatPose(t + (ph as number), { P: 1.0, x0: 0.2, wob: 0, lmin: 0.3 }), l: poseOf("idle", 0).l }} t={t} scale={sc as number} c={cs as Costume} prop="spoon" />)}
+      <Puffs t={t} p={[0, 3.0, 0.9]} n={5} period={1.4} rise={1.8} size={0.5} c="#ffffff" drift={[0.2, 0, 0]} />
       <G p={[-2.3, 6.6, -3]} sc={Math.max(sunK, 0.001)} r={[0, 0, t * 0.6]}>
         <Sph rad={1.2} c="#ffd400" o={{ emissive: "#ffb800", ei: 1.0 }} cast={false} />
         {Array.from({ length: 8 }, (_, i) => <G key={i} r={[0, 0, (i / 8) * 2 * PI]}><Cone rad={0.26} h={0.8} seg={4} p={[0, 1.7, 0]} c="#ffd400" o={{ emissive: "#ffb800", ei: 1.0 }} cast={false} /></G>)}
@@ -396,7 +399,7 @@ const StationF: React.FC<{ t: number }> = ({ t }) => {
 };
 const Tort2: React.FC<{ t: number }> = ({ t }) => {
   // tortilha sem cal: dobra e quebra ✖; com cal: dobra inteira
-  const f1 = ease(t, T.sincal2, T.rompe + 0.15) * 0.95, c1 = ease(t, T.rompe + 0.1, T.rompe + 0.4), brk = ease(t, T.rompe + 0.25, T.rompe + 1.1);
+  const f1 = ease(t, T.sincal2, T.rompe - 0.1) * 0.95, c1 = ease(t, T.rompe - 0.2, T.rompe + 0.05), brk = ease(t, T.rompe, T.rompe + 0.7);
   const f2 = ease(t, T.querian + 0.15, T.querian + 1.0) * 1.2;
   return t < T.querian - 0.05 ? <G p={[0, 1.2, 0]}><Tortilla fold={f1} crack={c1} col="#e6d7a8" split={brk} /></G> : <G p={[0, 1.2, 0]}><Tortilla fold={f2} crack={0} col="#f0d070" /></G>;
 };
@@ -420,15 +423,17 @@ const StationC: React.FC<{ t: number }> = ({ t }) => (
 /** o grão com a vitamina presa: cadeado, o corpo puxa ✖, a cal abre */
 const StationJ: React.FC<{ t: number }> = ({ t }) => {
   const bg = t < C5 ? "#1f7a6a" : t < T.lacal - 0.05 ? "#b8581c" : "#4a1a78";
-  const padK = popK(t, T.encerr - 0.08, 0.25), open = ease(t, T.libera, T.libera + 0.5), cal = ease(t, T.lacal, T.libera), wk = popK(t, T.cuerpo - 0.1, 0.3);
+  const padK = popK(t, T.encerr - 0.08, 0.25), open = ease(t, T.libera, T.libera + 0.5), cal = ease(t, T.lacal, T.libera);
   return (
     <G p={ST_J}>
       <Back c={bg} />
       <Stage p={[0, 0, 0]} c="#c9a35a" />
       <Kernel p={[t < C5 ? -1.4 : 0, 2.2, 0]} sc={t < C5 ? 0.9 : 1.35} peel={1} r={[0, 0.3 * Math.sin(t * 1.3), 0]} soft={open * 0.4} />
       {t < C5 ? <G p={[1.7, 0.8 + 0.1 * Math.sin(t * 4), 1.2]}><Sph rad={0.55} c={STONE_COL} o={{ emissive: "#ffffff", ei: 0.35, flat: true }} ws={7} hs={5} sc={[1, 0.82, 0.9]} /></G> : null}
-      {padK > 0.01 ? <Padlock p={[0, 2.2, 1.5]} open={open} sc={padK * 1.4} /> : null}
-      {t >= T.cuerpo - 0.1 && t < T.lacal - 0.05 ? <Worker p={[-2.3, 0, 1.8]} yaw={0.7} pose={poseOf("pull", t)} t={t} scale={1.0 * wk} c={PEAS(PEAS_SICK)} /> : null}
+      {padK > 0.01 ? <Padlock p={[0, 1.7, 1.5]} open={open} sc={padK * 1.25} /> : null}
+      {t >= T.cuerpo - 0.3 && t < T.lacal - 0.05 ? (
+        <Worker p={[-1.7 - 0.2 * Math.abs(Math.sin((t - T.cuerpo) * 9)), 0, 0.8]} yaw={1.0} pose={{ ...poseOf("pull", t), l: { rx: -2.3, rz: 0.15, el: 0 }, r: { rx: -2.3, rz: -0.15, el: 0 }, lean: 0.25 + 0.15 * Math.sin((t - T.cuerpo) * 9) }} t={t} scale={1.7 * popK(t, T.cuerpo - 0.3, 0.3)} c={PEAS(PEAS_SICK)} />
+      ) : null}
       {t >= T.lacal - 0.05 ? <G p={[-3.4 + 2.6 * cal, 4.6 - 1.6 * cal, 1.0]}><Sph rad={0.55} c={STONE_COL} o={{ emissive: "#ffffff", ei: 0.35, flat: true }} ws={7} hs={5} sc={[1, 0.82, 0.9]} /></G> : null}
       {open > 0.05 ? <Stars3 t={t} a={T.libera + 0.1} p={[0, 3.8, 1.5]} /> : null}
     </G>
@@ -531,7 +536,7 @@ const NightBits: React.FC<{ t: number }> = ({ t }) => {
 const Kitchen: React.FC<{ t: number }> = ({ t }) => {
   const tl = t - T.antes;                                     // 0 = o instante em que ela solta a pedra (a queda vem de «antes de moler»)
   const bite1 = t >= T.mexico - 0.05 && t < T.grano - 0.05, bite2 = t >= T.frijoles - 0.12 && t < T.ciencia;
-  const stoneShot = t >= C4 - 0.05 && t < T.noche2, wide = t >= T.paso - 0.1 && t < C4, shrug = t >= T.mejor - 0.1 && t < C6, abu = t >= T.tu - 0.12 && t < T.suya0 + 0.1;
+  const stoneShot = t >= T.copio - 0.05 && t < T.noche2, wide = t >= T.paso - 0.1 && t < T.copio, shrug = t >= T.mejor - 0.1 && t < C6, abu = t >= T.tu - 0.12 && t < T.suya0 + 0.1;
   const wk = ease(tl, 0.2, 1.5), rip = stoneShot ? tl - 0.27 : -1;
   const pose: Pose = bite1 ? eatPose(t - T.mexico, { P: 1.5, x0: 0.3, bowl: false, wob: 0, lmin: 0.68 }) : bite2 ? eatPose(t - T.frijoles, { P: 1.7, x0: 0.2, bowl: false, wob: 0, lmin: 0.6 })
     : poseOf(stoneShot ? COOK_POSE : wide || shrug ? "present" : abu ? "scoop" : "idle", t);
@@ -542,7 +547,7 @@ const Kitchen: React.FC<{ t: number }> = ({ t }) => {
       <Pot t={t} wk={wk} rip={rip} />
       {stoneShot ? <LimeStone tl={Math.max(tl, -0.1)} /> : null}
       <Worker p={COOK_P} yaw={0} pose={biting ? { ...pose, l: poseOf("idle", 0).l } : pose} t={t} scale={1.25} c={abu ? ABUELA : COOK} prop={biting ? "taco" : "none"} />
-      {shrug ? <QMark t={t} p={[COOK_P[0], 3.6, COOK_P[2]]} a={T.sabian - 0.1} s={1.5} /> : null}
+      {shrug ? <QMark t={t} p={[COOK_P[0], 3.15, COOK_P[2]]} a={T.sabian - 0.1} s={1.1} /> : null}
       {abu ? <Puffs t={t} p={[0, 1.7, 0]} n={7} period={1.7} rise={1.9} size={0.34} c="#ffffff" drift={[0.25, 0, 0]} /> : null}
     </G>
   );
@@ -567,7 +572,7 @@ export const World: React.FC<{ t: number }> = ({ t }) => (
     {on(t, C6, T.frijoles) ? <StationE t={t} /> : null}
     {on(t, T.ciencia, T.tu) ? <StationN t={t} /> : null}
     {on(t, T.suya0, T.poreso) ? <StationR t={t} /> : null}
-    {on(t, T.paso, C4) ? <StationZ t={t} /> : null}
+    {on(t, T.paso, T.copio) ? <StationZ t={t} /> : null}
   </>
 );
 export { C1, C2, C3, C4, C5, C6, C7 };
