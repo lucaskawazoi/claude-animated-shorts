@@ -18,7 +18,7 @@ const ROWS: R[] = [
   [0, HOOK[0], HOOK[1], [0.95, 1.92, 3.45], [0.0, 2.4, 0.4], 44, 43, "gancho: o banheiro, o teto estufado, a casca pendurada, o ferro gordo de ferrugem no corte"],
   [T.dentro, [LX, 3.05, LZ + 8.6], [LX, 3.1, LZ], [LX, 3.1, LZ + 7.9], [LX, 3.1, LZ], 44, 44, "corte grande entre dois tocos de azulejo: a barra limpa no concreto rosado, a aura azul"],
   [T.ar, [LX + 0.5, 1.9, LZ + 8.0], [LX, 2.75, LZ], [LX - 0.4, 2.15, LZ + 7.5], [LX, 2.85, LZ], 46, 45, "o ar entra por baixo; o cinza sobe e chega na barra; umidade; a barra começa a enferrujar"],
-  [T.chegando, [0.9, 1.85, 3.0], [0.15, 2.45, 0.5], [0.86, 1.88, 2.85], [0.15, 2.45, 0.5], 42, 41, "de volta ao teto: a mancha cresce, uma gota se forma na linha do ferro, a ponta do ferro no corte escurece"],
+  [T.chegando, [0.75, 1.95, 2.9], [0.25, 2.45, 0.9], [0.72, 1.98, 2.75], [0.25, 2.45, 0.9], 42, 41, "de volta ao teto: a mancha cresce, uma gota se forma na linha do ferro, a ponta do ferro no corte escurece"],
   [T.ferrugem, [LX, 3.35, LZ + 5.2], [LX, 3.15, LZ], [LX + 0.35, 3.3, LZ + 4.5], [LX, 3.15, LZ], 42, 40, "a ferrugem cresce em volta da barra, além do anel branco (o tamanho antigo)"],
   [T.presa, [0.62, 2.25, 2.35], [0.3, 2.62, 1.2], [0.58, 2.28, 2.2], [0.3, 2.62, 1.2], 40, 39, "de volta ao teto: no corte da beira, setas saem do ferro e a casca dá um tranco"],
   [T.basta, [MX + 0.55, 2.3, MZ + 8.5], [MX + 0.55, 1.95, MZ], [MX + 0.55, 2.25, MZ + 8.0], [MX + 0.55, 1.95, MZ], 40, 40, "a lupa: a camada do aço que vira ferrugem, a folha de papel ao lado, o concreto racha"],
