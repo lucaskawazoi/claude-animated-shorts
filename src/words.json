@@ -1,1 +1,890 @@
-[{"text": "Na", "start": 0.0, "end": 0.122}, {"text": "sua", "start": 0.166, "end": 0.343}, {"text": "rua", "start": 0.376, "end": 0.674}, {"text": "deve", "start": 0.851, "end": 1.05}, {"text": "ter", "start": 1.084, "end": 1.183}, {"text": "uma", "start": 1.216, "end": 1.316}, {"text": "casa", "start": 1.36, "end": 1.581}, {"text": "assim.", "start": 1.603, "end": 2.001}, {"text": "Ferro", "start": 2.322, "end": 2.532}, {"text": "pra", "start": 2.566, "end": 2.676}, {"text": "fora", "start": 2.753, "end": 2.996}, {"text": "da", "start": 3.03, "end": 3.096}, {"text": "laje,", "start": 3.151, "end": 3.528}, {"text": "enferrujando", "start": 3.593, "end": 4.169}, {"text": "na", "start": 4.202, "end": 4.279}, {"text": "chuva.", "start": 4.334, "end": 4.766}, {"text": "Ele", "start": 4.965, "end": 5.142}, {"text": "não", "start": 5.174, "end": 5.263}, {"text": "foi", "start": 5.296, "end": 5.407}, {"text": "esquecido.", "start": 5.429, "end": 5.982}, {"text": "Está", "start": 6.159, "end": 6.358}, {"text": "esperando.", "start": 6.402, "end": 6.966}, {"text": "Todo", "start": 7.287, "end": 7.519}, {"text": "pilar", "start": 7.552, "end": 7.751}, {"text": "tem", "start": 7.784, "end": 7.872}, {"text": "ferro", "start": 7.917, "end": 8.105}, {"text": "dentro.", "start": 8.15, "end": 8.47}, {"text": "O", "start": 8.613, "end": 8.658}, {"text": "concreto", "start": 8.713, "end": 9.078}, {"text": "aguenta", "start": 9.1, "end": 9.332}, {"text": "peso.", "start": 9.388, "end": 9.796}, {"text": "Puxado,", "start": 9.94, "end": 10.537}, {"text": "racha", "start": 10.714, "end": 10.98}, {"text": "fácil.", "start": 11.024, "end": 11.477}, {"text": "Quem", "start": 11.676, "end": 11.798}, {"text": "segura", "start": 11.831, "end": 12.108}, {"text": "o", "start": 12.13, "end": 12.151}, {"text": "puxão", "start": 12.185, "end": 12.616}, {"text": "é", "start": 12.727, "end": 12.782}, {"text": "o", "start": 12.849, "end": 12.882}, {"text": "ferro.", "start": 12.926, "end": 13.347}, {"text": "Pra", "start": 13.767, "end": 13.866}, {"text": "subir", "start": 13.91, "end": 14.12}, {"text": "mais", "start": 14.153, "end": 14.275}, {"text": "um", "start": 14.352, "end": 14.419}, {"text": "andar,", "start": 14.441, "end": 14.894}, {"text": "ferro", "start": 15.038, "end": 15.27}, {"text": "novo", "start": 15.337, "end": 15.535}, {"text": "encostado", "start": 15.558, "end": 16.0}, {"text": "na", "start": 16.033, "end": 16.11}, {"text": "ponta", "start": 16.188, "end": 16.465}, {"text": "do", "start": 16.498, "end": 16.564}, {"text": "antigo", "start": 16.597, "end": 16.94}, {"text": "não", "start": 16.973, "end": 17.072}, {"text": "segura", "start": 17.128, "end": 17.437}, {"text": "o", "start": 17.46, "end": 17.482}, {"text": "puxão.", "start": 17.515, "end": 18.002}, {"text": "O", "start": 18.322, "end": 18.399}, {"text": "novo", "start": 18.51, "end": 18.797}, {"text": "deita", "start": 18.875, "end": 19.085}, {"text": "do", "start": 19.118, "end": 19.173}, {"text": "lado", "start": 19.207, "end": 19.362}, {"text": "do", "start": 19.394, "end": 19.45}, {"text": "antigo.", "start": 19.483, "end": 19.948}, {"text": "O", "start": 20.147, "end": 20.224}, {"text": "ferro", "start": 20.334, "end": 20.533}, {"text": "pra", "start": 20.567, "end": 20.667}, {"text": "fora", "start": 20.722, "end": 20.998}, {"text": "é", "start": 21.12, "end": 21.197}, {"text": "a", "start": 21.23, "end": 21.252}, {"text": "metade", "start": 21.286, "end": 21.584}, {"text": "de", "start": 21.617, "end": 21.684}, {"text": "baixo", "start": 21.739, "end": 21.949}, {"text": "dessa", "start": 21.982, "end": 22.148}, {"text": "emenda:", "start": 22.17, "end": 22.601}, {"text": "a", "start": 22.701, "end": 22.767}, {"text": "espera.", "start": 22.8, "end": 23.298}, {"text": "Mas,", "start": 24.068, "end": 24.489}, {"text": "fora", "start": 24.632, "end": 24.854}, {"text": "do", "start": 24.887, "end": 24.953}, {"text": "concreto,", "start": 24.986, "end": 25.517}, {"text": "o", "start": 25.627, "end": 25.682}, {"text": "ferro", "start": 25.749, "end": 25.96}, {"text": "enferruja.", "start": 26.015, "end": 26.645}, {"text": "E", "start": 26.91, "end": 27.01}, {"text": "a", "start": 27.065, "end": 27.087}, {"text": "ferrugem", "start": 27.142, "end": 27.607}, {"text": "ocupa", "start": 27.729, "end": 28.049}, {"text": "de", "start": 28.082, "end": 28.149}, {"text": "duas", "start": 28.204, "end": 28.48}, {"text": "a", "start": 28.525, "end": 28.547}, {"text": "seis", "start": 28.591, "end": 28.768}, {"text": "vezes", "start": 28.823, "end": 29.022}, {"text": "o", "start": 29.056, "end": 29.089}, {"text": "espaço", "start": 29.121, "end": 29.454}, {"text": "do", "start": 29.487, "end": 29.542}, {"text": "ferro.", "start": 29.598, "end": 30.018}, {"text": "Se", "start": 30.438, "end": 30.56}, {"text": "ela", "start": 30.581, "end": 30.692}, {"text": "avançar", "start": 30.714, "end": 31.001}, {"text": "dentro", "start": 31.057, "end": 31.256}, {"text": "do", "start": 31.289, "end": 31.356}, {"text": "pilar,", "start": 31.389, "end": 31.754}, {"text": "incha", "start": 31.953, "end": 32.229}, {"text": "e", "start": 32.296, "end": 32.373}, {"text": "racha", "start": 32.428, "end": 32.638}, {"text": "o", "start": 32.66, "end": 32.682}, {"text": "concreto.", "start": 32.716, "end": 33.235}, {"text": "Se", "start": 33.6, "end": 33.711}, {"text": "pegou", "start": 33.743, "end": 33.998}, {"text": "anos", "start": 34.12, "end": 34.297}, {"text": "de", "start": 34.33, "end": 34.385}, {"text": "chuva,", "start": 34.429, "end": 34.839}, {"text": "quem", "start": 34.982, "end": 35.17}, {"text": "diz", "start": 35.203, "end": 35.369}, {"text": "se", "start": 35.391, "end": 35.469}, {"text": "ainda", "start": 35.513, "end": 35.723}, {"text": "serve", "start": 35.8, "end": 36.165}, {"text": "é", "start": 36.287, "end": 36.353}, {"text": "o", "start": 36.408, "end": 36.441}, {"text": "engenheiro.", "start": 36.463, "end": 37.017}, {"text": "Só", "start": 37.437, "end": 37.636}, {"text": "que,", "start": 37.691, "end": 37.979}, {"text": "de", "start": 38.178, "end": 38.255}, {"text": "cada", "start": 38.3, "end": 38.52}, {"text": "cem", "start": 38.598, "end": 38.819}, {"text": "que", "start": 38.863, "end": 38.93}, {"text": "construíram", "start": 38.962, "end": 39.482}, {"text": "ou", "start": 39.504, "end": 39.549}, {"text": "reformaram,", "start": 39.581, "end": 40.168}, {"text": "oitenta", "start": 40.201, "end": 40.566}, {"text": "e", "start": 40.588, "end": 40.61}, {"text": "cinco", "start": 40.643, "end": 40.876}, {"text": "fizeram", "start": 40.909, "end": 41.252}, {"text": "sem", "start": 41.307, "end": 41.506}, {"text": "engenheiro.", "start": 41.539, "end": 42.07}, {"text": "Então,", "start": 42.567, "end": 43.02}, {"text": "dá", "start": 43.253, "end": 43.363}, {"text": "pra", "start": 43.408, "end": 43.496}, {"text": "apostar:", "start": 43.529, "end": 44.325}]
+[
+ {
+  "id": "w0",
+  "text": "Toda",
+  "start": 0.0,
+  "end": 0.255
+ },
+ {
+  "id": "w1",
+  "text": "noite,",
+  "start": 0.302,
+  "end": 0.731
+ },
+ {
+  "id": "w2",
+  "text": "essa",
+  "start": 0.859,
+  "end": 1.068
+ },
+ {
+  "id": "w3",
+  "text": "galinha",
+  "start": 1.103,
+  "end": 1.347
+ },
+ {
+  "id": "w4",
+  "text": "desmancha",
+  "start": 1.382,
+  "end": 1.846
+ },
+ {
+  "id": "w5",
+  "text": "um",
+  "start": 1.916,
+  "end": 1.985
+ },
+ {
+  "id": "w6",
+  "text": "pedaço",
+  "start": 2.032,
+  "end": 2.415
+ },
+ {
+  "id": "w7",
+  "text": "do",
+  "start": 2.45,
+  "end": 2.519
+ },
+ {
+  "id": "w8",
+  "text": "próprio",
+  "start": 2.566,
+  "end": 2.868
+ },
+ {
+  "id": "w9",
+  "text": "osso.",
+  "start": 2.902,
+  "end": 3.309
+ },
+ {
+  "id": "w10",
+  "text": "Pra",
+  "start": 3.553,
+  "end": 3.692
+ },
+ {
+  "id": "w11",
+  "text": "fazer",
+  "start": 3.727,
+  "end": 3.947
+ },
+ {
+  "id": "w12",
+  "text": "a",
+  "start": 3.994,
+  "end": 4.017
+ },
+ {
+  "id": "w13",
+  "text": "casca",
+  "start": 4.063,
+  "end": 4.354
+ },
+ {
+  "id": "w14",
+  "text": "do",
+  "start": 4.389,
+  "end": 4.447
+ },
+ {
+  "id": "w15",
+  "text": "seu",
+  "start": 4.493,
+  "end": 4.632
+ },
+ {
+  "id": "w16",
+  "text": "ovo.",
+  "start": 4.737,
+  "end": 5.085
+ },
+ {
+  "id": "w17",
+  "text": "Não",
+  "start": 5.422,
+  "end": 5.677
+ },
+ {
+  "id": "w18",
+  "text": "o",
+  "start": 5.747,
+  "end": 5.782
+ },
+ {
+  "id": "w19",
+  "text": "osso",
+  "start": 5.817,
+  "end": 6.002
+ },
+ {
+  "id": "w20",
+  "text": "que",
+  "start": 6.037,
+  "end": 6.107
+ },
+ {
+  "id": "w21",
+  "text": "segura",
+  "start": 6.142,
+  "end": 6.385
+ },
+ {
+  "id": "w22",
+  "text": "o",
+  "start": 6.409,
+  "end": 6.432
+ },
+ {
+  "id": "w23",
+  "text": "corpo.",
+  "start": 6.467,
+  "end": 6.896
+ },
+ {
+  "id": "w24",
+  "text": "Um",
+  "start": 7.082,
+  "end": 7.187
+ },
+ {
+  "id": "w25",
+  "text": "osso",
+  "start": 7.291,
+  "end": 7.43
+ },
+ {
+  "id": "w26",
+  "text": "de",
+  "start": 7.465,
+  "end": 7.523
+ },
+ {
+  "id": "w27",
+  "text": "reserva,",
+  "start": 7.558,
+  "end": 8.162
+ },
+ {
+  "id": "w28",
+  "text": "guardado",
+  "start": 8.29,
+  "end": 8.673
+ },
+ {
+  "id": "w29",
+  "text": "dentro",
+  "start": 8.754,
+  "end": 8.963
+ },
+ {
+  "id": "w30",
+  "text": "dos",
+  "start": 8.998,
+  "end": 9.149
+ },
+ {
+  "id": "w31",
+  "text": "ossos",
+  "start": 9.218,
+  "end": 9.392
+ },
+ {
+  "id": "w32",
+  "text": "da",
+  "start": 9.427,
+  "end": 9.497
+ },
+ {
+  "id": "w33",
+  "text": "perna.",
+  "start": 9.555,
+  "end": 9.961
+ },
+ {
+  "id": "w34",
+  "text": "Um",
+  "start": 10.344,
+  "end": 10.426
+ },
+ {
+  "id": "w35",
+  "text": "ovo",
+  "start": 10.53,
+  "end": 10.681
+ },
+ {
+  "id": "w36",
+  "text": "leva",
+  "start": 10.762,
+  "end": 10.96
+ },
+ {
+  "id": "w37",
+  "text": "pouco",
+  "start": 11.006,
+  "end": 11.227
+ },
+ {
+  "id": "w38",
+  "text": "mais",
+  "start": 11.262,
+  "end": 11.401
+ },
+ {
+  "id": "w39",
+  "text": "de",
+  "start": 11.424,
+  "end": 11.471
+ },
+ {
+  "id": "w40",
+  "text": "um",
+  "start": 11.517,
+  "end": 11.575
+ },
+ {
+  "id": "w41",
+  "text": "dia",
+  "start": 11.633,
+  "end": 11.819
+ },
+ {
+  "id": "w42",
+  "text": "pra",
+  "start": 11.854,
+  "end": 11.935
+ },
+ {
+  "id": "w43",
+  "text": "ficar",
+  "start": 11.97,
+  "end": 12.179
+ },
+ {
+  "id": "w44",
+  "text": "pronto.",
+  "start": 12.226,
+  "end": 12.678
+ },
+ {
+  "id": "w45",
+  "text": "Umas",
+  "start": 13.201,
+  "end": 13.387
+ },
+ {
+  "id": "w46",
+  "text": "vinte",
+  "start": 13.41,
+  "end": 13.619
+ },
+ {
+  "id": "w47",
+  "text": "horas",
+  "start": 13.654,
+  "end": 13.863
+ },
+ {
+  "id": "w48",
+  "text": "disso",
+  "start": 13.886,
+  "end": 14.269
+ },
+ {
+  "id": "w49",
+  "text": "são",
+  "start": 14.327,
+  "end": 14.501
+ },
+ {
+  "id": "w50",
+  "text": "só",
+  "start": 14.536,
+  "end": 14.652
+ },
+ {
+  "id": "w51",
+  "text": "a",
+  "start": 14.687,
+  "end": 14.71
+ },
+ {
+  "id": "w52",
+  "text": "casca.",
+  "start": 14.757,
+  "end": 15.256
+ },
+ {
+  "id": "w53",
+  "text": "E",
+  "start": 15.697,
+  "end": 15.802
+ },
+ {
+  "id": "w54",
+  "text": "a",
+  "start": 15.848,
+  "end": 15.871
+ },
+ {
+  "id": "w55",
+  "text": "maior",
+  "start": 15.906,
+  "end": 16.127
+ },
+ {
+  "id": "w56",
+  "text": "parte",
+  "start": 16.173,
+  "end": 16.37
+ },
+ {
+  "id": "w57",
+  "text": "da",
+  "start": 16.405,
+  "end": 16.487
+ },
+ {
+  "id": "w58",
+  "text": "casca",
+  "start": 16.533,
+  "end": 16.893
+ },
+ {
+  "id": "w59",
+  "text": "é",
+  "start": 16.951,
+  "end": 16.986
+ },
+ {
+  "id": "w60",
+  "text": "feita",
+  "start": 17.067,
+  "end": 17.264
+ },
+ {
+  "id": "w61",
+  "text": "de",
+  "start": 17.299,
+  "end": 17.369
+ },
+ {
+  "id": "w62",
+  "text": "noite,",
+  "start": 17.415,
+  "end": 17.868
+ },
+ {
+  "id": "w63",
+  "text": "enquanto",
+  "start": 17.903,
+  "end": 18.251
+ },
+ {
+  "id": "w64",
+  "text": "ela",
+  "start": 18.274,
+  "end": 18.379
+ },
+ {
+  "id": "w65",
+  "text": "dorme",
+  "start": 18.437,
+  "end": 18.774
+ },
+ {
+  "id": "w66",
+  "text": "e",
+  "start": 18.832,
+  "end": 18.867
+ },
+ {
+  "id": "w67",
+  "text": "não",
+  "start": 18.913,
+  "end": 19.017
+ },
+ {
+  "id": "w68",
+  "text": "come.",
+  "start": 19.052,
+  "end": 19.494
+ },
+ {
+  "id": "w69",
+  "text": "Então",
+  "start": 20.016,
+  "end": 20.446
+ },
+ {
+  "id": "w70",
+  "text": "ela",
+  "start": 20.596,
+  "end": 20.771
+ },
+ {
+  "id": "w71",
+  "text": "empresta",
+  "start": 20.794,
+  "end": 21.096
+ },
+ {
+  "id": "w72",
+  "text": "do",
+  "start": 21.131,
+  "end": 21.2
+ },
+ {
+  "id": "w73",
+  "text": "osso:",
+  "start": 21.305,
+  "end": 21.63
+ },
+ {
+  "id": "w74",
+  "text": "cerca",
+  "start": 21.757,
+  "end": 22.048
+ },
+ {
+  "id": "w75",
+  "text": "de",
+  "start": 22.094,
+  "end": 22.152
+ },
+ {
+  "id": "w76",
+  "text": "um",
+  "start": 22.187,
+  "end": 22.257
+ },
+ {
+  "id": "w77",
+  "text": "terço",
+  "start": 22.338,
+  "end": 22.559
+ },
+ {
+  "id": "w78",
+  "text": "do",
+  "start": 22.593,
+  "end": 22.663
+ },
+ {
+  "id": "w79",
+  "text": "cálcio",
+  "start": 22.709,
+  "end": 22.942
+ },
+ {
+  "id": "w80",
+  "text": "da",
+  "start": 22.976,
+  "end": 23.046
+ },
+ {
+  "id": "w81",
+  "text": "casca",
+  "start": 23.093,
+  "end": 23.36
+ },
+ {
+  "id": "w82",
+  "text": "sai",
+  "start": 23.394,
+  "end": 23.522
+ },
+ {
+  "id": "w83",
+  "text": "dali.",
+  "start": 23.545,
+  "end": 24.01
+ },
+ {
+  "id": "w84",
+  "text": "De",
+  "start": 24.346,
+  "end": 24.428
+ },
+ {
+  "id": "w85",
+  "text": "manhã,",
+  "start": 24.474,
+  "end": 24.939
+ },
+ {
+  "id": "w86",
+  "text": "ela",
+  "start": 25.09,
+  "end": 25.275
+ },
+ {
+  "id": "w87",
+  "text": "come",
+  "start": 25.333,
+  "end": 25.577
+ },
+ {
+  "id": "w88",
+  "text": "e",
+  "start": 25.612,
+  "end": 25.658
+ },
+ {
+  "id": "w89",
+  "text": "devolve.",
+  "start": 25.705,
+  "end": 26.285
+ },
+ {
+  "id": "w90",
+  "text": "É",
+  "start": 26.564,
+  "end": 26.622
+ },
+ {
+  "id": "w91",
+  "text": "muito",
+  "start": 26.692,
+  "end": 26.877
+ },
+ {
+  "id": "w92",
+  "text": "cálcio.",
+  "start": 26.912,
+  "end": 27.365
+ },
+ {
+  "id": "w93",
+  "text": "Cada",
+  "start": 27.644,
+  "end": 27.864
+ },
+ {
+  "id": "w94",
+  "text": "casca",
+  "start": 27.911,
+  "end": 28.294
+ },
+ {
+  "id": "w95",
+  "text": "leva",
+  "start": 28.375,
+  "end": 28.561
+ },
+ {
+  "id": "w96",
+  "text": "cerca",
+  "start": 28.596,
+  "end": 28.793
+ },
+ {
+  "id": "w97",
+  "text": "de",
+  "start": 28.828,
+  "end": 28.874
+ },
+ {
+  "id": "w98",
+  "text": "um",
+  "start": 28.909,
+  "end": 28.967
+ },
+ {
+  "id": "w99",
+  "text": "décimo",
+  "start": 29.025,
+  "end": 29.339
+ },
+ {
+  "id": "w100",
+  "text": "de",
+  "start": 29.374,
+  "end": 29.432
+ },
+ {
+  "id": "w101",
+  "text": "todo",
+  "start": 29.466,
+  "end": 29.629
+ },
+ {
+  "id": "w102",
+  "text": "o",
+  "start": 29.652,
+  "end": 29.675
+ },
+ {
+  "id": "w103",
+  "text": "cálcio",
+  "start": 29.722,
+  "end": 30.001
+ },
+ {
+  "id": "w104",
+  "text": "do",
+  "start": 30.035,
+  "end": 30.093
+ },
+ {
+  "id": "w105",
+  "text": "corpo",
+  "start": 30.128,
+  "end": 30.337
+ },
+ {
+  "id": "w106",
+  "text": "dela.",
+  "start": 30.372,
+  "end": 30.732
+ },
+ {
+  "id": "w107",
+  "text": "A",
+  "start": 31.069,
+  "end": 31.115
+ },
+ {
+  "id": "w108",
+  "text": "cor",
+  "start": 31.185,
+  "end": 31.301
+ },
+ {
+  "id": "w109",
+  "text": "vem",
+  "start": 31.336,
+  "end": 31.429
+ },
+ {
+  "id": "w110",
+  "text": "por",
+  "start": 31.463,
+  "end": 31.58
+ },
+ {
+  "id": "w111",
+  "text": "último,",
+  "start": 31.638,
+  "end": 31.997
+ },
+ {
+  "id": "w112",
+  "text": "por",
+  "start": 32.125,
+  "end": 32.253
+ },
+ {
+  "id": "w113",
+  "text": "fora.",
+  "start": 32.299,
+  "end": 32.682
+ },
+ {
+  "id": "w114",
+  "text": "Quebra",
+  "start": 33.066,
+  "end": 33.298
+ },
+ {
+  "id": "w115",
+  "text": "um",
+  "start": 33.321,
+  "end": 33.367
+ },
+ {
+  "id": "w116",
+  "text": "vermelho:",
+  "start": 33.402,
+  "end": 33.809
+ },
+ {
+  "id": "w117",
+  "text": "por",
+  "start": 33.994,
+  "end": 34.122
+ },
+ {
+  "id": "w118",
+  "text": "dentro,",
+  "start": 34.157,
+  "end": 34.563
+ },
+ {
+  "id": "w119",
+  "text": "a",
+  "start": 34.691,
+  "end": 34.726
+ },
+ {
+  "id": "w120",
+  "text": "casca",
+  "start": 34.784,
+  "end": 34.993
+ },
+ {
+  "id": "w121",
+  "text": "é",
+  "start": 35.016,
+  "end": 35.039
+ },
+ {
+  "id": "w122",
+  "text": "quase",
+  "start": 35.086,
+  "end": 35.33
+ },
+ {
+  "id": "w123",
+  "text": "branca,",
+  "start": 35.364,
+  "end": 35.747
+ },
+ {
+  "id": "w124",
+  "text": "e",
+  "start": 35.875,
+  "end": 35.98
+ },
+ {
+  "id": "w125",
+  "text": "o",
+  "start": 36.015,
+  "end": 36.119
+ },
+ {
+  "id": "w126",
+  "text": "ovo",
+  "start": 36.154,
+  "end": 36.398
+ },
+ {
+  "id": "w127",
+  "text": "é",
+  "start": 36.479,
+  "end": 36.537
+ },
+ {
+  "id": "w128",
+  "text": "igual",
+  "start": 36.572,
+  "end": 36.781
+ },
+ {
+  "id": "w129",
+  "text": "ao",
+  "start": 36.804,
+  "end": 36.862
+ },
+ {
+  "id": "w130",
+  "text": "branco.",
+  "start": 36.897,
+  "end": 37.303
+ },
+ {
+  "id": "w131",
+  "text": "E",
+  "start": 37.512,
+  "end": 37.593
+ },
+ {
+  "id": "w132",
+  "text": "cerca",
+  "start": 37.652,
+  "end": 37.837
+ },
+ {
+  "id": "w133",
+  "text": "de",
+  "start": 37.872,
+  "end": 37.93
+ },
+ {
+  "id": "w134",
+  "text": "um",
+  "start": 37.977,
+  "end": 38.035
+ },
+ {
+  "id": "w135",
+  "text": "terço",
+  "start": 38.116,
+  "end": 38.36
+ },
+ {
+  "id": "w136",
+  "text": "do",
+  "start": 38.395,
+  "end": 38.464
+ },
+ {
+  "id": "w137",
+  "text": "cálcio",
+  "start": 38.499,
+  "end": 38.731
+ },
+ {
+  "id": "w138",
+  "text": "dessa",
+  "start": 38.766,
+  "end": 38.94
+ },
+ {
+  "id": "w139",
+  "text": "casca",
+  "start": 38.975,
+  "end": 39.277
+ },
+ {
+  "id": "w140",
+  "text": "era",
+  "start": 39.323,
+  "end": 39.463
+ },
+ {
+  "id": "w141",
+  "text": "osso.",
+  "start": 39.567,
+  "end": 39.927
+ },
+ {
+  "id": "w142",
+  "text": "Amanhã",
+  "start": 40.264,
+  "end": 40.693
+ },
+ {
+  "id": "w143",
+  "text": "tem",
+  "start": 40.879,
+  "end": 41.03
+ },
+ {
+  "id": "w144",
+  "text": "outro",
+  "start": 41.088,
+  "end": 41.297
+ },
+ {
+  "id": "w145",
+  "text": "ovo.",
+  "start": 41.402,
+  "end": 41.68
+ },
+ {
+  "id": "w146",
+  "text": "Por",
+  "start": 41.959,
+  "end": 42.133
+ },
+ {
+  "id": "w147",
+  "text": "isso,",
+  "start": 42.191,
+  "end": 42.632
+ }
+]

@@ -1,0 +1,96 @@
+// Episódio «ovo» (Mundo em Peças, qui 03/12): toda noite a galinha desmancha um pouco de um osso de reserva para a casca.
+// Todos os planos ficam parados no mundo; o último devolve o primeiro quadro (o Short recomeça na mesma imagem).
+import type { Shot } from "../../toy/cam";
+import { CamState } from "../../toy/cam";
+import type { Episode } from "../../toy/episode";
+import React from "react";
+import { FONT, HudData, pop, stroke, win } from "../../toy/hud";
+import { V3, lerp, sstep } from "../../toy/kit";
+import type { WorkerState } from "../../toy/story";
+import { COSTUMES } from "../../toy/worker";
+import { CUTS, SFX, T } from "./cues";
+import { BELT, TABLE, World, hoursAt, isDay } from "./world";
+
+// [t0, pos0, look0, pos1, look1, fov0, fov1, nome]
+type R = [number, V3, V3, V3, V3, number, number, string];
+const [BX, TX] = [BELT[0], TABLE[0]];
+const HOOK: [V3, V3] = [[1.6, 3.0, 6.4], [0.1, 2.3, 0.1]]; // a galinha inteira no poleiro, em três quartos (posições na projeção: tmp/col/ovocam.py)
+const ROWS: R[] = [
+  [0, HOOK[0], HOOK[1], [1.45, 2.95, 6.0], [0.1, 2.3, 0.1], 44, 43, "gancho: a galinha dorme no poleiro, transparente; o osso da perna solta grãos que chegam ao ovo"],
+  [T.naoOsso, [1.0, 2.3, 3.2], [0.15, 1.65, 0.35], [0.95, 2.25, 3.0], [0.15, 1.65, 0.35], 40, 39, "a perna: o osso de fora cinza, os grãos dourados no oco acesos"],
+  [T.dia, [BX + 0.3, 3.5, 10.0], [BX + 0.3, 3.2, 0], [BX + 0.3, 3.45, 9.6], [BX + 0.3, 3.2, 0], 50, 50, "a esteira: o ovo passa depressa e para na casca; a barra do tempo"],
+  [T.noite, [3.2, 3.3, 9.6], [0.6, 2.3, 0], [3.0, 3.25, 9.2], [0.6, 2.3, 0], 48, 47, "o galinheiro à noite: lua, a galinha dormindo, o comedouro"],
+  [T.empresta, [1.3, 2.6, 5.2], [-0.05, 2.05, 0], [1.2, 2.55, 4.9], [-0.05, 2.05, 0], 42, 41, "dois caminhos de grãos até o ovo: um do osso, dois da barriga"],
+  [T.manha, [3.9, 2.6, 7.4], [1.6, 1.5, 1.4], [3.75, 2.55, 7.0], [1.6, 1.5, 1.4], 46, 45, "manhã: a galinha bica a ração, os grãos voltam para o osso"],
+  [T.muito, [-1.3, 3.0, 7.4], [-1.7, 2.4, 0.4], [-1.25, 2.95, 7.0], [-1.7, 2.4, 0.4], 46, 45, "dez blocos = o cálcio do corpo; um igual ao lado vira a casca"],
+  [T.cor, [-1.5, 2.6, 2.7], [-0.48, 2.03, -0.26], [-1.4, 2.55, 2.5], [-0.48, 2.03, -0.26], 34, 33, "o ovo lá dentro: a última camada cresce marrom"],
+  [T.quebra, [TX, 2.9, 6.0], [TX, 1.45, 0], [TX, 2.85, 5.6], [TX, 1.45, 0], 42, 42, "a mesa: o vermelho e o branco quebrados, iguais por dentro"],
+  [T.eraOsso, [TX - 0.5, 2.45, 1.7], [TX - 0.75, 1.45, -0.25], [TX - 0.5, 2.4, 1.55], [TX - 0.75, 1.45, -0.25], 34, 33, "close na casca vermelha quebrada: um grão em cada três acende dourado"],
+  [T.amanha, [3.0, 3.1, 8.4], [0.6, 2.2, 0], HOOK[0], HOOK[1], 50, 44, "volta ao galinheiro e chega no primeiro quadro"],
+];
+const linCam = (i: number) => (t: number): CamState => {
+  const r = ROWS[i], last = i === ROWS.length - 1, t1 = last ? T.end : ROWS[i + 1][0], x = Math.min(1, Math.max(0, (t - r[0]) / (t1 - r[0])));
+  const u = last ? sstep(x) : 0.6 * (sstep(x) * 0.6 + 0.4 * x); // ponytail: 60% do deslocamento planejado (calma); o último vai até o fim para emendar
+  const Lr = (a: V3, b: V3): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+  return { pos: Lr(r[1], r[3]), look: Lr(r[2], r[4]), fov: lerp(r[5], r[6], u), roll: 0 };
+};
+const SHOTS: Shot[] = ROWS.map((r, i): Shot => ({ name: r[7], t0: r[0], keys: [], fn: linCam(i) }));
+const DYN = [0, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0]; // sem tremor na 1ª e na última janela: o último quadro é o primeiro
+
+const WORKER: [number, WorkerState][] = [[0, { p: [0, 0, 80], yaw: 0, pose: "idle", scale: 1 }]]; // ninguém em cena
+
+/** o nome carimbado no quadro congelado, ao lado do osso */
+const Carimbo: React.FC<{ t: number }> = ({ t }) => {
+  const a = T.reservaFim + 0.05, k = win(t, a, T.dia, 0.06); if (k <= 0) return null;
+  const s = pop(t, a, 0.22), shake = Math.sin((t - a) * 34) * 7 * (1 - Math.min(1, (t - a) / 0.45));
+  return (
+    <div style={{ position: "absolute", left: 0, width: 1080, top: 300, display: "flex", justifyContent: "center", opacity: k, transform: `rotate(${-6 + shake * 0.3}deg) scale(${s * 1.04})` }}>
+      <div style={{ padding: "4px 34px 12px", border: "11px solid #e0262b", borderRadius: 20, background: "#fffffff2", boxShadow: "0 8px 0 #00000055" }}>
+        <span style={{ fontFamily: FONT, fontSize: 124, color: "#e0262b", lineHeight: 1, letterSpacing: 3 }}>RESERVA</span>
+      </div>
+    </div>
+  );
+};
+
+/** «Zz» da galinha dormindo, no plano do galinheiro à noite */
+const Zz: React.FC<{ t: number }> = ({ t }) => {
+  const k = win(t, T.noite + 0.2, T.empresta, 0.2); if (k <= 0) return null;
+  return (
+    <>
+      {[0, 1, 2].map((i) => {
+        const u = ((t - T.noite) * 0.6 + i / 3) % 1;
+        return <span key={i} style={{ position: "absolute", left: 610 + 60 * u + i * 6, top: 640 - 220 * u, fontFamily: FONT, fontSize: 70 + 30 * u, color: "#ffffff", opacity: k * (1 - u), ...stroke(8, "#1a1a2a") }}>z</span>;
+      })}
+    </>
+  );
+};
+
+const hud: HudData = {
+  // números de videos/mep-shorts/e24-ovo/FONTES.md (F6, F13, F18, F23); o texto da tela usa as palavras da fala
+  pills: [
+    { a: T.dia + 0.25, b: T.vinte - 0.05, label: "RELÓGIO DO OVO", value: (t) => `${Math.min(25, Math.round(hoursAt(t)))} h`, y: 170, hi: true, tone: "dark" },
+    { a: T.vinte, b: T.noite - 0.1, label: "CASCA:", value: () => "20 h DE ~25", y: 170, hi: true, tone: "gold" },
+    { a: T.terco, b: T.manha - 0.1, label: "⅓ DO CÁLCIO:", value: () => "DO OSSO", y: 220, hi: true, tone: "gold" },
+    { a: T.decimo, b: T.cor - 0.1, label: "1 CASCA ≈", value: () => "1/10 DO CÁLCIO DELA", y: 220, hi: true, tone: "red" },
+    { a: T.igual, b: T.eraOsso - 0.05, label: "POR DENTRO:", value: () => "IGUAIS", y: 220, hi: true, tone: "green" },
+    { a: T.eraOsso, b: T.amanha - 0.1, label: "~⅓", value: () => "ERA OSSO", y: 220, hi: true, tone: "gold" },
+  ],
+  titles: [{ a: -0.4, text: "UM OSSO PARA A CASCA", size: 84, len: T.naoOsso - 0.1 + 0.4 }, { a: T.end - 0.75, text: "UM OSSO PARA A CASCA", size: 84, len: 3 }], // o gancho escrito (quem vê sem som); o último quadro devolve o primeiro
+  alerts: [],
+  rewinds: [],
+  crosses: [],
+  stamps: [],
+  reward: { a: 9999, len: 0, top: "", big: () => "", sub: "" },
+  Extra: ({ t }) => <><Carimbo t={t} /><Zz t={t} /></>,
+};
+
+// exposição: noite mais escura no galinheiro; manhã, esteira e mesa claras
+const N = Math.ceil(T.end / 0.25) + 2;
+const night = (t: number) => !isDay(t) && !(t >= T.dia && t < T.noite) && !(t >= T.quebra && t < T.amanha); // esteira e mesa: luz de dia
+const EXPOSURE = Array.from({ length: N }, (_, i) => (night(i * 0.25) ? 0.82 : 1));
+
+export const EP: Episode = {
+  SHOTS, DYN, WORKER, COSTUME: COSTUMES.mep, HUD: hud, World, SFX, EXPOSURE, CUTS,
+  FREEZE: [[T.reservaFim + 0.05, T.dia]], // o carimbo cai no quadro congelado, até o corte
+  ENV: { bg: "#1d1a22", fog: "#2a2530", fogNear: 60, fogFar: 200, hemiSky: "#f6eee2", hemiGround: "#6b4a2a", hemiI: 1.3, sun: "#fff0d8", sunI: 1.5 },
+};
