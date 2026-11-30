@@ -13,7 +13,7 @@ export const T = {
   ventilador: find("um ventilador puxa"), leve: find("a folha e leve"), pesado: find("o tolete e pesado"), elevador: find("cai no elevador"), carga: find("vai pra carga"), extrator: find("esse e o extrator"),
   forte: find("quanto mais forte"), limpa: find("mais limpa fica"), pedacinhos: find("mais pedacinhos"), lascas: find("as lascas"), sobem: find("sobem junto"),
   teste: find("num teste"), oitocentas: find("de oitocentas"), milcem: find("pra mil e cem"), trezentos: find("de trezentos e trinta"), quinhentos: find("pra quinhentos"),
-  porIsso: find("e por isso que"), coberto: find("coberto de palha"), perto: find("olhando de perto"),
+  porIsso: find("e por isso que"), coberto: find("coberto de palha"), perto: find("olhando de perto"), deCana: find("de cana", 2),
   voce: find("e voce"), comenta: find("comenta ai"),
   end: DURATION_S,
 };
@@ -36,6 +36,6 @@ S.push(
   ["pop", T.folhaJunto + 0.15, -13], ["ding", T.acucar + 0.4, -13], ["alert", T.moagem + 0.1, -13], ["airpush", T.ventilador + 0.2, -14], ["spring", T.leve + 0.2, -13], ["thud", T.pesado + 0.3, -12], ["drag", T.elevador + 0.2, -16], ["ding", T.extrator + 0.3, -12],
   ["spin", T.forte + 0.2, -13], ["ding", T.limpa + 0.3, -13], ["airpush", T.pedacinhos + 0.2, -14], ["pop", T.lascas + 0.2, -11],
   ["tick", T.oitocentas + 0.1, -14], ["spin", T.milcem + 0.1, -14], ["coins", T.trezentos + 0.1, -13], ["alert", T.quinhentos + 0.2, -13],
-  ["chime", T.perto + 0.2, -14], ["pop", T.voce + 0.15, -11], ["pop", T.comenta + 0.1, -12],
+  ["chime", T.deCana + 0.1, -14], ["pop", T.voce + 0.15, -11], ["pop", T.comenta + 0.1, -12],
 );
 export const SFX = S;

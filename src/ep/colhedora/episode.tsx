@@ -17,14 +17,14 @@ type R = [number, V3, V3, V3, V3, number, number, boolean, string];
 const XP = MX(T.porIsso) - 9; // onde fica o close da palhada (mundo)
 const DZ = DUART[2] + 1.6; // centro do quadro de Duartina (de cima): canteiro de 800 em cima, de 1.100 embaixo
 const ROWS: R[] = [
-  [0, [-13, 5.5, 13], [-0.5, 2.6, 0.5], [-9.5, 3.4, 10.8], [-3.6, 1.4, 3.2], 56, 50, true, "gancho em 3/4: a colhedora no canavial, o capô soltando palha e uma lasca que cai ao lado do operário"],
+  [0, [-10, 7.5, 14], [-0.5, 0.8, 2.0], [-8.5, 6.0, 12.5], [-1.4, 0.2, 3.6], 56, 52, true, "gancho em 3/4: a colhedora no canavial, o capô soltando palha e uma lasca que cai ao lado do operário"],
   [T.segue, [12, 3.8, 9.5], [6.2, 2.0, 0.4], [11.4, 3.7, 9.0], [6.2, 2.0, 0.4], 48, 46, false, "a frente da máquina e o pé destacado no terço do meio"],
-  [T.tres, [S0 + 5.2, 2.8, 13.0], [S0, 2.5, 0.6], [S0 + 4.9, 2.8, 12.3], [S0, 2.5, 0.6], 44, 42, true, "o pé de cana ao lado do operário"],
+  [T.tres, [S0 + 5.8, 2.8, 13.0], [S0 + 0.6, 2.5, 0.6], [S0 + 5.5, 2.8, 12.3], [S0 + 0.6, 2.5, 0.6], 44, 42, true, "o pé de cana ao lado do operário"],
   [T.discos, [8.2, 1.9, 4.4], [4.4, 0.35, 0], [8.0, 1.8, 4.1], [4.4, 0.3, 0], 50, 48, false, "os dois discos girando; em «rente ao chão» o pé tomba e fica o toco"],
   [T.naoCabem, [-7.4, 10.5, -12.5], [-7.6, 0.8, -5.2], [-7.4, 10.2, -12.0], [-7.6, 0.8, -5.2], 50, 48, false, "do outro lado da carreta: a cana inteira não cabe"],
   [T.rolos, [3.2, 3.2, 8.0], [2.4, 1.3, 0], [2.9, 3.2, 7.5], [2.3, 1.3, 0], 46, 44, false, "os rolos puxam o talo"],
   [T.picador, [1.0, 3.0, 6.2], [0.3, 1.9, 0], [0.8, 3.0, 5.8], [0.2, 1.9, 0], 44, 42, false, "o talo passa entre os tambores do picador"],
-  [T.palmo, [-0.4, 2.7, 3.4], [-1.1, 1.55, 0.6], [-0.5, 2.6, 3.1], [-1.1, 1.55, 0.6], 44, 42, false, "a mão aberta mede o tolete"],
+  [T.palmo, [-0.7, 3.6, 2.4], [-1.15, 1.5, 0.45], [-0.75, 3.4, 2.2], [-1.15, 1.5, 0.45], 44, 42, false, "a mão aberta mede o tolete"],
   [T.toletes, [0.0, 3.0, 6.0], [-0.9, 1.6, 0], [-0.2, 3.0, 5.6], [-1.0, 1.6, 0], 44, 42, false, "os toletes caem na câmara"],
   [T.folhaJunto, [-0.4, 2.8, 3.6], [-1.4, 1.8, 0.3], [-0.6, 2.8, 3.3], [-1.4, 1.8, 0.3], 44, 42, false, "as folhas verdes no meio dos toletes"],
   [T.acucar, [-0.5, 2.2, 1.9], [-1.2, 1.5, 0.5], [-0.55, 2.1, 1.7], [-1.2, 1.5, 0.5], 40, 38, false, "um tolete aberto: o açúcar fica no talo"],
@@ -35,7 +35,7 @@ const ROWS: R[] = [
   [T.forte, [0.4, 5.6, 7.0], [-1.5, 4.5, 0], [0.2, 5.6, 6.6], [-1.5, 4.5, 0], 42, 40, false, "o ventilador acelera (as pás borram)"],
   [T.limpa, [-2.8, 8.8, -8.8], [-7.6, 1.6, -5.8], [-3.0, 8.6, -8.6], [-7.6, 1.6, -5.8], 46, 44, false, "a mesma carreta, agora com a carga limpa"],
   [T.pedacinhos, [0.8, 3.8, 6.8], [-1.4, 3.2, 0.2], [0.6, 4.2, 6.4], [-1.4, 3.7, 0.3], 46, 44, false, "a lasca do nosso pé sobe junto com a folha"],
-  [T.lascas, [-2.0, 6.0, 12.5], [-3.8, 4.0, 0.6], [-4.5, 3.2, 10.5], [-7.0, 1.0, 2.2], 50, 46, false, "a lasca sai com a palha e cai no chão"],
+  [T.lascas, [1.0, 7.0, 20], [-1.8, 1.0, 3.0], [0.6, 6.7, 19.2], [-2.0, 0.8, 3.2], 52, 50, false, "a lasca sai com a palha e cai no chão"],
   [T.teste, [DUART[0], 21.9, DZ + 0.8], [DUART[0], 0, DZ], [DUART[0], 21.4, DZ + 0.75], [DUART[0], 0, DZ], 50, 50, true, "o ensaio de Duartina, de cima"],
   [T.porIsso, [-16, 2.4, 4.5], [-6, 1.2, 0], [-15.4, 2.3, 4.1], [-6, 1.2, 0], 48, 46, false, "atrás da máquina: a palhada"],
   [T.perto, [XP + 2.6, 2.6, 3.6], [XP - 0.2, 0.1, 0.4], [XP + 2.3, 2.3, 3.3], [XP - 0.2, 0.1, 0.4], 44, 40, true, "rente ao chão: lascas no meio da palha"],
@@ -74,15 +74,15 @@ const Seta: React.FC<{ t: number }> = ({ t }) => {
 
 const S = (p: V3, yaw: number, pose: WorkerState["pose"], o: Partial<WorkerState> = {}): WorkerState => ({ p, yaw, pose, ...o });
 const AWAY: V3 = [0, 0, 80];
-const HOOKW: V3 = [-3.0, 0, 6.0], STALKW: V3 = [S0 + 2.0, 0, 1.0];
+const HOOKW: V3 = [0.05, 0, 4.95], STALKW: V3 = [S0 + 2.6, 0, 1.0];
 const yawTo = (a: V3, b: V3) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 const WORKER: [number, WorkerState][] = [
   [0, S(HOOKW, yawTo(HOOKW, LAND), "think")],
-  [2.3, S(HOOKW, yawTo(HOOKW, LAND), "pointLo")],
+  [T.olha - 0.1, S(HOOKW, yawTo(HOOKW, LAND), "pointLo")], // aponta para a lasca em «Olha ali»
   [T.segue, S(AWAY, 0, "idle")], // sai de cena no corte, sem deslizar
   [T.tres, S(STALKW, -1.3, "pointHi")],
   [T.laEmbaixo, S(STALKW, -1.3, "pointLo")],
-  [T.discos - 0.05, S(AWAY, 0, "idle")], // fora antes de a frente da máquina chegar (crítico 11)
+  [T.discos, S(AWAY, 0, "idle")], // sai junto com o corte para os discos (crítico, 2ª leitura)
 ];
 
 const rpm = (t: number) => Math.round(rpmAt(t)).toLocaleString("pt-BR").replace(/,/g, ".");
@@ -105,7 +105,7 @@ const hud: HudData = {
     { a: T.extrator + 0.2, b: T.forte - 0.1, label: "ESSE É O", value: () => "EXTRATOR", y: 440, hi: true, tone: "blue" },
     { a: T.forte + 0.1, b: T.limpa - 0.1, label: "VENTILADOR", value: (t) => `${rpm(t)} RPM`, y: 440, hi: true, tone: "dark" },
     { a: T.limpa + 0.1, b: T.pedacinhos - 0.1, label: "CARGA", value: () => "MAIS LIMPA", y: 440, hi: true, tone: "green" },
-    { a: T.lascas + 0.05, b: T.teste - 0.1, label: "LASCAS", value: () => "SOBEM COM A FOLHA", y: 440, hi: true, tone: "red" },
+    { a: T.lascas + 0.05, b: T.teste - 0.1, label: "LASCAS", value: () => "SOBEM COM A FOLHA", y: 240, hi: true, tone: "red" },
     { a: T.teste + 0.1, b: T.porIsso - 0.1, label: "ENSAIO EM", value: () => "DUARTINA (SP)", y: 170, hi: true, tone: "dark" },
     { a: T.oitocentas, b: T.porIsso - 0.1, label: "800 RPM", value: (t) => (t < T.trezentos - 0.05 ? "?" : "330 KG/HA"), y: 300, hi: true, tone: "blue" },
     { a: T.milcem, b: T.porIsso - 0.1, label: "1.100 RPM", value: (t) => (t < T.quinhentos - 0.05 ? "?" : "500 KG/HA"), y: 1195, hi: true, tone: "red" },

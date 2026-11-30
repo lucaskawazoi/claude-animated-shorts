@@ -22,7 +22,7 @@ const STALK = 3.9; // «uns três metros» ao lado do operário de 2,25
 export const CUT_T = T.rente + 0.1; // o pé destacado é cortado em «rente ao chão» e tomba devagar (crítico 5)
 export const S0 = CUT_X + MX(CUT_T); // onde está o pé destacado (mundo)
 const ELB: V3 = [-4.3, 1.45, 0], ELT: V3 = [-7.4, 6.3, -3.4], BIN: V3 = [-7.6, 0, -5.8]; // elevador (base, topo) e carreta (local)
-const FANY = 4.45, EXIT: V3 = [-2.4, 5.75, 1.3]; // ventilador e boca do extrator (local): a palha sai do lado oposto ao da carreta
+const FANY = 4.45, EXIT: V3 = [-1.55, 5.75, 1.45]; // ventilador e boca do extrator (local): a palha sai do lado oposto ao da carreta
 export const DUART: V3 = [MX(28), 0, 30]; // o ensaio de Duartina (mundo), longe da linha
 export const hookOn = (t: number) => t < T.segue;
 const between = (t: number, a: number, b: number) => t > a && t < b;
@@ -45,7 +45,7 @@ const along = (pts: V3[], u: number): V3 => {
 };
 const BILLET_PATH: V3[] = [[0.15, 2.0, 0], [-0.8, 1.95, 0.1], [-1.5, 1.4, 0.15], [-3.2, 1.45, 0], ELB, ELT, [BIN[0], 2.6, BIN[2]]];
 // a folha sobe pela lateral da carcaça (não passa pelo cubo do ventilador) e sai pela boca
-const LEAF_IN: V3[] = [[0.15, 2.1, 0], [-0.9, 2.3, 0.4], [-0.93, 3.3, 0.57], [-0.93, FANY + 0.4, 0.57], [-1.7, 5.6, 0.9], EXIT];
+const LEAF_IN: V3[] = [[0.15, 2.1, 0], [-0.9, 2.3, 0.4], [-0.93, 3.3, 0.57], [-0.93, FANY + 0.4, 0.57], [-1.55, 5.6, 0.9], EXIT];
 // a lasca do nosso pé: sai do último tolete (que fica na câmara) e sobe pelo mesmo caminho da folha
 const REST6: V3 = [-2.28, 1.47, -0.52];
 const CHIP_UP: V3[] = [REST6, [-1.6, 2.4, 0.2], ...LEAF_IN.slice(2)];
@@ -54,7 +54,7 @@ export const CHIP_OUT = T.pedacinhos + 1.3; // a lasca sai pela boca do extrator
 /** voo ao sair do extrator (mundo): parte da boca no instante te, com a máquina já andada */
 const fly = (te: number, age: number, vx: number, vy: number, vz: number, g: number): V3 =>
   [MX(te) + EXIT[0] + (vx + V) * age, EXIT[1] + vy * age - 0.5 * g * age * age, EXIT[2] + vz * age];
-const LV = { vx: -1.2, vy: 1.6, vz: 2.0, g: 2.2 }, CV = { vx: -1.4, vy: 1.0, vz: 1.8, g: 4.0 }; // folha, lasca
+const LV = { vx: -0.4, vy: 1.6, vz: 2.0, g: 2.2 }, CV = { vx: -0.3, vy: 1.0, vz: 1.8, g: 4.0 }; // folha, lasca
 const landAge = (vy: number, g: number) => (vy + Math.sqrt(vy * vy + 2 * g * EXIT[1])) / g;
 /** onde a lasca do gancho cai (mundo) */
 export const LAND: V3 = (() => { const a = landAge(CV.vy, CV.g), p = fly(0.35, a, CV.vx, CV.vy, CV.vz, CV.g); return [p[0], 0, p[2]]; })();
@@ -75,18 +75,18 @@ const Leaf: React.FC<{ p: V3; t: number; k: number; hi?: number }> = ({ p, t, k,
 const SKIN = "#e8b48a";
 const FINGERS: [number, number, number][] = [[-0.07, -0.28, 0.2], [-0.025, -0.08, 0.24], [0.025, 0.12, 0.23], [0.07, 0.6, 0.18]]; // x, ângulo, comprimento
 const Palmo: React.FC<{ p: V3; s: number }> = ({ p, s }) => (
-  <G p={p} sc={s}>
+  <G p={p} sc={s * 1.1} r={[-PI / 2, 0, 0]}>
     <Box s={[0.2, 0.19, 0.05]} c={SKIN} o={{ emissive: "#ffffff", ei: 0.15 }} />
     {FINGERS.map(([x, a, L]) => <G key={x} p={[x, 0.09, 0]} r={[0, 0, -a]}><Box s={[0.045, L, 0.045]} p={[0, L / 2, 0]} c={SKIN} o={{ emissive: "#ffffff", ei: 0.15 }} /></G>)}
     <G p={[-0.1, -0.02, 0]} r={[0, 0, 1.2]}><Box s={[0.05, 0.17, 0.05]} p={[0, 0.085, 0]} c={SKIN} o={{ emissive: "#ffffff", ei: 0.15 }} /></G>
   </G>
 );
-/** lasca: fiapo de cana desfiado (miolo creme + tira de casca) */
+/** lasca: pedacinho de cana (mesma cor e mesmo nó do tolete, menor e mais fino) */
 const Chip: React.FC<{ p: V3; t: number; k: number; hi?: number; s?: number; still?: boolean }> = ({ p, t, k, hi = 0, s = 1, still }) => (
-  <G p={p} r={still ? [0, k * 1.1, 0.15] : [t * 2.6 + k, k, t * 1.8]} sc={s}>
-    <Box s={[0.34, 0.06, 0.1]} c={CANE_IN} o={{ emissive: hi ? HI : "#000000", ei: hi * 0.6 }} />
-    <Box s={[0.3, 0.035, 0.035]} p={[0.01, 0.04, 0.04]} c={CANE} cast={false} />
-    <Box s={[0.12, 0.05, 0.06]} p={[0.2, 0, -0.02]} r={[0, 0.5, 0]} c={CANE_IN} cast={false} />
+  <G p={p} r={still ? [0, k * 1.1, PI / 2] : [t * 2.6 + k, k, t * 1.8]} sc={s}>
+    <Cyl rt={0.07} h={0.3} c={CANE} seg={7} o={{ emissive: HI, ei: hi * 0.7 }} />
+    <Cyl rt={0.08} h={0.035} p={[0, 0.03, 0]} c={NODE} seg={7} cast={false} />
+    {[-0.152, 0.152].map((y) => <Cyl key={y} rt={0.062} h={0.01} p={[0, y, 0]} c={CANE_IN} seg={7} cast={false} />)}
   </G>
 );
 const Stalk: React.FC<{ p: V3; h?: number; r?: V3; hi?: number; ph?: number; rad?: number }> = ({ p, h = STALK, r, hi = 0, ph = 0, rad = 0.075 }) => (
@@ -199,7 +199,7 @@ const Chopper: React.FC<{ t: number; hi: number }> = ({ t, hi }) => (
 const Extractor: React.FC<{ t: number; hi: number }> = ({ t, hi }) => {
   // giro integrado (sem salto de ângulo): 3 rad/s a 800 rpm, 6 rad/s a 1.100; no gancho já forte
   const ang = hookOn(t) ? 6 * t : 3 * t + 3 * Math.max(0, t - T.forte - 0.4);
-  const blur = 0.08 + 0.4 * prog(rpmAt(t), 800, 1100);
+  const sp = prog(rpmAt(t), 800, 1100), blur = 0.08 + 0.5 * sp;
   return (
     <>
       <Cyl rt={0.9} h={1.9} p={[-1.5, 3.3 + 0.95, 0]} c="#ffd9a8" seg={18} open o={{ side: "double", opacity: 0.22, depthWrite: false }} cast={false} />
@@ -207,7 +207,7 @@ const Extractor: React.FC<{ t: number; hi: number }> = ({ t, hi }) => {
       <Cyl rt={0.7} h={0.02} p={[-1.5, FANY + 0.06, 0]} c="#e6ebef" o={{ opacity: blur, depthWrite: false }} cast={false} />
       <G p={[-1.5, FANY, 0]} r={[0, ang, 0]}>
         <Cyl rt={0.14} h={0.3} c={DARK} seg={10} />
-        {[0, 1, 2, 3].map((k) => <Box key={k} s={[0.56, 0.05, 0.3]} p={[0.38 * Math.cos((k * PI) / 2), 0, 0.38 * Math.sin((k * PI) / 2)]} r={[0.35, -(k * PI) / 2, 0]} c="#e6ebef" o={{ emissive: CY, ei: 0.15 + 0.8 * hi }} />)}
+        {[0, 1, 2, 3].map((k) => <Box key={k} s={[0.56, 0.05, 0.3]} p={[0.38 * Math.cos((k * PI) / 2), 0, 0.38 * Math.sin((k * PI) / 2)]} r={[0.35, -(k * PI) / 2, 0]} c="#e6ebef" o={{ emissive: CY, ei: 0.15 + 0.8 * hi, opacity: 1 - 0.65 * sp }} />)}
       </G>
       {/* capô em cotovelo, boca virada para o lado oposto ao da carreta */}
       <Cyl rt={0.9} rb={0.9} h={0.6} p={[-1.5, 5.45, 0]} c={BODY} seg={18} />
@@ -273,7 +273,7 @@ const Flow: React.FC<{ t: number; dim: number }> = ({ t, dim }) => {
       {Array.from({ length: nL }, (_, k) => { const u = (t * 0.5 + k / nL) % 1; return <Leaf key={`l${k}`} p={L(along(LEAF_IN, u))} t={t} k={k} />; })}
       {Array.from({ length: Math.round(14 * dim) }, (_, k) => {
         const per = 0.24, te = Math.floor(t / per - k) * per + (k % 3) * 0.05, age = t - te; if (age < 0 || age > 4) return null;
-        const p = fly(te, age, LV.vx - rnd(k) * 0.6, LV.vy + rnd(k + 1) * 0.5, LV.vz + rnd(k + 2) * 1.0, LV.g);
+        const p = fly(te, age, LV.vx - rnd(k) * 0.4, LV.vy + rnd(k + 1) * 0.5, LV.vz + rnd(k + 2) * 1.0, LV.g);
         return p[1] < 0.05 ? null : <Leaf key={`f${k}`} p={p} t={t} k={k} />;
       })}
       {Array.from({ length: Math.round(9 * dim) }, (_, k) => {
@@ -320,8 +320,9 @@ const Highlighted: React.FC<{ t: number }> = ({ t }) => {
     const tc = T.picador + ((k + 1) * 0.55 / (STALK + 0.2)) * (T.toletes - T.picador);
     const fall = ease(t, tc, tc + 0.6), rest: V3 = [-1.2 - 0.18 * k, 1.47, 0.5 - 0.17 * k];
     let p: V3 = [lerp(CHOP[0] - 0.4, rest[0], fall), lerp(CHOP[1], rest[1], fall) + 0.5 * Math.sin(PI * fall), rest[2] * fall];
+    let landed = false;
     if (t > T.pesado && k < 6) {
-      const go = prog(t, T.pesado + 0.15 * k, T.carga + 0.8 + 0.15 * k);
+      const go = prog(t, T.pesado + 0.15 * k, T.carga + 0.8 + 0.15 * k); landed = go >= 1;
       p = go < 0.25 ? [lerp(rest[0], ELB[0], go / 0.25), lerp(rest[1], ELB[1], go / 0.25), lerp(rest[2], 0, go / 0.25)] : along([ELB, ELT, [BIN[0] + 0.3 * k, 2.4, BIN[2]]], (go - 0.25) / 0.75);
     }
     const P: V3 = [p[0] + m, p[1], p[2]];
@@ -331,19 +332,19 @@ const Highlighted: React.FC<{ t: number }> = ({ t }) => {
       out.push(<G key="sug" p={P}>
         <G p={[-o, 0, 0]}><Cyl rt={0.11} h={0.25} p={[-0.125, 0, 0]} r={[0, 0, PI / 2]} c={CANE} seg={8} /><Cyl rt={0.1} h={0.02} p={[0.005, 0, 0]} r={[0, 0, PI / 2]} c={CANE_IN} seg={8} o={{ emissive: "#ffffff", ei: 0.8 }} /></G>
         <G p={[o, 0, 0]}><Cyl rt={0.11} h={0.25} p={[0.125, 0, 0]} r={[0, 0, PI / 2]} c={CANE} seg={8} /><Cyl rt={0.1} h={0.02} p={[-0.005, 0, 0]} r={[0, 0, PI / 2]} c={CANE_IN} seg={8} o={{ emissive: "#ffffff", ei: 0.8 }} /></G>
-        {Array.from({ length: 10 }, (_, j) => <Box key={j} s={[0.035, 0.035, 0.035]} p={[(rnd(j) - 0.5) * 0.12, 0.06 + 0.18 * ((t * 0.6 + rnd(j + 3)) % 1), (rnd(j + 5) - 0.5) * 0.2]} r={[t + j, j, 0]} c="#ffffff" o={{ emissive: "#ffffff", ei: 1.2 }} cast={false} />)}
+        {Array.from({ length: 10 }, (_, j) => <Box key={j} s={[0.03, 0.03, 0.03]} sc={0.5 + 0.5 * Math.abs(Math.sin(t * 5 + j))} p={[(j % 2 ? o : -o) + (j % 2 ? -0.012 : 0.012), (rnd(j) - 0.5) * 0.14, (rnd(j + 5) - 0.5) * 0.14]} r={[t + j, j, 0]} c="#ffffff" o={{ emissive: "#ffffff", ei: 1.4 }} cast={false} />)}
       </G>);
       continue;
     }
-    const halo = k === 0 || (k === 6 && t > T.forte);
-    out.push(<G key={`b${k}`}><Billet p={P} r={[0, 0.4 * k, 0]} hi={halo ? 1.6 : hi * 0.6} />{halo ? <Sph rad={0.36} p={P} c={HI} o={{ opacity: 0.22, emissive: HI, ei: 1.2, depthWrite: false }} cast={false} /> : null}</G>);
+    const halo = (k === 0 && !landed) || (k === 6 && t > T.forte && t < T.pedacinhos); // o destaque passa do tolete para a lasca
+    out.push(<G key={`b${k}`}><Billet p={P} r={[0, 0.4 * k, 0]} hi={landed ? 0 : halo ? 1.6 : hi * 0.6} />{halo ? <Sph rad={0.36} p={P} c={HI} o={{ opacity: 0.22, emissive: HI, ei: 1.2, depthWrite: false }} cast={false} /> : null}</G>);
   }
   if (between(t, T.pedacinhos, CHIP_OUT)) {
     const p = along(CHIP_UP, ease(t, T.pedacinhos, CHIP_OUT)), P: V3 = [p[0] + m, p[1], p[2]];
     out.push(<G key="lasca"><Chip p={P} t={t} k={3} hi={1.6} s={2.0} /><Sph rad={0.45} p={P} c={HI} o={{ opacity: 0.25, emissive: HI, ei: 1.5, depthWrite: false }} cast={false} /></G>);
   }
   // a mão aberta mede o tolete em «do tamanho de um palmo»
-  if (between(t, T.palmo - 0.1, T.folhaJunto)) out.push(<Palmo key="mao" p={[-1.16 + m, 1.74, 0.62]} s={Math.max(0.001, pk(t, T.palmo, 0.35))} />);
+  if (between(t, T.palmo - 0.1, T.folhaJunto)) out.push(<Palmo key="mao" p={[-1.17 + m, 1.62, 0.56]} s={Math.max(0.001, pk(t, T.palmo, 0.35))} />);
   // as folhas do pé destacado: chegam à câmara com os toletes (vermelhas em «atrapalha a moagem»); no «leve» sobem e saem
   if (t > T.toletes) {
     for (let k = 0; k < 4; k++) {
@@ -432,12 +433,14 @@ const Duartina: React.FC<{ t: number }> = ({ t }) => {
 /** atrás da máquina: a palhada de verdade, densa, com lascas no meio (acesas no «de perto») */
 const Closeup: React.FC<{ t: number }> = ({ t }) => {
   if (!between(t, T.porIsso - 0.2, T.voce)) return null;
-  const k = ease(t, T.perto, T.perto + 0.8), x0 = MX(T.porIsso) - 9;
+  const k = ease(t, T.deCana, T.deCana + 0.4), x0 = MX(T.porIsso) - 9;
   return (
     <G>
       <Box s={[16, 0.04, 7]} p={[x0 - 2, 0.03, 1.2]} c="#b89656" cast={false} />
       {Array.from({ length: 520 }, (_, i) => <Box key={`p${i}`} s={[0.6 + rnd(i + 2) * 0.5, 0.018, 0.05]} p={[x0 - 9 + rnd(i + 11) * 13, 0.06 + (i % 3) * 0.02, -2 + rnd(i + 13) * 6.4]} r={[0, rnd(i) * PI, (rnd(i + 1) - 0.5) * 0.2]} c={[STRAW, STRAW2, LEAF, "#8a7a3a"][i % 4]} cast={false} />)}
-      {Array.from({ length: 22 }, (_, i) => <Chip key={i} p={[x0 - 2.5 + rnd(i) * 5, 0.13, -0.8 + rnd(i + 4) * 3]} t={0} k={i} s={2.1} still hi={1.3 * k} />)}
+      {Array.from({ length: 22 }, (_, i) => <Chip key={i} p={[x0 - 2.5 + rnd(i) * 5, 0.13, -0.8 + rnd(i + 4) * 3]} t={0} k={i} s={t < T.perto ? 1.1 : 2.1} still />)}
+      <Chip p={[x0 - 0.2, 0.15, 0.4]} t={0} k={5} s={2.4} still hi={1.6 * k} />
+      {k > 0 ? <Sph rad={0.5} p={[x0 - 0.2, 0.15, 0.4]} c={HI} o={{ opacity: 0.25 * k, emissive: HI, ei: 1.5, depthWrite: false }} cast={false} /> : null}
     </G>
   );
 };
