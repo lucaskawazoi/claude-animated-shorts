@@ -125,16 +125,6 @@ const Inside: React.FC<{ c: V3; glow: boolean }> = ({ c, glow }) => {
   );
 };
 
-/** flocos de ferrugem nas esperas do pilar da frente (crescem no close da chuva) */
-const Flakes: React.FC<{ k: number }> = ({ k }) => (
-  <>
-    {k > 0.02 ? Array.from({ length: 28 }, (_, i) => {
-      const [dx, dz] = OFFS[i % 4], a = rnd(i * 7 + 1) * PI * 2, y = SY + 0.08 + rnd(i * 7 + 2) * (LEN - 0.12), s = (0.013 + rnd(i * 7 + 3) * 0.012) * k;
-      return <Box key={i} s={[s, s * 1.6, s * 0.6]} p={[FL[0] + dx + Math.cos(a) * BR, y, FL[2] + dz + Math.sin(a) * BR]} r={[a, a * 2, 0]} c={RUST_L} cast={false} />;
-    }) : null}
-  </>
-);
-
 const House: React.FC<{ t: number }> = ({ t }) => {
   const op = pillarOp(t), see = op < 1, rk = rustK(t), glowIn = inW(t, T.canto, T.peso);
   return (
@@ -152,7 +142,6 @@ const House: React.FC<{ t: number }> = ({ t }) => {
         const on = litOne(t, i) || glowIn, ei = inW(t, T.metade + 0.5, T.aEspera) ? 0.7 + 0.5 * Math.sin((t - T.metade) * 9) : 0.7;
         return <Cyl key={"fl" + i} rt={BR} h={LEN} seg={8} p={[FL[0] + dx, SY + LEN / 2, FL[2] + dz]} c={on ? HI : mix("#9aa7b2", RUST, rk)} o={on ? { emissive: HI, ei: q(ei, 10) } : undefined} />;
       })}
-      <Flakes k={lit(t) ? 0 : rk} />
       {/* paredes de tijolo entre os pilares (frente com porta e janela) */}
       <Bricks w={2 * PX - PS} h={FH} p={[0, 0, PZ - 0.02]} />
       <Bricks w={2 * PX - PS} h={FH} p={[0, 0, -PZ + 0.02]} />
@@ -179,12 +168,12 @@ const Ghost: React.FC<{ t: number }> = ({ t }) => {
   const wall = { opacity: q((t < T.pilar + 0.5 ? 0.2 : 0.08) * k), depthWrite: false, emissive: GHOST, ei: 0.4 }, col = { opacity: q((t < T.pilar + 0.5 ? 0.42 : 0.5) * k), depthWrite: false, emissive: GHOST, ei: 0.5 }; // na emenda, o concreto do pilar de cima é o que segura
   return (
     <G p={[0, SY, 0]} sc={[1, g, 1]}>
-      <Box s={[2 * PX - PS, FH, 0.18]} p={[0, FH / 2, PZ]} c={GHOST} o={wall} cast={false} />
-      <Box s={[2 * PX - PS, FH, 0.18]} p={[0, FH / 2, -PZ]} c={GHOST} o={wall} cast={false} />
-      <Box s={[0.18, FH, 2 * PZ - PS]} p={[-PX, FH / 2, 0]} c={GHOST} o={wall} cast={false} />
-      <Box s={[0.18, FH, 2 * PZ - PS]} p={[PX, FH / 2, 0]} c={GHOST} o={wall} cast={false} />
-      {CORNERS.map((c, i) => <Box key={i} s={[PS, FH, PS]} p={[c[0], FH / 2, c[2]]} c={GHOST} o={col} cast={false} />)}
-      <Box s={[2 * PX + 0.5, 0.16, 2 * PZ + 0.5]} p={[0, FH + 0.08, 0]} c={GHOST} o={col} cast={false} />
+      <Box s={[2 * PX - PS, FH, 0.18]} p={[0, FH / 2, PZ]} c={GHOST} o={wall} cast={false} recv={false} />
+      <Box s={[2 * PX - PS, FH, 0.18]} p={[0, FH / 2, -PZ]} c={GHOST} o={wall} cast={false} recv={false} />
+      <Box s={[0.18, FH, 2 * PZ - PS]} p={[-PX, FH / 2, 0]} c={GHOST} o={wall} cast={false} recv={false} />
+      <Box s={[0.18, FH, 2 * PZ - PS]} p={[PX, FH / 2, 0]} c={GHOST} o={wall} cast={false} recv={false} />
+      {CORNERS.map((c, i) => <Box key={i} s={[PS, FH, PS]} p={[c[0], FH / 2, c[2]]} c={GHOST} o={col} cast={false} recv={false} />)}
+      <Box s={[2 * PX + 0.5, 0.16, 2 * PZ + 0.5]} p={[0, FH + 0.08, 0]} c={GHOST} o={col} cast={false} recv={false} />
     </G>
   );
 };
@@ -209,8 +198,9 @@ const Splice: React.FC<{ t: number }> = ({ t }) => {
     if (tap > 0 && tap < 1) out.push(<Sph key="f" rad={0.09 * (1 - tap) + 0.02} p={[FL[0] + dx, SY + LEN, FL[2] + dz]} c="#ffffff" o={{ emissive: "#fff6c0", ei: 1.4, opacity: q(1 - tap * 0.7), depthWrite: false }} cast={false} />);
     if (t > T.naoSegura) out.push(<Arrow key="a" p={[FL[0] + dx, y0 + NB + 0.04, FL[2] + dz]} k={0.65 * ease(t, T.naoSegura, T.naoSegura + 0.25)} />);
   } else {
+    const up = 1 - 0.75 * ease(t, T.baixo, T.baixo + 0.4), ob = up < 1 ? { opacity: q(up), depthWrite: false } : {};
     const NB = 1.4, yb = lerp(SY + LEN + 2.4, SY + 0.08, ease(t, T.deita, T.deita + 0.9)) + 0.02 * Math.sin(Math.max(0, t - BAND - 0.3) * 30) * (t < BAND + 0.9 ? 1 : 0);
-    OFFS.forEach(([dx, dz], i) => out.push(<Cyl key={i} rt={BRN} h={NB} seg={10} p={[FL[0] + dx + NOFF[i][0], yb + NB / 2, FL[2] + dz + NOFF[i][1]]} c={NEW} o={{ emissive: "#ffffff", ei: 0.2 }} />));
+    OFFS.forEach(([dx, dz], i) => out.push(<Cyl key={i} rt={BRN} h={NB} seg={10} p={[FL[0] + dx + NOFF[i][0], yb + NB / 2, FL[2] + dz + NOFF[i][1]]} c={NEW} o={{ emissive: "#ffffff", ei: 0.2, ...ob }} />));
     const kb = fade(t, BAND, T.enferruja, 0.25);
     if (kb > 0) out.push(<Box key="b" s={[PS + 0.06, LEN - 0.08, PS + 0.06]} p={[FL[0], SY + 0.08 + (LEN - 0.08) / 2, FL[2]]} c={HI} o={{ opacity: q(0.32 * kb), depthWrite: false, emissive: HI, ei: 0.8 }} cast={false} />);
     if (t > BAND + 0.2 && t < T.aEspera) out.push(<Arrow key="a" p={[FL[0], yb + NB + 0.05, FL[2]]} k={ease(t, BAND + 0.2, BAND + 0.45)} />);
@@ -251,7 +241,13 @@ const Neighbors: React.FC = () => (
 
 // ---------------- bancada dos pesos ----------------
 const Plate: React.FC<{ p: V3; k?: number }> = ({ p, k = 0 }) => <Box s={[0.82, 0.14, 0.82]} p={p} c={k % 2 ? "#5a6169" : IRON} o={{ metal: 0.4, rough: 0.5 }} />;
-const Crack: React.FC<{ p: V3; w: number; k: number }> = ({ p, w, k }) => (k > 0 ? <Box s={[Math.min(w, 0.91) * k, 0.03, 0.91]} p={p} c="#1c1c1c" cast={false} /> : null);
+const Crack: React.FC<{ p: V3; k: number; bar: boolean }> = ({ p, k, bar }) => {
+  if (k <= 0) return null;
+  if (!bar) return <Box s={[0.88 * k, 0.03, 0.88]} p={p} c="#1c1c1c" cast={false} />; // dentro do contorno do bloco
+  // com a barra: a fenda só na face da frente, aberta onde a barra amarela passa (o ferro atravessa a rachadura)
+  const w = 0.36 * k;
+  return <>{[-1, 1].map((s) => <Box key={s} s={[w, 0.035, 0.012]} p={[p[0] + s * (0.44 - w / 2), p[1], p[2] + 0.452]} c="#1c1c1c" cast={false} />)}</>;
+};
 
 const Lab: React.FC<{ t: number }> = ({ t }) => {
   if (t < T.peso - 0.5 || t > T.subir + 0.5) return null;
@@ -283,7 +279,7 @@ const Lab: React.FC<{ t: number }> = ({ t }) => {
       <Box s={[0.9, BH / 2, 0.9]} p={[R[0], y0 + BH * 0.75, R[2]]} c={CONC} o={conc} cast={!steel} />
       <Box s={[0.9, BH / 2, 0.9]} p={[R[0], bot + BH * 0.25, R[2]]} c={CONC} o={conc} cast={!steel} />
       {steel ? <Cyl rt={0.06} h={BH + 0.3} p={[R[0], y0 + BH / 2, R[2]]} c={HI} o={{ emissive: HI, ei: 0.8 }} /> : null}
-      <Crack p={[R[0], y0 + BH / 2, R[2]]} w={0.94} k={steel ? kc : t < tc + 0.15 ? kc : 0} />
+      <Crack p={[R[0], y0 + BH / 2, R[2]]} bar={steel} k={steel ? kc : t < tc + 0.15 ? kc : 0} />
       {plateIn > 0 ? (
         <>
           <Cyl rt={0.025} h={0.45} p={[R[0], bot - 0.22, R[2]]} c={IRON} />
@@ -295,14 +291,32 @@ const Lab: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------------- corte da barra (ferrugem) e o concreto do pilar novo ----------------
-const R0 = 0.45, FACE = 1.4, CH = 0.145; // raio da barra; da barra às faces de +x e +z; altura da placa (topo rente ao anel)
-/** rachadura em dois trechos, de a até c passando por b, crescendo com k */
-const CrackLine: React.FC<{ a: [number, number]; b: [number, number]; c: [number, number]; y: number; h: number; k: number }> = ({ a, b, c, y, h, k }) => (
+const R0 = 0.45, FACE = 1.4, BACK = 2.8, CH = 0.148, TOP = 0.6; // raio da barra; da barra às faces de +x/+z e às de −x/−z; placa de 0,6 a 0,748 (rente ao anel, que vai a 0,75)
+type P2 = [number, number]; // (dx, dz) a partir do centro da barra
+/** costuras das duas rachaduras: do anel (raio r) até a face de +z e até a de +x */
+const seamZ = (r: number): P2[] => [[0, r], [0.1, r + (FACE - r) * 0.5], [0.02, FACE]];
+const seamX = (r: number): P2[] => [[r, 0], [r + (FACE - r) * 0.5, -0.09], [FACE, -0.02]];
+const arc = (r: number, a0: number, a1: number, n = 36): P2[] => Array.from({ length: n - 1 }, (_, i) => { const a = a0 + ((a1 - a0) * (i + 1)) / n; return [r * Math.cos(a), r * Math.sin(a)]; });
+const geo = new Map<string, THREE.ExtrudeGeometry>(); // ponytail: um por raio em degraus de 5 mm (~60 no vídeo todo)
+const v2 = (pts: P2[]) => pts.map(([x, z]) => new THREE.Vector2(x, -z)); // girada −90° em x: (x, y) do desenho vira (x, −z) do mundo
+/** a placa com o furo do tamanho do anel: inteira (enquanto chega, sem costura à mostra), a que fica e o canto que salta */
+const slab = (r: number, part: "whole" | "main" | "corner") => {
+  const k = `${part}${r}`; let g = geo.get(k); if (g) return g;
+  const sh = new THREE.Shape(v2(
+    part === "corner" ? [...seamZ(r), [FACE, FACE], ...seamX(r).reverse(), ...arc(r, 0, PI / 2)]
+    : part === "main" ? [...seamX(r), [FACE, -BACK], [-BACK, -BACK], [-BACK, FACE], ...seamZ(r).reverse(), ...arc(r, PI / 2, 2 * PI)]
+    : [[FACE, FACE], [FACE, -BACK], [-BACK, -BACK], [-BACK, FACE]]));
+  if (part === "whole") sh.holes.push(new THREE.Path(v2(arc(r, 0, 2 * PI, 64))));
+  g = new THREE.ExtrudeGeometry(sh, { depth: CH, bevelEnabled: false });
+  geo.set(k, g); return g;
+};
+/** rachadura: linha escura chata sobre a face que fica, encostada na costura e crescendo do anel para fora */
+const CrackLine: React.FC<{ pts: P2[]; side: 1 | -1; c: V3; k: number }> = ({ pts, side, c, k }) => (
   <>
-    {([[a, b, clamp(k * 2)], [b, c, clamp(k * 2 - 1)]] as [[number, number], [number, number], number][]).map(([p, q2, u], i) => {
-      if (u <= 0) return null;
-      const dx = (q2[0] - p[0]) * u, dz = (q2[1] - p[1]) * u, L = Math.hypot(dx, dz);
-      return <Box key={i} s={[0.085, h, L]} p={[p[0] + dx / 2, y, p[1] + dz / 2]} r={[0, Math.atan2(dx, dz), 0]} c="#151515" cast={false} />;
+    {pts.slice(1).map((b, i) => {
+      const a = pts[i], u = clamp(k * (pts.length - 1) - i); if (u <= 0) return null;
+      const dx = (b[0] - a[0]) * u, dz = (b[1] - a[1]) * u, L = Math.hypot(dx, dz), W = 0.045, nx = (side * dz) / L * W / 2, nz = (-side * dx) / L * W / 2;
+      return <Box key={i} s={[W, 0.002, L + 0.02]} p={[c[0] + a[0] + dx / 2 + nx, TOP + CH + 0.002, c[2] + a[1] + dz / 2 + nz]} r={[0, Math.atan2(dx, dz), 0]} c="#2a2724" cast={false} recv={false} />;
     })}
   </>
 );
@@ -311,9 +325,11 @@ const Section: React.FC<{ t: number }> = ({ t }) => {
   // aço comido (c) e quanto a ferrugem ocupa (2 a 6 vezes); depois que o concreto chega, a corrosão avança e o anel incha
   const c = 0.3 * ease(t, T.ferrugem + 0.1, T.duas) + 0.25 * ease(t, T.dentro + 0.9, T.racha + 0.2), ratio = lerp(2, 6, ease(t, T.duas + 0.1, T.seis + 0.1));
   const rc = R0 * Math.sqrt(1 - c), ro = R0 * Math.sqrt(1 - c + ratio * c), C: V3 = [SECT[0], 0.6, SECT[2]];
-  const cast = ease(t, T.dentro, T.dentro + 0.8), crack = ease(t, T.racha, T.racha + 0.6), pop = t > T.racha + 0.65 ? t - T.racha - 0.65 : 0;
-  const x1 = C[0] + FACE, z1 = C[2] + FACE, W0 = 4.2, x0 = x1 - W0, z0 = z1 - W0, h = CH * Math.max(0.02, cast), cy = C[1] + h / 2;
-  const up = Math.min(1, pop / 0.18), out = Math.max(0, pop - 0.18); // o canto sobe acima do anel antes de sair: não o atravessa
+  // o concreto aparece no lugar em 0,4 s (12 quadros), já em volta do anel; o furo acompanha o anel, então a placa nunca o cobre
+  const op = q(clamp((t - T.dentro) / 0.4)), crack = ease(t, T.racha, T.racha + 0.6);
+  const r = Math.ceil((ro + 0.004) * 200) / 200, y = TOP;
+  // o canto salta para fora na diagonal, longe do anel (sobe pouco e nunca passa por cima dele)
+  const u = clamp((t - T.racha - 0.65) / 0.55), d = 1.3 * (1 - (1 - u) ** 2) / Math.SQRT2, hop = 0.3 * Math.sin(PI * u);
   return (
     <>
       <Box s={[9, 0.6, 9]} p={[C[0] - 1.2, 0.3, C[2] - 1.2]} c="#d9d4c7" />
@@ -321,23 +337,19 @@ const Section: React.FC<{ t: number }> = ({ t }) => {
       <mesh position={[C[0], C[1] + 0.19, C[2]]} rotation={[PI / 2, 0, 0]} material={mat("#ffffff", { emissive: "#ffffff", ei: 0.6 })}><torusGeometry args={[R0, 0.014, 6, 48]} /></mesh>
       <Cyl rt={ro} h={0.3} p={[C[0], C[1], C[2]]} c={RUST_L} seg={40} o={{ rough: 1 }} />
       <Cyl rt={rc} h={0.36} p={[C[0], C[1], C[2]]} c="#aeb8c2" seg={40} o={{ metal: 0.6, rough: 0.35 }} />
-      {cast > 0 ? (
+      {op > 0 && op < 1 ? <mesh geometry={slab(r, "whole")} material={mat(CONC, { opacity: op, depthWrite: false })} position={[C[0], y, C[2]]} rotation={[-PI / 2, 0, 0]} /> : null}
+      {op >= 1 ? (
         <>
-          <Box s={[W0, h, W0 - FACE]} p={[(x0 + x1) / 2, cy, (z0 + C[2]) / 2]} c={CONC} />
-          <Box s={[W0 - FACE, h, FACE]} p={[(x0 + C[0]) / 2, cy, (C[2] + z1) / 2]} c={CONC} />
-          {/* o canto que a ferrugem empurra para fora */}
-          <G p={[x1 - FACE / 2 + out * 1.6, cy + 0.3 * up + Math.max(-1.2, 1.2 * out - 5 * out * out), z1 - FACE / 2 + out * 1.6]} r={[out * 2.5, 0, -out * 1.8]}>
-            <Box s={[FACE, h, FACE]} c="#b9bab4" />
-          </G>
-          <CrackLine a={[C[0], C[2] + ro]} b={[C[0] + 0.1, C[2] + ro + (FACE - ro) * 0.5]} c={[C[0] + 0.02, z1]} y={cy + 0.006} h={h + 0.012} k={crack} />
-          <CrackLine a={[C[0] + ro, C[2]]} b={[C[0] + ro + (FACE - ro) * 0.5, C[2] - 0.09]} c={[x1, C[2] - 0.02]} y={cy + 0.006} h={h + 0.012} k={crack} />
+          <mesh geometry={slab(r, "main")} material={mat(CONC)} position={[C[0], y, C[2]]} rotation={[-PI / 2, 0, 0]} castShadow receiveShadow />
+          <mesh geometry={slab(r, "corner")} material={mat(CONC)} position={[C[0] + d, y + hop, C[2] + d]} rotation={[-PI / 2, 0, 0]} castShadow receiveShadow />
+          <CrackLine pts={seamZ(r)} side={-1} c={C} k={crack} />
+          <CrackLine pts={seamX(r)} side={1} c={C} k={crack} />
         </>
       ) : null}
     </>
   );
 };
 
-// ---------------- grade de 100 casas ----------------
 const Grid: React.FC<{ t: number }> = ({ t }) => {
   const N = 100, SP = 0.72;
   const { base, slab, order } = useMemo(() => {

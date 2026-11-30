@@ -7,7 +7,7 @@ export const T = {
   pilar: find("todo pilar tem ferro"), canto: find("ferro dentro"),
   peso: find("o concreto aguenta peso"), puxado: find("puxado racha facil"), rachou: find("racha facil"), segura: find("quem segura o puxao"),
   subir: find("pra subir mais um andar"), ponta: find("ferro novo encostado"), naoSegura: find("nao segura o puxao"), deita: find("o novo deita"),
-  metade: find("o ferro pra fora e a metade"), aEspera: find("a espera"),
+  metade: find("o ferro pra fora e a metade"), baixo: find("metade de baixo"), aEspera: find("a espera"),
   enferruja: find("mas fora do concreto"), ferrugem: find("e a ferrugem ocupa"), duas: find("de duas a seis"), seis: find("seis vezes"),
   dentro: find("se ela avancar"), racha: find("e racha o concreto"),
   anos: find("se pegou anos"), engenheiro: find("e o engenheiro"),
@@ -39,8 +39,7 @@ S.push(
   ["airpush", T.subir + 0.05, -15], ["clank", T.ponta + 0.45, -12], ["creak", T.naoSegura + 0.3, -13], ["slide", T.deita + 0.1, -15], ["clank", T.deita + 0.85, -12],
   ["ding", BAND + 0.05, -13], ["creak", BAND + 0.3, -16], ["stamp", STAMP, -10],
   ["drip", T.enferruja + 0.3, -13], ["creak", T.duas + 0.1, -14],
-  ["crack", T.racha + 0.15, -11], ["stone", T.racha + 0.8, -12],
-  ["scrape", T.anos + 0.35, -15], ["scrape", T.anos + 1.1, -15],
+  ["crack", T.racha + 0.15, -11], ["stone", T.racha + 1.18, -12], // o canto assenta na bancada
   ["pop", T.cem + 0.4, -13], ["coins", T.oitenta - 0.9, -15], ["whoosh", T.entao + 0.05, -18],
 );
 export const SFX = S;

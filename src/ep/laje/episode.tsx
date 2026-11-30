@@ -47,8 +47,8 @@ const ENGW: V3 = [-PX + 0.75, SY, PZ - 0.3];
 const yawTo = (a: V3, b: V3) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 const WORKER: [number, WorkerState][] = [
   [0, S(AWAY, 0, "idle")],
-  [T.anos, S(ENGW, yawTo(ENGW, FL), "chisel", { prop: "hammer" })],
-  [T.engenheiro, S(ENGW, yawTo(ENGW, FL), "pointLo", { prop: "hammer" })],
+  [T.anos, S(ENGW, yawTo(ENGW, FL), "think")], // olha a espera (o exame é do engenheiro; martelo no ar não é exame)
+  [T.engenheiro, S(ENGW, yawTo(ENGW, FL), "pointLo")],
   [T.cem, S(AWAY, 0, "idle")],
 ];
 
@@ -67,9 +67,9 @@ const Carimbo: React.FC<{ t: number }> = ({ t }) => {
   const a = STAMP, k = win(t, a, T.enferruja, 0.06); if (k <= 0) return null;
   const s = pop(t, a, 0.22), shake = Math.sin((t - a) * 34) * 7 * (1 - prog(t, a, a + 0.45));
   return (
-    <div style={{ position: "absolute", left: 0, width: 1080, top: 250, display: "flex", justifyContent: "center", opacity: k, transform: `rotate(${-6 + shake * 0.3}deg) scale(${s * 1.04})` }}>
-      <div style={{ padding: "6px 46px 14px", border: "12px solid #e0262b", borderRadius: 22, background: "#fffffff2", boxShadow: "0 8px 0 #00000055" }}>
-        <span style={{ fontFamily: FONT, fontSize: 150, color: "#e0262b", lineHeight: 1, letterSpacing: 4 }}>ESPERA</span>
+    <div style={{ position: "absolute", left: 10, width: 490, top: 830, display: "flex", justifyContent: "center", opacity: k, transform: `rotate(${-6 + shake * 0.3}deg) scale(${s * 1.04})` }}>
+      <div style={{ padding: "4px 30px 10px", border: "10px solid #e0262b", borderRadius: 18, background: "#fffffff2", boxShadow: "0 8px 0 #00000055" }}>
+        <span style={{ fontFamily: FONT, fontSize: 108, color: "#e0262b", lineHeight: 1, letterSpacing: 3 }}>ESPERA</span>
       </div>
     </div>
   );
@@ -78,17 +78,16 @@ const Carimbo: React.FC<{ t: number }> = ({ t }) => {
 const hud: HudData = {
   // números de videos/mep-shorts/e23-laje/FONTES.md; o texto da tela usa as palavras da fala
   pills: [
-    { a: T.canto, b: T.peso - 0.1, label: "UM FERRO", value: () => "EM CADA CANTO", y: 1150, hi: true, tone: "blue" },
     { a: T.peso + 0.15, b: T.segura - 0.1, label: "PESO", value: (t) => `AGUENTA ${count(t, T.peso + 0.15, T.peso + 1.15, 1, 10)}`, y: 240, hi: true, tone: "green" },
     { a: T.rachou + 0.3, b: T.segura - 0.1, label: "PUXADO", value: () => "RACHA COM 1", y: 360, hi: true, tone: "red" },
     { a: T.segura + 0.1, b: T.subir - 0.1, label: "O FERRO", value: () => "SEGURA", y: 240, hi: true, tone: "gold" },
-    { a: BAND, b: T.aEspera - 0.1, label: "LADO A LADO", value: () => "≈ 40 CM", y: 300, hi: true, tone: "gold" },
+    { a: T.deita + 0.6, b: T.metade - 0.1, label: "LADO A LADO", value: () => "≈ 40 CM", y: 300, hi: true, tone: "gold" },
     { a: T.ferrugem + 0.1, b: T.duas - 0.05, label: "O FERRO", value: () => "CORTADO", y: 240, hi: true, tone: "dark" },
     { a: T.duas, b: T.dentro - 0.1, label: "FERRUGEM", value: (t) => `×${count(t, T.duas + 0.1, T.seis + 0.1, 2, 6)}`, y: 240, hi: true, tone: "red" },
     { a: T.racha, b: T.anos - 0.1, label: "O CONCRETO", value: () => "RACHA", y: 240, hi: true, tone: "red" },
     { a: T.engenheiro, b: T.cem - 0.1, label: "QUEM DECIDE:", value: () => "O ENGENHEIRO", y: 170, hi: true, tone: "blue" },
     { a: T.oitenta - 1.0, b: T.entao - 0.1, label: "SEM ENGENHEIRO", value: (t) => `${count(t, T.oitenta - 1.0, T.oitenta + 0.45, 0, 85)} DE 100`, y: 200, hi: true, tone: "red" },
-    { a: T.oitenta, b: T.entao - 0.1, label: "CAU/DATAFOLHA", value: () => "2015", y: 1170, tone: "dark" },
+    { a: T.oitenta, b: T.entao - 0.1, label: "CAU/DATAFOLHA", value: () => "2015", y: 330, tone: "dark" },
   ],
   titles: [{ a: -0.4, text: "FERRO ESQUECIDO?", size: 96, len: T.esquecido - 0.1 + 0.4 }, { a: T.end - 0.7, text: "FERRO ESQUECIDO?", size: 96, len: 3 }], // o último quadro devolve o primeiro
   alerts: [],
