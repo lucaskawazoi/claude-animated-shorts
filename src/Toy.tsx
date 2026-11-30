@@ -53,11 +53,12 @@ export const Toy: React.FC = () => {
   const frame = useCurrentFrame();
   const ip = getInputProps() as Props;
   const t = ip.t ?? frame / FPS;
+  const fz = EP.FREEZE?.find(([a, b]) => t >= a && t < b), ts = fz ? fz[0] : t;
   return (
     <AbsoluteFill style={{ background: EP.ENV.bg }}>
-      <div style={{ position: "absolute", inset: 0, filter: ip.exposure === false ? undefined : `brightness(${exposureAt(t)})` }}>
+      <div style={{ position: "absolute", inset: 0, filter: `${ip.exposure === false ? "" : `brightness(${exposureAt(t)})`}${fz ? " saturate(0.12) contrast(1.1)" : ""}` || undefined }}>
         <ThreeCanvas width={1080} height={1920} shadows={{ type: THREE.PCFSoftShadowMap }} gl={{ antialias: true, toneMapping: THREE.NoToneMapping }} camera={{ fov: 55, near: 0.3, far: 900, position: [0, 3, 10] }}>
-          <Scene t={t} ov={ip.cam} />
+          <Scene t={ts} ov={ip.cam} />
         </ThreeCanvas>
       </div>
       {ip.hud === false ? null : <Hud t={t} captions={ip.captions !== false} />}
