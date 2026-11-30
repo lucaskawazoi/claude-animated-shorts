@@ -7,6 +7,7 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Box, Cone, Cyl, G, MatOpts, Sph, V3, clamp, ease, lerp, mat, outBack, prog, rnd } from "../../toy/kit";
 import { Clouds, Sky } from "../../toy/scenery";
+import { useThree } from "@react-three/fiber";
 import { BAND, T } from "./cues";
 
 const PI = Math.PI;
@@ -18,7 +19,7 @@ const OFFS: [number, number][] = [[-BO, -BO], [BO, -BO], [-BO, BO], [BO, BO]];
 export const LAB: V3 = [60, 0, 0], SECT: V3 = [60, 0, 30], GRID: V3 = [60, 0, 60];
 
 const CONC = "#a9aaa5", CONC_D = "#8c8d88", BRICK = "#c4623a", MORTAR = "#e0b28f", RUST = "#7e3a1c", RUST_L = "#b85a2a";
-const STEEL = "#8d9aa6", NEW = "#5aa8ff", HI = "#ffd23f", GHOST = "#7cc8ff", WATER = "#d8ecff", IRON = "#3b4047";
+const STEEL = "#8d9aa6", NEW = "#f4f6f8", BRN = 0.042, HI = "#ffd23f", GHOST = "#7cc8ff", WATER = "#d8ecff", IRON = "#3b4047";
 
 const q = (x: number, n = 20) => Math.round(x * n) / n; // ponytail: opacidade/cor em degraus para o cache de materiais não crescer
 const fade = (t: number, a: number, b: number, d = 0.3) => clamp(Math.min((t - a) / d, (b - t) / d));
@@ -30,6 +31,10 @@ const pillarOp = (t: number) => (inW(t, T.esperando + 0.25, T.peso) || inW(t, T.
 /** a espera do pilar da frente: limpa no começo do close da chuva, enferruja em segundos (antes e depois, já enferrujada) */
 const rustK = (t: number) => (inW(t, T.enferruja, T.ferrugem) ? ease(t, T.enferruja + 0.25, T.enferruja + 1.7) : 1);
 const lit = (t: number) => inW(t, T.subir, T.enferruja); // esperas do pilar da frente acesas durante a emenda
+/** na tentativa de ponta, só a espera usada acende (crítico: «na ponta» tem de ser visível no celular) */
+const litOne = (t: number, i: number) => lit(t) && (t >= T.deita || i === 2);
+/** barras novas ao lado das esperas, cada uma girada para um lado (não se tocam) */
+const NOFF: [number, number][] = [[0, 0.075], [-0.075, 0], [0.075, 0], [0, -0.075]];
 
 // ---------------- rua ----------------
 const Rain: React.FC<{ t: number }> = ({ t }) => {
@@ -38,9 +43,10 @@ const Rain: React.FC<{ t: number }> = ({ t }) => {
     const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.016, 0.5, 0.016), mat("#e6f1fa", { opacity: 0.5, depthWrite: false }), N);
     im.castShadow = false; im.frustumCulled = false; return im;
   }, []);
-  const d = new THREE.Object3D();
+  const cam = useThree((st) => st.camera), d = new THREE.Object3D();
   for (let i = 0; i < N; i++) {
     d.position.set(lerp(-22, 22, rnd(i * 3 + 1)), 14 - ((rnd(i * 3 + 3) * 14 + t * 10) % 14), lerp(-6, 17, rnd(i * 3 + 2)));
+    d.scale.setScalar(d.position.distanceTo(cam.position) < 3.5 ? 0.0001 : 1);
     d.rotation.set(0, 0, 0.07); d.updateMatrix(); m.setMatrixAt(i, d.matrix);
   }
   m.instanceMatrix.needsUpdate = true;
@@ -72,10 +78,13 @@ const Drips: React.FC<{ t: number }> = ({ t }) => (
       return <Sph key={i} rad={0.022} ws={6} hs={5} p={p} c="#9fc9ec" o={{ emissive: "#5d9fd6", ei: 0.3, rough: 0.05, metal: 0.3 }} cast={false} />;
     })}
     {/* a mancha laranja que a água da ferrugem deixa na face do pilar e na beira da laje */}
-    <Box s={[0.22, 2.1, 0.02]} p={[FL[0] + 0.02, SY - 1.2, FL[2] + PS / 2 + 0.012]} c={RUST_L} cast={false} />
-    <Box s={[0.1, 0.9, 0.02]} p={[FL[0] - 0.05, SY - 2.6, FL[2] + PS / 2 + 0.012]} c="#c07a4a" cast={false} />
-    <Box s={[0.02, 1.6, 0.2]} p={[FL[0] - PS / 2 - 0.012, SY - 0.95, FL[2] + 0.04]} c={RUST_L} cast={false} />
-    <Box s={[0.3, 0.19, 0.02]} p={[FL[0] + 0.02, FH + 0.09, FL[2] + 0.25 + 0.012]} c={RUST_L} cast={false} />
+    {[[-0.11, 0.035, 1.9, RUST_L], [-0.05, 0.05, 2.5, "#a9542a"], [0.02, 0.03, 1.3, RUST_L], [0.07, 0.045, 2.1, "#c07a4a"], [0.12, 0.025, 0.9, "#a9542a"]].map(([x, w, h, c], i) => (
+      <Box key={i} s={[w as number, h as number, 0.02]} p={[FL[0] + (x as number), FH - (h as number) / 2, FL[2] + PS / 2 + 0.012]} c={c as string} cast={false} />
+    ))}
+    {[[-0.06, 0.03, 1.6], [0.02, 0.045, 1.1], [0.09, 0.025, 2.0]].map(([z, w, h], i) => (
+      <Box key={"l" + i} s={[0.02, h, w]} p={[FL[0] - PS / 2 - 0.012, FH - h / 2, FL[2] + z]} c={i % 2 ? RUST_L : "#a9542a"} cast={false} />
+    ))}
+    {[[-0.08, 0.06], [0.03, 0.08], [0.11, 0.04]].map(([x, w], i) => <Box key={"b" + i} s={[w, 0.19, 0.02]} p={[FL[0] + x, FH + 0.09, FL[2] + 0.25 + 0.012]} c={RUST_L} cast={false} />)}
   </>
 );
 
@@ -139,7 +148,10 @@ const House: React.FC<{ t: number }> = ({ t }) => {
         </React.Fragment>
       ))}
       {/* espera do pilar da frente: a que a fala segue */}
-      <Esperas c={FL} tilt={false} color={lit(t) ? HI : glowIn ? HI : mix("#9aa7b2", RUST, rk)} o={lit(t) || glowIn ? { emissive: HI, ei: 0.7 } : undefined} />
+      {OFFS.map(([dx, dz], i) => {
+        const on = litOne(t, i) || glowIn, ei = inW(t, T.metade + 0.5, T.aEspera) ? 0.7 + 0.5 * Math.sin((t - T.metade) * 9) : 0.7;
+        return <Cyl key={"fl" + i} rt={BR} h={LEN} seg={8} p={[FL[0] + dx, SY + LEN / 2, FL[2] + dz]} c={on ? HI : mix("#9aa7b2", RUST, rk)} o={on ? { emissive: HI, ei: q(ei, 10) } : undefined} />;
+      })}
       <Flakes k={lit(t) ? 0 : rk} />
       {/* paredes de tijolo entre os pilares (frente com porta e janela) */}
       <Bricks w={2 * PX - PS} h={FH} p={[0, 0, PZ - 0.02]} />
@@ -151,8 +163,10 @@ const House: React.FC<{ t: number }> = ({ t }) => {
       <Box s={[1.32, 0.1, 0.14]} p={[-0.9, 1.2, PZ + 0.12]} c="#e9e4da" />
       {/* a laje e a caixa d'água */}
       <Box s={[2 * PX + 0.5, 0.18, 2 * PZ + 0.5]} p={[0, FH + 0.09, 0]} c={CONC} />
-      <Cyl rt={0.62} rb={0.5} h={0.9} p={[1.0, SY + 0.45, -1.2]} c="#2f7fc0" seg={20} />
-      <Cyl rt={0.66} h={0.1} p={[1.0, SY + 0.95, -1.2]} c="#4a9be0" seg={20} />
+      <G vis={!inW(t, T.subir, T.enferruja)}>{/* some na emenda: ficava no eixo da câmera, azul atrás da barra */}
+        <Cyl rt={0.62} rb={0.5} h={0.9} p={[1.0, SY + 0.45, -1.2]} c="#2f7fc0" seg={20} />
+        <Cyl rt={0.66} h={0.1} p={[1.0, SY + 0.95, -1.2]} c="#4a9be0" seg={20} />
+      </G>
       <Drips t={t} />
     </>
   );
@@ -189,13 +203,14 @@ const Splice: React.FC<{ t: number }> = ({ t }) => {
   const out: React.ReactNode[] = [];
   if (t < T.deita) {
     // de ponta: encosta na espera mais perto da câmera; a seta puxa e a junta abre (não segura o puxão)
-    const [dx, dz] = OFFS[2], NB = 0.7, land = ease(t, T.ponta, T.ponta + 0.45), pull = ease(t, T.naoSegura + 0.3, T.naoSegura + 0.9);
-    const y0 = lerp(SY + LEN + 1.6, SY + LEN, land) + 0.55 * pull;
-    out.push(<Cyl key="w" rt={BR} h={NB} seg={8} p={[FL[0] + dx, y0 + NB / 2, FL[2] + dz]} c={NEW} o={{ emissive: NEW, ei: 0.25 }} />);
-    if (t > T.naoSegura) out.push(<Arrow key="a" p={[FL[0] + dx, y0 + NB + 0.05, FL[2] + dz]} k={ease(t, T.naoSegura, T.naoSegura + 0.25)} />);
+    const [dx, dz] = OFFS[2], NB = 0.5, land = ease(t, T.ponta, T.ponta + 0.45), pull = ease(t, T.naoSegura + 0.3, T.naoSegura + 0.9);
+    const y0 = lerp(SY + LEN + 1.4, SY + LEN, land) + 0.4 * pull, tap = prog(t, T.ponta + 0.42, T.ponta + 0.85);
+    out.push(<Cyl key="w" rt={BRN} h={NB} seg={10} p={[FL[0] + dx, y0 + NB / 2, FL[2] + dz]} c={NEW} o={{ emissive: "#ffffff", ei: 0.2 }} />);
+    if (tap > 0 && tap < 1) out.push(<Sph key="f" rad={0.09 * (1 - tap) + 0.02} p={[FL[0] + dx, SY + LEN, FL[2] + dz]} c="#ffffff" o={{ emissive: "#fff6c0", ei: 1.4, opacity: q(1 - tap * 0.7), depthWrite: false }} cast={false} />);
+    if (t > T.naoSegura) out.push(<Arrow key="a" p={[FL[0] + dx, y0 + NB + 0.04, FL[2] + dz]} k={0.65 * ease(t, T.naoSegura, T.naoSegura + 0.25)} />);
   } else {
     const NB = 1.4, yb = lerp(SY + LEN + 2.4, SY + 0.08, ease(t, T.deita, T.deita + 0.9)) + 0.02 * Math.sin(Math.max(0, t - BAND - 0.3) * 30) * (t < BAND + 0.9 ? 1 : 0);
-    OFFS.forEach(([dx, dz], i) => out.push(<Cyl key={i} rt={BR} h={NB} seg={8} p={[FL[0] + dx - Math.sign(dx) * 0.062, yb + NB / 2, FL[2] + dz]} c={NEW} o={{ emissive: NEW, ei: 0.3 }} />));
+    OFFS.forEach(([dx, dz], i) => out.push(<Cyl key={i} rt={BRN} h={NB} seg={10} p={[FL[0] + dx + NOFF[i][0], yb + NB / 2, FL[2] + dz + NOFF[i][1]]} c={NEW} o={{ emissive: "#ffffff", ei: 0.2 }} />));
     const kb = fade(t, BAND, T.enferruja, 0.25);
     if (kb > 0) out.push(<Box key="b" s={[PS + 0.06, LEN - 0.08, PS + 0.06]} p={[FL[0], SY + 0.08 + (LEN - 0.08) / 2, FL[2]]} c={HI} o={{ opacity: q(0.32 * kb), depthWrite: false, emissive: HI, ei: 0.8 }} cast={false} />);
     if (t > BAND + 0.2 && t < T.aEspera) out.push(<Arrow key="a" p={[FL[0], yb + NB + 0.05, FL[2]]} k={ease(t, BAND + 0.2, BAND + 0.45)} />);
@@ -236,7 +251,7 @@ const Neighbors: React.FC = () => (
 
 // ---------------- bancada dos pesos ----------------
 const Plate: React.FC<{ p: V3; k?: number }> = ({ p, k = 0 }) => <Box s={[0.82, 0.14, 0.82]} p={p} c={k % 2 ? "#5a6169" : IRON} o={{ metal: 0.4, rough: 0.5 }} />;
-const Crack: React.FC<{ p: V3; w: number; k: number }> = ({ p, w, k }) => (k > 0 ? <Box s={[w * k, 0.05, 0.94]} p={p} c="#1c1c1c" cast={false} /> : null);
+const Crack: React.FC<{ p: V3; w: number; k: number }> = ({ p, w, k }) => (k > 0 ? <Box s={[Math.min(w, 0.91) * k, 0.03, 0.91]} p={p} c="#1c1c1c" cast={false} /> : null);
 
 const Lab: React.FC<{ t: number }> = ({ t }) => {
   if (t < T.peso - 0.5 || t > T.subir + 0.5) return null;
@@ -280,15 +295,25 @@ const Lab: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------------- corte da barra (ferrugem) e o concreto do pilar novo ----------------
-const R0 = 0.45;
+const R0 = 0.45, FACE = 1.4, CH = 0.145; // raio da barra; da barra às faces de +x e +z; altura da placa (topo rente ao anel)
+/** rachadura em dois trechos, de a até c passando por b, crescendo com k */
+const CrackLine: React.FC<{ a: [number, number]; b: [number, number]; c: [number, number]; y: number; h: number; k: number }> = ({ a, b, c, y, h, k }) => (
+  <>
+    {([[a, b, clamp(k * 2)], [b, c, clamp(k * 2 - 1)]] as [[number, number], [number, number], number][]).map(([p, q2, u], i) => {
+      if (u <= 0) return null;
+      const dx = (q2[0] - p[0]) * u, dz = (q2[1] - p[1]) * u, L = Math.hypot(dx, dz);
+      return <Box key={i} s={[0.085, h, L]} p={[p[0] + dx / 2, y, p[1] + dz / 2]} r={[0, Math.atan2(dx, dz), 0]} c="#151515" cast={false} />;
+    })}
+  </>
+);
 const Section: React.FC<{ t: number }> = ({ t }) => {
   if (t < T.ferrugem - 0.5 || t > T.cem + 0.5) return null;
-  const c = 0.3 * ease(t, T.ferrugem + 0.1, T.duas), ratio = lerp(2, 6, ease(t, T.duas + 0.1, T.duas + 1.6)) + (t > T.racha ? 1.2 * ease(t, T.racha, T.racha + 0.8) : 0);
+  // aço comido (c) e quanto a ferrugem ocupa (2 a 6 vezes); depois que o concreto chega, a corrosão avança e o anel incha
+  const c = 0.3 * ease(t, T.ferrugem + 0.1, T.duas) + 0.25 * ease(t, T.dentro + 0.9, T.racha + 0.2), ratio = lerp(2, 6, ease(t, T.duas + 0.1, T.seis + 0.1));
   const rc = R0 * Math.sqrt(1 - c), ro = R0 * Math.sqrt(1 - c + ratio * c), C: V3 = [SECT[0], 0.6, SECT[2]];
-  const cast = ease(t, T.dentro, T.dentro + 0.7), crack = ease(t, T.racha + 0.1, T.racha + 0.7), pop = t > T.racha + 0.75 ? t - T.racha - 0.75 : 0;
-  const B = 0.9 + R0, co = { o: undefined as MatOpts | undefined }; // concreto: bloco com a barra a 0,9 das faces de +x e +z
-  const W0 = 4; // lado do bloco
-  const x1 = C[0] + 0.9, z1 = C[2] + 0.9, x0 = x1 - W0, z0 = z1 - W0, cy = C[1] + 0.035 - 0.25 * (1 - cast);
+  const cast = ease(t, T.dentro, T.dentro + 0.8), crack = ease(t, T.racha, T.racha + 0.6), pop = t > T.racha + 0.65 ? t - T.racha - 0.65 : 0;
+  const x1 = C[0] + FACE, z1 = C[2] + FACE, W0 = 4.2, x0 = x1 - W0, z0 = z1 - W0, h = CH * Math.max(0.02, cast), cy = C[1] + h / 2;
+  const up = Math.min(1, pop / 0.18), out = Math.max(0, pop - 0.18); // o canto sobe acima do anel antes de sair: não o atravessa
   return (
     <>
       <Box s={[9, 0.6, 9]} p={[C[0] - 1.2, 0.3, C[2] - 1.2]} c="#d9d4c7" />
@@ -298,21 +323,16 @@ const Section: React.FC<{ t: number }> = ({ t }) => {
       <Cyl rt={rc} h={0.36} p={[C[0], C[1], C[2]]} c="#aeb8c2" seg={40} o={{ metal: 0.6, rough: 0.35 }} />
       {cast > 0 ? (
         <>
-          <Box s={[W0, 0.2, z1 - 0.0 - z0 - 0.9 - 0.0]} p={[(x0 + x1) / 2, cy, z0 + (W0 - 0.9) / 2]} c={CONC} o={co.o} />
-          <Box s={[W0 - 0.9, 0.2, 0.9]} p={[x0 + (W0 - 0.9) / 2, cy, z1 - 0.45]} c={CONC} />
+          <Box s={[W0, h, W0 - FACE]} p={[(x0 + x1) / 2, cy, (z0 + C[2]) / 2]} c={CONC} />
+          <Box s={[W0 - FACE, h, FACE]} p={[(x0 + C[0]) / 2, cy, (C[2] + z1) / 2]} c={CONC} />
           {/* o canto que a ferrugem empurra para fora */}
-          <G p={[x1 - 0.45 + pop * 1.3, cy + Math.max(-0.9, 2.2 * pop - 6 * pop * pop), z1 - 0.45 + pop * 1.3]} r={[pop * 3, 0, -pop * 2]}>
-            <Box s={[0.9, 0.2, 0.9]} c="#b9bab4" />
+          <G p={[x1 - FACE / 2 + out * 1.6, cy + 0.3 * up + Math.max(-1.2, 1.2 * out - 5 * out * out), z1 - FACE / 2 + out * 1.6]} r={[out * 2.5, 0, -out * 1.8]}>
+            <Box s={[FACE, h, FACE]} c="#b9bab4" />
           </G>
-          {crack > 0 ? (
-            <>
-              <Box s={[0.06, 0.205, (z1 - C[2] - ro) * crack]} p={[C[0], cy + 0.003, C[2] + ro + (z1 - C[2] - ro) * crack / 2]} c="#1a1a1a" cast={false} />
-              <Box s={[(x1 - C[0] - ro) * crack, 0.205, 0.06]} p={[C[0] + ro + (x1 - C[0] - ro) * crack / 2, cy + 0.003, C[2]]} c="#1a1a1a" cast={false} />
-            </>
-          ) : null}
+          <CrackLine a={[C[0], C[2] + ro]} b={[C[0] + 0.1, C[2] + ro + (FACE - ro) * 0.5]} c={[C[0] + 0.02, z1]} y={cy + 0.006} h={h + 0.012} k={crack} />
+          <CrackLine a={[C[0] + ro, C[2]]} b={[C[0] + ro + (FACE - ro) * 0.5, C[2] - 0.09]} c={[x1, C[2] - 0.02]} y={cy + 0.006} h={h + 0.012} k={crack} />
         </>
       ) : null}
-      {B > 0 ? null : null}
     </>
   );
 };
@@ -333,7 +353,7 @@ const Grid: React.FC<{ t: number }> = ({ t }) => {
     return { base: b, slab: s, order: o };
   }, []);
   if (t < T.cem - 0.5 || t > T.entao + 0.3) return null;
-  const helm = outBack(prog(t, T.cem + 0.4, T.cem + 0.8)), nRed = Math.round(85 * ease(t, T.oitenta, T.oitenta + 1.6));
+  const helm = outBack(prog(t, T.cem + 0.4, T.cem + 0.8)), nRed = Math.round(85 * ease(t, T.oitenta - 1.0, T.oitenta + 0.45));
   const col = new THREE.Color();
   order.forEach((i, k) => {
     const red = k >= 15 && k - 15 < nRed;
@@ -346,7 +366,10 @@ const Grid: React.FC<{ t: number }> = ({ t }) => {
       <primitive object={base} />
       <primitive object={slab} />
       {helm > 0 ? order.slice(0, 15).map((i) => (
-        <Sph key={i} rad={0.2} ps={0} pl={PI / 2} sc={helm} p={[GRID[0] + ((i % 10) - 4.5) * SP, 0.52, GRID[2] + (Math.floor(i / 10) - 4.5) * SP]} c="#ffffff" o={{ emissive: "#ffffff", ei: 0.25 }} />
+        <G key={i} p={[GRID[0] + ((i % 10) - 4.5) * SP, 0.52, GRID[2] + (Math.floor(i / 10) - 4.5) * SP]} sc={helm}>
+          <Sph rad={0.19} ps={0} pl={PI / 2} c="#ffffff" o={{ emissive: "#ffffff", ei: 0.25 }} />
+          <Cyl rt={0.27} h={0.03} p={[0, 0.01, 0]} c="#ffffff" o={{ emissive: "#ffffff", ei: 0.25 }} />
+        </G>
       )) : null}
     </>
   );
@@ -355,7 +378,7 @@ const Grid: React.FC<{ t: number }> = ({ t }) => {
 export const World: React.FC<{ t: number }> = ({ t }) => (
   <>
     <Sky top="#6d8aa6" mid="#a7bccd" low="#dde4e8" />
-    <Clouds t={t} n={8} y={26} />
+    <Clouds t={0} n={8} y={26} />{/* paradas: o último quadro tem de ser o primeiro */}
     <Street />
     <Rain t={t} />
     <House t={t} />
