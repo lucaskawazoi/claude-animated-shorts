@@ -16,9 +16,8 @@ import { DUART, LAND, MX, S0, World, rpmAt } from "./world";
 type R = [number, V3, V3, V3, V3, number, number, boolean, string];
 const XP = MX(T.porIsso) - 9; // onde fica o close da palhada (mundo)
 const DZ = DUART[2] + 1.6; // centro do quadro de Duartina (de cima): canteiro de 800 em cima, de 1.100 embaixo
-const HOOK_POS: V3 = [-9.4, 7.5, 14], HOOK_LOOK: V3 = [0.1, 0.8, 2.0]; // 1º quadro (o último volta a ele, preso à máquina)
 const ROWS: R[] = [
-  [0, HOOK_POS, HOOK_LOOK, [-7.9, 6.0, 12.5], [-0.8, 0.2, 3.6], 56, 52, true, "gancho em 3/4: a colhedora no canavial, o capô soltando palha e uma lasca que cai ao lado do operário"],
+  [0, [-10, 7.5, 14], [-0.5, 0.8, 2.0], [-8.5, 6.0, 12.5], [-1.4, 0.2, 3.6], 56, 52, true, "gancho em 3/4: a colhedora no canavial, o capô soltando palha e uma lasca que cai ao lado do operário"],
   [T.segue, [12, 3.8, 9.5], [6.2, 2.0, 0.4], [11.4, 3.7, 9.0], [6.2, 2.0, 0.4], 48, 46, false, "a frente da máquina e o pé destacado no terço do meio"],
   [T.tres, [S0 + 6.2, 2.8, 13.0], [S0 + 1.0, 2.5, 0.6], [S0 + 5.9, 2.8, 12.3], [S0 + 1.0, 2.5, 0.6], 44, 42, true, "o pé de cana ao lado do operário"],
   [T.discos, [8.2, 1.9, 4.4], [4.4, 0.35, 0], [8.0, 1.8, 4.1], [4.4, 0.3, 0], 50, 48, false, "os dois discos girando; em «rente ao chão» o pé tomba e fica o toco"],
@@ -40,9 +39,7 @@ const ROWS: R[] = [
   [T.teste, [DUART[0], 21.9, DZ + 0.8], [DUART[0], 0, DZ], [DUART[0], 21.4, DZ + 0.75], [DUART[0], 0, DZ], 50, 50, true, "o ensaio de Duartina, de cima"],
   [T.porIsso, [-16, 2.4, 4.5], [-6, 1.2, 0], [-15.4, 2.3, 4.1], [-6, 1.2, 0], 48, 46, false, "atrás da máquina: a palhada"],
   [T.perto, [XP + 2.6, 2.6, 3.6], [XP - 0.2, 0.1, 0.4], [XP + 2.3, 2.3, 3.3], [XP - 0.2, 0.1, 0.4], 44, 40, true, "rente ao chão: lascas no meio da palha"],
-  [T.curtida, [-18, 6.5, 10], [-5, 1.0, 0], [-17, 6.2, 9.4], [-5, 1.0, 0], 50, 48, false, "o canavial colhido atrás da máquina; o coração no lugar do botão"],
   [T.voce, [0.3, 5.8, 8.0], [-1.5, 4.4, 0], [1.0, 7.2, 14], [-1.5, 3.8, 0], 42, 50, false, "a pergunta: mais forte ou mais fraco?"],
-  [T.lembra, HOOK_POS, HOOK_LOOK, HOOK_POS, HOOK_LOOK, 56, 56, false, "«Mas lembra:» volta ao 1º quadro (o vídeo recomeça na frase 1)"],
 ];
 const linCam = (i: number) => (t: number): CamState => {
   const r = ROWS[i], t1 = ROWS[i + 1] ? ROWS[i + 1][0] : T.end, x = Math.min(1, Math.max(0, (t - r[0]) / (t1 - r[0]))), u = 0.6 * (sstep(x) * 0.6 + 0.4 * x); // ponytail: 60% do deslocamento planejado (calma), knob único
@@ -77,7 +74,7 @@ const Seta: React.FC<{ t: number }> = ({ t }) => {
 
 const S = (p: V3, yaw: number, pose: WorkerState["pose"], o: Partial<WorkerState> = {}): WorkerState => ({ p, yaw, pose, ...o });
 const AWAY: V3 = [0, 0, 80];
-const HOOKW: V3 = [LAND[0] + 1.5, 0, LAND[2] - 0.04], STALKW: V3 = [S0 + 3.2, 0, 1.0];
+const HOOKW: V3 = [0.05, 0, 4.95], STALKW: V3 = [S0 + 3.2, 0, 1.0];
 const yawTo = (a: V3, b: V3) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 const WORKER: [number, WorkerState][] = [
   [0, S(HOOKW, yawTo(HOOKW, LAND), "think")],
@@ -86,7 +83,6 @@ const WORKER: [number, WorkerState][] = [
   [T.tres, S(STALKW, -1.3, "pointHi")],
   [T.laEmbaixo, S(STALKW, -1.3, "pointLo")],
   [T.discos, S(AWAY, 0, "idle")], // sai junto com o corte para os discos (crítico, 2ª leitura)
-  [T.lembra, S([HOOKW[0] + MX(T.lembra), 0, HOOKW[2]], yawTo(HOOKW, LAND), "think")], // o mesmo lugar do 1º quadro
 ];
 
 const rpm = (t: number) => Math.round(rpmAt(t)).toLocaleString("pt-BR").replace(/,/g, ".");
@@ -120,23 +116,12 @@ const hud: HudData = {
   crosses: [[T.caminhao + 0.05, T.rolos - 0.15]],
   stamps: [],
   reward: { a: 9999, len: 0, top: "", big: () => "", sub: "" },
-  Extra: ({ t }) => <><Seta t={t} /><Coracao t={t} /><Pergunta t={t} /></>,
-};
-
-/** «sabe onde apertar»: coração pulsando onde fica o botão de curtir do Shorts (coluna da direita) */
-const Coracao: React.FC<{ t: number }> = ({ t }) => {
-  const k = win(t, T.curtida + 0.8, T.voce - 0.1, 0.2); if (k <= 0) return null;
-  const s = pop(t, T.curtida + 0.8, 0.35) * (1 + 0.08 * Math.sin((t - T.curtida) * 9));
-  return (
-    <svg width={170} height={160} viewBox="0 0 100 92" style={{ position: "absolute", left: 1080 - 190, top: 1090, opacity: k, transform: `scale(${s})` }}>
-      <path d="M50 88 C20 66 4 50 4 28 C4 12 16 4 28 4 C38 4 46 10 50 18 C54 10 62 4 72 4 C84 4 96 12 96 28 C96 50 80 66 50 88 Z" fill="#ff2d55" stroke="#14202b" strokeWidth={6} />
-    </svg>
-  );
+  Extra: ({ t }) => <><Seta t={t} /><Pergunta t={t} /></>,
 };
 
 /** a pergunta do comentário na tela quando ela é dita */
 const Pergunta: React.FC<{ t: number }> = ({ t }) => {
-  const k = win(t, T.voce, T.lembra - 0.05, 0.25); if (k <= 0) return null;
+  const k = win(t, T.voce, T.end + 1, 0.25); if (k <= 0) return null;
   const s = pop(t, T.voce, 0.4);
   return (
     <div style={{ position: "absolute", left: 0, width: 1080, top: 280, display: "flex", flexDirection: "column", alignItems: "center", opacity: k, transform: `scale(${s})` }}>

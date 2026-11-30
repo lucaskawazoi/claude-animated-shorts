@@ -56,10 +56,8 @@ const fly = (te: number, age: number, vx: number, vy: number, vz: number, g: num
   [MX(te) + EXIT[0] + (vx + V) * age, EXIT[1] + vy * age - 0.5 * g * age * age, EXIT[2] + vz * age];
 const LV = { vx: -0.4, vy: 1.6, vz: 2.0, g: 2.2 }, CV = { vx: -0.3, vy: 1.0, vz: 1.8, g: 4.0 }; // folha, lasca
 const landAge = (vy: number, g: number) => (vy + Math.sqrt(vy * vy + 2 * g * EXIT[1])) / g;
-/** a lasca do gancho sai voando em «ela joga cana fora» e cai em «olha ali» */
-export const HOOK_TE = T.olha - 0.1 - landAge(CV.vy, CV.g);
 /** onde a lasca do gancho cai (mundo) */
-export const LAND: V3 = (() => { const a = landAge(CV.vy, CV.g), p = fly(HOOK_TE, a, CV.vx, CV.vy, CV.vz, CV.g); return [p[0], 0, p[2]]; })();
+export const LAND: V3 = (() => { const a = landAge(CV.vy, CV.g), p = fly(0.35, a, CV.vx, CV.vy, CV.vz, CV.g); return [p[0], 0, p[2]]; })();
 
 // ---------------------------------------------------------------- peças pequenas
 const Billet: React.FC<{ p: V3; r?: V3; hi?: number; s?: number }> = ({ p, r, hi = 0, s = 1 }) => (
@@ -364,7 +362,7 @@ const Highlighted: React.FC<{ t: number }> = ({ t }) => {
 
 /** a lasca destacada: no gancho voa da boca até o chão; com o ventilador forte, a do pé destacado também sai voando */
 const HookChip: React.FC<{ t: number }> = ({ t }) => {
-  const cast: [number, number][] = [[HOOK_TE, 0], [CHIP_OUT, 1]];
+  const cast: [number, number][] = [[0.35, 0], [CHIP_OUT, 1]];
   return (
     <G>
       {cast.map(([te, i]) => {
