@@ -4,13 +4,13 @@ import { CUTS, DURATION_S, WINS, find } from "../../toy/cues";
 
 const ci = (n: number) => find("con ingenio", n, 0.05);
 export const T = {
-  // abertura: a pedra já em queda (t=0), a cozinheira, a noite, a família
-  noche: find("cada noche"), ella: find("ella no lo sabe"), protege: find("los protege"),
+  // abertura: quadro zero (o camponês tonto) → o taco da cozinheira → a pedra na panela
+  mexico: find("y mexico"), dif: find("la diferencia"), mujer: find("esta mujer"), echa: find("echa"), noche: find("cada noche"),
+  // o preço numa pessoa (os dois palpites errados cabem aqui)
+  campes: find("los campesinos"), pobres: find("mas pobres"), vivian: find("vivian de maiz"), enferm: find("y enfermaban"),
+  piel1: find("la piel quemada"), mente: find("la mente perdida"),
   // a virada: Europa leva o milho, a câmera fica na panela
-  europa: find("europa se llevo"), piedra: find("no la piedra"),
-  // o preço numa pessoa
-  campes: find("y sus campesinos"), enferm: find("enfermaron"), piel1: find("la piel quemada"), mente: find("la mente perdida"),
-  dos: find("dos siglos"), sinsaber: find("sin saber"), exact: find("exactamente"), porque: find("por que"),
+  europa: find("europa se habia llevado"), piedra: find("no la piedra"),
   // o nome da peça e a primeira recompensa
   tiene: find("la piedra tiene nombre"), cal: find("cal", 0),
   ques: find("y que le hace"), c1: ci(0), suelta: find("le suelta la piel"), duro: find("el grano seco"),
@@ -28,30 +28,30 @@ export const T = {
   m1735: find("en mil setecientos treinta y cinco"), medico: find("un medico de asturias"), descr: find("describio la enfermedad"),
   m1937: find("la vitamina que faltaba"), ident: find("se identifico"),
   // fecho: a resposta, a pergunta na tela, a cozinha de hoje
-  resp: find("y la respuesta llevaba"), tres: find("tres mil anos"), olla: find("en una olla"), hoy: find("hoy en miles de cocinas"),
+  resp: find("la respuesta llevaba"), tres: find("tres mil anos"), olla: find("en una olla"), aun: find("y aun asi"),
   end: DURATION_S,
 };
 export { CUTS, WINS };
 const [C1, C2, C3, C4, C5, C6, C7] = CUTS;
 
 /** cortes duros extras: o início de cada plano que não é um dos 7 da régua (a mesma lista de tempos que o episode.tsx usa nos planos) */
-export const XCUTS = [T.noche, T.ella, T.europa, T.campes, T.piel1, T.dos, T.tiene, T.ques, T.c1, T.suelta, T.duro, T.cascara, T.este, T.antes, T.soplaban, T.miedo,
-  T.como, T.c2, T.cambia, T.metate, T.comal, T.plato, T.frijol, T.giro, T.libera, T.m1735, T.m1937, T.resp, T.hoy];
+export const XCUTS = [T.mexico, T.dif, T.europa, T.piel1, T.tiene, T.ques, T.c1, T.suelta, T.duro, T.cascara, T.este, T.antes, T.soplaban, T.miedo,
+  T.como, T.c2, T.cambia, T.metate, T.comal, T.plato, T.frijol, T.giro, T.libera, T.m1735, T.m1937, T.resp, T.aun];
 
 const S: [string, number, number][] = [];
 for (const c of CUTS) S.push(["whoosh", c - 0.22, -12]);
 for (const x of XCUTS) S.push(["whoosh", x - 0.2, -16]);
 for (const [a, c] of [[T.cal + 1.5, T.c1], [T.como, T.c2]]) S.push(["stamp", a + 0.05, -8], ["strike", a + 0.32, -12], ["chime", c + 0.04, -7]);
 S.push(["alert", T.pero1 + 0.05, -12], ["rewind", T.m1735 - 0.05, -13]);
-// quadro zero: a pedra na água e o chiado ENTRAM em t=0 (a mixagem os põe antes da voz)
-S.push(["stone", 0.0, -7], ["splash", 0.12, -9], ["sizzle", 0.15, -10], ["bubble", 0.7, -16]);
-// 0–4 s: a noite, a família, o escudo
-S.push(["wind", T.noche, -22], ["pop", T.ella + 0.1, -13], ["ss-shimmer", T.protege, -11], ["chime", T.protege + 0.3, -9]);
+// quadro zero: a colherada e o gole ENTRAM em t=0 (a mixagem os põe antes da voz); o taco no corte
+S.push(["squelch", 0.0, -7], ["vn-squish", 0.06, -12], ["vn-glub", 0.5, -11], ["pop", T.mexico + 0.35, -13]);
+// a pedra branca na panela: cai em «echa», bate na água 0,27 s depois, chia e amarela
+S.push(["stone", T.echa + 0.1, -7], ["splash", T.echa + 0.25, -9], ["sizzle", T.echa + 0.3, -10], ["bubble", T.echa + 0.8, -16]);
 // a virada: o navio parte com a madeira rangendo; a cal na panela
 S.push(["creak", T.europa + 0.05, -11], ["sail", T.europa + 0.3, -13], ["gulls", T.europa + 0.5, -18], ["waves", T.europa, -22], ["thud", T.piedra - 0.1, -12], ["ding", T.piedra + 0.2, -10]);
-// o preço numa pessoa: papa amarela, barras caindo, 200 anos, palpites errados ✖
-S.push(["pop", T.campes + 0.1, -13], ["sink", T.piel1 + 0.05, -12], ["sink", T.mente + 0.05, -12], ["ss-ffwd", T.dos + 0.05, -12], ["wheel", T.dos + 0.3, -18],
-  ["pop", T.sinsaber + 0.05, -12], ["buzzer", T.exact + 0.12, -14], ["pop", T.exact + 0.32, -12], ["buzzer", T.porque + 0.06, -14]);
+// o preço numa pessoa: papa amarela, palpites errados ✖, barras caindo
+S.push(["pop", T.campes + 0.1, -13], ["pop", T.vivian + 0.05, -12], ["buzzer", T.enferm + 0.12, -14], ["pop", T.enferm + 0.4, -12], ["buzzer", T.piel1 + 0.52, -14],
+  ["sink", T.piel1 + 0.05, -12], ["sink", T.mente + 0.05, -12]);
 // «cal»: a casca solta nos dedos
 S.push(["thud", T.tiene + 0.05, -12], ["slide", T.cal - 0.15, -12], ["ding", T.cal + 0.1, -9], ["ss-shimmer", T.cal + 0.2, -11], ["chime", T.cal + 0.45, -9]);
 // com ingenio: a pedra no milho, a casca sai, o grão é duro como rocha
@@ -76,6 +76,6 @@ S.push(["stone", T.molio + 0.1, -9], ["drag", T.molio + 0.3, -12], ["drag", T.se
 S.push(["quill", T.m1735 + 0.3, -13], ["paper", T.medico + 0.2, -13], ["quill", T.descr + 0.1, -13], ["scroll", T.descr + 0.5, -13]);
 S.push(["glass", T.m1937 + 0.25, -12], ["bubble", T.m1937 + 0.5, -14], ["ding", T.ident + 0.25, -10], ["ss-shimmer", T.ident + 0.35, -12]);
 // o fecho: a resposta na olla, a pergunta, a cozinha de hoje (o último compasso leva ao chiado do quadro zero)
-S.push(["ss-rise", T.resp + 0.1, -11], ["pop", T.resp + 0.5, -12], ["ding", T.tres + 0.3, -10], ["bubble", T.olla, -16], ["wind", T.hoy, -22], ["fire", T.hoy + 0.2, -22]);
+S.push(["ss-rise", T.resp + 0.1, -11], ["pop", T.resp + 0.5, -12], ["ding", T.tres + 0.3, -10], ["bubble", T.olla, -16], ["fire", T.aun, -22]);
 export const SFX = S;
 export { C1, C2, C3, C4, C5, C6, C7 };

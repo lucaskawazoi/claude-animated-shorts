@@ -4,7 +4,7 @@ import React from "react";
 import { Box, Cone, Cyl, G, Sph, V3, lerp } from "./kit";
 
 export type PoseName = "drop" | "blow" | "grind" | "pat" | "scoop" | "write" | "idle" | "point" | "alarm" | "think" | "cheer" | "present" | "pull" | "pour" | "read" | "belly" | "walk" | "chisel";
-export type Prop = "jar" | "scroll" | "hammer" | "none";
+export type Prop = "jar" | "scroll" | "hammer" | "spoon" | "taco" | "none";
 type Arm = { rx: number; rz: number; el: number };
 export type Pose = { l: Arm; r: Arm; hx: number; hy: number; hz: number; lean: number; hop: number };
 const A = (rx: number, rz: number, el = 0): Arm => ({ rx, rz, el });
@@ -70,13 +70,24 @@ const ArmPart: React.FC<{ side: 1 | -1; a: Arm; c: Costume; prop?: Prop; t: numb
         <G p={[-0.37, -0.36, 0.12]} r={[0, 0, Math.PI / 2]}>
           <Cyl rt={0.07} h={0.78} c="#f1e3b5" seg={10} /><Box s={[0.6, 0.02, 0.42]} p={[0, 0.0, 0.2]} c="#f6ebc8" cast={false} />
         </G>) : null}
+      {side === 1 && prop === "spoon" ? (
+        <G p={[0, -0.3, 0.02]} r={[0, 0, 0]}>
+          <Cyl rt={0.033} h={0.5} p={[0, -0.17, 0]} c="#7a4a2a" seg={5} />
+          <Sph rad={0.115} p={[0, -0.45, 0]} sc={[1, 0.55, 1.2]} c="#8a5a32" ws={8} hs={6} />
+          <Sph rad={0.09} p={[0, -0.485, 0.0]} sc={[1, 0.5, 1.1]} c="#ffd84a" o={{ emissive: "#f2c230", ei: 0.45 }} cast={false} ws={8} hs={6} />
+        </G>) : null}
+      {side === 1 && prop === "taco" ? (
+        <G p={[0, -0.55, 0.04]} r={[0.3, 0, -0.4]}>
+          <Cyl rt={0.2} h={0.07} c="#f0d070" seg={12} tl={Math.PI} ts={0} r={[Math.PI / 2, 0, 0]} o={{ side: "double", rough: 0.9 }} />
+          <Sph rad={0.065} p={[-0.08, 0.1, 0.0]} c="#c8352a" ws={6} hs={5} cast={false} /><Sph rad={0.065} p={[0.07, 0.11, 0.0]} c="#5fa03a" ws={6} hs={5} cast={false} /><Sph rad={0.05} p={[0.0, 0.12, 0.03]} c="#7a3a1a" ws={6} hs={5} cast={false} />
+        </G>) : null}
       {side === 1 && prop === "hammer" ? (
         <G p={[0, -0.38, 0.1]} r={[1.4, 0, 0]}><Cyl rt={0.03} h={0.5} p={[0, 0.2, 0]} c="#7a4a2a" seg={6} /><Box s={[0.22, 0.12, 0.12]} p={[0, 0.45, 0]} c="#8a8f94" /></G>) : null}
     </G>
   </G>
 );
 
-export const Worker: React.FC<{ p: V3; yaw?: number; pose: Pose; scale?: number; t: number; c?: Costume; prop?: Prop; mustache?: boolean }> = ({ p, yaw = 0, pose, scale = 1, t, c = COSTUMES.worker, prop = "none", mustache = true }) => (
+export const Worker: React.FC<{ p: V3; yaw?: number; pose: Pose; scale?: number; t: number; c?: Costume; prop?: Prop; mustache?: boolean; dizzy?: number }> = ({ p, yaw = 0, pose, scale = 1, t, c = COSTUMES.worker, prop = "none", mustache = true, dizzy = 0 }) => (
   <G p={[p[0], p[1] + pose.hop * scale, p[2]]} r={[0, yaw, 0]} sc={Math.max(scale, 0.001)} vis={scale > 0}>
     <G r={[pose.lean, 0, 0]}>
       {/* pernas e pés */}
@@ -97,8 +108,13 @@ export const Worker: React.FC<{ p: V3; yaw?: number; pose: Pose; scale?: number;
       {/* cabeça */}
       <G p={[0, 1.55, 0]} r={[pose.hx, pose.hy, pose.hz]}>
         <Sph rad={0.31} c={c.skin} ws={16} hs={12} p={[0, 0.2, 0]} />
+        {dizzy > 0 ? [-1, 1].map((sd) => (
+          <G key={sd} p={[sd * 0.12, 0.22, 0.29]}>
+            <Cyl rt={0.115} h={0.02} r={[Math.PI / 2, 0, 0]} c="#ffffff" seg={14} cast={false} />
+            {Array.from({ length: 11 }, (_, i) => { const a = i * 0.85 + sd * t * dizzy, rr = 0.014 + i * 0.0082; return <Sph key={i} rad={0.0165} p={[Math.cos(a) * rr, Math.sin(a) * rr, 0.016]} c="#1c1410" ws={5} hs={4} cast={false} />; })}
+          </G>)) : <>
         <Sph rad={0.045} c="#1c1410" p={[-0.12, 0.22, 0.27]} ws={8} hs={6} /><Sph rad={0.045} c="#1c1410" p={[0.12, 0.22, 0.27]} ws={8} hs={6} />
-        <Sph rad={0.018} c="#ffffff" p={[-0.105, 0.24, 0.305]} ws={6} hs={4} cast={false} /><Sph rad={0.018} c="#ffffff" p={[0.135, 0.24, 0.305]} ws={6} hs={4} cast={false} />
+        <Sph rad={0.018} c="#ffffff" p={[-0.105, 0.24, 0.305]} ws={6} hs={4} cast={false} /><Sph rad={0.018} c="#ffffff" p={[0.135, 0.24, 0.305]} ws={6} hs={4} cast={false} /></>}
         {mustache && !c.female ? <Box s={[0.26, 0.07, 0.07]} p={[0, 0.1, 0.29]} c="#2a1a12" cast={false} /> : null}
         <Sph rad={0.055} c="#8a4a35" p={[0, 0.17, 0.3]} ws={8} hs={6} cast={false} />
         {c.hat === "helmet" ? <>

@@ -9,7 +9,7 @@ import { FONT, HudData, pop, stroke, win } from "../../toy/hud";
 import { V3, ease, lerp, prog } from "../../toy/kit";
 import type { WorkerState } from "../../toy/story";
 import { C1, C2, C3, C4, C5, C6, C7, SFX, T } from "./cues";
-import { CAM0, DOCK, FIELD, LAST_T, ST, World } from "./world";
+import { CAM0, DOCK, DT, FIELD, FZ_CAM, LAST_T, ST, World } from "./world";
 import { EXPOSURE } from "./exposure";
 
 // DYN[0] e DYN[10] = 0: nenhuma câmera na mão no quadro zero nem no último plano (a emenda precisa de câmera EXATA)
@@ -26,18 +26,15 @@ const O: V3 = [0, 0, 0];
 const KS = (st: V3, t: number, pos: V3, look: V3, fov = 46, roll = 0) => K(t, add(st, pos), add(st, look), fov, roll);
 
 const STAMP_A = T.cal + 1.5; // o carimbo «¿PIEDRA + MAÍZ?» entra depois de «CAL» ter plateau
-const WIDE_OPEN = { pos: [0.5, 3.5, 5.6] as V3, look: [0, 1.8, -0.6] as V3 };
-const WIDE_NOW = { pos: [3.2, 4.2, 7.4] as V3, look: [0, 1.7, -0.6] as V3 };
+/** a câmera do quadro zero e do último plano: UMA constante, sem tremor */
+const FZC: CamState = { pos: add(FIELD, FZ_CAM.pos), look: add(FIELD, FZ_CAM.look), fov: FZ_CAM.fov, roll: 0 };
 const SHOTS: Shot[] = [
-  // 0 s: o quadro zero fechado na mão (câmera CAM0, sem tremor) → recua e revela a cozinheira
-  { name: "quadro zero: a pedra caindo na panela, câmera recua e revela a cozinheira", t0: 0, keys: [], fn: (t: number) => steady(keyed([K(0, CAM0.pos, CAM0.look, CAM0.fov, 0), K(0.5, CAM0.pos, CAM0.look, CAM0.fov, 0), K(2.1, WIDE_OPEN.pos, WIDE_OPEN.look, 52, 0), K(T.noche - 0.05, add(WIDE_OPEN.pos, [-1.2, 0.4, -0.6]), WIDE_OPEN.look, 52, 0)], t), t) },
-  shot("«cada noche»: a lua sobre a cabana", T.noche, [K(T.noche, [0, 1.2, 30], [0, 13, -20], 56, 1.2), K(T.ella - 0.05, [1.5, 1.8, 30], [0, 14, -20], 56, 0)]),
-  shot("«ella no lo sabe»: a família em volta da panela", T.ella, [K(T.ella, [3.4, 2.8, 7.4], [0, 1.6, 0.2], 50, -1), K(T.protege - 0.05, [-2.2, 3.0, 7.8], [0, 1.7, 0.8], 50, 0), K(T.europa - 0.05, [-1.2, 4.0, 9.4], [0, 2.0, 1.0], 56, 0)]),
-  shot("«Europa se llevó el maíz»: a panela com o rótulo CAL no primeiro plano, o navio parte", T.europa, [K(T.europa, add(DOCK, [-1.5, 3.6, 15.4]), add(DOCK, [-0.5, 3.0, -14]), 58, 1), K(T.piedra, add(DOCK, [-1.5, 3.4, 15.2]), add(DOCK, [1.5, 3.2, -16]), 58, 0)]),
-  shot("«pero no la piedra»: a panela de perto, a pedra branca (corte da régua)", C1, [K(C1, [1.6, 2.9, 5.6], [0.4, 1.5, 0.5], 48, -1), K(T.campes - 0.05, [1.3, 2.6, 4.8], [0.4, 1.5, 0.5], 44, 0)]),
-  shot("«sus campesinos más pobres»: o camponês com a tigela de papa amarela", T.campes, [K(T.campes, add(FIELD, [3.8, 3.2, 8.4]), add(FIELD, [0.7, 2.0, 0.6]), 48, 1), K(T.piel1 - 0.05, add(FIELD, [3.2, 3.0, 7.4]), add(FIELD, [0.5, 2.1, 0.6]), 46, 0)]),
-  shot("«la piel quemada»: o camponês de perto, as barras caindo", T.piel1, [K(T.piel1, add(FIELD, [1.8, 3.2, 6.4]), add(FIELD, [0.2, 2.4, 0.3]), 42, -1), K(T.dos - 0.05, add(FIELD, [1.6, 3.0, 6.0]), add(FIELD, [0.2, 2.4, 0.3]), 40, 0)]),
-  shot("«dos siglos»: o sol e a lua passam sobre o camponês (200 anos)", T.dos, [K(T.dos, add(FIELD, [0, 3.4, 12.5]), add(FIELD, [0, 6.0, -4]), 62, 1), K(C2 - 0.02, add(FIELD, [0, 3.2, 12]), add(FIELD, [0, 6.5, -4]), 62, 0)]),
+  { name: "quadro zero: o camponês come a papa, a colher a meio caminho, olhos em espiral", t0: 0, keys: [], fn: () => FZC },
+  shot("«y México lo come todos los días»: corte seco para a cozinheira comendo um taco", T.mexico, [K(T.mexico, [-4.6, 2.9, 4.8], [-0.4, 2.0, -1.1], 34, 0), K(T.dif - 0.05, [-4.1, 2.8, 4.3], [-0.4, 2.0, -1.1], 30, 0)]),
+  shot("«¿la diferencia? esta mujer le echa piedra quemada»: fechado na mão, a pedra cai na panela (corte da régua em «campesinos»)", T.dif, [K(T.dif, CAM0.pos, CAM0.look, CAM0.fov, 0), K(C1 - 0.02, [0, 3.6, 3.5], [0, 1.95, -0.3], 41, 0)]),
+  shot("«los campesinos más pobres»: o camponês com a tigela de papa amarela (corte da régua)", C1, [K(C1, add(FIELD, [3.8, 3.2, 8.4]), add(FIELD, [0.7, 2.0, 0.6]), 48, 1), K(T.piel1 - 0.05, add(FIELD, [3.2, 3.0, 7.4]), add(FIELD, [0.5, 2.1, 0.6]), 46, 0)]),
+  shot("«la piel quemada, la mente perdida»: o camponês de perto, as barras caindo", T.piel1, [K(T.piel1, add(FIELD, [1.8, 3.2, 6.4]), add(FIELD, [0.2, 2.4, 0.3]), 42, -1), K(T.europa - 0.05, add(FIELD, [1.6, 3.0, 6.0]), add(FIELD, [0.2, 2.4, 0.3]), 40, 0)]),
+  shot("«Europa se había llevado el maíz»: a panela com o rótulo CAL no primeiro plano, o navio parte e a câmera FICA na panela", T.europa, [K(T.europa, add(DOCK, [-1.5, 3.6, 15.4]), add(DOCK, [-0.5, 3.0, -14]), 58, 1), K(T.piedra, add(DOCK, [-1.5, 3.4, 15.2]), add(DOCK, [1.5, 3.2, -16]), 58, 0), K(C2 - 0.02, add(DOCK, [-1.5, 3.4, 15.2]), add(DOCK, [1.5, 3.2, -16]), 58, 0)]),
   shot("«la piedra tiene nombre: cal»: o grão e a pedra branca; a casca se solta (corte da régua)", C2, [K(C2, add(ST.A, [0, 3.2, 11.6]), add(ST.A, [0, 2.0, 0]), 46, -1), K(T.ques - 0.05, add(ST.A, [0, 3.0, 10.6]), add(ST.A, [0, 2.0, 0]), 44, 0)]),
   shot("«¿y qué le hace una piedra al maíz?»: o grão e a pedra frente a frente", T.ques, [K(T.ques, add(ST.A, [2.4, 4.0, 11.8]), add(ST.A, [0, 1.9, 0.5]), 50, 1.2), K(T.c1 - 0.05, add(ST.A, [1.6, 3.6, 10.8]), add(ST.A, [0, 1.9, 0.5]), 48, 0)]),
   shot("«con ingenio»: a cozinheira comemora", T.c1, [K(T.c1, [1.6, 3.6, 7.2], [-0.6, 2.4, -1.3], 50, -1.2), K(T.suelta - 0.05, [1.2, 3.4, 6.4], [-0.6, 2.5, -1.3], 48, 0)]),
@@ -62,19 +59,32 @@ const SHOTS: Shot[] = [
   shot("«en 1735, un médico de Asturias»: o médico ao lado do camponês", T.m1735, [K(T.m1735, add(ST.L, [0.4, 3.4, 9.6]), add(ST.L, [0.1, 2.0, 0.2]), 50, 1.2), K(C7 - 0.02, add(ST.L, [0.2, 3.2, 8.2]), add(ST.L, [0.1, 2.1, 0.2]), 46, 0)]),
   shot("«describió la enfermedad»: a mesa, a pena escreve (corte da régua)", C7, [K(C7, add(ST.M, [0.8, 3.8, -6.4]), add(ST.M, [-0.2, 1.9, 1.0]), 46, -1.2), K(T.m1937 - 0.05, add(ST.M, [0.2, 3.4, -5.2]), add(ST.M, [-0.2, 1.9, 1.2]), 44, 0)]),
   shot("«la vitamina que faltaba»: o frasco no laboratório", T.m1937, [K(T.m1937, add(ST.N, [-1.4, 4.4, 8]), add(ST.N, [0, 3.2, -1]), 42, 1.2), K(T.resp - 0.05, add(ST.N, [0.6, 4.2, 7]), add(ST.N, [0, 3.4, -1]), 40, 0)]),
-  shot("«la respuesta llevaba más de tres mil años en una olla»: de volta à panela", T.resp, [K(T.resp, [0.6, 4.6, 6.4], [0, 2.0, 0], 48, -1), K(T.hoy - 0.05, [0.2, 3.8, 4.8], [0, 2.0, 0], 42, 0)]),
-  // fecho: a cozinha de HOJE; o plano termina na câmera EXATA do quadro zero, no último quadro
-  { name: "«hoy…»: a cozinha de hoje, a avó com o mesmo lenço; recua ao contrário e termina em CAM0 no último quadro", t0: T.hoy, keys: [], fn: (t: number) => steady(keyed([K(T.hoy, WIDE_NOW.pos, WIDE_NOW.look, 52, 0), K(T.hoy + 0.4, WIDE_NOW.pos, WIDE_NOW.look, 52, 0), K(LAST_T, CAM0.pos, CAM0.look, CAM0.fov, 0)], t), t) },
+  shot("«la respuesta llevaba más de tres mil años en una olla»: a panela da cozinheira, fumegando", T.resp, [K(T.resp, [0.6, 4.6, 6.4], [0, 2.0, 0], 48, -1), K(T.aun - 0.05, [0.2, 3.8, 4.8], [0, 2.0, 0], 42, 0)]),
+  // fecho: o camponês com a tigela e os médicos com «?», na MESMA câmera do quadro zero; o último quadro é um quadro ANTES da colher do quadro zero
+  { name: "«y aun así…»: o camponês, os médicos e «?» (câmera EXATA do quadro zero)", t0: T.aun, keys: [], fn: () => FZC },
 ].sort((a, b) => a.t0 - b.t0);
 
 const HID: WorkerState = { p: [0, -50, 0], yaw: 0, pose: "idle", scale: 0 };
 const WORKER: [number, WorkerState][] = [[0, HID]];
 
 // ---------------------------------------------------------------- painéis extras
-/** quadro zero: «+1 PIEDRA QUEMADA ?» (legível sem som, em celular). Visível desde o quadro 0. */
+/** quadro zero E último plano: «MENTE 0%» (legível sem som). Visível no quadro 0 e no último quadro, com a mesma fase do balanço (tempo local do gesto) */
 const FrameZero: React.FC<{ t: number }> = ({ t }) => {
-  const k = win(t, -1, T.noche - 0.05, 0.2); if (k <= 0) return null;
-  const sh = 1 + 0.04 * Math.sin(t * 9);
+  const k = Math.max(win(t, -1, T.mexico - 0.05, 0.2), win(t, T.aun, T.end + 1.0, 0.2)); if (k <= 0) return null;
+  const tl = t >= T.aun ? t - LAST_T - DT : t, sh = 1 + 0.04 * Math.sin(tl * 9);
+  return (
+    <div style={{ position: "absolute", left: 0, width: 1080, top: 250, display: "flex", justifyContent: "center", opacity: k, transform: `scale(${sh})` }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 26, padding: "10px 46px 18px", borderRadius: 70, background: "#7a1414f0", border: "6px solid #ffffff44", boxShadow: "0 10px 0 #00000066" }}>
+        <span style={{ fontFamily: FONT, fontSize: 92, color: "#fff", lineHeight: 1, ...stroke(10, "#2a0606") }}>MENTE</span>
+        <span style={{ fontFamily: FONT, fontSize: 128, color: "#ff3b30", lineHeight: 1, ...stroke(12, "#2a0606") }}>0%</span>
+      </div>
+    </div>
+  );
+};
+/** «+1 PIEDRA QUEMADA ?» no plano da pedra (≈3,6–7,5 s) */
+const StonePanel: React.FC<{ t: number }> = ({ t }) => {
+  const k = win(t, T.mujer, C1 - 0.05, 0.2); if (k <= 0) return null;
+  const sh = pop(t, T.mujer, 0.3) * (1 + 0.04 * Math.sin(t * 9));
   return (
     <div style={{ position: "absolute", left: 0, width: 1080, top: 250, display: "flex", justifyContent: "center", opacity: k, transform: `scale(${sh})` }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 22, padding: "10px 40px 18px", borderRadius: 70, background: "#6a4a00f0", border: "6px solid #ffffff44", boxShadow: "0 10px 0 #00000066" }}>
@@ -98,11 +108,11 @@ const Guesses: React.FC<{ t: number }> = ({ t }) => {
       </div>
     );
   };
-  return <>{g(T.sinsaber - 0.05, T.tiene + 0.15, T.exact + 0.1, "¿MAÍZ PODRIDO?", 580)}{g(T.exact + 0.3, T.tiene + 0.15, T.porque + 0.05, "¿UN GERMEN?", 780)}</>;
+  return <>{g(T.vivian - 0.05, T.europa - 0.05, T.enferm + 0.1, "¿MAÍZ PODRIDO?", 700)}{g(T.enferm + 0.35, T.europa - 0.05, T.piel1 + 0.5, "¿UN GERMEN?", 880)}</>;
 };
 /** as barras PIEL e MENTE caem (a pessoa que paga o preço) */
 const Bars: React.FC<{ t: number }> = ({ t }) => {
-  const a = T.campes + 0.3, b = T.dos - 0.1, k = win(t, a, b, 0.2); if (k <= 0) return null;
+  const a = C1 + 0.3, b = T.europa - 0.05, k = win(t, a, b, 0.2); if (k <= 0) return null;
   const bar = (label: string, v: number, y: number) => (
     <div style={{ position: "absolute", left: 120, top: y, width: 840, display: "flex", alignItems: "center", gap: 20 }}>
       <span style={{ fontFamily: FONT, fontSize: 56, color: "#fff", width: 220, ...stroke(8, "#101820") }}>{label}</span>
@@ -138,17 +148,16 @@ const CalTitle: React.FC<{ t: number }> = ({ t }) => {
     </div>
   );
 };
-const Extras: React.FC<{ t: number }> = ({ t }) => <><FrameZero t={t} /><Bars t={t} /><Guesses t={t} /><CalTitle t={t} /><B3 t={t} /><Question t={t} /></>;
+const Extras: React.FC<{ t: number }> = ({ t }) => <><FrameZero t={t} /><StonePanel t={t} /><Bars t={t} /><Guesses t={t} /><CalTitle t={t} /><B3 t={t} /><Question t={t} /></>;
 
 const hud: HudData = {
   pills: [
-    { a: T.europa + 0.3, b: C1 - 0.05, label: "", value: () => "CAL", tone: "gold", y: 1020 },
-    { a: C1, b: T.campes - 0.1, label: "", value: () => "CAL", tone: "gold", y: 760 },
-    { a: T.dos, b: T.sinsaber + 0.3, label: "", value: () => "200 AÑOS", tone: "red", y: 440 },
+    { a: T.europa + 0.3, b: C2 - 0.05, label: "", value: () => "CAL", tone: "gold", y: 1020 },
+    { a: T.pobres - 0.05, b: T.enferm, label: "", value: () => "LOS MÁS POBRES", tone: "gold", y: 330 },
     { a: T.frijol, b: T.giro - 0.1, label: "", value: () => "MAÍZ + CAL + FRIJOL", tone: "green", y: 440 },
     { a: T.m1735 + 0.2, b: T.m1937 - 0.1, label: "ASTURIAS ·", value: () => "1735", tone: "gold", y: 440 },
     { a: T.m1937, b: T.resp - 0.1, label: "VITAMINA B3 ·", value: () => "1937", tone: "green", y: 440 },
-    { a: T.tres, b: T.hoy - 0.1, label: "", value: () => "+3.000 AÑOS", tone: "gold", y: 440 },
+    { a: T.tres, b: T.aun - 0.1, label: "", value: () => "+3.000 AÑOS", tone: "gold", y: 440 },
   ],
   titles: [{ a: T.este, text: "NIXTAMAL", len: 1.7 }, { a: T.giro, text: "¡EL GIRO!", len: 1.1 }, { a: T.vitamina, text: "VITAMINA B3", len: 1.6 }],
   alerts: [T.pero1],
