@@ -25,7 +25,7 @@ export const T = {
   querian: find("querian una buena"), frijoles: find("con frijoles"), proteg: find("se protegieron"), saberlo: find("sin saberlo"),
   // 1937 e a avó
   ciencia: find("la ciencia"), vit2: find("esa vitamina"), m1937: find("mil novecientos"), siete: endOf("siete"),
-  tu: find("tu abuela"), liber: find("liberandola"), suya0: find("y la suya", 0), suya1: find("y la suya", 1), mas: find("mas de tres"), tres: find("tres mil"), anos: find("anos"),
+  tu: find("tu abuela"), liber: find("liberandola"), suya0: find("y la suya", 0), suya1: find("y la suya", 1), mas: find("mas de tres"), tres: find("tres mil"), mil: find("mil", 2), anos: find("anos"),
   poreso: find("por eso"), end: DURATION_S,
 };
 export { CUTS, WINS };

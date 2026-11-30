@@ -137,8 +137,8 @@ const Counters: React.FC<{ t: number }> = ({ t }) => {
       <span style={{ fontFamily: FONT, fontSize: 78, color: "#fff", lineHeight: 1, ...stroke(10, "#101820") }}>{sub}</span>
     </div>
   );
-  const k1 = win(t, T.solo, T.medicos - 0.05, 0.2), k2 = win(t, T.mas - 0.05, T.poreso - 0.05, 0.2);
-  return <>{k1 > 0 ? big(t >= T.cien - 0.05 ? count(t, T.cien - 0.05, T.cien + 0.5, 0, 100000) : "", t >= T.cien - 0.05 ? "ENFERMOS" : "", k1, 260, "#ff5a40", "SOLO EN ITALIA") : null}{k2 > 0 ? big(count(t, T.mas, T.tres + 0.3, 0, 3000).replace(/^(\d)(\d{3})$/, "$1.$2"), "AÑOS", k2, 440, "#ffd400") : null}</>;
+  const k1 = win(t, T.solo, T.medicos - 0.05, 0.2), k2 = t < T.mas ? 0 : Math.min(1, (T.poreso - 0.05 - t) / 0.2);
+  return <>{k1 > 0 ? big(t >= T.cien - 0.05 ? count(t, T.cien - 0.05, T.cien + 0.5, 0, 100000) : "", t >= T.cien - 0.05 ? "ENFERMOS" : "", k1, 260, "#ff5a40", "SOLO EN ITALIA") : null}{k2 > 0 ? big((() => { const u = prog(t, T.mas, T.mil + 0.1), v = Math.max(100, Math.round(3000 * (1 - (1 - u) * (1 - u)))); return v >= 1000 ? `${Math.floor(v / 1000)}.${String(v % 1000).padStart(3, "0")}` : String(v); })(), "AÑOS", k2, 440, "#ffd400") : null}</>;
 };
 /** o cartão de receita de jogo: [MAÍZ] → [AGUA + CAL, toda la noche] → [MOLER]; na linha da Europa o passo do meio apaga com ✖ e o milho vai direto à mó */
 const Recipe: React.FC<{ t: number }> = ({ t }) => {
@@ -211,7 +211,7 @@ const hud: HudData = {
   crosses: [[T.sacarla + 0.25, T.lacal - 0.1], [T.encerr2 + 0.1, T.quien + 0.05], [T.rompe + 0.05, T.querian - 0.02]],
   stamps: [],
   capOff: [-1, T.grano],
-  capBig: [T.poreso, 1215, 124],
+  capBig: [T.poreso, 430, 124],
   reward: { a: T.end + 5, len: 0, top: "", big: () => "", sub: "" },
   Extra: Extras,
 };

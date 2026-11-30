@@ -109,6 +109,14 @@ const RewardEl: React.FC<{ t: number; r: Reward }> = ({ t, r }) => {
 
 const Caption: React.FC<{ t: number }> = ({ t }) => {
   const big = EP.HUD.capBig && t >= EP.HUD.capBig[0] ? EP.HUD.capBig : null; // [a partir de (s), topo (px), corpo (px)]
+  if (big) { // última frase inteira («POR ESO…»), fixa até o último quadro, entre a faixa do topo e o rosto
+    const txt = words.filter((w) => w.start >= big[0] - 0.1).map((w) => w.text.replace(/[.,!?;:¿¡]/g, (m) => (m === "." ? "" : m)).toUpperCase()).join(" ").replace(/…?$/, "…");
+    return (
+      <div style={{ position: "absolute", left: 0, width: W, top: big[1], display: "flex", justifyContent: "center", transform: `scale(${lerp(1.15, 1, prog(t, big[0], big[0] + 0.15))})` }}>
+        <span style={{ fontFamily: FONT, fontSize: big[2], color: "#fff", ...stroke(14, "#101820") }}>{txt}</span>
+      </div>
+    );
+  }
   let i = -1;
   for (let k = 0; k < words.length; k++) if (t >= words[k].start - 0.04) i = k; else break;
   if (i < 0) return null;
