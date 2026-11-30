@@ -32,10 +32,10 @@ const SHOTS: Shot[] = [
   shot("«Aquí el lago es poco profundo… Clava estacas»: a água na cintura, as estacas descem uma a uma", T.aqui, [Kc(B, T.aqui, [0.2, 3.4, 15.2], [0, 1.1, 0], 46, 1), Kc(B, C1 - 0.05, [0.0, 3.1, 14.0], [0, 1.1, 0], 44, 0)]),
   shot("«entre ellas teje una cerca de ramas» (corte da régua): de cima, a cerca trançada peça por peça", C1, [Kc(B, C1, [-2.0, 5.6, 8.8], [0, 1.5, -0.9], 48, -1.2), Kc(B, T.adentro - 0.05, [-1.4, 5.2, 8.2], [0, 1.5, -0.9], 46, 0)]),
   shot("«Adentro echa lodo… plantas del agua. La cerca lo aguanta»: a seção, camadas e setas", T.adentro, [Kc(C, T.adentro, [0, 3.4, 19.5], [0, 2.4, 0], 44, 1), Kc(C, C2 - 0.05, [0.4, 3.4, 18.0], [0, 2.4, 0], 42, 0)]),
-  shot("«Capa sobre capa… hasta que la tierra sale del agua» (corte da régua): perto, a terra rompe a superfície", C2, [Kc(C, C2, [1.4, 1.6, 12.6], [-0.2, 2.8, 0.8], 52, -3), Kc(C, T.pero - 0.05, [0.8, 2.0, 12.0], [-0.1, 3.0, 0.8], 50, 0)]),
-  shot("«Pero el agua se come las orillas»: de cima, as ondas mordem a borda", T.pero, [Kc(D, T.pero, [-0.5, 10.4, 14.5], [2.9, 0.4, 0], 46, 1.2), Kc(D, C3 - 0.05, [0.3, 9.6, 13.5], [3.0, 0.4, 0], 44, 0)]),
+  shot("«Capa sobre capa… hasta que la tierra sale del agua» (corte da régua): perto, a terra rompe a superfície", C2, [Kc(C, C2, [0.9, 3.3, 8.6], [-0.2, 3.0, 0.8], 34, -3), Kc(C, T.pero - 0.05, [0.5, 3.4, 8.0], [-0.1, 3.1, 0.8], 31, 0)]),
+  shot("«Pero el agua se come las orillas»: de cima, as ondas mordem a borda", T.pero, [Kc(D, T.pero, [-1.6, 10.4, 14.5], [2.0, 0.4, 0], 46, 1.2), Kc(D, C3 - 0.05, [-0.8, 9.6, 13.5], [2.1, 0.4, 0], 44, 0)]),
   shot("«¿Cómo se queda en su lugar?» (corte da régua): ele pensa, o «?» sobre a cabeça", C3, [Kc(D, C3, [3.6, 3.6, 11.0], [-0.9, 3.3, 0.3], 40, -1.2), Kc(D, T.arb - 0.05, [3.2, 3.5, 10.2], [-0.9, 3.3, 0.3], 38, 0)]),
-  shot("«Con árboles»: rente ao chão, a fila de árvores nasce", T.arb, [Kc(D, T.arb, [-9.5, 1.5, 2.9], [2.0, 2.6, 2.6], 52, 1.2), Kc(D, T.plantan - 0.05, [-8.2, 1.6, 3.0], [2.0, 2.8, 2.6], 50, 0)]),
+  shot("«Con árboles»: rente ao chão, a fila de árvores nasce", T.arb, [Kc(D, T.arb, [-11.5, 1.8, 3.4], [1.6, 3.0, 2.6], 54, 1.2), Kc(D, T.plantan - 0.05, [-10.2, 1.9, 3.4], [1.6, 3.2, 2.6], 52, 0)]),
   shot("«plantan árboles altos, en fila»: de cima, a fila nos dois lados, AHUEJOTE", T.plantan, [Kc(D, T.plantan, [10.5, 9.0, 14.0], [0, 2.8, 0], 48, -1), Kc(D, T.raices - 0.05, [9.5, 8.4, 13.0], [0, 2.8, 0], 46, 0)]),
   shot("«Sus raíces bajan, se enredan y sujetan la tierra»: a seção com as árvores e as raízes", T.raices, [Kc(C, T.raices, [0, 4.2, 18], [0, 4.2, 0], 46, 1), Kc(C, C4 - 0.05, [0, 3.8, 15.5], [0, 3.4, 0], 44, 0)]),
   shot("«la tierra» (corte da régua): a chinampa firme, com as árvores, carimbo ¡CON INGENIO!", C4, [Kc(D, C4, [-5.8, 3.4, 9.8], [0, 2.4, 0], 42, -1.2), Kc(D, T.mant - 0.05, [-4.2, 3.2, 8.6], [0, 2.4, 0], 40, 0)]),
@@ -46,11 +46,11 @@ const SHOTS: Shot[] = [
   shot("«varias cosechas al año. Sin una sola máquina»: tudo florido, o contador, 0 MÁQUINAS", T.varias, [Kc(F, T.varias, [4.0, 6.2, 10.6], [-5.0, 1.0, 0.5], 48, 1), Kc(F, T.asi - 0.05, [3.4, 5.8, 9.8], [-5.0, 1.0, 0.5], 46, 0)]),
   shot("«Así hicieron miles de chinampas»: a câmera sobe sobre a grade de chinampas e canais", T.asi, [Kc(G, T.asi, [0, 3.5, 62], [0, 1.0, 20], 52, 1), Kc(G, C6 - 0.05, [0, 38, 74], [0, 0, -10], 52, 0)]),
   shot("«Y llevaban comida y flores a una ciudad» (corte da régua): canoas rumo à cidade no horizonte", C6, [Kc(G, C6, [-3.6, 3.0, 19], [0.5, 3.4, -90], 44, -1.2), Kc(G, T.durante - 0.05, [-2.8, 3.4, 8], [0.5, 4.5, -95], 44, 0)]),
-  shot("«Durante siglos, los libros las llamaron»: o livro abre", T.durante, [Kc(H, T.durante, [0, 8.8, 7.8], [0, 0, 0.6], 44, 1.2), Kc(H, C7 - 0.05, [0, 8.2, 7.0], [0, 0, 0.5], 42, 0)]),
+  shot("«Durante siglos, los libros las llamaron»: o livro abre", T.durante, [Kc(H, T.durante, [0.9, 9.4, 8.2], [0.9, 0, 0.6], 46, 1.2), Kc(H, C7 - 0.05, [0.9, 8.8, 7.4], [0.9, 0, 0.5], 44, 0)]),
   shot("«jardines flotantes» (corte da régua): a página, a ilha desenhada; congela em «flotantes.»", C7, [Kc(H, C7, [2.4, 10.4, 5.0], [2.4, 0.4, 0.2], 44, -1.2), Kc(H, T.freeze, [2.4, 9.8, 4.6], [2.4, 0.4, 0.2], 42, 0)], T.freeze),
   shot("«sujetas al fondo»: a seção, raízes e estacas presas ao fundo", T.sujetas, [Kc(C, T.sujetas, [0.2, 1.0, 12.8], [0, 0.8, 0], 44, 1.2), Kc(C, T.siguen - 0.05, [0.2, 1.2, 12.0], [0, 1.0, 0], 42, 0)]),
   { name: "«Y siguen ahí»: a trajinera desliza entre as chinampas (a câmera acompanha)", t0: T.siguen, keys: [], fn: (t: number) => steady({ pos: add(I, [-1.4, 2.8, boatZ(t) + 13]), look: add(I, [0, 2.2, boatZ(t)]), fov: 46, roll: 0 }, t) },
-  { name: "«Xochimilco, navegaste entre ellas»: de lado, a trajinera passa entre as árvores", t0: T.xochi, keys: [], fn: (t: number) => steady({ pos: add(I, [-6.2, 1.8, boatZ(t) + 9.5]), look: add(I, [0.4, 1.9, boatZ(t)]), fov: 46, roll: 0.8 }, t) },
+  { name: "«Xochimilco, navegaste entre ellas»: de lado, a trajinera passa entre as árvores", t0: T.xochi, keys: [], fn: (t: number) => steady({ pos: add(I, [-4.3, 2.0, boatZ(t) + 9.5]) /* ponytail: dentro da fileira de árvores (x≈−5,8), senão um tronco cruza a câmera */, look: add(I, [0.4, 1.9, boatZ(t)]), fov: 46, roll: 0.8 }, t) },
   // fecho: o chinampero na canoa, na MESMA câmera do quadro zero
   { name: "«Y todas empezaron así…»: câmera EXATA do quadro zero", t0: T.todas, keys: [], fn: () => FZC },
 ].sort((a, b) => a.t0 - b.t0);
@@ -87,11 +87,11 @@ const Hook: React.FC<{ t: number }> = ({ t }) => {
   };
   return <div style={{ position: "absolute", left: 0, width: 1080, top: 130, opacity: k }}>{grp.map((g, i) => <div key={i} style={{ display: "flex", justifyContent: "center", gap: 24 }}>{g.map(wd)}</div>)}</div>;
 };
-/** o painel «TIERRA»: 0% no quadro zero, 1% na pausa, sobe com as camadas, morde ✖ na borda e volta com as raízes; reaparece em 0% no último plano */
+/** o painel «TIERRA»: 0% no quadro zero, 3% em «fabrica» e 5% em «lago», sobe com as camadas, morde ✖ na borda e volta com as raízes; reaparece em 0% no último plano */
 const Panel: React.FC<{ t: number }> = ({ t }) => {
   const k = Math.max(win(t, -1, T.canal - 0.1, 0.2), win(t, T.todas, T.end + 1.0, 0.2)); if (k <= 0) return null;
   const last = t >= T.todas;
-  const base = last || t < T.tierraEnd ? (last ? 0 : 0) : t < LAYER_T[0] ? 1 : pctAt(t);
+  const base = last || t < T.fabrica ? 0 : t < LAYER_T[0] ? (t < T.lagoEnd ? 3 : 5) : Math.max(5, pctAt(t)); // ponytail: sobe já em «fabrica» (≈1 s) para o efeito aparecer no 1º segundo
   const dip = t < T.orillasEnd ? 0 : t < T.sujetan ? 16 * ease(t, T.orillasEnd, T.orillasEnd + 0.4) : 16 * (1 - ease(t, T.sujetan, T.sujetan + 0.6));
   const v = Math.max(0, base - (base >= 100 ? dip : 0)), y = last ? 600 : lerp(600, 195, ease(t, T.lagoEnd, T.lagoEnd + 0.45));
   const col = v > 66 ? "#5cff7a" : v > 33 ? "#ffd400" : "#ff9a3a";
@@ -162,7 +162,7 @@ const Extras: React.FC<{ t: number }> = ({ t }) => {
       <Cross t={t} a={T.orillasEnd - 0.02} b={T.como - 0.05} at={add(d0, [5.0, 1.6, 0])} />
       <Lbl t={t} a={T.lodo + 0.05} b={T.lodo + 1.5} at={add(C0, [0, 0.4, 1])} text="LODO" dx={-250} dy={20} />
       <Lbl t={t} a={T.plantas + 0.05} b={T.plantas + 1.1} at={add(C0, [0, 1.0, 1])} text="PLANTAS" dx={250} dy={10} col="#8bff6a" rot={3} />
-      <Lbl t={t} a={T.aguanta - 0.05} b={T.aguantaEnd + 0.1} at={add(C0, [-2.4, 3.8, 1])} text="CERCA" dx={-230} dy={-40} />
+      <Lbl t={t} a={T.aguanta - 0.05} b={T.aguantaEnd + 0.1} at={add(C0, [-2.4, 3.8, 1])} text="CERCA" dx={70} dy={-40} />
       <Lbl t={t} a={T.plantan + 0.2} b={T.raices - 0.05} at={add(d0, [D_TREES[2][0], D_TOP + 5.6, D_TREES[2][2]])} text="AHUEJOTE" dy={-40} />
       <Lbl t={t} a={T.mant + 0.15} b={T.abajo + 0.1} at={add(C0, [-3.9, 1.6, 1])} text="AGUA" dx={-20} dy={-90} col="#7fd0ff" />
       <Plate t={t} a={T.tierra2End} b={T.tierra2End + 1.15} text="¡CON INGENIO!" top={430} col="#ffd400" edge="#3a2300" />
