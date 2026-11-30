@@ -44,7 +44,7 @@ const hud: HudData = {
   pills: [
     { a: T.quimica, b: T.ar - 0.1, label: "O CONCRETO", value: () => "PROTEGE O FERRO", y: 220, hi: true, tone: "green" },
     { a: T.duas, b: T.presa - 0.1, label: "FERRUGEM:", value: () => "2 A 6× O ESPAÇO", y: 220, hi: true, tone: "red" },
-    { a: T.papel + 0.3, b: T.rachar - 0.05, label: "MAIS FINA", value: () => "QUE PAPEL", y: 220, hi: true, tone: "gold" },
+    { a: T.papel + 0.3, b: T.rachar - 0.05, label: "CAMADA", value: () => "MAIS FINA QUE PAPEL", y: 220, hi: true, tone: "gold" },
     { a: T.ver, b: T.proxima - 0.1, label: "VER QUANTO", value: () => "O FERRO PERDEU", y: 220, hi: true, tone: "dark" },
   ],
   titles: [{ a: -0.4, text: "TETO PODRE?", size: 96, len: T.dentro - 0.1 + 0.4 }, { a: T.end - 0.75, text: "TETO PODRE?", size: 96, len: 3 }], // o gancho escrito (quem vê sem som); o último quadro devolve o primeiro
