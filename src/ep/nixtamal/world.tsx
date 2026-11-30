@@ -56,9 +56,9 @@ export const COOK: Costume = { skin: SKIN, top: "#f3ead7", bottom: "#c98a5b", ki
 export const ABUELA: Costume = { ...COOK, hair: "#d8d8dc", braid: false, bun: true, apron: "#f4f4f2", skin: "#bf825a", kilt: "#2f6fb0" };
 const KID: Costume = { ...COOK, kilt: "#d6a23a", top: "#f3ead7", trim: "#2f6fb0", braid: false, bun: false, hair: "#1c120d" };
 const BOY: Costume = { skin: SKIN, top: "#f3ead7", bottom: "#f3ead7", hat: "none", hair: "#1c120d", hatC: "#000", boot: "#8a5a32", belt: "#d23c3c", sleeves: false };
-const PEAS = (skin: string): Costume => ({ skin, top: "#8a7a5a", bottom: "#5a4632", hat: "cap", hatC: "#6b5a3a", boot: "#3a2b24", sleeves: true, belt: "#3a2a20" });
-const DOC: Costume = { skin: "#e8b890", top: "#f4f0e6", bottom: "#2a2f3a", kilt: "#f4f0e6", kiltLen: 0.85, flare: 0.5, hat: "cap", hatC: "#2a2a30", boot: "#2a2420", sleeves: true, belt: "#6b4423" };
-const LAB: Costume = { skin: "#e8b890", top: "#ffffff", bottom: "#2a3a4a", kilt: "#ffffff", kiltLen: 0.95, flare: 0.46, hat: "none", hair: "#3a2a1a", hatC: "#000", boot: "#2a2420", sleeves: true };
+const PEAS = (skin: string): Costume => ({ skin, top: "#8a7a5a", bottom: "#5a4632", hat: "cap", hatC: "#6b5a3a", scarf: "#6f87a3", boot: "#3a2b24", sleeves: true, belt: "#3a2a20" });
+const DOC: Costume = { scarf: "#6f87a3", skin: "#e8b890", top: "#f4f0e6", bottom: "#2a2f3a", kilt: "#f4f0e6", kiltLen: 0.85, flare: 0.5, hat: "cap", hatC: "#2a2a30", boot: "#2a2420", sleeves: true, belt: "#6b4423" };
+const LAB: Costume = { scarf: "#6f87a3", skin: "#e8b890", top: "#ffffff", bottom: "#2a3a4a", kilt: "#ffffff", kiltLen: 0.95, flare: 0.46, hat: "none", hair: "#3a2a1a", hatC: "#000", boot: "#2a2420", sleeves: true };
 
 // ---------------------------------------------------------------- a cozinha da panela (origem)
 export const STONE_COL = "#f7f3e8";
@@ -133,38 +133,20 @@ const Setting: React.FC<{ now: boolean; t: number }> = ({ now, t }) => (
 
 export const Cook: React.FC<{ t: number; costume: Costume; pose?: PoseName }> = ({ t, costume, pose = COOK_POSE }) => <Worker p={COOK_P} yaw={0} pose={poseOf(pose, t)} t={t} scale={1.25} c={costume} />;
 
-// ---------------------------------------------------------------- o cais e o navio (ilha em x=+160)
-export const DOCK: V3 = [160, 0, 0];
-const Ship: React.FC<{ t: number }> = ({ t }) => {
-  const u = ease(t, T.europa + 0.05, T.piedra + 0.2), bob = 0.18 * Math.sin(t * 2.4);
-  return (
-    <G p={[3 + u * 22, 0.4 + bob, -14 - u * 50]} r={[0, 0.5 * u, 0.04 * Math.sin(t * 1.7)]} sc={1.45 - 0.55 * u}>
-      <Box s={[11, 2.2, 3.6]} p={[0, 0.7, 0]} c="#7a4a2a" /><Box s={[11.4, 0.35, 3.9]} p={[0, 1.9, 0]} c="#4a2e18" />
-      <Cone rad={1.9} h={3} seg={4} p={[6.9, 0.7, 0]} r={[0, 0, -PI / 2]} c="#7a4a2a" />
-      <Box s={[3, 2, 3.4]} p={[-4.4, 2.8, 0]} c="#6b3e22" />
-      <Cyl rt={0.18} h={9} p={[0.4, 6, 0]} c="#4a2e18" seg={6} /><Box s={[0.12, 6.4, 6.2]} p={[0.9, 6.4, 0]} c="#f4e6c4" /><Box s={[0.14, 1.4, 6.3]} p={[0.92, 7.6, 0]} c="#c8352a" />
-      {[[2, 0], [3.5, 1], [-1.5, -1.1], [0, 0.9], [-3, 0.6]].map(([sx, sz], i) => <G key={i} p={[sx, 2.5, sz]}><Box s={[1.2, 1.0, 1.0]} p={[0, 0.5, 0]} c="#e0c28a" /><Cone rad={0.4} h={0.5} seg={5} p={[0, 1.2, 0]} c="#f2c230" o={{ emissive: "#f2c230", ei: 0.4 }} cast={false} /></G>)}
-    </G>
-  );
-};
-const Dock: React.FC<{ t: number }> = ({ t }) => (
-  <G p={DOCK}>
-    <Box s={[600, 1, 600]} p={[0, -0.7, 0]} c="#2c8fd6" o={{ rough: 0.4, emissive: "#1c5fa0", ei: 0.35 }} cast={false} />
-    <Box s={[34, 0.5, 8]} p={[-6, 0.25, 5]} c="#9a6a3a" /><Box s={[34, 0.12, 0.3]} p={[-6, 0.55, 1.1]} c="#7a4a2a" />
-    {Array.from({ length: 9 }, (_, i) => <Cyl key={i} rt={0.3} h={2.6} p={[-20 + i * 3.6, -0.4, 1.2]} c="#5a3a20" seg={6} />)}
-    {[[-3, 1.2], [-1.4, 1.6], [-4.6, 1.5]].map(([x, z], i) => <G key={i} p={[x + 4, 0.55, z + 6]}><Box s={[1.2, 1.0, 1.0]} p={[0, 0.5, 0]} c="#e0c28a" /></G>)}
-    <Ship t={t} />
-    <G p={[-1.5, 0.5, 9.5]} sc={1.2}><Pot t={t} wk={1} rip={-1} fire={false} /></G>
-  </G>
-);
-
 // ---------------------------------------------------------------- o campo do camponês (ilha em z=-170): quadro zero, o preço numa pessoa, o último plano
 export const FIELD: V3 = [0, 0, -170];
 /** O QUADRO ZERO E O ÚLTIMO PLANO USAM A MESMA CÂMERA, O MESMO CAMPONÊS E O MESMO GESTO DA COLHER (uma função de tempo local: eatPose(tl)) */
-export const FZ_CAM = { pos: [0.1, 2.2, 7.4] as V3, look: [-0.6, 1.55, 0.3] as V3, fov: 40 };
+/** variante do quadro zero (e do último plano): A = padrão, B = rosto bem fechado, C = rente à tigela, ângulo baixo */
+export const FZ: "A" | "B" | "C" = "B";
+const FZ_CAMS = {
+  A: { pos: [0.1, 2.3, 5.5] as V3, look: [-0.35, 2.0, 0.3] as V3, fov: 38 },
+  B: { pos: [0.1, 2.4, 4.8] as V3, look: [-0.35, 2.25, 0.3] as V3, fov: 38 },
+  C: { pos: [-0.3, 0.5, 3.6] as V3, look: [-0.1, 1.75, 0.3] as V3, fov: 56 },
+};
+export const FZ_CAM = FZ_CAMS[FZ];
 export const FZ_YAW = -0.75;
 export const PEAS_SICK = "#d4563c";
-const EAT_P = 1.1, EAT_X0 = 0.36; // no quadro zero a colher está a meio caminho da boca (subindo); o último quadro é um quadro ANTES
+const EAT_P = 1.1, EAT_X0 = 0.68; // no quadro zero a colher está a meio caminho da boca (subindo); o último quadro é um quadro ANTES
 const lift = (x: number) => (x < 0.12 ? 0 : x < 0.6 ? sstep((x - 0.12) / 0.48) : x < 0.76 ? 1 : 1 - sstep((x - 0.76) / 0.24));
 export const eatPose = (tl: number, o: { P?: number; x0?: number; bowl?: boolean; wob?: number; dip?: number; lmin?: number } = {}): Pose => {
   const P = o.P ?? EAT_P, x0 = o.x0 ?? EAT_X0, wob = o.wob ?? 0, lm = o.lmin ?? 0, L = lm + (1 - lm) * lift(fract(tl / P + x0));
@@ -193,37 +175,49 @@ const Bowl: React.FC<{ p: V3 }> = ({ p }) => (
 );
 /** «?» em blocos (3D), como o letreiro CAL */
 const QGLY = ["111", "001", "011", "000", "010"];
-const QMark: React.FC<{ t: number; p: V3; a: number }> = ({ t, p, a }) => {
-  const u = 0.2, k = popK(t, a, 0.3);
+const QMark: React.FC<{ t: number; p: V3; a: number; s?: number }> = ({ t, p, a, s = 1 }) => {
+  const u = 0.2, k = popK(t, a, 0.3) * s;
   return <G p={[p[0], p[1] + 0.08 * Math.sin(t * 3 + p[0]), p[2]]} sc={k} r={[0, 0.12 * Math.sin(t * 2 + p[0]), 0]}>{QGLY.map((row, ry) => row.split("").map((v, rx) => v === "1" ? <Box key={`${ry}${rx}`} s={[u * 0.96, u * 0.96, 0.22]} p={[(rx - 1) * u, (2 - ry) * u, 0]} c="#ffd400" o={{ emissive: "#ffb800", ei: 0.6 }} cast={false} /> : null))}</G>;
 };
+
+const EuropeBack: React.FC = () => (
+  <G>
+    <Box s={[6.4, 4.6, 4]} p={[-3.4, 2.3, -9]} c="#b9b2a2" /><Cone rad={5.0} h={2.6} seg={4} p={[-3.4, 5.9, -9]} r={[0, PI / 4, 0]} sc={[1.15, 1, 0.8]} c="#b0402a" o={{ flat: true }} />
+    <Box s={[1.2, 2.2, 0.2]} p={[-3.4, 1.1, -6.95]} c="#4a2e1a" cast={false} /><Box s={[1.0, 1.0, 0.2]} p={[-5.4, 2.8, -6.95]} c="#2a3a4a" cast={false} /><Box s={[1.0, 1.0, 0.2]} p={[-1.6, 2.8, -6.95]} c="#2a3a4a" cast={false} />
+    <Box s={[1.6, 3.0, 1.6]} p={[1.1, 1.5, -5]} c="#d2cbb8" /><Cone rad={1.35} h={1.5} seg={4} p={[1.1, 3.75, -5]} r={[0, PI / 4, 0]} c="#8a2f22" o={{ flat: true }} />
+    <Box s={[0.7, 1.0, 0.2]} p={[1.1, 2.4, -4.15]} c="#2a2a30" cast={false} /><Sph rad={0.2} p={[1.1, 2.2, -4.2]} c="#d4a63a" o={{ emissive: "#d4a63a", ei: 0.4 }} ws={8} hs={6} cast={false} />
+    <Box s={[0.12, 0.8, 0.12]} p={[1.1, 4.9, -5]} c="#3a2a1a" cast={false} /><Box s={[0.46, 0.12, 0.12]} p={[1.1, 5.05, -5]} c="#3a2a1a" cast={false} />
+  </G>
+);
 const Field: React.FC<{ t: number }> = ({ t }) => {
-  const fz = t < T.mexico, last = t >= T.aun, mid = !fz && !last;
-  const tl = last ? t - LAST_T - DT : mid ? t - T.campes : t;           // tempo local do gesto
-  const sick = mid ? ease(t, T.piel1, T.piel1 + 0.4) : 1, mind = mid ? ease(t, T.mente, T.mente + 0.5) : 1;
-  const skin = mid ? qcol("#e0aa82", PEAS_SICK, sick) : PEAS_SICK;
-  const pose = eatPose(tl, { wob: mid ? 0.35 + 0.65 * mind : 1, dip: mid ? 0 : 0 });
+  const fz = t < T.mexico + 0.12, last = t >= T.poreso - 0.12, zero = fz || last;
+  const e7 = !fz && !last && t >= T.quien - 0.12 && t < T.mejor + 0.12;
+  const t0 = e7 ? T.quien : T.enferm;
+  const tl = last ? t - LAST_T - DT : fz ? t : t - t0;          // tempo local do gesto
+  // quadro zero: colher JÁ na boca, rosto são; no 1º segundo o rosto avermelha e os olhos começam a girar. O último plano é o mesmo estado são (a emenda).
+  const red = last ? 0 : fz ? ease(t, 0.05, 1.05) : 1, spin = last ? 0 : fz ? ease(t, 0.12, 0.9) : 1;
+  const sick = zero ? red : e7 ? 1 : ease(t, T.piel, T.piel + 0.4), mind = zero ? spin : e7 ? 1 : ease(t, T.razon, T.razon + 0.5);
+  const skin = qcol("#e0aa82", PEAS_SICK, sick);
+  const fall = !zero && !e7 ? ease(t, T.morian, T.morian + 0.4) : 0;   // «morían»: ele cai de costas
+  const pose = eatPose(tl, { wob: zero ? 0.3 + 0.7 * spin : 0.35 + 0.65 * mind });
   return (
     <G p={FIELD}>
       <Box s={[120, 0.4, 120]} p={[0, -0.2, 0]} c="#86b050" o={{ rough: 1 }} />
-      {Array.from({ length: 26 }, (_, i) => { const x = -26 + (i % 13) * 4.2 + rnd(i) * 1.2, z = -9 - Math.floor(i / 13) * 4 - rnd(i + 3) * 1.5, sw = 0.05 * Math.sin(t * 1.7 + i); return <G key={i} p={[x, 0, z]} r={[0, 0, sw]}><Cyl rt={0.1} h={3.2} p={[0, 1.6, 0]} c="#5fa03a" seg={5} /><Cyl rt={0.14} rb={0.1} h={0.9} p={[0.14, 2.0, 0]} c="#f2c230" seg={6} /></G>; })}
-      <Worker p={[0, 0, 0]} yaw={FZ_YAW + 0.04 * Math.sin(tl * 2)} pose={pose} t={tl} scale={1.25} c={PEAS(skin)} mustache prop="spoon" dizzy={mid ? (mind > 0.02 ? 3.5 * mind : 0) : 3.5} />
-      <Cyl rt={0.42} rb={0.48} h={BOWL_P[1]} p={[BOWL_P[0], BOWL_P[1] / 2, BOWL_P[2]]} c="#7a4a2a" seg={9} />
-      <Bowl p={BOWL_P} />
-      {last ? (
-        <G>
-          <Worker p={[-1.45, 0, -0.9]} yaw={0.55} pose={poseOf("think", t)} t={t} scale={1.1} c={DOC} mustache />
-          <Worker p={[1.5, 0, -1.0]} yaw={-0.55} pose={poseOf("write", t)} t={t} scale={1.1} c={DOC} mustache />
-          <QMark t={t} p={[-1.45, 3.5, -0.9]} a={T.aun} /><QMark t={t} p={[1.5, 3.5, -1.0]} a={T.aun + 0.12} />
-        </G>
-      ) : null}
+      <EuropeBack />
+      {Array.from({ length: 18 }, (_, i) => { const x = -26 + (i % 9) * 6.2 + rnd(i) * 1.2, z = -5 - Math.floor(i / 9) * 4 - rnd(i + 3) * 1.5, sw = 0.05 * Math.sin(t * 1.7 + i); return Math.abs(x + 3) < 7 && z < -7 ? null : <G key={i} p={[x, 0, z]} r={[0, 0, sw]}><Cyl rt={0.1} h={3.2} p={[0, 1.6, 0]} c="#5fa03a" seg={5} /><Cyl rt={0.14} rb={0.1} h={0.9} p={[0.14, 2.0, 0]} c="#f2c230" seg={6} /></G>; })}
+      <G p={[0, 0.35 * fall, 0]} r={[-PI / 2 * fall, 0, 0]}>
+        <Worker p={[0, 0, 0]} yaw={FZ_YAW + 0.04 * Math.sin(tl * 2)} pose={pose} t={tl} scale={1.25} c={PEAS(skin)} mustache prop="spoon" dizzy={mind > 0.04 ? 3.5 * mind : 0} />
+      </G>
+      {e7 ? <G p={[0.8, 3.4, -0.2]} sc={popK(t, T.quien, 0.3) * 0.55}><Kernel sc={0.5} peel={1} /><Padlock p={[0, 0, 0.55]} open={0} sc={0.7} /></G> : null}
+      <G vis={fall < 0.3}>
+        <Cyl rt={0.42} rb={0.48} h={BOWL_P[1]} p={[BOWL_P[0], BOWL_P[1] / 2, BOWL_P[2]]} c="#7a4a2a" seg={9} />
+        <Bowl p={BOWL_P} />
+      </G>
     </G>
   );
 };
 export const dayK = (t: number) => 1;
 
-// ---------------------------------------------------------------- a mesa dos grãos (ilha em x=-170): grão, casca, rocha, cadeado, cal
-export const LABT: V3 = [-170, 0, 0];
 const Kernel: React.FC<{ p?: V3; sc?: number; peel?: number; r?: V3; soft?: number; cut?: number }> = ({ p = [0, 0, 0], sc = 1, peel = 0, r, soft = 0, cut = 0 }) => {
   const core = qcol("#f2c230", "#fff0a0", soft), fall = peel * peel;
   return (
@@ -241,105 +235,22 @@ const Kernel: React.FC<{ p?: V3; sc?: number; peel?: number; r?: V3; soft?: numb
 };
 export const Padlock: React.FC<{ p: V3; open: number; sc?: number }> = ({ p, open, sc = 1 }) => (
   <G p={p} sc={sc}>
-    <Box s={[1.2, 1.0, 0.5]} p={[0, 0, 0]} c="#f2c230" o={{ metal: 0.2, rough: 0.45, emissive: "#c89a10", ei: 0.45 }} />
-    <Box s={[0.18, 0.2, 0.55]} p={[0, -0.05, 0]} c="#3a2a08" cast={false} />
+    <Box s={[1.2, 1.0, 0.5]} p={[0, 0, 0]} c="#2e3440" o={{ metal: 0.6, rough: 0.35, emissive: "#151a22", ei: 0.35 }} />
+    <Box s={[0.18, 0.2, 0.55]} p={[0, -0.05, 0]} c="#ffd400" o={{ emissive: "#ffb800", ei: 0.8 }} cast={false} />
     <G p={[-0.36 + open * 0.2, 0.5 + open * 0.55, 0]} r={[0, 0, -open * 0.55]}>
       <Box s={[0.17, 0.7, 0.2]} p={[0, 0.3, 0]} c="#dfe6ee" o={{ metal: 0.2, rough: 0.4, emissive: "#9aa6b4", ei: 0.4 }} /><Box s={[0.17, 0.7, 0.2]} p={[0.72, 0.3 - open * 0.12, 0]} c="#dfe6ee" o={{ metal: 0.2, rough: 0.4, emissive: "#9aa6b4", ei: 0.4 }} />
       <Box s={[0.89, 0.17, 0.2]} p={[0.36, 0.67, 0]} c="#dfe6ee" o={{ metal: 0.2, rough: 0.4, emissive: "#9aa6b4", ei: 0.4 }} />
     </G>
   </G>
 );
-const LabTable: React.FC<{ t: number }> = ({ t }) => {
-  // 4 estações em linha reta (x = -170 + 40·k): a mesa de pedra de cada plano
-  return (
-    <G p={LABT}>
-      <Box s={[300, 0.4, 100]} p={[0, -0.2, 0]} c="#b8854f" o={{ rough: 1 }} />
-    </G>
-  );
-};
 
 const Back: React.FC<{ c: string }> = ({ c }) => <Box s={[90, 50, 0.5]} p={[0, 14, -9]} c={c} o={{ rough: 1 }} cast={false} recv={false} />;
 const Stage: React.FC<{ p: V3; c?: string; w?: number }> = ({ p, c = "#c49a63", w = 16 }) => <Box s={[w, 0.5, w]} p={[p[0], -0.25 + p[1], p[2]]} c={c} o={{ rough: 0.95 }} />;
-
-/** estação A (x=-170): a mão com a pedra branca e o grão que perde a casca (16 s: «cal») */
-export const ST_A: V3 = [-170, 0, 0];
-const StationA: React.FC<{ t: number }> = ({ t }) => {
-  const peel = ease(t, T.cal - 0.05, T.cal + 0.55), u = t - T.tiene;
-  return (
-    <G p={ST_A}>
-      <Back c="#1c2a6a" />
-      <Stage p={[0, 0, 0]} c="#b8854f" />
-      <Kernel p={[-1.0, 1.7, 0]} sc={1.1} peel={peel} r={[0, t * 0.9, 0]} />
-      <G p={[0.85, 0.9 + 0.1 * Math.sin(t * 4), 0.8]}><Sph rad={0.8} c={STONE_COL} o={{ emissive: "#ffffff", ei: 0.35, flat: true }} ws={7} hs={5} sc={[1, 0.82, 0.9]} /></G>
-      {t >= T.cal - 0.05 ? <CalTag t={t} p={[0.85, 2.6 + 0.08 * Math.sin(t * 3), 0.9]} /> : null}
-      {peel > 0.02 && peel < 0.99 ? <Puffs t={t} p={[-1.0, 2.4, 0.6]} n={6} period={0.9} rise={1.2} size={0.35} c="#ffe08a" drift={[0.4, 0, 0]} /> : null}
-      {t > T.cal ? <Stars3 t={t} a={T.cal} p={[-1.0, 3.0, 1]} /> : null}
-    </G>
-  );
-};
-/** letreiro «CAL» em blocos (3D), sobre a pedra branca: C, A, L numa grade 3×5 */
-const GLY: Record<string, string[]> = { C: ["111", "100", "100", "100", "111"], A: ["010", "101", "111", "101", "101"], L: ["100", "100", "100", "100", "111"] };
-const CalTag: React.FC<{ t: number; p: V3 }> = ({ t, p }) => {
-  const u = 0.2, k = popK(t, T.cal - 0.05, 0.3);
-  return (
-    <G p={p} sc={k * 0.56}>
-      <Box s={[2.9, 1.5, 0.22]} p={[0, 0, -0.2]} c="#3a2300" cast={false} />
-      {"CAL".split("").map((ch, li) => GLY[ch].map((row, ry) => row.split("").map((v, rx) => v === "1" ? <Box key={`${li}${ry}${rx}`} s={[u * 0.96, u * 0.96, 0.24]} p={[(li * 4 + rx - 4.5) * u * 1.0 * 0.82 + 0.0, (2 - ry) * u, 0]} c="#ffd400" o={{ emissive: "#ffb800", ei: 0.5 }} cast={false} /> : null)))}
-    </G>
-  );
-};
 const Stars3: React.FC<{ t: number; a: number; p: V3 }> = ({ t, a, p }) => (
   <G p={p}>{Array.from({ length: 8 }, (_, i) => { const u = prog(t, a + 0.03 * i, a + 1.0), ang = (i / 8) * 2 * PI; return u <= 0 || u >= 1 ? null : <Sph key={i} rad={0.1} p={[Math.cos(ang) * 2.2 * u, Math.sin(ang) * 1.6 * u + 0.4, 0.6]} c={["#ffd400", "#5cff7a", "#4ab8ff", "#ff6bb5"][i % 4]} o={{ emissive: "#ffffff", ei: 0.8 }} cast={false} ws={6} hs={4} sc={1 - u * 0.6} />; })}</G>
 );
 
-/** estação B (x=-210): o grão e a rocha lado a lado (duro como rocha), martelo, depois a pergunta */
-export const ST_B: V3 = [-210, 0, 0];
-const KB = -1.3; // x do grão na estação B (inteiro no quadro; a rocha fica ao lado)
-const StationB: React.FC<{ t: number }> = ({ t }) => {
-  const hit = (t - T.duro - 0.2) / 0.34, hk = hit > 0 && hit < 3 ? Math.abs(Math.sin(hit * PI)) : 0;
-  return (
-    <G p={ST_B}>
-      <Stage p={[0, 0, 0]} c="#9a9aa2" />
-      <Kernel p={[KB, 1.5, 0]} sc={1.0} peel={ease(t, T.suelta + 0.2, T.suelta + 1.0)} r={[0, 0.5, 0.06 * (1 - hk) * Math.sin(t * 40)]} />
-      <Sph rad={1.3} p={[2.1, 0.95, 0]} sc={[1.2, 0.85, 1]} c="#6a6a72" o={{ flat: true }} ws={7} hs={5} />
-      <Sph rad={0.8} p={[3.4, 0.6, 0.7]} sc={[1.1, 0.8, 1]} c="#7a7a82" o={{ flat: true }} ws={6} hs={4} />
-      {/* o martelo: a cabeça é a origem do grupo; desce no GRÃO (topo ≈ y 2.8), rebate e sobe de novo */}
-      <G p={[KB + 0.9 * (1 - hk), 3.0 + 2.2 * (1 - hk), 0.4]} r={[0, 0, -0.45 - 0.45 * (1 - hk)]}>
-        <Cyl rt={0.16} h={2.6} p={[0, 1.4, 0]} c="#7a4a2a" seg={6} /><Box s={[1.5, 0.9, 0.9]} p={[0, 0, 0]} c="#8a8f94" o={{ metal: 0.5 }} />
-      </G>
-      {hk < 0.12 && hit > 0 ? <Puffs t={t} p={[KB, 2.8, 0.5]} n={4} period={0.4} rise={0.7} size={0.4} c="#ffffff" drift={[0, 0, 0]} /> : null}
-    </G>
-  );
-};
 
-/** estação C (x=-250): a panela de uma noite, em corte; a casca se despega */
-export const ST_C: V3 = [-250, 0, 0];
-const StationC: React.FC<{ t: number }> = ({ t }) => {
-  const k = ease(t, T.cascara - 0.05, T.cascara + 1.1), titleK = popK(t, T.este, 0.4);
-  return (
-    <G p={ST_C}>
-      <Stage p={[0, 0, 0]} c="#7a5a3a" />
-      <G sc={1.3}><Pot t={t} wk={ease(t, T.noche2, T.cascara)} rip={0} fire={false} /></G>
-      {Array.from({ length: 10 }, (_, i) => {
-        const a = (i / 10) * 2 * PI + 0.4, rr = 0.2 + 0.4 * rnd(i + 5), sw = 0.03 * Math.sin(t * 2 + i), hk = k * (0.9 + 0.4 * rnd(i));
-        return (
-          <G key={i}>
-            <Sph rad={0.2} p={[Math.cos(a) * rr * 1.3, 2.0 + sw, Math.sin(a) * rr * 1.3]} sc={[0.9, 0.7, 0.7]} c={qcol("#f2c230", "#fff0a0", k)} ws={8} hs={6} />
-            <Box s={[0.34, 0.03, 0.2]} p={[Math.cos(a + 1 * k) * (rr + 0.55 * hk) * 1.3, 2.02 + 0.08 * hk + sw, Math.sin(a + 1 * k) * (rr + 0.55 * hk) * 1.3]} r={[0, i + k * 2, 0]} c="#b87a1e" cast={false} />
-          </G>
-        );
-      })}
-      {titleK > 0.02 ? <Stars3 t={t} a={T.este} p={[0, 3.6, 0.8]} /> : null}
-      
-    </G>
-  );
-};
-
-/** estação D (x=-290): o punhado de grãos, a cozinheira sopra */
-export const ST_D: V3 = [-290, 0, 0];
-
-/** estação E (x=-330): a tortilha de milho cru que quebra, e a de nixtamal que dobra */
-export const ST_E: V3 = [-330, 0, 0];
 const Tortilla: React.FC<{ fold: number; crack: number; col: string; beans?: boolean; p?: V3; split?: number }> = ({ fold, crack, col, beans, p = [0, 0, 0], split = 0 }) => {
   // duas metades de disco com dobradiça no eixo z: cada metade sobe fold rad (≈1,45 = dobrada em concha)
   const half = (sgn: 1 | -1) => (
@@ -355,221 +266,284 @@ const Tortilla: React.FC<{ fold: number; crack: number; col: string; beans?: boo
     </G>
   );
 };
-const StationE: React.FC<{ t: number }> = ({ t }) => {
-  const f1 = ease(t, T.rompe + 0.1, T.dobla + 0.3) * 0.95, c1 = ease(t, T.dobla + 0.1, T.dobla + 0.45), brk = ease(t, T.dobla + 0.3, T.dobla + 1.2);
-  return (
-    <G p={ST_E}>
-      <Back c="#7a1a22" />
-      <Stage p={[0, 0, 0]} c="#9a7a54" />
-      <G p={[0, 1.2, 0]}><Tortilla fold={f1} crack={c1} col="#e6d7a8" split={brk} /></G>
-      {[[-4, 0.9, 1.4], [4.2, 0.9, 0.6]].map(([x, y, z], i) => <G key={i} p={[x, y, z]} r={[0, 0.5 * i, 1.57]}><Cyl rt={0.45} h={2.4} c="#f2c230" seg={8} /><Cyl rt={0.46} h={0.5} p={[0, 1.0, 0]} c="#5fa03a" seg={8} /></G>)}
-    </G>
-  );
-};
-/** estação F (x=-370): o grão por dentro (corte), cal que o atravessa */
-export const ST_F: V3 = [-370, 0, 0];
-const StationF: React.FC<{ t: number }> = ({ t }) => {
-  const soft = ease(t, T.cambia + 0.1, T.dentro + 0.5), cut = ease(t, T.cambia + 0.2, T.dentro + 0.3);
-  return (
-    <G p={ST_F}>
-      <Back c={t >= C5 ? "#3a1458" : "#1f7a6a"} />
-      <Stage p={[0, 0, 0]} c="#c9a35a" />
-      <Kernel p={[0, 2.0, 0]} sc={1.25} peel={1} soft={soft} cut={cut} r={[0, 0.25 * Math.sin(t), 0]} />
-      <G p={[-3.2 + 2.2 * ease(t, T.c2, T.c2 + 0.5), 3.5 + 0.2 * Math.sin(t * 5), 0.6]}><Sph rad={0.6} c={STONE_COL} o={{ emissive: "#ffffff", ei: 0.35, flat: true }} ws={7} hs={5} sc={[1, 0.82, 0.9]} /></G>
-      {soft > 0.1 ? <Stars3 t={t} a={T.cambia + 0.2} p={[0, 3.6, 1]} /> : null}
-    </G>
-  );
-};
-/** estação G (x=-410): metate, mano, pó e massa */
-export const ST_G: V3 = [-410, 0, 0];
-const StationG: React.FC<{ t: number }> = ({ t }) => {
-  const sw = Math.sin((t - T.metate) * 7), flour = t >= T.masa - 0.05;
-  return (
-    <G p={ST_G}>
-      <Stage p={[0, 0, 0]} c="#8a6a48" />
-      <G r={[0.22, 0, 0]} p={[0, 1.2, 0]}>
-        <Box s={[5.6, 0.7, 3.6]} p={[0, 0, 0]} c="#6a6a72" o={{ flat: true, rough: 1 }} />
-        <Box s={[4.4, 0.12, 2.8]} p={[0, 0.4, 0]} c="#85858f" cast={false} />
-        <Cyl rt={0.42} h={3.6} p={[sw * 0.9, 0.9, 0]} r={[PI / 2, 0, 0]} c="#7e7e88" o={{ flat: true }} seg={9} />
-      </G>
-      <Box s={[0.5, 1.4, 0.5]} p={[-2.6, 0.7, 1.6]} c="#6a6a72" /><Box s={[0.5, 1.4, 0.5]} p={[2.6, 0.7, 1.6]} c="#6a6a72" />
-      {!flour ? <Puffs t={t} p={[1.8, 1.7, 0.3]} n={6} period={0.8} rise={1.4} size={0.7} c="#cfc9bc" drift={[0.8, 0, 0.2]} /> : null}
-      {flour ? <G p={[-2.4, 1.1, 1.8]} sc={popK(t, T.masa, 0.4)}><Sph rad={0.95} sc={[1.2, 0.7, 1]} c="#f0d070" ws={10} hs={7} /></G> : null}
-      {flour ? <Stars3 t={t} a={T.masa} p={[-2.4, 2.4, 1.8]} /> : null}
-    </G>
-  );
-};
-/** estação H (x=-450): o comal de barro sobre três pedras, a tortilha, a dobra com feijão */
-export const ST_H: V3 = [-450, 0, 0];
-const StationH: React.FC<{ t: number }> = ({ t }) => {
-  const patK = ease(t, T.comal, T.comal + 0.6), fl = ease(t, T.comal + 0.9, T.comal + 1.3), fold = ease(t, T.cuchara - 0.1, T.cuchara + 0.7) * 1.25;
-  const onComal = t < T.plato - 0.05;
-  return (
-    <G p={ST_H}>
-      <Stage p={[0, 0, 0]} c="#9a7a54" />
-      {onComal ? (
-        <G>
-          {[90, 210, 330].map((deg, i) => { const a = (deg * PI) / 180; return <Sph key={i} rad={0.6} p={[Math.cos(a) * 1.3, 0.4, Math.sin(a) * 1.3]} sc={[1, 0.9, 1]} c="#85817a" ws={8} hs={6} />; })}
-          <G sc={1.5}><Fire t={t} k={0.9} /></G>
-          <Cyl rt={2.4} h={0.18} p={[0, 1.1, 0]} c="#6a3a22" seg={18} />
-          <G p={[0, 1.3 + 0.9 * Math.sin(Math.min(1, fl) * PI), 0]} r={[0, 0, fl * PI]} sc={[0.75 * (0.5 + 0.5 * patK), 1, 0.75 * (0.5 + 0.5 * patK)]}><Cyl rt={1.6} h={0.14} c="#f0d070" seg={16} o={{ rough: 0.9 }} /></G>
-          <Puffs t={t} p={[0, 1.6, 0]} n={5} period={1.2} rise={1.4} size={0.4} c="#ffffff" drift={[0.2, 0, 0]} on={patK > 0.5 ? 1 : 0} />
-        </G>
-      ) : (
-        <G>
-          <Cyl rt={2.4} h={0.18} p={[0, 0.4, 0]} c="#6a3a22" seg={18} />
-          <Tortilla fold={fold} crack={0} col="#f0d070" beans={t >= T.plato + 0.1} p={[0, 0.7, 0]} />
-          {/* a mesma tortilha dobrada vira a cuchara: uma colher de feijão sobe */}
-          
-        </G>
-      )}
-    </G>
-  );
-};
-/** estação I (x=-490): a mesa da dieta completa: tortilha, feijão, chile */
-export const ST_I: V3 = [-490, 0, 0];
-const StationI: React.FC<{ t: number }> = ({ t }) => (
-  <G p={ST_I}>
-    <Stage p={[0, 0, 0]} c="#7a4a2a" />
-    <Cyl rt={2.0} h={0.16} p={[-2.6, 0.9, 0]} c="#f0d070" seg={16} />
-    <Cyl rt={1.5} rb={1.0} h={1.1} p={[0, 1.2, 0.2]} c="#b8602f" seg={14} /><Cyl rt={1.3} h={0.06} p={[0, 1.76, 0.2]} c="#3a1f10" seg={14} />
-    {[0, 1, 2, 3, 4, 5].map((i) => <Sph key={i} rad={0.22} p={[Math.cos(i) * 0.7, 1.86, 0.2 + Math.sin(i) * 0.6]} c="#4a2a18" sc={[1.2, 0.8, 0.9]} ws={7} hs={5} />)}
-    {[0, 1, 2].map((i) => <G key={i} p={[2.5 + i * 0.9, 0.9, -0.6 + 0.6 * i]} r={[0, 0.6 * i, PI / 2]}><Cone rad={0.3} h={1.5} seg={6} c="#d3202c" o={{ emissive: "#a01010", ei: 0.3 }} /></G>)}
-    {[0, 1, 2].map((i) => <G key={i} p={[-2.6 + (i - 1) * 0.9, 1.3 + 0.12 * Math.abs(Math.sin(t * 4 + i)), 0.4]}><Sph rad={0.2} c="#4a2a18" sc={[1.2, 0.8, 0.9]} ws={7} hs={5} /></G>)}
-    {popK(t, T.dieta, 0.4) > 0.02 ? <Stars3 t={t} a={T.dieta} p={[0, 3.0, 1.0]} /> : null}
+
+
+// ---------------------------------------------------------------- estações novas (cada plano mora numa ilha)
+export const ST_A: V3 = [-170, 0, 0];   // as duas mãos com o mesmo grão
+export const ST_P: V3 = [-210, 0, 0];   // a polenta de manhã e de noite
+export const ST_Q: V3 = [-250, 0, 0];   // os cem mil
+export const ST_D: V3 = [-290, 0, 0];   // os médicos
+export const ST_F: V3 = [-330, 0, 0];   // a família à mesa
+export const ST_E: V3 = [-370, 0, 0];   // a tortilha
+export const ST_C: V3 = [-410, 0, 0];   // a panela de uma noite
+export const ST_J: V3 = [-530, 0, 0];   // o grão com cadeado
+export const ST_K: V3 = [-570, 0, 0];   // a mó europeia
+export const ST_N: V3 = [-690, 0, 0];   // o laboratório de 1937
+export const ST_R: V3 = [-730, 0, 0];   // a fila de avós
+export const ST_Z: V3 = [-770, 0, 0];   // o fundo do cartão de receita
+export const ST = { A: ST_A, P: ST_P, Q: ST_Q, D: ST_D, F: ST_F, E: ST_E, C: ST_C, J: ST_J, K: ST_K, N: ST_N, R: ST_R, Z: ST_Z };
+
+const Ear: React.FC<{ p: V3; sc?: number; r?: V3 }> = ({ p, sc = 1, r }) => (
+  <G p={p} sc={sc} r={r}>
+    <Cyl rt={0.4} rb={0.3} h={1.9} p={[0, 0.95, 0]} c="#f2c230" seg={10} /><Cone rad={0.4} h={0.5} seg={10} p={[0, 2.15, 0]} c="#f2c230" />
+    {Array.from({ length: 6 }, (_, ry) => Array.from({ length: 7 }, (_, k) => { const a = (k / 7) * 2 * PI + (ry % 2) * 0.45; return <Sph key={`${ry}${k}`} rad={0.11} p={[Math.cos(a) * 0.36, 0.3 + ry * 0.3, Math.sin(a) * 0.36]} c="#ffe066" o={{ emissive: "#f2c230", ei: 0.25 }} ws={6} hs={4} cast={false} />; }))}
+    {[0, 1, 2].map((i) => <Cone key={i} rad={0.34} h={1.5} seg={5} p={[Math.cos(i * 2.1) * 0.22, 0.05, Math.sin(i * 2.1) * 0.22]} r={[Math.sin(i * 2.1) * 0.5, 0, -Math.cos(i * 2.1) * 0.5 + PI]} c="#5fa03a" cast={false} />)}
   </G>
 );
-
-/** estação J (x=-530): o grão preso: cadeado, cal que abre, depois a mó europeia */
-export const ST_J: V3 = [-530, 0, 0];
-const StationJ: React.FC<{ t: number }> = ({ t }) => {
-  const open = ease(t, T.vitamina + 0.1, T.vitamina + 0.6), cal = ease(t, T.libera, T.libera + 0.5);
+const Hand: React.FC<{ p: V3; skin: string; sleeve: string }> = ({ p, skin, sleeve }) => (
+  <G p={p}>
+    <Cyl rt={0.36} rb={0.46} h={3} p={[0, -0.9, 0.7]} r={[0.35, 0, 0]} c={sleeve} seg={10} />
+    <Sph rad={0.78} p={[0, 0.1, 0.1]} sc={[1.05, 0.7, 0.9]} c={skin} ws={12} hs={8} />
+    {[0, 1, 2, 3].map((i) => <Sph key={i} rad={0.2} p={[(i - 1.5) * 0.4, 0.75 + (i === 0 || i === 3 ? -0.1 : 0), 0.85]} sc={[0.9, 1.9, 0.9]} c={skin} ws={8} hs={6} />)}
+    <Sph rad={0.22} p={[0.85, 0.55, 0.45]} sc={[0.9, 1.5, 0.9]} c={skin} ws={8} hs={6} />
+  </G>
+);
+/** «Es el mismo grano»: o mesmo grão amarelo numa mão de camponês europeu e numa de cozinheira */
+const StationA: React.FC<{ t: number }> = ({ t }) => {
+  const k = 1 + 0.12 * Math.sin(Math.min(1, prog(t, T.grano, T.grano + 0.5)) * PI), eq = popK(t, T.grano + 0.35, 0.3);
   return (
-    <G p={ST_J}>
-      <Stage p={[0, 0, 0]} c="#c9a35a" />
-      <Kernel p={[0, 2.2, 0]} sc={1.35} peel={1} r={[0, 0.3 * Math.sin(t * 1.3), 0]} soft={open * 0.4} />
-      <Padlock p={[0, 2.2, 1.1]} open={open} sc={1.0} />
-      <G p={[-3.4 + 2.6 * cal, 4.6 - 1.6 * cal, 1.0]}><Sph rad={0.55} c={STONE_COL} o={{ emissive: "#ffffff", ei: 0.35, flat: true }} ws={7} hs={5} sc={[1, 0.82, 0.9]} /></G>
-      {open > 0.05 ? <Stars3 t={t} a={T.vitamina + 0.1} p={[0, 3.8, 1.5]} /> : null}
+    <G p={ST_A}>
+      <Box s={[14, 40, 0.5]} p={[-7, 10, -5]} c="#3a5a8a" o={{ rough: 1 }} cast={false} recv={false} /><Box s={[14, 40, 0.5]} p={[7, 10, -5]} c="#d0702f" o={{ rough: 1 }} cast={false} recv={false} />
+      <Stage p={[0, 0, 0]} c="#9a7a54" />
+      <Hand p={[-2.0, 1.3, 0]} skin="#e0aa82" sleeve="#8a7a5a" /><Hand p={[2.0, 1.3, 0]} skin="#c98a5b" sleeve="#f3ead7" />
+      <Ear p={[-2.0, 1.45, 0.1]} sc={0.8 * k} r={[0, t * 0.8, 0]} /><Ear p={[2.0, 1.45, 0.1]} sc={0.8 * k} r={[0, t * 0.8, 0]} />
+      <G p={[0, 2.4, 0.3]} sc={Math.max(eq, 0.001)}>
+        <Box s={[1.5, 0.34, 0.3]} p={[0, 0.34, 0]} c="#ffd400" o={{ emissive: "#ffb800", ei: 0.6 }} cast={false} /><Box s={[1.5, 0.34, 0.3]} p={[0, -0.34, 0]} c="#ffd400" o={{ emissive: "#ffb800", ei: 0.6 }} cast={false} />
+      </G>
     </G>
   );
 };
-export const ST_K: V3 = [-570, 0, 0];
+/** polenta de manhã (sol) e de noite (lua) */
+const StationP: React.FC<{ t: number }> = ({ t }) => {
+  const night = ease(t, T.noche - 0.1, T.noche + 0.25), bg = qcol("#8fd0ff", "#0c1a3a", night);
+  const sunK = popK(t, T.manana - 0.05, 0.3) * (1 - night), moonK = popK(t, T.noche - 0.02, 0.3);
+  return (
+    <G p={ST_P}>
+      <Box s={[90, 50, 0.5]} p={[0, 14, -9]} c={bg} o={{ rough: 1 }} cast={false} recv={false} />
+      <Stage p={[0, 0, 0]} c="#9a6a3a" />
+      <Box s={[10, 0.5, 5]} p={[0, 1.3, 0]} c="#7a4a2a" /><Box s={[0.5, 1.3, 0.5]} p={[-4.4, 0.65, 1.8]} c="#5a3a20" /><Box s={[0.5, 1.3, 0.5]} p={[4.4, 0.65, 1.8]} c="#5a3a20" />
+      <Cyl rt={2.3} rb={1.4} h={1.5} p={[0, 2.3, 0]} c="#b8602f" seg={16} /><Cyl rt={2.05} h={0.1} p={[0, 3.05, 0]} c="#f2c230" o={{ emissive: "#f2c230", ei: 0.4 }} seg={16} cast={false} />
+      <Sph rad={1.6} p={[0, 3.1, 0]} sc={[1, 0.5, 1]} c="#ffd84a" o={{ emissive: "#f2c230", ei: 0.3 }} ws={12} hs={8} />
+      <Puffs t={t} p={[0, 4.0, 0]} n={5} period={1.4} rise={1.8} size={0.5} c="#ffffff" drift={[0.2, 0, 0]} />
+      <G p={[-2.3, 6.6, -3]} sc={Math.max(sunK, 0.001)} r={[0, 0, t * 0.6]}>
+        <Sph rad={1.2} c="#ffd400" o={{ emissive: "#ffb800", ei: 1.0 }} cast={false} />
+        {Array.from({ length: 8 }, (_, i) => <G key={i} r={[0, 0, (i / 8) * 2 * PI]}><Cone rad={0.26} h={0.8} seg={4} p={[0, 1.7, 0]} c="#ffd400" o={{ emissive: "#ffb800", ei: 1.0 }} cast={false} /></G>)}
+      </G>
+      <G p={[2.3, 6.6, -3]} sc={Math.max(moonK, 0.001)}>
+        <Sph rad={1.2} c="#f4f1d8" o={{ emissive: "#fff6c0", ei: 1.0 }} cast={false} /><Sph rad={1.1} p={[0.55, 0.3, 0.8]} c="#0c1a3a" o={{ emissive: "#0c1a3a", ei: 1 }} cast={false} />
+      </G>
+      {night > 0.5 ? Array.from({ length: 14 }, (_, i) => <Sph key={i} rad={0.18} p={[(rnd(i) - 0.5) * 18, 4 + rnd(i + 3) * 7, -4]} c="#ffffff" o={{ emissive: "#ffffff", ei: 1.2 }} ws={4} hs={3} cast={false} />) : null}
+    </G>
+  );
+};
+/** os cem mil: uma plateia de camponeses doentes (o contador é do painel) */
+const StationQ: React.FC<{ t: number }> = ({ t }) => {
+  const rows: [number, number][] = [[-2.4, 1.2], [-0.8, 1.5], [0.8, 1.5], [2.4, 1.2], [-1.6, -1.6], [0, -1.8], [1.6, -1.6]];
+  return (
+    <G p={ST_Q}>
+      <Box s={[90, 50, 0.5]} p={[0, 14, -9]} c="#4a1030" o={{ rough: 1 }} cast={false} recv={false} />
+      <Stage p={[0, 0, 0]} c="#5a2a3a" w={22} />
+      {rows.map(([x, z], i) => <Worker key={i} p={[x, 0, z]} yaw={-x * 0.08} pose={poseOf("belly", t + i * 0.7)} t={t + i} scale={1.05} c={PEAS(PEAS_SICK)} dizzy={3 + (i % 3)} />)}
+    </G>
+  );
+};
+/** os médicos: três fundos (palpite 1, palpite 2, «nadie pudo probar la causa») */
+const StationD: React.FC<{ t: number }> = ({ t }) => {
+  const ph = t < T.infec - 0.15 ? 0 : t < C3 - 0.05 ? 1 : 2;
+  const bg = ["#8a5a1e", "#1f6a6a", "#4a1a78"][ph];
+  return (
+    <G p={ST_D}>
+      <Box s={[90, 50, 0.5]} p={[0, 14, -9]} c={bg} o={{ rough: 1 }} cast={false} recv={false} />
+      <Stage p={[0, 0, 0]} c={["#6b4a2a", "#3a5a5a", "#5a4a6a"][ph]} />
+      <Worker p={[-2.1, 0, 0.4]} yaw={0.5} pose={poseOf(ph === 2 ? "think" : "point", t)} t={t} scale={1.25} c={DOC} />
+      <Worker p={[2.1, 0, 0.4]} yaw={-0.5} pose={poseOf(ph === 1 ? "write" : "think", t)} t={t} scale={1.25} c={DOC} />
+      {ph === 0 ? (
+        <G p={[0, 0, 0]}>
+          <Box s={[2.2, 1.4, 2.2]} p={[0, 0.7, 0]} c="#7a7a82" />
+          <G p={[0, 3.0, 0]} r={[0, t * 0.5, 0.15]}>
+            <Cyl rt={0.62} rb={0.5} h={2.8} c="#c9a02a" seg={10} /><Cone rad={0.62} h={0.8} seg={10} p={[0, 1.7, 0]} c="#c9a02a" />
+            {[[0.5, 0.6, 0.1], [-0.4, -0.3, 0.3], [0.2, -0.9, -0.5], [-0.5, 0.9, -0.2], [0.3, 0.1, 0.55]].map(([x, y, z], i) => <Sph key={i} rad={0.26} p={[x, y, z]} c="#3a4a22" ws={7} hs={5} />)}
+            <Cone rad={0.7} h={1.8} seg={5} p={[0, -0.9, 0]} r={[PI, 0, 0]} c="#5a7a3a" />
+          </G>
+        </G>
+      ) : null}
+      {ph === 1 ? (
+        <G p={[0, 3.4 + 0.2 * Math.sin(t * 3), 0]} r={[0, t * 0.8, 0]}>
+          <Sph rad={1.3} c="#7adf4a" o={{ emissive: "#3a8f1a", ei: 0.4 }} />
+          {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * 2 * PI, b = (i % 3) - 1; return <Cone key={i} rad={0.28} h={0.9} seg={5} p={[Math.cos(a) * 1.7, b * 0.9, Math.sin(a) * 1.7]} r={[0, 0, -a + PI / 2]} c="#4aaf2a" />; })}
+          <Sph rad={0.2} p={[-0.5, 0.2, 1.4]} c="#14202b" ws={6} hs={5} /><Sph rad={0.2} p={[0.5, 0.2, 1.4]} c="#14202b" ws={6} hs={5} />
+        </G>
+      ) : null}
+      {ph === 2 ? <><QMark t={t} p={[-2.1, 3.9, 0.4]} a={C3} s={1.4} /><QMark t={t} p={[2.1, 3.9, 0.4]} a={C3 + 0.12} s={1.4} /><QMark t={t} p={[0, 4.4, -1]} a={T.probar + 0.4} s={1.8} /></> : null}
+    </G>
+  );
+};
+/** a família à mesa (México): a cozinheira, a avó e a criança */
+const StationF: React.FC<{ t: number }> = ({ t }) => {
+  const eat = (ph: number): Pose => ({ ...eatPose(t + ph, { P: 1.3, x0: 0.3, bowl: false, wob: 0, lmin: 0.45 }), l: poseOf("idle", 0).l });
+  return (
+    <G p={ST_F}>
+      <Box s={[60, 40, 0.5]} p={[0, 10, -5]} c="#c9965f" o={{ rough: 1 }} cast={false} recv={false} />
+      <Stage p={[0, 0, 0]} c="#a8744a" w={24} />
+      <Worker p={[-1.6, 0, -0.6]} yaw={0.15} pose={eat(0)} t={t} scale={1.2} c={COOK} prop="taco" />
+      <Worker p={[0.1, 0, -1.0]} yaw={0} pose={eat(0.5)} t={t} scale={1.15} c={ABUELA} prop="taco" />
+      <Worker p={[1.7, 0, -0.6]} yaw={-0.15} pose={eat(0.9)} t={t} scale={0.95} c={KID} prop="taco" />
+      <Box s={[5.6, 0.3, 1.8]} p={[0, 1.0, 0.7]} c="#7a4a2a" /><Box s={[0.4, 1.0, 0.4]} p={[-2.5, 0.5, 1.4]} c="#5a3a20" /><Box s={[0.4, 1.0, 0.4]} p={[2.5, 0.5, 1.4]} c="#5a3a20" />
+      {[-1.6, 0.1, 1.7].map((x, i) => <G key={i} p={[x, 1.15, 0.8]}><Cyl rt={0.4} rb={0.28} h={0.26} p={[0, 0.13, 0]} c="#b8602f" seg={12} /><Cyl rt={0.33} h={0.05} p={[0, 0.25, 0]} c="#f0d070" seg={12} cast={false} /></G>)}
+      <QMark t={t} p={[0, 4.6, -0.5]} a={T.porque - 0.05} s={1.0} />
+    </G>
+  );
+};
+const Tort2: React.FC<{ t: number }> = ({ t }) => {
+  // tortilha sem cal: dobra e quebra ✖; com cal: dobra inteira
+  const f1 = ease(t, T.sincal2, T.rompe + 0.15) * 0.95, c1 = ease(t, T.rompe + 0.1, T.rompe + 0.4), brk = ease(t, T.rompe + 0.25, T.rompe + 1.1);
+  const f2 = ease(t, T.querian + 0.15, T.querian + 1.0) * 1.2;
+  return t < T.querian - 0.05 ? <G p={[0, 1.2, 0]}><Tortilla fold={f1} crack={c1} col="#e6d7a8" split={brk} /></G> : <G p={[0, 1.2, 0]}><Tortilla fold={f2} crack={0} col="#f0d070" /></G>;
+};
+const StationE: React.FC<{ t: number }> = ({ t }) => (
+  <G p={ST_E}>
+    <Back c={t < T.querian - 0.05 ? "#7a1a22" : "#1f7a6a"} />
+    <Stage p={[0, 0, 0]} c="#9a7a54" />
+    <Tort2 t={t} />
+    {t >= T.querian + 0.9 ? <Stars3 t={t} a={T.querian + 0.9} p={[0, 3.2, 1]} /> : null}
+  </G>
+);
+/** a panela de uma noite (a lua cruza; água amarela com grãos) */
+const StationC: React.FC<{ t: number }> = ({ t }) => (
+  <G p={ST_C}>
+    <Stage p={[0, 0, 0]} c="#7a5a3a" />
+    <G sc={1.3}><Pot t={t} wk={1} rip={0} fire={false} /></G>
+    {Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 2 * PI + 0.4, rr = 0.2 + 0.4 * rnd(i + 5); return <Sph key={i} rad={0.2} p={[Math.cos(a) * rr * 1.3, 2.0 + 0.03 * Math.sin(t * 2 + i), Math.sin(a) * rr * 1.3]} sc={[0.9, 0.7, 0.7]} c="#f2c230" ws={8} hs={6} />; })}
+    {t > T.cal ? <Stars3 t={t} a={T.cal} p={[0, 3.6, 0.8]} /> : null}
+  </G>
+);
+/** o grão com a vitamina presa: cadeado, o corpo puxa ✖, a cal abre */
+const StationJ: React.FC<{ t: number }> = ({ t }) => {
+  const bg = t < C5 ? "#1f7a6a" : t < T.lacal - 0.05 ? "#b8581c" : "#4a1a78";
+  const padK = popK(t, T.encerr - 0.08, 0.25), open = ease(t, T.libera, T.libera + 0.5), cal = ease(t, T.lacal, T.libera), wk = popK(t, T.cuerpo - 0.1, 0.3);
+  return (
+    <G p={ST_J}>
+      <Back c={bg} />
+      <Stage p={[0, 0, 0]} c="#c9a35a" />
+      <Kernel p={[t < C5 ? -1.4 : 0, 2.2, 0]} sc={t < C5 ? 0.9 : 1.35} peel={1} r={[0, 0.3 * Math.sin(t * 1.3), 0]} soft={open * 0.4} />
+      {t < C5 ? <G p={[1.7, 0.8 + 0.1 * Math.sin(t * 4), 1.2]}><Sph rad={0.55} c={STONE_COL} o={{ emissive: "#ffffff", ei: 0.35, flat: true }} ws={7} hs={5} sc={[1, 0.82, 0.9]} /></G> : null}
+      {padK > 0.01 ? <Padlock p={[0, 2.2, 1.5]} open={open} sc={padK * 1.4} /> : null}
+      {t >= T.cuerpo - 0.1 && t < T.lacal - 0.05 ? <Worker p={[-2.3, 0, 1.8]} yaw={0.7} pose={poseOf("pull", t)} t={t} scale={1.0 * wk} c={PEAS(PEAS_SICK)} /> : null}
+      {t >= T.lacal - 0.05 ? <G p={[-3.4 + 2.6 * cal, 4.6 - 1.6 * cal, 1.0]}><Sph rad={0.55} c={STONE_COL} o={{ emissive: "#ffffff", ei: 0.35, flat: true }} ws={7} hs={5} sc={[1, 0.82, 0.9]} /></G> : null}
+      {open > 0.05 ? <Stars3 t={t} a={T.libera + 0.1} p={[0, 3.8, 1.5]} /> : null}
+    </G>
+  );
+};
+/** a mó europeia: o grão passa, a vitamina continua presa (cadeado fechado) */
 const StationK: React.FC<{ t: number }> = ({ t }) => {
-  const ang = (t - T.molio) * 3.4;
-  const grains = Math.max(0, 1 - ease(t, T.molio + 0.4, T.seco + 0.6));
+  const ang = (t - T.sincal) * 3.4, grains = Math.max(0, 1 - ease(t, T.sincal + 0.4, T.sincal + 1.2));
   return (
     <G p={ST_K}>
+      <Back c="#2a3a5a" />
       <Stage p={[0, 0, 0]} c="#7e8896" />
       <Cyl rt={3.2} h={0.7} p={[0, 0.8, 0]} c="#8a8f98" o={{ flat: true, rough: 1 }} seg={18} />
       <G p={[0, 1.6 + 0.04 * Math.sin(t * 9), 0]} r={[0, ang, 0]}><Cyl rt={3.0} h={0.7} c="#a2a7b0" o={{ flat: true, rough: 1 }} seg={18} /><Box s={[4.4, 0.3, 0.3]} p={[2.2, 0.7, 0]} c="#6b4a2a" /></G>
       <Cyl rt={3.5} rb={3.7} h={0.1} p={[0, 0.5, 0]} c="#d8dce2" cast={false} seg={18} />
       {grains > 0.02 ? <G p={[0, 2.5, 0]} sc={grains}><Kernel sc={0.6} /></G> : null}
-      {/* o grão com cadeado fechado, de lado, que continua preso */}
-      <G p={[5.4, 1.5, 2.2]}><Kernel peel={1} sc={0.9} /><Padlock p={[0, 0, 0.8]} open={0} sc={0.7} /></G>
-      <Puffs t={t} p={[3.0, 1.0, 0]} n={6} period={1.1} rise={0.8} size={0.7} c="#ffffff" drift={[0.9, 0, 0]} on={ease(t, T.molio + 0.4, T.molio + 1.0)} />
+      <G p={[4.2, 1.5, 2.2]}><Kernel peel={1} sc={0.9} /><Padlock p={[0, 0, 0.8]} open={0} sc={0.7} /></G>
+      <Puffs t={t} p={[3.0, 1.0, 0]} n={6} period={1.1} rise={0.8} size={0.7} c="#ffffff" drift={[0.9, 0, 0]} on={ease(t, T.sincal + 0.3, T.sincal + 0.9)} />
     </G>
   );
 };
-/** estação L (x=-610): o médico de 1735 ao lado do camponês, depois a mesa de escrever */
-export const ST_L: V3 = [-610, 0, 0];
-const StationL: React.FC<{ t: number }> = ({ t }) => (
-  <G p={ST_L}>
-    <Box s={[60, 0.4, 60]} p={[0, -0.2, 0]} c="#86b050" o={{ rough: 1 }} />
-    <Worker p={[-1.6, 0, 0]} yaw={0.5} pose={{ ...poseOf("belly", t), lean: 0.2 }} t={t} scale={1.25} c={PEAS("#d4563c")} />
-    <Worker p={[1.8, 0, 0.3]} yaw={-0.5} pose={poseOf("write", t)} t={t} scale={1.25} c={DOC} />
-    <G p={[1.1, 1.05, 1.4]} r={[0.6, 0, 0]}><Box s={[0.8, 0.05, 1.0]} c="#f6ebc8" cast={false} /><Cyl rt={0.02} h={0.7} p={[0.5 + 0.1 * Math.sin(t * 9.5), 0.2, 0.3]} r={[0, 0, 0.7]} c="#2a1a12" seg={4} /></G>
-  </G>
-);
-export const ST_M: V3 = [-650, 0, 0];
-const StationM: React.FC<{ t: number }> = ({ t }) => (
-  <G p={ST_M}>
-    <Box s={[30, 0.4, 30]} p={[0, -0.2, 0]} c="#3a2a1a" />
-    <Box s={[7, 0.5, 4]} p={[0, 1.4, 0]} c="#7a4a2a" /><Box s={[0.4, 1.4, 0.4]} p={[-3.2, 0.7, 1.6]} c="#5a3a20" /><Box s={[0.4, 1.4, 0.4]} p={[3.2, 0.7, 1.6]} c="#5a3a20" />
-    <Box s={[3.2, 0.08, 2.4]} p={[0, 1.7, 0.2]} r={[0, 0.2, 0]} c="#f6ebc8" o={{ emissive: "#ffe9b0", ei: 0.25 }} cast={false} />
-    {[0, 1, 2, 3].map((i) => <Box key={i} s={[(0.4 + 0.5 * prog(t, T.descr - 0.05 + i * 0.22, T.descr + 0.3 + i * 0.22)) * 2.0, 0.03, 0.08]} p={[-0.3, 1.76, -0.4 + i * 0.3]} c="#2a1a12" cast={false} />)}
-    <G p={[1.8 + 0.4 * Math.sin(t * 5), 2.3, 0.4]} r={[0, 0, 0.7]}><Cyl rt={0.03} h={1.6} c="#2a1a12" seg={4} /><Cone rad={0.2} h={0.7} seg={4} p={[0, 1.0, 0]} c="#f4f0e6" /></G>
-    <G p={[-2.6, 2.4, -0.8]}><Cyl rt={0.18} h={0.8} p={[0, 0, 0]} c="#e8d8a0" seg={8} /><Cone rad={0.16} h={0.5} seg={6} p={[0, 0.65, 0]} c="#ffcf30" o={{ emissive: "#ffb000", ei: 1.4 }} cast={false} /></G>
-    <Box s={[18, 12, 0.4]} p={[0, 6, 6.5]} c="#3a2418" />
-    <Worker p={[0, 0, 2.6]} yaw={PI} pose={poseOf("write", t)} t={t} scale={1.25} c={DOC} />
-  </G>
-);
-/** estação N (x=-690): o laboratório de 1937: frasco com B3 */
-export const ST_N: V3 = [-690, 0, 0];
+/** o laboratório de 1937: o frasco «B3» */
 const StationN: React.FC<{ t: number }> = ({ t }) => {
-  const k = ease(t, T.m1937 + 0.2, T.ident + 0.6);
+  const k = ease(t, T.vit2 + 0.1, T.m1937 + 0.3);
   return (
     <G p={ST_N}>
       <Box s={[30, 0.4, 30]} p={[0, -0.2, 0]} c="#dfe9ee" />
       <Box s={[16, 12, 0.4]} p={[0, 6, -5]} c="#bfd8e0" /><Box s={[10, 0.5, 4]} p={[0, 1.8, -1]} c="#9aa8b2" />
       <G p={[0, 2.1, -1]} sc={1.6}>
         <Sph rad={1.0} p={[0, 0.9, 0]} c="#d8f2ff" o={{ opacity: 0.45, depthWrite: false, rough: 0.1, side: "double" }} cast={false} />
-        <Sph rad={0.86} p={[0, 0.85, 0]} sc={[1, 0.62 + 0.0 * k, 1]} c="#ffd24a" o={{ emissive: "#ffb000", ei: 0.5 + 0.5 * k }} ws={14} hs={8} />
+        <Sph rad={0.86} p={[0, 0.85, 0]} sc={[1, 0.62, 1]} c="#ffd24a" o={{ emissive: "#ffb000", ei: 0.5 + 0.5 * k }} ws={14} hs={8} />
         <Cyl rt={0.28} h={0.9} p={[0, 2.0, 0]} c="#d8f2ff" o={{ opacity: 0.45, depthWrite: false, side: "double" }} cast={false} seg={10} />
         <Box s={[0.9, 0.55, 0.05]} p={[0, 0.85, 1.0]} c="#ffffff" cast={false} />
       </G>
       <Worker p={[-4, 0, 0.8]} yaw={0.7} pose={poseOf("point", t)} t={t} scale={1.25} c={LAB} />
-      {k > 0.3 ? <Stars3 t={t} a={T.ident} p={[0, 5.0, -0.5]} /> : null}
+      {k > 0.3 ? <Stars3 t={t} a={T.m1937} p={[0, 5.0, -0.5]} /> : null}
     </G>
   );
 };
-export const ST = { A: ST_A, B: ST_B, C: ST_C, D: ST_D, E: ST_E, F: ST_F, G: ST_G, H: ST_H, I: ST_I, J: ST_J, K: ST_K, L: ST_L, M: ST_M, N: ST_N };
-
-/** estação D: o punhado de grãos que ela sopra, com a panela de fundo (bastidor do fogo) */
-const StationD: React.FC<{ t: number }> = ({ t }) => {
-  const bl = t >= T.soplaban ? 0.5 + 0.5 * Math.sin((t - T.soplaban) * 7) : 0, fl = ease(t, T.miedo - 0.05, T.miedo + 0.3);
+const StationZ: React.FC<{ t: number }> = ({ t }) => (
+  <G p={ST_Z}>
+    <Back c={t < T.europa ? "#2f5d3a" : "#243a5a"} />
+    <Stage p={[0, 0, 0]} c={t < T.europa ? "#6a8a4a" : "#4a5a7a"} />
+  </G>
+);
+/** a fila de avós de lenço vermelho, uma a mais a cada «Y la suya»; a panela passa para trás no tempo */
+const GR: [number, number][] = [[-1.6, 1.0], [-0.6, -1.6], [0.4, -4.2], [1.4, -6.8], [2.4, -9.4]];
+const GCOL = ["#2f6fb0", "#8a3a2a", "#3a7a4a", "#7a5a9a", "#a07a2a"];
+const StationR: React.FC<{ t: number }> = ({ t }) => {
+  const appear = [-1, T.suya0, T.suya1, T.mas, T.tres];
+  // cada «Y la suya»: a avó que aparece ATRÁS estende a panela e a passa para a da frente (a câmera recua e a mostra)
+  const hand = [0, T.suya0, T.suya1, T.mas, T.tres].map((a, i) => (i === 0 ? 0 : ease(t, a + 0.05, a + 0.5)));
+  const idx = hand.reduce((s, h, i) => (h > 0.001 ? i : s), 0), u = idx === 0 ? 0 : hand[idx];
+  const from = GR[idx], to = GR[Math.max(0, idx - 1)];
+  const bgK = prog(t, T.suya0, T.anos);
+  const pot: V3 = idx === 0 ? [GR[0][0], 0.6, GR[0][1] + 1.0] : [lerp(from[0], to[0], u), 0.7 + 1.1 * Math.sin(u * PI), lerp(from[1], to[1], u) + 1.0];
   return (
-    <G p={ST_D}>
-      <Stage p={[0, 0, 0]} c="#a8744a" />
-      <Worker p={[0, 0, -0.4]} yaw={0} pose={poseOf("blow", t)} t={t} scale={1.25} c={COOK} />
-      {/* o punhado de grãos nas mãos juntas, exagerado para ler */}
-      <G p={[0, 1.98, 0.7]}>{Array.from({ length: 9 }, (_, i) => <G key={i} p={[((i % 3) - 1) * 0.14, 0.04 * (i % 2), (Math.floor(i / 3) - 1) * 0.1]} sc={0.085}><Kernel peel={1} r={[0, i * 0.7, 0]} /></G>)}</G>
-      <Puffs t={t} p={[0, 2.45, 1.0]} n={5} period={0.7} rise={0.5} size={0.16} c="#ffffff" drift={[1.6, 0, 0.2]} on={bl} />
-      <G p={[1.9, 0, 0.5]} sc={0.9}><Pot t={t} wk={1} rip={0} fire={false} /></G>
-      {/* chamas em anel na base da panela: crescem em «miedo al fuego» (laranja + miolo amarelo, opacas) */}
-      <G p={[1.9, 0.15, 0.5]}>{[0, 1, 2, 3, 4, 5, 6].map((i) => { const a = (i / 7) * 2 * PI + 0.4, f = (0.45 + 0.6 * fl) * (0.85 + 0.2 * Math.sin(t * 15 + i * 2.3) + 0.1 * Math.sin(t * 26 + i)); return (
-        <G key={i} p={[Math.cos(a) * 1.0, 0, Math.sin(a) * 0.9 + 0.3]} sc={[1, Math.max(0.05, f), 1]}>
-          <Cone rad={0.36} h={1.2} seg={6} p={[0, 0.6, 0]} c="#ff7a1a" o={{ emissive: "#ff6a10", ei: 1.3 }} cast={false} />
-          <Cone rad={0.2} h={0.8} seg={6} p={[0, 0.42, 0.1]} c="#ffd24a" o={{ emissive: "#ffc830", ei: 1.5 }} cast={false} />
-        </G>); })}</G>
+    <G p={ST_R}>
+      <Box s={[90, 50, 0.5]} p={[0, 14, -22]} c={qcol("#f0d08a", "#26245a", bgK)} o={{ rough: 1 }} cast={false} recv={false} />
+      <Box s={[16, 0.5, 60]} p={[0, -0.25, -14]} c={qcol("#c89a62", "#4a3a5a", bgK)} o={{ rough: 0.95 }} />
+      {GR.map(([x, z], i) => {
+        const k = i === 0 ? 1 : popK(t, appear[i], 0.3), giving = i > 0 && t >= appear[i] && t < appear[i] + 0.6;
+        return k > 0.01 ? <Worker key={i} p={[x, 0, z]} yaw={x > 0 ? -0.25 : 0.25} pose={poseOf(giving || (i === 0 && idx === 0) ? "pour" : "idle", t + i)} t={t + i} scale={1.25 * k} c={{ ...ABUELA, kilt: GCOL[i] }} /> : null;
+      })}
+      <G p={pot} sc={0.8}><Pot t={t} wk={1} rip={0} fire={false} /></G>
+    </G>
+  );
+};
+
+/** o selo «B3» em blocos (3D) */
+const GB = ["110", "101", "110", "101", "110"], G3 = ["111", "001", "011", "001", "111"];
+const Seal: React.FC<{ t: number; p: V3; a: number; sc?: number }> = ({ t, p, a, sc = 1 }) => {
+  const k = popK(t, a, 0.3) * sc, u = 0.2;
+  if (k < 0.01) return null;
+  return (
+    <G p={[p[0], p[1] + 0.1 * Math.sin(t * 3), p[2]]} sc={k} r={[0, 0.1 * Math.sin(t * 2), 0]}>
+      <Cyl rt={0.85} h={0.16} r={[PI / 2, 0, 0]} c="#2faa5a" o={{ emissive: "#1f8a3a", ei: 0.5 }} cast={false} seg={20} />
+      <Box s={[0.9, 0.22, 0.1]} p={[0, 0, 0.12]} c="#ffffff" o={{ emissive: "#ffffff", ei: 0.4 }} cast={false} /><Box s={[0.22, 0.9, 0.1]} p={[0, 0, 0.12]} c="#ffffff" o={{ emissive: "#ffffff", ei: 0.4 }} cast={false} />
     </G>
   );
 };
 
 // ---------------------------------------------------------------- o céu
-const NIGHT1 = (_t: number) => false;
-const NIGHT2 = (t: number) => t >= C3 && t < T.cascara;
-export const NIGHT = (t: number) => NIGHT1(t) || NIGHT2(t);
+export const NIGHT = (t: number) => t >= T.noche2 && t < T.parece;
 const SkyDome: React.FC<{ t: number }> = ({ t }) => {
-  if (NIGHT(t)) return <mesh><sphereGeometry args={[330, 24, 14]} /><meshBasicMaterial color="#0c1a30" side={THREE.BackSide} fog={false} /></mesh>;
+  if (NIGHT(t)) return <mesh position={ST_C}><sphereGeometry args={[330, 24, 14]} /><meshBasicMaterial color="#0c1a30" side={THREE.BackSide} fog={false} /></mesh>;
   return null;
 };
 const NightBits: React.FC<{ t: number }> = ({ t }) => {
   if (!NIGHT(t)) return null;
-  const base: V3 = NIGHT2(t) ? ST_C : [0, 0, 0];
   return (
-    <G p={base}>
+    <G p={ST_C}>
       {Array.from({ length: 70 }, (_, i) => <Sph key={i} rad={0.55} p={[(rnd(i) - 0.5) * 150, 10 + rnd(i + 3) * 70, -90 - rnd(i + 8) * 50]} c="#ffffff" o={{ emissive: "#ffffff", ei: 1.2 }} ws={4} hs={3} cast={false} />)}
-      <Sph rad={8} p={[lerpMoon(t), 52, -90]} c="#f4f1d8" o={{ emissive: "#fff6c0", ei: 1.1 }} cast={false} ws={14} hs={10} />
+      <Sph rad={8} p={[lerp(-22, 22, prog(t, T.noche2, T.parece)), 34, -90]} c="#f4f1d8" o={{ emissive: "#fff6c0", ei: 1.1 }} cast={false} ws={14} hs={10} />
     </G>
   );
 };
-const lerpMoon = (t: number) => lerp(-22, 22, prog(t, C3, T.cascara));
 
-// ---------------------------------------------------------------- a cozinha (origem): o taco, a pedra, a cozinheira
+// ---------------------------------------------------------------- a cozinha (origem): o taco, a pedra, a cozinheira, a avó
 const Kitchen: React.FC<{ t: number }> = ({ t }) => {
-  const tl = t - T.echa;                                      // 0 = o instante em que ela solta a pedra (a queda vem da palavra «echa»)
-  const stoneShot = t >= T.dif - 0.05 && t < C1 + 0.2, bite = t >= T.mexico - 0.05 && t < T.dif;
+  const tl = t - T.antes;                                     // 0 = o instante em que ela solta a pedra (a queda vem de «antes de moler»)
+  const bite1 = t >= T.mexico - 0.05 && t < T.grano - 0.05, bite2 = t >= T.frijoles - 0.12 && t < T.ciencia;
+  const stoneShot = t >= C4 - 0.05 && t < T.noche2, wide = t >= T.paso - 0.1 && t < C4, shrug = t >= T.mejor - 0.1 && t < C6, abu = t >= T.tu - 0.12 && t < T.suya0 + 0.1;
   const wk = ease(tl, 0.2, 1.5), rip = stoneShot ? tl - 0.27 : -1;
-  const pose: Pose = bite ? eatPose(t - T.mexico, { P: 1.5, x0: 0.3, bowl: false, wob: 0, lmin: 0.68 })
-    : poseOf(stoneShot ? COOK_POSE : t >= T.c1 && t < T.suelta ? "cheer" : t >= T.antes && t < T.soplaban ? "present" : t >= T.resp ? "present" : "idle", t);
+  const pose: Pose = bite1 ? eatPose(t - T.mexico, { P: 1.5, x0: 0.3, bowl: false, wob: 0, lmin: 0.68 }) : bite2 ? eatPose(t - T.frijoles, { P: 1.7, x0: 0.2, bowl: false, wob: 0, lmin: 0.6 })
+    : poseOf(stoneShot ? COOK_POSE : wide || shrug ? "present" : abu ? "scoop" : "idle", t);
+  const biting = bite1 || bite2;
   return (
     <G>
       <Setting now={false} t={t} />
       <Pot t={t} wk={wk} rip={rip} />
       {stoneShot ? <LimeStone tl={Math.max(tl, -0.1)} /> : null}
-      <Worker p={COOK_P} yaw={0} pose={bite ? { ...pose, l: poseOf("idle", 0).l } : pose} t={t} scale={1.25} c={COOK} prop={bite ? "taco" : "none"} />
-      {t >= T.resp - 0.05 && t < T.aun + 0.1 ? <Puffs t={t} p={[0, 1.7, 0]} n={7} period={1.7} rise={1.9} size={0.34} c="#ffffff" drift={[0.25, 0, 0]} /> : null}
+      <Worker p={COOK_P} yaw={0} pose={biting ? { ...pose, l: poseOf("idle", 0).l } : pose} t={t} scale={1.25} c={abu ? ABUELA : COOK} prop={biting ? "taco" : "none"} />
+      {shrug ? <QMark t={t} p={[COOK_P[0], 3.6, COOK_P[2]]} a={T.sabian - 0.1} s={1.5} /> : null}
+      {abu ? <Puffs t={t} p={[0, 1.7, 0]} n={7} period={1.7} rise={1.9} size={0.34} c="#ffffff" drift={[0.25, 0, 0]} /> : null}
     </G>
   );
 };
@@ -581,22 +555,19 @@ export const World: React.FC<{ t: number }> = ({ t }) => (
     <Sky />{NIGHT(t) ? null : <Clouds t={t} />}
     <SkyDome t={t} /><NightBits t={t} />
     <Kitchen t={t} />
-    {on(t, T.europa, C2) ? <Dock t={t} /> : null}
-    {t < T.mexico + 0.12 || on(t, T.campes, C2) || t >= T.aun - 0.12 ? <Field t={t} /> : null}
-    {on(t, C2, T.c1) ? <StationA t={t} /> : null}
-    {on(t, T.suelta, C3) ? <StationB t={t} /> : null}
-    {on(t, C3, T.antes) ? <StationC t={t} /> : null}
-    {on(t, T.soplaban, C4) ? <StationD t={t} /> : null}
-    {on(t, C4, T.c2) ? <StationE t={t} /> : null}
-    {on(t, T.c2, T.metate) ? <StationF t={t} /> : null}
-    {on(t, T.metate, T.comal) ? <StationG t={t} /> : null}
-    {on(t, T.comal, T.frijol) ? <StationH t={t} /> : null}
-    {on(t, T.frijol, T.giro) ? <StationI t={t} /> : null}
-    {on(t, T.giro, C6) ? <StationJ t={t} /> : null}
-    {on(t, C6, T.m1735) ? <StationK t={t} /> : null}
-    {on(t, T.m1735, C7) ? <StationL t={t} /> : null}
-    {on(t, C7, T.m1937) ? <StationM t={t} /> : null}
-    {on(t, T.m1937, T.resp) ? <StationN t={t} /> : null}
+    {t < T.mexico + 0.12 || on(t, T.enferm, C2) || on(t, T.quien, T.mejor) || t >= T.poreso - 0.12 ? <Field t={t} /> : null}
+    {on(t, T.grano, C1) ? <StationA t={t} /> : null}
+    {on(t, C1, T.enferm) ? <StationP t={t} /> : null}
+    {on(t, C2, T.medicos) ? <StationQ t={t} /> : null}
+    {on(t, T.medicos, T.mientras) ? <StationD t={t} /> : null}
+    {on(t, T.mientras, T.paso) ? <StationF t={t} /> : null}
+    {on(t, T.noche2, T.parece) ? <StationC t={t} /> : null}
+    {on(t, T.parece, T.sincal) ? <StationJ t={t} /> : null}
+    {on(t, T.sincal, T.quien) ? <StationK t={t} /> : null}
+    {on(t, C6, T.frijoles) ? <StationE t={t} /> : null}
+    {on(t, T.ciencia, T.tu) ? <StationN t={t} /> : null}
+    {on(t, T.suya0, T.poreso) ? <StationR t={t} /> : null}
+    {on(t, T.paso, C4) ? <StationZ t={t} /> : null}
   </>
 );
 export { C1, C2, C3, C4, C5, C6, C7 };

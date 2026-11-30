@@ -111,7 +111,7 @@ export const Worker: React.FC<{ p: V3; yaw?: number; pose: Pose; scale?: number;
         {dizzy > 0 ? [-1, 1].map((sd) => (
           <G key={sd} p={[sd * 0.12, 0.22, 0.29]}>
             <Cyl rt={0.115} h={0.02} r={[Math.PI / 2, 0, 0]} c="#ffffff" seg={14} cast={false} />
-            {Array.from({ length: 11 }, (_, i) => { const a = i * 0.85 + sd * t * dizzy, rr = 0.014 + i * 0.0082; return <Sph key={i} rad={0.0165} p={[Math.cos(a) * rr, Math.sin(a) * rr, 0.016]} c="#1c1410" ws={5} hs={4} cast={false} />; })}
+            {Array.from({ length: 46 }, (_, i) => { const a = i * 0.21 + sd * t * dizzy, rr = 0.008 + i * 0.0021; return <Sph key={i} rad={0.0125} p={[Math.cos(a) * rr, Math.sin(a) * rr, 0.016]} c="#1c1410" ws={5} hs={4} cast={false} />; })}
           </G>)) : <>
         <Sph rad={0.045} c="#1c1410" p={[-0.12, 0.22, 0.27]} ws={8} hs={6} /><Sph rad={0.045} c="#1c1410" p={[0.12, 0.22, 0.27]} ws={8} hs={6} />
         <Sph rad={0.018} c="#ffffff" p={[-0.105, 0.24, 0.305]} ws={6} hs={4} cast={false} /><Sph rad={0.018} c="#ffffff" p={[0.135, 0.24, 0.305]} ws={6} hs={4} cast={false} /></>}

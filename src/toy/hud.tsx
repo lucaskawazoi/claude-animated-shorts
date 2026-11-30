@@ -15,7 +15,7 @@ export const win = (t: number, a: number, b: number, fade = 0.2) => clamp(Math.m
 export type Pill = { a: number; b: number; label: string; value?: (t: number) => string; y?: number; tone?: "dark" | "red" | "green" | "gold" };
 export type Title = { a: number; text: string; len?: number };
 export type Reward = { a: number; len: number; top: string; big: (t: number) => string; sub: string; stars?: boolean };
-export type HudData = { pills: Pill[]; titles: Title[]; alerts: number[]; rewinds: number[]; crosses: [number, number][]; stamps: [number, number, string?, boolean?][]; reward: Reward; Extra?: React.FC<{ t: number }> };
+export type HudData = { pills: Pill[]; titles: Title[]; alerts: number[]; rewinds: number[]; crosses: [number, number][]; stamps: [number, number, string?, boolean?][]; reward: Reward; Extra?: React.FC<{ t: number }>; capOff?: [number, number] };
 
 /** contador que sobe de a até b entre t0 e t1, com separador de milhar em espanhol */
 export const count = (t: number, t0: number, t1: number, a: number, b: number, dec = 0) => {
@@ -143,7 +143,7 @@ export const Hud: React.FC<{ t: number; captions?: boolean }> = ({ t, captions =
       {d.stamps.map(([a, b, l, cl]) => <Stamp key={a} t={t} a={a} b={b} label={l} clear={cl} />)}
       <RewardEl t={t} r={d.reward} />
       </div>
-      {captions ? <Caption t={t} /> : null}
+      {captions && !(d.capOff && t >= d.capOff[0] && t < d.capOff[1]) ? <Caption t={t} /> : null}
     </div>
   );
 };
