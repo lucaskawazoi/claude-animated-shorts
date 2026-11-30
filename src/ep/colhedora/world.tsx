@@ -28,7 +28,7 @@ export const hookOn = (t: number) => t < T.segue;
 const between = (t: number, a: number, b: number) => t > a && t < b;
 /** ventilador forte: no gancho (é o que o gancho mostra) e depois do «quanto mais forte» */
 export const fastFan = (t: number) => hookOn(t) || t > T.forte + 0.4;
-export const rpmAt = (t: number) => (hookOn(t) ? 1100 : lerp(800, 1100, ease(t, T.forte + 0.2, T.forte + 1.6)));
+export const rpmAt = (t: number) => (hookOn(t) ? 1100 : lerp(800, 1100, ease(t, T.forte + 0.2, T.forte + 1.3)));
 const pk = (t: number, t0: number, d = 0.4) => (t < t0 ? 0 : outBack(prog(t, t0, t0 + d)));
 const glowAt = (t: number, a: number, b: number) => (t > a && t < b ? 0.6 + 0.4 * Math.sin((t - a) * 6) : 0);
 
@@ -84,9 +84,10 @@ const Palmo: React.FC<{ p: V3; s: number }> = ({ p, s }) => (
 /** lasca: pedacinho de cana (mesma cor e mesmo nó do tolete, menor e mais fino) */
 const Chip: React.FC<{ p: V3; t: number; k: number; hi?: number; s?: number; still?: boolean }> = ({ p, t, k, hi = 0, s = 1, still }) => (
   <G p={p} r={still ? [0, k * 1.1, PI / 2] : [t * 2.6 + k, k, t * 1.8]} sc={s}>
-    <Cyl rt={0.07} h={0.3} c={CANE} seg={7} o={{ emissive: HI, ei: hi * 0.7 }} />
-    <Cyl rt={0.08} h={0.035} p={[0, 0.03, 0]} c={NODE} seg={7} cast={false} />
-    {[-0.152, 0.152].map((y) => <Cyl key={y} rt={0.062} h={0.01} p={[0, y, 0]} c={CANE_IN} seg={7} cast={false} />)}
+    <Cyl rt={0.07} h={0.18} c={CANE} seg={7} o={{ emissive: HI, ei: hi * 0.7 }} />
+    <Cyl rt={0.08} h={0.03} p={[0, -0.03, 0]} c={NODE} seg={7} cast={false} />
+    <Cyl rt={0.062} h={0.01} p={[0, -0.092, 0]} c={CANE_IN} seg={7} cast={false} />
+    <Box s={[0.1, 0.12, 0.05]} p={[0.025, 0.12, 0]} r={[0, 0, 0.35]} c={CANE_IN} o={{ emissive: HI, ei: hi * 0.5 }} cast={false} />
   </G>
 );
 const Stalk: React.FC<{ p: V3; h?: number; r?: V3; hi?: number; ph?: number; rad?: number }> = ({ p, h = STALK, r, hi = 0, ph = 0, rad = 0.075 }) => (
@@ -341,7 +342,7 @@ const Highlighted: React.FC<{ t: number }> = ({ t }) => {
   }
   if (between(t, T.pedacinhos, CHIP_OUT)) {
     const p = along(CHIP_UP, ease(t, T.pedacinhos, CHIP_OUT)), P: V3 = [p[0] + m, p[1], p[2]];
-    out.push(<G key="lasca"><Chip p={P} t={t} k={3} hi={1.6} s={2.0} /><Sph rad={0.45} p={P} c={HI} o={{ opacity: 0.25, emissive: HI, ei: 1.5, depthWrite: false }} cast={false} /></G>);
+    out.push(<G key="lasca"><Chip p={P} t={t} k={3} hi={1.6} s={1.4} /><Sph rad={0.45} p={P} c={HI} o={{ opacity: 0.25, emissive: HI, ei: 1.5, depthWrite: false }} cast={false} /></G>);
   }
   // a mão aberta mede o tolete em «do tamanho de um palmo»
   if (between(t, T.palmo - 0.1, T.folhaJunto)) out.push(<Palmo key="mao" p={[-1.17 + m, 1.62, 0.56]} s={Math.max(0.001, pk(t, T.palmo, 0.35))} />);

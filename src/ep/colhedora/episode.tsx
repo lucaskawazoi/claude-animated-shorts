@@ -19,7 +19,7 @@ const DZ = DUART[2] + 1.6; // centro do quadro de Duartina (de cima): canteiro d
 const ROWS: R[] = [
   [0, [-10, 7.5, 14], [-0.5, 0.8, 2.0], [-8.5, 6.0, 12.5], [-1.4, 0.2, 3.6], 56, 52, true, "gancho em 3/4: a colhedora no canavial, o capô soltando palha e uma lasca que cai ao lado do operário"],
   [T.segue, [12, 3.8, 9.5], [6.2, 2.0, 0.4], [11.4, 3.7, 9.0], [6.2, 2.0, 0.4], 48, 46, false, "a frente da máquina e o pé destacado no terço do meio"],
-  [T.tres, [S0 + 5.8, 2.8, 13.0], [S0 + 0.6, 2.5, 0.6], [S0 + 5.5, 2.8, 12.3], [S0 + 0.6, 2.5, 0.6], 44, 42, true, "o pé de cana ao lado do operário"],
+  [T.tres, [S0 + 6.2, 2.8, 13.0], [S0 + 1.0, 2.5, 0.6], [S0 + 5.9, 2.8, 12.3], [S0 + 1.0, 2.5, 0.6], 44, 42, true, "o pé de cana ao lado do operário"],
   [T.discos, [8.2, 1.9, 4.4], [4.4, 0.35, 0], [8.0, 1.8, 4.1], [4.4, 0.3, 0], 50, 48, false, "os dois discos girando; em «rente ao chão» o pé tomba e fica o toco"],
   [T.naoCabem, [-7.4, 10.5, -12.5], [-7.6, 0.8, -5.2], [-7.4, 10.2, -12.0], [-7.6, 0.8, -5.2], 50, 48, false, "do outro lado da carreta: a cana inteira não cabe"],
   [T.rolos, [3.2, 3.2, 8.0], [2.4, 1.3, 0], [2.9, 3.2, 7.5], [2.3, 1.3, 0], 46, 44, false, "os rolos puxam o talo"],
@@ -74,11 +74,11 @@ const Seta: React.FC<{ t: number }> = ({ t }) => {
 
 const S = (p: V3, yaw: number, pose: WorkerState["pose"], o: Partial<WorkerState> = {}): WorkerState => ({ p, yaw, pose, ...o });
 const AWAY: V3 = [0, 0, 80];
-const HOOKW: V3 = [0.05, 0, 4.95], STALKW: V3 = [S0 + 2.6, 0, 1.0];
+const HOOKW: V3 = [0.05, 0, 4.95], STALKW: V3 = [S0 + 3.2, 0, 1.0];
 const yawTo = (a: V3, b: V3) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 const WORKER: [number, WorkerState][] = [
   [0, S(HOOKW, yawTo(HOOKW, LAND), "think")],
-  [T.olha - 0.1, S(HOOKW, yawTo(HOOKW, LAND), "pointLo")], // aponta para a lasca em «Olha ali»
+  [T.olha - 0.1, S(HOOKW, yawTo(HOOKW, LAND), "point")], // aponta para a lasca em «Olha ali»
   [T.segue, S(AWAY, 0, "idle")], // sai de cena no corte, sem deslizar
   [T.tres, S(STALKW, -1.3, "pointHi")],
   [T.laEmbaixo, S(STALKW, -1.3, "pointLo")],
