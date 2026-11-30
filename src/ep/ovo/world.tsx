@@ -29,30 +29,33 @@ export const isDay = (t: number) => inW(t, T.manha, T.muito);
 /** quanto a galinha está transparente (o plano da noite vista de fora mostra ela inteira, dormindo) */
 const xray = (t: number) => (inW(t, T.noite - 0.05, T.empresta) ? 0 : 1);
 /** quanto do oco do osso está cheio: esvazia à noite, enche de novo de manhã */
-const fill = (t: number) => (t < T.manha ? 1 - 0.35 * ease(t, T.empresta, T.manha) : 0.65 + 0.35 * ease(t, T.manha + 0.4, T.muito - 0.2));
-/** casca do ovo dentro da galinha: já pela metade no 1º quadro, engrossa à noite */
-const shellK = (t: number) => clamp(0.55 + 0.45 * ease(t, T.empresta, T.manha));
+const fill = (t: number) => (t < T.manha ? 1 - 0.6 * ease(t, T.empresta, T.manha) : 0.4 + 0.6 * ease(t, T.manha + 0.4, T.muito - 0.2));
+/** grãos grudados na casca do ovo (um em cada três dourado): 6 no 1º quadro, 18 depois da noite; no laço, 6 de novo */
+const specksAt = (t: number) => (t >= T.amanha ? 6 : Math.round(6 + 12 * ease(t, T.empresta, T.manha)));
 /** a cor: a última camada cresce marrom */
 const brownK = (t: number) => (t >= T.amanha ? 0 : ease(t, T.cor + 0.3, T.cor + 1.4));
 
 // ---------------- coordenadas do corpo (em relação ao centro do corpo da galinha) ----------------
 const HIP: V3 = [0.05, -0.22, 0.32], KNEE: V3 = [0.5, -0.58, 0.32], HOCK: V3 = [0.15, -0.84, 0.32];
-const EGG: V3 = [-0.55, -0.12, 0]; // o ovo na parte da casca
+const EGG: V3 = [-0.6, 0.02, 0]; // o ovo na parte da casca (acima do quadril: na tela não encosta no osso)
 const GUT: V3 = [0.42, -0.08, -0.1];
 const curve = (pts: V3[]) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
-const FROM_BONE = curve([[0.28, -0.4, 0.32], [0.02, -0.28, 0.22], [-0.3, -0.2, 0.08], EGG]);
+const FROM_BONE = curve([[0.28, -0.4, 0.32], [0.12, -0.26, 0.48], [-0.28, -0.1, 0.34], EGG]); // pela frente do quadril (não some atrás da junta)
 const FROM_GUT = curve([GUT, [0.12, 0.02, -0.06], [-0.28, -0.04, -0.02], EGG]);
 const REFILL = curve([[0.95, 0.42, 0], [0.62, 0.12, -0.05], GUT, [0.42, -0.32, 0.22], [0.28, -0.4, 0.32]]);
+/** a barriga: um tubinho enrolado em volta de GUT (não pode parecer um ovo) */
+const GUTS = curve(Array.from({ length: 13 }, (_, i): V3 => { const a = (i / 12) * 4 * Math.PI; return [GUT[0] + 0.13 * Math.cos(a), GUT[1] + 0.07 * Math.sin(a * 0.5) - 0.02 * i / 12, GUT[2] + 0.13 * Math.sin(a)]; }));
 const TUBE = curve([[0.48, 0.3, -0.18], [0.12, 0.36, -0.12], [-0.28, 0.2, -0.06], EGG, [-1.02, -0.32, 0]]);
 
 /** grãos andando por um caminho: n grãos, velocidade v, cor c */
-const Grains: React.FC<{ path: THREE.CatmullRomCurve3; t: number; n: number; v: number; c: string; k: number; seed: number; r?: number }> = ({ path, t, n, v, c, k, seed, r = 0.03 }) => {
+const Grains: React.FC<{ path: THREE.CatmullRomCurve3; t: number; n: number; v: number; c: string; k: number; seed: number; r?: number; c2?: string }> = ({ path, t, n, v, c, k, seed, r = 0.03, c2 }) => {
   if (k <= 0.02) return null;
   return (
     <>
       {Array.from({ length: n }, (_, i) => {
         const u = fract(t * v + i / n + seed), p = path.getPoint(u), s = r * Math.min(1, u * 8, (1 - u) * 8);
-        return <Sph key={i} rad={Math.max(0.004, s)} ws={6} hs={4} p={[p.x, p.y, p.z]} c={c} o={{ emissive: c, ei: 0.7, ...tr(k) }} cast={false} />;
+        const cc = c2 && u > 0.8 ? c2 : c;
+        return <Sph key={i} rad={Math.max(0.004, s)} ws={6} hs={4} p={[p.x, p.y, p.z]} c={cc} o={{ emissive: cc, ei: 0.7, ...tr(k) }} cast={false} />;
       })}
     </>
   );
@@ -60,26 +63,31 @@ const Grains: React.FC<{ path: THREE.CatmullRomCurve3; t: number; n: number; v: 
 
 /** um osso: casca branca (o que segura) e, dentro do oco, grãos dourados (a reserva) até a altura `fill` */
 const Bone: React.FC<{ a: V3; b: V3; k: number; glow: number; fillK: number }> = ({ a, b, k, glow, fillK }) => {
-  const n = 12, outer = tr(k * (glow > 0 ? 0.4 : 0.85));
+  const n = 12, outer = tr(k * (glow > 0 ? 0.5 : 0.85));
   return (
     <>
-      <Pipe a={a} b={b} rad={0.1} c={glow > 0 ? "#b9b6ae" : BONE} o={outer} cast={false} />
+      <Pipe a={a} b={b} rad={0.1} c={glow > 0 ? "#8f8c86" : BONE} o={outer} cast={false} />
       <Sph rad={0.12} p={a} c={BONE} o={tr(k * 0.85)} cast={false} />
       <Sph rad={0.12} p={b} c={BONE} o={tr(k * 0.85)} cast={false} />
       {Array.from({ length: n }, (_, i) => {
         if (i / n > fillK) return null;
         const u = (i + 0.5) / n, w = [(i * 37) % 5, (i * 11) % 7].map((x) => (x / 6 - 0.4) * 0.07);
-        return <Sph key={i} rad={0.034} ws={6} hs={4} p={[lerp(a[0], b[0], u) + w[0], lerp(a[1], b[1], u) + w[1], lerp(a[2], b[2], u) + 0.01]} c={GOLD} o={{ emissive: GOLD, ei: q(0.35 + 0.65 * glow, 10), ...tr(k) }} cast={false} />;
+        return <Sph key={i} rad={0.034} ws={6} hs={4} p={[lerp(a[0], b[0], u) + w[0], lerp(a[1], b[1], u) + w[1], lerp(a[2], b[2], u) + 0.01]} c={GOLD} o={{ emissive: GOLD, ei: q(0.45 + 0.75 * glow, 10), ...tr(k) }} cast={false} />;
       })}
     </>
   );
 };
 
-/** o ovo deitado (ponta larga para trás) com casca crescendo e a última camada marrom */
-const Egg: React.FC<{ p: V3; shell: number; brown: number; k?: number; sc?: number }> = ({ p, shell, brown, k = 1, sc = 1 }) => (
-  <G p={p} sc={sc}>
-    <Sph rad={0.2} ws={18} hs={12} sc={[1.28, 1, 1]} c="#ffd23a" o={tr(k * 0.95)} cast={false} />
-    <Sph rad={0.23} ws={18} hs={12} sc={[1.3, 1, 1]} c={mix(CAL, BROWN, brown)} o={tr(k * (0.25 + 0.75 * shell), { rough: 0.6 })} cast={false} />
+/** o ovo deitado (ponta larga para trás): casca branca, grãos grudados nela (um em cada três dourado), e a última camada,
+ *  marrom, crescendo por fora */
+const Egg: React.FC<{ p: V3; specks: number; brown: number; k?: number }> = ({ p, specks, brown, k = 1 }) => (
+  <G p={p}>
+    <Sph rad={0.23} ws={20} hs={14} sc={[1.3, 1, 1]} c={CAL} o={tr(k, { rough: 0.6, emissive: "#ffffff", ei: 0.15 })} cast={false} />
+    {Array.from({ length: specks }, (_, i) => {
+      const th = i * 2.4, ph = 0.5 + (((i * 7) % 10) / 10) * 2.1, r = 0.236;
+      return <Sph key={i} rad={0.026} ws={6} hs={4} p={[r * 1.3 * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)]} c={i % 3 === 0 ? GOLD : CAL} o={{ emissive: i % 3 === 0 ? GOLD : "#ffffff", ei: 0.6, ...tr(k * (1 - brown)) }} cast={false} />;
+    })}
+    {brown > 0 ? <Sph rad={0.232 + 0.012 * brown} ws={20} hs={14} sc={[1.3, 1, 1]} c={BROWN} o={tr(k * brown, { rough: 0.6 })} cast={false} /> : null}
   </G>
 );
 
@@ -87,8 +95,8 @@ const Hen: React.FC<{ t: number; p: V3; stand: number; sleep: boolean; xr: numbe
   // no raio-x as penas clareiam e quase somem: o que conta é o que está dentro
   const B = lerp(0.85, 1.45, stand), deep = inW(t, T.cor - 0.05, T.quebra) ? 0.3 : 1; // no close do ovo, as penas quase somem
   const RX = mix(RED, "#f3c9ab", 0.55 * xr), feather = xr > 0 ? tr((1 - 0.6 * xr) * deep) : {}, wing = xr > 0 ? tr((1 - 0.72 * xr) * deep) : {}; // a silhueta continua de galinha
-  const tube = useMemo(() => new THREE.TubeGeometry(TUBE, 48, 0.07, 8, false), []);
-  const bob = peck > 0 ? 0.12 * Math.max(0, Math.sin(t * 11)) : 0, fk = fill(t);
+  const tube = useMemo(() => new THREE.TubeGeometry(TUBE, 48, 0.07, 8, false), []), guts = useMemo(() => new THREE.TubeGeometry(GUTS, 64, 0.035, 8, false), []);
+  const bob = peck > 0 ? 0.22 * Math.max(0, Math.sin(t * 8)) : 0, fk = fill(t);
   return (
     <G p={p} r={[0, YAW, 0]}>
       {/* pernas (canela amarela) só aparecem em pé */}
@@ -110,14 +118,13 @@ const Hen: React.FC<{ t: number; p: V3; stand: number; sleep: boolean; xr: numbe
             {/* o tubo do ovo, a gema esperando no começo e o ovo na parte da casca */}
             <mesh geometry={tube} material={mat(PINK, tr(0.55 * xr))} />
             {[0, 1, 2, 3, 4].map((i) => <Sph key={i} rad={0.05 + 0.015 * i} p={[0.52 + 0.06 * Math.cos(i * 1.7), 0.32 + 0.06 * Math.sin(i * 2.3), -0.22]} c="#ffcf3a" o={tr(xr)} cast={false} />)}
-            <Sph rad={0.32} sc={[1.3, 1, 1]} p={EGG} c={PINK} o={tr(0.1 * xr)} cast={false} />
-            <Egg p={EGG} shell={shellK(t)} brown={brownK(t)} k={xr} />
-            <Sph rad={0.16} sc={[1.2, 0.8, 0.9]} p={GUT} c="#c9895a" o={tr(0.6 * xr)} cast={false} />
+            <Egg p={EGG} specks={specksAt(t)} brown={brownK(t)} k={xr} />
+            <mesh geometry={guts} material={mat("#e07f86", tr(0.6 * xr))} />
             <Bone a={HIP} b={KNEE} k={xr} glow={glow} fillK={fk} />
             <Bone a={KNEE} b={HOCK} k={xr} glow={glow} fillK={fk} />
-            <Grains path={FROM_BONE} t={t} n={6} v={0.45} c={GOLD} k={flow * xr} seed={0.1} />
+            <Grains path={FROM_BONE} t={t} n={6} v={0.45} c={GOLD} k={flow * xr} seed={0.1} r={0.042} />
             <Grains path={FROM_GUT} t={t} n={12} v={0.45} c={CAL} k={flow * xr} seed={0.37} />
-            <Grains path={REFILL} t={t} n={14} v={0.4} c="#e2a84a" k={refill * xr} seed={0.2} r={0.034} />
+            <Grains path={REFILL} t={t} n={14} v={0.4} c={CAL} c2={GOLD} k={refill * xr} seed={0.2} r={0.034} />
           </>
         ) : null}
       </G>
@@ -139,6 +146,9 @@ const Coop: React.FC<{ t: number }> = ({ t }) => {
       <Sph rad={0.3} p={[3.45, 4.2, -2.92]} c={d ? "#ffd54a" : "#fff3c4"} o={{ emissive: d ? "#ffd54a" : "#fff3c4", ei: 1.1 }} cast={false} />
       <Box s={[0.08, 1.5, 0.08]} p={[3.0, 3.9, -2.92]} c={WOOD_D} cast={false} />
       <Box s={[1.8, 0.08, 0.08]} p={[3.0, 3.9, -2.92]} c={WOOD_D} cast={false} />
+      <Box s={[1.5, 1.3, 0.14]} p={[-1.4, 4.0, -3.06]} c={WOOD_D} cast={false} />
+      <Box s={[1.25, 1.05, 0.05]} p={[-1.4, 4.0, -2.98]} c={d ? "#a9dcff" : "#17243f"} o={{ emissive: d ? "#a9dcff" : "#17243f", ei: 0.6 }} cast={false} />
+      <Sph rad={0.22} p={[-1.1, 4.22, -2.92]} c={d ? "#ffd54a" : "#fff3c4"} o={{ emissive: d ? "#ffd54a" : "#fff3c4", ei: 1.1 }} cast={false} />
       {/* poleiro */}
       <G p={[0, PERCH_Y - 0.09, 0]} r={[0, YAW, 0]}>
         <Cyl rt={0.09} h={4.4} seg={12} r={[PI / 2, 0, 0]} c={WOOD} />
@@ -147,7 +157,8 @@ const Coop: React.FC<{ t: number }> = ({ t }) => {
       {/* comedouro */}
       <G p={FEEDER} r={[0, YAW + PI / 2, 0]}>
         <Box s={[1.4, 0.3, 0.5]} p={[0, 1.38, 0]} c="#c0392b" />
-        <Box s={[1.24, 0.06, 0.36]} p={[0, 1.53, 0]} c="#d8a24a" cast={false} />
+        <Box s={[1.24, 0.06, 0.36]} p={[0, 1.53, 0]} c="#efe8da" cast={false} />
+        {Array.from({ length: 14 }, (_, i) => <Sph key={i} rad={0.045} ws={6} hs={4} p={[-0.5 + (i % 7) * 0.16, 1.58, -0.08 + Math.floor(i / 7) * 0.16]} c={CAL} cast={false} />)}
         {[-0.6, 0.6].map((x) => <Box key={x} s={[0.08, 1.24, 0.08]} p={[x, 0.62, 0]} c="#8e2a20" />)}
       </G>
       {Array.from({ length: 22 }, (_, i) => <Box key={i} s={[0.3, 0.02, 0.03]} p={[-6 + ((i * 53) % 120) / 10, 0.01, -2.5 + ((i * 29) % 50) / 10]} r={[0, i * 0.7, 0]} c="#c9a04f" cast={false} />)}
@@ -158,23 +169,23 @@ const Coop: React.FC<{ t: number }> = ({ t }) => {
 /** dez blocos = todo o cálcio do corpo; um bloco igual aparece ao lado e vira a casca */
 const Blocks: React.FC<{ t: number }> = ({ t }) => {
   const k = fade(t, T.muito, T.cor, 0.25); if (k <= 0) return null;
-  const s = 0.3, x0 = -3.05, y0 = 2.35, z = 0.9, pop = (i: number) => outBack(prog(t, T.muito + 0.15 + i * 0.05, T.muito + 0.45 + i * 0.05));
+  const s = 0.26, x0 = -2.75, y0 = 1.85, z = 0.9, pop = (i: number) => outBack(prog(t, T.muito + 0.15 + i * 0.05, T.muito + 0.45 + i * 0.05));
   const a = T.decimo + 0.3, one = outBack(prog(t, a, a + 0.3)), fly = ease(t, a + 0.9, a + 1.6), dest = henW([EGG[0], 0.85 + EGG[1], EGG[2]], PERCHED);
   return (
     <>
       {Array.from({ length: 10 }, (_, i) => <Box key={i} s={[s, s, s]} p={[x0 + (i % 5) * (s + 0.06), y0 + Math.floor(i / 5) * (s + 0.06), z]} sc={Math.max(0.01, pop(i)) * k} c="#c9d6e6" o={{ emissive: "#c9d6e6", ei: 0.2 }} />)} {/* cor neutra: branco é «da ração», dourado é «do osso» */}
-      {one > 0 && fly < 1 ? <Box s={[s, s, s]} p={[lerp(x0 + 5 * (s + 0.06) + 0.25, dest[0], fly), lerp(y0 + 0.18, dest[1], fly), lerp(z, dest[2], fly)]} sc={Math.max(0.01, one * (1 - 0.7 * fly))} c={GOLD} o={{ emissive: GOLD, ei: 0.8 }} /> : null}
+      {one > 0 && fly < 1 ? <Box s={[s, s, s]} p={[lerp(x0 + 5 * (s + 0.06) + 0.25, dest[0], fly), lerp(y0 + 0.18, dest[1], fly), lerp(z, dest[2], fly)]} sc={Math.max(0.01, one * (1 - 0.7 * fly))} c="#c9d6e6" o={{ emissive: "#ffffff", ei: 0.45 }} /> : null}
     </>
   );
 };
 
 // ---------------- a esteira: o tubo do ovo em pé (o ovo desce) e a barra do tempo ao lado ----------------
 const SEG: [string, number, number, number, string][] = [ // nome, y de cima, y de baixo, horas, cor da barra
-  ["funil", 6.2, 5.8, 0.25, "#f6b9c6"], ["clara", 5.8, 3.7, 3, "#f6b9c6"], ["películas", 3.7, 2.95, 1.25, "#e77f98"], ["casca", 2.95, 1.95, 20, GOLD],
+  ["funil", 6.2, 5.8, 0.25, "#f6b9c6"], ["clara", 5.8, 3.7, 3, "#f6b9c6"], ["películas", 3.7, 2.95, 1.25, "#e77f98"], ["casca", 2.95, 1.95, 20, "#efe6d2"],
 ];
 export const HOURS = 24.5;
 /** relógio do ovo (horas) durante o plano da esteira */
-export const hoursAt = (t: number) => HOURS * prog(t, T.dia + 0.25, T.noite - 0.35);
+export const hoursAt = (t: number) => HOURS * prog(t, T.dia + 0.25, T.vinte - 0.1);
 const Belt: React.FC<{ t: number }> = ({ t }) => {
   if (!inW(t, T.dia - 0.3, T.noite + 0.3)) return null;
   const h = hoursAt(t), X = BELT[0] - 0.5, TB = 6.2, BH = 5.6;
@@ -193,7 +204,7 @@ const Belt: React.FC<{ t: number }> = ({ t }) => {
       <Pipe a={[X, 1.1, 0]} b={[X, 0.15, 0]} rad={0.24} c={PINK} o={tr(0.45)} seg={18} cast={false} />
       {/* o ovo: gema, depois clara, películas e casca */}
       <G p={[X, ey, 0]}>
-        <Sph rad={0.2} ws={16} hs={12} c="#ffcf3a" />
+        <Sph rad={0.2} ws={16} hs={12} c="#ffcf3a" cast={false} />
         {alb > 0 ? <Sph rad={0.2 + 0.17 * alb} ws={18} hs={12} sc={[1, 1.25, 1]} c="#fff6e8" o={tr(0.35 + 0.2 * alb)} cast={false} /> : null}
         {mem > 0 ? <Sph rad={0.38} ws={18} hs={12} sc={[1, 1.27, 1]} c="#ffffff" o={tr(0.15 + 0.2 * mem)} cast={false} /> : null}
         {shell > 0 ? <Sph rad={0.4} ws={20} hs={14} sc={[1, 1.3, 1]} c={CAL} o={tr(0.15 + 0.85 * shell)} cast={false} /> : null}
@@ -202,7 +213,7 @@ const Belt: React.FC<{ t: number }> = ({ t }) => {
       <Box s={[0.6, BH + 0.16, 0.2]} p={[X + 1.6, TB - BH / 2, 0.2]} c="#3a3f47" cast={false} />
       {SEG.map(([n, , , dh, c], i) => {
         const hh = (BH * dh) / HOURS, h0 = SEG.slice(0, i).reduce((s2, x) => s2 + x[3], 0), u = clamp((h - h0) / dh), y = by; by -= hh;
-        return u > 0 ? <Box key={n} s={[0.46, Math.max(0.01, hh * u), 0.22]} p={[X + 1.6, y - (hh * u) / 2, 0.22]} c={c} o={i === 3 ? { emissive: GOLD, ei: 0.35 } : undefined} cast={false} /> : null;
+        return u > 0 ? <Box key={n} s={[0.46, Math.max(0.01, hh * u), 0.22]} p={[X + 1.6, y - (hh * u) / 2, 0.22]} c={c} o={i === 3 ? { emissive: "#ffffff", ei: 0.25 } : undefined} cast={false} /> : null;
       })}
     </>
   );
@@ -217,7 +228,7 @@ const HalfEgg: React.FC<{ p: V3; r: V3; top: boolean; c: string; inner: string }
 );
 const Table: React.FC<{ t: number }> = ({ t }) => {
   if (!inW(t, T.quebra - 0.3, T.amanha + 0.3)) return null;
-  const X = TABLE[0], k = ease(t, T.quebra + 0.25, T.quebra + 0.75), drop = ease(t, T.quebra + 0.45, T.quebra + 0.85), Y = 1.12, g = outBack(prog(t, T.eraOsso, T.eraOsso + 0.3));
+  const X = TABLE[0], k = ease(t, T.quebra + 0.25, T.quebra + 0.75), drop = ease(t, T.quebra + 0.45, T.quebra + 0.85), Y = 1.12, g = outBack(prog(t, T.terco2, T.terco2 + 0.3));
   return (
     <>
       <Box s={[14, 0.2, 8]} p={[X, -0.1, 0]} c="#cbb79a" cast={false} />
@@ -233,7 +244,7 @@ const Table: React.FC<{ t: number }> = ({ t }) => {
             {/* «era osso»: grãos pela casca inteira, por dentro; um em cada três acende dourado */}
             {g > 0 ? Array.from({ length: 21 }, (_, i) => {
               const th = i * 2.4, ph = PI / 2 + 0.25 + ((i * 7) % 10) / 10 * 1.05, rr = 0.275, gold = i % 3 === 0;
-              return <Sph key={i} rad={0.026 * g} ws={6} hs={4} p={[rr * Math.sin(ph) * Math.cos(th), rr * 1.3 * Math.cos(ph), rr * Math.sin(ph) * Math.sin(th)]} c={gold ? GOLD : CAL} o={{ emissive: gold ? GOLD : "#ffffff", ei: gold ? q(0.6 + 0.4 * Math.sin((t - T.eraOsso) * 9), 10) : 0.3 }} cast={false} />;
+              return <Sph key={i} rad={0.026 * g} ws={6} hs={4} p={[rr * Math.sin(ph) * Math.cos(th), rr * 1.3 * Math.cos(ph), rr * Math.sin(ph) * Math.sin(th)]} c={gold ? GOLD : CAL} o={{ emissive: gold ? GOLD : "#ffffff", ei: gold ? q(0.6 + 0.4 * Math.sin((t - T.terco2) * 9), 10) : 0.3 }} cast={false} />;
             }) : null}
           </G>
           {drop > 0 ? (
