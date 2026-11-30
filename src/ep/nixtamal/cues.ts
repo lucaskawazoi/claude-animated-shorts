@@ -6,7 +6,7 @@ export const T = {
   // abertura: quadro zero (o camponês tonto) → o taco da cozinheira; a frase do gancho escrita na tela até o fim de «días»
   mexico: find("y mexico"), maiz0: find("el maiz"), volvio: find("volvio loca"), europa0: find("europa", 0), europa0End: endOf("europa", 0), dias: endOf("todos los dias"),
   // «Es el mismo grano.» e o preço numa pessoa
-  grano: find("es el mismo grano"), pero: find("pero en europa"), pobres: find("campesinos pobres"), vivian: find("vivian de maiz"),
+  grano: find("es el mismo grano"), granoW: find("grano"), pero: find("pero en europa"), europa1: find("europa", 1), pobres: find("campesinos pobres"), vivian: find("vivian de maiz"),
   norte: find("en el norte"), manana: find("manana"), noche: find("y noche"),
   enferm: find("y enfermaban"), piel: find("la piel"), razon: find("la razon"), morian: find("y morian"),
   solo: find("solo en italia"), cien: find("cien mil"),

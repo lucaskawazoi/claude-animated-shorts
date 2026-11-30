@@ -13,14 +13,25 @@ import { CAM0, FIELD, FZ, FZ_CAM, FZ_END, LAST_T, DT, ST, World } from "./world"
 import { EXPOSURE } from "./exposure";
 
 // DYN[0] e DYN[10] = 0: nenhuma câmera na mão no quadro zero nem no último plano (a emenda precisa de câmera EXATA)
-const DYN = [0, 2.4, 4.6, 3.0, 2.0, 2.2, 3.2, 3.4, 2.2, 2.6, 0];
+const DYN = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; // ponytail: câmera travada (crítica do Lucas 30/11); a dissect perde ponto de «Motion», é só registro
 const dynAt = (t: number) => { let d = DYN[0]; WINS.forEach((w, i) => { if (t >= w) d = DYN[i]; }); return d; };
 const steady = (c: CamState, t: number): CamState => {
   const dist = Math.hypot(c.pos[0] - c.look[0], c.pos[1] - c.look[1], c.pos[2] - c.look[2]);
   const d = dynAt(t) * Math.min(1, dist / 18);
   return { ...c, pos: [c.pos[0] - d * 0.7 * Math.sin(t * 0.9 + 9), c.pos[1] - d * 0.2 * Math.sin(t * 1.3 + 4), c.pos[2]], look: [c.look[0] - d * 0.3 * Math.sin(t * 1.1 + 3), c.look[1], c.look[2]] };
 };
-const shot = (name: string, t0: number, keys: Key[]): Shot => ({ name, t0, keys, fn: (t) => steady(keyed(keys, t), t) });
+/** push-in centrado: a câmera anda p × a distância em direção ao alvo, sem rolagem */
+const push = (k: Key, p: number): Key => ({ ...k, roll: 0, pos: [0, 1, 2].map((j) => k.look[j] + (k.pos[j] - k.look[j]) * (1 - p)) as V3 });
+/** câmera com MOTIVO (Lucas, 30/11: «mais profissional e intencional»): segura A parada desde o corte e faz UM movimento decidido de
+ *  `dur` s que CHEGA na palavra-motivo `tm` (push-in de p; p = 0 usa o B do plano), e segura até o corte. tm = null: plano travado;
+ *  tm omitido: as chaves do plano ficam (movimento que segue um objeto), só sem rolagem. */
+const mot = (keys: Key[], tm?: number | null, p = 0.16, dur = 0.5): Key[] => {
+  if (tm === undefined) return keys.map((k) => ({ ...k, roll: 0 }));
+  const a: Key = { ...keys[0], roll: 0 }; if (tm === null) return [a];
+  const b = p > 0 ? push(a, p) : { ...keys[keys.length - 1], roll: 0 }, t1 = Math.max(a.t + 0.05, tm);
+  return [a, { ...a, t: Math.max(a.t + 0.001, t1 - dur) }, { ...b, t: t1 }];
+};
+const shot = (name: string, t0: number, keys: Key[], tm?: number | null, p?: number, dur?: number): Shot => { const k = mot(keys, tm, p, dur); return { name, t0, keys: k, fn: (t) => steady(keyed(k, t), t) }; };
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const Kc = (st: V3, t: number, pos: V3, look: V3, fov = 46, roll = 0) => K(t, add(st, pos), add(st, look), fov, roll);
 
@@ -32,34 +43,35 @@ const SHOTS: Shot[] = [
     const u = ease(t, 0.1, 0.6), m = (a: V3, b: V3): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
     return { pos: m(FZC.pos, add(FIELD, FZ_END.pos)), look: m(FZC.look, add(FIELD, FZ_END.look)), fov: lerp(FZC.fov, FZ_END.fov, u), roll: 0 };
   } },
-  shot("«y México lo come todos los días»: corte seco para a cozinheira comendo um taco", T.mexico, [K(T.mexico, [-4.6, 2.9, 4.8], [-0.4, 2.0, -1.1], 34, 0), K(T.grano - 0.05, [-4.1, 2.8, 4.3], [-0.4, 2.0, -1.1], 30, 0)]),
-  shot("«Es el mismo grano»: o mesmo grão amarelo em duas mãos", T.grano, [Kc(ST.A, T.grano, [0, 3.4, 13.4], [0, 2.1, 0], 46, 1), Kc(ST.A, T.pero - 0.05, [0, 3.2, 12.2], [0, 2.1, 0], 44, 0)]),
-  shot("«Pero en Europa»: desliza para o lado europeu (mão de camponês com a espiga)", T.pero, [Kc(ST.A, T.pero, [-0.6, 3.0, 9.0], [-1.6, 2.2, 0], 44, -1.2), Kc(ST.A, C1 - 0.05, [-1.4, 2.9, 7.6], [-2.0, 2.2, 0], 42, 0)]),
-  shot("«vivían de maíz… polenta mañana y noche» (corte da régua): a tigela, sol e lua", C1, [Kc(ST.P, C1, [0.8, 3.3, 9.6], [0, 2.8, 0], 52, -1), Kc(ST.P, T.enferm - 0.05, [0.4, 3.2, 8.6], [0, 2.8, 0], 50, 0)]),
+  shot("«y México lo come todos los días»: corte seco para a cozinheira comendo um taco", T.mexico, [K(T.mexico, [-4.6, 2.9, 4.8], [-0.4, 2.0, -1.1], 34, 0), K(T.grano - 0.05, [-4.1, 2.8, 4.3], [-0.4, 2.0, -1.1], 30, 0)], T.dias - 0.3),
+  shot("«Es el mismo grano»: o mesmo grão amarelo em duas mãos", T.grano, [Kc(ST.A, T.grano, [0, 3.4, 13.4], [0, 2.1, 0], 46, 1), Kc(ST.A, T.pero - 0.05, [0, 3.2, 12.2], [0, 2.1, 0], 44, 0)], T.granoW, 0.14),
+  shot("«Pero en Europa»: desliza para o lado europeu (mão de camponês com a espiga)", T.pero, [Kc(ST.A, T.pero, [-0.6, 3.0, 9.0], [-1.6, 2.2, 0], 44, -1.2), Kc(ST.A, C1 - 0.05, [-1.4, 2.9, 7.6], [-2.0, 2.2, 0], 42, 0)], T.europa1 + 0.1, 0),
+  shot("«vivían de maíz… polenta mañana y noche» (corte da régua): a tigela, sol e lua", C1, [Kc(ST.P, C1, [0.8, 3.3, 9.6], [0, 2.8, 0], 52, -1), Kc(ST.P, T.enferm - 0.05, [0.4, 3.2, 8.6], [0, 2.8, 0], 50, 0)], null),
   shot("«y enfermaban… se les quemaba la piel, perdían la razón, y morían»: o camponês de perto, as barras caindo, ele cai", T.enferm,
-    [Kc(FIELD, T.enferm, [1.8, 3.2, 6.4], [0.2, 2.4, 0.3], 42, -1), Kc(FIELD, T.morian - 0.1, [1.6, 3.0, 6.0], [0.2, 2.4, 0.3], 40, 0), Kc(FIELD, T.morian + 0.55, [2.4, 4.2, 6.8], [0, 0.8, -0.8], 46, 0)]),
-  shot("«Solo en Italia, unos cien mil enfermos» (corte da régua): a plateia de doentes, o contador", C2, [Kc(ST.Q, C2, [0, 4.2, 13], [0, 2.0, -0.5], 48, 1.2), Kc(ST.Q, T.medicos - 0.05, [0, 3.8, 11.6], [0, 2.0, -0.5], 46, 0)]),
-  shot("«Los médicos culparon al maíz podrido»: dois médicos e a espiga podre", T.medicos, [Kc(ST.D, T.medicos, [-1.8, 3.6, 11.6], [0, 2.4, 0], 48, -1), Kc(ST.D, T.infec - 0.15, [-1.2, 3.4, 10.8], [0, 2.4, 0], 46, 0)]),
-  shot("«Luego, a una infección»: o germe", T.infec - 0.1, [Kc(ST.D, T.infec - 0.1, [2.0, 4.4, 10.8], [0, 3.2, 0], 48, 1), Kc(ST.D, C3 - 0.05, [1.4, 4.2, 10.0], [0, 3.2, 0], 46, 0)]),
-  shot("«nadie pudo probar la causa» (corte da régua): os médicos com «?»", C3, [Kc(ST.D, C3, [0, 3.0, 12.4], [0, 2.8, 0], 50, -1.2), Kc(ST.D, T.mientras - 0.05, [0, 3.2, 11.4], [0, 2.8, 0], 48, 0)]),
-  shot("«Mientras tanto, en México… casi nadie enfermaba»: a família à mesa, barras cheias", T.mientras, [Kc(ST.F, T.mientras, [0, 3.4, 11.0], [0, 2.0, 0], 46, 1), Kc(ST.F, T.casi2 - 0.05, [0.2, 3.2, 10.2], [0, 2.0, 0], 45, 0)]),
-  shot("«¿Por qué?»: de perto, a cozinheira e a avó", T.casi2, [Kc(ST.F, T.casi2, [-0.9, 2.9, 6.4], [-0.9, 2.0, -0.4], 40, -1.2), Kc(ST.F, T.paso - 0.05, [-0.5, 2.8, 5.8], [-0.7, 2.0, -0.4], 38, 0)]),
-  shot("«Por un paso de la receta»: o cartão de receita (fundo verde)", T.paso, [Kc(ST.Z, T.paso, [0, 3.0, 10], [0, 2.0, 0], 46, 1), Kc(ST.Z, T.europa - 0.05, [0, 3.0, 9.4], [0, 2.0, 0], 45, 0)]),
-  shot("«que Europa nunca copió»: o passo do meio apagado ✖ (fundo azul)", T.europa, [Kc(ST.Z, T.europa, [0, 3.2, 10.4], [0, 2.0, 0], 48, -1.2), Kc(ST.Z, T.copio - 0.05, [0, 3.2, 9.8], [0, 2.0, 0], 46, 0)]),
+    (() => { const a = Kc(FIELD, T.enferm, [1.8, 3.2, 6.4], [0.2, 2.4, 0.3], 42, 0), b = push(a, 0.18); return [a, { ...a, t: T.razon - 0.45 }, { ...b, t: T.razon }, { ...b, t: T.morian - 0.1 }, Kc(FIELD, T.morian + 0.55, [2.4, 4.2, 6.8], [0, 0.8, -0.8], 46, 0)]; })()),
+  shot("«Solo en Italia, unos cien mil enfermos» (corte da régua): a plateia de doentes, o contador", C2, [Kc(ST.Q, C2, [0, 4.2, 13], [0, 2.0, -0.5], 48, 1.2), Kc(ST.Q, T.medicos - 0.05, [0, 3.8, 11.6], [0, 2.0, -0.5], 46, 0)], T.cien, 0.14),
+  shot("«Los médicos culparon al maíz podrido»: dois médicos e a espiga podre", T.medicos, [Kc(ST.D, T.medicos, [-1.8, 3.6, 11.6], [0, 2.4, 0], 48, -1), Kc(ST.D, T.infec - 0.15, [-1.2, 3.4, 10.8], [0, 2.4, 0], 46, 0)], T.podrido, 0.16),
+  shot("«Luego, a una infección»: o germe", T.infec - 0.1, [Kc(ST.D, T.infec - 0.1, [2.0, 4.4, 10.8], [0, 3.2, 0], 48, 1), Kc(ST.D, C3 - 0.05, [1.4, 4.2, 10.0], [0, 3.2, 0], 46, 0)], T.infEnd, 0.16, 0.4),
+  shot("«nadie pudo probar la causa» (corte da régua): os médicos com «?»", C3, [Kc(ST.D, C3, [0, 3.0, 12.4], [0, 2.8, 0], 50, -1.2), Kc(ST.D, T.mientras - 0.05, [0, 3.2, 11.4], [0, 2.8, 0], 48, 0)], T.probar, 0.14),
+  shot("«Mientras tanto, en México… casi nadie enfermaba»: a família à mesa, barras cheias", T.mientras, [Kc(ST.F, T.mientras, [0, 3.4, 11.0], [0, 2.0, 0], 46, 1), Kc(ST.F, T.casi2 - 0.05, [0.2, 3.2, 10.2], [0, 2.0, 0], 45, 0)], null),
+  shot("«¿Por qué?»: de perto, a cozinheira e a avó", T.casi2, (() => { const a = Kc(ST.F, T.casi2, [-0.9, 2.9, 6.4], [-0.9, 2.0, -0.4], 40, 0), b = Kc(ST.F, T.porque, [-0.5, 3.4, 7.6], [-0.5, 3.0, -0.4], 42, 0); return [a, { ...a, t: T.porque - 0.5 }, b]; })()), // na pergunta a câmera recua e sobe e REVELA o «?» (o push-in o tirava do quadro — crítico da v5)
+  shot("«Por un paso de la receta»: o cartão de receita (fundo verde)", T.paso, [Kc(ST.Z, T.paso, [0, 3.0, 10], [0, 2.0, 0], 46, 1), Kc(ST.Z, T.europa - 0.05, [0, 3.0, 9.4], [0, 2.0, 0], 45, 0)], T.receta, 0.12),
+  shot("«que Europa nunca copió»: o passo do meio apagado ✖ (fundo azul)", T.europa, [Kc(ST.Z, T.europa, [0, 3.2, 10.4], [0, 2.0, 0], 48, -1.2), Kc(ST.Z, T.copio - 0.05, [0, 3.2, 9.8], [0, 2.0, 0], 46, 0)], T.nunca, 0.12),
   shot("«antes de moler el maíz» (corte da régua, depois de «copió»): fechado na mão, a pedra cai na panela, a água amarela", T.copio, [K(T.copio, CAM0.pos, CAM0.look, CAM0.fov, 0), K(T.noche2 - 0.05, [0, 3.6, 3.5], [0, 1.95, -0.3], 41, 0)]),
-  shot("«toda la noche en agua con cal»: a panela de noite, a lua cruza, «CAL»", T.noche2, [Kc(ST.C, T.noche2, [3.0, 3.0, 8.4], [0, 3.2, 0], 60, 1.2), Kc(ST.C, T.parece - 0.05, [2.0, 3.4, 7.8], [0, 3.6, 0], 60, 0)]),
-  shot("«Parece poca cosa… una vitamina»: o grão e a pedra pequena", T.parece, [Kc(ST.J, T.parece, [0, 3.4, 12], [0, 2.0, 0.6], 46, -1), Kc(ST.J, C5 - 0.05, [0, 3.2, 11], [0, 2.0, 0.6], 46, 0)]),
-  shot("«encerrada… el cuerpo no puede sacarla» (corte da régua): o cadeado fecha, o corpo puxa ✖", C5, [Kc(ST.J, C5, [2.6, 4.6, 9.0], [-0.7, 2.4, 1.0], 50, 1.2), Kc(ST.J, T.lacal - 0.05, [2.0, 4.2, 8.6], [-0.7, 2.4, 1.0], 48, 0)]),
-  shot("«La cal la libera»: a cal toca, o cadeado abre, selo e carimbo", T.lacal, [Kc(ST.J, T.lacal, [-0.6, 3.6, 10.2], [0, 2.6, 1.0], 44, -1.2), Kc(ST.J, T.sincal - 0.05, [-0.2, 3.4, 9.2], [0, 2.6, 1.0], 42, 0)]),
-  shot("«Sin cal, la vitamina se queda encerrada»: a mó europeia, o cadeado continua fechado", T.sincal, [Kc(ST.K, T.sincal, [3.6, 6.0, 14], [3.0, 1.4, 0.8], 52, -1.5), Kc(ST.K, T.quien - 0.05, [3.6, 5.2, 13], [3.2, 1.6, 0.8], 50, 0)]),
-  shot("«Y quien vive casi solo de maíz, enferma»: o camponês doente", T.quien, [Kc(FIELD, T.quien, [1.6, 3.2, 6.6], [0.2, 2.3, 0.3], 42, 1.2), Kc(FIELD, T.mejor - 0.05, [1.4, 3.0, 6.0], [0.2, 2.3, 0.3], 40, 0)]),
-  shot("«en México tampoco lo sabían»: a cozinheira dá de ombros, «?»", T.mejor, [K(T.mejor, [-3.6, 2.9, 5.2], [-0.4, 2.0, -0.9], 50, -1.2), K(C6 - 0.05, [-2.8, 2.8, 4.8], [-0.4, 2.0, -0.9], 48, 0)]),
-  shot("«sin cal, la tortilla se rompe» (corte da régua): dobra e quebra ✖", C6, [Kc(ST.E, C6, [0, 4.4, 11.4], [0, 1.8, 0], 44, 1.2), Kc(ST.E, T.querian - 0.05, [0, 3.6, 10], [0, 1.9, 0], 42, 0)]),
-  shot("«Querían una buena tortilla»: com cal, a tortilha dobra inteira", T.querian, [Kc(ST.E, T.querian, [-2.4, 3.6, 8.6], [0, 1.6, 0], 44, -1.2), Kc(ST.E, T.frijoles - 0.05, [-1.6, 3.4, 8.0], [0, 1.6, 0], 42, 0)]),
-  shot("«con frijoles al lado, se protegieron sin saberlo»: ela morde o taco, o selo aparece ao lado", T.frijoles, [K(T.frijoles, [-0.1, 3.6, 4.8], [-0.46, 2.4, -1.1], 42, 1), K(T.ciencia - 0.05, [-0.2, 3.5, 4.5], [-0.46, 2.4, -1.1], 40, 0)]),
-  shot("«La ciencia encontró esa vitamina en 1937» (corte da régua): o frasco no laboratório", T.ciencia, [Kc(ST.N, T.ciencia, [-1.4, 4.4, 8], [0, 3.2, -1], 42, 1.2), Kc(ST.N, T.tu - 0.05, [0.6, 4.2, 7], [0, 3.4, -1], 40, 0)]),
-  shot("«Tu abuela llevaba toda la vida liberándola»: a avó mexe a panela", T.tu, [K(T.tu, [1.0, 3.4, 5.2], [-0.3, 1.9, -1.0], 44, -1), K(T.suya0 - 0.05, [0.5, 3.2, 4.6], [-0.3, 1.9, -1.0], 42, 0)]),
-  shot("«Y la suya. Y la suya. Más de tres mil años»: a fila de avós, a panela passa para trás no tempo", T.suya0, [Kc(ST.R, T.suya0, [-1.0, 2.3, 5.0], [-0.2, 1.6, -1.6], 50, 1.2), Kc(ST.R, T.suya1, [-1.2, 2.6, 7.4], [0.3, 1.6, -3.0], 50, 0), Kc(ST.R, T.mas, [-1.4, 2.9, 10.0], [0.6, 1.6, -4.5], 50, 0), Kc(ST.R, T.poreso - 0.05, [-1.4, 3.1, 12.5], [0.8, 1.6, -5.5], 50, 0)]),
+  shot("«toda la noche en agua con cal»: a panela de noite, a lua cruza, «CAL»", T.noche2, [Kc(ST.C, T.noche2, [3.0, 3.0, 8.4], [0, 3.2, 0], 60, 1.2), Kc(ST.C, T.parece - 0.05, [2.0, 3.4, 7.8], [0, 3.6, 0], 60, 0)], T.cal, 0.1),
+  shot("«Parece poca cosa… una vitamina»: o grão e a pedra pequena", T.parece, [Kc(ST.J, T.parece, [0, 3.4, 12], [0, 2.0, 0.6], 46, -1), Kc(ST.J, C5 - 0.05, [0, 3.2, 11], [0, 2.0, 0.6], 46, 0)], T.vit, 0.16),
+  shot("«encerrada… el cuerpo no puede sacarla» (corte da régua): o cadeado fecha, o corpo puxa ✖", C5, [Kc(ST.J, C5, [2.6, 4.6, 9.0], [-0.7, 2.4, 1.0], 50, 1.2), Kc(ST.J, T.lacal - 0.05, [2.0, 4.2, 8.6], [-0.7, 2.4, 1.0], 48, 0)], T.sacarla, 0.14),
+  shot("«La cal la libera»: a cal toca, o cadeado abre, selo e carimbo", T.lacal, [Kc(ST.J, T.lacal, [-0.6, 3.6, 10.2], [0, 2.6, 1.0], 44, -1.2), Kc(ST.J, T.sincal - 0.05, [-0.2, 3.4, 9.2], [0, 2.6, 1.0], 42, 0)], T.libera, 0.12),
+  shot("«Sin cal, la vitamina se queda encerrada»: a mó europeia, o cadeado continua fechado", T.sincal, [Kc(ST.K, T.sincal, [3.6, 6.0, 14], [3.0, 1.4, 0.8], 52, -1.5), Kc(ST.K, T.quien - 0.05, [3.6, 5.2, 13], [3.2, 1.6, 0.8], 50, 0)], T.encerr2, 0.14),
+  shot("«Y quien vive casi solo de maíz, enferma»: o camponês doente", T.quien, [Kc(FIELD, T.quien, [1.6, 3.2, 6.6], [0.2, 2.3, 0.3], 42, 1.2), Kc(FIELD, T.mejor - 0.05, [1.4, 3.0, 6.0], [0.2, 2.3, 0.3], 40, 0)], T.enferma, 0.16),
+  shot("«en México tampoco lo sabían»: a cozinheira dá de ombros, «?»", T.mejor, [K(T.mejor, [-3.6, 2.9, 5.2], [-0.4, 2.0, -0.9], 50, -1.2), K(C6 - 0.05, [-2.8, 2.8, 4.8], [-0.4, 2.0, -0.9], 48, 0)], T.sabian, 0.16),
+  shot("«sin cal, la tortilla se rompe» (corte da régua): dobra e quebra ✖", C6, [Kc(ST.E, C6, [0, 4.4, 11.4], [0, 1.8, 0], 44, 1.2), Kc(ST.E, T.querian - 0.05, [0, 3.6, 10], [0, 1.9, 0], 42, 0)], T.rompe, 0.14),
+  shot("«Querían una buena tortilla»: com cal, a tortilha dobra inteira", T.querian, [Kc(ST.E, T.querian, [-2.4, 3.6, 8.6], [0, 1.6, 0], 44, -1.2), Kc(ST.E, T.frijoles - 0.05, [-1.6, 3.4, 8.0], [0, 1.6, 0], 42, 0)], null),
+  shot("«con frijoles al lado, se protegieron sin saberlo»: ela morde o taco, o selo aparece ao lado", T.frijoles, [K(T.frijoles, [-0.1, 3.6, 4.8], [-0.46, 2.4, -1.1], 42, 1), K(T.ciencia - 0.05, [-0.2, 3.5, 4.5], [-0.46, 2.4, -1.1], 40, 0)], T.saberlo, 0.14),
+  shot("«La ciencia encontró esa vitamina en 1937» (corte da régua): o frasco no laboratório", T.ciencia, [Kc(ST.N, T.ciencia, [-1.4, 4.4, 8], [0, 3.2, -1], 42, 1.2), Kc(ST.N, T.tu - 0.05, [0.6, 4.2, 7], [0, 3.4, -1], 40, 0)], T.m1937, 0.16),
+  shot("«Tu abuela llevaba toda la vida liberándola»: a avó mexe a panela", T.tu, [K(T.tu, [0.0, 3.3, 5.0], [-0.3, 1.9, -1.0], 44, 0), K(T.suya0 - 0.05, [-0.3, 3.2, 4.4], [-0.3, 1.9, -1.0], 42, 0)], T.liber, 0), // câmera à esquerda dela: de x 1,0 o vapor passava na frente do rosto (v4, 58 s)
+  shot("«Y la suya. Y la suya. Más de tres mil años»: a fila de avós, a panela passa para trás no tempo", T.suya0, (() => { const st = (t: number, k: Key): Key => ({ ...k, t }), A = Kc(ST.R, 0, [-1.0, 2.3, 5.0], [-0.5, 1.6, -1.6], 50, 0), B = Kc(ST.R, 0, [-1.2, 2.6, 7.4], [0.3, 1.6, -3.0], 50, 0), C = Kc(ST.R, 0, [-1.4, 2.9, 10.0], [0.6, 1.6, -4.5], 50, 0), D = Kc(ST.R, 0, [-1.4, 3.1, 12.5], [0.8, 1.6, -5.5], 50, 0);
+    return [st(T.suya0, A), st(T.suya1 - 0.5, A), st(T.suya1, B), st(T.mas - 0.5, B), st(T.mas, C), st(T.anos - 0.5, C), st(T.anos, D)]; })()),
   // fecho: o camponês com a tigela, na MESMA câmera do quadro zero; o último quadro é um quadro ANTES do gesto do quadro zero
   { name: "«Por eso…»: o camponês, câmera EXATA do quadro zero", t0: T.poreso, keys: [], fn: () => FZC },
 ].sort((a, b) => a.t0 - b.t0);
@@ -114,9 +126,9 @@ const Guesses: React.FC<{ t: number }> = ({ t }) => {
 };
 /** as barras PIEL e MENTE: caem (os doentes), cheias (México) ou baixas (o doente de novo) */
 const Bars: React.FC<{ t: number }> = ({ t }) => {
-  const mode = t >= T.enferm + 0.3 && t < C2 ? "fall" : t >= T.mientras + 0.2 && t < T.paso - 0.05 ? "full" : t >= T.quien && t < T.mejor - 0.05 ? "low" : "";
+  const mode = t >= T.enferm + 0.3 && t < C2 ? "fall" : t >= T.mientras + 0.2 && t < T.porque + 0.1 ? "full" : t >= T.quien && t < T.mejor - 0.05 ? "low" : "";
   if (!mode) return null;
-  const a = mode === "fall" ? T.enferm + 0.3 : mode === "full" ? T.mientras + 0.2 : T.quien, b = mode === "fall" ? C2 : mode === "full" ? T.paso - 0.05 : T.mejor - 0.05, k = win(t, a, b, 0.2);
+  const a = mode === "fall" ? T.enferm + 0.3 : mode === "full" ? T.mientras + 0.2 : T.quien, b = mode === "fall" ? C2 : mode === "full" ? T.porque + 0.1 : T.mejor - 0.05 /* sai no «?» da pergunta (antes ia até «Por un paso» e cruzava o «?») */, k = win(t, a, b, 0.2);
   const v = (when: number) => mode === "fall" ? 1 - 0.92 * ease(t, when + 0.05, when + 0.7) : mode === "full" ? 1 : 0.08;
   const bar = (label: string, val: number, y: number) => (
     <div style={{ position: "absolute", left: 120, top: y, width: 840, display: "flex", alignItems: "center", gap: 20 }}>
