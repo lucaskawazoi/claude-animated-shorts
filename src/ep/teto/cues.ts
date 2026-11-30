@@ -17,14 +17,14 @@ export const T = {
 
 const q = (x: number) => Math.round(x * 30) / 30;
 /** um corte seco por plano (a 1ª janela começa no 0) */
-export const CUTS: number[] = [T.dentro, T.ar, T.ferrugem, T.presa, T.basta, T.reta, T.pintar, T.certo, T.proxima].map(q);
+export const CUTS: number[] = [T.dentro, T.ar, T.chegando, T.ferrugem, T.presa, T.basta, T.reta, T.pintar, T.certo, T.proxima].map(q);
 
 const S: [string, number, number][] = [];
 for (const c of CUTS) S.push(["whoosh", c - 0.22, -17]);
 S.push(
   ["drip", 0.25, -14], ["drip", 1.6, -16], ["creak", T.empurrado + 0.05, -14], ["crack", T.empurrado + 0.3, -13],
   ["chime", T.quimica + 0.1, -15],
-  ["airpush", T.ar + 0.1, -16], ["airpush", T.desfaz + 0.2, -17], ["drip", T.chegando + 0.35, -14], ["sizzle", T.enferruja + 0.05, -16],
+  ["airpush", T.ar + 0.1, -16], ["airpush", T.desfaz + 0.2, -17], ["drip", T.chegando + 0.9, -13], ["sizzle", T.enferruja + 0.1, -15],
   ["creak", T.duas, -14], ["creak", T.comeu + 0.1, -13], ["creak", T.presa + 0.1, -14], ["crack", T.empurra + 0.12, -12],
   ["paper", T.papel + 0.05, -12], ["creak", T.rachar, -13], ["crack", T.rachar + 0.45, -11],
   ["crack", T.reta + 0.2, -13], ["creak", T.estufa + 0.15, -13], ["stone", T.cai - 0.05, -11], ["thud", T.cai + 0.25, -12],

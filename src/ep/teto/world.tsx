@@ -37,6 +37,10 @@ const Arrows: React.FC<{ c: V3; r: number; k: number; t: number; s?: number }> =
 // ---------- o banheiro ----------
 /** estado da casca da barra X0 no banheiro, por plano */
 const casca = (t: number) => {
+  if (inW(t, T.chegando, T.ferrugem)) { // «quando chega no ferro, com umidade, o ferro enferruja»: teto inteiro; a ponta da barra escurece
+    const k = ease(t, T.enferruja, T.enferruja + 0.7);
+    return { push: 0, tilt: 0, fall: 0, crack: 0, rusty: k > 0.5, white: false, ring: lerp(1.0, 1.15, k) };
+  }
   if (inW(t, T.presa, T.basta)) { // «presa no concreto, ela empurra»: casca inteira, o ferro incha e ela dá um tranco
     const k = ease(t, T.empurra, T.empurra + 0.3);
     return { push: 0.02 * k, tilt: 0, fall: 0, crack: 0, rusty: true, white: false, ring: lerp(1.15, 1.5, ease(t, T.presa, T.empurra)) };
@@ -90,7 +94,14 @@ const Bathroom: React.FC<{ t: number }> = ({ t }) => {
       {inW(t, T.empurra, T.basta) ? <Arrows c={[X0, BY, Z1 + 0.03]} r={BR * s.ring} k={ease(t, T.empurra, T.empurra + 0.25)} t={t} s={0.22} /> : null}
       {gone ? [0, 1, 2, 3, 4, 5].map((i) => <Box key={i} s={[0.05, 0.025, 0.07]} p={[X0 + (rnd(i) - 0.5) * 0.03, BY - BR - 0.005, ZA + 0.2 + i * 0.32]} r={[0, rnd(i + 9), 0]} c={RUST_L} cast={false} />) : null}
       {/* mancha no teto (de baixo) */}
-      <Quad w={1.4} h={2.2} p={[X0, CY - 0.003, 0.35]} r={[PI / 2, 0, 0]} c="#8a6a4a" o={{ opacity: 0.32, depthWrite: false }} />
+      {(() => {
+        const wet = inW(t, T.chegando, T.ferrugem) ? ease(t, T.chegando + 0.1, T.enferruja + 0.6) : 1, sc = lerp(0.55, 1, wet);
+        return <Quad w={1.4 * sc} h={2.2 * sc} p={[X0, CY - 0.003, 0.35 + 0.4 * (1 - sc)]} r={[PI / 2, 0, 0]} c="#8a6a4a" o={{ opacity: q(lerp(0.12, 0.32, wet)), depthWrite: false }} />;
+      })()}
+      {inW(t, T.chegando, T.ferrugem) ? (() => {
+        const g = ease(t, T.chegando + 0.2, T.chegando + 0.8), u = clamp((t - T.chegando - 0.85) / 0.55), y = CY - 0.02 - 0.012 * g - u * u * 2.5;
+        return <Sph rad={0.012 + 0.012 * g} p={[X0, y, 0.95]} sc={[1, 1.3, 1]} c="#9fd3f0" o={{ opacity: q(1 - u * 0.5) }} cast={false} />;
+      })() : null}
       {/* a casca: presa atrás (z = ZA), empurrada para baixo e inclinada; cai e assenta no chão. A rachadura reta corre
           embaixo dela, na linha do ferro. Na pintura, o remendo branco cresce atrás do rolo */}
       <G p={[X0, CY - s.push + fy, ZA]} r={[onFloor ? 0 : frot, onFloor ? 0.05 : 0, 0]}>
