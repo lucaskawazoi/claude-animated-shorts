@@ -3,7 +3,7 @@
 import React from "react";
 import { Box, Cone, Cyl, G, Sph, V3, lerp } from "./kit";
 
-export type PoseName = "idle" | "point" | "alarm" | "think" | "cheer" | "present" | "pull" | "pour" | "read" | "belly" | "walk" | "chisel";
+export type PoseName = "drop" | "blow" | "grind" | "pat" | "scoop" | "write" | "idle" | "point" | "alarm" | "think" | "cheer" | "present" | "pull" | "pour" | "read" | "belly" | "walk" | "chisel";
 export type Prop = "jar" | "scroll" | "hammer" | "none";
 type Arm = { rx: number; rz: number; el: number };
 export type Pose = { l: Arm; r: Arm; hx: number; hy: number; hz: number; lean: number; hop: number };
@@ -17,6 +17,12 @@ export const poseOf = (n: PoseName, t: number): Pose => {
     case "alarm": return { l: A(0, -2.55 + s2 * 0.07, -0.2), r: A(0, 2.55 - s2 * 0.07, -0.2), hx: -0.18, hy: 0, hz: s2 * 0.05, lean: -0.05, hop: 0.07 * Math.abs(s2) };
     case "think": return { l: A(0.05, -0.1), r: A(-2.2, 0.35, -1.9), hx: 0.1, hy: 0.25, hz: -0.1, lean: 0, hop: 0 };
     case "cheer": return { l: A(0, -2.8 + s * 0.15, 0), r: A(0, 2.8 - s * 0.15, 0), hx: -0.2, hy: 0, hz: 0, lean: 0, hop: 0.18 * Math.abs(Math.sin(t * 6.5)) };
+    case "drop": return { l: A(0.05, -0.2, -0.1), r: A(-2.1, 0, 0.8), hx: 0.25, hy: 0, hz: 0, lean: 0.3, hop: 0 };
+    case "blow": return { l: A(-1.7, 0.5, 0.8), r: A(-1.7, -0.5, 0.8), hx: 0.12 + 0.05 * s2, hy: 0, hz: 0, lean: 0.05, hop: 0 };
+    case "grind": return { l: A(-1.0 + 0.4 * s2, -0.1, 0.3), r: A(-1.0 - 0.4 * s2, 0.1, 0.3), hx: 0.35, hy: 0, hz: 0, lean: 0.3, hop: 0.02 * Math.abs(s2) };
+    case "pat": return { l: A(-1.1 + 0.25 * Math.abs(s2), -0.15, 0.2), r: A(-1.1 + 0.25 * Math.abs(Math.cos(t * 9.5)), 0.15, 0.2), hx: 0.3, hy: 0, hz: 0, lean: 0.18, hop: 0 };
+    case "scoop": return { l: A(-0.8, -0.2, -0.6), r: A(-1.2 + 0.2 * s, 0.1, 0.1), hx: 0.2, hy: 0, hz: 0, lean: 0.12, hop: 0 };
+    case "write": return { l: A(-0.7, -0.2, -0.9), r: A(-1.15 + 0.12 * s2, 0.1, -0.3), hx: 0.4, hy: 0.1, hz: 0, lean: 0.1, hop: 0 };
     case "pull": return { l: A(-1.25 + s * 0.12, -0.15, -0.35), r: A(-1.25 - s * 0.12, 0.15, -0.35), hx: -0.25, hy: 0, hz: 0, lean: 0.32, hop: 0.03 * Math.abs(s2) };
     case "pour": return { l: A(-1.1, -0.25, -0.6), r: A(-1.0, 0.25, -0.7), hx: 0.25, hy: 0, hz: 0, lean: 0, hop: 0 };
     case "read": return { l: A(-1.0, -0.35, -1.0), r: A(-1.0, 0.35, -1.0), hx: 0.3, hy: 0.05 * s3, hz: 0, lean: 0, hop: 0 };
@@ -33,7 +39,7 @@ export const blendPose = (a: Pose, b: Pose, u: number): Pose => ({
 });
 
 /** roupa da época. top = cor do tronco (= skin se nu), bottom = pernas, kilt = saiote/túnica curta, hat = chapéu */
-export type Costume = { skin: string; top: string; bottom: string; kilt?: string; kiltLen?: number; hat: "helmet" | "cloth" | "cap" | "none" | "straw"; hatC: string; boot: string; belt?: string; sleeves?: boolean; scarf?: string; tie?: string }; // scarf: lenço (padrão vermelho, a assinatura do canal; estátua = cinza)
+export type Costume = { skin: string; top: string; bottom: string; kilt?: string; kiltLen?: number; hat: "helmet" | "cloth" | "cap" | "none" | "straw"; hatC: string; boot: string; belt?: string; sleeves?: boolean; scarf?: string; tie?: string; female?: boolean; hair?: string; bun?: boolean; braid?: boolean; flare?: number; trim?: string; apron?: string }; // scarf: lenço (padrão vermelho, a assinatura do canal; estátua = cinza)
 export const COSTUMES: Record<string, Costume> = {
   egypt: { skin: "#b9784b", top: "#b9784b", bottom: "#b9784b", kilt: "#f5f0dc", kiltLen: 0.42, hat: "cloth", hatC: "#f5f0dc", boot: "#8a5a32", belt: "#d4a64a" },
   rome: { skin: "#d39a6c", top: "#c8553d", bottom: "#d39a6c", kilt: "#c8553d", kiltLen: 0.4, hat: "none", hatC: "#000", boot: "#7a4a2a", belt: "#6b4423", sleeves: false },
@@ -78,7 +84,9 @@ export const Worker: React.FC<{ p: V3; yaw?: number; pose: Pose; scale?: number;
       <Box s={[0.2, 0.12, 0.32]} p={[-0.14, 0.06, 0.05]} c={c.boot} /><Box s={[0.2, 0.12, 0.32]} p={[0.14, 0.06, 0.05]} c={c.boot} />
       {/* tronco */}
       <Cyl rt={0.3} rb={0.27} h={0.72} p={[0, 1.02, 0]} c={c.top} seg={12} />
-      {c.kilt ? <Cyl rt={0.31} rb={0.42} h={c.kiltLen ?? 0.4} p={[0, 0.86 - (c.kiltLen ?? 0.4) / 2 + 0.06, 0]} c={c.kilt} seg={12} /> : null}
+      {c.kilt ? <Cyl rt={0.31} rb={c.flare ?? 0.42} h={c.kiltLen ?? 0.4} p={[0, 0.86 - (c.kiltLen ?? 0.4) / 2 + 0.06, 0]} c={c.kilt} seg={12} /> : null}
+      {c.trim ? <Cyl rt={0.305} rb={0.285} h={0.1} p={[0, 0.72, 0]} c={c.trim} seg={12} cast={false} /> : null}
+      {c.apron ? <Box s={[0.34, 0.5, 0.05]} p={[0, 0.62, (c.flare ?? 0.42) * 0.96]} c={c.apron} cast={false} /> : null}
       {c.belt ? <Cyl rt={0.315} h={0.08} p={[0, 0.9, 0]} c={c.belt} seg={12} /> : null}
       {c.hat === "helmet" ? <><Cyl rt={0.305} h={0.07} p={[0, 1.0, 0]} c="#fff3c4" seg={12} /><Cyl rt={0.292} h={0.07} p={[0, 1.18, 0]} c="#fff3c4" seg={12} /></> : null}
       {/* LENÇO VERMELHO: a marca do personagem em todas as épocas */}
@@ -91,7 +99,7 @@ export const Worker: React.FC<{ p: V3; yaw?: number; pose: Pose; scale?: number;
         <Sph rad={0.31} c={c.skin} ws={16} hs={12} p={[0, 0.2, 0]} />
         <Sph rad={0.045} c="#1c1410" p={[-0.12, 0.22, 0.27]} ws={8} hs={6} /><Sph rad={0.045} c="#1c1410" p={[0.12, 0.22, 0.27]} ws={8} hs={6} />
         <Sph rad={0.018} c="#ffffff" p={[-0.105, 0.24, 0.305]} ws={6} hs={4} cast={false} /><Sph rad={0.018} c="#ffffff" p={[0.135, 0.24, 0.305]} ws={6} hs={4} cast={false} />
-        {mustache ? <Box s={[0.26, 0.07, 0.07]} p={[0, 0.1, 0.29]} c="#2a1a12" cast={false} /> : null}
+        {mustache && !c.female ? <Box s={[0.26, 0.07, 0.07]} p={[0, 0.1, 0.29]} c="#2a1a12" cast={false} /> : null}
         <Sph rad={0.055} c="#8a4a35" p={[0, 0.17, 0.3]} ws={8} hs={6} cast={false} />
         {c.hat === "helmet" ? <>
           <Sph rad={0.365} c={c.hatC} ps={0} pl={Math.PI * 0.52} p={[0, 0.27, 0]} ws={16} hs={10} o={{ rough: 0.35 }} />
@@ -102,7 +110,10 @@ export const Worker: React.FC<{ p: V3; yaw?: number; pose: Pose; scale?: number;
           <Cyl rt={0.335} h={0.05} p={[0, 0.27, 0]} c="#2f6fb0" seg={16} cast={false} /></> : null}
         {c.hat === "cap" ? <Sph rad={0.33} c={c.hatC} ps={0} pl={Math.PI * 0.42} p={[0, 0.27, 0]} ws={16} hs={8} /> : null}
         {c.hat === "straw" ? <><Cyl rt={0.55} h={0.04} p={[0, 0.36, 0]} c={c.hatC} seg={18} /><Cyl rt={0.26} rb={0.3} h={0.22} p={[0, 0.47, 0]} c={c.hatC} seg={14} /></> : null}
-        {c.hat === "none" ? <Sph rad={0.32} c="#2a1a12" ps={0} pl={Math.PI * 0.38} p={[0, 0.22, -0.03]} ws={14} hs={8} /> : null}
+        {c.hat === "none" ? <Sph rad={0.32} c={c.hair ?? "#2a1a12"} ps={0} pl={Math.PI * 0.38} p={[0, 0.22, -0.03]} ws={14} hs={8} /> : null}
+        {c.bun ? <Sph rad={0.17} c={c.hair ?? "#2a1a12"} p={[0, 0.5, -0.2]} ws={10} hs={8} /> : null}
+        {c.braid ? <>{[-1, 1].map((sd) => <G key={sd}><Cyl rt={0.085} rb={0.06} h={0.62} p={[sd * 0.27, -0.12, 0.1]} r={[-0.08, 0, sd * -0.06]} c={c.hair ?? "#2a1a12"} seg={7} /><Sph rad={0.07} p={[sd * 0.285, -0.45, 0.12]} c="#e0262b" ws={6} hs={5} cast={false} /></G>)}</> : null}
+        {c.female ? <><Box s={[0.07, 0.025, 0.04]} p={[-0.12, 0.29, 0.29]} c="#1c1410" cast={false} /><Box s={[0.07, 0.025, 0.04]} p={[0.12, 0.29, 0.29]} c="#1c1410" cast={false} /></> : null}
       </G>
     </G>
   </G>
