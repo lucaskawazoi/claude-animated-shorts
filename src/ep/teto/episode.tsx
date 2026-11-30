@@ -10,22 +10,23 @@ import { COSTUMES } from "../../toy/worker";
 import { CUTS, SFX, T } from "./cues";
 import { LAB, MAG, World } from "./world";
 
-// [t0, pos0, look0, pos1, look1, fov0, fov1, nome]
+// [t0, pos0, look0, pos1, look1, fov0, fov1, nome]. «ar» e «pintar» começam onde o plano anterior termina (60% do
+// deslocamento): continuam sem corte
 type R = [number, V3, V3, V3, V3, number, number, string];
 const [LX, LZ, MX, MZ] = [LAB[0], LAB[2], MAG[0], MAG[2]];
-const HOOK: [V3, V3] = [[1.0, 1.9, 3.6], [0.0, 2.4, 0.4]]; // o banheiro de baixo: azulejo, o teto, a casca pendurada e o corte da beira
+const HOOK: [V3, V3] = [[0.9, 1.7, 3.6], [0.4, 2.25, -0.2]]; // o banheiro: o teto manchado, a casca pendurada, o ferro com nervuras e o chuveiro (o crítico pediu o chuveiro no 1º quadro)
 const ROWS: R[] = [
-  [0, HOOK[0], HOOK[1], [0.95, 1.92, 3.45], [0.0, 2.4, 0.4], 44, 43, "gancho: o banheiro, o teto estufado, a casca pendurada, o ferro gordo de ferrugem no corte"],
+  [0, HOOK[0], HOOK[1], [0.88, 1.72, 3.45], [0.4, 2.27, -0.2], 50, 49, "gancho: o banheiro, o teto estufado, a casca pendurada, o ferro gordo de ferrugem no corte"],
   [T.dentro, [LX, 3.05, LZ + 8.6], [LX, 3.1, LZ], [LX, 3.1, LZ + 7.9], [LX, 3.1, LZ], 44, 44, "corte grande entre dois tocos de azulejo: a barra limpa no concreto rosado, a aura azul"],
-  [T.ar, [LX + 0.5, 1.9, LZ + 8.0], [LX, 2.75, LZ], [LX - 0.4, 2.15, LZ + 7.5], [LX, 2.85, LZ], 46, 45, "o ar entra por baixo; o cinza sobe e chega na barra; umidade; a barra começa a enferrujar"],
+  [T.ar, [LX, 3.08, LZ + 8.18], [LX, 3.1, LZ], [LX - 0.2, 1.55, LZ + 7.4], [LX, 2.6, LZ], 44, 45, "o ar entra por baixo; o cinza sobe e chega na barra; umidade; a barra começa a enferrujar"],
   [T.chegando, [0.75, 1.95, 2.9], [0.25, 2.45, 0.9], [0.72, 1.98, 2.75], [0.25, 2.45, 0.9], 42, 41, "de volta ao teto: a mancha cresce, uma gota se forma na linha do ferro, a ponta do ferro no corte escurece"],
   [T.ferrugem, [LX, 3.35, LZ + 5.2], [LX, 3.15, LZ], [LX + 0.35, 3.3, LZ + 4.5], [LX, 3.15, LZ], 42, 40, "a ferrugem cresce em volta da barra, além do anel branco (o tamanho antigo)"],
   [T.presa, [0.62, 2.25, 2.35], [0.3, 2.62, 1.2], [0.58, 2.28, 2.2], [0.3, 2.62, 1.2], 40, 39, "de volta ao teto: no corte da beira, setas saem do ferro e a casca dá um tranco"],
-  [T.basta, [MX + 0.55, 2.3, MZ + 8.5], [MX + 0.55, 1.95, MZ], [MX + 0.55, 2.25, MZ + 8.0], [MX + 0.55, 1.95, MZ], 40, 40, "a lupa: a camada do aço que vira ferrugem, a folha de papel ao lado, o concreto racha"],
+  [T.basta, [MX + 0.2, 2.55, MZ + 8.5], [MX + 0.2, 2.55, MZ], [MX + 0.2, 2.5, MZ + 8.0], [MX + 0.2, 2.5, MZ], 40, 40, "a lupa: o corte grande em miniatura e a janela ampliada da borda da barra; a camada, o papel ao lado; incha e racha para baixo"],
   [T.reta, [1.2, 1.0, 2.6], [0.3, 2.6, 0.2], [1.15, 1.05, 2.45], [0.3, 2.6, 0.2], 48, 47, "o teto de baixo: a rachadura reta na linha do ferro; a casca estufa e cai"],
-  [T.pintar, [1.3, 1.1, 2.8], [0.3, 2.55, 0.3], [1.25, 1.15, 2.65], [0.3, 2.55, 0.3], 48, 47, "o rolo pinta por cima; a tinta estufa de novo e racha"],
+  [T.pintar, [1.17, 1.03, 2.51], [0.3, 2.6, 0.2], [1.25, 1.15, 2.55], [0.3, 2.55, 0.3], 47.4, 47, "o rolo pinta por cima; a tinta estufa de novo e racha"],
   [T.certo, [LX + 0.25, 3.15, LZ + 5.0], [LX + 0.1, 3.05, LZ], [LX + 0.2, 3.2, LZ + 4.1], [LX + 0.15, 3.15, LZ], 40, 34, "o conserto no corte grande: a casca solta sai, a ferrugem some, o paquímetro fecha na barra"],
-  [T.proxima, [1.6, 1.6, 6.2], [0.1, 2.2, 0], HOOK[0], HOOK[1], 54, 44, "o banheiro de longe, chegando no primeiro quadro"],
+  [T.proxima, [1.6, 1.6, 6.2], [0.1, 2.2, 0], HOOK[0], HOOK[1], 56, 50, "o banheiro de longe, chegando no primeiro quadro"],
 ];
 const linCam = (i: number) => (t: number): CamState => {
   const r = ROWS[i], last = i === ROWS.length - 1, t1 = last ? T.end : ROWS[i + 1][0], x = Math.min(1, Math.max(0, (t - r[0]) / (t1 - r[0])));
@@ -42,8 +43,8 @@ const hud: HudData = {
   // números de videos/mep-shorts/e25-teto/FONTES.md (A1, A11, A22, A18); o texto da tela usa as palavras da fala
   pills: [
     { a: T.quimica, b: T.ar - 0.1, label: "O CONCRETO", value: () => "PROTEGE O FERRO", y: 220, hi: true, tone: "green" },
-    { a: T.duas, b: T.basta - 0.1, label: "FERRUGEM:", value: () => "2 A 6× O ESPAÇO", y: 220, hi: true, tone: "red" },
-    { a: T.papel + 0.3, b: T.reta - 0.1, label: "MAIS FINA", value: () => "QUE PAPEL", y: 220, hi: true, tone: "gold" },
+    { a: T.duas, b: T.presa - 0.1, label: "FERRUGEM:", value: () => "2 A 6× O ESPAÇO", y: 220, hi: true, tone: "red" },
+    { a: T.papel + 0.3, b: T.rachar - 0.05, label: "MAIS FINA", value: () => "QUE PAPEL", y: 220, hi: true, tone: "gold" },
     { a: T.ver, b: T.proxima - 0.1, label: "VER QUANTO", value: () => "O FERRO PERDEU", y: 220, hi: true, tone: "dark" },
   ],
   titles: [{ a: -0.4, text: "TETO PODRE?", size: 96, len: T.dentro - 0.1 + 0.4 }, { a: T.end - 0.75, text: "TETO PODRE?", size: 96, len: 3 }], // o gancho escrito (quem vê sem som); o último quadro devolve o primeiro
