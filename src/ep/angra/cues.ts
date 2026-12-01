@@ -4,7 +4,7 @@ import { DURATION_S, find } from "../../toy/cues";
 
 export const T = {
   hook: 0, naoFerve: find("e nao ferve"),
-  apertada: find("ela esta apertada"), cem: find("mais de cem vezes"), panela: find("de uma panela"), bolha: find("assim a bolha"), some: find("some na hora"),
+  apertada: find("ela esta apertada"), cem: find("mais de cem vezes"), panela: find("da panela de pressao"), bolha: find("assim a bolha"), some: find("some na hora"),
   tubinhos: find("essa agua quente"), milhares: find("milhares de tubinhos"),
   fora: find("do lado de fora"), outra: find("tem outra agua"), ferve: find("e essa ferve"), vapor: find("o vapor dela"), turbina: find("gira a turbina"),
   depois: find("depois o vapor"), canos: find("canos frios"), mar: find("agua do mar"), volta: find("e volta a ser agua"), leva: find("o mar so leva"),

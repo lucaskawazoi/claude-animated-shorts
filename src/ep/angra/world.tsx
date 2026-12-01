@@ -181,7 +181,8 @@ const TurbineHall: React.FC<{ t: number }> = ({ t }) => {
       <Box s={[0.12, 2.2, 2.8]} p={[-2.2, 1.1, 0]} c={CONC} />
       <Box s={[0.12, 2.2, 2.8]} p={[2.2, 1.1, 0]} c={CONC} />
       {/* a turbina: casco de vidro, eixo e discos de pás girando */}
-      <Cyl rt={0.5} rb={0.5} h={1.9} p={[-0.55, 1.3, 0]} r={[0, 0, PI / 2]} c="#dfe7ee" o={{ opacity: 0.22, depthWrite: false }} cast={false} />
+      {/* no plano do condensador o casco fica fosco: o olho vai ao vapor caindo nos tubos do mar, não às pás */}
+      <Cyl rt={0.5} rb={0.5} h={1.9} p={[-0.55, 1.3, 0]} r={[0, 0, PI / 2]} c="#dfe7ee" o={{ opacity: inW(t, T.depois, T.leva) ? 0.85 : 0.22, depthWrite: !inW(t, T.depois, T.leva) ? false : true }} cast={false} />
       <G p={[-0.55, 1.3, 0]} r={[ang, 0, 0]}>
         <Cyl rt={0.06} h={2.6} r={[0, 0, PI / 2]} c={STEEL_D} o={{ metal: 0.4 }} />
         {[-0.75, -0.45, -0.15, 0.15, 0.45, 0.75].map((x, j) => (
