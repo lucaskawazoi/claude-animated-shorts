@@ -22,7 +22,7 @@ const ROWS: R[] = [
   [T.depois, [TH[0] - 1.9, 1.45, TH[2] + 2.4], [TH[0] - 0.5, 0.5, TH[2]], [TH[0] - 1.75, 1.35, TH[2] + 2.2], [TH[0] - 0.5, 0.5, TH[2]], 46, 45, "o condensador: o vapor nos tubos gelados do mar vira água e volta"],
   [T.leva, [6.9, 2.3, -6.4], [4.5, 0.1, -10.1], [6.8, 2.2, -6.6], [4.5, 0.1, -10.1], 46, 45, "a água do mar volta mais morna para a baía"],
   [T.tres, [2.0, 7.6, 6.0], [1.8, 0.6, -3.9], [1.95, 7.45, 5.8], [1.8, 0.6, -3.9], 50, 50, "a usina inteira de cima: as três águas acendem uma por vez"],
-  [T.nunca, [2.6, 6.2, 4.2], [2.6, 1.2, -4.2], HOOK[0], HOOK[1], 50, 46, "da turbina de volta à cúpula, até o primeiro quadro"],
+  [T.nunca, [2.6, 6.2, 4.2], [2.1, 1.2, -3.2], HOOK[0], HOOK[1], 50, 46, "da turbina de volta à cúpula, até o primeiro quadro"],
 ];
 const linCam = (i: number) => (t: number): CamState => {
   const r = ROWS[i], last = i === ROWS.length - 1, t1 = last ? T.end : ROWS[i + 1][0], x = Math.min(1, Math.max(0, (t - r[0]) / (t1 - r[0])));
@@ -33,10 +33,10 @@ const linCam = (i: number) => (t: number): CamState => {
 // o voo de volta em dois lances (crítico 3): em «reator» a câmera já está parada no vaso, com as varetas no centro
 //   (antes o centro era o gerador de vapor e o reator só entrava em 34,7 s); depois desliza até o 1º quadro
 const RE: [V3, V3] = [[VES[0] + 0.3, 4.4, VES[2] + 4.9], [VES[0], 1.0, VES[2] - 0.1]];
-const tTu = find("a turbina nunca"), tRe = find("pelo reator") + 0.18 - 0.05, tSai = tRe + 0.65; // turbina em «a turbina», gerador em «nunca passou», vaso em «reator»
+const tRe = find("pelo reator") + 0.18 - 0.05, tSai = tRe + 0.65; // um lance só de 2 s (o de 1,4 s varria 330 px por quadro): turbina e gerador no alto até «turbina», vaso em «reator»
 const voltaCam = (t: number): CamState => {
   const r = ROWS[ROWS.length - 1], L = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
-  if (t < tRe) { const u = 0.12 * Math.min(1, (t - r[0]) / (tTu - r[0])) + 0.88 * sstep(Math.max(0, (t - tTu) / (tRe - tTu))); return { pos: L(r[1], RE[0], u), look: L(r[2], RE[1], u), fov: lerp(r[5], 46, u), roll: 0 }; }
+  if (t < tRe) { const u = sstep(Math.max(0, (t - r[0]) / (tRe - r[0]))); return { pos: L(r[1], RE[0], u), look: L(r[2], RE[1], u), fov: lerp(r[5], 46, u), roll: 0 }; }
   const u = sstep(Math.min(1, Math.max(0, (t - tSai) / (T.end - tSai))));
   return { pos: L(RE[0], HOOK[0], u), look: L(RE[1], HOOK[1], u), fov: 46, roll: 0 };
 };
