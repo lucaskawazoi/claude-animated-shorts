@@ -7,6 +7,7 @@ import { HudData, count } from "../../toy/hud";
 import { V3, lerp, sstep } from "../../toy/kit";
 import type { WorkerState } from "../../toy/story";
 import { COSTUMES } from "../../toy/worker";
+import { find } from "../../toy/cues";
 import { CUTS, SFX, T } from "./cues";
 import { MAG, SG, TH, VES, World } from "./world";
 
@@ -29,7 +30,17 @@ const linCam = (i: number) => (t: number): CamState => {
   const Lr = (a: V3, b: V3): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
   return { pos: Lr(r[1], r[3]), look: Lr(r[2], r[4]), fov: lerp(r[5], r[6], u), roll: 0 };
 };
-const SHOTS: Shot[] = ROWS.map((r, i): Shot => ({ name: r[7], t0: r[0], keys: [], fn: linCam(i) }));
+// o voo de volta em dois lances (crítico 3): em «reator» a câmera já está parada no vaso, com as varetas no centro
+//   (antes o centro era o gerador de vapor e o reator só entrava em 34,7 s); depois desliza até o 1º quadro
+const RE: [V3, V3] = [[VES[0] + 0.3, 4.4, VES[2] + 4.9], [VES[0], 1.0, VES[2] - 0.1]];
+const tTu = find("a turbina nunca"), tRe = find("pelo reator") + 0.18 - 0.05, tSai = tRe + 0.65; // turbina em «a turbina», gerador em «nunca passou», vaso em «reator»
+const voltaCam = (t: number): CamState => {
+  const r = ROWS[ROWS.length - 1], L = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+  if (t < tRe) { const u = 0.12 * Math.min(1, (t - r[0]) / (tTu - r[0])) + 0.88 * sstep(Math.max(0, (t - tTu) / (tRe - tTu))); return { pos: L(r[1], RE[0], u), look: L(r[2], RE[1], u), fov: lerp(r[5], 46, u), roll: 0 }; }
+  const u = sstep(Math.min(1, Math.max(0, (t - tSai) / (T.end - tSai))));
+  return { pos: L(RE[0], HOOK[0], u), look: L(RE[1], HOOK[1], u), fov: 46, roll: 0 };
+};
+const SHOTS: Shot[] = ROWS.map((r, i): Shot => ({ name: r[7], t0: r[0], keys: [], fn: i === ROWS.length - 1 ? voltaCam : linCam(i) }));
 const DYN = [0, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0]; // câmera na mão leve: no gramado cheio de detalhe, 0,2 dobrava a régua de movimento
 
 const WORKER: [number, WorkerState][] = [[0, { p: [-40, 0, -40], yaw: 0, pose: "idle", scale: 1 }]];
