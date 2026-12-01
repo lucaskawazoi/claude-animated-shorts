@@ -34,14 +34,15 @@ const DYN = [0, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0];
 
 const WORKER: [number, WorkerState][] = [[0, { p: [-40, 0, -40], yaw: 0, pose: "idle", scale: 1 }]];
 
-// termômetro do gancho: no fim sobe de 20 a 100 (emenda), no começo de 100 a 320
-const temp = (t: number) => (t >= T.ela ? count(t, T.ela, T.end, 20, 100) : count(t, 0, 1.0, 100, 320));
+// termômetro do gancho: começa em 100 e para em 320; no fim a pílula volta só no último instante, já em 100 (o 1º quadro).
+// Nunca mostra a primeira água abaixo de 100: ela não fica abaixo de ~290 °C (conferente, 01/12)
+const temp = (t: number) => (t >= T.end - 0.5 ? "100" : count(t, 0, 1.0, 100, 320));
 const hud: HudData = {
   pills: [
     { a: -0.4, b: T.apertada - 0.1, label: "ÁGUA:", value: (t) => `${temp(t)} °C`, y: 330, hi: true, tone: "red" },
-    { a: T.ela, b: T.end + 0.4, label: "ÁGUA:", value: (t) => `${temp(t)} °C`, y: 330, hi: true, tone: "red" },
-    { a: T.cento, b: T.tubinhos - 0.1, label: "PRESSÃO:", value: (t) => `${count(t, T.cento, T.cento + 0.8, 1, 150)}× A PANELA`, y: 220, hi: true, tone: "gold" },
-    { a: T.nenhuma, b: T.nunca - 0.1, label: "3 ÁGUAS", value: () => "NENHUMA SE MISTURA", y: 220, hi: true, tone: "blue" },
+    { a: T.end - 0.4, b: T.end + 0.4, label: "ÁGUA:", value: (t) => `${temp(t)} °C`, y: 330, hi: true, tone: "red" },
+    { a: T.cem, b: T.tubinhos - 0.1, label: "PRESSÃO:", value: (t) => `+${count(t, T.cem, T.cem + 0.8, 1, 100)}× A PANELA`, y: 220, hi: true, tone: "gold" },
+    { a: T.misturam, b: T.nunca - 0.1, label: "3 ÁGUAS", value: () => "NÃO SE MISTURAM", y: 220, hi: true, tone: "blue" },
   ],
   titles: [{ a: T.naoFerve - 0.05, text: "E NÃO FERVE.", size: 96, len: T.apertada - T.naoFerve - 0.1 }],
   alerts: [], rewinds: [], crosses: [], stamps: [],

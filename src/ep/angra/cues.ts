@@ -4,13 +4,12 @@ import { DURATION_S, find } from "../../toy/cues";
 
 export const T = {
   hook: 0, naoFerve: find("e nao ferve"),
-  apertada: find("ela esta apertada"), pressao: find("a pressao e"), cento: find("cento e cinquenta"), panela: find("de uma panela"), bolha: find("a bolha nao consegue"),
-  tubinhos: find("essa agua quente"), milhares: find("milhares de tubinhos"), tanque: find("dentro de um tanque"),
-  fora: find("mas do lado de fora"), outra: find("tem outra agua"), ferve: find("e essa ferve"),
-  vapor: find("o vapor dela"), turbina: find("gira a turbina"), gerador: find("gira o gerador"),
-  depois: find("depois o vapor"), gelados: find("canos gelados"), mar: find("agua do mar"), vira: find("vira agua de novo"), volta: find("e volta pro tanque"),
-  leva: find("o mar so leva"), tres: find("sao tres aguas"), nenhuma: find("e nenhuma encosta"),
-  nunca: find("o vapor que move"), perto: find("nunca chegou perto"), quem: find("quem chega perto"), primeira: find("a primeira agua"), ela: find("e ela"),
+  apertada: find("ela esta apertada"), cem: find("mais de cem vezes"), panela: find("de uma panela"), bolha: find("assim a bolha"), some: find("some na hora"),
+  tubinhos: find("essa agua quente"), milhares: find("milhares de tubinhos"),
+  fora: find("do lado de fora"), outra: find("tem outra agua"), ferve: find("e essa ferve"), vapor: find("o vapor dela"), turbina: find("gira a turbina"),
+  depois: find("depois o vapor"), canos: find("canos frios"), mar: find("agua do mar"), volta: find("e volta a ser agua"), leva: find("o mar so leva"),
+  tres: find("sao tres aguas"), misturam: find("nao se misturam"),
+  nunca: find("o vapor que gira"), passou: find("nunca passou pelo reator"), quem: find("quem passa la"), primeira: find("a primeira agua"), ela: find("e ela"),
   end: DURATION_S,
 };
 

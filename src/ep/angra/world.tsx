@@ -214,9 +214,9 @@ const TurbineHall: React.FC<{ t: number }> = ({ t }) => {
 const Sea: React.FC<{ t: number }> = ({ t }) => (
   <>
     <Box s={[80, 0.1, 50]} p={[0, 0.0, SEAZ - 25]} c={SEA} o={{ rough: 0.35 }} />
-    {/* a saída: a água 3 volta mais morna e espalha no mar (anéis claros), soltando o calor (fiapos laranja que somem) */}
+    {/* a saída: a água 3 volta mais morna e espalha no mar (anéis claros), soltando o calor (tremido transparente que sobe e some; sem cor de nenhuma das três águas, conferente 01/12) */}
     {[0, 1, 2, 3].map((i) => { const u = fract(t * rate(0.35) + i / 4); return <Cyl key={i} rt={0.2 + 1.3 * u} h={0.01} seg={28} p={[TH[0] + 1.2, 0.06 + i * 0.002, SEAZ - 1.7]} c={SEA_L} o={{ opacity: q(0.75 * (1 - u)), depthWrite: false, emissive: SEA_L, ei: 0.3 }} cast={false} />; })}
-    {[0, 1, 2, 3, 4].map((i) => { const u = fract(t * rate(0.5) + i / 5); return <Sph key={i} rad={0.06 * (1 - u) + 0.02} p={[TH[0] + 1.2 + (rnd(i) - 0.5) * 0.9, 0.1 + u * 0.9, SEAZ - 1.7 + (rnd(i + 4) - 0.5) * 0.6]} c={ORANGE} o={{ opacity: q(0.8 * (1 - u)), depthWrite: false, emissive: ORANGE, ei: 0.6 }} cast={false} />; })}
+    {[0, 1, 2, 3, 4].map((i) => { const u = fract(t * rate(0.5) + i / 5); return <Sph key={i} rad={0.09 * (1 - u) + 0.03} sc={[1, 1.8, 1]} p={[TH[0] + 1.2 + (rnd(i) - 0.5) * 0.9 + 0.08 * Math.sin(t * 7 + i), 0.1 + u * 0.9, SEAZ - 1.7 + (rnd(i + 4) - 0.5) * 0.6]} c="#ffffff" o={{ opacity: q(0.45 * (1 - u)), depthWrite: false }} cast={false} />; })}
     {Array.from({ length: 26 }, (_, i) => {
       const x = lerp(-14, 18, rnd(i * 3 + 1)), z = lerp(SEAZ - 1, SEAZ - 22, rnd(i * 3 + 2)), u = fract(t * rate(0.25) + rnd(i));
       return <Box key={i} s={[0.7 + rnd(i) * 0.6, 0.02, 0.08]} p={[x + u * 0.6, 0.02, z]} c="#cfe8ff" o={{ opacity: q(0.5 * Math.sin(u * PI)), depthWrite: false }} cast={false} />;
