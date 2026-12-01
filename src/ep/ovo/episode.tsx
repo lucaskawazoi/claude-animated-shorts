@@ -64,7 +64,7 @@ const Carimbo: React.FC<{ t: number }> = ({ t }) => {
 
 /** «Zz» da galinha dormindo, no plano do galinheiro à noite */
 const Zz: React.FC<{ t: number }> = ({ t }) => {
-  const hook = t < T.naoOsso || t >= T.amanha, k = hook ? (t < T.naoOsso ? win(t, -1, T.seuOvo - 0.3, 0.25) : 1) : win(t, T.noite + 0.2, T.empresta, 0.2); if (k <= 0) return null; // some antes da câmera ir ao ovo (o «Zz» fica no lugar da tela)
+  const hook = t < T.naoOsso || t >= T.amanha, k = hook ? (t < T.naoOsso ? win(t, -1, T.seuOvo - 0.3, 0.25) : sstep(prog(t, T.end - 0.95, T.end - 0.3))) : win(t, T.noite + 0.2, T.empresta, 0.2); if (k <= 0) return null; // na volta, só quando a câmera já chegou (antes, boiava longe do bico) // some antes da câmera ir ao ovo (o «Zz» fica no lugar da tela)
   const [X, Y] = hook ? [860, 600] : [610, 640]; // cabeça da galinha no gancho (tmp/col/ovocam.py) e no plano da noite
   return (
     <>
@@ -81,10 +81,10 @@ const hud: HudData = {
   pills: [
     { a: T.dia + 0.25, b: T.vinte - 0.05, label: "RELÓGIO DO OVO", value: (t) => `${Math.min(25, Math.round(hoursAt(t)))} h`, y: 170, hi: true, tone: "dark" },
     { a: T.vinte, b: T.noite - 0.1, label: "CASCA:", value: () => "20 h DE ~25", y: 170, hi: true, tone: "gold" },
-    { a: T.terco, b: T.manha - 0.1, label: "⅓ DO CÁLCIO:", value: () => "DO OSSO", y: 220, hi: true, tone: "gold" },
+    { a: T.terco, b: T.manha - 0.1, label: "1/3 DO CÁLCIO:", value: () => "DO OSSO", y: 220, hi: true, tone: "gold" },
     { a: T.decimo, b: T.cor - 0.1, label: "1 CASCA ≈", value: () => "1/10 DO CÁLCIO DELA", y: 220, hi: true, tone: "red" },
     { a: T.igual, b: T.terco2 - 0.05, label: "POR DENTRO:", value: () => "IGUAIS", y: 220, hi: true, tone: "green" },
-    { a: T.terco2 + 0.15, b: T.amanha - 0.1, label: "~⅓", value: () => "ERA OSSO", y: 220, hi: true, tone: "gold" },
+    { a: T.terco2 + 0.15, b: T.amanha - 0.1, label: "~1/3", value: () => "ERA OSSO", y: 220, hi: true, tone: "gold" },
   ],
   titles: [{ a: -0.4, text: "UM OSSO PARA A CASCA", size: 84, len: T.naoOsso - 0.1 + 0.4 }, { a: T.end - 0.75, text: "UM OSSO PARA A CASCA", size: 84, len: 3 }], // o gancho escrito (quem vê sem som); o último quadro devolve o primeiro
   alerts: [],

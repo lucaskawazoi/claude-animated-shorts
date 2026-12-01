@@ -64,17 +64,18 @@ const Grains: React.FC<{ path: THREE.CatmullRomCurve3; t: number; n: number; v: 
 };
 
 /** um osso: casca branca (o que segura) e, dentro do oco, grãos dourados (a reserva) até a altura `fill` */
-const Bone: React.FC<{ a: V3; b: V3; k: number; glow: number; fillK: number }> = ({ a, b, k, glow, fillK }) => {
-  const n = 12, outer = tr(k * 0.42); // parede bem transparente: através dela os grãos lêem dourados (a 0,85 ficavam verde-oliva)
+/** res (0..1): em «um osso de reserva» a parede some quase toda e a reserva acende e cresce (antes, a parede cinza deixava os grãos oliva) */
+const Bone: React.FC<{ a: V3; b: V3; k: number; glow: number; fillK: number; res: number }> = ({ a, b, k, glow, fillK, res }) => {
+  const n = 12, outer = tr(k * (glow > 0 ? lerp(0.5, 0.14, res) : 0.42)); // parede transparente: através dela os grãos lêem dourados
   return (
     <>
-      <Pipe a={a} b={b} rad={0.1} c={glow > 0 ? "#8f8c86" : BONE} o={outer} cast={false} />
+      <Pipe a={a} b={b} rad={0.1} c={glow > 0 ? "#c9c2b4" : BONE} o={outer} cast={false} />
       <Sph rad={0.12} p={a} c={BONE} o={tr(k * 0.6)} cast={false} />
       <Sph rad={0.12} p={b} c={BONE} o={tr(k * 0.6)} cast={false} />
       {Array.from({ length: n }, (_, i) => {
         if (i / n > fillK) return null;
         const u = (i + 0.5) / n, w = [(i * 37) % 5, (i * 11) % 7].map((x) => (x / 6 - 0.4) * 0.07);
-        return <Sph key={i} rad={0.034} ws={6} hs={4} p={[lerp(a[0], b[0], u) + w[0], lerp(a[1], b[1], u) + w[1], lerp(a[2], b[2], u) + 0.01]} c={GOLD} o={{ emissive: GOLD, ei: q(0.75 + 0.6 * glow, 10), ...tr(k) }} cast={false} />;
+        return <Sph key={i} rad={0.034 * (1 + 0.3 * res)} ws={6} hs={4} p={[lerp(a[0], b[0], u) + w[0], lerp(a[1], b[1], u) + w[1], lerp(a[2], b[2], u) + 0.01]} c={GOLD} o={{ emissive: GOLD, ei: q(0.55 + 0.35 * glow + 0.25 * res, 10), ...tr(k) }} cast={false} />; // brilho moderado: forte demais o dourado estourava para verde-limão
       })}
     </>
   );
@@ -97,7 +98,7 @@ const Egg: React.FC<{ p: V3; specks: number; brown: number; k?: number }> = ({ p
   );
 };
 
-const Hen: React.FC<{ t: number; p: V3; stand: number; sleep: boolean; xr: number; peck: number; flow: number; refill: number; glow: number }> = ({ t, p, stand, sleep, xr, peck, flow, refill, glow }) => {
+const Hen: React.FC<{ t: number; p: V3; stand: number; sleep: boolean; xr: number; peck: number; flow: number; refill: number; glow: number; res: number }> = ({ t, p, stand, sleep, xr, peck, flow, refill, glow, res }) => {
   // no raio-x as penas clareiam e quase somem: o que conta é o que está dentro
   const B = lerp(0.85, 1.45, stand), deep = inW(t, T.cor - 0.05, T.quebra) ? 0.3 : 1; // no close do ovo, as penas quase somem
   const RX = mix(RED, "#f3c9ab", 0.55 * xr), feather = xr > 0 ? tr((1 - 0.6 * xr) * deep) : {}, wing = xr > 0 ? tr((1 - 0.72 * xr) * deep) : {}; // a silhueta continua de galinha
@@ -126,8 +127,8 @@ const Hen: React.FC<{ t: number; p: V3; stand: number; sleep: boolean; xr: numbe
             {[0, 1, 2, 3, 4].map((i) => <Sph key={i} rad={0.05 + 0.015 * i} p={[0.52 + 0.06 * Math.cos(i * 1.7), 0.32 + 0.06 * Math.sin(i * 2.3), -0.22]} c="#e8862a" o={tr(xr)} cast={false} />)}
             <Egg p={EGG} specks={specksAt(t)} brown={brownK(t)} k={xr} />
             <mesh geometry={guts} material={mat("#e07f86", tr(0.6 * xr))} />
-            <Bone a={HIP} b={KNEE} k={xr} glow={glow} fillK={fk} />
-            <Bone a={KNEE} b={HOCK} k={xr} glow={glow} fillK={fk} />
+            <Bone a={HIP} b={KNEE} k={xr} glow={glow} fillK={fk} res={res} />
+            <Bone a={KNEE} b={HOCK} k={xr} glow={glow} fillK={fk} res={res} />
             <Grains path={FROM_BONE} t={t} n={6} v={0.45} c={GOLD} k={flow * xr} seed={0.1} r={0.042} />
             <Grains path={FROM_GUT} t={t} n={12} v={0.45} c={CAL} k={flow * xr} seed={0.37} />
             <Grains path={REFILL} t={t} n={14} v={0.4} c={CAL} c2={GOLD} k={refill * xr} seed={0.2} r={0.034} />
@@ -270,11 +271,12 @@ export const World: React.FC<{ t: number }> = ({ t }) => {
   // a galinha: no poleiro dormindo (noite) ou no comedouro bicando (manhã); fluxo do cálcio no começo, no «empresta» e no laço do fim
   const flow = inW(t, 0, T.dia) || inW(t, T.empresta, T.manha) || inW(t, T.amanha, T.end + 1) ? 1 : 0;
   const glow = inW(t, T.naoOsso, T.dia) || inW(t, T.empresta, T.manha) ? 1 : 0;
+  const res = inW(t, T.naoOsso, T.dia) ? ease(t, T.reserva, T.reservaFim) : inW(t, T.empresta, T.manha) ? 0.6 : 0; // «osso de reserva»: a parede some e a reserva acende
   const henP: V3 = day ? STANDING : PERCHED;
   return (
     <>
       <Coop t={t} />
-      <Hen t={t} p={henP} stand={day ? 1 : 0} sleep={sleep} xr={xray(t)} peck={day ? 1 : 0} flow={flow} refill={day ? ease(t, T.manha + 0.3, T.manha + 0.6) : 0} glow={glow} />
+      <Hen t={t} p={henP} stand={day ? 1 : 0} sleep={sleep} xr={xray(t)} peck={day ? 1 : 0} flow={flow} refill={day ? ease(t, T.manha + 0.3, T.manha + 0.6) : 0} glow={glow} res={res} />
       <Blocks t={t} />
       <Belt t={t} />
       <Table t={t} />
