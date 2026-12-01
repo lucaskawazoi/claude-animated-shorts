@@ -5,11 +5,11 @@ import { CamState } from "../../toy/cam";
 import type { Episode } from "../../toy/episode";
 import React from "react";
 import { FONT, HudData, pop, stroke, win } from "../../toy/hud";
-import { V3, lerp, sstep } from "../../toy/kit";
+import { V3, lerp, prog, sstep } from "../../toy/kit";
 import type { WorkerState } from "../../toy/story";
 import { COSTUMES } from "../../toy/worker";
 import { CUTS, SFX, T } from "./cues";
-import { BELT, TABLE, World, hoursAt, isDay } from "./world";
+import { BELT, EGG_W, TABLE, World, hoursAt, isDay } from "./world";
 
 // [t0, pos0, look0, pos1, look1, fov0, fov1, nome]
 type R = [number, V3, V3, V3, V3, number, number, string];
@@ -20,12 +20,12 @@ const ROWS: R[] = [
   [T.naoOsso, [1.0, 2.3, 3.2], [0.15, 1.65, 0.35], [0.95, 2.25, 3.0], [0.15, 1.65, 0.35], 40, 39, "a perna: o osso de fora cinza, os grãos dourados no oco acesos"],
   [T.dia, [BX + 0.3, 3.8, 10.0], [BX + 0.3, 3.55, 0], [BX + 0.3, 3.75, 9.6], [BX + 0.3, 3.55, 0], 50, 50, "a esteira: o ovo passa depressa e para na casca; a barra do tempo"],
   [T.noite, [3.2, 3.3, 9.6], [0.6, 2.3, 0], [3.0, 3.25, 9.2], [0.6, 2.3, 0], 48, 47, "o galinheiro à noite: lua, a galinha dormindo, o comedouro"],
-  [T.empresta, [1.3, 2.6, 5.2], [-0.05, 2.05, 0], [1.2, 2.55, 4.9], [-0.05, 2.05, 0], 42, 41, "dois caminhos de grãos até o ovo: um do osso, dois da barriga"],
+  [T.empresta, [0.9, 2.49, 3.8], [-0.1, 2.12, 0.02], [0.82, 2.45, 3.55], [-0.1, 2.12, 0.02], 42, 41, "dois caminhos de grãos até o ovo: um do osso, dois da barriga"],
   [T.manha, [3.9, 2.6, 7.4], [1.6, 1.5, 1.4], [3.75, 2.55, 7.0], [1.6, 1.5, 1.4], 46, 45, "manhã: a galinha bica a ração, os grãos voltam para o osso"],
-  [T.muito, [-0.95, 3.05, 9.6], [-0.95, 2.3, 0.4], [-0.9, 3.0, 9.2], [-0.9, 2.3, 0.4], 46, 45, "dez blocos = o cálcio do corpo; um igual ao lado vira a casca"],
-  [T.cor, [-1.5, 2.6, 2.7], [-0.48, 2.03, -0.26], [-1.4, 2.55, 2.5], [-0.48, 2.03, -0.26], 34, 33, "o ovo lá dentro: a última camada cresce marrom"],
+  [T.muito, [-0.95, 3.05, 9.6], [-0.95, 2.3, 0.4], [-0.9, 3.0, 9.2], [-0.9, 2.3, 0.4], 50, 49, "dez blocos = o cálcio do corpo; um igual ao lado vira a casca"],
+  [T.cor, [-1.69, 2.88, 2.6], [-0.67, 2.31, -0.36], [-1.59, 2.83, 2.4], [-0.67, 2.31, -0.36], 34, 33, "o ovo lá dentro: a última camada cresce marrom"],
   [T.quebra, [TX, 2.9, 6.0], [TX, 1.45, 0], [TX, 2.85, 5.6], [TX, 1.45, 0], 42, 42, "a mesa: o vermelho e o branco quebrados, iguais por dentro"],
-  [T.terco2, [TX - 0.5, 2.45, 1.7], [TX - 0.75, 1.45, -0.25], [TX - 0.5, 2.4, 1.55], [TX - 0.75, 1.45, -0.25], 34, 33, "close na casca vermelha quebrada: um grão em cada três acende dourado"],
+  [T.terco2, [TX - 0.5, 2.6, 1.75], [TX - 0.75, 1.68, -0.25], [TX - 0.5, 2.55, 1.6], [TX - 0.75, 1.68, -0.25], 34, 33, "close na casca vermelha quebrada: um grão em cada três acende dourado"],
   [T.amanha, [3.0, 3.1, 8.4], [0.6, 2.2, 0], HOOK[0], HOOK[1], 50, 44, "volta ao galinheiro e chega no primeiro quadro"],
 ];
 const linCam = (i: number) => (t: number): CamState => {
@@ -34,7 +34,13 @@ const linCam = (i: number) => (t: number): CamState => {
   const Lr = (a: V3, b: V3): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
   return { pos: Lr(r[1], r[3]), look: Lr(r[2], r[4]), fov: lerp(r[5], r[6], u), roll: 0 };
 };
-const SHOTS: Shot[] = ROWS.map((r, i): Shot => ({ name: r[7], t0: r[0], keys: [], fn: linCam(i) }));
+/** gancho: parado no 1º quadro e, em «seu ovo», a câmera vai até o ovo (metade do caminho, olhando para ele) */
+const hookCam = (t: number): CamState => {
+  const u = sstep(prog(t, T.seuOvo - 0.35, T.naoOsso)), P1: V3 = [0, 1, 2].map((j) => EGG_W[j] + (HOOK[0][j] - EGG_W[j]) * 0.5) as V3;
+  const L = (a: V3, b: V3): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+  return { pos: L(HOOK[0], P1), look: L(HOOK[1], EGG_W), fov: lerp(44, 40, u), roll: 0 };
+};
+const SHOTS: Shot[] = ROWS.map((r, i): Shot => ({ name: r[7], t0: r[0], keys: [], fn: i === 0 ? hookCam : linCam(i) }));
 const DYN = [0, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0]; // sem tremor na 1ª e na última janela: o último quadro é o primeiro
 
 const WORKER: [number, WorkerState][] = [[0, { p: [0, 0, 80], yaw: 0, pose: "idle", scale: 1 }]]; // ninguém em cena
@@ -58,12 +64,12 @@ const Carimbo: React.FC<{ t: number }> = ({ t }) => {
 
 /** «Zz» da galinha dormindo, no plano do galinheiro à noite */
 const Zz: React.FC<{ t: number }> = ({ t }) => {
-  const hook = t < T.naoOsso || t >= T.amanha, k = hook ? (t < T.naoOsso ? win(t, -1, T.naoOsso, 0.1) : 1) : win(t, T.noite + 0.2, T.empresta, 0.2); if (k <= 0) return null;
+  const hook = t < T.naoOsso || t >= T.amanha, k = hook ? (t < T.naoOsso ? win(t, -1, T.seuOvo - 0.3, 0.25) : 1) : win(t, T.noite + 0.2, T.empresta, 0.2); if (k <= 0) return null; // some antes da câmera ir ao ovo (o «Zz» fica no lugar da tela)
   const [X, Y] = hook ? [860, 600] : [610, 640]; // cabeça da galinha no gancho (tmp/col/ovocam.py) e no plano da noite
   return (
     <>
       {[0, 1, 2].map((i) => {
-        const u = ((t - T.noite) * 0.6 + i / 3) % 1;
+        const r = Math.round(0.6 * T.end) / T.end, x = t * r + i / 3, u = x - Math.floor(x); // voltas inteiras no vídeo (o último quadro casa com o 1º) e sem fase negativa
         return <span key={i} style={{ position: "absolute", left: X + 60 * u + i * 6, top: Y - 220 * u, fontFamily: FONT, fontSize: 70 + 30 * u, color: "#ffffff", opacity: k * (1 - u), ...stroke(8, "#1a1a2a") }}>z</span>;
       })}
     </>

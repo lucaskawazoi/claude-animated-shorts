@@ -16,7 +16,7 @@ const CY = Math.cos(YAW), SY = Math.sin(YAW);
 export const henW = (l: V3, base: V3): V3 => [l[0] * CY + l[2] * SY + base[0], l[1] + base[1], -l[0] * SY + l[2] * CY + base[2]];
 export const PERCHED: V3 = [0, PERCH_Y, 0], STANDING: V3 = [0.9, 0, 1.2];
 export const FEEDER: V3 = henW([1.95, 0, 0], STANDING); // na altura do bico quando ela se curva
-const RED = "#b4532a", RED_D = "#8a3a19", TAIL = "#4a2412", COMB = "#e0302a", BEAK = "#f2b636", BONE = "#f3efe4", GOLD = "#ffc93a";
+const RED = "#b4532a", RED_D = "#8a3a19", TAIL = "#4a2412", COMB = "#e0302a", BEAK = "#f2b636", BONE = "#ddd0b6", GOLD = "#ffc93a";
 const PINK = "#ef8fa5", CAL = "#ffffff", BROWN = "#b8743f", INNER = "#f2e8da", WOOD = "#9a6838", WOOD_D = "#6e4826", STRAW = "#e2c071";
 const q = (x: number, n = 20) => Math.round(x * n) / n; // ponytail: opacidade/cor em degraus para o cache de materiais não crescer
 const inW = (t: number, a: number, b: number) => t >= a && t < b;
@@ -37,7 +37,9 @@ const brownK = (t: number) => (t >= T.amanha ? 0 : ease(t, T.cor + 0.3, T.cor + 
 
 // ---------------- coordenadas do corpo (em relação ao centro do corpo da galinha) ----------------
 const HIP: V3 = [0.05, -0.22, 0.32], KNEE: V3 = [0.5, -0.58, 0.32], HOCK: V3 = [0.15, -0.84, 0.32];
-const EGG: V3 = [-0.6, 0.02, 0]; // o ovo na parte da casca (acima do quadril: na tela não encosta no osso)
+const EGG: V3 = [-0.82, 0.3, 0]; // o ovo na parte da casca, alto e para trás: na tela fica ~220 px do quadril (colado nele, parecia a cabeça do fêmur)
+/** o ovo no mundo (galinha no poleiro, dormindo): alvo da câmera no «seu ovo» e no close da cor */
+export const EGG_W: V3 = henW([EGG[0], 0.85 + EGG[1], EGG[2]], PERCHED);
 const GUT: V3 = [0.42, -0.08, -0.1];
 const curve = (pts: V3[]) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
 const FROM_BONE = curve([[0.28, -0.4, 0.32], [0.12, -0.26, 0.48], [-0.28, -0.1, 0.34], EGG]); // pela frente do quadril (não some atrás da junta)
@@ -45,7 +47,7 @@ const FROM_GUT = curve([GUT, [0.12, 0.02, -0.06], [-0.28, -0.04, -0.02], EGG]);
 const REFILL = curve([[0.95, 0.42, 0], [0.62, 0.12, -0.05], GUT, [0.42, -0.32, 0.22], [0.28, -0.4, 0.32]]);
 /** a barriga: um tubinho enrolado em volta de GUT (não pode parecer um ovo) */
 const GUTS = curve(Array.from({ length: 13 }, (_, i): V3 => { const a = (i / 12) * 4 * Math.PI; return [GUT[0] + 0.13 * Math.cos(a), GUT[1] + 0.07 * Math.sin(a * 0.5) - 0.02 * i / 12, GUT[2] + 0.13 * Math.sin(a)]; }));
-const TUBE = curve([[0.48, 0.3, -0.18], [0.12, 0.36, -0.12], [-0.28, 0.2, -0.06], EGG, [-1.02, -0.32, 0]]);
+const TUBE = curve([[0.48, 0.3, -0.18], [0.12, 0.36, -0.12], [-0.28, 0.3, -0.06], EGG, [-1.18, 0.02, 0]]); // a saída vai para trás (descendo, parecia o cabo de um cogumelo)
 
 /** grãos andando por um caminho: n grãos, velocidade v, cor c */
 const Grains: React.FC<{ path: THREE.CatmullRomCurve3; t: number; n: number; v: number; c: string; k: number; seed: number; r?: number; c2?: string }> = ({ path, t, n, v, c, k, seed, r = 0.03, c2 }) => {
@@ -53,7 +55,7 @@ const Grains: React.FC<{ path: THREE.CatmullRomCurve3; t: number; n: number; v: 
   return (
     <>
       {Array.from({ length: n }, (_, i) => {
-        const u = fract(t * v + i / n + seed), p = path.getPoint(u), s = r * Math.min(1, u * 8, (1 - u) * 8);
+        const vv = Math.round(v * T.end) / T.end, u = fract(t * vv + i / n + seed), p = path.getPoint(u), s = r * Math.min(1, u * 8, (1 - u) * 8); // voltas inteiras no vídeo: o último quadro casa com o 1º
         const cc = c2 && u > 0.8 ? c2 : c;
         return <Sph key={i} rad={Math.max(0.004, s)} ws={6} hs={4} p={[p.x, p.y, p.z]} c={cc} o={{ emissive: cc, ei: 0.7, ...tr(k) }} cast={false} />;
       })}
@@ -63,33 +65,37 @@ const Grains: React.FC<{ path: THREE.CatmullRomCurve3; t: number; n: number; v: 
 
 /** um osso: casca branca (o que segura) e, dentro do oco, grãos dourados (a reserva) até a altura `fill` */
 const Bone: React.FC<{ a: V3; b: V3; k: number; glow: number; fillK: number }> = ({ a, b, k, glow, fillK }) => {
-  const n = 12, outer = tr(k * (glow > 0 ? 0.5 : 0.85));
+  const n = 12, outer = tr(k * 0.42); // parede bem transparente: através dela os grãos lêem dourados (a 0,85 ficavam verde-oliva)
   return (
     <>
       <Pipe a={a} b={b} rad={0.1} c={glow > 0 ? "#8f8c86" : BONE} o={outer} cast={false} />
-      <Sph rad={0.12} p={a} c={BONE} o={tr(k * 0.85)} cast={false} />
-      <Sph rad={0.12} p={b} c={BONE} o={tr(k * 0.85)} cast={false} />
+      <Sph rad={0.12} p={a} c={BONE} o={tr(k * 0.6)} cast={false} />
+      <Sph rad={0.12} p={b} c={BONE} o={tr(k * 0.6)} cast={false} />
       {Array.from({ length: n }, (_, i) => {
         if (i / n > fillK) return null;
         const u = (i + 0.5) / n, w = [(i * 37) % 5, (i * 11) % 7].map((x) => (x / 6 - 0.4) * 0.07);
-        return <Sph key={i} rad={0.034} ws={6} hs={4} p={[lerp(a[0], b[0], u) + w[0], lerp(a[1], b[1], u) + w[1], lerp(a[2], b[2], u) + 0.01]} c={GOLD} o={{ emissive: GOLD, ei: q(0.45 + 0.75 * glow, 10), ...tr(k) }} cast={false} />;
+        return <Sph key={i} rad={0.034} ws={6} hs={4} p={[lerp(a[0], b[0], u) + w[0], lerp(a[1], b[1], u) + w[1], lerp(a[2], b[2], u) + 0.01]} c={GOLD} o={{ emissive: GOLD, ei: q(0.75 + 0.6 * glow, 10), ...tr(k) }} cast={false} />;
       })}
     </>
   );
 };
 
-/** o ovo deitado (ponta larga para trás): casca branca, grãos grudados nela (um em cada três dourado), e a última camada,
- *  marrom, crescendo por fora */
-const Egg: React.FC<{ p: V3; specks: number; brown: number; k?: number }> = ({ p, specks, brown, k = 1 }) => (
-  <G p={p}>
-    <Sph rad={0.23} ws={20} hs={14} sc={[1.3, 1, 1]} c={CAL} o={tr(k, { rough: 0.6, emissive: "#ffffff", ei: 0.15 })} cast={false} />
-    {Array.from({ length: specks }, (_, i) => {
-      const th = i * 2.4, ph = 0.5 + (((i * 7) % 10) / 10) * 2.1, r = 0.236;
-      return <Sph key={i} rad={0.026} ws={6} hs={4} p={[r * 1.3 * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)]} c={i % 3 === 0 ? GOLD : CAL} o={{ emissive: i % 3 === 0 ? GOLD : "#ffffff", ei: 0.6, ...tr(k * (1 - brown)) }} cast={false} />;
-    })}
-    {brown > 0 ? <Sph rad={0.232 + 0.012 * brown} ws={20} hs={14} sc={[1.3, 1, 1]} c={BROWN} o={tr(k * brown, { rough: 0.6 })} cast={false} /> : null}
-  </G>
-);
+/** o ovo deitado (ponta larga para trás): forma de ovo de verdade (torno, uma ponta mais larga), branco vivo (o osso é bege),
+ *  grãos grudados na casca (um em cada três dourado) e a última camada, marrom, crescendo por fora */
+const EA = 0.31, EB = 0.22, eggR = (th: number) => EB * Math.sin(th) * (1 + 0.16 * Math.cos(th)); // eixo y do torno: y = -EA·cos(th)
+const Egg: React.FC<{ p: V3; specks: number; brown: number; k?: number }> = ({ p, specks, brown, k = 1 }) => {
+  const geo = useMemo(() => new THREE.LatheGeometry(Array.from({ length: 25 }, (_, i) => { const th = (PI * i) / 24; return new THREE.Vector2(Math.max(0.0001, eggR(th)), -EA * Math.cos(th)); }), 28), []);
+  return (
+    <G p={p} r={[0, 0, -PI / 2]}>
+      <mesh geometry={geo} material={mat(CAL, tr(k, { rough: 0.5, emissive: "#ffffff", ei: 0.3 }))} />
+      {Array.from({ length: specks }, (_, i) => {
+        const th = 0.5 + (((i * 7) % 10) / 10) * 2.1, ang = i * 2.4, rr = eggR(th) + 0.006;
+        return <Sph key={i} rad={0.026} ws={6} hs={4} p={[rr * Math.cos(ang), -EA * Math.cos(th), rr * Math.sin(ang)]} c={i % 3 === 0 ? GOLD : CAL} o={{ emissive: i % 3 === 0 ? GOLD : "#ffffff", ei: 0.6, ...tr(k * (1 - brown)) }} cast={false} />;
+      })}
+      {brown > 0 ? <mesh geometry={geo} scale={1 + 0.05 * brown} material={mat(BROWN, tr(k * brown, { rough: 0.6 }))} /> : null}
+    </G>
+  );
+};
 
 const Hen: React.FC<{ t: number; p: V3; stand: number; sleep: boolean; xr: number; peck: number; flow: number; refill: number; glow: number }> = ({ t, p, stand, sleep, xr, peck, flow, refill, glow }) => {
   // no raio-x as penas clareiam e quase somem: o que conta é o que está dentro
@@ -117,7 +123,7 @@ const Hen: React.FC<{ t: number; p: V3; stand: number; sleep: boolean; xr: numbe
           <>
             {/* o tubo do ovo, a gema esperando no começo e o ovo na parte da casca */}
             <mesh geometry={tube} material={mat(PINK, tr(0.55 * xr))} />
-            {[0, 1, 2, 3, 4].map((i) => <Sph key={i} rad={0.05 + 0.015 * i} p={[0.52 + 0.06 * Math.cos(i * 1.7), 0.32 + 0.06 * Math.sin(i * 2.3), -0.22]} c="#ffcf3a" o={tr(xr)} cast={false} />)}
+            {[0, 1, 2, 3, 4].map((i) => <Sph key={i} rad={0.05 + 0.015 * i} p={[0.52 + 0.06 * Math.cos(i * 1.7), 0.32 + 0.06 * Math.sin(i * 2.3), -0.22]} c="#e8862a" o={tr(xr)} cast={false} />)}
             <Egg p={EGG} specks={specksAt(t)} brown={brownK(t)} k={xr} />
             <mesh geometry={guts} material={mat("#e07f86", tr(0.6 * xr))} />
             <Bone a={HIP} b={KNEE} k={xr} glow={glow} fillK={fk} />
