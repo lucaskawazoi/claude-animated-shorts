@@ -31,12 +31,16 @@ const along = (p: Path, u: number): V3 => {
   return p[0];
 };
 /** cano de vidro por uma lista de pontos, com cotovelos */
-const Tube: React.FC<{ p: Path; rad: number; c: string; op?: number }> = ({ p, rad, c, op = 0.32 }) => (
-  <>
-    {p.slice(1).map((b, i) => <Pipe key={i} a={p[i]} b={b} rad={rad} c={c} o={{ ...GLASS, opacity: op }} cast={false} />)}
-    {p.slice(1, -1).map((a, i) => <Sph key={i} rad={rad} p={a} c={c} o={{ ...GLASS, opacity: op }} cast={false} />)}
-  </>
-);
+/** lit (0..1): o circuito inteiro acende e engrossa (em «são três águas», um por vez) */
+const Tube: React.FC<{ p: Path; rad: number; c: string; op?: number; lit?: number }> = ({ p, rad, c, op = 0.32, lit = 0 }) => {
+  const o = { ...GLASS, opacity: q(lerp(op, 0.8, lit)), emissive: c, ei: q(0.9 * lit) }, r = rad * (1 + 0.6 * lit);
+  return (
+    <>
+      {p.slice(1).map((b, i) => <Pipe key={i} a={p[i]} b={b} rad={r} c={c} o={o} cast={false} />)}
+      {p.slice(1, -1).map((a, i) => <Sph key={i} rad={r} p={a} c={c} o={o} cast={false} />)}
+    </>
+  );
+};
 /** bolinhas correndo num caminho fechado ou aberto; cor por posição (para a água que vira vapor) */
 const Beads: React.FC<{ p: Path; n: number; r: number; t: number; speed: number; rad: number; col: (u: number) => string; k?: number; size?: (u: number) => number }> = ({ p, n, r, t, speed, rad, col, k = 1, size }) => {
   if (k <= 0) return null;
@@ -87,7 +91,7 @@ const fracAt = (p: Path, i: number) => { const L = p.slice(1).map((b, k) => Math
 // fração do caminho 2 em que a água vira vapor (no meio do gerador) e volta a ser água (no fundo do condensador)
 const P2_BOIL = fracAt(P2, FEED.length + 1), P2_COND = fracAt(P2, FEED.length + INSG.length - 1 + STEAMP.length - 1 + 3);
 // caminho 3 (o mar): entra pela tomada, passa pelos tubos frios do condensador, volta ao mar mais morno
-const P3: Path = [[TH[0] - 1.6, 0.05, SEAZ - 1.2], [TH[0] - 1.6, 0.25, TH[2] - 0.2], [TH[0] - 1.1, 0.45, TH[2] - 0.05], [TH[0] + 0.1, 0.45, TH[2] - 0.05], [TH[0] + 0.6, 0.25, TH[2] - 0.2], [TH[0] + 1.2, 0.25, SEAZ + 0.4], [TH[0] + 1.2, 0.05, SEAZ - 1.6]];
+const P3: Path = [[TH[0] - 1.6, 0.1, SEAZ - 1.2], [TH[0] - 1.6, 0.25, TH[2] - 0.2], [TH[0] - 1.1, 0.45, TH[2] - 0.05], [TH[0] + 0.1, 0.45, TH[2] - 0.05], [TH[0] + 0.6, 0.25, TH[2] - 0.2], [TH[0] + 1.2, 0.25, SEAZ + 0.4], [TH[0] + 1.2, 0.1, SEAZ - 1.6]];
 
 /** o quanto cada água aparece acesa (para «são três águas»: uma por vez) e o vapor existindo (só depois de «ferve») */
 export const glow = (t: number) => ({
@@ -116,9 +120,9 @@ const Dome: React.FC<{ t: number }> = ({ t }) => (
     {/* a bomba do caminho 1 */}
     <Box s={[0.26, 0.2, 0.26]} p={PUMP} c={STEEL_D} />
     <Cyl rt={0.09} h={0.22} p={[PUMP[0], PUMP[1] + 0.2, PUMP[2]]} c="#3b6fb8" />
-    <Tube p={HOT} rad={0.075} c={ORANGE} />
-    <Tube p={COLD} rad={0.065} c={ORANGE} />
-    <Beads p={P1} n={44} r={0} t={t} speed={0.24} rad={0.038} col={() => ORANGE} />
+    <Tube p={HOT} rad={0.075} c={ORANGE} lit={glow(t).w1} />
+    <Tube p={COLD} rad={0.065} c={ORANGE} lit={glow(t).w1} />
+    <Beads p={P1} n={44} r={0} t={t} speed={0.24} rad={0.038} col={() => ORANGE} k={1 + 0.7 * glow(t).w1} />
   </G>
 );
 
@@ -177,7 +181,8 @@ const TurbineHall: React.FC<{ t: number }> = ({ t }) => {
   return (
     <G p={TH}>
       <Box s={[4.4, 0.14, 2.8]} p={[0, 0.07, 0]} c={CONC_D} />
-      <Box s={[4.4, 2.2, 0.12]} p={[0, 1.1, -1.4]} c={CONC} />
+      {/* em «são três águas» (entre dois cortes) a parede de trás baixa: o circuito do mar, atrás dela, aparece inteiro */}
+      {(() => { const h = inW(t, T.tres, T.nunca) ? 0.3 : 2.2; return <Box s={[4.4, h, 0.12]} p={[0, h / 2, -1.4]} c={CONC} />; })()}
       <Box s={[0.12, 2.2, 2.8]} p={[-2.2, 1.1, 0]} c={CONC} />
       <Box s={[0.12, 2.2, 2.8]} p={[2.2, 1.1, 0]} c={CONC} />
       {/* a turbina: casco de vidro, eixo e discos de pás girando */}
@@ -203,6 +208,7 @@ const TurbineHall: React.FC<{ t: number }> = ({ t }) => {
       <Box s={[2.0, 0.62, 0.05]} p={[-0.5, 0.45, -0.55]} c={STEEL_D} />
       <Box s={[2.0, 0.62, 1.1]} p={[-0.5, 0.45, 0]} c="#dfe7ee" o={{ opacity: 0.16, depthWrite: false }} cast={false} />
       {[-0.3, -0.15, 0, 0.15, 0.3].map((z) => <Cyl key={z} rt={0.045} h={1.9} p={[-0.5, 0.5, z]} r={[0, 0, PI / 2]} c={SEA_L} o={{ emissive: SEA_L, ei: 0.35 }} cast={false} />)}
+      {[-0.3, -0.15, 0, 0.15, 0.3].flatMap((z, j) => [0, 1, 2].map((i) => <Sph key={`${j}${i}`} rad={0.05} p={[-1.45 + 1.9 * fract(t * rate(0.45) + i / 3 + j * 0.13), 0.5, z]} c={SEA} o={{ emissive: SEA, ei: 0.5 }} cast={false} />))}
       {/* a água que voltou a ser água junta no fundo */}
       <Box s={[1.9, 0.08, 1.0]} p={[-0.5, 0.22, 0]} c={BLUE} o={{ opacity: 0.55, emissive: BLUE, ei: 0.2 }} cast={false} />
       {/* a linha de transmissão saindo do gerador */}
@@ -217,7 +223,7 @@ const Sea: React.FC<{ t: number }> = ({ t }) => (
     <Box s={[80, 0.1, 50]} p={[0, 0.0, SEAZ - 25]} c={SEA} o={{ rough: 0.35 }} />
     {/* a saída: a água 3 volta mais morna e espalha no mar (anéis claros), soltando o calor (tremido transparente que sobe e some; sem cor de nenhuma das três águas, conferente 01/12) */}
     {[0, 1, 2, 3].map((i) => { const u = fract(t * rate(0.35) + i / 4); return <Cyl key={i} rt={0.2 + 1.3 * u} h={0.01} seg={28} p={[TH[0] + 1.2, 0.06 + i * 0.002, SEAZ - 1.7]} c={SEA_L} o={{ opacity: q(0.75 * (1 - u)), depthWrite: false, emissive: SEA_L, ei: 0.3 }} cast={false} />; })}
-    {[0, 1, 2, 3, 4].map((i) => { const u = fract(t * rate(0.5) + i / 5); return <Sph key={i} rad={0.09 * (1 - u) + 0.03} sc={[1, 1.8, 1]} p={[TH[0] + 1.2 + (rnd(i) - 0.5) * 0.9 + 0.08 * Math.sin(t * 7 + i), 0.1 + u * 0.9, SEAZ - 1.7 + (rnd(i + 4) - 0.5) * 0.6]} c="#ffffff" o={{ opacity: q(0.45 * (1 - u)), depthWrite: false }} cast={false} />; })}
+    {[0, 1, 2, 3, 4].map((i) => { const u = fract(t * rate(0.5) + i / 5); return <Box key={i} s={[0.025, 0.4, 0.01]} r={[0, 0, 0.25 * Math.sin(t * 6 + i * 2)]} p={[TH[0] + 1.2 + (rnd(i) - 0.5) * 0.9, 0.25 + u * 0.8, SEAZ - 1.7 + (rnd(i + 4) - 0.5) * 0.6]} c="#ffffff" o={{ opacity: q(0.55 * Math.sin(u * PI)), depthWrite: false }} cast={false} />; })}
     {Array.from({ length: 26 }, (_, i) => {
       const x = lerp(-14, 18, rnd(i * 3 + 1)), z = lerp(SEAZ - 1, SEAZ - 22, rnd(i * 3 + 2)), u = fract(t * rate(0.25) + rnd(i));
       return <Box key={i} s={[0.7 + rnd(i) * 0.6, 0.02, 0.08]} p={[x + u * 0.6, 0.02, z]} c="#cfe8ff" o={{ opacity: q(0.5 * Math.sin(u * PI)), depthWrite: false }} cast={false} />;
@@ -227,7 +233,7 @@ const Sea: React.FC<{ t: number }> = ({ t }) => (
   </>
 );
 
-const GROUND: GroundPal = { base: "#7cc94a", patch: ["#6fbe40", "#8ad457", "#74c246"], blade: "#4fa82e", flowers: ["#ffe14a", "#ffffff"], x: [-30, 30], z: [SEAZ + 0.3, 25], nBlades: 260 };
+const GROUND: GroundPal = { base: "#7cc94a", patch: ["#6fbe40", "#8ad457", "#74c246"], blade: "#4fa82e", flowers: [], x: [-30, 30], z: [SEAZ + 0.3, 25], nBlades: 0 }; // sem capim: as folhas atravessavam o piso do reator
 
 /** água 2 no gerador (0..1) e as bolinhas dela: some no close dos tubinhos (antes de «do lado de fora») e volta fervendo */
 const water2 = (t: number) => (inW(t, T.tubinhos, T.fora + 0.7) ? ease(t, T.fora, T.fora + 0.7) : 1);
@@ -243,15 +249,13 @@ const Plant: React.FC<{ t: number }> = ({ t }) => {
       <Dome t={t} />
       <TurbineHall t={t} />
       <Sea t={t} />
-      <Tube p={FEED} rad={0.06} c={BLUE} />
-      <Tube p={STEAMP} rad={0.09} c="#e9f3ff" op={0.38} />
-      <Tube p={P3} rad={0.08} c={SEA_L} op={0.4} />
-      <Beads p={P2} n={70} r={0.31} t={t} speed={0.13} rad={0.036} col={col2} size={size2} k={boil} />
-      <Beads p={P3} n={30} r={0.7} t={t} speed={0.3} rad={0.04} col={(u) => (u > 0.6 ? SEA_L : SEA)} />
-      {/* «três águas»: um anel de luz em volta de cada uma, uma por vez */}
-      {g.w1 > 0 ? <Sph rad={0.12} p={[VES[0], VY1 + 0.6, VES[2]]} c={ORANGE} o={{ emissive: ORANGE, ei: 1 }} sc={g.w1} cast={false} /> : null}
-      {g.w2 > 0 ? <Sph rad={0.12} p={[SG[0], SGTOP + 0.6, SG[2]]} c={BLUE} o={{ emissive: BLUE, ei: 1 }} sc={g.w2} cast={false} /> : null}
-      {g.w3 > 0 ? <Sph rad={0.12} p={[TH[0] + 1.2, 0.8, SEAZ + 0.4]} c={SEA_L} o={{ emissive: SEA_L, ei: 1 }} sc={g.w3} cast={false} /> : null}
+      <Tube p={FEED} rad={0.06} c={BLUE} lit={g.w2} />
+      <Tube p={STEAMP} rad={0.09} c="#e9f3ff" op={0.38} lit={g.w2} />
+      <Tube p={P3} rad={0.08} c={SEA_L} op={0.4} lit={g.w3} />
+      <Beads p={P2} n={70} r={0.31} t={t} speed={0.13} rad={0.036} col={col2} size={size2} k={boil * (1 + 0.7 * g.w2)} />
+      <Beads p={P3} n={30} r={0.7} t={t} speed={0.3} rad={0.04} col={(u) => (u > 0.6 ? SEA_L : SEA)} k={1 + 0.7 * g.w3} />
+      {/* as bocas do circuito do mar: tomada e saída, acima da água */}
+      {[P3[0], P3[P3.length - 1]].map((a, i) => <Box key={i} s={[0.34, 0.2, 0.34]} p={[a[0], 0.1, a[2]]} c="#2a3a4a" />)}
     </>
   );
 };
@@ -262,25 +266,27 @@ const Mag: React.FC<{ t: number }> = ({ t }) => {
   const on = inW(t, T.apertada - 0.5, T.tubinhos);
   if (!on) return null;
   const sq = ease(t, T.apertada, T.apertada + 0.4); // as setas apertam
-  const ph = fract((t - T.apertada) / 1.1), grow = clamp(ph / 0.55), crush = clamp((ph - 0.55) / 0.2);
+  // em fase com a fala: a bolha nasce logo depois de «nasce» e é esmagada em «some»
+  const ph = fract((t - T.some) / 1.1 + 0.55), grow = clamp(ph / 0.55), crush = clamp((ph - 0.55) / 0.2);
   const br = 0.3 * grow * (1 - crush), bsc: V3 = [1 + 0.6 * crush, 1 - 0.8 * crush, 1 + 0.6 * crush];
   return (
     <G p={MAG}>
       <Box s={[12, 10, 0.2]} p={[0, 2.5, -1.6]} c="#22324a" />
       <Box s={[12, 0.2, 6]} p={[0, 0.02, 1]} c="#2d4160" />{/* acima do gramado (y = 0): no mesmo plano, os dois piscavam */}
-      <Box s={[3.0, 3.6, 1.2]} p={[0, 1.9, 0]} c="#ff9a4a" o={{ opacity: 0.22, depthWrite: false }} cast={false} />
+      <Box s={[3.0, 3.6, 1.2]} p={[0, 1.9, 0]} c="#ff9a4a" o={{ opacity: 0.58, depthWrite: false, emissive: "#ff9a4a", ei: 0.3 }} cast={false} />
+      {Array.from({ length: 14 }, (_, i) => { const u = fract(t * rate(0.35) + i / 14), a = rnd(i) * PI * 2, rr = 0.5 + rnd(i + 5) * 0.7; return <Sph key={i} rad={0.05} p={[Math.cos(a) * rr, 0.2 + u * 3.4, 0.35 + Math.abs(Math.sin(a)) * 0.2]} c={ORANGE} o={{ emissive: ORANGE, ei: 0.5 }} cast={false} />; })}
       <Cyl rt={0.34} h={3.8} p={[0, 1.9, 0]} seg={24} c="#5d6b3a" o={{ emissive: URAN, ei: 0.5 }} />
       {[0.6, 1.2, 1.8, 2.4, 3.0].map((y) => <Cyl key={y} rt={0.36} h={0.05} p={[0, y, 0]} seg={24} c="#4a5530" cast={false} />)}
       {br > 0.004 ? <Sph rad={br} p={[0.2, 1.9, 0.34 + br * 0.7]} sc={bsc} c="#ffffff" o={{ opacity: 0.85 }} cast={false} /> : null}
       {/* setas amarelas apertando de todos os lados */}
-      {[-1, 1].flatMap((sd) => [1.2, 1.9, 2.6].map((y, i) => (
+      {[-1, 1].flatMap((sd) => [1.1, 1.6, 2.1].map((y, i) => (
         <G key={`${sd}${i}`} p={[sd * lerp(1.3, 0.78, sq), y, 0.5]} r={[0, 0, sd > 0 ? PI / 2 : -PI / 2]} sc={0.9}>
           <Box s={[0.1, 0.34, 0.05]} p={[0, 0.17, 0]} c={HI} o={{ emissive: HI, ei: 0.5 }} cast={false} />
           <Cone rad={0.15} h={0.2} p={[0, 0.42, 0]} seg={3} c={HI} o={{ emissive: HI, ei: 0.5 }} cast={false} />
         </G>
       )))}
       {/* a panela de pressão de cozinha, no canto, chiando */}
-      <G p={[0.6, 0.42, 2.2]} sc={0.42}>
+      <G p={[0.5, 2.35, 2.2]} sc={0.34}>{/* no alto à direita: fora da faixa de baixo e dos botões do aplicativo */}
         <Box s={[1.8, 0.1, 1.4]} p={[0, -0.05, 0]} c="#8a6a44" />
         <Cyl rt={0.62} rb={0.58} h={0.75} p={[0, 0.375, 0]} c="#d7dde3" o={{ metal: 0.5, rough: 0.3 }} />
         <Cyl rt={0.5} rb={0.64} h={0.16} p={[0, 0.83, 0]} c="#c3cad1" o={{ metal: 0.5, rough: 0.3 }} />

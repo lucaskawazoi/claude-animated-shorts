@@ -16,6 +16,6 @@ export type Episode = {
   ENV: Env;
   EXPOSURE: number[]; // curva de exposição por 0,25 s (scripts/exposure_fit.py); vazia = 1
   CUTS?: number[]; // cortes secos próprios do episódio (o painel dá um pulo em cada um); omitido = os 7 da régua
-  SFX: [string, number, number][]; // efeito, instante (s), ganho (dB) — lido pela mixagem
+  SFX: [string, number, number, number?][]; // efeito, instante (s), ganho (dB), 1 = não abaixa com a voz — lido pela mixagem
   FREEZE?: [number, number][]; // janelas em que o mundo congela no 1º instante e perde a cor (carimbo); o painel segue
 };

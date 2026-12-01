@@ -20,7 +20,7 @@ const ROWS: R[] = [
   [T.vapor, [TH[0] - 0.2, 2.7, TH[2] + 3.6], [TH[0] - 0.1, 1.2, TH[2]], [TH[0] + 0.2, 2.6, TH[2] + 3.3], [TH[0] + 0.3, 1.2, TH[2]], 46, 45, "a turbina girando no vapor; o gerador"],
   [T.depois, [TH[0] - 1.9, 1.45, TH[2] + 2.4], [TH[0] - 0.5, 0.5, TH[2]], [TH[0] - 1.75, 1.35, TH[2] + 2.2], [TH[0] - 0.5, 0.5, TH[2]], 46, 45, "o condensador: o vapor nos tubos gelados do mar vira água e volta"],
   [T.leva, [6.9, 2.3, -6.4], [4.5, 0.1, -10.1], [6.8, 2.2, -6.6], [4.5, 0.1, -10.1], 46, 45, "a água do mar volta mais morna para a baía"],
-  [T.tres, [2.2, 9.5, 7.8], [1.7, 0.6, -3.6], [2.1, 9.3, 7.6], [1.7, 0.6, -3.6], 50, 50, "a usina inteira de cima: as três águas acendem uma por vez"],
+  [T.tres, [2.0, 7.6, 6.0], [1.8, 0.6, -3.9], [1.95, 7.45, 5.8], [1.8, 0.6, -3.9], 50, 50, "a usina inteira de cima: as três águas acendem uma por vez"],
   [T.nunca, [2.6, 6.2, 4.2], [2.6, 1.2, -4.2], HOOK[0], HOOK[1], 50, 46, "da turbina de volta à cúpula, até o primeiro quadro"],
 ];
 const linCam = (i: number) => (t: number): CamState => {
@@ -39,10 +39,10 @@ const WORKER: [number, WorkerState][] = [[0, { p: [-40, 0, -40], yaw: 0, pose: "
 const temp = (t: number) => (t >= T.end - 0.5 ? "100" : count(t, 0, 1.0, 100, 320));
 const hud: HudData = {
   pills: [
-    { a: -0.4, b: T.apertada - 0.1, label: "ÁGUA:", value: (t) => `${temp(t)} °C`, y: 330, hi: true, tone: "red" },
-    { a: T.end - 0.4, b: T.end + 0.4, label: "ÁGUA:", value: (t) => `${temp(t)} °C`, y: 330, hi: true, tone: "red" },
+    { a: -0.4, b: T.apertada - 0.1, label: "ÁGUA:", value: (t) => `${temp(t)} °C`, y: 620, hi: true, tone: "red" },
+    { a: T.end - 0.4, b: T.end + 0.4, label: "ÁGUA:", value: (t) => `${temp(t)} °C`, y: 620, hi: true, tone: "red" },
     { a: T.cem, b: T.tubinhos - 0.1, label: "PRESSÃO:", value: (t) => `+${count(t, T.cem, T.cem + 0.8, 1, 100)}× A PANELA`, y: 220, hi: true, tone: "gold" },
-    { a: T.misturam, b: T.nunca - 0.1, label: "3 ÁGUAS", value: () => "NÃO SE MISTURAM", y: 220, hi: true, tone: "blue" },
+    { a: T.tres + 0.05, b: T.nunca - 0.1, label: "3 ÁGUAS", value: () => "NÃO SE MISTURAM", y: 220, hi: true, tone: "blue" },
   ],
   titles: [{ a: T.naoFerve - 0.05, text: "E NÃO FERVE.", size: 96, len: T.apertada - T.naoFerve - 0.1 }],
   alerts: [], rewinds: [], crosses: [], stamps: [],

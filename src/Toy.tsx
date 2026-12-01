@@ -25,6 +25,9 @@ const Scene: React.FC<{ t: number; ov?: Props["cam"] }> = ({ t, ov }) => {
     const l = sun.current; if (!l) return;
     // o sol segue o ponto de interesse: sombra nítida só onde a câmera olha
     const f = new THREE.Vector3(c.look[0] * 0.8 + c.pos[0] * 0.2, 0, c.look[2] * 0.8 + c.pos[2] * 0.2);
+    // foco preso à grade de texels do mapa de sombra (56 m / 2048): com a câmera andando, a borda da sombra tremia
+    const Z = new THREE.Vector3(-14, 30, 20).normalize(), X = new THREE.Vector3(0, 1, 0).cross(Z).normalize(), Y = Z.clone().cross(X), tx = 56 / 2048;
+    for (const ax of [X, Y]) { const d = f.dot(ax); f.addScaledVector(ax, Math.round(d / tx) * tx - d); }
     l.position.set(f.x - 14, 30, f.z + 20); l.target.position.copy(f); l.target.updateMatrixWorld();
     const s = l.shadow.camera; s.left = -28; s.right = 28; s.top = 28; s.bottom = -28; s.near = 1; s.far = 100; s.updateProjectionMatrix();
   });
