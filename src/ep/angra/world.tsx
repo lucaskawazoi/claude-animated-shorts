@@ -233,11 +233,13 @@ const Sea: React.FC<{ t: number }> = ({ t }) => (
   </>
 );
 
-const GROUND: GroundPal = { base: "#7cc94a", patch: ["#6fbe40", "#8ad457", "#74c246"], blade: "#4fa82e", flowers: [], x: [-30, 30], z: [SEAZ + 0.3, 25], nBlades: 0 }; // sem capim: as folhas atravessavam o piso do reator
+const GROUND: GroundPal = { base: "#7cc94a", patch: ["#7cc94a"], blade: "#4fa82e", flowers: [], x: [-30, 30], z: [SEAZ + 0.3, 25], nBlades: 0 }; // sem capim (atravessava o piso do reator); manchas da cor da base: as de cor diferente, sobrepostas na mesma altura, piscavam vistas de longe (crítico 2)
 
 /** água 2 no gerador (0..1) e as bolinhas dela: some no close dos tubinhos (antes de «do lado de fora») e volta fervendo */
 const water2 = (t: number) => (inW(t, T.tubinhos, T.fora + 0.7) ? ease(t, T.fora, T.fora + 0.7) : 1);
-const beads2 = (t: number) => (inW(t, T.tubinhos, T.ferve + 0.4) ? ease(t, T.ferve, T.ferve + 0.4) : 1);
+// as bolinhas da 2ª água só correm de «ferve» até «a primeira água»: no gancho (e no fim, que emenda nele) bolha branca
+//   debaixo de «E NÃO FERVE» desmentia a frase (crítico 2)
+const beads2 = (t: number) => (t >= T.primeira ? 1 - ease(t, T.primeira, T.primeira + 0.4) : ease(t, T.ferve, T.ferve + 0.4));
 
 const Plant: React.FC<{ t: number }> = ({ t }) => {
   const g = glow(t), boil = beads2(t);
@@ -273,9 +275,10 @@ const Mag: React.FC<{ t: number }> = ({ t }) => {
     <G p={MAG}>
       <Box s={[12, 10, 0.2]} p={[0, 2.5, -1.6]} c="#22324a" />
       <Box s={[12, 0.2, 6]} p={[0, 0.02, 1]} c="#2d4160" />{/* acima do gramado (y = 0): no mesmo plano, os dois piscavam */}
-      <Box s={[3.0, 3.6, 1.2]} p={[0, 1.9, 0]} c="#ff9a4a" o={{ opacity: 0.58, depthWrite: false, emissive: "#ff9a4a", ei: 0.3 }} cast={false} />
+      <Box s={[3.0, 3.6, 0.5]} p={[0, 1.9, -0.32]} c="#ff9a4a" o={{ opacity: 0.58, depthWrite: false, emissive: "#ff9a4a", ei: 0.3 }} cast={false} />
       {Array.from({ length: 14 }, (_, i) => { const u = fract(t * rate(0.35) + i / 14), a = rnd(i) * PI * 2, rr = 0.5 + rnd(i + 5) * 0.7; return <Sph key={i} rad={0.05} p={[Math.cos(a) * rr, 0.2 + u * 3.4, 0.35 + Math.abs(Math.sin(a)) * 0.2]} c={ORANGE} o={{ emissive: ORANGE, ei: 0.5 }} cast={false} />; })}
-      <Cyl rt={0.34} h={3.8} p={[0, 1.9, 0]} seg={24} c="#5d6b3a" o={{ emissive: URAN, ei: 0.5 }} />
+      {/* a água fica atrás da vareta: na frente, ela tingia o verde-limão de mostarda (crítico 2) */}
+      <Cyl rt={0.34} h={3.8} p={[0, 1.9, 0]} seg={24} c={URAN} o={{ emissive: URAN, ei: 0.35 }} />
       {[0.6, 1.2, 1.8, 2.4, 3.0].map((y) => <Cyl key={y} rt={0.36} h={0.05} p={[0, y, 0]} seg={24} c="#4a5530" cast={false} />)}
       {br > 0.004 ? <Sph rad={br} p={[0.2, 1.9, 0.34 + br * 0.7]} sc={bsc} c="#ffffff" o={{ opacity: 0.85 }} cast={false} /> : null}
       {/* setas amarelas apertando de todos os lados */}

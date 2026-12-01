@@ -39,8 +39,8 @@ const WORKER: [number, WorkerState][] = [[0, { p: [-40, 0, -40], yaw: 0, pose: "
 const temp = (t: number) => (t >= T.end - 0.5 ? "100" : count(t, 0, 1.0, 100, 320));
 const hud: HudData = {
   pills: [
-    { a: -0.4, b: T.apertada - 0.1, label: "ÁGUA:", value: (t) => `${temp(t)} °C`, y: 620, hi: true, tone: "red" },
-    { a: T.end - 0.4, b: T.end + 0.4, label: "ÁGUA:", value: (t) => `${temp(t)} °C`, y: 620, hi: true, tone: "red" },
+    { a: -0.4, b: T.apertada - 0.1, label: "ÁGUA:", value: (t) => `${temp(t)} °C`, y: 620, hi: true, tone: "orange" },
+    { a: T.end - 0.4, b: T.end + 0.4, label: "ÁGUA:", value: (t) => `${temp(t)} °C`, y: 620, hi: true, tone: "orange" },
     { a: T.cem, b: T.tubinhos - 0.1, label: "PRESSÃO:", value: (t) => `+${count(t, T.cem, T.cem + 0.8, 1, 100)}× A PANELA`, y: 220, hi: true, tone: "gold" },
     { a: T.tres + 0.05, b: T.nunca - 0.1, label: "3 ÁGUAS", value: () => "NÃO SE MISTURAM", y: 220, hi: true, tone: "blue" },
   ],

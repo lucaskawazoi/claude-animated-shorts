@@ -24,10 +24,10 @@ S.push(["whoosh", T.nunca + 0.1, -17]); // o corte da surpresa entra em silênci
 for (const x of [0.05, 0.3, 0.55, 0.8]) S.push(["tick", x, -19, 1]); // o termômetro disparando
 S.push(["tick", T.end - 0.4, -19]); // a pílula volta no último instante: o tique emenda no do começo
 S.push(["clank", T.apertada + 0.3, -11, 1], ["steam", T.apertada + 0.15, -20], ["steam", T.panela - 0.1, -17]);
-for (let k = -8; k <= 0; k++) { const x = T.some + 1.1 * k; if (x > T.apertada + 0.3) S.push(["pop", x, -6, 1]); } // a bolha esmagada (em fase com «some»); 4º campo: não abaixa com a voz
+for (let k = -8; k <= 0; k++) { const x = T.some + 1.1 * k; if (x > T.apertada) S.push(["pop", x, -6, 1]); } // a bolha esmagada (em fase com «some»); 4º campo: não abaixa com a voz
 S.push(["stream", T.tubinhos + 0.1, -18], ["pour", T.fora + 0.15, -16]);
 S.push(["bubbles", T.ferve + 0.05, -12], ["steam", T.ferve + 0.55, -15], ["steam", T.vapor + 0.1, -14], ["spin", T.turbina, -13]);
-S.push(["drip", T.volta + 0.1, -6, 1], ["wave", T.leva + 0.1, -13]);
+S.push(["drip", endOf("volta a ser agua") + 0.05, -2, 1], ["wave", T.leva + 0.1, -13]); // o pingo na brecha da voz (sobre «volta» sumia)
 S.push(["ding", T.tres + 0.05, -6, 1], ["ding", T.tres + 0.6, -5, 1], ["ding", T.tres + 1.15, -4, 1]); // uma por água, quando ela acende
 export const SFX = S;
 /** a trilha respira nas viradas: silêncio seco antes de «E não ferve», de «E essa ferve» e da surpresa (lido pela mixagem) */
