@@ -21,7 +21,7 @@ const ROWS: R[] = [
   [T.depois, [TH[0] - 1.9, 1.45, TH[2] + 2.4], [TH[0] - 0.5, 0.5, TH[2]], [TH[0] - 1.75, 1.35, TH[2] + 2.2], [TH[0] - 0.5, 0.5, TH[2]], 46, 45, "o condensador: o vapor nos tubos gelados do mar vira água e volta"],
   [T.leva, [6.9, 2.3, -6.4], [4.5, 0.1, -10.1], [6.8, 2.2, -6.6], [4.5, 0.1, -10.1], 46, 45, "a água do mar volta mais morna para a baía"],
   [T.tres, [2.2, 9.5, 7.8], [1.7, 0.6, -3.6], [2.1, 9.3, 7.6], [1.7, 0.6, -3.6], 50, 50, "a usina inteira de cima: as três águas acendem uma por vez"],
-  [T.nunca, [5.8, 4.4, -1.2], [2.6, 1.3, -4.4], HOOK[0], HOOK[1], 50, 46, "da turbina de volta à cúpula, até o primeiro quadro"],
+  [T.nunca, [2.6, 6.2, 4.2], [2.6, 1.2, -4.2], HOOK[0], HOOK[1], 50, 46, "da turbina de volta à cúpula, até o primeiro quadro"],
 ];
 const linCam = (i: number) => (t: number): CamState => {
   const r = ROWS[i], last = i === ROWS.length - 1, t1 = last ? T.end : ROWS[i + 1][0], x = Math.min(1, Math.max(0, (t - r[0]) / (t1 - r[0])));
@@ -30,7 +30,7 @@ const linCam = (i: number) => (t: number): CamState => {
   return { pos: Lr(r[1], r[3]), look: Lr(r[2], r[4]), fov: lerp(r[5], r[6], u), roll: 0 };
 };
 const SHOTS: Shot[] = ROWS.map((r, i): Shot => ({ name: r[7], t0: r[0], keys: [], fn: linCam(i) }));
-const DYN = [0, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0];
+const DYN = [0, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0]; // câmera na mão leve: no gramado cheio de detalhe, 0,2 dobrava a régua de movimento
 
 const WORKER: [number, WorkerState][] = [[0, { p: [-40, 0, -40], yaw: 0, pose: "idle", scale: 1 }]];
 

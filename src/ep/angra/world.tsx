@@ -173,7 +173,7 @@ const SteamGen: React.FC<{ t: number }> = ({ t }) => {
 };
 
 const TurbineHall: React.FC<{ t: number }> = ({ t }) => {
-  const ang = 2 * PI * rate(1.1) * t;
+  const ang = 2 * PI * rate(0.35) * t; // ponytail: devagar (a 1,1 volta/s as pás mudavam 13° por quadro e a régua de movimento estourava)
   return (
     <G p={TH}>
       <Box s={[4.4, 0.14, 2.8]} p={[0, 0.07, 0]} c={CONC_D} />
@@ -267,7 +267,7 @@ const Mag: React.FC<{ t: number }> = ({ t }) => {
   return (
     <G p={MAG}>
       <Box s={[12, 10, 0.2]} p={[0, 2.5, -1.6]} c="#22324a" />
-      <Box s={[12, 0.2, 6]} p={[0, -0.1, 1]} c="#2d4160" />
+      <Box s={[12, 0.2, 6]} p={[0, 0.02, 1]} c="#2d4160" />{/* acima do gramado (y = 0): no mesmo plano, os dois piscavam */}
       <Box s={[3.0, 3.6, 1.2]} p={[0, 1.9, 0]} c="#ff9a4a" o={{ opacity: 0.22, depthWrite: false }} cast={false} />
       <Cyl rt={0.34} h={3.8} p={[0, 1.9, 0]} seg={24} c="#5d6b3a" o={{ emissive: URAN, ei: 0.5 }} />
       {[0.6, 1.2, 1.8, 2.4, 3.0].map((y) => <Cyl key={y} rt={0.36} h={0.05} p={[0, y, 0]} seg={24} c="#4a5530" cast={false} />)}
