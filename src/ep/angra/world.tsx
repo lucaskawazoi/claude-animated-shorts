@@ -12,7 +12,7 @@ import { T } from "./cues";
 
 const PI = Math.PI;
 const ORANGE = "#ff7a1f", ORANGE_D = "#d9560f", BLUE = "#7cc8ff", STEAM = "#ffffff", SEA = "#1f63b8", SEA_L = "#2f7fd0";
-const URAN = "#b8ff3a", STEEL = "#97a3b0", STEEL_D = "#6f7b88", CONC = "#d9d3c7", CONC_D = "#bdb6a9", GEN = "#3fa06a", HI = "#ffd23f";
+const URAN = "#b8ff3a", STEEL = "#97a3b0", STEEL_D = "#6f7b88", CONC = "#d9d3c7", CONC_D = "#bdb6a9", GEN = "#7b5fb0", HI = "#ffd23f";
 const GLASS = { opacity: 0.32, depthWrite: false, rough: 0.2 } as const;
 const q = (x: number, n = 20) => Math.round(x * n) / n; // ponytail: opacidade em degraus para o cache de materiais não crescer
 const inW = (t: number, a: number, b: number) => t >= a && t < b;
