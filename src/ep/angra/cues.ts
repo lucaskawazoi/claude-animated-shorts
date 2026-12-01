@@ -18,7 +18,8 @@ const q = (x: number) => Math.round(x * 30) / 30;
 export const CUTS: number[] = [T.apertada, T.tubinhos, T.vapor, T.depois, T.leva, T.tres, T.nunca].map(q);
 
 const S: [string, number, number][] = [];
-for (const c of CUTS) S.push(["whoosh", c - 0.22, -17]);
+for (const c of CUTS) if (c !== CUTS[CUTS.length - 1]) S.push(["whoosh", c - 0.22, -17]);
+S.push(["whoosh", T.nunca + 0.1, -17]); // o corte da surpresa entra em silêncio seco; o vento vem com a câmera andando
 // alavanca 4: cada peça soa quando age (todos do acervo, sem custo novo)
 for (const x of [0.05, 0.3, 0.55, 0.8]) S.push(["tick", x, -19]); // o termômetro disparando
 S.push(["tick", T.end - 0.4, -19]); // a pílula volta no último instante: o tique emenda no do começo
