@@ -114,7 +114,7 @@ const Caption: React.FC<{ t: number }> = ({ t }) => {
     const txt = words.filter((w) => w.start >= big[0] - 0.1).map((w) => w.text.replace(/[.,!?;:¿¡]/g, (m) => (m === "." ? "" : m)).toUpperCase()).join(" ").replace(/…?$/, "…");
     return (
       <div style={{ position: "absolute", left: 0, width: W, top: big[1], display: "flex", justifyContent: "center", transform: `scale(${lerp(1.15, 1, prog(t, big[0], big[0] + 0.15))})` }}>
-        <span style={{ fontFamily: FONT, fontSize: big[2], color: "#fff", ...stroke(14, "#101820") }}>{txt}</span>
+        <span style={{ fontFamily: FONT, fontSize: big[2], color: "#fff", maxWidth: 980, textAlign: "center", lineHeight: 1.08, ...stroke(14, "#101820") }}>{txt}</span>
       </div>
     );
   }
