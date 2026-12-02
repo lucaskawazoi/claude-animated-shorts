@@ -86,11 +86,12 @@ const proj = (t: number, p: V3): [number, number] => {
 
 // ---------------------------------------------------------------- painéis extras
 /** a frase do gancho em letras grandes, em cima; cada palavra acende quando é dita */
+const LOOP_A = words[words.length - 1].end + 0.04; // depois de «así…»: o topo volta ao estado do quadro zero (Lucas 02/12, Ilha: «a última frase e cena concatenar bem com a primeira»)
 const Hook: React.FC<{ t: number }> = ({ t }) => {
-  const k = win(t, -1, T.lagoEnd + 0.3, 0.15); if (k <= 0) return null;
+  const loop = t >= LOOP_A, k = loop ? win(t, LOOP_A, T.end + 1.0, 0.12) : win(t, -1, T.lagoEnd + 0.3, 0.15); if (k <= 0) return null;
   const grp = [[0, 1], [2, 3], [4, 5, 6], [7, 8]];
   const wd = (i: number) => {
-    const w = words[i], on = t >= w.start - 0.05, now = on && t < w.end + 0.12;
+    const w = words[i], on = !loop && t >= w.start - 0.05, now = on && t < w.end + 0.12;
     return <span key={i} style={{ fontFamily: FONT, fontSize: 104, lineHeight: 1.0, color: now ? "#ffd400" : "#ffffff", opacity: on ? 1 : 0.55, display: "inline-block", transform: now ? "scale(1.07)" : undefined, ...stroke(13, "#2a1608") }}>{w.text.replace(/[.,]/g, "").toUpperCase() + (/\.$/.test(w.text) ? "." : "")}</span>;
   };
   return <div style={{ position: "absolute", left: 0, width: 1080, top: 130, opacity: k }}>{grp.map((g, i) => <div key={i} style={{ display: "flex", justifyContent: "center", gap: 24 }}>{g.map(wd)}</div>)}</div>;
@@ -144,9 +145,9 @@ const Cosechas: React.FC<{ t: number }> = ({ t }) => {
     </div>
   );
 };
-/** a pergunta na tela: no TOPO, no lugar da frase do gancho (na emenda o topo troca pergunta → gancho); entra em «Y siguen» e SOME NO ÚLTIMO QUADRO */
+/** a pergunta na tela: no TOPO, no lugar da frase do gancho (na emenda o topo troca pergunta → gancho); entra em «Y siguen» e sai em «Y todas» (v9: o fim volta ao quadro zero) */
 const Question: React.FC<{ t: number }> = ({ t }) => {
-  const k = win(t, T.siguen, T.end + 1.0, 0.25); if (k <= 0) return null;
+  const k = win(t, T.siguen, T.todas + 0.1, 0.25); if (k <= 0) return null;
   const s = pop(t, T.siguen, 0.4), ln = (txt: string, col: string, sz: number) => <div style={{ display: "flex", justifyContent: "center" }}><span style={{ fontFamily: FONT, fontSize: sz, lineHeight: 1.05, color: col, whiteSpace: "nowrap", ...stroke(13, "#2a1608") }}>{txt}</span></div>;
   return <div style={{ position: "absolute", left: 0, width: 1080, top: 140, opacity: k, transform: `scale(${s})`, transformOrigin: "50% 0%" }}>{ln("¿SABÍAS QUE NO FLOTAN?", "#ffd400", 80)}{ln("DI DE DÓNDE ERES.", "#ffffff", 92)}</div>;
 };
@@ -176,6 +177,7 @@ const Extras: React.FC<{ t: number }> = ({ t }) => {
       <Lbl t={t} a={T.aguanta - 0.05} b={T.aguantaEnd + 0.1} at={add(C0, [-2.4, 3.8, 1])} text="CERCA" dx={70} dy={-40} />
       <Lbl t={t} a={T.plantan + 0.2} b={T.raices - 0.05} at={add(d0, [D_TREES[2][0], D_TOP + 5.6, D_TREES[2][2]])} text="AHUEJOTE" dy={-40} />
       <Lbl t={t} a={T.mant + 0.15} b={T.abajo + 0.1} at={add(C0, [-3.9, 1.6, 1])} text="AGUA" dx={-20} dy={-90} col="#7fd0ff" />
+      <Plate t={t} a={C3 + 0.03} b={T.arb + 0.1} text="¿TÚ QUÉ CREES?" top={330} col="#ffd400" edge="#3a2300" size={100} rot={-2} />
       <Plate t={t} a={T.tierra2End} b={T.tierra2End + 1.15} text="¡CON INGENIO!" top={430} col="#ffd400" edge="#3a2300" />
       <Plate t={t} a={T.maquina + 0.4} b={T.asi - 0.15} text="0 MÁQUINAS" top={440} col="#e8ffe8" edge="#0f6a34" size={118} rot={-3} plate="#1faa4a" />
       <Plate t={t} a={T.freeze + 0.1} b={T.sujetas - 0.1} text="✖ NO FLOTAN" top={700} col="#ffffff" edge="#b01010" size={128} rot={-4} plate="#e0262b" />
@@ -186,7 +188,7 @@ const Extras: React.FC<{ t: number }> = ({ t }) => {
 const hud: HudData = {
   pills: [], titles: [], alerts: [], rewinds: [], crosses: [], stamps: [],
   capOff: [-1, T.lagoEnd + 0.3],
-  capBig: [T.todas, 380, 68],
+  capBig: [T.todas, 380, 68, LOOP_A],
   reward: { a: T.end + 5, len: 0, top: "", big: () => "", sub: "" },
   Extra: Extras,
 };
