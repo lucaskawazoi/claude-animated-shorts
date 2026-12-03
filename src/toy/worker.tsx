@@ -1,10 +1,10 @@
 // O obreiro de época (assinatura do canal ecos-del-tiempo): a mesma cabeça grande de brinquedo, bigode e LENÇO VERMELHO
 // no pescoço em todo episódio; a roupa muda com a época (Costume). Braços com cotovelo; poses são só números.
 import React from "react";
-import { Box, Cone, Cyl, G, Sph, V3, lerp } from "./kit";
+import { Box, Cone, Cyl, G, Sph, V3, lerp, mat } from "./kit";
 
 export type PoseName = "drop" | "blow" | "grind" | "pat" | "scoop" | "write" | "idle" | "point" | "alarm" | "think" | "cheer" | "present" | "pull" | "pour" | "read" | "belly" | "walk" | "chisel";
-export type Prop = "jar" | "scroll" | "hammer" | "spoon" | "taco" | "none";
+export type Prop = "jar" | "scroll" | "hammer" | "spoon" | "taco" | "knife" | "none";
 type Arm = { rx: number; rz: number; el: number };
 export type Pose = { l: Arm; r: Arm; hx: number; hy: number; hz: number; lean: number; hop: number };
 const A = (rx: number, rz: number, el = 0): Arm => ({ rx, rz, el });
@@ -39,7 +39,7 @@ export const blendPose = (a: Pose, b: Pose, u: number): Pose => ({
 });
 
 /** roupa da época. top = cor do tronco (= skin se nu), bottom = pernas, kilt = saiote/túnica curta, hat = chapéu */
-export type Costume = { skin: string; top: string; bottom: string; kilt?: string; kiltLen?: number; hat: "helmet" | "cloth" | "cap" | "none" | "straw"; hatC: string; boot: string; belt?: string; sleeves?: boolean; scarf?: string; tie?: string; female?: boolean; hair?: string; bun?: boolean; braid?: boolean; flare?: number; trim?: string; apron?: string }; // scarf: lenço (padrão vermelho, a assinatura do canal; estátua = cinza)
+export type Costume = { skin: string; top: string; bottom: string; kilt?: string; kiltLen?: number; hat: "helmet" | "cloth" | "cap" | "none" | "straw" | "hood"; hatC: string; boot: string; belt?: string; sleeves?: boolean; scarf?: string; tie?: string; female?: boolean; hair?: string; bun?: boolean; braid?: boolean; flare?: number; trim?: string; apron?: string }; // scarf: lenço (padrão vermelho, a assinatura do canal; estátua = cinza)
 export const COSTUMES: Record<string, Costume> = {
   egypt: { skin: "#b9784b", top: "#b9784b", bottom: "#b9784b", kilt: "#f5f0dc", kiltLen: 0.42, hat: "cloth", hatC: "#f5f0dc", boot: "#8a5a32", belt: "#d4a64a" },
   rome: { skin: "#d39a6c", top: "#c8553d", bottom: "#d39a6c", kilt: "#c8553d", kiltLen: 0.4, hat: "none", hatC: "#000", boot: "#7a4a2a", belt: "#6b4423", sleeves: false },
@@ -80,6 +80,12 @@ const ArmPart: React.FC<{ side: 1 | -1; a: Arm; c: Costume; prop?: Prop; t: numb
         <G p={[0, -0.55, 0.04]} r={[0.3, 0, -0.4]}>
           <Cyl rt={0.2} h={0.07} c="#f0d070" seg={12} tl={Math.PI} ts={0} r={[Math.PI / 2, 0, 0]} o={{ side: "double", rough: 0.9 }} />
           <Sph rad={0.065} p={[-0.08, 0.1, 0.0]} c="#c8352a" ws={6} hs={5} cast={false} /><Sph rad={0.065} p={[0.07, 0.11, 0.0]} c="#5fa03a" ws={6} hs={5} cast={false} /><Sph rad={0.05} p={[0.0, 0.12, 0.03]} c="#7a3a1a" ws={6} hs={5} cast={false} />
+        </G>) : null}
+      {side === 1 && prop === "knife" ? (
+        <G p={[0, -0.3, 0]} r={[0.0, 0, 0]}>
+          <Cyl rt={0.032} h={0.2} p={[0, -0.02, 0]} c="#6b4a2a" seg={6} />
+          <Box s={[0.15, 0.03, 0.06]} p={[0, -0.14, 0]} c="#8a6a3a" />
+          <Box s={[0.1, 0.78, 0.024]} p={[0, -0.54, 0]} c="#f4ecd4" o={{ rough: 0.35 }} />
         </G>) : null}
       {side === 1 && prop === "hammer" ? (
         <G p={[0, -0.38, 0.1]} r={[1.4, 0, 0]}><Cyl rt={0.03} h={0.5} p={[0, 0.2, 0]} c="#7a4a2a" seg={6} /><Box s={[0.22, 0.12, 0.12]} p={[0, 0.45, 0]} c="#8a8f94" /></G>) : null}
@@ -124,6 +130,12 @@ export const Worker: React.FC<{ p: V3; yaw?: number; pose: Pose; scale?: number;
           <Sph rad={0.33} c={c.hatC} ps={0} pl={Math.PI * 0.5} p={[0, 0.25, -0.01]} ws={16} hs={8} />
           <Box s={[0.66, 0.42, 0.22]} p={[0, 0.06, -0.2]} c={c.hatC} r={[0.15, 0, 0]} />
           <Cyl rt={0.335} h={0.05} p={[0, 0.27, 0]} c="#2f6fb0" seg={16} cast={false} /></> : null}
+        {c.hat === "hood" ? <>
+          <Sph rad={0.355} c={c.hatC} ps={0} pl={Math.PI * 0.47} p={[0, 0.25, -0.03]} ws={16} hs={8} />
+          <Box s={[0.7, 0.5, 0.26]} p={[0, 0.02, -0.2]} c={c.hatC} r={[0.12, 0, 0]} />
+          {[-1, 1].map((sd) => <Box key={sd} s={[0.1, 0.42, 0.34]} p={[sd * 0.3, 0.1, -0.05]} c={c.hatC} />)}
+          <mesh position={[0, 0.2, 0.12]} castShadow material={mat(c.trim ?? "#efe4cf", { rough: 1 })}><torusGeometry args={[0.32, 0.08, 8, 20]} /></mesh>
+        </> : null}
         {c.hat === "cap" ? <Sph rad={0.33} c={c.hatC} ps={0} pl={Math.PI * 0.42} p={[0, 0.27, 0]} ws={16} hs={8} /> : null}
         {c.hat === "straw" ? <><Cyl rt={0.55} h={0.04} p={[0, 0.36, 0]} c={c.hatC} seg={18} /><Cyl rt={0.26} rb={0.3} h={0.22} p={[0, 0.47, 0]} c={c.hatC} seg={14} /></> : null}
         {c.hat === "none" ? <Sph rad={0.32} c={c.hair ?? "#2a1a12"} ps={0} pl={Math.PI * 0.38} p={[0, 0.22, -0.03]} ws={14} hs={8} /> : null}

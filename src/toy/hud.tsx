@@ -15,7 +15,7 @@ export const win = (t: number, a: number, b: number, fade = 0.2) => clamp(Math.m
 export type Pill = { a: number; b: number; label: string; value?: (t: number) => string; y?: number; tone?: "dark" | "red" | "green" | "gold" };
 export type Title = { a: number; text: string; len?: number };
 export type Reward = { a: number; len: number; top: string; big: (t: number) => string; sub: string; stars?: boolean };
-export type HudData = { pills: Pill[]; titles: Title[]; alerts: number[]; rewinds: number[]; crosses: [number, number][]; stamps: [number, number, string?, boolean?][]; reward: Reward; Extra?: React.FC<{ t: number }>; capOff?: [number, number]; capBig?: [number, number, number, number?] };
+export type HudData = { pills: Pill[]; titles: Title[]; alerts: number[]; rewinds: number[]; crosses: [number, number][]; stamps: [number, number, string?, boolean?][]; reward: Reward; Extra?: React.FC<{ t: number }>; capOff?: [number, number]; capBig?: [number, number, number, number?, boolean?] };
 
 /** contador que sobe de a até b entre t0 e t1, com separador de milhar em espanhol */
 export const count = (t: number, t0: number, t1: number, a: number, b: number, dec = 0) => {
@@ -111,7 +111,7 @@ const Caption: React.FC<{ t: number }> = ({ t }) => {
   const big = EP.HUD.capBig && t >= EP.HUD.capBig[0] ? EP.HUD.capBig : null; // [a partir de (s), topo (px), corpo (px)]
   if (big) { // última frase inteira («POR ESO…»), fixa até o último quadro (ou até big[3]), entre a faixa do topo e o rosto
     if (big[3] !== undefined && t >= big[3]) return null;
-    const txt = words.filter((w) => w.start >= big[0] - 0.1).map((w) => w.text.replace(/[.,!?;:¿¡]/g, (m) => (m === "." ? "" : m)).toUpperCase()).join(" ").replace(/…?$/, "…");
+    const txt = words.filter((w) => w.start >= big[0] - 0.1).map((w) => w.text.replace(/[.,!?;:¿¡]/g, (m) => (m === "." && !big[4] ? "" : m)).toUpperCase()).join(" ").replace(/…?$/, "…");
     return (
       <div style={{ position: "absolute", left: 0, width: W, top: big[1], display: "flex", justifyContent: "center", transform: `scale(${lerp(1.15, 1, prog(t, big[0], big[0] + 0.15))})` }}>
         <span style={{ fontFamily: FONT, fontSize: big[2], color: "#fff", maxWidth: 980, textAlign: "center", lineHeight: 1.08, ...stroke(14, "#101820") }}>{txt}</span>
