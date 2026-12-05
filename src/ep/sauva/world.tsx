@@ -176,7 +176,7 @@ const Chamber: React.FC<{ c: Ch; g?: number; seed: number; k?: number; garden?: 
 // o carreiro: da folha, pelo caule, pelo chão até o monte; depois, na face em corte, túnel abaixo até a 1ª câmara
 const MOUNT: V3 = [-0.6, 0, -0.45];
 const P2: V3 = [0.55, 0, -1.25];
-const SURF: Path = [[P2[0] + 0.04, 1.0, P2[2] + 0.04], [P2[0] + 0.04, 0.05, P2[2] + 0.05], [0.2, 0.02, -0.75], [MOUNT[0] + 0.3, 0.16, MOUNT[2] + 0.05], [MOUNT[0], 0.34, MOUNT[2]]];
+const SURF: Path = [[P2[0] + 0.04, 1.0, P2[2] + 0.04], [P2[0] + 0.04, 0.07, P2[2] + 0.05], [0.2, 0.04, -0.75], [MOUNT[0] + 0.3, 0.16, MOUNT[2] + 0.05], [MOUNT[0], 0.34, MOUNT[2]]];
 const Plant2: React.FC = () => (
   <G>
     <Cyl rt={0.03} rb={0.045} h={1.15} p={[P2[0], 0.575, P2[2]]} c={LEAF_D} />
@@ -199,7 +199,7 @@ const Nest: React.FC<{ t: number }> = ({ t }) => {
     <G>
       <Box s={[12, 7, 6]} p={[0, -3.5, -3]} c={SOIL} />
       {Array.from({ length: 40 }, (_, i) => <Sph key={i} rad={0.03 + 0.05 * rnd(i + 7)} ws={6} hs={4} p={[-5 + 10 * rnd(i + 1), -0.3 - 6 * rnd(i + 2), 0.01]} sc={[1, 0.7, 0.4]} c={SOIL_D} cast={false} />)}
-      <Box s={[12, 0.1, 6]} p={[0, -0.04, -3]} c={GRASS} />
+      <Box s={[40, 0.1, 24]} p={[0, -0.02, -12]} c={GRASS} recv={false} />
       {TUN.map(([a, b], i) => <Strip key={i} a={a} b={b} w={0.2} />)}
       {CH.map((c, i) => <Chamber key={i} c={c} g={g} seed={i * 31 + 5} />)}
       <Cone rad={0.75} h={0.42} seg={14} p={[MOUNT[0], 0.21, MOUNT[2]]} c={MOUND} />
@@ -264,7 +264,7 @@ const NewNest: React.FC<{ t: number }> = ({ t }) => {
     <G p={NS}>
       <Box s={[12, 7, 6]} p={[0, -3.5, -3]} c={SOIL} />
       {Array.from({ length: 30 }, (_, i) => <Sph key={i} rad={0.03 + 0.05 * rnd(i + 70)} ws={6} hs={4} p={[-5 + 10 * rnd(i + 71), -0.3 - 6 * rnd(i + 72), 0.01]} sc={[1, 0.7, 0.4]} c={SOIL_D} cast={false} />)}
-      <Box s={[12, 0.1, 6]} p={[0, -0.04, -3]} c={GRASS} />
+      <Box s={[12, 0.1, 6]} p={[0, -0.02, -3]} c={GRASS} recv={false} />
       {d > 0.02 && <Strip a={[0.12, -0.04, 0.02]} b={(([x, y]) => [x, y, 0.02] as V3)(along(sh, Math.min(d, 0.78)))} w={0.22} />}
       {d > 0.85 && <Chamber c={NC} seed={900} k={ease(t, T.cospe - 0.4, T.cospe)} garden={false} />}
       {grow > 0 && <Garden x={NC[0] + 0.2} y={NC[1] + 0.05} rx={0.26 * grow} ry={0.2 * grow} seed={777} n={8} z={0.1} />}
@@ -285,7 +285,7 @@ export const World: React.FC<{ t: number }> = ({ t }) => (
     <Sky top="#05091c" mid="#0f1c45" low="#22346b" />
     <Stars />
     <mesh position={[-0.4, 15, -110]} visible={moonOn(t)}><sphereGeometry args={[10, 32, 20]} /><meshBasicMaterial color="#fff4cf" fog={false} /></mesh>
-    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.001, -225]}><planeGeometry args={[900, 450]} /><meshStandardMaterial color="#123f22" /></mesh>
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.06, -225]}><planeGeometry args={[900, 450]} /><meshStandardMaterial color="#123f22" /></mesh>
     <Trees spots={[[-5, 0, -6], [4.5, 0, -7], [-2.5, 0, -9], [7.5, 0, -4]]} c={["#14512a", "#1d6a35"]} />
     <Plant t={t} />
     <Nest t={t} />
