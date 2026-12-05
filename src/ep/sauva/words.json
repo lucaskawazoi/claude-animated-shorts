@@ -1,0 +1,668 @@
+[
+ {
+  "id": "w0",
+  "text": "Essa",
+  "start": 0.0,
+  "end": 0.221
+ },
+ {
+  "id": "w1",
+  "text": "saúva",
+  "start": 0.255,
+  "end": 0.662
+ },
+ {
+  "id": "w2",
+  "text": "passa",
+  "start": 0.848,
+  "end": 1.115
+ },
+ {
+  "id": "w3",
+  "text": "a",
+  "start": 1.138,
+  "end": 1.161
+ },
+ {
+  "id": "w4",
+  "text": "noite",
+  "start": 1.196,
+  "end": 1.416
+ },
+ {
+  "id": "w5",
+  "text": "cortando",
+  "start": 1.451,
+  "end": 1.8
+ },
+ {
+  "id": "w6",
+  "text": "folha.",
+  "start": 1.858,
+  "end": 2.299
+ },
+ {
+  "id": "w7",
+  "text": "E",
+  "start": 2.74,
+  "end": 2.81
+ },
+ {
+  "id": "w8",
+  "text": "não",
+  "start": 2.879,
+  "end": 2.984
+ },
+ {
+  "id": "w9",
+  "text": "come",
+  "start": 3.03,
+  "end": 3.239
+ },
+ {
+  "id": "w10",
+  "text": "nenhum",
+  "start": 3.274,
+  "end": 3.495
+ },
+ {
+  "id": "w11",
+  "text": "pedaço.",
+  "start": 3.541,
+  "end": 4.063
+ },
+ {
+  "id": "w12",
+  "text": "Ela",
+  "start": 4.214,
+  "end": 4.435
+ },
+ {
+  "id": "w13",
+  "text": "leva",
+  "start": 4.481,
+  "end": 4.679
+ },
+ {
+  "id": "w14",
+  "text": "a",
+  "start": 4.702,
+  "end": 4.725
+ },
+ {
+  "id": "w15",
+  "text": "folha",
+  "start": 4.76,
+  "end": 5.074
+ },
+ {
+  "id": "w16",
+  "text": "pra",
+  "start": 5.132,
+  "end": 5.283
+ },
+ {
+  "id": "w17",
+  "text": "baixo",
+  "start": 5.341,
+  "end": 5.584
+ },
+ {
+  "id": "w18",
+  "text": "da",
+  "start": 5.608,
+  "end": 5.689
+ },
+ {
+  "id": "w19",
+  "text": "terra.",
+  "start": 5.77,
+  "end": 6.211
+ },
+ {
+  "id": "w20",
+  "text": "Lá,",
+  "start": 6.49,
+  "end": 6.873
+ },
+ {
+  "id": "w21",
+  "text": "formigas",
+  "start": 6.978,
+  "end": 7.361
+ },
+ {
+  "id": "w22",
+  "text": "menores",
+  "start": 7.407,
+  "end": 7.802
+ },
+ {
+  "id": "w23",
+  "text": "mastigam",
+  "start": 7.837,
+  "end": 8.197
+ },
+ {
+  "id": "w24",
+  "text": "a",
+  "start": 8.243,
+  "end": 8.266
+ },
+ {
+  "id": "w25",
+  "text": "folha",
+  "start": 8.371,
+  "end": 8.742
+ },
+ {
+  "id": "w26",
+  "text": "até",
+  "start": 8.789,
+  "end": 9.021
+ },
+ {
+  "id": "w27",
+  "text": "virar",
+  "start": 9.067,
+  "end": 9.276
+ },
+ {
+  "id": "w28",
+  "text": "pasta",
+  "start": 9.346,
+  "end": 9.776
+ },
+ {
+  "id": "w29",
+  "text": "e",
+  "start": 9.927,
+  "end": 10.031
+ },
+ {
+  "id": "w30",
+  "text": "plantam",
+  "start": 10.089,
+  "end": 10.356
+ },
+ {
+  "id": "w31",
+  "text": "um",
+  "start": 10.414,
+  "end": 10.472
+ },
+ {
+  "id": "w32",
+  "text": "fungo",
+  "start": 10.588,
+  "end": 10.855
+ },
+ {
+  "id": "w33",
+  "text": "em",
+  "start": 10.89,
+  "end": 10.948
+ },
+ {
+  "id": "w34",
+  "text": "cima.",
+  "start": 10.995,
+  "end": 11.424
+ },
+ {
+  "id": "w35",
+  "text": "O",
+  "start": 11.761,
+  "end": 11.819
+ },
+ {
+  "id": "w36",
+  "text": "formigueiro",
+  "start": 11.889,
+  "end": 12.446
+ },
+ {
+  "id": "w37",
+  "text": "é",
+  "start": 12.55,
+  "end": 12.608
+ },
+ {
+  "id": "w38",
+  "text": "uma",
+  "start": 12.643,
+  "end": 12.783
+ },
+ {
+  "id": "w39",
+  "text": "horta:",
+  "start": 12.817,
+  "end": 13.235
+ },
+ {
+  "id": "w40",
+  "text": "a",
+  "start": 13.386,
+  "end": 13.433
+ },
+ {
+  "id": "w41",
+  "text": "folha",
+  "start": 13.537,
+  "end": 13.862
+ },
+ {
+  "id": "w42",
+  "text": "é",
+  "start": 13.967,
+  "end": 14.013
+ },
+ {
+  "id": "w43",
+  "text": "o",
+  "start": 14.06,
+  "end": 14.095
+ },
+ {
+  "id": "w44",
+  "text": "adubo,",
+  "start": 14.13,
+  "end": 14.664
+ },
+ {
+  "id": "w45",
+  "text": "e",
+  "start": 14.78,
+  "end": 14.884
+ },
+ {
+  "id": "w46",
+  "text": "o",
+  "start": 14.931,
+  "end": 14.966
+ },
+ {
+  "id": "w47",
+  "text": "fungo",
+  "start": 15.047,
+  "end": 15.442
+ },
+ {
+  "id": "w48",
+  "text": "é",
+  "start": 15.558,
+  "end": 15.639
+ },
+ {
+  "id": "w49",
+  "text": "a",
+  "start": 15.685,
+  "end": 15.709
+ },
+ {
+  "id": "w50",
+  "text": "comida.",
+  "start": 15.755,
+  "end": 16.301
+ },
+ {
+  "id": "w51",
+  "text": "Sem",
+  "start": 16.637,
+  "end": 16.835
+ },
+ {
+  "id": "w52",
+  "text": "a",
+  "start": 16.893,
+  "end": 16.916
+ },
+ {
+  "id": "w53",
+  "text": "horta,",
+  "start": 16.962,
+  "end": 17.346
+ },
+ {
+  "id": "w54",
+  "text": "o",
+  "start": 17.473,
+  "end": 17.531
+ },
+ {
+  "id": "w55",
+  "text": "formigueiro",
+  "start": 17.589,
+  "end": 18.031
+ },
+ {
+  "id": "w56",
+  "text": "inteiro",
+  "start": 18.054,
+  "end": 18.367
+ },
+ {
+  "id": "w57",
+  "text": "passa",
+  "start": 18.402,
+  "end": 18.611
+ },
+ {
+  "id": "w58",
+  "text": "fome.",
+  "start": 18.669,
+  "end": 19.076
+ },
+ {
+  "id": "w59",
+  "text": "Por",
+  "start": 19.459,
+  "end": 19.61
+ },
+ {
+  "id": "w60",
+  "text": "isso,",
+  "start": 19.644,
+  "end": 19.993
+ },
+ {
+  "id": "w61",
+  "text": "quando",
+  "start": 20.144,
+  "end": 20.341
+ },
+ {
+  "id": "w62",
+  "text": "a",
+  "start": 20.364,
+  "end": 20.387
+ },
+ {
+  "id": "w63",
+  "text": "tanajura",
+  "start": 20.422,
+  "end": 20.91
+ },
+ {
+  "id": "w64",
+  "text": "sai",
+  "start": 20.945,
+  "end": 21.13
+ },
+ {
+  "id": "w65",
+  "text": "voando",
+  "start": 21.212,
+  "end": 21.583
+ },
+ {
+  "id": "w66",
+  "text": "pra",
+  "start": 21.618,
+  "end": 21.734
+ },
+ {
+  "id": "w67",
+  "text": "fundar",
+  "start": 21.769,
+  "end": 22.094
+ },
+ {
+  "id": "w68",
+  "text": "outro",
+  "start": 22.141,
+  "end": 22.315
+ },
+ {
+  "id": "w69",
+  "text": "formigueiro,",
+  "start": 22.373,
+  "end": 22.976
+ },
+ {
+  "id": "w70",
+  "text": "ela",
+  "start": 23.162,
+  "end": 23.325
+ },
+ {
+  "id": "w71",
+  "text": "leva",
+  "start": 23.36,
+  "end": 23.534
+ },
+ {
+  "id": "w72",
+  "text": "na",
+  "start": 23.569,
+  "end": 23.627
+ },
+ {
+  "id": "w73",
+  "text": "boca",
+  "start": 23.661,
+  "end": 23.87
+ },
+ {
+  "id": "w74",
+  "text": "um",
+  "start": 23.894,
+  "end": 23.952
+ },
+ {
+  "id": "w75",
+  "text": "pedacinho",
+  "start": 24.01,
+  "end": 24.497
+ },
+ {
+  "id": "w76",
+  "text": "da",
+  "start": 24.532,
+  "end": 24.602
+ },
+ {
+  "id": "w77",
+  "text": "horta",
+  "start": 24.637,
+  "end": 24.834
+ },
+ {
+  "id": "w78",
+  "text": "da",
+  "start": 24.869,
+  "end": 24.939
+ },
+ {
+  "id": "w79",
+  "text": "mãe.",
+  "start": 24.985,
+  "end": 25.345
+ },
+ {
+  "id": "w80",
+  "text": "Ela",
+  "start": 25.682,
+  "end": 25.867
+ },
+ {
+  "id": "w81",
+  "text": "cava",
+  "start": 25.914,
+  "end": 26.111
+ },
+ {
+  "id": "w82",
+  "text": "um",
+  "start": 26.134,
+  "end": 26.181
+ },
+ {
+  "id": "w83",
+  "text": "buraco,",
+  "start": 26.216,
+  "end": 26.692
+ },
+ {
+  "id": "w84",
+  "text": "cospe",
+  "start": 26.901,
+  "end": 27.226
+ },
+ {
+  "id": "w85",
+  "text": "essa",
+  "start": 27.249,
+  "end": 27.388
+ },
+ {
+  "id": "w86",
+  "text": "muda",
+  "start": 27.423,
+  "end": 27.748
+ },
+ {
+  "id": "w87",
+  "text": "e",
+  "start": 27.795,
+  "end": 27.841
+ },
+ {
+  "id": "w88",
+  "text": "cuida",
+  "start": 27.888,
+  "end": 28.097
+ },
+ {
+  "id": "w89",
+  "text": "dela",
+  "start": 28.132,
+  "end": 28.306
+ },
+ {
+  "id": "w90",
+  "text": "sozinha,",
+  "start": 28.341,
+  "end": 28.956
+ },
+ {
+  "id": "w91",
+  "text": "fechada",
+  "start": 29.142,
+  "end": 29.502
+ },
+ {
+  "id": "w92",
+  "text": "lá",
+  "start": 29.536,
+  "end": 29.606
+ },
+ {
+  "id": "w93",
+  "text": "embaixo",
+  "start": 29.629,
+  "end": 30.012
+ },
+ {
+  "id": "w94",
+  "text": "por",
+  "start": 30.07,
+  "end": 30.175
+ },
+ {
+  "id": "w95",
+  "text": "uns",
+  "start": 30.233,
+  "end": 30.314
+ },
+ {
+  "id": "w96",
+  "text": "dois",
+  "start": 30.338,
+  "end": 30.5
+ },
+ {
+  "id": "w97",
+  "text": "meses.",
+  "start": 30.558,
+  "end": 31.092
+ },
+ {
+  "id": "w98",
+  "text": "A",
+  "start": 31.533,
+  "end": 31.58
+ },
+ {
+  "id": "w99",
+  "text": "primeira",
+  "start": 31.649,
+  "end": 31.905
+ },
+ {
+  "id": "w100",
+  "text": "filha",
+  "start": 31.963,
+  "end": 32.149
+ },
+ {
+  "id": "w101",
+  "text": "nasce",
+  "start": 32.195,
+  "end": 32.567
+ },
+ {
+  "id": "w102",
+  "text": "e,",
+  "start": 32.671,
+  "end": 32.845
+ },
+ {
+  "id": "w103",
+  "text": "semanas",
+  "start": 32.996,
+  "end": 33.403
+ },
+ {
+  "id": "w104",
+  "text": "depois,",
+  "start": 33.437,
+  "end": 33.902
+ },
+ {
+  "id": "w105",
+  "text": "sobe",
+  "start": 34.053,
+  "end": 34.331
+ },
+ {
+  "id": "w106",
+  "text": "na",
+  "start": 34.355,
+  "end": 34.413
+ },
+ {
+  "id": "w107",
+  "text": "primeira",
+  "start": 34.447,
+  "end": 34.726
+ },
+ {
+  "id": "w108",
+  "text": "planta.",
+  "start": 34.761,
+  "end": 35.109
+ },
+ {
+  "id": "w109",
+  "text": "E",
+  "start": 35.295,
+  "end": 35.376
+ },
+ {
+  "id": "w110",
+  "text": "pronto:",
+  "start": 35.458,
+  "end": 35.992
+ }
+]

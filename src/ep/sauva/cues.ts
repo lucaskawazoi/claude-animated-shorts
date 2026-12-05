@@ -1,0 +1,36 @@
+// Episódio «sauva» (MEP34, qua 09/12): a saúva corta folha e não come; o formigueiro é uma horta de fungo, e a tanajura
+// leva na boca uma muda da horta da mãe. Caminho dos explicadores, alavanca 5 (público e tema: agro). Fatos: videos/mep-shorts/e27-sauva/FONTES.md.
+import { DURATION_S, endOf, find } from "../../toy/cues";
+
+export const T = {
+  hook: 0, naoCome: find("e nao come"), nenhum: find("nenhum pedaco"),
+  leva: find("ela leva a folha"), baixo: find("pra baixo da terra"),
+  la: find("la formigas menores"), mastigam: find("mastigam a folha"), pasta: find("virar pasta"), plantam: find("e plantam"), fungo: find("um fungo em cima"),
+  horta: find("o formigueiro e uma horta"), adubo: find("a folha e o adubo"), comida: find("e o fungo e a comida"),
+  sem: find("sem a horta"), fome: find("passa fome"),
+  porIsso: find("por isso"), tanajura: find("a tanajura"), voando: find("sai voando"), boca: find("leva na boca"), mae: find("da horta da mae"),
+  cava: find("ela cava"), cospe: find("cospe essa muda"), cuida: find("e cuida dela"), fechada: find("fechada la embaixo"), meses: find("dois meses"),
+  filha: find("a primeira filha nasce"), sobe: find("sobe na primeira"), planta: find("primeira planta"), pronto: find("e pronto"),
+  end: DURATION_S,
+};
+
+const q = (x: number) => Math.round(x * 30) / 30;
+/** corte seco a cada ângulo novo (Lucas, 03/12: «dopamina, não infantil»: imagem nova a cada corte, nada deslizando) */
+export const CUTS: number[] = [T.leva, T.la, T.plantam, T.horta, T.porIsso, T.voando, T.boca, T.cava, T.cospe, T.filha, T.sobe].map(q);
+
+const S: [string, number, number, number?][] = [];
+for (const c of CUTS) S.push(["whoosh", c - 0.22, -17]);
+// alavanca 4 mantida: cada peça soa quando age (todos do acervo do canal, sem custo novo); 4º campo 1 = não abaixa com a voz
+S.push(["crickets", 0, -24], ["crickets", 1.6, -26], ["crickets", T.sobe, -24], ["crickets", T.sobe + 1.6, -26]); // a noite
+S.push(["chisel", 0.2, -13, 1], ["chisel", 2.0, -14, 1], ["crack", T.nenhum - 0.05, -8, 1]); // a mandíbula serrando; o pedaço solta
+S.push(["paper", T.leva + 0.1, -16], ["drag", T.baixo, -20]); // o carreiro de folhas
+S.push(["squelch", T.mastigam + 0.05, -10, 1], ["mud", T.pasta, -14]); // mastigam até virar pasta
+for (let k = 0; k < 5; k++) S.push(["pop1", T.fungo + 0.05 + k * 0.17, -6, 1]); // cada tufo do fungo brota
+S.push(["click", T.adubo, -12, 1], ["click", T.comida, -12, 1], ["drain", T.fome, -14]); // as pílulas; a horta murcha
+S.push(["buzz", T.tanajura, -16], ["wind", T.voando - 0.1, -15], ["buzz", T.boca, -20]); // as asas
+S.push(["dig", T.cava + 0.25, -11, 1], ["pop1", T.cospe + 0.15, -4, 1], ["thud", T.fechada + 0.05, -9, 1]); // cava, cospe, fecha
+for (let k = 0; k < 4; k++) S.push(["tick", T.fechada + 0.4 + k * 0.6, -18]); // os dias passando
+S.push(["chime", T.filha + 0.2, -11, 1], ["chisel", T.end - 0.35, -14, 1]); // nasce a filha; ela começa a serrar (emenda no começo)
+export const SFX = S;
+/** a trilha respira nas viradas: silêncio seco antes de «E não come», antes da tanajura e antes do «E pronto» */
+export const BED: [number, number, number][] = [[endOf("cortando folha") - 0.02, endOf("nenhum pedaco") + 0.1, -60], [T.porIsso - 0.4, T.porIsso + 0.05, -60], [T.pronto - 0.05, T.pronto + 0.35, -60]];
