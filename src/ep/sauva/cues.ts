@@ -16,7 +16,7 @@ export const T = {
 
 const q = (x: number) => Math.round(x * 30) / 30;
 /** corte seco a cada ângulo novo (Lucas, 03/12: «dopamina, não infantil»: imagem nova a cada corte, nada deslizando) */
-export const CUTS: number[] = [T.leva, T.la, T.plantam, T.horta, T.porIsso, T.voando, T.boca, T.cava, T.cospe, T.filha, T.sobe].map(q);
+export const CUTS: number[] = [T.leva, T.la, T.plantam, T.horta, T.adubo, T.sem, T.porIsso, T.voando, T.boca, T.cava, T.cospe, T.filha, T.sobe].map(q);
 
 const S: [string, number, number, number?][] = [];
 for (const c of CUTS) S.push(["whoosh", c - 0.22, -17]);
@@ -25,11 +25,11 @@ S.push(["crickets", 0, -24], ["crickets", 1.6, -26], ["crickets", T.sobe, -24], 
 S.push(["chisel", 0.2, -13, 1], ["chisel", 2.0, -14, 1], ["crack", T.nenhum - 0.05, -8, 1]); // a mandíbula serrando; o pedaço solta
 S.push(["drag", T.baixo, -20]); // o carreiro de folhas (o «paper» ficava 20 dB abaixo de voz + trilha: saiu)
 S.push(["mud", T.pasta, -14]); // vira pasta (o «squelch» em «mastigam» sumia debaixo da voz: saiu)
-for (let k = 0; k < 5; k++) S.push(["pop1", T.fungo + 0.05 + k * 0.17, -6, 1]); // cada tufo do fungo brota
-S.push(["pop", T.adubo, -6, 1], ["pop", T.comida, -6, 1], ["drain", T.fome, -14]); // as pílulas (o «click» ficava 30 dB abaixo); a horta murcha
+for (let k = 0; k < 5; k++) S.push(["pop1", T.fungo + 0.05 + k * 0.17, -10, 1]); // cada tufo do fungo brota
+S.push(["pop", T.adubo, -6, 1], ["pop", T.comida, -6, 1]); // as pílulas (o «click» ficava 30 dB abaixo); o «drain» da fome abafava a palavra «fome» (crítico 1): saiu
 S.push(["buzz", T.tanajura, -6, 1], ["wind", T.voando - 0.1, -15], ["buzz", T.boca, -9, 1]); // as asas
-S.push(["dig", T.cava + 0.25, -11, 1], ["pop", endOf("cospe essa muda") - 0.05, -2, 1], ["thud", T.fechada + 0.05, -9, 1]); // cava, cospe, fecha
-for (let k = 0; k < 4; k++) S.push(["tick", T.fechada + 0.4 + k * 0.6, -18]); // os dias passando
+S.push(["dig", T.cava + 0.25, -11, 1], ["pop", T.cospe + 0.25, -8, 1], ["thud", T.fechada + 0.05, -9, 1]); // cava, cospe, fecha
+for (let k = 0; k < 4; k++) S.push(["tick", T.fechada + 0.4 + k * 0.6, -23]); // os dias passando
 S.push(["chime", T.filha + 0.2, -11, 1], ["chisel", T.end - 0.35, -14, 1]); // nasce a filha; ela começa a serrar (emenda no começo)
 export const SFX = S;
 /** a trilha respira nas viradas: silêncio seco antes de «E não come», antes da tanajura e antes do «E pronto» */

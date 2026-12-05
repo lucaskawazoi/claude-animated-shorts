@@ -18,7 +18,7 @@ export const find = (phrase: string, nth = 0, lead = 0.07) => Math.max(0, words[
 /** fim (s) da n-ésima ocorrência de uma frase */
 export const endOf = (phrase: string, nth = 0) => { const [i, n] = at(phrase, nth); return words[i + n - 1].end; };
 
-export const DURATION_S = words[words.length - 1].end + 0.5;
+export const DURATION_S = words[words.length - 1].end + 0.15; // saúva: a pausa da volta era o dobro das outras (crítico 1)
 export const TOTAL_FRAMES = Math.ceil(DURATION_S * FPS);
 
 // Régua (dissect do reel de referência, 96,733 s): planos e cortes duros, escalados à duração deste episódio.
