@@ -21,15 +21,15 @@ const ROWS: R[] = [
   [T.la, add(LC, [0.1, 1.45, 1.8]), add(LC, [0.1, 0.08, 0]), add(LC, [0.1, 1.35, 1.65]), add(LC, [0.1, 0.08, 0]), 44, "a câmara de perto: três formigas mastigam o pedaço, que encolhe e vira pasta"],
   [T.plantam, add(LC, [0.75, 1.25, 1.2]), add(LC, [0.15, -0.12, 0.1]), add(LC, [0.7, 1.15, 1.1]), add(LC, [0.15, -0.12, 0.1]), 44, "de cima: a formiga traz a bolinha branca, e os tufos do fungo brotam em cima da pasta"],
   [T.horta, [0.15, -1.6, 9.6], [0.15, -1.75, 0], [0.15, -1.6, 9.2], [0.15, -1.75, 0], 46, "o formigueiro inteiro em corte, monte abaixo das pílulas: câmaras com a horta branca"],
-  [T.adubo, [1.05, -1.72, 1.55], [0.95, -2.0, 0], [1.0, -1.74, 1.4], [0.95, -2.0, 0], 44, "uma câmara de perto: folha verde por baixo, fungo branco por cima, formiga comendo"],
+  [T.adubo, [1.05, -1.82, 1.6], [1.0, -2.12, 0], [1.02, -1.84, 1.45], [1.0, -2.12, 0], 44, "uma câmara de perto: folha verde por baixo, fungo branco por cima, formiga comendo"],
   [T.sem, [0.15, -1.6, 9.4], [0.15, -1.75, 0], [0.15, -1.6, 9.0], [0.15, -1.75, 0], 46, "o formigueiro inteiro de novo: com fome, as hortas ficam cinza e tudo para"],
   [T.porIsso, add(MOUNT, [0.95, 0.6, 1.9]), add(MOUNT, [0.05, 0.5, 0]), add(MOUNT, [0.85, 0.6, 1.75]), add(MOUNT, [0.05, 0.55, 0]), 44, "o monte de terra: a tanajura sai do buraco, de asas"],
   [T.voando, add(MOUNT, [0.6, 0.15, 2.4]), add(MOUNT, [0.3, 1.8, 0]), add(MOUNT, [0.6, 0.15, 2.4]), add(MOUNT, [0.3, 1.8, 0]), 44, "de baixo: a tanajura voa contra a lua"],
   [T.boca, add(QH, [2.0, 0.95, 3.3]), add(QH, [0.8, 0.42, 0]), add(QH, [1.9, 0.9, 3.05]), add(QH, [0.8, 0.42, 0]), 40, "a cabeça da tanajura de perto: a bolinha branca na boca"],
   [T.cava, add(NS, [0.25, -0.35, 2.9]), add(NS, [0.2, -0.55, 0]), add(NS, [0.2, -0.38, 2.7]), add(NS, [0.15, -0.6, 0]), 46, "o chão novo em corte: ela pousa, perde as asas e cava"],
-  [T.cospe, add(NS, [-0.1, -1.3, 2.5]), add(NS, [-0.1, -1.5, 0]), add(NS, [-0.1, -1.3, 2.35]), add(NS, [-0.1, -1.5, 0]), 44, "a câmara nova: ela cospe a muda, que cresce; os ovos; a entrada se fecha"],
+  [T.cospe - 0.3, add(NS, [-0.1, -1.3, 2.5]), add(NS, [-0.1, -1.5, 0]), add(NS, [-0.1, -1.3, 2.35]), add(NS, [-0.1, -1.5, 0]), 44, "a câmara nova: ela cospe a muda, que cresce; os ovos; a entrada se fecha"],
   [T.filha, add(NS, [0.6, -1.2, 1.8]), add(NS, [0.15, -1.5, 0]), add(NS, [0.55, -1.2, 1.65]), add(NS, [0.15, -1.5, 0]), 44, "nasce a primeira filha, do lado da horta"],
-  [T.sobe, add(HOOK[0], [0.02, 0.08, 0.3]), add(HOOK[1], [0, 0.04, 0]), add(HOOK[0], [0.01, 0.04, 0.12]), add(HOOK[1], [0, 0.02, 0]), 42, "a filha sobe o caule da erva até a folha"],
+  [T.sobe, [1.62, 1.0, 0.5], [1.12, 1.32, -0.45], [1.58, 1.05, 0.42], [1.12, 1.42, -0.45], 44, "de baixo, ao lado do caule: a filha sobe a erva até a folha"],
   [tCut, HOOK[0], HOOK[1], HOOK[0], HOOK[1], 42, "corte seco: ela já serrando, o primeiro quadro"],
 ];
 const outQuad = (u: number) => 1 - (1 - u) * (1 - u);
