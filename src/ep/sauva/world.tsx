@@ -113,7 +113,7 @@ const cutAt = (k: number): V3 => [mandX(k) - MX, HL[1] + 0.008, HL[2] - 0.03];
 /** o fim: a filha sobe o caule e, num corte seco, já está na pose do 1º quadro (crítico 2: chegando andando, o abdome atravessava a folha) */
 export const tCut = T.end - 0.65;
 /** a saúva do gancho (e, no fim, a primeira filha chegando à mesma folha pelo caule) */
-const IN: Path = [unTilt([STEM[0], 1.22, STEM[2] - 0.05]), unTilt([STEM[0], HL[1] - 0.06, STEM[2] - 0.05])];
+const IN: Path = [unTilt([STEM[0], 1.12, STEM[2] - 0.05]), unTilt([STEM[0], HL[1] - 0.27, STEM[2] - 0.05])]; // a cabeça para abaixo da folha (crítico 4: entrava na base dela)
 export const hookAnt = (t: number): AntP & { vis: boolean } => {
   // serrando: cabeça baixa, a mandíbula encosta na folha (crítico 2: ficava ~80 px acima)
   if (t < T.nenhum) return { p: cutAt(cutK(t)), yaw: 0, pitch: -0.2, s: HS, t, chew: 1, walk: 0.45, vis: true };

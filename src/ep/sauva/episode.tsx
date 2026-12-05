@@ -29,7 +29,7 @@ const ROWS: R[] = [
   [T.cava, add(NS, [0.25, -0.35, 2.9]), add(NS, [0.2, -0.55, 0]), add(NS, [0.2, -0.38, 2.7]), add(NS, [0.15, -0.6, 0]), 46, "o chão novo em corte: ela pousa, perde as asas e cava"],
   [T.cospe - 0.3, add(NS, [-0.1, -1.3, 2.5]), add(NS, [-0.1, -1.5, 0]), add(NS, [-0.1, -1.3, 2.35]), add(NS, [-0.1, -1.5, 0]), 44, "a câmara nova: ela cospe a muda, que cresce; os ovos; a entrada se fecha"],
   [T.filha, add(NS, [0.6, -1.2, 1.8]), add(NS, [0.15, -1.5, 0]), add(NS, [0.55, -1.2, 1.65]), add(NS, [0.15, -1.5, 0]), 44, "nasce a primeira filha, do lado da horta"],
-  [T.sobe, [1.62, 1.0, 0.5], [1.12, 1.17, -0.45], [1.58, 1.05, 0.42], [1.12, 1.27, -0.45], 44, "de baixo, ao lado do caule: a filha sobe a erva até a folha"],
+  [T.sobe, [1.62, 1.0, 0.5], [1.12, 1.06, -0.45], [1.58, 1.05, 0.42], [1.12, 1.14, -0.45], 44, "de baixo, ao lado do caule: a filha sobe a erva até a folha"],
   [tCut, HOOK[0], HOOK[1], HOOK[0], HOOK[1], 42, "corte seco: ela já serrando, o primeiro quadro"],
 ];
 const outQuad = (u: number) => 1 - (1 - u) * (1 - u);
