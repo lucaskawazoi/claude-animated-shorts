@@ -201,7 +201,8 @@ const Trail: React.FC<{ t: number; p: Path; n: number; speed: number; off: numbe
   <G>
     {Array.from({ length: n }, (_, i) => {
       const u = fract(i / n + t * rate(speed) + off), [yaw, pitch] = head(p, u);
-      return <Ant key={i} p={along(p, u)} yaw={yaw} pitch={pitch} s={0.8} t={t + i * 0.37} walk={1} carry={1} />;
+      const edge = Math.min(1, u / 0.06, (1 - u) / 0.06); // nas pontas do caminho ela cresce/encolhe: o recomeço não salta (crítico 5)
+      return <Ant key={i} p={along(p, u)} yaw={yaw} pitch={pitch} s={0.8 * edge} t={t + i * 0.37} walk={1} carry={1} vis={edge > 0.02} />;
     })}
   </G>
 );
@@ -275,7 +276,7 @@ const dig = (t: number) => ease(t, T.cava + 0.2, T.cospe - 0.1);
 const NewNest: React.FC<{ t: number }> = ({ t }) => {
   const d = dig(t), sh: Path = [[0.15, 0.04, 0.12], [0.05, -0.45, 0.12], [-0.02, -0.9, 0.12], [-0.12, -1.2, 0.12]];
   const qu = Math.min(d, 0.97), [qy, qp] = head(sh, qu), land = ease(t, T.cava - 0.3, T.cava + 0.15);
-  const spit = T.cospe + 0.25, grow = t >= spit + 0.15 ? 0.5 + 0.5 * ease(t, T.cuida, T.filha) : 0, plug = ease(t, T.fechada - 0.05, T.fechada + 0.25);
+  const spit = T.cospe + 0.25, grow = t >= spit + 0.15 ? 0.15 + 0.85 * ease(t, spit + 0.15, T.filha) : 0, plug = ease(t, T.fechada - 0.05, T.fechada + 0.25);
   const born = ease(t, T.filha + 0.1, T.filha + 0.9);
   const care = t >= T.cuida ? 0.06 * Math.sin((t - T.cuida) * 5) : 0; // cuidando: vai e vem na horta
   const inCh = t >= T.cospe - 0.3, // ela entra na câmara no corte seco de T.cospe − 0,3 (o giro de um quadro ficava à vista)
@@ -288,7 +289,7 @@ const NewNest: React.FC<{ t: number }> = ({ t }) => {
       <Box s={[12, 0.1, 6]} p={[0, -0.02, -3]} c={GRASS} recv={false} />
       {d > 0.02 && <Strip a={[0.12, -0.04, 0.02]} b={(([x, y]) => [x, y, 0.02] as V3)(along(sh, Math.min(d + 0.06, 0.82)))} w={0.24} />}
       {d > 0.6 && <Chamber c={NC} seed={900} k={ease(t, T.cava + 0.6, T.cospe - 0.35)} garden={false} />}
-      {grow > 0 && <Garden x={NC[0] + 0.2} y={NC[1] + 0.05} rx={0.26 * grow} ry={0.2 * grow} seed={777} n={8} z={0.1} />}
+      {grow > 0 && <Garden x={NC[0] + 0.2} y={NC[1] - 0.05 + 0.1 * grow} rx={0.26 * grow} ry={0.2 * grow} seed={777} n={8} z={0.1} />}
       {t >= T.fechada + 0.5 && [0, 1, 2].map((i) => <Sph key={i} rad={0.035} p={[0.05 + i * 0.07, NC[1] - 0.23, 0.16]} sc={[1.4, 1, 1]} c="#fffaf0" cast={false} />)}
       {/* fechada: terra clara tampa o túnel logo acima da câmara (a boca lá em cima ficava fora do quadro) */}
       {plug > 0 && <Box s={[0.3, 0.2, 0.05]} p={[-0.01, -0.8 + 0.3 * (1 - plug), 0.05]} c={MOUND} cast={false} />}
