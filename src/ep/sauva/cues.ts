@@ -28,7 +28,7 @@ S.push(["mud", T.pasta, -14]); // vira pasta (o «squelch» em «mastigam» sumi
 for (let k = 0; k < 5; k++) S.push(["pop1", T.fungo + 0.05 + k * 0.17, -10, 1]); // cada tufo do fungo brota
 S.push(["pop", T.adubo, -6, 1], ["pop", T.comida, -6, 1]); // as pílulas (o «click» ficava 30 dB abaixo); o «drain» da fome abafava a palavra «fome» (crítico 1): saiu
 S.push(["buzz", T.tanajura, -6, 1], ["wind", T.voando - 0.1, -15], ["buzz", T.boca, -9, 1]); // as asas
-S.push(["dig", T.cava + 0.25, -11, 1], ["pop", T.cospe + 0.25, -8, 1], ["thud", T.fechada + 0.05, -9, 1]); // cava, cospe, fecha
+S.push(["dig", T.cava + 0.25, -11, 1], ["pop", T.cospe + 0.25, -5, 1], ["thud", T.fechada + 0.05, -9, 1]); // cava, cospe, fecha
 for (let k = 0; k < 4; k++) S.push(["tick", T.fechada + 0.4 + k * 0.6, -23]); // os dias passando
 S.push(["chime", T.filha + 0.2, -11, 1], ["chisel", T.end - 0.35, -14, 1]); // nasce a filha; ela começa a serrar (emenda no começo)
 export const SFX = S;
