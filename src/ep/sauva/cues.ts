@@ -19,7 +19,8 @@ const q = (x: number) => Math.round(x * 30) / 30;
 export const CUTS: number[] = [T.leva, T.la, T.plantam, T.horta, T.adubo, T.sem, T.porIsso, T.voando, T.boca, T.cava, T.cospe - 0.3, T.filha, T.sobe, T.end - 0.65].map(q); // o último (T.end − 0,65 = tCut do mundo): a filha já serrando
 
 const S: [string, number, number, number?][] = [];
-for (const c of CUTS) if (c !== q(T.porIsso) && c !== q(T.end - 0.65) && c !== q(T.cospe - 0.3)) // o do corte da câmara nova cobria «buraco» S.push(["whoosh", c - 0.22, -24]); // nada no respiro antes de «Por isso» (crítico 2)
+// sem whoosh no respiro antes de «Por isso», no corte da volta e no da câmara nova (cobria «buraco»)
+for (const c of CUTS) if (c !== q(T.porIsso) && c !== q(T.end - 0.65) && c !== q(T.cospe - 0.3)) S.push(["whoosh", c - 0.22, -24]);
 // alavanca 4 mantida: cada peça soa quando age (todos do acervo do canal, sem custo novo); 4º campo 1 = não abaixa com a voz
 S.push(["crickets", 0, -24], ["crickets", 1.6, -26], ["crickets", T.sobe, -24], ["crickets", T.sobe + 1.6, -26]); // a noite
 S.push(["chisel", 0.2, -13, 1], ["chisel", 2.0, -14, 1], ["crack", T.nenhum - 0.17, -8, 1]); // a mandíbula serrando; o pedaço solta
