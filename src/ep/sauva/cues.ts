@@ -23,12 +23,12 @@ for (const c of CUTS) S.push(["whoosh", c - 0.22, -17]);
 // alavanca 4 mantida: cada peça soa quando age (todos do acervo do canal, sem custo novo); 4º campo 1 = não abaixa com a voz
 S.push(["crickets", 0, -24], ["crickets", 1.6, -26], ["crickets", T.sobe, -24], ["crickets", T.sobe + 1.6, -26]); // a noite
 S.push(["chisel", 0.2, -13, 1], ["chisel", 2.0, -14, 1], ["crack", T.nenhum - 0.05, -8, 1]); // a mandíbula serrando; o pedaço solta
-S.push(["paper", T.leva + 0.1, -16], ["drag", T.baixo, -20]); // o carreiro de folhas
-S.push(["squelch", T.mastigam + 0.05, -10, 1], ["mud", T.pasta, -14]); // mastigam até virar pasta
+S.push(["drag", T.baixo, -20]); // o carreiro de folhas (o «paper» ficava 20 dB abaixo de voz + trilha: saiu)
+S.push(["mud", T.pasta, -14]); // vira pasta (o «squelch» em «mastigam» sumia debaixo da voz: saiu)
 for (let k = 0; k < 5; k++) S.push(["pop1", T.fungo + 0.05 + k * 0.17, -6, 1]); // cada tufo do fungo brota
-S.push(["click", T.adubo, -12, 1], ["click", T.comida, -12, 1], ["drain", T.fome, -14]); // as pílulas; a horta murcha
-S.push(["buzz", T.tanajura, -16], ["wind", T.voando - 0.1, -15], ["buzz", T.boca, -20]); // as asas
-S.push(["dig", T.cava + 0.25, -11, 1], ["pop1", T.cospe + 0.15, -4, 1], ["thud", T.fechada + 0.05, -9, 1]); // cava, cospe, fecha
+S.push(["pop", T.adubo, -6, 1], ["pop", T.comida, -6, 1], ["drain", T.fome, -14]); // as pílulas (o «click» ficava 30 dB abaixo); a horta murcha
+S.push(["buzz", T.tanajura, -6, 1], ["wind", T.voando - 0.1, -15], ["buzz", T.boca, -9, 1]); // as asas
+S.push(["dig", T.cava + 0.25, -11, 1], ["pop", endOf("cospe essa muda") - 0.05, -2, 1], ["thud", T.fechada + 0.05, -9, 1]); // cava, cospe, fecha
 for (let k = 0; k < 4; k++) S.push(["tick", T.fechada + 0.4 + k * 0.6, -18]); // os dias passando
 S.push(["chime", T.filha + 0.2, -11, 1], ["chisel", T.end - 0.35, -14, 1]); // nasce a filha; ela começa a serrar (emenda no começo)
 export const SFX = S;

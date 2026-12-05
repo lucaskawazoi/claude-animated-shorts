@@ -110,7 +110,7 @@ const cutAt = (k: number): V3 => [HL[0] - 0.2 * HS, HL[1] + 0.008, HL[2] - W + 0
 const IN: Path = [unTilt([STEM[0] + 0.01, 1.05, STEM[2] + 0.05]), unTilt([STEM[0] + 0.01, HL[1] - 0.02, STEM[2] + 0.05]), [HL[0] - 0.38, HL[1] + 0.008, cutAt(0)[2]], cutAt(0)];
 export const hookAnt = (t: number): AntP & { vis: boolean } => {
   if (t < T.nenhum) return { p: cutAt(cutK(t)), yaw: 0, s: HS, t, chew: 1, walk: 0.3, vis: true };
-  if (t < T.leva + 0.6) { const a = cutAt(1); return { p: [a[0] - 0.04 * ease(t, T.nenhum, T.leva), a[1], a[2]], yaw: 0, s: HS, t, walk: 0.25, carry: outBack(ease(t, T.nenhum - 0.05, T.nenhum + 0.3)), vis: true }; }
+  if (t < T.leva + 0.6) { const a = cutAt(1); return { p: [a[0] - 0.04 * ease(t, T.nenhum, T.leva), a[1], a[2]], yaw: 0, s: HS, t, walk: 0.25, carry: 1.45 * outBack(ease(t, T.nenhum - 0.05, T.nenhum + 0.3)), vis: true }; }
   if (t < T.sobe) return { p: [0, -50, 0], t, vis: false };
   const u = prog(t, T.sobe, T.end - 0.3);
   if (u >= 1) return { p: cutAt(0), yaw: 0, s: HS, t, chew: 1, walk: 0.3, vis: true };
@@ -215,7 +215,7 @@ const Nest: React.FC<{ t: number }> = ({ t }) => {
 
 // ---------- a lupa: a folha vira pasta e o fungo é plantado ----------
 export const LC: V3 = [60, -30, 0];
-const pulpN = (t: number) => Math.round(14 * ease(t, T.mastigam, T.pasta + 0.5));
+const pulpN = (t: number) => Math.round(13 * ease(t, T.mastigam, T.pasta + 0.5));
 const Lupa: React.FC<{ t: number }> = ({ t }) => {
   const shrink = 1 - 0.75 * ease(t, T.mastigam, T.pasta + 0.4), sprout = (i: number) => outBack(ease(t, T.fungo - 0.1 + i * 0.12, T.fungo + 0.35 + i * 0.12));
   const chewers: [number, number][] = [[-0.62, 0.15], [0.6, -0.1], [0.05, -0.55]];
@@ -226,9 +226,9 @@ const Lupa: React.FC<{ t: number }> = ({ t }) => {
       <Sph rad={1} p={[0, 1.5, -2.0]} sc={[4.2, 3, 0.4]} c="#6b3416" cast={false} />
       {/* o pedaço de folha que chegou, encolhendo enquanto vira pasta */}
       <Cyl rt={0.55 * shrink} h={0.02} seg={18} ts={PI / 2} tl={PI} p={[0.05, 0.02, 0]} c={LEAF} />
-      {Array.from({ length: pulpN(t) }, (_, i) => <Sph key={i} rad={0.11 + 0.05 * rnd(i + 3)} ws={8} hs={6} p={[-0.35 + 0.7 * rnd(i + 11), 0.08 + 0.1 * rnd(i + 5), -0.25 + 0.5 * rnd(i + 17)]} c={i % 3 ? PULP : LEAF_D} cast={false} />)}
+      {Array.from({ length: pulpN(t) * 2 }, (_, i) => <Sph key={i} rad={0.055 + 0.03 * rnd(i + 3)} ws={8} hs={6} p={[-0.28 + 0.56 * rnd(i + 11), 0.05 + 0.06 * rnd(i + 5), -0.2 + 0.4 * rnd(i + 17)]} c={i % 3 ? PULP : LEAF_D} cast={false} />)}
       {/* os tufos brancos do fungo, plantados em cima da pasta */}
-      {Array.from({ length: 9 }, (_, i) => { const s = sprout(i); return s > 0.01 && <Sph key={"f" + i} rad={0.09 * s} ws={8} hs={6} p={[-0.3 + 0.6 * rnd(i + 21), 0.26 + 0.05 * rnd(i + 2), -0.2 + 0.4 * rnd(i + 27)]} c={FUN} o={{ emissive: FUN, ei: 0.35 }} cast={false} />; })}
+      {Array.from({ length: 9 }, (_, i) => { const s = sprout(i); return s > 0.01 && <Sph key={"f" + i} rad={0.075 * s} ws={8} hs={6} p={[-0.26 + 0.52 * rnd(i + 21), 0.15 + 0.04 * rnd(i + 2), -0.18 + 0.36 * rnd(i + 27)]} c={FUN} o={{ emissive: FUN, ei: 0.35 }} cast={false} />; })}
       <Ant p={[lerp(0.5, 2.6, ease(t, T.la + 0.2, T.plantam)), 0, -0.1]} yaw={0} s={2.3} t={t} walk={1} vis={t < T.plantam} />
       {chewers.map(([x, z], i) => <Ant key={i} p={[x * 0.85, 0, z * 0.85]} yaw={Math.atan2(z, -x)} s={1.05} t={t + i * 0.4} chew={t >= T.mastigam && t < T.fungo ? 1 : 0.2} walk={t < T.mastigam ? 0.6 : 0} />)}
       {/* a que planta o tufo: chega com a bolinha branca na boca */}
@@ -284,7 +284,7 @@ export const World: React.FC<{ t: number }> = ({ t }) => (
   <>
     <Sky top="#05091c" mid="#0f1c45" low="#22346b" />
     <Stars />
-    <mesh position={[-0.4, 33, -110]} visible={moonOn(t)}><sphereGeometry args={[10, 32, 20]} /><meshBasicMaterial color="#fff4cf" fog={false} /></mesh>
+    <mesh position={[-0.4, 15, -110]} visible={moonOn(t)}><sphereGeometry args={[10, 32, 20]} /><meshBasicMaterial color="#fff4cf" fog={false} /></mesh>
     <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.001, -225]} receiveShadow><planeGeometry args={[900, 450]} /><meshStandardMaterial color="#123f22" /></mesh>
     <Trees spots={[[-5, 0, -6], [4.5, 0, -7], [-2.5, 0, -9], [7.5, 0, -4]]} c={["#14512a", "#1d6a35"]} />
     <Plant t={t} />

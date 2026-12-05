@@ -11,7 +11,7 @@ import { CUTS, SFX, T } from "./cues";
 import { HL, LC, NS, QH, QUEEN_FLY, World } from "./world";
 
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const HOOK: [V3, V3] = [add(HL, [-0.2, 0.12, 1.9]), add(HL, [-0.2, 0.2, -0.1])];
+const HOOK: [V3, V3] = [add(HL, [-0.2, 0.12, 1.9]), add(HL, [-0.2, 0.02, -0.1])]; // a formiga no meio do quadro: a legenda fica abaixo dela
 const MOUNT: V3 = [-0.6, 0, -0.45];
 type R = [number, V3, V3, V3, V3, number, string];
 // [início, pos de, olha de, pos até, olha até, fov, o que se vê]
@@ -25,8 +25,8 @@ const ROWS: R[] = [
   [T.voando, add(MOUNT, [0.6, 0.15, 2.4]), add(MOUNT, [0.3, 1.8, 0]), add(MOUNT, [0.6, 0.15, 2.4]), add(MOUNT, [0.3, 1.8, 0]), 44, "de baixo: a tanajura voa contra a lua"],
   [T.boca, add(QH, [1.2, 0.75, 2.6]), add(QH, [0.8, 0.45, 0]), add(QH, [1.1, 0.7, 2.3]), add(QH, [0.8, 0.45, 0]), 40, "a cabeça da tanajura de perto: a bolinha branca na boca"],
   [T.cava, add(NS, [0.25, -0.35, 2.9]), add(NS, [0.2, -0.55, 0]), add(NS, [0.2, -0.38, 2.7]), add(NS, [0.15, -0.6, 0]), 46, "o chão novo em corte: ela pousa, perde as asas e cava"],
-  [T.cospe, add(NS, [0.05, -1.05, 1.9]), add(NS, [0.0, -1.2, 0]), add(NS, [0.05, -1.05, 1.75]), add(NS, [0.0, -1.2, 0]), 44, "a câmara nova: ela cospe a muda, que cresce; os ovos; a entrada se fecha"],
-  [T.filha, add(NS, [0.6, -0.95, 1.8]), add(NS, [0.15, -1.2, 0]), add(NS, [0.55, -0.95, 1.65]), add(NS, [0.15, -1.2, 0]), 44, "nasce a primeira filha, do lado da horta"],
+  [T.cospe, add(NS, [0.05, -1.3, 1.9]), add(NS, [0.0, -1.5, 0]), add(NS, [0.05, -1.3, 1.75]), add(NS, [0.0, -1.5, 0]), 44, "a câmara nova: ela cospe a muda, que cresce; os ovos; a entrada se fecha"],
+  [T.filha, add(NS, [0.6, -1.2, 1.8]), add(NS, [0.15, -1.5, 0]), add(NS, [0.55, -1.2, 1.65]), add(NS, [0.15, -1.5, 0]), 44, "nasce a primeira filha, do lado da horta"],
   [T.sobe, add(HOOK[0], [0.02, 0.08, 0.3]), HOOK[1], HOOK[0], HOOK[1], 42, "a filha sobe o caule até a folha e começa a serrar: o primeiro quadro"],
 ];
 const outQuad = (u: number) => 1 - (1 - u) * (1 - u);
