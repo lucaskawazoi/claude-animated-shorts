@@ -130,7 +130,7 @@ const Plant: React.FC<{ t: number }> = ({ t }) => {
     <G>
       <Cyl rt={0.035} rb={0.05} h={HL[1]} p={[STEM[0], HL[1] / 2, STEM[2]]} c={LEAF_D} />
       {/* folhas de enfeite (para trás, longe da folha do gancho) */}
-      {[[0.5, 0.6], [0.8, 2.2], [1.1, 2.6], [1.3, -2.4]].map(([y, a], i) => (
+      {[[0.45, 0.6], [0.75, 2.2]].map(([y, a], i) => ( // só abaixo da subida (crítico 4: as de 1,1 e 1,3 atravessavam a cabeça da filha)
         <G key={i} p={[STEM[0], y, STEM[2]]} r={[0, a, 0.3]}>
           <Sph rad={0.36} p={[0.36, 0, 0]} sc={[1, 0.05, 0.45]} c={i % 2 ? LEAF_D : LEAF} />
         </G>
@@ -243,7 +243,7 @@ const Lupa: React.FC<{ t: number }> = ({ t }) => {
       <Box s={[14, 1, 8]} p={[0, -0.5, 0]} c="#9c5627" />
       <Sph rad={1} p={[0, 1.5, -2.0]} sc={[4.2, 3, 0.4]} c="#6b3416" cast={false} />
       {/* o pedaço de folha que chegou, encolhendo enquanto vira pasta */}
-      {t >= T.la + 0.3 && <Cyl rt={0.55 * shrink} h={0.02} seg={18} ts={PI / 2} tl={PI} p={[0.05, 0.02, 0]} c={LEAF} />}
+      {t >= T.la + 0.3 && <Cyl rt={0.55 * shrink} h={0.02} seg={18} ts={PI / 2} tl={PI} p={[0.05, lerp(0.3, 0.02, ease(t, T.la + 0.3, T.la + 0.48)), 0]} r={[lerp(-1.2, 0, ease(t, T.la + 0.3, T.la + 0.48)), 0, 0]} c={LEAF} />}
       {Array.from({ length: pulpN(t) * 2 }, (_, i) => <Sph key={i} rad={0.055 + 0.03 * rnd(i + 3)} ws={8} hs={6} p={[-0.28 + 0.56 * rnd(i + 11), 0.05 + 0.06 * rnd(i + 5), -0.2 + 0.4 * rnd(i + 17)]} c={i % 3 ? PULP : LEAF_D} cast={false} />)}
       {/* os tufos brancos do fungo, plantados em cima da pasta */}
       {Array.from({ length: 9 }, (_, i) => { const s = sprout(i); return s > 0.01 && <Sph key={"f" + i} rad={0.075 * s} ws={8} hs={6} p={i === 0 ? PLANT0 : [-0.26 + 0.52 * rnd(i + 21), 0.15 + 0.04 * rnd(i + 2), -0.18 + 0.36 * rnd(i + 27)]} c={FUN} o={{ emissive: FUN, ei: 0.35 }} cast={false} />; })}
@@ -256,9 +256,9 @@ const Lupa: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------- a tanajura: sai do monte voando, com a muda na boca ----------
-export const QUEEN_FLY = (t: number): V3 => { const u = ease(t, T.voando - 0.15, T.boca + 0.2); return [MOUNT[0] + 0.5 * u, 0.46 + 2.6 * u, MOUNT[2] + 0.2 * u]; };
+export const QUEEN_FLY = (t: number): V3 => { const u = ease(t, T.voando - 0.15, T.boca + 0.2), out = ease(t, T.porIsso, T.porIsso + 0.4); return [MOUNT[0] + 0.5 * u, 0.46 - 0.3 * (1 - out) + 2.6 * u, MOUNT[2] + 0.2 * u]; };
 const Queen: React.FC<{ t: number }> = ({ t }) => (
-  <Ant p={QUEEN_FLY(t)} yaw={-0.4} pitch={0.25 * ease(t, T.voando - 0.35, T.voando)} s={1.7} t={t} queen wings={1} flap={t >= T.voando - 0.3 ? 1 : 0.05} walk={t < T.voando - 0.15 ? 0.3 : 0} ball={1} vis={t >= T.porIsso - 0.2 && t < T.cava} />
+  <Ant p={QUEEN_FLY(t)} yaw={-0.4} pitch={0.25 * ease(t, T.voando - 0.35, T.voando)} s={1.7} t={t} queen wings={1} flap={t >= T.voando - 0.3 ? 1 : 0.05} walk={t < T.voando - 0.15 ? 0.3 : 0} ball={1} vis={t >= T.porIsso && t < T.cava} />
 );
 export const QH: V3 = [80, -30, 0];
 const Stars: React.FC = () => (
@@ -275,7 +275,7 @@ const dig = (t: number) => ease(t, T.cava + 0.2, T.cospe - 0.1);
 const NewNest: React.FC<{ t: number }> = ({ t }) => {
   const d = dig(t), sh: Path = [[0.15, 0.04, 0.12], [0.05, -0.45, 0.12], [-0.02, -0.9, 0.12], [-0.12, -1.2, 0.12]];
   const qu = Math.min(d, 0.97), [qy, qp] = head(sh, qu), land = ease(t, T.cava - 0.3, T.cava + 0.15);
-  const spit = T.cospe + 0.25, grow = t >= spit ? 0.5 + 0.5 * ease(t, T.cuida, T.filha) : 0, plug = ease(t, T.fechada - 0.05, T.fechada + 0.25);
+  const spit = T.cospe + 0.25, grow = t >= spit + 0.15 ? 0.5 + 0.5 * ease(t, T.cuida, T.filha) : 0, plug = ease(t, T.fechada - 0.05, T.fechada + 0.25);
   const born = ease(t, T.filha + 0.1, T.filha + 0.9);
   const care = t >= T.cuida ? 0.06 * Math.sin((t - T.cuida) * 5) : 0; // cuidando: vai e vem na horta
   const inCh = t >= T.cospe - 0.3, // ela entra na câmara no corte seco de T.cospe − 0,3 (o giro de um quadro ficava à vista)
