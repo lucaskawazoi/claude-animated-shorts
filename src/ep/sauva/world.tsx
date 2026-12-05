@@ -86,7 +86,7 @@ export const Ant: React.FC<AntP> = ({ p, yaw = 0, pitch = 0, s = 1, t, walk = 0,
       )}
       {/* asas da tanajura: dobradas para trás ou batendo */}
       {wings > 0 && [1, -1].flatMap((sd) => [0, 1].map((k) => (
-        <G key={"w" + sd + k} p={[0.03 - k * 0.03, 0.13, sd * 0.02]} r={[sd * (0.12 + flap * (0.5 + 0.6 * Math.sin(t * 46 + k))), sd * (0.25 + k * 0.25), 0]}>
+        <G key={"w" + sd + k} p={[0.03 - k * 0.03, 0.13, sd * 0.02]} r={[sd * (0.12 + flap * (0.5 + 0.6 * Math.sin(t * 24 + k))), sd * (0.25 + k * 0.25), 0]}>
           <Sph rad={0.26 - k * 0.05} p={[-0.24 + k * 0.03, 0, sd * 0.06]} sc={[1, 0.03, 0.3]} c="#e9f2ff" o={{ opacity: 0.55 * wings, depthWrite: false, rough: 0.2 }} cast={false} />
         </G>
       )))}
@@ -285,7 +285,7 @@ export const World: React.FC<{ t: number }> = ({ t }) => (
     <Sky top="#05091c" mid="#0f1c45" low="#22346b" />
     <Stars />
     <mesh position={[-0.4, 15, -110]} visible={moonOn(t)}><sphereGeometry args={[10, 32, 20]} /><meshBasicMaterial color="#fff4cf" fog={false} /></mesh>
-    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.001, -225]} receiveShadow><planeGeometry args={[900, 450]} /><meshStandardMaterial color="#123f22" /></mesh>
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.001, -225]}><planeGeometry args={[900, 450]} /><meshStandardMaterial color="#123f22" /></mesh>
     <Trees spots={[[-5, 0, -6], [4.5, 0, -7], [-2.5, 0, -9], [7.5, 0, -4]]} c={["#14512a", "#1d6a35"]} />
     <Plant t={t} />
     <Nest t={t} />
