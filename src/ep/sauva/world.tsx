@@ -109,18 +109,18 @@ const cutK = (t: number) => (t < T.nenhum ? ease(t, 0.1, T.nenhum - 0.08) : 0);
 const tipOn = (t: number) => t < T.nenhum || t >= T.sobe;
 const MX = 0.2 * HS; // da cintura à ponta da mandíbula
 const mandX = (k: number) => lerp(L0 + 0.12, L1 - 0.1, k);
-const cutAt = (k: number): V3 => [mandX(k) - MX, HL[1] + 0.008, HL[2] - 0.075];
+const cutAt = (k: number): V3 => [mandX(k) - MX, HL[1] + 0.008, HL[2] - 0.03];
+/** o fim: a filha sobe o caule e, num corte seco, já está na pose do 1º quadro (crítico 2: chegando andando, o abdome atravessava a folha) */
+export const tCut = T.end - 0.65;
 /** a saúva do gancho (e, no fim, a primeira filha chegando à mesma folha pelo caule) */
-const IN: Path = [unTilt([STEM[0], 1.05, STEM[2] - 0.05]), unTilt([STEM[0], HL[1] - 0.03, STEM[2] - 0.05]), [L0 - 0.06, HL[1] + 0.008, HL[2] - 0.075], cutAt(0)];
+const IN: Path = [unTilt([STEM[0], 1.22, STEM[2] - 0.05]), unTilt([STEM[0], HL[1] - 0.06, STEM[2] - 0.05])];
 export const hookAnt = (t: number): AntP & { vis: boolean } => {
-  if (t < T.nenhum) return { p: cutAt(cutK(t)), yaw: 0, s: HS, t, chew: 1, walk: 0.45, vis: true };
-  if (t < T.leva + 0.6) {
-    const a = cutAt(1), up = outBack(ease(t, T.nenhum - 0.04, T.nenhum + 0.3)); // o pedaço sobe preso na boca; cabeça e tórax erguem junto
-    return { p: [a[0] - 0.05 * ease(t, T.nenhum + 0.3, T.leva), a[1], a[2]], yaw: 0, pitch: 0.22 * up, s: HS, t, walk: 0.3, carry: up, leaf: W * SX / HS, vis: true };
-  }
+  // serrando: cabeça baixa, a mandíbula encosta na folha (crítico 2: ficava ~80 px acima)
+  if (t < T.nenhum) return { p: cutAt(cutK(t)), yaw: 0, pitch: -0.2, s: HS, t, chew: 1, walk: 0.45, vis: true };
+  if (t < T.leva + 0.6) { const a = cutAt(1), up = ease(t, T.nenhum - 0.04, T.nenhum + 0.3); return { p: [a[0] - 0.05 * ease(t, T.nenhum + 0.3, T.leva), a[1], a[2]], yaw: 0, pitch: lerp(-0.2, 0.22, up), s: HS, t, walk: 0.3, vis: true }; }
   if (t < T.sobe) return { p: [0, -50, 0], t, vis: false };
-  const u = prog(t, T.sobe, T.end - 0.3);
-  if (u >= 1) return { p: cutAt(0), yaw: 0, s: HS, t, chew: 1, walk: 0.45, vis: true };
+  if (t >= tCut) return { p: cutAt(0), yaw: 0, pitch: -0.2, s: HS, t, chew: 1, walk: 0.45, vis: true };
+  const u = prog(t, T.sobe, tCut - 0.05);
   const [yaw, pitch] = head(IN, u);
   return { p: along(IN, u), yaw, pitch, s: HS, t, walk: 1, vis: true };
 };
@@ -139,6 +139,12 @@ const Plant: React.FC<{ t: number }> = ({ t }) => {
       {/* a folha do gancho: metade de trás (fica) e metade da frente (o pedaço) */}
       <Cyl rt={W} h={0.016} seg={24} ts={PI / 2} tl={PI} p={HL} sc={[SX, 1, 1]} c={LEAF} />
       {tipOn(t) && <Cyl rt={W} h={0.016} seg={24} ts={-PI / 2} tl={PI} p={HL} sc={[SX, 1, 1]} c={LEAF} />}
+      {/* o pedaço solto: gira da folha para a boca e fica de pé sobre a cabeça, feito vela */}
+      {t >= T.nenhum && t < T.leva + 0.6 && ((up: number, d: number) => (
+        <G p={[lerp(HL[0], mandX(1) - 0.07 - d, up), lerp(HL[1] + 0.006, HL[1] + 0.11, up), lerp(HL[2], HL[2] - 0.03, up)]} r={[-PI / 2 * up, 0, 0.22 * up]} sc={lerp(1, 0.78, up)}>
+          <Cyl rt={W} h={0.016} seg={24} ts={-PI / 2} tl={PI} sc={[SX, 1, 1]} c={LEAF} o={{ side: "double" }} />
+        </G>
+      ))(outBack(ease(t, T.nenhum - 0.04, T.nenhum + 0.3)), 0.05 * ease(t, T.nenhum + 0.3, T.leva))}
       {/* o risco do corte: borda clara recém-cortada, da base até a mandíbula */}
       {tipOn(t) && cl > 0.01 && <Box s={[cl, 0.02, 0.012]} p={[L0 + cl / 2, HL[1] + 0.003, HL[2]]} c="#e4ffb0" o={{ emissive: "#b8f070", ei: 0.35 }} cast={false} />}
       <Ant {...hookAnt(t)} />
@@ -165,7 +171,7 @@ const TUN: [V3, V3][] = [[[-0.6, -0.05, 0.02], [-0.45, -0.95, 0.02]], [[-0.1, -1
 const horta = (t: number) => (t >= T.fome && t < T.porIsso ? 1 - ease(t, T.fome, T.fome + 0.35) : 1);
 const Garden: React.FC<{ x: number; y: number; rx: number; ry: number; z?: number; g?: number; seed: number; n?: number }> = ({ x, y, rx, ry, z = 0.05, g = 1, seed, n = 16 }) => (
   <G>
-    {Array.from({ length: Math.round(n / 2) }, (_, i) => <Sph key={"v" + i} rad={0.06 * Math.min(rx, 0.6) / 0.6} ws={8} hs={6} p={[x + rx * 0.75 * (rnd(seed + i + 90) * 2 - 1), y - ry * 0.62, z - 0.01]} c={i % 2 ? PULP : LEAF_D} cast={false} />)}
+    {Array.from({ length: Math.round(n / 2) }, (_, i) => <Sph key={"v" + i} rad={0.085 * Math.min(rx, 0.6) / 0.6} ws={8} hs={6} p={[x + rx * 0.75 * (rnd(seed + i + 90) * 2 - 1), y - ry * 0.62, z - 0.01]} c={i % 2 ? PULP : LEAF_D} cast={false} />)}
     {Array.from({ length: n }, (_, i) => {
       const a = rnd(seed + i) * 2 * PI, r = Math.sqrt(rnd(seed + i + 50)) * 0.8, px = x + Math.cos(a) * rx * r, py = y - ry * 0.25 + Math.sin(a) * ry * 0.6 * r;
       const c = g > 0.5 ? (i % 4 ? FUN : FUN_D) : "#857865";
@@ -215,7 +221,9 @@ const Nest: React.FC<{ t: number }> = ({ t }) => {
       <Trail t={tt} p={SURF} n={9} speed={1 / 9} off={0} />
       <Trail t={tt} p={DOWN} n={4} speed={1 / 5} off={0.3} />
       {/* operárias nas câmaras, cuidando da horta */}
-      {CH.slice(0, 4).map((c, i) => <Ant key={i} p={[c[0] + 0.25 * Math.sin(tt * 0.9 + i), c[1] - c[3] * 0.55, 0.14]} yaw={Math.cos(tt * 0.9 + i) > 0 ? 0 : PI} s={0.55} t={tt + i} walk={0.6} chew={0.4} />)}
+      {CH.slice(0, 4).map((c, i) => (i === 1
+        ? <Ant key={i} p={[c[0] + 0.34, c[1] - c[3] * 0.5, 0.17]} yaw={PI} s={0.55} t={tt} walk={0} chew={still ? 0 : 1} />
+        : <Ant key={i} p={[c[0] + 0.25 * Math.sin(tt * 0.9 + i), c[1] - c[3] * 0.55, 0.14]} yaw={Math.cos(tt * 0.9 + i) > 0 ? 0 : PI} s={0.55} t={tt + i} walk={0.6} chew={0.4} />))}
     </G>
   );
 };
@@ -224,7 +232,7 @@ const Nest: React.FC<{ t: number }> = ({ t }) => {
 export const LC: V3 = [60, -30, 0];
 const pulpN = (t: number) => Math.round(13 * ease(t, T.mastigam, T.pasta + 0.5));
 const Lupa: React.FC<{ t: number }> = ({ t }) => {
-  const shrink = 1 - 0.75 * ease(t, T.mastigam, T.pasta + 0.4), sprout = (i: number) => outBack(ease(t, T.fungo - 0.1 + i * 0.12, T.fungo + 0.35 + i * 0.12));
+  const shrink = 1 - 0.75 * ease(t, T.mastigam, T.pasta + 0.4), sprout = (i: number) => outBack(ease(t, T.fungo + 0.05 + i * 0.12, T.fungo + 0.45 + i * 0.12));
   const chewers: [number, number][] = [[-0.62, 0.15], [0.6, -0.1], [0.05, -0.55]];
   return (
     <G p={LC}>
@@ -240,7 +248,7 @@ const Lupa: React.FC<{ t: number }> = ({ t }) => {
       <Ant p={[lerp(0.35, 2.6, ease(t, T.la + 0.35, T.plantam)), 0, -0.1]} yaw={0} s={2.3} t={t} walk={t < T.la + 0.3 ? 0.3 : 1} carry={t < T.la + 0.3 ? 1 : 0} leaf={0.24} vis={t < T.plantam} />
       {chewers.map(([x, z], i) => <Ant key={i} p={[x * 0.85, 0, z * 0.85]} yaw={Math.atan2(z, -x)} s={1.05} t={t + i * 0.4} chew={t >= T.mastigam && t < T.fungo ? 1 : 0.2} walk={t < T.mastigam ? 0.6 : 0} />)}
       {/* a que planta o tufo: chega com a bolinha branca na boca */}
-      <Ant p={[lerp(1.4, 0.5, ease(t, T.plantam, T.fungo)), 0, 0.35]} yaw={PI * 0.92} s={1.05} t={t} walk={t < T.fungo ? 1 : 0} ball={t < T.fungo + 0.1 ? 1.4 : 0} vis={t >= T.plantam} />
+      <Ant p={[lerp(1.4, 0.5, ease(t, T.plantam, T.fungo - 0.2)), 0, 0.35]} yaw={PI * 0.92} s={1.05} t={t} walk={t < T.fungo ? 1 : 0} ball={t < T.fungo + 0.1 ? 1.4 : 0} vis={t >= T.plantam} />
     </G>
   );
 };
@@ -266,7 +274,7 @@ const NewNest: React.FC<{ t: number }> = ({ t }) => {
   const d = dig(t), sh: Path = [[0.15, 0.04, 0.12], [0.05, -0.45, 0.12], [-0.02, -0.9, 0.12], [-0.12, -1.2, 0.12]];
   const qu = Math.min(d, 0.97), [qy, qp] = head(sh, qu), land = ease(t, T.cava - 0.3, T.cava + 0.15);
   const spit = T.cospe + 0.25, grow = t >= spit ? 0.5 + 0.5 * ease(t, T.cuida, T.filha) : 0, plug = ease(t, T.fechada - 0.05, T.fechada + 0.25);
-  const born = outBack(ease(t, T.filha + 0.15, T.filha + 0.6));
+  const born = ease(t, T.filha + 0.1, T.filha + 0.9);
   const care = t >= T.cuida ? 0.03 * Math.sin((t - T.cuida) * 5) : 0; // cuidando: vai e vem na horta
   const inCh = d >= 0.97, QP: V3 = t < T.cava + 0.2 ? [0.35, 0.05 + 1.2 * (1 - land), 0.12] : inCh ? [NC[0] - 0.12 + care, NC[1] - 0.2, 0.13] : along(sh, qu);
   const fall = ease(t, T.cava + 0.2, T.cava + 0.45); // as asas caem do corpo ao chão em 0,25 s
@@ -278,7 +286,7 @@ const NewNest: React.FC<{ t: number }> = ({ t }) => {
       {d > 0.02 && <Strip a={[0.12, -0.04, 0.02]} b={(([x, y]) => [x, y, 0.02] as V3)(along(sh, Math.min(d, 0.78)))} w={0.22} />}
       {d > 0.85 && <Chamber c={NC} seed={900} k={ease(t, T.cospe - 0.4, T.cospe)} garden={false} />}
       {grow > 0 && <Garden x={NC[0] + 0.2} y={NC[1] + 0.05} rx={0.26 * grow} ry={0.2 * grow} seed={777} n={8} z={0.1} />}
-      {t >= T.cuida + 0.4 && [0, 1, 2].map((i) => <Sph key={i} rad={0.035} p={[0.05 + i * 0.07, NC[1] - 0.23, 0.16]} sc={[1.4, 1, 1]} c="#fffaf0" cast={false} />)}
+      {t >= T.fechada + 0.5 && [0, 1, 2].map((i) => <Sph key={i} rad={0.035} p={[0.05 + i * 0.07, NC[1] - 0.23, 0.16]} sc={[1.4, 1, 1]} c="#fffaf0" cast={false} />)}
       {/* fechada: terra clara tampa o túnel logo acima da câmara (a boca lá em cima ficava fora do quadro) */}
       {plug > 0 && <Box s={[0.3, 0.2, 0.05]} p={[-0.01, -0.8 + 0.3 * (1 - plug), 0.05]} c={MOUND} cast={false} />}
       {/* as asas caídas na superfície */}
