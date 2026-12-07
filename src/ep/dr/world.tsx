@@ -54,9 +54,10 @@ const workerPose = (t: number): Pose => {
   return j > 0 ? blendPose(p, away, 0.15 * j) : p;
 };
 // o caminho da corrente que foge: registro → mão → ombro → quadril → pé → chão molhado
-const BODY: Path = [REG, [0.52, 1.33, -0.98], [0.5, 1.38, -0.45], [0.6, 1.28, -0.33], [0.64, 0.9, -0.3], [0.68, 0.5, -0.27], [0.7, 0.08, -0.22], [0.42, 0.02, 0.1]];
+const BODY: Path = [REG, [0.52, 1.4, -0.98], [0.5, 1.45, -0.45], // por cima do braço, não dentro (crítico 4: bolinhas meio enterradas viravam manchas)
+   [0.6, 1.28, -0.33], [0.64, 0.9, -0.3], [0.68, 0.5, -0.27], [0.7, 0.08, -0.22], [0.42, 0.02, 0.1]];
 const Bath: React.FC<{ t: number }> = ({ t }) => {
-  const sp = ((t >= T.toque && t < T.corta) || (t >= T.outro && t < T.outro + 0.6)) && Math.sin(t * 13) > -0.3 ? 1 : 0; // e de novo em «outro caminho» (crítico 3)
+  const sp = (((t >= T.toque && t < T.corta) || (t >= T.outro && t < T.outro + 0.6)) && Math.sin(t * 13) > -0.3) || [T.toque, T.choque, T.grave, T.outro].some((c) => t >= c && t < c + 0.15) ? 1 : 0; // clarão junto de cada estalo (crítico 4) // e de novo em «outro caminho» (crítico 3)
   // // o raio azul do metal para a mão, em pulsos até o corte
   return (
     <G>
@@ -108,7 +109,7 @@ const Breaker: React.FC<{ x: number; w?: number; lv?: number; c?: string; tbtn?:
     <Box s={[w * 0.5, 0.26, 0.02]} p={[0, 0.04, 0.095]} c="#15181d" cast={false} />
     <G p={[0, lerp(0.12, -0.04, lv), 0.11]} r={[lerp(-0.45, 0.45, lv), 0, 0]}><Box s={[w * 0.38, 0.08, 0.07]} c={tbtn ? BLUE : WHITE} /></G>
     {tbtn && <Box s={[w * 0.2, 0.05, 0.01]} p={[-w * 0.25, -0.15, 0.1]} c={lv > 0.5 ? "#e0262b" : "#1fbf4a"} o={{ emissive: lv > 0.5 ? "#e0262b" : "#1fbf4a", ei: 0.6 }} cast={false} />}
-    {tbtn && <G p={[w * 0.25, -0.15, 0.1 - 0.02 * press]} sc={1 + 0.35 * glowB}>
+    {tbtn && <G p={[w * 0.25, -0.15, 0.1 - 0.02 * press]} sc={(1 + 0.35 * glowB) * (press ? 0.86 : 1)}>{/* de frente, recuar em z não se vê; encolher lê como afundar (crítico 4) */}
       <Cyl rt={0.035} h={0.03} seg={14} r={[PI / 2, 0, 0]} c={press ? "#b08c00" : YEL} o={{ emissive: YEL, ei: press ? 0 : 0.25 + 0.6 * glowB }} />
       <Box s={[0.036, 0.008, 0.004]} p={[0, 0.012, 0.017]} c="#1b1b1b" cast={false} /><Box s={[0.008, 0.034, 0.004]} p={[0, -0.002, 0.017]} c="#1b1b1b" cast={false} />
     </G>}
