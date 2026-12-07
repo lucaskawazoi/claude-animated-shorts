@@ -12,7 +12,7 @@ export const stroke = (px: number, c = "#1c1208") => ({ WebkitTextStroke: `${px}
 export const pop = (t: number, t0: number, dur = 0.28) => { const u = prog(t, t0, t0 + dur); return u <= 0 ? 0 : outBack(u); };
 export const win = (t: number, a: number, b: number, fade = 0.2) => clamp(Math.min((t - a) / fade, (b - t) / fade));
 
-export type Pill = { a: number; b: number; label: string; value?: (t: number) => string; y?: number; tone?: "dark" | "red" | "green" | "gold" | "blue" | "wine" | "orange"; hi?: boolean };
+export type Pill = { cut?: boolean; a: number; b: number; label: string; value?: (t: number) => string; y?: number; tone?: "dark" | "red" | "green" | "gold" | "blue" | "wine" | "orange"; hi?: boolean };
 export type Title = { a: number; text: string; len?: number; size?: number };
 export type Reward = { a: number; len: number; top: string; big: (t: number) => string; sub: string; bounces?: number[] };
 /** stampQ/stampA: o texto do bordão (padrão «ZEROU?» / «AINDA NÃO»; o Lucas pediu outra expressão em 18/11, «zerou» não é usado no Brasil) */
@@ -27,7 +27,7 @@ export const count = (t: number, t0: number, t1: number, a: number, b: number, d
 const TONE_HI = { dark: "#0b1620", red: "#b01818", green: "#0b7a35", gold: "#a86f00", blue: "#1f5fbf", wine: "#5a0d0d", orange: "#d2600f" } as const;
 const TONE = { dark: "#15202bd9", red: "#7a1414e6", green: "#0f4a2ae6", gold: "#6a4a00e6", blue: "#163f7ae6", wine: "#3d0909e6", orange: "#8a3f0ce6" } as const;
 const PillEl: React.FC<{ p: Pill; t: number }> = ({ p, t }) => {
-  const k = win(t, p.a, p.b, 0.22); if (k <= 0) return null;
+  const k = p.cut ? (t < p.b ? clamp((t - p.a) / 0.22) : 0) : win(t, p.a, p.b, 0.22); if (k <= 0) return null; // cut: some no corte, sem esvaziar antes (MEP35, crítico 3)
   const s = pop(t, p.a, 0.3), val = p.value ? p.value(t) : "";
   // 13/11 (crítico): rótulo pequeno demais no celular; ficou 56 px (hi) e o conjunto encolhe se passar da largura segura
   const lf0 = p.hi ? 56 : 42, vf0 = p.hi ? 70 : 64, est = p.label.length * 0.66 * lf0 + val.length * 0.6 * vf0 + 120, fit = Math.min(1, 980 / est), lf = lf0 * fit, vf = vf0 * fit;

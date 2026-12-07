@@ -9,13 +9,13 @@ export const T = {
   defeito: find("com o defeito"), outro: find("outro caminho"), pessoa: find("pela pessoa"),
   faltou: find("faltou so"), tiquinho: find("um tiquinho"), naVolta: find("na volta"), trinta: find("trinta miliamperes"), mil: find("umas mil vezes"),
   centesimos: find("em centesimos"), desligou: find("ele desligou"),
-  teste: find("aperta o botao") - 0.25, aperta: find("aperta o botao"), seis: find("a cada seis meses"), sobe: find("porque um dia"),
+  teste: find("aperta o botao") - 0.25, aperta: find("aperta o botao"), seis: find("a cada seis meses"), tem: find("ele tem que"), sobe: find("porque um dia"),
   end: DURATION_S,
 };
 
-const q = (x: number) => Math.round(x * 30) / 30;
+const q = (x: number) => Math.ceil(x * 30 - 1e-6) / 30; // o 1º quadro do plano novo (com round, o pulo do painel vinha 1 quadro antes do corte: crítico 3)
 /** corte seco a cada ângulo novo (Lucas, 03/12: «dopamina, não infantil») */
-export const CUTS: number[] = [T.corta, T.quem, T.botao, T.confere, T.iguais, T.defeito, T.pessoa, T.faltou, T.trinta, T.mil, T.centesimos, T.aperta, T.sobe].map(q); // crítico 1: planos de 4,5 s parados ganharam corte
+export const CUTS: number[] = [T.corta, T.quem, T.botao, T.confere, T.iguais, T.defeito, T.pessoa, T.faltou, T.trinta, T.mil, T.centesimos, T.aperta, T.tem, T.sobe].map(q); // crítico 1: planos de 4,5 s parados ganharam corte
 
 const S: [string, number, number, number?][] = [];
 for (const c of CUTS) if (c !== q(T.sobe)) S.push(["whoosh", c - 0.22, -28]);
@@ -24,7 +24,7 @@ S.push(["stream", 0, -24], ["stream", T.sobe, -24], ["stream", T.defeito, -24]);
 S.push(["crack", T.toque, -10, 1], ["buzz", T.toque + 0.02, -18, 1], ["crack", T.choque, -14, 1], ["crack", T.grave, -12, 1]); // o raio e o choque crescendo até o corte (crítico 1)
 S.push(["clack", T.cortaW, -6, 1], ["clack", T.desligou + 0.02, -6, 1], ["clack", T.aperta + 0.3, -6, 1]); // a alavanca do DR caindo (no gancho, na palavra «corta»)
 S.push(["stamp", T.aperta + 0.12, -10, 1]); // o dedo no botão de teste (o «click» ficava 25 dB abaixo)
-for (const x of [T.chave, T.botao, T.vai, T.volta, T.tiquinho, T.trinta, T.seis]) S.push(["pop", x + 0.17, -12, 1]); // as pílulas e os destaques (o pop vinha 0,18 s antes)
+for (const x of [T.chave, T.botao, T.vai, T.volta, T.tiquinho, T.trinta, T.mil + 0.05, T.mil + 0.4, T.seis]) S.push(["pop", x + 0.17, -12, 1]); // as pílulas e os destaques (o pop vinha 0,18 s antes)
 S.push(["alert", T.naVolta + 0.05, -16, 1]); // o anel acende
 export const SFX = S;
 /** a trilha respira nas viradas: sob «a energia corta sozinha», antes de «Com o defeito» e sob «ele desligou» */

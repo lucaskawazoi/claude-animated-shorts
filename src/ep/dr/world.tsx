@@ -56,7 +56,8 @@ const workerPose = (t: number): Pose => {
 // o caminho da corrente que foge: registro → mão → ombro → quadril → pé → chão molhado
 const BODY: Path = [REG, [0.52, 1.33, -0.98], [0.5, 1.38, -0.45], [0.6, 1.28, -0.33], [0.64, 0.9, -0.3], [0.68, 0.5, -0.27], [0.7, 0.08, -0.22], [0.42, 0.02, 0.1]];
 const Bath: React.FC<{ t: number }> = ({ t }) => {
-  const sp = t >= T.toque && t < T.corta && Math.sin(t * 13) > -0.3 ? 1 : 0; // o raio azul do metal para a mão, em pulsos até o corte
+  const sp = ((t >= T.toque && t < T.corta) || (t >= T.outro && t < T.outro + 0.6)) && Math.sin(t * 13) > -0.3 ? 1 : 0; // e de novo em «outro caminho» (crítico 3)
+  // // o raio azul do metal para a mão, em pulsos até o corte
   return (
     <G>
       {/* parede de azulejo e chão molhado */}
@@ -99,13 +100,15 @@ const lever = (t: number) => {
   if (t < T.sobe) return outBack(ease(t, T.aperta + 0.3, T.aperta + 0.45)); // o teste: cai de novo
   return 0;
 };
+/** o dedo afunda o «T» na batida e só solta depois que a alavanca cai (crítico 3) */
+const PRESS = (t: number) => (t >= T.aperta + 0.12 && t < T.aperta + 0.5 ? 1 : 0);
 const Breaker: React.FC<{ x: number; w?: number; lv?: number; c?: string; tbtn?: boolean; press?: number; glowD?: number; glowB?: number }> = ({ x, w = 0.17, lv = 0, c = "#2b2f36", tbtn = false, press = 0, glowD = 0, glowB = 0 }) => (
   <G p={[x, 0, 0.14]}>
     <Box s={[w, 0.46, 0.18]} c={c} o={{ rough: 0.5 }} />
     <Box s={[w * 0.5, 0.26, 0.02]} p={[0, 0.04, 0.095]} c="#15181d" cast={false} />
     <G p={[0, lerp(0.12, -0.04, lv), 0.11]} r={[lerp(-0.45, 0.45, lv), 0, 0]}><Box s={[w * 0.38, 0.08, 0.07]} c={tbtn ? BLUE : WHITE} /></G>
     {tbtn && <Box s={[w * 0.2, 0.05, 0.01]} p={[-w * 0.25, -0.15, 0.1]} c={lv > 0.5 ? "#e0262b" : "#1fbf4a"} o={{ emissive: lv > 0.5 ? "#e0262b" : "#1fbf4a", ei: 0.6 }} cast={false} />}
-    {tbtn && <G p={[w * 0.25, -0.15, 0.1 - 0.012 * press]} sc={1 + 0.35 * glowB}>
+    {tbtn && <G p={[w * 0.25, -0.15, 0.1 - 0.02 * press]} sc={1 + 0.35 * glowB}>
       <Cyl rt={0.035} h={0.03} seg={14} r={[PI / 2, 0, 0]} c={press ? "#b08c00" : YEL} o={{ emissive: YEL, ei: press ? 0 : 0.25 + 0.6 * glowB }} />
       <Box s={[0.036, 0.008, 0.004]} p={[0, 0.012, 0.017]} c="#1b1b1b" cast={false} /><Box s={[0.008, 0.034, 0.004]} p={[0, -0.002, 0.017]} c="#1b1b1b" cast={false} />
     </G>}
@@ -119,18 +122,23 @@ const Quadro: React.FC<{ t: number }> = ({ t }) => (
     <Box s={[1.36, 0.96, 0.05]} p={[0, 0, 0.1]} c={PANEL_D} />
     <Box s={[1.3, 0.06, 0.04]} p={[0, 0, 0.13]} c="#c0c6cc" o={METAL} />
     {[-0.55, -0.37, -0.19, -0.01].map((x, i) => <Breaker key={i} x={x} lv={0} />)}
-    <Breaker x={0.36} w={0.36} lv={lever(t)} c="#f2f4f6" tbtn press={t >= T.aperta + 0.12 && t < T.aperta + 0.4 ? 1 : 0}
+    <Breaker x={0.36} w={0.36} lv={lever(t)} c="#f2f4f6" tbtn press={PRESS(t)}
       glowD={t >= T.chave && t < T.botao ? 0.6 + 0.4 * Math.abs(Math.sin(t * 6)) : 0} glowB={t >= T.botao && t < T.confere ? Math.abs(Math.sin((t - T.botao) * 6)) : 0} />
     {/* o dedo que aperta o «T» */}
-    {t >= T.aperta && t < T.sobe && (
-      <G p={[0.36 + 0.09, -0.15, 0.132 + 0.14 * (1 - ease(t, T.aperta, T.aperta + 0.12)) - 0.012 * (t >= T.aperta + 0.12 && t < T.aperta + 0.4 ? 1 : 0)]} r={[0.2, 0.35, 0]}>
-        {/* ponta do dedo encosta no botão; dedo, mão e manga laranja do boneco */}
-        <Sph rad={0.022} p={[0, 0, 0.01]} c={COSTUMES.mep.skin} />
-        <Cyl rt={0.022} h={0.12} seg={10} p={[0, 0, 0.07]} r={[PI / 2, 0, 0]} c={COSTUMES.mep.skin} />
-        <Sph rad={0.075} p={[0, -0.03, 0.17]} sc={[1, 0.7, 1.2]} c={COSTUMES.mep.skin} />
-        <Cyl rt={0.075} h={0.5} seg={12} p={[0, -0.04, 0.45]} r={[PI / 2, 0, 0]} c={COSTUMES.mep.top} />
-      </G>
-    )}
+    {t >= T.aperta && t < T.sobe && (() => {
+      // crítico 3: de frente, a palma tapava o dedo; agora a mão vem da direita e de baixo, o dedo de perfil até o centro do «T»
+      const a = 0.45, b = 1.05, d: V3 = [Math.sin(b), -Math.sin(a) * Math.cos(b), Math.cos(a) * Math.cos(b)];
+      const off = 0.13 * (1 - ease(t, T.aperta, T.aperta + 0.11)) + 0.05 * ease(t, T.aperta + 0.5, T.aperta + 0.7), pr = PRESS(t);
+      return (
+        <G p={[0.45 + d[0] * off, -0.15 + d[1] * off, 0.27 + d[2] * off - 0.02 * pr]} r={[a, b, 0]}>{/* a face do «T» fica em z 0,255 (a chave está em z 0,14): em 0,132 o dedo sumia dentro dela */}
+          {/* ponta do dedo encosta no botão; dedo, mão e manga laranja do boneco */}
+          <Sph rad={0.022} p={[0, 0, 0.01]} c={COSTUMES.mep.skin} />
+          <Cyl rt={0.022} h={0.12} seg={10} p={[0, 0, 0.07]} r={[PI / 2, 0, 0]} c={COSTUMES.mep.skin} />
+          <Sph rad={0.075} p={[0, -0.03, 0.17]} sc={[1, 0.7, 1.2]} c={COSTUMES.mep.skin} />
+          <Cyl rt={0.075} h={0.5} seg={12} p={[0, -0.04, 0.45]} r={[PI / 2, 0, 0]} c={COSTUMES.mep.top} />
+        </G>
+      );
+    })()}
   </G>
 );
 
