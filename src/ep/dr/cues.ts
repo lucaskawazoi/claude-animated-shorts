@@ -21,9 +21,9 @@ const S: [string, number, number, number?][] = [];
 for (const c of CUTS) if (c !== q(T.sobe)) S.push(["whoosh", c - 0.22, -28]);
 // cada peça soa quando age (acervo do canal); 4º campo 1 = não abaixa com a voz
 S.push(["stream", 0, -24], ["stream", T.sobe, -24], ["stream", T.defeito, -24]); // a água do chuveiro
-S.push(["crack", 0.28, -10, 1], ["buzz", 0.3, -18, 1], ["crack", T.end - 0.05, -10, 1]); // o raio do registro (e no fim, emenda)
+S.push(["crack", 0.28, -10, 1], ["buzz", 0.3, -18, 1]); // o raio do registro (o estalo do fim caía depois do áudio: a emenda é o do começo)
 S.push(["clack", T.corta + 0.05, -6, 1], ["clack", T.desligou + 0.02, -6, 1], ["clack", T.aperta + 0.3, -6, 1]); // a alavanca do DR caindo
-S.push(["click", T.aperta, -8, 1]); // o dedo no botão de teste
+S.push(["stamp", T.aperta + 0.05, -10, 1]); // o dedo no botão de teste (o «click» ficava 25 dB abaixo)
 S.push(["pop", T.vai, -12, 1], ["pop", T.volta, -12, 1], ["alert", T.faltou + 0.1, -16, 1]); // as pílulas; o anel acende
 export const SFX = S;
 /** a trilha respira nas viradas: sob «a energia corta sozinha», antes de «Com o defeito» e sob «ele desligou» */
