@@ -42,7 +42,7 @@ export const REG: V3 = [0.6, 1.3, -1.12]; // o registro de metal
 export const SHW: V3 = [0.6, 2.35, -1.02]; // o chuveiro
 export const WK: V3 = [0.97, 0, -0.33]; // o boneco, de frente para a parede (yaw π)
 const reach = (t: number) => (t < T.sobe ? ease(t, -0.6, 0.25) : ease(t - T.end, -0.6, 0.25)); // a mão chega ao registro; no fim, a mesma chegada (o último quadro é o primeiro)
-const jolt = (t: number) => (t >= 0.32 && t < T.corta + 0.6 ? Math.max(0, 1 - (t - 0.32) / 0.5) * Math.abs(Math.sin((t - 0.32) * 55)) : 0); // o tranco
+const jolt = (t: number) => (t >= 0.32 && t < T.corta + 0.6 ? Math.max(0, 1 - (t - 0.32) / 0.5) * Math.abs(Math.sin((t - 0.32) * 24)) : 0); // o tranco
 const workerPose = (t: number): Pose => {
   const idle = poseOf("idle", t), touch: Pose = { ...idle, r: { rx: -1.62, rz: 0.1, el: 0 }, hx: 0.05, hy: 0, lean: 0.06 }; // braço reto: a mão na altura do registro
   const away: Pose = { ...idle, r: { rx: -0.6, rz: 0.4, el: -1.2 }, hx: -0.15, lean: -0.08 };
@@ -76,8 +76,8 @@ const Bath: React.FC<{ t: number }> = ({ t }) => {
         return <Sph key={i} rad={0.014} sc={[1, 2.6, 1]} p={[x + 0.05 * u * Math.sin(i), SHW[1] - 0.05 - 2.3 * u, z]} c={WATER} o={{ opacity: 0.8, depthWrite: false }} cast={false} />;
       })}
       {/* o raio azul e a corrente que foge pela pessoa até o chão */}
-      {sp > 0 && [0, 1, 2].map((k) => <Pipe key={k} a={[REG[0], REG[1] + 0.02 * k, REG[2] + 0.04]} b={[REG[0] + 0.05 * Math.sin(t * 90 + k), REG[1] + 0.06 * Math.cos(t * 70 + k), REG[2] + 0.16]} rad={0.012} c="#bfe6ff" o={{ emissive: "#9fd8ff", ei: 1 }} cast={false} />)}
-      <Beads p={BODY} n={14} t={t} speed={0.9} c={YEL} r={0.05} on={leak(t)} />
+      {sp > 0 && [0, 1, 2].map((k) => <Pipe key={k} a={[REG[0], REG[1] + 0.02 * k, REG[2] + 0.04]} b={[REG[0] + 0.05 * Math.sin(t * 30 + k), REG[1] + 0.06 * Math.cos(t * 24 + k), REG[2] + 0.16]} rad={0.012} c="#bfe6ff" o={{ emissive: "#9fd8ff", ei: 1 }} cast={false} />)}
+      <Beads p={BODY} n={14} t={t} speed={0.3} c={YEL} r={0.05} on={leak(t)} />
       <Worker p={WK} yaw={PI} pose={workerPose(t)} t={t} c={COSTUMES.mep} mustache={false} />
       {/* a luz do teto (o banheiro não apaga: o DR só cortou o chuveiro) */}
       <Sph rad={0.18} p={[0, 3.25, -0.4]} c="#fff6d8" o={{ emissive: "#fff6d8", ei: 1 }} cast={false} />
@@ -129,7 +129,7 @@ export const LP: V3 = [40, 1.6, 0];
 /** quanto falta na volta (0 = iguais) */
 const falta = (t: number) => (t >= T.faltou && t < T.desligou ? 1 : 0);
 const Lupa: React.FC<{ t: number }> = ({ t }) => {
-  const f = falta(t), on = flowing(t), hot = f * (0.5 + 0.5 * Math.abs(Math.sin(t * 9)));
+  const f = falta(t), on = flowing(t), hot = f * (0.6 + 0.4 * Math.abs(Math.sin(t * 5)));
   const goIn: Path = [[-0.35, 2.2, 0], [-0.35, -2.2, 0]], back: Path = [[0.35, -2.2, 0], [0.35, 2.2, 0]];
   return (
     <G p={LP}>
@@ -137,8 +137,8 @@ const Lupa: React.FC<{ t: number }> = ({ t }) => {
       {/* os dois fios atravessando o anel */}
       <Cyl rt={0.11} h={4.4} seg={12} p={[-0.35, 0, 0]} c={RED} o={{ opacity: 0.45, depthWrite: false }} cast={false} />
       <Cyl rt={0.11} h={4.4} seg={12} p={[0.35, 0, 0]} c={BLUE} o={{ opacity: 0.45, depthWrite: false }} cast={false} />
-      <Beads p={goIn} n={12} t={t} speed={0.8} c="#ffb0a8" r={0.07} on={on} />
-      <Beads p={back} n={12} t={t} speed={0.8} c="#b8dcff" r={0.07} on={on} off={0.5 / 12 + 0.04 * f} />
+      <Beads p={goIn} n={12} t={t} speed={0.22} c="#ffb0a8" r={0.07} on={on} />
+      <Beads p={back} n={12} t={t} speed={0.22} c="#b8dcff" r={0.07} on={on} off={0.5 / 12 + 0.04 * f} />
       {/* o anel do DR: acende vermelho quando falta na volta */}
       <mesh position={[0, 0.2, 0]} rotation={[PI / 2, 0, 0]} material={mat(f ? "#ff3b2f" : "#ff9d2e", { emissive: f ? "#ff2a1a" : "#000000", ei: hot, rough: 0.35 })}>
         <torusGeometry args={[0.75, 0.16, 14, 40]} />
