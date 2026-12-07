@@ -16,7 +16,8 @@ type R = [number, V3, V3, V3, V3, number, string];
 const ROWS: R[] = [
   [0, HOOK[0], HOOK[1], add(HOOK[0], [0.05, -0.02, -0.08]), HOOK[1], 44, "gancho: a ducha no alto, a mão chega ao registro em «encosta»; raio e tranco crescendo até o corte"],
   [T.corta, add(QD, [0.6, -0.1, 1.3]), add(QD, [0.36, -0.12, 0.1]), add(QD, [0.58, -0.1, 1.2]), add(QD, [0.36, -0.12, 0.1]), 40, "o DR de perto: em «corta» a alavanca cai com um estalo"],
-  [T.quem, add(QD, [0.15, 0.1, 2.5]), add(QD, [0.1, 0, 0]), add(QD, [0.15, 0.1, 2.3]), add(QD, [0.1, 0, 0]), 44, "o quadro inteiro: em «essa chave» o DR acende uma moldura amarela"],
+  [T.quem, add(QD, [0.3, 0.1, 2.9]), add(QD, [0.3, 0, 0]), add(QD, [0.3, 0.1, 2.7]), add(QD, [0.3, 0, 0]), 44, // o DR longe da borda direita, onde o celular põe curtir/comentar (crítico 5)
+    "o quadro inteiro: em «essa chave» o DR acende uma moldura amarela"],
   [T.botao, add(QD, [0.62, -0.25, 0.95]), add(QD, [0.42, -0.2, 0.15]), add(QD, [0.6, -0.25, 0.88]), add(QD, [0.42, -0.2, 0.15]), 40, "o botão «T» de perto, pulsando"],
   [T.confere, add(LP, [0, 1.7, 4.2]), add(LP, [0, 0.1, 0]), add(LP, [0, 1.6, 3.9]), add(LP, [0, 0.1, 0]), 46, "o DR por dentro: os dois fios pelo anel, vai e volta"],
   [T.iguais, add(LP, [-1.6, 0.9, 3.2]), add(LP, [0, 0.2, 0]), add(LP, [-1.5, 0.85, 3.0]), add(LP, [0, 0.2, 0]), 44, "de lado: as duas correntes iguais"],
@@ -27,7 +28,7 @@ const ROWS: R[] = [
   [T.mil, [SHW[0] - 0.9, SHW[1] + 0.05, SHW[2] + 1.5], add(SHW, [0, 0.12, 0]), [SHW[0] - 0.85, SHW[1] + 0.05, SHW[2] + 1.4], add(SHW, [0, 0.12, 0]), 44, "o chuveiro: 30 A; pro DR, 0,03 A já basta"],
   [T.centesimos, add(QD, [0.6, -0.1, 1.3]), add(QD, [0.36, -0.12, 0.1]), add(QD, [0.58, -0.1, 1.2]), add(QD, [0.36, -0.12, 0.1]), 40, "o DR de perto: a alavanca cai"],
   [T.aperta, add(QD, [0.45, -0.18, 1.1]), add(QD, [0.42, -0.14, 0.1]), add(QD, [0.44, -0.18, 1.04]), add(QD, [0.42, -0.14, 0.1]), 40, "a mão do boneco aperta o «T»: a alavanca cai de novo"],
-  [T.tem, add(QD, [-0.35, 0.05, 2.3]), add(QD, [0.1, 0, 0]), add(QD, [-0.3, 0.05, 2.15]), add(QD, [0.1, 0, 0]), 44, "o quadro inteiro: só a alavanca do DR caída (crítico 3: 3 s parados depois do teste)"],
+  [T.tem, add(QD, [-0.1, 0.05, 2.7]), add(QD, [0.3, 0, 0]), add(QD, [-0.05, 0.05, 2.55]), add(QD, [0.3, 0, 0]), 44, "o quadro inteiro: só a alavanca do DR caída (crítico 3: 3 s parados depois do teste)"],
   [T.sobe, add(HOOK[0], [0.05, 0, 0.08]), HOOK[1], HOOK[0], HOOK[1], 44, "de volta ao começo: a mão chegando ao registro"],
 ];
 const outQuad = (u: number) => 1 - (1 - u) * (1 - u);
@@ -48,7 +49,7 @@ const hud: HudData = {
     { cut: true, a: T.volta, b: T.defeito, label: "VOLTA:", value: () => "30 A", y: 350, hi: true, tone: "blue" },
     { cut: true, a: T.faltou, b: T.mil, label: "VAI:", value: () => "30 A", y: 220, hi: true, tone: "red" },
     { cut: true, a: T.faltou, b: T.mil, label: "VOLTA:", value: (t) => (t < T.tiquinho ? "30 A" : "29,95 A"), y: 350, hi: true, tone: "blue" },
-    { cut: true, a: T.tiquinho, b: T.mil, label: "FALTA:", value: () => "0,05 A", y: 480, hi: true, tone: "red" },
+    { cut: true, a: T.tiquinho, b: T.mil, label: "FALTA:", value: () => "0,05 A = 50 mA", y: 480, hi: true, tone: "red" },
     { cut: true, a: T.trinta, b: T.mil, label: "PRA ELE:", value: () => "30 mA JÁ BASTA", y: 610, hi: true, tone: "red" },
     { cut: true, a: T.mil + 0.05, b: T.centesimos, label: "CHUVEIRO:", value: () => "30 A", y: 220, hi: true, tone: "red" },
     { cut: true, a: T.mil + 0.4, b: T.centesimos, label: "PRO DR:", value: () => "0,03 A JÁ BASTA", y: 350, hi: true, tone: "blue" }, // «FALTOU: 30 mA» repunha o engano que o conferente tirou (leitor isolado, 07/12)
