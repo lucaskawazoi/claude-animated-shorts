@@ -1,0 +1,650 @@
+[
+ {
+  "id": "w0",
+  "text": "Uma",
+  "start": 0.0,
+  "end": 0.221
+ },
+ {
+  "id": "w1",
+  "text": "mão",
+  "start": 0.267,
+  "end": 0.569
+ },
+ {
+  "id": "w2",
+  "text": "encosta",
+  "start": 0.65,
+  "end": 1.115
+ },
+ {
+  "id": "w3",
+  "text": "num",
+  "start": 1.149,
+  "end": 1.231
+ },
+ {
+  "id": "w4",
+  "text": "chuveiro",
+  "start": 1.265,
+  "end": 1.602
+ },
+ {
+  "id": "w5",
+  "text": "com",
+  "start": 1.637,
+  "end": 1.741
+ },
+ {
+  "id": "w6",
+  "text": "defeito.",
+  "start": 1.776,
+  "end": 2.287
+ },
+ {
+  "id": "w7",
+  "text": "E,",
+  "start": 2.566,
+  "end": 2.961
+ },
+ {
+  "id": "w8",
+  "text": "antes",
+  "start": 3.065,
+  "end": 3.367
+ },
+ {
+  "id": "w9",
+  "text": "do",
+  "start": 3.39,
+  "end": 3.46
+ },
+ {
+  "id": "w10",
+  "text": "choque",
+  "start": 3.506,
+  "end": 3.75
+ },
+ {
+  "id": "w11",
+  "text": "ficar",
+  "start": 3.785,
+  "end": 4.029
+ },
+ {
+  "id": "w12",
+  "text": "grave,",
+  "start": 4.063,
+  "end": 4.481
+ },
+ {
+  "id": "w13",
+  "text": "a",
+  "start": 4.609,
+  "end": 4.69
+ },
+ {
+  "id": "w14",
+  "text": "energia",
+  "start": 4.714,
+  "end": 5.155
+ },
+ {
+  "id": "w15",
+  "text": "corta",
+  "start": 5.201,
+  "end": 5.433
+ },
+ {
+  "id": "w16",
+  "text": "sozinha.",
+  "start": 5.468,
+  "end": 6.049
+ },
+ {
+  "id": "w17",
+  "text": "Quem",
+  "start": 6.385,
+  "end": 6.548
+ },
+ {
+  "id": "w18",
+  "text": "cortou",
+  "start": 6.594,
+  "end": 7.024
+ },
+ {
+  "id": "w19",
+  "text": "foi",
+  "start": 7.105,
+  "end": 7.268
+ },
+ {
+  "id": "w20",
+  "text": "essa",
+  "start": 7.291,
+  "end": 7.43
+ },
+ {
+  "id": "w21",
+  "text": "chave",
+  "start": 7.465,
+  "end": 7.686
+ },
+ {
+  "id": "w22",
+  "text": "do",
+  "start": 7.709,
+  "end": 7.779
+ },
+ {
+  "id": "w23",
+  "text": "quadro,",
+  "start": 7.825,
+  "end": 8.278
+ },
+ {
+  "id": "w24",
+  "text": "a",
+  "start": 8.429,
+  "end": 8.475
+ },
+ {
+  "id": "w25",
+  "text": "que",
+  "start": 8.533,
+  "end": 8.615
+ },
+ {
+  "id": "w26",
+  "text": "tem",
+  "start": 8.661,
+  "end": 8.777
+ },
+ {
+  "id": "w27",
+  "text": "um",
+  "start": 8.835,
+  "end": 8.882
+ },
+ {
+  "id": "w28",
+  "text": "botão",
+  "start": 8.905,
+  "end": 9.172
+ },
+ {
+  "id": "w29",
+  "text": "de",
+  "start": 9.207,
+  "end": 9.265
+ },
+ {
+  "id": "w30",
+  "text": "teste:",
+  "start": 9.3,
+  "end": 9.787
+ },
+ {
+  "id": "w31",
+  "text": "o",
+  "start": 9.892,
+  "end": 9.973
+ },
+ {
+  "id": "w32",
+  "text": "DR.",
+  "start": 10.043,
+  "end": 10.542
+ },
+ {
+  "id": "w33",
+  "text": "Ele",
+  "start": 10.879,
+  "end": 11.053
+ },
+ {
+  "id": "w34",
+  "text": "confere",
+  "start": 11.088,
+  "end": 11.436
+ },
+ {
+  "id": "w35",
+  "text": "a",
+  "start": 11.459,
+  "end": 11.482
+ },
+ {
+  "id": "w36",
+  "text": "corrente",
+  "start": 11.517,
+  "end": 11.923
+ },
+ {
+  "id": "w37",
+  "text": "que",
+  "start": 11.958,
+  "end": 12.028
+ },
+ {
+  "id": "w38",
+  "text": "vai",
+  "start": 12.074,
+  "end": 12.19
+ },
+ {
+  "id": "w39",
+  "text": "pro",
+  "start": 12.225,
+  "end": 12.318
+ },
+ {
+  "id": "w40",
+  "text": "chuveiro",
+  "start": 12.353,
+  "end": 12.783
+ },
+ {
+  "id": "w41",
+  "text": "e",
+  "start": 12.934,
+  "end": 13.084
+ },
+ {
+  "id": "w42",
+  "text": "a",
+  "start": 13.119,
+  "end": 13.142
+ },
+ {
+  "id": "w43",
+  "text": "que",
+  "start": 13.189,
+  "end": 13.27
+ },
+ {
+  "id": "w44",
+  "text": "volta.",
+  "start": 13.328,
+  "end": 13.781
+ },
+ {
+  "id": "w45",
+  "text": "Normalmente,",
+  "start": 14.059,
+  "end": 14.733
+ },
+ {
+  "id": "w46",
+  "text": "as",
+  "start": 14.849,
+  "end": 14.988
+ },
+ {
+  "id": "w47",
+  "text": "duas",
+  "start": 15.035,
+  "end": 15.22
+ },
+ {
+  "id": "w48",
+  "text": "são",
+  "start": 15.244,
+  "end": 15.371
+ },
+ {
+  "id": "w49",
+  "text": "iguais.",
+  "start": 15.406,
+  "end": 15.917
+ },
+ {
+  "id": "w50",
+  "text": "Com",
+  "start": 16.196,
+  "end": 16.346
+ },
+ {
+  "id": "w51",
+  "text": "o",
+  "start": 16.381,
+  "end": 16.405
+ },
+ {
+  "id": "w52",
+  "text": "defeito,",
+  "start": 16.451,
+  "end": 16.997
+ },
+ {
+  "id": "w53",
+  "text": "um",
+  "start": 17.101,
+  "end": 17.182
+ },
+ {
+  "id": "w54",
+  "text": "pouco",
+  "start": 17.217,
+  "end": 17.391
+ },
+ {
+  "id": "w55",
+  "text": "da",
+  "start": 17.415,
+  "end": 17.484
+ },
+ {
+  "id": "w56",
+  "text": "corrente",
+  "start": 17.519,
+  "end": 17.844
+ },
+ {
+  "id": "w57",
+  "text": "achou",
+  "start": 17.867,
+  "end": 18.053
+ },
+ {
+  "id": "w58",
+  "text": "outro",
+  "start": 18.1,
+  "end": 18.309
+ },
+ {
+  "id": "w59",
+  "text": "caminho:",
+  "start": 18.343,
+  "end": 18.831
+ },
+ {
+  "id": "w60",
+  "text": "pela",
+  "start": 19.017,
+  "end": 19.179
+ },
+ {
+  "id": "w61",
+  "text": "pessoa,",
+  "start": 19.214,
+  "end": 19.644
+ },
+ {
+  "id": "w62",
+  "text": "até",
+  "start": 19.713,
+  "end": 19.946
+ },
+ {
+  "id": "w63",
+  "text": "o",
+  "start": 19.992,
+  "end": 20.027
+ },
+ {
+  "id": "w64",
+  "text": "chão.",
+  "start": 20.062,
+  "end": 20.364
+ },
+ {
+  "id": "w65",
+  "text": "Faltou",
+  "start": 20.642,
+  "end": 20.932
+ },
+ {
+  "id": "w66",
+  "text": "só",
+  "start": 21.002,
+  "end": 21.13
+ },
+ {
+  "id": "w67",
+  "text": "um",
+  "start": 21.188,
+  "end": 21.234
+ },
+ {
+  "id": "w68",
+  "text": "tiquinho",
+  "start": 21.269,
+  "end": 21.606
+ },
+ {
+  "id": "w69",
+  "text": "na",
+  "start": 21.641,
+  "end": 21.71
+ },
+ {
+  "id": "w70",
+  "text": "volta.",
+  "start": 21.757,
+  "end": 22.14
+ },
+ {
+  "id": "w71",
+  "text": "Pra",
+  "start": 22.326,
+  "end": 22.5
+ },
+ {
+  "id": "w72",
+  "text": "ele,",
+  "start": 22.546,
+  "end": 22.836
+ },
+ {
+  "id": "w73",
+  "text": "trinta",
+  "start": 22.941,
+  "end": 23.22
+ },
+ {
+  "id": "w74",
+  "text": "miliamperes",
+  "start": 23.254,
+  "end": 23.87
+ },
+ {
+  "id": "w75",
+  "text": "já",
+  "start": 23.916,
+  "end": 23.997
+ },
+ {
+  "id": "w76",
+  "text": "bastam:",
+  "start": 24.055,
+  "end": 24.497
+ },
+ {
+  "id": "w77",
+  "text": "umas",
+  "start": 24.775,
+  "end": 24.973
+ },
+ {
+  "id": "w78",
+  "text": "mil",
+  "start": 25.019,
+  "end": 25.147
+ },
+ {
+  "id": "w79",
+  "text": "vezes",
+  "start": 25.182,
+  "end": 25.472
+ },
+ {
+  "id": "w80",
+  "text": "menos",
+  "start": 25.553,
+  "end": 25.774
+ },
+ {
+  "id": "w81",
+  "text": "do",
+  "start": 25.809,
+  "end": 25.867
+ },
+ {
+  "id": "w82",
+  "text": "que",
+  "start": 25.901,
+  "end": 25.983
+ },
+ {
+  "id": "w83",
+  "text": "o",
+  "start": 26.006,
+  "end": 26.041
+ },
+ {
+  "id": "w84",
+  "text": "chuveiro",
+  "start": 26.064,
+  "end": 26.366
+ },
+ {
+  "id": "w85",
+  "text": "puxa.",
+  "start": 26.412,
+  "end": 26.888
+ },
+ {
+  "id": "w86",
+  "text": "Em",
+  "start": 27.225,
+  "end": 27.341
+ },
+ {
+  "id": "w87",
+  "text": "centésimos",
+  "start": 27.388,
+  "end": 27.956
+ },
+ {
+  "id": "w88",
+  "text": "de",
+  "start": 27.98,
+  "end": 28.026
+ },
+ {
+  "id": "w89",
+  "text": "segundo,",
+  "start": 28.073,
+  "end": 28.514
+ },
+ {
+  "id": "w90",
+  "text": "ele",
+  "start": 28.665,
+  "end": 28.816
+ },
+ {
+  "id": "w91",
+  "text": "desligou.",
+  "start": 28.85,
+  "end": 29.35
+ },
+ {
+  "id": "w92",
+  "text": "Aperta",
+  "start": 29.686,
+  "end": 30.046
+ },
+ {
+  "id": "w93",
+  "text": "o",
+  "start": 30.069,
+  "end": 30.093
+ },
+ {
+  "id": "w94",
+  "text": "botão",
+  "start": 30.128,
+  "end": 30.36
+ },
+ {
+  "id": "w95",
+  "text": "de",
+  "start": 30.395,
+  "end": 30.464
+ },
+ {
+  "id": "w96",
+  "text": "teste",
+  "start": 30.522,
+  "end": 30.778
+ },
+ {
+  "id": "w97",
+  "text": "a",
+  "start": 30.813,
+  "end": 30.836
+ },
+ {
+  "id": "w98",
+  "text": "cada",
+  "start": 30.871,
+  "end": 31.068
+ },
+ {
+  "id": "w99",
+  "text": "seis",
+  "start": 31.126,
+  "end": 31.3
+ },
+ {
+  "id": "w100",
+  "text": "meses:",
+  "start": 31.347,
+  "end": 31.834
+ },
+ {
+  "id": "w101",
+  "text": "ele",
+  "start": 32.078,
+  "end": 32.229
+ },
+ {
+  "id": "w102",
+  "text": "tem",
+  "start": 32.264,
+  "end": 32.38
+ },
+ {
+  "id": "w103",
+  "text": "que",
+  "start": 32.415,
+  "end": 32.484
+ },
+ {
+  "id": "w104",
+  "text": "desligar.",
+  "start": 32.531,
+  "end": 33.135
+ },
+ {
+  "id": "w105",
+  "text": "Porque",
+  "start": 33.262,
+  "end": 33.471
+ },
+ {
+  "id": "w106",
+  "text": "um",
+  "start": 33.506,
+  "end": 33.552
+ },
+ {
+  "id": "w107",
+  "text": "dia,",
+  "start": 33.611,
+  "end": 34.087
+ }
+]
