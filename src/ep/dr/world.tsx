@@ -51,7 +51,7 @@ const workerPose = (t: number): Pose => {
   if (t >= T.defeito && t < T.faltou) return touch; // a explicação: a mão no registro
   if (t >= T.corta + 0.6 && t < T.sobe) return blendPose(touch, away, 0.7);
   const p = blendPose(idle, touch, reach(t)), j = jolt(t);
-  return j > 0 ? blendPose(p, away, 0.35 * j) : p;
+  return j > 0 ? blendPose(p, away, 0.15 * j) : p;
 };
 // o caminho da corrente que foge: registro → mão → ombro → quadril → pé → chão molhado
 const BODY: Path = [REG, [0.52, 1.33, -0.98], [0.5, 1.38, -0.45], [0.6, 1.28, -0.33], [0.64, 0.9, -0.3], [0.68, 0.5, -0.27], [0.7, 0.08, -0.22], [0.42, 0.02, 0.1]];
@@ -79,7 +79,7 @@ const Bath: React.FC<{ t: number }> = ({ t }) => {
       })}
       {/* o raio azul e a corrente que foge pela pessoa até o chão */}
       {sp > 0 && [0, 1, 2].map((k) => <Pipe key={k} a={[REG[0], REG[1] + 0.02 * k, REG[2] + 0.04]} b={[REG[0] + 0.05 * Math.sin(t * 30 + k), REG[1] + 0.06 * Math.cos(t * 24 + k), REG[2] + 0.16]} rad={0.012} c="#bfe6ff" o={{ emissive: "#9fd8ff", ei: 1 }} cast={false} />)}
-      <Beads p={BODY} n={14} t={t} speed={0.3} c={YEL} r={0.05} on={leak(t)} front={front(t)} />
+      <Beads p={BODY} n={14} t={t} speed={0.3} c={YEL} r={t < T.corta ? 0.03 : 0.05} on={leak(t)} front={front(t)} />
       <Worker p={WK} yaw={PI} pose={workerPose(t)} t={t} c={COSTUMES.mep} mustache={false} />
       {/* a luz do teto (o banheiro não apaga: o DR só cortou o chuveiro) */}
       <Sph rad={0.18} p={[0, 3.25, -0.4]} c="#fff6d8" o={{ emissive: "#fff6d8", ei: 1 }} cast={false} />
@@ -106,7 +106,7 @@ const Breaker: React.FC<{ x: number; w?: number; lv?: number; c?: string; tbtn?:
     <G p={[0, lerp(0.12, -0.04, lv), 0.11]} r={[lerp(-0.45, 0.45, lv), 0, 0]}><Box s={[w * 0.38, 0.08, 0.07]} c={tbtn ? BLUE : WHITE} /></G>
     {tbtn && <Box s={[w * 0.2, 0.05, 0.01]} p={[-w * 0.25, -0.15, 0.1]} c={lv > 0.5 ? "#e0262b" : "#1fbf4a"} o={{ emissive: lv > 0.5 ? "#e0262b" : "#1fbf4a", ei: 0.6 }} cast={false} />}
     {tbtn && <G p={[w * 0.25, -0.15, 0.1 - 0.012 * press]} sc={1 + 0.35 * glowB}>
-      <Cyl rt={0.035} h={0.03} seg={14} r={[PI / 2, 0, 0]} c={YEL} o={{ emissive: YEL, ei: 0.25 + 0.6 * glowB }} />
+      <Cyl rt={0.035} h={0.03} seg={14} r={[PI / 2, 0, 0]} c={press ? "#b08c00" : YEL} o={{ emissive: YEL, ei: press ? 0 : 0.25 + 0.6 * glowB }} />
       <Box s={[0.036, 0.008, 0.004]} p={[0, 0.012, 0.017]} c="#1b1b1b" cast={false} /><Box s={[0.008, 0.034, 0.004]} p={[0, -0.002, 0.017]} c="#1b1b1b" cast={false} />
     </G>}
     {tbtn && glowD > 0 && <G p={[0, 0, 0.1]}>{[[0, 0.25, w + 0.06, 0.02], [0, -0.25, w + 0.06, 0.02], [w / 2 + 0.03, 0, 0.02, 0.52], [-w / 2 - 0.03, 0, 0.02, 0.52]].map(([x, y, a, b], i) => <Box key={i} s={[a, b, 0.02]} p={[x, y, 0]} c={YEL} o={{ emissive: YEL, ei: glowD }} cast={false} />)}</G>}
@@ -119,11 +119,11 @@ const Quadro: React.FC<{ t: number }> = ({ t }) => (
     <Box s={[1.36, 0.96, 0.05]} p={[0, 0, 0.1]} c={PANEL_D} />
     <Box s={[1.3, 0.06, 0.04]} p={[0, 0, 0.13]} c="#c0c6cc" o={METAL} />
     {[-0.55, -0.37, -0.19, -0.01].map((x, i) => <Breaker key={i} x={x} lv={0} />)}
-    <Breaker x={0.36} w={0.36} lv={lever(t)} c="#f2f4f6" tbtn press={t >= T.aperta + 0.05 && t < T.aperta + 0.4 ? 1 : 0}
+    <Breaker x={0.36} w={0.36} lv={lever(t)} c="#f2f4f6" tbtn press={t >= T.aperta + 0.12 && t < T.aperta + 0.4 ? 1 : 0}
       glowD={t >= T.chave && t < T.botao ? 0.6 + 0.4 * Math.abs(Math.sin(t * 6)) : 0} glowB={t >= T.botao && t < T.confere ? Math.abs(Math.sin((t - T.botao) * 6)) : 0} />
     {/* o dedo que aperta o «T» */}
-    {t >= T.aperta - 0.25 && t < T.sobe && (
-      <G p={[0.36 + 0.09, -0.15, 0.14 + 0.12 * (1 - ease(t, T.aperta - 0.25, T.aperta + 0.05)) - 0.012 * (t >= T.aperta + 0.05 && t < T.aperta + 0.4 ? 1 : 0)]} r={[0.35, 0.55, 0]}>
+    {t >= T.aperta && t < T.sobe && (
+      <G p={[0.36 + 0.09, -0.15, 0.132 + 0.14 * (1 - ease(t, T.aperta, T.aperta + 0.12)) - 0.012 * (t >= T.aperta + 0.12 && t < T.aperta + 0.4 ? 1 : 0)]} r={[0.2, 0.35, 0]}>
         {/* ponta do dedo encosta no botão; dedo, mão e manga laranja do boneco */}
         <Sph rad={0.022} p={[0, 0, 0.01]} c={COSTUMES.mep.skin} />
         <Cyl rt={0.022} h={0.12} seg={10} p={[0, 0, 0.07]} r={[PI / 2, 0, 0]} c={COSTUMES.mep.skin} />
@@ -139,7 +139,7 @@ export const LP: V3 = [40, 1.6, 0];
 /** quanto falta na volta (0 = iguais) */
 const falta = (t: number) => (t >= T.naVolta && t < T.desligou ? 1 : 0); // crítico 1: o anel entrava já vermelho
 const Lupa: React.FC<{ t: number }> = ({ t }) => {
-  const f = falta(t), on = flowing(t), hot = f * (0.6 + 0.4 * Math.abs(Math.sin(t * 5)));
+  const f = falta(t), on = flowing(t), hot = f * (0.35 + 0.95 * Math.abs(Math.sin(t * 5)));
   const goIn: Path = [[-0.35, 2.2, 0], [-0.35, -2.2, 0]], back: Path = [[0.35, -2.2, 0], [0.35, 2.2, 0]];
   return (
     <G p={LP}>
@@ -150,7 +150,7 @@ const Lupa: React.FC<{ t: number }> = ({ t }) => {
       <Beads p={goIn} n={12} t={t} speed={0.22} c="#ffb0a8" r={0.07} on={on} />
       <Beads p={back} n={12} t={t} speed={0.22} c="#b8dcff" r={0.07} on={on} off={0.5 / 12 + 0.04 * f} />
       {/* o anel do DR: acende vermelho quando falta na volta */}
-      <mesh position={[0, 0.2, 0]} rotation={[PI / 2, 0, 0]} material={mat(f ? "#ff3b2f" : "#ff9d2e", { emissive: f ? "#ff2a1a" : "#000000", ei: hot, rough: 0.35 })}>
+      <mesh position={[0, 0.2, 0]} rotation={[PI / 2, 0, 0]} scale={1 + 0.05 * hot} material={mat(f ? "#ff3b2f" : "#ff9d2e", { emissive: f ? "#ff2a1a" : "#000000", ei: hot, rough: 0.35 })}>
         <torusGeometry args={[0.75, 0.16, 14, 40]} />
       </mesh>
     </G>

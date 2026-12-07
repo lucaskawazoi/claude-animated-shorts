@@ -15,7 +15,7 @@ export const T = {
 
 const q = (x: number) => Math.round(x * 30) / 30;
 /** corte seco a cada ângulo novo (Lucas, 03/12: «dopamina, não infantil») */
-export const CUTS: number[] = [T.corta, T.quem, T.botao, T.confere, T.iguais, T.defeito, T.pessoa, T.faltou, T.trinta, T.centesimos, T.aperta, T.sobe].map(q); // crítico 1: planos de 4,5 s parados ganharam corte
+export const CUTS: number[] = [T.corta, T.quem, T.botao, T.confere, T.iguais, T.defeito, T.pessoa, T.faltou, T.trinta, T.mil, T.centesimos, T.aperta, T.sobe].map(q); // crítico 1: planos de 4,5 s parados ganharam corte
 
 const S: [string, number, number, number?][] = [];
 for (const c of CUTS) if (c !== q(T.sobe)) S.push(["whoosh", c - 0.22, -28]);
@@ -23,7 +23,7 @@ for (const c of CUTS) if (c !== q(T.sobe)) S.push(["whoosh", c - 0.22, -28]);
 S.push(["stream", 0, -24], ["stream", T.sobe, -24], ["stream", T.defeito, -24]); // a água do chuveiro
 S.push(["crack", T.toque, -10, 1], ["buzz", T.toque + 0.02, -18, 1], ["crack", T.choque, -14, 1], ["crack", T.grave, -12, 1]); // o raio e o choque crescendo até o corte (crítico 1)
 S.push(["clack", T.cortaW, -6, 1], ["clack", T.desligou + 0.02, -6, 1], ["clack", T.aperta + 0.3, -6, 1]); // a alavanca do DR caindo (no gancho, na palavra «corta»)
-S.push(["stamp", T.aperta + 0.08, -10, 1]); // o dedo no botão de teste (o «click» ficava 25 dB abaixo)
+S.push(["stamp", T.aperta + 0.12, -10, 1]); // o dedo no botão de teste (o «click» ficava 25 dB abaixo)
 for (const x of [T.chave, T.botao, T.vai, T.volta, T.tiquinho, T.trinta, T.seis]) S.push(["pop", x + 0.17, -12, 1]); // as pílulas e os destaques (o pop vinha 0,18 s antes)
 S.push(["alert", T.naVolta + 0.05, -16, 1]); // o anel acende
 export const SFX = S;
