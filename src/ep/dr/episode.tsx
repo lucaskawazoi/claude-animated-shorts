@@ -61,5 +61,6 @@ const hud: HudData = {
 
 export const EP: Episode = {
   SHOTS, DYN, WORKER, COSTUME: COSTUMES.mep, HUD: hud, World, SFX, EXPOSURE: [], CUTS,
+  CAPY: (t) => (t < T.corta || t >= T.sobe ? 1175 : 1325), // no gancho a legenda subia em cima do registro e do raio (crítico 4)
   ENV: { bg: "#10182e", fog: "#141c36", fogNear: 30, fogFar: 140, hemiSky: "#f4f2ff", hemiGround: "#4a4a5a", hemiI: 1.4, sun: "#fff6e6", sunI: 1.7 },
 };

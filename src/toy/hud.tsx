@@ -119,7 +119,7 @@ const Caption: React.FC<{ t: number }> = ({ t }) => {
   if (t > hold) return null;
   const txt = w.text.replace(/[.,!?;:¿¡]/g, "").toUpperCase(), s = lerp(1.18, 1, prog(t, w.start - 0.04, w.start + 0.1));
   return (
-    <div style={{ position: "absolute", left: 0, width: W, top: 1325, display: "flex", justifyContent: "center", transform: `scale(${s})` }}>
+    <div style={{ position: "absolute", left: 0, width: W, top: EP.CAPY?.(t) ?? 1325, display: "flex", justifyContent: "center", transform: `scale(${s})` }}>
       <span style={{ fontFamily: FONT, fontSize: 84, color: "#fff", ...stroke(11, "#101820") }}>{txt}</span>
     </div>
   );

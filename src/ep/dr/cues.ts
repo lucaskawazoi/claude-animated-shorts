@@ -21,7 +21,7 @@ const S: [string, number, number, number?][] = [];
 for (const c of CUTS) if (c !== q(T.sobe)) S.push(["whoosh", c - 0.22, -28]);
 // cada peça soa quando age (acervo do canal); 4º campo 1 = não abaixa com a voz
 S.push(["stream", 0, -24], ["stream", T.sobe, -24], ["stream", T.defeito, -24]); // a água do chuveiro
-S.push(["crack", T.toque, -10, 1], ["buzz", T.toque + 0.02, -18, 1], ["crack", T.choque, -14, 1], ["crack", T.grave, -12, 1], ["crack", T.outro, -16, 1]); // o raio e o choque crescendo até o corte (crítico 1); a faísca de «outro caminho»
+S.push(["crack", T.toque + 0.19, -10, 1], ["buzz", T.toque + 0.21, -18, 1], /* o 1º clarão visível (o punho tapa o de T.toque): crítico 4 */ ["crack", T.choque, -14, 1], ["crack", T.grave, -12, 1], ["crack", T.outro, -16, 1]); // o raio e o choque crescendo até o corte (crítico 1); a faísca de «outro caminho»
 S.push(["clack", T.cortaW, -6, 1], ["clack", T.desligou + 0.02, -6, 1], ["clack", T.aperta + 0.3, -6, 1]); // a alavanca do DR caindo (no gancho, na palavra «corta»)
 S.push(["stamp", T.aperta + 0.12, -10, 1]); // o dedo no botão de teste (o «click» ficava 25 dB abaixo)
 for (const x of [T.chave, T.botao, T.vai, T.volta, T.tiquinho, T.trinta, T.mil + 0.05, T.mil + 0.4, T.seis]) S.push(["pop", x + 0.17, -12, 1]); // as pílulas e os destaques (o pop vinha 0,18 s antes)
