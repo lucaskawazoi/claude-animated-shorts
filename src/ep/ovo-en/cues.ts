@@ -4,7 +4,7 @@ import { DURATION_S, endOf, find } from "../../toy/cues";
 
 export const T = {
   hook: 0, seuOvo: find("of your egg"), naoOsso: find("not so much"), reserva: find("backup bone"), reservaFim: endOf("backup bone"),
-  dia: find("an egg takes"), vinte: find("about twenty hours"), noite: find("built mostly at night"),
+  dia: find("an egg takes"), day: find("day"), vinte: find("about twenty hours"), noite: find("built mostly at night"),
   empresta: find("so she borrows"), terco: find("about a third"), manha: find("in the morning"),
   muito: find("ten shells"), decimo: find("about as much"), cor: find("brown eggs get"),
   quebra: find("crack one"), igual: find("its the same egg"), terco2: find("and about a third"), eraOsso: find("was bone"), amanha: find("tomorrow another egg"), porIsso: find("thats why"),

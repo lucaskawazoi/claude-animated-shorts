@@ -79,7 +79,7 @@ const Zz: React.FC<{ t: number }> = ({ t }) => {
 const hud: HudData = {
   // números de videos/mep-shorts/e24-ovo/FONTES.md (F6, F13, F18, F23); o texto da tela usa as palavras da fala
   pills: [
-    { a: T.dia + 0.25, b: T.vinte - 0.05, label: "EGG CLOCK", value: (t) => `${Math.min(25, Math.round(hoursAt(t)))} HRS`, y: 170, hi: true, tone: "dark" },
+    { a: T.dia + 0.25, b: T.vinte - 0.05, label: "EGG CLOCK", value: (t) => { const n = Math.min(25, Math.round(hoursAt(t))); return `${n} ${n === 1 ? "HR" : "HRS"}`; }, y: 170, hi: true, tone: "dark" },
     { a: T.vinte, b: T.noite - 0.1, label: "SHELL:", value: () => "20 OF ~25 HOURS", y: 170, hi: true, tone: "gold" },
     { a: T.terco, b: T.manha - 0.1, label: "CALCIUM:", value: () => "~1/3 FROM BONE", y: 220, hi: true, tone: "gold" },
     { a: T.decimo, b: T.cor - 0.1, label: "10 SHELLS ≈", value: () => "ALL HER CALCIUM", y: 220, hi: true, tone: "red" },

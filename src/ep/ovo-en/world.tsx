@@ -100,7 +100,7 @@ const Egg: React.FC<{ p: V3; specks: number; brown: number; k?: number }> = ({ p
 
 const Hen: React.FC<{ t: number; p: V3; stand: number; sleep: boolean; xr: number; peck: number; flow: number; refill: number; glow: number; res: number }> = ({ t, p, stand, sleep, xr, peck, flow, refill, glow, res }) => {
   // no raio-x as penas clareiam e quase somem: o que conta é o que está dentro
-  const B = lerp(0.85, 1.45, stand), deep = inW(t, T.cor - 0.05, T.quebra) ? 0.3 : 1; // no close do ovo, as penas quase somem
+  const B = lerp(0.85, 1.45, stand), deep = inW(t, T.cor, T.quebra) ? 0.3 : 1; // no close do ovo, as penas quase somem
   const RX = mix(RED, "#f3c9ab", 0.55 * xr), feather = xr > 0 ? tr((1 - 0.6 * xr) * deep) : {}, wing = xr > 0 ? tr((1 - 0.72 * xr) * deep) : {}; // a silhueta continua de galinha
   const tube = useMemo(() => new THREE.TubeGeometry(TUBE, 48, 0.07, 8, false), []), guts = useMemo(() => new THREE.TubeGeometry(GUTS, 64, 0.035, 8, false), []);
   const bob = peck > 0 ? 0.22 * Math.max(0, Math.sin(t * 8)) : 0, fk = fill(t);
@@ -192,7 +192,7 @@ const SEG: [string, number, number, number, string][] = [ // nome, y de cima, y 
 ];
 export const HOURS = 24.5;
 /** relógio do ovo (horas) durante o plano da esteira */
-export const hoursAt = (t: number) => HOURS * prog(t, T.dia + 0.25, T.vinte - 0.1);
+export const hoursAt = (t: number) => HOURS * prog(t, T.dia + 0.25, T.day); // ovo-en (crítico v2): chega a 25 em «day» e fica até a pílula sumir; antes sumia em 22–23 e marcava 16–21 em «just over a day»
 const Belt: React.FC<{ t: number }> = ({ t }) => {
   if (!inW(t, T.dia - 0.3, T.noite + 0.3)) return null;
   const h = hoursAt(t), X = BELT[0] - 0.5, TB = 6.2, BH = 5.6;
