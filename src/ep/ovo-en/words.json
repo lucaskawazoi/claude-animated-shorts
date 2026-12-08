@@ -1,0 +1,800 @@
+[
+ {
+  "id": "w0",
+  "text": "Every",
+  "start": 0.0,
+  "end": 0.255
+ },
+ {
+  "id": "w1",
+  "text": "night,",
+  "start": 0.313,
+  "end": 0.546
+ },
+ {
+  "id": "w2",
+  "text": "this",
+  "start": 0.58,
+  "end": 0.743
+ },
+ {
+  "id": "w3",
+  "text": "hen",
+  "start": 0.789,
+  "end": 0.94
+ },
+ {
+  "id": "w4",
+  "text": "dissolves",
+  "start": 0.987,
+  "end": 1.451
+ },
+ {
+  "id": "w5",
+  "text": "a",
+  "start": 1.486,
+  "end": 1.521
+ },
+ {
+  "id": "w6",
+  "text": "piece",
+  "start": 1.567,
+  "end": 1.765
+ },
+ {
+  "id": "w7",
+  "text": "of",
+  "start": 1.8,
+  "end": 1.858
+ },
+ {
+  "id": "w8",
+  "text": "her",
+  "start": 1.892,
+  "end": 1.974
+ },
+ {
+  "id": "w9",
+  "text": "own",
+  "start": 2.02,
+  "end": 2.136
+ },
+ {
+  "id": "w10",
+  "text": "bone.",
+  "start": 2.183,
+  "end": 2.577
+ },
+ {
+  "id": "w11",
+  "text": "To",
+  "start": 2.856,
+  "end": 2.972
+ },
+ {
+  "id": "w12",
+  "text": "build",
+  "start": 3.042,
+  "end": 3.216
+ },
+ {
+  "id": "w13",
+  "text": "the",
+  "start": 3.251,
+  "end": 3.32
+ },
+ {
+  "id": "w14",
+  "text": "shell",
+  "start": 3.355,
+  "end": 3.599
+ },
+ {
+  "id": "w15",
+  "text": "of",
+  "start": 3.646,
+  "end": 3.704
+ },
+ {
+  "id": "w16",
+  "text": "your",
+  "start": 3.75,
+  "end": 3.866
+ },
+ {
+  "id": "w17",
+  "text": "egg.",
+  "start": 3.913,
+  "end": 4.238
+ },
+ {
+  "id": "w18",
+  "text": "Not",
+  "start": 4.609,
+  "end": 4.772
+ },
+ {
+  "id": "w19",
+  "text": "so",
+  "start": 4.807,
+  "end": 4.899
+ },
+ {
+  "id": "w20",
+  "text": "much",
+  "start": 4.957,
+  "end": 5.132
+ },
+ {
+  "id": "w21",
+  "text": "the",
+  "start": 5.19,
+  "end": 5.259
+ },
+ {
+  "id": "w22",
+  "text": "bone",
+  "start": 5.306,
+  "end": 5.48
+ },
+ {
+  "id": "w23",
+  "text": "that",
+  "start": 5.503,
+  "end": 5.608
+ },
+ {
+  "id": "w24",
+  "text": "holds",
+  "start": 5.654,
+  "end": 5.828
+ },
+ {
+  "id": "w25",
+  "text": "her",
+  "start": 5.863,
+  "end": 5.968
+ },
+ {
+  "id": "w26",
+  "text": "up.",
+  "start": 6.014,
+  "end": 6.269
+ },
+ {
+  "id": "w27",
+  "text": "Backup",
+  "start": 6.548,
+  "end": 6.931
+ },
+ {
+  "id": "w28",
+  "text": "bone,",
+  "start": 6.989,
+  "end": 7.361
+ },
+ {
+  "id": "w29",
+  "text": "stored",
+  "start": 7.512,
+  "end": 7.848
+ },
+ {
+  "id": "w30",
+  "text": "inside",
+  "start": 7.883,
+  "end": 8.173
+ },
+ {
+  "id": "w31",
+  "text": "her",
+  "start": 8.197,
+  "end": 8.266
+ },
+ {
+  "id": "w32",
+  "text": "leg",
+  "start": 8.313,
+  "end": 8.452
+ },
+ {
+  "id": "w33",
+  "text": "bones.",
+  "start": 8.499,
+  "end": 8.916
+ },
+ {
+  "id": "w34",
+  "text": "An",
+  "start": 9.288,
+  "end": 9.427
+ },
+ {
+  "id": "w35",
+  "text": "egg",
+  "start": 9.509,
+  "end": 9.729
+ },
+ {
+  "id": "w36",
+  "text": "takes",
+  "start": 9.776,
+  "end": 9.996
+ },
+ {
+  "id": "w37",
+  "text": "just",
+  "start": 10.043,
+  "end": 10.228
+ },
+ {
+  "id": "w38",
+  "text": "over",
+  "start": 10.275,
+  "end": 10.449
+ },
+ {
+  "id": "w39",
+  "text": "a",
+  "start": 10.495,
+  "end": 10.519
+ },
+ {
+  "id": "w40",
+  "text": "day.",
+  "start": 10.577,
+  "end": 10.948
+ },
+ {
+  "id": "w41",
+  "text": "About",
+  "start": 11.32,
+  "end": 11.564
+ },
+ {
+  "id": "w42",
+  "text": "twenty",
+  "start": 11.598,
+  "end": 11.842
+ },
+ {
+  "id": "w43",
+  "text": "hours",
+  "start": 11.889,
+  "end": 12.121
+ },
+ {
+  "id": "w44",
+  "text": "of",
+  "start": 12.167,
+  "end": 12.237
+ },
+ {
+  "id": "w45",
+  "text": "that",
+  "start": 12.272,
+  "end": 12.492
+ },
+ {
+  "id": "w46",
+  "text": "is",
+  "start": 12.62,
+  "end": 12.759
+ },
+ {
+  "id": "w47",
+  "text": "just",
+  "start": 12.817,
+  "end": 13.026
+ },
+ {
+  "id": "w48",
+  "text": "the",
+  "start": 13.061,
+  "end": 13.131
+ },
+ {
+  "id": "w49",
+  "text": "shell.",
+  "start": 13.165,
+  "end": 13.537
+ },
+ {
+  "id": "w50",
+  "text": "Built",
+  "start": 13.908,
+  "end": 14.106
+ },
+ {
+  "id": "w51",
+  "text": "mostly",
+  "start": 14.175,
+  "end": 14.477
+ },
+ {
+  "id": "w52",
+  "text": "at",
+  "start": 14.524,
+  "end": 14.593
+ },
+ {
+  "id": "w53",
+  "text": "night,",
+  "start": 14.64,
+  "end": 14.918
+ },
+ {
+  "id": "w54",
+  "text": "while",
+  "start": 14.977,
+  "end": 15.174
+ },
+ {
+  "id": "w55",
+  "text": "she",
+  "start": 15.197,
+  "end": 15.29
+ },
+ {
+  "id": "w56",
+  "text": "sleeps",
+  "start": 15.336,
+  "end": 15.58
+ },
+ {
+  "id": "w57",
+  "text": "and",
+  "start": 15.615,
+  "end": 15.685
+ },
+ {
+  "id": "w58",
+  "text": "doesn't",
+  "start": 15.72,
+  "end": 15.94
+ },
+ {
+  "id": "w59",
+  "text": "eat.",
+  "start": 15.975,
+  "end": 16.23
+ },
+ {
+  "id": "w60",
+  "text": "So",
+  "start": 16.555,
+  "end": 16.672
+ },
+ {
+  "id": "w61",
+  "text": "she",
+  "start": 16.718,
+  "end": 16.811
+ },
+ {
+  "id": "w62",
+  "text": "borrows",
+  "start": 16.881,
+  "end": 17.171
+ },
+ {
+  "id": "w63",
+  "text": "from",
+  "start": 17.206,
+  "end": 17.333
+ },
+ {
+  "id": "w64",
+  "text": "the",
+  "start": 17.368,
+  "end": 17.438
+ },
+ {
+  "id": "w65",
+  "text": "bone:",
+  "start": 17.473,
+  "end": 17.856
+ },
+ {
+  "id": "w66",
+  "text": "about",
+  "start": 18.134,
+  "end": 18.355
+ },
+ {
+  "id": "w67",
+  "text": "a",
+  "start": 18.39,
+  "end": 18.425
+ },
+ {
+  "id": "w68",
+  "text": "third",
+  "start": 18.483,
+  "end": 18.669
+ },
+ {
+  "id": "w69",
+  "text": "of",
+  "start": 18.703,
+  "end": 18.75
+ },
+ {
+  "id": "w70",
+  "text": "the",
+  "start": 18.785,
+  "end": 18.854
+ },
+ {
+  "id": "w71",
+  "text": "shell's",
+  "start": 18.889,
+  "end": 19.133
+ },
+ {
+  "id": "w72",
+  "text": "calcium.",
+  "start": 19.168,
+  "end": 19.667
+ },
+ {
+  "id": "w73",
+  "text": "In",
+  "start": 19.992,
+  "end": 20.108
+ },
+ {
+  "id": "w74",
+  "text": "the",
+  "start": 20.143,
+  "end": 20.213
+ },
+ {
+  "id": "w75",
+  "text": "morning,",
+  "start": 20.247,
+  "end": 20.526
+ },
+ {
+  "id": "w76",
+  "text": "she",
+  "start": 20.549,
+  "end": 20.654
+ },
+ {
+  "id": "w77",
+  "text": "eats",
+  "start": 20.712,
+  "end": 20.886
+ },
+ {
+  "id": "w78",
+  "text": "and",
+  "start": 20.921,
+  "end": 20.991
+ },
+ {
+  "id": "w79",
+  "text": "pays",
+  "start": 21.025,
+  "end": 21.188
+ },
+ {
+  "id": "w80",
+  "text": "it",
+  "start": 21.223,
+  "end": 21.281
+ },
+ {
+  "id": "w81",
+  "text": "back.",
+  "start": 21.316,
+  "end": 21.652
+ },
+ {
+  "id": "w82",
+  "text": "Ten",
+  "start": 21.977,
+  "end": 22.198
+ },
+ {
+  "id": "w83",
+  "text": "shells",
+  "start": 22.256,
+  "end": 22.546
+ },
+ {
+  "id": "w84",
+  "text": "hold",
+  "start": 22.581,
+  "end": 22.72
+ },
+ {
+  "id": "w85",
+  "text": "about",
+  "start": 22.755,
+  "end": 22.929
+ },
+ {
+  "id": "w86",
+  "text": "as",
+  "start": 22.964,
+  "end": 23.034
+ },
+ {
+  "id": "w87",
+  "text": "much",
+  "start": 23.069,
+  "end": 23.22
+ },
+ {
+  "id": "w88",
+  "text": "calcium",
+  "start": 23.254,
+  "end": 23.638
+ },
+ {
+  "id": "w89",
+  "text": "as",
+  "start": 23.696,
+  "end": 23.789
+ },
+ {
+  "id": "w90",
+  "text": "her",
+  "start": 23.835,
+  "end": 23.928
+ },
+ {
+  "id": "w91",
+  "text": "whole",
+  "start": 23.963,
+  "end": 24.137
+ },
+ {
+  "id": "w92",
+  "text": "body.",
+  "start": 24.16,
+  "end": 24.543
+ },
+ {
+  "id": "w93",
+  "text": "Brown",
+  "start": 24.973,
+  "end": 25.228
+ },
+ {
+  "id": "w94",
+  "text": "eggs",
+  "start": 25.287,
+  "end": 25.472
+ },
+ {
+  "id": "w95",
+  "text": "get",
+  "start": 25.507,
+  "end": 25.612
+ },
+ {
+  "id": "w96",
+  "text": "their",
+  "start": 25.646,
+  "end": 25.774
+ },
+ {
+  "id": "w97",
+  "text": "color",
+  "start": 25.809,
+  "end": 26.006
+ },
+ {
+  "id": "w98",
+  "text": "last,",
+  "start": 26.053,
+  "end": 26.424
+ },
+ {
+  "id": "w99",
+  "text": "on",
+  "start": 26.448,
+  "end": 26.517
+ },
+ {
+  "id": "w100",
+  "text": "the",
+  "start": 26.54,
+  "end": 26.61
+ },
+ {
+  "id": "w101",
+  "text": "outside.",
+  "start": 26.645,
+  "end": 27.144
+ },
+ {
+  "id": "w102",
+  "text": "Crack",
+  "start": 27.353,
+  "end": 27.562
+ },
+ {
+  "id": "w103",
+  "text": "one:",
+  "start": 27.643,
+  "end": 27.934
+ },
+ {
+  "id": "w104",
+  "text": "the",
+  "start": 28.026,
+  "end": 28.119
+ },
+ {
+  "id": "w105",
+  "text": "shell",
+  "start": 28.166,
+  "end": 28.352
+ },
+ {
+  "id": "w106",
+  "text": "is",
+  "start": 28.398,
+  "end": 28.468
+ },
+ {
+  "id": "w107",
+  "text": "almost",
+  "start": 28.502,
+  "end": 28.746
+ },
+ {
+  "id": "w108",
+  "text": "white",
+  "start": 28.793,
+  "end": 29.002
+ },
+ {
+  "id": "w109",
+  "text": "inside.",
+  "start": 29.037,
+  "end": 29.42
+ },
+ {
+  "id": "w110",
+  "text": "It's",
+  "start": 29.791,
+  "end": 29.965
+ },
+ {
+  "id": "w111",
+  "text": "the",
+  "start": 30.012,
+  "end": 30.093
+ },
+ {
+  "id": "w112",
+  "text": "same",
+  "start": 30.151,
+  "end": 30.441
+ },
+ {
+  "id": "w113",
+  "text": "egg",
+  "start": 30.488,
+  "end": 30.615
+ },
+ {
+  "id": "w114",
+  "text": "as",
+  "start": 30.65,
+  "end": 30.72
+ },
+ {
+  "id": "w115",
+  "text": "a",
+  "start": 30.766,
+  "end": 30.79
+ },
+ {
+  "id": "w116",
+  "text": "white",
+  "start": 30.836,
+  "end": 31.01
+ },
+ {
+  "id": "w117",
+  "text": "one.",
+  "start": 31.045,
+  "end": 31.266
+ },
+ {
+  "id": "w118",
+  "text": "And",
+  "start": 31.591,
+  "end": 31.718
+ },
+ {
+  "id": "w119",
+  "text": "about",
+  "start": 31.753,
+  "end": 31.951
+ },
+ {
+  "id": "w120",
+  "text": "a",
+  "start": 31.985,
+  "end": 32.02
+ },
+ {
+  "id": "w121",
+  "text": "third",
+  "start": 32.078,
+  "end": 32.253
+ },
+ {
+  "id": "w122",
+  "text": "of",
+  "start": 32.287,
+  "end": 32.345
+ },
+ {
+  "id": "w123",
+  "text": "that",
+  "start": 32.38,
+  "end": 32.508
+ },
+ {
+  "id": "w124",
+  "text": "shell's",
+  "start": 32.543,
+  "end": 32.787
+ },
+ {
+  "id": "w125",
+  "text": "calcium",
+  "start": 32.821,
+  "end": 33.239
+ },
+ {
+  "id": "w126",
+  "text": "was",
+  "start": 33.286,
+  "end": 33.39
+ },
+ {
+  "id": "w127",
+  "text": "bone.",
+  "start": 33.448,
+  "end": 33.808
+ },
+ {
+  "id": "w128",
+  "text": "Tomorrow,",
+  "start": 34.18,
+  "end": 34.586
+ },
+ {
+  "id": "w129",
+  "text": "another",
+  "start": 34.609,
+  "end": 34.865
+ },
+ {
+  "id": "w130",
+  "text": "egg.",
+  "start": 34.9,
+  "end": 35.167
+ },
+ {
+  "id": "w131",
+  "text": "That's",
+  "start": 35.318,
+  "end": 35.55
+ },
+ {
+  "id": "w132",
+  "text": "why,",
+  "start": 35.585,
+  "end": 36.037
+ }
+]
