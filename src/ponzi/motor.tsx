@@ -6,7 +6,9 @@ import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 
 export const FPS = 30;
 const F = 10;              // profundidade 10 = 1 px por unidade com a câmera em z = 0
-const W2 = 540, H2 = 960;  // centro do quadro 1080x1920
+// quadro e pasta das imagens: o Short dos selos usa o padrão (1080x1920, public/ponzi/); o longo do Ecos chama setFrame
+export const FRAME = { W2: 540, H2: 960, dir: "ponzi/" };
+export const setFrame = (w: number, h: number, dir: string) => Object.assign(FRAME, { W2: w / 2, H2: h / 2, dir });
 const BLUR_K = 60, BLUR_MAX = 18;
 
 // [tempo s, x, y, z, rotação graus, curva até esta chave: o=sai rápido e assenta, io=suave, l=linear, i=acelera]
@@ -53,6 +55,7 @@ const LayerView: React.FC<{ L: Layer; t: number; cam: Key; focus: number; seed: 
   if (dist < 0.25) return null;
   const s = F / dist;
   const wx = ((L.x + (m.dx ?? 0)) * d) / F, wy = ((L.y + (m.dy ?? 0)) * d) / F;
+  const { W2, H2 } = FRAME;
   let sx = W2 + (wx - cx) * s, sy = H2 + (wy - cy) * s;
   let h = ((L.h * d) / F) * s * (m.s ?? 1);
   if (L.cover) { // amplia a partir do centro do quadro o mínimo para cobrir tudo (cenário estreito numa panorâmica)
@@ -82,8 +85,11 @@ const LayerView: React.FC<{ L: Layer; t: number; cam: Key; focus: number; seed: 
     const k = h / L.h; // o HTML é desenhado no tamanho autorado e escalado junto
     return <div style={{ ...st, height: L.h, width: L.w, transform: `${tf} scale(${k})`, transformOrigin: "50% 50%" }}>{L.html}</div>;
   }
-  return <>{shadow}<Img src={staticFile("ponzi/" + src)} style={st} maxRetries={10} /></>;
+  return <>{shadow}<Img src={staticFile(FRAME.dir + src)} style={st} maxRetries={10} /></>;
 };
+
+// ampliação mínima para o quadro girado θ ainda cobrir o quadro inteiro: cos θ + (lado maior / lado menor) · sen θ
+const cover = (deg: number) => { const r = Math.abs(deg) * Math.PI / 180, k = Math.max(FRAME.W2 / FRAME.H2, FRAME.H2 / FRAME.W2); return Math.cos(r) + k * Math.sin(r); };
 
 export const ShotView: React.FC<{ S: Shot; t: number }> = ({ S, t }) => {
   const cam = camAt(S.cam, t);
@@ -91,7 +97,7 @@ export const ShotView: React.FC<{ S: Shot; t: number }> = ({ S, t }) => {
   const focus = typeof S.focus === "number" ? S.focus : S.focus(t);
   const lt = S.clock ? S.clock(t) : t;
   return (
-    <AbsoluteFill style={{ overflow: "hidden", transform: `rotate(${cam[4] ?? 0}deg) scale(${1 + Math.abs(cam[4] ?? 0) * 0.012})`, filter: S.tone }}>
+    <AbsoluteFill style={{ overflow: "hidden", transform: `rotate(${cam[4] ?? 0}deg) scale(${cover(cam[4] ?? 0)})`, filter: S.tone }}>
       {ordered.map((L, i) => <LayerView key={i} L={L} t={lt} cam={cam} focus={focus} seed={i} />)}
     </AbsoluteFill>
   );
