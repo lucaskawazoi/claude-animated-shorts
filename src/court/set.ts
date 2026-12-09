@@ -194,7 +194,7 @@ export const placeModel = (root: THREE.Group, src: THREE.Object3D, height: numbe
 
 export type Models = Partial<Record<"trono" | "dragao", THREE.Object3D>>;
 /** AI images (Azure gpt-image via LiteLLM) used as flat lit cards in the 3D world, like the characters */
-export type Cards = Partial<Record<"trono" | "dragao" | "fundo" | "tapete" | "piso", THREE.Texture>>;
+export type Cards = Partial<Record<string, THREE.Texture>>;
 /** a picture card standing on (x, y, z), height h, facing +z (yaw), shaded with the world's two-tone light, no world ink */
 export const placeCard = (root: THREE.Group, tex: THREE.Texture, h: number, x: number, y: number, z: number, yaw = 0) => {
   const img = tex.image as { width: number; height: number };

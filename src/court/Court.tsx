@@ -20,7 +20,7 @@ import words from "./words.json";
 const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 /** AI hero props in public/court/ia3d/*.glb; a missing file just keeps the procedural version */
 const MODEL_FILES: (keyof Models)[] = ["trono", "dragao"];
-const CARD_FILES: (keyof Cards)[] = ["trono", "dragao", "fundo", "tapete", "piso"];
+const CARD_FILES = ["trono", "dragao", "fundo", "tapete", "piso", "guarda-calmo", "guarda-riso-boca", "guarda-riso-barriga", "guarda-riso-aponta", "imperador-serio", "imperador-rindo", "inventor-confiante", "inventor-nervoso"];
 const useModels = () => {
   const [m, setM] = useState<{ models: Models; cards: Cards } | null>(null);
   const [h] = useState(() => delayRender("court glb"));

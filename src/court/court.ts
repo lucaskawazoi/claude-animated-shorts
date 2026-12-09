@@ -9,6 +9,7 @@ import type { Pen } from "../bridge/toon";
 import { NOINK } from "../bridge/ink";
 import { ctex } from "../bridge/paint";
 import { buildHall, updateFlames, Flame, DAIS_Y, Models, Cards } from "./set";
+import { Figura } from "./figura";
 import words from "./words.json";
 
 export const FPS = 30;
@@ -50,21 +51,23 @@ const GUARD: Outfit = { robe: true, outfit: "armor", top: "#8d97a3", pants: "#9b
 const ROBES = ["#2f7d6a", "#c57b2c", "#5b3f8c", "#3a6cb0", "#a33a4a"];
 const COURTIER = (v: number): Outfit => ({ robe: true, outfit: "robe", top: ROBES[v % 5], collar: "#f2efe6", belt: ROBES[(v + 2) % 5], hat: "scholar" });
 /** acting per person: calm face and arms, then the laugh (face, arms, head thrown back or toward the emperor) */
-type Act = { calm: string; laugh: string; L0: Arm; R0: Arm; L1: Arm; R1: Arm; tilt: number; propR?: string };
+type Act = { calm: string; laugh: string; L0: Arm; R0: Arm; L1: Arm; R1: Arm; tilt: number; propR?: string; pic0?: string; pic1?: string; h?: number };
 type Who = { o: Outfit; okey: string; x: number; z: number; y: number; s: number; act: Act; laughAt: number; i: number };
+/** AI picture cast (public/court/ia3d/*.png) instead of the code-drawn one */
+export const USE_PICS = true;
 const CAST: Who[] = [];
 const push = (o: Outfit, okey: string, x: number, y: number, z: number, s: number, act: Act, delay: number) =>
   CAST.push({ o, okey, x, y, z, s, act, laughAt: BURST - 2 + delay, i: CAST.length });
-push(EMPEROR, "emp", 0, DAIS_Y, -7.35, 1.12, { calm: "stern", laugh: "howl", L0: "hang", R0: "hip", L1: "hold", R1: { a: "hold", b: "chin", t: 0.4 }, tilt: -10 }, LAUGHING - BURST);
-push(GUARD, "guard", -1.0, DAIS_Y, -7.75, 1.0, { calm: "neutral", laugh: "laughcry", L0: "hang", R0: "staff", L1: "mouth", R1: "staff", tilt: 9, propR: "halberd" }, 0);
-push(GUARD, "guard", 1.0, DAIS_Y, -7.75, 1.0, { calm: "stern", laugh: "howl", L0: "hang", R0: "staff", L1: "hold", R1: "staff", tilt: -7, propR: "halberd" }, 3);
+push(EMPEROR, "emp", 0, DAIS_Y, -7.35, 1.12, { calm: "stern", laugh: "howl", L0: "hang", R0: "hip", L1: "hold", R1: { a: "hold", b: "chin", t: 0.4 }, tilt: -10, pic0: "imperador-serio", pic1: "imperador-rindo", h: 2.25 }, LAUGHING - BURST);
+push(GUARD, "guard", -1.05, DAIS_Y, -7.75, 1.0, { calm: "neutral", laugh: "laughcry", L0: "hang", R0: "staff", L1: "mouth", R1: "staff", tilt: 9, propR: "halberd", pic0: "guarda-calmo", pic1: "guarda-riso-boca" }, 0);
+push(GUARD, "guard", 1.05, DAIS_Y, -7.75, 1.0, { calm: "stern", laugh: "howl", L0: "hang", R0: "staff", L1: "hold", R1: "staff", tilt: -7, propR: "halberd", pic0: "guarda-calmo", pic1: "guarda-riso-barriga" }, 3);
 const GUARD_LAUGH: Act[] = [
-  { calm: "neutral", laugh: "laugh", L0: "hang", R0: "staff", L1: "point", R1: "staff", tilt: 6, propR: "halberd" },
-  { calm: "stern", laugh: "laughcry", L0: "hang", R0: "staff", L1: "hold", R1: "staff", tilt: -8, propR: "halberd" },
-  { calm: "neutral", laugh: "howl", L0: "hang", R0: "staff", L1: "mouth", R1: "staff", tilt: 4, propR: "halberd" },
+  { calm: "neutral", laugh: "laugh", L0: "hang", R0: "staff", L1: "point", R1: "staff", tilt: 6, propR: "halberd", pic0: "guarda-calmo", pic1: "guarda-riso-aponta" },
+  { calm: "stern", laugh: "laughcry", L0: "hang", R0: "staff", L1: "hold", R1: "staff", tilt: -8, propR: "halberd", pic0: "guarda-calmo", pic1: "guarda-riso-barriga" },
+  { calm: "neutral", laugh: "howl", L0: "hang", R0: "staff", L1: "mouth", R1: "staff", tilt: 4, propR: "halberd", pic0: "guarda-calmo", pic1: "guarda-riso-boca" },
 ];
 [-3.5, 0, 3.5, 7, 10.5, 14].forEach((z, k) => { for (const s of [-1, 1]) push(GUARD, "guard", s * 2.05, 0, z, 1.0, GUARD_LAUGH[(k * 2 + (s < 0 ? 0 : 1)) % 3], (k * 2 + (s < 0 ? 1 : 0)) % 6); });
-[-4.5, 2.5, 8.5].forEach((z, k) => { for (const s of [-1, 1]) { const v = k * 2 + (s < 0 ? 0 : 1);
+[-4.5, 2.5, 8.5].forEach((z, k) => { for (const s of [-1, 1]) { const v = k * 2 + (s < 0 ? 0 : 1); if (USE_PICS) return;
   push(COURTIER(v), "court" + v, s * 4.2, 0, z, 0.97, { calm: "neutral", laugh: v % 2 ? "laugh" : "laughcry", L0: "hang", R0: "hang", L1: v % 2 ? "hold" : "point", R1: v % 2 ? "mouth" : "hold", tilt: v % 2 ? -6 : 7 }, 1 + k); } });
 /** draw one person on the 600 x 1000 card: feet at (300, 975), renderer units x 1.35 */
 const drawRick = (o: Outfit, opts: Record<string, unknown>) => (p: Pen) => { const g = p.g; g.save(); g.translate(300, 975); g.scale(1.35, 1.35); rick(g, o, opts); g.restore(); };
@@ -87,13 +90,16 @@ export class Court {
   private flames: Flame[];
   private pool = new Pool();
   private actors: Actor[] = [];
+  private figs: Figura[] = [];
+  private cards: Cards;
   private blobs: THREE.Mesh[] = [];
   constructor(models: Models = {}, cards: Cards = {}) {
+    this.cards = cards;
     this.flames = buildHall(this.root, models, cards).flames;
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
     this.root.add(this.sun, this.sun.target);
     for (const w of CAST) {
-      const a = new Actor(this.root, BODY); this.actors.push(a);
+      const a = new Actor(this.root, BODY); this.actors.push(a); this.figs.push(new Figura(this.root));
       const b = new THREE.Mesh(new THREE.PlaneGeometry(1.1 * w.s, 0.55 * w.s), new THREE.MeshBasicMaterial({ map: contactTex(), transparent: true, depthWrite: false, fog: false }));
       b.rotation.x = -Math.PI / 2; b.position.set(w.x, w.y + 0.02, w.z + 0.05); b.layers.set(NOINK); b.renderOrder = 0.5; this.root.add(b); this.blobs.push(b);
     }
@@ -126,6 +132,14 @@ export class Court {
         headTilt: laughing ? q(A.tilt * u + 3 * shake, 1) : q(1.5 * Math.sin(f * 0.09 + k), 1),
         blink: !laughing && blinkAt(f, k) > 0.6, squash: laughing ? q(0.025 * shake, 100) : 0,
       };
+      const pic = this.cards[(laughing ? A.pic1 : A.pic0) ?? ""];
+      if (pic) { // AI picture card: swap on the word, shake and lean while laughing
+        a.mesh.visible = false;
+        const lean = laughing ? (A.tilt * u * 0.25 + 2.2 * shake) * Math.PI / 180 : 0.6 * Math.sin(f * 0.09 + k) * Math.PI / 180;
+        this.figs[k].set(pic, (A.h ?? 2.05) * w.s, w.x, w.y, w.z, cam.position, lean, laughing ? 0.02 * Math.abs(shake) : 0);
+        return;
+      }
+      this.figs[k].mesh.visible = false;
       const key = `${w.okey}|${JSON.stringify(opts)}`;
       a.r = this.pool.req(key, cw, ch, sk, drawRick(w.o, opts));
       a.mesh.visible = true;

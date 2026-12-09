@@ -8,6 +8,7 @@ import { rick } from "./rick";
 import type { Pen } from "../bridge/toon";
 import { NOINK } from "../bridge/ink";
 import { buildHall, updateFlames, Flame, Cards, Models, placeCard } from "./set";
+import { Figura } from "./figura";
 import words from "./words-dragao.json";
 
 export const FPS = 30, VOICE_AT = 3, DRAGON_TOTAL = 78;
@@ -38,6 +39,8 @@ export class DragonShot {
   private flames: Flame[];
   private pool = new Pool();
   private inv: Actor;
+  private fig: Figura;
+  private cardsRef: Cards;
   private ball: THREE.Mesh;
   private rod: THREE.Mesh;
   private mouth: THREE.Vector3;
@@ -71,6 +74,7 @@ export class DragonShot {
     this.rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 8), twoTone(new THREE.MeshLambertMaterial({ color: "#1d1b22" })));
     this.ball.castShadow = this.rod.castShadow = true; this.root.add(this.ball, this.rod);
     this.inv = new Actor(this.root);
+    this.fig = new Figura(this.root); this.cardsRef = cards;
     const m = this.mouth;
     this.keys = [
       { f: 0, pos: [-1.55, 1.75, 8.9], look: [-1.15, 1.45, 2.4], fov: 38, roll: 0.03 },
@@ -108,6 +112,8 @@ export class DragonShot {
     updateFlames(this.flames, f, cam);
     // ball: from the inventor's raised hand to the mouth between "ball" and "mouth" (ease in-out), then rests there
     const hand = new THREE.Vector3(INV[0] + 0.55, 1.45, INV[2] + 0.02);
+    const picNow = this.cardsRef[f >= MOUTH ? "inventor-nervoso" : "inventor-confiante"];
+    if (picNow) { const img = picNow.image as { width: number; height: number }, wd = (1.95 * img.width) / img.height; hand.set(INV[0] - wd / 2 + 0.83 * wd, 1.95 * 0.63, INV[2] + 0.03); }
     const start = new THREE.Vector3(hand.x + 0.3, hand.y - 0.1, hand.z + 0.1);
     const u = glide((f - BALL) / Math.max(1, MOUTH - BALL));
     const p = start.clone().lerp(this.mouth.clone().add(new THREE.Vector3(0.02, -0.02, 0.06)), u);
@@ -116,11 +122,17 @@ export class DragonShot {
     this.rod.position.copy(mid); this.rod.scale.set(1, len, 1);
     this.rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().sub(hand).normalize());
     // inventor: arm raised toward the jar, a small nod; nervous smile after the ball sits
+    const pic = this.cardsRef[f >= MOUTH ? "inventor-nervoso" : "inventor-confiante"];
+    if (pic) {
+      const H = 1.95, img = pic.image as { width: number; height: number }, wd = (H * img.width) / img.height;
+      this.fig.set(pic, H, INV[0], INV[2] === undefined ? 0 : INV[1], INV[2], cam.position, 0.6 * Math.sin(f * 0.1) * Math.PI / 180);
+      // the picture already holds the tongs: the ball starts at their tip (about 83 % across, 37 % down the picture)
+    }
     const opts = { pose: "stand", expr: f >= MOUTH ? "nervous" : f >= BALL ? "think" : "smirk", look: -0.6, L: "hang", R: { a: "holdUp", b: "point", t: Math.round(u * 4) / 4 }, headTilt: Math.round(2 * Math.sin(f * 0.12)) / 2 };
     const d = cam.position.distanceTo(new THREE.Vector3(INV[0], 1.5, INV[2]));
     const [cw, ch, sk] = d < 3.4 ? [1440, 2400, 2.4] : d < 7 ? [960, 1600, 1.6] : [480, 800, 0.8];
     this.inv.r = this.pool.req(`inv|${JSON.stringify(opts)}`, cw, ch, sk, (pp: Pen) => { const g = pp.g; g.save(); g.translate(300, 975); g.scale(1.35, 1.35); rick(g, INVENTOR, opts); g.restore(); });
-    this.inv.mesh.visible = true; this.inv.mesh.position.set(...INV); this.inv.mesh.scale.setScalar(1.05);
+    this.inv.mesh.visible = !pic; this.inv.mesh.position.set(...INV); this.inv.mesh.scale.setScalar(1.05);
     this.inv.mesh.rotation.set(0, Math.atan2(cam.position.x - INV[0], cam.position.z - INV[2]), 0);
     this.pool.flush(); this.inv.bind();
   }
