@@ -13,8 +13,8 @@ const browserExecutable = process.env.CHROME || "/usr/bin/google-chrome";
 const chromiumOptions = { gl: process.env.GL || "swangle", disableWebSecurity: false };
 const concurrency = Number(process.env.CONC || 8);
 const inputProps = JSON.parse(process.env.PROPS || "{}");
-const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });
-const composition = await selectComposition({ serveUrl, id: "ToyShort", browserExecutable, chromiumOptions, inputProps });
+const serveUrl = await bundle({ entryPoint: path.resolve(process.env.ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
+const composition = await selectComposition({ serveUrl, id: process.env.COMP || "ToyShort", browserExecutable, chromiumOptions, inputProps });
 const onBrowserLog = (l) => { if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300)); };
 
 if (mode === "still") {
