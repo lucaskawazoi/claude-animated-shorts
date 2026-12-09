@@ -23,7 +23,11 @@ export type Layer = {
   shadow?: boolean; mv?: (t: number) => Mv; from?: number; to?: number; sharp?: boolean;
   cover?: number;                                      // cenário: largura/altura da imagem; nunca deixa borda à mostra
 };
+// hits: batidas de impacto (s) → tremor, soco de zoom, 2 quadros invertidos e linhas de velocidade (quadro de impacto de anime).
+// atmos: poeira em profundidade (paralaxe pela câmera) e raios de luz por cima (blend screen). Vídeo longo do Ecos, 09/12.
+export type Atmos = { poeira?: number; raios?: { x: number; ang: number; cor?: string; forca?: number }; seed?: number };
 export type Shot = { a: number; b: number; cam: Key[]; focus: number | ((t: number) => number); layers: Layer[]; tone?: string; fade?: number;
+  hits?: number[]; atmos?: Atmos;
   clock?: (t: number) => number }; // clock: relógio das camadas (o plano do laço congela no quadro 0)
 
 const ease = (p: number, k?: string) =>
@@ -91,14 +95,62 @@ const LayerView: React.FC<{ L: Layer; t: number; cam: Key; focus: number; seed: 
 // ampliação mínima para o quadro girado θ ainda cobrir o quadro inteiro: cos θ + (lado maior / lado menor) · sen θ
 const cover = (deg: number) => { const r = Math.abs(deg) * Math.PI / 180, k = Math.max(FRAME.W2 / FRAME.H2, FRAME.H2 / FRAME.W2); return Math.cos(r) + k * Math.sin(r); };
 
+const r01 = (i: number, k: number) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+const ruido = (t: number, k: number) => Math.sin(t * 61.7 + k) * 0.6 + Math.sin(t * 23.3 + k * 2.1) * 0.4;
+
+// impacto: k = 1 na batida, cai pela metade a cada ≈ 0,12 s; f = tempo desde a batida mais recente
+export const impacto = (hits: number[] | undefined, t: number) => {
+  let k = 0, f = 1e9;
+  for (const h of hits ?? []) if (t >= h) { k = Math.max(k, Math.exp(-(t - h) / 0.17)); f = Math.min(f, t - h); }
+  return { k, f };
+};
+
+// poeira: pontinhos de luz em três profundidades; viram camadas, então a câmera dá paralaxe de verdade
+const poeira = (n: number, seed: number): Layer[] => Array.from({ length: n }, (_, i) => {
+  const d = [5, 8, 13][i % 3], r = 3 + r01(i, seed + 1) * 7;
+  return { html: <div style={{ width: r * 2, height: r * 2, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,240,210,.9), rgba(255,220,170,0) 70%)" }} />,
+    w: r * 2, h: r * 2, d, x: ((r01(i, seed + 2) - 0.5) * 2400 * F) / d, y: ((r01(i, seed + 3) - 0.5) * 1500 * F) / d, sharp: false,
+    mv: (t) => ({ dx: Math.sin(t * 0.4 + i) * 40, dy: -((t * 18 + i * 37) % 300) + 150, o: 0.35 + 0.65 * Math.abs(Math.sin(t * 0.9 + i)) }) } as Layer;
+});
+
+const Raios: React.FC<{ R: NonNullable<Atmos["raios"]>; t: number }> = ({ R, t }) => (
+  <AbsoluteFill style={{ mixBlendMode: "screen", pointerEvents: "none", opacity: (R.forca ?? 0.5) * (0.85 + 0.15 * Math.sin(t * 1.3)) }}>
+    {[0, 1, 2, 3, 4].map((i) => (
+      <div key={i} style={{ position: "absolute", left: `${R.x * 100 + (i - 2) * 7 + Math.sin(t * 0.5 + i) * 1.5}%`, top: "-20%", width: `${5 + r01(i, 7) * 9}%`, height: "150%",
+        transform: `rotate(${R.ang}deg)`, transformOrigin: "50% 0%", filter: "blur(18px)",
+        background: `linear-gradient(${R.cor ?? "rgba(255,226,170,.55)"}, rgba(255,226,170,0) 85%)` }} />
+    ))}
+  </AbsoluteFill>
+);
+
+// linhas de velocidade radiais (sorteio fixo por batida) que somem em ≈ 0,3 s
+const Linhas: React.FC<{ k: number; seed: number }> = ({ k, seed }) => (
+  <svg viewBox="-960 -540 1920 1080" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: Math.min(1, k * 1.4) }}>
+    {Array.from({ length: 46 }, (_, i) => {
+      const a = (i / 46) * Math.PI * 2 + r01(i, seed) * 0.12, r0 = 380 + r01(i, seed + 1) * 260, w = 3 + r01(i, seed + 2) * 9;
+      return <path key={i} d={`M ${Math.cos(a - 0.012 * w / 4) * r0} ${Math.sin(a - 0.012 * w / 4) * r0} L ${Math.cos(a) * 1400} ${Math.sin(a) * 1400} L ${Math.cos(a + 0.012 * w / 4) * r0} ${Math.sin(a + 0.012 * w / 4) * r0} Z`}
+        fill="rgba(255,255,255,.9)" />;
+    })}
+  </svg>
+);
+
 export const ShotView: React.FC<{ S: Shot; t: number }> = ({ S, t }) => {
   const cam = camAt(S.cam, t);
-  const ordered = [...S.layers].sort((p, q) => q.d - p.d);
+  const extra = S.atmos?.poeira ? poeira(S.atmos.poeira, S.atmos.seed ?? Math.round(S.a * 10)) : [];
+  const ordered = [...S.layers, ...extra].sort((p, q) => q.d - p.d);
   const focus = typeof S.focus === "number" ? S.focus : S.focus(t);
   const lt = S.clock ? S.clock(t) : t;
+  const { k, f } = impacto(S.hits, t);
+  const flash = f < 2 / FPS ? " grayscale(1) contrast(1000%) invert(1)" : "";
+  const sx = ruido(t, 1) * 22 * k, sy = ruido(t, 7) * 22 * k;
   return (
-    <AbsoluteFill style={{ overflow: "hidden", transform: `rotate(${cam[4] ?? 0}deg) scale(${cover(cam[4] ?? 0)})`, filter: S.tone }}>
-      {ordered.map((L, i) => <LayerView key={i} L={L} t={lt} cam={cam} focus={focus} seed={i} />)}
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) rotate(${cam[4] ?? 0}deg) scale(${cover(cam[4] ?? 0) * (1 + 0.12 * k) + (k > 0 ? 0.03 : 0)})`,
+        filter: ((S.tone ?? "") + flash) || undefined }}>
+        {ordered.map((L, i) => <LayerView key={i} L={L} t={lt} cam={cam} focus={focus} seed={i} />)}
+      </AbsoluteFill>
+      {S.atmos?.raios ? <Raios R={S.atmos.raios} t={t} /> : null}
+      {k > 0.05 && f < 0.4 ? <Linhas k={k} seed={Math.round((t - f) * 30)} /> : null}
     </AbsoluteFill>
   );
 };
@@ -113,7 +165,7 @@ export const Film: React.FC<{ shots: Shot[] }> = ({ shots }) => {
         const next = shots[i + 1];
         const until = next ? next.a + (next.fade ?? 0.27) / 2 : Infinity;
         if (t < S.a - fade / 2 || t > until) return null;
-        const o = i === 0 ? 1 : Math.min(1, Math.max(0, (t - (S.a - fade / 2)) / fade));
+        const o = i === 0 ? 1 : fade <= 0.001 ? (t >= S.a ? 1 : 0) : Math.min(1, Math.max(0, (t - (S.a - fade / 2)) / fade));
         return <AbsoluteFill key={i} style={{ opacity: o }}><ShotView S={S} t={t} /></AbsoluteFill>;
       })}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 58%, rgba(25,12,5,.42) 100%)" }} />
