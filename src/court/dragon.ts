@@ -4,7 +4,8 @@
 import * as THREE from "three";
 import { TONE, CHAR, untone, twoTone } from "../bridge/shade";
 import { Pool, Actor } from "../bridge/cast";
-import { bodyFront, Outfit, FrontOpts } from "../bridge/toon";
+import { rick } from "./rick";
+import type { Pen } from "../bridge/toon";
 import { NOINK } from "../bridge/ink";
 import { buildHall, updateFlames, Flame, Cards, Models, placeCard } from "./set";
 import words from "./words-dragao.json";
@@ -27,7 +28,7 @@ const easeOut = (u: number) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 4;
 const glide = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
 const lerp3 = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-const INVENTOR: Outfit = { jacket: "#2d5bb0", pants: "#1d1b22", boots: "#1d1b22", dress: "#2a54a6", hat: "scholar", skin: "#ffffff", sash: "#f2efe6" };
+const INVENTOR = { robe: true, outfit: "robe", top: "#2d5bb0", collar: "#f2efe6", belt: "#e0a33a", trim: "#f2efe6", hat: "scholar" };
 const INV: V3 = [-2.0, 0, 3.1];
 
 export class DragonShot {
@@ -106,7 +107,7 @@ export class DragonShot {
     untone("#c8a07a", this.fog.color); scene.fog = this.fog; scene.background = null;
     updateFlames(this.flames, f, cam);
     // ball: from the inventor's raised hand to the mouth between "ball" and "mouth" (ease in-out), then rests there
-    const hand = new THREE.Vector3(INV[0] + 0.7, 2.15, INV[2] + 0.02);
+    const hand = new THREE.Vector3(INV[0] + 0.55, 1.45, INV[2] + 0.02);
     const start = new THREE.Vector3(hand.x + 0.3, hand.y - 0.1, hand.z + 0.1);
     const u = glide((f - BALL) / Math.max(1, MOUTH - BALL));
     const p = start.clone().lerp(this.mouth.clone().add(new THREE.Vector3(0.02, -0.02, 0.06)), u);
@@ -115,10 +116,10 @@ export class DragonShot {
     this.rod.position.copy(mid); this.rod.scale.set(1, len, 1);
     this.rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().sub(hand).normalize());
     // inventor: arm raised toward the jar, a small nod; nervous smile after the ball sits
-    const opts: FrontOpts = { mode: "stand", expr: f >= MOUTH ? "nervous" : "smile", wave: 0.35 + 0.15 * u, tilt: Math.round(2 * Math.sin(f * 0.12)) / 2, seed: 3, facing: 0 };
+    const opts = { pose: "stand", expr: f >= MOUTH ? "nervous" : f >= BALL ? "think" : "smirk", look: -0.6, L: "hang", R: { a: "holdUp", b: "point", t: Math.round(u * 4) / 4 }, headTilt: Math.round(2 * Math.sin(f * 0.12)) / 2 };
     const d = cam.position.distanceTo(new THREE.Vector3(INV[0], 1.5, INV[2]));
     const [cw, ch, sk] = d < 3.4 ? [1440, 2400, 2.4] : d < 7 ? [960, 1600, 1.6] : [480, 800, 0.8];
-    this.inv.r = this.pool.req(`inv|${JSON.stringify(opts)}`, cw, ch, sk, (pp) => bodyFront(pp, INVENTOR, opts));
+    this.inv.r = this.pool.req(`inv|${JSON.stringify(opts)}`, cw, ch, sk, (pp: Pen) => { const g = pp.g; g.save(); g.translate(300, 975); g.scale(1.35, 1.35); rick(g, INVENTOR, opts); g.restore(); });
     this.inv.mesh.visible = true; this.inv.mesh.position.set(...INV); this.inv.mesh.scale.setScalar(1.05);
     this.inv.mesh.rotation.set(0, Math.atan2(cam.position.x - INV[0], cam.position.z - INV[2]), 0);
     this.pool.flush(); this.inv.bind();

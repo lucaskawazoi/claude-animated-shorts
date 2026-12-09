@@ -4,7 +4,8 @@
 import * as THREE from "three";
 import { TONE, CHAR, untone } from "../bridge/shade";
 import { Pool, Actor } from "../bridge/cast";
-import { bodyFront, Outfit, Expr, FrontOpts } from "../bridge/toon";
+import { rick } from "./rick";
+import type { Pen } from "../bridge/toon";
 import { NOINK } from "../bridge/ink";
 import { ctex } from "../bridge/paint";
 import { buildHall, updateFlames, Flame, DAIS_Y, Models, Cards } from "./set";
@@ -41,20 +42,32 @@ export const camAt = (f: number) => {
 };
 export const dofAt = (f: number) => ({ cInf: f < BURST + 4 ? 7 : 7 + 5 * glide((f - BURST - 4) / 10), focus: [0, DAIS_Y + 1.62, -7.35] as V3 });
 
-// ---------------- cast ----------------
-const WHITE = "#ffffff";
-const EMPEROR: Outfit = { jacket: "#28326e", pants: "#1d1b22", boots: "#1d1b22", dress: "#232b60", sash: "#d8452f", hat: "emperor", skin: WHITE, build: "stout", moustache: "#2a2228" };
-const GUARD: Outfit = { jacket: "#8f98a4", pants: "#6e1f24", boots: "#1d1b22", dress: "#8e2a2e", scales: true, hat: "helmet", skin: WHITE, rifle: true };
+// ---------------- cast (Ricks-matched renderer, src/court/rick.ts) ----------------
+type Outfit = Record<string, unknown>;
+type Arm = string | { a: string; b: string; t: number };
+const EMPEROR: Outfit = { robe: true, outfit: "robe", top: "#27306a", collar: "#d8452f", sashX: "#e0a33a", belt: "#d8452f", trim: "#e0a33a", hat: "emperor", moustache: "#2a2228" };
+const GUARD: Outfit = { robe: true, outfit: "armor", top: "#8d97a3", pants: "#9b2d2f", hat: "helmet" };
 const ROBES = ["#2f7d6a", "#c57b2c", "#5b3f8c", "#3a6cb0", "#a33a4a"];
-const COURTIER = (v: number): Outfit => ({ jacket: ROBES[v % 5], pants: "#2a2630", boots: "#1d1b22", dress: ROBES[(v + 2) % 5], hat: "scholar", skin: WHITE });
-type Who = { o: Outfit; okey: string; x: number; z: number; y: number; s: number; calm: Expr; laughAt: number; i: number };
+const COURTIER = (v: number): Outfit => ({ robe: true, outfit: "robe", top: ROBES[v % 5], collar: "#f2efe6", belt: ROBES[(v + 2) % 5], hat: "scholar" });
+/** acting per person: calm face and arms, then the laugh (face, arms, head thrown back or toward the emperor) */
+type Act = { calm: string; laugh: string; L0: Arm; R0: Arm; L1: Arm; R1: Arm; tilt: number; propR?: string };
+type Who = { o: Outfit; okey: string; x: number; z: number; y: number; s: number; act: Act; laughAt: number; i: number };
 const CAST: Who[] = [];
-const push = (o: Outfit, okey: string, x: number, y: number, z: number, s: number, calm: Expr, delay: number) =>
-  CAST.push({ o, okey, x, y, z, s, calm, laughAt: BURST - 2 + delay, i: CAST.length });
-push(EMPEROR, "emp", 0, DAIS_Y, -7.35, 1.12, "stern", LAUGHING - BURST);
-for (const s of [-1, 1]) push(GUARD, "guard", s * 1.0, DAIS_Y, -7.75, 1.0, "neutral", s < 0 ? 0 : 3);
-[-3.5, 0, 3.5, 7, 10.5, 14].forEach((z, k) => { for (const s of [-1, 1]) push(GUARD, "guard", s * 2.05, 0, z, 1.0, "neutral", (k * 2 + (s < 0 ? 1 : 0)) % 6); });
-[-4.5, 2.5, 8.5].forEach((z, k) => { for (const s of [-1, 1]) push(COURTIER(k * 2 + (s < 0 ? 0 : 1)), "court" + (k * 2 + (s < 0 ? 0 : 1)), s * 4.2, 0, z, 0.97, "neutral", 1 + k); });
+const push = (o: Outfit, okey: string, x: number, y: number, z: number, s: number, act: Act, delay: number) =>
+  CAST.push({ o, okey, x, y, z, s, act, laughAt: BURST - 2 + delay, i: CAST.length });
+push(EMPEROR, "emp", 0, DAIS_Y, -7.35, 1.12, { calm: "stern", laugh: "howl", L0: "hang", R0: "hip", L1: "hold", R1: { a: "hold", b: "chin", t: 0.4 }, tilt: -10 }, LAUGHING - BURST);
+push(GUARD, "guard", -1.0, DAIS_Y, -7.75, 1.0, { calm: "neutral", laugh: "laughcry", L0: "hang", R0: "staff", L1: "mouth", R1: "staff", tilt: 9, propR: "halberd" }, 0);
+push(GUARD, "guard", 1.0, DAIS_Y, -7.75, 1.0, { calm: "stern", laugh: "howl", L0: "hang", R0: "staff", L1: "hold", R1: "staff", tilt: -7, propR: "halberd" }, 3);
+const GUARD_LAUGH: Act[] = [
+  { calm: "neutral", laugh: "laugh", L0: "hang", R0: "staff", L1: "point", R1: "staff", tilt: 6, propR: "halberd" },
+  { calm: "stern", laugh: "laughcry", L0: "hang", R0: "staff", L1: "hold", R1: "staff", tilt: -8, propR: "halberd" },
+  { calm: "neutral", laugh: "howl", L0: "hang", R0: "staff", L1: "mouth", R1: "staff", tilt: 4, propR: "halberd" },
+];
+[-3.5, 0, 3.5, 7, 10.5, 14].forEach((z, k) => { for (const s of [-1, 1]) push(GUARD, "guard", s * 2.05, 0, z, 1.0, GUARD_LAUGH[(k * 2 + (s < 0 ? 0 : 1)) % 3], (k * 2 + (s < 0 ? 1 : 0)) % 6); });
+[-4.5, 2.5, 8.5].forEach((z, k) => { for (const s of [-1, 1]) { const v = k * 2 + (s < 0 ? 0 : 1);
+  push(COURTIER(v), "court" + v, s * 4.2, 0, z, 0.97, { calm: "neutral", laugh: v % 2 ? "laugh" : "laughcry", L0: "hang", R0: "hang", L1: v % 2 ? "hold" : "point", R1: v % 2 ? "mouth" : "hold", tilt: v % 2 ? -6 : 7 }, 1 + k); } });
+/** draw one person on the 600 x 1000 card: feet at (300, 975), renderer units x 1.35 */
+const drawRick = (o: Outfit, opts: Record<string, unknown>) => (p: Pen) => { const g = p.g; g.save(); g.translate(300, 975); g.scale(1.35, 1.35); rick(g, o, opts); g.restore(); };
 
 const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 const blinkAt = (f: number, i: number) => {
@@ -102,14 +115,21 @@ export class Court {
     updateFlames(this.flames, f, cam);
     // characters: calm -> laugh (staggered reactors), laughing = head back + shaking tilt
     CAST.forEach((w, k) => {
-      const a = this.actors[k], laughing = f >= w.laughAt, lt = (f - w.laughAt) / FPS;
+      const a = this.actors[k], laughing = f >= w.laughAt, lt = (f - w.laughAt) / FPS, A = w.act;
       const d = cam.position.distanceTo(new THREE.Vector3(w.x, w.y + 1.5, w.z)) / w.s, [cw, ch, sk] = tier(d);
-      const shake = laughing ? 4 * Math.sin(lt * 2 * Math.PI * 5.5 + k) * Math.min(1, lt * 6) : 0.8 * Math.sin(f * 0.11 + k);
-      const opts: FrontOpts = { mode: "stand", expr: laughing ? "laugh" : w.calm, blink: laughing ? 0 : blinkAt(f, k), tilt: q(shake, 2), headTilt: laughing ? q(-5 + 2 * Math.sin(lt * 9 + k), 2) : 0, seed: (k % 7) + 1, facing: 0 };
+      // laugh: arms move into the laughing pose over 6 frames, the head goes back or toward the emperor, the body shakes
+      const u = laughing ? Math.min(1, lt * 5) : 0, mix = (p0: Arm, p1: Arm): Arm => (u <= 0 ? p0 : u >= 1 ? p1 : typeof p0 === "string" && typeof p1 === "string" ? { a: p0, b: p1, t: q(u, 4) } : p1);
+      const shake = laughing ? Math.sin(lt * 2 * Math.PI * 5.5 + k) : 0;
+      const opts = {
+        pose: "stand", expr: laughing ? A.laugh : A.calm, look: laughing ? 0 : q(0.4 * Math.sin(f * 0.07 + k), 2),
+        L: mix(A.L0, A.L1), R: mix(A.R0, A.R1), propR: A.propR ?? null,
+        headTilt: laughing ? q(A.tilt * u + 3 * shake, 1) : q(1.5 * Math.sin(f * 0.09 + k), 1),
+        blink: !laughing && blinkAt(f, k) > 0.6, squash: laughing ? q(0.025 * shake, 100) : 0,
+      };
       const key = `${w.okey}|${JSON.stringify(opts)}`;
-      a.r = this.pool.req(key, cw, ch, sk, (p) => bodyFront(p, w.o, opts));
+      a.r = this.pool.req(key, cw, ch, sk, drawRick(w.o, opts));
       a.mesh.visible = true;
-      a.mesh.position.set(w.x, w.y + (laughing ? 0.015 * Math.abs(Math.sin(lt * 17 + k)) : 0), w.z);
+      a.mesh.position.set(w.x, w.y + (laughing ? 0.02 * Math.abs(shake) : 0), w.z);
       a.mesh.scale.setScalar(w.s);
       a.mesh.rotation.set(0, Math.atan2(cam.position.x - w.x, cam.position.z - w.z), 0);
     });
