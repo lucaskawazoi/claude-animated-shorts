@@ -6,7 +6,9 @@ import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 
 export const FPS = 30;
 const F = 10;              // profundidade 10 = 1 px por unidade com a câmera em z = 0
-const W2 = 540, H2 = 960;  // centro do quadro 1080x1920
+// quadro e pasta das imagens: o Short dos selos usa o padrão (1080x1920, public/ponzi/); o longo do Ecos chama setFrame
+export const FRAME = { W2: 540, H2: 960, dir: "ponzi/" };
+export const setFrame = (w: number, h: number, dir: string) => Object.assign(FRAME, { W2: w / 2, H2: h / 2, dir });
 const BLUR_K = 60, BLUR_MAX = 18;
 
 // [tempo s, x, y, z, rotação graus, curva até esta chave: o=sai rápido e assenta, io=suave, l=linear, i=acelera]
@@ -21,7 +23,7 @@ export type Layer = {
   shadow?: boolean; mv?: (t: number) => Mv; from?: number; to?: number; sharp?: boolean;
   cover?: number;                                      // cenário: largura/altura da imagem; nunca deixa borda à mostra
 };
-export type Shot = { a: number; b: number; cam: Key[]; focus: number | ((t: number) => number); layers: Layer[]; tone?: string; fade?: number;
+export type Shot = { a: number; b: number; cam: Key[]; focus: number | ((t: number) => number); layers: Layer[]; tone?: string | ((t: number) => string); fade?: number;
   clock?: (t: number) => number }; // clock: relógio das camadas (o plano do laço congela no quadro 0)
 
 const ease = (p: number, k?: string) =>
@@ -53,6 +55,7 @@ const LayerView: React.FC<{ L: Layer; t: number; cam: Key; focus: number; seed: 
   if (dist < 0.25) return null;
   const s = F / dist;
   const wx = ((L.x + (m.dx ?? 0)) * d) / F, wy = ((L.y + (m.dy ?? 0)) * d) / F;
+  const { W2, H2 } = FRAME;
   let sx = W2 + (wx - cx) * s, sy = H2 + (wy - cy) * s;
   let h = ((L.h * d) / F) * s * (m.s ?? 1);
   if (L.cover) { // amplia a partir do centro do quadro o mínimo para cobrir tudo (cenário estreito numa panorâmica)
@@ -82,7 +85,7 @@ const LayerView: React.FC<{ L: Layer; t: number; cam: Key; focus: number; seed: 
     const k = h / L.h; // o HTML é desenhado no tamanho autorado e escalado junto
     return <div style={{ ...st, height: L.h, width: L.w, transform: `${tf} scale(${k})`, transformOrigin: "50% 50%" }}>{L.html}</div>;
   }
-  return <>{shadow}<Img src={staticFile("ponzi/" + src)} style={st} maxRetries={10} /></>;
+  return <>{shadow}<Img src={staticFile(FRAME.dir + src)} style={st} maxRetries={10} /></>;
 };
 
 export const ShotView: React.FC<{ S: Shot; t: number }> = ({ S, t }) => {
@@ -91,7 +94,7 @@ export const ShotView: React.FC<{ S: Shot; t: number }> = ({ S, t }) => {
   const focus = typeof S.focus === "number" ? S.focus : S.focus(t);
   const lt = S.clock ? S.clock(t) : t;
   return (
-    <AbsoluteFill style={{ overflow: "hidden", transform: `rotate(${cam[4] ?? 0}deg) scale(${1 + Math.abs(cam[4] ?? 0) * 0.012})`, filter: S.tone }}>
+    <AbsoluteFill style={{ overflow: "hidden", transform: `rotate(${cam[4] ?? 0}deg) scale(${1 + Math.abs(cam[4] ?? 0) * 0.012})`, filter: typeof S.tone === "function" ? S.tone(t) : S.tone }}>
       {ordered.map((L, i) => <LayerView key={i} L={L} t={lt} cam={cam} focus={focus} seed={i} />)}
     </AbsoluteFill>
   );
@@ -116,7 +119,7 @@ export const Film: React.FC<{ shots: Shot[] }> = ({ shots }) => {
 };
 
 type Word = { text: string; start: number; end: number };
-export const Caption: React.FC<{ W: Word[]; top?: (t: number) => number }> = ({ W, top: topAt = () => 1235 }) => {
+export const Caption: React.FC<{ W: Word[]; top?: (t: number) => number; size?: number }> = ({ W, top: topAt = () => 1235, size = 82 }) => {
   const t = useCurrentFrame() / FPS;
   const top = topAt(t);
   let i = -1;
@@ -124,9 +127,9 @@ export const Caption: React.FC<{ W: Word[]; top?: (t: number) => number }> = ({ 
   if (i < 0 || t > W[i].end + 0.5) return null;
   const k = Math.min(1, (t - W[i].start + 0.03) / 0.08);
   return (
-    <AbsoluteFill style={{ alignItems: "center", top, height: 170 }}>
+    <AbsoluteFill style={{ alignItems: "center", top, height: size * 2 }}>
       <style>{`@font-face { font-family: Baloo; src: url(${staticFile("fonts/Baloo2-800.woff2")}); font-weight: 800; }`}</style>
-      <div style={{ fontFamily: "Baloo", fontSize: 82, color: "#fff", WebkitTextStroke: "10px #000", paintOrder: "stroke fill",
+      <div style={{ fontFamily: "Baloo", fontSize: size, color: "#fff", WebkitTextStroke: `${Math.round(size / 8)}px #000`, paintOrder: "stroke fill",
         transform: `scale(${0.85 + 0.15 * k})` }}>
         {W[i].text.replace(/^"|[.,?!"…]+$/g, "").replace(/\.\.\.$/, "")}
       </div>

@@ -1,0 +1,485 @@
+{
+"barbeiro-hoje": {
+"h": 1363,
+"head": [
+0.526,
+0.169
+],
+"w": 620
+},
+"barril-cerveja": {
+"h": 833,
+"head": null,
+"w": 861
+},
+"barril-vinho": {
+"h": 736,
+"head": null,
+"w": 921
+},
+"boi": {
+"h": 805,
+"head": null,
+"w": 968
+},
+"boneca-caixa": {
+"h": 951,
+"head": null,
+"w": 815
+},
+"bulbo": {
+"h": 778,
+"head": null,
+"w": 499
+},
+"caixa-aberta": {
+"h": 859,
+"head": null,
+"w": 528
+},
+"caixa-fechada": {
+"h": 632,
+"head": null,
+"w": 677
+},
+"cama": {
+"h": 874,
+"head": null,
+"w": 938
+},
+"carpinteiro-1636": {
+"h": 1309,
+"head": [
+0.567,
+0.213
+],
+"w": 792
+},
+"carpinteiro-hoje": {
+"h": 1356,
+"head": null,
+"w": 614
+},
+"casa-canal": {
+"h": 1467,
+"head": null,
+"w": 437
+},
+"catalogo": {
+"h": 713,
+"head": null,
+"w": 959
+},
+"centeio": {
+"h": 871,
+"head": null,
+"w": 931
+},
+"clusius": {
+"h": 1320,
+"head": [
+0.5,
+0.173
+],
+"w": 547
+},
+"colegio": {
+"h": 734,
+"head": null,
+"w": 1531
+},
+"computador": {
+"h": 925,
+"head": null,
+"w": 803
+},
+"contrato": {
+"h": 800,
+"head": null,
+"w": 862
+},
+"fila-papel": {
+"h": 667,
+"head": null,
+"w": 1527
+},
+"grafico-sobe": {
+"h": 716,
+"head": null,
+"w": 896
+},
+"historiadora": {
+"h": 1306,
+"head": [
+0.4,
+0.197
+],
+"w": 670
+},
+"holandeses-espanto": {
+"h": 956,
+"head": [
+0.517,
+0.274
+],
+"w": 1470
+},
+"intermediario": {
+"h": 1332,
+"head": [
+0.515,
+0.247
+],
+"w": 843
+},
+"jardineiro-cava": {
+"h": 1319,
+"head": [
+0.556,
+0.211
+],
+"w": 539
+},
+"jardineiro-espanto": {
+"h": 1287,
+"head": [
+0.54,
+0.229
+],
+"w": 692
+},
+"jardineiro-lupa": {
+"h": 1263,
+"head": null,
+"w": 724
+},
+"juizes": {
+"h": 835,
+"head": null,
+"w": 1376
+},
+"kyle-celular": {
+"h": 1324,
+"head": [
+0.487,
+0.2
+],
+"w": 468
+},
+"kyle-choque": {
+"h": 1384,
+"head": [
+0.532,
+0.179
+],
+"w": 539
+},
+"kyle-desconfia": {
+"h": 1317,
+"head": [
+0.492,
+0.203
+],
+"w": 474
+},
+"kyle-euforia": {
+"h": 1317,
+"head": [
+0.518,
+0.221
+],
+"w": 735
+},
+"ladroes": {
+"h": 933,
+"head": [
+0.354,
+0.267
+],
+"w": 1026
+},
+"leiloeiro": {
+"h": 1421,
+"head": [
+0.616,
+0.264
+],
+"w": 795
+},
+"leiloeiro-mudo": {
+"h": 1414,
+"head": [
+0.598,
+0.265
+],
+"w": 665
+},
+"livro-mackay": {
+"h": 911,
+"head": null,
+"w": 592
+},
+"maca": {
+"h": 809,
+"head": null,
+"w": 646
+},
+"mackay": {
+"h": 1356,
+"head": null,
+"w": 666
+},
+"manteiga": {
+"h": 827,
+"head": null,
+"w": 917
+},
+"marinheiro": {
+"h": 1333,
+"head": null,
+"w": 608
+},
+"moeda-cripto": {
+"h": 697,
+"head": null,
+"w": 654
+},
+"multidao-celular": {
+"h": 750,
+"head": null,
+"w": 1450
+},
+"navio": {
+"h": 905,
+"head": null,
+"w": 965
+},
+"newton": {
+"h": 1293,
+"head": null,
+"w": 651
+},
+"newton-choque": {
+"h": 1355,
+"head": [
+0.527,
+0.256
+],
+"w": 663
+},
+"newton-lucro": {
+"h": 1251,
+"head": [
+0.534,
+0.206
+],
+"w": 783
+},
+"nft": {
+"h": 925,
+"head": null,
+"w": 658
+},
+"notario": {
+"h": 1387,
+"head": [
+0.451,
+0.223
+],
+"w": 600
+},
+"orfaos": {
+"h": 659,
+"head": [
+0.059,
+0.069
+],
+"w": 1519
+},
+"ovelha": {
+"h": 839,
+"head": null,
+"w": 882
+},
+"padeiro": {
+"h": 1306,
+"head": [
+0.608,
+0.282
+],
+"w": 801
+},
+"panfleto": {
+"h": 1231,
+"head": null,
+"w": 766
+},
+"pelucia": {
+"h": 860,
+"head": null,
+"w": 658
+},
+"pintor-hoje": {
+"h": 1321,
+"head": [
+0.479,
+0.224
+],
+"w": 614
+},
+"plateia-lance": {
+"h": 921,
+"head": null,
+"w": 1499
+},
+"plateia-silencio": {
+"h": 716,
+"head": null,
+"w": 1496
+},
+"porco": {
+"h": 703,
+"head": null,
+"w": 914
+},
+"pregador": {
+"h": 1285,
+"head": [
+0.491,
+0.183
+],
+"w": 804
+},
+"pulgao": {
+"h": 936,
+"head": null,
+"w": 784
+},
+"queijo": {
+"h": 876,
+"head": null,
+"w": 469
+},
+"ricaco": {
+"h": 1416,
+"head": [
+0.497,
+0.208
+],
+"w": 693
+},
+"ricaco-nao": {
+"h": 1425,
+"head": [
+0.491,
+0.211
+],
+"w": 653
+},
+"ricaco-vasos": {
+"h": 1366,
+"head": [
+0.517,
+0.228
+],
+"w": 651
+},
+"sultao": {
+"h": 1421,
+"head": [
+0.531,
+0.291
+],
+"w": 585
+},
+"tabua": {
+"h": 908,
+"head": null,
+"w": 504
+},
+"taca-prata": {
+"h": 892,
+"head": null,
+"w": 454
+},
+"taca-vinho": {
+"h": 902,
+"head": null,
+"w": 402
+},
+"taverneiro": {
+"h": 1269,
+"head": [
+0.614,
+0.134
+],
+"w": 767
+},
+"tecelao": {
+"h": 1294,
+"head": null,
+"w": 757
+},
+"telhadista": {
+"h": 1383,
+"head": [
+0.571,
+0.263
+],
+"w": 762
+},
+"terno": {
+"h": 996,
+"head": null,
+"w": 454
+},
+"trem": {
+"h": 804,
+"head": null,
+"w": 969
+},
+"trigo": {
+"h": 926,
+"head": null,
+"w": 902
+},
+"tulipa-listrada": {
+"h": 1471,
+"head": null,
+"w": 651
+},
+"tulipa-simples": {
+"h": 1462,
+"head": null,
+"w": 436
+},
+"van-goyen": {
+"h": 1285,
+"head": [
+0.481,
+0.221
+],
+"w": 704
+},
+"verdade-ganancia": {
+"h": 917,
+"head": [
+0.202,
+0.26
+],
+"w": 1111
+},
+"vidreiro": {
+"h": 1350,
+"head": null,
+"w": 915
+},
+"vizinho": {
+"h": 1352,
+"head": [
+0.546,
+0.182
+],
+"w": 665
+}
+}
