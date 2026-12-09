@@ -1,0 +1,56 @@
+[
+ {
+  "id": "w0",
+  "text": "He",
+  "start": 0.0,
+  "end": 0.116
+ },
+ {
+  "id": "w1",
+  "text": "put",
+  "start": 0.174,
+  "end": 0.348
+ },
+ {
+  "id": "w2",
+  "text": "a",
+  "start": 0.383,
+  "end": 0.418
+ },
+ {
+  "id": "w3",
+  "text": "bronze",
+  "start": 0.476,
+  "end": 0.871
+ },
+ {
+  "id": "w4",
+  "text": "ball",
+  "start": 0.906,
+  "end": 1.161
+ },
+ {
+  "id": "w5",
+  "text": "in",
+  "start": 1.207,
+  "end": 1.265
+ },
+ {
+  "id": "w6",
+  "text": "a",
+  "start": 1.312,
+  "end": 1.347
+ },
+ {
+  "id": "w7",
+  "text": "dragon's",
+  "start": 1.405,
+  "end": 1.881
+ },
+ {
+  "id": "w8",
+  "text": "mouth.",
+  "start": 1.927,
+  "end": 2.461
+ }
+]

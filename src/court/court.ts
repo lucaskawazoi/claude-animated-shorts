@@ -7,7 +7,7 @@ import { Pool, Actor } from "../bridge/cast";
 import { bodyFront, Outfit, Expr, FrontOpts } from "../bridge/toon";
 import { NOINK } from "../bridge/ink";
 import { ctex } from "../bridge/paint";
-import { buildHall, updateFlames, Flame, DAIS_Y, Models } from "./set";
+import { buildHall, updateFlames, Flame, DAIS_Y, Models, Cards } from "./set";
 import words from "./words.json";
 
 export const FPS = 30;
@@ -75,8 +75,8 @@ export class Court {
   private pool = new Pool();
   private actors: Actor[] = [];
   private blobs: THREE.Mesh[] = [];
-  constructor(models: Models = {}) {
-    this.flames = buildHall(this.root, models).flames;
+  constructor(models: Models = {}, cards: Cards = {}) {
+    this.flames = buildHall(this.root, models, cards).flames;
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
     this.root.add(this.sun, this.sun.target);
     for (const w of CAST) {

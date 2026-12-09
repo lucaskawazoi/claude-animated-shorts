@@ -193,15 +193,29 @@ export const placeModel = (root: THREE.Group, src: THREE.Object3D, height: numbe
 };
 
 export type Models = Partial<Record<"trono" | "dragao", THREE.Object3D>>;
-export const buildHall = (root: THREE.Group, models: Models = {}) => {
+/** AI images (Azure gpt-image via LiteLLM) used as flat lit cards in the 3D world, like the characters */
+export type Cards = Partial<Record<"trono" | "dragao" | "fundo" | "tapete" | "piso", THREE.Texture>>;
+/** a picture card standing on (x, y, z), height h, facing +z (yaw), shaded with the world's two-tone light, no world ink */
+export const placeCard = (root: THREE.Group, tex: THREE.Texture, h: number, x: number, y: number, z: number, yaw = 0) => {
+  const img = tex.image as { width: number; height: number };
+  const w = (h * img.width) / img.height;
+  const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0);
+  const m = new THREE.Mesh(g, twoTone(new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide })));
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+  m.position.set(x, y, z); m.rotation.y = yaw; m.castShadow = true; m.receiveShadow = false; m.layers.set(NOINK);
+  root.add(m);
+  return m;
+};
+export const buildHall = (root: THREE.Group, models: Models = {}, cards: Cards = {}) => {
   const flames: Flame[] = [];
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], x: number, y: number, z: number, ry = 0) => {
     const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; root.add(m); return m;
   };
   const wallStone = stoneHD("courtWall", ["#cfc2ae", "#c4b6a1", "#d8ccb9", "#bcae98"], "#8f8170");
   // floor + carpet
-  const floor = add(new THREE.PlaneGeometry(20, 44), toon({ map: rep(tiles(), 5, 11) }), 0, 0, 4); floor.rotation.x = -Math.PI / 2;
-  const run = add(new THREE.PlaneGeometry(3, 30), toon({ map: rep(carpet(), 1, 5) }), 0, 0.012, 10.2); run.rotation.x = -Math.PI / 2;
+  const tiled = (t: THREE.Texture, x: number, y: number) => { const c = rep(t, x, y); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.colorSpace = THREE.SRGBColorSpace; return c; };
+  const floor = add(new THREE.PlaneGeometry(20, 44), toon({ map: cards.piso ? tiled(cards.piso, 2.8, 6.1) : rep(tiles(), 5, 11) }), 0, 0, 4); floor.rotation.x = -Math.PI / 2;
+  const run = add(new THREE.PlaneGeometry(3, 30), toon({ map: cards.tapete ? tiled(cards.tapete, 1, 6.7) : rep(carpet(), 1, 5) }), 0, 0.012, 10.2); run.rotation.x = -Math.PI / 2;
   // walls + ceiling
   const noCast: THREE.Mesh[] = [];
   noCast.push(add(new THREE.PlaneGeometry(20, 17), toon({ map: rep(wallStone, 6, 5) }), 0, 8.5, -11.5));
@@ -240,6 +254,8 @@ export const buildHall = (root: THREE.Group, models: Models = {}) => {
     w2.castShadow = false; (w2.material as THREE.MeshBasicMaterial).alphaTest = 0.5;
     add(archFrame(2.8, 6.4, 2.0, 4.2, 5.6, 0.4), toon({ color: "#9c8e7b" }), s * 7.6, 2.2, -11.3);
   }
+  if (cards.fundo) { const b = placeCard(root, cards.fundo, 10.6, 0, 0, -10.95); b.castShadow = false; b.receiveShadow = false; }
+  else {
   const cur = toon({ map: curtain(), side: THREE.DoubleSide });
   noCast.push(add(new THREE.PlaneGeometry(5.4, 7.4), toon({ map: rep(damask(), 3, 4) }), 0, 3.7, -11.1));
   for (const s of [-1, 1]) add(folds(1.3, 7.2, 2, 0.18), cur, s * 2.75, 3.6, -10.6);
@@ -247,8 +263,9 @@ export const buildHall = (root: THREE.Group, models: Models = {}) => {
   add(new THREE.BoxGeometry(6.6, 0.16, 0.6), GOLD(), 0, 7.12, -10.65);
   add(new THREE.BoxGeometry(6.6, 0.16, 0.6), GOLD(), 0, 8.1, -10.65);
   for (let x = -3.0; x <= 3.01; x += 0.5) { add(new THREE.SphereGeometry(0.08, 8, 6), GOLD(), x, 6.98, -10.38); const sc = add(new THREE.CircleGeometry(0.25, 16, Math.PI, Math.PI), toon({ color: "#7d1219", side: THREE.DoubleSide }), x + 0.25, 7.06, -10.42); sc.castShadow = false; }
+  }
   // dais: three steps, red top, gold nosing
-  const red = toon({ color: "#7e3236" });
+  const red = cards.tapete ? toon({ map: (() => { const c = rep(cards.tapete!, 1, 1); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.colorSpace = THREE.SRGBColorSpace; return c; })() }) : toon({ color: "#7e3236" });
   for (let i = 0; i < 3; i++) {
     const w = 10 - i * 1.4, d = 6.2 - i * 0.9, zc = -8.4 - i * 0.45;
     add(new THREE.BoxGeometry(w, 0.28, d), [toon({ color: "#c9b79a" }), toon({ color: "#c9b79a" }), red, red, toon({ color: "#bda98a" }), toon({ color: "#bda98a" })], 0, 0.14 + i * 0.28, zc);
@@ -257,6 +274,7 @@ export const buildHall = (root: THREE.Group, models: Models = {}) => {
   // throne: the AI model when present, else gold base, tufted seat, pointed-arch back in a gold frame with finials and a crest
   const tz = THRONE_Z, ty = DAIS_Y, velvet = toon({ map: tufted() });
   if (models.trono) placeModel(root, models.trono, 3.5, 0, ty, tz + 0.1, TRONO_YAW);
+  else if (cards.trono) placeCard(root, cards.trono, 4.3, 0, ty, tz + 0.35);
   else {
   add(new THREE.BoxGeometry(2.0, 0.55, 1.4), [GOLD(), GOLD(), velvet, GOLD(), GOLD(), GOLD()], 0, ty + 0.28, tz + 0.2);
   add(new THREE.BoxGeometry(1.8, 0.22, 1.25), velvet, 0, ty + 0.66, tz + 0.22);
