@@ -1,8 +1,9 @@
 // Ricks Clips study pilot: the throne room shot, composed like the bridge short (ink -> lens blur -> bloom -> neutral
 // tone map -> grade, MSAA 4) plus the reference's word-by-word caption. Private study, never published.
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
@@ -11,13 +12,26 @@ import { InkPass, noInkFallback } from "../bridge/ink";
 import { LensBlur } from "../bridge/lensblur";
 import { GradeEffect, GRADES } from "../bridge/grade";
 import { Court, dofAt, wordF, FPS } from "./court";
+import { Models } from "./set";
 import words from "./words.json";
 
 const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
-const Inner: React.FC = () => {
+/** AI hero props in public/court/ia3d/*.glb; a missing file just keeps the procedural version */
+const MODEL_FILES: (keyof Models)[] = ["trono", "dragao"];
+const useModels = () => {
+  const [m, setM] = useState<Models | null>(null);
+  const [h] = useState(() => delayRender("court glb"));
+  useEffect(() => {
+    const L = new GLTFLoader();
+    Promise.all(MODEL_FILES.map((k) => L.loadAsync(staticFile(`court/ia3d/${k}.glb`)).then((g) => [k, g.scene] as const).catch(() => [k, null] as const)))
+      .then((pairs) => { const o: Models = {}; for (const [k, v] of pairs) if (v) o[k] = v; setM(o); continueRender(h); });
+  }, [h]);
+  return m;
+};
+const Inner: React.FC<{ models: Models }> = ({ models }) => {
   const f = useCurrentFrame();
   const { camera, scene } = useThree();
-  const court = useMemo(() => new Court(), []);
+  const court = useMemo(() => new Court(models), [models]);
   const fx = useMemo(() => {
     const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.6, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
     const mip = bloom.mipmapBlurPass, setSize = mip.setSize.bind(mip);
@@ -62,13 +76,17 @@ const Caption: React.FC = () => {
   );
 };
 
-export const CourtShort: React.FC = () => (
+export const CourtShort: React.FC = () => {
+  const models = useModels();
+  if (!models) return null;
+  return (
   <AbsoluteFill style={{ background: "#2a1d18" }}>
     <style>{`@font-face { font-family: Baloo; src: url(${staticFile("fonts/Baloo2-800.woff2")}); font-weight: 800; }`}</style>
     <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }} camera={{ fov: 40, near: 0.1, far: 200 }}>
-      <Inner />
+      <Inner models={models} />
     </ThreeCanvas>
     <Caption />
   </AbsoluteFill>
-);
+  );
+};
 export { FPS };

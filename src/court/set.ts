@@ -7,9 +7,12 @@ import * as THREE from "three";
 import { twoTone } from "../bridge/shade";
 import { ctex, rep, rng, jit, stoneHD } from "../bridge/paint";
 import { NOINK } from "../bridge/ink";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export const DAIS_Y = 0.84; // three steps of 0.28 m
 export const THRONE_Z = -9.0;
+/** facing of the AI throne model (radians), set after a look at a still */
+export const TRONO_YAW = 0;
 
 const toon = (p: THREE.MeshLambertMaterialParameters) => twoTone(new THREE.MeshLambertMaterial(p));
 const GOLD = () => twoTone(new THREE.MeshPhongMaterial({ color: "#b2852e", specular: "#ffe9b0", shininess: 60 }));
@@ -168,7 +171,29 @@ const folds = (w: number, h: number, n: number, amp: number) => {
 
 export type Flame = { mesh: THREE.Mesh; halo: THREE.Sprite; base: THREE.Vector3; s: number; seed: number };
 
-export const buildHall = (root: THREE.Group) => {
+/** AI-generated hero props (Hunyuan3D-2 GLB): re-shaded with the world's two-tone toon look so the ink pass and the grade
+ *  treat them like everything else; scaled to a target height, feet on y = 0, facing +z (the camera side). */
+export const placeModel = (root: THREE.Group, src: THREE.Object3D, height: number, x: number, y: number, z: number, yaw = 0, spec = "#5a4420") => {
+  const o = src.clone(true);
+  o.traverse((c) => {
+    const m = c as THREE.Mesh;
+    if (!m.isMesh) return;
+    const old = m.material as THREE.MeshStandardMaterial;
+    let g = m.geometry as THREE.BufferGeometry;
+    g = mergeVertices(g, 1e-4); g.computeVertexNormals(); m.geometry = g; // smooth normals: fewer noisy crease lines
+    m.material = twoTone(new THREE.MeshPhongMaterial({ map: old.map ?? null, color: old.map ? "#ffffff" : old.color, specular: spec, shininess: 45 }));
+    m.castShadow = true; m.receiveShadow = true;
+  });
+  const box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3()), k = height / size.y;
+  const pivot = new THREE.Group();
+  o.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
+  pivot.add(o); pivot.scale.setScalar(k); pivot.position.set(x, y, z); pivot.rotation.y = yaw;
+  root.add(pivot);
+  return pivot;
+};
+
+export type Models = Partial<Record<"trono" | "dragao", THREE.Object3D>>;
+export const buildHall = (root: THREE.Group, models: Models = {}) => {
   const flames: Flame[] = [];
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], x: number, y: number, z: number, ry = 0) => {
     const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; root.add(m); return m;
@@ -229,8 +254,10 @@ export const buildHall = (root: THREE.Group) => {
     add(new THREE.BoxGeometry(w, 0.28, d), [toon({ color: "#c9b79a" }), toon({ color: "#c9b79a" }), red, red, toon({ color: "#bda98a" }), toon({ color: "#bda98a" })], 0, 0.14 + i * 0.28, zc);
     add(new THREE.BoxGeometry(w + 0.02, 0.06, 0.08), GOLD(), 0, 0.28 + i * 0.28, zc + d / 2);
   }
-  // throne: gold base, tufted seat, pointed-arch back in a gold frame with finials and a crest
+  // throne: the AI model when present, else gold base, tufted seat, pointed-arch back in a gold frame with finials and a crest
   const tz = THRONE_Z, ty = DAIS_Y, velvet = toon({ map: tufted() });
+  if (models.trono) placeModel(root, models.trono, 3.5, 0, ty, tz + 0.1, TRONO_YAW);
+  else {
   add(new THREE.BoxGeometry(2.0, 0.55, 1.4), [GOLD(), GOLD(), velvet, GOLD(), GOLD(), GOLD()], 0, ty + 0.28, tz + 0.2);
   add(new THREE.BoxGeometry(1.8, 0.22, 1.25), velvet, 0, ty + 0.66, tz + 0.22);
   const back = new THREE.ExtrudeGeometry(archShape(1.7, 1.75, 2.85), { depth: 0.3, bevelEnabled: false, curveSegments: 16 });
@@ -250,6 +277,7 @@ export const buildHall = (root: THREE.Group) => {
   add(new THREE.SphereGeometry(0.16, 12, 8), GOLD(), 0, ty + 4.35, tz - 0.4);
   const cr = add(new THREE.PlaneGeometry(0.6, 0.7), toon({ map: crest(), alphaTest: 0.5 }), 0, ty + 3.05, tz - 0.12); cr.castShadow = false;
   add(new THREE.TorusGeometry(0.42, 0.05, 8, 32, Math.PI), GOLD(), 0, ty + 3.25, tz - 0.14);
+  }
   // braziers: tripod stand + bronze bowl + live flame (card, halo sprite)
   const bronze = toon({ color: "#8a5a2b" });
   const bowl = new THREE.LatheGeometry([0, 0.1, 0.3, 0.45, 0.5, 0.48].map((r, i) => new THREE.Vector2(r + (i === 0 ? 0.001 : 0), i * 0.07)), 20);
