@@ -272,6 +272,38 @@
 ],
 "w": 819
 },
+"c2-sucateiros-a-boca": {
+"h": 921,
+"head": [
+0.77,
+0.23
+],
+"w": 1179
+},
+"c2-sucateiros-a-calmo": {
+"h": 915,
+"head": [
+0.486,
+0.218
+],
+"w": 1206
+},
+"c2-sucateiros-b-boca": {
+"h": 1279,
+"head": [
+0.696,
+0.14
+],
+"w": 881
+},
+"c2-sucateiros-b-calmo": {
+"h": 1250,
+"head": [
+0.701,
+0.156
+],
+"w": 934
+},
 "c2-xicara": {
 "h": 632,
 "head": [

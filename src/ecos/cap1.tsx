@@ -113,7 +113,7 @@ const Anel: React.FC<{ from: number; w: number; h: number }> = ({ from, w, h }) 
   return <div style={{ width: w, height: h, borderRadius: "50%", border: `${h * 0.07}px solid #e3262b`, boxSizing: "border-box",
     clipPath: `inset(0 ${(1 - p) * 100}% 0 0)`, transform: "rotate(-12deg)", filter: "drop-shadow(0 0 4px rgba(0,0,0,.5))" }} />;
 };
-const GOLD: React.CSSProperties = { color: "#f5cf6e", WebkitTextStroke: "4px #5a3608", paintOrder: "stroke fill", letterSpacing: 8,
+const GOLD: React.CSSProperties = { color: "#f5cf6e", WebkitTextStroke: "4px #5a3608", paintOrder: "stroke fill", letterSpacing: 4,
   textShadow: "0 0 22px rgba(255,196,80,.85), 0 5px 0 #5a3608" };
 const SIGN: React.CSSProperties = { color: "#f6e6c2", background: "#3a2313", border: "7px solid #c9a24a", borderRadius: 12, padding: "0 28px",
   letterSpacing: 4, boxShadow: "0 8px 18px rgba(0,0,0,.45)", display: "inline-block" };
@@ -160,29 +160,29 @@ const s3: Shot = { a: 3.84, b: 6.32, focus: 6.9, layers: [FONT, BG("cen-cafe-par
 
 // ---------- 4: anos depois, dinheiro do Capone (Capone sério estende o maço; o Conde de mão aberta) ----------
 const CS = "c1-capone-serio";
-const s4: Shot = { a: 6.32, b: 8.85, focus: (t) => (t < 7.4 ? 7.5 : 7.6), tone: "brightness(.96) contrast(1.05)", layers: [FONT, BG("cen-capone-escritorio"),
+const s4: Shot = { a: 6.32, b: 8.85, fade: 0.04, focus: (t) => (t < 7.4 ? 7.5 : 7.6), tone: "brightness(.96) contrast(1.05)", layers: [FONT, BG("cen-capone-escritorio"),
     P("conde-apresenta", -70, 7.4, HW, { flip: true }), P(CS, 185, 7.6, 540)],
   cam: [K(6.15, [40, -40], 0.8, -2), K(6.7, [50, -60], 1.4, 0, "o"), K(7.45, [55, -60], 1.7, 0, "l"),
     K(7.85, [70, 0], 3.7, 0, "o"), K(8.15, [75, 0], 3.8, 0, "l"), K(8.5, hd(CS, 185, 540), 3.9, 0, "o", 25), K(9.0, hd(CS, 185, 540), 4.1, -1, "l", 25)] };
 
 // ---------- 5: e o Capone agradeceu (aperto de mão; empurrão no rosto do Capone no «gracias») ----------
 const CA = "c1-capone-aperto";
-const s5: Shot = { a: 8.85, b: 10.43, focus: 7.2, layers: [FONT, { ...BG("cen-capone-escritorio", 10, 1500), flip: true },
+const s5: Shot = { a: 8.85, b: 10.43, fade: 0.04, focus: 7.2, layers: [FONT, { ...BG("cen-capone-escritorio", 10, 1500), flip: true },
     P(CA, 0, 7.2, 560, { life: 0.6 })],
   cam: [K(8.7, [-40, -60], 1.4, 3), K(9.2, [-20, -70], 1.9, 0, "o"), K(9.75, [0, -80], 2.1, 0, "l"),
     K(10.05, hd(CA, 0, 560, G, false, 1), 4.3, 0, "o", 15), K(10.6, hd(CA, 0, 560, G, false, 1), 4.5, -1, "l", 15)] };
 
 // ---------- 6: «el Conde» (de frente no bar do hotel; letras douradas na parede) ----------
 const CC = "conde-calmo";
-const s6: Shot = { a: 10.43, b: 12.35, focus: 6.0, layers: [FONT, BG("cen-crillon-salao"),
-    T("EL CONDE", 175, -175, 9.6, 92, 11.45, GOLD, 0.32),
+const s6: Shot = { a: 10.43, b: 12.35, fade: 0.04, focus: 6.0, layers: [FONT, BG("cen-crillon-salao"),
+    T("  EL CONDE  ", 175, -175, 9.6, 92, 11.45, GOLD, 0.32),
     P(CC, -200, 6.0, HW, { life: 0.7 })],
   cam: [K(10.28, [-130, -95], 1.6, 2), K(10.9, [-110, -115], 2.6, 0, "o"), K(11.4, [-95, -120], 3.15, 0, "io"),
     K(11.95, [-90, -122], 3.35, -1, "o"), K(12.5, [-88, -124], 3.5, -1, "l")] };
 
 // ---------- 7: o melhor vendedor (no alto da pilha de coisas vendidas, Paris lá embaixo; recuo que revela) ----------
 const G7 = 470, TOPO = G7 - 480 + 0.06 * 480, TRI = "c1-conde-triunfo";
-const s7: Shot = { a: 12.35, b: 14.86, focus: 7.64, layers: [FONT, BG("cen-torre-ferrugem", 10, 1600),
+const s7: Shot = { a: 12.35, b: 14.86, fade: 0.04, focus: 7.64, layers: [FONT, BG("cen-torre-ferrugem", 10, 1600),
     Pg("c1-pilha", 140, G7, 7.6, 480, { life: 0 }),
     Pg(TRI, 135, TOPO + 6, 7.64, 380)],
   cam: [K(12.2, hd(TRI, 135, 380, TOPO + 6), 4.0, -2), K(12.6, hd(TRI, 135, 380, TOPO + 6), 4.2, 0, "l"),
@@ -190,7 +190,7 @@ const s7: Shot = { a: 12.35, b: 14.86, focus: 7.64, layers: [FONT, BG("cen-torre
 
 // ---------- 8: ninguém sabe o nome dele (nomes riscados em volta; o «?» gigante; recua para o escuro) ----------
 const SEG = "conde-segredo";
-const s8: Shot = { a: 14.86, b: 18.19, focus: 7.4, layers: [FONT, BG("cen-cafe-paris", 14, 1500),
+const s8: Shot = { a: 14.86, b: 18.19, fade: 0.04, focus: 7.4, layers: [FONT, BG("cen-cafe-paris", 14, 1500),
     H((w, h) => <Fundo w={w} h={h} bg="radial-gradient(ellipse at 50% 45%, rgba(20,10,4,.35) 0, rgba(12,6,3,.7) 45%, rgba(5,2,1,.88) 80%)" />, 0, -100, 12, 9000, 6000),
     T("?", 300, -150, 9.0, 560, 16.45, YELLOW),
     P(SEG, 0, 7.4),
@@ -209,7 +209,7 @@ const s9: Shot = { a: 18.19, b: 20.66, focus: 9.6, layers: [FONT, BG("cen-cafe-p
 
 // ---------- 10: o Conde lê o jornal (rosto, depois a câmera entra no jornal) ----------
 const JO = "conde-jornal";
-const s10: Shot = { a: 20.66, b: 22.93, focus: (t) => (t < 21.2 ? 7.2 : 7.1), layers: [FONT, BG("cen-cafe-paris"),
+const s10: Shot = { a: 20.66, b: 22.93, fade: 0.04, focus: (t) => (t < 21.2 ? 7.2 : 7.1), layers: [FONT, BG("cen-cafe-paris"),
     P("c1-damas", -380, 9.2, 480, { life: 0.5 }),
     P(JO, 250, 7.2)],
   cam: [K(20.5, [160, -60], 1.0, 2), K(21.0, hd(JO, 250), 2.7, 0, "o", 10), K(21.4, hd(JO, 250), 2.9, 0, "l", 15),
@@ -249,13 +249,14 @@ const s14: Shot = { a: 29.88, b: 33.94, focus: (t) => (t < 31.3 ? 7.6 : 9.8), to
     T("1889", 200, -470, 9.8, 160, 32.05, YELLOW),
     P(VI, -560, 7.6, 480)],
   cam: [K(29.7, [-455, -20], 2.3, -2), K(30.3, [-450, -25], 2.6, 0, "o"), K(31.25, [-420, -30], 2.7, 0, "l"),
-    K(31.8, [410, -345], 1.8, 0, "o"), K(32.4, [410, -348], 1.95, 0, "l"), K(34.1, [412, -340], 2.2, 1, "l")] };
+    K(31.8, [410, -200], 1.8, 0, "o"), K(32.35, [380, -330], 2.4, 0, "o"), K(33.9, [430, -380], 2.9, 2, "l"), K(34.1, [432, -384], 2.95, 2, "l")] };
 
 // ---------- 15: nunca foi pensada para ficar (etiqueta «TEMPORAL» cai e balança presa na torre) ----------
-const s15: Shot = { a: 33.94, b: 35.72, focus: 9.6, tone: "sepia(.25)", layers: [FONT, BG("cen-feira-1889"),
+const s15: Shot = { a: 33.94, b: 35.72, fade: 0.04, focus: 9.6, tone: "sepia(.25)", layers: [FONT, BG("cen-feira-1889"),
     H((w, h) => <Etiqueta txt="TEMPORAL" w={w} h={h} />, 420, -330, 9.6, 440, 560, { from: 34.1,
       mv: (t) => { const k = t - 34.1, p = outC(k / 0.3); return { dy: (-500 * (1 - p) * F) / 9.6, rot: 14 * Math.sin(k * 3.4) * Math.exp(-k * 0.7) }; } })],
-  cam: [K(33.8, [420, -380], 3.0, 4), K(34.45, [420, -230], 3.7, 0, "o"), K(35.0, [420, -215], 4.0, -2, "l"), K(35.86, [425, -205], 4.25, -2, "l")] };
+  cam: [K(33.9, [440, -430], 5.0, 6), K(34.15, [430, -380], 5.1, 3, "l"), K(34.55, [420, -170], 5.3, -2, "o"), K(34.95, [420, -165], 5.4, -3, "l"),
+    K(35.35, [420, -240], 3.7, 2, "o"), K(35.86, [425, -235], 3.4, 3, "l")] };
 
 // ---------- 16: qualquer um veria um problema (passantes apontam para a ferrugem, balançando a cabeça) ----------
 const PA = "c1-passantes";
@@ -277,7 +278,7 @@ const s17: Shot = { a: 37.04, b: 39.22, focus: (t) => (t < 37.32 ? 6.2 : 9.9), l
 // ---------- 18: elegante, cinco idiomas (ajeita a gravata diante do espelho; balões em cinco línguas) ----------
 const GR = "c1-conde-gravata", gx = -440;
 const s18: Shot = { a: 39.22, b: 41.72, focus: 7.5, layers: [FONT, BG("c1-cen-quarto", 10, 1600),
-    Pg(GR, -744, 205, 9.95, 470, { flip: true, life: 0.8, shadow: false, mv: () => ({ o: 0.55 }), swap: [[40.54, "conde-apresenta.png"]] }),
+    Pg(GR, -744, 205, 9.95, 470, { flip: true, life: 0.8, shadow: false, swap: [[40.54, "conde-apresenta.png"]] }),
     P(GR, gx, 7.5, HW, { swap: [[40.54, "conde-apresenta.png"]] }),
     ...([["Bonjour", -720, -250, 40.91, 0.72], ["Hello", -160, -280, 41.03, 0.25], ["Guten Tag", -680, -80, 41.15, 0.75], ["Ciao", -150, -100, 41.27, 0.2], ["Szia", -450, -345, 41.39, 0.5]] as [string, number, number, number, number][])
       .map(([txt, x, y, at, tail]) => H((w, h) => <Balao txt={txt} from={at} w={w} h={h} tail={tail} />, x, y, 7.3, 64 + txt.length * 24, 90, { from: at }))],
@@ -287,7 +288,7 @@ const s18: Shot = { a: 39.22, b: 41.72, focus: 7.5, layers: [FONT, BG("c1-cen-qu
 // ---------- 19: a cicatriz (empurrão até a bochecha; anel vermelho em volta) ----------
 const CM = "conde-calmo", cx19 = -440;
 const cicatriz = pt(CM, cx19, 0.716, 0.207);
-const s19: Shot = { a: 41.72, b: 43.76, focus: 7.4, layers: [FONT, BG("c1-cen-quarto", 10, 1600),
+const s19: Shot = { a: 41.72, b: 43.76, fade: 0.04, focus: 7.4, layers: [FONT, BG("c1-cen-quarto", 10, 1600),
     P(CM, cx19, 7.4, HW, { life: 0.5 }),
     H((w, h) => <Anel from={42.3} w={w} h={h} />, cicatriz[0], cicatriz[1], 7.35, 30, 26, { from: 42.3 })],
   cam: [K(41.58, hd(CM, cx19), 3.3, 2), K(42.2, hd(CM, cx19), 3.6, 0, "l"), K(42.55, cicatriz, 5.75, 0, "o"), K(43.9, cicatriz, 6.0, 1, "l")] };
@@ -301,13 +302,8 @@ const s20: Shot = { a: 43.76, b: 45.83, focus: 7.2, tone: "sepia(.85) contrast(1
     K(44.56, hd(RI, -150, 540), 4.0, -2, "l", 20), K(44.68, hd(RI, -150, 540), 4.05, 0, "l", 20), K(45.35, [90, -180], 1.0, 0, "o"), K(46.0, [110, -190], 1.25, 0, "l")] };
 
 // ---------- 21: e era encantador (ele tira o chapéu; as duas senhoras suspiram) ----------
-const coracao = (i: number, x0: number, y0: number, at: number): Layer => {
-  const st = at + i * 0.1;
-  return T("♥", x0 + (r01(i, 1) - 0.5) * 160, y0, 7.6, 46 + r01(i, 2) * 30, st, { color: "#ff6f91", WebkitTextStroke: "3px #7a1d33", paintOrder: "stroke fill" }, 0, st + 1.4);
-};
 const s21: Shot = { a: 45.83, b: 46.86, focus: 7.5, layers: [FONT, BG("cen-cafe-paris"),
-    P("c1-damas", 200, 7.8, 480, { life: 1 }), P("conde-chapeu", -280, 7.4),
-    ...Array.from({ length: 6 }, (_, i) => ({ ...coracao(i, 200, -230, 46.05), mv: (t: number) => ({ dy: (-(t - 46.05 - i * 0.1) * 160 * F) / 7.6, o: 1 - clamp((t - 46.6 - i * 0.1) / 0.6) }) }))],
+    P("c1-damas", 200, 7.8, 480, { life: 1.3 }), P("conde-chapeu", -280, 7.4)],
   cam: [K(45.68, hd("conde-chapeu", -280), 3.0, -2, undefined, 20), K(46.05, [-160, -120], 2.0, 0, "o"), K(47.0, [-40, -130], 2.2, 1, "l")] };
 
 // ---------- 22: papel timbrado com selo oficial (a prensa cospe as folhas; o carimbo bate no «sello») ----------
@@ -329,12 +325,13 @@ const s22: Shot = { a: 46.86, b: 51.14, focus: (t) => (t < 47.9 ? 9 : 7.0), laye
 
 // ---------- 23: subdiretor do Ministério de Correios e Telégrafos (o Conde com o documento; a placa atrás) ----------
 const DO = "conde-documento";
-const s23: Shot = { a: 51.14, b: 54.82, focus: (t) => (t < 52.5 ? 7.6 : t < 53.9 ? 9.9 : 7.8), layers: [FONT, BG("c1-cen-ministerio"),
-    T("MINISTÈRE DES POSTES", 0, -545, 9.9, 36, 52.72, PLACA, 0.45), T("ET TÉLÉGRAPHES", 0, -500, 9.9, 36, 53.2, PLACA, 0.4),
-    P(DO, 0, 7.6)],
+const s23: Shot = { a: 51.14, b: 52.72, focus: 7.6, layers: [FONT, BG("c1-cen-ministerio"), P(DO, 0, 7.6)],
   cam: [K(51.0, [0, -40], 0.9, 2), K(51.6, hd(DO, 0), 2.9, 0, "o", 20), K(52.0, hd(DO, 0), 3.1, 0, "l", 20),
-    K(52.4, pt(DO, 0, 0.78, 0.25), 3.6, 0, "o"), K(53.0, [0, -345], 3.5, 0, "o"), K(53.8, [0, -335], 3.7, 0, "l"),
-    K(54.55, [0, -120], 0.6, 0, "o"), K(55.0, [0, -118], 0.7, 0, "l")] };
+    K(52.35, pt(DO, 0, 0.72, 0.25), 3.6, 0, "o"), K(52.85, pt(DO, 0, 0.72, 0.24), 3.8, 1, "l")] };
+// corte seco para a placa (o Conde fica fora do quadro: nada de chapéu espiando por baixo da legenda)
+const s23b: Shot = { a: 52.72, b: 54.82, fade: 0.04, focus: 9.9, layers: [FONT, BG("c1-cen-ministerio"),
+    T("MINISTÈRE DES POSTES", 0, -545, 9.9, 36, 52.78, PLACA, 0.45), T("ET TÉLÉGRAPHES", 0, -500, 9.9, 36, 53.25, PLACA, 0.4)],
+  cam: [K(52.6, [0, -430], 5.0, -2), K(53.3, [0, -425], 4.8, 0, "o"), K(55.0, [10, -372], 4.0, 2, "io")] };
 
 // ---------- 24: seis sucateiros a um dos hotéis mais finos de Paris (o grupo chega; recuo revela a fachada) ----------
 const CO = "c1-comerciantes", coX = (t: number) => -300 + (t - 54.6) * 75, coD = 8.8, coH = 440;
@@ -347,4 +344,4 @@ const s24: Shot = { a: 54.82, b: 59.5, focus: (t) => (t < 57.1 ? coD : coD + 0.8
 // o «6» anda com o grupo
 s24.layers[2] = { ...s24.layers[2], mv: (t) => ({ dx: (coX(t) * F) / (coD - 0.1), dy: (bob(t) * coD) / (coD - 0.1) }) };
 
-export const SHOTS: Shot[] = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23, s24];
+export const SHOTS: Shot[] = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23, s23b, s24];

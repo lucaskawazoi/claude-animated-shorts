@@ -15,10 +15,12 @@ import W from "./palavras.json";
 setFrame(1920, 1080, "ecos/");
 export const TOTAL = Math.round(495 * FPS); // 482 s de voz + tela final
 const SHOTS = [...C1, ...C2, ...C3, ...C4, ...C5, ...C6].sort((a, b) => a.a - b.a);
-const Lustig: React.FC = () => (
+type Word = { text: string; start: number; end: number };
+// ate: a legenda para na última palavra falada da amostra (PROPS='{"ate":127.3}'); sem isso aparecia «Sin perder tiempo»
+const Lustig: React.FC<{ ate: number }> = ({ ate }) => (
   <AbsoluteFill>
     <Film shots={SHOTS} />
-    <Caption W={W as { text: string; start: number; end: number }[]} top={() => 860} />
+    <Caption W={(W as Word[]).filter((w) => w.start < ate)} top={() => 860} />
   </AbsoluteFill>
 );
-registerRoot(() => <Composition id="EcosLustig" component={Lustig} durationInFrames={TOTAL} fps={FPS} width={1920} height={1080} />);
+registerRoot(() => <Composition id="EcosLustig" component={Lustig} defaultProps={{ ate: 1e9 }} durationInFrames={TOTAL} fps={FPS} width={1920} height={1080} />);
