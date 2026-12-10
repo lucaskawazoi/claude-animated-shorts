@@ -128,18 +128,20 @@ const [EX, EY] = Wp(872, 393, dEnf), EH = alt(262, dEnf);
 const EC = face("e4-enf-anda", EX, EH, EY); // cabeça da enfermeira
 const JANELA = Wp(222, 165, dLbl), PORTA = Wp(1032, 232, dW);
 const NOTHING = 49.58, MEANS = 50.68, CAN = 51.06, OUT = 51.44, ANY = 51.78, TIT = 52.759;
-const s2: Shot = { a: C1, b: TIT, hits: [NOTHING], tone: TOM, focus: dEnf,
+// O plano aberto é cortado em dois por um plano fechado de «você» em «you know nothing» (crítico de 10/12: 6 s do mesmo
+// plano sem o protagonista era a parte mais parada da amostra). A câmera do aberto é a mesma nas duas metades.
+const CUT_A = 48.9, CUT_B = 50.5;
+const s2: Shot = { a: C1, b: TIT, tone: TOM, focus: dEnf,
   layers: [...cen(BERC),
     ...boneco("e4-enf-anda", EX, EY, dEnf, EH, { luz: LUZ_B }),
     // os anéis: janela («doesn't»), porta («know»), enfermeira («four»)
     anel(JANELA, dLbl, alt(78, dLbl), 46.26, undefined, TIT + 0.2),
     anel(PORTA, dW, alt(98, dW), 46.86, undefined, TIT + 0.2),
     anel(EC, dEnf - 0.02, alt(40, dEnf), 48.12, undefined, TIT + 0.2),
-    // um «?» amarelo em cada, pulsando em «nothing»
-    lbl("?", Wp(330, 128, dLbl), dLbl, alt(46, dLbl), 46.51, MEANS, [NOTHING]),
-    lbl("?", Wp(1162, 168, dW), dW, alt(46, dW), 47.11, CAN, [NOTHING]),
-    lbl("?", [EC[0] - alt(66, dEnf), EC[1] - alt(12, dEnf)], dEnf - 0.02, alt(46, dEnf), 48.37, OUT, [NOTHING]),
-    lbl("0 FACTS", Wp(760, 500, dLbl), dLbl, alt(74, dLbl), NOTHING, 50.54),
+    // um «?» amarelo em cada
+    lbl("?", Wp(330, 128, dLbl), dLbl, alt(46, dLbl), 46.51, MEANS),
+    lbl("?", Wp(1162, 168, dW), dW, alt(46, dW), 47.11, CAN),
+    lbl("?", [EC[0] - alt(66, dEnf), EC[1] - alt(12, dEnf)], dEnf - 0.02, alt(46, dEnf), 48.37, OUT),
     // os achados, um por vez, deduzidos do que se vê
     lbl("NIGHT", Wp(362, 165, dLbl), dLbl, alt(40, dLbl), MEANS, TIT + 0.2),
     lbl("EXIT", Wp(1180, 232, dW), dW, alt(44, dW), CAN, TIT + 0.2),
@@ -151,6 +153,14 @@ const s2: Shot = { a: C1, b: TIT, hits: [NOTHING], tone: TOM, focus: dEnf,
     kf(49.45, 660, 345, dEnf, 1.12, "o"), kf(50.5, 663, 342, dEnf, 1.15, "l"),
     kf(ANY - 0.06, 668, 340, dEnf, 1.18, "io"), kf(ANY + 0.12, 672, 338, dEnf, 1.25, "o"),
     kf(53.0, 675, 337, dEnf, 1.27, "l")] };
+const s2a: Shot = { ...s2, b: CUT_A };
+const s2b: Shot = { ...s2, a: CUT_B, fade: 0 };
+// «You're four hours old, you know nothing.»: «você» com a mamadeira, olho meio fechado; «0 FACTS» entra com o impacto no
+// fundo desfocado à direita da cabeça (área transparente do recorte, acima do braço da enfermeira), nunca sobre o rosto
+const s2c: Shot = { a: CUT_A, b: CUT_B, fade: 0, hits: [NOTHING], tone: TOM, focus: DN,
+  layers: [...cen(BERC), plL(MAM), lbl("0 FACTS", ip(MAM, 690, 150), DN - 0.005, 18, NOTHING, CUT_B + 0.1)],
+  cam: [kam(CUT_A, ip(MAM, 440, 300), DN, 2.05), kam(NOTHING, ip(MAM, 445, 298), DN, 2.12, [0, 0], 0, "l"),
+    kam(CUT_B, ip(MAM, 452, 295), DN, 2.2, [0, 0], 0, "l")] };
 
 // ===== S4 · 52,76 → 55,00 · o cartão do título e o mergulho no olho =====
 const D_R = DN - 0.01, HP = 130; // reflexo: HP·D_R/1400 = 0,32
@@ -218,16 +228,16 @@ const q3: Shot = { a: 60.9, b: 62.6, fade: 0.22, tone: TOM, focus: dR3, atmos: A
 
 // ===== Q4 · 62,60 → 63,97 · «Your mom keeps it anyway.» =====
 // a mãe ajoelhada à direita da cadeirinha: os dois inteiros no começo (o bebê olhando para o outro lado), depois a câmera
-// empurra até o rosto dela e a caixa no mesmo quadro (z linear: o empurrão acelera e a amostra acaba nele; o rosto nunca
-// sai por cima). Caixa ≈ (1090, 513) da foto, rosto ≈ (1150, 250).
+// empurra devagar e acaba com os três no quadro: o bebê inteiro à esquerda, a caixa no meio, o rosto dela em cima à
+// direita (nada de meia cabeça na borda no último quadro). Caixa ≈ (1090, 513) da foto, rosto ≈ (1150, 250).
 const dM = fat(QUARTO, 2) - 0.05, [MX, MY] = Wp(1150, 725, dM), MH = alt(520, dM);
 const q4: Shot = { a: 62.6, b: 63.971, fade: 0.2, tone: TOM, focus: dM, atmos: ATM,
   layers: [...cen(QUARTO), ...boneco("e4-bebe-larga", BX, BY, dB, BH, { luz: LUZ_Q }), ...boneco("e4-mae-caixa", MX, MY, dM, MH, { luz: LUZ_Q })],
-  cam: [kf(62.45, 930, 466, dM, 1.3), kf(63.0, 985, 440, dM, 1.5, "io"), kf(64.05, 1095, 390, dM, 2.05, "l")] };
+  cam: [kf(62.45, 930, 466, dM, 1.3), kf(63.0, 960, 440, dM, 1.5, "io"), kf(64.05, 985, 400, dM, 1.9, "l")] };
 
-export const SHOTS: Shot[] = [s1, s2, s4a, s4b, q1a, q1b, q2, q3, q4];
+export const SHOTS: Shot[] = [s1, s2a, s2c, s2b, s4a, s4b, q1a, q1b, q2, q3, q4];
 export const CARTOES: CartaoReal[] = [];
 // contador de dias: entra no fim do título, gira de 1 a 10 durante o mergulho, fica até depois de «rattle»
 export const DIAS: Dia[] = [{ a: 53.9, b: 57.6, de: 1, ate: 10, t0: T_MG, t1: T_AB }];
 export const TITULO: { txt: string; amarela?: string; from: number; to: number; y?: number; tam?: number } | null =
-  { txt: "WHAT IF YOU WERE BORN WITH INFINITE IQ?", amarela: "INFINITE", from: TIT, to: T_MG, y: 300, tam: 118 };
+  { txt: "WHAT IF YOU WERE BORN WITH INFINITE IQ?", amarela: "INFINITE", from: TIT, to: T_MG + 0.35, y: 300, tam: 118 }; // 1,55 s na tela

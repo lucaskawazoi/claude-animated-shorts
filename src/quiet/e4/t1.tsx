@@ -149,7 +149,8 @@ const camD: Key[] = [
   K(T_HUNGRY, Wp(728, 600, D_C), D_C - dist(CAB_BD, 300), 0, "i"),                  // «hungry»: soco no rosto que berra
   K(9.55, Wp(726, 596, D_C), D_C - dist(CAB_BD, 318), 0, "l"),
   K(9.95, Wp(305, 410, D_ROW), D_ROW - dist(alt(580, D_ROW), 1920), 0, "o"),        // «Twelve babies»: a fileira da esquerda
-  K(11.35, Wp(1235, 398, D_ROW), D_ROW - dist(alt(580, D_ROW), 1920), 0, "io"),     // «all screaming»: desliza até a da direita
+  K(10.65, Wp(768, 430, D_ROW), D_ROW - dist(alt(1250, D_ROW), 1920), 0, "io"),     // «all screaming»: abre e mostra as duas fileiras
+  K(11.35, Wp(1235, 398, D_ROW), D_ROW - dist(alt(580, D_ROW), 1920), 0, "io"),     // e fecha na da direita (sem passar pelo chão vazio)
   K(12.15, Wp(1222, 402, D_ROW), D_ROW - dist(alt(600, D_ROW), 1920), 0, "l"),
   K(12.45, Wp(810, 600, D_C), D_C - dist(CAB_BD, 240), 0, "o"),                     // «including you»
   K(13.0, Wp(802, 592, D_C), D_C - dist(CAB_BD, 252), 0, "l"),

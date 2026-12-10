@@ -116,8 +116,10 @@ const Quieta: React.FC<{ w: number; h: number; from: number }> = ({ w, h, from }
       <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: "radial-gradient(circle at 36% 30%, #2b2520 0, #0c0a08 52%, #050403 100%)",
         boxShadow: `inset ${r * 0.07}px ${r * 0.05}px ${r * 0.09}px rgba(255,160,80,.42), 0 0 0 ${r * 0.03}px #1a0e06, 0 ${r * 0.05}px ${r * 0.12}px rgba(0,0,0,.5)` }} />
       {[-1, 1].map((s) => (
-        <div key={s} style={{ position: "absolute", left: r + s * r * 0.34 - r * 0.17, top: r * 0.78 - r * 0.21, width: r * 0.34, height: r * 0.42, borderRadius: "50%", background: "#fbfbf8" }}>
-          <div style={{ position: "absolute", left: r * 0.11, top: r * 0.15, width: r * 0.12, height: r * 0.12, borderRadius: "50%", background: "#000" }} />
+        // olho meio fechado, como o do elenco: a pálpebra preta cobre a metade de cima (olho redondo arregalado lia «fofo»)
+        <div key={s} style={{ position: "absolute", left: r + s * r * 0.34 - r * 0.17, top: r * 0.78 - r * 0.21, width: r * 0.34, height: r * 0.42, borderRadius: "50%", background: "#fbfbf8", overflow: "hidden" }}>
+          <div style={{ position: "absolute", left: r * 0.11, top: r * 0.2, width: r * 0.12, height: r * 0.12, borderRadius: "50%", background: "#000" }} />
+          <div style={{ position: "absolute", left: -r * 0.05, top: -r * 0.02, width: r * 0.44, height: r * 0.2, background: "#0c0a08", transform: `rotate(${s * 7}deg)` }} />
         </div>
       ))}
     </div>
@@ -278,7 +280,9 @@ const s8: Shot = { a: C8, b: C9, fade: 0.2, tone: TOM, focus: VD, hits: [T_ALARM
 
 // ---------- 9 · «You run your first experiment: mid-scream, you stop.»: a piada do minuto ----------
 const s9: Shot = { a: C9, b: C10, fade: 0, tone: TOM, focus: VD, hits: [T_STOP], atmos: { poeira: 6 },
-  layers: [...cen(BERC), ...voce([[-1e9, "e4-bebe-berra"], [T_STOP, "e4-bebe-para"]]),
+  // em «stop» a cara é a de sempre (olho meio fechado, boca fechada): cálculo, não susto. A pose `e4-bebe-para`, de olho
+  // arregalado, lia como espanto (crítico de 10/12) e ficou de fora
+  layers: [...cen(BERC), ...voce([[-1e9, "e4-bebe-berra"], [T_STOP, "e4-bebe-escuta"]]),
     rotulo("EXPERIMENT #1", [CAB[0] + 205, CAB[1] - 62], VD - 0.03, T_FIRST, undefined, 24),
     anel(BOCA, VD - 0.02, R_CAB * 0.42, T_MID, undefined, T_STOP, { esp: R_CAB * 0.03 })],
   cam: [K(C9, mira(CAB, VD, 6.2, 690, 500), 6.2), K(T_MID, mira(CAB, VD, 6.6, 720, 510), 6.6, 0, "io"),
@@ -317,6 +321,6 @@ const s12: Shot = { a: C12, b: FIM, fade: 0, tone: TOM, focus: dM, atmos: { poei
 
 export const SHOTS: Shot[] = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12];
 // a frase honesta do FATOS.md §2 (Apgar: choro forte = nota máxima; índice de 1952, foto de 1966); a cena do silêncio é ficção
-export const CARTOES: CartaoReal[] = [{ src: "real/e4-apgar.jpg", a: 31.0, b: 35.4, w: 320, h: 372,
+export const CARTOES: CartaoReal[] = [{ src: "real/e4-apgar.jpg", a: 31.0, b: 35.4, w: 400, h: 465, // maior: a fonte tem de dar para ler no celular
   fonte: "Dr. Virginia Apgar's newborn score, 1952: a strong cry earns top points. Photo: Library of Congress, 1966" }];
 export const DIAS: Dia[] = [];
