@@ -3,15 +3,16 @@
 // Decupagem: videos/nesse-mundo/ep9-elogiou-levou/plano.md (my-hub), linhas do plano C. Tempos: ./words.json.
 // Quem está onde (px da pintura cen-sala 1024×1536, cada um na fatia do chão onde pisa): sofá à esquerda; convidados
 // sentados no fundo (p1) olhando o teto; a tia irrompe pela esquerda na frente do sofá (p3); o tio de pé na ponta da mesa,
-// embaixo da TV (p3); o Robson primeiro disfarça atrás dos convidados (p0), depois volta de lado com o plano (p3); a Lívia
-// (p2) aparece atrás dele no clarão do carimbo da TV e fica à vista quando ele sai com a TV.
+// embaixo da TV (p3), que sai com a bacia em «bacia.»; o rapaz do carreto atravessa (p2); o Robson primeiro disfarça atrás dos
+// convidados (p0), depois volta com o plano (p3) e anda até embaixo da TV; a Lívia (p2), à esquerda, aparece no clarão do
+// carimbo da TV e fica à vista quando ele sai com a TV.
 // A câmera mira pontos da pintura numa fatia (mira): «pôr o rosto da tia em (440, 860) da tela com z = 3».
 import React from "react";
 import { staticFile } from "remotion";
 import { camAt } from "../motor";
 import type { Key, Layer, Mv, Shot } from "../motor";
 import { K, O, T, LABEL, YELLOW, DIM, clamp, outC } from "../kit";
-import { FONT, Fumaca, H, Pf, STAMPL, Wc, fatias, figura, lin, nitido, useNow } from "../camadas";
+import { FONT, H, Pf, STAMPL, Wc, fatias, figura, lin, nitido, useNow } from "../camadas";
 import type { V2 } from "../camadas";
 import { Balao, sobreCabeca } from "../balao";
 import { T_BC, FIM, CARIMBO_TIO, CARIMBO_TV } from "./tempos";
@@ -31,8 +32,9 @@ const Sp = (px: number, py: number, d: number, larg: number, from: number, rot: 
 
 // ---------- tempos (palavras: ./words.json) ----------
 const T_TIA = 17.42, T_ERGUE = 17.82, T_GARFO = 20.3, T_MASTIGA = 20.56, T_ENGASGA = 21.2;
-const T_HMMM = 22.64, T_RAPAZ = 29.05, T_PLANO = 33.3, T_GRITO = 35.26, T_BRACOS = 35.96, T_70 = 36.8;
-const T_VOA = 39.3, T_PEGA = 39.5, T_SAI = 39.55;
+const T_HMMM = 22.64, T_TIO_SAI = 28.55, T_RAPAZ = 29.05, T_PLANO = 33.3, T_GRITO = 35.26, T_BRACOS = 35.96, T_70 = 36.8;
+const T_PASSO = 36.6, T_VOA = 39.3, T_PEGA = 39.5, T_SAI = 39.55;
+const PASSO = 220; // px da pintura que o Robson anda até ficar embaixo da TV (depois do grito)
 
 // ---------- a câmera ----------
 type Alvo = [number, number, number]; // ponto da pintura e a d da fatia dele
@@ -45,6 +47,11 @@ const Km = (t: number, a: Alvo, z: number, sx: number, sy: number, e?: Key[5]): 
 const SOFA: Alvo = [215, 760, D_P2], TIA_CAB: Alvo = [280, 655, D_P3], TRANCAS: Alvo = [539, 633, D_P1];
 const TIO_CAB: Alvo = [693, 659, D_P3], TIO_BACIA: Alvo = [708, 683, D_P3], DUDU_MEIO: Alvo = [444, 647, D_P2];
 const KOMBI_C: Alvo = [515, 527, D_P0], ROB_CAB: Alvo = [513, 637, D_P3], TV_P: Alvo = [880, 440, D_P2], LIV_CAB: Alvo = [531, 657, D_P2];
+// o rapaz do carreto: anda em linha reta da direita (atrás da ponta da mesa) até a esquerda; DUDU_EM(t) = rosto dele em t
+const DUDU_X0 = 980, DUDU_V = 295, DUDU_X = (t: number) => DUDU_X0 - DUDU_V * Math.max(0, t - T_RAPAZ);
+const DUDU_EM = (t: number): Alvo => [DUDU_X(t), 700, D_P2];
+// enquadramento da TV com o Robson embaixo dela (centro da TV na tela em TV_SX, TV_SY)
+const TV_Z = 3.5, TV_SX = 790, TV_SY = 420;
 const cam: Key[] = [
   K(T_BC, [0, 0], 0),
   Km(17.5, SOFA, 1.3, 268, 960, "o"),          // pousa no sofá marrom
@@ -57,24 +64,25 @@ const cam: Key[] = [
   Km(23.7, TIO_CAB, 4.0, 595, 950, "l"),
   Km(25.6, TIO_CAB, 4.4, 590, 950, "l"),       // chega perto da testa; o soco de zoom é do motor (hits)
   Km(25.95, TIO_CAB, 4.45, 590, 950, "l"),
-  Km(28.5, TIO_BACIA, 3.0, 680, 900, "io"),    // recua: o tio com a bacia, «8 kg»
-  Km(29.25, TIO_BACIA, 2.95, 690, 900, "l"),
-  Km(30.4, DUDU_MEIO, 3.2, 420, 900, "io"),    // acompanha o rapaz
-  Km(32.4, KOMBI_C, 6.5, 540, 1000, "io"),     // a Kombi ligada na janela, em «Kombi» (cabeças dos convidados abaixo da legenda)
-  Km(32.7, KOMBI_C, 6.6, 540, 1000, "l"),
+  Km(28.5, TIO_BACIA, 3.0, 680, 900, "io"),    // recua: o tio com a bacia, «8 kg»; em «bacia.» ele sai pela direita com ela
+  Km(29.05, TIO_BACIA, 2.95, 690, 900, "l"),
+  Km(29.7, DUDU_EM(29.7), 3.1, 690, 900, "io"),  // o rapaz do carreto entra pela direita com a bacia no ombro; a câmera vai com ele
+  Km(31.25, DUDU_EM(31.25), 3.2, 520, 900, "l"),
+  Km(32.4, KOMBI_C, 6.0, 500, 640, "io"),      // a Kombi ligada na janela, em «Kombi» (os convidados uma vez só, embaixo dela)
+  Km(32.7, KOMBI_C, 6.1, 500, 640, "l"),
   Km(33.35, ROB_CAB, 3.0, 470, 860, "io"),     // o Robson com o plano
-  Km(34.9, TV_P, 2.6, 865, 560, "io"),         // dele para a TV
-  Km(35.4, ROB_CAB, 4.0, 310, 1000, "o"),      // fecha nele (grito); o tio fica fora da coluna de botões
-  Km(36.4, ROB_CAB, 4.2, 315, 1000, "l"),
-  Km(36.85, TV_P, 1.9, 880, 560, "io"),        // a TV e o Robson
-  Km(CARIMBO_TV, TV_P, 2.0, 878, 560, "l"),
-  Km(39.45, TV_P, 2.0, 878, 560, "l"),        // segura até a legenda «levou» sumir
+  Km(34.9, TV_P, 2.6, 820, 560, "io"),         // dele para a TV
+  Km(35.4, ROB_CAB, 4.0, 380, 1000, "o"),      // fecha nele (grito)
+  Km(36.4, ROB_CAB, 4.2, 385, 1000, "l"),
+  Km(37.0, TV_P, TV_Z, TV_SX, TV_SY, "io"),    // ele anda até embaixo da TV: a TV inteira em cima, o Robson olhando para ela
+  Km(CARIMBO_TV, TV_P, TV_Z + 0.1, TV_SX, TV_SY, "l"),
+  Km(39.45, TV_P, TV_Z + 0.1, TV_SX, TV_SY, "l"), // segura até a legenda «levou» sumir
   Km(40.25, LIV_CAB, 4.0, 610, 800, "io"),     // termina na dona da casa (o rosto do tio sai pela direita, fora dos botões)
   Km(FIM, LIV_CAB, 4.03, 610, 800, "l"),
 ];
 // foco no rosto de quem importa (a d dele); quem está em outra fatia desfoca de leve
 const FOCO: [number, number][] = [[T_BC, D_P1], [17.3, D_P1], [17.6, D_P3], [19.4, D_P3], [19.8, D_P1], [20.6, D_P1], [20.95, D_P3],
-  [29.1, D_P3], [29.4, D_P2], [30.9, D_P2], [31.5, D_P0], [32.75, D_P0], [33.1, D_P3], [39.3, D_P3], [39.9, D_P2], [FIM, D_P2]];
+  [28.95, D_P3], [29.15, D_P2], [30.9, D_P2], [31.5, D_P0], [32.75, D_P0], [33.1, D_P3], [39.3, D_P3], [39.9, D_P2], [FIM, D_P2]];
 const foco = (t: number) => {
   for (let i = 1; i < FOCO.length; i++) if (t < FOCO[i][0]) { const [a, fa] = FOCO[i - 1], [b, fb] = FOCO[i]; return fa + (fb - fa) * clamp((t - a) / (b - a)); }
   return FOCO[FOCO.length - 1][1];
@@ -98,41 +106,45 @@ const tiaMv = (t: number): Mv => {
 };
 const TIA = Pf(SALA, "neide-bacia", 280, 1100, D_P3, 534, { life: 0, from: T_TIA, mv: tiaMv, swap: [[CARIMBO_TIO, "neide-triunfo.png"]] });
 
-// o tio, de pé ao lado da ponta da mesa (na frente dela): mastiga, arregala em «engasgar», treme no «Hmmm», leva a bacia no carimbo; quando o rapaz
-// leva a bacia, fica com a mão no peito (engasga) e o carimbo na testa
+// o tio, de pé ao lado da ponta da mesa (na frente dela): mastiga, arregala em «engasgar», treme no «Hmmm», leva a bacia no carimbo
+// e, em «bacia.», sai pela direita com ela (não volta: a TV e o Robson ficam sozinhos no fim)
+const tioSai = (t: number): Mv => { const p = clamp((t - T_TIO_SAI) / 0.45); return p > 0 ? { dx: 950 * p * p, dy: -10 * Math.abs(Math.sin((t - T_TIO_SAI) * 16)) } : {}; };
 const tioMv = (t: number): Mv => {
   if (t >= T_MASTIGA && t < T_ENGASGA) return { dy: -4 * Math.abs(Math.sin((t - T_MASTIGA) * 17)), s: 1 + 0.008 * Math.sin((t - T_MASTIGA) * 34) };
   if (t >= T_HMMM && t < T_HMMM + 0.9) return { rot: 2.2 * Math.sin((t - T_HMMM) * 60) * (1 - (t - T_HMMM) / 0.9) };
-  if (t >= CARIMBO_TIO && t < 28.6) return { dy: 3 * Math.sin((t - CARIMBO_TIO) * 2.2) }; // arrasado, afunda devagar
-  return {};
+  if (t >= CARIMBO_TIO && t < T_TIO_SAI) return { dy: 3 * Math.sin((t - CARIMBO_TIO) * 2.2) }; // arrasado, afunda devagar
+  return tioSai(t);
 };
-const TIO = Pf(SALA, "ademar-come", 720, 1070, D_P3, 480, { life: 0, from: 17.3, mv: tioMv,
-  swap: [[T_ENGASGA, "ademar-engasga.png"], [CARIMBO_TIO, "ademar-bacia.png"], [T_RAPAZ, "ademar-engasga.png"]] });
+const TIO = Pf(SALA, "ademar-come", 720, 1070, D_P3, 480, { life: 0, from: 17.3, to: T_RAPAZ, mv: tioMv,
+  swap: [[T_ENGASGA, "ademar-engasga.png"], [CARIMBO_TIO, "ademar-bacia.png"]] });
 
 // o Robson entra disfarçando pela direita (durante a fala da tia) e para de pé atrás dos convidados, assobiando, olho na TV
 const robDMv = (t: number): Mv => { const p = clamp((t - 17.55) / 0.65); return { dx: 520 * (1 - outC(p)), dy: p < 1 ? -9 * Math.abs(Math.sin((t - 17.55) * 14)) : 0 }; };
 const ROBSON_D = Pf(SALA, "robson-desvia", 590, 790, D_P0, 277, { life: 0, flip: true, from: 17.55, to: 25.5, sharp: true, mv: robDMv });
 
-// o Robson com o plano: entra pela direita, esfrega as mãos, abre os braços em «maravilhosa», pega a TV e sai pela esquerda
+// o Robson com o plano: entra pela direita, esfrega as mãos, abre os braços em «maravilhosa», anda até embaixo da TV,
+// pega a TV e sai pela esquerda abraçado nela (robSai: só a saída, para o carimbo que vai na TV dos braços)
+const robSai = (t: number): Mv => { const p = clamp((t - T_SAI) / 0.7); return { dx: -760 * p * p, dy: p > 0 ? -12 * Math.abs(Math.sin((t - T_SAI) * 15)) : 0 }; };
 const robsonMv = (t: number): Mv => {
   const entra = 600 * (1 - outC((t - 32.9) / 0.55));
   const esfrega = t >= T_PLANO && t < T_GRITO;
-  const p = clamp((t - T_SAI) / 0.7);
-  return { dx: entra - 760 * p * p, dy: (esfrega ? -2 * Math.abs(Math.sin(t * 19)) : 0) - (p > 0 ? 12 * Math.abs(Math.sin((t - T_SAI) * 15)) : 0),
+  const q = clamp((t - T_PASSO) / 0.45), anda = q * q * (3 - 2 * q), sai = robSai(t);
+  return { dx: entra + PASSO * PXC * anda + (sai.dx ?? 0),
+    dy: (esfrega ? -2 * Math.abs(Math.sin(t * 19)) : 0) - (q > 0 && q < 1 ? 14 * Math.abs(Math.sin((t - T_PASSO) * 14)) : 0) + (sai.dy ?? 0),
     rot: esfrega ? 1.4 * Math.sin(t * 19) : 0 };
 };
 const ROBSON = Pf(SALA, "robson-plano", 500, 1010, D_P3, 460, { life: 0, from: 32.9, mv: robsonMv,
   swap: [[T_BRACOS, "robson-elogia.png"], [T_PEGA, "robson-tv.png"]] });
 
-// a dona da casa, de braços cruzados e sorriso de canto, logo atrás do Robson (a pista de que ela armou tudo)
+// a dona da casa, de braços cruzados e sorriso de canto, no canto esquerdo (a pista de que ela armou tudo); fica à vista quando o Robson sai
 const LIVIA = Pf(SALA, "livia-canto", 500, 985, D_P2, 439, { life: 0, from: CARIMBO_TV });
 
-// o rapaz do carreto com a bacia no ombro (espelhado: anda para a esquerda), atravessa a sala na frente dos convidados
+// o rapaz do carreto com a bacia no ombro (espelhado: anda para a esquerda), atravessa a sala na frente dos convidados (DUDU_X)
 const dudMv = (t: number): Mv => {
-  const p = clamp((t - 29.25) / 2.55), a = (t - 29.25) * 9;
-  return { dx: -1100 * p, dy: t > 29.25 ? -10 * Math.abs(Math.sin(a)) : 0, rot: t > 29.25 ? 2.5 * Math.sin(a) : 0 };
+  const a = (t - T_RAPAZ) * 9;
+  return { dx: (DUDU_X(t) - 560) * PXC, dy: -10 * Math.abs(Math.sin(a)), rot: 2.5 * Math.sin(a) };
 };
-const DUDU = Pf(SALA, "dudu-bacia", 680, 1000, D_P2, 470, { life: 0, flip: true, from: T_RAPAZ, to: 32.2, mv: dudMv });
+const DUDU = Pf(SALA, "dudu-bacia", 560, 1000, D_P2, 470, { life: 0, flip: true, from: T_RAPAZ, to: 32.2, mv: dudMv });
 
 // ---------- objetos ----------
 // o garfo parado no ar na frente da boca da convidada de tranças; cai no colo dela em «respirou.» (o único movimento)
@@ -145,7 +157,7 @@ const GARFO = Op("garfo", 574, 632, D_P1 - 0.01, 92, { from: 18.0, mv: garfoMv, 
 // a TV no suporte; em 39,3 sai da parede e voa para os braços do Robson (uma cópia na d dele, no mesmo lugar da tela)
 const TV_P_CENTRO: [number, number] = [880, 513 - 145 / 2];
 const RTV_W = (460 * DIM["robson-tv"].w) / DIM["robson-tv"].h;
-const TV_BRACO: [number, number] = [500 - RTV_W / 2 + 0.53 * RTV_W, 1010 - 460 + 0.4 * 460];   // centro da TV nos braços (robson-tv)
+const TV_BRACO: [number, number] = [500 + PASSO - RTV_W / 2 + 0.53 * RTV_W, 1010 - 460 + 0.4 * 460];   // centro da TV nos braços (robson-tv)
 const [VX, VY, VH] = equivalente(880, 513, 145, D_P2, D_P3, T_VOA);                               // a TV da parede vista na d do Robson
 const voo = (t: number) => { const p = clamp((t - T_VOA) / (T_PEGA - T_VOA)); return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
 const vooMv = (t: number): Mv => {
@@ -176,21 +188,20 @@ const FUMACINHA = Hp((w, h) => <Escape w={w} h={h} de={29.0} />, 598, 540, D_P0 
 
 // ---------- texto no mundo ----------
 const ROT_MARROM = Tp("…MARROM.", 262, 628, D_P2 - 0.02, 70, 16.92, { ...LABEL, color: "#ffd84a" }, T_TIA);
-const ROT_8KG = Tp("8 kg", 610, 735, D_P3 - 0.03, 92, 25.93, YELLOW, 28.9);
+const ROT_8KG = Tp("8 kg", 610, 735, D_P3 - 0.03, 92, 25.93, YELLOW, T_TIO_SAI);
 const ROT_70 = Tp("70″", TV_P_CENTRO[0], TV_P_CENTRO[1], D_P2 - 0.03, 120, T_70, YELLOW, CARIMBO_TV);
 
 // o carimbo (objeto) desce do alto e bate em from; sobe logo depois
 const desce = (px: number, py: number, d: number, from: number): Layer => Op("carimbo", px + 25, py - 60, d, 135, { from: from - 0.24, to: from + 0.24, sharp: true,
   mv: (t) => { const a = clamp((t - (from - 0.24)) / 0.24), b = clamp((t - from) / 0.24); return { dy: -620 * (1 - a * a) - 520 * b * b, rot: -8 + 8 * a, o: 1 - b }; } });
-// testa do tio na pose da bacia (carimbo 1) e na pose da mão no peito (carimbo 2, mesma marca, sem nova batida)
-const TESTA_BACIA: [number, number] = [708, 645], TESTA_PEITO: [number, number] = [693, 621];
-const CARIMBO_TESTA = Sp(TESTA_BACIA[0], TESTA_BACIA[1], D_P3 - 0.03, 154, CARIMBO_TIO, -10, { to: T_RAPAZ });
-const CARIMBO_TESTA2 = Sp(TESTA_PEITO[0], TESTA_PEITO[1], D_P3 - 0.03, 154, CARIMBO_TIO, -10, { from: T_RAPAZ });
+// testa do tio na pose da bacia; sai com ele
+const TESTA_BACIA: [number, number] = [708, 645];
+const CARIMBO_TESTA = Sp(TESTA_BACIA[0], TESTA_BACIA[1], D_P3 - 0.03, 154, CARIMBO_TIO, -10, { to: T_RAPAZ, mv: tioSai });
 // carimbo na TV da parede; no voo, uma cópia na d do Robson anda com a TV; depois, outra na TV nos braços dele
 const CARIMBO_TV1 = Sp(TV_P_CENTRO[0], TV_P_CENTRO[1], D_P2 - 0.03, 218, CARIMBO_TV, -8, { to: T_VOA });
 const [CX, CY, CH] = equivalente(TV_P_CENTRO[0], TV_P_CENTRO[1], 218, D_P2, D_P3, T_VOA);
 const CARIMBO_VOA = Sp(CX, CY, D_P3 - 0.03, CH, CARIMBO_TV, -8, { from: T_VOA, to: T_PEGA, mv: (t) => ({ ...vooMv(t), rot: -12 * voo(t) }) });
-const CARIMBO_TV2 = Sp(TV_BRACO[0], TV_BRACO[1] - 4, D_P3 - 0.03, 0.75 * 0.86 * RTV_W, CARIMBO_TV, -26, { from: T_PEGA, mv: (t) => ({ ...robsonMv(t), rot: 0 }) });
+const CARIMBO_TV2 = Sp(TV_BRACO[0], TV_BRACO[1] - 4, D_P3 - 0.03, 0.75 * 0.86 * RTV_W, CARIMBO_TV, -26, { from: T_PEGA, mv: robSai });
 
 // ---------- o romaneio no canto (papel preso à tela, por cima do mundo) ----------
 // camada numa d fixa (7) que anula a câmera: fica parada na tela em (sx, sy) com o tamanho autorado
@@ -219,10 +230,18 @@ const Romaneio: React.FC<{ w: number; h: number; de: number; ate: number }> = ({
 };
 const ROMANEIO = naTela(<Romaneio w={940} h={250} de={30.0} ate={32.85} />, 940, 250, 500, 330, 30.0, 32.85);
 
+// a TV fica a 19 px da beirada direita da pintura: com ela inteira no quadro, a beirada direita das fatias da frente (p3, p4:
+// mesa e garrafas) entra no canto de baixo à direita. Uma cópia espelhada de cada uma, encostada nessa beirada, continua a
+// mesa (o espelho emenda sem costura) só enquanto a câmera está na TV.
+const ESPELHO = (i: number): Layer => {
+  const f = fatias(SALA)[i]; // borda zero: a cópia não entra na conferência de bordas (as bordas dela ficam fora do quadro)
+  return { ...f, x: (SALA.h * SALA.W) / SALA.H, flip: true, sharp: true, fatia: { ...f.fatia!, borda: [0, 0, 0, 0], nome: `${f.fatia!.nome}-espelho` }, from: 34.3, to: 39.8 };
+};
+
 // ---------- o plano ----------
 const sC: Shot = { a: T_BC, b: FIM, fade: 0, focus: foco, hits: [CARIMBO_TIO, CARIMBO_TV],
   atmos: { poeira: 6, seed: 9, de: T_BC },
-  layers: [FONT, ...nitido(fatias(SALA)),
+  layers: [FONT, ...nitido(fatias(SALA)), ESPELHO(3), ESPELHO(4),
     figura(PALHACO, T_BC, 0, { mv: undefined, sharp: true }),
     figura(KOMBI, T_BC, 0, { mv: kombiMv, sharp: true }), FUMACINHA,
     ROBSON_D,
@@ -230,12 +249,11 @@ const sC: Shot = { a: T_BC, b: FIM, fade: 0, focus: foco, hits: [CARIMBO_TIO, CA
     GARFO,
     figura(TV, T_BC, 0, { mv: undefined, sharp: true, to: T_VOA }),
     LIVIA, DUDU, ROBSON, TIO, TV_VOA, TIA,
-    Hp((w, h) => <Fumaca w={w} h={h} t0={28.85} />, 670, 720, D_P3 - 0.05, 320, 320, { from: 28.85, to: 29.65 }),
     ROT_MARROM, ROT_8KG, ROT_70,
     Balao("E o meu salpicão?", sobreCabeca(TIA), TIA.d, T_TIA + 0.13, 18.9, { grito: true, tamanho: 58 }), // quando ela termina de entrar
     Balao("Hmmm!", sobreCabeca(TIO, { pose: "ademar-engasga" }), TIO.d, T_HMMM, 23.75, { grito: true, lado: "dir", tamanho: 64 }),
     Balao("Que televisão maravilhosa!", sobreCabeca(ROBSON), ROBSON.d, T_GRITO, 36.6, { grito: true, tamanho: 46 }),
-    desce(TESTA_BACIA[0], TESTA_BACIA[1], D_P3 - 0.04, CARIMBO_TIO), CARIMBO_TESTA, CARIMBO_TESTA2,
+    desce(TESTA_BACIA[0], TESTA_BACIA[1], D_P3 - 0.04, CARIMBO_TIO), CARIMBO_TESTA,
     desce(TV_P_CENTRO[0], TV_P_CENTRO[1], D_P2 - 0.04, CARIMBO_TV), CARIMBO_TV1, CARIMBO_VOA, CARIMBO_TV2,
     ROMANEIO],
   cam };

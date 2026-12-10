@@ -5,13 +5,13 @@ import { AbsoluteFill, Composition, registerRoot } from "remotion";
 import { Caption, Film, FPS } from "../motor";
 import { Zonas, soNarrador } from "../balao";
 import PAL from "./words.json";
-import { FIM } from "./tempos";
+import { FIM, FIM_VOZ } from "./tempos";
 import { SHOTS_A } from "./a-porta";
 import { SHOTS_B } from "./b-fachada";
 import { SHOTS_C } from "./c-sala";
 
 type Palavra = { w: string; s: number; e: number; quem: string };
-export const PALAVRAS = soNarrador((PAL as Palavra[]).filter((p) => p.s < FIM)); // personagem fala em balão; legenda só do narrador
+export const PALAVRAS = soNarrador((PAL as Palavra[]).filter((p) => p.s < FIM_VOZ)); // personagem fala em balão; legenda só do narrador
 const Amostra: React.FC<{ zonas: boolean }> = ({ zonas }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     <Film shots={[...SHOTS_A, ...SHOTS_B, ...SHOTS_C]} />

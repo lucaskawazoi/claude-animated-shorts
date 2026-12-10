@@ -10,12 +10,12 @@ import React from "react";
 import { staticFile } from "remotion";
 import type { Key, Layer, Mv, Shot } from "../motor";
 import { BG, K, mergulhoJanela } from "../kit";
-import { cena, Wc, Pf, Pg, H, FONT, janelaL, STAMPL, fatias } from "../camadas";
+import { cena, Wc, Pf, Pg, H, FONT, STAMPL, fatias } from "../camadas";
 import { F } from "../kit";
 import type { Cena, V2 } from "../camadas";
 import { Balao, sobreCabeca } from "../balao";
 import { T_AB, CARIMBO_ROMANEIO } from "./tempos";
-import { FACH, FIGS_B, DENTRO_B } from "./b-fachada";
+import { FACH, FIGS_B, DENTRO_B, janelaG } from "./b-fachada";
 
 // ---------- a cena (fatiada: prof/cen-porta-noite-prof.json) ----------
 // p0 40 (céu e casas) · p1 21,73 (caminho, portão, rua) · p2 9,01 (degrau, piso da varanda e o canteiro da esquerda) ·
@@ -73,9 +73,10 @@ const ESPOSA = Pg("esposa-ombro", exw, eyw, D_ES, (820 * (D_ES - Z0)) / F, { lif
 const RW = 110, RHh = 150, D_R = 8.5, PT = RW / 550;
 const [rcx, rcy] = Wc(PORTA, 300, 893, D_R);                    // na mão do rapaz (a prancheta dele), um pouco à frente
 const ponto = (x: number, y: number): V2 => [rcx + (x - 275) * PT, rcy + (y - 375) * PT];
-// a foto: 242 × 290 pontos (a = 0,83, a proporção da pintura em pé que enche o quadro), canto (40, 432)
+// a foto: 242 × 290 pontos (a = 0,83, a proporção da pintura em pé que enche o quadro), canto (40, 442): mais alto, a borda
+// da foto cobria a cedilha de «PALHAÇO»
 const FOTO_A = (FACH.W / FACH.H) * (FACH.h / 1920), FOTO_HW = 290 * PT, FOTO_D = D_R - 0.005;
-const FOTO_C = ponto(40 + (290 * FOTO_A) / 2, 432 + 145);
+const FOTO_C = ponto(40 + (290 * FOTO_A) / 2, 442 + 145);
 const FOTO_HP = (FOTO_HW * F) / FOTO_D;
 const CAVEAT: Layer = { html: <style>{`@font-face { font-family: Caveat; src: url(${staticFile("fonts/Caveat-700.woff2")}); font-weight: 700; }`}</style>, w: 1, x: 0, y: 0, h: 1, d: 60, sharp: true };
 const LINHAS: [string, string][] = [["TV 70″", "ELOGIOU"], ["SOGRA", "ELOGIOU"], ["WESLEY", "ELOGIOU"], ["PALHAÇO", "ELOGIOU"]];
@@ -113,12 +114,15 @@ const Romaneio: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 };
 // clipe de papel na borda branca de cima da foto (fora do retângulo da foto: no fim do mergulho ele sai do quadro)
 const Clipe: React.FC<{ w: number; h: number }> = ({ w, h }) => (
-  <svg width={w} height={h} viewBox="0 0 40 90">
+  <svg width={w} height={h} viewBox="0 0 40 90" style={{ display: "block" }}>
     <path d="M12 86 V20 a8 8 0 0 1 16 0 V74 a5 5 0 0 1 -10 0 V28" fill="none" stroke="#c9ccd2" strokeWidth="4.5" strokeLinecap="round" />
     <path d="M12 86 V20 a8 8 0 0 1 16 0 V74 a5 5 0 0 1 -10 0 V28" fill="none" stroke="#6d7179" strokeWidth="1.2" strokeLinecap="round" />
   </svg>
 );
-const CLIPE_C = ponto(40 + 290 * FOTO_A * 0.72, 418);
+// clipe pequeno (12 × 27 pontos) só na borda branca, y 411–438: abaixo das letras da 4ª linha (o grande cobria o «1» ou o
+// «PALHAÇO») e inteiro acima do retângulo da foto (442): no 305 a foto enche o quadro e o clipe já saiu, como no 306.
+// (o svg é display: block: em linha ele assentava na linha de base de um texto de 16 px e descia ≈ 30 pontos, para dentro da foto)
+const CLIPE_C = ponto(214, 425), CLIPE_W = 40 * 0.3 * PT, CLIPE_H = 90 * 0.3 * PT;
 const CARIMBO_PAPEL_C = ponto(392, 528);
 
 // ---------- câmera ----------
@@ -143,7 +147,8 @@ const camA: Key[] = [
   K(5.85, CWES, 5.9, 0, "l"),                                      // o Wesley
   K(T_HOLD, HOLD, ZH, 0, "o"),                                     // pousa no romaneio
   K(T_MERG, DE, ZDE, 0, "io"),                                  // segura (deriva lenta) até o carimbo
-  ...mergulhoJanela(T_MERG, T_AB, DE, ZDE, FOTO_C, FOTO_D, FOTO_HP).slice(1),
+  // a foto enche o quadro exatamente no último quadro do plano (305): o 306 (fachada em z 0) é a mesma imagem
+  ...mergulhoJanela(T_MERG, (Math.ceil(T_AB * 30) - 1) / 30, DE, ZDE, FOTO_C, FOTO_D, FOTO_HP).slice(1),
 ];
 // foco: no Robson (degrau); na viagem puxa para o Wesley (rua) e assenta no romaneio (o fundo desfoca como numa lente)
 const W_FOCO: [number, number][] = [[0, D_DEGRAU], [T_N, D_DEGRAU], [5.85, D_RUA], [T_HOLD, D_R]];
@@ -160,8 +165,8 @@ const sA: Shot = { a: 0, b: T_AB, hits: [CARIMBO_ROMANEIO], focus: foco,
   layers: [FONT, CAVEAT, ...fatias(PORTA),
     KOMBI, DUDU, WESLEY, ROBSON, CARIMBO_SOGRA,
     H((w, h) => <Romaneio w={w} h={h} />, rcx, rcy, D_R, RW, RHh),
-    janelaL(FACH, FIGS_B, FOTO_C[0], FOTO_C[1], FOTO_D, FOTO_HP, FOTO_A, { moldura: "foto", dentro: DENTRO_B }),
-    H((w, h) => <Clipe w={w} h={h} />, CLIPE_C[0], CLIPE_C[1], FOTO_D - 0.002, 8, 18),
+    janelaG(FACH, FIGS_B, FOTO_C[0], FOTO_C[1], FOTO_D, FOTO_HP, FOTO_A, { moldura: "foto", dentro: DENTRO_B }),
+    H((w, h) => <Clipe w={w} h={h} />, CLIPE_C[0], CLIPE_C[1], FOTO_D - 0.002, CLIPE_W, CLIPE_H),
     STAMPL("ELOGIOU,\nLEVOU", CARIMBO_PAPEL_C[0], CARIMBO_PAPEL_C[1], D_R - 0.01, 47, CARIMBO_ROMANEIO, -10),
     ESPOSA,
     Balao("Robson. Por que a minha mãe tá no teu colo?", sobreCabeca(ESPOSA, { folga: 10 }), D_ES, -0.2, T_ES_FIM + 0.12, { lado: "dir", tamanho: 50 }),
