@@ -9,13 +9,13 @@
 import React from "react";
 import { staticFile } from "remotion";
 import type { Key, Layer, Mv, Shot } from "../motor";
-import { BG, K, mergulhoJanela } from "../kit";
+import { BG, K } from "../kit";
 import { cena, Wc, Pf, Pg, H, FONT, STAMPL, fatias } from "../camadas";
 import { F } from "../kit";
 import type { Cena, V2 } from "../camadas";
 import { Balao, sobreCabeca } from "../balao";
 import { T_AB, CARIMBO_ROMANEIO } from "./tempos";
-import { FACH, FIGS_B, DENTRO_B, janelaG } from "./b-fachada";
+import { FACH, FIGS_B, DENTRO_B, janelaG, mergulhoSuave, viagem, ultimo } from "./b-fachada";
 
 // ---------- a cena (fatiada: prof/cen-porta-noite-prof.json) ----------
 // p0 40 (céu e casas) · p1 21,73 (caminho, portão, rua) · p2 9,01 (degrau, piso da varanda e o canteiro da esquerda) ·
@@ -128,30 +128,31 @@ const CARIMBO_PAPEL_C = ponto(392, 528);
 // ---------- câmera ----------
 // rosto do Robson (pose do grito), em mundo
 const CR: V2 = [270, -134], ZR = 3.3;
-// sogra e Wesley no caminho (só passagem)
-const CSOG: V2 = [60, 40], CWES: V2 = [-150, 80]; // CSOG mais baixo: o carimbo da sogra passa acima da faixa da legenda
+// viagem Robson → romaneio: abre no meio e fecha no romaneio
+const RECUO = 1.6; // quanto a viagem Robson → romaneio abre no meio (z)
 // segurando o romaneio: folha a ≈ 1060 px de altura, centro em (500, 700) de tela
 const ZH = D_R - (RHh * F) / 1060;
 const HOLD: V2 = [rcx + (40 * (D_R - ZH)) / F, rcy + (260 * (D_R - ZH)) / F];
 const DE: V2 = [HOLD[0] - 3, HOLD[1] + 4], ZDE = ZH + 0.05;
+// v2 (vídeo v1 + crítico): sem tranco em 2,73 (o empurrão ao Robson saía na velocidade máxima de um quadro parado: agora
+// entra-e-sai e pousa no grito); de Robson ao romaneio uma viagem só que abre no meio (a vovó passa menor e nítida, antes
+// passava grande e borrada a caminho do Wesley); o mergulho sai devagar (a borda da foto some em vários quadros)
+const CR_FIM: V2 = [CR[0] - 12, CR[1] + 6];
 const camA: Key[] = [
   K(0, C0, Z0),
-  K(2.7, [C0[0] + 14, C0[1] - 12], Z0 + 0.3, 0, "io"),          // deriva enquanto ela pergunta (o balão dela fica no lugar)
-  K(3.08, CR, ZR - 0.1, 0, "o"),                                   // empurra rápido até o rosto do Robson no fim de «colo?»
-  K(3.18, [CR[0] + 7, CR[1] - 5], ZR - 0.05, 0.9, "o"),            // tremor leve no grito
-  K(3.31, [CR[0] - 6, CR[1] + 4], ZR, -0.8, "io"),
-  K(3.45, [CR[0] + 3, CR[1] - 1], ZR + 0.02, 0.4, "io"),
-  K(3.6, CR, ZR + 0.04, 0, "io"),
-  K(T_N - 0.05, [CR[0] - 12, CR[1] + 6], ZR + 0.2, 0, "io"),     // deriva até o narrador entrar
-  K(5.3, CSOG, 4.2, 0, "i"),                                       // viagem: a sogra
-  K(5.85, CWES, 5.9, 0, "l"),                                      // o Wesley
-  K(T_HOLD, HOLD, ZH, 0, "o"),                                     // pousa no romaneio
-  K(T_MERG, DE, ZDE, 0, "io"),                                  // segura (deriva lenta) até o carimbo
-  // a foto enche o quadro exatamente no último quadro do plano (305): o 306 (fachada em z 0) é a mesma imagem
-  ...mergulhoJanela(T_MERG, (Math.ceil(T_AB * 30) - 1) / 30, DE, ZDE, FOTO_C, FOTO_D, FOTO_HP).slice(1),
+  K(2.8, [C0[0] + 14, C0[1] - 12], Z0 + 0.3, 0, "io"),          // deriva enquanto ela pergunta (o balão dela fica no lugar)
+  K(3.12, CR, ZR - 0.1, 0, "io"),                                  // empurra até o rosto do Robson e pousa no grito
+  K(3.2, [CR[0] + 7, CR[1] - 5], ZR - 0.05, 0.9, "o"),             // tremor leve no grito
+  K(3.33, [CR[0] - 6, CR[1] + 4], ZR, -0.8, "io"),
+  K(3.47, [CR[0] + 3, CR[1] - 1], ZR + 0.02, 0.4, "io"),
+  K(3.62, CR, ZR + 0.04, 0, "io"),
+  K(T_N - 0.05, CR_FIM, ZR + 0.2, 0, "io"),                        // segura no Robson até o narrador entrar
+  ...viagem(T_N - 0.05, T_HOLD, [CR_FIM[0], CR_FIM[1], ZR + 0.2], [HOLD[0], HOLD[1], ZH], RECUO, 0.3).slice(1), // pousa no romaneio
+  K(T_MERG, DE, ZDE, 0, "io"),                                     // segura (deriva lenta) até o carimbo
+  ...mergulhoSuave(T_MERG, ultimo(T_AB), DE, ZDE, FOTO_C, FOTO_D, FOTO_HP).slice(1),
 ];
-// foco: no Robson (degrau); na viagem puxa para o Wesley (rua) e assenta no romaneio (o fundo desfoca como numa lente)
-const W_FOCO: [number, number][] = [[0, D_DEGRAU], [T_N, D_DEGRAU], [5.85, D_RUA], [T_HOLD, D_R]];
+// foco: no Robson (degrau); na viagem assenta no romaneio (a rua e o Wesley ficam desfocados ao fundo)
+const W_FOCO: [number, number][] = [[0, D_DEGRAU], [5.2, D_DEGRAU], [T_HOLD, D_R]]; // v2: a varanda fica nítida na viagem
 const foco = (t: number) => {
   for (let i = 1; i < W_FOCO.length; i++) if (t < W_FOCO[i][0]) {
     const [a, fa] = W_FOCO[i - 1], [b, fb] = W_FOCO[i], p = (t - a) / (b - a);
@@ -169,7 +170,7 @@ const sA: Shot = { a: 0, b: T_AB, hits: [CARIMBO_ROMANEIO], focus: foco,
     H((w, h) => <Clipe w={w} h={h} />, CLIPE_C[0], CLIPE_C[1], FOTO_D - 0.002, CLIPE_W, CLIPE_H),
     STAMPL("ELOGIOU,\nLEVOU", CARIMBO_PAPEL_C[0], CARIMBO_PAPEL_C[1], D_R - 0.01, 47, CARIMBO_ROMANEIO, -10),
     ESPOSA,
-    Balao("Robson. Por que a minha mãe tá no teu colo?", sobreCabeca(ESPOSA, { folga: 10 }), D_ES, -0.2, T_ES_FIM + 0.12, { lado: "dir", tamanho: 50 }),
+    Balao("Robson. Por que a minha mãe tá no teu colo?", sobreCabeca(ESPOSA, { folga: 10 }), D_ES, -0.2, T_ES_FIM + 0.04, { lado: "dir", tamanho: 50 }),
     Balao("Eu só elogiei a televisão!", sobreCabeca(ROBSON, { pose: "robson-colo-explica" }), ROBSON.d, T_GRITO, T_GRITO_FIM + 0.15, { grito: true, lado: "dir", tamanho: 44 })],
   cam: camA };
 
