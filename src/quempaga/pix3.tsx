@@ -192,12 +192,11 @@ const CPF_P = Wc(REP, 724, GUI_Y, D_GUI);
 const DEZ = STAMPL("10,5%", CPF_P[0], CPF_P[1] + pw(REP, 26, D_GUI), D_GUI - 0.02, pw(REP, 150, D_GUI), F_MEIO8 - 0.1, -10, { to: T_SAI_GUI + 0.45, mv: sobe }, 0.42);
 // a letra pequena, num papel colado na frente do balcão, embaixo do guichê do CPF
 const Letrinha: React.FC = () => (
-  <div style={{ ...BALOO, width: 380, height: 230, boxSizing: "border-box", padding: "16px 20px", background: "#fffdf4", borderRadius: 6, color: "#1c1a17",
+  <div style={{ ...BALOO, width: 460, height: 130, boxSizing: "border-box", padding: "16px 20px", background: "#fffdf4", borderRadius: 6, color: "#1c1a17",
     boxShadow: "0 10px 24px rgba(0,0,0,.55)", fontSize: 38, lineHeight: 1.2, textAlign: "center", whiteSpace: "nowrap" }}>
-    <div>menos o imposto do que</div><div>comprar com nota;</div><div>algumas profissões com</div><div>30% ou 60% a menos</div>
+    <div>algumas profissões têm</div><div>30% ou 60% a menos</div>
   </div>
 );
-const LETRINHA = Hw(<Letrinha />, Wc(REP, 660, 880, 19.1), 19.1, pw(REP, 262, 19.1), pw(REP, 159, 19.1), 380, 230, { from: F_MEIO8 + 0.1, to: T_SE8 });
 
 // ---------- p9: etiqueta de preço, carimbo, placa do governo, e o vidro do CPF que apaga (o portal) ----------
 const Etiqueta: React.FC = () => {
@@ -239,7 +238,10 @@ const Z_COI = 3.6, C_COI = mira(NAR_CAB, D_CH, Z_COI, 0.5, 0.36);
 const Z_MOL = 1.6, C_MOL = mira(MOL_CAB, D_CH, Z_MOL, 0.6, 0.38);
 const Z_GUI = 0.9, C_GUI = mira(Wc(REP, 512, GUI_Y, D_GUI), D_GUI, Z_GUI, 0.5, 0.3);
 const Z_CPF = 2.0, C_CPF = mira(Wc(REP, 700, 680, D_GUI), D_GUI, Z_CPF, 0.5, 0.42);
-const Z_N8 = 3.4, C_N8 = mira(NAR_CAB, D_CH, Z_N8, 0.45, 0.3);
+// ponytail: na frente de quem está no balcão (d 12,5 < 14,18), logo abaixo do guichê do CPF; atrás da manicure ela sumia (filme v1, 1:01)
+const LETRINHA = Hz(<Letrinha />, ponto([...cabe(C_CPF, Z_CPF), Z_CPF], 12.5, 0.7, 0.43), 12.5, 460, 130, Z_CPF, { from: F_MEIO8 + 0.1, to: T_SE8 });
+// «Dá pra ser MEI? Faz a conta hoje.»: em 3,4 a cadeira da frente (p4) tomava 60 % do quadro (filme v1, 1:03)
+const Z_N8 = 2.2, C_N8 = mira(NAR_CAB, D_CH, Z_N8, 0.36, 0.32);
 const Z_WIDE = 0.35, C_WIDE: V2 = [0, 30];
 const Z_M9 = 2.0, C_M9 = mira(MAN_CAB, D_CH, Z_M9, 0.4, 0.5);
 const Z_GOV = 1.5, C_GOV = mira(Wc(REP, 700, 600, D_GUI), D_GUI, Z_GOV, 0.5, 0.4);

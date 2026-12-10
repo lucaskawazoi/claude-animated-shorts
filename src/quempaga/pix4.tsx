@@ -113,7 +113,7 @@ const Frase: React.FC = () => {
   const NOW = useNow(), k = clamp((NOW - T_ADIV - 0.1) / 0.15);
   return (
     <div style={{ ...BALOO, width: 1024, height: 1536, position: "relative" }}>
-      <div style={{ position: "absolute", left: GAV[0] - 260, top: 700, width: 400, boxSizing: "border-box", padding: "16px 20px", background: "#fffdf4", borderRadius: 6,
+      <div style={{ position: "absolute", left: GAV[0] - 260, top: 770, width: 400, boxSizing: "border-box", padding: "16px 20px", background: "#fffdf4", borderRadius: 6,
         color: "#1c1a17", boxShadow: "0 14px 30px rgba(0,0,0,.6)", textAlign: "center", opacity: k, transform: `rotate(-3deg) scale(${1 + 0.2 * (1 - outC(k))})` }}>
         <div style={{ fontSize: 34, lineHeight: 1.15 }}>«Movimentação financeira</div>
         <div style={{ fontSize: 34, lineHeight: 1.15 }}><span style={{ color: "#c0161b" }}>NÃO</span> é sinônimo de renda!»</div>
@@ -142,7 +142,7 @@ const Seta: React.FC = () => {
   const k = outC(clamp((NOW - t0) / 0.2));
   return (
     <svg width={1024} height={1536} viewBox="0 0 1024 1536">
-      <g transform={`translate(${754 + 30 * k} ${y}) scale(${0.72 * pulsa})`} opacity={k}>
+      <g transform={`translate(${690 + 30 * k} ${y}) scale(${0.72 * pulsa})`} opacity={k}>
         <polygon points="-80,-26 20,-26 20,-58 92,0 20,58 20,26 -80,26" fill="#ffd23f" stroke="#161616" strokeWidth={7} strokeLinejoin="round" />
         <text x={0} y={-74} textAnchor="middle" style={{ ...BALOO, fontSize: 46 }} fill="#ffffff" stroke="#000" strokeWidth={8} paintOrder="stroke">{curte ? "curte" : "comenta"}</text>
       </g>
@@ -151,7 +151,7 @@ const Seta: React.FC = () => {
 };
 
 // ---------- câmera ----------
-const N_CORPO = P(NAR[0], NAR[1] - NAR[2] * 0.55), N_CAB = P(NAR[0], NAR[1] - NAR[2] * 0.8), MEIO = P(590, 1040), N_CAB2 = P(NAR_X2, NAR[1] - NAR[2] * 0.8), C_ABERTO = P(512, 820), C_GAV = P(GAV[0] - 20, 1000); // a placa da gaveta fica acima da faixa da legenda (66–76 %)
+const N_CORPO = P(NAR[0], NAR[1] - NAR[2] * 0.55), N_CAB = P(NAR[0], NAR[1] - NAR[2] * 0.8), MEIO = P(590, 1040), N_CAB2 = P(NAR_X2, NAR[1] - NAR[2] * 0.8), C_ABERTO = P(512, 820), C_GAV = P(GAV[0] - 20, 1080); // a placa da gaveta fica acima da faixa da legenda (66–76 %)
 const cam4: Key[] = [
   KC(A4, [0, 0], 0, 0),
   KC(T_NINGUEM + 0.3, N_CORPO, 0.8, 0, "io"),           // «a parte que ninguém vê»: chega perto
