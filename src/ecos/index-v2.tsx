@@ -15,6 +15,7 @@ import { SHOTS as V8 } from "./capv8";
 import { SHOTS as V9 } from "./capv9";
 import { SHOTS as V10 } from "./capv10";
 import W from "./palavras-v2.json";
+import { Evidencias } from "./evidencias";
 
 setFrame(1920, 1080, "ecos/");
 export const TOTAL = Math.round(510 * FPS);
@@ -23,6 +24,7 @@ type Word = { text: string; start: number; end: number };
 const Lustig: React.FC<{ ate: number }> = ({ ate }) => (
   <AbsoluteFill>
     <Film shots={SHOTS} />
+    <Evidencias />
     <Caption W={(W as Word[]).filter((w) => w.start < ate)} top={() => 860} />
   </AbsoluteFill>
 );

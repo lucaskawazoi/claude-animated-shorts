@@ -32,10 +32,16 @@ if (mode === "still") {
   }
 } else {
   const scale = Number(a3 || 1), crf = Number(a4 || 18);
-  const frameRange = a5 ? a5.split("-").map(Number) : null;
-  const t0 = Date.now();
-  await renderMedia({ composition, serveUrl, inputProps, codec: "h264", outputLocation: out, crf, scale, concurrency, frameRange,
-    browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000, onBrowserLog, muted: true,
-    onProgress: ({ renderedFrames }) => { if (renderedFrames % 60 === 0) console.log("frames", renderedFrames, ((Date.now() - t0) / 1000).toFixed(0) + "s"); } });
-  console.log("done", out, ((Date.now() - t0) / 1000).toFixed(0) + "s");
+  // vários intervalos «a-b,c-d» num pacote só: saídas <out>-1.mp4, <out>-2.mp4… (trechos curtos para encaixar no filme)
+  const ranges = a5 ? a5.split(",").map((r) => r.split("-").map(Number)) : [null];
+  for (const [i, frameRange] of ranges.entries()) {
+    const o = ranges.length > 1 ? out.replace(/[.](mp4|mov)$/, `-${i + 1}.$1`) : out;
+    const t0 = Date.now();
+    // ALPHA=1: ProRes 4444 com transparência (camada para sobrepor com ffmpeg), sem crf
+    const fmt = process.env.ALPHA === "1" ? { codec: "prores", proResProfile: "4444", pixelFormat: "yuva444p10le", imageFormat: "png" } : { codec: "h264", crf };
+    await renderMedia({ composition, serveUrl, inputProps, ...fmt, outputLocation: o, scale, concurrency, frameRange,
+      browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000, onBrowserLog, muted: true,
+      onProgress: ({ renderedFrames }) => { if (renderedFrames % 60 === 0) console.log("frames", renderedFrames, ((Date.now() - t0) / 1000).toFixed(0) + "s"); } });
+    console.log("done", o, ((Date.now() - t0) / 1000).toFixed(0) + "s");
+  }
 }
