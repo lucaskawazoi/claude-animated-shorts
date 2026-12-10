@@ -8,8 +8,8 @@ import { FPS } from "../ponzi/motor";
 
 type Card = { src: string; a: number; b: number; w: number; titulo: string; sub?: string; rot: number; lado?: "d" | "e" };
 export const CARDS: Card[] = [
-  { src: "real-1935-interrogatorio", a: 3.4, b: 8.95, w: 450, titulo: "FOTO REAL · NUEVA YORK, 1935", sub: "el Conde (centro) y el agente Rubano (izq.)", rot: 2.5 },
-  { src: "real-capone-1931", a: 19.96, b: 22.9, w: 470, titulo: "FOTO REAL · AL CAPONE, 1931", rot: -2 },
+  { src: "real-1935-interrogatorio", a: 3.4, b: 7.7, w: 360, titulo: "FOTO REAL · NUEVA YORK, 1935", sub: "el Conde (centro) y el agente Rubano (izq.)", rot: 2.5 },
+  { src: "real-capone-1931", a: 19.96, b: 22.15, w: 470, titulo: "FOTO REAL · AL CAPONE, 1931", rot: -2 },
   { src: "real-1935-rubano", a: 327.32, b: 331.0, w: 230, titulo: "FOTO REAL · PETER RUBANO", sub: "Servicio Secreto, 1935", rot: 2 },
   { src: "real-dillinger-1934", a: 362.67, b: 366.6, w: 270, titulo: "FOTO REAL · JOHN DILLINGER", sub: "ficha del FBI, 1934", rot: -2.5 },
   { src: "real-capone-1931-frente", a: 418.1, b: 421.3, w: 260, titulo: "FOTO REAL · AL CAPONE", rot: 2 },
