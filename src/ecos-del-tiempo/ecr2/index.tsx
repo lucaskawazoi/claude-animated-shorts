@@ -15,7 +15,8 @@ const FIM_AMOSTRA = 55.5;
 // Fotos e papéis reais (public/edt/ecr2/arquivo/, licenças em ~/.local/share/my-hub/ecos-camadas/ecr2-alcatraz/arquivo/LICENCAS.md)
 const CARDS: Card[] = [
   { src: "cabeca-fbi", a: 5.6, b: 9.1, w: 360, titulo: "FOTO REAL · FBI, 1962", sub: "La cabeza falsa de la celda 150", rot: 3 },
-  { src: "diario-1962", a: 15.2, b: 17.8, w: 600, titulo: "DIARIO REAL · 12 JUN 1962", sub: "«…con ayuda de una cuchara afilada»", rot: -2 },
+  { src: "sol-fuga", a: 15.2, b: 17.8, w: 640, titulo: "DIARIO REAL · 15 JUN 1962", sub: "El Sol, Phoenix: «…con cucharas que habían robado del comedor»", rot: -2 },
+  { src: "sol-ahogaron", a: 19.6, b: 21.25, w: 430, titulo: "DIARIO REAL · 22 JUN 1962", sub: "El Sol, Phoenix (Arizona)", rot: 2 },
   { src: "john-1960", a: 26.4, b: 29.3, w: 300, titulo: "FOTO REAL · 1960", sub: "John Anglin, preso 1476", rot: 3 },
   { src: "john-84", a: 30.9, b: 33.5, w: 300, titulo: "RETRATO DEL FBI · 2014", sub: "Así se vería a los 84 años", rot: -3 },
 ];
