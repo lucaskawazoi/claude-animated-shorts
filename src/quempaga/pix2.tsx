@@ -1,7 +1,7 @@
 import { t, fim, SEC } from "./pix-base";
-// Capítulo 2 do «Pix no CPF» (Quem Paga?, em pé, filme em camadas): 20,09 → FIM. Duas pistas, cada uma num lugar mais fundo e
+// Capítulo 2 do «Pix no CPF» (Quem Paga?, em pé, filme em camadas): fim do capítulo 1 (≈21,7 s na voz v5.3) → FIM. Duas pistas, cada uma num lugar mais fundo e
 // mais frio, com o mecanismo desenhado no mundo e a prova como papel na cena.
-// 1 · O Pix por dentro (20,09 → T_PL): a câmera sobe ao longo do tubo até a placa «PISTA 1»; quem narra sobe de baixo lendo a
+// 1 · O Pix por dentro (A0 → T_PL): a câmera sobe ao longo do tubo até a placa «PISTA 1»; quem narra sobe de baixo lendo a
 //     folha e ergue a caneta em «razão». Um tubo de vidro passa rente à lente (varrida) e revela o aparelho: o papelzinho
 //     «PIX · R$ 150» corre no tubo e passa sob um carimbo que NÃO desce (luz verde); desce pela boca «PIX» e cai no funil
 //     «VENDA» em «venda» (impacto), onde o carimbo «IMPOSTO» bate. A folha da lei entra e a caneta fecha o círculo em
@@ -22,14 +22,14 @@ import { cena, Wc, pxc, fatias, nitido, FONT, H, useNow, lin, Janela, STAMPL, SI
 import type { V2, Cena } from "./camadas";
 
 // ---------- tempos (todos da narração; fixos só o começo e o fim) ----------
-const A0 = 20.09;
+const A0 = SEC.p4.end + 0.11;                         // = FIM1 do capítulo 1
 const FIM = SEC.p6.end + 0.85;
 const T_RAZAO = t("p5", "razão"), F_COISA = fim("p5", "coisa");
 const T_A = t("p5", "A"), T_COBRA1 = t("p5", "cobra"), T_PIX1 = t("p5", "Pix"), T_COBRA2 = t("p5", "cobra", 2);
 const T_VENDA = t("p5", "venda"), F_VENDA = fim("p5", "venda"), T_SERV = t("p5", "serviço");
 const T_PIX2 = t("p5", "Pix", 2), T_DIN = t("p5", "dinheiro"), T_CAR = t("p5", "cartão"), T_TANTO = t("p5", "tanto");
 const T_PL = (SEC.p5.end + SEC.p6.start) / 2;           // corte tubos → plenário, na pausa entre os parágrafos
-const T_PISTA2 = t("p6", "Pista"), T_QUEM = t("p6", "quem"), F_CPF = fim("p6", "CPF"), T_ENTRA = t("p6", "entra");
+const T_PISTA2 = t("p6", "Pista"), T_QUEM = t("p6", "quem"), F_CPF = fim("p6", "CPF"), T_ENTRA = t("p6", "Ano-Novo"); // a folha vira em «ganha de Ano-Novo»
 const T_IMP = t("p6", "imposto"), T_PAG = t("p6", "pagava"), T_DEZ = t("p6", "dez");
 const T_FALA = SEC.p6.end + 0.12;                         // painel e manchete legíveis até aqui; depois, o mergulho
 

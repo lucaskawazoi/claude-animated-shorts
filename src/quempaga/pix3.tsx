@@ -4,14 +4,15 @@ import { t, fim, SEC } from "./pix-base";
 // desfecho). Três planos colados no mesmo cenário (limite de camadas por plano), câmera única.
 // A · pista 3 (p7): «PISTA 3» cai; quem narra sobe de baixo. Em «linha» a barra amarela e preta desce do teto e trava em
 //     «corte» (impacto) acima da cabeça de todos; em «quatro» a placa «≈ R$ 4.583 por mês» acende em cima dela, e em «média»
-//     a faixa diz «R$ 55 mil de faturamento no ano». Em «outubro» o carimbo «MUDOU EM OUTUBRO». «O que tão te passando»: entra
-//     o papel da corrente («Encaminhada com frequência · R$ 3.375 por mês») e a caneta risca o número em «velho» (impacto).
-//     «Abaixo da linha»: a manicure passa por baixo da barra sem parar; a etiqueta pendurada diz «psicólogo, advogado e médico
-//     não têm essa linha» e vira «sem CNPJ até 31/12/2028» em «sem».
+//     a faixa diz «R$ 55 mil de faturamento no ano». «Abaixo dela, você não paga»: a manicure passa por baixo da barra sem
+//     parar. «E esse número subiu em outubro»: a câmera volta à placa e o carimbo «SUBIU EM 21/10/2026» bate depois de
+//     «subiu». Em «quatro dias antes» entra voando o calendário de outubro (o 21 circulado; o 25 fica vermelho, «2º TURNO»,
+//     em «segundo»); em «lei», o papel «LEI COMPLEMENTAR 238/2026 · perdoa dívidas de MEI» (grifado em «perdoou»).
+//     «Coincidência, claro» (impacto): os papéis saem voando e a câmera pousa no rosto de quem narra, que encara.
 // B · a objeção (p8): chicote para o rapaz do moletom, que grita «é justo, a loja já paga» (placa); a câmera sobe às três
 //     plaquinhas dos guichês, que acendem na palavra: «SIMPLES», «MEI · valor fixo», «CPF»; em «dez» o atendente bate o
-//     carimbo e «10,5%» cai na placa do CPF (impacto), com a letra pequena no balcão. «Se você pode ser MEI…»: quem narra, de
-//     perto, entrega a pergunta a quem assiste.
+//     carimbo e «10,5%» cai na placa do CPF (impacto), com a letra pequena no balcão. «Dá pra ser MEI? Faz a conta hoje.»: quem narra,
+//     de perto, entrega a pergunta a quem assiste.
 // C · quem paga (p9): plano aberto; «Você.»: a manicure olha as notas; a etiqueta «R$ 150» sobe em «subir» e o carimbo
 //     «VOCÊ OU SEU CLIENTE» bate (impacto); «recebe: GOVERNO FEDERAL» cai no guichê do CPF; quem narra diz a tese de frente;
 //     em «Imposto novo» a luz atrás do vidro do CPF apaga e mostra a escada do arquivo; em «existe» a câmera mergulha nela
@@ -27,12 +28,15 @@ import { BALOO, pw, mira, ponto, soma, mvW, Hw, Hz, Placa, borrao, duas } from "
 const A3 = SEC.p6.end + 0.85;
 export const FIM3 = SEC.p9.end + 0.12;
 const T_LINHA = t("p7", "linha"), T_CORTE = t("p7", "corte"), F_CORTE = fim("p7", "corte"), T_QUATRO = t("p7", "quatro");
-const T_MEDIA = t("p7", "média"), T_FOI = t("p7", "Foi"), F_OUT = fim("p7", "outubro"), T_O = t("p7", "O");
-const T_VELHO = t("p7", "velho"), F_VELHO = fim("p7", "velho"), T_ABAIXO = t("p7", "Abaixo"), T_FORA = t("p7", "fora");
-const T_SEM = t("p7", "sem");
-const T_B = SEC.p8.start, T_JUSTO = t("p8", "justo"), F_PAGA = fim("p8", "paga"), T_MAS = t("p8", "mas");
+// voz v5.3: «… na média do ano. Abaixo dela, você não paga. E esse número subiu em outubro, quatro dias antes do segundo turno,
+// na mesma lei que perdoou dívida de MEI. Coincidência, claro.» · «Aí sempre aparece um: é justo, a loja já paga! A loja pequena
+// paga no Simples, o MEI no valor fixo. Os dez e meio sobram pra quem fica no CPF acima da linha. Dá pra ser MEI? Faz a conta hoje.»
+const T_MEDIA = t("p7", "média"), T_ABAIXO = t("p7", "Abaixo"), F_PAGA7 = fim("p7", "paga"), T_ESSE = t("p7", "esse");
+const T_QUATRO2 = t("p7", "quatro", 2), T_SEGUNDO = t("p7", "segundo"), T_LEI7 = t("p7", "lei");
+const T_SUBIU = fim("p7", "subiu") + 0.02, T_PERDOOU = t("p7", "perdoou"), T_COINC = t("p7", "Coincidência");
+const T_B = SEC.p8.start, T_JUSTO = t("p8", "justo"), F_PAGA = fim("p8", "paga"), T_MAS = t("p8", "loja", 2) - 0.12;
 const T_SIMPLES = t("p8", "Simples"), T_MEI8 = t("p8", "MEI"), T_DEZ8 = t("p8", "dez"), F_MEIO8 = fim("p8", "meio");
-const T_SE8 = t("p8", "Se"), T_AGORA = t("p8", "agora");
+const T_SE8 = t("p8", "Dá"), T_AGORA = t("p8", "Faz");
 const T_C = SEC.p9.start, T_VOCE9 = t("p9", "Você"), T_PRECO = t("p9", "preço"), F_SUBIR = fim("p9", "subir");
 const T_RECEBE = t("p9", "recebe"), T_IMP1 = t("p9", "Imposto"), T_IMP2 = t("p9", "Imposto", 2), T_EXISTE2 = t("p9", "existe", 2);
 const T_DIVE = T_EXISTE2 - 0.15;
@@ -63,11 +67,11 @@ const gente = (poses: Pose, px: number, py: number, ph: number, extra: Partial<L
 const cabeca = (px: number, py: number, ph: number, fy = 0.16): V2 => Wc(REP, px, py - ph * (1 - fy), D_CH);
 // quem narra (à esquerda), a manicure, o rapaz do moletom e o atendente (em frente ao guichê 4, o do CPF)
 const NAR = { px: 330, py: 1180, ph: 470 }, MAN = { px: 560, py: 1150, ph: 430 }, MOL = { px: 800, py: 1185, ph: 490 };
-const FUN = { px: 880, py: 1062, ph: 400 };
-const NAR_POSES: Pose = [[0, "a-anda"], [T_LINHA, "a-aponta"], [T_O, "a-encara"], [T_SE8, "a-pergunta"], [T_IMP1, "a-encara"]];
+const FUN = { px: 900, py: 1062, ph: 400 };
+const NAR_POSES: Pose = [[0, "a-anda"], [T_LINHA, "a-aponta"], [T_COINC - 0.05, "a-encara"], [T_SE8, "a-pergunta"], [T_IMP1, "a-encara"]];
 const narrador = (de: number, ate: number, sobe?: number) => gente(NAR_POSES, NAR.px, NAR.py, NAR.ph, { from: de, to: ate, sobe });
 // a manicure entra pela esquerda em «Abaixo» andando sem parar até o meio (balança a cada passo)
-const MAN_X0 = -260, MAN_FIM = T_FORA + 0.5;
+const MAN_X0 = -260, MAN_FIM = F_PAGA7 + 0.3;
 const andaMan = (tt: number) => -pw(REP, (MAN.px - MAN_X0) * (1 - outC(lin(tt, T_ABAIXO - 0.1, MAN_FIM))), D_CH);
 const passo = (t0: number, t1: number) => (tt: number) => (tt > t0 && tt < t1 ? -Math.abs(Math.sin((tt - t0) * 9)) * 14 : 0);
 
@@ -82,8 +86,6 @@ const Linha: React.FC = () => {
   const cai = (1 - outC(lin(NOW, T_LINHA, T_CORTE + 0.02))) * -900, a = Math.max(0, NOW - T_CORTE);
   const sw = NOW >= T_CORTE ? 1.6 * Math.exp(-3 * a) * Math.sin(11 * a) : 0;
   const pop = (t0: number) => 1 + 0.25 * (1 - outC((NOW - t0) / 0.14));
-  const tag = NOW >= T_ABAIXO, cnpj = NOW >= T_SEM, aTag = Math.max(0, NOW - T_ABAIXO), aC = Math.max(0, NOW - T_SEM);
-  const rTag = 9 * Math.exp(-3 * aTag) * Math.sin(9 * aTag) + 6 * Math.exp(-3 * aC) * Math.sin(10 * aC) * (cnpj ? 1 : 0);
   const listra = "repeating-linear-gradient(-45deg, #ffd23f 0 46px, #161616 46px 92px)";
   return (
     <div style={{ width: 2600, height: 1100, position: "relative", transform: `translateY(${cai}px) rotate(${sw}deg)`, transformOrigin: "1300px -2000px" }}>
@@ -104,48 +106,50 @@ const Linha: React.FC = () => {
           boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 44, color: "#161616", whiteSpace: "nowrap",
           opacity: clamp((NOW - T_MEDIA) / 0.08) }}>R$ 55 mil de faturamento no ano</div>
       ) : null}
-      {/* a etiqueta pendurada: «psicólogo…» em «Abaixo», vira «sem CNPJ até 31/12/2028» em «sem» */}
-      {tag ? (
-        <div style={{ position: "absolute", left: 1230, top: 764, width: 420, height: 200, transform: `rotate(${rTag}deg)`, transformOrigin: "210px 0" }}>
-          <svg width={420} height={50} style={{ position: "absolute", left: 0, top: 0 }}><line x1={210} y1={0} x2={210} y2={50} stroke="#3c4046" strokeWidth={6} /></svg>
-          <div style={{ ...BALOO, position: "absolute", left: 0, top: 44, width: 420, height: 150, background: cnpj ? "#e8fff0" : "#fffdf4", border: `5px solid ${cnpj ? "#1a7a3e" : "#7a6a4a"}`,
-            borderRadius: 12, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#1c1a17",
-            boxShadow: "0 12px 26px rgba(0,0,0,.5)", transform: `scale(${cnpj ? pop(T_SEM) : pop(T_ABAIXO)})` }}>
-            {cnpj ? (
-              <>
-                <div style={{ fontSize: 64, lineHeight: 1, color: "#14692f", whiteSpace: "nowrap" }}>sem CNPJ</div>
-                <div style={{ fontSize: 42, lineHeight: 1.15, whiteSpace: "nowrap" }}>até 31/12/2028</div>
-              </>
-            ) : (
-              <>
-                <div style={{ fontSize: 36, lineHeight: 1.15, whiteSpace: "nowrap" }}>psicólogo, advogado e médico</div>
-                <div style={{ fontSize: 36, lineHeight: 1.15, whiteSpace: "nowrap" }}>não têm essa linha</div>
-              </>
-            )}
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 };
 const LINHA = Hw(<Linha />, BAR_C, D_BAR, 2600 * KB, 1100 * KB, 2600, 1100, { from: T_LINHA - 0.05 });
-const T_SAI_LINHA = T_MAS + 0.35;   // a barra sobe na objeção (os guichês precisam do alto do quadro)
-const LINHA_A = { ...LINHA, to: T_B };
-const LINHA_B = { ...LINHA, from: T_B, to: T_SAI_LINHA + 0.5, mv: mvW(D_BAR, (tt) => ({ dy: -Math.pow(lin(tt, T_SAI_LINHA, T_SAI_LINHA + 0.45), 2) * 1600 })) };
-const MUDOU = STAMPL("MUDOU EM OUTUBRO", bar(1300, 600)[0], bar(1300, 600)[1], D_BAR - 0.02, 560 * KB, F_OUT + 0.02, -7, { to: T_O + 0.3, mv: (tt) => ({ o: 1 - lin(tt, T_O, T_O + 0.25) }) }, 0.2);
+// a barra sobe quando chega a objeção (a placa do rapaz e os guichês precisam do alto do quadro)
+const LINHA_SAI = { ...LINHA, to: T_B + 0.45, mv: mvW(D_BAR, (tt) => ({ dy: -Math.pow(lin(tt, T_B - 0.1, T_B + 0.4), 2) * 1800 })) };
+const LINHA_A = { ...LINHA_SAI, to: T_B };
+const LINHA_B = { ...LINHA_SAI, from: T_B };
+const SUBIU = STAMPL("SUBIU EM 21/10/2026", bar(1300, 860)[0], bar(1300, 860)[1], D_BAR - 0.02, 620 * KB, T_SUBIU, -7, { to: T_QUATRO2 + 0.3, mv: (tt) => ({ o: 1 - lin(tt, T_QUATRO2, T_QUATRO2 + 0.25) }) }, 0.18);
 
-// ---------- o papel da corrente, riscado em «velho» ----------
-const Corrente: React.FC = () => {
-  const NOW = useNow(), p = clamp((NOW - T_VELHO - 0.05) / 0.28);
+// ---------- outubro de 2026: o 21 circulado em «quatro», o 25 marcado «2º TURNO» em «segundo»; a lei entra em «lei» ----------
+// 1/10/2026 é quinta: as duas últimas semanas começam no domingo 18 e no domingo 25 (o 2º turno)
+const Outubro: React.FC = () => {
+  const NOW = useNow(), c = clamp((NOW - T_QUATRO2) / 0.3), m = clamp((NOW - T_SEGUNDO) / 0.2);
+  const cel = 76, x0 = 22, y0 = 150;
+  const xy = (d: number): V2 => [x0 + ((d - 18) % 7) * cel + cel / 2, y0 + Math.floor((d - 18) / 7) * (cel + 18) + cel / 2];
+  const [x21, y21] = xy(21), [x25, y25] = xy(25);
   return (
-    <div style={{ ...BALOO, width: 600, height: 300, boxSizing: "border-box", padding: "24px 34px", background: "#e7fbe1", borderRadius: 26, color: "#1b2a1f",
-      boxShadow: "0 20px 46px rgba(0,0,0,.6)", position: "relative" }}>
-      <div style={{ fontSize: 36, lineHeight: 1.1, color: "#5b6e62", whiteSpace: "nowrap" }}>↪↪ Encaminhada com frequência</div>
-      <div style={{ fontSize: 40, lineHeight: 1.3, color: "#33443a", whiteSpace: "nowrap", marginTop: 10 }}>Limite no CPF:</div>
-      <div style={{ fontSize: 92, lineHeight: 1.05, whiteSpace: "nowrap", position: "relative", display: "inline-block" }}>
-        R$ 3.375<span style={{ fontSize: 50 }}> por mês</span>
-        <div style={{ position: "absolute", left: -12, top: "50%", height: 14, width: `${p * 105}%`, background: "#d41e1e", borderRadius: 7, transform: "rotate(-4deg)" }} />
-      </div>
+    <div style={{ ...BALOO, width: 576, height: 400, position: "relative", background: "#fffdf4", borderRadius: 18, boxShadow: "0 20px 46px rgba(0,0,0,.6)", color: "#1c1a17" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: 576, height: 78, background: "#c0161b", borderRadius: "18px 18px 0 0", color: "#fff",
+        fontSize: 52, lineHeight: "78px", textAlign: "center", whiteSpace: "nowrap" }}>OUTUBRO 2026</div>
+      {"DSTQQSS".split("").map((l, i) => <div key={i} style={{ position: "absolute", left: x0 + i * cel, top: 90, width: cel, fontSize: 30, color: "#7a6a4a", textAlign: "center" }}>{l}</div>)}
+      {Array.from({ length: 14 }, (_, i) => 18 + i).map((d) => {
+        const [x, y] = xy(d);
+        return <div key={d} style={{ position: "absolute", left: x - cel / 2, top: y - cel / 2, width: cel, height: cel, fontSize: 44, lineHeight: `${cel}px`, textAlign: "center",
+          color: d === 25 && m > 0 ? "#fff" : "#1c1a17", background: d === 25 && m > 0 ? `rgba(192,22,27,${m})` : "transparent", borderRadius: 12 }}>{d}</div>;
+      })}
+      <svg width={576} height={400} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+        <circle cx={x21} cy={y21} r={42} fill="none" stroke="#d41e1e" strokeWidth={8} strokeDasharray={264} strokeDashoffset={264 * (1 - c)} transform={`rotate(-90 ${x21} ${y21})`} />
+      </svg>
+      {m > 0 ? <div style={{ position: "absolute", left: x25 - cel / 2, top: y25 + cel / 2 + 4, fontSize: 40, color: "#c0161b", whiteSpace: "nowrap", opacity: m,
+        transform: `scale(${1 + 0.25 * (1 - m)})`, transformOrigin: "0 50%" }}>2º TURNO</div> : null}
+    </div>
+  );
+};
+const Lei: React.FC = () => {
+  const NOW = useNow(), g = clamp((NOW - T_PERDOOU) / 0.25);
+  return (
+    <div style={{ ...BALOO, width: 520, height: 210, boxSizing: "border-box", padding: "20px 26px", background: "#f4f1e6", borderRadius: 8, color: "#1c1a17",
+      boxShadow: "0 18px 40px rgba(0,0,0,.6)", textAlign: "center", border: "3px solid #b9b2a0" }}>
+      <div style={{ fontSize: 40, lineHeight: 1.15, whiteSpace: "nowrap" }}>LEI COMPLEMENTAR</div>
+      <div style={{ fontSize: 40, lineHeight: 1.15, whiteSpace: "nowrap" }}>238/2026</div>
+      <div style={{ fontSize: 40, lineHeight: 1.3, whiteSpace: "nowrap", marginTop: 8, display: "inline-block", padding: "0 10px",
+        background: `linear-gradient(90deg, rgba(255,214,63,.9) ${g * 100}%, transparent ${g * 100}%)` }}>perdoa dívidas de MEI</div>
     </div>
   );
 };
@@ -153,9 +157,9 @@ const Corrente: React.FC = () => {
 // ---------- as plaquinhas dos guichês (penduradas na frente do vidro, na altura do balcão) ----------
 const D_GUI = 19.0;
 const GUI = [
-  { px: 270, big: "SIMPLES", sub: "", on: T_SIMPLES },
+  { px: 300, big: "SIMPLES", sub: "", on: T_SIMPLES },
   { px: 512, big: "MEI", sub: "valor fixo", on: T_MEI8 },
-  { px: 744, big: "CPF", sub: "", on: T_DEZ8 },
+  { px: 724, big: "CPF", sub: "\u00a0", on: T_DEZ8 },
 ];
 const Guiche: React.FC<{ big: string; sub: string; on: number }> = ({ big, sub, on }) => {
   const NOW = useNow(), aceso = NOW >= on, k = aceso ? Math.exp(-(NOW - on) / 0.25) : 0;
@@ -174,10 +178,12 @@ const Guiche: React.FC<{ big: string; sub: string; on: number }> = ({ big, sub, 
     </div>
   );
 };
-const GUI_Y = 470;
-const guiche = (g: (typeof GUI)[number]) => Hw(<Guiche big={g.big} sub={g.sub} on={g.on} />, Wc(REP, g.px, GUI_Y, D_GUI), D_GUI, pw(REP, 210, D_GUI), pw(REP, 119, D_GUI), 300, 170);
-const CPF_P = Wc(REP, 744, GUI_Y, D_GUI);
-const DEZ = STAMPL("10,5%", CPF_P[0] + pw(REP, 70, D_GUI), CPF_P[1] + pw(REP, 46, D_GUI), D_GUI - 0.02, pw(REP, 150, D_GUI), F_MEIO8 - 0.1, -10, {}, 0.42);
+const GUI_Y = 560, T_SAI_GUI = T_SE8 - 0.05;
+// sobem juntas quando quem narra fala com quem assiste
+const sobe = mvW(D_GUI, (tt) => ({ dy: -Math.pow(lin(tt, T_SAI_GUI, T_SAI_GUI + 0.4), 2) * 2600 }));
+const guiche = (g: (typeof GUI)[number]) => Hw(<Guiche big={g.big} sub={g.sub} on={g.on} />, Wc(REP, g.px, GUI_Y, D_GUI), D_GUI, pw(REP, 190, D_GUI), pw(REP, 108, D_GUI), 300, 170, { to: T_SAI_GUI + 0.45, mv: sobe });
+const CPF_P = Wc(REP, 724, GUI_Y, D_GUI);
+const DEZ = STAMPL("10,5%", CPF_P[0], CPF_P[1] + pw(REP, 26, D_GUI), D_GUI - 0.02, pw(REP, 150, D_GUI), F_MEIO8 - 0.1, -10, { to: T_SAI_GUI + 0.45, mv: sobe }, 0.42);
 // a letra pequena, num papel colado na frente do balcão, embaixo do guichê do CPF
 const Letrinha: React.FC = () => (
   <div style={{ ...BALOO, width: 380, height: 230, boxSizing: "border-box", padding: "16px 20px", background: "#fffdf4", borderRadius: 6, color: "#1c1a17",
@@ -185,7 +191,7 @@ const Letrinha: React.FC = () => (
     <div>menos o imposto do que</div><div>comprar com nota;</div><div>algumas profissões com</div><div>30% ou 60% a menos</div>
   </div>
 );
-const LETRINHA = Hw(<Letrinha />, Wc(REP, 744, 880, 19.1), 19.1, pw(REP, 262, 19.1), pw(REP, 159, 19.1), 380, 230, { from: F_MEIO8 + 0.1 });
+const LETRINHA = Hw(<Letrinha />, Wc(REP, 660, 880, 19.1), 19.1, pw(REP, 262, 19.1), pw(REP, 159, 19.1), 380, 230, { from: F_MEIO8 + 0.1, to: T_SE8 });
 
 // ---------- p9: etiqueta de preço, carimbo, placa do governo, e o vidro do CPF que apaga (o portal) ----------
 const Etiqueta: React.FC = () => {
@@ -221,16 +227,16 @@ const PLACA3 = Wc(REP, 600, 400, 26), C_PLACA = mira(PLACA3, 26, 0.9, 0.6, 0.3);
 const SIGN_P = bar(1300, 575);
 const Z_SIGN = 1.8, C_SIGN = mira(SIGN_P, D_BAR, Z_SIGN, 0.56, 0.3);
 const Z_CARIMBO = 2.6, C_CARIMBO = mira(SIGN_P, D_BAR, Z_CARIMBO, 0.5, 0.34);
-const Z_FLY = 2.2, C_FLY = mira(NAR_CAB, D_CH, Z_FLY, 0.27, 0.42), D_FLY = 11, FLY_P = ponto([C_FLY[0], C_FLY[1], Z_FLY], D_FLY, 0.64, 0.47);
+const Z_FLY = 2.2, C_FLY = mira(NAR_CAB, D_CH, Z_FLY, 0.27, 0.52), D_FLY = 11, FLY_P = ponto([C_FLY[0], C_FLY[1], Z_FLY], D_FLY, 0.64, 0.56);
 const Z_MAN = 1.3, C_MAN0 = mira(Wc(REP, 150, 900, D_CH), D_CH, Z_MAN, 0.5, 0.45), C_MAN1 = mira(soma(MAN_CAB, [0, 120]), D_CH, Z_MAN, 0.45, 0.47);
-const Z_CNPJ = 1.9, C_CNPJ = mira(MAN_CAB, D_CH, Z_CNPJ, 0.42, 0.52);
+const Z_COI = 3.6, C_COI = mira(NAR_CAB, D_CH, Z_COI, 0.5, 0.36);
 const Z_MOL = 1.6, C_MOL = mira(MOL_CAB, D_CH, Z_MOL, 0.6, 0.38);
-const Z_GUI = 1.4, gui = (px: number) => mira(Wc(REP, px, GUI_Y, D_GUI), D_GUI, Z_GUI, 0.5, 0.3);
-const Z_CPF = 2.0, C_CPF = mira(Wc(REP, 760, 640, D_GUI), D_GUI, Z_CPF, 0.5, 0.42);
-const Z_N8 = 2.7, C_N8 = mira(NAR_CAB, D_CH, Z_N8, 0.42, 0.36);
+const Z_GUI = 0.9, C_GUI = mira(Wc(REP, 512, GUI_Y, D_GUI), D_GUI, Z_GUI, 0.5, 0.3);
+const Z_CPF = 2.0, C_CPF = mira(Wc(REP, 700, 680, D_GUI), D_GUI, Z_CPF, 0.5, 0.42);
+const Z_N8 = 3.4, C_N8 = mira(NAR_CAB, D_CH, Z_N8, 0.45, 0.3);
 const Z_WIDE = 0.35, C_WIDE: V2 = [0, 30];
 const Z_M9 = 2.0, C_M9 = mira(MAN_CAB, D_CH, Z_M9, 0.4, 0.5);
-const Z_GOV = 1.5, C_GOV = mira(Wc(REP, 800, 600, D_GUI), D_GUI, Z_GOV, 0.5, 0.4);
+const Z_GOV = 1.5, C_GOV = mira(Wc(REP, 700, 600, D_GUI), D_GUI, Z_GOV, 0.5, 0.4);
 const Z_N9 = 2.5, C_N9 = mira(NAR_CAB, D_CH, Z_N9, 0.45, 0.36);
 const Z_PORT = 1.2, C_PORT = mira(PORT_C, D_PORT, Z_PORT, 0.5, 0.42);
 export const cam3: Key[] = [
@@ -239,19 +245,19 @@ export const cam3: Key[] = [
   KC(T_LINHA, soma(C_PLACA, [0, 20]), 1.0, 0, "l"),
   KC(T_CORTE + 0.25, soma(C_SIGN, [0, 40]), Z_SIGN - 0.3, 0.6, "o"),       // a barra desce e trava em «corte»
   KC(T_QUATRO, C_SIGN, Z_SIGN, 0, "io"),                                    // pousa na placa e em quem aponta
-  KC(T_FOI - 0.05, soma(C_SIGN, [4, -3]), Z_SIGN + 0.05, 0, "l"),
-  KC(T_FOI + 0.45, C_CARIMBO, Z_CARIMBO, 0, "o"),                           // aproxima: o carimbo de outubro
-  KC(T_O - 0.1, soma(C_CARIMBO, [3, 2]), Z_CARIMBO + 0.05, 0, "l"),
-  KC(T_O + 0.4, C_FLY, Z_FLY, -0.5, "o"),                                    // o papel da corrente e quem encara
-  KC(F_VELHO + 0.3, soma(C_FLY, [-4, 0]), Z_FLY + 0.05, 0, "l"),
+  KC(T_ABAIXO - 0.3, soma(C_SIGN, [4, -3]), Z_SIGN + 0.05, 0, "l"),         // segura: «na média do ano»
   KC(T_ABAIXO + 0.15, C_MAN0, Z_MAN, 0, "io"),                              // segue a manicure por baixo da barra
   KC(MAN_FIM, C_MAN1, Z_MAN, 0, "io"),
-  KC(T_SEM + 0.2, C_CNPJ, Z_CNPJ, 0, "o"),                                   // pousa: «sem CNPJ»
-  KC(T_B + 0.05, soma(C_CNPJ, [3, 2]), Z_CNPJ + 0.05, 0, "l"),
+  KC(T_SUBIU - 0.05, C_CARIMBO, Z_CARIMBO, 0, "io"),                        // sobe à placa: o carimbo bate depois de «subiu»
+  KC(T_QUATRO2 - 0.1, soma(C_CARIMBO, [3, 2]), Z_CARIMBO + 0.05, 0, "l"),
+  KC(T_QUATRO2 + 0.35, C_FLY, Z_FLY, -0.5, "o"),                             // o calendário de outubro e a lei, ao lado de quem narra
+  KC(T_COINC - 0.1, soma(C_FLY, [-4, 0]), Z_FLY + 0.05, 0, "l"),
+  KC(T_COINC + 0.25, C_COI, Z_COI, 0, "o"),                                   // «Coincidência, claro»: quem narra encara
+  KC(T_B + 0.05, soma(C_COI, [2, 0]), Z_COI + 0.05, 0, "l"),
   KC(T_B + 0.45, C_MOL, Z_MOL, 1.2, "o"),                                     // chicote para o rapaz do moletom
   KC(F_PAGA + 0.2, soma(C_MOL, [-3, 0]), Z_MOL + 0.05, 0, "l"),
-  KC(T_SIMPLES, gui(270), Z_GUI, 0, "io"),                                     // sobe aos guichês, que acendem na palavra
-  KC(T_MEI8 + 0.1, gui(512), Z_GUI, 0, "io"),
+  KC(T_MAS + 0.45, C_GUI, Z_GUI, 0, "io"),                                    // pousa nos três guichês, que acendem na palavra
+  KC(T_DEZ8 - 0.35, soma(C_GUI, [0, -4]), Z_GUI + 0.05, 0, "l"),
   KC(T_DEZ8, C_CPF, Z_CPF, 0, "io"),                                           // pousa: o carimbo do CPF
   KC(T_SE8 - 0.3, soma(C_CPF, [3, 2]), Z_CPF + 0.05, 0, "l"),
   KC(T_SE8 + 0.15, C_N8, Z_N8, 0, "o"),                                        // quem narra entrega a pergunta
@@ -271,17 +277,21 @@ export const cam3: Key[] = [
 const foco = (tt: number) => (tt >= T_DIVE ? borrao(cam3, D_PORT, T_DIVE, FIM3 - 0.03, 3)(tt) : D_CH);
 
 // ---------- planos ----------
+const LEI_P = ponto([C_FLY[0], C_FLY[1], Z_FLY], D_FLY - 0.2, 0.62, 0.395);
+const voa = (t0: number, d: number) => mvW(d, (tt) => {
+  const q = 1 - outC(lin(tt, t0, t0 + 0.22)), e = Math.pow(lin(tt, T_COINC - 0.05, T_COINC + 0.25), 2);
+  return { dx: q * 160 + e * 260, dy: q * 60 - e * 80, rot: -3 + q * 14 + e * 12, o: 1 - e };
+});
 const T_AB = T_B, T_BC = T_C;
 const sA: Shot = {
-  a: A3, b: T_AB, fade: 0, hits: [T_CORTE, T_VELHO], focus: foco, cam: cam3,
+  a: A3, b: T_AB, fade: 0, hits: [T_CORTE, T_COINC], focus: foco, cam: cam3,
   atmos: { poeira: 16, seed: 41, de: A3 },
   layers: [FONT, ...fundo(REP, T_DIVE),
     Hw(<Placa txt="PISTA 3" t0={A3 + 0.03} sai={T_LINHA - 0.35} />, PLACA3, 26, pw(REP, 269, 26), pw(REP, 192, 26), 420, 300, { from: A3 + 0.03, to: T_LINHA + 0.1 }),
-    LINHA_A, MUDOU,
+    LINHA_A, SUBIU,
     narrador(A3 + 0.35, T_AB, A3 + 0.35),
-    Hz(<Corrente />, FLY_P, D_FLY, 600, 300, Z_FLY, {
-      from: T_O, to: T_ABAIXO,
-      mv: mvW(D_FLY, (tt) => { const q = 1 - outC(lin(tt, T_O, T_O + 0.22)), e = Math.pow(lin(tt, T_ABAIXO - 0.35, T_ABAIXO), 2); return { dx: q * 160 + e * 200, dy: q * 60 - e * 160, rot: -3 + q * 14 - e * 10, o: 1 - e }; }) }),
+    Hz(<Outubro />, FLY_P, D_FLY, 576, 400, Z_FLY, { from: T_QUATRO2 - 0.15, to: T_COINC + 0.3, mv: voa(T_QUATRO2 - 0.15, D_FLY) }),
+    Hz(<Lei />, LEI_P, D_FLY - 0.2, 520, 210, Z_FLY, { from: T_LEI7 - 0.1, to: T_COINC + 0.3, mv: voa(T_LEI7 - 0.1, D_FLY - 0.2) }),
     gente([[0, "g-comemora"]], MAN.px, MAN.py, MAN.ph, { from: T_ABAIXO - 0.1, to: T_AB, anda: andaMan, life: 0,
       mv: mvW(D_CH, (tt) => ({ dx: -(DIM["g-comemora"].head![0] - 0.5) * pw(REP, MAN.ph, D_CH) * asp("g-comemora") + andaMan(tt), dy: passo(T_ABAIXO - 0.1, MAN_FIM)(tt) })) }),
   ],
@@ -307,11 +317,10 @@ const sC: Shot = {
     narrador(T_BC, FIM3),
     gente([[0, "g-comemora"], [T_VOCE9 - 0.05, "g-sobra"]], MAN.px, MAN.py, MAN.ph, { from: T_BC, anda: (tt) => pw(REP, 230, D_CH) * outC(lin(tt, T_RECEBE - 0.2, T_RECEBE + 0.9)) }),
     gente([[0, "f-carimba"]], FUN.px, FUN.py, FUN.ph, {}),
-    ...GUI.map(guiche).map((L) => ({ ...L, to: T_IMP2 })), { ...DEZ, to: T_IMP2 },
     Hz(<Etiqueta />, ponto([C_M9[0], C_M9[1], Z_M9], 12.5, 0.72, 0.5), 12.5, 300, 260, Z_M9, { from: T_VOCE9 + 0.2, to: T_RECEBE + 0.2,
       mv: mvW(12.5, (tt) => ({ o: clamp(lin(tt, T_VOCE9 + 0.2, T_VOCE9 + 0.4)) * (1 - lin(tt, T_RECEBE - 0.1, T_RECEBE + 0.2)) })) }),
-    STAMPL("VOCÊ OU SEU CLIENTE", ...ponto([C_M9[0], C_M9[1], Z_M9], 10.5, 0.5, 0.25), 10.5, ((10.5 - Z_M9) * 900) / F, F_SUBIR, -8, { to: T_RECEBE + 0.3, mv: (tt) => ({ o: 1 - lin(tt, T_RECEBE, T_RECEBE + 0.3) }) }, 0.16),
-    Hw(<Placa txt="GOVERNO FEDERAL" sub="recebe:" t0={T_RECEBE} sai={T_IMP1 - 0.1} fs={64} />, Wc(REP, 800, 380, 17), 17, pw(REP, 269, 17), pw(REP, 192, 17), 420, 300, { from: T_RECEBE, to: T_IMP1 + 0.3 }),
+    STAMPL("VOCÊ OU SEU CLIENTE", ...ponto([C_M9[0], C_M9[1], Z_M9], 10.5, 0.5, 0.33), 10.5, ((10.5 - Z_M9) * 760) / F, F_SUBIR, -7, { to: T_RECEBE + 0.3, mv: (tt) => ({ o: 1 - lin(tt, T_RECEBE, T_RECEBE + 0.3) }) }, 0.15),
+    Hw(<Placa txt="GOVERNO FEDERAL" sub="recebe:" t0={T_RECEBE} sai={T_IMP1 - 0.1} fs={64} />, Wc(REP, 700, 380, 17), 17, pw(REP, 269, 17), pw(REP, 192, 17), 420, 300, { from: T_RECEBE, to: T_IMP1 + 0.3 }),
     H((w, h) => <Vidro w={w} h={h} />, PORT_C[0], PORT_C[1], D_PORT + 0.01, pw(REP, 264, D_PORT + 0.01), pw(REP, 254, D_PORT + 0.01), { from: T_APAGA }),
     ...duas(janelaL(ESC, [], PORT_C[0], PORT_C[1], D_PORT, PORT_HP, 9 / 16, { moldura: "nenhuma", from: T_APAGA,
       mv: (tt) => ({ o: clamp(lin(tt, T_APAGA + 0.1, T_APAGA + 0.45)) }) }), T_DIVE),

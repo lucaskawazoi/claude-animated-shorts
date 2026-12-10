@@ -1,38 +1,44 @@
 import { t, fim, SEC } from "./pix-base";
-// Capítulo 1 do «Pix no CPF» (Quem Paga?, em pé, 0 → 20,09 s): do celular à briga e de volta ao celular.
-// S1 · salão (0 → 6,55): o celular enorme no balcão, «Pix recebido · R$ 150,00» já entrando no quadro 0, a câmera avançando
-//      e girando; sobe para a placa do salão («“Não existe tributação de PIX”»); desce para a manicure com o celular;
-//      avança no aviso e o carimbo «10,5%?» bate em «dez» (ela troca seco para o susto); o calendário vira «JAN 2027» em
-//      «janeiro»; chicote com borrão para a porta, e o batente verde cruza a lente.
-// S2 · rua (6,55 → 18,52), em dois planos colados (o limite de camadas): o batente sai da lente, a etiqueta da banca gira
-//      para «R$ ?.???» em «mudou», os dois times chegam pelos lados, a avó grita (impacto em «taxar»), chicote com borrão
-//      em «Do outro», o rapaz do moletom grita (impacto em «fake»), todos congelam de boca aberta e quem narra sobe pelo
-//      meio com a caneta no alto.
-// S4 · salão de novo (18,52 → 20,09): chicote de volta pela porta até o celular do quadro 0; em «ler» o aviso cresce e vira a
-//      tela inteira, que é a janela para «o Pix por dentro» (cen-dentro-do-pix, ninguém dentro); a câmera mergulha até a
-//      largura da tela encher o quadro (a tela é mais estreita que 9:16), exatamente o 1º quadro do capítulo 2.
-// Impactos: «dez», «taxar», «fake». O plano pedia o 1º «Pix!» (13,73) em vez de «taxar», mas ele fica a 1,7 s de «fake»
-// e a regra é nunca dois impactos a menos de 2 s: «taxar» fica a 2,16 s.
+// Capítulo 1 do «Pix no CPF» (Quem Paga?, em pé, 0 → ≈21,7 s na voz v5.3): do celular à briga e de volta ao celular.
+// S1 · salão (0 → fim de «cento»): o celular enorme no balcão, «Pix recebido · R$ 150,00» já entrando no quadro 0; sobe
+//      para a placa do salão («“Não existe tributação de PIX”») em «não ia taxar o Pix. E não vai»; o calendário vira
+//      «JAN 2027» em «janeiro»; desce para a manicure com o celular em «o seu trabalho»; avança no aviso e o carimbo «10,5%?»
+//      bate em «dez» (ela troca seco para o susto); chicote com borrão para a porta, e o batente verde cruza a lente.
+// S2 · rua (→ «Os dois caíram no papo»), em dois planos colados (o limite de camadas): o batente sai da lente direto na
+//      etiqueta da banca, que gira para «R$ ?.???» em «mudou»; recua para a banca e o entregador em «decide se você paga»;
+//      a placa «IMPOSTO / É ROUBO» cai em «Imposto» e trava em «roubo»; os times chegam em «A novidade é o disfarce»; a avó grita (impacto em
+//      «taxar»), chicote com borrão em «A outra», o rapaz do moletom grita (impacto em «fake»), todos congelam de boca
+//      aberta e quem narra sobe pelo meio com a caneta no alto, apontando em «caíram».
+// S4 · salão de novo (→ fim de «lei» + 0,11): chicote de volta pela porta até o celular do quadro 0; em «ler» o aviso cresce e
+//      vira a tela inteira, que é a janela para «o Pix por dentro» (cen-dentro-do-pix, ninguém dentro); a câmera mergulha até
+//      a largura da tela encher o quadro (a tela é mais estreita que 9:16), exatamente o 1º quadro do capítulo 2.
+// Impactos: «dez», «roubo», «taxar», «fake» (nunca dois a menos de 2 s: 5,0 · 4,2 · 3,1 s entre eles).
 import React from "react";
 import { Img, staticFile } from "remotion";
 import { FRAME, camAt, naTela } from "./motor";
 import type { Key, Layer, Mv, Shot } from "./motor";
 import { BG, F, K, clamp, outC, mergulho } from "./kit";
 import { cena, fatias, Pf, H, useNow, lin, pt, Wc, pxc, DIM } from "./camadas";
+import { ponto, Hz, Placa as Pendurada } from "./pix-pecas";
 import type { Cena, V2 } from "./camadas";
 
 // =====================================================================================================================
 // tempos (todos da narração; só o fim do capítulo é fixo)
 // =====================================================================================================================
-const T_NAO = t("p1", "não"), T_TAXA = t("p1", "taxa"), T_SEU = t("p1", "seu"), T_PODE = t("p1", "pode");
+// voz v5.3 (10/12): «O governo jurou que não ia taxar o Pix. E não vai. Em janeiro ele taxa o seu trabalho: dez e meio por
+// cento.» · «Um número que mudou em outubro decide se você paga. Imposto é roubo, a gente já sabe. A novidade é o disfarce.»
+// · «Metade grita: vão taxar o Pix! A outra repete o governo: é fake, …» · «Os dois caíram no papo. Eu fui ler a lei.»
+const T_NAO = t("p1", "não"), T_TAXA = t("p1", "taxar"), T_VAIF = fim("p1", "vai"), T_TAXA2 = t("p1", "taxa"), T_SEU = t("p1", "seu");
 const T_DEZ = t("p1", "dez"), T_JAN = t("p1", "janeiro"), T_TODO = SEC.p2.start;
-const T_NUM = t("p2", "número"), T_MUDOU = t("p2", "mudou"), T_QUASE = t("p2", "quase"), T_AVISOU = t("p2", "avisou");
+const T_NUM = t("p2", "número"), T_MUDOU = t("p2", "mudou"), T_OUTF = fim("p2", "outubro"), T_DECIDE = t("p2", "decide");
+const T_IMP2 = t("p2", "Imposto"), T_ROUBO = t("p2", "roubo"), T_QUASE = t("p2", "novidade"), T_AVISOU = t("p2", "disfarce");
 const T_LADO = SEC.p3.start, T_VAO = t("p3", "vão"), T_TAXAR = t("p3", "taxar"), T_PIX1F = fim("p3", "Pix");
-const T_DO = t("p3", "Do"), T_E = t("p3", "é"), T_FAKE = t("p3", "fake"), T_IMPOSTO = t("p3", "imposto"), T_FIM3 = SEC.p3.end;
-const T_QUEM = SEC.p4.start, T_CERTO = t("p4", "certo"), T_CERTOF = fim("p4", "certo"), T_LER = t("p4", "ler");
-const FIM1 = 20.09;
-// cortes: o batente cobre o quadro no instante do corte (chicote para a rua e de volta); o limite S2a/S2b é invisível
-const T_S12 = T_TODO + 0.2, T_S2B = T_LADO - 0.05, T_S24 = T_CERTOF + 0.18;
+const T_DO = t("p3", "outra"), T_E = t("p3", "é"), T_FAKE = t("p3", "fake"), T_IMPOSTO = t("p3", "imposto"), T_FIM3 = SEC.p3.end;
+const T_QUEM = SEC.p4.start, T_CERTO = t("p4", "caíram"), T_CERTOF = fim("p4", "papo"), T_LER = t("p4", "ler");
+const FIM1 = SEC.p4.end + 0.11;
+// cortes: o batente cobre o quadro no instante do corte (chicote para a rua e de volta); o limite S2a/S2b é invisível.
+// A rua entra logo depois de «cento»: «Um número» abre o parágrafo 2 e a etiqueta precisa estar no quadro em «mudou»
+const T_S12 = SEC.p1.end + 0.06, T_S2B = T_LADO - 0.05, T_S24 = T_CERTOF + 0.18;
 
 // =====================================================================================================================
 // cenários: inteiros enquanto as fatias não chegam (ds vazio); com fatias, ds = 4º número de cada faixa do <cen>-prof.json
@@ -327,17 +333,17 @@ const calendario = (keys: Key[]) => comVis(keys, (vis) => H((w, h) => <Calendari
 
 const camS1: Key[] = [
   K(-0.15, [-60, 10], 0.05, -4), K(0.95, [-75, -55], 0.85, 0, "o"),
-  K(T_NAO + 0.6, [44, -560], 3.4, 1, "io"), K(T_SEU, [60, -575], 3.95, -0.5, "l"),                   // sobe para a placa
-  K(T_SEU + 0.5, [10, 20], 0.15, -1.5, "io"), K(T_PODE, [20, 10], 0.3, 0, "l"),                // desce: manicure e celular
-  K(T_DEZ - 0.05, [-80, -92], 1.45, 0.5, "o"), K(T_DEZ + 0.5, [-76, -94], 1.55, 0, "l"),      // avança no aviso: carimbo
-  K(T_DEZ + 0.85, [0, -40], 0.7, 1.5, "o"), K(T_JAN - 0.05, [20, -60], 0.8, 0, "l"),           // o susto dela com o celular
-  K(T_JAN + 0.3, [262, -380], 1.6, 0, "o"), K(T_TODO - 0.05, [266, -390], 1.75, -0.5, "l"),    // o calendário
+  K(T_NAO + 0.6, [44, -560], 3.4, 1, "io"), K(T_VAIF + 0.15, [60, -575], 3.95, -0.5, "l"),         // sobe para a placa
+  K(T_JAN + 0.1, [262, -380], 1.6, 0, "io"), K(T_TAXA2, [266, -390], 1.75, -0.5, "l"),          // o calendário vira em «janeiro»
+  K(T_SEU + 0.3, [10, 20], 0.15, -1.5, "io"),                                                  // desce: manicure e celular
+  K(T_DEZ - 0.05, [-80, -92], 1.45, 0.5, "io"), K(T_DEZ + 0.5, [-76, -94], 1.55, 0, "l"),     // avança no aviso: carimbo
+  K(T_DEZ + 0.85, [0, -40], 0.7, 1.5, "o"), K(T_S12 - 0.3, [20, -60], 0.8, 0, "l"),            // o susto dela com o celular
   K(T_S12 + 0.02, [340, -360], 2.3, 6, "i"),                                                   // chicote para a porta
 ];
 const s1: Shot = { a: 0, b: T_S12, hits: [T_DEZ], tone: "url(#chS1)", cam: camS1,
-  focus: (tt) => (tt < T_NAO ? 7.5 : tt < T_NAO + 0.5 ? 7.5 + 2.5 * lin(tt, T_NAO, T_NAO + 0.5) : tt < T_SEU ? 10 : tt < T_JAN ? 7.5 : 9.5),
+  focus: (tt) => (tt < T_NAO ? 7.5 : tt < T_NAO + 0.5 ? 7.5 + 2.5 * lin(tt, T_NAO, T_NAO + 0.5) : tt < T_SEU ? 10 : 7.5),
   atmos: { poeira: 22, seed: 3, raios: { x: 0.88, ang: 22, forca: 0.45 } },
-  layers: [filtroL("chS1", camS1, (tt) => sino(tt, T_TODO - 0.05, T_S12, T_S12 + 1, 48)),
+  layers: [filtroL("chS1", camS1, (tt) => sino(tt, T_S12 - 0.3, T_S12, T_S12 + 1, 48)),
     ...fundo(SAL),
     guarda(H((w, h) => <Citacao w={w} h={h} de={T_TAXA} />, CIT[0], CIT[1], 9.98, CIT[2], CIT[3], { from: T_TAXA }), camS1),
     calendario(camS1),
@@ -385,23 +391,31 @@ const ruaGente = (keys: Key[]): Layer[] => [
 const etiqueta = (keys: Key[]) => comVis(keys, (vis) => H((w, h) => <Etiqueta w={w} h={h} gira={T_MUDOU} vis={vis([0.06, 0.06, 0.94, 0.56])} />, ETQ[0], ETQ[1], ETQ_D, ETQ[2], ETQ[3],
   { to: T_QUASE + 0.4, mv: (tt) => ({ o: 1 - lin(tt, T_QUASE + 0.05, T_QUASE + 0.35) }) }));
 
+// «Imposto é roubo»: a placa cai na frente da rua, com a câmera parada na banca e no entregador
+const C_RUA: [number, number, number] = [66, 42, 1.8], D_ROUBO = 3.3; // na frente de todos (o entregador pisa antes de d 6)
 const camS2a: Key[] = [
-  K(T_S12 - 0.05, [-300, 60], 1.3, -5), K(T_S12 + 0.55, [-10, 70], 1.25, 0, "o"), K(T_NUM - 1.0, [70, 40], 1.7, 0.8, "l"),   // a banca e o entregador
-  K(T_NUM, [ETQ[0] + 100, ETQ[1] + 20], 4.0, -1, "o"), K(T_MUDOU + 0.85, [ETQ[0] + 108, ETQ[1] + 24], 4.3, 0.5, "l"),   // a etiqueta
+  K(T_S12 - 0.05, [-300, 60], 1.3, -5), K(T_S12 + 0.5, [ETQ[0] + 100, ETQ[1] + 20], 4.0, -1, "o"),            // chicote direto na etiqueta
+  K(T_OUTF + 0.1, [ETQ[0] + 108, ETQ[1] + 24], 4.3, 0.5, "l"),                                                  // ela gira em «mudou»
+  K(T_DECIDE + 0.45, [70, 40], 1.7, 0.8, "io"), K(T_ROUBO - 0.05, [C_RUA[0], C_RUA[1]], C_RUA[2], 0, "l"),        // a banca e o entregador
+  K(T_ROUBO + 0.25, [70, 30], 2.0, -1.5, "o"), K(T_QUASE, [72, 28], 2.05, 0, "l"),                              // a placa
   K(T_QUASE + 0.45, [-10, 150], 0.35, 0, "o"), K(T_S2B, [-60, 130], 0.55, -0.5, "l"),                            // os times chegam
 ];
+// a placa cai do alto em «Imposto», balança e trava em «roubo» (impacto); sobe de volta quando os times chegam
+const ROUBO = Hz(<Pendurada sub="IMPOSTO" txt="É ROUBO" t0={T_IMP2 - 0.05} sai={T_QUASE} fs={120} />, ponto(C_RUA, D_ROUBO, 0.5, 0.2), D_ROUBO, 420, 300, C_RUA[2],
+  { from: T_IMP2 - 0.05, to: T_QUASE + 0.35 });
 const camS2b: Key[] = [
   K(T_S2B, [-60, 130], 0.55, -0.5), K(T_LADO + 0.5, [-190, 150], 1.6, -1, "o"),                                  // «De um lado»
   K(T_VAO + 0.12, [fAvo[0] + 10, fAvo[1] - 65], 3.2, 0, "o"), K(T_DO - 0.06, [fAvo[0] + 15, fAvo[1] - 75], 3.35, 1, "l"),   // a avó
-  K(T_DO + 0.22, [pMol[0] - 120, 110], 2.4, 3, "io"), K(T_DO + 0.42, [pMol[0] - 90, 95], 2.0, 0, "o"),          // chicote: «Do outro»
+  K(T_DO + 0.22, [pMol[0] - 120, 110], 2.4, 3, "io"), K(T_DO + 0.42, [pMol[0] - 90, 95], 2.0, 0, "o"),          // chicote: «A outra»
+  K(T_E - 0.15, [pMol[0] - 86, 92], 2.1, 0, "l"),                                                                // «repete o governo»: segura
   K(T_FAKE + 0.2, [fMol[0] - 16, fMol[1] - 28], 3.2, 0, "o"), K(T_IMPOSTO, [fMol[0] - 10, fMol[1] - 36], 3.35, -1, "l"),     // o moletom
   K(T_FIM3 - 0.2, [pMol[0] - 60, 60], 2.6, 0, "io"),
   K(T_QUEM + 0.12, [0, 170], 0.3, 0, "o"), K(T_CERTOF, [0, 160], 0.45, 0, "l"),                                  // «Quem tá certo?»
   K(T_S24 + 0.02, [-260, 140], 1.1, -6, "i"),                                                                    // chicote de volta
 ];
 const ATM_RUA = { poeira: 10, seed: 5, raios: { x: 0.82, ang: 26, forca: 0.35 } };
-const s2a: Shot = { a: T_S12, b: T_S2B, fade: 0, tone: "url(#chS2a)", cam: camS2a, focus: 10, atmos: ATM_RUA,
-  layers: [filtroL("chS2a", camS2a, (tt) => sino(tt, T_S12 - 1, T_S12, T_S12 + 0.32, 48)), ...fundo(RUA), etiqueta(camS2a), ...ruaGente(camS2a),
+const s2a: Shot = { a: T_S12, b: T_S2B, fade: 0, hits: [T_ROUBO], tone: "url(#chS2a)", cam: camS2a, focus: 10, atmos: ATM_RUA,
+  layers: [filtroL("chS2a", camS2a, (tt) => sino(tt, T_S12 - 1, T_S12, T_S12 + 0.32, 48)), ...fundo(RUA), etiqueta(camS2a), ...ruaGente(camS2a), ROUBO,
     batente(camS2a, T_S12 - 0.14, T_S12 + 0.14, -1)] };
 const s2b: Shot = { a: T_S2B, b: T_S24, fade: 0, hits: [T_TAXAR, T_FAKE], tone: "url(#chS2b)", cam: camS2b, focus: 10, atmos: ATM_RUA,
   layers: [filtroL("chS2b", camS2b, (tt) => sino(tt, T_DO - 0.06, T_DO + 0.12, T_DO + 0.4, 40) + sino(tt, T_CERTOF, T_S24, T_S24 + 1, 48)),
@@ -410,7 +424,7 @@ const s2b: Shot = { a: T_S2B, b: T_S24, fade: 0, hits: [T_TAXAR, T_FAKE], tone: 
     batente(camS2b, T_S24 - 0.14, T_S24 + 0.14, 1)] };
 
 // =====================================================================================================================
-// S4 · salão de novo (T_S24 → 20,09): o celular do quadro 0 e o mergulho na tela
+// S4 · salão de novo (T_S24 → FIM1): o celular do quadro 0 e o mergulho na tela
 // =====================================================================================================================
 // a tela tem a largura do quadro no fim: zFim = PD·(1 − largura da tela em z = 0 / 1080); o mergulho acaba 1 quadro antes do
 // corte (o quadro 602, 20,067 s, já é a tela inteira)
