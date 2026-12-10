@@ -6,7 +6,7 @@
 //   render na placa (19h–10h, fila de 3 vagas): bash edt-render.sh ecr2 EdtEcr2Filme 0-<último> out/ecr2/filme.mp4 (ENTRY abaixo)
 import "./medidas";
 import React from "react";
-import { AbsoluteFill, Composition, registerRoot } from "remotion";
+import { AbsoluteFill, Composition, registerRoot, useCurrentFrame } from "remotion";
 import { Caption, Film, FPS, setFrame } from "../../ponzi/motor";
 import { Evidencias } from "../evidencias";
 import type { Card } from "../evidencias";
@@ -33,7 +33,8 @@ const Filme: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
     <Film shots={SHOTS} />
     <Evidencias cards={CARDS} />
-    <Caption W={W as Word[]} top={() => 860} />
+    {/* a legenda segura a palavra 0,5 s depois do fim; a última («aquí») não invade a tela final */}
+    {useCurrentFrame() / FPS < FIM_VOZ + 0.05 && <Caption W={W as Word[]} top={() => 860} />}
   </AbsoluteFill>
 );
 registerRoot(() => (

@@ -78,21 +78,21 @@ const KQ = (t: number, q: Q, e?: Key[5], r = 0): Key => K(t, q.c, q.z, r, e);
 const pousa = (t0: number, t1: number, q: Q, e: Key[5] = "io", q2?: Q, r = 0): Key[] => [KQ(t0, q, e, r), KQ(t1, q2 ?? q, "l", r)];
 
 // enquadramentos (pintura: mesa de 1536 × 1024; a borda de trás da mesa fica em y ≈ 545; o delegado tem a cabeça em y ≈ 165)
-const Q_BOP_MEIO = cq(800, 450, DD, 1080), Q_BOP_LINHA = cq(693, 623, DD, 560), Q_36 = cq(790, 400, DD, 1060), Q_5 = cq(650, 300, DG, 620);
+const Q_BOP_MEIO = cq(800, 450, DD, 1080), Q_BOP_LINHA = cq(693, 623, DD, 560), Q_36 = cq(790, 400, DD, 1060), Q_5 = cq(590, 280, DG, 640);
 const Q_BOP_FIM = cq(720, 636, DD, 560), Q_PRESUMED = cq(682, 643, DD, 460);
-const Q_GANG = cq(780, 470, DD, 1050), Q_GANG_IMP = cq(780, 490, DD, 800), Q_GANG_PAP = cq(800, 470, DD, 1150), Q_GANG_LADO = cq(780, 455, DD, 960);
-const Q_BULTO = cq(590, 500, DD, 560), Q_CONTRALUZ = cq(1000, 330, DM, 760), Q_NIVEL = cq(800, 470, DD, 1050);
-const Q_CAIXA = cq(470, 430, DD, 1000), Q_NARA = cq(660, 500, DD, 620), Q_MUERTE = cq(620, 452, DD, 520), Q_TRANSF = cq(560, 598, DD, 460);
+const Q_GANG = cq(780, 470, DD, 1050), Q_GANG_IMP = cq(780, 450, DD, 1000), Q_GANG_PAP = cq(800, 470, DD, 1150), Q_GANG_LADO = cq(780, 455, DD, 960);
+const Q_BULTO = cq(600, 560, DD, 760), Q_CONTRALUZ = cq(1000, 330, DM, 760), Q_NIVEL = cq(800, 470, DD, 1050);
+const Q_CAIXA = cq(470, 430, DD, 1000), Q_NARA = cq(660, 520, DD, 700), Q_MUERTE = cq(620, 452, DD, 520), Q_TRANSF = cq(560, 598, DD, 460);
 const Q_REMARKS = cq(600, 662, DD, 440);
 const Q_DUAS = cq(900, 480, DD, 1150), Q_BUSCA = cq(980, 600, DD, 560), Q_DESDE = cq(960, 585, DD, 480), Q_PELO = cq(1190, 640, DD, 500);
-const Q_SENALA = cq(1000, 420, DD, 1150), Q_REGUA = cq(740, 300, DG, 820), Q_DOB = cq(900, 480, DD, 1100), Q_CIEN = cq(930, 275, DG, 560), Q_AHI = cq(1110, 570, DD, 640);
+const Q_SENALA = cq(1000, 420, DD, 1150), Q_REGUA = cq(740, 260, DG, 820), Q_DOB = cq(900, 455, DD, 1100), Q_CIEN = cq(930, 235, DG, 560), Q_AHI = cq(1110, 570, DD, 640);
 const Q_ABIERTA = cq(1060, 400, DD, 1000), Q_DEMOSTRAR = cq(720, 400, DD, 1000);
 const Q_CARTA = cq(880, 700, DD, 470), Q_CENTRAL = cq(905, 505, DD, 1000), Q_CENTRAL2 = cq(925, 500, DD, 960);
 const Q_CANAS = cq(585, 330, 20, 1050), Q_PASILLO = cq(560, 360, 20, 1120);
 const Q_LUPA = cq(1080, 480, 11, 1100), Q_OFRECE = naTela(1170, 330, DM, 1500, 420, 4.4), Q_OFRECE2 = naTela(1170, 330, DM, 1500, 400, 5.0);
 const Q_LUSTIG = cq(420, 410, 8.6, 980), Q_TORRE = cq(590, 370, 8.6, 820), Q_DOS = cq(600, 300, 8.6, 960);
 // tela final: a ficha de Lustig e a foto à esquerda, a metade direita para o YouTube
-const Q_FIM = cq(540, 450, 8.6, 900);
+const Q_FIM = cq(540, 438, 8.6, 900);
 
 const CAM: Key[] = [
   K(A, [0, 0], 0, 0),
@@ -253,6 +253,8 @@ const folha = (f: FolhaP, px: number, py: number, wp: number, extra: Partial<Lay
 const texto = (txt: string, px: number, py: number, d: number, size: number, from: number, style: React.CSSProperties, write = 0, to?: number, extra: Partial<Layer> = {}): Layer => {
   const c = Wp(px, py, d); return { ...T(txt, c[0], c[1], d, size, from, style, write, to), ...extra };
 };
+// some de a a b: o texto sai de cena antes que a câmera, indo embora, o corte na borda (margem x 80–1840, y 60–840)
+const SOME = (a: number, b: number) => (t: number): Mv => ({ o: 1 - lin(t, a, b) });
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 1 · a página do Bureau of Prisons (495,46 → 507,7): «Officially, no one ever succeeded…» e os cinco «missing and presumed
@@ -296,8 +298,8 @@ const Gente36: React.FC<{ w: number; h: number }> = ({ w, h }) => {
     </svg>
   );
 };
-const gente36: Layer = papel((w, h) => <Gente36 w={w} h={h} />, 680, 290, DG, 420, 150, { from: 498.8, to: 502.7 });
-const desaparecidos: Layer = texto("«DESAPARECIDOS, PRESUNTAMENTE AHOGADOS»", 720, 700, DD - 0.2, 15.5, 504.1, { ...LABEL, color: "#ffd84a" }, 0, 507.4);
+const gente36: Layer = papel((w, h) => <Gente36 w={w} h={h} />, 600, 260, DG, 420, 150, { from: 498.8, to: 502.7 });
+const desaparecidos: Layer = texto("«DESAPARECIDOS, PRESUNTAMENTE AHOGADOS»", 720, 688, DD - 0.2, 15.5, 504.1, { ...LABEL, color: "#ffd84a" }, 0, 507.4, { mv: SOME(507.05, 507.2) });
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 2 · a gangorra (507,4 → 522,4): «RÉCORD PERFECTO · 0 FUGAS» flutua bamba até a palavra PRESUNTAMENTE entrar por baixo
@@ -379,7 +381,7 @@ const Gotas: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   );
 };
 const gotas: Layer = papel((w, h) => <Gotas w={w} h={h} />, SS[0] - 205, SS[1] + 30, SS_D - 0.03, 200, 200, { from: 517.8, to: 519.6 });
-const interBulto: Layer = texto("?", SS[0] - 70, SS[1] - 110, SS_D - 0.1, 70, 518.33, YELLOW, 0, 521.9);
+const interBulto: Layer = texto("?", SS[0] - 70, SS[1] - 110, SS_D - 0.1, 70, 518.33, YELLOW, 0, 521.9, { mv: (t) => ({ o: t < 520.5 ? 1 - lin(t, 519.3, 519.4) : lin(t, 521.2, 521.3) }) });
 // a carta de 2013 (a mesma do cap. 0): papel pautado, letra de mão em inglês, a foto dos três presa com clipe
 const LINHAS = ["My name is John Anglin.", "I escape from Alcatraz", "in June 1962...", "I'm 83 years old", "and in bad shape.", "I have cancer.", "Yes we all made it", "that night but barely!"];
 const VS = [205, 335, 425, 565, 655, 745, 885, 975];
@@ -443,8 +445,8 @@ const NARA: FolhaP = { img: "c9-nara-1441.jpg", iw: 960, ih: 688, pad: [30, 64, 
 const LEVA = (t: number) => io(lin(t, 574.7, 575.5));
 const nara: Layer = folha(NARA, 660, 520, 400, { from: 523.95, to: 575.55,
   mv: (t) => { const e = outC(lin(t, 523.95, 524.55)); return { ...mvp(-400 * (1 - e), -130 * (1 - e) + 650 * LEVA(t)), rot: -22 * (1 - e) + 1 - 6 * LEVA(t), s: 0.45 + 0.55 * e }; } });
-const muerteNota: Layer = texto("= fecha de muerte: 11 de junio", 720, 449, DD - 0.15, 12.5, 528.3, NOTA, 0.55, 532.2);
-const presuntoSello: Layer = texto("PRESUNTO MUERTO", 700, 697, DD - 0.15, 15, HITS.muerto, SELLO, 0, 563.4);
+const muerteNota: Layer = texto("= fecha de muerte: 11 de junio", 720, 449, DD - 0.15, 15, 528.3, NOTA, 0.55, 532.2, { mv: SOME(529.75, 529.95) });
+const presuntoSello: Layer = texto("PRESUNTO MUERTO", 700, 632, DD - 0.15, 12, HITS.muerto, SELLO, 0, 563.4, { mv: SOME(535.35, 535.5) });
 const USMS: FolhaP = { img: "usms-morris-se-busca.jpg", iw: 1600, ih: 525, pad: [44, 96, 44, 36], aba: "US MARSHALS · EN LÍNEA, 9 DIC 2026", marcas: [
   { t: HITS.busca, dur: 0.35, tipo: "hl", r: [36, 126, 244, 164] },
   { t: 536.55, dur: 0.35, tipo: "circ", r: [36, 172, 104, 202] },
@@ -454,11 +456,11 @@ const USMS: FolhaP = { img: "usms-morris-se-busca.jpg", iw: 1600, ih: 525, pad: 
 const usms: Layer = folha(USMS, 1110, 600, 480, { from: 533.9, to: 575.55,
   mv: (t) => { const e = outC(lin(t, 533.95, 534.45)); return { ...mvp(760 * (1 - e), -60 * (1 - e) + 650 * LEVA(t)), rot: 14 * (1 - e) - 1 + 6 * LEVA(t) }; } });
 // o carimbo no meio vazio da ficha dos Marshals (entre a coluna de «Wanted Since» e a de «Wanted In»)
-const seBusca: Layer = texto("SE BUSCA", 1040, 628, DD - 0.15, 30, HITS.busca, { ...SELLO, transform: "rotate(-5deg)" }, 0, 563.4);
-const desdeNota: Layer = texto("= desde 1962", 985, 590, DD - 0.15, 13, 536.6, NOTA, 0.35, 540.0);
-const peloNota: Layer = texto("= cabello: gris", 1080, 682, DD - 0.15, 13, 538.55, NOTA, 0.4, 563.4);
+const seBusca: Layer = texto("SE BUSCA", 1040, 628, DD - 0.15, 30, HITS.busca, { ...SELLO, transform: "rotate(-5deg)" }, 0, 563.4, { mv: SOME(538.45, 538.65) });
+const desdeNota: Layer = texto("= desde 1962", 985, 590, DD - 0.15, 13, 536.6, NOTA, 0.35, 540.0, { mv: SOME(538.42, 538.6) });
+const peloNota: Layer = texto("= cabello: gris", 1080, 682, DD - 0.15, 13, 538.55, NOTA, 0.4, 563.4, { mv: SOME(539.65, 539.8) });
 // a régua de idade a giz, no ar: 1920 … 1970 ≈ 2015 … 2030 (o corte guarda espaço para 99 e 100); a marca anda e a idade conta
-const REGUA_C: V2 = [740, 300], REGUA_W = 650, REGUA_H = 56;
+const REGUA_C: V2 = [740, 250], REGUA_W = 650, REGUA_H = 56;
 const fr = (y: number) => (y <= 1970 ? 0.04 + ((y - 1920) / 50) * 0.41 : y >= 2015 ? 0.52 + ((y - 2015) / 15) * 0.44 : 0.45 + ((y - 1970) / 45) * 0.07);
 const anoAt = (t: number) => kf(t, [[541.2, 1926.67], [541.7, 1962.45], [541.85, 1962.45], [542.6, 2025.7], [544.95, 2025.7], [545.88, 2026.7]], io)[0];
 const Regua: React.FC<{ w: number; h: number }> = ({ w, h }) => {
@@ -502,17 +504,17 @@ const Regua: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 };
 const regua: Layer = papel((w, h) => <Regua w={w} h={h} />, REGUA_C[0], REGUA_C[1], DG, REGUA_W, REGUA_H, { from: 540.8, to: 547.65 });
 // «Una ficha abierta no prueba que esté vivo. Prueba que nadie ha podido demostrar que murió.»
-const abierta: Layer = texto("● ABIERTA", 1250, 482, DD - 0.2, 34, 549.07, VERDE, 0, 553.6);
-const vivo: Layer = texto("¿VIVO? NO LO PRUEBA", 1100, 400, DG, 40, 550.64, GIZ, 0.4, 553.6);
-const demostrado: Layer = texto("¿MUERTO? NADIE LO DEMOSTRÓ", 690, 285, DG, 40, 552.41, GIZ, 0.55, 553.75);
+const abierta: Layer = texto("● ABIERTA", 1060, 455, DD - 0.2, 30, 549.07, VERDE, 0, 553.6);
+const vivo: Layer = texto("¿VIVO? NO LO PRUEBA", 990, 400, DG, 36, 550.64, GIZ, 0.4, 552.0);
+const demostrado: Layer = texto("¿MUERTO? NADIE LO DEMOSTRÓ", 630, 285, DG, 40, 552.41, GIZ, 0.55, 553.75);
 // a carta, entre as duas fichas (sai antes do quadro central)
 const CARTA_W = 170;
 const carta: Layer = papel((w, h) => <Carta w={w} h={h} marca={553.78} />, 880, 712, DD - 0.08, CARTA_W, cartaH(CARTA_W), { from: 553.3, to: 557.1,
   mv: (t) => { const e = outC(lin(t, 553.35, 553.75)), sai = io(lin(t, 556.65, 557.05)); return { ...mvp(-200 * (1 - e), 320 * (1 - e) + 420 * sai), rot: -18 * (1 - e) + 3 }; } });
-const todosNota: Layer = texto("= «todos lo logramos esa noche»", 880, 838, DD - 0.2, 12, 554.2, { ...NOTA, color: "#ffd84a", WebkitTextStroke: "3px #000", paintOrder: "stroke fill" }, 0.5, 556.75);
+const todosNota: Layer = texto("= «todos lo logramos esa noche»", 1025, 737, DD - 0.2, 12, 554.2, { ...NOTA, color: "#ffd84a", WebkitTextStroke: "3px #000", paintOrder: "stroke fill" }, 0.5, 556.75);
 // o quadro central: «Para un archivo… murió esa noche. Para otro, sigue prófugo.»
-const murio: Layer = texto("MURIÓ ESA NOCHE", 640, 315, DD - 0.3, 58, 558.96, RUBRO, 0, 563.4);
-const profugo: Layer = texto("SIGUE PRÓFUGO", 1130, 440, DD - 0.3, 58, 560.91, YELLOW, 0, 563.4);
+const murio: Layer = texto("MURIÓ ESA NOCHE", 700, 315, DD - 0.3, 52, 558.96, RUBRO, 0, 563.4, { mv: SOME(562.05, 562.2) });
+const profugo: Layer = texto("SIGUE PRÓFUGO", 1130, 440, DD - 0.3, 58, 560.91, YELLOW, 0, 563.4, { mv: SOME(562.05, 562.2) });
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 4 · «Y ya tiene canas» (562 → 566): um velho de costas, grisalho, no fundo do corredor, contra a luz (sem rosto); some atrás
@@ -545,7 +547,7 @@ const pergunta: Layer[] = [
   perg("Si esa carta te llegara a ti…", 560, 300, 64, 571.37, { ...LABEL, color: "#fff" }, 1.1),
   perg("¿ACEPTARÍAS", 560, 450, 128, 572.87, YELLOW),
   perg("EL TRATO?", 560, 590, 128, 573.6, YELLOW),
-  perg("el trato: la cárcel, un año como máximo, y un médico", 560, 725, 46, 573.75, { ...GIZ, WebkitTextStroke: "5px rgba(0,0,0,.65)" }, 0.5),
+  { ...perg("el trato: la cárcel, un año como máximo, y un médico", 600, 725, 40, 573.75, { ...GIZ, WebkitTextStroke: "5px rgba(0,0,0,.65)" }, 0.5), mv: SOME(574.85, 575.05) },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------------

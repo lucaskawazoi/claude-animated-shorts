@@ -605,8 +605,8 @@ const Carta: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 };
 const carta: Layer = H((w, h) => <Carta w={w} h={h} />, CAR[0], CAR[1], CAR_D, pw(CAR_W, CAR_D), pw(CAR_H, CAR_D), { to: 488.2,
   mv: (t) => { const u = io(lin(t, 487.9, 488.18)); return { ...desl(CAR_D, u * pw(900, CAR_D), -u * pw(260, CAR_D)), rot: u * 25 }; } });
-// à esquerda das linhas da TV: no close do impacto a folha começa em x ≈ 500 e o rótulo ocupa x ≈ 110–450 (64 px de letra)
-const trato: Layer = (() => { const p = pg(-239, 932); return T("EL TRATO", p[0], p[1], CAR_D - 0.02, 18, HIT.trato, GOLD, 0, 482.0); })();
+// à esquerda das linhas da TV: no close assentado (481,6) a folha começa em x ≈ 460 e o rótulo ocupa x ≈ 80–420
+const trato: Layer = (() => { const p = pg(-204, 932); return T("EL TRATO", p[0], p[1], CAR_D - 0.02, 15, HIT.trato, GOLD, 0, 482.0); })();
 // o agente do FBI (G) atrás da mesa, com a lupa: entra pela esquerda no «El FBI» e espia a carta por cima da caixa (só os olhos
 // e a lupa); quando a TV cai na mesa ele se levanta (sobe 105 de mundo: o rosto inteiro acima da borda da mesa) e sai quando ela apaga
 const G_D = 13.0, G_HW = tw(G_D, 547);

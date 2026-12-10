@@ -5,10 +5,10 @@ import "./medidas";
 // «luna»), cartão do depoimento do West → mergulho na grade do lado do corredor → West empurra a grade, «CEMENTO», não cede;
 // 21:30 ele mergulha na cama → apagam-se as luzes (corte seco), o guarda passa com a lanterna na cabeça do West, «OK»; 21:37
 // mergulho na grade → Morris faz «shh» e some no escuro; IMPACTO «Ninguno»: o corredor vazio, os olhos do West na grade, o
-// relógio corre → o escuro do fundo → o teto: os três saem do exaustor e correm (cartão da foto do exaustor) → clarão → a
-// margem: descem pelo cano, pulam a cerca, chegam às pedras, enchem a balsa, IMPACTO «agua», a névoa → a cela à 1:45: West
-// empurra e a grade ESTOURA (IMPACTO), «OINK» no travesseiro (cartão do depoimento), ele entra no buraco → o teto: West sozinho
-// (IMPACTO «nadie»), o contorno da balsa que não está mais → volta pelo buraco → a cela → a câmera recua pela porta da cela
+// relógio corre → no escuro do fundo, a janela para o teto → os três saem do exaustor e correm (cartão da foto do exaustor) → clarão → a
+// margem: descem pelo cano, pulam a cerca, chegam às pedras, enchem a balsa, IMPACTO «agua» → fusão para a cela à 1:45: West
+// empurra e a grade ESTOURA (IMPACTO), «OINK» no travesseiro (cartão do depoimento), ele entra no buraco (janela para o teto) → o teto: West sozinho
+// (IMPACTO «nadie»), o contorno da balsa que não está mais → volta pelo exaustor (janela para a cela) → a cela → a câmera recua pela porta da cela
 // (as barras se fecham) e a cela vira o portão do fundo do corredor ao amanhecer (o cap. 6 abre ali, em [0, 0], vazio).
 // Ver ../../../../../videos/ecos-camadas/MONTAGEM.md e ecr2-alcatraz/PLANO.md.
 import React from "react";
@@ -88,8 +88,8 @@ const HITS = { luna: 271.868, ninguno: 289.05, agua: 300.487, rompio: 304.144, n
 // ---------------------------------------------------------------------------------------------------------------------
 // peças
 // ---------------------------------------------------------------------------------------------------------------------
-const Porta: React.FC<{ w: number; h: number; bg: string; filtro?: string; dentro?: React.ReactNode }> = ({ w, h, bg, filtro, dentro }) => (
-  <div style={{ width: w, height: h, position: "relative", overflow: "hidden", filter: filtro }}>
+const Porta: React.FC<{ w: number; h: number; bg: string; filtro?: string; dentro?: React.ReactNode; raio?: number }> = ({ w, h, bg, filtro, dentro, raio }) => (
+  <div style={{ width: w, height: h, position: "relative", overflow: "hidden", filter: filtro, borderRadius: raio ? raio * h : undefined }}>
     <div style={{ position: "absolute", left: 0, top: 0, width: 1536, height: 1024, transform: `scale(${h / 1024})`, transformOrigin: "0 0" }}>
       <Img src={staticFile(`${DIR}${bg}.jpg`)} maxRetries={10} style={{ position: "absolute", left: 0, top: 0, width: 1536, height: 1024 }} />
       {dentro}
@@ -128,7 +128,6 @@ const Hueco: React.FC<{ w: number; h: number }> = ({ w, h }) => (
 const HUECO_D = 39.88;
 const hueco = (extra: Partial<Layer> = {}): Layer => caixa((w, h) => <Hueco w={w} h={h} />, 740, 554, HUECO_D, REJ_W, REJ_H, extra);
 const huecoDentro = <div style={{ position: "absolute", left: 740 - REJ_W / 2, top: 554 - REJ_H / 2 }}><Hueco w={REJ_W} h={REJ_H} /></div>;
-const HUECO_HP = 55; // o miolo preto do buraco enche o quadro inteiro (cantos incluídos) quando a câmera chega
 
 // cela do West (cen-cela-1962, sem espelhar): catre à esquerda, grade no meio da parede do fundo; a fatia da frente (os
 // batentes da porta) a 14,7 como no cap. 0
@@ -221,37 +220,16 @@ const Tela: React.FC<{ w: number; h: number; cor: string; o: (t: number) => numb
   const a = o(useNow());
   return a <= 0.001 ? null : <div style={{ width: w, height: h, background: cor, opacity: Math.min(1, a) }} />;
 };
-// névoa que enche a tela (o do cap. 0): k = 0 → nada, k = 1 → opaca
-const Nevoa: React.FC<{ w: number; h: number; k: (t: number) => number; filtro?: string }> = ({ w, h, k, filtro }) => {
-  const NOW = useNow(), a = k(NOW);
-  if (a <= 0.001) return null;
-  return (
-    <div style={{ width: w, height: h, position: "relative", overflow: "hidden", filter: filtro }}>
-      <div style={{ position: "absolute", inset: 0, background: "rgb(150,162,176)", opacity: clamp((a - 0.45) / 0.55) }} />
-      {Array.from({ length: 10 }, (_, i) => {
-        const r = w * (0.2 + 0.14 * r01(i, 3)) * (0.6 + 0.8 * a);
-        const cx = w * (-0.2 + 1.4 * r01(i, 1)) + Math.sin(NOW * 0.5 + i) * w * 0.05, cy = h * (0.1 + 0.8 * r01(i, 2)) - NOW * h * 0.01;
-        return <div key={i} style={{ position: "absolute", left: cx - r, top: cy - r, width: 2 * r, height: 2 * r, borderRadius: "50%", opacity: clamp(a * 1.5),
-          background: "radial-gradient(circle, rgba(190,200,212,.95) 0, rgba(160,172,186,.75) 40%, rgba(150,162,176,0) 70%)", filter: `blur(${w * 0.012}px)` }} />;
-      })}
-    </div>
-  );
-};
-// borrifo de onda (o do cap. 0)
-const Borrifo: React.FC<{ w: number; h: number; t0: number }> = ({ w, h, t0 }) => {
-  const NOW = useNow(), p = NOW - t0, o = clamp(p / 0.08) * (1 - lin(NOW, t0 + 0.22, t0 + 0.55));
-  if (o <= 0) return null;
-  return (
-    <div style={{ width: w, height: h, position: "relative", opacity: o }}>
-      {Array.from({ length: 9 }, (_, i) => {
-        const r = h * (0.25 + 0.2 * r01(i, 8)) * (0.7 + 1.2 * clamp(p / 0.4));
-        return <div key={i} style={{ position: "absolute", left: w * (0.05 + 0.9 * r01(i, 9)) - r, top: h * (0.75 - 0.5 * r01(i, 10)) - r - p * h * 0.4 * r01(i, 11),
-          width: 2 * r, height: 2 * r, borderRadius: "50%", background: "radial-gradient(circle, rgba(230,240,250,.95), rgba(200,215,232,.6) 45%, rgba(200,215,232,0) 70%)",
-          filter: `blur(${h * 0.03}px)` }} />;
-      })}
-    </div>
-  );
-};
+// passagem de um lugar para o outro sem tela vazia: no fundo do escuro para onde a câmera mergulha há uma janela de cantos
+// redondos com o primeiro quadro do plano seguinte (a pintura em [0, 0]); ela enche o quadro no corte
+const janela = (bg: string, alvo: V2, d: number, hp: number, o: (t: number) => number, filtro?: string, dentro?: React.ReactNode): Layer =>
+  portalL((w, h) => <Porta w={w} h={h} bg={bg} filtro={filtro} dentro={dentro} raio={0.25} />, alvo[0], alvo[1], d, hp, { mv: (t) => ({ o: o(t) }) });
+// a janela vai mais clara (dentro do escuro ela tem de se ler) e o plano seguinte começa com o mesmo brilho por uma camada
+// preta que se abre em 0,35 s; k = 1 − brilho da janela depois do tom do plano (corte seco, sem fusão: a fusão mostrava a
+// janela ainda menor que o quadro por cima do plano novo, imagem dupla)
+const CLARA1 = "brightness(1.3) saturate(1.4)", K1 = 1 - 0.66 * 1.3; // dentro do NOCHE1
+const CLARA2 = "brightness(1.6) saturate(1.6)", K2 = 1 - 0.46 * 1.6; // dentro do NOCHE2
+const abre = (cam: Key[], a: number, k: number): Layer => hud(cam, 5.8, (w, h) => <Tela w={w} h={h} cor="#000" o={(t) => k * (1 - lin(t, a, a + 0.35))} />, { to: a + 0.36 });
 
 // ---------------------------------------------------------------------------------------------------------------------
 // A · a cela, 21h22 (A5 → C1). Abre vazia e parada, já no tom de noite (o cap. 4 mergulha nesta pintura pelo espelho do
@@ -262,8 +240,8 @@ const V1: V2 = Wp(860, 470, W_D), V1c: V2 = Wp(845, 520, W_D);
 const CAM1: Key[] = [
   K(A5, [0, 0], 0), K(264.1, [0, 0], 0, 0, "l"),
   K(265.6, V1, 6, 0, "io"), K(266.4, [V1[0] + 15, V1[1] + 10], 6.4, 0, "l"),
-  K(267.3, V1c, 11.5, 0, "io"), K(268.45, [V1c[0] + 5, V1c[1]], 11.9, 0, "l"),
-  ...mergulho(268.45, C1, [V1c[0] + 5, V1c[1]], 11.9, VENT, VENT_D, VENT_HP).slice(1),
+  K(267.3, V1c, 11.5, 0, "io"), K(268.7, [V1c[0] + 5, V1c[1]], 11.9, 0, "l"),
+  ...mergulho(268.7, C1, [V1c[0] + 5, V1c[1]], 11.9, VENT, VENT_D, VENT_HP).slice(1),
 ];
 const TOCS = [268.36, 268.55, 268.74];
 const westS1: Layer = fig("c5-allen-espera", W_ESP[0], W_ESP[1], W_D, W_HP, { flip: true, life: 0.5, from: 264.15, swap: [[268.3, "c5-allen-escucha.png"]],
@@ -276,9 +254,10 @@ const s1Layers: Layer[] = [FONTES, ...cela(true),
   T("11 DE JUNIO DE 1962", Wp(768, 285, 39.6)[0], Wp(768, 285, 39.6)[1], 39.6, 46, 263.95, SIGN, 0.45, 266.3),
   reloj(RELOJ_CELA[0], RELOJ_CELA[1], RELOJ_CELA[2], () => 21 * 60 + 22, 266.35),
   westS1,
-  textoTela("TOC TOC", CAM1, 268.4, [620, 400], 16, 84, 268.36, YELLOW, 0, 268.7),
-  portalL((w, h) => <Porta w={w} h={h} bg="cen-pasillo-tubos" dentro={corredorClarence} />, VENT[0], VENT[1], VENT_D, VENT_HP),
-  rejilla((t) => ({ s: 1 + 0.04 * golpes(t, TOCS), o: 1 - lin(t, 268.8, 269.0) })),
+  textoTela("TOC TOC", CAM1, 268.4, [620, 400], 30, 84, 268.36, YELLOW, 0, 268.85),
+  // a grade de papelão e o portal entram depois da costura (no espelho do cap. 4 só há a grade pintada)
+  portalL((w, h) => <Porta w={w} h={h} bg="cen-pasillo-tubos" dentro={corredorClarence} />, VENT[0], VENT[1], VENT_D, VENT_HP, { mv: (t) => ({ o: lin(t, 268.5, 268.7) }) }),
+  rejilla((t) => ({ s: 1 + 0.04 * golpes(t, TOCS), o: lin(t, 264.0, 264.6) * (1 - lin(t, 268.8, 269.0)) })),
 ];
 const sCela21: Shot = { a: A5, b: C1, fade: 0, tone: NOCHE1, focus: W_D, layers: s1Layers, cam: CAM1 };
 
@@ -319,11 +298,14 @@ const luna: Layer = (() => {
   const p = unproj(CAM2, HITS.luna, [600, 300], D_LUNA), z = camAt(CAM2, HITS.luna)[3], ww = (460 * (D_LUNA - z)) / F;
   return H((w, h) => <Luna w={w} h={h} a={HITS.luna} b={274.0} />, p[0], p[1], D_LUNA, ww, ww, { from: HITS.luna, to: 274.0 });
 })();
-const techoTxt = textoTela("¡TECHO ABIERTO!", CAM2, HITS.luna, [600, 600], D_LUNA, 56, 272.72, GIZ, 0.4, 274.0);
+// inteiro de uma vez no «el» de «el techo está abierto» (272,55): 1,4 s legível antes do mergulho de 273,95
+const techoTxt = textoTela("¡TECHO ABIERTO!", CAM2, HITS.luna, [600, 600], D_LUNA, 56, 272.55, GIZ, 0, 274.0);
 const portal2: Layer = portalL((w, h) => <Porta w={w} h={h} bg="cen-cela-1962"
   dentro={<>{rejillaDentro}<FigD src="c5-allen-empuja" px={W_EMP[0]} py={W_EMP[1]} hp={W_HP} flip /></>} />,
   VENT2[0], VENT2[1], VENT2_D, VENT2_HP, { mv: (t) => ({ o: lin(t, 273.9, 274.2) }) });
-const s2Layers = (sharp: boolean): Layer[] => [FONTES, ...pasillo(sharp), clarence, portal2, luna, techoTxt];
+// no mergulho de 273,95 a fatia da parede direita (p2, a 11,44: 40% do quadro, ampliada) sai em 3 quadros
+const s2Layers = (sharp: boolean): Layer[] => [FONTES, ...pasillo(sharp).map((l, i) => (i === 2 ? { ...l, mv: (t: number) => ({ o: 1 - lin(t, 273.95, 274.05) }) } : l)),
+  clarence, portal2, luna, techoTxt];
 const sCanos1: Shot = { a: C1, b: C2, fade: 0, tone: NOCHE1, hits: [HITS.luna], focus: CL_D, layers: s2Layers(true), cam: CAM2 };
 const sCanos2: Shot = { a: C2, b: C3, fade: 0.4, tone: NOCHE1, focus: (t) => (t < 274 ? CL_D : VENT2_D), layers: s2Layers(false), cam: CAM2 };
 
@@ -411,12 +393,13 @@ const sCelaOscura: Shot = { a: C4, b: C5, fade: 0, tone: NOCHE2, focus: (t) => (
 // ---------------------------------------------------------------------------------------------------------------------
 const MO_D = 20.3, MO_HP = 430;
 const MOR_V: V2 = [-120, 160], NIN_V: V2 = [300, 330];
-const DARK_D = 39.9, DARK_HP = 100;
-const DARK: V2 = Wp(640, 430, DARK_D);
+const DARK_D = 39.9, DARK_HP = 130; // a janela (cabe no miolo preto do escuro)
+// a janela para o teto no fundo do escuro (logo à frente do escuro)
+const J4_D = 39.88, J4: V2 = Wp(640, 430, J4_D);
 const CAM4: Key[] = [
   K(C5, [0, 0], 0), K(286.1, MOR_V, 5, 0, "o"), K(286.9, [MOR_V[0] + 5, MOR_V[1]], 5.1, 0, "l"),
   K(288.4, [-60, 60], 4.2, 0, "io"), K(HITS.ninguno, NIN_V, 9, 0, "o"), K(290.75, [NIN_V[0] + 5, NIN_V[1] + 3], 9.1, 0, "l"),
-  ...mergulho(290.75, C6, [NIN_V[0] + 5, NIN_V[1] + 3], 9.1, DARK, DARK_D, DARK_HP).slice(1),
+  ...mergulho(290.75, C6, [NIN_V[0] + 5, NIN_V[1] + 3], 9.1, J4, J4_D, DARK_HP).slice(1),
 ];
 const morrisVai = viaja(CAM4, MO_D, [[286.9, 700, 830, MO_D], [287.7, 682, 765, 26], [288.45, 660, 705, 34]]);
 const morris: Layer = fig("c5-frank-vai", 700, 830, MO_D, MO_HP, { life: 0, to: 288.5, mv: (t) => {
@@ -438,36 +421,39 @@ const s4Layers = (sharp: boolean): Layer[] => [FONTES, ...pasillo(sharp), morris
   caixa((w, h) => <Ojos w={w} h={h} a={288.85} />, 982, 700, VENT2_D - 0.03, 84, 44, { from: 288.85 }),
   reloj(1000, 560, VENT2_D, minutos([[289.35, 21 * 60 + 37], [290.6, 23 * 60 + 12]]), 289.2),
   caixa((w, h) => <Oscuro w={w} h={h} />, 640, 430, DARK_D, 240, 220, { from: 290.3, mv: (t) => ({ o: lin(t, 290.3, 290.7) }) }),
+  janela("cen-techo-noche", J4, J4_D, DARK_HP, (t) => lin(t, 290.45, 290.75), CLARA1),
 ];
 const sCanosNoche1: Shot = { a: C5, b: C5b, fade: 0.3, tone: NOCHE1, focus: MO_D, layers: s4Layers(true), cam: CAM4 };
 const sCanosNoche2: Shot = { a: C5b, b: C6, fade: 0.4, tone: NOCHE1, hits: [HITS.ninguno], focus: (t) => (t < 288.5 ? MO_D : VENT2_D), layers: s4Layers(false), cam: CAM4 };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// F · o teto (C6 → C7). Do escuro, a câmera recua do exaustor aberto; os três saem pulando dele e correm para a esquerda
+// F · o teto (C6 → C7). A câmera chega pela janela do corredor e segue entrando; os três saem pulando dele e correm para a esquerda
 // (cartão da foto do exaustor no canto de cima à direita); clarão.
 // O teto tem a fatia da frente a 6: a câmera quase não anda de lado (senão a borda dela aparece).
 // ---------------------------------------------------------------------------------------------------------------------
 const DS_TECHO = [40, 40, 16.75, 8.81, 6.0];
-const techo = (): Layer[] => BGP("prof/cen-techo-noche", DS_TECHO);
+// nítido: o plano começa em [0, 0], igual à janela que o mostrava (com foco, o fundo borrava no corte)
+const techo = (): Layer[] => nitido(BGP("prof/cen-techo-noche", DS_TECHO));
 const R_D = 8.79;
-const RING: V2 = Wp(780, 668, 8.81);
-const CAM5: Key[] = [K(C6, RING, 5.5), K(292.45, [100, 20], 1, 0, "o"), K(C7, [90, 25], 1.15, 0, "l")];
+// chega pela janela do fundo do corredor (a pintura em [0, 0]) e segue entrando, devagar
+const CAM5: Key[] = [K(C6, [0, 0], 0), K(292.45, [100, 20], 1, 0, "o"), K(C7, [90, 25], 1.15, 0, "l")];
 const corredor = (src: string, i: number, t0: number, lx: number, ly: number): Layer => fig(src, lx, ly, R_D, 300, { flip: true, life: 0, from: t0, mv: (t) => {
-  const [px, py] = kf(t, [[t0, 780, 690], [t0 + 0.14, (780 + lx) / 2, 470], [t0 + 0.3, lx, ly], [294.35, 170 - 70 * i, ly]], (p) => p);
+  const [px, py] = kf(t, [[t0, 780, 690], [t0 + 0.14, (780 + lx) / 2, 470], [t0 + 0.3, lx, ly], [294.4, 330 + 160 * i, ly]], (p) => p); // na mesma ordem, ainda no quadro no clarão
   const corre = t > t0 + 0.3;
-  return { ...deslP(R_D, px - lx, py - ly - (corre ? passo(t, t0 + 0.3, 294.35, 16) : 0)), s: 0.35 + 0.65 * outC(lin(t, t0, t0 + 0.3)), rot: corre ? Math.sin(t * 11 + i) * 4 : -12 };
+  return { ...deslP(R_D, px - lx, py - ly - (corre ? passo(t, t0 + 0.3, 294.4, 16) : 0)), s: 0.35 + 0.65 * outC(lin(t, t0, t0 + 0.3)), rot: corre ? Math.sin(t * 11 + i) * 4 : -12 };
 } });
 const s5Layers: Layer[] = [FONTES, ...techo(),
   corredor("c5-corre-a", 0, 292.0, 700, 715), corredor("c5-corre-b", 1, 292.15, 820, 708), corredor("c5-corre-c", 2, 292.3, 930, 715),
-  hud(CAM5, 5.8, (w, h) => <Tela w={w} h={h} cor="#000" o={(t) => 1 - lin(t, C6, 292.08)} />, { to: 292.1 }),
-  hud(CAM5, 0.9 + 1.15, (w, h) => <Tela w={w} h={h} cor="#fff" o={(t) => lin(t, 294.2, C7)} />, { from: 294.15 }),
+  abre(CAM5, C6, K1),
+  // clarão: 3 quadros subindo aqui, o pico no corte, 3 descendo no plano seguinte
+  hud(CAM5, 0.9 + 1.15, (w, h) => <Tela w={w} h={h} cor="#fff" o={(t) => lin(t, 294.3, C7)} />, { from: 294.28 }),
 ];
 const sTecho1: Shot = { a: C6, b: C7, fade: 0, focus: R_D, layers: s5Layers, cam: CAM5 };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// G · a margem (C7 → C8). Os três, pequenos, descem pelo cano da encosta, pulam a cerca e descem às pedras; um borrifo
-// cobre a troca para os três em cor (os do cap. 0); John enche a balsa com a sanfona; IMPACTO «agua»: eles e a balsa
-// entram na água; a névoa cobre a lente (com o tom da cela, para casar com o plano seguinte).
+// G · a margem (C7 → C8). Os três, pequenos, descem pelo cano da encosta, pulam a cerca e descem às pedras, onde viram
+// os três em cor (os do cap. 0); John enche a balsa com a sanfona; IMPACTO «agua»: eles e a balsa
+// entram na água; fusão direta para a cela.
 // ---------------------------------------------------------------------------------------------------------------------
 const DS_ORILLA = [40, 40, 22.92, 12.86, 9];
 const D_P = 12.8, HW_PE = (372 * 12.8) / 9.6;
@@ -485,8 +471,9 @@ const D_SIL = 12.7, HW_SIL = hwp(110, 22.9);
 const DESTINO: V2[] = [[930, 800], [705, 752], [478, 697]];
 const corredorP = (src: string, i: number): Layer => {
   const o = 0.22 * i, [dx, dy] = DESTINO[i];
+  // todos chegam ao seu lugar em 297,35, onde a versão em cor os substitui sem borrifo por cima
   const ks = [[294.45 + o, 348, 300, 22.9], [295.25 + o, 348, 500, 22.9], [295.55 + o, 400, 500, 22.9], [295.8 + o, 440, 445, 22.9],
-    [296.05 + o, 480, 545, 21], [296.6 + o, 480, 640, 16], [297.35 + o, dx, dy, D_P]];
+    [296.05 + o, 480, 545, 21], [296.6 + o, 480, 640, 16], [297.35, dx, dy, D_P]];
   const vai = viaja(CAM6, D_SIL, ks);
   const p0 = Wp(ks[0][1], ks[0][2], D_SIL);
   return Pg("c5-john-desce", p0[0], p0[1], D_SIL, HW_SIL, { life: 0, shadow: false, sharp: true, from: 294.45 + o, to: 297.55, swap: [[295.25 + o, src + ".png"]],
@@ -513,7 +500,6 @@ const mvSome = (d: number, extra?: (t: number) => Mv) => (t: number): Mv => {
   return { ...desl(d, m.x + ((e.dx ?? 0) * d) / F, m.y + ((e.dy ?? 0) * d) / F), s: m.s * (e.s ?? 1), o: m.o * chegam(t), rot: e.rot };
 };
 const bomba = (t: number) => (t > 298.05 && t < 299.4 ? 1 + 0.05 * Math.max(0, Math.sin(t * 9)) : 1);
-const AGUA: V2 = [(CLA[0] + FRA[0]) / 2 + 560, CLA[1] - 147];
 const s6Layers: Layer[] = [FONTES, ...BGP("prof/cen-orilla-noche", DS_ORILLA),
   caixa((w, h) => <Tubo w={w} h={h} />, 330, 405, 22.9, 16, 200),
   caixa((w, h) => <Cerca w={w} h={h} />, 440, 482, 22.85, 120, 46),
@@ -522,32 +508,29 @@ const s6Layers: Layer[] = [FONTES, ...BGP("prof/cen-orilla-noche", DS_ORILLA),
   { ...Pg("john-balsa", JOH[0], JOH[1], D_P, 0.72 * HW_PE, { life: 0.6, from: 297.35 }), mv: mvSome(D_P, (t) => ({ s: bomba(t) })) },
   { ...O("balsa", BAL[0], BAL[1] - 93, D_P - 0.05, 200, { shadow: false, from: 297.35 }), mv: mvSome(D_P - 0.05, (t) => ({ s: 0.35 + 0.65 * outC(lin(t, 298.05, 299.31)) })) },
   { ...Pg("frank-remo", FRA[0], FRA[1], D_P, HW_PE, { from: 297.35 }), mv: mvSome(D_P) },
-  H((w, h) => <Borrifo w={w} h={h} t0={297.3} />, (CLA[0] + FRA[0]) / 2, CLA[1] - 160, D_P - 0.3, 1100, 420, { from: 297.3, to: 297.9 }),
-  H((w, h) => <Borrifo w={w} h={h} t0={HITS.agua - 0.04} />, AGUA[0], AGUA[1], D_P - 0.3, 900, 380, { from: HITS.agua - 0.04, to: HITS.agua + 0.6 }),
-  hud(CAM6, 6.6, (w, h) => <Tela w={w} h={h} cor="#fff" o={(t) => 1 - lin(t, C7, 294.62)} />, { to: 294.65 }),
-  hud(CAM6, 5, (w, h) => <Nevoa w={w} h={h} k={(t) => io(lin(t, 300.95, 301.35))} filtro={NOCHE2} />, { from: 300.9 }),
+  hud(CAM6, 6.6, (w, h) => <Tela w={w} h={h} cor="#fff" o={(t) => 1 - lin(t, C7, 294.5)} />, { to: 294.52 }),
 ];
 const focoOrilla = (t: number) => (t < 296.6 ? 22.9 : D_P);
 const sOrilla1: Shot = { a: C7, b: C7b, fade: 0, hits: [HITS.agua], focus: focoOrilla, layers: s6Layers, cam: CAM6 };
 const sOrilla2: Shot = { a: C7b, b: C8, fade: 0.3, focus: focoOrilla, layers: s6Layers, cam: CAM6 };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// H · a cela, 1h45 (C8 → C9). A névoa abre na cela escura; o relógio corre até 01:45; West empurra e a grade ESTOURA
+// H · a cela, 1h45 (C8 → C9). A cela escura entra em fusão; o relógio corre até 01:45; West empurra e a grade ESTOURA
 // (IMPACTO «rompió»); de camiseta, com a roupa no braço, ele põe o Oink no travesseiro («OINK»; cartão do depoimento
 // 302,2–306,95 no canto de cima à direita) e entra no buraco; a câmera mergulha atrás dele.
 // ---------------------------------------------------------------------------------------------------------------------
 const V7: V2 = Wp(850, 600, W_D), BED7: V2 = Wp(600, 470, W_D);
-const HUECO: V2 = Wp(740, 554, HUECO_D);
+const J7_D = 39.86, J7_HP = 70, J7: V2 = Wp(740, 554, J7_D); // 70: o maior que cabe no miolo preto do buraco
 const CAM7: Key[] = [
   K(C8, [0, 0], 0), K(301.95, [0, 0], 0.2, 0, "l"), K(302.9, V7, 12, 0, "io"), K(304.0, [V7[0] - 5, V7[1] - 5], 12.6, 0, "l"),
   K(305.3, [V7[0] - 8, V7[1] - 6], 12.8, 0, "l"), K(305.95, BED7, 9, 0, "io"), K(306.95, [BED7[0] + 15, BED7[1] + 5], 9.3, 0, "l"),
-  ...mergulho(306.95, C9, [BED7[0] + 15, BED7[1] + 5], 9.3, HUECO, HUECO_D, HUECO_HP).slice(1),
+  ...mergulho(306.95, C9, [BED7[0] + 15, BED7[1] + 5], 9.3, J7, J7_D, J7_HP).slice(1),
 ];
 const westEsp7: Layer = fig("c5-allen-espera", W_ESP[0], W_ESP[1], W_D, W_HP, { flip: true, life: 0.5, to: 303.55 });
-const westEmp7: Layer = fig("c5-allen-empuja", W_EMP[0], W_EMP[1], W_D, W_HP, { flip: true, life: 0, from: 303.55, to: 305.25,
+const westEmp7: Layer = fig("c5-allen-empuja", W_EMP[0], W_EMP[1], W_D, W_HP, { flip: true, life: 0, from: 303.55, to: 305.55,
   mv: (t) => deslP(W_D, t < HITS.rompio ? -6 * (0.5 + 0.5 * Math.sin(t * 16)) : -26 * outC(lin(t, HITS.rompio, HITS.rompio + 0.15)), 0) });
-const westTecho7: Layer = fig("c5-allen-techo", 640, 750, W_D, 440, { life: 0.4, from: 305.25, to: 306.95,
-  mv: (t) => deslP(W_D, 220 * (1 - outC(lin(t, 305.25, 305.7))), -passo(t, 305.25, 305.7, 12)) });
+const westTecho7: Layer = fig("c5-allen-techo", 640, 750, W_D, 440, { life: 0.4, from: 305.55, to: 306.95,
+  mv: (t) => deslP(W_D, 200 * (1 - outC(lin(t, 305.55, 305.9))), -passo(t, 305.55, 305.9, 12)) });
 const westEntra: Layer = (() => {
   const vai = viaja(CAM7, W_D, [[306.95, 805, 640, W_D], [307.4, 748, 585, 39.4]]);
   return fig("c5-allen-buraco", 805, 640, W_D, 150, { flip: true, life: 0, from: 306.95, to: 307.45, mv: (t) => ({ ...vai(t), o: 1 - lin(t, 307.3, 307.42) }) });
@@ -574,20 +557,25 @@ const s7Layers: Layer[] = [FONTES, ...cela(false), hueco({ from: HITS.rompio }),
   westEsp7, westEmp7, westTecho7, westEntra,
   oink({ from: 306.0, mv: (t) => ({ s: pop(t, 306.0), rot: OINK_ROT }) }), cobertor({ from: 306.0 }),
   rotuloTela("OINK", CAM7, 306.2, [560, 220], CAB_W, CAB_D, 30, 96, 306.07, 306.95, "#ffd84a"),
-  hud(CAM7, 3, (w, h) => <Nevoa w={w} h={h} k={(t) => 1 - io(lin(t, C8, 301.9))} />, { to: 301.95 }),
+  // no fundo do buraco, a janela para o teto (entra com o mergulho)
+  janela("cen-techo-noche", J7, J7_D, J7_HP, (t) => lin(t, 307.0, 307.3), CLARA2),
 ];
-const sCela145: Shot = { a: C8, b: C9, fade: 0, tone: NOCHE2, hits: [HITS.rompio], focus: (t) => (t < 306.95 ? W_D : HUECO_D), layers: s7Layers, cam: CAM7 };
+// da margem para a cela, fusão direta (sem névoa: o cinza chapado no meio parecia tela vazia)
+const sCela145: Shot = { a: C8, b: C9, fade: 0.4, tone: NOCHE2, hits: [HITS.rompio], focus: (t) => (t < 306.95 ? W_D : HUECO_D), layers: s7Layers, cam: CAM7 };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// I · o teto, 1h45 (C9 → C10). Do escuro, West sai do exaustor; IMPACTO «nadie»: a câmera pousa nele, sozinho, e segura;
+// I · o teto, 1h45 (C9 → C10). A câmera chega pela janela do buraco; West sai do exaustor; IMPACTO «nadie»: a câmera pousa nele, sozinho, e segura;
 // recua: o teto inteiro vazio, a cidade longe; giz: o contorno da balsa que não está mais, «?»; ele volta para o buraco.
 // ---------------------------------------------------------------------------------------------------------------------
 const WR: V2 = [900, 718];
 const WIDE_R: V2 = [80, -20];
+// a janela para a cela no fundo do exaustor (atrás do West, à frente do escuro); 43 é o menor tamanho que não some
+// colado na câmera (o motor corta camadas a menos de 0,25)
+const J8_D = 8.795, J8: V2 = Wp(780, 668, J8_D);
 const CAM8: Key[] = [
-  K(C9, RING, 5.5), K(308.3, [200, 60], 1.6, 0, "o"), K(HITS.nadie, [280, 80], 2.5, 0, "o"), K(309.35, [283, 82], 2.6, 0, "l"),
+  K(C9, [0, 0], 0), K(308.3, [200, 60], 1.6, 0, "o"), K(HITS.nadie, [280, 80], 2.5, 0, "o"), K(309.35, [283, 82], 2.6, 0, "l"),
   K(309.95, WIDE_R, 0.3, 0, "io"), K(310.45, [WIDE_R[0] + 3, WIDE_R[1]], 0.4, 0, "l"),
-  ...mergulho(310.45, C10, [WIDE_R[0] + 3, WIDE_R[1]], 0.4, RING, 8.8, 43).slice(1),
+  ...mergulho(310.45, C10, [WIDE_R[0] + 3, WIDE_R[1]], 0.4, J8, J8_D, 43).slice(1),
 ];
 const westSolo: Layer = fig("c5-allen-techo", WR[0], WR[1], R_D, 360, { life: 0.5, from: C9, mv: (t) => {
   const [px, py] = kf(t, [[C9, 780, 690], [308.1, 840, 520], [308.3, WR[0], WR[1]], [310.3, WR[0], WR[1]], [310.42, 840, 600], [310.6, 780, 690]]);
@@ -607,26 +595,36 @@ const BalsaGiz: React.FC<{ w: number; h: number; a: number }> = ({ w, h, a }) =>
   );
 };
 const EliNegra: React.FC<{ w: number; h: number }> = ({ w, h }) => <div style={{ width: w, height: h, borderRadius: "50%", background: "radial-gradient(ellipse, #000 60%, rgba(0,0,0,0) 72%)" }} />;
+// a cela como o plano J começa: buraco, Oink, cobertor e o West saindo do buraco (o westSale em C10, na escala da viaja)
+const celaVolta = (
+  <>
+    {huecoDentro}
+    <ObjD src="c5-oink" px={CAB[0]} py={CAB[1]} hp={OINK_HP} rot={OINK_ROT} />
+    {cobertorDentro}
+    <FigD src="c5-allen-buraco" px={748} py={585} hp={(150 * W_D) / 39.4} />
+  </>
+);
 const s8Layers: Layer[] = [FONTES, ...techo(), westSolo,
   caixa((w, h) => <BalsaGiz w={w} h={h} a={309.55} />, 1130, 690, 8.75, 330, 120, { from: 309.55 }),
   caixa((w, h) => <EliNegra w={w} h={h} />, 780, 668, 8.8, 200, 44, { from: 310.4, mv: (t) => ({ o: lin(t, 310.4, 310.6) }) }),
-  hud(CAM8, 5.8, (w, h) => <Tela w={w} h={h} cor="#000" o={(t) => 1 - lin(t, C9, 308.05)} />, { to: 308.1 }),
+  // o primeiro quadro do plano J, com o tom da cela apagada
+  janela("cen-cela-1962", J8, J8_D, 43, (t) => lin(t, 310.45, 310.6), NOCHE2, celaVolta),
+  abre(CAM8, C9, K2),
 ];
 const sTecho2: Shot = { a: C9, b: C10, fade: 0, hits: [HITS.nadie], focus: R_D, layers: s8Layers, cam: CAM8 };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// J · a cela de novo (C10 → C11): do escuro do buraco a câmera recua até a pintura; West sai engatinhando e senta onde
+// J · a cela de novo (C10 → C11): a câmera chega pela janela do exaustor, em [0, 0]; West sai engatinhando e senta onde
 // esperava; o Oink no travesseiro. Tudo nítido e parado no fim: é o que o portal do plano K mostra.
 // ---------------------------------------------------------------------------------------------------------------------
-const CAM9: Key[] = [K(C10, HUECO, 30), K(311.45, [0, 0], 0, 0, "o"), K(C11, [0, 0], 0, 0, "l")];
+// chega pela janela do exaustor (a pintura em [0, 0]), entra um pouco por inércia e volta a [0, 0], parada
+const CAM9: Key[] = [K(C10, [0, 0], 0), K(311.3, [12, 8], 1.0, 0, "o"), K(311.8, [0, 0], 0, 0, "io"), K(C11, [0, 0], 0, 0, "l")];
 const westSale: Layer = (() => {
   const vai = viaja(CAM9, W_D, [[C10, 748, 585, 39.4], [311.4, 860, 735, W_D]]);
   return fig("c5-allen-buraco", 748, 585, W_D, 150, { life: 0, sharp: true, to: 311.45, mv: vai });
 })();
 const westVuelve: Layer = fig("c5-allen-espera", W_ESP[0], W_ESP[1], W_D, W_HP, { flip: true, life: 0, sharp: true, from: 311.45, mv: (t) => ({ s: pop(t, 311.45, 0.2) }) });
-const s9Layers: Layer[] = [FONTES, ...cela(true), hueco({ sharp: true }), oink({ mv: () => ({ rot: OINK_ROT }) }), cobertor(), westSale, westVuelve,
-  hud(CAM9, 31, (w, h) => <Tela w={w} h={h} cor="#000" o={(t) => 1 - lin(t, C10, 311.12)} />, { to: 311.15 }),
-];
+const s9Layers: Layer[] = [FONTES, ...cela(true), hueco({ sharp: true }), oink({ mv: () => ({ rot: OINK_ROT }) }), cobertor(), westSale, westVuelve];
 const sCelaVuelta: Shot = { a: C10, b: C11, fade: 0, tone: NOCHE2, focus: W_D, layers: s9Layers, cam: CAM9 };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -634,7 +632,9 @@ const sCelaVuelta: Shot = { a: C10, b: C11, fade: 0, tone: NOCHE2, focus: W_D, l
 // recua, as barras da porta da cela se fecham por cima, e a cela vira o portão do fundo do corredor; portal e barras
 // apagam antes do último quadro, que é a pintura do corredor, vazia, em [0, 0] (o primeiro quadro do cap. 6).
 // ---------------------------------------------------------------------------------------------------------------------
-const DS_CORR = [40, 26.28, 16.67, 12.11, 6.0];
+// no recuo a pintura do corredor fica plana (todas as fatias a 40): em z = 0 é a mesma imagem que o cap. 6 abre com as fatias
+// nas profundidades dele, e nenhuma fatia passa rente à câmera (o arco borrado que varria o quadro em 312,6–312,75)
+const CORR_PLANO = [40, 40, 40, 40, 40];
 const GATE_D = 39.8, GATE_HP = 128;
 const GATE: V2 = Wp(765, 628, GATE_D);
 const CAM10: Key[] = volta(C11, B5, [0, 0], 0, GATE, GATE_D, GATE_HP);
@@ -659,7 +659,7 @@ const celaDentro = (
     <Barras a={312.25} b={312.6} />
   </>
 );
-const s10Layers: Layer[] = [FONTES, ...nitido(BGP("prof/cen-alcatraz-corredor", DS_CORR)),
+const s10Layers: Layer[] = [FONTES, ...nitido(BGP("prof/cen-alcatraz-corredor", CORR_PLANO)),
   portalL((w, h) => <Porta w={w} h={h} bg="cen-cela-1962" filtro={NOCHE2} dentro={celaDentro} />, GATE[0], GATE[1], GATE_D, GATE_HP,
     { mv: (t) => ({ o: 1 - lin(t, 312.7, 312.95) }) }),
 ];
