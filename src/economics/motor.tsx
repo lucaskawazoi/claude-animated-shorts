@@ -22,6 +22,7 @@ export type Layer = {
   life?: number;                                       // respiração/balanço (0 = parado)
   shadow?: boolean; mv?: (t: number) => Mv; from?: number; to?: number; sharp?: boolean;
   cover?: number;                                      // cenário: largura/altura da imagem; nunca deixa borda à mostra
+  caixa?: [number, number, number, number, number];    // fatia de cenário: [x0, y0, x1, y1] da parte opaca (fração) e largura/altura
 };
 // hits: batidas de impacto (s) → tremor, soco de zoom, 2 quadros invertidos e linhas de velocidade (quadro de impacto de anime).
 // atmos: poeira em profundidade (paralaxe pela câmera) e raios de luz por cima (blend screen). Vídeo longo do Ecos, 09/12.
@@ -52,7 +53,7 @@ const pic = (L: Layer, t: number) => {
 };
 
 const LayerView: React.FC<{ L: Layer; t: number; cam: Key; focus: number; seed: number }> = ({ L, t, cam, focus, seed }) => {
-  if ((L.from !== undefined && t < L.from) || (L.to !== undefined && t > L.to)) return null;
+  if ((L.from !== undefined && t < L.from) || (L.to !== undefined && t >= L.to)) return null; // «to» exclusivo: na troca de pose só uma aparece
   const [, cx, cy, cz, cr = 0] = cam;
   const m = L.mv?.(t) ?? {};
   const d = L.d, dist = d - cz;
@@ -72,6 +73,12 @@ const LayerView: React.FC<{ L: Layer; t: number; cam: Key; focus: number; seed: 
   // para o tremor, o empurrão e o giro da câmera.
   const bw = L.html ? (L.w ?? L.h) * (h / L.h) : h * (L.cover ?? 4), bcy = L.base ? sy - h / 2 : sy, R = Math.hypot(bw, h) / 2 + 0.6 * W2;
   if (sx + R < 0 || sx - R > 2 * W2 || bcy + R < 0 || bcy - R > 2 * H2) return null;
+  // fatia de cenário: corta pela parte opaca (no mergulho, o chão da frente passava a 20.000 px de altura fora do quadro e
+  // ainda era desenhado). Folga de 25 % do meio-quadro para o tremor e o giro.
+  if (L.caixa && !L.cover) {
+    const [x0, y0, x1, y1, a] = L.caixa, w = h * a, lx = sx - w / 2, ty = L.base ? sy - h : sy - h / 2, m = 0.25 * W2;
+    if (lx + x1 * w < -m || lx + x0 * w > 2 * W2 + m || ty + y1 * h < -m || ty + y0 * h > 2 * H2 + m) return null;
+  }
   const blur = L.sharp ? 0 : Math.min(BLUR_MAX, Math.abs(1 / dist - 1 / Math.max(0.3, focus - cz)) * BLUR_K);
   // vida: respiração e balanço leve, e um "pulo" curto quando a imagem troca na palavra
   const life = L.life ?? 0;
@@ -150,7 +157,8 @@ export const ShotView: React.FC<{ S: Shot; t: number }> = ({ S, t }) => {
   const sx = ruido(t, 1) * 22 * k, sy = ruido(t, 7) * 22 * k;
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) rotate(${cam[4] ?? 0}deg) scale(${cover(cam[4] ?? 0) * (1 + 0.12 * k) + (k > 0 ? 0.03 : 0)})`,
+      {/* o +3 % do soco agora some com ele (antes ficava até o fim do plano e desencaixava o mergulho seguinte; amostra, 10/12) */}
+      <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) rotate(${cam[4] ?? 0}deg) scale(${cover(cam[4] ?? 0) * (1 + 0.12 * k) + 0.03 * Math.min(1, k * 3)})`,
         filter: ((S.tone ?? "") + flash) || undefined }}>
         {ordered.map((L, i) => <LayerView key={i} L={L} t={lt} cam={cam} focus={focus} seed={i} />)}
       </AbsoluteFill>
@@ -179,8 +187,9 @@ export const Film: React.FC<{ shots: Shot[]; fundo?: string; vinheta?: string }>
   );
 };
 
-type Word = { text: string; start: number; end: number };
-export const Caption: React.FC<{ W: Word[]; top?: (t: number) => number }> = ({ W, top: topAt = () => 1235 }) => {
+type Word = { text: string; start: number; end: number; quem?: string };
+// cor: cor da palavra acesa por quem fala (o «The Economics Of» pinta Brody, Frank e Max); sem ela, branco
+export const Caption: React.FC<{ W: Word[]; top?: (t: number) => number; cor?: (w: Word) => string }> = ({ W, top: topAt = () => 1235, cor }) => {
   const t = useCurrentFrame() / FPS;
   const top = topAt(t);
   let i = -1;
@@ -190,7 +199,7 @@ export const Caption: React.FC<{ W: Word[]; top?: (t: number) => number }> = ({ 
   return (
     <AbsoluteFill style={{ alignItems: "center", top, height: 170 }}>
       <style>{`@font-face { font-family: Baloo; src: url(${staticFile("fonts/Baloo2-800.woff2")}); font-weight: 800; }`}</style>
-      <div style={{ fontFamily: "Baloo", fontSize: 82, color: "#fff", WebkitTextStroke: "10px #000", paintOrder: "stroke fill",
+      <div style={{ fontFamily: "Baloo", fontSize: 82, color: cor ? cor(W[i]) : "#fff", WebkitTextStroke: "10px #000", paintOrder: "stroke fill",
         transform: `scale(${0.85 + 0.15 * k})` }}>
         {W[i].text.replace(/^"|[.,?!"…]+$/g, "").replace(/\.\.\.$/, "")}
       </div>
