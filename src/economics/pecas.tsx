@@ -103,7 +103,7 @@ export const Adesivo96: React.FC<{ w: number; h: number; t0: number; rot?: numbe
   const s = bate(NOW, t0, 1.2, 0.13);
   return (
     <div style={{ width: w, height: h, position: "relative", opacity: clamp((NOW - t0) / 0.04), transform: `rotate(${rot}deg) scale(${s})` }}>
-      <Img src={src("adesivo.png")} maxRetries={10} style={{ position: "absolute", inset: 0, width: w, height: h, filter: "drop-shadow(0 6px 8px rgba(0,0,0,.45))" }} />
+      <Img src={src("adesivo.png")} maxRetries={10} style={{ position: "absolute", inset: 0, width: w, height: h }} />
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: BAL,
         color: "#5a3a06", lineHeight: 0.9 }}>
         <div style={{ fontSize: h * 0.36, letterSpacing: -1 }}>96%</div>
@@ -196,13 +196,13 @@ export const Etiqueta: React.FC<{ w: number; h: number; nome: string; papel: str
     </div>
   );
 };
-// aviso fixo do canal (regra de monetização): pequeno, no canto de cima
+// aviso fixo do canal (regra de monetização): pequeno, no canto de cima à esquerda (à direita cobria a etiqueta do Brody)
 export const AvisoFiccao: React.FC<{ de: number; ate: number }> = ({ de, ate }) => {
   const NOW = useNow(), o = Math.min(lin(NOW, de, de + 0.3), 1 - lin(NOW, ate - 0.3, ate));
   if (o <= 0) return null;
   return (
-    <div style={{ position: "absolute", right: 46, top: 38, opacity: o, fontFamily: BAL, fontSize: 30, color: CREME, letterSpacing: 1,
-      background: "rgba(8,46,45,.72)", border: `3px solid ${OURO}`, borderRadius: 30, padding: "4px 22px 1px", whiteSpace: "nowrap" }}>
+    <div style={{ position: "absolute", left: 46, top: 38, opacity: o, fontFamily: BAL, fontSize: 44, color: CREME, letterSpacing: 1,
+      background: "rgba(8,46,45,.72)", border: `4px solid ${OURO}`, borderRadius: 36, padding: "6px 26px 2px", whiteSpace: "nowrap" }}>
       Fictional characters · real numbers
     </div>
   );
@@ -238,7 +238,7 @@ export const Risco: React.FC<{ w: number; h: number; t0: number; dur?: number; c
   const NOW = useNow(), p = clamp((NOW - t0) / dur), q = clamp((NOW - t0 - dur) / 0.06);
   if (NOW < t0) return null;
   return (
-    <svg viewBox="0 0 100 140" style={{ width: w, height: h, overflow: "visible", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.35))" }}>
+    <svg viewBox="0 0 100 140" style={{ width: w, height: h, overflow: "visible" }}>
       <path d="M22 38 C22 14 46 6 60 10 C80 16 84 38 70 50 C58 60 50 64 50 84" fill="none" stroke={cor} strokeWidth={13} strokeLinecap="round"
         strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />
       <circle cx={50} cy={116} r={8.5 * q} fill={cor} />
@@ -266,9 +266,9 @@ export const ContaLupa: React.FC<{ w: number; h: number; from: number }> = ({ w,
   return (
     <Escotilha w={w} h={h} from={from}>
       <Img src={src("conta-agua.png")} maxRetries={10} style={{ position: "absolute", left: w / 2 - cw / 2, top: h * 0.12, width: cw,
-        transform: `rotate(${-8 + 4 * Math.sin(u * 1.4)}deg)`, filter: "drop-shadow(0 6px 8px rgba(0,0,0,.4))" }} />
+        transform: `rotate(${-8 + 4 * Math.sin(u * 1.4)}deg)` }} />
       <Img src={src("lupa.png")} maxRetries={10} style={{ position: "absolute", left: w * (0.32 + 0.16 * Math.sin(u * 1.8)), top: h * (0.3 + 0.1 * Math.cos(u * 1.5)),
-        width: lw, transform: "rotate(-20deg)", filter: "drop-shadow(0 8px 10px rgba(0,0,0,.45))" }} />
+        width: lw, transform: "rotate(-20deg)" }} />
     </Escotilha>
   );
 };
@@ -285,8 +285,10 @@ export const Terno: React.FC<{ w: number; h: number; from: number }> = ({ w, h, 
       <div style={ab(0.36, 0.18, 0.28, 0.32, { background: "#141b22", borderRadius: "50%" })} />
       <div style={ab(0.44, 0.555, 0.12, 0.14, { background: "#e9e4da", borderRadius: "0 0 50% 50%" })} />
       <div style={ab(0.465, 0.59, 0.07, 0.3, { background: "#7a1010", borderRadius: "30% 30% 45% 45%" })} />
-      <div style={{ position: "absolute", left: w * 0.68, top: dy + h * 0.24, fontFamily: BAL, fontSize: h * 0.16, color: "#e8b53e", lineHeight: 1,
-        opacity: 0.6 + 0.4 * Math.sin(u * 5) }}>$</div>
+      {/* «$» como moeda desenhada, sem texto: com o «$» em fonte o quadro inteiro ficava preto quando a câmera chegava
+          perto (10/12, quadros 900–1000 da amostra) */}
+      <div style={ab(0.68, 0.22, 0.14, 0.1, { background: "radial-gradient(circle at 35% 35%, #ffe9a6 0, #e8b53e 55%, #8a6414 100%)",
+        borderRadius: "50%", opacity: 0.6 + 0.4 * Math.sin(u * 5) })} />
     </Escotilha>
   );
 };
@@ -297,7 +299,7 @@ export const Guardanapo: React.FC<{ w: number; h: number; from: number; txt?: st
   return (
     <Escotilha w={w} h={h} from={from}>
       <div style={{ position: "absolute", left: w / 2 - gw / 2, top: h / 2 - gw / 2, width: gw, height: gw, transform: `rotate(${8 + 6 * Math.sin(u * 1.3)}deg)` }}>
-        <Img src={src("guardanapo.png")} maxRetries={10} style={{ position: "absolute", inset: 0, width: gw, height: gw, filter: "drop-shadow(0 6px 8px rgba(0,0,0,.4))" }} />
+        <Img src={src("guardanapo.png")} maxRetries={10} style={{ position: "absolute", inset: 0, width: gw, height: gw }} />
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Caveat, Baloo",
           fontSize: gw * 0.62, color: "#1d2f8a", lineHeight: 1 }}>{txt}</div>
       </div>

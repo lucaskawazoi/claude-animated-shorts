@@ -166,7 +166,7 @@ const camN: Key[] = [
   K(TA, [0, 0], 0, 0), K(5.25, add(BOCA, -60, -150), 1.6, -1, "io"), K(5.62, add(brPF, 40, 60), 2.6, 0, "io"),
   K(6.2, add(brPF, 55, 70), 2.9, 1, "l"),
   K(6.5, add(brPF, 120, 70), 4.2, 0, "o"), K(7.15, add(brPF, 150, 60), 4.0, -1, "l"),
-  K(7.5, add(celular, -60, 80), 4.6, 0, "o"), K(8.2, add(celular, -90, 90), 4.3, 1, "l"),
+  K(7.5, [(brPF[0] + celular[0]) / 2, (brPF[1] + celular[1]) / 2 + 90], 3.4, 0, "o"), K(8.2, [(brPF[0] + celular[0]) / 2 + 20, (brPF[1] + celular[1]) / 2 + 95], 3.2, 1, "l"),
   // o Frank à esquerda do centro: o rosto do Brody (sentado à esquerda dele) fica todo fora do quadro, não cortado na borda
   K(8.58, add(frPF, 80, 40), 6.0, 0, "o"), K(9.4, add(frPF, 85, 55), 6.3, -1, "l"),
   K(9.75, add(frF, 80, 90), 6.4, 0, "io"), K(10.85, add(frF, 75, 80), 6.7, 1, "l"),
@@ -214,7 +214,7 @@ const TM = 19.3;
 const FR_B = como(FR_I, "frank-bolso"), MXGF = rosto(MX_V), brIF = rosto(BR_I), frIF = rosto(FR_I);
 const BOARD_D = DS_INT[1], BOARD: V2 = Wp(470, 218, BOARD_D), BOARD_HP = 290;
 const etq = (nome: string, papel: string, cor: string, p: Pos, de: number, ate: number, dy: number) =>
-  H((w, h) => <P.Etiqueta w={w} h={h} nome={nome} papel={papel} cor={cor} from={de} />, add(rosto(p), 0, dy), p.d - 0.02, 0.58 * p.hw, 0.15 * p.hw, { from: de, to: ate });
+  H((w, h) => <P.Etiqueta w={w} h={h} nome={nome} papel={papel} cor={cor} from={de} />, add(rosto(p), 0, dy), p.d - 0.02, 0.78 * p.hw, 0.2 * p.hw, { from: de, to: ate });
 const valor = (t: number) => t < fw("they're") ? 0.05 * Math.sin(t * 5) : t < fw("both") ? -0.88 * outC(lin(t, fw("they're"), fw("they're") + 0.15))
   : t < fw("right.", 2) ? -0.88 + 1.76 * outC(lin(t, fw("both"), fw("both") + 0.09)) : 0.88 - 0.88 * outC(lin(t, fw("right.", 2), fw("right.", 2) + 0.25)) + 0.06 * Math.sin(t * 38);
 const camI: Key[] = [
@@ -255,7 +255,8 @@ const sM: Shot = { a: TM, b: TI2 + 0.15, fade: 0.35, hits: [fw("two")],
     em(MX_AM, { life: 0.6, shadow: false, sharp: true }),
   ],
   cam: [K(TM - 0.4, [120, -160], 0.4, -2), K(TM, [150, -130], 0.9, -1, "o"), K(20.4, [190, -105], 1.4, 0, "io"),
-    K(21.1, [200, -100], 1.5, 0, "l"), K(21.35, [260, -150], 2.2, 0, "o"), K(22.7, [235, -120], 1.8, 1, "io"), K(23.3, [210, -110], 1.6, 0, "l")] };
+    K(21.1, [200, -100], 1.5, 0, "l"), K(21.35, [215, -95], 1.7, 0, "o"), K(21.95, [-120, -40], 0.1, 0, "io"), K(22.55, [-100, -45], 0.2, 1, "l"),
+    K(23.3, [210, -110], 1.6, 0, "io")] };
 
 // =====================================================================================================================
 // I2 · recuo: o maço nos braços do Brody, o Frank pinça e vira papel (TI2 → TR)
@@ -304,9 +305,12 @@ const tNota = fw("prints", 2), tAbre = fw("Let's");
 const camR: Key[] = [
   K(TR - 0.3, add(G3, 120, 120), 1.6, 2), K(TR + 0.15, add(G3, 60, 110), 2.2, 0, "o"), K(27.05, add(G1, 80, 100), 2.4, 0, "io"),
   K(27.4, add(G1, 60, 80), 2.6, 0, "l"),
-  K(27.85, add(G1, -150, 10), 7.6, 0, "o"), K(29.8, add(G1, -130, 0), 8.0, 1, "l"),
-  K(30.35, add(G2, -170, 10), 7.6, 0, "o"), K(31.8, add(G2, -150, 5), 7.9, -1, "l"),
-  K(32.4, add(G3, -170, 30), 6.6, 0, "o"), K(33.55, add(G3, -150, 30), 6.9, 1, "l"),
+  // câmera a cz ≤ 5,6 (era 7,6–8,0): colada nos vidros, a soma das camadas estourava a memória de desenho do Chrome e o
+  // quadro saía preto de 30 a 33,7 s em escala cheia (bissecção de 10/12: tirar qualquer uma de quatro peças resolvia).
+  // Mais longe, cada promessa mostra o Max inteiro + a porta com o objeto (crítico de fora, 10/12).
+  K(27.85, add(G1, -230, 40), 5.2, 0, "o"), K(29.8, add(G1, -210, 30), 5.6, 1, "l"),
+  K(30.35, add(G2, -250, 40), 5.2, 0, "o"), K(31.8, add(G2, -230, 35), 5.5, -1, "l"),
+  K(32.4, add(G3, -250, 50), 5.0, 0, "o"), K(33.55, add(G3, -230, 50), 5.3, 1, "l"),
   K(34.0, add(G3, 220, 40), 3.6, 0, "o"), K(34.6, add(G3, 200, 35), 3.4, 0, "l"),
   K(34.95, add(TAMBOR_C, -40, 20), 6.2, 0, "o"),
   ...mergulho(35.0, TT, add(TAMBOR_C, -40, 20), 6.2, TAMBOR_C, dR - 0.03, (2.4 * R_TAMB * F) / (dR - 0.03)).slice(1),
@@ -408,7 +412,7 @@ const sF: Shot = { a: TF, b: FIM, fade: 0, hits: [fw("thirty")], atmos: { poeira
     em(BR_F, { to: fw("So") }), em(BR_M, { from: fw("So"), mv: pulo(fw("So")) }),
   ],
   cam: [K(TF, [0, 0], 0, 0), K(39.45, add(PL_C, -180, 0), 2.2, 0, "o"), K(40.1, add(PL_C, -170, -5), 2.4, 1, "l"),
-    K(40.5, add(mxFF, 120, 160), 2.6, 0, "io"), K(41.4, add(mxFF, 130, 170), 2.5, -1, "l"),
+    K(40.5, add(mxFF, 120, 20), 2.0, 0, "io"), K(41.4, add(mxFF, 130, 30), 1.9, -1, "l"),
     // os três no quadro: o Brody mede, o Max pergunta, a placa com o preço
     K(41.95, [(brFF[0] + PL_C[0]) / 2, brFF[1] + 120], 1.3, 0, "o"), K(42.9, [(brFF[0] + PL_C[0]) / 2 + 15, brFF[1] + 125], 1.5, 1, "l"),
     K(FIM, [(brFF[0] + PL_C[0]) / 2, -40], 0.6, 0, "io")] };
