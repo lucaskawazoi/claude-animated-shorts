@@ -56,13 +56,15 @@ const moletom = Pf(ESC, "c-grita", MOL[0], MOL[1], DG - 0.005, MOL[2], { from: T
 // ---------- o tubo do Pix e as fichas ----------
 const NOZ: V2 = [560, 560], GAV: V2 = [700, 1040];
 const Tubo: React.FC = () => {
-  const NOW = useNow(), k = NOW >= T_DEDO ? Math.exp(-(NOW - T_DEDO) / 0.3) : 0;
+  // o 1º quadro do capítulo é o último do mergulho (sem tubo): ele entra se desenhando do canto até o bico
+  const NOW = useNow(), k = NOW >= T_DEDO ? Math.exp(-(NOW - T_DEDO) / 0.3) : 0, p = outC(lin(NOW, A4 + 0.15, T_PARTE + 0.45));
+  const traco = { pathLength: 1, strokeDasharray: "1 1", strokeDashoffset: 1 - p };
   return (
     <svg width={1024} height={1536} viewBox="0 0 1024 1536">
-      <path d={`M -40 160 C 260 150, 560 260, ${NOZ[0]} ${NOZ[1] - 40}`} fill="none" stroke="rgba(90,230,255,.35)" strokeWidth={70} strokeLinecap="round" />
-      <path d={`M -40 160 C 260 150, 560 260, ${NOZ[0]} ${NOZ[1] - 40}`} fill="none" stroke="#7befff" strokeWidth={34} strokeLinecap="round" opacity={0.85} />
-      <path d={`M -40 160 C 260 150, 560 260, ${NOZ[0]} ${NOZ[1] - 40}`} fill="none" stroke="#ffffff" strokeWidth={8} strokeLinecap="round" opacity={0.7} />
-      <rect x={NOZ[0] - 34} y={NOZ[1] - 46} width={68} height={52} rx={10} fill="#2c3946" stroke="#7befff" strokeWidth={6} transform={`scale(1) translate(0 ${-6 * k})`} />
+      <path d={`M -40 160 C 260 150, 560 260, ${NOZ[0]} ${NOZ[1] - 40}`} fill="none" stroke="rgba(90,230,255,.35)" strokeWidth={70} strokeLinecap="round" {...traco} />
+      <path d={`M -40 160 C 260 150, 560 260, ${NOZ[0]} ${NOZ[1] - 40}`} fill="none" stroke="#7befff" strokeWidth={34} strokeLinecap="round" opacity={0.85} {...traco} />
+      <path d={`M -40 160 C 260 150, 560 260, ${NOZ[0]} ${NOZ[1] - 40}`} fill="none" stroke="#ffffff" strokeWidth={8} strokeLinecap="round" opacity={0.7} {...traco} />
+      <rect x={NOZ[0] - 34} y={NOZ[1] - 46} width={68} height={52} rx={10} fill="#2c3946" stroke="#7befff" strokeWidth={6} opacity={clamp((p - 0.9) / 0.1)} transform={`scale(1) translate(0 ${-6 * k})`} />
       <circle cx={NOZ[0]} cy={NOZ[1] + 8} r={60 * k} fill="rgba(160,245,255,.55)" />
     </svg>
   );
@@ -166,7 +168,8 @@ const cam4: Key[] = [
   KC(T_LOOP + 0.05, N_CAB2, 2.3, 0, "l"),
 ];
 const sD: Shot = {
-  a: A4, b: T_LOOP, fade: 0, hits: [fim("p10", "dedo-duro")], // o impacto depois da palavra (o som também) focus: D, cam: cam4, atmos: { poeira: 14, seed: 61 },
+  // o impacto vem depois de «dedo-duro», junto com o som
+  a: A4, b: T_LOOP, fade: 0, hits: [fim("p10", "dedo-duro")], focus: D, cam: cam4, atmos: { poeira: 14, seed: 61 },
   layers: [FONT, { ...BG(ESC.nome, D, ESC.h, 0, ESC.W / ESC.H), sharp: true },
     naPintura(<Tubo />, D - 0.005), naPintura(<Gaveta />, D - 0.01, { from: T_FAZ - 0.3, to: T_EAI + 0.45, mv: (tt) => ({ o: 1 - clamp((tt - T_EAI) / 0.4) }) }),
     narrador, avo, moletom,

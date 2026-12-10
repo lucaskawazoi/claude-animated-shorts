@@ -6,8 +6,9 @@ import { t, fim, SEC } from "./pix-base";
 //     «corte» (impacto) acima da cabeça de todos; em «quatro» a placa «≈ R$ 4.583 por mês» acende em cima dela, e em «média»
 //     a faixa diz «R$ 55 mil de faturamento no ano». «Abaixo dela, você não paga»: a manicure passa por baixo da barra sem
 //     parar. «E esse número subiu em outubro»: a câmera volta à placa e o carimbo «SUBIU EM 21/10/2026» bate depois de
-//     «subiu». Em «quatro dias antes» entra voando o calendário de outubro (o 21 circulado; o 25 fica vermelho, «2º TURNO»,
-//     em «segundo»); em «lei», o papel «LEI COMPLEMENTAR 238/2026 · perdoa dívidas de MEI» (grifado em «perdoou»).
+//     «subiu». Em «o Lula» entra voando o calendário de outubro (o 21 circulado em «assinou»; o 25 fica vermelho, «2º TURNO»,
+//     em «segundo»); em «lei», o papel «LEI COMPLEMENTAR 238/2026 · perdoa dívidas de MEI» (grifado em «perdoou»), com a
+//     assinatura e a data (o nome só na voz: âncora, 10/12 20h11).
 //     «Coincidência, claro» (impacto): os papéis saem voando e a câmera pousa no rosto de quem narra, que encara.
 // B · a objeção (p8): chicote para o rapaz do moletom, que grita «é justo, a loja já paga» (placa); a câmera sobe às três
 //     plaquinhas dos guichês, que acendem na palavra: «SIMPLES», «MEI · valor fixo», «CPF»; em «dez» o atendente bate o
@@ -32,7 +33,7 @@ const T_LINHA = t("p7", "linha"), T_CORTE = t("p7", "corte"), F_CORTE = fim("p7"
 // na mesma lei que perdoou dívida de MEI. Coincidência, claro.» · «Aí sempre aparece um: é justo, a loja já paga! A loja pequena
 // paga no Simples, o MEI no valor fixo. Os dez e meio sobram pra quem fica no CPF acima da linha. Dá pra ser MEI? Faz a conta hoje.»
 const T_MEDIA = t("p7", "média"), T_ABAIXO = t("p7", "Abaixo"), F_PAGA7 = fim("p7", "paga"), T_ESSE = t("p7", "esse");
-const T_QUATRO2 = t("p7", "quatro", 2), T_SEGUNDO = t("p7", "segundo"), T_LEI7 = t("p7", "lei");
+const T_LULA = t("p7", "Lula"), T_ASSINOU = t("p7", "assinou"), T_SEGUNDO = t("p7", "segundo"), T_LEI7 = t("p7", "lei");
 const T_SUBIU = fim("p7", "subiu") + 0.02, T_PERDOOU = t("p7", "perdoou"), T_COINC = t("p7", "Coincidência");
 const T_B = SEC.p8.start, T_JUSTO = t("p8", "justo"), F_PAGA = fim("p8", "paga"), T_MAS = t("p8", "loja", 2) - 0.12;
 const T_SIMPLES = t("p8", "Simples"), T_MEI8 = t("p8", "MEI"), T_DEZ8 = t("p8", "dez"), F_MEIO8 = fim("p8", "meio");
@@ -114,12 +115,12 @@ const LINHA = Hw(<Linha />, BAR_C, D_BAR, 2600 * KB, 1100 * KB, 2600, 1100, { fr
 const LINHA_SAI = { ...LINHA, to: T_B + 0.45, mv: mvW(D_BAR, (tt) => ({ dy: -Math.pow(lin(tt, T_B - 0.1, T_B + 0.4), 2) * 1800 })) };
 const LINHA_A = { ...LINHA_SAI, to: T_B };
 const LINHA_B = { ...LINHA_SAI, from: T_B };
-const SUBIU = STAMPL("SUBIU EM 21/10/2026", bar(1300, 860)[0], bar(1300, 860)[1], D_BAR - 0.02, 620 * KB, T_SUBIU, -7, { to: T_QUATRO2 + 0.3, mv: (tt) => ({ o: 1 - lin(tt, T_QUATRO2, T_QUATRO2 + 0.25) }) }, 0.18);
+const SUBIU = STAMPL("SUBIU EM 21/10/2026", bar(1300, 860)[0], bar(1300, 860)[1], D_BAR - 0.02, 620 * KB, T_SUBIU, -7, { to: T_LULA + 0.3, mv: (tt) => ({ o: 1 - lin(tt, T_LULA, T_LULA + 0.25) }) }, 0.18);
 
 // ---------- outubro de 2026: o 21 circulado em «quatro», o 25 marcado «2º TURNO» em «segundo»; a lei entra em «lei» ----------
 // 1/10/2026 é quinta: as duas últimas semanas começam no domingo 18 e no domingo 25 (o 2º turno)
 const Outubro: React.FC = () => {
-  const NOW = useNow(), c = clamp((NOW - T_QUATRO2) / 0.3), m = clamp((NOW - T_SEGUNDO) / 0.2);
+  const NOW = useNow(), c = clamp((NOW - T_ASSINOU) / 0.3), m = clamp((NOW - T_SEGUNDO) / 0.2);
   const cel = 76, x0 = 22, y0 = 150;
   const xy = (d: number): V2 => [x0 + ((d - 18) % 7) * cel + cel / 2, y0 + Math.floor((d - 18) / 7) * (cel + 18) + cel / 2];
   const [x21, y21] = xy(21), [x25, y25] = xy(25);
@@ -144,12 +145,17 @@ const Outubro: React.FC = () => {
 const Lei: React.FC = () => {
   const NOW = useNow(), g = clamp((NOW - T_PERDOOU) / 0.25);
   return (
-    <div style={{ ...BALOO, width: 520, height: 210, boxSizing: "border-box", padding: "20px 26px", background: "#f4f1e6", borderRadius: 8, color: "#1c1a17",
+    <div style={{ ...BALOO, width: 520, height: 250, boxSizing: "border-box", padding: "12px 26px", background: "#f4f1e6", borderRadius: 8, color: "#1c1a17",
       boxShadow: "0 18px 40px rgba(0,0,0,.6)", textAlign: "center", border: "3px solid #b9b2a0" }}>
       <div style={{ fontSize: 40, lineHeight: 1.15, whiteSpace: "nowrap" }}>LEI COMPLEMENTAR</div>
       <div style={{ fontSize: 40, lineHeight: 1.15, whiteSpace: "nowrap" }}>238/2026</div>
       <div style={{ fontSize: 40, lineHeight: 1.3, whiteSpace: "nowrap", marginTop: 8, display: "inline-block", padding: "0 10px",
         background: `linear-gradient(90deg, rgba(255,214,63,.9) ${g * 100}%, transparent ${g * 100}%)` }}>perdoa dívidas de MEI</div>
+      {/* a assinatura do presidente (sem nome escrito na tela: o nome vem na voz) e a data */}
+      <svg width={300} height={34} style={{ display: "block", margin: "2px auto 0" }}>
+        <path d="M 8 30 C 30 4, 44 36, 62 18 S 92 6, 104 26 S 140 34, 156 12 C 168 0, 176 30, 196 22 S 240 14, 290 20" fill="none" stroke="#1d3c8a" strokeWidth={4} strokeLinecap="round" />
+      </svg>
+      <div style={{ fontSize: 26, lineHeight: 1.2, color: "#5b6e62", whiteSpace: "nowrap" }}>Brasília, 21 de outubro de 2026</div>
     </div>
   );
 };
@@ -249,8 +255,8 @@ export const cam3: Key[] = [
   KC(T_ABAIXO + 0.15, C_MAN0, Z_MAN, 0, "io"),                              // segue a manicure por baixo da barra
   KC(MAN_FIM, C_MAN1, Z_MAN, 0, "io"),
   KC(T_SUBIU - 0.05, C_CARIMBO, Z_CARIMBO, 0, "io"),                        // sobe à placa: o carimbo bate depois de «subiu»
-  KC(T_QUATRO2 - 0.1, soma(C_CARIMBO, [3, 2]), Z_CARIMBO + 0.05, 0, "l"),
-  KC(T_QUATRO2 + 0.35, C_FLY, Z_FLY, -0.5, "o"),                             // o calendário de outubro e a lei, ao lado de quem narra
+  KC(T_LULA - 0.1, soma(C_CARIMBO, [3, 2]), Z_CARIMBO + 0.05, 0, "l"),
+  KC(T_LULA + 0.35, C_FLY, Z_FLY, -0.5, "o"),                             // o calendário de outubro e a lei, ao lado de quem narra
   KC(T_COINC - 0.1, soma(C_FLY, [-4, 0]), Z_FLY + 0.05, 0, "l"),
   KC(T_COINC + 0.25, C_COI, Z_COI, 0, "o"),                                   // «Coincidência, claro»: quem narra encara
   KC(T_B + 0.05, soma(C_COI, [2, 0]), Z_COI + 0.05, 0, "l"),
@@ -277,7 +283,7 @@ export const cam3: Key[] = [
 const foco = (tt: number) => (tt >= T_DIVE ? borrao(cam3, D_PORT, T_DIVE, FIM3 - 0.03, 3)(tt) : D_CH);
 
 // ---------- planos ----------
-const LEI_P = ponto([C_FLY[0], C_FLY[1], Z_FLY], D_FLY - 0.2, 0.62, 0.395);
+const LEI_P = ponto([C_FLY[0], C_FLY[1], Z_FLY], D_FLY - 0.2, 0.62, 0.385);
 const voa = (t0: number, d: number) => mvW(d, (tt) => {
   const q = 1 - outC(lin(tt, t0, t0 + 0.22)), e = Math.pow(lin(tt, T_COINC - 0.05, T_COINC + 0.25), 2);
   return { dx: q * 160 + e * 260, dy: q * 60 - e * 80, rot: -3 + q * 14 + e * 12, o: 1 - e };
@@ -290,8 +296,8 @@ const sA: Shot = {
     Hw(<Placa txt="PISTA 3" t0={A3 + 0.03} sai={T_LINHA - 0.35} />, PLACA3, 26, pw(REP, 269, 26), pw(REP, 192, 26), 420, 300, { from: A3 + 0.03, to: T_LINHA + 0.1 }),
     LINHA_A, SUBIU,
     narrador(A3 + 0.35, T_AB, A3 + 0.35),
-    Hz(<Outubro />, FLY_P, D_FLY, 576, 400, Z_FLY, { from: T_QUATRO2 - 0.15, to: T_COINC + 0.3, mv: voa(T_QUATRO2 - 0.15, D_FLY) }),
-    Hz(<Lei />, LEI_P, D_FLY - 0.2, 520, 210, Z_FLY, { from: T_LEI7 - 0.1, to: T_COINC + 0.3, mv: voa(T_LEI7 - 0.1, D_FLY - 0.2) }),
+    Hz(<Outubro />, FLY_P, D_FLY, 576, 400, Z_FLY, { from: T_LULA - 0.1, to: T_COINC + 0.3, mv: voa(T_LULA - 0.1, D_FLY) }),
+    Hz(<Lei />, LEI_P, D_FLY - 0.2, 520, 250, Z_FLY, { from: T_LEI7 - 0.1, to: T_COINC + 0.3, mv: voa(T_LEI7 - 0.1, D_FLY - 0.2) }),
     gente([[0, "g-comemora"]], MAN.px, MAN.py, MAN.ph, { from: T_ABAIXO - 0.1, to: T_AB, anda: andaMan, life: 0,
       mv: mvW(D_CH, (tt) => ({ dx: -(DIM["g-comemora"].head![0] - 0.5) * pw(REP, MAN.ph, D_CH) * asp("g-comemora") + andaMan(tt), dy: passo(T_ABAIXO - 0.1, MAN_FIM)(tt) })) }),
   ],
