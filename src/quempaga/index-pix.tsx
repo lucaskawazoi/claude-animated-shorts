@@ -1,0 +1,19 @@
+// «Pix no CPF em 2027» (Quem Paga?, em pé, filme em camadas). Cada capítulo (pix1…) exporta SHOTS com tempos absolutos da
+// narração (pix-palavras.json); aqui só se juntam. Um trecho sozinho: o modo video do scripts/render.mjs com o intervalo de quadros.
+import React from "react";
+import { AbsoluteFill, Composition, registerRoot } from "remotion";
+import { PALAVRAS } from "./pix-base";
+import { Caption, Film, FPS } from "./motor";
+import CAPS from "./pix-capitulos";
+
+const SHOTS = CAPS.flat().sort((a, b) => a.a - b.a);
+export const FIM = Math.max(...SHOTS.map((s) => s.b));
+// legAte (PROPS='{"legAte":37.6}'): a legenda para nesse segundo. Serve à amostra, que termina no mergulho depois do p6 com a voz
+// cortada ali: sem isso a legenda mostraria as primeiras palavras do p7, que ninguém ouve.
+const Pix: React.FC<{ legAte?: number }> = ({ legAte }) => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <Film shots={SHOTS} />
+    <Caption W={PALAVRAS.filter((w) => w.start < (legAte ?? FIM))} />
+  </AbsoluteFill>
+);
+registerRoot(() => <Composition id="QuemPagaPix" component={Pix} defaultProps={{}} durationInFrames={Math.round(FIM * FPS)} fps={FPS} width={1080} height={1920} />);
