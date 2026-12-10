@@ -442,3 +442,5 @@ const s4: Shot = { a: T_S24, b: FIM1, fade: 0, tone: "url(#chS4)", cam: camS4, f
 export const SHOTS: Shot[] = [s1, s2a, s2b, s4];
 // para a sonda de conferência (o filme não usa)
 export const SONDA = { T_S12, T_S2B, T_S24, TELA_C, TELA_W0, PD, PX, PY, PHW, PWW, CAL, CIT, ETQ, fAvo, fMol };
+// o laço (capítulo 4): o plano do salão congelado no quadro 0, a câmera que começa com a tela do celular cheia e a do quadro 0
+export const LACO = { s1, camS1, TELA_C, zTela: PD * (1 - TELA_W0 / W()) };

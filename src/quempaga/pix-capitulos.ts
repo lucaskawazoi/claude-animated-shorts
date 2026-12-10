@@ -4,5 +4,6 @@ import type { Shot } from "./motor";
 import { SHOTS as C1 } from "./pix1";
 import { SHOTS as C2 } from "./pix2";
 import { SHOTS as C3 } from "./pix3";
-const CAPS: Shot[][] = [C1, C2, C3];
+import { SHOTS as C4 } from "./pix4";
+const CAPS: Shot[][] = [C1, C2, C3, C4];
 export default CAPS;
