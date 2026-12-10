@@ -21,7 +21,7 @@ import { FACH, FIGS_B, DENTRO_B, janelaG, mergulhoSuave, viagem, ultimo } from "
 // p0 40 (céu e casas) · p1 21,73 (caminho, portão, rua) · p2 9,01 (degrau, piso da varanda e o canteiro da esquerda) ·
 // p3 6,9 e p4 6 (porta, batente e o piso de dentro). Em z = 0 as fatias coincidem com a pintura.
 export const PORTA: Cena = cena("cen-porta-noite", [40, 21.73, 9.01, 6.9, 6.0], 1024, 1536);
-const D_RUA = 21.73, D_DEGRAU = 9.01; // fatias.py ponto nos pés de cada um
+export const D_RUA = 21.73, D_DEGRAU = 9.01; // fatias.py ponto nos pés de cada um
 
 // ---------- tempos (voz gravada, words.json) ----------
 const T_ES_FIM = 2.82, T_GRITO = 3.12, T_GRITO_FIM = 4.44, T_N = 4.8;
@@ -32,7 +32,7 @@ const RX = 640, RY = 1125, RH = 540; // pé no degrau da porta (pintura), altura
 // vida própria (giro leve em volta do pé), para o carimbo na sogra acompanhar
 const giro = (t: number) => 0.8 * Math.sin(t * 2.3 + 0.4);
 const pulo = (t: number) => (t >= T_GRITO && t < T_GRITO + 0.15 ? 1 + 0.05 * (1 - (t - T_GRITO) / 0.15) : 1);
-const ROBSON = Pf(PORTA, "robson-colo-sorri", RX, RY, D_DEGRAU, RH, { flip: true, life: 0, swap: [[T_GRITO, "robson-colo-explica.png"]],
+export const ROBSON = Pf(PORTA, "robson-colo-sorri", RX, RY, D_DEGRAU, RH, { flip: true, life: 0, swap: [[T_GRITO, "robson-colo-explica.png"]],
   mv: (t) => ({ rot: giro(t) }) });
 // carimbo já batido na sogra (ombro e quadro do palhaço): centro na pintura, preso ao giro e ao pulo do Robson
 const CS: [number, number] = [600, 798];
@@ -53,24 +53,24 @@ const Selo: React.FC<{ w: number; h: number; rot: number }> = ({ w, h, rot }) =>
     </div>
   );
 };
-const CARIMBO_SOGRA = H((w, h) => <Selo w={w} h={h} rot={-12} />, pxS, pyS, D_SELO, 300 * (D_SELO / 10), 140 * (D_SELO / 10), { mv: segue });
+export const CARIMBO_SOGRA = H((w, h) => <Selo w={w} h={h} rot={-12} />, pxS, pyS, D_SELO, 300 * (D_SELO / 10), 140 * (D_SELO / 10), { mv: segue });
 
 // ---------- o fundo: Wesley, rapaz do carreto, Kombi com a TV no teto ----------
-const WESLEY = Pf(PORTA, "wesley-acena", 410, 1012, D_RUA, 270);
+export const WESLEY = Pf(PORTA, "wesley-acena", 410, 1012, D_RUA, 270);
 const DX = 255, DY = 1045, DH = 290;
-const DUDU = Pf(PORTA, "dudu-encostado", DX, DY, D_DEGRAU, DH);
-const KOMBI = Pf(PORTA, "kombi-noite", 330, 905, D_RUA, 360, { life: 0, shadow: false, mv: (t) => ({ dy: 1.2 * Math.sin(t * 41) }) });
+export const DUDU = Pf(PORTA, "dudu-encostado", DX, DY, D_DEGRAU, DH);
+export const KOMBI = Pf(PORTA, "kombi-noite", 330, 905, D_RUA, 360, { life: 0, shadow: false, mv: (t) => ({ dy: 1.2 * Math.sin(t * 41) }) });
 
 // ---------- a esposa (nuca e ombro, de costas, na frente, fora de foco) ----------
 // posta pela tela do quadro 0 (câmera C0, z 1): pé do recorte em (880, 1970) de tela, 800 px de altura de tela
-const Z0 = 1.0, C0: V2 = [183, 181], D_ES = 4.5; // na frente do batente (p4, 6)
+export const Z0 = 1.0, C0: V2 = [183, 181], D_ES = 4.5; // na frente do batente (p4, 6)
 const telaW = (sx: number, sy: number, d: number, c: V2, z: number): V2 => [c[0] + ((sx - 540) * (d - z)) / F, c[1] + ((sy - 960) * (d - z)) / F];
 const [exw, eyw] = telaW(880, 1985, D_ES, C0, Z0);
-const ESPOSA = Pg("esposa-ombro", exw, eyw, D_ES, (820 * (D_ES - Z0)) / F, { life: 0.4, shadow: false });
+export const ESPOSA = Pg("esposa-ombro", exw, eyw, D_ES, (820 * (D_ES - Z0)) / F, { life: 0.4, shadow: false });
 
 // ---------- o romaneio (prancheta do rapaz do carreto) ----------
 // tamanho em mundo e a folha desenhada em 550 × 750 «pontos» (escala = mundo / 5)
-const RW = 110, RHh = 150, D_R = 8.5, PT = RW / 550;
+export const RW = 110, RHh = 150, D_R = 8.5, PT = RW / 550;
 const [rcx, rcy] = Wc(PORTA, 300, 893, D_R);                    // na mão do rapaz (a prancheta dele), um pouco à frente
 const ponto = (x: number, y: number): V2 => [rcx + (x - 275) * PT, rcy + (y - 375) * PT];
 // a foto: 242 × 290 pontos (a = 0,83, a proporção da pintura em pé que enche o quadro), canto (40, 442): mais alto, a borda
@@ -78,9 +78,10 @@ const ponto = (x: number, y: number): V2 => [rcx + (x - 275) * PT, rcy + (y - 37
 const FOTO_A = (FACH.W / FACH.H) * (FACH.h / 1920), FOTO_HW = 290 * PT, FOTO_D = D_R - 0.005;
 const FOTO_C = ponto(40 + (290 * FOTO_A) / 2, 442 + 145);
 const FOTO_HP = (FOTO_HW * F) / FOTO_D;
-const CAVEAT: Layer = { html: <style>{`@font-face { font-family: Caveat; src: url(${staticFile("fonts/Caveat-700.woff2")}); font-weight: 700; }`}</style>, w: 1, x: 0, y: 0, h: 1, d: 60, sharp: true };
-const LINHAS: [string, string][] = [["TV 70″", "ELOGIOU"], ["SOGRA", "ELOGIOU"], ["WESLEY", "ELOGIOU"], ["PALHAÇO", "ELOGIOU"]];
-const Romaneio: React.FC<{ w: number; h: number }> = ({ w, h }) => {
+export const CAVEAT: Layer = { html: <style>{`@font-face { font-family: Caveat; src: url(${staticFile("fonts/Caveat-700.woff2")}); font-weight: 700; }`}</style>, w: 1, x: 0, y: 0, h: 1, d: 60, sharp: true };
+export const LINHAS: [string, string][] = [["TV 70″", "ELOGIOU"], ["SOGRA", "ELOGIOU"], ["WESLEY", "ELOGIOU"], ["PALHAÇO", "ELOGIOU"]];
+// linhas: quantas linhas estão escritas (fracionário = a linha seguinte se escrevendo da esquerda para a direita)
+export const Romaneio: React.FC<{ w: number; h: number; linhas?: number }> = ({ w, h, linhas = LINHAS.length }) => {
   const k = w / 550;
   const tinta = "#1c2f7a";
   return (
@@ -100,7 +101,8 @@ const Romaneio: React.FC<{ w: number; h: number }> = ({ w, h }) => {
           </div>
           {LINHAS.map(([item, motivo], i) => (
             <div key={i} style={{ position: "absolute", left: 14, right: 10, top: 132 + i * 60, height: 60, display: "flex", alignItems: "flex-end",
-              fontFamily: "Caveat", fontWeight: 700, fontSize: 58, lineHeight: 1, color: tinta, transform: `rotate(${[-0.8, 0.5, -0.3, 0.7][i]}deg)` }}>
+              fontFamily: "Caveat", fontWeight: 700, fontSize: 58, lineHeight: 1, color: tinta, transform: `rotate(${[-0.8, 0.5, -0.3, 0.7][i]}deg)`,
+              clipPath: `inset(0 ${(1 - Math.max(0, Math.min(1, linhas - i))) * 100}% 0 0)` }}>
               <span style={{ width: 56, textAlign: "center" }}>1</span><span style={{ width: 210 }}>{item}</span><span>{motivo}</span>
             </div>
           ))}
@@ -138,7 +140,7 @@ const DE: V2 = [HOLD[0] - 3, HOLD[1] + 4], ZDE = ZH + 0.05;
 // entra-e-sai e pousa no grito); de Robson ao romaneio uma viagem só que abre no meio (a vovó passa menor e nítida, antes
 // passava grande e borrada a caminho do Wesley); o mergulho sai devagar (a borda da foto some em vários quadros)
 const CR_FIM: V2 = [CR[0] - 12, CR[1] + 6];
-const camA: Key[] = [
+export const camA: Key[] = [
   K(0, C0, Z0),
   K(2.8, [C0[0] + 14, C0[1] - 12], Z0 + 0.3, 0, "io"),          // deriva enquanto ela pergunta (o balão dela fica no lugar)
   K(3.12, CR, ZR - 0.1, 0, "io"),                                  // empurra até o rosto do Robson e pousa no grito
@@ -153,7 +155,7 @@ const camA: Key[] = [
 ];
 // foco: no Robson (degrau); na viagem assenta no romaneio (a rua e o Wesley ficam desfocados ao fundo)
 const W_FOCO: [number, number][] = [[0, D_DEGRAU], [5.2, D_DEGRAU], [T_HOLD, D_R]]; // v2: a varanda fica nítida na viagem
-const foco = (t: number) => {
+export const foco = (t: number) => {
   for (let i = 1; i < W_FOCO.length; i++) if (t < W_FOCO[i][0]) {
     const [a, fa] = W_FOCO[i - 1], [b, fb] = W_FOCO[i], p = (t - a) / (b - a);
     return fa + (fb - fa) * p * p * (3 - 2 * p);
