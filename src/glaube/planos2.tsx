@@ -41,8 +41,12 @@ const naLente = (cam: Key[], d: number, Comp: Lente, at: (t: number) => V2): Lay
     mv: (t) => { const c = camAt(cam, t); return { dx: (c[1] * F) / d, dy: (c[2] * F) / d }; } };
 };
 // a luz que toma a lente: centro (fx, fy) %, raio r %, opacidade o
-const luz = (fx: number, fy: number, r: number, o: number): React.CSSProperties => ({ width: LW, height: LH, opacity: o,
-  background: `radial-gradient(circle at ${fx}% ${fy}%, #fffdf3 0%, #fff3cf ${r * 0.5}%, rgba(255,222,150,.92) ${r}%, rgba(255,205,110,0) ${r * 1.7 + 1}%)` });
+const luz = (fx: number, fy: number, r: number, o: number, ang = 0): React.CSSProperties => {
+  const mask = `radial-gradient(circle at ${fx}% ${fy}%, #000 0%, #000 ${r}%, rgba(0,0,0,0) ${r * 1.7 + 1}%)`;
+  return { width: LW, height: LH, opacity: o, maskImage: mask, WebkitMaskImage: mask,
+    background: `repeating-conic-gradient(from ${ang}deg at ${fx}% ${fy}%, rgba(255,176,70,.34) 0deg 4deg, rgba(255,176,70,0) 4deg 13deg), ` +
+      `radial-gradient(circle at ${fx}% ${fy}%, #fffdf3 0%, #fff3cf ${r * 0.5}%, rgba(255,222,150,.92) ${r}%, rgba(255,205,110,0) ${r * 1.7 + 1}%)` };
+};
 
 // ---------- recorte que afunda (some atrás do morro): corta por baixo numa linha fixa no mundo ----------
 // o boneco desce `desce` (fração da própria altura) entre t0 e t1; o corte fica na linha onde estavam os pés
@@ -56,8 +60,8 @@ const Afunda: React.FC<{ t0: number; t1: number; desce: number; children: React.
 // PLANO 4 · brot (17,45 → 21,30)
 // =====================================================================================================================
 const A4 = 17.45, B4 = 639 / 30;                           // 21,30: corte no quadro exato
-const JD4 = DB[4] - 0.02, JH4 = px(620, JD4);               // chão da frente (p4: y ≥ 1296 da pintura)
-const JX4 = [262, 410, 612, 762];
+const JD4 = DB[4] - 0.02, JH4 = px(520, JD4);               // chão da frente (p4: y ≥ 1296 da pintura)
+const JX4 = [236, 404, 604, 772];
 const jpos4 = (i: number) => Wp(JX4[i], 1332, JD4);
 // rostos que trocam na palavra (Jesus 17,75 · harte 18,29 · Rede 18,53 · murren 19,59 · Dann 20,42)
 const EXPR_RED = ["ueberrascht", "schock", "verwirrt", "nachdenklich"] as const;
@@ -119,7 +123,7 @@ const s4: Shot = { a: A4, b: B4, fade: 0, atmos: { poeira: 16, seed: 41 },
     H((w, h) => <Chama w={w} h={h} />, CHX4, CHY4, CHAMA_D, px(300, CHAMA_D), px(300, CHAMA_D), { from: 17.62 }),
     H((w, h) => <Claridade w={w} h={h} />, LUZX, LUZY, LUZ_D, px(900, LUZ_D), px(2300, LUZ_D)),
     H((w, h) => <Sombra w={w} h={h} />, SOX, SOY, SOMB_D, px(620, SOMB_D), px(130, SOMB_D)),
-    ...[0, 1, 2, 3].map((i) => boneco("juenger", jpos4(i)[0], jpos4(i)[1], JD4, JH4, juenger4(i)))],
+    ...[0, 1, 2, 3].map((i) => boneco("juenger", jpos4(i)[0], jpos4(i)[1], JD4, JH4, juenger4(i), { schild: i === 1 || i === 2 }))],
   cam: cam4 };
 
 // =====================================================================================================================
@@ -160,7 +164,7 @@ const Marco: React.FC<{ w: number; h: number }> = ({ w, h }) => {
     </div>
   );
 };
-const MAR_D = JD5 + 0.03, [MAX, MAY] = Wp(286, 1120, MAR_D);  // centro; pé em y ≈ 1185 da pintura (chão p3)
+const MAR_D = JD5 + 0.012, [MAX, MAY] = Wp(286, 1120, MAR_D);  // centro; pé em y ≈ 1185 da pintura (chão p3)
 // cancela de guichê «AMT», fantasma, atravessada no caminho; «Kein» (25,09): a barra voa girando e o poste cai de lado
 const Cancela: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow();
@@ -182,7 +186,7 @@ const Cancela: React.FC<{ w: number; h: number }> = ({ w, h }) => {
     </svg>
   );
 };
-const CAN_D = JD5 + 0.01, [CAX, CAY] = Wp(700, 780, CAN_D);   // poste em x ≈ 615, chão y ≈ 838 da pintura
+const CAN_D = JD5 + 0.01, [CAX, CAY] = Wp(761, 741, CAN_D);   // poste em x ≈ 615, chão y ≈ 838 da pintura
 // etiqueta «30 €» que cai em «Keine» e é riscada em «Gebühr»
 const Etiqueta: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow(), q = clamp((t - 26.12) / 0.26), y = -(1 - q * q) * h * 4.2;
@@ -213,15 +217,15 @@ const cam5: Key[] = [
 ];
 const Sol: Lente = ({ t, fx, fy }) => {
   const q = lin(t, 27.62, B5), o = outC(lin(t, 27.6, 27.95));
-  return <div style={luz(fx, fy, 4 + 150 * q * q, o)} />;
+  return <div style={luz(fx, fy, 4 + 150 * q * q, o, t * 50)} />;
 };
 const s5: Shot = { a: A5, b: B5, fade: 0, hits: [25.09], atmos: { poeira: 8, seed: 52, raios: { x: 0.24, ang: -24, forca: 0.42 } },
   focus: JD5,
   layers: [...nitido(cena("weg")),
     H((w, h) => <Marco w={w} h={h} />, MAX, MAY, MAR_D, px(190, MAR_D), px(250, MAR_D), { from: 21.55 }),
-    H((w, h) => <Cancela w={w} h={h} />, CAX, CAY, CAN_D, px(400, CAN_D), px(220, CAN_D), { from: 23.5, to: 26.35 }),
+    H((w, h) => <Cancela w={w} h={h} />, CAX, CAY, CAN_D, px(620, CAN_D), px(340, CAN_D), { from: 23.5, to: 26.35 }),
     ...[3, 2, 1, 0].map(walker),
-    H((w, h) => <Etiqueta w={w} h={h} />, ETX, ETY, ETQ_D, px(200, ETQ_D), px(108, ETQ_D), { from: 26.1 }),
+    H((w, h) => <Etiqueta w={w} h={h} />, ETX, ETY, ETQ_D, px(300, ETQ_D), px(162, ETQ_D), { from: 26.1 }),
     { ...naLente(cam5, 5.5, Sol, (t) => proj(cam5, t, SOL, DW[0])), from: 27.58 }],
   cam: cam5 };
 
@@ -326,7 +330,7 @@ const cam6: Key[] = [
 const REFL: V2 = Wp(110, 36, DT[1]);
 const Refletor: Lente = ({ t, fx, fy }) => {
   const q = outC(lin(t, A6, 28.7));
-  return <div style={luz(fx, fy, 160 * (1 - q) + 3, 1 - lin(t, 28.55, 28.78))} />;
+  return <div style={luz(fx, fy, 160 * (1 - q) + 3, 1 - lin(t, 28.55, 28.78), t * 50)} />;
 };
 // luzes apagam: escuro em tudo menos num foco âmbar no Konrad (à frente de tudo, atrás dele)
 const Escuro: Lente = ({ t, fx, fy }) => {
@@ -337,13 +341,13 @@ const s6: Shot = { a: A6, b: B6, fade: 0, hits: [28.89], atmos: { poeira: 16, se
   focus: (t) => (t < 29.6 ? 12 : t < 33.4 ? PD : t < 34.1 ? KD + 2 : t < 38.4 ? PD : KD),
   layers: [...cena("studio"),
     T("AUSTRETEN?", LTX, LTY, LETD, 74, 28.89, LETREIRO),
-    boneco("christ", CX, CY, PD, PHh, christ),
-    boneco("skeptiker", SX, SY, PD, PHh, skep),
-    placa("GEMEINSCHAFT!", fC, 31.13, 33.45, { transform: "rotate(-4deg)" }),
+    boneco("christ", CX, CY, PD, PHh, christ, { sharp: true }),
+    boneco("skeptiker", SX, SY, PD, PHh, skep, { sharp: true }),
+    placa("GEMEINSCHAFT!", fC, 31.13, 32.4, { transform: "rotate(-4deg)" }),
     placa("OHNE VEREIN!", fS, 35.73, 38.45, { background: RUBI, color: FACE, transform: "rotate(4deg)" }),
     H((w, h) => <Moeda w={w} h={h} />, MAO[0], MAO[1], MOE_D, px(70, MOE_D), px(70, MOE_D), { from: 37.55 }),
     { ...naLente(cam6, KD + 0.01, Escuro, (t) => proj(cam6, t, [KX, KY - KH * 0.55], KD)), from: 38.38 },
-    boneco("konrad", KX, KY, KD, KH, kon),
+    boneco("konrad", KX, KY, KD, KH, kon, { sharp: true }),
     H((w, h) => <Brilho w={w} h={h} />, CHAVE[0], CHAVE[1], KD - 0.01, px(46, KD), px(46, KD), { from: 38.85 }),
     { ...naLente(cam6, 5.5, Refletor, (t) => proj(cam6, t, REFL, DT[1])), to: 28.8 }],
   cam: cam6 };

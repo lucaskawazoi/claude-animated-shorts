@@ -16,7 +16,7 @@ import type { V2 } from "./kit";
 import { andar, boneco, pose, pulo, vem } from "./boneco";
 
 const px = (tela: number, d: number) => (tela * d) / 10;   // tamanho de mundo que aparece com `tela` px na câmera em z = 0
-const T12 = 73 / 30;                                       // fechadura enche o quadro (último quadro do plano 1); plano 2 em 2,45
+const T12 = 77 / 30, A2 = 2.585, HIT1 = 1.89;                                       // fechadura enche o quadro (último quadro do plano 1); plano 2 em 2,45
 const CUT = 523 / 30;                                      // gravura `brot` enche o quadro; o quadro 524 já é planos2
 // ampliação que o motor deixa depois de um impacto (para casar o plano seguinte sem corte visível)
 const resto = (t: number, h: number) => 1 + 0.12 * Math.exp(-(t - h) / 0.17) + 0.03;
@@ -194,7 +194,13 @@ const Mancha: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow(), s = outC(lin(t, 9.55, 9.86)), esc = lin(t, 9.76, 9.9);
   const cor = `rgb(${Math.round(142 * (1 - esc))}, ${Math.round(27 * (1 - esc))}, ${Math.round(27 * (1 - esc))})`;
   return <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center" }}>
-    <div style={{ width: w, height: h, borderRadius: "50%", background: cor, transform: `scale(${s})` }} />
+    <svg viewBox="-100 -100 200 200" width={w} height={h} style={{ overflow: "visible", transform: `scale(${s}) rotate(${-20 + 30 * s}deg)` }}>
+      <circle r={64} fill={cor} />
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const a = i * 0.698 + (i % 2) * 0.21, R = 56 + ((i * 7) % 13), r = 15 + ((i * 5) % 12);
+        return <circle key={i} cx={R * Math.cos(a)} cy={R * Math.sin(a)} r={r} fill={cor} />; })}
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => { const a = i * 0.9 + 0.4, R = 86 + ((i * 11) % 12);
+        return <circle key={"g" + i} cx={R * Math.cos(a)} cy={R * Math.sin(a)} r={3 + (i % 3) * 2} fill={cor} />; })}
+    </svg>
   </div>;
 };
 // três moedas que escorregam no balcão (3,95 → 4,6)
@@ -290,34 +296,36 @@ const Moldura: React.FC<{ w: number; h: number; furo: [number, number]; from: nu
 // =====================================================================================================================
 const DK = DS.kirche ?? [40, 33.63, 19.21, 9.96, 6.0];
 const K1D = DK[3] - 0.02, K1H = px(480, K1D);
-const [K1X, K1Y] = Wp(512, 1200, K1D);                     // corredor (fatia p3)
-const PDA = 2.6, PWA = 1300, PHA = 2300, T1B = 1.85;       // porta em 1a: d, tamanho em px da câmera em z = 0
+const [K1X, K1Y] = Wp(512, 1200, K1D);
+const HK = K1D + 0.3, [HX, HY] = Wp(512, 690, HK);           // placa do assunto, atrás do Konrad, já no quadro 0                     // corredor (fatia p3)
+const PDA = 2.6, PWA = 1300, PHA = 2300, T1B = 2.2;       // porta em 1a: d, tamanho em px da câmera em z = 0
 const kon1 = pose([
   [0, { expr: "nachdenklich", olhar: [-12, -4], cab: -6, boca: "fala" }],
   [0.5, { expr: "verwirrt", olhar: [0, -8], cab: 0 }],                                          // «passiert»: segue a câmera
   [0.95, { olhar: [12, -10], cab: 8, be1: 40, be2: 70 }],                                       // «aus der»: a mão sobe
   [1.17, { expr: "ueberrascht", olhar: [0, -12], cab: 0, bd1: -45, bd2: -60, be1: 45, be2: 60 }], // «Kirche»
-  [1.42, { expr: "schock" }], ...pulo(1.42, 26),
+  [1.82, { expr: "schock" }], ...pulo(1.82, 26),
 ]);
-const s1a: Shot = { a: 0, b: T1B, hits: [1.49], atmos: { poeira: 16, seed: 2 },
+const s1a: Shot = { a: 0, b: T1B, hits: [HIT1], atmos: { poeira: 16, seed: 2 },
   focus: K1D,
   layers: [...BGP("kirche", DK),
     H((w, h) => <Feixes w={w} h={h} ang={18} forca={0.13} />, Wp(380, 700, 18)[0], Wp(380, 700, 18)[1], 18, px(1500, 18), px(1900, 18)),
+    T("KIRCHENAUSTRITT?", HX, HY, HK, 78, -0.5, { ...PLACA, transform: "rotate(-3deg)" }),
     boneco("konrad", K1X, K1Y, K1D, K1H, kon1),
-    H((w, h) => <Porta w={w} h={h} fecha={[1.2, 1.49]} />, 0, 0, PDA, px(PWA, PDA), px(PHA, PDA), { from: 1.18 })],
-  cam: [K(0, [0, 0], 1.8), K(0.6, [-45, -10], 1.35, 0, "o"), K(1.15, [30, -25], 0.95, 0, "io"), K(1.49, [10, -20], 0.32, 0, "i"),
+    H((w, h) => <Porta w={w} h={h} fecha={[1.6, HIT1]} />, 0, 0, PDA, px(PWA, PDA), px(PHA, PDA), { from: 1.58 })],
+  cam: [K(0, [0, 0], 1.8), K(0.6, [-45, -10], 1.35, 0, "o"), K(1.45, [30, -25], 0.95, 0, "io"), K(HIT1, [10, -20], 0.32, 0, "i"),
     K(T1B, [0, 0], 0.05, 0, "o")] };
 
 // =====================================================================================================================
 // 1b · a porta fechada (1,85 → 2,45): a fechadura apaga e mostra o guichê; mergulho pela fechadura
 // =====================================================================================================================
 const PDB = 8.8, PPD = 10, PHP = 300;                      // hp < 2400·(10 − 8,8 + 0,25)/10 = 348
-const KB = (PDA / (PDA - 0.05)) * resto(T1B, 1.49);        // a porta do fim de 1a, já ampliada pelo impacto
+const KB = (PDA / (PDA - 0.05)) * resto(T1B, HIT1);        // a porta do fim de 1a, já ampliada pelo impacto
 const PWB = PWA * KB, PHB = PHA * KB;
 const FURO: V2 = [(FURO_REL[0] * PWB * PDB) / F, (FURO_REL[1] * PHB * PDB) / F];
-const s1b: Shot = { a: T1B, b: 2.45, fade: 0, focus: PDB,
+const s1b: Shot = { a: T1B, b: A2, fade: 0, focus: PDB,
   layers: [portal("amt", FURO[0], FURO[1], PPD, PHP),
-    H((w, h) => <Porta w={w} h={h} furo luz={(t) => 1 - lin(t, 1.9, 2.05)} />, 0, 0, PDB, px(PWB, PDB), px(PHB, PDB))],
+    H((w, h) => <Porta w={w} h={h} furo luz={(t) => 1 - lin(t, T1B + 0.02, T1B + 0.12)} />, 0, 0, PDB, px(PWB, PDB), px(PHB, PDB))],
   cam: mergulho(T1B, T12, [0, 0], 0, FURO, PPD, PHP) };
 
 // =====================================================================================================================
@@ -332,7 +340,7 @@ const NOME: V2 = [FORM[0], FORM[1] + (0.335 - 0.5) * FH];
 const TAXA: V2 = [LOHN[0], LOHN[1] + (0.6 - 0.5) * LH];
 const ASS: V2 = [FORM[0] + 0.12 * FW, FORM[1] + 0.36 * FH];
 // funcionário atrás do balcão (entre p2 = balcão e p1 = armários), pés escondidos pela frente do balcão
-const BD = DA[2] + 1.2, BH = px(650, BD), [BX, BY] = Wp(455, 905, BD);
+const BD = DA[2] + 1.2, BH = px(650, BD), [BX, BY] = Wp(425, 905, BD);
 // Konrad no chão p3 na frente do balcão
 const K2D = DA[3] - 0.02, K2H = px(480, K2D), [K2X, K2Y] = Wp(600, 1200, K2D), [K2X0] = Wp(-160, 1200, K2D);
 const kon2 = pose([
@@ -362,28 +370,29 @@ const [SGX, SGY] = Wp(492, 121, DA[2] - 0.02);             // letreiro pendurado
 const [MZX, MZY] = Wp(505, 708, PAP + 0.08);               // moedas no tampo do balcão
 const [L30X, L30Y] = Wp(255, 640, PAP);
 const ARR_C: V2 = [(ASS[0] + TAXA[0] - 0.5 * LW) / 2, (ASS[1] + TAXA[1]) / 2];
-const s2: Shot = { a: 2.45, b: 9.95, fade: 0, hits: [7.71], atmos: { poeira: 10, seed: 6 },
+const s2: Shot = { a: A2, b: 9.95, fade: 0, hits: [7.71], atmos: { poeira: 10, seed: 6 },
   focus: 12,
   layers: [...AMT,
     T("STANDESAMT", SGX, SGY, DA[2] - 0.02, 46, 2.87, { color: AMBAR, textShadow: "0 0 14px rgba(247,201,72,.8)" }, 0.3),
-    boneco("standesbeamter", BX, BY, BD, BH, beamter, { sombra: false }),
+    boneco("standesbeamter", BX, BY, BD, BH, beamter, { sombra: false, schild: false }),
     boneco("konrad", K2X, K2Y, K2D, K2H, kon2, { caminho: vem(2.5, 1.12, [K2X0, K2Y], [K2X, K2Y]) }),
     H((w, h) => <Muenzen w={w} h={h} />, MZX, MZY, PAP + 0.08, 260 * U, 30 * U, { from: 3.9 }),
     T("≈ 30 €", L30X, L30Y, PAP, 64, 4.46, { ...PLACA, transform: "rotate(-5deg)" }, 0, 6.6),
     H((w, h) => <Formular w={w} h={h} t0={4.98} />, FORM[0], FORM[1], PAP, FW, FH, { from: 4.98 }),
     H((w, h) => <Lohn w={w} h={h} t0={6.35} />, LOHN[0], LOHN[1], PAP, LW, LH, { from: 6.35 }),
     H((w, h) => <Streifen w={w} h={h} />, TAXA[0], TAXA[1], PAP - 0.01, LW * 0.96, LH * 0.15, { from: 6.48,
-      mv: (t) => { const e = outC(lin(t, 7.71, 8.25)); return { dx: 700 * e, dy: -520 * e + 300 * e * e, rot: 38 * e + (t >= 7.71 ? 4 : 0), o: 1 - lin(t, 8.05, 8.3) }; } }),
+      mv: (t) => { const e = outC(lin(t, 7.71, 7.95)), f = lin(t, 8.22, 8.45);
+        return { dx: -167 * e + 520 * f * f, dy: -99 * e - 420 * f, rot: -5 * e + (t >= 7.71 ? 3 : 0) + 30 * f, s: 1 + 1.12 * e, o: 1 - lin(t, 8.3, 8.45) }; } }),
     H((w, h) => <Pfeil w={w} h={h} />, ARR_C[0], ARR_C[1], PAP - 0.02, TAXA[0] - 0.5 * LW - ASS[0], ASS[1] - TAXA[1], { from: 6.56, to: 8.4 }),
     H((w, h) => <Radierer w={w} h={h} />, NOME[0], NOME[1] - 10, PAP - 0.03, 108 * U, 63 * U, { from: 8.7, to: 9.42,
       mv: (t) => ({ dx: 95 * Math.sin((t - 8.75) * Math.PI * 2 / 0.335), dy: -6 * Math.abs(Math.cos((t - 8.75) * Math.PI * 2 / 0.335)), rot: 6 * Math.sin((t - 8.75) * 18) }) }),
     H((w, h) => <Farelo w={w} h={h} />, NOME[0], NOME[1] + 20, PAP - 0.03, 170 * U, 60 * U, { from: 8.8, to: 9.6 }),
     H((w, h) => <Mancha w={w} h={h} />, NOME[0], NOME[1], PAP - 0.05, px(600, PAP - 0.05), px(600, PAP - 0.05), { from: 9.55 })],
-  cam: [K(2.45, [0, 0], 0), K(3.0, [-30, -215], 0.1, 0, "o"), K(3.35, [-25, -205], 0.15, 0, "l"),
+  cam: [K(A2, [0, 0], 0), K(3.0, [-30, -215], 0.1, 0, "o"), K(3.35, [-25, -205], 0.15, 0, "l"),
     K(3.85, [-60, -20], 0.25, 0, "o"), K(4.6, [-50, -30], 0.45, 0, "l"),
-    K(5.25, [FORM[0], -40], 2.0, 0, "o"), K(6.2, [FORM[0] + 10, -45], 2.15, 0, "l"),
-    K(6.8, [370, -40], 1.6, 0, "o"), K(7.6, [395, -50], 1.85, 0, "l"),
-    K(8.35, [FORM[0] + 4, -30], 2.4, 0, "o"), K(9.4, [FORM[0], -28], 2.6, 0, "l"),
+    K(5.25, [FORM[0], -30], 4.0, 0, "o"), K(6.2, [FORM[0] + 10, -34], 4.3, 0, "l"),
+    K(6.8, [372, -30], 4.0, 0, "o"), K(8.25, [384, -36], 4.25, 0, "l"),
+    K(8.6, [FORM[0] + 4, -105], 5.5, 0, "o"), K(9.4, [FORM[0], -103], 5.65, 0, "l"),
     K(9.95, NOME, 10.6, 0, "i")] };
 
 // =====================================================================================================================
@@ -438,7 +447,7 @@ const s3b: Shot = { a: T3B, b: 17.45, fade: 0, atmos: { poeira: 20, seed: 13 },
   focus: (t) => (t < 15.9 ? K3D : BBD),
   layers: [...ARQ(), FEIXES3(),
     H((w, h) => <Seite1770 w={w} h={h} />, PG[0], PG[1], PGD, PGW, PGH),
-    boneco("konrad", K3X1, K3Y, K3D, K3H, kon3b, { caminho: vem(13.15, 1.4, [K3X, K3Y], [K3X1, K3Y]) }),
+    boneco("konrad", K3X1, K3Y, K3D, K3H, kon3b, { caminho: vem(13.15, 1.4, [K3X, K3Y], [K3X1, K3Y]), sharp: true }),
     H((w, h) => <Lombada w={w} h={h} />, RG[0] + 50, 94, RGD - 0.01, 26, 58, { from: 12.75, to: 15.52,
       mv: (t) => ({ dx: 60 * outC(lin(t, 15.28, 15.5)), rot: -10 * lin(t, 15.28, 15.5) }) }),
     H((w, h) => <Regal w={w} h={h} />, RG[0], RG[1], RGD, 129, 1224, { sharp: false }),
