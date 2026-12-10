@@ -1,0 +1,339 @@
+{
+"adesivo": {
+"h": 833,
+"head": null,
+"w": 817
+},
+"balde-moedas": {
+"h": 930,
+"head": null,
+"w": 780
+},
+"brody-adesivo": {
+"h": 1397,
+"head": [
+0.318,
+0.15
+],
+"w": 881
+},
+"brody-dinheiro": {
+"h": 1406,
+"head": [
+0.465,
+0.144
+],
+"w": 709
+},
+"brody-dorme": {
+"h": 1399,
+"head": [
+0.319,
+0.177
+],
+"w": 954
+},
+"brody-mede": {
+"h": 1409,
+"head": [
+0.707,
+0.155
+],
+"w": 652
+},
+"brody-moeda": {
+"h": 1442,
+"head": [
+0.545,
+0.149
+],
+"w": 622
+},
+"brody-ouve": {
+"h": 1452,
+"head": [
+0.548,
+0.146
+],
+"w": 657
+},
+"brody-placa": {
+"h": 1447,
+"head": [
+0.437,
+0.169
+],
+"w": 791
+},
+"brody-selfie": {
+"h": 1428,
+"head": [
+0.363,
+0.141
+],
+"w": 835
+},
+"brody-susto": {
+"h": 1423,
+"head": [
+0.477,
+0.171
+],
+"w": 647
+},
+"carrinho-roupa": {
+"h": 968,
+"head": null,
+"w": 573
+},
+"cartao-caso": {
+"h": 816,
+"head": null,
+"w": 1074
+},
+"celular": {
+"h": 1289,
+"head": null,
+"w": 681
+},
+"conta-agua": {
+"h": 1161,
+"head": null,
+"w": 789
+},
+"esfregao-balde": {
+"h": 1455,
+"head": [
+0.663,
+0.092
+],
+"w": 686
+},
+"folha-brody-a": {
+"h": 844,
+"head": [
+0.541,
+0.161
+],
+"w": 358
+},
+"folha-frank-e": {
+"h": 817,
+"head": [
+0.484,
+0.097
+],
+"w": 336
+},
+"folha-max-j": {
+"h": 870,
+"head": [
+0.526,
+0.183
+],
+"w": 319
+},
+"frank-bolso": {
+"h": 1378,
+"head": [
+0.511,
+0.095
+],
+"w": 629
+},
+"frank-bracos": {
+"h": 1374,
+"head": [
+0.464,
+0.096
+],
+"w": 567
+},
+"frank-esfregao": {
+"h": 1421,
+"head": [
+0.432,
+0.091
+],
+"w": 647
+},
+"frank-foto": {
+"h": 1366,
+"head": [
+0.517,
+0.095
+],
+"w": 611
+},
+"frank-papel": {
+"h": 1366,
+"head": [
+0.36,
+0.097
+],
+"w": 910
+},
+"frank-pega": {
+"h": 1409,
+"head": [
+0.381,
+0.192
+],
+"w": 620
+},
+"frank-polegar": {
+"h": 1371,
+"head": [
+0.471,
+0.094
+],
+"w": 598
+},
+"guardanapo": {
+"h": 812,
+"head": null,
+"w": 800
+},
+"hidrometro": {
+"h": 634,
+"head": null,
+"w": 988
+},
+"lavadora": {
+"h": 1272,
+"head": null,
+"w": 802
+},
+"lavadora-aberta": {
+"h": 1204,
+"head": null,
+"w": 950
+},
+"lupa": {
+"h": 831,
+"head": null,
+"w": 859
+},
+"maco-notas": {
+"h": 771,
+"head": null,
+"w": 889
+},
+"maquina-troco": {
+"h": 1422,
+"head": null,
+"w": 582
+},
+"marcador-vermelho": {
+"h": 350,
+"head": null,
+"w": 1409
+},
+"max-aponta": {
+"h": 1445,
+"head": [
+0.301,
+0.165
+],
+"w": 788
+},
+"max-bate": {
+"h": 1422,
+"head": [
+0.333,
+0.171
+],
+"w": 781
+},
+"max-escreve": {
+"h": 1430,
+"head": [
+0.441,
+0.151
+],
+"w": 658
+},
+"max-gira": {
+"h": 1406,
+"head": [
+0.353,
+0.169
+],
+"w": 709
+},
+"max-guardanapo": {
+"h": 1422,
+"head": [
+0.374,
+0.164
+],
+"w": 616
+},
+"max-porta": {
+"h": 1427,
+"head": [
+0.418,
+0.159
+],
+"w": 754
+},
+"max-surge": {
+"h": 1441,
+"head": [
+0.133,
+0.15
+],
+"w": 746
+},
+"max-viseira": {
+"h": 1415,
+"head": [
+0.461,
+0.172
+],
+"w": 565
+},
+"moeda": {
+"h": 823,
+"head": null,
+"w": 794
+},
+"moedas": {
+"h": 553,
+"head": null,
+"w": 891
+},
+"mostrador": {
+"h": 845,
+"head": null,
+"w": 826
+},
+"nota-dolar": {
+"h": 628,
+"head": null,
+"w": 1157
+},
+"placa-vende": {
+"h": 957,
+"head": null,
+"w": 643
+},
+"rolo-dinheiro": {
+"h": 843,
+"head": [
+0.093,
+0.461
+],
+"w": 544
+},
+"secadoras": {
+"h": 1420,
+"head": null,
+"w": 591
+},
+"tripe-celular": {
+"h": 1384,
+"head": null,
+"w": 616
+}
+}
