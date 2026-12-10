@@ -67,6 +67,11 @@ const LayerView: React.FC<{ L: Layer; t: number; cam: Key; focus: number; seed: 
     const k = Math.max(1, Lx > 0 ? W2 / (W2 - Lx) : 1, Rx < 2 * W2 ? W2 / (Rx - W2) : 1, Ty > 0 ? H2 / (H2 - Ty) : 1, By < 2 * H2 ? H2 / (By - H2) : 1);
     sx = W2 + (sx - W2) * k; sy = H2 + (sy - H2) * k; h *= k;
   }
+  // fora do quadro não desenha: no mergulho de um portal, camadas que já saíram ficavam ampliadas ≈ 12× e um quadro levava
+  // 297 s (capv4, 09/12). Círculo que contém a camada girada (imagem sem cover: até 4:1) com folga de 60% do meio-quadro
+  // para o tremor, o empurrão e o giro da câmera.
+  const bw = L.html ? (L.w ?? L.h) * (h / L.h) : h * (L.cover ?? 4), bcy = L.base ? sy - h / 2 : sy, R = Math.hypot(bw, h) / 2 + 0.6 * W2;
+  if (sx + R < 0 || sx - R > 2 * W2 || bcy + R < 0 || bcy - R > 2 * H2) return null;
   const blur = L.sharp ? 0 : Math.min(BLUR_MAX, Math.abs(1 / dist - 1 / Math.max(0.3, focus - cz)) * BLUR_K);
   // vida: respiração e balanço leve, e um "pulo" curto quando a imagem troca na palavra
   const life = L.life ?? 0;

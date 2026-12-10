@@ -14,6 +14,9 @@ const chromiumOptions = { gl: process.env.GL || "swangle", disableWebSecurity: f
 const concurrency = Number(process.env.CONC || 8);
 const inputProps = JSON.parse(process.env.PROPS || "{}");
 const serveUrl = await bundle({ entryPoint: path.resolve(process.env.ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
+// cada chamada copia public/ (≈ 340 MB) para o pacote no /tmp; 10 montadores encheram o disco da VM em 09/12 → apaga ao sair
+process.on("exit", () => fs.rmSync(serveUrl, { recursive: true, force: true }));
+for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(s, () => process.exit(1));
 const composition = await selectComposition({ serveUrl, id: process.env.COMP || "ToyShort", browserExecutable, chromiumOptions, inputProps });
 const onBrowserLog = (l) => { if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300)); };
 
