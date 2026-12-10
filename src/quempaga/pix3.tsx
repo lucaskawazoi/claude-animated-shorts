@@ -36,7 +36,7 @@ const T_QUATRO2 = t("p7", "quatro", 2), T_SEGUNDO = t("p7", "segundo"), T_LEI7 =
 const T_SUBIU = fim("p7", "subiu") + 0.02, T_PERDOOU = t("p7", "perdoou"), T_COINC = t("p7", "Coincidência");
 const T_B = SEC.p8.start, T_JUSTO = t("p8", "justo"), F_PAGA = fim("p8", "paga"), T_MAS = t("p8", "loja", 2) - 0.12;
 const T_SIMPLES = t("p8", "Simples"), T_MEI8 = t("p8", "MEI"), T_DEZ8 = t("p8", "dez"), F_MEIO8 = fim("p8", "meio");
-const T_SE8 = t("p8", "Dá"), T_AGORA = t("p8", "Faz");
+const T_SE8 = t("p8", "Dá", 2), T_AGORA = t("p8", "Faz");
 const T_C = SEC.p9.start, T_VOCE9 = t("p9", "Você"), T_PRECO = t("p9", "preço"), F_SUBIR = fim("p9", "subir");
 const T_RECEBE = t("p9", "recebe"), T_IMP1 = t("p9", "Imposto"), T_IMP2 = t("p9", "Imposto", 2), T_EXISTE2 = t("p9", "existe", 2);
 const T_DIVE = T_EXISTE2 - 0.15;

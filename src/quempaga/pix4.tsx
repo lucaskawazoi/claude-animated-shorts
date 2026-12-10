@@ -166,7 +166,7 @@ const cam4: Key[] = [
   KC(T_LOOP + 0.05, N_CAB2, 2.3, 0, "l"),
 ];
 const sD: Shot = {
-  a: A4, b: T_LOOP, fade: 0, hits: [T_DEDO], focus: D, cam: cam4, atmos: { poeira: 14, seed: 61 },
+  a: A4, b: T_LOOP, fade: 0, hits: [fim("p10", "dedo-duro")], // o impacto depois da palavra (o som também) focus: D, cam: cam4, atmos: { poeira: 14, seed: 61 },
   layers: [FONT, { ...BG(ESC.nome, D, ESC.h, 0, ESC.W / ESC.H), sharp: true },
     naPintura(<Tubo />, D - 0.005), naPintura(<Gaveta />, D - 0.01, { from: T_FAZ - 0.3, to: T_EAI + 0.45, mv: (tt) => ({ o: 1 - clamp((tt - T_EAI) / 0.4) }) }),
     narrador, avo, moletom,
