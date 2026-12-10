@@ -269,9 +269,17 @@ const circ14 = HP((w, h) => <Q.Volta3 w={w} h={h} t0={T_14} />, CONTA[0] - CW / 
   dW - 0.006, 0.4 * CW, 0.05 * CH, { from: T_14 });
 
 // ---------- o hidrômetro ----------
+// o hidrômetro não está no portal do cap. 2: entra depois da costura, caindo no cano com um quique (96,95–97,32 s),
+// antes de o Max bater a conta
+const T_HID = 96.95;
+const queda = (t: number) => {
+  const p = t - T_HID;
+  const dy = p < 0.22 ? -(1 - (p / 0.22) ** 2) * 320 : p < 0.37 ? -Math.sin(((p - 0.22) / 0.15) * Math.PI) * 26 : 0;
+  return { dy };
+};
 const hidL: Layer[] = [
-  OP("hidrometro", HID[0], HID[1], dW, HID_H),
-  HP((w, h) => <Q.Mostrador3 w={w} h={h} giro={giro} gal={galoes} noite={noite} brilho={brilho} />, DIAL[0], DIAL[1], dW - 0.01, 2 * DRX, 2 * DRY),
+  OP("hidrometro", HID[0], HID[1], dW, HID_H, { from: T_HID, mv: queda }),
+  HP((w, h) => <Q.Mostrador3 w={w} h={h} giro={giro} gal={galoes} noite={noite} brilho={brilho} />, DIAL[0], DIAL[1], dW - 0.01, 2 * DRX, 2 * DRY, { from: T_HID, mv: queda }),
   // a água que corre do hidrômetro pelo cano até a lavadora do fundo, e as cargas que ela conta
   HP((w, h) => <Q.Fluxo w={w} h={h} de={fw(3, "Every") - 0.1} ate={T_ESC + 0.3} esp={h * 0.07}
     pontos={[[0.0, 0.4], [0.62, 0.4], [0.73, 0.1]]} fichas={[{ t: 114.15, x: 0.62, y: -1.5 }, { t: 114.7, x: 0.62, y: -1.5 }, { t: 115.25, x: 0.62, y: -1.5 }]} />,
