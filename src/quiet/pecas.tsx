@@ -223,7 +223,8 @@ export const Fontes: React.FC = () => <style>{FONTES}</style>;
 // A PROVA REAL na tela: a foto ou o documento de verdade por trás do truque, num cartão no canto de cima (molde de
 // ../ecos/evidencias.tsx). Cabeçalho «REAL», a imagem (w × h px, recortada para caber) e uma linha de fonte e ano. Entra
 // seco (0,1 s), fica de a até b (≥ 1,5 s), sai seco. Imagens em public/quiet/real/ (licença ao lado). Fica acima de y 840.
-export type CartaoReal = { src: string; a: number; b: number; w: number; h: number; fonte: string; lado?: "d" | "e"; rot?: number };
+// tam = letra da linha da fonte (padrão 22 px; para ler no celular, ≥ 32)
+export type CartaoReal = { src: string; a: number; b: number; w: number; h: number; fonte: string; lado?: "d" | "e"; rot?: number; tam?: number };
 const Cartao: React.FC<{ c: CartaoReal; t: number }> = ({ c, t }) => {
   const ent = outC((t - c.a) / 0.1), sai = lin(t, c.b - 0.1, c.b), dx = (1 - ent) * 36 + sai * 36, s = c.lado === "e" ? -1 : 1;
   const h = Math.min(c.h, 840 - 48 - 150);
@@ -236,7 +237,7 @@ const Cartao: React.FC<{ c: CartaoReal; t: number }> = ({ c, t }) => {
           <div style={{ fontFamily: "Anton", fontSize: 40, lineHeight: 1, color: AMARELO, letterSpacing: 4 }}>REAL</div>
         </div>
         <Img src={staticFile(`quiet/${c.src}`)} maxRetries={10} style={{ width: c.w, height: h, objectFit: "cover", display: "block" }} />
-        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 22, color: "#2a2620", marginTop: 9, lineHeight: 1.15 }}>{c.fonte}</div>
+        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: c.tam ?? 22, color: "#2a2620", marginTop: 9, lineHeight: 1.15 }}>{c.fonte}</div>
       </div>
     </div>
   );

@@ -226,7 +226,8 @@ const s2: Shot = { a: C2, b: C3, fade: 0.2, tone: TOM, focus: dT,
   cam: [K(C2, [0, 205], 0.9, -2.5), K(C3, [25, 170], 1.55, 1, "l")] };
 
 // ---------- 3 · «But you can listen.»: volta ao berço, troca seca para quem escuta; ondas dos outros berços ----------
-const s3: Shot = { a: C3, b: C4, fade: 0.2, tone: TOM, focus: VD, hits: [T_LISTEN], atmos: POEIRA,
+// sem impacto em «listen» (crítico de 10/12 19h17: 9 impactos no trecho; este não cobre corte nem dedução)
+const s3: Shot = { a: C3, b: C4, fade: 0.2, tone: TOM, focus: VD, atmos: POEIRA,
   layers: [...cen(BERC), ...voce([[-1e9, "e4-bebe-berra"], [T_LISTEN, "e4-bebe-escuta"]]),
     ...ondasDe(["C", "D", "E", "Hh", "I", "J"], T_LISTEN, C4 + 0.3)],
   cam: [K(C3, mira(CAB, VD, 3.0, 900, 640), 3.0), K(C4, mira(CAB, VD, 3.6, 860, 660), 3.6, 0, "l")] };
@@ -291,7 +292,8 @@ const s9: Shot = { a: C9, b: C10, fade: 0, tone: TOM, focus: VD, hits: [T_STOP],
 // ---------- 10 · a enfermeira: vira (o café voa), «Why did this one stop?!», e vem correndo ----------
 const dN10 = fat(BERC, I_MEIO) - 0.04, N10_H = alt(430, dN10), [N10_X, N10_Y] = Wp(800, 530, dN10);
 const cabN = face("e4-enf-vira", N10_X, N10_H, N10_Y);
-const vem = (t: number) => { const u = clamp((t - T_FIM_WHY) / 0.45), e = u * u; return { s: 1 + 1.25 * e, dy: 230 * e }; };
+// cresce menos: com 1 + 1,25·e a cabeça saía pelo alto do quadro nos 5 últimos quadros (crítico de 10/12 19h17)
+const vem = (t: number) => { const u = clamp((t - T_FIM_WHY) / 0.45), e = u * u; return { s: 1 + 0.6 * e, dy: 280 * e }; };
 const s10: Shot = { a: C10, b: C11, fade: 0.15, tone: TOM, focus: dN10, atmos: POEIRA,
   layers: [...cen(BERC), ...ondasDe(["C", "D", "E", "Hh", "I", "J"], C10 - 0.2, C11 + 0.3),
     ...boneco([[-1e9, "e4-enf-vira"], [T_FIM_WHY, "e4-enf-corre"]], N10_X, N10_Y, dN10, N10_H, { luz: LUZ_B, mv: vem }),
@@ -304,7 +306,9 @@ const s10: Shot = { a: C10, b: C11, fade: 0.15, tone: TOM, focus: dN10, atmos: P
 const dDeb = fat(TETO, 4) - 0.9;
 const s11: Shot = { a: C11, b: C12, fade: 0, tone: TOM, focus: dDeb,
   layers: [...cen(TETO), desfoque(TETO, dT, ZONA, R_ZONA, C11 - 1, C11 - 0.5),
-    O("e4-enf-debruca", 0, 0, dDeb, (1400 * dDeb) / F, { sharp: true, mv: seca(T_FORTY, dDeb, 0, -520, 0.16) }),
+    // entra de baixo (o teto aparece por cima da cabeça dela); de cima, os 2 primeiros quadros eram um tronco sem cabeça
+    // com a borda do recorte à mostra (crítico de 10/12 19h17)
+    O("e4-enf-debruca", 0, 0, dDeb, (1400 * dDeb) / F, { sharp: true, mv: seca(T_FORTY, dDeb, 0, 300, 0.12) }),
     H((w, h) => <Crono w={w} h={h} from={T_FORTY} dur={1.06} ate={40} />, 520, -190, dDeb - 0.05, 420, 110, { from: T_FORTY })],
   cam: [K(C11, [0, 110], 0.4, -3), K(C12, [20, 100], 0.9, -1, "l")] };
 
@@ -321,6 +325,7 @@ const s12: Shot = { a: C12, b: FIM, fade: 0, tone: TOM, focus: dM, atmos: { poei
 
 export const SHOTS: Shot[] = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12];
 // a frase honesta do FATOS.md §2 (Apgar: choro forte = nota máxima; índice de 1952, foto de 1966); a cena do silêncio é ficção
-export const CARTOES: CartaoReal[] = [{ src: "real/e4-apgar.jpg", a: 31.0, b: 35.4, w: 400, h: 465, // maior: a fonte tem de dar para ler no celular
-  fonte: "Dr. Virginia Apgar's newborn score, 1952: a strong cry earns top points. Photo: Library of Congress, 1966" }];
+// a fonte em letra que se lê no celular (com 22 px ela tinha ≈ 3 px na largura do telefone); o crédito da foto vai na descrição
+export const CARTOES: CartaoReal[] = [{ src: "real/e4-apgar.jpg", a: 31.0, b: 35.4, w: 440, h: 400, tam: 34,
+  fonte: "Apgar score, 1952: a strong cry gets top points" }];
 export const DIAS: Dia[] = [];

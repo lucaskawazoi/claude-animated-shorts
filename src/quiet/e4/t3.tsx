@@ -155,16 +155,16 @@ const s2: Shot = { a: C1, b: TIT, tone: TOM, focus: dEnf,
     kf(53.0, 675, 337, dEnf, 1.27, "l")] };
 const s2a: Shot = { ...s2, b: CUT_A };
 const s2b: Shot = { ...s2, a: CUT_B, fade: 0 };
-// «You're four hours old, you know nothing.»: «você» com a mamadeira, olho meio fechado; «0 FACTS» entra com o impacto no
-// fundo desfocado à direita da cabeça (área transparente do recorte, acima do braço da enfermeira), nunca sobre o rosto
+// «You're four hours old, you know nothing.»: «você» sozinho no berço, olho meio fechado (o mesmo recorte do título); «0
+// FACTS» entra com o impacto no canto de cima à direita, nunca sobre o rosto. Antes era o close com a mamadeira e o braço
+// da enfermeira, mas no plano aberto em volta ela já está no balcão (crítico de 10/12 19h17: continuidade quebrada).
+const ESC = pl("e4-bebe-escuta", 594, 938, DN, 2814, [228, 196], [0, 190]); // cabeça embaixo do título
 const s2c: Shot = { a: CUT_A, b: CUT_B, fade: 0, hits: [NOTHING], tone: TOM, focus: DN,
-  layers: [...cen(BERC), plL(MAM), lbl("0 FACTS", ip(MAM, 690, 150), DN - 0.005, 18, NOTHING, CUT_B + 0.1)],
-  cam: [kam(CUT_A, ip(MAM, 440, 300), DN, 2.05), kam(NOTHING, ip(MAM, 445, 298), DN, 2.12, [0, 0], 0, "l"),
-    kam(CUT_B, ip(MAM, 452, 295), DN, 2.2, [0, 0], 0, "l")] };
+  layers: [...cen(BERC), plL(ESC), lbl("0 FACTS", [(560 * (DN - 0.005)) / F, (-330 * (DN - 0.005)) / F], DN - 0.005, 38, NOTHING, CUT_B + 0.1)],
+  cam: [K(CUT_A, [0, 0], 0, 0), K(CUT_B, [0, 0], 0.22, 0, "l")] };
 
 // ===== S4 · 52,76 → 55,00 · o cartão do título e o mergulho no olho =====
 const D_R = DN - 0.01, HP = 130; // reflexo: HP·D_R/1400 = 0,32
-const ESC = pl("e4-bebe-escuta", 594, 938, DN, 2814, [228, 196], [0, 190]); // cabeça embaixo do título
 const OLHO4 = isc(ESC, 201, 196); // o olho da esquerda, na tela
 const P_R = mundo(OLHO4, D_R);
 // o portal só enche o quadro no fim do mergulho: ele completa em T_CHEIO e a câmera segura 3 quadros até o corte (sem faixa
@@ -240,4 +240,4 @@ export const CARTOES: CartaoReal[] = [];
 // contador de dias: entra no fim do título, gira de 1 a 10 durante o mergulho, fica até depois de «rattle»
 export const DIAS: Dia[] = [{ a: 53.9, b: 57.6, de: 1, ate: 10, t0: T_MG, t1: T_AB }];
 export const TITULO: { txt: string; amarela?: string; from: number; to: number; y?: number; tam?: number } | null =
-  { txt: "WHAT IF YOU WERE BORN WITH INFINITE IQ?", amarela: "INFINITE", from: TIT, to: T_MG + 0.35, y: 300, tam: 118 }; // 1,55 s na tela
+  { txt: "WHAT IF YOU WERE BORN WITH INFINITE IQ?", amarela: "INFINITE", from: TIT, to: T_MG + 0.75, y: 300, tam: 118 }; // 1,95 s na tela (1,55 s era pouco para 8 palavras)
