@@ -4,6 +4,8 @@
 #   ex.: bash quadros.sh index-c.tsx NM9C /…/tmp/quadros/nm9-c/f 503,540,769 '{"zonas":true}' c
 # Junte todos os quadros numa chamada (cada chamada empacota o projeto: 75–110 s). Uma chamada por vez. Nada de .mp4 aqui.
 set -e
+# regra da frente (10/12 15h20): no máximo UM render de quadros por sessão na VM → os montadores passam um por vez
+exec 9>/tmp/mep-quadros.lock; flock 9
 cd "$(dirname "$0")/../../.."
 T=/home/lucaskawazoi/.cache/mep-camadas/tmp/$6
 mkdir -p "$T" "$(dirname "$3")"
