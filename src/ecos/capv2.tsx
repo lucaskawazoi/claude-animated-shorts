@@ -268,9 +268,9 @@ const sC: Shot = { a: T_BC, b: T_CE, fade: 0, hits: [T_BC],
         return { dx: ((k * k * 1600 + k * 300) * F) / 9.7, dy: ((-k * k * 1500 - 500 * (1 - p)) * F) / 9.7, rot: 8 * Math.sin(t * 2.1) + k * 260 }; } }),
     ...PINTORES.map((P) => pendL(P, T_CE)),
     ...Array.from({ length: 12 }, (_, i) => moeda(i, 47.85, 0, 700))],
-  cam: [K(T_BC, [-20, -330], 3.8, 0), K(43.15, [-25, -345], 4.4, -1.5, "o"), K(43.9, [-290, -150], 3.0, 0, "io"),
+  cam: [K(T_BC, [-20, -330], 3.8, 0), K(43.15, [-25, -345], 4.4, -1.5, "o"), K(43.75, [-300, 60], 2.2, 0, "o"),
     K(44.7, [telFace[0] + 60, telFace[1] + 20], 4.1, 0, "io"), K(45.6, [telFace[0] + 70, telFace[1] + 25], 4.35, 1, "l"),
-    K(46.5, [90, -70], 0.7, 0, "o"), K(47.3, [100, -80], 0.9, 0, "l"), K(47.95, [-20, 60], 2.6, 0, "io"), K(48.85, [-10, 70], 2.9, 1, "l"),
+    K(46.5, [90, -40], 0.7, 0, "o"), K(47.3, [100, -35], 0.9, 0, "l"), K(47.95, [-20, 60], 2.6, 0, "io"), K(48.85, [-10, 70], 2.9, 1, "l"),
     K(T_CE - 1 / 30, [0, 0], 0, 0, "i")] };
 
 // =====================================================================================================================
@@ -403,7 +403,7 @@ const Revoada: React.FC = () => {
       const t0 = 74.78 + i * 0.07, q = (NOW - t0) / 0.5;
       if (q < 0 || q > 1) return null;
       const h = 1150 + r01(i, 1) * 300, x = -900 + q * 3700, y = 120 + r01(i, 2) * 500 + Math.sin(q * 3 + i) * 80;
-      return <Img key={i} src={img("c1-timbre.png")} maxRetries={10} style={{ position: "absolute", left: x - (h * 0.712) / 2, top: y - h / 2, height: h, width: h * 0.712,
+      return <Img key={i} src={img("v2-timbre.png")} maxRetries={10} style={{ position: "absolute", left: x - (h * 0.712) / 2, top: y - h / 2, height: h, width: h * 0.712,
         transform: `rotate(${-30 + r01(i, 3) * 60 + q * 50}deg)`, filter: "blur(2px) brightness(.95)", boxShadow: "0 20px 40px rgba(0,0,0,.4)" }} />;
     })}</>
   );
@@ -433,7 +433,7 @@ const Relogio: React.FC<{ w: number; h: number; de: number }> = ({ w, h, de }) =
     </div>
   );
 };
-const BALOES: [string, number, number, number, number][] = [["Bonjour", -250, -150, 71.65, 0.72], ["Hello", 150, -205, 71.8, 0.25], ["Guten Tag", -300, 10, 71.95, 0.75],
+const BALOES: [string, number, number, number, number][] = [["Bonjour", -250, -150, 71.65, 0.72], ["Hello", 150, -205, 71.8, 0.25], ["Guten Tag", -225, -55, 71.95, 0.75],
   ["Ciao", 210, -60, 72.1, 0.2], ["Szia", -40, -235, 72.25, 0.5]];
 const camF: Key[] = [
   K(T_EF, [399, -290], 5.6, 0), K(60.3, [399, -300], 6.0, 2, "o"), K(61.5, [320, -282], 2.4, 0, "io"), K(63.0, [190, -262], 2.0, 0, "io"),
@@ -466,7 +466,8 @@ const sF: Shot = { a: T_EF, b: T_FG, fade: 0, hits: [T_EF, 70.35],
 // «¿Por qué ese ministerio?»; a torre na janela emite anéis e uma seta a liga a «TÉLÉGRAPHES»; o Conde pisca; um convite
 // sai da prensa com a foto real do Crillon (1915), que vira a pintura enquanto a câmera mergulha nela.
 // =====================================================================================================================
-const TB = "c1-timbre", TB_D = 7.0, TB_H = 460, TB_W = TB_H * (645 / 906);
+// v2-timbre = c1-timbre com «PARIS, LE 14 MAI 1925» (era AVRIL; o capítulo 1 diz que a ideia veio em maio)
+const TB = "v2-timbre", TB_D = 7.0, TB_H = 460, TB_W = TB_H * (645 / 906);
 const TOPO: V2 = [-250, -40];
 const tb = (fx: number, fy: number): V2 => [TOPO[0] + (fx - 0.5) * TB_W, TOPO[1] + (fy - 0.5) * TB_H];
 const PRENSA: V2 = Wp(470, 380, TB_D);
@@ -477,7 +478,7 @@ const TELEG = tb(0.66, 0.3466), CABEC = tb(0.5, 0.34), SELO = tb(0.5, 0.63);
 const JANELA: V2 = [1010, 78], TIPG = Wp(JANELA[0], JANELA[1], 10);
 const [GX, GY] = Wp(900, 800, 9.5), GH = 330 * PX * 0.95; // mais ao fundo: a cabeça fica acima da faixa da legenda
 // o convite: sai da prensa e para flutuando; a foto (portal) fica um pouco à frente do cartão
-const CV: V2 = [40, -205], CV_D = 6.85, CV_H = 235, CV_W = CV_H * 1.32;
+const CV: V2 = [60, -100], CV_D = 6.85, CV_H = 235, CV_W = CV_H * 1.32;
 const FOTO_G: V2 = [CV[0], CV[1]], FOTO_GD = 6.83, FOTO_GH = ((CV_H * 0.62) * F) / FOTO_GD;
 const voaCv = (d: number) => (t: number) => { const p = outC(lin(t, 85.5, 86.05)); return { dx: ((PRENSA[0] - CV[0]) * (1 - p) * F) / d, dy: ((PRENSA[1] - CV[1]) * (1 - p) * F) / d,
   rot: -20 * (1 - p), s: 0.25 + 0.75 * p }; };

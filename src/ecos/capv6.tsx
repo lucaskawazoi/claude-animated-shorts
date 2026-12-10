@@ -184,7 +184,7 @@ const sB: Shot = { a: T_AB, b: T_BC, fade: 0, hits: [254.99], atmos: { poeira: 1
     H((w, h) => <Fundo w={w} h={h} bg={`radial-gradient(circle at 50% 52%, rgba(12,6,2,.12) 0, rgba(8,4,2,.58) ${0.13 * w}px, rgba(4,2,1,.86) ${0.27 * w}px)`} />, CON[0], 180, 5.9, 2300, 1500,
       { to: 255.2, mv: (t) => ({ o: lin(t, 252.56, 252.8) * (1 - lin(t, 254.97, 255.12)) }) }),
     { ...H((w, h) => <Brilho w={w} h={h} cor="rgba(255,120,40,.95)" />, 0, 0, 5.85, 34, 34, { to: 255.2 }), mv: pinTo(camB, brasa, DE, 5.85) },
-    T("  AL CAPONE  ", CAP[0] + 215, 75, 10.6, 40, 254.99, GOLD, 0.25, 256.35),
+    T("  AL CAPONE  ", CAP[0], -12, 10.6, 36, 254.99, GOLD, 0.25, 256.35),   // logo acima do chapéu do Capone
     T("$50.000", CON[0] + 70, -15, 10.6, 50, 256.49, YELLOW, 0, 259.55),
     T("× 2 = $100.000", CAP[0] - 30, -52, 10.6, 46, 258.46, YELLOW, 0.2, 259.55),
     T("EN 2 MESES", CAP[0] - 30, 4, 10.6, 32, 258.96, LABEL, 0, 259.55),
@@ -359,7 +359,7 @@ const pratoE = (s: number): V2 => [BAL[0] + s * 230, BAL[1] - BAL_H / 2 + 60 + 1
 const camE: Key[] = [
   K(T_DE - 0.2, [20, 40], 1.6, 0), K(277.9, [10, -20], 2.3, 0, "io"), K(278.75, [pratoE(-1)[0] + 30, pratoE(-1)[1] + 40], 4.1, 1, "io"),
   K(279.6, [pratoE(-1)[0] + 60, pratoE(-1)[1] + 30], 4.0, 0, "l"), K(280.55, [pratoE(1)[0] - 30, pratoE(1)[1] + 20], 4.2, -1, "io"),
-  K(281.15, [10, -10], 2.5, 0, "io"), K(281.95, [conSF[0] + 20, conSF[1] + 25], 6.0, 0, "o"), K(282.8, [conSF[0] + 25, conSF[1] + 30], 6.3, 1, "l"),
+  K(281.15, [10, -10], 2.5, 0, "io"), K(281.95, [-60, conSF[1] + 25], 6.0, 0, "o"), K(282.8, [-55, conSF[1] + 30], 6.2, 1, "l"),   // a piscadela com a balança inteira (LE DEBO dentro)
 ];
 const sE: Shot = { a: T_DE, b: T_EF, atmos: { poeira: 12, seed: 37 },
   focus: (t) => (t < 281.3 ? BAL_D : DE),

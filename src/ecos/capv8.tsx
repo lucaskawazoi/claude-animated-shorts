@@ -415,10 +415,10 @@ const desce2 = (t: number) => {
   return { dy: ((top - 330) * PX2W * F) / DPEND, rot };
 };
 const MULT = fig("v8-multidao", 560, 832, 166), CUR = fig("v8-curiosos", 1180, 842, 168), POL = fig("v8-policia", 1372, 848, 176);
-const PRESO = W(848, 352, 9.85), LIMP = W(1185, 430, 9.85), SETA = W(1082, (SILL + FIM_CORDA) / 2, 9.88), POEIRA = W(1005, 760, 9.7);
+const PRESO = W(850, 390, 9.85), LIMP = W(1170, 440, 9.85), SETA = W(1082, (SILL + FIM_CORDA) / 2, 9.88), POEIRA = W(1005, 760, 9.7);
 const camS4: Key[] = [
   K(T3, W(1005, 330), 5.0, 0),
-  K(372.75, W(960, 380), 1.8, 0, "o"),
+  K(372.75, W(960, 330), 1.8, 0, "o"),
   K(373.95, W(900, 690), 2.2, 0, "io"),
   K(374.75, W(995, 345), 6.0, 0, "io"),
   K(375.5, W(990, 365), 6.2, 0, "l"),
@@ -426,15 +426,15 @@ const camS4: Key[] = [
   K(377.75, W(986, 396), 7.1, 0, "l"),
   K(378.7, W(1170, 735), 5.0, 0, "io"),
   K(380.35, W(1180, 730), 5.2, 1, "l"),
-  K(381.1, [420, 40], 3.5, 0, "io"),
-  K(382.3, [410, 25], 3.7, 0, "l"),
-  K(383.6, W(1005, 420), 3.0, 0, "io"),
-  K(384.02, W(995, 410), 5.4, 0, "o"),
-  K(384.9, W(995, 412), 5.7, 0, "l"),
-  K(385.7, W(1005, 430), 2.6, 0, "io"),
-  K(387.9, W(1005, 560), 3.6, 0, "l"),
-  K(388.6, W(1003, 600), 5.4, 0, "io"),
-  K(389.45, W(1003, 610), 5.6, 0, "l"),
+  K(381.1, [400, 80], 3.5, 0, "io"),                       // o Conde no alto e as cabeças da multidão acima da faixa da legenda
+  K(382.3, [395, 85], 3.6, 0, "l"),
+  K(383.6, W(1015, 420), 4.2, 0, "io"),
+  K(384.02, W(1020, 410), 5.4, 0, "o"),
+  K(384.9, W(1020, 412), 5.7, 0, "l"),
+  K(385.7, W(1005, 574), 2.6, 0, "io"),
+  K(387.9, W(1005, 590), 3.6, 0, "l"),
+  K(388.6, W(1003, 614), 5.4, 0, "io"),
+  K(389.45, W(1003, 624), 5.6, 0, "l"),
   K(389.95, W(1003, 760), 4.0, 0, "i"),
   K(390.3, W(1003, 760), 3.7, 0, "o"),
   K(390.85, W(1003, 730), 3.4, 0, "l"),
@@ -453,7 +453,7 @@ const s4: Shot = { a: T3, b: T4, fade: 0, hits: [384.02, 389.49], atmos: { raios
     gente(CORDA2, { life: 0, from: 385.3, to: 390.5, mv: desce2 }),
     H((w, h) => <Brilho w={w} h={h} de={377.2} />, W(985, 410, 9.88)[0], W(985, 410, 9.88)[1], 9.88, 90, 110, { from: 377.2, to: 378.4 }),
     H((w, h) => <Cracha txt="PRESO" from={380.85} risca={381.5} rot={-6} w={w} h={h} />, PRESO[0], PRESO[1], 9.85, 220, 100, { from: 380.85, to: 385.25 }),
-    H((w, h) => <Cracha txt="LIMPIADOR DE VENTANAS" from={383.2} risca={1e6} rot={4} w={w} h={h} />, LIMP[0], LIMP[1], 9.85, 430, 100, { from: 383.2, to: 385.25 }),
+    H((w, h) => <Cracha txt="LIMPIADOR DE VENTANAS" from={383.2} risca={1e6} rot={4} w={w} h={h} />, LIMP[0], LIMP[1], 9.85, 330, 80, { from: 383.2, to: 385.25 }),
     H((w, h) => <Seta9 w={w} h={h} de={385.92} />, SETA[0], SETA[1], 9.88, 50, (FIM_CORDA - SILL) * PX * 0.988, { from: 385.92, to: 389.4 }),
     T("9 M", SETA[0] + 75, SETA[1], 9.88, 46, 386.02, YELLOW, 0, 389.4),
     H((w, h) => <Fumaca w={w} h={h} t0={390.2} />, POEIRA[0], POEIRA[1], 9.7, 320, 230, { from: 390.15, to: 391.05 }),
@@ -558,7 +558,7 @@ const camS7: Key[] = [
   ...mergulho(411.88, BF, [FW[0] + 5, FW[1] + 4], 7.15, FC, 9.95, FC_HP).slice(1),
   K(B, FC, 9.95 * (1 - FC_HP / 1400), 0, "l"),
 ];
-const s7: Shot = { a: T6, b: B, fade: 0, hits: [407.95], atmos: { poeira: 18, seed: 97, raios: { x: 0.06, ang: -20, forca: 0.32 } },
+const s7: Shot = { a: T6, b: B, fade: 0, hits: [407.95], atmos: { poeira: 18, seed: 97 },
   focus: 9.95,
   layers: [FONT, FONTES, BG(MAPA),
     H((w, h) => <Fio w={w} h={h} de={408.22} />, (FA[0] + FC[0]) / 2, (FA[1] + FC[1]) / 2, 9.96, Math.abs(FC[0] - FA[0]) + 40, Math.abs(FC[1] - FA[1]) + 40),
@@ -570,4 +570,21 @@ const s7: Shot = { a: T6, b: B, fade: 0, hits: [407.95], atmos: { poeira: 18, se
     STAMPL("10 AÑOS", FW[0] + 6, FW[1] + 50, 9.94, 150, 411.06, 8)],
   cam: camS7 };
 
-export const SHOTS: Shot[] = [s1, s2, s3, s4, s5, s6, s7];
+// O impacto deixa a tela inteira 3 % maior até o fim do plano (motor: + 0,03 enquanto k > 0); para o último quadro ser
+// exatamente o cenário de abertura do capítulo 9, o fim do S7 é outro plano sem impacto, com a câmera compensando os 3 %
+// (z mais perto do plano das fotos) e devolvendo-os devagar até 409,6 s. Mesmas camadas: o corte em 408,7 s não aparece.
+const S7_CORTE = 408.7, D_FOTOS = 9.95;
+const camS7b: Key[] = (() => {
+  const ts = new Set<number>([S7_CORTE, BF, B]);
+  for (let t = S7_CORTE; t < B; t += 0.05) ts.add(Math.round(t * 1000) / 1000);
+  for (const k of camS7) if (k[0] > S7_CORTE && k[0] < B) ts.add(k[0]);
+  return [...ts].sort((p, q) => p - q).map((t) => {
+    const [, x, y, z, r = 0] = camAt(camS7, t), k0 = Math.exp(-(S7_CORTE - 407.95) / 0.17);
+    const s = 1 + (0.03 + 0.12 * k0) * (1 - outC(lin(t, S7_CORTE, 409.6)));
+    return [t, x, y, D_FOTOS - (D_FOTOS - z) / s, r, "l"] as Key;
+  });
+})();
+const s7a: Shot = { ...s7, b: S7_CORTE };
+const s7b: Shot = { ...s7, a: S7_CORTE, hits: undefined, cam: camS7b };
+
+export const SHOTS: Shot[] = [s1, s2, s3, s4, s5, s6, s7a, s7b];

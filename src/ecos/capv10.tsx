@@ -215,10 +215,11 @@ const ROSTO: Record<string, [number, number]> = {
 };
 const caraC = (src: string) => ptD(src, CONDE_ARQ.x, CONDE_ARQ.y, CONDE_ARQ.d, CONDE_ARQ.hw, ...(ROSTO[src] ?? DIM[src].head!));
 // o chapéu que fica: em conde-chapeu o chapéu ocupa ≈ 67 % da largura, centro em (0,473; 0,099), inclinado −14°
-const T_SOME = 495.73, T_POUSA = 496.12;
+const T_SOME = 495.73, T_POUSA = 496.02;
 const CHAP_C = ptD("conde-chapeu", CONDE_ARQ.x, CONDE_ARQ.y, CONDE_ARQ.d, CONDE_ARQ.hw, 0.473, 0.099);
 const CHAP_W = 0.67 * asp("conde-chapeu") * CONDE_ARQ.hw * (F / CONDE_ARQ.d), CHAP_H = CHAP_W * (DIM["v10-chapeu"].h / DIM["v10-chapeu"].w);
-const CHAP_Y1 = CONDE_ARQ.y - CHAP_H / 2 + 4, CHAP_X1 = CHAP_C[0] - 18;
+// cai no canto direito do quadro de cortiça, ao lado do cartão-postal (fora da faixa da legenda; revisão de 10/12)
+const CHAP_X1 = BX + BW / 2 + 31, CHAP_Y1 = 70;
 
 // as camadas do arquivo, em comum para os planos A (456,65–462,55) e C (468,45–496,6); cada peça entra na sua hora
 const camadasArquivo = (): Layer[] => {
@@ -241,7 +242,7 @@ const camadasArquivo = (): Layer[] => {
     // 459,93 a manchete real (tarjas sobre o nome)
     HD((w, h) => <Papel D={N1} w={w} h={h} ms={MS_N1} tom="sepia(.35) contrast(1.06)" />, N1.X, N1.Y, N1.d, N1.w, hD(N1), { from: N1.from, mv: bate(N1.from) }),
     // 460,96 a foto do hotel, com a data a caneta
-    portalL((w, h) => <Retrato bg="cen-crillon-fachada" figs={[CONDE_P]} w={w} h={h} moldura="foto" sepia={[461.95, 462.45]} />, ...mw(FOTO.X, FOTO.Y, FOTO.d), FOTO.d, FOTO.hp,
+    portalL((w, h) => <Retrato bg="v10-cen-champs-1929" figs={[CONDE_P]} w={w} h={h} moldura="foto" sepia={[461.95, 462.45]} />, ...mw(FOTO.X, FOTO.Y, FOTO.d), FOTO.d, FOTO.hp,
       { from: FOTO.from, mv: bate(FOTO.from) }),
     HD((w, h) => <div style={{ width: w, height: h, position: "relative" }}><Pino w={w} /></div>, FOTO.X, FOTO.Y - FOTO.hp / 2 - 4, FOTO.d - 0.004, 60, 8, { from: FOTO.from + 0.1 }),
     HD((w, h) => <Escrito w={w} h={h} txt="París, 5 de julio de 1929" de={461.05} dur={0.55} />, FOTO.X, FOTO.Y - FOTO.hp / 2 - 22, FOTO.d, 150, 17, { from: 461.0 }),
@@ -272,12 +273,12 @@ const camadasArquivo = (): Layer[] => {
     PD("conde-calmo", cv.x, cv.y, cv.d, cv.hw, { from: 457.85, to: T_SOME + 0.07, mv: chegaC,
       swap: [[459.9, "conde-apresenta.png"], [468.45, "conde-calmo.png"], [471.64, "conde-escuta.png"], [475.68, "conde-surpreso.png"], [477.2, "conde-calmo.png"],
         [482.45, "conde-sorriso.png"], [484.0, "conde-segredo.png"], [486.6, "conde-calmo.png"], [490.8, "conde-apresenta.png"], [494.19, "conde-chapeu.png"]] }),
-    // some numa nuvem; o chapéu fica no ar, cai e fica no chão
+    // some numa nuvem; o chapéu fica no ar, cai e fica pendurado no canto do quadro
     HD((w, h) => <Fumaca w={w} h={h} t0={T_SOME} />, cv.x, cv.y - 290, cv.d - 0.15, 400, 500, { from: T_SOME, to: T_SOME + 0.8 }),
     { src: "v10-chapeu.png", x: CHAP_C[0], y: CHAP_C[1], h: CHAP_H, d: cv.d - 0.25, from: T_SOME + 0.07,
       mv: (t) => { const p = clamp((t - T_SOME - 0.12) / (T_POUSA - T_SOME - 0.12)), q = t - T_POUSA;
         const quica = q > 0 && q < 0.18 ? -10 * Math.sin((Math.PI * q) / 0.18) : 0;
-        return { dx: (CHAP_X1 - CHAP_C[0]) * p, dy: (CHAP_Y1 - CHAP_C[1]) * p * p + quica, rot: -14 + 14 * p + (q > 0 ? 0 : Math.sin(p * 9) * 8) }; } } as Layer,
+        return { dx: (CHAP_X1 - CHAP_C[0]) * p, dy: (CHAP_Y1 - CHAP_C[1]) * p * p + quica, rot: -14 + 6 * p + (q > 0 ? 0 : Math.sin(p * 9) * 8) }; } } as Layer,
   ];
 };
 const Polvo: React.FC<{ w: number; h: number; t0: number }> = ({ w, h, t0 }) => {
@@ -304,7 +305,9 @@ const Traca: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 // A · arquivo (456,65 → 462,55): o quadro desce; a lenda (Capone) e «?»; o Conde entra; «esto:» a manchete real de 1929;
 // a foto do hotel com a data; mergulho na foto.
 // =====================================================================================================================
-const CF = "cen-crillon-fachada", DS_CF = [40, 40, 18.65, 15.29, 6.0], D_P = 15.29, HW_P = 795;
+// a prisão de 5/7/1929 foi num hotel elegante da Champs-Élysées (a matéria real), não no Crillon do golpe de 1925
+// p4 (o chão da frente, d = 6) fica no plano do chão do meio: com a câmera avançando, a laje a 6 subia e cobria as pernas
+const CF = "v10-cen-champs-1929", DS_CF = [40, 24.34, 19.78, 15.93, 15.93], D_P = 15.93, HW_P = 828;
 const CONDE_P: Fig = { src: "conde-calmo", x: Wp(1040, 805, D_P)[0], yF: Wp(1040, 805, D_P)[1], d: D_P, hw: HW_P };
 const FOTO_W = mw(FOTO.X, FOTO.Y, FOTO.d);
 const camA: Key[] = [
@@ -356,7 +359,7 @@ const Abierto: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 const PAS_W = 92, PAS_H = 126, AB_W = 250, AB_H = 160;
 const ABERTO: V2 = [peitoPas[0] * (F / D_PAS) + LEQUE[2][0], peitoPas[1] * (F / D_PAS) + LEQUE[2][1] + 30]; // projeto
 const camB: Key[] = [
-  K(462.55, [0, 0], 0, 0), K(463.3, Wp(1040, 700, D_P), zk(D_P, 1.35), 0, "io"), K(464.05, Wp(1045, 690, D_P), zk(D_P, 1.42), 0, "l"),
+  K(462.55, [0, 0], 0, 0), K(463.3, Wp(1040, 660, D_P), zk(D_P, 1.35), 0, "io"), K(464.05, Wp(1045, 650, D_P), zk(D_P, 1.42), 0, "l"),
   K(464.35, caraP, zk(D_P, 2.1), 0, "o"), K(464.7, [caraP[0] + 6, caraP[1] + 4], zk(D_P, 2.15), 0, "l"),
   K(465.15, Wp(1030, 480, D_P), zk(D_P, 1.6), 0, "io"), K(465.85, Wp(1040, 560, D_P), zk(D_P, 1.28), 0, "o"), K(466.75, Wp(1042, 555, D_P), zk(D_P, 1.34), 0, "l"),
   KD(467.35, ABERTO[0], ABERTO[1], D_PAS - 0.2, 4.0, "o"), KD(468.2, ABERTO[0] + 8, ABERTO[1] + 3, D_PAS - 0.2, 4.25, "l"), KD(468.6, ABERTO[0] + 8, ABERTO[1] + 3, D_PAS - 0.2, 4.25, "l"),
@@ -366,9 +369,9 @@ const PAG = "arquivo/v10-jornal-pagina.jpg", PAG_HS = 2750, T_GIRA = 468.02, T_B
 const pagB = naTela(camB, T_BC, (camB[camB.length - 1][3] as number) + 2, 960, 540, PAG_HS);
 const sB: Shot = { a: 462.55, b: T_BC, fade: 0, focus: (t) => (t < 466.8 ? D_P : D_PAS - 0.2),
   layers: [FONT, ...nitido(BGP("prof/" + CF, DS_CF)),
-    T("PARÍS · 1929", ...Wp(985, 300, 18.6), 18.6, 46, 464.73, SIGN, 0.4),
-    Pg("v10-agente-a", AG_A.x, AG_A.yF, D_P, 740, { mv: (t) => { const e = outC(lin(t, 462.62, 463.35)); return { dx: -(1 - e) * 1350, dy: -Math.abs(Math.sin(t * 8)) * 12 * (1 - e) }; } }),
-    Pg("v10-agente-b", AG_B.x, AG_B.yF, D_P, 735, { flip: true, mv: (t) => { const e = outC(lin(t, 462.8, 463.55)); return { dx: (1 - e) * 1000, dy: -Math.abs(Math.sin(t * 8)) * 12 * (1 - e) }; } }),
+    T("PARÍS · 1929", ...Wp(930, 285, 19.5), 19.5, 46, 464.73, SIGN, 0.4),   // na frente das árvores e da marquise (fatia 2)
+    Pg("v10-agente-a", AG_A.x, AG_A.yF, D_P, 771, { mv: (t) => { const e = outC(lin(t, 462.62, 463.35)); return { dx: -(1 - e) * 1350, dy: -Math.abs(Math.sin(t * 8)) * 12 * (1 - e) }; } }),
+    Pg("v10-agente-b", AG_B.x, AG_B.yF, D_P, 766, { flip: true, mv: (t) => { const e = outC(lin(t, 462.8, 463.55)); return { dx: (1 - e) * 1000, dy: -Math.abs(Math.sin(t * 8)) * 12 * (1 - e) }; } }),
     { ...Pg(CONDE_P.src, CONDE_P.x, CONDE_P.yF, D_P, HW_P, { life: 0, mv: vida(462.55, 0.7), swap: [[464.11, "conde-algemado.png"]] }) },
     ...LEQUE.map(([ox, oy, r], i): Layer => {
       const t0 = T_PAS + i * 0.06;
@@ -407,7 +410,7 @@ const camC: Key[] = [
   KD(491.3, cC[0] - 40, cC[1] + 60, CONDE_ARQ.d, 1.9, "io"), KD(492.6, cC[0] - 70, cC[1] + 80, CONDE_ARQ.d, 1.85, "l"),
   KD(493.45, -60, 20, D_B, 2.3, "io"), KD(493.95, -110, 30, D_B, 2.75, "o"), KD(494.2, -108, 30, D_B, 2.7, "l"),
   KD(494.7, cCh[0], cCh[1] + 20, CONDE_ARQ.d, 2.5, "io"), KD(495.6, cCh[0] - 10, cCh[1] + 70, CONDE_ARQ.d, 2.2, "l"),
-  KD(495.9, cCh[0] - 20, cCh[1] + 120, CONDE_ARQ.d, 2.05, "o"), KD(496.12, 10, 250, D_B, 1.55, "io"),
+  KD(495.9, cCh[0] - 20, cCh[1] + 120, CONDE_ARQ.d, 2.05, "o"), KD(496.1, 0, 85, D_B, 1.8, "io"),
 ];
 camC.push(...mergulho(496.15, 496.6 - 1 / 30, [camC[camC.length - 1][1], camC[camC.length - 1][2]], camC[camC.length - 1][3], mw(POSTAL.X, POSTAL.Y, POSTAL.d), POSTAL.d, POSTAL.hp).slice(1));
 // a página do jornal cobre a tela na costura e voa para a esquerda
@@ -460,6 +463,7 @@ const sD: Shot = { a: 496.6, b: 510, fade: 0, focus: 19.66,
   layers: [...torreNoite(),
     HD((w, h) => <Estrelas w={w} h={h} />, 0, dz(0, 230)[1], 39.5, 2000, 700),
     HD((w, h) => <Brilho w={w} h={h} />, dz(768, 0)[0], dz(0, 790)[1], 19.4, 2000, 230)],
-  cam: [K(496.6, [0, 0], 0, 0), K(503.3, [8, -22], 0.8, 0, "io"), K(510, [16, -44], 1.6, 0, "io")] };
+  // deriva contínua: com duas chaves "io" a câmera parava ≈ 1 s no meio (quadro parado em 502,8–503,9, revisão de 10/12)
+  cam: [K(496.6, [0, 0], 0, 0), K(510, [16, -44], 1.6, 0, "l")] };
 
 export const SHOTS: Shot[] = [sA, sB, sC, sD];

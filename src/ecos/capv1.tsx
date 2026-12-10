@@ -168,8 +168,8 @@ const camA: Key[] = [
   K(0, [coFace[0] - 95, coFace[1] + 70], 3.0, -4), K(1.25, [coFace[0] - 30, coFace[1] + 55], 4.4, -1, "o"),
   K(2.45, [coFace[0] + 70, coFace[1] + 30], 3.4, 1.5, "io"), K(3.5, [40, 110], 0.7, 0, "io"), K(4.55, [20, 105], 0.9, 0, "l"),
   K(5.5, [-60, 95], 1.5, -1.5, "io"), K(6.05, [coGrav[0], coGrav[1] + 25], 6.0, 0, "o"), K(6.95, [coGrav[0] + 8, coGrav[1] + 30], 6.3, 1, "l"),
-  K(7.85, [ruFace[0] + 30, ruFace[1] + 40], 5.2, 0, "o"), K(9.2, [ruFace[0] + 40, ruFace[1] + 45], 5.5, -1, "l"),
-  K(9.5, [ruFace[0] + 80, ruFace[1] + 20], 6.3, 0, "o"), K(10.3, [(ruFace[0] + coFace[0]) / 2, coFace[1] + 70], 4.0, 1.5, "io"),
+  K(7.85, [ruFace[0] + 30, ruFace[1] + 40], 5.2, 0, "o"), K(9.2, [ruFace[0] + 40, ruFace[1] - 10], 5.3, -1, "l"),
+  K(9.5, [ruFace[0] + 20, ruFace[1] - 45], 5.8, 0, "o"), K(10.3, [(ruFace[0] + coFace[0]) / 2, coFace[1] + 70], 4.0, 1.5, "io"),
   K(11.35, [carteiraRu[0] + 20, carteiraRu[1]], 5.6, 0, "io"), K(T12, carteiraRu, 7.0, 0, "i"), K(T12 + 0.3, carteiraRu, 7.2, 0, "l"),
 ];
 const sA: Shot = { a: 0, b: T12, atmos: { poeira: 24, seed: 5, raios: { x: 0.3, ang: -24, forca: 0.4 } },
@@ -185,7 +185,7 @@ const sA: Shot = { a: 0, b: T12, atmos: { poeira: 24, seed: 5, raios: { x: 0.3, 
     em("v1-fotografo", FOT, { flip: true, life: 0.5 }),
     em("v1-agente-costas", COSTAS, { life: 0.5 }),
     T("PETER RUBANO", ruFace[0] - 5, ruFace[1] - 140, 9.75, 40, 7.85, LABEL, 0, 9.3),
-    T("5 AÑOS", ruFace[0] + 205, ruFace[1] - 40, 9.7, 50, 9.33, YELLOW, 0, 10.6),
+    T("5 AÑOS", ruFace[0], ruFace[1] - 150, 9.7, 50, 9.33, YELLOW, 0, 10.6), // em cima do chapéu do Rubano (não ao lado de outro agente)
     H((w, h) => <Estrela w={w} h={h} ts={[6.35]} />, coGrav[0] + 6, coGrav[1] + 95, 9.7, 60, 60, { from: 6.1, to: 7.0 }),
     H((w, h) => <Estrela w={w} h={h} ts={[8.15]} />, pt("v1-rubano-placa", RU.x, 0.12, 0.43, RU.hw, RU.y)[0], pt("v1-rubano-placa", RU.x, 0.12, 0.43, RU.hw, RU.y)[1], 9.7, 70, 70, { from: 7.9, to: 8.7 }),
     // flashes de jornal (a camada presa à câmera tem de ficar à frente de tudo o que se vê: d entre a câmera e a 1ª camada)
@@ -294,7 +294,7 @@ const sC: Shot = { a: T23, b: T34, fade: 0, hits: [16.54],
     STAMPL("VENDIDA", SELO[0], SELO[1], 9.9, 660, 16.54, -8),
     // o Conde entra andando pela direita quando a câmera recua (antes disso o pé dele ficaria fora do quadro)
     em("conde-apresenta", CT, { from: 17.15, mv: (t) => ({ dx: ((1 - outC(lin(t, 17.15, 17.85))) * 800 * F) / CT.d, dy: t < 17.85 ? (-Math.abs(Math.sin(t * 9)) * 10 * F) / CT.d : 0 }) }),
-    hud(camC, 4.5, (w, h) => <Nuvem w={w} h={h} t0={18.35} t1={T34} t2={99} t3={100} pre />, 2200, 1300, { from: 18.3 })],
+    hud(camC, 4.5, (w, h) => <Nuvem w={w} h={h} t0={18.55} t1={fr(563)} t2={99} t3={100} pre />, 2200, 1300, { from: 18.5 })],
   cam: camC };
 
 // =====================================================================================================================
@@ -321,7 +321,7 @@ const sD: Shot = { a: T34, b: T45, fade: 0, hits: [19.53], tone: TOM,
     H((w, h) => <Fumaca w={w} h={h} t0={20.22} />, maco[0] + 20, maco[1] - 60, 8.6, 700, 480, { from: 20.2, to: 21.05 }),
     H((w, h) => <Balao txt="¡GRACIAS!" from={21.12} w={w} h={h} />, parCapo[0] + 150, parCapo[1] - 125, 10.5, 300, 112, { from: 21.12, to: 21.72 }),
     hud(camD, 5.7, (w, h) => <Pelicula w={w} h={h} a={T34} b={T45} />, 2200, 1300),
-    hud(camD, 5.7, (w, h) => <Nuvem w={w} h={h} t0={18.35} t1={T34} t2={T34} t3={19.15} pre={false} />, 2200, 1300, { to: 19.2 })],
+    hud(camD, 5.7, (w, h) => <Nuvem w={w} h={h} t0={18.55} t1={fr(563)} t2={T34} t3={19.0} pre={false} />, 2200, 1300, { to: 19.05 })],
   cam: camD };
 
 // =====================================================================================================================

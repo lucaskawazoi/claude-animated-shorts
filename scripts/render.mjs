@@ -10,10 +10,12 @@ import { renderMedia, renderStill, selectComposition } from "@remotion/renderer"
 
 const [mode, out, a3, a4, a5] = process.argv.slice(2);
 const browserExecutable = process.env.CHROME || "/usr/bin/google-chrome";
-const chromiumOptions = { gl: process.env.GL || "swangle", disableWebSecurity: false };
+// no notebook, dentro da janela da placa (scripts/notebook/placa.sh exporta RENDER_GPU=1 DISPLAY=:0), desenha na RTX 3060:
+// no processador (swangle) o capítulo 1 saía a ≈ 6 s por quadro (09/12), e o par A do grace mediu 40× com a placa
+const chromiumOptions = { gl: process.env.GL || (process.env.RENDER_GPU === "1" ? "vulkan" : "swangle"), disableWebSecurity: false };
 const concurrency = Number(process.env.CONC || 8);
 const inputProps = JSON.parse(process.env.PROPS || "{}");
-const serveUrl = await bundle({ entryPoint: path.resolve(process.env.ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
+const serveUrl = await bundle({ entryPoint: path.resolve(process.env.ENTRY || "src/index.ts"), publicDir: path.resolve("public"), enableCaching: false }); // sem cache do webpack: crescia ≈ 260 MB por pacote (2,4 GB em 10/12)
 // cada chamada copia public/ (≈ 340 MB) para o pacote no /tmp; 10 montadores encheram o disco da VM em 09/12 → apaga ao sair
 process.on("exit", () => fs.rmSync(serveUrl, { recursive: true, force: true }));
 for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(s, () => process.exit(1));

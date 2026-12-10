@@ -2,7 +2,7 @@
 // o 85 é Al Capone (cada um na sua cela, sem encontro). 1.200 pedidos de médico, os guardas riem, «No fingía»; morre em 1947
 // num hospital de prisão do Missouri; segredo de dois anos até o irmão contar num julgamento. A pista paga: «¿Te acuerdas?
 // Ni un periódico» traz de volta o MESMO jornal em branco do capítulo 4 (LE JOURNAL · 1925, colunas vazias), que vai para o
-// quadro do arquivo onde nenhum jornal americano fala da torre; o livro de 1961 do outro agente; e «tal vez no la vendió ni
+// arquivo, onde nenhum jornal americano fala da torre; o livro de 1961 do outro agente; e «tal vez no la vendió ni
 // una»: os carimbos «VENDIDA» caem da torre. Termina na lente de uma lupa que é o arquivo (cen-arquivo-cidade, capítulo 10).
 // Trocas de cenário sem corte: janela acesa (ilha → corredor), barra da cela que cruza a lente, papel que cobre a lente,
 // cortina do hospital, o jornal que cobre a lente, a ilustração do livro (arquivo → café) e a lente da lupa (café → cap. 10).
@@ -28,11 +28,6 @@ const lente = (cam: Key[], d: number, w: number, h: number, node: React.ReactNod
     return { dx: (wx * F) / d, dy: (wy * F) / d, s: (dist / d) * (p.s ?? 1), o: p.o ?? 1, rot: p.rot ?? 0 };
   },
 });
-// onde um ponto de mundo (x, y) na profundidade d aparece na tela no tempo t; k = ampliação em relação a z = 0
-const proj = (cam: Key[], t: number, x: number, y: number, d: number) => {
-  const c = camAt(cam, t), s = F / (d - c[3]);
-  return { X: FRAME.W2 + (x - c[1]) * s, Y: FRAME.H2 + (y - c[2]) * s, k: d / (d - c[3]) };
-};
 // a partir de quando uma camada na profundidade d passa de `mag` vezes a ampliação (a câmera a atravessa: some antes)
 const some = (cam: Key[], d: number, t0: number, t1: number, mag = 6) => { for (let t = t0; t < t1; t += 1 / 120) if (d / Math.max(0.01, d - camAt(cam, t)[3]) > mag) return t; return t1; };
 // varredura horizontal que cobre a tela inteira em tc (dir 1: da direita para a esquerda)
@@ -109,10 +104,11 @@ const Americano: React.FC<{ w: number; h: number; ano: number; marca: number }> 
     </div>
   );
 };
-// o quadro de cortiça no cavalete do arquivo: seis jornais americanos 1925–1935, o jornal de Paris (chega em `paris`) e a
+// o quadro de cortiça no cavalete do arquivo: só os seis jornais americanos 1925–1935 (o de Paris NÃO entra: não verificamos
+// jornais franceses, FATOS) e a
 // ficha «TORRE EIFFEL · 0 LÍNEAS» (em `ficha`, o zero bate em `zero`). Desenhado em 960 × 1080 (quadro em cima, pernas embaixo).
 const MARCAS = [439.2, 439.55, 439.9, 440.25, 440.6, 440.95];
-const Tablero: React.FC<{ w: number; h: number; paris: number; ficha: number; zero: number }> = ({ w, h, paris, ficha, zero }) => {
+const Tablero: React.FC<{ w: number; h: number; ficha: number; zero: number }> = ({ w, h, ficha, zero }) => {
   const NOW = useNow(), k = h / 1080, fp = outC((NOW - ficha) / 0.15);
   const pin = (x: number, y: number) => <div style={{ position: "absolute", left: x - 9, top: y - 9, width: 18, height: 18, borderRadius: 9, background: "radial-gradient(circle at 35% 35%, #ff8a7a, #b01818 70%)", boxShadow: "0 3px 4px rgba(0,0,0,.5)" }} />;
   return (
@@ -135,12 +131,11 @@ const Tablero: React.FC<{ w: number; h: number; paris: number; ficha: number; ze
             </div>
           );
         }))}
-        {NOW >= paris ? <div style={{ position: "absolute", left: 700, top: 50, transform: "rotate(4deg)" }}><Jornal w={200} h={294} />{pin(100, 10)}</div> : null}
         {NOW >= ficha ? (
-          <div style={{ position: "absolute", left: 688, top: 380, width: 236, height: 240, transform: `rotate(-3deg) scale(${0.6 + 0.4 * fp})`, opacity: fp,
+          <div style={{ position: "absolute", left: 688, top: 175, width: 236, height: 290, transform: `rotate(-3deg) scale(${0.6 + 0.4 * fp})`, opacity: fp,
             background: "#fbf7ec", border: "6px solid #d01f1f", borderRadius: 8, boxShadow: "0 8px 14px rgba(0,0,0,.45)", textAlign: "center", fontFamily: "Baloo" }}>
-            <div style={{ fontSize: 40, lineHeight: 1.05, color: "#26324a", marginTop: 14 }}>TORRE<br />EIFFEL</div>
-            {NOW >= zero ? <div style={{ fontSize: 62, lineHeight: 1.1, color: "#d01f1f", transform: `scale(${1 + 1.2 * (1 - outC((NOW - zero) / 0.12))})` }}>0 LÍNEAS</div> : null}
+            <div style={{ fontSize: 48, lineHeight: 1.05, color: "#26324a", marginTop: 22 }}>TORRE<br />EIFFEL</div>
+            {NOW >= zero ? <div style={{ fontSize: 64, lineHeight: 1.1, marginTop: 10, color: "#d01f1f", transform: `scale(${1 + 1.2 * (1 - outC((NOW - zero) / 0.12))})` }}>0 LÍNEAS</div> : null}
             {pin(118, 8)}
           </div>
         ) : null}
@@ -297,18 +292,27 @@ const naJanela = (f: Fig): Layer => {
   const [u, v] = plate(f.x, f.yF, f.d), ph = (f.hw * F) / f.d / PX, k = JAN_HP / 1024;
   return { src: f.src + ".png", x: (VENT[0] * F) / D_JAN + (u - 768) * k, y: (VENT[1] * F) / D_JAN + (v - 512) * k, h: ph * k, d: D_JAN - 0.005, base: true, sharp: true, shadow: true };
 };
-const camI: Key[] = mergulho(A, T1, [0, 0], 0, VENT, D_JAN, JAN_HP, 12);
+// mergulho com partida bem lenta (expoente k): no 1º quadro a câmera ainda está no enquadramento do portal do capítulo 8
+const mergulhoK = (t0: number, t1: number, de: V2, z0: number, alvo: V2, d: number, hp: number, n: number, k: number): Key[] => {
+  const zEnd = d * (1 - hp / 1400), d0 = d - z0, d1 = d - zEnd;
+  return Array.from({ length: n }, (_, i) => {
+    const u = Math.pow(i / (n - 1), k), dist = d0 * Math.pow(d1 / d0, u), p = (d0 - dist) / (d0 - d1);
+    return [t0 + (i / (n - 1)) * (t1 - t0), de[0] + (alvo[0] - de[0]) * p, de[1] + (alvo[1] - de[1]) * p, d - dist, 0, "l"] as Key;
+  });
+};
+const camI: Key[] = mergulhoK(A, T1, [0, 0], 0, VENT, D_JAN, JAN_HP, 18, 2.4);
+const entra = (t: number) => lin(t, A, A + 0.5); // o portal do cap. 8 é só a pintura: névoa, brilho, gaivotas e janela entram devagar
 const zI = (t: number) => camAt(camI, t)[3];
 const s1: Shot = { a: A, b: T1, fade: 0, focus: D_JAN,
   layers: [FONT, BG("cen-alcatraz-ilha", D_ILHA),
-    H((w, h) => <Nevoa w={w} h={h} seed={1} forca={0.75} />, 0, 230, 39.9, 9000, 2400),
+    H((w, h) => <Nevoa w={w} h={h} seed={1} forca={0.75} />, 0, 230, 39.9, 9000, 2400, { mv: (t) => ({ o: entra(t) }) }),
     H((w, h) => <div style={{ width: w, height: h, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(255,214,140,.9), rgba(255,190,110,0) 65%)", filter: `blur(${w * 0.06}px)` }} />,
-      VENT[0], VENT[1], D_JAN + 0.01, JAN_HP * 6 * D_JAN / F, JAN_HP * 4 * D_JAN / F),
-    portal("cen-alcatraz-corredor", VENT[0], VENT[1], D_JAN, JAN_HP), naJanela(CONDE_C),
-    H((w, h) => <Gaivota w={w} h={h} k={0} />, -900, -1700, 30, 150, 75, { mv: (t) => ({ dx: (t - A) * 260, dy: -(t - A) * 40 }) }),
-    H((w, h) => <Gaivota w={w} h={h} k={2} />, 1300, -1500, 34, 110, 55, { mv: (t) => ({ dx: -(t - A) * 180 }) }),
-    H((w, h) => <Nevoa w={w} h={h} seed={4} forca={1} />, 0, 300, 24, 4200, 1400, { mv: (t) => ({ o: 0.55 * clamp((24 - zI(t) - 1.2) / 6) }) }),
-    H((w, h) => <Nevoa w={w} h={h} seed={7} forca={1} />, 200, 100, 12, 2400, 900, { mv: (t) => ({ o: 0.5 * clamp((12 - zI(t) - 1) / 4) }) })],
+      VENT[0], VENT[1], D_JAN + 0.01, JAN_HP * 6 * D_JAN / F, JAN_HP * 4 * D_JAN / F, { mv: (t) => ({ o: entra(t) }) }),
+    { ...portal("cen-alcatraz-corredor", VENT[0], VENT[1], D_JAN, JAN_HP), mv: (t) => ({ o: entra(t) }) }, { ...naJanela(CONDE_C), mv: (t) => ({ o: entra(t) }) },
+    H((w, h) => <Gaivota w={w} h={h} k={0} />, -900, -1700, 30, 150, 75, { mv: (t) => ({ dx: (t - A) * 260, dy: -(t - A) * 40, o: entra(t) }) }),
+    H((w, h) => <Gaivota w={w} h={h} k={2} />, 1300, -1500, 34, 110, 55, { mv: (t) => ({ dx: -(t - A) * 180, o: entra(t) }) }),
+    H((w, h) => <Nevoa w={w} h={h} seed={4} forca={1} />, 0, 300, 24, 4200, 1400, { mv: (t) => ({ o: entra(t) * 0.55 * clamp((24 - zI(t) - 1.2) / 6) }) }),
+    H((w, h) => <Nevoa w={w} h={h} seed={7} forca={1} />, 200, 100, 12, 2400, 900, { mv: (t) => ({ o: entra(t) * 0.5 * clamp((12 - zI(t) - 1) / 4) }) })],
   cam: camI };
 
 // =====================================================================================================================
@@ -443,27 +447,27 @@ const s8: Shot = { a: T7, b: T8, fade: 0, hits: [PERIODICO], focus: 8.6, atmos: 
   cam: cam8 };
 
 // =====================================================================================================================
-// 9 · o arquivo (437,6 → 450,62): o jornal de Paris sai da lente e vai para o quadro; o arquivista passa a lupa pelos
+// 9 · o arquivo (437,6 → 450,62): o jornal de Paris sai da lente e voa para fora de cena; o arquivista passa a lupa pelos
 // jornais americanos de 1925 a 1935 (xis vermelho em cada um), «TORRE EIFFEL · 0 LÍNEAS»; a câmera corre até o agente de
 // 1961 e o livro dele na mesa; o livro abre e a câmera mergulha na ilustração (o café de Paris).
 // =====================================================================================================================
 const TAB_D = 8.0, TAB_H = 0.8 * 660, TAB_W = (TAB_H * 960) / 1080, TAB_PE = Wp(610, 905, TAB_D);
 const TAB: V2 = [TAB_PE[0], TAB_PE[1] - TAB_H / 2];
 const tabPt = (ax: number, ay: number): V2 => [TAB[0] + ((ax - 480) / 960) * TAB_W, TAB[1] + ((ay - 540) / 1080) * TAB_H]; // ponto do quadro (px do desenho) → mundo
-const SLOT = tabPt(800, 197), SLOT_HZ = ((294 / 1080) * TAB_H * F) / TAB_D; // centro do jornal de Paris no quadro; altura dele vista em z = 0
-const CARTA = tabPt(806, 500), PAP = (i: number) => tabPt(146 + (i % 3) * 212, 193 + Math.floor(i / 3) * 300);
+const ABRE9 = tabPt(560, 330); // centro dos jornais americanos no quadro
+const CARTA = tabPt(806, 320), PAP = (i: number) => tabPt(146 + (i % 3) * 212, 193 + Math.floor(i / 3) * 300);
 const ARQ = { src: "v9-arquivista", x: Wp(345, 905, 8.0)[0], yF: Wp(345, 905, 8.0)[1], d: 8.0, hw: 0.8 * 560 };
 const AGE = { src: "v9-agente", x: Wp(1075, 870, 8.6)[0], yF: Wp(1075, 870, 8.6)[1], d: 8.6, hw: 0.86 * 560 };
 const F_AGE = pt(AGE.src, AGE.x, 0.33, 0.11, AGE.hw, AGE.yF);
 const LIV_D = 9.4, LIV: V2 = Wp(1318, 452, LIV_D), LIV_W = 190 * PX * (LIV_D / F), LIV_H = 126 * PX * (LIV_D / F);
 const ILL_D = LIV_D - 0.01, ILL: V2 = [LIV[0] + LIV_W / 4 * (ILL_D / LIV_D), LIV[1] - LIV_H * 0.17], ILL_HP = 46 * PX; // ilustração na página direita
 const LIV_ABRE = 448.3;
-const pousa = (t: number): Tela => { // o jornal sai da lente e encaixa no lugar dele no quadro em 438,35
-  const alvo = proj(cam9, 438.35, SLOT[0], SLOT[1], TAB_D), p = outC(lin(t, T8, 438.35));
-  return { X: 960 + (alvo.X - 960) * p, Y: 540 + (alvo.Y - 540) * p, s: 1.9 + ((SLOT_HZ * alvo.k) / 1600 - 1.9) * p, rot: 4 * p };
+const sai = (t: number): Tela => { // o jornal de Paris sai da lente e voa para fora de cena (não entra no painel americano)
+  const e = Math.pow(lin(t, T8, 438.3), 2);
+  return { X: 960 - 1900 * e, Y: 540 - 700 * e, s: 1.9 - 1.3 * e, rot: -40 * e };
 };
 const DE9: V2 = [(AGE.x + ILL[0]) / 2 - 40, (F_AGE[1] + ILL[1]) / 2 + 30];
-const cam9: Key[] = [K(T8 - 0.1, [SLOT[0] - 140, SLOT[1] + 90], 1.7, 0), K(438.4, [SLOT[0] - 60, SLOT[1] + 60], 2.5, 0, "o"),
+const cam9: Key[] = [K(T8 - 0.1, [ABRE9[0] - 60, ABRE9[1] + 40], 1.7, 0), K(438.4, [ABRE9[0] - 30, ABRE9[1] + 20], 2.5, 0, "o"),
   K(439.25, [PAP(0)[0] + 40, PAP(0)[1] + 60], 3.0, 0, "io"), K(440.3, [PAP(2)[0], PAP(1)[1] + 120], 3.1, 0, "io"), K(441.05, [PAP(4)[0], PAP(4)[1]], 3.0, 0, "io"),
   K(441.85, [CARTA[0] - 30, CARTA[1] - 20], 3.5, 0, "io"), K(442.95, [CARTA[0] - 20, CARTA[1] - 15], 3.75, 0, "o"),
   K(444.4, [AGE.x - 60, F_AGE[1] + 140], 1.0, 0, "io"), K(445.0, [AGE.x - 20, F_AGE[1] + 130], 1.1, 0, "l"),
@@ -472,14 +476,14 @@ const cam9: Key[] = [K(T8 - 0.1, [SLOT[0] - 140, SLOT[1] + 90], 1.7, 0), K(438.4
   ...mergulho(449.85, T9, [DE9[0] + 40, DE9[1] - 10], 2.45, ILL, ILL_D, ILL_HP, 9).slice(1)];
 const s9: Shot = { a: T8, b: T9, fade: 0, focus: (t) => (t < 443.3 ? TAB_D : t < 445.5 ? 8.6 : LIV_D), atmos: { poeira: 26, seed: 33, raios: { x: 0.62, ang: 22, forca: 0.45 } },
   layers: [FONT, BG("cen-arquivo-cidade"),
-    H((w, h) => <Tablero w={w} h={h} paris={438.35} ficha={441.6} zero={442.98} />, TAB[0], TAB[1], TAB_D, TAB_W, TAB_H),
+    H((w, h) => <Tablero w={w} h={h} ficha={441.6} zero={442.98} />, TAB[0], TAB[1], TAB_D, TAB_W, TAB_H),
     Pg(ARQ.src, ARQ.x, ARQ.yF, ARQ.d, ARQ.hw, { mv: (t) => ({ dx: 30 * Math.sin(Math.min(t, 443) * 0.9) }) }),
     Pg(AGE.src, AGE.x, AGE.yF, AGE.d, AGE.hw),
     H((w, h) => <Libro w={w} h={h} brilho={446.97} abre={LIV_ABRE} />, LIV[0], LIV[1], LIV_D, LIV_W, LIV_H),
     { ...portal("cen-cafe-paris", ILL[0], ILL[1], ILL_D, ILL_HP), from: LIV_ABRE + 0.25 },
     H((w, h) => <Sepia w={w} h={h} ate={[450.0, 450.45]} />,
       ILL[0], ILL[1], ILL_D - 0.002, ILL_HP * 1.5 * ILL_D / F, ILL_HP * ILL_D / F, { from: LIV_ABRE + 0.25 }),
-    lente(cam9, 5.5, 1088, 1600, <Jornal w={1088} h={1600} />, pousa, T8, 438.35)],
+    lente(cam9, 5.5, 1088, 1600, <Jornal w={1088} h={1600} />, sai, T8, 438.3)],
   cam: cam9 };
 
 // =====================================================================================================================

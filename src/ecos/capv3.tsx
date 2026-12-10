@@ -380,13 +380,16 @@ const sCasa: Shot = { a: T_POP, b: T_BAR, fade: 0, atmos: { poeira: 16, seed: 43
 const T_PARA = 126.82, T_VOLTA = 128.42;
 const FBC = fc(BAR_CONDE), BAR_POI: Fig = fig("c2-poisson-ansioso", 905, 812, BAR_D, 480);
 const FBP = fc(BAR_POI);
+// na pausa a respiração não some: cai a 40% em ≈ 0,3 s e volta (sem salto), para a imagem não ler como travada
+const pausa = (t: number) => lin(t, T_PARA - 0.05, T_PARA + 0.2) * (1 - lin(t, T_VOLTA - 0.1, T_VOLTA + 0.15));
 const vidaPausa = (k: number) => (t: number) => {
-  if (t >= T_PARA && t < T_VOLTA) return {};
-  const a = lin(t, T_BAR, T_BAR + 0.7); return { rot: a * 1.1 * Math.sin(t * 2.6 + k), s: 1 + a * 0.01 * Math.sin(t * 5.2 + k) };
+  const a = lin(t, T_BAR, T_BAR + 0.7) * (1 - 0.6 * pausa(t));
+  return { rot: a * 1.1 * Math.sin(t * 2.6 + k), s: 1 + a * 0.01 * Math.sin(t * 5.2 + k) };
 };
 const camBar1: Key[] = dentro([
   K(T_BAR, [0, 0], 0, 0), aim(126.55, FBC, BAR_D, 3.2, 980, 430, 0, "o"), aim(T_PARA, FBC, BAR_D, 3.45, 975, 425, 0, "l"),
-  aim(T_VOLTA, FBC, BAR_D, 3.45, 975, 425, 0, "l"),
+  // a pausa não congela (o detector de quadro parado e quem assiste liam como travamento): empurrão lento até o rosto
+  aim(T_VOLTA, FBC, BAR_D, 3.95, 975, 425, 0, "l"),
   aim(129.35, Wp(732, 540, BAR_D), BAR_D, 1.9, 960, 520, 0, "o"), aim(129.8, Wp(737, 540, BAR_D), BAR_D, 2.0, 960, 520, 0, "l"),
   aim(130.75, Wp(725, 480, BAR_D), BAR_D, 3.0, 960, 470, 0, "io"), aim(131.7, Wp(720, 470, BAR_D), BAR_D, 3.2, 960, 470, 0, "l"),
 ], FAT_BAR);
@@ -394,7 +397,7 @@ const sBar1: Shot = { a: T_BAR, b: 131.55, fade: 0, focus: BAR_D,
   layers: [FONT, ...nitido(BGP(BAR, DS_BAR)),
     Pg(BAR_CONDE.src, BAR_CONDE.x, BAR_CONDE.yF, BAR_D, BAR_CONDE.hw, { life: 0, mv: vidaPausa(0.4), swap: [[129.79, "conde-sussurro.png"], [130.78, "conde-confessa.png"]] }),
     { ...P3(BAR_POI, { life: 0.8 }), from: T_VOLTA, mv: anda(BAR_D, 900, T_VOLTA, 129.4, 8) },
-    hud(<Vinheta c="rgba(4,2,1,.93)" at="50% 40%" r={14} />, camBar1, 4.5, (t) => (t >= T_PARA && t < T_VOLTA ? 1 : 0)),
+    hud(<Vinheta c="rgba(4,2,1,.93)" at="50% 40%" r={14} />, camBar1, 4.5, pausa), // holofote entra e sai em ≈ 0,25 s
     hud(<Vinheta c="rgba(6,3,2,.8)" />, camBar1, 4.6, (t) => 0.2 + 0.5 * lin(t, 129.8, 130.5))],
   cam: camBar1 };
 

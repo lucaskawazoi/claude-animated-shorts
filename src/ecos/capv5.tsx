@@ -350,10 +350,11 @@ const sA: Shot = {
     K(196.55, sW(745, 640), 5.5, 0, "io"),       // «Metes un billete»: só a caixa
     K(197.95, sW(770, 605), 5.0, 1, "o"),        // o relógio corre seis horas
     K(199.25, sW(765, 600), 4.7, 0, "o"),        // sai a «cópia»
-    K(200.0, sW(740, 595), 4.6, 0, "l"),
-    K(200.85, sW(600, 560), 4.9, 0, "o"),        // «Delante del cliente»
-    K(201.95, sW(610, 556), 5.1, -1, "l"),
-    K(202.32, sW(790, 670), 5.9, 0, "o"),        // soco: raio-X
+    K(200.0, sW(730, 560), 4.2, 0, "l"),
+    K(200.85, sW(600, 555), 3.9, 0, "o"),        // «Delante del cliente» (cabeça inteira)
+    K(201.95, sW(615, 552), 4.05, -1, "l"),
+    K(202.27, sW(790, 585), 4.2, 0, "o"),        // soco: o cliente ainda inteiro no quadro
+    K(202.7, sW(790, 668), 5.9, 0, "o"),         // raio-X
     K(203.4, sW(792, 668), 6.0, 0, "l"),
     K(204.3, sW(785, 690), 6.8, 0, "io"),        // «escondido adentro»
     K(205.9, sW(790, 688), 6.95, 1, "l"),
@@ -402,8 +403,8 @@ const sB: Shot = {
       O("caixa", ...cidade(i, 9.96, -22), 9.96, hwOf(30, 9.96), { from: t0 - 0.05, mv: (t) => ({ s: pop(t, t0 - 0.05, 0.22) }) }),
       H((w, h) => <Etiqueta w={w} h={h} txt="$10.000" from={t0} />, ...cidade(i, 9.95, -64), 9.95, hwOf(96, 9.95), hwOf(36, 9.95), { from: t0 }),
     ]),
-    O("caixa", ...cidade(3, 9.96, -22), 9.96, hwOf(30, 9.96), { from: 216.4, mv: (t) => ({ s: pop(t, 216.4, 0.22) }) }),
-    STAMPL("$46.000", ...cidade(3, 9.94, -80), 9.94, hwOf(190, 9.94), 217.79, -8),
+    O("caixa", ...cidade(3, 9.96, -22), 9.96, hwOf(30, 9.96), { from: 216.25, mv: (t) => ({ s: pop(t, 216.25, 0.22) }) }),
+    STAMPL("$46.000", ...cidade(3, 9.94, -80), 9.94, hwOf(190, 9.94), 216.43, -8), // no começo de «cuarenta»
     // a foto do escritório do xerife, presa no mapa por uma estrela
     portalL((w, h) => <Retrato bg="cen-texas-xerife" figs={[TX_SHERIFF, TX_CONDE]} w={w} h={h} moldura="foto" sepia={[218.5, 219.0]} />,
       FOTO_M[0], FOTO_M[1], 9.93, FOTO_M_HP, { from: 217.94, mv: (t) => ({ s: t < 218.3 ? pop(t, 217.94, 0.3) : 1 }) }),
@@ -416,7 +417,7 @@ const sB: Shot = {
     K(213.95, mW(1160, 380), 2.5, 0, "o"),      // «Cobraba diez mil»
     K(214.9, mW(1170, 384), 2.7, 1, "l"),
     K(215.95, mW(880, 452), 3.4, 0, "io"),      // atrás dele, até Kansas
-    K(216.95, mW(800, 468), 4.3, 0, "o"),       // «cuarenta y seis mil»
+    K(216.6, mW(800, 462), 4.2, 0, "o"),        // «cuarenta y seis mil»: o carimbo
     K(217.95, mW(796, 474), 4.45, -1, "l"),
     K(218.38, mW(590, 718), 4.4, 0, "io"),      // desce ao Texas
     ...mergulho(218.4, T_BC, mW(590, 718), 4.4, FOTO_M, 9.93, FOTO_M_HP).slice(1),
@@ -448,9 +449,9 @@ const camC: Key[] = [
   K(220.2, mais(cara(TX_SHERIFF), 4, 72), 4.35, 1, "l"),
   K(220.95, tW(810, 560), 3.6, 0, "o"),                    // «y al cobrador»
   K(221.75, tW(840, 572), 3.85, -1, "l"),
-  K(222.4, tW(1030, 640), 4.0, 0, "o"),                    // os sacos caem
-  K(223.55, tW(1040, 650), 4.25, 1, "l"),
-  K(224.05, tW(1032, 752), 5.7, 0, "o"),                   // «impuestos»
+  K(222.4, tW(1030, 640), 3.6, 0, "o"),                    // os sacos caem (cabeças e «TAX» no quadro, fora da legenda)
+  K(223.55, tW(1045, 642), 3.6, 1, "l"),
+  K(224.05, tW(1000, 640), 3.6, -1, "o"),                  // «impuestos»
   K(224.8, mais(cara(TX_SHERIFF, "v5-xerife-bravo"), 0, 60), 4.6, 0, "o"),  // a caixa cospe papel; ele furioso
   K(225.9, mais(cara(TX_SHERIFF, "v5-xerife-bravo"), 4, 62), 4.8, 1, "l"),
   K(226.75, tW(620, 470), 3.1, 0, "io"),                   // «no fue a la policía»

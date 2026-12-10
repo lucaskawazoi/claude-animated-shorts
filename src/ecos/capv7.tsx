@@ -188,15 +188,15 @@ const Enfase: React.FC<{ w: number; h: number; t0: number; t1: number }> = ({ w,
   );
 };
 const camA: Key[] = [
-  K(A0, [0, 0], 0, 0), K(288.9, C(880, 400), 2.0, 0, "io"), K(289.6, C(850, 330), 2.8, 1, "o"), K(290.5, C(860, 300), 3.4, 0, "l"),
+  K(A0, [0, 0], 0, 0), K(288.9, C(880, 400), 2.0, 0, "io"), K(289.6, C(850, 370), 2.8, 1, "o"), K(290.5, C(860, 350), 3.2, 0, "l"),
   K(291.4, C(700, 400), 2.9, -1, "io"), K(292.5, C(560, 430), 3.3, 0, "io"),
-  K(293.7, wf, 4.4, 0, "o"), K(294.9, [wf[0] + 15, wf[1] - 25], 4.6, 1, "l"), K(295.45, [wf[0] + 10, wf[1] - 10], 5.0, 0, "o"),
+  K(293.7, [wf[0] + 60, wf[1] + 110], 4.4, 0, "o"), K(294.9, [wf[0] + 75, wf[1] + 95], 4.6, 1, "l"), K(295.45, [wf[0] + 70, wf[1] + 105], 5.0, 0, "o"),
   K(296.35, cfO, 5.0, -1, "io"), K(297.6, [cfO[0] + 20, cfO[1] + 5], 5.4, 0, "l"),
   K(298.6, C(960, 420), 2.3, 0, "io"), K(300.3, C(975, 410), 2.55, 0, "l"), K(301.6, C(1000, 420), 2.8, 0, "io"),
   K(302.44, C(1120, 140), 6.8, 0, "o"), K(302.9, C(1118, 142), 6.75, 0, "l"), K(304.0, C(1120, 140), 7.3, 0, "io"), K(305.15, C(1115, 145), 7.1, 0, "l"),
   // o papel com Watts embaixo, à direita (ele continua na tela enquanto o plano se desenha)
-  K(305.95, C(700, 330), 3.2, 0, "io"), K(306.6, [-570, -265], 5.0, 0, "io"), K(307.25, [-600, -300], 5.6, 0, "l"),
-  ...mergulho(307.3, T_AB, [-603, -303], 5.65, FOTO_B, FOTO_B_D, FOTO_B_HP).slice(1),
+  K(305.95, C(700, 380), 3.2, 0, "io"), K(306.6, [-426, -215], 3.5, 0, "io"), K(307.25, [-428, -218], 3.55, 0, "l"),
+  ...mergulho(307.3, T_AB, [-429, -219], 3.56, FOTO_B, FOTO_B_D, FOTO_B_HP).slice(1),
 ];
 const sA: Shot = { a: A0, b: T_AB, fade: 0, hits: [302.44], atmos: { poeira: 24, seed: 71 },
   focus: foco([[A0, 9], [288.9, 8.2], [291.0, 8.4], [293.3, 9], [295.9, 8], [297.9, 9.6], [305.4, 9.95]]),
@@ -208,8 +208,8 @@ const sA: Shot = { a: A0, b: T_AB, fade: 0, hits: [302.44], atmos: { poeira: 24,
     em("conde-sussurro", CONDE_O, { from: 296.3, mv: pula(296.3) }),
     // Watts entra pela esquerda com a chapa e o buril
     em("v7-watts-grava", WATTS, { from: 290.6, mv: anda(290.6, 291.6, -700, WATTS.d) }),
-    Tp("GRABADOR · NEBRASKA", 410, 270, 8.9, 30, 294.17, SIGN, 296.4),
-    Tp("WILLIAM WATTS", 410, 222, 8.9, 40, 294.92, GOLD, 296.4),
+    Tp("GRABADOR · NEBRASKA", 600, 345, 8.9, 30, 294.17, SIGN, 296.4),
+    Tp("WILLIAM WATTS", 600, 300, 8.9, 40, 294.92, GOLD, 296.4),
     // o varal: 5, 10, 20 (embaixo) e a de 100 (em cima, maior, bate no «cien»)
     varal("v7-nota5", 1000, 288, 120, 299.69, -4), varal("v7-nota10", 1110, 290, 120, 300.22, 3), varal("v7-nota20", 1220, 288, 120, 300.68, -2),
     Hp((w, h) => <Enfase w={w} h={h} t0={302.94} t1={305.4} />, 1120, 130, 9.92, 420, 260, { from: 302.9, to: 305.4 }),
@@ -399,8 +399,8 @@ const sC: Shot = { a: T_BC, b: T_CD, fade: 0.35, hits: [322.29], atmos: { poeira
     // Rubano: braços cruzados; jura no «juró»
     em("v7-rubano-bracos", RUB_C, { to: 328.88 }),
     em("v7-rubano-jura", RUB_C, { from: 328.88, mv: pula(328.88) }),
-    Tp("PETER RUBANO", 1065, 420, 9.35, 34, 326.89, SIGN, 328.85),
-    Tp("SERVICIO SECRETO", 1065, 456, 9.35, 24, 327.97, LABEL, 328.85),
+    Tp("PETER RUBANO", 1190, 262, 9.35, 34, 326.89, SIGN, 328.6),
+    Tp("SERVICIO SECRETO", 1190, 294, 9.35, 24, 326.89, LABEL, 328.6),
     // a foto de Billy May presa no mapa, em Nova York (portal para o apartamento)
     portalL((w, h) => <Quadro w={w} h={h} bg="cen-apartamento-billy" figs={[fp("v7-billy-carta", BILLY)]} moldura="foto" sepia={[331.7, 332.5]} />,
       FOTO_BILLY[0], FOTO_BILLY[1], FOTO_BILLY_D, FOTO_BILLY_HP),
@@ -565,8 +565,9 @@ const sF: Shot = { a: T_EF, b: FIM, fade: 0, atmos: { poeira: 16, seed: 75 },
     em("v7-rubano-chave", RUB_F, { flip: true, from: 342.3, to: 342.85, mv: pula(342.3) }),
     em("v7-rubano-surpreso", RUB_F, { from: 342.85, mv: (t) => { const p = outC(lin(t, 342.85, 343.15)); return { dx: (-220 * p * F) / RUB_F.d, dy: (-Math.sin(Math.PI * lin(t, 342.85, 343.15)) * 40 * F) / RUB_F.d }; } }),
     ...Array.from({ length: 30 }, (_, i) => notaVoa(i)),
-    Tp("$51.000", 1190, 330, 9.3, 96, 343.9, YELLOW, 346.0),
-    (() => { const [x, y] = Wp(1190, 402, 9.29); return STAMPL("FALSOS", x, y, 9.29, 300, 345.48, -8, { to: 346.1 }); })(),
+    // na frente das notas que caem (d 8,2–9,8): em 9,3 elas cobriam o número (revisão de 10/12)
+    Tp("$51.000", 1330, 330, 8.0, 96, 343.9, YELLOW, 346.0),
+    (() => { const [x, y] = Wp(1330, 390, 7.99); return STAMPL("FALSOS", x, y, 7.99, 160, 345.48, -8, { to: 346.1 }); })(),
     // las planchas: deslizam para fora do armário, brilham e caem
     (() => { const d = 9.6, [x, y] = Wp(1290, 372, d), [x0] = Wp(1385, 372, d); return O("v7-planchas", x, y, d, 62, { from: 346.5, to: 347.9, sharp: true,
       mv: (t) => { const p = outC(lin(t, 346.5, 346.85)), u = Math.max(0, t - 347.3); return { dx: ((x0 - x) * (1 - p) * F) / d, dy: ((900 * u * u) * F) / d, s: 0.6 + 0.4 * p, rot: -6 + 40 * u }; } }); })(),
