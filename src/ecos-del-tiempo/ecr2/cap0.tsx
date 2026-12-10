@@ -11,9 +11,51 @@ import React from "react";
 import { Img, staticFile } from "remotion";
 import { camAt } from "../../ponzi/motor";
 import type { Key, Layer, Mv, Shot } from "../../ponzi/motor";
-import { BG, BGP, F, K, O, T, CHALK, LABEL, YELLOW, clamp, mergulho, outC } from "../kit";
-import { DIM, PX, Wp, pt, Pg, H, useNow, lin, GOLD, SIGN, portalL } from "../camadas";
+import { BG, BGP, F, K, O, T as Tkit, CHALK, LABEL, YELLOW, clamp, mergulho, outC } from "../kit";
+import { DIM, PX, Wp, pt, Pg, H, useNow as useNowFilme, lin, GOLD, SIGN, portalL } from "../camadas";
 import type { V2 } from "../camadas";
+import type { Card } from "../evidencias";
+
+// ---------------------------------------------------------------------------------------------------------------------
+// tempo. O capítulo foi montado na voz da amostra (palavras.json); o filme tem a narração regravada (palavras-filme.json,
+// tempos um pouco diferentes e «Para saberlo, hay que responder dos cosas» → «Para creerle, primero hay que creer dos cosas
+// que parecen imposibles»). Em vez de mexer em centenas de números, cada palavra casada (difflib) vira uma âncora
+// [começo velho → começo novo, fim velho → fim novo] e o tempo entre âncoras é linear: no fim do arquivo todo plano, chave
+// de câmera e impacto passa por novo(); camadas e HTML leem velho() do relógio do filme (Shot.clock e o useNow abaixo).
+// Depois da última âncora (fim de «atrás») o tempo corre igual.
+// ---------------------------------------------------------------------------------------------------------------------
+const PARES = [
+  0.00, 0.00, 0.14, 0.16, 0.19, 0.21, 0.52, 0.58, 0.56, 0.65, 0.73, 0.86, 0.78, 0.91, 0.84, 0.96, 0.88, 1.01, 1.06, 1.17, 1.09, 1.21, 1.29, 1.42, 1.31, 1.45, 1.45, 1.58, 1.50, 1.64, 1.88, 2.07,
+  1.94, 2.12, 2.09, 2.28, 2.14, 2.32, 2.61, 2.77, 2.63, 2.80, 2.66, 2.82, 2.73, 2.88, 2.82, 2.95, 2.88, 3.01, 3.39, 3.53, 3.44, 3.63, 3.50, 3.70, 3.60, 3.79, 3.68, 3.85, 3.74, 3.91, 4.18, 4.27,
+  4.28, 4.35, 4.57, 4.69, 4.63, 4.75, 4.76, 4.88, 4.82, 4.92, 4.88, 4.99, 4.95, 5.06, 5.38, 5.48, 5.42, 5.55, 5.62, 5.74, 5.68, 5.79, 5.76, 5.88, 5.79, 5.91, 6.21, 6.28, 6.27, 6.33, 7.01, 6.97,
+  7.09, 7.26, 7.26, 7.42, 7.36, 7.48, 7.55, 7.66, 7.59, 7.71, 7.66, 7.78, 7.70, 7.81, 8.13, 8.29, 8.19, 8.45, 8.29, 8.53, 8.35, 8.59, 8.42, 8.65, 8.46, 8.70, 9.15, 9.36, 9.22, 9.76, 9.32, 9.88,
+  9.37, 9.93, 9.59, 10.12, 9.62, 10.15, 10.16, 10.65, 10.22, 10.79, 10.47, 10.99, 10.53, 11.05, 10.86, 11.32, 10.88, 11.34, 10.95, 11.40, 10.98, 11.44, 11.25, 11.67, 11.32, 11.73, 11.76, 12.12, 11.82, 12.18, 11.89, 12.26,
+  11.92, 12.31, 12.60, 13.03, 12.67, 13.38, 12.81, 13.49, 12.86, 13.55, 13.19, 13.89, 13.29, 14.14, 13.39, 14.21, 13.45, 14.27, 13.51, 14.34, 13.57, 14.40, 13.65, 14.47, 13.70, 14.55, 13.97, 14.81, 13.99, 14.84, 14.71, 15.55,
+  14.81, 15.73, 14.95, 15.87, 15.00, 15.91, 15.57, 16.52, 15.86, 16.68, 15.92, 16.75, 15.99, 16.86, 16.08, 16.99, 16.14, 17.04, 16.25, 17.17, 16.30, 17.22, 16.58, 17.52, 16.63, 17.58, 16.82, 17.80, 16.86, 17.83, 16.90, 17.88,
+  16.93, 17.90, 17.66, 18.73, 17.84, 18.95, 18.12, 19.24, 18.16, 19.27, 18.27, 19.39, 18.33, 19.45, 19.04, 20.19, 19.39, 20.54, 19.55, 20.72, 19.57, 20.75, 19.62, 20.79, 19.68, 20.85, 20.19, 21.41, 20.23, 21.44, 20.32, 21.55,
+  20.36, 21.58, 20.98, 22.26, 21.23, 22.61, 21.43, 22.80, 21.48, 22.85, 21.72, 23.08, 21.77, 23.12, 22.00, 23.34, 22.05, 23.38, 22.44, 23.77, 22.47, 23.79, 22.68, 24.00, 22.70, 24.03, 22.82, 24.15, 22.88, 24.20, 23.17, 24.44,
+  23.20, 24.46, 23.22, 24.49, 23.27, 24.52, 23.32, 24.58, 23.37, 24.62, 23.74, 24.98, 23.79, 25.03, 23.85, 25.10, 23.88, 25.15, 24.00, 25.26, 24.04, 25.32, 24.64, 25.97, 25.04, 26.32, 25.55, 26.93, 25.77, 27.19, 25.98, 27.40,
+  26.00, 27.42, 26.21, 27.63, 26.28, 27.68, 26.44, 27.85, 26.52, 27.90, 26.98, 28.35, 27.33, 28.57, 27.78, 28.97, 27.82, 29.00, 27.87, 29.05, 27.89, 29.07, 28.32, 29.43, 28.38, 29.48, 28.44, 29.54, 28.50, 29.58, 28.79, 29.89,
+  28.82, 29.93, 28.89, 29.99, 28.95, 30.05, 30.51, 31.37, 30.73, 31.63, 30.98, 31.92, 31.01, 31.95, 31.76, 32.35, 31.82, 32.40, 32.23, 32.86, 32.25, 32.89, 32.28, 32.91, 32.34, 33.03, 32.61, 33.33, 32.67, 33.40, 33.36, 34.08,
+  33.65, 34.26, 34.05, 34.88, 34.21, 35.10, 34.51, 35.32, 34.58, 35.34, 34.66, 35.39, 34.71, 35.43, 35.10, 35.82, 35.17, 35.88, 35.31, 36.03, 35.37, 36.07, 35.78, 36.57, 36.07, 36.86, 36.31, 37.07, 36.37, 37.15, 36.53, 37.31,
+  36.64, 37.38, 37.21, 37.93, 37.95, 38.34, 38.19, 38.55, 38.24, 38.58, 38.62, 38.84, 38.68, 38.89, 38.73, 38.95, 38.75, 38.98, 39.17, 39.42, 39.23, 39.47, 39.56, 39.77, 39.91, 40.05, 40.11, 40.25, 40.72, 41.24, 40.80, 41.34,
+  40.84, 41.40, 40.91, 41.51, 41.65, 42.01, 41.94, 42.15, 42.06, 42.20, 42.77, 42.45, 43.23, 44.12, 43.59, 44.43, 43.65, 44.48, 43.93, 44.80, 43.98, 44.87, 44.11, 45.01, 44.16, 45.06, 44.40, 45.31, 44.44, 45.34, 44.51, 45.41,
+  44.55, 45.47, 45.08, 46.05, 45.13, 46.12, 45.25, 46.23, 45.32, 46.30, 45.45, 46.42, 45.49, 46.46, 46.13, 47.12, 46.42, 47.31, 46.59, 47.51, 46.67, 47.59, 46.84, 47.79, 46.88, 47.83, 47.18, 48.15, 47.23, 48.22, 47.41, 48.38,
+  47.47, 48.41, 47.63, 48.55, 47.65, 48.58, 47.95, 48.85, 47.98, 48.89, 48.02, 48.94, 48.08, 48.99, 48.23, 49.11, 48.29, 49.16, 48.57, 49.48, 48.63, 49.54, 48.72, 49.63, 48.79, 49.68, 49.01, 49.94, 49.06, 49.98, 49.56, 50.47,
+  49.85, 50.82, 50.08, 51.05, 50.11, 51.08, 50.17, 51.13, 50.23, 51.19, 50.55, 51.49, 50.58, 51.51, 51.00, 51.99, 51.18, 52.15, 51.56, 52.54, 51.62, 52.62, 51.80, 52.85, 51.82, 52.88, 51.88, 52.95, 51.94, 53.01, 52.32, 53.52,
+  52.54, 53.74, 52.60, 53.82, 52.68, 53.88, 52.77, 53.96, 52.83, 54.01, 53.04, 54.21, 53.09, 54.23, 53.78, 55.12,
+];
+const TV = PARES.filter((_, i) => i % 2 === 0), TN = PARES.filter((_, i) => i % 2 === 1);
+const mapa = (de: number[], para: number[]) => (t: number): number => {
+  if (t <= de[0]) return para[0] + (t - de[0]);
+  for (let i = 1; i < de.length; i++) if (t <= de[i]) return para[i - 1] + ((t - de[i - 1]) * (para[i] - para[i - 1])) / (de[i] - de[i - 1]);
+  return para[para.length - 1] + (t - de[de.length - 1]);
+};
+const novo = mapa(TV, TN), velho = mapa(TN, TV);
+const useNow = () => velho(useNowFilme());
+// T do kit anima (escrita, pulo) pelo relógio do filme: o «from» dele vai em tempo novo; a janela da camada fica no velho
+const T = (txt: string, xw: number, yw: number, d: number, size: number, from: number, style?: React.CSSProperties, write = 0, to?: number): Layer =>
+  ({ ...Tkit(txt, xw, yw, d, size, novo(from), style, write), from, to });
 
 // ---------------------------------------------------------------------------------------------------------------------
 // utilidades
@@ -225,12 +267,13 @@ const Borrifo: React.FC<{ w: number; h: number; t0: number }> = ({ w, h, t0 }) =
 // ---------------------------------------------------------------------------------------------------------------------
 const DS_CORR = [40, 26.28, 16.67, 12.11, 6.0];
 const GATE: V2 = Wp(765, 628, 39.8), GATE_HP = 128;
-const camS1: Key[] = [K(0, [0, 0], 0, 0), K(0.85, [-15, 30], 2.4, 0, "l"), ...mergulho(0.85, T1, [-15, 30], 2.4, GATE, 39.8, GATE_HP).slice(1)];
+// move, pousa e segura: chega no guarda (corpo inteiro) e segura enquanto ele atravessa; depois mergulha
+const camS1: Key[] = [K(0, [0, 0], 0, 0), K(0.45, [-15, 30], 2.2, 0, "o"), K(0.9, [-15, 30], 2.2, 0, "l"), ...mergulho(0.9, T1, [-15, 30], 2.2, GATE, 39.8, GATE_HP).slice(1)];
 const G1_D = 12.0, G1_HW = 460, G1_Y = Wp(0, 792, G1_D)[1];
 const g1x = (t: number) => kf(t, [[0.3, -1500], [0.75, -520], [1.5, -150]], io)[0]; // fora do quadro até 0,3 s, depois atravessa
 const g1Mv = (t: number): Mv => ({ ...desl(G1_D, g1x(t), -passo(t, 0.28, 2)), rot: Math.sin(t * 9.5) * 2 });
 const sCorredor: Shot = { a: 0, b: T1, fade: 0, atmos: { poeira: 14, seed: 2 },
-  focus: (t) => (t < 0.85 ? G1_D : G1_D + 28 * lin(t, 0.85, T1)),
+  focus: (t) => (t < 0.9 ? G1_D : G1_D + 28 * lin(t, 0.9, T1)),
   layers: [FONTES, ...BGP("prof/cen-alcatraz-corredor", DS_CORR),
     T("12 DE JUNIO DE 1962 · 7:15", Wp(768, 268, 16.6)[0], Wp(768, 268, 16.6)[1], 16.6, 38, 0.1, SIGN, 0.45),
     portalL((w, h) => <Porta w={w} h={h} bg="cen-cela-1962" flip dentro={<>{cabecaDentro()}{rejillaDentro(796, 554)}{gradeDentro(GRADE_M)}</>} />, GATE[0], GATE[1], 39.8, GATE_HP),
@@ -248,7 +291,7 @@ const sCorredor: Shot = { a: 0, b: T1, fade: 0, atmos: { poeira: 14, seed: 2 },
 const MAC0: V2 = [REST[0] + 85, REST[1] - 17], MAC1: V2 = [REST[0] + 105, REST[1] - 28];
 const CAM_CELA: Key[] = [
   K(T1, [0, 0], 0, 0),
-  K(2.15, [363, -160], 4.2, 0, "o"), K(4.22, [385, -175], 5.0, 0, "l"),
+  K(2.15, [363, -160], 4.2, 0, "o"), K(4.22, [363, -160], 4.2, 0, "l"), // pousa no guarda e na cabeça e segura até o impacto
   K(4.5, [330, -110], 2.4, 0, "o"), K(5.3, [210, 470], 8.4, -1, "io"),
   K(5.85, MAC0, 10.0, 0, "o"), K(8.25, MAC1, 10.4, 1, "l"), K(9.0, [MAC1[0] + 12, MAC1[1] - 6], 10.55, 1, "l"),
   K(9.3, [150, 320], 4.0, 0, "io"), K(9.38, [152, 312], 4.2, 0, "l"),
@@ -261,7 +304,8 @@ const pesGuarda = (t: number): V2 => {
   const m = unproj(CAM_CELA, t, proj(CAM_CELA, t, CONTATO, 33.05), G_D), w = G_HW * asp("guarda-estende");
   return [m[0] - (MAO_E[0] - 0.5) * w, m[1] + (1 - MAO_E[1]) * G_HW];
 };
-const cutuca = (t: number) => (t > 2.14 && t < 2.62 ? Math.max(0, Math.sin(((t - 2.14) / 0.24) * Math.PI)) : 0);
+// três cutucões («para despertar a un preso») enquanto a câmera segura
+const cutuca = (t: number) => { const s = [2.14, 2.75, 3.36].find((s0) => t > s0 && t < s0 + 0.24); return s === undefined ? 0 : Math.sin(((t - s) / 0.24) * Math.PI); };
 const P_ANDA = pesGuarda(2.06), P_SALTO = pesGuarda(HITS.rueda);
 const P_LAND: V2 = [P_SALTO[0] - 300, P_SALTO[1]];
 const P_STAND: V2 = [-470, 760];
@@ -308,7 +352,8 @@ const celaComum = (nitida: boolean): Layer[] => [FONTES, ...cela(true, nitida), 
 const sCela1: Shot = { a: T1, b: T2, fade: 0, hits: [HITS.rueda], focus: (t) => (t < 4.3 ? G_D + 1 : 20),
   layers: [...celaComum(true), guardaAnda, guardaEstende, guardaSusto], cam: CAM_CELA };
 const sCela2: Shot = { a: T2, b: T3, fade: 0.4, focus: (t) => (t < 9.3 ? D_REST : D_REST + 21 * lin(t, 9.3, T3)),
-  layers: [...celaComum(false), guardaSusto, pocaCab, ...rotulosCab], cam: CAM_CELA };
+  // o guarda sai de cena antes do recuo (aparecia cortado na borda esquerda, só o braço, no caminho até a grade)
+  layers: [...celaComum(false), { ...guardaSusto, to: 9.0 }, pocaCab, ...rotulosCab], cam: CAM_CELA };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // C · a margem à noite (T3 → T4): os três nas pedras, a balsa; panorâmica para a prisão («NADIE ESCAPA»); IMPACTO na
@@ -322,7 +367,7 @@ const DS_ORILLA = [40, 40, 22.92, 12.86, 9];
 const D_P = 12.8, HW_PE = (372 * 12.8) / 9.6;
 const pe = (px: number, py: number): V2 => Wp(px, py, D_P);
 const CLA = pe(478, 697), JOH = pe(705, 752), BAL = pe(830, 792), FRA = pe(930, 800);
-const PRISAO: V2 = [-450, -360];
+const PRISAO: V2 = [-450, -470]; // alto o bastante para as cabeças dos três saírem por baixo (não ficam na faixa da legenda)
 const CAM_ORILLA: Key[] = [
   K(T3, [0, 0], 0, 0),
   K(10.55, [-80, 200], 3.0, 0, "o"), K(11.7, [40, 185], 3.5, 1, "l"), K(12.65, [20, 170], 3.3, 0, "l"),
@@ -386,7 +431,7 @@ const sOrilla: Shot = { a: T3, b: T4, fade: 0, hits: [HITS.cucharas], focus: (t)
     H((w, h) => <Banco w={w} h={h} o={1} />, 350, 120, 11, 2600, 380, { mv: (t) => ({ o: lin(t, 17.4, 18.6), dx: (t - 17.4) * 40 }) }),
     H((w, h) => <Borrifo w={w} h={h} t0={T3 + 0.02} />, (CLA[0] + FRA[0]) / 2, CLA[1] - 160, D_P - 0.3, 1100, 420, { from: T3 + 0.02, to: T3 + 0.6 }),
     colher, colherTxt, ...gizCapas, gizSeta, gizBalsa, gizTexto,
-    hud(CAM_ORILLA, 3.0, (w, h) => <Nevoa w={w} h={h} k={(t) => io(lin(t, 18.85, 19.25))} />, { from: 18.8 })],
+    hud(CAM_ORILLA, 3.0, (w, h) => <Nevoa w={w} h={h} k={(t) => io(lin(t, 19.18, 19.38))} />, { from: 19.15 })],
   cam: CAM_ORILLA };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -448,7 +493,7 @@ const fbiLayers: Layer[] = [FONTES, BG("cen-fbi-1962"),
   { ...Pg(AG, AG_P[0], AG_P[1], AG_D, AG_HW, { life: 0.4 }), mv: (t) => desl(AG_D, 0, t > 20.2 && t < 20.6 ? 6 * Math.sin(lin(t, 20.2, 20.6) * Math.PI) : 0) },
   pastaFbi, maoEsq, carimbo, maoCarimbo];
 const sFbi1: Shot = { a: T4, b: T5, fade: 0.3, hits: [HITS.ahogaron], focus: (t) => (t < 19.9 ? 10 : AG_D),
-  layers: [...fbiLayers, hud(CAM_FBI, 6.5, (w, h) => <Nevoa w={w} h={h} k={(t) => 1 - io(lin(t, 19.55, 20.05))} />, { to: 20.1 })], cam: CAM_FBI };
+  layers: [...fbiLayers, hud(CAM_FBI, 6.5, (w, h) => <Nevoa w={w} h={h} k={(t) => 1 - io(lin(t, 19.4, 19.62))} />, { to: 19.65 })], cam: CAM_FBI };
 const sFbi2: Shot = { a: T5, b: T6, fade: 0.4, focus: AG_D, layers: fbiLayers, cam: CAM_FBI };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -576,6 +621,7 @@ const luzTeto: Layer = H((w, h) => <Poca w={w} h={h} o={1} />, CL_LETTER[0] + 20
 const interroga: Layer = T("?", CL_LETTER[0], CL_LETTER[1] - 120, M_D - 0.1, 170, 39.23, YELLOW, 0, 41.6);
 // os dois cartões de giz (portais): 1 = a cela por dentro, 2 = a baía à noite
 const CARD_D = 8.8, CARD_HP = 170;
+const T_CARTAO = 43.09; // começo do mergulho no cartão 1 (na voz do filme: 43,6 s, depois de «imposibles»)
 const CARD1: V2 = Wp(1000, 400, CARD_D), CARD2: V2 = Wp(1250, 400, CARD_D);
 const Moldura: React.FC<{ w: number; h: number; from: number; children: React.ReactNode }> = ({ w, h, from, children }) => {
   const NOW = useNow(), k = pop(NOW, from, 0.3);
@@ -588,26 +634,31 @@ const Moldura: React.FC<{ w: number; h: number; from: number; children: React.Re
 };
 const cartao = (n: string, c: V2, from: number, node: (w: number, h: number) => React.ReactNode): Layer[] => [
   portalL((w, h) => <Moldura w={w} h={h} from={from}>{node(w, h)}</Moldura>, c[0], c[1], CARD_D, CARD_HP, { from }),
-  { ...T(n, c[0], c[1] - ((CARD_HP * 0.95) * CARD_D) / F, CARD_D - 0.02, 120, from + 0.05, { ...CHALK, fontFamily: "Baloo" }, 0), mv: (t: number) => ({ o: 1 - lin(t, 42.8, 43.0) }) },
+  { ...T(n, c[0], c[1] - ((CARD_HP * 0.95) * CARD_D) / F, CARD_D - 0.02, 120, from + 0.05, { ...CHALK, fontFamily: "Baloo" }, 0), mv: (t: number) => ({ o: 1 - lin(t, T_CARTAO + 0.02, T_CARTAO + 0.17) }) },
 ];
 const cartoes: Layer[] = [
   ...cartao("1", CARD1, 41.65, (w, h) => <Porta w={w} h={h} bg="cen-cela-1962" flip dentro={rejillaDentro(796, 554)} />),
   ...cartao("2", CARD2, 41.9, (w, h) => <Porta w={w} h={h} bg="cen-alcatraz-ilha" filtro={TONE_NOITE} />),
 ];
 const M_FACE = mPt("marshal-le", 0.414, 0.162), CL_FACE = mPt("c0-marshal-contraluz", 0.3, 0.2);
+// chega em t0 com a curva dada e fica travada no mesmo enquadramento até t1
+const segura = (t0: number, t1: number, p: V2, z: number, r: number, e: Key[5]): Key[] => [K(t0, p, z, r, e), K(t1, p, z, r, "l")];
 const CAM_2013_BG: Key[] = [
-  K(T6, P7_C, Z7, 0), K(22.75, [-108, -30], 0.7, 0, "io"), K(23.6, [-126, 10], 0.8, 0, "l"),
-  K(24.4, [20, 0], 2.4, 0, "io"), K(24.95, [40, 10], 2.7, 0, "l"),
-  ...mergulho(24.95, 25.6, [40, 10], 2.7, pag(500, 190), SHEET_D, HP_PAG).slice(1),
+  // recuo da pasta mais longo (1,2 s), com o foco acompanhando; segura a sala enquanto o policial entra e pousa nele
+  K(T6, P7_C, Z7, 0), K(23.0, [-108, -30], 0.7, 0, "io"), K(23.6, [-108, -30], 0.7, 0, "l"),
+  K(24.4, [20, 0], 2.4, 0, "io"), K(24.95, [20, 0], 2.4, 0, "l"),
+  ...mergulho(24.95, 25.6, [20, 0], 2.4, pag(500, 190), SHEET_D, HP_PAG).slice(1),
   K(26.2, pag(505, 193), CZ_PAG + 0.005, 0, "l"), K(26.4, pag(470, 200), CZ_PAG + 0.03, 0, "o"), K(27.15, pag(482, 204), CZ_PAG + 0.035, 0, "l"),
   K(27.6, pag(500, 338), CZ_PAG, 0, "io"), K(30.35, pag(506, 362), CZ_PAG + 0.02, 0, "l"),
   K(30.9, pag(500, 612), CZ_PAG, 0, "io"), K(33.4, pag(506, 640), CZ_PAG + 0.02, 0, "l"),
   K(33.9, pag(500, 902), CZ_PAG, 0, "io"), K(36.05, pag(506, 930), CZ_PAG + 0.02, 0, "l"),
-  K(36.95, [(M_FACE[0] + SHEET_C[0]) / 2, (M_FACE[1] + SHEET_C[1]) / 2 - 5], 4.4, 0, "io"), K(37.9, [(M_FACE[0] + SHEET_C[0]) / 2 + 8, (M_FACE[1] + SHEET_C[1]) / 2], 4.6, 0, "l"),
-  K(38.4, [(CL_FACE[0] + CL_LETTER[0]) / 2, (CL_FACE[1] + CL_LETTER[1]) / 2 - 10], 3.4, 0, "o"), K(39.55, [(CL_FACE[0] + CL_LETTER[0]) / 2 + 6, (CL_FACE[1] + CL_LETTER[1]) / 2 - 12], 3.6, 0, "l"),
-  K(40.25, [CL_FACE[0] * 0.6 + CL_LETTER[0] * 0.4, CL_FACE[1] * 0.5 + CL_LETTER[1] * 0.5 + 14], 4.0, 1, "io"), K(41.3, [CL_FACE[0] * 0.6 + CL_LETTER[0] * 0.4 + 10, CL_FACE[1] * 0.5 + CL_LETTER[1] * 0.5 + 9], 4.2, 0, "l"),
-  K(41.9, [268, -60], 2.2, 0, "io"), K(42.85, [273, -55], 2.4, 0, "l"),
-  ...mergulho(42.85, T8, [273, -55], 2.4, CARD1, CARD_D, CARD_HP).slice(1),
+  // move, pousa e segura: quatro poses do policial, cada uma travada enquanto ele atua (chaves iguais no início e no fim)
+  ...segura(36.95, 37.9, [(M_FACE[0] + SHEET_C[0]) / 2, (M_FACE[1] + SHEET_C[1]) / 2 - 5], 4.4, 0, "io"),
+  ...segura(38.4, 39.55, [(CL_FACE[0] + CL_LETTER[0]) / 2, (CL_FACE[1] + CL_LETTER[1]) / 2 - 10], 3.4, 0, "o"),
+  ...segura(40.25, 41.3, [CL_FACE[0] * 0.6 + CL_LETTER[0] * 0.4, CL_FACE[1] * 0.5 + CL_LETTER[1] * 0.5 - 8], 4.0, 1, "io"),
+  // os dois cartões seguram «dos cosas que parecen imposibles» (1,5 s) e o mergulho no 1 fica para o fim da frase
+  ...segura(41.9, T_CARTAO, [268, -60], 2.2, 0, "io"),
+  ...mergulho(T_CARTAO, T8, [268, -60], 2.2, CARD1, CARD_D, CARD_HP).slice(1),
 ];
 // Delegacia fatiada (prof.json: [40, 31.24, 14.73, 7.58, 6]). Tudo acima foi medido com a pintura inteira a d 10; aqui o
 // conjunto (camadas e câmera) é reescalado por igual para o policial pisar o chão da fatia p3 (7,58): numa escala uniforme
@@ -621,7 +672,7 @@ const CAM_2013: Key[] = [escala(KF)(CAM_2013_BG[0]), ...CAM_2013_BG.slice(1).map
 const fatias13 = BGP("prof/cen-policia-2013", DS_POL).flatMap((L, i) => (i < 3 ? [L] : [{ ...L, to: 25.6 }, { ...L, from: 36.05 }]));
 const layers2013: Layer[] = [FONTES, ...fatias13, { ...pasta2013, d: FOLDER_D }, { ...tacha, d: FOLDER_D - 0.01 }, { ...envelope, d: ENV_D },
   ...[anos, ...marshal, carta, ...maosCarta, luzTeto, interroga, ...cartoes].map((L) => ({ ...L, d: L.d * KD }))];
-const foco13 = (t: number) => (t < 22.3 ? FOLDER_D : t < 22.75 ? FOLDER_D + (M_D * KD - FOLDER_D) * io(lin(t, 22.3, 22.75)) : t < 24.9 ? M_D * KD : t < 41.8 ? SHEET_D * KD : CARD_D * KD);
+const foco13 = (t: number) => (t < 22.0 ? FOLDER_D : t < 22.9 ? FOLDER_D + (M_D * KD - FOLDER_D) * io(lin(t, 22.0, 22.9)) : t < 24.9 ? M_D * KD : t < 41.8 ? SHEET_D * KD : CARD_D * KD);
 const sPolicia1: Shot = { a: T6, b: T7, fade: 0, hits: [HITS.john], focus: foco13, layers: layers2013, cam: CAM_2013 };
 const sPolicia2: Shot = { a: T7, b: T8, fade: 0.4, focus: foco13, layers: layers2013, cam: CAM_2013 };
 
@@ -698,17 +749,21 @@ const dois: Layer = (() => { const p = unproj([K(47.4, BAL_G, 3.2, 0)], 47.4, [4
 const WIN: V2 = Wp(912, 357, ILHA_D - 0.1), WIN_HP = 22;
 const Janela: React.FC<{ w: number; h: number }> = ({ w, h }) => (
   <div style={{ width: w, height: h, position: "relative" }}>
-    <div style={{ position: "absolute", inset: -h * 1.2, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,200,110,.55), rgba(255,180,90,0) 65%)" }} />
+    <div style={{ position: "absolute", inset: -h * 1.8, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,214,130,.95), rgba(255,190,100,.35) 35%, rgba(255,180,90,0) 65%)" }} />
     <div style={{ position: "absolute", inset: -h * 0.08, background: "#2a2622" }} />
-    <Porta w={w} h={h} bg="cen-cela-1962" dentro={gradeDentro(GRADE_N)} />
+    {/* o tom noturno do plano vale para a janela também: aqui ele é desfeito, e a cela chega com a luz do plano seguinte */}
+    <div style={{ position: "absolute", inset: 0, filter: "hue-rotate(-6deg) contrast(.91) saturate(1.43) brightness(1.52)" }}>
+      <Porta w={w} h={h} bg="cen-cela-1962" dentro={gradeDentro(GRADE_N)} />
+    </div>
   </div>
 );
 const CAM_G: Key[] = [
   K(T9, [0, 0], 0, 0), K(47.4, [BAL_G[0], BAL_G[1] - 40], 3.2, 0, "o"), K(48.95, [BAL_G[0] + 40, BAL_G[1] - 60], 3.7, 1, "l"),
   ...mergulho(48.95, T10, [BAL_G[0] + 40, BAL_G[1] - 60], 3.7, WIN, ILHA_D - 0.1, WIN_HP).slice(1),
 ];
-const sBaia: Shot = { a: T9, b: T10, fade: 0, tone: TONE_NOITE, focus: (t) => (t < 48.95 ? 11 : 11 + 19 * lin(t, 48.95, T10)),
-  layers: [FONTES, BG("cen-alcatraz-ilha", ILHA_D), H((w, h) => <Banco w={w} h={h} o={0.7} />, 0, 300, 20, 5200, 700, { mv: (t) => ({ o: lin(t, T9 + 0.05, T9 + 0.7) }) }), balsaG, ondasG, termo, dezC, dois,
+// no mergulho: o foco vai logo para a ilha e o banco de névoa (d 20, que a câmera atravessa) some antes de cobrir a lente
+const sBaia: Shot = { a: T9, b: T10, fade: 0, tone: TONE_NOITE, focus: (t) => (t < 48.95 ? 11 : 11 + 19 * io(lin(t, 48.95, 49.35))),
+  layers: [FONTES, BG("cen-alcatraz-ilha", ILHA_D), H((w, h) => <Banco w={w} h={h} o={0.7} />, 0, 300, 20, 5200, 700, { mv: (t) => ({ o: lin(t, T9 + 0.05, T9 + 0.7) * (1 - lin(t, 49.0, 49.45)) }) }), balsaG, ondasG, termo, dezC, dois,
     portalL((w, h) => <Janela w={w} h={h} />, WIN[0], WIN[1], ILHA_D - 0.1, WIN_HP)],
   cam: CAM_G };
 
@@ -781,11 +836,15 @@ const PoeiraLuz: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   })}</div>;
 };
 const poeiraH: Layer = H((w, h) => <PoeiraLuz w={w} h={h} />, -150, -80, 12.5, 1500, 1100, { from: 50.8 });
-const titulo: Layer = (() => { const p = unproj([K(55.0, [60, -20], 0.4, 0)], 55.0, [600, 690], 13.6); return T("EL CUARTO HOMBRE", p[0], p[1], 13.6, 66, 52.7, GOLD, 0.5); })();
+// enquadramento final (o cap. 1 começa nele): câmera em [60, −20], z 0,3, sem giro, travada de 54,55 a 55,50 do filme
+const FINAL: V2 = [0, -45], Z_FINAL = 0.3; // x 0: «ORILLA» inteira na esquerda; y −45: o cabelo do West longe da borda de cima
+const titulo: Layer = (() => { const p = unproj([K(0, FINAL, Z_FINAL, 0)], 0, [600, 690], 13.6); return T("EL CUARTO HOMBRE", p[0], p[1], 13.6, 66, 52.7, GOLD, 0.5); })();
 const A_FACE = alPt(0.495, 0.201);
 const CAM_H: Key[] = [
-  K(T10, [0, 0], 0, 0), K(HITS.cuarto + 0.1, [200, A_FACE[1] * 0.25], 1.2, 0, "o"), K(51.0, [210, A_FACE[1] * 0.25 - 10], 1.5, 0, "l"),
-  K(51.75, [-60, -120], 1.0, -1, "io"), K(52.5, [-50, -110], 1.2, 0, "l"), K(FIM, [60, -20], 0.3, 0, "io"),
+  K(T10, [0, 0], 0, 0),
+  ...segura(HITS.cuarto + 0.1, 51.0, [200, A_FACE[1] * 0.25], 1.2, 0, "o"),   // o West nas barras, empurrão no «cuarto»
+  ...segura(51.75, 52.5, [-60, -120], 1.0, -1, "io"),                          // a rota a giz, «Conocía todo el plan»
+  ...segura(velho(54.55), velho(FIM), FINAL, Z_FINAL, 0, "io"),               // «Y se quedó atrás»: recua e segura até o fim
 ];
 const D_ROTA = 14.2, T_ROTA = 52.2; // à frente das barras e da porta de barras que corre (14,3)
 const rota: Layer = (() => { const c = unproj(CAM_H, T_ROTA, [960, 540], D_ROTA), k = (D_ROTA - camAt(CAM_H, T_ROTA)[3]) / F;
@@ -793,4 +852,30 @@ const rota: Layer = (() => { const c = unproj(CAM_H, T_ROTA, [960, 540], D_ROTA)
 const sAllen: Shot = { a: T10, b: FIM, fade: 0, hits: [HITS.cuarto], focus: (t) => (t < 51.1 ? AL_D : t < 52.5 ? 30 : AL_D),
   layers: [FONTES, ...cela(false, true), rota, grade(GRADE_N, D_BARRA), allen, ...punhos, fachoH, poeiraH, portaCorre, titulo], cam: CAM_H };
 
-export const SHOTS: Shot[] = [sCorredor, sCela1, sCela2, sOrilla, sFbi1, sFbi2, sPolicia1, sPolicia2, sCava, sBaia, sAllen];
+// todos os planos acima estão no tempo da amostra: aqui passam para a voz do filme (o último fecha em 55,50, onde o cap. 1
+// continua do mesmo plano)
+const FIM_FILME = 55.5;
+// a câmera é reamostrada quadro a quadro (camAt no tempo antigo): assim ela coincide exatamente com o que as camadas presas à
+// câmera (hud, mão do guarda no cabelo, rótulos) calculam com o relógio antigo, mesmo dentro de uma chave que atravessa
+// várias palavras com ritmos diferentes
+const reamostra = (cam: Key[], a: number, b: number): Key[] => {
+  const f0 = Math.floor(a * 30), f1 = Math.ceil(b * 30);
+  return Array.from({ length: f1 - f0 + 1 }, (_, i) => { const t = (f0 + i) / 30, c = camAt(cam, velho(t)); return [t, c[1], c[2], c[3], c[4] ?? 0, "l"] as Key; });
+};
+const retima = (S: Shot, i: number, todos: Shot[]): Shot => {
+  const foco = S.focus, a = novo(S.a), b = i === todos.length - 1 ? FIM_FILME : novo(S.b);
+  return { ...S, a, b, hits: S.hits?.map(novo), clock: velho, cam: reamostra(S.cam, a, b),
+    focus: typeof foco === "number" ? foco : (t: number) => foco(velho(t)) };
+};
+export const SHOTS: Shot[] = [sCorredor, sCela1, sCela2, sOrilla, sFbi1, sFbi2, sPolicia1, sPolicia2, sCava, sBaia, sAllen].map(retima);
+
+// Fotos e papéis reais (public/edt/ecr2/arquivo/, licenças em ~/.local/share/my-hub/ecos-camadas/ecr2-alcatraz/arquivo/LICENCAS.md),
+// já no tempo do filme: cabeça logo depois de «Era», jornal 0,2 s depois do impacto em «cucharas», «se ahogaron» de «Para el
+// gobierno» ao fim do carimbo, John logo depois do impacto em «John», o retrato de 84 anos em «Tengo 83 años … cáncer».
+export const CARDS: Card[] = [
+  { src: "cabeca-fbi", a: 5.7, b: 9.25, w: 360, titulo: "FOTO REAL · FBI, 1962", sub: "La cabeza falsa de la celda 150", rot: 3 },
+  { src: "sol-fuga", a: 16.1, b: 18.9, w: 640, titulo: "DIARIO REAL · 15 JUN 1962", sub: "El Sol, Phoenix: «…con cucharas que habían robado del comedor»", rot: -2 },
+  { src: "sol-ahogaron", a: 20.75, b: 22.6, w: 430, titulo: "DIARIO REAL · 22 JUN 1962", sub: "El Sol, Phoenix (Arizona)", rot: 2 },
+  { src: "john-1960", a: 27.8, b: 30.35, w: 300, titulo: "FOTO REAL · 1960", sub: "John Anglin, preso 1476", rot: 3 },
+  { src: "john-84", a: 31.8, b: 34.2, w: 300, titulo: "RETRATO DEL FBI · 2014", sub: "Así se vería a los 84 años", rot: -3 },
+];

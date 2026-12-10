@@ -10,6 +10,6 @@ ep=$1; comp=$2; faixa=$3; out=$4
 mkdir -p "$(dirname "$out")"
 export REMOTION_TMP="${REMOTION_TMP:-$HOME/.cache/edt-render/v-$$}"; export TMPDIR="$REMOTION_TMP"; mkdir -p "$REMOTION_TMP"
 trap 'rm -rf "$REMOTION_TMP"' EXIT
-ENTRY="src/ecos-del-tiempo/$ep/index.tsx" COMP="$comp" CONC="${CONC:-6}" node scripts/render.mjs video "$out.part.mp4" "${5:-1}" "${6:-18}" "$faixa"
+ENTRY="${ENTRY:-src/ecos-del-tiempo/$ep/index.tsx}" COMP="$comp" CONC="${CONC:-6}" node scripts/render.mjs video "$out.part.mp4" "${5:-1}" "${6:-18}" "$faixa"
 mv "$out.part.mp4" "$out"
 echo "ok $out"
