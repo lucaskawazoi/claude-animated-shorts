@@ -158,7 +158,8 @@ const garfoMv = (t: number): Mv => {
   const p = clamp((t - T_GARFO) / 0.22), q = t - T_GARFO - 0.22;
   return { dy: 185 * p * p - (q > 0 ? 16 * Math.exp(-q * 12) * Math.abs(Math.sin(q * 28)) : 0), rot: 82 * p };
 };
-const GARFO = Op("garfo", 574, 632, D_P1 - 0.01, 92, { from: 18.0, mv: garfoMv, sharp: true });
+// to: some quando a câmera sai dos convidados (22,45); depois ele flutuava na frente do Robson (36 s) e da sogra (47 s, bloco D)
+const GARFO = Op("garfo", 574, 632, D_P1 - 0.01, 92, { from: 18.0, to: 22.45, mv: garfoMv, sharp: true });
 
 // a TV no suporte; em 39,0 sai da parede e voa para os braços do Robson (uma cópia na d dele, no mesmo lugar da tela)
 const TV_P_CENTRO: [number, number] = [880, 513 - 145 / 2];

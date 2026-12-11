@@ -17,7 +17,10 @@ import { PORTA } from "./a-porta";
 // Os bancos da frente saíram metade na p2 e metade na p3: as duas em 16,46 (em d diferentes o banco rasgava, como o chão
 // da sala no plano C). p0 = vidros, rua e o fundo; p1 = teto, banco de trás, caixilho e barra da janela, a santinha;
 // p4 = painel e volante (o volante da pintura sai: PAINEL).
-export const KOMBI_F: Cena = cena("cen-kombi-dentro", [40, 34.85, 16.46, 16.46, 6.0], 1024, 1536);
+// h 1920 (não os 2400 de sempre): em z 0 a pintura inteira de alto a baixo cabe no quadro, e o 1º quadro do F1 (o mesmo do
+// portal do recibo) já é o plano dos dois, os dois rostos inteiros e o do Dudu à esquerda da coluna de botões (x < 920).
+// Em compensação a câmera do F1 só anda para a frente de z 0 (para trás, a borda de cima da p2, o teto, apareceria).
+export const KOMBI_F: Cena = cena("cen-kombi-dentro", [40, 34.85, 16.46, 16.46, 6.0], 1024, 1536, 1920);
 const D_PAINEL = 6.0;
 export const D_BANCO = 16.2, D_TRAS = 34.8; // quem senta nos bancos da frente / no banco de trás
 // bordas das fatias (fatias.py bordas; a Kombi ainda não está no bordas.json comum): cima, direita, baixo, esquerda
@@ -29,13 +32,15 @@ export const fatiasK = (): Layer[] => KOMBI_F.ds.slice(0, 4).map((d, i) => ({
 
 // ---------- quem está (sentados sem banco desenhado: o assento é o da pintura) ----------
 // a sogra no banco da esquerda (assento em y ≈ 1218), o rapaz do carreto ao volante no da direita (≈ 1228): o pé fica
-// abaixo do painel, que esconde as pernas; o Wesley no banco de trás (assento ≈ 800), as pernas no vão entre os bancos
-export const F_CLEIDE: Fig = figP(KOMBI_F, "cleide-kombi", 205, 1363, D_BANCO, 725);
-export const F_DUDU: Fig = figP(KOMBI_F, "dudu-dirige", 745, 1540, D_BANCO, 892);
+// abaixo do painel, que esconde as pernas; o Wesley no banco de trás (assento ≈ 800), as pernas no vão entre os bancos.
+// Os dois da frente um pouco para o meio (205 → 265, 745 → 660): cabeças em x 108–352 e 517–798 da pintura, dentro do
+// quadro em z 0 (x 80–944) com o rosto do Dudu antes de x = 920 da tela
+export const F_CLEIDE: Fig = figP(KOMBI_F, "cleide-kombi", 265, 1363, D_BANCO, 725);
+export const F_DUDU: Fig = figP(KOMBI_F, "dudu-dirige", 660, 1540, D_BANCO, 892);
 export const F_WESLEY: Fig = figP(KOMBI_F, "wesley-dorme", 410, 926, D_TRAS, 370);
 
 // ---------- desfoque no 1º quadro do F1 (foco nos bancos da frente, câmera em z 0) ----------
-// o motor: |1/dist − 1/(foco − z)| · 60 px de tela; no portal o mesmo em px da pintura (÷ 1,5625)
+// o motor: |1/dist − 1/(foco − z)| · 60 px de tela; no portal o mesmo em px da pintura (÷ pxc, 1,25)
 const desf = (d: number) => Math.abs(1 / d - 1 / D_BANCO) * 60;
 const BL = (d: number) => { const b = desf(d) / pxc(KOMBI_F); return b > 0.4 / pxc(KOMBI_F) ? `blur(${b.toFixed(2)}px)` : undefined; };
 

@@ -1,10 +1,10 @@
 // «Nesse mundo» 9 · Elogiou, levou — bloco F (montador E+F): dentro da Kombi à noite (T_EF = 74,6 → T_F2 = 84,2) e a porta
 // do plano A = quadro 0 (T_F2 → FIM_EP = 88,0).
-// F1: abre no para-brisa do recibo (o mergulho do E termina com a câmera daqui em [0, 0] z 0, f-entrada.tsx); assenta na
-// cabine (o rapaz do carreto ao volante, a sogra na frente abraçada no palhaço, o Wesley dormindo atrás), a rua passando na
-// janela lateral, luz de poste atravessando os bancos, tremor leve; pousa na sogra em «Abraçada no palhaço» (76,98) e segura
-// no rosto dela (lágrima e sorriso) no balão «Faz trinta anos…». A Kombi para (82,5); em «Deixei os três» a câmera vira
-// para a janela lateral e mergulha na folha da esquerda: o portal é a rua da casa do Robson.
+// F1: abre no para-brisa do recibo (o mergulho do E termina com a câmera daqui em [0, 0] z 0, f-entrada.tsx): o plano dos
+// dois, a sogra abraçada no palhaço e o rapaz do carreto ao volante, rostos inteiros, o Wesley dormindo atrás; a rua passa
+// na janela lateral, luz de poste atravessa os bancos, tremor leve. Pousa na sogra em «Abraçada no palhaço» (76,98), abre
+// para o rosto e o balão «Faz trinta anos…», chega no rosto para «linda» (ela inclina de leve). A Kombi para (82,5); em
+// «Deixei os três» a câmera vira para a janela lateral e mergulha na folha da esquerda: o portal é a rua da casa do Robson.
 // F2: as camadas do plano A no relógio do quadro 0 (clock t − FIM_EP); a câmera sai funda, na casa amarela do outro lado da
 // rua (só a fatia do fundo à vista), recua pelo portão, por cima do Robson e pela porta até C0/Z0 (≈ 87,6) e fica parada:
 // o último quadro é o quadro anterior ao 0 do A. A cena começa escura (porta fechada) e clareia em «abriu a porta» (dois
@@ -35,7 +35,13 @@ const sentado = (cut: number, k: number, amp = 0.5): ((t: number) => Mv) => {
   const v = vida(cut, k);
   return (t) => { const m = v(t), a = sacode(t, k); return { rot: (m.rot ?? 0) * amp, s: m.s, dy: -a * 3 * Math.abs(Math.sin(t * 4.7 + k)) }; };
 };
-const CLEIDE = figura(F_CLEIDE, T_EF, 1.3, { mv: sentado(T_EF, 1.3, 0.45) });
+// a sogra só tem uma pose na Kombi: em «linda» (81,06) ela inclina de leve para o lado do quadro (2°) e cresce 2,5 %, e fica
+const T_LINDA0 = 81.06;
+const senta = sentado(T_EF, 1.3, 0.45);
+const CLEIDE = figura(F_CLEIDE, T_EF, 1.3, { mv: (t) => {
+  const m = senta(t), p = lin(t, T_LINDA0 - 0.05, T_LINDA0 + 0.4), a = p * p * (3 - 2 * p);
+  return { ...m, rot: (m.rot ?? 0) + 2 * a, s: (m.s ?? 1) * (1 + 0.025 * a) };
+} });
 // o rapaz do carreto mexe o volante de leve (o volante é o dele: o da pintura saiu do painel)
 const volante = sentado(T_EF, 2.1, 0.3);
 const DUDU = figura(F_DUDU, T_EF, 2.1, { mv: (t) => { const m = volante(t); return { ...m, rot: (m.rot ?? 0) + 1.2 * lin(t, T_EF + 0.3, T_EF + 1) * Math.sin(t * 0.9) * (1 - lin(t, T_PARA - 0.6, T_PARA)) }; } });
@@ -77,29 +83,32 @@ const rosto = (f: Fig, src = f.src): V2 => {
 };
 const RC = rosto(F_CLEIDE);
 const kC = (t: number, z: number, sx: number, sy: number, e?: Key[5]): Key => K(t, miraK(RC[0], RC[1], D_BANCO, z, sx, sy), z, 0, e);
+// o 1º quadro é o plano dos dois (o para-brisa do recibo, onde o mergulho do E chega quase parado); um enquadramento novo a
+// cada ≈ 1,5–2 s: segura nos dois («Na Kombi, a sogra foi na frente»), pousa na sogra e no palhaço («Abraçada…»), abre
+// para o rosto e o balão («Faz trinta anos…»), chega no rosto para «linda» (quando ela inclina) e segura até a virada.
+// Os planos dela são de perto (z ≥ 7, a câmera já passou do painel, d 6, que desce e sai por baixo do quadro): só assim o
+// Dudu sai inteiro pela direita (de mais longe o rosto dele ficava sob a coluna de botões) sem a beirada esquerda dos
+// bancos (p2/p3) entrar pela esquerda. O rosto dela entre x 355 e 380 da tela.
+export const Z_A = 7.3, Z_B = 7.0, Z_C = 8.0;
 const base: Key[] = [
   K(T_EF - 1 / 30, [0, 0], 0),
-  K(75.5, miraK(520, 820, D_BANCO, 1.6, 540, 900), 1.6, 0, "o"),  // sai andando do para-brisa e assenta na cabine
-  kC(T_ABRACADA, 2.35, 250, 770, "io"),                                // pousa na sogra
-  kC(T_FAZ, 2.55, 248, 766, "l"),
-  kC(T_LINDA + 0.1, 3.25, 238, 752, "io"),                             // empurra devagar no rosto dela durante a fala
-  kC(T_VIRA, 3.35, 236, 750, "l"),                                     // segura
+  K(76.0, [0, 24], 0.3, 0, "io"),
+  kC(T_ABRACADA, Z_A, 362, 860, "io"),
+  kC(78.45, Z_A + 0.2, 364, 856, "l"),
+  kC(78.95, Z_B, 356, 960, "io"),
+  kC(80.35, Z_B + 0.15, 357, 956, "l"),
+  kC(80.95, Z_C, 376, 920, "io"),
+  kC(82.0, Z_C + 0.1, 377, 916, "l"),
+  kC(T_VIRA, Z_C + 0.15, 377, 914, "l"),
 ];
 // tremor leve de Kombi (uma chave por quadro), só com ela andando
 const tremor = (t: number): [number, number, number] => {
   const a = sacode(t, 0);
   return [a * 5 * (0.6 * Math.sin(t * 23.1) + 0.4 * Math.sin(t * 37.7 + 1)), a * 4 * (0.6 * Math.sin(t * 29.3 + 2) + 0.4 * Math.sin(t * 17.9)), a * 0.12 * Math.sin(t * 13.7 + 0.5)];
 };
-// saída do para-brisa: o avanço (z) continua o embalo do mergulho do E (sai rápido e freia), o lado (x, y) sai do zero e
-// acelera — se o lado também saísse rápido, a imagem, que descia no último passo do E, subiria no 1º do F (um tranco)
-const [A0, A1] = [base[0], base[1]];
-const entrada = (t: number): Key => {
-  const s = clamp((t - A0[0]) / (A1[0] - A0[0])), exy = s < 0.5 ? 4 * s * s * s : 1 - Math.pow(-2 * s + 2, 3) / 2, ez = 1 - Math.pow(1 - s, 3);
-  return [t, A0[1] + (A1[1] - A0[1]) * exy, A0[2] + (A1[2] - A0[2]) * exy, A0[3] + (A1[3] - A0[3]) * ez, 0, "l"];
-};
 const f0 = Math.round(T_EF * 30), f1 = Math.round(T_VIRA * 30);
 const camF1: Key[] = [base[0], ...Array.from({ length: f1 - f0 + 1 }, (_, i) => {
-  const t = (f0 + i) / 30, c = t < A1[0] ? entrada(t) : camAt(base, t), [dx, dy, r] = tremor(t);
+  const t = (f0 + i) / 30, c = camAt(base, t), [dx, dy, r] = tremor(t);
   return [t, c[1] + dx, c[2] + dy, c[3], r, "l"] as Key;
 })];
 const DE = camAt(base, T_VIRA);
@@ -108,7 +117,8 @@ const focoF1 = (t: number) => D_BANCO + (RUA_D - D_BANCO) * clamp((t - T_VIRA) /
 
 const sF1: Shot = { a: T_EF, b: T_F2, fade: 0, focus: focoF1,
   layers: [FONT, ...fatiasK(), RUA, WESLEY, LUZ, CLEIDE, DUDU, PAINEL,
-    Balao("Faz trinta anos que ninguém me chama de linda.", sobreCabeca(CLEIDE), CLEIDE.d, T_FAZ, T_LINDA + 0.15, { lado: "esq", tamanho: 52 })],
+    // tamanho 32 em z 0 = 56–63 px na tela com a câmera em z 7–8 (os planos dela), o balão inteiro entre x ≈ 340 e 980
+    Balao("Faz trinta anos que ninguém me chama de linda.", sobreCabeca(CLEIDE), CLEIDE.d, T_FAZ, T_LINDA + 0.15, { lado: "esq", tamanho: 32 })],
   cam: camF1 };
 
 // ---------- F2: a porta do plano A, no relógio do quadro 0 ----------

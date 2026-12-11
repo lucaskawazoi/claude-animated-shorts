@@ -1,15 +1,15 @@
 // «Nesse mundo» 9 · Elogiou, levou — bloco E: a casa vazia no fim da tarde (T_DE = 68,0 → T_EF = 74,6). Montador E+F.
-// Abre na marca clara da parede onde ficava o quadro do palhaço, enchendo a tela (o creme casa com o branco do romaneio,
-// último quadro do D); recua, mostra o suporte vazio da TV em «televisão» (69,67), desce ao casal no sofá (pousa em
-// «E achou barato:», 70,69) e empurra até o recibo na mão da Lívia (legível e parado 72,2 → 73,97). Mergulha no desenho
+// Abre na marca da parede onde ficava o quadro do palhaço (a parede um pouco mais clara, borda de pó, o prego), enchendo a
+// tela e já recuando no 1º quadro; mostra o suporte vazio da TV em «televisão» (69,67), desce ao casal no sofá (pousa em
+// 70,55, em «E achou barato:») e empurra até o recibo na mão da Lívia (legível e parado 71,7 → 73,97). Mergulha no desenho
 // da Kombi do recibo: o para-brisa é o portal (janelaG) para dentro da Kombi do F (o 1º quadro do F: f-entrada.tsx).
 // Profundidades em escala própria (só este plano): a sala inteira em d 40 e a parede do fundo em 42. Com a sala em 12 (o C),
 // o para-brisa do recibo (10 px da pintura) só enche a tela a menos de 0,25 de distância, e o motor não desenha mais perto.
 import React from "react";
 import { camAt } from "../motor";
 import type { Key, Layer, Mv, Shot } from "../motor";
-import { K } from "../kit";
-import { cena, Wc, Pf, H, FONT, fatias, nitido, asp, lin } from "../camadas";
+import { K, clamp } from "../kit";
+import { cena, Wc, Pf, H, FONT, fatias, nitido, asp } from "../camadas";
 import type { V2 } from "../camadas";
 import { CAVEAT } from "./a-porta";
 import { janelaG, mergulhoSuave, ultimo } from "./b-fachada";
@@ -36,7 +36,7 @@ const caixa = (px0: number, py0: number, px1: number, py1: number, d: number, re
 
 // ---------- luz de fim de tarde ----------
 // um véu laranja-escuro do tamanho da tela, por cima da sala e do casal e por baixo do recibo (que leva o mesmo véu por
-// dentro: a soma é igual). Entra em 0,6 s enquanto a câmera ainda está na marca (o 1º quadro é o creme puro, como o papel).
+// dentro: a soma é igual). Inteiro desde o 1º quadro.
 const TINTA = "rgba(110,48,12,0.3)";
 // o céu do janelão no pôr do sol (por cima do vidro, na fatia do fundo)
 const PorDoSol: React.FC<{ w: number; h: number }> = ({ w, h }) => (
@@ -44,15 +44,29 @@ const PorDoSol: React.FC<{ w: number; h: number }> = ({ w, h }) => (
 );
 const POR_DO_SOL = caixa(331, 308, 579, 573, D_FUNDO - 0.01, (w, h) => <PorDoSol w={w} h={h} />);
 
-// ---------- a marca do quadro (o mesmo desenho da Marca do d-sala.tsx, mais opaca no miolo: o 1º quadro é ela) ----------
+// ---------- a marca do quadro: a parede um pouco mais clara onde ele ficou, a borda suja de pó e o prego no alto ----------
+// (não um cartão claro: o miolo é a própria parede, ≈ 10 % mais clara; o pó é ruído marrom só numa faixa junto da borda)
 const MQ: V2 = [705, 405 - 105 / 2], MQ_W = 85, MQ_H = 105, D_MARCA = D_FUNDO - 0.03;
 const Marca: React.FC<{ w: number; h: number }> = ({ w, h }) => (
-  <div style={{ width: w, height: h, position: "relative" }}>
-    <div style={{ position: "absolute", left: w * 0.06, top: h * 0.05, width: w * 0.88, height: h * 0.9, borderRadius: w * 0.07,
-      background: "radial-gradient(ellipse at 50% 50%, rgba(251,245,230,.97) 55%, rgba(255,238,196,.75))",
-      boxShadow: `0 0 ${w * 0.05}px ${w * 0.03}px rgba(255,238,196,.5)` }} />
-    <div style={{ position: "absolute", left: w * 0.5 - w * 0.025, top: h * 0.02, width: w * 0.05, height: w * 0.05, borderRadius: "50%", background: "#5a4632" }} />
-  </div>
+  <svg width={w} height={h} viewBox="0 0 85 105" preserveAspectRatio="none" style={{ display: "block", overflow: "visible" }}>
+    <defs>
+      <filter id="e-po" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="3" seed="7" />
+        <feColorMatrix values="0 0 0 0 0.33  0 0 0 0 0.24  0 0 0 0 0.14  0 0 0 1.6 -0.55" />
+      </filter>
+      <filter id="e-esfuma"><feGaussianBlur stdDeviation="1.1" /></filter>
+      <mask id="e-borda">
+        <rect x="0" y="0" width="85" height="105" fill="#fff" />
+        <rect x="6" y="6" width="73" height="93" rx="3" fill="#000" filter="url(#e-esfuma)" />
+      </mask>
+    </defs>
+    <rect x="1.5" y="1.5" width="82" height="102" rx="1.2" fill="rgba(255,236,196,.17)" />
+    <rect x="0" y="0" width="85" height="105" filter="url(#e-po)" mask="url(#e-borda)" opacity="0.8" />
+    <rect x="1.5" y="1.5" width="82" height="102" rx="1.2" fill="none" stroke="rgba(88,60,32,.32)" strokeWidth="1.4" filter="url(#e-esfuma)" />
+    <ellipse cx="42.9" cy="7.6" rx="1.6" ry="0.7" fill="rgba(40,24,10,.35)" />
+    <circle cx="42.5" cy="6.6" r="1.25" fill="#4a3a2c" />
+    <circle cx="42.1" cy="6.2" r="0.45" fill="rgba(255,236,200,.55)" />
+  </svg>
 );
 const MARCA = caixa(MQ[0] - MQ_W / 2, MQ[1] - MQ_H / 2, MQ[0] + MQ_W / 2, MQ[1] + MQ_H / 2, D_MARCA, (w, h) => <Marca w={w} h={h} />);
 
@@ -94,11 +108,12 @@ const Recibo: React.FC<{ w: number; h: number }> = ({ w, h }) => {
         <div style={{ position: "absolute", left: 28, top: 22, fontFamily: "Baloo", fontWeight: 800, fontSize: 62, lineHeight: 1, color: "#22252e", letterSpacing: 1 }}>RECIBO</div>
         <div style={{ position: "absolute", left: 30, top: 96, fontFamily: "Baloo", fontWeight: 800, fontSize: 33, lineHeight: 1.05, color: "#2c5fa8" }}>CARRETO<br />DO DUDU</div>
         <div style={{ position: "absolute", left: 30, right: 360, top: 172, height: 4, background: "#2c5fa8", opacity: 0.6 }} />
-        {linha("Serviço: plantão no", 382)}
-        {linha("chá de casa nova", 432)}
-        {linha("Contratado: sáb 28/11", 488)}
-        {linha("Festa: sáb 05/12", 540)}
-        {linha("Pago ✓", 588, 352, 64, { color: "#17803d" })}
+        {linha("Serviço: plantão no", 350, 168, 40)}
+        {linha("chá de casa nova", 392, 168, 40)}
+        {/* as datas são a prova de que ela planejou: maiores que o resto (54 contra 40), quase de borda a borda */}
+        {linha("Contratado: sáb 28/11", 446, 132, 54)}
+        {linha("Festa: sáb 05/12", 506, 112, 54)}
+        {linha("Pago ✓", 582, 396, 60, { color: "#17803d" })}
         <div style={{ position: "absolute", inset: 0, background: TINTA }} />
       </div>
     </div>
@@ -111,7 +126,8 @@ const RECIBO = caixa(BX0, BY0, BX1, BY1, D_RECIBO, (w, h) => <Recibo w={w} h={h}
 // desenho 250 × 300; o para-brisa (57,5–192,5 × 22–202, 3:4) é o portal. Centro na imagem do casal (130, 432), 0,224 px
 // da imagem por ponto
 const LOGO_C = imgP([130, 432]), LOGO_K = 0.224 * ESC_I; // px da pintura por ponto do desenho
-const VIDRO_D = { x0: 57.5, x1: 192.5, y0: 22, y1: 202 };
+// (120 × 180 = 2:3, a proporção da pintura da Kombi, que em h 1920 enche o portal de borda a borda sem sobrar lado vazio)
+const VIDRO_D = { x0: 65, x1: 185, y0: 22, y1: 202 };
 const KombiLogo: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const corpo = "M 32 8 H 218 Q 244 8 244 40 V 268 Q 244 290 222 290 H 28 Q 6 290 6 268 V 40 Q 6 8 32 8 Z";
   return (
@@ -133,15 +149,16 @@ const LOGO = caixa(LOGO_C[0] - LW / 2, LOGO_C[1] - LH / 2, LOGO_C[0] + LW / 2, L
 const D_PORTAL = D_SALA - 0.015;
 const VIDRO_C: V2 = [LOGO_C[0] + ((VIDRO_D.x0 + VIDRO_D.x1) / 2 - 125) * LOGO_K, LOGO_C[1] + ((VIDRO_D.y0 + VIDRO_D.y1) / 2 - 150) * LOGO_K];
 const VIDRO_W = W(VIDRO_C[0], VIDRO_C[1], D_PORTAL), VIDRO_HP = (VIDRO_D.y1 - VIDRO_D.y0) * LOGO_K * PXC;
-const VIDRO_A = (VIDRO_D.x1 - VIDRO_D.x0) / (VIDRO_D.y1 - VIDRO_D.y0); // 0,75: entre 9:16 e 0,83
+const VIDRO_A = (VIDRO_D.x1 - VIDRO_D.x0) / (VIDRO_D.y1 - VIDRO_D.y0); // 2:3
 const PORTAL = janelaG(KOMBI_F, [], VIDRO_W[0], VIDRO_W[1], D_PORTAL, VIDRO_HP, VIDRO_A, { moldura: "nenhuma", dentro: <DentroF /> });
 
 // ---------- tempos (palavras: ./words.json) ----------
-const T_TV = 69.67, T_BARATO = 70.69, T_RECIBO = 72.2, T_MERG = 73.97;
+const T_TV = 69.67, T_RECIBO = 71.7, T_MERG = 73.97;
 
 // ---------- a câmera ----------
-// 1º quadro: o miolo da marca enche a tela (14,5× a marca em z 0); a sala (d 40) fica a 0,9 da câmera, transparente ali
-const MQ_FILL = 14.5, Z_MARCA = D_MARCA * (1 - 1 / MQ_FILL);
+// 1º quadro: a marca enche a tela (a caixa dela com 1,06 × a altura do quadro: o prego aparece no alto) e a câmera já está
+// recuando; a sala (d 40) fica a ≈ 1,4 da câmera, transparente ali
+const Z_MARCA = D_MARCA - (MQ_H * PXC * D_MARCA) / (1.06 * 1920);
 const MARCA_P: [number, number, number] = [MQ[0], MQ[1], D_MARCA];
 const TV_P: [number, number, number] = [910, 445, D_SALA];      // o suporte vazio na parede da direita
 const CASAL_P: [number, number, number] = [300, 640, D_SALA];   // o meio do casal
@@ -150,23 +167,31 @@ const PAPEL_P: [number, number, number] = [PAPEL_C[0], PAPEL_C[1], D_RECIBO];
 // segurando o recibo: o papel com ≈ 700 px de largura, centro em (470, 690) da tela (acima da legenda, longe dos botões)
 const PAPEL_LARG = PAPEL[1][0] - PAPEL[0][0], Z_RECIBO = D_RECIBO - (PAPEL_LARG * PXC * D_RECIBO) / 700;
 const HOLD = mira(...PAPEL_P, Z_RECIBO + 0.04, 468, 688);
+// recuo da marca, uma chave por quadro: a distância à marca cresce em log com saída rápida (o 1º passo já anda ≈ 7 %) e
+// chega parada em 68,95, a marca em (540, 860) com o prego, a borda suja e a parede em volta
+const T_RECUO = 68.95, Z_RECUO = 31.5, t0r = T_DE - 1 / 30;
+const recuo: Key[] = Array.from({ length: Math.round((T_RECUO - t0r) * 30) + 1 }, (_, i) => {
+  const t = t0r + i / 30, s = clamp((t - t0r) / (T_RECUO - t0r)), f = 1 - (1 - s) ** 2;
+  const z = D_MARCA - (D_MARCA - Z_MARCA) * Math.exp(Math.log((D_MARCA - Z_RECUO) / (D_MARCA - Z_MARCA)) * f);
+  return [t, ...mira(...MARCA_P, z, 540, 960 - 100 * f), z, 0, "l"] as Key;
+});
 const cam: Key[] = [
-  K(T_DE - 1 / 30, mira(...MARCA_P, Z_MARCA), Z_MARCA),
-  Km(68.95, MARCA_P, 31.5, 540, 860, "io"),                 // recua da marca (o prego, a borda clara, a parede ao redor)
+  ...recuo,
   Km(T_TV - 0.05, TV_P, 20.5, 720, 830, "io"),                // vai ao suporte vazio da TV e pousa em «televisão»
-  Km(70.05, TV_P, 20.8, 716, 832, "l"),                       // segura
-  Km(T_BARATO, CASAL_P, 19.2, 540, 900, "io"),                // desce ao casal e pousa em «E achou barato:»
-  Km(71.6, CASAL_P, 19.9, 536, 900, "l"),                     // segura (deriva lenta)
-  K(T_RECIBO, mira(...PAPEL_P, Z_RECIBO, 470, 690), Z_RECIBO, 0, "io"), // empurra até o recibo
-  K(T_MERG, HOLD, Z_RECIBO + 0.04, 0, "l"),                   // parado e legível até o fim de «antes.»
-  ...mergulhoSuave(T_MERG, ultimo(T_EF), HOLD, Z_RECIBO + 0.04, VIDRO_W, D_PORTAL, VIDRO_HP).slice(1),
+  Km(69.95, TV_P, 20.8, 716, 832, "l"),                       // segura
+  Km(70.55, CASAL_P, 19.2, 540, 900, "io"),                   // desce ao casal e pousa em «E achou barato:»
+  Km(71.0, CASAL_P, 19.6, 538, 900, "l"),                     // segura (deriva lenta)
+  K(T_RECIBO, mira(...PAPEL_P, Z_RECIBO, 470, 690), Z_RECIBO, 0, "io"), // empurra até o recibo, logo depois de «barato:»
+  K(T_MERG, HOLD, Z_RECIBO + 0.04, 0, "l"),                   // parado e legível 2,3 s, até o fim de «antes.»
+  // o mergulho chega quase parado (m 0,06): o F1 começa segurando o plano dos dois
+  ...mergulhoSuave(T_MERG, ultimo(T_EF), HOLD, Z_RECIBO + 0.04, VIDRO_W, D_PORTAL, VIDRO_HP, 0.06).slice(1),
 ];
 
-// o véu: preso à tela (anula a câmera, como o romaneio do c-sala), opacidade de 0 a 1 entre 68,0 e 68,6
+// o véu: preso à tela (anula a câmera, como o romaneio do c-sala), inteiro desde o 1º quadro (a luz do fim da tarde)
 const D_VEU = D_SALA - 0.005;
 const veuMv = (t: number): Mv => {
   const c = camAt(cam, t);
-  return { dx: (c[1] * 10) / D_VEU, dy: (c[2] * 10) / D_VEU, s: (D_VEU - c[3]) / D_VEU, o: lin(t, T_DE, T_DE + 0.6) };
+  return { dx: (c[1] * 10) / D_VEU, dy: (c[2] * 10) / D_VEU, s: (D_VEU - c[3]) / D_VEU };
 };
 const VEU: Layer = { html: <div style={{ width: 1400, height: 2400, background: TINTA }} />, w: 1400, h: 2400, x: 0, y: 0, d: D_VEU, sharp: true, mv: veuMv };
 
