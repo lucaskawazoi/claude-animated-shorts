@@ -150,7 +150,7 @@ const BASE0 = abertura(racha, KON);
 // placas que caem no céu de cada igreja (do mesmo estilo da placa do assunto), uma por nome
 const placa = (txt: string, xs: number, ys: number, t0: number, t1: number, rot: number, dir: number): Layer => ({
   ...T(txt, (xs * 11.5) / F, (ys * 11.5) / F, 11.5, 52, t0, { ...PLACA, transform: `rotate(${rot}deg)` }),
-  mv: (t) => ({ dx: dir * 900 * Math.pow(1 - lin(t, t0, t1), 2), dy: -60 * Math.pow(1 - lin(t, t0, t1), 2) }),   // entra de lado, abaixo do título
+  mv: (t) => { const q = 1 - Math.pow(1 - lin(t, t0, t1), 2); return { dx: dir * 70 * (1 - q), dy: -40 * (1 - q), s: 0.6 + 0.4 * q, o: lin(t, t0, t0 + 0.07) }; },   // surge no lugar (de lado saía cortada pela borda), abaixo do título
 });
 const PLACAS: Layer[] = [
   placa("KATHOLISCH", -330, -690, 0.31, 0.5, -3, -1),

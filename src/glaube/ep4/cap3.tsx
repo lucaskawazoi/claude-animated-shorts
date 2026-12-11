@@ -266,7 +266,7 @@ const Carta: React.FC<{ w: number; h: number; n: string; t0: number }> = ({ w, h
   );
 };
 const Quadro: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const t = useNow(), pin = backOut((t - 76.1) / 0.22, 2);
+  const t = useNow(), pin = 1 + 0.12 * Math.exp(-(t - 76.1) / 0.07);   // o cartão que voa pousa em 76,1 já no tamanho final: só um pulso (crescer do zero piscava 3 quadros)
   const fios: [typeof CARD1, number][] = [[CARD1, 76.95], [CARD2, 77.12], [CARD3, 77.29]];
   return (
     <svg viewBox="0 0 1024 1536" width={w} height={h} style={{ display: "block", overflow: "visible" }}>
@@ -277,7 +277,7 @@ const Quadro: React.FC<{ w: number; h: number }> = ({ w, h }) => {
           <line x1={MID.x} y1={MID.y} x2={MID.x + (c.x - MID.x) * p} y2={MID.y + (c.y - MID.y) * p} stroke={RUBI} strokeWidth={4.5} strokeLinecap="round" />
         </g> : null;
       })}
-      {t >= 76.1 ? <g transform={`translate(${MID.x} ${MID.y}) scale(${Math.min(1, pin)}) translate(${-MID.x} ${-MID.y})`}>
+      {t >= 76.1 ? <g transform={`translate(${MID.x} ${MID.y}) scale(${pin}) translate(${-MID.x} ${-MID.y})`}>
         <rect x={MID.x - MID.w / 2} y={MID.y - MID.h / 2} width={MID.w} height={MID.h} fill={FOLHA} stroke={TINTA} strokeWidth={6} />
         <text x={MID.x} y={MID.y + 6} textAnchor="middle" fontFamily="Anton" fontSize={36} fill={TINTA}>3 KIRCHEN = ?</text>
         <text x={MID.x} y={MID.y + 34} textAnchor="middle" fontFamily="Anton" fontSize={22} fill={RUBI}>EINE SPUR</text>

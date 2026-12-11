@@ -68,10 +68,10 @@ const pos = (fila: "f" | "m", X: number, sgn: number, fdx: number): [number, num
   return [l, l + fdx];
 };
 const GRUPOS: Grupo[] = [
-  { nome: "paulus", txt: "PAULUS", bg: RUBI, fg: FACE, fila: "f", sgn: -1, lx: pos("f", 170, -1, 55)[0], fx: pos("f", 170, -1, 55)[1], raise: 28.37, lado: "e", t0: [24.25, 24.6], fig: ["korinther", "korintherin"] },
-  { nome: "apollos", txt: "APOLLOS", bg: AMBAR, fg: TINTA, fila: "m", sgn: 1, lx: pos("m", 408, 1, 60)[0], fx: pos("m", 408, 1, 60)[1], raise: 30.28, lado: "e", t0: [24.0, 24.5], fig: ["korinther", "korinther"] },
-  { nome: "kephas", txt: "KEPHAS", bg: FACE, fg: TINTA, fila: "m", sgn: 1, lx: pos("m", 672, 1, 60)[0], fx: pos("m", 672, 1, 60)[1], raise: 32.06, lado: "d", t0: [24.3, 24.8], fig: ["korinther", "korintherin"] },
-  { nome: "christus", txt: "CHRISTUS", bg: TINTA, fg: AMBAR, fila: "f", sgn: 1, lx: pos("f", 925, 1, -60)[0], fx: pos("f", 925, 1, -60)[1], raise: 34.08, lado: "d", t0: [24.2, 24.9], fig: ["korintherin", "korinther"] },
+  { nome: "paulus", txt: "PAULUS", bg: RUBI, fg: FACE, fila: "f", sgn: -1, lx: pos("f", 205, -1, 55)[0], fx: pos("f", 205, -1, 55)[1], raise: 28.37, lado: "e", t0: [24.25, 24.6], fig: ["korinther", "korintherin"] },
+  { nome: "apollos", txt: "APOLLOS", bg: AMBAR, fg: TINTA, fila: "m", sgn: 1, lx: pos("m", 420, 1, 60)[0], fx: pos("m", 420, 1, 60)[1], raise: 30.28, lado: "e", t0: [24.0, 24.5], fig: ["korinther", "korinther"] },
+  { nome: "kephas", txt: "KEPHAS", bg: FACE, fg: TINTA, fila: "m", sgn: 1, lx: pos("m", 660, 1, 60)[0], fx: pos("m", 660, 1, 60)[1], raise: 32.06, lado: "d", t0: [24.3, 24.8], fig: ["korinther", "korintherin"] },
+  { nome: "christus", txt: "CHRISTUS", bg: TINTA, fg: AMBAR, fila: "f", sgn: 1, lx: pos("f", 880, 1, -60)[0], fx: pos("f", 880, 1, -60)[1], raise: 34.08, lado: "d", t0: [24.2, 24.9], fig: ["korintherin", "korinther"] },
 ];
 const dFila = (g: Grupo) => (g.fila === "f" ? dF : dM);
 const pyFila = (g: Grupo) => (g.fila === "f" ? PYF : PYM);
@@ -106,7 +106,7 @@ const Flag: React.FC<{ w: number; h: number; txt: string; bg: string; fg: string
   );
 };
 // os quatro panos têm o mesmo tamanho de tela no plano aberto (210 × 100 px, topo em y 749) e descem de cima, de trás do rolo
-const BX_CW = 210, BX_CH = 100, YTOP = 735;
+const BX_CW = 195, BX_CH = 100, YTOP = 735;
 const medidas = (g: Grupo) => {
   const dd = dFila(g), s = sW(dd), hw = hwFila(g), u = hw / 627, [xw, yF] = Wp(g.lx, pyFila(g), dd);
   const feetW = 960 + (yF - WCY) * s, hB = (feetW - YTOP) / s;
@@ -160,7 +160,7 @@ const Rolo: React.FC<{ t: number }> = ({ t }) => {
         <Papyrus w={W} h={Hh}>
           <div style={{ fontSize: 56, lineHeight: 1.2 }}>
             {PEDACOS.map(([s], i) => <span key={i} style={{ color: i === idx ? RUBI : i < idx ? TINTA : "rgba(17,17,17,.38)" }}>{s}</span>)}
-            <div style={{ fontFamily: "Anton", fontSize: 36, color: RUBI, marginTop: 16, letterSpacing: 2 }}>1. KORINTHER 1,12–13</div>
+            <div style={{ fontFamily: "Anton", fontSize: 46, color: RUBI, marginTop: 14, letterSpacing: 2 }}>1. KORINTHER 1,12–13</div>
           </div>
         </Papyrus>
       </div>
@@ -182,13 +182,13 @@ const Cartao: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // câmera
-const aH1 = alvo(500, 1335, dF, 1.3, 1850), aH2 = alvo(500, 1335, dF, 1.5, 1880);
+const aH1 = alvo(500, 1335, dF, 1.3, 1850), aH2 = alvo(500, 1335, dF, 1.5, 1930);
 const mid = (g: Grupo) => (g.lx + g.fx) / 2;
 const aP = alvo(mid(GRUPOS[0]), PYF, dF, zFront, 1850), aA = alvo(mid(GRUPOS[1]), PYM, dM, zMid, 1730), aK = alvo(mid(GRUPOS[2]), PYM, dM, zMid, 1730), aC = alvo(Math.min(mid(GRUPOS[3]), 700), PYF, dF, zFront, 1850);
 const cam1: Key[] = [
   K(A1, [0, 0], 0), K(22.03, [0, 0], 0, 0, "l"),
   K(22.95, aH1, 1.3, 0, "o"), K(24.1, [aH1[0] + 14, aH1[1] - 6], 1.35, 0, "l"),               // pousa no arauto
-  K(24.6, [0, -45], 0.3, 0, "o"), K(25.2, [8, -48], 0.32, 0, "l"),                               // a gente da casa chega
+  K(24.6, [0, -82], 0.3, 0, "o"), K(25.2, [8, -85], 0.32, 0, "l"),                               // a gente da casa chega
   K(25.4, aH2, 1.5, 0, "o"), K(26.3, [aH2[0] + 6, aH2[1] - 4], 1.52, 0, "l"),                   // ergue o rolo
   K(26.62, aP, zFront, 0, "o"), K(28.9, [aP[0] + 14, aP[1] - 8], zFront + 0.05, 0, "l"),        // Paulus
   K(29.3, aA, zMid, 0, "o"), K(30.95, [aA[0] + 12, aA[1] - 8], zMid + 0.1, 0, "l"),               // Apollos

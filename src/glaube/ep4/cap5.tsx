@@ -323,7 +323,7 @@ const camH: Key[] = [
   K(B4, [0, 0], 0), K(133.0, altC, 14, 0, "o"), K(134.2, [altC[0], altC[1]], 14.2, 0, "l"),
   K(134.35, ponto([BBC[0] - 160, BBC[1]], DBB, 14, [540, 930]), 14, 0, "o"), K(134.75, ponto([BBC[0] - 160, BBC[1]], DBB, 14.3, [540, 930]), 14.3, 0, "l"),
   K(134.78, ponto([BBC[0] + 160, BBC[1]], DBB, 14.3, [540, 930]), 14.3, 0, "o"), K(135.2, ponto([BBC[0] + 160, BBC[1]], DBB, 14.6, [540, 930]), 14.6, 0, "l"),
-  K(135.3, ponto(BBC, DBB, 20.5, [540, 760]), 20.5, 0, "o"), K(136.9, ponto(BBC, DBB, 20.55, [540, 760]), 20.55, 0, "l"),
+  K(135.3, ponto(BBC, DBB, 20.5, [540, 805]), 20.5, 0, "o"), K(136.9, ponto(BBC, DBB, 20.55, [540, 805]), 20.55, 0, "l"),
 ];
 const carimbo = H((w, h) => <Carimbo w={w} h={h} />, STC[0], STC[1], DST, STW, STH, {
   from: 136.4, mv: (t) => { const p = clamp((t - 136.4) / 0.41), q = p * p * p; return { s: t < 136.81 ? 1 + 1.6 * (1 - q) : 1 - 0.04 * Math.exp(-(t - 136.81) / 0.08), o: clamp(p * 6) }; } });
@@ -335,7 +335,7 @@ const hagiaBase = (): Layer[] => [...nitido(BGP("hagia")).map((l, i) => (i >= 3 
 const s5: Shot = { a: B4, b: 4107 / 30, fade: 0, hits: [136.81], focus: DBB, atmos: { poeira: 12, seed: 75, raios: { x: 0.5, ang: -18, forca: 0.4 } }, layers: hagiaBase(), cam: camH };
 
 // ---------- S6: a câmera mergulha na tinta ----------
-const camH6: Key[] = [K(4107 / 30, ponto(BBC, DBB, 20.55, [540, 760]), 20.55), K(137.0, ponto(BBC, DBB, 20.55, [540, 760]), 20.55, 0, "l"), K(B, ponto(STC, DST, 26.0, [540, 960]), 26.0, 0, "i")];
+const camH6: Key[] = [K(4107 / 30, ponto(BBC, DBB, 20.55, [540, 805]), 20.55), K(137.0, ponto(BBC, DBB, 20.55, [540, 805]), 20.55, 0, "l"), K(B, ponto(STC, DST, 26.0, [540, 960]), 26.0, 0, "i")];
 const Tinta: React.FC = () => {
   const t = useNow(), [sx, sy] = proj(camH6, t, STC, DST), r = 3200 * Math.pow(lin(t, 137.0, 137.42), 2.4);
   return <div style={{ position: "absolute", left: 750 + (sx - 540), top: 1200 + (sy - 960), width: 2 * r, height: 2 * r, marginLeft: -r, marginTop: -r, borderRadius: "50%", background: RUBI }} />;

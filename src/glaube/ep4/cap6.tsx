@@ -130,9 +130,29 @@ const Fenda: React.FC<{ t0: number }> = ({ t0 }) => {
     background: "radial-gradient(ellipse at 50% 58%, rgba(235,48,36,.95) 0%, rgba(200,34,30,.65) 32%, rgba(140,20,20,0) 70%)" }} />;
 };
 const Boden: React.FC = () => (
-  <div style={{ width: "100%", height: "100%", background: `linear-gradient(180deg, #1c2233 0%, #121624 3%, #0c0f19 30%, #07090f 100%)`,
-    backgroundImage: `repeating-linear-gradient(180deg, rgba(243,230,196,.10) 0px, rgba(243,230,196,.10) 5px, rgba(0,0,0,0) 5px, rgba(0,0,0,0) 52px), linear-gradient(180deg, #1c2233 0%, #121624 3%, #0c0f19 30%, #07090f 100%)` }} />
+  <div style={{ width: "100%", height: "100%", background: "linear-gradient(180deg, rgba(27,33,52,0) 0%, rgba(27,33,52,.85) 2.5%, #1b2133 5%, #151b2b 13%, #0c0f19 38%, #07090f 100%)" }} />
 );
+// primeiro plano das portas: o povo de cada igreja, de costas (como o cap. 4), preso à lente; noite: quase preto, filete âmbar fraco
+const LW6 = 1300, LH6 = 2200;
+const POVO: [number, number, number, number, number][] = [[40, 1380, 64, 300, 0], [190, 1440, 70, 310, 1.3], [340, 1350, 66, 290, 2.1], [490, 1445, 72, 320, 0.7],
+  [640, 1365, 64, 300, 2.9], [790, 1440, 70, 310, 1.9], [930, 1355, 66, 290, 0.4], [1060, 1430, 72, 320, 2.5]];
+const Povo: React.FC = () => {
+  const t = useNow(), o = lin(t, 147.0, 147.25) * (1 - lin(t, 152.3, 152.55));
+  return <div style={{ position: "absolute", inset: 0, opacity: o, filter: "blur(2.5px)" }}>
+    {POVO.map(([x, y, r, sw, ph], i) => (
+      <div key={i} style={{ position: "absolute", left: x + 110 - sw / 2, top: y + 140, width: sw, height: 700, transformOrigin: "50% 100%",
+        transform: `translateX(${Math.sin(t * 1.1 + ph) * 9}px) rotate(${Math.sin(t * 0.8 + ph) * 1.4}deg)` }}>
+        <div style={{ position: "absolute", left: 0, top: r * 1.85, width: sw, height: 700 - r * 1.85, background: "#07090f", borderRadius: `${r * 1.1}px ${r * 1.1}px 0 0`,
+          boxShadow: "inset 0 5px 0 rgba(247,201,72,.5)" }} />
+        <svg width={sw} height={r * 2} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+          <circle cx={sw / 2} cy={r} r={r} fill="#07090f" />
+          {i % 3 === 1 ? <path d={`M${sw / 2 - r * 1.1} ${r * 0.55} Q${sw / 2} ${-r * 0.5} ${sw / 2 + r * 1.1} ${r * 0.55} Z`} fill="#07090f" /> : null}
+          <path d={`M${sw / 2 - r * 0.92} ${r * 0.62} A ${r} ${r} 0 0 1 ${sw / 2 + r * 0.92} ${r * 0.62}`} fill="none" stroke={AMBAR} strokeOpacity={0.55} strokeWidth={5} /></svg>
+      </div>))}
+  </div>;
+};
+const povoLente: Layer = { html: <div style={{ width: LW6, height: LH6, position: "relative" }}><Povo /></div>, w: LW6, h: LH6, x: 0, y: 0, d: 12.9, sharp: true, from: 146.95, to: 152.6,
+  mv: (t) => { const c = camAt(CAM1, t); return { dx: (c[1] * F) / 12.9, dy: (c[2] * F) / 12.9, s: (12.9 - c[3]) / 12.9 }; } };
 const Stuhl: React.FC<{ w: number; h: number }> = ({ w, h }) => (
   <svg viewBox="0 0 100 160" width={w} height={h} style={{ overflow: "visible", display: "block" }}>
     <rect x="22" y="4" width="56" height="84" rx="6" fill={FACE} stroke={TINTA} strokeWidth="5" />
@@ -228,7 +248,7 @@ const Vers: React.FC<{ w: number; h: number }> = ({ w, h }) => {
         <span style={{ opacity: o(170.63) }}>Ein </span><span style={{ opacity: o(170.75), color: RUBI }}>HERR, </span><span style={{ opacity: o(171.51) }}>ein Glaube,</span>
       </div>
       <div style={{ opacity: o(172.3) }}>eine Taufe.</div>
-      <div style={{ fontFamily: "Anton", fontSize: fs * 0.42, color: RUBI, marginTop: fs * 0.25, opacity: o(170.7) }}>Epheser 4,5</div>
+      <div style={{ fontFamily: "Anton", fontSize: fs * 0.56, color: RUBI, marginTop: fs * 0.2, opacity: o(170.7) }}>Epheser 4,5</div>
     </div>
   );
 };
@@ -288,6 +308,7 @@ const CH_W = 130, CH_H = 208;
 // ---------- as camadas ----------
 const px2 = (sx: number, d: number, z: number) => (sx * (d - z)) / F;          // tamanho de mundo que aparece com `sx` px na câmera em z
 const yKath = Y2(935), yEv = Y2(925);
+const fadeK = (t: number) => ({ o: 1 - lin(t, 148.32, 148.58) }), fadeO = (t: number) => ({ o: lin(t, 148.95, 149.15) * (1 - lin(t, 150.64, 150.88)) });
 const gente = (nome: string, xw: number, yF: number, d: number, hw: number, rig: ReturnType<typeof pose>, ex: object = {}) =>
   boneco(nome, xw, yF, d, hw, rig, { sharp: true, ...ex });
 const LAYERS: Layer[] = [
@@ -307,20 +328,21 @@ const LAYERS: Layer[] = [
   // «Wer hat das letzte Wort?»
   H((w, h) => <Pl w={w} h={h} lines={["WER HAT DAS", "LETZTE WORT?"]} t0={145.58} pulso={146.39} />, 0, -763, 20, px2(820, 20, 8.8), px2(330, 20, 8.8), { from: 145.58, to: 146.9, mv: (t) => ({ o: 1 - lin(t, 146.62, 146.88) }) }),
   // chão desenhado das três portas (tapa a borda da fatia p2 quando a câmera passa da fatia p3): entra quando p3 sai
-  H(() => <Boden />, 0, Y2(940) + 1700, P2 - 0.01, 4400, 3400, { from: 146.5, to: 153.2, mv: (t) => ({ o: lin(zAt(t), 8.5, 10) }) }),
+  H(() => <Boden />, 0, Y2(935) - 40 + 1700, P2 - 0.01, 4400, 3400, { from: 146.5, to: 153.2, mv: (t) => ({ o: lin(zAt(t), 8.5, 10) }) }),
+  povoLente,
   // católicos: cadeira + chaves, papst
-  H((w, h) => <Stuhl w={w} h={h} />, X2(205) - 300, yKath - 254, DP, 320, 507, { from: 146.9, to: 152.6 }),
-  H((w, h) => <Chaves w={w} h={h} t0={148.01} />, X2(205) - 300, yKath - 760, DP - 0.01, 340, 340, { from: 146.9, to: 152.6 }),
-  gente("papst", X2(205) + 260, yKath, DP, HWI, papstIgreja, { from: 146.9, to: 152.6 }),
-  T("PAPST", X2(205) + 260, yKath - 1080, DP - 0.1, 56, 148.01, { fontFamily: "Anton", lineHeight: 1, background: FACE, color: TINTA, border: "3px solid #111", borderRadius: 6, padding: "4px 12px", boxShadow: "0 4px 0 rgba(0,0,0,.4)" }, 0, 152.6),
+  H((w, h) => <Stuhl w={w} h={h} />, X2(205) - 300, yKath - 254, DP, 320, 507, { from: 146.9, to: 148.6, mv: fadeK }),
+  H((w, h) => <Chaves w={w} h={h} t0={148.01} />, X2(205) - 300, yKath - 760, DP - 0.01, 340, 340, { from: 146.9, to: 148.6, mv: fadeK }),
+  gente("papst", X2(205) + 260, yKath, DP, HWI, papstIgreja, { from: 146.9, to: 148.6, mv: fadeK }),
+  T("PAPST", X2(205) + 260, yKath - 1080, DP - 0.1, 56, 148.01, { fontFamily: "Anton", lineHeight: 1, background: FACE, color: TINTA, border: "3px solid #111", borderRadius: 6, padding: "4px 12px", boxShadow: "0 4px 0 rgba(0,0,0,.4)" }, 0, 148.6),
   // ortodoxos: roda de cadeiras, dois patriarcas
-  ...CADEIRAS.map(([dx, dy, k], i) => H((w, h) => <Stuhl w={w} h={h} />, X2(880) + dx, yEv + dy - (CH_H * k) / 2, DP + 0.02 + (dy < 0 ? 0.01 : 0), CH_W * k, CH_H * k, { from: 148.5, to: 152.6 })),
-  gente("patriarch", X2(880) - 380, yEv + 10, DP - 0.04, HWI, patrIgreja[0], { from: 148.5, to: 152.6 }),
-  gente("patriarch", X2(880) + 380, yEv + 10, DP - 0.04, HWI, patrIgreja[1], { from: 148.5, to: 152.6 }),
-  T("KONZIL", X2(880), yEv - 1080, DP - 0.1, 56, 150.15, { fontFamily: "Anton", lineHeight: 1, background: FACE, color: TINTA, border: "3px solid #111", borderRadius: 6, padding: "4px 12px", boxShadow: "0 4px 0 rgba(0,0,0,.4)" }, 0, 152.6),
+  ...CADEIRAS.map(([dx, dy, k], i) => H((w, h) => <Stuhl w={w} h={h} />, X2(880) + dx, yEv + dy - (CH_H * k) / 2, DP + 0.02 + (dy < 0 ? 0.01 : 0), CH_W * k, CH_H * k, { from: 148.95, to: 150.9, mv: fadeO })),
+  gente("patriarch", X2(880) - 380, yEv + 10, DP - 0.04, HWI, patrIgreja[0], { from: 148.95, to: 150.9, mv: fadeO }),
+  gente("patriarch", X2(880) + 380, yEv + 10, DP - 0.04, HWI, patrIgreja[1], { from: 148.95, to: 150.9, mv: fadeO }),
+  T("KONZIL", X2(880), yEv - 1080, DP - 0.1, 56, 150.15, { fontFamily: "Anton", lineHeight: 1, background: FACE, color: TINTA, border: "3px solid #111", borderRadius: 6, padding: "4px 12px", boxShadow: "0 4px 0 rgba(0,0,0,.4)" }, 0, 150.9),
   // evangélicos: livro aberto no atril, lutheraner
-  H((w, h) => <Lesepult w={w} h={h} t0={152.0} />, X2(530) - 260, yEv - 321, DP, 440, 660, { from: 150.9, to: 152.6 }),
-  gente("lutheraner", X2(530) + 260, yEv, DP, HWI, luteranerRig, { from: 150.9, to: 152.6 }),
+  H((w, h) => <Lesepult w={w} h={h} t0={152.0} />, X2(530) - 260, yEv - 321, DP, 440, 660, { from: 151.3, to: 152.6 }),
+  gente("lutheraner", X2(530) + 260, yEv, DP, HWI, luteranerRig, { from: 151.3, to: 152.6 }),
   T("SCHRIFT", X2(530) + 260, yEv - 1080, DP - 0.1, 56, 152.11, { fontFamily: "Anton", lineHeight: 1, background: FACE, color: TINTA, border: "3px solid #111", borderRadius: 6, padding: "4px 12px", boxShadow: "0 4px 0 rgba(0,0,0,.4)" }, 0, 152.6),
   // Konrad de perto na praça; chaves que brilham; página do credo
   boneco("konrad", 0, Y_KON, D4, 548, konRig, { sharp: true, from: 152.4, to: T_VAZIO, caminho: konCam }),
