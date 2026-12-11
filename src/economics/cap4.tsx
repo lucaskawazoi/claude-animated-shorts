@@ -145,8 +145,8 @@ export const CAM: Key[] = [
   PADK(187.85, 8.6, 55, 0, "o"), PADK(188.95, 8.6, 55, 0, "l"),                   // «One in five, gone.»
   K(189.6, L(900, 612), 6.0, 0, "io"), K(190.55, L(885, 612), 5.8, 0, "l"),
   K(191.45, L(560, 605), 8.0, 0, "io"), K(192.95, L(563, 605), 8.0, -1, "l"),      // o Frank: «the lease.» (o Brody inteiro à esquerda)
-  K(193.9, Fa(752, 420), 10.0, 0, "io"), K(194.7, Fa(752, 428), 11.5, 0, "l"),     // São Francisco, 2018
-  K(195.3, Fa(748, 495), 15.5, 0, "o"), K(196.55, Fa(752, 492), 16.2, 1, "l"),     // a silhueta e o nome
+  K(193.75, Fa(752, 392), 12.2, 0, "io"), K(195.05, Fa(752, 394), 13.0, 0, "l"),   // o recorte do Mission Local (San Francisco, 2018)
+  K(195.6, Fa(748, 470), 15.2, 0, "o"), K(196.55, Fa(752, 474), 15.8, 1, "l"),     // a silhueta e o nome (o recorte ainda no alto)
   K(197.15, Fa(768, 322), 6.0, 0, "io"), K(198.5, Fa(768, 326), 5.4, 0, "l"),      // WASH QUARTERS acende (os bonecos abaixo do quadro)
   K(199.05, Fa(800, 598), 13.5, 0, "io"), K(200.25, Fa(800, 598), 14.0, 0, "l"),   // a casa e a corrente
   K(200.55, L(800, 590), 9.6, 0, "i"), PADK(200.95, 8.3, 0, 0, "o"),            // recua pelo vão entre o Frank e o Max e vira para o bloco
@@ -181,7 +181,7 @@ const bordaCobre = (t: number) => {
 const noMergulho = (t: number) => t >= T_FIM_DIVE;
 
 // foco: no plano do estacionamento, na fachada quando a câmera vai até ela
-const FOCO: [number, number][] = [[A4, 20], [173.6, dL], [193.4, dL], [193.9, dF], [196.6, dF], [197.15, dF], [200.3, dF], [200.75, dL], [204.2, dL], [204.75, dF],
+const FOCO: [number, number][] = [[A4, 20], [173.6, dL], [193.4, dL], [193.7, dF], [196.6, dF], [197.15, dF], [200.3, dF], [200.75, dL], [204.2, dL], [204.75, dF],
   [207.6, dF], [207.95, dL], [214.75, dL], [215.3, dF], [216.1, dF], [216.6, dL], [221.0, dL], [221.3, 18], [222.1, 18], [222.6, dL], [B4, dBur]];
 const foco = (t: number) => { for (let i = 1; i < FOCO.length; i++) if (t < FOCO[i][0]) { const [a, da] = FOCO[i - 1], [b, db] = FOCO[i]; return da + (db - da) * clamp((t - a) / (b - a)); } return dBur; };
 
@@ -315,11 +315,11 @@ const MAX: Layer[] = seqPoses([
 const BRODY: Layer[] = seqPoses([
   [T0, BR], [fw("Told"), como(BR, "brody-mede")], [fw("They", 2), como(BR, "brody-dinheiro")], [fw("So", 1), BR], [fw("So", 2) - 0.05, como(BR, "brody-empurra")],
   [fw("Move", 2) + 0.3, BR], [fw("You", 2) + 0.25, como(BR, "brody-mede")], [fw("Somebody"), como(BR, "brody-susto")], [fw("He", 3), BR], [G2, como(BR, "brody-susto")],
-  [fw("cannot") - 0.35, como(BR, "brody-empurra")], [fw("And", 3), como(BR, "brody-susto")],
+  [fw("cannot") - 0.35, como(BR, "brody-puxa-cano")], [fw("And", 3), como(BR, "brody-susto")],
 ], B4 + 1, (i) => i === 0 ? { mv: entra(T0, -420) } : i === 4 || i === 10 ? { mv: treme(0, 1e9, i === 4 ? 2 : 3.5) } : {});
 const FRANK: Layer[] = seqPoses([
-  [T0, FR], [fw("My") - 0.05, como(FR, "frank-papel")], [fw("San") + 0.5, como(FR, "frank-bolso")], [fw("Move", 2) - 0.04, FR],
-  [T_HOLE, como(FR, "frank-chao", true)], [fw("You", 2), como(FR, "frank-polegar")], [fw("He", 3), FR], [233.65, como({ ...FR, x: FR.x - (90 * PX * dL) / F }, "frank-chao", true)],
+  [T0, FR], [fw("So", 1) + 0.1, como(FR, "frank-esfregao")], [fw("My") - 0.05, como(FR, "frank-papel")], [fw("San") + 0.5, como(FR, "frank-bolso")], [fw("Move", 2) - 0.04, FR],
+  [T_HOLE, como(FR, "frank-chao", true)], [fw("You", 2), como(FR, "frank-polegar")], [fw("He", 3), como(FR, "frank-chave-inglesa")], [233.65, como({ ...FR, x: FR.x - (90 * PX * dL) / F }, "frank-chao", true)],
 ], B4 + 1, (i) => i === 0 ? { mv: entra(T0 + 0.1, -480) } : {}).map((Ly) => ({ ...Ly, mv: junta(Ly.mv!, longe(dL, 2.3)) }));
 const FR_PA = como(FR, "frank-papel");
 const papelLease = Hp((w, h) => <Q.PapelLease w={w} h={h} from={fw("My")} />, ...xy(ponto(FR_PA, 0.89, 0.24), dL - 0.02), dL - 0.02,
@@ -345,8 +345,9 @@ const FACHADA: Layer[] = [
   // o letreiro
   Hp((w, h) => <Q.Letreiro w={w} h={h} txt="WASH QUARTERS" acende={T_WQ} apaga={G2 - 0.04} />, 768, 272, dF, 860, 66, { from: T_WQ, sharp: false }),
   // local, ano e a fonte: rótulo no vidro de cima da porta
-  Hp((w, h) => <Q.Rotulo w={w} h={h} t0={T_SF} linhas={[["SAN FRANCISCO · 2018", 0.4, T_SF], ["Source: Mission Local, June 19, 2018", 0.2, T_SF]]} />, 752, 383, dF, 190, 44,
-    { from: T_SF, sharp: false }),
+  // a prova real: recorte do Mission Local com a manchete exata, pregado no vidro de cima da porta («San Francisco, 2018»)
+  Hp((w, h) => <Q.Recorte w={w} h={h} t0={T_SF} veiculo="Mission Local" data="June 19, 2018"
+    manchete="Wash Quarters laundromat will close after a $7,000 rent hike" />, 752, 388, dF, 230, 95, { from: T_SF, sharp: false }),
   // o nome: rótulo tipografado na folha direita (nunca um boneco com o nome dele)
   Hp((w, h) => <Q.Rotulo w={w} h={h} t0={T_PAUL + 0.1} rot={2} linhas={[["PAUL FIOL", 0.36, T_PAUL + 0.1], ["owner · 16 years", 0.24, T_PAUL + 0.1]]} />, 806, 468, dF, 96, 40,
     { from: T_PAUL, sharp: false }),

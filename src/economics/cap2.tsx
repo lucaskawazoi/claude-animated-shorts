@@ -65,7 +65,16 @@ const Tw = (txt: string, c: V2, d: number, alt: number, from: number, style: Rea
 // entre y 40 e 830 (a faixa da legenda, 860–1000, fica livre: selo e texto nunca caem atrás dela)
 const enq = (t: number, x0: number, x1: number, y0: number, y1: number, d: number, e: Key[5] = "o", r = 0, frac = 1, leg = true): Key => {
   const dist = Math.max(((x1 - x0) * F) / 1920, ((y1 - y0) * F) / (leg ? 790 : 1080)) / frac;
-  return [t, (x0 + x1) / 2, (y0 + y1) / 2 + (leg ? (105 * dist) / F : 0), d - dist, r, e];
+  if (!leg) return [t, (x0 + x1) / 2, (y0 + y1) / 2, d - dist, r, e];
+  // a câmera nunca recua para trás da pintura (z < 0) nem passa da borda dela na profundidade do palco: fora da pintura só sobra
+  // a capa esticada e borrada do fundo (p0), que parecia uma mancha na esquerda (crítico, 11/12). Mantém a região dentro do
+  // quadro enquanto houver folga; se não houver, a borda da pintura manda.
+  const z = Math.max(0.25, d - dist), hx = (960 * (DS_INT[2] - z)) / F, hy = (540 * (DS_INT[2] - z)) / F;
+  const X = (1050 * DS_INT[2]) / F - 30, Y = (700 * DS_INT[2]) / F - 30;
+  const lim = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.min(Math.max(v, lo), hi));
+  const cx = lim(lim((x0 + x1) / 2, x1 - hx, x0 + hx), -X + hx, X - hx);
+  const cy = lim((y0 + y1) / 2 + (105 * dist) / F, -Y + hy, Y - hy);
+  return [t, cx, cy, z, r, e];
 };
 // segura o enquadramento k até t, andando um pouco (deriva dx, dy em mundo; dz)
 const seg = (k: Key, t: number, dx = 0, dy = 0, dz = 0.15, r = 0): Key => [t, k[1] + dx, k[2] + dy, k[3] + dz, r, "l"];
@@ -75,7 +84,8 @@ const seg = (k: Key, t: number, dx = 0, dy = 0, dz = 0.15, r = 0): Key => [t, k[
 // =====================================================================================================================
 const LAVM = 2.25, PY = 655;
 const dR = DS_INT[2], dW = dR - 0.005, dP = dR - 0.01, dMx = dR - 0.012, dK = dR - 0.05;
-const W2: Pos = pos(INT, "lavadora", 700, PY, dW, LAVM), LW = larg(W2);
+// a ilha fica 93 px da pintura à direita do centro da amostra: o Brody, na ponta esquerda, cabe dentro da pintura (crítico, 11/12)
+const W2: Pos = pos(INT, "lavadora", 793, PY, dW, LAVM), LW = larg(W2);
 const W1: Pos = { ...W2, x: W2.x - LW }, W3: Pos = { ...W2, x: W2.x + LW };
 const vidro = (L: Pos): V2 => ponto(L, 0.515, 0.451);
 const G1 = vidro(W1), G2 = vidro(W2), G3 = vidro(W3), RG = 0.17 * W2.hw, RA = 0.25 * W2.hw;
@@ -99,7 +109,8 @@ const FR_BR = fr("frank-bracos", 0.5), FR_POL = fr("frank-polegar", 0.6), FR_PEG
 const PAPW = 0.92 * LW, PAPH = 0.8 * PAPW, PAPC: V2 = [G2[0] + 0.02 * LW, G2[1] - 0.02 * W2.hw];
 // Max na frente, entre a 1ª e a 2ª
 const MX0 = pos(INT, "max-viseira", 560, PY, dMx);
-const MX_B = encosta(como(MX0, "max-bate"), 0.9, 0.17, PAPC[0] - 0.3 * PAPW);
+// a palma (com o cartão branco da pose) prende a borda esquerda do papel: não tapa nenhuma linha escrita (crítico, 11/12)
+const MX_B = encosta(como(MX0, "max-bate"), 0.9, 0.17, PAPC[0] - 0.55 * PAPW);
 const MXX = ponto(MX_B, 0.35, 0.5)[0];
 const mx = (src: string, fx: number, flip = false) => alinha(como(MX0, src, flip), fx, MXX);
 const MX_V = mx("max-viseira", 0.45), MX_POR = mx("max-porta", 0.45), MX_APB = mx("max-aponta", 0.3, true);
@@ -174,7 +185,7 @@ const kThree = enq(tThree + 0.2, W1.x - LW / 2 - 200, W3.x + LW / 2 + 200, TOPO 
 const kSame = enq(tSame + 0.15, BRX - 300, G2[0] + GH / 2 + 60, FY - BR_ME.hw - 60, FY + 60, dP);
 const kHund = enq(tHund - 0.08, BRX - 250, G2[0] + LEDW / 2 + 20, FY - BR_DIN.hw - 40, FY + 20, dP);
 const kRight = enq(tRight + 0.15, BRX - 280, MXX + 260, FY - BR_OU.hw - 70, FY + 40, dP);
-const kMost = enq(tMost + 0.55, -980, 1000, -560, 520, 10, "o", 0, 1, false);
+const kMost = enq(tMost + 0.55, -960, 960, -540, 540, 10, "o", 0, 1, false);
 const kSo = enq(tSo + 0.25, W2.x - 0.45 * LW, W3.x + LW / 2 + 60, TOPO - 60, LED[1] + LEDH / 2 + 30, dW);
 const kMiss = enq(tMiss + 0.1, BRX - 330, W1.x + 0.3 * LW, FY - BR_BOL.hw - 50, FY + 40, dP);
 const kVoa = enq(tComes + 0.55, W1.x, W3.x, TOPO - 40, FY - 0.1 * W2.hw, dW, "io");
@@ -285,6 +296,9 @@ const mundo = (nitidoBG: boolean): Layer[] => [
   FONT,
   ...fatias("cen-lav-interior", DS_INT, (i) => (nitidoBG ? { sharp: true, ...(i >= 3 ? { to: 46.66, mv: voaFrente } : {}) } : {}) as Partial<Layer>)
     .filter((_, i) => nitidoBG || i < 3),
+  // a fatia do meio acaba numa borda arredondada; sem as da frente, o fundo borrado (p0) aparecia ali como mancha. As duas da
+  // frente voltam ATRÁS do palco (logo depois da do meio): a pintura nítida preenche a esquerda e o chão sem tapar ninguém
+  ...fatias("cen-lav-interior", [DS_INT[0], DS_INT[1], DS_INT[2], dR + 0.035, dR + 0.03], () => ({ sharp: true })).slice(3),
   // as três lavadoras (a 3ª abre duas vezes: come os tijolos; engole a nota e vira o portal)
   em(W2, { life: 0, sharp: true, from: tW2, mv: cai(tW2, dW) }),
   em(W1, { life: 0, sharp: true, from: tW1, mv: cai(tW1, dW) }),
@@ -361,9 +375,9 @@ const mundo = (nitidoBG: boolean): Layer[] => [
   STAMPL("A JOB", PAPC[0] + 0.18 * PAPW, PAPC[1] + 0.12 * PAPH, dW - 0.004, 0.42 * PAPW, tJob + 0.26, -10, { to: tNap + 0.02 }),
   // os tijolos e as etiquetas deles
   ...Array.from({ length: 7 }, (_, i) => tijolo(i)),
-  Tw("$77K / yr", [W2.x, TOPO - TH - 70], dW - 0.01, 78, tTij + 0.7, YELLOW, tEat + 0.1),
-  Tw("− $44K / yr", [(TIJ_X(3) + TIJ_X(6)) / 2, TOPO - TH - 70], dW - 0.01, 78, t44, { ...YELLOW, color: "#ff6a5a" }, tLeft),
-  Tw("$33K / yr", [(TIJ_X(0) + TIJ_X(2)) / 2, TOPO - TH - 70], dW - 0.01, 78, t33, { ...YELLOW, color: "#9ff0c0" }, tNap),
+  Tw("$77K / yr", [W2.x, TOPO + 70], dW - 0.01, 78, tTij + 0.7, YELLOW, tEat + 0.1),
+  Tw("− $44K / yr", [(TIJ_X(3) + TIJ_X(6)) / 2, TOPO + 70], dW - 0.01, 78, t44, { ...YELLOW, color: "#ff6a5a" }, tLeft),
+  Tw("$33K / yr", [(TIJ_X(0) + TIJ_X(2)) / 2, TOPO + 70], dW - 0.01, 78, t33, { ...YELLOW, color: "#9ff0c0" }, tNap),
   // ---- o guardanapo ----
   H((w, h) => <Q.GuardanapoRegra w={w} h={h} from={tNap + 0.05}
     ts={{ titulo: tNap + 0.1, cima: tCima, barra: tDiv, baixo: fw("what"), loja: tLoja, dois: tDois, dia: tDia, empate: tEmpate }} />, GUC, dW - 0.006, GUW, GUH,

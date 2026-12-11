@@ -95,7 +95,7 @@ const MX_RS = como(MX_R, "max-surge", false), MX_RV = como(MX_R, "max-viseira", 
 const BR_O = pos(FUN, "brody-ouve", 430, PE + 2, dBr);
 const BR_M = como(BR_O, "brody-moeda"), BR_S = como(BR_O, "brody-susto"), BR_P = como(BR_O, "brody-placa"), BR_X = como(BR_O, "brody-puxa-cano");
 const FR_E = pos(FUN, "frank-esfregao", 230, PE - 2, dFr);
-const FR_PO = como(FR_E, "frank-polegar"), FR_BR = como(FR_E, "frank-bracos"), FR_CH = como(FR_E, "frank-chave-inglesa", true);
+const FR_PO = como(FR_E, "frank-polegar"), FR_BO = como(FR_E, "frank-bolso"), FR_CH = como(FR_E, "frank-chave-inglesa", true);
 // em px da pintura (o corte se desenha nessa conta): x do cano que o Brody puxa
 const plateX = (wx: number, d: number) => 768 + (wx * F) / d / PX;
 const CANO_BR = plateX(ponto(BR_X, 0.52, 0.94)[0], dBr);
@@ -144,7 +144,7 @@ const CAM0: Key[] = [
   fr(255.45, 560, 470, 600, 0, "io"), fr(256.2, 565, 475, 590, 0.4, "l"),           // a sombra do senhorio
   fr(256.9, 760, 400, 560, 0, "io"), fr(258.95, 770, 395, 545, -0.4, "l"),          // as paredes
   fr(259.6, 470, 990, 380, 0, "io"), fr(261.45, 475, 988, 370, 0, "l"),             // San José
-  fr(262.05, 720, 540, 680, 0, "io"), fr(264.45, 724, 545, 665, 0.4, "l"),          // a placa paga fica; o Brody pula; «you rent a room»
+  fr(262.05, 690, 540, 680, 0, "io"), fr(264.45, 694, 545, 665, 0.4, "l"),          // a placa paga fica; o Brody pula; «you rent a room»
   fr(264.95, 700, 960, 560, 0, "io"), fr(265.4, 702, 962, 552, 0, "l"),             // «fill it with pipes»: canos novos sob o chão
   fr(265.85, 470, 500, 520, 0, "io"), fr(266.5, 474, 503, 510, 0, "l"),             // o cano que não sai (Frank e Brody)
   fr(266.95, 870, 280, 600, 0, "io"), fr(267.8, 866, 276, 588, 0, "l"),             // o relógio do contrato
@@ -182,9 +182,9 @@ const elenco = (): Layer[] => [
   // Frank
   em(FR_E, { from: 235.7, to: T.used, mv: desliza(235.7, 0.45, W(-150, 0, dFr)[0], FR_E.x, dFr) }),
   em(FR_PO, { from: T.used, to: T.floor, mv: pulo(T.used) }),
-  em(FR_BR, { from: T.floor, to: T.goldF, mv: pulo(T.floor) }),
-  em(FR_CH, { from: T.goldF, to: T.what, mv: pulo(T.goldF) }),
-  em(FR_BR, { from: T.what, to: T.next2 }),
+  // sem braços cruzados (crítico de fora: ≈ 15 vezes no filme): a foto da lavanderia dele no bolso, depois a chave inglesa
+  em(FR_BO, { from: T.floor, to: T.goldF, mv: pulo(T.floor) }),
+  em(FR_CH, { from: T.goldF, to: T.next2, mv: pulo(T.goldF) }),
   em(FR_PO, { from: T.next2, mv: pulo(T.next2) }),
 ];
 // as fatias do chão da frente (pia, lavadoras da frente, piso) somem no «floor»: o corte fica no lugar

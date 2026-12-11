@@ -5,7 +5,7 @@
 // Quadros parados: TMPDIR=… NA_VM=1 PROPS='{}' ENTRY=src/economics/index-episodio.tsx COMP=EconomicsEpisodio CONC=2
 //   node scripts/render.mjs still <pasta>/f <quadro,…> 0.5
 import React from "react";
-import { AbsoluteFill, Composition, registerRoot, staticFile } from "remotion";
+import { AbsoluteFill, Composition, registerRoot, staticFile, useCurrentFrame } from "remotion";
 import { Caption, Film, FPS, setFrame } from "./motor";
 import type { Shot } from "./motor";
 import { AvisoFiccao, COR, Estouro } from "./pecas";
@@ -26,6 +26,17 @@ export const FIM = 396;
 const CAPS = [C1, C2, C3, C4, C5, C6, C7, C8] as { SHOTS: Shot[]; TELA?: React.FC }[];
 const SHOTS = CAPS.flatMap((c) => c.SHOTS).sort((a, b) => a.a - b.a);
 const fala = (txt: string) => WS.find((x) => x.text.replace(/[^A-Za-z]/g, "") === txt)!.start;
+// Aviso FIXO (regra de monetização da âncora: «aviso fixo Fictional character · real numbers»): depois do grande da abertura,
+// fica pequeno no canto de cima até a tela final (lá o canto é do cartão da pergunta).
+const AvisoFixo: React.FC<{ de: number; ate: number }> = ({ de, ate }) => {
+  const t = useCurrentFrame() / FPS, o = Math.min(1, Math.max(0, (t - de) / 0.4), Math.max(0, (ate - t) / 0.4));
+  return o <= 0 ? null : (
+    <div style={{ position: "absolute", left: 30, top: 24, opacity: 0.8 * o, fontFamily: "Baloo", fontWeight: 800, fontSize: 24,
+      color: "#f3ead2", background: "rgba(8,46,45,.6)", borderRadius: 18, padding: "3px 14px 0", letterSpacing: 0.5 }}>
+      Fictional characters · real numbers
+    </div>
+  );
+};
 
 const Episodio: React.FC = () => (
   <AbsoluteFill>
@@ -35,6 +46,7 @@ const Episodio: React.FC = () => (
     <AbsoluteFill><Estouro w={1920} h={1080} t={fala("case")} cx={0.5} cy={0.3} /></AbsoluteFill>
     {CAPS.map((c, i) => (c.TELA ? <c.TELA key={i} /> : null))}
     <AvisoFiccao de={fala("Brody")} ate={fala("Brody") + 4.2} />
+    <AvisoFixo de={fala("Brody") + 4.2} ate={379.5} />
     <Caption W={WS} top={() => 860} cor={(x) => COR[x.quem ?? ""] ?? "#fff"} />
   </AbsoluteFill>
 );

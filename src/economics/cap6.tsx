@@ -9,7 +9,7 @@
 //   registros federais   20 empréstimos por fileira: anos 2010 (1 vermelho) × 2007 (7 vermelhos); «proves little?»
 //   «signs personally»   a garantia pessoal assinada; barbante até a casa desenhada («Paul's house»)
 //   o Frank              joga uma moeda em cada cartão: MACHINE MAKER, LENDER, LANDLORD → PAID; o YOU fica com «?»
-//   a CNBC               silhueta da ex-enfermeira, barras $475,000 × $66,000 (she says); o celular «+$22,000»
+//   a CNBC               recorte da manchete; silhueta da ex-enfermeira, barras $475,000 × $66,000 (she says); o celular «+$22,000»
 //   «It's a bundle»      o Brody cobre o 96% com o adesivo BUNDLE → mergulho na polaroide
 import React from "react";
 import { camAt } from "./motor";
@@ -88,13 +88,14 @@ const POL = { x: 420, y: 206, w: 80 }, POL_HH = POL.w * Q.POL_H;   // presa no c
 const FOTO: V2 = [POL.x - POL.w / 2 + Q.FX * POL.w + (Q.FW * POL.w) / 2, POL.y - POL_HH / 2 + Q.FX * POL.w + (Q.FW * POL.w) / 1.5 / 2];
 const FOTO_H = (Q.FW * POL.w) / 1.5;                    // altura da foto (px da pintura)
 const T1 = { x: 533, y: 204, w: 136, h: 118 };
-const LACO = { x: 556, y: 307, w: 158, h: 80 };
+const LACO = { x: 534, y: 305, w: 136, h: 69 };          // fora do selo dos registros federais (x ≥ 609)
 const ROD = { x: ADES[0] + 36, y: ADES[1] + 50, w: 165, h: 26 };
 const NOTA1 = { x: ROD.x - 10, y: ROD.y + 36, w: 110, h: 30 }, NOTA2 = { x: ROD.x - 10, y: ROD.y + 66, w: 110, h: 30 };
 const T2 = { x: 689, y: 228, w: 160, h: 165 };
 const GAR = { x: 695, y: 395, w: 125, h: 78 };
 const CASA = { x: 848, y: 392, w: 74, h: 74 };
 const T3 = { x: 858, y: 228, w: 160, h: 165 };
+const MANCH = { x: 862, y: 335, w: 150, h: 44 };          // o recorte da manchete, entre a CNBC e a casa
 const CEL = { x: 1003, y: 200, h: 100 }, CEL_W = (CEL.h * 681) / 1289;
 const TAG = { x: 1003, y: 287, w: 128, h: 58 };
 const PAGOS = [345, 401, 457, 513].map((y) => ({ x: 1003, y, w: 104, h: 50 }));
@@ -113,7 +114,8 @@ const tGar = at("owner", 301.05) - 0.18, tAssina = at("signs", 301.34), tPess = 
 const tFio = at("Remember", 302.37), tCasa = at("Remember", 302.37) + 0.1, tPaul = at("Paul's", 302.72);
 const tPago = [at("paid.", 304.64), at("paid.", 306.14), at("paid.", 307.83)];
 const tCard = [at("machine", 303.6) - 0.05, at("lender", 305.48) - 0.05, at("landlord", 306.97) - 0.05, 308.3];
-const tT3 = at("case.", 308.6) + 0.33;                 // a CNBC é pregada na pausa depois de «Best case.»
+const tT3 = at("case.", 308.6) + 0.33;
+const tManch = at("nurse", 309.67) - 0.05;              // a manchete é pregada no «nurse»                 // a CNBC é pregada na pausa depois de «Best case.»
 const TC: Q.TCnbc = { cresce1: at("four", 312.58), rotulo1: at("seventy-five", 313.18), cresce2: at("sixty-six", 317.39), rotulo2: at("sixty-six", 317.39) };
 const tLiga = at("does.", 319.86) + 0.48,             // o celular acende na pausa depois de «It does.»
   tTag = at("twenty-two", 322.86);
@@ -161,14 +163,14 @@ const BRODY: Passo[] = [
   ["brody-adesivo", tBundle - 0.04, B6 + 1, BR_HX, false],
 ];
 const FRANK: Passo[] = [
-  ["frank-bracos", 268.82, 303.47, FR_HX, false],
+  ["frank-esfregao", 268.82, 303.47, FR_HX, false],
   ["frank-bolso", 303.47, 303.95, FR_HX, true],
   ["frank-pega", 303.95, 305.1, FR_HX, true],
   ["frank-bolso", 305.1, 305.55, FR_HX, true],
   ["frank-pega", 305.55, 306.8, FR_HX, true],
   ["frank-bolso", 306.8, 307.2, FR_HX, true],
   ["frank-pega", 307.2, 308.2, FR_HX, true],
-  ["frank-bracos", 308.2, at("Brody.", 324.01), FR_HX, false],
+  ["frank-chave-inglesa", 308.2, at("Brody.", 324.01), FR_HX, false],
   ["frank-polegar", at("Brody.", 324.01), B6 + 1, FR_HX, true],
 ];
 
@@ -199,7 +201,7 @@ const camK: Key[] = [
   c(272.62, 335, 392, 23.5, 0, "o"), c(273.3, 339, 395, 23.8, 0, "l"),            // «It's a real number!»
   c(273.7, 560, 318, 21, 0, "io"), c(274.95, 565, 312, 21.5, 0.5, "l"),           // «It is. It comes from a company»
   c(275.35, 560, 298, 23.3, 0, "o"), c(279.45, 563, 300, 23.7, -0.5, "l"),        // o prospecto e o Max de peito para cima, travado (40%)
-  c(279.85, 584, 322, 24.8, 0, "io"), c(281.95, 587, 326, 25.2, 0.5, "l"),        // o laço desenhado
+  c(279.85, 572, 320, 24.8, 0, "io"), c(281.95, 575, 324, 25.2, 0.5, "l"),        // o laço desenhado
   c(282.35, 470, 398, 26.6, 0, "io"), c(283.0, 474, 404, 27.4, 0, "o"), c(284.75, 476, 406, 27.7, 0, "l"),   // o rodapé
   c(285.1, 486, 432, 26.0, 0, "io"), c(287.45, 488, 434, 26.3, 0.4, "l"),         // LENDER ✓ / YOU ?
   c(287.85, 700, 304, 21.3, 0, "io"), c(289.2, 704, 302, 21.8, -0.4, "l"),        // os registros federais
@@ -262,6 +264,7 @@ const S6: Shot = { a: A6, b: B6, fade: 0, hits: HITS, focus: dC,
     ...tPago.map((t1, i) => moeda(i, t1)),
     // a CNBC e o celular
     L((w, h) => <Q.PapelCNBC w={w} h={h} from={tT3} t={TC} />, T3.x, T3.y, T3.w, T3.h, dQ, { from: tT3 }),
+    L((w, h) => <Q.Manchete w={w} h={h} from={tManch} />, MANCH.x, MANCH.y, MANCH.w, MANCH.h, dQ - 0.0035, { from: tManch }),
     O("celular", ...W(CEL.x, CEL.y), dQ, (CEL.h * PX * dQ) / F, { sharp: true, from: tT3 + 0.4 }),
     L((w, h) => <Q.TelaPost w={w} h={h} liga={tLiga} />, CEL.x, CEL.y, Q.TELA_CEL[2] * CEL_W, Q.TELA_CEL[3] * CEL.h, dQ - 0.003, { from: tLiga }),
     L((w, h) => <Q.Etiqueta22 w={w} h={h} from={tTag} />, TAG.x, TAG.y, TAG.w, TAG.h, dQ - 0.002, { from: tTag }),

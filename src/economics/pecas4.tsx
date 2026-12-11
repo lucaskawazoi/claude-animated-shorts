@@ -185,6 +185,31 @@ export const Rotulo: React.FC<{ w: number; h: number; t0: number; linhas: [strin
     </div>
   );
 };
+// recorte de jornal tipografado e pregado com fita (a prova real): veículo e data no alto, a manchete exata, colunas de texto
+// cinza embaixo. Sem logotipo nem foto. Bate em t0.
+const SERIFA = "'Liberation Serif', 'DejaVu Serif', Georgia, serif";
+export const Recorte: React.FC<{ w: number; h: number; t0: number; veiculo: string; data: string; manchete: string; rot?: number }> =
+  ({ w, h, t0, veiculo, data, manchete, rot = -1.5 }) => {
+    const NOW = useNow();
+    if (NOW < t0) return null;
+    return (
+      <div style={{ position: "relative", width: w, height: h, transform: `rotate(${rot}deg) scale(${bate(NOW, t0, 0.35, 0.14)})`, opacity: clamp((NOW - t0) / 0.05) }}>
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(#f4efe2, #e9e1cd)", boxShadow: "0 4px 8px rgba(0,0,0,.45)",
+          clipPath: "polygon(0 2%, 3% 0, 22% 1.5%, 47% 0, 71% 1.2%, 100% 0, 99.2% 30%, 100% 62%, 99% 100%, 64% 98.6%, 38% 100%, 12% 98.8%, 0 100%, .8% 55%)" }} />
+        <div style={{ position: "absolute", left: w * 0.04, right: w * 0.04, top: h * 0.06, display: "flex", justifyContent: "space-between", alignItems: "baseline",
+          borderBottom: `${Math.max(1, h * 0.012)}px solid #2a2622`, paddingBottom: h * 0.02, fontFamily: SERIFA, color: "#2a2622" }}>
+          <span style={{ fontSize: h * 0.115, fontWeight: 700, fontStyle: "italic" }}>{veiculo}</span>
+          <span style={{ fontSize: h * 0.095, fontWeight: 700 }}>{data}</span>
+        </div>
+        <div style={{ position: "absolute", left: w * 0.04, right: w * 0.04, top: h * 0.255, fontFamily: SERIFA, fontWeight: 700, fontSize: h * 0.155, lineHeight: 1.06,
+          color: "#141210" }}>{manchete}</div>
+        {[0.04, 0.36, 0.68].map((x) => [0.84, 0.9].map((y) => <div key={`${x}${y}`} style={{ position: "absolute", left: w * x, top: h * y, width: w * 0.28,
+          height: Math.max(1, h * 0.022), background: "rgba(60,55,50,.28)" }} />))}
+        {[[-0.03, -0.06, -9], [0.83, -0.06, 8]].map(([x, y, r], i) => <div key={i} style={{ position: "absolute", left: w * x, top: h * y, width: w * 0.2, height: h * 0.13,
+          background: "rgba(225,212,170,.85)", transform: `rotate(${r}deg)` }} />)}
+      </div>
+    );
+  };
 // o aviso de aumento colado na porta: voa até a porta e assenta em t0; «Rent from August:» em t1; o valor bate em t2
 export const Aviso: React.FC<{ w: number; h: number; t0: number; t1: number; t2: number }> = ({ w, h, t0, t1, t2 }) => {
   const NOW = useNow();

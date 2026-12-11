@@ -244,6 +244,16 @@ export const PapelFederal: React.FC<{ w: number; h: number; from: number; t: TFe
   );
 };
 
+// recorte de manchete (prova real, marca 6 da âncora): papel de jornal, título com o texto exato da matéria e a fonte
+export const Manchete: React.FC<{ w: number; h: number; from: number }> = ({ w, h, from }) => (
+  <Papel w={w} h={h} from={from} rot={-1.5} pino="#2c3e50" fundo="linear-gradient(#f2eee2, #e6dfcc)">
+    <div style={{ position: "absolute", left: 22, right: 22, top: 30, borderTop: `3px solid ${TINTA}`, borderBottom: `1px solid ${TINTA}`, height: 6 }} />
+    <div style={{ position: "absolute", left: 22, right: 22, top: 46, fontFamily: "Georgia, 'Times New Roman', 'DejaVu Serif', serif", fontWeight: 700,
+      fontSize: 37, lineHeight: 1.08, color: "#141414", letterSpacing: -0.3 }}>38-year-old nurse quit her job to run a laundromat full-time…</div>
+    <div style={{ position: "absolute", left: 22, right: 22, bottom: 14, fontFamily: MONO, fontWeight: 700, fontSize: 22, color: CINZA, whiteSpace: "nowrap" }}>CNBC Make It · Dec 2, 2025</div>
+  </Papel>
+);
+
 // ---------- a garantia pessoal: a assinatura que se desenha, «PERSONAL GUARANTEE» sublinhado ----------
 export const Garantia: React.FC<{ w: number; h: number; from: number; assina: number; sublinha: number }> = ({ w, h, from, assina, sublinha }) => {
   const NOW = useNow();

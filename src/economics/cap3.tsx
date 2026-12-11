@@ -11,7 +11,7 @@
 //   → a conta: 100,000 galões, −5% (o Frank esfregando), 35, ≈ 2,700, $5, < $14,000 → o X no 18 mil («eighteen», impacto),
 //   «$4,000/mo», MADE UP → quatro maços caem ao lado do Frank («almost four times», selo BizBuySell), «> $100,000», o Frank
 //   esfrega e o dinheiro some → o Brody «Easy» → o Max ajoelha e espeta a bandeira vermelha; «empty» (impacto): o ponteiro
-//   dispara e o vidro do hidrômetro mostra a loja à noite → o Brody bate o adesivo SUBSCRIBE, o «96%» no peito, o celular
+//   dispara e o vidro do hidrômetro mostra a loja à noite → o Brody bate o adesivo «Subscribe», o «96%» no peito, o celular
 //   no tripé («witnesses») → mergulho no vidro do hidrômetro, que vira cen-lav-noite (capítulo 4).
 import React from "react";
 import { camAt } from "./motor";
@@ -103,11 +103,11 @@ const cargas = (t: number) => Math.min(3, Math.max(0, Math.floor((t - 114.15) / 
 const galoes = (t: number) => 48217 + (t - A) * 0.35 + cargas(t) + (t > T_EMPTY ? (t - T_EMPTY) * 260 + Math.pow(t - T_EMPTY, 2) * 90 : 0);
 const giro = (t: number) => (t - A) * 40 + (t > T_METER ? Math.min(t - T_METER, 0.8) * 500 : 0) + (t > T_EMPTY ? (t - T_EMPTY) * 1400 : 0);
 const brilho = (t: number) => (t >= T_METER ? Math.exp(-(t - T_METER) / 0.35) : 0) + (t >= T_EMPTY ? 0.5 * Math.exp(-(t - T_EMPTY) / 0.4) : 0);
-const noite = (t: number) => Math.min(lin(t, T_EMPTY, T_EMPTY + 0.25), 1 - lin(t, 162.9, 163.3)) + lin(t, 171.9, 172.15);
+const noite = (t: number) => Math.min(lin(t, T_EMPTY, T_EMPTY + 0.25), 1 - lin(t, 162.9, 163.3));
 
 // ---------- câmera ----------
 const C = (t: number, px: number, py: number, z: number, r = 0, e: Key[5] = "io"): Key => K(t, V(px, py), z, r, e);
-const PORTAL_D = dW - 0.04, PORTAL_HP = 110;          // portal = retângulo 1,5:1 em volta do vidro do hidrômetro
+const PORTAL_D = dW - 0.04, PORTAL_HP = 72;           // a pintura do portal (1,5:1) enche 1400 px em b; o vidro em volta dela já cobre o quadro
 const PORTAL_C: V2 = Wp(DIAL[0], DIAL[1], PORTAL_D);
 const Z_MERG = 12.5, T_MERG = 171.95, DE_MERG: V2 = V(1050, 360);
 const CAM: Key[] = [
@@ -163,7 +163,8 @@ const CAM: Key[] = [
   C(170.05, 1060, 335, 15, 0, "o"), C(171.2, 1063, 338, 15.3, 0, "l"),
   // «and I want witnesses.»: o Brody aponta o celular no tripé → mergulho no vidro do hidrômetro
   C(T_MERG, 1050, 360, Z_MERG, 0, "io"),
-  ...mergulho(T_MERG, B, DE_MERG, Z_MERG, PORTAL_C, PORTAL_D, PORTAL_HP).slice(1),
+  // o último quadro do capítulo (5186 = 172,867 s) já é o enquadramento final: com o fim do mergulho em b, ele ficava em 94 %
+  ...mergulho(T_MERG, Math.floor(B * 30) / 30, DE_MERG, Z_MERG, PORTAL_C, PORTAL_D, PORTAL_HP).slice(1),
 ];
 const zc = (t: number) => camAt(CAM, t)[3];
 
@@ -203,23 +204,27 @@ const maxL: Layer[] = [
 ];
 // o Frank (esfregando, o corpo vai e vem)
 const FRB = como(FR, "frank-bracos", false), FRP = como(FR, "frank-polegar", false), FRPA = como(FR, "frank-papel", true);
+const FRE = como(FR, "frank-esfregao", false), FRC = como(FR, "frank-chao", true), FRW = como(FR, "frank-chave-inglesa", false);
 const esfrega = (t0: number) => (t: number) => ({ ...pulo(t0)(t), dx: Math.sin(t * 6.5) * 16, rot: Math.sin(t * 6.5) * 1.5 });
 const frankL: Layer[] = [
   em(FR, { from: 97.6, to: fw(2, "lies."), mv: esfrega(97.6) }),
   fase(FRB, fw(2, "lies."), fw(2, "That's")),
   fase(FRP, fw(2, "That's"), fw(2, "That's", 2)),
   fase(FRPA, fw(2, "That's", 2), T_K1, { life: 0 }),
-  fase(FRB, T_K1, fw(4, "Take")),
+  fase(FRE, T_K1, fw(4, "Take")),                               // apoiado no esfregão
   em(FR, { from: fw(4, "Take"), to: fw(5, "Four"), mv: esfrega(fw(4, "Take")) }),
   fase(FRP, fw(5, "Four"), fw(5, "These")),
-  fase(FRB, fw(5, "These"), fw(5, "That's")),
+  fase(FRC, fw(5, "These"), fw(5, "That's")),                  // aponta os maços no chão
   fase(FRP, fw(5, "That's"), fw(5, "for", 2)),
   em(FR, { from: fw(5, "for", 2), to: fw(6, "So"), mv: esfrega(fw(5, "for", 2)) }),
-  fase(FRB, fw(6, "So"), B + 1),
+  fase(FRE, fw(6, "So"), T_SOBE),
+  fase(FRW, T_SOBE, B + 1),                                      // a chave inglesa no ombro
 ];
 // o Brody
 const BRM = como(BR, "brody-moeda"), BRN = como(BR, "brody-anuncio"), BRD = como(BR, "brody-dinheiro"), BRNS = como(BR, "brody-anuncio-susto");
-const BREU = como(BR, "brody-eu"), BRAD = como(BR, "brody-adesivo", true), BRSF = como(BR, "brody-selfie");
+const BREU = como(BR, "brody-eu"), BRAD = como(BR, "brody-adesivo", true), BRMD = como(BR, "brody-mede");
+// o celular no tripé à direita do Brody: chega fora do quadro (158,3) e está lá quando a câmera volta a ele
+const TRIPE = pos("tripe-celular", 1330, 776, BR.d + 0.02, false, 1.35);
 const T_SUB = fw(8, "subscribe."), T_96 = fw(8, "ninety-six"), T_WIT = fw(8, "and");
 // o Brody dá uns passos para a direita (sai da frente do cano) quando a câmera desce ao hidrômetro e volta, fora do quadro,
 // enquanto ela está na página do IRS
@@ -242,7 +247,8 @@ const brodyL: Layer[] = [
   fase(BRAD, T_SUB - 0.05, fw(8, "Max"), { life: 0 }),
   fase(BR, fw(8, "Max"), fw(8, "my")),
   fase(BREU, fw(8, "my"), T_WIT, { life: 0 }),
-  fase(BRSF, T_WIT, B + 1, { life: 0 }),
+  fase(BRMD, T_WIT, B + 1, { life: 0 }),
+  em(TRIPE, { from: 158.3, life: 0 }),
 ];
 // a folha na mão do Brody: caixa do papel em cada pose (fração da imagem, medida no recorte)
 const PAPEL: Record<string, [number, number, number, number]> = { "brody-anuncio": [0.234, 0.272, 0.773, 0.448], "brody-anuncio-susto": [0.219, 0.257, 0.779, 0.44] };
@@ -308,8 +314,8 @@ const notas: Layer[] = Array.from({ length: 8 }, (_, i) => {
 });
 const adesivo = (() => { const m = toPx(BRAD, 0.93, 0.17); return HP((w, h) => <Q.AdesivoInscreva w={w} h={h} t0={T_SUB} />, m[0] - 10, m[1] + 4, BR.d + 0.04, 120, 44, { from: T_SUB }); })();
 const peito96 = (() => { const m = toPx(BREU, 0.52, 0.31); return HP((w, h) => <P.Adesivo96 w={w} h={h} t0={T_96} rot={-8} />, m[0], m[1], BR.d - 0.01, 64, 64, { from: T_96, to: T_WIT }); })();
-const peito96b = (() => { const m = toPx(BRSF, 0.36, 0.33); return HP((w, h) => <P.Adesivo96 w={w} h={h} t0={-1} rot={-8} />, m[0], m[1], BR.d - 0.01, 64, 64, { from: T_WIT }); })();
-const rec = (() => { const m = toPx(BRSF, 0.79, 0.13); return HP((w, h) => <P.Rec w={w} h={h} from={T_WIT} />, m[0], m[1], BR.d - 0.01, 46, 15, { from: T_WIT }); })();
+const peito96b = (() => { const m = toPx(BRMD, 0.52, 0.36); return HP((w, h) => <P.Adesivo96 w={w} h={h} t0={-1} rot={-8} />, m[0], m[1], BR.d - 0.01, 64, 64, { from: T_WIT }); })();
+const rec = (() => { const m = toPx(TRIPE, 0.5, 0.0); return HP((w, h) => <P.Rec w={w} h={h} from={T_WIT} />, m[0], m[1] - 12, TRIPE.d - 0.01, 46, 15, { from: T_WIT }); })();
 
 // ---------- os maços que caem ao lado do Frank e somem ----------
 const T_MAC = [fw(5, "almost"), fw(5, "almost") + 0.28, fw(5, "four", 2), fw(5, "times")];
@@ -324,8 +330,8 @@ const puf = HP((w, h) => <P.Puf w={w} h={h} t0={T_PUF} />, 520, 620, dP - 0.1, 2
 
 // ---------- o portal do fim: a loja à noite no vidro do hidrômetro ----------
 const portal: Layer = (() => {
-  const w = PORTAL_HP * 1.5, h = PORTAL_HP, rx = (DRX * PX) / w, ry = (DRY * PX) / h;
-  return { html: <Q.PortalElipse w={w} h={h} bg="cen-lav-noite" ini={{ x: 0.5, y: 0.5, rx, ry }} abre={[172.42, B - 0.04]} aparece={[172.05, 172.3]} />,
+  const w = 2 * DRX * PX, h = 2 * DRY * PX;            // a caixa do vidro; o recorte é a elipse dele do começo ao fim
+  return { html: <Q.PortalElipse w={w} h={h} bg="cen-lav-noite" pw={(1.5 * PORTAL_HP) / w} ph={PORTAL_HP / h} aparece={[171.95, 172.25]} />,
     w, h, x: (PORTAL_C[0] * F) / PORTAL_D, y: (PORTAL_C[1] * F) / PORTAL_D, d: PORTAL_D, sharp: true, from: 171.9 };
 })();
 

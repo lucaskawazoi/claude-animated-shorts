@@ -2,7 +2,7 @@
 // Tudo desenhado por código por cima das imagens: a conta de água que vira quadro da conta do Max, o mostrador do
 // hidrômetro (odômetro, ponteiro, a loja à noite dentro do vidro), a água correndo no cano, a página do guia da CLA na mão do
 // Frank, a página do guia de auditoria do IRS na mão do Max, a folha do vendedor na mão do Brody, a etiqueta do múltiplo,
-// a bandeirinha vermelha, o adesivo «SUBSCRIBE» e o portal elíptico do mergulho final. Cada peça é desenhada no tamanho da
+// a bandeirinha vermelha, o adesivo «Subscribe» e o portal no vidro do mergulho final. Cada peça é desenhada no tamanho da
 // camada (w × h) e anima pelo relógio do filme (useNow).
 import React from "react";
 import { Img } from "remotion";
@@ -315,31 +315,33 @@ export const Bandeira: React.FC<{ w: number; h: number; from: number }> = ({ w, 
   );
 };
 
-// ---------- o adesivo «SUBSCRIBE» que o Brody bate no quadro de luz ----------
+// ---------- o adesivo «Subscribe» que o Brody bate no quadro de luz ----------
 export const AdesivoInscreva: React.FC<{ w: number; h: number; t0: number }> = ({ w, h, t0 }) => {
   const NOW = useNow();
   if (NOW < t0) return null;
   return (
     <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center", transform: `rotate(-6deg) scale(${bate(NOW, t0, 1.2, 0.13)})`, opacity: clamp((NOW - t0) / 0.04) }}>
       <div style={{ background: "linear-gradient(#e8322b, #b5130f)", border: `${h * 0.07}px solid #fff`, borderRadius: h * 0.22, boxShadow: "0 5px 10px rgba(0,0,0,.45)",
-        fontFamily: BAL, fontSize: h * 0.5, color: "#fff", padding: `${h * 0.08}px ${h * 0.3}px 0`, lineHeight: 1.05, whiteSpace: "nowrap", letterSpacing: 1 }}>SUBSCRIBE</div>
+        fontFamily: BAL, fontSize: h * 0.5, color: "#fff", padding: `${h * 0.08}px ${h * 0.3}px 0`, lineHeight: 1.05, whiteSpace: "nowrap", letterSpacing: 0.5 }}>Subscribe</div>
     </div>
   );
 };
 
-// ---------- portal elíptico: a pintura seguinte dentro do vidro do hidrômetro, que se abre até o retângulo inteiro ----------
-// (o PortalJ da amostra só tem recorte retangular ou redondo; o vidro do hidrômetro é uma elipse vista a 3/4)
-export const PortalElipse: React.FC<{ w: number; h: number; bg: string; ini: { x: number; y: number; rx: number; ry: number }; abre: [number, number]; aparece: [number, number] }> =
-  ({ w, h, bg, ini, abre, aparece }) => {
-    const NOW = useNow();
-    const e = outC(lin(NOW, abre[0], abre[1])), o = lin(NOW, aparece[0], aparece[1]);
+// ---------- portal do vidro: a pintura seguinte recortada na elipse do vidro do hidrômetro (do tamanho dele) ----------
+// A camada é a caixa do vidro e o recorte é a elipse inscrita nela: a pintura nunca passa para fora do mostrador. A pintura
+// (pw × ph da caixa) é menor que o vidro; em volta dela, o escuro da noite, e as bordas da pintura somem num degradê que
+// fica fora do quadro no último quadro (lá a pintura tem 1400 px de altura e o vidro já cobre o quadro inteiro).
+export const PortalElipse: React.FC<{ w: number; h: number; bg: string; pw: number; ph: number; aparece: [number, number] }> =
+  ({ w, h, bg, pw, ph, aparece }) => {
+    const NOW = useNow(), o = lin(NOW, aparece[0], aparece[1]);
     if (o <= 0) return null;
-    const big = Math.hypot(w, h) * 0.8;
-    const rx = ini.rx * w * (1 - e) + big * e, ry = ini.ry * h * (1 - e) + big * e;
+    const mx = "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%)", my = "linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%)";
     return (
       <div style={{ width: w, height: h, position: "relative", opacity: o }}>
-        <div style={{ position: "absolute", inset: 0, clipPath: `ellipse(${rx.toFixed(1)}px ${ry.toFixed(1)}px at ${(ini.x * w).toFixed(1)}px ${(ini.y * h).toFixed(1)}px)`, overflow: "hidden" }}>
-          <Img src={src(bg + ".jpg")} maxRetries={10} style={{ position: "absolute", inset: 0, width: w, height: h }} />
+        <div style={{ position: "absolute", inset: 0, clipPath: "ellipse(50% 50% at 50% 50%)", background: "#0b141b" }}>
+          <div style={{ position: "absolute", left: ((1 - pw) / 2) * w, top: ((1 - ph) / 2) * h, width: pw * w, height: ph * h, WebkitMaskImage: mx, maskImage: mx }}>
+            <Img src={src(bg + ".jpg")} maxRetries={10} style={{ display: "block", width: "100%", height: "100%", WebkitMaskImage: my, maskImage: my }} />
+          </div>
         </div>
       </div>
     );
