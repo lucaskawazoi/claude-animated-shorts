@@ -220,7 +220,7 @@ export const Caption: React.FC<{ W: Word[]; centro?: (t: number) => number; tam?
   for (let k = 0; k < W.length; k++) if (t >= W[k].start - 0.03) i = k;
   if (i < 0 || t > W[i].end + 0.5) return null;
   const k = Math.min(1, (t - W[i].start + 0.03) / 0.08);
-  const txt = W[i].text.replace(/^"|[.,?!"…]+$/g, "").replace(/\.\.\.$/, "");
+  const txt = W[i].text.replace(/^"|[.,;:?!"…]+$/g, "").replace(/\.\.\.$/, ""); // ponytail: «trabalho:» na legenda parecia erro (crítico do filme v2)
   const fs = Math.min(tam, (2 * FRAME.W2 * 0.88) / (Math.max(1, txt.length) * 0.6));
   const cy = centro(t) * 2 * FRAME.H2;
   return (

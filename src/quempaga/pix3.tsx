@@ -38,7 +38,7 @@ const T_SUBIU = fim("p7", "subiu") + 0.02, T_PERDOOU = t("p7", "perdoou"), T_COI
 const T_B = SEC.p8.start, T_JUSTO = t("p8", "justo"), F_PAGA = fim("p8", "paga"), T_MAS = t("p8", "loja", 2) - 0.12;
 const T_SIMPLES = t("p8", "Simples"), T_MEI8 = t("p8", "MEI"), T_DEZ8 = t("p8", "dez"), F_MEIO8 = fim("p8", "meio");
 const T_SE8 = t("p8", "Dá", 2), T_AGORA = t("p8", "Faz");
-const T_C = SEC.p9.start, T_VOCE9 = t("p9", "Você"), T_PRECO = t("p9", "preço"), F_SUBIR = fim("p9", "subir");
+const T_C = SEC.p9.start, T_VOCE9 = t("p9", "Você"), T_PRECO = t("p9", "preço"), F_SUBIR = fim("p9", "subir"), F_CLIENTE = fim("p9", "cliente");
 const T_RECEBE = t("p9", "recebe"), T_IMP1 = t("p9", "Imposto"), T_IMP2 = t("p9", "Imposto", 2), T_EXISTE2 = t("p9", "existe", 2);
 const T_DIVE = T_EXISTE2 - 0.15;
 
@@ -199,6 +199,16 @@ const Letrinha: React.FC = () => (
 );
 
 // ---------- p9: etiqueta de preço, carimbo, placa do governo, e o vidro do CPF que apaga (o portal) ----------
+const Paga: React.FC = () => {
+  const NOW = useNow(), k = 1 + 1.3 * (1 - outC(clamp((NOW - F_CLIENTE) / 0.12)));
+  return (
+    <div style={{ width: 760, height: 160, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ ...BALOO, fontSize: 62, lineHeight: 1.1, color: "#c81e1e", background: "#fffdf4", border: "7px solid #c81e1e", borderRadius: 12,
+        padding: "8px 24px 2px", whiteSpace: "nowrap", boxShadow: "0 10px 24px rgba(0,0,0,.55)", transform: `rotate(-6deg) scale(${k})`,
+        opacity: clamp((NOW - F_CLIENTE) / 0.04) }}>VOCÊ OU SEU CLIENTE</div>
+    </div>
+  );
+};
 const Etiqueta: React.FC = () => {
   const NOW = useNow(), s = clamp((NOW - T_PRECO) / 0.35);
   return (
@@ -233,7 +243,7 @@ const SIGN_P = bar(1300, 575);
 const Z_SIGN = 1.8, C_SIGN = mira(SIGN_P, D_BAR, Z_SIGN, 0.56, 0.3);
 const Z_CARIMBO = 2.6, C_CARIMBO = mira(SIGN_P, D_BAR, Z_CARIMBO, 0.5, 0.34);
 const Z_FLY = 2.2, C_FLY = mira(NAR_CAB, D_CH, Z_FLY, 0.27, 0.52), D_FLY = 11, FLY_P = ponto([C_FLY[0], C_FLY[1], Z_FLY], D_FLY, 0.64, 0.56);
-const Z_MAN = 1.3, C_MAN0 = mira(Wc(REP, 150, 900, D_CH), D_CH, Z_MAN, 0.5, 0.45), C_MAN1 = mira(soma(MAN_CAB, [0, 120]), D_CH, Z_MAN, 0.45, 0.47);
+const Z_MAN = 1.3, C_MAN0 = mira(Wc(REP, 150, 900, D_CH), D_CH, Z_MAN, 0.5, 0.6), C_MAN1 = mira(soma(MAN_CAB, [0, 120]), D_CH, Z_MAN, 0.45, 0.61);
 const Z_COI = 3.6, C_COI = mira(NAR_CAB, D_CH, Z_COI, 0.5, 0.36);
 const Z_MOL = 1.6, C_MOL = mira(MOL_CAB, D_CH, Z_MOL, 0.6, 0.38);
 const Z_GUI = 0.9, C_GUI = mira(Wc(REP, 512, GUI_Y, D_GUI), D_GUI, Z_GUI, 0.5, 0.3);
@@ -319,7 +329,7 @@ const sB: Shot = {
   ],
 };
 const sC: Shot = {
-  a: T_BC, b: FIM3, fade: 0, hits: [F_SUBIR], focus: foco, cam: cam3,
+  a: T_BC, b: FIM3, fade: 0, hits: [F_CLIENTE], focus: foco, cam: cam3,
   atmos: { poeira: 16, seed: 41, de: A3 },
   layers: [FONT, ...fundo(REP, T_DIVE),
     narrador(T_BC, FIM3),
@@ -327,7 +337,7 @@ const sC: Shot = {
     gente([[0, "f-carimba"]], FUN.px, FUN.py, FUN.ph, {}),
     Hz(<Etiqueta />, ponto([C_M9[0], C_M9[1], Z_M9], 12.5, 0.72, 0.5), 12.5, 300, 260, Z_M9, { from: T_VOCE9 + 0.2, to: T_RECEBE + 0.2,
       mv: mvW(12.5, (tt) => ({ o: clamp(lin(tt, T_VOCE9 + 0.2, T_VOCE9 + 0.4)) * (1 - lin(tt, T_RECEBE - 0.1, T_RECEBE + 0.2)) })) }),
-    STAMPL("VOCÊ OU SEU CLIENTE", ...ponto([C_M9[0], C_M9[1], Z_M9], 10.5, 0.5, 0.33), 10.5, ((10.5 - Z_M9) * 760) / F, F_SUBIR, -7, { to: T_RECEBE + 0.3, mv: (tt) => ({ o: 1 - lin(tt, T_RECEBE, T_RECEBE + 0.3) }) }, 0.15),
+    Hz(<Paga />, ponto([...cabe(C_M9, Z_M9), Z_M9], 10.5, 0.5, 0.3), 10.5, 760, 160, Z_M9, { from: F_CLIENTE, to: T_RECEBE + 0.3, mv: (tt) => ({ o: 1 - lin(tt, T_RECEBE, T_RECEBE + 0.3) }) }),
     Hw(<Placa txt="GOVERNO FEDERAL" sub="recebe:" t0={T_RECEBE} sai={T_IMP1 - 0.1} fs={64} />, Wc(REP, 700, 380, 17), 17, pw(REP, 269, 17), pw(REP, 192, 17), 420, 300, { from: T_RECEBE, to: T_IMP1 + 0.3 }),
     H((w, h) => <Vidro w={w} h={h} />, PORT_C[0], PORT_C[1], D_PORT + 0.01, pw(REP, 264, D_PORT + 0.01), pw(REP, 254, D_PORT + 0.01), { from: T_APAGA }),
     ...duas(janelaL(ESC, [], PORT_C[0], PORT_C[1], D_PORT, PORT_HP, 9 / 16, { moldura: "nenhuma", from: T_APAGA,

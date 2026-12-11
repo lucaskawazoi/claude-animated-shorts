@@ -54,7 +54,7 @@ const avo = Pf(ESC, "d-grita", AVO[0], AVO[1], DG - 0.005, AVO[2], { from: T_EAI
 const moletom = Pf(ESC, "c-grita", MOL[0], MOL[1], DG - 0.005, MOL[2], { from: T_EAI, to: T_MANDA + 0.35, life: 1, shadow: true, mv: entraDoLado(T_EAI, 1) });
 
 // ---------- o tubo do Pix e as fichas ----------
-const NOZ: V2 = [560, 560], GAV: V2 = [700, 1040];
+const NOZ: V2 = [560, 560], GAV: V2 = [700, 950];
 const Tubo: React.FC = () => {
   // o 1º quadro do capítulo é o último do mergulho (sem tubo): ele entra se desenhando do canto até o bico
   const NOW = useNow(), k = NOW >= T_DEDO ? Math.exp(-(NOW - T_DEDO) / 0.3) : 0, p = outC(lin(NOW, A4 + 0.15, T_PARTE + 0.45));
@@ -113,7 +113,7 @@ const Frase: React.FC = () => {
   const NOW = useNow(), k = clamp((NOW - T_ADIV - 0.1) / 0.15);
   return (
     <div style={{ ...BALOO, width: 1024, height: 1536, position: "relative" }}>
-      <div style={{ position: "absolute", left: GAV[0] - 260, top: 770, width: 400, boxSizing: "border-box", padding: "16px 20px", background: "#fffdf4", borderRadius: 6,
+      <div style={{ position: "absolute", left: GAV[0] - 260, top: GAV[1] - 270, width: 400, boxSizing: "border-box", padding: "16px 20px", background: "#fffdf4", borderRadius: 6,
         color: "#1c1a17", boxShadow: "0 14px 30px rgba(0,0,0,.6)", textAlign: "center", opacity: k, transform: `rotate(-3deg) scale(${1 + 0.2 * (1 - outC(k))})` }}>
         <div style={{ fontSize: 34, lineHeight: 1.15 }}>«Movimentação financeira</div>
         <div style={{ fontSize: 34, lineHeight: 1.15 }}><span style={{ color: "#c0161b" }}>NÃO</span> é sinônimo de renda!»</div>
@@ -125,7 +125,7 @@ const Frase: React.FC = () => {
 // lanterna: acende em quem narra em «dedo-duro», vira para a gaveta em «adivinha», apaga em «E aí»
 const Lanterna: React.FC = () => {
   const NOW = useNow(), u = outC(lin(NOW, T_ADIV + 0.1, T_ADIV + 0.5)), o = clamp((NOW - T_DEDO) / 0.08) * (1 - clamp((NOW - T_EAI) / 0.3));
-  const x = 400 + (GAV[0] + 10 - 400) * u, y = 1000 + (980 - 1000) * u;
+  const x = 400 + (GAV[0] + 10 - 400) * u, y = 1000 + (GAV[1] - 60 - 1000) * u;
   return (
     <div style={{ width: 1024, height: 1536, opacity: o, mixBlendMode: "screen",
       background: `radial-gradient(ellipse 300px 420px at ${x}px ${y}px, rgba(255,232,160,.62), rgba(255,220,140,.28) 55%, rgba(255,220,140,0) 100%)` }} />
@@ -151,7 +151,7 @@ const Seta: React.FC = () => {
 };
 
 // ---------- câmera ----------
-const N_CORPO = P(NAR[0], NAR[1] - NAR[2] * 0.55), N_CAB = P(NAR[0], NAR[1] - NAR[2] * 0.8), MEIO = P(590, 1040), N_CAB2 = P(NAR_X2, NAR[1] - NAR[2] * 0.8), C_ABERTO = P(512, 820), C_GAV = P(GAV[0] - 20, 1080); // a placa da gaveta fica acima da faixa da legenda (66–76 %)
+const N_CORPO = P(NAR[0], NAR[1] - NAR[2] * 0.55), N_CAB = P(NAR[0], NAR[1] - NAR[2] * 0.8), MEIO = P(590, 1040), N_CAB2 = P(NAR_X2, NAR[1] - NAR[2] * 0.8), C_ABERTO = P(512, 820), C_GAV = P(GAV[0] - 20, GAV[1] + 40); // a placa da gaveta fica acima da faixa da legenda (66–76 %)
 const cam4: Key[] = [
   KC(A4, [0, 0], 0, 0),
   KC(T_NINGUEM + 0.3, N_CORPO, 0.8, 0, "io"),           // «a parte que ninguém vê»: chega perto
@@ -175,7 +175,7 @@ const sD: Shot = {
     narrador, avo, moletom,
     naPintura(<Fichas />, DG - 0.05, { from: T_DEDO, to: F_MES + 0.2 }),
     naPintura(<Frase />, DG - 0.04, { from: T_ADIV, to: T_EAI + 0.3, mv: mvW(DG - 0.04, (tt) => ({ o: 1 - clamp((tt - T_EAI) / 0.3) })) }),
-    placa("ROUBO", AVO[0], T_ROUBO), placa("JUSTO", MOL[0], T_JUSTO),
+    placa("ROUBO", AVO[0] + 45, T_ROUBO), placa("JUSTO", MOL[0], T_JUSTO),
     naPintura(<Seta />, DG - 0.06, { from: T_COMENTA, to: T_MANDA }),
     naPintura(<Lanterna />, DG - 0.08, { from: T_DEDO, to: T_EAI + 0.35 })],
 };
