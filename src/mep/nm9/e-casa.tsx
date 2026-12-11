@@ -6,12 +6,13 @@
 // Profundidades em escala própria (só este plano): a sala inteira em d 40 e a parede do fundo em 42. Com a sala em 12 (o C),
 // o para-brisa do recibo (10 px da pintura) só enche a tela a menos de 0,25 de distância, e o motor não desenha mais perto.
 import React from "react";
-import { camAt } from "../motor";
+import { camAt, naTela } from "../motor";
 import type { Key, Layer, Mv, Shot } from "../motor";
 import { K, clamp } from "../kit";
-import { cena, Wc, Pf, H, FONT, fatias, nitido, asp } from "../camadas";
+import { cena, Wc, Pf, H, FONT, fatias, nitido, asp, useNow } from "../camadas";
 import type { V2 } from "../camadas";
-import { CAVEAT } from "./a-porta";
+import { CAVEAT, Romaneio } from "./a-porta";
+import { SHOTS_D, D_FIM } from "./d-sala";
 import { janelaG, mergulhoSuave, ultimo } from "./b-fachada";
 import { T_DE, T_EF } from "./tempos";
 import { KOMBI_F, DentroF } from "./f-entrada";
@@ -195,8 +196,48 @@ const veuMv = (t: number): Mv => {
 };
 const VEU: Layer = { html: <div style={{ width: 1400, height: 2400, background: TINTA }} />, w: 1400, h: 2400, x: 0, y: 0, d: D_VEU, sharp: true, mv: veuMv };
 
+// ---------- a passagem casada D → E: o papel do romaneio vira a marca da parede ----------
+// Na chave T_DE − 1/30 a folha está exatamente como no último quadro do D (a camada do romaneio do d-sala.tsx vista pela
+// câmera D_FIM: centro, escala, giro). Em 0,35 s ela recua (escala em log, em volta do ponto do mergulho) até o retângulo da
+// folha casar com o da marca, que já recua por baixo com a câmera do E, e some (opacidade de 1 a 0 na 2ª metade): por
+// baixo fica a marca no mesmo lugar e tamanho. Só a folha (sem a prancha), presa à tela e na frente de tudo (sem o véu).
+const T0P = T_DE - 1 / 30, T_PAPEL = 0.35, T1P = T0P + T_PAPEL;
+const ROM_D = SHOTS_D[0].layers.find((L) => L.html && L.mv && L.d === D_FIM.d && Math.abs((L.w ?? 0) / L.h - 550 / 750) < 1e-6)!;
+const pD = naTela(ROM_D, D_FIM.t, D_FIM.cam)!;
+const K_D = pD.h / 750, ROT_D = pD.m.rot ?? 0;                     // px de tela por ponto da prancha (550 × 750) e giro
+const C_PR: V2 = [275, 375], FOLHA = { x0: 20, y0: 52, w: 510, h: 682 }; // centro da prancha e a folha pautada nela
+const gira = ([x, y]: V2, deg: number): V2 => { const r = (deg * Math.PI) / 180; return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]; };
+// o ponto do mergulho: na tela (último quadro do D) e na prancha
+const dD = D_FIM.d - D_FIM.cam[3];
+const A0: V2 = [540 + ((D_FIM.alvo[0] - D_FIM.cam[1]) * 10) / dD, 960 + ((D_FIM.alvo[1] - D_FIM.cam[2]) * 10) / dD];
+const A_PT: V2 = ((v: V2): V2 => [C_PR[0] + v[0] / K_D, C_PR[1] + v[1] / K_D])(gira([A0[0] - pD.sx, A0[1] - pD.sy], -ROT_D));
+// a marca na tela no fim da passagem (a folha casa com ela)
+const pM = naTela(MARCA, T1P, camAt(cam, T1P))!;
+const HM1 = pM.h, WM1 = pM.h * ((MARCA.w ?? 1) / MARCA.h);
+const KX1 = WM1 / FOLHA.w, KY1 = HM1 / FOLHA.h;
+const A1: V2 = [pM.sx - WM1 / 2 + (A_PT[0] - FOLHA.x0) * KX1, pM.sy - HM1 / 2 + (A_PT[1] - FOLHA.y0) * KY1];
+const PapelD: React.FC = () => {
+  const t = useNow(), s = clamp((t - T0P) / T_PAPEL), e = s * s * (3 - 2 * s);
+  const u = clamp((s - 0.45) / 0.55), o = 1 - u * u * (3 - 2 * u);
+  if (o <= 0) return null;
+  const kx = K_D * Math.pow(KX1 / K_D, e), ky = K_D * Math.pow(KY1 / K_D, e), r = ROT_D * (1 - e);
+  const [ax, ay] = [A0[0] + (A1[0] - A0[0]) * e, A0[1] + (A1[1] - A0[1]) * e];
+  const [vx, vy] = gira([(A_PT[0] - C_PR[0]) * kx, (A_PT[1] - C_PR[1]) * ky], r);
+  return (
+    <div style={{ position: "absolute", left: ax - vx, top: ay - vy, width: 550, height: 750, opacity: o, transformOrigin: "50% 50%",
+      transform: `translate(-50%, -50%) rotate(${r}deg) scale(${kx}, ${ky})`,
+      clipPath: `inset(${FOLHA.y0}px ${550 - FOLHA.x0 - FOLHA.w}px ${750 - FOLHA.y0 - FOLHA.h}px ${FOLHA.x0}px round 4px)` }}>
+      <Romaneio w={550} h={750} />
+    </div>
+  );
+};
+// presa à tela (como o véu) e na frente de tudo: d 39 (a câmera não passa de z 38,6 aqui)
+const D_PAPEL = 39;
+const PAPEL_D: Layer = { html: <div style={{ width: 1080, height: 1920, position: "relative" }}><PapelD /></div>, w: 1080, h: 1920, x: 0, y: 0, d: D_PAPEL,
+  sharp: true, to: T1P + 0.02, mv: (t) => { const c = camAt(cam, t); return { dx: (c[1] * 10) / D_PAPEL, dy: (c[2] * 10) / D_PAPEL, s: (D_PAPEL - c[3]) / D_PAPEL }; } };
+
 const sE: Shot = { a: T_DE, b: T_EF, fade: 0, focus: D_SALA,
-  layers: [FONT, CAVEAT, ...nitido(fatias(SALA_E)), POR_DO_SOL, MARCA, CASAL, VEU, RECIBO, LOGO, PORTAL],
+  layers: [FONT, CAVEAT, ...nitido(fatias(SALA_E)), POR_DO_SOL, MARCA, CASAL, VEU, RECIBO, LOGO, PORTAL, PAPEL_D],
   cam };
 
 export const SHOTS_E: Shot[] = [sE];

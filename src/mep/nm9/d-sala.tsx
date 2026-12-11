@@ -192,10 +192,11 @@ const visAnda = (t: number): Mv => { const p = clamp((t - T_VIS) / 0.65); return
 const VISITA = Pf(SALA, "visita-fala", VX, VY, D, VH, { life: 0, from: T_VIS, to: T_SOFA_ENTRA, mv: visAnda,
   swap: [[T_PIJAMA, "visita-trava.png"], [T_LISTRADO, "visita-fala.png"]] });
 
-// o rapaz do carreto do lado de fora, longe na rua (pé em 520, no vidro da esquerda): aparece no «Que» erguendo o carimbo e
+// o rapaz do carreto do lado de fora, longe na rua (pé em 485, no vidro da esquerda): aparece no «Que» erguendo o carimbo e
 // baixa em «listrado». Só no plano da visita: ali fica 160 px à esquerda da cabeça do Wesley e com o pé acima dela (no
-// plano do Wesley e no do trio a janela cai bem em cima da cabeça dele — o crítico viu o boneco «sentado» nela)
-const DUDU_JANELA = Pf(SALA, "dudu-carimba", 340, 520, D_P0 - 0.01, 70, { life: 0, from: T_QUE, to: 55.35, shadow: false, sharp: true, // nítido como a Kombi
+// plano do Wesley e no do trio a janela cai bem em cima da cabeça dele — o crítico viu o boneco «sentado» nela); o pé em
+// 485 deixa embaixo dele o lugar do balão «…listrado.» (que abre para a direita, senão sai pela borda esquerda)
+const DUDU_JANELA = Pf(SALA, "dudu-carimba", 340, 485, D_P0 - 0.01, 66, { life: 0, from: T_QUE, to: 55.35, shadow: false, sharp: true, // nítido como a Kombi
   mv: pop(T_QUE), swap: [[T_LISTRADO, "dudu-encostado.png"]] });
 
 // o Robson na saída da direita, TV debaixo do braço; anda devagar para a saída e para no chamado («Não»); acena por cima
@@ -322,8 +323,8 @@ const cam: Key[] = [
   Km(54.65, [258, 650, D], 3.4, 540, 900, "l"),               // segura em «Que pijama… listrado.»
   Km(55.35, ROB_CAB, 2.6, 640, 760, "io"),                    // o Robson na saída
   Km(57.35, ROB_CAB, 2.82, 640, 760, "l"),                    // segura em «já ia saindo, de TV no braço»
-  Km(58.25, TRIO, TRIO_Z, TRIO_S[0], TRIO_S[1], "io"),        // «Não vai se despedir…»: revela o trio (a Lívia apontando à direita)
-  Km(60.15, TRIO, TRIO_Z + 0.15, TRIO_S[0], TRIO_S[1], "l"),  // segura ≥ 1 s
+  Km(58.25, TRIO, TRIO_Z, 380, TRIO_S[1], "io"),              // «Não vai se despedir…»: revela o trio (a Lívia apontando à direita,
+  Km(60.15, TRIO, TRIO_Z + 0.15, 380, TRIO_S[1], "l"),      // com folga na borda direita); segura ≥ 1 s
   Km(60.5, ROB_CAB2, 2.3, 630, 760, "io"),                    // «Tchau, família linda!»
   Km(F_PANCADA / 30 - 1 / 30, ROB_CAB2, 2.42, 632, 760, "l"),
   K_TRIO_CORTE,                                               // corte seco na pancada: o trio (o grito segue na borda direita)
@@ -381,12 +382,12 @@ const BS: BS[] = [
   ["E esse quadro de palhaço, gente?", sobreCabeca(LIV_AP, { pose: "livia-aponta" }), D, T_E0, T_LINDO - 0.01, { tamanho: 46, largura: 13 }],
   ["Lindo, né?", sobreCabeca(LIV_AP, { pose: "livia-aponta" }), D, T_LINDO, T_NE + 0.04, { tamanho: 48 }],
   ["Fui eu que dei, nora.", sobreCabeca(SOGRA[0]), D, T_FUI, T_NORA + 0.05, { lado: "dir", tamanho: 30, largura: 11 }],
-  ["E o meu irmão Wesley?", sobreCabeca(LIV3, { pose: "livia-aponta" }), D, T_E, T_WES + 0.1, { lado: "dir", tamanho: 50, largura: 9 }],
+  ["E o meu irmão Wesley?", sobreCabeca(LIV3, { pose: "livia-aponta" }), D, T_E, T_WES + 0.1, { lado: "esq", tamanho: 50, largura: 9 }], // abre para a direita: inteiro desde a chegada da câmera
   ["Oito meses no nosso sofá.", sobreCabeca(LIV3, { pose: "livia-aponta" }), D, T_OITO, T_SOFA + 0.08, { lado: "dir", tamanho: 46, largura: 10 }],
   ["Gente boa, né?", sobreCabeca(LIV3, { pose: "livia-aponta" }), D, T_GENTE, T_NE2 + 0.08, { lado: "dir", tamanho: 48 }],
   ["Opa.", sobreCabeca(WESLEY), D, T_OPA, T_OPA_FIM + 0.1, { lado: "esq", tamanho: 52 }],
   ["Que pijama…", sobreCabeca(VISITA, { pose: "visita-trava" }), D, T_QUE, T_LISTRADO - 0.05, { lado: "dir", tamanho: 48, largura: 6 }],
-  ["…listrado.", sobreCabeca(VISITA), D, T_LISTRADO, T_LIS_FIM + 0.1, { lado: "dir", tamanho: 48 }],
+  ["…listrado.", sobreCabeca(VISITA), D, T_LISTRADO, T_LIS_FIM + 0.1, { lado: "esq", tamanho: 48 }], // para a direita: cabe inteiro
   ["Não vai se despedir da família", sobreCabeca(LIV5, { pose: "livia-aponta" }), D, T_NAO, T_ALI - 0.03, { lado: "dir", tamanho: 52, largura: 11 }],
   ["ali no sofá, cunhado?", sobreCabeca(LIV5, { pose: "livia-aponta" }), D, T_ALI, T_CUNHADO + 0.1, { lado: "dir", tamanho: 52, largura: 11 }],
   // do tamanho do «Que televisão maravilhosa!» (≈ 80 px); segue até o corte e, depois dele, na borda do trio (GRITO_FORA)
@@ -423,11 +424,13 @@ const GritoFora: React.FC<{ w: number; h: number; fs: number; texto: string }> =
   );
 };
 const GRITO_FORA: Layer = (() => {
-  const linhas = quebra("Tchau, família linda!"), fsT = 72;              // corpo da letra em tela no corte (≈ 90 % do da TV)
+  const linhas = quebra("Tchau, família linda!"), fsT = 62;              // corpo da letra em tela no corte (≈ 77 % do da TV)
   const [, cx, cy, cz] = K_TRIO_CORTE, k = (D - cz) / F, fsL = (fsT * (D - cz)) / D; // px de tela → px da camada (z = 0)
   const tw = Math.max(...linhas.map((l) => l.length)) * 0.6 * fsT, th = linhas.length * fsT;
   const BW = tw * 1.45 + 0.8 * fsT, BH = th * 1.7 + 0.8 * fsT, WT = BW / 0.8; // em tela; a cauda ocupa os 20 % da direita
-  const sx = 1095 - BW + WT / 2, sy = 300;                                   // corpo com a borda dos espinhos em x ≈ 1095
+  // corpo inteiro dentro do quadro mesmo no soco de zoom das pancadas (até 1,15× em volta do centro, mais ±22 px de
+  // tremor): borda dos espinhos em x ≈ 975 e topo em y ≈ 147; só a cauda sai. Embaixo, a cabeça do Wesley (≥ 50 px)
+  const sx = 975 - BW + WT / 2, sy = 330;
   return H((w, h) => <GritoFora w={w} h={h} fs={fsL} texto={linhas.join("\n")} />, cx + (sx - 540) * k, cy + (sy - 960) * k, D - 0.01,
     WT * k, BH * k, { from: C1, to: T_GRITO_FIM });
 })();
