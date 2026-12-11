@@ -112,7 +112,7 @@ const Linha: React.FC = () => {
 };
 const LINHA = Hw(<Linha />, BAR_C, D_BAR, 2600 * KB, 1100 * KB, 2600, 1100, { from: T_LINHA - 0.05 });
 // a barra sobe quando chega a objeção (a placa do rapaz e os guichês precisam do alto do quadro)
-const LINHA_SAI = { ...LINHA, to: T_B + 0.45, mv: mvW(D_BAR, (tt) => ({ dy: -Math.pow(lin(tt, T_B - 0.1, T_B + 0.4), 2) * 1800 })) };
+const LINHA_SAI = { ...LINHA, to: T_B + 0.45, mv: mvW(D_BAR, (tt) => ({ dy: -Math.pow(lin(tt, T_COINC - 0.05, T_COINC + 0.35), 2) * 1800 })) };
 const LINHA_A = { ...LINHA_SAI, to: T_B };
 const LINHA_B = { ...LINHA_SAI, from: T_B };
 const SUBIU = STAMPL("SUBIU EM 21/10/2026", bar(1300, 860)[0], bar(1300, 860)[1], D_BAR - 0.02, 620 * KB, T_SUBIU, -7, { to: T_LULA + 0.3, mv: (tt) => ({ o: 1 - lin(tt, T_LULA, T_LULA + 0.25) }) }, 0.18);

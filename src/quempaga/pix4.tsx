@@ -138,7 +138,7 @@ const placa = (txt: string, px: number, t0: number) =>
   Hw(<Pendurada txt={txt} t0={t0} sai={T_MANDA - 0.1} fs={84} />, P(px, 640, DP), DP, pw(ESC, 336, DP), pw(ESC, 240, DP), 420, 300, { from: t0, to: T_MANDA + 0.3 });
 // a seta fica em ≈ 55 % (curtida) e 63 % (comentários) da altura, na borda direita, como os botões do Shorts
 const Seta: React.FC = () => {
-  const NOW = useNow(), curte = NOW >= T_CURTE, t0 = curte ? T_CURTE : T_COMENTA, y = curte ? 840 : 960, pulsa = 1 + 0.12 * Math.abs(Math.sin((NOW - t0) * 7));
+  const NOW = useNow(), curte = NOW >= T_CURTE, t0 = curte ? T_CURTE : T_COMENTA, y = curte ? 800 : 860, pulsa = 1 + 0.12 * Math.abs(Math.sin((NOW - t0) * 7));
   const k = outC(clamp((NOW - t0) / 0.2));
   return (
     <svg width={1024} height={1536} viewBox="0 0 1024 1536">
@@ -171,10 +171,10 @@ const sD: Shot = {
   // o impacto vem depois de «dedo-duro», junto com o som
   a: A4, b: T_LOOP, fade: 0, hits: [fim("p10", "dedo-duro")], focus: D, cam: cam4, atmos: { poeira: 14, seed: 61 },
   layers: [FONT, { ...BG(ESC.nome, D, ESC.h, 0, ESC.W / ESC.H), sharp: true },
-    naPintura(<Tubo />, D - 0.005), naPintura(<Gaveta />, D - 0.01, { from: T_FAZ - 0.3, to: T_EAI + 0.45, mv: (tt) => ({ o: 1 - clamp((tt - T_EAI) / 0.4) }) }),
+    naPintura(<Tubo />, D - 0.005), naPintura(<Gaveta />, D - 0.01, { from: T_FAZ - 0.3, to: T_EAI + 0.45, mv: (tt) => ({ o: 1 - clamp((tt - T_EAI) / 0.15) }) }),
     narrador, avo, moletom,
     naPintura(<Fichas />, DG - 0.05, { from: T_DEDO, to: F_MES + 0.2 }),
-    naPintura(<Frase />, DG - 0.04, { from: T_ADIV, to: T_EAI + 0.3, mv: mvW(DG - 0.04, (tt) => ({ o: 1 - clamp((tt - T_EAI) / 0.3) })) }),
+    naPintura(<Frase />, DG - 0.04, { from: T_ADIV, to: T_EAI + 0.3, mv: mvW(DG - 0.04, (tt) => ({ o: 1 - clamp((tt - T_EAI) / 0.15) })) }),
     placa("ROUBO", AVO[0] + 45, T_ROUBO), placa("JUSTO", MOL[0], T_JUSTO),
     naPintura(<Seta />, DG - 0.06, { from: T_COMENTA, to: T_MANDA }),
     naPintura(<Lanterna />, DG - 0.08, { from: T_DEDO, to: T_EAI + 0.35 })],
