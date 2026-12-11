@@ -105,7 +105,7 @@ const s1: Shot = { a: A, b: B1(), hits: [55.39], atmos: { poeira: 14, seed: 31 }
     boneco("konrad", KX1, KY1, KD1, KH1, kon1, { sharp: true, from: A + 0.05 }),
     H((w, h) => <Foco w={w} h={h} />, 0, 0, 8, s2w(1900, 8), s2w(2900, 8)),
     H((w, h) => <Luz w={w} h={h} />, 0, s2w(0, 7), 7, s2w(2500, 7), s2w(2500, 7), { from: 57.3, mv: (t) => ({ dy: 1500 * (1 - outC(lin(t, 57.3, 57.75))), o: lin(t, 57.3, 57.5) }) }),
-    H((w, h) => <div style={{ width: w, height: h, background: LUZ }} />, 0, 0, 6.5, s2w(1500, 6.5), s2w(2300, 6.5), { from: 57.55, mv: (t) => ({ o: lin(t, 57.55, 57.85) }) }),
+    H((w, h) => <div style={{ width: w, height: h, background: LUZ }} />, 0, 150, 6.5, s2w(1500, 6.5), s2w(2300, 6.5), { from: 57.55, mv: (t) => ({ o: lin(t, 57.55, 57.85) }) }),
   ],
   cam: [K(A, [0, s2w(-120, 9)], 0.2), K(52.5, [0, s2w(-170, 9)], 0.9, 0, "o"), K(53.95, [0, s2w(-150, 9)], 1.1, 0, "l"), K(54.3, [s2w(-10, 9), s2w(-120, 9)], 1.5, 0, "o"),
     K(55.3, [0, s2w(-140, 9)], 1.4, 0, "l"), K(56.0, [0, s2w(-90, 9)], 0.9, 0, "o"), K(57.3, [0, s2w(-60, 9)], 0.8, 0, "l"),
