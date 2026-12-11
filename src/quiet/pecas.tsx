@@ -236,7 +236,7 @@ const Cartao: React.FC<{ c: CartaoReal; t: number }> = ({ c, t }) => {
           <div style={{ width: 13, height: 13, borderRadius: "50%", background: AMARELO, boxShadow: `0 0 10px ${AMARELO}` }} />
           <div style={{ fontFamily: "Anton", fontSize: 40, lineHeight: 1, color: AMARELO, letterSpacing: 4 }}>REAL</div>
         </div>
-        <Img src={staticFile(`quiet/${c.src}`)} maxRetries={10} style={{ width: c.w, height: h, objectFit: "cover", display: "block" }} />
+        <Img src={staticFile(`quiet/${c.src}`)} maxRetries={10} style={{ width: "100%", height: h, objectFit: "cover", display: "block" }} />
         <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: c.tam ?? 22, color: "#2a2620", marginTop: 9, lineHeight: 1.15 }}>{c.fonte}</div>
       </div>
     </div>
