@@ -89,7 +89,7 @@ const Q_SENALA = cq(1000, 420, DD, 1150), Q_REGUA = cq(740, 260, DG, 820), Q_DOB
 const Q_ABIERTA = cq(1060, 400, DD, 1000), Q_DEMOSTRAR = cq(720, 400, DD, 1000);
 const Q_CARTA = cq(880, 700, DD, 470), Q_CENTRAL = cq(905, 505, DD, 1000), Q_CENTRAL2 = cq(925, 500, DD, 960);
 const Q_CANAS = cq(585, 330, 20, 1050), Q_PASILLO = cq(560, 360, 20, 1120);
-const Q_LUPA = cq(1080, 480, 11, 1100), Q_OFRECE = naTela(1170, 330, DM, 1500, 420, 4.4), Q_OFRECE2 = naTela(1170, 330, DM, 1500, 400, 5.0);
+const Q_LUPA = cq(1080, 545, 11, 1100), Q_OFRECE = naTela(1170, 330, DM, 1500, 420, 4.4), Q_OFRECE2 = naTela(1170, 330, DM, 1500, 400, 5.0);
 const Q_LUSTIG = cq(420, 410, 8.6, 980), Q_TORRE = cq(590, 370, 8.6, 820), Q_DOS = cq(600, 300, 8.6, 960);
 // tela final: a ficha de Lustig e a foto à esquerda, a metade direita para o YouTube
 const Q_FIM = cq(540, 438, 8.6, 900);

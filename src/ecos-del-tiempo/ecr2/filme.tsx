@@ -30,18 +30,13 @@ const CAPS = [C0, C1, C2, C3, C4, C5, C6, C7, C8, C9] as { SHOTS: any[]; CARDS?:
 const SHOTS = CAPS.flatMap((c) => c.SHOTS).sort((a, b) => a.a - b.a);
 const CARDS = CAPS.flatMap((c) => c.CARDS ?? []);
 // A frase do «cuéntale» foi regravada (crítico de fora, 10/12): «…todavía TIENE EN SU LISTA DE BUSCADOS a un hombre de cien años»
-// ficou 1,65 s mais longa. Os capítulos seguem nos tempos da voz antiga; a imagem SEGURA nestes quadros (antigos) por n quadros
-// e o resto anda atrasado. Os efeitos do cap. 9 depois de 567,85 s andaram o mesmo em som/cap9.json.
-const SEGURA: [number, number][] = [[Math.round(567.85 * FPS), 44], [Math.round(569.88 * FPS), 5]];
-const quadroAntigo = (f: number) => {
-  let atraso = 0;
-  for (const [q, n] of SEGURA) {
-    if (f < q + atraso) break;
-    if (f < q + atraso + n) return q;
-    atraso += n;
-  }
-  return f - atraso;
-};
+// ficou 1,65 s mais longa (49 quadros). Os capítulos seguem nos tempos da voz antiga: o plano da lupa (566,5–570,0 s antigos)
+// anda em câmera lenta até caber nos 49 quadros a mais, e o resto anda atrasado. Segurar um quadro (v3) congelava a imagem
+// por 1,47 s (crítico de fora, 11/12). O Freeze aceita quadro fracionado: a lentidão sai lisa, sem quadro repetido.
+// Os efeitos do cap. 9 andaram o mesmo em som/cap9.json (o ding do «100 AÑOS» foi para 569,76 s).
+const LENTO_A = 566.5 * FPS, LENTO_B = 570.0 * FPS, MAIS = 49;
+const quadroAntigo = (f: number) =>
+  f <= LENTO_A ? f : f >= LENTO_B + MAIS ? f - MAIS : LENTO_A + ((f - LENTO_A) * (LENTO_B - LENTO_A)) / (LENTO_B - LENTO_A + MAIS);
 const Filme: React.FC = () => {
   const f = useCurrentFrame();
   return (

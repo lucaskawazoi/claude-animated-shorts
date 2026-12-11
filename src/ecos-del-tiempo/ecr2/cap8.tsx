@@ -116,7 +116,7 @@ const ROSA: V2 = [2400, 1000], PIN_FOTO: V2 = [760, 900];
 const mw = (m: V2, d = 10): V2 => [((m[0] - MW / 2) * d) / 10, ((m[1] - MH / 2) * d) / 10]; // px do mapa → mundo (mapa em d = 10)
 // SEM rota: o arquivo não liga os pontos (a ida «México e depois Brasil» é lenda, FATOS § 6b). Só os pontos, cada um com a data
 // e a fonte (fronteira do Texas, 1955, FBI; Rio de Janeiro, 1964, FBI) e, no trecho que a câmera atravessa entre eles, «¿?».
-const DUVIDA: V2 = [2268, 1457]; // no meio do caminho entre o Texas e o Brasil; a câmera para nele em 461,2 (plano E)
+const DUVIDA: V2 = [2190, 1290]; // no mar do Caribe, entre os pinos (em 2268,1457 caía na Colômbia: crítico de 11/12); a câmera para nele em 461,2 (plano E)
 const Mapa: React.FC<{ w: number; h: number; uid?: string }> = ({ w, h }) => {
   const NOW = useNow();
   const tx = NOW >= T_S5 && NOW < 460.95 ? 1 - lin(NOW, 460.75, 460.95) : 0; // o ponto de 1955 só no começo do plano E
@@ -139,7 +139,7 @@ const Mapa: React.FC<{ w: number; h: number; uid?: string }> = ({ w, h }) => {
         {lab("MÉXICO", [1520, 1095], 58, "#5a4428")}
         {lab("TEXAS", [1590, 905], 40, "#6b5232")}
         {lab("OCÉANO PACÍFICO", [1000, 1680], 62, "#3d5a63", -1, { fontStyle: "italic" })}
-        {lab("OCÉANO ATLÁNTICO", [2700, 1250], 62, "#3d5a63")}
+        {lab("OCÉANO ATLÁNTICO", [3300, 1150], 62, "#3d5a63")}
         {/* rosa dos ventos: N em cima, S embaixo (acende no «sur») */}
         <g transform={`translate(${ROSA[0]} ${ROSA[1]})`}>
           <circle r={118} fill="rgba(244,236,214,.55)" stroke="#5a4428" strokeWidth={5} />
