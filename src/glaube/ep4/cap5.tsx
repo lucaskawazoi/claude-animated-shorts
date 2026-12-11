@@ -89,7 +89,7 @@ const [FX, FY] = Wp(612, 905, DF);
 const HAND: V2 = [FX + 246 * FU, FY - 383 * FU];                        // mão com o braço em bd1 −95, bd2 −10
 const fuerstP = pose([
   [113.7, { o: 0, expr: "wissend", olhar: [0, 0] }],
-  [113.75, { o: 1 }, 0.2],
+  [113.72, { o: 1 }, 0.03],
   [114.65, { expr: "nachdenklich", olhar: [-12, 6] }],
   [115.35, { expr: "wissend", bd1: -95, bd2: -10, olhar: [0, 4] }],
   [115.65, { expr: "ehrfuerchtig" }], ...pulo(115.65, 20),
@@ -127,9 +127,10 @@ const Karte: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow(), a = tiltAt(t), u = backOut(lin(t, 114.0, 114.5), 1.4);
   const rB = 1100 * outC(lin(t, 117.11, 117.55)), rN = 1100 * outC(lin(t, 119.96, 120.4));
   const lab = (txt: string, x: number, y: number, from: number, bg: string, fg: string, fs = 64) => {
-    if (t < from) return null;
+    const fo = 1 - lin(t, 122.3, 122.5);
+    if (t < from || fo <= 0) return null;
     const k = 0.55 + 0.45 * backOut((t - from) / 0.22, 2), wd = txt.length * fs * 0.5 + 56;
-    return <g transform={`translate(${x} ${y}) scale(${k})`}><rect x={-wd / 2} y={-fs * 0.72} width={wd} height={fs * 1.44} rx="8" fill={bg} stroke={TINTA} strokeWidth="6" />
+    return <g opacity={fo} transform={`translate(${x} ${y}) scale(${k})`}><rect x={-wd / 2} y={-fs * 0.72} width={wd} height={fs * 1.44} rx="8" fill={bg} stroke={TINTA} strokeWidth="6" />
       <text x="0" y={fs * 0.36} textAnchor="middle" fontFamily="Anton" fontSize={fs} fill={fg}>{txt}</text></g>;
   };
   return (
@@ -139,6 +140,7 @@ const Karte: React.FC<{ w: number; h: number }> = ({ w, h }) => {
           <clipPath id="de-land"><path d={LAND} /></clipPath><clipPath id="de-bay"><path d={BAYERN} /></clipPath><clipPath id="de-nrd"><rect x="0" y="0" width={MAPW} height={NORD_Y} /></clipPath>
         </defs>
         <path d={LAND} fill="rgba(0,0,0,.35)" transform="translate(0 18)" />
+        <path d={LAND} fill={FACE} stroke={FACE} strokeWidth="34" strokeLinejoin="round" />
         <path d={LAND} fill={FOLHA} />
         <g clipPath="url(#de-bay)"><circle cx={BAYPT[0]} cy={BAYPT[1]} r={rB} fill={RUBI} /></g>
         <g clipPath="url(#de-land)"><g clipPath="url(#de-nrd)"><circle cx={NORPT[0]} cy={NORPT[1]} r={rN} fill={TINTA} /></g></g>
@@ -167,7 +169,7 @@ const camR2: Key[] = [
 const HAND_T = proj(camR2, 116.8, HAND, DF - 0.05);
 const fuerst = boneco("fuerst", FX, FY, DF, FHW, fuerstP, { sharp: true });
 const baseR = (comFuerst: boolean): Layer[] => [...nitido(BGP("residenz")), ...(comFuerst ? [fuerst] : []), karte];
-const s2: Shot = { a: 113.7, b: 117.9, hits: [117.11], focus: DK, atmos: { poeira: 12, seed: 72, raios: { x: 0.5, ang: -18, forca: 0.28 } },
+const s2: Shot = { a: 113.7, b: 117.9, fade: 0.05, hits: [117.11], focus: DK, atmos: { poeira: 12, seed: 72, raios: { x: 0.5, ang: -18, forca: 0.28 } },
   layers: [...baseR(true),
     H((w, h) => <Sinete w={w} h={h} />, HAND[0], HAND[1] - px(40, DF - 0.05), DF - 0.05, px(60, DF - 0.05), px(76, DF - 0.05), { from: 115.5, to: 116.82 }),
     cartao(camR2, "1555", 113.93, 116.6, 330, 150),
@@ -205,12 +207,12 @@ const Ponto: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   );
 };
 const NORTH_AT = (t: number) => mapaTela(camR3, t, NORPT);
-const s3: Shot = { a: 117.9, b: 123.5, focus: DK, atmos: { poeira: 10, seed: 73, raios: { x: 0.5, ang: -18, forca: 0.25 } },
+const s3: Shot = { a: 117.9, b: 123.5, fade: 0.05, focus: DK, atmos: { poeira: 10, seed: 73, raios: { x: 0.5, ang: -18, forca: 0.25 } },
   layers: [...baseR(false),
     boneco("konrad", KNX, KNY, DKON, KONHW, konS3, { sharp: true }),
     selo(camR3, 119.62, 119.96, [440, -200], NORTH_AT, 120.1),
     H((w, h) => <Ponto w={w} h={h} />, AUGW[0], AUGW[1], DPO, px((HPO * 2) / 3, DPO), px(HPO, DPO), { from: 121.98 }),
-    cartao(camR3, "3. SPUR", 121.34, 122.6, 330, 120)],
+    cartao(camR3, "3. SPUR", 121.34, 122.45, 330, 120)],
   cam: camR3 };
 
 // =====================================================================================================================
@@ -229,7 +231,7 @@ const Erklaerung: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   return (
     <div style={{ width: w, height: h, background: FOLHA, border: `8px solid ${TINTA}`, boxSizing: "border-box", boxShadow: "0 12px 0 rgba(0,0,0,.4)", fontFamily: "Anton", color: TINTA, padding: "26px 40px",
       transform: `scale(${0.4 + 0.6 * ap})`, opacity: t < 124.5 ? 0 : 1 }}>
-      <div style={{ fontSize: 66, textAlign: "center", lineHeight: 1.02, color: TINTA }}>GEMEINSAME<br />ERKLÄRUNG</div>
+      <div style={{ fontSize: 66, textAlign: "center", lineHeight: 1.02, color: TINTA, opacity: 1 - lin(t, 131.3, 131.5) }}>GEMEINSAME<br />ERKLÄRUNG</div>
       <div style={{ margin: "16px 0 0" }}>{bar(3)}</div>
       <div style={{ display: "flex", justifyContent: "space-between", marginTop: 28 }}>
         <div style={{ width: "44%", borderBottom: `5px solid ${TINTA}`, height: 84, display: "flex", alignItems: "flex-end" }}>{sig(s1p, "M6 56 C30 4 44 76 66 30 S104 14 120 48 S160 24 190 40")}</div>
@@ -258,8 +260,7 @@ const midP: V2 = [(fKA[0] + fLU[0]) / 2, (fKA[1] + fLU[1]) / 2];
 const camA: Key[] = [
   K(123.5, [0, 0], 0), K(124.3, [0, 10], 0.4, 0, "l"),
   K(124.75, ponto(docW, DD, 3.0, [540, 1430]), 3.0, 0, "o"), K(125.9, ponto(docW, DD, 3.1, [540, 1430]), 3.1, 0, "l"),
-  K(126.0, ponto(DOCOFF(150, 340), DD, 4.2, [540, 1640]), 4.2, 0, "o"), K(126.65, ponto(DOCOFF(150, 340), DD, 4.25, [540, 1640]), 4.25, 0, "l"),
-  K(126.7, ponto(DOCOFF(470, 340), DD, 4.2, [540, 1640]), 4.2, 0, "o"), K(127.5, ponto(DOCOFF(470, 340), DD, 4.25, [540, 1640]), 4.25, 0, "l"),
+  K(125.95, ponto(docW, DD, 3.5, [540, 1480]), 3.5, 0, "o"), K(127.5, ponto(docW, DD, 3.6, [540, 1480]), 3.6, 0, "l"),
   K(127.6, ponto(DOCOFF(310, 90), DD, 3.6, [540, 1330]), 3.6, 0, "o"), K(128.5, ponto(DOCOFF(310, 90), DD, 3.65, [540, 1330]), 3.65, 0, "l"),
   K(128.6, ponto(docW, DD, 3.1, [540, 1430]), 3.1, 0, "o"), K(131.3, ponto(docW, DD, 3.3, [540, 1430]), 3.3, 0, "l"),
   K(131.4, ponto(docW, DD, 3.5, [540, 1440]), 3.5, 0, "o"), K(131.7, ponto(docW, DD, 3.5, [540, 1440]), 3.5, 0, "l"),
@@ -293,15 +294,15 @@ const DBB = DH[2] - 0.11, DPE = DH[2] - 0.21, DST = DH[2] - 0.15;
 const BBW = 520, BBH = 580;                                              // Bannbrief (mundo)
 const BBC = Wp(HAGIA.altar[0], 975, DBB);                                // centro; a base fica no tampo do altar
 const PEHW = 560;
-const [PAX, PAY] = [BBC[0] - 400, Wp(0, 1176, DPE)[1]], [PTX, PTY] = [BBC[0] + 400, Wp(0, 1176, DPE)[1]];
+const [PAX, PAY] = [BBC[0] - 300, Wp(0, 1176, DPE)[1]], [PTX, PTY] = [BBC[0] + 300, Wp(0, 1176, DPE)[1]];
 const papstP = pose([
-  [B4, { expr: "neutral", olhar: [18, 0], cab: 2 }],
+  [B4, { expr: "neutral", olhar: [18, 0], cab: 2, o: 0 }], [134.35, { o: 1 }, 0.12],
   [134.4, { expr: "wissend", bd1: -60, bd2: -30 }], [134.9, { bd1: -6, bd2: -4 }],
   [136.23, { expr: "ehrfuerchtig", cab: 5 }],
   [136.81, { expr: "ueberrascht", cab: 0 }],
 ]);
 const patrP = pose([
-  [B4, { expr: "neutral", olhar: [-18, 0], cab: -2 }],
+  [B4, { expr: "neutral", olhar: [-18, 0], cab: -2, o: 0 }], [134.75, { o: 1 }, 0.12],
   [134.79, { expr: "wissend", be1: 60, be2: 30 }], [135.3, { be1: 6, be2: 4 }],
   [136.23, { expr: "ehrfuerchtig", cab: -5 }],
   [136.81, { expr: "ueberrascht", cab: 0 }],
@@ -317,16 +318,16 @@ const Carimbo: React.FC<{ w: number; h: number }> = ({ w, h }) => {
     </div>
   );
 };
-const altC = ponto(BBC, DBB, 11, [540, 960]);
+const altC = ponto(BBC, DBB, 14, [540, 800]);
 const camH: Key[] = [
-  K(B4, [0, 0], 0), K(133.0, altC, 11, 0, "o"), K(134.2, [altC[0], altC[1]], 11.6, 0, "l"),
+  K(B4, [0, 0], 0), K(133.0, altC, 14, 0, "o"), K(134.2, [altC[0], altC[1]], 14.2, 0, "l"),
   K(134.35, ponto([BBC[0] - 160, BBC[1]], DBB, 14, [540, 930]), 14, 0, "o"), K(134.75, ponto([BBC[0] - 160, BBC[1]], DBB, 14.3, [540, 930]), 14.3, 0, "l"),
   K(134.78, ponto([BBC[0] + 160, BBC[1]], DBB, 14.3, [540, 930]), 14.3, 0, "o"), K(135.2, ponto([BBC[0] + 160, BBC[1]], DBB, 14.6, [540, 930]), 14.6, 0, "l"),
   K(135.3, ponto(BBC, DBB, 20.5, [540, 760]), 20.5, 0, "o"), K(136.9, ponto(BBC, DBB, 20.55, [540, 760]), 20.55, 0, "l"),
 ];
 const carimbo = H((w, h) => <Carimbo w={w} h={h} />, STC[0], STC[1], DST, STW, STH, {
   from: 136.4, mv: (t) => { const p = clamp((t - 136.4) / 0.41), q = p * p * p; return { s: t < 136.81 ? 1 + 1.6 * (1 - q) : 1 - 0.04 * Math.exp(-(t - 136.81) / 0.08), o: clamp(p * 6) }; } });
-const hagiaBase = (): Layer[] => [...nitido(BGP("hagia")),
+const hagiaBase = (): Layer[] => [...nitido(BGP("hagia")).map((l, i) => (i >= 3 ? { ...l, mv: (t: number) => ({ o: 1 - lin(t, 132.6, 132.9) }), to: 132.95 } : l)),
   H((w, h) => <Bannbrief w={w} h={h} />, BBC[0], BBC[1], DBB, BBW, BBH),
   boneco("papst", PAX, PAY, DPE, PEHW, papstP, { sharp: true }),
   boneco("patriarch", PTX, PTY, DPE, PEHW, patrP, { sharp: true }),
@@ -339,7 +340,7 @@ const Tinta: React.FC = () => {
   const t = useNow(), [sx, sy] = proj(camH6, t, STC, DST), r = 3200 * Math.pow(lin(t, 137.0, 137.42), 2.4);
   return <div style={{ position: "absolute", left: 750 + (sx - 540), top: 1200 + (sy - 960), width: 2 * r, height: 2 * r, marginLeft: -r, marginTop: -r, borderRadius: "50%", background: RUBI }} />;
 };
-const s6: Shot = { a: 4107 / 30, b: B, fade: 0.2, focus: DBB,
+const s6: Shot = { a: 4107 / 30, b: B, fade: 0.05, focus: DBB,
   layers: [...hagiaBase(),
     naTela(camH6, DBB - 0.3, 1500, 2400, <div style={{ width: 1500, height: 2400, position: "relative", overflow: "hidden" }}><Tinta /></div>, () => ({ sx: 540, sy: 960 }), { from: 136.95 }),
     naTela(camH6, DBB - 0.3, 1500, 2400, <div style={{ width: 1500, height: 2400, background: RUBI }} />, () => ({ sx: 540, sy: 960 }), { from: 137.43 })],

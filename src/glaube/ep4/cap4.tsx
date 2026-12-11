@@ -70,9 +70,9 @@ const Credo: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 };
 // metade da página rachada: side −1 = WESTEN (com a palavra), +1 = OSTEN (com o vão)
 const Halbe: React.FC<{ w: number; h: number; side: -1 | 1 }> = ({ w, h, side }) => {
-  const t = useNow(), fs = h * 0.085;
-  const on = backOut(lin(t, side < 0 ? 82.79 : 85.07, side < 0 ? 83.02 : 85.3), 2);
-  const pulso = side > 0 && t > 85.78 ? 0.55 + 0.45 * Math.abs(Math.sin((t - 85.78) * 9)) : 1;
+  const t = useNow(), fs = h * 0.095;
+  const on = backOut(lin(t, side < 0 ? 82.79 : 84.95, side < 0 ? 83.02 : 85.18), 2);
+  const pulso = side > 0 && t > 85.78 ? 0.75 + 0.25 * Math.abs(Math.sin((t - 85.78) * 9)) : 1;
   const E = [0, 10, 22, 36, 50, 64, 78, 90, 100], X = [100, 95, 100, 94, 99, 93, 100, 95, 98];
   const pts = E.map((y, i) => `${side < 0 ? X[i] : 100 - X[i]}% ${y}%`).join(", ");
   const clip = side < 0 ? `polygon(0 0, ${pts}, 0 100%)` : `polygon(100% 0, ${pts}, 100% 100%)`;
@@ -80,7 +80,7 @@ const Halbe: React.FC<{ w: number; h: number; side: -1 | 1 }> = ({ w, h, side })
     <div style={{ width: w, height: h, clipPath: clip }}>
       <div style={{ width: w, height: h, background: FOLHA, border: `${h * 0.014}px solid ${TINTA}`, boxSizing: "border-box", display: "flex", flexDirection: "column",
         alignItems: "center", justifyContent: "center", fontFamily: FRAKTUR, color: TINTA, fontSize: fs, lineHeight: 1.45, textAlign: "center" }}>
-        <div style={{ fontFamily: "Anton", color: RUBI, fontSize: h * 0.115, marginBottom: h * 0.05, transform: `scale(${on})` }}>{side < 0 ? "WESTEN" : "OSTEN"}</div>
+        <div style={{ fontFamily: "Anton", color: RUBI, fontSize: h * 0.13, marginBottom: h * 0.05, transform: `scale(${on})` }}>{side < 0 ? "WESTEN" : "OSTEN"}</div>
         <div>qui ex Patre</div>
         {side < 0 ? <div style={{ color: RUBI, fontSize: fs * 1.25 }}>Filioque</div>
           : <div style={{ width: "4.6em", height: "0.9em", borderBottom: `${fs * 0.1}px dashed ${RUBI}`, opacity: pulso }} />}
@@ -117,7 +117,9 @@ const cartoesA = lente(camA, 12, <Cartao txt="1. SPUR" x={0} y={-880} from={78.3
 const paginaA = (): Layer[] => [
   parede, cartoesA,
   H((w, h) => <Credo w={w} h={h} />, 0, px(PY, 10), 10, PWD, PHD, { to: 82.62 }),
-  boneco("konrad", px(230, KONRAD_D), px(930, KONRAD_D), KONRAD_D, px(700, KONRAD_D), konradRig, { sharp: true, from: 79.3, to: 85.7 }),
+  boneco("konrad", px(230, KONRAD_D), px(930, KONRAD_D), KONRAD_D, px(700, KONRAD_D), konradRig, { sharp: true, from: 79.3, to: 82.6 }),
+  // WESTEN: a câmera vai para a esquerda e o Konrad sairia cortado; volta inteiro quando a câmera vai para OSTEN
+  boneco("konrad", px(230, KONRAD_D), px(930, KONRAD_D), KONRAD_D, px(700, KONRAD_D), konradRig, { sharp: true, from: 84.9, to: 85.7 }),
 ];
 const s1: Shot = { a: fr(Q[3]), b: 80.9, fade: 0, focus: 12, hits: [80.45], cam: camA, layers: paginaA() };
 // s2 começa 3 % mais perto: é o resíduo do impacto de s1 (o motor deixa a imagem 3 % maior até o fim do plano)
@@ -150,13 +152,13 @@ const gesandter = (i: number): Layer => {
     [0, { expr: i === 1 ? "nachdenklich" : "neutral", olhar: [12, -4] }], ...andar(t0, 2.0, 0.3),
     [89.15, { expr: "wissend" }], [91.57, { expr: "schock", olhar: [8, -14] }],
   ]);
-  return boneco("gesandter", base[0], base[1], GD, px(hs, GD), rig, { schild: i === 0, sharp: true, caminho: vem(t0, 2.0, g(x0, fy), base) });
+  return boneco("gesandter", base[0], base[1], GD, px(hs, GD), rig, { schild: i === 0, sharp: true, caminho: (t) => ({ ...vem(t0, 2.0, g(x0, fy), base)(t), o: 1 - lin(t, 94.85, 95.1) }) });
 };
 const PAT = (): Layer => {
   const a = g(650, 1165), b = g(715, 1175);
   const rig = pose([[0, { expr: "neutral", olhar: [-14, -4], vira: true }], [89.15, { expr: "ehrfuerchtig" }], [91.57, { expr: "schock", olhar: [-8, -16], cab: 6, bd1: -35, be1: 35, bd2: -40, be2: 40 }, 0.15],
     [92.6, { expr: "wuetend", olhar: [-14, -4], cab: 0, bd1: -6, be1: 6, bd2: -4, be2: 4 }]]);
-  return boneco("patriarch", a[0], a[1], GD, px(480, GD), rig, { sharp: true, caminho: vem(91.57, 0.35, a, b) });
+  return boneco("patriarch", a[0], a[1], GD, px(480, GD), rig, { sharp: true, caminho: (t) => ({ ...vem(91.57, 0.35, a, b)(t), o: 1 - lin(t, 94.85, 95.1) }) });
 };
 const BB: V2 = Wp(538, 971, AD);                               // centro do Bannbrief no tampo do altar (o capítulo 5 volta aqui)
 const bbMv = (t: number): Mv => {
@@ -192,12 +194,20 @@ const Rach: React.FC<{ w: number; h: number; p0: number; p1: number }> = ({ w, h
     </svg>
   );
 };
-const PL = (txt: string, x: number, from: number, bg?: string) => T(txt, ...Wp(x, 1345, 5.9), 5.9, 60, from, bg ? { ...PLACA, background: bg, color: FACE } : PLACA);
+const PlacaL: React.FC<{ txt: string; x: number; y: number; from: number; bg?: string }> = ({ txt, x, y, from, bg }) => {
+  const t = useNow();
+  if (t < from || t > 95.12) return null;
+  const p = 0.6 + 0.4 * backOut((t - from) / 0.22, 2);
+  return <div style={{ position: "absolute", left: LW / 2 + x, top: LH / 2 + y, transform: `translate(-50%, -50%) scale(${p})`, whiteSpace: "nowrap" }}>
+    <div style={{ ...PLACA, fontSize: 66, ...(bg ? { background: bg, color: FACE } : {}) }}>{txt}</div></div>;
+};
+// as duas placas ficam na área útil (y 1350 na tela), presas à lente, uma de cada lado da rachadura
+const placasH = lente(camH4, 5.5, <><PlacaL txt="ORTHODOX" x={265} y={470} from={94.12} /><PlacaL txt="KATHOLISCH" x={-265} y={470} from={94.95} bg={RUBI} /></>, { to: 95.12 });
 const s4: Shot = { a: fr(2763), b: fr(2874), fade: 0, focus: 12, atmos: { poeira: 12, seed: 32, raios: { x: 0.55, ang: -12, forca: 0.35 } }, cam: camH4, layers: [
   ...hagiaBase(),
   H((w, h) => <Rach w={w} h={h} p0={0} p1={0.4} />, ...Wp(538, 1237, 14.49), 14.49, px(110, 14.49), px(156, 14.49)),
   H((w, h) => <Rach w={w} h={h} p0={0.4} p1={1} />, ...Wp(538, 1402, 5.99), 5.99, px(150, 5.99), px(367, 5.99)),
-  PL("ORTHODOX", 650, 94.12), PL("KATHOLISCH", 420, 94.95, RUBI),
+  placasH,
   H((w, h) => <div style={{ width: w, height: h, background: TINTA }} />, SEAL[0], SEAL[1], 29.92, px(86, 29.92), px(118, 29.92), { from: 94.95 }),
   portal("wittenberg", SEAL[0], SEAL[1], 29.9, 100, { from: 94.95, mv: (t): Mv => ({ s: 0.5 + 0.5 * backOut((t - 94.95) / 0.22, 2) }) }),
 ] };
@@ -223,7 +233,7 @@ const Moeda: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 };
 const Zettel: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow(), p = backOut(lin(t, 97.72, 97.95), 2);
-  return <div style={{ width: w, height: h, transform: `scale(${0.4 + 0.6 * p}) rotate(${-6 + 3 * Math.sin(t * 3)}deg)` }}>
+  return <div style={{ width: w, height: h, opacity: 1 - lin(t, 100.25, 100.55), transform: `scale(${0.4 + 0.6 * p}) rotate(${-6 + 3 * Math.sin(t * 3)}deg)` }}>
     <div style={{ ...{ fontFamily: "Anton", background: FOLHA, color: TINTA, border: `6px solid ${TINTA}`, boxShadow: "0 8px 0 rgba(0,0,0,.4)" }, width: "100%", height: "100%", boxSizing: "border-box",
       display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontSize: h * 0.2 }}>
       <div>ABLASSBRIEF</div><div style={{ width: "70%", height: h * 0.05, background: "rgba(17,17,17,.5)", marginTop: h * 0.07 }} />
@@ -296,14 +306,31 @@ const SombraPe: React.FC = () => {
   return <div style={{ position: "absolute", left: 0, top: 0, width: LW, height: LH, opacity: o,
     background: "linear-gradient(to bottom, rgba(10,6,2,0) 68%, rgba(10,6,2,.6) 76%, rgba(10,6,2,.95) 86%)" }} />;
 };
-const sombraPe = lente(camW, 12.9, <SombraPe />, { from: 96.2 });   // d > z em todo o plano (a câmera chega a z = 8,86)
+// primeiro plano: o povo de costas (cabeças e ombros TINTA com filete claro, fora de foco, balançando), só em y ≥ 1500 da tela
+const POVO: [number, number, number, number, number][] = [[80, 1535, 62, 250, 0], [250, 1600, 70, 300, 1.3], [430, 1510, 66, 270, 2.1], [650, 1590, 74, 310, 0.7], [830, 1520, 64, 260, 2.9], [1000, 1585, 72, 300, 1.9]];
+const Povo: React.FC = () => {
+  const t = useNow(), baixa = 140 * (lin(t, 104.65, 104.95) - lin(t, 106.5, 106.8)), o = lin(t, 96.4, 96.7);
+  return <div style={{ position: "absolute", inset: 0, opacity: o, filter: "blur(2.5px)" }}>
+    {POVO.map(([x, y, r, sw, ph], i) => (
+      <div key={i} style={{ position: "absolute", left: x + 110 - sw / 2, top: y + 140 + baixa, width: sw, height: 700, transformOrigin: "50% 100%",
+        transform: `translateX(${Math.sin(t * 1.1 + ph) * 9}px) rotate(${Math.sin(t * 0.8 + ph) * 1.4}deg)` }}>
+        <div style={{ position: "absolute", left: 0, top: r * 1.85, width: sw, height: 700 - r * 1.85, background: TINTA, borderRadius: `${r * 1.1}px ${r * 1.1}px 0 0`,
+          boxShadow: "inset 0 4px 0 rgba(243,230,196,.38)" }} />
+        <svg width={sw} height={r * 2} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+          <circle cx={sw / 2} cy={r} r={r} fill={TINTA} />
+          {i % 3 === 1 ? <path d={`M${sw / 2 - r * 1.1} ${r * 0.55} Q${sw / 2} ${-r * 0.5} ${sw / 2 + r * 1.1} ${r * 0.55} Z`} fill={TINTA} /> : null}
+          <path d={`M${sw / 2 - r * 0.92} ${r * 0.62} A ${r} ${r} 0 0 1 ${sw / 2 + r * 0.92} ${r * 0.62}`} fill="none" stroke={FACE} strokeOpacity={0.4} strokeWidth={4} /></svg>
+      </div>))}
+  </div>;
+};
+const sombraPe = lente(camW, 12.9, <><SombraPe /><Povo /></>, { from: 96.2 });   // d > z em todo o plano (a câmera chega a z = 8,86)
 const folhaFinal = lente(camW, 4, <FolhaCruza />, { from: 107.08 });
 const hamAt = (t: number): Mv => { const h = handAt(lutherRig, t, LUX, LUY, LUH, true); return { dx: (h[0] - H0[0]) * PX, dy: (h[1] - H0[1]) * PX }; };
 const s5: Shot = { a: fr(2874), b: fr(Q[4]), fade: 0, focus: 12, hits: [106.99], atmos: { poeira: 10, seed: 51, raios: { x: 0.3, ang: -20, forca: 0.3 } }, cam: camW, layers: [
   ...nitido(BGP("wittenberg")).map((l) => (l.d < 7 ? { ...l, to: 96.5 } : l)), cartoesW,
-  boneco("ablassprediger", PRX, PRY, D3, px(380, D3), preg, { sharp: true, from: 95.95 }),
+  boneco("ablassprediger", PRX, PRY, D3, px(380, D3), preg, { sharp: true, from: 95.95, to: 100.6, caminho: (t) => ({ o: 1 - lin(t, 100.25, 100.55) }) }),
   H((w, h) => <Moeda w={w} h={h} />, ...wc(585, 700, D1), D1, px(64, D1), px(64, D1), { from: 98.45, to: 99.12 }),
-  H((w, h) => <Zettel w={w} h={h} />, ...wc(615, 1040, D3 - 0.03), D3 - 0.03, px(230, D3), px(145, D3), { from: 97.72 }),
+  H((w, h) => <Zettel w={w} h={h} />, ...wc(615, 1040, D3 - 0.03), D3 - 0.03, px(230, D3), px(145, D3), { from: 97.72, to: 100.6 }),
   H((w, h) => <Faixa w={w} h={h} />, ...wc(640, 901, D3 - 0.03), D3 - 0.03, px(400, D3), px(60, D3), { from: 99.3, to: 100.8 }),
   H((w, h) => <Chama w={w} h={h} />, ...wc(503, 898, D3 - 0.04), D3 - 0.04, px(96, D3), px(150, D3), { from: 99.77, to: 100.8 }),
   boneco("luther", lu[0], lu[1], D3, px(LUH, D3), lutherRig, { sharp: true, from: 100.9, to: 104.6, caminho: vem(104.12, 0.45, lu, wc(560, LUY, D3)) }),

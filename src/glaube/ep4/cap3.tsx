@@ -119,11 +119,11 @@ const DKU = [30, 24, 16, 10.4, 7.5];                 // fatias da kueche (profun
 const DT = 10.38;                                    // plano da mesa (p3 = 10,4)
 const P = (px: number, py: number, d = DT) => Wp(px, py, d);
 const MESA_Y = 690;                                  // pé das pilhas e dos papéis: o tampo da mesa na pintura
-const PILE = [{ x: 420, n: 19, t0: 59.2, t1: 59.93, nome: "KATHOLISCH", tn: 59.93, tk: 60.7, gota: 65.2, mao: 66.59 },
+const PILE = [{ x: 415, n: 19, t0: 59.2, t1: 59.93, nome: "KATHOLISCH", tn: 59.93, tk: 60.7, gota: 65.2, mao: 66.59 },
   { x: 585, n: 17, t0: 61.15, t1: 61.71, nome: "EVANGELISCH", tn: 61.71, tk: 62.45, gota: 65.35, mao: 66.74 },
-  { x: 750, n: 2, t0: 63.23, t1: 63.77, nome: "ORTHODOX", tn: 63.77, tk: 64.45, gota: 65.5, mao: 66.89 }] as const;
-const PW = 130, PHT = 4;                                // largura da pilha (px de pintura); linhas
-const PTELA = (n: number) => ({ w: PW * 1.5625, h: PW * 1.5625 * (Math.ceil(n / 5) / 5 + 0.34) });
+  { x: 755, n: 2, t0: 63.23, t1: 63.77, nome: "ORTHODOX", tn: 63.77, tk: 64.45, gota: 65.5, mao: 66.89 }] as const;
+const PW = 150, PHT = 190;                          // pilha: largura e altura em px de pintura (3 colunas, bonecos em multidão)
+const PTELA = (_n: number) => ({ w: PW * 1.5625, h: PHT * 1.5625 });
 const Mini: React.FC<{ s: number; r: number }> = ({ s, r }) => (
   <svg viewBox="0 0 20 32" width={s} height={s * 1.6} style={{ transform: `rotate(${r}deg)`, overflow: "visible", display: "block" }}>
     <circle cx={10} cy={7} r={5.6} fill={FACE} stroke={TINTA} strokeWidth={1.8} />
@@ -132,13 +132,13 @@ const Mini: React.FC<{ s: number; r: number }> = ({ s, r }) => (
   </svg>
 );
 const Pilha: React.FC<{ w: number; h: number; n: number; t0: number; t1: number; fim: number }> = ({ w, h, n, t0, t1, fim }) => {
-  const t = useNow(), p = outC(lin(t, t0, t1)), mostra = Math.ceil(n * p), cell = w / 5, saida = 1 - lin(t, fim, fim + 0.25);
+  const t = useNow(), p = outC(lin(t, t0, t1)), mostra = Math.ceil(n * p), fw = w / 3, fh = fw * 1.6, step = (h - fh) / 6, saida = 1 - lin(t, fim, fim + 0.25);
   return (
     <div style={{ position: "relative", width: w, height: h, opacity: saida }}>
       {Array.from({ length: Math.min(n, mostra) }, (_, i) => {
-        const col = i % 5, row = Math.floor(i / 5), r = (((Math.sin(i * 91.7) * 1e3) % 1 + 1) % 1 - 0.5) * 16;
+        const col = i % 3, row = Math.floor(i / 3), na = Math.min(3, n - row * 3), r = (((Math.sin(i * 91.7) * 1e3) % 1 + 1) % 1 - 0.5) * 12;
         const pop = 0.6 + 0.4 * backOut(((t - (t0 + (i / Math.max(1, n)) * (t1 - t0))) / 0.18), 2);
-        return <div key={i} style={{ position: "absolute", left: col * cell + cell * 0.1, bottom: row * cell * 0.86, transform: `scale(${Math.min(1, pop)})`, transformOrigin: "50% 100%" }}><Mini s={cell * 0.8} r={r} /></div>;
+        return <div key={i} style={{ position: "absolute", left: col * fw + ((3 - na) * fw) / 2 + fw * 0.03, bottom: row * step, zIndex: 20 - row, transform: `scale(${Math.min(1, pop)})`, transformOrigin: "50% 100%" }}><Mini s={fw * 0.94} r={r} /></div>;
       })}
     </div>
   );
@@ -174,7 +174,7 @@ const PapiroAnim: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow();
   return (
     <div style={{ width: w, height: h, transform: `scaleX(${0.15 + 0.85 * outC(lin(t, 68.62, 69.0))})` }}>
-      <Papyrus w={w} h={h}><div style={{ fontSize: h * 0.2, lineHeight: 1.15, textAlign: "center" }}>Ist Christus nun zertrennt?<div style={{ fontFamily: "Anton", fontSize: h * 0.1, color: RUBI, marginTop: h * 0.05 }}>1. KORINTHER 1,13</div></div></Papyrus>
+      <Papyrus w={w} h={h}><div style={{ fontSize: h * 0.2, lineHeight: 1.15, textAlign: "center" }}>Ist Christus nun zertrennt?<div style={{ fontFamily: "Anton", fontSize: h * 0.165, color: RUBI, marginTop: h * 0.03 }}>1. KORINTHER 1,13</div></div></Papyrus>
     </div>
   );
 };
@@ -214,8 +214,8 @@ const Iris: React.FC<{ w: number; h: number; t0: number; t1: number }> = ({ w, h
   );
 };
 const fadeOut = (t0: number, t1: number) => (t: number) => ({ o: 1 - lin(t, t0, t1) });
-const CAM_PILHA = (i: number): V2 => [P(i === 2 ? 650 : PILE[i].x, 700)[0], P(0, 700)[1]];
-const WIDE = P(540, 700), ZW = zz(1.08, DT);
+const CAM_PILHA = (i: number): V2 => [P(i === 2 ? 640 : PILE[i].x, 700)[0], P(0, 700)[1]];
+const WIDE = P(567, 700), ZW = zz(1.08, DT);
 const TIDE = zz(1.3, DT), PAPC = P(545, 705);
 const s2: Shot = { a: B1(), b: A3, fade: 0, atmos: { poeira: 10, seed: 3 }, focus: DT,
   layers: [
@@ -225,10 +225,10 @@ const s2: Shot = { a: B1(), b: A3, fade: 0, atmos: { poeira: 10, seed: 3 }, focu
       const wy = P(0, base - (h / 1.5625) / 2)[1];
       return [
         H((ww, hh) => <Pilha w={ww} h={hh} n={p.n} t0={p.t0} t1={p.t1} fim={68.1} />, cx, wy, d, s2w(w, d), s2w(h, d), { from: p.t0 - 0.05, to: 68.5 }),
-        H((ww, hh) => <Zahl w={ww} h={hh} n={p.n} t0={p.t0} t1={p.t1} fim={68.1} />, cx, P(0, 458)[1], d, upx(176), upx(44), { from: p.t0, to: 68.4 }),
-        T(p.nome, cx, P(0, 415)[1], d, 38, p.tn, { ...CARTAO, fontSize: 38 }, 0, 68.1),
-        H((ww, hh) => <Gota w={ww} h={hh} t0={p.gota} fim={p.mao - 0.1} />, cx, P(0, 505)[1], d, upx(46), upx(60), { from: p.gota - 0.02, to: p.mao + 0.05 }),
-        H((ww, hh) => <Haende w={ww} h={hh} t0={p.mao} fim={68.1} />, cx, P(0, 505)[1], d, upx(46), upx(60), { from: p.mao - 0.02, to: 68.4 }),
+        H((ww, hh) => <Zahl w={ww} h={hh} n={p.n} t0={p.t0} t1={p.t1} fim={68.1} />, cx, P(0, 418)[1], d, upx(150), upx(44), { from: p.t0, to: 68.4 }),
+        T(p.nome, cx, P(0, 372)[1], d, 32, p.tn, { ...CARTAO, fontSize: 32 }, 0, 68.1),
+        H((ww, hh) => <Gota w={ww} h={hh} t0={p.gota} fim={p.mao - 0.1} />, cx, P(0, 462)[1], d, upx(46), upx(60), { from: p.gota - 0.02, to: p.mao + 0.05 }),
+        H((ww, hh) => <Haende w={ww} h={hh} t0={p.mao} fim={68.1} />, cx, P(0, 462)[1], d, upx(46), upx(60), { from: p.mao - 0.02, to: 68.4 }),
       ];
     }),
     boneco("konrad", KX2, KY2, KD2, KH2, kon2, { sharp: true, mv: (t) => (t > 73.3 ? { o: 1 - lin(t, 73.3, 73.6) } : {}) }),
@@ -242,7 +242,7 @@ const s2: Shot = { a: B1(), b: A3, fade: 0, atmos: { poeira: 10, seed: 3 }, focu
     K(59.3, CAM_PILHA(0), zz(1.25, DT), 0, "o"), K(60.95, CAM_PILHA(0), zz(1.26, DT), 0, "l"),
     K(61.3, CAM_PILHA(1), zz(1.25, DT), 0, "o"), K(63.0, CAM_PILHA(1), zz(1.26, DT), 0, "l"),
     K(63.3, CAM_PILHA(2), zz(1.25, DT), 0, "o"), K(64.5, CAM_PILHA(2), zz(1.26, DT), 0, "l"),
-    K(64.95, [WIDE[0] + 18, P(0, 700)[1]], zz(1.3, DT), 0, "o"), K(68.2, [WIDE[0] + 18, P(0, 700)[1]], zz(1.32, DT), 0, "l"),
+    K(64.95, [P(585, 700)[0], P(0, 700)[1]], zz(1.3, DT), 0, "o"), K(68.2, [P(585, 700)[0], P(0, 700)[1]], zz(1.32, DT), 0, "l"),
     K(68.55, PAPC, TIDE, 0, "o"), K(72.0, [PAPC[0] + 6, PAPC[1]], zz(1.3, DT), 0, "l"), K(72.7, [PAPC[0] + 4, PAPC[1]], zz(1.3, DT), 0, "l"), K(73.37, [PAPC[0], PAPC[1]], zz(1.3, DT), 0, "l"),
     ...mergulho(73.38, CUT2, [PAPC[0], PAPC[1]], zz(1.3, DT), LAMPE, IRD, IRH)],
 };
@@ -259,8 +259,8 @@ const Carta: React.FC<{ w: number; h: number; n: string; t0: number }> = ({ w, h
   const t = useNow(), p = lin(t, t0, t0 + 0.26), sx = Math.abs(Math.cos(p * Math.PI)), frente = p >= 0.5;
   return (
     <div style={{ width: w, height: h, transform: `scaleX(${Math.max(0.02, sx)})`, background: FOLHA, border: `${h * 0.05}px solid ${TINTA}`, boxSizing: "border-box",
-      boxShadow: `0 ${h * 0.05}px 0 rgba(0,0,0,.4)`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Anton", fontSize: h * 0.62, color: frente ? TINTA : "transparent" }}>
-      {frente ? n : ""}
+      boxShadow: `0 ${h * 0.05}px 0 rgba(0,0,0,.4)`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Anton", fontSize: h * 0.62, color: frente ? TINTA : "rgba(17,17,17,.35)" }}>
+      {frente ? n : "?"}
       {p > 0.98 ? <div style={{ position: "absolute", inset: 0, boxShadow: `0 0 ${h * 0.25}px ${h * 0.05}px rgba(247,201,72,${0.8 * (1 - lin(t, t0 + 0.26, t0 + 0.7))})` }} /> : null}
     </div>
   );
@@ -288,7 +288,7 @@ const Quadro: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 };
 const cartaH = (c: typeof CARD1, n: string, t0: number, extra: Partial<Layer> = {}): Layer =>
   H((w, h) => <Carta w={w} h={h} n={n} t0={t0} />, Wp(c.x, c.y, DB - 0.05)[0], Wp(c.x, c.y, DB - 0.05)[1], DB - 0.05, s2w(c.w * PX, DB - 0.05), s2w(c.h * PX, DB - 0.05), extra);
-const KD3 = 15, KH3 = s2w(540 * PX, KD3), [KX3, KY3] = Wp(655, 990, KD3);
+const KD3 = 15, KH3 = s2w(470 * PX, KD3), [KX3, KY3] = Wp(520, 990, KD3);
 const kon3 = pose([
   [A3, { expr: "nachdenklich", olhar: [-16, -8], cab: -6, boca: "fala" }],
   [73.9, { expr: "wissend", olhar: [-18, -10], bd1: -40, bd2: -50 }],                          // «Wenn alle drei fast dasselbe bekennen»
@@ -305,7 +305,7 @@ const s3: Shot = { a: A3, b: B, fade: 0, atmos: { poeira: 10, seed: 41 }, focus:
     cartaH(CARD2, "2", 77.12, { from: 77.1 }),
     cartaH(CARD3, "3", 77.29, { from: 77.27 }),
     // o cartão que o Konrad ergue voa até o quadro em «Kirchen»
-    H((w, h) => <div style={{ width: w, height: h, background: FOLHA, border: `5px solid ${TINTA}`, boxSizing: "border-box", boxShadow: "0 6px 0 rgba(0,0,0,.4)" }} />,
+    H((w, h) => <div style={{ width: w, height: h, background: FOLHA, border: `5px solid ${TINTA}`, boxSizing: "border-box", boxShadow: "0 6px 0 rgba(0,0,0,.4)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "Anton", color: TINTA, fontSize: h * 0.34, lineHeight: 1 }}>3 KIRCHEN = ?<div style={{ fontSize: h * 0.21, color: RUBI, marginTop: h * 0.06 }}>EINE SPUR</div></div>,
       Wp(MID.x, MID.y, DB - 0.2)[0], Wp(MID.x, MID.y, DB - 0.2)[1], DB - 0.2, s2w(MID.w * PX, DB - 0.2), s2w(MID.h * PX, DB - 0.2),
       { from: 75.7, to: 76.12, mv: (t) => { const e = outC(lin(t, 75.7, 76.1)); return { dx: (1 - e) * 360, dy: (1 - e) * 340, rot: -16 * (1 - e), s: 0.45 + 0.55 * e }; } }),
     cartaH(CARD1, "1", 77.0, { from: 76.95 }),

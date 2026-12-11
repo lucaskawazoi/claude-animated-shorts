@@ -59,12 +59,19 @@ const alvo = (ppx: number, ppy: number, d: number, z: number, sy: number, sx = 5
 };
 const zFront = 0.6, zMid = 2.4;                         // z de pouso: fileira da frente (corpo ≈ 570 px) e do meio (≈ 450 px)
 
-type Grupo = { nome: string; txt: string; bg: string; fg: string; fila: "f" | "m"; lx: number; fx: number; raise: number; lado: "e" | "d"; t0: [number, number]; fig: [string, string] };
+type Grupo = { sgn: number; nome: string; txt: string; bg: string; fg: string; fila: "f" | "m"; lx: number; fx: number; raise: number; lado: "e" | "d"; t0: [number, number]; fig: [string, string] };
+const WCX = 35, WCY = -10, WZ = 0.1;                         // câmera do plano aberto
+const sW = (d: number) => 10 / (d - WZ);
+// onde ficam o líder e o seguidor para a haste cair no ponto X (px de tela) do plano aberto; sgn = lado da haste no líder
+const pos = (fila: "f" | "m", X: number, sgn: number, fdx: number): [number, number] => {
+  const d = fila === "f" ? dF : dM, u = (fila === "f" ? HWF : HWM) / 627, xw = WCX + (X - 540) / sW(d) - sgn * 70 * u, l = 512 + xw / ((1.5625 * d) / 10);
+  return [l, l + fdx];
+};
 const GRUPOS: Grupo[] = [
-  { nome: "paulus", txt: "PAULUS", bg: RUBI, fg: FACE, fila: "f", lx: 340, fx: 395, raise: 28.37, lado: "e", t0: [24.25, 24.6], fig: ["korinther", "korintherin"] },
-  { nome: "apollos", txt: "APOLLOS", bg: AMBAR, fg: TINTA, fila: "m", lx: 480, fx: 540, raise: 30.28, lado: "e", t0: [24.0, 24.5], fig: ["korinther", "korinther"] },
-  { nome: "kephas", txt: "KEPHAS", bg: FACE, fg: TINTA, fila: "m", lx: 598, fx: 655, raise: 32.06, lado: "d", t0: [24.3, 24.8], fig: ["korinther", "korintherin"] },
-  { nome: "christus", txt: "CHRISTUS", bg: TINTA, fg: AMBAR, fila: "f", lx: 765, fx: 815, raise: 34.08, lado: "d", t0: [24.2, 24.9], fig: ["korintherin", "korinther"] },
+  { nome: "paulus", txt: "PAULUS", bg: RUBI, fg: FACE, fila: "f", sgn: -1, lx: pos("f", 170, -1, 55)[0], fx: pos("f", 170, -1, 55)[1], raise: 28.37, lado: "e", t0: [24.25, 24.6], fig: ["korinther", "korintherin"] },
+  { nome: "apollos", txt: "APOLLOS", bg: AMBAR, fg: TINTA, fila: "m", sgn: 1, lx: pos("m", 408, 1, 60)[0], fx: pos("m", 408, 1, 60)[1], raise: 30.28, lado: "e", t0: [24.0, 24.5], fig: ["korinther", "korinther"] },
+  { nome: "kephas", txt: "KEPHAS", bg: FACE, fg: TINTA, fila: "m", sgn: 1, lx: pos("m", 672, 1, 60)[0], fx: pos("m", 672, 1, 60)[1], raise: 32.06, lado: "d", t0: [24.3, 24.8], fig: ["korinther", "korintherin"] },
+  { nome: "christus", txt: "CHRISTUS", bg: TINTA, fg: AMBAR, fila: "f", sgn: 1, lx: pos("f", 925, 1, -60)[0], fx: pos("f", 925, 1, -60)[1], raise: 34.08, lado: "d", t0: [24.2, 24.9], fig: ["korintherin", "korinther"] },
 ];
 const dFila = (g: Grupo) => (g.fila === "f" ? dF : dM);
 const pyFila = (g: Grupo) => (g.fila === "f" ? PYF : PYM);
@@ -87,8 +94,8 @@ const gente = (g: Grupo, i: 0 | 1): Layer => {
 };
 
 // estandarte (gonfalão): a haste atrás da mão, o pano com a palavra; sobe na palavra
-const Flag: React.FC<{ w: number; h: number; txt: string; bg: string; fg: string }> = ({ w, h, txt, bg, fg }) => {
-  const cw = w * 0.94, ch = h * 0.19, x0 = (w - cw) / 2, y0 = h * 0.05, fs = Math.min(ch * 0.52, (cw * 0.84) / (txt.length * 0.42));
+const Flag: React.FC<{ w: number; h: number; txt: string; bg: string; fg: string; chF: number; y0F: number }> = ({ w, h, txt, bg, fg, chF, y0F }) => {
+  const cw = w * 0.94, ch = h * chF, x0 = (w - cw) / 2, y0 = h * y0F, fs = Math.min(ch * 0.52, (cw * 0.84) / (txt.length * 0.42));
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ overflow: "visible" }}>
       <rect x={w / 2 - h * 0.011} y={0} width={h * 0.022} height={h} fill={TINTA} />
@@ -98,14 +105,21 @@ const Flag: React.FC<{ w: number; h: number; txt: string; bg: string; fg: string
     </svg>
   );
 };
+// os quatro panos têm o mesmo tamanho de tela no plano aberto (210 × 100 px, topo em y 749) e descem de cima, de trás do rolo
+const BX_CW = 210, BX_CH = 100, YTOP = 735;
+const medidas = (g: Grupo) => {
+  const dd = dFila(g), s = sW(dd), hw = hwFila(g), u = hw / 627, [xw, yF] = Wp(g.lx, pyFila(g), dd);
+  const feetW = 960 + (yF - WCY) * s, hB = (feetW - YTOP) / s;
+  return { dd, s, xp: xw + g.sgn * 70 * u, yF, feetW, hB };
+};
 const estandarte = (g: Grupo): Layer => {
-  const d = dFila(g) - 0.01, hw = hwFila(g), u = hw / 627, [xw, yF] = Wp(g.lx, pyFila(g), dFila(g));
-  return H((w, h) => <Flag w={w} h={h} txt={g.txt} bg={g.bg} fg={g.fg} />, xw + 70 * u, yF - 0.925 * hw, d, 0.40 * hw, 1.85 * hw,
-    { from: g.raise, mv: (t) => ({ dy: ((1 - backOut(lin(t, g.raise, g.raise + 0.32), 1.7)) * 0.75 * hw * F) / d, o: clamp((t - g.raise) / 0.07) }) });
+  const { dd, s, xp, yF, hB } = medidas(g), d = dd - 0.01;
+  return H((w, h) => <Flag w={w} h={h} txt={g.txt} bg={g.bg} fg={g.fg} chF={BX_CH / s / hB} y0F={14 / s / hB} />, xp, yF - hB / 2, d, BX_CW / s / 0.94, hB,
+    { from: g.raise - 0.02, mv: (t) => ({ dy: (-(1 - outC(lin(t, g.raise, g.raise + 0.4))) * 0.95 * hB * F) / d }) });
 };
 const etiqueta = (g: Grupo, txt: string, from: number): Layer => {
-  const d = dFila(g) - 0.02, hw = hwFila(g), u = hw / 627, [xw, yF] = Wp(g.lx, pyFila(g), dFila(g));
-  return T(txt, xw + 70 * u, yF - 2.02 * hw, d, 70, from, { ...PLACA, background: AMBAR, padding: "8px 24px", borderWidth: 7, boxShadow: "0 8px 0 rgba(0,0,0,.35)" });
+  const { dd, s, xp, yF, feetW } = medidas(g);
+  return T(txt, xp, yF - (feetW - 672) / s, dd - 0.02, 58, from, { ...PLACA, background: AMBAR, padding: "8px 22px", borderWidth: 7, boxShadow: "0 8px 0 rgba(0,0,0,.35)" });
 };
 
 // o arauto: entra andando pela direita, para no meio, ergue o rolo e sai
@@ -153,25 +167,35 @@ const Rolo: React.FC<{ t: number }> = ({ t }) => {
     </div>
   );
 };
+const Brief: React.FC<{ t: number }> = ({ t }) => {
+  const q = backOut(lin(t, 22.1, 22.32), 2), sai = lin(t, 26.0, 26.15);
+  return (
+    <div style={{ transform: `scale(${0.6 + 0.4 * q})`, opacity: q > 0 ? 1 - sai : 0, textAlign: "center" }}>
+      <div style={{ ...PLACA, background: AMBAR, fontSize: 54, whiteSpace: "nowrap" }}>BRIEF VON PAULUS</div>
+      <div style={{ width: 0, height: 0, margin: "0 auto", borderLeft: "26px solid transparent", borderRight: "26px solid transparent", borderTop: `34px solid ${TINTA}` }} />
+    </div>
+  );
+};
 const Cartao: React.FC<{ t: number }> = ({ t }) => {
   const q = backOut(lin(t, 22.88, 23.1), 2), sai = lin(t, 26.0, 26.15);
   return <div style={{ ...CARTAO, fontSize: 54, whiteSpace: "nowrap", transform: `scale(${0.6 + 0.4 * q})`, opacity: q > 0 ? 1 - sai : 0 }}>KORINTH · UM 55 N. CHR.</div>;
 };
 
 // câmera
-const aH1 = alvo(500, 1335, dF, 1.3, 1800), aH2 = alvo(500, 1335, dF, 1.5, 1780);
-const aP = alvo(367, PYF, dF, zFront, 1760), aA = alvo(510, PYM, dM, zMid, 1640), aK = alvo(655, PYM, dM, zMid, 1640), aC = alvo(700, PYF, dF, zFront, 1760);
+const aH1 = alvo(500, 1335, dF, 1.3, 1850), aH2 = alvo(500, 1335, dF, 1.5, 1880);
+const mid = (g: Grupo) => (g.lx + g.fx) / 2;
+const aP = alvo(mid(GRUPOS[0]), PYF, dF, zFront, 1850), aA = alvo(mid(GRUPOS[1]), PYM, dM, zMid, 1730), aK = alvo(mid(GRUPOS[2]), PYM, dM, zMid, 1730), aC = alvo(Math.min(mid(GRUPOS[3]), 700), PYF, dF, zFront, 1850);
 const cam1: Key[] = [
   K(A1, [0, 0], 0), K(22.03, [0, 0], 0, 0, "l"),
   K(22.95, aH1, 1.3, 0, "o"), K(24.1, [aH1[0] + 14, aH1[1] - 6], 1.35, 0, "l"),               // pousa no arauto
-  K(24.6, [0, 60], 0.3, 0, "o"), K(25.25, [8, 56], 0.32, 0, "l"),                               // a gente da casa chega
-  K(25.6, aH2, 1.5, 0, "o"), K(26.3, [aH2[0] + 6, aH2[1] - 4], 1.52, 0, "l"),                   // ergue o rolo
+  K(24.6, [0, -45], 0.3, 0, "o"), K(25.2, [8, -48], 0.32, 0, "l"),                               // a gente da casa chega
+  K(25.4, aH2, 1.5, 0, "o"), K(26.3, [aH2[0] + 6, aH2[1] - 4], 1.52, 0, "l"),                   // ergue o rolo
   K(26.62, aP, zFront, 0, "o"), K(28.9, [aP[0] + 14, aP[1] - 8], zFront + 0.05, 0, "l"),        // Paulus
   K(29.3, aA, zMid, 0, "o"), K(30.95, [aA[0] + 12, aA[1] - 8], zMid + 0.1, 0, "l"),               // Apollos
   K(31.25, aK, zMid, 0, "o"), K(32.75, [aK[0] - 12, aK[1] - 8], zMid + 0.1, 0, "l"),        // Kephas
   K(33.1, aC, zFront, 0, "o"), K(34.7, [aC[0] - 12, aC[1] - 8], zFront + 0.05, 0, "l"),                // Christus
-  K(35.25, [35, 40], 0.1, 0, "o"), K(36.9, [35, 40], 0.12, 0, "l"),                                // «Wie? Ist Christus nun zertrennt?»: abre
-  K(39.0, [60, 36], 0.3, 0, "l"), K(41.2, [40, 40], 0.3, 0, "l"),                              // Vier Lager
+  K(35.25, [WCX, WCY], WZ, 0, "o"), K(36.9, [WCX, WCY], WZ + 0.02, 0, "l"),                                // «Wie? Ist Christus nun zertrennt?»: abre
+  K(39.0, [WCX, WCY], WZ + 0.05, 0, "l"), K(41.2, [WCX, WCY], WZ + 0.1, 0, "l"),                              // Vier Lager
   K(B1, alvo(512, 1285, dF, 4.8, 960), 4.8, 0, "i"),                                          // mergulha na rachadura
 ];
 const REFL: V2 = Wp(110, 36, DT0[1]);
@@ -189,6 +213,7 @@ const s1: Shot = { a: A1, b: B1, fade: 0, hits: [36.55], atmos: { poeira: 14, se
     etiqueta(GRUPOS[2], "= PETRUS", 39.32),
     herold,
     fixo(cam1, DL, (s, t) => noPonto(s, 540, 250, <Cartao t={t} />), { from: 22.85, to: 26.2 }),
+    fixo(cam1, DL, (s, t) => noPonto(s, 540, 440, <Brief t={t} />), { from: 22.08, to: 26.2 }),
     fixo(cam1, DL, (s, t) => noPonto(s, 540, 380, <Rolo t={t} />), { from: 26.15, to: 37.0 }),
     lenteLuz] };
 
@@ -232,14 +257,14 @@ const skep = pose([
   [50.3, { expr: "wissend", bd1: -62, bd2: -60, be1: 62, be2: 60 }],
 ]);
 
-const LETD = DT[1] - 0.5, [LTX, LTY] = Wp(514, 268, LETD);
+const LETD = DT[1] - 0.5, [LTX, LTY] = Wp(535, 262, LETD);
 const LETREIRO: React.CSSProperties = { color: "#ffe9a8", textShadow: "0 0 18px #ffd34d, 0 0 42px #ff9a2a" };
 const Letreiro: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow(), q = backOut(lin(t, 43.07, 43.3), 2.2);
   return (
     <div style={{ width: w, height: h, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "Anton", lineHeight: 1.05,
-      transform: `scale(${0.6 + 0.4 * q})`, opacity: t < 43.07 ? 0 : 1 - lin(t, 43.7, 44.0), ...LETREIRO }}>
-      <div style={{ fontSize: h * 0.36 }}>NUR</div><div style={{ fontSize: h * 0.26, whiteSpace: "nowrap" }}>KLEINIGKEITEN?</div>
+      transform: `scale(${0.6 + 0.4 * q})`, opacity: t < 43.07 ? 0 : 1 - lin(t, 44.0, 44.25), ...LETREIRO }}>
+      <div style={{ fontSize: h * 0.30 }}>NUR</div><div style={{ fontSize: h * 0.21, whiteSpace: "nowrap" }}>KLEINIGKEITEN?</div>
     </div>
   );
 };
@@ -276,7 +301,7 @@ const mesa = H((w, h) => <Mesa w={w} h={h} />, TX, TY - THH * 0.47, TD, TWW, THH
 const cam2: Key[] = [
   K(B1, [-260, -560], 0.5, 0), K(42.95, [-40, -150], 0.72, 0, "o"),
   K(43.07, [-30, -160], 0.74, 0, "l"), K(43.4, [0, -130], 0.9, 0, "l"),
-  K(43.72, closeP(fC, 3.2), 3.2, -2, "o"), K(44.9, [fC[0] + 14, closeP(fC, 3.3)[1] - 12], 3.3, 0, "l"),     // chicote: CHRIST
+  K(43.82, [0, -130], 0.9, 0, "l"), K(44.07, closeP(fC, 3.2), 3.2, -2, "o"), K(44.9, [fC[0] + 14, closeP(fC, 3.3)[1] - 12], 3.3, 0, "l"),     // chicote: CHRIST
   K(45.3, [fC[0] + 40, closeP(fC, 2.9)[1] - 40], 2.9, 1, "o"), K(46.95, [fC[0] + 50, closeP(fC, 2.95)[1] - 46], 2.95, 0, "l"),
   K(47.17, [0, -330], 1.4, 0, "l"), K(47.46, closeP(fS, 3.2), 3.2, 2, "o"),                                // chicote: SKEPTIKER (passa pela mesa)
   K(48.7, [fS[0] - 14, closeP(fS, 3.3)[1] - 12], 3.3, 0, "l"), K(49.05, [fS[0] - 40, closeP(fS, 2.9)[1] - 40], 2.9, -1, "o"),

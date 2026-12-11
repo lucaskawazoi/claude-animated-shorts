@@ -26,8 +26,8 @@ const T_NOITE_FIM = 168.6;                    // daí em diante o cenário é o 
 const T_VAZIO = 173.08, T_CORTE = 173.2, T_REC = 174.1;
 
 // ---------- câmera ----------
-const ZK = 14.7;                              // passa das fatias p3/p4: só as igrejas e o céu
-const KATH: V2 = [X2(205), Y2(935) - 185], ORTH: V2 = [X2(880), Y2(925) - 185], EVAN: V2 = [X2(530), Y2(925) - 185];
+const ZK = 10.5;                              // passa das fatias p3/p4: só as igrejas e o céu
+const KATH: V2 = [X2(205), Y2(935) - 290], ORTH: V2 = [X2(880), Y2(925) - 290], EVAN: V2 = [X2(530), Y2(925) - 290];
 const CAM1: Key[] = [
   K(A, [0, 0], 0), K(138.9, [0, 0], 0.12, 0, "l"),
   K(139.25, [0, -60], 0.6, 0, "o"), K(140.6, [0, -60], 0.7, 0, "l"),
@@ -39,10 +39,9 @@ const CAM1: Key[] = [
   K(151.4, EVAN, ZK, 0, "o"), K(152.41, EVAN, ZK, 0, "l"),
   K(152.96, [0, 0], 0.5, 0, "o"), K(154.79, [0, 0], 0.5, 0, "l"),               // volta à praça: o Konrad de perto
   K(155.1, [0, -30], 0.85, 0, "o"), K(157.4, [0, -30], 0.85, 0, "l"),
-  K(157.75, [0, 0], 0.5, 0, "o"), K(165.0, [0, 0], 0.5, 0, "l"),
-  K(165.4, [0, 90], 0.9, 0, "o"), K(166.12, [0, 90], 0.9, 0, "l"),
+  K(157.75, [0, 0], 0.5, 0, "o"), K(166.12, [0, 0], 0.5, 0, "l"),
 ];
-const CAM2: Key[] = [K(166.12, [0, 90], 0.9), K(166.75, [0, 0], 0, 0, "o"), K(T_CORTE, [0, 0], 0, 0, "l")];
+const CAM2: Key[] = [K(166.12, [0, 0], 0.5), K(166.75, [0, 0], 0, 0, "o"), K(T_CORTE, [0, 0], 0, 0, "l")];
 const zAt = (t: number) => (t < 166.12 ? camAt(CAM1, t)[3] : camAt(CAM2, t)[3]);
 const fundePraca = (t: number) => 1 - lin(zAt(t), 1.9, 3.5);          // a praça some quando a câmera sobe (e volta ao descer)
 
@@ -62,7 +61,7 @@ const Fatia: React.FC<{ src: string }> = ({ src }) => {
 const fatias = (): Layer[] => DD.map((d, i) => {
   const L: Layer = { html: <Fatia src={`dreikirchen-p${i}.png`} />, w: 1600, h: 2400, x: 0, y: 0, d, sharp: true, to: T_NOITE_FIM };
   if (i === 4) L.mv = (t) => ({ o: fundePraca(t) });
-  if (i === 3) L.mv = (t) => ({ o: 1 - lin(zAt(t), 5, 9) });
+  if (i === 3) L.mv = (t) => ({ o: 1 - lin(zAt(t), 8.5, 10) });
   return L;
 });
 // janelas acesas (blobs âmbar sobre as janelas das três igrejas), só de noite
@@ -89,8 +88,8 @@ const Iris: React.FC = () => {
 };
 
 // ---------- peças de papel e cenário ----------
-const Pl: React.FC<{ w: number; h: number; lines: string[]; t0: number; cor?: string }> = ({ w, h, lines, t0, cor = FACE }) => {
-  const t = useNow(), pop = 0.6 + 0.4 * backOut((t - t0) / 0.22, 2);
+const Pl: React.FC<{ w: number; h: number; lines: string[]; t0: number; cor?: string; pulso?: number }> = ({ w, h, lines, t0, cor = FACE, pulso }) => {
+  const t = useNow(), pop = (0.6 + 0.4 * backOut((t - t0) / 0.22, 2)) * (pulso !== undefined && t >= pulso ? 1 + 0.14 * Math.max(0, 1 - (t - pulso) / 0.2) : 1);
   const n = lines.length, mx = Math.max(...lines.map((l) => l.length));
   const fs = Math.min(h / (n * 1.2 + 0.7), w / (mx * 0.56 + 1.3));
   return (
@@ -99,6 +98,16 @@ const Pl: React.FC<{ w: number; h: number; lines: string[]; t0: number; cor?: st
         boxShadow: `0 ${fs * 0.14}px 0 rgba(0,0,0,.4)`, padding: `${fs * 0.18}px ${fs * 0.5}px`, fontFamily: "Anton", fontSize: fs, lineHeight: 1.15, textAlign: "center", whiteSpace: "nowrap" }}>
         {lines.map((l, i) => <div key={i}>{l}</div>)}
       </div>
+    </div>
+  );
+};
+const Ort: React.FC<{ w: number; h: number; txt: string; t0: number }> = ({ w, h, txt, t0 }) => {
+  const t = useNow(), p = 0.6 + 0.4 * backOut((t - t0) / 0.22, 2);
+  const fs = Math.min(h * 0.62, w / (txt.length * 0.56 + 1.6));
+  return (
+    <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ transform: `scale(${p})`, background: TINTA, color: FACE, borderLeft: `${fs * 0.2}px solid ${RUBI}`, padding: `${fs * 0.15}px ${fs * 0.35}px`,
+        fontFamily: "Anton", fontSize: fs, lineHeight: 1.1, whiteSpace: "nowrap" }}>{txt}</div>
     </div>
   );
 };
@@ -120,6 +129,10 @@ const Fenda: React.FC<{ t0: number }> = ({ t0 }) => {
   return <div style={{ width: "100%", height: "100%", opacity: o,
     background: "radial-gradient(ellipse at 50% 58%, rgba(235,48,36,.95) 0%, rgba(200,34,30,.65) 32%, rgba(140,20,20,0) 70%)" }} />;
 };
+const Boden: React.FC = () => (
+  <div style={{ width: "100%", height: "100%", background: `linear-gradient(180deg, #1c2233 0%, #121624 3%, #0c0f19 30%, #07090f 100%)`,
+    backgroundImage: `repeating-linear-gradient(180deg, rgba(243,230,196,.10) 0px, rgba(243,230,196,.10) 5px, rgba(0,0,0,0) 5px, rgba(0,0,0,0) 52px), linear-gradient(180deg, #1c2233 0%, #121624 3%, #0c0f19 30%, #07090f 100%)` }} />
+);
 const Stuhl: React.FC<{ w: number; h: number }> = ({ w, h }) => (
   <svg viewBox="0 0 100 160" width={w} height={h} style={{ overflow: "visible", display: "block" }}>
     <rect x="22" y="4" width="56" height="84" rx="6" fill={FACE} stroke={TINTA} strokeWidth="5" />
@@ -159,9 +172,9 @@ const Lesepult: React.FC<{ w: number; h: number; t0: number }> = ({ w, h, t0 }) 
   );
 };
 // a página do credo (FILIOQUE em vermelho); em 165,63 a palavra sai e fica o vão tracejado. buch = capa de livro aberto atrás
-const T_ESTALO = 165.63;
+const T_ESTALO = 165.63, T_LOS = 165.45;       // a palavra começa a se soltar em T_LOS (início de «weg»); em T_ESTALO o vão fica limpo (impacto)
 const Credo: React.FC<{ w: number; h: number; t0: number; buch?: boolean }> = ({ w, h, t0, buch }) => {
-  const t = useNow(), pop = 0.6 + 0.4 * backOut((t - t0) / 0.22, 2), gone = t >= T_ESTALO;
+  const t = useNow(), pop = 0.6 + 0.4 * backOut((t - t0) / 0.22, 2), gone = t >= T_LOS;
   const fs = h * 0.058;
   const lin1 = (y: number, s: string) => <div style={{ position: "absolute", left: 0, right: 0, top: `${y}%`, textAlign: "center" }}>{s}</div>;
   return (
@@ -234,7 +247,7 @@ const konRig = pose([
   [156.8, { expr: "wissend", bd1: -6, bd2: -4, cab: 0, olhar: [0, 0] }], ...pulo(156.8, 30),
   [157.55, { expr: "verwirrt", bd1: -70, bd2: -80, be1: 70, be2: 80, olhar: [0, 22] }],
   [157.87, { expr: "aha" }], [158.5, { expr: "wissend", olhar: [0, 24] }],
-  [160.46, { expr: "ueberrascht", olhar: [-16, 0] }], ...andar(160.5, 0.55),
+  [160.46, { expr: "ueberrascht", olhar: [-16, 0] }], ...andar(160.46, 0.4),
   [166.3, { expr: "wissend", bd1: -140, bd2: -10, olhar: [10, -10] }], ...pulo(166.5, 24),
   [168.13, { expr: "aha", olhar: [0, -12] }],
   [170.6, { expr: "ehrfuerchtig", bd1: -6, bd2: -4, cab: -6, olhar: [0, -16] }],
@@ -242,34 +255,34 @@ const konRig = pose([
 const Y_KON = 355;
 const konCam: Caminho = (t) => {
   const o = 1;
-  const b = t < 160.5 ? { x: 0, y: Y_KON, k: 1 }
-    : t < 166.3 ? vem(160.5, 0.55, [0, Y_KON], [-900, Y_KON], 1, 1, (p) => p)(t)
+  const b = t < 160.46 ? { x: 0, y: Y_KON, k: 1 }
+    : t < 166.3 ? vem(160.46, 0.4, [0, Y_KON], [-900, Y_KON], 1, 1, (p) => p)(t)
     : vem(166.3, 0.4, [0, 900], [0, 663], 0.9, 0.9)(t);
   return { ...b, o: o * clamp(fundePraca(t) * 1.5) };
 };
 const papstRig = pose([
   [0, { expr: "ehrfuerchtig", olhar: [0, 6] }],
-  ...andar(160.6, 0.9),
-  [161.6, { expr: "wissend", bd1: -60, bd2: -70, be1: 60, be2: 70 }],
+  ...andar(160.2, 0.9),
+  [161.2, { expr: "wissend", bd1: -60, bd2: -70, be1: 60, be2: 70 }],
   [165.14, { expr: "verwirrt", bd1: -40, bd2: -60 }], [165.4, { bd1: -40, bd2: -20, be1: 40, be2: 20 }],
   [166.2, { expr: "ueberrascht" }], ...andar(166.3, 0.5),
 ]);
 const patriarchRig = pose([
   [0, { expr: "neutral", olhar: [0, 6] }],
-  ...andar(160.95, 0.9),
-  [161.85, { expr: "wissend", bd1: -60, bd2: -70, be1: 60, be2: 70 }],
+  ...andar(160.3, 0.9),
+  [161.4, { expr: "wissend", bd1: -60, bd2: -70, be1: 60, be2: 70 }],
   [165.14, { expr: "ueberrascht" }], [166.2, { expr: "schock" }], ...andar(166.3, 0.5),
 ]);
-const Y_PAIR = 331;
-const papstCam: Caminho = (t) => (t < 166.3 ? vem(160.6, 0.9, [900, Y_PAIR], [-180, Y_PAIR], 1, 1, (p) => p)(t) : vem(166.3, 0.5, [-180, Y_PAIR], [-1100, Y_PAIR], 1, 1, (p) => p)(t));
-const patriarchCam: Caminho = (t) => (t < 166.3 ? vem(160.95, 0.9, [1300, Y_PAIR], [180, Y_PAIR], 1, 1, (p) => p)(t) : vem(166.3, 0.5, [180, Y_PAIR], [1100, Y_PAIR], 1, 1, (p) => p)(t));
+const Y_PAIR = 190;
+const papstCam: Caminho = (t) => (t < 166.3 ? vem(160.2, 0.9, [520, Y_PAIR], [-130, Y_PAIR], 1, 1, (p) => p)(t) : vem(166.3, 0.5, [-130, Y_PAIR], [-1100, Y_PAIR], 1, 1, (p) => p)(t));
+const patriarchCam: Caminho = (t) => (t < 166.3 ? vem(160.3, 0.9, [700, Y_PAIR], [130, Y_PAIR], 1, 1, (p) => p)(t) : vem(166.3, 0.5, [130, Y_PAIR], [1100, Y_PAIR], 1, 1, (p) => p)(t));
 // igrejas: gente e peças nas portas (d = fatia das igrejas − 0,02; pés no pórtico)
-const HWI = 450;
+const HWI = 760;
 const papstIgreja = pose([[0, { expr: "ehrfuerchtig", olhar: [-14, 0] }], [148.01, { expr: "wissend", bd1: -130, bd2: -10, olhar: [-18, -10] }], ...pulo(148.01, 28)]);
 const patrIgreja = [0, 1].map((i) => pose([[0, { expr: "neutral", olhar: [i ? -12 : 12, 4] }],
   [149.8 + i * 0.1, { expr: "wissend", bd1: i ? -50 : -6, bd2: i ? -60 : -4, be1: i ? 6 : 55, be2: i ? 4 : 65, olhar: [i ? -16 : 16, 0] }], ...pulo(150.15 + i * 0.05, 24)]));
 const luteranerRig = pose([[0, { expr: "ehrfuerchtig", olhar: [-14, 4] }], [152.11, { expr: "begeistert", bd1: -120, bd2: -10, olhar: [-18, 0] }], ...pulo(152.11, 28)]);
-const CADEIRAS: [number, number, number][] = [[-300, -90, 0.95], [-150, -30, 1.05], [0, 0, 1.15], [150, -30, 1.05], [300, -90, 0.95]];   // dx, dy, escala (roda vista de frente)
+const CADEIRAS: [number, number, number][] = [[-300, -150, 1.15], [-150, -50, 1.25], [0, 0, 1.35], [150, -50, 1.25], [300, -150, 1.15]];   // dx, dy, escala (roda vista de frente)
 const CH_W = 130, CH_H = 208;
 
 // ---------- as camadas ----------
@@ -292,21 +305,23 @@ const LAYERS: Layer[] = [
   H(() => <Fenda t0={142.32} />, Wp(380, 700, 30)[0], Wp(380, 700, 30)[1], 30, (170 * PX * 30) / F, (760 * PX * 30) / F, { from: 142.32, to: 147.0 }),
   H(() => <Fenda t0={142.8} />, Wp(690, 720, 30)[0], Wp(690, 720, 30)[1], 30, (170 * PX * 30) / F, (760 * PX * 30) / F, { from: 142.8, to: 147.0 }),
   // «Wer hat das letzte Wort?»
-  H((w, h) => <Pl w={w} h={h} lines={["WER HAT DAS", "LETZTE WORT?"]} t0={146.2} />, 0, -763, 20, px2(820, 20, 8.8), px2(330, 20, 8.8), { from: 146.2, to: 147.0 }),
+  H((w, h) => <Pl w={w} h={h} lines={["WER HAT DAS", "LETZTE WORT?"]} t0={145.58} pulso={146.39} />, 0, -763, 20, px2(820, 20, 8.8), px2(330, 20, 8.8), { from: 145.58, to: 146.9, mv: (t) => ({ o: 1 - lin(t, 146.62, 146.88) }) }),
+  // chão desenhado das três portas (tapa a borda da fatia p2 quando a câmera passa da fatia p3): entra quando p3 sai
+  H(() => <Boden />, 0, Y2(940) + 1700, P2 - 0.01, 4400, 3400, { from: 146.5, to: 153.2, mv: (t) => ({ o: lin(zAt(t), 8.5, 10) }) }),
   // católicos: cadeira + chaves, papst
-  H((w, h) => <Stuhl w={w} h={h} />, X2(150), yKath - 150, DP, 190, 300, { from: 146.9, to: 152.6 }),
-  H((w, h) => <Chaves w={w} h={h} t0={148.01} />, X2(150), yKath - 450, DP - 0.01, 200, 200, { from: 146.9, to: 152.6 }),
-  gente("papst", X2(265), yKath, DP, HWI, papstIgreja, { from: 146.9, to: 152.6 }),
-  T("PAPST", X2(265), yKath - 640, DP - 0.1, 34, 148.01, { fontFamily: "Anton", lineHeight: 1, background: FACE, color: TINTA, border: "3px solid #111", borderRadius: 6, padding: "4px 12px", boxShadow: "0 4px 0 rgba(0,0,0,.4)" }, 0, 152.6),
+  H((w, h) => <Stuhl w={w} h={h} />, X2(205) - 300, yKath - 254, DP, 320, 507, { from: 146.9, to: 152.6 }),
+  H((w, h) => <Chaves w={w} h={h} t0={148.01} />, X2(205) - 300, yKath - 760, DP - 0.01, 340, 340, { from: 146.9, to: 152.6 }),
+  gente("papst", X2(205) + 260, yKath, DP, HWI, papstIgreja, { from: 146.9, to: 152.6 }),
+  T("PAPST", X2(205) + 260, yKath - 1080, DP - 0.1, 56, 148.01, { fontFamily: "Anton", lineHeight: 1, background: FACE, color: TINTA, border: "3px solid #111", borderRadius: 6, padding: "4px 12px", boxShadow: "0 4px 0 rgba(0,0,0,.4)" }, 0, 152.6),
   // ortodoxos: roda de cadeiras, dois patriarcas
   ...CADEIRAS.map(([dx, dy, k], i) => H((w, h) => <Stuhl w={w} h={h} />, X2(880) + dx, yEv + dy - (CH_H * k) / 2, DP + 0.02 + (dy < 0 ? 0.01 : 0), CH_W * k, CH_H * k, { from: 148.5, to: 152.6 })),
-  gente("patriarch", X2(880) - 260, yEv + 10, DP - 0.04, HWI, patrIgreja[0], { from: 148.5, to: 152.6 }),
-  gente("patriarch", X2(880) + 265, yEv + 10, DP - 0.04, HWI, patrIgreja[1], { from: 148.5, to: 152.6 }),
-  T("KONZIL", X2(880), yEv - 640, DP - 0.1, 34, 150.15, { fontFamily: "Anton", lineHeight: 1, background: FACE, color: TINTA, border: "3px solid #111", borderRadius: 6, padding: "4px 12px", boxShadow: "0 4px 0 rgba(0,0,0,.4)" }, 0, 152.6),
+  gente("patriarch", X2(880) - 380, yEv + 10, DP - 0.04, HWI, patrIgreja[0], { from: 148.5, to: 152.6 }),
+  gente("patriarch", X2(880) + 380, yEv + 10, DP - 0.04, HWI, patrIgreja[1], { from: 148.5, to: 152.6 }),
+  T("KONZIL", X2(880), yEv - 1080, DP - 0.1, 56, 150.15, { fontFamily: "Anton", lineHeight: 1, background: FACE, color: TINTA, border: "3px solid #111", borderRadius: 6, padding: "4px 12px", boxShadow: "0 4px 0 rgba(0,0,0,.4)" }, 0, 152.6),
   // evangélicos: livro aberto no atril, lutheraner
-  H((w, h) => <Lesepult w={w} h={h} t0={152.0} />, X2(468), yEv - 190, DP, 260, 390, { from: 150.9, to: 152.6 }),
-  gente("lutheraner", X2(585), yEv, DP, HWI, luteranerRig, { from: 150.9, to: 152.6 }),
-  T("SCHRIFT", X2(585), yEv - 640, DP - 0.1, 34, 152.11, { fontFamily: "Anton", lineHeight: 1, background: FACE, color: TINTA, border: "3px solid #111", borderRadius: 6, padding: "4px 12px", boxShadow: "0 4px 0 rgba(0,0,0,.4)" }, 0, 152.6),
+  H((w, h) => <Lesepult w={w} h={h} t0={152.0} />, X2(530) - 260, yEv - 321, DP, 440, 660, { from: 150.9, to: 152.6 }),
+  gente("lutheraner", X2(530) + 260, yEv, DP, HWI, luteranerRig, { from: 150.9, to: 152.6 }),
+  T("SCHRIFT", X2(530) + 260, yEv - 1080, DP - 0.1, 56, 152.11, { fontFamily: "Anton", lineHeight: 1, background: FACE, color: TINTA, border: "3px solid #111", borderRadius: 6, padding: "4px 12px", boxShadow: "0 4px 0 rgba(0,0,0,.4)" }, 0, 152.6),
   // Konrad de perto na praça; chaves que brilham; página do credo
   boneco("konrad", 0, Y_KON, D4, 548, konRig, { sharp: true, from: 152.4, to: T_VAZIO, caminho: konCam }),
   H(() => {
@@ -315,14 +330,16 @@ const LAYERS: Layer[] = [
     return <Glow />;
   }, 50.7, Y_KON - 163.5, D4 - 0.08, 150, 150, { from: 154.79, to: 157.5 }),
   H((w, h) => <Credo w={w} h={h} t0={157.55} />, 0, 324, 5.9, px2(800, 5.9, 0.5), px2(700, 5.9, 0.5),
-    { from: 157.55, to: 161.05, mv: (t) => ({ dx: (konCam(t).x ?? 0) * (F / 5.9) }) }),
+    { from: 157.55, to: 160.95, mv: (t) => ({ dx: (konCam(t).x ?? 0) * (F / 5.9) }) }),
   // papst e patriarch de Nizäa com o livro aberto
-  gente("papst", 0, Y_PAIR, D4, 520, papstRig, { from: 160.5, to: 166.9, caminho: papstCam }),
-  gente("patriarch", 0, Y_PAIR, D4, 520, patriarchRig, { from: 160.5, to: 166.9, caminho: patriarchCam }),
-  H((w, h) => <Credo w={w} h={h} t0={160.95} buch />, 0, 324, 5.9, px2(800, 5.9, 0.5), px2(700, 5.9, 0.5),
-    { from: 160.95, to: 166.4, mv: (t) => ({ dy: lin(t, 166.12, 166.4) * 700 }) }),
+  gente("papst", 0, Y_PAIR, D4, 480, papstRig, { from: 160.1, to: 167.0, caminho: papstCam }),
+  gente("patriarch", 0, Y_PAIR, D4, 480, patriarchRig, { from: 160.2, to: 167.0, caminho: patriarchCam }),
+  H((w, h) => <Credo w={w} h={h} t0={160.75} buch />, 0, 324, 5.9, px2(800, 5.9, 0.5), px2(700, 5.9, 0.5),
+    { from: 160.75, to: 167.0, mv: (t) => ({ dy: lin(t, 166.55, 166.95) * 700 }) }),
   H((w, h) => <Fetzen w={w} h={h} />, 0, 324, 5.89, px2(380, 5.89, 0.5), px2(110, 5.89, 0.5),
-    { from: T_ESTALO, to: 166.5, mv: (t) => { const u = clamp((t - T_ESTALO) / 0.75), p = u * u; return { dx: 220 * p, dy: -820 * p, rot: 520 * p, s: 1 - 0.45 * p, o: 1 - lin(u, 0.7, 1) }; } }),
+    { from: T_LOS, to: 166.3, mv: (t) => { const u = clamp((t - T_LOS) / 0.7), p = 1 - (1 - u) * (1 - u); return { dx: 220 * p, dy: -820 * p, rot: 520 * p, s: 1 - 0.45 * p, o: 1 - lin(u, 0.75, 1) }; } }),
+  // cartão de lugar (mesmo estilo dos outros: tinta, letra marfim, borda rubi), no topo
+  H((w, h) => <Ort w={w} h={h} txt="NIZÄA · 2025" t0={162.31} />, 0, -425, 5.5, px2(560, 5.5, 0.5), px2(120, 5.5, 0.5), { from: 162.31, to: 165.0 }),
   // «Und du:» a placa das três respostas e o versículo
   H((w, h) => <Namen w={w} h={h} />, 0, -1160, 20, 1880, 440, { from: 166.5, to: 170.55 }),
   H((w, h) => <Vers w={w} h={h} />, 0, -120, 3, 288, 132, { from: 170.55, to: T_VAZIO }),

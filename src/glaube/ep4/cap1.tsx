@@ -148,14 +148,14 @@ const racha = (t: number) => backOut(lin(t, 4.01, 4.27), 2.2);
 const BASE0 = abertura(racha, KON);
 
 // placas que caem no céu de cada igreja (do mesmo estilo da placa do assunto), uma por nome
-const placa = (txt: string, xs: number, ys: number, t0: number, t1: number, rot: number): Layer => ({
+const placa = (txt: string, xs: number, ys: number, t0: number, t1: number, rot: number, dir: number): Layer => ({
   ...T(txt, (xs * 11.5) / F, (ys * 11.5) / F, 11.5, 52, t0, { ...PLACA, transform: `rotate(${rot}deg)` }),
-  mv: (t) => ({ dy: -560 * Math.pow(1 - lin(t, t0, t1), 2) }),
+  mv: (t) => ({ dx: dir * 900 * Math.pow(1 - lin(t, t0, t1), 2), dy: -60 * Math.pow(1 - lin(t, t0, t1), 2) }),   // entra de lado, abaixo do título
 });
 const PLACAS: Layer[] = [
-  placa("KATHOLISCH", -330, -690, 0.31, 0.5, -3),
-  placa("EVANGELISCH", 25, -620, 1.17, 1.36, 2),
-  placa("ORTHODOX", 345, -470, 2.08, 2.27, -2),
+  placa("KATHOLISCH", -330, -690, 0.31, 0.5, -3, -1),
+  placa("EVANGELISCH", 25, -620, 1.17, 1.36, 2, 1),
+  placa("ORTHODOX", 345, -470, 2.08, 2.27, -2, 1),
 ];
 
 // contracheque (d = 3): atirado pelo Konrad (começa pequeno na mão dele, em 330, 640), cai torto e a câmera pousa na linha «Konfession»
@@ -192,10 +192,8 @@ const LENTE = H((w, h) => <Cortina w={w} h={h} />, TARJA[0], TARJA[1], 2.4, 140,
 // Konrad em BUSTO (fixo na tela, embaixo à direita, cabeça em y ≈ 1190–1500): vem para a frente logo depois do impacto de 4,01 e sai para baixo em 19,4
 const CAM1: Key[] = [
     K(0, [0, 0], 0, 0, "l"), K(0.26, [0, 0], 0, 0, "l"),
-    K(0.62, [-150, -110], 0.5, 0, "o"), K(1.12, [-150, -110], 0.5, 0, "l"),                 // KATHOLISCH
-    K(1.45, [10, -90], 0.5, 0, "o"), K(1.98, [10, -90], 0.5, 0, "l"),                       // EVANGELISCH
-    K(2.3, [150, -40], 0.5, 0, "o"), K(2.9, [150, -40], 0.5, 0, "l"),                       // ORTHODOX
-    K(3.3, [0, -20], 0, 0, "o"), K(4.0, [0, -20], 0.08, 0, "l"),                            // o quadro inteiro, e racha
+    K(2.9, [0, 0], 0.15, 0, "l"),                                                           // só um empurrão centrado: o quadro de papel e o Konrad inteiros
+    K(3.3, [0, 0], 0.2, 0, "o"), K(4.0, [0, -20], 0.08, 0, "l"),                            // e racha
     K(4.7, CAM_L, 0.6, 0, "o"), K(8.65, CAM_L, 0.6, 0, "l"),                                // pousa em «Konfession» (rk / ev)
     K(9.3, [0, -25], 0.2, 0, "o"), K(10.9, [0, -25], 0.2, 0, "l"),                          // a página do credo cai
     K(11.21, CAM_T, 1.1, 0, "o"), K(11.95, CAM_T, 1.1, 0, "l"),                             // pousa na tarja em «Wort»
