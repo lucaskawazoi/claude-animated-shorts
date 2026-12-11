@@ -80,8 +80,8 @@ const pousa = (t0: number, t1: number, q: Q, e: Key[5] = "io", q2?: Q, r = 0): K
 // enquadramentos (pintura: mesa de 1536 × 1024; a borda de trás da mesa fica em y ≈ 545; o delegado tem a cabeça em y ≈ 165)
 const Q_BOP_MEIO = cq(800, 450, DD, 1080), Q_BOP_LINHA = cq(693, 623, DD, 560), Q_36 = cq(790, 400, DD, 1060), Q_5 = cq(590, 280, DG, 640);
 const Q_BOP_FIM = cq(720, 636, DD, 560), Q_PRESUMED = cq(682, 643, DD, 460);
-const Q_GANG = cq(780, 470, DD, 1050), Q_GANG_IMP = cq(780, 450, DD, 1000), Q_GANG_PAP = cq(800, 470, DD, 1150), Q_GANG_LADO = cq(780, 455, DD, 960);
-const Q_BULTO = cq(600, 560, DD, 760), Q_CONTRALUZ = cq(1000, 330, DM, 760), Q_NIVEL = cq(800, 470, DD, 1050);
+const Q_GANG = cq(780, 470, DD, 1050), Q_GANG_IMP = cq(780, 460, DD, 1080), Q_GANG_PAP = cq(800, 470, DD, 1150), Q_GANG_LADO = cq(780, 495, DD, 1150);
+const Q_BULTO = cq(740, 520, DD, 920), Q_CONTRALUZ = cq(1000, 330, DM, 760), Q_NIVEL = cq(800, 490, DD, 1050);
 const Q_CAIXA = cq(470, 430, DD, 1000), Q_NARA = cq(660, 520, DD, 700), Q_MUERTE = cq(620, 452, DD, 520), Q_TRANSF = cq(560, 598, DD, 460);
 const Q_REMARKS = cq(600, 662, DD, 440);
 const Q_DUAS = cq(900, 480, DD, 1150), Q_BUSCA = cq(980, 600, DD, 560), Q_DESDE = cq(960, 585, DD, 480), Q_PELO = cq(1190, 640, DD, 500);
@@ -306,7 +306,7 @@ const desaparecidos: Layer = texto("«DESAPARECIDOS, PRESUNTAMENTE AHOGADOS»", 
 // (IMPACTO); papéis batem na palavra e caem; balança para um lado e para o outro; as fotos que o mar devolveu caem no lado
 // «¿SE AHOGARON?», a carta no lado «¿LLEGARON?», e ela volta ao nível
 // ---------------------------------------------------------------------------------------------------------------------
-const SS: V2 = [760, 540], SS_L = 600, SS_T = 34, SS_D = 7.9;
+const SS: V2 = [760, 520], SS_L = 600, SS_T = 34, SS_D = 7.9;
 const BLOCO: V2 = [760, SS[1] + SS_T / 2 + 31];
 const SAI = (t: number) => 900 * io(lin(t, 521.98, 522.4)); // tudo escorrega para fora da mesa quando a câmera sai
 const flutua = (t: number) => (t < HITS.presuntamente ? -46 + 9 * Math.sin(t * 2.4) : 7 * Math.exp(-(t - HITS.presuntamente) / 0.12) * Math.sin((t - HITS.presuntamente) * 30));
@@ -330,11 +330,11 @@ const Prancha: React.FC<{ w: number; h: number }> = ({ w, h }) => (
     <div style={{ position: "absolute", inset: 0, borderRadius: h * 0.18, background: "linear-gradient(#c98c4a, #9a6128 55%, #6e4219)", boxShadow: `0 ${h * 0.2}px ${h * 0.35}px rgba(0,0,0,.5)`,
       display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Baloo", fontSize: h * 0.62, color: "#fbe9c4", letterSpacing: h * 0.06, whiteSpace: "nowrap",
       textShadow: "0 2px 0 rgba(60,30,8,.8)" }}>RÉCORD PERFECTO · 0 FUGAS</div>
-    {([["¿SE AHOGARON?", 0.12], ["¿LLEGARON?", 0.88]] as [string, number][]).map(([txt, fx], i) => (
+    {([["¿SE AHOGARON?", 0], ["¿LLEGARON?", 1]] as [string, number][]).map(([txt, fx], i) => (
       <Vivo key={i} f={(NOW) => NOW < 514.3 ? null : (
         <div style={{ position: "absolute", left: w * fx, top: h * 1.02, transform: `translate(-50%, 0) scale(${pop(NOW, 514.3 + i * 0.12)}) rotate(${i ? 4 : -4}deg)`, transformOrigin: "50% 0" }}>
           <div style={{ width: 2, height: h * 0.4, background: "#5a4630", margin: "0 auto" }} />
-          <div style={{ background: "#e9d3a3", border: "3px solid #7a5a32", borderRadius: 8, padding: `0 ${h * 0.3}px`, fontFamily: "Baloo", fontSize: h * 0.8, color: "#3a2a14", whiteSpace: "nowrap" }}>{txt}</div>
+          <div style={{ background: "#e9d3a3", border: "3px solid #7a5a32", borderRadius: 8, padding: `0 ${h * 0.3}px`, fontFamily: "Baloo", fontSize: h * 0.62, color: "#3a2a14", whiteSpace: "nowrap" }}>{txt}</div>
         </div>)} />
     ))}
   </div>
@@ -347,7 +347,7 @@ const Bloco: React.FC<{ w: number; h: number }> = ({ w, h }) => (
     fontFamily: "Baloo", fontSize: h * 0.58, color: "#1a1208", letterSpacing: h * 0.03, whiteSpace: "nowrap" }}>PRESUNTAMENTE</div>
 );
 const bloco: Layer = papel((w, h) => <Bloco w={w} h={h} />, BLOCO[0], BLOCO[1], SS_D + 0.02, 300, 60, { from: 510.0, to: 522.4,
-  mv: (t) => ({ ...mvp(-900 * (1 - outC(lin(t, 510.02, HITS.presuntamente))), SAI(t)), rot: -3 * (1 - lin(t, 510.25, 510.5)) }) });
+  mv: (t) => ({ ...mvp(0, SAI(t)), s: pop(t, 510.02, 0.23), rot: -3 * (1 - lin(t, 510.25, 510.5)) }) }); // cresce no lugar, sem atravessar a borda
 // os papéis que não alcançam: voam até a palavra, batem e caem
 const Folhinha: React.FC<{ w: number; h: number }> = ({ w, h }) => (
   <div style={{ width: w, height: h, background: "#f8f4ea", boxShadow: "0 4px 10px rgba(0,0,0,.4)", padding: `${h * 0.12}px ${w * 0.12}px`, boxSizing: "border-box" }}>
@@ -407,14 +407,13 @@ const Carta: React.FC<{ w: number; h: number; marca?: number }> = ({ w, h, marca
         <div style={{ position: "absolute", left: 255, top: 0, width: 3, height: 1300, background: "rgba(220,90,90,.5)" }} />
         {Array.from({ length: 13 }, (_, i) => <div key={i} style={{ position: "absolute", left: 0, right: 0, top: 120 + i * 90, height: 2, background: "rgba(120,150,200,.3)" }} />)}
         <div style={{ position: "absolute", left: 0, right: 0, top: 48, textAlign: "center", fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: 26,
-          letterSpacing: 2, color: "#5d5448" }}>TEXTO ORIGINAL DE LA CARTA · recibida en 2013</div>
+          letterSpacing: 2, color: "#5d5448" }}>FRAGMENTOS PUBLICADOS DE LA CARTA · recibida en 2013</div>
         {p > 0 ? <>
           <div style={{ position: "absolute", left: 265, top: 845, width: 560 * clamp(p * 2), height: 58, background: "rgba(255,206,40,.6)", borderRadius: 8 }} />
           <div style={{ position: "absolute", left: 265, top: 935, width: 640 * clamp(p * 2 - 1), height: 58, background: "rgba(255,206,40,.6)", borderRadius: 8 }} />
         </> : null}
         {LINHAS.map((L, i) => <div key={i} style={{ position: "absolute", left: 275, top: VS[i] - 46, fontFamily: "Caveat", fontWeight: 700, fontSize: 54, lineHeight: 1,
           color: "#1d2a5c", whiteSpace: "nowrap", transform: `rotate(${-0.6 + (i % 3) * 0.4}deg)` }}>{L}</div>)}
-        <div style={{ position: "absolute", left: 560, top: 1080, fontFamily: "Caveat", fontWeight: 700, fontSize: 84, color: "#1d2a5c" }}>John</div>
         <div style={{ position: "absolute", left: 22, top: 815, width: 230, height: 165 }}><Foto3 w={230} h={165} /></div>
       </div>
     </div>

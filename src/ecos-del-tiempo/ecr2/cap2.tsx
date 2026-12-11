@@ -137,7 +137,7 @@ const RejillaVer: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 const DS_TUBOS = [40, 20.54, 11.44, 7.71, 6.0];
 const CAM1: Key[] = [
   K(A, [0, 0], 0, 0),
-  K(108.95, [60, 70], 0.9, 0, "io"), K(109.65, [70, 78], 1.1, 0, "l"),
+  K(108.95, [280, 340], 4.2, 0, "io"), K(109.9, [290, 345], 4.35, 0, "l"), // pousa na grade: o Frank espia (a parede da fatia p3 fica à direita dela)
   K(110.7, [-60, -40], 1.9, 0, "io"), K(111.55, [-110, -160], 2.7, 0, "io"),
   K(112.3, [-100, -240], 3.3, 0, "o"), K(112.52, [-95, -250], 3.35, 0, "l"), K(T_S2, [0, 0], 0, 0, "l"),
 ];
@@ -151,7 +151,24 @@ const CirculoGiz: React.FC<{ w: number; h: number; from: number; to: number }> =
     </svg>
   );
 };
-const circuloRejilla: Layer = zona(1050, 700, 1195, 860, 9.6, <CirculoGiz w={145} h={160} from={108.9} to={110.6} />, { from: 108.85, to: 110.6 });
+const circuloRejilla: Layer = zona(1040, 650, 1205, 910, 11.4, <CirculoGiz w={165} h={260} from={108.9} to={110.6} />, { from: 108.85, to: 110.6 });
+// o Frank espia pela grade, do lado da cela (a grade é da fatia p2, d 11,44: moldura 1072–1173 × 672–888 da pintura); o vão interno
+// é recortado em polígono, o rosto sobe por trás e as aletas de código passam na frente dele (os olhos ficam num vão entre aletas)
+const Espia: React.FC = () => {
+  const NOW = useNow(), sobe = outC(lin(NOW, 108.72, 108.98)), desce = io(lin(NOW, 110.45, 110.7));
+  if (NOW < 108.72 || desce >= 1) return null;
+  const s = 0.32, dy = 120 * (1 - sobe) + 150 * desce, dx = Math.sin(NOW * 2.2) * 3, olha = -4 * lin(NOW, 110.0, 110.25);
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: 101, height: 216, clipPath: "polygon(9.7px 24.7px, 81.3px 36px, 81.3px 181px, 9.7px 156px)", background: "#0d0a08" }}>
+      <Img src={staticFile(`${DIR}c1-frank-pensa.png`)} maxRetries={10} style={{ position: "absolute", left: -21 + dx, top: 24 + dy + olha, width: 431 * s, filter: "brightness(.88)" }} />
+      <svg viewBox="0 0 101 216" style={{ position: "absolute", inset: 0, width: 101, height: 216 }}>
+        {[28, 49, 70, 91, 112, 133, 154, 175].map((y, i) => <g key={i}><line x1={0} y1={y} x2={101} y2={y + 16} stroke="#1c140f" strokeWidth={5.5} />
+          <line x1={0} y1={y - 2.6} x2={101} y2={y + 13.4} stroke="#6b4a32" strokeWidth={1.3} /></g>)}
+      </svg>
+    </div>
+  );
+};
+const espia: Layer = zona(1072, 672, 1173, 888, 11.42, <Espia />, { from: 108.7, to: 110.75 });
 // a subida a giz pela escada de suportes da parede da esquerda (fatia p1, d 20,54): tracejado + bonequinho que trepa
 const SUBIDA: V2[] = [[92, 590], [86, 470], [96, 330], [88, 190], [92, 52]];
 const subida = (y: number) => {
@@ -188,7 +205,7 @@ const Trepa: React.FC = () => {
 };
 const trepa: Layer = zona(470, 100, 730, 740, 20.4, <Trepa />, { from: 110.7 });
 const sTubos: Shot = { a: A, b: T_S2, fade: 0, atmos: { poeira: 12, seed: 21 }, focus: (t) => (t < 110.5 ? 11.4 : 20.4),
-  layers: [FONTES, ...nitido(BGP("prof/cen-pasillo-tubos", DS_TUBOS)), circuloRejilla, trepa], cam: CAM1 };
+  layers: [FONTES, ...nitido(BGP("prof/cen-pasillo-tubos", DS_TUBOS)), espia, circuloRejilla, trepa], cam: CAM1 };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // B · a cela do Frank (T_S2 → T_S3): o corredor é o portal da grade, enchendo o quadro; a câmera recua para fora da grade
@@ -705,7 +722,7 @@ const Corte: React.FC<{ w: number; h: number; cauda: V2 }> = ({ w, h, cauda }) =
   // a parede: casca fina (concreto) | miolo (areia) | casca fina; x em px do balão
   const x0 = 300, c1 = 352, c2 = 690, x1 = 742, y0 = 150, y1 = 590;
   const capa = NOW >= 148.18, arena = lin(NOW, 148.75, 150.3), concreto = NOW >= 150.81, ar = NOW >= HITS.arena;
-  const fura = lin(NOW, 147.5, 148.1), escorre = lin(NOW, 149.5, 153.2);
+  const fura = lin(NOW, 147.5, 148.1), escorre = lin(NOW, 149.5, 153.2), rot = lin(NOW, 147.7, 147.85);
   const gr = (i: number, j: number) => r01(i * 31 + j, 12);
   return (
     <div style={{ width: w, height: h, position: "relative", transform: `scale(${k})`, transformOrigin: `${cauda[0]}px ${cauda[1]}px` }}>
@@ -736,10 +753,16 @@ const Corte: React.FC<{ w: number; h: number; cauda: V2 }> = ({ w, h, cauda }) =
         {fura > 0 ? <rect x={x0 - 2} y={430} width={(c1 - x0 + 30) * fura} height={34} fill="#2b2320" /> : null}
         {escorre > 0 ? <path d={`M ${x0} 462 Q ${x0 - 40} 520 ${x0 - 70 - 40 * escorre} ${y1} L ${x0 + 10} ${y1} Z`} fill="#d9b679" stroke="#b08a4c" strokeWidth={3} /> : null}
         {escorre > 0 ? <ellipse cx={x0 - 50} cy={y1} rx={40 + 110 * escorre} ry={10 + 22 * escorre} fill="#d9b679" stroke="#b08a4c" strokeWidth={3} /> : null}
+        <g opacity={rot}>
         <text x={x0 - 150} y={y0 - 30} fontFamily="Baloo" fontSize={40} fill="#5d564c" textAnchor="middle">CELDA</text>
         <text x={x1 + 150} y={y0 - 30} fontFamily="Baloo" fontSize={40} fill="#5d564c" textAnchor="middle">PASILLO</text>
         <path d={`M ${x0 - 210} ${y0 - 14} L ${x0 - 90} ${y0 - 14}`} stroke="#5d564c" strokeWidth={5} />
         <path d={`M ${x1 + 90} ${y0 - 14} L ${x1 + 210} ${y0 - 14}`} stroke="#5d564c" strokeWidth={5} />
+        <g transform={`translate(${(x0 + x1) / 2} ${y0 - 62})`}>
+          <rect x={-200} y={-28} width={400} height={56} rx={12} fill="#fff1b8" stroke="#c81e1e" strokeWidth={5} />
+          <text x={0} y={14} textAnchor="middle" fontFamily="Baloo" fontSize={40} fill="#c81e1e" style={{ letterSpacing: 1 }}>SEGÚN UN PRESO</text>
+        </g>
+        </g>
       </svg>
       {/* a colher atravessa a primeira capa */}
       {fura > 0 ? <Img src={staticFile(`${DIR}colher.png`)} maxRetries={10} style={{ position: "absolute", left: x0 - 300 + 120 * fura - 160, top: 447 - 160, width: 320, height: 320, transform: "rotate(-45deg)" }} /> : null}

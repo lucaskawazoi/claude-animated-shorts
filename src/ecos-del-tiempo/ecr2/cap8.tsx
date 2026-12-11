@@ -1,13 +1,14 @@
 import "./medidas";
 // Capítulo 8 do ECR2 «Alcatraz, 1962» (436,19 → 495,46 s, «el sur»). Uma câmera só, seis lugares:
-// a mesa do arquivo (vazia, como o cap. 7 a deixa) → a câmera desce na lupa pintada e a lente abre no MAPA das Américas (seta
-// de Alcatraz ao Texas e ao México, IMPACTO no «sur») → mergulho numa foto presa ao mapa: a cela, março de 1962, Morris lendo;
+// a mesa do arquivo (vazia, como o cap. 7 a deixa) → a câmera desce na lupa pintada e a lente abre no MAPA das Américas (sem
+// rota; o S da rosa acende, IMPACTO no «sur») → mergulho numa foto presa ao mapa: a cela, março de 1962, Morris lendo;
 // caem os dois livros «ESPAÑOL» (cartão do extrato real) → o livro abre na gravura da fronteira e a câmera entra nela →
 // 1955, a alfândega da ponte: Morris chega, o inspetor o para, «DESDE MÉXICO», o documento falso «JOSEPH A. McENTEE»,
 // IMPACTO e os dois revólveres, a ficha de digitais do FBI «NO COINCIDE», a fiança, Morris some na poeira → a poeira abre no
-// mapa: a rota desce ao Brasil, o agente do FBI com a lupa no Rio, Morris-fantasma «¿otro nombre?», o memorando real cai no
+// mapa: pontos soltos com data e fonte (Texas 1955 · FBI, «¿?» no caminho, Rio 1964 · FBI), o agente do FBI com a lupa no Rio
+// e a nota «HIPÓTESIS DEL FBI, 1964», o memorando real cai no
 // mapa e a câmera entra na TARJA (IMPACTO) → o preto abre na carta sobre a mesa: selos HUELLAS · ADN · LETRA, «NO
-// CONCLUYENTE», IMPACTO no «trato», a TV do anúncio que nunca foi ao ar («1 AÑO · MÉDICO»), o policial de hoje lê, faz
+// CONCLUYENTE», IMPACTO no «trato», a TV com o que a carta pede («1 AÑO · MÉDICO»), o policial de hoje lê, faz
 // «não» e joga a carta na caixa do arquivo; «2013 → 2018»; a câmera volta ao [0, 0] da mesa vazia (o cap. 9 abre ali).
 // Tempos ABSOLUTOS do filme (palavras-filme.json). Ver videos/ecos-camadas/MONTAGEM.md e ecr2-alcatraz/PLANO.md.
 import React from "react";
@@ -60,7 +61,8 @@ const Cor: React.FC<{ w: number; h: number; c: string; k: (t: number) => number 
   const NOW = useNow(), o = k(NOW);
   return o <= 0.001 ? null : <div style={{ width: w, height: h, background: c, opacity: o }} />;
 };
-// poeira de estrada que enche a tela (presa à câmera): k = 0 → nada, k = 1 → opaca
+// poeira de estrada que enche a tela (presa à câmera): k = 0 → nada, k = 1 → opaca; o cap. 8 para em 0,85 (fundo ≤ 73%:
+// a ponte e depois o mapa sempre aparecem através dela, nenhum quadro chapado)
 const Polvo: React.FC<{ w: number; h: number; k: (t: number) => number }> = ({ w, h, k }) => {
   const NOW = useNow(), a = k(NOW);
   if (a <= 0.001) return null;
@@ -106,20 +108,19 @@ const HIT = { sur: 437.12, revolveres: 454.17, tachado: 471.34, trato: 481.05 };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // o mapa das Américas (public/edt/ecr2/c8-mapa.svg: Natural Earth 1:110m, equirretangular, 26 px por grau, lon −162…−12,
-// lat 64…−46). Por cima, em px do mapa: nomes, a rosa dos ventos (o «S» acende no impacto), a rota vermelha e os pinos.
+// lat 64…−46). Por cima, em px do mapa: nomes, a rosa dos ventos (o «S» acende no impacto) e os pinos.
 // ---------------------------------------------------------------------------------------------------------------------
 const MW = 3900, MH = 2860;
-const ALC: V2 = [1029, 680], BRO: V2 = [1677, 991], CDMX: V2 = [1635, 1160], BRA: V2 = [2860, 1924], RIO: V2 = [3089, 2259];
-const ROSA: V2 = [2400, 1000], PIN_FOTO: V2 = [1185, 990];
+const ALC: V2 = [1029, 680], BRO: V2 = [1677, 991], BRA: V2 = [2860, 1924], RIO: V2 = [3089, 2259];
+const ROSA: V2 = [2400, 1000], PIN_FOTO: V2 = [760, 900];
 const mw = (m: V2, d = 10): V2 => [((m[0] - MW / 2) * d) / 10, ((m[1] - MH / 2) * d) / 10]; // px do mapa → mundo (mapa em d = 10)
-const ROTA1 = "M 1029 680 C 1250 700 1520 820 1677 991 L 1635 1160";
-const ROTA2 = "M 1635 1160 C 1820 1330 2010 1420 2145 1430 C 2400 1450 2700 1650 2860 1924 C 2960 2080 3040 2170 3089 2259";
-const Ponta: React.FC<{ x: number; y: number; ang: number; s: number }> = ({ x, y, ang, s }) => (
-  <path d={`M ${-s} ${-0.62 * s} L 0 0 L ${-s} ${0.62 * s}`} transform={`translate(${x} ${y}) rotate(${ang})`} fill="none" stroke="#b3261e" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" />
-);
-const Mapa: React.FC<{ w: number; h: number; uid: string }> = ({ w, h, uid }) => {
+// SEM rota: o arquivo não liga os pontos (a ida «México e depois Brasil» é lenda, FATOS § 6b). Só os pontos, cada um com a data
+// e a fonte (fronteira do Texas, 1955, FBI; Rio de Janeiro, 1964, FBI) e, no trecho que a câmera atravessa entre eles, «¿?».
+const DUVIDA: V2 = [2268, 1457]; // no meio do caminho entre o Texas e o Brasil; a câmera para nele em 461,2 (plano E)
+const Mapa: React.FC<{ w: number; h: number; uid?: string }> = ({ w, h }) => {
   const NOW = useNow();
-  const p1 = lin(NOW, HIT.sur, 437.75), p2 = lin(NOW, 460.25, 463.0);
+  const tx = NOW >= T_S5 && NOW < 460.95 ? 1 - lin(NOW, 460.75, 460.95) : 0; // o ponto de 1955 só no começo do plano E
+  const dv = NOW >= 460.95 && NOW < 461.6 ? pop(NOW, 460.95, 0.3) * (1 - lin(NOW, 461.42, 461.6)) : 0;
   const lab = (txt: string, m: V2, size: number, cor: string, from = -1, extra: React.SVGProps<SVGTextElement> = {}) => {
     if (NOW < from) return null;
     const k = from < 0 ? 1 : pop(NOW, from, 0.3);
@@ -133,10 +134,6 @@ const Mapa: React.FC<{ w: number; h: number; uid: string }> = ({ w, h, uid }) =>
     <div style={{ width: w, height: h, position: "relative" }}>
       <Img src={staticFile(DIR + "c8-mapa.svg")} maxRetries={10} style={{ position: "absolute", left: 0, top: 0, width: w, height: h }} />
       <svg viewBox={`0 0 ${MW} ${MH}`} style={{ position: "absolute", left: 0, top: 0, width: w, height: h, overflow: "visible" }}>
-        <defs>
-          <mask id={`m1${uid}`} maskUnits="userSpaceOnUse" x={0} y={0} width={MW} height={MH}><path d={ROTA1} fill="none" stroke="#fff" strokeWidth={40} pathLength={1} strokeDasharray={`${p1} 1`} /></mask>
-          <mask id={`m2${uid}`} maskUnits="userSpaceOnUse" x={0} y={0} width={MW} height={MH}><path d={ROTA2} fill="none" stroke="#fff" strokeWidth={40} pathLength={1} strokeDasharray={`${p2} 1`} /></mask>
-        </defs>
         {/* nomes fixos */}
         {lab("ESTADOS UNIDOS", [1700, 770], 74, "#5a4428")}
         {lab("MÉXICO", [1520, 1095], 58, "#5a4428")}
@@ -154,23 +151,26 @@ const Mapa: React.FC<{ w: number; h: number; uid: string }> = ({ w, h, uid }) =>
         </g>
         {/* Brasil acende */}
         {brasil > 0 ? <ellipse cx={BRA[0] + 20} cy={BRA[1] - 30} rx={420} ry={330} fill="rgba(255,226,120,1)" opacity={brasil} style={{ mixBlendMode: "multiply" }} /> : null}
-        {lab("BRASIL", [BRA[0] + 10, BRA[1] + 20], 96, "#3f5a24", 461.87)}
-        {/* rota 1: Alcatraz → fronteira do Texas → México (vermelha, tracejada, escrita no impacto) */}
-        <path d={ROTA1} fill="none" stroke="rgba(0,0,0,.35)" strokeWidth={22} strokeDasharray="46 26" strokeLinecap="round" mask={`url(#m1${uid})`} />
-        <path d={ROTA1} fill="none" stroke="#b3261e" strokeWidth={14} strokeDasharray="46 26" strokeLinecap="round" mask={`url(#m1${uid})`} />
-        {p1 >= 1 ? <Ponta x={CDMX[0]} y={CDMX[1]} ang={104} s={46} /> : null}
-        {/* rota 2: México → Brasil → Rio */}
-        <path d={ROTA2} fill="none" stroke="rgba(0,0,0,.35)" strokeWidth={22} strokeDasharray="46 26" strokeLinecap="round" mask={`url(#m2${uid})`} />
-        <path d={ROTA2} fill="none" stroke="#b3261e" strokeWidth={14} strokeDasharray="46 26" strokeLinecap="round" mask={`url(#m2${uid})`} />
-        {p2 >= 1 ? <Ponta x={RIO[0]} y={RIO[1]} ang={61} s={46} /> : null}
-        {/* fio vermelho de Alcatraz até o alfinete da foto da cela */}
+        {lab("BRASIL", [BRA[0] + 10, BRA[1] + 20], 96, "#3f5a24", 461.87, { opacity: 1 - lin(NOW, 470.3, 470.5) })}
+        {/* fio vermelho de Alcatraz até o alfinete da foto da cela (a foto é do mesmo lugar: não liga um ponto a outro) */}
         {fio > 0 ? <line x1={ALC[0]} y1={ALC[1]} x2={ALC[0] + (PIN_FOTO[0] - ALC[0]) * fio} y2={ALC[1] + (PIN_FOTO[1] - ALC[1]) * fio} stroke="#8e1b14" strokeWidth={7} /> : null}
-        {/* Alcatraz, fronteira e Rio */}
         <circle cx={ALC[0]} cy={ALC[1]} r={17} fill="#b3261e" stroke="#fff6e0" strokeWidth={6} />
         {lab("ALCATRAZ", [ALC[0] + 170, ALC[1] - 26], 48, "#7a1a12")}
-        <circle cx={BRO[0]} cy={BRO[1]} r={12} fill="#5a4428" />
+        {/* ponto da fronteira do Texas: 1955, FBI (a câmera sai dele no começo do plano E; some antes de chegar à borda) */}
+        {tx > 0 ? (
+          <g opacity={tx}>
+            <circle cx={BRO[0]} cy={BRO[1]} r={17} fill="#b3261e" stroke="#fff6e0" strokeWidth={6} />
+            <text x={BRO[0] + 30} y={BRO[1] - 26} fontFamily="Baloo" fontSize={44} fill="#7a1a12" stroke="rgba(244,236,214,.9)" strokeWidth={7} paintOrder="stroke" letterSpacing={3.5}>1955 · FBI</text>
+          </g>) : null}
+        {/* o trecho Texas → Brasil não tem registro: «¿?» onde a câmera passa */}
+        {dv > 0 ? (
+          <g transform={`translate(${DUVIDA[0]} ${DUVIDA[1]}) scale(${dv})`}>
+            <circle r={92} fill="rgba(244,236,214,.8)" stroke="#7a1a12" strokeWidth={7} strokeDasharray="22 14" />
+            <text y={40} textAnchor="middle" fontFamily="Baloo" fontSize={112} fill="#7a1a12">¿?</text>
+          </g>) : null}
+        {/* ponto do Rio: 1964, FBI (data e fonte acima do nome; embaixo caía na faixa da legenda) */}
         {NOW >= 465.44 ? <circle cx={RIO[0]} cy={RIO[1]} r={17 * pop(NOW, 465.44)} fill="#b3261e" stroke="#fff6e0" strokeWidth={6} /> : null}
-        {/* à esquerda do pino, na altura dele: embaixo caía na faixa da legenda */}
+        {lab("FBI · 1964", [RIO[0] - 80, RIO[1] - 21], 36, "#7a1a12", 465.6, { textAnchor: "end" })}
         {lab("RÍO DE JANEIRO", [RIO[0] - 60, RIO[1] + 41], 54, "#7a1a12", 465.44, { textAnchor: "end" })}
       </svg>
     </div>
@@ -216,8 +216,8 @@ const CAM_A: Key[] = [K(T0, [0, 0], 0, 0), K(436.45, [0, 0], 0, 0, "l"), ...merg
 const sMesaEntra: Shot = { a: T0, b: T_S2, fade: 0, focus: 10, layers: [FONTES, ...mesa(), lente], cam: CAM_A };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// B · o mapa, norte (T_S2 → T_S3): IMPACTO no «sur» (a seta vermelha sai de Alcatraz, passa a fronteira do Texas e entra no
-// México; o S da rosa acende); a câmera segue a seta e volta à foto presa no Pacífico com um fio até Alcatraz (a cela,
+// B · o mapa, norte (T_S2 → T_S3): IMPACTO no «sur» (o S da rosa acende); a câmera abre para o sul e volta à foto presa
+// no Pacífico com um fio até Alcatraz (a cela,
 // março de 1962, Morris lendo), e mergulha nela.
 // ---------------------------------------------------------------------------------------------------------------------
 // Morris na cela (plano C): pés em (900, 800) da pintura, na fatia do chão
@@ -244,7 +244,7 @@ const FotoCela: React.FC<{ w: number; h: number; from: number }> = ({ w, h, from
     </div>
   );
 };
-const FOTO_D = 9.97, FOTO_HP = 210, FOTO_M: V2 = [1185, 1105];
+const FOTO_D = 9.97, FOTO_HP = 210, FOTO_M: V2 = [760, 1015];
 const FOTO: V2 = mw(FOTO_M, FOTO_D);
 const foto: Layer = H((w, h) => <FotoCela w={w} h={h} from={T_S2B + 0.05} />, FOTO[0], FOTO[1], FOTO_D, tw(FOTO_D, 1.5 * FOTO_HP), tw(FOTO_D, FOTO_HP), { from: T_S2B });
 const CAM_B: Key[] = [
@@ -255,7 +255,7 @@ const CAM_B: Key[] = [
 ];
 const layersB = [FONTES, MAPA("B"), foto];
 const sMapaN1: Shot = { a: T_S2, b: T_S2B, fade: 0, hits: [HIT.sur], focus: 10, layers: layersB, cam: CAM_B };
-const sMapaN2: Shot = { a: T_S2B, b: T_S3, fade: 0.3, focus: 10, layers: layersB, cam: CAM_B };
+const sMapaN2: Shot = { a: T_S2B, b: T_S3, fade: 0, focus: 10, layers: layersB, cam: CAM_B };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // C · a cela, março de 1962 (T_S3 → T_S4): Morris lendo (a respiração entra devagar, como na foto); «MARZO DE 1962»;
@@ -445,37 +445,43 @@ const CAM_D: Key[] = [
 ];
 const sPuente: Shot = { a: T_S4, b: T_S5, fade: 0, hits: [HIT.revolveres], focus: P_D, atmos: { poeira: 12, seed: 55, raios: { x: 0.18, ang: 24, forca: 0.35 } },
   layers: [FONTES, ...nitido(BGP("prof/cen-puente-1955", DS_PUENTE)), ano1955, profugo, ...desdeMexico, aduanero, morris55, documento, ...revolveres, ficha, billete, fianza, nuvem,
-    hud(CAM_D, 6.0, (w, h) => <Polvo w={w} h={h} k={(t) => io(lin(t, 459.35, 459.95))} />, { from: 459.3 })],
+    hud(CAM_D, 6.0, (w, h) => <Polvo w={w} h={h} k={(t) => 0.85 * io(lin(t, 459.35, 459.95))} />, { from: 459.3 })],
   cam: CAM_D };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// E · o mapa, sul (T_S5 → T_S6): a poeira abre na fronteira do Texas; a rota desce do México ao Brasil («BRASIL» acende) e
-// ao Rio; «1964»; o agente do FBI com a lupa no Rio; Morris-fantasma ao lado, com o nome riscado; o memorando real (a parte
+// E · o mapa, sul (T_S5 → T_S6): a poeira abre no ponto do Texas («1955 · FBI»); sem rota, a câmera passa por um «¿?» até
+// o Brasil («BRASIL» acende) e o Rio («FBI · 1964»); o agente do FBI com a lupa no Rio; a nota «HIPÓTESIS DEL FBI, 1964»
+// («¿FRANK MORRIS?» riscado → «¿OTRO NOMBRE?»); o memorando real (a parte
 // legível e a TARJA) cai sobre o mapa; IMPACTO no «tachado» e a câmera entra na tarja até o preto encher o quadro.
 // Cartão do cabeçalho do memorando em 463,0–467,25: canto de cima à direita livre.
 // ---------------------------------------------------------------------------------------------------------------------
 const TK_D = 9.96;
-const FBI = "c8-fbi-busca", FBI_HW = tw(TK_D, 330), MOG_HW = tw(TK_D, 300);
+const FBI = "c8-fbi-busca", FBI_HW = tw(TK_D, 330);
+// MOG_P: âncora do enquadramento à esquerda do agente (onde fica a nota da hipótese)
 const FBI_P: V2 = mw([RIO[0] + 10, RIO[1] + 6], TK_D), MOG_P: V2 = mw([2930, 2235], TK_D);
-// chega no Rio junto com a rota (sem ele o mapa ficava 4,5 s sem ninguém)
+// chega no Rio no «1964» (sem ele o mapa ficava 4,5 s sem ninguém)
 const fbiRio: Layer = Pg(FBI, FBI_P[0], FBI_P[1], TK_D, FBI_HW, { from: 463.2, life: 0.6, mv: (t) => ({ s: pop(t, 463.2, 0.3) }) });
-const morrisFantasma: Layer = Pg(ANDA, MOG_P[0], MOG_P[1], TK_D, MOG_HW, { from: 467.3, life: 0.4, mv: (t) => ({ s: pop(t, 467.3, 0.3), o: 0.8 }) });
-const Nombre: React.FC<{ w: number; h: number }> = ({ w, h }) => {
+// Morris no Rio não aparece: é só a hipótese do FBI em 1964. Uma nota do agente diz isso: «¿FRANK MORRIS?», riscado no «otro
+// nombre» e trocado por «¿OTRO NOMBRE?». Sai antes do mergulho na tarja (a câmera a cortaria no topo).
+const Hipotese: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const NOW = useNow(), k = pop(NOW, 467.5, 0.25), r = lin(NOW, 469.56, 469.85), n = NOW >= 469.9;
   return (
     <div style={{ width: w, height: h, position: "relative", transform: `scale(${k}) rotate(-3deg)` }}>
-      <div style={{ position: "absolute", inset: 0, background: "#fbf7ea", border: `${h * 0.06}px solid #b3261e`, borderRadius: h * 0.12, boxShadow: "0 4px 10px rgba(0,0,0,.35)" }} />
-      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Baloo", fontSize: h * 0.42, color: "#2a2620", letterSpacing: h * 0.02 }}>
-        {n ? "¿ ? ? ?" : "FRANK MORRIS"}</div>
-      {!n && r > 0 ? <div style={{ position: "absolute", left: w * 0.08, top: h * 0.47, width: w * 0.84 * r, height: h * 0.1, background: "#b3261e" }} /> : null}
+      <div style={{ position: "absolute", inset: 0, background: "#fbf7ea", border: `${h * 0.045}px dashed #b3261e`, borderRadius: h * 0.1, boxShadow: "0 4px 10px rgba(0,0,0,.35)" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: h * 0.1, textAlign: "center", fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: h * 0.17,
+        color: "#7a1a12", letterSpacing: h * 0.005 }}>HIPÓTESIS DEL FBI, 1964</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: h * 0.38, textAlign: "center", fontFamily: "Baloo", fontSize: h * 0.36, lineHeight: 1.2, color: "#2a2620" }}>
+        {n ? "¿OTRO NOMBRE?" : "¿FRANK MORRIS?"}</div>
+      {!n && r > 0 ? <div style={{ position: "absolute", left: w * 0.1, top: h * 0.6, width: w * 0.8 * r, height: h * 0.07, background: "#b3261e" }} /> : null}
     </div>
   );
 };
-const NOM: V2 = add(MOG_P, 0, -tw(TK_D, 360));
-const nombre: Layer = H((w, h) => <Nombre w={w} h={h} />, NOM[0], NOM[1], TK_D - 0.01, tw(TK_D, 300), tw(TK_D, 66), { from: 467.5 });
-const interroga: Layer = (() => { const p = add(MOG_P, tw(TK_D, 120), -tw(TK_D, 260)); return T("?", p[0], p[1], TK_D - 0.02, 110, 467.35, YELLOW, 0); })();
-const ANO64: V2 = mw([2650, 2000], 9.98); // à esquerda de onde Morris-fantasma aparece (em 2880 o rosto dele cobria o «1964»)
-const ano1964: Layer = T("1964", ANO64[0], ANO64[1], 9.98, 64, 462.88, SIGN, 0);
+const NOTA: V2 = mw([2840, 2095], TK_D - 0.01);
+const nota: Layer = H((w, h) => <Hipotese w={w} h={h} />, NOTA[0], NOTA[1], TK_D - 0.01, tw(TK_D, 340), tw(TK_D, 100), { from: 467.5, to: 471.35,
+  mv: (t) => ({ o: 1 - lin(t, 471.15, 471.35) }) });
+const interroga: Layer = (() => { const p = add(MOG_P, tw(TK_D, 120), -tw(TK_D, 260)); return T("?", p[0], p[1], TK_D - 0.02, 110, 467.35, YELLOW, 0, 470.7); })();
+const ANO64: V2 = mw([2650, 2000], 9.98);
+const ano1964: Layer = T("1964", ANO64[0], ANO64[1], 9.98, 64, 462.88, SIGN, 0, 471.2);
 // o memorando de 1964 (c8-d10-tachado: «…might be living in the Rio de Janeiro area under an assumed name…» + a tarja b1)
 const PAP_D = 9.5, PAP_W = 900, PAP_H = (PAP_W * 296) / 1600; // px de tela com a câmera em z = 0
 const PAP: V2 = mw([2880, 2340], PAP_D); // cobre as pernas dos dois: no quadro do memorando eles aparecem da cintura para cima
@@ -501,6 +507,7 @@ const FBI_C: V2 = add(FBI_P, 0, -tw(TK_D, 150));
 const CAM_E: Key[] = [
   K(T_S5, mw(BRO), 2.6, 0),
   K(460.45, add(mw(BRO), 30, 40), 2.5, 0, "l"),
+  K(461.2, mw(DUVIDA), 1.95, 0, "io"), // sem rota: a câmera para no «¿?» entre o Texas e o Brasil
   K(461.95, mw(BRA), 1.3, 0, "io"),
   K(463.2, add(mix(mw(RIO), mw(BRA), 0.4), -30, -60), 2.6, 0, "io"), K(464.35, add(mix(mw(RIO), mw(BRA), 0.4), -20, -60), 2.7, 0, "l"),
   K(465.0, add(FBI_C, -40, 30), 4.1, 0, "io"), K(466.95, add(FBI_C, -32, 30), 4.3, 0, "l"),
@@ -510,15 +517,16 @@ const CAM_E: Key[] = [
   ...mergulho(471.95, T_S6, add(TARJA, 4, 0), 4.35, TARJA, PAP_D, TARJA_HP).slice(1),
 ];
 const sMapaS: Shot = { a: T_S5, b: T_S6, fade: 0, hits: [HIT.tachado], focus: 10,
-  layers: [FONTES, MAPA("E"), ano1964, fbiRio, morrisFantasma, nombre, interroga, memo,
-    hud(CAM_E, 5.0, (w, h) => <Polvo w={w} h={h} k={(t) => 1 - io(lin(t, T_S5, 460.5))} />, { to: 460.55 }),
+  layers: [FONTES, MAPA("E"), ano1964, fbiRio, nota, interroga, memo,
+    hud(CAM_E, 5.0, (w, h) => <Polvo w={w} h={h} k={(t) => 0.85 * (1 - io(lin(t, T_S5, 460.45)))} />, { to: 460.55 }),
     hud(CAM_E, 9.2, (w, h) => <Cor w={w} h={h} c="#000" k={(t) => lin(t, 472.8, 473.0)} />, { from: 472.75 })],
   cam: CAM_E };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// F · a mesa do arquivo outra vez (T_S6 → FIM): o preto abre na carta (texto original, em inglês) sob a lupa; o agente do FBI
+// F · a mesa do arquivo outra vez (T_S6 → FIM): o preto abre na carta (fragmentos, em inglês, sem assinatura: o texto integral nunca foi publicado) sob a lupa; o agente do FBI
 // atrás da mesa espia; selos HUELLAS · ADN · LETRA, «NO CONCLUYENTE»; IMPACTO no «trato» (as linhas da TV marcadas, «EL
-// TRATO»); a TV chega e mostra o anúncio que nunca foi ao ar («1 AÑO · MÉDICO»), apaga, «NUNCA SE EMITIÓ», some; o FBI sai,
+// TRATO»); a TV chega e mostra o que a carta pede («1 AÑO · MÉDICO»), apaga e some (sem carimbo: o FATOS não diz nada sobre
+// o anúncio); o FBI sai,
 // a carta é puxada para fora do quadro e o policial de hoje entra lendo; faz «não» e joga a carta na caixa do arquivo;
 // «2013 → 2018»; ele sai e a câmera volta ao [0, 0] da mesa vazia (o cap. 9 abre ali). Dois planos: o impacto deixa 3%.
 // ---------------------------------------------------------------------------------------------------------------------
@@ -528,7 +536,7 @@ const CAR_D = 9.2, CAR_W = 190, CAR_H = 247; // px da pintura
 const CAR: V2 = Wp(695, 600, CAR_D);
 const pg = (u: number, v: number): V2 => [CAR[0] + (u / PG_W - 0.5) * pw(CAR_W, CAR_D), CAR[1] + (v / PG_H - 0.5) * pw(CAR_H, CAR_D)];
 // a folha em faixas (unidades da página, 1000 × 1300): 1º parágrafo e carimbo até v ≈ 425; faixa vazia; selos 520–710; linhas
-// da TV 750–1115; «This is no joke» e a assinatura até 1240. O close do «trato» corta a folha em V_TOPO (na faixa vazia): o
+// da TV 750–1115; «This is no joke» até 1200. O close do «trato» corta a folha em V_TOPO (na faixa vazia): o
 // parágrafo e o carimbo ficam inteiros fora do quadro, e tudo o que aparece fica inteiro, com ≥ 60 px de margem.
 const LINHAS: { txt: string; v: number; tv?: boolean }[] = [
   { txt: "My name is John Anglin. I escape", v: 180 }, { txt: "from Alcatraz in June 1962 with", v: 250 },
@@ -560,14 +568,13 @@ const Pagina: React.FC<{ NOW: number }> = ({ NOW }) => {
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(175deg, #fbf9f1, #efe9d8)", boxShadow: "0 6px 22px rgba(0,0,0,.45)" }} />
       <div style={{ position: "absolute", left: 120, top: 0, width: 3, height: PG_H, background: "rgba(220,90,90,.5)" }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 70, textAlign: "center", fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: 30, letterSpacing: 2, color: "#5d5448" }}>
-        TEXTO ORIGINAL DE LA CARTA · recibida en 2013</div>
+        FRAGMENTOS DE LA CARTA · recibida en 2013</div>
       {LINHAS.map((L, i) => (
         <React.Fragment key={i}>
           {L.tv ? <div style={{ position: "absolute", left: 140, top: L.v - 50, width: 820 * marca, height: 64, background: "rgba(255,214,60,.55)", borderRadius: 8 }} /> : null}
           <div style={{ position: "absolute", left: 150, top: L.v - 58, fontFamily: "Caveat", fontWeight: 700, fontSize: 62, lineHeight: 1, color: "#1d2a5c", whiteSpace: "nowrap",
             transform: `rotate(${-0.6 + (i % 3) * 0.4}deg)` }}>{L.txt}</div>
         </React.Fragment>))}
-      <div style={{ position: "absolute", left: 640, top: 1150, fontFamily: "Caveat", fontWeight: 700, fontSize: 90, color: "#1d2a5c" }}>John</div>
       <div style={{ position: "absolute", left: 100, top: 520, display: "flex", gap: 110 }}>
         <Selo txt="HUELLAS" from={475.47} icone={ICO_HUELLA} NOW={NOW} />
         <Selo txt="ADN" from={476.04} icone={ICO_ADN} NOW={NOW} />
@@ -618,7 +625,8 @@ const fbiMesa: Layer[] = [
   { ...Pg(FBI, G_P[0], G_P[1], G_D, G_HW, { from: 487.85, to: 488.7, life: 0, shadow: false }),
     mv: (t) => desl(G_D, -pw(700, G_D) * lin(t, 487.85, 488.65), gSobe(t) - passo(t, 487.85, 488.65, 10)) },
 ];
-// a TV de época: cai na mesa no «televisión», acende, «1 AÑO» e «MÉDICO», apaga, «NUNCA SE EMITIÓ», some numa nuvem
+// a TV de época: cai na mesa no «televisión», acende com o que a carta pede («1 AÑO» e «MÉDICO»), apaga, some numa nuvem
+// (sem carimbo: o FATOS só diz que o FBI não confirmou nem descartou a carta)
 const TV_D = 10.9, TV_HW = tw(TV_D, 240 * PX);
 const TV_P: V2 = Wp(930, 655, TV_D);
 const TV_W = TV_HW * asp("c8-tv");
@@ -641,7 +649,8 @@ const Tela: React.FC<{ w: number; h: number }> = ({ w, h }) => {
       {NOW < 487.92 ? (
         <div style={{ position: "absolute", inset: 0, transform: `scale(${sx}, ${sy})`, background: "radial-gradient(ellipse at 50% 45%, #3d6d8f, #16324a 70%)", display: "flex", flexDirection: "column",
           alignItems: "center", justifyContent: "center", gap: h * 0.05, filter: liga < 1 || NOW >= 487.7 ? "brightness(2.2)" : undefined }}>
-          <div style={{ fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: h * 0.1, color: "#cfe6ff", letterSpacing: h * 0.01 }}>AVISO OFICIAL</div>
+          {/* o que a carta pedia (não um anúncio que existiu: o FATOS não diz se houve ou não) */}
+          <div style={{ fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: h * 0.075, color: "#cfe6ff", letterSpacing: h * 0.006, whiteSpace: "nowrap" }}>LO QUE PIDE LA CARTA</div>
           {it("1 AÑO", <><rect x={-16} y={-16} width={32} height={32} fill="none" stroke="#fff" strokeWidth={3} />{[-8, 0, 8].map((x) => <line key={x} x1={x} y1={-16} x2={x} y2={16} stroke="#fff" strokeWidth={3} />)}</>, 483.71)}
           {it("MÉDICO", <><rect x={-5} y={-16} width={10} height={32} fill="#ff5a5a" /><rect x={-16} y={-5} width={32} height={10} fill="#ff5a5a" /></>, 485.35)}
           <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, rgba(0,0,0,0) 2px 5px)" }} />
@@ -650,8 +659,6 @@ const Tela: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   );
 };
 const tela: Layer = H((w, h) => <Tela w={w} h={h} />, TV_SC[0], TV_SC[1], TV_D, 0.625 * TV_W, 0.382 * TV_HW, { from: 482.25, to: 488.7, mv: tvMv });
-const nuncaTv: Layer = H((w, h) => <Stamp txt="NUNCA SE EMITIÓ" from={487.92} rot={-8} w={w} h={h} />, TV_SC[0], TV_SC[1], TV_D - 0.03, 0.95 * TV_W, 0.3 * TV_W,
-  { from: 487.92, to: 488.5 });
 // a TV some ainda no plano aberto (a câmera só sobe para o policial em 488,35: antes, o carimbo descia para a faixa da legenda)
 const nuvemTv: Layer = H((w, h) => <Fumaca w={w} h={h} t0={488.4} />, TV_SC[0], TV_SC[1] + tw(TV_D, 20), TV_D - 0.05, 1.8 * TV_W, 1.5 * TV_HW, { from: 488.4, to: 489.2 });
 // o policial de hoje (H): entra lendo a carta, faz «não» no «no le creyeron», joga a carta na caixa, sai pela esquerda
@@ -682,7 +689,7 @@ const voa: Layer = H((w, h) => <Folha w={w} h={h} />, CAIXA[0], CAIXA[1], VOA_D,
   const x = a[0] + (CAIXA[0] - a[0]) * u, y = a[1] + (CAIXA[1] - a[1]) * u - Math.sin(Math.PI * u) * pw(160, VOA_D) + (CAIXA_FUNDO[1] - CAIXA[1]) * cai * cai;
   return { ...desl(VOA_D, x - CAIXA[0], y - CAIXA[1]), rot: -200 * u + 15 };
 } });
-const marshals: Layer = rotulo("LOS MARSHALS", add(H_FACE, -tw(H_D, 330), -tw(H_D, 40)), add(H_FACE, -tw(H_D, 60), tw(H_D, 140)), H_D - 0.2, 52, 488.35, 490.95, "#ffd84a");
+const marshals: Layer = rotulo("LOS MARSHALS", add(H_FACE, -tw(H_D, 330), -tw(H_D, 40)), add(H_FACE, -tw(H_D, 60), tw(H_D, 140)), H_D - 0.2, 52, 488.95, 490.95, "#ffd84a");
 const anos: Layer = (() => { const p = Wp(520, 300, 20); return T("2013 → 2018", p[0], p[1], 20, 56, 492.65, SIGN, 0.4, 494.1); })(); // sai antes de o policial passar na frente
 // enquadramentos da carta (contas em px de tela, câmera sem tremor):
 //  · folha inteira: 790 px de altura, de y ≈ 40 a 830 (acima da faixa da legenda), o agente à esquerda com o rosto em y ≈ 300;
@@ -707,7 +714,7 @@ const CAM_F: Key[] = [
   K(492.95, mix(H_C, CAIXA, 0.5), 2.1, 0, "io"), K(494.0, [-60, -20], 1.0, 0, "l"),
   K(495.15, [0, 0], 0, 0, "io"), K(FIM, [0, 0], 0, 0, "l"),
 ];
-const layersF: Layer[] = [FONTES, ...mesa(), ...fbiMesa, carta, trato, tv, tela, nuncaTv, nuvemTv, ...marshal, voa, marshals, anos];
+const layersF: Layer[] = [FONTES, ...mesa(), ...fbiMesa, carta, trato, tv, tela, nuvemTv, ...marshal, voa, marshals, anos];
 // a carta é HTML (sempre nítida): o foco do começo fica no agente
 const focoF = (t: number) => (t < 481.6 ? G_D : t < 488.0 ? TV_D : t < 492.4 ? H_D : 11);
 const sMesa1: Shot = { a: T_S6, b: T_S6B, fade: 0, hits: [HIT.trato], focus: focoF, atmos: { poeira: 12, seed: 81 },

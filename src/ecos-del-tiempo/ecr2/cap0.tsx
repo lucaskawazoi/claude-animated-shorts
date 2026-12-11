@@ -275,7 +275,7 @@ const g1Mv = (t: number): Mv => ({ ...desl(G1_D, g1x(t), -passo(t, 0.28, 2)), ro
 const sCorredor: Shot = { a: 0, b: T1, fade: 0, atmos: { poeira: 14, seed: 2 },
   focus: (t) => (t < 0.9 ? G1_D : G1_D + 28 * lin(t, 0.9, T1)),
   layers: [FONTES, ...BGP("prof/cen-alcatraz-corredor", DS_CORR),
-    T("12 DE JUNIO DE 1962 · 7:15", Wp(768, 268, 16.6)[0], Wp(768, 268, 16.6)[1], 16.6, 38, 0.1, SIGN, 0.45),
+    T("12 DE JUNIO DE 1962 · 7:20", Wp(768, 268, 16.6)[0], Wp(768, 268, 16.6)[1], 16.6, 38, 0.1, SIGN, 0.45),
     portalL((w, h) => <Porta w={w} h={h} bg="cen-cela-1962" flip dentro={<>{cabecaDentro()}{rejillaDentro(796, 554)}{gradeDentro(GRADE_M)}</>} />, GATE[0], GATE[1], 39.8, GATE_HP),
     { ...Pg("guarda-anda", 0, G1_Y, G1_D, G1_HW, { life: 0 }), mv: g1Mv },
     H((w, h) => <Facho w={w} h={h} />, 0.93 * G1_HW * asp("guarda-anda") - (G1_HW * asp("guarda-anda")) / 2 + 300, G1_Y - 0.5 * G1_HW, G1_D - 0.05, 600, 260,
@@ -289,16 +289,19 @@ const sCorredor: Shot = { a: 0, b: T1, fade: 0, atmos: { poeira: 14, seed: 2 },
 // ventilação cai e a câmera mergulha pelo buraco (portal com a margem à noite). Dois planos (o impacto deixa 3% de zoom).
 // ---------------------------------------------------------------------------------------------------------------------
 const MAC0: V2 = [REST[0] + 85, REST[1] - 17], MAC1: V2 = [REST[0] + 105, REST[1] - 28];
+const CELA_X = 533, CELA_Y = -380;
 const CAM_CELA: Key[] = [
   K(T1, [0, 0], 0, 0),
-  K(2.15, [363, -160], 4.2, 0, "o"), K(4.22, [363, -160], 4.2, 0, "l"), // pousa no guarda e na cabeça e segura até o impacto
+  // pousa no guarda e na cabeça e segura até o impacto; enquadrado para o braço dele passar pelo vão entre duas barras
+  K(2.15, [CELA_X, CELA_Y], 4.2, 0, "o"), K(4.22, [CELA_X, CELA_Y], 4.2, 0, "l"),
   K(4.5, [330, -110], 2.4, 0, "o"), K(5.3, [210, 470], 8.4, -1, "io"),
   K(5.85, MAC0, 10.0, 0, "o"), K(8.25, MAC1, 10.4, 1, "l"), K(9.0, [MAC1[0] + 12, MAC1[1] - 6], 10.55, 1, "l"),
   K(9.3, [150, 320], 4.0, 0, "io"), K(9.38, [152, 312], 4.2, 0, "l"),
   ...mergulho(9.38, T3, [152, 312], 4.2, VENT_M, VENT_D, VENT_HP).slice(1),
 ];
-// o guarda (fora da cela, à frente das barras): a mão de guarda-estende fica no cabelo da cabeça qualquer que seja a câmera
-const G_D = 13.8, G_HW = 900;
+// o guarda FORA da cela (FBI: «the guard reached through the bars»): no corredor, à frente das barras e perto da câmera
+// (grande, cortado nas pernas, as barras atrás dele); a mão de guarda-estende fica no cabelo da cabeça qualquer que seja a câmera
+const G_D = 12.0, G_HW = 900;
 const MAO_E: V2 = [0.948, 0.316];
 const pesGuarda = (t: number): V2 => {
   const m = unproj(CAM_CELA, t, proj(CAM_CELA, t, CONTATO, 33.05), G_D), w = G_HW * asp("guarda-estende");
@@ -306,20 +309,18 @@ const pesGuarda = (t: number): V2 => {
 };
 // três cutucões («para despertar a un preso») enquanto a câmera segura
 const cutuca = (t: number) => { const s = [2.14, 2.75, 3.36].find((s0) => t > s0 && t < s0 + 0.24); return s === undefined ? 0 : Math.sin(((t - s) / 0.24) * Math.PI); };
-const P_ANDA = pesGuarda(2.06), P_SALTO = pesGuarda(HITS.rueda);
-const P_LAND: V2 = [P_SALTO[0] - 300, P_SALTO[1]];
-const P_STAND: V2 = [-470, 760];
-const guardaAnda: Layer = { ...Pg("guarda-anda", 0, 0, G_D, G_HW, { life: 0, from: 1.55, to: 2.06 }),
-  mv: (t) => ({ ...desl(G_D, P_ANDA[0] - (1 - outC(lin(t, 1.55, 2.06))) * 900, P_ANDA[1] - passo(t, 1.55, 2.06, 14)), rot: Math.sin(t * 9.5) * 2 }) };
-const guardaEstende: Layer = { ...Pg("guarda-estende", 0, 0, G_D, G_HW, { life: 0.5, from: 2.06, to: HITS.rueda }),
+// ele entra pela esquerda só quando a câmera já está quase pousada (antes disso a cabeça dele saía pelo alto do quadro)
+const P_ANDA = pesGuarda(2.08), P_SALTO = pesGuarda(HITS.rueda);
+const guardaAnda: Layer = { ...Pg("guarda-anda", 0, 0, G_D, G_HW, { life: 0, from: 1.85, to: 2.08 }),
+  mv: (t) => ({ ...desl(G_D, P_ANDA[0] - (1 - outC(lin(t, 1.85, 2.08))) * 900, P_ANDA[1] - passo(t, 1.85, 2.08, 14)), rot: Math.sin(t * 9.5) * 2 }) };
+const guardaEstende: Layer = { ...Pg("guarda-estende", 0, 0, G_D, G_HW, { life: 0.5, from: 2.08, to: HITS.rueda }),
   mv: (t) => { const p = pesGuarda(t); return desl(G_D, p[0] + 16 * cutuca(t), p[1]); } };
+// pula para trás no impacto e já sai pela esquerda (corredor afora) antes de a câmera descer até a cabeça
 const susto = (t: number): V2 => {
-  if (t < 4.75) { const u = lin(t, HITS.rueda, 4.75); return [P_SALTO[0] - 300 * outC(u), P_SALTO[1] - 60 * Math.sin(Math.PI * u)]; }
-  // a cabeça é a estrela da macro: o guarda sai pela esquerda e só reaparece de pé no recuo
-  const u = io(lin(t, 5.0, 5.6));
-  return [P_LAND[0] + (P_STAND[0] - P_LAND[0]) * u, P_LAND[1] + (P_STAND[1] - P_LAND[1]) * u];
+  const u = lin(t, HITS.rueda, 4.75), sai = io(lin(t, 4.6, 4.85));
+  return [P_SALTO[0] - 300 * outC(u) - 1800 * sai, P_SALTO[1] - 60 * Math.sin(Math.PI * u)];
 };
-const guardaSusto: Layer = { ...Pg("guarda-susto", 0, 0, G_D, G_HW, { life: 1.6, from: HITS.rueda }), mv: (t) => desl(G_D, ...susto(t)) };
+const guardaSusto: Layer = { ...Pg("guarda-susto", 0, 0, G_D, G_HW, { life: 1.6, from: HITS.rueda, to: 5.0 }), mv: (t) => desl(G_D, ...susto(t)) };
 // a cabeça: no travesseiro até o impacto; depois rola (pontos da pintura em profundidades que diminuem) até REST
 const headA: Layer = O("cabeca", HA[0], HA[1], 33.05, HW_CAB, { to: HITS.rueda, sharp: true, mv: (t) => ({ rot: 5 * cutuca(t) * Math.sin(t * 40) }) });
 const cobertor: Layer = H((w, h) => <Cobertor w={w} h={h} />, Wp(COB_C[0], COB_C[1], 33.0)[0], Wp(COB_C[0], COB_C[1], 33.0)[1], 33.0, (COB_W * PX * 33) / F, (COB_H * PX * 33) / F);
@@ -352,8 +353,8 @@ const celaComum = (nitida: boolean): Layer[] => [FONTES, ...cela(true, nitida), 
 const sCela1: Shot = { a: T1, b: T2, fade: 0, hits: [HITS.rueda], focus: (t) => (t < 4.3 ? G_D + 1 : 20),
   layers: [...celaComum(true), guardaAnda, guardaEstende, guardaSusto], cam: CAM_CELA };
 const sCela2: Shot = { a: T2, b: T3, fade: 0.4, focus: (t) => (t < 9.3 ? D_REST : D_REST + 21 * lin(t, 9.3, T3)),
-  // o guarda sai de cena antes do recuo (aparecia cortado na borda esquerda, só o braço, no caminho até a grade)
-  layers: [...celaComum(false), { ...guardaSusto, to: 9.0 }, pocaCab, ...rotulosCab], cam: CAM_CELA };
+  // o guarda já saiu pela esquerda no plano anterior
+  layers: [...celaComum(false), pocaCab, ...rotulosCab], cam: CAM_CELA };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // C · a margem à noite (T3 → T4): os três nas pedras, a balsa; panorâmica para a prisão («NADIE ESCAPA»); IMPACTO na
@@ -458,10 +459,11 @@ const Pasta: React.FC<{ w: number; h: number; selo: number; velha?: number }> = 
         <div style={{ fontSize: w * 0.085, letterSpacing: w * 0.006 }}>ALCATRAZ · 1962</div>
       </div>
       {NOW >= selo ? (
-        <div style={{ position: "absolute", left: w * 0.06, top: h * 0.42, width: w * 0.88, height: h * 0.34, display: "flex", alignItems: "center", justifyContent: "center",
+        // carimbo mais alto na pasta: no mergulho em tela cheia ele fica acima da faixa da legenda
+        <div style={{ position: "absolute", left: w * 0.06, top: h * 0.29, width: w * 0.88, height: h * 0.34, display: "flex", alignItems: "center", justifyContent: "center",
           transform: `rotate(-9deg) scale(${k})`, opacity: so, mixBlendMode: "multiply" }}>
           <div style={{ border: `${w * 0.022}px solid #c81e1e`, borderRadius: w * 0.04, padding: `${w * 0.01}px ${w * 0.05}px`, color: "#c81e1e", fontFamily: "Baloo",
-            fontSize: w * 0.13, lineHeight: 1.0, textAlign: "center", letterSpacing: w * 0.006 }}>PRESUNTOS<br />AHOGADOS</div>
+            fontSize: w * 0.108, lineHeight: 1.0, textAlign: "center", letterSpacing: w * 0.006 }}>PRESUNTOS<br />AHOGADOS</div>
         </div>) : null}
       {velha > 0 ? <div style={{ position: "absolute", inset: 0, borderRadius: w * 0.02, opacity: velha, mixBlendMode: "multiply",
         background: "radial-gradient(ellipse at 30% 25%, rgba(255,255,255,0) 30%, rgba(150,110,60,.55) 100%), repeating-linear-gradient(80deg, rgba(120,90,50,.12) 0 2px, rgba(0,0,0,0) 2px 9px)" }} /> : null}
@@ -474,7 +476,7 @@ const pastaFbi: Layer = H((w, h) => <Pasta w={w} h={h} selo={HITS.ahogaron} />, 
 const Mao: React.FC<{ w: number; h: number }> = ({ w, h }) => <div style={{ width: w, height: h, borderRadius: "50%", background: "radial-gradient(circle at 35% 30%, #5a3a2a, #2a1810 70%)", border: `${w * 0.06}px solid #1a0e08` }} />;
 const MAO_ESQ = agPt(0.864, 0.467), MAO_R = 0.075 * AG_W;
 const maoEsq: Layer = H((w, h) => <Mao w={w} h={h} />, MAO_ESQ[0], MAO_ESQ[1], PASTA_D - 0.01, 2 * MAO_R, 2 * MAO_R, { to: 21.45 });
-const CARIMBO_ALVO: V2 = [PASTA_C[0] - 0.05 * PASTA_W, PASTA_C[1] + 0.02 * PASTA_H];
+const CARIMBO_ALVO: V2 = [PASTA_C[0] - 0.05 * PASTA_W, PASTA_C[1] - 0.11 * PASTA_H]; // acompanha a marca (0,13 da pasta acima)
 // o carimbo espera erguido ao lado do rosto (nunca na frente dele), desce em arco no «ahogaron» e sai pelo alto à esquerda
 const carimboY = (t: number) => (t < 20.24 ? -110 + 18 * Math.sin(t * 6) : t < HITS.ahogaron ? -110 + 110 * Math.pow(lin(t, 20.24, HITS.ahogaron), 2) : -380 * outC(lin(t, 20.55, 20.9)));
 const carimboX = (t: number) => (t < 20.24 ? -95 : t < HITS.ahogaron ? -95 * (1 - lin(t, 20.24, HITS.ahogaron)) : -110 * outC(lin(t, 20.55, 20.9)));
@@ -587,8 +589,8 @@ const Carta: React.FC<{ w: number; h: number }> = ({ w, h }) => {
       <div style={{ position: "absolute", left: 0, top: 0, width: PG_W, height: PG_H, transform: `scale(${s})`, transformOrigin: "0 0" }}>
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(175deg, #fbf9f1, #f1ecdd)", boxShadow: "0 4px 20px rgba(0,0,0,.4)" }} />
         <div style={{ position: "absolute", left: 255, top: 0, width: 3, height: PG_H, background: "rgba(220,90,90,.5)" }} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 48, textAlign: "center", fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: 26,
-          letterSpacing: 2, color: "#5d5448" }}>TEXTO ORIGINAL DE LA CARTA · recibida en 2013</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 48, textAlign: "center", fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: 23,
+          letterSpacing: 2, color: "#5d5448" }}>FRAGMENTOS DE LA CARTA · recibida en 2013</div>
         {/* «John Anglin» marcado no impacto */}
         <div style={{ position: "absolute", left: U_TXT + 222, top: 175, width: 230 * marca, height: 40, background: "rgba(255,214,60,.55)", borderRadius: 6 }} />
         {LINHAS.map((L, i) => {
@@ -597,8 +599,7 @@ const Carta: React.FC<{ w: number; h: number }> = ({ w, h }) => {
           return <div key={i} style={{ position: "absolute", left: U_TXT, top: L.v - 46, fontFamily: "Caveat", fontWeight: 700, fontSize: FS_TXT, lineHeight: 1,
             color: "#1d2a5c", whiteSpace: "nowrap", paddingRight: 24, clipPath: `inset(-20% ${(1 - p) * 100}% -20% 0)`, transform: `rotate(${-0.6 + (i % 3) * 0.4}deg)` }}>{L.txt}</div>;
         })}
-        {NOW >= 36.4 ? <div style={{ position: "absolute", left: 560, top: 1080, fontFamily: "Caveat", fontWeight: 700, fontSize: 84, color: "#1d2a5c",
-          clipPath: `inset(-20% ${(1 - clamp((NOW - 36.4) / 0.5)) * 100}% -20% 0)` }}>John</div> : null}
+        {/* sem assinatura: o texto integral nunca foi publicado, só os trechos (FATOS 4c) */}
         <div style={{ position: "absolute", left: 22, top: 430, width: 230, height: 165 }}>
           <Foto w={230} h={165} from={27.33} rot={-4} figs={[{ src: "john-balsa", x: 0.32, y: 0.95, h: 0.78, k: 1 }]} />
         </div>

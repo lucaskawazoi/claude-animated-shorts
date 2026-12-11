@@ -6,7 +6,7 @@
 //   render na placa (19h–10h, fila de 3 vagas): bash edt-render.sh ecr2 EdtEcr2Filme 0-<último> out/ecr2/filme.mp4 (ENTRY abaixo)
 import "./medidas";
 import React from "react";
-import { AbsoluteFill, Composition, registerRoot, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Composition, Freeze, registerRoot, useCurrentFrame } from "remotion";
 import { Caption, Film, FPS, setFrame } from "../../ponzi/motor";
 import { Evidencias } from "../evidencias";
 import type { Card } from "../evidencias";
@@ -23,20 +23,38 @@ import * as C9 from "./cap9";
 import W from "./palavras-filme.json";
 
 setFrame(1920, 1080, "edt/ecr2/");
-export const FIM_VOZ = 584.02;
-export const TOTAL = 602; // s: voz + ≈ 18 s de tela final
+type Word = { text: string; start: number; end: number };
+export const FIM_VOZ = (W as Word[])[W.length - 1].end; // 585,67 desde a frase regravada (era 584,02)
+export const TOTAL = 602; // s: voz + ≈ 16 s de tela final
 const CAPS = [C0, C1, C2, C3, C4, C5, C6, C7, C8, C9] as { SHOTS: any[]; CARDS?: Card[] }[];
 const SHOTS = CAPS.flatMap((c) => c.SHOTS).sort((a, b) => a.a - b.a);
 const CARDS = CAPS.flatMap((c) => c.CARDS ?? []);
-type Word = { text: string; start: number; end: number };
-const Filme: React.FC = () => (
-  <AbsoluteFill style={{ background: "#000" }}>
-    <Film shots={SHOTS} />
-    <Evidencias cards={CARDS} />
-    {/* a legenda segura a palavra 0,5 s depois do fim; a última («aquí») não invade a tela final */}
-    {useCurrentFrame() / FPS < FIM_VOZ + 0.05 && <Caption W={W as Word[]} top={() => 860} />}
-  </AbsoluteFill>
-);
+// A frase do «cuéntale» foi regravada (crítico de fora, 10/12): «…todavía TIENE EN SU LISTA DE BUSCADOS a un hombre de cien años»
+// ficou 1,65 s mais longa. Os capítulos seguem nos tempos da voz antiga; a imagem SEGURA nestes quadros (antigos) por n quadros
+// e o resto anda atrasado. Os efeitos do cap. 9 depois de 567,85 s andaram o mesmo em som/cap9.json.
+const SEGURA: [number, number][] = [[Math.round(567.85 * FPS), 44], [Math.round(569.88 * FPS), 5]];
+const quadroAntigo = (f: number) => {
+  let atraso = 0;
+  for (const [q, n] of SEGURA) {
+    if (f < q + atraso) break;
+    if (f < q + atraso + n) return q;
+    atraso += n;
+  }
+  return f - atraso;
+};
+const Filme: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <Freeze frame={quadroAntigo(f)}>
+        <Film shots={SHOTS} />
+        <Evidencias cards={CARDS} />
+      </Freeze>
+      {/* a legenda segura a palavra 0,5 s depois do fim; a última («aquí») não invade a tela final */}
+      {f / FPS < FIM_VOZ + 0.05 && <Caption W={W as Word[]} top={() => 860} />}
+    </AbsoluteFill>
+  );
+};
 registerRoot(() => (
   <Composition id="EdtEcr2Filme" component={Filme} durationInFrames={Math.round(TOTAL * FPS)} fps={FPS} width={1920} height={1080} />
 ));

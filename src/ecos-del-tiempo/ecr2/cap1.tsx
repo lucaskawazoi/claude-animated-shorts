@@ -1,7 +1,7 @@
 import "./medidas";
 // Capítulo 1 do ECR2 «Alcatraz, 1962» (55,50 → 108,22 s do filme, «el cuarto hombre»). Uma câmera só:
 // A · a cela do West, o MESMO plano em que o cap. 0 termina (barras, «EL CUARTO HOMBRE») → IMPACTO em «Allen», ficha real →
-//     ele conta (pose nova) → a declaração dele entra voando, carimbo «SU VERSIÓN», mergulho na foto da ilha presa nela
+//     ele conta (pose nova) → a declaração real dele (cartão do FBI), balão com a ilha, carimbo «SU VERSIÓN», mergulho no balão
 // B · a ilha: IMPACTO em «roca», «LA ROCA», «BAHÍA DE SAN FRANCISCO»; mecanismo: um nadador qualquer sai da margem pela linha
 //     «2 KM», treme (termômetro «10–12 °C»), a corrente o leva para a Golden Gate («MAR ADENTRO»); 1934 → 1962, «FUGAS
 //     LOGRADAS» e o carimbo «0» → mergulho numa janela acesa
@@ -141,8 +141,8 @@ const some = (a: number, b: number) => (t: number): Mv => ({ o: 1 - lin(t, a, b)
 // A · a cela do Allen West (55,50 → TB). Começa no plano exato em que o cap. 0 termina (cópia das camadas dele; o relógio
 // do cap. 0 ali é o da amostra: tempo antigo = tempo do filme − OFF) e na chave final da câmera dele: [0, −45], z 0,3.
 // IMPACTO em «Allen» (empurrão até o rosto, «ALLEN WEST» dourado, ficha real); em «sabemos» ele solta as barras e conta;
-// a declaração dele entra voando pela esquerda, as linhas se datilografam em «porque él habló», carimbo «SU VERSIÓN» na
-// pausa, e a câmera mergulha na foto da ilha presa com clipe na folha. Dois planos (o impacto deixa 3% de zoom).
+// a declaração REAL dele (cartão do FBI, 1962) entra em «porque él habló», da boca dele sai um balão com a ilha, o carimbo
+// «SU VERSIÓN» bate no balão na pausa, e a câmera mergulha na ilha do balão. Dois planos (o impacto deixa 3% de zoom).
 // ---------------------------------------------------------------------------------------------------------------------
 const OFF = 55.12 - 53.78;                  // última âncora do cap. 0 (53,78 da amostra → 55,12 do filme)
 const CAP0_FIM: Key = K(T0, [0, -45], 0.3, 0); // a câmera do cap. 0 travada de 54,55 a 55,50
@@ -218,63 +218,43 @@ const titulo: Layer = (() => { const p: V2 = [0 + (600 - 960) * (13.6 - 0.3) / F
 const A_FACE = alPt(0.495, 0.201);
 const Z_ROSTO = 3.4;
 const ROSTO = mira(A_FACE[0], A_FACE[1], AL_D, 760, 420, Z_ROSTO);
-// a declaração do West (desenho, não documento real): folha em d 11,5 à esquerda, com a foto da ilha presa com clipe
-const D_HOJA = 11.5, SH = 736, SW = 567;
-const HOJA_C: V2 = [-460, -120];
-const hoja = (u: number, v: number): V2 => [HOJA_C[0] + (u - 0.5) * SW, HOJA_C[1] + (v - 0.5) * SH];
-const D_FOTO = D_HOJA - 0.02, FOTO_W = 0.52 * SW, FOTO_H = FOTO_W / 1.5, FOTO_C = hoja(0.655, 0.31), FOTO_HP = (FOTO_H * F) / D_FOTO;
-const T_HOJA = 59.3, T_SELLO = 60.42;
-const AMPLO: V2 = [-7, -60];
-const FOLHA_V: V2 = [HOJA_C[0] + 20, HOJA_C[1] + 70];
+// «lo sabemos porque él habló»: a declaração REAL dele entra como cartão (D03 do FBI, CARDS abaixo); da boca dele sai um balão
+// com a ilha; o carimbo «SU VERSIÓN» bate no balão (fora do papel), e a câmera mergulha na ilha do balão. O recuo de 59,3 a
+// 60,15 esconde a dissolução entre os dois planos (o impacto deixa 3% de zoom no primeiro).
+const D_BAL = 13.0, T_BAL = 59.95, T_SELLO = 60.42;
+const AMPLO: V2 = mira(A_FACE[0], A_FACE[1], AL_D, 520, 360, 0.8); // West à esquerda; o canto de cima à direita fica para o cartão
+const CAM_AM: Key[] = [K(0, AMPLO, 0.8, 0)];
+const BAL_S: V2 = [960, 320], BAL_HPX = 250, TIP_S: V2 = [700, 400]; // em px de tela no enquadramento largo
+const BAL_K = esc(CAM_AM, 0, D_BAL), BAL_C = unproj(CAM_AM, 0, BAL_S, D_BAL), BAL_HP = BAL_HPX * BAL_K;
+const TIP: V2 = [(TIP_S[0] - BAL_S[0]) * BAL_K, (TIP_S[1] - BAL_S[1]) * BAL_K]; // ponta do rabicho, px da camada a partir do centro
 const CAM_A: Key[] = [
   CAP0_FIM, K(55.98, [0, -48], 0.45, 0, "io"),
   K(56.25, ROSTO, Z_ROSTO, 0, "o"),                                                           // IMPACTO «Allen»: rosto, cintura para cima
   K(57.7, [ROSTO[0] - 10, ROSTO[1] + 4], Z_ROSTO + 0.25, 0, "l"),
   K(59.3, [ROSTO[0] - 22, ROSTO[1] + 10], Z_ROSTO + 0.5, 0, "l"),                            // segura enquanto ele conta
-  K(60.15, AMPLO, 0.8, 0, "io"), K(60.35, [AMPLO[0] - 8, AMPLO[1]], 0.9, 0, "l"),            // recua: ele à direita, a folha à esquerda
-  K(60.95, FOLHA_V, 3.0, 0, "io"), K(61.55, [FOLHA_V[0] + 12, FOLHA_V[1] - 6], 3.25, 0, "l"), // pousa na folha (o carimbo já está lá)
-  ...mergulho(61.55, TB, [FOLHA_V[0] + 12, FOLHA_V[1] - 6], 3.25, FOTO_C, D_FOTO, FOTO_HP).slice(1),
+  K(60.15, AMPLO, 0.8, 0, "io"), K(61.55, [AMPLO[0] + 25, AMPLO[1] - 8], 1.3, 0, "l"),       // recua: ele, o balão e o cartão real
+  ...mergulho(61.55, TB, [AMPLO[0] + 25, AMPLO[1] - 8], 1.3, BAL_C, D_BAL, BAL_HP).slice(1),
 ];
 const nomeAllen: Layer = textoTela(CAM_A, 56.6, "ALLEN WEST", [760, 805], 13.5, 86, HITS.allen, GOLD, 0, 59.6, { mv: some(59.25, 59.55) });
-// a folha
-const LINHAS: [number, number, number][] = [ // u0, v, comprimento (fração da largura)
-  [0.08, 0.2, 0.26], [0.08, 0.25, 0.24], [0.08, 0.3, 0.27], [0.08, 0.35, 0.22], [0.08, 0.4, 0.25],
-  [0.08, 0.5, 0.84], [0.08, 0.55, 0.8], [0.08, 0.6, 0.83], [0.08, 0.65, 0.7], [0.08, 0.7, 0.82], [0.08, 0.75, 0.78], [0.08, 0.8, 0.6], [0.08, 0.85, 0.74],
-];
-const Hoja: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const NOW = useNow();
+// o balão de fala (desenho) com a ilha dentro: é o portal do mergulho
+const BalaoIlha: React.FC<{ w: number; h: number }> = ({ w, h }) => {
+  const m = h * 0.12, sw = h * 0.025, tx = w / 2 + TIP[0], ty = h / 2 + TIP[1];
   return (
-    <div style={{ width: w, height: h, position: "relative", background: "linear-gradient(170deg, #f6f1e4, #ebe2cd)", boxShadow: `0 ${h * 0.02}px ${h * 0.05}px rgba(0,0,0,.55)`, borderRadius: w * 0.01 }}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: h * 0.035, textAlign: "center", fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, color: "#2a2620" }}>
-        <div style={{ fontSize: w * 0.038, letterSpacing: w * 0.004 }}>FBI · SAN FRANCISCO · 1962</div>
-        <div style={{ fontSize: w * 0.058, letterSpacing: w * 0.003, marginTop: h * 0.006 }}>DECLARACIÓN DE ALLEN WEST</div>
-      </div>
-      <div style={{ position: "absolute", left: w * 0.08, right: w * 0.08, top: h * 0.155, height: h * 0.004, background: "#2a2620", opacity: 0.6 }} />
-      {LINHAS.map(([u, v, l], i) => {
-        const t0 = 59.42 + i * 0.075, p = clamp((NOW - t0) / 0.09);
-        return <div key={i} style={{ position: "absolute", left: w * u, top: h * v, width: w * l * p, height: h * 0.013, opacity: 0.75,
-          background: "repeating-linear-gradient(90deg, #4a443a 0 7%, rgba(0,0,0,0) 7% 8.5%, #4a443a 8.5% 13%, rgba(0,0,0,0) 13% 14.5%)" }} />;
-      })}
-      {NOW >= T_SELLO ? <div style={{ position: "absolute", left: w * 0.08, top: h * 0.53, width: w * 0.84, height: w * 0.3 }}>
-        <Stamp txt="SU VERSIÓN" from={T_SELLO} rot={-9} w={w * 0.84} h={w * 0.3} /></div> : null}
+    <div style={{ width: w, height: h, position: "relative" }}>
+      <svg style={{ position: "absolute", left: 0, top: 0, width: w, height: h, overflow: "visible" }}>
+        <polygon points={`${-m * 0.4},${h * 0.55} ${-m * 0.4},${h * 0.9} ${tx},${ty}`} fill="#fffdf6" stroke="#1d1611" strokeWidth={sw} strokeLinejoin="round" />
+      </svg>
+      <div style={{ position: "absolute", inset: -m, background: "#fffdf6", border: `${sw}px solid #1d1611`, borderRadius: m * 1.4, boxSizing: "border-box" }} />
+      <div style={{ position: "absolute", left: -m * 0.4 - sw, top: h * 0.55 + sw, width: sw * 2.2, height: h * 0.35 - sw * 2, background: "#fffdf6" }} />
+      <Porta w={w} h={h} bg="cen-alcatraz-ilha" />
     </div>
   );
 };
-const hojaMv = (d: number) => (t: number): Mv => { const u = outC(lin(t, T_HOJA, T_HOJA + 0.48)); return { ...desl(d, -(1 - u) * 1500, -(1 - u) * 160), rot: -(1 - u) * 28 }; };
-const hojaL: Layer = H((w, h) => <Hoja w={w} h={h} />, HOJA_C[0], HOJA_C[1], D_HOJA, SW, SH, { from: T_HOJA, mv: hojaMv(D_HOJA) });
-// a foto da ilha (portal): borda branca de foto e um clipe por cima
-const FotoIlha: React.FC<{ w: number; h: number }> = ({ w, h }) => (
-  <div style={{ width: w, height: h, position: "relative" }}>
-    <div style={{ position: "absolute", inset: -h * 0.06, background: "#f7f2e6", boxShadow: "0 3px 8px rgba(0,0,0,.45)" }} />
-    <Porta w={w} h={h} bg="cen-alcatraz-ilha" />
-    <div style={{ position: "absolute", left: w * 0.12, top: -h * 0.16, width: w * 0.07, height: h * 0.34, border: `${w * 0.012}px solid #8e949a`, borderRadius: w * 0.04,
-      boxShadow: "1px 1px 2px rgba(0,0,0,.4)" }} />
-  </div>
-);
-const fotoL: Layer = portalL((w, h) => <FotoIlha w={w} h={h} />, FOTO_C[0], FOTO_C[1], D_FOTO, FOTO_HP, { from: T_HOJA, mv: hojaMv(D_FOTO) });
+const balao: Layer = portalL((w, h) => <BalaoIlha w={w} h={h} />, BAL_C[0], BAL_C[1], D_BAL, BAL_HP, { from: T_BAL, mv: (t) => ({ s: pop(t, T_BAL, 0.25) }) });
+const sello: Layer = { ...carimboTela(CAM_AM, 0, "SU VERSIÓN", [1000, 185], D_BAL - 0.02, 300, T_SELLO, -8, 61.6), mv: some(61.35, 61.55) };
 const celaA: Layer[] = [FONTES, ...cela(true), rota, grade(GRADE_N, D_BARRA), allen, ...punhos, allenHabla, fachoH, poeiraH,
-  grade(GRADE_PORTA, D_BARRA - 0.3), titulo, nomeAllen, hojaL, fotoL];
-const focoA = (t: number) => (t < 60.15 ? AL_D : AL_D + (D_HOJA - AL_D) * io(lin(t, 60.15, 60.9)));
+  grade(GRADE_PORTA, D_BARRA - 0.3), titulo, nomeAllen, balao, sello];
+const focoA = (t: number) => (t < 60.15 ? AL_D : AL_D + (D_BAL - AL_D) * io(lin(t, 60.15, 60.9)));
 const sCelaA1: Shot = { a: T0, b: TA, fade: 0, hits: [51.19, HITS.allen], focus: focoA, layers: celaA, cam: CAM_A };
 const sCelaA2: Shot = { a: TA, b: TB, fade: 0.4, focus: focoA, layers: celaA, cam: CAM_A };
 
@@ -686,10 +666,11 @@ const sCelaE: Shot = { a: TE, b: FIM, fade: 0, focus: (t) => MO_D + (VENT_D - MO
 
 export const SHOTS: Shot[] = [sCelaA1, sCelaA2, sIlha1, sIlha2, sBloco, sCelas1, sCelas2, sCelaE];
 
-// Fotos reais (public/edt/ecr2/arquivo/, recortes de D/arquivo 29, 26, 27, 28 e 41; licenças em LICENCAS.md): canto de cima à
+// Fotos e papéis reais (public/edt/ecr2/arquivo/, recortes de D/arquivo 29, D03, 26, 27, 28 e 41; licenças em LICENCAS.md): canto de cima à
 // direita, um de cada vez.
 export const CARDS: Card[] = [
   { src: "c1-west-1958", a: 56.25, b: 59.55, w: 300, titulo: "FOTO REAL · ALCATRAZ, 1958", sub: "Allen West, preso 1335", rot: 3 },
+  { src: "c1-west-d03", a: 59.6, b: 61.55, w: 620, titulo: "DOCUMENTO REAL · FBI, 1962", sub: "Lo que Allen West le contó al FBI", rot: 1.5 },
   { src: "c1-morris-1960", a: 89.55, b: 93.7, w: 320, titulo: "FOTO REAL · ALCATRAZ, 1960", sub: "Frank Morris, preso 1441", rot: -2 },
   { src: "john-1960", a: 96.95, b: 98.55, w: 300, titulo: "FOTO REAL · ALCATRAZ, 1960", sub: "John Anglin, preso 1476", rot: 2 },
   { src: "c1-clarence-1961", a: 98.6, b: 100.4, w: 310, titulo: "FOTO REAL · ALCATRAZ, 1961", sub: "Clarence Anglin, preso 1485", rot: -3 },

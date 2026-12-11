@@ -475,22 +475,35 @@ const CAM_E: Key[] = [
   K(180.9, [PILAR, -120], -2.4, 0, "io"), K(183.2, [PILAR, -110], -2.0, 0, "l"),
   K(183.8, [PILAR, -90], -1.4, 0, "io"), K(185.0, [PILAR, -90], -1.2, 0, "l"),
 ];
-// o quadro de giz (180,1 → 188,9): px de tela na câmera de 184,4; à frente do escuro (19,5), que fica à frente das barras
+// o quadro de giz (180,2 → 188,95): px de tela na câmera de 184,4; à frente do escuro (19,5), que fica à frente das barras.
+// Fundo de lousa (verde-ardósia, não preto); a foto real das quatro cabeças entra como cartão no canto de cima à direita
+// (CARDS) e o quadro fica do centro para a esquerda. Tudo cabe em x 227–1693, y 140–790 nesta câmera: com o zoom máximo
+// (≈ 1,2 depois do impacto) continua dentro de x 80–1840, y 60–840. Passa para a cela por dissolução (sGuardia), sem preto.
 const DB = 17, DK = 19.5;
-const escuro = (t: number) => (t < 180.2 ? 0 : t < 188.45 ? 0.86 * io(lin(t, 180.2, 180.8)) : 0.86 + 0.12 * lin(t, 188.45, T_G));
-const apaga = (t: number) => 1 - lin(t, 188.55, 188.9);
+const LOUSA = "radial-gradient(ellipse at 50% 45%, #3d4d47, #2a3834 60%, #1f2a27)";
+const escuro = (t: number) => (t < 180.2 ? 0 : 0.9 * io(lin(t, 180.2, 180.8)));
 const PB = tela(CAM_E, 184.4, DB);
 const giz: React.CSSProperties = { ...CHALK, fontFamily: "Baloo" };
-const someGiz = (extra: Partial<Layer> = {}): Partial<Layer> => ({ ...extra, mv: (t: number) => ({ ...(extra.mv?.(t) ?? {}), o: apaga(t) }) });
-const titulo2018: Layer = { ...TT(PB, "FBI · 2018", [700, 160], 64, 180.39, { ...giz, border: "6px solid rgba(250,248,240,.85)", borderRadius: 14, padding: "0 26px" }, 0, 188.95), ...someGiz() };
+const ATE = 189.3; // os textos do quadro ficam até o fim da dissolução para a cela
+// «FBI · 2018» presa à tela (entra enquanto a câmera ainda recua do close de Oink; no mundo ela passaria pela borda)
+const Etiqueta: React.FC<{ w: number; h: number; a: number; x: number; y: number; txt: string }> = ({ w, h, a, x, y, txt }) => {
+  const NOW = useNow(), o = lin(NOW, a, a + 0.2);
+  if (o <= 0.003) return null;
+  return (
+    <div style={{ width: w, height: h, position: "relative" }}>
+      <div style={{ ...giz, position: "absolute", left: (w - 1920) / 2 + x, top: (h - 1080) / 2 + y, transform: `translate(-50%, -50%) scale(${0.9 + 0.1 * o})`, opacity: o,
+        fontSize: 56, lineHeight: 1.15, border: "5px solid rgba(250,248,240,.85)", borderRadius: 12, padding: "0 22px", whiteSpace: "nowrap" }}>{txt}</div>
+    </div>
+  );
+};
 // as três réplicas (182,24): saem da «impressora» uma a uma, depois dão lugar à régua
 const replica = (i: number): Layer => {
-  const s: V2 = [560 + i * 400, 470], p = PB.p(s), a = 182.24 + i * 0.13;
-  return O("cabeca", p[0], p[1], DB, 190 * PB.k, { from: a, to: 183.75, sharp: true, flip: i === 1,
+  const s: V2 = [520 + i * 300, 470], p = PB.p(s), a = 182.24 + i * 0.13;
+  return O("cabeca", p[0], p[1], DB, 170 * PB.k, { from: a, to: 183.75, sharp: true, flip: i === 1,
     mv: (t) => ({ s: pop(t, a, 0.25) * (1 - 0.6 * io(lin(t, 183.2, 183.7))), o: 1 - lin(t, 183.3, 183.7), rot: (i - 1) * 4 }) });
 };
 const replicas: Layer[] = [0, 1, 2].map(replica);
-const replicasTxt: Layer = TT(PB, "RÉPLICAS", [960, 660], 58, 182.3, giz, 0, 183.6);
+const replicasTxt: Layer = TT(PB, "RÉPLICAS", [820, 650], 54, 182.3, giz, 0, 183.6);
 // as duas cabeças em giz (perfil), a régua e «+25 %»
 const PERFIL = "M 34 128 L 34 104 C 20 98 12 82 14 62 C 12 30 32 8 60 8 C 84 8 98 26 96 50 C 96 56 100 62 104 70 C 106 75 101 77 97 77 C 97 84 95 90 93 93 C 91 97 87 99 81 99 C 77 101 75 110 75 128";
 const Cabeca2: React.FC<{ w: number; h: number; from: number; falsa?: boolean }> = ({ w, h, from, falsa }) => {
@@ -506,9 +519,10 @@ const Cabeca2: React.FC<{ w: number; h: number; from: number; falsa?: boolean }>
     </svg>
   );
 };
-const C2_H = 300, C2_W = (C2_H * 120) / 130, BASE = 735, R_H = 440; // R_H: altura da régua (px de tela)
-const cab2 = (falsa: boolean): Layer => HT(PB, (w, h) => <Cabeca2 w={w} h={h} from={falsa ? 184.0 : 183.7} falsa={falsa} />, [falsa ? 1225 : 700, BASE - C2_H / 2], C2_W, C2_H,
-  someGiz({ from: 183.7 }));
+const C2_H = 280, C2_W = (C2_H * 120) / 130, BASE = 700, R_H = 440; // R_H: altura da régua (px de tela)
+const X_REAL = 560, X_FALSA = 1040, X_REGUA = 800;
+const cab2 = (falsa: boolean): Layer => HT(PB, (w, h) => <Cabeca2 w={w} h={h} from={falsa ? 184.0 : 183.7} falsa={falsa} />, [falsa ? X_FALSA : X_REAL, BASE - C2_H / 2], C2_W, C2_H,
+  { from: 183.7 });
 const Regua: React.FC<{ w: number; h: number; from: number }> = ({ w, h, from }) => {
   const NOW = useNow(), p = lin(NOW, from, from + 0.4), g = NOW < HITS.veinticinco ? 0 : outC(lin(NOW, HITS.veinticinco, HITS.veinticinco + 0.18));
   const y0 = h, yR = h - C2_H * (h / R_H), yF = h - C2_H * 1.25 * (h / R_H);
@@ -521,23 +535,26 @@ const Regua: React.FC<{ w: number; h: number; from: number }> = ({ w, h, from })
     </svg>
   );
 };
-const regua: Layer = HT(PB, (w, h) => <Regua w={w} h={h} from={184.45} />, [962, BASE - R_H / 2], 120, R_H, someGiz({ from: 184.45 }));
-const mais25: Layer = { ...TT(PB, "+25 %", [1240, 255], 120, HITS.veinticinco, YELLOW, 0, 188.95), ...someGiz() };
+const regua: Layer = HT(PB, (w, h) => <Regua w={w} h={h} from={184.45} />, [X_REGUA, BASE - R_H / 2], 120, R_H, { from: 184.45 });
+const mais25: Layer = TT(PB, "+25 %", [X_FALSA, 270], 110, HITS.veinticinco, YELLOW, 0, ATE);
 const labelsB: Layer[] = [
-  { ...TT(PB, "CABEZA FALSA", [1225, 775], 52, 186.78, { ...LABEL, color: "#ffd84a" }, 0, 188.95), ...someGiz() },
-  { ...TT(PB, "CABEZA DE VERDAD", [700, 775], 52, 187.6, LABEL, 0, 188.95), ...someGiz() },
+  TT(PB, "CABEZA FALSA", [X_FALSA, 745], 44, 186.78, { ...LABEL, color: "#ffd84a" }, 0, ATE),
+  TT(PB, "CABEZA DE VERDAD", [X_REAL, 745], 44, 187.6, LABEL, 0, ATE),
 ];
+// no impacto a câmera avança reto para o centro do quadro (nada sai pela borda nem entra embaixo do cartão)
+const CAM_E2: Key[] = [...CAM_E,
+  K(HITS.veinticinco + 0.15, mira(PB.p([960, 540]), DB, 0.6, [960, 540]), 0.6, 0, "o"),
+  K(186.2, mira(PB.p([960, 540]), DB, 0.8, [960, 540]), 0.8, 0, "l"), K(187.4, [PILAR, -100], 0.4, 0, "io"), K(T_G, [PILAR + 20, -100], 0.7, 0, "l")];
+// y 165: com o soco de zoom do impacto (≈ 1,15) a caixa ainda fica abaixo de y 60
+const titulo2018: Layer = hud(CAM_E2, DB, (w, h) => <Etiqueta w={w} h={h} a={180.39} x={480} y={165} txt="FBI · 2018" />, { from: 180.35 });
 const quadro: Layer[] = [titulo2018, ...replicas, replicasTxt, cab2(false), cab2(true), regua, mais25, ...labelsB];
 const layersE: Layer[] = [FONTES, ...filaE, clarenceE, johnE, oinkE, placa, coracoes, ...defeitos, malHechas,
-  hud(CAM_E, DK, (w, h) => <Escuro w={w} h={h} o={escuro} />, { from: 180.0 }), ...quadro];
-const CAM_E2: Key[] = [...CAM_E,
-  K(HITS.veinticinco + 0.15, mira(PB.p([1225, 560]), DB, 1.6, [1180, 560]), 1.6, 0, "o"),
-  K(186.2, mira(PB.p([1225, 560]), DB, 1.8, [1170, 560]), 1.8, 0, "l"), K(187.4, [PILAR, -100], 0.4, 0, "io"), K(T_G, [PILAR + 20, -100], 0.7, 0, "l")];
+  hud(CAM_E2, DK, (w, h) => <Escuro w={w} h={h} o={escuro} cor={LOUSA} />, { from: 180.0 }), ...quadro];
 const sIrmaos: Shot = { a: T_D, b: T_G, fade: 0, hits: [HITS.oink, HITS.veinticinco], focus: DE, layers: layersE, cam: CAM_E2 };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// F · a cela à noite (T_G → FIM): acende por baixo do escuro; a cabeça falsa no travesseiro; o guarda entra pela direita,
-// «John Martini · historiador de Alcatraz»; clique da lanterna, o balão do que ele ESPERA ver (cabeça no travesseiro), a
+// F · a cela à noite (T_G → FIM): dissolve do quadro de giz; a cabeça falsa no travesseiro; o guarda entra pela direita;
+// crédito «Según John Martini, historiador de Alcatraz» no canto; clique da lanterna, o balão do que ele ESPERA ver (cabeça no travesseiro), a
 // luz cai na cabeça; «ok» satisfeito: a câmera pousa e segura na cara dele; a grade cai e a câmera mergulha no buraco:
 // o corredor de canos enche o quadro em FIM (o cap. 4 abre ali, câmera [0, 0]).
 // ---------------------------------------------------------------------------------------------------------------------
@@ -598,11 +615,28 @@ const balao: Layer = (() => {
   const r = ROSTO(195.0), d = G8_D - 0.1, s = proj(CAM_F, 195.0, r, G8_D), q = unproj(CAM_F, 195.0, [s[0] - 330, s[1] - 250], d), k = (d - camAt(CAM_F, 195.0)[3]) / F;
   return H((w, h) => <Balao w={w} h={h} a={194.2} b={196.3} />, q[0], q[1], d, 380 * k, 304 * k, { from: 194.2, to: 196.6 });
 })();
-const martini: Layer = (() => { const q = unproj(CAM_F, 192.5, [560, 150], 14.4); return T("JOHN MARTINI · HISTORIADOR DE ALCATRAZ", q[0], q[1], 14.4, 34 * (14.4 - camAt(CAM_F, 192.5)[3]) / 14.4, 191.45, SIGN, 0.5, 193.95); })();
-const sGuardia: Shot = { a: T_G, b: FIM, fade: 0, tone: TONE_NOITE, focus: (t) => (t < 196.2 ? 30 : t < 197.68 ? G8_D : G8_D + 26 * lin(t, 197.68, FIM)), atmos: { poeira: 10, seed: 36 },
-  layers: [FONTES, ...cela(false), grade(GRADE_N, D_BARRA), ventTubos, rejilla, cabecaF, martini, ...guardaF, balao,
+// crédito da citação (FATOS: John Martini, NPR-2018: os guardas «just expected to see heads in those beds»): preso à tela,
+// no canto de cima à esquerda, sem apontar para ninguém (o guarda de 1962 não é o historiador)
+const Credito: React.FC<{ w: number; h: number; a: number; b: number }> = ({ w, h, a, b }) => {
+  const NOW = useNow(), o = lin(NOW, a, a + 0.25) * (1 - lin(NOW, b - 0.25, b));
+  if (o <= 0.003) return null;
+  return (
+    <div style={{ width: w, height: h, position: "relative" }}>
+      <div style={{ position: "absolute", left: (w - 1920) / 2 + 96, top: (h - 1080) / 2 + 76, opacity: o, display: "flex", alignItems: "center", gap: 14,
+        padding: "8px 22px 6px 16px", background: "rgba(12,10,8,.62)", borderLeft: "5px solid #e8c77a", borderRadius: 6,
+        fontFamily: "Baloo", fontSize: 36, lineHeight: 1.1, color: "#fff8ea", whiteSpace: "nowrap" }}>
+        <span style={{ fontSize: 54, lineHeight: 0.6, color: "#e8c77a", marginTop: 14 }}>“</span>
+        <span>Según John Martini, historiador de Alcatraz</span>
+      </div>
+    </div>
+  );
+};
+// entra na cela por dissolução a partir do quadro de giz (sem descer ao preto)
+const sGuardia: Shot = { a: T_G, b: FIM, fade: 0.5, tone: TONE_NOITE, focus: (t) => (t < 196.2 ? 30 : t < 197.68 ? G8_D : G8_D + 26 * lin(t, 197.68, FIM)), atmos: { poeira: 10, seed: 36 },
+  layers: [FONTES, ...cela(false), grade(GRADE_N, D_BARRA), ventTubos, rejilla, cabecaF, ...guardaF, balao,
     hud(CAM_F, 13.7, (w, h) => <Feixe w={w} h={h} f={facheF} id="f" />, { to: 197.1 }),
-    hud(CAM_F, 6, (w, h) => <Escuro w={w} h={h} o={(t) => 0.98 * (1 - io(lin(t, T_G, 189.55)))} />, { to: 189.6 })],
+    // sai antes de o balão (que sobe com a câmera) chegar ao canto
+    hud(CAM_F, 13.6, (w, h) => <Credito w={w} h={h} a={191.45} b={195.85} />, { from: 191.4, to: 195.9 })],
   cam: CAM_F };
 
 export const SHOTS: Shot[] = [sAbre, sFila, sMuneco, sTaller, sIrmaos, sGuardia];
@@ -611,6 +645,8 @@ export const SHOTS: Shot[] = [sAbre, sFila, sMuneco, sTaller, sIrmaos, sGuardia]
 export const CARDS: Card[] = [
   { src: "cama-fbi", a: 164.5, b: 166.45, w: 380, titulo: "FOTO REAL · FBI, 1962", sub: "La cama de Clarence Anglin, con su cabeza falsa", rot: 3 },
   { src: "c3-cuatro-cabezas", a: 166.6, b: 169.05, w: 560, titulo: "FOTO REAL · FBI, 1962", sub: "Las cuatro cabezas halladas en las celdas", rot: -2 },
+  // a recompensa do capítulo (réplicas de 2018 e +25 %): a foto das cabeças originais ao lado do quadro
+  { src: "c3-cuatro-cabezas", a: 180.45, b: 188.9, w: 500, titulo: "FOTO REAL · FBI, 1962", sub: "Las cabezas originales", rot: 2 },
   { src: "c3-laudo", a: 169.15, b: 171.2, w: 700, titulo: "DOCUMENTO REAL · FBI, 1962", sub: "Laboratorio: cemento portland y pintura color piel; la de Clarence, de jabón", rot: 1.5 },
   { src: "c3-cabeza-west", a: 171.3, b: 173.35, w: 420, titulo: "FOTO REAL · CABEZA DE 1962", sub: "La de Allen West: cejas y pelo de verdad", rot: -3 },
 ];

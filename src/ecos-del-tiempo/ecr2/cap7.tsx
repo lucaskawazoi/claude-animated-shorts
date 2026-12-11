@@ -169,13 +169,26 @@ const FachoFarol: React.FC<{ w: number; h: number }> = ({ w, h }) => (
 );
 const facho: Layer = H((w, h) => <FachoFarol w={w} h={h} />, FAROL[0], FAROL[1], 22.85, 2 * L_FACHO, W_FACHO, { from: 366.25, to: 369.45,
   mv: (t) => ({ rot: 31 + 9 * Math.sin((t - 366.25) * 1.15 - 0.6), o: lin(t, 366.25, 366.55) * (1 - lin(t, 369.0, 369.45)) }) });
-// West (c7-allen-cuenta) entra pelas pedras da esquerda e conta o plano
+// West NÃO pisa na margem: o filme já mostrou que ele nunca saiu e voltou para a cela. Ele conta o plano num quadro à parte,
+// dentro da cela (cen-cela-1962), que aparece sobre a água; o balão sai da boca dele nesse quadro. (W_P/W_HW só ancoram a boca.)
 const AC = "c7-allen-cuenta", W_D = 12.8, W_HW = 430;
 const W_P: V2 = Wp(610, 738, W_D);
-const wAnda = (t: number) => -(1 - outC(lin(t, 369.15, 369.75))) * 1300;
-const wMv = (d: number) => (t: number): Mv => desl(d, wAnda(t), -passo(t, 369.15, 369.75, 10));
-const west: Layer = { ...Pg(AC, W_P[0], W_P[1], W_D, W_HW, { life: 0.8, from: 369.1 }), mv: wMv(W_D) };
 const W_BOCA = pt(AC, W_P[0], 0.9, 0.2, W_HW, W_P[1]);
+const CI_W = 450, CI_H = 300, CI_D = 12.79, CI_MX = 0.72, CI_MY = 0.3; // quadro da cela (1,5 : 1) e a boca dele nele
+const CI_C: V2 = [W_BOCA[0] - (CI_MX - 0.5) * CI_W, W_BOCA[1] - (CI_MY - 0.5) * CI_H];
+const WestCela: React.FC<{ w: number; h: number }> = ({ w, h }) => {
+  const hp = 1.3 * 1024, wp = hp * asp(AC), mx = CI_MX * 1536, my = CI_MY * 1024; // px da pintura da cela; pés abaixo do quadro
+  return (
+    <div style={{ width: w, height: h, position: "relative" }}>
+      <div style={{ position: "absolute", inset: -h * 0.035, background: "#1b1410", borderRadius: h * 0.02, boxShadow: "0 6px 18px rgba(0,0,0,.6)" }} />
+      <Porta w={w} h={h} bg="cen-cela-1962" dentro={<Peca src={AC} cx={mx - 0.9 * wp + wp / 2} cy={my + 0.8 * hp} w={wp} base />} />
+      <div style={{ position: "absolute", left: h * 0.04, top: h * 0.04, fontFamily: "Baloo", fontSize: h * 0.085, lineHeight: 1.2, whiteSpace: "nowrap", ...SIGN,
+        padding: `0 ${h * 0.04}px`, borderWidth: h * 0.012, letterSpacing: 2 }}>WEST, EN SU CELDA</div>
+    </div>
+  );
+};
+const west: Layer = H((w, h) => <WestCela w={w} h={h} />, CI_C[0], CI_C[1], CI_D, CI_W, CI_H, { from: 369.12, to: 373.3,
+  mv: (t) => ({ s: 0.85 + 0.15 * outC(lin(t, 369.15, 369.4)), o: lin(t, 369.12, 369.3) * (1 - lin(t, 373.0, 373.25)) }) });
 const GLOBO_D = 12.75, GLOBO_WW = 500, GLOBO_HW = (GLOBO_WW * 440) / 640;
 const GLOBO_C: V2 = [W_BOCA[0] + 0.5 * GLOBO_WW - 10, W_BOCA[1] - 0.5 * GLOBO_HW - 70];
 // o balão (640 × 440 unidades): a ilha, a balsa, a faca; em «hundirla» a faca desce e a balsa afunda com bolhas
@@ -676,7 +689,7 @@ const AB = "c7-allen-busca", AB_P = fr9(1700, 800, AT_D), AB_HW = 450 * (AT_D / 
 const westBusca: Layer = { ...Pg(AB, AB_P[0], AB_P[1], AT_D, AB_HW, { life: 0.9, shadow: false, from: 416.9, to: 422.95 }),
   mv: (t) => ({ ...desl(AT_D, 0, (1 - outC(lin(t, 417.0, 417.4))) * 420), rot: t > 417.6 ? 3 * Math.sin((t - 417.6) * 2.2) : 0, o: 1 - lin(t, 422.6, 422.9) }) };
 
-// a carta (cap. 0) volta: página 1000 × 1300, todas as linhas escritas; «Yes we all made it / that night but barely!» marcadas
+// a carta (cap. 0) volta: página 1000 × 1300, só os trechos publicados (CBS 2018), sem assinatura; «Yes we all made it / that night but barely!» marcadas
 const PG_W = 1000, PG_H = 1300, U_TXT = 275, FS_TXT = 54;
 const LINHAS = [
   { txt: "My name is John Anglin.", v: 205 }, { txt: "I escape from Alcatraz", v: 335 }, { txt: "in June 1962...", v: 425 },
@@ -711,14 +724,13 @@ const Carta: React.FC<{ w: number; h: number }> = ({ w, h }) => {
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(175deg, #fbf9f1, #f1ecdd)", boxShadow: "0 10px 40px rgba(0,0,0,.6)" }} />
         <div style={{ position: "absolute", left: 255, top: 0, width: 3, height: PG_H, background: "rgba(220,90,90,.5)" }} />
         <div style={{ position: "absolute", left: 0, right: 0, top: 48, textAlign: "center", fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: 26,
-          letterSpacing: 2, color: "#5d5448" }}>TEXTO ORIGINAL DE LA CARTA · recibida en 2013</div>
+          letterSpacing: 2, color: "#5d5448" }}>FRAGMENTOS PUBLICADOS DE LA CARTA · recibida en 2013</div>
         <div style={{ position: "absolute", left: U_TXT - 10, top: 885 - 40, width: 400 * m1, height: 54, background: "rgba(255,214,60,.6)", borderRadius: 8 }} />
         <div style={{ position: "absolute", left: U_TXT - 10, top: 975 - 40, width: 500 * m2, height: 54, background: "rgba(255,214,60,.6)", borderRadius: 8 }} />
         {LINHAS.map((L, i) => (
           <div key={i} style={{ position: "absolute", left: U_TXT, top: L.v - 46, fontFamily: "Caveat", fontWeight: 700, fontSize: FS_TXT, lineHeight: 1, color: "#1d2a5c",
             whiteSpace: "nowrap", transform: `rotate(${-0.6 + (i % 3) * 0.4}deg)` }}>{L.txt}</div>
         ))}
-        <div style={{ position: "absolute", left: 560, top: 1080, fontFamily: "Caveat", fontWeight: 700, fontSize: 84, color: "#1d2a5c" }}>John</div>
         <div style={{ position: "absolute", left: 22, top: 430, width: 230, height: 165 }}>
           <Foto w={230} h={165} rot={-4} figs={[{ src: "john-balsa", x: 0.32, y: 0.95, h: 0.78, k: 1 }]} />
         </div>
@@ -758,8 +770,8 @@ const CAM5: Key[] = [
   K(413.95, G_VIEW, 4.7, 0, "io"), K(416.55, [G_VIEW[0] + 6, G_VIEW[1] - 3], 4.85, 0, "l"), // «21:30» inteiro na borda
   K(417.55, WB_VIEW, 5.0, 0, "io"), K(420.25, [WB_VIEW[0] - 6, WB_VIEW[1] - 3], 5.15, 0, "l"),
   K(420.95, [0, 45], 0.5, 0, "io"), K(422.4, [0, 47], 0.7, 0, "l"),
-  K(423.05, CT_C, CT_D - CT_D / 1.25, 0, "io"), K(424.0, CT_C, CT_D - CT_D / 1.3, 0, "l"),
-  K(424.5, CT_ROI, 4.3, 0, "io"), K(426.45, [CT_ROI[0] + 4, CT_ROI[1] + 3], 4.45, 0, "l"),
+  K(423.05, CT_C, CT_D - CT_D / 1.12, 0, "io"), K(424.0, CT_C, CT_D - CT_D / 1.18, 0, "l"), // a folha inteira, cabeçalho em y ≥ 60
+  K(424.5, CT_ROI, 3.8, 0, "io"), K(426.45, [CT_ROI[0] + 4, CT_ROI[1] + 3], 3.9, 0, "l"),     // «I'm 83…» não encosta no alto
   Km(427.2, [930, 565], 1.9, "io"), Km(428.3, [860, 550], 2.0, "l"),
   Km(429.5, [885, 450], 2.1, "io"), Km(430.9, [935, 385], 2.4, "io"), Km(432.1, [928, 375], 2.6, "o"), Km(T5, [925, 376], 2.62, "l"),
 ];
