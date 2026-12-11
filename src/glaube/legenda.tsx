@@ -13,10 +13,12 @@ const CHAVE = new Set(["kirche", "amt", "taufbuch", "buch", "namen", "name", "ki
 const NUM: Record<string, string> = { ersten: "Ersten", "dreißig": "30", sechs: "6", "zweitausendzwölf": "2012", zweitausendzweiundzwanzig: "2022",
   "fünfzehnhundertfünfundfünfzig": "1555", achtzehnhundertdreiundsiebzig: "1873" };
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}_]/gu, "");               // = re.sub(r"[^\wäöüß]", "", s.lower())
-const dig = (s: string) => s.replace(/[\p{L}\p{N}_]+/gu, (m) => NUM[m.toLowerCase()] ?? m);
 
 // o alinhamento às vezes põe duas palavras no mesmo instante: separa (legenda com duração ≤ 0 ficaria na tela)
-const W: Word[] = (W0 as Word[]).map((w) => ({ ...w }));
+// episódio: fazLegenda(palavras, palavras-chave em âmbar, números por extenso → algarismos) no index dele
+export const fazLegenda = (W0: Word[], CHAVE: Set<string>, NUM: Record<string, string>) => {
+const dig = (s: string) => s.replace(/[\p{L}\p{N}_]+/gu, (m) => NUM[m.toLowerCase()] ?? m);
+const W: Word[] = W0.map((w) => ({ ...w }));
 for (let i = 1; i < W.length; i++) { W[i].start = Math.max(W[i].start, W[i - 1].start + 0.08); W[i].end = Math.max(W[i].end, W[i].start + 0.05); }
 
 const peds: Word[][] = [];
@@ -26,14 +28,14 @@ if (cur.length) peds.push(cur);
 for (let j = peds.length - 2; j >= 0; j--) if (peds[j + 1][0].start - peds[j][0].start < 0.3) peds[j] = peds[j].concat(peds.splice(j + 1, 1)[0]);
 
 type Seg = { t0: number; t1: number; size: number; parts: { txt: string; chave: boolean }[] };
-export const LEGENDAS: Seg[] = peds.map((p, j) => {
+const LEGENDAS: Seg[] = peds.map((p, j) => {
   const parts = p.map((w) => ({ txt: dig(w.text).replace(/[„“]/g, ""), chave: CHAVE.has(norm(w.text)) }));
   const plano = parts.map((q) => q.txt).join(" ");
   return { t0: p[0].start, t1: j + 1 < peds.length ? peds[j + 1][0].start : p[p.length - 1].end + 0.4, parts,
     size: p.length <= 3 && plano.length < 24 ? 92 : 66 };
 });
 
-export const Legenda: React.FC = () => {
+const Legenda: React.FC = () => {
   const t = useNow();
   const s = LEGENDAS.find((g) => t >= g.t0 && t < g.t1);
   if (!s) return null;
@@ -47,3 +49,6 @@ export const Legenda: React.FC = () => {
     </AbsoluteFill>
   );
 };
+return { LEGENDAS, Legenda };
+};
+export const { LEGENDAS, Legenda } = fazLegenda(W0 as Word[], CHAVE, NUM);   // a amostra de 40 s

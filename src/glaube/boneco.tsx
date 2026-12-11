@@ -9,7 +9,9 @@ import NIVEIS from "./niveis.json";
 import { F, FACE, TINTA, RUBI, backOut, clamp, useNow } from "./kit";
 import type { V2 } from "./kit";
 
-const NIV = NIVEIS as number[];
+let NIV = NIVEIS as number[];
+// episódio: setNiveis(niveis do episódio) no index dele, antes do 1º quadro (o padrão é a amostra de 40 s)
+export const setNiveis = (n: number[]) => { NIV = n; };
 
 // ---------- rosto (as mesmas formas do konrad.py, em SVG cru) ----------
 const olho = (tipo: string, s: number) => {
@@ -91,6 +93,8 @@ const KURHUT = `<path d="M-96 -92 C-96 -200 96 -200 96 -92 Z" fill="${RUBI}" str
   + `<rect x="-104" y="-112" width="208" height="34" rx="10" fill="${FACE}" stroke="${TINTA}" stroke-width="6"/>`
   + [-70, -35, 0, 35, 70].map((x) => `<circle cx="${x}" cy="-95" r="5" fill="${TINTA}"/>`).join("")
   + `<path d="M0 -236 V-176 M-20 -214 H20" stroke="#d9a441" stroke-width="10"/>`;
+const KAMILAVKA = `<path d="M-98 -150 C-152 -60 -150 60 -128 124 L-106 112 C-124 40 -120 -40 -98 -90 Z M98 -150 C152 -60 150 60 128 124 L106 112 C124 40 120 -40 98 -90 Z" fill="${TINTA}"/>`
+  + `<path d="M-98 -84 L-98 -196 Q0 -216 98 -196 L98 -84 Q0 -108 -98 -84 Z" fill="${TINTA}" stroke="${FACE}" stroke-width="5"/>`;
 const KRONE = `<path d="M-92 -92 L-92 -176 L-48 -130 L0 -196 L48 -130 L92 -176 L92 -92 Q0 -112 -92 -92 Z" fill="#d9a441" stroke="${TINTA}" stroke-width="7"/>`;
 const PICKELHAUBE = `<path d="M-100 -86 C-100 -176 100 -176 100 -86 Z" fill="${TINTA}"/><path d="M-118 -80 H118" stroke="${TINTA}" stroke-width="16" stroke-linecap="round"/>`
   + `<path d="M-14 -168 L0 -236 L14 -168 Z" fill="#d9a441" stroke="${TINTA}" stroke-width="5"/><circle cx="0" cy="-130" r="16" fill="#d9a441" stroke="${FACE}" stroke-width="4"/>`;
@@ -128,6 +132,16 @@ export const FIGUREN: Record<string, Figur> = {
   pfarrer: { haar: CURTO, kragen: FACE, schild: "PFARRER" },
   bismarck: { haar: CURTO, hut: PICKELHAUBE, bart: SCHNAUZ, schild: "BISMARCK" },
   richter1873: { haar: CURTO, hut: BARRETE, kleid: RUBI, brille: true, schild: "RICHTER 1873" },
+  // ep. 4 «Katholisch, evangelisch, orthodox» (1º episódio inteiro no filme em camadas)
+  papst: { haar: CURTO, hut: MITRA, kleid: FACE, schild: "PAPST" },
+  patriarch: { haar: CURTO, hut: KAMILAVKA, bart: BARBA_BRANCA, schild: "PATRIARCH" },
+  gesandter: { haar: CURTO, hut: BARRETE, kleid: RUBI, schild: "GESANDTER" },
+  luther: { haar: PANO, schild: "LUTHER" },
+  ablassprediger: { haar: CURTO, kleid: FACE, schild: "ABLASSPREDIGER" },
+  korinther: { haar: PANO, bart: BARBA_PRETA },
+  korintherin: { haar: LONGO },
+  katholik: { haar: CURTO, hut: BARRETE, kleid: RUBI, schild: "KATHOLIK" },
+  lutheraner: { haar: CURTO, kragen: FACE, schild: "LUTHERANER" },
 };
 
 // ---------- o estado num instante ----------
