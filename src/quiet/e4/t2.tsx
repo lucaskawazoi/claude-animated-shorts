@@ -326,6 +326,8 @@ const s12: Shot = { a: C12, b: FIM, fade: 0, tone: TOM, focus: dM, atmos: { poei
 export const SHOTS: Shot[] = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12];
 // a frase honesta do FATOS.md §2 (Apgar: choro forte = nota máxima; índice de 1952, foto de 1966); a cena do silêncio é ficção
 // a fonte em letra que se lê no celular (com 22 px ela tinha ≈ 3 px na largura do telefone); o crédito da foto vai na descrição
-export const CARTOES: CartaoReal[] = [{ src: "real/e4-apgar.jpg", a: 31.0, b: 35.4, w: 440, h: 400, tam: 34,
-  fonte: "Apgar score, 1952: a strong cry gets top points" }];
+// v3 (crítico de 10/12 21h): o texto da v1 com a fonte da foto de volta (regra «com fonte e ano»), letra 28 em vez de 16
+// (legível no celular), foto alta o bastante para o bebê do exame aparecer, e o cartão sai no corte de C9.
+export const CARTOES: CartaoReal[] = [{ src: "real/e4-apgar.jpg", a: 31.0, b: C9, w: 470, h: 480, tam: 28,
+  fonte: "Dr. Virginia Apgar's newborn score, 1952: a strong cry earns top points. Photo: Library of Congress, 1966" }];
 export const DIAS: Dia[] = [];
