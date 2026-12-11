@@ -48,6 +48,19 @@ Fontes prontas antes do 1º quadro: `"Anton"` (a do canal) e `FRAKTUR` (Unifrakt
 - Prancha: `ffmpeg -pattern_type glob -i 'f*.jpg' -vf scale=288:-1,tile=5x3 prancha.jpg` e olhe (Read). Filme: no notebook,
   `scripts/rodar-no-notebook.sh <motor> -- bash render-glaube.sh video out/amostra.mp4 [0-1199]`.
 
+## Episódio inteiro (`ep<n>/`, do ep. 4 em diante)
+- Um episódio = uma pasta: `base.tsx` (`registra(shots)`: quadro, bocas, legenda, composição `KonradEp<n>`), `index.tsx` (junta
+  `CAP1…CAP6`), `so-cap<N>.tsx` (empacota só um capítulo, para o quadro parado de quem monta), `comum.tsx` (o quadro 0, papéis
+  e pontos usados por mais de um capítulo, `Q` = quadro de cada costura), `cap<N>.tsx` + `som/cap<N>.json`, `palavras.json` e
+  `niveis.json` (gravados por `palavras.py` do my-hub). Copie de `ep4/` e troque o que é do episódio.
+- Costura entre capítulos = uma imagem combinada (cor chapada na lente ou cenário inteiro num portal): cada montador é dono
+  só do seu `cap<N>.tsx`. O último quadro do filme é o quadro 0 (laço).
+- Quadros: `bash still-ep4.sh <cap 1-6|filme> <pasta/prefixo> <quadros> [escala]` (trava: um por vez na VM).
+  Filme: `env ENTRY=src/glaube/ep<n>/index.tsx COMP=KonradEp<n> bash render-glaube.sh video out/ep<n>.mp4`, no notebook.
+- `Shot.clock` congela só o tempo das camadas: `useNow()` dentro de HTML segue o relógio do filme.
+- A receita do episódio (roteiro, voz, cenários, plano, montagem, som, portões) está no my-hub:
+  `channels/glaube-de/producao-diaria/receita.md`.
+
 ## Evite
 - `base: true` ou `mv.s` em camada HTML (o motor ancora e escala HTML pelo centro): use `boneco`/`H` e `caminho`.
 - Câmera de lado demais com z baixo: a fatia da frente (d ≈ 6) mostra a borda cortada; pés saem do quadro com z > ≈ 0,7.
