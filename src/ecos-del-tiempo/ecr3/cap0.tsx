@@ -434,7 +434,7 @@ const VIU_X = GER_X + 1.32 * BON_HW; // longe o bastante para o Gerbers deitar e
 // tombam NA PALAVRA: o Gerbers em «existió» (14,3) e a viúva em «tampoco» (15,54); antes era 14,5 e 15,8 (tarde)
 const GER_CAI: [number, number] = [14.28, 14.6], VIU_CAI: [number, number] = [15.56, 15.86];
 const viuMv = (t: number) => desl(MESA_D, 420 * (1 - outC(lin(t, 10.36, 10.75))), 0);
-const gerMao: V2 = [GER_X - (BON_HW * asp("pd-gerbers")) / 2 + 0.83 * BON_HW * asp("pd-gerbers"), MESA_Y - BON_HW + 0.6 * BON_HW];
+const gerMao: V2 = [GER_X, MESA_Y - 0.965 * BON_HW]; // o fio do alfinete acaba no alto do chapéu (na mão, cruzava o rosto)
 const GER_PE: V2 = [GER_X, MESA_Y], VIU_PE: V2 = [VIU_X, MESA_Y];
 const GER_MID: V2 = [(GER_X + VIU_X) / 2, MESA_Y - 0.35 * BON_HW];
 const TWO_T: V2 = [-40, -60];
@@ -469,7 +469,7 @@ const extrasB: Layer[] = [
   etiqueta("GERBERS · N.º 2", CAM_B, T_MAPA, [proj(CAM_B, T_MAPA, GER_PE, MESA_D)[0] - 238, proj(CAM_B, T_MAPA, GER_PE, MESA_D)[1] - 150], MESA_D - 0.05, 54, 8.36, [215, 20], { to: 14.15 }),
   etiqueta("LA VIUDA", CAM_B, 10.8, [proj(CAM_B, 10.8, VIU_PE, MESA_D)[0] + 230, proj(CAM_B, 10.8, VIU_PE, MESA_D)[1] - 110], MESA_D - 0.05, 54, 10.62, [-150, 10], { to: 14.15 }),
   // quem é o homem de cinza: dito na tela enquanto a fala diz «el espionaje alemán»
-  etiqueta("ESPIONAJE ALEMÁN", CAM_B, 7.6, [proj(CAM_B, 7.6, ALE_FACE, ALE_D)[0] - 440, proj(CAM_B, 7.6, ALE_FACE, ALE_D)[1] + 30], ALE_D - 0.1, 64, 6.95, [290, -10], { to: 8.38 }),
+  etiqueta("ESPIONAJE ALEMÁN", CAM_B, 7.6, [proj(CAM_B, 7.6, ALE_FACE, ALE_D)[0] - 440, proj(CAM_B, 7.6, ALE_FACE, ALE_D)[1] + 30], ALE_D - 0.1, 64, 6.95, [505, -5], { to: 8.38 }), // o fio sai da etiqueta e chega à cabeça dele
 ];
 const fioB: Layer = hud(CAM_B, 7.0, (w, h) => <Fio w={w} h={h} cam={CAM_B} a={PIN} da={PIN_D} b={gerMao} db={MESA_D} from={8.3} />, { from: 8.3, to: HITS.nunca });
 const vooRecorteB: Layer = hud(CAM_B, 5.5, (w, h) => <Voo w={w} h={h} t0={T_AB} t1={T_POUSA} de={() => COBRE_1}
@@ -579,7 +579,6 @@ const tagsC: Layer[] = [
   tagFila("HISTORIA", 1, 23.04, 20, -70, 23.2, CAM_C2),
   tagFila("OFICIO", 4, 23.73, 30, -78, 24.0, CAM_C2),
   { ...tagFila("GASTOS", 6, 24.45, 34, -80, 24.7, CAM_C2), to: 25.16 },
-  tagFila("GASTOS", 5, 24.62, -40, -62, 24.7, CAM_C2),
 ];
 // a etiqueta GASTOS do primo se solta e voa até a lente, virando para o verso liso
 const TAG_RET = (() => { const b = frente(6), s = proj(CAM_C2, 24.7, [b.x, b.y - b.hw], TAG_D), hpx = TAG_PX, wpx = hpx * (6 * 0.33 + 1.0); return { s: [s[0] + 34, s[1] - 80] as V2, hpx, wpx }; })();
@@ -682,8 +681,8 @@ const medalha = (src: string, px: number, a: number, k = 1) => { const hw = (k *
     return { ...desl(MED_D, 0, -900 * (1 - u * u) - b), rot: 10 * (1 - u) * (px < 560 ? -1 : 1) }; } }); };
 const medalhas: Layer[] = [medalha("c0-cruz", 255, 34.27, 0.8), medalha("c0-medalla-britanica", 600, 34.36)]; // a cruz é mais larga: menor, para as duas pesarem igual
 const tagsMed = (): Layer[] => [
-  etiqueta("ALEMANIA", CAM_D2, 35.2, [proj(CAM_D2, 35.2, Wp(255, 400, MED_D), MED_D)[0], proj(CAM_D2, 35.2, Wp(255, 529, MED_D), MED_D)[1] - 330], MED_D - 0.05, 52, 34.8, [-20, 120], { to: 36.6 }),
-  etiqueta("INGLATERRA", CAM_D2, 35.2, [proj(CAM_D2, 35.2, Wp(600, 400, MED_D), MED_D)[0], proj(CAM_D2, 35.2, Wp(600, 529, MED_D), MED_D)[1] - 360], MED_D - 0.05, 52, 35.0, [20, 120], { to: 36.6 }),
+  etiqueta("ALEMANIA", CAM_D2, 35.2, [proj(CAM_D2, 35.2, Wp(255, 400, MED_D), MED_D)[0], proj(CAM_D2, 35.2, Wp(255, 529, MED_D), MED_D)[1] - 330], MED_D - 0.05, 52, 34.8, [80, 166], { to: 36.6 }),   // o fio chega ao aro da cruz
+  etiqueta("INGLATERRA", CAM_D2, 35.2, [proj(CAM_D2, 35.2, Wp(600, 400, MED_D), MED_D)[0], proj(CAM_D2, 35.2, Wp(600, 529, MED_D), MED_D)[1] - 360], MED_D - 0.05, 52, 35.0, [97, 148], { to: 36.6 }), // o fio chega ao alto da fita
 ];
 const gizD = (): Layer[] => [
   Ttela("1 · ¿CÓMO?", CAM_D2, 28.0, [760, 190], 12.0, 92, 27.25, GIZ, 0.45, 30.3),
