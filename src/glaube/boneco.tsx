@@ -142,6 +142,9 @@ export const FIGUREN: Record<string, Figur> = {
   korintherin: { haar: LONGO },
   katholik: { haar: CURTO, hut: BARRETE, kleid: RUBI, schild: "KATHOLIK" },
   lutheraner: { haar: CURTO, kragen: FACE, schild: "LUTHERANER" },
+  // ep. 5 «Adventskranz»
+  wichern: { haar: CURTO, kragen: FACE, schild: "WICHERN" },
+  gregor: { haar: CURTO, hut: MITRA, kleid: FACE, schild: "GREGOR DER GROSSE" },
 };
 
 // ---------- o estado num instante ----------
