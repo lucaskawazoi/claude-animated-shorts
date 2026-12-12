@@ -4,7 +4,7 @@
 // S2 studio    118,75 → 121,93  «HEIDNISCH?» riscada e tomba; no letreiro de lâmpadas o retrato «WICHERN · EV. THEOLOGE»; o letreiro vira a
 //                               sacristia e a câmera mergulha nele.
 // S3 sakristei 121,93 → 125,57  o Konrad aponta o cartão «ROM?» no quadro de cortiça; «4 SONNTAGE?» e o fio; mergulho no «ROM?».
-// S4 lateran   125,57 → 140,3   «ROM · UM 600»; no códice do atril, o calendário de 6 semanas; GREGOR DER GROSSE (atrás do atril) bate o
+// S4 lateran   125,57 → 140,3   «ROM · UM 600»; no códice do atril, o calendário de 6 semanas; GREGOR DER GROSSE (sobe por trás do atril) bate o
 //                               ÚNICO carimbo do episódio «4 SONNTAGE» (impacto 132,85) e duas colunas caem; «MAILAND: 6»; a «alte Deutung»
 //                               (quatro marcos «1000», de ADAM até a coroa); a fita vermelha do códice sobe e enche a lente: RUBI em 4209.
 // Peças novas (só aqui): Lok (locomotiva de 1835), Heid (placa riscada), Retrato (Wichern no letreiro), PortalMQ, Quadro (cortiça),
@@ -367,7 +367,7 @@ const kalender = H((w, h) => <Kalender w={w} h={h} />, KAL[0], KAL[1], DC, KW, K
 
 // ---------- Gregor e o carimbo de mão ----------
 const gregP = pose([
-  [127.9, { expr: "nachdenklich", olhar: [-8, 16], cab: -3 }], ...andar(127.9, 0.45),
+  [127.7, { expr: "nachdenklich", olhar: [-8, 16], cab: -3 }], [127.72, { dy: 0 }],
   [129.52, { expr: "skeptisch", olhar: [-6, 18] }],                                                         // «sechs Wochen»
   [130.55, { expr: "wissend", olhar: [0, 0], cab: 0 }],                                                     // «Papst»
   [130.99, { expr: "ehrfuerchtig" }],                                                                       // «der Große»
@@ -423,8 +423,8 @@ const konL = pose([
 ]);
 const camL: Key[] = [
   K(CUT2, [0, 0], 0),
-  K(126.05, F10, 0.45, 0, "o"), K(127.45, [F10[0] + 10, F10[1] - 8], 0.55, 0, "l"),
-  K(127.85, CL(3.0, 316), 3.0, 0, "o"), K(130.35, CL(3.03, 316), 3.03, 0, "l"),                            // C1: o calendário de 6 semanas
+  K(126.05, F10, 0.45, 0, "o"), K(127.5, [F10[0] + 10, F10[1] - 8], 0.55, 0, "l"),
+  K(127.78, CL(3.0, 316), 3.0, 0, "o"), K(130.35, CL(3.03, 316), 3.03, 0, "l"),                            // C1: o calendário de 6 semanas
   K(130.6, CL(3.1, 322), 3.1, 0, "o"), K(131.95, CL(3.12, 322), 3.12, 0, "l"),                              // C2: «Papst Gregor der Große»
   K(132.3, CL(3.05, 319), 3.05, 0, "o"), K(133.5, CL(3.06, 319), 3.06, 0, "l"),                             // C3: o carimbo
   K(133.8, CL(2.8, 305), 2.8, 0, "o"), K(135.5, CL(2.83, 306), 2.83, 0, "l"),                               // C4: «Mailand»
@@ -459,9 +459,11 @@ const FitaTela: React.FC = () => {
 };
 const s4: Shot = { a: CUT2, b: 139.8, fade: 0, hits: [IMP], atmos: { poeira: 14, seed: 54, raios: { x: 0.45, ang: -14, forca: 0.32 } }, focus: DC, cam: camL,
   layers: [...nitido(BGP("lateran")),
-    boneco("konrad", KXL, KYL, DKL, KHL, konL, { sharp: true, from: 125.6, to: 128.0, caminho: vem(125.6, 0.3, [KXL, KYL + 760], [KXL, KYL]) }),
+    boneco("konrad", KXL, KYL, DKL, KHL, konL, { sharp: true, from: 125.6, to: 127.51,
+      caminho: (t) => ({ ...vem(125.6, 0.3, [KXL, KYL + 760], [KXL, KYL])(t), o: 1 - lin(t, 127.44, 127.5) }) }),
     cartao(camL, "ROM · UM 600", 125.93, 127.5, 330, 84),
-    boneco("gregor", GX, GY, DG, GHW, gregP, { sharp: true, from: 127.88, caminho: vem(127.9, 0.45, [GX + 300, GY], [GX, GY]) }),
+    boneco("gregor", GX, GY, DG, GHW, gregP, { sharp: true, from: 127.76,      // surge inteiro (2 quadros) e assenta subindo um palmo: rosto e crachá sempre acima da faixa da legenda
+      caminho: (t) => ({ ...vem(127.76, 0.24, [GX, GY + 40], [GX, GY], 1, 1, outC)(t), o: lin(t, 127.76, 127.82) }) }),
     H((w, h) => <Stempel w={w} h={h} />, ST0[0], ST0[1], DST, STW, STH, { from: 131.3, to: IMP + 0.01,
       mv: (t) => { const p = stempelAt(t); return { dx: ((p[0] - ST0[0]) * F) / DST, dy: ((p[1] - ST0[1]) * F) / DST }; } }),
     kalender,

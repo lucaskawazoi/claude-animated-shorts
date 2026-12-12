@@ -169,7 +169,10 @@ const kranzLayer = (luz: (i: number, t: number) => number, id: string, extra: Pa
 const mesaLayer = H((w, h) => <Mesa w={w} h={h} />, 0, pxw(1560 + 200 - 960, D_MESA), D_MESA, pxw(1400, D_MESA), pxw(400, D_MESA), { sharp: true });
 
 // câmera (mundo): T_RUBI = colada no caminho vermelho, dentro do anel da coroa (a coroa fica atrás da lente e não é desenhada)
-const T_RUBI: V2 = [pxw(582 - 540, D_MESA), pxw(1604 - 960, D_MESA)];   // ponto do caminho vermelho sempre vermelho (acima da diagonal do recorte)
+// O vermelho chapado (a toalha colada na lente) segura até 4213 e sai num corte seco para a mesa de perto, com a toalha
+// vermelha em primeiro plano; daí a câmera recua até a sala inteira (o recuo de dentro do anel quebrava o 2º quadro: f4210).
+const T_RUBI_FIM = 4213 / 30;
+const F_TOALHA: V2 = [-30, 60], Z_TOALHA = 0.6;
 const F_WIDE: V2 = [0, 60], F_KR: V2 = [-30, 25], F_ROM: V2 = [0, -50], F_RAD: V2 = [-150, -220];
 const Z_TH = 3.5, F_TH: V2 = [-240, 440];
 const Z_FE = 2.0, F_FE: V2 = [590, -731];
@@ -182,7 +185,7 @@ const mergulho = (t0: number, t1: number, de: V2, z0: number, alvo: V2, d: numbe
   });
 };
 const CAM1: Key[] = [
-  K(A, T_RUBI, 6.74),
+  K(A, F_TOALHA, Z_TOALHA), K(T_RUBI_FIM, F_TOALHA, Z_TOALHA - 0.05, 0, "l"),
   K(141.25, F_WIDE, -0.8, 0, "o"), K(141.9, F_WIDE, -0.7, 0, "l"),
   K(142.3, F_KR, 0.45, 0, "o"), K(143.05, F_KR, 0.5, 0, "l"),
   K(143.42, F_ROM, 0.3, 0, "o"), K(145.8, F_ROM, 0.35, 0, "l"),
@@ -230,6 +233,7 @@ const L1: Layer[] = [
   kranzLayer((i, t) => (t >= 142.53 ? 1 : 0), "kn"),
   H(() => <Glut o={(t) => 0.5 * lin(t, 142.53, 142.7)} />, pxw(630 - 540, 6.95), pxw(1330 - 960, 6.95), 6.95, px2(900, 6.95, 0), px2(700, 6.95, 0), { from: 142.5 }),
   T("WARUM VIER?", 0, pxw(330 - 960, D_PLACA0), D_PLACA0, 92, 141.39, PLACA, 0, 143.1),
+  lente(CAM1, 3, 540, 960, 1400, 2400, <div style={{ width: 1400, height: 2400, background: RUBI }} />, { to: T_RUBI_FIM - 0.001 }),
   // os dois cartões perto da lente
   H((w, h) => <Karte w={w} h={h} l1="ROM:" l2="4 SONNTAGE" t1={143.34} t2={145.11} />, ...W(540, 470, 4, [F_ROM[0], F_ROM[1], 0.35]), 4, px2(820, 4, 0.35), px2(360, 4, 0.35),
     { from: 143.34, to: 145.86 }),
@@ -318,8 +322,11 @@ const konA: Chave[] = [
   [166.97, { expr: "wissend", olhar: [14, 10], bd1: -50, bd2: -20 }],
   [167.41, { expr: "nachdenklich", olhar: [16, 14], cab: 4, bd1: -6, bd2: -4 }],
 ];
+// a placa «WARUM VIER?» do quadro 0 só entra quando cabe inteira no quadro (167,2; a conta da câmera dá o topo em y ≈ 100),
+// com o pulo assentado antes de 168,03: no corte para o quadro 0 ela é a mesma
 const s5: Shot = { a: T_LAR, b: T_FIM, fade: 0, cam: CAM_A, focus: 10,
-  layers: abertura(() => 1, konA, [lente(CAM_A, Z_A + 0.35, 540, 960, 1400, 2400, <Iris t0={T_LAR} t1={166.75} abre sy={1380} />, { to: 166.76 })]) };
+  layers: [...abertura(() => 1, konA, [lente(CAM_A, Z_A + 0.35, 540, 960, 1400, 2400, <Iris t0={T_LAR} t1={166.75} abre sy={1380} />, { to: 166.76 })])
+    .filter((l) => l.d !== D_PLACA0), T("WARUM VIER?", 0, pxw(330 - 960, D_PLACA0), D_PLACA0, 92, 167.2, PLACA)] };
 // o laço: o quadro 0 exato (camadas do quadro 0 congeladas no instante 0) e a fumaça das 4 velas, que some antes do fim
 const FUMO = H((w, h) => <Fumo w={w} h={h} />, KRANZ_W[0], KRANZ_W[1], D_KRANZ - 0.01, pxw(KRANZ0.w, D_KRANZ), pxw(KRANZ0.h, D_KRANZ), { to: T_FIM + 0.31 });
 const s6: Shot = { a: T_FIM, b: B, fade: 0, cam: [[T_FIM, 0, 0, 0, 0]], focus: 10,
