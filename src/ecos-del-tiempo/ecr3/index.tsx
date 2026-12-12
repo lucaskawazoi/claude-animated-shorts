@@ -15,7 +15,7 @@ const FIM_AMOSTRA = 42.3;
 const VOZ_ATE = 41.0; // a voz do capítulo 0 acaba em 40,82; a legenda não entra no capítulo 1
 // Fotos e papéis reais (public/edt/ecr3/arquivo/, licenças em ~/.local/share/my-hub/ecos-camadas/ecr3-garbo/arquivo/LICENCAS.md)
 const CARDS: Card[] = [
-  { src: "pujol-1941", a: 16.6, b: 19.6, w: 300, titulo: "FOTO REAL · 1941", sub: "Juan Pujol García", rot: 3 },
+  { src: "pujol-1941", a: 16.6, b: 19.1, w: 300, titulo: "FOTO REAL · 1941", sub: "Juan Pujol García", rot: 3 },
 ];
 type Word = { text: string; start: number; end: number };
 const SHOTS = [...C0].sort((a, b) => a.a - b.a);
