@@ -14,7 +14,7 @@
 import React from "react";
 import { camAt } from "../../ponzi/motor";
 import type { Key, Layer, Shot } from "../../ponzi/motor";
-import { AMBAR, BGP, F, FACE, FOLHA, H, K, PLACA, PX, RUBI, TINTA, backOut, clamp, lin, nitido, outC, useNow } from "../kit";
+import { AMBAR, BGP, CARTAO, F, FACE, FOLHA, H, K, PLACA, PX, RUBI, TINTA, backOut, clamp, lin, nitido, outC, useNow } from "../kit";
 import { boneco, pose } from "../boneco";
 import type { Chave } from "../boneco";
 import { D_KONRAD, D_KRANZ, D_MESA, KONRAD0, KRANZ_W, KranzBox, Mesa, Q, abertura, gruen, pxw } from "./comum";
@@ -312,6 +312,15 @@ const CRIANCAS: Layer[] = ([[-423, 10.4, -5, 600], [-149, 10.46, 4, 640], [137, 
     caminho: (t) => ({ y: K_YF + 420 * (1 - backOut(lin(t, t0, t0 + 0.24), 1.5)) }) }));
 });
 
+// cartão «KINDERHEIM» assim que o salão aparece (o espectador lia os bancos como igreja): no alto, acima das velas da roda,
+// de «armen Kindern» até antes de a câmera avançar na roda
+const Karte: React.FC<{ w: number; h: number; txt: string; t0: number }> = ({ w, h, txt, t0 }) => {
+  const t = useNow(), e = outC(lin(t, t0, t0 + 0.2));
+  return <div style={{ ...CARTAO, width: w, height: h, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: 0,
+    fontSize: h * 0.66, borderLeftWidth: h * 0.16, transform: `translateX(${(1 - e) * -60}px)`, opacity: Math.min(1, e * 4) }}>{txt}</div>;
+};
+const KINDERHEIM = placaFixa((w, h) => <Karte w={w} h={h} txt="KINDERHEIM" t0={10.4} />, 540, 345, 470, 90, 3, { from: 10.4, to: 12.9 });
+
 // a viga do teto (papel preto) que desce sobre a lente quando a câmera sobe com a roda, e sai por baixo já no betsaal
 const Balken: React.FC<{ w: number; h: number }> = ({ w, h }) => (
   <div style={{ width: w, height: h, background: TINTA, borderTop: `10px solid rgba(243,230,196,.22)`, borderBottom: `10px solid rgba(243,230,196,.22)`, boxSizing: "border-box",
@@ -328,7 +337,7 @@ const BALKEN_OUT = placaFixa((w, h) => <Balken w={w} h={h} />, 540, 960, 1300, 2
 const s2: Shot = { a: T1, b: T_B, cam: CAM, hits: HITS, focus: 7, fade: 0, atmos: { poeira: 14, seed: 11, raios: { x: 0.8, ang: 16, forca: 0.28 } },
   layers: [...nitido(BGP("stube")), konrad2, mesa, roda(true, false), ...ETIQUETAS, SONNTAG, ZAEHL1, IGREJA, BALKEN_IN] };
 const s2b: Shot = { a: T_B, b: T3, cam: CAM, hits: HITS, focus: 9, fade: 0, atmos: { poeira: 12, seed: 7, raios: { x: 0.18, ang: -14, forca: 0.25 } },
-  layers: [...nitido(BGP("betsaal")), roda(false, false), ...CRIANCAS, ZAEHL2, BALKEN_OUT] };
+  layers: [...nitido(BGP("betsaal")), roda(false, false), ...CRIANCAS, KINDERHEIM, ZAEHL2, BALKEN_OUT] };
 
 // =====================================================================================================================
 // Plano 3 (T3 → FIM): sobram 4 acesas; mergulho na chama da frente até o âmbar encher a lente

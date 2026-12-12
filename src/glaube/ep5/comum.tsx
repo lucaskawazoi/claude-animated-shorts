@@ -26,6 +26,8 @@ export const Q = [0, 498, 1262, 2192, 3332, 4209, 5055] as const;   // 0 · 16,6
 // Verde da coroa em papel recortado: ramos de pinheiro DEITADOS ao longo do anel (caule tangente, agulhas curtas dos dois
 // lados, como pena), laços vermelhos e bolinhas âmbar. Nada de agulha espetada para fora: no ep. 5 o espectador novo leu
 // o anel de agulhas radiais como coroa de espinhos (12/12). Copie esta função em vez de desenhar outro verde.
+// Papel verde-pinheiro só na coroa: preto puro foi lido duas vezes como espinho/arame farpado (espectador novo, 12/12).
+export const PINHO = "#3f6b3a", PINHO_ESC = "#1f3b20";
 export const gruen = (cx: number, cy: number, rx: number, ry: number, w: number, h: number) => {
   const N = 64, L = w * 0.15, ag = w * 0.03, sw = Math.max(1.4, w * 0.005);
   const ramos = Array.from({ length: N }, (_, k) => {
@@ -36,14 +38,14 @@ export const gruen = (cx: number, cy: number, rx: number, ry: number, w: number,
   });
   const ramo = (x: number, y: number, tg: number, k: number) => (
     <g key={k} transform={`translate(${x} ${y}) rotate(${tg})`}>
-      <path d={`M${-L / 2} 0 L${L / 2} 0`} stroke={TINTA} strokeWidth={sw * 1.6} />
+      <path d={`M${-L / 2} 0 L${L / 2} 0`} stroke={PINHO_ESC} strokeWidth={sw * 1.6} />
       {Array.from({ length: 7 }, (_, j) => { const u = -L / 2 + (j + 0.5) * (L / 7);
-        return <path key={j} d={`M${u} 0 l${ag * 0.7} ${-ag} M${u} 0 l${ag * 0.7} ${ag}`} stroke={TINTA} strokeWidth={sw} strokeLinecap="round" />; })}
+        return <path key={j} d={`M${u} 0 l${ag * 0.7} ${-ag} M${u} 0 l${ag * 0.7} ${ag}`} stroke={PINHO} strokeWidth={sw * 1.3} strokeLinecap="round" />; })}
     </g>
   );
   return (
     <>
-      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={TINTA} strokeWidth={h * 0.12} />
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={PINHO_ESC} strokeWidth={h * 0.12} />
       {ramos.map((g) => ramo(g.x, g.y, g.tg, g.k))}
       {Array.from({ length: 10 }, (_, k) => { const a = (k * 2 * Math.PI) / 10 + 0.31, x = cx + rx * 1.02 * Math.cos(a), y = cy + ry * 1.02 * Math.sin(a);
         return <circle key={`b${k}`} cx={x} cy={y} r={w * 0.011} fill={AMBAR} stroke={TINTA} strokeWidth={sw} />; })}

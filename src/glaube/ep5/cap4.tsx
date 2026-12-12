@@ -388,7 +388,7 @@ const Corda: React.FC<{ w: number; h: number }> = ({ w, h }) => <div style={{ wi
 // balão da criança: a bolha no alto da caixa, a ponta desce até a cabeça dela
 const Balao: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow(), p = backOut(lin(t, 87.15, 87.38), 2), bh = w * 0.52;
-  if (t < 87.15 || t > 88.75) return null;
+  if (t < 87.15 || t > 88.2) return null;   // sai na pausa depois de «Weihnachten?», antes de a câmera subir
   return <div style={{ width: w, height: h, position: "relative", transform: `scale(${0.3 + 0.7 * p})`, transformOrigin: "30% 100%" }}>
     <svg width={w} height={h} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
       <path d={`M${w * 0.3} ${bh * 0.9} L${w * 0.24} ${h} L${w * 0.44} ${bh * 0.9} Z`} fill={FACE} stroke={TINTA} strokeWidth={bh * 0.035} strokeLinejoin="round" />
@@ -511,7 +511,8 @@ const kidS = ([x, y, k]: [number, number, number], i: number): Layer => {
     [103.9, { expr: "nachdenklich", olhar: [i ? -6 : 6, 14] }],
     [105.47, { expr: "lachen", olhar: [i ? -8 : 10, 14], bd1: -140, be1: 140 }], ...pulo(105.47, 24),
   ]);
-  return boneco("kind", f[0], f[1], dd, KIND_S * k, rig, { schild: false, sharp: true });
+  // cabelos diferentes do SKEPTIKER (espetado): a do chão de cabelo comprido, a da cadeira de cabelo curto
+  return boneco(i ? "vater" : "korintherin", f[0], f[1], dd, KIND_S * k, rig, { schild: false, sharp: true });
 };
 const camS: Key[] = [
   K(T_STUBE, [0, 0], 0), K(97.9, [0, 0], 0.15, 0, "l"),

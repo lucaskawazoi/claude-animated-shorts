@@ -221,7 +221,7 @@ const konN: Chave[] = [
   [154.86, { expr: "ueberrascht", bd1: -110, bd2: -20 }], ...pulo(154.86, 24),
 ];
 const konRig = pose(konN.filter(([t]) => t < 149), KONRAD0);
-const konRigT = pose([[0, { expr: "wissend", olhar: [0, 0], boca: "fala" }], ...andar(149.0, 0.5), ...konN.filter(([t]) => t >= 149.3)]);
+const konRigT = pose([[0, { expr: "wissend", olhar: [0, 0], boca: "fala" }], ...andar(149.15, 0.45), ...konN.filter(([t]) => t >= 149.3)]);
 
 const L1: Layer[] = [
   ...fatias("stube", DST, () => NOITE, (i) => (i === 3 ? { mv: (t) => ({ o: 1 - lin(t, 155.05, 155.25) }), to: 155.3 } : {})),
@@ -232,9 +232,10 @@ const L1: Layer[] = [
   // a janela que vira portal (entre a parede e o vidro)
   H((w, h) => <Janela w={w} h={h} />, PORTAL_W[0], PORTAL_W[1], D_PORTAL, (P_W * D_PORTAL) / F, (P_H * D_PORTAL) / F, { from: 154.8 }),
   // o Konrad atrás da mesa sai pela esquerda em «übrig waren» e volta pela frente da mesa para a tese
-  boneco("konrad", KX, KY, D_KONRAD, KH, pose([...konN.filter(([t]) => t < 148.95), ...andar(148.95, 0.3)], KONRAD0),
-    { sharp: true, to: 149.3, caminho: vem(148.95, 0.3, [KX, KY], [KX - 500, KY], 1, 1, (p) => p) }),
-  boneco("konrad", KT_X, KT_Y, D_KT, KT_HW, konRigT, { sharp: true, from: 149.0, caminho: vem(149.0, 0.5, [KT_X - 650, KT_Y], [KT_X, KT_Y]) }),
+  // (um de cada vez: o sentado sai pela borda até 149,15; só então o em pé começa a entrar)
+  boneco("konrad", KX, KY, D_KONRAD, KH, pose([...konN.filter(([t]) => t < 148.9), ...andar(148.9, 0.25)], KONRAD0),
+    { sharp: true, to: 149.15, caminho: vem(148.9, 0.25, [KX, KY], [KX - 600, KY], 1, 1, (p) => p) }),
+  boneco("konrad", KT_X, KT_Y, D_KT, KT_HW, konRigT, { sharp: true, from: 149.15, caminho: vem(149.15, 0.45, [KT_X - 650, KT_Y], [KT_X, KT_Y]) }),
   mesaLayer,
   kranzLayer((i, t) => (t >= 142.53 ? 1 : 0), "kn"),
   H(() => <Glut o={(t) => 0.5 * lin(t, 142.53, 142.7)} />, pxw(630 - 540, 6.95), pxw(1330 - 960, 6.95), 6.95, px2(900, 6.95, 0), px2(700, 6.95, 0), { from: 142.5 }),
@@ -243,7 +244,7 @@ const L1: Layer[] = [
   // os dois cartões perto da lente
   // os dois cartões presos à lente (não andam quando a câmera vai do cartão de Roma para a parede)
   lente(CAM1, 3.5, 540, 470, 820, 360, <Karte w={820} h={360} l1="ROM:" l2="4 SONNTAGE" t1={143.34} t2={143.6} />, { from: 143.34, to: 146.6 }),
-  lente(CAM1, 3.5, 540, 400, 900, 380, <Karte w={900} h={380} l1="HAMBURG:" l2="DAS RAD SCHRUMPFT" t1={146.85} t2={147.39} />, { from: 146.85, to: 149.25 }),
+  lente(CAM1, 3.5, 540, 400, 900, 380, <Karte w={900} h={380} l1="HAMBURG:" l2="DAS RAD SCHRUMPFT" t1={146.85} t2={147.39} />, { from: 146.85, to: 149.15 }),
 ];
 const s1: Shot = { a: A, b: T_BT, fade: 0, cam: CAM1, focus: 8, layers: L1, atmos: { poeira: 12, seed: 61 } };
 
