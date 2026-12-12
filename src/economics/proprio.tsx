@@ -4,7 +4,7 @@
 // algum estilo próprio, tvz stick figures ou ricks clips estilo». Tudo da versão A fica (mundo, papéis, números, câmera,
 // legenda, som, a regra 1 do número); muda só o elenco, em dois estilos candidatos, escolhidos pela prop `elenco`:
 //   r  o traço do filme das tulipas deste canal (cabeça redonda grande, olho de ponto, contorno grosso, mão de luva), em
-//      imagens recortadas (public/economics/proprio-r/), uma pose por imagem, troca por fusão curta
+//      imagens recortadas (public/economics/proprio-r/), uma pose por imagem, troca seca na palavra
 //   s  boneco-palito com estilo próprio, desenhado por código (Palito, em pecas-proprio.tsx): as poses se interpolam
 // Percurso de câmera da A (sem corte seco):
 //   FAC  fachada à noite, «FOR SALE» no papel lá dentro (soco no «for») → mergulho pela vitrine
@@ -128,10 +128,14 @@ const ASP = { pano: 3700 / 1024, ilha: 380 / 155, ceu: 1536 / 1024, chao: 3700 /
 const BALCAO = { x: -1541, pe: 354, h: 262, d: 9.8 };
 const TAMPO = BALCAO.pe - BALCAO.h;               // y (Z0) do tampo do balcão: as mãos do Gene pousam nele
 const D_PAPEL = 9.98;
+// A parede, da esquerda para a direita (Etapa 2: o Dan e o Gene precisam caber no mesmo quadro na negociação):
+//   o anúncio (x -2485…-1985) · a janela, o balcão e o Gene (-1930…-1152, Gene em -1545) · o Dan, de pé na ponta do balcão
+//   (posição A, -1000) · o gráfico (-700…200) · a folha das quatro linhas e o contrato (210…890) · o Dan junto do contrato
+//   (posição B, 1200, no fim da a-4)
 export const POS = {
-  anuncio: { x: -730, y: -150, w: ANUNCIO.w, h: ANUNCIO.h },
-  linhas: { x: 130, y: -135, w: LINHAS.w, h: LINHAS.h },
-  graf: { x: 1520, y: -150, w: GRAF.w, h: GRAF.h },
+  anuncio: { x: -2235, y: -150, w: ANUNCIO.w, h: ANUNCIO.h },
+  linhas: { x: 560, y: -135, w: LINHAS.w, h: LINHAS.h },
+  graf: { x: -250, y: -150, w: GRAF.w, h: GRAF.h },
 };
 // o portal da 1ª linha em Z0
 const PORT = { x: POS.linhas.x - LINHAS.w / 2 + LINHAS.portal[0] + LINHAS.portal[2] / 2, y: POS.linhas.y - LINHAS.h / 2 + LINHAS.portal[1] + LINHAS.portal[3] / 2, hp: LINHAS.portal[3] };
@@ -139,50 +143,49 @@ const PORT_W = mundo(PORT.x, PORT.y, D_PAPEL);
 const Z_SOME = zZ(4.6);                         // com a folha cobrindo o quadro, as imagens da loja saem (ampliação ≤ 4,6×)
 
 // enquadramentos (alvo Z0 ≈ mundo em d = 10, ampliação)
+// Regra de câmera da Etapa 2: quando alguém fala e não há número entrando, a câmera pousa nele (boneco com ≥ 45 % da altura);
+// enquanto um número entra (janela de NUMEROS), pousada.
 const QUADRO = {
-  anuncio: [[-730, -100], 1.45] as [V2, number],
-  loja: [[-1050, -120], 0.9] as [V2, number],     // aberto: janela com a rua, Gene no balcão, anúncio, máquinas
-  // Dan e o gráfico: mais perto que na A (lá o Dan ficava com 42 % da altura e o rosto miúdo): Dan inteiro na borda da
-  // esquerda com ≈ 56 % da altura, o gráfico inteiro à direita
-  danB: [[1395, -42], 1.37] as [V2, number],
-  dan: [[1370, -35], 1.32] as [V2, number],
-  danPerto: [[1065, 40], 1.9] as [V2, number],  // na fala dele, entre o ≈ 4 e o 20+: plano médio do Dan, o ≈ 4 ainda inteiro ao lado
+  anuncio: [[-1862, -100], 1.45] as [V2, number],  // o anúncio à esquerda, o Gene atrás do balcão à direita (o vendedor e o seu preço)
+  loja: [[-1690, -100], 1.15] as [V2, number],     // aberto: anúncio, janela, Gene, balcão e o Dan na ponta
+  danGraf: [[-445, -35], 1.35] as [V2, number],    // Dan inteiro (≈ 57 % da altura) e o gráfico inteiro
+  danPerto: [[-760, 40], 1.9] as [V2, number],     // plano médio do Dan, o ≈ 4 ainda inteiro ao lado
+  negocia: [[-1290, 50], 1.75] as [V2, number],    // os dois: o Dan (≈ 74 %) na ponta do balcão, o Gene atrás dele
   gene: [[-1545, -42], 2.3] as [V2, number],
-  geneAnuncio: [[-1135, -120], 1.45] as [V2, number],
-  linhas: [[130, -72], 1.8] as [V2, number],
-  danContrato: [[600, -60], 1.8] as [V2, number],
+  linhas: [[560, -72], 1.8] as [V2, number],
+  danContrato: [[1000, -60], 1.8] as [V2, number], // o contrato e o Dan (posição B)
 };
 const Kq = (t: number, q: [V2, number], e: Key[5] = "io", dz = 1): Key => K(t, q[0], zZ(q[1] * dz), e);
 
 const camINT1: Key[] = [
-  // o anúncio (287 mil); a fonte legível; a câmera recua até a loja inteira e volta ao anúncio para os 77 mil, que ficam
-  // ≥ 2 s inteiros; depois o Dan (≈ 4) e um avanço até o 20+ entre as duas janelas
+  // a-1 (Max): o anúncio com o Gene ao lado (287 mil, a fonte); recua até a loja inteira e volta ao anúncio para os 77 mil
   Kq(T1, QUADRO.anuncio, "l"), Kq(3.4, QUADRO.anuncio, "l"), Kq(5.95, QUADRO.anuncio, "io", 1.02), Kq(7.35, QUADRO.loja),
-  Kq(8.9, QUADRO.anuncio), Kq(11.05, QUADRO.anuncio, "l"),
-  Kq(11.9, QUADRO.dan), Kq(13.25, QUADRO.dan, "l"), Kq(13.8, QUADRO.danPerto), Kq(14.0, QUADRO.danPerto, "l"), Kq(14.5, QUADRO.danB), Kq(15.75, QUADRO.danB, "l"),
-  K(16.08, [-60, -10], zZ(0.93)), Kq(16.42, QUADRO.gene, "o"), Kq(18.75, QUADRO.gene, "l"),
-  Kq(19.85, QUADRO.geneAnuncio), Kq(20.6, QUADRO.geneAnuncio, "l", 1.01),
-  Kq(22.75, QUADRO.dan), Kq(24.1, QUADRO.dan, "l"),
+  Kq(8.9, QUADRO.anuncio), Kq(10.2, QUADRO.anuncio, "l"),
+  // a-2 (Dan): pousa nele com o gráfico (≈ 4); entre os números, plano médio; o 20+; e na pergunta, os dois juntos
+  Kq(11.2, QUADRO.danGraf), Kq(13.25, QUADRO.danGraf, "l"), Kq(13.75, QUADRO.danPerto), Kq(14.0, QUADRO.danPerto, "l"),
+  Kq(14.5, QUADRO.danGraf), Kq(15.72, QUADRO.danGraf, "l"),
+  // a-3 (Gene): «Nothing's wrong with it» nos dois; «I'm retiring» nele
+  Kq(16.1, QUADRO.negocia), Kq(17.35, QUADRO.negocia, "l", 1.02), Kq(17.75, QUADRO.gene, "o"), Kq(18.75, QUADRO.gene, "l"),
+  // a-4 (Max): o anúncio e o Gene («opinion»); o gráfico com o Dan («what buyers pay»); as quatro linhas; o contrato e o Dan
+  Kq(19.85, QUADRO.anuncio), Kq(20.6, QUADRO.anuncio, "l", 1.01),
+  Kq(22.6, QUADRO.danGraf), Kq(24.1, QUADRO.danGraf, "l"),
   Kq(25.35, QUADRO.linhas), Kq(29.3, QUADRO.linhas, "l"),
   Kq(30.05, QUADRO.danContrato), Kq(33.2, QUADRO.danContrato, "l", 1.02),
   K(33.62, PORT_W, zZ(2.4)),
   ...mergulho(33.62, T2, PORT_W, zZ(2.4), PORT_W, D_PAPEL, PORT.hp).slice(1),
 ];
 const SOME1 = quando(camINT1, Z_SOME, 33.5);
-// cada troca fora das janelas de número. dan1 saiu de 13,5 (A) para 14,05: no plano médio (13,8–14,0) o Dan ainda olha o
-// gráfico, cético, com a pasta; baixa o olho para a folha quando a câmera volta, antes do 20+ (14,54)
-const GESTO = { dan1: 14.05, dan2: 46.6, gene2: 59.76 };
-// a volta: o mergulho ao contrário, e o Gene com as chaves
-const volta = mergulho(0, 0.5, PORT_W, zZ(2.4), PORT_W, D_PAPEL, PORT.hp).map((k) => [T3 + 0.5 - k[0], k[1], k[2], k[3], 0, "l"] as Key).reverse();
-const camINT2: Key[] = [...volta, K(59.6, [-760, -60], zZ(0.95)), Kq(59.95, QUADRO.gene, "o"), Kq(FIM, QUADRO.gene, "l", 1.03)];
+// a volta: o mergulho ao contrário, um recuo rápido pela loja e o Gene («Nineteen years.»)
+// Etapa 2: o Gene já fala («Six days a week») enquanto a conta ainda segura o número; a volta é mais curta (0,4 s) e o recuo
+// pela loja chega nele em «week», não em «Nineteen»
+const VOLTA_S = 0.4;
+const volta = mergulho(0, VOLTA_S, PORT_W, zZ(2.4), PORT_W, D_PAPEL, PORT.hp).map((k) => [T3 + VOLTA_S - k[0], k[1], k[2], k[3], 0, "l"] as Key).reverse();
+const camINT2: Key[] = [...volta, K(59.32, [-620, -60], zZ(0.95)), Kq(59.56, QUADRO.gene, "o"), Kq(FIM, QUADRO.gene, "l", 1.03)];
 const VOLTA2 = quando(camINT2, Z_SOME, T3, false);
 
 // respiração (só R): 0,45 % de altura, só fora das janelas de número (some 0,3 s antes de cada uma e volta 0,3 s depois)
 const calmo = (t: number) => { let k = 1; for (const n of MONTAGEM.r.NUMEROS) k = Math.min(k, clamp(Math.max((n.t0 - 0.3 - t) / 0.3, (t - n.t1 - 0.3) / 0.3))); return k; };
 const respira = (t: number, ph: number) => 1 + 0.0045 * Math.sin((t / 3.4) * 2 * Math.PI + ph) * calmo(t);
-// troca de pose por fusão de 0,2 s (R): a pose nova entra por cima em 0,2 s; a antiga fica opaca até a metade e sai na 2ª
-const sai = (tg: number) => (t: number) => 1 - lin(t, tg, tg + 0.1);
-const entra = (tg: number) => (t: number) => lin(t, tg - 0.1, tg + 0.1);
 // sombra de contato no chão (o recorte não fica colado no rodapé)
 const Sombra: React.FC = () => <div style={{ width: 240, height: 26, borderRadius: "50%", background: "radial-gradient(ellipse at 50% 50%, rgba(14,18,16,.5) 0%, rgba(14,18,16,.25) 55%, rgba(14,18,16,0) 75%)" }} />;
 const sombra = (p: { x: number; pe: number; d: number }, extra: Partial<LayerA> = {}) => html(<Sombra />, p.x, p.pe - 2, 240, 26, p.d + 0.002, extra);
@@ -209,7 +212,8 @@ const Tambores: React.FC = () => {
   );
 };
 // alguém passa na calçada, lá fora (silhueta escura atrás da janela), fora das janelas de número
-const PASSOS: [number, number, number][] = [[3.4, 5.6, 1], [6.2, 8.6, -1], [16.4, 18.7, 1], [59.9, 62.1, -1]];
+// Etapa 2: sem passantes — no traço R a silhueta escura do Dan atrás da janela lia como um vulto colado na cabeça do Gene
+const PASSOS: [number, number, number][] = [];
 const passa = (t: number) => {
   for (const [a, b, dir] of PASSOS) if (t >= a && t <= b) { const p = (t - a) / (b - a); return { dx: dir * (-760 + 1520 * p), dy: 4 * Math.sin(t * 11), o: 1 }; }
   return { o: 0 };
@@ -218,40 +222,62 @@ const passa = (t: number) => {
 // ---------- o elenco: R (imagens no traço das tulipas) ou S (boneco-palito por código) ----------
 export type Elenco = "r" | "s";
 type Pessoa = { x: number; pe: number; h: number; d: number };
-type Trilha = [number, string][];                 // [instante da troca, pose]: a mesma marcação serve aos dois estilos
-// R: recortes em proprio-r/. Na Etapa 1 há 2 poses por personagem; as que faltam usam a mais próxima
-const R_SRC: Record<string, string> = { "dan-pasta": "dan-pasta-r", "dan-papel": "dan-papel-r", "dan-bracos": "dan-pasta-r",
-  "gene-balcao": "gene-balcao-r", "gene-oculos": "gene-oculos-r", "gene-chaves": "gene-oculos-r" };
-const R_ASP: Record<string, number> = { "dan-pasta-r": 502 / 1392, "dan-papel-r": 476 / 1375, "gene-balcao-r": 588 / 1369, "gene-oculos-r": 477 / 1361 };
-// geometria: pés em Z0, altura em px Z0 (250 px por metro junto da parede), a estatura da A. O Gene fica atrás do balcão
-// com as mãos no tampo: no R as mãos estão a 58,5 % da altura da imagem (os pés ficam escondidos pelo balcão); no S, em
-// y = -500 da figura de 1000 unidades, menos o raio da mão (o alto da cabeça do palito fica em 935)
-const GEO: Record<Elenco, { DAN: Pessoa; GENE: Pessoa; DAN_C: Pessoa; FAC: Pessoa }> = {
-  r: { DAN: { x: 800, pe: 352, h: 457, d: 9.9 }, GENE: { x: -1545, pe: TAMPO + 0.415 * 440, h: 440, d: 9.85 },
-       DAN_C: { x: -820, pe: 361, h: 471, d: 9.6 }, FAC: { x: 400, pe: 196, h: 250, d: 9.995 } },
-  s: { DAN: { x: 800, pe: 352, h: 480, d: 9.9 }, GENE: { x: -1545, pe: TAMPO + 0.486 * 455, h: 455, d: 9.85 },
-       DAN_C: { x: -820, pe: 361, h: 495, d: 9.6 }, FAC: { x: 400, pe: 196, h: 265, d: 9.995 } },
+// um passo da trilha de um personagem: [instante da troca, pose, onde está (A/B, só o Dan), espelhado (olha para a esquerda)].
+// A mesma marcação serve aos dois estilos; a troca é na palavra.
+type Passo = [number, string, ("A" | "B")?, boolean?];
+// R: recortes sem rubor em proprio-r/<pose>-r2.png. [aspecto l/a, eixo do corpo (x do centro da cabeça, fração da largura)]:
+// o eixo fica na posição do personagem, então a pose do braço esticado (caneta) não empurra o corpo para o lado.
+const R_IMG: Record<string, [number, number]> = { "dan-pasta-r2": [0.3457, 0.479], "dan-papel-r2": [0.3487, 0.478], "dan-bracos-r2": [0.3236, 0.467],
+  "dan-caneta-r2": [0.5861, 0.317], "dan-queixo-r2": [0.3451, 0.451], "gene-balcao-r2": [0.4234, 0.446], "gene-oculos-r2": [0.3732, 0.438],
+  "gene-chaves-r2": [0.3853, 0.429], "gene-ombros-r2": [0.4185, 0.399], "gene-loja-r2": [0.3563, 0.44] };
+// S (não investido nesta etapa): as poses que o Palito ainda não tem usam a mais próxima
+const S_POSE: Record<string, string> = { "dan-caneta": "dan-pasta", "dan-queixo": "dan-papel", "gene-ombros": "gene-balcao", "gene-loja": "gene-balcao" };
+const sPose = (n: string) => (POSES_P[n] ? n : S_POSE[n] ?? n);
+// geometria: pés em Z0, altura em px Z0 (250 px por metro junto da parede). O Gene fica atrás do balcão com as mãos no
+// tampo: no R as mãos apoiadas estão a ≈ 55 % da altura da imagem (os pés ficam escondidos pelo balcão); no S, em y = -500
+// da figura de 1000 unidades, menos o raio da mão
+type Geo = { DAN_A: Pessoa; DAN_B: Pessoa; GENE: Pessoa; DAN_C: Pessoa; FAC: Pessoa };
+const GEO: Record<Elenco, Geo> = {
+  r: { DAN_A: { x: -1000, pe: 352, h: 457, d: 9.9 }, DAN_B: { x: 1200, pe: 352, h: 457, d: 9.9 }, GENE: { x: -1545, pe: TAMPO + 0.45 * 440, h: 440, d: 9.85 },
+       DAN_C: { x: -860, pe: 361, h: 471, d: 9.6 }, FAC: { x: 400, pe: 196, h: 250, d: 9.995 } },
+  s: { DAN_A: { x: -1000, pe: 352, h: 480, d: 9.9 }, DAN_B: { x: 1200, pe: 352, h: 480, d: 9.9 }, GENE: { x: -1545, pe: TAMPO + 0.486 * 455, h: 455, d: 9.85 },
+       DAN_C: { x: -860, pe: 361, h: 495, d: 9.6 }, FAC: { x: 400, pe: 196, h: 265, d: 9.995 } },
 };
-const poseEm = (tr: Trilha, t: number) => { let n = tr[0][1]; for (const [a, p] of tr) if (t >= a) n = p; return n; };
+const passoEm = (tr: Passo[], t: number) => { let s = tr[0]; for (const p of tr) if (t >= p[0]) s = p; return s; };
 // junta a vida própria de uma camada (from/to) com a do plano: vale a mais curta
 const junta = (a: Partial<LayerA>, b: Partial<LayerA>): Partial<LayerA> => ({ ...a, ...b,
   from: a.from === undefined ? b.from : b.from === undefined ? a.from : Math.max(a.from, b.from),
   to: a.to === undefined ? b.to : b.to === undefined ? a.to : Math.min(a.to, b.to) });
-const gente = (el: Elenco, quem: Quem, tr: Trilha, p: Pessoa, extra: Partial<LayerA> = {}): LayerA[] => {
-  if (el === "s") {
-    // S: uma camada só; o Palito passa de uma pose à outra mexendo as juntas (0,3 s), sem fusão
-    const k = p.h / 1000;
-    return [html(<PalitoT quem={quem} trilha={tr} />, p.x, p.pe - 490 * k, 900 * k, 1100 * k, p.d, extra)];
-  }
-  // R: uma imagem por pose; na troca, fusão de 0,2 s (a nova por cima)
-  return tr.map(([t, n], i) => {
-    const prox = tr[i + 1]?.[0], src = R_SRC[n];
-    const op = (x: number) => (i > 0 ? entra(t)(x) : 1) * (prox !== undefined ? sai(prox)(x) : 1);
-    const vida: Partial<LayerA> = { ...(i > 0 ? { from: t - 0.1 } : {}), ...(prox !== undefined ? { to: prox + 0.1 } : {}) };
-    return { src: "proprio-r/" + src + ".png", x: p.x, y: p.pe, h: p.h, d: p.d, asp: R_ASP[src], sharp: true, base: true,
-      mv: (x: number) => ({ s: respira(x, p.x / 300), o: op(x) }), ...junta(vida, extra) } as LayerA;
-  });
+// a caixa de uma pose R em Z0 (o recorte inteiro): centro da imagem e largura
+const caixaR = (pose: string, p: Pessoa, vira: boolean) => {
+  const [asp, cx] = R_IMG[pose + "-r2"], w = p.h * asp, eixo = vira ? 1 - cx : cx;
+  return { cx: p.x + (0.5 - eixo) * w, w, asp };
 };
+// as camadas de um personagem: uma por passo (R, corte seco na palavra) ou uma por trecho de mesmo lugar e lado (S, as
+// poses se interpolam dentro do trecho); `chao` põe a sombra de contato sob os pés (quem está de pé no piso da loja)
+const gente = (el: Elenco, quem: Quem, tr: Passo[], P: Record<string, Pessoa>, extra: Partial<LayerA> = {}, chao = false): LayerA[] => {
+  const out: LayerA[] = [];
+  const trechos: { a: number; b?: number; onde: string; vira: boolean; passos: Passo[] }[] = [];
+  tr.forEach((s, i) => {
+    const onde = s[2] ?? "A", vira = !!s[3], ult = trechos[trechos.length - 1];
+    if (el === "s" && ult && ult.onde === onde && ult.vira === vira) ult.passos.push(s);
+    else { if (ult) ult.b = s[0]; trechos.push({ a: s[0], onde, vira, passos: [s] }); }
+  });
+  trechos.forEach((tc, i) => {
+    const p = P[tc.onde], vida = junta({ ...(i > 0 ? { from: tc.a } : {}), ...(tc.b !== undefined ? { to: tc.b } : {}) }, extra);
+    if (chao) out.push(sombra(p, vida));
+    if (el === "s") {
+      const k = p.h / 1000;
+      out.push(html(<PalitoT quem={quem} vira={tc.vira} trilha={tc.passos.map((s) => [s[0], sPose(s[1])] as [number, string])} />, p.x, p.pe - 490 * k, 900 * k, 1100 * k, p.d, vida));
+    } else {
+      const pose = tc.passos[0][1], c = caixaR(pose, p, tc.vira);
+      out.push({ src: `proprio-r/${pose}-r2.png`, x: c.cx, y: p.pe, h: p.h, d: p.d, asp: c.asp, flip: tc.vira, sharp: true, base: true,
+        mv: (x: number) => ({ s: respira(x, p.x / 300) }), ...vida } as LayerA);
+    }
+  });
+  return out;
+};
+
 
 // ---------- a conta (dentro da 1ª linha): a folha de contas em pé sobre o balcão, a loja atrás em paralaxe ----------
 // A folha (1240 × 640 Z0) fica em d 9,62, apoiada num balcão (d 9,6); a parede vai para d 10,8, então cada movimento da
@@ -382,15 +408,26 @@ const J = (id: string, t0: number, fim: number, caixa: (t: number) => Caixa, gen
 
 // ---------- a montagem de um elenco: os planos, as etiquetas e as janelas dos números ----------
 const monta = (el: Elenco) => {
-  const G = GEO[el];
-  // trilhas de pose (as mesmas marcações da A): Gene tira os óculos em «I'm»; Dan baixa o olho para a folha depois do ≈ 4 e
-  // depois do 10%; Gene devolve as mãos ao balcão entre «week» e «Nineteen»
-  const TR: Record<string, Trilha> = {
-    gene1: [[0, "gene-balcao"], [T.IM, "gene-oculos"]],
-    dan1: [[0, "dan-pasta"], [GESTO.dan1, "dan-papel"], [25.3, "dan-bracos"]],
-    danC: [[0, "dan-pasta"], [GESTO.dan2, "dan-papel"]],
-    gene2: [[0, "gene-chaves"], [GESTO.gene2, "gene-balcao"]],
-    dan2: [[0, "dan-bracos"]],
+  const pw = (txt: string, desde: number) => WS.find((w) => nrm(w.text) === nrm(txt) && w.start >= desde)!.start;
+  const G = GEO[el], DANS: Record<string, Pessoa> = { A: G.DAN_A, B: G.DAN_B }, GENES = { A: G.GENE };
+  // trilhas de pose: troca seca na palavra, ao menos uma por frase de quem fala, e quem ouve reage; nunca dentro de uma janela
+  // de número. Sem 4º campo o boneco olha para a direita; com `true`, para a esquerda (o Gene e o anúncio ficam à esquerda do Dan)
+  const TR: Record<string, Passo[]> = {
+    // Dan na ponta do balcão (A): a pasta debaixo do braço, olhando o Gene; aponta o ≈ 4 com a caneta, de longe («So it pays»);
+    // mão no queixo, fazendo conta («The stock market»); vira para o Gene («What's wrong with it?»); braços cruzados ouvindo a
+    // resposta; olha a folha («buyers won't pay»); fora de quadro vai para junto do contrato (B), mão no queixo; braços
+    // cruzados em «Dan's life»
+    dan1: [[0, "dan-pasta", "A", true], [T.DAN, "dan-caneta"], [pw("The", 13), "dan-queixo"], [fw("wrong"), "dan-pasta", "A", true],
+      [fw("wrong", 2), "dan-bracos", "A", true], [fw("All"), "dan-papel"], [24.95, "dan-queixo", "B", true], [fw("Dan's"), "dan-bracos", "B", true]],
+    // Gene: mãos no balcão; as chaves na mão («That's the median»); de volta ao balcão («And the median store»); dá de ombros
+    // («Nothing's wrong»); tira os óculos («I'm retiring»); as chaves de novo («Maybe»)
+    gene1: [[0, "gene-balcao"], [T.FONTE, "gene-chaves"], [fw("And"), "gene-balcao"], [T.GENE, "gene-ombros"], [T.IM, "gene-oculos"], [fw("Maybe"), "gene-chaves"]],
+    // Dan na conta: lendo a folha; mão no queixo («isn't profit»); a caneta no «I put ten percent down»; braços cruzados no
+    // «The bank lends the rest»
+    danC: [[0, "dan-papel"], [T.ISNT, "dan-queixo"], [fw("I"), "dan-caneta"], [pw("The", 46), "dan-bracos"]],
+    // a volta à loja: as chaves na mão («Six days a week»), olhando a loja («Nineteen years»)
+    gene2: [[0, "gene-chaves"], [fw("Nineteen"), "gene-loja", "A", true]],
+    dan2: [[0, "dan-bracos", "A", true]],
     fac: [[0, "gene-chaves"]],
   };
   let sCONTA: Shot, sINT1: Shot;                    // os portais pedem o plano seguinte por função
@@ -400,7 +437,7 @@ const monta = (el: Elenco) => {
     return [
       img("fachada-ceu.jpg", -1540, -330, 1100, 13, ASP.ceu, extra),
       el === "r"
-        ? { src: "proprio-r/dan-papel-r.png", x: -1540, y: 230, h: 360, d: 12, asp: R_ASP["dan-papel-r"], sharp: true, base: true, ...fil } as LayerA
+        ? { src: "proprio-r/dan-papel-r2.png", x: -1540, y: 230, h: 360, d: 12, asp: R_IMG["dan-papel-r2"][0], sharp: true, base: true, ...fil } as LayerA
         : html(<PalitoT quem="dan" trilha={[[0, "dan-bracos"]]} />, -1540, 230 - 490 * 0.38, 900 * 0.38, 1100 * 0.38, 12, fil),
     ];
   };
@@ -412,11 +449,9 @@ const monta = (el: Elenco) => {
       html(<Tambores />, 0, 0, 3700 * KP, 1400, 9.999, imgs),
       img("sala-chao.png", 0, (949.5 - 512) * KP, 149 * KP, 8.5, ASP.chao, imgs),
       img("ilha.png", -700, 400, 244, 8.7, ASP.ilha, { base: true, ...imgs }),
-      sombra(G.DAN, imgs),
       img("balcao.png", BALCAO.x, BALCAO.pe, BALCAO.h, BALCAO.d, ASP.balcao, { base: true, ...imgs }),
-      ...(fase === 1
-        ? [...gente(el, "gene", TR.gene1, G.GENE, imgs), ...gente(el, "dan", TR.dan1, G.DAN, imgs)]
-        : [...gente(el, "gene", TR.gene2, G.GENE, imgs), ...gente(el, "dan", TR.dan2, G.DAN, imgs)]),
+      ...gente(el, "gene", fase === 1 ? TR.gene1 : TR.gene2, GENES, imgs),
+      ...gente(el, "dan", fase === 1 ? TR.dan1 : TR.dan2, DANS, imgs, true),
       html(<Anuncio t287={T.N287} t77={T.N77} tFonte={T.FONTE} tOpiniao={T.OPINION} />, POS.anuncio.x, POS.anuncio.y, ANUNCIO.w, ANUNCIO.h, D_PAPEL),
       html(<Grafico tA={T.ABOUT} tB={T.MORE} tPaga={T.PAGA} />, POS.graf.x, POS.graf.y, GRAF.w, GRAF.h, D_PAPEL),
       html(<LinhasLease tN={T.N14} tLinha={T.LINE}
@@ -430,8 +465,7 @@ const monta = (el: Elenco) => {
     img("sala-chao.png", 0, (949.5 - 512) * KP, 149 * KP, 8.5, ASP.chao),
     html(<Livro />, LIVRO.x, LIVRO.y, LIVRO.w, LIVRO.h, LIVRO.d),
     img("balcao.png", 0, BALCAO_C.pe, BALCAO_C.h, BALCAO_C.d, BALCAO_C.w / BALCAO_C.h, { base: true, estica: true }),
-    sombra(G.DAN_C),
-    ...gente(el, "dan", TR.danC, G.DAN_C),
+    ...gente(el, "dan", TR.danC, { A: G.DAN_C }, {}, true),
   ] };
   sINT1 = { a: T1, b: T2, cam: camINT1, focus: 10, hits: [T.OPINION], layers: camadasINT(1) };
   const sINT2: Shot = { a: T3, b: FIM, cam: camINT2, focus: 10, layers: camadasINT(2) };
@@ -440,34 +474,30 @@ const monta = (el: Elenco) => {
     img("fachada-loja.png", 0, 0, 1400, 10, 1.5),
     img("fachada-chao.png", 0, (896 - 512) * KP, 256 * KP, 7, 1536 / 256, { to: quando(camFAC, 4, 0) }),
     html(<PlacaVitrine />, (381 - 768) * KP, (512.5 - 512) * KP, 79, 116, 9.99),
-    ...gente(el, "gene", TR.fac, G.FAC),
+    ...gente(el, "gene", TR.fac, { A: G.FAC }),
     html(<div style={{ width: 640, height: 400, background: "linear-gradient(115deg, rgba(210,225,230,.10) 0%, rgba(210,225,230,.03) 45%, rgba(210,225,230,.12) 60%, rgba(210,225,230,.02) 100%)" }} />, 440, 30, 640, 400, 9.99),
     html(<Janela S={() => sINT1} tCam={T1} w={PANE.w} h={PANE.h} aparece={[1.0, 1.3]} />, PANE.x, PANE.y, PANE.w, PANE.h, PANE.d),
   ] };
 
-  // as etiquetas de quem fala (em px de tela, com a câmera pousada), sobre o alto da cabeça
+  // as etiquetas de quem fala (px de tela) acompanham o alto da cabeça, no eixo do corpo
   const topo = (p: Pessoa) => p.pe - p.h * (el === "s" ? PALITO_TOPO / 1000 : 1);
-  const danTopo = naTela(camINT1, 13, G.DAN.d, G.DAN.x, topo(G.DAN));
-  const geneTopo = naTela(camINT1, 17, G.GENE.d, G.GENE.x, topo(G.GENE));
-  // a do Dan acompanha a cabeça (a câmera chega perto dele no meio da fala)
-  const danOnde = (t: number): [number, number] => { const [x, y] = naTela(camINT1, t, G.DAN.d, G.DAN.x, topo(G.DAN)); return [x - 80, y - 58]; };
+  const cabeca = (p: Pessoa, t: number): [number, number] => { const [x, y] = naTela(camINT1, t, p.d, p.x, topo(p)); return [x - 80, y - 58]; };
   const ETIQUETAS = [
-    { nome: "DAN", papel: "buyer", x: danTopo[0] - 80, y: danTopo[1] - 58, de: 11.1, ate: 15.7, onde: danOnde },
-    { nome: "GENE", papel: "seller, 19 years", x: geneTopo[0] + (el === "r" ? 230 : 205), y: geneTopo[1] + 40, de: T.GENE + 0.05, ate: 18.7 },
+    { nome: "DAN", papel: "buyer", x: 0, y: 0, de: 11.1, ate: 15.7, onde: (t: number) => cabeca(DANS[passoEm(TR.dan1, t)[2] ?? "A"], t) },
+    { nome: "GENE", papel: "seller, 19 years", x: 0, y: 0, de: T.GENE + 0.05, ate: 18.7, onde: (t: number) => cabeca(G.GENE, t) },
   ];
 
-  // a caixa de cada personagem na tela: o recorte (R) ou a extensão do esqueleto na pose do instante (S)
-  const caixaGente = (cam: Key[], t: number, p: Pessoa, pose: string): Caixa => {
-    if (el === "r") {
-      const [x, y] = naTela(cam, t, p.d, p.x, p.pe), s = escala(cam, t, p.d), h = p.h * s, w = h * R_ASP[R_SRC[pose]];
-      return [x - w / 2, y - h, w, h];
-    }
-    const k = p.h / 1000, [x0, y0, x1, y1] = extensao(POSES_P[pose]);
-    const a = naTela(cam, t, p.d, p.x + x0 * k, p.pe + y0 * k), b = naTela(cam, t, p.d, p.x + x1 * k, p.pe + y1 * k);
+  // a caixa de cada personagem na tela: o recorte inteiro (R) ou a extensão do esqueleto (S), espelhados quando ele olha à esquerda
+  const caixaGente = (cam: Key[], t: number, P: Record<string, Pessoa>, tr: Passo[]): Caixa => {
+    const s = passoEm(tr, t), p = P[s[2] ?? "A"], vira = !!s[3];
+    let e: number[];
+    if (el === "r") { const c = caixaR(s[1], p, vira); e = [c.cx - c.w / 2 - p.x, -p.h, c.cx + c.w / 2 - p.x, 0]; }
+    else { const k = p.h / 1000, x = extensao(POSES_P[sPose(s[1])]).map((v) => v * k); e = vira ? [-x[2], x[1], -x[0], x[3]] : x; }
+    const a = naTela(cam, t, p.d, p.x + e[0], p.pe + e[1]), b = naTela(cam, t, p.d, p.x + e[2], p.pe + e[3]);
     return [a[0], a[1], b[0] - a[0], b[1] - a[1]];
   };
-  const genteINT = (t: number) => naCena([caixaGente(camINT1, t, G.DAN, poseEm(TR.dan1, t)), caixaGente(camINT1, t, G.GENE, poseEm(TR.gene1, t))]);
-  const genteCONTA = (t: number) => naCena([caixaGente(camCONTA, t, G.DAN_C, poseEm(TR.danC, t))]);
+  const genteINT = (t: number) => naCena([caixaGente(camINT1, t, DANS, TR.dan1), caixaGente(camINT1, t, GENES, TR.gene1)]);
+  const genteCONTA = (t: number) => naCena([caixaGente(camCONTA, t, { A: G.DAN_C }, TR.danC)]);
   const NUMEROS: JanelaNum[] = [
     J("287k", T.N287, T.N287 + ENTRA, (t) => local(camINT1, t, POS.anuncio, ANUNCIO.n287), genteINT, camINT1),
     J("77k-ano", T.N77, T.N77 + ENTRA, (t) => local(camINT1, t, POS.anuncio, ANUNCIO.n77), genteINT, camINT1),
@@ -482,6 +512,15 @@ const monta = (el: Elenco) => {
     J("33k", T.N33, T33, (t) => LB(t, [numBox(124, 458, 505), [BAR.x, BAR.y3, BAR.k33, BAR.h]]), genteCONTA, camCONTA),
     J("dinheiro-tempo", T.MONEY, T.TIME + ENTRA, (t) => LB(t, [[BAR.x, BAR.y3, BAR.k33, BAR.h + 16], [BAR.x, 566, 500, 44]]), genteCONTA, camCONTA),
   ];
-  return { SHOTS: [sFAC, sINT1, sCONTA, sINT2] as Shot[], ETIQUETAS, NUMEROS };
+  // para a conferência: a caixa de quem fala no instante t (null fora da loja e da conta)
+  const caixaDe = (quem: Quem, t: number): Caixa | null => {
+    if (t < T1) return null;
+    if (t >= T2 && t < T3) return quem === "dan" ? caixaGente(camCONTA, t, { A: G.DAN_C }, TR.danC) : null;
+    const f1 = t < T2;
+    return quem === "dan" ? caixaGente(f1 ? camINT1 : camINT2, t, DANS, f1 ? TR.dan1 : TR.dan2) : caixaGente(f1 ? camINT1 : camINT2, t, GENES, f1 ? TR.gene1 : TR.gene2);
+  };
+  // as trocas de pose, para a conferência: nenhuma pode cair dentro de uma janela de número
+  const TROCAS = Object.values(TR).flatMap((tr) => tr.slice(1).map((s) => s[0]));
+  return { SHOTS: [sFAC, sINT1, sCONTA, sINT2] as Shot[], ETIQUETAS, NUMEROS, TROCAS, TR, caixaDe };
 };
 export const MONTAGEM: Record<Elenco, ReturnType<typeof monta>> = { r: monta("r"), s: monta("s") };
