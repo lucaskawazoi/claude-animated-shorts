@@ -173,10 +173,10 @@ const mesaLayer = H((w, h) => <Mesa w={w} h={h} />, 0, pxw(1560 + 200 - 960, D_M
 const T_RUBI_FIM = 4213 / 30;
 const F_TOALHA: V2 = [-30, 60], Z_TOALHA = 0.6;
 const F_WIDE: V2 = [0, 60], F_KR: V2 = [-30, 25], F_ROM: V2 = [-50, 0], F_RAD: V2 = [-150, 15];
-// a tese: o Konrad dá a volta e fica na frente da mesa (d 6,5, pés no chão da frente), grande à esquerda, rosto em (345, 700);
+// a tese: o Konrad dá a volta e fica na frente da mesa (d 6,5, pés no chão da frente), grande à esquerda, rosto em (380, 700);
 // a coroa acesa à direita, chamas em y ≈ 1180–1410 (terço de baixo)
 const Z_TH = 0.5, F_TH: V2 = [-27.6, 40], D_KT = 6.5;
-const KT_HW = 813, KT_X = F_TH[0] + ((345 - 540) * (D_KT - Z_TH)) / F, KT_ROSTO = F_TH[1] + ((700 - 960) * (D_KT - Z_TH)) / F;
+const KT_HW = 813, KT_X = F_TH[0] + ((380 - 540) * (D_KT - Z_TH)) / F, KT_ROSTO = F_TH[1] + ((700 - 960) * (D_KT - Z_TH)) / F;
 const KT_Y = KT_ROSTO + (509 * KT_HW) / 627;
 const Z_FE = 2.0, F_FE: V2 = [590, -731];
 const PORTAL_W: V2 = [(PORTAL_C[0] - 512) * PX * D_PORTAL / F, (PORTAL_C[1] - 768) * PX * D_PORTAL / F];
