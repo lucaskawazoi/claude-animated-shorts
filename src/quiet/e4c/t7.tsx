@@ -227,7 +227,7 @@ const B: Shot = { a: T_B, b: PARK, fade: 0.35, tone: TOM, focus: DN,
     medida(ip(MAPA, 300, 156, dX), ip(MAPA, 912, 633, dX), dX, 269.95, undefined, LIGHTS, { esp: 1.7 }),
     rotulo("MAIN ST", LBL_MAPA, dX - 0.01, 270.12, SIX, 30),
     rotulo("6 MI", LBL_MAPA, dX - 0.01, SIX, LIGHTS, 30),
-    conta(LBL_MAPA, dX - 0.01, 0, 22, LIGHTS, 0.55, 272.95, 32),
+    conta(LBL_MAPA, dX - 0.01, 0, 22, LIGHTS, 0.55, 273.6, 32), // o 22 fica 1,1 s (antes 0,5)
     pontos(PONTOS.map((_, i) => LIGHTS + i * 0.026), LIGHTS)],
   cam: [kam(269.5, ip(MAPA, 560, 415), DN, 1.0, [0, 0], -4), kam(272.95, ip(MAPA, 590, 432), DN, 1.07, [0, 0], -3, "l"),
     kam(PARK, ip(MAPA, 790, 565), DN, 4.4, [0, 0], -13, "i")] };

@@ -271,7 +271,9 @@ const bc: Shot = { a: 69.4, b: 85.45, fade: 0.35, tone: TOM, focus: DP, atmos: A
     // «Every time the tall one says it, the soft one appears»: ondas a cada «mama» e ela entra (um rótulo de lugar por vez)
     ondas(BOCA_PAI, DP - 0.01, 30, 160, 0.15, SAYS - 0.1, SAYS + 0.55),
     ...ENTRA.map((t) => ondas(BOCA_PAI, DP - 0.01, 30, 160, 0.15, t - 0.42, t + 0.05)),
-    ...corre(APPEARS, 78.72, true), ...corre(ANY, 79.42, true), ...corre(HOUSE2, SAEM + 0.14, true),
+    ...corre(APPEARS, 78.72, true), ...corre(ANY, 79.42, true), ...corre(HOUSE2, N14 - 0.1, false),
+    // regra dos números (Lucas 11/12 03h35): enquanto o 14/14 conta ao lado dela, ela já chegou e está de pé, parada
+    ...boneco("e4-mae", MAE_X, MAE_Y, DP + 0.02, MAE_H, { luz: LUZ_Q, from: N14 - 0.1, to: SAEM + 0.14, mv: saiDir(SAEM, DP + 0.02) }),
     lugar("KITCHEN", APPEARS + 0.05, 78.72), lugar("GARDEN", ANY + 0.05, 79.42), lugar("SHOWER", HOUSE2 + 0.05, N14 - 0.05),
     // «14 times out of 14» ⚡
     H((w, h) => <Conta w={w} h={h} from={N14} dur={OUT14 - N14} de={3} ate={14} depois="/14" bate />, LUGAR[0], LUGAR[1] + 10, DP - 0.03, 230, 80, { from: N14, to: THATS }),
@@ -374,7 +376,7 @@ const fLayers = (): Layer[] => [...cen(COZ), ...paiK(false), ...bebeK(MAMAS), ..
   // dia 11: o pai no celular, a mãe a 3 pés, o botão
   anel(Wp(FONE[0], FONE[1], dK - 0.02), dK - 0.02, alt(26, dK), TALL2 + 0.1, "BUSY", SOFT2),
   medida(Wp(448, 742, dK - 0.02), Wp(372, 624, dK - 0.02), dK - 0.02, SOFT2 + 0.94, undefined, AND_PRESS, { esp: alt(3.2, dK) }),
-  rotulo("3 FT", Wp(470, 668, dKl), dKl, SOFT2 + 1.15, AND_PRESS, alt(30, dKl)),
+  rotulo("3 FT", Wp(470, 668, dKl), dKl, SOFT2 + 0.7, AND_PRESS, alt(30, dKl)), // na palavra «3» (95,32): 1,1 s para ler
   botao(Wp(CAB_BK[0] + 20, CAB_BK[1] - 92, dKl), dKl, alt(118, dKl), "BUTTON", "BUTTON", AND_PRESS + 0.05, AND_PRESS + 0.05, PRESS, PRESS, MAMA_B - 0.02),
   // Mama ⚡: o balão do bebê; o susto dela em dois balões
   balao("Mama.", Wp(CAB_BK[0] + 52, CAB_BK[1] - 40, dKl), dKl, MAMA_B, DID - 0.05, "d", { tam: alt(19, dKl), larg: 10 }),

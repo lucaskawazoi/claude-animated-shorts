@@ -254,7 +254,7 @@ const SEMAFORO = Wp(302, 132, dR), VERDE = Wp(306, 162, dR - 0.003);
 const RET_RUA: V2[] = [[480, 675], [960, 622], [1435, 770], [690, 905]].map(([x, y]) => Wp(x, y, dL));
 const RACHA_RUA: V2[] = [[805, 663], [855, 690], [900, 720], [950, 748], [1000, 775], [1032, 805], [1060, 835]].map(([x, y]) => Wp(x, y, dL - 0.001));
 // o sedã parado em cima do retângulo: roda da frente no chão em (1050, 715) da foto (fração 0,52 × 0,99 do recorte)
-const CH = alt(400, dCar), CW = CH * asp("e4-sedan"), [CX0, CY0] = Wp(1050, 715, dCar), CX = CX0 + (0.5 - 0.52) * CW, CY = CY0 + 0.01 * CH;
+const CH = alt(400, dCar), CW = CH * asp("e4-sedan"), [CX0, CY0] = Wp(1050, 750, dCar), CX = CX0 + (0.5 - 0.52) * CW, CY = CY0 + 0.01 * CH;
 const sedan = (mv: Layer["mv"], from: number, to?: number) => boneco("e4-sedan", CX, CY, dCar, CH, { luz: LUZ_RUA, mv, from, to });
 const T_PARA = 203.32;
 const camC: Key[] = [kf(C_C, 560, 330, 10, 1.35), kf(197.3, 470, 420, 10, 1.6, "o"), kf(198.45, 452, 425, 10, 1.62, "io"),

@@ -338,7 +338,7 @@ const SALA_A: Layer[] = [...cen(SALA),
   anel(PERNA1, DL, alt(60, DL), 135.1, undefined, 137.3),
   lbl("BREAD", W(838, 790, DL), DL, alt(40, DL), BREAD, 137.3, [BREAD]),
   ...boneco(MOOSE, MSX, MSY, DM, MSH, { from: 137.0, mv: correSala, luz: LUZ_S }),
-  lbl("100 LB", W(1120, 295, DM - 0.02), DM - 0.02, alt(34, DM), 137.62, 138.68),
+  lbl("100 LB", W(1060, 245, DM - 0.02), DM - 0.02, alt(34, DM), 137.62, 138.68), // acima das costas, sem encostar
   medida(PATA_A, PATA_B, DM - 0.02, 138.68, undefined, 139.35, { esp: alt(2.4, DM) }),
   lbl("LEGS", W(1392, 660, DM - 0.02), DM - 0.02, alt(32, DM), 138.88, 139.35, [], true), // sai antes do mergulho (a borda o cortaria)
   arcoPortal(138.9, 139.35)];
@@ -360,7 +360,8 @@ const s1b: Shot = { a: 137.0, b: C_K1, fade: 0.4, tone: TOM, focus: DC, atmos: {
 const VEDA = W(1012, 330, DL);
 const [MKX, MKY] = W(1130, 650, DM), MKH = alt(250, DM); // px 905–1350: na frente da geladeira, à direita das cadeiras (que pisam mais perto)
 const correCoz = (t: number) => ({ dx: 560 * PX * (1 - outC((t - 142.58) / 0.42)) });
-const CRONO_K = W(1070, 352, DL);
+// no alto à esquerda, longe do caminho do Moose (regra dos números, Lucas 11/12 03h35: nada se mexe ao lado do número)
+const CRONO_K = W(650, 270, DL);
 const COZ_1: Layer[] = [...cen(COZ),
   anel(VEDA, DL, alt(34, DL), 141.84, undefined, 142.55),
   ondas(VEDA, DL, alt(22, DL), Math.PI, 141.84, 142.4),
@@ -378,7 +379,7 @@ const SAI = 147.5;
 const saiSala = (t: number) => { const u = Math.max(0, t - SAI); return { dx: u * u * 9000 * PX }; };
 const ARCO_ONDA = W(675, 330, DL); // a parte de baixo do vão (o quadro de 145 s mostra a foto de y 216 para baixo)
 const SALA_B: Layer[] = [...cen(SALA),
-  ...recorteMask(COL, FURO_COLEIRA, CPX, CPY, DC, CPH, LUZ_S, { to: SAI }),
+  ...recorteMask(COL, FURO_COLEIRA, CPX, CPY, DC, CPH, LUZ_S, { to: SAI - 0.01 }), // sai antes: em SAI as duas poses apareciam juntas
   ...recorteMask(ARR, FURO_ARRASTA, CPX, CPY, DC, APH, LUZ_S, { from: SAI, to: 148.3, mv: saiSala }),
   ondas(ARCO_ONDA, DL, alt(40, DL), Math.atan2(417 - 330, 956 - 675), 147.08, 147.75), // para a cabeça do Moose
   arcoPortal(147.35, 147.75)];

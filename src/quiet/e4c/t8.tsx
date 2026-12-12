@@ -277,7 +277,7 @@ const sb: Shot = { a: C_SB, b: C_SC, fade: 0.35, tone: TOM, focus: dMae, cam: ca
 const BIKES: V2[] = [[752, 322], [1110, 306], [1272, 322]];
 const sc: Shot = { a: C_SC, b: C_SD, fade: 0, tone: TOM, focus: 10, atmos: { poeira: 4 },
   layers: [BG(CERCA, 10),
-    conta(Wp(1000, 240, 9.98), 9.98, 0, 11, C_SC + 0.05, 0.4, 357.6, { tam: alt(44, 10), depois: " BIKES" }),
+    conta(Wp(1000, 240, 9.98), 9.98, 0, 11, C_SC + 0.05, 0.4, 358.4, { tam: alt(44, 10), depois: " BIKES" }), // sai antes do LEO'S
     anel(Wp(...BIKES[0], 9.97), 9.97, alt(30, 10), 357.55), rotulo("MAYA'S", Wp(752, 255, 9.97), 9.97, 357.8, 358.45, alt(30, 10)),
     anel(Wp(...BIKES[1], 9.97), 9.97, alt(30, 10), 358.2), rotulo("LEO'S", Wp(1110, 240, 9.97), 9.97, 358.45, 359.0, alt(30, 10)),
     anel(Wp(...BIKES[2], 9.97), 9.97, alt(30, 10), 358.75), rotulo("+9", Wp(1272, 255, 9.97), 9.97, 359.0, 359.7, alt(30, 10))],
@@ -313,16 +313,19 @@ const CAB_NA = face("e4-nick-agachado", NA_X, NA_H, NA_FY, true), CAB_NL = face(
 const dSw = fat8(FESTA, 1) - 0.1, SWITCH = Wp(1163, 162, dSw);
 
 // ===== SE · 362,60 → 364,82 · d03: a sala escura, «você» entra =====
-const ESCURO_V = "brightness(0.3) saturate(0.6) hue-rotate(195deg)"; // ele pega um pouco da luz do corredor
+// ele pega um pouco da luz do corredor; sem hue-rotate (com ele o moletom laranja virava azul e parecia outro garoto)
+const ESCURO_V = "brightness(0.42) saturate(0.85)";
 const se: Shot = { a: C_SE, b: HIT_FLIP, fade: 0.3, tone: TOMESC, focus: dV8,
   layers: [...cen8(FESTA, { filtro: ESCURO }), ...contornos(C_SE + 0.1, HIT_FLIP + 0.05),
     figF("e4-v13-entra", X_ENTRA, V8_Y, dV8, V8_H, ESCURO_V, { from: T_WALK, mv: seca(T_WALK, dV8, -alt(130, dV8)) })],
   cam: [kf(C_SE - 0.15, 900, 362, 14.5, 1.15), kf(HIT_FLIP, 945, 345, 14.5, 1.28, "l")] };
 
 // ===== SF · 364,82 → 382,30 · d03–d05: a luz acende =====
-const nomes = CABECAS.map(([fx, fy], i) => {
+// o LEO fica fora do quadro neste plano (o rótulo saía cortado) e o da MAYA, colado na borda, vai um pouco para dentro
+const nomes = CABECAS.flatMap(([fx, fy], i) => {
+  if (i === 0) return [];
   const p = pt("e4-amigos", AX, fx, fy - 0.235, AH, AY);
-  return rotulo(NOMES[i], p, dA - 0.03, 366.6 + i * 0.158, 368.75, alt(23, dA));
+  return [rotulo(NOMES[i], i === 1 ? [p[0] + alt(45, dA), p[1]] : p, dA - 0.03, 366.6 + i * 0.158, 368.75, alt(23, dA))];
 });
 const camF: Key[] = [
   kf(HIT_FLIP, 950, 348, 14.5, 1.32), kf(365.9, 940, 352, 14.5, 1.3, "l"),
@@ -339,6 +342,7 @@ const naFrente = (P: V2, d: number, d2: number, cam: Key[], t: number): [V2, num
   return [[cx + (P[0] - cx) * s, cy + (P[1] - cy) * s], s];
 };
 const LBL_N = naFrente(Wp(1195, 108, dNick - 0.03), dNick - 0.03, 12.0, camF, 372.5);
+const SW_F = naFrente(SWITCH, dSw, 12.0, camF, 380.0), OFF_F = naFrente(Wp(1163, 104, dSw - 0.01), dSw - 0.01, 12.0, camF, 380.0);
 // o balão dele também na frente dos balões, ao lado da cabeça (o rabicho no queixo, pela esquerda): acima dela não cabe
 const BAL_N = naFrente([CAB_NL[0] - alt(70, dNick), CAB_NL[1] + alt(30, dNick)], dNick, 12.1, camF, 375.5);
 const balaoNick = balao("Dude. Can you, like, not know something, just once?", BAL_N[0], 12.1, T_DUDE, T_ONCE + 0.1, "e",
@@ -355,8 +359,9 @@ const sf: Shot = { a: HIT_FLIP, b: C_SJ, fade: 0, tone: TOM, focus: foco([[0, dA
     ...nomes,
     lbl("NICK · 30 DAYS", LBL_N[0], 12.0, alt(22, dNick) * LBL_N[1], T_MONTH, T_DUDE),
     balaoNick,
-    anel(SWITCH, dSw, alt(20, dSw), HIT_SW - 0.22, undefined, 380.75, { esp: alt(2.2, dSw) }),
-    rotX("OFF", Wp(1163, 104, dSw - 0.01), dSw - 0.01, alt(26, dSw), HIT_SW, 380.65)],
+    // o interruptor fica atrás dos balões (p2): o anel e o «OFF ✗» vão para a frente deles, no mesmo ponto da tela
+    anel(SW_F[0], 12.0, alt(20, dSw) * SW_F[1], HIT_SW - 0.22, undefined, 380.75, { esp: alt(2.2, dSw) * SW_F[1] }),
+    rotX("OFF", OFF_F[0], 12.0, alt(26, dSw) * OFF_F[1], HIT_SW, 380.65)],
   cam: camF };
 
 // ===== SJ · 382,30 → 385,90 · d05: 👁 «-2 S», depois o riso sozinho =====
