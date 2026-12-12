@@ -13,7 +13,7 @@ import type { Key, Layer, Shot } from "../../ponzi/motor";
 import { camAt } from "../../ponzi/motor";
 import { AMBAR, DS, F, FACE, FOLHA, FRAKTUR, H, K, PX, RUBI, T, TINTA, PLACA, backOut, lin, outC, useNow } from "../kit";
 import type { V2 } from "../kit";
-import { boneco, pose, pulo } from "../boneco";
+import { andar, boneco, pose, pulo, vem } from "../boneco";
 import type { Chave } from "../boneco";
 import { D_KONRAD, D_KRANZ, D_MESA, D_PLACA0, KONRAD0, KRANZ0, KRANZ_W, Kranz, Mesa, Q, abertura, chama0, pxw, velaXY } from "./comum";
 
@@ -39,7 +39,7 @@ const Fatia: React.FC<{ src: string; f: (t: number) => string }> = ({ src, f }) 
 const fatias = (nome: string, ds: number[], f: (t: number) => string, extra: (i: number) => Partial<Layer> = () => ({})): Layer[] =>
   ds.map((d, i) => ({ html: <div style={{ position: "relative", width: 1600, height: 2400 }}><Fatia src={`${nome}-p${i}.png`} f={f} /></div>,
     w: 1600, h: 2400, x: 0, y: 0, d, sharp: true, ...extra(i) }));
-const NOITE = "sepia(1) hue-rotate(190deg) saturate(1.5) brightness(0.45)";
+const NOITE = "brightness(0.42) saturate(0.82)";             // noite em âmbar escuro (como o cap. 3): o azul do canal é só o do estúdio
 
 // camada presa à lente (não anda com a câmera): centro na tela (sx, sy), w × h px de tela; d tem de ficar à frente de tudo
 const lente = (cam: Key[], d: number, sx: number, sy: number, w: number, h: number, html: React.ReactNode, extra: Partial<Layer> = {}): Layer => ({
@@ -140,7 +140,7 @@ const Vers: React.FC<{ w: number; h: number }> = ({ w, h }) => {
         <span style={{ opacity: o(164.62) }}>„Das </span><span style={{ opacity: o(164.8), color: RUBI }}>Licht </span><span style={{ opacity: o(164.95) }}>scheint</span>
       </div>
       <div style={{ whiteSpace: "nowrap" }}><span style={{ opacity: o(165.22) }}>in der </span><span style={{ opacity: o(165.44) }}>Finsternis.“</span></div>
-      <div style={{ fontFamily: "Anton", fontSize: fs * 0.5, color: RUBI, marginTop: fs * 0.12, opacity: o(164.62) }}>Johannes 1,5</div>
+      <div style={{ fontFamily: "Anton", fontSize: fs * 0.68, color: RUBI, marginTop: fs * 0.1, opacity: o(164.62) }}>Johannes 1,5</div>
     </div>
   );
 };
@@ -163,7 +163,6 @@ const Dim: React.FC<{ e: (t: number) => number; children: React.ReactNode }> = (
 
 // ================= 1. a sala à noite (140,3 → 155,87) =================
 const KX = pxw(-390, D_KONRAD), KY = pxw(1900 - 960, D_KONRAD), KH = pxw(620, D_KONRAD);   // o Konrad do quadro 0
-const SOBE = pxw(150, D_KONRAD);                              // na tese ele se levanta (150 px): rosto acima da faixa, a mesa não corta o queixo
 const kranzLayer = (luz: (i: number, t: number) => number, id: string, extra: Partial<Layer> = {}) =>
   H((w, h) => <Kranz w={w} h={h} luz={luz} id={id} />, KRANZ_W[0], KRANZ_W[1], D_KRANZ, pxw(KRANZ0.w, D_KRANZ), pxw(KRANZ0.h, D_KRANZ), { sharp: true, ...extra });
 const mesaLayer = H((w, h) => <Mesa w={w} h={h} />, 0, pxw(1560 + 200 - 960, D_MESA), D_MESA, pxw(1400, D_MESA), pxw(400, D_MESA), { sharp: true });
@@ -173,8 +172,12 @@ const mesaLayer = H((w, h) => <Mesa w={w} h={h} />, 0, pxw(1560 + 200 - 960, D_M
 // vermelha em primeiro plano; daí a câmera recua até a sala inteira (o recuo de dentro do anel quebrava o 2º quadro: f4210).
 const T_RUBI_FIM = 4213 / 30;
 const F_TOALHA: V2 = [-30, 60], Z_TOALHA = 0.6;
-const F_WIDE: V2 = [0, 60], F_KR: V2 = [-30, 25], F_ROM: V2 = [0, -50], F_RAD: V2 = [-150, -220];
-const Z_TH = 3.5, F_TH: V2 = [-240, 440];
+const F_WIDE: V2 = [0, 60], F_KR: V2 = [-30, 25], F_ROM: V2 = [-50, 0], F_RAD: V2 = [-150, 15];
+// a tese: o Konrad dá a volta e fica na frente da mesa (d 6,5, pés no chão da frente), grande à esquerda, rosto em (345, 700);
+// a coroa acesa à direita, chamas em y ≈ 1180–1410 (terço de baixo)
+const Z_TH = 0.5, F_TH: V2 = [-27.6, 40], D_KT = 6.5;
+const KT_HW = 813, KT_X = F_TH[0] + ((345 - 540) * (D_KT - Z_TH)) / F, KT_ROSTO = F_TH[1] + ((700 - 960) * (D_KT - Z_TH)) / F;
+const KT_Y = KT_ROSTO + (509 * KT_HW) / 627;
 const Z_FE = 2.0, F_FE: V2 = [590, -731];
 const PORTAL_W: V2 = [(PORTAL_C[0] - 512) * PX * D_PORTAL / F, (PORTAL_C[1] - 768) * PX * D_PORTAL / F];
 const mergulho = (t0: number, t1: number, de: V2, z0: number, alvo: V2, d: number, hp: number, n = 9): Key[] => {
@@ -188,8 +191,8 @@ const CAM1: Key[] = [
   K(A, F_TOALHA, Z_TOALHA), K(T_RUBI_FIM, F_TOALHA, Z_TOALHA - 0.05, 0, "l"),
   K(141.25, F_WIDE, -0.8, 0, "o"), K(141.9, F_WIDE, -0.7, 0, "l"),
   K(142.3, F_KR, 0.45, 0, "o"), K(143.05, F_KR, 0.5, 0, "l"),
-  K(143.42, F_ROM, 0.3, 0, "o"), K(145.8, F_ROM, 0.35, 0, "l"),
-  K(146.22, F_RAD, 0.5, 0, "o"), K(149.2, F_RAD, 0.6, 0, "l"),
+  K(143.42, F_ROM, 0.3, 0, "o"), K(146.6, F_ROM, 0.35, 0, "l"),
+  K(146.95, F_RAD, 0.9, 0, "o"), K(149.2, F_RAD, 1.0, 0, "l"),
   K(149.65, F_TH, Z_TH, 0, "o"), K(153.45, F_TH, Z_TH, 0, "l"),          // a tese: travada
   K(153.95, F_FE, Z_FE, 0, "o"), K(154.95, F_FE, Z_FE + 0.1, 0, "l"),
   ...mergulho(154.95, T_BT, F_FE, Z_FE + 0.1, PORTAL_W, D_PORTAL, P_H),
@@ -217,8 +220,8 @@ const konN: Chave[] = [
   [153.98, { expr: "verwirrt", olhar: [18, -16], cab: 6 }],
   [154.86, { expr: "ueberrascht", bd1: -110, bd2: -20 }], ...pulo(154.86, 24),
 ];
-const konRig = pose(konN, KONRAD0);
-const sobe = (t: number) => SOBE * outC(lin(t, 149.3, 149.65));
+const konRig = pose(konN.filter(([t]) => t < 149), KONRAD0);
+const konRigT = pose([[0, { expr: "wissend", olhar: [0, 0], boca: "fala" }], ...andar(149.0, 0.5), ...konN.filter(([t]) => t >= 149.3)]);
 
 const L1: Layer[] = [
   ...fatias("stube", DST, () => NOITE, (i) => (i === 3 ? { mv: (t) => ({ o: 1 - lin(t, 155.05, 155.25) }), to: 155.3 } : {})),
@@ -228,17 +231,19 @@ const L1: Layer[] = [
   H((w, h) => <Schatten w={w} h={h} />, (470 - 512) * PX * 38.1 / F, (600 - 768) * PX * 38.1 / F, 38.1, px2(1300, 38.1, 0.5), px2(884, 38.1, 0.5), { from: 146.9, to: 149.6 }),
   // a janela que vira portal (entre a parede e o vidro)
   H((w, h) => <Janela w={w} h={h} />, PORTAL_W[0], PORTAL_W[1], D_PORTAL, (P_W * D_PORTAL) / F, (P_H * D_PORTAL) / F, { from: 154.8 }),
-  boneco("konrad", KX, KY, D_KONRAD, KH, konRig, { sharp: true, caminho: (t) => ({ y: KY - sobe(t) }) }),
+  // o Konrad atrás da mesa sai pela esquerda em «übrig waren» e volta pela frente da mesa para a tese
+  boneco("konrad", KX, KY, D_KONRAD, KH, pose([...konN.filter(([t]) => t < 148.95), ...andar(148.95, 0.3)], KONRAD0),
+    { sharp: true, to: 149.3, caminho: vem(148.95, 0.3, [KX, KY], [KX - 500, KY], 1, 1, (p) => p) }),
+  boneco("konrad", KT_X, KT_Y, D_KT, KT_HW, konRigT, { sharp: true, from: 149.0, caminho: vem(149.0, 0.5, [KT_X - 650, KT_Y], [KT_X, KT_Y]) }),
   mesaLayer,
   kranzLayer((i, t) => (t >= 142.53 ? 1 : 0), "kn"),
   H(() => <Glut o={(t) => 0.5 * lin(t, 142.53, 142.7)} />, pxw(630 - 540, 6.95), pxw(1330 - 960, 6.95), 6.95, px2(900, 6.95, 0), px2(700, 6.95, 0), { from: 142.5 }),
   T("WARUM VIER?", 0, pxw(330 - 960, D_PLACA0), D_PLACA0, 92, 141.39, PLACA, 0, 143.1),
   lente(CAM1, 3, 540, 960, 1400, 2400, <div style={{ width: 1400, height: 2400, background: RUBI }} />, { to: T_RUBI_FIM - 0.001 }),
   // os dois cartões perto da lente
-  H((w, h) => <Karte w={w} h={h} l1="ROM:" l2="4 SONNTAGE" t1={143.34} t2={145.11} />, ...W(540, 470, 4, [F_ROM[0], F_ROM[1], 0.35]), 4, px2(820, 4, 0.35), px2(360, 4, 0.35),
-    { from: 143.34, to: 145.86 }),
-  H((w, h) => <Karte w={w} h={h} l1="HAMBURG:" l2="DAS RAD SCHRUMPFT" t1={146.85} t2={147.39} />, ...W(540, 400, 4, [F_RAD[0], F_RAD[1], 0.6]), 4, px2(900, 4, 0.6), px2(380, 4, 0.6),
-    { from: 146.85, to: 149.25 }),
+  // os dois cartões presos à lente (não andam quando a câmera vai do cartão de Roma para a parede)
+  lente(CAM1, 3.5, 540, 470, 820, 360, <Karte w={820} h={360} l1="ROM:" l2="4 SONNTAGE" t1={143.34} t2={143.6} />, { from: 143.34, to: 146.6 }),
+  lente(CAM1, 3.5, 540, 400, 900, 380, <Karte w={900} h={380} l1="HAMBURG:" l2="DAS RAD SCHRUMPFT" t1={146.85} t2={147.39} />, { from: 146.85, to: 149.25 }),
 ];
 const s1: Shot = { a: A, b: T_BT, fade: 0, cam: CAM1, focus: 8, layers: L1, atmos: { poeira: 12, seed: 61 } };
 
@@ -256,7 +261,7 @@ const CH5: V2 = (() => { const [fx, fy] = velaXY(5, 24), w = (KB_W * D3) / F, h 
   return [KB_C[0] + (fx - 0.5) * w, KB_C[1] + (fy - 0.5) * h - h * 0.045]; })();
 const chamaEm = (z: number, alvo: V2, d: number, sy = 1300): V2 => [alvo[0], alvo[1] - ((sy - 960) * (d - z)) / F];   // câmera que põe o alvo em (540, sy)
 
-const B1: V2 = [-80, -20], B2: V2 = [-200, 250], B3: V2 = [-250, 100];
+const B1: V2 = [-80, -20], B2: V2 = [-260, 250], B3: V2 = [-250, 100];
 const KON_ROSTO_Y = KONB.y - (19 + 490) * (KONB.h / 627);
 const Z_DU = 5.0, BDU: V2 = [KONB.x + (90 * (DK - Z_DU)) / F, KON_ROSTO_Y + (280 * (DK - Z_DU)) / F];   // rosto do Konrad em (450, 680)
 const BV: V2 = [-200, 150], Z_V = 2.5;

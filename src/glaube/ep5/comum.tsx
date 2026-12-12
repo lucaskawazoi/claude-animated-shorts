@@ -23,6 +23,37 @@ export const Q = [0, 498, 1262, 2192, 3332, 4209, 5055] as const;   // 0 · 16,6
 // rad = 0 coroa … 1 roda de carroça de madeira (aro grosso, raios e cubo; as agulhas somem). Velas TODAS do mesmo tamanho e cor
 // (o arquivo do Rauhes Haus só tem um desenho, com velas iguais: nada de vela grande/pequena nem de vermelha/branca por dia).
 // Medidas internas (fração do box w × h): anel com centro (0,5 w; 0,74 h), raios 0,44 w × 0,2 h; vela = 0,36 h (0,25 h com n > 8).
+// Verde da coroa em papel recortado: ramos de pinheiro DEITADOS ao longo do anel (caule tangente, agulhas curtas dos dois
+// lados, como pena), laços vermelhos e bolinhas âmbar. Nada de agulha espetada para fora: no ep. 5 o espectador novo leu
+// o anel de agulhas radiais como coroa de espinhos (12/12). Copie esta função em vez de desenhar outro verde.
+export const gruen = (cx: number, cy: number, rx: number, ry: number, w: number, h: number) => {
+  const N = 64, L = w * 0.15, ag = w * 0.03, sw = Math.max(1.4, w * 0.005);
+  const ramos = Array.from({ length: N }, (_, k) => {
+    const a = (k * 2 * Math.PI) / N + 0.05 * Math.sin(k * 5.1), r = (k % 2 ? 0.93 : 1.07) + 0.03 * Math.sin(k * 2.7);
+    const x = cx + rx * r * Math.cos(a), y = cy + ry * r * Math.sin(a);
+    const tg = (Math.atan2(ry * Math.cos(a), -rx * Math.sin(a)) * 180) / Math.PI + 12 * Math.sin(k * 3.3);
+    return { x, y, tg, k };
+  });
+  const ramo = (x: number, y: number, tg: number, k: number) => (
+    <g key={k} transform={`translate(${x} ${y}) rotate(${tg})`}>
+      <path d={`M${-L / 2} 0 L${L / 2} 0`} stroke={TINTA} strokeWidth={sw * 1.6} />
+      {Array.from({ length: 7 }, (_, j) => { const u = -L / 2 + (j + 0.5) * (L / 7);
+        return <path key={j} d={`M${u} 0 l${ag * 0.7} ${-ag} M${u} 0 l${ag * 0.7} ${ag}`} stroke={TINTA} strokeWidth={sw} strokeLinecap="round" />; })}
+    </g>
+  );
+  return (
+    <>
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={TINTA} strokeWidth={h * 0.12} />
+      {ramos.map((g) => ramo(g.x, g.y, g.tg, g.k))}
+      {Array.from({ length: 10 }, (_, k) => { const a = (k * 2 * Math.PI) / 10 + 0.31, x = cx + rx * 1.02 * Math.cos(a), y = cy + ry * 1.02 * Math.sin(a);
+        return <circle key={`b${k}`} cx={x} cy={y} r={w * 0.011} fill={AMBAR} stroke={TINTA} strokeWidth={sw} />; })}
+      {[0, 1, 2, 3].map((k) => { const a = (k * Math.PI) / 2 + Math.PI / 4, x = cx + rx * 1.03 * Math.cos(a), y = cy + ry * 1.03 * Math.sin(a);
+        return <g key={`l${k}`}>
+          <path d={`M${x} ${y} l${-w * 0.035} ${-h * 0.025} l0 ${h * 0.05} z M${x} ${y} l${w * 0.035} ${-h * 0.025} l0 ${h * 0.05} z`} fill={RUBI} stroke={TINTA} strokeWidth={w * 0.004} />
+          <circle cx={x} cy={y} r={w * 0.009} fill={RUBI} stroke={TINTA} strokeWidth={w * 0.003} /></g>; })}
+    </>
+  );
+};
 export const KranzBox = { cx: 0.5, cy: 0.74, rx: 0.44, ry: 0.2, vela: 0.36 };
 export const Kranz: React.FC<{ w: number; h: number; n?: number; luz?: (i: number, t: number) => number; rad?: number;
   fumaca?: (i: number, t: number) => number; id?: string }> = ({ w, h, n = 4, luz = () => 0, rad = 0, fumaca, id = "k" }) => {
@@ -33,10 +64,6 @@ export const Kranz: React.FC<{ w: number; h: number; n?: number; luz?: (i: numbe
     const a = Math.PI / 9 + (i * 2 * Math.PI) / n;   // girado 20° para nenhuma vela da frente tapar a de trás
     return { i, x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) };
   }).sort((p, q) => p.y - q.y);
-  const agulhas = Array.from({ length: 260 }, (_, k) => {
-    const a = (k * 2 * Math.PI) / 260, r = 1 + 0.16 * Math.sin(k * 7.3) * Math.cos(k * 1.9);
-    return { x: cx + rx * r * Math.cos(a), y: cy + ry * r * Math.sin(a), rot: (a * 180) / Math.PI + 60 + 40 * Math.sin(k * 3.1) };
-  });
   const anel = (metade: "tras" | "frente") => (
     <g clipPath={`url(#${id}-${metade})`}>
       <g opacity={rad}>
@@ -46,16 +73,7 @@ export const Kranz: React.FC<{ w: number; h: number; n?: number; luz?: (i: numbe
         <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={TINTA} strokeWidth={h * 0.045} />
         <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={FACE} strokeOpacity={0.3} strokeWidth={h * 0.005} />
       </g>
-      <g opacity={1 - rad}>
-        <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={TINTA} strokeWidth={h * 0.11} />
-        {agulhas.map((g, k) => (
-          <rect key={k} x={g.x - w * 0.045} y={g.y - h * 0.007} width={w * 0.09} height={h * 0.014} fill={TINTA} transform={`rotate(${g.rot} ${g.x} ${g.y})`} />
-        ))}
-        {[0, 1, 2, 3].map((k) => { const a = (k * Math.PI) / 2 + Math.PI / 4, x = cx + rx * 1.03 * Math.cos(a), y = cy + ry * 1.03 * Math.sin(a);
-          return <g key={k}>
-            <path d={`M${x} ${y} l${-w * 0.035} ${-h * 0.025} l0 ${h * 0.05} z M${x} ${y} l${w * 0.035} ${-h * 0.025} l0 ${h * 0.05} z`} fill={RUBI} stroke={TINTA} strokeWidth={w * 0.004} />
-            <circle cx={x} cy={y} r={w * 0.009} fill={RUBI} stroke={TINTA} strokeWidth={w * 0.003} /></g>; })}
-      </g>
+      <g opacity={1 - rad}>{gruen(cx, cy, rx, ry, w, h)}</g>
     </g>
   );
   const vela = (v: { i: number; x: number; y: number }) => {
@@ -104,7 +122,7 @@ export const velaXY = (i: number, n = 4): [number, number] => {
 // atrás da mesa, à esquerda, do peito para cima (cabeça em y ≈ 1280–1510); a placa «WARUM VIER?» no alto.
 export const D_MESA = 7, D_KRANZ = 6.9, D_KONRAD = 8, D_PLACA0 = 9.5;
 export const pxw = (px: number, d: number) => (px * d) / F;            // px de tela (z = 0) → mundo na profundidade d
-export const KRANZ0 = { x: 90, y: 1466, w: 820, h: 560 };              // centro e tamanho do box da coroa, px de tela
+export const KRANZ0 = { x: 125, y: 1466, w: 820, h: 560 };              // centro e tamanho do box da coroa, px de tela
 export const KRANZ_W: [number, number] = [pxw(KRANZ0.x, D_KRANZ), pxw(KRANZ0.y - 960, D_KRANZ)];
 // alvo de câmera numa chama da coroa do quadro 0 (mundo, na d da coroa)
 export const chama0 = (i: number): [number, number] => {
@@ -130,7 +148,7 @@ export const KONRAD0: Rig = { expr: "nachdenklich", olhar: [16, 14], cab: 4 };  
 // O cap. 1 passa a sua luz (uma vela acende em cada palavra do título), as chaves do Konrad e camadas extras.
 export const abertura = (luz: (i: number, t: number) => number = () => 0, konrad: Chave[] = [], extra: Layer[] = []): Layer[] => [
   ...nitido(BGP("stube")),
-  boneco("konrad", pxw(-390, D_KONRAD), pxw(1900 - 960, D_KONRAD), D_KONRAD, pxw(620, D_KONRAD), pose(konrad, KONRAD0), { sharp: true }),
+  boneco("konrad", pxw(-355, D_KONRAD), pxw(1900 - 960, D_KONRAD), D_KONRAD, pxw(620, D_KONRAD), pose(konrad, KONRAD0), { sharp: true }),
   H((w, h) => <Mesa w={w} h={h} />, 0, pxw(1560 + 200 - 960, D_MESA), D_MESA, pxw(1400, D_MESA), pxw(400, D_MESA), { sharp: true }),
   H((w, h) => <Kranz w={w} h={h} luz={luz} id="k0" />, KRANZ_W[0], KRANZ_W[1], D_KRANZ, pxw(KRANZ0.w, D_KRANZ), pxw(KRANZ0.h, D_KRANZ), { sharp: true }),
   T("WARUM VIER?", 0, pxw(330 - 960, D_PLACA0), D_PLACA0, 92, -1, PLACA),

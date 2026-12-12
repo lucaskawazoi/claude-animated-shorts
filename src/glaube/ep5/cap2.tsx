@@ -105,9 +105,9 @@ const Blatt: React.FC<{ t: number }> = ({ t }) => {
       <Texto t={t} brilho={false} />
       <div style={{ position: "absolute", inset: 0, background: "rgba(14,10,6,.9)", opacity: outC(lin(t, 23.75, 24.3)), maskImage: furo(50, fy, r), WebkitMaskImage: furo(50, fy, r) }} />
       <div style={{ position: "absolute", inset: 0, opacity: outC(lin(t, 23.75, 24.3)) * (1 - lin(t, T_LICHT + 0.1, T_LICHT + 0.55)) }}><Texto t={t} brilho /></div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: Y0 + 3 * LH1 + 66, display: "flex", justifyContent: "center",
+      <div style={{ position: "absolute", left: 0, right: 0, top: Y0 + 3 * LH1 + 58, display: "flex", justifyContent: "center",
         opacity: t < 27.45 ? 0 : 1, transform: `scale(${0.6 + 0.4 * ref})` }}>
-        <div style={{ fontFamily: "Anton", fontSize: 58, lineHeight: 1, color: FACE, background: RUBI, padding: "8px 26px", letterSpacing: 2 }}>JESAJA 9</div>
+        <div style={{ fontFamily: "Anton", fontSize: 76, lineHeight: 1, color: FACE, background: RUBI, padding: "8px 30px", letterSpacing: 2 }}>JESAJA 9</div>
       </div>
     </div>
   );
@@ -194,12 +194,12 @@ const kon1 = pose([
 
 // câmera: vela → Konrad e a Bíblia → os papéis → a página → recua com a folha → travada → mergulho na luz
 // W0 e L1: rosto do Konrad (com orelhas) ≥ 50 px da borda esquerda
-const W0 = mira(BC, BD, 0.3, 618, 590), L1 = mira(BC, BD, 0.75, 662, 551), L2 = mira(PAG, BD, 5.0, 540, 560), L3 = mira(FK1, KD1, 0.6, 250, 1370);
+const W0 = mira(BC, BD, 0.3, 618, 590), L1 = mira(BC, BD, 0.75, 662, 551), L2 = mira(BC, BD, 3.96, 540, 560), L3 = mira(FK1, KD1, 0.6, 250, 1370);
 const cam1: Key[] = [
   K(A, [CAND[0], CAND[1] + 30], 7.5),
   K(17.3, W0, 0.3, 0, "o"), K(17.75, [W0[0] + 8, W0[1] - 4], 0.36, 0, "l"),
   K(18.05, L1, 0.75, -1.5, "o"), K(20.15, [L1[0], L1[1] - 8], 0.85, -1.5, "l"),
-  K(20.45, L2, 5.0, 0, "o"), K(23.0, [L2[0] - 6, L2[1] - 4], 5.15, 0, "l"),
+  K(20.45, L2, 3.96, 0, "o"), K(23.0, [L2[0] - 6, L2[1] - 4], 4.1, 0, "l"),     // a Bíblia inteira (≈ 1000 px)
   K(23.9, L3, 0.6, 0, "io"), K(T_LIVRE, L3, 0.6, 0, "l"),                                          // travada na citação
   K(T2, [L3[0] + 30, L3[1] - 150], 1.6, 0, "i"),
 ];
@@ -230,9 +230,9 @@ const s1: Shot = { a: A, b: T2, fade: 0, atmos: { poeira: 18, seed: 52 }, cam: c
     H((w, h) => <Bibel w={w} h={h} />, BC[0], BC[1], BD, BWW, BHW),
     ...ZETTEL.map(zettel),
     // o Konrad só existe enquanto o rosto inteiro cabe no quadro: entra quando o recuo da vela assenta (17,12), sai quando a
-    // câmera parte para a página (20,16) e volta quando ela recua até ele (23,69), com 2 quadros de fusão
+    // câmera parte para a página (20,16) e volta quando ela recua até ele (23,62), com 2 quadros de fusão
     boneco("konrad", KX1, KY1, KD1, KH1, kon1, { sharp: true, from: 17.12, to: 20.16, mv: (t) => ({ o: lin(t, 17.12, 17.17) }) }),
-    boneco("konrad", KX1, KY1, KD1, KH1, kon1, { sharp: true, from: 23.69, mv: (t) => ({ o: lin(t, 23.69, 23.74) }) }),
+    boneco("konrad", KX1, KY1, KD1, KH1, kon1, { sharp: true, from: 23.62, mv: (t) => ({ o: lin(t, 23.62, 23.67) }) }),
     escuro, folha, lenteLuz, ambar] };
 
 // ===================================================================================================================
@@ -404,7 +404,7 @@ const s2: Shot = { a: T2, b: B, fade: 0, hits: [30.49], atmos: { poeira: 16, see
   layers: [...BGP("studio", DT),
     H((w, h) => <Letreiro w={w} h={h} />, STW[0], STW[1], STD, px(560, STD), px(170, STD), { from: 30.3, to: 31.8 }),
     H((w, h) => <Kalender w={w} h={h} />, CAL[0], CAL[1], CALD, 280 / kS2, 330 / kS2, { from: 37.45, to: 40.0 }),
-    boneco("christ", CX, CY, PD, PHh, christ, { sharp: true, from: 31.55 }),
+    boneco("christ", CX, CY, PD, PHh, christ, { sharp: true, from: 31.55, to: 35.97 }),     // sai antes do chicote ao púlpito vermelho
     boneco("skeptiker", SX, SY, PD, PHh, skep, { sharp: true, from: 31.55 }),
     H((w, h) => <CoroaMao w={w} h={h} />, KRC[0], KRC[1], KRD, KRW, KRH, { from: 32.6, to: 35.97 }),
     placa("GLAUBE ZUM ANFASSEN", C2, 2.2, 352, 33.27, 34.5, 760, { transform: "rotate(-3deg)" }),

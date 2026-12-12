@@ -20,7 +20,7 @@ import { AMBAR, BGP, CARTAO, Cena, DS, F, FACE, FOLHA, H, K, PLACA, RUBI, T, TIN
 import type { V2 } from "../kit";
 import { andar, boneco, pose, pulo, vem } from "../boneco";
 import type { Chave } from "../boneco";
-import { Kranz, KranzBox, Mesa, Q } from "./comum";
+import { Kranz, KranzBox, Mesa, Q, gruen } from "./comum";
 
 const fr = (n: number) => n / 30;
 const A = fr(Q[3]), B = fr(Q[4]);
@@ -124,11 +124,10 @@ const KranzG: React.FC<{ w: number; h: number; id: string; n?: number; luz?: (i:
     return k < 0 || n !== 24 ? a0 : a0 + (Math.PI / 9 + (k * Math.PI) / 2 - a0) * j;
   };
   const velas = Array.from({ length: n }, (_, i) => ({ i, x: cx + rx * Math.cos(ang(i)), y: cy + ry * Math.sin(ang(i)) })).sort((a, b) => a.y - b.y);
-  const NA = 150;
-  const agulhas = Array.from({ length: NA }, (_, k) => {
-    const a = (k * 2 * Math.PI) / NA - Math.PI / 2, r = 1 + 0.13 * Math.sin(k * 7.3) * Math.cos(k * 1.9);
-    return { k, x: cx + rx * r * Math.cos(a), y: cy + ry * r * Math.sin(a), rot: (a * 180) / Math.PI + 60 + 40 * Math.sin(k * 3.1) };
-  });
+  // setor (a partir do alto, horário) que revela o verde enquanto ele cresce pelo anel
+  const R = w * 2, a1 = -Math.PI / 2 + Math.min(0.9999, g) * 2 * Math.PI;
+  const setor = g >= 0.999 ? `M${cx - R} ${cy - R} H${cx + R} V${cy + R} H${cx - R} Z`
+    : `M${cx} ${cy} L${cx} ${cy - R} A${R} ${R} 0 ${g > 0.5 ? 1 : 0} 1 ${cx + R * Math.cos(a1)} ${cy + R * Math.sin(a1)} Z`;
   const anel = (metade: "tras" | "frente") => (
     <g clipPath={`url(#${id}-${metade})`}>
       {hz > 0.01 ? <g opacity={hz}>
@@ -138,17 +137,7 @@ const KranzG: React.FC<{ w: number; h: number; id: string; n?: number; luz?: (i:
         <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={TINTA} strokeWidth={w * 0.03 * th} />
         <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={FACE} strokeOpacity={0.45} strokeWidth={w * 0.004} />
       </g> : null}
-      {g > 0.01 ? <g>
-        <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke={TINTA} strokeWidth={w * 0.045 * th} opacity={Math.min(1, g * 3)} />
-        {agulhas.filter((q) => q.k / NA < g).map((q) => (
-          <rect key={q.k} x={q.x - w * 0.034 * th} y={q.y - w * 0.006 * th} width={w * 0.068 * th} height={w * 0.012 * th} fill={TINTA}
-            stroke={FACE} strokeOpacity={0.35} strokeWidth={sw * 0.6} transform={`rotate(${q.rot} ${q.x} ${q.y})`} />
-        ))}
-        {(1 - hz) * g > 0.02 ? [0, 1, 2, 3].map((k) => { const a = (k * Math.PI) / 2 + Math.PI / 4, x = cx + rx * 1.03 * Math.cos(a), y = cy + ry * 1.03 * Math.sin(a), s = w * 0.05 * th;
-          return <g key={k} opacity={Math.min(1, (1 - hz) * g * 1.5)}>
-            <path d={`M${x} ${y} l${-s * 0.7} ${-s * 0.5} l0 ${s} z M${x} ${y} l${s * 0.7} ${-s * 0.5} l0 ${s} z`} fill={RUBI} stroke={TINTA} strokeWidth={sw} />
-            <circle cx={x} cy={y} r={s * 0.18} fill={RUBI} stroke={TINTA} strokeWidth={sw * 0.7} /></g>; }) : null}
-      </g> : null}
+      {g > 0.01 ? <g clipPath={`url(#${id}-g)`}>{gruen(cx, cy, rx, ry, w * th, w * 0.5 * th)}</g> : null}
     </g>
   );
   const vela = (v: { i: number; x: number; y: number }) => {
@@ -180,6 +169,7 @@ const KranzG: React.FC<{ w: number; h: number; id: string; n?: number; luz?: (i:
         <radialGradient id={`${id}-glow`}><stop offset="0" stopColor={AMBAR} stopOpacity={0.6} /><stop offset="1" stopColor={AMBAR} stopOpacity={0} /></radialGradient>
         <clipPath id={`${id}-tras`}><rect x={-w} y={-h * 2} width={3 * w} height={h * 2 + cy} /></clipPath>
         <clipPath id={`${id}-frente`}><rect x={-w} y={cy} width={3 * w} height={3 * h} /></clipPath>
+        <clipPath id={`${id}-g`}><path d={setor} /></clipPath>
       </defs>
       <g transform={`rotate(${wk} ${cx} ${cy})`}>
         {anel("tras")}
@@ -223,7 +213,7 @@ const Rad: React.FC<{ w: number; h: number }> = ({ w, h }) => {
         <path d="M18 17 Q50 -6 82 17 Q50 1 18 17 Z" fill={FACE} stroke={TINTA} strokeWidth={0.8} />
         <circle cx={50} cy={50} r={8.5} fill={TINTA} stroke={FACE} strokeOpacity={0.6} strokeWidth={0.8} />
         <line x1={50} y1={50} x2={50} y2={37} stroke={TINTA} strokeWidth={1} />
-        <g transform="translate(50 55)">
+        <g transform="translate(50 55)" opacity={t < HIT1 ? 1 : 0}>
           <rect x={-28} y={-18} width={56} height={36} fill={FOLHA} stroke={TINTA} strokeWidth={2} />
           <text x={0} y={7} textAnchor="middle" fontFamily="Anton" fontSize={17} fill={TINTA} transform={`scale(${txt})`} opacity={txt > 0.02 ? 1 : 0}>1. SPUR</text>
         </g>
@@ -261,10 +251,16 @@ const FolhaCartao: React.FC = () => {
   return <div style={{ position: "absolute", left: L0X + x - w / 2, top: L0Y + y - h / 2, width: w, height: h, background: FOLHA,
     border: `${cartaoA0.b}px solid ${TINTA}`, boxSizing: "border-box", transform: `rotate(${(1 - e) * -6}deg)` }} />;
 };
+// uma criança de costas olhando a roda (ninguém fica 4 s sem gente): pula quando a roda cai; em «Kinder» vai com as outras
+const KIND0 = Wp(612, 1094, D3R + 0.01);
+const kind0R = pose([[0, { costas: true, cab: 6 }], [74.2, { cab: -4, be1: 40, be2: 30 }], ...pulo(HIT1, 34), [HIT1, { bd1: -60, be1: 60 }, 0.12],
+  [75.6, { bd1: -6, be1: 6, be2: 4, cab: 0 }], ...andar(83.2, 1.5, 0.26)]);
+const kind0 = (to = 1e9) => boneco("kind", KIND0[0], KIND0[1], D3R + 0.01, 249, kind0R, { schild: false, sharp: true, to,
+  caminho: (t) => ({ ...vem(83.2, 1.5, KIND0, Wp(625, 1000, D3R + 0.01), 1, 0.6, (p) => p)(t), o: 1 - lin(t, 84.62, 84.7) }) });
 const pfosten = (to = 1e9) => H((w, h) => <Pfosten w={w} h={h} />, RAD_BASE[0] + 0.52 * RAD_W, RAD_BASE[1] - 0.62 * RAD_W, RAD_D + 0.02, 0.09 * RAD_W, 1.24 * RAD_W, { to });
 const rad = (to = 1e9) => H((w, h) => <Rad w={w} h={h} />, RAD_C[0], RAD_C[1], RAD_D, RAD_W, RAD_W, { to });
 const s1: Shot = { a: A, b: 75.55, fade: 0, focus: 12, hits: [HIT1], cam: cam1, layers: [
-  ...nitido(BGP("rauheshaus")), pfosten(), rad(),
+  ...nitido(BGP("rauheshaus")), pfosten(), rad(), kind0(),
   lente(cam1, LENS_R, <><Schnee seed={5} /><FolhaCartao /></>),
 ] };
 
@@ -292,8 +288,8 @@ const kidLayer = ([x, y, t0, k]: [number, number, number, number], i: number) =>
 // placa no portão: «DAS RAUHE HAUS» (pendurada acima da grade)
 const WIN_D = DR[1] - 0.05, WIN: V2 = Wp(509, 728, WIN_D), WIN_HP = 90;   // janela acesa do meio (2:3, 38 × 57 da pintura)
 const T_BETS = fr(2569);                                         // corte para o betsaal (o mergulho enche o quadro aqui)
-const C1z = 4.2, C1 = lookW(WI[0], WI[1], D3R, C1z, 560, 1835);  // Wichern inteiro abaixo da legenda, a casa no alto
-const D1z = 1.0, D1 = lookW(WI[0], WI[1], D3R, D1z, 330, 1840);  // recua: a casa com a placa no beiral, Wichern inteiro embaixo apontando
+const C1z = 3.6, C1 = lookW(WI[0], WI[1], D3R, C1z, 560, 1760);  // Wichern inteiro abaixo da legenda, a casa no alto
+const D1z = 1.0, D1 = lookW(WI[0], WI[1], D3R, D1z, 330, 1680);  // recua: a casa com a placa no beiral, Wichern inteiro embaixo apontando
 const E1z = 2.0, E1 = look(760, 1010, D3R, E1z, 540, 1210);      // o caminho: as crianças entram pelo portão
 const s2k0 = perto([75.55, ...camAt(cam1, 75.55).slice(1, 4)] as unknown as Key, 15);
 const cam2pre: Key[] = [
@@ -315,7 +311,7 @@ const JanelaLuz: React.FC<{ w: number; h: number }> = ({ w, h }) => (
 const s2: Shot = { a: 75.55, b: T_BETS, fade: 0, focus: 12, cam: cam2, layers: [
   ...nitido(BGP("rauheshaus")).map((l, i) => (i === 4 ? { ...l, to: zP4 } : i === 3 ? { ...l, to: zP3 } : i === 2 ? { ...l, to: zP2 } : l)),
   H((w, h) => <JanelaLuz w={w} h={h} />, WIN[0], WIN[1], WIN_D, px((WIN_HP * 2) / 3, WIN_D), px(WIN_HP, WIN_D)),
-  pfosten(zP3), rad(zP3),
+  pfosten(zP3), rad(zP3), kind0(84.7),
   boneco("wichern", WI[0], WI[1], D3R, WICH_H, wichernR, { sharp: true, from: 78.3, to: zP3,
     caminho: vem(78.35, 1.05, Wp(600, 992, D3R), WI, 0.6, 1, (p) => 1 - (1 - p) * (1 - p)) }),
   ...KIDS.map(kidLayer),
@@ -353,18 +349,18 @@ const wichernB = pose([
   [88.95, { expr: "wissend", olhar: [-10, -18], cab: -4 }],
   ...PULLS.flatMap(pux),
   [90.55, { bd1: -6, bd2: -4, be1: 6, be2: 4, dy: 0, expr: "aha", olhar: [-6, -22], cab: 0 }, 0.3],
-  [91.45, { expr: "begeistert", vira: false }], ...andar(91.5, 0.6, 0.25),
+  [90.5, { expr: "begeistert", vira: false }], ...andar(90.55, 0.5, 0.25),
 ]);
 // a roda sobe aos trancos (um por puxão) até o alto do salão
 const WY = -1000, WX = 0;                                        // centro do aro pendurado (mundo, na d da roda)
 const sobe = (t: number) => { let y = 1500; for (const t0 of PULLS) y -= 375 * outC(lin(t, t0 + 0.02, t0 + 0.24)); return y; };
 const rodaMv = (t: number): Mv => ({ dy: (sobe(t) * F) / W_DR, rot: t < 90.6 ? Math.sin(t * 9) * 1.2 * (1 - lin(t, 90.3, 90.6)) : 0 });
 const visB = (i: number, t: number) => lin(t, 90.9 + i * 0.062, 90.9 + i * 0.062 + 0.12);
-const luzB = (i: number, t: number) => lin(t, 93.65 + i * 0.05, 93.65 + i * 0.05 + 0.05);
+const luzB = (i: number, t: number) => lin(t, 93.62 + i * 0.034, 93.62 + i * 0.034 + 0.034);   // uma por quadro, antes da gravura
 // a fita do calendário: 24 casas, «1. DEZ» … «24. DEZ»; cada casa aparece com a sua vela e acende junto com ela
 const FW = 980, FY = WY + 800;                                   // largura de mundo; centro da fita (≈ 0,9 m abaixo do aro)
 const Fita: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const t = useNow(), cw = w / 24.6, lab = h * 0.34;
+  const t = useNow(), cw = w / 24, lab = h * 0.44;
   const a1 = backOut(lin(t, 90.9, 91.1), 2), a24 = backOut(lin(t, 92.33, 92.53), 2);
   return <div style={{ width: w, height: h, position: "relative", fontFamily: "Anton" }}>
     <div style={{ position: "absolute", left: 0, top: 0, fontSize: lab, color: TINTA, background: FOLHA, border: `${h * 0.03}px solid ${TINTA}`, padding: `0 ${h * 0.06}px`,
@@ -374,9 +370,10 @@ const Fita: React.FC<{ w: number; h: number }> = ({ w, h }) => {
     {Array.from({ length: 24 }, (_, i) => {
       const v = visB(i, t), on = luzB(i, t);
       if (v <= 0) return null;
-      return <div key={i} style={{ position: "absolute", left: i * cw * 1.025, top: h * 0.5, width: cw, height: h * 0.46, boxSizing: "border-box",
-        border: `${Math.max(2, h * 0.025)}px solid ${TINTA}`, background: on > 0.5 ? AMBAR : FOLHA, transform: `scale(${0.3 + 0.7 * backOut(v, 2)})`,
-        fontSize: h * 0.2, color: TINTA, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>;
+      const dd = cw * 0.72;
+      return <div key={i} style={{ position: "absolute", left: i * cw + (cw - dd) / 2, top: h * 0.62, width: dd, height: dd, borderRadius: "50%", boxSizing: "border-box",
+        border: `${Math.max(2, h * 0.03)}px solid ${TINTA}`, background: on > 0.5 ? AMBAR : FOLHA, transform: `scale(${(0.3 + 0.7 * backOut(v, 2)) * (on > 0.5 ? 1.15 : 1)})`,
+        boxShadow: on > 0.5 ? `0 0 ${dd * 0.6}px rgba(247,201,72,.8)` : undefined }} />;
     })}
   </div>;
 };
@@ -402,25 +399,28 @@ const Balao: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   </div>;
 };
 // a gravura verdadeira de 1846 («Der Betsaal im rauhen Hause», Illustrirte Zeitung), papel perto da lente, desce de cima
-const GRAV_W = 780, GRAV_H = (GRAV_W * 887) / 1136, GRAV_Y = 625;
+// RECORTADA em x ≤ 930 de 1136: o canto direito da gravura tem um crucifixo com corpo (Jesus não aparece no canal)
+const GRAV_W = 660, GRAV_IW = (GRAV_W * 1136) / 930, GRAV_H = (GRAV_W * 887) / 930, GRAV_Y = 612;
 const Gravura: React.FC<{ t0: number; t1: number }> = ({ t0, t1 }) => {
   const t = useNow();
   if (t < t0 || t > t1) return null;
   const e = backOut(lin(t, t0, t0 + 0.26), 1.3), y = GRAV_Y - (1 - e) * 1500;
   return <div style={{ position: "absolute", left: L0X + 540 - GRAV_W / 2 - 18, top: L0Y + y - GRAV_H / 2 - 18, transform: `rotate(${-1.5 + (1 - e) * 8}deg)` }}>
     <div style={{ background: FOLHA, padding: 12, border: `6px solid ${TINTA}`, boxShadow: "0 18px 0 rgba(0,0,0,.4)" }}>
-      <Img src={staticFile("glaube/arquivo/betsaal-1846.jpg")} maxRetries={10} style={{ width: GRAV_W, height: GRAV_H, display: "block" }} />
+      <div style={{ width: GRAV_W, height: GRAV_H, overflow: "hidden" }}>
+        <Img src={staticFile("glaube/arquivo/betsaal-1846.jpg")} maxRetries={10} style={{ width: GRAV_IW, height: GRAV_H, display: "block" }} />
+      </div>
     </div>
     <div style={{ position: "absolute", left: -10, top: 4, ...CARTAO, fontSize: 50, lineHeight: 1.1, transform: `rotate(-3deg) scale(${backOut(lin(t, t0 + 0.2, t0 + 0.42), 2)})`,
       transformOrigin: "0% 50%", whiteSpace: "nowrap" }}>ECHTER STICH · 1846</div>
   </div>;
 };
-const T_GRAV = 94.95, T_FOLHA = 96.45, T_STUBE = fr(2900);
+const T_GRAV = 94.45, T_FOLHA = 96.3, T_STUBE = fr(2900);
 // câmera: G (as crianças de costas) → H (a que pergunta, balão) → I (de baixo: Wichern iça a roda) → J/K (a roda e a fita)
 const kAsk = Wp(KB[ASK][0], KB[ASK][1], D2B - ASK * 0.002);
 const G1z = 1.2, G1 = look(480, 1000, DB[2], G1z, 540, 1180);
 const H1z = 2.0, H1 = lookW(kAsk[0] + 60, kAsk[1], D2B, H1z, 560, 1880);
-const I1z = 0.6, I1 = lookW(WB[0] - 380, WB[1], DWB, I1z, 540, 1880);
+const I1z = 0.6, I1 = lookW(WB[0] - 380, WB[1], DWB, I1z, 540, 1720);
 const J1z = 3.5, J1 = lookW(WX, WY, W_DR, J1z, 540, 640);
 const K1z = 5.0, K1 = lookW(WX, WY, W_DR, K1z, 540, 613);
 const LENS_B = 6.5;                                               // lente do betsaal (a câmera não passa de z = 5,3 depois de 93,5)
@@ -438,9 +438,9 @@ const s3: Shot = { a: T_BETS, b: T_STUBE, fade: 0, focus: 18, atmos: { poeira: 1
   ...nitido(BGP("betsaal")).map((l, i) => (i === 4 ? { ...l, to: 87.1 } : l)),
   ...KB.map(kidB),
   H((w, h) => <Balao w={w} h={h} />, kAsk[0] + 110, kAsk[1] - KH - 30 - 350, D2B - 0.05, 560, 700),
-  boneco("wichern", WB[0], WB[1], DWB, WH, wichernB, { sharp: true, from: 88.4, to: 92.1,
-    caminho: (t) => (t < 91.4 ? vem(88.45, 0.5, [WB[0] + 330, WB[1]], WB)(t) : vem(91.5, 0.6, WB, [WB[0] + 900, WB[1]], 1, 1, (p) => p)(t)) }),
-  H((w, h) => <Corda w={w} h={h} />, WB[0] - 8, WB[1] - WH * 1.05 - 1500, DWB - 0.01, 9, 3000, { from: 88.9, to: 91.45 }),
+  boneco("wichern", WB[0], WB[1], DWB, WH, wichernB, { sharp: true, from: 88.4, to: 91.1,
+    caminho: (t) => (t < 90.5 ? vem(88.45, 0.5, [WB[0] + 330, WB[1]], WB)(t) : vem(90.55, 0.5, WB, [WB[0] + 900, WB[1]], 1, 1, (p) => p)(t)) }),
+  H((w, h) => <Corda w={w} h={h} />, WB[0] - 8, WB[1] - WH * 1.05 - 1500, DWB - 0.01, 9, 3000, { from: 88.9, to: 90.5 }),
   H((w, h) => <Corda w={w} h={h} />, WX, WY - 1700, W_DR + 0.02, 10, 3200, { from: 88.7, mv: (t) => ({ dy: (sobe(t) * F) / (W_DR + 0.02) }) }),
   kranzLayer((w, h) => <KranzG w={w} h={h} id="wb" vis={visB} luz={luzB} />, WX, WY, W_DR, W_WB, { from: 88.7, mv: rodaMv }),
   H((w, h) => <Fios w={w} h={h} />, WX, (WY + FY) / 2 - 30, W_DR - 0.01, FW, FY - WY - 100, { from: 90.85 }),
@@ -458,7 +458,7 @@ const s3: Shot = { a: T_BETS, b: T_STUBE, fade: 0, focus: 18, atmos: { poeira: 1
 // =====================================================================================================================
 const DSt = DS.stube ?? [40, 38.21, 33.95, 18.57, 6];
 const TUER_D = 5.2, RING_D = 4.8, MESA_D = 5.6, CROWN_D = 5.55;  // parede com a porta, a roda (à frente), a mesa e a coroa (na sala)
-const TUER = { x0: 240, x1: 880, y0: 560, y1: 1830 };            // vão da porta em px de tela com a câmera em z = 0
+const TUER = { x0: 240, x1: 880, y0: 515, y1: 1830 };            // vão da porta em px de tela com a câmera em z = 0
 const LENS_S = 2.0;                                               // lente da stube (à frente da roda; a câmera fica em z ≤ 0,7)
 const Tuer: React.FC<{ w: number; h: number; wack: Fn }> = ({ w, h, wack }) => {
   const t = useNow(), k = w / 2400, sx = (x: number) => (x + 660) * k, sy = (y: number) => (y + 340) * k;   // tela (z = 0) → caixa
@@ -498,10 +498,10 @@ const ringMv = (t: number): Mv => {
   const sob = 1 - outC(lin(t, T_STUBE + 0.05, 97.55)), b = bate(t);
   return { dy: sob * 900 - b * 30, s: 1 - b * 0.05, rot: wackT(t) * 2 };
 };
-const KS: [number, number, number][] = [[515, 1168, 1.0], [640, 905, 0.56]];   // uma no chão, outra de pé no assento da cadeira
-const KIND_S = 1950;                                             // crianças na sala (a cadeira mede 1 m ≈ 460 px da pintura)
+const KS: [number, number, number][] = [[478, 1168, 1.0], [655, 905, 0.55]];   // uma no chão, outra de pé no assento da cadeira
+const KIND_S = 1850;                                             // crianças na sala (a cadeira mede 1 m ≈ 460 px da pintura)
 const kidS = ([x, y, k]: [number, number, number], i: number): Layer => {
-  const dd = i ? DSt[3] - 0.03 : DSt[3] + 0.05, f = Wp(x, y, dd);
+  const dd = i ? DSt[3] - 0.03 : DSt[3] - 0.06, f = Wp(x, y, dd);
   const rig = pose([
     [0, { expr: "aha", olhar: [i ? -10 : 10, 6], vira: !!i }],
     [97.9, { expr: "begeistert" }],
@@ -522,7 +522,7 @@ const camS: Key[] = [
 const Zaehler: React.FC = () => {
   const t = useNow();
   if (t < 102.62) return null;
-  const n = restam(t), p = 0.6 + 0.4 * backOut((t - 102.62) / 0.22, 2);
+  const n = restam(t) === 4 ? 4 : 24, p = 0.6 + 0.4 * backOut((t - 102.62) / 0.22, 2);
   let last = 102.62; DIAS.forEach((_, k) => { const t0 = T_CAI + k * DT_CAI; if (t >= t0) last = t0; });
   const pump = 1 + 0.1 * (1 - lin(t, last, last + 0.07));
   return <div style={{ position: "absolute", left: L0X + 560, top: L0Y + 455, transform: `translate(-50%, -50%) scale(${p * pump})`, whiteSpace: "nowrap" }}>
@@ -554,7 +554,7 @@ const TH = 104.6, T_KIRCHE = fr(3187);
 const S5 = perto([103.5, 14, 24, 0.42, 0, "o"], RING_D);
 const POUSO: V2 = [px(565 - 540, CROWN_D), px(1600 - 960, CROWN_D)];   // centro do aro pousado no pano da mesa (mundo)
 const camS5pre: Key[] = [S5, K(TH + 0.12, [S5[1], S5[2]], S5[3] + 0.05, 0, "l"), K(105.1, [S5[1], S5[2]], S5[3] + 0.05, 0, "l"),
-  K(105.6, lookW(POUSO[0], POUSO[1], CROWN_D, 2.5, 540, 1450), 2.5, 0, "io"), K(105.95, lookW(POUSO[0], POUSO[1], CROWN_D, 2.62, 540, 1445), 2.62, 0, "l")];
+  K(105.45, lookW(POUSO[0], POUSO[1], CROWN_D, 2.5, 540, 1450), 2.5, 0, "io"), K(105.95, lookW(POUSO[0], POUSO[1], CROWN_D, 2.62, 540, 1445), 2.62, 0, "l")];
 const hand = (() => {
   const c = camAt(camS5pre, TH), r0 = ringMv(TH), cz = c[3];
   const X1 = RING0[0], Y1 = RING0[1] + ((r0.dy ?? 0) * RING_D) / F, s1 = r0.s ?? 1;
@@ -567,14 +567,14 @@ const crownMv = (t: number): Mv => {
 };
 // a chama da vela do fundo (a dos domingos de 290°) na tela, no fim da chegada: centro do clarão que enche a lente
 const chamaTela = (() => {
-  const c = tela(camS5pre, 105.95, POUSO[0], POUSO[1], CROWN_D), w = hand.W * c.s, e = 0.32, a = Math.PI / 9 + (3 * Math.PI) / 2;
+  const c = tela(camS5pre, 105.6, POUSO[0], POUSO[1], CROWN_D), w = hand.W * c.s, e = 0.32, a = Math.PI / 9 + (3 * Math.PI) / 2;
   return { x: c.x + 0.46 * w * e * Math.cos(a), y: c.y + 0.3 * 0.46 * w * e * Math.sin(a) - 0.085 * w - 0.03 * w };
 })();
 const camS5: Key[] = [...camS5pre, K(T_KIRCHE, lookW(POUSO[0], POUSO[1], CROWN_D, 3.4, 540, 1445), 3.4, 0, "i")];
 const Clarao: React.FC<{ t0: number; t1: number }> = ({ t0, t1 }) => {
   const t = useNow();
   if (t < t0) return null;
-  const p = Math.pow(lin(t, t0, t1), 2.2), r = 30 + p * 2600;
+  const p = Math.pow(lin(t, t0, t1), 1.7), r = 30 + p * 2600;
   if (p >= 0.97) return <div style={{ position: "absolute", left: 0, top: 0, width: LW, height: LH, background: AMBAR }} />;   // âmbar chapado
   return <div style={{ position: "absolute", left: L0X + chamaTela.x - r, top: L0Y + chamaTela.y - r * 1.25, width: r * 2, height: r * 2.5, borderRadius: "50%",
     background: `radial-gradient(ellipse, ${FOLHA} 0%, ${AMBAR} ${22 * (1 - p)}%, ${AMBAR} 70%, rgba(247,201,72,0) 100%)`, opacity: 0.4 + 0.6 * lin(t, t0, t0 + 0.08) }} />;
@@ -585,7 +585,7 @@ const s5: Shot = { a: 103.5, b: T_KIRCHE, fade: 0, focus: 18, atmos: { poeira: 1
   kranzLayer((w, h) => <KranzG w={w} h={h} id="wm" luz={() => 1} gruen={1} holz={holzR} esc={escR} junta={juntaR} cai={caiR} />,
     hand.X, hand.Y, CROWN_D, hand.W, { from: TH, mv: crownMv }),
   lente(camS5, LENS_S, <Zaehler />, { to: 105.12 }),
-  lente(camS5, 4.0, <Clarao t0={105.93} t1={T_KIRCHE - 1 / 30} />, { from: 105.9 }),
+  lente(camS5, 4.0, <Clarao t0={105.5} t1={106.1} />, { from: 105.48 }),
 ] };
 
 // =====================================================================================================================

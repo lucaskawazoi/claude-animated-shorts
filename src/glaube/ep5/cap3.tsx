@@ -134,7 +134,7 @@ const Cone: React.FC<{ w: number; h: number }> = ({ w, h }) => {
     </svg>
   );
 };
-const KO1 = at(740, 1370, DKO1, R1), U1 = sz(150, DKO1, R1) / 118, HW1 = 627 * U1, YF1 = KO1[1] + 509 * U1;
+const KO1 = at(725, 1280, DKO1, R1), U1 = sz(140, DKO1, R1) / 118, HW1 = 627 * U1, YF1 = KO1[1] + 509 * U1;
 const kon1 = pose([
   [A, { expr: "wissend", olhar: [-14, -16], cab: -6, boca: "fala" }],
   [43.45, { expr: "skeptisch", olhar: [-16, -18] }],                                          // «vorbei»
@@ -232,19 +232,20 @@ const Etiqueta: React.FC<{ w: number; h: number; n: string; t0: number }> = ({ w
       display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Anton", fontSize: h * 0.68, color: n === "4" ? RUBI : TINTA, boxShadow: "0 5px 0 rgba(0,0,0,.4)" }}>{n}</div>
   );
 };
+const QUARTO = 55.69;                                                        // fim de «vierten»: a placa já diz «4. ADVENT»
 const AdventPlaca: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const t = useNow(), n = t >= ACENDE[3] ? 4 : t >= ACENDE[2] ? 2 : 1, t0 = n === 4 ? ACENDE[3] : n === 2 ? ACENDE[2] : ACENDE[1];
+  const t = useNow(), n = t >= QUARTO ? 4 : t >= ACENDE[2] ? 2 : 1, t0 = n === 4 ? QUARTO : n === 2 ? ACENDE[2] : ACENDE[1];
   return (
     <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ ...PLACA, fontSize: 66, whiteSpace: "nowrap", transform: `scale(${pop(t, t0)})` }}><span style={{ color: n === 4 ? RUBI : TINTA }}>{n}.</span> ADVENT</div>
     </div>
   );
 };
-// o acendedor: haste do punho do Konrad até o pavio, sai do punho, acende no fim da palavra e volta
-const Acendedor: React.FC<{ w: number; h: number; box: V2; maoW: V2; alvo: V2; t0: number; tl: number }> = ({ w, h, box, maoW, alvo, t0, tl }) => {
+// o acendedor: vareta que sobe de baixo do quadro até o pavio (nunca cruza a faixa da legenda), acende no fim da palavra e volta
+const Acendedor: React.FC<{ w: number; h: number; box: V2; alvo: V2; t0: number; tl: number }> = ({ w, h, box, alvo, t0, tl }) => {
   const t = useNow(), c = camDe(CAM2, t);
-  const loc = (p: V2, d: number): V2 => { const s = tela(p, d, c), q = at(s[0], s[1], DAZ, c); return [((q[0] - box[0]) * F) / DAZ + w / 2, ((q[1] - box[1]) * F) / DAZ + h / 2]; };
-  const [hx, hy] = loc(maoW, DKO), [px, py] = loc(alvo, DK);
+  const loc = (s: V2): V2 => { const q = at(s[0], s[1], DAZ, c); return [((q[0] - box[0]) * F) / DAZ + w / 2, ((q[1] - box[1]) * F) / DAZ + h / 2]; };
+  const sp = tela(alvo, DK, c), [px, py] = loc(sp), [hx, hy] = loc([sp[0] + 170, 2080]);
   const p = outC(lin(t, t0, t0 + 0.32)) * (1 - outC(lin(t, tl + 0.18, tl + 0.42)));
   if (p <= 0.001) return null;
   const ex = hx + (px - hx) * p * 0.97, ey = hy + (py - hy) * p * 0.97, fl = 1 + 0.12 * Math.sin(t * 31);
@@ -257,24 +258,24 @@ const Acendedor: React.FC<{ w: number; h: number; box: V2; maoW: V2; alvo: V2; t
   );
 };
 const BRACO: Record<string, [number, number]> = { e1: [-20, -15], e2: [-10, -10], e3: [-55, -15] };
-const acendedor = (i: number, braco: [number, number], t0: number): Layer => {
-  const alvo = pavio(i), box: V2 = [alvo[0], alvo[1]], m = mao(KX2, YF2, U2, braco[0], braco[1]);
-  return H((w, h) => <Acendedor w={w} h={h} box={box} maoW={m} alvo={alvo} t0={t0} tl={ACENDE[i]} />, box[0], box[1], DAZ, 700, 700, { from: t0, to: ACENDE[i] + 0.45 });
+const acendedor = (i: number, t0: number): Layer => {
+  const alvo = pavio(i), box: V2 = [alvo[0], alvo[1] + 220];
+  return H((w, h) => <Acendedor w={w} h={h} box={box} alvo={alvo} t0={t0} tl={ACENDE[i]} />, box[0], box[1], DAZ, 900, 900, { from: t0, to: ACENDE[i] + 0.45 });
 };
 // a Bíblia aberta na mesa (Jesaja 9): a linha «großes Licht» acende em «Versprechen»
 const Biblia: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow(), luz = outC(lin(t, 59.2, 59.63));
   const pag: React.CSSProperties = { position: "absolute", top: 0, bottom: h * 0.06, width: w * 0.475, background: FOLHA, border: `4px solid ${TINTA}`, boxSizing: "border-box",
-    fontFamily: FRAKTUR, fontSize: 33, lineHeight: 1.12, color: TINTA, padding: "18px 14px", textAlign: "center" };
+    fontFamily: FRAKTUR, fontSize: 41, lineHeight: 1.1, color: TINTA, padding: "20px 12px", textAlign: "center" };
   return (
     <div style={{ width: w, height: h, position: "relative" }}>
       <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: luz }}>
-        {Array.from({ length: 9 }, (_, i) => { const a = -Math.PI / 2 + (i - 4) * 0.3; return <line key={i} x1={w * 0.74 + Math.cos(a) * 70} y1={h * 0.5 + Math.sin(a) * 70} x2={w * 0.74 + Math.cos(a) * 230} y2={h * 0.5 + Math.sin(a) * 230} stroke={AMBAR} strokeWidth={8} strokeLinecap="round" />; })}
+        {Array.from({ length: 9 }, (_, i) => { const a = -Math.PI / 2 + (i - 4) * 0.3; return <line key={i} x1={w * 0.74 + Math.cos(a) * 60} y1={h * 0.5 + Math.sin(a) * 60} x2={w * 0.74 + Math.cos(a) * 150} y2={h * 0.5 + Math.sin(a) * 150} stroke={AMBAR} strokeWidth={8} strokeLinecap="round" />; })}
       </svg>
       <div style={{ position: "absolute", left: -6, right: -6, top: h * 0.05, bottom: 0, background: TINTA, borderRadius: 8 }} />
       <div style={{ ...pag, left: w * 0.02 }}>Das Volk,<br />das im<br />Finstern<br />wandelt,</div>
       <div style={{ ...pag, right: w * 0.02 }}>sieht ein<br /><span style={{ background: `rgba(247,201,72,${0.9 * luz})`, padding: "0 4px" }}>großes<br />Licht.</span>
-        <div style={{ fontFamily: "Anton", fontSize: 36, color: RUBI, marginTop: 10 }}>JESAJA 9</div></div>
+        <div style={{ fontFamily: "Anton", fontSize: 44, color: RUBI, marginTop: 8 }}>JESAJA 9</div></div>
       <div style={{ position: "absolute", left: w / 2 - 3, top: 0, bottom: h * 0.06, width: 6, background: TINTA }} />
     </div>
   );
@@ -284,9 +285,9 @@ const ZaehlerPlaca: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   return (
     <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ ...PLACA, transform: `scale(${pop(t, 62.27)})`, padding: "10px 30px 16px" }}>
-        <div style={{ fontSize: 58 }}>ZÄHLER</div>
+        <div style={{ fontSize: 68 }}>ZÄHLER</div>
         <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 8 }}>
-          {DEGRAUS.map((d, i) => <div key={i} style={{ width: 34, height: 34, border: `5px solid ${TINTA}`, boxSizing: "border-box", background: t >= d ? AMBAR : "transparent", transform: `scale(${t >= d ? pop(t, d, 0.16) : 1})` }} />)}
+          {DEGRAUS.map((d, i) => <div key={i} style={{ width: 40, height: 40, border: `6px solid ${TINTA}`, boxSizing: "border-box", background: t >= d ? AMBAR : "transparent", transform: `scale(${t >= d ? pop(t, d, 0.16) : 1})` }} />)}
         </div>
       </div>
     </div>
@@ -337,13 +338,13 @@ const s2: Shot = { a: T12, b: T23, fade: 0, atmos: { poeira: 10, seed: 17 }, foc
     boneco("konrad", KX2, YF2, DKO, HW2, kon2, { sharp: true, caminho: vem(57.65, 0.56, [KX2, YF2], [KX2B, YF2], 1, 1, (p) => p) }),
     H((w, h) => <MesaN w={w} h={h} toalha={(TOALHA * F) / DM} run={RUN} />, MX, MESA_Y, DM, MW, MH),
     H((w, h) => <Kranz w={w} h={h} luz={luzK} id="c3k" />, KZ[0], KZ[1], DK, KZW, KZH),
-    H((w, h) => <Biblia w={w} h={h} />, ...at(262, 1340, DBI, CM), DBI, sz(420, DBI, CM), sz(290, DBI, CM),
+    H((w, h) => <Biblia w={w} h={h} />, ...at(282, 1335, DBI, CM), DBI, sz(500, DBI, CM), sz(340, DBI, CM),
       { from: 58.0, mv: (t) => { const q = outC(lin(t, 58.08, 58.4)); return { dx: -760 * (1 - q), rot: -8 * (1 - q) }; } }),         // desliza da esquerda na altura da mesa (não cruza a legenda)
     ...[1, 2, 3, 0].map((i) => { const [x, y] = pavio(i); return H((w, h) => <Etiqueta w={w} h={h} n={NUMERO[i]} t0={ACENDE[i]} />, x, y + 0.17 * KZH, DTG, sz(58, DTG, C1), sz(66, DTG, C1), { from: ACENDE[i] }); }),
-    acendedor(1, BRACO.e1, 53.05), acendedor(2, BRACO.e2, 54.18), acendedor(3, BRACO.e3, 55.5),
+    acendedor(1, 53.05), acendedor(2, 54.18), acendedor(3, 55.5),
     H((w, h) => <AdventPlaca w={w} h={h} />, ...at(790, 400, DPL, C1), DPL, sz(440, DPL, C1), sz(130, DPL, C1), { from: ACENDE[1], to: 56.9 }),
-    T("VERSPRECHEN", ...at(250, 880, DPL, CM), DPL, 60, 59.63, PLACA),
-    H((w, h) => <ZaehlerPlaca w={w} h={h} />, ...at(820, 875, DPL, CM), DPL, sz(320, DPL, CM), sz(170, DPL, CM), { from: 62.27 }),
+    T("VERSPRECHEN", ...at(262, 908, DPL, CM), DPL, 70, 59.63, PLACA),
+    H((w, h) => <ZaehlerPlaca w={w} h={h} />, ...at(820, 885, DPL, CM), DPL, sz(360, DPL, CM), sz(200, DPL, CM), { from: 62.27 }),
     H((w, h) => <div style={{ width: w, height: h, background: FOLHA, border: `6px solid ${TINTA}`, boxSizing: "border-box", boxShadow: "0 8px 0 rgba(0,0,0,.4)" }} />,
       CART2[0], CART2[1], DCA, CART2W, CART2H, { from: 64.45, mv: mvCart2 }),
     H((w, h) => <div style={{ width: w, height: h, background: FACE }} />, ...at(540, 960, 3, W0), 3, 700, 1100, { to: T12 + 0.4, mv: (t) => ({ dy: -2842 * lin(t, T12, T12 + 0.33) }) }),
@@ -393,7 +394,7 @@ const mvNear = (t: number) => {
   const p = outC(lin(t, T23, POUSA)), q = 1 - p;
   return { dx: ((CB[0] - NEAR[0]) * F * q) / DNEAR, dy: ((CB[1] - NEAR[1]) * F * q) / DNEAR, s: Math.pow(S0, q), rot: -24 * q * (1 - q) };
 };
-const KD3 = 10, KH3 = at(840, 1330, KD3, CB), U3 = sz(140, KD3, CB) / 118, HW3 = 627 * U3, YF3 = KH3[1] + 509 * U3;
+const KD3 = 10, KH3 = at(790, 1330, KD3, CB), U3 = sz(140, KD3, CB) / 118, HW3 = 627 * U3, YF3 = KH3[1] + 509 * U3;
 const kon3 = pose([
   [T23, { expr: "wissend", olhar: [-16, -18], cab: -6, boca: "fala" }],
   [65.72, { expr: "nachdenklich", olhar: [-18, -20], be1: 120, be2: -20 }],                       // «Wenn der Kranz…»: aponta o cartão

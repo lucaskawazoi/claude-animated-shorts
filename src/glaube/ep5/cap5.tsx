@@ -56,13 +56,13 @@ const KD = DT[3] - 0.02, KHW = pin(420, KD);                      // Konrad no c
 const [KX, KY] = Wp(300, 1180, KD), fK = rosto(KX, KY, KHW);
 const DKR = DT[2] - 0.03, KRW = pin(230, DKR), KRH = KRW * 0.683;  // a coroa no palco, entre os púlpitos (anel assenta em y 870)
 const KR = Wp(512, 801, DKR);
-const DLO = DT[2] - 0.15;                                        // a locomotiva corre no palco, na frente da coroa e do púlpito
+const DLO = 20.0;                                                // a locomotiva corre num trilho de papel na frente dos púlpitos, à altura do peito do cético
 
 // enquadramentos (alvo, z)
 const Z1 = 8.5, C1s = ponto(fS, PD, Z1, [760, 490]);              // o cético de perto
 const Z2 = 2.5, C2s = ponto(fS, PD, Z2, [826, 500]);              // o cético e a coroa
 const Z3 = 6.0, C3s = ponto(fK, KD, Z3, [540, 700]);              // o Konrad de frente e perto
-const Z4 = 1.2, C4s = ponto(KR, DKR, Z4, [330, 1330]);            // o palco: coroa, locomotiva, cético
+const Z4 = 2.5, C4s = ponto(fS, PD, Z4, [737, 410]);             // o palco: cético no alto, trilho no peito dele, coroa embaixo
 const Z5 = 5.5, C5s = ponto(fS, PD, Z5, [700, 560]);              // o cético e «HEIDNISCH?»
 const DMQ = 39.8, MQ = Wp(512, 268, DMQ);                          // o letreiro de lâmpadas (interior x 340–685, y 180–355 da pintura)
 const Z6 = 0.5, C6s = ponto(MQ, DMQ, Z6, [495, 420]);
@@ -72,12 +72,14 @@ const folha = (cam: Key[]): Layer => naTela(cam, Z1 + 0.9, 1500, 2400, <div styl
   (t) => { const q = clamp((t - 111.22) / 0.75); return { sx: 540 + 120 * q * Math.sin(q * 5) + 150 * q, sy: 960 + 2900 * q * q, rot: 16 * q }; }, { to: 112.05 });
 
 // ---------- a locomotiva de 1835 (2-2-2, chaminé alta, uma roda grande, plataforma aberta), papel preto ----------
-const LW = px(400, DLO - Z4), LH = px(260, DLO - Z4);
-const LYB = Wp(0, 880, DLO)[1], LY = LYB - LH / 2;
-const LX1 = mundo(C4s, DLO, Z4, [760, 0])[0], LX0 = mundo(C4s, DLO, Z4, [-330, 0])[0];
-const locoX = (t: number) => LX0 + (LX1 - LX0) * backOut(lin(t, 116.98, 117.52), 1.1);
+// 660 px de largura na tomada do palco (61 % do quadro), rodas em y 976 (acima da faixa da legenda; o topo fica sob o queixo do cético), a frente (chaminé) à esquerda:
+// entra pela direita em «Eisenbahn», para no meio, e depois do impacto sai pela esquerda (cruza o palco inteiro)
+const LW = px(660, DLO - Z4), LH = px(429, DLO - Z4);
+const LYB = mundo(C4s, DLO, Z4, [0, 976])[1], LY = LYB - LH * (255 / 260 - 0.5);
+const LX1 = mundo(C4s, DLO, Z4, [560, 0])[0], LX0 = mundo(C4s, DLO, Z4, [1500, 0])[0], LX2 = mundo(C4s, DLO, Z4, [-440, 0])[0];
+const locoX = (t: number) => t < 118.45 ? LX0 + (LX1 - LX0) * backOut(lin(t, 116.98, 117.55), 1.1) : LX1 + (LX2 - LX1) * Math.pow(lin(t, 118.45, 118.74), 2);
 const Lok: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const t = useNow(), giro = ((locoX(t) - LX0) / (LW * 0.16)) * 57.3, anda = lin(t, 116.98, 117.6) < 1;
+  const t = useNow(), giro = ((LX0 - locoX(t)) / (LW * 0.16)) * 57.3, anda = (t > 116.98 && t < 117.6) || t > 118.45;
   const roda = (cx: number, r: number, k: number) => (
     <g key={k} transform={`rotate(${giro * (62 / r)} ${cx} ${255 - r})`}>
       <circle cx={cx} cy={255 - r} r={r} fill={TINTA} />
@@ -91,10 +93,10 @@ const Lok: React.FC<{ w: number; h: number }> = ({ w, h }) => {
     const t0 = 116.98 + i * 0.13, a = t - t0;
     if (a < 0 || a > 0.9) return null;
     const k = a / 0.9;
-    return <circle key={i} cx={355 - 70 * k} cy={8 - 70 * k} r={12 + 30 * k} fill={FACE} stroke={TINTA} strokeWidth={3} opacity={1 - k} />;
+    return <circle key={i} cx={350 + 25 * k} cy={6 - 55 * k} r={10 + 18 * k} fill={FACE} stroke={TINTA} strokeWidth={3} opacity={1 - k} />;
   });
   return (
-    <svg viewBox="0 0 400 260" width={w} height={h} style={{ overflow: "visible" }}>
+    <svg viewBox="0 0 400 260" width={w} height={h} style={{ overflow: "visible" }}><g transform="translate(400 0) scale(-1 1)">
       <rect x="60" y="168" width="330" height="14" fill={TINTA} />
       <rect x="150" y="96" width="210" height="68" rx="30" fill={TINTA} />
       {[190, 250, 310].map((x) => <line key={x} x1={x} y1="100" x2={x} y2="160" stroke={FACE} strokeWidth={3} />)}
@@ -109,12 +111,21 @@ const Lok: React.FC<{ w: number; h: number }> = ({ w, h }) => {
       {roda(110, 38, 0)}{roda(330, 38, 1)}{roda(222, 62, 2)}
       <line x1={110 + 20 * Math.cos(giro / 57.3)} y1={217 + 20 * Math.sin(giro / 57.3)} x2={222 + 34 * Math.cos(giro / 57.3)} y2={193 + 34 * Math.sin(giro / 57.3)} stroke={FACE} strokeWidth={6} strokeLinecap="round" />
       {anda ? fum : null}
-    </svg>
+    </g></svg>
   );
 };
-const loco = H((w, h) => <Lok w={w} h={h} />, LX1, LY, DLO, LW, LH, { from: 116.9, mv: (t) => ({ dx: ((locoX(t) - LX1) * F) / DLO }) });
-const coroaPalco = H((w, h) => <Kranz w={w} h={h} luz={() => 1} id="k5s" />, KR[0], KR[1], DKR, KRW, KRH);
-const P1835 = mundo(C4s, DLO - 0.05, Z4, [760, 1330]), P1839 = mundo(C4s, DKR - 0.2, Z4, [330, 1208]);
+const loco = H((w, h) => <Lok w={w} h={h} />, LX1, LY, DLO, LW, LH, { from: 116.9, to: 118.76, mv: (t) => ({ dx: ((locoX(t) - LX1) * F) / DLO }) });
+const Trilho: React.FC<{ w: number; h: number }> = ({ w, h }) => (
+  <div style={{ width: w, height: h, position: "relative" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: h * 0.4, background: TINTA }} />
+    <div style={{ position: "absolute", left: 0, right: 0, top: h * 0.4, bottom: 0, background: `repeating-linear-gradient(90deg, ${TINTA} 0 ${h * 0.7}px, rgba(0,0,0,0) ${h * 0.7}px ${h * 2.6}px)` }} />
+  </div>
+);
+const trilho = H((w, h) => <Trilho w={w} h={h} />, C4s[0], LYB + px(9, DLO - Z4), DLO + 0.02, px(3400, DLO - Z4), px(20, DLO - Z4), { from: 116.88 });
+const coroaPalco = (ex: Partial<Layer>) => H((w, h) => <Kranz w={w} h={h} luz={() => 1} id="k5s" />, KR[0], KR[1], DKR, KRW, KRH, ex);
+const KRS: V2 = [540 + ((KR[0] - C4s[0]) * F) / (DKR - Z4), 960 + ((KR[1] - C4s[1]) * F) / (DKR - Z4)];
+const P1839 = mundo(C4s, DKR - 0.2, Z4, [KRS[0], KRS[1] + (KRH * F) / (DKR - Z4) / 2 + 62]);
+const P1835 = [LX1 + px(-91, DLO - Z4), LY - px(10, DLO - Z4)];
 const PNU = mundo(C2s, PD - 0.3, Z2, [370, 400]);
 
 const konS = pose([
@@ -143,11 +154,11 @@ const cam1: Key[] = [
 const s1: Shot = { a: A, b: T12, fade: 0, hits: [117.66], atmos: { poeira: 16, seed: 51 },
   focus: (t) => (t < 114.7 ? PD : t < 116.1 ? KD : DKR), cam: cam1,
   layers: [...BGP("studio"),
-    coroaPalco, loco,
+    coroaPalco({ to: 114.56 }), coroaPalco({ from: 116.1 }), trilho, loco,      // a coroa sai do quadro nos dois chicotes (senão as chamas cruzam a legenda)
     boneco("skeptiker", SX, SY, PD, PHh, skS1, { sharp: true }),
-    boneco("konrad", KX, KY, KD, KHW, konS, { sharp: true }),
+    boneco("konrad", KX, KY, KD, KHW, konS, { sharp: true, from: 114.8, to: 115.95, caminho: (t) => ({ o: lin(t, 114.8, 114.86) * (1 - lin(t, 115.88, 115.94)) }) }),
     T("NICHT URALT?", PNU[0], PNU[1], PD - 0.3, 76, 113.53, PLACA, 0, 114.85),
-    T("1835", P1835[0], P1835[1], DLO - 0.05, 72, 117.3, PLACA),
+    { ...T("1835", P1835[0], P1835[1], DLO - 0.05, 72, 117.29, PLACA), mv: (t: number) => ({ dx: ((locoX(t) - LX1) * F) / (DLO - 0.05) }), to: 118.76 },
     T("1839", P1839[0], P1839[1], DKR - 0.2, 72, 117.47, PLACA),
     folha(cam1)] };
 
@@ -210,7 +221,7 @@ const cam2: Key[] = [
 const s2: Shot = { a: T12, b: CUT1, fade: 0.05, atmos: { poeira: 14, seed: 52 }, cam: cam2,
   focus: (t) => (t < 120.0 ? PD : DMQ),
   layers: [...BGP("studio"),
-    coroaPalco, H((w, h) => <Lok w={w} h={h} />, LX1, LY, DLO, LW, LH),
+    coroaPalco({}),
     boneco("skeptiker", SX, SY, PD, PHh, skS2, { sharp: true }),
     H((w, h) => <Heid w={w} h={h} />, PHE[0], PHE[1], PD - 0.3, px(640, PD - 0.3), px(170, PD - 0.3), { from: 118.85, to: 120.2 }),
     H((w, h) => <Retrato w={w} h={h} />, MQ[0], MQ[1], DMQ + 0.05, pin(414, DMQ + 0.05), pin(210, DMQ + 0.05), { from: 120.1, to: 121.26 }),
@@ -336,7 +347,7 @@ const Kalender: React.FC<{ w: number; h: number }> = ({ w, h }) => {
     );
   };
   const ip = t >= IMP ? 1 + 0.28 * Math.exp(-(t - IMP) / 0.06) : 0;
-  const adam = backOut(lin(t, 139.2, 139.4), 2), linha = lin(t, 139.3, 139.7), kr = backOut(lin(t, 138.32, 138.54), 2);
+  const adam = backOut(lin(t, 136.6, 136.8), 2), linha = lin(t, 139.3, 139.7), kr = backOut(lin(t, 138.32, 138.54), 2);
   const hdr = alt ? backOut(lin(t, 136.41, 136.6), 2) : 1;
   return (
     <svg viewBox={`0 0 ${CW} ${CH}`} width={w} height={h} style={{ overflow: "visible", opacity: t < 127.5 ? 0 : 1 }}>
@@ -352,7 +363,7 @@ const Kalender: React.FC<{ w: number; h: number }> = ({ w, h }) => {
         {alt && linha > 0 ? <line x1={190} y1={130} x2={190 + 600 * linha} y2={130} stroke={TINTA} strokeWidth={5} strokeDasharray="14 10" /> : null}
         {[0, 1, 2, 3, 4, 5].map(col)}
         {t >= 138.32 ? <g transform={`translate(855 200) scale(${kr}) translate(-855 -200)`}><g transform="translate(785 120)"><Kranz w={140} h={110} luz={() => 1} id="k5c" /></g></g> : null}
-        {t >= 139.2 ? <g transform={`translate(105 140) scale(${adam}) translate(-105 -140)`}>
+        {t >= 136.6 ? <g transform={`translate(105 140) scale(${adam}) translate(-105 -140)`}>
           <rect x={30} y={98} width={150} height={72} fill={FACE} stroke={TINTA} strokeWidth={5} />
           <text x={105} y={153} textAnchor="middle" fontFamily="Anton" fontSize={52} fill={TINTA}>ADAM</text></g> : null}
         {ip > 0 ? <g transform={`translate(${IMPXY[0]} ${IMPXY[1]}) rotate(-6) scale(${ip})`} opacity={0.95}>
