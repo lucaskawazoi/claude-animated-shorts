@@ -114,7 +114,8 @@ export const chama0 = (i: number): [number, number] => {
 // Mesa da frente: toalha marfim (FACE) no tampo, com um caminho vermelho rendado no meio, e a frente da mesa em papel preto
 // com barra rendada; de y 1560 até o pé do quadro. A coroa preta assenta no marfim (preto sobre preto sumia).
 export const Mesa: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const dentes = (n: number) => Array.from({ length: n + 1 }, (_, k) => `${(k * 100) / n}% ${k % 2 ? 100 : 70}%`).join(",");
+  // da direita para a esquerda: o polígono vem de (100% 0) e volta pela borda de baixo (sem cruzar)
+  const dentes = (n: number) => Array.from({ length: n + 1 }, (_, k) => `${100 - (k * 100) / n}% ${k % 2 ? 100 : 70}%`).join(",");
   return (
     <div style={{ width: w, height: h, position: "relative" }}>
       <div style={{ position: "absolute", inset: 0, background: TINTA }} />
