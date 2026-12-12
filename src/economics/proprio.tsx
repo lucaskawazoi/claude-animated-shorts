@@ -17,7 +17,7 @@ import React from "react";
 import { Img, staticFile } from "remotion";
 import { camAt } from "./motor";
 import type { Key, Layer, Shot } from "./motor";
-import { ANUNCIO, Anuncio, Entra, Folha, GRAF, Grafico, Janela, LINHAS, LinhasLease, LATAO, MONO, NUM, PALITO_TOPO, POSES_P, PalitoT, SERIFA, TINTA, VERDE, clamp, extensao, lin, outC, useNow } from "./pecas-proprio";
+import { ANUNCIO, Anuncio, Entra, Folha, GRAF, Grafico, LINHAS, LinhasLease, LATAO, MONO, NUM, PALITO_TOPO, POSES_P, PalitoT, SERIFA, TINTA, VERDE, clamp, extensao, lin, outC, useNow } from "./pecas-proprio";
 import type { LayerA, Quem, Wd } from "./pecas-proprio";
 
 // ---------- a voz ----------
@@ -77,8 +77,8 @@ export const T = {
   MONEY: fw("Dan's", 2), AND_T: pw("and", 58), SIX: fw("Six"),
 };
 const ENTRA = 0.22, SEGURA = 0.8, VIRADA = 1.5;   // entrada de um número · pouso depois do último elemento · frase-virada parada
-export const T1 = 1.75;                           // fachada → loja (fim do mergulho pela vitrine; o $287,000 entra 0,5 s depois)
-export const T2 = T.ONE;                          // loja → conta: o mergulho na 1ª linha termina em «One.» (≥ 0,9 s)
+export const T1 = 1.1;                            // fachada → loja: corte seco (retoque: a fusão mostrava dois Genes e duas placas)
+export const T2 = T.ONE;                          // loja → conta: corte seco em «One.» (retoque: sem o mergulho na 1ª linha)
 export const T3 = T.SIX - 0.01;                   // conta → Gene: corte seco na primeira palavra dele
 // os cortes da conta: A placa · B1 Gene e o salário · B1b a carta do banco · B2 a máquina · C o Dan decide · D1 a folha ·
 // D2 a folha de perto · E o Dan de perto. Cada corte cai ≥ 0,5 s antes da 1ª entrada do plano (ou o cartão já abre com o dado)
@@ -94,23 +94,6 @@ const F = 10;
 const zZ = (Z: number, d = 10) => d * (1 - 1 / Z);
 const K = (t: number, [x, y]: V2, z: number, e: Key[5] = "io"): Key => [t, x, y, z, 0, e];
 const mundo = (x0: number, y0: number, d: number): V2 => [(x0 * d) / F, (y0 * d) / F];
-// mergulho num portal 16 : 9 de altura hp (Z0) na profundidade d: a distância cai em progressão geométrica até o portal
-// encher o quadro no tempo t1 — o corte para o plano seguinte é invisível
-const mergulho = (t0: number, t1: number, de: V2, z0: number, alvo: V2, d: number, hp: number, n = 9): Key[] => {
-  const zEnd = d * (1 - hp / 1080), d0 = d - z0, d1 = d - zEnd;
-  return Array.from({ length: n }, (_, i) => {
-    const u = Math.pow(i / (n - 1), 1.35), dist = d0 * Math.pow(d1 / d0, u), p = (d0 - dist) / (d0 - d1);
-    return [t0 + (i / (n - 1)) * (t1 - t0), de[0] + (alvo[0] - de[0]) * p, de[1] + (alvo[1] - de[1]) * p, d - dist, 0, "l"] as Key;
-  });
-};
-const quando = (ks: Key[], z: number, desde: number, sobe = true) => {
-  for (let i = 1; i < ks.length; i++) {
-    const a = ks[i - 1], b = ks[i];
-    if (b[0] < desde) continue;
-    if (sobe ? a[3] < z && b[3] >= z : a[3] >= z && b[3] < z) return a[0] + ((z - a[3]) / (b[3] - a[3] || 1)) * (b[0] - a[0]);
-  }
-  return sobe ? 1e9 : -1;
-};
 export const naTela = (cam: Key[], t: number, d: number, x0: number, y0: number): V2 => {
   const c = camAt(cam, t), s = F / (d - c[3]), [wx, wy] = mundo(x0, y0, d);
   return [960 + (wx - c[1]) * s, 540 + (wy - c[2]) * s];
@@ -131,18 +114,16 @@ const D_PAPEL = 9.98;
 // A parede, da esquerda para a direita: o anúncio · a janela, o balcão e o Gene (-1545) · o Dan na ponta do balcão (A, -1000) ·
 // o gráfico (-700…200) · a folha das quatro linhas e o contrato (330…1030) · o Dan junto do contrato (B, 1250)
 export const POS = {
-  anuncio: { x: -2235, y: -150, w: ANUNCIO.w, h: ANUNCIO.h },
+  anuncio: { x: -2235, y: -156, w: ANUNCIO.w, h: ANUNCIO.h },
   linhas: { x: 680, y: -135, w: LINHAS.w, h: LINHAS.h },
   graf: { x: -250, y: -150, w: GRAF.w, h: GRAF.h },
 };
-const PORT = { x: POS.linhas.x - LINHAS.w / 2 + LINHAS.portal[0] + LINHAS.portal[2] / 2, y: POS.linhas.y - LINHAS.h / 2 + LINHAS.portal[1] + LINHAS.portal[3] / 2, hp: LINHAS.portal[3] };
-const PORT_W = mundo(PORT.x, PORT.y, D_PAPEL);
 
 // enquadramentos (alvo Z0 ≈ mundo em d = 10, ampliação). Quem fala tem o quadro quando não há cartão montando; enquanto um
 // cartão monta, a câmera fica pousada num quadro com o cartão inteiro e alguém ao lado
 const QUADRO = {
-  anuncio: [[-1862, -100], 1.45] as [V2, number],  // o anúncio à esquerda, o Gene atrás do balcão à direita
-  opiniao: [[-1990, -140], 1.6] as [V2, number],  // mais perto: o carimbo «AN OPINION» com o tamanho de um número, o Gene ao lado (longe do selo)
+  anuncio: [[-1862, -118], 1.45] as [V2, number],  // o anúncio à esquerda, o Gene atrás do balcão à direita
+  opiniao: [[-1990, -148], 1.6] as [V2, number],  // mais perto: o carimbo «AN OPINION» com o tamanho de um número, o Gene ao lado (longe do selo)
   loja: [[-1690, -100], 1.15] as [V2, number],     // aberto: anúncio, janela, Gene, balcão e o Dan na ponta
   danGraf: [[-445, -35], 1.35] as [V2, number],    // Dan inteiro e o gráfico inteiro
   danGraf2: [[-430, -40], 1.4] as [V2, number],    // um passo mais perto entre o ≈ 4 e o 20+ (pousa 0,5 s antes do 20+)
@@ -150,7 +131,7 @@ const QUADRO = {
   gene: [[-1545, -42], 2.3] as [V2, number],
   linhas: [[860, -60], 1.71] as [V2, number],      // a folha das quatro linhas e o contrato inteiros, o Dan (B) ao lado; o gráfico fora
   linhasL4: [[810, -40], 1.85] as [V2, number],     // «The last one is a single line in the lease»: um passo para a linha 4 e o contrato
-  danB: [[1270, 0], 2.1] as [V2, number],          // «the best deal of Dan's life, or a debt»: o Dan e o contrato; dali o mergulho
+  danB: [[1270, 0], 2.1] as [V2, number],          // «the best deal of Dan's life, or a debt»: o Dan e o contrato até o corte seco
   geneFim: [[-1545, -25], 2.7] as [V2, number],    // «Six days a week. Nineteen years.»: rosto novo, a câmera chegando perto
 };
 const Kq = (t: number, q: [V2, number], e: Key[5] = "io", dz = 1): Key => K(t, q[0], zZ(q[1] * dz), e);
@@ -158,29 +139,22 @@ const Kq = (t: number, q: [V2, number], e: Key[5] = "io", dz = 1): Key => K(t, q
 const camINT1: Key[] = [
   // a-1 (Max): o anúncio com o Gene ao lado (287 mil, a fonte); recua até a loja inteira e volta ao anúncio para os 77 mil
   Kq(T1, QUADRO.anuncio, "l"), Kq(5.6, QUADRO.anuncio, "l"), Kq(7.0, QUADRO.loja), Kq(7.6, QUADRO.loja, "l"),
-  Kq(8.6, QUADRO.anuncio), Kq(10.2, QUADRO.anuncio, "l"),
+  Kq(8.6, QUADRO.anuncio), Kq(10.85, QUADRO.anuncio, "l"),
   // a-2 (Dan): pousa nele com o gráfico (o ≈ 4 entra 0,85 s depois); entre os números, um passo mais perto que pousa 0,5 s
   // antes do 20+ (passada 2: entrava no Dan e voltava colado no 20+); na pergunta, os dois juntos
-  Kq(11.2, QUADRO.danGraf), Kq(13.25, QUADRO.danGraf, "l"), Kq(14.0, QUADRO.danGraf2), Kq(15.72, QUADRO.danGraf2, "l"),
+  Kq(11.5, QUADRO.danGraf), Kq(13.25, QUADRO.danGraf, "l"), Kq(14.0, QUADRO.danGraf2), Kq(15.72, QUADRO.danGraf2, "l"),
   // a-3 (Gene): «Nothing's wrong with it» nos dois; «I'm retiring» nele; no respiro, de volta aos dois (o meio sorriso do Dan)
   Kq(16.1, QUADRO.negocia), Kq(17.35, QUADRO.negocia, "l"), Kq(17.75, QUADRO.gene, "o"), Kq(18.6, QUADRO.gene, "l"),
   Kq(18.95, QUADRO.negocia, "o"), Kq(19.2, QUADRO.negocia, "l"),
   // a-4 (Max): o carimbo «AN OPINION» com o Gene olhando de lado; o gráfico com o Dan («what buyers pay»); as quatro linhas
-  // com nome; um passo para a linha 4 e o contrato; o Dan e o contrato; dali o mergulho na 1ª linha. Cada pouso ≥ 0,5 s
+  // com nome; um passo para a linha 4 e o contrato; o Dan e o contrato até o corte seco. Cada pouso ≥ 0,5 s
   // antes da entrada seguinte
   Kq(19.95, QUADRO.opiniao), Kq(22.3, QUADRO.opiniao, "l"),
   Kq(22.9, QUADRO.danGraf), Kq(24.55, QUADRO.danGraf, "l"),
   Kq(25.4, QUADRO.linhas), Kq(27.25, QUADRO.linhas, "l"), Kq(28.3, QUADRO.linhasL4), Kq(30.15, QUADRO.linhasL4, "l"),
   Kq(31.2, QUADRO.danB), Kq(T.HOME_FIM, QUADRO.danB, "l"),
-  ...mergulho(T.HOME_FIM, T2, QUADRO.danB[0], zZ(QUADRO.danB[1]), PORT_W, D_PAPEL, PORT.hp).slice(1),
 ];
-const SOME1 = (() => {
-  for (let t = T.HOME_FIM; t < T2; t += 1 / 120) {
-    const [x, y] = naTela(camINT1, t, D_PAPEL, POS.linhas.x - POS.linhas.w / 2, POS.linhas.y - POS.linhas.h / 2), s = escala(camINT1, t, D_PAPEL);
-    if (x < -40 && y < -40 && x + 520 * s > 1960 && y + LINHAS.h * s > 1120) return t;
-  }
-  return T2;
-})();
+const SOME1 = T2;
 const camINT2: Key[] = [Kq(T3, QUADRO.geneFim, "l"), Kq(FIM, QUADRO.geneFim, "o", 1.2)];
 
 // ---------- as janelas dos cartões (preenchidas pela montagem do elenco r; a boca e a respiração leem daqui) ----------
@@ -400,7 +374,7 @@ const OCRE = "#7a5a1e";
 
 // os enquadramentos da conta (alvo Z0 em d = 10, ampliação) e os cartões [x, y, w, h] em px da tela
 const QC: Record<string, Q> = {
-  A: [[-2120, -30], 1.32],   // a placa FOR SALE de perto, o Dan lendo a folha ao lado, o Gene no balcão
+  A: [[-2120, -38], 1.32],   // a placa FOR SALE de perto, o Dan lendo a folha ao lado, o Gene no balcão
   B1: [[-1303, 27], 2.6],    // o Gene atrás do balcão (o salário é dele), olhando de lado para o cartão
   B1b: [[-755, 100], 2.2],   // o Dan na ponta do balcão com a carta do banco
   B2: [[1920, 199], 1.6],    // a máquina quebrada na ponta da parede e o Gene com as chaves (pés no chão)
@@ -421,13 +395,13 @@ const CartaoB1: React.FC = () => (
   </Cartao>
 );
 const CartaoB1b: React.FC = () => (
-  <Cartao c={CB1b} rot={1} t0={T.LOAN}><Entra t0={T.LOAN} style={tx(120, 40, { left: 44 })}>before the loan</Entra></Cartao>
+  <Cartao c={CB1b} rot={1}><div style={{ position: "absolute", ...tx(120, 40, { left: 44 }) }}>before the loan</div></Cartao>
 );
 const CartaoB2: React.FC = () => (
-  <Cartao c={CB2} rot={-1} t0={T_MAQ}>
-    <Entra t0={T_MAQ} style={tx(120, 30, { left: 46 })}>before</Entra>
-    <Entra t0={T_MAQ} style={tx(120, 170, { left: 46 })}>the machines</Entra>
-    <Entra t0={T_MAQ} style={tx(120, 310, { left: 46 }, OCRE)}>wear out</Entra>
+  <Cartao c={CB2} rot={-1}>
+    <div style={{ position: "absolute", ...tx(120, 30, { left: 46 }) }}>before</div>
+    <div style={{ position: "absolute", ...tx(120, 170, { left: 46 }) }}>the machines</div>
+    <div style={{ position: "absolute", ...tx(120, 310, { left: 46 }, OCRE) }}>wear out</div>
   </Cartao>
 );
 const CartaoC: React.FC = () => {
@@ -453,7 +427,7 @@ const CartaoD: React.FC<{ c: Cart }> = ({ c }) => {
       <Entra t0={T.N44} style={tx(34, 236, { left: 672 }, CINZA_T, 600)}>loan, a year</Entra>
       {r > 0 ? <div style={{ position: "absolute", right: 250, top: 345, width: 590 * r, height: 6, background: TINTA }} /> : null}
       <Entra t0={T.N33} dur={0.3} style={tx(120, 370, { right: 250 })}>$33,000</Entra>
-      <Entra t0={T.N33} dur={0.3} style={tx(34, 416, { left: 672 }, CINZA_T, 600)}>left</Entra>
+      <Entra t0={T.N33} dur={0.3} style={tx(30, 418, { left: 668 }, CINZA_T, 600)}>after the loan</Entra>
     </Cartao>
   );
 };
@@ -467,10 +441,7 @@ const CartaoE: React.FC = () => (
 const CINZA_T = "#5a554b";
 
 // ---------- a fachada ----------
-const PANE = { x: (395 - 768) * KP, y: (517.5 - 512) * KP, w: 640, h: 360, d: 9.985 };
-const PANE_W = mundo(PANE.x, PANE.y, PANE.d);
-const camFAC: Key[] = [K(0, [-410, 0], zZ(1.5), "l"), K(1.0, [-470, 6], zZ(1.65)), K(1.15, [-470, 6], zZ(1.65), "l"),
-  ...mergulho(1.15, T1, [-470, 6], zZ(1.65), PANE_W, PANE.d, PANE.h).slice(1)];
+const camFAC: Key[] = [K(0, [-410, 0], zZ(1.5), "l"), K(1.0, [-470, 6], zZ(1.65)), K(T1, [-470, 6], zZ(1.65), "l")];
 const PlacaVitrine: React.FC = () => (
   <div style={{ width: 79, height: 116, background: "#f1ead9", position: "relative", fontFamily: SERIFA, color: TINTA, textAlign: "center" }}>
     <div style={{ position: "absolute", left: 0, right: 0, top: 16, fontWeight: 600, fontSize: 12.5, letterSpacing: 1.2 }}>FOR SALE</div>
@@ -501,9 +472,10 @@ type Tipo = "numero" | "rotulo" | "virada";
 // um elemento: entra em a, assenta em b; a janela do cartão vai até b + 0,8 s (b + 1,5 s na frase-virada). Elementos do mesmo
 // plano da conta formam uma janela só (câmera e pose paradas do 1º ao último)
 type Elem = { id: string; tipo: Tipo; a: number; b: number; caixa: (t: number) => Caixa; folha: (t: number) => Caixa; cam: Key[]; hold?: number; plano?: string; gente?: (t: number) => Caixa[] };
+const ate = (x: Elem): Elem => ({ ...x, hold: 99 });   // cartão do plano curto: a janela vai até 3 quadros antes do corte
 export type JanelaNum = { id: string; plano: string; tipo: Tipo; t0: number; t1: number; entra: number; assenta: number; caixa: Caixa; gente: Caixa[]; folha: Caixa; cam?: Key[] };
 const janelas = (E: Elem[], corte: number[]): [number, number][] => {
-  const iv = E.map((e) => ({ a: e.a, b: Math.min(e.b + (e.hold ?? (e.tipo === "virada" ? VIRADA : SEGURA)), corte.find((c) => c > e.a + 1e-6) ?? 1e9), p: e.plano }))
+  const iv = E.map((e) => ({ a: e.a, b: Math.min(e.b + (e.hold ?? (e.tipo === "virada" ? VIRADA : SEGURA)), (corte.find((c) => c > e.a + 1e-6) ?? 1e9) - 0.1), p: e.plano }))
     .sort((p, q) => p.a - q.a);
   const out: { a: number; b: number; p?: string }[] = [];
   for (const x of iv) {
@@ -521,12 +493,12 @@ const monta = (el: Elenco) => {
   // trilhas da loja: troca seca na palavra, ao menos uma por frase de quem fala, e quem ouve reage; nunca dentro de uma
   // janela de cartão nem nos 0,5 s antes dela. Sem 4º campo o boneco olha para a direita; com `true`, para a esquerda
   const TR: Record<string, Passo[]> = {
-    // Dan na ponta do balcão (A): desconfiado, a pasta debaixo do braço, olhando o Gene; a caneta no ≈ 4 («So it pays»);
-    // a mão no queixo só em «The stock market» (2,4 s, a única do filme); sobrancelha levantada para o Gene («wrong with
+    // Dan na ponta do balcão (A): desconfiado, a pasta debaixo do braço, olhando o Gene; fala com a pasta («So it pays»,
+    // sem apontar a parede vazia) e só aponta com a caneta depois do ≈ 4 («The stock market»); sobrancelha para o Gene («wrong with
     // it?»); braços cruzados ouvindo; meio sorriso de canto quando o Gene diz que vai se aposentar; olhando a folha
     // («buyers won't pay»); fora de quadro vai para junto do contrato (B), lendo a folha; braços cruzados em «Dan's
     // life»; a sobrancelha em «a debt»
-    dan1: [[0, "dan-pasta", "A", true], [T.DAN, "dan-caneta"], [T.STOCK, "dan-queixo"], [T.WRONG, "dan-sobrancelha", "A", true],
+    dan1: [[0, "dan-pasta", "A", true], [T.DAN, "dan-sobrancelha", "A", true], [T.STOCK, "dan-caneta"], [T.WRONG, "dan-sobrancelha", "A", true],
       [T.WRONG2, "dan-bracos", "A", true], [T.RETIRING_FIM, "dan-sorriso", "A", true], [T.WONT, "dan-papel"], [24.95, "dan-papel", "B", true],
       [T.DANS, "dan-bracos", "B", true], [T.DEBT, "dan-sobrancelha", "B", true]],
     // Gene: cansado, mãos no balcão; as chaves na mão («And the median store»); seco, ofendido («Nothing's wrong with it»);
@@ -538,28 +510,27 @@ const monta = (el: Elenco) => {
     fac: [[0, "gene-chaves", "A", true]],                 // na vitrine, ao lado da placa, olhando para ela
   };
   const um = (p: Pessoa) => ({ A: p });
-  // a conta: quem está em cada plano (pose fixa no plano; só o E troca, antes do 1º elemento)
+  // a conta: quem está em cada plano (pose fixa no plano; a troca é sempre no corte)
   const ATORES: Record<string, Ator[]> = {
     A: [{ quem: "dan", tr: [[0, "dan-papel", "A", true]], P: um({ x: -1840, pe: 356, h: G.DAN_A.h, d: 9.7 }), chao: true },
       { quem: "gene", tr: [[0, "gene-lado"]], P: GENES }],
-    B1: [{ quem: "gene", tr: [[0, "gene-lado", "A", true], [T_NUMBER, "gene-seco"]], P: GENES }],
+    B1: [{ quem: "gene", tr: [[0, "gene-lado", "A", true], [T_NUMBER - 0.05, "gene-seco"]], P: GENES }],
     B1b: [{ quem: "dan", tr: [[0, "dan-papel"]], P: um(G.DAN_A) }],
     B2: [{ quem: "gene", tr: [[0, "gene-chaves", "A", true]], P: um({ x: 2250, pe: 362, h: G.GENE.h, d: 9.75 }), chao: true }],
     C: [{ quem: "dan", tr: [[0, "dan-caneta", "A", true]], P: um(G.DAN_A), chao: true }, { quem: "gene", tr: [[0, "gene-seco"]], P: GENES }],
     D1: [{ quem: "dan", tr: [[0, "dan-papel"]], P: um(G.DAN_B), chao: true }],
-    D2: [{ quem: "dan", tr: [[0, "dan-papel"]], P: um(G.DAN_B) }],
-    E: [{ quem: "dan", tr: [[0, "dan-bracos"], [T_DOIS, "dan-sobrancelha", "A", false, [T_TIME, T_TIME + 1.37]]], P: um(G.DAN_B) }],
+    D2: [{ quem: "dan", tr: [[0, "dan-caneta"]], P: um(G.DAN_B) }],
+    E: [{ quem: "dan", tr: [[0, "dan-sobrancelha", "A", false, [T_TIME, T_TIME + 1.37]]], P: um(G.DAN_B) }],
   };
-  // câmeras da conta: paradas, menos o D1 e o E, que chegam mais perto antes do 1º elemento
+  // câmeras da conta: paradas (o B1 assenta e respira fora da janela)
   const fixa = (a: number, b: number, q: Q): Key[] => [Kq(a, q, "l"), Kq(b, q, "l")];
   const CAM: Record<string, Key[]> = {
     A: fixa(C.A, C.B1, QC.A), B1: [Kq(C.B1, QC.B1, "l", 0.94), Kq(37.94, QC.B1, "o"), Kq(41.75, QC.B1, "l"), Kq(C.B1b, QC.B1, "io", 1.06)], B1b: fixa(C.B1b, C.B2, QC.B1b), B2: fixa(C.B2, C.C, QC.B2), C: fixa(C.C, C.D1, QC.C),
-    D1: [Kq(C.D1, QC.D1, "l", 1.5 / 1.7), Kq(49.4, QC.D1, "o"), Kq(C.D2, QC.D1, "l")], D2: fixa(C.D2, C.E, QC.D2),
-    E: [Kq(C.E, QC.E, "l", 2.35 / 2.7), Kq(56.8, QC.E, "o"), Kq(T3, QC.E, "l")],
+    D1: fixa(C.D1, C.D2, QC.D1), D2: fixa(C.D2, C.E, QC.D2),
+    E: fixa(C.E, T3, QC.E),
   };
   const PLANOS: [string, number, number][] = [["A", C.A, C.B1], ["B1", C.B1, C.B1b], ["B1b", C.B1b, C.B2], ["B2", C.B2, C.C], ["C", C.C, C.D1], ["D1", C.D1, C.D2], ["D2", C.D2, C.E], ["E", C.E, T3]];
-  let sA: Shot, sINT1: Shot;                        // o portal pede o plano seguinte por função
-  // o mundo da loja sem gente: fase 1 = antes do mergulho (o portal na 1ª linha; tudo some quando a folha cobre o quadro)
+  // o mundo da loja sem gente: fase 1 = a loja (com o gráfico e a folha das linhas); fase 2 = a conta
   const mundo = (fase: 1 | 2): Layer[] => {
     const imgs = (fase === 1 ? { to: SOME1 } : {}) as Partial<LayerA>;
     return [
@@ -575,7 +546,7 @@ const monta = (el: Elenco) => {
       html(<Anuncio t287={T.N287} t77={T.N77} tFonte={T.FONTE} tOpiniao={T.OPINION} tAnel={T.N77B} tLucro={T.ISNT} />, POS.anuncio.x, POS.anuncio.y, ANUNCIO.w, ANUNCIO.h, D_PAPEL),
       ...(fase === 1 ? [
         html(<Grafico tA={T.ABOUT} tB={T.MORE} tPaga={T.PAGA} />, POS.graf.x, POS.graf.y, GRAF.w, GRAF.h, D_PAPEL),
-        html(<LinhasLease tN={T.N14} tLinha={T.LINE} portal={<Janela S={() => sA} tCam={T2} w={LINHAS.portal[2]} h={LINHAS.portal[3]} aparece={[T.HOME_FIM - 0.1, T.HOME_FIM]} />} />,
+        html(<LinhasLease tN={T.N14} tLinha={T.LINE} />,
           POS.linhas.x, POS.linhas.y, LINHAS.w, LINHAS.h, D_PAPEL),
       ] : []),
     ];
@@ -586,17 +557,15 @@ const monta = (el: Elenco) => {
   };
   const gentes = (atores: Ator[]) => atores.flatMap((a) => gente(el, a.quem, a.tr, a.P, {}, !!a.chao));
   const sCONTA: Shot[] = PLANOS.map(([id, a, b]) => ({ a, b, cam: CAM[id], focus: 10, layers: [...mundo(2), ...CARTOES[id], ...gentes(ATORES[id])] }));
-  sA = sCONTA[0];
-  sINT1 = { a: T1, b: T2, cam: camINT1, focus: 10, layers: [...mundo(1), ...gente(el, "gene", TR.gene1, GENES, { to: SOME1 }), ...gente(el, "dan", TR.dan1, DANS, { to: SOME1 }, true)] };
+  const sINT1: Shot = { a: T1, b: T2, cam: camINT1, focus: 10, layers: [...mundo(1), ...gente(el, "gene", TR.gene1, GENES, { to: SOME1 }), ...gente(el, "dan", TR.dan1, DANS, { to: SOME1 }, true)] };
   const sINT2: Shot = { a: T3, b: FIM, cam: camINT2, focus: 10, layers: [...mundo(2), ...gente(el, "gene", TR.gene2, GENES), ...gente(el, "dan", TR.dan2, DANS, {}, true)] };
   const sFAC: Shot = { a: 0, b: T1, cam: camFAC, focus: 10, hits: [T.FOR], layers: [
     img("fachada-ceu.jpg", 0, 0, 1400, 14, 1.5, { cover: 1.5 }),
     img("fachada-loja.png", 0, 0, 1400, 10, 1.5),
-    img("fachada-chao.png", 0, (896 - 512) * KP, 256 * KP, 7, 1536 / 256, { to: quando(camFAC, 4, 0) }),
+    img("fachada-chao.png", 0, (896 - 512) * KP, 256 * KP, 7, 1536 / 256),
     html(<PlacaVitrine />, (381 - 768) * KP, (512.5 - 512) * KP, 79, 116, 9.99),
     ...gente(el, "gene", TR.fac, { A: G.FAC }),
     html(<div style={{ width: 640, height: 400, background: "linear-gradient(115deg, rgba(210,225,230,.10) 0%, rgba(210,225,230,.03) 45%, rgba(210,225,230,.12) 60%, rgba(210,225,230,.02) 100%)" }} />, 440, 30, 640, 400, 9.99),
-    html(<Janela S={() => sINT1} tCam={T1} w={PANE.w} h={PANE.h} aparece={[1.0, 1.3]} />, PANE.x, PANE.y, PANE.w, PANE.h, PANE.d),
   ] };
   const SHOTS: Shot[] = [sFAC, sINT1, ...sCONTA, sINT2];
   // quem está em cada plano (para as caixas da conferência)
@@ -611,7 +580,7 @@ const monta = (el: Elenco) => {
   const topo = (p: Pessoa) => p.pe - p.h * (el === "s" ? PALITO_TOPO / 1000 : 1);
   const cabeca = (p: Pessoa, t: number): [number, number] => { const [x, y] = naTela(camINT1, t, p.d, p.x, topo(p)); return [x - 80, y - 58]; };
   const ETIQUETAS = [
-    { nome: "DAN", papel: "buyer", x: 0, y: 0, de: 11.1, ate: 15.7, onde: (t: number) => cabeca(DANS[passoEm(TR.dan1, t)[2] ?? "A"], t) },
+    { nome: "DAN", papel: "buyer", x: 0, y: 0, de: 11.5, ate: 15.7, onde: (t: number) => cabeca(DANS[passoEm(TR.dan1, t)[2] ?? "A"], t) },
     { nome: "GENE", papel: "seller, 19 years", x: 0, y: 0, de: T.GENE + 0.05, ate: 18.7, onde: (t: number) => cabeca(G.GENE, t) },
   ];
 
@@ -636,7 +605,7 @@ const monta = (el: Elenco) => {
   const fK = (pl: string, k: Cart) => (t: number) => localC(CAM[pl], t, k, [0, 0, k.sw, k.sh]);
   const ELEM: Elem[] = [
     e("287k", "numero", T.N287, T.N287 + ENTRA, lA(camINT1, ANUNCIO.n287), fA(camINT1), camINT1),
-    e("fonte", "rotulo", T.FONTE, T.FONTE + 0.35, lA(camINT1, [20, 446, 460, 50]), fA(camINT1), camINT1),
+    e("fonte", "rotulo", T.FONTE, T.FONTE + 0.35, lA(camINT1, ANUNCIO.fonte), fA(camINT1), camINT1),
     e("77k-ano", "numero", T.N77, T.N77 + ENTRA, lA(camINT1, ANUNCIO.n77), fA(camINT1), camINT1),
     e("4-anos", "numero", T.ABOUT, T.ABOUT + 0.12 + ENTRA, lG(GRAF.nA, [120, GRAF.base - 4 * GRAF.u, 170, 4 * GRAF.u]), fG, camINT1),
     e("20-anos", "numero", T.MORE, T.MORE + 0.35, lG(GRAF.nB, [520, GRAF.base - 20 * GRAF.u, 170, 20 * GRAF.u]), fG, camINT1),
@@ -651,8 +620,8 @@ const monta = (el: Elenco) => {
     e("owners-earnings", "rotulo", T_EARN2, T_EARN2 + ENTRA, lK("B1", CB1, gl(46, 36, 740, 84)), fK("B1", CB1), CAM.B1, "B1"),
     e("profit", "virada", T.PROFIT, T.PROFIT + ENTRA, lK("B1", CB1, gl(46, 150, 430, 122)), fK("B1", CB1), CAM.B1, "B1"),
     e("owners-paycheck", "virada", T.PAYCHECK, T.PAYCHECK + ENTRA, lK("B1", CB1, gl(46, 296, 790, 122, 140)), fK("B1", CB1), CAM.B1, "B1"),
-    e("before-the-loan", "numero", T.LOAN, T.LOAN + ENTRA, lK("B1b", CB1b, gl(44, 40, 865, 120)), fK("B1b", CB1b), CAM.B1b, "B1b"),
-    e("before-the-machines", "numero", T_MAQ, T_MAQ + ENTRA, lK("B2", CB2, gl(46, 30, 780, 120, 280)), fK("B2", CB2), CAM.B2, "B2"),
+    ate(e("before-the-loan", "numero", C.B1b, C.B1b, lK("B1b", CB1b, gl(44, 40, 865, 120)), fK("B1b", CB1b), CAM.B1b, "B1b")),
+    ate(e("before-the-machines", "numero", C.B2, C.B2, lK("B2", CB2, gl(46, 30, 780, 120, 280)), fK("B2", CB2), CAM.B2, "B2")),
     e("10pct", "numero", C.C, C.C, lK("C", CC, gl(40, 26, 300, 150)), fK("C", CC), CAM.C, "C"),
     e("bank-lends", "rotulo", T.BANK, T.BANK + ENTRA, lK("C", CC, [100, 232, 540, 64], [196, 312, 444, 44]), fK("C", CC), CAM.C, "C"),
     e("44k", "numero", T.N44, T.N44 + ENTRA, lK("D1", CD, gl(53, 190, 597, 120)), fK("D1", CD), CAM.D1, "D1"),
@@ -665,7 +634,7 @@ const monta = (el: Elenco) => {
   if (el === "r") JAN = JN;
   const NUMEROS: JanelaNum[] = ELEM.map((x) => {
     const [t0, t1] = (JN.find(([a, b]) => x.a >= a - 1e-6 && x.a < b - 1e-6) ?? JN.find(([a, b]) => x.a >= a - 1e-6 && x.a <= b))!, r = (c: Caixa) => c.map((v) => Math.round(v)) as Caixa;
-    return { id: x.id, plano: x.plano ?? "loja", tipo: x.tipo, t0: +t0.toFixed(3), t1: +t1.toFixed(3), entra: +x.a.toFixed(3), assenta: +x.b.toFixed(3), caixa: r(x.caixa(t0)), gente: genteEm(t0).map(r), folha: r(x.folha(t0)), cam: x.cam };
+    return { id: x.id, plano: x.plano ?? "loja", tipo: x.tipo, t0: +t0.toFixed(3), t1: +t1.toFixed(3), entra: +x.a.toFixed(3), assenta: +x.b.toFixed(3), caixa: r(x.caixa(t0)), gente: genteEm(t0).map((c) => r([c[0], c[1], c[2], Math.min(c[3], 940 - c[1])])), folha: r(x.folha(t0)), cam: x.cam };
   });
   // para a conferência: a caixa de quem está no quadro no instante t (null se não está) e a pose que se vê
   const caixaDe = (quem: Quem, t: number): Caixa | null => {

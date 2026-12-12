@@ -145,7 +145,10 @@ const cap = (s: number, extra: React.CSSProperties = {}): React.CSSProperties =>
 // opiniao = o selo «AN OPINION» (passada 2: frase-virada com tamanho de número), colado por cima do «FOR SALE», girado
 // passada 3: números a 94 px (o $287,000 ficava a 20 px da borda); cada rótulo entra junto do seu número (nada de molde
 // vazio); anel = o círculo de caneta em volta do $77,000 e lucro = o carimbo «NOT PROFIT», os dois do 1º plano da conta
-export const ANUNCIO = { w: 500, h: 510, n287: [20, 172, 432, 78], n77: [20, 334, 392, 78], opiniao: [24, 14, 452, 108], anel: [7, 322, 430, 106], lucro: [60, 434, 380, 76] };
+// retoque: o círculo cruzava os dígitos do $77,000 → sublinhado ≥ 20 px abaixo da tinta dos dígitos; a fonte sobe para uma
+// linha sob o $287,000 e o carimbo desce para ≥ 30 px do sublinhado (a folha cresce 56 px, sem invadir as máquinas)
+export const ANUNCIO = { w: 500, h: 566, n287: [20, 170, 432, 78], n77: [20, 324, 392, 78], opiniao: [24, 14, 452, 108], fonte: [20, 266, 430, 16], sub: 442,
+  anel: [12, 324, 412, 126], lucro: [60, 479, 380, 76] };
 export const Anuncio: React.FC<{ t287: number; t77: number; tFonte: number; tOpiniao: number; tAnel?: number; tLucro?: number }> = ({ t287, t77, tFonte, tOpiniao, tAnel = 1e9, tLucro = 1e9 }) => {
   const NOW = useNow(), op = outC(lin(NOW, tOpiniao, tOpiniao + 0.3)), an = outC(lin(NOW, tAnel, tAnel + 0.35)), lu = outC(lin(NOW, tLucro, tLucro + 0.25));
   const num: React.CSSProperties = { left: 20, fontFamily: NUM, fontWeight: 800, fontSize: 94, lineHeight: 1, color: TINTA, letterSpacing: -2.5, whiteSpace: "nowrap" };
@@ -159,17 +162,17 @@ export const Anuncio: React.FC<{ t287: number; t77: number; tFonte: number; tOpi
         <div style={{ position: "absolute", left: 0, right: 0, top: 94, textAlign: "center", fontFamily: SERIFA, fontStyle: "italic", fontSize: 21, color: CINZA }}>Coin laundry · inquire at the counter</div>
         <div style={{ position: "absolute", left: 20, right: 20, top: 128, height: 1.5, background: TINTA }} />
         <Entra t0={t287} style={{ left: 20, top: 140, ...cap(20) }}>Asking price</Entra>
-        <Entra t0={t287} style={{ ...num, top: 170 }}>$287,000</Entra>
+        <Entra t0={t287} style={{ ...num, top: 168 }}>$287,000</Entra>
         {selo(ANUNCIO.opiniao, op, -4, 74, "AN OPINION")}
-        <div style={{ position: "absolute", left: 20, right: 20, top: 292, height: 1.5, background: TINTA }} />
-        <Entra t0={t77} style={{ left: 20, top: 304, ...cap(20) }}>Paid to the owner · a year</Entra>
-        <Entra t0={t77} style={{ ...num, top: 332 }}>$77,000</Entra>
+        <Entra t0={tFonte} dur={0.35} style={{ left: ANUNCIO.fonte[0], top: ANUNCIO.fonte[1], fontFamily: MONO, fontWeight: 500, fontSize: 15, lineHeight: 1, color: "#4c4840", whiteSpace: "nowrap" }}>
+          BizBuySell · median of laundromats sold in 2025</Entra>
+        <div style={{ position: "absolute", left: 20, right: 20, top: 288, height: 1.5, background: TINTA }} />
+        <Entra t0={t77} style={{ left: 20, top: 297, ...cap(20) }}>Paid to the owner · a year</Entra>
+        <Entra t0={t77} style={{ ...num, top: 322 }}>$77,000</Entra>
         {an > 0 ? <svg style={{ position: "absolute", left: 0, top: 0, width: ANUNCIO.w, height: ANUNCIO.h, overflow: "visible" }} viewBox={`0 0 ${ANUNCIO.w} ${ANUNCIO.h}`}>
-          <ellipse cx={222} cy={375} rx={212} ry={50} fill="none" stroke="#a3392a" strokeWidth={6} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - an} transform="rotate(-2 222 373)" /></svg> : null}
-        <Entra t0={tFonte} dur={0.35} style={{ left: 20, right: 20, top: 446, fontFamily: MONO, fontWeight: 500, fontSize: 18, lineHeight: 1.35, color: "#4c4840", whiteSpace: "nowrap" }}>
-          <div style={{ height: 1, background: "rgba(36,34,31,.35)", marginBottom: 6 }} />
-          BizBuySell · median of laundromats<br />sold in 2025</Entra>
-        {selo(ANUNCIO.lucro, lu, 3, 60, "NOT PROFIT")}
+          <path d={`M 16 ${ANUNCIO.sub + 1} C 140 ${ANUNCIO.sub + 4}, 290 ${ANUNCIO.sub - 3}, 420 ${ANUNCIO.sub}`} fill="none" stroke="#a3392a" strokeWidth={7} strokeLinecap="round"
+            pathLength={1} strokeDasharray={1} strokeDashoffset={1 - an} /></svg> : null}
+        {selo(ANUNCIO.lucro, lu, 1.5, 60, "NOT PROFIT")}
       </Folha>
     </div>
   );
