@@ -143,40 +143,48 @@ const cap = (s: number, extra: React.CSSProperties = {}): React.CSSProperties =>
 // o anúncio da loja (500 × 510): «FOR SALE», preço pedido e o que a loja paga ao dono; os números entram quando a voz diz.
 // caixas dos números em px da folha [x, y, w, h] (para a conferência do número-estrela)
 // opiniao = o selo «AN OPINION» (passada 2: frase-virada com tamanho de número), colado por cima do «FOR SALE», girado
-export const ANUNCIO = { w: 500, h: 510, n287: [20, 172, 456, 82], n77: [20, 334, 400, 82], opiniao: [24, 14, 452, 108] };
-export const Anuncio: React.FC<{ t287: number; t77: number; tFonte: number; tOpiniao: number }> = ({ t287, t77, tFonte, tOpiniao }) => {
-  const NOW = useNow(), op = outC(lin(NOW, tOpiniao, tOpiniao + 0.3));
-  const num: React.CSSProperties = { left: 20, fontFamily: NUM, fontWeight: 800, fontSize: 100, lineHeight: 1, color: TINTA, letterSpacing: -2.5, whiteSpace: "nowrap" };
+// passada 3: números a 94 px (o $287,000 ficava a 20 px da borda); cada rótulo entra junto do seu número (nada de molde
+// vazio); anel = o círculo de caneta em volta do $77,000 e lucro = o carimbo «NOT PROFIT», os dois do 1º plano da conta
+export const ANUNCIO = { w: 500, h: 510, n287: [20, 172, 432, 78], n77: [20, 334, 392, 78], opiniao: [24, 14, 452, 108], anel: [7, 322, 430, 106], lucro: [60, 434, 380, 76] };
+export const Anuncio: React.FC<{ t287: number; t77: number; tFonte: number; tOpiniao: number; tAnel?: number; tLucro?: number }> = ({ t287, t77, tFonte, tOpiniao, tAnel = 1e9, tLucro = 1e9 }) => {
+  const NOW = useNow(), op = outC(lin(NOW, tOpiniao, tOpiniao + 0.3)), an = outC(lin(NOW, tAnel, tAnel + 0.35)), lu = outC(lin(NOW, tLucro, tLucro + 0.25));
+  const num: React.CSSProperties = { left: 20, fontFamily: NUM, fontWeight: 800, fontSize: 94, lineHeight: 1, color: TINTA, letterSpacing: -2.5, whiteSpace: "nowrap" };
+  const selo = (c: number[], p: number, rot: number, fs: number, txt: string) => p > 0 ? <div style={{ position: "absolute", left: c[0], top: c[1], width: c[2], height: c[3], opacity: 0.94 * p,
+    transform: `rotate(${rot}deg) scale(${1.3 - 0.3 * p})`, border: "6px solid #a3392a", borderRadius: 10, boxSizing: "border-box", display: "flex", alignItems: "center",
+    justifyContent: "center", fontFamily: NUM, fontWeight: 800, fontSize: fs, letterSpacing: -1, color: "#a3392a", whiteSpace: "nowrap", background: "#f3ecdb", boxShadow: "3px 4px 0 rgba(8,18,13,.25)" }}>{txt}</div> : null;
   return (
     <div style={{ width: ANUNCIO.w, height: ANUNCIO.h, position: "relative" }}>
       <Folha w={ANUNCIO.w} h={ANUNCIO.h}>
         <div style={{ position: "absolute", left: 0, right: 0, top: 30, textAlign: "center", fontFamily: SERIFA, fontWeight: 600, fontSize: 54, letterSpacing: 8, color: TINTA }}>FOR SALE</div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 94, textAlign: "center", fontFamily: SERIFA, fontStyle: "italic", fontSize: 21, color: CINZA }}>Coin laundry · inquire at the counter</div>
         <div style={{ position: "absolute", left: 20, right: 20, top: 128, height: 1.5, background: TINTA }} />
-        <div style={{ position: "absolute", left: 20, top: 140, ...cap(20) }}>Asking price</div>
-        <Entra t0={t287} style={{ ...num, top: 168 }}>$287,000</Entra>
-        {op > 0 ? <div style={{ position: "absolute", left: ANUNCIO.opiniao[0], top: ANUNCIO.opiniao[1], width: ANUNCIO.opiniao[2], height: ANUNCIO.opiniao[3], opacity: 0.94 * op,
-          transform: `rotate(-4deg) scale(${1.3 - 0.3 * op})`, border: "6px solid #a3392a", borderRadius: 10, boxSizing: "border-box", display: "flex", alignItems: "center",
-          justifyContent: "center", fontFamily: NUM, fontWeight: 800, fontSize: 74, letterSpacing: -1, color: "#a3392a", whiteSpace: "nowrap", background: "#f3ecdb", boxShadow: "3px 4px 0 rgba(8,18,13,.25)" }}>AN OPINION</div> : null}
+        <Entra t0={t287} style={{ left: 20, top: 140, ...cap(20) }}>Asking price</Entra>
+        <Entra t0={t287} style={{ ...num, top: 170 }}>$287,000</Entra>
+        {selo(ANUNCIO.opiniao, op, -4, 74, "AN OPINION")}
         <div style={{ position: "absolute", left: 20, right: 20, top: 292, height: 1.5, background: TINTA }} />
-        <div style={{ position: "absolute", left: 20, top: 304, ...cap(20) }}>Paid to the owner · a year</div>
-        <Entra t0={t77} style={{ ...num, top: 330 }}>$77,000</Entra>
+        <Entra t0={t77} style={{ left: 20, top: 304, ...cap(20) }}>Paid to the owner · a year</Entra>
+        <Entra t0={t77} style={{ ...num, top: 332 }}>$77,000</Entra>
+        {an > 0 ? <svg style={{ position: "absolute", left: 0, top: 0, width: ANUNCIO.w, height: ANUNCIO.h, overflow: "visible" }} viewBox={`0 0 ${ANUNCIO.w} ${ANUNCIO.h}`}>
+          <ellipse cx={222} cy={375} rx={212} ry={50} fill="none" stroke="#a3392a" strokeWidth={6} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - an} transform="rotate(-2 222 373)" /></svg> : null}
         <Entra t0={tFonte} dur={0.35} style={{ left: 20, right: 20, top: 446, fontFamily: MONO, fontWeight: 500, fontSize: 18, lineHeight: 1.35, color: "#4c4840", whiteSpace: "nowrap" }}>
           <div style={{ height: 1, background: "rgba(36,34,31,.35)", marginBottom: 6 }} />
           BizBuySell · median of laundromats<br />sold in 2025</Entra>
+        {selo(ANUNCIO.lucro, lu, 3, 60, "NOT PROFIT")}
       </Folha>
     </div>
   );
 };
 
 // o gráfico da parede (900 × 540): anos até o dinheiro voltar, a lavanderia contra a bolsa
-export const GRAF = { w: 900, h: 540, base: 468, u: 13, nA: [96, 286, 330, 104], nB: [470, 88, 400, 104], rot: [100, 246] };
+export const GRAF = { w: 900, h: 540, base: 468, u: 13, nA: [96, 286, 330, 104], nB: [470, 88, 400, 104], rot: [100, 222] };
 export const Grafico: React.FC<{ tA: number; tB: number; tPaga: number }> = ({ tA, tB, tPaga }) => {
   const NOW = useNow(), gA = outC(lin(NOW, tA, tA + 0.3)), gB = outC(lin(NOW, tB, tB + 0.35)), pg = outC(lin(NOW, tPaga, tPaga + 0.3));
   const { base, u } = GRAF;
   const num: React.CSSProperties = { fontFamily: NUM, fontWeight: 800, fontSize: 140, lineHeight: 0.75, color: TINTA, letterSpacing: -3, whiteSpace: "nowrap", display: "flex", alignItems: "baseline" };
+  // passada 3: a folha inteira entra junto da barra do ≈ 4 (antes era um gráfico vazio na parede)
   return (
     <div style={{ width: GRAF.w, height: GRAF.h, position: "relative" }}>
+      <Entra t0={tA} style={{ left: 0, top: 0, width: GRAF.w, height: GRAF.h }}>
       <Folha w={GRAF.w} h={GRAF.h}>
         <div style={{ position: "absolute", left: 40, top: 26, fontFamily: NUM, fontWeight: 600, fontSize: 32, color: CINZA }}>Years until the money comes back</div>
         <div style={{ position: "absolute", left: 40, right: 40, top: base, height: 2, background: TINTA }} />
@@ -193,27 +201,34 @@ export const Grafico: React.FC<{ tA: number; tB: number; tPaga: number }> = ({ t
         {pg > 0 ? <div style={{ position: "absolute", left: GRAF.rot[0], top: GRAF.rot[1], opacity: pg, ...cap(28, { color: "#7a5a1e", letterSpacing: 3 }) }}>what buyers pay</div> : null}
         {pg > 0 ? <div style={{ position: "absolute", left: 120, top: base + 48, width: 170 * pg, height: 4, background: LATAO }} /> : null}
       </Folha>
+      </Entra>
     </div>
   );
 };
 
-// a folha das quatro linhas e o contrato fechado ao lado (700 × 530): folha em x 0–440, contrato em x 490–680.
-// portal = caixa [x, y, w, h] na folha, acima da 1ª régua, onde a câmera mergulha na conta da 1ª linha
-export const LINHAS = { w: 700, h: 530, regua: [175, 280, 385, 490], portal: [120, 66, 190, 107], num: [34, 104, 60, 395] };
+// a folha das quatro linhas e o contrato fechado ao lado (780 × 530): folha em x 0–520, contrato em x 570–760.
+// portal = caixa [x, y, w, h] na folha, na ponta direita da 1ª linha, onde a câmera mergulha na conta da 1ª linha.
+// passada 3: cada linha tem nome (2 a 4 palavras, do roteiro: One, Two, Three e a linha do contrato) e a folha entra
+// inteira com os números (antes eram quatro linhas vazias)
+export const LINHAS = { w: 780, h: 530, regua: [175, 280, 385, 490], portal: [318, 72, 180, 101], num: [34, 104, 450, 395],
+  nomes: ["the $77,000", "quarters, no receipts", "the lender's number", "one line in the lease"] };
 export const LinhasLease: React.FC<{ tN: number; tLinha: number; portal?: React.ReactNode }> = ({ tN, tLinha, portal }) => {
   const NOW = useNow(), q = outC(lin(NOW, tLinha, tLinha + 0.45));
   return (
     <div style={{ width: LINHAS.w, height: LINHAS.h, position: "relative" }}>
-      <Folha w={440} h={LINHAS.h}>
+      <Entra t0={tN} style={{ left: 0, top: 0, width: 520, height: LINHAS.h }}>
+      <Folha w={520} h={LINHAS.h}>
         {LINHAS.regua.map((y, i) => (
           <React.Fragment key={i}>
-            <div style={{ position: "absolute", left: 104, width: 306, top: y, height: i === 3 && q > 0 ? 3 : 1.5, background: i === 3 && q > 0 ? LATAO : "rgba(36,34,31,.55)" }} />
+            <div style={{ position: "absolute", left: 104, width: 386, top: y, height: i === 3 && q > 0 ? 3 : 1.5, background: i === 3 && q > 0 ? LATAO : "rgba(36,34,31,.55)" }} />
             <Entra t0={tN + 0.1 * i} style={{ left: 34, top: y - 58, fontFamily: NUM, fontWeight: 800, fontSize: 76, lineHeight: 0.75, color: TINTA }}>{i + 1}</Entra>
+            <Entra t0={tN + 0.1 * i} style={{ left: 104, top: y - 44, fontFamily: NUM, fontWeight: 600, fontSize: 34, lineHeight: 1, color: i === 3 && q > 0 ? "#7a5a1e" : TINTA, whiteSpace: "nowrap" }}>{LINHAS.nomes[i]}</Entra>
           </React.Fragment>
         ))}
         {portal ? <div style={{ position: "absolute", left: LINHAS.portal[0], top: LINHAS.portal[1], width: LINHAS.portal[2], height: LINHAS.portal[3] }}>{portal}</div> : null}
       </Folha>
-      <div style={{ position: "absolute", left: 490, top: 150, width: 190, height: 290 }}>
+      </Entra>
+      <div style={{ position: "absolute", left: 570, top: 150, width: 190, height: 290 }}>
         <Folha w={190} h={290} cor={PAPEL_D} pino={false}>
           <div style={{ position: "absolute", left: 0, right: 0, top: 46, textAlign: "center", fontFamily: SERIFA, fontWeight: 600, fontSize: 17, letterSpacing: 3, color: TINTA, lineHeight: 1.3 }}>COMMERCIAL<br />LEASE</div>
           <div style={{ position: "absolute", left: 30, right: 30, top: 104, height: 1.2, background: TINTA }} />
@@ -224,8 +239,8 @@ export const LinhasLease: React.FC<{ tN: number; tLinha: number; portal?: React.
       </div>
       {q > 0 ? (
         <svg style={{ position: "absolute", left: 0, top: 0, width: LINHAS.w, height: LINHAS.h, overflow: "visible" }} viewBox={`0 0 ${LINHAS.w} ${LINHAS.h}`}>
-          <path d="M410 491 C452 491 458 422 490 412" fill="none" stroke={LATAO} strokeWidth={3} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - q} />
-          <circle cx={490} cy={412} r={5 * q} fill={LATAO} />
+          <path d="M490 491 C532 491 538 422 570 412" fill="none" stroke={LATAO} strokeWidth={3} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - q} />
+          <circle cx={570} cy={412} r={5 * q} fill={LATAO} />
         </svg>
       ) : null}
     </div>

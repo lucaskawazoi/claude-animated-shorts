@@ -1,17 +1,17 @@
-// Amostra «estilo Ricks» do «The Economics Of» (passada 2, 12/12/2026, 63,53 s, 1920×1080, 30 qps), abertura da lavanderia.
-// Pedido: videos/economics-of-lavanderia/pedidos/amostra-estilo-proprio-passada2.md (worktree the-economics-of-camadas);
-// crítica que reprovou a v1: ~/.local/share/my-hub/economics-camadas/proprio/CRITICA-AMOSTRA.md.
-// O dono escolheu o R (o traço do filme das tulipas, recortes em public/economics/proprio-r/). O que muda da v1:
-//   · voz amostra-v3 (as mesmas gravações com três respiros a mais): todos os tempos saem do bloco <palavras>
-//   · ninguém fica só com cartão: o narrador não tem corpo, então o Dan e/ou o Gene estão em quadro reagindo; a conta da
-//     1ª linha virou um pôster na parede ao lado do Dan em plano médio (a sala atrás na escala dele)
-//   · os bonecos atuam: 4 ou 5 rostos por personagem trocados na palavra, boca que abre e fecha em quem fala (por código,
-//     na posição da boca de cada recorte: Boneco)
-//   · congelado durante a montagem inteira de cada cartão: a janela de um cartão vai da entrada do 1º elemento até 0,8 s
-//     depois do último (1,5 s nas frases-virada); câmera, pose e boca paradas; nenhuma troca até 0,5 s antes da janela
-//   · as três frases-virada («AN OPINION», «profit + the owner's paycheck», «Dan's money + Dan's time») têm o tamanho dos
-//     números; a cena do Gene começa num corte seco na primeira palavra dele
-//   · a legenda nunca some (index-proprio): os números é que ficam longe dela
+// Amostra «estilo Ricks» do «The Economics Of» (passada 3, 12/12/2026, 63,53 s, 1920×1080, 30 qps), abertura da lavanderia.
+// Pedido: videos/economics-of-lavanderia/pedidos/amostra-estilo-proprio-passada3.md (no my-hub);
+// crítica que reprovou a v2: ~/.local/share/my-hub/economics-camadas/proprio/CRITICA-AMOSTRA-V2.md.
+// O dono escolheu o R (o traço do filme das tulipas, recortes em public/economics/proprio-r/). O que muda da v2:
+//   · a conta (34,6–60,0 s) deixou de ser um pôster: são oito planos curtos no mundo da loja (a placa, o Gene no balcão,
+//     o Dan com a carta do banco, a máquina quebrada, o Dan decidindo, a folha da subtração de perto e mais perto, o Dan
+//     de perto), cada um com um cartão pequeno de 1 a 3 elementos e gente atuando; câmera e pose mudam no corte
+//   · dentro de um plano, da entrada do 1º elemento até 0,8 s depois do último (1,5 s na frase-virada), câmera e pose
+//     paradas; só a boca de quem fala mexe (abre(), mudança da coordenadora depois da passada 2)
+//   · a câmera pousa ≥ 0,5 s antes de cada entrada (20+, AN OPINION, what buyers pay, a lista); nenhum soco na conta
+//   · vida barata fora das janelas: piscar por código (pálpebra, como a boca) e respiração visível com os pés no chão;
+//     mão no queixo só em «The stock market»; a gota de suor por código, 1,4 s, só em «time»
+//   · um relógio só, sempre no mesmo pulso: as poses «papel» e «caneta» perderam o do outro pulso (…-r4)
+//   · nenhum molde vazio: o gráfico e a lista entram com o 1º dado; cada linha da lista tem nome
 // O S (boneco-palito) ficou para trás de propósito: compila e usa a pose mais próxima, sem atenção.
 import React from "react";
 import { Img, staticFile } from "remotion";
@@ -77,11 +77,14 @@ export const T = {
   MONEY: fw("Dan's", 2), AND_T: pw("and", 58), SIX: fw("Six"),
 };
 const ENTRA = 0.22, SEGURA = 0.8, VIRADA = 1.5;   // entrada de um número · pouso depois do último elemento · frase-virada parada
-export const T1 = 1.95;                           // fachada → loja (fim do mergulho pela vitrine)
+export const T1 = 1.75;                           // fachada → loja (fim do mergulho pela vitrine; o $287,000 entra 0,5 s depois)
 export const T2 = T.ONE;                          // loja → conta: o mergulho na 1ª linha termina em «One.» (≥ 0,9 s)
 export const T3 = T.SIX - 0.01;                   // conta → Gene: corte seco na primeira palavra dele
-const RE = [55.75, 56.15];                        // a conta se arruma («has to pay for two things»): sai o banco, o 33 sobe
-const SAI_A = [45.2, 45.45];                      // a frase «profit + the owner's paycheck» sai antes do 10% entrar
+// os cortes da conta: A placa · B1 Gene e o salário · B1b a carta do banco · B2 a máquina · C o Dan decide · D1 a folha ·
+// D2 a folha de perto · E o Dan de perto. Cada corte cai ≥ 0,5 s antes da 1ª entrada do plano (ou o cartão já abre com o dado)
+const C = { A: T2, B1: 37.54, B1b: 42.4, B2: pw("And", 43.9), C: fw("put"), D1: 47.98, D2: 51.6, E: 55.03 };
+export const CORTES = [T1, C.A, C.B1, C.B1b, C.B2, C.C, C.D1, C.D2, C.E, T3];
+const T_MAQ = fw("machines"), T_DOIS = pw("two", 55), T_TIME = pw("time.", 58), T_EARN2 = pw("earnings", 38), T_NUMBER = fw("number.");
 
 // ---------- geometria ----------
 // Coordenadas «Z0»: posição na tela (relativa ao centro) com a câmera em [0, 0, 0]. Numa camada de profundidade d o mundo é
@@ -134,53 +137,74 @@ export const POS = {
 };
 const PORT = { x: POS.linhas.x - LINHAS.w / 2 + LINHAS.portal[0] + LINHAS.portal[2] / 2, y: POS.linhas.y - LINHAS.h / 2 + LINHAS.portal[1] + LINHAS.portal[3] / 2, hp: LINHAS.portal[3] };
 const PORT_W = mundo(PORT.x, PORT.y, D_PAPEL);
-const Z_SOME = zZ(4.6);
 
 // enquadramentos (alvo Z0 ≈ mundo em d = 10, ampliação). Quem fala tem o quadro quando não há cartão montando; enquanto um
 // cartão monta, a câmera fica pousada num quadro com o cartão inteiro e alguém ao lado
 const QUADRO = {
   anuncio: [[-1862, -100], 1.45] as [V2, number],  // o anúncio à esquerda, o Gene atrás do balcão à direita
-  opiniao: [[-1945, -110], 1.7] as [V2, number],  // mais perto: o carimbo «AN OPINION» com o tamanho de um número, o Gene ao lado
+  opiniao: [[-1990, -140], 1.6] as [V2, number],  // mais perto: o carimbo «AN OPINION» com o tamanho de um número, o Gene ao lado (longe do selo)
   loja: [[-1690, -100], 1.15] as [V2, number],     // aberto: anúncio, janela, Gene, balcão e o Dan na ponta
   danGraf: [[-445, -35], 1.35] as [V2, number],    // Dan inteiro e o gráfico inteiro
-  danPerto: [[-760, 40], 1.9] as [V2, number],     // plano médio do Dan, o ≈ 4 inteiro ao lado
+  danGraf2: [[-430, -40], 1.4] as [V2, number],    // um passo mais perto entre o ≈ 4 e o 20+ (pousa 0,5 s antes do 20+)
   negocia: [[-1290, 50], 1.75] as [V2, number],    // os dois: o Dan na ponta do balcão, o Gene atrás dele
   gene: [[-1545, -42], 2.3] as [V2, number],
-  linhas: [[826, -60], 1.71] as [V2, number],      // a folha das quatro linhas e o contrato inteiros, o Dan (B) ao lado; o gráfico fora
-  geneFim: [[-1545, -95], 2.7] as [V2, number],    // «Six days a week. Nineteen years.»: rosto novo, a câmera chegando perto
+  linhas: [[860, -60], 1.71] as [V2, number],      // a folha das quatro linhas e o contrato inteiros, o Dan (B) ao lado; o gráfico fora
+  linhasL4: [[810, -40], 1.85] as [V2, number],     // «The last one is a single line in the lease»: um passo para a linha 4 e o contrato
+  danB: [[1270, 0], 2.1] as [V2, number],          // «the best deal of Dan's life, or a debt»: o Dan e o contrato; dali o mergulho
+  geneFim: [[-1545, -25], 2.7] as [V2, number],    // «Six days a week. Nineteen years.»: rosto novo, a câmera chegando perto
 };
 const Kq = (t: number, q: [V2, number], e: Key[5] = "io", dz = 1): Key => K(t, q[0], zZ(q[1] * dz), e);
 
 const camINT1: Key[] = [
   // a-1 (Max): o anúncio com o Gene ao lado (287 mil, a fonte); recua até a loja inteira e volta ao anúncio para os 77 mil
   Kq(T1, QUADRO.anuncio, "l"), Kq(5.6, QUADRO.anuncio, "l"), Kq(7.0, QUADRO.loja), Kq(7.6, QUADRO.loja, "l"),
-  Kq(8.95, QUADRO.anuncio), Kq(10.2, QUADRO.anuncio, "l"),
-  // a-2 (Dan): pousa nele com o gráfico (≈ 4); entre os números, plano médio; o 20+; na pergunta, os dois juntos
-  Kq(11.2, QUADRO.danGraf), Kq(13.25, QUADRO.danGraf, "l"), Kq(13.75, QUADRO.danPerto), Kq(14.0, QUADRO.danPerto, "l"),
-  Kq(14.5, QUADRO.danGraf), Kq(15.72, QUADRO.danGraf, "l"),
+  Kq(8.6, QUADRO.anuncio), Kq(10.2, QUADRO.anuncio, "l"),
+  // a-2 (Dan): pousa nele com o gráfico (o ≈ 4 entra 0,85 s depois); entre os números, um passo mais perto que pousa 0,5 s
+  // antes do 20+ (passada 2: entrava no Dan e voltava colado no 20+); na pergunta, os dois juntos
+  Kq(11.2, QUADRO.danGraf), Kq(13.25, QUADRO.danGraf, "l"), Kq(14.0, QUADRO.danGraf2), Kq(15.72, QUADRO.danGraf2, "l"),
   // a-3 (Gene): «Nothing's wrong with it» nos dois; «I'm retiring» nele; no respiro, de volta aos dois (o meio sorriso do Dan)
   Kq(16.1, QUADRO.negocia), Kq(17.35, QUADRO.negocia, "l"), Kq(17.75, QUADRO.gene, "o"), Kq(18.6, QUADRO.gene, "l"),
-  Kq(19.05, QUADRO.negocia, "o"), Kq(19.45, QUADRO.negocia, "l"),
+  Kq(18.95, QUADRO.negocia, "o"), Kq(19.2, QUADRO.negocia, "l"),
   // a-4 (Max): o carimbo «AN OPINION» com o Gene olhando de lado; o gráfico com o Dan («what buyers pay»); as quatro linhas
-  // com o Dan (B) ao lado, até o mergulho na 1ª linha
-  Kq(20.4, QUADRO.opiniao), Kq(22.32, QUADRO.opiniao, "l"),
-  Kq(23.35, QUADRO.danGraf), Kq(24.55, QUADRO.danGraf, "l"),
-  Kq(25.85, QUADRO.linhas), Kq(T.HOME_FIM, QUADRO.linhas, "l"),
-  ...mergulho(T.HOME_FIM, T2, QUADRO.linhas[0], zZ(QUADRO.linhas[1]), PORT_W, D_PAPEL, PORT.hp).slice(1),
+  // com nome; um passo para a linha 4 e o contrato; o Dan e o contrato; dali o mergulho na 1ª linha. Cada pouso ≥ 0,5 s
+  // antes da entrada seguinte
+  Kq(19.95, QUADRO.opiniao), Kq(22.3, QUADRO.opiniao, "l"),
+  Kq(22.9, QUADRO.danGraf), Kq(24.55, QUADRO.danGraf, "l"),
+  Kq(25.4, QUADRO.linhas), Kq(27.25, QUADRO.linhas, "l"), Kq(28.3, QUADRO.linhasL4), Kq(30.15, QUADRO.linhasL4, "l"),
+  Kq(31.2, QUADRO.danB), Kq(T.HOME_FIM, QUADRO.danB, "l"),
+  ...mergulho(T.HOME_FIM, T2, QUADRO.danB[0], zZ(QUADRO.danB[1]), PORT_W, D_PAPEL, PORT.hp).slice(1),
 ];
-const SOME1 = quando(camINT1, Z_SOME, T.HOME_FIM);
+const SOME1 = (() => {
+  for (let t = T.HOME_FIM; t < T2; t += 1 / 120) {
+    const [x, y] = naTela(camINT1, t, D_PAPEL, POS.linhas.x - POS.linhas.w / 2, POS.linhas.y - POS.linhas.h / 2), s = escala(camINT1, t, D_PAPEL);
+    if (x < -40 && y < -40 && x + 520 * s > 1960 && y + LINHAS.h * s > 1120) return t;
+  }
+  return T2;
+})();
 const camINT2: Key[] = [Kq(T3, QUADRO.geneFim, "l"), Kq(FIM, QUADRO.geneFim, "o", 1.2)];
 
 // ---------- as janelas dos cartões (preenchidas pela montagem do elenco r; a boca e a respiração leem daqui) ----------
 let JAN: [number, number][] = [];
 const naJanela = (t: number) => JAN.some(([a, b]) => t >= a && t <= b);
-// respiração: 0,45 % de altura, só fora das janelas (some 0,3 s antes de cada uma e volta 0,3 s depois)
+// respiração: 0,9 % de altura (passada 3: visível), pés no chão, só fora das janelas (some 0,3 s antes e volta 0,3 s depois)
 const calmo = (t: number) => { let k = 1; for (const [a, b] of JAN) k = Math.min(k, clamp(Math.max((a - 0.3 - t) / 0.3, (t - b - 0.3) / 0.3))); return k; };
-const respira = (t: number, ph: number) => 1 + 0.0045 * Math.sin((t / 3.4) * 2 * Math.PI + ph) * calmo(t);
+const respira = (t: number, ph: number) => 1 + 0.009 * Math.sin((t / 3.4) * 2 * Math.PI + ph) * calmo(t);
+// piscar: pálpebra por código a cada 2,3–3,9 s (Dan) / 2,8–4,6 s (Gene), 4 quadros, nunca dentro de uma janela de cartão
+const PISCADAS: Record<string, number[]> = {};
+for (const [q, s0, per] of [["dan", 0.7, 3.1], ["gene", 1.9, 3.7]] as [string, number, number][]) {
+  const v: number[] = []; let t = s0, i = 0;
+  while (t < 70) { v.push(t); i++; t += per * (0.75 + 0.5 * ((((Math.sin(i * 12.9898 + s0 * 7.1) * 43758.5453) % 1) + 1) % 1)); }
+  PISCADAS[q] = v;
+}
+export const pisca = (quem: string, t: number) => {
+  if (naJanela(t)) return 0;
+  for (const b of PISCADAS[quem.toLowerCase()] ?? []) if (t >= b && t < b + 0.14) { const u = (t - b) / 0.14; return u < 0.25 || u >= 0.75 ? 0.55 : 1; }
+  return 0;
+};
 // boca de quem fala: abre e fecha em sílabas de ≈ 0,17 s dentro de cada palavra. Vale também dentro da janela de um
 // cartão: quem diz o número segue falando (só a boca; pose, corpo e câmera continuam congelados). Boca fechada com a
 // voz dele tocando parecia dublagem que parou (passada 2, 12/12).
-const abre = (quem: string, t: number) => {
+export const abre = (quem: string, t: number) => {
   const Q = quem.toUpperCase();
   for (const w of WS) if (w.quem === Q && t >= w.start && t < w.end) {
     const d = w.end - w.start, n = Math.max(1, Math.round(d / 0.17)), u = ((t - w.start) / d) * n;
@@ -191,12 +215,22 @@ const abre = (quem: string, t: number) => {
 const Sombra: React.FC = () => <div style={{ width: 240, height: 26, borderRadius: "50%", background: "radial-gradient(ellipse at 50% 50%, rgba(14,18,16,.5) 0%, rgba(14,18,16,.25) 55%, rgba(14,18,16,0) 75%)" }} />;
 const sombra = (p: { x: number; pe: number; d: number }, extra: Partial<LayerA> = {}) => html(<Sombra />, p.x, p.pe - 2, 240, 26, p.d + 0.002, extra);
 // tambores girando devagar nas portas das máquinas da parede (duas em cada três ligadas)
-const UW = 95, NMAQ = 39;
+const UW = 95, NMAQ = 39, QUEBRADA = 35;
+export const X_QUEBRADA = (QUEBRADA * UW + 42.5) * KP - (3700 * KP) / 2;
 const Tambores: React.FC = () => {
-  const NOW = useNow();
+  const NOW = useNow(), qx = (QUEBRADA * UW + 42.5) * KP, qy = 683.2 * KP, r = 31;
   return (
     <div style={{ width: 3700 * KP, height: 1400, position: "relative" }}>
-      {Array.from({ length: NMAQ }, (_, i) => i).filter((i) => i % 3 !== 1).map((i) => {
+      {/* passada 3, «before the machines wear out»: a máquina quebrada, porta aberta e tambor vazio, a plaquinha no painel */}
+      <div style={{ position: "absolute", left: qx - r, top: qy - r, width: 2 * r, height: 2 * r, borderRadius: "50%", background: "#141a17" }} />
+      <div style={{ position: "absolute", left: qx + r * 0.55, top: qy - r * 1.05, width: r * 0.95, height: r * 2.1, borderRadius: "50%", background: "#9aa3a5",
+        border: "3px solid #2b2f2d", boxSizing: "border-box" }}>
+        <div style={{ position: "absolute", left: "22%", right: "22%", top: "12%", bottom: "12%", borderRadius: "50%", background: "#3b4743" }} />
+      </div>
+      <div style={{ position: "absolute", left: qx - 50, top: qy - 108, width: 100, height: 48, background: "#f3ecdb", border: "2px solid #2b1912", boxSizing: "border-box",
+        transform: "rotate(-4deg)", fontFamily: NUM, fontWeight: 800, fontSize: 15, lineHeight: 1.05, color: "#a3392a", textAlign: "center", paddingTop: 5, letterSpacing: 0.5 }}>OUT OF<br />ORDER</div>
+      <div style={{ position: "absolute", left: qx - 8, top: qy - 116, width: 16, height: 9, background: "rgba(214,200,160,.85)" }} />
+      {Array.from({ length: NMAQ }, (_, i) => i).filter((i) => i % 3 !== 1 && i !== QUEBRADA).map((i) => {
         const cx = (i * UW + 42.5) * KP, cy = 683.2 * KP, r = 31, a = NOW * (70 + (i % 4) * 12) + i * 47;
         return (
           <div key={i} style={{ position: "absolute", left: cx - r, top: cy - r, width: 2 * r, height: 2 * r, borderRadius: "50%", overflow: "hidden", background: "#26302c" }}>
@@ -218,44 +252,47 @@ const Luz: React.FC<{ w: number; h: number; focos: [number, number, number, numb
 );
 const luzINT = (extra: Partial<LayerA>) => {
   const W = 3700 * KP, Hh = 1400, f = (x: number, y: number, rx: number, ry: number): [number, number, number, number] => [x + W / 2, y + Hh / 2, rx, ry];
-  return html(<Luz w={W} h={Hh} focos={[f(-1545, -60, 330, 520), f(-1000, 40, 300, 560), f(-2235, -150, 380, 480), f(-250, -150, 560, 460), f(680, -135, 460, 460), f(1250, 40, 300, 560)]} />, 0, 0, W, Hh, 9.995, extra);
+  return html(<Luz w={W} h={Hh} focos={[f(-1545, -60, 330, 520), f(-1000, 40, 300, 560), f(-2235, -150, 380, 480), f(-250, -150, 560, 460), f(680, -135, 460, 460), f(1250, 40, 300, 560),
+    f(1750, 20, 420, 520), f(2150, 120, 360, 500)]} />, 0, 0, W, Hh, 9.995, extra);
 };
 
 // ---------- o elenco: R (recortes no traço das tulipas) ou S (boneco-palito por código, sem atenção nesta passada) ----------
 export type Elenco = "r" | "s";
 type Pessoa = { x: number; pe: number; h: number; d: number };
 // um passo da trilha: [instante da troca, rosto/pose, onde está (A/B), espelhado (olha para a esquerda)]
-type Passo = [number, string, ("A" | "B")?, boolean?];
+// 5º campo (passada 3): a gota de suor [de, até], desenhada por código na têmpora
+type Passo = [number, string, ("A" | "B")?, boolean?, [number, number]?];
 // R: cada rosto/pose é um recorte [arquivo, aspecto l/a, eixo do corpo (x do centro da cabeça)] e, em quem fala, a boca
 // fechada [x, y, largura] em fração da imagem (boca.py): a boca aberta é desenhada por cima, presa à imagem
-type RImg = { f: string; asp: number; cx: number; boca?: [number, number, number] };
+// olhos = [x, y, w, h] de cada olho (pupila com o traço da pálpebra, olhos.py), para a pálpebra por código
+type RImg = { f: string; asp: number; cx: number; boca?: [number, number, number]; olhos?: [number, number, number, number][] };
 const R: Record<string, RImg> = {
-  "dan-pasta": { f: "dan-pasta-r2", asp: 0.3457, cx: 0.479 },                              // desconfiado, a pasta debaixo do braço
-  "dan-papel": { f: "dan-papel-r2", asp: 0.3487, cx: 0.478 },                              // fazendo conta, olhando a folha
-  "dan-bracos": { f: "dan-bracos-r2", asp: 0.3236, cx: 0.467, boca: [0.6964, 0.2228, 0.0971] }, // desconfiado, braços cruzados
-  "dan-caneta": { f: "dan-caneta-r2", asp: 0.5861, cx: 0.317, boca: [0.4517, 0.2245, 0.0433] }, // aponta o número com a caneta
-  "dan-queixo": { f: "dan-queixo-r2", asp: 0.3451, cx: 0.451, boca: [0.6872, 0.2162, 0.0858] }, // mão no queixo, fazendo conta
-  "dan-sobrancelha": { f: "dan-sobrancelha-r3", asp: 0.3444, cx: 0.47, boca: [0.6753, 0.2059, 0.0817] }, // sobrancelha levantada
-  "dan-sorriso": { f: "dan-sorriso-r3", asp: 0.3236, cx: 0.468, boca: [0.6851, 0.2206, 0.1151] },   // meio sorriso de canto
-  "dan-suor": { f: "dan-suor-r3", asp: 0.3251, cx: 0.467 },                                // apertado: a gota de suor, puxa o colarinho
-  "gene-balcao": { f: "gene-balcao-r2", asp: 0.4234, cx: 0.446 },                          // cansado, mãos no balcão
-  "gene-chaves": { f: "gene-chaves-r2", asp: 0.3853, cx: 0.429 },                          // cansado, as chaves na mão
-  "gene-oculos": { f: "gene-oculos-r2", asp: 0.3732, cx: 0.438, boca: [0.5942, 0.2301, 0.0816] }, // tira os óculos
-  "gene-seco": { f: "gene-seco-r3", asp: 0.4237, cx: 0.446, boca: [0.583, 0.2148, 0.0682] },  // seco, ofendido
-  "gene-lado": { f: "gene-lado-r3", asp: 0.4234, cx: 0.446 },                              // olhando de lado (para o anúncio)
-  "gene-orgulho": { f: "gene-orgulho-r3", asp: 0.3839, cx: 0.43, boca: [0.5829, 0.226, 0.0829] }, // orgulho cansado
+  "dan-pasta": { f: "dan-pasta-r2", asp: 0.3457, cx: 0.479, olhos: [[0.4936, 0.1602, 0.0966, 0.0274], [0.7103, 0.1499, 0.0751, 0.0267]] },       // desconfiado, a pasta
+  "dan-papel": { f: "dan-papel-r4", asp: 0.3487, cx: 0.478, olhos: [[0.4504, 0.1988, 0.0971, 0.0288], [0.6818, 0.1996, 0.0785, 0.0281]] },       // lendo o papel (a carta do banco)
+  "dan-bracos": { f: "dan-bracos-r2", asp: 0.3236, cx: 0.467, boca: [0.6964, 0.2228, 0.0971], olhos: [[0.5079, 0.1695, 0.1106, 0.0292], [0.7494, 0.1622, 0.0767, 0.0278]] },
+  "dan-caneta": { f: "dan-caneta-r4", asp: 0.5861, cx: 0.317, boca: [0.4517, 0.2245, 0.0433], olhos: [[0.3448, 0.173, 0.0611, 0.0291], [0.4771, 0.1596, 0.0407, 0.0291]] },
+  "dan-queixo": { f: "dan-queixo-r2", asp: 0.3451, cx: 0.451, boca: [0.6872, 0.2162, 0.0858], olhos: [[0.52, 0.158, 0.068, 0.034], [0.7134, 0.1365, 0.0816, 0.0339]] },
+  "dan-sobrancelha": { f: "dan-sobrancelha-r3", asp: 0.3444, cx: 0.47, boca: [0.6753, 0.2059, 0.0817], olhos: [[0.5161, 0.1593, 0.0624, 0.0267], [0.6946, 0.1385, 0.0731, 0.0326]] },
+  "dan-sorriso": { f: "dan-sorriso-r3", asp: 0.3236, cx: 0.468, boca: [0.6851, 0.2206, 0.1151], olhos: [[0.4921, 0.1709, 0.1219, 0.0278], [0.7427, 0.1607, 0.0835, 0.0285]] },
+  "gene-balcao": { f: "gene-balcao-r2", asp: 0.4234, cx: 0.446, olhos: [[0.4213, 0.1577, 0.0892, 0.0289], [0.6364, 0.1503, 0.0629, 0.0281]] },     // cansado, mãos no balcão
+  "gene-chaves": { f: "gene-chaves-r2", asp: 0.3853, cx: 0.429, olhos: [[0.4335, 0.1804, 0.0694, 0.0297], [0.659, 0.1745, 0.052, 0.0297]] },      // as chaves na mão
+  "gene-oculos": { f: "gene-oculos-r2", asp: 0.3732, cx: 0.438, boca: [0.5942, 0.2301, 0.0816], olhos: [[0.4117, 0.171, 0.0913, 0.0275], [0.6621, 0.163, 0.0621, 0.0268]] },
+  "gene-seco": { f: "gene-seco-r3", asp: 0.4237, cx: 0.446, boca: [0.583, 0.2148, 0.0682], olhos: [[0.4178, 0.1504, 0.0892, 0.0289], [0.6381, 0.143, 0.0559, 0.0281]] },
+  "gene-lado": { f: "gene-lado-r3", asp: 0.4234, cx: 0.446, olhos: [[0.39, 0.1645, 0.075, 0.026], [0.595, 0.158, 0.07, 0.026]] },                 // olhando de lado
+  "gene-orgulho": { f: "gene-orgulho-r3", asp: 0.3839, cx: 0.43, boca: [0.5829, 0.226, 0.0829], olhos: [[0.4046, 0.1575, 0.0944, 0.0251], [0.6416, 0.1516, 0.0732, 0.0237]] },
 };
+const PELE: Record<string, string> = { dan: "#fdede0", gene: "#fde9d8" };
 const S_POSE: Record<string, string> = { "dan-caneta": "dan-pasta", "dan-queixo": "dan-papel", "dan-sobrancelha": "dan-pasta", "dan-sorriso": "dan-bracos",
-  "dan-suor": "dan-bracos", "gene-seco": "gene-balcao", "gene-lado": "gene-balcao", "gene-orgulho": "gene-chaves" };
+  "gene-seco": "gene-balcao", "gene-lado": "gene-balcao", "gene-orgulho": "gene-chaves" };
 const sPose = (n: string) => (POSES_P[n] ? n : S_POSE[n] ?? n);
 // geometria: pés em Z0, altura em px Z0 (250 px por metro junto da parede). Gene atrás do balcão com as mãos no tampo (no R
-// as mãos apoiadas ficam a ≈ 55 % da altura da imagem). DAN_C = o Dan em plano médio ao lado do pôster da conta
-type Geo = { DAN_A: Pessoa; DAN_B: Pessoa; GENE: Pessoa; DAN_C: Pessoa; FAC: Pessoa };
+// as mãos apoiadas ficam a ≈ 55 % da altura da imagem)
+type Geo = { DAN_A: Pessoa; DAN_B: Pessoa; GENE: Pessoa; FAC: Pessoa };
 const GEO: Record<Elenco, Geo> = {
   r: { DAN_A: { x: -1000, pe: 352, h: 457, d: 9.9 }, DAN_B: { x: 1250, pe: 352, h: 457, d: 9.9 }, GENE: { x: -1545, pe: TAMPO + 0.45 * 440, h: 440, d: 9.85 },
-       DAN_C: { x: -792, pe: 629, h: 1130, d: 9.6 }, FAC: { x: 400, pe: 196, h: 250, d: 9.995 } },
+       FAC: { x: -390, pe: 196, h: 250, d: 9.995 } },
   s: { DAN_A: { x: -1000, pe: 352, h: 480, d: 9.9 }, DAN_B: { x: 1250, pe: 352, h: 480, d: 9.9 }, GENE: { x: -1545, pe: TAMPO + 0.486 * 455, h: 455, d: 9.85 },
-       DAN_C: { x: -792, pe: 629, h: 1180, d: 9.6 }, FAC: { x: 400, pe: 196, h: 265, d: 9.995 } },
+       FAC: { x: -390, pe: 196, h: 265, d: 9.995 } },
 };
 const passoEm = (tr: Passo[], t: number) => { let s = tr[0]; for (const p of tr) if (t >= p[0]) s = p; return s; };
 const junta = (a: Partial<LayerA>, b: Partial<LayerA>): Partial<LayerA> => ({ ...a, ...b,
@@ -266,8 +303,8 @@ const caixaR = (pose: string, p: Pessoa, vira: boolean) => {
   return { cx: p.x + (0.5 - eixo) * w, w, r };
 };
 // o recorte com a boca de quem fala por cima (mesma camada: a boca não treme em relação ao rosto)
-const Boneco: React.FC<{ r: RImg; w: number; h: number; quem: string }> = ({ r, w, h, quem }) => {
-  const NOW = useNow(), a = r.boca ? abre(quem, NOW) : 0, lw = 0.0058 * h;
+const Boneco: React.FC<{ r: RImg; w: number; h: number; quem: string; suor?: [number, number] }> = ({ r, w, h, quem, suor }) => {
+  const NOW = useNow(), a = r.boca ? abre(quem, NOW) : 0, lw = 0.0058 * h, pi = r.olhos ? pisca(quem, NOW) : 0;
   let boca: React.ReactNode = null;
   if (r.boca && a > 0.08) {
     const bw = r.boca[2] * w * 1.1, bh = Math.max(lw * 2.2, a * r.boca[2] * w * 0.62);
@@ -278,10 +315,30 @@ const Boneco: React.FC<{ r: RImg; w: number; h: number; quem: string }> = ({ r, 
       </div>
     );
   }
+  // pálpebra: desce da sobrancelha até cobrir o olho (meio quadro, dois inteiros, meio), com o traço do olho fechado embaixo
+  const palpebras = pi > 0 && r.olhos ? r.olhos.map(([x, y, ow, oh], i) => {
+    const L = (x - ow * 0.2) * w, T = (y - oh * 0.15) * h, W = ow * 1.4 * w, H = oh * 1.4 * h * pi;
+    return <div key={i} style={{ position: "absolute", left: L, top: T, width: W, height: H, background: PELE[quem.toLowerCase()] ?? "#fdece0",
+      borderBottom: `${lw}px solid #2b1912`, borderRadius: `0 0 ${W / 2}px ${W / 2}px / 0 0 ${H * 0.5}px ${H * 0.5}px`, boxSizing: "border-box" }} />;
+  }) : null;
+  // gota de suor na têmpora do lado de perto: aparece, escorre 2 % da altura e some nos últimos 0,15 s
+  let gota: React.ReactNode = null;
+  if (suor && r.olhos && NOW >= suor[0] && NOW < suor[1]) {
+    const u = (NOW - suor[0]) / (suor[1] - suor[0]), o = r.olhos[0], gw = 0.07 * w, pop = outC(lin(NOW, suor[0], suor[0] + 0.1)), some = 1 - lin(NOW, suor[1] - 0.15, suor[1]);
+    gota = (
+      <svg viewBox="0 0 20 28" style={{ position: "absolute", left: (o[0] - 0.1) * w, top: (o[1] - 0.06) * h + u * 0.02 * h, width: gw, height: gw * 1.4, opacity: some,
+        transform: `scale(${pop})`, overflow: "visible" }}>
+        <path d="M10 1 C10 1 19 13 19 18.5 A9 9 0 0 1 1 18.5 C1 13 10 1 10 1 Z" fill="#c4e8f8" stroke="#2b1912" strokeWidth={1.8} />
+        <path d="M6 18 Q6 14 8.5 11" stroke="#fff" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+      </svg>
+    );
+  }
   return (
     <div style={{ width: w, height: h, position: "relative" }}>
       <Img src={staticFile("economics/proprio-r/" + r.f + ".png")} style={{ width: w, height: h, display: "block" }} maxRetries={10} />
+      {palpebras}
       {boca}
+      {gota}
     </div>
   );
 };
@@ -302,97 +359,118 @@ const gente = (el: Elenco, quem: Quem, tr: Passo[], P: Record<string, Pessoa>, e
       out.push(html(<PalitoT quem={quem} vira={tc.vira} trilha={tc.passos.map((s) => [s[0], sPose(s[1])] as [number, string])} />, p.x, p.pe - 490 * k, 900 * k, 1100 * k, p.d, vida));
     } else {
       const c = caixaR(tc.passos[0][1], p, tc.vira), w = p.h * c.r.asp;
-      out.push(html(<Boneco r={c.r} w={w} h={p.h} quem={quem} />, c.cx, p.pe - p.h / 2, w, p.h, p.d,
-        { flip: tc.vira, mv: (x: number) => ({ s: respira(x, p.x / 300) }), ...vida }));
+      const suor = tc.passos[0][4];
+      out.push(html(<Boneco r={c.r} w={w} h={p.h} quem={quem} suor={suor} />, c.cx, p.pe - p.h / 2, w, p.h, p.d,
+        { flip: tc.vira, mv: (x: number) => { const k = respira(x, p.x / 300); return { s: k, dy: -((k - 1) * p.h) / 2 }; }, ...vida }));
     }
   });
   return out;
 };
 
-// ---------- a conta (dentro da 1ª linha): um pôster na parede ao lado do Dan em plano médio ----------
-// O pôster (1400 × 720 Z0, d 9,98) fica à direita, a 0,96 na tela: os números e as frases-virada com 124 px de corpo dão
-// ≥ 97 px de caixa. O Dan (1130 Z0, d 9,6) à esquerda, da cabeça às canelas, a ≥ 120 px do papel. A sala atrás está na
-// escala dele (×2,47): só a parede lisa e o alto das máquinas embaixo, sob a legenda
-export const LIVRO = { w: 1400, h: 720, x: 258, y: -177, d: 9.98 };
-const BAR = { x: 740, w: 600, h: 60, y1: 74, y2: 300, y3: 510, k33: 257, gap: 14 };
-const COL = 700;                                  // a coluna dos números encosta à direita em x = 700 do pôster
-const FSN = 124;                                  // corpo dos números e das frases-virada
-const KR = GEO.r.DAN_C.h / GEO.r.DAN_A.h;         // a sala da conta na escala do Dan em plano médio
-const ROOM = { x: -600 * KR, y: GEO.r.DAN_C.pe - 352 * KR, h: 1400 * KR, d: 10 };
-const ZC = zZ(0.96, LIVRO.d);
-const numL = (fs: number, top: number): React.CSSProperties => ({ right: LIVRO.w - COL, top, fontFamily: NUM, fontWeight: 800, fontSize: fs, lineHeight: 1, color: TINTA, letterSpacing: -3, whiteSpace: "nowrap" });
-const vir = (top: number, left: number, cor = TINTA): React.CSSProperties => ({ left, top, fontFamily: NUM, fontWeight: 800, fontSize: FSN, lineHeight: 1, color: cor, letterSpacing: -5, whiteSpace: "nowrap" });
-const rot = (fs: number, extra: React.CSSProperties = {}): React.CSSProperties => ({ fontFamily: NUM, fontWeight: 600, fontSize: fs, lineHeight: 1.1, color: TINTA, whiteSpace: "nowrap", ...extra });
-const ital = (fs: number, cor = "#6b5427"): React.CSSProperties => ({ fontFamily: SERIFA, fontStyle: "italic", fontSize: fs, lineHeight: 1.1, color: cor, whiteSpace: "nowrap" });
-const T44 = { solta: T.N44 + 0.15, desce: T.N44 + 0.55 };
-const T33 = T.N33 + 0.5;
-const VA = { profit: [28, 270], paycheck: [28, 400] }, VB = { money: [60, 430], time: [60, 560] };
-const Tira: React.FC<{ x: number; y: number; w: number; cor?: string; o?: number }> = ({ x, y, w, cor = VERDE, o = 1 }) =>
-  w > 0.5 ? <div style={{ position: "absolute", left: x, top: y, width: w, height: BAR.h, background: cor, opacity: o, outline: `1.5px solid ${TINTA}` }} /> : null;
-const Livro: React.FC = () => {
-  const NOW = useNow(), { x: bx, w: bw, k33, gap, y1, y2, y3 } = BAR;
-  const fase1: [number, number] = [T.RESTO - 0.1, T.RESTO + 0.3], limpa = lin(NOW, fase1[0], fase1[1]);
-  // arrumação: primeiro sai o banco (0,2 s), depois o 33 sobe — nunca os dois números um sobre o outro
-  const re = outC(lin(NOW, RE[0], RE[0] + 0.2)), sobe = outC(lin(NOW, RE[0] + 0.2, RE[1] + 0.1));
-  const cresce = outC(lin(NOW, T.N77B, T.N77B + ENTRA));
-  const sa = outC(lin(NOW, T.N44, T44.solta)), sd = outC(lin(NOW, T44.solta, T44.desce)), d33 = outC(lin(NOW, T.N33, T33));
-  const regua = outC(lin(NOW, T.MINUS, T.MINUS + 0.35)), banco = outC(lin(NOW, T.BANK, T.BANK + ENTRA));
-  const sai: [number, number] = [RE[0], RE[0] + 0.2];
+// ---------- a conta em planos curtos (passada 3) ----------
+// Cada plano tem um enquadramento q = [alvo, ampliação] e um cartão solto (papel sem alfinete, girado de leve) desenhado
+// em px da tela naquele enquadramento: o tamanho dos números sai certo na tela e o cartão fica no mundo (anda com a câmera).
+type Q = [V2, number];
+const kQ = (q: Q, d: number) => d / (d - zZ(q[1]));
+const noQuadro = (q: Q, d: number, sx: number, sy: number): V2 => { const s = F / (d - zZ(q[1])); return [(((sx - 960) / s + q[0][0]) * F) / d, (((sy - 540) / s + q[0][1]) * F) / d]; };
+type Cart = { x: number; y: number; w: number; h: number; d: number; k: number; sw: number; sh: number };
+const cartao = (q: Q, [sx, sy, sw, sh]: number[], d = 9.6): Cart => { const k = kQ(q, d), [x, y] = noQuadro(q, d, sx + sw / 2, sy + sh / 2); return { x, y, w: sw / k, h: sh / k, d, k, sw, sh }; };
+// t0 = quando o cartão entra (junto do 1º dado; sem t0, já está lá quando o plano abre). alturas = [instante, altura em
+// px]: o papel desce até a linha seguinte quando ela entra (em 0,22 s), então nunca há papel em branco esperando dado
+const Cartao: React.FC<{ c: Cart; rot?: number; t0?: number; alturas?: [number, number][]; children?: React.ReactNode }> = ({ c, rot = 0, t0 = -1, alturas, children }) => {
+  const NOW = useNow();
+  let h = c.sh;
+  if (alturas) { h = alturas[0][1]; for (let i = 1; i < alturas.length; i++) h += (alturas[i][1] - alturas[i - 1][1]) * outC(lin(NOW, alturas[i][0], alturas[i][0] + ENTRA)); }
   return (
-    <div style={{ width: LIVRO.w, height: LIVRO.h, position: "relative" }}>
-      <Folha w={LIVRO.w} h={LIVRO.h}>
-        <div style={{ position: "absolute", left: 40, top: 18, fontFamily: NUM, fontWeight: 600, fontSize: 24, letterSpacing: 4, textTransform: "uppercase", color: "#6b5427" }}>One year of this laundromat</div>
-        <div style={{ position: "absolute", left: 20, top: 250, width: LIVRO.w - 40, height: 1, background: "rgba(36,34,31,.15)" }} />
-        {/* linha 1: o que a loja paga ao dono — já está no pôster quando a câmera entra; a tira cresce em «seventy-seven» */}
-        <div style={{ position: "absolute", ...numL(FSN, 44) }}>$77,000</div>
-        <Entra t0={T.EARN} style={{ left: bx, top: 30, ...ital(34, VERDE) }}>owner's earnings</Entra>
-        {NOW < T.N44 ? <Tira x={bx} y={y1} w={bw * cresce} /> : null}
-        <Entra t0={T.LOAN} sai={fase1} style={{ left: bx, top: 150, ...ital(32) }}>before the loan</Entra>
-        <Entra t0={T.MACH} sai={fase1} style={{ left: bx, top: 188, ...ital(32) }}>before the machines wear out</Entra>
-        {/* frase-virada 1: o que os 77 mil são, com o corpo de um número; sai antes do 10% */}
-        <Entra t0={T.PROFIT} sai={SAI_A as [number, number]} style={vir(VA.profit[1], VA.profit[0])}>profit</Entra>
-        <Entra t0={T.PAYCHECK} sai={SAI_A as [number, number]} style={vir(VA.paycheck[1], VA.paycheck[0], "#7a5a1e")}>+ the owner's paycheck</Entra>
-        {/* linha 2, fala do Dan: 10% de entrada, o banco empresta o resto (90%, à escala) */}
-        <Entra t0={T.TEN} sai={fase1} style={numL(150, 262)}>10%<span style={{ fontSize: 48, fontWeight: 600, letterSpacing: 0, marginLeft: 12 }}>down</span></Entra>
-        {NOW >= T.TEN && limpa < 1 ? (
-          <div style={{ opacity: outC(lin(NOW, T.TEN, T.TEN + ENTRA)) * (1 - limpa) }}>
-            <Tira x={bx} y={y2} w={bw * 0.1} />
-            <Tira x={bx + bw * 0.1} y={y2} w={bw * 0.9 * banco} cor="#d8cbb0" />
-            <div style={{ position: "absolute", left: bx, top: y2 + 70, ...rot(34) }}>Dan</div>
-            <div style={{ position: "absolute", right: LIVRO.w - bx - bw, top: y2 + 70, opacity: banco, ...rot(34) }}>the bank lends the rest</div>
+    <div style={{ width: c.w, height: c.h, position: "relative" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: c.sw, height: c.sh, transform: `scale(${1 / c.k})`, transformOrigin: "0 0" }}>
+        <Entra t0={t0} style={{ left: 0, top: 0, width: c.sw, height: c.sh }}>
+          <div style={{ position: "relative", width: c.sw, height: c.sh, transform: `rotate(${rot}deg)` }}>
+            <Folha w={c.sw} h={h} pino={false}><div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>{children}</div></Folha>
           </div>
-        ) : null}
-        {/* linha 2, a parcela: a fatia de 44 mil sai da tira (à escala) e desce para o campo do banco; sai na arrumação */}
-        <Entra t0={T.N44} sai={sai} style={numL(FSN, 290)}>−$44,000</Entra>
-        <Entra t0={T.N44} dur={0.3} sai={sai} style={{ left: bx + k33 + gap, top: y2 }}>
-          <div style={{ width: bw - k33, height: BAR.h, border: `1.5px dashed ${TINTA}`, boxSizing: "border-box" }} />
-          <div style={{ marginTop: 8, ...rot(34, { fontWeight: 800 }) }}>the bank</div>
-          <div style={{ marginTop: 0, ...rot(28) }}>loan payments, a year</div>
-          <div style={{ marginTop: 6, fontFamily: MONO, fontWeight: 500, fontSize: 17, lineHeight: 1.3, color: "#4c4840", whiteSpace: "nowrap" }}>SBA 7(a) · 90% financed<br />10 years · rate cap 11.75%</div>
         </Entra>
-        {NOW >= T.N44 ? (
-          <>
-            <div style={{ position: "absolute", left: bx, top: y1, width: bw, height: BAR.h, border: "1.5px dashed rgba(36,34,31,.4)", boxSizing: "border-box", opacity: sa }} />
-            <Tira x={bx + k33 + gap * sa} y={y1 + (y2 - y1) * sd} w={bw - k33} o={1 - re} />
-            <Tira x={bx} y={y1 + (y3 - y1) * d33 + (296 - y3) * sobe} w={k33} />
-          </>
-        ) : null}
-        {/* a soma; o 33 mil sobe na arrumação e paga duas coisas ao mesmo tempo (frase-virada 2) */}
-        {regua > 0 && re < 1 ? <div style={{ position: "absolute", left: COL - 600, top: 470, width: 600 * regua, height: 3, background: TINTA, opacity: 1 - re }} /> : null}
-        <Entra t0={T.N33} style={numL(FSN, 484 + (270 - 484) * sobe)}>$33,000</Entra>
-        <Entra t0={T.MONEY} style={vir(VB.money[1], VB.money[0])}>Dan's money</Entra>
-        <Entra t0={T.AND_T} style={vir(VB.time[1], VB.time[0], "#7a5a1e")}>+ Dan's time</Entra>
-      </Folha>
+      </div>
     </div>
   );
 };
-const camCONTA: Key[] = [K(T2, [0, 0], ZC, "l"), K(T3, [0, 0], ZC, "l")];
+const camada = (c: Cart, node: React.ReactNode): LayerA => html(node, c.x, c.y, c.w, c.h, c.d);
+const tx = (fs: number, top: number, extra: React.CSSProperties = {}, cor = TINTA, peso = 800): React.CSSProperties =>
+  ({ top, fontFamily: NUM, fontWeight: peso, fontSize: fs, lineHeight: 1, color: cor, letterSpacing: peso === 800 ? -fs * 0.035 : 0, whiteSpace: "nowrap", ...extra });
+const OCRE = "#7a5a1e";
+
+// os enquadramentos da conta (alvo Z0 em d = 10, ampliação) e os cartões [x, y, w, h] em px da tela
+const QC: Record<string, Q> = {
+  A: [[-2120, -30], 1.32],   // a placa FOR SALE de perto, o Dan lendo a folha ao lado, o Gene no balcão
+  B1: [[-1303, 27], 2.6],    // o Gene atrás do balcão (o salário é dele), olhando de lado para o cartão
+  B1b: [[-755, 100], 2.2],   // o Dan na ponta do balcão com a carta do banco
+  B2: [[1920, 199], 1.6],    // a máquina quebrada na ponta da parede e o Gene com as chaves (pés no chão)
+  C: [[-960, 120], 1.3],     // o Dan aponta para o Gene e decide; o Gene ouve atrás do balcão (os dois de corpo inteiro)
+  D1: [[1562, 142], 1.7],    // o Dan (B) segurando a carta do banco e a folha da conta ao lado
+  D2: [[1601, 104], 2.1],    // a mesma folha mais de perto, o Dan na borda
+  E: [[1419, 68], 2.7],      // o Dan de perto
+};
+const CB1 = cartao(QC.B1, [880, 120, 930, 620]), CB1b = cartao(QC.B1b, [860, 330, 980, 200]), CB2 = cartao(QC.B2, [40, 120, 880, 470]),
+  CC = cartao(QC.C, [1180, 170, 680, 380]), CD = cartao(QC.D1, [820, 150, 900, 530]), CE = cartao(QC.E, [1000, 160, 860, 550]);
+const vira = (t: number) => outC(lin(useNow(), t, t + ENTRA));
+const CartaoB1: React.FC = () => (
+  <Cartao c={CB1} rot={-1.2} t0={T_EARN2} alturas={[[T_EARN2, 150], [T.PROFIT, 292], [T.PAYCHECK, 620]]}>
+    <Entra t0={T_EARN2} style={tx(84, 36, { left: 46 })}>owner's earnings</Entra>
+    <Entra t0={T.PROFIT} style={tx(122, 150, { left: 46 })}>= profit</Entra>
+    <Entra t0={T.PAYCHECK} style={tx(122, 296, { left: 46 }, OCRE)}>+ the owner's</Entra>
+    <Entra t0={T.PAYCHECK} style={tx(122, 436, { left: 104 }, OCRE)}>paycheck</Entra>
+  </Cartao>
+);
+const CartaoB1b: React.FC = () => (
+  <Cartao c={CB1b} rot={1} t0={T.LOAN}><Entra t0={T.LOAN} style={tx(120, 40, { left: 44 })}>before the loan</Entra></Cartao>
+);
+const CartaoB2: React.FC = () => (
+  <Cartao c={CB2} rot={-1} t0={T_MAQ}>
+    <Entra t0={T_MAQ} style={tx(120, 30, { left: 46 })}>before</Entra>
+    <Entra t0={T_MAQ} style={tx(120, 170, { left: 46 })}>the machines</Entra>
+    <Entra t0={T_MAQ} style={tx(120, 310, { left: 46 }, OCRE)}>wear out</Entra>
+  </Cartao>
+);
+const CartaoC: React.FC = () => {
+  const b = vira(T.BANK);
+  return (
+    <Cartao c={CC} rot={1.2}>
+      <div style={{ position: "absolute", ...tx(150, 26, { left: 40 }) }}>10%</div>
+      <div style={{ position: "absolute", ...tx(60, 100, { left: 364 }, TINTA, 600) }}>down</div>
+      <div style={{ position: "absolute", left: 40, top: 232, width: 60, height: 64, background: VERDE, outline: `2px solid ${TINTA}` }} />
+      {b > 0 ? <div style={{ position: "absolute", left: 100, top: 232, width: 540 * b, height: 64, background: "#d8cbb0", outline: `2px solid ${TINTA}` }} /> : null}
+      <div style={{ position: "absolute", ...tx(40, 312, { left: 40 }, TINTA, 600) }}>Dan</div>
+      <Entra t0={T.BANK} style={tx(40, 312, { right: 40 }, TINTA, 600)}>the bank lends the rest</Entra>
+    </Cartao>
+  );
+};
+const CartaoD: React.FC<{ c: Cart }> = ({ c }) => {
+  const r = outC(lin(useNow(), T.MINUS, T.MINUS + 0.35));
+  return (
+    <Cartao c={c} rot={-0.8} alturas={[[0, 180], [T.N44, 330], [T.MINUS, 362], [T.N33, 530]]}>
+      <div style={{ position: "absolute", ...tx(120, 40, { right: 250 }) }}>$77,000</div>
+      <div style={{ position: "absolute", ...tx(34, 86, { left: 672 }, CINZA_T, 600) }}>earnings</div>
+      <Entra t0={T.N44} style={tx(120, 190, { right: 250 })}>−$44,000</Entra>
+      <Entra t0={T.N44} style={tx(34, 236, { left: 672 }, CINZA_T, 600)}>loan, a year</Entra>
+      {r > 0 ? <div style={{ position: "absolute", right: 250, top: 345, width: 590 * r, height: 6, background: TINTA }} /> : null}
+      <Entra t0={T.N33} dur={0.3} style={tx(120, 370, { right: 250 })}>$33,000</Entra>
+      <Entra t0={T.N33} dur={0.3} style={tx(34, 416, { left: 672 }, CINZA_T, 600)}>left</Entra>
+    </Cartao>
+  );
+};
+const CartaoE: React.FC = () => (
+  <Cartao c={CE} rot={1} alturas={[[0, 170], [T.MONEY, 340], [T.AND_T, 550]]}>
+    <div style={{ position: "absolute", ...tx(110, 34, { left: 50 }) }}>$33,000</div>
+    <Entra t0={T.MONEY} style={tx(124, 196, { left: 50 })}>Dan's money</Entra>
+    <Entra t0={T.AND_T} style={tx(124, 358, { left: 50 }, OCRE)}>+ Dan's time</Entra>
+  </Cartao>
+);
+const CINZA_T = "#5a554b";
 
 // ---------- a fachada ----------
 const PANE = { x: (395 - 768) * KP, y: (517.5 - 512) * KP, w: 640, h: 360, d: 9.985 };
 const PANE_W = mundo(PANE.x, PANE.y, PANE.d);
-const camFAC: Key[] = [K(0, [-100, 20], 0, "l"), K(0.95, [-380, 12], zZ(1.35)), K(1.3, [-450, 10], zZ(1.6), "l"),
-  ...mergulho(1.3, T1, [-450, 10], zZ(1.6), PANE_W, PANE.d, PANE.h).slice(1)];
+const camFAC: Key[] = [K(0, [-410, 0], zZ(1.5), "l"), K(1.0, [-470, 6], zZ(1.65)), K(1.15, [-470, 6], zZ(1.65), "l"),
+  ...mergulho(1.15, T1, [-470, 6], zZ(1.65), PANE_W, PANE.d, PANE.h).slice(1)];
 const PlacaVitrine: React.FC = () => (
   <div style={{ width: 79, height: 116, background: "#f1ead9", position: "relative", fontFamily: SERIFA, color: TINTA, textAlign: "center" }}>
     <div style={{ position: "absolute", left: 0, right: 0, top: 16, fontWeight: 600, fontSize: 12.5, letterSpacing: 1.2 }}>FOR SALE</div>
@@ -410,80 +488,107 @@ const local = (cam: Key[], t: number, p: { x: number; y: number; w: number; h: n
   const [x, y] = naTela(cam, t, D_PAPEL, p.x - p.w / 2 + c[0], p.y - p.h / 2 + c[1]), s = escala(cam, t, D_PAPEL);
   return [x, y, c[2] * s, c[3] * s];
 };
+// caixa dentro de um cartão solto (c em px da tela do enquadramento do cartão)
+const localC = (cam: Key[], t: number, k: Cart, c: number[]): Caixa => {
+  const [x, y] = naTela(cam, t, k.d, k.x - k.w / 2 + c[0] / k.k, k.y - k.h / 2 + c[1] / k.k), s = escala(cam, t, k.d);
+  return [x, y, (c[2] / k.k) * s, (c[3] / k.k) * s];
+};
 const visivel = (c: Caixa) => c[0] + c[2] > 0 && c[0] < 1920 && c[1] + c[3] > 0 && c[1] < 1080;
 const naCena = (cs: Caixa[]) => cs.filter(visivel);
-const localL = (t: number, c: number[]): Caixa => {
-  const [x, y] = naTela(camCONTA, t, LIVRO.d, LIVRO.x - LIVRO.w / 2 + c[0], LIVRO.y - LIVRO.h / 2 + c[1]), s = escala(camCONTA, t, LIVRO.d);
-  return [x, y, c[2] * s, c[3] * s];
-};
-const numBox = (fs: number, top: number, w: number) => [COL - w, top + 0.1 * fs, w, 0.82 * fs];
-const virBox = (pos: number[], w: number) => [pos[0], pos[1] + 0.1 * FSN, w, 0.82 * FSN];
-const LB = (t: number, cs: number[][]) => uniao(cs.map((c) => localL(t, c)));
+// caixa do glifo de um texto de corpo fs no topo top (entrelinha 1): ≈ 82 % do corpo, a partir de 10 % dele
+const gl = (left: number, top: number, w: number, fs: number, lin2 = 0) => [left, top + 0.1 * fs, w, 0.82 * fs + lin2];
 type Tipo = "numero" | "rotulo" | "virada";
-// um elemento: entra em a, assenta em b; a janela do cartão vai até b + 0,8 s (b + 1,5 s na frase-virada)
-type Elem = { id: string; tipo: Tipo; a: number; b: number; caixa: (t: number) => Caixa; folha: (t: number) => Caixa; cam: Key[]; hold?: number };
-export type JanelaNum = { id: string; tipo: Tipo; t0: number; t1: number; assenta: number; caixa: Caixa; gente: Caixa[]; folha: Caixa; cam?: Key[] };
-// junta as janelas que se tocam (ou ficam a menos de 0,5 s): o cartão monta de uma vez, a câmera não anda entre dois pedaços
+// um elemento: entra em a, assenta em b; a janela do cartão vai até b + 0,8 s (b + 1,5 s na frase-virada). Elementos do mesmo
+// plano da conta formam uma janela só (câmera e pose paradas do 1º ao último)
+type Elem = { id: string; tipo: Tipo; a: number; b: number; caixa: (t: number) => Caixa; folha: (t: number) => Caixa; cam: Key[]; hold?: number; plano?: string; gente?: (t: number) => Caixa[] };
+export type JanelaNum = { id: string; plano: string; tipo: Tipo; t0: number; t1: number; entra: number; assenta: number; caixa: Caixa; gente: Caixa[]; folha: Caixa; cam?: Key[] };
 const janelas = (E: Elem[], corte: number[]): [number, number][] => {
-  const iv = E.map((e) => [e.a, Math.min(e.b + (e.hold ?? (e.tipo === "virada" ? VIRADA : SEGURA)), corte.find((c) => c > e.a) ?? 1e9)] as [number, number]).sort((p, q) => p[0] - q[0]);
-  const out: [number, number][] = [];
-  for (const [a, b] of iv) { const u = out[out.length - 1]; if (u && a <= u[1] + 0.5) u[1] = Math.max(u[1], b); else out.push([a, b]); }
-  return out;
+  const iv = E.map((e) => ({ a: e.a, b: Math.min(e.b + (e.hold ?? (e.tipo === "virada" ? VIRADA : SEGURA)), corte.find((c) => c > e.a + 1e-6) ?? 1e9), p: e.plano }))
+    .sort((p, q) => p.a - q.a);
+  const out: { a: number; b: number; p?: string }[] = [];
+  for (const x of iv) {
+    const u = out[out.length - 1];
+    if (u && ((x.p && x.p === u.p) || (!x.p && !u.p && x.a <= u.b + 0.5))) u.b = Math.max(u.b, x.b);
+    else out.push({ ...x });
+  }
+  return out.map((x) => [x.a, x.b] as [number, number]);
 };
 
 // ---------- a montagem de um elenco: os planos, as etiquetas e as janelas dos cartões ----------
+type Ator = { quem: Quem; tr: Passo[]; P: Record<string, Pessoa>; chao?: boolean };
 const monta = (el: Elenco) => {
-  const G = GEO[el], DANS: Record<string, Pessoa> = { A: G.DAN_A, B: G.DAN_B }, GENES = { A: G.GENE }, DANC = { A: G.DAN_C };
-  // trilhas: troca seca na palavra, ao menos uma por frase de quem fala, e quem ouve reage; nunca dentro de uma janela de
-  // cartão nem nos 0,5 s antes dela. Sem 4º campo o boneco olha para a direita; com `true`, para a esquerda
+  const G = GEO[el], DANS: Record<string, Pessoa> = { A: G.DAN_A, B: G.DAN_B }, GENES = { A: G.GENE };
+  // trilhas da loja: troca seca na palavra, ao menos uma por frase de quem fala, e quem ouve reage; nunca dentro de uma
+  // janela de cartão nem nos 0,5 s antes dela. Sem 4º campo o boneco olha para a direita; com `true`, para a esquerda
   const TR: Record<string, Passo[]> = {
     // Dan na ponta do balcão (A): desconfiado, a pasta debaixo do braço, olhando o Gene; a caneta no ≈ 4 («So it pays»);
-    // fazendo conta («The stock market»); sobrancelha levantada para o Gene («wrong with it?»); braços cruzados ouvindo;
-    // meio sorriso de canto quando o Gene diz que vai se aposentar; olhando a folha («buyers won't pay»); fora de quadro vai
-    // para junto do contrato (B), fazendo conta; braços cruzados em «Dan's life»; a gota de suor em «a debt»
+    // a mão no queixo só em «The stock market» (2,4 s, a única do filme); sobrancelha levantada para o Gene («wrong with
+    // it?»); braços cruzados ouvindo; meio sorriso de canto quando o Gene diz que vai se aposentar; olhando a folha
+    // («buyers won't pay»); fora de quadro vai para junto do contrato (B), lendo a folha; braços cruzados em «Dan's
+    // life»; a sobrancelha em «a debt»
     dan1: [[0, "dan-pasta", "A", true], [T.DAN, "dan-caneta"], [T.STOCK, "dan-queixo"], [T.WRONG, "dan-sobrancelha", "A", true],
-      [T.WRONG2, "dan-bracos", "A", true], [T.RETIRING_FIM, "dan-sorriso", "A", true], [T.WONT, "dan-papel"], [24.95, "dan-queixo", "B", true],
-      [T.DANS, "dan-bracos", "B", true], [T.DEBT, "dan-suor", "B", true]],
+      [T.WRONG2, "dan-bracos", "A", true], [T.RETIRING_FIM, "dan-sorriso", "A", true], [T.WONT, "dan-papel"], [24.95, "dan-papel", "B", true],
+      [T.DANS, "dan-bracos", "B", true], [T.DEBT, "dan-sobrancelha", "B", true]],
     // Gene: cansado, mãos no balcão; as chaves na mão («And the median store»); seco, ofendido («Nothing's wrong with it»);
     // tira os óculos («I'm retiring»); olha de lado para o anúncio quando o Max diz «But a price»
     gene1: [[0, "gene-balcao"], [T.AND1, "gene-chaves"], [T.GENE, "gene-seco"], [T.IM, "gene-oculos"], [T.BUT, "gene-lado"]],
-    // Dan ao lado do pôster: desconfiado; sobrancelha levantada em «isn't profit»; fazendo conta da ressalva até a fala dele
-    // («I put ten percent down»); olhando a folha («At today's rates»); de novo a conta («Seventy-seven, minus»); a gota de
-    // suor quando os 33 mil têm de pagar duas coisas
-    danC: [[0, "dan-bracos"], [T.ISNT, "dan-sobrancelha"], [T.ITS, "dan-queixo"], [T.TODAYS, "dan-papel"], [T.N77C, "dan-queixo"], [T.N33B, "dan-suor"]],
     // «Six days a week. Nineteen years.»: orgulho cansado, de perto
     gene2: [[0, "gene-orgulho"]],
     dan2: [[0, "dan-bracos", "A", true]],
-    fac: [[0, "gene-chaves"]],
+    fac: [[0, "gene-chaves", "A", true]],                 // na vitrine, ao lado da placa, olhando para ela
   };
-  let sCONTA: Shot, sINT1: Shot;                    // o portal pede o plano seguinte por função
-  const camadasINT = (fase: 1 | 2): Layer[] => {
+  const um = (p: Pessoa) => ({ A: p });
+  // a conta: quem está em cada plano (pose fixa no plano; só o E troca, antes do 1º elemento)
+  const ATORES: Record<string, Ator[]> = {
+    A: [{ quem: "dan", tr: [[0, "dan-papel", "A", true]], P: um({ x: -1840, pe: 356, h: G.DAN_A.h, d: 9.7 }), chao: true },
+      { quem: "gene", tr: [[0, "gene-lado"]], P: GENES }],
+    B1: [{ quem: "gene", tr: [[0, "gene-lado", "A", true], [T_NUMBER, "gene-seco"]], P: GENES }],
+    B1b: [{ quem: "dan", tr: [[0, "dan-papel"]], P: um(G.DAN_A) }],
+    B2: [{ quem: "gene", tr: [[0, "gene-chaves", "A", true]], P: um({ x: 2250, pe: 362, h: G.GENE.h, d: 9.75 }), chao: true }],
+    C: [{ quem: "dan", tr: [[0, "dan-caneta", "A", true]], P: um(G.DAN_A), chao: true }, { quem: "gene", tr: [[0, "gene-seco"]], P: GENES }],
+    D1: [{ quem: "dan", tr: [[0, "dan-papel"]], P: um(G.DAN_B), chao: true }],
+    D2: [{ quem: "dan", tr: [[0, "dan-papel"]], P: um(G.DAN_B) }],
+    E: [{ quem: "dan", tr: [[0, "dan-bracos"], [T_DOIS, "dan-sobrancelha", "A", false, [T_TIME, T_TIME + 1.37]]], P: um(G.DAN_B) }],
+  };
+  // câmeras da conta: paradas, menos o D1 e o E, que chegam mais perto antes do 1º elemento
+  const fixa = (a: number, b: number, q: Q): Key[] => [Kq(a, q, "l"), Kq(b, q, "l")];
+  const CAM: Record<string, Key[]> = {
+    A: fixa(C.A, C.B1, QC.A), B1: [Kq(C.B1, QC.B1, "l", 0.94), Kq(37.94, QC.B1, "o"), Kq(41.75, QC.B1, "l"), Kq(C.B1b, QC.B1, "io", 1.06)], B1b: fixa(C.B1b, C.B2, QC.B1b), B2: fixa(C.B2, C.C, QC.B2), C: fixa(C.C, C.D1, QC.C),
+    D1: [Kq(C.D1, QC.D1, "l", 1.5 / 1.7), Kq(49.4, QC.D1, "o"), Kq(C.D2, QC.D1, "l")], D2: fixa(C.D2, C.E, QC.D2),
+    E: [Kq(C.E, QC.E, "l", 2.35 / 2.7), Kq(56.8, QC.E, "o"), Kq(T3, QC.E, "l")],
+  };
+  const PLANOS: [string, number, number][] = [["A", C.A, C.B1], ["B1", C.B1, C.B1b], ["B1b", C.B1b, C.B2], ["B2", C.B2, C.C], ["C", C.C, C.D1], ["D1", C.D1, C.D2], ["D2", C.D2, C.E], ["E", C.E, T3]];
+  let sA: Shot, sINT1: Shot;                        // o portal pede o plano seguinte por função
+  // o mundo da loja sem gente: fase 1 = antes do mergulho (o portal na 1ª linha; tudo some quando a folha cobre o quadro)
+  const mundo = (fase: 1 | 2): Layer[] => {
     const imgs = (fase === 1 ? { to: SOME1 } : {}) as Partial<LayerA>;
     return [
       img("fachada-ceu.jpg", -1540, -330, 1100, 13, ASP.ceu, imgs),
       img("sala-lav.png", 0, 0, 1400, 10, ASP.pano, imgs),
+      img("sala-lav.png", -1400 * ASP.pano, 0, 1400, 10, ASP.pano, { flip: true, ...imgs }),
       html(<Tambores />, 0, 0, 3700 * KP, 1400, 9.999, imgs),
       luzINT(imgs),
       img("sala-chao.png", 0, (949.5 - 512) * KP, 149 * KP, 8.5, ASP.chao, imgs),
+      img("sala-chao.png", -149 * KP * ASP.chao, (949.5 - 512) * KP, 149 * KP, 8.5, ASP.chao, { flip: true, ...imgs }),
       img("ilha.png", -700, 400, 244, 8.7, ASP.ilha, { base: true, ...imgs }),
       img("balcao.png", BALCAO.x, BALCAO.pe, BALCAO.h, BALCAO.d, ASP.balcao, { base: true, ...imgs }),
-      ...gente(el, "gene", fase === 1 ? TR.gene1 : TR.gene2, GENES, imgs),
-      ...gente(el, "dan", fase === 1 ? TR.dan1 : TR.dan2, DANS, imgs, true),
-      html(<Anuncio t287={T.N287} t77={T.N77} tFonte={T.FONTE} tOpiniao={T.OPINION} />, POS.anuncio.x, POS.anuncio.y, ANUNCIO.w, ANUNCIO.h, D_PAPEL),
-      html(<Grafico tA={T.ABOUT} tB={T.MORE} tPaga={T.PAGA} />, POS.graf.x, POS.graf.y, GRAF.w, GRAF.h, D_PAPEL),
-      html(<LinhasLease tN={T.N14} tLinha={T.LINE}
-        portal={fase === 1 ? <Janela S={() => sCONTA} tCam={T2} w={LINHAS.portal[2]} h={LINHAS.portal[3]} aparece={[T.HOME_FIM - 0.1, T.HOME_FIM]} /> : undefined} />,
-        POS.linhas.x, POS.linhas.y, LINHAS.w, LINHAS.h, D_PAPEL),
+      html(<Anuncio t287={T.N287} t77={T.N77} tFonte={T.FONTE} tOpiniao={T.OPINION} tAnel={T.N77B} tLucro={T.ISNT} />, POS.anuncio.x, POS.anuncio.y, ANUNCIO.w, ANUNCIO.h, D_PAPEL),
+      ...(fase === 1 ? [
+        html(<Grafico tA={T.ABOUT} tB={T.MORE} tPaga={T.PAGA} />, POS.graf.x, POS.graf.y, GRAF.w, GRAF.h, D_PAPEL),
+        html(<LinhasLease tN={T.N14} tLinha={T.LINE} portal={<Janela S={() => sA} tCam={T2} w={LINHAS.portal[2]} h={LINHAS.portal[3]} aparece={[T.HOME_FIM - 0.1, T.HOME_FIM]} />} />,
+          POS.linhas.x, POS.linhas.y, LINHAS.w, LINHAS.h, D_PAPEL),
+      ] : []),
     ];
   };
-  sCONTA = { a: T2, b: T3, cam: camCONTA, focus: 10, hits: [T.ISNT], layers: [
-    img("sala-lav.png", ROOM.x, ROOM.y, ROOM.h, ROOM.d, ASP.pano),
-    html(<Luz w={2400} h={1300} focos={[[423, 380, 420, 640], [1458, 473, 820, 520]]} />, 0, 0, 2400, 1300, 9.99),
-    html(<Livro />, LIVRO.x, LIVRO.y, LIVRO.w, LIVRO.h, LIVRO.d),
-    ...gente(el, "dan", TR.danC, DANC),
-  ] };
-  sINT1 = { a: T1, b: T2, cam: camINT1, focus: 10, layers: camadasINT(1) };
-  const sINT2: Shot = { a: T3, b: FIM, cam: camINT2, focus: 10, layers: camadasINT(2) };
+  const CARTOES: Record<string, LayerA[]> = {
+    A: [], B1: [camada(CB1, <CartaoB1 />)], B1b: [camada(CB1b, <CartaoB1b />)], B2: [camada(CB2, <CartaoB2 />)], C: [camada(CC, <CartaoC />)],
+    D1: [camada(CD, <CartaoD c={CD} />)], D2: [camada(CD, <CartaoD c={CD} />)], E: [camada(CE, <CartaoE />)],
+  };
+  const gentes = (atores: Ator[]) => atores.flatMap((a) => gente(el, a.quem, a.tr, a.P, {}, !!a.chao));
+  const sCONTA: Shot[] = PLANOS.map(([id, a, b]) => ({ a, b, cam: CAM[id], focus: 10, layers: [...mundo(2), ...CARTOES[id], ...gentes(ATORES[id])] }));
+  sA = sCONTA[0];
+  sINT1 = { a: T1, b: T2, cam: camINT1, focus: 10, layers: [...mundo(1), ...gente(el, "gene", TR.gene1, GENES, { to: SOME1 }), ...gente(el, "dan", TR.dan1, DANS, { to: SOME1 }, true)] };
+  const sINT2: Shot = { a: T3, b: FIM, cam: camINT2, focus: 10, layers: [...mundo(2), ...gente(el, "gene", TR.gene2, GENES), ...gente(el, "dan", TR.dan2, DANS, {}, true)] };
   const sFAC: Shot = { a: 0, b: T1, cam: camFAC, focus: 10, hits: [T.FOR], layers: [
     img("fachada-ceu.jpg", 0, 0, 1400, 14, 1.5, { cover: 1.5 }),
     img("fachada-loja.png", 0, 0, 1400, 10, 1.5),
@@ -493,6 +598,14 @@ const monta = (el: Elenco) => {
     html(<div style={{ width: 640, height: 400, background: "linear-gradient(115deg, rgba(210,225,230,.10) 0%, rgba(210,225,230,.03) 45%, rgba(210,225,230,.12) 60%, rgba(210,225,230,.02) 100%)" }} />, 440, 30, 640, 400, 9.99),
     html(<Janela S={() => sINT1} tCam={T1} w={PANE.w} h={PANE.h} aparece={[1.0, 1.3]} />, PANE.x, PANE.y, PANE.w, PANE.h, PANE.d),
   ] };
+  const SHOTS: Shot[] = [sFAC, sINT1, ...sCONTA, sINT2];
+  // quem está em cada plano (para as caixas da conferência)
+  const ELENCO: { a: number; b: number; cam: Key[]; atores: Ator[] }[] = [
+    { a: 0, b: T1, cam: camFAC, atores: [{ quem: "gene", tr: TR.fac, P: { A: G.FAC } }] },
+    { a: T1, b: T2, cam: camINT1, atores: [{ quem: "dan", tr: TR.dan1, P: DANS }, { quem: "gene", tr: TR.gene1, P: GENES }] },
+    ...PLANOS.map(([id, a, b]) => ({ a, b, cam: CAM[id], atores: ATORES[id] })),
+    { a: T3, b: FIM + 1, cam: camINT2, atores: [{ quem: "dan", tr: TR.dan2, P: DANS }, { quem: "gene", tr: TR.gene2, P: GENES }] },
+  ];
 
   // as etiquetas de quem fala (px de tela) acompanham o alto da cabeça
   const topo = (p: Pessoa) => p.pe - p.h * (el === "s" ? PALITO_TOPO / 1000 : 1);
@@ -511,63 +624,59 @@ const monta = (el: Elenco) => {
     const a = naTela(cam, t, p.d, p.x + e[0], p.pe + e[1]), b = naTela(cam, t, p.d, p.x + e[2], p.pe + e[3]);
     return [a[0], a[1], b[0] - a[0], b[1] - a[1]];
   };
-  const genteINT = (t: number) => naCena([caixaGente(camINT1, t, DANS, TR.dan1), caixaGente(camINT1, t, GENES, TR.gene1)]);
-  const genteCONTA = (t: number) => naCena([caixaGente(camCONTA, t, DANC, TR.danC)]);
-  const fA = (t: number) => local(camINT1, t, POS.anuncio, [0, 0, ANUNCIO.w, ANUNCIO.h]);
+  const planoEm = (t: number) => ELENCO.find((x) => t >= x.a && t < x.b)!;
+  const genteEm = (t: number) => { const pl = planoEm(t); return naCena(pl.atores.map((a) => caixaGente(pl.cam, t, a.P, a.tr))); };
+  const fA = (cam: Key[]) => (t: number) => local(cam, t, POS.anuncio, [0, 0, ANUNCIO.w, ANUNCIO.h]);
   const fG = (t: number) => local(camINT1, t, POS.graf, [0, 0, GRAF.w, GRAF.h]);
-  const fL = (t: number) => local(camINT1, t, POS.linhas, [0, 0, LINHAS.w, LINHAS.h]);
-  const fC = (t: number) => localL(t, [0, 0, LIVRO.w, LIVRO.h]);
-  const e = (id: string, tipo: Tipo, a: number, b: number, caixa: (t: number) => Caixa, folha: (t: number) => Caixa, cam: Key[]): Elem => ({ id, tipo, a, b, caixa, folha, cam });
-  const lA = (c: number[]) => (t: number) => local(camINT1, t, POS.anuncio, c);
+  const fL = (t: number) => local(camINT1, t, POS.linhas, [0, 0, 520, LINHAS.h]);
+  const e = (id: string, tipo: Tipo, a: number, b: number, caixa: (t: number) => Caixa, folha: (t: number) => Caixa, cam: Key[], plano?: string): Elem => ({ id, tipo, a, b, caixa, folha, cam, plano });
+  const lA = (cam: Key[], c: number[]) => (t: number) => local(cam, t, POS.anuncio, c);
   const lG = (...cs: number[][]) => (t: number) => uniao(cs.map((c) => local(camINT1, t, POS.graf, c)));
-  const lC = (...cs: number[][]) => (t: number) => LB(t, cs);
+  const lK = (pl: string, k: Cart, ...cs: number[][]) => (t: number) => uniao(cs.map((c) => localC(CAM[pl], t, k, c)));
+  const fK = (pl: string, k: Cart) => (t: number) => localC(CAM[pl], t, k, [0, 0, k.sw, k.sh]);
   const ELEM: Elem[] = [
-    e("287k", "numero", T.N287, T.N287 + ENTRA, lA(ANUNCIO.n287), fA, camINT1),
-    e("fonte", "rotulo", T.FONTE, T.FONTE + 0.35, lA([20, 446, 460, 50]), fA, camINT1),
-    e("77k-ano", "numero", T.N77, T.N77 + ENTRA, lA(ANUNCIO.n77), fA, camINT1),
+    e("287k", "numero", T.N287, T.N287 + ENTRA, lA(camINT1, ANUNCIO.n287), fA(camINT1), camINT1),
+    e("fonte", "rotulo", T.FONTE, T.FONTE + 0.35, lA(camINT1, [20, 446, 460, 50]), fA(camINT1), camINT1),
+    e("77k-ano", "numero", T.N77, T.N77 + ENTRA, lA(camINT1, ANUNCIO.n77), fA(camINT1), camINT1),
     e("4-anos", "numero", T.ABOUT, T.ABOUT + 0.12 + ENTRA, lG(GRAF.nA, [120, GRAF.base - 4 * GRAF.u, 170, 4 * GRAF.u]), fG, camINT1),
     e("20-anos", "numero", T.MORE, T.MORE + 0.35, lG(GRAF.nB, [520, GRAF.base - 20 * GRAF.u, 170, 20 * GRAF.u]), fG, camINT1),
     e("sp500", "rotulo", T.MORE + 0.12, T.MORE + 0.12 + ENTRA, lG([702, GRAF.base - 112, 196, 112]), fG, camINT1),
-    e("an-opinion", "virada", T.OPINION, T.OPINION + 0.3, lA(ANUNCIO.opiniao), fA, camINT1),
+    e("an-opinion", "virada", T.OPINION, T.OPINION + 0.3, lA(camINT1, ANUNCIO.opiniao), fA(camINT1), camINT1),
     e("what-buyers-pay", "rotulo", T.PAGA, T.PAGA + 0.3, lG([GRAF.rot[0], GRAF.rot[1], 340, 32], [120, GRAF.base + 44, 170, 10]), fG, camINT1),
     e("linhas-1-4", "numero", T.N14, T.N14 + 0.3 + ENTRA, (t) => local(camINT1, t, POS.linhas, LINHAS.num), fL, camINT1),
-    e("fio-da-linha", "rotulo", T.LINE, T.LINE + 0.45, (t) => local(camINT1, t, POS.linhas, [104, 400, 400, 100]), fL, camINT1),
-    e("77k", "numero", T.N77B, T.N77B + ENTRA, lC(numBox(FSN, 44, 505)), fC, camCONTA),
-    e("tira-77k", "rotulo", T.N77B, T.N77B + ENTRA, lC([BAR.x, BAR.y1, BAR.w, BAR.h]), fC, camCONTA),
-    e("owners-earnings", "rotulo", T.EARN, T.EARN + ENTRA, lC([BAR.x, 30, 290, 40]), fC, camCONTA),
-    e("profit", "virada", T.PROFIT, T.PROFIT + ENTRA, lC(virBox(VA.profit, 400)), fC, camCONTA),
-    e("owners-paycheck", "virada", T.PAYCHECK, T.PAYCHECK + ENTRA, lC(virBox(VA.paycheck, 1345)), fC, camCONTA),
-    e("before-the-loan", "rotulo", T.LOAN, T.LOAN + ENTRA, lC([BAR.x, 150, 260, 38]), fC, camCONTA),
-    e("before-the-machines", "rotulo", T.MACH, T.MACH + ENTRA, lC([BAR.x, 188, 430, 38]), fC, camCONTA),
-    e("10pct", "numero", T.TEN, T.TEN + ENTRA, lC(numBox(150, 262, 440)), fC, camCONTA),
-    e("tira-dan", "rotulo", T.TEN, T.TEN + ENTRA, lC([BAR.x, BAR.y2, BAR.w * 0.1, BAR.h + 110]), fC, camCONTA),
-    e("bank-lends", "rotulo", T.BANK, T.BANK + ENTRA, lC([BAR.x, BAR.y2, BAR.w, BAR.h + 110]), fC, camCONTA),
-    { ...e("limpa", "rotulo", T.RESTO - 0.1, T.RESTO + 0.3, lC(numBox(150, 262, 440), [BAR.x, 150, BAR.w, 270]), fC, camCONTA), hold: 0 },  // saída: sem pouso
-    e("44k", "numero", T.N44, T44.desce, lC(numBox(FSN, 290, 605)), fC, camCONTA),
-    e("the-bank", "rotulo", T.N44, T44.desce, lC([BAR.x, BAR.y1, BAR.w, BAR.y2 - BAR.y1 + 180]), fC, camCONTA),
-    e("regua", "rotulo", T.MINUS, T.MINUS + 0.35, lC([COL - 600, 466, 600, 10]), fC, camCONTA),
-    e("33k", "numero", T.N33, T33, lC(numBox(FSN, 484, 505), [BAR.x, BAR.y3, BAR.k33, BAR.h]), fC, camCONTA),
-    e("arruma", "rotulo", RE[0], RE[1] + 0.1, lC(numBox(FSN, 270, 505), [BAR.x, 296, BAR.w, 270]), fC, camCONTA),
-    e("dans-money", "virada", T.MONEY, T.MONEY + ENTRA, lC(virBox(VB.money, 760)), fC, camCONTA),
-    e("dans-time", "virada", T.AND_T, T.AND_T + ENTRA, lC(virBox(VB.time, 730)), fC, camCONTA),
+    e("fio-da-linha", "rotulo", T.LINE, T.LINE + 0.45, (t) => local(camINT1, t, POS.linhas, [104, 400, 466, 100]), fL, camINT1),
+    // a conta
+    e("77k-anel", "numero", T.N77B, T.N77B + 0.35, lA(CAM.A, ANUNCIO.anel), fA(CAM.A), CAM.A, "A"),
+    e("not-profit", "numero", T.ISNT, T.ISNT + 0.25, lA(CAM.A, ANUNCIO.lucro), fA(CAM.A), CAM.A, "A"),
+    e("owners-earnings", "rotulo", T_EARN2, T_EARN2 + ENTRA, lK("B1", CB1, gl(46, 36, 740, 84)), fK("B1", CB1), CAM.B1, "B1"),
+    e("profit", "virada", T.PROFIT, T.PROFIT + ENTRA, lK("B1", CB1, gl(46, 150, 430, 122)), fK("B1", CB1), CAM.B1, "B1"),
+    e("owners-paycheck", "virada", T.PAYCHECK, T.PAYCHECK + ENTRA, lK("B1", CB1, gl(46, 296, 790, 122, 140)), fK("B1", CB1), CAM.B1, "B1"),
+    e("before-the-loan", "numero", T.LOAN, T.LOAN + ENTRA, lK("B1b", CB1b, gl(44, 40, 865, 120)), fK("B1b", CB1b), CAM.B1b, "B1b"),
+    e("before-the-machines", "numero", T_MAQ, T_MAQ + ENTRA, lK("B2", CB2, gl(46, 30, 780, 120, 280)), fK("B2", CB2), CAM.B2, "B2"),
+    e("10pct", "numero", C.C, C.C, lK("C", CC, gl(40, 26, 300, 150)), fK("C", CC), CAM.C, "C"),
+    e("bank-lends", "rotulo", T.BANK, T.BANK + ENTRA, lK("C", CC, [100, 232, 540, 64], [196, 312, 444, 44]), fK("C", CC), CAM.C, "C"),
+    e("44k", "numero", T.N44, T.N44 + ENTRA, lK("D1", CD, gl(53, 190, 597, 120)), fK("D1", CD), CAM.D1, "D1"),
+    e("regua", "rotulo", T.MINUS, T.MINUS + 0.35, lK("D2", CD, [60, 343, 590, 10]), fK("D2", CD), CAM.D2, "D2"),
+    e("33k", "numero", T.N33, T.N33 + 0.3, lK("D2", CD, gl(140, 370, 510, 120)), fK("D2", CD), CAM.D2, "D2"),
+    e("dans-money", "virada", T.MONEY, T.MONEY + ENTRA, lK("E", CE, gl(50, 196, 760, 124)), fK("E", CE), CAM.E, "E"),
+    e("dans-time", "virada", T.AND_T, T.AND_T + ENTRA, lK("E", CE, gl(50, 358, 730, 124)), fK("E", CE), CAM.E, "E"),
   ];
-  const JN = janelas(ELEM, [T2, T3, FIM]);
+  const JN = janelas(ELEM, [...CORTES, FIM].filter((c) => c >= T2 - 1e-6));
   if (el === "r") JAN = JN;
   const NUMEROS: JanelaNum[] = ELEM.map((x) => {
-    const [t0, t1] = JN.find(([a, b]) => x.a >= a && x.a <= b)!;
-    const g = x.cam === camCONTA ? genteCONTA : genteINT, r = (c: Caixa) => c.map((v) => Math.round(v)) as Caixa;
-    return { id: x.id, tipo: x.tipo, t0: +t0.toFixed(3), t1: +t1.toFixed(3), assenta: +x.b.toFixed(3), caixa: r(x.caixa(t0)), gente: g(t0).map(r), folha: r(x.folha(t0)), cam: x.cam };
+    const [t0, t1] = (JN.find(([a, b]) => x.a >= a - 1e-6 && x.a < b - 1e-6) ?? JN.find(([a, b]) => x.a >= a - 1e-6 && x.a <= b))!, r = (c: Caixa) => c.map((v) => Math.round(v)) as Caixa;
+    return { id: x.id, plano: x.plano ?? "loja", tipo: x.tipo, t0: +t0.toFixed(3), t1: +t1.toFixed(3), entra: +x.a.toFixed(3), assenta: +x.b.toFixed(3), caixa: r(x.caixa(t0)), gente: genteEm(t0).map(r), folha: r(x.folha(t0)), cam: x.cam };
   });
-  // para a conferência: a caixa de quem está no quadro no instante t (null se não está)
+  // para a conferência: a caixa de quem está no quadro no instante t (null se não está) e a pose que se vê
   const caixaDe = (quem: Quem, t: number): Caixa | null => {
-    let c: Caixa | null = null;
-    if (t < T1) c = quem === "gene" ? caixaGente(camFAC, t, { A: G.FAC }, TR.fac) : null;
-    else if (t < T2) c = quem === "dan" ? caixaGente(camINT1, t, DANS, TR.dan1) : caixaGente(camINT1, t, GENES, TR.gene1);
-    else if (t < T3) c = quem === "dan" ? caixaGente(camCONTA, t, DANC, TR.danC) : null;
-    else c = quem === "dan" ? caixaGente(camINT2, t, DANS, TR.dan2) : caixaGente(camINT2, t, GENES, TR.gene2);
-    return c && visivel(c) ? c : null;
+    const pl = planoEm(t), a = pl.atores.find((x) => x.quem === quem);
+    if (!a) return null;
+    const c = caixaGente(pl.cam, t, a.P, a.tr);
+    return visivel(c) ? c : null;
   };
-  const TROCAS = Object.values(TR).flatMap((tr) => tr.slice(1).map((s) => s[0]));
-  return { SHOTS: [sFAC, sINT1, sCONTA, sINT2] as Shot[], ETIQUETAS, NUMEROS, JANELAS: JN, TROCAS, TR, caixaDe };
+  const poseDe = (quem: Quem, t: number): string | null => { const a = planoEm(t).atores.find((x) => x.quem === quem); return a && caixaDe(quem, t) ? passoEm(a.tr, t)[1] : null; };
+  const camDe = (t: number) => planoEm(t).cam;
+  const TROCAS = [...Object.values(TR).flatMap((tr) => tr.slice(1).map((s) => s[0])), ...Object.values(ATORES).flatMap((as) => as.flatMap((a) => a.tr.slice(1).map((s) => s[0])))];
+  return { SHOTS, ETIQUETAS, NUMEROS, JANELAS: JN, TROCAS, TR, caixaDe, poseDe, camDe };
 };
 export const MONTAGEM: Record<Elenco, ReturnType<typeof monta>> = { s: monta("s"), r: monta("r") };
