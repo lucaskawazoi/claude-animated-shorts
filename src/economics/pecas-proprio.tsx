@@ -142,7 +142,8 @@ const cap = (s: number, extra: React.CSSProperties = {}): React.CSSProperties =>
 
 // o anúncio da loja (500 × 510): «FOR SALE», preço pedido e o que a loja paga ao dono; os números entram quando a voz diz.
 // caixas dos números em px da folha [x, y, w, h] (para a conferência do número-estrela)
-export const ANUNCIO = { w: 500, h: 510, n287: [20, 172, 456, 82], n77: [20, 334, 400, 82] };
+// opiniao = o selo «AN OPINION» (passada 2: frase-virada com tamanho de número), colado por cima do «FOR SALE», girado
+export const ANUNCIO = { w: 500, h: 510, n287: [20, 172, 456, 82], n77: [20, 334, 400, 82], opiniao: [24, 14, 452, 108] };
 export const Anuncio: React.FC<{ t287: number; t77: number; tFonte: number; tOpiniao: number }> = ({ t287, t77, tFonte, tOpiniao }) => {
   const NOW = useNow(), op = outC(lin(NOW, tOpiniao, tOpiniao + 0.3));
   const num: React.CSSProperties = { left: 20, fontFamily: NUM, fontWeight: 800, fontSize: 100, lineHeight: 1, color: TINTA, letterSpacing: -2.5, whiteSpace: "nowrap" };
@@ -153,9 +154,10 @@ export const Anuncio: React.FC<{ t287: number; t77: number; tFonte: number; tOpi
         <div style={{ position: "absolute", left: 0, right: 0, top: 94, textAlign: "center", fontFamily: SERIFA, fontStyle: "italic", fontSize: 21, color: CINZA }}>Coin laundry · inquire at the counter</div>
         <div style={{ position: "absolute", left: 20, right: 20, top: 128, height: 1.5, background: TINTA }} />
         <div style={{ position: "absolute", left: 20, top: 140, ...cap(20) }}>Asking price</div>
-        {op > 0 ? <div style={{ position: "absolute", right: 20, top: 140, opacity: op, ...cap(20, { color: "#7a5a1e" }) }}>an opinion</div> : null}
-        {op > 0 ? <div style={{ position: "absolute", left: 10, top: 166, width: 480 * op, height: 104, border: `3px solid ${LATAO}`, borderRadius: 4, boxSizing: "border-box" }} /> : null}
         <Entra t0={t287} style={{ ...num, top: 168 }}>$287,000</Entra>
+        {op > 0 ? <div style={{ position: "absolute", left: ANUNCIO.opiniao[0], top: ANUNCIO.opiniao[1], width: ANUNCIO.opiniao[2], height: ANUNCIO.opiniao[3], opacity: 0.94 * op,
+          transform: `rotate(-4deg) scale(${1.3 - 0.3 * op})`, border: "6px solid #a3392a", borderRadius: 10, boxSizing: "border-box", display: "flex", alignItems: "center",
+          justifyContent: "center", fontFamily: NUM, fontWeight: 800, fontSize: 74, letterSpacing: -1, color: "#a3392a", whiteSpace: "nowrap", background: "#f3ecdb", boxShadow: "3px 4px 0 rgba(8,18,13,.25)" }}>AN OPINION</div> : null}
         <div style={{ position: "absolute", left: 20, right: 20, top: 292, height: 1.5, background: TINTA }} />
         <div style={{ position: "absolute", left: 20, top: 304, ...cap(20) }}>Paid to the owner · a year</div>
         <Entra t0={t77} style={{ ...num, top: 330 }}>$77,000</Entra>
@@ -168,7 +170,7 @@ export const Anuncio: React.FC<{ t287: number; t77: number; tFonte: number; tOpi
 };
 
 // o gráfico da parede (900 × 540): anos até o dinheiro voltar, a lavanderia contra a bolsa
-export const GRAF = { w: 900, h: 540, base: 468, u: 13, nA: [96, 286, 330, 104], nB: [470, 64, 400, 104], rot: [100, 246] };
+export const GRAF = { w: 900, h: 540, base: 468, u: 13, nA: [96, 286, 330, 104], nB: [470, 88, 400, 104], rot: [100, 246] };
 export const Grafico: React.FC<{ tA: number; tB: number; tPaga: number }> = ({ tA, tB, tPaga }) => {
   const NOW = useNow(), gA = outC(lin(NOW, tA, tA + 0.3)), gB = outC(lin(NOW, tB, tB + 0.35)), pg = outC(lin(NOW, tPaga, tPaga + 0.3));
   const { base, u } = GRAF;
@@ -185,7 +187,7 @@ export const Grafico: React.FC<{ tA: number; tB: number; tPaga: number }> = ({ t
         <Entra t0={tB + 0.12} style={{ left: GRAF.nB[0], top: GRAF.nB[1], ...num }}>20+<span style={{ fontSize: 42, fontWeight: 600, letterSpacing: 0, marginLeft: 14 }}>years</span></Entra>
         <div style={{ position: "absolute", left: 96, top: base + 8, fontFamily: SERIFA, fontStyle: "italic", fontSize: 32, color: TINTA }}>this laundromat</div>
         <div style={{ position: "absolute", left: 500, top: base + 8, fontFamily: SERIFA, fontStyle: "italic", fontSize: 32, color: TINTA }}>the stock market</div>
-        <Entra t0={tB + 0.12} dur={0.35} style={{ left: 702, top: base - 112, width: 196, fontFamily: MONO, fontWeight: 500, fontSize: 20, lineHeight: 1.3, color: "#4c4840" }}>
+        <Entra t0={tB + 0.12} style={{ left: 702, top: base - 112, width: 196, fontFamily: MONO, fontWeight: 500, fontSize: 20, lineHeight: 1.3, color: "#4c4840" }}>
           S&amp;P 500<br />price ÷<br />earnings <span style={{ whiteSpace: "nowrap" }}><Aprox s={22} cor="#4c4840" />28</span><br />Jan 2026</Entra>
         {/* a-4, «buyers won't pay much more than four years»: rótulo de latão sobre o 4 e um fio sob a coluna */}
         {pg > 0 ? <div style={{ position: "absolute", left: GRAF.rot[0], top: GRAF.rot[1], opacity: pg, ...cap(28, { color: "#7a5a1e", letterSpacing: 3 }) }}>what buyers pay</div> : null}

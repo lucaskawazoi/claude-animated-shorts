@@ -42,7 +42,7 @@ const Proprio: React.FC<{ elenco: Elenco; caixas?: boolean }> = ({ elenco, caixa
       <FilmA shots={M.SHOTS} />
       {M.ETIQUETAS.map((e) => <EtiquetaA key={e.nome} {...e} />)}
       <AvisoA />
-      <Legenda F={FR} fora={M.NUMEROS.map((n) => [n.t0, n.t1] as [number, number])} />
+      <Legenda F={FR} />{/* passada 2: a legenda nunca some; o número é que fica longe dela */}
       {caixas ? <Caixas N={M.NUMEROS} /> : null}
     </AbsoluteFill>
   );
