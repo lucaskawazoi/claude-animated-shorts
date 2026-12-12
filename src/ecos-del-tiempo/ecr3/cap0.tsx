@@ -190,7 +190,7 @@ const Cuenta: React.FC<{ verso?: boolean; selo?: number }> = ({ verso, selo }) =
     <div style={{ width: CU_W, height: CU_H, position: "relative", background: verso ? "linear-gradient(170deg, #fbf5e2, #ecdfbf)" : "linear-gradient(175deg, #fbf7ec, #efe7d4)" }}>
       {verso ? null : <>
         <div style={{ position: "absolute", left: 0, right: 0, top: 18, textAlign: "center", fontFamily: MAQ, fontWeight: 700, fontSize: 31, letterSpacing: 1, color: "#2a2018" }}>LA CUENTA</div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 60, textAlign: "center", fontFamily: MAQ, fontSize: 13, letterSpacing: 2, color: "#4a3d30" }}>CAFÉ · RESTAURANTE</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 60, textAlign: "center", fontFamily: MAQ, fontSize: 13, letterSpacing: 2, color: "#4a3d30" }}>GASTOS DE LA RED</div>
         <Regua x={20} y={84} w={160} e={1} />
         <Relleno x={22} y={96} w={156} n={7} lh={18} seed={21} />
         <Regua x={20} y={228} w={160} e={1.5} />
@@ -235,8 +235,9 @@ const Letreiro: React.FC<{ w: number; h: number; l1: string; l2?: string; from: 
     </div>
   );
 };
-// o boneco de papel: de pé, sem vida (é papel); depois de um tranco balança (bal) e cai de costas girando na aba do pé
-// (cai = [começo, pouso]); deitado, visto de cima, vira um trapézio fino. Perspectiva por CSS dentro da camada.
+// o boneco de papel: de pé, sem vida (é papel); depois de um tranco balança (bal) e TOMBA DE LADO girando na aba do pé
+// (cai = [começo, pouso]), e fica deitado inteiro em cima da mesa, legível. (Antes caía de costas e virava uma lasca
+// achatada: o leitor de fora viu «borrão» e «inseto», 12/12.) Sobe meia largura na queda para deitar sobre o tampo.
 const anguloQueda = (NOW: number, bal?: number, cai?: [number, number]) => {
   let a = 0;
   if (bal !== undefined && NOW > bal) { const u = NOW - bal; a = 10 * Math.exp(-u * 2.4) * Math.sin(u * 16); }
@@ -248,11 +249,11 @@ const anguloQueda = (NOW: number, bal?: number, cai?: [number, number]) => {
   return a;
 };
 const Boneco: React.FC<{ w: number; h: number; src: string; bal?: number; cai?: [number, number]; flip?: boolean; tom?: number }> = ({ w, h, src, bal, cai, flip, tom = 1 }) => {
-  const NOW = useNow(), a = anguloQueda(NOW, bal, cai);
+  const NOW = useNow(), a = anguloQueda(NOW, bal, cai), sobe = cai ? (w * 0.42) * Math.sin((clamp(a / 90) * Math.PI) / 2) : 0;
   return (
-    <div style={{ width: w, height: h, perspective: h * 2.4, perspectiveOrigin: "50% 45%" }}>
+    <div style={{ width: w, height: h }}>
       <Img src={staticFile(DIR + src + ".png")} maxRetries={10} style={{ width: w, height: h, display: "block", transformOrigin: "50% 97%",
-        transform: `${flip ? "scaleX(-1) " : ""}rotateX(${a.toFixed(2)}deg)`, filter: tom !== 1 || a > 30 ? `brightness(${(tom * (1 - 0.25 * clamp((a - 30) / 60))).toFixed(3)})` : undefined }} />
+        transform: `translateY(${(-sobe).toFixed(2)}px) ${flip ? "scaleX(-1) " : ""}rotate(${a.toFixed(2)}deg)`, filter: tom !== 1 || a > 30 ? `brightness(${(tom * (1 - 0.12 * clamp((a - 30) / 60))).toFixed(3)})` : undefined }} />
     </div>
   );
 };
@@ -319,8 +320,9 @@ const Pino: React.FC<{ w: number; h: number; from: number }> = ({ w, h, from }) 
 };
 const Fita: React.FC<{ w: number; h: number; from: number }> = ({ w, h, from }) => {
   const NOW = useNow(), p = clamp((NOW - from) / 0.22);
+  // fita de luto com as pontas em V (um retângulo preto lia como «bastão»)
   return <div style={{ width: w, height: h, transform: "rotate(-28deg)", clipPath: `inset(0 ${(1 - p) * 100}% 0 0)` }}>
-    <div style={{ width: w, height: h, background: "linear-gradient(#2a2a2e, #050506 45%, #1c1c20)", boxShadow: "0 3px 5px rgba(0,0,0,.45)" }} /></div>;
+    <div style={{ width: w, height: h, background: "linear-gradient(#34343a, #0a0a0c 45%, #222228)", clipPath: "polygon(0 0, 100% 0, 91% 50%, 100% 100%, 0 100%, 9% 50%)" }} /></div>;
 };
 // fio vermelho do alfinete (no mapa, longe) até a mão do boneco (na mesa, perto): desenhado na tela a cada quadro
 const Fio: React.FC<{ w: number; h: number; cam: Key[]; a: V2; da: number; b: V2; db: number; from: number }> = ({ w, h, cam, a, da, b, db, from }) => {
@@ -332,12 +334,16 @@ const Fio: React.FC<{ w: number; h: number; cam: Key[]; a: V2; da: number; b: V2
 };
 const Luva: React.FC<{ w: number; h: number }> = ({ w, h }) => <div style={{ width: w, height: h, borderRadius: "50%", background: "radial-gradient(circle at 38% 32%, #4a2c1e, #24130b 70%)", border: `${w * 0.07}px solid #170c06`, boxSizing: "border-box" }} />;
 // o organograma real (arquivo britânico, WO 208/4374): a imagem como ela é, presa com duas tachinhas
-const Organigrama: React.FC<{ w: number; h: number }> = ({ w, h }) => (
-  <div style={{ width: w, height: h, position: "relative", background: "#efece4", outline: `${h * 0.004}px solid rgba(0,0,0,.35)` }}>
-    <Img src={staticFile(DIR + "arquivo/organigrama.jpg")} maxRetries={10} style={{ position: "absolute", left: 0, top: 0, width: w, height: h }} />
-    {[0.035, 0.965].map((x) => <div key={x} style={{ position: "absolute", left: w * x - h * 0.022, top: h * 0.012, width: h * 0.044, height: h * 0.044, borderRadius: "50%", background: "radial-gradient(circle at 35% 35%, #ff7a6a, #a51410)" }} />)}
-  </div>
-);
+// Fica na penumbra até a câmera voar para ele (20,6 → 20,95): assim não rouba o olho nem «entrega» a revelação do 27.
+const Organigrama: React.FC<{ w: number; h: number }> = ({ w, h }) => {
+  const NOW = useNow(), luz = 0.38 + 0.62 * io(lin(NOW, 20.6, 20.95));
+  return (
+    <div style={{ width: w, height: h, position: "relative", background: "#efece4", outline: `${h * 0.004}px solid rgba(0,0,0,.35)`, filter: luz < 0.999 ? `brightness(${luz.toFixed(3)})` : undefined }}>
+      <Img src={staticFile(DIR + "arquivo/organigrama.jpg")} maxRetries={10} style={{ position: "absolute", left: 0, top: 0, width: w, height: h }} />
+      {[0.035, 0.965].map((x) => <div key={x} style={{ position: "absolute", left: w * x - h * 0.022, top: h * 0.012, width: h * 0.044, height: h * 0.044, borderRadius: "50%", background: "radial-gradient(circle at 35% 35%, #ff7a6a, #a51410)" }} />)}
+    </div>
+  );
+};
 // a esquela do Juan (280 × 380 unidades): borda preta, cruz, o nome; a foto (portal) é uma camada à parte por cima
 const ES_W = 280, ES_H = 380, ES_FOTO = { x: 50, y: 196, w: 180, h: 120 };
 const Esquela: React.FC<{ w: number; h: number }> = ({ w, h }) => (
@@ -345,7 +351,7 @@ const Esquela: React.FC<{ w: number; h: number }> = ({ w, h }) => (
     <div style={{ position: "absolute", left: 0, top: 0, width: ES_W, height: ES_H, transform: `scale(${w / ES_W})`, transformOrigin: "0 0", background: "linear-gradient(172deg, #f8f3e6, #ebe2cc)", boxShadow: "0 8px 18px rgba(0,0,0,.5)" }}>
       <div style={{ position: "absolute", left: 12, top: 12, right: 12, bottom: 12, border: "9px solid #141110" }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 34, textAlign: "center", fontFamily: SERIF, fontSize: 58, lineHeight: 1, color: "#141110" }}>†</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 112, textAlign: "center", fontFamily: SERIF, fontWeight: 700, fontSize: 22, letterSpacing: 0.5, color: "#141110" }}>JUAN PUJOL GARCÍA</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 114, textAlign: "center", fontFamily: SERIF, fontWeight: 700, fontSize: 19, letterSpacing: 0.3, color: "#141110" }}>JUAN PUJOL GARCÍA</div>
       <Regua x={90} y={156} w={100} e={1.5} />
       <Relleno x={60} y={330} w={160} n={2} lh={15} seed={41} />
     </div>
@@ -385,7 +391,9 @@ const vooRecorteA: Layer = hud(CAM_A, 9.25, (w, h) => <Voo w={w} h={h} t0={T_SOL
 const sLiverpool: Shot = { a: 0, b: T_AB, fade: 0, atmos: { poeira: 12, seed: 5 },
   focus: (t) => (t < 1.3 ? 21.9 : t < 2.6 ? 21.9 + (PG_D - 21.9) * io(lin(t, 1.3, 2.5)) : PG_D),
   layers: [FONTES, ...BGP("prof/cen-liverpool-1942", DS_LIV).flatMap((L) => longe({ ...L, to: T_FILL }, CAM_A, 0, T_FILL, 0.5)),
-    H((w, h) => <Neblina w={w} h={h} o={0.55} />, 0, Wp(0, 600, 21)[1], 21, 2600, 380, { to: T_FILL }),
+    // só no fim da rua (entre os prédios): com 2600 de largura a névoa passava por cima dos sacos de areia e dos barris e a
+    // fatia da frente a cortava em linha reta (duas manchas retangulares)
+    H((w, h) => <Neblina w={w} h={h} o={0.5} />, -100, Wp(0, 600, 21)[1], 21, 1250, 380, { to: T_FILL }),
     H((w, h) => <Letreiro w={w} h={h} l1="LIVERPOOL" l2="NOVIEMBRE DE 1942" from={0.3} />, Wp(470, 260, 21.8)[0], Wp(470, 260, 21.8)[1], 21.8, 900, 300, { from: 0.3, to: T_FILL }),
     H((w, h) => <Pagina w={w} h={h} />, PG_C[0], PG_C[1], PG_D, PGW, PGH),
     vooRecorteA],
@@ -422,13 +430,15 @@ const MESA_D = 10.78, MESA_Y = Wp(0, 531, MESA_D)[1], BON_HW = (122 * PX * MESA_
 const PIN_D = 33.7, PIN: V2 = Wp(386, 337, PIN_D);
 const MAPA_T: V2 = [-280, -150], MAPA_Z = 2.6;                   // pousa no mapa em «Inglaterra»
 const GER_X = MAPA_T[0] + ((960 + (PIN[0] - MAPA_T[0]) * (F / (PIN_D - MAPA_Z)) - 960) * (MESA_D - MAPA_Z)) / F; // o boneco embaixo do alfinete
-const VIU_X = GER_X + 0.62 * BON_HW;
-const GER_CAI: [number, number] = [14.5, 14.86], VIU_CAI: [number, number] = [15.8, 16.14];
+const VIU_X = GER_X + 1.32 * BON_HW; // longe o bastante para o Gerbers deitar entre os dois
+// tombam NA PALAVRA: o Gerbers em «existió» (14,3) e a viúva em «tampoco» (15,54); antes era 14,5 e 15,8 (tarde)
+const GER_CAI: [number, number] = [14.28, 14.6], VIU_CAI: [number, number] = [15.56, 15.86];
 const viuMv = (t: number) => desl(MESA_D, 420 * (1 - outC(lin(t, 10.36, 10.75))), 0);
 const gerMao: V2 = [GER_X - (BON_HW * asp("pd-gerbers")) / 2 + 0.83 * BON_HW * asp("pd-gerbers"), MESA_Y - BON_HW + 0.6 * BON_HW];
 const GER_PE: V2 = [GER_X, MESA_Y], VIU_PE: V2 = [VIU_X, MESA_Y];
 const GER_MID: V2 = [(GER_X + VIU_X) / 2, MESA_Y - 0.35 * BON_HW];
 const TWO_T: V2 = [-40, -60];
+const CRAVA: V2 = [GER_MID[0], MESA_Y - 0.36 * BON_HW], Z_CRAVA = 6.4;
 const CAM_B: Key[] = [
   K(T_AB, [(face(ALE, ALE_P[0], ALE_HW, ALE_P[1])[0] + CL_C[0]) / 2, (face(ALE, ALE_P[0], ALE_HW, ALE_P[1])[1] + CL_C[1]) / 2 + 20], 4.2, 0),
   K(T_POUSA + 0.05, [(face(ALE, ALE_P[0], ALE_HW, ALE_P[1])[0] + CL_C[0]) / 2 + 4, (face(ALE, ALE_P[0], ALE_HW, ALE_P[1])[1] + CL_C[1]) / 2 + 22], 4.3, 0, "l"),
@@ -437,30 +447,37 @@ const CAM_B: Key[] = [
   ...segura(10.45, 11.05, [MAPA_T[0] + 40, MAPA_T[1] + 10], MAPA_Z + 0.2, 0, "io"), // a viúva chega
   ...segura(11.6, 12.85, TWO_T, 0.6, 0, "io"),                                  // o alemão levanta os olhos; os dois de papel
   K(HITS.nunca, [GER_MID[0], GER_MID[1] - 10], 5.4, 0, "io"),
-  ...segura(14.2, T_S2B, [GER_X + 10, MESA_Y - 0.42 * BON_HW], 7.2, 0, "o"),    // crava no Gerbers
+  ...segura(14.2, T_S2B, CRAVA, Z_CRAVA, 0, "o"),    // crava nos dois: o Gerbers tomba para o lado da viúva, as duas etiquetas cabem
 ];
 const sc1 = 1.03 + 0.12 * Math.exp(-(T_S2B - HITS.nunca) / 0.17);           // escala que o impacto ainda deixa em T_S2B
-const Z_B2 = MESA_D - (MESA_D - 7.2) / sc1;
-const CAM_B2: Key[] = [...segura(T_S2B, 15.05, [GER_X + 10, MESA_Y - 0.42 * BON_HW], Z_B2, 0, "l"), ...segura(15.5, T_BC + 0.1, [GER_MID[0], MESA_Y - 0.3 * BON_HW], 6.45, 0, "io")];
+const Z_B2 = MESA_D - (MESA_D - Z_CRAVA) / sc1;
+const CAM_B2: Key[] = [...segura(T_S2B, 15.05, CRAVA, Z_B2, 0, "l"), ...segura(15.5, T_BC + 0.1, [GER_MID[0] + 0.3 * BON_HW, MESA_Y - 0.3 * BON_HW], 6.2, 0, "io")];
 const camBAll = (t: number) => (t < T_S2B ? camAt(CAM_B, t) : camAt(CAM_B2, t));
 const madridB = (cam: Key[], a: number, b: number) => madrid().flatMap((L) => longe(L, cam, a, b));
 const bonecosB: Layer[] = [
   boneco("pd-gerbers", GER_X, MESA_Y, MESA_D, BON_HW, { bal: HITS.nunca, cai: GER_CAI }),
-  { ...boneco("pd-viuda", VIU_X, MESA_Y, MESA_D, BON_HW, { bal: 15.54, cai: VIU_CAI }), from: 10.36, mv: viuMv },
+  { ...boneco("pd-viuda", VIU_X, MESA_Y, MESA_D, BON_HW, { bal: 15.1, cai: VIU_CAI }), from: 10.36, mv: viuMv },
 ];
 const T_MAPA = 8.6;
+const ALE_FACE: V2 = face(ALE, ALE_P[0], ALE_HW, ALE_P[1]);
 const extrasB: Layer[] = [
   T("MADRID", Wp(905, 190, 33.6)[0], Wp(905, 190, 33.6)[1], 33.6, 66, 6.35, SIGN, 0.4),
   H((w, h) => <Pino w={w} h={h} from={8.22} />, PIN[0], PIN[1], PIN_D, 84, 84, { from: 8.22 }),
-  H((w, h) => <Fita w={w} h={h} from={9.45} />, PIN[0], PIN[1], PIN_D - 0.04, 380, 62, { from: 9.45 }),
-  etiqueta("AGENTE N.º 2", CAM_B, T_MAPA, [proj(CAM_B, T_MAPA, GER_PE, MESA_D)[0] - 250, proj(CAM_B, T_MAPA, GER_PE, MESA_D)[1] - 150], MESA_D - 0.05, 54, 8.36, [205, 20]),
-  etiqueta("LA VIUDA", CAM_B, 10.8, [proj(CAM_B, 10.8, VIU_PE, MESA_D)[0] + 230, proj(CAM_B, 10.8, VIU_PE, MESA_D)[1] - 110], MESA_D - 0.05, 54, 10.62, [-150, 10]),
+  H((w, h) => <Fita w={w} h={h} from={9.45} />, PIN[0], PIN[1], PIN_D - 0.04, 250, 44, { from: 9.45 }),
+  // o nome na etiqueta (quem vê pela primeira vez não liga «agente n.º 2» ao Gerbers da fala); somem no close da queda,
+  // onde sairiam cortadas pela borda
+  etiqueta("GERBERS · N.º 2", CAM_B, T_MAPA, [proj(CAM_B, T_MAPA, GER_PE, MESA_D)[0] - 238, proj(CAM_B, T_MAPA, GER_PE, MESA_D)[1] - 150], MESA_D - 0.05, 54, 8.36, [215, 20], { to: 14.15 }),
+  etiqueta("LA VIUDA", CAM_B, 10.8, [proj(CAM_B, 10.8, VIU_PE, MESA_D)[0] + 230, proj(CAM_B, 10.8, VIU_PE, MESA_D)[1] - 110], MESA_D - 0.05, 54, 10.62, [-150, 10], { to: 14.15 }),
+  // quem é o homem de cinza: dito na tela enquanto a fala diz «el espionaje alemán»
+  etiqueta("ESPIONAJE ALEMÁN", CAM_B, 7.6, [proj(CAM_B, 7.6, ALE_FACE, ALE_D)[0] - 440, proj(CAM_B, 7.6, ALE_FACE, ALE_D)[1] + 30], ALE_D - 0.1, 64, 6.95, [290, -10], { to: 8.38 }),
 ];
 const fioB: Layer = hud(CAM_B, 7.0, (w, h) => <Fio w={w} h={h} cam={CAM_B} a={PIN} da={PIN_D} b={gerMao} db={MESA_D} from={8.3} />, { from: 8.3, to: HITS.nunca });
 const vooRecorteB: Layer = hud(CAM_B, 5.5, (w, h) => <Voo w={w} h={h} t0={T_AB} t1={T_POUSA} de={() => COBRE_1}
   para={(t) => { const c = proj(CAM_B, t, naAle(0.807, 0.251, t), CL_D); return { x: c[0], y: c[1], u: (esc(CAM_B, t, CL_D) * CL_W) / RC_W, rot: aleRot(t), sk: CL_SK }; }}
   ease={(p) => 1 - Math.pow(1 - p, 2.1)} arco={-30} pw={RC_W} ph={RC_H} face={() => ({ node: <Recorte />, fx: 1 })} />, { to: T_POUSA });
-const noExiste = (cam: Key[]) => Htela((w, h) => <Stamp txt="NO EXISTIÓ" from={14.93} rot={-10} w={w} h={h} />, cam, 15.0, [1010, 330], MESA_D - 0.1, 620, 200, { from: 14.93, to: 16.05 });
+// o carimbo cai EM CIMA do Gerbers deitado, logo depois do pouso (antes ficava solto no ar, na cara da viúva)
+const noExiste = (cam: Key[]) => { const s = proj(cam, 15.0, [GER_X + 0.42 * BON_HW, MESA_Y - 0.5 * BON_HW], MESA_D);
+  return Htela((w, h) => <Stamp txt="NO EXISTIÓ" from={14.8} rot={-8} w={w} h={h} />, cam, 15.0, s, MESA_D - 0.1, 440, 140, { from: 14.8, to: 16.05 }); }; // meio em cima dele, sem tapar o rosto; o som do carimbo é em 14,86
 const tesouraB: Layer = hud(CAM_B2, 6.75, (w, h) => <TesouraVoo w={w} h={h} t0={16.06} t1={16.6} />, { from: 16.06 });
 const sMadrid1: Shot = { a: T_AB, b: T_S2B, fade: 0, hits: [HITS.nunca], atmos: { poeira: 22, seed: 7, raios: { x: 0.84, ang: 26, forca: 0.4 } },
   focus: (t) => (t < 7.3 ? ALE_D : t < 8.0 ? ALE_D + (21 - ALE_D) * io(lin(t, 7.3, 7.9)) : t < 8.4 ? 21 - (21 - MESA_D) * io(lin(t, 8.0, 8.4)) : t < 11.2 ? MESA_D : t < 12.9 ? ALE_D + 0.8 : MESA_D),
@@ -486,7 +503,7 @@ const MID_TELA: V2 = [(peTela(GER_PE)[0] + peTela(VIU_PE)[0]) / 2, (peTela(GER_P
 const L0: V2 = (() => { const w = Wp(640, 446, MESA3_D); return [w[0] - ((MID_TELA[0] - 960) * (MESA3_D - Z3)) / F, w[1] - ((MID_TELA[1] - 540) * (MESA3_D - Z3)) / F]; })();
 const JU = "c0-juan-tijeras", JU_D = 12.73, JU_HW = (560 * PX * JU_D) / F, JU_P: V2 = Wp(865, 775, JU_D);
 const TO = "c0-tomas-anota", TO_D = 12.7, TO_HW = (615 * PX * TO_D) / F, TO_P: V2 = Wp(1075, 790, TO_D);
-const JFACE = face(JU, JU_P[0], JU_HW, JU_P[1], true);
+const TO_FACE: V2 = face(TO, TO_P[0], TO_HW, TO_P[1]);
 // o organograma na parede de anotações (fatia p1) e o enquadramento que o deixa com 1120 px de largura
 const DOC_D = 33.25, DOC_W = (420 * PX * DOC_D) / F, DOC_H = DOC_W / (1278 / 908), DOC_C: V2 = Wp(612, 192, DOC_D);
 const DOC_SX = 690, DOC_SY = 448, Z_DOC = DOC_D - (DOC_W * F) / 1120;
@@ -526,13 +543,18 @@ const CAM_C2: Key[] = [
   ...segura(24.5, 25.1, ROW_6, 1.8, 0, "io"),     // GASTOS
   K(T_CD, [ROW_6[0] + 4, ROW_6[1] + 1], 1.9, 0, "l"),
 ];
+// os dois somem (0,2 s) quando a câmera arranca para o documento: senão viram duas cabeças enormes e desfocadas na frente dele
+const some = (t: number) => 1 - lin(t, 20.52, 20.72);
 const juanC: Layer[] = [
-  { ...Pg(JU, JU_P[0], JU_P[1], JU_D, JU_HW, { flip: true }), to: 22.2 },
+  { ...Pg(JU, JU_P[0], JU_P[1], JU_D, JU_HW, { flip: true }), to: 20.74, mv: (t) => ({ o: some(t) }) },
   { ...Pg(JP, JP_P[0], JP_P[1], JU_D, JP_HW), from: 22.2 },
 ];
 // entra só depois de 19,55, quando o cartão da foto real (canto de cima à direita, até 19,6) já está saindo
-const tomasC: Layer = { ...Pg(TO, TO_P[0], TO_P[1], TO_D, TO_HW, { from: 19.53, to: 22.2 }),
-  mv: (t) => ({ ...desl(TO_D, 1000 * (1 - outC(lin(t, 19.55, 20.0))), -(t < 20.0 ? Math.abs(Math.sin((t - 19.55) * 10)) * 18 : 0)) }) };
+const tomasC: Layer = { ...Pg(TO, TO_P[0], TO_P[1], TO_D, TO_HW, { from: 19.53, to: 20.74 }),
+  mv: (t) => ({ ...desl(TO_D, 1000 * (1 - outC(lin(t, 19.55, 20.0))), -(t < 20.0 ? Math.abs(Math.sin((t - 19.55) * 10)) * 18 : 0)), o: some(t) }) };
+// e continua na sala quando o Juan apresenta as fileiras (antes sumia sem explicação): de pé à direita, junto da poltrona
+const TO2_P: V2 = Wp(1300, 800, TO_D);
+const tomasFilas: Layer = { ...Pg(TO, TO2_P[0], TO2_P[1], TO_D, TO_HW * 0.82, { life: 0.5 }), from: 22.2 };
 const caidosC: Layer[] = [[GER_PE, "pd-gerbers", GER_CAI] as const, [VIU_PE, "pd-viuda", VIU_CAI] as const].map(([pe, src, cai]) => {
   const w = unproj(CAM_C, T_BC, peTela(pe), MESA3_D), hw = H_TELA / esc(CAM_C, T_BC, MESA3_D);
   return boneco(src, w[0], w[1], MESA3_D, hw, { cai });
@@ -573,11 +595,13 @@ const londresC = (cam: Key[], a: number, b: number, extra: Layer[]) => [...londr
 const sLondres1: Shot = { a: T_BC, b: T_S3B, fade: 0, hits: [HITS.veintisiete], atmos: { poeira: 18, seed: 9 },
   focus: (t) => (t < 16.42 ? MESA3_D : t < 17.3 ? MESA3_D + (JU_D - MESA3_D) * io(lin(t, 16.42, 17.2)) : t < 20.6 ? JU_D : DOC_D),
   layers: [FONTES, ...londresC(CAM_C, T_BC, T_S3B, [...juanC, tomasC, aparasC, ...caidosC]), ...docLayers, tesouraC,
-    etiqueta("JUAN PUJOL", CAM_C, 17.4, [JFACE[0] < 0 ? 700 : 700, 470], JU_D - 0.15, 58, 16.85, [260, -40], { to: 21.0 })],
+    // a etiqueta presa NELE (o fio chega ao braço), abaixo da mesa; sai antes do voo para o documento
+    etiqueta("JUAN PUJOL", CAM_C, 17.4, [proj(CAM_C, 17.4, JU_P, JU_D)[0] - 370, proj(CAM_C, 17.4, [JU_P[0], JU_P[1] - 0.42 * JU_HW], JU_D)[1]], JU_D - 0.15, 58, 16.85, [300, -60], { to: 20.5 }),
+    etiqueta("OFICIAL BRITÁNICO", CAM_C, 20.2, [proj(CAM_C, 20.2, TO_FACE, TO_D)[0] + 330, proj(CAM_C, 20.2, TO_FACE, TO_D)[1] + 250], TO_D - 0.15, 50, 19.98, [-150, -40], { to: 20.5 })],
   cam: CAM_C };
 const sLondres2: Shot = { a: T_S3B, b: T_CD, fade: 0, atmos: { poeira: 18, seed: 9 },
   focus: (t) => (t < 22.5 ? DOC_D : FILA_D),
-  layers: [FONTES, ...londresC(CAM_C2, T_S3B, T_CD, [...juanC, tomasC, ...caidosC, ...filasC]), ...docLayers, ...tagsC, vooTag], cam: CAM_C2 };
+  layers: [FONTES, ...londresC(CAM_C2, T_S3B, T_CD, [...juanC, tomasFilas, ...caidosC, ...filasC]), ...docLayers, ...tagsC, vooTag], cam: CAM_C2 };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // D · Madri de novo (T_CD → T_EF): o papel liso do outro lado da lente vira «LA CUENTA» e pousa no espeto da mesa; o
@@ -593,7 +617,9 @@ const A2 = "c0-aleman-paga", A2_D = 9.4, A2_HW = (600 * PX * A2_D) / F, A2_P: V2
 const CU_D = 10.74, CU_WW = (66 * PX * CU_D) / F, CU_HH = (CU_WW * CU_H) / CU_W, CU_C: V2 = Wp(530, 458, CU_D);
 const T_CONTA = 25.88, T_PAGADO = 26.87;
 const J4_D = 12.5, J4_HW = (451 * PX * J4_D) / F, J4_P: V2 = Wp(400, 747, J4_D); // de pé logo atrás da mesa, na frente da cadeira; as mãos abertas ficam acima do tampo
-const PES_D = 10.7, PES_W = (120 * PX * PES_D) / F, PES_H = PES_W / asp("pesetas"), PES_B: V2 = Wp(700, 529, PES_D);
+const PES_D = 10.7, PES_W = (120 * PX * PES_D) / F, PES_H = PES_W / asp("pesetas"), PES_B: V2 = Wp(652, 529, PES_D); // inteiro em cima do tampo (em 700 passava da quina e parecia flutuar)
+// a conta, o espeto e o maço saem da mesa quando a primeira pergunta acaba: cada pergunta fica com uma imagem só
+const limpa = (t: number) => 1 - lin(t, 29.98, 30.22), T_LIMPA = 30.24;
 const CAM_D: Key[] = [
   ...segura(T_CD, T_CONTA, [CU_C[0] + 70, CU_C[1] + 10], 4.6, 0, "l"),
   K(HITS.pago, [CU_C[0] + 40, CU_C[1] + 25], 4.8, 0, "o"), K(T_S4B, [CU_C[0] + 40, CU_C[1] + 25], 4.8, 0, "l"),
@@ -637,31 +663,31 @@ const juanD: Layer[] = [
 ];
 const espeto: Layer = H((w, h) => <svg viewBox="0 0 40 200" style={{ width: w, height: h, overflow: "visible" }}>
   <ellipse cx={20} cy={194} rx={18} ry={5} fill="#2a2420" /><rect x={18.5} y={8} width={3} height={186} fill="#8d8a84" /><path d="M 18.5 8 L 20 0 L 21.5 8 Z" fill="#b8b4ac" /></svg>,
-  CU_C[0], (CU_C[1] - CU_HH * 0.42 + MESA_Y + 3) / 2, CU_D + 0.03, CU_WW * 0.2, MESA_Y + 3 - (CU_C[1] - CU_HH * 0.42));
+  CU_C[0], (CU_C[1] - CU_HH * 0.42 + MESA_Y + 3) / 2, CU_D + 0.03, CU_WW * 0.2, MESA_Y + 3 - (CU_C[1] - CU_HH * 0.42), { to: T_LIMPA, mv: (t) => ({ o: limpa(t) }) });
 const contaMesa: Layer = H((w, h) => <div style={{ transform: `scale(${w / CU_W})`, transformOrigin: "0 0" }}><Cuenta selo={T_PAGADO} /></div>, CU_C[0], CU_C[1], CU_D, CU_WW, CU_HH,
-  { from: T_CONTA, mv: () => ({ rot: -4 }) });
+  { from: T_CONTA, to: T_LIMPA, mv: (t) => ({ rot: -4, o: limpa(t) }) });
 const vooConta: Layer = hud(CAM_D, 7.0, (w, h) => <Voo w={w} h={h} t0={T_CD} t1={T_CONTA} de={() => ({ x: 960, y: 540, u: 10.5, rot: 4, sk: 0 })}
   para={(t) => { const c = proj(CAM_D, t, CU_C, CU_D); return { x: c[0], y: c[1], u: (esc(CAM_D, t, CU_D) * CU_WW) / CU_W, rot: -4, sk: 0 }; }}
   ease={(p) => 1 - Math.pow(1 - p, 2.4)} arco={-40} pw={CU_W} ph={CU_H}
   face={(t, p) => { const v = vira(p, 0.3, 0.75); return { node: <Cuenta verso={!v.depois} />, fx: v.fx }; }} />, { to: T_CONTA });
-const pesetas: Layer = O("pesetas", PES_B[0], PES_B[1] - PES_H / 2, PES_D, PES_H, { from: 25.62,
+const pesetas: Layer = O("pesetas", PES_B[0], PES_B[1] - PES_H / 2, PES_D, PES_H, { from: 25.62, to: T_LIMPA,
   mv: (t) => { const u = clamp((t - 25.62) / (HITS.pago - 25.62)), b = t > HITS.pago ? Math.exp(-(t - HITS.pago) * 10) * Math.abs(Math.sin((t - HITS.pago) * 26)) * 40 : 0;
-    return { ...desl(PES_D, -40 * (1 - u), -1100 * (1 - u * u) - b), rot: -18 * (1 - u) + 3 }; } });
+    return { ...desl(PES_D, -40 * (1 - u), -1100 * (1 - u * u) - b), rot: -18 * (1 - u) + 3, o: limpa(t) }; } });
 const B2_X = Wp(610, 531, MESA_D)[0];
 const bonecoQ2: Layer = boneco("pd-marinero", B2_X, MESA_Y, MESA_D, BON_HW * 1.05, {}, { from: 30.24, to: 32.45 });
 // as duas medalhas pousam na mesa, uma de cada lado do Juan
 const MED_D = 10.76, MED_HP = 128;
-const medalha = (src: string, px: number, a: number) => { const hw = (MED_HP * PX * MED_D) / F, p = Wp(px, 529, MED_D);
+const medalha = (src: string, px: number, a: number, k = 1) => { const hw = (k * MED_HP * PX * MED_D) / F, p = Wp(px, 529, MED_D);
   return O(src, p[0], p[1] - hw / 2, MED_D, hw, { from: a, sharp: true, mv: (t) => { const u = clamp((t - a) / 0.32), b = t > a + 0.32 ? Math.exp(-(t - a - 0.32) * 9) * Math.abs(Math.sin((t - a - 0.32) * 24)) * 30 : 0;
     return { ...desl(MED_D, 0, -900 * (1 - u * u) - b), rot: 10 * (1 - u) * (px < 560 ? -1 : 1) }; } }); };
-const medalhas: Layer[] = [medalha("c0-cruz", 255, 34.27), medalha("c0-medalla-britanica", 600, 34.36)];
+const medalhas: Layer[] = [medalha("c0-cruz", 255, 34.27, 0.8), medalha("c0-medalla-britanica", 600, 34.36)]; // a cruz é mais larga: menor, para as duas pesarem igual
 const tagsMed = (): Layer[] => [
   etiqueta("ALEMANIA", CAM_D2, 35.2, [proj(CAM_D2, 35.2, Wp(255, 400, MED_D), MED_D)[0], proj(CAM_D2, 35.2, Wp(255, 529, MED_D), MED_D)[1] - 330], MED_D - 0.05, 52, 34.8, [-20, 120], { to: 36.6 }),
   etiqueta("INGLATERRA", CAM_D2, 35.2, [proj(CAM_D2, 35.2, Wp(600, 400, MED_D), MED_D)[0], proj(CAM_D2, 35.2, Wp(600, 529, MED_D), MED_D)[1] - 360], MED_D - 0.05, 52, 35.0, [20, 120], { to: 36.6 }),
 ];
 const gizD = (): Layer[] => [
   Ttela("1 · ¿CÓMO?", CAM_D2, 28.0, [760, 190], 12.0, 92, 27.25, GIZ, 0.45, 30.3),
-  Ttela("2 · ¿POR QUÉ NUNCA?", CAM_D2, 31.0, [640, 190], 12.0, 80, 30.3, GIZ, 0.55, 32.6),
+  Ttela("2 · ¿POR QUÉ NO LO DESCUBRIERON?", CAM_D2, 31.0, [600, 190], 12.0, 58, 30.3, GIZ, 0.55, 32.6), // «¿por qué nunca?» não se entendia sozinha
   Ttela("3 · ¿POR QUÉ \"MORIR\"?", CAM_D2, 33.5, [1030, 170], 12.0, 76, 32.55, GIZ, 0.5, 36.5),
 ];
 const esquela: Layer = H((w, h) => <Esquela w={w} h={h} />, ES_C[0], ES_C[1], ES_D, ES_WW, ES_HH, { from: 36.45, mv: esMv });
