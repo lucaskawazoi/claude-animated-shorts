@@ -186,7 +186,9 @@ const D_FOTO = 10, dP = D_FOTO - 0.05; // quem pisa na foto inteira fica um pouc
 const COZ = "e4-cen-cozinha";
 const LUZ_K: Luz = { ang: 30, comp: 0.3, forca: 0.34 }; // janela à esquerda: sombra para a direita
 const [MX, MY] = Wp(350, 660, dP), MH = alt(520, dP);
-const ENTRA_M = 400.42, dK = dP - 0.01;
+// a mãe só entra depois que o DAY 5,844 saiu (401,15): antes ela deslizava por baixo do número com a câmera chegando nela
+// (regra dos números do Lucas, 11/12; crítico da v4)
+const ENTRA_M = 401.2, dK = dP - 0.01;
 const CANECA = Wp(318.6, 316.9, dK); // a alça na mão (punho em 302, 315 da foto), o corpo da caneca na frente do cardigã
 const sA: Shot = { a: T0, b: CB, fade: 0, tone: TOM, focus: dP,
   layers: [BG(COZ, D_FOTO),
@@ -196,7 +198,7 @@ const sA: Shot = { a: T0, b: CB, fade: 0, tone: TOM, focus: dP,
     rotulo("COFFEE", Wp(458, 300, dK - 0.02), dK - 0.02, COFFEE, TEA, alt(24, dK)),
     rotulo("TEA", Wp(445, 300, dK - 0.02), dK - 0.02, TEA, CB + 0.2, alt(30, dK))],
   // abre na foto inteira (o portal do celular de t8), ninguém 0,3 s; a câmera chega na mãe e segura com a caneca
-  cam: [K(T0, [0, 0], 0, 0), K(ENTRA_M, [0, 0], 0, 0), kf(401.45, 385, 300, dP, 2.0, "io"), kf(403.35, 392, 302, dP, 2.1, "l"),
+  cam: [K(T0, [0, 0], 0, 0), K(ENTRA_M, [0, 0], 0, 0), kf(402.2, 385, 300, dP, 2.0, "io"), kf(403.35, 392, 302, dP, 2.1, "l"),
     kf(404.15, 640, 330, dP, 1.7, "io")] };
 
 // ===== B · 403,95 → 405,95 · «She's asleep on the couch by eight,» =====
@@ -392,7 +394,7 @@ export const CARTOES: CartaoReal[] = [];
 // DAY 5,844 (16 anos) segue do mergulho de t8 até 402,0; na saída gira até DAY 6,209 com o mergulho na esfera.
 // b passa 0,08 s do fim para o último quadro do trecho não apagar (o Dias some em 0,08 s antes de b).
 export const DIAS: Dia[] = [
-  { a: 399.9, b: 402.0, de: 5844, ate: 5844, t0: 399.0, t1: 399.5 },
+  { a: 399.9, b: 401.15, de: 5844, ate: 5844, t0: 399.0, t1: 399.5 }, // sai antes de a mãe entrar (ENTRA_M)
   { a: T_MG, b: FIM + 0.08, de: 5844, ate: 6209, t0: T_MG + 0.05, t1: T_CHEIO },
 ];
 // para quem costura: o ponto da esfera no fim (t10 abre em e4-cen-corredor inteiro, câmera [0, 0], z 0)

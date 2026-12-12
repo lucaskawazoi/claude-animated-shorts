@@ -255,7 +255,26 @@ const RET_RUA: V2[] = [[480, 675], [960, 622], [1435, 770], [690, 905]].map(([x,
 const RACHA_RUA: V2[] = [[805, 663], [855, 690], [900, 720], [950, 748], [1000, 775], [1032, 805], [1060, 835]].map(([x, y]) => Wp(x, y, dL - 0.001));
 // o sedã parado em cima do retângulo: roda da frente no chão em (1050, 715) da foto (fração 0,52 × 0,99 do recorte)
 const CH = alt(400, dCar), CW = CH * asp("e4-sedan"), [CX0, CY0] = Wp(1050, 750, dCar), CX = CX0 + (0.5 - 0.52) * CW, CY = CY0 + 0.01 * CH;
-const sedan = (mv: Layer["mv"], from: number, to?: number) => boneco("e4-sedan", CX, CY, dCar, CH, { luz: LUZ_RUA, mv, from, to });
+// Sombra do sedã desenhada no chão pela pegada das 4 rodas (px do recorte, 1348 × 618), esticada para a câmera e para a
+// direita (o sol da rua). A sombra espelhada do boneco serve para gente de pé; num carro em 3/4 ela começa abaixo dos pneus
+// e o carro parece flutuar (crítico da v4, 12/12). Cantos: frente de lá, frente de lá + sol, frente de cá + sol, traseira
+// de cá + sol, traseira de cá, traseira de lá (escondida atrás do carro).
+const LANCADA: V2[] = [[80, 583], [150, 638], [680, 682], [1390, 566], [1320, 511], [790, 467]];
+const PEGADA: V2[] = [[80, 583], [610, 627], [1320, 511], [790, 467]]; // só debaixo do carro: mais escuro (as duas se somam)
+const SOMBRA_H = 0.7, SOMBRA_W = 1.3; // caixa da sombra em frações da altura e da largura do carro (cabe a pegada + o borrado)
+const SombraSedan: React.FC<{ w: number; h: number }> = ({ w, h }) => {
+  const ph = h / SOMBRA_H, k = ph / 618, ox = w / 2 - 674 * k, oy = h / 2 - ph; // o centro da caixa é o pé do recorte (674, 618)
+  const P = (v: V2[]) => `polygon(${v.map(([x, y]) => `${(ox + x * k).toFixed(1)}px ${(oy + y * k).toFixed(1)}px`).join(", ")})`;
+  return (
+    <div style={{ width: w, height: h, position: "relative", filter: `blur(${(ph * 0.016).toFixed(1)}px)` }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: w, height: h, clipPath: P(LANCADA), background: "rgba(10,7,4,.58)" }} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: w, height: h, clipPath: P(PEGADA), background: "rgba(10,7,4,.6)" }} />
+    </div>
+  );
+};
+const sedan = (mv: Layer["mv"], from: number, to?: number) => [
+  H((w, h) => <SombraSedan w={w} h={h} />, CX, CY, dCar + 0.004, CW * SOMBRA_W, CH * SOMBRA_H, { mv, from, to, sharp: false }),
+  ...boneco("e4-sedan", CX, CY, dCar, CH, { luz: null, mv, from, to })];
 const T_PARA = 203.32;
 const camC: Key[] = [kf(C_C, 560, 330, 10, 1.35), kf(197.3, 470, 420, 10, 1.6, "o"), kf(198.45, 452, 425, 10, 1.62, "io"),
   kf(199.35, 452, 423, 10, 1.64, "l"), kf(200.25, 470, 300, 10, 1.78, "io"), kf(202.3, 476, 302, 10, 1.82, "l"),
