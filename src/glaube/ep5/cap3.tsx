@@ -3,14 +3,14 @@
 //      arrebentam, o 4 bate no chão e racha em duas metades que se afastam sobre uma régua de papel; descem dois cartões «?»
 //      (sinete | roda) e o contador «1000+ JAHRE»; uma folha FACE sobe e cobre a lente («a linha do tempo vira o tampo da mesa»).
 //  s2 (1503 → 1953) a stube à noite (fatias escurecidas, janela acesa): a folha continua subindo e revela a coroa na mesa; o Konrad
-//      acende 1 · 2 · 4 velas com um acendedor no fim de «Kerze», «zwei», «vier»; «Heiligabend»: neve e estrela na janela; ele vai
+//      aponta e as velas acendem sozinhas no fim de «Kerze», «zwei», «vier»; «Heiligabend»: neve e estrela na janela; ele vai
 //      ao meio da mesa, a Bíblia desliza à esquerda: «VERSPRECHEN» × «ZÄHLER»; «heller»: a sala clareia em 4 degraus e o contador
 //      enche; em «Also:» ele joga um cartão em branco na lente (papel FOLHA chapado).
 //  s3 (1953 → 2192) a sakristei: o cartão sai da lente e pousa no quadro de cortiça; «WER HAT DIE VIER BESTIMMT?» se escreve na
 //      fala; «HAMBURG?» (69,85) e «ROM?» (71,29) chegam com fio vermelho; mergulho no «HAMBURG?» até o papel FOLHA encher a lente.
 // Peças novas (só aqui): Quatro (o 4 de papel e as metades), Fios, Regua, CartaoQ (sinete/roda), Contador, Foco, Cone, Fatia
 // (fatia da stube com brilho controlado = a noite), Janela (brilho, neve, estrela), MesaN (a Mesa do comum com toalha de altura
-// fixa e frente longa), Acendedor, Etiqueta, AdventPlaca, Biblia, ZaehlerPlaca, Cartao (cartões do quadro), Fios3.
+// fixa e frente longa), Etiqueta, AdventPlaca, Biblia, ZaehlerPlaca, Cartao (cartões do quadro), Fios3.
 import React from "react";
 import { Img, staticFile } from "remotion";
 import { camAt } from "../../ponzi/motor";
@@ -241,27 +241,7 @@ const AdventPlaca: React.FC<{ w: number; h: number }> = ({ w, h }) => {
     </div>
   );
 };
-// o acendedor: vareta que sobe de baixo do quadro até o pavio (nunca cruza a faixa da legenda), acende no fim da palavra e volta
-const Acendedor: React.FC<{ w: number; h: number; box: V2; alvo: V2; t0: number; tl: number }> = ({ w, h, box, alvo, t0, tl }) => {
-  const t = useNow(), c = camDe(CAM2, t);
-  const loc = (s: V2): V2 => { const q = at(s[0], s[1], DAZ, c); return [((q[0] - box[0]) * F) / DAZ + w / 2, ((q[1] - box[1]) * F) / DAZ + h / 2]; };
-  const sp = tela(alvo, DK, c), [px, py] = loc(sp), [hx, hy] = loc([sp[0] + 170, 2080]);
-  const p = outC(lin(t, t0, t0 + 0.32)) * (1 - outC(lin(t, tl + 0.18, tl + 0.42)));
-  if (p <= 0.001) return null;
-  const ex = hx + (px - hx) * p * 0.97, ey = hy + (py - hy) * p * 0.97, fl = 1 + 0.12 * Math.sin(t * 31);
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} style={{ display: "block", overflow: "visible" }}>
-      <line x1={hx} y1={hy} x2={ex} y2={ey} stroke={TINTA} strokeWidth={11} strokeLinecap="round" />
-      <line x1={hx} y1={hy} x2={ex} y2={ey} stroke={FACE} strokeWidth={5} strokeLinecap="round" />
-      <ellipse cx={ex} cy={ey - 9 * fl} rx={7} ry={13 * fl} fill={AMBAR} stroke={TINTA} strokeWidth={2.5} />
-    </svg>
-  );
-};
-const BRACO: Record<string, [number, number]> = { e1: [-20, -15], e2: [-10, -10], e3: [-55, -15] };
-const acendedor = (i: number, t0: number): Layer => {
-  const alvo = pavio(i), box: V2 = [alvo[0], alvo[1] + 220];
-  return H((w, h) => <Acendedor w={w} h={h} box={box} alvo={alvo} t0={t0} tl={ACENDE[i]} />, box[0], box[1], DAZ, 900, 900, { from: t0, to: ACENDE[i] + 0.45 });
-};
+const BRACO: Record<string, [number, number]> = { e1: [-45, 0], e2: [-30, 0], e3: [-70, 0] };   // braço esticado apontando a vela
 // a Bíblia aberta na mesa (Jesaja 9): a linha «großes Licht» acende em «Versprechen»
 const Biblia: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow(), luz = outC(lin(t, 59.2, 59.63));
@@ -297,7 +277,7 @@ const kon2 = pose([
   [T12, { expr: "wissend", olhar: [16, 12], cab: 4, boca: "fala" }],
   [50.55, { expr: "aha", olhar: [12, 4], be1: 135, be2: -35 }],                                   // «Regel»: dedo para o alto
   [51.43, { expr: "zwinkern", olhar: [14, 8] }],                                                  // «jeder»
-  [52.65, { expr: "nachdenklich", olhar: [18, 18], cab: 6, be1: 6, be2: 4, bd1: BRACO.e1[0], bd2: BRACO.e1[1] }], // «Advent»: o acendedor
+  [52.65, { expr: "nachdenklich", olhar: [18, 18], cab: 6, be1: 6, be2: 4, bd1: BRACO.e1[0], bd2: BRACO.e1[1] }], // «Advent»: aponta a 1ª vela
   [ACENDE[1], { expr: "aha", olhar: [16, 18] }],                                                  // «Kerze»: 1ª vela
   [53.95, { expr: "wissend", olhar: [6, 20], bd1: BRACO.e2[0], bd2: BRACO.e2[1] }],               // vai à 2ª
   [ACENDE[2], { expr: "begeistert" }],                                                            // «zwei»
@@ -341,7 +321,6 @@ const s2: Shot = { a: T12, b: T23, fade: 0, atmos: { poeira: 10, seed: 17 }, foc
     H((w, h) => <Biblia w={w} h={h} />, ...at(282, 1335, DBI, CM), DBI, sz(500, DBI, CM), sz(340, DBI, CM),
       { from: 58.0, mv: (t) => { const q = outC(lin(t, 58.08, 58.4)); return { dx: -760 * (1 - q), rot: -8 * (1 - q) }; } }),         // desliza da esquerda na altura da mesa (não cruza a legenda)
     ...[1, 2, 3, 0].map((i) => { const [x, y] = pavio(i); return H((w, h) => <Etiqueta w={w} h={h} n={NUMERO[i]} t0={ACENDE[i]} />, x, y + 0.17 * KZH, DTG, sz(58, DTG, C1), sz(66, DTG, C1), { from: ACENDE[i] }); }),
-    acendedor(1, 53.05), acendedor(2, 54.18), acendedor(3, 55.5),
     H((w, h) => <AdventPlaca w={w} h={h} />, ...at(790, 400, DPL, C1), DPL, sz(440, DPL, C1), sz(130, DPL, C1), { from: ACENDE[1], to: 56.9 }),
     T("VERSPRECHEN", ...at(262, 908, DPL, CM), DPL, 70, 59.63, PLACA),
     H((w, h) => <ZaehlerPlaca w={w} h={h} />, ...at(820, 885, DPL, CM), DPL, sz(360, DPL, CM), sz(200, DPL, CM), { from: 62.27 }),

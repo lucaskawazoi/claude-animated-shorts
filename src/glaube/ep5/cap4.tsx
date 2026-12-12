@@ -423,7 +423,7 @@ const H1z = 2.0, H1 = lookW(kAsk[0] + 60, kAsk[1], D2B, H1z, 560, 1880);
 const I1z = 0.6, I1 = lookW(WB[0] - 380, WB[1], DWB, I1z, 540, 1720);
 const J1z = 3.5, J1 = lookW(WX, WY, W_DR, J1z, 540, 640);
 const K1z = 5.0, K1 = lookW(WX, WY, W_DR, K1z, 540, 613);
-const LENS_B = 6.5;                                               // lente do betsaal (a câmera não passa de z = 5,3 depois de 93,5)
+const LENS_B = 6.5;                                               // lente do betsaal (de 90,9 em diante a câmera fica em z ≤ 5,35; p4 já saiu)
 const cam3: Key[] = [
   K(T_BETS, [0, 0], 0), K(85.9, [0, 0], 0.15, 0, "l"),
   K(86.3, G1, G1z, 0, "o"), K(86.95, [G1[0] + 10, G1[1]], G1z + 0.15, 0, "l"),
@@ -446,10 +446,10 @@ const s3: Shot = { a: T_BETS, b: T_STUBE, fade: 0, focus: 18, atmos: { poeira: 1
   H((w, h) => <Fios w={w} h={h} />, WX, (WY + FY) / 2 - 30, W_DR - 0.01, FW, FY - WY - 100, { from: 90.85 }),
   H((w, h) => <Fita w={w} h={h} />, WX, FY, W_DR - 0.02, FW, 150, { from: 90.85 }),
   lente(cam3, LENS_B, <>
-    <Cabecas from={93.6} kids seed={2} />
+    <Cabecas from={90.95} kids seed={2} />
     <Gravura t0={T_GRAV} t1={T_STUBE} />
     <FolhaEntra t0={T_FOLHA} t1={T_STUBE - 1 / 30} cor={FOLHA} />
-  </>, { from: 93.55 }),
+  </>, { from: 90.9 }),
 ] };
 
 // =====================================================================================================================
