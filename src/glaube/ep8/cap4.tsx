@@ -23,7 +23,7 @@ import { Gutschein, Q } from "./comum";
 
 const fr = (n: number) => n / 30;
 const A = fr(Q[3]), B = fr(Q[4]);                                 // 64,667 e 86,433
-const SPLIT_A = fr(2122), CUT_B = fr(2262), CUT_C = fr(2431), D0 = fr(2478);
+const SPLIT_A = fr(2122), CUT_B = fr(2262), CUT_C = fr(2442), DIVE = fr(2448), D0 = fr(2478);   // CUT_C: fim do impacto 6; DIVE: fim do mergulho no berço
 const px = (tela: number, d: number) => (tela * d) / F;
 // alvo de câmera que põe o ponto de mundo w (profundidade d) no ponto de tela s, com a câmera em z
 const ponto = (w: V2, d: number, z: number, [sx, sy]: V2): V2 => [w[0] - ((sx - 540) * (d - z)) / F, w[1] - ((sy - 960) * (d - z)) / F];
@@ -67,8 +67,8 @@ const Zitat: React.FC<{ w: number; h: number; ref_: string; linhas: Linha[]; fs:
       padding: `${h * 0.05}px ${w * 0.04}px`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: h * 0.035 }}>
       <div style={{ fontFamily: "Anton", fontSize: w * 0.05, color: RUBI, letterSpacing: 2, lineHeight: 1.1 }}>{ref_}</div>
       {linhas.map((l, i) => (
-        <div key={i} style={{ fontFamily: FRAKTUR, fontSize: fs, lineHeight: 1.18, color: l.cor ?? TINTA, textAlign: "center", opacity: l.apaga !== undefined && t >= l.apaga ? 0.42 : 1,
-          clipPath: `inset(-20% ${(1 - clamp((t - l.t0) / l.dur)) * 100}% -20% -5%)` }}>{l.txt}</div>
+        <div key={i} style={{ fontFamily: FRAKTUR, fontSize: fs, lineHeight: 1.18, color: l.cor ?? TINTA, textAlign: "center", opacity: (l.apaga !== undefined && t >= l.apaga ? 0.42 : 1) * clamp((t - l.t0) / Math.min(0.12, l.dur)),
+          transform: `translateY(${(1 - clamp((t - l.t0) / 0.12)) * fs * 0.2}px)` }}>{l.txt}</div>
       ))}
     </div>
   );
@@ -115,16 +115,16 @@ const facho = (c: V2, z: number, d: number, pts: V2[], t0: number, t1: number, f
 // =====================================================================================================================
 const DJ = DS.jordan ?? [40, 31.25, 12.1, 8.74, 6];
 const D4 = DJ[4] - 0.02;                                         // chão de areia da frente (p4, y ≥ 1260 da pintura)
-const HWJ = px(620, D4);
-const PR1 = Wp(250, 1335, D4), PR2 = Wp(360, 1335, D4), JO = Wp(660, 1335, D4);
-const J1 = ponto(JO, D4, 0.6, [580, 1860]), Z1 = 0.6;            // João perto (inteiro abaixo da legenda) e o cartão em cima
-const J2: V2 = [-30, 0], Z2 = 0;                                  // os três no chão; o cartão da citação em cima
-const J3: V2 = [0, -60], Z3 = -0.5, Z3b = -0.2;                   // recuo: o Konrad no meio, as placas em cima
+const HWJ = px(496, D4);                                          // rosto e crachá entre y 1150 e 1500
+const PR1 = Wp(230, 1335, D4), PR2 = Wp(371, 1335, D4), JO = Wp(666, 1335, D4);
+const J1 = ponto(JO, D4, 0.3, [580, 1690]), Z1 = 0.3;            // João perto (inteiro abaixo da legenda, crachá acima do rodapé) e o cartão em cima
+const J2: V2 = [-30, JO[1] - ((1680 - 960) * D4) / F], Z2 = 0;                                  // os três no chão; o cartão da citação em cima
+const J3: V2 = [0, 90], Z3 = -0.5, Z3b = -0.2;                   // recuo: o Konrad no meio, as placas em cima
 const DC1 = 7.5, C1 = mundo(J1, Z1, DC1, [540, 470]);            // o cartão «1. SPUR» (600 × 280 px em J1)
-const ZC0 = DC1 - (6.9 * 280) / 2060;                             // câmera colada: o cartão enche o quadro (RUBI chapado)
+const ZC0 = DC1 - ((DC1 - Z1) * 280) / 2060;                             // câmera colada: o cartão enche o quadro (RUBI chapado)
 const DQ = 4;                                                     // cartões de citação, perto da lente
 const DPL = 4.6, KD = 3.5;
-const KS = mundo(J3, Z3, KD, [560, 1660]), KHW = px(1100, KD - Z3);
+const KS = mundo(J3, Z3, KD, [560, 1580]), KHW = px(950, KD - Z3);   // queixo acima da legenda também no close
 const PD = 2.9, PCEN = mundo(J3, Z3b, PD, [540, 660]), HP2 = (600 * (PD - Z3b)) / PD;
 
 const joRig = pose([
@@ -187,7 +187,7 @@ const jordan = (): Layer[] => [
   facho(J3, Z3, 4.55, [[-260, -160], [130, -160], [500, 470], [40, 470]], 70.87, 74.4),
   peca(J3, Z3, DPL, [280, 330], 420, 210, (w, h) => <Schild2 w={w} h={h} a="JA" b="MATTHÄUS 11" fundo={AMBAR} from={71.17} to={74.35} />, { from: 71.1, to: 74.4 }),
   peca(J3, Z3, DPL, [800, 330], 420, 210, (w, h) => <Schild2 w={w} h={h} a="NEIN" b="JOHANNES 1" fundo={FACE} from={72.21} to={74.35} />, { from: 72.1, to: 74.4 }),
-  boneco("konrad", KS[0], KS[1], KD, KHW, konRig, { sharp: true, from: 70.5, caminho: vem(70.55, 0.56, [KS[0] + 260, KS[1]], KS) }),
+  boneco("konrad", KS[0], KS[1], KD, KHW, konRig, { sharp: true, from: 70.62, caminho: vem(70.62, 0.3, [KS[0] + 80, KS[1]], KS) }),
   peca(J3, Z3b, PD + 0.01, [540, 598], 500, 776, (w, h) => <Mit2 w={w} h={h} />, { from: 74.15 }),
   portal("gasse", PCEN[0], PCEN[1], PD, HP2, { from: 74.2, mv: (t) => { const q = backOut((t - 74.2) / 0.22, 2); return { s: 0.4 + 0.6 * q }; } }),
 ];
@@ -207,14 +207,18 @@ const sB: Shot = { a: SPLIT_A, b: CUT_B, fade: 0, focus: 6, cam: camJ, atmos: { 
 // =====================================================================================================================
 const DG = DS.gasse ?? [40, 18.06, 10.99, 7.93, 6];
 const DB = 5.96, BL = Wp(300, 1335, DB), BHW = px(620, DB), BU = BHW / 627;
-const DJ1 = 5.98, JG1 = Wp(600, 1335, DJ1), JH1 = px(640, DJ1);
+const DJ1 = 5.98, JG1 = Wp(600, 1335, DJ1), JH1 = px(560, DJ1);   // rosto abaixo de y 1150; sem crachá (placa «JÜNGER» acima)
 const DJ2 = DG[3] - 0.02, JG2 = Wp(540, 1262, DJ2), JH2 = px(520, DJ2);
 const DW = 5.9, WF = Wp(455, 1335, DW), WW = px(340, DW), WH = WW * (230 / 320);
 const WC: V2 = [WF[0], WF[1] - 0.478 * WH], WOPEN: V2 = [WC[0], WC[1] - 0.196 * WH];   // centro do berço e da boca dele
-const G1 = ponto(BL, DB, 1.2, [400, 1840]), ZG1 = 1.2;            // o cego de perto, inteiro abaixo da legenda
+const G1 = ponto(BL, DB, 1.2, [400, 1905]), ZG1 = 1.2;            // o cego de perto, inteiro abaixo da legenda
 const G2: V2 = [-20, 0], ZG2 = 0;                                  // o cego, o berço e os discípulos; o cartão em cima
 const G3 = ponto(BL, DB, 0.5, [360, 1840]), ZG3 = 0.5;             // o cego na luz; o cartão de volta; a placa
-const ZW = 5.4;                                                    // fim do mergulho no berço
+const ZW = 5.4;                                                    // (fase E) a câmera sai de dentro do berço do chão
+// o berço de papel em primeiro plano (fase C): sobe do pé do quadro, grande (≈ 65 % da largura), claro até o impacto 6 (81,07)
+const DWn = 3.0, WWn = px(700, DWn), WHn = WWn * (230 / 320), WCn = mundo(G2, ZG2, DWn, [540, 1640]);
+const WOPn: V2 = [WCn[0], WCn[1] - 0.196 * WHn];
+const ZGc = 0.3, G2c = ponto(WCn, DWn, ZGc, [540, 1640]);           // aproxima um pouco do berço em «Vor der Geburt»
 
 const SENTA: Rig = { dy: -100, pd1: -90, pd2: 90, pe1: 90, pe2: -90, bd1: -28, bd2: -40, be1: 28, be2: 40 };
 const blRig = pose([
@@ -261,7 +265,7 @@ const cego = (): Layer[] => {
 };
 const ju1Rig = pose([
   [0, { expr: "nachdenklich", olhar: [-14, -4] }],
-  [77.36, { expr: "aha", be1: 98, be2: 8, olhar: [-18, -6] }], ...pulo(77.36, 22),
+  [77.95, { expr: "aha", be1: 98, be2: 8, olhar: [-18, -6] }], ...pulo(77.95, 22),
   [78.35, { boca: "fala", expr: "verwirrt" }], [79.98, { boca: undefined, be1: 30, be2: 60 }],
   [80.6, { expr: "ueberrascht", olhar: [-10, 10], be1: 6, be2: 4 }],
   [82.9, { expr: "ueberrascht", olhar: [-18, -18], cab: -6 }],
@@ -274,8 +278,8 @@ const ju2Rig = pose([
   [82.95, { expr: "aha", olhar: [-18, -18] }],
 ]);
 // o berço de papel, visto um pouco de cima; a boca escurece no mergulho
-const Wiege: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const t = useNow(), esc = lin(t, 80.4, 80.9);
+const Wiege: React.FC<{ w: number; h: number; e0?: number; e1?: number }> = ({ w, h, e0 = 81.12, e1 = 81.4 }) => {
+  const t = useNow(), esc = lin(t, e0, e1);
   return (
     <svg viewBox="0 0 320 230" width={w} height={h} style={{ display: "block", overflow: "visible" }}>
       <line x1={76} y1={176} x2={62} y2={212} stroke={TINTA} strokeWidth={11} strokeLinecap="round" />
@@ -284,7 +288,7 @@ const Wiege: React.FC<{ w: number; h: number }> = ({ w, h }) => {
       <path d="M26 72 Q30 186 160 192 Q290 186 294 72 Z" fill={FACE} stroke={TINTA} strokeWidth={8} strokeLinejoin="round" />
       {[70, 110, 150, 190, 230, 270].map((x) => <line key={x} x1={x} y1={112} x2={x} y2={176 - Math.abs(x - 170) * 0.2} stroke={TINTA} strokeOpacity={0.45} strokeWidth={5} />)}
       <ellipse cx={160} cy={70} rx={134} ry={54} fill={FOLHA} stroke={TINTA} strokeWidth={8} />
-      <ellipse cx={160} cy={74} rx={122} ry={45} fill={TINTA} opacity={0.62 + 0.38 * esc} />
+      <ellipse cx={160} cy={74} rx={122} ry={45} fill={TINTA} opacity={0.14 + 0.86 * esc} />
       <ellipse cx={160} cy={70} rx={134} ry={54} fill="none" stroke={RUBI} strokeWidth={4} opacity={0.8} />
     </svg>
   );
@@ -296,44 +300,49 @@ const ZIT2 = (segundo: boolean): Linha[] => [
 const gasse = (cam: Key[], fase: "C" | "E"): Layer[] => [
   ...nitido(BGP("gasse")),
   ...cego(),
-  boneco("juenger", JG2[0], JG2[1], DJ2, JH2, ju2Rig, { sharp: true, schild: false }),
-  boneco("juenger", JG1[0], JG1[1], DJ1, JH1, ju1Rig, { sharp: true }),
-  H((w, h) => <Wiege w={w} h={h} />, WC[0], WC[1], DW, WW, WH,
-    { from: 80.05, mv: (t) => ({ dy: -520 * (1 - outC(lin(t, 80.05, 80.3))), rot: -6 * (1 - outC(lin(t, 80.05, 80.38))) }) }),
+  // os discípulos entram andando quando a câmera recua (no close do cego ninguém fica cortado pela borda)
+  boneco("juenger", JG2[0], JG2[1], DJ2, JH2, ju2Rig, { sharp: true, schild: false, from: 77.45, caminho: vem(77.45, 0.45, [JG2[0] + 90, JG2[1]], JG2) }),
+  boneco("juenger", JG1[0], JG1[1], DJ1, JH1, ju1Rig, { sharp: true, schild: false, from: 77.45, caminho: vem(77.45, 0.45, [JG1[0] + 120, JG1[1]], JG1) }),
   ...(fase === "C" ? [
     T("BLIND GEBOREN", ...mundo(G1, ZG1, 7.0, [540, 640]), 7.0, 76, 76.2, CONTORNO, 0, 77.55),
+    T("JÜNGER", ...mundo(G2, ZG2, 5.9, [660, 860]), 5.9, 60, 77.95, PLACA, 0, 80.3),
     peca(G2, ZG2, DQ, [540, 560], 900, 350, (w, h) => (
       <Pop from={78.15} to={80.35}><Zitat w={w} h={h} ref_="JOHANNES 9,2–3" fs={h * 0.15} linhas={ZIT2(false)} /></Pop>), { from: 78.1, to: 80.4 }),
-    naTela(cam, 5.8, 1600, 2400, preto(1), (t) => outC(lin(t, 80.82, 81.0)), { from: 80.8 }),
+    // o berço sobe do pé do quadro, claro e vazio; escurece só depois do impacto 6
+    H((w, h) => <Wiege w={w} h={h} />, WCn[0], WCn[1], DWn, WWn, WHn,
+      { from: 80.2, mv: (t) => ({ dy: 760 * (1 - backOut(lin(t, 80.2, 80.48), 1.4)), rot: -5 * (1 - outC(lin(t, 80.2, 80.5))) }) }),
+    naTela(cam, 2.9, 1600, 2400, preto(1), (t) => outC(lin(t, 81.48, 81.6)), { from: 81.45 }),
   ] : [
+    H((w, h) => <Wiege w={w} h={h} e0={0} e1={0.01} />, WC[0], WC[1], DW, WW, WH),
     facho(G3, ZG3, 5.94, [[-320, -180], [170, -180], [600, 1440], [150, 1440]], 82.65, 86.1, 1),
     peca(G3, ZG3, DQ, [540, 560], 900, 560, (w, h) => (
       <Pop from={83.5} to={85.3}><Zitat w={w} h={h} ref_="JOHANNES 9,2–3" fs={h * 0.095} linhas={ZIT2(true)} /></Pop>), { from: 83.45, to: 85.35 }),
     T("KEINE ALTE SCHULD", ...mundo(G3, ZG3, DQ, [540, 560]), DQ, 80, 85.25, PLACA),
-    naTela(cam, 5.8, 1600, 2400, preto(1), (t) => 1 - lin(t, 82.68, 82.98), { to: 83.0 }),
+    naTela(cam, 5.8, 1600, 2400, preto(1), (t) => 1 - lin(t, D0, 82.78), { to: 82.8 }),
     naTela(cam, 1.0, 1600, 2400, preto(1), (t) => outC(lin(t, 86.03, 86.3)), { from: 86.0 }),
   ]),
 ];
 const camG1: Key[] = [
   K(CUT_B - 1 / 30, [0, 0], 0), K(75.95, G1, ZG1, 0, "o"), K(77.45, [G1[0] + 2, G1[1] + 1], ZG1 + 0.02, 0, "l"),   // o cego
   K(77.95, G2, ZG2, 0, "o"), K(80.45, [G2[0], G2[1] + 2], ZG2 + 0.03, 0, "l"),                                       // travada: 9,2
-  K(CUT_C, WOPEN, ZW, 0, "i"),                                                                                         // mergulho no berço
+  K(80.8, G2c, ZGc, 0, "o"), K(CUT_C, [G2c[0] + 1, G2c[1] + 1], ZGc + 0.02, 0, "l"),                                  // o berço claro; impacto 6
 ];
+const camG1b: Key[] = [K(CUT_C - 1 / 30, [G2c[0] + 1, G2c[1] + 1], ZGc + 0.02), ...mergulho(CUT_C, DIVE, [G2c[0] + 1, G2c[1] + 1], ZGc + 0.02, WOPn, DWn, 200)];
 const camG2: Key[] = [
-  K(D0, WOPEN, ZW), K(82.65, WOPEN, ZW, 0, "l"),
-  K(83.3, G3, ZG3, 0, "o"), K(B, [G3[0] - 2, G3[1] + 1], ZG3 + 0.03, 0, "l"),                                         // a luz; 9,3; a placa
+  K(D0, WOPEN, ZW), K(83.15, G3, ZG3, 0, "o"), K(B, [G3[0] - 2, G3[1] + 1], ZG3 + 0.03, 0, "l"),                                         // a luz; 9,3; a placa
 ];
-const sC: Shot = { a: CUT_B, b: CUT_C, fade: 0, focus: 6, cam: camG1, atmos: { poeira: 12, seed: 84 }, layers: gasse(camG1, "C") };
+const sC: Shot = { a: CUT_B, b: CUT_C, fade: 0, focus: 6, hits: [81.07], cam: camG1, atmos: { poeira: 12, seed: 84 }, layers: gasse(camG1, "C") };
+const sC2: Shot = { a: CUT_C, b: DIVE, fade: 0, focus: 3, cam: camG1b, layers: gasse(camG1b, "C") };
 
 const Balanca: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={{ transform: `rotate(${2 * Math.sin(useNow() * 3)}deg)` }}>{children}</div>;
-// dentro do berço: escuro; o impacto; o vale pequeno no canto em «früheren Leben»
-const sD: Shot = { a: CUT_C, b: D0, fade: 0, focus: 10, hits: [81.07], cam: [K(CUT_C, [0, 0], 0), K(D0, [0, 0], 0, 0, "l")], layers: [
-  H(() => <div style={{ width: "100%", height: "100%", background: `radial-gradient(ellipse at 50% 50%, ${TINTA} 58%, rgba(243,230,196,.10) 100%)` }} />, 0, 0, 10, 1700, 2600),
+// dentro do berço: em «früheren Leben» o vale (frente) grande, acima da legenda, numa luz âmbar
+const sD: Shot = { a: DIVE, b: D0, fade: 0, focus: 10, cam: [K(DIVE, [0, 0], 0), K(D0, [0, 0], 0.15, 0, "l")], layers: [
+  H(() => <div style={{ width: "100%", height: "100%", background: `radial-gradient(ellipse 60% 40% at 50% 32%, rgba(247,201,72,.30) 0%, rgba(142,27,27,.18) 45%, ${TINTA} 80%)` }} />, 0, 0, 10, 1700, 2600),
   H((w) => (
-    <Pop from={81.62} to={82.58} rot={-5}>
+    <Pop from={81.62} rot={-4}>
       <Balanca><Gutschein w={w} /></Balanca>
-    </Pop>), 250, -560, 9.9, 340, 260, { from: 81.6 }),
+    </Pop>), 0, (620 - 960) * 0.99, 9.9, 720 * 0.99, 480 * 0.99, { from: 81.6 }),
 ] };
 const sE: Shot = { a: D0, b: B, fade: 0, focus: 6, cam: camG2, atmos: { poeira: 12, seed: 85 }, layers: gasse(camG2, "E") };
 
-export const CAP4: Shot[] = [sA, sB, sC, sD, sE];
+export const CAP4: Shot[] = [sA, sB, sC, sC2, sD, sE];

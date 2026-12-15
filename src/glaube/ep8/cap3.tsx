@@ -116,8 +116,31 @@ const kCaminho = (t: number) => (t < 49.0 ? vem(46.2, 0.6, KLONGE, KP)(t) : vem(
 const PGW = 510, PGH = 660, KOW = 1040, KOH = Math.round((KOW * 622) / 2400);
 const Seite = <div style={{ width: PGW, height: PGH, boxSizing: "border-box", border: `6px solid ${TINTA}`, background: "#fff", boxShadow: "0 16px 0 rgba(0,0,0,.45)" }}>
   <Img src={staticFile("glaube/arquivo/pew-2024-p32-seite.png")} maxRetries={10} style={{ width: "100%", height: "100%", display: "block" }} /></div>;
-const Kompakt = <div style={{ width: KOW, height: KOH + 16, boxSizing: "border-box", border: `8px solid ${TINTA}`, background: "#fff", boxShadow: "0 18px 0 rgba(0,0,0,.5)" }}>
-  <Img src={staticFile("glaube/arquivo/pew-2024-religion-kompakt.png")} maxRetries={10} style={{ width: "100%", height: KOH, display: "block" }} /></div>;
+// células do recorte (px da imagem 2400 × 622): «29» (Christian) e «21» (Relig. unaffiliated), coluna «Yes, believe»
+const CEL = [{ x0: 1200, x1: 1335, y0: 412, y1: 487, at: 48.05 }, { x0: 1200, x1: 1335, y0: 494, y1: 570, at: 48.3 }];
+const Marca: React.FC<{ s: number; ox: number; oy: number; atraso?: number }> = ({ s, ox, oy, atraso = 0 }) => {
+  const t = useNow();
+  return <>{CEL.map((c, i) => {
+    const p = outC(lin(t, c.at + atraso, c.at + atraso + 0.2));
+    if (p <= 0) return null;
+    const x = (c.x0 - ox) * s, y = (c.y0 - oy) * s, w = (c.x1 - c.x0) * s, h = (c.y1 - c.y0) * s;
+    return <React.Fragment key={i}>
+      <div style={{ position: "absolute", left: x, top: y, width: w * p, height: h, background: AMBAR, opacity: 0.55, mixBlendMode: "multiply" }} />
+      <svg width={w * 1.5} height={h * 1.6} viewBox="-75 -80 150 160" preserveAspectRatio="none" style={{ position: "absolute", left: x - w * 0.25, top: y - h * 0.3, overflow: "visible" }}>
+        <ellipse cx={0} cy={0} rx={68} ry={62} fill="none" stroke={RUBI} strokeWidth={9} pathLength={1} strokeDasharray={`${p} 1`} transform="rotate(-8)" vectorEffect="non-scaling-stroke" />
+      </svg>
+    </React.Fragment>;
+  })}</>;
+};
+const Kompakt = <div style={{ width: KOW, height: KOH + 16, boxSizing: "border-box", border: `8px solid ${TINTA}`, background: "#fff", boxShadow: "0 18px 0 rgba(0,0,0,.5)", position: "relative" }}>
+  <Img src={staticFile("glaube/arquivo/pew-2024-religion-kompakt.png")} maxRetries={10} style={{ width: "100%", height: KOH, display: "block" }} />
+  <Marca s={(KOW - 16) / 2400} ox={0} oy={0} /></div>;
+// a lupa: as duas linhas da Alemanha ampliadas (x 450–1400, y 407–572 da imagem), embaixo do recorte
+const LX = 450, LY = 407, LW = 950, LH = 165, LUW = 900, LS = LUW / LW, LUH = Math.round(LH * LS);
+const Lupa = <div style={{ width: LUW + 16, height: LUH + 16, boxSizing: "border-box", border: `8px solid ${TINTA}`, background: "#fff", boxShadow: "0 16px 0 rgba(0,0,0,.5)", position: "relative", overflow: "hidden" }}>
+  <Img src={staticFile("glaube/arquivo/pew-2024-religion-kompakt.png")} maxRetries={10} style={{ position: "absolute", maxWidth: "none", left: -LX * LS, top: -LY * LS, width: 2400 * LS, height: 622 * LS }} />
+  <Marca s={LS} ox={LX} oy={LY} atraso={0.12} /></div>;
+const lupaPos = (t: number): Pos => { const p = backOut(lin(t, 48.0, 48.22), 1.4); return { sx: 540 - 1250 * saiPag(t), sy: 860, k: 0.5 + 0.5 * p, o: t < 48.0 ? 0 : 1 }; };
 const vaiPag = (t: number) => 1 - outC(lin(t, 46.48, 46.86)), saiPag = (t: number) => Math.pow(lin(t, 49.45, 49.72), 2);
 const pagPos = (t: number): Pos => ({ sx: 540 + 1000 * vaiPag(t) - 1150 * saiPag(t), sy: 610, rot: -3 + 2 * outC(lin(t, 46.6, 47.0)) });
 const komPos = (t: number): Pos => { const p = backOut(lin(t, 47.72, 47.98), 1.4); return { sx: 540 - 1250 * saiPag(t), sy: 600, k: 0.4 + 0.6 * p, o: t < 47.72 ? 0 : 1 }; };
@@ -171,7 +194,11 @@ const Grab: React.FC = () => {
         <rect x={198} y={548} width={144} height={38} rx={4} fill={AMBAR} stroke="rgba(0,0,0,.6)" strokeWidth={5} />
         <text x={270} y={900} textAnchor="middle" fontFamily="Anton" fontSize={96} fill={AMBAR} stroke="rgba(0,0,0,.6)" strokeWidth={5} paintOrder="stroke fill"
           opacity={0.55 + 0.45 * ein} style={{ filter: pulso > 0.02 ? `drop-shadow(0 0 ${22 * pulso}px ${AMBAR})` : undefined }}>EINMAL</text>
-        <path d="M0 1250 Q 140 1210 270 1232 Q 400 1250 540 1218 L540 1920 L0 1920 Z" fill={TINTA} />
+        <path d="M0 1250 Q 140 1210 270 1232 Q 400 1250 540 1218 L540 1920 L0 1920 Z" fill="rgba(17,17,17,.62)" />
+        {[[96, 1560, 1], [446, 1640, 0.85]].map(([x, y, k], i) => <g key={i} transform={`translate(${x} ${y}) scale(${k})`}>
+          <path d="M-12 -150 h24 v52 h44 v24 h-44 v134 h-24 v-134 h-44 v-24 h44 Z" fill={TINTA} stroke={FACE} strokeOpacity={0.45} strokeWidth={6} strokeLinejoin="round" /></g>)}
+        <path d="M200 1800 L200 1690 Q200 1630 270 1630 Q340 1630 340 1690 L340 1800 Z" fill={TINTA} stroke={FACE} strokeOpacity={0.45} strokeWidth={7} />
+        <path d="M0 1800 Q 270 1770 540 1800 L540 1920 L0 1920 Z" fill={TINTA} />
         <path d="M0 1250 Q 140 1210 270 1232 Q 400 1250 540 1218" fill="none" stroke={FACE} strokeWidth={14} />
       </svg>
       <div style={{ position: "absolute", left: 0, right: 0, top: 230, display: "flex", justifyContent: "center" }}><Placa txt="DIE BIBEL" at={54.86} size={64} /></div>
@@ -181,6 +208,7 @@ const Grab: React.FC = () => {
 };
 const BANK = [{ fig: "korinther", x: 112, fase: 0 }, { fig: "schwester", x: 270, fase: -1 }, { fig: "korintherin", x: 428, fase: 0.6 }];
 const SCHW = 57.35;
+const BANK2 = [{ fig: "korintherin", x: 100, fase: 0.3, cab: -4 }, { fig: "korinther", x: 270, fase: 0.9, cab: 3 }, { fig: "korintherin", x: 440, fase: 0, cab: 5 }];
 const aceso = (i: number, t: number) => {
   const b = BANK[i];
   if (b.fase < 0) return t >= SCHW;
@@ -209,14 +237,27 @@ const Bank: React.FC = () => {
         <rect x={-10} y={968} width={560} height={64} fill={TINTA} stroke={FACE} strokeWidth={8} />
         <rect x={-10} y={1032} width={560} height={300} fill={TINTA} />
         {[60, 200, 340, 480].map((x) => <path key={x} d={`M${x} 1060 l 30 0 l 0 230 l -30 0 Z`} fill="none" stroke={FACE} strokeOpacity={0.4} strokeWidth={5} />)}
-        <path d="M-10 1332 L550 1332 L550 1920 L-10 1920 Z" fill={TINTA} />
+        <path d="M-10 1332 L550 1332 L550 1920 L-10 1920 Z" fill="rgba(17,17,17,.5)" />
+      </svg>
+      {BANK2.map((b, i) => {
+        const on = t >= 58.15 && (t - 58.15 + b.fase) % 1.2 < 0.55;
+        return <React.Fragment key={"b2" + i}>
+          {on ? <div style={{ position: "absolute", left: b.x - 120, top: 1330, width: 240, height: 280, borderRadius: "50%", background: `radial-gradient(ellipse, ${AMBAR} 0%, rgba(247,201,72,.45) 45%, rgba(247,201,72,0) 72%)` }} /> : null}
+          <Fig fig={b.fig} x={b.x} y={1800} hh={380} rig={() => ({ costas: true, cab: b.cab })}
+            filtro={`drop-shadow(0 0 2px ${FACE}) drop-shadow(0 0 2px ${FACE})${on ? ` drop-shadow(0 0 10px ${AMBAR})` : ""}`} />
+        </React.Fragment>;
+      })}
+      <svg viewBox={`0 0 ${SW} ${SH}`} width={SW} height={SH} style={{ position: "absolute", inset: 0 }}>
+        <rect x={-10} y={1590} width={560} height={56} fill={TINTA} stroke={FACE} strokeWidth={8} />
+        <rect x={-10} y={1646} width={560} height={300} fill={TINTA} />
+        {[60, 200, 340, 480].map((x) => <path key={x} d={`M${x} 1672 l 30 0 l 0 200 l -30 0 Z`} fill="none" stroke={FACE} strokeOpacity={0.35} strokeWidth={5} />)}
       </svg>
       <div style={{ position: "absolute", left: 0, right: 0, top: 230, display: "flex", justifyContent: "center" }}><Placa txt="CHRISTEN" at={56.87} size={64} /></div>
       <div style={{ position: "absolute", left: BANK[1].x - 200, width: 400, top: 668, display: "flex", justifyContent: "center" }}><Placa txt="SCHWESTER" at={SCHW} size={40} cor={FACE} fundo={RUBI} /></div>
-      {iw > 0 ? <div style={{ position: "absolute", left: 0, right: 0, top: 1262, display: "flex", justifyContent: "center", alignItems: "center" }}>
-        <svg width={120} height={120} viewBox="-60 -60 120 120" style={{ marginRight: 10, transform: `rotate(${giro}deg)` }}>
+      {iw > 0 ? <div style={{ position: "absolute", left: 0, right: 0, top: 1176, display: "flex", justifyContent: "center", alignItems: "center" }}>
+        <svg width={82} height={82} viewBox="-60 -60 120 120" style={{ marginRight: 8, transform: `rotate(${giro}deg)` }}>
           <path d="M 0 -44 A 44 44 0 1 1 -42 -14" fill="none" stroke={AMBAR} strokeWidth={12} strokeLinecap="round" /><path d="M -58 -26 L -40 6 L -22 -30 Z" fill={AMBAR} /></svg>
-        <div style={{ fontFamily: "Anton", fontSize: 76, color: FACE, WebkitTextStroke: `10px ${TINTA}`, paintOrder: "stroke fill", whiteSpace: "nowrap", clipPath: `inset(-20% ${(1 - iw) * 100}% -20% -5%)` }}>IMMER WIEDER</div>
+        <div style={{ fontFamily: "Anton", fontSize: 58, color: FACE, WebkitTextStroke: `9px ${TINTA}`, paintOrder: "stroke fill", whiteSpace: "nowrap", clipPath: `inset(-20% ${(1 - iw) * 100}% -20% -5%)` }}>IMMER WIEDER</div>
       </div> : null}
     </div>
   );
@@ -248,7 +289,8 @@ const s1: Shot = { a: A, b: TS, fade: 0, focus: DPL, hits: [51.35], atmos: { poe
     ...pilarLayers(),
     naTela(cam1, DNT, PGW, PGH, Seite, pagPos, { from: 46.48, to: 49.75 }),
     naTela(cam1, DNT - 0.01, 820, 110, <div style={{ width: 820, height: 110, display: "flex", alignItems: "center", justifyContent: "center" }}><Placa txt="PEW · UMFRAGE 2024" at={47.13} size={60} /></div>,
-      (t) => ({ sx: 540 - 1150 * saiPag(t), sy: 905 }), { from: 47.1, to: 49.75 }),
+      (t) => ({ sx: 540 - 1150 * saiPag(t), sy: t < 47.75 ? 905 : 905 - 520 * outC(lin(t, 47.75, 47.95)) }), { from: 47.1, to: 49.75 }),
+    naTela(cam1, DNT - 0.03, LUW + 16, LUH + 16, Lupa, lupaPos, { from: 47.98, to: 49.75 }),
     naTela(cam1, DNT - 0.02, KOW, KOH + 16, Kompakt, komPos, { from: 47.7, to: 49.75 }),
     ...portas(cam1, (lado, t) => { const p = outC(lin(t, 53.93, 54.3)); return { sx: lado === 0 ? lerp(-280, 270, p) : lerp(1360, 810, p), sy: 960 }; }, { from: 53.92, d: DNT - 0.05 }),
     naTela(cam1, DNT - 0.06, 1400, 2300, cheio(TINTA), (t) => ({ sx: 540, sy: 960, o: t < 43.37 ? 1 : t < 43.4 ? 0.35 : t < 43.44 ? 0.9 : 1 - lin(t, 43.44, 43.52) }), { to: 43.53 }),

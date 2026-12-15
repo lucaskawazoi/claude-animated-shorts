@@ -1,12 +1,13 @@
 // Küster Konrad ep. 8 · capítulo 1 · quadros 0–580 (0 → 19,37 s) · sala → igreja.
-// W0 `wohnzimmer` (0 → 2,45): o quadro 0 (abertura()); 0,3 o IRMÃO puxa o envelope de baixo da árvore e se ergue de joelhos;
-//    1,15 (fim de «Reinkarnation») rasga a tira de cima num golpe; «Bibel?» olha a lente.
+// W0 `wohnzimmer` (0 → 2,45): o quadro 0 (abertura(): o IRMÃO ajoelhado, a mão esquerda no envelope); 0,3 ele o puxa de baixo
+//    da árvore; 1,15 (fim de «Reinkarnation») a mão direita rasga a tira de cima num golpe; «Bibel?» olha a lente.
 // W1 (2,45 → 15,62): chicote até o envelope perto da lente («VON DEINER SCHWESTER»), o rosto do irmão por cima; 4,95 o vale
 //    sobe de dentro do envelope, que sai pela esquerda; pouso no vale (5,4 → 7,95); avança até «3 Std. · 360 €» (8,35 → 10,4,
 //    ninguém se mexe perto do número); 10,45 ele vira o cartão (verso); avança até «Bibel» (14,2 → 15,62); o traço vermelho
 //    risca «Bibel» em «gestrichen», IMPACTO 15,37.
-// W2 (15,62 → 16,57): o vale cai; a câmera sobe até a IRMÃ na porta da sala, sorrindo, hinário preto na mão; desliza para a
-//    direita e um pilar preto cruza a lente.
+// W2 (15,62 → 16,57): ele joga o vale para o alto e vira o rosto para a porta; a câmera sobe até a IRMÃ junto da porta,
+//    sorrindo, hinário preto na mão, com o irmão de joelhos inteiro no pé do quadro (rosto nunca cortado na viagem);
+//    desliza para a direita e um pilar preto cruza a lente.
 // K1 `kirche` (16,57 → 19,37): o pilar sai pela esquerda: a irmã no banco da igreja, domingo; «Kirche» ela olha o altar;
 //    o KONRAD entra pela nave com a lanterna até o atril, abre a Bíblia grande («Also fangen wir da an…»); mergulho na
 //    página da direita até o papel encher a lente: FOLHA chapado no quadro 580 (Q[1]).
@@ -46,21 +47,21 @@ const lente = (cam: Key[], d: number, render: (t: number) => React.ReactNode, ex
 // O irmão: corpo (giro em volta do joelho) e pose
 // =====================================================================================================================
 const D = D_BRUDER0;
-const TH_PUXA = -55, TH_UP = -8, TH_BAIXA = -95, T_BAIXA = 15.45;
+const TH_PUXA = -10, TH_UP = -8, T_VIRA_IRMA = 15.45;
 const corpo = (t: number): Corpo => {
   let th = CORPO0.th;
-  if (t >= 0.3) th = CORPO0.th + (TH_PUXA - CORPO0.th) * outC(lin(t, 0.3, 0.7));
+  if (t >= 0.3) th = CORPO0.th + (TH_PUXA - CORPO0.th) * outC(lin(t, 0.3, 0.7));   // ajoelhado o tempo todo (quadro 0 já em pé)
   if (t >= 2.45) th = TH_PUXA + (TH_UP - TH_PUXA) * outC(lin(t, 2.45, 2.8));
-  if (t >= T_BAIXA) th = TH_UP + (TH_BAIXA - TH_UP) * outC(lin(t, T_BAIXA, T_BAIXA + 0.3));
   return { ...CORPO0, th };
 };
-// coxa na vertical (th + pd1 = 0) e canela no chão em todo giro. Puxa: os dois braços estendidos para baixo e para a frente
-// (giro do braço no mundo = th + bd1 ≈ 45°), as duas mãos no envelope, longe do rosto; rasga: a esquerda arranca para o alto.
+// coxa na vertical (th + pd1 = 0) e canela no chão. Puxa: a mão esquerda traz o envelope de debaixo da árvore, a direita vem
+// junto, as duas embaixo e à esquerda (longe do rosto); rasga: a direita arranca para o alto. Sem pulo antes de 2,45: a cabeça
+// fica a 11 px da legenda.
 const BR_CH: Chave[] = [
-  [0.3, { bd1: 100, bd2: 0, be1: 100, be2: 0, cab: 50, pd1: -TH_PUXA, pe1: -TH_PUXA + 8, expr: "ueberrascht", olhar: [-8, 8] }, 0.38],   // puxa
-  [T_RASGA, { be1: 200, be2: 20, expr: "skeptisch", olhar: [-10, 4] }, 0.1], ...pulo(T_RASGA, 10),        // rasga num golpe
-  [1.6, { be1: 100, be2: 0 }, 0.25],
-  [1.73, { expr: "verwirrt", olhar: [0, 0], cab: 48 }],                                                     // «Bibel?»: para a lente
+  [0.3, { bd1: 40, bd2: 0, be1: 40, be2: 0, expr: "ueberrascht", olhar: [-14, 10] }, 0.3],            // puxa
+  [T_RASGA, { bd1: -150, bd2: -20, expr: "skeptisch", olhar: [-10, 6] }, 0.1],                        // rasga num golpe
+  [1.6, { bd1: 40, bd2: 0 }, 0.25],
+  [1.73, { expr: "verwirrt", olhar: [0, 0], cab: 0 }],                                                // «Bibel?»: para a lente
   // ergue-se de joelhos e levanta o envelope (depois o vale) acima da cabeça, perto da lente; olha para cima
   [2.45, { pd1: -TH_UP, pe1: -TH_UP + 8, cab: 6, bd1: -150, bd2: -10, be1: 150, be2: 10, expr: "nachdenklich", olhar: [0, -12] }, 0.35],
   [4.35, { expr: "traurig", olhar: [-4, -14], cab: -4 }],                                                  // «Schwester»
@@ -70,14 +71,14 @@ const BR_CH: Chave[] = [
   [12.59, { expr: "verwirrt", olhar: [-6, -14], cab: -5 }],                                                // «Reinkarnation»
   [14.57, { expr: "skeptisch", olhar: [0, -14], cab: 0 }],                                                 // «Kirche»
   [T_IMP, { expr: "wuetend", olhar: [0, -6] }], ...pulo(T_IMP, 18),                                        // «gestrichen»
-  [T_BAIXA, { bd1: 70, bd2: 0, be1: 70, be2: 0, pd1: -TH_BAIXA, pe1: -TH_BAIXA + 8, cab: 50, expr: "traurig", olhar: [-6, 10] }, 0.3],  // joga o vale e se curva
+  [T_VIRA_IRMA, { bd1: -6, bd2: -4, be1: 6, be2: 4, cab: 8, expr: "skeptisch", olhar: [12, -16] }, 0.25],   // joga o vale, olha a irmã na porta
 ];
 const BR = pose(BR_CH, BRUDER0);
 const mundoB = (p: V2): V2 => [(p[0] * D) / F, (p[1] * D) / F];
 const maoB = (t: number, s: 1 | -1): V2 => mundoB(telaBruder(BR(t), corpo(t), maoD(BR(t), s)));
 
 // o envelope na mão direita (0,3 → 2,6): começa deitado no chão (achatado) e se ergue; rasgado em 1,15
-const ENV_W = 211, ENV_OFF: V2 = [-82, 3];
+const ENV_W = 211, ENV_OFF: V2 = [-96, -14];   // a mão esquerda no canto direito do envelope
 const EnvMao: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow(), ergue = outC(lin(t, 0.3, 0.6));
   return (<div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -86,9 +87,9 @@ const EnvMao: React.FC<{ w: number; h: number }> = ({ w, h }) => {
     </div>
   </div>);
 };
-const [EX0, EY0] = maoB(0.3, 1);
+const [EX0, EY0] = maoB(0.3, -1);
 const ENV_MAO = H((w, h) => <EnvMao w={w} h={h} />, EX0 + pxw(ENV_OFF[0], D), EY0 + pxw(ENV_OFF[1], D), D - 0.03, pxw(ENV_W, D), pxw(ENV_W * 0.62, D),
-  { from: 0.3, to: 2.62, mv: (t) => { const [x, y] = maoB(t, 1); return { dx: ((x - EX0) * F) / (D - 0.03), dy: ((y - EY0) * F) / (D - 0.03) }; } });
+  { from: 0.3, to: 2.62, mv: (t) => { const [x, y] = maoB(t, -1); return { dx: ((x - EX0) * F) / (D - 0.03), dy: ((y - EY0) * F) / (D - 0.03) }; } });
 // a tira rasgada vai com a mão esquerda e cai girando
 const RasgoTira: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const zz = Array.from({ length: 13 }, (_, i) => `${(i / 12) * w},${h * 0.7 + (i % 2 ? -h * 0.18 : h * 0.12)}`).join(" ");
@@ -97,7 +98,7 @@ const RasgoTira: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   </svg>);
 };
 // a tira sai do alto do envelope no golpe, voa para cima e para a esquerda e cai girando
-const [TX0, TY0] = maoB(T_RASGA, 1);
+const [TX0, TY0] = maoB(T_RASGA, -1);
 const TIRA = H((w, h) => <RasgoTira w={w} h={h} />, TX0 + pxw(ENV_OFF[0], D), TY0 + pxw(ENV_OFF[1] - ENV_W * 0.31, D), D - 0.04, pxw(ENV_W, D), pxw(34, D), {
   from: T_RASGA, to: 2.45, mv: (t) => { const q = t - T_RASGA; return { dx: -420 * q, dy: -700 * q + 1500 * q * q, rot: -160 * q }; } });
 
@@ -151,7 +152,7 @@ const NAH = H((w, h) => <VorneNah w={w} h={h} />, CW[0], CW[1], DC, CARD_W * 1.1
 // A irmã na porta da sala (W2)
 // =====================================================================================================================
 const D_SP = 16.12, [SPX, SPY] = Wp(600, 872, D_SP), SP_HW = pxw(436 * 1.5625, D_SP);
-const ZC = 3.9, C = mira(rosto(SPX, SPY, SP_HW), D_SP, ZC, 380, 430);   // a irmã à esquerda do centro: o irmão curvado sai do quadro
+const ZC = 3.9, C = mira(rosto(SPX, SPY, SP_HW), D_SP, ZC, 700, 430);   // a irmã à direita, no alto; o irmão de joelhos inteiro no pé do quadro, olhando-a
 const SW_TUER: Chave[] = [
   [15.6, { expr: "wissend", boca: "smile", olhar: [8, 2], livro: true, bd1: -40, bd2: -100 }],
   [16.1, { olhar: [0, 0], cab: -4 }],

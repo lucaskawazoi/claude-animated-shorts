@@ -56,18 +56,20 @@ export const Gutschein: React.FC<{ w: number; seite?: "vorne" | "hinten"; riscad
 
 // ---------- o quadro 0 (e o último quadro): a sala com a árvore de Natal (`wohnzimmer`) ----------
 // ⚠️ ESTE BLOCO É DO MONTADOR DO CAPÍTULO 1 (ele mede, posiciona e confere o quadro 0; os outros só chamam abertura()).
-// Quadro 0 (plano-curto.md, batida 1): noite, árvore acesa; o IRMÃO (figur "bruder") de joelhos no chão da fatia p3, o corpo
-// inteiro esticado para debaixo da árvore (giro de −100°: cabeça para a esquerda, junto do chão), a MÃO DIREITA no canto direito
-// do envelope pintado (pintura ≈ 307–442 × 939–979, fatia p2), que fica inteiro à vista; a Bíblia velha meio embrulhada ao lado
-// (já na pintura); a placa «GESTRICHEN?» no alto (y 380). Cabeça inteira abaixo de y 1290 (legenda em 980–1130), ninguém mais.
+// Quadro 0 (conserto 0, 15/12: o espectador novo leu o irmão deitado como «desmaiado ou morto»): noite, árvore acesa; o IRMÃO
+// (figur "bruder") AJOELHADO no chão da fatia p3 (joelho em y 1678 de tela, canelas no chão para a direita), tronco em pé
+// (giro de −10°), o BRAÇO ESQUERDO estendido para debaixo da árvore com a mão no canto direito do envelope pintado (pintura
+// ≈ 307–442 × 939–979, fatia p2; mão em ≈ (421, 1279) de tela), que fica inteiro à vista; a Bíblia velha meio embrulhada ao
+// lado (já na pintura); a placa «GESTRICHEN?» no alto (y 380). Rosto em ≈ (595, 1268): alto da cabeça em y ≈ 1141, abaixo da
+// legenda (980–1130), ≥ 30 px das bordas; ninguém mais.
 // O boneco não deita sozinho: `bruderL` gira o desenho inteiro em volta do JOELHO DIREITO (`Corpo`: giro th e onde o joelho fica,
 // em px de tela com a câmera em z = 0 e origem no centro do quadro) e acha mão, cabeça etc. com `telaBruder`.
 export const D_BRUDER0 = 10.5, D_PLACA0 = 9.5;                  // irmão logo à frente da fatia p3 (10,53); placa entre p3 e p2
 export const US_BRUDER = 1.05;                                    // px de tela por unidade do desenho (câmera em z = 0)
 export const HW_BRUDER0 = pxw(627 * US_BRUDER, D_BRUDER0);        // altura de pé (sola → alto da cabeça), mundo
 export type Corpo = { th: number; jx: number; jy: number };
-export const CORPO0: Corpo = { th: -100, jx: 91, jy: 608 };
-export const BRUDER0: Rig = { expr: "nachdenklich", olhar: [4, -16], cab: 70, bd1: -100, bd2: 0, be1: 20, be2: 0, pd1: 100, pd2: -90, pe1: 108, pe2: -90 };
+export const CORPO0: Corpo = { th: -10, jx: 120, jy: 718 };
+export const BRUDER0: Rig = { expr: "nachdenklich", olhar: [-16, 6], cab: 6, bd1: -6, bd2: -4, be1: 150, be2: 0, pd1: 10, pd2: -90, pe1: 18, pe2: -90 };
 
 const rad = (g: number) => (g * Math.PI) / 180;
 const gira = ([x, y]: V2, th: number): V2 => [x * Math.cos(rad(th)) - y * Math.sin(rad(th)), x * Math.sin(rad(th)) + y * Math.cos(rad(th))];

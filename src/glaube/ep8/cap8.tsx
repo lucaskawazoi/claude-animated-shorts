@@ -6,17 +6,21 @@
 //    recua um passo com o Konrad embaixo e a placa «200 JAHRE / VOR DEM KONZIL» (travada). A câmera entra nas linhas: a lupa
 //    pousa em ΑΥΤΟΣ ΕΣΤΙΝ ΗΛΙΑΣ («ER IST ELIA ✓»), desliza de lado até Hb 9,27 (ΑΠΑΞ ΑΠΟΘΑΝΕΙΝ, «EINMAL ZU STERBEN ✓»),
 //    corre a margem; «GESTRICHEN?» e o carimbo «KEINE» no impacto (157,89). Uma folha cruza a lente.
-// 2. `wohnzimmer`: a IRMÃ olha o irmão, três placas entram uma a uma; ele se ajoelha e empurra o envelope de volta; ela sai;
-//    «GESTRICHEN?» volta em «Frage» e a câmera chega ao quadro 0 (saida); os últimos 20 quadros são abertura() congelada.
+//    Nas linhas (153,1 → 158,4) o Konrad em busto, preso à lente embaixo à direita, reage; as placas ficam à esquerda.
+// 2. `wohnzimmer`: a IRMÃ fala e o irmão, EM PÉ (corpo próprio, giro 0) com o envelope na mão esquerda, escuta; três placas
+//    entram uma a uma; em «Bruder» ele se ajoelha (assenta em CORPO0/BRUDER0 de comum.tsx) e empurra o envelope de volta, que
+//    deita no chão; ela sai; «GESTRICHEN?» volta em «Frage» e a câmera chega ao quadro 0 (saida); em T_FRZ a tampa e o envelope
+//    desenhado saem juntos (ali ele coincide com o pintado) e os últimos 20 quadros são abertura() congelada.
 import React from "react";
 import { Freeze, Img, staticFile } from "remotion";
 import type { Key, Layer, Shot } from "../../ponzi/motor";
 import { camAt } from "../../ponzi/motor";
-import { AMBAR, BGP, DS, F, FACE, FOLHA, H, K, PLACA, RUBI, TINTA, Wp, backOut, clamp, lin, outC, useNow } from "../kit";
+import { AMBAR, BGP, DS, F, FACE, FOLHA, H, K, PLACA, PX, RUBI, TINTA, Wp, backOut, clamp, lin, outC, useNow } from "../kit";
 import type { V2 } from "../kit";
 import { andar, boneco, pose, pulo, vem } from "../boneco";
 import type { Chave } from "../boneco";
-import { BRUDER0, D_BRUDER0, Gutschein, Q, abertura, pxw, saida } from "./comum";
+import { BRUDER0, CORPO0, D_BRUDER0, Gutschein, Q, US_BRUDER, Umschlag, abertura, maoD, pxw, saida, telaBruder } from "./comum";
+import type { Corpo } from "./comum";
 
 const A = Q[7] / 30, B = Q[8] / 30;                       // 142,967 e 167,267
 const T_X = 4753 / 30;                                     // 158,433: a folha cobre a lente (sacristia → sala)
@@ -74,8 +78,8 @@ const MX = 65, MY = -300, PW_ = 400;                        // a página de Mate
 const HX = MX + PW_ + 30;                                   // a de Hebreus (fol. 92b), à direita
 const MT = { src: "glaube/arquivo/sinaiticus-mt11.jpg", ar: 2237 / 2400 }, HB = { src: "glaube/arquivo/sinaiticus-hebr9.jpg", ar: 2321 / 2400 };
 const MH = PW_ * MT.ar, HH = PW_ * HB.ar;
-const FP: V2 = [MX, MY + 340 / 1.7], ZP = DPEC - 10 / 1.7;  // a página com 680 px, centro em y 620; o Konrad embaixo
-const FW: V2 = [20, -79], ZW = 1.5;                          // um passo atrás: a placa dos 200 anos
+const FP: V2 = [MX + 35, MY + 340 / 1.7], ZP = DPEC - 10 / 1.7;  // a página com 680 px, centro em y 620; o Konrad embaixo
+const FW: V2 = [55, -79], ZW = 1.5;                           // um passo atrás: a placa dos 200 anos
 // a lupa: escala 4,545 (z 5,8), o alvo em y 560 da tela
 const ZL = 5.8, SL = 10 / (DPEC - ZL);
 const alvo = (ph: number, cx: number, fx: number, fy: number): V2 => [cx - PW_ / 2 + fx * PW_, MY - ph / 2 + fy * ph];
@@ -83,16 +87,19 @@ const LM = alvo(MH, MX, 0.458, 0.188), LH = alvo(HH, HX, 0.383, 0.898);
 const FM: V2 = [LM[0], LM[1] + 400 / SL], FH: V2 = [LH[0], LH[1] + 400 / SL];
 
 const PIN: V2 = [GX, GY - GW / 1.5 / 2];              // o alfinete do vale: a lente começa colada nele
+// conserto 0: o recuo parte a 2,0 do vale, com ele INTEIRO acima da legenda (antes colado no alfinete a 0,09: 143,0–143,3 era
+// cortiça borrada sem o Konrad), e chega em 143,35; FP e FW 35 à direita: o rosto do Konrad saía pela borda direita;
+// o 1º quadro (Q[7]) é o RUBI chapado de uma camada presa à lente que some em 2 quadros (RUBI0 abaixo)
 const CAM1: Key[] = [
-  ...recuo(A, 143.6, PIN, DPEC, 0.09, FA, ZA),
-  K(146.5, FA, ZA + 0.03, 0, "l"),                           // travada no veredito
-  K(147.05, FG, ZG, 0, "o"), K(148.3, FG, ZG + 0.04, 0, "l"),     // sobe até o vale
-  K(148.85, FP, ZP, 0, "o"), K(150.55, FP, ZP + 0.04, 0, "l"),    // desliza até a página
+  ...recuo(A, 143.35, [GX, -395], DPEC, 2.0, FA, ZA),
+  K(147.2, FA, ZA + 0.03, 0, "l"),                           // travada no veredito (SEELE ✗ de 146,15 a 147,2)
+  K(147.62, FG, ZG, 0, "o"), K(148.42, FG, ZG + 0.04, 0, "l"),    // sobe até o vale («Gutschein?»)
+  K(148.92, FP, ZP, 0, "o"), K(150.55, FP, ZP + 0.04, 0, "l"),    // desliza até a página
   K(150.95, FW, ZW, 0, "o"), K(152.72, FW, ZW + 0.02, 0, "l"),    // recua: o Konrad e o número (travada)
   K(153.17, FM, ZL, 0, "o"), K(154.5, FM, ZL, 0, "l"),            // a lupa em Mt 11,14 (travada na citação)
   K(154.95, FH, ZL, 0, "o"), K(T_X, FH, ZL, 0, "l"),              // de lado até Hb 9,27 (travada)
 ];
-const foco1 = (t: number) => (t < 143.3 ? DPEC : t < 146.6 ? 7 : DPEC);
+const foco1 = (t: number) => (t < 143.15 ? DPEC : t < 147.3 ? 7 : DPEC);
 
 // a lanterna de ferro na mão esquerda: apaga em «zeigt»
 const Laterne: React.FC<{ w: number; h: number }> = ({ w, h }) => {
@@ -135,10 +142,12 @@ const Veredito: React.FC<{ w: number; h: number }> = ({ w, h }) => {
       <Fios w={w} xs={[0.5]} />
       <div style={{ position: "absolute", inset: 0, background: FACE, border: `${h * 0.04}px solid ${TINTA}`, borderRadius: h * 0.04, boxSizing: "border-box",
         boxShadow: `0 ${h * 0.05}px 0 rgba(0,0,0,.45)`, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-        {[["AUFTRAG", true, 144.93, 145.0], ["SEELE", false, 145.95, 146.13]].map(([s, ok, t0, tm]) => (
+        {[["AUFTRAG", true, 144.93, 145.0], ["SEELE", false, 145.95, 145.95]].map(([s, ok, t0, tm]) => (
           <div key={s as string} style={{ display: "flex", alignItems: "center", gap: fs * 0.3, fontFamily: "Anton", fontSize: fs, lineHeight: 1.12,
             color: ok ? TINTA : t >= (t0 as number) ? TINTA : "rgba(17,17,17,.35)", whiteSpace: "nowrap" }}>
-            <span style={{ textDecoration: !ok && t >= 146.3 ? `line-through ${RUBI} ${fs * 0.08}px` : undefined }}>{s as string}</span>
+            <span style={{ position: "relative" }}>{s as string}
+              {!ok ? <span style={{ position: "absolute", left: -fs * 0.08, top: "50%", height: fs * 0.12, marginTop: -fs * 0.06, borderRadius: fs * 0.06,
+                width: `${116 * outC(lin(t, 146.0, 146.2))}%`, background: RUBI }} /> : null}</span>
             <Marca s={fs * 0.9} ok={ok as boolean} p={lin(t, tm as number, (tm as number) + 0.25)} cor={ok ? TINTA : RUBI} />
           </div>
         ))}
@@ -216,12 +225,12 @@ const Lupa: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 };
 
 // placas presas à lente (fora da faixa da legenda, 1150–1500)
-const Placa2: React.FC<{ l1: string; l2?: string; t0: number; t1?: number; fs?: number; cor?: string; check?: number; bg?: string }> = ({ l1, l2, t0, t1 = 1e9, fs = 66, cor = TINTA, check, bg = FACE }) => {
+const Placa2: React.FC<{ l1: string; l2?: string; t0: number; t1?: number; fs?: number; cor?: string; check?: number; bg?: string; desce?: boolean }> = ({ l1, l2, t0, t1 = 1e9, fs = 66, cor = TINTA, check, bg = FACE, desce = false }) => {
   const t = useNow(); if (t < t0 || t > t1 + 0.25) return null;
   const sai = lin(t, t1, t1 + 0.22);
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ ...PLACA, background: bg, fontSize: fs, lineHeight: 1.08, color: cor, whiteSpace: "nowrap", transform: `scale(${pop(t, t0)}) translateY(${-900 * sai * sai}px)`,
+      <div style={{ ...PLACA, background: bg, fontSize: fs, lineHeight: 1.08, color: cor, whiteSpace: "nowrap", transform: `scale(${pop(t, t0)}) translateY(${(desce ? 900 : -900) * sai * sai}px)`,
         display: "flex", alignItems: "center", gap: fs * 0.25 }}>
         <div>{l1}{l2 ? <><br />{l2}</> : null}</div>
         {check !== undefined ? <Marca s={fs * 0.95} ok p={lin(t, check, check + 0.25)} cor={TINTA} /> : null}
@@ -254,41 +263,74 @@ const Blatt: React.FC<{ t0: number; t1: number }> = ({ t0, t1 }) => {
 };
 
 const T_BL0 = T_X - 0.2;
-// o pé escuro só entra quando a câmera já está colada na página
-const PE0 = lente(CAM1, 7.05, 540, 1450, 1300, 1300, <Pe />, { from: 152.95 });
-const PE: Layer = { ...PE0, mv: (t) => ({ ...PE0.mv!(t), o: outC(lin(t, 152.95, 153.2)) }) };
+// o pé escuro entra JUNTO com a partida da câmera rumo às linhas (conserto 0: em 153,0 o grego passava sob a legenda)
+const PE0 = lente(CAM1, 7.05, 540, 1450, 1300, 1300, <Pe />, { from: 152.7 });
+const PE: Layer = { ...PE0, mv: (t) => ({ ...PE0.mv!(t), o: outC(lin(t, 152.72, 152.88)) }) };
+// o 1º quadro do capítulo: RUBI chapado preso à lente, some em 2 quadros (a costura Q[7] continua vermelha)
+const RUBI0: Layer = lente(CAM1, DPEC - 0.3, 540, 960, 1300, 2200, <div style={{ width: 1300, height: 2200, background: RUBI }} />, { to: A + 0.07 });
+const RUBI0o: Layer = { ...RUBI0, mv: (t) => ({ ...RUBI0.mv!(t), o: 1 - lin(t, A + 0.01, A + 0.067) }) };
+// conserto 0: 154–158 s a metade de baixo era preta e vazia. O Konrad em busto, preso à lente no canto de baixo à direita,
+// olha as linhas e reage (rosto em y ≈ 1460, alto da cabeça abaixo de 1150: fora da faixa da legenda; placas à esquerda)
+const KB_PX = 1000, KB_D = 6.98, KB_SX = 800, KB_FACE = 1460;      // altura inteira em px de tela; rosto do desenho em y −490
+const KB_SY = KB_FACE + (190 * KB_PX) / 627;                       // centro da camada = ponto (0, −300) do desenho
+const konS2: Chave[] = [
+  [0, { expr: "nachdenklich", olhar: [-14, -18], cab: -6, boca: "fala", bd1: -6, bd2: -4, be1: 6, be2: 4 }],
+  [153.39, { expr: "aha", cab: -2 }], ...pulo(153.39, 14),                           // «Elia»
+  [154.25, { expr: "wissend", cab: -8 }, 0.12], [154.41, { cab: 0 }, 0.15],          // «steht drin»: sim com a cabeça
+  [155.29, { expr: "ueberrascht", olhar: [-16, -16] }],                              // «sterben»
+  [155.93, { expr: "skeptisch", olhar: [-18, -20], cab: -5, be1: 140, be2: 20 }],    // «gestrichene Stelle?»: aponta a margem
+  [157.42, { expr: "wissend", olhar: [0, -4], be1: 6, be2: 4 }],                     // «Belegt ist keine»: para a lente
+  [157.6, { cab: -9 }, 0.1], [157.72, { cab: 8 }, 0.1], [157.84, { cab: 0 }, 0.12],
+];
+const KB0 = boneco("konrad", 0, (19 + 300) * ((KB_PX * KB_D) / 10 / 627), KB_D, (KB_PX * KB_D) / 10, pose(konS2), { sharp: true, sombra: false, from: 153.1, to: T_X + 0.05 });
+const KBL = lente(CAM1, KB_D, KB_SX, KB_SY, 10, 10, null);
+const KONRAD_BUSTO: Layer = { ...KB0, mv: (t) => { const m = KBL.mv!(t), sobe = 1 - outC(lin(t, 153.1, 153.4));
+  return { ...m, dy: (m.dy ?? 0) + (sobe * 520 * (KB_D - camAt(CAM1, t)[3])) / KB_D }; } };
 const L1: Layer[] = [
   ...BGP("sakristei"),
-  H((w, h) => <ValePendurado w={w} h={h} />, GX, GY, DPEC, GW, GW / 1.5, { mv: fio(-1, 148.3) }),
-  H((w, h) => <Veredito w={w} h={h} />, VX, VY, DPEC - 0.1, VW, VH, { from: 144.4, to: 147.0, mv: fio(144.47, 146.5) }),
-  H((w, h) => <Seite w={w} h={h} src={MT.src} realce={R_MT} />, MX, MY, DPEC, PW_, MH, { from: 148.3, mv: fio(148.36, 1e9, 1500) }),
+  H((w, h) => <ValePendurado w={w} h={h} />, GX, GY, DPEC, GW, GW / 1.5, { mv: fio(-1, 148.45) }),
+  H((w, h) => <Veredito w={w} h={h} />, VX, VY, DPEC - 0.1, VW, VH, { from: 144.4, to: 147.6, mv: fio(144.47, 147.22) }),
+  H((w, h) => <Seite w={w} h={h} src={MT.src} realce={R_MT} />, MX, MY, DPEC, PW_, MH, { from: 148.4, mv: fio(148.46, 1e9, 1500) }),
   H((w, h) => <Seite w={w} h={h} src={HB.src} realce={R_HB} />, HX, MY, DPEC, PW_, HH, { from: 154.0 }),
   H((w, h) => <Lupa w={w} h={h} />, LX0 + LW / 2, LY0 + LHT / 2, DPEC, LW, LHT, { from: 152.95 }),
   boneco("konrad", KX, KY, KD, KH, pose(konS1), { sharp: true }),
   H((w, h) => <Laterne w={w} h={h} />, MAO[0], MAO[1] + 65 * KU, KD - 0.01, 70 * KU, 130 * KU),
   lente(CAM1, 4.9, 330, 1290, 600, 200, <Placa2 l1="ÄLTESTE" l2="ABSCHRIFT" t0={148.49} t1={150.5} fs={58} />, { from: 148.4, to: 150.8 }),
   lente(CAM1, 4.9, 330, 1290, 600, 200, <Placa2 l1="200 JAHRE" l2="VOR DEM KONZIL" t0={150.84} t1={152.75} fs={62} />, { from: 150.8, to: 153.05 }),
-  lente(CAM1, 7.0, 540, 1290, 900, 200, <Placa2 l1="ER IST ELIA" t0={153.55} t1={154.85} fs={70} check={154.3} bg={AMBAR} />, { from: 153.5, to: 155.15 }),
-  lente(CAM1, 7.0, 540, 1290, 1000, 200, <Placa2 l1="EINMAL ZU STERBEN" t0={155.25} t1={156.45} fs={66} check={155.65} bg={AMBAR} />, { from: 155.2, to: 156.75 }),
-  lente(CAM1, 7.0, 540, 1250, 900, 200, <Placa2 l1="GESTRICHEN?" t0={156.5} fs={70} />, { from: 156.45 }),
-  lente(CAM1, 6.95, 560, 1420, 700, 260, <Keine />, { from: 157.85 }),
+  lente(CAM1, 7.0, 400, 1215, 760, 200, <Placa2 l1="ER IST ELIA" t0={153.55} t1={154.85} fs={70} check={154.3} bg={AMBAR} />, { from: 153.5, to: 155.15 }),
+  lente(CAM1, 7.0, 400, 1215, 760, 200, <Placa2 l1="EINMAL ZU STERBEN" t0={155.25} t1={156.45} fs={62} check={155.65} bg={AMBAR} />, { from: 155.2, to: 156.75 }),
+  lente(CAM1, 7.0, 380, 1215, 700, 200, <Placa2 l1="GESTRICHEN?" t0={156.5} fs={70} />, { from: 156.45 }),
+  lente(CAM1, 6.95, 360, 1410, 620, 260, <Keine />, { from: 157.85 }),
+  KONRAD_BUSTO,
   PE,
+  RUBI0o,
   lente(CAM1, 6.9, 540, 960, 1300, 2200, <Blatt t0={T_BL0} t1={2 * T_X - T_BL0} />, { from: T_BL0 - 0.02 }),
 ];
 const s1: Shot = { a: A, b: T_X, fade: 0, cam: CAM1, focus: foco1, layers: L1, hits: [157.89] };
 
 // ================= 2. a sala, a pergunta e o laço =================
 const DS_W = DS.wohnzimmer ?? [40, 18.88, 16.14, 10.53, 6];
-const SD = DS_W[3] - 0.02, [SX, SY] = Wp(780, 1150, SD), SH = pxw(520, D_BRUDER0) * 0.95;
-const [BX, BY] = Wp(560, 1010, D_BRUDER0);
-const SA: V2 = [220, 120], ZSA = 2, SB: V2 = [180, 60], ZSB = 2.6, SC: V2 = [-20, 150], ZSC = 2.2;
+// conserto 0 (trava 4): a irmã do tamanho de gente (≈ 93 % do irmão), pés no tapete à direita; o irmão EM PÉ inteiro (giro 0) até
+// «Bruder», com o envelope na mão esquerda; ajoelha em «Bruder/schiebt» e assenta no corpo do quadro 0 (CORPO0, BRUDER0).
+// Px «z0» = px de tela com a câmera em z = 0 (origem no canto); rostos fora da faixa 980–1130 nos três pousos.
+const SD = DS_W[3] - 0.02, [SX, SY] = Wp(800, 1110, SD), SH = pxw(612, D_BRUDER0);
+const D = D_BRUDER0;
+// câmera baixa demais (cy grande) faz a fatia da frente (p4, d 6) subir sobre as pernas: cy ≤ 130 com z 2,2 e ≤ 170 com z 1,2
+const SA: V2 = [310, 130], ZSA = 2.2, SB: V2 = [268, 170], ZSB = 1.2, SC: V2 = [-115, 0], ZSC = 2.2;
 const CAM3: Key[] = [
-  K(T_X, SA, ZSA), K(160.3, SA, ZSA + 0.04, 0, "l"),
-  K(160.8, SB, ZSB, 0, "o"), K(163.55, SB, ZSB + 0.04, 0, "l"),
-  K(164.1, SC, ZSC, 0, "o"),
+  K(T_X, SA, ZSA), K(160.3, SA, ZSA + 0.04, 0, "l"),             // a irmã fala («Immer wieder»)
+  K(160.8, SB, ZSB, 0, "o"), K(163.58, SB, ZSB + 0.04, 0, "l"),    // os dois e as três placas
+  K(164.0, SC, ZSC, 0, "o"),                                       // o pé da árvore: ele ajoelha e empurra
   ...saida(166.0, T_FRZ, SC, ZSC + 0.03),
 ];
-// o irmão de pé (pés onde o quadro 0 o põe ajoelhado); em «schiebt» volta exatamente à pose do quadro 0
+// o irmão de pé: pés em (600, 1495) z0 (chão da fatia p3, pintura y 1110); ao ajoelhar desce até o joelho do quadro 0 (y 1678);
+// joelho do desenho 109 u acima da sola
+const T_AJ = 163.7, T_EMP = 164.67, T_SOLTA = 165.3;
+const PE_DE: Corpo = { th: 0, jx: 600 - 540 + 22 * US_BRUDER, jy: 1495 - 960 - 109 * US_BRUDER };
+const corpo3 = (t: number): Corpo => {
+  const p = outC(lin(t, T_AJ, T_AJ + 0.4));
+  return { th: PE_DE.th + (CORPO0.th - PE_DE.th) * p, jx: PE_DE.jx + (CORPO0.jx - PE_DE.jx) * p, jy: PE_DE.jy + (CORPO0.jy - PE_DE.jy) * p };
+};
 const DE_PE = { bd1: -6, bd2: -4, be1: 6, be2: 4, pd1: 0, pd2: 0, pe1: 0, pe2: 0, cab: 0 };
 const brCh: Chave[] = [
   [0, { ...DE_PE, expr: "nachdenklich", olhar: [14, -4] }],
@@ -296,10 +338,47 @@ const brCh: Chave[] = [
   [160.49, { expr: "neutral", olhar: [0, 0], cab: 0 }],                           // «du?»: para a lente
   [161.2, { expr: "nachdenklich", bd1: -150, bd2: -5 }], ...pulo(161.2, 12),      // «Leben»: um dedo
   [161.89, { bd1: -6, bd2: -4, cab: 6 }],                                          // «Gericht»
-  [162.75, { expr: "verwirrt", bd1: -40, bd2: -80, be1: 40, be2: 80, cab: 0 }],    // «gar nichts»: ombros
-  [163.4, { ...DE_PE, expr: "nachdenklich", olhar: [-14, 10] }],                   // olha o envelope
-  [163.91, { ...BRUDER0 }, 0.45],                                                  // «schiebt»: ajoelha e empurra
+  [162.75, { expr: "verwirrt", bd1: -40, bd2: -80, be1: 25, be2: 60, cab: 0 }],    // «gar nichts»: ombros (o envelope não sai pela borda)
+  [163.4, { ...DE_PE, expr: "nachdenklich", olhar: [-14, 10] }],                   // olha para baixo da árvore
+  // «Bruder»: ajoelha com o envelope à frente; «zurück»: o braço esquerdo estica até o canto do envelope (pose do quadro 0)
+  [T_AJ, { bd1: -6, bd2: -4, be1: 80, be2: 10, pd1: 10, pd2: -90, pe1: 18, pe2: -90, cab: 6, expr: "nachdenklich", olhar: [-16, 6] }, 0.4],
+  [T_EMP, { ...BRUDER0 }, 0.55],
 ];
+const BR3 = pose(brCh, BRUDER0);
+const mundoB = (p: V2): V2 => [(p[0] * D) / F, (p[1] * D) / F];
+// o envelope na mão esquerda; ao empurrar, deita no chão (achatado, como o cap. 1 o tira em 0,3) e a mão fica no canto direito.
+// Em T_FRZ a câmera está no quadro 0 e ele coincide com o envelope pintado: a tampa e ele saem juntos (laço sem salto).
+const ENV_W = 211, ENV_OFF: V2 = [-96, -14], ENV_SEG: V2 = [-6, 34], DE3 = D - 0.03;
+const deita = (t: number) => outC(lin(t, T_EMP, T_SOLTA));
+const EnvMao3: React.FC<{ w: number; h: number }> = ({ w, h }) => {
+  const t = useNow(), k = deita(t);
+  return (<div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <div style={{ transform: `scale(${0.7 + 0.3 * k}, ${(0.7 + 0.3 * k) * (1 - 0.53 * k)}) rotate(${k * -4}deg)`, filter: "drop-shadow(0 6px 0 rgba(0,0,0,.35))" }}>
+      <Umschlag w={w} aberto={1} />
+    </div>
+  </div>);
+};
+const ENV3 = H((w, h) => <EnvMao3 w={w} h={h} />, 0, 0, DE3, pxw(ENV_W, D), pxw(ENV_W * 0.62, D), { from: T_X, to: T_FRZ - 0.001, mv: (t) => {
+  const r = BR3(t), [mx, my] = telaBruder(r, corpo3(t), maoD(r, -1)), k = deita(t);
+  const [x, y] = mundoB([mx + ENV_SEG[0] + (ENV_OFF[0] - ENV_SEG[0]) * k, my + ENV_SEG[1] + (ENV_OFF[1] - ENV_SEG[1]) * k]);
+  return { dx: (x * F) / DE3, dy: (y * F) / DE3 };
+} });
+// tampa própria do envelope pintado (a de comum.tsx copia as tábuas 52 px abaixo, onde está a sombra do próprio envelope, e no
+// pé da árvore com a câmera perto virava uma mancha escura com dois riscos): tábuas limpas 84 px abaixo, bordas macias
+const tampa8 = (from: number, to?: number, d = (DS.wohnzimmer?.[2] ?? 16.14) - 0.02, x0 = 286, y0 = 928, pw = 178, ph = 68, desce = 84,
+  luz = 0.5): Layer => {
+  const k = PX;
+  const [xc, yc] = Wp(x0 + pw / 2, y0 + ph / 2, d);
+  const mask = "radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, rgba(0,0,0,0) 100%)";
+  return H((w, h) => (
+    <div style={{ width: w, height: h, overflow: "hidden", position: "relative", WebkitMaskImage: mask, maskImage: mask }}>
+      <Img src={staticFile("glaube/wohnzimmer.jpg")} maxRetries={10} style={{ position: "absolute", maxWidth: "none", width: 1024 * k, height: 1536 * k,
+        left: -x0 * k, top: -(y0 + desce) * k, filter: `brightness(${luz})` }} />
+    </div>
+  ), xc, yc, d, pxw(pw * k, d), pxw(ph * k, d), { from, to });
+};
+const tampas8 = (from: number, to: number): Layer[] => [tampa8(from, to),
+  tampa8(from, to, (DS.wohnzimmer?.[3] ?? 10.53) - 0.01, 318, 962, 120, 32, 34, 0.72)];
 const svCh: Chave[] = [
   [0, { expr: "wissend", olhar: [-16, -4], cab: -5 }],
   [159.53, { expr: "ehrfuerchtig", bd1: -55, bd2: -35, be1: 55, be2: 35 }], ...pulo(159.53, 12),   // «Immer wieder»: mãos abertas
@@ -311,14 +390,14 @@ const svCh: Chave[] = [
   ...andar(165.55, 0.85),
 ];
 const SCHWESTER = boneco("schwester", SX, SY, SD, SH, pose(svCh), { sharp: true, caminho: vem(165.55, 0.85, [SX, SY], [SX + 420, SY], 1, 1, (p) => p) });
-// o quadro 0 (o irmão com as chaves daqui); a placa «GESTRICHEN?» do quadro 0 só volta em «Frage»
+// o quadro 0 (o irmão com as chaves e o corpo daqui); a placa «GESTRICHEN?» do quadro 0 só volta em «Frage»
 const T_GQ = 166.29;
 const L3: Layer[] = [
-  ...abertura(brCh).map((l) => (l.from === -1 && l.html ? { ...l, from: T_GQ, mv: (t: number) => ({ s: pop(t, T_GQ, 2.2) }) } : l)),
+  ...abertura(brCh, [...tampas8(T_X, T_FRZ - 0.001), ENV3], corpo3).map((l) => (l.from === -1 && l.html ? { ...l, from: T_GQ, mv: (t: number) => ({ s: pop(t, T_GQ, 2.2) }) } : l)),
   SCHWESTER,
-  lente(CAM3, 3.2, 700, 330, 700, 180, <Placa2 l1="IMMER WIEDER" t0={159.53} t1={163.2} fs={64} />, { to: 163.5 }),
-  lente(CAM3, 3.2, 700, 555, 700, 260, <Placa2 l1="EIN LEBEN," l2="DANN GERICHT?" t0={161.2} t1={163.25} fs={60} />, { to: 163.55 }),
-  lente(CAM3, 3.2, 700, 780, 700, 180, <Placa2 l1="GAR NICHTS?" t0={162.75} t1={163.3} fs={64} />, { to: 163.6 }),
+  lente(CAM3, 3.2, 540, 250, 700, 180, <Placa2 l1="IMMER WIEDER" t0={159.53} t1={163.7} fs={58} />, { to: 164.0 }),
+  lente(CAM3, 3.2, 540, 380, 700, 260, <Placa2 l1="EIN LEBEN," l2="DANN GERICHT?" t0={161.2} t1={163.7} fs={52} />, { to: 164.0 }),
+  lente(CAM3, 3.2, 540, 505, 700, 180, <Placa2 l1="GAR NICHTS?" t0={162.51} t1={163.7} fs={58} />, { to: 164.0 }),
   lente(CAM3, 3.0, 540, 960, 1300, 2200, <Blatt t0={T_BL0} t1={2 * T_X - T_BL0} />, { to: T_X + 0.25 }),
 ];
 const s3: Shot = { a: T_X, b: T_FRZ, fade: 0, cam: CAM3, focus: 10, layers: L3 };

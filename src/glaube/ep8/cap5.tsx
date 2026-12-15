@@ -158,7 +158,6 @@ const ZO = 6, CO = Wp(600, 1104, DF), COb: V2 = [CO[0] - 4, CO[1] - 2];   // a l
 const HJ = 860, JF = mundo(CJ, DF, ZJ, [330, 1250]), hwJ = px(HJ, DF - ZJ);
 const HO = 760, OF = mundo(CO, DF, ZO, [880, 1250]), hwO = px(HO, DF - ZO);
 const ZM = 3.5, CM = ponto(OF, DF, ZM, [600, 1190]), CMb: V2 = [CM[0] + 4, CM[1] - 2];  // recuo: ORIGENES + o corpo e a alma
-const KF = mundo(CM, DF, ZM, [880, 1190]), HK = 600;                                   // o corpo de papel (pés), altura na tela do recuo
 const DB = 14.9, BAL = Wp(700, 600, DB), ZW = 5, CW = ponto(BAL, DB, ZW, [540, 600]), CWb: V2 = [CW[0], CW[1] - 3];   // a balança
 const PANL = mundo(CW, DB, ZW, [250, 905]);                      // o prato esquerdo (o pergaminho sai dele)
 
@@ -219,6 +218,7 @@ const Stele: React.FC<{ w: number; h: number }> = ({ w, h }) => {
       <div style={{ position: "absolute", inset: 0, background: "#4a4237", borderRadius: `${w * 0.5}px ${w * 0.5}px ${w * 0.02}px ${w * 0.02}px / ${w * 0.22}px ${w * 0.22}px ${w * 0.02}px ${w * 0.02}px`,
         border: `${w * 0.018}px solid ${TINTA}`, boxSizing: "border-box", boxShadow: `inset 0 0 ${w * 0.08}px rgba(0,0,0,.6), 0 ${h * 0.012}px 0 rgba(0,0,0,.5)` }} />
       <div style={{ position: "absolute", left: 0, width: w, top: h * 0.035, textAlign: "center", fontFamily: "Anton", fontSize: w * 0.1, lineHeight: 1, color: FACE,
+        opacity: 1 - lin(t, 102.62, 102.8),                              // na balança o nome cairia na faixa da legenda
         letterSpacing: w * 0.008, textShadow: `0 ${w * 0.005}px 0 ${TINTA}` }}>ORIGENES</div>
       <div style={{ position: "absolute", left: gx, top: gy, width: gw, height: gh, border: `${w * 0.012}px solid ${TINTA}`, boxSizing: "border-box", overflow: "hidden", background: TINTA }}>
         <Img src={staticFile("glaube/arquivo/origenes-thevet.jpg")} maxRetries={10} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
@@ -230,31 +230,20 @@ const Stele: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   );
 };
 
-// o mecanismo: o corpo de papel (sem rosto) e a alma (ponto âmbar) que espera acima e entra nele em «Körper» (101,95 → 102,3)
-const Corpo: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const t = useNow(), g = outC(lin(t, 102.22, 102.5));
-  return (
-    <svg viewBox="0 0 300 640" width={w} height={h} style={{ overflow: "visible", display: "block" }}>
-      <defs><radialGradient id="c5alma"><stop offset="0%" stopColor={AMBAR} stopOpacity={1} /><stop offset="100%" stopColor={AMBAR} stopOpacity={0} /></radialGradient></defs>
-      <g fill={TINTA} stroke={FACE} strokeWidth={6} strokeDasharray="18 10" strokeLinejoin="round">
-        <circle cx={150} cy={70} r={58} />
-        <path d="M95 140 L205 140 L240 330 L205 330 L195 260 L190 380 L210 630 L165 630 L150 420 L135 630 L90 630 L110 380 L105 260 L95 330 L60 330 Z" />
-      </g>
-      {g > 0 ? <ellipse cx={150} cy={250} rx={90 + 60 * g} ry={160 + 80 * g} fill="url(#c5alma)" opacity={0.85 * g} /> : null}
-    </svg>
-  );
-};
+// o mecanismo (conserto 0: a silhueta tracejada parecia uma 2ª pessoa): a alma é só um ponto de luz âmbar que espera acima da
+// cabeça de ORIGENES e desce até o peito dele em «Körper» (101,95 → 102,3); o peito brilha até 102,6.
 const Seele: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow(), ap = backOut(lin(t, 100.62, 100.85), 2), cai = Math.pow(lin(t, 101.95, 102.3), 2);
   const bob = Math.sin((t - 100.6) * 4.2) * 10 * (1 - cai), pu = t >= 101.31 ? 1 + 0.35 * Math.exp(-(t - 101.31) / 0.12) : 1;
-  const y = 120 + bob + cai * 560, k = ap * pu * (1 - 0.5 * cai);
-  const rotulo = lin(t, 101.31, 101.45) * (1 - lin(t, 101.9, 102.0));
+  const y = 120 + bob + cai * 560, k = ap * pu * (1 - 0.4 * cai);
+  const rotulo = lin(t, 101.31, 101.45) * (1 - lin(t, 101.9, 102.0)), brilho = lin(t, 102.24, 102.34) * (1 - lin(t, 102.45, 102.6));
   return (
-    <svg viewBox="0 0 300 800" width={w} height={h} style={{ overflow: "visible", display: "block", opacity: t < 100.62 || t > 102.34 ? 0 : 1 }}>
+    <svg viewBox="0 0 300 800" width={w} height={h} style={{ overflow: "visible", display: "block", opacity: t < 100.62 ? 0 : 1 }}>
       <defs><radialGradient id="c5seele"><stop offset="0%" stopColor={FOLHA} /><stop offset="35%" stopColor={AMBAR} /><stop offset="100%" stopColor={AMBAR} stopOpacity={0} /></radialGradient></defs>
-      <circle cx={150} cy={y} r={70 * k} fill="url(#c5seele)" />
-      <circle cx={150} cy={y} r={18 * k} fill={FOLHA} stroke={AMBAR} strokeWidth={5} />
-      <text x={150} y={40} textAnchor="middle" fontFamily="Anton" fontSize={64} fill={AMBAR} stroke={TINTA} strokeWidth={10} paintOrder="stroke" opacity={rotulo}>SEELE</text>
+      <circle cx={150} cy={680} r={190} fill="url(#c5seele)" opacity={brilho} />
+      <circle cx={150} cy={y} r={135 * k} fill="url(#c5seele)" opacity={t > 102.34 ? 0 : 1} />
+      <circle cx={150} cy={y} r={36 * k} fill={FOLHA} stroke={AMBAR} strokeWidth={7} opacity={t > 102.34 ? 0 : 1} />
+      <text x={150} y={-20} textAnchor="middle" fontFamily="Anton" fontSize={104} fill={AMBAR} stroke={TINTA} strokeWidth={10} paintOrder="stroke" opacity={rotulo}>SEELE</text>
     </svg>
   );
 };
@@ -309,9 +298,9 @@ const orP = pose([
   [T23, { expr: "nachdenklich", olhar: [-16, -4], cab: -4 }],
   [97.45, { expr: "wissend", olhar: [-4, -2], cab: 0 }],                                                    // «Origenes»
   [98.65, { expr: "ehrfuerchtig", olhar: [-2, -8], be1: 40, be2: 118 }],                                    // «großer Denker»
-  [100.44, { expr: "wissend", olhar: [14, -4], bd1: -98, bd2: -10, be1: 6, be2: 4 }],                       // «lehrte»: mostra o corpo
-  [101.31, { expr: "ehrfuerchtig", olhar: [16, -18], cab: 5 }],                                             // «Seele»: olha a alma
-  [102.17, { expr: "aha", olhar: [16, 4], cab: 0 }], ...pulo(102.17, 16),                                   // «Körper»
+  [100.44, { expr: "wissend", olhar: [0, -20], bd1: -150, bd2: -10, be1: 6, be2: 4 }],                        // «lehrte»: aponta acima da cabeça
+  [101.31, { expr: "ehrfuerchtig", olhar: [0, -26], cab: 0 }],                                              // «Seele»: olha a alma
+  [102.17, { expr: "aha", olhar: [0, 14], cab: 0, bd1: -6, bd2: -4 }], ...pulo(102.17, 16),                 // «Körper»: a luz no peito
 ]);
 
 const thronLayers: Layer[] = [
@@ -320,12 +309,13 @@ const thronLayers: Layer[] = [
   noMundo(CJ, ZJ, DF + 0.02, [734, 518], 650, 880, (w, h) => <Mosaico w={w} h={h} />),
   boneco("justinian", JF[0], JF[1], DF, hwJ, juP, { sharp: true }),
   noMundo(CJ, ZJ, DF - 0.02, [150, 335], 230, 300, (w, h) => <Dekret w={w} h={h} />, { from: 94.4 }),
-  noMundo(CO, ZO, DF + 0.01, [360, 640], 720, 1220, (w, h) => <Stele w={w} h={h} />),
-  boneco("origenes", OF[0], OF[1], DF - 0.01, hwO, orP, { sharp: true }),
-  (() => { const hk = px(HK, DF - ZM), wk = (hk * 300) / 640; return H((w, h) => <Corpo w={w} h={h} />, KF[0], KF[1] - hk / 2, DF - 0.01, wk, hk); })(),
-  (() => { const hk = px(HK, DF - ZM); return H((w, h) => <Seele w={w} h={h} />, KF[0], KF[1] - 0.98 * hk, DF - 0.03, 0.397 * hk, 1.058 * hk, { from: 100.6, to: 102.36 }); })(),
-  (() => { const m = mundo(CM, DF - 0.02, ZM, [880, 1330]); return T("KÖRPER", m[0], m[1], DF - 0.02, 56, 102.17, PLACA, 0, 102.62); })(),
+  // a lápide só entra quando a câmera parte para ela (no pouso de Justiniano cobria o mosaico e o «ORI…» cortava na borda)
+  noMundo(CO, ZO, DF + 0.01, [360, 640], 720, 1220, (w, h) => <Stele w={w} h={h} />, { from: 96.0 }),
+  boneco("origenes", OF[0], OF[1], DF - 0.01, hwO, orP, { sharp: true, schild: false }),            // o nome está na lápide (o crachá caía no rodapé)
+  noMundo(CM, ZM, DF - 0.03, [600, 707], 200, 534, (w, h) => <Seele w={w} h={h} />, { from: 100.6, to: 102.62 }),
+  (() => { const m = mundo(CM, DF - 0.02, ZM, [860, 900]); return T("KÖRPER", m[0], m[1], DF - 0.02, 56, 102.17, PLACA, 0, 102.62); })(),
   noMundo(CW, ZW, DB, [540, 600], 800, 700, (w, h) => <Waage w={w} h={h} />, { from: 102.6, mv: (t) => ({ dy: -2600 * Math.pow(1 - outC(lin(t, 102.62, 102.98)), 1) }) }),
+  (() => { const m = mundo(CW, DB - 0.02, ZW, [540, 250]); return T("VERURTEILT?", m[0], m[1], DB - 0.02, 84, 103.75, PLACA, 0, 105.0); })(),
   (() => { const m = mundo(CW, DB - 0.02, ZW, [540, 290]); return { ...T("UMSTRITTEN", m[0], m[1], DB - 0.02, 92, 105.05, PLACA), mv: (t: number) => ({ dy: -700 * (1 - outC(lin(t, 105.05, 105.22))) }) }; })(),
 ];
 const atmosT = { poeira: 16, seed: 93, raios: { x: 0.5, ang: 8, forca: 0.32 } };

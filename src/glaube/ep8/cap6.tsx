@@ -1,11 +1,12 @@
 // Küster Konrad ep. 8, capítulo 6 (105,80 → 123,73 s, quadros 3174–3711): a obra perdida e a frase de Orígenes.
 // Um plano só, na `sakristei`. Abre no FACE chapado: a câmera está colada num cartão em branco pregado no quadro de cortiça e
 // recua até o Konrad («Eine Spur fehlt noch», o «?» aparece no cartão). Em «Sein Werk?» uma estante de papel se levanta do chão à
-// esquerda (crachá ORIGENES, lacunas tracejadas); em «Großteils verloren» os três livros que restam viram pó; sobra um. Em «Nicht
+// esquerda (crachá ORIGENES, prateleiras vazias com pó e teias); em «Großteils verloren» os três livros que restam viram pó; sobra um. Em «Nicht
 // alles» o volume voa para as mãos do Konrad e a câmera pousa na capa «MATTHÄUSKOMMENTAR». Na pausa antes de «Darin» o livro abre:
 // João (recorte) à esquerda em «Johannes», o perfil de Elias à direita em «Elia». Na pausa antes de «Er schreibt» a página vira e
-// mostra a gravura real de Orígenes (Thevet, 1584); a câmera pousa nela e a boca de papel recortada fala a frase; três cartões
-// âmbar, um por vez, com a fonte. IMPACTO 8 em «fremd» (123,53); a luz âmbar desce e enche a lente → AMBAR chapado em 123,70.
+// mostra a gravura real de Orígenes (Thevet, 1584). A frase em três pousos (conserto 0, 15/12): (1) a gravura com a boca de papel
+// e o 1º cartão; (2) recua: o Konrad por cima do livro nega com a cabeça e o boneco REINKARNATION surge na página da esquerda;
+// (3) perto do rosto da gravura, 3º cartão. Cartões presos à lente (y 1185–1475), aspas „…“ nos três. IMPACTO 8 em «fremd» (123,53); a luz âmbar desce e enche a lente → AMBAR chapado em 123,70.
 import React from "react";
 import { Img, staticFile } from "remotion";
 import type { Key, Layer, Shot } from "../../ponzi/motor";
@@ -38,14 +39,14 @@ const pop = (t: number, t0: number, s = 2) => (t < t0 ? 0 : 0.6 + 0.4 * backOut(
 // ================= o cartão em branco no quadro de cortiça (fatia p1, d 38,72) =================
 const D_CARD = 38.7, CARD: V2 = [-556, -2649], CW = 665, CH = 847;     // pintura (420, 330), 110 × 140 px da pintura
 const Cartao: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const t = useNow(), q = pop(t, 106.83, 2.2);
+  const t = useNow(), q = pop(t, 106.45, 2.2);
   return (
     <div style={{ width: w, height: h, position: "relative" }}>
       <div style={{ position: "absolute", inset: 0, background: FACE, border: `${w * 0.025}px solid ${TINTA}`, boxSizing: "border-box",
         boxShadow: t > 106.2 ? `0 ${w * 0.03}px 0 rgba(0,0,0,.35)` : undefined }} />
       <div style={{ position: "absolute", left: "50%", top: -w * 0.06, width: w * 0.12, height: w * 0.12, marginLeft: -w * 0.06, borderRadius: "50%",
         background: RUBI, border: `${w * 0.02}px solid ${TINTA}` }} />
-      {t >= 106.83 ? <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Anton",
+      {t >= 106.45 ? <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Anton",
         fontSize: h * 0.7, color: RUBI, transform: `scale(${q})` }}>?</div> : null}
     </div>
   );
@@ -69,6 +70,11 @@ const konrad: Chave[] = [
   [114.83, { expr: "ehrfuerchtig", olhar: [-14, 14], cab: -4 }],                                    // «Johannes»
   [115.37, { olhar: [12, 14], cab: 4 }],                                                            // «Elia»
   [115.75, { expr: "wissend", olhar: [0, 14], cab: 0 }],
+  [116.2, { olhar: [10, 16], cab: 3 }],                                                             // «Er schreibt»
+  [119.9, { expr: "skeptisch", olhar: [0, -2], cab: -8 }, 0.14], [120.1, { cab: 8 }, 0.14],       // «Sonst fiele ich»: nega
+  [120.3, { cab: -5 }, 0.14], [120.48, { cab: 0 }, 0.14],
+  [120.77, { expr: "ueberrascht", olhar: [-18, 14], cab: -6 }], ...pulo(120.77, 14),                // «Reinkarnation» na página
+  [121.47, { expr: "wissend", olhar: [8, 12], cab: 2 }],
 ];
 
 // ================= a estante de papel (fatia p3, pintura (250, 1170), d 17,48) =================
@@ -77,12 +83,6 @@ const SC: V2 = [SX, SY - SH / 2];
 const Estante: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow();
   const up = backOut(lin(t, 107.3, 107.62), 1.3) * (1 - outC(lin(t, 110.2, 110.45)));
-  const lac = "rgba(17,17,17,.38)";
-  // [x, y, largura, altura] em unidades do desenho (100 × 270); compartimentos 30–85, 85–140, 140–195, 195–250
-  const lacunas = [[10, 40, 13, 44], [25, 44, 11, 40], [40, 40, 14, 44], [56, 42, 12, 42], [74, 40, 15, 44],
-    [10, 96, 12, 43], [24, 99, 14, 40], [42, 95, 12, 44], [80, 97, 12, 42],
-    [12, 151, 15, 43], [30, 150, 11, 44], [45, 154, 14, 40], [62, 150, 12, 44], [78, 152, 12, 42],
-    [12, 205, 14, 44], [30, 207, 12, 42], [48, 205, 15, 44], [66, 209, 11, 40]];
   const livros: [number, number, number, number, string][] = [[84, 205, 11, 44, RUBI], [14, 150, 13, 44, TINTA], [58, 95, 12, 44, TINTA]];
   const fim = (i: number) => 108.1 + i * 0.22;
   return (
@@ -90,9 +90,15 @@ const Estante: React.FC<{ w: number; h: number }> = ({ w, h }) => {
       <svg viewBox="0 0 100 270" width={w} height={h} preserveAspectRatio="none" style={{ display: "block", overflow: "visible" }}>
         <path d="M 4 30 L 4 20 Q 50 2 96 20 L 96 30 Z" fill={TINTA} />
         <rect x={3} y={28} width={94} height={232} fill={FACE} stroke={TINTA} strokeWidth={4} />
+        <rect x={7} y={32} width={86} height={218} fill="rgba(17,17,17,.74)" />
         {[85, 140, 195, 250].map((y) => <rect key={y} x={3} y={y - 2} width={94} height={5} fill={TINTA} />)}
+        {[85, 140, 195, 250].map((y) => <rect key={`p${y}`} x={7} y={y - 3.4} width={86} height={1.6} fill={FACE} opacity={0.75} />)}
+        {[[7, 32, 1], [93, 87, -1], [7, 197, 1]].map(([x, y, sx], i) => <g key={`w${i}`} stroke={FACE} strokeWidth={0.5} fill="none" opacity={0.7}>
+          <path d={`M ${x} ${y + 14} L ${x} ${y} L ${x + sx * 14} ${y}`} /><path d={`M ${x} ${y} L ${x + sx * 11} ${y + 11}`} />
+          <path d={`M ${x} ${y + 9} Q ${x + sx * 5} ${y + 5} ${x + sx * 9} ${y}`} /><path d={`M ${x} ${y + 5} Q ${x + sx * 3} ${y + 3} ${x + sx * 5} ${y}`} /></g>)}
+        {Array.from({ length: 16 }, (_, k) => { const ph = (t * 0.32 + k * 0.137) % 1;
+          return <circle key={`m${k}`} cx={10 + ((k * 53) % 80) + Math.sin(t * 2 + k) * 2} cy={34 + ph * 214} r={0.7 + (k % 3) * 0.35} fill={FACE} opacity={0.75 * Math.sin(Math.PI * ph)} />; })}
         <rect x={0} y={250} width={100} height={20} fill={TINTA} />
-        {lacunas.map(([x, y, bw, bh], i) => <rect key={i} x={x} y={y} width={bw} height={bh} fill="none" stroke={lac} strokeWidth={1.1} strokeDasharray="3 2.5" />)}
         {livros.map(([x, y, bw, bh, c], i) => {
           const p = lin(t, fim(i), fim(i) + 0.3);
           return <g key={i} opacity={1 - p}>
@@ -117,10 +123,12 @@ const Estante: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 const BD = 10, BW = 420, BHt = 540;                 // uma página (capa) em mundo; a camada tem 2 páginas, centro = lombada
 const XS = -324.6, YB = 340.5;                      // lombada; capa fechada centrada em (XS + BW / 2, YB) = (−114,6, 340,5)
 const VOO0: V2 = [-493, 131], S0 = 0.21;            // a capa vista na prateleira (câmera F2), escala inicial
+const BAIXA = 80;                                  // em «Sonst fiele ich» o Konrad baixa o livro: o queixo dele fica acima da página
+const baixa = (t: number) => BAIXA * outC(lin(t, 119.43, 119.85));
 const voo = (t: number) => {
   const p = outC(lin(t, 109.55, 109.95)), s = S0 + (1 - S0) * p;
   const cx = VOO0[0] + (XS + BW / 2 - VOO0[0]) * p, cy = VOO0[1] + (YB - VOO0[1]) * p;
-  return { dx: ((cx - (BW / 2) * s - XS) * F) / BD, dy: ((cy - YB) * F) / BD, s, rot: (1 - p) * -18 };
+  return { dx: ((cx - (BW / 2) * s - XS) * F) / BD, dy: ((cy + baixa(t) - YB) * F) / BD, s, rot: (1 - p) * -18 };
 };
 const linhas = (n: number, top: number, cor = "rgba(17,17,17,.22)") => Array.from({ length: n }, (_, i) => (
   <div key={i} style={{ height: "2.2%", marginTop: i ? "2.6%" : `${top}%`, marginLeft: "9%", width: `${i % 4 === 3 ? 55 : 82}%`, background: cor }} />
@@ -145,10 +153,13 @@ const Capa: React.FC<{ w: number; h: number }> = ({ w, h }) => (
 // boca de papel recortada sobre a gravura: abre pela voz (niveis.json do episódio) só durante a frase
 const Boca: React.FC = () => {
   const t = useNow();
+  if (t < 116.2) return null;
   const n = t >= 117.05 && t <= 123.55 ? (NIV as number[])[Math.round(t * 30)] ?? 0 : 0;
-  const hh = [8, 20, 32, 44][n];
-  return <div style={{ position: "absolute", left: "55.2%", top: "31.6%", width: "8%", height: `${hh / 10}%`, transform: "translate(-50%, -50%)",
-    background: "#2a1a12", border: "2px solid " + FACE, borderRadius: "50%", boxShadow: "0 1px 0 rgba(17,17,17,.6)" }} />;
+  const hh = [1.3, 3.0, 4.8, 6.6][n];
+  return <div style={{ position: "absolute", left: "55.2%", top: "31.9%", width: "12%", height: `${hh}%`, transform: "translate(-50%, -50%)",
+    background: TINTA, border: `2.5px solid ${FACE}`, borderRadius: "50%", boxShadow: "0 2px 0 rgba(17,17,17,.7)" }}>
+    {n >= 2 ? <div style={{ position: "absolute", left: "30%", right: "30%", bottom: "8%", height: "35%", background: RUBI, borderRadius: "50%" }} /> : null}
+  </div>;
 };
 const Elia: React.FC<{ w: number }> = ({ w }) => (
   <svg viewBox="0 0 100 130" width={w} height={w * 1.3} style={{ display: "block", overflow: "visible" }}>
@@ -160,8 +171,8 @@ const Elia: React.FC<{ w: number }> = ({ w }) => (
 const Livro: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const t = useNow(), pw = w / 2;
   const capa = Math.cos(Math.PI * outC(lin(t, 112.02, 112.42)));           // 1 → −1: a capa gira na lombada
-  const pag = Math.cos(Math.PI * outC(lin(t, 115.72, 116.08)));            // a página de Elias vira
-  const joao = pop(t, 114.75, 1.8), elia = pop(t, 115.3, 1.8);
+  const pag = Math.cos(Math.PI * outC(lin(t, 116.0, 116.3)));            // a página de Elias vira
+  const joao = pop(t, 114.75, 1.8), elia = pop(t, 115.0, 1.8), rk = pop(t, 120.77, 1.8);
   const vira = (c: number, z: number, frente: React.ReactNode, verso: React.ReactNode) => (
     <div style={{ position: "absolute", left: pw, top: 0, width: pw, height: h, transformOrigin: "0% 50%", transform: `scaleX(${c})`, zIndex: z }}>
       {c >= 0 ? frente : <div style={{ position: "absolute", inset: 0, transform: "scaleX(-1)" }}>{verso}</div>}
@@ -178,11 +189,14 @@ const Livro: React.FC<{ w: number; h: number }> = ({ w, h }) => {
         </div>, "d")}
       </div>
       {vira(pag, 2,
-        folha(pw, h, <>{t >= 115.3 ? <div style={{ position: "absolute", left: "50%", top: "10%", transform: `translateX(-50%) scale(${elia})`, transformOrigin: "50% 100%" }}>
+        folha(pw, h, <>{t >= 115.0 ? <div style={{ position: "absolute", left: "50%", top: "10%", transform: `translateX(-50%) scale(${elia})`, transformOrigin: "50% 100%" }}>
           <Elia w={pw * 0.42} />
           <div style={{ ...PLACA, fontSize: pw * 0.11, padding: `${pw * 0.005}px ${pw * 0.05}px`, borderWidth: pw * 0.014, marginTop: pw * 0.03 }}>ELIA</div>
         </div> : null}</>, "d"),
-        folha(pw, h, linhas(12, 8, "rgba(17,17,17,.16)"), "e"))}
+        folha(pw, h, <>{linhas(3, 80, "rgba(17,17,17,.16)")}{t >= 120.77 ? <div style={{ position: "absolute", left: "50%", top: "0.5%", width: pw * 0.56, height: pw * 0.56 * 760 / 600,
+          transform: `translateX(-50%) scale(${rk})`, transformOrigin: "50% 92%" }}>
+          <Boneco figur="reinkarnation" rig={() => ({ expr: "wissend", olhar: [14, -4], bd1: -60, bd2: -40 })} sombra={false} />
+        </div> : null}</>, "e"))}
       {vira(capa, t < 113 ? 3 : 1, <Capa w={pw} h={h} />,
         folha(pw, h, <>{t >= 114.75 ? <div style={{ position: "absolute", left: "50%", top: "2%", width: pw * 0.95, height: pw * 0.95 * 760 / 600,
           transform: `translateX(-50%) scale(${joao})`, transformOrigin: "50% 92%" }}>
@@ -192,29 +206,25 @@ const Livro: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   );
 };
 
-// ================= os cartões da frase (d 9,9, abaixo da gravura) =================
-const FRASES: [number, React.ReactNode][] = [
-  [117.0, <>„Mit Elia ist hier, scheint mir, nicht die Seele gemeint.</>],
-  [119.43, <>Sonst fiele ich in die Lehre der Reinkarnation.</>],
-  [121.47, <>Und die ist der Kirche Gottes <Fremd />“</>],
+// ================= os cartões da frase: presos à lente (y 1185–1475), um por vez, as três com „…“ =================
+const FRASES: [number, number, React.ReactNode][] = [
+  [117.0, 119.43, <>„Mit Elia ist hier, scheint mir, nicht die Seele gemeint.“</>],
+  [119.43, 121.47, <>„Sonst fiele ich in die Lehre der Reinkarnation.“</>],
+  [121.47, 999, <>„Und die ist der Kirche Gottes <Fremd /></>],
 ];
 function Fremd() {
   const t = useNow(), on = t >= 123.53, k = on ? 0.6 + 0.4 * backOut((t - 123.53) / 0.2, 2.5) : 1;
-  return <span style={{ display: "inline-block", background: on ? RUBI : "transparent", color: on ? FACE : AMBAR, padding: "0 0.15em", transform: `scale(${k})` }}>fremd.</span>;
+  return <span style={{ display: "inline-block", background: on ? RUBI : "transparent", color: on ? FACE : AMBAR, padding: "0 0.15em", transform: `scale(${k})` }}>fremd.“</span>;
 }
-const QD = 9.9, QW = 470, QHt = 150, QX = -114.6, QY = 731.9;
-const Zitat: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const t = useNow();
-  let i = -1;
-  FRASES.forEach(([t0], k) => { if (t >= t0) i = k; });
-  if (i < 0) return null;
-  const k = pop(t, FRASES[i][0], 1.6);
+const QW = 800, QHt = 290, QDL = 6.8;
+const Zitat: React.FC<{ i: number }> = ({ i }) => {
+  const t = useNow(), w = QW, h = QHt, k = pop(t, FRASES[i][0], 1.6);
   return (
     <div style={{ width: w, height: h, transform: `scale(${k})`, boxSizing: "border-box", background: TINTA,
       border: `${w * 0.008}px solid ${AMBAR}`, borderLeftWidth: w * 0.03, borderLeftColor: RUBI, boxShadow: `0 ${h * 0.05}px 0 rgba(0,0,0,.45)`,
       display: "flex", flexDirection: "column", justifyContent: "center", padding: `0 ${w * 0.05}px` }}>
-      <div style={{ fontFamily: "Anton", fontSize: w * 0.058, lineHeight: 1.18, color: AMBAR }}>{FRASES[i][1]}</div>
-      <div style={{ fontFamily: "Anton", fontSize: w * 0.038, color: FACE, marginTop: h * 0.06, letterSpacing: w * 0.002 }}>ORIGENES · MATTHÄUSKOMMENTAR XIII,1</div>
+      <div style={{ fontFamily: "Anton", fontSize: 52, lineHeight: 1.16, color: AMBAR }}>{FRASES[i][2]}</div>
+      <div style={{ fontFamily: "Anton", fontSize: 34, color: FACE, marginTop: 14, letterSpacing: 1.5 }}>ORIGENES · MATTHÄUSKOMMENTAR XIII,1</div>
     </div>
   );
 };
@@ -233,30 +243,30 @@ const F3: V2 = [-114.6, 76.5], Z3 = 4;        // a capa do volume
 const F4: V2 = [XS, -30], Z4 = 1.5;             // o livro aberto (as duas páginas)
 const F4B: V2 = [XS + 40, -20], Z4B = 1.75;
 const G1: V2 = [XS + BW / 2, 555], ZG1 = 5;   // a gravura e o 1º cartão
-const G2: V2 = [XS + BW / 2 + 12, 555], ZG2 = 5.2;
-const G3: V2 = [XS + BW / 2 - 10, 560], ZG3 = 4.85;
+const P2: V2 = [XS, 350], ZP2 = 2;             // recua: o Konrad por cima do livro aberto, REINKARNATION na página da esquerda
+const G3: V2 = [-99, 430 + BAIXA], ZG3 = 6.3;          // perto do rosto da gravura (a boca), a borda de cima da página fora do quadro
 const CAM: Key[] = [
-  ...recuo(A, 106.55, CARD, D_CARD, 4.0, F1, Z1),
+  ...recuo(A, 106.2, CARD, D_CARD, 4.0, F1, Z1),
   K(107.27, F1, Z1 + 0.05, 0, "l"),
   K(107.75, F2, Z2, 0, "o"), K(110.15, F2, Z2 + 0.05, 0, "l"),
   K(110.62, F3, Z3, 0, "o"), K(112.02, F3, Z3 + 0.05, 0, "l"),
   K(112.55, F4, Z4, 0, "o"), K(114.6, F4, Z4 + 0.03, 0, "l"),
-  K(115.0, F4B, Z4B, 0, "o"), K(115.85, F4B, Z4B + 0.02, 0, "l"),
-  K(116.5, G1, ZG1, 0, "o"), K(119.38, G1, ZG1 + 0.04, 0, "l"),
-  K(119.78, G2, ZG2, 0, "o"), K(121.42, G2, ZG2 + 0.03, 0, "l"),
-  K(121.82, G3, ZG3, 0, "o"), K(B, G3, ZG3 + 0.04, 0, "l"),
+  K(115.0, F4B, Z4B, 0, "o"), K(116.2, F4B, Z4B + 0.02, 0, "l"),
+  K(116.62, G1, ZG1, 0, "o"), K(119.43, G1, ZG1 + 0.04, 0, "l"),
+  K(119.88, P2, ZP2, 0, "o"), K(121.47, P2, ZP2 + 0.03, 0, "l"),
+  K(121.78, G3, ZG3, 0, "o"), K(B, G3, ZG3 + 0.04, 0, "l"),
 ];
 
 const L: Layer[] = [
   ...BGP("sakristei").map((l, i) => (i === 4 ? { ...l, to: 115.9 } : l)),   // o chão da frente (d 6) sai antes de a câmera chegar ao livro
   H((w, h) => <Cartao w={w} h={h} />, CARD[0], CARD[1], D_CARD, CW, CH),
   H((w, h) => <Estante w={w} h={h} />, SC[0], SC[1], SD, SW, SH, { from: 107.29, to: 110.5 }),
-  boneco("konrad", KX, KY, KD, KH, pose(konrad), { sharp: true, to: 116.6 }),
+  boneco("konrad", KX, KY, KD, KH, pose(konrad), { sharp: true }),
   H((w, h) => <Livro w={w} h={h} />, XS, YB, BD, 2 * BW, BHt, { from: 109.55, mv: (t) => voo(t) }),
-  H((w, h) => <Zitat w={w} h={h} />, QX, QY, QD, QW, QHt, { from: 117.0 }),
+  ...FRASES.map(([t0, t1], i) => lente(CAM, QDL, 540, 1330, QW, QHt, <Zitat i={i} />, { from: t0, to: t1 })),
 ];
 const T_CORTE = 3708 / 30;                       // 123,60: logo depois do impacto, plano sem impacto (sem linhas) para a luz
 const s1: Shot = { a: A, b: T_CORTE, fade: 0, cam: CAM, hits: [123.53], layers: L, atmos: { poeira: 10, seed: 86 },
-  focus: (t) => (t < 106.4 ? D_CARD : t < 110.3 ? KD : 10) };
-const s2: Shot = { a: T_CORTE, b: B, fade: 0, cam: CAM, layers: [...L, lente(CAM, 5.15, 540, 960, 1400, 2300, <Luz />)], atmos: { poeira: 10, seed: 86 }, focus: 10 };
+  focus: (t) => (t < 106.0 ? D_CARD : t < 110.3 ? KD : 10) };
+const s2: Shot = { a: T_CORTE, b: B, fade: 0, cam: CAM, layers: [...L, lente(CAM, 6.6, 540, 960, 1400, 2300, <Luz />)], atmos: { poeira: 10, seed: 86 }, focus: 10 };
 export const CAP6: Shot[] = [s1, s2];

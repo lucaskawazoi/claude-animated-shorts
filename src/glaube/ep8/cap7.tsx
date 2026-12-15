@@ -4,7 +4,7 @@
 //    rosto) surge junto ao altar do incenso diante do velho SACERDOTE; «Johannes»: João aparece ao lado. A câmera sobe e TRAVA
 //    na citação (cartão Lukas 1,17, «im Geist und Kraft des Elia» em âmbar palavra a palavra, o anjo pulsando); IMPACTO 9 em
 //    «Kraft» (129,77): o manto de Elias cai do céu nos ombros de João. «Geist und Kraft, nicht Seele.»: perto de João, placa
-//    «GEIST UND KRAFT ≠ SEELE». Uma folha cruza a lente (corte no quadro em que ela cobre tudo).
+//    «GEIST UND KRAFT / NICHT SEELE». Uma folha cruza a lente (corte no quadro em que ela cobre tudo).
 // 2. `sakristei` (132,73 → 138,37): o Konrad diante do quadro de cortiça; «ER IST ELIA» e «ICH BIN'S NICHT» entram cada um na
 //    sua palavra e se juntam no fio vermelho; «Und Elia selbst?»: ele aponta a gravura de Doré presa no quadro e a câmera
 //    mergulha nela.
@@ -23,7 +23,7 @@ import { Q } from "./comum";
 
 const A = Q[6] / 30, B = Q[7] / 30;               // 123,733 e 142,967
 const T_X1 = 3982 / 30;                           // folha na lente: templo → sacristia (pausa 132,71–132,75)
-const T_X2 = 4151 / 30;                           // mergulho na gravura de Doré (pausa 138,41–139,07)
+const T_X2 = 4166 / 30;                           // mergulho na gravura de Doré: 138,2 → 138,87 (pausa 138,41–139,07)
 const T_HIT = 129.77;                             // IMPACTO 9, fim de «Kraft»
 
 // camada presa à lente: centro na tela (sx, sy), w × h px de tela; d à frente de tudo e sempre > z da câmera + 0,25
@@ -55,7 +55,7 @@ const KD = 5.98, KX = -67.5, KY = 650, KHW = 236;          // o Konrad no chão 
 // PC a citação, travada (anjo e João inteiros embaixo da legenda, cartão em cima); PD perto de João (rosto em y ≈ 1300)
 const PA: V2 = [KX, 237], ZA = 1, PB: V2 = [101.8, 237], ZB = 1, PC: V2 = [335, -322], ZC = 3, PD: V2 = [470, -192], ZD = 5.34;
 const CAM1: Key[] = [
-  K(A, [-40, 160], 2.2),
+  K(A, [-50, 380], 2.0),                          // abre com o Konrad já do peito para cima acima do degrau de cima
   K(124.35, PA, ZA, 0, "o"), K(125.35, PA, ZA + 0.02, 0, "l"),
   K(125.85, PB, ZB, 0, "o"), K(127.41, PB, ZB + 0.03, 0, "l"),
   K(127.95, PC, ZC, 0, "o"), K(130.55, PC, ZC, 0, "l"),
@@ -185,21 +185,21 @@ const Lukas: React.FC = () => {
     </div>
   );
 };
-// placa «GEIST UND KRAFT ≠ SEELE», uma linha por palavra
+// placa «GEIST UND KRAFT» / «NICHT SEELE» (conserto 0: o «≠» saía «=» na Anton e lia-se o contrário da tese)
 const Ungleich: React.FC = () => {
   const t = useNow(), sai = outC(lin(t, 132.45, 132.62));
   return (
     <div style={{ width: 1000, height: 320, display: "flex", flexDirection: "column", alignItems: "center", gap: 22, opacity: 1 - sai }}>
       {t >= 130.75 ? <div style={{ ...PLACA, fontSize: 92, whiteSpace: "nowrap", transform: `scale(${pop(t, 130.75)}) rotate(-2deg)` }}>GEIST UND KRAFT</div> : null}
       {t >= 131.71 ? <div style={{ ...PLACA, fontSize: 92, whiteSpace: "nowrap", transform: `scale(${pop(t, 131.71)}) rotate(2deg)` }}>
-        ≠ <span style={{ color: RUBI }}>SEELE</span></div> : null}
+        NICHT <span style={{ color: RUBI }}>SEELE</span></div> : null}
     </div>
   );
 };
 
 const konS1: Chave[] = [
   [0, { expr: "wissend", boca: "fala", olhar: [0, -12] }],
-  ...andar(123.95, 0.84),
+  ...andar(123.73, 1.06),
   [124.83, { expr: "aha", olhar: [0, 0] }], ...pulo(124.83, 18),
   [125.35, { expr: "wissend", bd1: -95, bd2: -35, olhar: [12, -6] }],                 // «Origenes»: ergue a gravura
   [125.89, { olhar: [16, -16], cab: 6 }],                                              // «zeigt»
@@ -230,7 +230,7 @@ const L1: Layer[] = [
   H((w, h) => <Mantel w={w} h={h} />, X_JOH, 165, D3 - 0.03, 210, 190, { from: T_MAN0, mv: queda }),
   H((w, h) => <Escada w={w} h={h} />, -57.6, 700, 5.95, 188, 99, { to: 125.8 }),
   boneco("konrad", KX, KY, KD, KHW, pose(konS1), { sharp: true, caminho: (t) => {
-    const u = clamp((t - 123.95) / 0.84); return { x: -45 + (KX + 45) * u, y: 829.6 + (KY - 829.6) * u };
+    const u = clamp((t - 123.73) / 1.06); return { x: -45 + (KX + 45) * u, y: 790 + (KY - 790) * u };
   } }),
   H((w, h) => <Gravura w={w} h={h} t0={125.35} />, GRAV[0], GRAV[1], D_GRAV, 117.6, 147, { from: 125.35, to: 127.9 }),
   H((w, h) => <Seta w={w} h={h} t0={125.89} />, 131.2, 354.6, D_GRAV - 0.01, 78.4, 98, { from: 125.89, to: 127.9 }),
@@ -251,12 +251,12 @@ const CAM2: Key[] = [
   K(T_X1, [-420, -330], 0.7),
   K(133.2, PE, ZE, 0, "o"), K(135.55, PE, ZE + 0.02, 0, "l"),
   K(136.0, PF, ZF, 0, "o"),
-  ...mergulho(137.75, T_X2, PF, ZF + 0.03, DORE, D_DORE, DORE_HP),
+  ...mergulho(138.2, T_X2, PF, ZF + 0.03, DORE, D_DORE, DORE_HP),
 ];
 const T_Z1 = 134.71, T_Z2 = 136.61, T_FIO = 137.19;
 const junta = (s: number) => (t: number) => ({ dx: (s * 40 * outC(lin(t, T_FIO, T_FIO + 0.25))) });
 const Zettel: React.FC<{ w: number; h: number; l1: string; l2: string; t0: number; rot: number; cor?: string }> = ({ w, h, l1, l2, t0, rot, cor = TINTA }) => {
-  const t = useNow(), k = pop(t, t0);
+  const t = useNow(), k = pop(t, t0) * (1 - outC(lin(t, 138.0, 138.2)));
   return (
     <div style={{ width: w, height: h, transform: `scale(${k}) rotate(${rot}deg)`, position: "relative" }}>
       <div style={{ position: "absolute", inset: 0, background: FOLHA, border: `8px solid ${TINTA}`, boxSizing: "border-box", boxShadow: "0 14px 0 rgba(0,0,0,.45)",
@@ -274,7 +274,7 @@ const Fio: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const x0 = w * 0.04 + j * 40, x1 = w * 0.96 - j * 40, y0 = h * 0.3, y1 = h * 0.67, sag = h * 0.45 * (1 - j) + h * 0.06;
   const d = `M ${x0} ${y0} Q ${(x0 + x1) / 2} ${(y0 + y1) / 2 + sag} ${x1} ${y1}`;
   return (
-    <svg width={w} height={h} style={{ display: "block", overflow: "visible" }}>
+    <svg width={w} height={h} style={{ display: "block", overflow: "visible", opacity: 1 - lin(t, 138.0, 138.2) }}>
       <path d={d} fill="none" stroke={TINTA} strokeWidth={16} strokeLinecap="round" pathLength={1} strokeDasharray={`${p} 1`} />
       <path d={d} fill="none" stroke={RUBI} strokeWidth={10} strokeLinecap="round" pathLength={1} strokeDasharray={`${p} 1`} />
     </svg>
@@ -297,24 +297,27 @@ const L2: Layer[] = [
   H((w, h) => <div style={{ width: w, height: h, borderRadius: "50%", background: RUBI, border: `3px solid ${TINTA}`, boxSizing: "border-box" }} />,
     DORE[0], DORE[1] - (92 * D_DORE) / F, D_DORE - 0.02, (18 * D_DORE) / F, (18 * D_DORE) / F),
   boneco("konrad", KX2, KY2, KD2, KHW2, pose(konS2), { sharp: true }),
-  H((w, h) => <Fio w={w} h={h} />, (Z1[0] + Z2[0]) / 2, -810, D_Z + 0.02, Z2[0] - Z1[0] + 40, 200, { from: T_Z2 }),
-  H((w, h) => <Zettel w={w} h={h} l1="ER IST" l2="ELIA" t0={T_Z1} rot={-4} />, Z1[0], Z1[1], D_Z, ZW, ZH, { from: T_Z1, mv: junta(1) }),
-  H((w, h) => <Zettel w={w} h={h} l1="ICH BIN'S" l2="NICHT" t0={T_Z2} rot={4} cor={RUBI} />, Z2[0], Z2[1], D_Z - 0.01, ZW, ZH, { from: T_Z2, mv: junta(-1) }),
+  H((w, h) => <Fio w={w} h={h} />, (Z1[0] + Z2[0]) / 2, -810, D_Z + 0.02, Z2[0] - Z1[0] + 40, 200, { from: T_Z2, to: 138.22 }),
+  H((w, h) => <Zettel w={w} h={h} l1="ER IST" l2="ELIA" t0={T_Z1} rot={-4} />, Z1[0], Z1[1], D_Z, ZW, ZH, { from: T_Z1, to: 138.22, mv: junta(1) }),
+  H((w, h) => <Zettel w={w} h={h} l1="ICH BIN'S" l2="NICHT" t0={T_Z2} rot={4} cor={RUBI} />, Z2[0], Z2[1], D_Z - 0.01, ZW, ZH, { from: T_Z2, to: 138.22, mv: junta(-1) }),
   lente(CAM2, 5.75, 540, 960, 1300, 2200, <Blatt t0={132.45} t1={2 * T_X1 - 132.45} />, { to: 133.05 }),
 ];
-const s2: Shot = { a: T_X1, b: T_X2, fade: 0, cam: CAM2, focus: (t) => (t < 137.75 ? 17.5 : D_DORE), layers: L2, atmos: { poeira: 10, seed: 72 } };
+const s2: Shot = { a: T_X1, b: T_X2, fade: 0, cam: CAM2, focus: (t) => (t < 138.2 ? 17.5 : D_DORE), layers: L2, atmos: { poeira: 10, seed: 72 } };
 
 // ================= 3. a gravura de Doré em camadas (138,37 → 142,97) =================
 // imagem 1886 × 2400 px; no corte (câmera [0, 0], z 0) ela tem 2400 px de altura, igual à miniatura que encheu o quadro.
 // Fundo (céu, carro, Elias) em d 11; frente (Eliseu, degraus e o pé do muro) em d 8, borda de cima esfumada nas nuvens.
 const DA = 11, DB = 8, IW = 1886, IH = 2400;
 const im = (px: number, py: number, d: number): V2 => [((px - IW / 2) * d) / F, ((py - IH / 2) * d) / F];
-const ELISEU = im(720, 1646, DB), ELIAS = im(1200, 411, DA), FOGO = im(994, 857, DA);
+const ELISEU = im(720, 1646, DB), ELIAS = im(1200, 411, DA), FOGO0 = im(994, 857, DA);
+const LIFT = 130, T_SOBE = 140.3, T_SOBE1 = 142.6;                               // o fundo (céu, carro, Elias) sobe 130 un. de mundo
+const lift = (t: number) => { const u = clamp((t - T_SOBE) / (T_SOBE1 - T_SOBE)); return LIFT * (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2); };
+const FOGO: V2 = [FOGO0[0], FOGO0[1] - lift(Q[7] / 30)];
 const PG: V2 = [ELISEU[0] + 40 * 0.65, ELISEU[1] - 440 * 0.65], ZG = 1.5;          // Eliseu em (500, 1400)
 const PH_: V2 = [ELIAS[0] + 160 * 0.9, ELIAS[1] + 400 * 0.9], ZH_ = 2;              // Elias em (380, 560), cavalos à direita
 const CAM3: Key[] = [
   K(T_X2 - 1 / 30, [0, 0], 0), K(T_X2, [0, 0], 0, 0, "l"),
-  K(138.85, PG, ZG, 0, "o"), K(139.9, PG, ZG + 0.03, 0, "l"),
+  K(139.3, PG, ZG, 0, "o"), K(139.9, PG, ZG + 0.03, 0, "l"),
   K(140.45, PH_, ZH_, 0, "o"), K(142.45, [PH_[0], PH_[1] + 8], ZH_ + 0.05, 0, "l"),
   K(B, FOGO, 7, 0, "i"),
 ];
@@ -355,9 +358,23 @@ const Rubi: React.FC = () => {
   const bg = r >= 1 ? RUBI : `radial-gradient(circle at 50% 50%, ${RUBI} ${r * 75}%, rgba(142,27,27,${0.6 * r}) ${r * 75 + 18}%, rgba(142,27,27,0) ${r * 75 + 30}%)`;
   return <div style={{ width: 1400, height: 2300, background: bg }} />;
 };
+// o vento do «Sturm»: rajadas de traço marfim que cruzam o quadro na diagonal, mais fortes em «Sturm» (140,17–140,33)
+const Sturm: React.FC = () => {
+  const t = useNow(), f = 0.35 + 0.45 * clamp(1 - Math.abs(t - 140.3) / 0.9), sai = 1 - clamp((t - 142.35) / 0.2);
+  return (
+    <svg width={1080} height={1920} style={{ display: "block", overflow: "visible", opacity: f * sai }}>
+      {Array.from({ length: 9 }, (_, i) => {
+        const ph = (t * 0.7 + i * 0.29) % 1, y = 200 + ((i * 397) % 1500), x = -500 + ph * 2100, L = 260 + (i % 3) * 120;
+        return <path key={i} d={`M ${x} ${y} q ${L / 2} ${-40 - (i % 2) * 30} ${L} ${-110}`} fill="none" stroke={FACE} strokeWidth={6 + (i % 3) * 3}
+          strokeLinecap="round" opacity={Math.sin(Math.PI * ph)} />;
+      })}
+    </svg>
+  );
+};
 const L3: Layer[] = [
-  { src: "arquivo/elia-dore.jpg", x: 0, y: 0, h: IH, d: DA, cover: IW / IH, sharp: true },
+  { src: "arquivo/elia-dore.jpg", x: 0, y: 0, h: IH, d: DA, cover: IW / IH, sharp: true, mv: (t) => ({ dy: (-lift(t) * F) / DA }) },
   H((w, h) => <Frente w={w} h={h} />, 0, 0, DB, (IW * DB) / F, (IH * DB) / F),
+  lente(CAM3, 8.8, 540, 960, 1080, 1920, <Sturm />, { from: 139.0, to: 142.6 }),
   lente(CAM3, 6.5, 540, 1320, 900, 300, <Koenige />, { from: 139.95, to: 141.6 }),
   lente(CAM3, 9, 540, 230, 560, 70, <Credito />, { from: 140.3, to: 142.45 }),
   lente(CAM3, 9, 540, 1320, 1000, 300, <OhneTod />, { from: 141.6 }),
