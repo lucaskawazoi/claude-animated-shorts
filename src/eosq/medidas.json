@@ -1,0 +1,272 @@
+{
+ "apron-v": {
+  "h": 1536,
+  "head": null,
+  "w": 1024
+ },
+ "bank-v": {
+  "h": 1536,
+  "head": null,
+  "w": 1024
+ },
+ "cerca-v": {
+  "h": 1536,
+  "head": null,
+  "w": 1024
+ },
+ "char-air-1": {
+  "h": 951,
+  "head": [
+   0.492,
+   0.292
+  ],
+  "w": 401
+ },
+ "char-air-2": {
+  "h": 946,
+  "head": [
+   0.633,
+   0.261
+  ],
+  "w": 312
+ },
+ "char-air-3": {
+  "h": 952,
+  "head": [
+   0.414,
+   0.28
+  ],
+  "w": 461
+ },
+ "char-banker-1": {
+  "h": 977,
+  "head": [
+   0.166,
+   0.264
+  ],
+  "w": 300
+ },
+ "char-banker-2": {
+  "h": 961,
+  "head": [
+   0.81,
+   0.238
+  ],
+  "w": 362
+ },
+ "char-banker-3": {
+  "h": 974,
+  "head": [
+   0.159,
+   0.262
+  ],
+  "w": 405
+ },
+ "char-courier-1": {
+  "h": 908,
+  "head": null,
+  "w": 496
+ },
+ "char-courier-2": {
+  "h": 948,
+  "head": null,
+  "w": 445
+ },
+ "char-courier-3": {
+  "h": 949,
+  "head": null,
+  "w": 337
+ },
+ "char-father-1": {
+  "h": 950,
+  "head": null,
+  "w": 308
+ },
+ "char-father-2": {
+  "h": 957,
+  "head": null,
+  "w": 374
+ },
+ "char-father-3": {
+  "h": 957,
+  "head": null,
+  "w": 397
+ },
+ "char-load-1": {
+  "h": 959,
+  "head": null,
+  "w": 297
+ },
+ "char-load-2": {
+  "h": 933,
+  "head": null,
+  "w": 379
+ },
+ "char-load-3": {
+  "h": 957,
+  "head": null,
+  "w": 395
+ },
+ "char-op-1": {
+  "h": 970,
+  "head": [
+   0.552,
+   0.28
+  ],
+  "w": 362
+ },
+ "char-op-2": {
+  "h": 960,
+  "head": null,
+  "w": 343
+ },
+ "char-op-3": {
+  "h": 963,
+  "head": [
+   0.391,
+   0.273
+  ],
+  "w": 332
+ },
+ "char-owner-1": {
+  "h": 972,
+  "head": null,
+  "w": 387
+ },
+ "char-owner-2": {
+  "h": 966,
+  "head": [
+   0.744,
+   0.286
+  ],
+  "w": 339
+ },
+ "char-owner-3": {
+  "h": 959,
+  "head": null,
+  "w": 290
+ },
+ "char-tech-1": {
+  "h": 956,
+  "head": null,
+  "w": 377
+ },
+ "char-tech-2": {
+  "h": 961,
+  "head": null,
+  "w": 397
+ },
+ "char-tech-3": {
+  "h": 954,
+  "head": null,
+  "w": 454
+ },
+ "desert-v": {
+  "h": 1536,
+  "head": [
+   0.058,
+   0.335
+  ],
+  "w": 1024
+ },
+ "dispatch-v": {
+  "h": 1536,
+  "head": null,
+  "w": 1024
+ },
+ "doca-v": {
+  "h": 1536,
+  "head": null,
+  "w": 1024
+ },
+ "hold-v": {
+  "h": 1536,
+  "head": null,
+  "w": 1024
+ },
+ "home-v": {
+  "h": 1536,
+  "head": null,
+  "w": 1024
+ },
+ "office-v": {
+  "h": 1536,
+  "head": null,
+  "w": 1024
+ },
+ "op-cafe": {
+  "h": 1479,
+  "head": null,
+  "w": 499
+ },
+ "op-caneta": {
+  "h": 1468,
+  "head": [
+   0.436,
+   0.246
+  ],
+  "w": 531
+ },
+ "op-pare": {
+  "h": 1470,
+  "head": [
+   0.486,
+   0.257
+  ],
+  "w": 532
+ },
+ "op-relogio": {
+  "h": 1473,
+  "head": null,
+  "w": 522
+ },
+ "op-sorriso": {
+  "h": 1467,
+  "head": [
+   0.332,
+   0.239
+  ],
+  "w": 552
+ },
+ "op-tela": {
+  "h": 1456,
+  "head": [
+   0.575,
+   0.272
+  ],
+  "w": 676
+ },
+ "op-telefone": {
+  "h": 1464,
+  "head": [
+   0.489,
+   0.278
+  ],
+  "w": 535
+ },
+ "pack-v": {
+  "h": 1536,
+  "head": null,
+  "w": 1024
+ },
+ "triagem-v": {
+  "h": 1536,
+  "head": null,
+  "w": 1024
+ },
+ "load-dobra": {
+  "h": 1448,
+  "head": null,
+  "w": 512
+ },
+ "caixa-alta": {
+  "h": 812,
+  "head": null,
+  "w": 758
+ },
+ "caixa-baixa": {
+  "h": 575,
+  "head": null,
+  "w": 853
+ }
+}
