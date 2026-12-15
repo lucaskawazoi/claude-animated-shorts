@@ -1,0 +1,340 @@
+{
+"a1-fotografa": {
+"h": 1465,
+"head": [
+0.503,
+0.222
+],
+"w": 838
+},
+"a2-compara": {
+"h": 1381,
+"head": [
+0.353,
+0.151
+],
+"w": 503
+},
+"a3-costas": {
+"h": 1280,
+"head": [
+0.361,
+0.189
+],
+"w": 409
+},
+"a4-olha": {
+"h": 1369,
+"head": [
+0.494,
+0.139
+],
+"w": 467
+},
+"a5-escada": {
+"h": 1494,
+"head": [
+0.451,
+0.075
+],
+"w": 496
+},
+"d1-polegar": {
+"h": 1452,
+"head": [
+0.515,
+0.214
+],
+"w": 486
+},
+"f-conservador": {
+"h": 1349,
+"head": [
+0.419,
+0.144
+],
+"w": 562
+},
+"f-faxineira": {
+"h": 1334,
+"head": [
+0.335,
+0.148
+],
+"w": 399
+},
+"f-guarda": {
+"h": 1351,
+"head": [
+0.47,
+0.186
+],
+"w": 422
+},
+"g1-le-carta": {
+"h": 1398,
+"head": [
+0.474,
+0.18
+],
+"w": 468
+},
+"g2-inclina": {
+"h": 1181,
+"head": [
+0.294,
+0.229
+],
+"w": 731
+},
+"i1-inspetor-pergunta": {
+"h": 1390,
+"head": [
+0.501,
+0.156
+],
+"w": 504
+},
+"i2-inspetor-sai": {
+"h": 1332,
+"head": [
+0.505,
+0.165
+],
+"w": 646
+},
+"mao-direita-laranja": {
+"h": 1465,
+"head": null,
+"w": 963
+},
+"mao-esquerda-azul": {
+"h": 1465,
+"head": null,
+"w": 963
+},
+"mona-vidro": {
+"h": 954,
+"head": null,
+"w": 640
+},
+"obj-almofada-lata": {
+"h": 730,
+"head": null,
+"w": 761
+},
+"obj-bandolim": {
+"h": 978,
+"head": null,
+"w": 447
+},
+"obj-caixa-branca": {
+"h": 776,
+"head": [
+0.637,
+0.168
+],
+"w": 1284
+},
+"obj-caixa-corte": {
+"h": 870,
+"head": [
+0.486,
+0.1
+],
+"w": 1093
+},
+"obj-carta": {
+"h": 1104,
+"head": [
+0.523,
+0.165
+],
+"w": 763
+},
+"obj-compasso-bertillon": {
+"h": 913,
+"head": null,
+"w": 784
+},
+"obj-envelope": {
+"h": 750,
+"head": [
+0.44,
+0.258
+],
+"w": 1162
+},
+"obj-ficha-branca": {
+"h": 822,
+"head": [
+0.497,
+0.251
+],
+"w": 1321
+},
+"obj-fichario-aberto": {
+"h": 914,
+"head": [
+0.616,
+0.221
+],
+"w": 845
+},
+"obj-fichario-fechado": {
+"h": 915,
+"head": null,
+"w": 845
+},
+"obj-gaveta-empoeirada": {
+"h": 937,
+"head": null,
+"w": 1312
+},
+"obj-lupa": {
+"h": 980,
+"head": null,
+"w": 699
+},
+"obj-moldura-vazia": {
+"h": 1506,
+"head": null,
+"w": 992
+},
+"obj-mona-caixa": {
+"h": 1506,
+"head": null,
+"w": 992
+},
+"obj-vidro": {
+"h": 954,
+"head": null,
+"w": 640
+},
+"polegar-1909-azul": {
+"h": 1216,
+"head": null,
+"w": 1105
+},
+"polegar-1909-azul-ficha": {
+"h": 899,
+"head": null,
+"w": 899
+},
+"polegar-1911-ambar": {
+"h": 1015,
+"head": null,
+"w": 757
+},
+"polegar-direito-laranja": {
+"h": 869,
+"head": null,
+"w": 869
+},
+"v1-descuelga": {
+"h": 1439,
+"head": [
+0.376,
+0.26
+],
+"w": 523
+},
+"v10-preso": {
+"h": 875,
+"head": [
+0.821,
+0.203
+],
+"w": 1013
+},
+"v11-responde": {
+"h": 1120,
+"head": [
+0.375,
+0.164
+],
+"w": 855
+},
+"v12-caixa-braco": {
+"h": 1322,
+"head": [
+0.549,
+0.183
+],
+"w": 671
+},
+"v2-peito": {
+"h": 1319,
+"head": [
+0.414,
+0.163
+],
+"w": 660
+},
+"v3-ajoelhado": {
+"h": 1138,
+"head": [
+0.463,
+0.177
+],
+"w": 801
+},
+"v4-avental": {
+"h": 1368,
+"head": [
+0.443,
+0.141
+],
+"w": 457
+},
+"v5-dorme": {
+"h": 431,
+"head": [
+0.363,
+0.302
+],
+"w": 1369
+},
+"v6-escreve": {
+"h": 1135,
+"head": [
+0.399,
+0.184
+],
+"w": 857
+},
+"v7-bolso": {
+"h": 1294,
+"head": [
+0.526,
+0.203
+],
+"w": 575
+},
+"v8-puxa": {
+"h": 933,
+"head": [
+0.447,
+0.195
+],
+"w": 953
+},
+"v9-fundo": {
+"h": 1342,
+"head": [
+0.406,
+0.114
+],
+"w": 972
+},
+"mao-direita-verde": {
+"h": 1465,
+"head": null,
+"w": 963
+},
+"polegar-direito-verde": {
+"h": 869,
+"head": null,
+"w": 869
+}
+}
