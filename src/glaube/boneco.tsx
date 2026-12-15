@@ -145,6 +145,17 @@ export const FIGUREN: Record<string, Figur> = {
   // ep. 5 «Adventskranz»
   wichern: { haar: CURTO, kragen: FACE, schild: "WICHERN" },
   gregor: { haar: CURTO, hut: MITRA, kleid: FACE, schild: "GREGOR DER GROSSE" },
+  // ep. 7 «Zeugen Jehovas und Weihnachten»
+  zeuge: { haar: CURTO, kragen: FACE, schild: "ZEUGE JEHOVAS" },
+  kollege: { haar: CURTO, kragen: FACE },
+  chef: { haar: CURTO, brille: true, kragen: RUBI, schild: "CHEF" },
+  kollegin: { haar: LONGO },
+  kirche: { haar: CURTO, kragen: FACE, schild: "KIRCHEN" },
+  pharao: { haar: CURTO, hut: KRONE, kleid: FACE, schild: "PHARAO" },
+  baecker: { haar: CURTO },
+  herodes: { haar: CURTO, hut: KRONE, kleid: RUBI, bart: BARBA_PRETA, schild: "HERODES" },
+  origenes: { haar: PANO, bart: BARBA_BRANCA, extra: ROLO, schild: "ORIGENES" },
+  lehrerin: { haar: LONGO },
 };
 
 // ---------- o estado num instante ----------
