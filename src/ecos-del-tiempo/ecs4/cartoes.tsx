@@ -14,7 +14,7 @@ const outBack = (p: number) => { const c = 1.6; const q = clamp(p) - 1; return 1
 
 const Um: React.FC<{ c: Cartao; t: number }> = ({ c, t }) => {
   const ent = outBack((t - c.a) / 0.38), sai = clamp((t - (c.b - 0.3)) / 0.3);
-  const dx = (1 - ent) * 760 + sai * sai * 760;
+  const dx = (1 - ent) * 760; // conserto 2: sai apagando e encolhendo no lugar (deslizando para a direita ficava cortado na borda)
   const u = clamp((t - c.a) / (c.b - c.a));
   const rot = c.rot + 0.7 * Math.sin((t - c.a) * 1.4) - 1.2 * u * Math.sign(c.rot || 1);
   const m = DIM[`arquivo/${c.src}`], hImg = m ? (c.w * m.h) / m.w : c.w * 1.4;
@@ -22,7 +22,7 @@ const Um: React.FC<{ c: Cartao; t: number }> = ({ c, t }) => {
   const fita: React.CSSProperties = { position: "absolute", top: -14, width: 96, height: 30, background: "rgba(236,222,180,.78)",
     boxShadow: "0 1px 3px rgba(0,0,0,.25)" };
   return (
-    <div style={{ position: "absolute", right: 64, top: 56, transform: `translate(${dx}px, ${30 * u}px) rotate(${rot}deg)`, transformOrigin: "50% 0%" }}>
+    <div style={{ position: "absolute", right: 64, top: 56, transform: `translate(${dx}px, ${30 * u}px) rotate(${rot}deg) scale(${1 - 0.12 * sai})`, transformOrigin: "50% 0%", opacity: 1 - sai }}>
       <div style={{ background: "#f3eee2", padding: "14px 14px 12px", boxShadow: "0 16px 34px rgba(0,0,0,.55)", position: "relative" }}>
         <div style={{ ...fita, left: -22, transform: "rotate(-28deg)" }} />
         <div style={{ ...fita, right: -22, transform: "rotate(28deg)" }} />

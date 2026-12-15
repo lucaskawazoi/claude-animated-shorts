@@ -37,6 +37,7 @@ export type Atmos = { poeira?: number; raios?: { x: number; ang: number; cor?: s
 export type Shot = { a: number; b: number; cam: Key[]; focus: number | ((t: number) => number); layers: Layer[]; tone?: string; fade?: number;
   hits?: number[]; atmos?: Atmos;
   flash?: number[]; // ecs4: batidas que ganham os 2 quadros invertidos (padrão: todas as hits); as outras só tremem/socam/linhas
+  linhas?: boolean; // ecs4, conserto 2: false = batidas sem as linhas de velocidade (na virada elas cruzavam os números)
   clock?: (t: number) => number;  // clock: relógio das camadas (o plano do laço congela no quadro 0)
   desf?: (t: number) => number }; // desf: multiplica o desfoque de profundidade (0 = tudo nítido, como a foto do portal; 1 = normal)
 
@@ -194,7 +195,7 @@ export const ShotView: React.FC<{ S: Shot; t: number }> = ({ S, t }) => {
         {ordered.map((L, i) => <LayerView key={i} L={L} t={lt} cam={cam} focus={focus} seed={i} dk={S.desf ? S.desf(t) : 1} />)}
       </AbsoluteFill>
       {S.atmos?.raios && ao > 0 ? <Raios R={S.atmos.raios} t={t} o={ao} /> : null}
-      {k > 0.05 && f < 0.4 ? <Linhas k={k} seed={Math.round((t - f) * 30)} /> : null}
+      {S.linhas !== false && k > 0.05 && f < 0.4 ? <Linhas k={k} seed={Math.round((t - f) * 30)} /> : null}
     </AbsoluteFill>
   );
 };

@@ -24,7 +24,7 @@ import { cena, Wc, pxc, fatias, STAMPL, FONT, SIGN, lin } from "../vertical/cama
 import type { Cena, V2 } from "../vertical/camadas";
 import { L, Gente, Hc, KV, ver, portal, ptP, dP, mvs, voa, aparece, surge, anda, Contador, Rotulo } from "./pecas";
 import type { Pc, Cam } from "./pecas";
-import { NotaNum, NotaLupa, Fila, Numeros, Barra, Rodas, Rota, Firma, Folhinha, Interroga, Luz, SetaBaixo } from "./pecas2";
+import { NotaNum, NotaLupa, Fila, FILA_GAP, Numeros, Barra, Rodas, Rota, Firma, Folhinha, Interroga, Luz, SetaBaixo } from "./pecas2";
 import PAL from "./palavras.json";
 
 export const PALAVRAS = PAL as { text: string; start: number; end: number }[];
@@ -132,7 +132,10 @@ const CARTA: Pc = { src: "obj-carta-governador", px: 800, py: 860, ph: 210, d: 6
 const CONTR: Pc = { src: "obj-contrato", px: 730, py: 900, ph: 230, d: 6.1, rot: -5 };
 const FIRMA: V2 = ptP(R2, 0.62, 0.44);
 const SELO: V2 = ptP(CONTR, 0.63, 0.87);
-const PM = portal(ESCR, SELO, 6.08, 26, 9 / 16, MAPA, null, { mv: aparece(14.85, 0.35) });
+// conserto 2: com 26 px o fim do mergulho ficava a 0,13 da janela e o motor deixa de desenhar camada a menos de 0,25 (os
+// quadros 456–458 mostravam a escrivaninha atrás); com 56 px o fim fica a 0,27 e a janela enche o quadro até o corte; em
+// 5,95 (antes 6,08) ela fica à frente da fatia da escrivaninha (6), que cobria a janela no meio do mergulho
+const PM = portal(ESCR, SELO, 5.95, 56, 9 / 16, MAPA, null, { mv: aparece(14.85, 0.35) });
 const KS: Cam = ver(ESCR, SELO, 6.1, 1.9);
 const sESC: Shot = { a: T_ES, b: T_MA, fade: 0.2, hits: [11.85, 14.3], flash: [11.85], atmos: { poeira: 18, seed: 19 },
   focus: (t) => (t < 11.4 ? 11.3 : t < 12.5 ? 6.1 : t < 14.5 ? 11.3 : 6.1),
@@ -142,8 +145,10 @@ const sESC: Shot = { a: T_ES, b: T_MA, fade: 0.2, hits: [11.85, 14.3], flash: [1
     L(ESCR, CARTA, { from: 11.5, mv: voa(11.5, 11.85, dP(ESCR, 500), dP(ESCR, -200), 40) }),
     L(ESCR, CONTR, { from: 11.65, mv: voa(11.65, 12.0, dP(ESCR, 520), dP(ESCR, -120), -35) }),
     PM.layer],
-  cam: [KV(T_ES - U, ver(ESCR, [380, 1000], 11.3, 1.45)), KV(11.35, ver(ESCR, [385, 1010], 11.3, 1.55), 0, "l"),
-    KV(11.9, ver(ESCR, [740, 880], 6.1, 1.55), 0, "io"), KV(12.5, ver(ESCR, [745, 885], 6.1, 1.6), 0, "l"),
+  // conserto 2: a câmera começa na cabeça e nas mãos dele (antes a frente da escrivaninha, fatia 6, cobria os 60% de cima) e,
+  // nos papéis que voam, abre o bastante para a cabeça (11,3) e a carta (6,15) caberem inteiras
+  cam: [KV(T_ES - U, [-283, 60, 3.7]), KV(11.35, [-280, 52, 4.0], 0, "l"),
+    KV(11.9, [45, 60, -0.5], 0, "io"), KV(12.5, [48, 62, -0.35], 0, "l"),
     KV(13.1, ver(ESCR, FIRMA, 11.3, 2.2), 0, "io"), KV(14.35, ver(ESCR, [FIRMA[0] - 5, FIRMA[1] + 15], 11.3, 2.3), 0, "l"), KV(14.75, KS, 0, "io"),
     // 15/12: terminando em T_MA piscavam 2 quadros da escrivaninha (457–458) antes do mapa; o mestre ecs4-v2 foi remendado
     // (remendar-quadro.sh) e aqui passou a T − U, como os mergulhos do ECS3 — sem render de prova desta linha
@@ -270,14 +275,18 @@ const sMES2: Shot = { a: T_M2, b: T_M3, fade: 0.35, hits: [42.45, 42.85, 43.25],
 // =====================================================================================================================
 const H1: Pc = { src: "h1-compara", px: 700, py: 1100, ph: 740, d: 8.6 };
 const FILA_C: V2 = [480, 872], FILA_W = 440, GEM = FILA_C[0] - FILA_W / 2 + 2 * 88 + 40; // centro da 3ª nota (a de baixo das gêmeas)
-const sMES3: Shot = { a: T_M3, b: T_G3, fade: 0.3, hits: [48.83], atmos: { poeira: 14, seed: 41 },
-  focus: (t) => (t < 45.1 ? 8.6 : t < 49.3 ? 7.8 : 8.6),
+// conserto 2: em «gemelos» (47,28) as gêmeas saem da fila e ficam uma sobre a outra; a câmera chega perto (cada nota ≈ 700 px
+// de largura, a pilha entre ≈ 205 e 1255 px, acima da legenda) e segura até o corte; o número de baixo de cada uma ganha o
+// rótulo vermelho grande em 47,6 e brilha em «número» (48,37); «DOS VECES» bate no vão ENTRE as duas, nunca sobre um número.
+const M3_ZOOM = 5.5, M3_OFF = -230;
+const sMES3: Shot = { a: T_M3, b: T_G3, fade: 0.3, hits: [48.83], linhas: false, atmos: { poeira: 14, seed: 41 },
+  focus: (t) => (t < 45.1 ? 8.6 : 7.8),
   layers: [FONT, ...fatias(MES), Gente(MES, H1, { swap: [[47.3, "h2-espanto.png"]], mv: mvs(aparece(-1, 0.01, 46.9, 0.2), aparece(49.3, 0.15)) }), // some no close das gêmeas (a beirada dele aparecia no canto)
-    Hc(MES, (w, h) => <Fila w={w} h={h} t0={44.6} tGem={46.8} tDesl={47.95} tAcende={48.37} />, FILA_C, 7.79, FILA_W, 70),
-    STc(MES, "DOS VECES", [GEM + 4, FILA_C[1] + 22], 7.78, 120, 48.83, -8, {}, 0.28)],
+    Hc(MES, (w, h) => <Fila w={w} h={h} t0={44.6} tGem={46.8} tPar={47.28} tRot={47.6} tAcende={48.37} />, FILA_C, 7.79, FILA_W, 70),
+    STc(MES, "DOS VECES", [GEM, FILA_C[1]], 7.78, FILA_GAP * 2.7, 48.83, -3, {}, 0.28)],
   cam: [KV(T_M3 - U, ver(MES, [640, 620], 8.6, 1.5)), KV(44.95, ver(MES, [645, 630], 8.6, 1.55), 0, "l"), KV(45.45, ver(MES, [320, 872], 7.8, 2.5), 0, "io"),
-    KV(46.45, ver(MES, [560, 872], 7.8, 2.5), 0, "l"), KV(47.0, ver(MES, [GEM + 44, 872], 7.8, 2.9), 0, "io"), KV(47.95, ver(MES, [GEM + 44, 872], 7.8, 3.0), 0, "l"),
-    KV(48.5, ver(MES, [GEM, 876], 7.8, 3.2), 0, "io"), KV(49.4, ver(MES, [GEM, 876], 7.8, 3.3), 0, "l"), KV(T_G3 + 0.15, ver(MES, [590, 720], 8.4, 1.6), 0, "io")] };
+    KV(46.45, ver(MES, [560, 872], 7.8, 2.5), 0, "l"), KV(47.0, ver(MES, [GEM + 20, 872], 7.8, 2.9), 0, "io"),
+    KV(47.8, ver(MES, [GEM, FILA_C[1]], 7.8, M3_ZOOM, M3_OFF), 0, "io"), KV(T_G3 + 0.15, ver(MES, [GEM, FILA_C[1]], 7.8, M3_ZOOM * 1.03, M3_OFF), 0, "l")] };
 
 // =====================================================================================================================
 // GRA3 · 49,7 → 54,1 · «Para que fueran perfectos, él los mandó imprimir con números de billetes reales.»
@@ -316,7 +325,9 @@ const sNAV: Shot = { a: T_NA, b: T_CE, fade: 0.3, hits: [55.55], atmos: { poeira
     PC.layer],
   cam: [KV(T_NA - U, ver(NAV, [620, 900], 12, 1.3)), KV(54.8, ver(NAV, [650, 880], 12, 1.5), 0, "io"), KV(55.3, ver(NAV, [420, 1030], 6.1, 1.5), 0, "io"),
     KV(56.2, ver(NAV, [420, 1040], 6.1, 1.55), 0, "l"), KV(56.55, ver(NAV, [430, 1030], 6.1, 1.45), 0, "o"), KV(56.95, KVn, 0, "io"),
-    ...mergulhoJanela(56.95, T_CE, [KVn[0], KVn[1]], KVn[2], PC.alvo, PC.d, PC.hp).slice(1)] };
+    // conserto 2: terminando em T_CE o último quadro do navio tinha a cela a 83% do quadro (o laranja do navio nas bordas);
+    // em T − U o quadro 1724 já é o fim do mergulho, a cela enchendo o quadro
+    ...mergulhoJanela(56.95, T_CE - U, [KVn[0], KVn[1]], KVn[2], PC.alvo, PC.d, PC.hp).slice(1)] };
 
 // =====================================================================================================================
 // CEL · 57,5 → 59,4 · «Pasó casi veinte años preso.» As folhas da folhinha caem de 1925 a 1945; ele, grisalho, no banquinho;
@@ -344,15 +355,19 @@ const vitrine: Layer = { html: <div style={{ width: 1100, height: 1300, backgrou
   w: 1100, h: 1240, x: 0, y: FOTO_Y, d: 10.2, sharp: true };
 const reflexo: Layer = { html: <div style={{ width: 300, height: 2600, background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.10), rgba(255,255,255,0))", transform: "rotate(18deg)" }} />,
   w: 300, h: 2600, x: -700, y: 0, d: 8, sharp: true, to: 63.4, mv: (t) => ({ dx: (t - T_MU) * 260, o: 1 - Math.max(0, Math.min(1, (t - 63.0) / 0.4)) }) }; // some antes de «suyo»: nada sobre a foto
+// conserto 2: o plano começa com a foto inteira (≈ 215–1215 px) e o cartão «FOTO REAL» embaixo da legenda (≈ 1500 px: o terço
+// de baixo não fica vazio); de 60,5 a 63,45 a câmera empurra até o número de série da nota de cima (a dele, canto de cima à
+// direita da foto: 0,755 × 0,187 da imagem) e pousa nele em «Uno es suyo»; a seta e «ES SUYO» ficam acima da borda da foto.
+// A legenda passa por cima da nota de baixo no fim do empurrão (a de cima, a dele, fica livre).
+const SERIE: V2 = [(0.755 - 0.5) * FOTO_H * 0.85, FOTO_Y + (0.187 - 0.5) * FOTO_H];
 const sMUS: Shot = { a: T_MU, b: T_MF, fade: 0.35, focus: 10, // sem batida: linhas, flash e soco pintavam/ampliavam a foto (CC BY-SA)
   layers: [FONT, parede, vitrine,
     { src: "arquivo/p1-par-1K02201-british-museum.jpg", x: 0, y: FOTO_Y, h: FOTO_H, d: 10, sharp: true },
-    { ...T("FOTO REAL · British Museum, Londres", 0, -700, 10, 34, 59.5, { fontFamily: "'Courier New', Courier, monospace", color: "#2a2018", background: "#f3eee2", padding: "0 18px", boxShadow: "0 4px 10px rgba(0,0,0,.5)" }), to: 63.2 },
-    { html: <SetaBaixo w={120} h={120} t0={63.4} />, w: 120, h: 120, x: -330, y: -685, d: 9.9, sharp: true, from: 63.35 },
-    { ...T("ES SUYO", 74, -665, 9.9, 92, 63.5, { ...AMAR }), from: 63.5 },
+    { ...T("FOTO REAL · British Museum, Londres", 0, 862, 10, 40, 59.5, { fontFamily: "'Courier New', Courier, monospace", color: "#2a2018", background: "#f3eee2", padding: "0 18px", boxShadow: "0 4px 10px rgba(0,0,0,.5)" }), to: 62.2 },
+    { html: <SetaBaixo w={60} h={60} t0={63.4} />, w: 60, h: 60, x: SERIE[0], y: -655, d: 10, sharp: true, from: 63.35 },
+    { ...T("ES SUYO", SERIE[0] - 175, -655, 10, 60, 63.5, { ...AMAR }), from: 63.5 },
     reflexo],
-  cam: [[T_MU - U, -40, 245, -3.3, 0], [61.2, -15, 228, -2.95, 0, "io"], [62.9, 10, 215, -2.7, 0, "l"],
-    [63.45, 0, 208, -2.5, 0, "io"], [T_MF + 0.2, 0, 205, -2.35, 0, "l"]] as Key[] };
+  cam: [[T_MU - U, 0, 242, -1.5, 0], [60.5, 8, 232, -1.2, 0, "l"], [63.45, 219.5, -283.4, 4.74, 0, "io"], [T_MF + 0.2, 222, -290, 4.86, 0, "l"]] as Key[] };
 
 // =====================================================================================================================
 // MESF · 64,1 → fim · a nota da foto dissolve na nota sob a lupa; a câmera assenta no quadro 0 (relógio das camadas

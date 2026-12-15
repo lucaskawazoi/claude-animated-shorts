@@ -11,7 +11,7 @@ const B = "Baloo", MONO = "'Courier New', Courier, monospace";
 const img = (s: string) => staticFile(FRAME.dir + s);
 
 // a nota desenhada com o número nos dois vãos (alto à direita do centro, embaixo à esquerda); acesa = número vermelho
-export const NotaNum: React.FC<{ w: number; num?: string; acesa?: number; cor?: string }> = ({ w, num, acesa = 0, cor = "#3a1a10" }) => {
+export const NotaNum: React.FC<{ w: number; num?: string; acesa?: number; cor?: string; rotulo?: number }> = ({ w, num, acesa = 0, cor = "#3a1a10", rotulo = 0 }) => {
   const h = (w * 925) / 1508, fs = h * 0.12;
   const n = (l: string, t: string) => num ? (
     <div style={{ position: "absolute", left: l, top: t, transform: "translate(-50%,-50%)", fontFamily: MONO, fontWeight: 700, fontSize: fs, whiteSpace: "nowrap",
@@ -21,6 +21,12 @@ export const NotaNum: React.FC<{ w: number; num?: string; acesa?: number; cor?: 
     <div style={{ width: w, height: h, position: "relative" }}>
       <Img src={img("obj-nota-500.png")} maxRetries={10} style={{ position: "absolute", inset: 0, width: w, height: h }} />
       {n("71%", "27%")}{n("31%", "81%")}
+      {num && rotulo > 0.01 ? ( // conserto 2: o número de baixo em letra grande (≈ 1,9× o impresso), vermelho, sobre um rótulo colado a ele
+        <div style={{ position: "absolute", left: "41%", top: "81%", transform: `translate(-50%,-50%) scale(${1.18 - 0.18 * outC(rotulo)})`, opacity: Math.min(1, rotulo * 2),
+          fontFamily: MONO, fontWeight: 700, fontSize: h * 0.27, lineHeight: 1.08, whiteSpace: "nowrap", color: "#c81e1e", padding: `0 ${h * 0.03}px`,
+          background: "rgba(247,240,222,.96)", border: `${h * 0.012}px solid #c81e1e`, borderRadius: h * 0.02, boxShadow: `0 ${h * 0.01}px ${h * 0.03}px rgba(0,0,0,.45)`,
+          textShadow: acesa > 0.01 ? `0 0 ${h * 0.05 * acesa}px rgba(255,40,30,${0.8 * acesa})` : undefined }}>{num}</div>
+      ) : null}
     </div>
   );
 };
@@ -44,22 +50,27 @@ export const NotaLupa: React.FC<{ w: number }> = ({ w }) => {
   );
 };
 
-// a fila de cinco notas que o perito moço arruma pela numeração; as duas do meio são gêmeas e a de cima desliza sobre a outra
+// a fila de cinco notas que o perito moço arruma pela numeração; as duas do meio são gêmeas. Conserto 2: em tPar as gêmeas
+// saem da fila e ficam uma sobre a outra (a 2ª sobe, a 3ª vai para baixo dela, com um vão de GAP para o carimbo), as
+// outras somem; em tRot o número de baixo de cada uma ganha o rótulo grande; em tAcende ele brilha.
 const NUMS = ["1K 02199", "1K 02200", "1K 02201", "1K 02201", "1K 02202"];
-export const Fila: React.FC<{ w: number; h: number; t0: number; tGem: number; tDesl: number; tAcende: number }> = ({ w, h, t0, tGem, tDesl, tAcende }) => {
-  const NOW = useNow(), u = w / 440, nw = 80 * u, nh = (nw * 925) / 1508;
+export const FILA_GAP = 22; // vão entre as gêmeas empilhadas, em unidades da fila (largura 440)
+export const Fila: React.FC<{ w: number; h: number; t0: number; tGem: number; tPar: number; tRot: number; tAcende: number }> = ({ w, h, t0, tGem, tPar, tRot, tAcende }) => {
+  const NOW = useNow(), u = w / 440, nw = 80 * u, nh = (nw * 925) / 1508, S = (nh + FILA_GAP * u) / 2;
+  const par = lin(NOW, tPar, tPar + 0.45), pp = par * par * (3 - 2 * par);
   return (
-    <div style={{ width: w, height: h, position: "relative" }}>
+    <div style={{ width: w, height: h, position: "relative", overflow: "visible" }}>
       {NUMS.map((num, i) => {
         const ti = t0 + i * 0.32, p = outC(lin(NOW, ti, ti + 0.3));
-        const gem = i === 2 || i === 3, dim = gem ? 1 : 1 - 0.65 * lin(NOW, tGem, tGem + 0.3);
-        const desl = i === 3 ? -88 * u * outC(lin(NOW, tDesl, tDesl + 0.45)) : 0;
-        const acesa = gem ? lin(NOW, tAcende, tAcende + 0.15) : 0;
-        const anel = gem ? lin(NOW, tGem, tGem + 0.2) * (1 - lin(NOW, tDesl, tDesl + 0.3)) : 0;
+        const gem = i === 2 || i === 3, dim = gem ? 1 : (1 - 0.65 * lin(NOW, tGem, tGem + 0.3)) * (1 - lin(NOW, tPar, tPar + 0.3));
+        const dx = i === 3 ? -88 * u * pp : 0, dy = i === 2 ? -S * pp : i === 3 ? S * pp : 0;
+        const acesa = gem ? lin(NOW, tAcende, tAcende + 0.15) : 0, rot = gem ? lin(NOW, tRot, tRot + 0.15) : 0;
+        const anel = gem ? lin(NOW, tGem, tGem + 0.2) * (1 - lin(NOW, tPar + 0.2, tPar + 0.5)) : 0;
+        if (p * dim < 0.005) return null;
         return (
-          <div key={i} style={{ position: "absolute", left: i * 88 * u + desl, top: (h - nh) / 2 - (1 - p) * 60 * u, opacity: p * dim * (i === 3 && NOW > tDesl ? 0.62 + 0.38 * (1 - lin(NOW, tDesl, tDesl + 0.45)) : 1),
+          <div key={i} style={{ position: "absolute", left: i * 88 * u + dx, top: (h - nh) / 2 - (1 - p) * 60 * u + dy, opacity: p * dim,
             boxShadow: anel > 0 ? `0 0 0 ${3 * u}px rgba(255,216,74,${anel}), 0 0 ${14 * u}px rgba(255,216,74,${anel})` : "0 3px 6px rgba(0,0,0,.4)", zIndex: i === 3 ? 2 : 1 }}>
-            <NotaNum w={nw} num={num} acesa={acesa} />
+            <NotaNum w={nw} num={num} acesa={acesa} rotulo={rot} />
           </div>
         );
       })}
