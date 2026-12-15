@@ -177,7 +177,7 @@ const Mosaico: React.FC<{ w: number; h: number }> = ({ w, h }) => {
         <Img src={staticFile("glaube/arquivo/justinian-ravenna.jpg")} maxRetries={10} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
       </div>
       <div style={{ ...PLACA, position: "absolute", left: "50%", top: -h * 0.035, transform: "translateX(-50%)", fontSize: w * 0.075, padding: `${w * 0.01}px ${w * 0.04}px`,
-        border: `${b * 0.6}px solid ${TINTA}`, whiteSpace: "nowrap" }}>RAVENNA · VOR 547</div>
+        border: `${b * 0.6}px solid ${TINTA}`, whiteSpace: "nowrap" }}>RAVENNA · UM 547</div>
     </div>
   );
 };
@@ -307,7 +307,7 @@ const thronLayers: Layer[] = [
   ...nitido(BGP("thron", DTH2)),
   H((w, h) => <Boden w={w} h={h} />, 0, BODY[1] + 1250, 15.02, 6000, 2500),
   noMundo(CJ, ZJ, DF + 0.02, [734, 518], 650, 880, (w, h) => <Mosaico w={w} h={h} />),
-  boneco("justinian", JF[0], JF[1], DF, hwJ, juP, { sharp: true }),
+  boneco("justinian", JF[0], JF[1], DF, hwJ, juP, { sharp: true, from: 93.45 }),   // no plano aberto ele encostava na borda esquerda (crítica 1)
   noMundo(CJ, ZJ, DF - 0.02, [150, 335], 230, 300, (w, h) => <Dekret w={w} h={h} />, { from: 94.4 }),
   // a lápide só entra quando a câmera parte para ela (no pouso de Justiniano cobria o mosaico e o «ORI…» cortava na borda)
   noMundo(CO, ZO, DF + 0.01, [360, 640], 720, 1220, (w, h) => <Stele w={w} h={h} />, { from: 96.0 }),

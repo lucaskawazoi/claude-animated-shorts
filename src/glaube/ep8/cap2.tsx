@@ -154,7 +154,7 @@ const cam1: Key[] = [
 const rk1 = pose([
   [0, { expr: "wissend", olhar: [14, -14], cab: 4, be1: 10, bd1: -20 }],
   [20.79, { expr: "aha", bd1: -128, bd2: -12, olhar: [18, -16], cab: 6 }], ...pulo(20.79, 24),      // «Reinkarnation»: aponta o rio
-  [21.51, { expr: "begeistert", be1: 50, be2: 30 }],                                                  // «zitieren»
+  [21.51, { expr: "wissend", be1: 50, be2: 30 }],                                                  // «zitieren»
 ]);
 const joh = pose([
   [0, { expr: "nachdenklich", olhar: [-6, -4], cab: -2 }],
@@ -227,13 +227,13 @@ const kiS = pose([...sobe(28.0),
   [33.49, { be1: 98, be2: -6, olhar: [-22, -6], cab: -8 }],                               // «halten»: aponta para fora, à esquerda
 ]);
 const rkS = pose([...sobe(28.08),
-  [0, { expr: "begeistert", olhar: [0, -4] }],
+  [0, { expr: "wissend", olhar: [0, -4] }],
   [29.64, { expr: "wissend", bd1: -40, bd2: -110, olhar: [0, -6] }],                      // «Reinkarnation»: mão no peito
-  [30.47, { expr: "begeistert", bd1: -120, bd2: -20 }],                                   // «sagt»
+  [30.47, { expr: "wissend", bd1: -120, bd2: -20 }],                                   // «sagt»
   [31.2, { bd1: -168, bd2: -8, olhar: [6, 10] }],                                         // a mão sobe
   [T_BATE - 0.06, { bd1: -26, bd2: -46, expr: "aha" }, 0.06],                             // «doch.»: bate na página
   [31.81, { olhar: [20, -4], cab: 6, expr: "ueberrascht" }],                              // «Elia»: o recorte salta da página
-  [32.44, { expr: "begeistert", bd1: -140, bd2: -10, be1: 140, be2: 10, cab: 0, olhar: [0, -8] }], ...pulo(32.44, 26),  // «zurück»
+  [32.44, { expr: "wissend", bd1: -140, bd2: -10, be1: 140, be2: 10, cab: 0, olhar: [0, -8] }], ...pulo(32.44, 26),  // «zurück»
 ]);
 const skS = pose([...sobe(28.16),
   [0, { expr: "skeptisch", olhar: [-14, -2] }],
