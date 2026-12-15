@@ -156,6 +156,15 @@ export const FIGUREN: Record<string, Figur> = {
   herodes: { haar: CURTO, hut: KRONE, kleid: RUBI, bart: BARBA_PRETA, schild: "HERODES" },
   origenes: { haar: PANO, bart: BARBA_BRANCA, extra: ROLO, schild: "ORIGENES" },
   lehrerin: { haar: LONGO },
+  // ep. 8 (Reinkarnation)
+  bruder: { haar: CURTO, bart: SCHNAUZ },
+  schwester: { haar: LONGO, kleid: RUBI },
+  steinmetz: { haar: CURTO, bart: BARBA_PRETA },
+  johannes: { haar: LONGO, bart: BARBA_PRETA, schild: "JOHANNES" },
+  priester: { haar: PANO, bart: BARBA_BRANCA, schild: "PRIESTER" },
+  blinder: { haar: PANO, bart: BARBA_PRETA },
+  justinian: { haar: CURTO, hut: KRONE, kleid: RUBI, schild: "JUSTINIAN" },
+  reinkarnation: { haar: LONGO, schild: "REINKARNATION", schild_cor: RUBI },
 };
 
 // ---------- o estado num instante ----------
