@@ -1,0 +1,17 @@
+{
+ "eo4-caminhao": {
+  "h": 771,
+  "head": null,
+  "w": 1511
+ },
+ "eo4-mao": {
+  "h": 911,
+  "head": null,
+  "w": 847
+ },
+ "eo4-podio": {
+  "h": 970,
+  "head": null,
+  "w": 812
+ }
+}
