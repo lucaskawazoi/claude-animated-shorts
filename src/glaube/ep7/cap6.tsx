@@ -74,15 +74,29 @@ const Chama: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 // enquadramentos (mundo), sempre avançando depois do recuo da chama (sem vaivém): F1 o Konrad diante da cortiça; F2 as duas
 // colunas; F2b e F4 um passo mais perto a cada 2–3 s; F5 a tese, travada no rosto do Konrad
 const F1: V2 = [0, -200], Z1 = 0.5, F2: V2 = [0, -200], Z2 = 1.5, F2B: V2 = [0, -200], Z2B = 1.9, F4: V2 = [0, -200], Z4 = 2.3;
-const F5: V2 = [30, 72.3], Z5 = 3.36;
+const F5: V2 = [30, 72.3], Z5 = 3.36, F5B: V2 = [20, 40], Z5B = 2.95;
 const CAM1: Key[] = [
   ...recuo(A, 136.75, FL_C, D_FL, 0.36, F1, Z1),
   K(137.5, F1, Z1 + 0.05, 0, "l"),
   K(137.95, F2, Z2, 0, "o"), K(140.85, F2, Z2 + 0.08, 0, "l"),
   K(141.25, F2B, Z2B, 0, "o"), K(143.2, F2B, Z2B + 0.04, 0, "l"),
   K(143.6, F4, Z4, 0, "o"), K(144.85, F4, Z4 + 0.04, 0, "l"),
-  K(145.28, F5, Z5, 0, "o"), K(T_X1, F5, Z5, 0, "l"),                   // a tese: travada
+  K(145.28, F5, Z5, 0, "o"), K(149.3, F5, Z5 + 0.03, 0, "l"),           // a tese: 1º pouso
+  K(149.85, F5B, Z5B, 0, "o"), K(T_X1, F5B, Z5B + 0.03, 0, "l"),         // «ehren»: um passo atrás, os dois caminhos entram (crítica-1)
 ];
+// crítica-1 (15/12): 8,4 s de close parado na tese → 2º pouso e as duas placas dos dois caminhos, cada uma na sua palavra
+const Wege: React.FC = () => {
+  const t = useNow();
+  const pl: [string, number, number, string][] = [["NICHT VERBOTEN", 151.05, 300, TINTA], ["AUFGETRAGEN", 151.95, 815, RUBI]];
+  return (
+    <div style={{ position: "relative", width: 1080, height: 220 }}>
+      {pl.map(([s, t0, x, cor]) => t >= t0 ? (
+        <div key={s} style={{ position: "absolute", left: x, top: 110, transform: `translate(-50%, -50%) scale(${pop(t, t0)}) rotate(${cor === RUBI ? 3 : -3}deg)` }}>
+          <div style={{ ...PLACA, fontSize: 82, whiteSpace: "nowrap", color: cor }}>{s}</div>
+        </div>) : null)}
+    </div>
+  );
+};
 
 // o Konrad (d 5,9): busto embaixo nas colunas, de corpo inteiro e perto na tese (rosto em 540, 650)
 const KX = 30, KY = 283.3, KD = 5.9, KH = 356.8;
@@ -216,6 +230,7 @@ const L1: Layer[] = [
     { from: 143.63, to: 145.2, mv: fio(143.63, 144.85) }),
   H((w, h) => <Baum w={w} h={h} />, -294, -74.6, 12, 225, 708, { from: 144.95 }),
   boneco("konrad", KX, KY, KD, KH, pose(konS1), { sharp: true }),
+  lente(CAM1, 4.6, 540, 330, 1080, 220, <Wege />, { from: 150.9 }),
   lente(CAM1, 4.5, 540, 960, 1300, 2200, <Blatt t0={153.55} t1={2 * T_X1 - 153.55} />, { from: 153.5 }),
 ];
 const s1: Shot = { a: A, b: T_X1, fade: 0, cam: CAM1, focus: (t) => (t < 136.8 ? 27.85 : t < 144.9 ? 16 : 12), layers: L1, atmos: { poeira: 12, seed: 67 } };
