@@ -45,7 +45,9 @@ f.append(f"[{i}:a]aresample=48000,volume='if(gte(t,{T_TIT - 22.2 + 0.25:.2f}),0.
 EF = [
     (acha("grl-pedro-espada"), 0.0, 0.85, 0.52),               # o golpe abre o filme e acaba quando a voz entra (0,5 s)
     (acha("grl-pedro-grito-malco"), 3.62, 0.5, 0.4),           # Malco grita na pausa depois de «ear» (3,6 → 4,06)
+    (acha("grl-estilo-5-boom"), 3.14, 0.22, 0.4),              # v4: quadro de impacto da orelha (grave, não cobre a voz)
     (acha("grl-estilo-5-boom"), 5.48, 0.3, 0.35),              # o peso do corte, no fim de «swore»
+    (acha("grl-estilo-5-boom"), 11.72, 0.2, 0.4),             # v4: quadro de impacto do olhar
     (acha("reis-magos-cao-longe"), 7.3, 0.32, 0.8),            # um cão ao longe na pausa depois de «life.»
     (acha("grl-pedro-galo-perto"), 9.78, "0.5-0.43*min(1,max(0,(t-0.3)/0.2))", 1.6),  # o galo sozinho; baixa sob «and Jesus turned»
     (acha("heartbeat-efa52d439c"), 12.42, 0.55, 1.0),          # depois de «him.»: o olhar

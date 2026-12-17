@@ -109,4 +109,38 @@ BUST = ("Isolated on a perfectly flat plain light grey background (#bdbdbd), no 
 for nome, (letra, txt) in J3.items():
     (AQUI / f"{nome}.txt").write_text(KEEP.format(letra) + txt + " " + BUST + " " + STYLE + "\n")
 (AQUI / "jobs3.tsv").write_text("".join(f"{n}\t1024x1536\t{FOLHA}\n" for n in J3))
-print(len(J1), "+", len(J2), "+", len(J3), "pedidos")
+# v4 (Lucas, Ilha GRLP1 17/12 04h1x: «Edição do Lumiverb na nossa arte pintada»): um plano por pedaço de frase, troca de
+# pose dentro do plano, multidão por cópia. Poses e cenas que esse ritmo pede.
+J4 = {  # com a folha (pessoa A, B ou C); None = sem pessoa da folha
+    "pedro-saca": ("A", "1024x1536", PEDRO + " Drawing a short sword from the sheath at his left hip with his right hand, the blade half out, "
+                   "body tense and leaning forward, eyes fixed ahead to the right with anger. Orange torchlight from the right, cold "
+                   "moonlight rim from the left. " + CUT),
+    "malco-antes": ("C", "1024x1536", MALCO + " Holding up a burning torch in his left hand, turning his head toward the left of the image "
+                    "in sudden surprise, mouth open, the other hand raised. Lit by the torch. " + CUT),
+    "pedro-nega": ("A", "1024x1536", PEDRO + " Denying in panic: both open hands raised in front of his chest, palms out, head turned "
+                   "away to the left, eyes wide, shaking his head. Firelight from below-left, cold blue shadow on the right. " + CUT),
+    "pedro-jura-close": ("A", "1024x1536", PEDRO + " Close portrait, head and shoulders, shouting an oath with his mouth wide open, right hand "
+                         "raised beside his face, veins on the neck, sweat, eyes wide with fear. Warm firelight from below-left, cold "
+                         "blue shadow on the right. Isolated on a perfectly flat plain light grey background (#bdbdbd), no scenery."),
+    "galo-antes": (None, "1024x1024", "A rooster standing still on nothing, head level, beak closed, alert eye, tail feathers down, a proud dark "
+                   "red and black rooster with a tall red comb, the same breed and colours as a classic farm rooster; cold blue "
+                   "moonlight rim light. Isolated on a perfectly flat plain light grey background (#bdbdbd), no perch, no scenery."),
+    "soldado-tocha": (None, "1024x1536", "One temple guard of Jerusalem walking toward the viewer at night, holding up a burning torch in his "
+                      "right hand and a spear in his left, simple bronze helmet, dark cloak, leather armour, hard face lit from below "
+                      "by the torch. " + CUT),
+    "servos": (None, "1536x1024", "Three servants of the high priest's house, men in plain tunics and cloaks, sitting and crouching side by "
+               "side and holding their hands out low toward a fire that is just outside the image at the bottom, faces lit "
+               "orange from below, the rest in cold blue night shadow, chatting quietly. Full bodies, the group isolated on a "
+               "perfectly flat plain light grey background (#bdbdbd), no floor, no fire, no scenery."),
+    "jesus-chama": ("B", "1024x1536", JESUS + " Standing on a beach at dawn, turned three-quarters to the right, his right arm raised high "
+                    "calling out across the water, mouth slightly open, a warm gentle face. Soft gold dawn light from the left. " + CUT),
+    "cen-barco": (None, "1536x1024", "Dawn on the Sea of Galilee seen from the water: a small wooden fishing boat in the middle ground with "
+                  "four tired fishermen hauling an empty wet net over the side, one broad bearded fisherman in a brown tunic and "
+                  "slate-blue cloak standing at the bow looking toward the shore; calm grey-blue water with mist, a faint gold sun "
+                  "low over the hills, a tiny distant figure in white standing beside a small fire on the far shore. Full-bleed "
+                  "painting filling the whole canvas edge to edge, no border."),
+}
+for nome, (letra, tam, txt) in J4.items():
+    (AQUI / f"{nome}.txt").write_text((KEEP.format(letra) if letra else "") + txt + " " + STYLE + "\n")
+(AQUI / "jobs4.tsv").write_text("".join(f"{n}\t{tam}\t{FOLHA if letra else ''}\n" for n, (letra, tam, _) in J4.items()))
+print(len(J1), "+", len(J2), "+", len(J3), "+", len(J4), "pedidos")

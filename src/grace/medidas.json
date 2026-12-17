@@ -4,6 +4,19 @@
 "head": null,
 "w": 959
 },
+"galo-antes": {
+"h": 996,
+"head": null,
+"w": 757
+},
+"jesus-chama": {
+"h": 1439,
+"head": [
+0.592,
+0.265
+],
+"w": 642
+},
 "jesus-close": {
 "h": 1494,
 "head": null,
@@ -26,6 +39,11 @@
 "h": 1462,
 "head": null,
 "w": 577
+},
+"malco-antes": {
+"h": 1466,
+"head": null,
+"w": 808
 },
 "malco-orelha": {
 "h": 1418,
@@ -56,6 +74,31 @@
 "h": 1476,
 "head": null,
 "w": 791
+},
+"pedro-jura-close": {
+"h": 1512,
+"head": null,
+"w": 1024
+},
+"pedro-nega": {
+"h": 1423,
+"head": null,
+"w": 708
+},
+"pedro-saca": {
+"h": 1421,
+"head": null,
+"w": 823
+},
+"servos": {
+"h": 968,
+"head": null,
+"w": 1533
+},
+"soldado-tocha": {
+"h": 1462,
+"head": null,
+"w": 610
 },
 "soldados": {
 "h": 1009,
