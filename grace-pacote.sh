@@ -14,7 +14,7 @@ rsync -a --delete src/grace/ "$P/src/grace/"
 rsync -a --delete public/fonts/ "$P/public/fonts/"  # Baloo (não usado); as fontes do Grace estão em public/grace/fonts
 rsync -a --delete public/grace/ "$P/public/grace/"
 rsync -a scripts/render.mjs "$P/scripts/render.mjs"
-rsync -a package.json tsconfig.json grace-stills.sh grace-render.sh placa-por-temperatura.sh "$P/"
+rsync -a package.json tsconfig.json grace-stills.sh grace-render.sh grace-nuvem-faixa.sh placa-por-temperatura.sh "$P/"
 [ -e "$P/node_modules" ] || ln -sfn "$(readlink -f node_modules)" "$P/node_modules"
 touch "$P/.grace-pacote"
 echo "pacote: $(du -shL --exclude=node_modules "$P" | cut -f1) em $P"
