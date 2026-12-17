@@ -1,0 +1,65 @@
+{
+"galo": {
+"h": 1016,
+"head": null,
+"w": 959
+},
+"jesus-close": {
+"h": 1494,
+"head": null,
+"w": 996
+},
+"jesus-costas": {
+"h": 1436,
+"head": null,
+"w": 463
+},
+"jesus-olha": {
+"h": 1472,
+"head": [
+0.449,
+0.271
+],
+"w": 423
+},
+"jesus-praia": {
+"h": 1462,
+"head": null,
+"w": 577
+},
+"malco-orelha": {
+"h": 1418,
+"head": null,
+"w": 747
+},
+"moca": {
+"h": 1482,
+"head": null,
+"w": 783
+},
+"pedro-aquece": {
+"h": 1426,
+"head": null,
+"w": 658
+},
+"pedro-close": {
+"h": 1515,
+"head": null,
+"w": 1024
+},
+"pedro-espada": {
+"h": 1458,
+"head": null,
+"w": 873
+},
+"pedro-jura": {
+"h": 1476,
+"head": null,
+"w": 791
+},
+"soldados": {
+"h": 1009,
+"head": null,
+"w": 1295
+}
+}
