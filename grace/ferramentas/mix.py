@@ -30,34 +30,41 @@ def inp(path, pre=()):
 i = inp(AM / "voz/trecho.wav", ("-t", "36.6"))
 f.append(f"[{i}:a]aresample=48000,pan=stereo|c0=c0|c1=c0,afade=t=out:st=36.45:d=0.15,adelay={int(OFF*1000)}:all=1[voz]")
 
-# trilha tensa: do começo até a fumaça da praia; baixa na fala; quase some no olhar (revelação)
+# v3 (Lucas 17/12 02h18: «misturando melhor os sons, sonoplastia»): a trilha recua para dar lugar ao som do mundo;
+# some antes do galo (o canto sai sozinho) e no olhar; efeitos na pausa ou no fim da palavra.
+# trilha tensa: do começo até a fumaça da praia; baixa na fala; quase some antes do galo e no olhar
 i = inp(acha("grl-estilo-1-trilha-tensao"), ("-t", "22.6"))
-f.append(f"[{i}:a]aresample=48000,volume='if(between(t,{T_LOOK:.2f},{T_LOOK + 1.9:.2f}),0.12,if({na_fala},if(between(t,17.8,21.6),0.17,0.25),0.55))':eval=frame,"
+f.append(f"[{i}:a]aresample=48000,volume='if(between(t,8.0,{T_LOOK + 1.9:.2f}),if(between(t,9.9,{T_LOOK:.2f}),0.16,0.05),if({na_fala},if(between(t,17.8,21.6),0.15,0.22),0.45))':eval=frame,"
          f"afade=t=out:st=21.7:d=0.9[m1]")
 # trilha de esperança: entra com a praia, baixa na pergunta, sobe no título
 i = inp(acha("grl-estilo-1-trilha-graca"), ("-t", str(FIM - 22.2)))
-f.append(f"[{i}:a]aresample=48000,volume='if(gte(t,{T_TIT - 22.2:.2f}),0.85,if({na_fala.replace('t,', 't+22.2,')},0.22,0.42))':eval=frame,"
+f.append(f"[{i}:a]aresample=48000,volume='if(gte(t,{T_TIT - 22.2 + 0.25:.2f}),0.85,if({na_fala.replace('t,', 't+22.2,')},0.2,0.36))':eval=frame,"
          f"afade=t=in:d=0.8,afade=t=out:st={FIM - 22.2 - 0.5:.2f}:d=0.5,adelay=22200:all=1[m2]")
 
 # efeitos: (arquivo, início no filme, volume, corte s)
 EF = [
     (acha("grl-pedro-espada"), 0.0, 0.85, 0.52),               # o golpe abre o filme e acaba quando a voz entra (0,5 s)
-    (acha("thud"), 3.62, 0.55, 0.5),                            # fim de «ear» (a voz cala em 3,6)
-    (acha("grl-estilo-5-boom"), 5.48, 0.35, 0.35),              # fim de «swore»
-    (acha("grl-pedro-galo-perto"), 9.78, "0.36-0.28*min(1,max(0,(t-0.22)/0.18))", 1.3),  # fim de «crowed»; baixa sob «and Jesus turned»
-    (acha("heartbeat-efa52d439c"), 12.42, 0.6, 1.0),            # depois de «him.»: o olhar
-    (acha("whoosh2-f3449c3b15"), 18.45, 0.28, 0.4),             # fumaça → a página, depois de «fire.»
-    (acha("grl-estilo-5-boom"), T_TIT + 0.15, 0.5, 1.3),        # o título, depois de «fire?»
+    (acha("grl-pedro-grito-malco"), 3.62, 0.5, 0.4),           # Malco grita na pausa depois de «ear» (3,6 → 4,06)
+    (acha("grl-estilo-5-boom"), 5.48, 0.3, 0.35),              # o peso do corte, no fim de «swore»
+    (acha("reis-magos-cao-longe"), 7.3, 0.32, 0.8),            # um cão ao longe na pausa depois de «life.»
+    (acha("grl-pedro-galo-perto"), 9.78, "0.5-0.43*min(1,max(0,(t-0.3)/0.2))", 1.6),  # o galo sozinho; baixa sob «and Jesus turned»
+    (acha("heartbeat-efa52d439c"), 12.42, 0.55, 1.0),          # depois de «him.»: o olhar
+    (acha("page-flip-08d5bfb6c9"), 18.52, 0.4, 0.8),            # a página, na pausa depois de «fire.»
+    (acha("e-se-ep2-avo-gaivotas"), 28.25, 0.32, 1.3),         # gaivotas na pausa antes da pergunta
+    (acha("grl-estilo-5-boom"), T_TIT + 0.15, 0.5, 1.3),       # o título, depois de «fire?»
 ]
 efs = []
 for path, t, vol, corte in EF:
     i = inp(path)
     ms = int(t * 1000)
     f.append(f"[{i}:a]aresample=48000,atrim=0:{corte},afade=t=out:st={corte - 0.08}:d=0.08,volume='{vol}':eval=frame,adelay={ms}:all=1[e{i}]"); efs.append(f"[e{i}]")
-# ambientes (laço): vento no jardim, fogo no pátio (e baixo no close e no rosto de Pedro), mar e gaivotas na praia
-AMB = [(acha("wind-winter"), 0.0, 5.3, 0.10), (acha("fire-b5b2f10a9a"), 0.0, 5.3, 0.07),
-       (acha("fire-b5b2f10a9a"), 5.16, 22.3, 0.12), (acha("grace-gi6-amb-mar"), 22.2, 28.6, 0.22),
-       (acha("fire-b5b2f10a9a"), 28.4, 32.5, 0.09)]
+# ambientes (laço): jardim à noite e soldados marchando; pátio com fogo e servos murmurando; praia com mar, gaivotas e
+# peixe chiando; o rosto de Pedro com fogo baixo
+AMB = [(acha("grl-pedro-jardim-noite"), 0.0, 5.3, 0.22), (acha("grl-pedro-soldados-marcha"), 0.0, 4.5, 0.16),
+       (acha("fire-b5b2f10a9a"), 5.16, 22.3, 0.11), (acha("grl-pedro-servos-murmurio"), 5.16, 9.6, 0.13),
+       (acha("grl-pedro-servos-murmurio"), 13.7, 18.3, 0.1),
+       (acha("grace-gi6-amb-mar"), 22.2, 28.6, 0.2), (acha("grl-pedro-peixe-brasa"), 22.3, 26.0, 0.12),
+       (acha("fire-b5b2f10a9a"), 28.4, 32.5, 0.08)]
 for path, a, b, vol in AMB:
     i = inp(path, ("-stream_loop", "-1"))
     d = b - a

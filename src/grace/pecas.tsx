@@ -19,22 +19,62 @@ export const Fontes: React.FC = () => (
   `}</style>
 );
 
-// legenda palavra a palavra, serifada e sóbria (o Baloo do Ecos lê como desenho infantil para este público)
+// legenda por frase (v3, 17/12: «muito agitado» — a palavra que pulava a cada 0,2 s somava agitação): blocos de até 4
+// palavras, cortados na pontuação e nas pausas; entram e saem com fade curto, sem pulo de escala
 type Word = { text: string; start: number; end: number };
+export const blocos = (W: Word[]) => {
+  const B: { txt: string; a: number; b: number }[] = [];
+  let cur: Word[] = [];
+  const fecha = () => { if (cur.length) B.push({ txt: cur.map((w) => w.text).join(" ").replace(/[.,?!]+$/, ""), a: cur[0].start, b: cur[cur.length - 1].end }); cur = []; };
+  W.forEach((w, i) => {
+    if (cur.length && (w.start - cur[cur.length - 1].end > 0.25 || cur.length >= 4)) fecha();
+    cur.push(w);
+    if (/[.,?!]$/.test(w.text)) fecha();
+    if (i === W.length - 1) fecha();
+  });
+  return B;
+};
 export const Legenda: React.FC<{ W: Word[]; ate: number }> = ({ W, ate }) => {
   const t = useNow();
+  const B = React.useMemo(() => blocos(W), [W]);
   if (t > ate) return null;
-  let i = -1;
-  for (let k = 0; k < W.length; k++) if (t >= W[k].start - 0.03) i = k;
-  if (i < 0 || t > W[i].end + 0.45) return null;
-  const k = Math.min(1, (t - W[i].start + 0.03) / 0.1);
+  const k = B.findIndex((b, i) => t >= b.a - 0.05 && t < (B[i + 1] ? Math.min(B[i + 1].a - 0.05, b.b + 0.6) : b.b + 0.6));
+  if (k < 0) return null;
+  const b = B[k], o = Math.min(clamp((t - b.a + 0.05) / 0.12), 1 - lin(t, b.b + 0.45, b.b + 0.6));
   return (
-    <AbsoluteFill style={{ alignItems: "center", top: 880, height: 120 }}>
-      <div style={{ fontFamily: "Garamond", fontWeight: 700, fontSize: 76, color: "#f6efe2", letterSpacing: 1,
-        textShadow: "0 3px 0 #000, 0 0 18px rgba(0,0,0,.95), 0 0 4px #000", transform: `scale(${0.92 + 0.08 * k})`, opacity: 0.4 + 0.6 * k }}>
-        {W[i].text.replace(/^"|[.,?!"…]+$/g, "")}
-      </div>
+    <AbsoluteFill style={{ alignItems: "center", top: 890, height: 110 }}>
+      <div style={{ fontFamily: "Garamond", fontWeight: 700, fontSize: 64, color: "#f6efe2", letterSpacing: 0.5,
+        textShadow: "0 3px 0 #000, 0 0 18px rgba(0,0,0,.95), 0 0 4px #000", opacity: o, whiteSpace: "nowrap" }}>{b.txt}</div>
     </AbsoluteFill>
+  );
+};
+
+// gaivotas ao longe: silhuetas que batem as asas e cruzam o céu devagar (em px da camada)
+export const Gaivotas: React.FC<{ w: number; h: number; t0: number; dur: number; n?: number }> = ({ w, h, t0, dur, n = 3 }) => {
+  const t = useNow();
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: w, height: h, overflow: "visible" }}>
+      {Array.from({ length: n }, (_, i) => {
+        const p = (t - t0 - i * 0.6) / dur, x = w * (1.05 - 1.2 * p) + i * 70, y = h * (0.35 + 0.18 * i) + Math.sin(t * 0.9 + i) * 10;
+        const asa = 14 * Math.sin(t * (7 + i) + i * 2), e = 26 - i * 4;
+        return <path key={i} d={`M ${x - e} ${y - asa} Q ${x - e / 2} ${y - 6} ${x} ${y} Q ${x + e / 2} ${y - 6} ${x + e} ${y - asa}`}
+          fill="none" stroke="rgba(40,30,35,.75)" strokeWidth={3.2} strokeLinecap="round" />;
+      })}
+    </svg>
+  );
+};
+
+// faixa de névoa que desliza devagar (lago ao amanhecer, céu da lua)
+export const Nevoa: React.FC<{ w: number; h: number; cor?: string; vel?: number; forca?: number }> = ({ w, h, cor = "235,225,215", vel = 18, forca = 0.5 }) => {
+  const t = useNow();
+  return (
+    <div style={{ width: w, height: h, position: "relative", overflow: "hidden", opacity: forca }}>
+      {[0, 1, 2, 3].map((i) => {
+        const x = ((t * vel * (1 + i * 0.3) + i * w * 0.31) % (w * 1.4)) - w * 0.4;
+        return <div key={i} style={{ position: "absolute", left: x, top: h * (0.15 + 0.2 * i), width: w * 0.6, height: h * 0.45, borderRadius: "50%",
+          background: `radial-gradient(ellipse, rgba(${cor},.55), rgba(${cor},0) 70%)`, filter: "blur(18px)" }} />;
+      })}
+    </div>
   );
 };
 
@@ -66,15 +106,16 @@ export const LuzFogo: React.FC<{ w: number; h: number; forca?: number }> = ({ w,
 // fumaça da fogueira que sobe e engrossa até cobrir tudo (passagem de cena); t0 → pico → t1, em tela
 // (v2: fumaça escura com volume — rolos claros e escuros que sobem em velocidades diferentes, brasa por baixo; a v1, clara
 // e uniforme, deixava a tela bege lisa ≈ 0,5 s)
-export const FumacaTela: React.FC<{ t0: number; pico: number; t1: number }> = ({ t0, pico, t1 }) => {
+export const FumacaTela: React.FC<{ t0: number; pico: number; t1: number; claro?: boolean }> = ({ t0, pico, t1, claro }) => {
   const t = useNow();
   if (t < t0 || t > t1) return null;
   const o = 0.97 * (t < pico ? outC((t - t0) / (pico - t0)) : 1 - lin(t, pico, t1));
   const p = (t - t0) / (t1 - t0);
-  const TONS = ["38,33,30", "92,84,78", "60,53,48", "128,118,108", "48,42,38"];
+  const TONS = claro ? ["120,110,104", "176,164,152", "146,134,124", "206,192,178", "132,122,114"] : ["38,33,30", "92,84,78", "60,53,48", "128,118,108", "48,42,38"];
   return (
     <AbsoluteFill style={{ pointerEvents: "none", opacity: o }}>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 120%, rgba(255,120,40,.55), rgba(70,40,25,.9) 45%, rgba(25,20,18,1) 85%)" }} />
+      <AbsoluteFill style={{ background: claro ? "radial-gradient(ellipse at 50% 115%, rgba(255,170,110,.6), rgba(150,136,126,.95) 50%, rgba(104,96,92,1) 90%)"
+        : "radial-gradient(ellipse at 50% 120%, rgba(255,120,40,.55), rgba(70,40,25,.9) 45%, rgba(25,20,18,1) 85%)" }} />
       {Array.from({ length: 18 }, (_, i) => {
         const r = 300 + r01(i, 9) * 380, v = 300 + r01(i, 2) * 700;
         const cx = 960 + (r01(i, 4) - 0.5) * 2000 + Math.sin(t * 1.3 + i) * 90, cy = 700 + (r01(i, 6) - 0.5) * 1000 - p * v;

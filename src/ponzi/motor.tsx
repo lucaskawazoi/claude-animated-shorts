@@ -22,6 +22,7 @@ export type Layer = {
   life?: number;                                       // respiração/balanço (0 = parado)
   shadow?: boolean; mv?: (t: number) => Mv; from?: number; to?: number; sharp?: boolean;
   cover?: number;                                      // cenário: largura/altura da imagem; nunca deixa borda à mostra
+  tint?: string;                                       // filtro CSS da camada (cor/luz da cena no recorte; Grace longo 17/12)
 };
 // hits: batidas de impacto (s) → tremor, soco de zoom, 2 quadros invertidos e linhas de velocidade (quadro de impacto de anime).
 // atmos: poeira em profundidade (paralaxe pela câmera) e raios de luz por cima (blend screen). Vídeo longo do Ecos, 09/12.
@@ -84,7 +85,7 @@ const LayerView: React.FC<{ L: Layer; t: number; cam: Key; focus: number; seed: 
   const tf = `translate(-50%, ${L.base ? "-100%" : "-50%"}) rotate(${rot}deg) scale(${(L.flip ? -1 : 1) * pop}, ${sy2 * pop})`;
   const st: React.CSSProperties = {
     position: "absolute", left: sx, top: sy, height: h, transform: tf, transformOrigin: L.base ? "50% 100%" : "50% 50%",
-    filter: blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : undefined, opacity: m.o ?? 1,
+    filter: [blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : "", L.tint ?? ""].join(" ").trim() || undefined, opacity: m.o ?? 1,
   };
   const src = pic(L, t);
   const shadow = L.shadow ? (
