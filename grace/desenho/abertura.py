@@ -128,97 +128,104 @@ IMP_RISCO, IMP_BRILHO = impacto(True), impacto(False)
 TROPA = [(1560, 1180, 0.33), (1720, 1230, 0.36), (1880, 1170, 0.31), (2010, 1250, 0.38), (1640, 1290, 0.41), (1960, 1320, 0.43)]
 SERVOS = [(950, 1010, .12, False), (1320, 990, .11, True), (1180, 1110, .13, True), (1010, 1120, .125, False)]
 
+def seq(t, pares):
+    """Sprite de jogo: o desenho da última pose cujo tempo já passou. pares = [(t0, desenho), …] em ordem."""
+    spr = pares[0][1]
+    for ti, s in pares:
+        if t >= ti: spr = s
+    return spr
+
+def tela(placa, s, cx, cy, atores=(), fx=(), borra=0.0, frente=None):
+    """Fundo pela câmera (borrado quando ela chega perto: esconde a ampliação e põe o foco em quem atua) e os atores colados
+    já na tela, nítidos. atores = [(desenho, x, pé, k)] em coordenadas da placa. frente = y da placa a partir do qual o fundo
+    volta por cima dos atores (borda do barco, parapeito)."""
+    na_placa = [a for a in atores if callable(a)]; atores = [a for a in atores if not callable(a)]
+    if na_placa:
+        placa = placa.copy()
+        for a in na_placa: a(placa)
+    q, (x0, y0, ss) = c.cam(placa, s, cx, cy)
+    if borra > 0.3: q = q.filter(ImageFilter.GaussianBlur(borra))
+    fundo = q.copy() if frente else None
+    for spr, x, pe, k in atores: c.por(q, spr, (x - x0) * ss, (pe - y0) * ss, spr.height * k * ss)
+    if frente:
+        yf = max(0, int((frente - y0) * ss)); q.paste(fundo.crop((0, yf, c.W, c.H)), (0, yf))
+    for f in fx: q = f(q, x0, y0, ss)
+    return q
+
+def voo(t, a, b, longe, alvo, s_longe, perto, de, ate, s_perto, troca=(0.35, 0.5), atores=(), fx=(), borra=0.0):
+    """Drone: de longe (placa larga, a câmera mergulha no alvo) para perto (a placa da cena, que continua o mergulho).
+    Zoom em escala logarítmica: a velocidade parece constante. troca = trecho (em fração do plano) do cruzamento."""
+    p = lin(t, a, b); u0, u1 = troca
+    pl = c.lim(p / u1); q1 = c.cam(longe, s_longe ** pl, c.mix(PW / 2, alvo[0], pl), c.mix(PH / 2, alvo[1], pl))[0] if p < u1 else None
+    pp = c.lim((p - u0) / (1 - u0))
+    q2 = tela(perto, s_perto ** pp, c.mix(de[0], ate[0], pp), c.mix(de[1], ate[1], pp), atores, fx, borra * pp) if p >= u0 else None
+    if q1 is None: return q2
+    if q2 is None: return q1
+    return Image.blend(q1, q2, c.suave((p - u0) / (u1 - u0)))
+
 def quadro(n):
     t = n / c.FPS; o = lambda w: w + OFF       # tempo da palavra na voz → tempo do filme
-    if t < o(0.42):    # 1. «He drew a» — Pedro de perto no jardim; a mão no punho, e na palavra a espada sai
-        p = lin(t, 0, o(0.42)); spr, sy = troca(t, o(0.12), B['b-pedro-mao'], B['b-pedro-saca'])
-        return quadro_em(P['p-jardim'], c.mix(1.55, 1.7, p), c.mix(1180, 1220, p), 590,
-                         [lambda b: poe(b, spr, 1240, 1700, 1.0, sy)],
-                         [luz_fogo(700, 800, 700, t), lambda q, *_: BRASA.aplica(q, t), faisca(1300, 900, o(0.3), t)])
-    if t < o(0.90):    # 2. «sword for» — de baixo, contra a lua: a espada no alto, o manto balança
-        p = lin(t, o(0.42), o(0.90)); spr = B['b-pedro-alto']
-        return quadro_em(P['p-ceu'], 1.1, c.mix(1000, 1060, p), c.mix(820, 700, p),
-                         [lambda b: poe(b, spr, 880, 1700, 1.05, 1.0 + 0.012 * math.sin(t * 11), rot=1.2 * math.sin(t * 6))],
-                         [faisca(850, 330, o(0.5), t, 120)])
-    if t < o(1.70):    # 3. «Jesus and» — plano aberto: Jesus calmo; a tropa com tochas avança pela direita
-        p = lin(t, o(0.90), o(1.70)); u = t - o(0.90)
-        def atores(b):
-            poe(b, B['b-jesus-jardim'], 880, 1250, 0.36, 1.0 + 0.008 * math.sin(t * 5))
-            for i, (x, pe, k) in enumerate(TROPA):
-                poe(b, ESP['b-soldado'], x - 70 * u, pe + 6 * abs(math.sin(t * 8 + i)), k, rot=1.5 * math.sin(t * 8 + i))
-        return quadro_em(P['p-jardim'], c.mix(1.0, 1.08, p), c.mix(1180, 1080, p), 860, [atores],
-                         [luz_fogo(1750, 950, 520, t), lambda q, *_: BRASA.aplica(q, t)])
-    if t < o(2.64):    # 4. «cut off a man's» — Pedro avança e golpeia; Malco recua com a tocha
-        p = lin(t, o(1.70), o(2.64)); u = t - o(1.70)
-        sy = 0.9 + 0.17 * c.sai(u / 0.07) - 0.07 * c.suave((u - 0.07) / 0.12)
-        def atores(b):
-            poe(b, B['b-malco'], c.mix(820, 760, c.sai(u / 0.5)), 1330, 0.62, 1.0 + 0.01 * math.sin(t * 9))
-            poe(b, B['b-pedro-golpe'], c.mix(1600, 1360, c.sai(u / 0.18)), 1360, 0.82, sy)
-        return quadro_em(P['p-jardim'], c.mix(1.32, 1.4, p), c.mix(1140, 1060, p), 860, [atores],
-                         [luz_fogo(620, 700, 520, t), risco(t, o(1.96)), lambda q, *_: BRASA.aplica(q, t)])
+    if t < 1.40:       # 1. «He drew a sword for» — de longe, o monte das Oliveiras e as tochas; o drone mergulha até Pedro, que saca a espada
+        pd = seq(t, [(0, B['b-pedro-mao']), (o(0.12), B['b-pedro-saca']), (o(0.42), B['b-pedro-espada-fora'])])
+        return voo(t, 0, 1.40, P['p-jardim-longe'], (1224, 842), 3.4, P['p-jardim'], (1080, 720), (1300, 1010), 2.0,
+                   atores=[(pd, 1300, 1290, 0.36)], fx=[luz_fogo(1700, 900, 600, t, 0.8), faisca(1180, 1060, o(0.5), t, 60)], borra=3.0)
+    if t < o(1.70):    # 2. «Jesus and» — Jesus de mãos baixas ergue a mão na palavra; o soldado da frente aponta a lança
+        p = lin(t, 1.40, o(1.70))
+        jesus = seq(t, [(0, B['b-jesus-jardim-0']), (o(1.26), B['b-jesus-jardim'])])
+        tropa = [(ESP['b-soldado-aponta'] if (i == 4 and t >= o(1.1)) else ESP['b-soldado'], x, pe, k) for i, (x, pe, k) in enumerate(TROPA)]
+        return tela(P['p-jardim'], c.mix(1.0, 1.06, p), c.mix(1150, 1100, p), 860, [(jesus, 880, 1250, 0.36)] + tropa,
+                    [luz_fogo(1750, 950, 520, t), lambda q, *_: BRASA.aplica(q, t)])
+    if t < o(2.64):    # 3. «cut off a man's» — o golpe em três desenhos (prepara, corta, termina); Malco se encolhe
+        p = lin(t, o(1.70), o(2.64))
+        pd = seq(t, [(0, B['b-golpe-1']), (o(1.90), B['b-pedro-golpe']), (o(2.02), B['b-golpe-3'])])
+        ml = seq(t, [(0, B['b-malco']), (o(1.96), B['b-malco-2'])])
+        return tela(P['p-jardim'], c.mix(1.32, 1.4, p), c.mix(1120, 1080, p), 860, [(ml, 790, 1330, 0.62), (pd, 1400, 1360, 0.82)],
+                    [luz_fogo(620, 700, 520, t), risco(t, o(1.92)), lambda q, *_: BRASA.aplica(q, t)])
     if t < o(2.71): return IMP_RISCO                                                    # quadro de impacto na palavra «ear»
-    if t < o(3.12):    # 5. «ear.» — Malco dobrado de dor, a tocha caindo; a tela treme
-        p = lin(t, o(2.71), o(3.12))
-        q = quadro_em(P['p-jardim'], c.mix(1.75, 1.85, p), 760, c.mix(790, 805, p),
-                      [lambda b: poe(b, B['b-malco-orelha'], 780, 1330, 0.7)],
-                      [luz_fogo(520, 1100, 400, t, 1.4), lambda q, *_: BRASA_PERTO.aplica(q, t)])
+    if t < o(3.12):    # 4. «ear.» — Malco leva a mão à cabeça e cai de joelhos; a tela treme
+        p = lin(t, o(2.71), o(3.12)); ml = seq(t, [(0, B['b-malco-orelha']), (o(2.92), B['b-malco-cai'])])
+        q = tela(P['p-jardim'], c.mix(1.75, 1.85, p), 760, c.mix(790, 805, p), [(ml, 780, 1330, 0.7)],
+                 [luz_fogo(520, 1100, 400, t, 1.4), lambda q, *_: BRASA_PERTO.aplica(q, t)])
         q = tremor(q, t, o(2.71))
         return c.impacto_pb(q) if t < o(2.78) else q
-    if t < o(4.46):    # 6. «A few hours later,» — o pátio do alto: braseiro, servos, fumaça; um guarda atravessa
-        p = lin(t, o(3.12), o(4.46)); u = t - o(3.12)
-        def atores(b):
-            for x, pe, k, e in SERVOS: poe(b, (ESP if e else B)['b-servo'], x, pe, k, 1.0 + 0.01 * math.sin(t * 4 + x))
-            poe(b, B['b-soldado'], 380 + 260 * u, 1230 + 6 * abs(math.sin(t * 7)), 0.27, rot=2 * math.sin(t * 7))
-        return quadro_em(P['p-patio-alto'], c.mix(1.0, 1.2, p), 1100, c.mix(620, 800, p), [atores],
-                         [chamas(1138, 925, 46, t), luz_fogo(1138, 925, 380, t), fumaca(1138, 900, t * 1.6, 1.1)])
-    if t < o(4.98):    # 7. «he swore» — Pedro agachado no fogo se levanta e jura, braços abertos
-        p = lin(t, o(4.46), o(4.98)); spr, sy = troca(t, o(4.66), B['b-pedro-aquece'], B['b-pedro-jura'])
-        k = 0.55 if spr is B['b-pedro-aquece'] else 0.7
-        return quadro_em(P['p-patio'], c.mix(1.5, 1.62, p), c.mix(1320, 1360, p), 720,
-                         [lambda b: poe(b, spr, 1450, 1430, k, sy)],
-                         [chamas(1080, 1080, 80, t), luz_fogo(1080, 1050, 600, t, 1.2), lambda q, *_: BRASA_PERTO.aplica(q, t)])
-    if t < o(5.78):    # 8. «he had never met» — a moça aponta; Pedro, de frente, recua sacudindo a cabeça
-        p = lin(t, o(4.98), o(5.78)); spr, sy = troca(t, o(5.12), B['b-moca'], B['b-moca-aponta'])
-        nega = 2.5 * math.sin(t * 19) if t > o(5.26) else 0
-        def atores(b):
-            poe(b, spr, 660, 1240, 0.55, sy)
-            poe(b, B['b-pedro-nega'], 1560 + 6 * nega, 1470, 0.8, rot=nega)
-        return quadro_em(P['p-patio'], 1.18, c.mix(980, 1160, p), 770, [atores],
-                         [chamas(1080, 1080, 80, t), luz_fogo(1080, 1050, 700, t)])
-    if t < o(6.42):    # 9. «Jesus in his» — Pedro grita o nome, bem de perto
-        p = lin(t, o(5.78), o(6.42)); tre = 3 * math.sin(t * 31)
-        return quadro_em(P['p-patio'], c.mix(2.2, 2.35, p), 1330 + tre, 420,
-                         [lambda b: poe(b, B['b-pedro-jura'], 1340, 2000, 1.25, 1.0 + 0.012 * math.sin(t * 13))],
-                         [luz_fogo(1000, 900, 500, t, 1.3), lambda q, *_: BRASA_PERTO.aplica(q, t)])
-    if t < o(7.60):    # 10. «life.» + silêncio — de novo do alto, pequeno no meio dos servos; o céu começa a clarear
+    if t < o(4.46):    # 5. «A few hours later,» — de longe, Jerusalém à noite; o drone desce até o braseiro do pátio, onde um servo atiça o fogo
+        servos = [((B['b-servo-atica'] if (i == 0 and t >= o(4.1)) else (ESP if e else B)['b-servo']), x, pe, k) for i, (x, pe, k, e) in enumerate(SERVOS)]
+        return voo(t, o(3.12), o(4.46), P['p-jerusalem-noite'], (1089, 863), 3.3, P['p-patio-alto'], (1080, 720), (1138, 900), 1.5,
+                   troca=(0.45, 0.62), atores=servos, fx=[chamas(1138, 925, 46, t), luz_fogo(1138, 925, 380, t), fumaca(1138, 900, t * 1.6, 1.1)])
+    if t < o(4.98):    # 6. «he swore» — Pedro se levanta do fogo em três desenhos e jura
+        p = lin(t, o(4.46), o(4.98))
+        pd, k = seq(t, [(0, (B['b-pedro-aquece'], 0.55)), (o(4.58), (B['b-pedro-levanta'], 0.55)), (o(4.68), (B['b-pedro-jura'], 0.7))])
+        return tela(P['p-patio'], c.mix(1.5, 1.6, p), c.mix(1320, 1350, p), 720, [(pd, 1450, 1430, k)],
+                    [chamas(1080, 1080, 80, t), luz_fogo(1080, 1050, 600, t, 1.2), lambda q, *_: BRASA_PERTO.aplica(q, t)])
+    if t < o(6.42):    # 7. «he had never met Jesus in his life» — a moça aponta; Pedro sacode a cabeça (dois desenhos alternados) e bate no peito
+        p = lin(t, o(4.98), o(6.42))
+        moca = seq(t, [(0, B['b-moca']), (o(5.12), B['b-moca-aponta'])])
+        if t < o(5.26): pd = B['b-pedro-nega']
+        elif t < o(5.78): pd = (B['b-pedro-nega'], B['b-pedro-nega2'])[int((t - o(5.26)) / 0.12) % 2]
+        else: pd = B['b-pedro-jura2']
+        return tela(P['p-patio'], c.mix(1.18, 1.32, p), c.mix(980, 1200, p), c.mix(770, 740, p), [(moca, 660, 1240, 0.55), (pd, 1560, 1470, 0.72)],
+                    [chamas(1080, 1080, 80, t), luz_fogo(1080, 1050, 700, t)])
+    if t < o(7.60):    # 8. «life.» + silêncio — de novo do alto, todos parados em volta do fogo; o céu começa a clarear
         p = lin(t, o(6.42), o(7.60))
-        def atores(b):
-            for x, pe, k, e in SERVOS: poe(b, (ESP if e else B)['b-servo'], x, pe, k)
-            poe(b, B['b-pedro-aquece'], 1260, 1050, 0.1)
-            poe(b, B['b-soldado'], 700 + 220 * (t - o(6.42)), 1190 + 5 * abs(math.sin(t * 7)), 0.2, rot=2 * math.sin(t * 7))
-        q = quadro_em(P['p-patio-alto'], c.mix(1.25, 1.4, p), 1140, 880, [atores],
-                      [chamas(1138, 925, 40, t), luz_fogo(1138, 925, 330, t), fumaca(1138, 900, t, 0.8)])
+        servos = [((ESP if e else B)['b-servo'], x, pe, k) for x, pe, k, e in SERVOS] + [(B['b-pedro-aquece'], 1260, 1050, 0.1)]
+        q = tela(P['p-patio-alto'], c.mix(1.25, 1.4, p), 1140, 880, servos,
+                 [chamas(1138, 925, 40, t), luz_fogo(1138, 925, 330, t), fumaca(1138, 900, t, 0.8)])
         return Image.blend(q, c.tingir(q, (190, 205, 235), 0.6), 0.45 * c.lim((t - o(7.0)) / 0.6))
-    if t < o(8.44):    # 11. «At that moment, a» — Pedro congela e levanta a cabeça; a luz esfria
-        p = lin(t, o(7.60), o(8.44)); spr, sy = troca(t, o(7.68), B['b-pedro-nega'], B['b-pedro-escuta'])
-        q = quadro_em(P['p-patio'], c.mix(1.6, 1.8, p), 1500, c.mix(740, 720, p),
-                      [lambda b: poe(b, spr, 1520, 1560, 0.78, sy)],
-                      [luz_fogo(1080, 1100, 500, t, 0.7)])
+    if t < o(8.44):    # 9. «At that moment, a» — Pedro congela e levanta a cabeça; a luz esfria
+        p = lin(t, o(7.60), o(8.44)); pd = seq(t, [(0, B['b-pedro-nega']), (o(7.68), B['b-pedro-escuta'])])
+        q = tela(P['p-patio'], c.mix(1.6, 1.8, p), 1500, c.mix(740, 720, p), [(pd, 1520, 1560, 0.78)], [luz_fogo(1080, 1100, 500, t, 0.7)])
         return Image.blend(q, c.tingir(q, (180, 200, 240), 0.5), 0.35 + 0.2 * p)
-    if t < o(9.34):    # 12. «rooster crowed,» — o galo no muro contra a madrugada; na palavra, estica e canta
-        p = lin(t, o(8.44), o(9.34)); spr, sy = troca(t, o(8.84), B['b-galo'], B['b-galo-canta'])
-        return quadro_em(P['p-muro'], c.mix(1.12, 1.42, p), c.mix(1160, 1260, p), c.mix(870, 800, p),
-                         [lambda b: poe(b, spr, 1250, 965, 0.42, sy * (1 + 0.02 * math.sin(t * 9)), rot=2.2 * math.sin(t * 5))],
-                         [ondas(1390, 470, o(8.88), t)])
-    if t < o(10.22):   # 13. «and Jesus» — no alto do pátio, de costas, amarrado, entre dois guardas
+    if t < o(9.34):    # 10. «rooster crowed,» — o galo em quatro desenhos: estica, canta, abre as asas, canta de novo
+        p = lin(t, o(8.44), o(9.34))
+        g = seq(t, [(0, B['b-galo']), (o(8.66), B['b-galo-meio']), (o(8.84), B['b-galo-canta']), (o(8.96), B['b-galo-asas']),
+                    (o(9.12), B['b-galo-canta']), (o(9.24), B['b-galo-asas'])])
+        return tela(P['p-muro'], c.mix(1.12, 1.42, p), c.mix(1160, 1260, p), c.mix(870, 800, p), [(g, 1250, 965, 0.42)], [ondas(1390, 470, o(8.88), t)])
+    if t < o(10.22):   # 11. «and Jesus» — no alto do pátio, de costas, amarrado, entre dois guardas parados
         p = lin(t, o(9.34), o(10.22))
-        def atores(b):
-            for x, e in ((780, True), (1420, False)): poe(b, (ESP if e else B)['b-soldado'], x, 1200 + 5 * math.sin(t * 5 + x), 0.38, rot=1.5 * math.sin(t * 4 + x))
-            poe(b, B['b-jesus-costas'], 1100, 1220, 0.42, 1.0 + 0.006 * math.sin(t * 4))
-            b.paste(P['p-varanda'].crop((0, 1010, PW, PH)), (0, 1010))          # o parapeito volta por cima das pernas
-        return quadro_em(P['p-varanda'], c.mix(1.0, 1.25, p), 1090, c.mix(780, 700, p), [atores],
-                         [luz_fogo(560, 420, 320, t), luz_fogo(1600, 420, 320, t + 1.3)])
-    if t < o(11.22):   # 14. «turned around and» — mais perto: ele se vira, e na terceira palavra já olha
+        return tela(P['p-varanda'], c.mix(1.0, 1.25, p), 1090, c.mix(780, 700, p),
+                    [(ESP['b-soldado'], 780, 1200, 0.38), (B['b-soldado'], 1420, 1200, 0.38), (B['b-jesus-costas'], 1100, 1220, 0.42)],
+                    [luz_fogo(560, 420, 320, t), luz_fogo(1600, 420, 320, t + 1.3)], frente=1010)
+    if t < o(11.22):   # 12. «turned around and» — mais perto: ele se vira, e na terceira palavra já olha
         p = lin(t, o(10.22), o(11.22))
         spr, sy = troca(t, o(10.30), B['b-jesus-costas'], B['b-jesus-vira'])
         if t >= o(10.92): spr, sy = troca(t, o(10.92), B['b-jesus-vira'], B['b-jesus-olha'])
@@ -228,10 +235,10 @@ def quadro(n):
         return quadro_em(P['p-varanda'], c.mix(1.7, 1.85, p), 1100, c.mix(620, 600, p), [atores],
                          [luz_fogo(560, 420, 320, t), luz_fogo(1600, 420, 320, t + 1.3)])
     if t < o(11.29): return IMP_BRILHO                                                  # quadro de impacto em «looked»
-    if t < o(11.56):   # 15. «looked at» — os olhos de Jesus
+    if t < o(11.56):   # 13. «looked at» — os olhos de Jesus
         p = lin(t, o(11.29), o(11.56)); q = c.cam(P['c-jesus-olhos'], c.mix(1.0, 1.06, p), PW / 2, PH / 2)[0]
         return c.impacto_pb(q) if t < o(11.36) else q
-    if t < 13.10:      # 16. «him.» — o rosto de Pedro, o fogo tremendo na cara
+    if t < 13.10:      # 14. «him.» — o rosto de Pedro, o fogo tremendo na cara
         p = lin(t, o(11.56), 13.10)
         return quadro_em(P['c-pedro-rosto'], c.mix(1.0, 1.2, p), PW / 2, c.mix(720, 690, p), [], [luz_fogo(150, 1000, 700, t, 0.8)])
     return depois(t)
@@ -240,14 +247,14 @@ def quadro(n):
 PAG = Image.open(pathlib.Path(__file__).resolve().parents[2] / 'public/grace/arquivo/sinaiticus-jo21-trecho.jpg').convert('RGB')
 PAG_H = 900; PAG = PAG.resize((round(PAG.width * PAG_H / PAG.height), PAG_H), Image.LANCZOS); PK = PAG.width / 552
 CAIXAS = [(332, 215, 498, 252), (34, 256, 165, 290)]                 # a palavra ἀνθρακιάν, partida em duas linhas (João 21:9)
-GAIVOTAS = [(r.uniform(0, PW), r.uniform(200, 700), r.uniform(.05, .11), r.uniform(120, 260), r.uniform(0, 6)) for r in [random.Random(4)] for _ in range(7)]
+GAIVOTAS = [(r.uniform(0, PW), r.uniform(200, 650), r.uniform(.035, .06), r.uniform(120, 220), r.uniform(0, 6)) for r in [random.Random(4)] for _ in range(5)]
 SPLASH = c.Estouro(n=34, semente=5)
 T_TIT = 31.95 + OFF
 
 def gaivotas(t, sobe=0.0):
     def ator(b):
         for x, y, k, v, f in GAIVOTAS:
-            poe(b, B['b-gaivota'], (x - v * t) % (PW + 400) - 200, y - sobe * v * 0.6, k, 0.75 + 0.3 * abs(math.sin(t * 7 + f)))
+            poe(b, B['b-gaivota'] if int(t * 7 + f) % 2 else B['b-gaivota-2'], (x - v * t) % (PW + 400) - 200, y - sobe * v * 0.6, k)
     return ator
 
 def agua(y0, y1, t, n=46, sem=2, cor=(255, 214, 150)):
@@ -306,7 +313,7 @@ def depois(t):
     if t < 13.68:      # 17. (silêncio) — Pedro sai correndo do pátio, chorando, passando pelo fogo
         p = lin(t, 13.10, 13.68)
         return quadro_em(P['p-patio'], 1.25, c.mix(950, 1250, p), 760,
-                         [lambda b: poe(b, B['b-pedro-corre'], c.mix(500, 1800, p), 1420 + 14 * abs(math.sin(t * 16)), 0.7, rot=-4)],
+                         [lambda b: poe(b, (B['b-pedro-corre'], B['b-pedro-corre-2'])[int(t * 8) % 2], c.mix(500, 1800, p), 1420, 0.7)],
                          [chamas(1080, 1080, 80, t), luz_fogo(1080, 1050, 600, t), lambda q, *_: BRASA.aplica(q, t)])
     if t < 14.68:      # 18. «John uses a rare word» — João, velho, escrevendo à luz da lamparina
         p = lin(t, 13.68, 14.68)
@@ -321,7 +328,7 @@ def depois(t):
         p = lin(t, 15.50, 16.84)
         def atores(b):
             for x, pe, k, e in ((640, 1240, .42, False), (1520, 1250, .43, True), (820, 1330, .5, False)):
-                poe(b, (ESP if e else B)['b-servo'], x, pe, k, 1.0 + 0.012 * math.sin(t * 4 + x))
+                poe(b, (ESP if e else B)['b-servo'], x, pe, k)
             poe(b, B['b-pedro-aquece'], 1330, 1330, 0.48)
         return quadro_em(P['p-patio'], c.mix(1.08, 1.2, p), c.mix(900, 1200, p), 840, [atores],
                          [chamas(1080, 1080, 80, t), luz_fogo(1080, 1050, 700, t), fumaca(1080, 1020, t * 1.4, 1.3)])
@@ -343,7 +350,7 @@ def depois(t):
     if t < 23.98:      # 25–26. «The second time, weeks later, / Jesus is» — do barco ao longe, a câmera voa até Jesus, que já anda para o fogo
         p = lin(t, 21.62, 23.98)
         return quadro_em(P['p-praia'], c.mix(1.15, 1.75, p), c.mix(1500, 760, p), c.mix(640, 880, p),
-                         [agua(560, 900, t), lambda b: poe(b, B['b-jesus-praia'], c.mix(900, 840, p), 1130 + 4 * abs(math.sin(t * 5)), 0.22, rot=1.2 * math.sin(t * 5)), gaivotas(t)],
+                         [agua(560, 900, t), lambda b: poe(b, B['b-jesus-praia'], 840, 1130, 0.22), gaivotas(t)],
                          [luz_fogo(574, 1060, 260, t), fumaca(574, 1040, t, 0.7, 6)])
     if t < 24.94:      # 27. «standing beside one» — o peixe e o pão na brasa
         p = lin(t, 23.98, 24.94)
@@ -355,19 +362,18 @@ def depois(t):
     if t < 27.68:      # 29. «waiting for Peter.» — Pedro na borda do barco, a mão nos olhos, reconhece quem é
         p = lin(t, 26.24, 27.68)
         return quadro_em(P['p-mar'], c.mix(1.3, 1.45, p), c.mix(1000, 1080, p), 700 + 8 * math.sin(t * 1.6),
-                         [agua(500, 820, t, sem=3), lambda b: poe(b, B['b-pedro-barco'], 860, 1560, 0.82, 1.0 + 0.01 * math.sin(t * 5), rot=0.8 * math.sin(t * 1.6)), trilho(P['p-mar'], 925)], [])
-    if t < 28.60:      # 30. (na palavra «Peter») — ele pula na água
-        u = t - 27.68; p = lin(t, 27.68, 28.60); k = c.lim(u / 0.45)
-        x, y = c.mix(900, 1450, k), 930 - 300 * k + 230 * k * k
-        voo = [lambda b: poe(b, B['b-pedro-pula'], x, y, 0.6, rot=c.mix(8, -28, k))] if u < 0.45 else []
-        z, cy = c.mix(1.05, 1.12, p), 700
-        q = quadro_em(P['p-mar'], z, 1250, cy, [agua(500, 820, t, sem=3), gaivotas(t, sobe=u * 3)] + voo + [trilho(P['p-mar'], 925)], [])
-        x0, y0, s = c.cam(P['p-mar'], z, 1250, cy)[1]
-        return respingo(q, (1450 - x0) * s, (860 - y0) * s, u - 0.45, escala=s)
+                         [agua(500, 820, t, sem=3), lambda b: poe(b, seq(t, [(0, B['b-pedro-barco']), (27.15, B['b-pedro-reconhece'])]), 860, 1560, 0.82), trilho(P['p-mar'], 925)], [])
+    if t < 28.60:      # 30. «Peter.» — ele pula: agacha na borda, toma impulso, voa, mergulha (quatro desenhos), e a água sobe
+        u = t - 27.68; z = c.mix(1.05, 1.12, lin(t, 27.68, 28.60))
+        POSES = [(0.0, 'b-pedro-agacha', 900, 925), (0.12, 'b-pedro-impulso', 1010, 880), (0.24, 'b-pedro-pula', 1230, 760), (0.36, 'b-pedro-mergulho', 1450, 990)]
+        pd = [(B[nm], x, pe, 0.5) for ti, nm, x, pe in POSES if ti <= u][-1:] if u < 0.48 else []
+        q = tela(P['p-mar'], z, 1250, 700, [agua(500, 820, t, sem=3), gaivotas(t, sobe=u * 3)] + pd, frente=925)
+        x0, y0, ss = c.cam(P['p-mar'], z, 1250, 700)[1]
+        return respingo(q, (1500 - x0) * ss, (900 - y0) * ss, u - 0.48, escala=ss)
     if t < 29.50:      # 31. (pausa) — Jesus no fogo, esperando
         p = lin(t, 28.60, 29.50)
         return quadro_em(P['p-praia'], c.mix(2.0, 2.15, p), c.mix(760, 800, p), 900,
-                         [agua(560, 900, t), lambda b: poe(b, B['b-jesus-praia'], 840, 1130, 0.22, 1.0 + 0.008 * math.sin(t * 4), rot=0.6 * math.sin(t * 1.7))],
+                         [agua(560, 900, t), lambda b: poe(b, seq(t, [(0, B['b-jesus-praia']), (28.85, B['b-jesus-chama'])]), 840, 1130, 0.22)],
                          [luz_fogo(574, 1060, 260, t), fumaca(574, 1040, t, 0.7, 6)])
     if t < 30.30:      # 32. «Why would Jesus» — a pergunta no rosto de Pedro, agora na luz da manhã
         p = lin(t, 29.50, 30.30)
@@ -404,7 +410,7 @@ def prova(ns, caminho, col=6):
 
 if __name__ == '__main__':
     if 'prova' in sys.argv:
-        ts = [12.5, 13.4, 14.2, 15.1, 16.2, 17.3, 18.0, 18.8, 19.4, 20.2, 20.8, 21.4, 22.2, 23.4, 24.5, 25.6, 27.0, 27.9, 28.3, 29.0, 29.9, 30.5, 31.1, 31.9, 33.5, 36.8]
+        ts = [13.2, 13.4, 13.6, 22.2, 23.4, 26.5, 27.3, 27.72, 27.84, 27.96, 28.08, 28.2, 28.3, 28.45, 28.7, 29.2, 33.0, 34.5]
         if 'inicio' in sys.argv: ts = [0.3, 0.8, 1.2, 1.7, 2.3, 2.6, 2.9, 3.4, 3.9, 4.3, 5.1, 5.4, 5.9, 6.5, 6.8, 7.5, 8.0, 8.5, 9.0, 9.5, 10.1, 10.6, 11.0, 11.6, 11.85, 12.2]
         prova([round(x * c.FPS) for x in ts], D / f'prova-{VER}.jpg'); sys.exit()
     mudo = D / f'mudo-{VER}.mp4'
@@ -418,7 +424,7 @@ if __name__ == '__main__':
     leg.write_text(leg.read_text().replace('nome,Anton,70,', 'nome,Anton,96,')      # nomes maiores que o 0,6× do motor
                    + ''.join(f"Dialogue: 2,{ts_(a)},{ts_(b)},nome,,0,0,0,,{txt}\n" for a, b, txt in ROTULOS if a < FIM))
     som = D / 'som.wav'
-    if 'remontar' in sys.argv: c.montar(mudo, leg, som, OUT / f'grl-pedro-abertura-v5{VER}-inteira.mp4', FIM); sys.exit()
+    if 'remontar' in sys.argv: c.montar(mudo, leg, som, OUT / f'grl-pedro-abertura-v6{VER}.mp4', FIM); sys.exit()
     c._ff('-t', str(FIM), '-i', str(AM / 'som/mix-v1.wav'), '-af', f'afade=t=out:st={FIM - 0.45}:d=0.45', str(som))
-    saida = OUT / f'grl-pedro-abertura-v5{VER}-inteira.mp4'
+    saida = OUT / f'grl-pedro-abertura-v6{VER}.mp4'
     c.montar(mudo, leg, som, saida, FIM); print('ok', saida)
