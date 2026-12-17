@@ -24,3 +24,13 @@ Achados:
   perspectiva da pintura.
 - O recorte deixa contorno claro no cabelo dos closes: `grace/ferramentas/limpar-borda.py`.
 - EB Garamond do pacote não tem grego: ἀνθρακιά usa Liberation Serif (OFL).
+- O crítico de fora leu as linhas de velocidade e o quadro em negativo do impacto de anime como «desenho animado» num tema
+  sério: neste canal os planos usam `impacto: "cinema"` (motor: tranco, empurrão de zoom e clarão de 2 quadros). Na v2 ele
+  respondeu «nada infantil». Nome de cada pessoa na tela (`Nome` em pecas.tsx) resolveu «quem é quem» para quem chega agora.
+- O gerador desenha um aro cinza em volta do cabelo (figurinha): `grace/ferramentas/tirar-aro.py` tira por cor perto da borda.
+- Camada HTML de fundo atrás de um close: dimensione para cobrir o quadro com a câmera em z > 0 (2600 de largura a d = 14
+  deixava faixa escura no topo); 3400 × 1950 cobre.
+- Legenda depois de pausa acendia 0,3–0,5 s antes da voz (o reconhecimento põe a pausa dentro da palavra):
+  `grace/ferramentas/legenda-no-som.py` move o começo para onde a voz soa.
+- Render: notebook a 92 °C por 20 min (outras sessões) → nuvem. 1 máquina (rodar-na-nuvem + 8 faixas) = 19 min, US$ 0,44;
+  `render-nuvem-faixas.sh --maquinas 2` = 21–23 min, US$ 1,01 (subida e envio de 1,2 GB dominam numa amostra curta).
