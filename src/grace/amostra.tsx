@@ -7,7 +7,7 @@ import React from "react";
 import type { Key, Layer, Shot } from "../ponzi/motor";
 import { BGP, F, K, P } from "./kit";
 import { asp, H, Pg, Wp, pt } from "./camadas";
-import { Brasas, Busto, Etiqueta, Foto, LuzFogo, Pagina, Palavra, lin } from "./pecas";
+import { Brasas, Busto, Etiqueta, Foto, LuzFogo, Nome, Pagina, Palavra, lin } from "./pecas";
 
 export const OFF = 0.5;                 // entrada antes da voz
 const o = (t: number) => t + OFF;       // tempo da voz (palavras.json) → tempo do filme
@@ -43,7 +43,8 @@ const shotA: Shot = { a: 0, b: H_EAR, hits: [H_SWORD], atmos: { poeira: 14, seed
   layers: [...BGP("prof/cen-jardim", DS_J),
     jA.L, sA.L,
     H((w, h) => <LuzFogo w={w} h={h} forca={0.5} />, sA.x - 120, sA.y - 420, 20.0, 900, 700),
-    pA.L],
+    pA.L,
+    H((w, h) => <Nome w={w} h={h} de={0.55} ate={2.5} nome="SIMON PETER" sub="a fisherman, one of the twelve" />, rostoPA[0] + 450, rostoPA[1] - 70, 9.3, 560, 150)],
   cam: [K(0, [rostoPA[0] + 40, rostoPA[1] + 120], 2.2, -2.5), K(H_SWORD - 0.05, [espadaA[0], espadaA[1] + 130], 3.4, 0, "o"),
     K(1.35, [espadaA[0] + 30, espadaA[1] + 140], 3.55, 0.5, "l"),
     K(2.0, [jesusA[0] - 120, jesusA[1] + 60], 3.2, 0, "io"), K(2.75, [jesusA[0] - 100, jesusA[1] + 55], 3.4, 0, "l"),
@@ -57,13 +58,14 @@ const mB = pe("malco-orelha", 1060, 820, 9.51, 600, { flip: true, life: 0.5 });
 const rostoM = em("malco-orelha", mB, 0.81, 0.15, true);
 const LUA = Wp(926, 54, 40);
 const shotB: Shot = { a: H_EAR, b: H_SWORE, fade: 0, hits: [H_EAR],
-  focus: (t) => (t < 4.0 ? 9.51 : 9.51 + 30 * lin(t, 4.0, 5.0)),
+  focus: (t) => (t < 4.35 ? 9.51 : 9.51 + 30 * lin(t, 4.35, 5.0)),
   layers: [...BGP("prof/cen-jardim", DS_J), sA.L,
     H((w, h) => <LuzFogo w={w} h={h} forca={0.45} />, sA.x - 120, sA.y - 420, 20.0, 900, 700),
-    mB.L],
+    mB.L,
+    H((w, h) => <Nome w={w} h={h} de={H_EAR + 0.2} ate={4.35} nome="MALCHUS" sub="servant of the high priest" lado="d" />, rostoM[0] - 330, rostoM[1] - 20, 9.3, 520, 150)],
   cam: [K(H_EAR, [rostoM[0] + 40, rostoM[1] + 110], 4.7, 1.5), K(H_EAR + 0.4, [rostoM[0] + 30, rostoM[1] + 95], 5.05, 0, "o"),
-    K(3.95, [rostoM[0] + 25, rostoM[1] + 90], 5.15, 0, "l"),
-    K(H_SWORE + 0.03, [LUA[0] * 0.75, LUA[1] * 0.8], 1.2, -1, "i")] };
+    K(4.3, [rostoM[0] + 22, rostoM[1] + 88], 5.2, 0, "l"),
+    K(H_SWORE + 0.03, [LUA[0] * 0.75, LUA[1] * 0.8], 1.2, -1.5, "i")] };
 
 // =====================================================================================================================
 // C · pátio do sumo sacerdote (5,16 → 11,72): Pedro jura (impacto em «swore»); a câmera cruza a fogueira até a moça que
@@ -85,7 +87,8 @@ const fogoP = (d: number, forca = 1): Layer[] => [
   H((w, h) => <Brasas w={w} h={h} n={22} seed={3} forca={forca} />, FOGO_P[0], FOGO_P[1] - 260, d - 0.2, 380, 520)];
 const shotC: Shot = { a: H_SWORE, b: H_LOOK, fade: 0, hits: [H_SWORE, H_CROW],
   focus: (t) => (t < 7.7 ? 10.97 : t < 9.6 ? 10.97 + 21.9 * lin(t, 7.7, 9.2) : 32.85 - 8.85 * lin(t, 9.9, 10.9)),
-  layers: [...BGP("prof/cen-patio", DS_P), sC.L, gC.L, jC.L, ...fogoP(10.9), pC.L, mC.L],
+  layers: [...BGP("prof/cen-patio", DS_P), sC.L, gC.L, jC.L, ...fogoP(10.9), pC.L, mC.L,
+    H((w, h) => <Nome w={w} h={h} de={o(5.4)} ate={o(7.3)} nome="A SERVANT GIRL" sub="“Art not thou also one of this man's disciples?”" />, rostoMC[0] - 40, rostoMC[1] - 170, 10.8, 560, 150)],
   cam: [K(H_SWORE, [rostoPC[0] + 70, rostoPC[1] + 150], 4.3, -1.5), K(H_SWORE + 0.35, [rostoPC[0] + 60, rostoPC[1] + 120], 4.8, 0, "o"),
     K(o(5.2), [rostoPC[0] + 75, rostoPC[1] + 118], 4.95, 0, "l"),
     K(o(6.1), [(rostoMC[0] + dedoMC[0]) / 2 + 30, rostoMC[1] + 120], 4.55, 0, "io"), K(o(6.95), [(rostoMC[0] + dedoMC[0]) / 2 + 35, rostoMC[1] + 115], 4.7, 0, "l"),
@@ -97,9 +100,9 @@ const shotC: Shot = { a: H_SWORE, b: H_LOOK, fade: 0, hits: [H_SWORE, H_CROW],
 // =====================================================================================================================
 const shotE: Shot = { a: H_LOOK, b: o(13.4), fade: 0, hits: [H_LOOK], focus: 10,
   layers: [
-    H((w, h) => <Foto src="prof/cen-patio-p0.png" w={w} h={h} ww={w * 2.6} hh={h * 2.6} x={-w * 2.05} y={-h * 0.55} filtro="blur(16px) brightness(.5)" />, 0, 0, 14, 2600, 1460),
+    H((w, h) => <Foto src="prof/cen-patio-p0.png" w={w} h={h} ww={w * 2.6} hh={h * 2.6} x={-w * 2.05} y={-h * 0.55} filtro="blur(16px) brightness(.5)" />, 0, 0, 14, 3400, 1950),
     H((w, h) => <LuzFogo w={w} h={h} forca={0.35} />, 520, 200, 12, 1200, 1000),
-    H((w, h) => <Busto src="jesus-close" w={w} h={h} />, 110, 170, 10, 1460 * (996 / 1494), 1460)],
+    H((w, h) => <Busto src="jesus-close" w={w} h={h} />, 110, 170, 10, 1460 * (996 / 1494), 1460, { mv: (t) => ({ s: 1 + 0.004 * Math.sin(t * 1.4) }) })],
   cam: [K(H_LOOK, [110, -60], 0.35), K(H_LOOK + 0.3, [110, -70], 0.55, 0, "o"), K(o(13.4), [112, -80], 1.0, 0, "l")] };
 
 // =====================================================================================================================
@@ -125,9 +128,9 @@ const shotF: Shot = { a: o(13.4), b: o(17.9), fade: 0, focus: 10.97,
 const PAG_H = 940, PAG_W = PAG_H * (552 / 560);
 const shotG: Shot = { a: o(17.9), b: o(20.45), fade: 0, focus: 10,
   layers: [
-    H((w, h) => <Foto src="prof/cen-patio-p3.png" w={w} h={h} ww={w * 1.7} hh={h * 1.7} x={-w * 0.45} y={-h * 0.62} filtro="blur(14px) brightness(.45)" />, 0, 0, 14, 2600, 1460),
+    H((w, h) => <Foto src="prof/cen-patio-p3.png" w={w} h={h} ww={w * 1.7} hh={h * 1.7} x={-w * 0.45} y={-h * 0.62} filtro="blur(14px) brightness(.45)" />, 0, 0, 14, 3400, 1950),
     H((w, h) => <LuzFogo w={w} h={h} forca={0.5} />, -300, 420, 12, 1500, 900),
-    H((w, h) => <Pagina w={w} h={h} acende={o(18.58)} />, -380, -10, 10, PAG_W, PAG_H, { mv: (t) => ({ rot: -2.2 + 0.6 * lin(t, o(17.9), o(20.45)) }) }),
+    H((w, h) => <Pagina w={w} h={h} acende={o(18.15)} />, -380, -10, 10, PAG_W, PAG_H, { mv: (t) => ({ rot: -1.0 + 0.5 * lin(t, o(17.9), o(20.45)) }) }),
     H((w, h) => <Etiqueta w={w} h={h} from={o(19.0)} linhas={["ἀνθρακιά", "John 18:18 · the courtyard", "John 21:9 · the beach"]}
       nota={"Codex Sinaiticus, 4th century\nthis page: John 21:9"} notaDe={o(18.3)} />, 500, -40, 10, 760, 480),
     H((w, h) => <Brasas w={w} h={h} n={16} seed={8} forca={0.8} />, -200, 300, 8.5, 1400, 700)],
@@ -164,13 +167,15 @@ const shotH2: Shot = { a: o(21.95), b: o(27.9), fade: 0, atmos: { poeira: 16, se
 // =====================================================================================================================
 const shotI: Shot = { a: o(27.9), b: T_TIT, fade: 0.45, focus: 10,
   layers: [
-    H((w, h) => <Foto src="prof/cen-patio-p0.png" w={w} h={h} ww={w * 2.2} hh={h * 2.2} x={-w * 0.2} y={-h * 0.5} filtro="blur(18px) brightness(.38)" />, 0, 0, 14, 2600, 1460),
+    H((w, h) => <Foto src="prof/cen-patio-p0.png" w={w} h={h} ww={w * 2.2} hh={h * 2.2} x={-w * 0.2} y={-h * 0.5} filtro="blur(18px) brightness(.38)" />, 0, 0, 14, 3400, 1950),
     H((w, h) => <LuzFogo w={w} h={h} forca={0.5} />, -760, 380, 12, 1400, 1100),
-    H((w, h) => <Busto src="pedro-close" w={w} h={h} />, -90, 190, 10, 1480 * (1024 / 1515), 1480),
+    H((w, h) => <Busto src="pedro-close" w={w} h={h} />, -90, 190, 10, 1480 * (1024 / 1515), 1480, { mv: (t) => ({ s: 1 + 0.005 * Math.sin(t * 1.6), dy: 2 * Math.sin(t * 1.6) }) }),
+    H((w, h) => <LuzFogo w={w} h={h} forca={0.32} />, -330, -60, 9.9, 700, 900),
     H((w, h) => <Brasas w={w} h={h} n={18} seed={17} forca={0.9} />, -520, 200, 7.5, 900, 900)],
   cam: [K(o(27.9), [-90, -70], 0.2), K(T_TIT, [-95, -110], 1.25, 0, "l")] };
 
-export const SHOTS: Shot[] = [shotA, shotB, shotC, shotE, shotF, shotG, shotH1, shotH2, shotI];
+// impacto de cinema (sem linhas de anime nem negativo): o crítico de fora leu as linhas como desenho animado (17/12)
+export const SHOTS: Shot[] = [shotA, shotB, shotC, shotE, shotF, shotG, shotH1, shotH2, shotI].map((S) => ({ ...S, impacto: "cinema" as const }));
 // as três fumaças que cobrem as trocas (em tela): close→pátio, brasa→página, brasa do pátio→brasa da praia
 export const FUMACAS = [{ t0: o(13.05), pico: o(13.4), t1: o(13.95) }, { t0: o(17.5), pico: o(17.9), t1: o(18.35) }, { t0: o(21.35), pico: o(21.95), t1: o(22.6) }];
 export { asp };

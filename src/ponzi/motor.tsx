@@ -28,6 +28,7 @@ export type Layer = {
 export type Atmos = { poeira?: number; raios?: { x: number; ang: number; cor?: string; forca?: number }; seed?: number };
 export type Shot = { a: number; b: number; cam: Key[]; focus: number | ((t: number) => number); layers: Layer[]; tone?: string; fade?: number;
   hits?: number[]; atmos?: Atmos;
+  impacto?: "anime" | "cinema"; // cinema (Grace longo, 17/12): sem linhas de velocidade nem quadro em negativo; clarão curto
   clock?: (t: number) => number }; // clock: relógio das camadas (o plano do laço congela no quadro 0)
 
 const ease = (p: number, k?: string) =>
@@ -146,7 +147,8 @@ export const ShotView: React.FC<{ S: Shot; t: number }> = ({ S, t }) => {
   const focus = typeof S.focus === "number" ? S.focus : S.focus(t);
   const lt = S.clock ? S.clock(t) : t;
   const { k, f } = impacto(S.hits, t);
-  const flash = f < 2 / FPS ? " grayscale(1) contrast(1000%) invert(1)" : "";
+  const cine = S.impacto === "cinema";
+  const flash = f < 2 / FPS ? (cine ? (f < 1 / FPS ? " brightness(1.9) contrast(1.15)" : " brightness(1.35)") : " grayscale(1) contrast(1000%) invert(1)") : "";
   const sx = ruido(t, 1) * 22 * k, sy = ruido(t, 7) * 22 * k;
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
@@ -155,7 +157,7 @@ export const ShotView: React.FC<{ S: Shot; t: number }> = ({ S, t }) => {
         {ordered.map((L, i) => <LayerView key={i} L={L} t={lt} cam={cam} focus={focus} seed={i} />)}
       </AbsoluteFill>
       {S.atmos?.raios ? <Raios R={S.atmos.raios} t={t} /> : null}
-      {k > 0.05 && f < 0.4 ? <Linhas k={k} seed={Math.round((t - f) * 30)} /> : null}
+      {!cine && k > 0.05 && f < 0.4 ? <Linhas k={k} seed={Math.round((t - f) * 30)} /> : null}
     </AbsoluteFill>
   );
 };

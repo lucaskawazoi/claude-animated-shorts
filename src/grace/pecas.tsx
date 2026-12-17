@@ -151,6 +151,19 @@ export const Etiqueta: React.FC<{ w: number; h: number; from: number; linhas: st
   );
 };
 
+// nome de quem entra (o espectador novo precisa saber quem é cada um): versalete serifado com um fio, entra e sai suave
+export const Nome: React.FC<{ w: number; h: number; de: number; ate: number; nome: string; sub?: string; lado?: "e" | "d" }> = ({ w, h, de, ate, nome, sub, lado = "e" }) => {
+  const t = useNow(), p = outC((t - de) / 0.3) * (1 - lin(t, ate - 0.25, ate));
+  if (t < de || t > ate) return null;
+  return (
+    <div style={{ width: w, height: h, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: lado === "e" ? "flex-start" : "flex-end", opacity: p }}>
+      <div style={{ width: 70 * p, height: 3, background: "rgba(255,200,120,.85)", marginBottom: 8 }} />
+      <div style={{ fontFamily: "Garamond", fontWeight: 700, fontSize: 44, letterSpacing: 6, color: "#f6ead4", textShadow: "0 2px 10px #000, 0 0 3px #000", whiteSpace: "nowrap" }}>{nome}</div>
+      {sub ? <div style={{ fontFamily: "Garamond", fontStyle: "italic", fontSize: 30, color: "#d8c9ae", textShadow: "0 2px 8px #000", whiteSpace: "nowrap" }}>{sub}</div> : null}
+    </div>
+  );
+};
+
 // título: as duas fogueiras lado a lado e «THE TWO FIRES»
 export const Titulo: React.FC<{ a: number }> = ({ a }) => {
   const t = useNow(), p = outC((t - a - 0.35) / 1.2), sai = lin(t, a + 4.3, a + 4.65);
