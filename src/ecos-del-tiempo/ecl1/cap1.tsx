@@ -156,6 +156,79 @@ const graos = (px: number, py: number, d: number, s: number): Fx => ({ d: d - 0.
   </React.Fragment>
 ) });
 
+// ---------- conserto 1 (17/12): vida do MUNDO nas fotos claras, a câmera não muda ----------
+// suave 0 → 1; nublado = 1 entre a+s e b (nuvem na frente do sol), 0 fora; sobe em [a, a+s], desce em [b, b+s]
+const sst = (x: number) => { const u = clamp(x); return u * u * (3 - 2 * u); };
+const nublado = (t: number, a: number, b: number, s: number) => sst((t - a) / s) * (1 - sst((t - b) / s));
+// sombra de nuvem que atravessa a cena: manchas escuras largas andando a v px/s (px da foto; centro x0 em t0), só nas fatias
+// `fat` e recortada pelo alfa de cada uma (o céu, fatia 0, não recebe sombra); cada fatia projeta a mancha na própria profundidade
+const sombra = (nome: string, fat: number[], x0: number, y0: number, t0: number, v: number, lw: number, lh: number, o: number): Fx[] =>
+  fat.map((i) => ({ d: DS[nome][i] - 0.0005, r: (t, c) => {
+    const d = DS[nome][i], q = proj(c, 768, 512, d), bw = 2100 * q.k, bh = 1400 * q.k, bl = q.x - bw / 2, bt = q.y - bh / 2;
+    const url = `url(${staticFile(`${D}prof/${nome}-p${i}.png`)})`;
+    const blobs: [number, number, number, number][] = [[0, 0, 1, 1], [-0.42, 0.12, 0.6, 0.7], [0.38, -0.1, 0.55, 0.6]];
+    return (
+      <div style={{ position: "absolute", left: bl, top: bt, width: bw, height: bh, WebkitMaskImage: url, maskImage: url, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}>
+        {blobs.map(([dx, dy, sw, sh], j) => {
+          const p = proj(c, x0 + v * (t - t0) + dx * lw, y0 + dy * lh, d), w = lw * sw * PXF * p.k, h = lh * sh * PXF * p.k;
+          return <div key={j} style={{ position: "absolute", left: p.x - bl - w / 2, top: p.y - bt - h / 2, width: w, height: h, opacity: o,
+            background: "radial-gradient(ellipse 50% 50% at 50% 50%, rgba(14,18,30,.9) 40%, rgba(14,18,30,0) 100%)" }} />;
+        })}
+      </div>
+    );
+  } }));
+// bruma com textura: faixa rente ao chão cujo ruído corre com o vento (v px/s da foto); a faixa fica, a textura anda
+const bruma = (id: string, py: number, d: number, alto: number, t0: number, v: number, o: number, seed: number, cor = "222,224,228", fx = 0.0026, fy = 0.0085): Fx => ({ d, r: (t, c) => {
+  const p = proj(c, 768, py, d), sc = PXF * p.k, h = alto * sc, larg = W + 3000, x = p.x - 960 - 1500 + v * (t - t0) * sc;
+  const [r, g, b] = cor.split(",").map((n) => Number(n) / 255);
+  const m = "linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 38%, #000 62%, rgba(0,0,0,0) 100%)";
+  return (
+    <div style={{ position: "absolute", left: 0, top: p.y - h / 2, width: W, height: h, overflow: "hidden", opacity: o, WebkitMaskImage: m, maskImage: m }}>
+      <svg width={larg} height={h} style={{ position: "absolute", left: x, top: 0 }}>
+        <filter id={id} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency={`${fx} ${fy}`} numOctaves={3} seed={seed} />
+          <feColorMatrix type="matrix" values={`0 0 0 0 ${r.toFixed(3)}  0 0 0 0 ${g.toFixed(3)}  0 0 0 0 ${b.toFixed(3)}  2.6 0 0 0 -1.05`} />
+        </filter>
+        <rect width={larg} height={h} filter={`url(#${id})`} />
+      </svg>
+    </div>
+  );
+} });
+// pássaros ao longe: silhueta em V que bate as asas (hz) e plana de vez em quando; bando parte de (x0, y0) a (vx, vy) px/s
+const passaros = (n: number, x0: number, y0: number, t0: number, d: number, vx: number, vy: number, tam: number, s: number, hz = 3.2, cor = "30,28,28", o = 0.85): Fx => ({ d, r: (t, c) => (
+  <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0, opacity: o }}>
+    {Array.from({ length: n }, (_, i) => {
+      const u = t - t0, bx = x0 + (r01(i, s) - 0.5) * 260 + vx * u * (0.88 + 0.24 * r01(i, s + 1)), by = y0 + (r01(i, s + 2) - 0.5) * 110 + vy * u + 10 * Math.sin(u * 1.4 + i * 2);
+      const p = proj(c, bx, by, d), L = tam * (0.75 + 0.5 * r01(i, s + 3)) * PXF * p.k;
+      const plana = 0.35 + 0.65 * sst(Math.abs(Math.sin(u * 0.8 + i * 1.7)) * 1.6), a = Math.sin(2 * Math.PI * hz * (0.9 + 0.2 * r01(i, s + 4)) * u + i * 2.1) * plana;
+      const wy = L * 0.5 * a;
+      return <path key={i} d={`M ${p.x - L} ${p.y + wy} Q ${p.x - L * 0.45} ${p.y - L * 0.22 + wy * 0.35} ${p.x} ${p.y} Q ${p.x + L * 0.45} ${p.y - L * 0.22 + wy * 0.35} ${p.x + L} ${p.y + wy}`}
+        fill="none" stroke={`rgb(${cor})`} strokeWidth={Math.max(1.2, L * 0.2)} strokeLinecap="round" strokeLinejoin="round" />;
+    })}
+  </svg>
+) });
+// luz que muda com o sol (nuvem lá fora): região (px da foto) na fatia d; s(t) > 0 = mais sol (clareia em screen), < 0 = nuvem (escurece)
+const mancha = (x0: number, y0: number, x1: number, y1: number, d: number, s: (t: number) => number, ganho: number, cor = "255,230,186", rot = 0): Fx => ({ d, r: (t, c) => {
+  const a = proj(c, x0, y0, d), b = proj(c, x1, y1, d), v = s(t) * ganho, w = b.x - a.x, h = b.y - a.y;
+  if (Math.abs(v) < 0.004) return null;
+  const tinta = v > 0 ? cor : "16,20,30";
+  return <div style={{ position: "absolute", left: a.x, top: a.y, width: w, height: h, transform: rot ? `rotate(${rot}deg)` : undefined, filter: `blur(${Math.min(w, h) * 0.12}px)`,
+    mixBlendMode: v > 0 ? "screen" : "normal", opacity: clamp(Math.abs(v)), background: `radial-gradient(ellipse 50% 50% at 50% 50%, rgba(${tinta},1) 35%, rgba(${tinta},0) 100%)` }} />;
+} });
+// reboco que se solta da rachadura: grãos que caem com gravidade dos pontos da rachadura até o chão (yChao), uns ciclos sim, outros não
+const reboco = (pts: [number, number][], yChao: number, d: number, n: number, s: number): Fx => ({ d, r: (t, c) => (
+  <React.Fragment>
+    {Array.from({ length: n }, (_, i) => {
+      const per = 1.1 + r01(i, s) * 1.3, ciclo = Math.floor((t + r01(i, s + 1) * per) / per), f = (((t + r01(i, s + 1) * per) / per) % 1 + 1) % 1;
+      if (r01(i * 7 + ciclo, s + 5) < 0.35) return null;
+      const [px, py] = pts[i % pts.length], tau = f * per, x = px + (r01(i, s + 2) - 0.5) * 30 + tau * 14, y = py + 0.5 * 1700 * tau * tau;
+      if (y > yChao) return null;
+      const p = proj(c, x, y, d), R = (1.5 + 2.2 * r01(i, s + 3)) * p.k;
+      return <div key={i} style={{ position: "absolute", left: p.x - R, top: p.y - R, width: 2 * R, height: 2 * R, borderRadius: "40%", background: "rgba(226,208,178,.95)" }} />;
+    })}
+  </React.Fragment>
+) });
+
 // ---------- a foto fatiada com a câmera e o ambiente ----------
 // plano: d fixo = todas as fatias andam juntas (sem paralaxe), para plano curto em que a pessoa da frente se desdobraria
 type FotoP = { nome: string; cam: Key[]; fx?: Fx[]; luzCena?: (t: number) => number; tom?: string; plano?: number };
@@ -324,8 +397,14 @@ P.push({ id: "5", a: 13.4, b: 17.0, fundo: () => <Clip src="cap1/k1-terremoto" a
 {
   const n = "c1-05-ovejas";
   F("7", 23.2, 25.6, { nome: n, cam: [kc(23.2, -14, 4, 0.25), kc(25.6, 14, -4, 0.4, "l")], tom: "saturate(0.88)",
+    // conserto 1: o vapor que matou o rebanho corre rente ao chão entre as ovelhas, a sombra de uma nuvem atravessa o campo,
+    // corvos cruzam ao longe e a fumaça do vulcão sobe (o vulcão está na fatia 1; o céu, fatia 0, não recebe sombra)
     fx: [nevoa(500, 470, ds(n, 1) - 0.5, 1400, 110, 22, 0.4, 4), nevoa(1250, 520, ds(n, 2) + 0.3, 1100, 90, 16, 0.3, 5),
-      nevoa(300, 640, ds(n, 2) - 0.3, 1000, 90, 26, 0.22, 6)] },
+      nevoa(300, 640, ds(n, 2) - 0.3, 1000, 90, 26, 0.22, 6),
+      bruma("bruma7a", 640, 8.5, 320, 23.2, 105, 0.6, 3), bruma("bruma7b", 480, 20, 170, 23.2, 80, 0.5, 8),
+      ...sombra(n, [1, 2, 3], 100, 700, 23.2, 520, 1100, 650, 0.88),
+      fumo(1020, 150, ds(n, 1) - 0.3, 260, 60, 0.3, 9, "176,174,172", 6),
+      passaros(5, 1300, 250, 23.2, 30, -150, -8, 13, 4)] },
     { tela: (t) => (t >= 24.14 ? <div style={{ position: "absolute", left: 1470 - 230, top: 400 - 120 }}><Stamp txt="600" from={24.14} rot={-8} w={460} h={240} /></div> : null) });
 }
 // 8 · 25,6–27,7 · «las estatuas se partieron»: o fim do mesmo clipe, mais perto da estátua caída (outro enquadramento)
@@ -357,8 +436,11 @@ P.push({ id: "11", a: 33.8, b: 36.5, fundo: () => <Clip src="cap1/k3-cecilio-tie
 // 13 · 45,2–48,7 · a cadeira vazia: empurrão MUITO lento; poeira girando no feixe de luz (dissolução curta: a casa ficou vazia)
 {
   const n = "c1-08-silla";
-  F("13", 45.2, 48.7, { nome: n, cam: [kc(44.9, -8, 0, 0), kc(48.9, 4, -6, 0.55, "l")],
-    fx: [poeira(260, 160, 760, 640, ds(n, 2) - 0.2, 46, 3), poeira(420, 260, 700, 560, ds(n, 1), 24, 8, "255,240,210", 0.6)] }, { fade: 0.45 });
+  // conserto 1: o sol do pátio abre, uma nuvem passa e a luz da casa vazia cai e volta (pátio, feixe e a sala inteira)
+  const sol = (t: number) => 0.6 * sst((t - 45.3) / 0.9) - 1.6 * nublado(t, 46.4, 47.6, 0.8);
+  F("13", 45.2, 48.7, { nome: n, cam: [kc(44.9, -8, 0, 0), kc(48.9, 4, -6, 0.55, "l")], luzCena: (t) => 1 + 0.1 * sol(t),
+    fx: [poeira(260, 160, 760, 640, ds(n, 2) - 0.2, 46, 3), poeira(420, 260, 700, 560, ds(n, 1), 24, 8, "255,240,210", 0.6),
+      mancha(0, 0, 430, 680, ds(n, 0) - 0.05, sol, 0.45), mancha(210, -120, 450, 720, ds(n, 1) - 0.05, sol, 0.35, "255,236,200", -41)] }, { fade: 0.45 });
 }
 // 14 · 48,7–52,0 · os pedreiros reconstroem (Kling, lento); segue por baixo da dissolução até 52,5
 P.push({ id: "14", a: 48.7, b: 52.0, fundo: () => <Clip src="cap1/k4-reconstruir" a={48.7} b={52.6} vel={0.79} /> });
@@ -367,14 +449,25 @@ P.push({ id: "14", a: 48.7, b: 52.0, fundo: () => <Clip src="cap1/k4-reconstruir
 {
   const n = "c1-09-andamios";
   F("15", 52.0, 57.0, { nome: n, cam: [kc(51.5, 0, 20, 0.25), kc(57.0, 4, -14, 0.55, "l")],
-    fx: [poeira(300, 540, 1500, 900, ds(n, 2), 40, 12, "240,226,200", 0.6), nevoa(900, 760, ds(n, 2) + 0.4, 1300, 120, 14, 0.18, 7, "232,220,196")] },
+    // conserto 1: a sombra de uma nuvem atravessa o fórum, pó sobe das pedras sendo trabalhadas, andorinhas cruzam o céu
+    fx: [poeira(300, 540, 1500, 900, ds(n, 2), 40, 12, "240,226,200", 0.6), nevoa(900, 760, ds(n, 2) + 0.4, 1300, 120, 14, 0.18, 7, "232,220,196"),
+      ...sombra(n, [1, 2, 3], -300, 600, 52.0, 460, 1300, 800, 0.8),
+      fumo(1150, 735, ds(n, 2) - 0.1, 110, 26, 0.34, 21, "216,204,182", 2.3), fumo(1430, 740, ds(n, 2) - 0.1, 100, 24, 0.3, 22, "216,204,182", 2.7),
+      fumo(200, 720, ds(n, 2) - 0.1, 90, 22, 0.28, 23, "216,204,182", 2.5),
+      passaros(4, 500, 170, 52.0, 30, 170, -6, 9, 7, 5.5, "40,38,40", 0.8)] },
     { fade: 1.0, tela: (t) => (t >= 54.01 ? <div style={{ position: "absolute", left: 960 - 470, top: 150 }}><Etiqueta txt="AÑO 79 · TODAVÍA EN OBRA" from={54.01} fs={56} rot={-3} /></div> : null) });
 }
 // 16 · 57,0–61,5 · Julia com as contas diante da parede rachada: lateral lenta para a rachadura; poeira na luz da porta
 {
   const n = "c1-10-julia-cuentas";
-  F("16", 57.0, 61.5, { nome: n, cam: [kc(57.0, -13, 0, 0.3), kc(61.5, 15, -4, 0.45, "l")],
-    fx: [poeira(0, 160, 300, 800, ds(n, 1), 26, 14, "255,244,220", 0.7)] });
+  // conserto 1: uma nuvem cobre o sol lá fora e a sala escurece, depois o sol volta mais forte (porta, mancha de luz no chão,
+  // a sala inteira); reboco se solta da rachadura. A Julia só recebe a luz, nunca é deformada
+  const sol = (t: number) => -nublado(t, 57.3, 58.9, 0.8) * (0.8 + 0.2 * Math.sin(t * 4.1)) + 0.55 * sst((t - 58.9) / 0.9) * (1 - sst((t - 60.4) / 0.9));
+  F("16", 57.0, 61.5, { nome: n, cam: [kc(57.0, -13, 0, 0.3), kc(61.5, 15, -4, 0.45, "l")], luzCena: (t) => 1 + 0.27 * sol(t),
+    fx: [poeira(0, 160, 300, 800, ds(n, 1), 26, 14, "255,244,220", 0.7),
+      mancha(0, 20, 150, 730, ds(n, 0) - 0.05, sol, 0.5), mancha(120, 700, 420, 1024, ds(n, 1) - 0.05, sol, 0.4),
+      mancha(-250, -100, 750, 1100, ds(n, 1) - 0.06, sol, 0.5),
+      reboco([[944, 96], [1064, 216], [1164, 296], [1264, 376], [1324, 496], [1384, 636], [1444, 736]], 900, ds(n, 2) - 0.002, 14, 31)] });
 }
 // 17 · 61,5–63,15 · «rentar»: Julia mostra o quarto; a câmera segue o braço dela para a janela e o quarto. Plano curto e SEM
 // paralaxe (d fixo): com paralaxe o homem da borda esquerda se desdobrava (dois narizes, quadro 63,13 s)
