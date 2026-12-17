@@ -205,7 +205,7 @@ const Extrato: React.FC = () => {
       <div style={{ position: "absolute", left: 150, top: 104, fontSize: 40, lineHeight: 1, color: "#56625b" }}>BENEFÍCIO</div>
       <div style={{ position: "absolute", left: 40, top: 150, fontSize: 96, lineHeight: 1, color: risca > 0 ? "#8a8480" : "#1c1a17" }}>R$ 1.621</div>
       {risca > 0 ? <div style={{ position: "absolute", left: 32, top: 192, width: 400 * risca, height: 11, background: "#c81e1e", borderRadius: 6, transform: "rotate(-5deg)" }} /> : null}
-      {novo > 0 ? <div style={{ position: "absolute", left: 30, top: 252, fontSize: 140, lineHeight: 1, color: "#0d6b34", transform: `scale(${novo})`, transformOrigin: "0 50%", whiteSpace: "nowrap" }}>→ R$ 1.743</div> : null}
+      {novo > 0 ? <div style={{ position: "absolute", left: 30, top: 258, fontSize: 124, lineHeight: 1, color: "#0d6b34", transform: `scale(${novo})`, transformOrigin: "0 50%", whiteSpace: "nowrap" }}>→ R$ 1.743</div> : null}
       <div style={{ position: "absolute", left: 30, right: 30, top: 428, height: 4, background: "#2a221a", opacity: 0.3 }} />
       {desc > 0 ? <div style={{ position: "absolute", left: 24, top: 452, padding: "10px 18px", borderRadius: 12, display: "flex", alignItems: "baseline", gap: 24, transform: `scale(${desc})`, transformOrigin: "0 50%",
         background: `rgba(255,214,40,${0.25 + 0.6 * brilho})`, whiteSpace: "nowrap" }}>
