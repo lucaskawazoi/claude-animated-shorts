@@ -4,6 +4,7 @@
 //   bordas (sem render): bun src/ecos-del-tiempo/ecl1/confere.ts
 //   render (mudo; o coordenador): scripts/rodar-no-notebook.sh <worktree> -- bash edt-render.sh ecl1 EdtEcl1Abertura 0-2266 out/ecl1/abertura.mp4
 //   versão ULTRA-REALISTA (real.tsx, clipes Kling): a mesma linha com EdtEcl1Real ... out/ecl1/real.mp4
+//   trecho 2 «AÑO 62 · EL PRIMER AVISO» (cap1.tsx, nível barato: 4 clipes + fotos animadas): EdtEcl1Cap1 0-2339 out/ecl1/cap1.mp4
 import "./medidas";
 import React from "react";
 import { AbsoluteFill, Composition, continueRender, delayRender, registerRoot, staticFile } from "remotion";
@@ -11,6 +12,7 @@ import { Caption, Film, FPS, setFrame } from "../../ponzi/motor";
 import { Evidencias } from "../evidencias";
 import { CARDS, SHOTS, Sobre } from "./filme";
 import { FilmeReal } from "./real";
+import { FIM_CAP1, FilmeCap1 } from "./cap1";
 import W from "./palavras.json";
 
 setFrame(1920, 1080, "edt/ecl1/");
@@ -40,5 +42,7 @@ registerRoot(() => (
     <Composition id="EdtEcl1Abertura" component={Filme} durationInFrames={Math.round(FIM * FPS)} fps={FPS} width={1920} height={1080} />
     {/* a mesma abertura no traço ultra-realista (clipes Kling em public/edt/ecl1/real/), escolhido pelo Lucas na Ilha ECH 17/12 */}
     <Composition id="EdtEcl1Real" component={FilmeReal} durationInFrames={Math.round(FIM * FPS)} fps={FPS} width={1920} height={1080} />
+    {/* trecho 2 (77,9 s + 1 s): fotos fatiadas e animadas + 4 clipes Kling (H/MONTADOR-cap1.md, entrega H/MONTAGEM-cap1.md) */}
+    <Composition id="EdtEcl1Cap1" component={FilmeCap1} durationInFrames={Math.round(FIM_CAP1 * FPS)} fps={FPS} width={1920} height={1080} />
   </>
 ));
