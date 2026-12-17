@@ -1,56 +1,52 @@
 import { t, fim, SEC, PALAVRAS } from "./min-base";
-// Capítulo 4 de «O mínimo de 2027» (Quem Paga?, em pé, filme em camadas, 17/12): SEC.p7.start (58,438) → «E repara:» (71,441),
-// linha 9 do plano: «E quem paga o aumento da doméstica? Não é o governo. É a patroa: quase dois mil e cem por mês. O que não
-// chega na doméstica, quase quinhentos reais, a lei manda pro INSS e pra um FGTS em nome dela, que ela só saca quando a lei deixa.»
-// A · a cozinha (A4 → T_AB): entra na pintura em z = 0, sem gente (o portal do capítulo 3 é a cozinha vazia). J entra pela
-//     esquerda em «quem»; em «aumento» ergue o holerite; em «doméstica?» um «?» vermelho pula sobre ela. «Não é o governo»: a
-//     câmera vira para a porta (à direita), a placa «GOVERNO» desce pendurada e o carimbo preto «NÃO» bate nela; K, a patroa,
-//     entra pela porta com a calculadora. «patroa:» (impacto): soco em K, crachá «PATROA», J aponta para ela. «quase dois mil e
-//     cem por mês»: o papel da conta dela («SALÁRIO 1.743 · + 20% (INSS, SEGURO, FGTS) = R$ 2.091,60 POR MÊS», à mão «conta
-//     nossa · regra de 2026»); a caneta vermelha circula o total.
-// B · a cozinha, mesma câmera (T_AB → T_BC): K entrega o envelope (k-paga); a pilha «R$ 1.612» sai dele e vai às mãos de J;
-//     «quase quinhentos»: as outras duas pilhas pulam do envelope, «INSS ≈ R$ 284» e «FGTS DELA ≈ R$ 195»; «a lei manda»: a
-//     fresta se abre no chão entre as duas, e em «INSS» a pilha do INSS escorrega por ela; «e pra um FGTS»: o cofrinho de J
-//     (com o crachá «DOMÉSTICA») aparece nas mãos dela, a pilha do FGTS entra nele e o cadeado fecha; a etiqueta diz «FGTS DELA
-//     ≈ R$ 195 · SAQUE SÓ NOS CASOS DA LEI»; «que ela só»: J sacode o cofrinho e o cadeado não abre. A câmera desce e cai na
-//     fresta (chicote vertical com borrão).
-// C · o cofre (T_BC → FIM4), o mais escuro: a câmera chega de cima, a pilha do INSS (e só ela) cai lá dentro e bate no chão;
-//     na parede do fundo, à esquerda da coluna de dinheiro, a portinhola de ferro gradeada levanta a grade e mostra o vidro do
-//     guichê (cen-reparticao-guiche em z = 0, ninguém dentro): mergulhoJanela, cheia em FIM4 = 1º quadro do capítulo 5.
-// O FGTS NÃO vai para o cofre: fica no cofrinho trancado nas mãos de J (conta em nome dela, que ela não mexe).
-// Impacto: «patroa:» (o único do capítulo no plano).
+// Capítulo 4 de «O mínimo de 2027» (Quem Paga?, em pé, filme em camadas, 17/12; p7 regravado ≈ 15h depois do comentário do
+// Lucas na Ilha): SEC.p7.start (58,438) → «E» de «E cada real…» (77,139), linhas 9a–9e do plano.
+// A · a cozinha (A4 → T_AB): entra na pintura em z = 0, sem gente. J, D e G sobem de baixo e olham para a câmera; em
+//     «aumento?» um «?» grande pula sobre as três; em «minha leitura» A entra pela direita com a caneta vermelha e acende
+//     «OPINIÃO DO CANAL» (impacto em «leitura»). «O mínimo…»: desce a placa «PRECISA-SE · R$ 1.500 (exemplo)» com a
+//     etiqueta «LEI»; em «proíbe» (impacto) o carimbo «PROIBIDO ABAIXO DE R$ 1.743». O papel some e a câmera mergulha na
+//     placa: lá dentro, a rua.
+// B · a rua (T_AB → T_BC): L com o currículo diante da porta da loja com «VAGA»; «TESE DO CANAL»; em «perder» (impacto)
+//     a porta fecha, a plaquinha vira «FECHADO» e L baixa os ombros (l-fora). Chicote com borrão para a direita.
+// C · a cozinha (T_BC → FIM4): K com a calculadora e o papel da conta (SALÁRIO 1.743 + 20% = R$ 2.091,60 / MÊS, conta
+//     nossa · regra de 2026); em «pequeno empresário» entra B com o crachá «PEQUENO EMPRESÁRIO»; o total acende em «mais
+//     cara» e a caneta o circula em «cem». 9e, plano aberto: «TESE DO CANAL»; em «diarista» o crachá de J vira «DIARISTA ·
+//     SEM CARTEIRA»; em «vaga» a placa «VAGA» do B vira «FECHADO»; em «preço» (impacto) a etiqueta «R$ ↑» pula na mesa. A
+//     janela da cozinha passa a mostrar o guichê do INSS e a câmera mergulha nela: cheia em FIM4 = 1º quadro do capítulo 5
+//     (cen-reparticao-guiche em z = 0, ninguém dentro).
+// Impactos: «leitura», «proíbe», «perder», «preço».
 import React from "react";
 import { Img, staticFile } from "remotion";
 import { FRAME, camAt } from "./motor";
 import type { Key, Layer, Mv, Shot } from "./motor";
 import { F, K, clamp, outC, mergulhoJanela } from "./kit";
-import { cena, fatias, nitido, Wc, useNow, lin, DIM, asp, janelaL, SIGN } from "./camadas";
+import { cena, fatias, nitido, Wc, useNow, lin, DIM, asp, janelaL, figP, figura, SIGN } from "./camadas";
 import type { Cena, V2 } from "./camadas";
-import { BALOO, pw, mira, ponto, mvW, Hz } from "./pix-pecas";
+import { BALOO, pw, mira, ponto, mvW, Hz, Hw } from "./pix-pecas";
 import BORDAS from "./bordas.json";
 
 // =====================================================================================================================
 // tempos
 // =====================================================================================================================
 const A4 = SEC.p7.start;
-const T_REPARA = t("p7", "repara");
-export const FIM4 = PALAVRAS.filter((w) => w.start < T_REPARA - 0.01).slice(-1)[0].start; // «E repara:» = 71,441
-const T_QUEM = t("p7", "quem"), T_AUM = t("p7", "aumento"), T_DOM = t("p7", "doméstica"), F_DOM = fim("p7", "doméstica");
-const T_NAO = t("p7", "Não"), T_GOV = t("p7", "governo"), F_GOV = fim("p7", "governo");
-const T_PAT = t("p7", "patroa"), T_QUASE = t("p7", "quase"), T_DOIS = t("p7", "dois"), T_CEM = t("p7", "cem"), F_MES = fim("p7", "mês");
-const T_O = t("p7", "o", 3), T_CHEGA = t("p7", "chega"), T_QUASE2 = t("p7", "quase", 2), T_QUIN = t("p7", "quinhentos"), F_REAIS = fim("p7", "reais");
-const T_LEI = t("p7", "lei"), T_INSS = t("p7", "INSS"), F_INSS = fim("p7", "INSS");
-const T_PRA = t("p7", "pra"), T_FGTS = t("p7", "FGTS"), F_FGTS = fim("p7", "FGTS"), T_NOME = t("p7", "nome"), F_DELA = fim("p7", "dela");
-const T_QUE = t("p7", "que", 2), F_SO = fim("p7", "só"), F_SACA = fim("p7", "saca");
+const T_CADA = t("p7", "cada", 2);
+export const FIM4 = PALAVRAS.filter((w) => w.start < T_CADA - 0.01).slice(-1)[0].start; // «E cada real…» = 77,139
+const T_QUEM = t("p7", "quem"), T_AUM = t("p7", "aumento"), F_AUM = fim("p7", "aumento"), T_MINHA = t("p7", "minha"), T_LEIT = t("p7", "leitura");
+const T_MINIMO = t("p7", "mínimo"), T_PROIBE = t("p7", "proíbe"), F_PROIBE = fim("p7", "proíbe"), T_JOVEM = t("p7", "jovem");
+const T_PERDER = t("p7", "perder"), F_PERDER = fim("p7", "perder"), T_PRA = t("p7", "pra"), T_PATROA = t("p7", "patroa");
+const T_PEQ = t("p7", "pequeno"), T_EMPR = t("p7", "empresário"), T_MAIS = t("p7", "mais"), F_CARA = fim("p7", "cara");
+const T_DOM = t("p7", "doméstica"), T_QUASE = t("p7", "quase"), T_DOIS = t("p7", "dois"), T_CEM = t("p7", "cem");
+const T_SE = t("p7", "se"), T_DIAR = t("p7", "diarista"), F_DIAR = fim("p7", "diarista"), T_VAGA = t("p7", "vaga");
+const T_PRECO = t("p7", "preço"), T_CUSTO = t("p7", "custo");
 // cortes
-const T_AB = T_O;              // cozinha → cozinha (mesma câmera, sem emenda visível: as camadas que seguem são as mesmas)
-const T_BC = F_SO + 0.04;      // cozinha → cofre (chicote vertical com borrão: a câmera cai pela fresta)
+const T_AB = T_JOVEM;          // cozinha → rua (mergulho na placa)
+const T_BC = T_PRA;            // rua → cozinha (chicote com borrão)
 
 // =====================================================================================================================
 // cenas (fatias: 4º número de cada faixa de public/quempaga/prof/<cen>-prof.json)
 // =====================================================================================================================
 const COZ = cena("cen-cozinha", [40, 30.1, 15.07, 9.5, 6.0], 1024, 1536);
-const COF = cena("cen-cofre", [40, 38.65, 29.9, 15.99, 6.0], 1024, 1536);
+const RUA = cena("cen-rua-bairro", [40, 30.71, 19.28, 10.63, 6.0], 1024, 1536);
 const REP = cena("cen-reparticao-guiche", [40, 28.42, 19.14, 14.19, 6.0], 1024, 1536); // 1º quadro do capítulo 5
 const fundo = (c: Cena, tt?: number): Layer[] =>
   tt === undefined ? fatias(c) : [...nitido(fatias(c)).map((l) => ({ ...l, to: tt })), ...fatias(c).map((l) => ({ ...l, from: tt, sharp: false }))];
@@ -169,89 +165,188 @@ const CARTAO: React.CSSProperties = { ...BALOO, background: "linear-gradient(#ff
   boxShadow: "0 16px 34px rgba(0,0,0,.45)", textAlign: "center", whiteSpace: "nowrap", boxSizing: "border-box" };
 
 // =====================================================================================================================
-// a cozinha: J e K (as mesmas camadas nos planos A e B)
-// =====================================================================================================================
-const D = 9.49;
-const J_P: P3 = [340, 1170, 800], K_P: P3 = [780, 1170, 820];
-const T_JIN = T_QUEM + 0.12, T_KIN = T_NAO - 0.06;
-// J: entra, ergue o holerite, aponta a patroa, recebe a pilha, desconfia dos «quase quinhentos», segura o cofrinho
-const T_PJ = T_O + 0.2, T_PJ1 = T_O + 0.56, T_COF = T_PRA - 0.1;
-const J_POSES: Pose = [[0, "j-ref"], [T_AUM, "j-holerite"], [T_NAO + 0.1, "j-ref"], [T_PAT, "j-aponta"], [T_PJ1, "j-conta"], [T_QUIN + 0.2, "j-desconfia"], [T_COF, "j-conta"]];
-// K: calculadora; entrega o envelope; volta à calculadora em «a lei»
-const K_POSES: Pose = [[0, "k-calculadora"], [T_O, "k-paga"], [T_LEI, "k-calculadora"]];
-// sacode: J sacode o cofrinho em «que ela só» (o cadeado não abre)
-const T_SACODE = T_QUE;
-const sacodeJ = (tt: number) => (tt > T_SACODE && tt < T_SACODE + 0.4 ? 3.5 * Math.sin((tt - T_SACODE) * 46) * (1 - (tt - T_SACODE) / 0.4) : 0);
-const JL = gente(COZ, J_POSES, J_P, D, { from: T_JIN, anda: (tt) => -470 * (1 - outC(lin(tt, T_JIN, T_JIN + 0.5))), pula: passo(T_JIN, T_JIN + 0.5), sacode: sacodeJ });
-const KL = gente(COZ, K_POSES, K_P, D, { from: T_KIN, anda: (tt) => 430 * (1 - outC(lin(tt, T_KIN, T_KIN + 0.62))), pula: passo(T_KIN, T_KIN + 0.62) });
-// pontos do corpo (medidos nas imagens: rosto de J ≈ (0,54; 0,17); de K ≈ (0,56; 0,2))
-const J_ROSTO = naImg(COZ, "j-ref", J_P, D, 0.54, 0.17);
-const J_MAOS = naImg(COZ, "j-conta", J_P, D, 0.45, 0.4);
-const K_ROSTO = naImg(COZ, "k-calculadora", K_P, D, 0.55, 0.2);
-const K_PEITO = naImg(COZ, "k-calculadora", K_P, D, 0.33, 0.4);
-const K_MAO = naImg(COZ, "k-paga", K_P, D, 0.08, 0.43);
-const PE_MEIO = Wc(COZ, 540, 1170, D);
 
-// =====================================================================================================================
-// A · J entra, «?», GOVERNO / NÃO, K entra, «PATROA», a conta dela (A4 → T_AB)
-// =====================================================================================================================
-const CJ: C3 = cam(COZ, J_ROSTO, D, 1.5, 0.42, 0.33);                                   // J (rosto a 1/3)
-const CW: C3 = cam(COZ, [(J_ROSTO[0] + K_ROSTO[0]) / 2, J_ROSTO[1] + 260], D, 0.7, 0.5, 0.45); // as duas e a porta
-const CK: C3 = cam(COZ, K_ROSTO, D, 3.0, 0.56, 0.3);                                    // soco em K
-const CP: C3 = cam(COZ, K_ROSTO, D, 2.3, 0.73, 0.19);                                   // a conta, K à direita
-const camA: Key[] = [
-  K(A4, [0, 0], 0, 0),
-  kc(T_JIN + 0.55, CJ, "io"), kc(T_NAO - 0.05, CJ, "l", 18, -10, 0.25),                 // J entra, ergue o holerite, «?»
-  kc(T_NAO + 0.36, CW, "o"), kc(T_PAT - 0.06, CW, "l", 20, 0, 0.15),                  // «Não é o governo»: vira para a porta
-  kc(T_PAT + 0.12, CK, "o"), kc(T_QUASE - 0.04, CK, "l", -6, 4, 0.1),                   // «patroa:»
-  kc(T_QUASE + 0.4, CP, "io"), kc(T_AB, CP, "l", -10, 6, 0.2),                         // «quase dois mil e cem por mês»
-];
-// o «?» vermelho sobre J
-const Interroga: React.FC = () => {
-  const NOW = useNow(), p = pulo(NOW, T_DOM + 0.05, T_NAO + 0.2);
-  return <div style={{ ...BALOO, fontSize: 210, lineHeight: 1, color: "#d11a1a", WebkitTextStroke: "12px #1c1a17", paintOrder: "stroke fill", textAlign: "center",
-    transform: `scale(${p.s}) rotate(${8 * Math.sin(NOW * 5)}deg)`, opacity: p.o }}>?</div>;
+// etiqueta que fica parada no quadro (fx, fy) enquanto a câmera anda: compensa posição e avanço da câmera (d = 5,5, na
+// frente de tudo; só em trecho com a câmera abaixo de z ≈ 4)
+const D_HUD = 5.5;
+const hud = (el: React.ReactNode, keys: Key[], fx: number, fy: number, w: number, h: number, extra: Partial<Layer> = {}): Layer => {
+  const ox = (fx - 0.5) * 2 * FRAME.W2, oy = (fy - 0.5) * 2 * FRAME.H2;
+  return { html: el, w, h, x: 0, y: 0, d: D_HUD, sharp: true, ...extra,
+    mv: (tt) => { const c = camAt(keys, tt), z = c[3]; return { dx: (c[1] * F + ox * (D_HUD - z)) / D_HUD, dy: (c[2] * F + oy * (D_HUD - z)) / D_HUD, s: (D_HUD - z) / D_HUD }; } };
 };
-const INTERROGA = tela(<Interroga />, CJ, D - 0.1, 0.63, 0.2, 200, 230, { from: T_DOM, to: T_NAO + 0.45 });
-// a placa «GOVERNO» pendurada (desce em «Não»), o carimbo preto «NÃO» bate nela em «governo», sobe em «patroa»
-const T_PLACA = T_NAO + 0.2, T_CARIMBO = T_GOV + 0.08, T_SOBE = T_PAT - 0.02;
-const PlacaGov: React.FC = () => {
-  const NOW = useNow(), a = Math.max(0, NOW - T_PLACA);
-  const desce = (1 - outC(lin(NOW, T_PLACA, T_PLACA + 0.3))) * -520 - Math.pow(lin(NOW, T_SOBE, T_SOBE + 0.3), 2) * 1900;
-  const rot = 9 * Math.exp(-2.6 * a) * Math.sin(8.5 * a) + (NOW > T_CARIMBO && NOW < T_CARIMBO + 0.12 ? 3 * Math.sin(NOW * 300) : 0);
+// etiqueta pequena (OPINIÃO DO CANAL, TESE DO CANAL)
+const Etiq: React.FC<{ txt: string; em: number; ate?: number; cor?: string }> = ({ txt, em, ate = 1e9, cor = "#1c1a17" }) => {
+  const NOW = useNow(), p = pulo(NOW, em, ate);
   return (
-    <div style={{ width: 600, height: 380, position: "relative", transform: `translateY(${desce}px) rotate(${rot}deg)`, transformOrigin: "50% 0" }}>
-      <svg width={600} height={380} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-        <line x1={170} y1={-700} x2={190} y2={110} stroke="#9a7a3a" strokeWidth={8} strokeDasharray="13 7" />
-        <line x1={430} y1={-700} x2={410} y2={110} stroke="#9a7a3a" strokeWidth={8} strokeDasharray="13 7" />
-      </svg>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 100, display: "flex", justifyContent: "center" }}>
-        <div style={{ ...SIGN, ...BALOO, fontSize: 118, lineHeight: 1.18, padding: "4px 40px 0", whiteSpace: "nowrap" }}>GOVERNO</div>
-      </div>
-      <div style={{ position: "absolute", left: 120, right: 0, top: 226, display: "flex", justifyContent: "center" }}>
-        <Marca txt="NÃO" em={T_CARIMBO} fs={104} cor="#141414" rot={-9} style={{ background: "rgba(255,250,240,.94)" }} />
-      </div>
+    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ ...BALOO, fontSize: 42, lineHeight: 1, color: "#fff", background: cor, borderRadius: 34, padding: "12px 26px 6px", border: "5px solid #fff",
+        boxShadow: "0 6px 14px rgba(0,0,0,.45)", transform: `scale(${p.s})`, opacity: p.o, whiteSpace: "nowrap" }}>{txt}</div>
     </div>
   );
 };
-const PLACA = tela(<PlacaGov />, CW, D - 0.3, 0.5, 0.2, 600, 380, { from: T_PLACA - 0.02, to: T_SOBE + 0.4 });
-// o crachá «PATROA» no peito de K (bate com o impacto)
-const Cracha: React.FC<{ txt: string; em: number; fs?: number }> = ({ txt, em, fs = 64 }) => {
+// crachá (clipe + cartão com faixa colorida); `troca` = [tempo, texto novo, cor nova]
+const Cracha2: React.FC<{ txt: React.ReactNode; em: number; fs?: number; faixa?: string; troca?: [number, React.ReactNode, string] }> = ({ txt, em, fs = 46, faixa = "#2f6fb3", troca }) => {
   const NOW = useNow(), u = outC(clamp((NOW - em) / 0.14));
   if (NOW < em) return null;
+  const virou = troca && NOW >= troca[0], g = troca ? clamp((NOW - troca[0]) / 0.16) : 0, flip = troca && NOW > troca[0] - 0.08 && NOW < troca[0] + 0.08;
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%", transform: `scale(${0.4 + 0.6 * u}) rotate(${-4 + 3 * Math.sin(NOW * 2.3)}deg)`, transformOrigin: "50% 0" }}>
-      <div style={{ position: "absolute", left: "44%", top: 0, width: "12%", height: "16%", background: "#8a8f96", borderRadius: 6, border: "3px solid #2a2f36" }} />
-      <div style={{ ...CARTAO, position: "absolute", left: 0, right: 0, top: "12%", bottom: 0, fontSize: fs, lineHeight: 1.1, display: "flex", alignItems: "center", justifyContent: "center",
-        borderTop: "22px solid #c0392b", borderRadius: 12 }}>{txt}</div>
+    <div style={{ position: "relative", width: "100%", height: "100%", transform: `scale(${0.4 + 0.6 * u}) rotate(${-4 + 3 * Math.sin(NOW * 2.3)}deg) scaleX(${flip ? 0.15 : 1})`, transformOrigin: "50% 0" }}>
+      <div style={{ position: "absolute", left: "44%", top: 0, width: "12%", height: "14%", background: "#8a8f96", borderRadius: 6, border: "3px solid #2a2f36" }} />
+      <div style={{ ...CARTAO, position: "absolute", left: 0, right: 0, top: "10%", bottom: 0, fontSize: fs, lineHeight: 1.05, display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center", borderTop: `20px solid ${virou ? troca![2] : faixa}`, borderRadius: 12, transform: virou && g < 1 ? `scale(${1 + 0.12 * (1 - g)})` : undefined }}>
+        {virou ? troca![1] : txt}</div>
     </div>
   );
 };
-const CRACHA_K = Hz(<Cracha txt="PATROA" em={T_PAT} />, K_PEITO, D - 0.02, 320, 150, CK[2], { from: T_PAT - 0.02,
-  mv: (tt) => { const v = KL.mv!(tt); return { dx: v.dx, dy: v.dy }; } });
-// o papel da conta da patroa (projeto 640 × 600): o total aparece em «dois» e a caneta o circula em «cem»
+// placa pendurada «VAGA» → «FECHADO» (projeto 320 × 200)
+const PlaquinhaVaga: React.FC<{ em: number; vira: number }> = ({ em, vira }) => {
+  const NOW = useNow(), a = Math.max(0, NOW - em), desce = (1 - outC(lin(NOW, em, em + 0.3))) * -500;
+  const g = lin(NOW, vira, vira + 0.22), ang = 180 * outC(g), verso = ang > 90, rot = 8 * Math.exp(-2.6 * a) * Math.sin(8.5 * a) + (g > 0 && g < 1 ? 6 * Math.sin(g * 9) : 0);
+  if (NOW < em) return null;
+  return (
+    <div style={{ width: 320, height: 200, position: "relative", transform: `translateY(${desce}px) rotate(${rot}deg)`, transformOrigin: "50% 0", perspective: 900 }}>
+      <svg width={320} height={200} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+        <line x1={90} y1={-400} x2={110} y2={40} stroke="#9a7a3a" strokeWidth={6} strokeDasharray="11 6" />
+        <line x1={230} y1={-400} x2={210} y2={40} stroke="#9a7a3a" strokeWidth={6} strokeDasharray="11 6" />
+      </svg>
+      <div style={{ position: "absolute", left: 10, top: 34, width: 300, height: 150, transform: `rotateX(${ang}deg)`, background: verso ? "#fbe9e6" : "#eaf7ee",
+        border: `8px solid ${verso ? "#b3121b" : "#1f6a3a"}`, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 18px rgba(0,0,0,.4)" }}>
+        <div style={{ ...BALOO, transform: verso ? "scaleY(-1)" : undefined, fontSize: verso ? 60 : 92, lineHeight: 1, color: verso ? "#b3121b" : "#1f6a3a", paddingTop: 8 }}>
+          {verso ? "FECHADO" : "VAGA"}</div>
+      </div>
+    </div>
+  );
+};
+
+// =====================================================================================================================
+// A · a cozinha: J, D e G; o «?»; A e «OPINIÃO DO CANAL»; a placa «PRECISA-SE» (A4 → T_AB)
+// =====================================================================================================================
+const D = 9.49;
+const subir = (t0: number) => (tt: number) => -900 * (1 - outC(lin(tt, t0, t0 + 0.32)));
+const T_3 = A4 + 0.32;
+const J_A: P3 = [300, 1170, 700], D_A: P3 = [490, 1170, 700], G_A: P3 = [680, 1170, 700], A_A: P3 = [840, 1185, 725];
+const JA = gente(COZ, [[0, "j-ref"]], J_A, D, { from: T_3, pula: subir(T_3) });
+const DA = gente(COZ, [[0, "d-cartao"]], D_A, D, { from: T_3 + 0.08, pula: subir(T_3 + 0.08) });
+const GA = gente(COZ, [[0, "g-esmalte"]], G_A, D, { from: T_3 + 0.16, pula: subir(T_3 + 0.16) });
+const T_AIN = T_MINHA - 0.12;
+const AA = gente(COZ, [[0, "a-aponta"]], A_A, D - 0.01, { from: T_AIN, anda: (tt) => 420 * (1 - outC(lin(tt, T_AIN, T_AIN + 0.45))), pula: passo(T_AIN, T_AIN + 0.45) });
+const C3G: C3 = cam(COZ, Wc(COZ, 495, 640, D), D, 0.55, 0.5, 0.4);       // as três
+const C3A: C3 = cam(COZ, Wc(COZ, 640, 660, D), D, 0.25, 0.5, 0.42);      // as três e A entrando
+const CB: C3 = cam(COZ, Wc(COZ, 520, 600, D), D, 1.5, 0.5, 0.58);        // a placa no alto, as cabeças embaixo
+// a placa «PRECISA-SE» (projeto 600 × 760: tábua com 40 px de moldura; papel 520 × 680 que some e mostra a rua)
+const D_SN = 12.0, SN_C: V2 = ponto(CB, D_SN, 0.5, 0.29);
+const T_SINAL = T_MINIMO - 0.1, T_ABRE = T_AB - 0.3, T_MERG_A = T_AB - 0.55;
+const Sinal: React.FC = () => {
+  const NOW = useNow(), a = Math.max(0, NOW - T_SINAL);
+  const desce = (1 - outC(lin(NOW, T_SINAL, T_SINAL + 0.32))) * -900;
+  const rot = (7 * Math.exp(-2.6 * a) * Math.sin(8.5 * a) + (NOW > T_PROIBE && NOW < T_PROIBE + 0.1 ? 2 * Math.sin(NOW * 300) : 0)) * (1 - lin(NOW, T_MERG_A - 0.2, T_MERG_A));
+  const papel = 1 - lin(NOW, T_ABRE, T_ABRE + 0.18), lei = pulo(NOW, T_SINAL + 0.35);
+  return (
+    <div style={{ width: 600, height: 760, position: "relative", transform: `translateY(${desce}px) rotate(${rot}deg)`, transformOrigin: "50% 0" }}>
+      <svg width={600} height={760} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+        <line x1={150} y1={-900} x2={170} y2={20} stroke="#9a7a3a" strokeWidth={9} strokeDasharray="15 8" />
+        <line x1={450} y1={-900} x2={430} y2={20} stroke="#9a7a3a" strokeWidth={9} strokeDasharray="15 8" />
+      </svg>
+      <div style={{ position: "absolute", inset: 0, border: "40px solid #7a4a22", borderRadius: 18, boxShadow: "0 18px 40px rgba(0,0,0,.5), inset 0 0 0 4px #3a2010",
+        boxSizing: "border-box" }} />
+      <div style={{ position: "absolute", left: 40, top: 40, width: 520, height: 680, background: "#fbf8ef", opacity: papel, ...BALOO, color: "#1c1a17", textAlign: "center" }}>
+        <div style={{ fontSize: 92, lineHeight: 1, marginTop: 70, color: "#1f6a3a" }}>PRECISA-SE</div>
+        <div style={{ height: 6, background: "#1c1a17", margin: "26px 50px 30px", borderRadius: 3 }} />
+        <div style={{ fontSize: 132, lineHeight: 1 }}>R$ 1.500</div>
+        <div style={{ fontSize: 36, lineHeight: 1, color: "#6a6f6c", marginTop: 18 }}>(exemplo)</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 380, display: "flex", justifyContent: "center" }}>
+          <Marca txt={<>PROIBIDO ABAIXO<br />DE R$ 1.743</>} em={T_PROIBE} fs={64} rot={-9} style={{ background: "rgba(255,250,240,.92)" }} />
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: -10, top: -30, transform: `scale(${lei.s}) rotate(-8deg)`, opacity: lei.o * papel }}>
+        <div style={{ ...BALOO, fontSize: 46, lineHeight: 1, color: "#fff", background: "#1c1a17", borderRadius: 30, padding: "12px 26px 6px", border: "5px solid #fff" }}>LEI</div>
+      </div>
+    </div>
+  );
+};
+const SINAL = Hz(<Sinal />, SN_C, D_SN - 0.02, 600, 760, CB[2], { from: T_SINAL - 0.01 });
+// lá dentro, a rua: L com o currículo diante da loja (a mesma do plano B, em px da pintura)
+const D_L = 10.63, L_F = figP(RUA, "l-curriculo", 610, 1090, D_L, 560);
+const LJ = { px: 330, py: 905, w: 300, h: 520 }, D_LJ = 19.2;
+const Loja: React.FC<{ w: number; h: number }> = ({ w, h }) => {
+  const NOW = useNow(), fecha = outC(lin(NOW, T_PERDER, T_PERDER + 0.2));
+  return (
+    <div style={{ width: w, height: h, position: "relative" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: 500, height: 860, transform: `scale(${w / 500}, ${h / 860})`, transformOrigin: "0 0" }}>
+        <div style={{ position: "absolute", left: 0, top: 60, width: 500, height: 800, background: "linear-gradient(#e9d6a8, #d8c08c)", border: "6px solid #6a4a22", boxSizing: "border-box" }} />
+        <div style={{ position: "absolute", left: -20, top: 40, width: 540, height: 110, background: "repeating-linear-gradient(90deg, #c0392b 0 54px, #f6efe2 54px 108px)",
+          borderRadius: "10px 10px 30px 30px", boxShadow: "0 10px 14px rgba(0,0,0,.35)" }} />
+        <div style={{ position: "absolute", left: 90, top: 230, width: 320, height: 630, background: "#2a1a0e", border: "12px solid #5a3414", boxSizing: "border-box" }} />
+        {/* a folha da porta: aberta (estreita, de lado) → fechada em «perder» */}
+        <div style={{ position: "absolute", left: 102, top: 242, width: 296 * (0.18 + 0.82 * fecha), height: 606, background: "linear-gradient(90deg, #8a5a2a, #b07a3e)",
+          border: "6px solid #3a2010", boxSizing: "border-box" }}>
+          <div style={{ position: "absolute", left: "12%", right: "12%", top: 40, height: 230, background: "rgba(170,210,235,.75)", border: "5px solid #3a2010" }} />
+          <div style={{ position: "absolute", right: 22, top: 330, width: 22, height: 22, borderRadius: 11, background: "#e0b040" }} />
+        </div>
+        <div style={{ position: "absolute", left: 150, top: 300, width: 200, height: 0 }}>
+          <div style={{ position: "absolute", left: -60, top: -40 }}><PlaquinhaVaga em={-10} vira={T_PERDER + 0.05} /></div>
+        </div>
+      </div>
+    </div>
+  );
+};
+const PS_HP = 680 * (D_SN - CB[2]) / D_SN; // altura do papel com a câmera em z = 0
+const JAN_RUA = janelaL(RUA, [L_F], SN_C[0], SN_C[1], D_SN, PS_HP, 520 / 680, { moldura: "nenhuma", from: T_ABRE - 0.05,
+  dentro: <div style={{ position: "absolute", left: LJ.px - LJ.w / 2, top: LJ.py - LJ.h, width: LJ.w, height: LJ.h }}><Loja w={LJ.w} h={LJ.h} /></div> });
+const INTERROGA = tela(<Interroga />, C3G, D - 0.4, 0.5, 0.17, 240, 270, { from: T_AUM - 0.02, to: T_MINHA + 0.2 });
+function Interroga() {
+  const NOW = useNow(), p = pulo(NOW, T_AUM, T_MINHA - 0.1);
+  return <div style={{ ...BALOO, fontSize: 250, lineHeight: 1, color: "#d11a1a", WebkitTextStroke: "14px #1c1a17", paintOrder: "stroke fill", textAlign: "center",
+    transform: `scale(${p.s}) rotate(${8 * Math.sin(NOW * 5)}deg)`, opacity: p.o }}>?</div>;
+}
+const camA: Key[] = [
+  K(A4, [0, 0], 0, 0),
+  kc(T_3 + 0.5, C3G, "io"), kc(T_MINHA - 0.15, C3G, "l", 0, -6, 0.12),            // as três sobem e olham; «?»
+  kc(T_LEIT + 0.05, C3A, "o"), kc(T_MINIMO - 0.05, C3A, "l", 8, 0, 0.08),         // A entra; «OPINIÃO DO CANAL»
+  kc(T_MINIMO + 0.5, CB, "io"), kc(T_MERG_A, CB, "l", 0, -8, 0.25),              // a placa desce; «proíbe»
+  ...mergulhoJanela(T_MERG_A + 0.01, T_AB, [CB[0], CB[1] - 8], CB[2] + 0.25, SN_C, D_SN, PS_HP),
+];
+const OPINIAO = hud(<Etiq txt="OPINIÃO DO CANAL" em={T_LEIT} ate={T_MINIMO + 0.1} />, camA, 0.5, 0.125, 480, 90, { from: T_LEIT - 0.01, to: T_MINIMO + 0.35 });
+const sA: Shot = { a: A4, b: T_AB, fade: 0, hits: [T_LEIT, T_PROIBE], tone: "url(#c4ka)", cam: camA, focus: (tt) => (tt < T_MINIMO + 0.3 ? D : D_SN),
+  atmos: { poeira: 16, seed: 58, de: A4, raios: { x: 0.34, ang: 18, forca: 0.45 } },
+  layers: [filtroL("c4ka", camA, () => [0, 0]), ...fundo(COZ, A4 + 0.3), JAN_RUA, SINAL, JA, DA, GA, AA, INTERROGA, OPINIAO] };
+
+// =====================================================================================================================
+// B · a rua (T_AB → T_BC): L, a loja «VAGA»; «perder»: a porta fecha, «FECHADO», L baixa os ombros
+// =====================================================================================================================
+const LB = figura(L_F, T_AB, 1.7, { shadow: true, swap: [[F_PERDER + 0.02, "l-fora.png"]] });
+const LJ_C = Wc(RUA, LJ.px, LJ.py - LJ.h / 2, D_LJ);
+const LOJA = Hw(<Loja w={500} h={860} />, LJ_C, D_LJ, (LJ.w * 1.5625 * D_LJ) / F, (LJ.h * 1.5625 * D_LJ) / F, 500, 860);
+const L_ROSTO = Wc(RUA, 610, 1090 - 560 * 0.85, D_L);
+const CL: C3 = cam(RUA, [(L_ROSTO[0] + LJ_C[0] * (D_L / D_LJ)) / 2 + 20, L_ROSTO[1] + 60], D_L, 1.2, 0.5, 0.4);
+const camB: Key[] = [
+  K(T_AB, [0, 0], 0, 0),
+  kc(T_AB + 0.55, CL, "io"), kc(T_PERDER - 0.05, CL, "l", 6, -4, 0.15),          // L e a loja
+  kc(T_PERDER + 0.3, CL, "o", 0, 20, 0.55), kc(T_BC - 0.25, CL, "l", 4, 24, 0.6),   // «perder»: a porta fecha, aproxima
+  K(T_BC + 0.03, cabe(RUA, [CL[0] + 640, CL[1] + 24], CL[2] + 0.6), CL[2] + 0.6, 0, "i"),                                         // chicote para a direita
+];
+const TESE_B = hud(<Etiq txt="TESE DO CANAL" em={T_AB + 0.3} cor="#7a1414" />, camB, 0.5, 0.125, 420, 90, { from: T_AB + 0.29, to: T_BC - 0.2 });
+const sB: Shot = { a: T_AB, b: T_BC, fade: 0, hits: [T_PERDER], tone: "url(#c4kb)", cam: camB, focus: D_L,
+  atmos: { poeira: 14, seed: 64, de: T_AB, raios: { x: 0.82, ang: 22, forca: 0.45 } },
+  layers: [filtroL("c4kb", camB, (tt) => [sino(tt, T_BC - 0.25, T_BC, T_BC + 1, 46), 0]), ...fundo(RUA, T_AB + 0.3), LOJA, LB, TESE_B] };
+
+// =====================================================================================================================
+// C · a cozinha (T_BC → FIM4): K, a conta, B; as três trocas; a janela que mostra o guichê
+// =====================================================================================================================
+const J_C: P3 = [360, 1170, 680], K_C: P3 = [545, 1170, 690], B_C: P3 = [725, 1170, 690];
+const JC = gente(COZ, [[0, "j-ref"], [T_DOM, "j-aponta"], [T_DIAR, "j-desconfia"]], J_C, D);
+const KC = gente(COZ, [[0, "k-calculadora"]], K_C, D);
+const T_BIN = T_PEQ - 0.1;
+const BC = gente(COZ, [[0, "b-conta"]], B_C, D, { from: T_BIN, anda: (tt) => 460 * (1 - outC(lin(tt, T_BIN, T_BIN + 0.5))), pula: passo(T_BIN, T_BIN + 0.5) });
+const K_ROSTO2 = naImg(COZ, "k-calculadora", K_C, D, 0.55, 0.2), B_ROSTO = naImg(COZ, "b-conta", B_C, D, 0.485, 0.134);
+const CK2: C3 = cam(COZ, K_ROSTO2, D, 1.8, 0.74, 0.2);                                                 // K e a conta
+const PAPEL_C = ponto(CK2, D - 0.35, 0.46, 0.46);
+const CKB: C3 = cam(COZ, [0.62 * PAPEL_C[0] + 0.38 * B_ROSTO[0], (PAPEL_C[1] + B_ROSTO[1]) / 2], D, 0.4, 0.5, 0.36); // a conta, K e B
+const CTR: C3 = cam(COZ, Wc(COZ, 545, 760, D), D, 0.0, 0.5, 0.5);                                     // as três e a janela
+// a conta da patroa (projeto 660 × 600): o total aparece em «mais» e a caneta o circula em «cem»
+const T_PAPEL = T_PATROA - 0.04, T_SAI = T_SE + 0.05;
 const Conta: React.FC = () => {
-  const NOW = useNow(), p = pulo(NOW, T_QUASE - 0.02, T_AB + 0.12), tot = clamp((NOW - T_DOIS + 0.08) / 0.3);
+  const NOW = useNow(), p = pulo(NOW, T_PAPEL, T_SAI), tot = clamp((NOW - T_MAIS + 0.05) / 0.3);
   return (
     <div style={{ width: 660, height: 600, position: "relative", transform: `scale(${p.s}) rotate(-2deg)`, opacity: p.o }}>
       <div style={{ ...CARTAO, position: "absolute", inset: 0, borderRadius: 10, border: "5px solid #2a221a",
@@ -262,208 +357,51 @@ const Conta: React.FC = () => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 210, ...BALOO, fontSize: 114, lineHeight: 1, color: "#b3121b", textAlign: "center", whiteSpace: "nowrap",
         clipPath: `inset(0 ${(1 - tot) * 100}% 0 0)` }}>R$ 2.091,60</div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 342, ...BALOO, fontSize: 62, lineHeight: 1, color: "#1c1a17", textAlign: "center", opacity: tot }}>POR MÊS</div>
-      <Circulo cx={330} cy={266} rx={312} ry={88} t0={T_CEM + 0.05} dur={0.42} esp={9} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 456, fontFamily: "'Comic Sans MS', 'Segoe Print', cursive", fontSize: 42, lineHeight: 1.1, color: "#1d4fa8",
+      <Circulo cx={330} cy={266} rx={312} ry={88} t0={T_CEM + 0.02} dur={0.42} esp={9} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 440, fontFamily: "'Comic Sans MS', 'Segoe Print', cursive", fontSize: 40, lineHeight: 1.1, color: "#1d4fa8",
         textAlign: "center", transform: "rotate(-3deg)" }}>conta nossa · regra de 2026</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 520, ...BALOO, fontSize: 24, lineHeight: 1.2, color: "#6a6f6c", textAlign: "center" }}>
+        INSS 8% + seguro 0,8% + FGTS 8% + 3,2% · eSocial (LC 150/2015)</div>
     </div>
   );
 };
-const CONTA = tela(<Conta />, CP, D - 0.35, 0.5, 0.47, 660, 600, { from: T_QUASE - 0.04, to: T_AB + 0.32 });
-
-const sA: Shot = { a: A4, b: T_AB, fade: 0, hits: [T_PAT], tone: "url(#c4ka)", cam: camA, focus: D,
-  atmos: { poeira: 16, seed: 58, de: A4, raios: { x: 0.34, ang: 18, forca: 0.45 } },
-  layers: [filtroL("c4ka", camA, () => [0, 0]), ...fundo(COZ, A4 + 0.3), JL, KL, INTERROGA, PLACA, CRACHA_K, CONTA] };
-
-// =====================================================================================================================
-// B · o envelope e as três pilhas, a fresta, o cofrinho de J (T_AB → T_BC)
-// =====================================================================================================================
-// pilha de notas com etiqueta (projeto 520 × 470): linha pequena em cima, o número grande embaixo; `afunda` = de t0 a t1 a
-// pilha desce a própria altura e some de baixo para cima (entra na fresta: o corte fica parado na linha do chão)
-const Pilha: React.FC<{ sob?: string; num: string; cor?: string; afunda?: [number, number] }> = ({ sob, num, cor = "#1c1a17", afunda }) => {
-  const NOW = useNow(), e = afunda ? clamp((NOW - afunda[0]) / (afunda[1] - afunda[0])) : 0;
+const CONTA = tela(<Conta />, CK2, D - 0.35, 0.46, 0.46, 660, 600, { from: T_PAPEL - 0.01, to: T_SAI + 0.2 });
+// crachás: J («DOMÉSTICA · CARTEIRA» → «DIARISTA · SEM CARTEIRA» em «diarista»), B («PEQUENO EMPRESÁRIO»)
+const segueP = (P: Layer) => (tt: number): Mv => { const v = P.mv!(tt); return { dx: v.dx, dy: v.dy }; };
+const CR_J = Hz(<Cracha2 em={T_BC + 0.3} txt={<><span>DOMÉSTICA</span><span style={{ fontSize: 30 }}>COM CARTEIRA</span></>}
+  troca={[T_DIAR, <><span>DIARISTA</span><span style={{ fontSize: 30, color: "#b3121b" }}>SEM CARTEIRA</span></>, "#b3121b"]} />,
+  naImg(COZ, "j-ref", J_C, D, 0.5, 0.42), D - 0.02, 300, 150, CTR[2], { from: T_BC + 0.29, mv: segueP(JC) });
+const CR_B = Hz(<Cracha2 em={T_EMPR} faixa="#e0a020" fs={38} txt={<><span>PEQUENO</span><span>EMPRESÁRIO</span></>} />,
+  naImg(COZ, "b-conta", B_C, D, 0.3, 0.42), D - 0.02, 300, 150, CTR[2], { from: T_EMPR - 0.01, mv: segueP(BC) });
+// a placa «VAGA» do B (pendurada acima dele): vira «FECHADO» em «vaga»
+const VAGA = Hz(<PlaquinhaVaga em={T_SE + 0.05} vira={T_VAGA} />, naImg(COZ, "b-conta", B_C, D, -0.1, -0.12), D - 0.3, 320, 200, CTR[2], { from: T_SE + 0.04 }); // entra com o plano aberto: no plano fechado o selo do canal a cobria
+// a etiqueta de preço «R$ ↑» que pula na mesa em «preço»
+const Preco: React.FC = () => {
+  const NOW = useNow(), p = pulo(NOW, T_CUSTO);
   return (
-    <div style={{ width: 520, height: 470, position: "relative", clipPath: `inset(-40% -20% ${(e * 100).toFixed(1)}% -20%)` }}>
-      <Img src={staticFile(`${FRAME.dir}obj-cedulas.png`)} maxRetries={10} style={{ position: "absolute", left: 10, top: 150, width: 500, height: 342 }} />
-      <div style={{ ...CARTAO, position: "absolute", left: 0, right: 0, top: 0, padding: "8px 10px 4px", borderRadius: 16 }}>
-        {sob ? <div style={{ fontSize: 56, lineHeight: 1.05, color: "#3a3a3a" }}>{sob}</div> : null}
-        <div style={{ fontSize: 112, lineHeight: 1.0, color: cor }}>{num}</div>
-      </div>
+    <div style={{ width: 300, height: 170, transform: `scale(${p.s}) rotate(-8deg)`, opacity: p.o, display: "flex", alignItems: "center" }}>
+      <div style={{ ...BALOO, fontSize: 112, lineHeight: 1, color: "#1c1a17", background: "#ffd84a", border: "8px solid #2a1806", borderRadius: "22px 80px 80px 22px",
+        padding: "16px 50px 4px 30px", boxShadow: "0 10px 20px rgba(0,0,0,.45)", whiteSpace: "nowrap" }}>R$ <span style={{ color: "#b3121b" }}>↑</span></div>
     </div>
   );
 };
-const PD = D - 0.25; // profundidade das pilhas (na frente de J e K)
-// camada de pilha com centro em P0 (mundo) e altura de mundo hw; o movimento vem em mundo (mvW)
-const pilhaL = (el: React.ReactNode, P0: V2, hw: number, mv: (tt: number) => Mv, from: number, to?: number): Layer =>
-  ({ html: el, w: (hw * (520 / 470) * F) / PD, h: (hw * F) / PD, x: (P0[0] * F) / PD, y: (P0[1] * F) / PD, d: PD, sharp: true, from, to, mv: mvW(PD, mv) });
-// voo de P0 a P1 (mundo) entre t0 e t1, em arco, crescendo de s0 a s1
-const voo = (P0: V2, P1: V2, t0: number, t1: number, s1 = 1, arco = 160, s0 = 0.25) => (tt: number): Mv => {
-  const u = outC(lin(tt, t0, t1)), up = Math.sin(Math.PI * lin(tt, t0, t1)) * arco;
-  return { dx: (P1[0] - P0[0]) * u, dy: (P1[1] - P0[1]) * u - up, s: s0 + (s1 - s0) * outC(lin(tt, t0, t0 + 0.25)), rot: 5 * Math.sin(tt * 2.2 + P1[0] * 0.01) };
-};
-// ---------- enquadramentos ----------
-const J_CINTA = naImg(COZ, "j-conta", J_P, D, 0.47, 0.56);                                        // a pilha de J, na altura do avental
-const CM: C3 = cam(COZ, [(J_ROSTO[0] + K_ROSTO[0]) / 2, K_MAO[1] - 120], D, 1.1, 0.5, 0.45);       // a entrega
-const CJP: C3 = cam(COZ, J_CINTA, D, 1.6, 0.42, 0.55);                                            // J com a pilha dela
-const PE_C = Wc(COZ, 560, 1170, D);
-const CWB: C3 = cam(COZ, PE_C, D, 0.4, 0.5, 0.83);                                                // aberto: as duas, as pilhas, a fresta
-const D_FR = D + 0.005; // entre as pessoas (9,49) e a fatia do chão (9,5)
-const FRESTA: V2 = ponto(CWB, D_FR, 0.47, 0.62);
-const CJ2: C3 = cam(COZ, J_MAOS, D, 1.9, 0.3, 0.5);                                               // o cofrinho nas mãos de J
-const hTela = (z: number, d = PD) => (470 * (d - z)) / F; // altura de mundo de uma pilha em tamanho real com a câmera em z
-// ---------- o envelope na mão de K (maior que o pintado): as pilhas saem dele ----------
-const ENV_D = D - 0.06, ENV_H = 190;
-const ENV: Layer = { src: "obj-envelope.png", x: (K_MAO[0] * F) / ENV_D, y: (K_MAO[1] * F) / ENV_D, h: (ENV_H * F) / ENV_D, d: ENV_D, from: T_AB - 0.02, to: T_LEI - 0.02,
-  mv: (tt) => { const v = KL.mv!(tt), u = outC(lin(tt, T_AB, T_AB + 0.2));
-    const tr = (tt > T_PJ - 0.05 && tt < T_PJ + 0.2) || (tt > T_QUIN - 0.05 && tt < T_QUIN + 0.35) ? 4 * Math.sin(tt * 60) : 0;
-    return { dx: v.dx, dy: v.dy, rot: -14 + tr, s: 0.5 + 0.5 * u }; } };
-// ---------- a pilha de J: do envelope à altura do avental dela; entra no bolso do avental em «quinhentos» ----------
-const H_J = hTela(CJP[2]) * 0.9, T_BOLSO = T_QUIN + 0.2;
-const PJ = pilhaL(<Pilha num="R$ 1.612" cor="#0d6a34" />, K_MAO, H_J, (tt) => {
-  const v = voo(K_MAO, J_CINTA, T_PJ, T_PJ1, 1, 140)(tt), g = lin(tt, T_BOLSO, T_BOLSO + 0.3);
-  return { ...v, dy: (v.dy ?? 0) + 160 * g, s: (v.s ?? 1) * (1 - 0.8 * g), o: 1 - g };
-}, T_PJ, T_BOLSO + 0.32);
-// ---------- INSS e FGTS: pulam do envelope em «quinhentos» e pairam no ar entre as duas ----------
-const H_P = hTela(CWB[2]);
-// no quadro aberto: o FGTS no alto à direita, o INSS mais embaixo à esquerda (por cima), a fresta no chão entre as pernas
-const P_INSS = ponto(CWB, PD, 0.42, 0.5), P_FGTS = ponto(CWB, PD, 0.5, 0.325);
-const T_PI = T_QUIN, T_PF = T_QUIN + 0.15;
-// INSS: em «a lei» desce até a fresta (encolhe a 0,62); em «INSS» afunda nela
-const T_DESCE = T_LEI + 0.04, T_CHAO = T_INSS + 0.02, S_FR = 0.62;
-const FR_TELA: [number, number] = [0.47, 0.62];
-const NA_FRESTA: V2 = (() => { const p = ponto(CWB, PD, FR_TELA[0], FR_TELA[1]); return [p[0], p[1] - (H_P * S_FR) / 2]; })();
-const PI_L = pilhaL(<Pilha sob="INSS" num="≈ R$ 284" cor="#b3121b" afunda={[T_CHAO, F_INSS - 0.04]} />, K_MAO, H_P, (tt) => {
-  const v = voo(K_MAO, P_INSS, T_PI, T_PI + 0.38, 1, 120)(tt);
-  if (tt < T_DESCE) return v;
-  const u = outC(lin(tt, T_DESCE, T_CHAO)), e = clamp((tt - T_CHAO) / (F_INSS - 0.04 - T_CHAO)), s = 1 - (1 - S_FR) * u;
-  return { dx: P_INSS[0] - K_MAO[0] + (NA_FRESTA[0] - P_INSS[0]) * u, dy: P_INSS[1] - K_MAO[1] + (NA_FRESTA[1] - P_INSS[1]) * u + H_P * s * e,
-    s, rot: (1 - u) * (v.rot ?? 0) + 3 * Math.sin(e * 9) };
-}, T_PI, F_INSS);
-// FGTS: paira até «FGTS» e entra no cofrinho nas mãos de J
-const COFRE_C: V2 = [J_MAOS[0] + 10, J_MAOS[1] - 40];
-const T_FG0 = T_FGTS - 0.3, T_FG1 = T_FGTS + 0.12;
-const PF_L = pilhaL(<Pilha sob="FGTS DELA" num="≈ R$ 195" cor="#1d4fa8" />, K_MAO, H_P, (tt) => {
-  const v = voo(K_MAO, P_FGTS, T_PF, T_PF + 0.38, 1, 120)(tt);
-  if (tt < T_FG0) return v;
-  const u = outC(lin(tt, T_FG0, T_FG1));
-  return { dx: P_FGTS[0] - K_MAO[0] + (COFRE_C[0] - P_FGTS[0]) * u, dy: P_FGTS[1] - K_MAO[1] + (COFRE_C[1] - 60 - P_FGTS[1]) * u - Math.sin(Math.PI * u) * 200,
-    s: 1 - 0.75 * u, o: 1 - clamp((u - 0.8) / 0.2), rot: 10 * u };
-}, T_PF, T_FG1 + 0.04);
-// ---------- a fresta no chão, entre as duas: abre em «a lei», brilho azul-escuro de baixo ----------
-const Fresta: React.FC = () => {
-  const NOW = useNow(), a = outC(lin(NOW, T_LEI, T_LEI + 0.3)) * (1 - 0.5 * lin(NOW, F_INSS + 0.1, F_INSS + 0.4)) + 1.2 * lin(NOW, T_QUE, T_BC - 0.02);
-  return (
-    <svg width={520} height={140} viewBox="0 0 520 140" style={{ overflow: "visible" }}>
-      <defs>
-        <radialGradient id="frg" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#5f8fd6" stopOpacity={0.9} /><stop offset="100%" stopColor="#0a1426" stopOpacity={0} /></radialGradient>
-      </defs>
-      <ellipse cx={260} cy={70} rx={260 * a} ry={56 * a} fill="url(#frg)" opacity={0.75} />
-      <path d={`M ${260 - 245 * a} 70 L ${260 - 150 * a} ${70 - 15 * a} L ${260 - 60 * a} ${70 - 9 * a} L ${260 + 40 * a} ${70 - 20 * a} L ${260 + 150 * a} ${70 - 11 * a} L ${260 + 245 * a} 70
-        L ${260 + 140 * a} ${70 + 13 * a} L ${260 + 30 * a} ${70 + 18 * a} L ${260 - 80 * a} ${70 + 11 * a} L ${260 - 170 * a} ${70 + 15 * a} Z`}
-        fill="#04070d" stroke="#2a1a10" strokeWidth={4} />
-    </svg>
-  );
-};
-const FRESTA_L = Hz(<Fresta />, FRESTA, D_FR, 520, 140, CWB[2], { from: T_LEI - 0.02 });
-// ---------- o cofrinho de J (obj-cofre, aquecido) com o crachá «DOMÉSTICA» e o cadeado ----------
-const T_CAD = F_FGTS - 0.18;
-const Cofrinho: React.FC = () => {
-  const NOW = useNow(), p = pulo(NOW, T_COF), cad = outC(lin(NOW, T_CAD - 0.2, T_CAD)), fecha = NOW >= T_CAD;
-  const sac = NOW > T_SACODE && NOW < T_SACODE + 0.4 ? 10 * Math.sin((NOW - T_SACODE) * 46) * (1 - (NOW - T_SACODE) / 0.4) : 0;
-  const brilho = NOW > T_FG1 - 0.05 && NOW < T_FG1 + 0.35 ? 1 - (NOW - T_FG1 + 0.05) / 0.4 : 0;
-  return (
-    <div style={{ width: 340, height: 420, position: "relative", transform: `scale(${p.s}) rotate(${sac}deg)`, opacity: p.o, transformOrigin: "50% 80%" }}>
-      <Img src={staticFile(`${FRAME.dir}obj-cofre.png`)} maxRetries={10} style={{ position: "absolute", left: 20, top: 60, width: 300, height: 357,
-        filter: `sepia(.35) saturate(1.3) hue-rotate(-12deg) brightness(${1.12 + 0.5 * brilho})` }} />
-      <div style={{ ...CARTAO, position: "absolute", left: 84, top: 112, width: 170, height: 56, fontSize: 30, lineHeight: "44px", border: "4px solid #1c1a17", borderRadius: 8,
-        borderTop: "10px solid #2f6fb3" }}>DOMÉSTICA</div>
-      <svg width={120} height={170} viewBox="0 0 120 170" style={{ position: "absolute", left: 178, top: 170 - 110 * (1 - cad), overflow: "visible", opacity: clamp(cad * 4),
-        transform: `rotate(${sac * 1.8}deg)`, transformOrigin: "60px 40px" }}>
-        <path d={`M 32 ${fecha ? 72 : 52} L 32 40 A 28 28 0 0 1 88 40 L 88 72`} fill="none" stroke="#9aa0a8" strokeWidth={14} strokeLinecap="round" />
-        <rect x={14} y={70} width={92} height={78} rx={12} fill="#d9a522" stroke="#4a3208" strokeWidth={6} />
-        <circle cx={60} cy={102} r={10} fill="#4a3208" /><rect x={56} y={104} width={8} height={24} fill="#4a3208" />
-      </svg>
-    </div>
-  );
-};
-const COFRINHO = Hz(<Cofrinho />, COFRE_C, D - 0.12, 340, 420, CJ2[2], { from: T_COF - 0.01,
-  mv: (tt) => { const v = JL.mv!(tt); return { dx: v.dx, dy: v.dy }; } });
-// a etiqueta do cofrinho: «FGTS DELA ≈ R$ 195 · SAQUE SÓ NOS CASOS DA LEI»
-const Etiqueta: React.FC = () => {
-  const NOW = useNow(), p = pulo(NOW, T_FG1), lei = clamp((NOW - F_FGTS) / 0.15);
-  return (
-    <div style={{ ...CARTAO, width: 430, height: 330, transform: `scale(${p.s}) rotate(2deg)`, opacity: p.o, padding: "14px 6px 0" }}>
-      <div style={{ fontSize: 58, lineHeight: 1.05, color: "#1d4fa8" }}>FGTS DELA</div>
-      <div style={{ fontSize: 112, lineHeight: 1.0 }}>≈ R$ 195</div>
-      <div style={{ fontSize: 36, lineHeight: 1.15, color: "#3a3a3a", marginTop: 10, opacity: 0.3 + 0.7 * lei }}>SAQUE SÓ NOS<br />CASOS DA LEI</div>
-    </div>
-  );
-};
-const ETIQ = tela(<Etiqueta />, CJ2, D - 0.2, 0.635, 0.36, 430, 330, { from: T_FG1 - 0.01 });
-
-const camB: Key[] = [
-  kc(T_AB, (() => { const c = camAt(camA, T_AB); return [c[1], c[2], c[3]] as C3; })(), "l"),
-  kc(T_AB + 0.32, CM, "io"), kc(T_PJ + 0.1, CM, "l", -8, 4, 0.06),                      // K entrega o envelope
-  kc(T_PJ1 + 0.12, CJP, "io"), kc(T_QUIN - 0.02, CJP, "l", 6, -4, 0.12),               // a pilha de J
-  kc(T_QUIN + 0.45, CWB, "io"), kc(T_FGTS - 0.32, CWB, "l", 0, 6, 0.04),               // «quase quinhentos»: as duas no ar; a fresta; «INSS»
-  kc(T_FGTS + 0.05, CJ2, "io"), kc(T_NOME, CJ2, "l", 6, -4, 0.15),                     // «e pra um FGTS»: o cofrinho
-  kc(T_NOME + 0.35, CJ2, "io", 10, 0, 0.5), kc(T_QUE + 0.12, CJ2, "l", 12, 0, 0.62),    // «em nome dela»: aproxima
-  K(T_BC - 0.12, cabe(COZ, [(CJ2[0] + FRESTA[0]) / 2, FRESTA[1]], 2.3), 2.3, 0, "io"),     // desce para a fresta
-  K(T_BC + 0.02, [FRESTA[0], FRESTA[1]], 8.0, 0, "i"),                                    // cai nela (a fatia da frente passa)
-];
-const sB: Shot = { a: T_AB, b: T_BC, fade: 0, tone: "url(#c4kb)", cam: camB, focus: D,
-  atmos: { poeira: 16, seed: 58, raios: { x: 0.34, ang: 18, forca: 0.45 } },
-  layers: [filtroL("c4kb", camB, (tt) => [0, sino(tt, T_BC - 0.22, T_BC, T_BC + 0.5, 50)]), ...fatias(COZ), JL, KL, CONTA, FRESTA_L, ENV, PJ, PF_L, PI_L, COFRINHO, ETIQ] };
-
-// =====================================================================================================================
-// C · o cofre (T_BC → FIM4): a pilha do INSS cai no escuro; a portinhola gradeada abre e mostra o guichê
-// =====================================================================================================================
-// a portinhola: parede do fundo do cofre, à esquerda da coluna de dinheiro (pintura x 300–400, y 470–650, fatia p0)
-const PT = { px: 352, py: 560, ph: 196 }, D_PT = 39.9;
-const PT_C: V2 = Wc(COF, PT.px, PT.py, D_PT), PT_HP = PT.ph * (2400 / 1536);
-const JAN = janelaL(REP, [], PT_C[0], PT_C[1], D_PT, PT_HP, 9 / 16, { moldura: "nenhuma" });
-const T_GRADE = F_SACA + 0.02;
-// a moldura de ferro com rebites e a grade que sobe (um pouco à frente da janela)
-const Portinhola: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const NOW = useNow(), sobe = outC(lin(NOW, T_GRADE, T_GRADE + 0.22)), b = w * 0.16;
-  return (
-    <div style={{ width: w, height: h, position: "relative" }}>
-      <div style={{ position: "absolute", left: -b, right: -b, top: -b, bottom: -b, border: `${b}px solid #3b4350`, borderRadius: b * 0.35,
-        boxShadow: `inset 0 0 0 ${b * 0.12}px #1b1f26, 0 0 ${b * 1.2}px rgba(120,170,255,.35)` }} />
-      {[0, 1, 2, 3].map((i) => [0.06, 0.94].map((fy) => <div key={`${i}${fy}`} style={{ position: "absolute", left: -b * 0.55 + i * (w + b * 0.1) / 3, top: fy < 0.5 ? -b * 0.6 : h + b * 0.4,
-        width: b * 0.36, height: b * 0.36, borderRadius: "50%", background: "radial-gradient(circle at 35% 35%, #aab3c0, #4a525e)" }} />))}
-      <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: -sobe * h * 1.05, height: h }}>
-          {[0.17, 0.34, 0.5, 0.66, 0.83].map((x) => <div key={x} style={{ position: "absolute", left: x * w - w * 0.03, top: 0, width: w * 0.06, height: h,
-            background: "linear-gradient(90deg, #2a3038, #9aa4b2, #2a3038)" }} />)}
-          {[0.25, 0.75].map((y) => <div key={y} style={{ position: "absolute", left: 0, right: 0, top: y * h - w * 0.03, height: w * 0.06, background: "linear-gradient(#2a3038, #9aa4b2, #2a3038)" }} />)}
-        </div>
-      </div>
-    </div>
-  );
-};
-const PORTINHOLA: Layer = { html: <Portinhola w={PT_HP * 9 / 16} h={PT_HP} />, w: (PT_HP * 9) / 16, h: PT_HP, x: (PT_C[0] * F) / (D_PT - 0.05),
-  y: (PT_C[1] * F) / (D_PT - 0.05), d: D_PT - 0.05, sharp: true };
-// a câmera pousa com a portinhola no alto do quadro; a pilha do INSS cai do teto (de onde vem a luz) e bate no chão em F_SACA
-const Z_C = 3.0, C_BAT: C3 = cam(COF, PT_C, D_PT, Z_C, 0.5, 0.36);
-// antes do mergulho a câmera sobe um pouco: a portinhola perto do meio (o mergulho chega centrado, sem sobra de moldura)
-const C_BAT2: C3 = cam(COF, PT_C, D_PT, Z_C + 0.15, 0.5, 0.45);
-const QD = 15.0, Q_C = ponto(C_BAT, QD, 0.5, 0.67), Q_H = hTela(Z_C, QD);
-const QUEDA: Layer = { html: <Pilha sob="INSS" num="≈ R$ 284" cor="#b3121b" />, w: (Q_H * (520 / 470) * F) / QD, h: (Q_H * F) / QD,
-  x: (Q_C[0] * F) / QD, y: (Q_C[1] * F) / QD, d: QD, sharp: true, from: T_BC,
-  mv: mvW(QD, (tt) => { const u = clamp((tt - T_BC) / (F_SACA - T_BC)), cai = (1 - u * u) * -2200,
-    bate = tt > F_SACA ? -Math.abs(Math.sin((tt - F_SACA) * 18)) * 50 * Math.exp(-(tt - F_SACA) * 8) : 0;
-    return { dy: cai + bate, rot: (1 - u) * 16, s: tt > F_SACA && tt < F_SACA + 0.08 ? 1.04 : 1 }; }) };
-const T_MERG = F_SACA + 0.13;
+const PRECO = tela(<Preco />, CTR, D - 0.4, 0.5, 0.47, 300, 170, { from: T_CUSTO - 0.01 });
+// a janela da cozinha (vidro: pintura x 150–375, y 70–240, fatia p0): passa a mostrar o guichê e a câmera mergulha nela
+const WIN = { px: 262, py: 155, ph: 170, a: 1.32 }, D_WIN = 39.95;
+const WIN_C: V2 = Wc(COZ, WIN.px, WIN.py, D_WIN), WIN_HP = WIN.ph * (2400 / 1536);
+const T_JAN = T_PRECO - 0.85, T_MERG_C = T_PRECO - 0.12;
+const JAN_REP: Layer = { ...janelaL(REP, [], WIN_C[0], WIN_C[1], D_WIN, WIN_HP, WIN.a, { moldura: "nenhuma" }), from: T_JAN, mv: (tt) => ({ o: lin(tt, T_JAN, T_JAN + 0.25) }) };
 const camC: Key[] = [
-  K(T_BC, cabe(COF, [C_BAT[0], C_BAT[1] - 320], Z_C - 0.6), Z_C - 0.6, 0),
-  kc(T_BC + 0.26, C_BAT, "o"),
-  kc(F_SACA + 0.03, C_BAT, "l", 0, 4, 0.06),
-  kc(T_MERG, C_BAT2, "io"),
-  ...mergulhoJanela(T_MERG + 0.01, FIM4 - 0.012, [C_BAT2[0], C_BAT2[1]], C_BAT2[2], PT_C, D_PT, PT_HP), // cheia já no último quadro (71,433)
+  K(T_BC, cabe(COZ, [CK2[0] - 620, CK2[1]], CK2[2]), CK2[2], -4), kc(T_BC + 0.32, CK2, "o"), kc(T_PEQ - 0.05, CK2, "l", -6, 4, 0.08), // K e a conta
+  kc(T_PEQ + 0.4, CKB, "io"), kc(T_DOM - 0.1, CKB, "l", 8, 0, 0.1),                                            // B entra
+  kc(T_QUASE - 0.1, CK2, "io", 0, 0, 0.4), kc(T_SE - 0.08, CK2, "l", -6, 4, 0.5),                               // o total, a caneta
+  kc(T_SE + 0.4, CTR, "io"), kc(T_MERG_C, CTR, "l", 0, 0, 0.12),                                               // as três trocas
+  ...mergulhoJanela(T_MERG_C + 0.01, FIM4 - 0.045, [CTR[0], CTR[1]], CTR[2] + 0.12, WIN_C, D_WIN, WIN_HP), // cheia nos 2 últimos quadros
 ];
-const sC: Shot = { a: T_BC, b: FIM4, fade: 0, tone: "url(#c4c)", cam: camC, focus: (tt) => (tt < T_MERG ? QD : D_PT),
-  atmos: { poeira: 14, seed: 471, raios: { x: 0.5, ang: 0, cor: "rgba(150,190,255,.45)", forca: 0.4 } },
-  layers: [filtroL("c4c", camC, (tt) => [0, sino(tt, T_BC - 0.3, T_BC, T_BC + 0.22, 50)]), ...fatias(COF), JAN, PORTINHOLA, QUEDA] };
+const TESE_C = hud(<Etiq txt="TESE DO CANAL" em={T_SE + 0.05} ate={T_MERG_C} cor="#7a1414" />, camC, 0.66, 0.125, 420, 90, { from: T_SE + 0.04, to: T_MERG_C + 0.1 });
+const sC: Shot = { a: T_BC, b: FIM4, fade: 0, hits: [T_PRECO], tone: "url(#c4kc)", cam: camC, focus: (tt) => (tt < T_MERG_C ? D : D_WIN),
+  atmos: { poeira: 16, seed: 71, raios: { x: 0.34, ang: 18, forca: 0.45 } },
+  layers: [filtroL("c4kc", camC, (tt) => [sino(tt, T_BC - 1, T_BC, T_BC + 0.3, 46), 0]), ...fatias(COZ), JAN_REP, JC, KC, BC, CONTA, CR_J, CR_B, VAGA, PRECO, TESE_C] };
 
 export const SHOTS: Shot[] = [sA, sB, sC];
-export const SONDA = { A4, T_AB, T_BC, FIM4, CJ, CW, CK, CP, CM, CJP, CWB, CJ2, C_BAT, PT_C, PT_HP, FRESTA, K_MAO, J_MAOS, P_INSS, P_FGTS };
+export const SONDA = { A4, T_AB, T_BC, FIM4, C3G, C3A, CB, CL, CK2, CKB, CTR, SN_C, WIN_C };

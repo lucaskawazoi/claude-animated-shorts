@@ -17,6 +17,7 @@ import { PALAVRAS } from "./min-base";
 // Impacto: só «roubo.» (os carimbos do fecho não têm impacto). Curtida: 75,6–78,3, nada de texto nem rosto em y 11–29%.
 import React from "react";
 import { FRAME, FPS, camAt } from "./motor";
+import { Img, staticFile } from "remotion";
 import type { Key, Layer, Mv, Shot } from "./motor";
 import { F, K, clamp, outC, mergulhoJanela } from "./kit";
 import { cena, fatias, nitido, Wc, platec, pxc, useNow, lin, DIM, asp, janelaL, FONT } from "./camadas";
@@ -35,13 +36,12 @@ const pal = (p: string, depois: number) => {
   if (!w) throw new Error(`min5: «${p}» depois de ${depois}`);
   return w;
 };
-export const A5 = 71.441, FIM5 = 90.703;
-const T_REPARA = pal("repara", A5).start, F_REPARA = pal("repara", A5).end;
-const T_AUM = pal("aumento", A5).start, T_CENTO = pal("cento", A5).start;
-const T_INSS = pal("INSS", A5).start, F_INSS = pal("INSS", A5).end, T_QUASE = pal("quase", A5).start, F_REAIS = pal("reais", A5).end;
-const T_GOV = pal("governo", A5).start, T_ANUN = pal("anuncia", A5).start, F_AUM3 = pal("aumento", T_ANUN).end;
-const T_PRIM = pal("primeiro", A5).start, T_PEGAR = pal("pegar", A5).start, T_PRA = pal("Pra", T_PEGAR).start;
-const T_NOME = pal("nome", T_PRA).start, T_IMP = pal("imposto", A5).start, T_ROUBO = pal("roubo", A5).start, F_ROUBO = pal("roubo", A5).end;
+// p7 regravado (17/12 ≈ 15h, comentário do Lucas na Ilha): o capítulo começa no «E» de «E cada real a mais no mínimo…»
+export const A5 = 77.139, FIM5 = 95.866;
+const T_REAL = pal("real", A5).start, T_QUAT = pal("quatrocentos", A5).start, F_GOV = pal("governo", A5).end;
+const T_APOS = pal("aposentadorias", A5).start, T_BENEF = pal("benefícios", A5).start, T_AMARR = pal("amarrados", A5).start, F_NELE = pal("nele", A5).end;
+const T_SAI = pal("Sai", A5).start, T_IMP1 = pal("imposto", A5).start, T_PRA = pal("Pra", A5).start;
+const T_NOME = pal("nome", T_PRA).start, T_IMP = pal("imposto", T_NOME).start, T_ROUBO = pal("roubo", A5).start, F_ROUBO = pal("roubo", A5).end;
 const T_AGORA = pal("Agora", F_ROUBO).start, T_MANDA = pal("Manda", F_ROUBO).start, T_DOM = pal("doméstica", T_MANDA).start;
 const T_EVOCE = pal("você", pal("conhece", T_DOM).end).start, T_GANHOU = pal("ganhou", T_EVOCE).start, T_FICOU = pal("ficou", T_EVOCE).start;
 const T_PAGOU = pal("pagou", T_EVOCE).start, T_DEPENDE = pal("Depende", T_EVOCE).start;
@@ -178,15 +178,15 @@ const fonte = (): Layer => FONT;
 const D_F = 20.0;                                   // F atrás do vidro 3 (entre o balcão, p2 19,14, e o fundo, p1 28,42)
 const F_P: P3 = [514, 905, 385];
 const T_SOBE = A5 + 0.32;
-const fG = gente(REP, [[0, "f-linha"], [T_INSS, "f-pega"], [T_ANUN, "f-le"], [T_PEGAR, "f-pega"]], F_P, D_F, { sobe: T_SOBE, quieto: T_INSS, from: T_SOBE, shadow: false });
+const fG = gente(REP, [[0, "f-linha"], [T_IMP1, "f-pega"]], F_P, D_F, { sobe: T_SOBE, quieto: T_IMP1, from: T_SOBE, shadow: false });
 const ROSTO_F = naImg(REP, "f-pega", F_P, D_F, hx("f-pega"), 0.16);
 // a nota do recorte f-pega: centro (0,186; 0,452) da imagem, 75 × 150 px de 565 × 1426, inclinada 34°
 const NOTA_C = naImg(REP, "f-pega", F_P, D_F - 0.02, 0.186, 0.452);
 const NOTA_H = pw(REP, F_P[2] * (190 / 1426), D_F - 0.02);
-// as três pilhas no balcão (diante do vidro 3) e as bandeirinhas «R$ 122»
+// as três pilhas no balcão (diante do vidro 3): o dinheiro de todo mundo; F tira uma cédula de cada
 const D_PI = 18.9, PILHAS = [418, 514, 610], PI_W = 88, PI_PY = 800;
-const T_CAI = F_REPARA + 0.06;
-const SAI_NOTA = [T_INSS, T_INSS + 0.22, T_INSS + 0.44];   // cada pilha perde uma cédula
+const T_CAI = F_NELE + 0.04;
+const SAI_NOTA = [T_IMP1, T_IMP1 + 0.22, T_IMP1 + 0.44];   // cada pilha perde uma cédula
 const pilha = (i: number): Layer => {
   const hw = pw(REP, PI_W / asp("obj-cedulas"), D_PI), c = Wc(REP, PILHAS[i], PI_PY, D_PI), t0 = T_CAI + 0.07 * i;
   return { src: "obj-cedulas.png", x: (c[0] * F) / D_PI, y: ((c[1] - hw / 2) * F) / D_PI, h: (hw * F) / D_PI, d: D_PI, from: t0 - 0.2, sharp: false,
@@ -195,20 +195,6 @@ const pilha = (i: number): Layer => {
       const perde = tt >= SAI_NOTA[i] ? 1 : 0;
       return { dy: cai, s: 1 - 0.07 * perde * outC(lin(tt, SAI_NOTA[i], SAI_NOTA[i] + 0.15)), o: clamp((u + 0.2) / 0.05) };
     }) };
-};
-const Bandeira: React.FC<{ t0: number }> = ({ t0 }) => {
-  const NOW = useNow(), p = outC(clamp((NOW - t0) / 0.18));
-  return (
-    <div style={{ position: "absolute", inset: 0, ...BALOO, transform: `scale(${0.4 + 0.6 * p})`, opacity: clamp((NOW - t0) / 0.06), transformOrigin: "20% 100%" }}>
-      <div style={{ position: "absolute", left: 30, top: 70, width: 7, height: 90, background: "#3a2313" }} />
-      <div style={{ position: "absolute", left: 0, top: 0, width: 200, height: 82, background: "#fbf8ef", border: "5px solid #1c1a17", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 50, lineHeight: 1, color: "#0d5c2e" }}>R$ 122</div>
-    </div>
-  );
-};
-const bandeira = (i: number): Layer => {
-  const c = Wc(REP, PILHAS[i] + 6, PI_PY - 64, D_PI - 0.02), ww = pw(REP, 74, D_PI - 0.02);
-  return Hw(<Bandeira t0={T_CAI + 0.12 + 0.07 * i} />, c, D_PI - 0.02, ww, ww * (160 / 200), 200, 160, { from: T_CAI + 0.1, to: T_INSS + 0.3,
-    mv: (tt) => ({ o: 1 - lin(tt, T_INSS + 0.05 * i, T_INSS + 0.2 + 0.05 * i), dy: -60 * lin(tt, T_INSS + 0.05 * i, T_INSS + 0.2 + 0.05 * i) }) });
 };
 // as cédulas de R$ 20 que saem das pilhas e chegam à mão de F (1ª já na mão em «INSS»)
 const D_VOO = 19.6;
@@ -231,8 +217,7 @@ const NaMao: React.FC = () => {
 };
 // caixa 200 × 280 com o ponto de pega (fx 0,68 · fy 0,06 da nota) perto do topo
 const naMao = (): Layer => Hw(<NaMao />, NOTA_C, D_F - 0.02, NOTA_H * 1.55 * (200 / 280), NOTA_H * 1.55, 200, 280,
-  { from: T_INSS, to: T_ANUN });
-const naMao2 = (): Layer => ({ ...naMao(), from: T_PEGAR, to: undefined });
+  { from: T_IMP1 });
 
 // quem narra (A), à frente do balcão, entra pela esquerda em «Pra mim»
 const D_A = 14.0, Z_A = 8.0, C_A0: V2 = mira(Wc(REP, 514, 648, D_F), D_F, Z_A, 0.56, 0.36), C_Acl = cabe(REP, C_A0, Z_A);
@@ -264,34 +249,71 @@ const g = (tt: number, [p, z]: [V2, number], e?: Key[5], dx = 0, dy = 0, dz = 0)
 const camG0: Key[] = [
   K(A5, [0, 0], 0, 0),
   K(A5 + 0.25, [0, 6], 0.15, 0, "l"),                     // pousa no vidro (ninguém nos primeiros 0,3 s)
-  g(T_AUM + 0.05, C_W, "io"), g(T_INSS - 0.08, C_W, "l", 10, -6, 0.3),   // F, as pilhas, o cartão do aumento
-  g(T_INSS + 0.32, C_Q, "o"), g(T_GOV, C_Q, "l", 8, 4, 0.2),           // «INSS»: a mão puxa as cédulas; «≈ R$ 20»
-  g(T_ANUN + 0.3, C_Q, "io", -30, 20, -0.5), g(T_PRIM, C_Q, "l", -24, 14, -0.3),   // «anuncia»: F lê
-  g(T_PEGAR + 0.2, C_R, "o"), g(T_PRA, C_R, "l", 6, -4, 0.2),            // «primeiro a pegar a parte dele»
+  g(T_REAL + 0.1, C_W, "io"), g(T_QUAT - 0.04, C_W, "l", 10, -6, 0.3),   // F atrás do vidro; «CADA R$ 1 NO MÍNIMO»
+  g(T_QUAT + 0.3, C_W, "o", 0, 20, 1.0), g(F_GOV - 0.08, C_W, "l", 6, 26, 1.2), // «quatrocentos» (impacto): ≈ R$ 413 milhões
+  g(F_GOV + 0.3, C_W, "io"), g(T_SAI - 0.12, C_W, "l"),                    // pousa e segura: o peso «MÍNIMO», as cordas, D
+  g(T_SAI + 0.35, C_Q, "io"), g(T_IMP1 + 0.6, C_Q, "l", 8, 4, 0.2),         // «Sai do imposto»: as pilhas, a mão de F
+  g(T_IMP1 + 1.0, C_R, "o"), g(T_PRA, C_R, "l", 6, -4, 0.2),               // «que todo mundo paga»: F com as notas
   g(T_PRA + 0.45, C_A, "io"), g(T_IMP, C_A, "l", 6, 0, 0.15),            // «Pra mim»: A entra
   g(T_ROUBO - 0.02, C_A, "l", 0, -10, 0.45), g(T_DV0, C_A, "l", 0, -16, 0.6),     // «imposto é roubo»
 ];
 const LAST_G = camG0[camG0.length - 1];
 const camG: Key[] = [...camG0, ...mergulhoJanela(T_DV0 + 0.01, T_KC, [LAST_G[1], LAST_G[2]], LAST_G[3], JAN_C, D_JAN, JAN_HP).slice(1)];
 
-const cartaoAum = hud(camG, (
-  <Cartao t0={T_CENTO} t1={T_QUASE - 0.25} w={720} h={250}>
-    <div style={{ fontSize: 50, lineHeight: 1.1 }}>AUMENTO DA DOMÉSTICA</div>
-    <div style={{ fontSize: 132, lineHeight: 1.0, color: "#0d5c2e" }}>+ R$ 122</div>
-  </Cartao>), 540, 0.175 * 1920, 720, 250, 12.6, T_CENTO - 0.01, T_QUASE - 0.05);
-const cartao20 = hud(camG, (
-  <Cartao t0={T_QUASE} t1={T_ANUN + 0.35} w={510} h={290} rot={2}>
-    <div style={{ fontSize: 124, lineHeight: 1.0, color: "#b3121b" }}>≈ R$ 20</div>
-    <div style={{ fontSize: 46, lineHeight: 1.1 }}>POR MÊS PRO INSS</div>
-    <div style={{ marginTop: 10, fontSize: 28, lineHeight: 1.2, padding: "2px 12px", borderRadius: 8, background: "#c0161b", color: "#fff" }}>conta nossa · 16,3% de R$ 122</div>
-  </Cartao>), 605, 0.525 * 1920, 510, 290, 12.6, T_QUASE - 0.01, T_ANUN + 0.6);
+// o cartão inteiro em «real» (o número pulsa em «quatrocentos»); sai antes de 81,2 (a curtida ocupa y 11–29%)
+const Linha413: React.FC = () => {
+  const NOW = useNow(), b = NOW >= T_QUAT ? Math.exp(-(NOW - T_QUAT) / 0.25) : 0;   // o número pulsa em «quatrocentos»
+  return (
+    <div style={{ transform: `scale(${1 + 0.16 * b})`, display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <div style={{ fontSize: 124, lineHeight: 1.0, color: "#b3121b", whiteSpace: "nowrap" }}>≈ R$ 413</div>
+      <div style={{ fontSize: 52, lineHeight: 1.05, whiteSpace: "nowrap" }}>MILHÕES POR ANO</div>
+      <div style={{ marginTop: 6, fontSize: 26, lineHeight: 1.2, color: "#5b6e62", whiteSpace: "nowrap" }}>PLDO 2027, via imprensa</div>
+    </div>
+  );
+};
+const cartao413 = hud(camG, (
+  <Cartao t0={T_REAL} t1={F_GOV - 0.25} w={720} h={340}>
+    <div style={{ fontSize: 52, lineHeight: 1.1, whiteSpace: "nowrap" }}>CADA R$ 1 NO MÍNIMO</div>
+    <Linha413 />
+  </Cartao>), 540, 0.2 * 1920, 720, 340, 12.6, T_REAL - 0.01, F_GOV - 0.05);
+// o peso «MÍNIMO» no balcão com as cordas para as quatro etiquetas e D (a aposentada) segurando uma delas; tudo preso à
+// tela (a câmera segura parada de F_GOV + 0,3 a «Sai»), abaixo de 30% da altura (a curtida passa por cima até 84,0)
+const ETQ: [React.ReactNode, number, number, number][] = [   // texto, x, y (px do quadro), entra em
+  ["APOSENTADORIAS", 395, 790, T_APOS], ["BPC", 790, 760, T_APOS + 0.35], ["ABONO", 800, 905, T_BENEF], [<>SEGURO-<br />DESEMPREGO</>, 330, 925, T_BENEF + 0.3],
+];
+const PESO = { x: 540, y: 1150 }, MAO_D = { x: 668, y: 1215 };
+const Peso: React.FC = () => {
+  const NOW = useNow(), cai = clamp((NOW - (F_GOV + 0.05)) / 0.22), tr = NOW > T_AMARR && NOW < T_AMARR + 0.3 ? Math.sin((NOW - T_AMARR) * 60) * 4 * (1 - (NOW - T_AMARR) / 0.3) : 0;
+  const puxa = outC(clamp((NOW - T_AMARR) / 0.25)), sai = clamp((NOW - (T_SAI - 0.25)) / 0.2), dP = clamp((NOW - (T_APOS + 0.1)) / 0.25);
+  const py = PESO.y - (1 - cai * cai) * 90;   // cai pouco, no balcão (não atravessa o rosto de F)
+  return (
+    <div style={{ position: "absolute", inset: 0, ...BALOO, opacity: (NOW < F_GOV ? 0 : 1) * (1 - sai) }}>
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+        {ETQ.map(([, x, y, t0], i) => { const o = clamp((NOW - t0) / 0.15); return o > 0 ? <path key={i} d={`M ${PESO.x + (x - PESO.x) * 0.25} ${py - 60} Q ${(x + PESO.x) / 2} ${(y + py) / 2 + 60 * (1 - puxa)} ${x} ${y + 28}`} fill="none" stroke="#c9a46a" strokeWidth={9 + 3 * puxa} strokeLinecap="round" opacity={o} /> : null; })}
+        {dP > 0 ? <path d={`M ${PESO.x + 70} ${py} Q ${PESO.x + 120} ${py + 140 - 60 * puxa} ${MAO_D.x} ${MAO_D.y}`} fill="none" stroke="#c9a46a" strokeWidth={9 + 3 * puxa} strokeLinecap="round" opacity={dP} /> : null}
+      </svg>
+      {dP > 0 ? <Img src={staticFile(`${FRAME.dir}d-cartao.png`)} maxRetries={10} style={{ position: "absolute", left: 612, top: 1000 + 300 * (1 - outC(dP)), width: 568, height: 1100, opacity: clamp(dP * 3) }} /> : null}
+      <div style={{ position: "absolute", left: PESO.x - 135 + tr, top: py - 170, width: 270, height: 180 }}>
+        <div style={{ position: "absolute", left: 95, top: 0, width: 80, height: 60, opacity: clamp(cai * 3), borderRadius: "40px 40px 0 0", border: "16px solid #2b2f36", borderBottom: "none", boxSizing: "border-box" }} />
+        <div style={{ position: "absolute", left: 0, top: 50, width: 270, height: 130, opacity: clamp(cai * 3), background: "linear-gradient(#5b636e, #2b2f36)", clipPath: "polygon(12% 0, 88% 0, 100% 100%, 0 100%)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 54, lineHeight: 1, paddingTop: 10 }}>MÍNIMO</div>
+      </div>
+      {ETQ.map(([txt, x, y, t0], i) => {
+        const o = clamp((NOW - t0) / 0.12), k = 0.6 + 0.4 * outC(clamp((NOW - t0) / 0.16)), b = NOW >= T_AMARR ? Math.exp(-(NOW - T_AMARR) / 0.3) : 0;
+        return o > 0 ? <div key={i} style={{ position: "absolute", left: x - 200, top: y - 40, width: 400, display: "flex", justifyContent: "center", opacity: o, transform: `scale(${k * (1 + 0.08 * b)}) rotate(${(i % 2 ? 3 : -3)}deg)` }}>
+          <div style={{ background: "#fbf8ef", border: "5px solid #1c1a17", borderRadius: 12, padding: "6px 16px 2px", fontSize: 38, lineHeight: 1.05, color: "#1f3f6a", textAlign: "center", whiteSpace: "nowrap", boxShadow: "0 8px 16px rgba(0,0,0,.4)" }}>{txt}</div>
+        </div> : null;
+      })}
+    </div>
+  );
+};
+const peso = hud(camG, <Peso />, 540, 960, 1080, 1920, 12.6, F_GOV - 0.02, T_SAI);
 
 const sG: Shot = {
-  a: A5, b: T_KC, fade: 0, cam: camG, hits: [T_ROUBO],
+  a: A5, b: T_KC, fade: 0, cam: camG, hits: [T_QUAT, T_ROUBO],
   focus: (tt) => (tt < T_PRA ? 40 - (40 - D_F) * lin(tt, A5 + 0.3, A5 + 0.9) : D_F - 1.5 * lin(tt, T_PRA, T_PRA + 0.4)),
   atmos: { poeira: 14, seed: 551, de: A5, raios: { x: 0.5, ang: 0, cor: "rgba(170,205,255,.4)", forca: 0.3 } },
-  layers: [fonte(), ...fundo(REP, A5 + 0.3), fG, janela(), pilha(0), pilha(1), pilha(2), bandeira(0), bandeira(1), bandeira(2),
-    voo(1), voo(2), naMao(), naMao2(), roubo(), aG, cartaoAum, cartao20],
+  layers: [fonte(), ...fundo(REP, A5 + 0.3), fG, janela(), pilha(0), pilha(1), pilha(2),
+    voo(1), voo(2), naMao(), roubo(), aG, cartao413, peso],
 };
 
 // =====================================================================================================================
