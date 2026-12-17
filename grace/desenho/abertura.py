@@ -182,8 +182,8 @@ def quadro(n):
         nega = 2.5 * math.sin(t * 19) if t > o(5.26) else 0
         def atores(b):
             poe(b, spr, 660, 1240, 0.55, sy)
-            poe(b, B['b-pedro-nega'], 1560 + 6 * nega, 1500, 0.95, rot=nega)
-        return quadro_em(P['p-patio'], 1.18, c.mix(980, 1160, p), 820, [atores],
+            poe(b, B['b-pedro-nega'], 1560 + 6 * nega, 1470, 0.8, rot=nega)
+        return quadro_em(P['p-patio'], 1.18, c.mix(980, 1160, p), 770, [atores],
                          [chamas(1080, 1080, 80, t), luz_fogo(1080, 1050, 700, t)])
     if t < o(6.42):    # 9. «Jesus in his» — Pedro grita o nome, bem de perto
         p = lin(t, o(5.78), o(6.42)); tre = 3 * math.sin(t * 31)
@@ -195,6 +195,7 @@ def quadro(n):
         def atores(b):
             for x, pe, k, e in SERVOS: poe(b, (ESP if e else B)['b-servo'], x, pe, k)
             poe(b, B['b-pedro-aquece'], 1260, 1050, 0.1)
+            poe(b, B['b-soldado'], 700 + 220 * (t - o(6.42)), 1190 + 5 * abs(math.sin(t * 7)), 0.2, rot=2 * math.sin(t * 7))
         q = quadro_em(P['p-patio-alto'], c.mix(1.25, 1.4, p), 1140, 880, [atores],
                       [chamas(1138, 925, 40, t), luz_fogo(1138, 925, 330, t), fumaca(1138, 900, t, 0.8)])
         return Image.blend(q, c.tingir(q, (190, 205, 235), 0.6), 0.45 * c.lim((t - o(7.0)) / 0.6))
@@ -232,7 +233,7 @@ def quadro(n):
         return c.impacto_pb(q) if t < o(11.36) else q
     if t < 13.10:      # 16. «him.» — o rosto de Pedro, o fogo tremendo na cara
         p = lin(t, o(11.56), 13.10)
-        return quadro_em(P['c-pedro-rosto'], c.mix(1.0, 1.12, p), PW / 2, c.mix(720, 690, p), [], [luz_fogo(150, 1000, 700, t, 0.8)])
+        return quadro_em(P['c-pedro-rosto'], c.mix(1.0, 1.2, p), PW / 2, c.mix(720, 690, p), [], [luz_fogo(150, 1000, 700, t, 0.8)])
     return depois(t)
 
 # ---------- 13,1 s → fim: os dois fogos (só na versão a) ----------
@@ -250,17 +251,27 @@ def gaivotas(t, sobe=0.0):
     return ator
 
 def agua(y0, y1, t, n=46, sem=2, cor=(255, 214, 150)):
-    """Brilho do sol na água: traços curtos que acendem e apagam fora de fase."""
+    """Brilho do sol na água: traços curtos que acendem e apagam fora de fase, desenhados na placa (atrás de quem está na cena)."""
     r = random.Random(sem); L = [(r.uniform(0, PW), r.uniform(y0, y1), r.uniform(20, 70), r.uniform(0, 6)) for _ in range(n)]
-    def f(q, x0, y0_, s):
-        cam, d = c.luz()
+    def ator(b):
+        d = ImageDraw.Draw(b)
         for x, y, w, fase in L:
-            k = max(0.0, math.sin(t * 2.6 + fase))
-            if k > 0.05:
-                xx, yy = (x + 25 * math.sin(t * .7 + fase) - x0) * s, (y - y0_) * s
-                d.line((xx - w * s / 2, yy, xx + w * s / 2, yy), fill=tuple(int(v * k) for v in cor), width=max(2, int(4 * s)))
-        return c.brilho(q, cam, 8)
-    return f
+            k = math.sin(t * 2.6 + fase)
+            if k > 0.3:
+                xx = x + 25 * math.sin(t * .7 + fase)
+                d.line((xx - w / 2, y, xx + w / 2, y), fill=tuple(int(v * (0.55 + 0.45 * k)) for v in cor), width=5)
+    return ator
+
+def respingo(q, cx, cy, u, escala=1.0, n=40, sem=5):
+    """Água que sobe e cai em gotas, e um anel que abre na superfície (no lugar das pedras do Estouro)."""
+    if not 0 <= u < 0.9: return q
+    r = random.Random(sem); d = ImageDraw.Draw(q); rr = (60 + 420 * c.sai(u / 0.9)) * escala
+    d.ellipse((cx - rr, cy - rr * .18, cx + rr, cy + rr * .18), outline=(235, 244, 250), width=max(2, int(7 * (1 - u))))
+    for _ in range(n):
+        vx, vy, g = r.uniform(-1, 1), r.uniform(.6, 1.4), r.uniform(6, 16) * escala
+        x = cx + vx * 260 * u * escala; y = cy - (vy * 900 * u - 1400 * u * u) * escala
+        if y <= cy + 10: d.ellipse((x - g, y - g * 1.4, x + g, y + g * 1.4), fill=(232, 242, 250))
+    return q
 
 def trilho(placa, y):
     """O que fica na frente do boneco (parapeito, borda do barco) volta por cima dele."""
@@ -274,7 +285,7 @@ def pagina(t, a):
         k = c.lim(acende * 2 - i)
         if k > 0: d.rounded_rectangle((x0 * PK - 8, y0 * PK - 6, (x0 + (x1 - x0) * k) * PK + 8, y1 * PK + 6), 8, outline=(255, 200, 70), width=9)
     q.paste(pg, (90, 90)); s = c.mix(1.0, 1.25, p)
-    cx, cy = c.mix(c.W / 2, c.W / 2 + 40, p), 90 + c.mix(PAG_H / 2, 255 * PK, p)
+    cx, cy = c.mix(c.W / 2, 90 + 380 * PK, p), 90 + c.mix(PAG_H / 2, 255 * PK, p)       # a câmera vai até a palavra
     q = q.transform(q.size, Image.EXTENT, (cx - c.W / 2 / s, cy - c.H / 2 / s, cx + c.W / 2 / s, cy + c.H / 2 / s), Image.BICUBIC)
     return luz_fogo(300, 900, 600, t, 0.6)(q, 0, 0, 1)
 
@@ -282,13 +293,13 @@ def painel(placa, cx, cy, s, w=760, h=500):
     rw, rh = w / s, h / s; x0 = min(max(cx - rw / 2, 0), PW - rw); y0 = min(max(cy - rh / 2, 0), PH - rh)
     return placa.transform((w, h), Image.EXTENT, (x0, y0, x0 + rw, y0 + rh), Image.BICUBIC)
 
-def dois_fogos(t, a_esq, a_dir, z, fundo=(10, 8, 7)):
+def dois_fogos(t, a_esq, a_dir, z, fundo=(10, 8, 7), y=230):
     q = Image.new('RGB', (c.W, c.H), fundo)
     for placa, cx, cy, a, x in ((P['p-patio'], 1080, 1010, a_esq, 150), (P['p-praia'], 574, 1040, a_dir, 1010)):
         if t < a: continue
         k = c.sai((t - a) / 0.18); pn = painel(placa, cx, cy, z + 0.05 * math.sin(t))
-        q.paste(pn, (int(x + (1 - k) * (-300 if x < 900 else 300)), 230))
-        if k >= 1: q = chamas(x + 380, 600 if x < 900 else 570, 95, t, 6, 2 if x < 900 else 6)(q, 0, 0, 1)   # a chama viva por cima da pintada
+        q.paste(pn, (int(x + (1 - k) * (-300 if x < 900 else 300)), y))
+        if k >= 1: q = chamas(x + 380, y + (370 if x < 900 else 340), 95, t, 6, 2 if x < 900 else 6)(q, 0, 0, 1)   # a chama viva por cima da pintada
     return q
 
 def depois(t):
@@ -326,42 +337,37 @@ def depois(t):
         p = lin(t, 20.48, 21.62)
         q = quadro_em(P['p-patio'], c.mix(1.6, 2.4, p), 1080, c.mix(900, 700, p), [],
                       [chamas(1080, 1080, 80, t), luz_fogo(1080, 1050, 600, t), fumaca(1080, 1040, t * 2, 2.8, 14, borra=14)])
-        q = Image.blend(q, Image.new('RGB', q.size, (206, 204, 210)), 0.9 * c.suave((t - 20.9) / 0.5))
+        q = Image.blend(q, Image.new('RGB', q.size, (206, 204, 210)), 0.75 * c.suave((t - 20.9) / 0.5))
         manha = c.cam(P['p-praia'], 1.15, 1500, 640)[0]
         return Image.blend(q, manha, c.suave((t - 21.3) / 0.32))
-    if t < 22.80:      # 25. «The second time, weeks later,» — a praia na madrugada; gaivotas, o barco ao longe
-        p = lin(t, 21.62, 22.80)
-        return quadro_em(P['p-praia'], 1.15, c.mix(1500, 1150, p), c.mix(640, 700, p), [gaivotas(t)],
-                         [agua(560, 900, t), fumaca(574, 1040, t, 0.7, 6)])
-    if t < 23.98:      # 26. «Jesus is» — Jesus de pé junto ao fogo
-        p = lin(t, 22.80, 23.98)
-        return quadro_em(P['p-praia'], c.mix(1.5, 1.65, p), c.mix(760, 720, p), 820,
-                         [lambda b: poe(b, B['b-jesus-praia'], 830, 1130, 0.44, 1.0 + 0.008 * math.sin(t * 4), rot=0.6 * math.sin(t * 1.7)), gaivotas(t)],
-                         [luz_fogo(574, 1060, 260, t), fumaca(574, 1040, t, 0.7, 6), agua(560, 900, t)])
+    if t < 23.98:      # 25–26. «The second time, weeks later, / Jesus is» — do barco ao longe, a câmera voa até Jesus, que já anda para o fogo
+        p = lin(t, 21.62, 23.98)
+        return quadro_em(P['p-praia'], c.mix(1.15, 1.75, p), c.mix(1500, 760, p), c.mix(640, 880, p),
+                         [agua(560, 900, t), lambda b: poe(b, B['b-jesus-praia'], c.mix(900, 840, p), 1130 + 4 * abs(math.sin(t * 5)), 0.22, rot=1.2 * math.sin(t * 5)), gaivotas(t)],
+                         [luz_fogo(574, 1060, 260, t), fumaca(574, 1040, t, 0.7, 6)])
     if t < 24.94:      # 27. «standing beside one» — o peixe e o pão na brasa
         p = lin(t, 23.98, 24.94)
         return quadro_em(P['c-praia-fogo'], c.mix(1.1, 1.3, p), c.mix(1000, 1120, p), 880, [],
                          [fumaca(1000, 860, t * 1.3, 1.0, 8), fumaca(1240, 820, t * 1.1 + 0.4, 0.8, 6), lambda q, *_: BRASA_PERTO.aplica(q, t), luz_fogo(1080, 1000, 700, t, 0.6)])
     if t < 26.24:      # 28. «on a beach at dawn,» — do barco: lá longe, um homem de branco junto a um fogo
         p = lin(t, 24.94, 26.24)
-        return quadro_em(P['p-mar'], c.mix(1.0, 1.25, p), c.mix(1300, 1700, p), c.mix(720, 640, p) + 6 * math.sin(t * 1.6), [gaivotas(t)],
-                         [agua(500, 820, t, sem=3)])
+        return quadro_em(P['p-mar'], c.mix(1.0, 1.25, p), c.mix(1300, 1700, p), c.mix(720, 640, p) + 6 * math.sin(t * 1.6), [agua(500, 820, t, sem=3), gaivotas(t)], [])
     if t < 27.68:      # 29. «waiting for Peter.» — Pedro na borda do barco, a mão nos olhos, reconhece quem é
         p = lin(t, 26.24, 27.68)
         return quadro_em(P['p-mar'], c.mix(1.3, 1.45, p), c.mix(1000, 1080, p), 700 + 8 * math.sin(t * 1.6),
-                         [lambda b: poe(b, B['b-pedro-barco'], 860, 1560, 0.82, 1.0 + 0.01 * math.sin(t * 5), rot=0.8 * math.sin(t * 1.6)), trilho(P['p-mar'], 925)],
-                         [agua(500, 820, t, sem=3)])
+                         [agua(500, 820, t, sem=3), lambda b: poe(b, B['b-pedro-barco'], 860, 1560, 0.82, 1.0 + 0.01 * math.sin(t * 5), rot=0.8 * math.sin(t * 1.6)), trilho(P['p-mar'], 925)], [])
     if t < 28.60:      # 30. (na palavra «Peter») — ele pula na água
-        u = t - 27.68; p = lin(t, 27.68, 28.60); k = c.lim(u / 0.5)
-        x, y = c.mix(900, 1700, k), 820 - 380 * k + 360 * k * k
-        q = quadro_em(P['p-mar'], c.mix(1.05, 1.12, p), 1250, 700, [gaivotas(t, sobe=u * 3)] + ([lambda b: poe(b, B['b-pedro-pula'], x, y, 0.9, rot=-30 * k)] if u < 0.5 else []) + [trilho(P['p-mar'], 925)],
-                      [agua(500, 820, t, sem=3)])
-        q2, (x0, y0, s) = c.cam(P['p-mar'], c.mix(1.05, 1.12, p), 1250, 700)
-        return SPLASH.aplica(q, (1700 - x0) * s, (800 - y0) * s, u - 0.5, escala=1.0, dura=0.9, pedra=(225, 238, 248), po=(140, 170, 195)) if u >= 0.5 else q
+        u = t - 27.68; p = lin(t, 27.68, 28.60); k = c.lim(u / 0.45)
+        x, y = c.mix(900, 1450, k), 930 - 300 * k + 230 * k * k
+        voo = [lambda b: poe(b, B['b-pedro-pula'], x, y, 0.6, rot=c.mix(8, -28, k))] if u < 0.45 else []
+        z, cy = c.mix(1.05, 1.12, p), 700
+        q = quadro_em(P['p-mar'], z, 1250, cy, [agua(500, 820, t, sem=3), gaivotas(t, sobe=u * 3)] + voo + [trilho(P['p-mar'], 925)], [])
+        x0, y0, s = c.cam(P['p-mar'], z, 1250, cy)[1]
+        return respingo(q, (1450 - x0) * s, (860 - y0) * s, u - 0.45, escala=s)
     if t < 29.50:      # 31. (pausa) — Jesus no fogo, esperando
         p = lin(t, 28.60, 29.50)
-        return quadro_em(P['p-praia'], c.mix(2.3, 2.45, p), 830, 690,
-                         [lambda b: poe(b, B['b-jesus-praia'], 830, 1130, 0.44, 1.0 + 0.008 * math.sin(t * 4), rot=0.6 * math.sin(t * 1.7))],
+        return quadro_em(P['p-praia'], c.mix(2.0, 2.15, p), c.mix(760, 800, p), 900,
+                         [agua(560, 900, t), lambda b: poe(b, B['b-jesus-praia'], 840, 1130, 0.22, 1.0 + 0.008 * math.sin(t * 4), rot=0.6 * math.sin(t * 1.7))],
                          [luz_fogo(574, 1060, 260, t), fumaca(574, 1040, t, 0.7, 6)])
     if t < 30.30:      # 32. «Why would Jesus» — a pergunta no rosto de Pedro, agora na luz da manhã
         p = lin(t, 29.50, 30.30)
@@ -374,23 +380,21 @@ def depois(t):
         return quadro_em(P['c-praia-fogo'], c.mix(1.3, 1.45, lin(t, 30.84, 31.34)), 1080, 900, [], [fumaca(1000, 860, t * 1.3, 1.0, 8), lambda q, *_: BRASA_PERTO.aplica(q, t)])
     if t < T_TIT:      # 35. «kind of fire?» — mergulho nas brasas, até o clarão
         p = lin(t, 31.34, T_TIT)
-        q = quadro_em(P['c-brasas'], c.mix(1.0, 1.7, p ** 1.5), PW / 2, 720, [], [lambda q, *_: BRASA_PERTO.aplica(BRASA.aplica(q, t * 1.5), t)])
-        return c.clarao(q, (t - (T_TIT - 0.12)) / 0.12)
+        return quadro_em(P['c-brasas'], c.mix(1.0, 1.7, p ** 1.5), PW / 2, 720, [], [lambda q, *_: BRASA_PERTO.aplica(BRASA.aplica(q, t * 1.5), t)])
     p = lin(t, T_TIT, FIM)  # título: os dois fogos, lado a lado; o nome entra na legenda; tudo apaga no fim
-    q = BRASA.aplica(dois_fogos(t, T_TIT - 1, T_TIT - 1, c.mix(1.35, 1.9, p), fundo=(6, 5, 4)), t)
-    q = c.clarao(q, 1 - (t - T_TIT) / 0.25)
+    q = BRASA.aplica(dois_fogos(t, T_TIT, T_TIT + 0.15, c.mix(1.35, 1.9, p), fundo=(6, 5, 4), y=380), t)
     return Image.blend(q, Image.new('RGB', q.size), c.lim((t - (FIM - 0.8)) / 0.8))
 
 ROTULOS = [  # (início, fim, ASS) — nomes no alto ao centro, fontes no canto, a palavra grega, o placar e o título
-    (2.71, 3.62, r'{\an9\pos(1880,36)\fs50}JOHN 18:10'), (4.96, 6.92, r'{\an9\pos(1880,36)\fs50}MARK 14:71'),
-    (8.10, 11.72, r'{\an9\pos(1880,36)\fs50}LUKE 22:60–61'), (13.68, 14.68, r'{\an8\pos(960,90)\fs96}JOHN'),
-    (14.68, 17.80, r'{\an9\pos(1880,36)\fs50}JOHN 18:18'),
+    (2.71, 3.62, r'{\an9\pos(1880,36)\fs62}JOHN 18:10'), (4.96, 6.92, r'{\an9\pos(1880,36)\fs62}MARK 14:71'),
+    (8.10, 11.72, r'{\an9\pos(1880,36)\fs62}LUKE 22:60–61'), (13.68, 14.68, r'{\an8\pos(960,90)\fs96}JOHN'),
+    (14.68, 17.80, r'{\an9\pos(1880,36)\fs62}JOHN 18:18'),
     (17.36, 19.0, r'{\an8\pos(1560,330)\fnDejaVu Serif\b1\fs120\c&H0080D8FF&}ἀνθρακιά'), (17.36, 19.0, r'{\an8\pos(1560,480)\fs54}ANTHRAKIA · A CHARCOAL FIRE'),
-    (17.80, 19.0, r'{\an1\pos(60,1050)\fs40}CODEX SINAITICUS · 4TH CENTURY · JOHN 21:9'),
+    (17.80, 19.0, r'{\an1\pos(60,1050)\fs48}CODEX SINAITICUS · 4TH CENTURY · JOHN 21:9'),
     (19.68, 20.48, r'{\an8\pos(960,40)\fs150\c&H0000D7FF&}ONLY 2{\fnDejaVu Sans\b1\fs120}×'),
-    (19.08, 20.48, r'{\an8\pos(530,760)\fs46}JOHN 18:18 · NIGHT'), (19.68, 20.48, r'{\an8\pos(1390,760)\fs46}JOHN 21:9 · DAWN'),
-    (21.62, 24.94, r'{\an9\pos(1880,36)\fs50}JOHN 21:9'),
-    (T_TIT + 0.12, FIM - 0.5, r'{\an5\pos(960,540)\fs210\fad(200,600)}THE TWO FIRES'),
+    (19.08, 20.48, r'{\an8\pos(530,760)\fs54}JOHN 18:18 · NIGHT'), (19.68, 20.48, r'{\an8\pos(1390,760)\fs54}JOHN 21:9 · DAWN'),
+    (21.62, 24.94, r'{\an9\pos(1880,36)\fs62}JOHN 21:9'),
+    (T_TIT + 0.12, FIM - 0.5, r'{\an2\pos(960,330)\fs190\fad(200,500)}THE TWO FIRES'),
 ]
 
 def prova(ns, caminho, col=6):
