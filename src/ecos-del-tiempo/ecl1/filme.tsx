@@ -55,19 +55,19 @@ const treme = (env: (t: number) => number, A: number) => (L: Layer): Layer => {
 };
 
 // ---------- texto ----------
-const FELL = "Fell, 'IM FELL English', Georgia, serif", CINZEL = "Cinzel, 'Liberation Serif', serif";
-const PINTADO: React.CSSProperties = { fontFamily: CINZEL, fontWeight: 700, color: "#a3271c", letterSpacing: "0.03em", textShadow: "0 0 1px rgba(120,20,10,.6)" };
-const TINTA: React.CSSProperties = { fontFamily: FELL, color: "#3a220e" };
-const PENA: React.CSSProperties = { fontFamily: FELL, color: "#1d140b" };
-const RISCO: React.CSSProperties = { fontFamily: CINZEL, fontWeight: 600, color: "rgba(40,30,24,.95)", letterSpacing: "0.06em" };
-const ES = (fs: number): React.CSSProperties => ({ fontFamily: "Baloo", color: "#fff", WebkitTextStroke: `${fs * 0.15}px #1a120c`, paintOrder: "stroke fill" });
+export const FELL = "Fell, 'IM FELL English', Georgia, serif", CINZEL = "Cinzel, 'Liberation Serif', serif";
+export const PINTADO: React.CSSProperties = { fontFamily: CINZEL, fontWeight: 700, color: "#a3271c", letterSpacing: "0.03em", textShadow: "0 0 1px rgba(120,20,10,.6)" };
+export const TINTA: React.CSSProperties = { fontFamily: FELL, color: "#3a220e" };
+export const PENA: React.CSSProperties = { fontFamily: FELL, color: "#1d140b" };
+export const RISCO: React.CSSProperties = { fontFamily: CINZEL, fontWeight: 600, color: "rgba(40,30,24,.95)", letterSpacing: "0.06em" };
+export const ES = (fs: number): React.CSSProperties => ({ fontFamily: "Baloo", color: "#fff", WebkitTextStroke: `${fs * 0.15}px #1a120c`, paintOrder: "stroke fill" });
 
-type Fila = { la: string; es?: string; w: [number, number]; v?: number; fs?: number; marca?: number; hl?: number };
+export type Fila = { la: string; es?: string; w: [number, number]; v?: number; fs?: number; marca?: number; hl?: number };
 type EscritoP = { w: number; h: number; filas: Fila[]; y0: number; lh: number; fs: number; la: React.CSSProperties;
   fonte?: string; fy?: number; fonteSt?: React.CSSProperties; cai?: number; quebra?: number; esK?: number };
 // Linhas que se escrevem (w = início e fim), viram espanhol numa varredura (v) e podem levar marca-texto (marca), destaque (hl),
 // cair (cai) ou ser cortadas por uma rachadura (quebra). Tamanhos em fração da altura da caixa.
-const Escrito: React.FC<EscritoP> = (p) => {
+export const Escrito: React.FC<EscritoP> = (p) => {
   const NOW = useNow();
   return (
     <div style={{ width: p.w, height: p.h, position: "relative" }}>
@@ -113,8 +113,8 @@ const Escrito: React.FC<EscritoP> = (p) => {
 // Um texto por vez (conserto 1, 17/12): o latim se escreve (w), fica ≈ 2 s e some em `sai`; depois cada frase da tradução
 // entra SOZINHA no tempo da voz, grande e centrada (hl = hora em que a frase vira amarela com pulso). `fonte` = selo de prova
 // no pé da peça, ≥ 28 px de letra na TV. Tamanhos em px da caixa (htmlS: px de tela com a câmera no ponto C do plano).
-type Frase = { l: string[]; a: number; b: number; hl?: number };
-const Vira: React.FC<{ w: number; h: number; la: { t: string; w: [number, number]; fs?: number }[]; laSt: React.CSSProperties; laFs: number;
+export type Frase = { l: string[]; a: number; b: number; hl?: number };
+export const Vira: React.FC<{ w: number; h: number; la: { t: string; w: [number, number]; fs?: number }[]; laSt: React.CSSProperties; laFs: number;
   sai: number; frases: Frase[]; esFs: number; fonte?: string; fonteSt?: React.CSSProperties; fonteFs: number; area?: number; laLh?: number }> = (p) => {
   const NOW = useNow(), area = p.area ?? 0.84, oLa = 1 - lin(NOW, p.sai, p.sai + 0.16);
   const f = p.frases.find((x) => NOW >= x.a && NOW < x.b);
@@ -191,7 +191,7 @@ const Pieza: React.FC<{ w: number; h: number; img: string; caja: [number, number
     </div>
   );
 // cartão do nome, colado em quem ele nomeia
-const Nome: React.FC<{ w: number; h: number; nome: string; sub?: string; from: number; to?: number }> = ({ w, h, nome, sub, from, to }) => {
+export const Nome: React.FC<{ w: number; h: number; nome: string; sub?: string; from: number; to?: number }> = ({ w, h, nome, sub, from, to }) => {
   const NOW = useNow(), p = outC((NOW - from) / 0.3), s = to === undefined ? 0 : lin(NOW, to - 0.25, to);
   return (
     <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center", opacity: p * (1 - s) }}>
@@ -208,7 +208,7 @@ const nome = (nm: string, sub: string | undefined, from: number, sx: number, sy:
 const carimbo = (txt: string, from: number, sx: number, sy: number, d: number, Ws: number, c: Cam, rot = -8) =>
   htmlS((w, h) => <Stamp txt={txt} from={from} rot={rot} w={w} h={h} />, sx, sy, d, Ws, Ws * 0.34, c, { from });
 
-const Pregunta: React.FC<{ w: number; h: number; from: number }> = ({ w, h, from }) => {
+export const Pregunta: React.FC<{ w: number; h: number; from: number }> = ({ w, h, from }) => {
   const NOW = useNow(), e1 = lin(NOW, from, from + 0.55), e2 = lin(NOW, from + 0.45, from + 1.05);
   const st: React.CSSProperties = { fontFamily: CINZEL, fontWeight: 900, fontSize: h * 0.36, color: "#fff6e6", letterSpacing: h * 0.02, lineHeight: 1.12,
     whiteSpace: "nowrap", textShadow: "0 6px 26px rgba(0,0,0,.9), 0 3px 0 #2a1a10" };
@@ -246,13 +246,13 @@ const Buraco: React.FC<{ w: number; h: number; bg: string }> = ({ w, h, bg }) =>
   );
 };
 // pintura real (arquivo/) num quadro escuro
-const Pintura: React.FC<{ w: number; h: number; src: string }> = ({ w, h, src }) => (
+export const Pintura: React.FC<{ w: number; h: number; src: string }> = ({ w, h, src }) => (
   <div style={{ width: w, height: h, position: "relative", boxShadow: "0 0 0 10px #2b1d12, 0 0 0 14px #8a6a3a, 0 30px 80px rgba(0,0,0,.8)" }}>
     <Img src={staticFile(`${FRAME.dir}arquivo/${src}.jpg`)} maxRetries={10} style={{ width: w, height: h, display: "block" }} />
   </div>
 );
 // (staticFile dentro do componente: FRAME.dir só vale depois do setFrame do index)
-const Quadro: React.FC<{ w: number; h: number; src: string }> = ({ w, h, src }) =>
+export const Quadro: React.FC<{ w: number; h: number; src: string }> = ({ w, h, src }) =>
   <Img src={staticFile(`${FRAME.dir}arquivo/${src}.jpg`)} maxRetries={10} style={{ width: w, height: h, display: "block" }} />;
 const Cor: React.FC<{ w: number; h: number; c: string }> = ({ w, h, c }) => <div style={{ width: w, height: h, background: c }} />;
 const Brilho: React.FC<{ w: number; h: number }> = ({ w, h }) => {
@@ -278,7 +278,7 @@ const poeiraCai = (i: number, a: number): Layer => {
 };
 
 // ---------- texto da época (FATOS.md §1, §3, §5) ----------
-const ANUNCIO: Omit<Fila, "w" | "v">[] = [
+export const ANUNCIO: Omit<Fila, "w" | "v">[] = [
   { la: "IN PRAEDIS IULIAE", es: "EN LAS PROPIEDADES" }, { la: "SP. F. FELICIS", es: "DE JULIA FÉLIX" }, { la: "LOCANTUR", es: "SE RENTAN", fs: 1.25 },
   { la: "BALNEUM VENERIUM", es: "UN BAÑO DE LUJO" }, { la: "ET NONGENTUM TABERNAE", es: "TIENDAS" }, { la: "PERGULAE CENACULA", es: "Y DEPARTAMENTOS" },
   { la: "EX IDIBUS AUG. PRIMIS", es: "DESDE ESTE AGOSTO" }, { la: "IN IDUS AUG. SEXTAS", es: "HASTA EL SEXTO AGOSTO" },
@@ -576,28 +576,46 @@ export const CARDS: Card[] = [
 // ---------- por cima do filme (tela): título, selo das pinturas, poeira do corte da fala 1→2, escuro da fala 3 ----------
 // Conserto 17/12: o título é «POMPEYA · LA ÚLTIMA SEMANA» (o nome do vídeo), em tela, tremendo junto com a rua e sem sair
 // pela borda; a poeira some até 6,3 s; o escuro de «deja de ser normal» dura 0,5 s; selos com letra ≥ 28 px.
-type Selo = { a: number; b: number; titulo: string; sub?: string };
-const SELOS: Selo[] = [
+export type Selo = { a: number; b: number; titulo: string; sub?: string };
+export const SELOS: Selo[] = [
   { a: 48.6, b: 50.9, titulo: "PINTURA REAL · 1885", sub: "Stefan Bakałowicz, «Pompeya»" },
   { a: 64.1, b: 65.95, titulo: "PINTURA REAL · 1833", sub: "Karl Briulov, «El último día de Pompeya»" },
 ];
 // carimbo em tela (no mundo ele ficava atrás do altar da frente ou corria pela paralaxe com a câmera andando)
 const CARIMBOS = [{ txt: "TABLILLAS · AÑOS 15–62", a: 62.4, b: 64.0, x: 500, y: 640, w: 300, rot: -6 }];
+// escuro de «deja de ser normal» (≤ 0,5 s até o preto, volta no corte)
+export const escuroAt = (t: number) => (t < 19.2 ? 0 : t < 19.6 ? lin(t, 19.2, 19.35) : 1 - lin(t, 19.6, 19.7));
+// título do vídeo; k = escala, treme = acompanha o tremor da rua desenhada (a versão realista não treme: o clipe já treme)
+export const Titulo: React.FC<{ t: number; left: number; top: number; k?: number; treme?: boolean }> = ({ t, left, top, k = 1, treme = true }) => {
+  const tit = 1 - lin(t, 3.4, 4.0), env = treme ? (t < 2.6 ? 1 : 1 - 0.9 * lin(t, 2.6, 4.6)) : 0;
+  const sombra = "0 6px 26px rgba(0,0,0,.8), 0 3px 0 #3a2210";
+  if (tit <= 0) return null;
+  return (
+    <div style={{ position: "absolute", left, top, opacity: tit, transform: `translate(${env * 11 * ruido(t, 1)}px, ${env * 8 * ruido(t, 4)}px)` }}>
+      <div style={{ fontFamily: CINZEL, fontWeight: 900, fontSize: 150 * k, color: "#fff4dc", letterSpacing: 10 * k, lineHeight: 1, textShadow: sombra }}>POMPEYA</div>
+      <div style={{ fontFamily: CINZEL, fontWeight: 700, fontSize: 58 * k, color: "#ffd27a", letterSpacing: 12 * k, marginTop: 14 * k, whiteSpace: "nowrap",
+        textShadow: "0 4px 18px rgba(0,0,0,.85), 0 2px 0 #3a2210" }}>LA ÚLTIMA SEMANA</div>
+    </div>
+  );
+};
+// selo «PINTURA REAL» no canto de cima à esquerda
+export const SeloTela: React.FC<{ s: Selo; t: number }> = ({ s, t }) => {
+  const p = outC((t - s.a) / 0.3), q = lin(t, s.b - 0.3, s.b);
+  return (
+    <div style={{ position: "absolute", left: 64, top: 56, opacity: p * (1 - q), transform: `translateX(${(1 - p) * -60}px) rotate(-1.5deg)`,
+      background: "#f3eee2", padding: "18px 30px 16px", boxShadow: "0 14px 30px rgba(0,0,0,.55)" }}>
+      <div style={{ fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: 50, color: "#2a2018", letterSpacing: 1 }}>{s.titulo}</div>
+      {s.sub ? <div style={{ fontFamily: "'Courier New', Courier, monospace", fontSize: 32, color: "#4a3d30", marginTop: 6 }}>{s.sub}</div> : null}
+    </div>
+  );
+};
 export const Sobre: React.FC = () => {
   const t = useCurrentFrame() / FPS;
   const po = clamp((t - 5.7) / 0.25) * (1 - lin(t, 6.0, 6.3));
-  const escuro = t < 19.2 ? 0 : t < 19.6 ? lin(t, 19.2, 19.35) : 1 - lin(t, 19.6, 19.7);
-  const tit = 1 - lin(t, 3.4, 4.0), env = (t < 2.6 ? 1 : 1 - 0.9 * lin(t, 2.6, 4.6));
-  const sombra = "0 6px 26px rgba(0,0,0,.8), 0 3px 0 #3a2210";
+  const escuro = escuroAt(t);
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      {tit > 0 ? (
-        <div style={{ position: "absolute", left: 96, top: 250, opacity: tit, transform: `translate(${env * 11 * ruido(t, 1)}px, ${env * 8 * ruido(t, 4)}px)` }}>
-          <div style={{ fontFamily: CINZEL, fontWeight: 900, fontSize: 150, color: "#fff4dc", letterSpacing: 10, lineHeight: 1, textShadow: sombra }}>POMPEYA</div>
-          <div style={{ fontFamily: CINZEL, fontWeight: 700, fontSize: 58, color: "#ffd27a", letterSpacing: 12, marginTop: 14, whiteSpace: "nowrap",
-            textShadow: "0 4px 18px rgba(0,0,0,.85), 0 2px 0 #3a2210" }}>LA ÚLTIMA SEMANA</div>
-        </div>
-      ) : null}
+      <Titulo t={t} left={96} top={250} />
       {po > 0 ? (
         <AbsoluteFill style={{ opacity: po }}>
           <AbsoluteFill style={{ background: "rgba(150,118,84,.7)" }} />
@@ -614,16 +632,7 @@ export const Sobre: React.FC = () => {
           <Stamp txt={c.txt} from={c.a} rot={c.rot} w={c.w} h={c.w * 0.34} />
         </div>
       ))}
-      {SELOS.filter((s) => t >= s.a && t < s.b).map((s) => {
-        const p = outC((t - s.a) / 0.3), q = lin(t, s.b - 0.3, s.b);
-        return (
-          <div key={s.titulo} style={{ position: "absolute", left: 64, top: 56, opacity: p * (1 - q), transform: `translateX(${(1 - p) * -60}px) rotate(-1.5deg)`,
-            background: "#f3eee2", padding: "18px 30px 16px", boxShadow: "0 14px 30px rgba(0,0,0,.55)" }}>
-            <div style={{ fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: 50, color: "#2a2018", letterSpacing: 1 }}>{s.titulo}</div>
-            {s.sub ? <div style={{ fontFamily: "'Courier New', Courier, monospace", fontSize: 32, color: "#4a3d30", marginTop: 6 }}>{s.sub}</div> : null}
-          </div>
-        );
-      })}
+      {SELOS.filter((s) => t >= s.a && t < s.b).map((s) => <SeloTela key={s.titulo} s={s} t={t} />)}
     </AbsoluteFill>
   );
 };

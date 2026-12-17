@@ -7,6 +7,7 @@ import { FRAME, camAt, setFrame } from "../../ponzi/motor";
 import type { Key, Layer, Shot } from "../../ponzi/motor";
 import BORDAS from "./bordas.json";
 import { SHOTS } from "./filme";
+import { PLANOS_REAL } from "./real";
 
 setFrame(1920, 1080, "edt/ecl1/");
 const F = 10, LADO = ["cima", "direita", "baixo", "esquerda"];
@@ -49,4 +50,14 @@ SHOTS.forEach((S: Shot, n) => {
   }
 });
 console.log(achados.length ? achados.join("\n") : "nenhuma borda à mostra");
-process.exit(achados.length ? 1 : 0);
+// EdtEcl1Real (real.tsx): a câmera sobre o clipe/fundo parado tem de cobrir o quadro inteiro em todo quadro
+const real: string[] = [];
+for (const p of PLANOS_REAL) {
+  if (!p.cam) continue;
+  for (let f = Math.ceil(p.a * 30); f < p.b * 30; f++) {
+    const c = p.cam(f / 30);
+    if (c.s < 1 || c.x > 0.01 || c.y > 0.01 || c.x + c.s * 1920 < 1919.99 || c.y + c.s * 1080 < 1079.99) { real.push(`${(f / 30).toFixed(2)} s ${p.id}: borda do clipe à mostra`); break; }
+  }
+}
+console.log("EdtEcl1Real:", real.length ? real.join("\n") : "nenhuma borda à mostra");
+process.exit(achados.length || real.length ? 1 : 0);
