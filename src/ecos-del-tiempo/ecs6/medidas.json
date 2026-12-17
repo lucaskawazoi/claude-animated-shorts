@@ -1,0 +1,237 @@
+{
+ "chico-ojos": {
+  "h": 986,
+  "head": [
+   0.484,
+   0.383
+  ],
+  "w": 681
+ },
+ "chicos-techo": {
+  "h": 490,
+  "head": [
+   0.218,
+   0.421
+  ],
+  "w": 1407
+ },
+ "corte-hombre": {
+  "h": 982,
+  "head": null,
+  "w": 1438
+ },
+ "corte-sin-banco": {
+  "h": 982,
+  "head": null,
+  "w": 1438
+ },
+ "corte-vacio": {
+  "h": 982,
+  "head": null,
+  "w": 1438
+ },
+ "dueno-presenta": {
+  "h": 1385,
+  "head": [
+   0.302,
+   0.127
+  ],
+  "w": 725
+ },
+ "dueno-puerta": {
+  "h": 1318,
+  "head": [
+   0.505,
+   0.141
+  ],
+  "w": 658
+ },
+ "dueno-tapa": {
+  "h": 1374,
+  "head": [
+   0.698,
+   0.151
+  ],
+  "w": 655
+ },
+ "dueno-vela": {
+  "h": 1313,
+  "head": [
+   0.502,
+   0.128
+  ],
+  "w": 747
+ },
+ "fila": {
+  "h": 798,
+  "head": [
+   0.05,
+   0.228
+  ],
+  "w": 1347
+ },
+ "hombre-agacha": {
+  "h": 1008,
+  "head": [
+   0.763,
+   0.211
+  ],
+  "w": 742
+ },
+ "hombre-cama": {
+  "h": 685,
+  "head": [
+   0.118,
+   0.417
+  ],
+  "w": 1342
+ },
+ "hombre-de-pie": {
+  "h": 1451,
+  "head": [
+   0.508,
+   0.099
+  ],
+  "w": 281
+ },
+ "hombre-doblado": {
+  "h": 1133,
+  "head": [
+   0.595,
+   0.19
+  ],
+  "w": 450
+ },
+ "hombre-fuera": {
+  "h": 967,
+  "head": [
+   0.38,
+   0.123
+  ],
+  "w": 523
+ },
+ "hombre-sale": {
+  "h": 896,
+  "head": [
+   0.382,
+   0.133
+  ],
+  "w": 522
+ },
+ "napoleon-sorpresa": {
+  "h": 1293,
+  "head": [
+   0.349,
+   0.232
+  ],
+  "w": 842
+ },
+ "napoleon-trampa": {
+  "h": 1204,
+  "head": [
+   0.469,
+   0.25
+  ],
+  "w": 841
+ },
+ "obj-caballo": {
+  "h": 928,
+  "head": null,
+  "w": 415
+ },
+ "obj-engranes": {
+  "h": 937,
+  "head": null,
+  "w": 886
+ },
+ "obj-mano-turco": {
+  "h": 886,
+  "head": null,
+  "w": 806
+ },
+ "obj-mesa": {
+  "h": 582,
+  "head": null,
+  "w": 1276
+ },
+ "obj-monedas": {
+  "h": 951,
+  "head": null,
+  "w": 1157
+ },
+ "obj-mosquito": {
+  "h": 830,
+  "head": null,
+  "w": 950
+ },
+ "obj-peon": {
+  "h": 753,
+  "head": null,
+  "w": 341
+ },
+ "obj-regla": {
+  "h": 1467,
+  "head": null,
+  "w": 120
+ },
+ "obj-rey": {
+  "h": 915,
+  "head": null,
+  "w": 317
+ },
+ "obj-vela": {
+  "h": 1204,
+  "head": null,
+  "w": 824
+ },
+ "obj-vela-apagada": {
+  "h": 1394,
+  "head": null,
+  "w": 831
+ },
+ "publico-siluetas": {
+  "h": 376,
+  "head": null,
+  "w": 1536
+ },
+ "rival-frente": {
+  "h": 1164,
+  "head": [
+   0.684,
+   0.206
+  ],
+  "w": 796
+ },
+ "turco-abierto": {
+  "h": 939,
+  "head": [
+   0.435,
+   0.175
+  ],
+  "w": 657
+ },
+ "turco-barre": {
+  "h": 935,
+  "head": [
+   0.636,
+   0.168
+  ],
+  "w": 792
+ },
+ "turco-cerrado": {
+  "h": 939,
+  "head": [
+   0.435,
+   0.175
+  ],
+  "w": 657
+ },
+ "turco-gira": {
+  "h": 939,
+  "head": [
+   0.44,
+   0.175
+  ],
+  "w": 657
+ }
+}
