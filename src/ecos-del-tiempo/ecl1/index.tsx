@@ -6,6 +6,7 @@
 //   versão ULTRA-REALISTA (real.tsx, clipes Kling): a mesma linha com EdtEcl1Real ... out/ecl1/real.mp4
 //   trecho 2 «AÑO 62 · EL PRIMER AVISO» (cap1.tsx, nível barato: 4 clipes + fotos animadas): EdtEcl1Cap1 0-2339 out/ecl1/cap1.mp4
 //   bloco 3 «LA TABERNA» (cap2.tsx, mesmo nível): EdtEcl1Cap2 0-2213 out/ecl1/cap2.mp4; bordas: bun src/ecos-del-tiempo/ecl1/confere-cap2.ts
+//   bloco 4 «LAS PAREDES HABLABAN» (cap3.tsx, mesmo nível): EdtEcl1Cap3 0-2108 out/ecl1/cap3.mp4; bordas: bun src/ecos-del-tiempo/ecl1/confere-cap3.ts
 import "./medidas";
 import React from "react";
 import { AbsoluteFill, Composition, continueRender, delayRender, registerRoot, staticFile } from "remotion";
@@ -15,6 +16,7 @@ import { CARDS, SHOTS, Sobre } from "./filme";
 import { FilmeReal } from "./real";
 import { FIM_CAP1, FilmeCap1 } from "./cap1";
 import { FIM_CAP2, FilmeCap2 } from "./cap2";
+import { FIM_CAP3, FilmeCap3 } from "./cap3";
 import W from "./palavras.json";
 
 setFrame(1920, 1080, "edt/ecl1/");
@@ -48,5 +50,7 @@ registerRoot(() => (
     <Composition id="EdtEcl1Cap1" component={FilmeCap1} durationInFrames={Math.round(FIM_CAP1 * FPS)} fps={FPS} width={1920} height={1080} />
     {/* bloco 3 «LA TABERNA» (73,8 s): fotos fatiadas e animadas + 4 clipes Kling + 2 da abertura (H/MONTADOR-cap2.md, entrega H/MONTAGEM-cap2.md) */}
     <Composition id="EdtEcl1Cap2" component={FilmeCap2} durationInFrames={Math.round(FIM_CAP2 * FPS)} fps={FPS} width={1920} height={1080} />
+    {/* bloco 4 «LAS PAREDES HABLABAN» (70,3 s): fotos fatiadas e animadas + 4 clipes Kling (H/MONTADOR-cap3.md, entrega H/MONTAGEM-cap3.md) */}
+    <Composition id="EdtEcl1Cap3" component={FilmeCap3} durationInFrames={Math.round(FIM_CAP3 * FPS)} fps={FPS} width={1920} height={1080} />
   </>
 ));
