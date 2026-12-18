@@ -140,7 +140,7 @@ const feixe = (x0: number, y0: number, d: number, L: number, larg: number, ang0:
 
 // ---------- efeitos novos dos blocos 5–6 ----------
 // pedra-pomes caindo numa caixa (px da foto): pedrinhas cinza-claras com rastro, vento inclina (vx); a densidade sobe de t0 a t0 + 1,2 s
-const pomes = (x0: number, y0: number, x1: number, y1: number, d: number, n: number, s: number, t0: number, v = 700, vx = 60, tam = 4.5, cor = "196,186,170"): Fx => ({ d, r: (t, c) => {
+const pomes = (x0: number, y0: number, x1: number, y1: number, d: number, n: number, s: number, t0: number, v = 700, vx = 60, tam = 6.5, cor = "150,140,126"): Fx => ({ d, r: (t, c) => {
   const m = Math.round(n * sst((t - t0) / 1.2));
   return (
     <React.Fragment>
@@ -283,7 +283,7 @@ V("5.1", 293.5, 300.25, "real/r02-plinio", 0, 0.74);
     fx: [chama(n, "mar52", 1260, 470, 560, 300, q, 6, 0.6), chama(n, "mar52b", 1250, 300, 520, 130, q, 4, 0.5), chama(n, "folha52", 120, 160, 240, 300, q, 5),
       passaros(4, 1250, 160, 299.8, q - 0.5, -60, 2, 10, 501, 3.2, "236,236,236"), passaros(3, 900, 120, 300.6, q - 0.5, 70, -3, 8, 503, 3.4, "236,236,236"),
       poeira(300, 200, 1100, 900, q, 30, 505, "255,240,214", 0.6)] },
-    { tela: (t) => nome(t, "PLINIO · 17 AÑOS", "EL TESTIGO", 300.7, 1400, 640, 305.1) });
+    { tela: (t) => nome(t, "PLINIO · 17 AÑOS", "EL TESTIGO", 300.7, 1400, 640, 305.1, 175) });
 }
 // 3 · 305,2–307,8 · «Vivía al otro lado de la bahía, en Miseno…»: o porto da frota; lateral com paralaxe (ninguém perto).
 // Vida: a água brilha, gaivotas, sombra de nuvem que atravessa o porto, bruma no mar
@@ -303,7 +303,7 @@ V("5.1", 293.5, 300.25, "real/r02-plinio", 0, 0.74);
     luzCena: (t) => 1 - 0.12 * nublado(t, 309.0, 310.8, 0.6),
     fx: [poeira(500, 90, 980, 700, q, 50, 541, "255,236,200", 0.85), mancha(640, 120, 980, 620, q, (t) => 0.3 - 0.3 * nublado(t, 309.0, 310.8, 0.6), 1),
       feixe(960, 160, q, 520, 260, 160, -1.5, 307.8, "255,236,206", 0.2)] },
-    { tela: (t) => nome(t, "PLINIO EL VIEJO", "ALMIRANTE", 308.25, 480, 300, 312.3) });
+    { tela: (t) => nome(t, "PLINIO EL VIEJO", "ALMIRANTE", 308.25, 500, 300, 312.3, 175) });
 }
 // 5 · 312,4–317,35 · «Décadas después, contó esos días en dos cartas al historiador Tácito»: Plínio adulto (o meio do clipe, lento,
 // desfocado) e o manuscrito real no centro, o selo da abertura «MANUSCRITO REAL · SIGLO XIV»
@@ -316,7 +316,7 @@ P.push({ id: "5.6", a: 317.35, b: 322.94, fundo: (t) => <Mapa t={t} a={317.35} b
 // para a praça (paralaxe). Vida: sombra de nuvem, pássaros, poeira e bruma de obra
 {
   const n = "c1-09-andamios", q = ds(n, 2);
-  F("5.7", 322.94, 327.12, { nome: n, cam: [kp(322.94, 1010, 380, 1.3, q), kp(327.2, 900, 520, 1.12, q, "io")],
+  F("5.7", 322.94, 327.12, { nome: n, cam: [kc(322.94, 2, -26, 0.75), kc(327.2, 8, 20, 0.25, "io")],
     luzCena: (t) => 1 - 0.1 * nublado(t, 324.2, 325.8, 0.6),
     fx: [...sombra(n, [1, 2, 3], -600, 600, 322.94, 380, 800, 600, 0.42), passaros(5, 700, 150, 322.4, ds(n, 0) - 1, 90, -4, 12, 571, 3.3),
       poeira(300, 500, 1500, 1000, ds(n, 2) - 0.3, 50, 572, "255,236,200", 0.7), nevoa(700, 880, ds(n, 3), 900, 140, 40, 0.18, 4, "236,220,196")] });
@@ -325,7 +325,7 @@ P.push({ id: "5.6", a: 317.35, b: 322.94, fundo: (t) => <Mapa t={t} a={317.35} b
 // Vida: a água do canal brilha, pássaros, sombra de nuvem
 {
   const n = "c1-12-banos", q = ds(n, 2);
-  F("5.8", 327.12, 330.55, { nome: n, cam: [kp(327.12, 640, 640, 1.28, q), kp(330.6, 760, 560, 1.08, q, "o")],
+  F("5.8", 327.12, 330.55, { nome: n, cam: [kc(327.12, -10, 12, 0.8), kc(330.6, 8, -6, 0.1, "o")],
     fx: [chama(n, "agua58", 540, 820, 700, 360, ds(n, 3), 7, 0.7), chama(n, "agua58b", 380, 600, 420, 200, ds(n, 2), 5, 0.6),
       ...sombra(n, [1, 2, 3], -500, 500, 327.12, 340, 760, 600, 0.38), passaros(4, 400, 120, 326.8, ds(n, 0) - 1, 80, -3, 10, 581, 3.4)] });
 }
@@ -333,7 +333,7 @@ P.push({ id: "5.6", a: 317.35, b: 322.94, fundo: (t) => <Mapa t={t} a={317.35} b
 // Vida: o feixe de sol, poeira nele
 {
   const n = "c1-08-silla";
-  F("5.9", 330.55, 333.95, { nome: n, cam: [kp(330.55, 760, 560, 1.06, ds(n, 2)), kp(334.0, 860, 620, 1.22, ds(n, 2), "l")],
+  F("5.9", 330.55, 333.95, { nome: n, cam: [kc(330.55, -8, 2, 0.05), kc(334.0, 12, 10, 0.8, "l")],
     fx: [feixe(40, 120, ds(n, 2), 1300, 420, 28, 1.2, 330.55, "255,236,200", 0.22), poeira(200, 200, 1300, 900, ds(n, 2) - 0.2, 60, 591, "255,236,200", 0.9)] });
 }
 // 10 · 333,95–337,15 · «los que se cortan en el año del primer aviso»: as tabuinhas de perto; lateral para a esquerda (no bloco 2 era
@@ -347,7 +347,7 @@ P.push({ id: "5.6", a: 317.35, b: 322.94, fundo: (t) => <Mapa t={t} a={317.35} b
 // andaimes; avanço com paralaxe (outro enquadramento do plano 7). Vida: bruma de obra, poeira, pássaros
 {
   const n = "c1-09-andamios", q = ds(n, 2);
-  F("5.11", 337.15, 342.94, { nome: n, cam: [kp(337.15, 560, 560, 1.3, q), kp(343.0, 640, 600, 1.5, q, "l")],
+  F("5.11", 337.15, 342.94, { nome: n, plano: q, cam: [kp(337.15, 560, 560, 1.3, q), kp(343.0, 640, 600, 1.5, q, "l")],
     fx: [poeira(200, 400, 1200, 1000, ds(n, 2) - 0.3, 60, 5111, "255,236,200", 0.85), nevoa(600, 900, ds(n, 3), 900, 160, 50, 0.22, 7, "236,220,196"),
       fumo(700, 840, ds(n, 2), 200, 40, 0.18, 3, "230,220,200", 4.0), passaros(3, 500, 160, 336.8, ds(n, 0) - 1, 70, -2, 10, 5113, 3.4)] });
 }
@@ -374,7 +374,7 @@ P.push({ id: "5.6", a: 317.35, b: 322.94, fundo: (t) => <Mapa t={t} a={317.35} b
     <Preso key={txt} c={c} px={px} py={py} d={q} w={w} h={90}><Etiqueta t={t} from={from} txt={txt} /></Preso>;
   const ets = [et(300, 520, 356.05, "GRANADAS", 330), et(590, 420, 357.23, "CASTAÑAS", 330), et(900, 410, 357.84, "BRASEROS", 330),
     et(1010, 170, 358.96, "VINO SELLADO", 420), et(1300, 560, 362.13, "LANA", 200)];
-  const cam = [kp(353.1, 560, 470, 1.12, q), kp(363.0, 900, 450, 1.18, q, "io")];
+  const cam = [kp(353.1, 670, 470, 1.08, ds(n, 3)), kp(363.0, 880, 450, 1.13, ds(n, 3), "io")];
   F("5.13", 353.1, 362.99, { nome: n, cam, luzCena: (t) => fogo(t, 0.05),
     fx: [luz(900, 520, ds(n, 2), 300, "rgba(255,150,60,.65)", 0.45, 0.25, 3), chama(n, "bras513", 900, 515, 120, 90, ds(n, 2), 6),
       fumo(900, 470, ds(n, 2), 200, 22, 0.25, 4, "220,210,200", 4.0), luz(408, 290, ds(n, 1), 160, "rgba(255,170,80,.6)", 0.35, 0.2, 5),
@@ -408,7 +408,7 @@ P.push({ id: "5.16", a: 373.42, b: 381.25, fundo: (t) => (
 // 17 · 381,25–384,85 · «Lo que Plinio sí anotó es la hora»: o relógio de sol em Miseno; a sombra do gnomo anda por código até a hora
 // sétima; empurrão com paralaxe; no fim, a câmera mergulha no Vesúvio do fundo (junção 5→6)
 const N17 = "e5-13-reloj-sol";
-const CAM17 = [kp(381.25, 760, 520, 1.06, ds(N17, 2)), kp(383.85, 790, 470, 1.18, ds(N17, 2), "i")];
+const CAM17 = [kp(381.25, 760, 520, 1.04, ds(N17, 3)), kp(383.85, 790, 470, 1.12, ds(N17, 3), "i")];
 const VES17 = proj(camDe(CAM17, 383.85), 984, 186, ds(N17, 0)); // o cume do Vesúvio na tela quando o mergulho começa
 export const J56: Junta = { z0: 383.85, z1: 384.85, s1: 4.2, i0: 384.35, i1: 384.9, cx: VES17.x, cy: VES17.y, cor: "236,228,214", veu: 0.9, luz: true };
 {
@@ -484,18 +484,18 @@ P.push({ id: "6.8", a: 407.62, b: 415.41, fundo: (t) => (
 // y ceniza»: cortes rápidos, os lugares do filme com a pedra caindo por código e a luz baixando; depois o clipe da pedra
 {
   const n = "c1-12-banos", q = ds(n, 2);
-  F("6.9a", 415.41, 417.17, { nome: n, cam: [kp(415.41, 700, 560, 1.12, q), kp(417.2, 720, 600, 1.2, q, "l")], luzCena: (t) => 0.82 - 0.08 * lin(t, 415.4, 417.2), tom: "saturate(0.8)",
+  F("6.9a", 415.41, 417.17, { nome: n, plano: q, cam: [kp(415.41, 700, 560, 1.12, q), kp(417.2, 720, 600, 1.2, q, "l")], luzCena: (t) => 0.8 - 0.14 * lin(t, 415.4, 417.2), tom: "saturate(0.7) sepia(0.15)",
     fx: [pomes(0, -100, 1536, 1024, ds(n, 3) - 0.1, 90, 691, 415.3, 760, 80), pomes(0, -100, 1536, 1024, ds(n, 1) - 0.1, 70, 692, 415.3, 520, 50, 3),
-      chama(n, "agua69", 540, 820, 700, 360, ds(n, 3), 9, 1.4)] });
+      chama(n, "agua69", 540, 820, 700, 360, q, 9, 1.4)] });
 }
 {
   const n = "b3-01-taberna", q = ds(n, 2);
-  F("6.9b", 417.17, 419.13, { nome: n, cam: [kp(417.17, 900, 560, 1.15, q), kp(419.2, 940, 560, 1.24, q, "l")], luzCena: (t) => 0.8 - 0.1 * lin(t, 417.2, 419.1), tom: "saturate(0.85)",
+  F("6.9b", 417.17, 419.13, { nome: n, plano: q, cam: [kp(417.17, 900, 560, 1.15, q), kp(419.2, 940, 560, 1.24, q, "l")], luzCena: (t) => 0.7 - 0.1 * lin(t, 417.2, 419.1), tom: "saturate(0.7) sepia(0.15)",
     fx: [pomes(1300, 80, 1536, 980, ds(n, 3) + 0.5, 60, 693, 417.0, 760, 70), poeira(700, 100, 1300, 900, ds(n, 2) - 0.2, 40, 694, "210,200,186", 0.8)] });
 }
 {
   const n = "c1-08-silla", q = ds(n, 2);
-  F("6.9c", 419.13, 420.93, { nome: n, cam: [kp(419.13, 820, 560, 1.15, q), kp(420.95, 860, 600, 1.25, q, "l")], luzCena: (t) => 0.8 - 0.1 * lin(t, 419.1, 420.9), tom: "saturate(0.85)",
+  F("6.9c", 419.13, 420.93, { nome: n, plano: q, cam: [kp(419.13, 820, 560, 1.15, q), kp(420.95, 860, 600, 1.25, q, "l")], luzCena: (t) => 0.64 - 0.1 * lin(t, 419.1, 420.9), tom: "saturate(0.7) sepia(0.15)",
     fx: [pomes(0, 0, 440, 640, ds(n, 1) + 0.3, 50, 695, 419.0, 700, 60), poeira(100, 100, 1300, 900, ds(n, 2) - 0.2, 50, 696, "210,200,186", 0.85)] });
 }
 V("6.9d", 420.93, 423.8, "cap45/e6-k4-pomez", 0, 1.05);
@@ -539,12 +539,12 @@ export const PLANOS_CAP45 = P;
 // ---------- o mapa da baía (por código) ----------
 const COSTA: [number, number][] = [[0, 600], [150, 610], [232, 642], [262, 596], [330, 524], [420, 476], [560, 446], [700, 404], [850, 384], [980, 424], [1082, 486],
   [1180, 580], [1262, 662], [1330, 734], [1362, 792], [1322, 842], [1200, 900], [1050, 944], [900, 984], [760, 1014], [700, 1080]];
-const LUGAR: { n: string; x: number; y: number; lx: number; ly: number; a: "start" | "end"; t: number }[] = [
-  { n: "MISENO", x: 252, y: 610, lx: 236, ly: 700, a: "start", t: 317.8 }, { n: "HERCULANO", x: 1098, y: 506, lx: 1068, ly: 560, a: "end", t: 318.1 },
+const LUGAR: { n: string; x: number; y: number; lx: number; ly: number; a: "start" | "end"; t: number; mar?: boolean }[] = [
+  { n: "MISENO", x: 252, y: 610, lx: 236, ly: 700, a: "start", t: 317.8, mar: true }, { n: "HERCULANO", x: 1098, y: 506, lx: 1070, ly: 566, a: "end", t: 318.1, mar: true },
   { n: "POMPEYA", x: 1302, y: 700, lx: 1330, ly: 686, a: "start", t: 318.35 }, { n: "ESTABIA", x: 1318, y: 846, lx: 1348, ly: 862, a: "start", t: 318.6 },
 ];
 const Mapa: React.FC<{ t: number; a: number; b: number; marcos: number[] }> = ({ t, a, b, marcos }) => {
-  const s = 1 + 0.05 * lin(t, a, b), d = COSTA.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y}`).join(" "), terra = `M 0 0 L 1920 0 L 1920 1080 ${d.replace(/^M/, "L")} Z`;
+  const s = 1 + 0.05 * lin(t, a, b), d = COSTA.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y}`).join(" "), terra = `${d} L 1920 1080 L 1920 0 L 0 0 Z`; // terra = acima e à direita da costa; o mar (a baía) fica embaixo à esquerda
   const tr = clamp((t - a - 0.1) / 1.0), ves = outC((t - a - 0.3) / 0.4), lbl: React.CSSProperties = { fontFamily: CINZEL, fontWeight: 700, fontSize: 38, letterSpacing: 3 };
   return (
     <AbsoluteFill style={{ background: "#14222c", overflow: "hidden" }}>
@@ -561,15 +561,15 @@ const Mapa: React.FC<{ t: number; a: number; b: number; marcos: number[] }> = ({
         <path d={terra} fill="url(#terra)" />
         <path d={terra} filter="url(#papel)" />
         <path d={d} fill="none" stroke="#3b2a18" strokeWidth={5} strokeDasharray={4000} strokeDashoffset={4000 * (1 - tr)} />
-        <g opacity={ves} transform={`translate(1190 ${462 + 10 * (1 - ves)})`}>
+        <g opacity={ves} transform={`translate(1236 ${404 + 10 * (1 - ves)})`}>
           <path d="M -150 70 L -40 -40 Q 0 -66 40 -40 L 150 70 Z" fill="#6f5a40" stroke="#3b2a18" strokeWidth={4} />
-          <text x={0} y={122} textAnchor="middle" style={lbl} fill="#2a1c10">VESUBIO</text>
+          <text x={0} y={-84} textAnchor="middle" style={lbl} fill="#2a1c10">VESUBIO</text>
         </g>
         {LUGAR.map((l) => { const e = outC((t - l.t) / 0.3); return (
           <g key={l.n} opacity={e}>
             <circle cx={l.x} cy={l.y} r={11 * (0.6 + 0.4 * e)} fill="#a8261a" stroke="#f3e6c8" strokeWidth={4} />
-            <text x={l.lx} y={l.ly} textAnchor={l.a} style={lbl} fill={l.n === "MISENO" ? "#f3e6c8" : "#2a1c10"}
-              stroke={l.n === "MISENO" ? "#14222c" : "none"} strokeWidth={l.n === "MISENO" ? 6 : 0} paintOrder="stroke">{l.n}</text>
+            <text x={l.lx} y={l.ly} textAnchor={l.a} style={lbl} fill={l.mar ? "#f3e6c8" : "#2a1c10"}
+              stroke={l.mar ? "#14222c" : "none"} strokeWidth={l.mar ? 6 : 0} paintOrder="stroke">{l.n}</text>
           </g>
         ); })}
       </svg>
