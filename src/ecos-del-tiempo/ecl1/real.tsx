@@ -5,7 +5,8 @@
 // parados (r06 painel, r10 papel, as duas pinturas) e no mergulho da rachadura (≤ 0,6 s); corte seco entre lugares;
 // pintura → realista por dissolução (1,2 s). Texto preso ao suporte (painel, papel, parede) anda junto com a câmera.
 // Entrega: H/MONTAGEM-real.md.
-import React from "react";
+import React, { useContext } from "react";
+import { ModoFilme } from "./modo-filme";
 import { AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Caption, FPS } from "../../ponzi/motor";
 import { Evidencias } from "../evidencias";
@@ -325,7 +326,7 @@ export const FilmeReal: React.FC = () => {
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 58%, rgba(25,12,5,.42) 100%)" }} />
       <Evidencias cards={CARDS} />
       <SobreReal />
-      <Caption W={Wd as Word[]} top={() => 860} />
+      {useContext(ModoFilme) ? null : <Caption W={Wd as Word[]} top={() => 860} />}
     </AbsoluteFill>
   );
 };

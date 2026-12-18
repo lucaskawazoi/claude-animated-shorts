@@ -5,7 +5,8 @@
 // public/edt/ecl1/cap3/prof/ (fatiar-profundidade.py); `inteira` = a foto sem fatiar (cortes rápidos e o quadro que casa com o k12).
 // Mesma cara do bloco 3 (título do capítulo, cartões de reboco, nomes, legenda, vinheta). Os três avisos do Vatia (planos 6–8) são
 // o MESMO painel, no mesmo ponto, entrando igual: a repetição é a piada.
-import React from "react";
+import React, { useContext } from "react";
+import { ModoFilme } from "./modo-filme";
 import { AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Caption, FPS, camAt } from "../../ponzi/motor";
 import type { Key } from "../../ponzi/motor";
@@ -223,8 +224,9 @@ const Reboco: React.FC<{ w: number; h: number; from: number; t: number; children
 };
 // título do capítulo (como o «AÑO 62» do bloco 2)
 const TituloCap: React.FC<{ t: number }> = ({ t }) => {
+  const mf = useContext(ModoFilme);
   const e1 = outC((t - 0.35) / 0.6), e2 = outC((t - 0.85) / 0.6), o = 1 - lin(t, 3.0, 3.4);
-  if (t < 0.35 || o <= 0) return null;
+  if (mf || t < 0.35 || o <= 0) return null;
   return (
     <div style={{ position: "absolute", left: 96, top: 58, opacity: o }}>
       <div style={{ fontFamily: CINZEL, fontWeight: 900, fontSize: 124, color: "#fff4dc", letterSpacing: 10, lineHeight: 1, textShadow: "0 6px 26px rgba(0,0,0,.85), 0 3px 0 #3a2210",
@@ -581,7 +583,8 @@ export const PLANOS_CAP3 = P;
 
 // ---------- por cima: entrada do preto, escurecer no fim ----------
 const SobreCap3: React.FC<{ t: number }> = ({ t }) => {
-  const preto = Math.max(1 - lin(t, 0, 0.45), lin(t, 69.0, 69.6));
+  const mf = useContext(ModoFilme);
+  const preto = mf ? (mf.saida ? lin(t, 69.0, 69.6) : 0) : Math.max(1 - lin(t, 0, 0.45), lin(t, 69.0, 69.6));
   return preto > 0 ? <AbsoluteFill style={{ background: "#050302", opacity: preto, pointerEvents: "none" }} /> : null;
 };
 
@@ -605,7 +608,7 @@ export const FilmeCap3: React.FC = () => {
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 58%, rgba(25,12,5,.42) 100%)" }} />
       {atual.tela?.(t)}
       <SobreCap3 t={t} />
-      <Caption W={Wd as Word[]} top={() => 860} />
+      {useContext(ModoFilme) ? null : <Caption W={Wd as Word[]} top={() => 860} />}
     </AbsoluteFill>
   );
 };

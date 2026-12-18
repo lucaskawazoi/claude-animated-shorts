@@ -6,7 +6,8 @@
 // Vida do MUNDO em toda foto (Lucas 17/12, «dá mais vida às fotos claras»): chama, luz que muda, poeira, pássaros, sombra de nuvem,
 // vapor; gente realista nunca desliza (plano curto com gente na frente vai sem paralaxe: `plano`). Edição variada: o chat, os
 // cartões de grafite, o corte para o México de hoje e a trinca rápida do fim têm cara própria; corte seco entre lugares.
-import React from "react";
+import React, { useContext } from "react";
+import { ModoFilme } from "./modo-filme";
 import { AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Caption, FPS, camAt } from "../../ponzi/motor";
 import type { Key } from "../../ponzi/motor";
@@ -284,8 +285,9 @@ const Reboco: React.FC<{ w: number; h: number; from: number; t: number; children
 };
 // título do capítulo (como o «AÑO 62» do bloco 2)
 const TituloCap: React.FC<{ t: number }> = ({ t }) => {
+  const mf = useContext(ModoFilme);
   const e1 = outC((t - 0.35) / 0.6), e2 = outC((t - 0.85) / 0.6), o = 1 - lin(t, 2.55, 2.95);
-  if (t < 0.35 || o <= 0) return null;
+  if (mf || t < 0.35 || o <= 0) return null;
   return (
     <div style={{ position: "absolute", left: 96, top: 70, opacity: o }}>
       <div style={{ fontFamily: CINZEL, fontWeight: 900, fontSize: 132, color: "#fff4dc", letterSpacing: 10, lineHeight: 1, textShadow: "0 6px 26px rgba(0,0,0,.85), 0 3px 0 #3a2210",
@@ -619,7 +621,8 @@ export const PLANOS_CAP2 = P;
 
 // ---------- por cima: entrada do preto, clarão do corte para hoje, escurecer no pão ----------
 const SobreCap2: React.FC<{ t: number }> = ({ t }) => {
-  const preto = Math.max(1 - lin(t, 0, 0.5), lin(t, 72.7, 73.75));
+  const mf = useContext(ModoFilme);
+  const preto = mf ? (mf.saida ? lin(t, 72.7, 73.75) : 0) : Math.max(1 - lin(t, 0, 0.5), lin(t, 72.7, 73.75));
   const clarao = t >= 28.96 && t < 29.1 ? 0.55 * (1 - lin(t, 28.96, 29.1)) : 0;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -649,7 +652,7 @@ export const FilmeCap2: React.FC = () => {
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 58%, rgba(25,12,5,.42) 100%)" }} />
       {atual.tela?.(t)}
       <SobreCap2 t={t} />
-      <Caption W={Wd as Word[]} top={() => 860} />
+      {useContext(ModoFilme) ? null : <Caption W={Wd as Word[]} top={() => 860} />}
     </AbsoluteFill>
   );
 };

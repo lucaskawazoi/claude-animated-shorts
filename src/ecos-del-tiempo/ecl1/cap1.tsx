@@ -6,7 +6,8 @@
 // a vida vem do ambiente, projetado na profundidade certa: fogo que treme (luz que pulsa na cena + chama deformada por
 // turbulência), fumaça e névoa que andam, bafo no frio, fagulhas, poeira na luz, água que brilha. Gente realista NUNCA desliza:
 // pessoa que se mexe é só nos clipes. Corte seco entre lugares; dissolução só na passagem do tempo (62 → 79) e na casa vazia.
-import React from "react";
+import React, { useContext } from "react";
+import { ModoFilme } from "./modo-filme";
 import { AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Caption, FPS, camAt } from "../../ponzi/motor";
 import type { Key } from "../../ponzi/motor";
@@ -275,8 +276,9 @@ const Etiqueta: React.FC<{ txt: string; from: number; fs: number; rot: number }>
 };
 // título do capítulo no céu da vista
 const TituloCap: React.FC<{ t: number }> = ({ t }) => {
+  const mf = useContext(ModoFilme);
   const e1 = outC((t - 0.45) / 0.6), e2 = outC((t - 0.95) / 0.6), o = 1 - lin(t, 3.6, 4.15);
-  if (t < 0.45 || o <= 0) return null;
+  if (mf || t < 0.45 || o <= 0) return null;
   const sombra = "0 6px 26px rgba(0,0,0,.75), 0 3px 0 #3a2210";
   return (
     <div style={{ position: "absolute", left: 96, top: 64, opacity: o }}>
@@ -496,7 +498,8 @@ export const PLANOS_CAP1 = P;
 
 // ---------- por cima: entrada do preto, clarão do terremoto, saída para o escuro ----------
 const SobreCap1: React.FC<{ t: number }> = ({ t }) => {
-  const preto = Math.max(1 - lin(t, 0, 0.6), lin(t, 76.9, 77.95));
+  const mf = useContext(ModoFilme);
+  const preto = mf ? (mf.saida ? lin(t, 76.9, 77.95) : 0) : Math.max(1 - lin(t, 0, 0.6), lin(t, 76.9, 77.95));
   const clarao = t >= 13.4 && t < 13.5 ? 0.6 * (1 - lin(t, 13.4, 13.5)) : 0;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -526,7 +529,7 @@ export const FilmeCap1: React.FC = () => {
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 58%, rgba(25,12,5,.42) 100%)" }} />
       {atual.tela?.(t)}
       <SobreCap1 t={t} />
-      <Caption W={Wd as Word[]} top={() => 860} />
+      {useContext(ModoFilme) ? null : <Caption W={Wd as Word[]} top={() => 860} />}
     </AbsoluteFill>
   );
 };
