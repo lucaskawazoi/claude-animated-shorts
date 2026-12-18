@@ -1,0 +1,12 @@
+Installed 46 packages in 2.07s
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Device set to use cpu
+e5-02-plinio-joven → 4 fatias, d: [40.0, 40.0, 8.24, 6.0]
+e5-03-miseno → 4 fatias, d: [40.0, 24.22, 11.56, 6.0]
+e5-04-almirante → 4 fatias, d: [40.0, 26.27, 13.27, 6.0]
+e5-10-otono → 4 fatias, d: [40.0, 36.81, 8.79, 6.0]
+e5-13-reloj-sol → 4 fatias, d: [40.0, 40.0, 12.99, 6.0]
+e6-pino → 4 fatias, d: [40.0, 40.0, 21.26, 6.0]
+e6-terraza → 4 fatias, d: [40.0, 40.0, 9.24, 6.0]
+e6-mensaje → 4 fatias, d: [40.0, 20.48, 8.13, 6.0]
+e6-quedaron → 4 fatias, d: [40.0, 24.16, 12.69, 6.0]

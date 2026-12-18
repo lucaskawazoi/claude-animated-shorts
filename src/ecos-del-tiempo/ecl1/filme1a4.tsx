@@ -21,10 +21,10 @@ import Wf from "./palavras-filme.json";
 
 type Word = { text: string; start: number; end: number };
 export const QUADROS_FILME = 8826; // 294,2 s (voz até 293,18 s)
-const MEIO = { saida: false }, FIM = { saida: true };
+export const MEIO = { saida: false }, FIM = { saida: true };
 
 // ---------- trecho: o bloco com tempo antigo = filme − off, visível no filme em [a, b); antes de lo / depois de hi congela ----------
-const Trecho: React.FC<{ a: number; b: number; off: number; lo?: number; hi?: number; children: React.ReactNode }> = ({ a, b, off, lo, hi, children }) => {
+export const Trecho: React.FC<{ a: number; b: number; off: number; lo?: number; hi?: number; children: React.ReactNode }> = ({ a, b, off, lo, hi, children }) => {
   const fa = Math.round(a * FPS), fb = Math.round(b * FPS), s0 = fa - Math.round(off * FPS); // s0 = quadro antigo no início do trecho
   let el = <Sequence from={-s0}>{children}</Sequence>;
   if (hi !== undefined) { const h = Math.round(hi * FPS); el = <Freeze frame={h - s0} active={(g: number) => g + s0 > h}>{el}</Freeze>; }
@@ -34,27 +34,27 @@ const Trecho: React.FC<{ a: number; b: number; off: number; lo?: number; hi?: nu
 
 // ---------- mergulho: a cena que sai avança para o ponto (cx, cy) e escurece (ou acende, no fogo); a que entra abre a partir
 // do mesmo ponto, com a borda da abertura escura (a fenda) ou quente (a boca do forno) ----------
-type Junta = { z0: number; z1: number; s1: number; i0: number; i1: number; cx: number; cy: number; cor: string; veu: number; luz: boolean };
-const J12: Junta = { z0: 75.0, z1: 76.45, s1: 5.2, i0: 75.75, i1: 76.45, cx: 955, cy: 565, cor: "5,3,2", veu: 0.62, luz: false };
-const J34: Junta = { z0: 224.45, z1: 225.6, s1: 3.4, i0: 225.05, i1: 225.6, cx: 1760, cy: 410, cor: "255,184,104", veu: 0.95, luz: true };
-const sai = (t: number, j: Junta): React.CSSProperties => {
+export type Junta = { z0: number; z1: number; s1: number; i0: number; i1: number; cx: number; cy: number; cor: string; veu: number; luz: boolean };
+export const J12: Junta = { z0: 75.0, z1: 76.45, s1: 5.2, i0: 75.75, i1: 76.45, cx: 955, cy: 565, cor: "5,3,2", veu: 0.62, luz: false };
+export const J34: Junta = { z0: 224.45, z1: 225.6, s1: 3.4, i0: 225.05, i1: 225.6, cx: 1760, cy: 410, cor: "255,184,104", veu: 0.95, luz: true };
+export const sai = (t: number, j: Junta): React.CSSProperties => {
   const p = lin(t, j.z0, j.z1);
   return p <= 0 ? {} : { transformOrigin: `${j.cx}px ${j.cy}px`, transform: `scale(${1 + (j.s1 - 1) * p * p})` };
 };
-const VeuSai: React.FC<{ t: number; j: Junta }> = ({ t, j }) => {
+export const VeuSai: React.FC<{ t: number; j: Junta }> = ({ t, j }) => {
   const p = lin(t, j.z0, j.z1);
   if (p <= 0 || t >= j.z1) return null;
   return <AbsoluteFill style={{ background: `radial-gradient(circle at ${j.cx}px ${j.cy}px, rgba(${j.cor},${j.veu * p}) 0%, rgba(${j.cor},${Math.min(1, j.veu * p * 1.3)}) 70%)`,
     mixBlendMode: j.luz ? "screen" : "normal" }} />;
 };
 const raioMax = (j: Junta) => Math.max(...[[0, 0], [1920, 0], [0, 1080], [1920, 1080]].map(([x, y]) => Math.hypot(x - j.cx, y - j.cy))) + 140;
-const entra = (t: number, j: Junta): React.CSSProperties => {
+export const entra = (t: number, j: Junta): React.CSSProperties => {
   const p = lin(t, j.i0, j.i1);
   if (p >= 1) return {};
   const r = Math.max(1, outC(p) * raioMax(j)), m = `radial-gradient(circle ${r}px at ${j.cx}px ${j.cy}px, #000 ${Math.max(0, r - 130)}px, rgba(0,0,0,0) ${r}px)`;
   return { WebkitMaskImage: m, maskImage: m };
 };
-const BordaEntra: React.FC<{ t: number; j: Junta }> = ({ t, j }) => {
+export const BordaEntra: React.FC<{ t: number; j: Junta }> = ({ t, j }) => {
   const p = lin(t, j.i0, j.i1);
   if (p <= 0 || p >= 1) return null;
   const r = Math.max(1, outC(p) * raioMax(j));
@@ -63,7 +63,7 @@ const BordaEntra: React.FC<{ t: number; j: Junta }> = ({ t, j }) => {
 };
 
 // ---------- carimbo de tempo/lugar: sempre no canto de cima à direita, a etiqueta de papel com o carimbo vermelho ----------
-const CARIMBOS: { txt: string; de: number; ate: number }[] = [
+export const CARIMBOS: { txt: string; de: number; ate: number }[] = [
   { txt: "AÑO 62 · 17 AÑOS ANTES", de: 76.55, ate: 81.6 },   // «Diecisiete años antes del final» (bloco 2, fala 1)
   { txt: "POMPEYA · UNA TABERNA", de: 153.4, ate: 158.4 },  // o grafite não tem data: só o lugar
   { txt: "POMPEYA · LA CALLE", de: 225.75, ate: 230.6 },    // as fachadas com os avisos (bloco 4, fala 1)
