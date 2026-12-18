@@ -19,6 +19,7 @@ SALTO = 0.7         # preto entre a abertura e o fecho (o meio do episódio fica
 SEQ = [f'p{i}' for i in range(1, 12)] + ['SALTO'] + [f'p{i}' for i in range(12, 17)]
 APRES = {'p1', 'p6', 'p12', 'p14', 'p16'}
 DIVIDIDA = {'p12': 'ia/biblia.png'}          # tela dividida: ele à esquerda, a imagem à direita
+FALA = {'p1': 9.48}   # fim da fala fixado: a voz refeita do p1 (18/12 14h5x) não pode mudar o tempo do filme já renderizado
 
 A, I = 'arquivo/', 'ia/'
 PLANOS = {   # frase em que o corte cai → molde e imagem
@@ -85,7 +86,7 @@ def plano():
             dur = SALTO; ff('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', dur, pecas / f'{s}.wav')
         elif s in APRES:
             clipe = D / f'apres/{s}.mp4'
-            fala = fim_da_fala(str(D / f'apres/{s}-eric.mp3')) + 0.25
+            fala = FALA.get(s) or fim_da_fala(str(D / f'apres/{s}-eric.mp3')) + 0.25
             total = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', clipe],
                                          capture_output=True, text=True).stdout)
             dur = min(fala / VEL + PAUSA, total / VEL - 0.05)
