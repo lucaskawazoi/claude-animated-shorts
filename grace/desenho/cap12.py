@@ -190,7 +190,7 @@ TEXTOS = [(17.4, 20.2, r'{\an8\pos(960,150)\fs120\c&H0000D7FF&}CEPHAS'), (17.9, 
 
 def legenda(saida, fim, fim_cap3=True):
     pal = palavras() if fim_cap3 else [p for p in palavras() if p['t0'] < FIM12]
-    pal = [p for p in pal if not (170.3 <= p['t0'] < 175.4)]          # o «if/when» é tipografia grande, sem legenda por cima
+    pal = sorted([p for p in pal if not (172.7 <= p['t0'] < 175.4)] + [{'w': '', 't0': 172.7}], key=lambda p: p['t0'])   # no «IF/WHEN» a tela é só a tipografia
     c.legenda_ass(pal, fim - 1.0, saida, altura=[(0, 900)], tamanho=118, nomes=[(2.3, 5.2, 'SIMON'), (8.2, 10.5, 'JESUS')], fonte_nome='Anton')
     ts_ = lambda x: f"{int(x // 3600)}:{int(x % 3600 // 60):02d}:{x % 60:05.2f}"
     linhas = [f"Dialogue: 2,{ts_(a_)},{ts_(b_)},nome,,0,0,0,,{{\\an9\\pos(1880,36)\\fs62}}{txt}\n" if tipo == 'fonte' else
