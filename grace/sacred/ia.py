@@ -52,11 +52,14 @@ P = {
                      'dark suit, standing at a tall window of a hotel room high above Fifth Avenue at night, holding the earpiece of a '
                      'candlestick telephone to his ear, city lights below; seen from the side.', ['ARQ:tesla1890-0.jpg']),
 }
+if __import__('os').environ.get('PEDIDOS'): P.update({k: (v[0], v[1]) for k, v in __import__('json').load(open(__import__('os').environ['PEDIDOS'])).items()})
 pasta = Path(sys.argv[1]); pasta.mkdir(parents=True, exist_ok=True)
 nomes = sys.argv[2:] or list(P)
 
 def um(n):
-    txt = pasta / f'{n}.txt'; txt.write_text(P[n][0] + ACAB)
+    acab = (' A genuine 19th-century wood engraving printed in black ink on aged off-white paper, fine cross-hatching, dramatic light, '
+            'no color, no text, no caption, no border.') if P[n][0].startswith('Engraving') else ACAB
+    txt = pasta / f'{n}.txt'; txt.write_text(P[n][0] + acab)
     refs = [str(pasta.parent / 'arquivo' / r[4:]) if r.startswith('ARQ:') else str(pasta / f'{r}.png') for r in P[n][1]]
     r = subprocess.run(['cofre', 'usar', 'litellm-midia', '--', 'uv', 'run', '-q', '--with', 'requests', 'python', GERAR,
                         str(pasta / f'{n}.png'), str(txt), *refs], capture_output=True, text=True,

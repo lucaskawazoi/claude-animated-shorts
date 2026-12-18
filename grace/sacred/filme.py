@@ -65,6 +65,14 @@ PLANOS = {   # frase em que o corte cai → molde e imagem
             ("are how this", 'cheia', dict(img=I + 'bilhete.png'))],
 }
 
+CLIPE = {}
+SAIDA = 'sacred-teste1.mp4'
+import os
+if os.environ.get('EP'):   # episódio inteiro: o arquivo do episódio troca SEQ, APRES, CLIPE, DIVIDIDA, PLANOS, FALA, SALTO
+    exec(open(D / os.environ['EP']).read())
+    SAIDA = os.environ['EP'].replace('.py', '.mp4')
+clip = lambda sid: CLIPE.get(sid, sid)
+
 def ff(*a): subprocess.run(['ffmpeg', '-v', 'error', '-y', *map(str, a)], check=True)
 norm = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
 
@@ -85,12 +93,12 @@ def plano():
         if s == 'SALTO':
             dur = SALTO; ff('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', dur, pecas / f'{s}.wav')
         elif s in APRES:
-            clipe = D / f'apres/{s}.mp4'
-            fala = FALA.get(s) or fim_da_fala(str(D / f'apres/{s}-eric.mp3')) + 0.25
+            clipe = D / f'apres/{clip(s)}.mp4'
+            fala = FALA.get(s) or fim_da_fala(str(D / f'apres/{clip(s)}-eric.mp3')) + 0.25
             total = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', clipe],
                                          capture_output=True, text=True).stdout)
             dur = min(fala / VEL + PAUSA, total / VEL - 0.05)
-            ff('-i', D / f'apres/{s}-eric.mp3', '-af', f'atrim=0:{fala},atempo={VEL},aresample=44100', '-ac', 1, pecas / f'{s}-bruto.wav')
+            ff('-i', D / f'apres/{clip(s)}-eric.mp3', '-af', f'atrim=0:{fala},atempo={VEL},aresample=44100', '-ac', 1, pecas / f'{s}-bruto.wav')
         else:
             a, b = sec[s]['start'], sec[s]['end']; dur = b - a + PAUSA
             ff('-ss', a, '-t', b - a, '-i', D / 'voz/voz.mp3', '-ac', 1, '-ar', 44100, pecas / f'{s}-bruto.wav')
@@ -118,12 +126,18 @@ def plano():
         cortes = [g['f0']] + [max(g['f0'] + 1, round((acha(fr) - 0.06) * FPS)) for fr, _, _ in lst[1:]] + [g['f1']]
         for i, (fr, molde, kw) in enumerate(lst):
             kw = dict(kw)
-            if molde == 'numeros': kw['itens'] = [(acha(w) - cortes[i] / FPS, n_, t_) for w, n_, t_ in kw['itens']]
+            if molde in ('numeros', 'grafico'): kw['itens'] = [(acha(it[0]) - cortes[i] / FPS, *it[1:]) for it in kw['itens']]
             planos.append(dict(id=g['id'], molde=molde, a=cortes[i], b=cortes[i + 1], frase=fr, **kw))
     # trilha: take c + a + c emendados (3 s de cruzamento), 18 dB abaixo da voz; mestre a −14 LUFS
     som = D / 'som'
-    ff('-i', som / 'trilha-c.flac', '-i', som / 'trilha-a.flac', '-i', som / 'trilha-c.flac', '-filter_complex',
-       '[0:a][1:a]acrossfade=d=3[x];[x][2:a]acrossfade=d=3,aresample=44100[m]', '-map', '[m]', '-ac', 2, som / 'trilha-longa.wav')
+    pecas_m, tot = [], 0.0   # alterna as faixas da pasta som/ (trilha-*.flac) até cobrir o filme, 3 s de cruzamento
+    fx = sorted(som.glob('trilha-*.flac'))
+    while tot < N / FPS + 5:
+        f_ = fx[len(pecas_m) % len(fx)]; pecas_m.append(f_)
+        tot += float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f_], capture_output=True, text=True).stdout) - 3
+    ins = sum((['-i', x] for x in pecas_m), [])
+    fc = ''.join(f'[{"x%d" % (i - 1) if i > 1 else "0:a"}][{i}:a]acrossfade=d=3[x{i}];' for i in range(1, len(pecas_m)))
+    ff(*ins, '-filter_complex', fc + f'[x{len(pecas_m) - 1}]aresample=44100[m]', '-map', '[m]', '-ac', 2, som / 'trilha-longa.wav')
     def lufs(p):
         r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(p), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
         return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
@@ -299,6 +313,51 @@ def moldar(p, n):
             d.text((x + 48, y + 36), num, font=FN(700, 40), fill=(255, 255, 255, int(255 * k)), anchor='mm')
             espacado(d, (x + 128, y + 14), txt, FN(600, 44), (44, 34, 26, int(255 * k)), 6)
         return Image.alpha_composite(q.convert('RGBA'), lay).convert('RGB')
+    if m == 'versiculo':   # página da KJV: referência em versalete vermelho, texto em serifa, zoom lento
+        if 'b' not in cache:
+            b = papel(); d = ImageDraw.Draw(b); f = FS(400, 66); larg = int(BW * 0.66); x0 = (BW - larg) // 2
+            linhas, cur = [], ''
+            for w in p['texto'].split():
+                t = (cur + ' ' + w).strip()
+                if d.textlength(t, font=f) > larg: linhas.append(cur); cur = w
+                else: cur = t
+            linhas.append(cur); alt = 92 * len(linhas); y0 = (BH - alt) // 2 + 30
+            espacado(d, (x0, y0 - 96), p['ref'], FN(600, 32), (140, 40, 30), 8)
+            d.rectangle((x0, y0 - 46, x0 + 120, y0 - 43), fill=(140, 40, 30))
+            for i, l in enumerate(linhas): d.text((x0, y0 + i * 92), l, font=f, fill=(43, 33, 24))
+            cache['b'] = vinheta(b, 0.2)
+        q = camera(cache['b'], u, dur, 1.0, 1.03)
+        return Image.blend(papel().resize((W, H)), q, min(1, u / 0.25)) if u < 0.25 else q
+    if m == 'faixa':       # palavra-chave em faixa vermelha sobre a imagem escurecida
+        if 'b' not in cache:
+            cache['b'] = Image.blend(ImageOps.fit(img(p['img']), (BW, BH), Image.LANCZOS), Image.new('RGB', (BW, BH), 0), 0.6)
+        q = camera(cache['b'], u, dur, 1.0, 1.04); d = ImageDraw.Draw(q, 'RGBA'); f = FN(800, 62)
+        larg = sum(d.textlength(ch, font=f) + 10 for ch in p['texto']) - 10; k = min(1, u / 0.22)
+        x1 = W / 2 - larg / 2 - 40; x2 = x1 + (larg + 80) * k
+        d.rectangle((x1, H / 2 - 56, x2, H / 2 + 56), fill=(176, 34, 28, 240))
+        if k >= 1: espacado(d, (W / 2, H / 2 - 38), p['texto'], f, (255, 250, 244), 10, centro=True)
+        return q
+    if m == 'capitulo':    # cartão de capítulo: a frase enorme e apagada ao fundo, o título no meio
+        if 'b' not in cache:
+            b = lousa().convert('RGBA'); lay = Image.new('RGBA', (BW, BH), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); f = FS(700, 230)
+            for i, y in enumerate((60, 380, 700)): d.text((-200 - i * 260, y), (p['texto'].upper() + '   ') * 3, font=f, fill=(255, 255, 255, 22))
+            b.alpha_composite(lay); cache['b'] = b.convert('RGB')
+        q = camera(cache['b'], u, dur, 1.0, 1.03); d = ImageDraw.Draw(q, 'RGBA'); al = int(255 * min(1, u / 0.3))
+        d.text((W / 2, H / 2), p['texto'], font=FS(500, 84), fill=(240, 234, 222, al), anchor='mm')
+        return q
+    if m == 'grafico':     # estudo simples: barras que crescem na palavra
+        if 'b' not in cache: cache['b'] = vinheta(papel(), 0.18)
+        q = camera(cache['b'], u, dur, 1.0, 1.02); d = ImageDraw.Draw(q, 'RGBA')
+        espacado(d, (W / 2, 250), p['titulo'], FN(600, 34), (60, 46, 34), 8, centro=True)
+        mx = max(it[2] for it in p['itens'])
+        for i, (t, rot, val) in enumerate(p['itens']):
+            k = max(0, min(1, (u - t + 0.1) / 0.8)); k = 1 - (1 - k) ** 3; y = 420 + i * 200
+            espacado(d, (300, y + 22), rot, FN(700, 40), (60, 46, 34, 255), 6)
+            if k <= 0: continue
+            w = (W - 900) * val / mx * k
+            d.rectangle((640, y, 640 + w, y + 96), fill=(214, 112, 46, 255) if i == len(p['itens']) - 1 else (92, 72, 54, 255))
+            d.text((660 + w, y + 48), f"{int(val * k):,} MILES", font=FN(700, 40), fill=(60, 46, 34, 255), anchor='lm')
+        return q
     raise SystemExit(m)
 
 class Apres:
@@ -306,7 +365,7 @@ class Apres:
     def __init__(s, sid, n0=0):
         s.sid = sid; s.ult = None
         vf = f'setpts=PTS/{VEL},fps={FPS},crop=1764:992:0:56,scale={W}:{H}:flags=lanczos'
-        s.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(D / f'apres/{sid}.mp4'), '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+        s.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(D / f'apres/{clip(sid)}.mp4'), '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
                                stdout=subprocess.PIPE)
         for _ in range(n0): s.ler()
     def ler(s):
@@ -361,11 +420,12 @@ def faixa(i, n):
 def juntar(n):
     N = json.loads((D / 'plano.json').read_text())['N']
     (D / 'faixas/lista.txt').write_text(''.join(f"file 'f{i}.mp4'\n" for i in range(n)))
-    ff('-f', 'concat', '-safe', 0, '-i', D / 'faixas/lista.txt', '-i', D / 'som/mix.flac', '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-       '-c:a', 'aac', '-b:a', '192k', '-t', N / FPS, '-movflags', '+faststart', D / 'sacred-teste1.mp4')
+    m4a = D / 'som/mix.m4a'   # envio ao notebook: o som já em AAC (o FLAC de 15 min pesa ≈ 150 MB na ligação lenta)
+    ff('-f', 'concat', '-safe', 0, '-i', D / 'faixas/lista.txt', '-i', m4a if m4a.exists() else D / 'som/mix.flac', '-map', '0:v', '-map', '1:a',
+       '-c:v', 'copy', *(['-c:a', 'copy'] if m4a.exists() else ['-c:a', 'aac', '-b:a', '192k']), '-t', N / FPS, '-movflags', '+faststart', D / SAIDA)
     q = int(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v', '-show_entries', 'stream=nb_read_frames', '-of',
-                            'csv=p=0', str(D / 'sacred-teste1.mp4')], capture_output=True, text=True).stdout)
-    print('ok sacred-teste1.mp4', q, 'quadros de', N); assert q == N, 'faltam quadros'
+                            'csv=p=0', str(D / SAIDA)], capture_output=True, text=True).stdout)
+    print('ok', SAIDA, q, 'quadros de', N); assert q == N, 'faltam quadros'
 
 def render(n=4):
     ps = [subprocess.Popen([sys.executable, __file__, 'faixa', str(i), str(n)]) for i in range(n)]
@@ -376,4 +436,5 @@ if __name__ == '__main__':
     c = sys.argv[1]
     if c == 'faixa': faixa(int(sys.argv[2]), int(sys.argv[3]))
     elif c == 'render': render(int(sys.argv[2]) if len(sys.argv) > 2 else 4)
+    elif c == 'roteiro': (D / 'roteiro.txt').write_text(ROTEIRO); print(len(ROTEIRO.split()), 'palavras')
     else: {'plano': plano, 'prova': prova}[c]()
