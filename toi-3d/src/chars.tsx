@@ -18,7 +18,19 @@ export type Pose = {
   look?: number; lookY?: number; lids?: number; browL?: number; browR?: number; browY?: number;
   eyes?: "normal" | "wide" | "small" | "stretched"; mouth?: "flat" | "sad" | "o" | "frown" | "smile"; sweat?: boolean; bags?: boolean;
   arms?: "down" | "desk" | "none"; hands?: "stretch" | "none"; tilt?: number; nose?: boolean;
+  // animação (etapa B): por olho [esquerdo, direito]; mãos soltando (0 segura, 1 solta e desce); tremor; olho molhado; olhos saltando
+  eyeK?: [Pose["eyes"], Pose["eyes"]]; lidLR?: [number, number]; eyeS?: number; wet?: number;
+  handOff?: [number, number]; shake?: [number, number]; sleeves?: boolean;
 };
+// brilho de lágrima por cima do olho (faixa azulada embaixo + reflexo)
+const wetTex = (kind: string, q: number) => canvasTex(`wet-${kind}`, 0.46, 0.5, q, (g) => {
+  const [rx, ry] = EYE[kind] ?? EYE.normal;
+  g.save(); g.beginPath(); ell(g, 0, 0, rx, ry); g.clip();
+  g.fillStyle = "rgba(150,205,255,0.55)"; g.beginPath(); ell(g, 0, ry * 0.95, rx * 1.1, ry * 0.42); g.fill();
+  g.strokeStyle = "rgba(255,255,255,0.9)"; g.lineWidth = 0.012; g.beginPath(); g.arc(0, ry * 0.2, rx * 0.78, 0.35 * Math.PI, 0.65 * Math.PI); g.stroke();
+  g.fillStyle = "#ffffff"; g.beginPath(); ell(g, -rx * 0.35, -ry * 0.4, rx * 0.2, rx * 0.2); g.fill();
+  g.restore();
+});
 
 // ---------------- parte genérica ----------------
 type PartP = { t: THREE.Texture; w: number; h: number; x?: number; y?: number; z?: number; rot?: number; sx?: number; sy?: number;
@@ -97,7 +109,7 @@ const glassesTex = (q: number) => canvasTex("glasses", 0.8, 0.34, q, (g) => {
   g.lineWidth = 0.04; g.strokeStyle = NAVY; g.beginPath(); g.moveTo(-0.06, -0.02); g.quadraticCurveTo(0, -0.06, 0.06, -0.02); g.stroke();
 });
 
-const sweatTex = (q: number) => canvasTex("sweat", 0.16, 0.24, q, (g) => {
+export const sweatTex = (q: number) => canvasTex("sweat", 0.16, 0.24, q, (g) => {
   const gr = g.createLinearGradient(0, -0.1, 0, 0.1); gr.addColorStop(0, "#bfe6ff"); gr.addColorStop(1, "#6cbcf2");
   shape(g, () => { g.moveTo(0, -0.1); g.quadraticCurveTo(0.06, 0.0, 0.055, 0.04); g.arc(0, 0.04, 0.055, 0, Math.PI); g.quadraticCurveTo(-0.06, 0.0, 0, -0.1); }, gr, 0.025);
 });
@@ -198,22 +210,22 @@ const legsTex = (lk: Look, q: number) => canvasTex(`legs-${lk.id}`, 0.9, 1.6, q,
   }
 });
 
-const armTex = (lk: Look, q: number) => canvasTex(`arm-${lk.id}`, 0.3, 0.75, q, (g) => {
+export const armTex = (lk: Look, q: number) => canvasTex(`arm-${lk.id}`, 0.3, 0.75, q, (g) => {
   shape(g, () => rrect(g, -0.11, -0.33, 0.22, 0.66, 0.11), lk.kind === "jacket" ? tweed(g, lk.top, lk.topD) : lk.top, OL);
 });
-const mittenTex = (q: number) => canvasTex("mitten", 0.36, 0.36, q, (g) => {
+export const mittenTex = (q: number) => canvasTex("mitten", 0.36, 0.36, q, (g) => {
   const gr = g.createLinearGradient(-0.1, -0.12, 0.12, 0.14); gr.addColorStop(0, SKIN); gr.addColorStop(0.6, SKIN); gr.addColorStop(1, SHADE);
   shape(g, () => rrect(g, -0.14, -0.13, 0.28, 0.27, 0.12), gr, OL);
   g.lineWidth = 0.016; g.strokeStyle = NAVY; g.beginPath(); g.moveTo(-0.05, 0.02); g.quadraticCurveTo(0, 0.06, 0.06, 0.03); g.stroke();
 });
-const fingerTex = (len: number, q: number) => canvasTex(`finger-${len}`, len + 0.08, 0.16, q, (g) => {
+export const fingerTex = (len: number, q: number) => canvasTex(`finger-${len}`, len + 0.08, 0.16, q, (g) => {
   const r = 0.058;
   const gr = g.createLinearGradient(0, -r, 0, r); gr.addColorStop(0, SKIN); gr.addColorStop(0.55, SKIN); gr.addColorStop(1, SHADE);
   shape(g, () => rrect(g, -len / 2, -r, len, 2 * r, r), gr, OL);
   g.lineWidth = 0.013; g.strokeStyle = NAVY;
   for (const x of [-len * 0.05, len * 0.18]) { g.beginPath(); g.moveTo(x, -r * 0.55); g.quadraticCurveTo(x + 0.012, 0, x, r * 0.55); g.stroke(); }
 });
-const cuffTex = (lk: Look, q: number) => canvasTex(`cuff-${lk.id}`, 0.42, 0.5, q, (g) => {
+export const cuffTex = (lk: Look, q: number) => canvasTex(`cuff-${lk.id}`, 0.42, 0.5, q, (g) => {
   shape(g, () => rrect(g, -0.17, -0.22, 0.34, 0.44, 0.08), lk.top, OL);
   shape(g, () => rrect(g, -0.18, -0.22, 0.36, 0.1, 0.05), lk.topD, OL);
 });
@@ -239,14 +251,19 @@ export const Char: React.FC<CharP> = ({ look: lk, pose = {}, q = 400, pos, k, ca
   add("head", { t: headTex(q), w: 1.12, h: 1.12, z: L(3), o: 4 });
   if (view === "front") {
     const ex = ek === "stretched" ? 0.165 : 0.14, ey = fy + 0.02;
+    const es = pose.eyeS ?? 1;
     for (const s of [-1, 1]) {
+      const si = s < 0 ? 0 : 1, k = pose.eyeK?.[si] ?? ek, lids = pose.lidLR?.[si] ?? pose.lids ?? 0;
       const x = fx + s * ex * (1 - Math.abs(pose.look ?? 0) * 0.12 * s * Math.sign(pose.look ?? 0));
       if (pose.bags !== false) add(`bag${s}`, { t: bagTex(q), w: 0.36, h: 0.18, x, y: ey - 0.13, z: L(4), o: 5 });
-      add(`eye${s}`, { t: eyeTex(ek, q), w: 0.46, h: 0.5, x, y: ey, z: L(4.5), o: 6 });
-      if ((pose.lids ?? 0) > 0.02 && ek !== "stretched") add(`lid${s}`, { t: lidTex(ek, Math.round((pose.lids ?? 0) * 20) / 20, q), w: 0.46, h: 0.5, x, y: ey, z: L(5), o: 7 });
+      add(`eye${s}`, { t: eyeTex(k ?? "normal", q), w: 0.46, h: 0.5, x, y: ey, z: L(4.5), sx: es, sy: es, o: 6 });
+      if ((pose.wet ?? 0) > 0.25) add(`wet${s}`, { t: wetTex(k ?? "normal", q), w: 0.46, h: 0.5, x, y: ey, z: L(4.7), sx: es, sy: es, o: 6 });
+      if (lids > 0.02 && k !== "stretched") add(`lid${s}`, { t: lidTex(k ?? "normal", Math.round(lids * 20) / 20, q), w: 0.46, h: 0.5, x, y: ey, z: L(5), sx: es, sy: es, o: 7 });
       const br = s < 0 ? pose.browL ?? 0 : pose.browR ?? 0;
-      add(`brow${s}`, { t: browTex(q), w: 0.34, h: 0.14, x: x + s * 0.01, y: ey + (ek === "wide" || ek === "stretched" ? 0.205 : 0.18) + (pose.browY ?? 0), z: L(5.5), rot: (-s * br * Math.PI) / 180, o: 8 });
-      if (ek === "stretched") add(`vein${s}`, { t: veinTex(q), w: 0.14, h: 0.14, x: x - s * 0.115, y: ey, z: L(4.2), sx: s, o: 5 });
+      add(`brow${s}`, { t: browTex(q), w: 0.34, h: 0.14, x: x + s * 0.01, y: ey + (k === "wide" || k === "stretched" ? 0.205 : 0.18) * Math.sqrt(es) + (pose.browY ?? 0), z: L(5.5), rot: (-s * br * Math.PI) / 180, o: 8 });
+      if (k === "stretched") add(`vein${s}`, { t: veinTex(q), w: 0.14, h: 0.14, x: x - s * 0.115, y: ey, z: L(4.2), sx: s, o: 5 });
+      if ((pose.wet ?? 0) > 0.4) { const w = Math.min(1, ((pose.wet ?? 0) - 0.4) / 0.6); // lágrima crescendo no canto de fora
+        add(`tear${s}`, { t: sweatTex(q), w: 0.13, h: 0.2, x: x + s * 0.09, y: ey - 0.1 - w * 0.05, z: L(5.2), sx: 0.4 + w * 0.5, sy: 0.4 + w * 0.5, o: 8 }); }
     }
     if (pose.nose) add("nose", { t: noseTex(q), w: 0.08, h: 0.08, x: fx * 1.15, y: fy - 0.11, z: L(5), o: 7 });
     add("mouth", { t: mouthTex(pose.mouth ?? "flat", q), w: 0.29, h: 0.18, x: fx * 1.1, y: fy - 0.21, z: L(5), o: 7 });
@@ -255,9 +272,12 @@ export const Char: React.FC<CharP> = ({ look: lk, pose = {}, q = 400, pos, k, ca
   add("hairF", { t: hairTex(lk, "front", view, q), w: 1.9, h: 1.9, z: L(6.5), o: 10 });
   if (pose.sweat) add("sweat", { t: sweatTex(q), w: 0.13, h: 0.2, x: fx + 0.3, y: 0.3, z: L(7), o: 11 });
   if (pose.hands === "stretch") for (const s of [-1, 1]) { // mãos abrindo as pálpebras: indicador em cima, polegar embaixo
-    const ex = fx + s * 0.165, ey = fy + 0.02;
+    const ex = fx + s * 0.165, ey = fy + 0.02, off = pose.handOff?.[s < 0 ? 0 : 1] ?? 0, sh = pose.shake ?? [0, 0];
+    const hx = ex + s * 0.22 + s * off * 0.18 + sh[0] * (s < 0 ? 1 : -0.8), hy = ey - 0.07 - off * 0.95 + sh[1] * (s < 0 ? 1 : 1.3);
+    if (pose.sleeves) parts.push( // antebraço do ombro até a mão (plano médio)
+      <Part key={`sleeve${s}`} t={armTex(lk, q)} w={0.3} h={0.75} sy={1.15} x={hx + s * 0.1} y={hy - 0.2} z={L(7.6)} py={0.3} rot={s * (0.32 - off * 0.25)} o={11} />);
     parts.push(
-      <group key={`hand${s}`} position={[ex + s * 0.22, ey - 0.07, L(8)]} scale={[s * 0.7, 0.7, 1]}>
+      <group key={`hand${s}`} position={[hx, hy, L(8)]} rotation={[0, 0, -s * off * 0.7]} scale={[s * 0.7, 0.7, 1]}>
         <Part t={cuffTex(lk, q)} w={0.42} h={0.5} x={0.14} y={-0.36} rot={0.35} o={12} />
         <Part t={mittenTex(q)} w={0.36} h={0.36} x={0.0} y={-0.04} rot={0.2} o={13} />
         <Part t={fingerTex(0.34, q)} w={0.42} h={0.16} x={-0.06} y={0.06} px={0.17} rot={-0.667} o={14} />

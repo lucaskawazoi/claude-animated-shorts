@@ -1,0 +1,19 @@
+// Filme da abertura (ToiFilm) num trecho de quadros: node scripts/render-film.mjs <saida.mp4> <de> <até>
+// WebGL por software (swangle). Só roda FORA da VM (nuvem ou notebook; a trava do hub barra filme na VM): ver filme-nuvem.sh.
+import fs from "node:fs";
+import path from "node:path";
+const T = process.env.REMOTION_TMP || path.join(process.env.HOME, ".cache/toi-3d-film", String(process.pid));
+fs.mkdirSync(T, { recursive: true }); process.env.TEMP = process.env.TMP = process.env.TMPDIR = T;
+const { bundle } = await import("@remotion/bundler");
+const { renderMedia, selectComposition } = await import("@remotion/renderer");
+const [out, a, b] = process.argv.slice(2);
+const browserExecutable = process.env.CHROME || "/usr/bin/google-chrome";
+const chromiumOptions = { gl: process.env.GL || "swangle" };
+const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public"), enableCaching: false });
+const composition = await selectComposition({ serveUrl, id: "ToiFilm", browserExecutable, chromiumOptions });
+const t0 = Date.now(); let last = 0;
+await renderMedia({ composition, serveUrl, codec: "h264", crf: 16, pixelFormat: "yuv420p", outputLocation: out, frameRange: [Number(a), Number(b)],
+  imageFormat: "jpeg", jpegQuality: 94, concurrency: Number(process.env.CONC || 4), browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000,
+  onProgress: ({ renderedFrames }) => { if (renderedFrames - last >= 10) { last = renderedFrames; console.log(`${a}-${b}: ${renderedFrames} quadros, ${((Date.now() - t0) / 1000).toFixed(0)} s`); } } });
+console.log("ok", out, ((Date.now() - t0) / 1000).toFixed(0) + "s");
+fs.rmSync(T, { recursive: true, force: true });
