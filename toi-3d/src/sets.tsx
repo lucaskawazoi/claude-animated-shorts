@@ -579,7 +579,7 @@ export const Classroom: React.FC<{ lights?: [number, number][]; heroLamp?: boole
         </group>
       )))}
       {DESK_ROWS.map((z, zi) => DESK_COLS.map((x, xi) => (
-        <Desk key={`${x}|${z}`} x={x} z={z} i={zi * 5 + xi} page={page} lamp={heroLamp || !(x === HERO_DESK[0] && z === HERO_DESK[2])} light={lights.some(([a, b]) => a === x && b === z)} hero={x === HERO_DESK[0] && z === HERO_DESK[2]} />
+        <Desk key={`${x}|${z}`} x={x} z={z} i={zi * 5 + xi} page={page} lamp={!day && (heroLamp || !(x === HERO_DESK[0] && z === HERO_DESK[2]))} light={lights.some(([a, b]) => a === x && b === z)} hero={x === HERO_DESK[0] && z === HERO_DESK[2]} />
       )))}
       {/* luz rebatida quente: poças no chão sob as luminárias do teto e nos armários */}
       {[-5, -2, 1, 4].map((z) => [-3, 0, 3].map((x) => <Glow key={`g${x}${z}`} p={[x, 0.01, z]} s={[2.4, 3.4]} c="#ffe0a8" o={0.18} />))}

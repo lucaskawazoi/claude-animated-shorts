@@ -49,11 +49,11 @@ const ARM_REST: Arm = [0.22, -1.05, "open"];
 type Key = { t: number; e: string; arms: [Arm, Arm]; point?: [boolean, boolean]; drop: number; tilt: number; look: number; j: number; dir: number };
 const KEYS: Key[] = [
   { t: 0, e: "neutro", arms: [ARM_REST, ARM_REST], drop: 0, tilt: 0.02, look: 0.06, j: 0, dir: 0 },
-  { t: 1.75, e: "sagaz", arms: [ARM_REST, [1.9, 1.2, "fist"]], point: [false, true], drop: 0.05, tilt: -0.09, look: 0.14, j: 0.16, dir: 1 },
+  { t: 1.75, e: "sagaz", arms: [ARM_REST, [0.05, -3.0, "fist", true]], drop: 0.05, tilt: -0.09, look: 0.14, j: 0.16, dir: 1 }, // mão no queixo, nunca um dedo só levantado
   { t: 4.95, e: "nervoso", arms: [[0.22, -2.25, "fist"], [0.22, -2.25, "fist"]], drop: 0.08, tilt: 0.0, look: 0.18, j: 0.12, dir: -1 },
   { t: 8.4, e: "susto", arms: [[1.05, 1.9, "open"], [1.05, 1.9, "open"]], drop: -0.05, tilt: -0.05, look: 0.0, j: 0.26, dir: 1 },
-  { t: 9.95, e: "determinado", arms: [[0.15, -1.7, "fist"], [0.75, 2.2, "fist"]], drop: 0.0, tilt: -0.04, look: -0.12, j: 0.18, dir: -1 },
-  { t: 14.55, e: "sagaz", arms: [ARM_REST, [1.9, 1.2, "fist"]], point: [false, true], drop: 0.05, tilt: -0.1, look: 0.0, j: 0.2, dir: 1 },
+  { t: 9.55, e: "determinado", arms: [[0.15, -1.7, "fist"], [0.75, 2.2, "fist"]], drop: 0.0, tilt: -0.04, look: -0.12, j: 0.18, dir: -1 },
+  { t: 14.4, e: "sagaz", arms: [ARM_REST, [0.05, -3.0, "fist", true]], drop: 0.05, tilt: -0.1, look: 0.0, j: 0.2, dir: 1 },
 ];
 const BLINKS = [2.5, 3.9, 6.3, 11.6, 13.4, 15.5];
 export const SHOTS: [string, number][] = [["L", 0], ["M1", 1.6], ["P", 3.0], ["O", 4.2], ["C1", 5.6], ["C2", 7.0], ["I", 8.4], ["D", 9.4], ["E", 11.0], ["W", 12.6], ["B", 14.4]];
@@ -74,7 +74,7 @@ function heroAt(t: number, f: number): { e: Emo; an: HeroAnim } {
   for (const k of KEYS) {
     const d = t - k.t; if (d < 0 || d > 2.0) continue;
     jolt += k.j * ring(d); brow += 0.07 * ring(d, 24, 9) * (k.j > 0 ? 1 : 0);
-    tuft += 0.95 * k.dir * lag(d - 0.05, 15, 3.6); c0 += 0.6 * k.dir * lag(d - 0.06, 13, 4); c1 += 0.55 * k.dir * lag(d - 0.09, 12, 4);
+    tuft += 1.15 * k.dir * lag(d - 0.04, 9, 2.4); c0 += 0.6 * k.dir * lag(d - 0.06, 13, 4); c1 += 0.55 * k.dir * lag(d - 0.09, 12, 4);
   }
   const body: V3 = [0, 0.012 * Math.sin(t * 2.2), 0];
   const breath = 0.012 * Math.sin(t * 2.2);
@@ -84,7 +84,7 @@ function heroAt(t: number, f: number): { e: Emo; an: HeroAnim } {
   switch (K.e) {
     case "neutro": look += 0.05 * Math.sin(t * 1.3); nod = 0.03 * Math.sin(t * 1.6); break;
     case "sagaz": {
-      arms[1] = [arms[1][0], arms[1][1] + 0.1 * Math.sin(dt * 10) * sm(0.25, 0.4, dt) * (1 - sm(1.1, 1.5, dt)), arms[1][2]];
+      arms[1] = [arms[1][0] + 0.04 * Math.sin(dt * 6) * sm(0.25, 0.4, dt), arms[1][1], arms[1][2], arms[1][3]]; // esfrega o queixo
       tilt += 0.03 * Math.sin(dt * 3);
       const s = pop(dt - 0.06) * (1 + 0.14 * Math.sin(dt * 13)) * (1 - sm(2.45, 2.62, dt));
       if (s > 0.01) extra.push(<group key="spark" position={[0.5, 0.08, 0.66]} rotation={[0, 0, dt * 2.2]} scale={0.85 * s}><Part t={sparkTex(ST, 600)} w={0.4} h={0.4} o={13} /></group>);
@@ -104,7 +104,7 @@ function heroAt(t: number, f: number): { e: Emo; an: HeroAnim } {
     case "susto": {
       body[1] += 0.12 * Math.max(0, ring(dt, 18, 6)); tuft += 0.45 * ring(dt, 30, 5);
       marksK = [(f % 2 ? 1.07 : 1.0) * pop(dt), 1]; marksR = f % 4 < 2 ? 0.02 : -0.02;
-      const s = pop(dt - 0.08);
+      const s = pop(dt - 0.08) * (dt < 1.0 ? 1 : 0);
       if (s > 0.01) extra.push(<group key="sw" position={[0.44 + 0.08 * cl(dt * 2), 0.2 + 0.12 * Math.sin(cl(dt * 1.5) * Math.PI), 0.66]} rotation={[0, 0, -0.4 * cl(dt * 2)]} scale={0.7 * s}><Part t={sweatTex(ST, 600)} w={0.3} h={0.3} o={13} /></group>);
       break;
     }
@@ -130,7 +130,7 @@ function heroAt(t: number, f: number): { e: Emo; an: HeroAnim } {
 // então o cabelo espetado nunca cobre o rosto do herói, de nenhum ângulo de frente. Medido em 19/12: de pé, o tronco do professor
 // fica na altura da cabeça do herói sentado, e qualquer câmera atrás do professor escondia o herói.
 const O_PROF: V3 = [0.15, 1.72, 0.42];
-const STERN: Pose = { look: 0, lids: 0.25, mouth: "frown", tilt: 0.06, ...EXPR.stern() };
+const STERN: Pose = { look: 0, lids: 0.25, tilt: 0.06, ...EXPR.stern(), mouth: "grit", shade: 0.7 };
 type TP = { pos: V3; pose: Pose; view?: "front" | "back" } | null;
 function teacherAt(id: string, t: number, tt: number): TP {
   switch (id) {
@@ -139,8 +139,8 @@ function teacherAt(id: string, t: number, tt: number): TP {
       return { pos: mix(add(O_PROF, [-1.3, 0, 0]), O_PROF, slide), pose: { ...STERN, look: -0.5, lookY: -0.3, browL: -14, browR: -14, shade: 0.5 * sm(0.6, 0.8, tt), glint, arms: "down" }, view: "front" };
     }
     case "C2": { // o V fecha num tranco, a sombra desce, a lente brilha, a veia salta
-      const br = snap(tt - 0.25), glint = tt > 0.55 && tt < 0.8 ? (tt - 0.55) / 0.25 : 0;
-      return { pos: O_PROF, pose: { ...STERN, look: -0.3, lookY: -0.35, browL: -10 - 18 * br, browR: -10 - 18 * br, shade: sm(0.2, 0.4, tt), glint, vein: snap(tt - 0.7) * (1 + 0.1 * Math.sin(t * 20)), arms: "down" }, view: "front" };
+      const br = snap(tt + 0.08), glint = tt > 0.3 && tt < 0.55 ? (tt - 0.3) / 0.25 : 0;
+      return { pos: O_PROF, pose: { ...STERN, look: -0.3, lookY: -0.35, browL: -14 - 16 * br, browR: -14 - 16 * br, shade: 0.7, glint, vein: snap(tt - 0.3) * (1 + 0.1 * Math.sin(t * 20)), arms: "down" }, view: "front" };
     }
     case "D": { // dois no quadro: atrás e à direita do herói; recua quando ele se decide
       const rec = snap(t - 10.05);
@@ -166,15 +166,17 @@ const Students: React.FC<{ cam: V3; t: number; id: string; tt: number }> = ({ ca
     const blink = ((t + n * 0.37) % 3.1) < 0.12 ? 0.95 : 0, bob = Math.sin(t * 1.3 + n * 1.7) * 0.006;
     let pose: Pose = { lids: Math.max(blink, 0.25 + ((n * 13) % 4) * 0.1), look: (((n * 7) % 5) - 2) * 0.15, mouth: n % 3 === 0 ? "sad" : "flat", lookY: -0.4 };
     let tilt = 0;
-    if (n % 5 === 1) { const y = sm(0.0, 0.25, ((t + n) % 4.2) / 4.2) * (1 - sm(0.55, 0.75, ((t + n) % 4.2) / 4.2)); pose = { ...pose, mouth: y > 0.4 ? "o" : pose.mouth, lids: Math.max(pose.lids ?? 0, 0.75 * y) }; tilt = 0.12 * y; } // boceja
-    if (n % 5 === 3) { const c = (t * 0.55 + n) % 2; tilt = c < 1.6 ? 0.18 * sm(0, 1.6, c) : 0.18 * (1 - snap(c - 1.6)); pose = { ...pose, lids: c < 1.6 ? 0.85 : 0.1, eyes: c >= 1.6 && c < 1.85 ? "wide" : undefined }; } // cochila e acorda num tranco
+    if (n % 5 === 1) { const ph = ((t + n * 0.7) % 3.2) / 3.2, y = sm(0.0, 0.2, ph) * (1 - sm(0.5, 0.65, ph)); pose = { ...pose, mouth: y > 0.4 ? "shout" : pose.mouth, lids: Math.max(pose.lids ?? 0, 0.9 * y) }; tilt = 0.26 * y; } // boceja
+    if (n % 5 === 3) { const c = (t * 0.55 + n) % 2; tilt = c < 1.6 ? 0.34 * sm(0, 1.6, c) : 0.34 * (1 - snap(c - 1.6)); pose = { ...pose, lids: c < 1.6 ? 0.85 : 0.1, eyes: c >= 1.6 && c < 1.85 ? "wide" : undefined }; } // cochila e acorda num tranco
     if (n % 7 === 2) pose = { ...pose, lookY: 0.6, look: 0.3 * Math.sin(t * 0.7) }; // olha o relógio
+    let view: "front" | "back" | undefined;
+    if (turn > 0.4 && z < HERO_DESK[2]) view = "back"; // quem senta na frente dele se vira de costas para a câmera
     if (turn > 0) { // todos viram para o herói, olho arregalado
       const side = x > HERO_DESK[0] ? 1 : x < HERO_DESK[0] ? -1 : (n % 2 ? 1 : -1);
       pose = { ...pose, look: (pose.look ?? 0) * (1 - turn) + side * (z < HERO_DESK[2] ? 0.95 : 0.6) * turn, lookY: 0, eyes: turn > 0.5 ? "wide" : pose.eyes, lids: turn > 0.5 ? 0 : pose.lids, mouth: turn > 0.5 ? (n % 2 ? "o" : "flat") : pose.mouth };
       tilt *= 1 - turn;
     }
-    kids.push(<Char key={`s${n}`} look={STUDENTS[n % STUDENTS.length]} pose={{ ...pose, tilt }} pos={[x, 1.12 + ((n * 37) % 5) * 0.012 + bob, z + 0.55]} k={0.56} cam={cam} q={id === "W" ? 360 : 420} />); n++;
+    kids.push(<Char key={`s${n}`} view={view} look={STUDENTS[n % STUDENTS.length]} pose={{ ...pose, tilt }} pos={[x, 1.12 + ((n * 37) % 5) * 0.012 + bob, z + 0.55]} k={0.56} cam={cam} q={id === "W" ? 360 : 420} />); n++;
   }
   return <>{kids}</>;
 };
@@ -233,7 +235,7 @@ function shotAt(t: number, trat: Trat): Shot {
     }
     case "P": { // 1ª pessoa: a mão vira a página e embaixo há mais questões
       const cam = add(mix([0.84, 1.24, -0.16], [0.78, 1.27, -0.18], x), drift(t, 0.006, 9)), look = mix([0.86, 0.78, -0.8], [0.76, 0.84, -0.84], eio(x));
-      const s = 0.5 * eio((tt - 0.3) / 0.8), reach = eout(tt / 0.3), c = cornerWorld(s);
+      const s = eio((tt - 0.15) / 0.75), reach = eout(tt / 0.2), c = cornerWorld(s);
       return { ...S(cam, look, 50, 0.4, 2.5, { hero: false, page: s, extra: <PovHand lk={V5LOOK} tip={mix([1.35, 0.95, -0.3], add(c, [0, 0.004, 0]), reach)} cam={cam} look={look} curl={0.25 * sm(0.25, 0.4, tt)} /> }), focus: dist(cam, [0.8, 0.76, -0.82]) };
     }
     case "O": { // o professor surge atrás: herói no médio (rosto ≈ 45 %), o professor entra pela direita do quadro, mais alto e atrás
@@ -241,8 +243,8 @@ function shotAt(t: number, trat: Trat): Shot {
       return { ...S(cam, [0.56, 1.3, 0.0], 40, 1.0, 2.4), camBase: base };
     }
     case "C1": { // close: nervoso (um rosto só; as gotas ficam no contorno dele)
-      const base = mix([0.88, 1.16, -1.55], [0.87, 1.155, -1.45], eio(x)), cam = add(base, drift(t, 0.004, 4));
-      return { ...S(cam, [0.81, 1.17, -0.25], 34, 0.35, 4.0, { imp: C ? "tremor" : null, lines: C }), camBase: base };
+      const base = mix([0.88, 1.19, -1.64], [0.87, 1.185, -1.54], eio(x)), cam = add(base, drift(t, 0.004, 4));
+      return { ...S(cam, [0.81, 1.22, -0.25], 34, 0.35, 4.0, { imp: C ? "tremor" : null, lines: C }), camBase: base };
     }
     case "C2": { // por cima da cabeça do herói (desfocada no canto de baixo à esquerda): o professor de cima, nítido
       const base: V3 = [0.46, 1.2, -1.2], cam = add(add(base, drift(t, 0.003, 6)), C ? shake(0.01, tt - 0.25) : [0, 0, 0]);
@@ -251,20 +253,20 @@ function shotAt(t: number, trat: Trat): Shot {
     }
     case "I": { // impacto: susto num close apertado; a câmera dá um tranco no quadro do susto
       const p = tt - 0.04, punch = p > 0 ? 1 - Math.exp(-p * 18) : 0;
-      const base: V3 = [0.86, 1.15, -1.4 + 0.12 * punch], cam = add(base, shake(C ? 0.03 : 0.012, p));
-      return { ...S(cam, [0.81, 1.17, -0.25], 36, 0.4, trat === "A" ? 4.0 : 1.2, { roll: 0.045 * punch, imp: trat === "A" ? null : "susto", lines: C }), camBase: base, ca: p > 0 ? 0.012 * Math.exp(-p * 6) : 0 };
+      const base: V3 = [0.86, 1.18, -1.66 + 0.12 * punch], cam = add(base, shake(C ? 0.03 : 0.012, p));
+      return { ...S(cam, [0.81, 1.23, -0.25], 36, 0.4, trat === "A" ? 4.0 : 1.2, { roll: 0.045 * punch, imp: trat === "A" ? null : "susto", lines: C }), camBase: base, ca: p > 0 ? 0.012 * Math.exp(-p * 6) : 0 };
     }
     case "D": { // dois no quadro: herói à esquerda, professor à direita e acima, separados
-      const base: V3 = mix([0.42, 1.5, -3.15], [0.42, 1.49, -3.0], eio(x)), cam = add(base, drift(t, 0.004, 5));
-      return { ...S(cam, [0.45, 1.4, 0.05], 40, 1.4, 2.2), camBase: base };
+      const base: V3 = mix([0.46, 1.48, -2.75], [0.46, 1.47, -2.6], eio(x)), cam = add(base, drift(t, 0.004, 5));
+      return { ...S(cam, [0.5, 1.36, 0.0], 38, 1.2, 2.2), camBase: base };
     }
     case "E": { // contra-plongée empurrando (motivo: a decisão cresce)
       const base: V3 = mix([0.92, 0.96, -1.78], [0.88, 0.99, -1.5], eout(x * 1.1)), cam = add(base, drift(t, 0.006, 5));
-      return { ...S(cam, [0.74, 1.17, -0.27], 38, 0.8, trat === "A" ? 3.0 : 1.4, { roll: -0.03, imp: trat === "A" ? null : "fogo", lines: C }), camBase: base };
+      return { ...S(cam, [0.74, 1.25, -0.27], 42, 0.8, trat === "A" ? 3.0 : 1.4, { roll: -0.03, imp: trat === "A" ? null : "fogo", lines: C }), camBase: base };
     }
     case "W": { // aberto, câmera parada (motivo: deixar a piada ler): a sala inteira vira a cabeça para ele
-      const cam: V3 = [0.2, 3.05, -6.4];
-      return { ...S(cam, [0.7, 0.95, 0.0], 46, 3.5, 1.2), focus: dist(cam, HEAD) };
+      const cam: V3 = [0.45, 3.3, -5.7]; // abaixo do teto (3,6 m): acima dele entrava a caixa da luminária
+      return { ...S(cam, [0.75, 0.9, -0.2], 44, 3.5, 1.2), focus: dist(cam, HEAD) };
     }
     default: { // B: botão — sagaz para a câmera, o topete balança
       const base = mix([0.8, 1.17, -1.7], [0.8, 1.165, -1.6], eio(x)), cam = add(base, drift(t, 0.003, 7));
@@ -298,7 +300,7 @@ export const Cena: React.FC<{ trat?: Trat }> = ({ trat = "B" }) => {
   const S = shotAt(t, trat), H = heroAt(t, f), T = teacherAt(S.id, t, S.tt);
   const close = ["C1", "I", "B", "E"].includes(S.id);
   const ry = Math.atan2(S.camBase[0] - HPOS[0], S.camBase[2] - HPOS[2]);
-  const busX = -2 + 26 * eio(S.tt / 1.3);
+  const busX = 3 + 26 * eio(S.tt / 1.1); // já saindo: revela a porta em ≈ 0,5 s
   return (
     <AbsoluteFill style={{ background: "#9fd0fb" }}>
       {ok ? (
@@ -309,13 +311,13 @@ export const Cena: React.FC<{ trat?: Trat }> = ({ trat = "B" }) => {
           {S.set === "school" ? (<>
             <School day />
             <Bus p={[busX, 0, 6.8]} ry={Math.PI / 2} />
-            {([[-3.4, 3.0, 0, 0.0, 1], [-2.7, 3.3, 1, 0.6, 1], [2.2, 2.6, 2, 1.1, -1], [3.0, 3.1, 4, 0.3, -1], [-0.6, 1.6, 3, 0.9, 0], [0.5, 1.7, 6, 1.7, 0]] as number[][]).map(([x, z, n, ph, dir], i) => (
+            {([[-4.6, 4.3, 0, 0.0, 1], [-3.9, 4.7, 1, 0.6, 1], [3.8, 4.2, 2, 1.1, -1], [4.6, 4.6, 4, 0.3, -1], [-0.6, 1.6, 3, 0.9, 0], [0.5, 1.7, 6, 1.7, 0]] as number[][]).map(([x, z, n, ph, dir], i) => (
               <Char key={i} look={STUDENTS[n]} standing pose={{ look: dir ? dir * -0.5 : (i % 2 ? -0.4 : 0.4), mouth: Math.sin(t * 9 + ph) > 0.3 ? "o" : "smile", arms: "down", tilt: dir ? 0.06 * Math.sin(t * 9 + ph) : 0.03 * Math.sin(t * 3 + ph) }}
-                pos={[x + dir * 0.9 * t, 1.25 + (dir ? 0.04 * Math.abs(Math.sin(t * 9 + ph)) : 0.01 * Math.sin(t * 4 + ph)), z]} k={0.5} cam={S.camBase} q={300} />))}
+                pos={[x + dir * 1.5 * t, 1.25 + (dir ? 0.07 * Math.abs(Math.sin(t * 9 + ph)) : 0.01 * Math.sin(t * 4 + ph)), z]} k={0.5} cam={S.camBase} q={300} />))}
           </>) : (<>
             <Classroom day lights={[]} heroLamp={false} page={S.page ?? 0} />
             <Students cam={S.camBase} t={t} id={S.id} tt={S.tt} />
-            {S.hero ? <Heroi st={ST} e={H.e} an={H.an} pos={HPOS} k={0.56} ry={ry} q={close ? 1500 : 1100} /> : null}
+            {S.hero ? <Heroi st={ST} e={H.e} an={{ ...H.an, extra: ["M1", "O", "C1", "I", "E", "B"].includes(S.id) ? H.an.extra : null }} pos={HPOS} k={0.56} ry={ry} q={close ? 1500 : 1100} /> : null}
             {T ? <Char look={TEACHER} pose={T.pose} pos={T.pos} k={0.62} cam={S.camBase} facing={1} standing view={T.view} q={S.id === "C2" ? 1400 : 1000} /> : null}
             {S.imp ? <Impact k={S.imp} cam={S.cam} at={S.id === "E" ? [0.8, 1.2, -0.25] : HEAD} fov={S.fov} f={f} /> : null}
           </>)}
