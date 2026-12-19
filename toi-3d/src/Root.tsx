@@ -2,12 +2,15 @@ import React from "react";
 import { Composition } from "remotion";
 import { Beats, BEATS } from "./Beats";
 import { Film, FPS, DURATION } from "./Film";
+import { BonecosPose, BonecosCena } from "./Bonecos";
 
 // ToiBeats: um quadro por batida (quadro N = batida N), para os quadros parados de conferência.
 // ToiFilm: a abertura animada inteira, 1920×1080 a 25 quadros/s (o mesmo ritmo da referência), 515 quadros = 20,6 s.
 export const Root: React.FC = () => (
   <>
     <Composition id="ToiBeats" component={Beats} durationInFrames={BEATS.length} fps={25} width={1280} height={720} />
+    <Composition id="BonecosPose" component={BonecosPose} durationInFrames={5} fps={25} width={1920} height={1080} />
+    <Composition id="BonecosCena" component={BonecosCena} durationInFrames={5} fps={25} width={1920} height={1080} />
     <Composition id="ToiFilm" component={Film} durationInFrames={DURATION} fps={FPS} width={1920} height={1080} />
   </>
 );

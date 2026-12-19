@@ -41,7 +41,7 @@ export const useFonts = () => {
   return ok;
 };
 
-const CamRig: React.FC<{ b: Beat }> = ({ b }) => {
+export const CamRig: React.FC<{ b: Beat }> = ({ b }) => {
   const { camera, scene } = useThree();
   const c = camera as THREE.PerspectiveCamera;
   c.fov = b.fov; c.near = 0.03; c.far = 600; c.position.set(...b.cam); c.lookAt(...b.look); if (b.roll) c.rotateZ(b.roll); c.updateProjectionMatrix();
@@ -50,7 +50,7 @@ const CamRig: React.FC<{ b: Beat }> = ({ b }) => {
   return null;
 };
 
-const Lights: React.FC<{ set: SetId }> = ({ set }) => {
+export const Lights: React.FC<{ set: SetId }> = ({ set }) => {
   if (set === "city") return (<>
     <hemisphereLight args={["#9aa6f0", "#6a4a60", 1.5]} />
     <directionalLight position={[-10, 6, 12]} color="#ffd9a0" intensity={1.0} />
