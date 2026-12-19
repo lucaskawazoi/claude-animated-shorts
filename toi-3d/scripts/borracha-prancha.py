@@ -60,6 +60,7 @@ def build(folder):
         hl = "#ffe7c2" if c else "#e6e1f2"
         d.rounded_rectangle((x0, 66, x0 + 472, 136), 10, fill=hl)
         d.text((x0 + 12, 84), name, font=fb(26), fill=INK, anchor="lm")
+        if c == 1: d.text((x0 + 462, 84), "no clipe", font=fb(20), fill="#c2410c", anchor="rm")
         for k, ln in enumerate(wrap(d, note, ft(14), 450)[:2]):
             d.text((x0 + 12, 108 + k * 17), ln, font=ft(14), fill="#3d3560", anchor="lm")
         for i in range(6):
