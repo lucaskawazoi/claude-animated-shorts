@@ -9,6 +9,7 @@
 //   bloco 4 «LAS PAREDES HABLABAN» (cap3.tsx, mesmo nível): EdtEcl1Cap3 0-2108 out/ecl1/cap3.mp4; bordas: bun src/ecos-del-tiempo/ecl1/confere-cap3.ts
 //   os blocos 1–4 como UM filme (filme1a4.tsx, voz nova, junções de filme, legenda única): EdtEcl1Filme1a4 0-8825 out/ecl1/filme1a4.mp4
 //   os blocos 1–6 (filme1a6.tsx + cap45.tsx; quadros 0–8279 = os do 1a4): EdtEcl1Filme1a6 0-13685; só o trecho novo: 8280-13685; bordas: bun src/ecos-del-tiempo/ecl1/confere-cap45.ts
+//   os blocos 1–8 (filme1a8.tsx + cap7.tsx + cap8.tsx; quadros 0–13240 = os do 1a6): EdtEcl1Filme1a8 0-19049; só o trecho novo: 13241-19049
 import "./medidas";
 import React from "react";
 import { AbsoluteFill, Composition, continueRender, delayRender, registerRoot, staticFile } from "remotion";
@@ -21,6 +22,7 @@ import { FIM_CAP2, FilmeCap2 } from "./cap2";
 import { FIM_CAP3, FilmeCap3 } from "./cap3";
 import { Filme1a4, QUADROS_FILME } from "./filme1a4";
 import { Filme1a6, QUADROS_FILME_1A6 } from "./filme1a6";
+import { Filme1a8, QUADROS_FILME_1A8 } from "./filme1a8";
 import W from "./palavras.json";
 
 setFrame(1920, 1080, "edt/ecl1/");
@@ -60,5 +62,7 @@ registerRoot(() => (
     <Composition id="EdtEcl1Filme1a4" component={Filme1a4} durationInFrames={QUADROS_FILME} fps={FPS} width={1920} height={1080} />
     {/* blocos 1–6 como UM filme (456,2 s): o 1a4 até o quadro 8279 + os blocos 5–6 (H/MONTADOR-cap45.md, entrega H/MONTAGEM-cap45.md) */}
     <Composition id="EdtEcl1Filme1a6" component={Filme1a6} durationInFrames={QUADROS_FILME_1A6} fps={FPS} width={1920} height={1080} />
+    {/* blocos 1–8, o filme inteiro (635,0 s): o 1a6 até o quadro 13240 + o bloco 7 (cap7.tsx, A) + o bloco 8 (cap8.tsx, B) (H/MONTADOR-cap78.md) */}
+    <Composition id="EdtEcl1Filme1a8" component={Filme1a8} durationInFrames={QUADROS_FILME_1A8} fps={FPS} width={1920} height={1080} />
   </>
 ));

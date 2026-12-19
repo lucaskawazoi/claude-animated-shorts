@@ -21,36 +21,36 @@ import P45 from "./prof-cap45.json";
 
 const W = 1920, H = 1080;
 export const FIM45 = 456.2; // 13686 quadros (voz até 454,95)
-const dir = (n: string) => `edt/ecl1/${n.startsWith("c1-") ? "cap1" : n.startsWith("b3-") ? "cap2" : n.startsWith("d4-") ? "cap3" : "cap45"}/`;
+const dir = (n: string) => `edt/ecl1/${n.startsWith("c1-") ? "cap1" : n.startsWith("b3-") ? "cap2" : n.startsWith("d4-") ? "cap3" : n.startsWith("e7-") || n.startsWith("e8-") ? "cap78" : "cap45"}/`;
 
 // ---------- câmera da foto (igual ao cap3) ----------
 export type Cam3 = { x: number; y: number; z: number };
-const PXF = 1400 / 1024;
+export const PXF = 1400 / 1024;
 export const proj = (c: Cam3, px: number, py: number, d: number) => {
   const s = 10 / (d - c.z);
   return { x: 960 + ((px - 768) * PXF * d / 10 - c.x) * s, y: 540 + ((py - 512) * PXF * d / 10 - c.y) * s, k: d / (d - c.z) };
 };
-const kc = (t: number, x: number, y: number, z: number, e: Key[5] = "io"): Key => [t, x, y, z, 0, e];
-const camDe = (keys: Key[], t: number): Cam3 => { const k = camAt(keys, t); return { x: k[1], y: k[2], z: k[3] }; };
+export const kc = (t: number, x: number, y: number, z: number, e: Key[5] = "io"): Key => [t, x, y, z, 0, e];
+export const camDe = (keys: Key[], t: number): Cam3 => { const k = camAt(keys, t); return { x: k[1], y: k[2], z: k[3] }; };
 export const DS = { ...P1, ...P2, ...P3, ...P45 } as Record<string, number[]>;
 // o ponto (cx, cy) da foto no centro, escala k na fatia P (cobre o quadro se cx ∈ [702/k, 1536 − 702/k] e cy ∈ [395/k, 1024 − 395/k])
-const kp = (t: number, cx: number, cy: number, k: number, P: number, e: Key[5] = "io"): Key =>
+export const kp = (t: number, cx: number, cy: number, k: number, P: number, e: Key[5] = "io"): Key =>
   kc(t, (cx - 768) * PXF * P / 10, (cy - 512) * PXF * P / 10, P * (1 - 1 / k), e);
 
-const ru = (t: number, s: number) => 0.45 * Math.sin(t * 9.3 + s) + 0.3 * Math.sin(t * 23.1 + s * 1.7) + 0.25 * Math.sin(t * 41.7 + s * 2.9);
-const r01 = (i: number, k: number) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
-const sst = (x: number) => { const u = clamp(x); return u * u * (3 - 2 * u); };
+export const ru = (t: number, s: number) => 0.45 * Math.sin(t * 9.3 + s) + 0.3 * Math.sin(t * 23.1 + s * 1.7) + 0.25 * Math.sin(t * 41.7 + s * 2.9);
+export const r01 = (i: number, k: number) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+export const sst = (x: number) => { const u = clamp(x); return u * u * (3 - 2 * u); };
 const nublado = (t: number, a: number, b: number, s: number) => sst((t - a) / s) * (1 - sst((t - b) / s));
 
 // ---------- efeitos de ambiente (cópia do cap3) ----------
-type Fx = { d: number; r: (t: number, c: Cam3) => React.ReactNode };
-const luz = (px: number, py: number, d: number, r: number, cor: string, o: number, a: number, s = 0): Fx => ({ d, r: (t, c) => {
+export type Fx = { d: number; r: (t: number, c: Cam3) => React.ReactNode };
+export const luz = (px: number, py: number, d: number, r: number, cor: string, o: number, a: number, s = 0): Fx => ({ d, r: (t, c) => {
   const p = proj(c, px, py, d), R = r * PXF * p.k, q = clamp(o + a * ru(t, s));
   return <div style={{ position: "absolute", left: p.x - R, top: p.y - R, width: 2 * R, height: 2 * R, borderRadius: "50%", mixBlendMode: "screen", opacity: q,
     background: `radial-gradient(circle, ${cor} 0%, rgba(0,0,0,0) 68%)` }} />;
 } });
 // chama viva / água que brilha / folhas: recorte da foto deformado por turbulência que muda a cada quadro
-const chama = (foto: string, id: string, px: number, py: number, rw: number, rh: number, d: number, forca = 7, vel = 1): Fx => ({ d: d - 0.001, r: (t, c) => {
+export const chama = (foto: string, id: string, px: number, py: number, rw: number, rh: number, d: number, forca = 7, vel = 1): Fx => ({ d: d - 0.001, r: (t, c) => {
   const p = proj(c, px, py, d), sc = PXF * p.k, w = rw * sc, h = rh * sc, u = t * vel;
   const f1 = 0.022 + 0.005 * Math.sin(u * 3.3), f2 = 0.05 + 0.012 * Math.sin(u * 5.1 + 1.3);
   return (
@@ -69,7 +69,7 @@ const chama = (foto: string, id: string, px: number, py: number, rw: number, rh:
     </React.Fragment>
   );
 } });
-const fumo = (px: number, py: number, d: number, alto: number, larg: number, o: number, s: number, cor = "236,232,226", per = 5.5): Fx => ({ d, r: (t, c) => {
+export const fumo = (px: number, py: number, d: number, alto: number, larg: number, o: number, s: number, cor = "236,232,226", per = 5.5): Fx => ({ d, r: (t, c) => {
   const p0 = proj(c, px, py, d), sc = PXF * p0.k;
   return (
     <React.Fragment>
@@ -82,12 +82,12 @@ const fumo = (px: number, py: number, d: number, alto: number, larg: number, o: 
     </React.Fragment>
   );
 } });
-const nevoa = (px: number, py: number, d: number, lw: number, lh: number, v: number, o: number, s: number, cor = "226,226,230"): Fx => ({ d, r: (t, c) => {
+export const nevoa = (px: number, py: number, d: number, lw: number, lh: number, v: number, o: number, s: number, cor = "226,226,230"): Fx => ({ d, r: (t, c) => {
   const p = proj(c, px + v * t, py, d), sc = PXF * p.k, w = lw * sc, h = lh * sc;
   return <div style={{ position: "absolute", left: p.x - w / 2, top: p.y - h / 2, width: w, height: h, filter: `blur(${h * 0.18}px)`,
     opacity: o * (0.85 + 0.15 * Math.sin(t * 0.7 + s)), background: `radial-gradient(ellipse 50% 50% at 50% 50%, rgba(${cor},.85), rgba(${cor},0) 72%)` }} />;
 } });
-const poeira = (x0: number, y0: number, x1: number, y1: number, d: number, n: number, s: number, cor = "255,236,200", o = 0.9): Fx => ({ d, r: (t, c) => (
+export const poeira = (x0: number, y0: number, x1: number, y1: number, d: number, n: number, s: number, cor = "255,236,200", o = 0.9): Fx => ({ d, r: (t, c) => (
   <React.Fragment>
     {Array.from({ length: n }, (_, i) => {
       const bx = x0 + r01(i, s) * (x1 - x0) + Math.sin(t * 0.35 + i) * 18, by = y0 + ((r01(i, s + 1) * (y1 - y0) + t * (6 + 10 * r01(i, s + 2))) % (y1 - y0));
@@ -124,14 +124,14 @@ const passaros = (n: number, x0: number, y0: number, t0: number, d: number, vx: 
     })}
   </svg>
 ) });
-const mancha = (x0: number, y0: number, x1: number, y1: number, d: number, s: (t: number) => number, ganho: number, cor = "255,230,186"): Fx => ({ d, r: (t, c) => {
+export const mancha = (x0: number, y0: number, x1: number, y1: number, d: number, s: (t: number) => number, ganho: number, cor = "255,230,186"): Fx => ({ d, r: (t, c) => {
   const a = proj(c, x0, y0, d), b = proj(c, x1, y1, d), v = s(t) * ganho, w = b.x - a.x, h = b.y - a.y;
   if (Math.abs(v) < 0.004) return null;
   const tinta = v > 0 ? cor : "16,20,30";
   return <div style={{ position: "absolute", left: a.x, top: a.y, width: w, height: h, filter: `blur(${Math.min(w, h) * 0.12}px)`,
     mixBlendMode: v > 0 ? "screen" : "normal", opacity: clamp(Math.abs(v)), background: `radial-gradient(ellipse 50% 50% at 50% 50%, rgba(${tinta},1) 35%, rgba(${tinta},0) 100%)` }} />;
 } });
-const feixe = (x0: number, y0: number, d: number, L: number, larg: number, ang0: number, dang: number, t0: number, cor: string, o: number): Fx => ({ d, r: (t, c) => {
+export const feixe = (x0: number, y0: number, d: number, L: number, larg: number, ang0: number, dang: number, t0: number, cor: string, o: number): Fx => ({ d, r: (t, c) => {
   const p = proj(c, x0, y0, d), sc = PXF * p.k, ang = ang0 + dang * (t - t0), pulso = 0.82 + 0.18 * Math.sin(t * 1.9) * Math.sin(t * 0.7 + 1);
   return <div style={{ position: "absolute", left: p.x, top: p.y - (larg * sc) / 2, width: L * sc, height: larg * sc, transformOrigin: "0% 50%", transform: `rotate(${ang.toFixed(2)}deg)`,
     mixBlendMode: "screen", filter: `blur(${(larg * sc * 0.22).toFixed(1)}px)`, opacity: o * pulso,
@@ -140,7 +140,7 @@ const feixe = (x0: number, y0: number, d: number, L: number, larg: number, ang0:
 
 // ---------- efeitos novos dos blocos 5–6 ----------
 // pedra-pomes caindo numa caixa (px da foto): pedrinhas cinza-claras com rastro, vento inclina (vx); a densidade sobe de t0 a t0 + 1,2 s
-const pomes = (x0: number, y0: number, x1: number, y1: number, d: number, n: number, s: number, t0: number, v = 700, vx = 60, tam = 6.5, cor = "150,140,126"): Fx => ({ d, r: (t, c) => {
+export const pomes = (x0: number, y0: number, x1: number, y1: number, d: number, n: number, s: number, t0: number, v = 700, vx = 60, tam = 6.5, cor = "150,140,126"): Fx => ({ d, r: (t, c) => {
   const m = Math.round(n * sst((t - t0) / 1.2));
   return (
     <React.Fragment>
@@ -180,8 +180,8 @@ const sombraSol = (d: number, ang: (t: number) => number, marca?: number): Fx =>
 } });
 
 // ---------- a foto fatiada (igual ao cap3) ----------
-type FotoP = { nome: string; cam: Key[]; fx?: Fx[]; luzCena?: (t: number) => number; tom?: string; plano?: number; inteira?: boolean };
-const Foto: React.FC<FotoP & { t: number }> = ({ nome, cam, fx = [], luzCena, tom, plano, inteira, t }) => {
+export type FotoP = { nome: string; cam: Key[]; fx?: Fx[]; luzCena?: (t: number) => number; tom?: string; plano?: number; inteira?: boolean };
+export const Foto: React.FC<FotoP & { t: number }> = ({ nome, cam, fx = [], luzCena, tom, plano, inteira, t }) => {
   const c = camDe(cam, t), ds = inteira ? [plano!] : DS[nome];
   const itens: { d: number; n: React.ReactNode }[] = ds.map((d, i) => {
     const p = proj(c, 768, 512, plano ?? d), w = 2100 * p.k, h = 1400 * p.k;
@@ -197,7 +197,7 @@ const Foto: React.FC<FotoP & { t: number }> = ({ nome, cam, fx = [], luzCena, to
     </AbsoluteFill>
   );
 };
-const Clip: React.FC<{ src: string; a: number; b: number; de?: number; vel?: number; filtro?: string; estilo?: React.CSSProperties }> =
+export const Clip: React.FC<{ src: string; a: number; b: number; de?: number; vel?: number; filtro?: string; estilo?: React.CSSProperties }> =
   ({ src, a, b, de = 0, vel = 1, filtro, estilo }) => (
     <Sequence from={Math.round(a * FPS)} durationInFrames={Math.round((b - a) * FPS)} layout="none">
       <OffthreadVideo src={staticFile(`edt/ecl1/${src}.mp4`)} trimBefore={Math.round(de * FPS)} playbackRate={vel} muted
@@ -206,7 +206,7 @@ const Clip: React.FC<{ src: string; a: number; b: number; de?: number; vel?: num
   );
 
 // ---------- peças de tela ----------
-const nome = (t: number, nm: string, sub: string | undefined, from: number, cx: number, cy: number, to?: number, h = 150) =>
+export const nome = (t: number, nm: string, sub: string | undefined, from: number, cx: number, cy: number, to?: number, h = 150) =>
   t >= from && (to === undefined || t < to) ? (
     <div style={{ position: "absolute", left: cx - 600, top: cy - h / 2 }}><Nome w={1200} h={h} nome={nm} sub={sub} from={from} to={to} /></div>
   ) : null;
@@ -223,15 +223,15 @@ const Reboco: React.FC<{ w: number; h: number; from: number; t: number; cor?: st
   );
 };
 // fundo: uma imagem cobrindo o quadro, borrada e escura, com aproximação lenta (src = caminho em public sem .jpg)
-const Borrado: React.FC<{ src: string; t: number; a: number; b: number; s0: number; s1: number; ox?: number; oy?: number; luz?: number; blur?: number; ar?: number }> =
+export const Borrado: React.FC<{ src: string; t: number; a: number; b: number; s0: number; s1: number; ox?: number; oy?: number; luz?: number; blur?: number; ar?: number }> =
   ({ src, t, a, b, s0, s1, ox = 0, oy = 0, luz = 0.42, blur = 12, ar = 1.5 }) => {
     const s = s0 + (s1 - s0) * lin(t, a, b), w = 1920 * s, h = (1920 / ar) * s;
     return <Img src={staticFile(`${src}.jpg`)} maxRetries={10} style={{ position: "absolute", left: (W - w) / 2 + ox, top: (H - h) / 2 + oy, width: w, height: h,
       filter: `blur(${blur}px) brightness(${luz}) saturate(0.85)` }} />;
   };
-const COURIER = "'Courier New', Courier, monospace";
+export const COURIER = "'Courier New', Courier, monospace";
 // cartão de prova (o desenho dos cartões da abertura, maior, no centro): papel com fita, a imagem e o selo embaixo
-const Prova: React.FC<{ t: number; a: number; b: number; src: string; w: number; titulo: string; sub?: string; x: number; y: number }> = ({ t, a, b, src, w, titulo, sub, x, y }) => {
+export const Prova: React.FC<{ t: number; a: number; b: number; src: string; w: number; titulo: string; sub?: string; x: number; y: number }> = ({ t, a, b, src, w, titulo, sub, x, y }) => {
   if (t < a || t >= b) return null;
   const e = outC((t - a) / 0.35), s = lin(t, b - 0.3, b), rot = -1.6 + 0.5 * Math.sin((t - a) * 1.2);
   const fita: React.CSSProperties = { position: "absolute", top: -16, width: 120, height: 34, background: "rgba(236,222,180,.78)", boxShadow: "0 1px 3px rgba(0,0,0,.25)" };
@@ -267,8 +267,8 @@ const F = (id: string, a: number, b: number, f: FotoP, extra: Partial<Plano> = {
   P.push({ id, a, b, fotoCam: f.cam, foto: f.nome, plano: f.plano, inteira: f.inteira, fundo: (t) => <Foto {...f} t={t} />, ...extra });
 const V = (id: string, a: number, b: number, src: string, de = 0, vel = 1, extra: Partial<Plano> = {}) =>
   P.push({ id, a, b, fundo: () => <Clip src={src} a={a} b={b} de={de} vel={vel} />, ...extra });
-const ds = (n: string, i: number) => DS[n][i];
-const fogo = (t: number, k = 0.07) => 1 + k * ru(t, 3) + 0.02 * Math.sin(t * 2.1);
+export const ds = (n: string, i: number) => DS[n][i];
+export const fogo = (t: number, k = 0.07) => 1 + k * ru(t, 3) + 0.02 * Math.sin(t * 2.1);
 
 // ======================= BLOCO 5 · «Los últimos días» (294,08–384,5) =======================
 // 1 · 293,5–300,25 · «“Poco temidos…” Así lo escribió el testigo del principio»: Plínio adulto escreve (o clipe da abertura, 0,74×);
@@ -537,13 +537,14 @@ V("6.14", 450.3, 453.44, "cap45/e6-k6-se-van", 0, 0.96);
 export const PLANOS_CAP45 = P;
 
 // ---------- o mapa da baía (por código) ----------
-const COSTA: [number, number][] = [[0, 600], [150, 610], [232, 642], [262, 596], [330, 524], [420, 476], [560, 446], [700, 404], [850, 384], [980, 424], [1082, 486],
+export const COSTA: [number, number][] = [[0, 600], [150, 610], [232, 642], [262, 596], [330, 524], [420, 476], [560, 446], [700, 404], [850, 384], [980, 424], [1082, 486],
   [1180, 580], [1262, 662], [1330, 734], [1362, 792], [1322, 842], [1200, 900], [1050, 944], [900, 984], [760, 1014], [700, 1080]];
-const LUGAR: { n: string; x: number; y: number; lx: number; ly: number; a: "start" | "end"; t: number; mar?: boolean }[] = [
+export const LUGAR: { n: string; x: number; y: number; lx: number; ly: number; a: "start" | "end"; t: number; mar?: boolean }[] = [
   { n: "MISENO", x: 252, y: 610, lx: 236, ly: 700, a: "start", t: 317.8, mar: true }, { n: "HERCULANO", x: 1098, y: 506, lx: 1070, ly: 566, a: "end", t: 318.1, mar: true },
   { n: "POMPEYA", x: 1302, y: 700, lx: 1330, ly: 686, a: "start", t: 318.35 }, { n: "ESTABIA", x: 1318, y: 846, lx: 1348, ly: 862, a: "start", t: 318.6 },
 ];
-const Mapa: React.FC<{ t: number; a: number; b: number; marcos: number[] }> = ({ t, a, b, marcos }) => {
+// foco (bloco 7): um lugar acende (anel pulsando, nome maior) e os outros apagam; de = rota pelo mar desde outro lugar; sem marcos = sem TARDE · NOCHE · MAÑANA
+export const Mapa: React.FC<{ t: number; a: number; b: number; marcos?: number[]; foco?: { n: string; t: number; de?: string } }> = ({ t, a, b, marcos, foco }) => {
   const s = 1 + 0.05 * lin(t, a, b), d = COSTA.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y}`).join(" "), terra = `${d} L 1920 1080 L 1920 0 L 0 0 Z`; // terra = acima e à direita da costa; o mar (a baía) fica embaixo à esquerda
   const tr = clamp((t - a - 0.1) / 1.0), ves = outC((t - a - 0.3) / 0.4), lbl: React.CSSProperties = { fontFamily: CINZEL, fontWeight: 700, fontSize: 38, letterSpacing: 3 };
   return (
@@ -565,16 +566,20 @@ const Mapa: React.FC<{ t: number; a: number; b: number; marcos: number[] }> = ({
           <path d="M -150 70 L -40 -40 Q 0 -66 40 -40 L 150 70 Z" fill="#6f5a40" stroke="#3b2a18" strokeWidth={4} />
           <text x={0} y={-84} textAnchor="middle" style={lbl} fill="#2a1c10">VESUBIO</text>
         </g>
-        {LUGAR.map((l) => { const e = outC((t - l.t) / 0.3); return (
-          <g key={l.n} opacity={e}>
-            <circle cx={l.x} cy={l.y} r={11 * (0.6 + 0.4 * e)} fill="#a8261a" stroke="#f3e6c8" strokeWidth={4} />
-            <text x={l.lx} y={l.ly} textAnchor={l.a} style={lbl} fill={l.mar ? "#f3e6c8" : "#2a1c10"}
+        {foco?.de ? (() => { const o = LUGAR.find((l) => l.n === foco.de)!, f = LUGAR.find((l) => l.n === foco.n)!, r = clamp((t - foco.t + 0.2) / 1.1);
+          return <path d={`M ${o.x} ${o.y} Q ${(o.x + f.x) / 2 - 60} ${Math.max(o.y, f.y) + 260} ${f.x} ${f.y}`} pathLength={100} strokeDasharray="100" strokeDashoffset={100 * (1 - r)}
+            fill="none" stroke="#f3e6c8" strokeWidth={6} strokeLinecap="round" opacity={0.85} />; })() : null}
+        {LUGAR.map((l) => { const e = outC((t - l.t) / 0.3), f = foco?.n === l.n ? outC((t - foco.t) / 0.35) : 0, apaga = foco && foco.n !== l.n ? 0.5 : 1; return (
+          <g key={l.n} opacity={e * apaga}>
+            {f > 0 ? <circle cx={l.x} cy={l.y} r={(34 + 20 * Math.abs(Math.sin((t - foco!.t) * 3.2))) * f} fill="none" stroke="#ffb08a" strokeWidth={7} opacity={0.9 * f} /> : null}
+            <circle cx={l.x} cy={l.y} r={11 * (0.6 + 0.4 * e) * (1 + 0.6 * f)} fill="#a8261a" stroke="#f3e6c8" strokeWidth={4} />
+            <text x={l.lx} y={l.ly} textAnchor={l.a} style={f > 0 ? { ...lbl, fontSize: 38 * (1 + 0.4 * f) } : lbl} fill={l.mar ? "#f3e6c8" : "#2a1c10"}
               stroke={l.mar ? "#14222c" : "none"} strokeWidth={l.mar ? 6 : 0} paintOrder="stroke">{l.n}</text>
           </g>
         ); })}
       </svg>
       {/* TARDE · NOCHE · MAÑANA, no mar, acendendo com a voz */}
-      <div style={{ position: "absolute", left: 120, top: 760, display: "flex", gap: 26, alignItems: "center" }}>
+      {marcos ? <div style={{ position: "absolute", left: 120, top: 760, display: "flex", gap: 26, alignItems: "center" }}>
         {["TARDE", "NOCHE", "MAÑANA"].map((m, i) => {
           const e = outC((t - marcos[i]) / 0.25), on = t >= marcos[i];
           return (
@@ -586,7 +591,7 @@ const Mapa: React.FC<{ t: number; a: number; b: number; marcos: number[] }> = ({
             </React.Fragment>
           );
         })}
-      </div>
+      </div> : null}
     </AbsoluteFill>
   );
 };
@@ -646,7 +651,7 @@ const Regua: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------- os blocos 5–6 no tempo do filme ----------
-const PlanoView: React.FC<{ p: Plano; t: number; o: number }> = ({ p, t, o }) => (
+export const PlanoView: React.FC<{ p: Plano; t: number; o: number }> = ({ p, t, o }) => (
   <AbsoluteFill style={{ overflow: "hidden", opacity: o, ...(p.estilo ? p.estilo(t) : {}) }}>
     {p.fundo(t)}
     {p.veu?.(t)}

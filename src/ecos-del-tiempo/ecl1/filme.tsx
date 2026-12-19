@@ -208,14 +208,15 @@ const nome = (nm: string, sub: string | undefined, from: number, sx: number, sy:
 const carimbo = (txt: string, from: number, sx: number, sy: number, d: number, Ws: number, c: Cam, rot = -8) =>
   htmlS((w, h) => <Stamp txt={txt} from={from} rot={rot} w={w} h={h} />, sx, sy, d, Ws, Ws * 0.34, c, { from });
 
-export const Pregunta: React.FC<{ w: number; h: number; from: number }> = ({ w, h, from }) => {
+// l1/l2: outra versão da pergunta (bloco 7: «¿QUEDARSE BAJO TECHO, / O SALIR?»); sem elas, a do bloco 1
+export const Pregunta: React.FC<{ w: number; h: number; from: number; l1?: string; l2?: string }> = ({ w, h, from, l1 = "¿POR QUÉ ALGUNOS", l2 = "SE QUEDARON?" }) => {
   const NOW = useNow(), e1 = lin(NOW, from, from + 0.55), e2 = lin(NOW, from + 0.45, from + 1.05);
   const st: React.CSSProperties = { fontFamily: CINZEL, fontWeight: 900, fontSize: h * 0.36, color: "#fff6e6", letterSpacing: h * 0.02, lineHeight: 1.12,
     whiteSpace: "nowrap", textShadow: "0 6px 26px rgba(0,0,0,.9), 0 3px 0 #2a1a10" };
   return (
     <div style={{ width: w, height: h, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ ...st, clipPath: `inset(-30% ${(1 - e1) * 100}% -30% 0)` }}>¿POR QUÉ ALGUNOS</div>
-      <div style={{ ...st, color: "#ffb08a", clipPath: `inset(-30% ${(1 - e2) * 100}% -30% 0)` }}>SE QUEDARON?</div>
+      <div style={{ ...st, clipPath: `inset(-30% ${(1 - e1) * 100}% -30% 0)` }}>{l1}</div>
+      <div style={{ ...st, color: "#ffb08a", clipPath: `inset(-30% ${(1 - e2) * 100}% -30% 0)` }}>{l2}</div>
     </div>
   );
 };
