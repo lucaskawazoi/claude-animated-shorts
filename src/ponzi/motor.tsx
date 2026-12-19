@@ -19,6 +19,7 @@ export type Layer = {
   x: number; y: number; h: number; d: number;          // posição e altura em px como vistos com a câmera em z = 0
   base?: boolean;                                      // âncora no pé (personagens); senão no centro
   flip?: boolean; swap?: [number, string][];           // troca de imagem na palavra
+  semPop?: boolean;                                    // troca sem o «pulo» (ciclo de passo, puxões alternados)
   life?: number;                                       // respiração/balanço (0 = parado)
   shadow?: boolean; mv?: (t: number) => Mv; from?: number; to?: number; sharp?: boolean;
   cover?: number;                                      // cenário: largura/altura da imagem; nunca deixa borda à mostra
@@ -77,7 +78,7 @@ const LayerView: React.FC<{ L: Layer; t: number; cam: Key; focus: number; seed: 
   const life = L.life ?? 0;
   const ph = seed * 1.7;
   let pop = 1;
-  for (const [at] of L.swap ?? []) if (t >= at && t < at + 0.15) pop = 1 + 0.05 * (1 - (t - at) / 0.15);
+  if (!L.semPop) for (const [at] of L.swap ?? []) if (t >= at && t < at + 0.15) pop = 1 + 0.05 * (1 - (t - at) / 0.15);
   const sy2 = 1 + life * 0.012 * Math.sin(t * 5.2 + ph);
   const rot = (m.rot ?? 0) + life * 1.1 * Math.sin(t * 2.6 + ph);
   const tf = `translate(-50%, ${L.base ? "-100%" : "-50%"}) rotate(${rot}deg) scale(${(L.flip ? -1 : 1) * pop}, ${sy2 * pop})`;
