@@ -170,13 +170,19 @@ const Tinteiro: React.FC<{ w: number; h: number; gota: number }> = ({ w, h, gota
 const Folha: React.FC<{ w: number; h: number; ritmo: (t: number) => number }> = ({ w, h, ritmo }) => {
   const NOW = useNow(), p = ritmo(NOW);
   return (
-    <svg width={w} height={h} viewBox="0 0 100 60">
-      <polygon points="4,8 96,3 98,56 2,58" fill="#efe6d2" stroke="rgba(90,70,50,.35)" strokeWidth={0.8} />
-      {[0, 1, 2, 3, 4].map((i) => {
-        const f = clamp(p * 5 - i), y = 14 + i * 9;
-        return <path key={i} d={`M 12 ${y} q 4 -3 8 0 t 8 0 t 8 0 t 8 0 t 8 0 t 8 0 t 8 0 t 8 0 t 8 0`} fill="none" stroke="#2b1d12" strokeWidth={1.3}
-          pathLength={1} strokeDasharray={1} strokeDashoffset={1 - f} strokeLinecap="round" />;
-      })}
+    // deitada na mesa (crítico de movimento, 19/12: em pé, o papel «flutuava» como o tinteiro): trapézio em perspectiva,
+    // borda de longe mais curta, sombra de contato embaixo, linhas achatadas no mesmo plano
+    <svg width={w} height={h} viewBox="0 0 100 60" style={{ overflow: "visible" }}>
+      <defs><filter id="sombraFolha" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.6" /></filter></defs>
+      <polygon points="15,31 87,29 99,59 1,60" fill="rgba(30,18,8,.55)" filter="url(#sombraFolha)" />
+      <polygon points="14,28 86,26 98,56 2,57" fill="#efe6d2" stroke="rgba(90,70,50,.35)" strokeWidth={0.8} />
+      <g transform="translate(0,26) scale(1,0.55)">
+        {[0, 1, 2, 3, 4].map((i) => {
+          const f = clamp(p * 5 - i), y = 10 + i * 10;
+          return <path key={i} d={`M ${14 - i * 1.5} ${y} q 4 -3 8 0 t 8 0 t 8 0 t 8 0 t 8 0 t 8 0 t 8 0 t 8 0 t 8 0`} fill="none" stroke="#2b1d12" strokeWidth={1.3}
+            pathLength={1} strokeDasharray={1} strokeDashoffset={1 - f} strokeLinecap="round" />;
+        })}
+      </g>
     </svg>
   );
 };
@@ -303,8 +309,8 @@ const T0 = 3.1;     // corte seco no 2º puxão («brazo»): do detalhe das mão
     k(4.65, CH, 8.3, "io", 0, 8),
     k(5.85, CH, 8.45, "l", 4, 10),
     k(7.0, [70, 40], 5.6, "io"),
-    k(8.15, [-60, 40], 2.4, "o"),
-    k(9.0, [-50, 44], 2.6, "l"),
+    k(8.15, [-60, 40], 3.9, "o"),   // plano aberto mais perto (crítico de movimento, 19/12: a 2,4 os cinco ficavam minúsculos ≈ 4 s)
+    k(9.0, [-50, 44], 4.1, "l"),
     k(9.95, CH, 7.5, "io", 0, 40),
     k(10.95, CH, 7.7, "l", 4, 42),
     k(11.6, TH, 7.5, "io", 0, 16),
