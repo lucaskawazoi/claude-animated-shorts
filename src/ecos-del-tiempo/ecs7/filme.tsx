@@ -219,14 +219,14 @@ const tir = (dir: number, ts: number[]) => (t: number): Mv => ({ dx: dir * dP(CA
 const cap = (a: Ag, dir: number, k: number, ts: number[], t0: number, o: Parameters<typeof agua>[2] = {}) =>
   agua(CAL, a, { mv: mvs(bal(k, 0.8, t0), tir(dir, ts)), ...o });
 const cortesMv = (ts: number[], t0: number) => mvs(bal(6, 0.6, t0), (t) => ({ rot: 2.2 * pul(t, ts) * Math.sin((t - t0) * 9) }));
-const cal0 = (): Layer[] => [FONT, ...nitido(fatias(CAL)),
+export const cal0 = (): Layer[] => [FONT, ...nitido(fatias(CAL)),
   cap(F1, -1, 1, TS0, 0), cap(F2, 1, 2, TS0, 0),
   agua(CAL, ESP, { from: 2.95, sobe: 2.95, troca: [[3.84, "capitan-sujeta"]], mv: mvs(bal(5, 0.8, 2.95), (t) => ({ rot: -5 * Math.exp(-Math.pow((t - 3.9) / 0.1, 2)) })) }),
   cap(B1, -1, 3, TS0, 0), cap(B2, 1, 4, TS0, 0),
   agua(CAL, CORA, { mv: cortesMv(TS0, 0) }),
   cap(A1, -1, 7, TS0, 0), cap(A2, 1, 8, TS0, 0)];
 // o quadro 0 desenhado dentro dos portais que voltam à calçada (mesma ordem de profundidade)
-const CalNaFoto: React.FC = () => <>
+export const CalNaFoto: React.FC = () => <>
   <AguaFoto a={F1} /><AguaFoto a={F2} /><AguaFoto a={B1} /><AguaFoto a={B2} /><AguaFoto a={CORA} /><AguaFoto a={A1} /><AguaFoto a={A2} />
 </>;
 
