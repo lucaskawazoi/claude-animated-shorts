@@ -1,0 +1,12 @@
+{
+  "name": "toi-3d-abertura",
+  "private": true,
+  "type": "module",
+  "description": "Abertura do TOI refeita por código: mundo 3D low-poly de brinquedo + personagens 2D chapados em partes (recortes animáveis). node_modules: link para a instalação compartilhada (worktree ricks).",
+  "scripts": { "studio": "remotion studio src/index.ts" },
+  "dependencies": {
+    "@react-three/fiber": "8", "@react-three/postprocessing": "2", "@remotion/bundler": "4", "@remotion/cli": "4",
+    "@remotion/renderer": "4", "@remotion/three": "4", "postprocessing": "6", "react": "18", "react-dom": "18",
+    "remotion": "4", "three": "0.171"
+  }
+}
