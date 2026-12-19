@@ -658,8 +658,11 @@ const T13b = q(15855); // 528,5
   ];
   const L = (): Layer[] => [
     ...cen(C13),
-    fig(C13, { ...GRP, src: "noticia-grupo-2" }, { swap: png([[504.9, "noticia-grupo"], [508.5, "noticia-grupo-2"], [512.2, "noticia-grupo"], [513.3, "noticia-grupo-2"],
-      [517.0, "noticia-grupo"], [520.8, "noticia-grupo-2"], [524.6, "noticia-grupo"], [528.0, "noticia-grupo-2"]]), mv: vida(T13, 16) }),
+    fig(C13, { ...GRP, src: "noticia-grupo-2" }, { // o grupo inteiro é uma imagem só: trocar a cada ≈ 1–2 s (antes 3,6–3,7 s parado; crítico de movimento 19/12)
+      swap: png([[504.9, "noticia-grupo"], [506.7, "noticia-grupo-2"], [507.6, "noticia-grupo"], [508.5, "noticia-grupo-2"], [510.3, "noticia-grupo"],
+      [511.3, "noticia-grupo-2"], [512.2, "noticia-grupo"], [513.3, "noticia-grupo-2"], [515.1, "noticia-grupo"], [516.2, "noticia-grupo-2"],
+      [517.0, "noticia-grupo"], [518.9, "noticia-grupo-2"], [520.0, "noticia-grupo"], [520.8, "noticia-grupo-2"], [522.7, "noticia-grupo"],
+      [523.6, "noticia-grupo-2"], [524.6, "noticia-grupo"], [526.3, "noticia-grupo-2"], [527.2, "noticia-grupo"], [528.0, "noticia-grupo-2"]]), mv: vida(T13, 16) }),
     fig(C13, MEN, { from: 504.15, to: 510.4, semPop: true, swap: png([[505.2, "mensajero-2"], [507.45, "mensajero"], [507.95, "mensajero-2"]]),
       mv: (t) => ({ dx: nx(t) * kp(C13), dy: t < 505.2 ? -Math.abs(Math.sin(t * 13)) * 12 * kp(C13) : 0, rot: t < 505.2 ? 3 * Math.sin(t * 13) : 1.1 * Math.sin(t * 2.6) }) }),
     fig(C13, TOC, { from: 516.3, swap: png([[519.9, "rapaz-insignia"], [523.4, "rapaz-insignia-3"], [526.4, "rapaz-insignia"], [527.72, "rapaz-insignia-2"]]), mv: vida(516.3, 17) }),
