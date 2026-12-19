@@ -290,9 +290,9 @@ const T0 = 3.1;     // corte seco no 2º puxão («brazo»): do detalhe das mão
     k(11.6, TH, 7.5, "io", 0, 16),
     k(12.2, TH, 7.65, "l", 3, 18),
     k(12.85, ROSTOS, 7.85, "io", 0, 10),
-    ...mergulho(13.05, T1 - U, [ROSTOS[0], ROSTOS[1] + 10], 7.95, GOTA, GD, (GPX * 1400) / 2400, 8),
+    ...mergulho(13.3, T1 - U, [ROSTOS[0], ROSTOS[1] + 10], 7.95, GOTA, GD, (GPX * 1400) / 2400, 8),
   ];
-  S.push({ a: T0, b: T1, fade: 0, focus: (t) => (t < 13.05 ? 10.7 : GD), cam, layers: calzada(cam, { tug: true, gota: true }) });
+  S.push({ a: T0, b: T1, fade: 0, focus: (t) => (t < 13.3 ? 10.7 : GD), cam, layers: calzada(cam, { tug: true, gota: true }) });
 }
 
 // =====================================================================================================================

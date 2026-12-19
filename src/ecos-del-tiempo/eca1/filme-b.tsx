@@ -306,8 +306,8 @@ const carX6 = (t: number) => 600 + 270 * (t - 107.45);
 const KID6: Fg = { src: "ninos-jalan", px: 560, py: 842, d: 8.4, hp: 380 };
 const T8 = 117.62;
 const C8: Cena = { n: "campo-orilla", Hs: 1600 };
-const AGUA6 = { px: 1170, py: 846, d: 5.7, hp: 150 };
-const CUX8: Fg = { src: "rapaz-cuexteca", px: 520, py: 806, d: 9.8, hp: 420 };
+const AGUA6 = { px: 1365, py: 880, d: 5.7, hp: 150 }; // coordenador: na água do canal, não no chão
+const CUX8: Fg = { src: "capitan-2", px: 520, py: 806, d: 9.8, hp: 450 }; // coordenador: o traje vermelho liso destoava (crítico de fora)
 const CAP8: Fg = { src: "capitan-1", px: 300, py: 806, d: 9.8, hp: 440 };
 {
   const K6z = kc(C6, 116.95, Wp(C6, 1080, 760, 8.4), 2.2, "io");
