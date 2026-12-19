@@ -59,7 +59,9 @@ const Carimbo: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-export const Filme1a8: React.FC = () => {
+// props só para o EdtEcl1Filme1a11 (filme1a11.tsx): fim8=false (o bloco 8 não escurece), W = legenda do filme inteiro, extra = blocos 9–11.
+// Sem props (EdtEcl1Filme1a8) fica exatamente como era.
+export const Filme1a8: React.FC<{ fim8?: boolean; W?: Word[]; extra?: React.ReactNode }> = ({ fim8 = true, W, extra }) => {
   const t = useCurrentFrame() / FPS;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
@@ -93,9 +95,10 @@ export const Filme1a8: React.FC = () => {
       {/* bloco 7 (cap7.tsx, no tempo do filme): desce de cima na junção 6→7 */}
       {t >= J67.a ? <FilmeCap7 /> : null}
       {/* bloco 8 (cap8.tsx, do montador B): por cima do fim do bloco 7, de 552,6 s em diante */}
-      {t >= INICIO_CAP8 ? <FilmeCap8 /> : null}
+      {t >= INICIO_CAP8 && (fim8 || t < 635.3) ? <FilmeCap8 fim={fim8} /> : null}
+      {extra}
       <Carimbo t={t} />
-      <Caption W={Wf as Word[]} top={() => 860} />
+      <Caption W={W ?? (Wf as Word[])} top={() => 860} />
     </AbsoluteFill>
   );
 };

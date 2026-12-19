@@ -332,7 +332,7 @@ P.push({ id: "8.16", a: 626.45, b: 630.9, fundo: (t) => (
 }
 export const PLANOS_CAP8 = P;
 
-export const FilmeCap8: React.FC = () => {
+export const FilmeCap8: React.FC<{ fim?: boolean }> = ({ fim = true }) => {
   const t = useCurrentFrame() / FPS;
   if (t < INI8) return null;
   const vis: { p: Plano; o: number }[] = [];
@@ -342,7 +342,7 @@ export const FilmeCap8: React.FC = () => {
     vis.push({ p, o: fade > 0 ? clamp((t - (p.a - fade / 2)) / fade) : 1 });
   });
   const atual = [...P].reverse().find((x) => t >= x.a && t < x.b) ?? P[P.length - 1];
-  const preto = lin(t, 634.0, FIM8 - 0.03);
+  const preto = fim ? lin(t, 634.0, FIM8 - 0.03) : 0;
   return (
     <AbsoluteFill>
       {vis.map(({ p, o }) => <PlanoView key={p.id} p={p} t={t} o={o} />)}

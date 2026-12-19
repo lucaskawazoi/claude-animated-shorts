@@ -21,7 +21,7 @@ import P45 from "./prof-cap45.json";
 
 const W = 1920, H = 1080;
 export const FIM45 = 456.2; // 13686 quadros (voz até 454,95)
-const dir = (n: string) => `edt/ecl1/${n.startsWith("c1-") ? "cap1" : n.startsWith("b3-") ? "cap2" : n.startsWith("d4-") ? "cap3" : n.startsWith("e7-") || n.startsWith("e8-") ? "cap78" : "cap45"}/`;
+const dir = (n: string) => `edt/ecl1/${n.startsWith("c1-") ? "cap1" : n.startsWith("b3-") ? "cap2" : n.startsWith("d4-") ? "cap3" : n.startsWith("e7-") || n.startsWith("e8-") ? "cap78" : n.startsWith("e10-") || n.startsWith("e11-") ? "cap911" : "cap45"}/`;
 
 // ---------- câmera da foto (igual ao cap3) ----------
 export type Cam3 = { x: number; y: number; z: number };

@@ -136,7 +136,7 @@ const Lado: React.FC<{ lado: "e" | "d"; o?: number }> = ({ lado, o = 0.78 }) => 
   <AbsoluteFill style={{ background: `linear-gradient(${lado === "e" ? "90deg" : "270deg"}, rgba(8,5,3,${o}) 0%, rgba(8,5,3,${(o * 0.75).toFixed(2)}) 42%, rgba(8,5,3,0) 68%)` }} />
 );
 // papelzinho «ADENTRO» / «AFUERA» da tela dividida
-const Papel: React.FC<{ t: number; from: number; txt: string; x: number }> = ({ t, from, txt, x }) => {
+export const Papel: React.FC<{ t: number; from: number; txt: string; x: number }> = ({ t, from, txt, x }) => {
   const e = outC((t - from) / 0.25);
   return t < from ? null : (
     <div style={{ position: "absolute", left: x, top: 70, transform: `translateX(-50%) translateY(${(1 - e) * -24}px) rotate(-2deg)`, opacity: e, background: "#f3eee2",
