@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { Beat, Scene, useFonts } from "./Beats";
-import { Part, Pose, armTex, cuffTex, mittenTex, fingerTex, HERO, EXPR } from "./chars";
+import { Part, Pose, Look, armTex, cuffTex, mittenTex, fingerTex, HERO, EXPR } from "./chars";
 import { HERO_PAPER, pageCorner } from "./sets";
 
 type V3 = [number, number, number];
@@ -44,7 +44,7 @@ const base = (shot: string, id: string, set: Beat["set"], t: number): Beat =>
   ({ shot, id, set, t, label: shot, ref: 0, ai: 0, cam: [0, 0, 0], look: [0, 0, -1], fov: 40, focus: 5, range: 3, bokeh: 1 });
 
 // ---------------- mão em primeira pessoa (S05, S10) ----------------
-const PovHand: React.FC<{ tip: V3; cam: V3; look: V3; k?: number; curl?: number }> = ({ tip, cam, look, k = 0.3, curl = 0 }) => {
+export const PovHand: React.FC<{ tip: V3; cam: V3; look: V3; k?: number; curl?: number; lk?: Look }> = ({ tip, cam, look, k = 0.3, curl = 0, lk = HERO }) => {
   const m = new THREE.Matrix4().lookAt(new THREE.Vector3(...cam), new THREE.Vector3(...look), new THREE.Vector3(0, 1, 0));
   const q = new THREE.Quaternion().setFromRotationMatrix(m);
   const right = new THREE.Vector3(1, 0, 0).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
@@ -52,15 +52,15 @@ const PovHand: React.FC<{ tip: V3; cam: V3; look: V3; k?: number; curl?: number 
   const o = new THREE.Vector3(...tip).addScaledVector(right, 0.33 * k).addScaledVector(up, -0.24 * k).addScaledVector(fwd, 0.03);
   return (
     <group position={o} quaternion={q} scale={k}>
-      <Part t={armTex(HERO, 900)} w={0.3} h={0.75} sx={1.25} sy={2.4} x={0.5} y={-0.78} rot={0.62} o={20} />
-      <Part t={cuffTex(HERO, 900)} w={0.42} h={0.5} x={0.2} y={-0.26} rot={0.62} o={21} />
+      <Part t={armTex(lk, 900)} w={0.3} h={0.75} sx={1.25} sy={2.4} x={0.5} y={-0.78} rot={0.62} o={20} />
+      <Part t={cuffTex(lk, 900)} w={0.42} h={0.5} x={0.2} y={-0.26} rot={0.62} o={21} />
       <Part t={mittenTex(900)} w={0.36} h={0.36} o={22} />
       <Part t={fingerTex(0.34, 900)} w={0.42} h={0.16} x={-0.05} y={0.06} px={0.17} rot={-0.6 + curl} o={23} />
       <Part t={fingerTex(0.27, 900)} w={0.35} h={0.16} x={0.0} y={-0.07} px={0.135} rot={0.25 - curl * 0.5} o={23} />
     </group>
   );
 };
-const cornerWorld = (s: number): V3 => {
+export const cornerWorld = (s: number): V3 => {
   const v = new THREE.Vector3(...pageCorner(s)).applyEuler(new THREE.Euler(...HERO_PAPER.rot)).add(new THREE.Vector3(...HERO_PAPER.p));
   return [v.x, v.y, v.z];
 };

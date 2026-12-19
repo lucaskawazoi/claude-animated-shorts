@@ -185,7 +185,7 @@ export const Bus: React.FC<{ p: V3; ry?: number }> = ({ p, ry = 0 }) => (
   </group>
 );
 
-const Tree: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
+export const Tree: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
   <group position={p} scale={s}>
     <Cyl r={0.12} h={1.8} p={[0, 0.9, 0]} c="#6b4a33" seg={6} />
     <mesh position={[0, 2.3, 0]} material={std("#3f9a4f", { flat: true })} castShadow><icosahedronGeometry args={[1.0, 0]} /></mesh>
@@ -328,15 +328,16 @@ export const City: React.FC<{ cam?: V3; t?: number; bus?: number }> = ({ cam = [
 };
 
 // ---------------- relógio às 3:00 ----------------
-export const clockTex = (q = 900) => canvasTex("clock", 2, 2, q, (g) => {
+export const clockTex = (q = 900, h = 3, m = 0) => canvasTex(`clock-${h}-${m}`, 2, 2, q, (g) => {
   g.fillStyle = "#fbf6e6"; g.beginPath(); ell(g, 0, 0, 1, 1); g.fill();
   g.strokeStyle = "#d7a63a"; g.lineWidth = 0.035; g.beginPath(); ell(g, 0, 0, 0.9, 0.9); g.stroke();
   g.fillStyle = "#2b2060"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "800 0.24px Baloo";
   for (let i = 1; i <= 12; i++) { const a = (i / 12) * Math.PI * 2 - Math.PI / 2; g.fillText(String(i), Math.cos(a) * 0.72, Math.sin(a) * 0.72 + 0.02); }
   for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2; if (i % 5 === 0) continue; g.fillRect(Math.cos(a) * 0.86 - 0.007, Math.sin(a) * 0.86 - 0.007, 0.014, 0.014); }
   g.strokeStyle = "#241a52"; g.lineCap = "round";
-  g.lineWidth = 0.075; g.beginPath(); g.moveTo(0, 0.05); g.lineTo(0, -0.62); g.stroke(); // minutos no 12
-  g.lineWidth = 0.1; g.beginPath(); g.moveTo(-0.05, 0); g.lineTo(0.45, 0); g.stroke(); // horas no 3
+  const am = (m / 60) * Math.PI * 2 - Math.PI / 2, ah = ((h % 12 + m / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+  g.lineWidth = 0.075; g.beginPath(); g.moveTo(-Math.cos(am) * 0.05, -Math.sin(am) * 0.05); g.lineTo(Math.cos(am) * 0.62, Math.sin(am) * 0.62); g.stroke(); // minutos
+  g.lineWidth = 0.1; g.beginPath(); g.moveTo(-Math.cos(ah) * 0.05, -Math.sin(ah) * 0.05); g.lineTo(Math.cos(ah) * 0.45, Math.sin(ah) * 0.45); g.stroke(); // horas
   g.fillStyle = "#d7a63a"; g.beginPath(); ell(g, 0, 0, 0.06, 0.06); g.fill();
 });
 const bricks = (w: number, h: number) => canvasTex(`bricks-${w}-${h}`, w, h, 60, (g) => {
@@ -350,14 +351,29 @@ const bricks = (w: number, h: number) => canvasTex(`bricks-${w}-${h}`, w, h, 60,
 const textTex = (txt: string, w: number, h: number, color: string, size: number) => canvasTex(`txt-${txt}-${color}`, w, h, 500, (g) => {
   g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 ${size}px Baloo`; g.fillText(txt, 0, h * 0.06);
 });
-export const School: React.FC = () => {
+// emblema sem letra (livro aberto com estrela): o canal novo é dublado, então nenhuma palavra no cenário
+const emblemTex = () => canvasTex("emblem", 3, 0.8, 500, (g) => {
+  const ink = "#4a2fa0";
+  shape(g, () => { g.moveTo(-0.02, -0.18); g.quadraticCurveTo(-0.3, -0.3, -0.55, -0.2); g.lineTo(-0.55, 0.28); g.quadraticCurveTo(-0.3, 0.18, -0.02, 0.3); g.closePath(); }, "#ffffff", 0.04, ink);
+  shape(g, () => { g.moveTo(0.02, -0.18); g.quadraticCurveTo(0.3, -0.3, 0.55, -0.2); g.lineTo(0.55, 0.28); g.quadraticCurveTo(0.3, 0.18, 0.02, 0.3); g.closePath(); }, "#ffffff", 0.04, ink);
+  g.fillStyle = "#f2b632"; g.beginPath(); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 0.07 : 0.17; g.lineTo(Math.cos(a) * r, Math.sin(a) * r - 0.36); } g.closePath(); g.fill();
+  g.strokeStyle = ink; g.lineWidth = 0.03; g.stroke();
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { g.fillStyle = "#c9c0ec"; g.fillRect(sx > 0 ? 0.12 : -0.45, -0.1 + i * 0.1, 0.33, 0.025); }
+});
+export const School: React.FC<{ day?: boolean }> = ({ day = false }) => {
   const wall = React.useMemo(() => new THREE.MeshStandardMaterial({ map: bricks(4.4, 10), roughness: 0.9 }), []);
-  const face = React.useMemo(() => new THREE.MeshStandardMaterial({ map: clockTex(), roughness: 0.5, emissive: "#fff3d0", emissiveMap: clockTex(), emissiveIntensity: 0.12 }), []);
-  const word = React.useMemo(() => new THREE.MeshStandardMaterial({ map: textTex("ESCOLA", 3, 0.8, "#4a2fa0", 0.62), transparent: true, alphaTest: 0.05, roughness: 0.6 }), []);
+  const face = React.useMemo(() => new THREE.MeshStandardMaterial(day ? { map: clockTex(900, 8, 0), roughness: 0.5 } : { map: clockTex(), roughness: 0.5, emissive: "#fff3d0", emissiveMap: clockTex(), emissiveIntensity: 0.12 }), [day]);
+  const word = React.useMemo(() => new THREE.MeshStandardMaterial({ map: day ? emblemTex() : textTex("ESCOLA", 3, 0.8, "#4a2fa0", 0.62), transparent: true, alphaTest: 0.05, roughness: 0.6 }), [day]);
   return (
     <group>
-      <Sky top="#10164a" mid="#262d78" bottom="#3a3d8a" />
-      <Bx s={[400, 0.1, 400]} p={[0, -0.05, 0]} c="#3a3f63" />
+      {day ? <Sky top="#4f9ee8" mid="#9fd0fb" bottom="#d8efff" /> : <Sky top="#10164a" mid="#262d78" bottom="#3a3d8a" />}
+      <Bx s={[400, 0.1, 400]} p={[0, -0.05, 0]} c={day ? "#86bf6a" : "#3a3f63"} />
+      {day ? <>
+        <Bx s={[60, 0.04, 3.2]} p={[0, 0.02, 2.6]} c="#ddd5c6" />
+        <Bx s={[60, 0.04, 5]} p={[0, 0.025, 6.8]} c="#5d6273" />
+        {[-14, -10, -6, -2, 2, 6, 10, 14].map((x) => <Bx key={x} s={[1.4, 0.05, 0.18]} p={[x, 0.05, 6.8]} c="#f4efe2" sh={false} />)}
+        {[-4.6, 4.6, -7.4, 7.4].map((x, i) => <Tree key={x} p={[x, 0, 1.6 + (i % 2) * 0.4]} s={1.15 - (i > 1 ? 0.1 : 0)} />)}
+      </> : null}
       <Bx s={[4.4, 10, 1]} p={[0, 5, -0.5]} c="#d9c29c" m={[wall, wall, wall, wall, wall, wall]} />
       {[-1, 1].map((s) => <Bx key={s} s={[0.55, 10.2, 0.75]} p={[s * 2.45, 5.1, -0.3]} c="#f3eee6" />)}
       <Bx s={[5.8, 0.4, 1.4]} p={[0, 7.4, -0.3]} c="#f3eee6" />
@@ -383,7 +399,7 @@ const chalk = () => canvasTex("chalk", 4.2, 1.5, 300, (g) => {
   g.strokeStyle = "rgba(240,245,235,0.85)"; g.lineWidth = 0.025; g.fillStyle = "rgba(240,245,235,0.85)";
   g.beginPath(); ell(g, -1.3, 0.05, 0.42, 0.42); g.stroke();
   g.beginPath(); g.moveTo(-1.72, 0.05); g.lineTo(-1.0, -0.28); g.lineTo(-0.95, 0.32); g.closePath(); g.stroke();
-  txt(g, "x² − 3x = 30", -0.4, -0.35, 0.2); txt(g, "Δ = b² − 4ac", -0.4, -0.05, 0.2); txt(g, "x = ?", -0.4, 0.25, 0.2); txt(g, "PROVA", 1.1, 0.55, 0.2);
+  txt(g, "x² − 3x = 30", -0.4, -0.35, 0.2); txt(g, "Δ = b² − 4ac", -0.4, -0.05, 0.2); txt(g, "x = ?", -0.4, 0.25, 0.2);
 });
 const lockerTex = () => canvasTex("locker", 0.45, 1.8, 300, (g) => {
   g.fillStyle = "#ffffff"; g.fillRect(-0.225, -0.9, 0.45, 1.8);
@@ -393,15 +409,16 @@ const lockerTex = () => canvasTex("locker", 0.45, 1.8, 300, (g) => {
 });
 const paperTex = (q = 1600) => canvasTex("paper", 0.42, 0.56, q, (g) => {
   g.fillStyle = "#fbf9f3"; g.fillRect(-0.21, -0.28, 0.42, 0.56);
-  g.fillStyle = "#2b2560"; txt(g, "PROVA DE MATEMÁTICA", 0, -0.235, 0.026, { align: "center" });
-  txt(g, "Nome: ______________________", -0.18, -0.2, 0.014);
+  g.fillStyle = "#2b2560"; txt(g, "x² − 3x = ?", -0.18, -0.235, 0.026);
+  g.strokeStyle = "#2b2560"; g.lineWidth = 0.003; g.strokeRect(0.11, -0.262, 0.075, 0.05); txt(g, "/10", 0.172, -0.226, 0.014, { align: "right" });
+  g.fillStyle = "#b9b6cc"; g.fillRect(-0.18, -0.2, 0.2, 0.003); g.fillStyle = "#2b2560";
   for (let i = 0; i < 4; i++) {
     const y = -0.16 + i * 0.075; txt(g, `${i + 1}.`, -0.18, y, 0.016);
     g.fillStyle = "#b9b6cc"; for (let j = 0; j < 3; j++) g.fillRect(-0.15, y + 0.012 + j * 0.016, 0.3 - j * 0.07, 0.003); g.fillStyle = "#2b2560";
   }
   // traço de caneta azul descendo até o meio
   g.strokeStyle = "#2f5fd0"; g.lineWidth = 0.005; g.beginPath(); g.moveTo(-0.01, -0.17); g.bezierCurveTo(0.05, -0.04, 0.0, 0.08, 0.055, 0.205); g.stroke();
-  g.fillStyle = "#3a3566"; txt(g, "Vire a página", 0.125, 0.237, 0.021, { align: "right" });
+  g.fillStyle = "#3a3566"; txt(g, "1/2", 0.125, 0.237, 0.018, { align: "right" });
   g.beginPath(); g.moveTo(0.133, 0.222); g.lineTo(0.152, 0.2305); g.lineTo(0.133, 0.239); g.closePath(); g.fill();
   // canto dobrado
   g.fillStyle = "#d9d5c8"; g.beginPath(); g.moveTo(0.21, 0.2); g.lineTo(0.21, 0.28); g.lineTo(0.13, 0.28); g.closePath(); g.fill();
@@ -496,11 +513,18 @@ const Desk: React.FC<{ x: number; z: number; lamp: boolean; light: boolean; hero
   );
 };
 
-export const Classroom: React.FC<{ lights?: [number, number][]; heroLamp?: boolean; page?: number }> = ({ lights = [], heroLamp = true, page = 0 }) => {
+// céu de dia visto pela janela: degradê, nuvens e telhados ao longe (sem letra)
+const daySkyTex = () => canvasTex("daysky", 1.84, 1.34, 300, (g) => {
+  const gr = g.createLinearGradient(0, -0.67, 0, 0.67); gr.addColorStop(0, "#58a6ee"); gr.addColorStop(1, "#cfeaff"); g.fillStyle = gr; g.fillRect(-0.92, -0.67, 1.84, 1.34);
+  g.fillStyle = "rgba(255,255,255,0.95)"; for (const [x, y, r] of [[-0.5, -0.35, 0.12], [-0.36, -0.38, 0.15], [-0.22, -0.34, 0.1], [0.35, -0.15, 0.09], [0.47, -0.18, 0.12]] as [number, number, number][]) { g.beginPath(); ell(g, x, y, r * 1.3, r); g.fill(); }
+  g.fillStyle = "#8fb3d9"; for (let i = 0; i < 9; i++) { const x = -0.92 + i * 0.22, h = 0.18 + ((i * 37) % 5) * 0.05; g.fillRect(x, 0.67 - h, 0.2, h); }
+  g.fillStyle = "#6f9a5a"; g.beginPath(); ell(g, -0.6, 0.67, 0.35, 0.16); ell(g, 0.5, 0.67, 0.45, 0.2); g.fill();
+});
+export const Classroom: React.FC<{ lights?: [number, number][]; heroLamp?: boolean; page?: number; day?: boolean }> = ({ lights = [], heroLamp = true, page = 0, day = false }) => {
   const W = 12, X0 = -6, X1 = 6, Z0 = -8, Z1 = 6.5, H = 3.6;
   const chalkM = React.useMemo(() => new THREE.MeshStandardMaterial({ map: chalk(), roughness: 0.95 }), []);
   const lockT = lockerTex();
-  const clockM = React.useMemo(() => new THREE.MeshStandardMaterial({ map: clockTex(300), roughness: 0.5 }), []);
+  const clockM = React.useMemo(() => new THREE.MeshStandardMaterial({ map: day ? clockTex(300, 8, 10) : clockTex(300), roughness: 0.5 }), [day]);
   const posterM = React.useMemo(() => new THREE.MeshStandardMaterial({ map: posterTex(), roughness: 0.9 }), []);
   const lockCols = ["#3d7be0", "#f08a2b", "#8a5cd6", "#e0473d", "#2fb5a8", "#f2c23a"];
   const lockers = (x0: number, n: number, at: (i: number) => { p: V3; ry: number }) => Array.from({ length: n }, (_, i) => {
@@ -512,7 +536,7 @@ export const Classroom: React.FC<{ lights?: [number, number][]; heroLamp?: boole
       </group>
     );
   });
-  const windowM = std("#1c2766", { e: "#2a3a8f", ei: 0.9, rough: 0.2 });
+  const windowM = day ? std("#ffffff", { map: daySkyTex(), emap: daySkyTex(), e: "#ffffff", ei: 1.0, rough: 0.2 }) : std("#1c2766", { e: "#2a3a8f", ei: 0.9, rough: 0.2 });
   return (
     <group>
       <Plane w={W} h={Z1 - Z0} p={[0, 0, (Z0 + Z1) / 2]} rot={[-Math.PI / 2, 0, 0]} m={std("#b9bfcc")} />
@@ -560,6 +584,11 @@ export const Classroom: React.FC<{ lights?: [number, number][]; heroLamp?: boole
       {/* luz rebatida quente: poças no chão sob as luminárias do teto e nos armários */}
       {[-5, -2, 1, 4].map((z) => [-3, 0, 3].map((x) => <Glow key={`g${x}${z}`} p={[x, 0.01, z]} s={[2.4, 3.4]} c="#ffe0a8" o={0.18} />))}
       <Glow p={[0, 1.1, Z1 - 0.48]} s={[11, 2.6]} c="#ffb070" o={0.16} rot={[0, Math.PI, 0]} />
+      {/* de dia: sol entrando pelas janelas da direita (manchas no chão e nas carteiras, halo nas vidraças) */}
+      {day ? [-6, -3.6, -1.2].map((z) => <group key={`sun${z}`}>
+        <Glow p={[3.6, 0.012, z + 0.9]} s={[3.2, 1.7]} c="#fff0b8" o={0.55} />
+        <Glow p={[X1 - 0.08, 2.25, z]} s={[2.6, 2.0]} c="#fffbe8" o={0.5} rot={[0, -Math.PI / 2, 0]} />
+      </group>) : null}
     </group>
   );
 };
