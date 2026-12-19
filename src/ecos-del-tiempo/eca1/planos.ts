@@ -2,6 +2,12 @@
 import "./medidas";
 import { SHOTS_A } from "./filme-a";
 import { SHOTS_B } from "./filme-b";
+import { SHOTS_C } from "./filme-c";
+import { SHOTS_D } from "./filme-d";
+import { SHOTS_E } from "./filme-e";
+import { SHOTS_F } from "./filme-f";
+import { SHOTS_G } from "./filme-g";
+import { SHOTS_H } from "./filme-h";
 import { inserirFotos } from "./fotos";
 import type { Foto } from "./fotos";
 
@@ -13,3 +19,7 @@ export const FOTOS: Foto[] = [
   { src: "foto-carga.jpg", a: 119.15, b: 122.3, rot: -1.2, foco: [0.86, 0.13] },       // «Cargaba las mantas, las flechas y el agua…»
 ];
 export const SHOTS = inserirFotos([...SHOTS_A, ...SHOTS_B], FOTOS);
+
+// filme inteiro: os capítulos C–H e as fotos antigas deles (a sessão acrescenta em FOTOS_FILME os tempos que os montadores pedirem)
+export const FOTOS_FILME: Foto[] = [];
+export const SHOTS_FILME = inserirFotos([...SHOTS_A, ...SHOTS_B, ...SHOTS_C, ...SHOTS_D, ...SHOTS_E, ...SHOTS_F, ...SHOTS_G, ...SHOTS_H], [...FOTOS, ...FOTOS_FILME]);

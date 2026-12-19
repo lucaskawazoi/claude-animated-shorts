@@ -7,15 +7,24 @@ import "./medidas";
 import React from "react";
 import { AbsoluteFill, Composition, registerRoot } from "remotion";
 import { Film, FPS, setFrame } from "../../ponzi/motor";
-import { FIM } from "./tempos";
-import { SHOTS } from "./planos";
+import { FIM, FIM_FILME } from "./tempos";
+import { SHOTS, SHOTS_FILME } from "./planos";
 
 setFrame(1920, 1080, "edt/eca1/");
-const Filme: React.FC = () => (
+const Amostra: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
     <Film shots={SHOTS} />
   </AbsoluteFill>
 );
+// filme inteiro (≈ 17 min): os mesmos capítulos A e B da amostra + C–H
+const Filme: React.FC = () => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <Film shots={SHOTS_FILME} />
+  </AbsoluteFill>
+);
 registerRoot(() => (
-  <Composition id="EdtEca1Amostra" component={Filme} durationInFrames={Math.round(FIM * FPS)} fps={FPS} width={1920} height={1080} />
+  <>
+    <Composition id="EdtEca1Amostra" component={Amostra} durationInFrames={Math.round(FIM * FPS)} fps={FPS} width={1920} height={1080} />
+    <Composition id="EdtEca1Filme" component={Filme} durationInFrames={Math.round(FIM_FILME * FPS)} fps={FPS} width={1920} height={1080} />
+  </>
 ));

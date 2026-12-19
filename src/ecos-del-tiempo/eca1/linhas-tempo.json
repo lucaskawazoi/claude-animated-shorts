@@ -1,0 +1,891 @@
+[
+{
+"i": 0,
+"cap": 0,
+"a": 2.0,
+"b": 15.7,
+"texto": "Lo tenía agarrado del brazo. Al capitán de los extranjeros. Al que ustedes llaman Cortés. Estaba metido en el agua de la calzada, y yo encima de él. Así de cerca, padre. Como estoy yo de usted."
+},
+{
+"i": 1,
+"cap": 0,
+"a": 16.2,
+"b": 17.268,
+"texto": "Y no lo maté."
+},
+{
+"i": 2,
+"cap": 0,
+"a": 18.368,
+"b": 25.984,
+"texto": "¿Que por qué? Eso mismo me pregunta todo el que sabe la historia. Mis nietos, los frailes, los borrachos del mercado."
+},
+{
+"i": 3,
+"cap": 0,
+"a": 26.484,
+"b": 36.608,
+"texto": "Escriba mi nombre, que usted escribe rápido. Ahora me llaman Martín. Antes de que me echaran el agua de ustedes, me llamaba Tochtli. Conejo."
+},
+{
+"i": 4,
+"cap": 0,
+"a": 37.108,
+"b": 40.498,
+"texto": "Sí, ríase. Un conejo que quería ser jaguar."
+},
+{
+"i": 5,
+"cap": 0,
+"a": 40.998,
+"b": 46.432,
+"texto": "Mire lo que llevo a la espalda. Tres. Tres hombres traje vivos para ganarme esto."
+},
+{
+"i": 6,
+"cap": 0,
+"a": 46.932,
+"b": 48.696,
+"texto": "El cuarto lo tuve en las manos."
+},
+{
+"i": 7,
+"cap": 0,
+"a": 49.196,
+"b": 54.072,
+"texto": "Y para que lo entienda, primero tiene que saber lo que me colgaba de la nuca."
+},
+{
+"i": 8,
+"cap": 1,
+"a": 56.672,
+"b": 66.889,
+"texto": "En Tlatelolco, en mi tiempo, nadie subía por matar. Matar, cualquiera. Un borracho mata. Lo que valía era traer al enemigo vivo."
+},
+{
+"i": 9,
+"cap": 1,
+"a": 67.389,
+"b": 79.603,
+"texto": "Nuestros pintores lo dejaron dibujado, y dicen que ese libro todavía existe. Con el primer cautivo, una manta con flores. Con cuatro, el traje de jaguar."
+},
+{
+"i": 10,
+"cap": 1,
+"a": 80.103,
+"b": 85.397,
+"texto": "Y para que todos supieran quién no había traído a nadie, estaba el pelo."
+},
+{
+"i": 11,
+"cap": 1,
+"a": 85.897,
+"b": 98.111,
+"texto": "A los diez años nos dejaban crecer un mechón aquí, en la nuca. El que agarraba a su primer hombre se lo cortaba. A los quince, el que todavía lo tenía largo ya daba vergüenza."
+},
+{
+"i": 12,
+"cap": 1,
+"a": 98.611,
+"b": 109.756,
+"texto": "Yo a los quince lo tenía largo. A los dieciocho, me llegaba a media espalda. Cero cautivos, padre. Y un mechón que se me enredaba hasta en las flechas."
+},
+{
+"i": 13,
+"cap": 1,
+"a": 110.256,
+"b": 125.907,
+"texto": "Los chamacos de trece me lo jalaban en el mercado. «¡Conejo, Conejo! ¿Cuándo vas a ir a la guerra?» Y yo iba a la guerra. Cargaba las mantas, las flechas y el agua de los valientes. Volvía con las manos vacías y el mechón entero."
+},
+{
+"i": 14,
+"cap": 1,
+"a": 126.407,
+"b": 139.503,
+"texto": "En la escuela de los muchachos barríamos y cargábamos leña, y al caer la tarde nos mandaban a la casa del canto, a cantar y a bailar. Yo bailaba peor de lo que peleaba. Que ya es decir."
+},
+{
+"i": 15,
+"cap": 1,
+"a": 140.003,
+"b": 152.17,
+"texto": "El peor de todos era Yáotl. Hijo de un vecino del barrio, dos años más chico que yo. A los dieciséis ya andaba por el mercado con su manta de flores, despacito, para que lo vieran."
+},
+{
+"i": 16,
+"cap": 1,
+"a": 152.67,
+"b": 159.404,
+"texto": "¿Que si lo odiaba? No. Lo envidiaba, que es peor, porque eso no se le puede decir a nadie."
+},
+{
+"i": 17,
+"cap": 1,
+"a": 159.904,
+"b": 167.938,
+"texto": "Un día, corriendo detrás de los chamacos que me jalaban el pelo, me caí sobre las piedras del mercado. Me abrí toda la rodilla."
+},
+{
+"i": 18,
+"cap": 1,
+"a": 168.438,
+"b": 176.658,
+"texto": "Una muchacha que vendía flores me lavó la herida con el agua de su cántaro. Se llamaba Xóchitl. Flor."
+},
+{
+"i": 19,
+"cap": 1,
+"a": 177.158,
+"b": 180.919,
+"texto": "Me dijo: «El agua lo cura todo, Conejo»."
+},
+{
+"i": 20,
+"cap": 1,
+"a": 181.419,
+"b": 186.992,
+"texto": "Y yo, que en dieciocho años no había traído a nadie, ese día me sentí capitán."
+},
+{
+"i": 21,
+"cap": 1,
+"a": 187.492,
+"b": 194.319,
+"texto": "Su padre no pensaba igual. Lo oí decirle a ella, sin bajar la voz: «Mi hija no se casa con un mechón»."
+},
+{
+"i": 22,
+"cap": 1,
+"a": 194.819,
+"b": 201.97,
+"texto": "Esa noche le pedí a mi madre que me lo cortara. No quiso. Me dijo que el mechón no se corta. Se gana."
+},
+{
+"i": 23,
+"cap": 1,
+"a": 202.47,
+"b": 206.232,
+"texto": "Y la primera vez que agarré a un hombre en la guerra, no fue mío."
+},
+{
+"i": 24,
+"cap": 2,
+"a": 208.832,
+"b": 214.916,
+"texto": "Fue contra los de Huexotzinco. Una de esas guerras que hacíamos para eso, para traer gente viva."
+},
+{
+"i": 25,
+"cap": 2,
+"a": 215.416,
+"b": 222.8,
+"texto": "Yo iba con mi macana de obsidiana y mi chaleco de algodón, ese que se empapa de sudor y pesa como una piedra."
+},
+{
+"i": 26,
+"cap": 2,
+"a": 223.3,
+"b": 234.399,
+"texto": "Sonaron los caracoles. Gritos, silbidos, piedras que pasaban zumbando junto a la cabeza. Uno no piensa en nada. Solo en no soltar la macana."
+},
+{
+"i": 27,
+"cap": 2,
+"a": 234.899,
+"b": 243.769,
+"texto": "Vi a uno de ellos resbalar en el lodo. Me le eché encima y lo agarré de los pelos, como nos enseñaron. Lo tenía, padre. Era mío."
+},
+{
+"i": 28,
+"cap": 2,
+"a": 244.269,
+"b": 249.888,
+"texto": "Y en eso nos cayeron encima cinco de los nuestros. Uno de ellos era Yáotl."
+},
+{
+"i": 29,
+"cap": 2,
+"a": 250.388,
+"b": 258.469,
+"texto": "Cuando nos levantamos, el hombre seguía vivo, atado y quieto. Y Yáotl le dijo al capitán: «Yo lo agarré primero»."
+},
+{
+"i": 30,
+"cap": 2,
+"a": 258.969,
+"b": 268.86,
+"texto": "Yo tenía su pelo en la mano. Pero Yáotl ya tenía manta de flores, y yo un mechón hasta media espalda. ¿A quién le iba a creer el capitán?"
+},
+{
+"i": 31,
+"cap": 2,
+"a": 269.36,
+"b": 275.583,
+"texto": "Así que fue un cautivo con ayuda. Y un cautivo con ayuda no es cero, pero tampoco es uno."
+},
+{
+"i": 32,
+"cap": 2,
+"a": 276.083,
+"b": 289.133,
+"texto": "Le explico cómo se ve eso, porque se ve. Te cortan el mechón de la nuca, sí. Pero te dejan otro de lado, aquí, encima de la oreja. Para que todos sepan que lo agarraste entre varios."
+},
+{
+"i": 33,
+"cap": 2,
+"a": 289.633,
+"b": 293.766,
+"texto": "Volví a Tlatelolco con otra cara. Parecía guajolote."
+},
+{
+"i": 34,
+"cap": 2,
+"a": 294.266,
+"b": 300.768,
+"texto": "Los chamacos ya no gritaban «Conejo». Gritaban «¡Medio! ¡Medio!»."
+},
+{
+"i": 35,
+"cap": 2,
+"a": 301.268,
+"b": 307.305,
+"texto": "Xóchitl no se rió. Me tocó el mechón de lado y me dijo: «Ya te falta menos»."
+},
+{
+"i": 36,
+"cap": 2,
+"a": 307.805,
+"b": 313.47,
+"texto": "Y su padre dijo: «Medio hombre, media hija». Sin bajar la voz."
+},
+{
+"i": 37,
+"cap": 2,
+"a": 313.97,
+"b": 329.156,
+"texto": "A Yáotl le tocó la honra grande, la del que agarra de verdad. A mí, la más chica. Y lo peor fue que el de Huexotzinco, mientras se lo llevaban, me miraba a mí. Él sí sabía quién lo había agarrado."
+},
+{
+"i": 38,
+"cap": 2,
+"a": 329.656,
+"b": 334.207,
+"texto": "Esa noche no dormí. Me puse a pensar como piensa un cazador."
+},
+{
+"i": 39,
+"cap": 2,
+"a": 334.707,
+"b": 343.159,
+"texto": "Yo no era fuerte ni rápido. Pero había cargado el agua de los valientes durante años, y había visto pelear a todos."
+},
+{
+"i": 40,
+"cap": 2,
+"a": 343.659,
+"b": 351.74,
+"texto": "El que llega gritando se ve desde lejos. Al que espera quieto, entre los carrizos de la orilla, casi nadie lo ve."
+},
+{
+"i": 41,
+"cap": 2,
+"a": 352.24,
+"b": 356.095,
+"texto": "Y me pregunté: ¿y si el que espera en los carrizos soy yo?"
+},
+{
+"i": 42,
+"cap": 3,
+"a": 358.695,
+"b": 361.713,
+"texto": "La siguiente guerra fue contra Tlaxcala."
+},
+{
+"i": 43,
+"cap": 3,
+"a": 362.213,
+"b": 371.966,
+"texto": "Los demás corrieron al frente, gritando. Yo me quedé atrás, en los carrizos, metido en el lodo hasta las rodillas, con el agua fría. Y esperé."
+},
+{
+"i": 44,
+"cap": 3,
+"a": 372.466,
+"b": 375.809,
+"texto": "Esperé tanto que los míos pensaron que me había muerto."
+},
+{
+"i": 45,
+"cap": 3,
+"a": 376.309,
+"b": 383.182,
+"texto": "Y entonces pasó uno. Un tlaxcalteca solo, que venía huyendo de la pelea y miraba para atrás."
+},
+{
+"i": 46,
+"cap": 3,
+"a": 383.682,
+"b": 385.354,
+"texto": "Nunca miró para abajo."
+},
+{
+"i": 47,
+"cap": 3,
+"a": 386.454,
+"b": 395.742,
+"texto": "Lo agarré de los tobillos. Cayó al agua. Cuando se levantó, yo ya lo tenía del pelo, y no había nadie más en cien pasos."
+},
+{
+"i": 48,
+"cap": 3,
+"a": 396.242,
+"b": 400.468,
+"texto": "Uno, padre. Entero. Mío."
+},
+{
+"i": 49,
+"cap": 3,
+"a": 401.568,
+"b": 414.896,
+"texto": "Me cortaron el mechón de lado. Me dieron la manta con flores. Y esa tarde caminé por el mercado de Tlatelolco despacito, para que me vieran. Como Yáotl."
+},
+{
+"i": 50,
+"cap": 3,
+"a": 415.396,
+"b": 420.969,
+"texto": "Ya ve. Uno se pasa la vida odiando cómo camina otro, y al final camina igual."
+},
+{
+"i": 51,
+"cap": 3,
+"a": 421.469,
+"b": 434.658,
+"texto": "Yáotl me alcanzó en el mercado. Pensé que venía a pelear. Me puso la mano en el hombro y me dijo: «Ya caminas como yo, Conejo». Y se rió. Desde ese día fuimos a la guerra juntos."
+},
+{
+"i": 52,
+"cap": 3,
+"a": 435.158,
+"b": 440.406,
+"texto": "Al año traje el segundo. Me dieron el traje rojo y el gorro en punta."
+},
+{
+"i": 53,
+"cap": 3,
+"a": 440.906,
+"b": 445.178,
+"texto": "¿Que cómo me veía? Como un chile. Un chile muy orgulloso."
+},
+{
+"i": 54,
+"cap": 3,
+"a": 445.678,
+"b": 468.155,
+"texto": "Y entonces el padre de Xóchitl ya no pudo decir nada. Vinieron las viejas casamenteras, hablaron con las familias, y una noche nos sentaron juntos en un petate y nos ataron mi manta con su huipil. Así nos casábamos. También está dibujado, en el mismo libro."
+},
+{
+"i": 55,
+"cap": 3,
+"a": 468.655,
+"b": 475.203,
+"texto": "Esa noche su padre me dio la mano y me dijo, sin bajar la voz: «Bienvenido, chile»."
+},
+{
+"i": 56,
+"cap": 3,
+"a": 475.703,
+"b": 484.898,
+"texto": "Ella me cosió florecitas por dentro de la manta, donde nadie las veía. «Para que no se te olvide que primero fuiste Conejo»."
+},
+{
+"i": 57,
+"cap": 3,
+"a": 485.398,
+"b": 492.782,
+"texto": "El tercero me costó más. Me abrió el brazo con una piedra, aquí, mire la cicatriz. Pero lo traje."
+},
+{
+"i": 58,
+"cap": 3,
+"a": 493.282,
+"b": 496.765,
+"texto": "Y me dieron esto. La insignia de la espalda."
+},
+{
+"i": 59,
+"cap": 3,
+"a": 497.265,
+"b": 500.934,
+"texto": "Tres, padre. Me faltaba uno para el jaguar. Uno."
+},
+{
+"i": 60,
+"cap": 3,
+"a": 501.434,
+"b": 516.991,
+"texto": "Ese año, que para nosotros fue Uno Caña, llegaron noticias de la costa. Hombres blancos, con barba, en casas que flotaban sobre el mar. Montados en unos venados sin cuernos, enormes, que les obedecían."
+},
+{
+"i": 61,
+"cap": 3,
+"a": 517.491,
+"b": 522.832,
+"texto": "Yo, que ya tenía tres, pensé lo que pensaban todos los que tenían tres."
+},
+{
+"i": 62,
+"cap": 3,
+"a": 523.332,
+"b": 525.84,
+"texto": "Que el cuarto venía caminando hacia mí."
+},
+{
+"i": 63,
+"cap": 3,
+"a": 526.34,
+"b": 529.312,
+"texto": "Y vino. Pero fue el más caro de todos."
+},
+{
+"i": 64,
+"cap": 4,
+"a": 531.912,
+"b": 541.897,
+"texto": "Entraron a la ciudad a finales de ese año. Olían a hierro y a sudor de caballo, y traían unos perros grandes como venados chicos."
+},
+{
+"i": 65,
+"cap": 4,
+"a": 542.397,
+"b": 553.078,
+"texto": "Durante meses vivieron en el palacio del padre de Moctezuma, y nosotros les llevábamos guajolotes y tortillas. Ellos pedían oro. Siempre oro."
+},
+{
+"i": 66,
+"cap": 4,
+"a": 553.578,
+"b": 560.637,
+"texto": "Xóchitl les vendía flores en el mercado. Decía que eran como niños: todo lo que brillaba lo querían morder."
+},
+{
+"i": 67,
+"cap": 4,
+"a": 561.137,
+"b": 564.852,
+"texto": "Y lo primero que entendimos es que no peleaban como nosotros."
+},
+{
+"i": 68,
+"cap": 4,
+"a": 565.352,
+"b": 571.575,
+"texto": "Nosotros, en esas guerras, íbamos a traer gente viva. Ellos iban a quitar la vida."
+},
+{
+"i": 69,
+"cap": 4,
+"a": 572.075,
+"b": 586.61,
+"texto": "En la fiesta grande de Tóxcatl, en el patio del templo, cuando los nuestros bailaban sin armas, cerraron las puertas y mataron a todos los que pudieron. A los que bailaban, padre. Al que tocaba el tambor."
+},
+{
+"i": 70,
+"cap": 4,
+"a": 587.11,
+"b": 597.931,
+"texto": "Ahí se nos acabó la paciencia. Los encerramos en su palacio. Y un mes después, una noche de finales de junio, intentaron escaparse por la calzada."
+},
+{
+"i": 71,
+"cap": 4,
+"a": 598.431,
+"b": 600.846,
+"texto": "Yo estaba en ese puente, en una canoa."
+},
+{
+"i": 72,
+"cap": 4,
+"a": 601.346,
+"b": 611.934,
+"texto": "Usted habrá oído lo que cuentan: que el rubio, Alvarado, al que nosotros llamábamos Tonatiuh, el Sol, saltó el canal apoyado en su lanza."
+},
+{
+"i": 73,
+"cap": 4,
+"a": 612.434,
+"b": 625.577,
+"texto": "Mire. El agua ahí era tan honda que una lanza no llegaba al fondo. Hasta un soldado de ellos, uno que estuvo ahí, anda diciendo que no lo pudo saltar de ninguna manera."
+},
+{
+"i": 74,
+"cap": 4,
+"a": 626.077,
+"b": 635.782,
+"texto": "Lo que yo sí vi fue otra cosa. Muchos se iban al agua y no salían. Se hundían cargados de oro, y con el peso no podían nadar."
+},
+{
+"i": 75,
+"cap": 4,
+"a": 636.282,
+"b": 644.038,
+"texto": "Uno cayó junto a mi canoa. A un palmo. Lo agarré del pelo para sacarlo vivo. Era mi cuarto, padre."
+},
+{
+"i": 76,
+"cap": 4,
+"a": 644.538,
+"b": 656.519,
+"texto": "Pesaba como tres hombres. Traía el oro encima, por todas partes. Se me fue de las manos, hacia abajo, mirándome. Abrazado a su oro."
+},
+{
+"i": 77,
+"cap": 4,
+"a": 657.019,
+"b": 663.846,
+"texto": "Nosotros no entendíamos. El oro no se come. No te abriga. Y ellos se morían abrazados a él."
+},
+{
+"i": 78,
+"cap": 4,
+"a": 664.346,
+"b": 667.086,
+"texto": "Esa noche pensamos que habíamos ganado."
+},
+{
+"i": 79,
+"cap": 4,
+"a": 667.586,
+"b": 669.769,
+"texto": "Luego llegó la enfermedad."
+},
+{
+"i": 80,
+"cap": 4,
+"a": 670.869,
+"b": 678.253,
+"texto": "Granos por todo el cuerpo, hasta en la boca. Nadie la conocía. Los viejos nunca habían visto nada igual."
+},
+{
+"i": 81,
+"cap": 4,
+"a": 678.753,
+"b": 684.651,
+"texto": "Nos bañábamos una y otra vez, como se hace con la fiebre. Y morían más."
+},
+{
+"i": 82,
+"cap": 4,
+"a": 685.151,
+"b": 693.835,
+"texto": "Ellos mismos lo dicen: que como no la conocíamos, nos lavábamos mucho, y por eso se murió tanta gente."
+},
+{
+"i": 83,
+"cap": 4,
+"a": 694.335,
+"b": 705.341,
+"texto": "Xóchitl iba de casa en casa con su cántaro, bañando a los niños del barrio. Yo le decía que no fuera. Ella me contestaba: «El agua lo cura todo, Conejo»."
+},
+{
+"i": 84,
+"cap": 4,
+"a": 705.841,
+"b": 708.21,
+"texto": "Se enfermó en otoño. Ardía."
+},
+{
+"i": 85,
+"cap": 4,
+"a": 709.31,
+"b": 717.808,
+"texto": "Yo la cargué hasta el temazcal, el baño de vapor, y la bañé con el agua de su cántaro. El mismo de las flores."
+},
+{
+"i": 86,
+"cap": 4,
+"a": 718.308,
+"b": 722.07,
+"texto": "Porque el agua lo cura todo. Eso me había dicho ella."
+},
+{
+"i": 87,
+"cap": 4,
+"a": 722.57,
+"b": 727.957,
+"texto": "Murió en la madrugada. Con mi manta encima, la de las flores por dentro."
+},
+{
+"i": 88,
+"cap": 4,
+"a": 728.457,
+"b": 738.72,
+"texto": "Dicen que la misma enfermedad se llevó al rey que los había echado de la ciudad. Pusieron en su lugar a Cuauhtémoc, un muchacho de unos veinticinco años."
+},
+{
+"i": 89,
+"cap": 4,
+"a": 739.22,
+"b": 747.393,
+"texto": "Y en la primavera los extranjeros volvieron. Con barcos para el lago, y con miles de enemigos nuestros caminando a su lado."
+},
+{
+"i": 90,
+"cap": 4,
+"a": 747.893,
+"b": 754.441,
+"texto": "Yo ya no tenía con quién volver a casa con el cuarto. Pero lo seguía queriendo. Eso es lo que no entiendo de mí."
+},
+{
+"i": 91,
+"cap": 5,
+"a": 757.041,
+"b": 763.171,
+"texto": "Nos cerraron el agua y la comida. Comimos lagartijas. Comimos tierra de adobe."
+},
+{
+"i": 92,
+"cap": 5,
+"a": 763.671,
+"b": 772.031,
+"texto": "La noche antes de la pelea grande, Yáotl se sentó junto a mí. Estuvo callado mucho rato. Y luego me dijo:"
+},
+{
+"i": 93,
+"cap": 5,
+"a": 772.531,
+"b": 777.221,
+"texto": "«El de Huexotzinco. El primero. Era tuyo. Yo llegué después»."
+},
+{
+"i": 94,
+"cap": 5,
+"a": 777.721,
+"b": 782.319,
+"texto": "Tantos años. Y me lo dijo así, mirando el agua."
+},
+{
+"i": 95,
+"cap": 5,
+"a": 782.819,
+"b": 791.642,
+"texto": "No le contesté. Le di un golpe en el hombro, como él me había dado en el mercado. Y nos quedamos callados, mirando el agua."
+},
+{
+"i": 96,
+"cap": 5,
+"a": 792.142,
+"b": 800.919,
+"texto": "El último día de junio, ellos quisieron llegar hasta el mercado de Tlatelolco. Mi mercado, padre. Donde ella vendía flores."
+},
+{
+"i": 97,
+"cap": 5,
+"a": 801.419,
+"b": 811.497,
+"texto": "Les dejamos abierta una cortadura en la calzada, un hueco de agua, y los dejamos pasar. Cuando estuvieron adentro, caímos por los dos lados."
+},
+{
+"i": 98,
+"cap": 5,
+"a": 811.997,
+"b": 814.319,
+"texto": "Y él quedó en el agua. Cortés."
+},
+{
+"i": 99,
+"cap": 5,
+"a": 814.819,
+"b": 827.961,
+"texto": "Seis o siete capitanes nos le echamos encima. Yo le agarré un brazo. Otro, el otro brazo. Yáotl le tenía agarrado el cuello de la armadura, y me gritó: «¡Conejo! ¡Es tuyo!»."
+},
+{
+"i": 100,
+"cap": 5,
+"a": 828.461,
+"b": 838.771,
+"texto": "¿Sabe lo que se siente? Tener en las manos al hombre que todos quieren. Con ese, no había jaguar en Tlatelolco que me alcanzara."
+},
+{
+"i": 101,
+"cap": 5,
+"a": 839.271,
+"b": 844.054,
+"texto": "Y aquí viene lo que nunca le he dicho a nadie. Escriba despacio."
+},
+{
+"i": 102,
+"cap": 5,
+"a": 844.554,
+"b": 852.263,
+"texto": "Yo tenía una mano libre. Y en esa mano, mi navaja de obsidiana. A un palmo de su cuello."
+},
+{
+"i": 103,
+"cap": 5,
+"a": 852.763,
+"b": 853.646,
+"texto": "Un palmo."
+},
+{
+"i": 104,
+"cap": 5,
+"a": 854.746,
+"b": 861.851,
+"texto": "Pensé en la ciudad, en el hambre. Y luego oí a Xóchitl, como aquel día en el mercado: «Ya te falta menos»."
+},
+{
+"i": 105,
+"cap": 5,
+"a": 862.351,
+"b": 864.719,
+"texto": "Uno. Me faltaba uno."
+},
+{
+"i": 106,
+"cap": 5,
+"a": 865.819,
+"b": 873.296,
+"texto": "Pensé en entrar al mercado con el traje de jaguar puesto. Despacito. Para que me vieran."
+},
+{
+"i": 107,
+"cap": 5,
+"a": 873.796,
+"b": 877.001,
+"texto": "Y lo agarré más fuerte. Para llevármelo vivo."
+},
+{
+"i": 108,
+"cap": 5,
+"a": 877.501,
+"b": 880.844,
+"texto": "Ese palmo. Todavía lo mido, con esta mano."
+},
+{
+"i": 109,
+"cap": 5,
+"a": 881.344,
+"b": 890.168,
+"texto": "Entonces llegó uno de los suyos. Olea se llamaba, eso lo supe después. Un hombre que no venía a traer a nadie. Venía a matar."
+},
+{
+"i": 110,
+"cap": 5,
+"a": 890.668,
+"b": 900.188,
+"texto": "Mató a cuatro de los que lo teníamos agarrado. Uno de ellos fue Yáotl. Cayó a mi lado, con su manta de flores todavía puesta."
+},
+{
+"i": 111,
+"cap": 5,
+"a": 900.688,
+"b": 907.097,
+"texto": "Unos soldados sacaron a Cortés del agua jalándolo de los brazos, y lo subieron a un caballo."
+},
+{
+"i": 112,
+"cap": 5,
+"a": 907.597,
+"b": 915.306,
+"texto": "Olea también murió ahí. Él fue a matar, y lo mataron. Yo fui a llevármelo vivo, y se me fue."
+},
+{
+"i": 113,
+"cap": 5,
+"a": 915.806,
+"b": 922.772,
+"texto": "Ese día nos llevamos vivos a más de sesenta de ellos. Diez días seguidos sonó el tambor del templo."
+},
+{
+"i": 114,
+"cap": 5,
+"a": 923.272,
+"b": 925.129,
+"texto": "Ninguno era el que yo quería."
+},
+{
+"i": 115,
+"cap": 6,
+"a": 927.729,
+"b": 935.067,
+"texto": "En agosto cayó Tlatelolco. Fue lo último que cayó. Peleamos en el mismo mercado, entre los puestos vacíos."
+},
+{
+"i": 116,
+"cap": 6,
+"a": 935.567,
+"b": 941.65,
+"texto": "A mí no me mataron. Me escondí en el agua, entre los carrizos, como aquella vez."
+},
+{
+"i": 117,
+"cap": 6,
+"a": 942.15,
+"b": 951.346,
+"texto": "Después cargué piedras. Las piedras de nuestro templo. Con ellas empezaron la iglesia donde usted me está escuchando ahora."
+},
+{
+"i": 118,
+"cap": 6,
+"a": 951.846,
+"b": 954.632,
+"texto": "Y ahora me pregunta por qué no lo maté."
+},
+{
+"i": 119,
+"cap": 6,
+"a": 955.132,
+"b": 964.513,
+"texto": "Dicen algunos que perdimos por la regla, por querer a la gente viva. Puede ser. Eso lo escribirán ustedes, que escriben rápido."
+},
+{
+"i": 120,
+"cap": 6,
+"a": 965.013,
+"b": 973.047,
+"texto": "Yo solo sé lo que pasó en ese palmo. El muchacho del mechón largo me ganó. Y yo ya tenía veintiséis."
+},
+{
+"i": 121,
+"cap": 6,
+"a": 973.547,
+"b": 977.123,
+"texto": "Mire. La insignia de tres. La guardo."
+},
+{
+"i": 122,
+"cap": 6,
+"a": 977.623,
+"b": 989.419,
+"texto": "Y aquel libro de nuestros pintores, el de las mantas y los trajes, dicen que lo mandaron a su rey, del otro lado del mar. Allá sabrán qué es un mechón."
+},
+{
+"i": 123,
+"cap": 6,
+"a": 989.919,
+"b": 995.863,
+"texto": "La manta de flores no la uso para que me vean. La uso por lo de adentro."
+},
+{
+"i": 124,
+"cap": 6,
+"a": 996.363,
+"b": 1001.193,
+"texto": "¿Ve las florecitas? Las cosió ella. Donde nadie las ve."
+},
+{
+"i": 125,
+"cap": 6,
+"a": 1001.693,
+"b": 1006.522,
+"texto": "A veces, cuando me asomo al agua del canal, todavía me busco el mechón."
+},
+{
+"i": 126,
+"cap": 6,
+"a": 1007.022,
+"b": 1010.598,
+"texto": "Usted que sabe tanto, padre. ¿Qué habría hecho, con un palmo?"
+}
+]
