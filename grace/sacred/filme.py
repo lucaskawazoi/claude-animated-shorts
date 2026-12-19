@@ -99,13 +99,17 @@ def plano():
                                          capture_output=True, text=True).stdout)
             dur = min(fala / VEL + PAUSA, total / VEL - 0.05)
             ff('-i', D / f'apres/{clip(s)}-eric.mp3', '-af', f'atrim=0:{fala},atempo={VEL},aresample=44100', '-ac', 1, pecas / f'{s}-bruto.wav')
+        elif s == 'VINHETA':   # vinheta da marca (vinheta.py): quadros e som prontos, duração exata do arquivo
+            dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', D / 'vinheta/vinheta.mp4'],
+                                       capture_output=True, text=True).stdout)
+            ff('-i', D / 'vinheta/vinheta.wav', '-ar', 44100, '-ac', 1, pecas / f'{s}-bruto.wav')
         else:
             a, b = sec[s]['start'], sec[s]['end']; dur = b - a + PAUSA
             ff('-ss', a, '-t', b - a, '-i', D / 'voz/voz.mp3', '-ac', 1, '-ar', 44100, pecas / f'{s}-bruto.wav')
         n = round(dur * FPS)
         if s != 'SALTO':
             ff('-i', pecas / f'{s}-bruto.wav', '-af', f'apad,atrim=0:{n / FPS}', '-ar', 44100, '-ac', 1, pecas / f'{s}.wav')
-        segs.append(dict(id=s, f0=f, f1=f + n, t0=f / FPS, tipo='salto' if s == 'SALTO' else 'apres' if s in APRES else 'narr'))
+        segs.append(dict(id=s, f0=f, f1=f + n, t0=f / FPS, tipo='salto' if s == 'SALTO' else 'vinheta' if s == 'VINHETA' else 'apres' if s in APRES else 'narr'))
         f += n
     lista = pecas / 'lista.txt'; lista.write_text(''.join(f"file '{s['id']}.wav'\n" for s in segs))
     ff('-f', 'concat', '-safe', 0, '-i', lista, '-c:a', 'pcm_s16le', D / 'voz/voz-final.wav')
@@ -362,10 +366,10 @@ def moldar(p, n):
 
 class Apres:
     """Quadros do apresentador: o clipe do Kling acelerado VEL×, recortado de 3:2 para 16:9."""
-    def __init__(s, sid, n0=0):
+    def __init__(s, sid, n0=0, arq=None, vf=None):   # arq/vf: outro clipe já no tempo e no quadro do filme (a vinheta)
         s.sid = sid; s.ult = None
-        vf = f'setpts=PTS/{VEL},fps={FPS},crop=1764:992:0:56,scale={W}:{H}:flags=lanczos'
-        s.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(D / f'apres/{clip(sid)}.mp4'), '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+        vf = vf or f'setpts=PTS/{VEL},fps={FPS},crop=1764:992:0:56,scale={W}:{H}:flags=lanczos'
+        s.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(arq or D / f'apres/{clip(sid)}.mp4'), '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
                                stdout=subprocess.PIPE)
         for _ in range(n0): s.ler()
     def ler(s):
@@ -387,6 +391,9 @@ def quadros(n0=0, n1=None):
     for n in range(n0, n1):
         p = next(x for x in P['planos'] if x['a'] <= n < x['b'])
         if p['molde'] == 'salto': yield Image.new('RGB', (W, H), (0, 0, 0)); continue
+        if p['molde'] == 'vinheta':
+            if 'VINHETA' not in vivos: vivos['VINHETA'] = Apres(None, n - p['a'], D / 'vinheta/vinheta.mp4', f'scale={W}:{H}')
+            yield vivos['VINHETA'].ler(); continue
         if p['molde'] == 'apres':
             if p['id'] not in vivos: vivos[p['id']] = Apres(p['id'], n - p['a'])
             q = vivos[p['id']].ler()

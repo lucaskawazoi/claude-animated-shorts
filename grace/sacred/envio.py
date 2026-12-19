@@ -3,7 +3,7 @@ Uso, de dentro da pasta do episódio: python3 envio.py <ep.py>   → envio/ com 
 fontes/, som/mix.m4a, as imagens e os clipes do apresentador citados no plano (a ligação é lenta: nada a mais)."""
 import json, os, shutil, subprocess, sys
 from pathlib import Path
-D = Path.cwd(); ep = sys.argv[1]; E = D / 'envio'
+D = Path.cwd(); ep = sys.argv[1]; E = D / os.environ.get('ENVIO', 'envio')
 P = json.loads((D / 'plano.json').read_text())
 usados = set()
 for p in P['planos']:
@@ -16,6 +16,7 @@ for g in P['segs']:
     if isinstance(s, dict):
         usados.add(f"apres/{s['clipe']}.mp4")
         if s.get('dividida'): usados.add(s['dividida'])
+if any(g['id'] == 'VINHETA' for g in P['segs']): usados.add('vinheta/vinheta.mp4')
 for f in ['filme.py', ep, 'roteiro.txt', 'plano.json', 'fontes/Montserrat.ttf', 'fontes/PlayfairDisplay.ttf', *sorted(usados)]:
     (E / f).parent.mkdir(parents=True, exist_ok=True)
     if not (E / f).exists() or os.path.getmtime(D / f) > os.path.getmtime(E / f): shutil.copy2(D / f, E / f)
