@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { Beat, Scene, useFonts } from "./Beats";
-import { Part, Pose, armTex, cuffTex, mittenTex, fingerTex, HERO } from "./chars";
+import { Part, Pose, armTex, cuffTex, mittenTex, fingerTex, HERO, EXPR } from "./chars";
 import { HERO_PAPER, pageCorner } from "./sets";
 
 type V3 = [number, number, number];
@@ -32,11 +32,13 @@ const drift = (t: number, a: number, seed = 1): V3 => [
   a * (Math.sin(t * 1.1 + seed) + 0.4 * Math.sin(t * 2.3 + seed * 2)), a * 0.7 * (Math.sin(t * 0.9 + seed * 3) + 0.3 * Math.sin(t * 2.9 + seed)), a * 0.5 * Math.sin(t * 0.7 + seed * 5)];
 /** tremor dos dedos (unidades do boneco) */
 const tremor = (t: number, a: number): [number, number] => [a * (Math.sin(t * 47) * 0.6 + Math.sin(t * 29 + 1) * 0.4), a * (Math.sin(t * 41 + 2) * 0.6 + Math.sin(t * 23) * 0.4)];
+/** tempo de anime: chega em ~3 quadros passando ≈ 16 % do alvo e assenta (mola amortecida); 0 antes de tt = 0 */
+const snap = (tt: number) => (tt <= 0 ? 0 : 1 - Math.exp(-tt * 14) * Math.cos(tt * 22));
 const dist = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 const HH: V3 = [0.8, 1.12, -0.25]; // centro da cabeça do herói
-const EYES: Pose = { eyes: "stretched", hands: "stretch", mouth: "sad", browL: 8, browR: 8, browY: 0.03 };
 const TEACH: Pose = { look: -0.85, lids: 0.25, browL: -18, browR: -18, mouth: "frown", tilt: 0.14 };
+const STERN: Pose = { ...TEACH, ...EXPR.stern() }; // bronca: V fechado, sombra nos olhos (+ brilho e veia por quadro)
 const base = (shot: string, id: string, set: Beat["set"], t: number): Beat =>
   ({ shot, id, set, t, label: shot, ref: 0, ai: 0, cam: [0, 0, 0], look: [0, 0, -1], fov: 40, focus: 5, range: 3, bokeh: 1 });
 
@@ -97,7 +99,7 @@ export function shotAt(time: number): Beat {
       b.look = add(mix([0.6, 0.85, -4.8], [1.4, 0.88, -5.0], x), [-7 * w, 0.2 * w, 0]); b.fov = 50;
       b.focus = 5.2; b.range = 4; b.bokeh = 6; b.fg = add([-3.55, 0.92, 3.35], [0.3 * x, 0, 0]);
       b.blur = { dir: [0.09 * w, 0] }; b.ca = 0.012 * w;
-      b.hero = { bags: true, lids: 0.35 }; b.teacher = { pos: [-3.9, 1.72, -3.9], k: 0.62, standing: true, pose: { look: 0.3 + 0.2 * Math.sin(t * 2), lids: 0.3, browL: -14, browR: -14, mouth: "frown", arms: "down" } };
+      b.hero = { ...EXPR.exhausted(0.6), lids: 0.42, sweat: false, look: 0.2 }; b.teacher = { pos: [-3.9, 1.72, -3.9], k: 0.62, standing: true, pose: { look: 0.3 + 0.2 * Math.sin(t * 2), lids: 0.3, browL: -20, browR: -20, mouth: "frown", arms: "down" } };
       return b;
     }
     case "S05": { // olhar em primeira pessoa passeando sobre a prova
@@ -112,7 +114,7 @@ export function shotAt(time: number): Beat {
       const b = base(id, "medio", "class", time);
       b.cam = add(mix([0.74, 1.18, -1.9], [0.78, 1.15, -1.62], eio(x)), drift(t, 0.012, 4));
       b.look = add(HH, [0, -0.07, 0]); b.fov = 36; b.focus = dist(b.cam, HH); b.range = 0.5; b.bokeh = 3.5;
-      b.hero = { ...EYES, sleeves: true, shake: tremor(t, 0.006), wet: 0.1 };
+      b.hero = { ...EXPR.strain(time, 0.1 + 0.15 * x), sleeves: true, shake: tremor(t, 0.007), look: 0.1, tilt: 0.03 };
       return b;
     }
     case "S07a": case "S07b": { // close dos olhos: dedos tremendo, olhos enchendo d'água
@@ -120,14 +122,15 @@ export function shotAt(time: number): Beat {
       const d = late ? 0.6 - 0.05 * x : 0.8 - 0.16 * eio(x);
       b.cam = add([HH[0], 1.135, HH[2] - d], drift(t, 0.004, 5)); b.look = [HH[0], 1.135, HH[2]]; b.fov = 30;
       b.focus = d; b.range = 0.14; b.bokeh = 4;
-      b.hero = { ...EYES, shake: tremor(time, late ? 0.012 : 0.008), wet: late ? 0.5 + 0.45 * x : 0.15 + 0.3 * x, browL: 8 + 3 * Math.sin(t * 3), browR: 8 + 3 * Math.sin(t * 3 + 1) };
+      b.hero = { ...EXPR.strain(time, late ? 0.5 + 0.45 * x : 0.25 + 0.25 * x), shake: tremor(time, late ? 0.012 : 0.009), look: 0.04,
+        browL: 20 + 3 * Math.sin(t * 3), browR: 20 + 3 * Math.sin(t * 3 + 1) };
       return b;
     }
     case "S07b2": { // quase encostado num olho só, com o dedo esticando a pálpebra
       const b = base(id, "olhos", "class", time), e: V3 = [HH[0] + 0.1, 1.145, HH[2]];
       b.cam = add([e[0] - 0.01 * x, e[1], e[2] - 0.34 + 0.03 * eio(x)], drift(t, 0.003, 6)); b.look = e; b.fov = 30;
       b.focus = 0.33; b.range = 0.1; b.bokeh = 4; b.heroQ = 2400;
-      b.hero = { ...EYES, shake: tremor(time, 0.012), wet: 0.95 };
+      b.hero = { ...EXPR.strain(time, 0.95), shake: tremor(time, 0.012) };
       return b;
     }
     case "S08": { // o canto da página: "Vire a página ▸", com a ponta tremulando
@@ -140,9 +143,11 @@ export function shotAt(time: number): Beat {
       const b = base(id, "medio", "class", time), off = eout((t - 0.25) / 0.45);
       b.cam = add(mix([0.8, 1.15, -1.2], [0.8, 1.14, -1.1], eio(x)), drift(t, 0.006, 8)); b.look = [HH[0], 1.1, HH[2]]; b.fov = 32;
       b.focus = dist(b.cam, HH); b.range = 0.3; b.bokeh = 3.5; b.heroQ = 1500;
-      const lid = off < 0.3 ? 0 : 0.3 + 0.45 * sm(0.55, 1.4, t) + 0.05 * Math.sin(t * 6) * sm(0.6, 1.0, t);
-      b.hero = { ...EYES, sleeves: true, shake: tremor(time, 0.008), wet: 0.6, handOff: [0, off], eyeK: ["stretched", off < 0.3 ? "stretched" : "normal"], lidLR: [0, lid],
-        browR: 8 - 14 * off, browL: 8 };
+      // solta a mão (off cruza 0,3 em t ≈ 0,30): a pálpebra despenca em 3 quadros, passa do ponto e assenta; o rosto afunda no cansaço
+      const rel = off >= 0.3, lid = rel ? 0.74 * snap(t - 0.3) + 0.03 * Math.sin(t * 7) * sm(0.7, 1.0, t) : 0;
+      b.hero = { ...EXPR.strain(time, 0.6), sleeves: true, shake: tremor(time, 0.008), handOff: [0, off], eyeK: ["stretched", rel ? "normal" : "stretched"], lidLR: [0, lid],
+        veins: !rel, heavy: [0, sm(0.3, 0.6, t)], gloom: 0.8 * sm(0.4, 0.9, t), sweat: t > 0.65, mouth: rel ? "wobble" : "grit",
+        browR: 20 - 30 * off, browL: 20, tilt: -0.04 * sm(0.3, 0.8, t) };
       return b;
     }
     case "S10": { // a mão vira a página de verdade
@@ -159,11 +164,17 @@ export function shotAt(time: number): Beat {
       b.cam = add(mix([0.7, 1.16, -1.62], [0.66, 1.15, -1.52], eio(x)), drift(t, 0.006, 10)); b.look = [0.62, 1.11, -0.3];
       b.fov = 38; b.focus = dist(b.cam, [0.6, 1.14, -0.33]); b.range = 0.45; b.bokeh = 3.5; b.heroQ = 1300;
       b.blur = { dir: [-0.035 * (1 - cl(t / 0.3)) * cl(t / 0.05), 0] };
-      const eS = pop < 0 ? 1 : 1 + 0.32 * Math.exp(-pop * 9) * Math.cos(pop * 26) * 0.8 + 0.12 * cl(pop * 8);
+      // susto: os olhos saltam 1,3× em 2–3 quadros, passam do ponto e assentam; a cabeça dá um tranco
+      const eS = 1 + 0.3 * (snap(pop) - 0.5 * sm(0.1, 0.4, pop));
       b.hero = pop < 0
-        ? { ...EYES, sleeves: true, handOff: [0, 1], eyeK: ["stretched", "normal"], lidLR: [0, 0.75], wet: 0.6, shake: tremor(time, 0.008), browR: -6 }
-        : { eyes: "wide", eyeS: eS, look: 0.45 * cl(pop * 6), mouth: "o", sweat: pop > 0.12, browL: 10, browR: 10, nose: true, hands: "stretch", sleeves: true, handOff: [eout(pop / 0.25), 1] };
-      b.teacher = { pos: mix([-1.25, 1.2, -0.55], [0.38, 1.16, -0.42], slide), k: 0.6, pose: { ...TEACH, tilt: 0.14 + 0.06 * (1 - cl(t / 0.4)) } };
+        ? { ...EXPR.strain(time, 0.6), veins: false, sleeves: true, handOff: [0, 1], eyeK: ["stretched", "normal"], lidLR: [0, 0.74], heavy: [0, 1], gloom: 0.8,
+            mouth: "wobble", sweat: true, shake: tremor(time, 0.008), browR: -10 }
+        : { eyes: "wide", eyeS: eS, look: 0.25 * cl(pop * 6), mouth: "o", sweat: pop > 0.12, browL: 14, browR: 14, browY: 0.03, nose: true, hands: "stretch", sleeves: true,
+            handOff: [eout(pop / 0.25), 1], jolt: 0.14 * Math.exp(-pop * 12) * Math.cos(pop * 35) };
+      // bronca chegando: para colado, o V das sobrancelhas fecha num tranco, a sombra desce sobre os olhos, o brilho corre na lente e a veia salta
+      const glint = t > 0.38 && t < 0.63 ? (t - 0.38) / 0.25 : 0, vein = snap(t - 0.45) * (1 + 0.1 * Math.sin(t * 20));
+      b.teacher = { pos: mix([-1.25, 1.2, -0.55], [0.38, 1.16, -0.42], slide), k: 0.6, pose: { ...STERN, browL: -10 - 18 * snap(t - 0.3), browR: -10 - 18 * snap(t - 0.3),
+        shade: sm(0.28, 0.42, t), glint, vein, tilt: 0.14 + 0.06 * (1 - cl(t / 0.4)) } };
       return b;
     }
     default: { // S12 / S12b: nariz com nariz
@@ -171,8 +182,12 @@ export function shotAt(time: number): Beat {
       b.cam = late ? add(mix([0.585, 1.15, -1.24], [0.585, 1.15, -1.16], eio(x)), drift(t, 0.003, 11)) : add(mix([0.59, 1.15, -1.55], [0.59, 1.15, -1.46], eio(x)), drift(t, 0.004, 12));
       b.look = late ? [0.6, 1.14, -0.32] : [0.58, 1.12, -0.3];
       b.fov = late ? 34 - 2.5 * (1 - eout(t / 0.18)) : 36; b.focus = late ? 0.9 : 1.2; b.range = late ? 0.3 : 0.32; b.bokeh = 4;
-      b.hero = { eyes: "wide", eyeS: 1.12, look: 0.45 + 0.025 * Math.sin(time * 37), mouth: "o", sweat: true, browL: 10, browR: 10, nose: true };
-      b.teacher = { pos: [0.38 + 0.01 * eio(x), 1.16, -0.42 + 0.012 * eio(x)], k: 0.6, pose: { ...TEACH, lids: 0.25 + (late ? 0.12 * eio(x) : 0), browL: -18 - (late ? 4 * x : 0), browR: -18 - (late ? 4 * x : 0) } };
+      // choque do herói: olho branco de ponto, boca escancarada, linhas saindo da cabeça (vibram a cada 3 quadros), tranco no corte
+      b.hero = { ...EXPR.shock(), eyeS: 1.1, look: 0.15 + 0.025 * Math.sin(time * 37), tilt: -0.07, nose: true, lines: late ? 1 : Math.min(1, snap(t)),
+        linesSeed: Math.floor(time * FPS / 3) % 2, jolt: late ? 0 : 0.2 * Math.exp(-t * 10) * Math.cos(t * 30) };
+      const glint = late && t > 0.05 && t < 0.3 ? (t - 0.05) / 0.25 : 0;
+      b.teacher = { pos: [0.38 + 0.01 * eio(x), 1.16, -0.42 + 0.012 * eio(x)], k: 0.6, pose: { ...STERN, lids: 0.22 + (late ? 0.12 * eio(x) : 0),
+        browL: -28 - (late ? 4 * x : 0), browR: -28 - (late ? 4 * x : 0), glint, vein: 1 + 0.1 * Math.sin(time * 18) } };
       return b;
     }
   }
