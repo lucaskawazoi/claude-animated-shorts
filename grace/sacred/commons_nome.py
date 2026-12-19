@@ -9,7 +9,7 @@ for arg in sys.argv[2:]:
     nome, pre = arg.split('=', 1)
     tit = [x['title'] for x in api(action='query', list='allimages', aifrom=pre, aiprefix=pre, ailimit=4).get('query', {}).get('allimages', [])]
     if not tit: print(nome, 0); continue
-    pg = api(action='query', titles='|'.join(tit), prop='imageinfo', iiprop='url|extmetadata', iiurlwidth=1800)['query']['pages'].values()
+    pg = api(action='query', titles='|'.join(tit), prop='imageinfo', iiprop='url|extmetadata', iiurlwidth=1920)['query']['pages'].values()
     n = 0
     for p in pg:
         ii = p['imageinfo'][0]; lic = ii.get('extmetadata', {}).get('LicenseShortName', {}).get('value', '')

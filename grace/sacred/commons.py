@@ -19,7 +19,7 @@ pasta = Path(sys.argv[1]); pasta.mkdir(parents=True, exist_ok=True)
 for arg in sys.argv[2:]:
     nome, busca = arg.split('=', 1)
     r = api(action='query', generator='search', gsrsearch=f'filetype:bitmap {busca}', gsrnamespace=6, gsrlimit=12,
-            prop='imageinfo', iiprop='url|extmetadata|size', iiurlwidth=1800)
+            prop='imageinfo', iiprop='url|extmetadata|size', iiurlwidth=1920)
     paginas = sorted(r.get('query', {}).get('pages', {}).values(), key=lambda p: p.get('index', 99))
     feitos = []
     for p in paginas:

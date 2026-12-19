@@ -1,0 +1,24 @@
+"""Monta a pasta enxuta que vai para a máquina de render (nuvem ou notebook): só o que o plano.json usa.
+Uso, de dentro da pasta do episódio: python3 envio.py <ep.py>   → envio/ com filme.py, <ep.py>, roteiro.txt, plano.json,
+fontes/, som/mix.m4a, as imagens e os clipes do apresentador citados no plano (a ligação é lenta: nada a mais)."""
+import json, os, shutil, subprocess, sys
+from pathlib import Path
+D = Path.cwd(); ep = sys.argv[1]; E = D / 'envio'
+P = json.loads((D / 'plano.json').read_text())
+usados = set()
+for p in P['planos']:
+    for k in ('img',):
+        if p.get(k): usados.add(p[k])
+    usados.update(p.get('viz', []))
+exec(open(D / ep).read().split('# ── derivados')[0])          # S, para os clipes e as telas divididas
+for g in P['segs']:
+    s = S[int(g['id'][1:]) - 1] if g['id'].startswith('p') else None
+    if isinstance(s, dict):
+        usados.add(f"apres/{s['clipe']}.mp4")
+        if s.get('dividida'): usados.add(s['dividida'])
+for f in ['filme.py', ep, 'roteiro.txt', 'plano.json', 'fontes/Montserrat.ttf', 'fontes/PlayfairDisplay.ttf', *sorted(usados)]:
+    (E / f).parent.mkdir(parents=True, exist_ok=True)
+    if not (E / f).exists() or os.path.getmtime(D / f) > os.path.getmtime(E / f): shutil.copy2(D / f, E / f)
+(E / 'som').mkdir(exist_ok=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(D / 'som/mix.flac'), '-c:a', 'aac', '-b:a', '192k', str(E / 'som/mix.m4a')], check=True)
+print('envio:', len(usados), 'arquivos de mídia,', subprocess.run(['du', '-sh', str(E)], capture_output=True, text=True).stdout.split()[0])
