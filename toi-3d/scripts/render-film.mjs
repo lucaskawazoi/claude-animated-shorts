@@ -17,4 +17,4 @@ await renderMedia({ composition, serveUrl, codec: "h264", crf: 16, pixelFormat: 
   imageFormat: "jpeg", jpegQuality: 94, concurrency: Number(process.env.CONC || 4), browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000,
   onProgress: ({ renderedFrames }) => { if (renderedFrames - last >= 10) { last = renderedFrames; console.log(`${a}-${b}: ${renderedFrames} quadros, ${((Date.now() - t0) / 1000).toFixed(0)} s`); } } });
 console.log("ok", out, ((Date.now() - t0) / 1000).toFixed(0) + "s");
-fs.rmSync(T, { recursive: true, force: true });
+try { fs.rmSync(T, { recursive: true, force: true }); } catch { /* o Chrome ainda escrevendo no perfil: a pasta temporária fica, o filme já está pronto */ }

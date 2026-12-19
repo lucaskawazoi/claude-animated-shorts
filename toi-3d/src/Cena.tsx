@@ -162,7 +162,7 @@ const Students: React.FC<{ cam: V3; t: number; id: string; tt: number }> = ({ ca
   const turn = id === "W" ? snap(tt - 0.25) : id === "B" ? 1 : 0; // a sala inteira vira a cabeça para o herói (e continua no botão)
   for (const z of DESK_ROWS) for (const x of DESK_COLS) {
     if (x === HERO_DESK[0] && z === HERO_DESK[2]) continue;
-    if (dist([x, 1.12, z + 0.55], cam) < 0.95) { n++; continue; } // cabeça colada na lente: tapava o quadro a dois
+    if (dist([x, 1.12, z + 0.55], cam) < 1.3) { n++; continue; } // cabeça colada na lente: tapava o quadro a dois
     const blink = ((t + n * 0.37) % 3.1) < 0.12 ? 0.95 : 0, bob = Math.sin(t * 1.3 + n * 1.7) * 0.006;
     let pose: Pose = { lids: Math.max(blink, 0.25 + ((n * 13) % 4) * 0.1), look: (((n * 7) % 5) - 2) * 0.15, mouth: n % 3 === 0 ? "sad" : "flat", lookY: -0.4 };
     let tilt = 0;
