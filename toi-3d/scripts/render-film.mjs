@@ -1,4 +1,5 @@
 // Filme da abertura (ToiFilm) num trecho de quadros: node scripts/render-film.mjs <saida.mp4> <de> <até>
+// COMP=V5Emocoes: outra composição (padrão ToiFilm).
 // WebGL por software (swangle). Só roda FORA da VM (nuvem ou notebook; a trava do hub barra filme na VM): ver filme-nuvem.sh.
 import fs from "node:fs";
 import path from "node:path";
@@ -10,7 +11,7 @@ const [out, a, b] = process.argv.slice(2);
 const browserExecutable = process.env.CHROME || "/usr/bin/google-chrome";
 const chromiumOptions = { gl: process.env.GL || (process.env.RENDER_GPU === "1" ? "vulkan" : "swangle") }; // RENDER_GPU=1: placa do notebook (portão)
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public"), enableCaching: false });
-const composition = await selectComposition({ serveUrl, id: "ToiFilm", browserExecutable, chromiumOptions });
+const composition = await selectComposition({ serveUrl, id: process.env.COMP || "ToiFilm", browserExecutable, chromiumOptions });
 const t0 = Date.now(); let last = 0;
 await renderMedia({ composition, serveUrl, codec: "h264", crf: 16, pixelFormat: "yuv420p", outputLocation: out, frameRange: [Number(a), Number(b)],
   imageFormat: "jpeg", jpegQuality: 94, concurrency: Number(process.env.CONC || 4), browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000,

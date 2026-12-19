@@ -410,6 +410,9 @@ const faceExtras = (g: G, st: Style, e: Emo, yaw: number) => {
   for (let i = 0; i < (e.sweat ?? 0); i++) { const [x, y, s] = sw[i]; dropShape(g, st, x + yaw * 0.05, y, s); }
   if (e.spark) { const x = 0.43 + yaw * 0.1, y = -0.06; star4(g, x, y, 0.075, st.id === "v3" ? "#ffffff" : "#fff6b0", st.ink, st.lwi * 0.8); star4(g, x + 0.08, y - 0.08, 0.035, "#ffffff", st.ink, st.lwi * 0.6); }
 };
+/** gota de suor e brilho soltos (o V5 animado desenha estes como partes próprias, para escorrer e piscar) */
+export const sweatTex = (st: Style, q: number) => canvasTex(`sw5-${st.id}`, 0.3, 0.3, q, (g) => dropShape(g, st, 0, 0, 1.25));
+export const sparkTex = (st: Style, q: number) => canvasTex(`sp5-${st.id}`, 0.4, 0.4, q, (g) => { star4(g, -0.02, 0.03, 0.12, "#fff6b0", st.ink, st.lwi * 1.1); star4(g, 0.12, -0.11, 0.055, "#ffffff", st.ink, st.lwi * 0.8); });
 const browTex = (st: Style, e: Emo, yaw: number, q: number) => canvasTex(`b5-${st.id}-${e.id}-${yaw.toFixed(2)}`, 1.3, 1.3, q, (g) => {
   const S = sph(st, yaw), Ly = LAY[st.head], P = EYE_P[st.eye];
   const ry = e.eye === "dot" ? P.ry * 1.22 : P.ry;
@@ -504,7 +507,14 @@ const legsTex = (st: Style, yaw: number, q: number) => canvasTex(`lg5-${st.id}-$
 });
 
 // ---------------- boneco 2D ----------------
-export type HeroP = { st: Style; e: Emo; pos: V3; k: number; ry?: number; cam?: V3; yaw?: number; q?: number; full?: boolean };
+/** camada de animação do V5 (tudo opcional; sem ela o boneco fica no preset da emoção): ângulos contínuos para interpolar
+ *  com mola entre emoções, achata/estica, tremor, movimento secundário do topete e dos cordões, sobrancelha saltando */
+export type HeroAnim = {
+  arms?: [Arm, Arm]; point?: [boolean, boolean]; jolt?: number; drop?: number; tilt?: number; look?: number; nod?: number;
+  body?: V3; lean?: number; breath?: number; tuft?: number; cords?: [number, number]; brow?: number;
+  marksK?: [number, number]; marksR?: number; extra?: React.ReactNode;
+};
+export type HeroP = { st: Style; e: Emo; pos: V3; k: number; ry?: number; cam?: V3; yaw?: number; q?: number; full?: boolean; an?: HeroAnim };
 const Z = (n: number) => n * 0.01;
 const armGeo = (s: number, a: Arm, drop: number, yaw: number) => {
   const [sh, el, hand, front] = a, far = s * yaw > 0.2;
@@ -561,6 +571,7 @@ const GEO = {
   leg: new THREE.CapsuleGeometry(0.1, 0.32, 6, 14),
   box: new THREE.BoxGeometry(1, 1, 1),
   cord: new THREE.CylinderGeometry(0.013, 0.013, 0.22, 8),
+  finger: new THREE.CapsuleGeometry(0.036, 0.13, 6, 12),
   bolt: (() => { const sh = new THREE.Shape(); const P: [number, number][] = [[-0.05, 0.02], [0.015, -0.15], [-0.035, -0.14], [0.06, -0.33], [0.045, -0.18], [0.1, -0.19], [0.035, 0.02]];
     P.forEach(([x, y], i) => (i ? sh.lineTo(x * 1.1, -y * 1.1) : sh.moveTo(x * 1.1, -y * 1.1))); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: false }); g.translate(0, 0, -0.035); return g; })(),
 };
@@ -576,35 +587,39 @@ const TM: React.FC<{ geo: THREE.BufferGeometry; c: string; ink: string; ol?: num
     <mesh geometry={geo} material={olMat(ink)} scale={ol} />
   </group>
 );
-const Heroi3D: React.FC<HeroP> = ({ st, e, pos, k, ry, cam, yaw = 0, q = 600, full }) => {
+const Heroi3D: React.FC<HeroP> = ({ st, e, pos, k, ry, cam, yaw = 0, q = 600, full, an = {} }) => {
   const r = ry ?? (cam ? Math.atan2(cam[0] - pos[0], cam[2] - pos[2]) : 0);
-  const look = (e.look ?? 0) * 0.62, j = (e.jolt ?? 0) * st.rubber, drop = e.drop ?? 0, ink = st.ink;
+  const look = an.look ?? (e.look ?? 0) * 0.62, j = an.jolt ?? (e.jolt ?? 0) * st.rubber, drop = an.drop ?? e.drop ?? 0, ink = st.ink;
+  const tilt = an.tilt ?? e.tilt ?? 0, armsP = an.arms ?? e.arms, br = an.breath ?? 0, mk = an.marksK ?? [1, 1];
   const arms = [-1, 1].map((s, i) => {
-    const A = armGeo(s, e.arms[i], drop, 0), z = A.front ? 0.34 : 0.04;
+    const A = armGeo(s, armsP[i], drop, 0), z = A.front ? 0.34 : 0.04, pt = an.point?.[i];
     return (
       <group key={`a${s}`} position={[A.x, A.y, z]} rotation={[0, 0, A.rs]}>
         <TM geo={GEO.upper} c={st.top} ink={ink} p={[0, -0.18, 0]} ol={1.08} />
         <group position={[0, -0.36, 0.02]} rotation={[0, 0, A.re]}>
           <TM geo={GEO.fore} c={st.top} ink={ink} p={[0, -0.18, 0]} ol={1.08} />
           <TM geo={GEO.cuff} c={st.topD} ink={ink} p={[0, -0.33, 0]} ol={1.1} />
-          <TM geo={GEO.ball} c={st.skin} ink={ink} p={[0, -0.44, 0]} s={A.hand === "fist" ? [1.05, 0.95, 0.95] : [1, 1.12, 0.7]} ol={1.1} />
-          {A.hand === "open" ? <TM geo={GEO.ball} c={st.skin} ink={ink} p={[-s * 0.1, -0.4, 0.02]} s={[0.38, 0.5, 0.38]} ol={1.15} /> : null}
+          <TM geo={GEO.ball} c={st.skin} ink={ink} p={[0, -0.44, 0]} s={A.hand === "fist" || pt ? [1.05, 0.95, 0.95] : [1, 1.12, 0.7]} ol={1.1} />
+          {A.hand === "open" && !pt ? <TM geo={GEO.ball} c={st.skin} ink={ink} p={[-s * 0.1, -0.4, 0.02]} s={[0.38, 0.5, 0.38]} ol={1.15} /> : null}
+          {pt ? <TM geo={GEO.finger} c={st.skin} ink={ink} p={[s * 0.02, -0.6, 0.03]} ol={1.14} /> : null}
         </group>
       </group>);
   });
   return (
     <group position={pos} rotation={[0, r + yaw, 0]} scale={k}>
+    <group position={an.body} rotation={[0, 0, an.lean ?? 0]}>
       <group position={[0, -0.48, 0]} scale={st.bodyK}><group position={[0, 0.48, 0]}>
       {full ? <>{[-1, 1].map((s) => <group key={`l${s}`}><TM geo={GEO.leg} c={st.legs} ink={ink} p={[s * 0.17, -1.62, 0]} ol={1.08} />
         <TM geo={GEO.ball} c="#ffffff" ink={ink} p={[s * 0.18, -1.92, 0.06]} s={[1.35, 0.75, 1.9]} ol={1.08} /></group>)}</> : null}
-      <TM geo={GEO.torso} c={st.top} ink={ink} p={[0, -0.95, 0]} s={[1, 1, 0.72]} ol={1.04} />
-      <TM geo={GEO.hood} c={st.top} ink={ink} p={[0, -0.47, -0.04]} r={[Math.PI / 2 - 0.25, 0, 0]} ol={1.06} />
+      <TM geo={GEO.torso} c={st.top} ink={ink} p={[0, -0.95, 0]} s={[1 - br * 0.4, 1 + br, 0.72]} ol={1.04} />
+      <TM geo={GEO.hood} c={st.top} ink={ink} p={[0, -0.47 + br * 0.4, -0.04]} r={[Math.PI / 2 - 0.25, 0, 0]} ol={1.06} />
       <TM geo={GEO.box} c={st.topD} ink={ink} p={[0, -1.1, 0.29]} s={[0.5, 0.18, 0.04]} r={[-0.12, 0, 0]} ol={1.08} />
-      {[-1, 1].map((s) => <mesh key={`c${s}`} geometry={GEO.cord} material={toon(st.cord)} position={[s * 0.075, -0.68, 0.29]} rotation={[-0.25, 0, 0]} />)}
+      {[-1, 1].map((s, i) => <group key={`c${s}`} position={[s * 0.075, -0.57, 0.31]} rotation={[-0.25, 0, an.cords?.[i] ?? 0]}>
+        <mesh geometry={GEO.cord} material={toon(st.cord)} position={[0, -0.11, 0]} /></group>)}
       <group position={[0.22, -0.82, 0.3]} rotation={[-0.2, 0, -0.1]} scale={0.5}><TM geo={GEO.bolt} c={st.cord} ink={ink} ol={1.12} /></group>
       {arms}
       </group></group>
-      <group position={[0, -0.48 - drop, 0]} rotation={[0, 0, e.tilt ?? 0]} scale={[1 - 0.45 * j, 1 + j, 1 - 0.2 * j]}><group position={[0, 0.48, 0]}>
+      <group position={[0, -0.48 - drop, 0]} rotation={[an.nod ?? 0, 0, tilt]} scale={[1 - 0.45 * j, 1 + j, 1 - 0.2 * j]}><group position={[0, 0.48, 0]}>
         <group rotation={[0, look, 0]}>
           <mesh geometry={GEO.head} material={toon(st.skin)} />
           <mesh geometry={GEO.head} material={olMat(ink)} scale={1.04} />
@@ -612,12 +627,14 @@ const Heroi3D: React.FC<HeroP> = ({ st, e, pos, k, ry, cam, yaw = 0, q = 600, fu
           <TM geo={GEO.hair} c={st.hair} ink={ink} ol={1.03} r={[-0.2, 0, 0]} />
           {[-0.24, -0.08, 0.08, 0.24].map((x, i) => <TM key={`fr${i}`} geo={GEO.ball} c={st.hair} ink={ink} ol={1.1}
             p={[x, 0.27 - Math.abs(x) * 0.12, Math.sqrt(0.27 - x * x - 0.07) + 0.01]} r={[-0.5, x * 1.2, (i % 2 ? -1 : 1) * 0.3]} s={[0.95, 0.72, 0.5]} />)}
-          <mesh geometry={BROW_GEO} material={decal(browTex(st, e, 0, q))} renderOrder={6} />
-          <group position={[0.03, 0.5, 0]} rotation={[0, 0, -0.12]}><TM geo={GEO.bolt} c={st.hair} ink={ink} ol={1.1} /></group>
-          <Part t={marksBackTex(st, e, Math.min(q, 700))} w={2.6} h={2.6} z={-0.6} o={1} />
-          <Part t={marksFrontTex(st, e, Math.min(q, 700))} w={2.6} h={2.6} z={0.62} o={12} />
+          <mesh geometry={BROW_GEO} material={decal(browTex(st, e, 0, q))} renderOrder={6} rotation={[-(an.brow ?? 0), 0, 0]} />
+          <group position={[0.03, 0.5, 0]} rotation={[0, 0, -0.12 + (an.tuft ?? 0)]}><TM geo={GEO.bolt} c={st.hair} ink={ink} ol={1.1} /></group>
+          <group position={[0, 0, -0.6]} rotation={[0, 0, an.marksR ?? 0]} scale={mk[0]}><Part t={marksBackTex(st, e, Math.min(q, 700))} w={2.6} h={2.6} o={1} /></group>
+          <group position={[0, 0, 0.62]} rotation={[0, 0, -(an.marksR ?? 0)]} scale={mk[1]}><Part t={marksFrontTex(st, e, Math.min(q, 700))} w={2.6} h={2.6} o={12} /></group>
+          {an.extra}
         </group>
       </group></group>
+    </group>
     </group>
   );
 };
