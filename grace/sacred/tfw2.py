@@ -43,6 +43,9 @@ def mesa():
     print(r.stdout[-300:], r.stderr[-300:])
     avisar(DONA, 'TFW2 (The Fourth Watch, ter 21h) na mesa de hoje, veto até 23h15. Comentário do Lucas nele cai em você: filme '
                  f'{VIDEO}, decupagem {EP}/ep2.py (EP=ep2.py filme.py). O envio ao Studio é por relógio ter 19h45 (tfw2-enviar.timer).')
+    if notebook_no_ar():   # a ligação é lenta (≈ 0,6 MB/s, ≈ 15 min para o filme): copia já, para terça só conferir
+        r = sh('rsync', '-a', '--mkpath', '-e', ' '.join(NB[:-1]), VIDEO, CAPA, f'{NB[-1]}:{EP}/', timeout=3600)
+        print('cópia antecipada ao notebook:', r.returncode)
 
 
 def notebook_no_ar():
@@ -69,7 +72,9 @@ def enviar():
     if r.returncode: avisar(DONA, f'TFW2: a cópia ao notebook falhou ({r.stderr[-150:]}).'); return 5
     env = {**os.environ, 'CAPA': str(CAPA)}
     cmd = [str(MOTOR / 'studio.sh'), 'canal.mjs', 'enviar', str(VIDEO), TITULO, str(DESC), '21:00']
-    if SECO: cmd.append('--ensaio')
+    if SECO:   # nem o --ensaio do Studio: ele deixa um rascunho no YouTube antes da hora
+        for f in cmd[:1] + [MOTOR / 'canal.mjs', DESC]: assert Path(f).exists(), f'falta {f}'
+        return print('SECO: CAPA=' + str(CAPA), ' '.join(cmd)) or 0
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600, env=env)
     (EP / 'envio-youtube.log').write_text(r.stdout + r.stderr)
     print(r.stdout[-800:])
