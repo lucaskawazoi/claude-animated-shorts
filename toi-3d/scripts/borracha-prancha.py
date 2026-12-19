@@ -2,7 +2,7 @@
 #   RUB=1 NA_VM=1 node scripts/bonecos.mjs <quadros> 0,1,2,3 - 2
 #   uv run --no-project --with pillow python scripts/borracha-prancha.py <quadros> <saida.jpg> [celular.jpg]
 # Colunas: V5 atual (referência) | A | B | C. Em cada uma: 6 emoções (2 × 3), corpo de frente e em 3/4, nome e uma linha do que muda.
-# Os recortes seguem rubCell() de src/Bonecos.tsx (grade 4×2 de 480 px; cabeças das emoções em y 230 e 830, corpos em y 740).
+# Os recortes seguem rubCell() de src/Bonecos.tsx (grade 4×2 de 480 px; cabeças das emoções em y 230 e 830, corpos em y 770).
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -23,7 +23,7 @@ EMOS = ["neutro", "alegria / gargalhada", "sagacidade", "vergonha", "susto", "de
 
 
 def rub_cell(i):
-    return 240 + (i % 4) * 480, (230 if i < 4 else 830 if i < 6 else 740)
+    return 240 + (i % 4) * 480, (230 if i < 4 else 830 if i < 6 else 770)
 
 
 def crop(img, i, x0, x1, y0, y1):
@@ -65,7 +65,7 @@ def build(folder):
         for i in range(6):
             x, y = x0 + (i % 2) * EW, ET + (i // 2) * EH
             d.rounded_rectangle((x + 2, y + 2, x + EW - 2, y + EH - 2), 8, fill=CARD, outline="#e2dacb")
-            im = fit(crop(img, i, -205, 205, -205, 130), EW - 8, EH - 32)
+            im = fit(crop(img, i, -210, 210, -232, 118), EW - 8, EH - 32)
             S.paste(im, (x + (EW - im.width) // 2, y + 4))
             d.text((x + EW / 2, y + EH - 15), EMOS[i], font=fb(19), fill=INK, anchor="mm")
         for j, lab in enumerate(["corpo · frente", "corpo · 3/4"]):
