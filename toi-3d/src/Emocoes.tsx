@@ -64,7 +64,7 @@ export const KEYS_B: Key[] = [
 ];
 /** picos para a prancha (s) */
 export const PEAKS: [string, number][] = [["neutro", 1.2], ["sagacidade", 2.7], ["vergonha", 5.6], ["nervoso", 8.4], ["susto", 10.7], ["determinação", 13.9]];
-export const PEAKS_B: [string, number][] = [["neutro", 1.0], ["sagacidade", 2.2], ["gargalhada", 3.4], ["vergonha", 5.6], ["nervoso", 8.4], ["susto", 10.6], ["determinação", 13.9]];
+export const PEAKS_B: [string, number][] = [["neutro", 1.2], ["sagacidade", 2.2], ["gargalhada", 3.4], ["vergonha", 5.6], ["nervoso", 8.4], ["susto", 10.6], ["determinação", 13.9]];
 let KEYS: Key[] = KEYS_V5, BLINKS = [0.9, 3.3, 6.0, 8.1, 8.42, 14.4];
 const BLINKS_B = [0.9, 6.0, 8.1, 8.42, 14.4];
 const EM = (v: V, id: string): Emo => (v === "borracha" ? RUB_EMOS.find((e) => e.id === `b-${id}`) ?? emo(id) : emo(id));

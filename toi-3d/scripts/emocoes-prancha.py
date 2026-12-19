@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 PEAKS = [("neutro", 1.2), ("sagacidade", 2.7), ("vergonha", 5.6), ("nervoso", 8.4), ("susto", 10.7), ("determinação", 13.9)]
 if os.environ.get("BORRACHA"):
-    PEAKS = [("neutro", 1.0), ("sagacidade", 2.2), ("gargalhada", 3.4), ("vergonha", 5.6), ("nervoso", 8.4), ("susto", 10.6), ("determinação", 13.9)]
+    PEAKS = [("neutro", 1.2), ("sagacidade", 2.2), ("gargalhada", 3.4), ("vergonha", 5.6), ("nervoso", 8.4), ("susto", 10.6), ("determinação", 13.9)]
 FONT = "/home/lucaskawazoi/development/my-hub/repos/claude-animated-shorts--toi-3d/toi-3d/public/fonts/Baloo2-800.ttf"
 
 def frames(video, tmp):
