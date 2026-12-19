@@ -153,8 +153,8 @@ const Tinteiro: React.FC<{ w: number; h: number; gota: number }> = ({ w, h, gota
   const NOW = useNow(), p = clamp((NOW - gota) / 0.8), s = clamp((NOW - gota) / 0.35);
   return (
     <div style={{ width: w, height: h, position: "relative" }}>
-      <div style={{ position: "absolute", left: -w * 0.12, right: -w * 0.18, bottom: -h * 0.07, height: h * 0.2, borderRadius: "50%",
-        background: "radial-gradient(ellipse at 45% 50%, rgba(20,10,4,0.55), rgba(20,10,4,0) 70%)" }} />
+      <div style={{ position: "absolute", left: -w * 0.18, right: -w * 0.26, bottom: -h * 0.09, height: h * 0.24, borderRadius: "50%",
+        background: "radial-gradient(ellipse at 45% 45%, rgba(14,7,3,0.82), rgba(14,7,3,0.35) 45%, rgba(14,7,3,0) 72%)" }} />
       <div style={{ position: "absolute", left: w * 0.1, right: w * 0.1, top: h * 0.26, bottom: 0, borderRadius: `${w * 0.16}px ${w * 0.16}px ${w * 0.32}px ${w * 0.32}px`,
         background: "linear-gradient(90deg, #160e09, #5a3d28 30%, #3a2717 62%, #110a06)", boxShadow: `0 ${h * 0.04}px ${h * 0.06}px rgba(0,0,0,.5)` }} />
       <div style={{ position: "absolute", left: w * 0.12, right: w * 0.12, top: h * 0.14, height: h * 0.26, borderRadius: "50%", background: "#4b3422", border: `${w * 0.035}px solid #6b4c33` }} />

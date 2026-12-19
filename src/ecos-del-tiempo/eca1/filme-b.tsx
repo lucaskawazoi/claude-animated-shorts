@@ -186,7 +186,7 @@ const K2a = kc(C2, 61.6, Wp(C2, 830, 640, 9.8), 1.9, "io");
 const K2z = kc(C2, 66.95, Wp(C2, 1040, 600, 9.8), 1.45, "l");
 const T3 = 67.55; // o taller
 const C3: Cena = { n: "taller", Hs: 1400 };
-const TLA3: Fg = { src: "tlacuilo", px: 560, py: 772, d: 8.3, hp: 250 };
+const TLA3: Fg = { src: "tlacuilo-2", px: 560, py: 772, d: 8.3, hp: 250 }; // códice DEITADO na esteira (em pé, «flutuava»: crítico de movimento, 19/12)
 const POCA2 = { px: 760, py: 838, d: 5.7, hp: 150 };
 const L2 = (): Layer[] => [
   FONTE,
@@ -246,7 +246,8 @@ const CMC4: Fg = { src: "corte-mechon", px: 1290, py: 808, d: 11.5, hp: 410, fli
     layers: [
       FONTE,
       ...cen(C3, true),
-      fig(C3, TLA3, { life: 0, shadow: false, mv: soma(vida(T3, 1), (t) => ({ rot: 2.2 * Math.sin((t - T3) * 8) * (t < 69.4 ? 1 : 0.3), dx: 6 * kp(C3) * Math.sin((t - T3) * 2.2) })) }),
+      // pintar em dois tempos (pincel no papel / pincel erguido olhando); sem giro nem deslize: a esteira e o códice estão no chão
+      fig(C3, TLA3, { life: 0, shadow: false, swap: [[68.9, "tlacuilo-3.png"], [70.2, "tlacuilo-2.png"], [71.4, "tlacuilo-3.png"], [72.6, "tlacuilo-2.png"]], mv: vida(T3, 1) }),
       htmlS((w, h) => <Papel w={w} h={h} s="codex-mendoza-64r" a={69.3} />, 960, 545, 5.6, 600, 860, cam3(KP),
         { from: 69.3, to: 73.3, mv: (t) => ({ dy: 260 * (1 - outC(lin(t, 69.3, 69.75))), dx: -900 * Math.pow(lin(t, 72.9, 73.3), 2), rot: -1.5 + 0.5 * Math.sin(t * 1.3) }) }),
       fig(C3, BOY3, { life: 0.35, from: 72.55, swap: [[75.78, "rapaz-manta.png"], [78.74, "rapaz-jaguar.png"]], mv: boyX }),
@@ -286,7 +287,8 @@ const CMC4: Fg = { src: "corte-mechon", px: 1290, py: 808, d: 11.5, hp: 410, fli
       fig(C4, NIN4, { life: 0, swap: [[88.4, "nino-10-2.png"], [91.7, "nino-10.png"], [97.4, "nino-10-2.png"], [101.6, "nino-10.png"]], mv: vida(T4, 2) }),
       fig(C4, TOC4, { life: 0, swap: [[84.5, "tochtli-18-3.png"], [86.9, "tochtli-18.png"], [95.2, "tochtli-18-2.png"], [97.4, "tochtli-18.png"],
         [99.2, "tochtli-18-3.png"], [101.6, "tochtli-18.png"], [102.7, "tochtli-18-2.png"], [104.6, "tochtli-18.png"]], mv: soma(vida(T4, 3), (t) => ({ s: sT(t), rot: t > 93.9 && t < 98.2 ? -2.5 * lin(t, 93.9, 94.4) : 0 })) }),
-      fig(C4, CMC4, { life: 0, swap: [[93.15, "corte-mechon-2.png"]], mv: soma(vida(T4, 4), (t) => ({ rot: -2.5 * Math.exp(-Math.pow((t - 92.9) / 0.12, 2)) })) }),
+      // o veterano ergue a lâmina → corta → ergue a mecha como troféu
+      fig(C4, CMC4, { life: 0, swap: [[90.9, "corte-mechon-0.png"], [92.7, "corte-mechon.png"], [93.15, "corte-mechon-2.png"]], mv: soma(vida(T4, 4), (t) => ({ rot: -2.5 * Math.exp(-Math.pow((t - 92.9) / 0.12, 2)) })) }),
       num("0", CINZA, 104.86, 470, 290, 250, cam3(K0), 9.0),
     ] });
 }
