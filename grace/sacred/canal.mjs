@@ -135,8 +135,28 @@ try {
         console.log('depois:', JSON.stringify(await videos(), null, 1));
       }
     }
+    if (modo === 'texto-nome') {   // 19/12: diagnóstico sem foto (aba de fundo não pinta): preenche só o nome, publica, lê o que o Studio diz
+      const [nome] = resto;
+      const f = await ctx.newPage();
+      await f.goto(`https://studio.youtube.com/channel/${CANAL}/editing/profile`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await dorme(f, 12000);
+      const corpo = async () => (await f.locator('body').innerText()).replace(/\n+/g, ' | ');
+      const antes = await corpo();
+      const inp = f.locator('input:visible, textarea:visible');
+      console.log('campo do nome antes:', await inp.nth(1).inputValue().catch(() => '?'), '| desligado?', await inp.nth(1).isDisabled().catch(() => '?'));
+      await inp.nth(1).click(); await f.keyboard.press('Control+A'); await f.keyboard.insertText(nome); await dorme(f, 3000);
+      console.log('campo do nome depois de digitar:', await inp.nth(1).inputValue().catch(() => '?'));
+      const meio = await corpo();
+      console.log('NOVO ao digitar:', meio.split(' | ').filter((x) => !antes.includes(x)).join(' || ').slice(0, 800));
+      await f.locator('ytcp-button#publish-button:visible, #publish-button:visible').first().click({ timeout: 15000 }); await dorme(f, 7000);
+      const depois = await corpo();
+      console.log('NOVO após Publish:', depois.split(' | ').filter((x) => !meio.includes(x)).join(' || ').slice(0, 1200));
+      console.log('avisos/toast:', await f.evaluate(() => [...document.querySelectorAll('tp-yt-paper-toast, ytcp-toast, yt-notification-action-renderer, [role=alert], [role=alertdialog], ytcp-dialog, tp-yt-paper-dialog')].map((e) => (e.innerText || '').replace(/\s+/g, ' ').slice(0, 200)).filter(Boolean)));
+      await f.close({ runBeforeUnload: false }).catch(() => {});
+    }
     if (modo === 'inspecionar' || modo === 'video-nao-listar') {
       for (const vid of resto) {
+        // 18/12: uma aba por vídeo, fechada sem «Sair do site?» (o reload/goto com mudança pendente abria a janelinha na tela do Lucas)
+        const p = await ctx.newPage();
         await p.goto(`https://studio.youtube.com/video/${vid}/edit`, { waitUntil: 'domcontentloaded', timeout: 60000 });
         await dorme(p, 12000);
         const vis = p.locator('ytcp-video-metadata-visibility, #visibility-container, ytcp-video-visibility-select').first();
@@ -153,9 +173,12 @@ try {
         await p.locator('ytcp-button:visible', { hasText: /^\s*Done\s*$/ }).first().click({ timeout: 15000 });
         await dorme(p, 2000);
         await p.locator('ytcp-button#save:visible').first().click({ timeout: 15000 });
-        await dorme(p, 6000);
-        await p.goto(p.url(), { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {}); await dorme(p, 10000);
-        console.log(vid, 'depois:', (await p.locator('ytcp-video-metadata-visibility, #visibility-container, ytcp-video-visibility-select').first().innerText().catch(() => '?')).replace(/\s+/g, ' ').slice(0, 120));
+        await dorme(p, 8000);
+        await p.close({ runBeforeUnload: false }).catch(() => {});
+        const q = await ctx.newPage();
+        await q.goto(`https://studio.youtube.com/video/${vid}/edit`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {}); await dorme(q, 10000);
+        console.log(vid, 'depois:', (await q.locator('ytcp-video-metadata-visibility, #visibility-container, ytcp-video-visibility-select').first().innerText().catch(() => '?')).replace(/\s+/g, ' ').slice(0, 120));
+        await q.close({ runBeforeUnload: false }).catch(() => {});
       }
     }
     if (modo === 'avatar' || modo === 'faixa') {   // studio.sh canal.mjs avatar|faixa <imagem NO NOTEBOOK> [--ensaio] — a API não troca o avatar
@@ -212,6 +235,14 @@ try {
       const escreve = async (sel, txt) => { await p.locator(sel).click(); await p.keyboard.press('Control+A'); await p.keyboard.insertText(txt); await dorme(p, 600); };
       await escreve('#title-textarea #textbox', titulo);
       await escreve('#description-textarea #textbox', desc);
+      if (process.env.CAPA) {   // 18/12: capa personalizada (arquivo NO NOTEBOOK, mesmo caminho); canal sem verificação não tem o campo
+        const { root: r2 } = await cdp.send('DOM.getDocument', { depth: 1 });
+        const { nodeId: nc } = await cdp.send('DOM.querySelector', { nodeId: r2.nodeId, selector: 'input#file-loader' });
+        if (nc) { await cdp.send('DOM.setFileInputFiles', { files: [process.env.CAPA], nodeId: nc }); await dorme(p, 8000); console.log('capa entregue'); }
+        else console.log('sem campo de capa (canal sem verificação por telefone?)');
+        console.log('avisos da capa:', ((await p.locator('body').innerText()).match(/.{0,80}(thumbnail|verify|verif).{0,80}/ig) || []).slice(0, 3).join(' || '));
+      }
+      console.log('avisos de duração:', ((await p.locator('body').innerText()).match(/.{0,80}(15 minutes|longer than|verify your).{0,80}/ig) || []).slice(0, 3).join(' || ') || '(nenhum)');
       await p.locator('[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]').click();
       await p.locator('#toggle-button').click(); await dorme(p, 2000);
       await p.locator('[name=VIDEO_HAS_ALTERED_CONTENT_YES]').click(); await dorme(p, 800);
@@ -220,14 +251,14 @@ try {
       if (marcas.nk !== 'true' || marcas.ia !== 'true' || marcas.t.trim() !== titulo) throw new Error('detalhes não pegaram');
       for (let i = 0; i < 3; i++) { await p.locator('#next-button').click(); await dorme(p, 3000); }
       await p.locator('#second-container-expand-button').waitFor({ timeout: 30000 });
-      for (let i = 0; i < 200 && !(await p.evaluate(() => document.body.innerText.includes('Checks complete'))); i++) await dorme(p, 3000);
+      for (let i = 0; i < 600 && !(await p.evaluate(() => document.body.innerText.includes('Checks complete'))); i++) await dorme(p, 3000);   // vídeo longo: até 30 min
       console.log('verificações:', (await p.evaluate(() => document.body.innerText.match(/Checks complete[^\n]*/)?.[0])) || 'sem «Checks complete»');
       if (hora === 'agora') {
         await p.locator('tp-yt-paper-radio-button[name=PUBLIC]').click(); await dorme(p, 1000);
         const rot = (await p.locator('#done-button').innerText()).trim();
         if (!/^publish$/i.test(rot)) throw new Error(`o botão final diz «${rot}»`);
         if (ensaio) { console.log('ENSAIO: parei antes de Publish (rascunho fica no Studio)'); }
-        else { await p.locator('#done-button').click(); await p.waitForFunction(() => /Video published/.test(document.body.innerText), null, { timeout: 90000 }); console.log('PUBLICADO'); }
+        else { await p.locator('#done-button').click(); await p.waitForFunction(() => /Video published/.test(document.body.innerText), null, { timeout: 1800000 }); console.log('PUBLICADO'); }
       } else {
         const [HH, MM] = hora.split(':').map(Number);
         const h12 = `${((HH + 11) % 12) + 1}:${String(MM).padStart(2, '0')}`, ampm = HH >= 12 ? 'PM' : 'AM';
