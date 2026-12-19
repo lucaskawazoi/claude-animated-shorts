@@ -76,8 +76,8 @@ const Clarao: React.FC<{ w: number; h: number; t0: number }> = ({ w, h, t0 }) =>
   return <div style={{ width: w, height: h, background: "#fff", opacity: 0.55 * (1 - clamp((NOW - t0) / 0.18)) }} />;
 };
 // recorte cortado pela linha d'água: mostra a fração de cima; o corpo some na água (máscara) e um anel de onda o cerca
-const Agua: React.FC<{ w: number; h: number; src: string; frac: number; flip?: boolean; k: number }> = ({ w, h, src, frac, flip, k: kk }) => {
-  const NOW = useNow(), ih = h / frac, m = `linear-gradient(to bottom, #000 0, #000 ${(frac - 0.035) * 100}%, transparent ${frac * 100}%)`;
+const Agua: React.FC<{ w: number; h: number; src: string; frac: number; flip?: boolean; k: number; troca?: [number, string][] }> = ({ w, h, src: src0, frac, flip, k: kk, troca }) => {
+  const NOW = useNow(), src = (troca ?? []).reduce((s, [at, nm]) => (NOW >= at ? nm : s), src0), ih = h / frac, m = `linear-gradient(to bottom, #000 0, #000 ${(frac - 0.035) * 100}%, transparent ${frac * 100}%)`;
   const onda = (NOW * 0.55 + kk * 0.37) % 1;
   return (
     <div style={{ width: w, height: h, position: "relative" }}>
@@ -90,7 +90,7 @@ const Agua: React.FC<{ w: number; h: number; src: string; frac: number; flip?: b
     </div>
   );
 };
-type Ag = { src: string; x: number; d: number; hw: number; f: number; flip?: boolean };
+type Ag = { src: string; x: number; d: number; hw: number; f: number; flip?: boolean; troca?: [number, string][] };
 const yAg = (d: number) => Wp(768, 640, d)[1]; // linha d'água (y 0,625 da pintura) na profundidade d
 // põe o ponto (fx, fy) da imagem em P, com a linha d'água no lugar: calcula x e a fração visível
 const ag = (src: string, d: number, hw: number, fx: number, fy: number, P: V2, flip = false): Ag => {
@@ -103,7 +103,7 @@ const ptA = (a: Ag, fx: number, fy: number): V2 => {
 };
 const aguaL = (a: Ag, kk: number, extra: Partial<Layer> = {}): Layer => {
   const w = a.hw * asp(a.src), hv = a.hw * a.f;
-  return H((W, Hh) => <Agua w={W} h={Hh} src={a.src} frac={a.f} flip={a.flip} k={kk} />, a.x, yAg(a.d) - hv / 2, a.d, w, hv, { sharp: false, ...extra });
+  return H((W, Hh) => <Agua w={W} h={Hh} src={a.src} frac={a.f} flip={a.flip} k={kk} troca={a.troca} />, a.x, yAg(a.d) - hv / 2, a.d, w, hv, { sharp: false, ...extra });
 };
 // os braços do jovem saindo do peito dele e as duas mãos fechadas no antebraço de Cortés (pele nua, punhos escuros como os do
 // elenco); desenhado em coordenadas de mundo: segs = [ombro, cotovelo, punho]
@@ -228,7 +228,16 @@ const S: Shot[] = [];
 // =====================================================================================================================
 const CORT: Ag = { src: "cortes-agua", x: 0, d: 10.7, hw: 300, f: 0.78 };
 const AGARRE = ptA(CORT, 0.165, 0.6);                                   // onde as mãos do jovem fecham no antebraço
-const TOCH = ag("tochtli-sujeta", 10.62, 330, 0.885, 0.51, AGARRE); // coordenador: pose do gerador no lugar dos braços por código
+// coordenador (Lucas, Ilha ECA1 10h37: «melhorar os movimentos… quando está segurando algo ou se mexendo»): duas poses alternadas
+const alterna = (t0: number, t1: number, per: number, a: string, b: string): [number, string][] => {
+  const out: [number, string][] = [];
+  for (let t = t0, i = 0; t < t1; t += per, i++) out.push([+t.toFixed(3), i % 2 ? a : b]);
+  out.push([t1, a]);
+  return out;
+};
+const PUXOES: [number, string][] = [[3.42, "tochtli-sujeta-2"], [3.95, "tochtli-sujeta"], [5.1, "tochtli-sujeta-2"], [5.6, "tochtli-sujeta"],
+  [7.6, "tochtli-sujeta-2"], [8.1, "tochtli-sujeta"], [9.6, "tochtli-sujeta-2"], [10.15, "tochtli-sujeta"], [11.6, "tochtli-sujeta-2"], [12.2, "tochtli-sujeta"]];
+const TOCH: Ag = { ...ag("tochtli-sujeta", 10.62, 330, 0.895, 0.51, AGARRE), troca: PUXOES }; // coordenador: pose do gerador no lugar dos braços por código
 const MAOS_J: V2[] = [ptA(CORT, 0.075, 0.6), ptA(CORT, 0.165, 0.585)];
 const cotovelo = (a: V2, b: V2): V2 => { const m = mid(a, b); return [m[0] - 4, m[1] + 16]; };
 const OMBROS: V2[] = [ptA(TOCH, 0.31, 0.3), ptA(TOCH, 0.66, 0.31)];
@@ -237,7 +246,7 @@ const C1 = ag("capitan-1", 10.85, 520, 0.03, 0.33, ptA(CORT, 0.86, 0.57));   // 
 const C3 = ag("capitan-3", 11.5, 500, 0.03, 0.36, ptA(CORT, 0.7, 0.47));     // ombro
 const C2 = ag("capitan-2", 11.7, 520, 0.97, 0.33, ptA(CORT, 0.3, 0.47));     // o outro ombro, por trás do jovem
 const CS = ag("capitan-sujeta", 12.4, 540, 0.5, 0.55, [470, 150], true);
-const CH = ptA(CORT, 0.514, 0.374), TH = ptA(TOCH, 0.45, 0.325);       // rostos
+const CH = ptA(CORT, 0.514, 0.374), TH = ptA(TOCH, 0.476, 0.325);       // rostos
 const ROSTOS = mid(CH, TH);
 const GOTA: V2 = [ROSTOS[0] + 6, ROSTOS[1] + 34], GD = 10.5, GPX = 12;
 const TUG = [2.64, 3.42];                                                 // puxões em «agarrado», «brazo»
@@ -353,7 +362,7 @@ const T_BOR = q(726); // 24,2 · «borrachos»
       k(23.85, FF, 6.0, "io", -16, 14),
       k(T_BOR, FF, 6.1, "l", -20, 14),
     ],
-    layers: sala({ vie: fig(VIE, { life: 0.5 }), gota: T1 + 0.02 }),
+    layers: sala({ vie: fig(VIE, { life: 0.5, swap: [[18.4, "viejo-encoge.png"], [20.6, "viejo-habla.png"], [22.5, "viejo-inclina.png"]] }), gota: T1 + 0.02 }),
   });
 }
 
@@ -397,7 +406,7 @@ const T_JAG = 39.94;
       k(T_JAG, PAPW, 5.6, "io", -20, -34),
     ],
     layers: sala({
-      vie: fig(VIE, { life: 0.5, swap: [[38.4, "viejo-rie.png"]] }),
+      vie: fig(VIE, { life: 0.5, swap: [[27.1, "viejo-senala.png"], [29.3, "viejo-habla.png"], [32.9, "viejo-inclina.png"], [35.8, "viejo-habla.png"], [38.4, "viejo-rie.png"]] }),
       fraTroca: [[37.25, "sahagun-rie.png"]],
       papel: { a: 34.3, troca: [[0, "glifo-tochtli"]] },
     }),

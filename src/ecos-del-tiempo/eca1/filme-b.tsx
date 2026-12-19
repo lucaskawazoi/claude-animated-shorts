@@ -172,6 +172,13 @@ const GOL2: Fg = { src: "guerrero-golpe", px: 600, py: 806, d: 9.8, hp: 420 };
 const ENE2: Fg = { src: "cativo", px: 800, py: 806, d: 9.8, hp: 400, flip: true };
 const CAI2: Fg = { src: "cativo-caido", px: 800, py: 812, d: 9.8, hp: 140, flip: true };
 const BOR2: Fg = { src: "borracho", px: 0, py: 808, d: 9.8, hp: 410 };
+// coordenador (Lucas, Ilha ECA1 10h37: «melhorar os movimentos… quando está segurando algo ou se mexendo»): duas poses alternadas
+const alterna = (t0: number, t1: number, per: number, a: string, b: string): [number, string][] => {
+  const out: [number, string][] = [];
+  for (let t = t0, i = 0; t < t1; t += per, i++) out.push([+t.toFixed(3), i % 2 ? a : b]);
+  out.push([t1, a]);
+  return out;
+};
 const LLE2: Fg = { src: "guerrero-lleva", px: 0, py: 806, d: 9.8, hp: 430 };
 const LLE2fim = 1250;
 // a câmera no fim do B2 (de onde parte o mergulho na poça do B2b) e onde os números ficam
@@ -194,7 +201,7 @@ const L2 = (): Layer[] => [
     const x = t < 63.9 ? 60 + 280 * outC(lin(t, 62.0, 63.0)) : 340 - 340 * lin(t, 63.9, 65.5);
     return { dx: (x + 14 * Math.sin(t * 4.1)) * kp(C2), rot: 7 * Math.sin(t * 3.3) + 3 * Math.sin(t * 7.7), dy: -Math.abs(Math.sin(t * 5)) * 5 * kp(C2) };
   } }),
-  fig(C2, LLE2, { life: 0, from: 64.0, mv: (t) => ({ ...passo(C2, t, 64.1, 65.9, 1660, LLE2fim, 7), ...(t >= 65.9 ? { rot: 0.8 * Math.sin(t * 2.6) } : {}) }) }),
+  fig(C2, LLE2, { life: 0, from: 64.0, swap: alterna(64.1, 65.9, 0.3, "guerrero-lleva.png", "guerrero-lleva-2.png"), mv: (t) => ({ ...passo(C2, t, 64.1, 65.9, 1660, LLE2fim, 7), ...(t >= 65.9 ? { rot: 0.8 * Math.sin(t * 2.6) } : {}) }) }),
   num("1", OURO, 66.5, 1590, 225, 200, cam3(K2z), 6.5, { mv: (t) => ({ o: 1 - lin(t, 66.95, 67.12) }) }),
   portalP(C2, POCA2.px, POCA2.py, POCA2.d, POCA2.hp, (w, h) => <Portal w={w} h={h} c={C3} figs={[TLA3]} t0={66.7} t1={T3 - U} rx={44} ry={26}
     borda="radial-gradient(ellipse, rgba(40,28,16,0) 55%, rgba(48,34,20,.85) 70%, rgba(48,34,20,0) 100%)" />, { from: 66.7 }),
@@ -276,7 +283,7 @@ const CMC4: Fg = { src: "corte-mechon", px: 1290, py: 808, d: 11.5, hp: 410, fli
       ...cen(C4, true),
       fig(C4, NIN4, { life: 0, mv: vida(T4, 2) }),
       fig(C4, TOC4, { life: 0, mv: soma(vida(T4, 3), (t) => ({ s: sT(t), rot: t > 93.9 && t < 98.2 ? -2.5 * lin(t, 93.9, 94.4) : 0 })) }),
-      fig(C4, CMC4, { life: 0, mv: soma(vida(T4, 4), (t) => ({ rot: -2.5 * Math.exp(-Math.pow((t - 92.9) / 0.12, 2)) })) }),
+      fig(C4, CMC4, { life: 0, swap: [[93.15, "corte-mechon-2.png"]], mv: soma(vida(T4, 4), (t) => ({ rot: -2.5 * Math.exp(-Math.pow((t - 92.9) / 0.12, 2)) })) }),
       num("0", CINZA, 104.86, 470, 290, 250, cam3(K0), 9.0),
     ] });
 }
@@ -321,11 +328,11 @@ const CAP8: Fg = { src: "capitan-1", px: 300, py: 806, d: 9.8, hp: 440 };
       ...merg(117.0, T8 - U, cam3(K6z), Wp(C6, AGUA6.px, AGUA6.py, AGUA6.d), AGUA6.d, AGUA6.hp, C8.Hs)],
     layers: [
       ...cen(C6),
-      fig(C6, CAR6, { life: 0, to: 111.4, mv: (t) => {
+      fig(C6, CAR6, { life: 0, to: 111.4, swap: alterna(107.45, 111.4, 0.32, "tochtli-carga.png", "tochtli-carga-2.png"), mv: (t) => {
         const m = passo(C6, t, 107.3, 111.4, carX6(107.3), carX6(111.4), 6);
         return { ...m, rot: (m.rot ?? 0) - 7 * Math.exp(-Math.pow((t - 108.95) / 0.1, 2)) + 4 * Math.exp(-Math.pow((t - 109.2) / 0.1, 2)) };
       } }),
-      fig(C6, at(KID6, 0), { life: 0, from: 110.8, mv: (t) => ({ dx: kidX(t) * kp(C6), dy: -Math.abs(Math.sin(t * 9)) * (t > 114.1 && t < 115.1 ? 10 : 3) * kp(C6),
+      fig(C6, at(KID6, 0), { life: 0, from: 110.8, swap: alterna(112.0, 116.3, 0.45, "ninos-jalan.png", "ninos-jalan-2.png"), mv: (t) => ({ dx: kidX(t) * kp(C6), dy: -Math.abs(Math.sin(t * 9)) * (t > 114.1 && t < 115.1 ? 10 : 3) * kp(C6),
         rot: 1.5 * Math.sin(t * 4.3) }) }),
       portalP(C6, AGUA6.px, AGUA6.py, AGUA6.d, AGUA6.hp, (w, h) => <Portal w={w} h={h} c={C8} figs={[CAP8, CUX8]} t0={116.45} t1={T8 - U} rx={42} ry={24}
         borda="radial-gradient(ellipse, rgba(30,60,70,0) 55%, rgba(30,60,70,.7) 72%, rgba(30,60,70,0) 100%)" />, { from: 116.45 }),
@@ -350,7 +357,7 @@ const CAR8: Fg = { src: "tochtli-carga", px: 0, py: 808, d: 9.8, hp: 410 };
       ...cen(C8, true),
       fig(C8, at(CUX8, 0), { life: 0, mv: (t) => passo(C8, t, T8, 123.0, 520, 1500, 7) }),
       fig(C8, at(CAP8, 0), { life: 0, mv: (t) => passo(C8, t, T8, 123.0, 300, 1280, 7) }),
-      fig(C8, CAR8, { life: 0, from: 118.2, swap: [[123.9, "tochtli-vuelve.png"]], mv: (t) => ({ ...passo(C8, t, 118.2, 123.9, 0, 0, 6), dx: carX8(t) * kp(C8),
+      fig(C8, CAR8, { life: 0, from: 118.2, swap: [...alterna(118.2, 123.9, 0.34, "tochtli-carga.png", "tochtli-carga-2.png"), ...alterna(123.9, 126.2, 0.36, "tochtli-vuelve.png", "tochtli-vuelve-2.png")], mv: (t) => ({ ...passo(C8, t, 118.2, 123.9, 0, 0, 6), dx: carX8(t) * kp(C8),
         ...(t >= 123.9 ? passo(C8, t, 123.9, FIM, carX8(123.9), carX8(FIM), 4) : {}) }) }),
     ] });
 }
