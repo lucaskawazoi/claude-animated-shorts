@@ -15,11 +15,13 @@ const chromiumOptions = { gl: process.env.GL || "swangle" };
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public"), enableCaching: false });
 process.on("exit", () => { fs.rmSync(serveUrl, { recursive: true, force: true }); fs.rmSync(T, { recursive: true, force: true }); });
 const list = (a) => (a === "-" ? [] : a.split(",").map(Number));
-for (const [id, frames, ext, scale] of [["BonecosPose", list(poseArg), "png", Number(scaleArg)], ["BonecosCena", list(cenaArg), "jpeg", 1]]) {
+// RUB=1: pose = quadros da BorrachaPose (0 = V5, 1–3 = opções A–C) → <pasta>/rub-<N>.png
+const POSE = process.env.RUB ? "BorrachaPose" : "BonecosPose";
+for (const [id, frames, ext, scale] of [[POSE, list(poseArg), "png", Number(scaleArg)], ["BonecosCena", list(cenaArg), "jpeg", 1]]) {
   if (!frames.length) continue;
   const composition = await selectComposition({ serveUrl, id, browserExecutable, chromiumOptions });
   for (const f of frames) {
-    const t0 = Date.now(), name = `${id === "BonecosPose" ? "pose" : "cena"}-v${f + 1}.${ext === "png" ? "png" : "jpg"}`;
+    const t0 = Date.now(), name = id === "BorrachaPose" ? `rub-${f}.png` : `${id === "BonecosPose" ? "pose" : "cena"}-v${f + 1}.${ext === "png" ? "png" : "jpg"}`;
     await renderStill({ composition, serveUrl, frame: f, output: path.join(out, name), imageFormat: ext, ...(ext === "jpeg" ? { jpegQuality: 93 } : {}), scale, browserExecutable, chromiumOptions,
       timeoutInMilliseconds: 400000, onBrowserLog: (l) => { if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300)); } });
     console.log(name, ((Date.now() - t0) / 1000).toFixed(1) + "s");
