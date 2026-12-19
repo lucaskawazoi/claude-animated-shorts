@@ -119,12 +119,12 @@ const Interroga: React.FC<{ w: number; h: number; t0: number }> = ({ w, h, t0 })
     textShadow: "0 0 20px rgba(255,190,60,.85)" }}>?</div>;
 };
 // carimbo em duas linhas (o Stamp do kit é de uma linha só)
-const Sello: React.FC<{ w: number; h: number; txt: string; from: number; rot?: number }> = ({ w, h, txt, from, rot = -7 }) => {
+const Sello: React.FC<{ w: number; h: number; txt: string; from: number; rot?: number; fundo?: string }> = ({ w, h, txt, from, rot = -7, fundo = "rgba(255,250,240,.86)" }) => {
   const NOW = useNow(), k = 1 + 1.3 * (1 - outC((NOW - from) / 0.12)), fs = h * 0.34;
   return (
     <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ fontFamily: "Baloo", fontSize: fs, lineHeight: 1.02, color: "#c81e1e", border: `${fs * 0.1}px solid #c81e1e`, borderRadius: fs * 0.16,
-        padding: `${fs * 0.1}px ${fs * 0.28}px 0`, background: "rgba(255,250,240,.86)", textAlign: "center", whiteSpace: "pre",
+        padding: `${fs * 0.1}px ${fs * 0.28}px 0`, background: fundo, textAlign: "center", whiteSpace: "pre",
         transform: `rotate(${rot}deg) scale(${k})`, opacity: clamp((NOW - from) / 0.04), letterSpacing: fs * 0.03, boxShadow: "0 10px 30px rgba(0,0,0,.45)" }}>{txt}</div>
     </div>
   );
@@ -464,7 +464,10 @@ const cubLayers: Layer[] = [FONT, ...fatias(CUB),
   Hc(CUB, (w, h) => <Peso w={w} h={h} t0={119.75} forte={CARGA} />, [730, 560], 10.95, 120, 200, { from: 119.75, to: 121.9 }),
   Hc(CUB, (w, h) => <Volta w={w} h={h} t0={121.25} t1={122.3} />, [600, 420], 21.0, 300, 300, { from: 121.25, to: 123.9 }),
   Hc(CUB, (w, h) => <Xis w={w} h={h} t0={VUELTA} />, [600, 410], 20.95, 220, 220, { from: VUELTA, to: 123.9 }),
-  Hc(CUB, (w, h) => <Stamp txt="CONTRABANDO" from={CONTRA} rot={-7} w={w} h={h} />, [730, 530], 10.9, 260, 64, { from: CONTRA, to: 125.4, mv: aparece(CONTRA, 0.01, 125.22, 0.15) }),
+  // conserto 2: o carimbo do kit (multiply, letra de 35) sumia contra as caixas. Agora o selo opaco (fundo claro, sem
+  // transparência), letra de 44 na pintura (≈ 710 px de largura na tela), no alto das pilhas e acima do chapéu de Velasco,
+  // por ≈ 0,8 s (124,77 → sai em 125,48–125,60, antes das três caixas que saltam a partir de 125,64)
+  Hc(CUB, (w, h) => <Sello txt="CONTRABANDO" from={CONTRA} rot={-7} w={w} h={h} fundo="#fffaf0" />, [600, 455], 10.9, 360, 130, { from: CONTRA, to: 125.62, mv: aparece(CONTRA, 0.01, 125.48, 0.12) }),
   ...CAJAS.map((p, i) => L(CUB, p, { from: TS_CAJA[i] - 0.06, mv: salta(TS_CAJA[i]) })),
   W_L.layer];
 // Conserto 1: Velasco agarrado (o mesmo recorte do capítulo A) no chão do corredor, ao pé das pilhas (fatia 11,09), de

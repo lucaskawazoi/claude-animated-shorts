@@ -429,8 +429,12 @@ const sCUB = { a: T_CUB, b: T_B, fade: 0, hits: [LADO], flash: [], linhas: false
     L(CUB, VAG, { to: EL, mv: (t: number): Mv => ({ rot: 1.4 * tremor(t) * Math.sin(t * 5.3) - 4 * bump(t, LADO + 0.1, 0.15), dx: -dP(CUB, 14) * bump(t, LADO + 0.1, 0.2) }) }),
     L(CUB, LAV, { mv: (t: number): Mv => { const u = outC(lin(t, SOLTO + 0.06, SOLTO + 0.5)); return { dx: -dP(CUB, 260) * u, rot: -14 * u, o: 1 - lin(t, SOLTO + 0.3, SOLTO + 0.5) }; } }),
     L(CUB, CAJ, { mv: (t: number): Mv => ({ rot: 1.2 * tremor(t) * Math.sin(t * 4.7) - 3 * bump(t, LADO + 0.12, 0.15) }) }),
-    Hc(CUB, (w, h) => <Faixa w={w} h={h} t={"LUIS ALEJANDRO VELASCO\n20 AÑOS"} from={30.73} cor="#fff" fs={0.22} lado={0.1} />, [600, 705], 8.35, 330, 90,
-      { from: 30.73, mv: aparece(30.73, 0.01, 34.3, 0.2) }),
+    // conserto 2: a faixa colada no peito do Velasco (era ≈ 150 px acima da cabeça, solta, e nascia translúcida no q922):
+    // centro no lenço (y 958, entre o queixo ≈ 882 e as mãos ≈ 1048), opaca já no 1º quadro, e balança junto com ele
+    // (mesmo giro do VAG em volta do pé, 640/1240). Fica acima da legenda (71%) em todo o trecho.
+    Hc(CUB, (w, h) => <Faixa w={w} h={h} t={"LUIS ALEJANDRO VELASCO\n20 AÑOS"} from={30.72} cor="#fff" fs={0.22} lado={0.1} />, [615, 958], 8.35, 330, 90,
+      { from: 30.72, mv: mvs(aparece(30.72, 0.001, 34.3, 0.2), (t: number): Mv => { const r = 1.4 * tremor(t) * Math.sin(t * 5.3);
+        return { rot: r, dx: dP(CUB, 282 * Math.sin((r * Math.PI) / 180)) }; }) }),
     Hc(CUB, (w, h) => <Onda w={w} h={h} />, [330, 1150], 8.0, 320, 300, { from: LADO - 0.05, mv: (t: number): Mv => ({ dy: dP(CUB, 300) * (1 - outC(lin(t, LADO - 0.05, LADO + 0.4))) }) }),
     num(CUB, [450, 760], 8.3, 130, [OCHO], ["8"], CINZA, { mv: aparece(OCHO, 0.01, 39.0, 0.12) }),
     L(CUB, { src: "velasco-cae", px: 640, py: 1010, ph: 300, d: 8.38 }, { from: EL, to: AGUA + 0.03, mv: (t: number): Mv => { const u = lin(t, EL, AGUA);
@@ -456,7 +460,8 @@ export const ROTULOS_A: Rotulo[] = [
   { a: 5.2, b: 6.5, txt: "QUÉ PASÓ DE VERDAD" },
   { a: 8.3, b: 9.95, txt: "SEGÚN EL REPORTERO" },
   { a: 10.36, b: 11.75, txt: "LA PRUEBA" },
-  { a: 12.24, b: 13.9, txt: "FOTOS DE MARINEROS", cor: "ouro" },
+  // conserto 2: sai no fim de «marineros» (13,15), antes de a foto de cima subir até ela (cobria as cabeças em 13,2–13,9)
+  { a: 12.24, b: 13.12, txt: "FOTOS DE MARINEROS", cor: "ouro" },
   { a: 20.83, b: 22.4, txt: "8 MESES" },
   // conserto 1: «LLENA DE CAJAS» só depois que o convés encheu o quadro (T_CUB = 24,867); as duas seguintes andam junto
   { a: 24.9, b: 25.8, txt: "LLENA DE CAJAS" },

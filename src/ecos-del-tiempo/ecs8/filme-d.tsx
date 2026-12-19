@@ -118,9 +118,13 @@ const PIL_W = 105, PIL_H = 240, BOCA: V2 = [650, 720]; // a boca da rotativa, de
 const DUPLICARON = 131.33;
 const repiMv = (t: number): Mv => ({ dx: -dP(IMP, 380) * (1 - outC(lin(t, ENTRA_I, PARA_I))),
   dy: (anda(ENTRA_I, PARA_I, 0, 8)(t).dy ?? 0) - dP(IMP, 14 * bump(t, DUPLICARON + 0.08, 0.12)) });
-const cresce = (k: number, t: number) => 0.42 * outC(lin(t, 128.45 + 0.1 * k, 130.3)) + 0.58 * outC(lin(t, 130.4 + 0.12 * k, 131.25 + 0.08 * k));
+// conserto 2: cada pilha só existe a partir da 1ª folha que pousa nela (folha i = k, 128,3 + 0,17k + 0,62 s de voo). Antes,
+// a folha de cima (o traço branco) aparecia em 128,4 com altura zero: três traços soltos na faixa da legenda até 128,6.
+const POUSA = (k: number) => 128.92 + 0.17 * k;
+const cresce = (k: number, t: number) => 0.42 * outC(lin(t, POUSA(k), 130.3)) + 0.58 * outC(lin(t, 130.4 + 0.12 * k, 131.25 + 0.08 * k));
 const Pilha: React.FC<{ w: number; h: number; k: number }> = ({ w, h, k }) => {
   const NOW = useNow(), g = cresce(k, NOW), hh = h * g;
+  if (NOW < POUSA(k)) return <div style={{ width: w, height: h }} />;
   return (
     <div style={{ width: w, height: h, position: "relative" }}>
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: hh, background: linhas(h * 0.024, "#8f8774", "#efe8d6"),

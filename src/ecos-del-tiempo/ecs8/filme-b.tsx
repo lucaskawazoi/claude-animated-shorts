@@ -19,7 +19,7 @@
 //          (pílula «10 DÍAS» ouro) e param às 6 em «nunca se atrasó» com brilho dourado → mergulho no mostrador → a praia
 //   PLA    a praia ao amanhecer (73,767–80,100): balsa encalhada e Velasco deitado; pílula «9 DE MARZO»; uma onda empurra a
 //          balsa em «llegó»; o camponês com o burro chega pela direita; balão «¿QUÉ PAÍS ES ESTE?»; «COLOMBIA» dourado preso à
-//          tela, impacto com flash; mergulho no céu do amanhecer → `cen-salon` vazio enche em T_C − 1/30 (costura B → C)
+//          tela, impacto com flash; mergulho no céu do amanhecer → `cen-salon` vazio enche em T_C − 2/30 (costura B → C; conserto 2)
 // Impactos: «cuatro» (43,09, só o número, sem flash), «cinco» (61,46, sem flash), «Colombia» (79,20, com flash).
 import "./medidas";
 import React from "react";
@@ -264,7 +264,8 @@ const VR: Pc = { src: "velasco-rema", px: 474, py: 1120, ph: 338, d: 7.2, base: 
 const F1: Ag = { p: { src: "marinero-agua", px: 320, py: 772, ph: 85, d: 7.9, flip: true } };
 const F2: Ag = { p: { src: "marinero-agua", px: 420, py: 702, ph: 66, d: 7.95 } };
 const F3: Ag = { p: { src: "marinero-agua", px: 520, py: 795, ph: 100, d: 7.75, flip: true } };
-const NEAR: Ag = { p: { src: "marinero-agua", px: 745, py: 1075, ph: 250, d: 7.15 } };
+// Conserto 2: menor (ph 250 → 180: ≈ 16–17% da altura no plano conjunto, era ≈ 23%), a mão erguida no mesmo lugar (x ≈ 665)
+const NEAR: Ag = { p: { src: "marinero-agua", px: 723, py: 1075, ph: 180, d: 7.15 } };
 // o de litera afunda em duas fases: a cabeça some com a câmera longe (49,0–50,3); só o antebraço e a mão ficam e descem devagar
 // diante da câmera em «se hundió» (51,15–52,6). Sem rosto em quadro enquanto afunda.
 const baixaNear = (t: number) => Math.max(1 - outC(lin(t, 42.7, 43.05)), 0.62 * io(lin(t, 49.0, 50.3)) + 0.43 * io(lin(t, 51.15, 52.6)));
@@ -304,11 +305,12 @@ const CAM_MAR: Key[] = [KV(T_B, [0, 0, 0]),
   KV(42.62, ver(MAR, [470, 995], 7.2, 1.56), 0, "l"),            // «Desde ahí»: já sentado nela
   KV(43.05, ver(MAR, [585, 870], 7.6, 1.1), 0, "io"),            // os quatro, «4» em «cuatro»
   KV(45.2, ver(MAR, [578, 862], 7.6, 1.15), 0, "l"),
-  // conserto 1: nada de close no rosto em pânico; plano conjunto dele (≈ 23% da altura) com a balsa de Velasco e o balão
+  // conserto 1: nada de close no rosto em pânico; plano conjunto dele com a balsa de Velasco e o balão (conserto 2: ≈ 16–17%)
   KV(45.95, ver(MAR, [630, 950], 7.17, 1.12), 0, "io"),          // o de litera, braço erguido, ao lado da balsa
   KV(48.5, ver(MAR, [628, 952], 7.17, 1.17), 0, "l"),            // balão «¡REMA PARA ACÁ, GORDO!»
-  KV(49.1, ver(MAR, [498, 990], 7.2, 1.55), 0, "io"),            // «No pudo»: rema contra o vento
-  KV(50.6, ver(MAR, [496, 985], 7.2, 1.6), 0, "l"),
+  // conserto 2: mais aberto e à direita, o companheiro inteiro no quadro enquanto afunda (antes o braço cortava na borda)
+  KV(49.1, ver(MAR, [580, 990], 7.2, 1.4), 0, "io"),             // «No pudo»: rema contra o vento
+  KV(50.6, ver(MAR, [560, 985], 7.2, 1.5), 0, "l"),
   KV(51.2, ver(MAR, [530, 1020], 7.15, 1.7), 0, "io"),          // o remo e a mão; a mão desce devagar
   KV(52.95, ver(MAR, [540, 1020], 7.15, 1.78), 0, "l"),
   KV(53.8, zoomP(MAR, [590, 495], 1.6), 0, "io"),              // «el barco siguió»: o horizonte
@@ -335,7 +337,7 @@ const sMAR: Shot = { a: T_B, b: T_NO1, fade: 0, hits: [CUATRO], flash: [], linha
     agua(MAR, NEAR, { from: 42.7, to: 52.75, baixa: baixaNear, mv: (t) => { const m = agita(4)(t), k = t < 49.0 ? 1 : 0.3;
       return { dy: (m.dy ?? 0) * k, rot: (m.rot ?? 0) * k + 3 * Math.sin(t * 9) * (t > 47.3 && t < 48.6 ? 1 : 0) }; } }),
     num(MAR, [430, 560], 7.5, 130, [CUATRO], ["4"], CINZA, { mv: aparece(CUATRO, 0.01, 45.0, 0.2) }),
-    Hc(MAR, (w, h) => <Balao w={w} h={h} t0={REMA} t1={48.62} txt={["¡REMA PARA ACÁ,", "GORDO!"]} tx={0.45} />, [776, 765], 7.1, 250, 150, { from: REMA, to: 48.85 }), // ≈ 49 px de letra no plano conjunto
+    Hc(MAR, (w, h) => <Balao w={w} h={h} t0={REMA} t1={48.62} txt={["¡REMA PARA ACÁ,", "GORDO!"]} tx={0.45} />, [745, 805], 7.1, 250, 150, { from: REMA, to: 48.85 }), // ≈ 49 px de letra; conserto 2: logo acima dele
     Hc(MAR, (w, h) => <Ondita w={w} h={h} t0={52.45} />, [672, 1075], 7.14, 120, 34, { from: 52.45, to: 54.2 }),
     Hc(MAR, (w, h) => <Medida w={w} h={h} t0={MENOS} txt="< 2 M" cor={CINZA} abaixo />, [629, 1100], 7.12, 78, 64, { from: MENOS, mv: aparece(MENOS, 0.01, 53.3, 0.3) }),
     pic(MAR, { src: "obj-destructor", px: 585, py: 463, ph: 40, d: 11.9, base: true }, undefined, { from: 53.2, to: 55.2,
@@ -369,21 +371,22 @@ const aleta = (th0: number, th1: number, d: number, t0: number, t1: number) => {
 // a onda que cruza a lente (mergulho na onda → a noite): faixa de água que sobe e passa; presa à tela nos dois planos.
 // Conserto 1: mais curta e mais rápida (0,5 s): cobre a tela inteira só em 66,73–66,80 (os quadros 2002–2004, em volta do corte
 // 66,767); a borda de trás também é crista (ondulada, com espuma), nunca uma reta, e a água se desfaz em 66,80–66,95 (a noite
-// aparece por trás enquanto ela sobe)
-const O0 = 66.518, O1 = 67.018, HO = 2550;
+// aparece por trás enquanto ela sobe). Conserto 2: a água é mais curta (HO 2550 → 2260) e some mais cedo (66,78–66,88): tela
+// cheia só em 2002–2003 (0,07 s), e o azul vazio que ficava em 66,75–66,95 perde ≈ 2,5 quadros (a noite aparece já em 2004)
+const O0 = 66.518, O1 = 67.018, HO = 2260;
 const crista = (alto: number, baixo: number, fase: number) =>
   Array.from({ length: 13 }, (_, i) => `Q ${i * 90 + 45} ${(i + fase) % 2 ? baixo : alto} ${i * 90 + 90} 0`).join(" ");
 const Onda: React.FC = () => {
   const NOW = useNow(), u = lin(NOW, O0, O1);
   if (u <= 0 || u >= 1) return null;
-  const top = 1945 - 4505 * u, fim = top - 10 + HO, cauda = crista(-50, 36, 1), op = 1 - io(lin(NOW, 66.8, 66.95));
+  const top = 1945 - 4505 * u, fim = top - 10 + HO, cauda = crista(-50, 36, 1), op = 1 - io(lin(NOW, 66.78, 66.88));
   return (
     <div style={{ width: 1080, height: 1920, position: "relative", overflow: "hidden", opacity: op }}>
       <svg width={1160} height={80} style={{ position: "absolute", left: -40, top: top - 50 }} viewBox="0 -40 1160 80">
         <path d={`M 0 0 ${crista(-30, 20, 0)} L 1160 40 L 0 40 Z`} fill="#f2ead3" />
       </svg>
       <div style={{ position: "absolute", left: -40, top: top - 10, width: 1160, height: HO,
-        background: "linear-gradient(#f2ead3 0, #d9e7e6 50px, #2f7b8a 160px, #14495f 800px, #0d2e4a 1500px, #121a44 2550px)" }} />
+        background: "linear-gradient(#f2ead3 0, #d9e7e6 50px, #2f7b8a 160px, #14495f 800px, #0d2e4a 1500px, #121a44 2260px)" }} />
       <svg width={1160} height={140} style={{ position: "absolute", left: -40, top: fim - 60 }} viewBox="0 -60 1160 140">
         <path d={`M 0 -60 L 0 0 ${cauda} L 1170 -60 Z`} fill="#121a44" />
         <path d={`M 0 0 ${cauda}`} fill="none" stroke="rgba(214,230,244,.5)" strokeWidth={9} strokeLinecap="round" />
@@ -487,7 +490,9 @@ const Colombia: React.FC = () => {
     </div>
   );
 };
-const W_SAL = iris(PLA, [300, 470], 9.5, 340, 79.5, T_C - U, SAL);
+// conserto 2: a íris e o mergulho acabam 1 quadro antes (2401, era 2402): nenhum quadro de janela com borda antes da costura;
+// 2402 repete o enquadramento cheio, igual ao 1º quadro do C (que não mudou)
+const W_SAL = iris(PLA, [300, 470], 9.5, 340, 79.5, T_C - 2 * U, SAL);
 const KC: Cam = ver(PLA, [500, 830], 9, 1.42);
 const CAM_PLA: Key[] = [KV(T_PLA, [0, 0, 0]),
   KV(74.9, ver(PLA, [360, 930], 10, 1.25), 0, "io"),             // a balsa encalhada, «9 DE MARZO»
@@ -497,7 +502,7 @@ const CAM_PLA: Key[] = [KV(T_PLA, [0, 0, 0]),
   KV(78.9, ver(PLA, [492, 965], 9, 1.62), 0, "l"),
   KV(79.25, ver(PLA, [540, 880], 9, 1.38), 0, "o"),              // «Colombia»
   KV(79.42, ver(PLA, [525, 862], 9, 1.4), 0, "l"),
-  ...mergulho(79.5, T_C - U, KC, W_SAL)];
+  ...mergulho(79.5, T_C - 2 * U, KC, W_SAL)];
 const sPLA: Shot = { a: T_PLA, b: T_C, fade: 0, hits: [COL], flash: [COL], linhas: false, focus: 9.2, desf: desf(T_PLA),
   layers: [FONT, ...fatias(PLA),
     L(PLA, BALSA_P, { mv: (t) => ({ dx: dP(PLA, 16 * outC(lin(t, LLEGO - 0.08, LLEGO + 0.45))), dy: -dP(PLA, 5 * bump(t, LLEGO + 0.15, 0.15)), rot: -2 * bump(t, LLEGO + 0.1, 0.2),
