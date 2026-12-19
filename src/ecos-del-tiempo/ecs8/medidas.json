@@ -1,0 +1,293 @@
+{
+ "arquivo/caldas-1948": {
+  "h": 420,
+  "head": null,
+  "w": 891
+ },
+ "campesino-burro": {
+  "h": 1253,
+  "head": [
+   0.274,
+   0.102
+  ],
+  "w": 914
+ },
+ "director-corre": {
+  "h": 1336,
+  "head": [
+   0.536,
+   0.109
+  ],
+  "w": 682
+ },
+ "fotografos": {
+  "h": 1220,
+  "head": [
+   0.333,
+   0.162
+  ],
+  "w": 877
+ },
+ "general-medalla": {
+  "h": 1404,
+  "head": [
+   0.479,
+   0.152
+  ],
+  "w": 480
+ },
+ "general-microfono": {
+  "h": 1422,
+  "head": [
+   0.506,
+   0.151
+  ],
+  "w": 574
+ },
+ "marinero-agua": {
+  "h": 971,
+  "head": [
+   0.57,
+   0.58
+  ],
+  "w": 801
+ },
+ "marinero-camara": {
+  "h": 1396,
+  "head": [
+   0.513,
+   0.168
+  ],
+  "w": 465
+ },
+ "marineros-grupo": {
+  "h": 1220,
+  "head": [
+   0.487,
+   0.17
+  ],
+  "w": 958
+ },
+ "obj-aleta": {
+  "h": 515,
+  "head": null,
+  "w": 977
+ },
+ "obj-balsa": {
+  "h": 867,
+  "head": null,
+  "w": 956
+ },
+ "obj-caja": {
+  "h": 827,
+  "head": null,
+  "w": 813
+ },
+ "obj-caja-lavadora": {
+  "h": 843,
+  "head": null,
+  "w": 735
+ },
+ "obj-caja-nevera": {
+  "h": 1269,
+  "head": null,
+  "w": 780
+ },
+ "obj-caja-tv": {
+  "h": 761,
+  "head": null,
+  "w": 819
+ },
+ "obj-celular": {
+  "h": 1164,
+  "head": null,
+  "w": 570
+ },
+ "obj-destructor": {
+  "h": 431,
+  "head": null,
+  "w": 1465
+ },
+ "obj-gorra": {
+  "h": 553,
+  "head": null,
+  "w": 856
+ },
+ "obj-medalla": {
+  "h": 885,
+  "head": null,
+  "w": 436
+ },
+ "obj-reloj": {
+  "h": 961,
+  "head": null,
+  "w": 479
+ },
+ "obj-sobre": {
+  "h": 896,
+  "head": null,
+  "w": 706
+ },
+ "obj-tarjetas": {
+  "h": 763,
+  "head": null,
+  "w": 828
+ },
+ "obj-zapato": {
+  "h": 441,
+  "head": null,
+  "w": 971
+ },
+ "reina-beso": {
+  "h": 1410,
+  "head": [
+   0.259,
+   0.226
+  ],
+  "w": 638
+ },
+ "reportero-escribe": {
+  "h": 1227,
+  "head": [
+   0.606,
+   0.192
+  ],
+  "w": 826
+ },
+ "reportero-fotos": {
+  "h": 1371,
+  "head": [
+   0.503,
+   0.162
+  ],
+  "w": 449
+ },
+ "reportero-libro": {
+  "h": 1381,
+  "head": [
+   0.475,
+   0.155
+  ],
+  "w": 475
+ },
+ "reportero-pregunta": {
+  "h": 1296,
+  "head": [
+   0.541,
+   0.191
+  ],
+  "w": 759
+ },
+ "velasco-agarrado": {
+  "h": 1336,
+  "head": [
+   0.425,
+   0.2
+  ],
+  "w": 871
+ },
+ "velasco-cae": {
+  "h": 1160,
+  "head": [
+   0.296,
+   0.328
+  ],
+  "w": 954
+ },
+ "velasco-cuenta": {
+  "h": 1364,
+  "head": [
+   0.422,
+   0.194
+  ],
+  "w": 758
+ },
+ "velasco-entra": {
+  "h": 1301,
+  "head": [
+   0.414,
+   0.141
+  ],
+  "w": 438
+ },
+ "velasco-gorra": {
+  "h": 1377,
+  "head": [
+   0.498,
+   0.158
+  ],
+  "w": 419
+ },
+ "velasco-medalla": {
+  "h": 1381,
+  "head": [
+   0.522,
+   0.16
+  ],
+  "w": 405
+ },
+ "velasco-nada": {
+  "h": 472,
+  "head": [
+   0.618,
+   0.394
+  ],
+  "w": 992
+ },
+ "velasco-playa": {
+  "h": 720,
+  "head": [
+   0.216,
+   0.255
+  ],
+  "w": 984
+ },
+ "velasco-rechaza": {
+  "h": 1442,
+  "head": [
+   0.534,
+   0.17
+  ],
+  "w": 551
+ },
+ "velasco-rema": {
+  "h": 1320,
+  "head": [
+   0.454,
+   0.132
+  ],
+  "w": 952
+ },
+ "velasco-remo-alto": {
+  "h": 1469,
+  "head": [
+   0.555,
+   0.293
+  ],
+  "w": 949
+ },
+ "velasco-sentado": {
+  "h": 1066,
+  "head": [
+   0.5,
+   0.195
+  ],
+  "w": 953
+ },
+ "velasco-tarjetas": {
+  "h": 1246,
+  "head": [
+   0.476,
+   0.203
+  ],
+  "w": 774
+ },
+ "velasco-zapato": {
+  "h": 1215,
+  "head": [
+   0.493,
+   0.218
+  ],
+  "w": 798
+ }
+}
