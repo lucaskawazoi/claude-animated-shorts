@@ -10,6 +10,8 @@ import { AbsoluteFill, Composition, continueRender, delayRender, registerRoot, s
 import { Caption, FPS, setFrame } from "../../ponzi/motor";
 import { FilmeAbertura, QUADROS_ABERTURA } from "./abertura";
 import W from "./palavras.json";
+import WF from "./palavras-filme.json";
+import { Filme, QUADROS_FILME } from "./filme";
 
 setFrame(1920, 1080, "edt/ecr3l/");
 type Word = { text: string; start: number; end: number };
@@ -29,9 +31,17 @@ const Abertura: React.FC = () => (
     <Caption W={W as Word[]} top={() => 860} />
   </AbsoluteFill>
 );
+const FilmeInteiro: React.FC = () => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <Filme />
+    <Caption W={WF as Word[]} top={() => 860} />
+  </AbsoluteFill>
+);
 registerRoot(() => (
   <>
     {/* capítulos 0 «la esquela» e 1 «el hombre que nadie quiso» (114,2 s = 3426 quadros): Kling + fotos com vida + provas reais */}
     <Composition id="EdtEcr3lAbertura" component={Abertura} durationInFrames={QUADROS_ABERTURA} fps={FPS} width={1920} height={1080} />
+    {/* o filme inteiro (caps. 0–10 + tela final): cada capítulo em cap<N>.tsx */}
+    <Composition id="EdtEcr3lFilme" component={FilmeInteiro} durationInFrames={QUADROS_FILME} fps={FPS} width={1920} height={1080} />
   </>
 ));

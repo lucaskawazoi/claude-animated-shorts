@@ -214,7 +214,7 @@ const Datilo: React.FC<{ t: number; a: number; b: number; txt: string; st: React
   const n = Math.round(txt.length * lin(t, a, b));
   return <div style={{ ...st, whiteSpace: "nowrap" }}>{txt.slice(0, n)}<span style={{ opacity: 0 }}>{txt.slice(n)}</span></div>;
 };
-const Ficha: React.FC<{ t: number }> = ({ t }) => {
+export const Ficha: React.FC<{ t: number }> = ({ t }) => {
   const u = sst((t - 23.24) / 0.4), e = outC((t - 23.2) / 0.3), push = 1 + 0.035 * lin(t, 23.24, 27.8);
   const fx = FOTO_PROVA.x + (FOTO_FICHA.x - FOTO_PROVA.x) * u, fy = FOTO_PROVA.y + (FOTO_FICHA.y - FOTO_PROVA.y) * u;
   const TX: React.CSSProperties = { fontFamily: COURIER, fontWeight: 700, color: "#241a12" };
