@@ -33,6 +33,8 @@ SECOES = [
       planos=[("Neste vídeo", 'cheia', dict(img=I + 'recepcao.png')),
               ("onde o escritório", 'faixa', dict(img=I + 'recepcao.png', texto='ONDE O CLIENTE SE PERDE')),
               ("E o que fazem", 'faixa', dict(img=I + 'escritorio_eua.png', texto='O QUE FAZEM OS QUE NÃO PERDEM'))]),
+ # Voz dela: o speech-to-speech manteve o sotaque de Portugal que o Kling deu à fala (Lucas, Ilha 19/12 15h32); a voz brasileira
+ # da narração foi encaixada palavra por palavra nos tempos da boca dela e atrasada 140 ms (correlação 0,43 com a fala original).
  # A 2ª fala dela (h2) saiu estropiada no Kling («gristórios»): virou narração na mesma voz, dentro do teto de R$ 30.
  # Crítico de fora (19/12): «isso tem número» ligava o estudo a «fechou com outro»; «pronto para contratar» e «ninguém mediu» diziam mais que o dado.
 ]
