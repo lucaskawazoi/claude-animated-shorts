@@ -21,5 +21,11 @@ export const FOTOS: Foto[] = [
 export const SHOTS = inserirFotos([...SHOTS_A, ...SHOTS_B], FOTOS);
 
 // filme inteiro: os capítulos C–H e as fotos antigas deles (a sessão acrescenta em FOTOS_FILME os tempos que os montadores pedirem)
-export const FOTOS_FILME: Foto[] = [];
+export const FOTOS_FILME: Foto[] = [
+  { src: "foto-manta-flores.jpg", a: 478.7, b: 481.15, rot: -1.1, foco: [0.45, 0.45] },   // E · «florecitas por dentro de la manta»
+  { src: "foto-cicatriz.jpg", a: 489.2, b: 491.6, rot: 1.2, foco: [0.58, 0.45] },         // E · «aquí, mire la cicatriz»
+  { src: "foto-temazcal.jpg", a: 710.4, b: 712.9, rot: -0.9, foco: [0.5, 0.5] },        // F · «hasta el temazcal, el baño de vapor»
+  { src: "foto-viejo-manta.jpg", a: 995.9, b: 997.95, rot: -1.0, foco: [0.53, 0.55] },  // H · «¿Ve las florecitas?»
+  { src: "foto-reflejo.jpg", a: 1002.4, b: 1004.5, rot: 1.2, foco: [0.73, 0.59] },      // H · «cuando me asomo al agua del canal»
+];
 export const SHOTS_FILME = inserirFotos([...SHOTS_A, ...SHOTS_B, ...SHOTS_C, ...SHOTS_D, ...SHOTS_E, ...SHOTS_F, ...SHOTS_G, ...SHOTS_H], [...FOTOS, ...FOTOS_FILME]);

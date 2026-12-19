@@ -1,0 +1,474 @@
+{
+ "alvarado-salta": {
+  "h": 1004,
+  "head": [
+   0.816,
+   0.18
+  ],
+  "w": 892
+ },
+ "alvarado-salta-2": {
+  "h": 1004,
+  "head": [
+   0.75,
+   0.17
+  ],
+  "w": 892
+ },
+ "arquivo/bernal-1632": {
+  "h": 1805,
+  "head": null,
+  "w": 1280
+ },
+ "arquivo/codice-florentino-viruela": {
+  "h": 452,
+  "head": null,
+  "w": 622
+ },
+ "bano-enfermo": {
+  "h": 863,
+  "head": [
+   0.695,
+   0.353
+  ],
+  "w": 1059
+ },
+ "bano-enfermo-2": {
+  "h": 863,
+  "head": [
+   0.695,
+   0.353
+  ],
+  "w": 1059
+ },
+ "bergantin": {
+  "h": 885,
+  "head": null,
+  "w": 1163
+ },
+ "bergantin-2": {
+  "h": 885,
+  "head": null,
+  "w": 1163
+ },
+ "bernal-joven": {
+  "h": 1485,
+  "head": [
+   0.589,
+   0.285
+  ],
+  "w": 501
+ },
+ "bernal-joven-2": {
+  "h": 1485,
+  "head": [
+   0.603,
+   0.284
+  ],
+  "w": 501
+ },
+ "canoa-agarra": {
+  "h": 864,
+  "head": [
+   0.456,
+   0.225
+  ],
+  "w": 1334
+ },
+ "canoa-agarra-2": {
+  "h": 864,
+  "head": [
+   0.46,
+   0.21
+  ],
+  "w": 1334
+ },
+ "canoa-suelta": {
+  "h": 864,
+  "head": [
+   0.445,
+   0.252
+  ],
+  "w": 1334
+ },
+ "canoa-suelta-2": {
+  "h": 864,
+  "head": [
+   0.456,
+   0.226
+  ],
+  "w": 1334
+ },
+ "cortes-caballo": {
+  "h": 976,
+  "head": [
+   0.481,
+   0.117
+  ],
+  "w": 1076
+ },
+ "cortes-caballo-2": {
+  "h": 976,
+  "head": [
+   0.481,
+   0.117
+  ],
+  "w": 1076
+ },
+ "cuauhtemoc": {
+  "h": 1303,
+  "head": [
+   0.497,
+   0.213
+  ],
+  "w": 671
+ },
+ "cuauhtemoc-2": {
+  "h": 1303,
+  "head": [
+   0.535,
+   0.196
+  ],
+  "w": 671
+ },
+ "cuauhtemoc-3": {
+  "h": 1303,
+  "head": [
+   0.497,
+   0.272
+  ],
+  "w": 671
+ },
+ "danzantes": {
+  "h": 928,
+  "head": [
+   0.5,
+   0.2
+  ],
+  "w": 1216
+ },
+ "danzantes-2": {
+  "h": 928,
+  "head": [
+   0.5,
+   0.2
+  ],
+  "w": 1216
+ },
+ "enfermos-esteras": {
+  "h": 847,
+  "head": [
+   0.358,
+   0.344
+  ],
+  "w": 1363
+ },
+ "enfermos-esteras-2": {
+  "h": 847,
+  "head": [
+   0.208,
+   0.155
+  ],
+  "w": 1363
+ },
+ "foto-temazcal": {
+  "h": 1024,
+  "head": null,
+  "w": 1536
+ },
+ "foto-temazcal-limpa": {
+  "h": 1024,
+  "head": null,
+  "w": 1536
+ },
+ "hombre-guajolote": {
+  "h": 1343,
+  "head": [
+   0.457,
+   0.144
+  ],
+  "w": 640
+ },
+ "hombre-guajolote-2": {
+  "h": 1343,
+  "head": [
+   0.457,
+   0.144
+  ],
+  "w": 640
+ },
+ "mayordomo-caballo": {
+  "h": 843,
+  "head": [
+   0.854,
+   0.282
+  ],
+  "w": 1344
+ },
+ "mayordomo-caballo-2": {
+  "h": 843,
+  "head": [
+   0.854,
+   0.282
+  ],
+  "w": 1344
+ },
+ "mujer-tortillas": {
+  "h": 1298,
+  "head": [
+   0.558,
+   0.139
+  ],
+  "w": 582
+ },
+ "mujer-tortillas-2": {
+  "h": 1298,
+  "head": [
+   0.56,
+   0.137
+  ],
+  "w": 582
+ },
+ "obj-cantaro-caido": {
+  "h": 508,
+  "head": null,
+  "w": 596
+ },
+ "obj-tambor-caido": {
+  "h": 611,
+  "head": null,
+  "w": 1279
+ },
+ "perro-alano": {
+  "h": 828,
+  "head": [
+   0.86,
+   0.25
+  ],
+  "w": 1307
+ },
+ "perro-alano-2": {
+  "h": 828,
+  "head": [
+   0.88,
+   0.27
+  ],
+  "w": 1307
+ },
+ "soldado-cae-agua": {
+  "h": 1353,
+  "head": [
+   0.5,
+   0.17
+  ],
+  "w": 662
+ },
+ "soldado-cae-agua-2": {
+  "h": 1353,
+  "head": [
+   0.5,
+   0.12
+  ],
+  "w": 662
+ },
+ "soldado-muerde": {
+  "h": 1386,
+  "head": [
+   0.526,
+   0.179
+  ],
+  "w": 688
+ },
+ "soldado-muerde-2": {
+  "h": 1386,
+  "head": [
+   0.567,
+   0.176
+  ],
+  "w": 688
+ },
+ "soldado-muerde-3": {
+  "h": 1386,
+  "head": [
+   0.528,
+   0.18
+  ],
+  "w": 688
+ },
+ "tamborero": {
+  "h": 1436,
+  "head": [
+   0.512,
+   0.16
+  ],
+  "w": 545
+ },
+ "tamborero-2": {
+  "h": 1436,
+  "head": [
+   0.473,
+   0.162
+  ],
+  "w": 545
+ },
+ "tlax-1": {
+  "h": 1287,
+  "head": [
+   0.583,
+   0.163
+  ],
+  "w": 886
+ },
+ "tlax-2": {
+  "h": 1227,
+  "head": [
+   0.411,
+   0.219
+  ],
+  "w": 903
+ },
+ "tochtli-bana-xochitl": {
+  "h": 970,
+  "head": [
+   0.621,
+   0.178
+  ],
+  "w": 1308
+ },
+ "tochtli-bana-xochitl-2": {
+  "h": 970,
+  "head": [
+   0.59,
+   0.254
+  ],
+  "w": 1308
+ },
+ "tochtli-canoa": {
+  "h": 817,
+  "head": [
+   0.434,
+   0.161
+  ],
+  "w": 1465
+ },
+ "tochtli-canoa-2": {
+  "h": 817,
+  "head": [
+   0.354,
+   0.423
+  ],
+  "w": 1465
+ },
+ "tochtli-carga-xochitl": {
+  "h": 902,
+  "head": [
+   0.52,
+   0.149
+  ],
+  "w": 547
+ },
+ "tochtli-carga-xochitl-2": {
+  "h": 902,
+  "head": [
+   0.55,
+   0.14
+  ],
+  "w": 547
+ },
+ "tochtli-lago": {
+  "h": 1344,
+  "head": [
+   0.599,
+   0.14
+  ],
+  "w": 342
+ },
+ "tochtli-lago-2": {
+  "h": 1344,
+  "head": [
+   0.575,
+   0.119
+  ],
+  "w": 342
+ },
+ "tochtli-pide": {
+  "h": 1372,
+  "head": [
+   0.605,
+   0.146
+  ],
+  "w": 583
+ },
+ "tochtli-pide-2": {
+  "h": 1372,
+  "head": [
+   0.595,
+   0.147
+  ],
+  "w": 583
+ },
+ "vela-madrugada": {
+  "h": 697,
+  "head": [
+   0.699,
+   0.202
+  ],
+  "w": 1474
+ },
+ "vela-madrugada-2": {
+  "h": 697,
+  "head": [
+   0.7,
+   0.27
+  ],
+  "w": 1474
+ },
+ "xochitl-bana": {
+  "h": 902,
+  "head": [
+   0.348,
+   0.181
+  ],
+  "w": 812
+ },
+ "xochitl-bana-2": {
+  "h": 902,
+  "head": [
+   0.428,
+   0.248
+  ],
+  "w": 812
+ },
+ "xochitl-cantaro": {
+  "h": 1411,
+  "head": [
+   0.606,
+   0.142
+  ],
+  "w": 622
+ },
+ "xochitl-cantaro-2": {
+  "h": 1411,
+  "head": [
+   0.506,
+   0.141
+  ],
+  "w": 622
+ },
+ "xochitl-flores": {
+  "h": 1396,
+  "head": [
+   0.335,
+   0.145
+  ],
+  "w": 684
+ },
+ "xochitl-flores-2": {
+  "h": 1396,
+  "head": [
+   0.329,
+   0.139
+  ],
+  "w": 684
+ }
+}
