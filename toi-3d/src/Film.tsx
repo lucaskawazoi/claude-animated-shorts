@@ -12,10 +12,11 @@ import { HERO_PAPER, pageCorner } from "./sets";
 type V3 = [number, number, number];
 export const FPS = 25;
 export const DURATION = 515; // 20,6 s = duração do áudio da nossa abertura
-// Inícios dos planos (s), iguais aos de cortes.json (S07b2 e S12b são os cortes extras dentro de S07b e S12).
+// Inícios dos planos (s): os cortes REAIS da montagem da 1ª versão (recriacao-abertura/montagem.json, "de"), ≈ 0,1 s depois
+// dos t0 de cortes.json; com eles cada frase da narração cai no mesmo plano. S07b2 e S12b são cortes extras dentro de S07b e S12.
 export const SHOTS: [string, number][] = [
-  ["S01", 0], ["S02", 0.95], ["S03", 2.4], ["S04", 3.78], ["S05", 5.18], ["S06", 6.38], ["S07a", 7.72], ["S07b", 9.72],
-  ["S07b2", 11.1], ["S08", 12.58], ["S09", 14.08], ["S10", 15.52], ["S11", 17.05], ["S12", 18.36], ["S12b", 19.15],
+  ["S01", 0], ["S02", 1.04], ["S03", 2.48], ["S04", 3.88], ["S05", 5.28], ["S06", 6.48], ["S07a", 7.8], ["S07b", 9.84],
+  ["S07b2", 11.2], ["S08", 12.68], ["S09", 14.16], ["S10", 15.6], ["S11", 17.16], ["S12", 18.48], ["S12b", 19.24],
 ];
 
 const cl = (x: number) => Math.min(1, Math.max(0, x));
@@ -94,7 +95,7 @@ export function shotAt(time: number): Beat {
       const b = base(id, "sala", "class", time), w = Math.pow(1 - cl(t / 0.32), 2);
       b.cam = add(mix([-4.75, 1.55, 3.95], [-3.85, 1.5, 3.9], eio(x)), drift(t, 0.02, 2));
       b.look = add(mix([0.6, 0.85, -4.8], [1.4, 0.88, -5.0], x), [-7 * w, 0.2 * w, 0]); b.fov = 50;
-      b.focus = 5.2; b.range = 4; b.bokeh = 6; b.fg = add([-3.95, 1.02, 3.2], [0.3 * x, 0, 0]);
+      b.focus = 5.2; b.range = 4; b.bokeh = 6; b.fg = add([-3.55, 0.92, 3.35], [0.3 * x, 0, 0]);
       b.blur = { dir: [0.09 * w, 0] }; b.ca = 0.012 * w;
       b.hero = { bags: true, lids: 0.35 }; b.teacher = { pos: [-3.9, 1.72, -3.9], k: 0.62, standing: true, pose: { look: 0.3 + 0.2 * Math.sin(t * 2), lids: 0.3, browL: -14, browR: -14, mouth: "frown", arms: "down" } };
       return b;

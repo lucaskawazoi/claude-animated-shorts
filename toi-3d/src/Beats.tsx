@@ -90,7 +90,7 @@ const ClassCast: React.FC<{ b: Beat }> = ({ b }) => {
     kids.push(<Char key={`s${n}`} look={lk} pose={pose} pos={pos} k={0.56} cam={b.cam} q={near ? 420 : 260} />);
     n++;
   }
-  if (b.fg) kids.push(<Char key="fg1" look={STUDENTS[1]} pos={b.fg} k={0.56} cam={b.cam} q={300} />); // cabeça perto da câmera, desfocada
+  if (b.fg) kids.push(<Char key="fg1" look={STUDENTS[0]} pos={b.fg} k={0.56} cam={b.cam} q={300} />); // cabeça perto da câmera, desfocada
   if (b.teacher) kids.push(<Char key="teacher" look={TEACHER} pose={b.teacher.pose} pos={b.teacher.pos} k={b.teacher.k} cam={b.cam} standing={b.teacher.standing}
     facing={b.id === "sala" ? 1 : -1} view="front" q={b.id === "professor" ? 1500 : b.id === "medio" ? 1100 : 420} />);
   return <>{kids}</>;

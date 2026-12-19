@@ -8,7 +8,7 @@ const { bundle } = await import("@remotion/bundler");
 const { renderMedia, selectComposition } = await import("@remotion/renderer");
 const [out, a, b] = process.argv.slice(2);
 const browserExecutable = process.env.CHROME || "/usr/bin/google-chrome";
-const chromiumOptions = { gl: process.env.GL || "swangle" };
+const chromiumOptions = { gl: process.env.GL || (process.env.RENDER_GPU === "1" ? "vulkan" : "swangle") }; // RENDER_GPU=1: placa do notebook (portão)
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public"), enableCaching: false });
 const composition = await selectComposition({ serveUrl, id: "ToiFilm", browserExecutable, chromiumOptions });
 const t0 = Date.now(); let last = 0;
