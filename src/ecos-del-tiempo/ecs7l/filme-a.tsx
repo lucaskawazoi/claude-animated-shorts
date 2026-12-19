@@ -22,10 +22,11 @@ import "../ecs7/medidas";
 import React from "react";
 import { Img, staticFile } from "remotion";
 import { FRAME } from "../vertical/motor";
-import type { Layer, Mv } from "../vertical/motor";
+import type { Key, Layer, Mv } from "../vertical/motor";
 import type { Shot } from "../ecs7/motor";
+import { camAt } from "../ecs7/motor";
 import type { Cartao } from "../ecs7/cartoes";
-import { F, BG, mergulhoJanela, outC, clamp, medidas } from "../vertical/kit";
+import { F, BG, DIM, mergulhoJanela, outC, clamp, medidas } from "../vertical/kit";
 import { cena, Wc, pxc, fatias, nitido, FONT, lin, Janela, Fundo, Fumaca, useNow } from "../vertical/camadas";
 import type { Cena, V2 } from "../vertical/camadas";
 import { L, Gente, Hc, KV, ver, dP, mvs, aparece, PecaImg, largura, brilho, voa } from "../ecs7/pecas";
@@ -307,17 +308,60 @@ const RECIBIA = 24.86, MANTA = 25.38, TRAJE = 28.04, INSIGNIA = 30.76, JAGUAR = 
 const TQ = [23.23, 27.12, 30.3, CUATRO]; // primer · dos · tres · cuatro: o número acende NA palavra
 const TFILA = [RECIBIA + 0.06, 27.12, 30.3, CUATRO]; // o 1º cativo da fila é o do gesto (sai da fumaça)
 const COLA: Pc[] = [0, 1, 2, 3].map((k) => ({ src: "cativo", px: 505 - 45 * k, py: 1250 - 35 * k, ph: 320 - 22 * k, d: 9.2 + 0.05 * k }));
-// recortes reais do fólio, um por degrau: cartão fixo no alto à esquerda (Cartoes do index), selo «CÓDICE REAL · 1541»;
+// recortes reais do fólio, um por degrau: cartão no alto à esquerda (CartaoCodice, abaixo), selo «CÓDICE REAL · 1541»;
 // o enquadramento deixa o rapaz e o contador na metade direita enquanto o cartão está na tela
-const SELO = "CÓDICE REAL · 1541";
+const SELO = "CÓDICE REAL\n1541"; // conserto do crítico (19/12): 64 px (era 48 num cartão do index), em duas linhas
 const CARTOES: Cartao[] = [
-  { src: "codice-64r-manta", a: MANTA, b: 27.42, w: 380, titulo: SELO, rot: -2.5, foco: [0.55, 0.6], lado: "e" },
-  { src: "codice-64r-dos", a: 27.12, b: 30.6, w: 380, titulo: SELO, rot: 2, foco: [0.49, 0.32], lado: "e" },
-  { src: "codice-64r-tres", a: 30.3, b: 32.86, w: 360, titulo: SELO, rot: -2, foco: [0.25, 0.38], lado: "e" },
-  { src: "codice-64r-jaguar", a: CUATRO, b: 34.62, w: 380, titulo: SELO, rot: 2.5, foco: [0.35, 0.6], lado: "e" },
+  { src: "codice-64r-manta", a: MANTA, b: 27.12, w: 400, titulo: SELO, rot: -2.5, foco: [0.55, 0.6], lado: "e" },
+  { src: "codice-64r-dos", a: 27.12, b: 30.3, w: 370, titulo: SELO, rot: 2, foco: [0.49, 0.32], lado: "e" },
+  { src: "codice-64r-tres", a: 30.3, b: CUATRO, w: 330, titulo: SELO, rot: -2, foco: [0.25, 0.38], lado: "e" },
+  { src: "codice-64r-jaguar", a: CUATRO, b: 34.3, w: 400, titulo: SELO, rot: 2.5, foco: [0.35, 0.6], lado: "e" },
 ];
+// Os recortes num cartão só, no alto à esquerda, preso à tela dentro do RAP (conserto do crítico, 19/12): o Cartoes do
+// index deslizava da borda esquerda («ICE REAL» cortado em 25,4) e sobrepunha um cartão ao seguinte por 0,3 s (selo
+// duplicado em 27,1 · 30,3 · 32,6). Aqui o cartão nasce no lugar (cresce a partir do alto, sem passar da borda), troca o
+// recorte NA palavra com um pulo de 0,22 s (dos e tres mais estreitos: o cartão não desce sobre o contador) e sai encolhendo no lugar antes do mergulho (34,33); nunca dois ao mesmo tempo.
+const Fita: React.FC<{ lado: number }> = ({ lado }) => <div style={{ position: "absolute", top: -14, [lado < 0 ? "left" : "right"]: -22, width: 96, height: 30,
+  background: "rgba(236,222,180,.78)", boxShadow: "0 1px 3px rgba(0,0,0,.25)", transform: `rotate(${lado * 28}deg)` }} />;
+const CartaoCodice: React.FC<{ w: number; h: number; cards: Cartao[] }> = ({ w, h, cards }) => {
+  const t = useNow(), a0 = cards[0].a, fim = cards[cards.length - 1].b;
+  let i = -1;
+  cards.forEach((c, k) => { if (t >= c.a) i = k; });
+  if (i < 0 || t >= fim) return null;
+  const c = cards[i], u = clamp((t - c.a) / (c.b - c.a));
+  const ent = clamp((t - a0) / 0.3), sai = clamp((t - (fim - 0.3)) / 0.3), pulo = i > 0 ? 0.05 * (1 - outC((t - c.a) / 0.22)) : 0;
+  const back = 1 + 2.6 * Math.pow(ent - 1, 3) + 1.6 * Math.pow(ent - 1, 2); // outBack
+  const rot = (i > 0 ? cards[i - 1].rot + (c.rot - cards[i - 1].rot) * outC((t - c.a) / 0.25) : c.rot) + 0.7 * Math.sin((t - a0) * 1.4);
+  const m = DIM[`arquivo/${c.src}`], hImg = m ? (c.w * m.h) / m.w : c.w * 1.4;
+  const [fx, fy] = c.foco ?? [0.5, 0.4];
+  return (
+    <div style={{ position: "relative", width: w, height: h }}>
+      <div style={{ position: "absolute", left: 64, top: 48, opacity: clamp((t - a0) / 0.12) * (1 - sai), transformOrigin: "50% 0%",
+        transform: `translateY(${12 * clamp((t - a0) / (fim - a0))}px) rotate(${rot}deg) scale(${(0.6 + 0.4 * back) * (1 - 0.12 * sai) * (1 + pulo)})` }}>
+        <div style={{ background: "#f3eee2", padding: "14px 14px 12px", boxShadow: "0 16px 34px rgba(0,0,0,.55)", position: "relative" }}>
+          <Fita lado={-1} /><Fita lado={1} />
+          <div style={{ width: c.w, height: hImg, overflow: "hidden", position: "relative", margin: "0 auto" }}>
+            <Img src={img(`arquivo/${c.src}.${c.ext ?? "jpg"}`)} maxRetries={10} style={{ width: c.w, height: hImg, display: "block", filter: "contrast(1.06) sepia(.12)",
+              transform: `scale(${1 + 0.12 * u})`, transformOrigin: `${fx * 100}% ${fy * 100}%` }} />
+          </div>
+          <div style={{ fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: 64, color: "#2a2018", marginTop: 6, letterSpacing: 1,
+            lineHeight: 1, whiteSpace: "pre", textAlign: "center" }}>{c.titulo}</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+// camada presa à tela (segue a câmera); d > z da câmera + 0,25 enquanto aparece (no RAP a câmera fica em z ≤ 1,8 até 34,33)
+const tela = (keys: Key[], d: number, html: React.ReactNode): Layer => ({ html, w: 1080, h: 1920, x: 0, y: 0, d, sharp: true,
+  mv: (t) => { const k = camAt(keys, t); return { dx: ((k[1] as number) * F) / d, dy: ((k[2] as number) * F) / d, s: (d - (k[3] as number)) / d }; } });
 const W4 = iris(PAP, [835, 385], 8.85, 45, 34.33, T_VAZ - U);
 const KJ: Cam = ver(PAP, [660, 760], 10, 1.32);
+const CAM_RAP: Key[] = [KV(T_RAP, [0, 0, 0]), KV(22.9, ver(PAP, [570, 820], 10, 1.18), 0, "io"), KV(23.6, ver(PAP, [575, 812], 10, 1.2), 0, "l"),
+    KV(24.55, ver(PAP, [575, 805], 10, 1.22), 0, "o"), KV(25.3, ver(PAP, [580, 800], 10, 1.12), 0, "io"),
+    KV(26.2, ver(PAP, [562, 800], 10, 1.1), 0, "io"), KV(27.0, ver(PAP, [570, 795], 10, 1.12), 0, "l"), KV(28.3, ver(PAP, [576, 775], 10, 1.2), 0, "o"),
+    KV(29.6, ver(PAP, [565, 805], 10, 1.1), 0, "io"), KV(30.5, ver(PAP, [560, 800], 10, 1.08), 0, "io"), KV(31.15, ver(PAP, [576, 772], 10, 1.2), 0, "o"),
+    KV(32.25, ver(PAP, [565, 805], 10, 1.1), 0, "io"), KV(32.8, ver(PAP, [560, 800], 10, 1.06), 0, "o"), KV(33.95, ver(PAP, [585, 775], 10, 1.2), 0, "io"),
+    ...mergulho(34.33, T_VAZ - U, ver(PAP, [590, 770], 10, 1.22), W4)];
 const sRAP: Shot = { a: T_RAP, b: T_VAZ, fade: 0, hits: [CUATRO], flash: [CUATRO], linhas: false, focus: 10,
   layers: [FONT, fundo((w, h) => <Codice w={w} h={h} />),
     Gente(PAP, AGA, { life: 0.6, to: RECIBIA + 0.06, mv: (t) => ({ rot: -3.5 * bump(t, 24.5, 0.13) + 2 * bump(t, 23.6, 0.15) }) }),
@@ -329,13 +373,8 @@ const sRAP: Shot = { a: T_RAP, b: T_VAZ, fade: 0, hits: [CUATRO], flash: [CUATRO
     ...COLA.map((p, k) => Gente(PAP, p, { from: TFILA[k] - 0.14, life: 0.5, mv: (t) => ({ dx: -dP(PAP, 240 * (1 - outC(lin(t, TFILA[k] - 0.14, TFILA[k] + 0.04)))),
       o: clamp((t - TFILA[k] + 0.14) / 0.08), dy: t < TFILA[k] + 0.04 ? -dP(PAP, 10 * Math.abs(Math.sin(t * 14))) : 0 }) })),
     num(PAP, [430, 700], 8.9, 130, TQ, ["1", "2", "3", "4"], OURO), // sobre a fila, abaixo do cartão
-    W4.layer],
-  cam: [KV(T_RAP, [0, 0, 0]), KV(22.9, ver(PAP, [570, 820], 10, 1.18), 0, "io"), KV(23.6, ver(PAP, [575, 812], 10, 1.2), 0, "l"),
-    KV(24.55, ver(PAP, [575, 805], 10, 1.22), 0, "o"), KV(25.3, ver(PAP, [580, 800], 10, 1.12), 0, "io"),
-    KV(26.2, ver(PAP, [562, 800], 10, 1.1), 0, "io"), KV(27.0, ver(PAP, [570, 795], 10, 1.12), 0, "l"), KV(28.3, ver(PAP, [576, 775], 10, 1.2), 0, "o"),
-    KV(29.6, ver(PAP, [565, 805], 10, 1.1), 0, "io"), KV(30.5, ver(PAP, [560, 800], 10, 1.08), 0, "io"), KV(31.15, ver(PAP, [576, 772], 10, 1.2), 0, "o"),
-    KV(32.25, ver(PAP, [565, 805], 10, 1.1), 0, "io"), KV(32.8, ver(PAP, [560, 800], 10, 1.06), 0, "o"), KV(33.95, ver(PAP, [585, 775], 10, 1.2), 0, "io"),
-    ...mergulho(34.33, T_VAZ - U, ver(PAP, [590, 770], 10, 1.22), W4)] };
+    W4.layer, tela(CAM_RAP, 5, <CartaoCodice w={1080} h={1920} cards={CARTOES} />)],
+  cam: CAM_RAP };
 
 // =====================================================================================================================
 // VAZ · 34,77 → 39,7 · «Y por matar a un enemigo, en esa página no hay premio. Ni un solo dibujo.» A prova real: o fólio
@@ -471,5 +510,5 @@ const sMEM: Shot = { ...sTEM, a: T_MEM, b: T_VOL, fade: 0.7, hits: [], tone: "gr
 const sVOL: Shot = { ...sTEM, a: T_VOL, b: T_B, fade: 0.6, hits: [] };
 
 export const SHOTS_A: Shot[] = [sCAL0, sCAM, sPIN, sCOD, sRAP, sVAZ, sPUP, sTEM, sMEM, sVOL];
-export const CARTOES_A: Cartao[] = CARTOES;
+export const CARTOES_A: Cartao[] = []; // os recortes do códice vão no próprio RAP (CartaoCodice), um de cada vez
 export const SHOTS = SHOTS_A; // para o confere.ts

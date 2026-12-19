@@ -3,7 +3,7 @@
 //        «tambor» o anel sai do templo no horizonte (impacto); «Miraron arriba» → mergulho no templo do horizonte
 //   TE2  o templo de perto (115,10–117,07): três figurinhas sobem contra o fogo («subir»)
 //   DIAS o mesmo céu, dez trocas noite/dia (117,07–120,70): contador 1…10 (o «10» em «sonar»), anel e tambor a cada troca,
-//        corte a cada 0,27–0,30 s → mergulho na cidade ao pé do templo
+//        corte a cada 0,27–0,30 s; «10 DÍAS» branco em «diez» com dez marquinhas que acendem uma por troca → mergulho
 //   PAT  pátio dentro da cidade (120,70–132,07): cinco espanhóis atados e um guarda, «5» dourado em «cinco»; a besta cai no
 //        chão em «ballesta»; a câmera sobe ao templo em «no los subieron»; «Vivos…» o besteiro arma a besta diante do
 //        guerreiro que imita; «disparar» a seta sai → entra na porta do pátio (mergulho)
@@ -41,7 +41,7 @@ medidas({ "arquivo/bernal-1632-titulo": { w: 475, h: 435, head: null }, "arquivo
 
 const T_TE2 = q(3453), T_DIAS = q(3512), T_PAT = q(3621), T_FLE = q(3962), T_CIM = q(4089), T_CUA = q(4338), T_VAC = q(4523),
   T_VAC2 = q(4641), T_LAZ = q(4732), T_LAZ1 = q(4731); // quadros exatos: FIM − U em ponto flutuante passava do quadro 4732 (montador A, 19/12)
-// as dez trocas do céu (quadros): 0,27–0,30 s cada; o «10» em «sonar» (119,65)
+// as dez trocas do céu (quadros): 0,27–0,30 s cada; a 10ª marquinha antes de «sonar» (119,65)
 const antes = (t: number) => q(Math.round(t * 30) - 1); // o quadro anterior ao corte, exato
 const TS_D = [3512, 3521, 3529, 3538, 3546, 3555, 3563, 3572, 3580, 3589].map(q);
 
@@ -142,10 +142,16 @@ const Anel: React.FC<{ w: number; h: number; ts: number[] }> = ({ w, h, ts }) =>
   );
 };
 // fogo vivo: chama que treme (três senos) e brasas que sobem; tudo em função do quadro
-const Chama: React.FC<{ w: number; h: number; cor: string; f?: number }> = ({ w, h, cor, f = 0 }) => {
+const Chama: React.FC<{ w: number; h: number; cor: string; f?: number; amp?: number }> = ({ w, h, cor, f = 0, amp = 1 }) => {
   const NOW = useNow(), n = 0.5 * Math.sin(NOW * 17 + f) + 0.3 * Math.sin(NOW * 29 + 2 * f) + 0.2 * Math.sin(NOW * 7.3 + f);
-  return <div style={{ width: w, height: h, borderRadius: "50%", opacity: 0.72 + 0.28 * n, transform: `scale(${1 + 0.09 * n}, ${1 + 0.14 * n})`, transformOrigin: "50% 70%",
+  return <div style={{ width: w, height: h, borderRadius: "50%", opacity: clamp(0.72 + 0.28 * n), transform: `scale(${1 + 0.09 * amp * n}, ${1 + 0.14 * amp * n})`, transformOrigin: "50% 70%",
     background: `radial-gradient(circle at 50% 60%, rgba(${cor},.9) 0, rgba(${cor},.4) 36%, rgba(${cor},0) 70%)` }} />;
+};
+// luz do fogo que treme sobre a pedra (onda lenta + tremor; nunca apaga)
+const Luz: React.FC<{ w: number; h: number; cor: string; f?: number; o?: number }> = ({ w, h, cor, f = 0, o = 0.3 }) => {
+  const NOW = useNow(), n = 0.45 * Math.sin(NOW * 9.5 + f) + 0.35 * Math.sin(NOW * 21 + 1.7 * f) + 0.2 * Math.sin(NOW * 4.1 + f);
+  return <div style={{ width: w, height: h, borderRadius: "50%", opacity: clamp(o * (1 + 0.55 * n)),
+    background: `radial-gradient(circle at 50% 50%, rgba(${cor},.85) 0, rgba(${cor},.35) 40%, rgba(${cor},0) 70%)` }} />;
 };
 const rr = (i: number, k: number, seed: number) => { const x = Math.sin(i * 12.9898 + k * 78.233 + seed * 37.719) * 43758.5453; return x - Math.floor(x); };
 const Faiscas: React.FC<{ w: number; h: number; n: number; seed: number; k?: number; larg?: number }> = ({ w, h, n, seed, k = 1, larg = 0.22 }) => {
@@ -161,9 +167,10 @@ const Faiscas: React.FC<{ w: number; h: number; n: number; seed: number; k?: num
     </div>
   );
 };
+// braseiro vivo (só no CIM): chama com o dobro da oscilação (conserto do crítico, 19/12: a pedra vazia pedia fogo que se mexe)
 const vivo = (c: Cena, p: V2, d: number, s: number, f: number, seed: number, t0: number): Layer[] => [
-  Hc(c, (w, h) => <Chama w={w} h={h} cor="255,120,45" f={f} />, p, d, s, s, { mv: aparece(t0, 0.4) }),
-  Hc(c, (w, h) => <Chama w={w} h={h} cor="255,200,90" f={f + 1.7} />, [p[0], p[1] + s * 0.08], d - 0.05, s * 0.5, s * 0.6, { mv: aparece(t0, 0.4) }),
+  Hc(c, (w, h) => <Chama w={w} h={h} cor="255,120,45" f={f} amp={2.2} />, p, d, s, s, { mv: aparece(t0, 0.4) }),
+  Hc(c, (w, h) => <Chama w={w} h={h} cor="255,200,90" f={f + 1.7} amp={2.2} />, [p[0], p[1] + s * 0.08], d - 0.05, s * 0.5, s * 0.6, { mv: aparece(t0, 0.4) }),
   Hc(c, (w, h) => <Faiscas w={w} h={h} n={16} seed={seed} />, [p[0], p[1] - s * 0.55], d - 0.1, s * 0.75, s * 1.4, { mv: aparece(t0 + 0.1, 0.4) })];
 // céu de dia (por cima do céu noturno da pintura, atrás do templo) e o astro: sol nas trocas pares, lua nas ímpares
 const idxD = (t: number) => TS_D.filter((a) => t >= a).length;
@@ -180,6 +187,29 @@ const Astro: React.FC<{ w: number; h: number }> = ({ w, h }) => {
       <div style={{ position: "absolute", left: w * 0.3, top: h * 0.3, width: w * 0.4, height: h * 0.4, borderRadius: "50%", background: "#eef1f6",
         boxShadow: `0 0 ${w * 0.12}px rgba(220,230,255,.7), inset ${-w * 0.1}px ${-w * 0.02}px 0 ${w * 0.02}px #b9c2d2` }} />
     </div>;
+};
+// «10 DÍAS» (branco com contorno: não é cativo) entra em «diez» e fica; embaixo, dez marquinhas acendem uma por troca
+// noite/dia (cada troca dura ≥ 0,27 s). Conserto do crítico (19/12): o contador 1…10 dizia «2» quando a voz dizia «diez».
+const DIEZ = 117.478;
+const DezDias: React.FC<{ w: number; h: number }> = ({ w, h }) => {
+  const NOW = useNow();
+  if (NOW < DIEZ) return null;
+  const k = 0.55 + 0.45 * outC((NOW - DIEZ) / 0.18);
+  return (
+    <div style={{ position: "relative", width: w, height: h }}>
+      <div style={{ position: "absolute", left: 70, top: 150, transform: `scale(${k})`, transformOrigin: "35% 50%" }}>
+        <div style={{ fontFamily: "Baloo", fontSize: 190, lineHeight: 1, color: "#fff", WebkitTextStroke: "14px #000", paintOrder: "stroke fill", whiteSpace: "nowrap",
+          textShadow: "0 8px 0 rgba(0,0,0,.55)" }}>10 DÍAS</div>
+        <div style={{ display: "flex", gap: 12, marginTop: 14, marginLeft: 8 }}>
+          {TS_D.map((a, i) => {
+            const on = NOW >= a, p = on ? 1 - outC((NOW - a) / 0.2) : 0;
+            return <div key={i} style={{ width: 52, height: 52, borderRadius: "50%", boxSizing: "border-box", border: "6px solid #000", transform: `scale(${1 + 0.45 * p})`,
+              background: on ? "#fff" : "rgba(24,14,8,.62)", boxShadow: on ? "0 0 16px rgba(255,255,255,.95)" : "none" }} />;
+          })}
+        </div>
+      </div>
+    </div>
+  );
 };
 const Veu: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const NOW = useNow();
@@ -249,7 +279,8 @@ const sTE2: Shot = { a: T_TE2, b: T_DIAS, fade: 0, focus: 21.9, desf: desf(T_TE2
 // =====================================================================================================================
 // DIAS · 117,07 → 120,70 · «Durante diez días seguidos, el tambor volvió a sonar.» O mesmo céu passa de noite a dia dez
 // vezes (céu de dia + sol nas pares, lua nas ímpares, véu claro/escuro), cortes a cada 0,27–0,30 s com o enquadramento
-// pulando um pouco; contador 1…10 preso à tela, anel do tambor no alto do templo a cada troca; o «10» em «sonar».
+// pulando um pouco; anel do tambor no alto do templo a cada troca; «10 DÍAS» branco preso à tela em «diez» (117,48) e as
+// dez marquinhas embaixo acendem uma por troca (a 10ª em 119,63, antes de «sonar»).
 // Depois a câmera desce à cidade ao pé do templo e mergulha nela → o pátio.
 // =====================================================================================================================
 // pátio (definido antes do portal que leva a ele)
@@ -274,8 +305,7 @@ const sDIAS: Shot = { a: T_DIAS, b: T_PAT, fade: 0, focus: 21.9, atmos: { poeira
     Hc(TEM, (w, h) => <Astro w={w} h={h} />, [770, 290], 39, 230, 230),
     Hc(TEM, (w, h) => <Anel w={w} h={h} ts={TS_D} />, [572, 440], 21.2, 380, 380),
     tela(CAM_DIAS, 9.5, <Veu w={1080} h={1920} />, { mv: aparece(T_DIAS - 0.02, 0.01, 119.95, 0.35) }),
-    tela(CAM_DIAS, 9.4, <div style={{ position: "relative", width: 1080, height: 1920 }}><div style={{ position: "absolute", left: 120, top: 380 }}>
-      <Num w={250} h={250} ts={TS_D} txt={TS_D.map((_, i) => String(i + 1))} /></div></div>, { mv: aparece(T_DIAS - 0.02, 0.01, 120.05, 0.25) }),
+    tela(CAM_DIAS, 9.4, <DezDias w={1080} h={1920} />, { mv: aparece(DIEZ - 0.02, 0.01, 120.05, 0.25) }),
     W_PAT.layer],
   cam: CAM_DIAS };
 
@@ -284,11 +314,13 @@ const sDIAS: Shot = { a: T_DIAS, b: T_PAT, fade: 0, focus: 21.9, atmos: { poeira
 // para otra cosa: que les armaran las ballestas y les enseñaran a disparar.» Pátio murado dentro da cidade: cinco
 // espanhóis atados (a fila e mais um), um capitão de guarda; «5» dourado em «cinco»; a besta desliza no chão em
 // «ballesta»; «no los subieron» a câmera sobe ao templo no céu; «Todavía no» de volta aos presos. «Vivos» o guarda sai, o
-// besteiro (sem capacete) entra com a besta e arma; o guerreiro entra pela direita e imita; «disparar» a seta sai e entra
-// na porta do pátio → mergulho na porta → o acampamento.
+// besteiro (sem capacete) entra com a besta e arma; três enquadramentos (conserto do crítico, 19/12: eram ≈ 4,5 s no mesmo
+// quadro): «armaran» a câmera pousa no besteiro armando, de perto; «enseñaran» viaja para a direita enquanto o guerreiro
+// entra e imita a mira, de perto; «disparar» recua e a seta sai por cima do muro → mergulho → o acampamento.
 // =====================================================================================================================
 const BAL: Pc = { src: "ballestero-arma", px: 385, py: 1345, ph: 470, d: 7.4 };
-const GBA: Pc = { src: "guerrero-ballesta", px: 620, py: 1350, ph: 470, d: 7.45, flip: true };
+const GBA: Pc = { src: "guerrero-ballesta", px: 690, py: 1350, ph: 470, d: 7.45, flip: true }; // 690: fora do enquadramento do besteiro
+const GENT = 129.35; // o guerreiro entra logo antes de «enseñaran» (129,875)
 const K_P5: Cam = ver(PAT, [495, 920], 9.5, 1.1);
 const P5 = naTelaP(PAT, K_P5, [540, 560], 9.3);
 const W_FLE = iris(PAT, [690, 175], 9.4, 120, 131.3, antes(T_FLE), CMP, <EstacasFoto />);
@@ -303,27 +335,32 @@ const sPAT: Shot = { a: T_PAT, b: T_FLE, fade: 0, desf: desf(T_PAT), focus: (t) 
       mv: (t) => { const p = outC(lin(t, 122.7, 123.02)); return { dx: dP(PAT, 380 * (1 - p)), rot: 25 * (1 - p) - 6 * Math.sin(lin(t, 123.0, 123.3) * Math.PI) }; } }),
     Gente(PAT, BAL, { life: 0.5, from: 125.95, mv: (t) => ({ dx: -dP(PAT, 480 * (1 - outC(lin(t, 125.95, 126.55)))), dy: t < 126.55 ? -dP(PAT, 9 * Math.abs(Math.sin(t * 13))) : 0,
       rot: 3.5 * Math.sin((t - 127.2) * 9) * (t > 127.2 && t < 129.6 ? 1 : 0), o: clamp((t - 125.95) / 0.1) }) }),
-    Gente(PAT, GBA, { life: 0.5, from: 126.65, mv: (t) => ({ dx: dP(PAT, 420 * (1 - outC(lin(t, 126.65, 127.3))) + 14 * Math.exp(-Math.pow((t - TIRO - 0.06) / 0.08, 2))),
-      dy: t < 127.3 ? -dP(PAT, 9 * Math.abs(Math.sin(t * 13))) : 0, o: clamp((t - 126.65) / 0.1),
-      rot: (t > 128.9 && t < 130.4 ? 2.5 * Math.sin((t - 128.9) * 9) : 0) + 5 * Math.exp(-Math.pow((t - TIRO - 0.05) / 0.1, 2)) }) }),
+    Gente(PAT, GBA, { life: 0.5, from: GENT, mv: (t) => ({ dx: dP(PAT, 420 * (1 - outC(lin(t, GENT, GENT + 0.5))) + 14 * Math.exp(-Math.pow((t - TIRO - 0.06) / 0.08, 2))),
+      dy: t < GENT + 0.5 ? -dP(PAT, 9 * Math.abs(Math.sin(t * 13))) : 0, o: clamp((t - GENT) / 0.1),
+      rot: (t > 129.95 && t < 130.95 ? 2.5 * Math.sin((t - 129.95) * 9) : 0) + 5 * Math.exp(-Math.pow((t - TIRO - 0.05) / 0.1, 2)) }) }),
     // a seta sai da besta em «disparar» e sobe por cima do muro (rumo ao acampamento): a câmera sobe com ela
-    L(PAT, { src: "obj-saeta", px: 756, py: 975, ph: 42, d: 7.3, flip: true, rot: -125 }, { from: TIRO, to: 131.5,
+    L(PAT, { src: "obj-saeta", px: 826, py: 975, ph: 42, d: 7.3, flip: true, rot: -125 }, { from: TIRO, to: 131.5,
       mv: (t) => { const p = lin(t, TIRO, 131.48); return { dx: -dP(PAT, 95 * p), dy: -dP(PAT, 800 * p), s: 1 - 0.5 * p }; } }),
     W_FLE.layer],
   cam: [KV(T_PAT, [0, 0, 0]), KV(121.35, K_P5, 0, "io"), KV(122.6, ver(PAT, [640, 930], 9.5, 1.45), 0, "io"), KV(123.25, ver(PAT, [580, 990], 9.0, 1.33), 0, "io"),
-    KV(124.3, ver(PAT, [500, 905], 9.5, 1.13), 0, "io"), KV(125.25, ver(PAT, [690, 900], 9.5, 1.55), 0, "io"), KV(126.75, ver(PAT, [480, 935], 7.4, 1.1), 0, "io"),
-    KV(128.4, ver(PAT, [455, 1005], 7.4, 1.3), 0, "io"), KV(129.9, ver(PAT, [565, 1000], 7.45, 1.3), 0, "io"), KV(130.95, ver(PAT, [600, 960], 7.45, 1.25), 0, "io"),
+    KV(124.3, ver(PAT, [500, 905], 9.5, 1.13), 0, "io"), KV(125.25, ver(PAT, [690, 900], 9.5, 1.55), 0, "io"), KV(126.75, ver(PAT, [450, 950], 7.4, 1.15), 0, "io"),
+    KV(127.75, ver(PAT, [420, 1010], 7.4, 1.45), 0, "io"), // «otra cosa»: empurra no besteiro
+    KV(128.45, ver(PAT, [386, 1078], 7.4, 2.25), 0, "io"), KV(129.45, ver(PAT, [383, 1070], 7.4, 2.35), 0, "l"), // «armaran»: de perto, mãos na besta
+    KV(129.9, ver(PAT, [695, 1105], 7.45, 2.05), 0, "io"), KV(130.6, ver(PAT, [700, 1100], 7.45, 2.12), 0, "l"), // «enseñaran»: o guerreiro mira
+    KV(131.0, ver(PAT, [730, 1000], 7.45, 1.5), 0, "io"), // «disparar»: recua no guerreiro e a seta sai
     KV(131.3, K_PF, 0, "io"), ...mergulho(131.3, antes(T_FLE), K_PF, W_FLE)] };
 
 // =====================================================================================================================
 // FLE · 132,07 → 136,30 · «Y al campamento español empezaron a llegar flechas de sus propias ballestas.» O acampamento
-// pela paliçada: duas setas passam no céu em «empezaron a llegar»; «flechas» a seta crava no tronco (impacto); o soldado
+// pela paliçada: os três soldados de costas (os do começo do capítulo) sobem do pé do quadro logo depois do corte e olham
+// o céu (conserto do crítico, 19/12: ≈ 0,7 s de paliçada e chão vazios); duas setas passam no céu em «empezaron a llegar»
+// e eles se encolhem; em «flechas» correm para a direita e somem sob o flash; a seta crava no tronco (impacto); o soldado
 // entra e a arranca, segura à altura do rosto e reconhece a pena; a câmera vai ao rosto e mergulha na fogueira → o alto do
 // templo. (A tela não diz que as setas feriram alguém.)
 // =====================================================================================================================
 const CRAVA = 134.1;
 const SF: Pc = { src: "soldado-flecha", px: 540, py: 1370, ph: 560, d: 6.6 };
-const passa = (t0: number, y0: number) => L(CMP, { src: "obj-saeta", px: 900, py: y0, ph: 34, d: 13.5, rot: 24 }, { from: t0, to: t0 + 0.4,
+const passa = (t0: number, y0: number) => L(CMP, { src: "obj-saeta", px: 900, py: y0, ph: 50, d: 13.5, rot: 24 }, { from: t0, to: t0 + 0.4,
   mv: (t) => { const p = lin(t, t0, t0 + 0.38); return { dx: -dP(CMP, 820 * p), dy: dP(CMP, 160 * p * p), o: p < 0.95 ? 1 : 0 }; } });
 const W_CIM = iris(CMP, [880, 1050], 9.55, 60, 135.5, antes(T_CIM), CIM);
 const K_FS: Cam = ver(CMP, [520, 870], 6.6, 1.85);
@@ -333,6 +370,10 @@ const sFLE: Shot = { a: T_FLE, b: T_CIM, fade: 0, desf: desf(T_FLE), hits: [CRAV
     fogo(CMP, [210, 1190], 9.6, 300, { mv: aparece(T_FLE + 0.05, 0.4) }), fogo(CMP, [880, 1070], 9.6, 240, { mv: aparece(T_FLE + 0.05, 0.4) }),
     fogo(CMP, [700, 405], 39, 80, { mv: aparece(T_FLE + 0.05, 0.4) }),
     passa(132.85, 600), passa(133.3, 680),
+    Gente(CMP, { src: "soldados-espalda", px: 520, py: 1170, ph: 280, d: 7.4 }, { life: 0.4, from: T_FLE + 0.03, to: 134.15,
+      mv: (t) => ({ dx: dP(CMP, 520 * outC(lin(t, 133.8, 134.15))), dy: dP(CMP, 330 * (1 - outC(lin(t, T_FLE + 0.05, 132.6))) + 10 * pul(t, [132.95, 133.4], 0.08)
+        - (t > 133.8 && t < 134.15 ? 8 * Math.abs(Math.sin(t * 14)) : 0)), o: clamp((t - T_FLE - 0.03) / 0.12) * (1 - lin(t, 134.02, 134.15)), // somem sob o flash de 134,1
+        s: 1 - 0.03 * pul(t, [132.95, 133.4], 0.08) }) }),
     Hc(CMP, (w, h) => <Estacas w={w} h={h} />, EST_P, 6.9, 230, 620),
     L(CMP, { src: "obj-saeta", px: 350, py: 905, ph: 70, d: 6.85, rot: 25 }, { from: CRAVA - 0.14, to: 134.32,
       mv: (t) => ({ dx: dP(CMP, 700 * (1 - lin(t, CRAVA - 0.14, CRAVA)) + 70 * lin(t, 134.2, 134.32)), dy: -dP(CMP, 40 * (1 - lin(t, CRAVA - 0.14, CRAVA))),
@@ -352,7 +393,7 @@ const sFLE: Shot = { a: T_FLE, b: T_CIM, fade: 0, desf: desf(T_FLE), hits: [CRAV
 const BV: Pc = { src: "bernal-viejo", px: 690, py: 1130, ph: 560, d: 12.5 };
 const CuaFoto: React.FC = () => <PecaImg p={{ ...BV, base: true }} />;
 const W_CUA = iris(CIM, [855, 470], 22.4, 70, 143.95, antes(T_CUA), CUA, <CuaFoto />);
-const K_C: Cam = ver(CIM, [560, 860], 10.78, 1.52);
+const K_C: Cam = ver(CIM, [580, 850], 10.78, 1.72); // fim do empurrão na pedra vazia (era 1,52)
 const K18: Cam = ver(CIM, [512, 760], 10.78, 1.08);
 const D18 = 13, P18 = naTelaP(CIM, K18, [540, 520], D18);
 const S18 = 139.03;
@@ -361,13 +402,16 @@ const sCIM: Shot = { a: T_CIM, b: T_CUA, fade: 0, hits: [S18], flash: [S18], lin
   layers: [FONT, ...fatias(CIM), ...vivo(CIM, [170, 420], 22.5, 300, 0, 61, T_CIM), ...vivo(CIM, [855, 420], 22.5, 300, 2.1, 67, T_CIM),
     Hc(CIM, (w, h) => <Faiscas w={w} h={h} n={32} seed={73} k={0.42} larg={0.95} />, [520, 640], 12.5, 760, 900, { mv: aparece(T_CIM + 0.1, 0.4) }),
     Hc(CIM, (w, h) => <Chama w={w} h={h} cor="255,150,70" f={4} />, [512, 900], 10.74, 560, 150, { mv: mvs(aparece(T_CIM, 0.4), () => ({ o: 0.22 })) }),
+    Hc(CIM, (w, h) => <Luz w={w} h={h} cor="255,135,50" f={0.7} o={0.32} />, [300, 760], 10.7, 620, 760, { mv: aparece(141.2, 0.6) }),
+    Hc(CIM, (w, h) => <Luz w={w} h={h} cor="255,150,60" f={3.1} o={0.36} />, [790, 720], 10.7, 620, 760, { mv: aparece(141.2, 0.6) }),
     PecaF(CIM, { src: "mayordomo-preso", px: 1000, py: 1290, ph: 400, d: 6.7 }, "brightness(.62) saturate(.85) sepia(.15)", { from: 136.3, to: 140.1,
       mv: (t) => ({ dx: -dP(CIM, 860 * lin(t, 136.3, 140.0)), dy: -dP(CIM, 7 * Math.abs(Math.sin(t * 7))) }) }),
     Hc(CIM, (w, h) => <Letreiro w={w} h={h} t0={138.49} t1={S18} txt="18 DÍAS" />, P18, D18, tam(CIM, K18, D18, 200) * 4.2, tam(CIM, K18, D18, 200),
       { from: 138.49, mv: aparece(138.49, 0.01, 140.45, 0.3) }),
     W_CUA.layer],
   cam: [KV(T_CIM, [0, 0, 0]), KV(137.45, ver(CIM, [600, 880], 10.78, 1.1), 0, "io"), KV(138.4, K18, 0, "io"), KV(139.9, ver(CIM, [470, 790], 10.78, 1.12), 0, "io"),
-    KV(141.5, ver(CIM, [512, 620], 10.78, 1.2), 0, "io"), KV(143.3, ver(CIM, [540, 850], 10.78, 1.45), 0.8, "io"), KV(143.95, K_C, 1.0, "l"), ...mergulho(143.95, antes(T_CUA), K_C, W_CUA)] };
+    KV(141.5, ver(CIM, [512, 620], 10.78, 1.2), 0, "io"), KV(142.2, ver(CIM, [530, 830], 10.78, 1.3), 0.3, "io"),
+    KV(143.95, K_C, 1.0, "l"), ...mergulho(143.95, antes(T_CUA), K_C, W_CUA)] };
 
 // =====================================================================================================================
 // CUA · 144,60 → 150,77 · «Años después, Bernal Díaz escribió: pregúntenle a Olea cuántas veces le salvó la vida a

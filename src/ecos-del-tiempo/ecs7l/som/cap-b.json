@@ -1,14 +1,1 @@
-[["wind", 56.85, -24], ["birds-morning", 56.9, -27], ["unicornios-casco", 57.3, -19], ["box-thud", 60.12, -11], ["airpush", 60.6, -20],
- ["airpush", 62.3, -19], ["drag", 62.72, -18], ["drag", 63.7, -18], ["run", 64.0, -16], ["crowd", 64.3, -25], ["fs-steps", 65.9, -21],
- ["quill", 69.72, -18], ["ding-up", 71.82, -15], ["fs-steps", 72.3, -18], ["whoosh2", 75.95, -18], ["clank", 77.16, -11],
- ["unicornios-casco", 77.35, -20], ["drag", 79.7, -20], ["whoosh", 81.9, -18], ["splash", 82.95, -16],
- ["waves", 83.0, -24], ["splash", 83.85, -21], ["drag", 84.9, -20], ["drag", 87.45, -17], ["fs-steps", 87.55, -18],
- ["number-drop", 88.5, -16], ["splash", 88.72, -20], ["number-drop", 88.75, -16], ["splash", 88.97, -20], ["number-drop", 88.98, -16],
- ["splash", 89.2, -20], ["number-drop", 89.2, -14], ["clank", 89.55, -12], ["splash", 89.42, -19],
- ["thud", 92.65, -12], ["water", 92.9, -18], ["drag", 94.0, -18], ["splash", 94.95, -16], ["unicornios-casco", 95.95, -18],
- ["whoosh", 96.95, -18], ["splash", 97.7, -20],
- ["rain", 97.75, -26], ["unicornios-casco", 98.0, -22], ["whoosh1", 100.7, -16], ["box-thud", 101.9, -15], ["vn-rope", 103.5, -18],
- ["ding-up", 104.36, -14], ["whoosh", 104.0, -20],
- ["blaze", 104.5, -24], ["fs-steps", 105.6, -20], ["whoosh2", 106.1, -18],
- ["wind", 106.7, -24], ["waves", 106.75, -26], ["drag", 107.0, -20], ["fs-steps", 107.2, -22], ["number-drop", 107.95, -18],
- ["stamp", 109.03, -12], ["whoosh", 109.75, -18], ["splash", 110.45, -18]]
+[["wind", 56.85, -24], ["birds-morning", 56.9, -27], ["unicornios-casco", 57.3, -19], ["box-thud", 60.12, -11], ["airpush", 60.6, -20], ["airpush", 62.3, -19], ["drag", 62.72, -18], ["drag", 63.7, -18], ["run", 64.0, -16], ["crowd", 64.3, -25], ["fs-steps", 65.9, -21], ["quill", 69.72, -18], ["ding-up", 71.82, -15], ["fs-steps", 72.3, -18], ["whoosh2", 75.95, -18], ["clank", 77.16, -11], ["unicornios-casco", 77.35, -20], ["drag", 79.7, -20], ["whoosh", 81.9, -18], ["splash", 82.95, -16], ["waves", 83.0, -24], ["splash", 83.85, -21], ["drag", 84.9, -20], ["drag", 87.45, -17], ["fs-steps", 87.55, -18], ["number-drop", 88.5, -16], ["splash", 88.72, -20], ["number-drop", 88.75, -16], ["splash", 88.97, -20], ["number-drop", 88.98, -16], ["splash", 89.2, -20], ["number-drop", 89.2, -14], ["clank", 89.55, -12], ["splash", 89.42, -19], ["thud", 92.65, -12], ["water", 92.9, -18], ["drag", 94.0, -18], ["splash", 94.95, -16], ["unicornios-casco", 95.95, -22], ["whoosh", 96.95, -18], ["splash", 97.7, -20], ["rain", 97.75, -26], ["unicornios-casco", 98.0, -22], ["whoosh1", 100.7, -16], ["box-thud", 101.9, -15], ["vn-rope", 103.5, -18], ["ding-up", 104.36, -14], ["whoosh", 104.0, -20], ["blaze", 104.5, -24], ["fs-steps", 105.6, -20], ["whoosh2", 106.1, -18], ["wind", 106.7, -24], ["waves", 106.75, -26], ["drag", 107.0, -20], ["fs-steps", 107.2, -22], ["number-drop", 107.95, -18], ["stamp", 109.03, -12], ["whoosh", 109.75, -18], ["splash", 110.45, -18]]

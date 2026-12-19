@@ -63,20 +63,25 @@ const V = (c: Cena, p: V2, d: number, m: number, off = 0): Cam => cabe(c, ver(c,
 
 // ---------- peças em HTML (cópia do ecs7/filme.tsx) ----------
 const img = (s: string) => staticFile(FRAME.dir + (/\.(png|jpg)$/.test(s) ? s : s + ".png"));
-const Clip: React.FC<{ w: number; h: number; s: string; frac: number; flip?: boolean; afunda?: number; giro?: number }> = ({ w, h, s, frac, flip, afunda, giro = 0 }) => {
+// liso: a faixa cor de água no pé do recorte (camada nítida) só casa com a água desfocada do cenário no enquadramento do
+// quadro 0; com a câmera fora dele ela virava uma caixa de borda dura (crítico, 90,5–99 s). A partir de `liso` a faixa some
+// em 0,45 s e o pé do recorte vira transparente (máscara): a água do próprio cenário aparece por trás em qualquer enquadramento.
+const Clip: React.FC<{ w: number; h: number; s: string; frac: number; flip?: boolean; afunda?: number; giro?: number; liso?: number }> = ({ w, h, s, frac, flip, afunda, giro = 0, liso }) => {
   const NOW = useNow(), p = afunda === undefined ? 0 : outC(lin(NOW, afunda, afunda + 0.55));
+  const k = liso === undefined ? 0 : lin(NOW, liso, liso + 0.45), fx = Math.min(h * 0.16, 70);
+  const mask = k > 0 ? `linear-gradient(to bottom, #000 0, #000 calc(100% - ${(fx * 1.3).toFixed(1)}px), rgba(0,0,0,${(1 - k).toFixed(3)}) 100%)` : undefined;
   return (
-    <div style={{ width: w, height: h, overflow: "hidden", position: "relative" }}>
+    <div style={{ width: w, height: h, overflow: "hidden", position: "relative", WebkitMaskImage: mask, maskImage: mask }}>
       <Img src={img(s)} maxRetries={10} style={{ position: "absolute", left: 0, top: p * h * 1.05, width: w, height: h / frac,
         transform: `${flip ? "scaleX(-1) " : ""}rotate(${(flip ? -1 : 1) * giro * p}deg)`, transformOrigin: "50% 60%" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.min(h * 0.16, 70), background: "linear-gradient(rgba(52,66,70,0), rgba(52,66,70,.92))" }} />
+      {k < 1 ? <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: fx, opacity: 1 - k, background: "linear-gradient(rgba(52,66,70,0), rgba(52,66,70,.92))" }} /> : null}
     </div>
   );
 };
 type Ag = { p: Pc; f: number };
-const agua = (c: Cena, a: Ag, o: { afunda?: number; giro?: number } & Partial<Layer> = {}): Layer => {
-  const { afunda, giro, ...extra } = o;
-  return Hc(c, (w, h) => <Clip w={w} h={h} s={a.p.src} frac={a.f} flip={a.p.flip} afunda={afunda} giro={giro} />,
+const agua = (c: Cena, a: Ag, o: { afunda?: number; giro?: number; liso?: number } & Partial<Layer> = {}): Layer => {
+  const { afunda, giro, liso = T_CAL2 + 0.05, ...extra } = o;
+  return Hc(c, (w, h) => <Clip w={w} h={h} s={a.p.src} frac={a.f} flip={a.p.flip} afunda={afunda} giro={giro} liso={liso} />,
     [a.p.px, a.p.py - (a.p.ph * a.f) / 2], a.p.d, largura(a.p), a.p.ph * a.f, extra);
 };
 const Num: React.FC<{ w: number; h: number; ts: number[]; txt: string[]; cor?: string }> = ({ w, h, ts, txt, cor = OURO }) => {
@@ -265,7 +270,8 @@ const oleaMv = (t: number): Mv => {
 };
 const cae = (a: Ag, t0: number, k: number, dir: number): Layer[] => [
   cap(a, dir, k, TS2, T_CAL2, { to: t0 }),
-  agua(CAL, { p: { ...a.p, src: "capitan-cae", ph: a.p.ph * 0.9, flip: false }, f: a.f }, { from: t0, afunda: t0 + 0.05, giro: 25,
+  // afunda em 0,6 s e sai de cena (antes ficava a caixa vazia do recorte até o fim do plano, na frente do cavalo e do mergulho)
+  agua(CAL, { p: { ...a.p, src: "capitan-cae", ph: a.p.ph * 0.9, flip: false }, f: a.f }, { from: t0, to: t0 + 0.7, afunda: t0 + 0.05, giro: 25,
     mv: (t) => ({ dx: dP(CAL, 30 * outC(lin(t, t0, t0 + 0.4))) }) }),
   respingo(CAL, a, t0 + 0.22)];
 // a poça do primeiro plano é o portal para a rua dos telhados
@@ -274,9 +280,15 @@ const AzoFoto: React.FC = () => <PecaImg p={{ ...MAY, base: true }} />;
 const W1 = iris(CAL, [650, 1060], 9.85, 70, 96.95, T_AZO - U, AZO, <AzoFoto />);
 const K97: Cam = V(CAL, [480, 1020], 9.85, 1.35);
 const sCAL2: Shot = { a: T_CAL2, b: T_AZO, fade: 0, hits: [KO[3], T_MUR], flash: [], linhas: false, desf: desf(T_CAL2),
-  focus: (t) => 10 - 3 * lin(t, 87.4, 87.9) + 2 * lin(t, 88.35, 88.6) - 3 * lin(t, 91.0, 91.8) + 4 * lin(t, 94.0, 94.6) - 4 * lin(t, 95.9, 96.4),
+  // o foco só desce para o primeiro plano no começo do mergulho (era 95,9–96,4): até lá Cortés a cavalo, no alto da calçada,
+  // fica no desfoque leve da própria calçada, e a câmera de 96,6 olha a calçada (era [330, 950], que o deixava no canto)
+  focus: (t) => 10 - 3 * lin(t, 87.4, 87.9) + 2 * lin(t, 88.35, 88.6) - 3 * lin(t, 91.0, 91.8) + 4 * lin(t, 94.0, 94.6) - 4 * lin(t, 96.75, 97.15),
   layers: [FONT, ...fatias(CAL),
-    cap(F1, -1, 1, TS2, T_CAL2, { mv: aparece(0, 0.01, 94.0, 0.6) }), cap(F2, 1, 2, TS2, T_CAL2, { mv: aparece(0, 0.01, 94.0, 0.6) }),
+    // os dois do fundo seguram as mãos dele até o fim: o da esquerda cede o braço aos espanhóis (94,0); o da direita segura o
+    // outro braço, é arrastado junto no puxão e só solta em 95,35, quando Cortés já sobe e some (antes os dois sumiam em 94,0 e Cortés ficava de braços
+    // abertos segurando ninguém)
+    cap(F1, -1, 1, TS2, T_CAL2, { to: 94.7, mv: aparece(0, 0.01, 94.0, 0.6) }),
+    cap(F2, 1, 2, TS2, T_CAL2, { to: 95.7, mv: mvs(aparece(0, 0.01, 95.35, 0.3), (t) => ({ dx: -dP(CAL, 60 * outC(lin(t, 94.5, 95.4))), rot: -5 * lin(t, 94.5, 95.35) })) }),
     ...cae(B1, KO[1], 3, -1), ...cae(B2, KO[2], 4, 1),
     // Cortés: puxado pelos capitães; depois os dois espanhóis o tiram pelos braços (para a esquerda e para cima) e ele some
     agua(CAL, CORA, { to: 95.95, mv: mvs(cortesMv(TS2, T_CAL2), (t) => ({ dx: dP(CAL, -6 * Math.sin((t - T_CAL2) * 3) * (1 - lin(t, 86, 87)) - 90 * outC(lin(t, 94.5, 95.6))),
@@ -288,15 +300,21 @@ const sCAL2: Shot = { a: T_CAL2, b: T_AZO, fade: 0, hits: [KO[3], T_MUR], flash:
     // os dois espanhóis na beira esquerda da água, puxando Cortés pelos braços
     Gente(CAL, { src: "espanoles-tiran", px: 330, py: 1050, ph: 230, d: 9.92 }, { life: 0, shadow: false, from: 93.95,
       mv: mvs(aparece(93.95, 0.25, 95.85, 0.2), (t) => ({ dx: -dP(CAL, 40 * outC(lin(t, 94.5, 95.6))), rot: -7 * lin(t, 94.5, 95.3) + 2 * Math.sin(t * 6) * (t < 95.6 ? 1 : 0) })) }),
-    // «lo subieron a un caballo»: Cortés a cavalo entra pela frente, da esquerda
-    Gente(CAL, { src: "cortes-caballo", px: 300, py: 1065, ph: 260, d: 9.91 }, { life: 0.4, from: 95.8, mv: mvs(aparece(95.8, 0.2), corre(95.8, 96.6, CAL, -60, 0, 6)) }),
+    // «lo subieron a un caballo»: Cortés a cavalo, pequeno, no alto da calçada (fatia p2, d 13,71), onde os espanhóis o
+    // ergueram, e parte trotando para longe. Pequeno de propósito: o desenho tem a faixa vermelha na cabeça (a ferida de
+    // Xochimilco, dois meses antes) e de perto ela lia como ferida na calçada (crítico, falha 9). Desfocado como a calçada
+    // (sharp: false): nítido sobre o fundo desfocado ele parecia colado e a faixa ainda se via.
+    Gente(CAL, { src: "cortes-caballo", px: 470, py: 700, ph: 72, d: 13.6 }, { life: 0.3, sharp: false, from: 95.75, mv: mvs(aparece(95.75, 0.2), (t) => {
+      const p = lin(t, 95.75, T_AZO);
+      return { dx: dP(CAL, 30 * p), dy: -dP(CAL, 90 * p + 3 * Math.abs(Math.sin(t * 12))), s: 1 - 0.28 * p, rot: 1.5 * Math.sin(t * 12) };
+    }) }),
     W1.layer],
   cam: [KV(T_CAL2, [0, 0, 0]), KV(84.7, V(CAL, [512, 930], 10, 1.32), 0, "io"), KV(85.85, V(CAL, [512, 860], 10, 1.85), 0, "io"),
     KV(87.35, V(CAL, [525, 865], 10, 1.98), 0, "l"), KV(88.25, V(CAL, [420, 985], 8, 1.22), 0, "io"), KV(88.55, V(CAL, [510, 880], 9, 1.12), 0, "o"),
     KV(90.75, V(CAL, [515, 895], 9, 1.2), 0, "l"), KV(91.85, V(CAL, [470, 1160], 7, 1.35), 0, "io"), KV(92.6, V(CAL, [420, 1230], 6, 1.7), 0, "o"),
     KV(92.95, V(CAL, [385, 1238], 6, 1.95), 0, "o"), KV(93.85, V(CAL, [383, 1238], 6, 1.97), 0, "l"),
     KV(94.7, V(CAL, [450, 930], 9.9, 1.4), 0, "io"), KV(95.7, V(CAL, [420, 920], 9.9, 1.45), 0, "l"),
-    KV(96.6, V(CAL, [330, 950], 9.9, 1.55), 0, "io"), ...mergulho(96.95, T_AZO - U, K97, W1)] };
+    KV(96.6, V(CAL, [470, 880], 9.9, 1.52), 0, "io"), ...mergulho(96.95, T_AZO - U, K97, W1)] };
 
 // =====================================================================================================================
 // AZO · 97,73 → 104,47 · «El mayordomo de Cortés, que le traía otro caballo, no tuvo esa suerte. A él sí se lo llevaron.
