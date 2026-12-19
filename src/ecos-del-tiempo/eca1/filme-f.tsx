@@ -486,7 +486,7 @@ const TAM5: Fg = { src: "tamborero", px: 1120, py: 772, d: 11.6, hp: 330 };
 // atravessando o chão; ninguém visível. «A los que bailaban» corta para o velho.
 // =====================================================================================================================
 const CX: Cena = { n: "patio-cerrado", Hs: 1600 };
-const TAMB8: Fg = { src: "obj-tambor-caido", px: 830, py: 880, d: 5.85, hp: 135 };
+const TAMB8: Fg = { src: "obj-tambor-caido", px: 830, py: 888, d: 5.85, hp: 135 }; // py 880→888: o corpo encosta na sombra (o ponto mais baixo do recorte é a pétala)
 S.push({ a: 578.4, b: 582.45, fade: 0, focus: 11.9, atmos: { poeira: 6, seed: 70 },
   cam: [kc(CX, 578.4, Wp(CX, 360, 470, 23.9), 2.2), kc(CX, 579.6, Wp(CX, 380, 480, 23.9), 2.35, "l"), kc(CX, 580.6, Wp(CX, 760, 760, 11.9), 1.6, "io"),
     kc(CX, 581.6, Wp(CX, 900, 780, 11.9), 1.7, "l"), kc(CX, 582.45, Wp(CX, 980, 790, 11.9), 1.75, "l")],
@@ -555,7 +555,7 @@ const GW9b: Fg = { src: "guerreros-mercado", px: 1170, py: 900, d: 7.9, hp: 410,
     cam: [kc(CX, 584.75, Wp(CX, 790, 760, 11.9), 1.6), kc(CX, 585.7, em(CX, TAMB8, 0.4, 0.45), 2.6, "io"), K8,
       ...merg(586.42, T9 - U, cam3(K8), COURO, dP, 70, CP2.Hs)],
     layers: [...cen(CX),
-      htmlC(CX, (w, h) => <div style={{ width: w, height: h, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(8,10,16,.6), rgba(8,10,16,0) 70%)" }} />, TAMB8.px - 10, TAMB8.py - 6, TAMB8.d + 0.02, 300, 36),
+      htmlC(CX, (w, h) => <div style={{ width: w, height: h, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(4,5,9,.97), rgba(4,5,9,.6) 40%, rgba(4,5,9,0) 70%)" }} />, TAMB8.px - 8, TAMB8.py - 6, TAMB8.d + 0.001, 340, 38), // sombra de contato firme (crítico: o tambor flutuava)
       fig(CX, TAMB8, { life: 0, shadow: false }),
       portalW(COURO, dP, 70, (w, h) => <Portal w={w} h={h} c={CP2} figs={[GW9a, GW9b]} t0={586.38} t1={T9 - U} rx={30} ry={40}
         borda="radial-gradient(ellipse, rgba(236,220,180,0) 55%, rgba(236,220,180,.9) 70%, rgba(236,220,180,0) 100%)" />, { from: 586.38 })] });
@@ -785,6 +785,8 @@ S.push({ a: T17, b: 685.15, fade: 0, focus: (t) => (t < 678 ? 8.95 : 5.9), atmos
     kc(CB, 683.3, Wp(CB, 820, 640, 9.1), 1.0, "io"), kc(CB, 685.15, Wp(CB, 800, 630, 9.1), 0.9, "l")],
   layers: [
     ...cen(CB, true),
+    // sombra de contato sob as esteiras (crítico: pareciam coladas por cima do chão; a franja clara do recorte foi limpa)
+    htmlC(CB, (w, h) => <div style={{ width: w, height: h, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(20,12,6,.72), rgba(20,12,6,.3) 50%, rgba(20,12,6,0) 72%)" }} />, ENF.px + 40, ENF.py - 10, ENF.d + 0.02, 340, 50),
     fig(CB, ENF, { life: 0, mv: vida(2, 0.4), swap: [[669.6, png("enfermos-esteras-2")], [671.6, png("enfermos-esteras")], [673.3, png("enfermos-esteras-2")],
       [675.6, png("enfermos-esteras")], [677.7, png("enfermos-esteras-2")], [680.0, png("enfermos-esteras")], [682.4, png("enfermos-esteras-2")], [684.6, png("enfermos-esteras")]] }),
     fig(CB, BAN, { life: 0, mv: soma(vida(4, 0.5), (t) => ({ rot: t > 682.9 ? 0.8 * Math.sin(t * 23) * lin(t, 682.9, 683.3) : 0 })),
