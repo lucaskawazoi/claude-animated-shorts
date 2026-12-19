@@ -22,3 +22,6 @@ Uso (pasta com `apres/`, `ia/`, `voz/`, `som/`, `fontes/`, `logo.png`):
 
 Aprendido: o Kling fala português bem em palavras comuns, mas estropiou «escritório» duas vezes («escripochário»,
 «gristórios»). Confira cada fala com o Whisper large-v3 antes de trocar a voz e evite palavras longas na boca dela.
+
+Sotaque: a fala do Kling soou de Portugal ao Lucas, e o speech-to-speech mantém essa pronúncia. `alinhar_voz.py` troca a fala
+pela voz brasileira da narração, palavra por palavra nos tempos da boca, e acha o atraso pela correlação (19/12: +140 ms).
