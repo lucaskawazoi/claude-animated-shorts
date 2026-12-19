@@ -37,6 +37,7 @@ const snap = (tt: number) => (tt <= 0 ? 0 : 1 - Math.exp(-tt * 14) * Math.cos(tt
 const dist = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 const HH: V3 = [0.8, 1.12, -0.25]; // centro da cabeça do herói
+const HALF_LID = 0.46; // olho solto (S9 → começo do S11): pálpebra desabada até um pouco abaixo do meio da íris
 const TEACH: Pose = { look: -0.85, lids: 0.25, browL: -18, browR: -18, mouth: "frown", tilt: 0.14 };
 const STERN: Pose = { ...TEACH, ...EXPR.stern() }; // bronca: V fechado, sombra nos olhos (+ brilho e veia por quadro)
 const base = (shot: string, id: string, set: Beat["set"], t: number): Beat =>
@@ -143,11 +144,12 @@ export function shotAt(time: number): Beat {
       const b = base(id, "medio", "class", time), off = eout((t - 0.25) / 0.45);
       b.cam = add(mix([0.8, 1.15, -1.2], [0.8, 1.14, -1.1], eio(x)), drift(t, 0.006, 8)); b.look = [HH[0], 1.1, HH[2]]; b.fov = 32;
       b.focus = dist(b.cam, HH); b.range = 0.3; b.bokeh = 3.5; b.heroQ = 1500;
-      // solta a mão (off cruza 0,3 em t ≈ 0,30): a pálpebra despenca em 3 quadros, passa do ponto e assenta; o rosto afunda no cansaço
-      const rel = off >= 0.3, lid = rel ? 0.74 * snap(t - 0.3) + 0.03 * Math.sin(t * 7) * sm(0.7, 1.0, t) : 0;
-      b.hero = { ...EXPR.strain(time, 0.6), sleeves: true, shake: tremor(time, 0.008), handOff: [0, off], eyeK: ["stretched", rel ? "normal" : "stretched"], lidLR: [0, lid],
+      // solta a mão (off cruza 0,3 em t ≈ 0,30): a pálpebra desaba em 3 quadros até a metade do olho, passa do ponto e assenta
+      // (olho continua redondo e vermelho embaixo, barra reta e grossa por cima, lágrima no canto, como o TOI); o rosto afunda no cansaço
+      const rel = off >= 0.3, lid = rel ? HALF_LID * snap(t - 0.3) + 0.02 * Math.sin(t * 7) * sm(0.7, 1.0, t) : 0;
+      b.hero = { ...EXPR.strain(time, 0.6), sleeves: true, shake: tremor(time, 0.008), handOff: [0, off], eyeK: ["stretched", "stretched"], lidLR: [0, lid],
         veins: !rel, heavy: [0, sm(0.3, 0.6, t)], gloom: 0.8 * sm(0.4, 0.9, t), sweat: t > 0.65, mouth: rel ? "wobble" : "grit",
-        browR: 20 - 30 * off, browL: 20, tilt: -0.04 * sm(0.3, 0.8, t) };
+        browR: 20 - 24 * off, browL: 20, tilt: -0.04 * sm(0.3, 0.8, t) };
       return b;
     }
     case "S10": { // a mão vira a página de verdade
@@ -167,8 +169,8 @@ export function shotAt(time: number): Beat {
       // susto: os olhos saltam 1,3× em 2–3 quadros, passam do ponto e assentam; a cabeça dá um tranco
       const eS = 1 + 0.3 * (snap(pop) - 0.5 * sm(0.1, 0.4, pop));
       b.hero = pop < 0
-        ? { ...EXPR.strain(time, 0.6), veins: false, sleeves: true, handOff: [0, 1], eyeK: ["stretched", "normal"], lidLR: [0, 0.74], heavy: [0, 1], gloom: 0.8,
-            mouth: "wobble", sweat: true, shake: tremor(time, 0.008), browR: -10 }
+        ? { ...EXPR.strain(time, 0.6), veins: false, sleeves: true, handOff: [0, 1], eyeK: ["stretched", "stretched"], lidLR: [0, HALF_LID], heavy: [0, 1], gloom: 0.8,
+            mouth: "wobble", sweat: true, shake: tremor(time, 0.008), browR: -4 }
         : { eyes: "wide", eyeS: eS, look: 0.25 * cl(pop * 6), mouth: "o", sweat: pop > 0.12, browL: 14, browR: 14, browY: 0.03, nose: true, hands: "stretch", sleeves: true,
             handOff: [eout(pop / 0.25), 1], jolt: 0.14 * Math.exp(-pop * 12) * Math.cos(pop * 35) };
       // bronca chegando: para colado, o V das sobrancelhas fecha num tranco, a sombra desce sobre os olhos, o brilho corre na lente e a veia salta

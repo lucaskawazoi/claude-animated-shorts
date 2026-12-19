@@ -107,6 +107,16 @@ const skinAt = (x: number, y: number) => {
 };
 const lidTex = (kind: string, lids: number, skin: string, q: number) => canvasTex(`lid2-${kind}-${lids.toFixed(2)}-${skin}`, 0.46, 0.5, q, (g) => {
   const [rx, ry] = EYE[kind] ?? EYE.normal;
+  if (kind === "stretched") { // pálpebra desabada do olho que foi solto (TOI 13,0 s): pele só DENTRO do olho redondo, barra grossa
+    const cut = -ry + 2 * ry * lids; // e reta por cima da íris (um pouco mais larga que o olho) e um vinco grosso logo acima
+    g.save(); g.beginPath(); ell(g, 0, 0, rx + OLI * 0.6, ry + OLI * 0.6); g.clip();
+    g.fillStyle = skin; g.fillRect(-rx - 0.03, -ry - 0.03, 2 * rx + 0.06, cut + ry + 0.03);
+    g.restore();
+    g.strokeStyle = NAVY; g.lineCap = "round";
+    g.lineWidth = OLI * 2.6; g.beginPath(); g.moveTo(-rx * 1.1, cut); g.quadraticCurveTo(0, cut + 0.006, rx * 1.1, cut + 0.004); g.stroke();
+    g.lineWidth = OLI * 1.9; g.beginPath(); g.moveTo(-rx * 1.0, cut - 0.05); g.quadraticCurveTo(0, cut - 0.056, rx * 1.0, cut - 0.046); g.stroke();
+    return;
+  }
   const cut = -ry - 0.02 + (2 * ry + 0.04) * lids;
   g.save(); g.beginPath(); ell(g, 0, -0.01, rx + 0.05, ry + 0.03); g.clip();
   g.fillStyle = skin; g.fillRect(-rx - 0.05, -ry - 0.06, 2 * rx + 0.1, cut + ry + 0.06);
@@ -427,7 +437,7 @@ export const Char: React.FC<CharP> = ({ look: lk, pose = {}, q = 400, pos, k, ca
       if (pose.bags !== false && kk !== "shock") add(head, `bag${s}`, { t: bagTex(kk, qz(pose.heavy?.[si] ?? 0, 2), q), w: 0.46, h: 0.5, x, y: ey, z: L(4), sx: es * c, sy: es, o: 5 });
       add(head, `eye${s}`, { t: eyeTex(kk, s, q), w: 0.46, h: 0.5, x, y: ey, z: L(4.5), sx: es * c, sy: es, o: 6 });
       if ((pose.wet ?? 0) > 0.25 && kk !== "shock") add(head, `wet${s}`, { t: wetTex(kk, q), w: 0.46, h: 0.5, x, y: ey, z: L(4.7), sx: es * c, sy: es, o: 6 });
-      if (lids > 0.02 && kk !== "stretched" && kk !== "shock") add(head, `lid${s}`, { t: lidTex(kk, Math.round(lids * 20) / 20, skinAt(x, -ey), q), w: 0.46, h: 0.5, x, y: ey, z: L(5), sx: es * c, sy: es, o: 7 });
+      if (lids > 0.02 && kk !== "shock") add(head, `lid${s}`, { t: lidTex(kk, Math.round(lids * 20) / 20, skinAt(x, -ey), q), w: 0.46, h: 0.5, x, y: ey, z: L(5), sx: es * c, sy: es, o: 7 });
       const br = s < 0 ? pose.browL ?? 0 : pose.browR ?? 0, by = ey + rY * es + 0.075 + (pose.browY ?? 0);
       const B = S(s * (EYE_TH + 0.01), by);
       add(head, `brow${s}`, { t: browTex(br < -15 ? -0.004 : -0.034, q), w: 0.34, h: 0.14, x: B.x, y: by, z: L(5.5), sx: s * B.c, rot: (-s * br * Math.PI) / 180, o: 8 });
