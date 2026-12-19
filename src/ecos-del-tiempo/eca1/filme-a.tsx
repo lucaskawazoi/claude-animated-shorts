@@ -285,8 +285,12 @@ const T0 = 3.1;     // corte seco no 2º puxão («brazo»): do detalhe das mão
   S.push({ a: 0, b: T0, fade: 0, focus: 10, cam, layers: [
     FONT,
     ...nitido(cen("calzada-ancha").slice(0, 3)), // só as fatias do fundo: a pedra da frente cobria os pulsos
+    // vida no quadro de abertura (conferência «vida em cena», 19/12): as mãos apertam de verdade em dois trancos, com troca
+    // de desenho (dedos cravados, gotas saltando); é pose em camadas, não animação: o segundo zero continua desenho parado
     { src: "manos-brazo.png", x: 0, y: 150, h: 1120, d: 10, sharp: true,
-      mv: (t: number) => ({ s: 1 + 0.025 * pul(t, TUG), dx: -6 * pul(t, TUG), dy: 1.5 * Math.sin(t * 4.3) }) } as Layer,
+      swap: [[0.95, "manos-brazo-2.png"], [1.6, "manos-brazo.png"], [2.64, "manos-brazo-2.png"]],
+      mv: (t: number) => ({ s: 1 + 0.03 * pul(t, [0.95, ...TUG]), dx: -16 * pul(t, [0.95, ...TUG]), rot: -0.8 * pul(t, [0.95, ...TUG]),
+        dy: 1.5 * Math.sin(t * 4.3) }) } as Layer,
     tela(cam, 9.4, (w, h) => <Chuva w={w} h={h} />),
   ] });
 }

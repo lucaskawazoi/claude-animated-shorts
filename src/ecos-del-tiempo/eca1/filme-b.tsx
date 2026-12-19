@@ -281,8 +281,11 @@ const CMC4: Fg = { src: "corte-mechon", px: 1290, py: 808, d: 11.5, hp: 410, fli
     layers: [
       FONTE,
       ...cen(C4, true),
-      fig(C4, NIN4, { life: 0, mv: vida(T4, 2) }),
-      fig(C4, TOC4, { life: 0, mv: soma(vida(T4, 3), (t) => ({ s: sT(t), rot: t > 93.9 && t < 98.2 ? -2.5 * lin(t, 93.9, 94.4) : 0 })) }),
+      // vida em cena (2º crítico de movimento, 19/12): o menino mostra a mechinha em «aquí» e na vergüenza do outro; o rapaz
+      // toca a mecha no «pelo» e no «yo a los quince», olha para trás no «ya daba vergüenza» e no «media espalda»
+      fig(C4, NIN4, { life: 0, swap: [[88.4, "nino-10-2.png"], [91.7, "nino-10.png"], [97.4, "nino-10-2.png"], [101.6, "nino-10.png"]], mv: vida(T4, 2) }),
+      fig(C4, TOC4, { life: 0, swap: [[84.5, "tochtli-18-3.png"], [86.9, "tochtli-18.png"], [95.2, "tochtli-18-2.png"], [97.4, "tochtli-18.png"],
+        [99.2, "tochtli-18-3.png"], [101.6, "tochtli-18.png"], [102.7, "tochtli-18-2.png"], [104.6, "tochtli-18.png"]], mv: soma(vida(T4, 3), (t) => ({ s: sT(t), rot: t > 93.9 && t < 98.2 ? -2.5 * lin(t, 93.9, 94.4) : 0 })) }),
       fig(C4, CMC4, { life: 0, swap: [[93.15, "corte-mechon-2.png"]], mv: soma(vida(T4, 4), (t) => ({ rot: -2.5 * Math.exp(-Math.pow((t - 92.9) / 0.12, 2)) })) }),
       num("0", CINZA, 104.86, 470, 290, 250, cam3(K0), 9.0),
     ] });
