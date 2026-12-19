@@ -212,8 +212,8 @@ const Cartaz: React.FC<{ w: number; h: number; obj: string; base: string; luz: s
           background: "radial-gradient(circle, rgba(255,245,210,.85) 0, rgba(255,245,210,0) 70%)" }} />
         <Img src={img(obj)} maxRetries={10} style={zap
           ? { position: "absolute", left: "8%", top: "22%", width: "84%", transform: "rotate(-10deg)" }
-          : { position: "absolute", left: "33%", top: "8%", height: "64%" }} />
-        <div style={{ position: "absolute", left: "-4%", bottom: "-2%", width: "40%", height: "44%", overflow: "hidden" }}>
+          : { position: "absolute", left: "33%", top: "5%", height: "60%" }} />
+        <div style={{ position: "absolute", left: "-5%", bottom: "-2%", width: "36%", height: "44%", overflow: "hidden" }}>
           <Img src={img("velasco-medalla")} maxRetries={10} style={{ position: "absolute", left: 0, top: 0, width: "100%" }} />
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "8%", background: "#1e1818" }} />
@@ -246,7 +246,9 @@ const Preco: React.FC<{ w: number; h: number; n: number; t0: number; t1: number;
   );
 };
 // jornal da época: cabeçalho e manchete em barras (nenhuma letra), foto de tempestade desenhada, colunas cinza
-const Jornal: React.FC<{ w: number; h: number; tempestade?: boolean }> = ({ w, h, tempestade }) => (
+// Conserto 1: os jornais 1 e 2 trazem a foto do herói (cinza, cortada no peito) no lado que o jornal do meio não cobre, para
+// haver gente na tela entre a saída de Velasco (94,8) e a chegada dele à redação (99,85); o carimbo TORMENTA não chega nela
+const Jornal: React.FC<{ w: number; h: number; tempestade?: boolean; heroi?: "izq" | "der" }> = ({ w, h, tempestade, heroi }) => (
   <div style={{ width: w, height: h, background: "#ece5d2", padding: w * 0.05, boxSizing: "border-box", boxShadow: `0 ${h * 0.025}px ${h * 0.05}px rgba(0,0,0,.55)`, position: "relative" }}>
     <div style={{ height: "8%", background: "#1e1818", borderRadius: w * 0.01 }} />
     <div style={{ height: "0.8%", background: "#1e1818", marginTop: "1.2%" }} />
@@ -261,6 +263,9 @@ const Jornal: React.FC<{ w: number; h: number; tempestade?: boolean }> = ({ w, h
           {Array.from({ length: 14 }, (_, i) => <line key={i} x1={6 + i * 7} y1={30} x2={2 + i * 7} y2={58} stroke="rgba(220,230,240,.55)" strokeWidth={0.8} />)}
           <path d="M0 52 Q12 46 24 52 T48 52 T72 52 T100 52 L100 60 L0 60 Z" fill="#26313a" />
         </svg>
+      ) : heroi ? (
+        <Img src={img("velasco-medalla")} maxRetries={10} style={{ position: "absolute", top: "6%", width: "23.4%", [heroi === "izq" ? "left" : "right"]: heroi === "izq" ? "21%" : "23%",
+          filter: "grayscale(1) sepia(.25) contrast(1.08) brightness(1.05)" }} />
       ) : <div style={{ position: "absolute", left: "20%", top: "35%", width: "60%", height: "40%", background: "#5f676e", borderRadius: "40% 40% 8% 8%" }} />}
     </div>
     <div style={{ display: "flex", gap: "4%", marginTop: "3%", height: "34%" }}>
@@ -273,9 +278,9 @@ const Jornal: React.FC<{ w: number; h: number; tempestade?: boolean }> = ({ w, h
 const JORNAIS = [
   { x: 330, y: 820, w: 380, h: 500, rot: -8, d: 9.2, t: 94.45, de: [-700, 500] },
   { x: 700, y: 840, w: 380, h: 500, rot: 6, d: 9.15, t: 94.9, de: [700, 520] },
-  { x: 512, y: 880, w: 400, h: 520, rot: -2, d: 9.1, t: 95.35, de: [0, 800] },
+  { x: 512, y: 880, w: 360, h: 520, rot: -2, d: 9.1, t: 95.35, de: [0, 800] }, // Conserto 1: 360 de largura (era 400), deixa a foto do herói dos lados à vista
 ];
-const FOTO_J: V2 = [512, 838]; // o centro da foto da tempestade no jornal do meio (margens em % contam pela largura)
+const FOTO_J: V2 = [512, 835]; // o centro da foto da tempestade no jornal do meio (margens em % contam pela largura; 838 com 400 de largura)
 const W_J = iris(PAR, FOTO_J, 9.04, 150, 98.45, T_RED - U, RED);
 const KJ: Cam = ver(PAR, FOTO_J, 9.04, 1.32);
 const sANU: Shot = { a: T_ANU, b: T_RED, fade: 0, hits: [TORMENTA], flash: [TORMENTA], linhas: false, focus: 9.6, desf: () => 0,
@@ -283,17 +288,19 @@ const sANU: Shot = { a: T_ANU, b: T_RED, fade: 0, hits: [TORMENTA], flash: [TORM
     ...([[P1, "obj-reloj", "#2c6e8e", "#3d86a8"], [P2, "obj-zapato", "#b9412a", "#cf5a3c"]] as const).map(([p, o, b, l], i) =>
       Hc(PAR, (w, h) => <Cartaz w={w} h={h} obj={o} base={b} luz={l} />, [p.x, p.y], 9.98 - 0.01 * i, p.w, p.h,
         { mv: (t) => ({ rot: p.rot, s: 1 + 0.04 * bump(t, i ? DOSMIL : QUIN, 0.1) }) })),
-    Hc(PAR, (w, h) => <Preco w={w} h={h} n={500} t0={QUIN} t1={QUIN + 0.45} t2={RELOJ2} mais="+ 1 RELOJ" />, [330, 740], 9.95, 380, 180,
-      { from: QUIN - 0.02, mv: aparece(QUIN - 0.02, 0.05, PRECO_SAI, 0.2) }),
-    Hc(PAR, (w, h) => <Preco w={w} h={h} n={2000} t0={DOSMIL} t1={DOSMIL + 0.45} />, [700, 750], 9.94, 380, 120,
-      { from: DOSMIL - 0.02, mv: aparece(DOSMIL - 0.02, 0.05, PRECO_SAI, 0.2) }),
+    // Conserto 1: os preços no canto livre de baixo à direita de cada cartaz (abaixo do objeto, à direita do marinheiro,
+    // acima da faixa preta), girados com o cartaz; antes ficavam no meio de baixo e cobriam o rosto do marinheiro
+    Hc(PAR, (w, h) => <Preco w={w} h={h} n={500} t0={QUIN} t1={QUIN + 0.45} t2={RELOJ2} mais="+ 1 RELOJ" />, [389, 697], 9.95, 200, 120,
+      { from: QUIN - 0.02, mv: mvs(aparece(QUIN - 0.02, 0.05, PRECO_SAI, 0.2), () => ({ rot: P1.rot })) }),
+    Hc(PAR, (w, h) => <Preco w={w} h={h} n={2000} t0={DOSMIL} t1={DOSMIL + 0.45} />, [751, 690], 9.94, 210, 70,
+      { from: DOSMIL - 0.02, mv: mvs(aparece(DOSMIL - 0.02, 0.05, PRECO_SAI, 0.2), () => ({ rot: P2.rot })) }),
     // ele entra depois dos cartazes, sorri tímido (balança leve na cintura) e sai quando os jornais chegam
     Gente(PAR, VAN, { from: 92.55, to: 94.8, life: 0.5, shadow: false, mv: mvs(chega(PAR, 92.55, 93.15, 430, 9), sai(PAR, 94.25, 94.78, -560, 9),
       (t) => ({ rot: 1.6 * Math.sin((t - 93.3) * 5) * lin(t, 93.3, 93.6) * (1 - lin(t, 94.0, 94.25)), s: 1 + 0.02 * bump(t, 93.6, 0.15) })) }),
-    ...JORNAIS.map((j, i) => Hc(PAR, (w, h) => <Jornal w={w} h={h} tempestade={i === 2} />, [j.x, j.y], j.d, j.w, j.h,
+    ...JORNAIS.map((j, i) => Hc(PAR, (w, h) => <Jornal w={w} h={h} tempestade={i === 2} heroi={i === 0 ? "izq" : i === 1 ? "der" : undefined} />, [j.x, j.y], j.d, j.w, j.h,
       { from: j.t, mv: (t) => { const p = 1 - outC(lin(t, j.t, j.t + 0.32)); return { dx: dP(PAR, j.de[0] * p), dy: dP(PAR, j.de[1] * p), rot: j.rot + 25 * p * (i % 2 ? 1 : -1),
         s: 1 + 0.03 * bump(t, j.t + 0.34, 0.06) }; } })),
-    Hc(PAR, (w, h) => <Stamp txt="TORMENTA" from={TORMENTA} rot={-8} w={w} h={h} />, [512, 790], 9.0, 440, 140, { from: TORMENTA, to: 98.5 }),
+    Hc(PAR, (w, h) => <Stamp txt="TORMENTA" from={TORMENTA} rot={-8} w={w} h={h} />, [512, 790], 9.0, 380, 121, { from: TORMENTA, to: 98.5 }),
     W_J.layer],
   cam: [KV(T_ANU, [0, 0, 0]),
     KV(86.55, ver(PAR, [330, 600], 9.98, 1.45), 0, "io"),     // o cartaz do relógio
@@ -425,9 +432,9 @@ const Volta: React.FC<{ w: number; h: number; t0: number; t1: number }> = ({ w, 
   );
 };
 const CAJAS: Pc[] = [
-  { src: "obj-caja-nevera", px: 330, py: 1120, ph: 330, d: 8.42, base: true },
-  { src: "obj-caja-tv", px: 515, py: 1125, ph: 190, d: 8.4, base: true },
-  { src: "obj-caja-lavadora", px: 680, py: 1120, ph: 230, d: 8.38, base: true },
+  { src: "obj-caja-nevera", px: 315, py: 1120, ph: 330, d: 8.42, base: true },   // Conserto 1: 15 px à esquerda (era 330), fora do pé de Velasco
+  { src: "obj-caja-tv", px: 515, py: 1165, ph: 190, d: 8.4, base: true },          // Conserto 1: 40 px mais baixa (era 1125), o salto não cobre os pés dele
+  { src: "obj-caja-lavadora", px: 680, py: 1120, ph: 230, d: 8.38, base: true },   // igual: o mergulho e a costura C → D não mudam
 ];
 const salta = (t0: number) => (t: number): Mv => {
   const p = lin(t, t0 - 0.06, t0 + 0.16);
@@ -439,15 +446,15 @@ const KL: Cam = ver(CUB, BOCA, 8.3, 1.42);
 const CAM_CUB: Key[] = [KV(T_CUB, [0, 0, 0]),
   KV(116.3, ver(CUB, [512, 640], 21.34, 1.02), 0, "io"),          // o céu limpo, sem cor
   KV(116.95, ver(CUB, [518, 656], 21.34, 1.04), 0, "l"),
-  KV(117.9, ver(CUB, [540, 780], 11.09, 1.22), 5, "io"),           // «El barco venía sobrecargado»: entre as pilhas de caixas
-  KV(118.6, ver(CUB, [545, 770], 11.09, 1.25), 5.5, "l"),
+  KV(117.9, ver(CUB, [540, 670], 11.09, 1.22), 5, "io"),           // «El barco venía sobrecargado»: Velasco agarrado entre as pilhas, abaixo da pergunta
+  KV(118.6, ver(CUB, [545, 665], 11.09, 1.25), 5.5, "l"),
   KV(119.6, ver(CUB, [512, 760], 11.09, 1.1), 5, "io"),            // «prohibido llevar carga»: as duas pilhas e os pesos
   KV(120.45, ver(CUB, [512, 765], 11.09, 1.12), 5.5, "l"),
   KV(121.2, ver(CUB, [520, 770], 11.09, 1.12), 8, "o"),            // o peso inclina o navio
   KV(121.95, ver(CUB, [560, 660], 21.34, 1.04), 6, "io"),          // «no pudo dar la vuelta»: o mar
   KV(123.1, ver(CUB, [562, 655], 21.34, 1.05), 6, "l"),
-  KV(124.25, ver(CUB, [660, 790], 11.09, 1.25), 5, "io"),          // «contrabando»: as caixas da direita
-  KV(125.1, ver(CUB, [658, 788], 11.09, 1.27), 4.5, "l"),
+  KV(124.25, ver(CUB, [645, 700], 11.09, 1.15), 2.5, "io"),        // «contrabando»: Velasco e as caixas da direita (o carimbo no alto delas)
+  KV(125.1, ver(CUB, [645, 698], 11.09, 1.17), 2.5, "l"),
   KV(125.75, ver(CUB, [520, 955], 8.54, 1.2), 3, "io"),           // geladeira · televisor · lavadora
   KV(126.85, ver(CUB, [535, 960], 8.54, 1.24), 2, "l"),
   KV(127.05, KL, 1.5, "io"), ...mergulho(127.15, T_D - U, KL, W_L, 1.5).slice(1)];
@@ -457,11 +464,18 @@ const cubLayers: Layer[] = [FONT, ...fatias(CUB),
   Hc(CUB, (w, h) => <Peso w={w} h={h} t0={119.75} forte={CARGA} />, [730, 560], 10.95, 120, 200, { from: 119.75, to: 121.9 }),
   Hc(CUB, (w, h) => <Volta w={w} h={h} t0={121.25} t1={122.3} />, [600, 420], 21.0, 300, 300, { from: 121.25, to: 123.9 }),
   Hc(CUB, (w, h) => <Xis w={w} h={h} t0={VUELTA} />, [600, 410], 20.95, 220, 220, { from: VUELTA, to: 123.9 }),
-  Hc(CUB, (w, h) => <Stamp txt="CONTRABANDO" from={CONTRA} rot={-7} w={w} h={h} />, [660, 740], 10.9, 400, 85, { from: CONTRA, to: 125.65 }),
+  Hc(CUB, (w, h) => <Stamp txt="CONTRABANDO" from={CONTRA} rot={-7} w={w} h={h} />, [730, 530], 10.9, 260, 64, { from: CONTRA, to: 125.4, mv: aparece(CONTRA, 0.01, 125.22, 0.15) }),
   ...CAJAS.map((p, i) => L(CUB, p, { from: TS_CAJA[i] - 0.06, mv: salta(TS_CAJA[i]) })),
   W_L.layer];
+// Conserto 1: Velasco agarrado (o mesmo recorte do capítulo A) no chão do corredor, ao pé das pilhas (fatia 11,09), de
+// 117,0 (volta com a cor; a lembrança em cinza fica vazia) até o mergulho: entre os pesos (pilhas), abaixo da seta de volta,
+// à esquerda do carimbo e acima das três caixas que saltam. Treme com o navio e se encolhe em «carga» e «contrabando».
+const VCUB: Pc = { src: "velasco-agarrado", px: 505, py: 868, ph: 300, d: 11.0, base: true };
+const velCub = Gente(CUB, VCUB, { from: T_COR, life: 0.5, mv: (t) => ({ rot: 1.1 * Math.sin(t * 5.3) * lin(t, 117.0, 117.6) - 3.5 * bump(t, CARGA + 0.1, 0.15)
+  - 2.5 * bump(t, 121.2, 0.3) - 3 * bump(t, CONTRA + 0.06, 0.12) + 2 * bump(t, TS_CAJA[0] + 0.05, 0.1)
+  - 4 * outC(lin(t, TS_CAJA[2], TS_CAJA[2] + 0.2)), dx: -dP(CUB, 6) * bump(t, CONTRA + 0.06, 0.15) }) });
 const sCUBm: Shot = { a: T_CUB, b: T_COR, fade: 0, focus: cubFoco, desf: desf(T_CUB), tone: CUB_TOM, layers: cubLayers, cam: CAM_CUB };
-const sCUB: Shot = { a: T_COR, b: T_D, fade: 0.5, hits: [CONTRA], flash: [CONTRA], linhas: false, focus: cubFoco, layers: cubLayers, cam: CAM_CUB };
+const sCUB: Shot = { a: T_COR, b: T_D, fade: 0.5, hits: [CONTRA], flash: [CONTRA], linhas: false, focus: cubFoco, layers: [...cubLayers, velCub], cam: CAM_CUB };
 
 export const SHOTS_C: Shot[] = [sSAL, sANU, sRED, sCUBm, sCUB];
 export const CARTOES_C: Cartao[] = [];

@@ -3,11 +3,12 @@
 //   MAR    o mar ao meio-dia (39,967–59,633): abre VAZIO na câmera [0, 0, 0] (= o portal do fim de A); «Velasco» sobe da água
 //          e nada até a balsa, que sobe numa crista; «2 M» dourado ao lado da balsa em «dos metros»; «Desde ahí» ele já está
 //          sentado nela; «4» cinza em «cuatro» sobre os quatro companheiros (distâncias e viradas diferentes); o mais perto,
-//          braço erguido, pílula «SU COMPAÑERO DE LITERA» e o balão «¡REMA PARA ACÁ, GORDO!»; «No pudo» ele rema e não sai do
+//          braço erguido, em plano conjunto com a balsa (conserto 1: nada de close no rosto), pílula «SU COMPAÑERO DE LITERA» e o
+//          balão «¡REMA PARA ACÁ, GORDO!»; «No pudo» ele rema e não sai do
 //          lugar (setas de vento contra, pílula «CONTRA EL VIENTO»); «La mano» só a mão acima da água, que desce devagar e
 //          some (sem rosto, sem impacto), «< 2 M» cinza entre o remo e o lugar da mão; «el barco» o destróier pequeno some no
 //          horizonte; pílula «4 DÍAS DE BÚSQUEDA» no mar vazio; o papel oficial cruza a lente (carimbo «MUERTOS» em «muertos»,
-//          «8» cinza em «ocho») e sai revelando Velasco sozinho, pequeno, no canto do mar largo
+//          «8» cinza em «ocho») e sai revelando Velasco de perto, sozinho na balsa (conserto 1: a câmera pousa nele)
 //   NOC1   o mesmo enquadramento à noite (59,633–60,533, corte em «sin comer»): a câmera segue o mesmo avanço
 //   TAR    o mesmo avanço às 5 da tarde (60,533–66,767): pílula «LAS 5 DE LA TARDE» e impacto (sem flash) em «cinco»;
 //          barbatanas em círculo, ele de pé com o remo erguido em «llegaban»; elas mergulham e a pose dissolve nele mordendo a sola do
@@ -291,9 +292,10 @@ const PapelOficial: React.FC = () => {
     </div>
   );
 };
-// o avanço que atravessa os três céus (dia → noite → tarde, cortes nas palavras): Velasco pequeno no canto do mar largo
+// o avanço que atravessa os três céus (dia → noite → tarde, cortes nas palavras). Conserto 1: a câmera pousa nele (quem a fala
+// nomeia): Velasco com ≈ 36% → 41% da altura (a balsa ≈ 18% → 20%), acima da faixa da legenda
 const VELW: Pc = { src: "velasco-sentado", px: 360, py: 1040, ph: 170, d: 7.3, base: true };
-const P0: Cam = ver(MAR, [540, 885], 7.3, 1.04), P1: Cam = ver(MAR, [380, 975], 7.3, 1.55);
+const P0: Cam = ver(MAR, [362, 990], 7.3, 2.6), P1: Cam = ver(MAR, [362, 985], 7.3, 2.95);
 const AVANCO: Key[] = [KV(56.32, P0), KV(P_OUT, P0), KV(62.0, P1, 0, "l")];
 const avAt = (t: number) => mistura(P0, P1, lin(t, P_OUT, 62.0));
 const CAM_MAR: Key[] = [KV(T_B, [0, 0, 0]),
@@ -302,8 +304,9 @@ const CAM_MAR: Key[] = [KV(T_B, [0, 0, 0]),
   KV(42.62, ver(MAR, [470, 995], 7.2, 1.56), 0, "l"),            // «Desde ahí»: já sentado nela
   KV(43.05, ver(MAR, [585, 870], 7.6, 1.1), 0, "io"),            // os quatro, «4» em «cuatro»
   KV(45.2, ver(MAR, [578, 862], 7.6, 1.15), 0, "l"),
-  KV(45.95, ver(MAR, [765, 1000], 7.15, 1.8), 0, "io"),          // o de litera, braço erguido
-  KV(48.5, ver(MAR, [765, 990], 7.15, 1.82), 0, "l"),            // balão «¡REMA PARA ACÁ, GORDO!»
+  // conserto 1: nada de close no rosto em pânico; plano conjunto dele (≈ 23% da altura) com a balsa de Velasco e o balão
+  KV(45.95, ver(MAR, [630, 950], 7.17, 1.12), 0, "io"),          // o de litera, braço erguido, ao lado da balsa
+  KV(48.5, ver(MAR, [628, 952], 7.17, 1.17), 0, "l"),            // balão «¡REMA PARA ACÁ, GORDO!»
   KV(49.1, ver(MAR, [498, 990], 7.2, 1.55), 0, "io"),            // «No pudo»: rema contra o vento
   KV(50.6, ver(MAR, [496, 985], 7.2, 1.6), 0, "l"),
   KV(51.2, ver(MAR, [530, 1020], 7.15, 1.7), 0, "io"),          // o remo e a mão; a mão desce devagar
@@ -324,18 +327,22 @@ const sMAR: Shot = { a: T_B, b: T_NO1, fade: 0, hits: [CUATRO], flash: [], linha
     pic(MAR, VR, undefined, { from: NO_PUDO, to: 56.32, mv: mvs(boia(1, 0.7), (t) => ({ rot: 3.5 * Math.sin((t - NO_PUDO) * 6.5) * (t < 50.75 ? 1 : 0.25),
       dx: -dP(MAR, 14 * lin(t, 48.9, 50.7)) })) }),
     Hc(MAR, (w, h) => <Viento w={w} h={h} t0={48.75} t1={50.75} />, [600, 775], 7.0, 200, 110, { from: 48.75, to: 50.75 }),
-    agua(MAR, F1, { from: 42.55, sobe: 42.55, to: 46.0, mv: agita(1) }), agua(MAR, F2, { from: 42.62, sobe: 42.62, to: 46.0, mv: agita(2) }),
-    agua(MAR, F3, { from: 42.68, sobe: 42.68, to: 46.0, mv: agita(3) }),
+    // os três de longe somem entre as ondas (pequenos, longe) antes do plano conjunto, que agora os teria no quadro; a camada
+    // acaba quando acaba de afundar (senão a faixa da linha d'água ficava como um retângulo solto)
+    agua(MAR, F1, { from: 42.55, sobe: 42.55, afunda: 45.42, durA: 0.45, to: 45.87, mv: agita(1) }),
+    agua(MAR, F2, { from: 42.62, sobe: 42.62, afunda: 45.5, durA: 0.45, to: 45.95, mv: agita(2) }),
+    agua(MAR, F3, { from: 42.68, sobe: 42.68, afunda: 45.56, durA: 0.42, to: 45.98, mv: agita(3) }),
     agua(MAR, NEAR, { from: 42.7, to: 52.75, baixa: baixaNear, mv: (t) => { const m = agita(4)(t), k = t < 49.0 ? 1 : 0.3;
       return { dy: (m.dy ?? 0) * k, rot: (m.rot ?? 0) * k + 3 * Math.sin(t * 9) * (t > 47.3 && t < 48.6 ? 1 : 0) }; } }),
     num(MAR, [430, 560], 7.5, 130, [CUATRO], ["4"], CINZA, { mv: aparece(CUATRO, 0.01, 45.0, 0.2) }),
-    Hc(MAR, (w, h) => <Balao w={w} h={h} t0={REMA} t1={48.62} txt={["¡REMA PARA ACÁ,", "GORDO!"]} tx={0.22} />, [830, 790], 7.1, 180, 120, { from: REMA, to: 48.85 }),
+    Hc(MAR, (w, h) => <Balao w={w} h={h} t0={REMA} t1={48.62} txt={["¡REMA PARA ACÁ,", "GORDO!"]} tx={0.45} />, [776, 765], 7.1, 250, 150, { from: REMA, to: 48.85 }), // ≈ 49 px de letra no plano conjunto
     Hc(MAR, (w, h) => <Ondita w={w} h={h} t0={52.45} />, [672, 1075], 7.14, 120, 34, { from: 52.45, to: 54.2 }),
     Hc(MAR, (w, h) => <Medida w={w} h={h} t0={MENOS} txt="< 2 M" cor={CINZA} abaixo />, [629, 1100], 7.12, 78, 64, { from: MENOS, mv: aparece(MENOS, 0.01, 53.3, 0.3) }),
     pic(MAR, { src: "obj-destructor", px: 585, py: 463, ph: 40, d: 11.9, base: true }, undefined, { from: 53.2, to: 55.2,
       mv: (t) => ({ dx: dP(MAR, 60 * lin(t, 53.2, 55.0)), s: 1 - 0.25 * lin(t, 53.2, 55.0), o: 1 - lin(t, 54.55, 55.05) }) }),
     pic(MAR, VELW, undefined, { from: 56.32, mv: boia(9) }),
-    tela(CAM_MAR, 4.6, <PapelOficial />, { from: P_IN, to: P_OUT + 0.26 })],
+    // d 5,5: a câmera de perto (P0) chega a z ≈ 4,5 debaixo do papel; com d 4,6 ele sumia (d − z < 0,25). Ainda na frente da fatia 6
+    tela(CAM_MAR, 5.5, <PapelOficial />, { from: P_IN, to: P_OUT + 0.26 })],
   cam: CAM_MAR };
 
 // =====================================================================================================================
@@ -359,20 +366,28 @@ const aleta = (th0: number, th1: number, d: number, t0: number, t1: number) => {
     { from: t0, to: t1 + 0.32, sobe: t0, afunda: t1, durA: 0.3,
       mv: (t) => ({ dx: dP(TAR, 178 * Math.cos(th(t))), dy: dP(TAR, 42 * Math.sin(th(t))), s: 1 + 0.12 * Math.sin(th(t)) }) });
 };
-// a onda que cruza a lente (mergulho na onda → a noite): faixa de água que sobe e passa; presa à tela nos dois planos
-const O0 = 66.37, O1 = 67.17;
+// a onda que cruza a lente (mergulho na onda → a noite): faixa de água que sobe e passa; presa à tela nos dois planos.
+// Conserto 1: mais curta e mais rápida (0,5 s): cobre a tela inteira só em 66,73–66,80 (os quadros 2002–2004, em volta do corte
+// 66,767); a borda de trás também é crista (ondulada, com espuma), nunca uma reta, e a água se desfaz em 66,80–66,95 (a noite
+// aparece por trás enquanto ela sobe)
+const O0 = 66.518, O1 = 67.018, HO = 2550;
+const crista = (alto: number, baixo: number, fase: number) =>
+  Array.from({ length: 13 }, (_, i) => `Q ${i * 90 + 45} ${(i + fase) % 2 ? baixo : alto} ${i * 90 + 90} 0`).join(" ");
 const Onda: React.FC = () => {
   const NOW = useNow(), u = lin(NOW, O0, O1);
   if (u <= 0 || u >= 1) return null;
-  const H = 4000, top = 1920 - (1920 + H) * u;
-  const crista = Array.from({ length: 13 }, (_, i) => `Q ${i * 90 + 45} ${i % 2 ? 20 : -30} ${i * 90 + 90} 0`).join(" ");
+  const top = 1945 - 4505 * u, fim = top - 10 + HO, cauda = crista(-50, 36, 1), op = 1 - io(lin(NOW, 66.8, 66.95));
   return (
-    <div style={{ width: 1080, height: 1920, position: "relative", overflow: "hidden" }}>
+    <div style={{ width: 1080, height: 1920, position: "relative", overflow: "hidden", opacity: op }}>
       <svg width={1160} height={80} style={{ position: "absolute", left: -40, top: top - 50 }} viewBox="0 -40 1160 80">
-        <path d={`M 0 0 ${crista} L 1160 40 L 0 40 Z`} fill="#f2ead3" />
+        <path d={`M 0 0 ${crista(-30, 20, 0)} L 1160 40 L 0 40 Z`} fill="#f2ead3" />
       </svg>
-      <div style={{ position: "absolute", left: -40, top: top - 10, width: 1160, height: H,
-        background: "linear-gradient(#f2ead3 0, #d9e7e6 50px, #2f7b8a 160px, #14495f 900px, #0d2e4a 2200px, #121a44 3600px, #26386f 4000px)" }} />
+      <div style={{ position: "absolute", left: -40, top: top - 10, width: 1160, height: HO,
+        background: "linear-gradient(#f2ead3 0, #d9e7e6 50px, #2f7b8a 160px, #14495f 800px, #0d2e4a 1500px, #121a44 2550px)" }} />
+      <svg width={1160} height={140} style={{ position: "absolute", left: -40, top: fim - 60 }} viewBox="0 -60 1160 140">
+        <path d={`M 0 -60 L 0 0 ${cauda} L 1170 -60 Z`} fill="#121a44" />
+        <path d={`M 0 0 ${cauda}`} fill="none" stroke="rgba(214,230,244,.5)" strokeWidth={9} strokeLinecap="round" />
+      </svg>
     </div>
   );
 };
@@ -427,15 +442,18 @@ const Linha: React.FC<{ w: number; h: number; t0: number }> = ({ w, h, t0 }) => 
 const BALSA_P: Pc = { src: "obj-balsa", px: 300, py: 940, ph: 170, d: 10.0, base: true };
 const VELP: Pc = { src: "velasco-playa", px: 430, py: 1072, ph: 125, d: 9.0, flip: true, base: true };
 const PlayaFoto: React.FC = () => <><PecaImg p={BALSA_P} /><PecaImg p={VELP} /></>;
-const W_PLA = iris(NOC, [540, 790], 7.15, 250, 72.92, T_PLA - U, PLA, <PlayaFoto />);
-const KL: Cam = ver(NOC, [540, 790], 7.2, 2.0);
+// conserto 1: a câmera fica perto de Velasco o tempo todo (ele ≈ 40% da altura, a balsa ≈ 20%); a lupa é menor e sai do pulso
+// para o alto, junto da cabeça, para caber no mesmo enquadramento. A íris tem o raio do mostrador da lupa (0,44 × LUPA_S)
+const LUPA_C: V2 = [445, 830], LUPA_S = 100, PULSO: V2 = [374, 932];
+const W_PLA = iris(NOC, LUPA_C, 7.15, (0.44 * LUPA_S) / (0.348 * 0.8113), 72.92, T_PLA - U, PLA, <PlayaFoto />);
+const KL: Cam = ver(NOC, [393, 910], 7.22, 2.82);
 const CAM_REL: Key[] = [KV(T_REL, ver(NOC, [480, 830], 5.0, 1.03)),
   KV(67.6, ver(NOC, [498, 830], 5.0, 1.08), 0, "l"),              // o celular entra com a mesma hora
   KV(68.45, ver(NOC, [505, 836], 5.0, 1.1), 0, "l"),
-  KV(69.1, ver(NOC, [385, 960], 7.3, 1.6), 0, "io"),              // «Él miraba su reloj»: ele, de noite
-  KV(70.7, ver(NOC, [380, 965], 7.3, 1.68), 0, "l"),
-  KV(71.25, ver(NOC, [455, 880], 7.25, 1.6), 0, "io"),            // a lupa sai do pulso
-  KV(72.5, ver(NOC, [455, 840], 7.22, 1.75), 0, "io"),
+  KV(69.1, ver(NOC, [372, 985], 7.3, 2.85), 0, "io"),             // «Él miraba su reloj»: ele, de noite, de perto
+  KV(70.45, ver(NOC, [372, 982], 7.3, 2.95), 0, "l"),
+  KV(71.05, ver(NOC, [390, 917], 7.25, 2.75), 0, "io"),           // a lupa sai do pulso (ele e a lupa no quadro, abaixo de «10 DÍAS»)
+  KV(72.5, ver(NOC, [392, 912], 7.23, 2.8), 0, "io"),
   ...mergulho(72.92, T_PLA - U, KL, W_PLA)];
 const sREL: Shot = { a: T_REL, b: T_PLA, fade: 0, focus: (t) => 5 + 2.3 * lin(t, 68.45, 69.0),
   layers: [FONT, ...fatias(NOC),
@@ -444,8 +462,8 @@ const sREL: Shot = { a: T_REL, b: T_PLA, fade: 0, focus: (t) => 5 + 2.3 * lin(t,
       mv: (t) => ({ dy: dP(NOC, 950 * Math.pow(lin(t, 68.42, 68.9), 2)), rot: 1.8 * Math.sin((t - 66.7) * 1.3) - 6 * lin(t, 68.42, 68.9) }) }),
     Hc(NOC, (w, h) => <Celular w={w} h={h} />, [662, 860], 5.1, 215, 440, { from: MIRAS, to: 68.85,
       mv: (t) => ({ dx: dP(NOC, 480 * (1 - outC(lin(t, MIRAS, MIRAS + 0.32))) + 520 * Math.pow(lin(t, 68.4, 68.8), 2)), rot: 4 * (1 - outC(lin(t, MIRAS, MIRAS + 0.4))) - 1.5 }) }),
-    Hc(NOC, (w, h) => <Linha w={w} h={h} t0={LUPA} />, [457, 861], 7.22, 166, 142, { from: LUPA }),
-    Hc(NOC, (w, h) => <Lupa w={w} h={h} />, [540, 790], 7.2, 160, 160, { from: LUPA }),
+    Hc(NOC, (w, h) => <Linha w={w} h={h} t0={LUPA} />, [(PULSO[0] + LUPA_C[0]) / 2, (PULSO[1] + LUPA_C[1]) / 2], 7.22, LUPA_C[0] - PULSO[0], PULSO[1] - LUPA_C[1], { from: LUPA }),
+    Hc(NOC, (w, h) => <Lupa w={w} h={h} />, LUPA_C, 7.2, LUPA_S, LUPA_S, { from: LUPA }),
     W_PLA.layer,
     tela(CAM_REL, 4.5, <Onda />, { to: O1 })],
   cam: CAM_REL };

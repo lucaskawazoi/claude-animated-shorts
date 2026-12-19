@@ -209,13 +209,14 @@ const Faiscas: React.FC<{ w: number; h: number; t0: number; t1: number }> = ({ w
   );
 };
 // a caixa que o guindaste sobe, com o estêncil do porto pintado na madeira: «MOBILE» em «Mobile», «1955» em «1955»
-const T_MOBILE = 17.44, T_1955 = 19.02;
+// conserto 1: o estêncil apaga antes do mergulho (23,85–24,1), para não virar letra gigante cortada nem ficar sob o portal
+const T_MOBILE = 17.44, T_1955 = 19.02, T_APAGA = 23.85;
 const CajaGrua: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const NOW = useNow(), bh = (w * 827) / 813;
+  const NOW = useNow(), bh = (w * 827) / 813, o = 1 - lin(NOW, T_APAGA, T_APAGA + 0.25);
   const pop = (a: number) => (NOW < a ? 0 : 1 + 0.35 * (1 - outC((NOW - a) / 0.18)));
-  const linha = (txt: string, a: number, top: number): React.ReactNode => NOW < a ? null : (
+  const linha = (txt: string, a: number, top: number): React.ReactNode => NOW < a || o <= 0 ? null : (
     <div style={{ position: "absolute", left: 0, top, width: w, textAlign: "center", fontFamily: "Baloo", fontSize: w * 0.2, lineHeight: 1, color: "#f6efdc",
-      WebkitTextStroke: `${w * 0.016}px #1e1818`, paintOrder: "stroke fill", transform: `scale(${pop(a)})`, letterSpacing: w * 0.01 }}>{txt}</div>
+      WebkitTextStroke: `${w * 0.016}px #1e1818`, paintOrder: "stroke fill", transform: `scale(${pop(a)})`, letterSpacing: w * 0.01, opacity: o }}>{txt}</div>
   );
   return (
     <div style={{ width: w, height: h, position: "relative" }}>
@@ -333,7 +334,9 @@ const sRED2 = { a: T_RED2, b: T_MESA, fade: 0, focus: 5.85, desf: desf(T_RED2),
 // =====================================================================================================================
 const G1: Pc = { src: "marineros-grupo", px: 560, py: 1180, ph: 460, d: 10, base: true };
 const G2: Pc = { src: "marineros-grupo", px: 470, py: 1150, ph: 420, d: 10, flip: true, base: true };
-const GRP: Pc = { src: "marineros-grupo", px: 330, py: 1150, ph: 380, d: 11.9, base: true }; // no cais (foto 3 e plano MUE)
+// no cais (foto 3 e plano MUE). Conserto 1: menor e mais à direita (x 262–528), para caber INTEIRO em todo o plano MUE
+// (a câmera agora fica centrada, x ≈ 520–548; antes ia a x 650 e cortava o marinheiro da esquerda na borda)
+const GRP: Pc = { src: "marineros-grupo", px: 395, py: 1150, ph: 340, d: 11.9, base: true };
 const FOTOS = 12.24;
 const cai = (t1: number, rot0: number, dx: number) => (t: number): Mv => {
   const p = lin(t, t1 - 0.28, t1), q1 = 1 - outC(p);
@@ -355,23 +358,34 @@ const sMESA = { a: T_MESA, b: T_MUE, fade: 0, focus: 10,
 // MUE · 14,3 → 24,87 · «Para entenderlo, hay que subir a un barco de guerra colombiano, el Caldas, en Mobile, Alabama, en
 // febrero de 1955. Llevaba ocho meses ahí, en reparación. Y volvía a casa con la cubierta llena de cajas.»
 // =====================================================================================================================
-const CAJA_CUB: V2 = [620, 640]; // a caixa do guindaste, já no alto
+const CAJA_CUB: V2 = [612, 655]; // a caixa do guindaste, já no alto (conserto 1: madeira lisa abaixo do estêncil, que já apagou)
+// conserto 1: o halo do mastro. A p1 do cen-muelle guarda uma cópia pálida do mastro e da superestrutura, maior que a da p2,
+// e buracos em volta: com p1 = p2 = 17,77 («seguro») a sobra aparece como contorno claro. Por cima de p1/p2, na MESMA
+// profundidade e com o mesmo desfoque, vai a pintura inteira recortada acima de tudo o que é p3/p4 (prédio da esquerda a
+// partir de y 650, proa a partir de y 740): ali o resultado é a pintura exata, como dentro da foto 3.
+const CeuMuelle: React.FC<{ w: number; h: number }> = ({ w, h }) => (
+  <div style={{ width: w, height: h, backgroundImage: `url(${img("cen-muelle.jpg")})`, backgroundSize: "100% 100%",
+    clipPath: `polygon(0 0, 100% 0, 100% ${(725 / 15.36).toFixed(2)}%, ${(175 / 10.24).toFixed(2)}% ${(725 / 15.36).toFixed(2)}%, ${(175 / 10.24).toFixed(2)}% ${(640 / 15.36).toFixed(2)}%, 0 ${(640 / 15.36).toFixed(2)}%)` }} />
+);
 const VAG: Pc = { src: "velasco-agarrado", px: 640, py: 1240, ph: 470, d: 8.4, base: true };
 const NEV: Pc = { src: "obj-caja-nevera", px: 420, py: 1235, ph: 380, d: 8.45, base: true };
 const LAV: Pc = { src: "obj-caja-lavadora", px: 300, py: 1290, ph: 220, d: 8.3, base: true };
 const CAJ: Pc = { src: "obj-caja", px: 830, py: 1248, ph: 260, d: 8.36, base: true };
 const CubFoto: React.FC = () => <><PecaImg p={NEV} /><PecaImg p={VAG} /><PecaImg p={LAV} /><PecaImg p={CAJ} /></>;
 const WB = iris(MUE, CAJA_CUB, 11.98, 70, 24.1, T_CUB - U, CUB, <CubFoto />);
-const KB: Cam = ver(MUE, [620, 690], 12.0, 1.2);
+const KB: Cam = ver(MUE, [548, 690], 12.0, 1.2);
 const sMUE = { a: T_MUE, b: T_CUB, fade: 0, focus: 16, desf: desf(T_MUE),
   layers: [FONT, ...fatias(MUE),
+    Hc(MUE, (w, h) => <CeuMuelle w={w} h={h} />, [512, 768], 17.77, 1024, 1536, { sharp: false }),
     L(MUE, GRP, { mv: (t: number): Mv => { const a = lin(t, T_MUE, T_MUE + 0.4); return { rot: 0.7 * a * Math.sin((t - T_MUE) * 2.4), s: 1 + 0.006 * a * Math.sin((t - T_MUE) * 4.1) }; } }),
     Hc(MUE, (w, h) => <CajaGrua w={w} h={h} />, [620, 400], 12.0, 170, 1200, { mv: (t: number): Mv => ({ dy: -dP(MUE, 300) * outC(lin(t, 17.5, 19.8)), rot: 1.2 * Math.sin((t - T_MUE) * 1.7) }) }),
     Hc(MUE, (w, h) => <Faiscas w={w} h={h} t0={20.6} t1={22.4} />, [720, 860], 17.6, 330, 330, { from: 20.6, to: 22.4 }),
     WB.layer],
-  cam: [KV(T_MUE, [0, 0, 0]), KV(15.9, ver(MUE, [650, 650], 17.77, 1.15), 0, "io"), KV(16.55, ver(MUE, [650, 840], 17.77, 1.12), 0, "io"),
-    KV(19.3, ver(MUE, [625, 870], 17.77, 1.16), 0, "l"), KV(20.55, ver(MUE, [652, 830], 17.77, 1.12), 0, "io"), KV(22.3, ver(MUE, [658, 835], 17.77, 1.13), 0, "l"),
-    KV(23.5, ver(MUE, [622, 700], 12.0, 1.16), 0, "io"), KV(24.08, KB, 0, "l"), ...mergulho(24.1, T_CUB - U, KB, WB).slice(1)] };
+  // conserto 1: câmera centrada (x 518–548): a borda esquerda, na profundidade do grupo, fica em x ≤ 248 até o mergulho
+  // (o grupo começa em 262); antes ia a x 650 e deixava o marinheiro da esquerda cortado de 16 a 24 s
+  cam: [KV(T_MUE, [0, 0, 0]), KV(15.9, ver(MUE, [520, 700], 17.77, 1.15), 0, "io"), KV(16.55, ver(MUE, [525, 840], 17.77, 1.12), 0, "io"),
+    KV(19.3, ver(MUE, [508, 870], 17.77, 1.16), 0, "l"), KV(20.55, ver(MUE, [525, 830], 17.77, 1.12), 0, "io"), KV(22.3, ver(MUE, [526, 835], 17.77, 1.13), 0, "l"),
+    KV(23.5, ver(MUE, [545, 700], 12.0, 1.16), 0, "io"), KV(24.08, KB, 0, "l"), ...mergulho(24.1, T_CUB - U, KB, WB).slice(1)] };
 
 // =====================================================================================================================
 // CUB · 24,87 → 39,97 · «El 28 de febrero, a dos horas de Cartagena, el cielo estaba limpio. Pero el barco llevaba una hora
@@ -386,6 +400,21 @@ const SPL: V2 = [300, 1060];
 const WS = iris(CUB, SPL, 7.95, 110, 39.13, T_B - U, CEN_MAR);
 const KS: Cam = ver(CUB, [410, 1000], 8.0, 1.42);
 const tremor = (t: number) => lin(t, 28.6, 30.4);
+// conserto 1 (achado na costura MUE → CUB, q745/746): a parede de baixo da torre (boia, cano, escada) não está em fatia
+// nenhuma (buraco na p1 e na p2), e a p0 remendada mostra ali uma faixa lisa de mar: o convés «estalava» ao trocar da foto
+// para as fatias. Remendo na profundidade da torre (p1 = 21,34) com a pintura inteira; o que está mais perto fica na frente.
+// Na mesma camada, o chão logo abaixo do fim do chão da p1 (y 956): na vista do céu (27,7–28,6) a câmera sobe, a p2 e a p3
+// descem para fora do quadro e sobrava ali a p0 lisa (bloco azul-escuro de borda reta). As fatias mais perto ficam na frente.
+const PAREDE = [[415, 395], [555, 395], [590, 330], [600, 215], [660, 215], [680, 330], [700, 340], [700, 545], [415, 545]];
+// (e a coluna à esquerda das caixas da p1, x 100–180: ali a p2 também desce e sobrava um retângulo de céu claro na borda)
+const CHAO = [[100, 300], [180, 300], [180, 900], [790, 900], [790, 1160], [100, 1160]];
+const poli = (P: number[][]) => `polygon(${P.map(([x, y]) => `${(x / 10.24).toFixed(2)}% ${(y / 15.36).toFixed(2)}%`).join(", ")})`;
+const ParedeTorre: React.FC<{ w: number; h: number }> = ({ w, h }) => (
+  <div style={{ width: w, height: h, position: "relative" }}>
+    {[PAREDE, CHAO].map((P, i) => <div key={i} style={{ position: "absolute", left: 0, top: 0, width: w, height: h, backgroundImage: `url(${img("cen-cubierta.jpg")})`,
+      backgroundSize: "100% 100%", clipPath: poli(P) }} />)}
+  </div>
+);
 const cai8 = (k: number): Layer => {
   const t0 = TS8[k], p: Pc = { src: "velasco-cae", px: XS8[k], py: YS8[k], ph: 128 + 6 * (k % 4), d: 10.4 + 0.06 * k, flip: k % 2 === 1 };
   return L(CUB, p, { from: t0, to: t0 + 0.62, mv: (t: number): Mv => { const u = lin(t, t0, t0 + 0.6);
@@ -394,6 +423,7 @@ const cai8 = (k: number): Layer => {
 const sCUB = { a: T_CUB, b: T_B, fade: 0, hits: [LADO], flash: [], linhas: false, desf: desf(T_CUB),
   focus: (t: number) => 8.4 + 12.6 * (lin(t, 26.8, 27.6) - lin(t, 29.6, 30.5)), // o céu e a torre nítidos em «cielo limpio»
   layers: [FONT, ...fatias(CUB),
+    Hc(CUB, (w, h) => <ParedeTorre w={w} h={h} />, [512, 768], 21.34, 1024, 1536, { sharp: false }),
     ...[0, 1, 2, 3, 4, 5, 6, 7].map(cai8),
     L(CUB, NEV, { mv: (t: number): Mv => { const u = outC(lin(t, SOLTO, SOLTO + 0.5)); return { dx: -dP(CUB, 300) * u, rot: -9 * u + 1.2 * tremor(t) * Math.sin(t * 6), o: 1 - lin(t, SOLTO + 0.35, SOLTO + 0.55) }; } }),
     L(CUB, VAG, { to: EL, mv: (t: number): Mv => ({ rot: 1.4 * tremor(t) * Math.sin(t * 5.3) - 4 * bump(t, LADO + 0.1, 0.15), dx: -dP(CUB, 14) * bump(t, LADO + 0.1, 0.2) }) }),
@@ -408,7 +438,8 @@ const sCUB = { a: T_CUB, b: T_B, fade: 0, hits: [LADO], flash: [], linhas: false
     Hc(CUB, (w, h) => <Respingo w={w} h={h} t0={AGUA} />, [SPL[0], SPL[1] + 20], 7.97, 300, 130, { from: AGUA, to: AGUA + 0.65 }),
     WS.layer],
   cam: [KV(T_CUB, [0, 0, 0]), KV(26.3, ver(CUB, [512, 900], 8.54, 1.2), 0, "io"),
-    KV(28.15, ver(CUB, [440, 520], 21.34, 1.06), 0, "io"), KV(28.7, ver(CUB, [445, 525], 21.34, 1.065), 0, "l"),      // «el cielo estaba limpio»
+    // «el cielo estaba limpio» (conserto 1: x 440/445 → 455/460, para a beirada esquerda da p4 ficar fora do quadro)
+    KV(28.15, ver(CUB, [455, 520], 21.34, 1.06), 0, "io"), KV(28.7, ver(CUB, [460, 525], 21.34, 1.065), 0, "l"),
     KV(30.35, ver(CUB, [560, 880], 8.54, 1.3), 6, "io"),                                                         // «ladeándose»: 6° e fica
     KV(31.35, ver(CUB, [640, 950], 8.4, 1.45), 6, "io"), KV(33.1, ver(CUB, [620, 960], 8.4, 1.5), 6.5, "l"),        // Velasco + faixa
     KV(34.4, ver(CUB, [560, 930], 8.4, 1.38), 7, "io"), KV(36.0, ver(CUB, [540, 920], 8.4, 1.35), 7.5, "l"),
@@ -418,7 +449,8 @@ const sCUB = { a: T_CUB, b: T_B, fade: 0, hits: [LADO], flash: [], linhas: false
 
 export const SHOTS_A = [sMAR0, sSAL, sRED1, sPUE, sRED2, sMESA, sMUE, sCUB] as unknown as import("./motor").Shot[];
 export const CARTOES_A: Cartao[] = [
-  { src: "caldas-1948", ext: "jpg", a: 16.6, b: 19.4, w: 640, titulo: "EL CALDAS", sub: "FOTO REAL · 1948", rot: -2.5, lado: "e", foco: [0.5, 0.62] },
+  // conserto 1: só o título de 48 px (o subtítulo de 30 px era ilegível no celular; a voz já diz «el Caldas»)
+  { src: "caldas-1948", ext: "jpg", a: 16.6, b: 19.4, w: 640, titulo: "FOTO REAL · 1948", rot: -2.5, lado: "e", foco: [0.5, 0.62] },
 ];
 export const ROTULOS_A: Rotulo[] = [
   { a: 5.2, b: 6.5, txt: "QUÉ PASÓ DE VERDAD" },
@@ -426,9 +458,10 @@ export const ROTULOS_A: Rotulo[] = [
   { a: 10.36, b: 11.75, txt: "LA PRUEBA" },
   { a: 12.24, b: 13.9, txt: "FOTOS DE MARINEROS", cor: "ouro" },
   { a: 20.83, b: 22.4, txt: "8 MESES" },
-  { a: 23.86, b: 25.25, txt: "LLENA DE CAJAS" },
-  { a: 25.36, b: 26.4, txt: "28 DE FEBRERO" },
-  { a: 26.46, b: 28.5, txt: "A 2 HORAS DE CARTAGENA" },
+  // conserto 1: «LLENA DE CAJAS» só depois que o convés encheu o quadro (T_CUB = 24,867); as duas seguintes andam junto
+  { a: 24.9, b: 25.8, txt: "LLENA DE CAJAS" },
+  { a: 25.84, b: 26.8, txt: "28 DE FEBRERO" },
+  { a: 26.84, b: 28.5, txt: "A 2 HORAS DE CARTAGENA" },
   { a: 29.37, b: 30.65, txt: "UNA HORA LADEÁNDOSE" },
   { a: 34.58, b: 36.1, txt: "CERCA DEL MEDIODÍA" },
 ];

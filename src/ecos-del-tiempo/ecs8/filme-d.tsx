@@ -110,9 +110,14 @@ const Jornal: React.FC<{ w: number; h: number; sombra?: boolean }> = ({ w, h, so
 // =====================================================================================================================
 // IMP · 127,87 → 132,40 · «El periódico lo publicó en catorce capítulos, y las ventas casi se duplicaron.»
 // =====================================================================================================================
-const PILHAS: V2[] = [[250, 1330], [390, 1338], [530, 1330]]; // pé de cada pilha (px da pintura), no corredor da frente
-const PIL_W = 120, PIL_H = 240, BOCA: V2 = [650, 720]; // a boca da rotativa, de onde saem as folhas
+const PILHAS: V2[] = [[335, 1330], [455, 1338], [575, 1330]]; // pé de cada pilha (px da pintura), no corredor da frente
+// Conserto 1: o repórter vê o jornal sair (a oficina não fica mais 4,5 s sem ninguém); entra pela esquerda e para inteiro
+const REPI: Pc = { src: "reportero-fotos", px: 190, py: 1470, ph: 540, d: 5.8, base: true };
+const ENTRA_I = 128.3, PARA_I = 128.95;
+const PIL_W = 105, PIL_H = 240, BOCA: V2 = [650, 720]; // a boca da rotativa, de onde saem as folhas
 const DUPLICARON = 131.33;
+const repiMv = (t: number): Mv => ({ dx: -dP(IMP, 380) * (1 - outC(lin(t, ENTRA_I, PARA_I))),
+  dy: (anda(ENTRA_I, PARA_I, 0, 8)(t).dy ?? 0) - dP(IMP, 14 * bump(t, DUPLICARON + 0.08, 0.12)) });
 const cresce = (k: number, t: number) => 0.42 * outC(lin(t, 128.45 + 0.1 * k, 130.3)) + 0.58 * outC(lin(t, 130.4 + 0.12 * k, 131.25 + 0.08 * k));
 const Pilha: React.FC<{ w: number; h: number; k: number }> = ({ w, h, k }) => {
   const NOW = useNow(), g = cresce(k, NOW), hh = h * g;
@@ -165,16 +170,17 @@ const JornalFoto: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   );
 };
 const P_SAL: Portal = { alvo: Wc(IMP, NJ[0], NJ[1] + FOTO_DY, NJ_D), hp: FOTO_H * pxc(IMP), d: NJ_D };
-const KIMP: Cam = ver(IMP, [470, 990], 5.9, 1.28);
+const KIMP: Cam = ver(IMP, [565, 990], 5.9, 1.22); // o repórter já saiu pela esquerda (nunca cortado parado)
 const sIMP: Shot = { a: T_D, b: T_SAL, fade: 0, focus: (t) => (t < 130.5 ? 11.2 : 6), desf: desf(T_D), atmos: { poeira: 10, seed: 41, de: T_D + 0.2 },
   layers: [FONT, ...fatias(IMP),
     ...PILHAS.map(([x, y], k) => Hc(IMP, (w, h) => <Pilha w={w} h={h} k={k} />, [x, y - PIL_H / 2], 5.9, PIL_W, PIL_H, { from: 128.4 })),
     Hc(IMP, (w, h) => <Folhas w={w} h={h} />, [FOL_X0 + FOL_W / 2, FOL_Y0 + FOL_H / 2], 5.95, FOL_W, FOL_H, { from: 128.25, to: 131.4 }),
-    Hc(IMP, (w, h) => <Selo w={w} h={h} t0={DUPLICARON} txt="× 2" />, [330, 860], 5.9, 210, 120, { from: DUPLICARON }),
+    Hc(IMP, (w, h) => <Selo w={w} h={h} t0={DUPLICARON} txt="× 2" />, [450, 725], 5.9, 210, 120, { from: DUPLICARON }),
+    Gente(IMP, REPI, { from: ENTRA_I, life: 0.6, mv: repiMv }),
     Hc(IMP, (w, h) => <JornalFoto w={w} h={h} />, NJ, NJ_D, NJ_W, NJ_H, { from: NJ_A,
       mv: (t) => { const p = outC(lin(t, NJ_A, NJ_B)); return { rot: 720 * (1 - p), s: 0.08 + 0.92 * p }; } })],
-  cam: [KV(T_D, [0, 0, 0]), KV(128.85, ver(IMP, [640, 730], 11.22, 1.3), 0, "io"), KV(129.9, ver(IMP, [560, 830], 11.22, 1.36), 0, "l"),
-    KV(130.85, ver(IMP, [410, 990], 5.9, 1.2), 0, "io"), KV(131.6, ver(IMP, [430, 990], 5.9, 1.24), 0, "l"), KV(131.95, KIMP, 0, "io"),
+  cam: [KV(T_D, [0, 0, 0]), KV(128.95, ver(IMP, [365, 955], 5.9, 1.1), 0, "io"), KV(129.9, ver(IMP, [368, 958], 5.9, 1.12), 0, "l"),
+    KV(130.85, ver(IMP, [374, 962], 5.9, 1.14), 0, "io"), KV(131.55, ver(IMP, [380, 962], 5.9, 1.15), 0, "l"), KV(131.95, KIMP, 0, "io"),
     ...mergulho(132.0, T_SAL - U, KIMP, P_SAL).slice(1)] };
 
 // =====================================================================================================================
@@ -305,8 +311,12 @@ const sFOTO: Shot = { a: T_FOTO, b: T_PUE, fade: 0, tone: SEPIA, hits: [MARCA], 
 // =====================================================================================================================
 const PORTA: V2 = [695, 640], PORTA_W = 222, PORTA_H = 632, FECHA0 = 145.95, FECHA1 = 146.42, CERRADO = 146.62;
 // a porta dupla do jornal: aberta e acesa por dentro; as duas folhas fecham em «con el periódico»
+// Conserto 1: o repórter («según el reportero») de pé no vão, contra a luz, recua um passo quando as folhas começam a
+// fechar e some atrás delas; a luz deixou de ser um bloco chapado (corredor com paredes na sombra, lâmpada no alto, chão)
+const REPP: Pc = { src: "reportero-fotos", px: 0, py: 0, ph: 0, d: 0, base: true }; // posição dada dentro da porta
 function Porta({ w, h }: { w: number; h: number }) {
   const NOW = useNow(), c = 0.14 + 0.86 * inOut(lin(NOW, FECHA0, FECHA1)), luz = 1 - lin(NOW, FECHA1 - 0.12, FECHA1);
+  const recua = 1 - 0.05 * inOut(lin(NOW, FECHA0 - 0.35, FECHA0 + 0.25)), resp = 1 + 0.01 * Math.sin(NOW * 5.2 + 1.3);
   const folha = (lado: number) => (
     <div style={{ position: "absolute", top: 0, [lado < 0 ? "left" : "right"]: 0, width: (w / 2) * c, height: h, overflow: "hidden",
       background: "linear-gradient(90deg, #36200f, #573820 50%, #36200f)", boxShadow: "inset 0 0 0 2px #1a0f07" }}>
@@ -316,7 +326,18 @@ function Porta({ w, h }: { w: number; h: number }) {
   );
   return (
     <div style={{ width: w, height: h, position: "relative", overflow: "hidden", background: "#2a1a0c" }}>
-      <div style={{ position: "absolute", inset: 0, opacity: luz, background: "radial-gradient(ellipse at 50% 62%, #ffe2a6 0, #f0b45e 38%, #8a5524 80%, #3a220f 100%)" }} />
+      <div style={{ position: "absolute", inset: 0, opacity: luz }}>
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(#6b3e18 0, #c98a45 22%, #f2c27c 52%, #d99a55 74%, #6a3d18 100%)" }} />
+        <div style={{ position: "absolute", left: "24%", right: "24%", top: "14%", bottom: "24%", background: "linear-gradient(#ffe7b8, #f6cf8e 70%, #e0a865)",
+          boxShadow: "0 0 40px 18px rgba(255,214,150,.55)", filter: `blur(${(w * 0.025).toFixed(1)}px)` }} />
+        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(circle at 50% 12%, rgba(255,246,214,.95) 0, rgba(255,214,140,.45) 14%, rgba(255,200,120,0) 34%)" }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(38,18,6,.82) 0, rgba(38,18,6,.25) 20%, rgba(38,18,6,0) 30%, rgba(38,18,6,0) 70%, rgba(38,18,6,.25) 80%, rgba(38,18,6,.82) 100%)" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "24%", background: "linear-gradient(rgba(120,70,28,.35), rgba(48,24,8,.9))" }} />
+        <div style={{ position: "absolute", left: "22%", right: "22%", bottom: h * 0.012, height: h * 0.035, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(25,12,4,.6), rgba(25,12,4,0) 70%)" }} />
+        <div style={{ position: "absolute", inset: 0, transform: `scale(${recua}) scaleY(${resp})`, transformOrigin: "50% 97%" }}>
+          <PecaImg p={{ ...REPP, px: w / 2, py: h * 0.97, ph: h * 0.74 }} filtro="brightness(0.9) sepia(0.15)" />
+        </div>
+      </div>
       {folha(-1)}{folha(1)}
     </div>
   );
@@ -334,8 +355,8 @@ const Cadeado: React.FC<{ w: number; h: number; t0: number }> = ({ w, h, t0 }) =
   const u = NOW - t0, dy = -h * 0.7 * Math.pow(Math.max(0, 1 - u / 0.14), 2) + h * 0.04 * Math.exp(-u / 0.1) * Math.sin(u * 45);
   return (
     <svg width={w} height={h} viewBox="0 0 150 170" style={{ transform: `translateY(${dy.toFixed(1)}px)`, overflow: "visible" }}>
-      <path d="M2 40 Q75 80 148 40" stroke="#1e1818" strokeWidth={14} fill="none" strokeLinecap="round" />
-      <path d="M2 40 Q75 80 148 40" stroke="#a8adb4" strokeWidth={9} fill="none" strokeDasharray="13 5" strokeLinecap="round" />
+      <path d="M30 46 Q75 78 120 46" stroke="#1e1818" strokeWidth={14} fill="none" strokeLinecap="round" />
+      <path d="M30 46 Q75 78 120 46" stroke="#a8adb4" strokeWidth={9} fill="none" strokeDasharray="13 5" strokeLinecap="round" />
       <path d="M55 98 V76 a20 20 0 0 1 40 0 V98" stroke="#1e1818" strokeWidth={15} fill="none" />
       <path d="M55 98 V76 a20 20 0 0 1 40 0 V98" stroke="#a8adb4" strokeWidth={9} fill="none" />
       <rect x={38} y={92} width={74} height={64} rx={9} fill="#c9a43c" stroke="#1e1818" strokeWidth={6} />
@@ -368,8 +389,8 @@ const W_GOR = iris(PUE, CAPP, 5.85, 175, 150.66, T_GOR - U, MESA, <PecaImg p={GO
 const KCAP: Cam = ver(PUE, CAPP, 5.9, 1.7);
 const CAM_PUE: Key[] = [KV(T_PUE, [0, 0, 0]), KV(143.9, ver(PUE, [600, 700], 17.76, 1.2), 0, "io"), KV(145.3, ver(PUE, [610, 660], 17.76, 1.3), 0, "l"),
   KV(146.0, ver(PUE, [615, 650], 17.76, 1.33), 0, "o"), KV(147.05, ver(PUE, [615, 640], 17.76, 1.36), 0, "l"),
-  KV(147.85, ver(PUE, [300, 960], 5.9, 1.35), 0, "io"), KV(149.1, ver(PUE, [294, 965], 5.9, 1.4), 0, "l"), KV(149.6, ver(PUE, [280, 960], 5.9, 1.42), 0, "o"),
-  KV(150.35, ver(PUE, [318, 985], 5.9, 1.45), 0, "io"), KV(150.64, KCAP, 0, "io"), ...mergulho(150.68, T_GOR - U, KCAP, W_GOR).slice(1)];
+  KV(147.85, ver(PUE, [340, 960], 5.9, 1.35), 0, "io"), KV(149.1, ver(PUE, [338, 965], 5.9, 1.4), 0, "l"), KV(149.6, ver(PUE, [336, 962], 5.9, 1.42), 0, "o"),
+  KV(150.35, ver(PUE, [345, 985], 5.9, 1.45), 0, "io"), KV(150.64, KCAP, 0, "io"), ...mergulho(150.68, T_GOR - U, KCAP, W_GOR).slice(1)];
 const puePlano = {
   layers: [FONT, ...fatias(PUE),
     Hc(PUE, (w, h) => <Porta w={w} h={h} />, PORTA, 17.7, PORTA_W, PORTA_H),
@@ -403,9 +424,10 @@ const sGOR: Shot = { a: T_GOR, b: T_LIB, fade: 0, focus: 10,
 // =====================================================================================================================
 const REPL: Pc = { src: "reportero-libro", px: 250, py: 1640, ph: 1100, d: 9.6, base: true };
 const ENTRA = 153.3, SAI = 158.9, GABRIEL = 157.22, GARCIA = 157.63, FAMOSO = 155.92;
+// Conserto 1: entra em 0,6 s (antes eram ≈ 3 s meio fora do quadro, sem rosto) e a câmera o recebe inteiro
 const replMv = (t: number): Mv => {
-  const e = anda(ENTRA, ENTRA + 0.75, 0, 8)(t), s = anda(SAI, SAI + 0.7, -dP(LIB, 620), 8)(t);
-  return { dx: -dP(LIB, 520) * (1 - outC(lin(t, ENTRA, ENTRA + 0.75))) + (s.dx ?? 0), dy: (e.dy ?? 0) + (s.dy ?? 0) };
+  const e = anda(ENTRA, ENTRA + 0.6, 0, 8)(t), s = anda(SAI, SAI + 0.7, -dP(LIB, 620), 8)(t);
+  return { dx: -dP(LIB, 420) * (1 - outC(lin(t, ENTRA, ENTRA + 0.6))) + (s.dx ?? 0), dy: (e.dy ?? 0) + (s.dy ?? 0) };
 };
 type Linha = { txt: string; a: number; b: number; cor: string; borda?: string; y: number; fs: number };
 const Pagina: React.FC<{ w: number; h: number; ls: Linha[]; rot: number }> = ({ w, h, ls, rot }) => {
@@ -415,22 +437,25 @@ const Pagina: React.FC<{ w: number; h: number; ls: Linha[]; rot: number }> = ({ 
       {ls.map((l, i) => {
         if (NOW < l.a) return null;
         const p = lin(NOW, l.a, l.a + Math.min(0.9, l.b - l.a)), k = 1 + 0.12 * (1 - outC((NOW - l.a) / 0.2));
-        return <div key={i} style={{ position: "absolute", left: 0, right: 0, top: l.y * h - (l.fs * h) / 2, height: l.fs * h * 1.1, display: "flex", justifyContent: "center",
-          clipPath: `inset(-20% ${((1 - p) * 100).toFixed(1)}% -20% 0)` }}>
-          <span style={{ fontFamily: "Baloo", fontSize: l.fs * h, lineHeight: 1.1, color: l.cor, whiteSpace: "nowrap", transform: `scale(${k})`,
+        return <div key={i} style={{ position: "absolute", left: MARGEM * w, right: 0, top: l.y * h - (l.fs * h) / 2, height: l.fs * h * 1.1, display: "flex", justifyContent: "flex-start" }}>
+          <span style={{ display: "inline-block", fontFamily: "Baloo", fontSize: l.fs * h, lineHeight: 1.1, color: l.cor, whiteSpace: "nowrap", transform: `scale(${k})`, transformOrigin: "0 50%",
+            clipPath: `inset(-20% ${((1 - p) * 100).toFixed(1)}% -20% -5%)`,
             WebkitTextStroke: l.borda ? `${(l.fs * h * 0.09).toFixed(1)}px ${l.borda}` : undefined, paintOrder: "stroke fill", letterSpacing: l.fs * h * 0.02 }}>{l.txt}</span>
         </div>;
       })}
     </div>
   );
 };
-const PAG_E: V2 = [330, 1112], PAG_D: V2 = [778, 1114], PAG_W = 410, PAG_HH = 230;
-const cabe = (txt: string, max: number) => Math.min(max, 0.86 * PAG_W / (txt.length * 0.6) / PAG_HH);
-const tit = (txt: string, a: number, b: number, y: number, cor = "#2a2018", borda?: string, max = 0.2): Linha => ({ txt, a, b, y, cor, borda, fs: cabe(txt, max) });
+const PAG_E: V2 = [330, 1112], PAG_D: V2 = [778, 1114], PAG_W = 410, PAG_HH = 230, MARGEM = 0.08;
+const cabe = (txt: string, max: number) => Math.min(max, 0.84 * PAG_W / (txt.length * 0.6) / PAG_HH);
+const tit = (txt: string, a: number, b: number, y: number, cor = "#2a2018", borda?: string, fs = cabe(txt, 0.2)): Linha => ({ txt, a, b, y, cor, borda, fs });
 const ESQ: Linha[] = [tit("RELATO DE", 161.25, 161.7, 0.3), tit("UN NÁUFRAGO…", 161.8, 162.61, 0.6)];
-const GRIS = "#9aa1a9"; // o cinza do canal, um tom abaixo para ler no creme da página
-const DIR: Linha[] = [tit("HÉROE DE LA PATRIA", 163.28, 164.14, 0.27, "#2a2018", undefined, 0.17), tit("BESADO POR LAS REINAS", 164.27, 165.9, 0.47, OURO, "#4a2c06", 0.17),
-  tit("ABORRECIDO POR EL GOBIERNO", 166.33, 167.17, 0.67, GRIS, "#24282c", 0.17), tit("OLVIDADO PARA SIEMPRE", 167.25, 168.32, 0.87, GRIS, "#24282c", 0.17)];
+const ESQ_FS = Math.min(...ESQ.map((l) => l.fs)); ESQ.forEach((l) => { l.fs = ESQ_FS; }); // as duas linhas no mesmo corpo
+const GRIS = "#4f565e"; // cinza escuro: lê no creme da página (o cinza claro do canal sumia)
+const DIR_FS = cabe("BESADO POR LAS REINAS", 0.17); // a linha mais longa da página dá o corpo de todas
+const DIR: Linha[] = [tit("HÉROE DE LA PATRIA", 163.28, 164.14, 0.12, "#2a2018", undefined, DIR_FS), tit("BESADO POR LAS REINAS", 164.27, 165.9, 0.31, OURO, "#4a2c06", DIR_FS),
+  tit("ABORRECIDO", 166.33, 166.69, 0.5, GRIS, undefined, DIR_FS), tit("POR EL GOBIERNO", 166.73, 167.17, 0.69, GRIS, undefined, DIR_FS),
+  tit("OLVIDADO PARA SIEMPRE", 167.25, 168.32, 0.88, GRIS, undefined, DIR_FS)];
 const W_MAR = iris(LIB, PAG_D, 9.97, 400, 167.95, T_ENCHE, CEN_MAR, <MarNaFoto />);
 const KFIM: Cam = ver(LIB, [782, 1122], 10, 1.66, -100);
 const sLIB: Shot = { a: T_LIB, b: T_LACO, fade: 0, focus: 10, hits: [GARCIA], flash: [], linhas: false,
@@ -442,8 +467,8 @@ const sLIB: Shot = { a: T_LIB, b: T_LACO, fade: 0, focus: 10, hits: [GARCIA], fl
     Hc(LIB, (w, h) => <Pagina w={w} h={h} ls={ESQ} rot={-1.5} />, PAG_E, 9.99, PAG_W, PAG_HH, { from: 161.2 }),
     Hc(LIB, (w, h) => <Pagina w={w} h={h} ls={DIR} rot={7} />, PAG_D, 9.99, PAG_W, PAG_HH, { from: 163.2 }),
     W_MAR.layer!],
-  cam: [KV(T_LIB, [0, 0, 0]), KV(153.2, ver(LIB, [560, 1000], 10, 1.15), 0, "io"), KV(154.3, ver(LIB, [420, 985], 10, 1.22), 0, "io"),
-    KV(155.3, ver(LIB, [520, 1060], 10, 1.32), 0, "io"), KV(156.1, ver(LIB, [270, 830], 9.6, 1.3), 0, "o"), KV(157.2, ver(LIB, [262, 835], 9.6, 1.36), 0, "l"),
+  cam: [KV(T_LIB, [0, 0, 0]), KV(153.2, ver(LIB, [540, 1000], 10, 1.12), 0, "io"), KV(154.05, ver(LIB, [282, 850], 9.6, 1.27), 0, "io"),
+    KV(156.1, ver(LIB, [276, 838], 9.6, 1.3), 0, "l"), KV(157.2, ver(LIB, [266, 835], 9.6, 1.36), 0, "l"),
     KV(158.75, ver(LIB, [258, 840], 9.6, 1.42), 0, "l"), KV(159.9, ver(LIB, [560, 1080], 10, 1.2), 0, "io"), KV(160.9, ver(LIB, [530, 1090], 10, 1.24), 0, "l"),
     KV(161.6, ver(LIB, PAG_E, 10, 1.5, -100), 0, "io"), KV(162.9, ver(LIB, [335, 1112], 10, 1.55, -100), 0, "l"),
     KV(163.55, ver(LIB, [778, 1088], 10, 1.6, -100), 0, "io"), KV(165.3, ver(LIB, [778, 1102], 10, 1.64, -100), 0, "l"),
@@ -465,7 +490,7 @@ export const ROTULOS_D: Rotulo[] = [
   { a: 144.95, b: 146.45, txt: "MESES DESPUÉS" },
   { a: SOBORNOS, b: 149.55, txt: "SOBORNOS" },
   { a: 149.63, b: 150.45, txt: "NI UNA LÍNEA", cor: "ouro" },
-  { a: 151.1, b: 152.1, txt: "DEJÓ LA MARINA", cor: "cinza" },
+  { a: 151.1, b: 151.95, txt: "DEJÓ LA MARINA", cor: "cinza" },
   { a: 152.2, b: 154.3, txt: "1970" },
   { a: FAMOSO, b: 157.1, txt: "YA ERA FAMOSO", cor: "ouro" },
   { a: 159.58, b: 160.95, txt: "EL TÍTULO", cor: "branco" },
