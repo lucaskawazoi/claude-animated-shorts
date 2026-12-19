@@ -153,6 +153,8 @@ const Tinteiro: React.FC<{ w: number; h: number; gota: number }> = ({ w, h, gota
   const NOW = useNow(), p = clamp((NOW - gota) / 0.8), s = clamp((NOW - gota) / 0.35);
   return (
     <div style={{ width: w, height: h, position: "relative" }}>
+      <div style={{ position: "absolute", left: -w * 0.12, right: -w * 0.18, bottom: -h * 0.07, height: h * 0.2, borderRadius: "50%",
+        background: "radial-gradient(ellipse at 45% 50%, rgba(20,10,4,0.55), rgba(20,10,4,0) 70%)" }} />
       <div style={{ position: "absolute", left: w * 0.1, right: w * 0.1, top: h * 0.26, bottom: 0, borderRadius: `${w * 0.16}px ${w * 0.16}px ${w * 0.32}px ${w * 0.32}px`,
         background: "linear-gradient(90deg, #160e09, #5a3d28 30%, #3a2717 62%, #110a06)", boxShadow: `0 ${h * 0.04}px ${h * 0.06}px rgba(0,0,0,.5)` }} />
       <div style={{ position: "absolute", left: w * 0.12, right: w * 0.12, top: h * 0.14, height: h * 0.26, borderRadius: "50%", background: "#4b3422", border: `${w * 0.035}px solid #6b4c33` }} />
@@ -242,10 +244,15 @@ const MAOS_J: V2[] = [ptA(CORT, 0.075, 0.6), ptA(CORT, 0.165, 0.585)];
 const cotovelo = (a: V2, b: V2): V2 => { const m = mid(a, b); return [m[0] - 4, m[1] + 16]; };
 const OMBROS: V2[] = [ptA(TOCH, 0.31, 0.3), ptA(TOCH, 0.66, 0.31)];
 const BRACOS: [V2, V2, V2][] = [0, 1].map((i) => [OMBROS[i], cotovelo(OMBROS[i], MAOS_J[i]), MAOS_J[i]]);
-const C1 = ag("capitan-1", 10.85, 520, 0.03, 0.33, ptA(CORT, 0.86, 0.57));   // braço esquerdo de Cortés
-const C3 = ag("capitan-3", 11.5, 500, 0.03, 0.36, ptA(CORT, 0.7, 0.47));     // ombro
-const C2 = ag("capitan-2", 11.7, 520, 0.97, 0.33, ptA(CORT, 0.3, 0.47));     // o outro ombro, por trás do jovem
-const CS = ag("capitan-sujeta", 12.4, 540, 0.5, 0.55, [470, 150], true);
+// coordenador (Lucas, Ilha ECA1 12h00, no 0:10: «gostaria que todo mundo tivesse se mexendo… mudando a expressão»):
+// cada um na água troca de expressão no seu próprio tempo, defasado dos outros
+CORT.troca = [[3.42, "cortes-agua-2"], [4.15, "cortes-agua"], [5.05, "cortes-agua-3"], [5.85, "cortes-agua-2"], [6.75, "cortes-agua"], [7.6, "cortes-agua-2"],
+  [8.5, "cortes-agua-3"], [9.35, "cortes-agua"], [10.25, "cortes-agua-2"], [11.2, "cortes-agua-3"], [12.05, "cortes-agua"], [12.9, "cortes-agua-2"]];
+const C1: Ag = { ...ag("capitan-1", 10.85, 520, 0.03, 0.33, ptA(CORT, 0.86, 0.57)), troca: alterna(3.55, 13.2, 0.74, "capitan-1", "capitan-1-2") };   // braço esquerdo de Cortés
+const C3: Ag = { ...ag("capitan-3", 11.5, 500, 0.03, 0.36, ptA(CORT, 0.7, 0.47)), troca: alterna(3.9, 13.2, 0.88, "capitan-3", "capitan-3-2") };     // ombro
+const C2: Ag = { ...ag("capitan-2", 11.7, 520, 0.97, 0.33, ptA(CORT, 0.3, 0.47)), troca: alterna(4.25, 13.2, 0.96, "capitan-2", "capitan-2-2") };     // o outro ombro, por trás do jovem
+const CS: Ag = { ...ag("capitan-sujeta", 12.4, 540, 0.5, 0.55, [470, 150], true),
+  troca: [[4.6, "capitan-sujeta-2"], [5.8, "capitan-sujeta"], [8.0, "capitan-sujeta-2"], [9.2, "capitan-sujeta"], [11.0, "capitan-sujeta-2"], [12.3, "capitan-sujeta"]] };
 const CH = ptA(CORT, 0.514, 0.374), TH = ptA(TOCH, 0.476, 0.325);       // rostos
 const ROSTOS = mid(CH, TH);
 const GOTA: V2 = [ROSTOS[0] + 6, ROSTOS[1] + 34], GD = 10.5, GPX = 12;
@@ -316,8 +323,9 @@ const MAN: Fp = { src: "viejo-manos", px: 461, py: 819, d: 9.0, hp: 375 };
 const NUC: Fp = { src: "viejo-nuca", px: 450, py: 819, d: 9.0, hp: 470 };
 const VF = ptF(VIE, 0.573, 0.16), FF = ptF(FRA, 0.399, 0.135), EF = ptF(ESC, 0.454, 0.192);
 const PENA = ptF(FRA, 0.14, 0.2), PENA_E = ptF(ESC, 0.1, 0.32);
-const INK: [number, number] = [600, 524], PAP: [number, number] = [668, 528];
-const INKW = Wp(INK[0], INK[1], 9.1), PAPW = Wp(PAP[0], PAP[1], 9.08);
+// coordenador (Lucas, Ilha ECA1, 0:44: «a xícara em cima da mesa parece que tá voando no meio do nada»): na profundidade da mesa
+const INK: [number, number] = [606, 538], PAP: [number, number] = [668, 540];
+const INKW = Wp(INK[0], INK[1], 9.17), PAPW = Wp(PAP[0], PAP[1], 9.165);
 const IGREJA = Wp(890, 400, 40);                                     // a igreja em obra, vista pelo arco
 const DOIS = mid(VF, FF);
 // ritmo da pena: 0 parado, 1 normal, 2 rápido («que usted escribe rápido»)
@@ -328,16 +336,21 @@ const tinta = (t: number) => { // quanto da folha já foi escrito (integral do r
   for (let x = 13.6; x < t; x += 0.1) s += ritmo(x) * 0.1;
   return (s * 0.11) % 1.0001;
 };
+const FRA_TROCA: [number, string][] = [[14.4, "sahagun-escribe-3.png"], [16.9, "sahagun-escribe-2.png"], [18.6, "sahagun-escribe.png"],
+  [22.6, "sahagun-escribe-3.png"], [24.0, "sahagun-escribe-2.png"], [49.3, "sahagun-escribe-4.png"], [52.2, "sahagun-escribe-2.png"]];
+const ESC_TROCA: [number, string][] = [[15.2, "escriba-3.png"], [17.0, "escriba-2.png"], [19.0, "escriba.png"], [23.4, "escriba-3.png"], [26.6, "escriba.png"],
+  [28.5, "escriba-4.png"], [30.0, "escriba.png"], [33.6, "escriba-2.png"], [35.2, "escriba.png"], [37.7, "escriba-3.png"], [41.0, "escriba.png"],
+  [43.5, "escriba-2.png"], [45.5, "escriba.png"], [50.0, "escriba-4.png"], [51.5, "escriba.png"]];
 type Sala = { vie?: Layer | null; fraTroca?: [number, string][]; papel?: { a: number; troca: [number, string][]; sai?: number }; extra?: Layer[]; gota?: number };
 const sala = (o: Sala): Layer[] => [
   FONT,
   ...cen("colegio-1561").slice(0, 4),
   pisoColegio(),
-  htmlP((w, h) => <Tinteiro w={w} h={h} gota={o.gota ?? -9} />, INK[0], INK[1], 9.1, 40, 36),
-  htmlP((w, h) => <Folha w={w} h={h} ritmo={tinta} />, 722, 556, 9.1, 58, 28),
+  htmlP((w, h) => <Tinteiro w={w} h={h} gota={o.gota ?? -9} />, INK[0], INK[1], 9.17, 40, 36),
+  htmlP((w, h) => <Folha w={w} h={h} ritmo={tinta} />, 722, 560, 9.168, 58, 28),
   ...(o.papel ? [htmlP((w, h) => <Papel w={w} h={h} troca={o.papel!.troca} a={o.papel!.a} sai={o.papel!.sai} />, PAP[0], PAP[1] - 44, 9.08, 104, 104, { from: o.papel.a, to: o.papel.sai === undefined ? undefined : o.papel.sai + 0.35 })] : []),
-  fig(ESC, { life: 0.5, mv: escreve(1.1) }),
-  fig(FRA, { life: 0.4, swap: o.fraTroca, mv: escreve(1.3) }),
+  fig(ESC, { life: 0.5, swap: ESC_TROCA, mv: escreve(1.1) }),
+  fig(FRA, { life: 0.4, swap: o.fraTroca ?? FRA_TROCA, mv: escreve(1.3) }),
   ...(o.vie ? [o.vie] : []),
   ...(o.extra ?? []),
 ];
@@ -407,7 +420,7 @@ const T_JAG = 39.94;
     ],
     layers: sala({
       vie: fig(VIE, { life: 0.5, swap: [[27.1, "viejo-senala.png"], [29.3, "viejo-habla.png"], [32.9, "viejo-inclina.png"], [35.8, "viejo-habla.png"], [38.4, "viejo-rie.png"]] }),
-      fraTroca: [[37.25, "sahagun-rie.png"]],
+      fraTroca: [[26.2, "sahagun-escribe-3.png"], [28.6, "sahagun-escribe.png"], [32.5, "sahagun-escribe-2.png"], [35.0, "sahagun-escribe-3.png"], [37.25, "sahagun-rie.png"]],
       papel: { a: 34.3, troca: [[0, "glifo-tochtli"]] },
     }),
   });
@@ -432,7 +445,7 @@ const T_TRES = 42.78, T_MAN = q(1407); // 46,9
     ],
     layers: sala({
       vie: fig(ESP, { life: 0 }),
-      fraTroca: [[0, "sahagun-rie.png"], [41.2, "sahagun-escribe.png"]],
+      fraTroca: [[0, "sahagun-rie.png"], [41.2, "sahagun-escribe-2.png"], [43.4, "sahagun-escribe-4.png"]],
       papel: { a: -9, troca: [[0, "codice-64r-jaguar"]], sai: 41.7 },
       extra: [
         htmlP((w, h) => <Num w={w} h={h} a={T_TRES} txt="3" sai={45.25} />, 690, 318, 8.95, 96, 96, { from: T_TRES, to: 45.55 }),

@@ -293,7 +293,7 @@ const CMC4: Fg = { src: "corte-mechon", px: 1290, py: 808, d: 11.5, hp: 410, fli
 // =====================================================================================================================
 const C5: Cena = { n: "colegio-1561", Hs: 1400 };
 const VIE5: Fg = { src: "viejo-habla", px: 560, py: 880, d: 9.8, hp: 370 };
-const SAH5: Fg = { src: "sahagun-escribe", px: 960, py: 880, d: 9.8, hp: 380 };
+const SAH5: Fg = { src: "sahagun-escribe-2", px: 960, py: 880, d: 9.8, hp: 380 }; // olhando o velho (Lucas: «expressão fixa»)
 S.push({ a: 106.0, b: 107.45, fade: 0, focus: 9.8,
   cam: [kc(C5, 106.0, Wp(C5, 730, 690, 9.8), 2.6, undefined, true), kc(C5, 107.45, Wp(C5, 710, 680, 9.8), 3.0, "l", true)],
   layers: [
