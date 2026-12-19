@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""TFW2 (The Fourth Watch, episódio 2, sai ter 22/12/2026 21h00 BRT): mesa, envio agendado e conferência por relógio.
+Sessão de produção f0359cf5 (19/12). Regras: AGENTS.md (mesa das 22h30, revisão) e memória «não subir ao YouTube antes da hora».
+
+    tfw2.py mesa      seg 21/12 21h00 BRT: corte de revisão + capa na mesa (veto até 23h15), sem tocar
+    tfw2.py enviar    ter 22/12 19h45 BRT: se não houver veto/segura, copia ao notebook e agenda no Studio para 21h00
+    tfw2.py conferir  ter 22/12 21h10 BRT: confere que está público, grava o link no calendário, avisa dona e orquestrador
+SECO=1 ensaia: imprime o que faria; só as leituras (ilha estado/ler, notebook no ar) rodam de verdade."""
+import json, os, re, subprocess, sys, urllib.request
+from pathlib import Path
+
+EP = Path('/home/lucaskawazoi/.local/share/my-hub/sacred-signal/ep2')
+MOTOR = EP / 'ferramentas'   # cópia de studio.sh + canal.mjs (o worktree da sessão pode ser apagado antes de terça)
+CAL = Path('/home/lucaskawazoi/.local/share/my-hub/fourthwatch-producao/calendario.md')
+VIDEO, CAPA, CORTE, DESC = EP / 'tfw2.mp4', EP / 'capa-ep2.jpg', EP / 'tfw2-corte-revisao.mp4', EP / 'descricao-ep2.txt'
+TITULO = 'Nikola Tesla Said The Moment Before You Fall Asleep Is A Door — And Explained Who Is Knocking'
+SAI = '2026-12-22T21:00:00-03:00'
+DONA, ORQ = 'b788abd3', '54b97d1d'
+NB = ['ssh', '-i', str(Path.home() / '.ssh/id_canais_notebook'), '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15',
+      'lucaskawazoi@lucaskawazoi-dell-g15-5515']
+os.environ['CLAUDE_CODE_SESSION_ID'] = 'b788abd3-57d7-406a-b116-11bf73a8f15c'   # comentário do Lucas na mesa vai à dona do canal
+os.environ['PATH'] = f"{Path.home()}/.bun/bin:{Path.home()}/.local/bin:/usr/local/bin:/usr/bin:/bin"
+SECO = bool(os.environ.get('SECO'))
+ILHA = ['ilha', 'postar', '--codigo', 'TFW2', '--canal', 'the-fourth-watch', '--titulo', TITULO]
+
+
+def sh(*a, ler=False, timeout=600):
+    if SECO and not ler:
+        return print('SECO:', ' '.join(map(str, a))[:500]) or subprocess.CompletedProcess(a, 0, '', '')
+    return subprocess.run(list(map(str, a)), capture_output=True, text=True, timeout=timeout)
+
+
+def avisar(quem, texto):
+    sh(Path.home() / '.claude/bin/cos', 'avisar', quem, texto[:400], '--executar')
+
+
+def mesa():
+    for f in (VIDEO, CAPA, CORTE): assert f.exists(), f'falta {f}'
+    r = sh(*ILHA, '--arquivo', CORTE, '--rotulo', 'Corte de revisão', '--arquivo', CAPA, '--rotulo', 'Capa', '--mesa', '--sai', SAI,
+           '--etapa', 'programado', '--texto', 'Sai amanhã, terça, às 21h00, no The Fourth Watch. Corte de 3 min do filme de 16 min '
+           '(abertura, a virada da corrente que passa pelo zero e o fim com a declaração do que é inventado), a capa e o título acima. '
+           'O filme inteiro foi conferido: fala igual ao roteiro, sem quadro preto ou parado, volume no padrão.')
+    print(r.stdout[-300:], r.stderr[-300:])
+    avisar(DONA, 'TFW2 (The Fourth Watch, ter 21h) na mesa de hoje, veto até 23h15. Comentário do Lucas nele cai em você: filme '
+                 f'{VIDEO}, decupagem {EP}/ep2.py (EP=ep2.py filme.py). O envio ao Studio é por relógio ter 19h45 (tfw2-enviar.timer).')
+
+
+def notebook_no_ar():
+    return subprocess.run(NB + ['true'], capture_output=True, timeout=60).returncode == 0
+
+
+def enviar():
+    if (EP / 'id-youtube.txt').exists() and (EP / 'id-youtube.txt').read_text().strip():
+        return print('já agendado:', (EP / 'id-youtube.txt').read_text().strip()) or 0   # a 2ª rodada (20h15) não envia de novo
+    est = sh('ilha', 'estado', 'TFW2', ler=True)
+    estado = est.stdout.strip()
+    print('estado do veto:', estado, est.returncode)
+    if est.returncode == 3 or estado in ('vetado', 'segurado'):
+        sh(*ILHA, '--silencioso', '--texto', f'Não enviei ao YouTube: o vídeo está «{estado}». Fica na máquina até você liberar.')
+        avisar(DONA, f'TFW2 NÃO subiu: estado «{estado}» na Ilha. Filme em {VIDEO}.'); avisar(ORQ, f'TFW2 segurado ({estado}); não subiu.')
+        return 3
+    if not notebook_no_ar():
+        sh(*ILHA, '--texto', 'O notebook está fora do ar e o envio do The Fourth Watch sai pelo Studio dele. Ligue-o e eu tento de novo '
+                             'às 20h15 (o relógio repete).')
+        avisar(DONA, 'TFW2: notebook fora do ar às 19h45; o relógio tenta de novo às 20h15.')
+        return 4
+    r = sh('rsync', '-a', '--mkpath', '-e', ' '.join(NB[:-1]), VIDEO, CAPA, f'{NB[-1]}:{EP}/', timeout=3600)
+    print('rsync', r.returncode, r.stderr[-200:])
+    if r.returncode: avisar(DONA, f'TFW2: a cópia ao notebook falhou ({r.stderr[-150:]}).'); return 5
+    env = {**os.environ, 'CAPA': str(CAPA)}
+    cmd = [str(MOTOR / 'studio.sh'), 'canal.mjs', 'enviar', str(VIDEO), TITULO, str(DESC), '21:00']
+    if SECO: cmd.append('--ensaio')
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600, env=env)
+    (EP / 'envio-youtube.log').write_text(r.stdout + r.stderr)
+    print(r.stdout[-800:])
+    vid = (re.findall(r'ID_YOUTUBE=([\w-]{11})', r.stdout) or [''])[0]
+    if 'PROGRAMADO' not in r.stdout and not SECO:
+        sh(*ILHA, '--texto', 'O envio agendado ao YouTube falhou; a dona do canal foi avisada e tenta à mão antes das 21h.')
+        avisar(DONA, f'TFW2: o envio ao Studio FALHOU (log {EP}/envio-youtube.log). Ainda dá tempo antes das 21h.'); return 6
+    (EP / 'id-youtube.txt').write_text(vid)
+    sh(*ILHA, '--silencioso', '--etapa', 'programado', '--texto', f'Agendado no YouTube para hoje às 21h00 (id {vid or "?"}).')
+    return 0
+
+
+def conferir():
+    vid = (EP / 'id-youtube.txt').read_text().strip() if (EP / 'id-youtube.txt').exists() else ''
+    url = f'https://www.youtube.com/watch?v={vid}'
+    try:   # o oEmbed só responde 200 para vídeo público
+        publico = bool(vid) and urllib.request.urlopen(f'https://www.youtube.com/oembed?url={url}&format=json', timeout=30).status == 200
+    except Exception:
+        publico = False
+    print('público:', publico, url)
+    if not publico:
+        avisar(DONA, f'TFW2 não está público às 21h10 ({url or "sem id"}). Conferir o Studio.'); return 7
+    t = CAL.read_text()
+    t2 = re.sub(r'^\| 2 \| ter 22/12 21h00 \|.*$',
+                f'| 2 | ter 22/12 21h00 | sáb 19/12 09h47 (sessão f0359cf5) | The Moment Before You Fall Asleep Is A Door | {url} |', t, flags=re.M)
+    if SECO: print('SECO calendário:', t2 != t)
+    else: CAL.write_text(t2)
+    sh(*ILHA, '--silencioso', '--etapa', 'no-ar', '--texto', f'No ar: {url}')
+    avisar(DONA, f'TFW2 no ar: {url} (calendário atualizado).'); avisar(ORQ, f'The Fourth Watch, episódio 2 no ar: {url}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit({'mesa': mesa, 'enviar': enviar, 'conferir': conferir}[sys.argv[1]]() or 0)

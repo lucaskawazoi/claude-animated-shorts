@@ -38,7 +38,7 @@ S = [
   ("They told him", *Pa('noite_janela.png'))],
  [("So he did", *C('noite_janela.png')), ("It was the", *C('cama_olhos.png', sombra=True))],
  [("By his account", *Pa('pergunta.png')), ("He looked at", *C('tesla_olha.png')), ("They were shaking", *C('maos_provas.png'))],
- [("Tesla, as Henry", *L(T96, ['henry.png'])), ("Is it worse", *F('WORSE WHEN YOU WAKE, OR WHEN YOU FALL?', 'sentado.png')),
+ [("Tesla, as Henry", *L(T96, ['henry.png'])), ("Is it worse", *F('WAKE, OR FALL?', 'sentado.png')),
   ("Henry stared at", *Pa('henry.png')), ("Tesla nodded, as", *C('tesla62.png')), ("Then he picked", *Pa(EXP, entra=True))],
  [("It was a", *C('revista_aberta.png')),
   ("Every time, before", *V('NIKOLA TESLA · MY INVENTIONS, 1919', 'Every time, before falling asleep, images of persons or objects flit before my view. When I see them I know that I am about to lose consciousness.')),
@@ -75,7 +75,7 @@ S = [
  [("The gate of", *F('THE GATE OF HEAVEN', A + 'jacob-0.jpg')), ("A stone pillow", *C('jacob_pedra.png')), ("Jacob did not", *C(A + 'jacobdore-0.jpg', sombra=True)),
   ("And I knew", *F('AND I KNEW IT NOT', 'cama_olhos.png')), ("Most people, Tesla", *C('quarto_moderno.png'))],
  [("So tonight, when", *C('quarto_moderno.png')), ("Surely the Lord", *F('SURELY THE LORD IS IN THIS PLACE', 'quarto_moderno.png')),
-  ("Say it to", *Pa('abajur.png')), ("Then turn out", *C('vela.png'))],
+  ("Say it to", *Pa('abajur.png')), ("Then turn out", *C('vela_noite.png'))],
  [("Henry tried it", *R('lowereast.png', 'LOWER EAST SIDE, NEW YORK', '1919')), ("He lay on", *C('cama_olhos.png')), ("Then he closed", *C('bombas.png', sombra=True)),
   ("He sat up", *C('sentado.png')), ("and crumpled it", *C('amassa.png')), ("He nearly threw", *C('janela_aberta.png')),
   ("In the morning", *Pa('alisa.png')), ("He never could", *C('prova_onda.png'))],
@@ -90,8 +90,8 @@ S = [
   ("In slumberings upon", *F('IN SLUMBERINGS UPON THE BED', 'cama_olhos.png')), ("The very moment", *C('sentado.png', sombra=True))],
  [("And a few", *C('cafe.png')), ("He keepeth back", *V('JOB 33:18', 'He keepeth back his soul from the pit, and his life from perishing by the sword.'))],
  [("Henry had seen", *Pa(A + 'trincheira-0.jpg')), ("And here was", *Pa('henry.png')), ("The guns come", *L(T96, ['porta_luz.png', 'bombas.png'])),
-  ("Whatever stands closest", *F('WHATEVER STANDS CLOSEST WALKS IN FIRST', 'porta_luz.png')), ("So put something", *C('biblia.png'))],
- [("That is the", *C('vela.png')), ("A verse beside", *Pa('biblia.png', entra=True))],
+  ("Whatever stands closest", *F('CLOSEST WALKS IN FIRST', 'porta_luz.png')), ("So put something", *C('biblia.png'))],
+ [("That is the", *C('vela_noite.png')), ("A verse beside", *Pa('biblia.png', entra=True))],
  AP('tarefa2', dividida=I + 'quarto_moderno.png'),
  # ── volta a 1970 e oração ──
  [("In the hospital", *C('pagina_cobertor.png')), ("The pencil wave", *C('pagina_velha.png')),
@@ -100,7 +100,7 @@ S = [
   ("Does it work", *F('DOES IT WORK?', 'pagina_cobertor.png'))],
  [("Henry told him", *Pa('henry_velho.png')), ("But I have", *L('henry_velho.png', ['henry.png'])), ("And then he", *C('maos_oracao.png'))],
  AP('oracao'),
- [("Lord, I am", *C('vela.png', sombra=True)), ("Surely thou art", *C('maos_oracao.png')), ("Speak to me", *C('cama_olhos.png')),
+ [("Lord, I am", *C('vela_noite.png', sombra=True)), ("Surely thou art", *C('maos_oracao.png')), ("Speak to me", *C('cama_olhos.png')),
   ("I will both", *V('PSALM 4:8', 'I will both lay me down in peace, and sleep: for thou, LORD, only makest me dwell in safety.'))],
  # ── o terceiro lugar e a virada de Tesla ──
  [("And that brings", 'capitulo', dict(texto='The Third Place')), ("the one Tesla", *L(T90, ['porta_luz.png']))],
@@ -136,7 +136,7 @@ S = [
  # ── epílogo ──
  [("Henry Ashford died", *Pa('henry_velho.png', pb=True)), ("Danny Novak went", *C('danny_enfermeiro.png')), ("sitting with patients", *Pa('danny_enfermeiro.png'))],
  [("He kept the", *C('moldura.png')), ("And when his", *C('filho2004.png')), ("Danny took the", *C('moldura_maos.png'))],
- [("By then, the", *C('pagina_velha.png')), ("A wave drawn", *L(T96, ['henry.png', 'prova_onda.png'])),
+ [("By then, the", *C('pagina_velha.png')), ("A wave drawn", *L(T96, ['henry.png', 'prova_onda.png'])), ("for a farm boy", *Pa('henry.png')),
   ("Genesis twenty-eight. Job", *N('pagina_velha.png', [('Genesis', '01', 'GENESIS 28'), ('Job', '02', 'JOB 33'), ('Revelation', '03', 'REVELATION 3:20')])),
   ("And two words", *F('OPEN IT', 'pagina_velha.png'))],
  # ── tarefas, comentário, declaração, próximo ──
