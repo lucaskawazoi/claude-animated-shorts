@@ -35,7 +35,7 @@ import type { Rotulo } from "./rotulos";
 import { mergulhoJanela, outC, clamp } from "../vertical/kit";
 import { cena, Wc, pxc, fatias, FONT, lin, Janela, useNow } from "../vertical/camadas";
 import type { Cena, V2 } from "../vertical/camadas";
-import { L, Gente, Hc, KV, ver, dP, PecaImg, ptP, surge, aparece } from "./pecas";
+import { L, Gente, Hc, KV, ver, dP, PecaImg, ptP, surge, aparece, mvs } from "./pecas";
 import type { Pc, Cam } from "./pecas";
 import { hoy0, CEN_HOY, VIS0 } from "./quadro0";
 import { OURO, CINZA, VERMELHO, T_D, U, q, FIM, FIM_Q } from "./tempos";
@@ -74,8 +74,9 @@ const Iris: React.FC<{ w: number; h: number; t0: number; t1: number; children: R
 };
 // o contrário: começa cobrindo o quadro e fecha num círculo enquanto a câmera recua; some apagando em [t1 − 0,35, t1]
 const IrisVolta: React.FC<{ w: number; h: number; t0: number; t1: number; children: React.ReactNode }> = ({ w, h, t0, t1, children }) => {
-  const NOW = useNow(), r = 34.8 + 36.4 * (1 - outC(lin(NOW, t0, t0 + 0.5)));
-  return <div style={{ width: w, height: h, opacity: 1 - lin(NOW, t1 - 0.35, t1), clipPath: `circle(${r.toFixed(2)}% at 50% 50%)` }}>{children}</div>;
+  const NOW = useNow(), r = 34.8 + 36.4 * (1 - outC(lin(NOW, t0, t0 + 0.5))), R = (r / 100) * Math.sqrt((w * w + h * h) / 2), f = 0.06 * w;
+  const m = `radial-gradient(circle at 50% 50%, #000 ${(R - f).toFixed(1)}px, transparent ${R.toFixed(1)}px)`;
+  return <div style={{ width: w, height: h, opacity: 1 - lin(NOW, t1 - 0.35, t1), WebkitMaskImage: m, maskImage: m }}>{children}</div>;
 };
 type Portal = { layer: Layer; alvo: V2; hp: number; d: number };
 const F10 = 10;
@@ -229,7 +230,8 @@ const PAL: Pc = { src: "obj-palacio", px: 420, py: 722, ph: 240, d: DC, base: tr
 const LAJE: Pc = { src: "obj-plancha", px: 420, py: 791, ph: 201, d: DC };             // de y 690 a 892
 const DESCE0 = 137.05, DESCE1 = 137.6;
 const SQ = (t: number) => 30 * outC(lin(t, 139.45, 141.95)) + 9 * bump(t, ESPONJA + 0.06, 0.07);
-const palMv = (t: number): Mv => ({ dy: dP(CT, -720 * (1 - outC(lin(t, DESCE0, DESCE1))) + SQ(t)), o: t < DESCE0 ? 0 : 1 });
+const SAI_C1 = aparece(0, 0.01, 143.42, 0.16); // apaga no começo do mergulho para a cozinha
+const palMv = (t: number): Mv => ({ dy: dP(CT, -720 * (1 - outC(lin(t, DESCE0, DESCE1))) + SQ(t)), o: (t < DESCE0 ? 0 : 1) * (SAI_C1(t).o ?? 1) });
 const ESP_C: V2 = [420, 935], ESP_W = 600, ESP_H = 190; // caixa: x 120–720, y 840–1030
 const Esponja: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const NOW = useNow(), s = w / ESP_W, top = 58 + SQ(NOW), bot = 125, sq = clamp(SQ(NOW) / 30);
@@ -283,14 +285,14 @@ const P_COC = iris(CT, W_COC_P, DC, 118, 143.45, T_COC - U, COC, <PecaImg p={V_L
 const KPRE: Cam = ver(CT, [610, 640], DC, 1.4);
 const sC1: Shot = { a: T_D, b: T_COC, fade: 0, focus: DC, hits: [ESPONJA], flash: [], linhas: false,
   layers: [FONT, BASE_CT, brilhos(),
-    cava(205, 635, (t) => 892 + SQ(t), { from: 137.0 }, 137.0),
+    cava(205, 635, (t) => 892 + SQ(t), { from: 137.0, mv: SAI_C1 }, 137.0),
     L(CT, LAJE, { from: DESCE0, mv: palMv }),
     L(CT, PAL, { from: DESCE0, mv: palMv }),
-    Hc(CT, (w, h) => <Esponja w={w} h={h} />, ESP_C, DC, ESP_W, ESP_H, { from: 137.4 }),
+    Hc(CT, (w, h) => <Esponja w={w} h={h} />, ESP_C, DC, ESP_W, ESP_H, { from: 137.4, mv: SAI_C1 }),
     Hc(CT, (w, h) => <Balanca w={w} h={h} />, BAL_C, DC, BAL_W, BAL_H, { from: 133.9, to: 137.2, mv: aparece(133.9, 0.3) }),
     L(CT, TER, { from: LODO, mv: (t) => { const m = terMv(t), sg = surge(LODO, 0.2)(t); return { ...m, s: (m.s ?? 1) * (t < VOA0 ? (sg.s ?? 1) : 1) }; }, to: 137.2 }),
     Hc(CT, (w, h) => <Pocos w={w} h={h} t0={142.95} />, POCO_C, DC, POCO_W, POCO_H, { from: 142.95 }),
-    Gente(CT, VC, { from: APARECE, mv: surge(APARECE, 0.22), swap: sw([132.6, "visita-mira"], [134.3, "visita-mira-b"], [136.55, "visita-mira"],
+    Gente(CT, VC, { from: APARECE, mv: mvs(surge(APARECE, 0.22), SAI_C1), swap: sw([132.6, "visita-mira"], [134.3, "visita-mira-b"], [136.55, "visita-mira"],
       [138.9, "visita-mira-b"], [140.5, "visita-mira"], [ESPONJA, "visita-mira-b"], [143.3, "visita-mira"]) }),
     P_COC.layer],
   cam: [KV(T_D, [0, 0, 0]), KV(130.95, ver(CT, [700, 560], DC, 1.45), 0, "io"), KV(131.55, ver(CT, [702, 565], DC, 1.48), 0, "l"),
@@ -311,12 +313,12 @@ const Jorro: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 };
 const V_LLB: Pc = { ...V_LL, src: "visita-llave-b" };
 const COPO = ptP({ ...V_LLB, ph: 900 }, 0.87, 0.16); // o copo erguido (llave-b)
-const P_C2 = iris(COC, COPO, 13.5, 92, 146.85, T_C2 - U, CT);
+const P_C2 = iris(COC, COPO, 13.5, 260, 146.85, T_C2 - U, CT);
 const KCOPO: Cam = ver(COC, [578, 575], 13.55, 1.25);
 const sCOC: Shot = { a: T_COC, b: T_C2, fade: 0, focus: 13.55, desf: desf(T_COC),
   layers: [FONT, ...fatias(COC),
     Hc(COC, (w, h) => <Jorro w={w} h={h} />, [502, 614], 13.5, 12, 34, { from: 144.4, to: 146.45 }),
-    Gente(COC, V_LL, { swap: sw([LLAVE, "visita-llave-b"]), mv: (t) => ({ rot: -1.2 * bump(t, 145.0, 0.25) }) }),
+    Gente(COC, V_LL, { swap: sw([LLAVE, "visita-llave-b"]), mv: mvs((t) => ({ rot: -1.2 * bump(t, 145.0, 0.25) }), aparece(0, 0.01, 147.2, 0.18)) }),
     P_C2.layer],
   cam: [KV(T_COC, [0, 0, 0]), KV(145.2, ver(COC, [540, 740], 13.55, 1.12), 0, "io"), KV(146.3, ver(COC, [530, 720], 13.55, 1.15), 0, "l"),
     KV(146.8, KCOPO, 0, "io"), ...mergulho(146.84, T_C2 - U, KCOPO, P_C2).slice(1)] };
@@ -386,7 +388,7 @@ const sC3: Shot = { a: T_C3, b: T_REF2, fade: 0, focus: DC,
     Hc(CT, (w, h) => <Pilotes w={w} h={h} t0={PILOTES} />, PIL_C, DC, PIL_W, PIL_H),
     Hc(CT, (w, h) => <Tracejado w={w} h={h} t0={PISO} />, [620, RUA], DC, 500, 14, { from: PISO }),
     L(CT, ANG_C),
-    Gente(CT, V_C3, { swap: sw([PISO, "visita-mira-b"], [157.45, "visita-mira"]), mv: (t) => ({ dy: dP(CT, drop3(t)) }) }),
+    Gente(CT, V_C3, { swap: sw([PISO, "visita-mira-b"], [157.45, "visita-mira"]), mv: mvs((t) => ({ dy: dP(CT, drop3(t)) }), aparece(0, 0.01, 157.36, 0.15)) }),
     P_REF3.layer],
   cam: [KV(T_C3, [0, 0, 0]), KV(156.35, ver(CT, [450, 830], DC, 1.15), 0, "io"), KV(156.9, ver(CT, [455, 820], DC, 1.17), 0, "l"),
     KV(157.3, KANJO, 0, "io"), ...mergulho(157.36, T_REF2 - U, KANJO, P_REF3).slice(1)] };
@@ -520,11 +522,11 @@ const sPOR: Shot = { a: T_POR, b: T_VOLTA, fade: 0, focus: 25.9, desf: (t) => li
 // aberto ao pé da escada (abaixo da calçada), com o pórtico dentro, e recua até o quadro 0.
 // =====================================================================================================================
 const W_VOLTA: V2 = [640, 1345];
-const P_VOLTA = iris(CEN_HOY, W_VOLTA, 6.0, 150, T_VOLTA, 174.2, POR, <PecaImg p={V_TOPO} />, true);
+const P_VOLTA = iris(CEN_HOY, W_VOLTA, 6.0, 150, T_VOLTA, 173.85, POR, <PecaImg p={V_TOPO} />, true);
 const respiraFim = (t: number): Mv => ({ dy: 1.5 * Math.sin(t * 1.3) * (1 - lin(t, 173.8, 174.3)) });
-const sVOLTA: Shot = { a: T_VOLTA, b: T_LACO, fade: 0, focus: 11.79, desf: (t) => 1 - lin(t, 173.7, 174.35),
+const sVOLTA: Shot = { a: T_VOLTA, b: T_LACO, fade: 0, focus: 11.79, desf: () => 0,
   layers: [FONT, ...fatias(CEN_HOY), L(CEN_HOY, VIS0, { mv: respiraFim }), P_VOLTA.layer],
-  cam: [...recua(T_VOLTA, 174.3, P_VOLTA), KV(T_ENCHE, [0, 0, 0])] };
+  cam: [...recua(T_VOLTA, 173.3, P_VOLTA), KV(T_ENCHE, [0, 0, 0])] };
 
 // =====================================================================================================================
 // LAÇO · o último plano é o quadro 0 (hoy0, relógio congelado em t = 0, sem desfoque)

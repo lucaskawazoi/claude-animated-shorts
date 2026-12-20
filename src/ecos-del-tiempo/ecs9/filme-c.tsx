@@ -146,8 +146,8 @@ const Regua: React.FC<{ w: number; h: number }> = ({ w, h }) => {
       <div style={{ position: "absolute", left: rx - 2.5 * k, top, width: 5 * k, height: gap, background: CINZA, boxShadow: `0 0 0 ${1.8 * k}px #1e1818` }} />
       {[0, 1].map((i) => <div key={i} style={{ position: "absolute", left: rx - 11 * k, top: top + i * gap - 2 * k, width: 22 * k, height: 4 * k, background: CINZA, boxShadow: `0 0 0 ${1.4 * k}px #1e1818` }} />)}
       {NOW >= METRO ? (
-        <div style={{ position: "absolute", right: w - rx + 14 * k, top: top + gap / 2 - fs * 0.55, ...TXT, fontSize: fs, color: CINZA, WebkitTextStroke: `${fs * 0.12}px #000`,
-          transform: `scale(${pop})`, transformOrigin: "100% 50%", textShadow: "0 4px 0 rgba(0,0,0,.5)" }}>{v.toFixed(2).replace(".", ",")} M</div>
+        <div style={{ position: "absolute", left: rx - 66 * k, top: top + gap + 10 * k, ...TXT, fontSize: fs, color: CINZA, WebkitTextStroke: `${fs * 0.12}px #000`,
+          transform: `scale(${pop})`, transformOrigin: "50% 0%", textShadow: "0 4px 0 rgba(0,0,0,.5)" }}>{v.toFixed(2).replace(".", ",")} M</div>
       ) : null}
     </div>
   );
@@ -177,7 +177,7 @@ const sCOR: Shot = { a: T_C, b: T13, fade: 0, hits: [PAREJO, CINCO], flash: [PAR
     Hc(CO, (w, h) => <Regua w={w} h={h} />, [530, 735], 13.92, 660, 130, { from: 86.3 }),
     Hc(CO, (w, h) => <Ano w={w} h={h} />, [600, 290], 13.9, 320, 130, { from: 86.5, to: 89.2 }),
     Hc(CO, (w, h) => <Sello w={w} h={h} txt="PAREJO" from={PAREJO} />, [450, 330], 13.9, 300, 110, { from: PAREJO, to: 86.6, mv: aparece(PAREJO, 0.01, 86.42, 0.15) }),
-    Gente(CO, BOC, { from: 80.45, mv: aparece(80.45, 0.2), swap: [[82.9, "boari-mira.png"], [84.0, "boari-mira-c.png"], [86.05, "boari-mira.png"], [88.6, "boari-mira-b.png"], [CINCO + 0.01, "boari-mira-c.png"]] }),
+    Gente(CO, BOC, { from: 80.45, mv: aparece(80.45, 0.2), swap: [[82.9, "boari-mira.png"], [84.9, "boari-mira-c.png"], [87.4, "boari-mira.png"], [89.9, "boari-mira-b.png"]] }),
     W_1.layer],
   cam: [KV(T_C, [0, 0, 0]),
     KV(81.0, KQ, 0, "io"),     // a pergunta no céu; Boari e o palácio inclinado na rua, abaixo dela
@@ -392,7 +392,7 @@ const Placa: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 // a estela de pedra na praça (base em y 1440, sombra de contato) com a placa no alto: caixa 330 × 400 px da pintura
 const Estela: React.FC<{ w: number; h: number }> = ({ w, h }) => (
   <div style={{ width: w, height: h, position: "relative" }}>
-    <div style={{ position: "absolute", left: "-10%", right: "-10%", bottom: "-2.5%", height: "6%", borderRadius: "50%", background: "radial-gradient(ellipse, rgba(20,10,5,.55), rgba(20,10,5,0) 70%)" }} />
+    <div style={{ position: "absolute", left: "-20%", right: "-20%", bottom: "-7%", height: "14%", borderRadius: "50%", background: "radial-gradient(ellipse, rgba(25,14,6,.62) 0, rgba(25,14,6,.35) 40%, rgba(25,14,6,0) 70%)" }} />
     <div style={{ position: "absolute", left: "3%", right: "3%", top: "1.5%", bottom: "4%", background: "linear-gradient(90deg, #9f998c, #c9c3b5 38%, #b9b3a5 70%, #8f897c)",
       border: `${w * 0.012}px solid #6d6658`, borderRadius: w * 0.012 }} />
     <div style={{ position: "absolute", left: "11%", right: "11%", top: "47%", bottom: "11%", border: `${w * 0.008}px solid rgba(70,62,50,.55)`, boxShadow: `inset 0 0 ${w * 0.03}px rgba(0,0,0,.25)`, borderRadius: w * 0.008 }} />
@@ -404,9 +404,9 @@ const EST_C: V2 = [335, 1185]; // centro da estela (330 × 400: x 165–495, y 9
 // «30 AÑOS» dourado preso à tela, no céu à esquerda da cúpula (29–40% da altura)
 const Anos30: React.FC = () => {
   const NOW = useNow(), v = Math.round(30 * outC(lin(NOW, TREINTA, TREINTA + 0.18))), pop = NOW >= TREINTA + 0.18 ? 1 + 0.22 * (1 - clamp((NOW - TREINTA - 0.18) / 0.22)) : 1;
-  const fs = 150;
+  const fs = 138;
   return (
-    <div style={{ position: "absolute", left: 40, top: 560, width: 620, height: 200, display: "flex", alignItems: "center", justifyContent: "center",
+    <div style={{ position: "absolute", left: 130, top: 560, width: 620, height: 200, display: "flex", alignItems: "center", justifyContent: "center",
       opacity: clamp((NOW - TREINTA + 0.03) / 0.06) * (1 - lin(NOW, 125.45, 125.7)) }}>
       <span style={{ ...TXT, fontSize: fs, color: OURO, WebkitTextStroke: `${fs * 0.1}px #000`, transform: `scale(${pop})`, letterSpacing: 3,
         textShadow: "0 0 26px rgba(255,190,60,.7), 0 7px 0 rgba(0,0,0,.5)" }}>{v} AÑOS</span>
@@ -416,8 +416,8 @@ const Anos30: React.FC = () => {
 const W_8 = iris(C34, [335, 1130], 5.88, 110, 129.78, T_D - U, CO);
 const KPl: Cam = ver(C34, [350, 1040], 5.9, 1.25);
 const CAM_34: Key[] = [KV(T34, [0, 0, 0]),
-  KV(121.4, ver(C34, [760, 1000], 6, 1.4), 0, "io"),         // «el 29 de septiembre de 1934»: o povo olha o palácio
-  KV(122.9, ver(C34, [765, 995], 6, 1.42), 0, "l"),
+  KV(121.4, ver(C34, [760, 1090], 6, 1.4), 0, "io"),         // «el 29 de septiembre de 1934»: o povo olha o palácio
+  KV(122.9, ver(C34, [765, 1095], 6, 1.42), 0, "l"),
   KV(123.55, ver(C34, [560, 494], 6, 1.25), 0, "io"),     // «treinta años»: o céu e a cúpula; ninguém perto do número
   KV(125.2, ver(C34, [566, 498], 6, 1.26), 0, "l"),
   KV(126.2, ver(C34, [360, 1000], 5.9, 1.25), 0, "io"),       // «abrió con otro nombre»: a estela e o povo
@@ -429,6 +429,9 @@ const s934: Shot = { a: T34, b: T_D, fade: 0, hits: [BELLAS], flash: [BELLAS], l
   atmos: { poeira: 8, seed: 61, de: T34 + 0.2, raios: { x: 0.75, ang: -14, forca: 0.3 } },
   layers: [FONT, ...fatias(C34),
     Gente(C34, MUL, { life: 0.6, mv: (t) => ({ rot: 1.5 * Math.sin((t - 121) * 2.2) * lin(t, 121.2, 121.6) }) }),
+    // sombra de contato da estela no chão da praça (camada própria, logo atrás dela: a de dentro da caixa sumia)
+    Hc(C34, (w, h) => <div style={{ width: w, height: h, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(12,6,2,.92) 0, rgba(12,6,2,.62) 50%, rgba(12,6,2,0) 74%)" }} />,
+      [EST_C[0] + 8, EST_C[1] + 216], 5.91, 520, 72),
     Hc(C34, (w, h) => <Estela w={w} h={h} />, EST_C, 5.9, 330, 400),
     Gente(C34, OBR34, { from: 125.5, life: 0.5, swap: [[NACIONAL, "obrero-mira-b.png"], [129.3, "obrero-mira.png"]] }),
     tela(CAM_34, 5.5, <div style={{ width: 1080, height: 1920, position: "relative" }}><Anos30 /></div>, { from: TREINTA - 0.05, to: 125.75 }),

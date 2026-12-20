@@ -502,7 +502,7 @@ const CAM_C3: Key[] = [KV(T4, [0, 0, 0]),
   KV(61.2, kc(507, 772, 1.14), 0, "l")];
 const sC3: Shot = { a: T4, b: T5, fade: 0, focus: 14, hits: [54.7], flash: [], linhas: false,
   layers: [FONT, ...fatias(COR), ...corteL(),
-    ...pessoa(COR, BO, [[T4, "boari-mira"], [54.7, "boari-mira-c"], [56.45, "boari-senala-2", true], [58.36, "boari-senala-1"], [60.36, "boari-mira-b"]], T5),
+    ...pessoa(COR, BO, [[T4, "boari-mira"], [53.0, "boari-mira-b"], [54.7, "boari-mira-c"], [55.3, "boari-senala-1"], [56.45, "boari-senala-2", true], [58.36, "boari-senala-1"], [60.36, "boari-mira-b"]], T5),
     tela(CAM_C3, 5.5, <Muralha />, { from: CH_IN })],
   cam: CAM_C3 };
 
