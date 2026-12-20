@@ -21,24 +21,23 @@ import type { Key, Layer, Mv } from "./motor";
 import type { Cartao } from "./cartoes";
 import type { Rotulo } from "./rotulos";
 import { F, mergulhoJanela, outC, clamp } from "../vertical/kit";
-import { cena, Wc, pxc, fatias, lin, Janela, useNow } from "../vertical/camadas";
+import { cena, Wc, pxc, fatias, nitido, FONT, lin, Janela, useNow } from "../vertical/camadas";
 import type { Cena, V2 } from "../vertical/camadas";
 import { L, Hc, KV, ver, dP, mvs, aparece, PecaImg, brilho } from "./pecas";
 import type { Pc, Cam } from "./pecas";
-import { hoy0, CEN_HOY, VIS0 } from "./quadro0";
+import { VIS0 } from "./quadro0";
 import { OURO, T_B, U, q } from "./tempos";
 
 // ---------- costuras internas ----------
 const T_10 = q(182), T_13 = q(305), T_34 = q(335), T_LO = q(390), T_ES = q(430);
 
 // ---------- cenas (profundidades de PECAS.md) ----------
-const HOY = CEN_HOY;
 const C10 = cena("cen-1910", [40, 40, 19.92, 17.76, 6.0], 1024, 1536);
 const C13 = cena("cen-1913", [40, 30.74, 24.94, 16.98, 6.0], 1024, 1536);
 const C34 = cena("cen-1934", [40, 40, 19.15, 13.06, 6.0], 1024, 1536);
 const LODO = cena("cen-lodo", [40, 20.93, 11.82, 7.88, 6.0], 1024, 1536);
 const EST = cena("cen-estudio", [40, 25.81, 14.05, 8.31, 6.0], 1024, 1536);
-const CORTE = cena("cen-corte", [14, 14, 14, 14, 14], 1024, 1536);
+const CORTE = cena("cen-corte2", [14, 14, 14, 14, 14], 1024, 1536); // conserto 1: o corte novo (rua a ≈ 45% da altura)
 
 // ---------- ajudantes (copiados do ECS8, capítulo A) ----------
 const desf = (a: number) => (t: number) => lin(t, a + 0.1, a + 0.7);
@@ -86,39 +85,51 @@ const Sombra: React.FC<{ w: number; h: number }> = ({ w, h }) =>
 // z = 0: nenhum pixel da fatia p4 cai na caixa dela). Ela desce 9 degraus de frente, alternando os dois desenhos a cada
 // passo; a câmera entra, acompanha, pousa nela em «bajas» e sobe à fachada para mergulhar numa janela que mostra 1910.
 // =====================================================================================================================
-const VT0 = 1.74, VP = 0.36;
-const VYS = [1240, 1266, 1292, 1318, 1344, 1370, 1396, 1416, 1432, 1444]; // pé em cada degrau (o último já no patamar)
-const VN = VYS.length - 1, VFIM = VT0 + VN * VP; // 4,98: chega embaixo logo antes de «bajas» (5,08)
-const vx = (y: number) => 450 + 0.3 * Math.min(y - 1240, 156) + 0.25 * Math.max(0, y - 1396); // segue a diagonal da escada
-const vdf = (y: number) => { const u = lin(y, 1252, 1292); return 11.79 + (6.0 - 11.79) * (0.5 - 0.5 * Math.cos(Math.PI * u)); };
+// Conserto 1: a escada inteira (p3 e p4) numa profundidade só (11,79). Com a p4 a 6,0, qualquer câmera que aproximasse e
+// centrasse a visitante abria um degrau entre as duas fatias (a p4 deslizava 250 px da pintura sobre a p3). Em z = 0 as
+// profundidades não mudam nada: o quadro 0 continua igual ao hoy0().
+const HOYc = cena("cen-hoy-eje", [40, 24.56, 16.19, 11.79, 11.79], 1024, 1536);
+// passos de verdade: a cada troca de desenho o pé desce UM degrau pintado (bordas dos degraus em y 1255, 1283, 1313, 1342,
+// 1372, 1400; patamar em 1417), com o corpo subindo e descendo no passo. Seis degraus na janela da animação pontual
+// (1,70–4,70, câmera parada), um sétimo passo até o patamar em «bajas» (5,08).
+const VTS = [1.7, 2.2, 2.7, 3.2, 3.7, 4.2, 4.7, 5.08];
+const VYS = [1240, 1270, 1299, 1328, 1357, 1386, 1410, 1430];
+const VN = VTS.length - 1, VT0 = VTS[0], VFIM = VTS[VN];
+const vx = (y: number) => 450 + 0.3 * Math.min(y - 1240, 170) + 0.25 * Math.max(0, y - 1410); // segue a diagonal da escada
 const passo = (t: number) => {
-  const s = (t - VT0) / VP, k = Math.max(0, Math.min(VN - 1, Math.floor(s)));
-  return { k, u: t < VT0 ? 0 : t >= VFIM ? 1 : s - k, andando: t >= VT0 && t < VFIM };
+  let k = 0;
+  for (let i = 0; i < VN; i++) if (t >= VTS[i]) k = i;
+  const u = t < VT0 ? 0 : t >= VFIM ? 1 : (t - VTS[k]) / (VTS[k + 1] - VTS[k]);
+  return { k, u, andando: t >= VT0 && t < VFIM };
 };
 const visAt = (t: number): Pisa => {
   const { k, u, andando } = passo(t), e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
   const y = VYS[k] + (VYS[k + 1] - VYS[k]) * e;
-  return { px: vx(y), py: y - (andando ? 7 * Math.sin(Math.PI * u) : 0), df: vdf(y), g: 1 + (0.1 * (y - 1240)) / 204 };
+  return { px: vx(y), py: y - (andando ? 9 * Math.sin(Math.PI * u) : 0), df: 11.79, g: 1 };
 };
-// desenho do momento: frente-1 parada no alto (= VIS0), alterna a cada degrau, frente-2 parada embaixo
-const desenho1 = (t: number) => { const { k, andando } = passo(t); return t < VT0 ? true : andando ? k % 2 === 0 : false; };
+// desenho do momento: frente-1 parada no alto (= VIS0); a cada degrau troca (o 1º passo já é frente-2); frente-2 parada embaixo
+const desenho1 = (t: number) => { const { k, andando } = passo(t); return t < VT0 ? true : andando ? k % 2 === 1 : false; };
 const WIN: V2 = [640, 880]; // janela escura da fachada, entre colunas (fatia p2)
-const VIS: Pc = { ...VIS0, d: 5.98 };
+const VIS: Pc = { ...VIS0, d: 11.7 };
 // 1910 no 1º quadro (o que a janela mostra): Boari na rua
 const BM: Pc = { src: "boari-mira", px: 760, py: 1350, ph: 380, d: 5.95, base: true };
-const WW = iris(HOY, WIN, 16.15, 150, 5.5, T_10 - U, C10, <PecaImg p={BM} />, [5.62, 5.98]);
-const KW: Cam = ver(HOY, WIN, 16.19, 1.26); // z ≈ 3,3: a beirada direita da p4 (sebe) fica fora no giro
-const camHOY: Key[] = [KV(0, [0, 0, 0]), KV(1.6, ver(HOY, [472, 920], 6.0, 1.08), 0, "io"), KV(3.35, ver(HOY, [480, 990], 6.0, 1.28), 0, "io"),
-  KV(5.08, ver(HOY, [500, 1122], 6.0, 1.52), 0, "o"), KV(5.42, ver(HOY, [503, 1124], 6.0, 1.54), 0, "l"), KV(5.8, KW, 0, "io"),
-  ...mergulho(5.8, T_10 - U, KW, WW).slice(1)];
+const WW = iris(HOYc, WIN, 16.15, 150, 5.3, T_10 - U, C10, <PecaImg p={BM} />, [5.62, 5.98]);
+// conserto 1: o mergulho sai direto do enquadramento em que ela pousou (sem o giro até a janela, em que ela ficava
+// cortada na borda ≈ 0,4 s): o mergulho acelera e ela sai por baixo em poucos quadros
+const KP: Cam = ver(HOYc, [492, 1106], 11.79, 1.45);
+// 0 → 1,70 entra devagar até ela ficar com ≈ 29% da altura; 1,70–4,70 PARADA (quase): ela no meio da escada, inteira,
+// rosto entre 41% e 61% da altura (acima da legenda, abaixo da frase do gancho); 5,08 pousa nela no patamar; sobe à janela
+const camHOY: Key[] = [KV(0, [0, 0, 0]), KV(VT0, ver(HOYc, [475, 1097], 11.79, 1.4), 0, "io"), KV(4.7, ver(HOYc, [477, 1099], 11.79, 1.41), 0, "l"),
+  KV(5.08, ver(HOYc, [490, 1108], 11.79, 1.44), 0, "io"), KV(5.55, KP, 0, "l"),
+  ...mergulho(5.55, T_10 - U, KP, WW).slice(1)];
 const respira = (t: number): Mv => ({ dy: 1.5 * Math.sin(t * 1.3) * (t < VT0 || t >= VFIM ? 1 : 0) });
-const ginga = (t: number): Mv => { const { k, u, andando } = passo(t); return { rot: andando ? (k % 2 ? 1.6 : -1.6) * Math.sin(Math.PI * u) : 0 }; };
-const movVis = mvs(pisa(HOY, VIS, camHOY, visAt), ginga, respira);
+const ginga = (t: number): Mv => { const { k, u, andando } = passo(t); return { rot: andando ? (k % 2 ? 1.8 : -1.8) * Math.sin(Math.PI * u) : 0 }; };
+const movVis = mvs(pisa(HOYc, VIS, camHOY, visAt), ginga, respira);
 const sHOY = { a: 0, b: T_10, fade: 0, focus: 10, desf: () => 0,
-  layers: [...hoy0().slice(0, -1),
-    Hc(HOY, (w, h) => <Sombra w={w} h={h} />, [VIS.px, VIS.py], 5.99, 96, 18, { mv: mvs(pisa(HOY, { ...VIS, d: 5.99 }, camHOY, visAt), (t) => ({ o: lin(t, 0.2, 0.6) })) }),
-    L(HOY, VIS, { mv: mvs(movVis, (t) => ({ o: desenho1(t) ? 1 : 0 })) }),
-    L(HOY, { ...VIS, src: "visita-frente-2" }, { mv: mvs(movVis, (t) => ({ o: desenho1(t) ? 0 : 1 })) }),
+  layers: [FONT, ...nitido(fatias(HOYc)),
+    Hc(HOYc, (w, h) => <Sombra w={w} h={h} />, [VIS.px, VIS.py], 11.72, 96, 18, { mv: mvs(pisa(HOYc, { ...VIS, d: 11.72 }, camHOY, visAt), (t) => ({ o: lin(t, 0.2, 0.6) })) }),
+    L(HOYc, VIS, { mv: mvs(movVis, (t) => ({ o: desenho1(t) ? 1 : 0 })) }),
+    L(HOYc, { ...VIS, src: "visita-frente-2" }, { mv: mvs(movVis, (t) => ({ o: desenho1(t) ? 0 : 1 })) }),
     WW.layer],
   cam: camHOY };
 
@@ -231,8 +242,8 @@ const Pilha: React.FC<{ w: number; h: number }> = ({ w, h }) => {
       {TF.map((a, i) => {
         if (NOW < a) return null;
         const u = outC(lin(NOW, a, a + 0.25)), rz = (r01(i, 1) - 0.5) * 16, ox = (r01(i, 2) - 0.5) * w * 0.08;
-        return <Img key={i} src={img("obj-hoja")} maxRetries={10} style={{ position: "absolute", left: (w - fw) / 2 + ox, top: h * 0.86 - fh - i * h * 0.006 - (1 - u) * h * 1.6, width: fw, height: fh,
-          transformOrigin: "50% 100%", transform: `rotateX(${(18 + 48 * u).toFixed(1)}deg) rotateZ(${(rz * (0.4 + 0.6 * u) + (1 - u) * 25).toFixed(1)}deg)`,
+        return <Img key={i} src={img("obj-hoja")} maxRetries={10} style={{ position: "absolute", left: (w - fw) / 2 + ox, top: h * 0.86 - fh - i * h * 0.006 - (1 - u) * h * 0.9, width: fw, height: fh, opacity: clamp(u / 0.3),
+          transformOrigin: "50% 100%", transform: `rotateX(${(24 + 50 * u).toFixed(1)}deg) rotateZ(${(rz * (0.4 + 0.6 * u) + (1 - u) * 25).toFixed(1)}deg)`,
           filter: "drop-shadow(0 2px 2px rgba(0,0,0,.35))" }} />;
       })}
     </div>
@@ -269,20 +280,20 @@ const Dinheiro: React.FC<{ w: number; h: number }> = ({ w, h }) => {
     </div>
   );
 };
-const PILHA: V2 = [490, 842];
+const PILHA: V2 = [490, 812]; // conserto 1: a pilha no meio do tampo (antes na beirada da frente, parecia flutuar)
 const WS = iris(EST, [PILHA[0], PILHA[1] - 8], 8.15, 60, 34.05, T_B - U, CORTE);
-const KS: Cam = ver(EST, [PILHA[0], PILHA[1] - 8], 8.2, 1.3);
+const KS: Cam = ver(EST, [512, 772], 10, 1.005);
 const sEST = { a: T_ES, b: T_B, fade: 0, hits: [MIL1910, CUATRO], linhas: false, desf: desf(T_ES),
   focus: (t: number) => (t < 17.2 ? 10.3 + 12 * (lin(t, 15.2, 15.9) - lin(t, 17.2, 17.8)) : t > 21.4 && t < 28 ? 10.6 : 10.3),
   layers: [...fatias(EST),
     L(EST, BOA, { life: 1, swap: [[15.19, "boari-planos-b.png"], [17.39, "boari-planos.png"], [BOARI_W, "boari-planos-b.png"], [PRES, "boari-mira-b.png"],
-      [23.92, "boari-planos.png"], [26.55, "boari-planos-b.png"], [28.19, "boari-planos.png"], [33.98, "boari-mira-c.png"]] }),
+      [23.92, "boari-planos.png"], [26.55, "boari-planos-b.png"], [27.95, "boari-planos.png"], [32.85, "boari-mira-c.png"]] }),
     L(EST, DIA, { life: 1, from: 21.3, swap: [[MIL1910, "diaz-senala-b.png"], [27.27, "diaz-senala.png"], [32.76, "diaz-senala-b.png"]] }),
     Hc(EST, (w, h) => <Faixa w={w} h={h} t={"ADAMO BOARI\n40 AÑOS"} from={18.93} fs={0.3} lado={0.12} />, [300, 650], 10.2, 300, 110,
       { from: 18.93, mv: aparece(18.93, 0.001, 21.2, 0.2) }),
     Hc(EST, (w, h) => <Faixa w={w} h={h} t={"PORFIRIO DÍAZ\nPRESIDENTE"} from={DIAZ_W} fs={0.3} lado={0.12} />, [690, 655], 10.5, 310, 110,
       { from: DIAZ_W, mv: aparece(DIAZ_W, 0.001, 24.0, 0.2) }),
-    Hc(EST, (w, h) => <Pilha w={w} h={h} />, [PILHA[0], PILHA[1] - 60], 8.2, 260, 240, { from: TF[0] }),
+    Hc(EST, (w, h) => <Pilha w={w} h={h} />, [PILHA[0], PILHA[1] - 60], 8.28, 260, 240, { from: TF[0] }),
     Hc(EST, (w, h) => <Conta w={w} h={h} />, [512, 372], 9.0, 170, 170, { from: TF[0] + 0.25, to: 30.1 }),
     Hc(EST, (w, h) => <Dinheiro w={w} h={h} />, [512, 372], 9.0, 440, 112, { from: D0, to: DSAI }),
     WS.layer],
@@ -296,7 +307,8 @@ const sEST = { a: T_ES, b: T_B, fade: 0, hits: [MIL1910, CUATRO], linhas: false,
     KV(27.95, ver(EST, [310, 690], 10.3, 1.5), 0, "io"),                                                                // Boari («Independencia»)
     KV(28.75, [0, 0, 0], 0, "io"), KV(32.62, ver(EST, [512, 772], 10, 1.03), 0, "l"),                                    // as folhas + contadores
     KV(33.3, ver(EST, [690, 670], 10.6, 1.5), 0, "io"), KV(33.95, ver(EST, [692, 668], 10.6, 1.53), 0, "l"),            // «Plazo: cuatro años»
-    KV(34.25, KS, 0, "io"), ...mergulho(34.25, T_B - U, KS, WS).slice(1)] };
+    KV(34.2, ver(EST, [512, 772], 10, 1.0), 0, "io"), KV(34.52, KS, 0, "l"),                                   // os dois inteiros antes do mergulho (curto: saem rápido)
+    ...mergulho(34.52, T_B - U, KS, WS).slice(1)] };
 
 export const SHOTS_A = [sHOY, s1910, s1913, s1934, sLODO, sEST] as unknown as import("./motor").Shot[];
 // o cartão de 1915 entra quando a frase do gancho sai (6,8): em 5,7 ele cobria «ANTES SE SUBÍA» no alto
@@ -310,6 +322,6 @@ export const ROTULOS_A: Rotulo[] = [
   { a: 16.2, b: 17.95, txt: "CIUDAD DE MÉXICO · 1904" },
   { a: 23.11, b: 24.32, txt: "UN TEATRO DE MÁRMOL", cor: "ouro" },
   { a: MIL1910, b: 28.05, txt: "1910 · 100 AÑOS" },
-  { a: 32.76, b: 34.2, txt: "4 AÑOS" },
+  { a: 33.1, b: 34.3, txt: "4 AÑOS" }, // conserto 1: depois do gesto de Díaz (32,76): ninguém troca enquanto o número está na tela
 ];
 export const SHOTS = SHOTS_A; // para o confere.ts

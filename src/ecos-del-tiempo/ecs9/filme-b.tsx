@@ -49,7 +49,7 @@ import { OURO, CINZA, VERMELHO, T_B, T_C, U, q } from "./tempos";
 const T1 = q(1115), T2 = q(1258), T3 = q(1463), T4 = q(1574), T5 = q(1836), T6 = q(1965), T7 = q(2091), T8 = q(2223);
 
 // ---------- cenas ----------
-const COR = cena("cen-corte", [14, 14, 14, 14, 14], 1024, 1536); // a lousa plana (PECAS.md)
+const COR = cena("cen-corte2", [14, 14, 14, 14, 14], 1024, 1536); // a lousa plana: rua em y 686–696 (conserto 1)
 const OBR = cena("cen-obra", [40, 33.02, 17.45, 9.39, 6.0], 1024, 1536);
 const C10 = cena("cen-1910", [40, 40, 19.92, 17.76, 6.0], 1024, 1536);
 const FIE = cena("cen-fiesta-1910", [40, 40, 15.46, 12.7, 6.0], 1024, 1536);
@@ -200,15 +200,16 @@ const Seta: React.FC<{ x: number; y0: number; y1: number; w: number; dy?: number
 // =====================================================================================================================
 // O CORTE DO SUBSOLO (componente único, px da pintura, tempo absoluto)
 // =====================================================================================================================
-const RUA = 160, PX0 = 575;
-const LAJE = { x0: 445, x1: 705, y0: 202, y1: 230 };
-const PORAO = { x0: 489, x1: 661, y0: RUA, y1: LAJE.y0 };
-const PALW = 196, PALH = (PALW * 998) / 1332; // 196 × 147: topo em y 13
-const MURO = [426, 724];
-const AGU = [528, 622], AGU_PH = 175, AGU_T = [66.76, 66.92];
+const RUA = 688, PX0 = 555; // 1 m ≈ 21 px: 2,5 m = 52 px, 3 m = 63 px, 9 m = 189 px
+const LAJE = { x0: 365, x1: 745, y0: 740, y1: 774 };
+const PORAO = { x0: 405, x1: 705, y0: RUA, y1: LAJE.y0 };
+const PALW = 330, PALH = (PALW * 998) / 1332; // 330 × 247 (≥ 40% da largura do quadro): topo em y 442
+const PAL_TOP = RUA + 1 - PALH;
+const MURO = [327, 783];
+const AGU = [480, 630], AGU_PH = 230, AGU_T = [66.76, 66.92], AGU_PONTA = RUA + 189;
 const inclina = (t: number) => 3 * io(lin(t, 53.95, 54.95)); // graus, horário: o lado sem convento afunda
 const descePal = (t: number) => -330 * (1 - outC(lin(t, 45.95, 46.5))) + 5 * bump(t, 46.56, 0.05);
-const BRILHOS = Array.from({ length: 48 }, (_, i) => ({ x: 165 + r01(i, 1) * 700, y: 262 + r01(i, 2) * 1010, r: 2.2 + r01(i, 3) * 3.4,
+const BRILHOS = Array.from({ length: 44 }, (_, i) => ({ x: 165 + r01(i, 1) * 700, y: 800 + r01(i, 2) * 480, r: 2.2 + r01(i, 3) * 3.4,
   f: 1.4 + r01(i, 4) * 2.3, ph: r01(i, 5) * 6.28 }));
 // a laje como peça de exposição: o quadrilátero da face de cima em fração de obj-plancha (L, fundo, R, frente)
 const QL: V2[] = [[0.003, 0.266], [0.5, 0.012], [0.997, 0.33], [0.438, 0.766]];
@@ -227,13 +228,15 @@ const CANCHA = [
 ];
 const Exposicao: React.FC<{ t: number }> = ({ t }) => {
   if (t < 42.0 || t > 44.32) return null;
-  const pd = lin(t, 42.0, 42.45), u = io(lin(t, 43.84, 44.25));
-  const cy0 = -300 + 820 * outBack(pd), cx = 560 + 15 * u, cy = cy0 + (216 - cy0) * u, W = 400 + (268 - 400) * u, H = (W * 770) / 1529;
-  const o = 1 - lin(t, 44.12, 44.3), pc = outC(lin(t, 42.71, 43.15));
+  const pd = lin(t, 42.0, 42.4), u = io(lin(t, 43.84, 44.25)), yL = (LAJE.y0 + LAJE.y1) / 2;
+  const cy0 = 440 + 40 * (1 - outBack(pd)), cx = 560 - 5 * u, cy = cy0 + (yL - cy0) * u, W = 400 + (LAJE.x1 - LAJE.x0 - 400) * u, H = (W * 770) / 1529;
+  const o = 1 - lin(t, 44.12, 44.3), pc = outC(lin(t, 42.71, 43.15)), card = clamp((t - 42.0) / 0.2) * (1 - lin(t, 43.84, 44.0));
   return (
     <div style={{ position: "absolute", left: cx - W / 2, top: cy - H / 2, width: W, height: H, opacity: o }}>
-      <div style={{ position: "absolute", left: W * 0.08, top: H * 0.86, width: W * 0.84, height: H * 0.24, borderRadius: "50%",
-        background: "radial-gradient(ellipse, rgba(10,6,2,.55), rgba(10,6,2,0) 70%)", opacity: 1 - u }} />
+      {card > 0 ? <div style={{ position: "absolute", left: -24, top: -26, width: W + 48, height: H + 52, borderRadius: 22, opacity: card,
+        background: "rgba(246,239,222,.93)", border: "5px solid #1e1818", boxShadow: "0 10px 24px rgba(0,0,0,.35)" }} /> : null}
+      <div style={{ position: "absolute", left: W * 0.08, top: H * 0.86, width: W * 0.84, height: H * 0.2, borderRadius: "50%",
+        background: "radial-gradient(ellipse, rgba(10,6,2,.5), rgba(10,6,2,0) 70%)" }} />
       <Img src={img("obj-plancha")} maxRetries={10} style={{ position: "absolute", left: 0, top: 0, width: W, height: H }} />
       {pc > 0 ? (
         <svg width={W} height={H} viewBox="0 0 1529 770" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
@@ -250,22 +253,23 @@ const Metade: React.FC<{ t: number; x0: number; x1: number; t0: number; aperta?:
   if (t < t0 || t > fim) return null;
   const o = clamp((t - t0) / 0.25) * (1 - lin(t, fim - 0.2, fim)), pa = aperta === undefined ? 0 : io(lin(t, aperta, aperta + 0.9));
   const gap = 22 - 11 * pa, y0 = LAJE.y1 + 10, contorno = outC(lin(t, t0, t0 + 0.4));
-  const linhas = Array.from({ length: solta ? 7 : 9 }, (_, i) => y0 + 8 + i * (solta ? 25 : gap));
+  const linhas = Array.from({ length: solta ? 8 : 10 }, (_, i) => y0 + 8 + i * (solta ? 28 : gap));
   return (
     <g opacity={o}>
-      <rect x={x0} y={y0} width={x1 - x0} height={200} fill={solta ? "rgba(150,195,220,.14)" : `rgba(40,24,10,${0.18 + 0.3 * pa})`} />
+      <rect x={x0} y={y0} width={x1 - x0} height={240} fill={solta ? "rgba(150,195,220,.14)" : `rgba(40,24,10,${0.18 + 0.3 * pa})`} />
       {linhas.map((y, i) => solta
         ? <path key={i} d={`M ${x0 + 6} ${y} q 16 ${-9 + 3 * Math.sin(t * 2 + i)} 32 0 t 32 0 t 32 0 t 32 0`} stroke="rgba(205,228,242,.7)" strokeWidth={3} fill="none" />
         : <line key={i} x1={x0 + 6} y1={y} x2={x1 - 6} y2={y} stroke={`rgba(25,14,5,${0.55 + 0.35 * pa})`} strokeWidth={3 + 1.5 * pa} />)}
       {solta ? Array.from({ length: 6 }, (_, i) => {
         const u = ((t - t0) * 0.45 + r01(i, 9)) % 1;
-        return <circle key={`b${i}`} cx={x0 + 14 + r01(i, 8) * (x1 - x0 - 28)} cy={y0 + 190 - 170 * u} r={4 + 3 * r01(i, 7)} fill="none" stroke="rgba(225,240,250,.85)" strokeWidth={2.5} opacity={Math.sin(u * Math.PI)} />;
+        return <circle key={`b${i}`} cx={x0 + 14 + r01(i, 8) * (x1 - x0 - 28)} cy={y0 + 230 - 210 * u} r={4 + 3 * r01(i, 7)} fill="none" stroke="rgba(225,240,250,.85)" strokeWidth={2.5} opacity={Math.sin(u * Math.PI)} />;
       }) : null}
-      <rect x={x0 + 2} y={y0 - 4} width={x1 - x0 - 4} height={206} fill="none" stroke={OURO} strokeWidth={4} strokeDasharray="14 10" pathLength={1}
+      <rect x={x0 + 2} y={y0 - 4} width={x1 - x0 - 4} height={246} fill="none" stroke={OURO} strokeWidth={4} strokeDasharray="14 10" pathLength={1}
         style={{ strokeDasharray: `${contorno} 1` }} opacity={0.9} />
     </g>
   );
 };
+const MANG = `M ${AGU[0] + 40} ${RUA - 30} C ${AGU[0] + 60} ${RUA - 80}, ${AGU[1] + 20} ${RUA - 82}, ${AGU[1] + 44} ${RUA - 32} C ${AGU[1] + 80} ${RUA - 70}, 790 ${RUA - 80}, 812 ${RUA - 50}`;
 const Corte: React.FC = () => {
   const t = useNow(), inc = inclina(t), dy = descePal(t), brilho = lin(t, 34.95, 35.6);
   const laje = lin(t, 44.1, 44.3), pal = t >= 45.95, muro = t >= 64.7;
@@ -285,13 +289,13 @@ const Corte: React.FC = () => {
         <Metade t={t} x0={LAJE.x0 + 3} x1={PX0} t0={56.45} aperta={58.36} fim={61.25} />
         <Metade t={t} x0={PX0} x1={LAJE.x1 - 3} t0={59.81} solta fim={61.25} />
       </svg>
-      {t >= 57.71 ? <Img src={img("obj-convento")} maxRetries={10} style={{ position: "absolute", left: 412, top: LAJE.y1 + 16, width: 220, height: 107,
+      {t >= 57.71 ? <Img src={img("obj-convento")} maxRetries={10} style={{ position: "absolute", left: 335, top: LAJE.y1 + 20, width: 250, height: 121,
         opacity: (t < 61.25 ? 0.78 : 0.42) * clamp((t - 57.71) / 0.4) }} /> : null}
       {/* a calda branca (injeções desde 1910) */}
       {t >= 68.32 ? (
         <svg width={1024} height={1536} style={{ position: "absolute", left: 0, top: 0 }}>
           <defs><radialGradient id="calda"><stop offset="0" stopColor="#fbfbf4" stopOpacity={0.96} /><stop offset="0.7" stopColor="#f1efe4" stopOpacity={0.9} /><stop offset="1" stopColor="#e8e4d4" stopOpacity={0} /></radialGradient></defs>
-          {[[AGU[0], 318, 72, 36, 68.32], [AGU[1], 318, 72, 36, 68.45], [PX0, 266, 130, 32, 68.85], [492, 272, 62, 28, 69.0], [658, 274, 62, 28, 69.1]].map(([x, y, rx, ry, a], i) => {
+          {[[AGU[0], AGU_PONTA, 85, 42, 68.32], [AGU[1], AGU_PONTA, 85, 42, 68.45], [PX0, LAJE.y1 + 40, 190, 40, 68.85], [420, LAJE.y1 + 50, 80, 34, 69.0], [690, LAJE.y1 + 52, 80, 34, 69.1]].map(([x, y, rx, ry, a], i) => {
             const s = outC(lin(t, a, a + 0.75));
             return s > 0 ? <ellipse key={i} cx={x} cy={y} rx={rx * s} ry={ry * s} fill="url(#calda)" /> : null;
           })}
@@ -299,41 +303,46 @@ const Corte: React.FC = () => {
       ) : null}
       {/* laje + porão + palácio: um grupo que inclina em volta do canto de baixo à esquerda da laje */}
       <div style={{ position: "absolute", left: 0, top: 0, width: 1024, height: 1536, transform: `rotate(${inc.toFixed(3)}deg)`, transformOrigin: `${LAJE.x0}px ${LAJE.y1}px` }}>
+        {laje > 0 ? <div style={{ position: "absolute", left: LAJE.x0 - 30, top: LAJE.y1 - 4, width: LAJE.x1 - LAJE.x0 + 60, height: 34, borderRadius: "50%", opacity: laje,
+          background: "radial-gradient(ellipse, rgba(10,6,2,.7), rgba(10,6,2,0) 70%)" }} /> : null}
+        {laje > 0 ? <div style={{ position: "absolute", left: LAJE.x0 - 7, top: LAJE.y0 - 7, width: LAJE.x1 - LAJE.x0 + 14, height: LAJE.y1 - LAJE.y0 + 14, opacity: 0.9 * laje,
+          background: "#140d07", borderRadius: 4 }} /> : null}
+        {pal ? <div style={{ position: "absolute", left: PORAO.x0 - 7, top: RUA - 2, width: PORAO.x1 - PORAO.x0 + 14, height: LAJE.y0 - RUA + 4, background: "#140d07", opacity: 0.9 }} /> : null}
         {laje > 0 ? <div style={{ position: "absolute", left: LAJE.x0, top: LAJE.y0, width: LAJE.x1 - LAJE.x0, height: LAJE.y1 - LAJE.y0, opacity: laje, boxSizing: "border-box",
           background: "radial-gradient(circle at 50% 50%, #2c2f33 0 3.2px, transparent 3.8px) 0 0 / 18px 28px, linear-gradient(#9a9c9b, #7d807f)", border: "3px solid #2a2b2c" }} /> : null}
         {pal ? (
           <>
             <div style={{ position: "absolute", left: PORAO.x0, top: PORAO.y0 + dy, width: PORAO.x1 - PORAO.x0, height: PORAO.y1 - PORAO.y0, boxSizing: "border-box",
               background: "repeating-linear-gradient(0deg, rgba(60,50,40,.35) 0 2px, transparent 2px 11px), linear-gradient(#c9c1b2, #a79f90)", border: "3px solid #3b342c" }} />
-            <Img src={img("obj-palacio")} maxRetries={10} style={{ position: "absolute", left: PX0 - PALW / 2, top: RUA + 1 - PALH + dy, width: PALW, height: PALH }} />
+            <Img src={img("obj-palacio")} maxRetries={10} style={{ position: "absolute", left: PX0 - PALW / 2, top: PAL_TOP + dy, width: PALW, height: PALH }} />
           </>
         ) : null}
       </div>
       {t >= 54.1 && t <= 56.4 ? (
         <svg width={1024} height={1536} style={{ position: "absolute", left: 0, top: 0, opacity: clamp((t - 54.1) / 0.2) * (1 - lin(t, 56.1, 56.4)) }}>
-          <line x1={PX0} y1={6} x2={PX0} y2={LAJE.y1 + 2} stroke="#1e1818" strokeWidth={7} strokeDasharray="12 9" />
-          <line x1={PX0} y1={6} x2={PX0} y2={LAJE.y1 + 2} stroke="#ffffff" strokeWidth={3.5} strokeDasharray="12 9" />
+          <line x1={PX0} y1={PAL_TOP - 40} x2={PX0} y2={LAJE.y1 + 2} stroke="#1e1818" strokeWidth={8} strokeDasharray="14 10" />
+          <line x1={PX0} y1={PAL_TOP - 40} x2={PX0} y2={LAJE.y1 + 2} stroke="#ffffff" strokeWidth={4} strokeDasharray="14 10" />
         </svg>
       ) : null}
       {muro ? MURO.map((x, i) => (
-        <div key={i} style={{ position: "absolute", left: x - 5, top: 146, width: 10, height: 190, boxSizing: "border-box", border: "1.5px solid #111",
+        <div key={i} style={{ position: "absolute", left: x - 6, top: RUA - 14, width: 12, height: 240, boxSizing: "border-box", border: "1.5px solid #111",
           background: "repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 2px, transparent 2px 14px), linear-gradient(90deg, #2b2f33, #7a8087 50%, #2b2f33)" }} />
       )) : null}
       {AGU.map((x, i) => {
         const a = AGU_T[i];
         if (t < a) return null;
-        const w = (AGU_PH * 579) / 1443, top = 140 - 330 * (1 - outC(lin(t, a, a + 0.5)));
+        const w = (AGU_PH * 579) / 1443, top = AGU_PONTA - AGU_PH - 420 * (1 - outC(lin(t, a, a + 0.5)));
         return <Img key={i} src={img("obj-aguja")} maxRetries={10} style={{ position: "absolute", left: x - w * 0.2, top, width: w, height: AGU_PH }} />;
       })}
       {t >= 67.4 ? (
         <svg width={1024} height={1536} style={{ position: "absolute", left: 0, top: 0, opacity: clamp((t - 67.4) / 0.25) }}>
-          <path d={`M ${AGU[0] + 30} 150 C ${AGU[0] + 50} 110, ${AGU[1] + 20} 108, ${AGU[1] + 34} 148 C ${AGU[1] + 60} 120, 740 120, 772 146`} stroke="#1a1a1a" strokeWidth={7} fill="none" strokeLinecap="round" />
-          <path d={`M ${AGU[0] + 30} 150 C ${AGU[0] + 50} 110, ${AGU[1] + 20} 108, ${AGU[1] + 34} 148 C ${AGU[1] + 60} 120, 740 120, 772 146`} stroke="#4a4a48" strokeWidth={3} fill="none" strokeLinecap="round" />
+          <path d={MANG} stroke="#1a1a1a" strokeWidth={8} fill="none" strokeLinecap="round" />
+          <path d={MANG} stroke="#4a4a48" strokeWidth={3.5} fill="none" strokeLinecap="round" />
         </svg>
       ) : null}
       {setas > 0 ? (
         <svg width={1024} height={1536} style={{ position: "absolute", left: 0, top: 0 }}>
-          {[505, PX0, 645].map((x, i) => <Seta key={i} x={x} y0={LAJE.y1 + 14} y1={LAJE.y1 + 96} w={16} dy={7 * Math.sin((t - 46.65) * 11 + i * 0.9)} o={setas} />)}
+          {[PX0 - 95, PX0, PX0 + 95].map((x, i) => <Seta key={i} x={x} y0={PAL_TOP - 92} y1={PAL_TOP - 8} w={22} dy={7 * Math.sin((t - 46.65) * 11 + i * 0.9)} o={setas} />)}
         </svg>
       ) : null}
       <Exposicao t={t} />
@@ -343,32 +352,34 @@ const Corte: React.FC = () => {
 // os números e as cotas do corte (na frente de Boari, nunca embaixo dele)
 const CorteTxt: React.FC = () => (
   <>
-    <Cota a={[458, RUA]} b={[458, LAJE.y0]} t0={44.52} t1={45.75} txt="2,5 M" cor={OURO} fs={30} lado="e" />
-    <Conta x={PX0} y={410} fs={58} n={75000} suf=" T" cor="#ffffff" t0={47.08} t1={47.83} fim={48.2} />
-    <Texto x={522} y={386} fs={30} txt="CONVENTO" cor="#dfe9f2" t0={57.85} t1={61.2} />
-    <Cota a={[668, RUA]} b={[668, 315]} t0={67.19} t1={69.15} txt="9 M" cor={OURO} fs={28} lado="d" />
+    <Cota a={[726, RUA]} b={[726, LAJE.y0]} t0={44.52} t1={45.75} txt="2,5 M" cor={OURO} fs={36} lado="e" />
+    <Conta x={PX0} y={PAL_TOP - 128} fs={72} n={75000} suf=" T" cor="#ffffff" t0={47.08} t1={47.62} fim={48.2} />
+    <Texto x={460} y={LAJE.y1 + 168} fs={36} txt="CONVENTO" cor="#dfe9f2" t0={57.85} t1={61.2} />
+    <Cota a={[716, RUA]} b={[716, AGU_PONTA]} t0={67.19} t1={69.15} txt="9 M" cor={OURO} fs={34} lado="d" />
   </>
 );
 const corteL = (extra: Partial<Layer> = {}): Layer[] => [camada(COR, 13.97, <Corte />, extra), camada(COR, 13.9, <CorteTxt />, extra)];
-const CorteNaFoto: React.FC = () => <><Corte /><CorteTxt /></>;
+const CorteNaFoto: React.FC<{ children?: React.ReactNode }> = ({ children }) => <><Corte /><CorteTxt />{children}</>;
 // enquadramento do corte com o alto do quadro na pintura y0 (a cidade): ampliação m, centro x px
-const topo = (m: number, px: number, y0 = 2): Cam => ver(COR, [px, y0 + 614.4 / m], 14, m);
-const BO: Pc = { src: "boari-mira", px: 300, py: RUA + 1, ph: 135, d: 13.95 }; // Boari de pé na rua, à esquerda do prédio
+const kc = (px: number, py: number, m: number): Cam => ver(COR, [px, py], 14, m);
+const BO: Pc = { src: "boari-mira", px: 250, py: RUA + 1, ph: 285, d: 13.95 }; // Boari na rua, à esquerda: ≈ 23% da altura
+const boNaFoto = (src: string, flip?: boolean) => <PecaSombra p={varPc(BO, [0, src, flip])} />;
 
 // =====================================================================================================================
 // C1 · 34,833 → 37,167 · «Pero la ciudad está sobre el lodo de un lago antiguo.»
 // =====================================================================================================================
 const BO1: Pc = { src: "boari-senala-2", px: 300, py: 1300, ph: 210, d: 5.95, flip: true }; // na obra, ao abrir O1
-const W_O1 = iris(COR, [575, 330], 13.9, 300, 36.55, T1 - 2 * U, OBR, <PecaSombra p={varPc(BO1, [0, "boari-senala-2", true])} />);
-const K1A = topo(1.15, 530), K1B = topo(1.28, 512);
+const AVU: Pc = { src: "obrero-mira-b", px: 468, py: 1300, ph: 200, d: 5.96 }; // operário avulso que vê a viga chegar
+const W_O1 = iris(COR, [PX0, 960], 13.9, 300, 36.55, T1 - 2 * U, OBR, <><PecaSombra p={varPc(BO1, [0, "boari-senala-2", true])} /><PecaSombra p={AVU} /></>);
+const K1A = kc(500, 700, 1.0), K1B = kc(480, 760, 1.12);
 const CAM_C1: Key[] = [KV(T_B, [0, 0, 0]), KV(35.02, [0, 0, 0]),
   KV(35.75, K1A, 0, "io"),                                      // sobe: a cidade e Boari na rua («ciudad»)
-  KV(36.3, topo(1.17, 528), 0, "l"),                            // «lodo de un lago antiguo»: o brilho da água
+  KV(36.3, kc(492, 720, 1.05), 0, "l"),                            // «lodo de un lago antiguo»: o brilho da água
   KV(36.72, K1B, 0, "io"),
   ...mergulho(36.78, T1 - 2 * U, K1B, W_O1)];
 const sC1: Shot = { a: T_B, b: T1, fade: 0, focus: 14, linhas: false,
   layers: [FONT, ...fatias(COR), ...corteL(),
-    ...pessoa(COR, BO, [[35.13, "boari-mira"], [36.21, "boari-mira-b"]], T1),
+    ...pessoa(COR, BO, [[35.13, "boari-mira"], [36.21, "boari-mira-b"]], T1, { mv: (t: number): Mv => ({ o: clamp((t - 35.13) / 0.15), s: 0.88 + 0.12 * outC(lin(t, 35.13, 35.35)) }) }),
     W_O1.layer],
   cam: CAM_C1 };
 
@@ -376,17 +387,18 @@ const sC1: Shot = { a: T_B, b: T1, fade: 0, focus: 14, linhas: false,
 // O1 · 37,167 → 41,933 · «Para repartir el peso, Boari puso todo el edificio sobre una sola plancha de acero y concreto,»
 // =====================================================================================================================
 const OV: Pc = { src: "obreros-viga", px: 1030, py: 1302, ph: 185, d: 5.96 };
-const W_C2 = iris(OBR, [520, 1375], 5.9, 300, 41.15, T2 - 2 * U, COR, <CorteNaFoto />);
+const W_C2 = iris(OBR, [520, 1340], 5.9, 300, 41.28, T2 - 2 * U, COR, <CorteNaFoto>{boNaFoto("boari-mira-b")}</CorteNaFoto>);
 const KO1C: Cam = ver(OBR, [472, 1058], 5.95, 1.3);
 const CAM_O1: Key[] = [KV(T1, [0, 0, 0]),
   KV(38.2, ver(OBR, [380, 1168], 5.95, 1.7), 0, "io"),          // «Boari»: ele, apontando
   KV(39.3, ver(OBR, [388, 1170], 5.95, 1.72), 0, "l"),
   KV(40.2, ver(OBR, [690, 1168], 5.95, 1.7), 0, "io"),          // os operários chegam com a viga
   KV(41.05, KO1C, 0, "io"),                                      // «una sola plancha»: a grade inteira
-  ...mergulho(41.25, T2 - 2 * U, KO1C, W_C2)];
+  ...mergulho(41.3, T2 - 2 * U, KO1C, W_C2)];
 const sO1: Shot = { a: T1, b: T2, fade: 0, focus: 6.5, linhas: false, desf: desf(T1),
   layers: [FONT, ...fatias(OBR),
     ...pessoa(OBR, BO1, [[T1, "boari-senala-2", true], [38.24, "boari-senala-1"], [39.09, "boari-senala-2", true], [40.38, "boari-senala-1"]], T2, { mv: some(41.3) }),
+    ...pessoa(OBR, AVU, [[T1, "obrero-mira-b"], [38.9, "obrero-mira"], [40.6, "obrero-mira-b"]], T2, { mv: some(41.3) }),
     Gente(OBR, OV, { from: 38.6, life: 0.4, mv: mvs(anda(38.6, 40.8, -dP(OBR, 410), 7), some(41.3)) }),
     W_C2.layer],
   cam: CAM_O1 };
@@ -397,20 +409,19 @@ const sO1: Shot = { a: T1, b: T2, fade: 0, focus: 6.5, linhas: false, desf: desf
 // =====================================================================================================================
 const BN: Pc = { src: "boari-nivel-2", px: 330, py: 1370, ph: 210, d: 5.95 }; // na rua de 1906, ao abrir O2
 const NIV = (v: Var) => varPc(BN, v, 0.76);
-const W_O2 = iris(COR, [575, 330], 13.9, 300, 48.12, T3 - 2 * U, C10, <PecaSombra p={NIV([0, "boari-nivel-2"])} />);
-const K2P = topo(1.2, 520);
+const W_O2 = iris(COR, [PX0, 960], 13.9, 300, 48.12, T3 - 2 * U, C10, <PecaSombra p={NIV([0, "boari-nivel-2"])} />);
+const K2P = kc(505, 640, 1.02), K2F = kc(510, 650, 1.05);
 const CAM_C2: Key[] = [KV(T2, [0, 0, 0]),
-  KV(42.5, topo(1.15, 585), 0, "io"),                           // sobe: Boari à esquerda, a laje caindo no lodo
-  KV(43.8, topo(1.17, 582), 0, "l"),                            // a cancha por cima
-  KV(44.45, topo(1.5, 420), 0, "io"),                           // «enterrada»: a laje no lugar, a cota 2,5 M
-  KV(45.6, topo(1.52, 425), 0, "l"),
+  KV(42.5, kc(500, 690, 1.0), 0, "io"),                         // Boari à esquerda, a laje num cartão no céu
+  KV(43.8, kc(505, 688, 1.03), 0, "l"),                            // a cancha por cima
+  KV(44.45, kc(470, 720, 1.18), 0, "io"),                           // «enterrada»: a laje no lugar, a cota 2,5 M
+  KV(45.6, kc(472, 718, 1.2), 0, "l"),
   KV(46.25, K2P, 0, "io"),                                      // «Encima»: o palácio desce
-  KV(47.9, topo(1.24, 528), 0, "l"),
-  KV(48.0, topo(1.24, 528), 0, "l"),
-  ...mergulho(48.32, T3 - 2 * U, topo(1.24, 528), W_O2)];
+  KV(47.9, K2F, 0, "l"),
+  ...mergulho(48.32, T3 - 2 * U, K2F, W_O2)];
 const sC2: Shot = { a: T2, b: T3, fade: 0, focus: 14, hits: [47.83], flash: [], linhas: false,
   layers: [FONT, ...fatias(COR), ...corteL(),
-    ...pessoa(COR, BO, [[42.1, "boari-mira-b"], [42.71, "boari-mira"], [43.84, "boari-senala-2", true], [45.77, "boari-senala-1"]], T3),
+    ...pessoa(COR, BO, [[T2, "boari-mira-b"], [42.71, "boari-mira"], [43.84, "boari-senala-2", true], [45.77, "boari-senala-1"]], T3),
     W_O2.layer],
   cam: CAM_C2 };
 
@@ -442,7 +453,7 @@ const Luneta: React.FC<{ w: number }> = ({ w }) => {
     </div>
   );
 };
-const W_C3 = (de: Cam) => irisRaio(C10, LUN_C, 5.9, de, 300, 51.92, T4 - 2 * U, COR, <CorteNaFoto />);
+const W_C3 = (de: Cam) => irisRaio(C10, LUN_C, 5.9, de, 300, 51.92, T4 - 2 * U, COR, <CorteNaFoto>{boNaFoto("boari-mira")}</CorteNaFoto>);
 const KO2: Cam = ver(C10, [470, 1190], 5.95, 1.8);
 const P_C3 = W_C3(KO2);
 const CAM_O2: Key[] = [KV(T3, [0, 0, 0]),
@@ -479,19 +490,19 @@ const Muralha: React.FC = () => {
     </div>
   );
 };
-const KC3A = topo(1.25, 402), KC3B = topo(1.2, 500), KC3C = topo(1.3, 505);
+const KC3A = kc(500, 700, 1.02), KC3B = kc(495, 720, 1.08), KC3C = kc(480, 780, 1.15);
 const CAM_C3: Key[] = [KV(T4, [0, 0, 0]),
   KV(53.05, KC3A, 0, "io"),                                      // «1907»: Boari à esquerda, o prédio à direita, a pílula no meio
-  KV(54.25, topo(1.26, 404), 0, "l"),
+  KV(54.25, kc(502, 698, 1.03), 0, "l"),
   KV(54.85, KC3B, 0, "io"),                                      // «inclinarse»: o prédio no meio, inclinando
-  KV(55.8, topo(1.22, 502), 0, "l"),
+  KV(55.8, kc(497, 722, 1.09), 0, "l"),
   KV(56.5, KC3C, 0, "io"),                                       // «una mitad»: o lodo sob a metade esquerda, o convento
-  KV(59.6, topo(1.34, 508), 0, "l"),
-  KV(60.25, topo(1.3, 540), 0, "io"),                            // «la otra»: a metade direita
-  KV(61.2, topo(1.33, 545), 0, "l")];
+  KV(59.6, kc(482, 782, 1.17), 0, "l"),
+  KV(60.25, kc(505, 770, 1.12), 0, "io"),                            // «la otra»: a metade direita
+  KV(61.2, kc(507, 772, 1.14), 0, "l")];
 const sC3: Shot = { a: T4, b: T5, fade: 0, focus: 14, hits: [54.7], flash: [], linhas: false,
   layers: [FONT, ...fatias(COR), ...corteL(),
-    ...pessoa(COR, BO, [[52.6, "boari-mira"], [54.7, "boari-mira-c"], [56.45, "boari-senala-2", true], [58.36, "boari-senala-1"], [60.36, "boari-mira-b"]], T5),
+    ...pessoa(COR, BO, [[T4, "boari-mira"], [54.7, "boari-mira-c"], [56.45, "boari-senala-2", true], [58.36, "boari-senala-1"], [60.36, "boari-mira-b"]], T5),
     tela(CAM_C3, 5.5, <Muralha />, { from: CH_IN })],
   cam: CAM_C3 };
 
@@ -500,6 +511,7 @@ const sC3: Shot = { a: T4, b: T5, fade: 0, focus: 14, hits: [54.7], flash: [], l
 // Junto da coluna grande da obra (a estrutura do prédio): o operário crava a chapa; a fileira de chapas; cota «3 M».
 // CURTIR (61,3–64,3): nada de importante de 10% a 28% da altura.
 // =====================================================================================================================
+const BOMBA: Pc = { src: "obrero-bomba-1", px: 846, py: RUA + 1, ph: 230, d: 13.95, flip: true }; // na rua, fora da parede direita
 const GOLPES = [61.72, 62.22, 62.72, 63.22, 63.72, 64.22];
 const WK: Pc = { src: "obrero-martillo-1", px: 400, py: 1300, ph: 205, d: 5.95, flip: true }; // à direita da chapa: a cota fica livre
 const WK2 = varPc(WK, [0, "obrero-martillo-2"]);
@@ -520,14 +532,15 @@ const Cravar: React.FC = () => {
       <div style={{ position: "absolute", left: CHX, top: chao - fora, width: CH_W, height: fora, overflow: "hidden" }}>
         <Img src={img("obj-chapa")} maxRetries={10} style={{ position: "absolute", left: 0, top: 0, width: CH_W, height: hCh }} />
       </div>
-      <Cota a={[COL_X, 1236]} b={[CHX + CH_W / 2, 1236]} t0={63.44} t1={T6} txt="3 M" cor={OURO} fs={34} />
+      <Cota a={[COL_X, 1236]} b={[CHX + CH_W / 2, 1236]} t0={63.44} t1={64.45} txt="3 M" cor={OURO} fs={34} />
     </>
   );
 };
 const NoBasto: React.FC = () => <div style={{ position: "absolute", left: 120, top: 650 }}><Stamp txt="NO BASTÓ" from={64.79} rot={-8} w={840} h={260} /></div>;
-const KCH1: Cam = ver(OBR, [322, 1168], 5.95, 1.7), KCH2: Cam = ver(OBR, [480, 1060], 5.95, 1.32), KCH3: Cam = ver(OBR, [326, 1148], 5.95, 1.6);
-const KCH4: Cam = ver(OBR, [430, 1118], 5.95, 1.5);
-const P_C4 = irisRaio(OBR, [CHX + CH_W / 2, 1300], 5.95, KCH4, 260, 64.95, T6 - 2 * U, COR, <CorteNaFoto />);
+const KCH1: Cam = ver(OBR, [322, 1168], 5.95, 1.7), KCH2: Cam = ver(OBR, [480, 1060], 5.95, 1.32), KCH3: Cam = ver(OBR, [370, 1095], 5.95, 1.4);
+const KCH4: Cam = ver(OBR, [440, 1118], 5.95, 1.5);
+const P_C4 = irisRaio(OBR, [CHX + CH_W / 2, 1300], 5.95, KCH4, 260, 64.95, T6 - 2 * U, COR,
+  <CorteNaFoto>{boNaFoto("boari-senala-2", true)}<PecaSombra p={varPc(BOMBA, [0, "obrero-bomba-1", true])} /></CorteNaFoto>);
 const CAM_CH: Key[] = [KV(T5, KCH1),
   KV(62.0, ver(OBR, [326, 1170], 5.95, 1.72), 0, "l"),           // o operário crava a chapa
   KV(62.75, KCH2, 0, "io"),                                     // «alrededor»: Boari aponta, a fileira de chapas
@@ -535,7 +548,7 @@ const CAM_CH: Key[] = [KV(T5, KCH1),
   KV(63.85, KCH3, 0, "io"),                                     // «tres metros»: da coluna à chapa
   KV(64.6, KCH4, 0, "io"),                                      // «No bastó»
   ...mergulho(65.1, T6 - 2 * U, KCH4, P_C4)];
-const BCH: Pc = { src: "boari-senala-1", px: 640, py: 1305, ph: 205, d: 5.94, flip: true };
+const BCH: Pc = { src: "boari-senala-1", px: 530, py: 1305, ph: 230, d: 5.94, flip: true };
 const sCH: Shot = { a: T5, b: T6, fade: 0, focus: 6.5, hits: [64.79], flash: [64.79], linhas: false,
   layers: [FONT, ...fatias(OBR),
     camada(OBR, 5.965, <Cravar />),
@@ -549,24 +562,23 @@ const sCH: Shot = { a: T5, b: T6, fade: 0, focus: 6.5, hits: [64.79], flash: [64
 // =====================================================================================================================
 // C4 · 65,500 → 69,700 · «Desde 1910, con agujas de nueve metros, le inyectaron cemento y cal por debajo.»
 // =====================================================================================================================
-const BOMBA: Pc = { src: "obrero-bomba-1", px: 790, py: RUA + 1, ph: 125, d: 13.95, flip: true };
 const BF: Pc = { src: "boari-mira", px: 300, py: 1330, ph: 215, d: 5.95 }; // na festa, ao abrir FI
 const OF: Pc = { src: "obrero-mira", px: 480, py: 1322, ph: 212, d: 5.95 };
 const FiestaNaFoto: React.FC = () => <><PecaSombra p={varPc(BF, [0, "boari-mira"])} /><PecaSombra p={varPc(OF, [0, "obrero-mira"])} /></>;
-const W_FI = iris(COR, [PX0, 285], 13.9, 300, 69.05, T7 - 2 * U, FIE, <FiestaNaFoto />);
-const KC4: Cam = topo(1.2, 555);
+const W_FI = iris(COR, [PX0, LAJE.y1 + 45], 13.9, 300, 69.05, T7 - 2 * U, FIE, <FiestaNaFoto />);
+const KC4: Cam = kc(545, 700, 0.95), KC4F: Cam = kc(545, 722, 0.98);
 const CAM_C4: Key[] = [KV(T6, [0, 0, 0]),
   KV(66.15, KC4, 0, "io"),                                      // sobe: as paredes de aço a 3 m, Boari, o operário na bomba
-  KV(66.7, topo(1.22, 552), 0, "l"),
-  KV(67.3, topo(1.36, 515), 0, "io"),                           // «agujas de nueve metros»
-  KV(67.9, topo(1.37, 512), 0, "l"),
-  KV(68.5, topo(1.2, 560), 0, "io"),                            // «inyectaron»: a bomba e a calda
-  KV(69.1, topo(1.21, 562), 0, "l"),
-  ...mergulho(69.22, T7 - 2 * U, topo(1.21, 562), W_FI)];
+  KV(66.7, kc(545, 702, 0.96), 0, "l"),
+  KV(67.3, kc(490, 740, 1.1), 0, "io"),                           // «agujas de nueve metros»
+  KV(67.9, kc(492, 742, 1.11), 0, "l"),
+  KV(68.5, kc(545, 720, 0.97), 0, "io"),                            // «inyectaron»: a bomba e a calda
+  KV(69.1, KC4F, 0, "l"),
+  ...mergulho(69.22, T7 - 2 * U, KC4F, W_FI)];
 const sC4: Shot = { a: T6, b: T7, fade: 0, focus: 14, linhas: false,
   layers: [FONT, ...fatias(COR), ...corteL(),
-    ...pessoa(COR, BO, [[65.65, "boari-senala-2", true], [66.76, "boari-senala-1"], [68.32, "boari-mira"]], T7),
-    ...pessoa(COR, BOMBA, [[65.65, "obrero-bomba-1", true], ...Array.from({ length: 5 }, (_, i) => [[67.96 + i * 0.34, "obrero-bomba-2", true], [68.13 + i * 0.34, "obrero-bomba-1", true]] as Var[]).flat()], T7),
+    ...pessoa(COR, BO, [[T6, "boari-senala-2", true], [66.76, "boari-senala-1"], [68.32, "boari-mira"]], T7),
+    ...pessoa(COR, BOMBA, [[T6, "obrero-bomba-1", true], ...Array.from({ length: 5 }, (_, i) => [[67.96 + i * 0.34, "obrero-bomba-2", true], [68.13 + i * 0.34, "obrero-bomba-1", true]] as Var[]).flat()], T7),
     W_FI.layer],
   cam: CAM_C4 };
 
@@ -616,9 +628,9 @@ const sFI: Shot = { a: T7, b: T8, fade: 0, focus: 7, linhas: false, desf: desf(T
 // VE · 74,100 → 80,200 · «Al año siguiente llegó de Nueva York el telón: un millón de cuadritos de vidrio. Veintidós
 // toneladas más.» → mergulho no vidro do telão → cen-corte vazio (costura B → C)
 // =====================================================================================================================
-const TEL = { x: 480, base: 1290, w: 440 }, TEL_H = (TEL.w * 932) / 1282, TEL_TOP = TEL.base - TEL_H;
-const CAIXA: Pc = { src: "obj-caja", px: 292, py: 1335, ph: 145, d: 5.92, base: true };
-const BV: Pc = { src: "boari-senala-2", px: 752, py: 1318, ph: 205, d: 5.93 };
+const TEL = { x: 450, base: 1290, w: 440 }, TEL_H = (TEL.w * 932) / 1282, TEL_TOP = TEL.base - TEL_H;
+const CAIXA: Pc = { src: "obj-caja", px: 268, py: 1335, ph: 145, d: 5.92, base: true };
+const BV: Pc = { src: "boari-senala-2", px: 728, py: 1318, ph: 255, d: 5.93 };
 const LUZ_A = 75.98, LUZ_B = 77.9, VEINTE = 78.45;
 const CEL = Array.from({ length: 22 * 15 }, (_, i) => { const cx = i % 22, cy = Math.floor(i / 22); return { cx, cy, thr: (cx / 22) * 0.55 + ((14 - cy) / 15) * 0.3 + r01(i, 3) * 0.15 }; });
 const Telon: React.FC = () => {
@@ -674,7 +686,7 @@ const sVE: Shot = { a: T8, b: T_C, fade: 0, focus: 6.5, hits: [VEINTE], flash: [
   layers: [FONT, ...fatias(VES),
     camada(VES, 5.94, <Telon />),
     L(VES, CAIXA, { shadow: true, mv: mvs((t) => ({ dx: -dP(VES, 360) * (1 - outC(lin(t, 74.95, 75.38))), dy: -dP(VES, 4) * bump(t, 75.4, 0.05) }), some(79.55)) }),
-    ...pessoa(VES, BV, [[T8, "boari-senala-2"], [LUZ_A, "boari-mira"], [VEINTE, "boari-mira-c"]], T_C, { mv: some(79.55) }),
+    ...pessoa(VES, BV, [[T8, "boari-senala-2"], [75.9, "boari-mira"], [77.5, "boari-senala-1", true], [VEINTE, "boari-mira-c"]], T_C, { mv: some(79.55) }),
     camada(VES, 5.88, <VeTxt />),
     W_C.layer],
   cam: CAM_VE };

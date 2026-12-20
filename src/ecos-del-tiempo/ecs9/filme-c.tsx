@@ -42,7 +42,7 @@ const TV2 = q(3530);  // 117,667: enche a carta (vestíbulo de novo), antes de �
 const T34 = q(3619);  // 120,633: enche a janela do fundo (1934), antes de «Y el 29» 120,69
 
 // ---------- cenas ----------
-const CO = cena("cen-corte", [14, 14, 14, 14, 14], 1024, 1536); // lousa plana (PECAS.md); a mesma do B e do D
+const CO = cena("cen-corte2", [14, 14, 14, 14, 14], 1024, 1536); // Conserto 1: o corte novo (rua em y ≈ 686), lousa plana; o mesmo do B e do D
 const C13 = cena("cen-1913", [40, 30.74, 24.94, 16.98, 6.0], 1024, 1536);
 const CVE = cena("cen-vestibulo", [40, 37.36, 31.18, 23.92, 6.0], 1024, 1536);
 const CPU = cena("cen-puerto", [40, 40, 22.17, 9.03, 6.0], 1024, 1536);
@@ -102,53 +102,57 @@ const TXT: React.CSSProperties = { fontFamily: "Baloo", lineHeight: 1, whiteSpac
 // =====================================================================================================================
 // COR · 80,20 → 90,70 · «Entonces, ¿por qué seguía bajando, si lo estaban rellenando por abajo? Las inyecciones no lo
 // frenaron. Solo lograron que bajara parejo. Entre 1908 y 1920, una esquina bajó un metro ochenta y cinco.»
-// A linha da rua na pintura fica em y ≈ 160 (onde a cidade encosta na terra). Boari de pé nela, à esquerda (px 250); o
-// palácio (px 615) sobre a laje (topo em y 312), a calda branca embaixo. Tudo na profundidade 14 (lousa plana).
+// Conserto 1: `cen-corte2` (a rua em y ≈ 686, céu em cima). Boari grande (260 px da pintura, ≥ 22% da tela) de pé na rua à
+// esquerda; o palácio largo (400 px) sentado na rua, a laje (`obj-plancha`) logo abaixo dentro de um recorte escuro no lodo,
+// sombra de contato e calda embaixo. Ele afunda 90 px: a rua vira a régua. Tudo na profundidade 14 (lousa plana).
 // =====================================================================================================================
 const PAREJO = 85.87, ANO0 = 86.62, ANO1 = 87.44, ANO2 = 88.3, METRO = 89.19, CINCO = 89.87;
-const BOC: Pc = { src: "boari-mira-b", px: 250, py: 163, ph: 130, d: 13.95, base: true };
-// descida do palácio (px da pintura): 22 «parejo» (83,6–85,8) + 40 enquanto os anos correm (86,62–89,9)
-const desce = (t: number) => 22 * io(lin(t, 83.6, 85.8)) + 40 * outC(lin(t, ANO0, 89.9));
+const RUA = 688;
+const BOC: Pc = { src: "boari-mira-b", px: 236, py: RUA, ph: 260, d: 13.95, base: true };
+// descida do palácio (px da pintura): 30 «parejo» (83,6–85,8) + 60 enquanto os anos correm (86,62–89,9)
+const desce = (t: number) => 30 * io(lin(t, 83.6, 85.8)) + 60 * outC(lin(t, ANO0, 89.9));
 const inclina = (t: number) => 3 * (1 - io(lin(t, 83.6, 85.5)));
-// o palácio (140 px de altura, base na rua em y 168), a laje logo abaixo e a calda numa caixa de 400 × 400 px da pintura
-// (x 415–815, y −50–350): o pivô do giro é o topo da laje. Ele afunda 62 px: a rua (y 160) vira a régua do afundamento
+// caixa de 520 × 520 px da pintura (x 340–860, y 380–900): palácio 400 × 300 com a base na rua (59,23%), a laje logo abaixo
+// (110 px), a calda embaixo da laje; o recorte escuro no lodo vai da rua até o fundo da laje e cresce com a descida
 const Predio: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const NOW = useNow(), k = h / 400, o = clamp((NOW - 80.45) / 0.3);
-  const blobs: [number, number, number, number][] = [[40, 30, 44, 20], [110, 46, 58, 26], [190, 40, 70, 30], [270, 48, 58, 24], [340, 30, 40, 18], [150, 74, 50, 18], [240, 78, 56, 18]];
+  const NOW = useNow(), k = h / 520, o = clamp((NOW - 80.45) / 0.3), d = desce(NOW);
+  const blobs: [number, number, number, number][] = [[50, 26, 54, 18], [130, 38, 66, 22], [230, 34, 80, 26], [330, 40, 62, 20], [410, 26, 44, 16], [180, 60, 56, 14], [290, 64, 60, 14]];
   const inj = 1 + 0.05 * Math.sin(NOW * 3.1);
   return (
     <div style={{ width: w, height: h, position: "relative", opacity: o }}>
-      <div style={{ position: "absolute", inset: 0, transform: `translateY(${desce(NOW) * k}px) rotate(${inclina(NOW)}deg)`, transformOrigin: "50% 54.5%" }}>
-        <svg viewBox="0 0 380 104" style={{ position: "absolute", left: "13.75%", top: "59%", width: "72.5%", height: "20%", overflow: "visible", filter: `blur(${1.2 * k}px)` }}>
-          {blobs.map(([x, y, rx, ry], i) => <ellipse key={i} cx={x} cy={y} rx={rx * (i % 2 ? inj : 2 - inj)} ry={ry * 0.8} fill="#e2dccb" fillOpacity={0.8} />)}
+      <div style={{ position: "absolute", left: "6%", width: "88%", top: "59.23%", height: (114 + d) * k, background: "rgba(22,14,8,.42)",
+        border: `${3 * k}px solid #1b120b`, borderTop: "none", boxShadow: `inset 0 ${6 * k}px ${14 * k}px rgba(0,0,0,.45)`, borderRadius: `0 0 ${6 * k}px ${6 * k}px` }} />
+      <div style={{ position: "absolute", inset: 0, transform: `translateY(${d * k}px) rotate(${inclina(NOW)}deg)`, transformOrigin: "50% 59.23%" }}>
+        <svg viewBox="0 0 460 80" style={{ position: "absolute", left: "5.8%", top: "80.8%", width: "88.5%", height: "15.4%", overflow: "visible", filter: `blur(${1.2 * k}px)` }}>
+          {blobs.map(([x, y, rx, ry], i) => <ellipse key={i} cx={x} cy={y} rx={rx * (i % 2 ? inj : 2 - inj)} ry={ry} fill="#e2dccb" fillOpacity={0.8} />)}
         </svg>
-        <div style={{ position: "absolute", left: "17.5%", top: "54.5%", width: "65%", height: "4.5%", boxSizing: "border-box", border: `${2.2 * k}px solid #2a2622`,
-          background: "repeating-linear-gradient(90deg, #8d8c88 0, #8d8c88 6%, #3a3936 6%, #3a3936 7%), linear-gradient(#a3a29e, #6f6e6a)", backgroundBlendMode: "multiply" }} />
-        <Img src={img("obj-palacio")} maxRetries={10} style={{ position: "absolute", left: "26.6%", top: "19.5%", width: "46.75%", height: "35%" }} />
+        <div style={{ position: "absolute", left: "4%", width: "92%", top: "79.5%", height: "5%", borderRadius: "50%", background: "radial-gradient(ellipse, rgba(10,5,2,.6), rgba(10,5,2,0) 70%)" }} />
+        <Img src={img("obj-plancha")} maxRetries={10} style={{ position: "absolute", left: "7.69%", top: "59.23%", width: "84.6%", height: "21.15%" }} />
+        <Img src={img("obj-palacio")} maxRetries={10} style={{ position: "absolute", left: "11.54%", top: "1.54%", width: "76.92%", height: "57.69%" }} />
       </div>
     </div>
   );
 };
-// a linha tracejada do nível de 1908 (topo da laje antes de descer), a régua no canto esquerdo e o rótulo 1,85 M à
-// esquerda dela (entre Boari e o palácio); caixa x 290–820, y 160–280 da pintura
+// a linha tracejada do nível de 1908 (a rua), a régua no canto esquerdo (x 372) e o rótulo 1,85 M à esquerda dela, embaixo da
+// rua (Boari fica acima da rua: nunca por cima do número); caixa x 200–860, y 670–800 da pintura
 const Regua: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const NOW = useNow(), k = h / 120, gap = desce(NOW) * k, top = 8 * k, rx = 180 * k;
+  const NOW = useNow(), k = h / 130, gap = desce(NOW) * k, top = (RUA - 670) * k, rx = 172 * k;
   const v = 1.85 * outC(lin(NOW, METRO, CINCO + 0.03)), pop = NOW >= CINCO ? 1 + 0.25 * (1 - clamp((NOW - CINCO) / 0.2)) : 1;
-  const fs = 34 * k;
+  const fs = 40 * k;
   return (
     <div style={{ width: w, height: h, position: "relative", opacity: clamp((NOW - 86.38) / 0.15) }}>
-      <div style={{ position: "absolute", left: 170 * k, top: top - 1.5 * k, width: 330 * k * outC(lin(NOW, 86.38, 86.8)), height: 3 * k,
-        backgroundImage: `repeating-linear-gradient(90deg, ${OURO} 0, ${OURO} ${10 * k}px, rgba(0,0,0,0) ${10 * k}px, rgba(0,0,0,0) ${17 * k}px)` }} />
-      <div style={{ position: "absolute", left: rx - 2 * k, top, width: 4 * k, height: gap, background: CINZA, boxShadow: `0 0 0 ${1.5 * k}px #1e1818` }} />
-      {[0, 1].map((i) => <div key={i} style={{ position: "absolute", left: rx - 9 * k, top: top + i * gap - 1.5 * k, width: 18 * k, height: 3 * k, background: CINZA, boxShadow: `0 0 0 ${1.2 * k}px #1e1818` }} />)}
+      <div style={{ position: "absolute", left: 160 * k, top: top - 2 * k, width: 480 * k * outC(lin(NOW, 86.38, 86.8)), height: 4 * k,
+        backgroundImage: `repeating-linear-gradient(90deg, ${OURO} 0, ${OURO} ${12 * k}px, rgba(0,0,0,0) ${12 * k}px, rgba(0,0,0,0) ${20 * k}px)` }} />
+      <div style={{ position: "absolute", left: rx - 2.5 * k, top, width: 5 * k, height: gap, background: CINZA, boxShadow: `0 0 0 ${1.8 * k}px #1e1818` }} />
+      {[0, 1].map((i) => <div key={i} style={{ position: "absolute", left: rx - 11 * k, top: top + i * gap - 2 * k, width: 22 * k, height: 4 * k, background: CINZA, boxShadow: `0 0 0 ${1.4 * k}px #1e1818` }} />)}
       {NOW >= METRO ? (
-        <div style={{ position: "absolute", right: w - rx + 12 * k, top: top + gap / 2 - fs * 0.55, ...TXT, fontSize: fs, color: CINZA, WebkitTextStroke: `${fs * 0.12}px #000`,
+        <div style={{ position: "absolute", right: w - rx + 14 * k, top: top + gap / 2 - fs * 0.55, ...TXT, fontSize: fs, color: CINZA, WebkitTextStroke: `${fs * 0.12}px #000`,
           transform: `scale(${pop})`, transformOrigin: "100% 50%", textShadow: "0 4px 0 rgba(0,0,0,.5)" }}>{v.toFixed(2).replace(".", ",")} M</div>
       ) : null}
     </div>
   );
 };
-// o ano que corre de 1908 a 1920 (some antes do rótulo 1,85 M: um número por vez)
+// o ano que corre de 1908 a 1920 no céu, acima do palácio (some antes do rótulo 1,85 M: um número por vez)
 const Ano: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const NOW = useNow(), v = 1908 + Math.round(12 * io(lin(NOW, ANO1, ANO2))), pop = NOW >= ANO2 ? 1 + 0.2 * (1 - clamp((NOW - ANO2) / 0.22)) : 1;
   const fs = h * 0.8;
@@ -161,23 +165,22 @@ const Ano: React.FC<{ w: number; h: number }> = ({ w, h }) => {
 };
 // o operário de 1913 na primeira pose (dentro do portal e no 1º quadro do plano seguinte)
 const OBR13: Pc = { src: "obrero-mira", px: 720, py: 1185, ph: 270, d: 16.95, base: true };
-const W_1 = iris(CO, [615, 206], 13.9, 110, 89.95, T13 - U, C13, <PecaImg p={OBR13} />);
-// a rua fica no alto da pintura (y 160): a câmera quase aberta (m 1,00–1,04) para Boari, o palácio e a régua caberem juntos
-// o alto do quadro sempre no alto da pintura (centro y = 614/m): a cabeça de Boari (y 33) fica a 65–80 px da borda
-const KQ = ver(CO, [471, 473], 14, 1.3), KQ2 = ver(CO, [474, 468], 14, 1.315);
-// «inyecciones … parejo»: perto de Boari, com a metade esquerda do palácio descendo ao lado dele
-const KP = ver(CO, [430, 410], 14, 1.5), KP2 = ver(CO, [436, 406], 14, 1.515);
-const KY = ver(CO, [500, 492], 14, 1.25), KY2 = ver(CO, [504, 488], 14, 1.26), KR = ver(CO, [400, 456], 14, 1.35), KR2 = ver(CO, [404, 452], 14, 1.36);
+const W_1 = iris(CO, [600, 742], 13.9, 130, 89.95, T13 - U, C13, <PecaImg p={OBR13} />);
+// x de 163 a 861 com m ≈ 1,03 (Boari e o palácio inteiros); perto com m 1,35–1,4
+const KQ = ver(CO, [500, 600], 14, 1.03), KQ2 = ver(CO, [504, 596], 14, 1.04);
+const KP = ver(CO, [420, 640], 14, 1.35), KP2 = ver(CO, [426, 646], 14, 1.37);   // «inyecciones … parejo»: Boari e a metade esquerda
+const KY = ver(CO, [497, 600], 14, 1.04), KY2 = ver(CO, [500, 604], 14, 1.045);  // 1908 → 1920 no céu
+const KR = ver(CO, [360, 700], 14, 1.4), KR2 = ver(CO, [366, 706], 14, 1.42);    // «una esquina»: a régua e Boari
 const sCOR: Shot = { a: T_C, b: T13, fade: 0, hits: [PAREJO, CINCO], flash: [PAREJO], linhas: false, focus: 14, desf: () => 0,
   layers: [FONT, ...fatias(CO),
-    Hc(CO, (w, h) => <Predio w={w} h={h} />, [615, 150], 13.98, 400, 400, { from: 80.4 }),
-    Hc(CO, (w, h) => <Regua w={w} h={h} />, [555, 220], 13.92, 530, 120, { from: 86.3 }),
-    Hc(CO, (w, h) => <Ano w={w} h={h} />, [600, 430], 13.9, 300, 120, { from: 86.5, to: 89.2 }),
-    Hc(CO, (w, h) => <Sello w={w} h={h} txt="PAREJO" from={PAREJO} />, [400, 305], 13.9, 280, 100, { from: PAREJO, to: 86.6, mv: aparece(PAREJO, 0.01, 86.42, 0.15) }),
-    Gente(CO, BOC, { from: 80.45, mv: aparece(80.45, 0.2), swap: [[83.96, "boari-mira-c.png"], [86.05, "boari-mira.png"], [CINCO + 0.01, "boari-mira-c.png"]] }),
+    Hc(CO, (w, h) => <Predio w={w} h={h} />, [600, 640], 13.98, 520, 520, { from: 80.4 }),
+    Hc(CO, (w, h) => <Regua w={w} h={h} />, [530, 735], 13.92, 660, 130, { from: 86.3 }),
+    Hc(CO, (w, h) => <Ano w={w} h={h} />, [600, 290], 13.9, 320, 130, { from: 86.5, to: 89.2 }),
+    Hc(CO, (w, h) => <Sello w={w} h={h} txt="PAREJO" from={PAREJO} />, [450, 330], 13.9, 300, 110, { from: PAREJO, to: 86.6, mv: aparece(PAREJO, 0.01, 86.42, 0.15) }),
+    Gente(CO, BOC, { from: 80.45, mv: aparece(80.45, 0.2), swap: [[82.9, "boari-mira.png"], [84.0, "boari-mira-c.png"], [86.05, "boari-mira.png"], [88.6, "boari-mira-b.png"], [CINCO + 0.01, "boari-mira-c.png"]] }),
     W_1.layer],
   cam: [KV(T_C, [0, 0, 0]),
-    KV(81.0, KQ, 0, "io"),     // a pergunta: o palácio inclinado sobre a calda, Boari na rua
+    KV(81.0, KQ, 0, "io"),     // a pergunta no céu; Boari e o palácio inclinado na rua, abaixo dela
     KV(83.3, KQ2, 0, "l"),
     KV(84.1, KP, 0, "io"),     // «Las inyecciones no lo frenaron»: pousa em Boari, o palácio desce ao lado
     KV(85.85, KP2, 0, "l"),    // «parejo»
@@ -185,7 +188,6 @@ const sCOR: Shot = { a: T_C, b: T13, fade: 0, hits: [PAREJO, CINCO], flash: [PAR
     KV(88.4, KY2, 0, "l"),
     KV(89.2, KR, 0, "io"),     // «una esquina»: a régua do canto esquerdo e Boari
     KV(89.95, KR2, 0, "l"), ...mergulho(89.95, T13 - U, KR2, W_1).slice(1)] };
-
 // =====================================================================================================================
 // T13 · 90,70 → 97,60 · «Mientras tanto, el país se partió. En 1911, en plena Revolución, cayó Porfirio Díaz, y la obra
 // se fue frenando.» Rua de 1913: os cavaleiros passam no meio (d 16,9), Díaz na frente (d 5,95), o operário à direita.
@@ -200,9 +202,25 @@ const SILLAS: Pc[] = [
   ...[445, 520, 595].map((x) => ({ src: "obj-silla", px: x, py: 1206, ph: 118, d: 23.85, base: true })),
   ...[420, 500, 580].map((x) => ({ src: "obj-silla", px: x, py: 1280, ph: 165, d: 5.97, base: true })),
 ];
-const CAB: Pc = { src: "obj-cabeza-perro", px: 372, py: 565, ph: 300, d: 37.3 };
+// Conserto 1: a cabeça de mármore encaixada no pilar claro (x 333–410): placa de pedra em arco com mísula embaixo e sombra na
+// parede, a cabeça dentro (antes flutuava no vão e foi lida como leão). Caixa 170 × 285 px da pintura, centro (372, 560).
+const NICHO: V2 = [372, 560];
+const Nicho: React.FC<{ w: number; h: number }> = ({ w, h }) => (
+  <div style={{ width: w, height: h, position: "relative" }}>
+    <div style={{ position: "absolute", left: "8%", right: "8%", top: 0, bottom: "9%", borderRadius: `${w * 0.42}px ${w * 0.42}px ${w * 0.04}px ${w * 0.04}px`,
+      background: "linear-gradient(90deg, #b8b1a2, #e2dccf 40%, #d2cbbd 70%, #a69f90)", border: `${w * 0.025}px solid #7a7262`,
+      boxShadow: `${w * 0.06}px ${w * 0.08}px ${w * 0.1}px rgba(20,12,6,.55), inset 0 0 ${w * 0.08}px rgba(60,50,35,.45)` }} />
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "11%", clipPath: "polygon(0 0, 100% 0, 84% 100%, 16% 100%)",
+      background: "linear-gradient(#cfc8b9, #8f8878)", boxShadow: `0 ${w * 0.05}px ${w * 0.06}px rgba(20,12,6,.5)` }} />
+    <Img src={img("obj-cabeza-perro")} maxRetries={10} style={{ position: "absolute", left: "50%", top: "13%", height: "72%", transform: "translateX(-50%)",
+      filter: "drop-shadow(0 6px 6px rgba(30,20,10,.5))" }} />
+  </div>
+);
+// d 31,1: à frente do batente escuro da janela (fatia 31,18), que cruzava a cabeça quando a câmera subia para ela
+const NichoNaFoto: React.FC = () => <div style={{ position: "absolute", left: NICHO[0] - 85, top: NICHO[1] - 142, width: 170, height: 285 }}><Nicho w={170} h={285} /></div>;
+const nichoL = () => Hc(CVE, (w, h) => <Nicho w={w} h={h} />, NICHO, 31.1, 170, 285);
 const VesNaFoto: React.FC<{ comBoari?: boolean }> = ({ comBoari = true }) => (
-  <>{[CAB, ...(comBoari ? [...SILLAS, PRO, BCI] : [])].map((p, i) => <PecaImg key={i} p={p} />)}</>
+  <><NichoNaFoto />{(comBoari ? [...SILLAS, PRO, BCI] : []).map((p, i) => <PecaImg key={i} p={p} />)}</>
 );
 const W_2 = iris(C13, [650, 580], 30.7, 220, 96.95, TVE - U, CVE, <VesNaFoto />);
 const K13d: Cam = ver(C13, [645, 925], 6, 1.14);
@@ -239,13 +257,13 @@ const Feixe: React.FC<{ w: number; h: number; t0: number }> = ({ w, h, t0 }) => 
 };
 // a janela da esquerda vira o cais: Boari na primeira pose de andar, já virado para o vapor
 const BMA: Pc = { src: "boari-maleta-1", px: 200, py: 1276, ph: 330, d: 8.98, base: true, flip: true };
-const W_3 = iris(CVE, [215, 450], 31.1, 260, 106.95, TPU - U, CPU, <PecaImg p={BMA} />);
-const KVc: Cam = ver(CVE, [388, 636], 37.36, 1.09);
+const W_3 = iris(CVE, [215, 450], 31.1, 260, 107.08, TPU - U, CPU, <PecaImg p={BMA} />, "rgba(255,244,220,.95)");
+const KVc: Cam = ver(CVE, [382, 626], 37.36, 1.21);
 const focoVE = (t: number) => (t < 104.6 ? 6.1 : 37.3);
 const sVES: Shot = { a: TVE, b: TPU, fade: 0, linhas: false, focus: focoVE, desf: desf(TVE),
   atmos: { poeira: 10, seed: 31, de: TVE + 0.2, raios: { x: 0.18, ang: 18, forca: 0.35 } },
   layers: [FONT, ...fatias(CVE),
-    L(CVE, CAB),
+    nichoL(),
     ...SILLAS.map((p) => L(CVE, p, { shadow: true })),
     L(CVE, PRO, { shadow: true }),
     Hc(CVE, (w, h) => <Feixe w={w} h={h} t0={CINE} />, [LENTE[0] - 120, LENTE[1] - 195], 5.84, 260, 400, { from: CINE - 0.05 }),
@@ -260,8 +278,8 @@ const sVES: Shot = { a: TVE, b: TPU, fade: 0, linhas: false, focus: focoVE, desf
     KV(102.15, ver(CVE, [470, 950], 6, 1.06), 0, "io"),   // «como cine»: o feixe acende sobre a sala
     KV(102.75, ver(CVE, [360, 1060], 6, 1.3), 0, "io"),   // «se le murió su perra»: Boari agachado com Aída
     KV(104.3, ver(CVE, [365, 1062], 6, 1.33), 0, "l"),
-    KV(104.9, [-150, -650, 1.6], 0, "io"),                  // sobe primeiro (o chão sai por baixo), depois vai de lado
-    KV(105.45, ver(CVE, [385, 640], 37.36, 1.08), 0, "io"), // «cabezas de perro»: pousa na cabeça de mármore
+    KV(104.95, [-200, -700, 5.9], 0, "io"),                 // sobe e avança pela sala (o chão e as cadeiras ficam para trás)
+    KV(105.45, ver(CVE, [380, 630], 37.36, 1.2), 0, "io"),  // «cabezas de perro»: pousa na cabeça encaixada no pilar
     KV(106.95, KVc, 0, "l"), ...mergulho(106.95, TPU - U, KVc, W_3).slice(1)] };
 
 // =====================================================================================================================
@@ -301,8 +319,10 @@ const sM13b: Shot = { a: TCOR, b: TRO, fade: 0.5, focus: 30.7, desf: () => 0.6, 
 // a câmera atravessa a sala até a mesa: a carta com os óculos e a cadeira vazia. Nenhum corpo.
 // =====================================================================================================================
 const VOLVIO = 114.7;
-const VE2_OBRA: Pc = { src: "obreros-viga", px: -40, py: 1205, ph: 240, d: 23.85, base: true };
-const W_6 = iris(CRO, ptP(CARTA, 0.42, 0.45), 8.8, 80, 117.0, TV2 - U, CVE, <VesNaFoto comBoari={false} />);
+const VE2_OBRA: Pc = { src: "obreros-viga", px: 560, py: 1205, ph: 240, d: 23.85, base: true, flip: true };
+const MAR: Pc = { src: "obrero-martillo-1", px: 262, py: 1374, ph: 350, d: 5.9, base: true };
+const CAJA: Pc = { src: "obj-caja", px: 398, py: 1372, ph: 105, d: 5.88, base: true };
+const W_6 = iris(CRO, ptP(CARTA, 0.42, 0.45), 8.8, 80, 117.0, TV2 - U, CVE, <><VesNaFoto comBoari={false} /><PecaImg p={VE2_OBRA} /><PecaImg p={MAR} /><PecaImg p={CAJA} /></>);
 const KRo: Cam = ver(CRO, [705, 925], 6, 1.22);
 const sROM: Shot = { a: TRO, b: TV2, fade: 0, linhas: false, focus: 8.9, desf: desf(TRO),
   atmos: { poeira: 6, seed: 7, de: TRO + 0.3 },
@@ -320,17 +340,16 @@ const sROM: Shot = { a: TRO, b: TV2, fade: 0, linhas: false, focus: 8.9, desf: d
 // VE2 · 117,667 → 120,633 · «Otro arquitecto, mexicano, terminó el interior.» O vestíbulo anos depois: os três operários com
 // a viga atravessam o meio da sala; um operário martela um caixote na frente. Nenhum rosto de arquiteto.
 // =====================================================================================================================
-const MAR: Pc = { src: "obrero-martillo-1", px: 262, py: 1374, ph: 350, d: 5.9, base: true };
-const CAJA: Pc = { src: "obj-caja", px: 398, py: 1372, ph: 105, d: 5.88, base: true };
-const MUL: Pc = { src: "multitud-1934", px: 790, py: 1335, ph: 235, d: 5.95, base: true };
+const MUL: Pc = { src: "multitud-1934", px: 820, py: 1335, ph: 235, d: 5.95, base: true };
+const OBR34: Pc = { src: "obrero-mira", px: 565, py: 1384, ph: 300, d: 5.92, base: true }; // o operário que fez a obra olha a placa
 const MulNaFoto: React.FC = () => <PecaImg p={MUL} />;
-const W_7 = iris(CVE, [490, 800], 37.3, 240, 120.05, T34 - U, C34, <MulNaFoto />);
-const KV2: Cam = ver(CVE, [490, 800], 37.36, 1.06);
-const sVE2: Shot = { a: TV2, b: T34, fade: 0, linhas: false, focus: (t) => (t < 119.9 ? 23.9 : 37.3), desf: desf(TV2),
+const W_7 = iris(CVE, [560, 740], 23.5, 240, 120.05, T34 - U, C34, <MulNaFoto />, "rgba(255,244,220,.95)");
+const KV2: Cam = ver(CVE, [560, 740], 23.5, 1.06);
+const sVE2: Shot = { a: TV2, b: T34, fade: 0, linhas: false, focus: (t) => (t < 119.9 ? 23.9 : 23.5), desf: desf(TV2),
   atmos: { poeira: 12, seed: 53, de: TV2 + 0.2, raios: { x: 0.2, ang: 16, forca: 0.4 } },
   layers: [FONT, ...fatias(CVE),
-    L(CVE, CAB),
-    Gente(CVE, VE2_OBRA, { life: 0.3, mv: andaP(CVE, TV2, 120.6, 660, 4, 8) }),
+    nichoL(),
+    Gente(CVE, VE2_OBRA, { life: 0.3, to: 120.05, mv: andaP(CVE, TV2, 120.0, -780, 4, 8) }),
     L(CVE, CAJA, { from: TV2 + 0.01, shadow: true }),
     Gente(CVE, MAR, { from: TV2 + 0.01, life: 0.3, swap: alterna("obrero-martillo-1", "obrero-martillo-2", TV2, 120.6, 0.28) }),
     W_7.layer],
@@ -381,10 +400,10 @@ const Estela: React.FC<{ w: number; h: number }> = ({ w, h }) => (
     <div style={{ position: "absolute", left: "6%", top: "4%", width: "88%", height: "38%" }}><Placa w={w * 0.88} h={h * 0.38} /></div>
   </div>
 );
-const EST_C: V2 = [330, 1185]; // centro da estela (330 × 400: x 165–495, y 985–1385); a placa em y ≈ 1001–1153
+const EST_C: V2 = [335, 1185]; // centro da estela (330 × 400: x 165–495, y 985–1385); a placa em y ≈ 1001–1153
 // «30 AÑOS» dourado preso à tela, no céu à esquerda da cúpula (29–40% da altura)
 const Anos30: React.FC = () => {
-  const NOW = useNow(), v = Math.round(30 * outC(lin(NOW, TREINTA, TREINTA + 0.32))), pop = NOW >= TREINTA + 0.32 ? 1 + 0.22 * (1 - clamp((NOW - TREINTA - 0.32) / 0.22)) : 1;
+  const NOW = useNow(), v = Math.round(30 * outC(lin(NOW, TREINTA, TREINTA + 0.18))), pop = NOW >= TREINTA + 0.18 ? 1 + 0.22 * (1 - clamp((NOW - TREINTA - 0.18) / 0.22)) : 1;
   const fs = 150;
   return (
     <div style={{ position: "absolute", left: 40, top: 560, width: 620, height: 200, display: "flex", alignItems: "center", justifyContent: "center",
@@ -394,16 +413,16 @@ const Anos30: React.FC = () => {
     </div>
   );
 };
-const W_8 = iris(C34, [330, 1130], 5.88, 110, 129.78, T_D - U, CO);
-const KPl: Cam = ver(C34, [330, 1050], 5.9, 1.34);
+const W_8 = iris(C34, [335, 1130], 5.88, 110, 129.78, T_D - U, CO);
+const KPl: Cam = ver(C34, [350, 1040], 5.9, 1.25);
 const CAM_34: Key[] = [KV(T34, [0, 0, 0]),
-  KV(121.4, ver(C34, [680, 985], 6, 1.12), 0, "io"),         // «el 29 de septiembre de 1934»: o povo olha o palácio
-  KV(122.9, ver(C34, [690, 978], 6, 1.13), 0, "l"),
-  KV(123.55, ver(C34, [560, 640], 6, 1.08), 0, "io"),     // «treinta años»: o céu e a cúpula; ninguém perto do número
-  KV(125.2, ver(C34, [570, 632], 6, 1.1), 0, "l"),
-  KV(126.2, ver(C34, [430, 990], 5.9, 1.12), 0, "io"),       // «abrió con otro nombre»: a estela e o povo
-  KV(127.3, ver(C34, [330, 1035], 5.9, 1.28), 0, "io"),      // «ya no Teatro Nacional»: a placa
-  KV(129.15, ver(C34, [330, 1045], 5.9, 1.32), 0, "l"),
+  KV(121.4, ver(C34, [760, 1000], 6, 1.4), 0, "io"),         // «el 29 de septiembre de 1934»: o povo olha o palácio
+  KV(122.9, ver(C34, [765, 995], 6, 1.42), 0, "l"),
+  KV(123.55, ver(C34, [560, 494], 6, 1.25), 0, "io"),     // «treinta años»: o céu e a cúpula; ninguém perto do número
+  KV(125.2, ver(C34, [566, 498], 6, 1.26), 0, "l"),
+  KV(126.2, ver(C34, [360, 1000], 5.9, 1.25), 0, "io"),       // «abrió con otro nombre»: a estela e o povo
+  KV(127.3, ver(C34, [352, 1032], 5.9, 1.25), 0, "io"),      // «ya no Teatro Nacional»: a placa
+  KV(129.15, ver(C34, [350, 1038], 5.9, 1.25), 0, "l"),
   KV(129.7, KPl, 0, "l"), ...mergulho(129.75, T_D - U, KPl, W_8).slice(1)];
 const foco34 = (t: number) => (t < 123.2 ? 6 : t < 125.6 ? 19 : 5.9);
 const s934: Shot = { a: T34, b: T_D, fade: 0, hits: [BELLAS], flash: [BELLAS], linhas: false, focus: foco34, desf: desf(T34),
@@ -411,6 +430,7 @@ const s934: Shot = { a: T34, b: T_D, fade: 0, hits: [BELLAS], flash: [BELLAS], l
   layers: [FONT, ...fatias(C34),
     Gente(C34, MUL, { life: 0.6, mv: (t) => ({ rot: 1.5 * Math.sin((t - 121) * 2.2) * lin(t, 121.2, 121.6) }) }),
     Hc(C34, (w, h) => <Estela w={w} h={h} />, EST_C, 5.9, 330, 400),
+    Gente(C34, OBR34, { from: 125.5, life: 0.5, swap: [[NACIONAL, "obrero-mira-b.png"], [129.3, "obrero-mira.png"]] }),
     tela(CAM_34, 5.5, <div style={{ width: 1080, height: 1920, position: "relative" }}><Anos30 /></div>, { from: TREINTA - 0.05, to: 125.75 }),
     W_8.layer],
   cam: CAM_34 };

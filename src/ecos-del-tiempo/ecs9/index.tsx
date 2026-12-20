@@ -4,7 +4,7 @@
 // Não edite este arquivo nem tempos.ts/rotulos.tsx/quadro0.tsx (são do coordenador).
 import "./medidas";
 import React from "react";
-import { AbsoluteFill, Composition, registerRoot, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Composition, OffthreadVideo, Sequence, registerRoot, staticFile, useCurrentFrame } from "remotion";
 import { Caption, Film, FPS } from "./motor";
 import { Cartoes } from "./cartoes";
 import { Rotulos } from "./rotulos";
@@ -37,14 +37,22 @@ const SHOTS = [...SHOTS_A, ...SHOTS_B, ...SHOTS_C, ...SHOTS_D];
 const CARTOES = [...CARTOES_A, ...CARTOES_B, ...CARTOES_C, ...CARTOES_D];
 const ROTULOS = [...ROTULOS_A, ...ROTULOS_B, ...ROTULOS_C, ...ROTULOS_D];
 
-export const Ecs9: React.FC = () => (
+// a animação pontual da abertura (marca 9: o gesto mais bem animado nos primeiros 5 s; Kling V3 Pro preso pelos dois lados nos
+// quadros 51 e 141 do filme SEM texto, renderizados com PROPS='{"semTexto":true}'): entra por cima do filme e por baixo do gancho
+// e da legenda. Clipe: kling-abertura-t1 (20/12, 3,04 s a 24 q/s, ≈ US$ 0,35; prompt em videos/ecos-camadas/ecs9-bellas-artes/kling-abertura.txt).
+const KLING = { ini: 51, dur: 90, src: "edt/ecs9/kling-abertura.mp4", ligado: true };
+
+export const Ecs9: React.FC<{ semTexto?: boolean }> = ({ semTexto }) => (
   <AbsoluteFill>
     <Film shots={SHOTS} />
-    <Gancho />
-    <Rotulos itens={ROTULOS} />
-    <Cartoes cards={CARTOES} />
-    <Caption W={PALAVRAS} />
+    {KLING.ligado && !semTexto ? (
+      <Sequence from={KLING.ini} durationInFrames={KLING.dur}>
+        <OffthreadVideo src={staticFile(KLING.src)} muted style={{ width: 1080, height: 1920, objectFit: "cover" }} />
+      </Sequence>
+    ) : null}
+    {semTexto ? null : <><Gancho /><Rotulos itens={ROTULOS} /><Cartoes cards={CARTOES} /><Caption W={PALAVRAS} /></>}
   </AbsoluteFill>
 );
 
-registerRoot(() => <Composition id="EdtEcs9" component={Ecs9} durationInFrames={FIM_Q} fps={FPS} width={1080} height={1920} />);
+registerRoot(() => <Composition id="EdtEcs9" component={Ecs9} durationInFrames={FIM_Q} fps={FPS} width={1080} height={1920}
+  defaultProps={{ semTexto: false }} />);
