@@ -1,0 +1,488 @@
+{
+ "aida": {
+  "h": 919,
+  "head": null,
+  "w": 684
+ },
+ "aida-acostada": {
+  "h": 369,
+  "head": [
+   0.81,
+   0.445
+  ],
+  "w": 976
+ },
+ "arquivo/angel-1910": {
+  "h": 760,
+  "head": null,
+  "w": 1200
+ },
+ "arquivo/boari-aida": {
+  "h": 384,
+  "head": null,
+  "w": 480
+ },
+ "arquivo/eje-2017": {
+  "h": 900,
+  "head": null,
+  "w": 1200
+ },
+ "arquivo/obra-1910": {
+  "h": 862,
+  "head": null,
+  "w": 1200
+ },
+ "arquivo/obra-1915": {
+  "h": 866,
+  "head": null,
+  "w": 1200
+ },
+ "arquivo/obra-1928": {
+  "h": 998,
+  "head": null,
+  "w": 1200
+ },
+ "arquivo/portico-2010": {
+  "h": 800,
+  "head": null,
+  "w": 1200
+ },
+ "boari-cine": {
+  "h": 1341,
+  "head": [
+   0.49,
+   0.141
+  ],
+  "w": 954
+ },
+ "boari-cine-b": {
+  "h": 1373,
+  "head": [
+   0.492,
+   0.152
+  ],
+  "w": 480
+ },
+ "boari-maleta-1": {
+  "h": 1329,
+  "head": [
+   0.575,
+   0.14
+  ],
+  "w": 691
+ },
+ "boari-maleta-2": {
+  "h": 1310,
+  "head": [
+   0.59,
+   0.158
+  ],
+  "w": 657
+ },
+ "boari-mira": {
+  "h": 1345,
+  "head": [
+   0.386,
+   0.164
+  ],
+  "w": 516
+ },
+ "boari-mira-b": {
+  "h": 1324,
+  "head": [
+   0.438,
+   0.149
+  ],
+  "w": 514
+ },
+ "boari-mira-c": {
+  "h": 1286,
+  "head": [
+   0.479,
+   0.133
+  ],
+  "w": 540
+ },
+ "boari-nivel-1": {
+  "h": 1278,
+  "head": [
+   0.479,
+   0.155
+  ],
+  "w": 909
+ },
+ "boari-nivel-2": {
+  "h": 1301,
+  "head": [
+   0.287,
+   0.146
+  ],
+  "w": 628
+ },
+ "boari-perro": {
+  "h": 1168,
+  "head": [
+   0.381,
+   0.204
+  ],
+  "w": 917
+ },
+ "boari-perro-b": {
+  "h": 1093,
+  "head": [
+   0.366,
+   0.221
+  ],
+  "w": 925
+ },
+ "boari-planos": {
+  "h": 1365,
+  "head": [
+   0.595,
+   0.151
+  ],
+  "w": 566
+ },
+ "boari-planos-b": {
+  "h": 1335,
+  "head": [
+   0.49,
+   0.148
+  ],
+  "w": 616
+ },
+ "boari-senala-1": {
+  "h": 1343,
+  "head": [
+   0.384,
+   0.104
+  ],
+  "w": 831
+ },
+ "boari-senala-2": {
+  "h": 1327,
+  "head": [
+   0.573,
+   0.149
+  ],
+  "w": 738
+ },
+ "boari-viejo-escribe": {
+  "h": 1275,
+  "head": [
+   0.472,
+   0.154
+  ],
+  "w": 765
+ },
+ "boari-viejo-escribe-b": {
+  "h": 1297,
+  "head": [
+   0.402,
+   0.128
+  ],
+  "w": 706
+ },
+ "diaz-sale": {
+  "h": 1341,
+  "head": [
+   0.649,
+   0.138
+  ],
+  "w": 575
+ },
+ "diaz-sale-2": {
+  "h": 1366,
+  "head": [
+   0.436,
+   0.117
+  ],
+  "w": 624
+ },
+ "diaz-senala": {
+  "h": 1371,
+  "head": [
+   0.532,
+   0.122
+  ],
+  "w": 636
+ },
+ "diaz-senala-b": {
+  "h": 1339,
+  "head": [
+   0.537,
+   0.13
+  ],
+  "w": 519
+ },
+ "jinetes": {
+  "h": 959,
+  "head": [
+   0.255,
+   0.085
+  ],
+  "w": 1366
+ },
+ "jinetes-2": {
+  "h": 919,
+  "head": [
+   0.279,
+   0.078
+  ],
+  "w": 1429
+ },
+ "multitud-1934": {
+  "h": 855,
+  "head": [
+   0.761,
+   0.171
+  ],
+  "w": 1336
+ },
+ "obj-aguja": {
+  "h": 1443,
+  "head": null,
+  "w": 579
+ },
+ "obj-angel-alto": {
+  "h": 1506,
+  "head": null,
+  "w": 933
+ },
+ "obj-angel-bajo": {
+  "h": 1457,
+  "head": null,
+  "w": 700
+ },
+ "obj-barco": {
+  "h": 597,
+  "head": null,
+  "w": 1461
+ },
+ "obj-cabeza-perro": {
+  "h": 985,
+  "head": null,
+  "w": 637
+ },
+ "obj-caja": {
+  "h": 827,
+  "head": null,
+  "w": 924
+ },
+ "obj-carta": {
+  "h": 712,
+  "head": null,
+  "w": 911
+ },
+ "obj-chapa": {
+  "h": 1462,
+  "head": null,
+  "w": 390
+ },
+ "obj-convento": {
+  "h": 671,
+  "head": null,
+  "w": 1382
+ },
+ "obj-gotas": {
+  "h": 880,
+  "head": null,
+  "w": 145
+ },
+ "obj-hoja": {
+  "h": 871,
+  "head": null,
+  "w": 748
+ },
+ "obj-maleta": {
+  "h": 877,
+  "head": null,
+  "w": 815
+ },
+ "obj-palacio": {
+  "h": 998,
+  "head": null,
+  "w": 1332
+ },
+ "obj-pilote": {
+  "h": 1435,
+  "head": null,
+  "w": 177
+ },
+ "obj-placa": {
+  "h": 625,
+  "head": null,
+  "w": 1175
+ },
+ "obj-plancha": {
+  "h": 770,
+  "head": null,
+  "w": 1529
+ },
+ "obj-planos": {
+  "h": 782,
+  "head": null,
+  "w": 985
+ },
+ "obj-proyector": {
+  "h": 1482,
+  "head": null,
+  "w": 793
+ },
+ "obj-silla": {
+  "h": 951,
+  "head": null,
+  "w": 531
+ },
+ "obj-telon": {
+  "h": 932,
+  "head": null,
+  "w": 1282
+ },
+ "obj-terron": {
+  "h": 769,
+  "head": null,
+  "w": 707
+ },
+ "obj-vaso": {
+  "h": 690,
+  "head": null,
+  "w": 480
+ },
+ "obrero-bomba-1": {
+  "h": 1315,
+  "head": [
+   0.675,
+   0.102
+  ],
+  "w": 806
+ },
+ "obrero-bomba-2": {
+  "h": 1312,
+  "head": [
+   0.71,
+   0.095
+  ],
+  "w": 788
+ },
+ "obrero-martillo-1": {
+  "h": 1474,
+  "head": [
+   0.559,
+   0.183
+  ],
+  "w": 705
+ },
+ "obrero-martillo-2": {
+  "h": 1253,
+  "head": [
+   0.515,
+   0.127
+  ],
+  "w": 818
+ },
+ "obrero-mira": {
+  "h": 1394,
+  "head": [
+   0.563,
+   0.097
+  ],
+  "w": 527
+ },
+ "obrero-mira-b": {
+  "h": 1385,
+  "head": [
+   0.492,
+   0.113
+  ],
+  "w": 551
+ },
+ "obreros-viga": {
+  "h": 839,
+  "head": [
+   0.472,
+   0.116
+  ],
+  "w": 1003
+ },
+ "visita-baja-1": {
+  "h": 1350,
+  "head": [
+   0.724,
+   0.136
+  ],
+  "w": 397
+ },
+ "visita-baja-2": {
+  "h": 1290,
+  "head": [
+   0.682,
+   0.14
+  ],
+  "w": 406
+ },
+ "visita-frente-1": {
+  "h": 1345,
+  "head": [
+   0.504,
+   0.151
+  ],
+  "w": 490
+ },
+ "visita-frente-2": {
+  "h": 1344,
+  "head": [
+   0.529,
+   0.138
+  ],
+  "w": 452
+ },
+ "visita-llave": {
+  "h": 1335,
+  "head": [
+   0.49,
+   0.166
+  ],
+  "w": 530
+ },
+ "visita-llave-b": {
+  "h": 1316,
+  "head": [
+   0.472,
+   0.154
+  ],
+  "w": 532
+ },
+ "visita-mira": {
+  "h": 1351,
+  "head": [
+   0.471,
+   0.188
+  ],
+  "w": 466
+ },
+ "visita-mira-b": {
+  "h": 1280,
+  "head": [
+   0.495,
+   0.161
+  ],
+  "w": 465
+ },
+ "visita-sube-1": {
+  "h": 1375,
+  "head": [
+   0.375,
+   0.16
+  ],
+  "w": 583
+ },
+ "visita-sube-2": {
+  "h": 1306,
+  "head": [
+   0.406,
+   0.13
+  ],
+  "w": 491
+ }
+}
