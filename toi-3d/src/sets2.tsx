@@ -431,6 +431,8 @@ const wallpaperTex = () => canvasTex("wallp", 4, 3, 60, (g) => {
 const dentTex = () => canvasTex("dent", 1.2, 1.2, 300, (g) => {
   // a marca da cabeça no teto: círculo afundado com o raio do topete, rachaduras em volta (sem letra)
   g.fillStyle = "rgba(120,110,150,0.75)"; g.beginPath(); ell(g, 0, 0.05, 0.3, 0.3); g.fill();
+  g.fillStyle = "rgba(70,60,100,0.55)"; g.beginPath(); ell(g, 0, 0.09, 0.22, 0.2); g.fill();
+  g.strokeStyle = "rgba(60,50,90,0.85)"; g.lineWidth = 0.018; for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.2, r1 = 0.42 + 0.08 * (i % 3); g.beginPath(); g.moveTo(Math.cos(a) * 0.29, 0.05 + Math.sin(a) * 0.29); g.lineTo(Math.cos(a + 0.15) * (r1 - 0.06), 0.05 + Math.sin(a + 0.15) * (r1 - 0.06)); g.lineTo(Math.cos(a - 0.05) * r1, 0.05 + Math.sin(a - 0.05) * r1); g.stroke(); }
   g.fillStyle = "rgba(110,100,140,0.6)"; g.beginPath(); g.moveTo(-0.02, -0.25); g.lineTo(0.06, -0.48); g.lineTo(0.0, -0.4); g.lineTo(0.1, -0.58); g.lineTo(0.12, -0.38); g.lineTo(0.06, -0.42); g.lineTo(0.06, -0.25); g.closePath(); g.fill();
   g.strokeStyle = "rgba(80,70,110,0.7)"; g.lineWidth = 0.014;
   for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.5; g.beginPath(); g.moveTo(Math.cos(a) * 0.31, 0.05 + Math.sin(a) * 0.31); g.lineTo(Math.cos(a + 0.12) * 0.38, 0.05 + Math.sin(a + 0.12) * 0.38); g.stroke(); }

@@ -201,7 +201,8 @@ const mouthTex = (kind: string, q: number) => canvasTex(`mouth2-${kind}`, 0.36, 
     shape(g, () => ell(g, 0, 0.0, 0.035, 0.026), "#e86a86", OLI * 1.4);
     g.lineWidth = OLI; g.beginPath(); g.moveTo(-0.06, -0.035); g.quadraticCurveTo(-0.045, -0.05, -0.03, -0.03); g.moveTo(0.06, -0.035); g.quadraticCurveTo(0.045, -0.05, 0.03, -0.03); g.stroke();
   } else if (kind === "talk") { // falando: boca entreaberta
-    shape(g, () => { g.moveTo(-0.06, -0.01); g.quadraticCurveTo(0, -0.025, 0.06, -0.01); g.quadraticCurveTo(0, 0.06, -0.06, -0.01); g.closePath(); }, "#3a2160", OLI * 1.5);
+    const m = () => { g.moveTo(-0.075, -0.02); g.quadraticCurveTo(0, -0.04, 0.075, -0.02); g.quadraticCurveTo(0.07, 0.085, 0, 0.09); g.quadraticCurveTo(-0.07, 0.085, -0.075, -0.02); g.closePath(); };
+    shape(g, m, "#3a2160", OLI * 1.5); g.save(); g.beginPath(); m(); g.clip(); g.fillStyle = "#ef7f98"; g.beginPath(); ell(g, 0, 0.08, 0.045, 0.03); g.fill(); g.restore();
   } else if (kind === "sad") { g.beginPath(); g.moveTo(-0.09, 0.045); g.quadraticCurveTo(0, -0.055, 0.09, 0.045); g.stroke(); }
   else if (kind === "frown") { g.beginPath(); g.moveTo(-0.085, 0.03); g.quadraticCurveTo(-0.03, -0.03, 0.0, 0.0); g.quadraticCurveTo(0.04, 0.03, 0.085, -0.01); g.stroke(); }
   else if (kind === "smile") { g.beginPath(); g.moveTo(-0.085, -0.02); g.quadraticCurveTo(0, 0.075, 0.085, -0.02); g.stroke(); }
@@ -566,7 +567,7 @@ export const Char: React.FC<CharP> = ({ look: lk0, pose = {}, q = 400, pos, k, c
     if ((pose.vein ?? 0) > 0.05) { const v = S(far * 0.85, 0.27); add(head, "anger", { t: angerTex(q), w: 0.24, h: 0.24, x: v.x, y: 0.27, z: L(6.2), sx: pose.vein! * (0.6 + 0.4 * v.c), sy: pose.vein!, o: 9.5 }); }
   }
   add(head, "hairF", { t: hairTex(lk, "front", view, q), w: 1.9, h: 1.9, x: hairShift, z: L(6.5), o: 10 });
-  if ((pose.zzz ?? 0) > 0.05) { const z = pose.zzz!; add(head, "bubble", { t: bubbleTex(q), w: 0.4, h: 0.4, x: 0.12, y: -0.12, z: L(7.2), sx: 0.3 + 0.9 * z, sy: 0.3 + 0.9 * z, o: 11 }); }
+  if ((pose.zzz ?? 0) > 0.05) { const z = pose.zzz!; add(head, "bubble", { t: bubbleTex(q), w: 0.4, h: 0.4, x: 0.1, y: -0.24, z: L(7.2), sx: 0.3 + 0.9 * z, sy: 0.3 + 0.9 * z, o: 11 }); }
   if (pose.sweat) add(head, "sweat", { t: sweatTex(q), w: 0.13, h: 0.2, x: far * 0.39 + 0.04 * Math.sin(yaw), y: 0.3, z: L(7), sx: 1.05, sy: 1.05, o: 11 });
   if ((pose.lines ?? 0) > 0.05) add(top, "lines", { t: shockTex(qz(pose.lines!, 4), pose.linesSeed ?? 0, q), w: 2.2, h: 2.2, z: L(-0.5), o: 0.5 });
   if (pose.hands === "stretch") for (const s of [-1, 1]) { // mãos abrindo as pálpebras: indicador em cima, polegar embaixo
