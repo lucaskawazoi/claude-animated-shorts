@@ -534,9 +534,9 @@ export const GiantArm: React.FC<{ p: V3; r?: V3; s?: number; wave?: number }> = 
     </group>
   </group>
 );
-export const GiantFoot: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => (
+export const GiantFoot: React.FC<{ p: V3; r?: V3; s?: number; shin?: boolean }> = ({ p, r, s = 1, shin = true }) => (
   <group position={p} rotation={r} scale={s}>
-    <Toon geo={G2.cap} c="#33407a" p={[0, 0.65, -0.2]} r={[0.25, 0, 0]} s={[0.26, 0.55, 0.26]} />
+    {shin ? <Toon geo={G2.cap} c="#33407a" p={[0, 0.65, -0.2]} r={[0.25, 0, 0]} s={[0.26, 0.55, 0.26]} /> : null}
     <Toon geo={G2.cyl} c="#ffffff" p={[0, 0.38, -0.12]} r={[0.25, 0, 0]} s={[0.5, 0.16, 0.5]} />
     <Toon geo={G2.sph} c="#ffffff" p={[0, 0.15, 0.15]} s={[0.42, 0.3, 0.8]} />
     <Toon geo={G2.box} c="#e0473d" p={[0, 0.03, 0.15]} s={[0.4, 0.05, 0.78]} />
