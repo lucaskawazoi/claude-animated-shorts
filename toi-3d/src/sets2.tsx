@@ -428,20 +428,18 @@ const wallpaperTex = () => canvasTex("wallp", 4, 3, 60, (g) => {
   g.fillStyle = "#bfe3d8"; g.fillRect(-2, -1.5, 4, 3);
   g.fillStyle = "rgba(255,255,255,0.45)"; for (let y = -1.4; y < 1.5; y += 0.3) for (let x = -1.9 + ((y * 10) % 2 ? 0.15 : 0); x < 2; x += 0.3) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2, r = i % 2 ? 0.02 : 0.05; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); g.fill(); }
 });
-const dentTex = () => canvasTex("dent3", 1.2, 1.2, 400, (g) => {
-  // 3º passe: a marca da cabeça no teto com contraste forte — cratera escura (sombra de dentro), borda clara onde a luz
-  // da luminária bate, rachaduras pretas grossas e o risco do topete em raio, sem letra
-  const gr = g.createRadialGradient(-0.05, 0.1, 0.02, 0, 0.05, 0.32); gr.addColorStop(0, "rgba(40,30,70,0.95)"); gr.addColorStop(0.7, "rgba(70,58,110,0.92)"); gr.addColorStop(1, "rgba(110,98,150,0.85)");
-  g.fillStyle = gr; g.beginPath(); ell(g, 0, 0.05, 0.31, 0.3); g.fill();
-  g.strokeStyle = "rgba(255,250,225,0.95)"; g.lineWidth = 0.03; g.beginPath(); g.arc(0, 0.05, 0.315, 3.5, 5.6); g.stroke();
-  g.strokeStyle = "rgba(20,14,40,0.95)"; g.lineWidth = 0.026; g.beginPath(); g.arc(0, 0.05, 0.315, 0.2, 2.9); g.stroke();
-  g.strokeStyle = "rgba(15,10,30,0.95)"; g.lineCap = "round"; g.lineJoin = "round";
-  for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.5, r1 = 0.4 + 0.06 * (i % 3); g.lineWidth = 0.024 - (i % 3) * 0.004; g.beginPath(); g.moveTo(Math.cos(a) * 0.31, 0.05 + Math.sin(a) * 0.31);
-    g.lineTo(Math.cos(a + 0.14) * (r1 - 0.08), 0.05 + Math.sin(a + 0.14) * (r1 - 0.08)); g.lineTo(Math.cos(a - 0.06) * r1, 0.05 + Math.sin(a - 0.06) * r1); g.stroke();
-    if (i % 2) { g.lineWidth = 0.012; g.beginPath(); g.moveTo(Math.cos(a + 0.14) * (r1 - 0.08), 0.05 + Math.sin(a + 0.14) * (r1 - 0.08)); g.lineTo(Math.cos(a + 0.4) * (r1 - 0.02), 0.05 + Math.sin(a + 0.4) * (r1 - 0.02)); g.stroke(); } }
-  // o topete em raio, grande e grosso, saindo do alto da marca (é a assinatura do herói)
-  g.fillStyle = "rgba(30,22,55,0.97)"; g.beginPath(); g.moveTo(-0.08, -0.22); g.lineTo(0.06, -0.47); g.lineTo(-0.04, -0.43); g.lineTo(0.12, -0.7); g.lineTo(0.16, -0.38); g.lineTo(0.06, -0.42); g.lineTo(0.1, -0.22); g.closePath(); g.fill();
-  g.strokeStyle = "rgba(255,250,225,0.9)"; g.lineWidth = 0.014; g.stroke();
+const dentTex = () => canvasTex("dent5", 1.2, 1.2, 400, (g) => {
+  // 3º passe (2ª rodada): a marca é a SILHUETA da cabeça do herói — círculo + topete em raio num desenho só, afundada (escura
+  // por dentro, borda clara onde a luz bate) e poucas rachaduras curtas embaixo (as compridas liam como patas de inseto)
+  // o topete é o mesmo raio do herói (heroi.tsx · bolt), 1,6×, inclinado como no boneco
+  const B: [number, number][] = [[-0.05, 0.02], [0.015, -0.15], [-0.035, -0.14], [0.06, -0.33], [0.045, -0.18], [0.1, -0.19], [0.035, 0.02]];
+  const sil = () => { g.beginPath(); g.arc(0, 0.08, 0.27, 0, Math.PI * 2); g.moveTo(0, 0); g.save(); g.translate(0.0, -0.13); g.rotate(0.12);
+    B.forEach(([x, y], i) => (i ? g.lineTo(x * 1.6, y * 1.6) : g.moveTo(x * 1.6, y * 1.6))); g.closePath(); g.restore(); };
+  g.save(); g.translate(0.025, 0.025); sil(); g.fillStyle = "rgba(255,250,225,0.95)"; g.fill(); g.restore();
+  sil(); const gr = g.createRadialGradient(-0.04, 0.12, 0.02, 0, 0.08, 0.34); gr.addColorStop(0, "rgba(35,26,64,0.97)"); gr.addColorStop(1, "rgba(80,66,120,0.95)"); g.fillStyle = gr; g.fill();
+  g.lineWidth = 0.02; g.strokeStyle = "rgba(15,10,30,0.95)"; g.stroke();
+  g.strokeStyle = "rgba(15,10,30,0.9)"; g.lineCap = "round"; g.lineWidth = 0.014;
+  for (const [a, l] of [[0.6, 0.1], [1.6, 0.13], [2.5, 0.09]] as [number, number][]) { g.beginPath(); g.moveTo(Math.cos(a) * 0.27, 0.08 + Math.sin(a) * 0.27); g.lineTo(Math.cos(a + 0.08) * (0.27 + l), 0.08 + Math.sin(a + 0.08) * (0.27 + l)); g.stroke(); }
 });
 const blanketTex = () => canvasTex("blanket", 2, 2, 120, (g) => {
   g.fillStyle = "#f08a2b"; g.fillRect(-1, -1, 2, 2); g.fillStyle = "#ffd166";

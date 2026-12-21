@@ -185,10 +185,10 @@ function shotAt(t: number, f: number): Sh {
       return hairShot(t, tt, f, { e: "sagaz", arms: [[2.5, 0.35, "fist"], [0.12, -2.75, "open", true]], from: [[0.55, -1.7, "fist"], [0.55, -1.7, "fist"]], cam: add(mix([0.2, 1.02, 1.85], [0.18, 1.02, 1.7], eio(x)), drift(t, 0.003)), look: [0, 1.08, 0], noRein: true, fov: 40 });
     case "a2s": { // «do boné do Teo.»: o Teo de frente sente algo e olha para cima, desconfiado, coçando o boné; o herói minúsculo espia
       const teo: V3 = [0, headY(TEO_K), 0], cam = add(mix([0.03, headY(TEO_K) + 0.02, 0.8], [0.03, headY(TEO_K) + 0.02, 0.56], eio(x)), drift(t, 0.002));
-      const hp: V3 = [-0.06, headY(TEO_K) + 0.02, 0.07], H = hero("sagaz", tt, t, f, { arms: [[2.6, 0.2, "fist"], [0.05, -3.0, "fist", true]] });
+      const hp: V3 = [0.1, headY(TEO_K) + 0.215, 0.09], H = hero("sagaz", tt, t, f, { arms: [[2.6, 0.2, "fist"], [0.12, -2.75, "open", true]], fx: true });
       return D(cam, add(teo, [0, 0.08, 0]), 32, (<><Patio /><Crowd t={t} cam={cam} cheer={0} />
-        <C look={TEO} standing pose={{ look: -0.05, lids: 0, mouth: "smirk", lookY: 0.85, browL: 16, browR: -10 }} pos={teo} k={TEO_K} cam={cam} q={1600} />
-        <Heroi st={ST} e={H.e} an={{ ...H.an, point: [false, true] }} pos={hp} k={0.017} q={700} full /></>), { focus: dist(cam, hp), range: 0.12, bokeh: 2.2 });
+        <C look={TEO} standing pose={{ armP: ["down", "scratch"], look: 0.25, lids: 0.35, eyes: "small", mouth: "wobble", lookY: 1.0, browL: 18, browR: -14, tilt: 0.06 }} pos={teo} k={TEO_K} cam={cam} q={1600} />
+        <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.03} q={900} full /></>), { focus: dist(cam, teo), range: 0.25, bokeh: 1.6 });
     }
     case "a4": { // «o Teo é sempre o»: o capitão aponta o colega; no muro, o Teo ergue a mão, esperançoso; o escolhido pula
       const cam: V3 = add([-1.4, 1.35, -2.4], drift(t, 0.01)), teo: V3 = [0.8, headY(TEO_K), -6.0];
@@ -523,7 +523,7 @@ function shotAt(t: number, f: number): Sh {
     case "b9": { // «Abaixa, Teo.» — o Gil de perto, seco; a lente brilha
       const gil: V3 = GIL_SIT, cam = add(mix([6.05, GIL_SIT[1] - 0.05, -5.45], [6.06, GIL_SIT[1] - 0.05, -5.32], eio(x)), drift(t, 0.003));
       return D(cam, add(gil, [0, -0.05, 0]), 34, (<><Patio />
-        <C look={TEACHER} standing pose={{ armP: [undefined, "pointUp"], lookY: -0.7, lids: 0.55, mouth: talk(t, tt > 0.05 && tt < 1.0), look: 0.15, browL: -10, browR: -10, glint: tt > 0.8 && tt < 1.1 ? (tt - 0.8) / 0.3 : 0 }} pos={gil} k={GIL_K} cam={cam} q={1400} /></>), { focus: dist(cam, gil), range: 0.5, bokeh: 2 });
+        <C look={TEACHER} standing pose={{ armP: [undefined, "pointDown"], lookY: -0.7, lids: 0.55, mouth: talk(t, tt > 0.05 && tt < 1.0), look: 0.15, browL: -10, browR: -10, glint: tt > 0.8 && tt < 1.1 ? (tt - 0.8) / 0.3 : 0 }} pos={gil} k={GIL_K} cam={cam} q={1400} /></>), { focus: dist(cam, gil), range: 0.5, bokeh: 2 });
     }
     case "b10": // de 2 cm: depois da pancada, o herói despenca do alto pelos fios
       return hairShot(t, tt, f, { e: "susto", arms: [[1.1, 1.9, "open"], [1.1, 1.9, "open"]], cam: add([0.2, 1.6, 3.2], drift(t, 0.01)), look: [0, 1.3 + 1.6 * (1 - eio(x * 1.4)), 0], fall: 2.4 * (1 - eio(x * 1.4)), hang: true, noRein: true, wind: 1.4 });
