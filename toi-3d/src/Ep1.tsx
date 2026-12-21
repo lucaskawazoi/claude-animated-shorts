@@ -127,7 +127,7 @@ function hairShot(t: number, tt: number, f: number, o: { e: string; arms: [Arm, 
   const pos: V3 = add(HPOS, [0, bounce + fall, 0]);
   const H = hero(o.e, tt, t, f, { arms: o.arms, from: o.from, dir: o.dir, fx: o.fx, lean, tilt: lean * 0.6 });
   const reins: React.ReactNode[] = [];
-  if (!o.hang) ([-1, 1] as const).forEach((s, i) => {
+  if (!o.hang && !o.noRein) ([-1, 1] as const).forEach((s, i) => {
     const hw = handWorld(H.an.arms![i], s, 0.56, add(pos, H.an.body ?? [0, 0, 0]), 0, 0);
     reins.push(<Rein key={s} from={[s * 1.3, -0.05, 1.6]} to={hw} sag={0.25 - pull[i] * 0.3} />);
   });
@@ -148,11 +148,13 @@ function shotAt(t: number, f: number): Sh {
   switch (id) {
     // ======================= CENA 1 · o futebol do recreio =======================
     case "a0": // o gancho: a 2 cm, o herói desce por um fio debaixo da aba e cai de pé, sorrindo (ação antes de explicar)
-      return hairShot(t, tt, f, { e: "alegria", arms: [[2.4, 0.4, "fist"], [2.6, 0.2, "fist"]], cam: add(mix([0.5, 1.6, 2.9], [0.35, 1.2, 2.5], eio(x)), drift(t, 0.01)), look: [0, 1.25 + 0.8 * (1 - eio(x * 1.2)), 0], hang: true, fall: 1.6 * (1 - eout(x * 1.25)), wind: 0.8 });
+      { const land = 0.75, L = tt > land; // cai segurando o fio, pousa num tranco, solta o fio e vira sagaz com faísca (2 trocas de desenho)
+        return hairShot(t, L ? tt - land : tt, f, { e: L ? "sagaz" : "alegria", arms: L ? [REST, [0.05, -3.0, "fist", true]] : [[2.4, 0.4, "fist"], [2.6, 0.2, "fist"]], from: L ? [[2.4, 0.4, "fist"], [2.6, 0.2, "fist"]] : undefined,
+          cam: add(mix([0.5, 1.6, 2.9], [0.35, 1.15, 2.4], eio(x)), [0, -0.03 * Math.max(0, ring(tt - land, 30, 7)), 0]), look: [0, 1.1 + 0.9 * (1 - eout(tt / land)), 0], hang: !L, noRein: L, fall: 1.6 * (1 - eout(tt / land)), wind: 0.8, fx: L, dir: -1 }); }
     case "a1": { // «hoje, 2 cm»: o pátio de cima; a câmera desce até o boné do Teo (motivo: mostrar onde ele está)
       const teo: V3 = [-1.5, headY(TEO_K), 1.5], cam = mix([-5, 7, 11], [-1.5, 2.15, 3.2], eout(x * 1.1)), look = mix([0, 0.5, -2], add(teo, [0, 0.25, 0]), eio(x));
       return D(cam, look, 40, (<><Patio /><Crowd t={t} cam={cam} cheer={0.35} />
-        <C look={TEO} standing pose={{ arms: "down", look: 0.3 * Math.sin(t * 0.9), lids: blinkP(t), mouth: "flat", lookY: -0.2 }} pos={teo} k={TEO_K} cam={cam} q={900} />
+        <C look={TEO} standing pose={{ arms: "down", armA: [0.3 + 0.25 * Math.sin(t * 7), 0.3 - 0.25 * Math.sin(t * 7)], look: 0.5 * Math.sin(t * 2.2), lids: blinkP(t), mouth: Math.sin(t * 3) > 0.6 ? "o" : "flat", lookY: -0.2, tilt: 0.05 * Math.sin(t * 3.5) }} pos={add(teo, [0, hop(t, 7, 0.04), 0])} k={TEO_K} cam={cam} q={900} />
         {[[2.5, 0.5, 0], [4, -1.2, 3], [1, -2.5, 5]].map(([xx, z, n], k) => <C key={k} look={STUDENTS[n]} standing pose={{ ...run(t, 10, k), mouth: "smile", look: 0.5 }} pos={[xx + Math.sin(t * 0.8 + k) * 1.2, headY(KID_K) + hop(t, 10, 0.05, k), z]} k={KID_K} cam={cam} q={400} />)}
         <Ball p={[2.5 + Math.sin(t * 0.8) * 1.2 + 0.3, 0.11, 0.7]} spin={t * 6} /></>), { focus: dist(cam, teo), range: 4 + 6 * (1 - x) });
     }
