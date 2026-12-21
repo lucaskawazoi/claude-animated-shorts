@@ -535,7 +535,7 @@ export const BedLump: React.FC<{ arm?: boolean; t?: number }> = ({ arm, t = 0 })
   const br = 1 + 0.025 * Math.sin(t * 2.2);
   return (<group>
     <mesh material={bl} position={[-0.55, 0.555, -0.62]} scale={[0.5, 0.2 * br, 0.95]} castShadow receiveShadow><sphereGeometry args={[0.5, 24, 14]} /></mesh>
-    <mesh material={bl} position={[-0.55, 0.57, -1.06]} scale={[0.62, 0.12 * br, 0.16]} castShadow><sphereGeometry args={[0.5, 20, 10]} /></mesh>
+    <mesh material={bl} position={[-0.55, 0.55, -1.0]} scale={[0.62, 0.1 * br, 0.16]} castShadow><sphereGeometry args={[0.5, 20, 10]} /></mesh>
     {arm ? <group>
       <Toon geo={G2.cap} c="#1fb39c" p={[0.0, 0.4, -0.95]} r={[0, 0, 0.12]} s={[0.075, 0.28, 0.075]} />
       <Toon geo={G2.cyl} c="#138a79" p={[0.015, 0.25, -0.95]} r={[0, 0, 0.12]} s={[0.085, 0.04, 0.085]} />

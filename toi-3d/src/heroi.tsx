@@ -512,7 +512,7 @@ const legsTex = (st: Style, yaw: number, q: number) => canvasTex(`lg5-${st.id}-$
 // ---------------- boneco 2D ----------------
 /** camada de animação do V5 (tudo opcional; sem ela o boneco fica no preset da emoção): ângulos contínuos para interpolar
  *  com mola entre emoções, achata/estica, tremor, movimento secundário do topete e dos cordões, sobrancelha saltando */
-export type HeroAnim = {
+export type HeroAnim = { headOnly?: boolean; /* 3º passe: deitado na cama, só a cabeça (o corpo fica sob a coberta) */
   arms?: [Arm, Arm]; point?: [boolean, boolean]; jolt?: number; drop?: number; tilt?: number; look?: number; nod?: number;
   body?: V3; lean?: number; breath?: number; tuft?: number; cords?: [number, number]; brow?: number;
   marksK?: [number, number]; marksR?: number; extra?: React.ReactNode;
@@ -614,7 +614,7 @@ const Heroi3D: React.FC<HeroP> = ({ st, e, pos, k, ry, cam, yaw = 0, q = 600, fu
   return (
     <group position={pos} rotation={[0, r + yaw, 0]} scale={k}>
     <group position={an.body} rotation={[0, 0, an.lean ?? 0]}>
-      <group position={[0, -0.48, 0]} scale={st.bodyK}><group position={[0, 0.48, 0]}>
+      {an.headOnly ? null : <group position={[0, -0.48, 0]} scale={st.bodyK}><group position={[0, 0.48, 0]}>
       {full ? <>{[-1, 1].map((s) => <group key={`l${s}`}><TM geo={GEO.leg} c={st.legs} ink={ink} p={[s * 0.17, -1.62, 0]} ol={1.08} />
         <TM geo={GEO.ball} c="#ffffff" ink={ink} p={[s * 0.18, -1.92, 0.06]} s={[1.35, 0.75, 1.9]} ol={1.08} /></group>)}</> : null}
       <TM geo={GEO.torso} c={st.top} ink={ink} p={[0, -0.95, 0]} s={[1 - br * 0.4, 1 + br, 0.72]} ol={1.04} />
@@ -624,7 +624,7 @@ const Heroi3D: React.FC<HeroP> = ({ st, e, pos, k, ry, cam, yaw = 0, q = 600, fu
         <mesh geometry={GEO.cord} material={toon(st.cord)} position={[0, -0.11, 0]} /></group>)}
       <group position={[0.22, -0.82, 0.3]} rotation={[-0.2, 0, -0.1]} scale={0.5}><TM geo={GEO.bolt} c={st.cord} ink={ink} ol={1.12} /></group>
       {arms}
-      </group></group>
+      </group></group>}
       <group position={[0, -0.48 - drop, 0]} rotation={[an.nod ?? 0, 0, tilt]} scale={[1 - 0.45 * j, 1 + j, 1 - 0.2 * j]}><group position={[0, 0.48, 0]}>
         <group rotation={[0, look, 0]}>
           <mesh geometry={GEO.head} material={headMat(st.skin)} />
