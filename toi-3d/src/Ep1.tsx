@@ -360,9 +360,9 @@ function shotAt(t: number, f: number): Sh {
     }
     case "d13": case "d13s": { // entalado, plano geral (d13); o relógio na palma gigante (d13s)
       const S2 = id === "d13s", arm: Arm = [0.55, -1.5, "open", true], H = hero("nervoso", tt + 0.5, t, f, { arms: [arm, REST], look: 0.25, lid: 0.3, e: { mouth: "wavy" } });
-      const hw = giantHand(arm, -1), cam: V3 = S2 ? add(hw, [0.15, 0.38, 0.85]) : add([0.0, 0.75, 1.55], drift(t, 0.004));
-      return { set: "room", light: "room", cam, look: S2 ? add(hw, [0, 0.2, 0.08]) : [0.15, 1.45, -0.4], fov: S2 ? 36 : 70, range: S2 ? 0.3 : 2.5, bokeh: S2 ? 2.4 : 0.8, focus: dist(cam, S2 ? hw : G_HEAD),
-        nodes: (<><Bedroom dent={0.9} />{giant(H)}<Despertador p={add(hw, [0, 0.2, 0.08])} s={1.6} t={t} btn={1} glow={0.8 + (S2 ? 0.2 * Math.sin(t * 6) : 0)} hand={sizeAngle(4)} r={[0, 0.3, 0]} /></>) };
+      const hw = giantHand(arm, -1), cp = add(hw, [0.02, 0.02, 0.17]) /* 3º passe: o relógio apoiado NA palma (antes pairava acima da mão) */, cam: V3 = S2 ? add(hw, [0.15, 0.32, 0.8]) : add([0.0, 0.75, 1.55], drift(t, 0.004));
+      return { set: "room", light: "room", cam, look: S2 ? add(hw, [0, 0.08, 0.05]) : [0.15, 1.45, -0.4], fov: S2 ? 36 : 70, range: S2 ? 0.3 : 2.5, bokeh: S2 ? 2.4 : 0.8, focus: dist(cam, S2 ? hw : G_HEAD),
+        nodes: (<><Bedroom dent={0.9} />{giant(H)}<Despertador p={cp} s={1.6} t={t} btn={1} glow={0.8 + (S2 ? 0.2 * Math.sin(t * 6) : 0)} hand={sizeAngle(4)} r={[0, 0.3, 0]} /></>) };
     }
     case "d14": { // «E você acabou de acordar.»: de perto, a cara amassada no teto, olhos de ponto, tremendo; pico 2
       const cam = add(mix([G_HEAD[0] + 0.2, 1.45, G_HEAD[2] + 1.6], [G_HEAD[0] + 0.2, 1.45, G_HEAD[2] + 1.45], eio(x)), drift(t, 0.003)), H = hero("nervoso", tt, t, f, { fx: true, e: { pupil: 0.35 } });
