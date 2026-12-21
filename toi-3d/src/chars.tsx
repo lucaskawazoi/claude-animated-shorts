@@ -367,8 +367,13 @@ const hairTex = (lk: Look, layer: "back" | "front", view: "front" | "back", q: n
           shape(g, () => { g.moveTo(sx * 0.5, -0.12); g.lineTo(sx * 0.62, -0.2); g.lineTo(sx * 0.6, -0.04); g.closePath(); }, lk.band ?? "#ff5c8a", OLI);
         }
         if (layer === "front") {
-          g.save(); g.beginPath(); g.rect(-0.7, -0.75, 1.4, 0.58); g.clip(); shape(g, () => scallop(g, 0, -0.04, 0.535, 0.55, 16, 0.02, 2), c, OL); g.restore();
-          g.beginPath(); g.moveTo(-0.5, -0.17); for (let i = 0; i <= 8; i++) g.lineTo(-0.5 + i * 0.125, -0.17 + (i % 2 ? 0.05 : 0)); g.lineWidth = OL; g.strokeStyle = NAVY; g.stroke();
+          // 3º passe: franja mais curta e com as pontas cheias (antes a faixa branca em «V» lia como sobrancelha brava e
+          // escondia as sobrancelhas de verdade, então a Lia tinha sempre a mesma cara)
+          const fy = -0.3, fx = Math.sqrt(0.535 * 0.535 - (fy + 0.04) * (fy + 0.04)) - 0.01;
+          g.save(); g.beginPath(); g.rect(-0.7, -0.75, 1.4, 0.75 + fy); g.clip(); shape(g, () => scallop(g, 0, -0.04, 0.535, 0.55, 16, 0.02, 2), c, OL); g.restore();
+          const zig = () => { g.moveTo(-fx, fy); for (let i = 0; i <= 8; i++) g.lineTo(-fx + (i * 2 * fx) / 8, fy + (i % 2 ? 0.045 : 0)); };
+          g.beginPath(); zig(); g.closePath(); g.fillStyle = c; g.fill();
+          g.beginPath(); zig(); g.lineWidth = OL; g.strokeStyle = NAVY; g.stroke();
         }
         break;
       }

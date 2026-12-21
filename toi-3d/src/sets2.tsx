@@ -428,15 +428,18 @@ const wallpaperTex = () => canvasTex("wallp", 4, 3, 60, (g) => {
   g.fillStyle = "#bfe3d8"; g.fillRect(-2, -1.5, 4, 3);
   g.fillStyle = "rgba(255,255,255,0.45)"; for (let y = -1.4; y < 1.5; y += 0.3) for (let x = -1.9 + ((y * 10) % 2 ? 0.15 : 0); x < 2; x += 0.3) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2, r = i % 2 ? 0.02 : 0.05; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); g.fill(); }
 });
-const dentTex = () => canvasTex("dent", 1.2, 1.2, 300, (g) => {
-  // a marca da cabeça no teto: círculo afundado com o raio do topete, rachaduras em volta (sem letra)
-  g.fillStyle = "rgba(120,110,150,0.75)"; g.beginPath(); ell(g, 0, 0.05, 0.3, 0.3); g.fill();
-  g.fillStyle = "rgba(70,60,100,0.55)"; g.beginPath(); ell(g, 0, 0.09, 0.22, 0.2); g.fill();
-  g.strokeStyle = "rgba(60,50,90,0.85)"; g.lineWidth = 0.018; for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.2, r1 = 0.42 + 0.08 * (i % 3); g.beginPath(); g.moveTo(Math.cos(a) * 0.29, 0.05 + Math.sin(a) * 0.29); g.lineTo(Math.cos(a + 0.15) * (r1 - 0.06), 0.05 + Math.sin(a + 0.15) * (r1 - 0.06)); g.lineTo(Math.cos(a - 0.05) * r1, 0.05 + Math.sin(a - 0.05) * r1); g.stroke(); }
-  g.fillStyle = "rgba(110,100,140,0.6)"; g.beginPath(); g.moveTo(-0.02, -0.25); g.lineTo(0.06, -0.48); g.lineTo(0.0, -0.4); g.lineTo(0.1, -0.58); g.lineTo(0.12, -0.38); g.lineTo(0.06, -0.42); g.lineTo(0.06, -0.25); g.closePath(); g.fill();
-  g.strokeStyle = "rgba(80,70,110,0.7)"; g.lineWidth = 0.014;
-  for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.5; g.beginPath(); g.moveTo(Math.cos(a) * 0.31, 0.05 + Math.sin(a) * 0.31); g.lineTo(Math.cos(a + 0.12) * 0.38, 0.05 + Math.sin(a + 0.12) * 0.38); g.stroke(); }
-  g.strokeStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.arc(0, 0.05, 0.3, 3.6, 5.2); g.stroke();
+const dentTex = () => canvasTex("dent3", 1.2, 1.2, 400, (g) => {
+  // 3º passe: a marca da cabeça no teto com contraste forte — cratera escura (sombra de dentro), borda clara onde a luz
+  // da luminária bate, rachaduras pretas grossas e o risco do topete em raio, sem letra
+  const gr = g.createRadialGradient(-0.05, 0.1, 0.02, 0, 0.05, 0.32); gr.addColorStop(0, "rgba(40,30,70,0.95)"); gr.addColorStop(0.7, "rgba(70,58,110,0.92)"); gr.addColorStop(1, "rgba(110,98,150,0.85)");
+  g.fillStyle = gr; g.beginPath(); ell(g, 0, 0.05, 0.31, 0.3); g.fill();
+  g.strokeStyle = "rgba(255,250,225,0.95)"; g.lineWidth = 0.03; g.beginPath(); g.arc(0, 0.05, 0.315, 3.5, 5.6); g.stroke();
+  g.strokeStyle = "rgba(20,14,40,0.95)"; g.lineWidth = 0.026; g.beginPath(); g.arc(0, 0.05, 0.315, 0.2, 2.9); g.stroke();
+  g.strokeStyle = "rgba(15,10,30,0.95)"; g.lineCap = "round"; g.lineJoin = "round";
+  for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.15, r1 = 0.46 + 0.1 * (i % 3); g.lineWidth = 0.024 - (i % 3) * 0.004; g.beginPath(); g.moveTo(Math.cos(a) * 0.31, 0.05 + Math.sin(a) * 0.31);
+    g.lineTo(Math.cos(a + 0.14) * (r1 - 0.08), 0.05 + Math.sin(a + 0.14) * (r1 - 0.08)); g.lineTo(Math.cos(a - 0.06) * r1, 0.05 + Math.sin(a - 0.06) * r1); g.stroke();
+    if (i % 2) { g.lineWidth = 0.012; g.beginPath(); g.moveTo(Math.cos(a + 0.14) * (r1 - 0.08), 0.05 + Math.sin(a + 0.14) * (r1 - 0.08)); g.lineTo(Math.cos(a + 0.4) * (r1 - 0.02), 0.05 + Math.sin(a + 0.4) * (r1 - 0.02)); g.stroke(); } }
+  g.fillStyle = "rgba(30,22,55,0.95)"; g.beginPath(); g.moveTo(-0.02, -0.24); g.lineTo(0.07, -0.5); g.lineTo(0.0, -0.42); g.lineTo(0.11, -0.62); g.lineTo(0.13, -0.38); g.lineTo(0.065, -0.43); g.lineTo(0.07, -0.24); g.closePath(); g.fill();
 });
 const blanketTex = () => canvasTex("blanket", 2, 2, 120, (g) => {
   g.fillStyle = "#f08a2b"; g.fillRect(-1, -1, 2, 2); g.fillStyle = "#ffd166";
@@ -536,14 +539,23 @@ export const GiantArm: React.FC<{ p: V3; r?: V3; s?: number; wave?: number }> = 
     </group>
   </group>
 );
-export const GiantFoot: React.FC<{ p: V3; r?: V3; s?: number; shin?: boolean }> = ({ p, r, s = 1, shin = true }) => (
+// 3º passe: tênis de perfil que se lê em 1 s no celular — sola vermelha, entressola, cabedal com bico, faixa laranja (o raio do
+// herói), língua, cadarço em X e a barra da calça. Bico em +z.
+export const GiantFoot: React.FC<{ p: V3; r?: V3; s?: number; shin?: boolean; pant?: string }> = ({ p, r, s = 1, shin = true, pant = "#4a3e7a" }) => (
   <group position={p} rotation={r} scale={s}>
-    {shin ? <Toon geo={G2.cap} c="#33407a" p={[0, 0.65, -0.2]} r={[0.25, 0, 0]} s={[0.26, 0.55, 0.26]} /> : null}
-    <Toon geo={G2.cyl} c="#ffffff" p={[0, 0.38, -0.12]} r={[0.25, 0, 0]} s={[0.5, 0.16, 0.5]} />
-    <Toon geo={G2.sph} c="#ffffff" p={[0, 0.15, 0.15]} s={[0.42, 0.3, 0.8]} />
-    <Toon geo={G2.box} c="#e0473d" p={[0, 0.03, 0.15]} s={[0.4, 0.05, 0.78]} />
-    {[0, 1, 2].map((i) => <Toon key={i} geo={G2.box} c="#1a1530" p={[0, 0.36 - i * 0.03, 0.12 + i * 0.12]} r={[-0.35, 0, 0]} s={[0.22, 0.025, 0.04]} noOl />)}
-    <Toon geo={G2.sph} c="#e0473d" p={[0, 0.16, 0.5]} s={[0.3, 0.16, 0.22]} />
+    {shin ? <Toon geo={G2.cap} c={pant} p={[0, 0.65, -0.2]} r={[0.25, 0, 0]} s={[0.26, 0.55, 0.26]} /> : null}
+    <Toon geo={G2.box} c="#e0473d" p={[0, 0.035, 0.04]} s={[0.4, 0.07, 0.98]} ol={1.04} />
+    <Toon geo={G2.box} c="#f4f1ff" p={[0, 0.1, 0.04]} s={[0.41, 0.07, 0.99]} ol={1.04} />
+    <RB s={[0.37, 0.36, 0.4]} p={[0, 0.3, -0.25]} c="#ffffff" r={0.11} />
+    <RB s={[0.36, 0.18, 0.52]} p={[0, 0.2, 0.12]} c="#ffffff" r={0.08} />
+    <Toon geo={G2.sph} c="#dcd7ee" p={[0, 0.17, 0.36]} s={[0.36, 0.17, 0.28]} ol={1.05} />
+    {[-1, 1].map((x) => <Toon key={x} geo={G2.box} c="#ff9a3d" p={[x * 0.186, 0.22, -0.04]} r={[0.42, 0, 0]} s={[0.014, 0.075, 0.46]} ol={1.08} />)}
+    <group position={[0, 0.33, 0.02]} rotation={[0.42, 0, 0]}>
+      <Toon geo={G2.box} c="#e9e6f5" p={[0, 0, 0]} s={[0.2, 0.025, 0.42]} ol={1.06} />
+      {[0, 1, 2, 3].map((i) => [-1, 1].map((d) => <Toon key={`${i}${d}`} geo={G2.box} c="#1a1530" p={[0, 0.02, -0.15 + i * 0.1]} r={[0, d * 0.45, 0]} s={[0.24, 0.025, 0.022]} noOl />))}
+    </group>
+    <RB s={[0.2, 0.2, 0.07]} p={[0, 0.5, -0.17]} rot={[-0.35, 0, 0]} c="#ffffff" r={0.03} />
+    <Toon geo={G2.cyl} c={pant} p={[0, 0.56, -0.28]} s={[0.4, 0.18, 0.4]} ol={1.05} />
   </group>
 );
 /** pilha de livros (a foto da turma) e o livro mais chato da escola (cinza, grosso, sem título) */

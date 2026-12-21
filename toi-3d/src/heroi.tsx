@@ -364,6 +364,9 @@ const faceTex = (st: Style, e: Emo, yaw: number, q: number, decal = false) => ca
     const yb = Ly.eyeY + 0.09;
     if (st.id === "v3") { g.fillStyle = tone(g, 2.2, "#000"); g.fillRect(-0.7, -0.7, 1.4, yb + 0.7); g.strokeStyle = "#000"; g.lineWidth = 0.006; for (let i = 0; i < 30; i++) { const x = -0.5 + i * 0.035; g.beginPath(); g.moveTo(x, -0.5); g.lineTo(x - 0.05, yb); g.stroke(); } }
     else if (st.id === "v2") { g.fillStyle = "rgba(25,10,40,0.62)"; g.beginPath(); g.moveTo(-0.7, -0.7); g.lineTo(0.7, -0.7); for (let i = 0; i <= 14; i++) { const x = 0.7 - i * 0.1; g.lineTo(x, yb + (i % 2 ? 0.04 : -0.02)); } g.closePath(); g.fill(); }
+    else if (st.id === "v5") { // 3º passe: só uma faixa de anime na testa (riscos curtos), a cabeça continua branca e opaca
+      const y0 = Ly.eyeY - 0.24, y1 = Ly.eyeY - 0.11; g.strokeStyle = "rgba(60,36,140,0.8)"; g.lineWidth = 0.014; g.lineCap = "round";
+      for (let i = 0; i < 7; i++) { const x = -0.21 + i * 0.07 + yaw * 0.2; g.beginPath(); g.moveTo(x, y0 + (i % 2) * 0.02); g.lineTo(x, y1 - (i % 2) * 0.015); g.stroke(); } }
     else { const gr = g.createLinearGradient(0, -0.5, 0, yb); const c = st.id === "v4" ? "90,40,120" : "40,24,110"; gr.addColorStop(0, `rgba(${c},0.68)`); gr.addColorStop(1, `rgba(${c},0.42)`); g.fillStyle = gr; g.fillRect(-0.7, -0.7, 1.4, yb + 0.7); }
   }
   if (e.blush) { // vergonha: faixa de rubor atravessando o nariz + riscos
@@ -558,6 +561,9 @@ const Heroi2D: React.FC<HeroP> = ({ st, e, pos, k, ry, cam, yaw = 0, q = 600, fu
 const gradMap = (() => { const t = new THREE.DataTexture(new Uint8Array([70, 150, 255]), 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const toonC = new Map<string, THREE.MeshToonMaterial>(), olC = new Map<string, THREE.MeshBasicMaterial>();
 export const toon = (c: string) => { let m = toonC.get(c); if (!m) { m = new THREE.MeshToonMaterial({ color: c, gradientMap: gradMap }); toonC.set(c, m); } return m; };
+/** 3º passe: a cabeça tem luz própria (emissiva) — nunca fica cinza contra a luz nem na sombra do cenário */
+const headC = new Map<string, THREE.MeshToonMaterial>();
+const headMat = (c: string) => { let m = headC.get(c); if (!m) { m = new THREE.MeshToonMaterial({ color: c, gradientMap: gradMap, emissive: c, emissiveIntensity: 0.55 }); headC.set(c, m); } return m; };
 export const olMat = (c: string) => { let m = olC.get(c); if (!m) { m = new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide }); olC.set(c, m); } return m; };
 export const GEO = {
   head: new THREE.SphereGeometry(0.5, 48, 32),
@@ -621,7 +627,7 @@ const Heroi3D: React.FC<HeroP> = ({ st, e, pos, k, ry, cam, yaw = 0, q = 600, fu
       </group></group>
       <group position={[0, -0.48 - drop, 0]} rotation={[an.nod ?? 0, 0, tilt]} scale={[1 - 0.45 * j, 1 + j, 1 - 0.2 * j]}><group position={[0, 0.48, 0]}>
         <group rotation={[0, look, 0]}>
-          <mesh geometry={GEO.head} material={toon(st.skin)} />
+          <mesh geometry={GEO.head} material={headMat(st.skin)} />
           <mesh geometry={GEO.head} material={olMat(ink)} scale={1.04} />
           <mesh geometry={FACE_GEO} material={decal(faceTex(st, e, 0, q, true))} renderOrder={5} />
           <TM geo={GEO.hair} c={st.hair} ink={ink} ol={1.03} r={[-0.2, 0, 0]} />
