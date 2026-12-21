@@ -17,10 +17,12 @@ const SKIN = "#ffffff", SHADE = "#d4cdf0", IRIS0 = "#1c0e66", IRIS1 = "#33209a",
 export type Hair = "tuft" | "wild" | "afro" | "bob" | "bun" | "straight" | "beanie" | "curls" | "cap" | "pigtails";
 export type Look = { id: string; hair: Hair; hairC: string; hairD: string; top: string; topD: string; kind?: "hoodie" | "jacket" | "sweater";
   tie?: string; glasses?: boolean; legs?: string; band?: string; capC?: string; capD?: string };
-type EyeK = "normal" | "wide" | "small" | "stretched" | "shock";
+type EyeK = "normal" | "wide" | "small" | "stretched" | "shock" | "happy";
+/** poses de braço (2º passe: todo boneco tem braço, e o braço atua) */
+export type ArmP = "down" | "hips" | "point" | "pointUp" | "cheer" | "wave" | "chin" | "scratch" | "cross" | "hold" | "shrug" | "face" | "head" | "pointDown" | "chest" | "thumb";
 export type Pose = {
   look?: number; lookY?: number; lids?: number; browL?: number; browR?: number; browY?: number;
-  eyes?: EyeK; mouth?: "flat" | "sad" | "o" | "frown" | "smile" | "shout" | "grit" | "wobble"; sweat?: boolean; bags?: boolean;
+  eyes?: EyeK; mouth?: "flat" | "sad" | "o" | "frown" | "smile" | "shout" | "grit" | "wobble" | "grin" | "smirk" | "pout" | "talk"; sweat?: boolean; bags?: boolean;
   arms?: "down" | "desk" | "none"; hands?: "stretch" | "none"; tilt?: number; nose?: boolean;
   // animação (etapa B): por olho [esquerdo, direito]; mãos soltando (0 segura, 1 solta e desce); tremor; olho molhado; olhos saltando
   eyeK?: [EyeK | undefined, EyeK | undefined]; lidLR?: [number, number]; eyeS?: number; wet?: number;
@@ -31,6 +33,8 @@ export type Pose = {
   veins?: boolean;
   // ep. 1: ângulo livre de cada braço (rad, + abre para fora; ≈ 2,6 = para cima), passada das pernas (rad), sem o boné (Teo)
   armA?: [number, number]; stride?: number; noCap?: boolean; zzz?: number;
+  // 2º passe: cotovelo por braço (rad; − dobra para dentro), pose pronta por braço (vence armA/elbow), rubor, sem sombra no chão
+  elbow?: [number, number]; armP?: [ArmP | undefined, ArmP | undefined]; armT?: [[number, number] | undefined, [number, number] | undefined]; blush?: number; noShadow?: boolean;
 };
 const qz = (v: number, n: number) => Math.round(Math.min(1, Math.max(0, v)) * n) / n;
 
@@ -63,11 +67,15 @@ const headTex = (q: number) => canvasTex("head2", 1.12, 1.12, q, (g) => {
 });
 
 // ---------------- olhos ----------------
-const EYE: Record<string, [number, number]> = { normal: [0.082, 0.118], wide: [0.094, 0.138], small: [0.062, 0.088], stretched: [0.108, 0.12], shock: [0.078, 0.096] };
+const EYE: Record<string, [number, number]> = { happy: [0.082, 0.06], normal: [0.082, 0.118], wide: [0.094, 0.138], small: [0.062, 0.088], stretched: [0.108, 0.12], shock: [0.078, 0.096] };
 /** olho de anime: íris alta em degradê (violeta fundo → violeta claro embaixo), brilho grande + pequeno (luz de cima-esquerda),
  *  linha grossa da pálpebra de cima com ponta no canto de fora (`side` −1 olho da esquerda da tela, +1 da direita). */
 const eyeTex = (kind: string, side: number, q: number) => canvasTex(`eye2-${kind}-${side}`, 0.46, 0.5, q, (g) => {
   const [rx, ry] = EYE[kind] ?? EYE.normal;
+  if (kind === "happy") { // feliz: arco grosso para cima (^), sem íris
+    g.strokeStyle = NAVY; g.lineCap = "round"; g.lineWidth = OLI * 2.6; g.beginPath(); g.moveTo(-0.085, 0.03); g.quadraticCurveTo(0, -0.1, 0.085, 0.03); g.stroke();
+    return;
+  }
   if (kind === "shock") { // choque: olho branco pequeno, pupila virando um ponto
     shape(g, () => ell(g, 0, 0, rx, ry), "#ffffff", OLI * 1.7);
     g.fillStyle = IRIS0; g.beginPath(); ell(g, 0, ry * 0.08, rx * 0.2, rx * 0.2); g.fill();
@@ -182,6 +190,18 @@ const mouthTex = (kind: string, q: number) => canvasTex(`mouth2-${kind}`, 0.36, 
   } else if (kind === "wobble") { // linha tremida (cansado/nervoso)
     g.lineWidth = 0.02; g.beginPath(); g.moveTo(-0.075, 0.01);
     for (let i = 0; i < 4; i++) { const x = -0.075 + i * 0.0375; g.quadraticCurveTo(x + 0.019, 0.01 + (i % 2 ? 0.02 : -0.02), x + 0.0375, 0.01); } g.stroke();
+  } else if (kind === "grin") { // sorriso aberto (D), dentes de cima e língua
+    const m = () => { g.moveTo(-0.1, -0.03); g.quadraticCurveTo(0, -0.045, 0.1, -0.03); g.quadraticCurveTo(0.09, 0.09, 0, 0.095); g.quadraticCurveTo(-0.09, 0.09, -0.1, -0.03); g.closePath(); };
+    shape(g, m, "#2e1548", OLI * 1.6); g.save(); g.beginPath(); m(); g.clip();
+    g.fillStyle = "#ffffff"; g.fillRect(-0.1, -0.05, 0.2, 0.035); g.fillStyle = "#ef7f98"; g.beginPath(); ell(g, 0, 0.085, 0.055, 0.035); g.fill(); g.restore();
+  } else if (kind === "smirk") { // sorriso de lado (um canto sobe)
+    g.beginPath(); g.moveTo(-0.07, 0.01); g.quadraticCurveTo(0.01, 0.04, 0.08, -0.04); g.stroke();
+    g.lineWidth = OLI; g.beginPath(); g.moveTo(0.07, -0.055); g.quadraticCurveTo(0.09, -0.035, 0.085, -0.015); g.stroke();
+  } else if (kind === "pout") { // bico (birra)
+    shape(g, () => ell(g, 0, 0.0, 0.035, 0.026), "#e86a86", OLI * 1.4);
+    g.lineWidth = OLI; g.beginPath(); g.moveTo(-0.06, -0.035); g.quadraticCurveTo(-0.045, -0.05, -0.03, -0.03); g.moveTo(0.06, -0.035); g.quadraticCurveTo(0.045, -0.05, 0.03, -0.03); g.stroke();
+  } else if (kind === "talk") { // falando: boca entreaberta
+    shape(g, () => { g.moveTo(-0.06, -0.01); g.quadraticCurveTo(0, -0.025, 0.06, -0.01); g.quadraticCurveTo(0, 0.06, -0.06, -0.01); g.closePath(); }, "#3a2160", OLI * 1.5);
   } else if (kind === "sad") { g.beginPath(); g.moveTo(-0.09, 0.045); g.quadraticCurveTo(0, -0.055, 0.09, 0.045); g.stroke(); }
   else if (kind === "frown") { g.beginPath(); g.moveTo(-0.085, 0.03); g.quadraticCurveTo(-0.03, -0.03, 0.0, 0.0); g.quadraticCurveTo(0.04, 0.03, 0.085, -0.01); g.stroke(); }
   else if (kind === "smile") { g.beginPath(); g.moveTo(-0.085, -0.02); g.quadraticCurveTo(0, 0.075, 0.085, -0.02); g.stroke(); }
@@ -438,6 +458,36 @@ export const cuffTex = (lk: Look, q: number) => canvasTex(`cuff2-${lk.id}`, 0.42
   g.strokeStyle = "rgba(30,20,80,0.35)"; g.lineWidth = 0.008; for (let x = -0.14; x < 0.16; x += 0.035) { g.beginPath(); g.moveTo(x, -0.2); g.lineTo(x, -0.13); g.stroke(); }
 });
 
+// ---------------- braço com cotovelo (2º passe) ----------------
+const UA = 0.38, FA = 0.38; // braço e antebraço (raio da cabeça = 0,5)
+export const limbTex = (lk: Look, part: "u" | "f", q: number) => canvasTex(`limb-${lk.id}-${part}`, 0.26, 0.52, q, (g) => {
+  const len = part === "u" ? 0.44 : 0.42, body = () => rrect(g, -0.1, -len / 2, 0.2, len, 0.1);
+  shape(g, body, lk.kind === "jacket" ? tweed(g, lk.top, lk.topD) : lk.top, OL);
+  g.save(); g.beginPath(); body(); g.clip(); g.fillStyle = "rgba(40,30,90,0.14)"; g.fillRect(0.03, -0.3, 0.1, 0.6); g.restore();
+  if (part === "f") shape(g, () => rrect(g, -0.11, len / 2 - 0.09, 0.22, 0.09, 0.04), lk.topD, OLI * 1.3); // punho
+});
+/** alvo da mão (em relação ao ombro, lado canônico = direita da tela) → ângulos de ombro e cotovelo, cotovelo para fora */
+const ik = (tx: number, ty: number): [number, number] => {
+  const d = Math.min(UA + FA - 0.001, Math.max(0.12, Math.hypot(tx, ty))), phi = Math.atan2(tx, -ty);
+  const al = Math.acos(Math.min(1, Math.max(-1, (UA * UA + d * d - FA * FA) / (2 * UA * d))));
+  const be = Math.acos(Math.min(1, Math.max(-1, (UA * UA + FA * FA - d * d) / (2 * UA * FA))));
+  return [phi + al, -(Math.PI - be)];
+};
+const ARM_T: Partial<Record<ArmP, [number, number]>> = { // alvo da mão no corpo (x, y), ombro em (0,5; −0,62)
+  hips: [0.66, -1.05], chin: [0.1, -0.5], face: [0.12, -0.12], scratch: [0.4, 0.1], head: [0.3, 0.16], cross: [-0.2, -0.8],
+  hold: [0.18, -1.0], chest: [0.12, -0.82], thumb: [0.3, -0.8] };
+const ARM_A: Partial<Record<ArmP, [number, number]>> = { down: [0.14, 0.1], point: [1.45, 0.05], pointUp: [2.55, 0.1], cheer: [2.8, 0.15],
+  wave: [2.35, 0.5], shrug: [0.95, 1.5], pointDown: [0.75, 0.25] };
+export const armPose = (n: ArmP, _s: number): [number, number] => {
+  const t = ARM_T[n]; if (t) return ik(t[0] - 0.5, t[1] + 0.62);
+  return ARM_A[n] ?? [0.14, 0.1];
+};
+const SHADOW_MAT = new THREE.MeshBasicMaterial({ color: "#1a1530", transparent: true, opacity: 0.24, depthWrite: false });
+const blushTex = (q: number) => canvasTex("blush", 0.2, 0.12, q, (g) => {
+  g.fillStyle = "rgba(255,120,150,0.55)"; g.beginPath(); ell(g, 0, 0, 0.085, 0.04); g.fill();
+  g.strokeStyle = "rgba(220,70,110,0.8)"; g.lineWidth = 0.008; for (const x of [-0.04, 0, 0.04]) { g.beginPath(); g.moveTo(x + 0.012, -0.02); g.lineTo(x - 0.012, 0.02); g.stroke(); }
+});
+
 // ---------------- boneco ----------------
 type CharP = { look: Look; pose?: Pose; q?: number; pos: V3; k: number; cam: V3; facing?: 1 | -1; standing?: boolean; view?: "front" | "back" };
 const EYE_TH = 0.335; // ângulo do olho no globo (rad): olhos um pouco mais afastados que antes
@@ -459,10 +509,27 @@ export const Char: React.FC<CharP> = ({ look: lk0, pose = {}, q = 400, pos, k, c
   if (standing && pose.stride === undefined) add(body, "legs", { t: legsTex(lk, q), w: 0.9, h: 1.6, y: -2.0, z: L(1), o: 2 });
   if (standing && pose.stride !== undefined) for (const s of [-1, 1]) body.push( // passada: cada perna gira no quadril
     <Part key={`leg${s}`} t={legTex(lk, q)} w={0.45} h={1.6} x={s * 0.2} y={-1.3} z={L(1 + (s > 0 ? 0.2 : 0))} py={0.7} rot={s * pose.stride} o={2} />);
-  if (pose.arms === "down") for (const s of [-1, 1]) body.push(
-    <Part key={`arm${s}`} t={armTex(lk, q)} w={0.3} h={0.75} x={s * 0.5} y={-0.62} z={L(pose.armA && pose.armA[s < 0 ? 0 : 1] > 1.6 ? 1.5 : 1.5)} py={0.3} rot={s * (pose.armA ? pose.armA[s < 0 ? 0 : 1] : 0.12)} sx={s} o={2}>
-      <Part t={mittenTex(q)} w={0.38} h={0.38} y={-0.66} z={L(0.2)} o={3} />
-    </Part>);
+  if (pose.arms !== "none") for (const s of [-1, 1] as const) { // braços SEMPRE (2º passe): ombro → cotovelo → mão, na frente do tronco
+    const si = s < 0 ? 0 : 1, nm = pose.armP?.[si];
+    const tg = pose.armT?.[si];
+    const [a, e] = tg ? ik(tg[0] - 0.5, tg[1] + 0.62) : nm ? armPose(nm, s) : [pose.armA ? pose.armA[si] : 0.14, pose.elbow ? pose.elbow[si] : (pose.armA ? 0.12 : 0.1)];
+    const up = nm === "chin" || nm === "face" || nm === "scratch" || nm === "head";
+    const pt = nm === "point" || nm === "pointUp" || nm === "pointDown";
+    const z = up ? L(7.4 + si * 0.05) : L(2.4 + si * 0.05), o = up ? 11 : 3.5;
+    body.push(
+      <group key={`arm${s}`} position={[s * 0.5, -0.62, z]} scale={[s, 1, 1]}>
+        <group rotation={[0, 0, a]}>
+          <Part t={limbTex(lk, "u", q)} w={0.26} h={0.5} y={-UA / 2} o={o} />
+          <group position={[0, -UA, L(0.1)]} rotation={[0, 0, e]}>
+            <Part t={limbTex(lk, "f", q)} w={0.26} h={0.52} y={-FA / 2} o={o + 0.05} />
+            <Part t={mittenTex(q)} w={0.38} h={0.38} y={-FA - 0.09} z={L(0.15)} rot={Math.PI} o={o + 0.1} />
+            {pt ? <Part t={fingerTex(0.28, q)} w={0.36} h={0.17} y={-FA - 0.26} z={L(0.2)} rot={-Math.PI / 2} o={o + 0.15} /> : null}
+          </group>
+        </group>
+      </group>);
+  }
+  if (standing && !pose.noShadow) { const hgt = Math.max(0, pos[1] - 2.72 * k), sc = Math.max(0.3, 1 - hgt * 0.8); // sombra de contato no chão (y = 0)
+    top.push(<mesh key="shadow" position={[0, -pos[1] + 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.62 * sc, 0.3 * sc, 1]} material={SHADOW_MAT} renderOrder={0}><circleGeometry args={[1, 28]} /></mesh>); }
   add(body, "torso", { t: torsoTex(lk, view, q), w: 1.5, h: 1.2, y: -0.95, z: L(2), o: 3 });
   add(head, "head", { t: headTex(q), w: 1.12, h: 1.12, z: L(3), o: 4 });
   if ((pose.gloom ?? 0) > 0.05) add(head, "gloom", { t: moodTex("gloom", qz(pose.gloom!, 4), q), w: 1.12, h: 1.12, z: L(5.2), o: 7.5 });
@@ -473,10 +540,10 @@ export const Char: React.FC<CharP> = ({ look: lk0, pose = {}, q = 400, pos, k, c
       const si = s < 0 ? 0 : 1, kk = pose.eyeK?.[si] ?? ek, lids = pose.lidLR?.[si] ?? pose.lids ?? 0;
       const { x, c } = S(s * EYE_TH, ey); eyeX.push(x); eyeC.push(c);
       const [, rY] = EYE[kk] ?? EYE.normal;
-      if (pose.bags !== false && kk !== "shock") add(head, `bag${s}`, { t: bagTex(kk, qz(pose.heavy?.[si] ?? 0, 2), q), w: 0.46, h: 0.5, x, y: ey, z: L(4), sx: es * c, sy: es, o: 5 });
+      if (pose.bags !== false && kk !== "shock" && kk !== "happy") add(head, `bag${s}`, { t: bagTex(kk, qz(pose.heavy?.[si] ?? 0, 2), q), w: 0.46, h: 0.5, x, y: ey, z: L(4), sx: es * c, sy: es, o: 5 });
       add(head, `eye${s}`, { t: eyeTex(kk, s, q), w: 0.46, h: 0.5, x, y: ey, z: L(4.5), sx: es * c, sy: es, o: 6 });
       if ((pose.wet ?? 0) > 0.25 && kk !== "shock") add(head, `wet${s}`, { t: wetTex(kk, q), w: 0.46, h: 0.5, x, y: ey, z: L(4.7), sx: es * c, sy: es, o: 6 });
-      if (lids > 0.02 && kk !== "shock") add(head, `lid${s}`, { t: lidTex(kk, Math.round(lids * 20) / 20, skinAt(x, -ey), q), w: 0.46, h: 0.5, x, y: ey, z: L(5), sx: es * c, sy: es, o: 7 });
+      if (lids > 0.02 && kk !== "shock" && kk !== "happy") add(head, `lid${s}`, { t: lidTex(kk, Math.round(lids * 20) / 20, skinAt(x, -ey), q), w: 0.46, h: 0.5, x, y: ey, z: L(5), sx: es * c, sy: es, o: 7 });
       const br = s < 0 ? pose.browL ?? 0 : pose.browR ?? 0, by = ey + rY * es + 0.075 + (pose.browY ?? 0);
       const B = S(s * (EYE_TH + 0.01), by);
       add(head, `brow${s}`, { t: browTex(br < -15 ? -0.004 : -0.034, q), w: 0.34, h: 0.14, x: B.x, y: by, z: L(5.5), sx: s * B.c, rot: (-s * br * Math.PI) / 180, o: 8 });
@@ -485,6 +552,7 @@ export const Char: React.FC<CharP> = ({ look: lk0, pose = {}, q = 400, pos, k, c
       if ((pose.wet ?? 0) > 0.4) { const w = Math.min(1, ((pose.wet ?? 0) - 0.4) / 0.6); // lágrima crescendo no canto de fora
         add(head, `tear${s}`, { t: sweatTex(q), w: 0.13, h: 0.2, x: x + s * 0.09 * c, y: ey - 0.1 - w * 0.05, z: L(5.2), sx: 0.4 + w * 0.5, sy: 0.4 + w * 0.5, o: 8 }); }
     }
+    if ((pose.blush ?? 0) > 0.05) for (const s of [-1, 1]) { const b = S(s * (EYE_TH + 0.05), ey - 0.13); add(head, `blush${s}`, { t: blushTex(q), w: 0.2, h: 0.12, x: b.x, y: ey - 0.13, z: L(4.8), sx: b.c * pose.blush!, sy: pose.blush!, o: 6.5 }); }
     if (pose.nose) { const n = S(0, -0.07 + ly, 1.1); add(head, "nose", { t: noseTex(q), w: 0.1, h: 0.1, x: n.x, y: -0.07 + ly, z: L(5), sx: yaw < 0 ? -1 : 1, o: 7 }); }
     const m = S(0, -0.2 + ly);
     add(head, "mouth", { t: mouthTex(pose.mouth ?? "flat", q), w: 0.29, h: 0.2417, x: m.x, y: -0.2 + ly, z: L(5), sx: 0.65 + 0.35 * m.c, o: 7 });
@@ -520,8 +588,9 @@ export const Char: React.FC<CharP> = ({ look: lk0, pose = {}, q = 400, pos, k, c
       <group scale={k} rotation={[0, 0, pose.tilt ?? 0]}>
         {body}
         <group position={[0, -0.5, 0]} scale={[1 - 0.45 * j, 1 + j, 1]}><group position={[0, 0.5, 0]}>{head}</group></group>
-        {top}
+        {top.filter((n: any) => n?.key !== "shadow")}
       </group>
+      {top.filter((n: any) => n?.key === "shadow")}
     </group>
   );
 };

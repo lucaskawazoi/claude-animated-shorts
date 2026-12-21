@@ -422,7 +422,7 @@ export const Despertador: React.FC<{ p: V3; r?: V3; s?: number; ring?: number; k
 // (x = −1,8), cama na parede do fundo (z = −1,6), criado-mudo com o despertador. A casa vista de fora (a janela do quarto) e o
 // corredor (a porta) usam as mesmas coordenadas. `night` 0..1 escurece; `dent` mostra a marca da cabeça no teto.
 // =====================================================================================================================
-export const ROOM = { w: 3.6, d: 3.2, h: 2.4 };
+export const ROOM = { w: 2.6, d: 3.2, h: 2.4 }; // 2º passe: quarto mais estreito (o gigante entalado alcança janela e porta)
 export const NIGHTSTAND: V3 = [0.95, 0.5, -1.35];
 const wallpaperTex = () => canvasTex("wallp", 4, 3, 60, (g) => {
   g.fillStyle = "#bfe3d8"; g.fillRect(-2, -1.5, 4, 3);
@@ -458,7 +458,7 @@ const WallHole: React.FC<{ w: number; h: number; hole: [number, number, number, 
     <mesh material={m} position={[hx, (h + hy + hh / 2) / 2, 0]} receiveShadow><boxGeometry args={[hw, h - hy - hh / 2, t]} /></mesh>
   </group>
 );
-export const WIN: V3 = [ROOM.w / 2, 1.35, -0.2]; // centro da janela (na parede da direita)
+export const WIN: V3 = [ROOM.w / 2, 1.55, -0.2]; // 2º passe: mais alta (a cara do gigante aparece nela) // centro da janela (na parede da direita)
 export const DOOR: V3 = [-ROOM.w / 2, 1.0, 0.6]; // centro da porta (na parede da esquerda)
 export const Bedroom: React.FC<{ night?: number; dent?: number; exterior?: boolean; front?: boolean }> = ({ night = 0, dent = 0, exterior = false, front = false }) => {
   const wp = React.useMemo(() => new THREE.MeshStandardMaterial({ map: wallpaperTex(), roughness: 0.95 }), []);
