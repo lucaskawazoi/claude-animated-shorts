@@ -41,7 +41,7 @@ const hop = (t: number, w: number, a: number, ph = 0) => a * Math.abs(Math.sin(t
 
 // ---------------- tempos: um plano por oração (1ª palavra, s) ----------------
 export const SHOTS: [string, number][] = [
-  ["a0", 0], ["a1", 3.23], ["a2", 6.4], ["a3", 8.95], ["a4", 10.16], ["a5", 12.18], ["a6", 14.38], ["a7", 17.74], ["a8", 18.74], ["a9", 20.56],
+  ["a0", 0], ["a0b", 1.66], ["a1", 3.23], ["a2", 6.4], ["a3", 8.95], ["a4", 10.16], ["a5", 12.18], ["a6", 14.38], ["a7", 17.74], ["a8", 18.74], ["a9", 20.56],
   ["a10", 21.85], ["a11", 23.3], ["a12", 24.04], ["a13", 25.08], ["a14", 25.64], ["a14b", 26.21], ["a15", 27.06], ["a16", 29.89], ["a17", 31.35], ["a18", 33.12],
   ["b0", 36.52], ["b1", 39.57], ["b2", 41.15], ["b3", 42.66], ["b4", 43.83], ["b5", 45.51], ["b6", 48.32], ["b7", 51.07], ["b8", 52.88], ["b9", 55.04],
   ["b10", 56.47], ["b11", 58.46],
@@ -147,21 +147,28 @@ function shotAt(t: number, f: number): Sh {
   const D = (cam: V3, look: V3, fov: number, nodes: React.ReactNode, o: Partial<Sh> = {}): Sh => ({ set: "patio", cam, look, fov, range: 3, bokeh: 1.2, light: "day", nodes, ...o });
   switch (id) {
     // ======================= CENA 1 · o futebol do recreio =======================
-    case "a0": { // o pátio de cima; a câmera desce até o boné do Teo (motivo: chegar no herói escondido)
-      const teo: V3 = [-1.5, headY(TEO_K), 1.5], cam = mix([-6, 9, 13], [-1.5, 2.2, 3.4], eio(x * 1.05)), look = mix([0, 0.5, -2], add(teo, [0, 0.25, 0]), eio(x));
-      return D(cam, look, 40, (<><Patio /><Crowd t={t} cam={cam} cheer={0} />
+    case "a0": // o gancho: a 2 cm, o herói desce por um fio debaixo da aba e cai de pé, sorrindo (ação antes de explicar)
+      return hairShot(t, tt, f, { e: "alegria", arms: [[2.4, 0.4, "fist"], [2.6, 0.2, "fist"]], cam: add(mix([0.5, 1.6, 2.9], [0.35, 1.2, 2.5], eio(x)), drift(t, 0.01)), look: [0, 1.25 + 0.8 * (1 - eio(x * 1.2)), 0], hang: true, fall: 1.6 * (1 - eout(x * 1.25)), wind: 0.8 });
+    case "a1": { // «hoje, 2 cm»: o pátio de cima; a câmera desce até o boné do Teo (motivo: mostrar onde ele está)
+      const teo: V3 = [-1.5, headY(TEO_K), 1.5], cam = mix([-5, 7, 11], [-1.5, 2.15, 3.2], eout(x * 1.1)), look = mix([0, 0.5, -2], add(teo, [0, 0.25, 0]), eio(x));
+      return D(cam, look, 40, (<><Patio /><Crowd t={t} cam={cam} cheer={0.35} />
         <C look={TEO} standing pose={{ arms: "down", look: 0.3 * Math.sin(t * 0.9), lids: blinkP(t), mouth: "flat", lookY: -0.2 }} pos={teo} k={TEO_K} cam={cam} q={900} />
         {[[2.5, 0.5, 0], [4, -1.2, 3], [1, -2.5, 5]].map(([xx, z, n], k) => <C key={k} look={STUDENTS[n]} standing pose={{ ...run(t, 10, k), mouth: "smile", look: 0.5 }} pos={[xx + Math.sin(t * 0.8 + k) * 1.2, headY(KID_K) + hop(t, 10, 0.05, k), z]} k={KID_K} cam={cam} q={400} />)}
         <Ball p={[2.5 + Math.sin(t * 0.8) * 1.2 + 0.3, 0.11, 0.7]} spin={t * 6} /></>), { focus: dist(cam, teo), range: 4 + 6 * (1 - x) });
     }
-    case "a1": // a 2 cm: o herói no meio dos fios, sagaz, debaixo da aba
+    case "a0b": { // «tamanho toda manhã»: o mostrador do despertador, o ponteiro varre do bonequinho pequeno ao grande (planta a regra)
+      const c: V3 = [0, 1.0, 0], hand = sizeAngle(0) + (sizeAngle(6) - sizeAngle(0)) * eio((tt - 0.05) / 1.2);
+      const cam = add(mix([0.05, 1.12, 0.36], [0.0, 1.105, 0.25], eout(x)), drift(t, 0.001));
+      return { set: "room", light: "dawn", cam, look: add(c, [0, 0.105, 0]), fov: 32, range: 0.1, bokeh: 2.4, focus: dist(cam, add(c, [0, 0.105, 0])), nodes: (<><Bedroom /><Despertador p={c} s={1.4} t={t} glow={0.8} hand={hand} /></>) };
+    }
+    case "a1x": // (antigo a1, guardado: o herói sagaz no meio dos fios)
       return hairShot(t, tt, f, { e: "sagaz", arms: [REST, [0.05, -3.0, "fist", true]], cam: add(mix([0.35, 1.0, 2.5], [0.3, 0.98, 2.2], eio(x)), drift(t, 0.01)), look: [0, 0.98, 0], fx: true, hang: false, pull: [0, 0] });
     case "a2": { // o Teo de frente, de verdade: o herói de 2 cm espia por baixo da aba e acena (escala real)
       const teo: V3 = [0, headY(TEO_K), 0], cam = add(mix([0.03, headY(TEO_K) + 0.02, 0.62], [0.03, headY(TEO_K) + 0.02, 0.48], eio(x)), drift(t, 0.002));
       const hp: V3 = [0.05, headY(TEO_K) + 0.012, 0.06], H = hero("alegria", tt - 0.6, t, f, { arms: [[2.6, 0.2, "fist"], [2.5, 0.4, "open"]] }); // pendurado na aba, por cima dos olhos
       return D(cam, add(teo, [0, 0.08, 0]), 32, (<><Patio /><Crowd t={t} cam={cam} cheer={0} />
         <C look={TEO} standing pose={{ arms: "down", look: -0.05, lids: blinkP(t), mouth: "flat", lookY: 0.4 }} pos={teo} k={TEO_K} cam={cam} q={1600} />
-        <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.013} q={700} full /></>), { focus: dist(cam, hp), range: 0.12, bokeh: 2.2 });
+        <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.017} q={700} full /></>), { focus: dist(cam, hp), range: 0.12, bokeh: 2.2 });
     }
     case "a3": { // dois capitães escolhem; todo mundo vai para um lado, o Teo fica encostado no muro
       const cam: V3 = add([-1, 2.4, 6.5], drift(t, 0.03)), cap: V3[] = [[-2.5, headY(KID_K), -2], [2.5, headY(KID_K), -2]];
@@ -210,10 +217,10 @@ function shotAt(t: number, f: number): Sh {
     case "a13": case "a14": case "a14b": { // gol (e mais dois): a bola estufa a rede; a câmera treme no impacto
       const n = id === "a13" ? 0 : id === "a14" ? 1 : 2, bz = [0.4, -0.9, 1.0][n], by = [0.6, 1.1, 0.35][n];
       const bt = cl(tt / 0.22), bulge = sm(0.15, 0.3, tt) * (1 + 0.3 * ring(tt - 0.3, 20, 6)) * (1 - sm(0.45, 1.0, tt) * 0.5);
-      const cam: V3 = add([[6.2, 1.2, 2.6], [6.6, 0.6, -2.4], [7.4, 2.2, 3.2]][n] as V3, [0.02 * ring(tt - 0.22, 40, 7), 0.015 * ring(tt - 0.22, 33, 7), 0]);
-      return D(cam, [GOAL_X, 0.8, bz * 0.5], [36, 42, 38][n], (<><Patio /><Goal bulge={bulge} bz={bz} by={by} shake={ring(tt - 0.22, 30, 6)} />
-        <Ball p={[GOAL_X - 3 + 3.6 * bt, by * bt + 0.11 * (1 - bt), bz * bt]} spin={t * 14} />
-        <C look={STUDENTS[5]} standing pose={{ arms: "down", armA: [1.6, 1.6], eyes: "shock", mouth: "shout", tilt: [0.9, -0.9, 0.5][n] * sm(0, 0.3, tt) }} pos={[GOAL_X - 0.5, headY(KID_K) - 0.6 * sm(0.1, 0.4, tt), -bz * 0.6]} k={KID_K} cam={cam} q={500} /></>),
+      const cam: V3 = add([[6.2, 1.15, 2.5], [6.3, 1.2, 2.4], [6.2, 1.1, 2.6]][n] as V3, [0.02 * ring(tt - 0.22, 40, 7), 0.015 * ring(tt - 0.22, 33, 7), 0]);
+      return D(cam, [GOAL_X, 0.8, bz * 0.3], [36, 37, 36][n], (<><Patio /><Goal bulge={bulge} bz={bz} by={by} shake={ring(tt - 0.22, 30, 6)} />
+        <Ball p={[GOAL_X - 3 + 3.6 * bt, by * bt + 0.11 * (1 - bt), bz * bt]} spin={t * 14} s={1.7} />
+        <C look={STUDENTS[5]} standing pose={{ arms: "down", armA: [1.6, 1.6], eyes: "shock", mouth: "shout", tilt: [0.9, -0.9, 0.5][n] * sm(0, 0.3, tt) }} pos={[GOAL_X - 0.95, headY(KID_K) - 0.6 * sm(0.1, 0.4, tt), -bz * 0.6]} k={KID_K} cam={cam} q={500} /></>),
         { focus: dist(cam, [GOAL_X, 0.8, bz]), range: 2, bokeh: 1.8 });
     }
     case "a15": { // o Teo corre para a torcida de braços abertos (câmera vai junto: motivo, a corrida)
@@ -271,12 +278,12 @@ function shotAt(t: number, f: number): Sh {
         { focus: dist(cam, teo), range: 1.5, bokeh: 1.6 });
     }
     case "b5": { // a foto da turma: duas fileiras; atrás do Teo, o herói sobe numa pilha de livros
-      const cam: V3 = mix([3.6, 1.55, -4.6], [3.3, 1.5, -4.8], eio(x)), climb = sm(0.1, 0.8, x); // de lado: o herói subindo atrás do Teo
+      const cam: V3 = mix([-1.0, 2.6, -4.2], [-0.9, 2.55, -4.5], eio(x)), climb = sm(0.1, 0.8, x); // do alto: o herói subindo atrás do Teo
       const kids: React.ReactNode[] = [];
       for (let k = 0; k < 7; k++) { if (k === 3) continue; kids.push(<C key={k} look={STUDENTS[k]} standing pose={{ arms: "down", mouth: "smile", lids: blinkP(t, k), look: 0.1 * Math.sin(k) }} pos={[-1.5 + k * 0.6, headY(KID_K) + (k % 2) * 0.05, -6.6]} k={KID_K} cam={cam} q={420} />); }
-      const hp: V3 = [0.32, 0.99 + 0.62 * climb, -7.55], H = hero("determinado", tt, t, f, { arms: [[1.6, 0.6, "fist"], [0.4, -0.5, "open"]], look: 0.2 });
-      return D(cam, [0.3, 1.4, -7.3], 40, (<><Patio />{kids}<Books p={[0.32, 0, -7.55]} n={6} />
-        <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.56} ry={0.9} q={900} full />
+      const hp: V3 = [-0.02, 0.99 + 0.62 * climb, -7.55], H = hero("determinado", tt, t, f, { arms: [[1.6, 0.6, "fist"], [0.4, -0.5, "open"]], look: 0.2 });
+      return D(cam, [0.0, 1.25, -7.4], 40, (<><Patio />{kids}<Books p={[-0.02, 0, -7.55]} n={6} />
+        <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.56} ry={-0.26} q={900} full />
         <C look={TEO} standing pose={{ arms: "down", mouth: "smile", look: -0.1, lids: blinkP(t, 5) }} pos={[0.3, headY(TEO_K), -6.95]} k={TEO_K} cam={cam} q={700} /></>), { focus: dist(cam, [0.3, 1.5, -7]), range: 2.5 });
     }
     case "b6": { // a foto: só aparece o topete atrás do boné do Teo (moldura branca de foto e flash)
@@ -290,11 +297,14 @@ function shotAt(t: number, f: number): Sh {
         { focus: dist(cam, [0.3, 1.5, -7]), range: 3, bokeh: 0.6, overlay: { photo: true, flash } } as any);
     }
     case "b7": { // agora: o Teo, comemorando, bate o boné na trave — o gol inteiro treme; pico 1 (impacto)
-      const hitT = 0.35, hit = tt > hitT, teo: V3 = [GOAL_X - 0.2 + (hit ? -0.25 * sm(hitT, hitT + 0.3, tt) : -1.6 * (1 - tt / hitT)), headY(TEO_K) + (hit ? -0.06 : hop(t, 11, 0.05)), 0.25];
-      const cam: V3 = add([GOAL_X - 2.2, 1.45, 2.4], [0.025 * ring(tt - hitT, 40, 7), 0.02 * ring(tt - hitT, 33, 7), 0]);
-      return D(cam, [GOAL_X - 0.3, 1.45, 0.2], 38, (<><Patio /><Goal shake={ring(tt - hitT, 30, 5)} />
-        <C look={TEO} standing pose={{ ...(hit ? { arms: "down", armA: [0.6, 0.6] } : run(t, 11)), eyes: hit ? "shock" : "wide", mouth: hit ? "shout" : "smile", lines: hit ? 1 : 0, linesSeed: f % 2, tilt: hit ? 0.2 : 0, look: 0.3 }} pos={teo} k={TEO_K} cam={cam} q={1000} /></>),
-        { focus: dist(cam, teo), range: 1.4, bokeh: 1.6, imp: hit ? { k: "susto", at: teo } : undefined, ca: hit ? 0.012 * Math.exp(-(tt - hitT) * 6) : 0 });
+      const hitT = 0.5, hit = tt > hitT, back = hit ? 0.45 * eout((tt - hitT) / 0.35) : 0;
+      const teo: V3 = [GOAL_X + 0.06 - back - (hit ? 0 : 2.4 * (1 - tt / hitT)), headY(TEO_K) + (hit ? -0.08 * Math.exp(-(tt - hitT) * 4) : hop(t, 11, 0.05)), 0.3];
+      const cam: V3 = add([GOAL_X - 1.6, 1.4, 2.9], [0.03 * ring(tt - hitT, 40, 7), 0.025 * ring(tt - hitT, 33, 7), 0]);
+      const wob = hit ? 0.25 * Math.sin((tt - hitT) * 9) * Math.exp(-(tt - hitT) * 1.2) : 0;
+      return D(cam, [GOAL_X - 0.5, 1.4, 0.3], 40, (<><Patio /><Goal shake={ring(tt - hitT, 30, 4)} /><Crowd t={t} cam={cam} cheer={hit ? 0 : 1} x0={2} n={6} />
+        <C look={TEO} standing pose={{ ...(hit ? { arms: "down", armA: [0.9 + wob, 0.9 - wob] } : { stride: 0.55 * Math.sin(t * 11), armA: [2.0, 2.0] }), eyes: hit ? "shock" : "wide", mouth: hit ? "shout" : "smile", lines: hit ? 1 - sm(0.3, 1.0, tt - hitT) : 0, linesSeed: f % 2, tilt: hit ? wob : 0.05 * Math.sin(t * 11), look: 0.3 }} pos={teo} k={TEO_K} cam={cam} q={1000} />
+        {hit ? [0, 1, 2].map((k) => <group key={k} position={add(teo, [Math.cos(t * 6 + k * 2.1) * 0.3, 0.45, Math.sin(t * 6 + k * 2.1) * 0.18])} scale={0.17} rotation={[0, 0, t * 4]}><Part t={sparkTex(ST, 400)} w={0.4} h={0.4} o={13} /></group>) : null}</>),
+        { focus: dist(cam, teo), range: 1.4, bokeh: 1.6, imp: hit && tt - hitT < 0.6 ? { k: "susto", at: add(teo, [0.6, 0, -0.3]) } : undefined, ca: hit ? 0.012 * Math.exp(-(tt - hitT) * 6) : 0 });
     }
     case "b8": { // o professor Gil no banco, de olho no relógio de bolso; nem levanta os olhos
       const gil: V3 = [6.3, headY(GIL_K) - 0.05, -7.0], cam: V3 = add([5.4, 1.55, -4.4], drift(t, 0.006));
@@ -312,7 +322,7 @@ function shotAt(t: number, f: number): Sh {
       return hairShot(t, tt, f, { e: "susto", arms: [[1.1, 1.9, "open"], [1.1, 1.9, "open"]], cam: add([0.2, 1.6, 3.2], drift(t, 0.01)), look: [0, 1.3 + 1.6 * (1 - eio(x * 1.4)), 0], fall: 2.4 * (1 - eio(x * 1.4)), hang: true, noRein: true, wind: 1.4 });
     case "b11": { // quica no cabelo como numa cama elástica: alegria; pico 2 (impacto)
       const ph = (tt * 1.6) % 1, b = 4 * ph * (1 - ph) * 1.5;
-      return hairShot(t, tt, f, { e: "alegria", arms: [[2.3, 0.5, "open"], [2.3, 0.5, "open"]], cam: add([0.3, 1.5, 3.4], drift(t, 0.01)), look: [0, 1.4 + b * 0.5, 0], bounce: b, hang: true, noRein: true, wind: 0.9, imp: "brilho" });
+      return hairShot(t, tt, f, { e: "alegria", arms: [[2.3, 0.5, "open"], [2.3, 0.5, "open"]], cam: add([0.3, 1.5, 3.4], drift(t, 0.01)), look: [0, 1.4 + b * 0.5, 0], bounce: b * 0.8, hang: true, noRein: true, wind: 0.9, imp: "brilho", fov: 46 });
     }
 
     // ======================= CENA 3 · a barraca da dona Nora =======================
@@ -387,7 +397,7 @@ function shotAt(t: number, f: number): Sh {
 
     // ======================= CENA 4 · o quarto =======================
     case "d0": { // segunda, 6h30: o sol nascendo na janela, o herói dormindo; a câmera desce devagar
-      const cam = add(mix([0.6, 1.95, 1.4], [0.5, 1.4, 1.1], eio(x)), drift(t, 0.004)), hp: V3 = [-0.55, 0.78, -1.35], H = hero("cansaco", 3, t, f, { e: SLEEP, arms: [REST, REST], tilt: 1.35, lid: 1 });
+      const cam = add(mix([0.5, 1.6, 0.6], [0.35, 1.2, 0.35], eio(x)), drift(t, 0.004)), hp: V3 = [-0.55, 0.78, -1.35], H = hero("cansaco", 3, t, f, { e: SLEEP, arms: [REST, REST], tilt: 1.35, lid: 1 });
       return { set: "room", light: "dawn", cam, look: [-0.2, 0.7, -1.1], fov: 42, range: 1.4, bokeh: 1.6, focus: dist(cam, hp), nodes: (<><Bedroom />
         <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.56} ry={0.2} q={1000} /><ZZZ p={add(hp, [0.25, 0.45, 0])} t={t} />
         <Despertador p={[NIGHTSTAND[0] - 0.05, 0.5, NIGHTSTAND[2] + 0.08]} s={1.3} t={t} glow={0.5} hand={sizeAngle(0)} r={[0, -0.5, 0]} /></>) };
@@ -407,7 +417,7 @@ function shotAt(t: number, f: number): Sh {
     case "d3": case "d4": { // a chave de trás gira (a mão do herói); «a chave do tamanho» brilha
       const D4 = id === "d4", c: V3 = [0, 1.0, 0];
       const cam = add(D4 ? mix([0.12, 1.12, -0.26], [0.08, 1.11, -0.2], eio(x)) : [-0.16, 1.1, -0.3], drift(t, 0.001));
-      return { set: "room", light: "dawn", cam, look: add(c, [0, 0.1, -0.03]), fov: 32, range: 0.12, bokeh: 3, focus: dist(cam, add(c, [0, 0.1, -0.03])), nodes: (<><Bedroom />
+      return { set: "room", light: "dawn", cam, look: add(c, [0, 0.1, -0.03]), fov: 32, range: 0.12, bokeh: 3, focus: dist(cam, add(c, [0, 0.1, -0.03])), nodes: (<><Bedroom front />
         <Despertador p={c} s={1.4} t={t} keyA={D4 ? 2.4 + tt * 0.4 : tt * 3.2} glow={0.5} hand={sizeAngle(0)} />
         {D4 ? <><Glow p={add(c, [0, 0.105, -0.065])} s={0.22 + 0.04 * Math.sin(t * 7)} c="#5dff8a" o={0.55} rot={[0, Math.PI, 0]} />
           {[0, 1, 2].map((k) => <group key={k} position={add(c, [Math.cos(t * 2 + k * 2.1) * 0.08, 0.11 + Math.sin(t * 3 + k) * 0.05, -0.07])} scale={0.09 * (0.6 + 0.4 * Math.sin(t * 6 + k))} rotation={[0, Math.PI, t * 2]}><Part t={sparkTex(ST, 300)} w={0.4} h={0.4} o={13} /></group>)}</>
@@ -425,7 +435,7 @@ function shotAt(t: number, f: number): Sh {
         <Despertador p={add(hp, [0.33, -0.18, 0.18])} s={1.2} t={t} glow={0.6} hand={sizeAngle(5) - 0.3 * Math.sin(tt * 3)} r={[0, 0.3, 0]} /></>) };
     }
     case "d8": { // Clique: o botão afunda
-      const c: V3 = [0, 1.0, 0], cam = add([0.02, 1.27, 0.14], [0, 0.004 * ring(tt - 0.15, 40, 8), 0]), at = add(c, [0, 0.18, -0.01]);
+      const c: V3 = [0, 1.0, 0], cam = add([0.0, 1.33, 0.28], [0, 0.004 * ring(tt - 0.15, 40, 8), 0]), at = add(c, [0, 0.17, -0.01]);
       return { set: "room", light: "dawn", cam, look: at, fov: 34, range: 0.08, bokeh: 3, focus: dist(cam, at), nodes: (<><Bedroom />
         <Despertador p={c} s={1.4} t={t} btn={sm(0.1, 0.18, tt)} glow={0.6 + 0.4 * sm(0.12, 0.3, tt)} hand={sizeAngle(4)} />
         <HandBall p={add(c, [0, 0.215 - 0.008 * sm(0.1, 0.18, tt) + 0.04 * sm(0.5, 0.9, tt), -0.01])} /></>) };
@@ -437,21 +447,21 @@ function shotAt(t: number, f: number): Sh {
         <Despertador p={add(hp, [0.3, -0.12, 0.2])} s={1.2} t={t} btn={1} glow={1} hand={sizeAngle(4)} r={[0, 0.4, 0]} /></>) };
     }
     case "d10": { // a cabeça bate no teto: ele cresce num tranco (de baixo); pico 1 (impacto)
-      const g = sm(0.05, 0.3, tt), k = 0.56 + (1.22 - 0.56) * g, hp: V3 = [-0.2, 1.15 + (1.72 - 1.15) * g - 0.04 * Math.max(0, ring(tt - 0.3, 25, 6)), -0.6];
-      const hit = tt > 0.3, cam = add([0.55, 0.55, 1.25], [0.02 * ring(tt - 0.3, 40, 7), 0.02 * ring(tt - 0.3, 33, 7), 0]);
-      const H = hero("susto", tt - 0.3, t, f, { arms: [[1.0, 1.9, "open"], [1.0, 1.9, "open"]], jolt: -0.2 });
-      return { set: "room", light: "room", cam, look: [-0.15, 1.8, -0.6], fov: 50, range: 1.5, bokeh: 1.0, focus: dist(cam, hp), roll: -0.04, imp: hit ? { k: "susto", at: hp } : undefined, ca: hit ? 0.012 * Math.exp(-(tt - 0.3) * 6) : 0,
-        nodes: (<><Bedroom dent={hit ? 0.9 : 0} /><Heroi st={ST} e={H.e} an={{ ...H.an, jolt: hit ? -0.18 * Math.exp(-(tt - 0.3) * 5) : 0 }} pos={hp} k={k} ry={0.35} q={1300} full />
-          {hit ? <Dust p={[0.2, 2.35, -0.55]} t={tt - 0.3} /> : null}</>) };
+      const HT = 0.75, g = sm(0.05, HT, tt) * (1 + 0.06 * Math.max(0, ring(tt - HT, 22, 5))), k = 0.56 + (1.22 - 0.56) * Math.min(1, g), hp: V3 = [-0.2, 1.15 + (1.72 - 1.15) * Math.min(1, g), -0.6];
+      const hit = tt > HT, cam = add(mix([0.45, 1.05, 2.9], [0.4, 1.15, 2.6], eio(x)), [0.03 * ring(tt - HT, 40, 7), 0.03 * ring(tt - HT, 33, 7), 0]);
+      const H = hero(hit ? "susto" : "nervoso", hit ? tt - HT : tt, t, f, { arms: hit ? [[1.0, 1.9, "open"], [1.0, 1.9, "open"]] : [[0.3, -1.6, "fist"], [0.4, -1.2, "fist"]], jolt: -0.2 });
+      return { set: "room", light: "room", cam, look: [-0.15, 1.35, -0.6], fov: 50, range: 1.6, bokeh: 1.0, focus: dist(cam, hp), roll: hit ? 0.02 * ring(tt - HT, 20, 5) : 0, imp: hit && tt - HT < 0.7 ? { k: "susto", at: hp } : undefined, ca: hit ? 0.012 * Math.exp(-(tt - HT) * 6) : 0,
+        nodes: (<><Bedroom dent={hit ? 0.9 : 0} /><Heroi st={ST} e={H.e} an={{ ...H.an, jolt: hit ? -0.18 * Math.exp(-(tt - HT) * 5) : 0 }} pos={hp} k={k} ry={0.35} q={1300} full />
+          {hit ? <Dust p={[0.2, 2.35, -0.55]} t={tt - HT} /> : null}</>) };
     }
     case "d11": { // um braço sai pela janela (a casa vista de fora)
       const cam = add([5.2, 1.6, 2.6], drift(t, 0.01)), out = eout(tt / 0.3);
       return { set: "ext", light: "day", cam, look: [ROOM.w / 2, 1.4, -0.2], fov: 40, range: 2.5, bokeh: 1.2, focus: dist(cam, [ROOM.w / 2, 1.4, -0.2]), nodes: (<><Bedroom exterior />
         <GiantArm p={[ROOM.w / 2 - 0.3 + 0.9 * out, WIN[1] - 0.1, WIN[2]]} r={[0, 0, -Math.PI / 2 + 0.4 * Math.sin(t * 5) * out]} s={0.7} wave={0.4 * Math.sin(t * 9)} />
-        <C look={STUDENTS[2]} standing pose={{ arms: "down", eyes: out > 0.5 ? "shock" : undefined, mouth: out > 0.5 ? "shout" : "flat", look: -0.6, lines: out > 0.5 ? 0.7 : 0, linesSeed: f % 2 }} pos={[3.0, headY(KID_K), 2.4]} k={KID_K} cam={cam} q={500} /></>) };
+        <C look={STUDENTS[2]} standing pose={{ arms: "down", eyes: out > 0.5 ? "shock" : undefined, mouth: out > 0.5 ? "shout" : "flat", look: -0.6, lines: out > 0.5 ? 0.7 : 0, linesSeed: f % 2 }} pos={[3.6, headY(KID_K), 1.7]} k={KID_K} cam={cam} q={500} /></>) };
     }
     case "d12": { // e um pé vai parar no corredor
-      const cam = add([-ROOM.w / 2 - 1.5, 0.5, 2.0], drift(t, 0.006)), out = eout(tt / 0.3);
+      const cam = add([-ROOM.w / 2 - 2.1, 0.62, 1.7], drift(t, 0.006)), out = eout(tt / 0.3);
       return { set: "room", light: "room", cam, look: [-ROOM.w / 2 - 0.6, 0.4, DOOR[2]], fov: 42, range: 1.5, bokeh: 1.4, focus: dist(cam, [-ROOM.w / 2 - 0.5, 0.3, DOOR[2]]), nodes: (<><Bedroom />
         <GiantFoot p={[-ROOM.w / 2 + 0.3 - 1.1 * out, 0, DOOR[2]]} r={[0, -Math.PI / 2, 0]} s={1.05} />
         <Toon2 /></>) };
@@ -465,7 +475,7 @@ function shotAt(t: number, f: number): Sh {
         <GiantFoot p={[-ROOM.w / 2 - 0.8, 0, DOOR[2]]} r={[0, -Math.PI / 2, 0]} s={1.05} /></>) };
     }
     case "d14": { // e você acabou de acordar: de perto, olhos arregalados (nervoso; pico 2, impacto de tremor)
-      const hp: V3 = [-0.2, 1.72, -0.6], cam = add(mix([0.25, 1.75, 0.85], [0.22, 1.75, 0.7], eio(x)), drift(t, 0.003)), H = hero("nervoso", tt, t, f, { fx: true, e: { pupil: 0.35 } });
+      const hp: V3 = [-0.2, 1.72, -0.6], cam = add(mix([0.32, 1.66, 1.15], [0.3, 1.66, 1.0], eio(x)), drift(t, 0.003)), H = hero("nervoso", tt, t, f, { fx: true, e: { pupil: 0.35 } });
       return { set: "room", light: "room", cam, look: add(hp, [0, 0.02, 0]), fov: 38, range: 0.5, bokeh: 1.2, focus: dist(cam, hp), imp: { k: "tremor", at: hp }, nodes: (<><Bedroom dent={0.9} />
         <Heroi st={ST} e={H.e} an={{ ...H.an, jolt: -0.12, tilt: 0.22 + (H.an.tilt ?? 0) }} pos={hp} k={1.22} ry={0.35} q={1500} /></>) };
     }
@@ -535,9 +545,10 @@ const RingLines: React.FC<{ p: V3; t: number }> = ({ p, t }) => (<>{Array.from({
   return <mesh key={k} position={[p[0] + Math.sin(a) * r, p[1] + Math.cos(a) * r * 0.8, p[2]]} rotation={[0, 0, -a]} material={new THREE.MeshBasicMaterial({ color: "#1a1530" })}><boxGeometry args={[0.006, 0.035 + 0.01 * ((k + Math.floor(t * 20)) % 2), 0.002]} /></mesh>; })}</>);
 /** a ponta do dedo do herói (luva branca) para os insertos do despertador */
 const HandBall: React.FC<{ p: V3 }> = ({ p }) => (<group position={p}>
+  {/* só a luva: a manga tapava o botão no close (crítica interna, 20/12) */}
   <mesh material={new THREE.MeshToonMaterial({ color: "#fbf8ff" })} scale={[0.03, 0.026, 0.03]}><sphereGeometry args={[1, 16, 12]} /></mesh>
   <mesh material={new THREE.MeshBasicMaterial({ color: "#1a1530", side: THREE.BackSide })} scale={[0.032, 0.028, 0.032]}><sphereGeometry args={[1, 16, 12]} /></mesh>
-  <mesh material={new THREE.MeshToonMaterial({ color: "#17a38f" })} position={[0.02, 0.0, 0.05]} rotation={[1.2, 0, 0.3]} scale={[0.03, 0.06, 0.03]}><cylinderGeometry args={[1, 1, 1, 12]} /></mesh></group>);
+</group>);
 /** poeira de reboco / do livro */
 const Dust: React.FC<{ p: V3; t: number; gray?: boolean }> = ({ p, t, gray }) => (<>{Array.from({ length: 14 }, (_, k) => { const a = k * 2.4, u = cl(t / 1.2);
   return <mesh key={k} position={[p[0] + Math.cos(a) * 0.4 * u, p[1] - (gray ? -0.25 : 0.5) * u * (0.5 + (k % 3) * 0.25), p[2] + Math.sin(a) * 0.3 * u]} scale={(0.02 + (k % 3) * 0.01) * (1 - u * 0.5)}
@@ -571,7 +582,7 @@ const Lights: React.FC<{ k: Sh["light"] }> = ({ k }) => {
     <directionalLight position={[0.5, 1.6, 6]} color="#ffffff" intensity={1.1} /></>);
   if (k === "under") return (<><hemisphereLight args={["#9fb0d8", "#5a4a3a", 0.55]} /><directionalLight position={[0, 3, 4]} color="#ffffff" intensity={0.35} />
     <pointLight position={[0.05, 1.2, 0.4]} color="#5dff8a" intensity={0.15} distance={0.8} /></>);
-  if (k === "night") return (<><hemisphereLight args={["#5a66c0", "#2a2a55", 1.25]} /><ambientLight intensity={0.25} color="#8090ff" />
+  if (k === "night") return (<><hemisphereLight args={["#6a76d0", "#34346a", 1.8]} /><ambientLight intensity={0.35} color="#8f9cff" />
     <directionalLight position={[6, 4, 1]} color="#a8b8ff" intensity={0.9} castShadow shadow-mapSize={[1024, 1024]} />
     <pointLight position={[NIGHTSTAND[0], 0.75, NIGHTSTAND[2] + 0.2]} color="#5dff8a" intensity={0.8} distance={2.2} />
     <directionalLight position={[0.5, 1.5, 3]} color="#c8d0ff" intensity={0.5} /></>);

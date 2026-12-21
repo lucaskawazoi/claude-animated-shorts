@@ -430,10 +430,10 @@ const wallpaperTex = () => canvasTex("wallp", 4, 3, 60, (g) => {
 });
 const dentTex = () => canvasTex("dent", 1.2, 1.2, 300, (g) => {
   // a marca da cabeça no teto: círculo afundado com o raio do topete, rachaduras em volta (sem letra)
-  g.fillStyle = "rgba(150,140,170,0.55)"; g.beginPath(); ell(g, 0, 0.05, 0.3, 0.3); g.fill();
+  g.fillStyle = "rgba(120,110,150,0.75)"; g.beginPath(); ell(g, 0, 0.05, 0.3, 0.3); g.fill();
   g.fillStyle = "rgba(110,100,140,0.6)"; g.beginPath(); g.moveTo(-0.02, -0.25); g.lineTo(0.06, -0.48); g.lineTo(0.0, -0.4); g.lineTo(0.1, -0.58); g.lineTo(0.12, -0.38); g.lineTo(0.06, -0.42); g.lineTo(0.06, -0.25); g.closePath(); g.fill();
   g.strokeStyle = "rgba(80,70,110,0.7)"; g.lineWidth = 0.014;
-  for (let i = 0; i < 9; i++) { const a = i * 0.72 + 0.3; g.beginPath(); g.moveTo(Math.cos(a) * 0.3, 0.05 + Math.sin(a) * 0.3); g.lineTo(Math.cos(a + 0.1) * 0.42, 0.05 + Math.sin(a + 0.1) * 0.42); g.lineTo(Math.cos(a - 0.05) * 0.52, 0.05 + Math.sin(a - 0.05) * 0.52); g.stroke(); }
+  for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.5; g.beginPath(); g.moveTo(Math.cos(a) * 0.31, 0.05 + Math.sin(a) * 0.31); g.lineTo(Math.cos(a + 0.12) * 0.38, 0.05 + Math.sin(a + 0.12) * 0.38); g.stroke(); }
   g.strokeStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.arc(0, 0.05, 0.3, 3.6, 5.2); g.stroke();
 });
 const blanketTex = () => canvasTex("blanket", 2, 2, 120, (g) => {
@@ -460,7 +460,7 @@ const WallHole: React.FC<{ w: number; h: number; hole: [number, number, number, 
 );
 export const WIN: V3 = [ROOM.w / 2, 1.35, -0.2]; // centro da janela (na parede da direita)
 export const DOOR: V3 = [-ROOM.w / 2, 1.0, 0.6]; // centro da porta (na parede da esquerda)
-export const Bedroom: React.FC<{ night?: number; dent?: number; exterior?: boolean }> = ({ night = 0, dent = 0, exterior = false }) => {
+export const Bedroom: React.FC<{ night?: number; dent?: number; exterior?: boolean; front?: boolean }> = ({ night = 0, dent = 0, exterior = false, front = false }) => {
   const wp = React.useMemo(() => new THREE.MeshStandardMaterial({ map: wallpaperTex(), roughness: 0.95 }), []);
   const outer = React.useMemo(() => std("#f5d6a8"), []);
   const bl = React.useMemo(() => new THREE.MeshStandardMaterial({ map: blanketTex(), roughness: 0.95 }), []);
@@ -476,6 +476,7 @@ export const Bedroom: React.FC<{ night?: number; dent?: number; exterior?: boole
       <RB s={[1.6, 0.012, 1.1]} p={[-0.2, 0.006, 0.35]} c="#8a5cd6" r={0.005} sh={false} />
       {/* parede do fundo e da frente (a da frente só aparece de fora) */}
       <mesh material={wp} position={[0, h / 2, -d / 2]} receiveShadow><boxGeometry args={[w, h, 0.12]} /></mesh>
+      {front ? <mesh material={wp} position={[0, h / 2, d / 2]}><boxGeometry args={[w, h, 0.12]} /></mesh> : null}
       {exterior ? <><mesh material={outer} position={[0, h / 2, -d / 2 - 0.07]}><boxGeometry args={[w + 0.14, h, 0.02]} /></mesh>
         <mesh material={outer} position={[0, h / 2, d / 2]} castShadow><boxGeometry args={[w + 0.14, h, 0.12]} /></mesh>
         <mesh material={outer} position={[-w / 2 - 0.07, h / 2, 0]}><boxGeometry args={[0.02, h, d]} /></mesh></> : null}
@@ -536,8 +537,11 @@ export const GiantArm: React.FC<{ p: V3; r?: V3; s?: number; wave?: number }> = 
 export const GiantFoot: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => (
   <group position={p} rotation={r} scale={s}>
     <Toon geo={G2.cap} c="#33407a" p={[0, 0.65, -0.2]} r={[0.25, 0, 0]} s={[0.26, 0.55, 0.26]} />
+    <Toon geo={G2.cyl} c="#ffffff" p={[0, 0.38, -0.12]} r={[0.25, 0, 0]} s={[0.5, 0.16, 0.5]} />
     <Toon geo={G2.sph} c="#ffffff" p={[0, 0.15, 0.15]} s={[0.42, 0.3, 0.8]} />
     <Toon geo={G2.box} c="#e0473d" p={[0, 0.03, 0.15]} s={[0.4, 0.05, 0.78]} />
+    {[0, 1, 2].map((i) => <Toon key={i} geo={G2.box} c="#1a1530" p={[0, 0.36 - i * 0.03, 0.12 + i * 0.12]} r={[-0.35, 0, 0]} s={[0.22, 0.025, 0.04]} noOl />)}
+    <Toon geo={G2.sph} c="#e0473d" p={[0, 0.16, 0.5]} s={[0.3, 0.16, 0.22]} />
   </group>
 );
 /** pilha de livros (a foto da turma) e o livro mais chato da escola (cinza, grosso, sem título) */
