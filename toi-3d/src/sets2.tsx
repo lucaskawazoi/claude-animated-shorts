@@ -436,10 +436,12 @@ const dentTex = () => canvasTex("dent3", 1.2, 1.2, 400, (g) => {
   g.strokeStyle = "rgba(255,250,225,0.95)"; g.lineWidth = 0.03; g.beginPath(); g.arc(0, 0.05, 0.315, 3.5, 5.6); g.stroke();
   g.strokeStyle = "rgba(20,14,40,0.95)"; g.lineWidth = 0.026; g.beginPath(); g.arc(0, 0.05, 0.315, 0.2, 2.9); g.stroke();
   g.strokeStyle = "rgba(15,10,30,0.95)"; g.lineCap = "round"; g.lineJoin = "round";
-  for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.15, r1 = 0.46 + 0.1 * (i % 3); g.lineWidth = 0.024 - (i % 3) * 0.004; g.beginPath(); g.moveTo(Math.cos(a) * 0.31, 0.05 + Math.sin(a) * 0.31);
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.5, r1 = 0.4 + 0.06 * (i % 3); g.lineWidth = 0.024 - (i % 3) * 0.004; g.beginPath(); g.moveTo(Math.cos(a) * 0.31, 0.05 + Math.sin(a) * 0.31);
     g.lineTo(Math.cos(a + 0.14) * (r1 - 0.08), 0.05 + Math.sin(a + 0.14) * (r1 - 0.08)); g.lineTo(Math.cos(a - 0.06) * r1, 0.05 + Math.sin(a - 0.06) * r1); g.stroke();
     if (i % 2) { g.lineWidth = 0.012; g.beginPath(); g.moveTo(Math.cos(a + 0.14) * (r1 - 0.08), 0.05 + Math.sin(a + 0.14) * (r1 - 0.08)); g.lineTo(Math.cos(a + 0.4) * (r1 - 0.02), 0.05 + Math.sin(a + 0.4) * (r1 - 0.02)); g.stroke(); } }
-  g.fillStyle = "rgba(30,22,55,0.95)"; g.beginPath(); g.moveTo(-0.02, -0.24); g.lineTo(0.07, -0.5); g.lineTo(0.0, -0.42); g.lineTo(0.11, -0.62); g.lineTo(0.13, -0.38); g.lineTo(0.065, -0.43); g.lineTo(0.07, -0.24); g.closePath(); g.fill();
+  // o topete em raio, grande e grosso, saindo do alto da marca (é a assinatura do herói)
+  g.fillStyle = "rgba(30,22,55,0.97)"; g.beginPath(); g.moveTo(-0.08, -0.22); g.lineTo(0.06, -0.47); g.lineTo(-0.04, -0.43); g.lineTo(0.12, -0.7); g.lineTo(0.16, -0.38); g.lineTo(0.06, -0.42); g.lineTo(0.1, -0.22); g.closePath(); g.fill();
+  g.strokeStyle = "rgba(255,250,225,0.9)"; g.lineWidth = 0.014; g.stroke();
 });
 const blanketTex = () => canvasTex("blanket", 2, 2, 120, (g) => {
   g.fillStyle = "#f08a2b"; g.fillRect(-1, -1, 2, 2); g.fillStyle = "#ffd166";
@@ -536,6 +538,7 @@ export const GiantArm: React.FC<{ p: V3; r?: V3; s?: number; wave?: number }> = 
     <group position={[0, 1.15, 0]} rotation={[0, 0, wave]}>
       <Toon geo={G2.sph} c="#fbf8ff" p={[0, 0.12, 0]} s={[0.3, 0.34, 0.2]} />
       <Toon geo={G2.sph} c="#fbf8ff" p={[0.14, 0.08, 0.02]} s={[0.1, 0.16, 0.1]} />
+      {[-0.09, -0.03, 0.03, 0.09].map((x, i) => <Toon key={i} geo={G2.cap} c="#fbf8ff" p={[x * 1.1 - 0.01, 0.33 - Math.abs(x) * 0.5, 0]} r={[0, 0, -x * 1.5]} s={[0.065, 0.13, 0.065]} />)}
     </group>
   </group>
 );
