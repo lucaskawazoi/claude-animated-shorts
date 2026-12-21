@@ -666,8 +666,8 @@ function shotAt(t: number, f: number): Sh {
       const sl = D17 ? sm(0.0, 0.25, tt) : 0, H = hero(D17 ? "sagaz" : "nervoso", D17 ? tt : tt + 1, t, f, D17 ? { look: -0.3, fx: true, arms: [[0.12, 0.05, "open"], [0.12, 0.05, "open"]] } : { lid: 0, look: -0.3, arms: [[0.12, 0.05, "open"], [0.12, 0.05, "open"]] });
       return { set: "ext", light: "day", cam, look: [ROOM.w / 2 + 0.6, 1.45, -0.05], fov: 40, range: 3.2, bokeh: 1.0, focus: dist(cam, teo), nodes: (<><Bedroom exterior />
         <pointLight position={[ROOM.w / 2 + 1.0, WIN[1] + 0.1, WIN[2] + 0.5]} intensity={2.2} distance={2.5} color="#ffffff" />
-        <C look={TEO} standing pose={{ arms: "down", armA: [0.9 - 0.6 * sl, 0.9 - 0.6 * sl], lookY: -0.4 - 0.3 * sl, lids: D17 ? 1 : 0.15, mouth: D17 ? "o" : (t * 5) % 1 < 0.5 ? "o" : "flat", tilt: 0.25 * sl + 0.05 * sl * Math.sin(t * 2), zzz: D17 ? 0.5 + 0.5 * Math.sin(t * 2.5) : 0, look: -0.4 }} pos={add(teo, [0, -0.06 * sl, 0])} k={TEO_K} cam={cam} q={900} />
-        <BoringBook p={add(teo, [0.12, -0.62 - 0.15 * sl, 0.25])} r={[0.2 + 0.8 * sl, 1.28 + Math.PI, 0]} s={0.9} open={1 - 0.3 * sl} />
+        <C look={TEO} standing pose={{ armT: [[0.42, -1.02 - 0.22 * sl], [0.42, -1.02 - 0.22 * sl]], lookY: -0.4 - 0.3 * sl, lids: D17 ? 1 : 0.15, mouth: D17 ? "o" : (t * 5) % 1 < 0.5 ? "o" : "flat", tilt: 0.25 * sl + 0.05 * sl * Math.sin(t * 2), zzz: D17 ? 0.5 + 0.5 * Math.sin(t * 2.5) : 0, look: -0.4 }} pos={add(teo, [0, -0.06 * sl, 0])} k={TEO_K} cam={cam} q={900} />
+        <BoringBook p={add(hand2D(add(teo, [0, -0.06 * sl, 0]), TEO_K, cam, 0, -1.02 - 0.22 * sl), [0, 0, 0.04])} r={[0.2 + 0.8 * sl, 1.28 + Math.PI, 0]} s={0.9} open={1 - 0.3 * sl} /> {/* 3º passe: o livro NAS mãos do Teo (antes flutuava) */}
         <Heroi st={ST} e={H.e} an={{ ...H.an, jolt: -0.1 }} pos={[ROOM.w / 2 - 0.36, WIN[1] + 0.08, WIN[2]]} k={GK} ry={Math.PI / 2} q={900} />
         {D17 ? <ZZZ p={add(teo, [0.3, 0.45, 0])} t={t} s={1.6} /> : null}</>) };
     }
