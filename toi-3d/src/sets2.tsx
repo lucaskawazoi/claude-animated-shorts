@@ -483,7 +483,7 @@ export const Bedroom: React.FC<{ night?: number; dent?: number; exterior?: boole
         <mesh material={outer} position={[0, h / 2, d / 2]} castShadow><boxGeometry args={[w + 0.14, h, 0.12]} /></mesh>
         <mesh material={outer} position={[-w / 2 - 0.07, h / 2, 0]}><boxGeometry args={[0.02, h, d]} /></mesh></> : null}
       <group position={[w / 2, 0, 0]} rotation={[0, -Math.PI / 2, 0]}><WallHole w={d} h={h} hole={[0.2, WIN[1], 0.9, 0.85]} m={exterior ? outer : wp} /></group>
-      <group position={[-w / 2, 0, 0]} rotation={[0, Math.PI / 2, 0]}><WallHole w={d} h={h} hole={[0.6, 1.0, 0.85, 2.0]} m={wp} /></group>
+      <group position={[-w / 2, 0, 0]} rotation={[0, Math.PI / 2, 0]}><WallHole w={d} h={h} hole={[-DOOR[2], 1.0, 0.85, 2.0]} m={wp} /> {/* 2º passe: o vão bate com a porta (antes saía em z = −0,6) */}</group>
       {/* teto (baixo) com a marca */}
       <mesh material={std("#f7f2ea")} position={[0, h + 0.06, 0]} receiveShadow><boxGeometry args={[w + 0.2, 0.12, d + 0.2]} /></mesh>
       {dent > 0.01 ? <mesh material={dm} position={[0.2, h - 0.002, -0.55]} rotation={[Math.PI / 2, 0, 0]} scale={dent}><planeGeometry args={[1.2, 1.2]} /></mesh> : null}
