@@ -352,9 +352,9 @@ function shotAt(t: number, f: number): Sh {
         nodes: (<><Bedroom />{g > 0.92 ? giant(H, { outArm: false }) : <Heroi st={ST} e={H.e} an={{ ...H.an, lean: G_LEAN * g }} pos={hp} k={k} ry={0.2} q={1300} full={g < 0.3} />}</>) };
     }
     case "d10s": { // «bate no teto.»: a cabeça AMASSA no teto (sombra de contato, poeira, tremor); pico 1 (impacto)
-      const cam = add([0.8, 0.75, 1.45], [0.03 * ring(tt, 40, 7), 0.03 * ring(tt, 33, 7), 0]), H = hero("susto", tt, t, f, { arms: [[2.75, 0.25, "open"], [2.0, 0.6, "open"]] });
+      const cam = add([0.95, 1.2, 1.7], [0.03 * ring(tt, 40, 7), 0.03 * ring(tt, 33, 7), 0]) /* 3º passe: menos de baixo (o capuz subia na frente da boca) */, H = hero("susto", tt, t, f, { arms: [[1.45, -0.35, "open"], [1.45, -0.35, "open"]], drop: -0.16 }); // 3º passe: braços abertos para os lados, longe do rosto (o braço erguido passava na frente da boca)
       return { set: "room", light: "room", cam, look: [0.4, 2.0, -0.35], fov: 62, range: 1.2, bokeh: 1.0, focus: dist(cam, G_HEAD), roll: 0.02 * ring(tt, 20, 5), imp: tt < 0.7 ? { k: "susto", at: G_HEAD } : undefined, ca: 0.012 * Math.exp(-tt * 6),
-        nodes: (<><Bedroom dent={0.9} />{giant(H, { squash: -0.24 - 0.12 * Math.exp(-tt * 5), outArm: false })}<Dust p={[G_HEAD[0], 2.36, G_HEAD[2]]} t={tt} /></>) };
+        nodes: (<><Bedroom dent={0.9} />{giant(H, { squash: -0.1 - 0.1 * Math.exp(-tt * 5), outArm: false })}<Dust p={[G_HEAD[0], 2.36, G_HEAD[2]]} t={tt} /></>) };
     }
     case "d13": case "d13s": { // entalado, plano geral (d13); o relógio na palma gigante (d13s)
       const S2 = id === "d13s", arm: Arm = [0.55, -1.5, "open", true], H = hero("nervoso", tt + 0.5, t, f, { arms: [arm, REST], look: 0.25, lid: 0.3, e: { mouth: "wavy" } });
