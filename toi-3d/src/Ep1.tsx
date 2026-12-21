@@ -343,9 +343,9 @@ function shotAt(t: number, f: number): Sh {
         <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.56} ry={0.35} q={1400} /><Despertador p={add(handWorld(arms[0], -1, 0.56, hp, 0.35), [0, 0.02, 0.05])} s={1.1} t={t} glow={0.7} hand={sizeAngle(6)} r={[0, 0.35, 0]} /></>) };
     }
     case "d9": { // «o botão afunda e»: o dedo aperta de novo e de novo; o botão não sobe
-      const c: V3 = [0, 1.0, 0], cam = add([0.03, 1.31, 0.27], drift(t, 0.001)), at = add(c, [0, 0.17, -0.01]), pr = Math.abs(Math.sin(tt * 8));
+      const c: V3 = [0, 1.0, 0], cam = add([0.17, 1.26, 0.24], drift(t, 0.001)), at = add(c, [0, 0.19, -0.01]), pr = Math.abs(Math.sin(tt * 8));
       return { set: "room", light: "dawn", cam, look: at, fov: 34, range: 0.08, bokeh: 3, focus: dist(cam, at), nodes: (<><Bedroom />
-        <Despertador p={c} s={1.4} t={t} btn={1} glow={1} hand={sizeAngle(4)} /><HandBall p={add(c, [0, 0.207 + 0.035 * pr, -0.01])} arm={[1, 0.5, 0.15]} /></>) };
+        <Despertador p={c} s={1.4} t={t} btn={1} glow={1} hand={sizeAngle(4)} /><HandPress p={add(c, [0, 0.167 + 0.03 * pr, -0.01])} arm={[1, 0.55, 0.1]} /></>) };
     }
     case "d10": { // «A sua cabeça»: de baixo, ele cresce num tranco, da cama até o teto (o quarto encolhe em volta)
       const g = eio(sm(0.0, 0.95, x)), k = 0.56 + (GK - 0.56) * g, hp = mix([-0.5, 1.15, -1.1], add(G_HEAD, [0, -0.12, 0]), g);
@@ -632,10 +632,10 @@ function shotAt(t: number, f: number): Sh {
         <Despertador p={add(hp, [0.4, -0.32, 0.16])} s={1.2} t={t} glow={0.6} hand={sizeAngle(5) - 0.3 * Math.sin(tt * 3)} r={[0, 0.3, 0]} /></>) };
     }
     case "d8": { // Clique: o botão afunda
-      const c: V3 = [0, 1.0, 0], cam = add([0.0, 1.33, 0.28], [0, 0.004 * ring(tt - 0.15, 40, 8), 0]), at = add(c, [0, 0.17, -0.01]);
+      const c: V3 = [0, 1.0, 0], cam = add([0.17, 1.27, 0.24], [0, 0.004 * ring(tt - 0.15, 40, 8), 0]), at = add(c, [0, 0.19, -0.01]);
       return { set: "room", light: "dawn", cam, look: at, fov: 34, range: 0.08, bokeh: 3, focus: dist(cam, at), nodes: (<><Bedroom />
         <Despertador p={c} s={1.4} t={t} btn={sm(0.1, 0.18, tt)} glow={0.6 + 0.4 * sm(0.12, 0.3, tt)} hand={sizeAngle(4)} />
-        <HandBall p={add(c, [0, 0.215 - 0.008 * sm(0.1, 0.18, tt) + 0.04 * sm(0.5, 0.9, tt), -0.01])} arm={[1, 0.5, 0.15]} /></>) };
+        <HandPress p={add(c, [0, 0.175 - 0.008 * sm(0.1, 0.18, tt) + 0.035 * sm(0.5, 0.9, tt), -0.01])} arm={[1, 0.55, 0.1]} /></>) };
     }
     case "d9s": { // e não sobe mais: nervoso, o herói aperta e o botão não volta
       const hp: V3 = [-0.5, 1.15, -1.1], cam = add(mix([-0.05, 1.15, 0.15], [-0.06, 1.15, 0.08], eio(x)), drift(t, 0.003)), arms: [Arm, Arm] = [[0.3, -2.55, "open", true], [0.3, -2.55, "open", true]], H = hero("nervoso", tt, t, f, { arms, fx: true });
@@ -768,6 +768,13 @@ const HandBall: React.FC<{ p: V3; arm?: V3 }> = ({ p, arm }) => { const n = arm 
   <mesh material={HAND_OL} scale={[0.0345, 0.0285, 0.0325]}><sphereGeometry args={[1, 16, 12]} /></mesh>
   {[-0.016, 0, 0.016].map((x) => <group key={x} position={[x, 0.028, 0.004]}><mesh material={HAND_W} scale={[0.0085, 0.014, 0.0085]}><sphereGeometry args={[1, 10, 8]} /></mesh><mesh material={HAND_OL} scale={[0.0105, 0.016, 0.0105]}><sphereGeometry args={[1, 10, 8]} /></mesh></group>)}
   </group></>); };
+/** 3º passe: o dedo que aperta o botão — indicador apontando para baixo com a ponta em `p`, punho fechado acima, polegar e
+ * manga saindo para o lado `arm` (a luva vista de cima, com dedos para cima, lia como cara de bicho) */
+const HandPress: React.FC<{ p: V3; arm: V3 }> = ({ p, arm }) => { const n = Math.hypot(...arm), u: V3 = [arm[0] / n, arm[1] / n, arm[2] / n];
+  const g: V3 = add(p, [0.012, 0.05, 0.004]), at = (d: number): V3 => add(g, [u[0] * d, u[1] * d, u[2] * d]);
+  const ball = (q: V3, sc: V3, k: string) => <group key={k} position={q}><mesh material={HAND_W} scale={sc}><sphereGeometry args={[1, 16, 12]} /></mesh><mesh material={HAND_OL} scale={[sc[0] * 1.12, sc[1] * 1.1, sc[2] * 1.12]}><sphereGeometry args={[1, 16, 12]} /></mesh></group>;
+  return (<><Limb a={at(0.03)} b={at(0.055)} r={0.02} c={ST.topD} /><Limb a={at(0.055)} b={at(0.24)} r={0.023} c={ST.top} />
+    {ball(g, [0.03, 0.026, 0.028], "punho")}{ball(add(p, [0.004, 0.022, 0.004]), [0.0085, 0.022, 0.0085], "indicador")}{ball(add(g, [-0.027, -0.008, 0.014]), [0.009, 0.014, 0.009], "polegar")}</>); };
 /** poeira de reboco / do livro */
 const Dust: React.FC<{ p: V3; t: number; gray?: boolean }> = ({ p, t, gray }) => (<>{Array.from({ length: 14 }, (_, k) => { const a = k * 2.4, u = cl(t / 1.2);
   return <mesh key={k} position={[p[0] + Math.cos(a) * 0.4 * u, p[1] - (gray ? -0.25 : 0.5) * u * (0.5 + (k % 3) * 0.25), p[2] + Math.sin(a) * 0.3 * u]} scale={(0.02 + (k % 3) * 0.01) * (1 - u * 0.5)}
