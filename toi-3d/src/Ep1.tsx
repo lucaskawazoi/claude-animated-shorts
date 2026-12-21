@@ -16,7 +16,7 @@ import { Part } from "./chars";
 import { MotionBlur } from "./fx";
 import { Impact, ImpK } from "./Cena";
 import { Patio, HairField, Rein, Goal, Ball, GOAL_X, GOAL_H, Market, PocketWatch, BeanJar, Hourglass, Mushroom, Toy, Piggy, Coin,
-  Despertador, sizeAngle, Bedroom, ROOM, NIGHTSTAND, WIN, DOOR, GiantArm, GiantFoot, Books, BoringBook } from "./sets2";
+  Despertador, sizeAngle, Bedroom, BedLump, ROOM, NIGHTSTAND, WIN, DOOR, GiantArm, GiantFoot, Books, BoringBook } from "./sets2";
 import { RB, Bx, Glow } from "./sets";
 import { canvasTex, ell } from "./paint";
 
@@ -380,18 +380,18 @@ function shotAt(t: number, f: number): Sh {
         <Despertador p={[NIGHTSTAND[0] - 0.05, 0.5, NIGHTSTAND[2] + 0.08]} s={1.3} t={t} glow={1} hand={sizeAngle(4)} r={[0, -0.5, 0]} /></>) };
     }
     case "d18b": { // «e volta para 1 metro e 38.»: dormindo, encolhe numa luz verde e cai deitado na cama
-      const g = 1 - eio(sm(0.1, 0.9, tt / 1.8)), k = 0.56 + (GK - 0.56) * g, hp = mix([-0.5, 1.15, -1.1], add(G_HEAD, [0, -0.12, 0]), g);
-      const cam = add([0.5, 1.3, 1.6], drift(t, 0.004)), H = hero("cansaco", 3, t, f, { e: SLEEP, arms: [REST, REST], tilt: 0.25 + 0.35 * (1 - g) });
+      const g = 1 - eio(sm(0.1, 0.9, tt / 1.8)), k = 0.56 + (GK - 0.56) * g, hp = mix([-0.55, 0.78, -1.35], add(G_HEAD, [0, -0.12, 0]), g);
+      const cam = add([0.5, 1.3, 1.6], drift(t, 0.004)), H = hero("cansaco", 3, t, f, { e: SLEEP, arms: [REST, REST], tilt: 0.25 + 1.1 * (1 - g) });
       return { set: "room", light: "night", cam, look: mix([-0.4, 1.0, -1.1], [0.1, 1.4, -0.3], g), fov: 46, range: 1.4, bokeh: 1.2, focus: dist(cam, hp), nodes: (<><Bedroom night={1} dent={0.9} />
         <Heroi st={ST} e={H.e} an={{ ...H.an, lean: G_LEAN * g }} pos={hp} k={k} ry={0.3} q={1200} />
-        {g > 0.02 && g < 0.98 ? <Glow p={add(hp, [0, 0, 0.3])} s={1.2 * k} c="#5dff8a" o={0.5} rot={[0, 0.4, 0]} /> : null}
+        {g > 0.02 && g < 0.98 ? <Glow p={add(hp, [0, 0, 0.3])} s={1.2 * k} c="#5dff8a" o={0.5} rot={[0, 0.4, 0]} /> : null}{g < 0.06 ? <BedLump t={t} /> : null}
         <Despertador p={[NIGHTSTAND[0] - 0.05, 0.5, NIGHTSTAND[2] + 0.08]} s={1.3} t={t} glow={1} hand={sizeAngle(4)} r={[0, -0.5, 0]} /></>) };
     }
     case "d19": { // «No teto,»: na cama, ele dorme sorrindo, abraçado ao travesseiro
       const hp: V3 = [-0.55, 0.78, -1.35], H = hero("cansaco", 3, t, f, { e: { ...SLEEP, mouth: "smirk" }, arms: [[0.6, -2.0, "open", true], [0.6, -2.0, "open", true]], tilt: 1.35 });
       const cam: V3 = add([0.45, 1.1, -0.45], drift(t, 0.003));
       return { set: "room", light: "night", cam, look: add(hp, [0.1, 0.0, 0]), fov: 42, range: 0.8, bokeh: 1.6, focus: dist(cam, hp), nodes: (<><Bedroom night={1} dent={1} />
-        <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.56} ry={0.78} q={1200} /><ZZZ p={add(hp, [0.25, 0.45, 0])} t={t} /></>) };
+        <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.56} ry={0.78} q={1200} /><BedLump t={t} /><ZZZ p={add(hp, [0.25, 0.45, 0])} t={t} /></>) };
     }
     case "a1x": // (antigo a1, guardado: o herói sagaz no meio dos fios)
       return hairShot(t, tt, f, { e: "sagaz", arms: [REST, [0.05, -3.0, "fist", true]], cam: add(mix([0.35, 1.0, 2.5], [0.3, 0.98, 2.2], eio(x)), drift(t, 0.01)), look: [0, 0.98, 0], fx: true, hang: false, pull: [0, 0] });
@@ -542,7 +542,7 @@ function shotAt(t: number, f: number): Sh {
     case "c3": { // e acha que você dorme demais: o herói apagado na cama, a Lia de braços cruzados
       const cam: V3 = add([0.2, 1.25, 1.3], drift(t, 0.004)), hp: V3 = [-0.55, 0.78, -1.35], H = hero("cansaco", 3, t, f, { e: SLEEP, arms: [REST, REST], tilt: 1.35, lid: 1 });
       return { set: "room", light: "room", cam, look: [-0.2, 0.75, -1.0], fov: 40, range: 1.2, bokeh: 2, focus: dist(cam, hp), nodes: (<><Bedroom />
-        <Heroi st={ST} e={H.e} an={{ ...H.an, body: [0, 0.01 * Math.sin(t * 2), 0] }} pos={hp} k={0.56} ry={0.2} q={1000} />
+        <Heroi st={ST} e={H.e} an={{ ...H.an, body: [0, 0.01 * Math.sin(t * 2), 0] }} pos={hp} k={0.56} ry={0.2} q={1000} /><BedLump arm t={t} />
         <ZZZ p={add(hp, [0.25, 0.45, 0])} t={t} />
         <C look={LIA} standing pose={{ armP: ["cross", "cross"], stride: 0.12 * Math.max(0, Math.sin(t * 9)), mouth: "pout", browL: -18, browR: -18, look: -0.5, lookY: -0.3, lids: 0.3, tilt: 0.04 * Math.sin(t * 4) }} pos={[0.45, headY(LIA_K), -0.35]} k={LIA_K} cam={cam} q={900} /></>) };
     }
@@ -594,7 +594,7 @@ function shotAt(t: number, f: number): Sh {
     case "d0": { // segunda, 6h30: o sol nascendo na janela, o herói dormindo; a câmera desce devagar
       const cam = add(mix([0.5, 1.6, 0.6], [0.35, 1.2, 0.35], eio(x)), drift(t, 0.004)), hp: V3 = [-0.55, 0.78, -1.35], H = hero("cansaco", 3, t, f, { e: SLEEP, arms: [REST, REST], tilt: 1.35, lid: 1 });
       return { set: "room", light: "dawn", cam, look: [-0.2, 0.7, -1.1], fov: 42, range: 1.4, bokeh: 1.6, focus: dist(cam, hp), nodes: (<><Bedroom />
-        <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.56} ry={0.2} q={1000} /><ZZZ p={add(hp, [0.25, 0.45, 0])} t={t} />
+        <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.56} ry={0.2} q={1000} /><BedLump arm t={t} /><ZZZ p={add(hp, [0.25, 0.45, 0])} t={t} />
         <Despertador p={[NIGHTSTAND[0] - 0.05, 0.5, NIGHTSTAND[2] + 0.08]} s={1.3} t={t} glow={0.5} hand={sizeAngle(0)} r={[0, -0.5, 0]} /></>) };
     }
     case "d1": { // ele toca: o despertador tremendo no criado-mudo, sinos e martelinho
@@ -676,7 +676,7 @@ function shotAt(t: number, f: number): Sh {
       const hp: V3 = [-0.55, 0.78, -1.35], H = hero("cansaco", 3, t, f, { e: SLEEP, arms: [REST, REST], tilt: 1.35, lid: 1 });
       const cam: V3 = add([0.55, 1.2, 0.9], drift(t, 0.003)), look = mix([-0.4, 0.8, -1.2], [0.2, 2.4, -0.55], eio((tt - 0.3) / 1.6));
       return { set: "room", light: "night", cam, look, fov: 46, range: 2, bokeh: 1.2, focus: dist(cam, look), nodes: (<><Bedroom night={1} dent={1} /><pointLight position={[0.3, 1.6, -0.2]} intensity={1.6} distance={2.6} color="#ffe2b0" />
-        <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.56} ry={0.2} q={1000} /><ZZZ p={add(hp, [0.25, 0.45, 0])} t={t} />
+        <Heroi st={ST} e={H.e} an={H.an} pos={hp} k={0.56} ry={0.2} q={1000} /><BedLump arm t={t} /><ZZZ p={add(hp, [0.25, 0.45, 0])} t={t} />
         <Despertador p={[NIGHTSTAND[0] - 0.05, 0.5, NIGHTSTAND[2] + 0.08]} s={1.3} t={t} glow={1} hand={sizeAngle(0)} r={[0, -0.5, 0]} /></>) };
     }
   }

@@ -528,6 +528,21 @@ export const Bedroom: React.FC<{ night?: number; dent?: number; exterior?: boole
     </group>
   );
 };
+/** 3º passe: o corpo do herói deitado DEBAIXO da coberta (volume de corpo, não só a cabeça no travesseiro) e, se `arm`, o
+ * braço caído pela beira da cama (manga verde-água, punho, luva) */
+export const BedLump: React.FC<{ arm?: boolean; t?: number }> = ({ arm, t = 0 }) => {
+  const bl = React.useMemo(() => new THREE.MeshStandardMaterial({ map: blanketTex(), roughness: 0.95 }), []);
+  const br = 1 + 0.025 * Math.sin(t * 2.2);
+  return (<group>
+    <mesh material={bl} position={[-0.55, 0.555, -0.62]} scale={[0.5, 0.2 * br, 0.95]} castShadow receiveShadow><sphereGeometry args={[0.5, 24, 14]} /></mesh>
+    <mesh material={bl} position={[-0.55, 0.57, -1.06]} scale={[0.62, 0.12 * br, 0.16]} castShadow><sphereGeometry args={[0.5, 20, 10]} /></mesh>
+    {arm ? <group>
+      <Toon geo={G2.cap} c="#1fb39c" p={[0.0, 0.4, -0.95]} r={[0, 0, 0.12]} s={[0.075, 0.28, 0.075]} />
+      <Toon geo={G2.cyl} c="#138a79" p={[0.015, 0.25, -0.95]} r={[0, 0, 0.12]} s={[0.085, 0.04, 0.085]} />
+      <Toon geo={G2.sph} c="#fbf8ff" p={[0.02, 0.19, -0.95]} s={[0.09, 0.1, 0.07]} />
+    </group> : null}
+  </group>);
+};
 /** braço gigante (moletom verde-água) saindo de uma janela; pé gigante (tênis branco) pela porta */
 export const GiantArm: React.FC<{ p: V3; r?: V3; s?: number; wave?: number }> = ({ p, r, s = 1, wave = 0 }) => (
   <group position={p} rotation={r} scale={s}>
