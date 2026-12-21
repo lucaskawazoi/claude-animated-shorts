@@ -182,7 +182,7 @@ const Students: React.FC<{ cam: V3; t: number; id: string; tt: number }> = ({ ca
 };
 
 // ---------------- fundo de impacto de anime (raios + linhas), trocando a cada 2 quadros ----------------
-type ImpK = "susto" | "fogo" | "tremor" | "brilho";
+export type ImpK = "susto" | "fogo" | "tremor" | "brilho";
 const IMP: Record<ImpK, [string, string, string]> = { susto: ["#5b4fc4", "#e9e4ff", "#1a1530"], fogo: ["#ff7a1a", "#ffd166", "#7a1e00"], tremor: ["#1f8f80", "#bff3ea", "#0b3d36"], brilho: ["#ff8fb0", "#fff1f6", "#7a2a50"] };
 const impactTex = (k: ImpK, seed: number) => canvasTex(`imp-${k}-${seed}`, 4, 4, 300, (g) => {
   const [c1, c2, ink] = IMP[k]; let s = seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
@@ -194,7 +194,7 @@ const impactTex = (k: ImpK, seed: number) => canvasTex(`imp-${k}-${seed}`, 4, 4,
   g.strokeStyle = ink; g.lineCap = "round";
   for (let i = 0; i < 70; i++) { const an = r() * Math.PI * 2, r0 = 0.75 + r() * 0.6, r1 = r0 + 0.3 + r() * 1.2; g.lineWidth = 0.008 + r() * 0.03; g.beginPath(); g.moveTo(Math.cos(an) * r0, Math.sin(an) * r0); g.lineTo(Math.cos(an) * r1, Math.sin(an) * r1); g.stroke(); }
 });
-const Impact: React.FC<{ k: ImpK; cam: V3; at: V3; fov: number; f: number }> = ({ k, cam, at, fov, f }) => {
+export const Impact: React.FC<{ k: ImpK; cam: V3; at: V3; fov: number; f: number }> = ({ k, cam, at, fov, f }) => {
   const C = new THREE.Vector3(...cam), H = new THREE.Vector3(...at), u = H.clone().sub(C).normalize(), d = C.distanceTo(H) + 0.5;
   const p = H.clone().addScaledVector(u, 0.5), h = 2 * d * Math.tan((fov * Math.PI) / 360) * 1.3;
   // Matrix4.lookAt(olho, alvo) põe o +z em olho − alvo: o plano fica de frente para a câmera (sem prop `rotation`, que zeraria o quaternion)
@@ -204,7 +204,7 @@ const Impact: React.FC<{ k: ImpK; cam: V3; at: V3; fov: number; f: number }> = (
   return <mesh position={p} quaternion={q} material={m} renderOrder={-1}><planeGeometry args={[h * 1.8, h * 1.8]} /></mesh>;
 };
 /** linhas de velocidade por cima do quadro (tratamento C), deixando o miolo (o rosto) limpo */
-const SpeedLines: React.FC<{ f: number; color?: string }> = ({ f, color = "#ffffff" }) => {
+export const SpeedLines: React.FC<{ f: number; color?: string }> = ({ f, color = "#ffffff" }) => {
   let s = Math.floor(f / 2) * 7919 + 13; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
   const L: React.ReactNode[] = [];
   for (let i = 0; i < 64; i++) { const a = r() * Math.PI * 2, r0 = 560 + r() * 260, r1 = 1300, w = 2 + r() * 7;

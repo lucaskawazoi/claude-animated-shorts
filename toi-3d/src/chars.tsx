@@ -14,9 +14,9 @@ const OL = 0.02; // contorno de silhueta (cabelo, roupa)
 const OLI = 0.013; // traço de dentro (olho, boca, dobras)
 const SKIN = "#ffffff", SHADE = "#d4cdf0", IRIS0 = "#1c0e66", IRIS1 = "#33209a", IRIS2 = "#8468e6";
 
-export type Hair = "tuft" | "wild" | "afro" | "bob" | "bun" | "straight" | "beanie" | "curls";
+export type Hair = "tuft" | "wild" | "afro" | "bob" | "bun" | "straight" | "beanie" | "curls" | "cap" | "pigtails";
 export type Look = { id: string; hair: Hair; hairC: string; hairD: string; top: string; topD: string; kind?: "hoodie" | "jacket" | "sweater";
-  tie?: string; glasses?: boolean; legs?: string; band?: string };
+  tie?: string; glasses?: boolean; legs?: string; band?: string; capC?: string; capD?: string };
 type EyeK = "normal" | "wide" | "small" | "stretched" | "shock";
 export type Pose = {
   look?: number; lookY?: number; lids?: number; browL?: number; browR?: number; browY?: number;
@@ -29,6 +29,8 @@ export type Pose = {
   // brilho correndo nos óculos (posição do brilho), veia de raiva (escala), linhas de choque, solavanco (+estica / −achata)
   heavy?: [number, number]; gloom?: number; shade?: number; glint?: number; vein?: number; lines?: number; linesSeed?: number; jolt?: number;
   veins?: boolean;
+  // ep. 1: ângulo livre de cada braço (rad, + abre para fora; ≈ 2,6 = para cima), passada das pernas (rad), sem o boné (Teo)
+  armA?: [number, number]; stride?: number; noCap?: boolean; zzz?: number;
 };
 const qz = (v: number, n: number) => Math.round(Math.min(1, Math.max(0, v)) * n) / n;
 
@@ -249,6 +251,11 @@ const shockTex = (v: number, seed: number, q: number) => canvasTex(`shock-${v}-$
   }
 });
 
+/** bolha de sono saindo do nariz (anime) */
+const bubbleTex = (q: number) => canvasTex("bubble", 0.4, 0.4, q, (g) => {
+  g.fillStyle = "rgba(190,230,255,0.75)"; g.beginPath(); ell(g, 0.03, 0.03, 0.15, 0.15); g.fill(); g.lineWidth = 0.014; g.strokeStyle = NAVY; g.stroke();
+  g.fillStyle = "#ffffff"; g.beginPath(); ell(g, -0.03, -0.04, 0.035, 0.025, -0.5); g.fill();
+});
 export const sweatTex = (q: number) => canvasTex("sweat", 0.16, 0.24, q, (g) => {
   const gr = g.createLinearGradient(0, -0.1, 0, 0.1); gr.addColorStop(0, "#bfe6ff"); gr.addColorStop(1, "#6cbcf2");
   shape(g, () => { g.moveTo(0, -0.1); g.quadraticCurveTo(0.06, 0.0, 0.055, 0.04); g.arc(0, 0.04, 0.055, 0, Math.PI); g.quadraticCurveTo(-0.06, 0.0, 0, -0.1); }, gr, 0.02);
@@ -319,6 +326,31 @@ const hairTex = (lk: Look, layer: "back" | "front", view: "front" | "back", q: n
         if (lk.hair === "bun" && ((layer === "back" && view === "front") || (layer === "front" && view === "back"))) shape(g, () => ell(g, 0, -0.6, 0.2, 0.17), c, OL);
         break;
       }
+      case "cap": { // boné do Teo: calota + aba larga para a frente (de frente, a aba é uma meia-lua escura logo acima dos olhos)
+        const cc = lk.capC ?? "#d8402c", cd = lk.capD ?? "#a52a1c";
+        if (layer === "back") { shape(g, () => scallop(g, 0, -0.06, 0.55, 0.5, 13, 0.035, 4), c, OL); }
+        if (layer === "front") {
+          g.save(); g.beginPath(); g.rect(-0.7, -0.8, 1.4, 0.6); g.clip(); shape(g, () => ell(g, 0, -0.1, 0.545, 0.56), cc, OL); g.restore();
+          g.strokeStyle = cd; g.lineWidth = 0.02; g.beginPath(); g.moveTo(0, -0.66); g.quadraticCurveTo(-0.05, -0.4, 0, -0.2); g.stroke();
+          shape(g, () => ell(g, 0, -0.665, 0.05, 0.03), cd, OLI);
+          if (view === "front") shape(g, () => { g.moveTo(-0.6, -0.2); g.quadraticCurveTo(0, -0.31, 0.6, -0.2); g.quadraticCurveTo(0.66, -0.08, 0.5, -0.06); g.quadraticCurveTo(0, -0.14, -0.5, -0.06); g.quadraticCurveTo(-0.66, -0.08, -0.6, -0.2); }, cd, OL);
+          else shape(g, () => rrect(g, -0.16, -0.24, 0.32, 0.1, 0.04), cd, OLI);
+          // mechas saindo do boné nos lados
+          for (const sx of [-1, 1]) shape(g, () => { g.moveTo(sx * 0.5, -0.16); g.lineTo(sx * 0.6, -0.02); g.lineTo(sx * 0.5, -0.04); g.lineTo(sx * 0.56, 0.07); g.lineTo(sx * 0.44, -0.02); g.closePath(); }, c, OLI);
+        }
+        break;
+      }
+      case "pigtails": { // a Lia: franja reta e duas marias-chiquinhas com laço
+        if (layer === "back") for (const sx of [-1, 1]) {
+          shape(g, () => ell(g, sx * 0.62, 0.02, 0.17, 0.24, sx * 0.4), c, OL);
+          shape(g, () => { g.moveTo(sx * 0.5, -0.12); g.lineTo(sx * 0.62, -0.2); g.lineTo(sx * 0.6, -0.04); g.closePath(); }, lk.band ?? "#ff5c8a", OLI);
+        }
+        if (layer === "front") {
+          g.save(); g.beginPath(); g.rect(-0.7, -0.75, 1.4, 0.58); g.clip(); shape(g, () => scallop(g, 0, -0.04, 0.535, 0.55, 16, 0.02, 2), c, OL); g.restore();
+          g.beginPath(); g.moveTo(-0.5, -0.17); for (let i = 0; i <= 8; i++) g.lineTo(-0.5 + i * 0.125, -0.17 + (i % 2 ? 0.05 : 0)); g.lineWidth = OL; g.strokeStyle = NAVY; g.stroke();
+        }
+        break;
+      }
       case "beanie":
         if (layer === "front") {
           g.save(); g.beginPath(); g.rect(-0.7, -0.8, 1.4, 0.72); g.clip(); shape(g, () => ell(g, 0, -0.06, 0.55, 0.58), c, OL); g.restore();
@@ -369,6 +401,10 @@ const legsTex = (lk: Look, q: number) => canvasTex(`legs-${lk.id}`, 0.9, 1.6, q,
   }
 });
 
+const legTex = (lk: Look, q: number) => canvasTex(`leg1-${lk.id}`, 0.45, 1.6, q, (g) => {
+  shape(g, () => rrect(g, -0.15, -0.75, 0.3, 1.32, 0.1), lk.legs ?? "#3b4a8a", OL);
+  shape(g, () => rrect(g, -0.17, 0.52, 0.38, 0.2, 0.1), "#4a3320", OL);
+});
 export const armTex = (lk: Look, q: number) => canvasTex(`arm2-${lk.id}`, 0.3, 0.75, q, (g) => {
   const body = () => rrect(g, -0.11, -0.33, 0.22, 0.66, 0.11);
   shape(g, body, lk.kind === "jacket" ? tweed(g, lk.top, lk.topD) : lk.top, OL);
@@ -406,7 +442,8 @@ export const cuffTex = (lk: Look, q: number) => canvasTex(`cuff2-${lk.id}`, 0.42
 type CharP = { look: Look; pose?: Pose; q?: number; pos: V3; k: number; cam: V3; facing?: 1 | -1; standing?: boolean; view?: "front" | "back" };
 const EYE_TH = 0.335; // ângulo do olho no globo (rad): olhos um pouco mais afastados que antes
 /** pos = centro da cabeça em metros; o boneco gira para a câmera (recorte), e a vista (frente/costas) sai da direção em que ele olha */
-export const Char: React.FC<CharP> = ({ look: lk, pose = {}, q = 400, pos, k, cam, facing = -1, standing = false, view: vForce }) => {
+export const Char: React.FC<CharP> = ({ look: lk0, pose = {}, q = 400, pos, k, cam, facing = -1, standing = false, view: vForce }) => {
+  const lk: Look = pose.noCap && lk0.hair === "cap" ? { ...lk0, id: `${lk0.id}-nocap`, hair: "curls" } : lk0;
   const ry = Math.atan2(cam[0] - pos[0], cam[2] - pos[2]);
   const view: "front" | "back" = vForce ?? (Math.sign(cam[2] - pos[2]) === facing ? "front" : "back");
   const yaw = (pose.look ?? 0) * 0.62, ly = (pose.lookY ?? 0) * 0.08;
@@ -419,9 +456,11 @@ export const Char: React.FC<CharP> = ({ look: lk, pose = {}, q = 400, pos, k, ca
   const far = yaw < 0 ? 1 : -1; // lado da cabeça oposto ao rosto (têmpora visível)
   const hairShift = lk.hair === "tuft" || lk.hair === "wild" ? 0.3 * Math.sin(yaw) : 0;
   add(head, "hairB", { t: hairTex(lk, "back", view, q), w: 1.9, h: 1.9, x: lk.hair === "wild" ? -0.12 * Math.sin(yaw) : 0, z: L(0), o: 1 });
-  if (standing) add(body, "legs", { t: legsTex(lk, q), w: 0.9, h: 1.6, y: -2.0, z: L(1), o: 2 });
+  if (standing && pose.stride === undefined) add(body, "legs", { t: legsTex(lk, q), w: 0.9, h: 1.6, y: -2.0, z: L(1), o: 2 });
+  if (standing && pose.stride !== undefined) for (const s of [-1, 1]) body.push( // passada: cada perna gira no quadril
+    <Part key={`leg${s}`} t={legTex(lk, q)} w={0.45} h={1.6} x={s * 0.2} y={-1.3} z={L(1 + (s > 0 ? 0.2 : 0))} py={0.7} rot={s * pose.stride} o={2} />);
   if (pose.arms === "down") for (const s of [-1, 1]) body.push(
-    <Part key={`arm${s}`} t={armTex(lk, q)} w={0.3} h={0.75} x={s * 0.5} y={-0.62} z={L(1.5)} py={0.3} rot={s * 0.12} sx={s} o={2}>
+    <Part key={`arm${s}`} t={armTex(lk, q)} w={0.3} h={0.75} x={s * 0.5} y={-0.62} z={L(pose.armA && pose.armA[s < 0 ? 0 : 1] > 1.6 ? 1.5 : 1.5)} py={0.3} rot={s * (pose.armA ? pose.armA[s < 0 ? 0 : 1] : 0.12)} sx={s} o={2}>
       <Part t={mittenTex(q)} w={0.38} h={0.38} y={-0.66} z={L(0.2)} o={3} />
     </Part>);
   add(body, "torso", { t: torsoTex(lk, view, q), w: 1.5, h: 1.2, y: -0.95, z: L(2), o: 3 });
@@ -459,6 +498,7 @@ export const Char: React.FC<CharP> = ({ look: lk, pose = {}, q = 400, pos, k, ca
     if ((pose.vein ?? 0) > 0.05) { const v = S(far * 0.85, 0.27); add(head, "anger", { t: angerTex(q), w: 0.24, h: 0.24, x: v.x, y: 0.27, z: L(6.2), sx: pose.vein! * (0.6 + 0.4 * v.c), sy: pose.vein!, o: 9.5 }); }
   }
   add(head, "hairF", { t: hairTex(lk, "front", view, q), w: 1.9, h: 1.9, x: hairShift, z: L(6.5), o: 10 });
+  if ((pose.zzz ?? 0) > 0.05) { const z = pose.zzz!; add(head, "bubble", { t: bubbleTex(q), w: 0.4, h: 0.4, x: 0.12, y: -0.12, z: L(7.2), sx: 0.3 + 0.9 * z, sy: 0.3 + 0.9 * z, o: 11 }); }
   if (pose.sweat) add(head, "sweat", { t: sweatTex(q), w: 0.13, h: 0.2, x: far * 0.39 + 0.04 * Math.sin(yaw), y: 0.3, z: L(7), sx: 1.05, sy: 1.05, o: 11 });
   if ((pose.lines ?? 0) > 0.05) add(top, "lines", { t: shockTex(qz(pose.lines!, 4), pose.linesSeed ?? 0, q), w: 2.2, h: 2.2, z: L(-0.5), o: 0.5 });
   if (pose.hands === "stretch") for (const s of [-1, 1]) { // mãos abrindo as pálpebras: indicador em cima, polegar embaixo
@@ -502,6 +542,10 @@ export const EXPR = {
 // ---------------- elenco ----------------
 export const HERO: Look = { id: "hero", hair: "tuft", hairC: "#7b4a26", hairD: "#4e2c14", top: "#e9b330", topD: "#c48a17", kind: "hoodie" };
 export const TEACHER: Look = { id: "teacher", hair: "wild", hairC: "#cdd1de", hairD: "#8e94ab", top: "#4f8f52", topD: "#2f6436", kind: "jacket", tie: "#f0862a", glasses: true, legs: "#3d6e43" };
+// ep. 1: o Teo (o maior da turma, boné vermelho sempre), a Lia (7 anos, marias-chiquinhas), a dona Nora (barraca de coisas velhas)
+export const TEO: Look = { id: "teo", hair: "cap", hairC: "#4a2a14", hairD: "#2e180a", top: "#f2c23a", topD: "#c99a17", kind: "hoodie", legs: "#2f4a8a", capC: "#e0473d", capD: "#a8281e" };
+export const LIA: Look = { id: "lia", hair: "pigtails", hairC: "#7a3b1c", hairD: "#552612", top: "#ff8fb0", topD: "#e0608a", kind: "sweater", legs: "#5b6bd6", band: "#ffd23f" };
+export const NORA: Look = { id: "nora", hair: "bun", hairC: "#d6d3e2", hairD: "#9a96b0", top: "#8a5cd6", topD: "#6a42ad", kind: "sweater", glasses: true, legs: "#5a3f7a" };
 export const STUDENTS: Look[] = [
   { id: "s-afro", hair: "afro", hairC: "#25213b", hairD: "#4a4470", top: "#3d7be0", topD: "#2a5bb0", kind: "hoodie" },
   { id: "s-orange", hair: "afro", hairC: "#e8742a", hairD: "#b8521a", top: "#8a5cd6", topD: "#6a42ad", kind: "sweater" },

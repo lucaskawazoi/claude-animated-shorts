@@ -557,9 +557,9 @@ const Heroi2D: React.FC<HeroP> = ({ st, e, pos, k, ry, cam, yaw = 0, q = 600, fu
 // ---------------- boneco 3D (V5): malha toon + contorno de casca invertida, rosto em decalque ----------------
 const gradMap = (() => { const t = new THREE.DataTexture(new Uint8Array([70, 150, 255]), 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const toonC = new Map<string, THREE.MeshToonMaterial>(), olC = new Map<string, THREE.MeshBasicMaterial>();
-const toon = (c: string) => { let m = toonC.get(c); if (!m) { m = new THREE.MeshToonMaterial({ color: c, gradientMap: gradMap }); toonC.set(c, m); } return m; };
-const olMat = (c: string) => { let m = olC.get(c); if (!m) { m = new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide }); olC.set(c, m); } return m; };
-const GEO = {
+export const toon = (c: string) => { let m = toonC.get(c); if (!m) { m = new THREE.MeshToonMaterial({ color: c, gradientMap: gradMap }); toonC.set(c, m); } return m; };
+export const olMat = (c: string) => { let m = olC.get(c); if (!m) { m = new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide }); olC.set(c, m); } return m; };
+export const GEO = {
   head: new THREE.SphereGeometry(0.5, 48, 32),
   hair: new THREE.SphereGeometry(0.515, 48, 20, 0, Math.PI * 2, 0, 1.16),
   torso: new THREE.LatheGeometry([[0.001, -0.46], [0.4, -0.46], [0.43, -0.38], [0.42, -0.1], [0.37, 0.15], [0.27, 0.36], [0.12, 0.44], [0.001, 0.45]].map(([x, y]) => new THREE.Vector2(x, y)), 32),
@@ -581,7 +581,7 @@ const shellGeo = (r: number) => { const g = new THREE.SphereGeometry(r, 64, 48, 
 const FACE_GEO = shellGeo(0.506), BROW_GEO = shellGeo(0.53);
 const decalC = new Map<THREE.Texture, THREE.MeshBasicMaterial>();
 const decal = (t: THREE.Texture) => { let m = decalC.get(t); if (!m) { m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, alphaTest: 0.02 }); decalC.set(t, m); } return m; };
-const TM: React.FC<{ geo: THREE.BufferGeometry; c: string; ink: string; ol?: number; p?: V3; r?: V3; s?: V3 }> = ({ geo, c, ink, ol = 1.06, p, r, s }) => (
+export const TM: React.FC<{ geo: THREE.BufferGeometry; c: string; ink: string; ol?: number; p?: V3; r?: V3; s?: V3 }> = ({ geo, c, ink, ol = 1.06, p, r, s }) => (
   <group position={p} rotation={r} scale={s}>
     <mesh geometry={geo} material={toon(c)} castShadow />
     <mesh geometry={geo} material={olMat(ink)} scale={ol} />

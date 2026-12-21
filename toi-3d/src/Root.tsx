@@ -5,6 +5,7 @@ import { Film, FPS, DURATION } from "./Film";
 import { BonecosPose, BonecosCena } from "./Bonecos";
 import { Emocoes, EMO_FPS, EMO_DUR } from "./Emocoes";
 import { Cena, CENA_FPS, CENA_DUR } from "./Cena";
+import { Ep1, EP1_FPS, EP1_DUR } from "./Ep1";
 
 // ToiBeats: um quadro por batida (quadro N = batida N), para os quadros parados de conferência.
 // V5Emocoes: o herói V5 passando por 6 emoções numa mini cena de 15 s (teste de expressão em movimento).
@@ -17,6 +18,8 @@ export const Root: React.FC = () => (
     <Composition id="V5Emocoes" component={Emocoes} durationInFrames={EMO_DUR} fps={EMO_FPS} width={1920} height={1080} />
     {/* canal novo, etapa 2: a mesma cena em 3 tratamentos (A TOI fiel, B impacto nos picos, C anime em tudo) */}
     {(["A", "B", "C"] as const).map((k) => <Composition key={k} id={`CNVCena${k}`} component={Cena} defaultProps={{ trat: k }} durationInFrames={CENA_DUR} fps={CENA_FPS} width={1920} height={1080} />)}
+    {/* canal novo, ep. 1: os primeiros ≈ 2 min 13 s (cenas 1–4), um plano por oração */}
+    <Composition id="CNVEp1Abertura" component={Ep1} durationInFrames={EP1_DUR} fps={EP1_FPS} width={1920} height={1080} />
     <Composition id="ToiFilm" component={Film} durationInFrames={DURATION} fps={FPS} width={1920} height={1080} />
   </>
 );
