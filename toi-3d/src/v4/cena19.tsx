@@ -112,7 +112,7 @@ const p194a = (c: Ctx): Saida => {
   const li: At = (s) => {
     const k = cor(s), gz: V3 = s < 0.95 ? [-0.5, 0.52, 0.19] : s < 1.2 ? [0.0, 0.55, 0.1] : [0.6, 0.5, -0.1];
     const p = seq(s, [[0, [P(F.esperanca), { mo: 0.3, y: 0.05, p0: 0.5, p1: 0.5 }]], [0.34, [F.espanto, { mo: 0.22 }], 0.12], [0.95, [F.neutro, { o0: 1.1, o1: 1.1, b0: 0.5, b1: 0.2, a0: 0.5, a1: 0.3, mc: 0.1, y: 0, p0: 0, p1: 0 }], 0.16], [1.25, [F.neutro, { o0: 0.92, o1: 0.92, a0: 0.55, a1: 0.55, mc: -0.25, sh: -0.2 }], 0.2]]);
-    const ry = kf(s, [[0, 0.5], [0.34, -1.12, "back"]]), w = W(1.25, -0.44, ry); w.w0 = [[k[0], k[1], k[2] - 0.11], 1 - ease("io", cl((s - 0.5) / 0.3))]; w.w1 = [[k[0] + 0.03, k[1] + 0.01, k[2] + 0.1], 1];
+    /* já entra meio virada: em 0,5 o braço da coroa furava a bochecha nos três primeiros quadros */ const ry = kf(s, [[0, -0.5], [0.34, -1.12, "back"]]), w = W(1.25, -0.44, ry); w.w0 = [[k[0], k[1], k[2] - 0.11], 1 - ease("io", cl((s - 0.5) / 0.3))]; w.w1 = [[k[0] + 0.03, k[1] + 0.01, k[2] + 0.1], 1];
     return { p: P0(p as PoseP, olha(1.25, -0.44, ry, 0.77, gz)), w };
   };
   const he: At = (s) => ({ p: P0(F.alegre, acena(s, 19), { y: 0.35 * Math.abs(Math.sin(s * 9.5)), cp: -0.12, np: -0.3, ...(Math.sin(s * 9.5) ** 2 > 0.12 ? { p0: 0.6, p1: 0.6 } : {}) }), w: H(-0.44, 0.166, PI / 2 + 0.12) });

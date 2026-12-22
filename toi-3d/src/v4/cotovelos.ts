@@ -11,6 +11,6 @@ const T: Record<string, [V3 | null, V3 | null]> = {
   "13.6b|capitao0": [CRUZADO, CRUZADO], "13.6b|capitao1": [CRUZADO, CRUZADO], "13.6b|capitao2": [CRUZADO, CRUZADO], "13.9b|irmao13": [null, ABERTO],
   "20.8a|dorry": [FRENTE, FRENTE], "20.9|dorry": [FRENTE, FRENTE], "22.13|avo": [null, ABERTO], "24.7b|gil-corrida": [CRUZADO, null], "25.3b|heroi-tunel": [ABERTO, null],
   "25.7|lia-tunel": [null, ATRAS], "25.9|lia-tunel": [null, ATRAS], "25.10|lia-tunel": [null, ATRAS], "25.12|lia-tunel": [null, ATRAS], "25.13|lia-tunel": [null, ATRAS],
-  "26.7b|avo": [ABERTO, ABERTO], "26.10a|avo": [ABERTO, ABERTO], "26.10b|avo": [ABERTO, ABERTO], "28.2|avo": [LADO, FRENTE], "28.8|dorry": [null, FRENTE], "28.8|brogy": [FRENTE, null],
+  "26.7b|avo": [ABERTO, ABERTO], "26.10a|avo": [ABERTO, ABERTO], "26.10b|avo": [ABERTO, ABERTO], "28.2|avo": [LADO, LADO], "28.2|bombeiro2": [ABERTO, ABERTO], "28.8|dorry": [null, FRENTE], "28.8|brogy": [FRENTE, null],
 };
 export const comPolo = (plano: string, id: string, w: World): World => { const r = T[`${plano}|${id}`]; return r ? { ...w, ...(r[0] ? { pl0: [-r[0][0], r[0][1], r[0][2]] as V3 } : {}), ...(r[1] ? { pl1: r[1] } : {}) } : w; };
