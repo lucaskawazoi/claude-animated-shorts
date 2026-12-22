@@ -3,13 +3,13 @@ import React from "react";
 import * as THREE from "three";
 import { Def } from "./cena-util";
 import { HEROI } from "./elenco";
-import { GEO, INK, Seg, TM, desenho, toonM, useTubo } from "./malha";
+import { GEO, INK, Seg, TM, Traco, desenho, toonM, useTubo } from "./malha";
 import { emis } from "./coisas";
 import { PI, V3, cl, kf, mix, rnd, sm } from "./num";
-import { Ctx } from "./palco";
+import { Cam, Ctx } from "./palco";
 import { Fino, Gente, GenteP, V, ell, lathe } from "./coisas-l2";
 import { ACU_TP, BORDA_A, Bandeirolas, CADF, COPO_V, ChapeuFesta, Confetes, CopoPapel, CoroaPapel, FIO_A, FatiaBolo, Linha, Monte, PACU, PC, Prato, YCOROA, facetas, vidroP } from "./festa-l2";
-import { Cozinha, MESA } from "./lugar-cozinha";
+import { Cozinha, Hora, MESA, Perto } from "./lugar-cozinha";
 
 /** instante do «puf» no filme: a neve, os cacos e o herói grande contam daqui */
 export const T0 = 716.5;
@@ -26,10 +26,14 @@ export const grao = (i: number, t: number): V3 => {
   const x = mix(PACU[0], mix(-2.3, 2.4, a), q) + s, z = mix(PACU[2], mix(-1.8, 1.8, c), q) + 0.6 * s, y = mix(MESA + 0.05, H, E) - (0.34 + 0.26 * a) * ((w * w) / (w + 0.4)), chao = Math.abs(x) < 0.95 && Math.abs(z) < 0.5 ? MESA + 0.005 : 0.006;
   return [x, Math.max(y, chao), z];
 };
-/** a neve inteira; `t` = segundo do filme. `n` menor perto da câmera */
-export const Neve: React.FC<{ t: number; n?: number }> = ({ t, n = 1 }) => (t < T0 ? null : <><Pontos n={Math.round(320 * n)} k={0.015} pos={(i) => grao(i, t)} /><Pontos n={Math.round(120 * n)} k={0.03} pos={(i) => grao(i + 5000, t)} /></>);
-/** a coluna do «puf»: bolas brancas que sobem com a neve e encolhem até sumir */
-export const Coluna: React.FC<{ u: number }> = ({ u }) => (u <= 0 || u > 0.95 ? null : <>{Array.from({ length: 16 }, (_, i) => { const E = 1 - (1 - Math.min(1, u / 0.9)) ** 3, h = 0.1 + 1.5 * (i / 16), r = (0.14 + 0.12 * rnd(i + 40)) * kf(u, [[0, 0.2], [0.1, 1, "out"], [0.25 + 0.55 * rnd(i + 9), 0, "io"]]); return r < 0.004 ? null : <TM key={i} geo={GEO.sph} c="#ffffff" p={[PACU[0] + (rnd(i + 3) - 0.5) * 0.34 * E * (0.4 + h), MESA + 0.04 + h * E, PACU[2] + (rnd(i + 21) - 0.5) * 0.3 * E]} s={r} noOl sh={false} />; })}</>);
+/** a neve inteira; `t` = segundo do filme; com `cam`, some o grão colado na lente */
+export const Neve: React.FC<{ t: number; n?: number; cam?: V3 }> = ({ t, n = 1, cam }) => { if (t < T0 || n <= 0) return null; const g = (i: number): V3 => { const q = grao(i, t); return cam && Math.hypot(q[0] - cam[0], q[1] - cam[1], q[2] - cam[2]) < 0.62 ? [0, -5, 0] : q; }; return (<><Pontos n={Math.round(620 * n)} k={0.016} pos={g} /><Pontos n={Math.round(300 * n)} k={0.032} pos={(i) => g(i + 5000)} /><Pontos n={Math.round(70 * n)} k={0.052} pos={(i) => g(i + 9000)} /></>); };
+/** o «puf»: o talo sobe do açucareiro, abre em copa no teto e fica lá em cima um instante; embaixo, uma nuvem rasa cobre a mesa. As bolas encolhem até sumir */
+export const Coluna: React.FC<{ u: number }> = ({ u }) => (u <= 0 || u > 1.6 ? null : <>{Array.from({ length: 62 }, (_, i) => {
+  const k = i < 14 ? 0 : i < 40 ? 1 : 2, a = rnd(i + 3) * PI * 2, q = Math.sqrt(rnd(i + 21)), S = 1 - (1 - cl(u / 0.34)) ** 3, A = 1 - (1 - cl((u - (k === 1 ? 0.1 : 0)) / (k === 1 ? 0.8 : 0.55))) ** 3;
+  const h = k === 0 ? (0.08 + 1.62 * (i / 14)) * S : k === 1 ? mix(0.2, 1.62 + 0.16 * rnd(i + 60) - 0.22 * q * A, S) : 0.05 + 0.12 * rnd(i + 60), R = k === 0 ? 0.05 + 0.05 * A : k === 1 ? 0.05 + 1.35 * q * A : 0.06 + 0.78 * q * A;
+  const r = (k === 0 ? 0.2 + 0.1 * rnd(i + 40) : k === 1 ? 0.36 + 0.24 * rnd(i + 40) : 0.2 + 0.14 * rnd(i + 40)) * (k === 0 ? kf(u, [[0, 0.3], [0.1, 1, "out"], [0.34, 0.9], [0.62 + 0.3 * rnd(i + 9), 0, "io"]]) : kf(u, [[k === 1 ? 0.08 : 0, 0], [k === 1 ? 0.3 : 0.14, 1, "out"], [0.7, 0.95], [1.1 + 0.4 * rnd(i + 9), 0, "io"]]));
+  return r < 0.004 ? null : <TM key={i} geo={GEO.sph} c="#f4f6ff" mk="soft" p={[mix(PACU[0], k === 1 ? 0.35 : 0.42, A) + Math.cos(a) * R, MESA + 0.03 + h, PACU[2] * (k === 1 ? 1 : 0.6) + Math.sin(a) * R * (k === 2 ? 0.55 : 0.8)]} s={k === 2 ? [r * 1.25, r * 0.7, r] : r} noOl sh={false} rs={false} />; })}</>);
 
 // ---------------- açúcar derramado ----------------
 const pontilho = (k: string, w: number, h: number, ppu: number, n: number, r: [number, number], den: (x: number, z: number) => number) => new THREE.MeshBasicMaterial({ color: "#e3e9ff", transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, map: desenho(k, w, h, ppu, (g) => { g.fillStyle = "#ffffff"; for (let i = 0; i < n; i++) { const x = (rnd(i + 11) - 0.5) * w, z = (rnd(i + 4801) - 0.5) * h; if (rnd(i + 9311) > den(x, z)) continue; const q = mix(r[0], r[1], rnd(i + 77) ** 2); ell(g, x, z, q, q * 0.9); g.fill(); } }) });
@@ -60,12 +64,17 @@ export const Sobras: React.FC<{ t: number }> = ({ t }) => (<><Bandeirolas a={[-2
   <Murcho p={[-2.12, 1.2, -1.32]} c="#5aa2ff" r={[0, 0, PI]} ate={[-2.1, 1.5, -1.45]} /><Murcho p={[2.4, 0.76, -1.22]} c="#ff7fd0" r={[0, 0, PI]} ate={[2.45, 1.05, -1.3]} /><Murcho p={[-1.0, 0.085, 1.1]} c="#ff5f7e" r={[0.3, 0.5, 1.35]} /><Murcho p={[0.62, 0.085, 1.22]} c="#ffd23f" r={[0.2, -0.7, -1.4]} /><Murcho p={[1.72, 0.085, 0.55]} c="#35c4b0" r={[0.2, 0.2, 1.4]} />
   <Serpentina p={[-0.35, 0.004, 0.98]} c="#ff7fae" ry={0.5} /><Serpentina p={[1.12, 0.004, 0.86]} c="#ffd23f" ry={-0.7} s={1.1} /><Serpentina p={[-1.75, 0.004, 0.62]} c="#5aa2ff" ry={1.2} /><Confetes p={[0, 0.0035, 1.05]} r={[2, 0.55]} n={90} seed={4} /><group position={[1.3, 0.075, 1.35]} rotation={[0.2, 0.6, PI / 2 - 0.06]} scale={0.3}><ChapeuFesta c="#ff5f9a" c2="#ffd23f" /></group></>);
 export const YPRATO = MESA + 0.0165;
-/** a cozinha às 11 da noite: lua, porta fechada, mesa arrumada com o prato da coroa e o pedaço guardado. `puf` = já estourou (açúcar e cacos); `coroa` = lugar e giro da coroa (padrão: em cima do prato) */
-export const Noite: React.FC<{ c: Ctx; cam: V3; puf?: boolean; rel?: number; macro?: boolean; coroa?: { p?: V3; r?: V3; q?: THREE.Quaternion } | false; cad?: typeof CADF; luar?: boolean; lustre?: { bal?: number; acesa?: boolean } | false; risco?: boolean }> = ({ c, cam, puf = true, rel = 23.7, macro, coroa = {}, cad = CADF, luar = true, lustre = { acesa: false } }) => (<>
-  <Cozinha t={c.t} hora="lua" cam={cam} mesa="toalha" cadeiras={cad} festa porta={0} novo={1} relogio={rel} traco={macro ? 0.0014 : undefined} semQuintal={macro} lustre={lustre} /><Sobras t={c.t} />
-  <Prato p={[PC[0], MESA, PC[2]]} c="#ffd23f" /><FatiaBolo p={[PC[0] - 0.012, YPRATO, PC[2] + 0.052]} s={0.98} />{coroa ? <CoroaPapel p={coroa.p ?? [PC[0], MESA + YCOROA, PC[2]]} r={coroa.q ? undefined : coroa.r ?? [0, PI / 2, 0]} q={coroa.q} /> : null}
-  <CopoPapel p={[0.36, MESA, -0.36]} c="#5aa2ff" /><CopoPapel p={[-0.2, MESA + 0.034, 0.4]} c="#ffd23f" r={[PI / 2 - 0.1, 0, 0.9]} />
-  {luar ? <><Luar p={[1.0, 0.0075, -1.2]} ry={0.35} s={1.35} op={0.34} /><Luar p={[-0.32, MESA + 0.0017, -0.14]} ry={0.35} s={0.5} op={0.3} /></> : null}{puf ? <><Acucar /><Cacos u={c.t - T0} /></> : null}<Neve t={c.t} /></>);
+/** ponta do pavio da vela do pedaço guardado */
+export const PAVIO_FATIA: V3 = [PC[0] - 0.0164, YPRATO + 0.1155, PC[2] - 0.0063];
+/** a cozinha às 11 da noite: lua, porta fechada, mesa arrumada com o prato da coroa e o pedaço guardado. `puf` = já estourou (açúcar e cacos); `coroa` = lugar e giro da coroa (padrão: em cima do prato); `hora` = "noite" com a lâmpada ainda acesa */
+export type NoiteP = { c: Ctx; cam: V3; hora?: Hora; puf?: boolean; rel?: number; macro?: boolean; coroa?: { p?: V3; r?: V3; q?: THREE.Quaternion } | false; cad?: typeof CADF; luar?: boolean; lustre?: { bal?: number; acesa?: boolean } | false; /** false = câmera alta, que veria a surpresa por cima da coroa */ fatia?: boolean };
+export const Noite: React.FC<NoiteP> = ({ c, cam, hora = "lua", puf = true, rel = 23.7, macro, coroa = {}, cad = CADF, luar = true, lustre = { acesa: false }, fatia = true }) => (<>
+  <Cozinha t={c.t} hora={hora} cam={cam} mesa="toalha" cadeiras={cad} festa porta={0} novo={1} relogio={rel} traco={macro ? 0.0014 : undefined} semQuintal={macro} lustre={lustre} /><Sobras t={c.t} />
+  <Prato p={[PC[0], MESA, PC[2]]} c="#ffd23f" />{fatia ? <FatiaBolo p={[PC[0] + 0.033, YPRATO, PC[2] + 0.029]} r={[0, 0.95, 0]} s={0.98} /> : null}{coroa ? <CoroaPapel p={coroa.p ?? [PC[0], MESA + YCOROA, PC[2]]} r={coroa.q ? undefined : coroa.r ?? [0, PI / 2, 0]} q={coroa.q} /> : null}
+  <CopoPapel p={[0.66, MESA, -0.39]} c="#5aa2ff" /><CopoPapel p={[0.3, MESA + 0.034, 0.42]} c="#ffd23f" r={[PI / 2 - 0.1, 0, 0.9]} />
+  {luar ? <><Luar p={[1.0, 0.0075, -1.2]} ry={0.35} s={1.35} op={0.34} /><Luar p={[-0.32, MESA + 0.0017, -0.14]} ry={0.35} s={0.5} op={0.3} /></> : null}{puf ? <><Acucar /><Cacos u={c.t - T0} /></> : null}<Neve t={c.t} n={macro ? 0 : 1} cam={cam} /></>);
+/** a mesma cozinha a centímetros do pano: traço fino e o pano detalhado em cada ponto de `panos` */
+export const MicroN: React.FC<Omit<NoiteP, "cam" | "macro"> & { cam: Cam; tr?: number; panos?: V3[]; children?: React.ReactNode }> = ({ cam, tr = 0.0012, panos, children, ...r }) => (<Traco.Provider value={tr}><Noite {...r} cam={cam.p} macro />{(panos ?? [cam.l]).map((q, i) => <Perto key={i} k="toalha" p={[q[0], MESA, q[2]]} />)}{children}</Traco.Provider>);
 
 // ---------------- quem está na noite ----------------
 const FLOCO: [number, number, number, number][] = [[0, 0.5, 0.12, 0.2], [0.17, 0.45, 0.08, 0.15], [-0.18, 0.45, 0.06, 0.16], [0.05, 0.5, -0.12, 0.16], [-0.1, 0.385, 0.32, 0.075], [0.33, 0.32, 0.04, 0.1], [-0.34, 0.3, 0.0, 0.11]];
@@ -77,10 +86,10 @@ export const PES: [React.ReactNode, React.ReactNode] = [PE, PE];
 
 // ---------------- o copo de água ----------------
 const AGUA = lathe([[0.001, 0.0045], [0.0284, 0.0045], [0.0308, 0.03], [0.0324, 0.07]], 48), DISCO = new THREE.CircleGeometry(1, 56);
-const AGUAM = (() => { const m = toonM("#6fb6ff", "skin", undefined, { op: 0.5, em: "#7cc0ff", ei: 0.4 }).clone(); m.depthWrite = false; return m; })(), TOPOM = (() => { const m = toonM("#d5efff", "skin", undefined, { op: 0.75, em: "#d5efff", ei: 0.5 }).clone(); m.depthWrite = false; m.side = THREE.DoubleSide; return m; })();
-/** copo de vidro com água; `incl` = inclinação da superfície (x, z em rad), que balança e assenta */
-export const CopoAgua: React.FC<{ p: V3; cam: V3; incl?: [number, number]; s?: number }> = ({ p, cam, incl = [0, 0], s = 1 }) => { const dx = cam[0] - p[0], dz = cam[2] - p[2], L = Math.hypot(dx, dz) || 1, [ax, az] = [dz / L, -dx / L], P = (l: number, r: number, y: number): V3 => [ax * l * r, y, az * l * r]; return (<group position={p} scale={s}>
+const AGUAM = (() => { const m = toonM("#58b0ff", "skin", undefined, { op: 0.78, em: "#5fb4ff", ei: 0.5 }).clone(); m.depthWrite = false; return m; })(), TOPOM = (() => { const m = toonM("#dff4ff", "skin", undefined, { op: 0.95, em: "#dff4ff", ei: 0.6 }).clone(); m.depthWrite = false; m.side = THREE.DoubleSide; return m; })();
+/** copo de vidro com água; `r` = grossura do traço (0,0011 de perto; 0,002 a 1 m); `incl` = inclinação da superfície (x, z em rad), que balança e assenta */
+export const CopoAgua: React.FC<{ p: V3; cam: V3; incl?: [number, number]; s?: number; r?: number }> = ({ p, cam, incl = [0, 0], s = 1, r = 0.0011 }) => { const dx = cam[0] - p[0], dz = cam[2] - p[2], L = Math.hypot(dx, dz) || 1, [ax, az] = [dz / L, -dx / L], P = (l: number, r: number, y: number): V3 => [ax * l * r, y, az * l * r]; return (<group position={p} scale={s}>
   <mesh geometry={AGUA} material={AGUAM} renderOrder={4} /><mesh geometry={DISCO} material={TOPOM} renderOrder={5} position={[0, 0.07, 0]} rotation={[-PI / 2 + incl[0], incl[1], 0]} scale={0.0322} />
-  <mesh geometry={COPO_V} material={vidroP(0.12)} renderOrder={6} />{[-1, 1].map((l) => <React.Fragment key={l}><Linha a={P(l, 0.0298, 0.001)} b={P(l, 0.0325, 0.03)} r={0.0011} c={INK} /><Linha a={P(l, 0.0325, 0.03)} b={P(l, 0.0353, 0.101)} r={0.0011} c={INK} /></React.Fragment>)}
+  <mesh geometry={COPO_V} material={vidroP(0.24)} renderOrder={6} />{[-1, 1].map((l) => <React.Fragment key={l}><Linha a={P(l, 0.0298, 0.001)} b={P(l, 0.0325, 0.03)} r={r} c={INK} /><Linha a={P(l, 0.0325, 0.03)} b={P(l, 0.0353, 0.101)} r={r} c={INK} /></React.Fragment>)}
   <mesh geometry={BORDA_A} position={[0, 0.1022, 0]} rotation={[PI / 2, 0, 0]} scale={0.0705} material={toonM("#eefaff", "skin")} /><mesh geometry={FIO_A} position={[0, 0.1006, 0]} rotation={[PI / 2, 0, 0]} scale={0.0726} material={toonM(INK, "skin")} /><mesh geometry={FIO_A} position={[0, 0.0008, 0]} rotation={[PI / 2, 0, 0]} scale={0.0605} material={toonM(INK, "skin")} />
   <mesh geometry={GEO.sphL} position={[ax * -0.02 + (dx / L) * 0.027, 0.055, az * -0.02 + (dz / L) * 0.027]} rotation={[0, Math.atan2(dx, dz), 0]} scale={[0.0055, 0.05, 0.003]} material={toonM("#ffffff", "skin", undefined, { op: 0.8 })} renderOrder={7} /></group>); };
