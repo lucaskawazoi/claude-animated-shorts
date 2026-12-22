@@ -24,7 +24,7 @@ e(2.12, "c66130bd48", -10, corta=0.46, some=0.2, nome="o montinho escorrega como
 # 21.3 estala, estala, estala: puf
 e = l2(715.75)
 for k, tt in enumerate((0.09, 0.29, 0.49)): e(tt, borracha(150 + 50 * k, 380 + 90 * k, 0.12), -9 + 2 * k, nome="cresce num solavanco"); e(tt + 0.01, l2_vidro(0.3), -10 + 2 * k, nome="o vidro reclama"); e(tt + 0.05, toc(1700 + 150 * k, 0.08, 0.9), -10 + 2 * k, nome="a tampa pula")
-poe(716.5, vento(0.62, 50, 1500, 0.06, 1.3), 0, nome="puf", heroi=True); poe(716.5, tum(54, 0.5, 0.16, 0.25), -3, nome="puf"); poe(716.5, bib("c7fc403710"), -7, nome="a tampa voa")
+poe(716.5, vento(0.62, 50, 1500, 0.06, 1.3), 6, nome="puf", heroi=True); poe(716.5, tum(54, 0.5, 0.16, 0.25), 3, nome="puf"); poe(716.5, bib("c7fc403710"), -7, nome="a tampa voa")
 for i, (a, s) in enumerate(((0.16, 24), (0.23, 28), (0.33, 21), (0.47, 31), (0.62, 26))): poe(716.5 + a, sininho(NOTA(s), 0.8), -17 - i, pan=-0.4 + 0.2 * i, nome="cacos como balas")
 poe(716.72, l2_chiado(3.4), -19, nome="neve de açúcar")
 # 21.4 acorda: a mão, a outra; o riso começa e para no eco
