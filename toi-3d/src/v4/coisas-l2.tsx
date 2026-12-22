@@ -16,9 +16,9 @@ export const rrect = (g: G, ...a: [number, number, number, number, number]) => {
 /** contorno que nunca passa de `v` (m): objeto pequeno não vira mancha quando a câmera chega perto */
 export const Fino: React.FC<{ v: number; children: React.ReactNode }> = ({ v, children }) => <Traco.Provider value={Math.min(v, React.useContext(Traco))}>{children}</Traco.Provider>;
 type J = ReturnType<typeof solve>;
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-const lathe = (pts: [number, number][], n = 40) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), n);
-const once = <T,>(f: () => T) => { let v: T | undefined; return () => (v ??= f()); };
+export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+export const lathe = (pts: [number, number][], n = 40) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), n);
+export const once = <T,>(f: () => T) => { let v: T | undefined; return () => (v ??= f()); };
 
 // ---------------- roupa que anda com o corpo ----------------
 /** boneco com roupa presa ao corpo: `corpo(j, p)` recebe as juntas já com respiração, no espaço do boneco */
@@ -140,7 +140,7 @@ export const Tigela: React.FC<{ p: V3; c: string; faixa?: string; leite?: number
 export const CoroaLeite: React.FC<{ p: V3; u: number; s?: number }> = ({ p, u, s = 0.02 }) => { if (u <= 0 || u >= 1) return null; const h = Math.sin(PI * Math.min(1, u * 1.15)) , a = 0.6 + u * 0.7; return (<Fino v={0.08 * s}><group position={p} scale={s}>{Array.from({ length: 11 }, (_, i) => { const g = (i / 11) * PI * 2, hh = h * (0.75 + 0.5 * rnd(i + 11)); return (<group key={i} rotation={[0, -g, 0]}><TM geo={GEO.mecha} c="#ffffff" mk="skin" p={[a + hh * 0.14, hh * 0.42, 0]} r={[0, 0, -0.32]} s={[0.36, Math.max(0.02, hh), 0.36]} ol={0.8} /><TM geo={GEO.sphL} c="#ffffff" mk="skin" p={[a + 0.2 + u * 0.75 * (0.7 + rnd(i)), hh * 1.15 + 0.2 * Math.sin(PI * u), 0]} s={0.17 * (1 - u * 0.5)} ol={0.8} /></group>); })}</group></Fino>); };
 
 /** perfil de torno sem quina */
-const liso = (pts: [number, number][], m = 5) => new THREE.CatmullRomCurve3(pts.map(([x, y]) => V(x, y, 0)), false, "centripetal").getPoints(pts.length * m).map((q) => [Math.max(0.001, q.x), q.y] as [number, number]);
+export const liso = (pts: [number, number][], m = 5) => new THREE.CatmullRomCurve3(pts.map(([x, y]) => V(x, y, 0)), false, "centripetal").getPoints(pts.length * m).map((q) => [Math.max(0.001, q.x), q.y] as [number, number]);
 const COL_C = lathe(liso([[0.001, -0.5], [0.2, -0.47], [0.36, -0.36], [0.46, -0.18], [0.5, 0], [0.475, 0.02], [0.44, -0.14], [0.33, -0.3], [0.18, -0.4], [0.001, -0.43]]), 96);
 /** colher: a concha centrada na origem (Ø 3,6 × 5 cm, borda em y = 0), cabo indo para −x. `leite` 0..1 enche a concha */
 export const Colher: React.FC<{ p?: V3; r?: V3; s?: number; leite?: number; cabo?: number; c?: string }> = ({ p, r, s = 1, leite = 0, cabo = 0.13, c = "#cdd8ee" }) => { const tb = useTubo(9, 12); tb.c0 = 0.4;
