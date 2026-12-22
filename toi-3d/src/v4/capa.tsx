@@ -52,11 +52,33 @@ const capa3 = (c: Ctx): Saida => {
       {K.map(([d, x, z, f, fase, ry], i) => <Vivo key={i} d={d} at={() => ({ p: P0(f, corre(fase, 1), { ...both([0.7, 0.75, 0.2], "aberta"), np: -0.1 }), w: { pos: [x, 0.04, z], ry } })} t={c.t} t0={0} cam={cam.p} q={1024} seed={i + 3} semMola vida={0} />)}</>),
     dom: <Rotulo x={70} y={250} num="30" un="m" tom="verm" s={0.95} seta={[600, 190, 850, 270, -0.18]} /> };
 };
+// ---------------- foto do canal: a cabeça dele de frente, o topete inteiro, fundo que se vê a 32 px (o centro 1080×1080 vira o círculo) ----------------
+const foto = (c: Ctx): Saida => {
+  const g = { p: P0(F.sagaz, { ny: 0.2, gx: 0.25, gy: 0.1, nr: -0.05, np: -0.02, sh: 0.1 }), w: { pos: [0, 0, 0] as V3, ry: 0, k: 1 } }, H = naCabeca(HEROI, solve(HEROI, g.p, g.w), [0, 0, 0]), cam: Cam = { p: add3(H, [0, 0.1, 4.3]), l: add3(H, [0, 0.13, 0]), fov: 26 };
+  return { cam, luz: luzT(H, 6, [-0.3, 0.9, 1]), foco: 4.3, faixa: 6, boke: 0, ao: 0.06, sat: 0.2, contraste: 0.08, vin: 0, nos: (<><mesh position={add3(H, [0, 0, -3])}><planeGeometry args={[30, 20]} /><meshBasicMaterial color="#ffc81f" toneMapped={false} /></mesh>
+    {Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * 2 * Math.PI, b = a + Math.PI / 14, R = 9, z = -2.9, v = new Float32Array([0, 0, 0, Math.cos(a) * R, Math.sin(a) * R, 0, Math.cos(b) * R, Math.sin(b) * R, 0]); return <mesh key={i} position={add3(H, [0, 0.05, z])}><bufferGeometry><bufferAttribute attach="attributes-position" args={[v, 3]} /></bufferGeometry><meshBasicMaterial color="#ffe168" toneMapped={false} side={2} /></mesh>; })}
+    <Vivo d={HEROI} at={() => g} t={c.t} t0={0} cam={cam.p} q={3072} seed={1} semMola vida={0} ol={1.25} /></>) };
+};
+// ---------------- faixa do canal: TOPETE, com a cabeça dele no lugar do O; tudo o que importa cabe na faixa do meio (1160×317 no quadro de 1920) ----------------
+const RAIOS = (H: V3, z: number) => (<><mesh position={add3(H, [0, 0, z - 0.1])}><planeGeometry args={[90, 60]} /><meshBasicMaterial color="#ffc81f" toneMapped={false} /></mesh>{Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * 2 * Math.PI, b = a + Math.PI / 18, R = 40, v = new Float32Array([0, 0, 0, Math.cos(a) * R, Math.sin(a) * R, 0, Math.cos(b) * R, Math.sin(b) * R, 0]); return <mesh key={i} position={add3(H, [0, 0, z])}><bufferGeometry><bufferAttribute attach="attributes-position" args={[v, 3]} /></bufferGeometry><meshBasicMaterial color="#ffe168" toneMapped={false} side={2} /></mesh>; })}</>);
+const LETRAS = () => { const px = 244, cv = document.createElement("canvas").getContext("2d")!; cv.font = `900 ${px}px Mont9`; const w = (t: string) => cv.measureText(t).width - 6, D = px * 0.86, g = 14, tot = w("T") + g + D + g + w("PETE"), x0 = 960 - tot / 2; return { px, D, xT: x0, xO: x0 + w("T") + g + D / 2, xP: x0 + w("T") + g + D + g, base: 574 + px * 0.35, w }; };
+const faixa = (c: Ctx): Saida => {
+  const L = LETRAS(), fov = 20, DC = 12, h = DC * Math.tan((fov * Math.PI) / 360), M = (x: number, y: number, z = 0): V3 => { const k = (DC - z) / DC; return [((x - 960) / 540) * h * k, ((540 - y) / 540) * h * k, z]; };
+  const cam: Cam = { p: [0, 0, DC], l: [0, 0, 0], fov }, kO = ((L.D / 540) * h) / 1.0, alvo = M(L.xO, 581), g0 = { p: P0(F.sagaz, { ny: 0.16, gx: 0.2, gy: 0.05, nr: -0.04 }), w: { pos: [0, 0, 0] as V3, ry: 0, k: kO } }, o0 = naCabeca(HEROI, solve(HEROI, g0.p, g0.w), [0, 0, 0]), cabO = { p: g0.p, w: { pos: [alvo[0] - o0[0], alvo[1] - o0[1], alvo[2] - o0[2]] as V3, ry: 0, k: kO } };
+  // quem espia por trás das letras: a cabeça no ponto dado, o corpo some atrás da letra
+  const espia = (d: Def, o: PoseP[], x: number, y: number, k: number, ry: number) => { const p = P0(...o), q = naCabeca(d, solve(d, p, { pos: [0, 0, 0], ry, k }), [0, 0, 0]), a = M(x, y, -0.6); return { p, w: { pos: [a[0] - q[0], a[1] - q[1], a[2] - q[2]] as V3, ry, k } }; };
+  const G: [Def, { p: any; w: any }][] = [[LIA, espia(LIA, [F.alegre, { ...both([0.5, 0.75, 0.3], "aberta"), ny: -0.2 }], L.xP + L.w("P") * 0.95 + 56, 451, 0.39, -0.1)], [TEO, espia(TEO, [F.sorriso, { ny: -0.35, gx: -0.5 }], L.xP + L.w("PETE") - 88, 447, 0.41, -0.15)], [HEROI, espia(HEROI, [F.espanto, { ...both([0.7, 0.8, 0.2], "aberta"), ny: 0.2, gx: 0.4 }], L.xT + L.w("T") * 0.5, 460, 0.15, 0.1)]];
+  const T = (t: string, x: number) => ["#14102b", "#ffffff"].map((k, i) => <text key={t + i} x={x} y={L.base} style={{ fontFamily: "Mont9", fontWeight: 900, fontSize: L.px, letterSpacing: -2 }} fill={i ? "#ffffff" : "#14102b"} stroke={i ? "none" : "#14102b"} strokeWidth={i ? 0 : 44} strokeLinejoin="round" transform={i ? undefined : "translate(0 9)"}>{t}</text>);
+  return { cam, luz: luzT([0, 0, 0], 8, [-0.3, 0.9, 1]), foco: DC, faixa: 20, boke: 0, ao: 0.05, sat: 0.2, contraste: 0.08, vin: 0, nos: (<>{RAIOS([0, 0, 0], -4)}<Vivo d={HEROI} at={() => cabO} t={c.t} t0={0} cam={cam.p} q={2048} seed={1} semMola vida={0} soCabeca ol={1.3} />{G.map(([d, s], i) => <Vivo key={i} d={d} at={() => s} t={c.t} t0={0} cam={cam.p} q={1536} seed={i + 2} semMola vida={0} soCabeca={i === 1} ol={1.2} />)}</>),
+    dom: <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>{T("T", L.xT)}{T("PETE", L.xP)}</svg> };
+};
 export const CAPAS: ((c: Ctx) => Saida)[] = [
   capa1,
   doFilme(165.66, <Rotulo x={1330} y={236} num="2" un="cm" tom="verde" s={0.9} rot={3} seta={[1560, 280, 1440, 372, -0.2]} />),
   capa3,
   doFilme(464.6, <Rotulo x={80} y={260} num="30" un="m" tom="verm" />),
+  foto,
+  faixa,
 ];
 export const Capas: React.FC = () => {
   const fr = useCurrentFrame(), { width, height } = useVideoConfig(), [h] = useState(() => delayRender("fonte da capa")), [ok, poe] = useState(false);
