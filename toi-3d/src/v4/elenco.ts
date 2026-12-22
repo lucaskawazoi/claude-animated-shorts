@@ -23,16 +23,16 @@ export const GIL: Def = { ...BASE, id: "gil", k: 0.6, leg: 0.98, torso: 1.02, sh
 
 const kid = (id: string, o: Omit<Partial<Def>, "face"> & { face?: Partial<FaceDef> }): Def => ({ ...BASE, id, k: 0.52, leg: 0.6, torso: 0.8, arm: 0.8, top: "#3d7be0", topD: "#2a5bb0", legs: "#3b3f78", kind: "hoodie", hair: "afro", hairC: "#25213b", hairD: "#4a4470", paint: "liso", ...o, face: { ...FACE, ...(o.face ?? {}) } });
 export const TURMA: Def[] = [
-  kid("bia", { hair: "liso", hairC: "#1e1b2e", hairD: "#3d3858", top: "#ff8a1f", topD: "#d4650a", kind: "sweater", paint: "faixa", face: { lashes: true }, girth: 0.78 }), // capitã
-  kid("davi", { hair: "afro", hairC: "#2a2140", top: "#2f7df0", topD: "#1c56b8", k: 0.55, leg: 0.68, hood: true, cord: "#fff", skin: "#ffffff" }), // capitão
-  kid("nina", { hair: "bob", hairC: "#ffcf4a", hairD: "#d69c1c", top: "#e8453b", topD: "#b52c25", kind: "sweater", paint: "estrela", k: 0.5, face: { lashes: true, blush: 0.3 } }),
-  kid("ravi", { hair: "cachos", hairC: "#7a4524", hairD: "#4a2812", top: "#38c06a", topD: "#1f8f4b", paint: "listras", kind: "sweater", k: 0.51 }),
-  kid("cora", { hair: "afro", hairC: "#f0762a", hairD: "#b8521a", top: "#9a5bea", topD: "#6f38bb", kind: "sweater", face: { freckles: true, lashes: true }, girth: 0.95, paint: "bolinhas" }),
-  kid("leo", { hair: "gorro", hairC: "#6c7488", hairD: "#2b2840", band: "#ffc42e", top: "#4f60dd", topD: "#3543a8", kind: "sweater", paint: "goleiro", k: 0.54, leg: 0.66, girth: 0.98 }), // goleiro
-  kid("mel", { hair: "rabo", hairC: "#a35a2a", hairD: "#6d3616", band: "#19b5a5", top: "#19b5a5", topD: "#0e8579", kind: "sweater", paint: "coracao", face: { lashes: true }, k: 0.5 }),
-  kid("gui", { hair: "topo", hairC: "#3a2c24", hairD: "#1f1712", top: "#f05a8c", topD: "#bf3566", kind: "shirt", paint: "listras", k: 0.53, girth: 1.05 }),
-  kid("yuki", { hair: "bob", hairC: "#15121f", hairD: "#37314f", top: "#ffd84a", topD: "#d8a91c", kind: "sweater", paint: "faixa", face: { th: 0.34 }, k: 0.49 }),
-  kid("beto", { hair: "gorro", hairC: "#c43a6b", hairD: "#7f1e42", band: "#fff", top: "#7f8ba6", topD: "#566078", kind: "hoodie", hood: true, cord: "#fff", k: 0.56, leg: 0.7, girth: 0.92 }),
+  kid("bia", { hair: "liso", hairC: "#1e1b2e", hairD: "#3d3858", top: "#ff8a1f", topD: "#d4650a", kind: "sweater", paint: "faixa", face: { lashes: true, bw: 0.034, bl: 0.18, th: 0.3 }, girth: 0.78 }), // capitã
+  kid("davi", { hair: "afro", hairC: "#2a2140", top: "#2f7df0", topD: "#1c56b8", k: 0.55, leg: 0.68, hood: true, cord: "#fff", skin: "#ffffff", face: { rx: 0.08, ry: 0.128, bw: 0.056, bl: 0.15, nose: 0.8 } }), // capitão
+  kid("nina", { hair: "bob", hairC: "#ffcf4a", hairD: "#d69c1c", top: "#e8453b", topD: "#b52c25", kind: "sweater", paint: "estrela", k: 0.5, face: { lashes: true, blush: 0.4, gap: true, rx: 0.082, ry: 0.13, th: 0.34, brow: "#b5801a", bw: 0.036 } }),
+  kid("ravi", { hair: "cachos", hairC: "#7a4524", hairD: "#4a2812", top: "#38c06a", topD: "#1f8f4b", paint: "listras", kind: "sweater", k: 0.51, glasses: "redondo", face: { rx: 0.066, ry: 0.104, brow: "#4a2812", bw: 0.05 } }),
+  kid("cora", { hair: "afro", hairC: "#f0762a", hairD: "#b8521a", top: "#9a5bea", topD: "#6f38bb", kind: "sweater", face: { freckles: true, lashes: true, brow: "#a8481a", bw: 0.05, th: 0.33, blush: 0.25 }, girth: 0.95, paint: "bolinhas" }),
+  kid("leo", { hair: "gorro", hairC: "#6c7488", hairD: "#2b2840", band: "#ffc42e", top: "#4f60dd", topD: "#3543a8", kind: "sweater", paint: "goleiro", k: 0.54, leg: 0.66, girth: 0.98, face: { rx: 0.068, ry: 0.108, bw: 0.06, bl: 0.2, th: 0.285, nose: 0.95 } }), // goleiro
+  kid("mel", { hair: "rabo", hairC: "#a35a2a", hairD: "#6d3616", band: "#19b5a5", top: "#19b5a5", topD: "#0e8579", kind: "sweater", paint: "coracao", face: { lashes: true, rx: 0.086, ry: 0.136, brow: "#6d3616", bw: 0.032, bl: 0.14, my: 0.262 }, k: 0.5 }),
+  kid("gui", { hair: "topo", hairC: "#3a2c24", hairD: "#1f1712", top: "#f05a8c", topD: "#bf3566", kind: "shirt", paint: "listras", k: 0.53, girth: 1.05, face: { gap: true, blush: 0.45, th: 0.35, ry: 0.11, bw: 0.05, bl: 0.13, my: 0.24 } }),
+  kid("yuki", { hair: "bob", hairC: "#15121f", hairD: "#37314f", top: "#ffd84a", topD: "#d8a91c", kind: "sweater", paint: "faixa", face: { th: 0.35, rx: 0.07, ry: 0.098, bw: 0.03, bl: 0.13, blush: 0.4 }, k: 0.49 }),
+  kid("beto", { hair: "gorro", hairC: "#c43a6b", hairD: "#7f1e42", band: "#fff", top: "#7f8ba6", topD: "#566078", kind: "hoodie", hood: true, cord: "#fff", k: 0.56, leg: 0.7, girth: 0.92, face: { ry: 0.108, bw: 0.054, bl: 0.2, brow: "#5a2038", nose: 1.1, bags: 0.2, my: 0.262 } }),
 ];
 /** versão de 6 anos de alguém (lembranças): menor e mais cabeçudo, com a mesma roupa em miniatura */
 export const crianca = (d: Def, f = 0.74): Def => ({ ...d, id: `${d.id}-6`, k: d.k * f * 1.02, leg: d.leg * 0.66, torso: d.torso * 0.74, arm: d.arm * 0.76, sh: d.sh * 0.84, girth: d.girth * 0.86, headK: 1.12, face: { ...d.face, gap: true } });

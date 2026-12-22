@@ -77,7 +77,8 @@ batida-herói (`heroi=True`) no máximo 1 a cada 10 s; os silêncios escritos na
 A folha de 6 quadros por segundo esconde defeito: olhe **um quadro de cada plano em 1920×1080**, um por vez, com a ordem «este quadro tem de ser foto de parede». Na cena 1–4 isso achou 20 defeitos que três leituras de folha não viram.
 **Já existe pronto (use, não refaça):** `Patio` (escola pintada, hera, giz, grama), `Casa` (tábuas, floreira, telha), `Arvore`, `Arbusto flor=`, `Vaso`, `Capim faixas=`, `NuvemFofa` (vista de cima), `Feira`/`BarracaV`/`Baloes`
 (cena3), `Velharias` (homenagens), `Quarto` (hora muda a cor da parede, vista e estrelas na janela, reflexo no chão, brinquedos), `Prateleira`, `Brinquedos`; em `efeitos`: `NaLente` + `Touceira`/`Galho` (primeiro plano
-desfocado preso à câmera), `Ciscos` (poeira de luz); em `cabine`: `Facho … livre semPe` (raio de sol sem recorte duro).
+desfocado preso à câmera), `Ciscos` (poeira de luz); em `cabine`: `Facho … livre semPe` (raio de sol sem recorte duro); em `quarto`: `Paninho` (edredom na mão de um gigante), `Fachada fundo={-2.4}` (gigante atrás da janela:
+sem isso o painel escuro corta a cabeça), `Parede semSombra` (teto visto de raspão, que serrilhava); em `cena4`: `Regador` (origem na mão). A `TURMA` tem um rosto por criança: não troque só o cabelo.
 **O que procurar no quadro grande:**
 1. Área lisa grande (parede, chão, céu): ponha desenho por textura de canvas (tábua, tijolo, sombra do beiral, mancha, risco de giz), não mais objetos. `desenho(…, ppu, f, 4096)` se a peça tem mais de 10 m.
 2. Fundo sem história: cada lugar ganha 3 coisas que só aquele dono teria (o esqueleto da aula de ciências, a amarelinha, o baú de brinquedos).
@@ -87,3 +88,8 @@ desfocado preso à câmera), `Ciscos` (poeira de luz); em `cabine`: `Facho … l
 6. Listras na parede distante quando a câmera está perto do chão: planos colados demais. Afaste a decoração 5 cm da parede.
 7. Efeito que some por transparência vira fantasma: faça sumir encolhendo.
 8. Disco sem detalhe (corneta de frente, bule de costas) não se reconhece: gire até a silhueta dizer o que é.
+9. Braço ou perna que atravessa parede: a linha do ombro até a mão tem de cruzar o plano da parede DENTRO do vão. Faça a conta (fração do caminho em z) antes de escolher o alvo da mão.
+10. Topete em raio encostado em teto ou cabeceira: `tu: 2.1` na pose deita o topete para o lado; sem isso ele fura a madeira.
+11. Objeto na mão: a origem do objeto é a alça, presa na palma (punho + 0,1 na direção do braço). Água, fumaça e luz nascem na ponta calculada, nunca num número solto.
+12. Desenho de criança, rabisco e estampa: nunca zigue-zague (lê como W, N, M). Sol, coração e flor servem.
+13. `ao: 0.12` quando o rosto do gigante enche o quadro (a sombra de contato cresce com a escala e vira fumaça).
