@@ -182,7 +182,7 @@ const Plateia: React.FC<{ c: Ctx; cam: V3 }> = ({ c, cam }) => {
 };
 const p205a = (c: Ctx): Saida => { const cam: Cam = { p: [0.0, MESA + 0.045, 0.42], l: [0, 0.795, -0.6], fov: 46, near: 0.004 }; return palco(c, cam, { faixa: 0.9, boke: 1.1, foco: [0, 0.7, -0.4] }, <Plateia c={c} cam={cam.p} />, { cad: [[-0.5, -0.88, 0]] as any }); };
 /** o Hajrudin de chapéu: cabeça e ombros por cima da mesa, UMA pata nas teclas graves. O herói fica nas agudas, embaixo do focinho */
-const Pianista: React.FC<{ t: number }> = ({ t }) => <Cao p={[0.05, -0.22, 0.95]} ry={PI} s={0.55} t={t} pose="pe" boca={0.55 + 0.2 * Math.sin(t * 9)} olho={1.05} olhar={[0, -0.25]} cab={[0.04, 0, 0.08 * Math.sin(t * 5)]} rabo={1} orelha={0.3} pata={[0.285, 1.45 + 0.03 * Math.max(0, Math.sin(t * 13)), 1.15]} chapeu={<ChapeuFesta c="#ff5f9a" c2="#ffd23f" />} />;
+const Pianista: React.FC<{ t: number }> = ({ t }) => <Cao p={[0.05, -0.22, 0.95]} ry={PI} s={0.55} t={t} pose="pe" boca={0.55 + 0.2 * Math.sin(t * 9)} olho={1.05} olhar={[0, -0.25]} cab={[0.04, 0, 0.08 * Math.sin(t * 5)]} rabo={1} orelha={0.3} bigode pata={[0.285, 1.45 + 0.03 * Math.max(0, Math.sin(t * 13)), 1.15]} chapeu={<ChapeuFesta c="#ff5f9a" c2="#ffd23f" />} />;
 /** o que os celulares filmam: o cachorro */
 const TELACAO = desenho("tela-cao", 0.07, 0.14, 2600, (g) => {
   g.fillStyle = "#ffb765"; g.fillRect(-0.035, -0.07, 0.07, 0.14); g.lineWidth = 0.0018; g.strokeStyle = INK;
@@ -209,7 +209,7 @@ const p205c = (c: Ctx): Saida => {
     nos: (<><Sala c={c} cam={cam.p} cad={[[-0.5, -0.88, 0]] as any} {...TARDE} /><LiaV at={L} t={tt} t0={0} cam={cam.p} q={1280} seed={8} /></>) };
 };
 const p205d = (c: Ctx): Saida => {
-  const { tt } = c, h = tecla(7), cam: Cam = { p: [h[0] - 0.004, h[1] + 0.007, h[2] - 0.05], l: [h[0] + 0.004, h[1] + 0.0245, h[2]], fov: 50, near: 0.003 };
+  const { tt } = c, h = tecla(7), cam: Cam = { p: [h[0] - 0.004, h[1] + 0.007, h[2] - 0.05], l: [h[0] + 0.004, h[1] + 0.028, h[2]], fov: 60, near: 0.003 };
   const he: At = (s) => ({ p: seq(s, [[0, [P(F.gargalha), { ...BRACO.fim, np: -0.06, ny: 0.1 }]], [0.1, [F.sorriso, { o0: 1, o1: 1, gx: -0.4, gy: 0.4 }], 0.08], [0.2, [F.espanto, { ny: 0.75, gx: 0.8, gy: 0.5, ...both([0.75, 0.2, 0.15], "aberta") }], 0.1], [0.36, [F.neutro, { o0: 0.95, o1: 0.95, b0: -0.1, b1: 0.2, mc: -0.3, mw: 0.36, ny: 0.05, gx: -0.3, gy: 0.3, ...both([0.42, -0.6, 0.15], "aberta"), sq: -0.03 }], 0.13, "io"]]), w: H(h[0], h[2], PI, h[1] - MESA - 0.0006) });
   return { cam, luz: <LuzCozinha hora="laranja" alvo={[0.03, MESA + 0.03, 0.27]} r={0.3} dir={[0.45, 0.85, -0.6]} />, foco: [h[0], h[1] + 0.016, h[2]], faixa: 0.05, boke: 2.4, ao: 0.006,
     nos: (<Micro c={c} cam={cam} {...TARDE} pano={[0, 0, 0.3]} cad={[]} tr={0.001} frente><Teclado t={695} /><Heroi at={he} c={c} cam={cam} seed={6} /><Pianista t={c.t} /></Micro>) };
