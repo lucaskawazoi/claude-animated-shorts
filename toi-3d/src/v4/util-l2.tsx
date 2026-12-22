@@ -3,7 +3,8 @@ import React from "react";
 import * as THREE from "three";
 import { Def, P, Pose, PoseP, World, seq, solve } from "./cena-util";
 import { PI, V3, cl, nrm3 } from "./num";
-import { Ctx } from "./palco";
+import { Cam, Ctx, Vivo } from "./palco";
+import { HEROI } from "./elenco";
 import { MESA } from "./lugar-cozinha";
 import { CaixaCereal, Jarra, Tigela, Torrada } from "./coisas-l2";
 
@@ -35,3 +36,7 @@ export const olha = (x: number, z: number, ry: number, y: number, alvo: V3, f = 
 export const parado = (d: Def, x: number, z: number, ry: number, base: PoseP[], muda: [number, PoseP | PoseP[], number?, string?][] = [], alvo?: (u: number) => V3, y = 0): At => (u) => { const p = seq(u, [[0, [...base]], ...muda] as any); return { p: alvo ? P0(p as any, olha(x, z, ry, y + d.k * 1.75, alvo(u))) : p, w: W(x, z, ry, undefined, y) }; };
 /** ponto do mundo a partir de quem está em [x, z] virado para ry: o = [para o lado 1, altura, para a frente] em metros */
 export const loc = (x: number, z: number, ry: number, o: V3): V3 => [x + o[0] * Math.cos(ry) + o[2] * Math.sin(ry), o[1], z - o[0] * Math.sin(ry) + o[2] * Math.cos(ry)];
+/** herói de 2 cm em cima da mesa: escala, lugar e boneco */
+export const kH = 0.0094;
+export const H = (x: number, z: number, ry = 0, y = 0, k = kH): World => W(x, z, ry, k, MESA + 0.0006 + y);
+export const Heroi: React.FC<Omit<React.ComponentProps<typeof Vivo>, "d" | "t" | "t0" | "cam"> & { c: Ctx; cam: Cam; d?: Def }> = ({ c, cam, d = HEROI, ...r }) => <Vivo q={900} seed={1} {...(r as any)} d={d} t={c.tt} t0={0} cam={cam.p} />;

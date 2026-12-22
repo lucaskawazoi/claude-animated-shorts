@@ -3,8 +3,9 @@ import React from "react";
 import { B, Def, F, M, P, PoseP } from "./cena-util";
 import { TEO } from "./elenco";
 import { PI, V3 } from "./num";
-import { Ctx, Vivo } from "./palco";
-import { Cozinha, Hora, RetSol } from "./lugar-cozinha";
+import { Cam, Ctx, Vivo } from "./palco";
+import { Traco } from "./malha";
+import { Cozinha, Hora, MESA, Perto, RetSol } from "./lugar-cozinha";
 import { AVO, Avo } from "./coisas-l2";
 import { SENTA, YS, both, parado } from "./util-l2";
 import { AMIGOS, BROGY, CADF, ChapeuFesta, DORRY, Enfeites, LIAV, LiaV, MesaFesta, Velho } from "./festa-l2";
@@ -25,3 +26,5 @@ export const Turma: React.FC<{ c: Ctx; cam: V3; so?: string; olhar?: (u: number)
 /** a cozinha da festa montada: enfeites, mesa posta, porta aberta e o retângulo de sol. `macro` = câmera a 2 cm do pano */
 export const Sala: React.FC<{ c: Ctx; cam: V3; hora?: Hora; sem?: string; cad?: typeof CADF; mesa?: boolean; macro?: boolean; mf?: Partial<React.ComponentProps<typeof MesaFesta>>; sol?: React.ComponentProps<typeof RetSol> | false; rel?: number; lustre?: { bal?: number; acesa?: boolean } | false; frente?: boolean }> = ({ c, cam, hora = "festa", sem, cad = CADF, mesa = true, macro, mf, sol, rel = 16, lustre, frente }) => (<>
   <Cozinha t={c.t} hora={hora} cam={cam} mesa={mesa ? "toalha" : false} cadeiras={cad} festa porta={1} novo={1} relogio={rel} traco={macro ? 0.0014 : undefined} semQuintal={macro} lustre={lustre} />{sol === false ? null : <RetSol {...(sol ?? {})} />}<Enfeites t={c.t} frente={frente} />{mesa ? <MesaFesta t={c.t} sem={sem} cam={cam} {...mf} /> : null}</>);
+/** a mesma festa a 2 cm do pano: traço fino, sem quintal e com o pano detalhado perto da câmera */
+export const Micro: React.FC<Omit<React.ComponentProps<typeof Sala>, "cam" | "macro"> & { cam: Cam; tr?: number; pano?: V3; children?: React.ReactNode }> = ({ cam, tr = 0.0012, pano, children, ...r }) => (<Traco.Provider value={tr}><Sala {...r} cam={cam.p} macro /><Perto k="toalha" p={[(pano ?? cam.l)[0], MESA, (pano ?? cam.l)[2]]} />{children}</Traco.Provider>);
