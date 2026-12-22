@@ -6,6 +6,7 @@ import { ell } from "../paint";
 import { PI, V3, cl, mix, ns, rnd } from "./num";
 import { GEO, TM, Traco, Tubo, desenho, inkM, toonM, useTubo } from "./malha";
 import { Patio } from "./mundo";
+import { Ciscos } from "./efeitos";
 import { Glow } from "../sets";
 
 const R = 16; // raio do couro cabeludo nesta escala
@@ -44,14 +45,14 @@ export const Cabine: React.FC<{ t: number; fora?: Fora; vento?: number; semTeto?
         {[...Array(9)].map((_, i) => { const a = (i / 8 - 0.5) * 1.9; return <TM key={i} geo={GEO.capo} c="#ffe9d6" p={[Math.sin(a) * (rTop + 0.02), -0.06, Math.cos(a) * (rTop + 0.02)]} r={[0, a, PI / 2]} s={[0.2, 0.62, 0.2]} noOl />; })}</group>
       {[[-0.62, 0.52], [0.7, 0.62], [2.6, 0.5], [-2.5, 0.55]].map(([a, th], i) => { const p: V3 = [Math.sin(a) * Math.sin(th) * 8.1, Math.cos(th) * 4.84, Math.cos(a) * Math.sin(th) * 8.1]; return <group key={i} position={p}><mesh geometry={GEO.sphL} material={new THREE.MeshBasicMaterial({ color: "#eaf7ff" })} scale={0.42} /><TM geo={GEO.tor} c="#e9d7a0" r={[PI / 2, 0, 0]} s={[0.62, 0.62, 0.7]} noOl /></group>; })}
     </group>}
-    {semTeto ? null : <Facho a={[-2.35, 3.0, 3.1]} b={[0.05, 0, -0.1]} r={0.75} />}
+    {semTeto ? null : <><Facho a={[-2.35, 3.0, 3.1]} b={[0.05, 0, -0.1]} r={0.75} op={0.23} livre semPe /><Facho a={[2.45, 3.1, 2.6]} b={[1.5, 0, -1.6]} r={0.5} op={0.2} livre semPe /><Facho a={[1.7, 3.2, -2.4]} b={[-0.9, 0, -1.9]} r={0.42} op={0.2} livre semPe /><Ciscos p={[0, 1.5, 0]} s={[7, 3, 5]} t={t} n={70} k={0.06} op={0.7} /></>}
     {semFora ? null : <group rotation={[fora.pit ?? 0, 0, fora.roll ?? 0]}><group rotation={[0, -fora.yaw, 0]}><group position={[-fora.x * S, -(1.72 + (fora.y ?? 0)) * S, -fora.z * S]} scale={S}><Patio lod={1} t={t} semCeu={semTeto} />{nos}</group></group></group>}
   </Traco.Provider>);
 };
 /** facho de sol pelo ilhós */
-const fachoT = desenho("facho", 1, 1, 256, (g) => { const gr = g.createLinearGradient(-0.5, 0, 0.5, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.5, "rgba(255,255,255,0.8)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(-0.5, -0.5, 1, 1); g.globalCompositeOperation = "destination-in"; const g2 = g.createLinearGradient(0, -0.5, 0, 0.5); g2.addColorStop(0, "rgba(0,0,0,0.9)"); g2.addColorStop(1, "rgba(0,0,0,0.12)"); g.fillStyle = g2; g.fillRect(-0.5, -0.5, 1, 1); });
-export const Facho: React.FC<{ a: V3; b: V3; r: number; op?: number; c?: string }> = ({ a, b, r, op = 0.34, c = "#fff2cf" }) => { const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), L = D.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), D.clone().normalize()), m = React.useMemo(() => new THREE.MeshBasicMaterial({ map: fachoT, transparent: true, opacity: op, color: c, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), [op, c]), M = A.clone().addScaledVector(D, 0.5);
-  return (<><group position={M} quaternion={q}>{[0, PI / 3, (2 * PI) / 3].map((y) => <mesh key={y} material={m} rotation={[0, y, 0]} renderOrder={9}><planeGeometry args={[r * 2, L]} /></mesh>)}</group><Glow p={[b[0], b[1] + 0.03, b[2]]} s={r * 2.6} c="#ffe9b0" o={0.5} /></>); };
+const fachoT = desenho("facho", 1, 1, 256, (g) => { const gr = g.createLinearGradient(-0.5, 0, 0.5, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.5, "rgba(255,255,255,0.8)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(-0.5, -0.5, 1, 1); g.globalCompositeOperation = "destination-in"; const g2 = g.createLinearGradient(0, -0.5, 0, 0.5); g2.addColorStop(0, "rgba(0,0,0,0.9)"); g2.addColorStop(0.7, "rgba(0,0,0,0.3)"); g2.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = g2; g.fillRect(-0.5, -0.5, 1, 1); });
+export const Facho: React.FC<{ a: V3; b: V3; r: number; op?: number; c?: string; /** sem a poça de luz no pé */ semPe?: boolean; /** passa por cima de tudo: não recorta em quem cruza o facho */ livre?: boolean }> = ({ a, b, r, op = 0.34, c = "#fff2cf", semPe, livre }) => { const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), L = D.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), D.clone().normalize()), m = React.useMemo(() => new THREE.MeshBasicMaterial({ map: fachoT, transparent: true, opacity: op, color: c, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: !livre, side: THREE.DoubleSide }), [op, c, livre]), M = A.clone().addScaledVector(D, 0.5);
+  return (<><group position={M} quaternion={q}>{[0, PI / 3, (2 * PI) / 3].map((y) => <mesh key={y} material={m} rotation={[0, y, 0]} renderOrder={9}><planeGeometry args={[r * 2, L]} /></mesh>)}</group>{semPe ? null : <Glow p={[b[0], b[1] + 0.03, b[2]]} s={r * 2.6} c="#ffe9b0" o={0.5} />}</>); };
 void ell; void cl; void inkM;
 
 // ---------------- joaninha (a montaria de quem tem 2 cm) ----------------
