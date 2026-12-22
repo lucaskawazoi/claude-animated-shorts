@@ -72,3 +72,18 @@ Regras do Lucas: sem LETRA na imagem (número e ícone podem); a cara do herói 
 ## 7. Som
 Os efeitos entram pelo instante da batida, com os mesmos números do plano: `scripts/ep1-som-v4.py` (cabeçalho explica os níveis). Um som por ideia, seco, curto; detalhe cede à voz;
 batida-herói (`heroi=True`) no máximo 1 a cada 10 s; os silêncios escritos na direção ficam sem trilha. Nada de API: acervo pago ou síntese.
+
+## 8. Segunda passada: só beleza (depois da cena pronta, antes de entregar)
+A folha de 6 quadros por segundo esconde defeito: olhe **um quadro de cada plano em 1920×1080**, um por vez, com a ordem «este quadro tem de ser foto de parede». Na cena 1–4 isso achou 20 defeitos que três leituras de folha não viram.
+**Já existe pronto (use, não refaça):** `Patio` (escola pintada, hera, giz, grama), `Casa` (tábuas, floreira, telha), `Arvore`, `Arbusto flor=`, `Vaso`, `Capim faixas=`, `NuvemFofa` (vista de cima), `Feira`/`BarracaV`/`Baloes`
+(cena3), `Velharias` (homenagens), `Quarto` (hora muda a cor da parede, vista e estrelas na janela, reflexo no chão, brinquedos), `Prateleira`, `Brinquedos`; em `efeitos`: `NaLente` + `Touceira`/`Galho` (primeiro plano
+desfocado preso à câmera), `Ciscos` (poeira de luz); em `cabine`: `Facho … livre semPe` (raio de sol sem recorte duro).
+**O que procurar no quadro grande:**
+1. Área lisa grande (parede, chão, céu): ponha desenho por textura de canvas (tábua, tijolo, sombra do beiral, mancha, risco de giz), não mais objetos. `desenho(…, ppu, f, 4096)` se a peça tem mais de 10 m.
+2. Fundo sem história: cada lugar ganha 3 coisas que só aquele dono teria (o esqueleto da aula de ciências, a amarelinha, o baú de brinquedos).
+3. Sem profundidade: algo desfocado na frente, a ação no meio, ar claro no fundo. O rosto continua sendo o ponto mais claro e limpo.
+4. Luz sem hora: diga a hora pela cor da parede, pela vista e por um desenho de luz no chão. Noite é azul, nunca marrom. Ponto de luz longe do teto (perto, estoura uma mancha).
+5. Coisa branca passando na frente de cabeça branca (gaivota, nuvem, poeira) lê como risco no rosto. Objeto de cenário na frente do rosto de quem fala: mude o objeto.
+6. Listras na parede distante quando a câmera está perto do chão: planos colados demais. Afaste a decoração 5 cm da parede.
+7. Efeito que some por transparência vira fantasma: faça sumir encolhendo.
+8. Disco sem detalhe (corneta de frente, bule de costas) não se reconhece: gire até a silhueta dizer o que é.
