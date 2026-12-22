@@ -8,10 +8,10 @@ import { HEROI, LIA } from "./elenco";
 import { drawFace } from "./rosto";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm, win } from "./num";
 import { Cam, Ctx, Plano, Saida, Vivo } from "./palco";
-import { GEO, INK, Placa, Seg, TM, Traco, desenho, toonM } from "./malha";
+import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
 import { Clarao, Impacto, tremor } from "./efeitos";
 import { At, P0, both, fala } from "./util-l2";
-import { Halo, emis } from "./coisas";
+import { Conta, Halo, emis } from "./coisas";
 import { Avo, Gente } from "./coisas-l2";
 import { Filhote, HP, Pata } from "./coisas-l3";
 import { Sola } from "./coisas-l4";
@@ -137,8 +137,6 @@ const p279 = (c: Ctx): Saida => {
 };
 // ---------------- 27.10 um, dois, três, quatro, cinco, seis ----------------
 const CONTA = [0, 0.51, 1.22, 1.94, 2.39, 2.86], AGUA10 = -0.72;
-/** o número que salta quando a pata conta: fica no ar; branco, o sete é amarelo */
-const Conta: React.FC<{ n: number; p: V3; s: number; t: number; cam: V3 }> = ({ n, p, s, t, cam }) => { const tx = desenho(`conta27-${n}`, 1, 1.2, 300, (g) => { const x = g as unknown as CanvasRenderingContext2D; x.save(); x.translate(0, 0.42); x.scale(0.01, 0.01); x.font = "800 120px Baloo"; x.textAlign = "center"; x.lineJoin = "round"; x.lineWidth = 24; x.strokeStyle = INK; x.strokeText(String(n), 0, 0); x.fillStyle = n === 7 ? "#ffd23c" : "#ffffff"; x.fillText(String(n), 0, 0); x.restore(); }), k = s * ease("elas", cl(t / 0.32)) * (1 + 0.05 * Math.sin(t * 7)); return t <= 0 ? null : <Placa t={tx} p={add3(p, [0, 0.12 * s * Math.sin(t * 3.1), 0])} s={[k, 1.2 * k]} cam={cam} rot={0.1 * Math.sin(n * 5)} o={24} dt={false} />; };
 const p2710 = (c: Ctx): Saida => {
   const { t, tt } = c, cam: Cam = { ...camContagem, p: [-0.05, 0.158, 0.82 - 0.012 * tt], l: [-0.05, 0.122, 0] }, xm = kf(tt, [[0, XC(0) + 0.33], ...CONTA.flatMap((n, i) => [[n + 0.07, XC(i) + 0.33], [Math.min((CONTA[i + 1] ?? 9) - 0.08, n + 0.34), XC(Math.min(5, i + 1)) + 0.33, "sm"]] as [number, number, any][]), [9, XC(5) + 0.33]]), d = ease("io", cl(CONTA.reduce((a, n) => a + Math.max(0, 1 - Math.abs(tt - n) / 0.17), 0))), v4 = CONTA[3], gira = 1 - ease("back", (tt - v4 + 0.12) / 0.16), alivio = CONTA.filter((n) => tt > n).length / 6;
   const hp: V3 = [0, mix(0.84, 0.45, d), mix(0.26, 0.5, d)], bat = CONTA.reduce((a, n) => a + win(tt, n - 0.02, n + 0.12, 0.05), 0), k9: V3 = [0, AGUA10, 0];

@@ -2,7 +2,7 @@
 import React from "react";
 import * as THREE from "three";
 import { G, ell, rrect, txt } from "../paint";
-import { PI, V3, cl, mix, rnd, sm } from "./num";
+import { PI, V3, add3, cl, ease, mix, rnd, sm } from "./num";
 import { GEO, INK, Placa, Seg, TM, Traco, Tubo, desenho, inkM, toonM } from "./malha";
 import { Cx, chaoM } from "./mundo";
 
@@ -73,6 +73,8 @@ const Cacos: React.FC<{ p: V3; s: number; u: number }> = ({ p, s, u }) => (<Trac
 /** martelo de desenho animado: cabeça vermelha enorme, cabo listrado; origem na ponta de baixo do cabo, +y para a cabeça */
 export const Martelo: React.FC<{ p: V3; r?: V3; q?: THREE.Quaternion; s?: number }> = ({ p, r, q, s = 1 }) => (<group position={p} rotation={r} quaternion={q} scale={s}>{Array.from({ length: 8 }, (_, i) => <TM key={i} geo={GEO.cyl} c={i % 2 ? "#ffffff" : "#ffc42e"} p={[0, 0.07 + i * 0.125, 0]} s={[0.075, 0.127, 0.075]} />)}<TM geo={GEO.cyl} c="#e8362a" p={[0, 1.12, 0]} r={[0, 0, PI / 2]} s={[0.4, 0.52, 0.4]} />{[-1, 1].map((k) => <TM key={k} geo={GEO.cyl} c="#ffc42e" p={[k * 0.29, 1.12, 0]} r={[0, 0, PI / 2]} s={[0.44, 0.09, 0.44]} />)}</group>);
 /** balão metalizado em forma de número */
+/** número que salta e fica no ar (a pata conta, o sino bate): branco com contorno de tinta; `cor` para o que vale mais */
+export const Conta: React.FC<{ n: number; p: V3; s: number; t: number; cam: V3; cor?: string }> = ({ n, p, s, t, cam, cor = n === 7 ? "#ffd23c" : "#ffffff" }) => { const tx = desenho(`conta-${n}-${cor}`, 1.5, 1.2, 300, (g) => { const x = g as unknown as CanvasRenderingContext2D; x.save(); x.translate(0, 0.42); x.scale(0.01, 0.01); x.font = "800 120px Baloo"; x.textAlign = "center"; x.lineJoin = "round"; x.lineWidth = 24; x.strokeStyle = INK; x.strokeText(String(n), 0, 0); x.fillStyle = cor; x.fillText(String(n), 0, 0); x.restore(); }), k = s * ease("elas", cl(t / 0.32)) * (1 + 0.05 * Math.sin(t * 7)); return t <= 0 ? null : <Placa t={tx} p={add3(p, [0, 0.12 * s * Math.sin(t * 3.1), 0])} s={[1.5 * k, 1.2 * k]} cam={cam} rot={0.1 * Math.sin(n * 5)} o={24} dt={false} />; };
 export const BalaoNumero: React.FC<{ n: string; p: V3; s?: number; c?: string; cam: V3; t: number; ate?: V3 }> = ({ n, p, s = 0.6, c = "#ff5f9a", cam, t, ate }) => { const tx = desenho(`balao-${n}-${c}`, 1.2, 1.4, 300, (g) => { g.save(); g.translate(0, 0.42); g.scale(0.01, 0.01); g.font = "800 128px Baloo"; g.textAlign = "center"; g.lineJoin = "round"; g.lineWidth = 26; g.strokeStyle = INK; g.strokeText(n, 0, 0); g.lineWidth = 15; g.strokeStyle = c; g.strokeText(n, 0, 0); g.fillStyle = c; g.fillText(n, 0, 0); g.restore(); g.fillStyle = "rgba(255,255,255,0.8)"; g.beginPath(); ell(g, -0.12, -0.36, 0.13, 0.032, -0.05); g.fill(); }); return (<>{ate ? <Seg a={ate} b={[p[0], p[1] - 0.38 * s, p[2]]} r={0.004} c="#ffffff" ol={0.5} /> : null}<Placa t={tx} p={p} s={[1.2 * s, 1.4 * s]} cam={cam} rot={0.08 * Math.sin(t * 3)} o={3} /></>); };
 const toldoG = once(() => { const g = new THREE.PlaneGeometry(1, 1, 24, 10), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const v = 0.5 - a.getY(i), u = a.getX(i); a.setXYZ(i, u, -0.42 * v - 0.12 * v * v, v + 0.0 * u); } g.computeVertexNormals(); return g; });
 const listra = (c: string, n = 10) => desenho(`toldo-${c}-${n}`, 1, 1, 256, (g) => { for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? "#ffffff" : c; g.fillRect(-0.5 + i / n, -0.5, 1 / n + 0.003, 1); } });

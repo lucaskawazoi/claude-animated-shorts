@@ -106,7 +106,7 @@ const FIO_A = cordaTex("azul", "#2f63d8", "#1d3f9e", "#6b9bff"), FIO_P = cordaTe
 const NF = 36, YF = (i: number) => -0.008 + 0.0021 * i;
 const ParedeFios: React.FC<{ z?: number; t: number; vibra?: (i: number) => number }> = ({ z = 0.503, t, vibra }) => (<Fino v={0.00028}>{Array.from({ length: NF }, (_, i) => <TM key={i} geo={GEO.cyl} c="#ffffff" mk="soft" map={i % 8 > 4 ? FIO_P : FIO_A} p={[i % 2 ? 0.006 : 0, MESA + YF(i), z + 0.25 * YF(i) + 0.0003 * Math.sin(t * 2.2 + i * 0.5) + (vibra?.(i) ?? 0)]} r={[0, 0, PI / 2]} s={[0.0025, 0.5, 0.0025]} />)}</Fino>);
 /** a ponta de fio solta da barra, com um cachinho */
-const FioSolto: React.FC<{ a: V3; b: V3; c?: string }> = ({ a, b, c = "#2f63d8" }) => (<Fino v={0.00022}><Seg a={a} b={b} r={0.00062} c={c} /></Fino>);
+const FioSolto: React.FC<{ a: V3; b: V3; c?: string }> = ({ a, b, c = "#5b9dff" }) => (<Fino v={0.00026}><Seg a={a} b={b} r={0.00074} c={c} /></Fino>);
 const ZH = 0.4965, luzFios = <LuzCozinha hora="festa" alvo={[0, MESA + 0.01, 0.48]} r={0.16} dir={[0.55, 0.8, -0.75]} />;
 /* ---- 19.11a · uma azul, uma preta: ele descobre ---- */
 const p1911a = (c: Ctx): Saida => {
