@@ -66,6 +66,7 @@ PLANOS = {   # frase em que o corte cai → molde e imagem
 }
 
 CLIPE = {}
+JANELA = {}
 SAIDA = 'sacred-teste1.mp4'
 import os
 if os.environ.get('EP'):   # episódio inteiro: o arquivo do episódio troca SEQ, APRES, CLIPE, DIVIDIDA, PLANOS, FALA, SALTO
@@ -94,6 +95,9 @@ def plano():
             dur = SALTO; ff('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', dur, pecas / f'{s}.wav')
         elif s in APRES:
             clipe = D / f'apres/{clip(s)}.mp4'
+            if not clipe.exists() and os.environ.get('RASCUNHO'):   # clipe ainda não gravado: silêncio do tamanho estimado (150 palavras/min × VEL)
+                n = round((len(APRES_TEXTO[clip(s)].split()) / 2.5 / VEL + PAUSA) * FPS); ff('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', n / FPS, pecas / f'{s}.wav')
+                segs.append(dict(id=s, f0=f, f1=f + n, t0=f / FPS, tipo='apres')); f += n; continue
             fala = FALA.get(s) or fim_da_fala(str(D / f'apres/{clip(s)}-eric.mp3')) + 0.25
             total = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', clipe],
                                          capture_output=True, text=True).stdout)
@@ -165,7 +169,10 @@ _img = {}
 def img(p, pb=False):
     k = (p, pb)
     if k not in _img:
-        im = Image.open(D / p).convert('RGB'); im.thumbnail((2400, 2400))
+        if not (D / p).exists() and os.environ.get('RASCUNHO'):   # decupagem antes das imagens: cartão cinza com o nome
+            im = Image.new('RGB', (1536, 1024), (96, 92, 86)); ImageDraw.Draw(im).text((768, 512), Path(p).stem, font=FN(700, 110), fill=(20, 20, 20), anchor='mm')
+        else: im = Image.open(D / p).convert('RGB')
+        im.thumbnail((2400, 2400))
         if pb: im = ImageOps.colorize(ImageOps.autocontrast(ImageOps.grayscale(im), 1), (28, 22, 16), (236, 226, 204))
         _img[k] = im
     return _img[k]
@@ -317,6 +324,35 @@ def moldar(p, n):
             d.text((x + 48, y + 36), num, font=FN(700, 40), fill=(255, 255, 255, int(255 * k)), anchor='mm')
             espacado(d, (x + 128, y + 14), txt, FN(600, 44), (44, 34, 26, int(255 * k)), 6)
         return Image.alpha_composite(q.convert('RGBA'), lay).convert('RGB')
+    if m == 'mapa':        # mapa antigo: aproxima do estado até o lugar, o alfinete cai e o nome aparece (recurso novo do ep3)
+        if 'b' not in cache:
+            im = Image.open(D / p['img']).convert('RGB'); px, py = p['ponto']; k = max(W / im.width, H / im.height) * p.get('z1', 2.6)
+            cache['g'] = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); cache['p'] = (px * im.width * k, py * im.height * k)
+        g, (gx, gy) = cache['g'], cache['p']; z0 = min(g.width / W, g.height / H) * 0.995
+        e = min(1, u / min(p.get('chega', 2.6), dur)); e = e * e * (3 - 2 * e); z = z0 * (1 / z0) ** e * (1 - 0.006 * u / 3)   # escala geométrica: a aproximação é constante
+        z = max(z, 0.9); w, h = W * z, H * z; cx = g.width / 2 + (gx - g.width / 2) * e ** 0.6; cy = g.height / 2 + (gy - g.height / 2) * e ** 0.6
+        x0, y0 = min(max(cx - w * p.get('eixo', 0.5), 0), g.width - w), min(max(cy - h * 0.56, 0), g.height - h)
+        q = g.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + w, y0 + h)).convert('RGBA')
+        q = Image.blend(q, ImageOps.colorize(ImageOps.grayscale(q), (40, 28, 16), (238, 224, 192)).convert('RGBA'), 0.55)
+        if 'v' not in cache: cache['v'] = vinheta(Image.new('RGB', (W, H), (255, 255, 255)), 0.62)
+        q = ImageChops.multiply(q.convert('RGB'), cache['v']).convert('RGBA')
+        X, Y = (gx - x0) / z, (gy - y0) / z; t0 = p.get('cai', 1.5); k = max(0, min(1, (u - t0) / 0.28))
+        if k > 0:
+            lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+            alt = 520 * (1 - k * k); salto = 14 * max(0, 1 - abs((u - t0 - 0.36) / 0.08)) if u > t0 + 0.28 else 0; yb = Y - alt - salto
+            som_ = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(som_).ellipse((X - 4 + alt * 0.3, Y - 6, X + 54 + alt * 0.3, Y + 12), fill=(0, 0, 0, int(150 * k)))
+            q = Image.alpha_composite(q, som_.filter(ImageFilter.GaussianBlur(6)))
+            d.line((X, yb, X + 12, yb - 78), fill=(206, 204, 198, 255), width=6)
+            d.ellipse((X + 14 - 31, yb - 104 - 31, X + 14 + 31, yb - 104 + 31), fill=(184, 30, 26, 255)); d.ellipse((X + 1, yb - 122, X + 15, yb - 108), fill=(248, 150, 140, 230))
+            al = max(0, min(1, (u - t0 - 0.45) / 0.3))
+            if al > 0:
+                f_ = FN(700, 46); larg = sum(d.textlength(ch, font=f_) + 9 for ch in p['lugar']) - 9; fa = FS(400, 40)
+                bx, by = X + 78, Y - 150; bw = max(larg, fa.getlength(p['ano'])) + 64
+                if bx + bw > W - 60: bx = X - 60 - bw
+                d.rectangle((bx, by, bx + bw, by + 138), fill=(244, 236, 216, int(245 * al)), outline=(120, 92, 60, int(255 * al)), width=2)
+                espacado(d, (bx + 32, by + 22), p['lugar'], f_, (52, 36, 22, int(255 * al)), 9); d.text((bx + 32, by + 80), p['ano'], font=fa, fill=(176, 72, 30, int(255 * al)))
+            q = Image.alpha_composite(q, lay)
+        return q.convert('RGB')
     if m == 'versiculo':   # página da KJV: referência em versalete vermelho, texto em serifa, zoom lento
         if 'b' not in cache:
             b = papel(); d = ImageDraw.Draw(b); f = FS(400, 66); larg = int(BW * 0.66); x0 = (BW - larg) // 2
@@ -385,6 +421,13 @@ def dividida(q, fundo, u):
     ImageDraw.Draw(b).rectangle((1075, 0, 1079, H), fill=(20, 20, 20))
     return b
 
+def janelinha(q, fundo, u, dur, cache={}):
+    """Ele numa janela pequena no canto, sobre uma pintura em tela cheia com zoom lento (DNA §6, enquadramento c)."""
+    if fundo not in cache: cache[fundo] = vinheta(ImageOps.fit(img(fundo), (BW, BH), Image.LANCZOS), 0.35)
+    b = camera(cache[fundo], u, dur).convert('RGBA'); j = q.crop((W // 2 - 620, 0, W // 2 + 620, 930)).resize((620, 465), Image.LANCZOS)
+    colar(b, copia(j, 620 + 20, 465 + 20, borda=10), W - 390, H - 300, 0)
+    return b.convert('RGB')
+
 def quadros(n0=0, n1=None):
     P = json.loads((D / 'plano.json').read_text()); n1 = n1 or P['N']
     vivos = {}
@@ -396,8 +439,9 @@ def quadros(n0=0, n1=None):
             yield vivos['VINHETA'].ler(); continue
         if p['molde'] == 'apres':
             if p['id'] not in vivos: vivos[p['id']] = Apres(p['id'], n - p['a'])
-            q = vivos[p['id']].ler()
+            q = vivos[p['id']].ler() or ImageOps.fit(img('img/apresentador-edit.png'), (W, H))
             if p['id'] in DIVIDIDA: q = dividida(q, DIVIDIDA[p['id']], (n - p['a']) / FPS)
+            if p['id'] in JANELA: q = janelinha(q, JANELA[p['id']], (n - p['a']) / FPS, (p['b'] - p['a']) / FPS)
             yield q; continue
         yield moldar(p, n - p['a'])
 

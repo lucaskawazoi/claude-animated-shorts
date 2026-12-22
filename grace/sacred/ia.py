@@ -7,6 +7,15 @@ from pathlib import Path
 GERAR = '/home/lucaskawazoi/development/my-hub/channels/quempaga/camadas/ferramentas/gerar.py'
 ACAB = (' A genuine-looking antique photograph, sepia-toned silver gelatin print, visible film grain, soft vignette, slight fading and a few '
         'tiny scratches, natural documentary composition, period-accurate clothing and objects. No text, no captions, no watermark, no border.')
+ACABS = {   # acabamento por época (ep3): 3º campo do pedido
+    'sepia': ACAB,
+    'pb': (' A genuine-looking black-and-white 35 mm snapshot from the late 1960s, printed on slightly yellowed photo paper: neutral grey tones, coarse film grain, '
+           'a little soft, available light, natural documentary composition, period-accurate American clothing and objects. No text, no captions, no watermark, no border.'),
+    'tubo': (' A genuine-looking old photograph, soft focus and heavy film grain, almost monochrome; the only color in the whole picture is the faint blue-white glow of the '
+             'glass tube, like a hand-tinted print. Natural documentary composition, period-accurate clothing. No text, no captions, no watermark, no border.'),
+    'gravura': (' A genuine 19th-century wood engraving printed in black ink on aged off-white paper, fine cross-hatching, dramatic light, no color, no text, no caption, no border.'),
+    'puro': '',
+}
 M = 'the same young woman as in the reference photo (same face, dark hair pinned up, white high-collared shirtwaist blouse)'
 P = {
     'margaret': ('Studio cabinet-card portrait photograph from 1902 of a 19-year-old Irish-American young woman, a hotel telephone operator: dark hair '
@@ -52,12 +61,12 @@ P = {
                      'dark suit, standing at a tall window of a hotel room high above Fifth Avenue at night, holding the earpiece of a '
                      'candlestick telephone to his ear, city lights below; seen from the side.', ['ARQ:tesla1890-0.jpg']),
 }
-if __import__('os').environ.get('PEDIDOS'): P.update({k: (v[0], v[1]) for k, v in __import__('json').load(open(__import__('os').environ['PEDIDOS'])).items()})
+if __import__('os').environ.get('PEDIDOS'): P.update({k: tuple(v) for k, v in __import__('json').load(open(__import__('os').environ['PEDIDOS'])).items()})
 pasta = Path(sys.argv[1]); pasta.mkdir(parents=True, exist_ok=True)
 nomes = sys.argv[2:] or list(P)
 
 def um(n):
-    acab = (' A genuine 19th-century wood engraving printed in black ink on aged off-white paper, fine cross-hatching, dramatic light, '
+    acab = ACABS[P[n][2]] if len(P[n]) > 2 else (' A genuine 19th-century wood engraving printed in black ink on aged off-white paper, fine cross-hatching, dramatic light, '
             'no color, no text, no caption, no border.') if P[n][0].startswith('Engraving') else ACAB
     txt = pasta / f'{n}.txt'; txt.write_text(P[n][0] + acab)
     refs = [str(pasta.parent / 'arquivo' / r[4:]) if r.startswith('ARQ:') else str(pasta / f'{r}.png') for r in P[n][1]]
