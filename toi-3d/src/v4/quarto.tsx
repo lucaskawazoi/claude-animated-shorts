@@ -15,7 +15,7 @@ const L: Record<Hora, { sol: string; i: number; amb: number; ceu: string; chao: 
   manha: { sol: "#fff0d0", i: 2.15, amb: 1.6, ceu: "#dfe6ff", chao: "#e6c0c8", dir: [-0.5, 0.95, 1.0], jan: "#8fd8ff" },
   dia: { sol: "#fff6e4", i: 2.2, amb: 1.65, ceu: "#e2ebff", chao: "#e8c8c0", dir: [-0.5, 0.95, 1.0], jan: "#8fd8ff" },
   tarde: { sol: "#ffc27a", i: 2.2, amb: 1.4, ceu: "#ffd9c0", chao: "#d890a0", dir: [0.9, 0.55, 0.9], jan: "#ff9f5a" },
-  noite: { sol: "#d9d2ff", i: 1.15, amb: 1.5, ceu: "#b3a7ff", chao: "#7a66d6", dir: [0.5, 0.95, 0.8], jan: "#2b2f86" },
+  noite: { sol: "#e4deff", i: 1.6, amb: 1.32, ceu: "#b3a7ff", chao: "#7a66d6", dir: [0.5, 0.95, 0.8], jan: "#2b2f86" },
 };
 export const LuzQuarto: React.FC<{ hora: Hora; alvo: V3; r?: number; far?: number; dir?: V3; k?: number }> = ({ hora, alvo, r = 2.6, far = 16, dir, k = 1 }) => { const l = L[hora]; return <Sol alvo={alvo} r={r} far={far} dir={dir ?? l.dir} i={l.i * k} amb={l.amb * k} cor={l.sol} ceu={l.ceu} chao={l.chao} />; };
 export const janelaCor = (h: Hora) => L[h].jan;

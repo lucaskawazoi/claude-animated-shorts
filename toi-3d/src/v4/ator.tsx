@@ -183,7 +183,7 @@ const Marcas: React.FC<{ p: Pose; d: Def; at: V3; k: number; cam: V3; t: number;
     {au > 0.02 ? <Placa t={aura(f2)} p={pt(0, 0.05, -0.62)} s={2.6 * k * (0.9 + 0.1 * au)} cam={cam} op={cl(au)} o={-1} /> : null}
     {ch > 0.02 ? <Placa t={choque(f2)} p={pt(0, 0, -0.62)} s={2.6 * k * (0.75 + 0.3 * ch)} cam={cam} op={cl(ch * 2)} o={-1} /> : null}
     {p.sweat > 0.05 ? [[0.44, 0.3, 0.9, 0], [-0.46, 0.18, 0.7, 0.4]].map(([x, y, s, o], i) => { const u = ((t * 0.55 + o) % 1); return i && p.sweat < 0.7 ? null : <Placa key={i} t={gota} p={pt(x + (x > 0 ? 0.05 : -0.05), y - 0.32 * u * u, 0.42)} s={[0.3 * s * k * p.sweat, 0.4 * s * k * p.sweat]} cam={cam} op={1 - sm(0.8, 1, u)} o={13} />; }) : null}
-    {bolha > 0.03 ? <Placa t={bolhaT} p={pt(0.12 + 0.13 * bolha, -0.14 + 0.05 * bolha, 0.56)} s={0.42 * bolha * k} cam={cam} o={13} /> : null}
+    {bolha > 0.03 ? <Placa t={bolhaT} p={pt(0.03 + 0.1 * bolha, -0.19 - 0.02 * bolha, 0.56)} s={0.42 * bolha * k} cam={cam} o={13} /> : null}
   </>);
 };
 

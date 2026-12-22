@@ -5,7 +5,7 @@ import { Ator } from "./ator";
 import { B, Def, F, Key, M, P, Pose, PoseP, World, anda, blend, corre, naCabeca, seq, solve, soma } from "./cena-util";
 import { HEROI, LIA, NORA, TURMA } from "./elenco";
 import { PI, V3, add3, cl, ease, kf, kick, mix, mix3, ns, ring, rnd, sm, win } from "./num";
-import { Cam, Ctx, Plano, Saida, Vivo } from "./palco";
+import { Cam, Ctx, Plano, Saida, Vivo, comAr } from "./palco";
 import { Sol } from "./luz";
 import { Arbusto, Arvore, Casa, Ceu, Cx, Mochila, Morro, Nuvem, chaoM } from "./mundo";
 import { Clarao, Estalo, Estrelas, Impacto, Poeira, Riscos, tremor } from "./efeitos";
@@ -89,7 +89,7 @@ const dist = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
 
 // 3.6 a 3.10 · em cima do balcão, visto do lado da Nora: os objetos na frente, os dois irmãos do outro lado
 const olham = (i: 0 | 1, alvoX: (u: number) => number, cara: (u: number) => PoseP) => (u: number): { p: Pose; w: World } => { const x = i ? 0.42 : -0.42, a = alvoX(u), yaw = Math.atan2(a - x, 1.1) * 0.9; return { p: P0(cara(u), { ny: yaw, np: 0.16, gx: cl((a - x) * 1.4, -1, 1), gy: -0.35, h0: "solta", h1: "solta" }), w: { pos: [x, i ? 0.3 : 0.1, -0.86], ry: 0, k: i ? 0.455 : 0.56, w0: [[x - (i ? 0.25 : 0.31), BH + 0.03, -0.435], 1], w1: [[x + (i ? 0.25 : 0.31), BH + 0.03, -0.435], 1] } }; }; // mãos na beira do balcão, cara livre
-const CenBalcao: React.FC<{ t: number; /** onde o balcão acaba à esquerda */ fim?: number }> = ({ t, fim = -1.6 }) => (<><group rotation={[0, PI, 0]}><Feira t={t} gente={false} /></group><Traco.Provider value={0.009}><Cx s={[1.6 - fim, 0.05, 0.95]} p={[(1.6 + fim) / 2, BH - 0.025, 0]} c="#17a3b8" rd={0.015} mk="body" /><mesh position={[(1.6 + fim) / 2, BH / 2, 0]} material={toonM("#128296", "soft")}><boxGeometry args={[1.58 - fim, BH - 0.06, 0.9]} /></mesh>{Array.from({ length: 34 }, (_, i) => -1.5 + (i % 17) * 0.185 < fim + 0.05 ? null : <mesh key={i} rotation={[-PI / 2, 0, 0]} position={[-1.5 + (i % 17) * 0.185 + (i > 16 ? 0.09 : 0), BH + 0.0015, i > 16 ? 0.12 : -0.14]} material={chaoM("#ffffff")} receiveShadow><circleGeometry args={[0.028, 18]} /></mesh>)}<Poste x={fim - 0.02} z={-0.5} h={2.4} /><Poste x={1.62} z={-0.5} h={2.4} /></Traco.Provider></>);
+const CenBalcao: React.FC<{ t: number; /** onde o balcão acaba à esquerda */ fim?: number }> = ({ t, fim = -1.6 }) => (<><group rotation={[0, PI, 0]}><Feira t={t} gente={false} /></group><Traco.Provider value={0.009}><Cx s={[1.6 - fim, 0.05, 0.95]} p={[(1.6 + fim) / 2, BH - 0.025, 0]} c="#3d66dd" rd={0.015} mk="body" /><mesh position={[(1.6 + fim) / 2, BH / 2, 0]} material={toonM("#2b4bb0", "soft")}><boxGeometry args={[1.58 - fim, BH - 0.06, 0.9]} /></mesh>{Array.from({ length: 34 }, (_, i) => -1.5 + (i % 17) * 0.185 < fim + 0.05 ? null : <mesh key={i} rotation={[-PI / 2, 0, 0]} position={[-1.5 + (i % 17) * 0.185 + (i > 16 ? 0.09 : 0), BH + 0.0015, i > 16 ? 0.12 : -0.14]} material={chaoM("#ffffff")} receiveShadow><circleGeometry args={[0.028, 18]} /></mesh>)}<Poste x={fim - 0.02} z={-0.5} h={2.4} /><Poste x={1.62} z={-0.5} h={2.4} /></Traco.Provider></>);
 const luzBal = <Sol alvo={[0, BH, -0.1]} r={1.5} far={14} dir={[-0.6, 0.95, 0.75]} i={2.1} amb={1.7} />;
 const RX = -0.34, PX = 0.05, AX = 0.42;
 const p36 = (c: Ctx): Saida => { // relógio de bolso e as patinhas
@@ -182,8 +182,8 @@ const Sombra: React.FC<{ op: number }> = ({ op }) => { const tx = desenho("sombr
 /** cortina de pano listrado que fecha a cena */
 const Cortina: React.FC<{ u: number; t: number }> = ({ u }) => (u <= 0 ? null : <>{[0, 1].map((k) => <div key={k} style={{ position: "absolute", top: 0, bottom: 0, width: 1000, [k ? "right" : "left"]: -1000 + 1000 * u, background: "repeating-linear-gradient(90deg, #5a2fa8 0 46px, #4a2492 46px 92px, #3a1a78 92px 104px)", boxShadow: "0 0 60px 10px rgba(10,4,40,0.6)" }} />)}<div style={{ position: "absolute", inset: 0, background: "#0d0626", opacity: sm(0.8, 1, u) }} /></>);
 
-export const CENA3: Plano[] = [
+export const CENA3: Plano[] = comAr([
   { id: "3.1", t0: 61.76, f: p31 }, { id: "3.2", t0: 64.68, f: p32 }, { id: "3.3", t0: 65.78, f: p33 }, { id: "3.4", t0: 67.04, f: p34 }, { id: "3.5", t0: 68.94, f: p35 }, { id: "3.6", t0: 71.98, f: p36 }, { id: "3.7", t0: 73.38, f: p37 }, { id: "3.8", t0: 74.64, f: p38 },
   { id: "3.9", t0: 75.8, f: p39 }, { id: "3.10", t0: 78.28, f: p310 }, { id: "3.11", t0: 81.08, f: p311 }, { id: "3.12", t0: 83.2, f: p312 }, { id: "3.13", t0: 85.82, f: p313 }, { id: "3.14", t0: 87.6, f: p314 }, { id: "3.15", t0: 89.96, f: p315 }, { id: "3.15b", t0: 90.96, f: p315b }, { id: "3.15c", t0: 92.24, f: p315c },
-];
+], null);
 void add3; void corre;

@@ -40,6 +40,8 @@ export const Riscos: React.FC<{ t: number; tipo?: "lado" | "foco"; op?: number; 
 export const Clarao: React.FC<{ op: number; c?: string }> = ({ op, c = "#ffffff" }) => (op <= 0.003 ? null : <div style={{ position: "absolute", inset: 0, background: c, opacity: op }} />);
 /** folha seca / papel ao vento */
 export const Folhinha: React.FC<{ p: V3; t: number; s?: number; c?: string }> = ({ p, t, s = 0.2, c = "#e8902e" }) => (<group position={p} rotation={[0.5 * Math.sin(t * 6), 0.5 * Math.sin(t * 4.1), t * 5]} scale={s}><TM geo={GEO.mecha} c={c} s={[0.66, 1, 0.1]} /><TM geo={GEO.capo} c="#9a4f14" p={[0, -0.03, 0.05]} s={[0.04, 0.34, 0.02]} noOl /><TM geo={GEO.capo} c="#9a4f14" p={[0.03, -0.6, 0]} r={[0, 0, 0.25]} s={[0.06, 0.14, 0.06]} ol={0.8} /></group>);
+/** tufo seco de faroeste: rola quando não sobrou ninguém */
+export const Tufo: React.FC<{ p: V3; giro: number; s?: number }> = ({ p, giro, s = 0.36 }) => (<group position={p} rotation={[0, 0, -giro]} scale={s}>{Array.from({ length: 11 }, (_, i) => <TM key={i} geo={GEO.torF} c={["#c08a45", "#a06d30", "#d6a45c"][i % 3]} r={[rnd(i) * PI, rnd(i * 3) * PI, rnd(i * 5) * PI]} s={[0.78 + 0.22 * rnd(i * 7), 0.7 + 0.3 * rnd(i * 9), 0.7]} ol={0.55} />)}</group>);
 /** tremor de câmera por pancadas [[instante, força], …] */
 export const tremor = (t: number, ps: [number, number][]): [number, number, number] => { let x = 0, y = 0, r = 0; ps.forEach(([a, f], i) => { const u = t - a; if (u < 0 || u > 0.7) return; const e = f * Math.exp(-u * 8.5); x += e * Math.sin(u * 95 + i); y += e * Math.cos(u * 83 + i * 2) * 1.15; r += e * 0.4 * Math.sin(u * 71 + i); }); return [x, y, r]; };
 void ell; void mix; void toonM;

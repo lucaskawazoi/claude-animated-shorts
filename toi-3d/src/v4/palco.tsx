@@ -45,6 +45,8 @@ export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; w: number
     {s.dom ? <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${w / 1920})`, transformOrigin: "0 0" }}>{s.dom}</div> : null}
   </AbsoluteFill>);
 };
+/** ar entre as coisas: o que está longe clareia um pouco (perspectiva do ar). `ids` = só estes planos; sem lista, todos */
+export const comAr = (ps: Plano[], ids: string[] | null, nevoa: [string, number, number] = ["#cfe8ff", 10, 120]): Plano[] => ps.map((p) => (ids && !ids.includes(p.id) ? p : { ...p, f: (c: Ctx) => { const s = p.f(c); return s.nevoa === undefined ? { ...s, nevoa } : s; } }));
 export const planoEm = (ps: Plano[], t: number, fim: number): [Plano, Ctx] => { let i = ps.length - 1; while (i > 0 && t < ps[i].t0 - 1e-6) i--; const p = ps[i], t1 = ps[i + 1]?.t0 ?? fim; return [p, { t, tt: t - p.t0, d: t1 - p.t0, f: 0 }]; };
 export const Filme: React.FC<{ planos: Plano[]; de?: number; fim: number; leve?: boolean }> = ({ planos, de = 0, fim, leve }) => {
   const fr = useCurrentFrame(), { fps, width, height } = useVideoConfig(), ok = useFonts(), t = de + fr / fps, [p, c] = planoEm(planos, t, fim); c.f = Math.round(t * 25);
