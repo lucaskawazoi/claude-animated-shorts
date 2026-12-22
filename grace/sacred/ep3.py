@@ -70,11 +70,11 @@ S = [
  [("And then, as", *C('tesla_ouve')), ("He was three", *C('neve')), ("He stroked the", *C('gato')), ("And when it", *C('gato_halo')),
   ("like the aureola", *F('LIKE THE AUREOLA OF A SAINT', 'gato_halo')), ("He wrote that", *C('tesla_velho')), ("His father said", *Pa('pai')),
   ("But the boy", *C('menino')), ("It can only", *V('NIKOLA TESLA · A STORY OF YOUTH TOLD BY AGE, 1939', 'It can only be God, I concluded.'))],
- [("It had come", *C(A + 'moises2-r.jpg')), ("on the far", *Pa(A + 'moisesmet.jpg')),
+ [("It had come", *Pa(A + 'moises2-r.jpg')), ("on the far", *C(A + 'moisesmet.jpg')),
   ("And he looked", *V('EXODUS 3:2', 'And he looked, and, behold, the bush burned with fire, and the bush was not consumed.')),
   ("Moses hid his", *Pa(A + 'fetti.jpg')), ("The men at", *C('g_rostos')), ("So the first", *Pa(A + 'mezzo-r.jpg')), ("Fear not", *F('FEAR NOT', A + 'bloemaert.jpg')),
   ("Remember the order", *N('g_vigia', [('First the light', '01', 'THE LIGHT'), ('Then the fear', '02', 'THE FEAR'), ('Then the voice', '03', 'THE VOICE')])),
-  ("Most people run", *C(A + 'metpast-r.jpg'))],
+  ("Most people run", *C(A + 'metpast-r.jpg', pb=True))],
  AP('p27', dividida=X('g_rostos')),
  # ── a Apollo 8 ──
  [("In the farmhouse", *C('cozinha_tv')), ("Three Americans were", *Pa(A + 'nasa-s68-50265.jpg', nome='APOLLO 8', pb=True)), ("and by most", *C('salas')),
@@ -99,7 +99,7 @@ S = [
  [("It is the", *C('tubo_escuro')), ("You did not", *Pa('amos_longe')), ("But there is", *C('campo_livro')), ("Engineers have a", *C(A + 'labext-1.jpg')),
   ("Michael Faraday gave", *Pa(A + 'faraday.jpg', nome='MICHAEL FARADAY')), ("They call it", *F('THE FIELD', 'campo_livro'))],
  [("And then he", *C('dois_noite')), ("And there were", *V('LUKE 2:8', 'And there were in the same country shepherds abiding in the field.')), ("I cannot make", *C('tesla_ceu')),
-  ("I can only", *C(A + 'lampadas.jpg', sombra=True)), ("They did not", *C('g_rostos')), ("It came to", *C('g_porta')), ("and they were the", *C('g_campo')),
+  ("I can only", *C(A + 'lampadas.jpg')), ("They did not", *C('g_rostos')), ("It came to", *C('g_porta')), ("and they were the", *C('g_campo')),
   ("And that is", *F('NOT A STAR', COLE)), ("It was all", *F('THEY WERE IN THE FIELD', 'g_dentro'))],
  # ── a quarta palavra ──
  [("Then he gave", *K('The Fourth Word')), ("Go", *F('GO', 'g_correm')), ("Let us now", *V('LUKE 2:15–16', 'Let us now go even unto Bethlehem … And they came with haste.')),
