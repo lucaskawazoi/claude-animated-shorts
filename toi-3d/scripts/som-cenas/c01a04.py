@@ -5,6 +5,7 @@
 B(0.0, "8248dd5bed", -27, corta=3.2, some=0.4)
 poe(0.0, apito(1300, 260, 0.27, 0.6), -13, pan=0.2, nome="a sola desce"); poe(0.28, tum(44, 0.55, 0.15, 0.7), -2, pan=0.1, nome="BUM do gigante", heroi=True); poe(0.28, estalo(0.2, 160, 3200, 0.05), -10, nome="chão")
 for k in range(3): poe(0.31 + 0.05 * k, mola(430 + 90 * k, 0.26, 0.3), -15, pan=(-0.4, 0.2, 0.5)[k], nome="a turma pula")
+B(0.32, "90280b23c0", -13, corta=0.62, some=0.3, tom=1.12, pan=-0.2)  # a turma grita
 poe(0.62, motorzinho(0.4, 92, 0.5), -12, pan=-0.5, nome="aviãozinho chega"); poe(1.02, toc(1250) + 0.6 * np.pad(sininho(1900, 0.16), (0, 0))[: len(toc(1250))], -3, pan=0.3, nome="peteleco"); poe(1.05, motorzinho(0.55, 150, -1.3) + 0.0, -12, pan=0.6, nome="aviãozinho some")
 poe(1.60, apito(1500, 420, 0.24, 0.8), -7, nome="encolhe 1"); poe(1.84, bib("c7fc403710"), -7, pico_em=0.1, nome="pop"); poe(2.14, apito(2100, 640, 0.26, 0.8), -7, nome="encolhe 2"); poe(2.42, bib("c7fc403710"), -7, pico_em=0.1, tom=1.6, nome="pop fino")
 poe(2.52, rola(0.78), -7, pan=-0.2, nome="bola rolando"); poe(3.26, vento(0.42, 250, 2600, 0.35), -5, pan=0.4, pico_em=0.15, nome="bola passa"); poe(3.56, tum(120, 0.2, 0.05, 0.6), -9, nome="cai de lado")
@@ -21,6 +22,7 @@ B(12.86, "7d7969c329", -9, pico_em=0.15, tom=1.06); poe(13.20, tum(110, 0.14, 0.
 B(13.52, "7d7969c329", -9, pico_em=0.15, tom=1.12); poe(13.80, apito(1200, 480, 0.2), -12, nome="fura"); poe(14.02, tum(85, 0.24, 0.06, 0.5), -7, nome="cai sentado")
 # o boné incha como chiclete e vira vidro: lá dentro está ele
 poe(14.50, borracha(190, 620, 0.24), -10, nome="o boné incha"); poe(14.52, bib("c7fc403710"), -3, pico_em=0.1, tom=0.75, nome="POP do boné", heroi=True)
+B(14.62, "93149ad970", -15, tom=1.25)  # o susto do Teo
 for t in (14.70, 14.86): poe(t, estalo(0.05, 1200, 6000, 0.005) + 0, -14, nome="estala os dedos")
 poe(15.02, borracha(300, 430, 0.12), -11, pan=-0.3, nome="agarra um fio"); poe(15.04, xilo(NOTA(12), 0.2), -14, pan=-0.3, nome="olho esquerdo"); poe(15.30, borracha(330, 480, 0.12), -11, pan=0.3, nome="agarra o outro"); poe(15.32, xilo(NOTA(16), 0.2), -14, pan=0.3, nome="olho direito")
 poe(15.72, motorzinho(0.6, 70, 0.4), -20, nome="cabine"); poe(16.06, estalo(0.1, 700, 8000, 0.012), -10, nome="eia"); poe(16.60, estalo(0.12, 700, 8000, 0.014), -5, nome="chicote das rédeas"); poe(16.60, borracha(180, 330, 0.16), -13, nome="rédea")
@@ -37,9 +39,9 @@ B(25.08, "c6e9243ff5", -2, pico_em=0.12); poe(25.10, esfrega(0.3, 23, (1800, 600
 poe(25.86, toc(610, 0.2, 1.4), -3, nome="cabeçada"); poe(26.00, tum(95, 0.2, 0.05, 0.6), -10, pan=0.3, nome="rede 2"); poe(26.18, vento(0.24, 350, 2600, 0.6), -10, pico_em=0.14, nome="bicicleta"); poe(26.38, tum(120, 0.18, 0.04, 0.6), -3, nome="chute 3"); poe(26.62, tum(95, 0.18, 0.05, 0.6), -11, pan=0.3, nome="rede 3"); B(26.72, "a33c59cf73", -13, corta=0.5, some=0.15, tom=0.92)
 B(27.06, "cefcc30a87", -11, corta=1.5, some=0.4)
 for k in range(8): poe(27.12 + 0.155 * k, passo(1.2), -16, nome="galope")
-poe(28.44, apito(480, 1300, 0.3), -10, nome="voa no abraço"); B(28.72, "545f8f5e9f", -11, corta=1.1, some=0.5); B(28.96, "335b9cb4be", -10, pico_em=0.03)
+poe(28.44, apito(480, 1300, 0.3), -10, nome="voa no abraço"); B(28.72, "545f8f5e9f", -11, corta=1.1, some=0.5); B(28.96, "335b9cb4be", -10, pico_em=0.03); B(28.70, "cccfeaa553", -13, corta=1.2, some=0.4)
 poe(29.88, bib("c7fc403710"), -8, pico_em=0.05, tom=0.9, nome="bolha"); poe(29.94, sininho(1568, 0.5), -10, pan=0.3, nome="brilho"); poe(30.06, sininho(2093, 0.6), -11, pan=0.35, nome="brilho 2"); poe(30.86, sininho(1864, 0.3), -14, nome="os dois juntos")
-poe(31.50, bib("e95bf9ab30"), -4, tom=0.8, nome="rolha: sai o boné"); poe(31.52, vento(0.7, 180, 3000, 0.25), -8, nome="luz entra"); poe(32.34, vento(0.55, 300, 1800, 0.4), -14, nome="boné girando"); poe(32.92, sopro(0.2), -17, nome="fio cai")
+poe(31.50, bib("e95bf9ab30"), -4, tom=0.8, nome="rolha: sai o boné"); poe(31.52, vento(0.7, 180, 3000, 0.25), -8, nome="luz entra"); B(31.70, "d637b8f0e9", -14, tom=1.4); poe(32.34, vento(0.55, 300, 1800, 0.4), -14, nome="boné girando"); poe(32.92, sopro(0.2), -17, nome="fio cai")
 for k in range(3): poe(33.36 + 0.62 * k, borracha(420, 520, 0.22), -19, pan=(-0.25 if k % 2 else 0.25), nome="pêndulo")
 B(33.80, "cefcc30a87", -19, corta=1.5, some=0.3)
 B(35.42, "ca919bffae", -9, corta=0.2, some=0.05, tom=1.25)  # e tudo para
@@ -117,7 +119,7 @@ for k, t in enumerate((111.60, 111.76, 111.92, 112.06)): poe(t, bib("d37c290e81"
 poe(112.28, bib("e95bf9ab30"), -5, nome="cabeça estoura para cima"); poe(112.48, tum(52, 0.5, 0.15, 0.6), 0, nome="BONC", heroi=True); poe(112.48, toc(300, 0.26, 2.4), -3, nome="BONC oco", heroi=True); B(112.52, "c1d9f7ff56", -7, pico_em=0.25, corta=1.0, some=0.4)
 B(113.66, "d9e03751b2", -3, pico_em=0.03, corta=0.4); poe(113.66, toc(420, 0.16, 1.4), -3, nome="janela estoura", heroi=True); poe(113.68, vento(0.36, 200, 1500, 0.2), -8, pan=-0.4, nome="braço sai"); poe(113.72, tum(70, 0.34, 0.1, 0.6), -5, nome="a casa pula"); poe(113.78, esfrega(0.3, 17, (900, 4000)), -14, nome="telhas"); poe(113.84, asas(0.4, 26, 0.3), -14, pan=-0.6, nome="pombo foge")
 poe(114.05, tum(150, 0.12, 0.03, 0.5), -9, pan=0.3, nome="porta estufa"); poe(114.23, tum(130, 0.14, 0.04, 0.6), -7, pan=0.3, nome="porta estufa 2")
-poe(114.42, vento(0.24, 300, 1700, 0.2), -11, pan=0.2, nome="braço no jardim"); poe(114.52, toc(900, 0.1), -14, pan=0.4, nome="regador"); poe(114.56, faixa(ruido(0.5), 1500, 7000) * np.hanning(int(0.5 * SR)), -20, pan=0.4, nome="água no pé"); poe(115.04, asas(0.2, 26, -0.4), -15, pan=0.2, nome="pombo pousa")
+poe(114.42, vento(0.24, 300, 1700, 0.2), -11, pan=0.2, nome="braço no jardim"); poe(114.52, toc(900, 0.1), -14, pan=0.4, nome="regador"); B(114.58, "93149ad970", -16, tom=0.82, pan=0.4); poe(114.56, faixa(ruido(0.5), 1500, 7000) * np.hanning(int(0.5 * SR)), -20, pan=0.4, nome="água no pé"); poe(115.04, asas(0.2, 26, -0.4), -15, pan=0.2, nome="pombo pousa")
 poe(115.16, esfrega(0.22, 9, (2600, 8000)), -14, pan=-0.2, nome="escova"); poe(115.27, esfrega(0.16, 5, (150, 1500)), -9, pan=0.1, nome="pé chega"); poe(115.41, tum(64, 0.36, 0.1, 0.7), -2, nome="PÉ", heroi=True); poe(115.41, toc(360, 0.16, 1.4), -8, nome="porta"); poe(115.34, apito(500, 1700, 0.5, 0.8), -14, pan=0.4, nome="tênis voa"); poe(115.60, esfrega(0.3, 9, (2600, 8000)), -15, pan=-0.2, nome="escova")
 poe(115.80, xilo(NOTA(2), 0.24), -13, nome="olha para trás"); poe(116.12, esfrega(0.46, 11, (2200, 7000)), -9, nome="faz cócega")
 B(116.62, "f567a09fd7", -11, corta=1.1, some=0.3, tom=0.8); poe(117.5, borracha(110, 150, 0.4), -14, nome="a casa range"); poe(117.0, sininho(1174, 0.3), -17, pan=-0.4, nome="ufa")
