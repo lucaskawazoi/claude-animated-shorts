@@ -19,7 +19,7 @@ SAI = '2026-12-25T21:00:00-03:00'
 DONA, ORQ = 'b788abd3', '54b97d1d'
 NB = ['ssh', '-i', str(Path.home() / '.ssh/id_canais_notebook'), '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15',
       'lucaskawazoi@lucaskawazoi-dell-g15-5515']
-os.environ['CLAUDE_CODE_SESSION_ID'] = '753e4302-012b-4776-b805-6840b1ef5afc'   # comentário do Lucas na mesa volta à sessão do episódio
+os.environ['CLAUDE_CODE_SESSION_ID'] = 'b788abd3-57d7-406a-b116-11bf73a8f15c'   # comentário do Lucas na mesa vai à dona do canal, que fica viva
 os.environ['PATH'] = f"{Path.home()}/.bun/bin:{Path.home()}/.local/bin:/usr/local/bin:/usr/bin:/bin"
 SECO = bool(os.environ.get('SECO'))
 ILHA = ['ilha', 'postar', '--codigo', 'TFW3', '--canal', 'the-fourth-watch', '--titulo', TITULO]
@@ -40,11 +40,12 @@ def mesa():
     r = sh(*ILHA, '--arquivo', CORTE, '--rotulo', 'Corte de revisão', '--arquivo', CAPA, '--rotulo', 'Capa', '--mesa', '--sai', SAI,
            '--etapa', 'programado', '--texto', 'Sai amanhã, sexta, noite de Natal, às 21h00, no The Fourth Watch. Corte de 3 min do filme de 16 min '
            '(abertura, a virada do tubo de vidro que acende sem fio, o pasto em 1968 e o fim com a declaração do que é inventado), a capa e o título acima. '
-           'O filme inteiro foi conferido: fala igual ao roteiro, sem quadro preto ou parado, volume no padrão.')
+           'O filme inteiro foi conferido: fala igual ao roteiro, sem quadro preto ou parado, volume no padrão. Mudou desde a sua aprovação dos 2 min: '
+           'a pausa depois de «I’m Nathan Cole» ficou mais curta e a vinheta, mais baixa.')
     print(r.stdout[-300:], r.stderr[-300:])
     if r.returncode: avisar(DONA, f'TFW3: a mesa FALHOU ({r.stderr[-150:]}); sem mesa o envio de sexta não sai. Postar à mão.'); return 2
     if not SECO: (EP / 'mesa-feita.txt').write_text(f'{datetime.now()}')
-    avisar(DONA, 'TFW3 (The Fourth Watch, sex 21h) na mesa de hoje, veto até 23h15. Comentário do Lucas cai em mim (753e4302). Filme '
+    avisar(DONA, 'TFW3 (The Fourth Watch, sex 21h) na mesa de hoje, veto até 23h15. Comentário do Lucas cai em você. Filme '
                  f'{VIDEO}, decupagem {EP}/ep3.py (EP=ep3.py filme.py). O envio ao Studio é por relógio sex 19h45 (tfw3-enviar.timer).')
     if notebook_no_ar():   # a ligação é lenta (≈ 0,6 MB/s, ≈ 15 min para o filme): copia já, para sexta só conferir
         r = sh('rsync', '-a', '--mkpath', '-e', ' '.join(NB[:-1]), VIDEO, CAPA, f'{NB[-1]}:{EP}/', timeout=3600)
