@@ -7,6 +7,7 @@ Sessão de produção 753e4302 (22/12). Regras: AGENTS.md (mesa das 22h30, revis
     tfw3.py conferir  sex 25/12 21h10 BRT: confere que está público, grava o link no calendário, avisa dona e orquestrador
 SECO=1 ensaia: imprime o que faria; só as leituras (ilha estado/ler, notebook no ar) rodam de verdade."""
 import json, os, re, subprocess, sys, urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 EP = Path('/home/lucaskawazoi/.local/share/my-hub/sacred-signal/ep3')
@@ -41,6 +42,8 @@ def mesa():
            '(abertura, a virada do tubo de vidro que acende sem fio, o pasto em 1968 e o fim com a declaração do que é inventado), a capa e o título acima. '
            'O filme inteiro foi conferido: fala igual ao roteiro, sem quadro preto ou parado, volume no padrão.')
     print(r.stdout[-300:], r.stderr[-300:])
+    if r.returncode: avisar(DONA, f'TFW3: a mesa FALHOU ({r.stderr[-150:]}); sem mesa o envio de sexta não sai. Postar à mão.'); return 2
+    if not SECO: (EP / 'mesa-feita.txt').write_text(f'{datetime.now()}')
     avisar(DONA, 'TFW3 (The Fourth Watch, sex 21h) na mesa de hoje, veto até 23h15. Comentário do Lucas cai em mim (753e4302). Filme '
                  f'{VIDEO}, decupagem {EP}/ep3.py (EP=ep3.py filme.py). O envio ao Studio é por relógio sex 19h45 (tfw3-enviar.timer).')
     if notebook_no_ar():   # a ligação é lenta (≈ 0,6 MB/s, ≈ 15 min para o filme): copia já, para sexta só conferir
@@ -55,6 +58,9 @@ def notebook_no_ar():
 def enviar():
     if (EP / 'id-youtube.txt').exists() and (EP / 'id-youtube.txt').read_text().strip():
         return print('já agendado:', (EP / 'id-youtube.txt').read_text().strip()) or 0   # a 2ª rodada (20h15) não envia de novo
+    agora = datetime.now(timezone(timedelta(hours=-3)))   # «21:00» no Studio é sempre HOJE: fora de sex 25/12 até 20h45 não envia
+    if not SECO and not (agora.date().isoformat() == '2026-12-25' and agora.strftime('%H:%M') < '20:45'):
+        avisar(DONA, f'TFW3: o relógio do envio rodou fora da hora ({agora:%d/%m %H:%M}); não enviei. Decidir à mão.'); return 8
     est = sh('ilha', 'estado', 'TFW3', ler=True)
     estado = est.stdout.strip()
     print('estado do veto:', estado, est.returncode)
@@ -62,6 +68,8 @@ def enviar():
         sh(*ILHA, '--silencioso', '--texto', f'Não enviei ao YouTube: o vídeo está «{estado}». Fica na máquina até você liberar.')
         avisar(DONA, f'TFW3 NÃO subiu: estado «{estado}» na Ilha. Filme em {VIDEO}.'); avisar(ORQ, f'TFW3 segurado ({estado}); não subiu.')
         return 3
+    if not SECO and not (EP / 'mesa-feita.txt').exists():   # sem mesa o Lucas não teve chance de vetar
+        avisar(DONA, 'TFW3 não enviado: a mesa de quinta não foi postada.'); return 9
     if not notebook_no_ar():
         sh(*ILHA, '--texto', 'O notebook está fora do ar e o envio do The Fourth Watch sai pelo Studio dele. Ligue-o e eu tento de novo '
                              'às 20h15 (o relógio repete).')
@@ -99,7 +107,7 @@ def conferir():
         avisar(DONA, f'TFW3 não está público às 21h10 ({url or "sem id"}). Conferir o Studio.'); return 7
     t = CAL.read_text()
     t2 = re.sub(r'^\| 3 \| sex 25/12 21h00 \|.*$',
-                f'| 3 | sex 25/12 21h00 | ter 22/12 (sessão 753e4302) | The Shepherds Never Saw A Star | {url} |', t, flags=re.M)
+                f'| 3 | sex 25/12 21h00 | ter 22/12 (sessão 753e4302) | The Shepherds Never Saw A Star (prometeu no fim o ep4) | {url} |', t, flags=re.M)
     if SECO: print('SECO calendário:', t2 != t)
     else: CAL.write_text(t2)
     sh(*ILHA, '--silencioso', '--etapa', 'no-ar', '--texto', f'No ar: {url}')
