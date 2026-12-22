@@ -29,12 +29,12 @@ const Lente: React.FC<{ c: Cam; tr?: [number, number, number]; nevoa?: Saida["ne
   const { camera, scene } = useThree(), q = camera as THREE.PerspectiveCamera, D = dist3(c.p, c.l); q.fov = c.fov; q.near = c.near ?? Math.max(0.0004, Math.min(0.08, D * 0.03)); q.far = c.far ?? 900; q.up.set(0, 1, 0); q.position.set(...c.p); q.lookAt(...c.l); if (c.roll) q.rotateZ(c.roll);
   const h = D * Math.tan((c.fov * Math.PI) / 360); q.translateX(tr[0] * h); q.translateY(tr[1] * h); q.rotateZ(tr[2] * 0.25); q.updateProjectionMatrix(); q.updateMatrixWorld(); scene.fog = nevoa ? new THREE.Fog(nevoa[0], nevoa[1], nevoa[2]) : null; return null;
 };
-/** `leve` = prévia: sem oclusão nem desfoque */
-export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; w: number; h: number }> = ({ s, chave, leve, w, h }) => {
+/** `leve` = prévia: sem oclusão nem desfoque. `fixa` = a mesma tela para todos os planos (o navegador não recompila tudo a cada corte): só para conferência */
+export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: boolean; w: number; h: number }> = ({ s, chave, leve, fixa, w, h }) => {
   const foco = s.foco === undefined ? dist3(s.cam.p, s.cam.l) : typeof s.foco === "number" ? s.foco : dist3(s.cam.p, s.foco);
   return (<AbsoluteFill style={{ background: "#2f86e6", overflow: "hidden" }}>
-    <div style={{ position: "absolute", inset: 0, filter: s.filtro }}><ThreeCanvas key={chave} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
-      <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} />{s.luz}{s.nos}
+    <div style={{ position: "absolute", inset: 0, filter: s.filtro }}><ThreeCanvas key={fixa ? "fixa" : chave} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
+      <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} /><React.Fragment key={chave}>{s.luz}{s.nos}</React.Fragment>
       {leve ? null : <EffectComposer multisampling={4}>
         <N8AO aoRadius={(s.ao ?? foco * 0.12) * 0.62} distanceFalloff={0.8} intensity={0.95} color="#4a3a86" halfRes />
         <DepthOfField worldFocusDistance={foco} worldFocusRange={s.faixa ?? foco * 0.7} bokehScale={(s.boke ?? 1.6) * (h / 1080)} />
@@ -48,8 +48,9 @@ export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; w: number
 /** ar entre as coisas: o que está longe clareia um pouco (perspectiva do ar). `ids` = só estes planos; sem lista, todos */
 export const comAr = (ps: Plano[], ids: string[] | null, nevoa: [string, number, number] = ["#cfe8ff", 10, 120]): Plano[] => ps.map((p) => (ids && !ids.includes(p.id) ? p : { ...p, f: (c: Ctx) => { const s = p.f(c); return s.nevoa === undefined ? { ...s, nevoa } : s; } }));
 export const planoEm = (ps: Plano[], t: number, fim: number): [Plano, Ctx] => { let i = ps.length - 1; while (i > 0 && t < ps[i].t0 - 1e-6) i--; const p = ps[i], t1 = ps[i + 1]?.t0 ?? fim; return [p, { t, tt: t - p.t0, d: t1 - p.t0, f: 0 }]; };
-export const Filme: React.FC<{ planos: Plano[]; de?: number; fim: number; leve?: boolean }> = ({ planos, de = 0, fim, leve }) => {
-  const fr = useCurrentFrame(), { fps, width, height } = useVideoConfig(), ok = useFonts(), t = de + fr / fps, [p, c] = planoEm(planos, t, fim); c.f = Math.round(t * 25);
-  return ok ? <Tela s={p.f(c)} chave={p.id} leve={leve} w={width} h={height} /> : <AbsoluteFill />;
+/** `lista` = segundos avulsos, um por quadro (fotos de conferência) */
+export const Filme: React.FC<{ planos: Plano[]; de?: number; fim: number; leve?: boolean; lista?: number[] }> = ({ planos, de = 0, fim, leve, lista }) => {
+  const fr = useCurrentFrame(), { fps, width, height } = useVideoConfig(), ok = useFonts(), t = lista ? lista[Math.min(fr, lista.length - 1)] : de + fr / fps, [p, c] = planoEm(planos, t, fim); c.f = Math.round(t * 25);
+  return ok ? <Tela s={p.f(c)} chave={p.id} leve={leve} fixa={leve || !!lista} w={width} h={height} /> : <AbsoluteFill />;
 };
 void cl;

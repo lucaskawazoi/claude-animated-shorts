@@ -27,6 +27,8 @@ export const Root: React.FC = () => (
     <Composition id="CNV1v4leve" component={V4Filme} defaultProps={{ leve: true }} durationInFrames={Math.round(V4_FIM * 12)} fps={12} width={640} height={360} />
     <Composition id="CNV1ep" component={EpFilme} durationInFrames={Math.round(EP_FIM * 25)} fps={25} width={1920} height={1080} />
     <Composition id="CNV1epleve" component={EpFilme} defaultProps={{ leve: true }} durationInFrames={Math.round(EP_FIM * 12)} fps={12} width={640} height={360} />
+    {/* fotos de conferência: um segundo do filme por quadro, em inputProps.lista */}
+    <Composition id="CNV1lista" component={EpFilme} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
     <Composition id="V4Folha" component={Folha} durationInFrames={6} fps={25} width={1920} height={1080} />
     <Composition id="CNVBracos" component={Bracos} durationInFrames={1} fps={25} width={1920} height={1080} />
     <Composition id="CNVEp1Abertura" component={Ep1} durationInFrames={EP1_DUR} fps={EP1_FPS} width={1920} height={1080} />

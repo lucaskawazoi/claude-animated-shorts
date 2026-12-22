@@ -105,3 +105,15 @@ sem isso o painel escuro corta a cabeça), `Parede semSombra` (teto visto de ras
 - Existe para usar: `cobertor.tsx` (`Cobertor`, `Manta`), `lugar-rua.tsx` (`Rua7`, `Predio`, `Poste7`, `Caramelo`, `Bici`, `Fita7`, `PomboVoa`, `Aviao7`), `coisas-l4.tsx` (`KG`, `Cone`, `CaminhaoLeite`, `Banheira`,
   `CaixaDagua`), `coisas-l4b.tsx` (`Navio`, `Escavadeira`, `Montinho`, `Senha`, `FolhaLia`, `Painel`, `Conversivel`, `Semaforo`, `Celular`, `Canal`), `coisas-l4c.tsx` (`Calendario`, `Giz`, `VidroPlano`, `mantaT`),
   `cena07.tsx` (`giga`, `G0`), `cena13b.tsx` (avenida, sacadas), som: `pesado`, `junta`, `pingos` (c07.py).
+
+## Do lote 5 (22/12, manhã): porteiros automáticos e o que eles acham
+- **Antes de ler folha, rode os dois porteiros** (2 s cada): `bun scripts/maos.tsx <de> <até>` acha mão abaixo do pé (o «braço-tubo» que entra no chão) e mão tapando o próprio rosto, sem renderizar;
+  `python3 scripts/pisca.py prévia.mp4 <t0>` acha quadro solto que pisca. Os dois acharam defeito que três leituras de folha não viram.
+- Chão com 24 m ou mais leva divisões: `<planeGeometry args={[w, h, w / 5, h / 5]} />`; disco vira `<ringGeometry args={[0, r, 64, 10]} />`. Plano gigante de dois triângulos perde profundidade perto da câmera
+  e o gramado aparece por cima da rua em quadros soltos.
+- Boneco de perna curta com braço comprido (`LIAD`): a mão solta arrastava no chão. Use `maoMin` no `Def`.
+- `ell(g, …)` não abre caminho: `g.beginPath(); ell(…); g.fill();` sempre. Sem isso o preenchimento pinta tudo o que ficou aberto antes (o desenho da Lia saiu com o rosto preto).
+- `cond ? <mesh com map/> : <mesh sem map/>` no mesmo lugar da árvore reusa o material e a textura não aparece: dê `key` diferente a cada um.
+- Gente em cima de gente: cabeça grande esconde o corpo de quem fica atrás. Um ombro só, a cabeça de baixo tombada para o outro lado (`dupla` em `cena30.tsx`), e o corpo de cima aparece inteiro.
+- Plano de «nada acontece» (15.11) precisa do mundo andando: nuvem, luz, bicho. Só o boneco fica parado.
+- A boca na voz (`voz.json`) cobre o episódio inteiro; fala nova = conferir `diz` com o tempo das palavras.
