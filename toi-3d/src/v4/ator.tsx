@@ -60,22 +60,28 @@ const Nuca: React.FC<{ c: string; sx: number; sz: number; n?: number; th?: numbe
   {lod > 1 ? null : Array.from({ length: n }, (_, i) => { const a = (n > 1 ? (i / (n - 1)) * 2 - 1 : 0) * 1.12, A = Math.cos(inc), B = Math.sin(inc) * Math.cos(a), e = Math.asin(Math.cos(th) / Math.hypot(A, B)) - Math.atan2(B, A) + 0.1, N = new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), -Math.cos(e) * Math.cos(a)), dn = new THREE.Vector3(0, -1, 0).addScaledVector(N, N.y).normalize().addScaledVector(N, 0.16 + 0.2 * sz).add(new THREE.Vector3(sx * 0.6 + Math.sin(a) * 0.1, 0, 0)).normalize(), l = L * (i % 2 ? 1.12 : 0.88), P = N.multiplyScalar(0.492).addScaledVector(dn, l * 0.22);
     return <TM key={i} geo={GEO.mecha} c={c} p={[P.x, P.y, P.z]} q={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dn)} s={[0.215, l, 0.13]} ol={0.9} />; })}</>);
 const capTex = (c: string, d: string) => desenho(`cap-${c}`, 4, 1, 256, (g) => { g.fillStyle = c; g.fillRect(-2, -0.5, 4, 1); g.strokeStyle = d; g.lineWidth = 0.022; for (let i = 0; i < 6; i++) { const x = -2 + (i * 4) / 6 + 0.33; g.beginPath(); g.moveTo(x, -0.5); g.lineTo(x, 0.5); g.stroke(); } g.setLineDash([0.05, 0.04]); g.lineWidth = 0.012; g.beginPath(); g.moveTo(-2, 0.38); g.lineTo(2, 0.38); g.stroke(); g.setLineDash([]); });
+/** pano em raio-x: transparente no miolo, vermelho e traço escuro na beirada. `raio` 0..1 */
+const vidroM = (() => { const mk = (cor: string) => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { cor: { value: new THREE.Color(cor) }, tinta: { value: new THREE.Color(INK) }, x: { value: 1 } },
+  vertexShader: "varying vec3 vN; varying vec3 vV; varying vec3 vP; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }",
+  fragmentShader: "uniform vec3 cor; uniform vec3 tinta; uniform float x; varying vec3 vN; varying vec3 vV; varying vec3 vP; void main() { float r = 1.0 - abs(dot(normalize(vN), normalize(vV))); float a = mix(1.0, 0.05 + 0.62 * smoothstep(0.34, 0.76, r), x); float g = mod(atan(vP.x, vP.z) / 6.2831853 * 6.0, 1.0); float cost = 1.0 - smoothstep(0.012, 0.026, abs(g - 0.5)); vec3 c = mix(cor, vec3(1.0, 0.8, 0.7), 0.6 * cost); a = max(a, 0.26 * cost); vec3 w = vN; float br = smoothstep(0.972, 0.978, dot(normalize(w), normalize(vec3(-0.62, 0.5, 0.6)))) + smoothstep(0.994, 0.996, dot(normalize(w), normalize(vec3(-0.74, 0.12, 0.66)))); c = mix(c, vec3(1.0), 0.95 * clamp(br, 0.0, 1.0)); a = max(a, 0.62 * x * clamp(br, 0.0, 1.0)); float t = smoothstep(0.745, 0.775, r); gl_FragColor = vec4(mix(c, tinta, t), max(a, t));\n#include <colorspace_fragment>\n}" }); return m; }; const c = new Map<string, THREE.ShaderMaterial>(); return (cor: string, x: number) => { const k = `${cor}|${Math.round(x * 20)}`; let m = c.get(k); if (!m) { m = mk(cor); m.uniforms.x.value = Math.round(x * 20) / 20; c.set(k, m); } return m; }; })();
+/** o pano entre boné (x = 0) e bolha (x = 1): sobe, engorda no meio e fecha rente à aba */
+const bolhaG = (() => { const c = new Map<number, THREE.BufferGeometry>(); return (x: number) => { const k = Math.round(x * 40); let g = c.get(k); if (!g) { const v = k / 40; g = new THREE.LatheGeometry(Array.from({ length: 41 }, (_, i) => { const u = i / 40, a = (1 - u) * 1.32, b = (1 - u) * 2.36, m = (p: number, q: number) => p + (q - p) * v; return new THREE.Vector2(Math.max(1e-4, m(0.552 * Math.sin(a), 0.66 * Math.sin(b))), m(0.5686 * Math.cos(a), 0.6 + 0.625 * Math.cos(b))); }), 72); c.set(k, g); } return g; }; })();
 /** o boné do Teo, com aba para a frente e o furinho no alto (é por ali que entra o sol na cabine) */
-export const Bone: React.FC<{ d: Def; inc?: number; k?: number }> = ({ d, inc = 0, k = 1 }) => { const c = d.capC ?? "#e63b2e", dd = d.capD ?? "#a8231b"; const tex = capTex(c, dd); return (<group rotation={[-0.14 + inc, 0, 0]} scale={k}>
-  <TM geo={domo(1.32, 0.552)} c="#ffffff" map={tex} mat={toonM("#ffffff", "body", tex)} s={[1, 1.03, 1]} />
+export const Bone: React.FC<{ d: Def; inc?: number; k?: number; /** raio-x 0..1: o pano fica transparente e cresce para cima */ rx?: number }> = ({ d, inc = 0, k = 1, rx = 0 }) => { const c = d.capC ?? "#e63b2e", dd = d.capD ?? "#a8231b"; const tex = capTex(c, dd); return (<group rotation={[-0.14 + inc, 0, 0]} scale={k}>
+  {rx > 0.02 ? <mesh geometry={bolhaG(rx)} material={vidroM(c, cl(rx * 1.6))} renderOrder={12} /> : <TM geo={domo(1.32, 0.552)} c="#ffffff" map={tex} mat={toonM("#ffffff", "body", tex)} s={[1, 1.03, 1]} />}
   <TM geo={GEO.sph} c={dd} p={[0, 0.125, 0.5]} r={[0.2, 0, 0]} s={[0.92, 0.075, 0.66]} />
   <TM geo={GEO.sph} c={c} p={[0, 0.15, 0.485]} r={[0.2, 0, 0]} s={[0.86, 0.06, 0.62]} noOl />
-  <TM geo={GEO.sphL} c={dd} p={[0, 0.572, 0]} s={[0.12, 0.06, 0.12]} ol={0.8} />
+  <TM geo={GEO.sphL} c={dd} p={[0, 0.572 + 0.657 * rx, 0]} s={[0.12, 0.06, 0.12]} ol={0.8} />
 </group>); };
-const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: boolean; inc?: number; lod: number; gira?: number }> = ({ d, sx, sz, tu, semBone, inc, lod, gira = 0 }) => {
+const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: boolean; inc?: number; lod: number; gira?: number; rx?: number }> = ({ d, sx, sz, tu, semBone, inc, lod, gira = 0, rx = 0 }) => {
   const c = d.hairC, N = (n: number, f: (i: number) => React.ReactNode) => Array.from({ length: n }, (_, i) => f(i));
   switch (d.hair) {
     case "raio": return (<><TM geo={domo(1.16)} c={c} r={[-0.2, 0, 0]} /><Nuca c={c} sx={sx} sz={sz} lod={lod} />
       {[-0.25, -0.085, 0.085, 0.25].map((x, i) => <Bola key={i} c={c} p={[x, 0.275 - Math.abs(x) * 0.13, Math.sqrt(0.2 - x * x) + 0.012]} r={[-0.5, x * 1.2, (i % 2 ? -1 : 1) * 0.3]} s={[0.215, 0.165, 0.115]} />)}
       <group rotation={[0, gira, 0]}><Raio p={[0.02, 0.485, -0.01]} r={[sz * 0.6, 0, -0.14 - sx * 0.7]} c={c} b={0.25 + sx * 1.5 + tu} /></group></>);
     case "bone": return (<>
-      {!semBone ? <Bone d={d} inc={inc} /> : <><TM geo={domo(1.3, 0.528)} c={c} r={[-0.25, 0, 0]} />{N(13, (i) => { const a = i * 2.4, r = 0.2 + 0.3 * rnd(i + 3), y = Math.sqrt(Math.max(0, 0.29 - r * r)); return <Bola key={i} c={c} p={[Math.cos(a) * r + sx * 0.05, y + 0.03, Math.sin(a) * r - 0.05]} r={[sz * 0.5 + 0.5 * (rnd(i) - 0.5), a, 0.4 - sx]} s={[0.15, 0.28, 0.13]} />; })}
-        {[-0.24, -0.08, 0.1, 0.26].map((x, i) => <Bola key={`f${i}`} c={c} p={[x, 0.27, Math.sqrt(0.22 - x * x)]} r={[-0.6, 0, (i % 2 ? -0.5 : 0.4) - sx]} s={[0.17, 0.2, 0.1]} />)}</>}
+      {!semBone ? <Bone d={d} inc={inc} rx={rx} /> : <><TM geo={domo(1.3, 0.528)} c={c} r={[-0.25, 0, 0]} />{N(13, (i) => { const a = i * 2.4, r = 0.2 + 0.3 * rnd(i + 3), y = Math.sqrt(Math.max(0, 0.29 - r * r)); return <Bola key={i} c={c} p={[Math.cos(a) * r + sx * 0.05, y + 0.03, Math.sin(a) * r - 0.05]} r={[sz * 0.5 + 0.5 * (rnd(i) - 0.5), a, 0.4 - sx]} s={[0.15, 0.28, 0.13]} />; })}
+        {[-0.24, -0.08, 0.1, 0.26].map((x, i) => <Bola key={`f${i}`} c={c} p={[x, 0.27, Math.sqrt(0.22 - x * x)]} r={[-0.6, 0, (i % 2 ? -0.5 : 0.4) - sx]} s={[0.17, 0.2, 0.1]} />)}<Bola c={c} p={[0.012, 0.335, 0.44]} r={[-0.75, 0, -sx]} s={[0.17, 0.2, 0.11]} /></>}
       <TM geo={domo(1.62, 0.522)} c={c} r={[-0.66, 0, 0]} />
       {[-1, 1].map((s) => <TM key={s} geo={GEO.sph} c={c} p={[s * 0.485, 0.03, 0.134]} s={[0.11, 0.31, 0.17]} r={[0.1, -s * 0.27, s * 0.06]} pz={1.5} />)}
       {[-0.27, -0.09, 0.09, 0.27].map((x, i) => <TM key={`n${i}`} geo={GEO.mecha} c={c} p={[x + sx * 0.05, -0.19, -0.44 + x * x * 0.6]} r={[Math.PI - 0.45 + sz * 0.6, 0, x * 0.8 + sx * 0.6]} s={[0.2, 0.26, 0.13]} />)}</>);
@@ -115,10 +121,12 @@ const choque = (seed: number) => desenho(`choque-${seed}`, 2.6, 2.6, 260, (g) =>
 export const bolhaT = desenho("bolha", 1, 1, 256, (g) => { g.fillStyle = "rgba(196,232,255,0.72)"; g.beginPath(); ell(g, 0, 0, 0.44, 0.44); g.fill(); g.lineWidth = 0.035; g.strokeStyle = INK; g.stroke(); g.fillStyle = "#fff"; g.beginPath(); ell(g, -0.17, -0.17, 0.1, 0.065, -0.7); g.fill(); });
 
 export type AtorP = { d: Def; p: Pose; w: World; t: number; cam: V3; q?: number; lod?: number; /** cor da luz sobre o rosto (noite, sombra) */ tint?: string;
-  /** mola do cabelo [lado, frente] em rad */ sec?: [number, number]; semBone?: boolean; /** inclinação do boné (− levanta a aba) */ bone?: number; oculos?: string; aura?: number; choque?: number; bolha?: number; /** o que vai na cabeça, em cada mão */ cabeca?: React.ReactNode; mao0?: React.ReactNode; mao1?: React.ReactNode; soCabeca?: boolean; ol?: number; /** o que calça em cada pé no lugar do tênis */ pes?: [React.ReactNode, React.ReactNode] };
+  /** mola do cabelo [lado, frente] em rad */ sec?: [number, number]; semBone?: boolean; /** inclinação do boné (− levanta a aba) */ bone?: number; /** boné em raio-x, 0..1 */ raiox?: number; oculos?: string; aura?: number; choque?: number; bolha?: number; /** o que vai na cabeça, em cada mão */ cabeca?: React.ReactNode; mao0?: React.ReactNode; mao1?: React.ReactNode; soCabeca?: boolean; ol?: number; /** o que calça em cada pé no lugar do tênis */ pes?: [React.ReactNode, React.ReactNode] };
+/** a mesma cor, mais escura (o avesso do moletom) */
+const escuro = (c: string, k: number) => `#${new THREE.Color(c).multiplyScalar(k).getHexString()}`;
 const FT = new Map<string, FaceTex>();
 let uid = 0;
-export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, bone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, soCabeca, ol = 1, pes }) => {
+export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, bone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, soCabeca, ol = 1, pes, raiox = 0 }) => {
   const key = React.useMemo(() => `${d.id}#${uid++}`, [d.id]);
   const face = React.useMemo(() => { const f = new FaceTex(q); FT.set(key, f); return f; }, [key, q]);
   React.useEffect(() => () => { face.tex.dispose(); face.mat.dispose(); FT.delete(key); }, [face, key]);
@@ -149,7 +157,8 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
         {soCabeca ? null : <>
           {[0, 1].map((i) => <React.Fragment key={`l${i}`}><TM geo={le[i].g} c={d.legs} /><group position={v3(j.ank[i])} quaternion={limbs[i].qf}>{pes?.[i] ?? <Tenis d={d} lod={lod} />}</group></React.Fragment>)}
           <TM geo={tor.g} c="#ffffff" mat={toonM("#ffffff", "body", tex)} />
-          {d.hood ? <group position={chestAt(0, -0.045, -0.045)} quaternion={j.qc}><TM geo={GEO.tor} c={d.top} r={[Math.PI / 2 - 0.3, 0, 0]} s={[0.47 * (0.45 + 0.55 * d.girth / 0.84), 0.44 * (0.45 + 0.55 * d.girth / 0.84), 1.35]} />{lod < 2 ? <TM geo={GEO.sph} c={d.topD} p={[0, -0.06, -0.24]} s={[0.4, 0.26, 0.2]} ol={0.9} /> : null}</group> : d.kind === "jacket" ? null : <group position={chestAt(0, -0.02, 0)} quaternion={j.qc}><TM geo={GEO.tor} c={d.topD} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.29 * d.girth / 0.84, 0.27, 0.62]} /></group>}
+          {lod > 1 ? null : <mesh geometry={GEO.cyl} material={toonM(escuro(d.topD, 0.42))} position={v3(pts[0].clone().addScaledVector(upP, -0.06 * prof[0] * g0))} quaternion={j.qp} scale={[1.83 * prof[0] * g0, 0.006, 1.83 * prof[0] * g0 * d.depth]} />}
+          {d.hood ? <group position={chestAt(0, -0.045, -0.045)} quaternion={j.qc}><TM geo={GEO.tor} c={d.top} r={[Math.PI / 2 - 0.3, 0, 0]} s={[0.47 * (0.45 + 0.55 * d.girth / 0.84), 0.44 * (0.45 + 0.55 * d.girth / 0.84), 1.35]} />{lod < 2 ? <TM geo={GEO.sph} c={d.topD} p={[0, -0.06, -0.24]} s={[0.4, 0.26, 0.2]} ol={0.9} /> : null}</group> : d.kind === "jacket" ? null : <group position={chestAt(0, -0.02, 0)} quaternion={j.qc}><TM geo={GEO.tor} c={d.topD} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.29 * d.girth / 0.84, 0.27, 0.62]} /><TM geo={GEO.tor} c={d.top} p={[0, -0.034, 0.004]} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.292 * d.girth / 0.84, 0.274, 0.62]} noOl /></group>}
           {p.nk > 0.06 || d.neck > 0.02 ? <TM geo={GEO.cyl} c={d.skin} mk="skin" p={v3(j.neck.clone().lerp(j.head, 0.3))} q={new THREE.Quaternion().setFromUnitVectors(up, j.head.clone().sub(j.neck).normalize())} s={[0.2, j.neck.distanceTo(j.head) * 0.9, 0.2]} /> : null}
           {d.cord && lod < 2 ? [-1, 1].map((s) => <group key={`c${s}`} position={chestAt(s * 0.075, -0.1, 0.235 * d.girth / 0.84)} quaternion={cordQ(s)}><mesh geometry={GEO.capo} material={toonM(d.cord!)} position={[0, -0.09, 0]} scale={[0.026, 0.09, 0.026]} /><mesh geometry={GEO.sphL} material={toonM(d.cord!)} position={[0, -0.185, 0]} scale={[0.036, 0.05, 0.036]} /></group>) : null}
           {d.id.startsWith("heroi") && lod < 2 ? <group position={v3(pts[8].clone().add(new THREE.Vector3(0.185, 0.03, 0.262).applyQuaternion(j.qc)))} quaternion={j.qc}><Raio p={[0, -0.05, 0]} r={[-0.18, 0.42, -0.1]} s={0.42} c={d.cord!} b={0} /></group> : null}
@@ -160,7 +169,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
           <group position={[0, -0.47, 0]} scale={[1 - 0.45 * hj, 1 + hj, 1 - 0.3 * hj]}><group position={[0, 0.47, 0]}>
             <TM geo={GEO.esf} c={d.skin} mk="skin" />
             <mesh geometry={shell} material={face.mat} renderOrder={5} />
-            <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} />
+            <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />
             <Oculos d={d} k={oculos} />
             {cabeca}
           </group></group>
@@ -177,7 +186,7 @@ const Marcas: React.FC<{ p: Pose; d: Def; at: V3; k: number; cam: V3; t: number;
     {au > 0.02 ? <Placa t={aura(f2)} p={pt(0, 0.05, -0.62)} s={2.6 * k * (0.9 + 0.1 * au)} cam={cam} op={cl(au)} o={-1} /> : null}
     {ch > 0.02 ? <Placa t={choque(f2)} p={pt(0, 0, -0.62)} s={2.6 * k * (0.75 + 0.3 * ch)} cam={cam} op={cl(ch * 2)} o={-1} /> : null}
     {p.sweat > 0.05 ? [[0.44, 0.3, 0.9, 0], [-0.46, 0.18, 0.7, 0.4]].map(([x, y, s, o], i) => { const u = ((t * 0.55 + o) % 1); return i && p.sweat < 0.7 ? null : <Placa key={i} t={gota} p={pt(x + (x > 0 ? 0.05 : -0.05), y - 0.32 * u * u, 0.42)} s={[0.3 * s * k * p.sweat, 0.4 * s * k * p.sweat]} cam={cam} op={1 - sm(0.8, 1, u)} o={13} />; }) : null}
-    {bolha > 0.03 ? <Placa t={bolhaT} p={pt(0.12 + 0.13 * bolha, -0.14 + 0.05 * bolha, 0.56)} s={0.42 * bolha * k} cam={cam} o={13} /> : null}
+    {bolha > 0.03 ? <Placa t={bolhaT} p={pt(0.03 + 0.1 * bolha, -0.19 - 0.02 * bolha, 0.56)} s={0.42 * bolha * k} cam={cam} o={13} /> : null}
   </>);
 };
 
