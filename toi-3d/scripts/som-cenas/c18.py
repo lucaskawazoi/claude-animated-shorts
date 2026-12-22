@@ -1,16 +1,6 @@
 # Efeitos e trilha da cena 18 (617,85–638,07). Instantes = corte do plano + o MESMO nome de cena18.tsx / cena18b.tsx.
-# Ajudantes que outros lotes podem usar: `dong` (sino de bronze de qualquer tamanho), `zumbido` (o apito fino que fica no ouvido), `plic` (gota), `piu` (passarinho), `ploc` (pálpebra).
+# Os ajudantes `dong zumbido plic piu ploc` moram em c17.py (os arquivos entram em ordem de número).
 
-def dong(f=220, d=1.2, cai=0.5):
-    """sino de bronze: parciais desafinados que morrem em tempos diferentes"""
-    t = T(d); y = sum(a * np.sin(2 * np.pi * f * k * t + k) * np.exp(-t / (cai * q)) for k, a, q in ((0.5, 0.55, 1.6), (1, 1, 1), (1.19, 0.7, 0.9), (1.5, 0.35, 0.6), (2, 0.6, 0.5), (2.74, 0.35, 0.3), (3.76, 0.2, 0.2), (5.4, 0.12, 0.1)))
-    y[: int(0.012 * SR)] += 0.6 * faixa(_r(0.012), 800, 6000)[: int(0.012 * SR)]; return borda(y, 0.0008, 0.12)
-def zumbido(d, f=3150): t = T(d); return borda(np.sin(2 * np.pi * f * t) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.9 * t)) + 0.35 * np.sin(2 * np.pi * 1.5 * f * t), 0.12, 0.05)
-def plic(f=900): return apito(f, 2.3 * f, 0.07, 1.0)
-def piu(d=0.5):
-    """passarinho satisfeito: três notas que escorregam"""
-    return np.concatenate([apito(a, b, d * k, 1.0) * np.clip(np.sin(np.pi * T(d * k) / (d * k)) * 2, 0, 1) for a, b, k in ((3300, 4200, 0.22), (3000, 2500, 0.18), (3500, 4600, 0.28), (4200, 3100, 0.32))])
-def ploc(): return borracha(520, 260, 0.08)
 
 # ------------------------------------------------------------------ 18.1 a cama de folha, a gangorra, o boné emprestado de cobertor
 B(617.85, "722546d54d", -31, corta=4.3, some=0.5)  # tarde de sábado, passarinhos longe
@@ -34,12 +24,12 @@ q(0.05, borracha(420, 760, 0.16), -13, pan=0.25, nome="a bolha encosta"); q(0.04
 # ------------------------------------------------------------------ 18.3 patos de um a sete, cada um mais sino que o outro
 q = em(623.13)
 q(0.0, zumbido(1.8), -33, nome="o apito que ficou do meio-dia")
-for i in range(6): q(0.17 + 0.185 * i, dong(430 - 38 * i, 0.55 + 0.12 * i, 0.16 + 0.05 * i), -15 + 1.6 * i, pan=-0.25 + 0.1 * i, nome="pato que pousa como sino"); q(0.19 + 0.185 * i, qua(420 - 18 * i, 0.08), -19 + i, pan=-0.25 + 0.1 * i, nome="qua")
+for i in range(6): q(0.17 + 0.185 * i, dong(430 - 38 * i, 0.55 + 0.12 * i, 0.16 + 0.05 * i), -15 + 1.6 * i, pan=-0.25 + 0.1 * i, nome="pato que pousa como sino"); q(0.19 + 0.185 * i, quac(420 - 18 * i, 0.08), -19 + i, pan=-0.25 + 0.1 * i, nome="qua")
 q(1.0, vento(0.26, 200, 1800, 1.2), -9, pico_em=0.2, nome="entra no sonho")
 q = em(624.33)
 for t in (0.03, 0.14, 0.25): q(t, passo(1.5), -14, pan=-0.2, nome="sete corre")
 q(0.34, apito(380, 980, 0.24, 0.8), -11, nome="pula"); q(0.62, dong(104, 1.0, 0.85), 1, heroi=True, nome="DONG"); q(0.62, tum(48, 0.6, 0.18, 0.5), -3, nome="bate no peito")
-for k in range(5): q(0.72 + 0.09 * k, qua((330, 380, 300, 410, 350)[k], 0.13), -13 + (k == 0) * 3, pan=(-0.5, 0.4, -0.2, 0.55, 0.1)[k], nome="patos fogem")
+for k in range(5): q(0.72 + 0.09 * k, quac((330, 380, 300, 410, 350)[k], 0.13), -13 + (k == 0) * 3, pan=(-0.5, 0.4, -0.2, 0.55, 0.1)[k], nome="patos fogem")
 q(0.72, revoada(0.7, 14, 0.4), -13, nome="penas"); q(1.12, apito(1500, 420, 0.38, 0.9), -10, nome="cai")
 q = em(625.94)
 q(0.0, dong(980, 0.6, 0.5), -19, nome="o sino por dentro do olho"); q(0.0, zumbido(0.62, 2700), -27, nome="zumbido"); q(0.6, ploc(), -15, nome="pisca"); q(0.66, esfrega(0.2, 12, (1800, 7500)), -13, nome="vira na folha")

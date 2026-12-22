@@ -34,12 +34,12 @@ const raizDe = (d: Def, p: Pose, alvo: V3, ry: number, k: number): V3 => { const
 const corteT = () => desenho("corte-parede", 1, 14, 150, (g) => { const x = X(g); for (let i = 0; i < 10; i++) { const y = -7 + i * 1.4; x.save(); x.beginPath(); x.rect(-0.5, y, 1, 1.4); x.clip(); x.fillStyle = i % 2 ? "#e0a565" : "#cf9050"; x.fillRect(-0.5, y, 1, 1.4); x.strokeStyle = "rgba(120,62,24,0.5)"; x.lineWidth = 0.026; for (let k = 1; k < 9; k++) { x.beginPath(); x.ellipse(rnd(i * 3) * 0.6 - 0.3, y + 1.5, 0.13 * k, 0.2 * k, 0, 0, 7); x.stroke(); } x.restore(); x.strokeStyle = "#5e3315"; x.lineWidth = 0.05; x.beginPath(); x.moveTo(-0.5, y); x.lineTo(0.5, y); x.stroke(); } });
 const fundoT = () => desenho("tabua-dentro", 14, 12, 100, (g) => { const x = X(g); x.fillStyle = "#9a5a38"; x.fillRect(-7, -6, 14, 12); for (let i = 0; i < 12; i++) { const a = -7 + i * 1.2; x.fillStyle = ["#a7643c", "#95553a", "#b06d42"][i % 3]; x.fillRect(a + 0.03, -6, 1.14, 12); x.strokeStyle = "rgba(70,28,30,0.4)"; x.lineWidth = 0.03; for (let k = 0; k < 4; k++) { const b = a + 0.2 + 0.25 * k; x.beginPath(); x.moveTo(b, -6); x.bezierCurveTo(b + 0.14, -2, b - 0.12, 2, b + 0.05, 6); x.stroke(); } x.fillStyle = "#4a2430"; for (const y of [-5.5, -1.8, 1.8, 5.5]) { x.beginPath(); x.arc(a + 0.6, y, 0.05, 0, 7); x.fill(); } } });
 const p179 = (c: Ctx): Saida => {
-  const { t, tt } = c, b1 = 0.98, b2 = 1.24, cam: Cam = { p: [0, 2.2, 14], l: [0, 1.98, 0], fov: 34 }, KG = 7.2, desce = ease("io", cl((tt - 1.62) / 0.5));
-  const base = P0(F.desconfia), raiz = raizDe(GIL8, base, [-4.75, 2.35, -4], 1.12, KG), bate = (u: number) => win(u, b1 - 0.02, b1 + 0.05, 0.06) + win(u, b2 - 0.02, b2 + 0.05, 0.06);
-  const gil: AT = (u) => ({ w: { pos: add3(raiz, [-0.5, -2.4, 0], ease("io", cl((u - 1.62) / 0.5))), ry: 1.12, k: KG, w0: [[mix(-2.7, -1.72, bate(u)), -0.35 + 0.25 * bate(u), -1.7], sm(0.7, 0.92, u) * (1 - sm(1.5, 1.7, u))] }, p: seq(u, [
+  const { t, tt } = c, b1 = 0.98, b2 = 1.24, cam: Cam = { p: [0, 2.2, 14], l: [0, 1.98, 0], fov: 34 }, KG = 6.4;
+  const base = P0(F.desconfia), raiz = raizDe(GIL8, base, [-5.9, 2.35, -4], 1.0, KG), bate = (u: number) => win(u, b1 - 0.02, b1 + 0.05, 0.06) + win(u, b2 - 0.02, b2 + 0.05, 0.06);
+  const gil: AT = (u) => ({ w: { pos: add3(raiz, [-0.5, -2.4, 0], ease("io", cl((u - 1.62) / 0.5))), ry: 1.0, k: KG, w1: [[mix(-2.55, -1.62, bate(u)), -0.55 + 0.3 * bate(u), -4.2], sm(0.7, 0.92, u) * (1 - sm(1.5, 1.7, u))] }, p: seq(u, [
     [0, [F.desconfia, { np: -0.06, mc: -0.3, o0: 0.6, o1: 0.6 }]], [0.14, { np: 0.24 }, 0.12], [0.28, { np: -0.05 }, 0.12], [0.42, [F.neutro, { np: 0.24, o0: 0.1, o1: 0.1, fe: 1, blush: 0.4 }], 0.12], [0.56, { np: 0 }, 0.14],
-    [0.68, [F.desconfia, { ny: -0.75, gx: -0.4, o0: 0.75, o1: 0.75, h0: "punho", m0: M.peito }], 0.14],
-    [b1 - 0.1, [F.fofo, { ny: 0.05, gx: 0.6, gy: -0.1, blush: 0.5, o0: 0.7, o1: 0.7 }], 0.1], [1.6, [F.fofo, { ny: -0.1, np: 0.12, gy: -0.6, h0: "aberta" }], 0.16],
+    [0.68, [F.desconfia, { ny: -0.75, gx: -0.4, o0: 0.75, o1: 0.75, h1: "punho", m1: M.peito }], 0.14],
+    [b1 - 0.1, [F.fofo, { ny: 0.05, gx: 0.6, gy: -0.1, blush: 0.5, o0: 0.7, o1: 0.7 }], 0.1], [1.6, [F.fofo, { ny: -0.1, np: 0.12, gy: -0.6, h1: "aberta" }], 0.16],
   ]) });
   const pousa = b1 + 0.34, heroi: AT = (u) => ({ w: W(2.9, 6, -1.15), p: seq(u, [
     [0, [F.sagaz, { ...both(M.quadril, "punho"), np: -0.1, gx: -0.3 }]], [0.42, [F.alegre, { m1: M.aceno, h1: "joia" }], 0.12], [b1 + 0.02, [F.espanto, { np: -0.3, gy: 0.9, ...both([0.4, -0.5, 0.3], "aberta") }], 0.1],
@@ -53,22 +53,21 @@ const p179 = (c: Ctx): Saida => {
   return S(cam, <><Ceu t={t} />{([[-15, 6.4, -30, 2.2], [-9, 1.2, -34, 1.7], [-20, 0.2, -30, 2.4]] as const).map(([x, y, z, s], i) => <Nuvem key={i} p={[x + 0.12 * tt, y, z]} s={s} n={i} />)}<group position={[-12, -13.5, -22]}><Arvore p={[0, 0, 0]} s={3} n={1} t={t} /><Arvore p={[7.5, -1, 2]} s={2.6} n={3} t={t} /></group>
     <Bandeirinhas a={[-0.9, 7.1, -2]} b={[-15, 4.6, -10]} n={13} s={1.15} t={t} cai={0.1} />
     <Gil c={c} at={gil} cam={cam.p} q={1536} seed={5} cab={{ tufos: [0.3 + 0.2 * bate(tt), 0.2], sobe: kf(tt, [[0.36, 0], [0.5, 0.75, "back"], [0.66, 0.7], [0.74, -0.1], [b1 - 0.08, 0], [b1 + 0.1, 0.8, "back"]]) }} />
-    <group position={[treme, 0, 0]}><mesh position={[0, 2, 2]} material={toonM("#ffffff", "body", corteT())}><planeGeometry args={[1, 14]} /></mesh><Cx s={[1, 14, 9]} p={[0, 2, -2.52]} c="#b8743e" rd={0.02} /><Cx s={[0.16, 14, 9]} p={[-0.58, 2, -2.5]} c="#fff0c9" rd={0.02} />
-      <mesh position={[0, 2.35, 2.02]}><planeGeometry args={[1.02, 0.42]} /><meshBasicMaterial color="#ffd873" /></mesh><Halo p={[-0.9, 2.35, 1.2]} s={1.7} c="#ffd873" op={0.55} cam={cam.p} /></group>
-    <mesh position={[7.6, 3, -6]} material={toonM("#ffffff", "soft", fundoT())} receiveShadow><planeGeometry args={[15.2, 13]} /></mesh><Cx s={[13, 0.5, 13]} p={[7, -0.25, 1]} c="#c88a4e" rd={0.04} />
+    <group position={[treme, 0, 0]}><mesh position={[0, 2, 7.2]} material={toonM("#ffffff", "body", corteT())}><planeGeometry args={[0.62, 14]} /></mesh><Cx s={[0.6, 14, 14.2]} p={[0, 2, 0.08]} c="#b8743e" rd={0.02} /><Cx s={[0.1, 14, 14.2]} p={[-0.35, 2, 0.1]} c="#fff0c9" rd={0.02} />
+      <mesh position={[0, 2.28, 7.22]}><planeGeometry args={[0.64, 0.24]} /><meshBasicMaterial color="#ffd873" /></mesh><Halo p={[-0.6, 2.3, 5]} s={1.1} c="#ffd873" op={0.55} cam={cam.p} /></group>
+    <mesh position={[7.6, 3, -6]} material={toonM("#ffffff", "soft", fundoT())} receiveShadow><planeGeometry args={[15.2, 13]} /></mesh><Cx s={[13.4, 0.5, 13]} p={[6.8, -0.25, 1]} c="#c88a4e" rd={0.04} />
     <Roda p={[5.6, 5.5, -4.6]} s={2.7} n={14} giro={0.1 * tt} /><Roda p={[9.6, 2.5, -4.9]} s={2.25} n={12} giro={-0.12 * tt} c="#ff8a63" cE="#d9573f" /><Roda p={[2.2, 1.2, -5]} s={1.5} n={10} giro={-0.18 * tt} c="#d99a3a" /><Facho a={[9.5, 8.5, 1]} b={[3.2, 0, 4.5]} r={1.5} op={0.3} c="#ffe39a" livre />
     <Ciscos p={[5, 2.6, 4]} s={[7, 5, 4]} t={t} n={34} k={0.045} c="#ffe08a" />{cai(b1, 1)}{cai(b2, 40)}<Poeira p={[2.9, 1.5, 6]} t={tt - pousa} s={0.3} n={9} c="#ffe08a" dur={0.4} />
     <V c={c} at={heroi} d={HEROI} cam={cam.p} q={1024} seed={2} cabeca={pilha} />
-    <Estalo p={[-0.75, -0.1, -0.4]} t={tt - b1} s={1.1} cam={cam.p} dur={0.16} /><Estalo p={[-0.75, -0.1, -0.4]} t={tt - b2} s={1.1} cam={cam.p} dur={0.16} /></>,
+    <Estalo p={[-1.05, -0.2, -3]} t={tt - b1} s={1.1} cam={cam.p} dur={0.16} /><Estalo p={[-1.05, -0.2, -3]} t={tt - b2} s={1.1} cam={cam.p} dur={0.16} /></>,
     { luz: dia([0, 2, 0], 9.5, { dir: [-0.3, 0.75, 0.8], far: 90 }), foco: [2, 2, 3], faixa: 14, boke: 0.6, ao: 0.22 });
-  void desce;
 };
 
 // ---------------- 17.10: os ponteiros se encontram ----------------
 const SN: V3 = [0, 5.5, -4.2], SS = 4.4, B0: V3 = [0, 0, -2.6];
 const invis = <meshBasicMaterial colorWrite={false} depthWrite={false} />;
 /** sombra dos dois ponteiros no chão, girando em volta de `piv`; `a` = meia abertura (0 = juntos, em cima dele) */
-const SombraPonteiros: React.FC<{ a: number; dir: V3; piv?: V3 }> = ({ a, dir, piv = [0, 0, 1.4] }) => { const q = add3(piv, dir, 3.6 / dir[1]); return <>{[[1, 0.9, 5.4], [-1, 0.6, 7]].map(([s, w, L], i) => <group key={i} position={q} rotation={[0, s * a, 0]}><mesh position={[0, 0, -L / 2]} castShadow><boxGeometry args={[w, 0.05, L]} />{invis}</mesh><mesh position={[0, 0, -L]} rotation={[0, PI / 4, 0]} castShadow><boxGeometry args={[w * 1.15, 0.05, w * 1.15]} />{invis}</mesh></group>)}</>; };
+const SombraPonteiros: React.FC<{ a: number; dir: V3; piv?: V3 }> = ({ a, dir, piv = [0, 0, 1.4] }) => { const q = add3(piv, dir, 3.6 / dir[1]); return <>{[[1, 1.15, 5.4], [-1, 0.8, 7]].map(([s, w, L], i) => <group key={i} position={q} rotation={[0, s * a, 0]}><mesh position={[0, 0, -L / 2]} castShadow><boxGeometry args={[w, 0.05, L]} />{invis}</mesh><mesh position={[0, 0, -L]} rotation={[0, PI / 4, 0]} castShadow><boxGeometry args={[w * 1.15, 0.05, w * 1.15]} />{invis}</mesh></group>)}</>; };
 const p1710 = (c: Ctx): Saida => {
   const { t, tt } = c, tac = 0.2, olha = 0.4, nao = 0.7, v = ease("io", cl((tt - olha) / 0.34)), dir: V3 = [0, 0.85, 0.6], cam: Cam = { p: mix3([0, 0.8, 1.5], [0, 0.42, 3.5], v), l: mix3([0, 0.98, -2.6], [0, 2.35, -3.6], v), fov: 42 };
   const at: AT = (u) => ({ w: { pos: B0, ry: 0 }, p: seq(u, [
@@ -78,35 +77,35 @@ const p1710 = (c: Ctx): Saida => {
   ]) });
   return S(cam, <><Interior17 t={t} giro={8} h={12} m={0} sem="CE" /><SombraPonteiros a={kf(tt, [[0, 0.62], [tac, 0, "in"], [tac + 0.06, 0.03], [tac + 0.12, 0]])} dir={dir} />
     <Sino p={SN} s={SS} a={0} /><Ciscos p={[0, 2.2, -1.6]} s={[7, 4.6, 3]} t={Math.min(t, 603.45 + tac)} n={60} k={0.04} c="#ffe08a" op={0.95} /><V c={c} at={at} d={HEROI} cam={cam.p} q={1152} seed={8} vida={0.4} /></>,
-    { luz: ouro([0, 1.2, -2.6], 6, { dir, amb: 1.9, frente: [0.2, 0.2, 1] }), nevoa: NEV17, foco: [0, 1.4, -2.6], faixa: 6, boke: 1.1, ao: 0.2, tremor: tremor(tt, [[tac, 0.01]]) });
+    { luz: ouro([0, 1.2, -2.6], 6, { dir, amb: 1.2, i: 2.7 }), nevoa: NEV17, foco: [0, 1.4, -2.6], faixa: 6, boke: 1.1, ao: 0.2, tremor: tremor(tt, [[tac, 0.01]]) });
 };
 
 // ---------------- 17.11: doze batidas, doze poses ----------------
-const cam1711: Cam = { p: [0.55, 1.9, 4.0], l: [0.55, 2.62, -4.2], fov: 40 }, BT = 0.257, PIVO: V3 = [3.55, 5.35, -4.1], CABO = 2.95;
-const cabMart = (a: number): V3 => [PIVO[0] + CABO * Math.sin(a), PIVO[1] - CABO * Math.cos(a), PIVO[2]], BATE = -0.42, VOLTA = 0.62;
+const cam1711: Cam = { p: [0.8, 1.0, 1.7], l: [0.8, 1.75, -4.2], fov: 44 }, BT = 0.257, PIVO: V3 = [3.55, 5.2, -4.1], CABO = 2.95;
+const cabMart = (a: number): V3 => [PIVO[0] + CABO * Math.sin(a), PIVO[1] - CABO * Math.cos(a), PIVO[2]], BATE = -0.42, VOLTA = 0.2;
 /** martelo do sino: `a` = ângulo a partir de pendurado (− = para o sino) */
 const MarteloSino: React.FC<{ a: number }> = ({ a }) => (<group position={PIVO} rotation={[0, 0, a]}><Cx s={[0.5, 0.5, 0.7]} p={[0, 0.05, 0]} c="#8a5636" rd={0.08} /><TM geo={GEO.cyl} c="#c7cbe0" p={[0, 0, 0.42]} r={[PI / 2, 0, 0]} s={[0.24, 0.12, 0.24]} /><Seg a={[0, 0, 0]} b={[0, -CABO, 0]} r={0.1} c="#d9dcea" />
   <group position={[0, -CABO, 0]} rotation={[0, 0, 0.42]}><TM geo={GEO.cyl} c="#5b5f8a" r={[0, 0, PI / 2]} s={[0.86, 1.15, 0.86]} />{[-1, 1].map((k) => <TM key={k} geo={GEO.cyl} c="#ffb52e" p={[k * 0.56, 0, 0]} r={[0, 0, PI / 2]} s={[0.98, 0.14, 0.98]} />)}<TM geo={GEO.sph} c="#ffb52e" p={[0, 0, 0.42]} s={0.2} /></group></group>);
 const marteloEm = (x: number) => { const u = cl(x / BT); return BATE + (VOLTA - BATE) * Math.pow(Math.sin(PI * u), 0.75); };
-const AVESSO: Def = { ...HEROI, id: "heroi-avesso", skin: "#2a2450", ink: "#ffffff", top: "#ff8f6a", topD: "#ffd9b8", legs: "#ffd23f", shoe: "#ff5f9a", shoeD: "#1a1530", cord: "#17a38f", hairC: "#f4f0ff", hairD: "#ffcf4a", face: { ...HEROI.face, ink: "#ffffff", mouth: "#ff5f9a", plaster: false } } as Def;
-type Quadro = { p: PoseP[]; pos: V3; ry?: number; copias?: number[]; d?: Def; chapa?: number; choque?: number; tonto?: boolean };
+const OURO: Def = { ...HEROI, id: "heroi-ouro", ink: "#5a2c10", skin: "#ffcf4a", top: "#f2ab33", topD: "#b8701c", legs: "#d98f28", shoe: "#ffd96b", shoeD: "#b8701c", cord: "#ffe9a0", hairC: "#ffdf7a", hairD: "#fff3c0", face: { ...HEROI.face, ink: "#5a2c10", mouth: "#8a4a14", plaster: false } };
+type Quadro = { p: PoseP[]; pos: V3; ry?: number; copias?: number[]; d?: Def; chapa?: number; choque?: number; tonto?: boolean; trofeu?: boolean };
 const rijo: PoseP = { m0: [0.12, -0.98, 0.02], m1: [0.12, -0.98, 0.02], h0: "aberta", h1: "aberta", f0: [-0.02, 0, 0], f1: [-0.02, 0, 0], ag: 0, t0: 0.05, t1: 0.05 };
 /** as doze, uma por batida; `x` = tempo desde a batida, `m` = onde está a cabeça do martelo */
 const DOZE: ((x: number, m: V3) => Quadro)[] = [
-  (x) => ({ pos: [-0.1, 2.85 - 0.5 * ease("in", x / BT), -2.72], chapa: 0.26, p: [F.susto, { ...both([0.86, 0.52, 0], "aberta"), f0: [0.5, 0.26, 0], f1: [0.5, 0.3, 0], fz: 0.24, mw: 0.34, mo: 0.3, te: 0.8, shk: 1 }] }),
-  (x) => ({ pos: [-0.2, 0.62 + 0.1 * Math.sin(x * 20), -2.6], p: [F.grito, { fz: PI + 0.24 * Math.sin(x * 22), ...both([0.4, 0.9, 0.1], "aberta"), f0: [0.08, 0.02, 0.05], f1: [0.1, 0.3, 0.2], o0: 0.05, o1: 0.05, fe: -1 }] }),
-  (x, m) => ({ pos: [m[0] + 0.12, m[1] - 1.02, m[2] + 0.62], ry: -0.35, p: [F.panico, { ...both([0.32, 0.2, -0.66], "punho"), f0: [0.22, 0.34, -0.3], f1: [0.22, 0.4, -0.26], gx: -0.4, gy: 0, nr: 0.2, mw: 0.26, te: 0.9, mo: 0.24, fz: 0.2 }] }),
+  (x) => ({ pos: [-0.1, 1.27 - 0.3 * ease("in", x / BT), -2.05], chapa: 0.26, p: [F.susto, { ...both([0.86, 0.52, 0], "aberta"), f0: [0.5, 0.26, 0], f1: [0.5, 0.3, 0], fz: 0.24, mw: 0.34, mo: 0.3, te: 0.8, shk: 1 }] }),
+  (x) => ({ pos: [-0.2, 0.82 + 0.1 * Math.sin(x * 20), -2.6], p: [F.grito, { fz: PI + 0.24 * Math.sin(x * 22), ...both([0.4, 0.9, 0.1], "aberta"), f0: [0.08, 0.02, 0.05], f1: [0.1, 0.3, 0.2], o0: 0.05, o1: 0.05, fe: -1 }] }),
+  (x, m) => ({ pos: [m[0] - 0.02, m[1] + 0.04, m[2] + 0.42], ry: -0.25, p: [F.gargalha, { fz: 0.2 * Math.cos((x / BT) * PI), m0: [0.42, 0.86, 0.1], m1: [0.3, 0.5, 0.1], h0: "aberta", h1: "punho", f0: [0.08, 0.2 + 0.14 * Math.sin(x * 26), 0.62], f1: [0.08, 0.2 - 0.14 * Math.sin(x * 26), 0.62] }] }),
   () => ({ pos: [-0.2, 0, -2.6], copias: [-0.36, 0.36], p: [rijo, F.vesgo, { mv: 1, mw: 0.3, mo: 0.06, cv: 1 }] }),
   () => ({ pos: [-0.2, 0, -2.6], copias: [-0.86, 0, 0.86], p: [rijo, F.furia, { mw: 0.36, mo: 0.24, te: 1, ...both([0.5, -0.76, 0.1], "punho") }] }),
-  (x) => ({ pos: [-1.5, 0.16 * Math.abs(Math.sin(x * 14)), -2.3], ry: 0.3, tonto: true, p: [F.tonto, { ag: 0.8, f0: [0.2, 0.02, 0.8], f1: [0.2, 0.02, 0.8], ...both([0.42, -0.62, 0.1], "aberta"), nr: 0.3, li: 0.9, mo: 0.3 }] }),
+  (x) => ({ pos: [-0.75, 0.12 * Math.abs(Math.sin(x * 14)), -2.45], ry: 0.3, tonto: true, p: [F.tonto, { ag: 0.8, f0: [0.2, 0.02, 0.8], f1: [0.2, 0.02, 0.8], ...both([0.42, -0.62, 0.1], "aberta"), nr: 0.3, li: 0.9, mo: 0.3 }] }),
   () => ({ pos: [0.1, 0.34, -2.5], choque: 1, p: [F.susto, { ...both([0.9, 0.42, 0], "aberta"), f0: [0.34, 0.12, 0], f1: [0.34, 0.12, 0], shk: 1, mo: 0.6, mw: 0.12, tu: 0.2 }] }),
-  (x) => ({ pos: [-0.9, 0, -2.4], ry: -0.15, d: AVESSO, p: [F.nervoso, { ...both([0.42, -0.02, 0.7], "aberta"), np: 0.2, gx: 0.6 * Math.sin(x * 30), gy: -0.5, nr: -0.12 }] }),
+  (x) => ({ pos: [-0.2, 0.2, -2.6], d: OURO, trofeu: true, p: [F.neutro, { m0: [0.42, 0.9, 0.02], m1: M.quadril, h0: "punho", h1: "punho", cr: 0.05 * Math.sin(x * 50), f0: [0.02, 0, 0], f1: [0.02, 0, 0], ag: 0, mw: 0.16, mo: 0, mc: 0.2, b0: 0.7, b1: 0.7 }] }),
   (x) => ({ pos: [0.3, 0, -2.4], p: [F.murcha, { sq: -0.42 + 0.12 * Math.sin(x * 40), ag: 0.7, ...both([0.86, -0.3, 0.1], "aberta"), f0: [0.3, 0, 0], f1: [0.3, 0, 0], k0: 0.9, k1: 0.9, puff: 1, o0: 0.4, o1: 0.4 }] }),
-  (x) => ({ pos: [-0.3, 0.02, -2.45], p: [F.forca, { sq: 0.5 + 0.08 * Math.sin(x * 40), ...both([0.12, 1.0, 0.02], "punho"), f0: [-0.02, 0, 0], f1: [-0.02, 0, 0], p0: 0.7, p1: 0.7 }] }),
-  (x) => ({ pos: [-0.5, 1.86, -3.3], p: [F.dormindo, { ...both(M.alto), f0: [0.14, 0.12 + 0.1 * Math.cos(x * 40), 0.34 * Math.sin(x * 40)], f1: [0.14, 0.12 - 0.1 * Math.cos(x * 40), -0.34 * Math.sin(x * 40)] }] }),
+  (x) => ({ pos: [-0.2, 0.02, -2.4], p: [F.forca, { sq: 0.46 + 0.08 * Math.sin(x * 40), ...both([0.12, 1.0, 0.02], "punho"), f0: [-0.02, 0, 0], f1: [-0.02, 0, 0], p0: 0.7, p1: 0.7 }] }),
+  (x) => ({ pos: [-0.35, 2.12, -3.3], p: [F.dormindo, { ...both(M.alto), f0: [0.14, 0.12 + 0.1 * Math.cos(x * 40), 0.34 * Math.sin(x * 40)], f1: [0.14, 0.12 - 0.1 * Math.cos(x * 40), -0.34 * Math.sin(x * 40)] }] }),
   () => ({ pos: [0, 0, -2.5], p: [rijo, F.neutro, { mw: 0.2, mo: 0, mc: 0, b0: 0.9, b1: 0.9 }] }),
 ];
-const cena1711 = (c: Ctx, nos: React.ReactNode, a: number, balanca: number, o: Partial<Saida> = {}): Saida => S(cam1711, <>{nos}<Sino p={SN} s={SS} a={balanca} /><MarteloSino a={a} /></>, { luz: ouro([0.2, 2, -3], 7), nevoa: NEV17, foco: [0, 1.6, -2.6], faixa: 7, boke: 1.1, ao: 0.2, ...o });
+const cena1711 = (c: Ctx, nos: React.ReactNode, a: number, balanca: number, o: Partial<Saida> = {}): Saida => S(cam1711, <>{nos}<Sino p={SN} s={SS} a={balanca} /><MarteloSino a={a} /></>, { luz: ouro([0.2, 2, -3], 7), nevoa: NEV17, foco: [0, 1.1, -2.6], faixa: 7, boke: 1.1, ao: 0.2, ...o });
 const p1711a = (c: Ctx): Saida => {
   const { t, tt } = c, a = kf(tt, [[0, 0.3], [0.2, VOLTA + 0.3, "io"], [0.26, VOLTA + 0.34], [0.43, BATE, "in"]]);
   const at: AT = (u) => ({ w: { pos: B0, ry: 0 }, p: seq(u, [[0, [F.espanto, { np: -0.24, ny: 0.55, gx: 0.8, gy: 0.7, sh: 0.4, ...both([0.4, -0.5, 0.3], "aberta") }]], [0.16, [F.panico, { np: 0, ny: 0.3, ...both([0.3, 0.74, 0.1], "aberta"), ag: 0.3, sh: 0.8, gy: 0.4 }], 0.1], [0.32, [{ o0: 0.03, o1: 0.03, mw: 0.3, mo: 0.2, te: 1, ag: 0.42, a0: -0.5, a1: -0.5 }], 0.08]]) });
@@ -117,10 +116,11 @@ const p1711b = (c: Ctx): Saida => {
   const mola = Math.exp(-x * 15) * Math.cos(x * 62), vib = q.copias ? (f % 2 ? 0.05 : -0.05) : ult && x < 0.14 ? (f % 2 ? 0.03 : -0.03) : 0, base = P0(...q.p), pose = { ...base, sq: base.sq + 0.16 * mola * (q.chapa ? 0.3 : 1), tu: (q.p.some((o) => o.tu !== undefined) ? base.tu : 0) + kf(x, [[0, -1.5], [0.07, -1.5], [0.12, 1.3, "out"], [0.19, -0.2], [0.24, 0]]) } as Pose;
   const um = (dx: number, k: number) => <V key={`${i}${k}`} c={c} at={() => ({ p: pose, w: { pos: add3(q.pos, [dx + vib, 0, 0]), ry: q.ry ?? 0 } as World })} d={q.d ?? HEROI} cam={cam1711.p} q={q.copias ? 768 : 1024} seed={i} vida={0} semMola choque={q.choque ?? 0} cabeca={ult ? <OlhosSino a={0.6 * Math.sin(x * 26) * Math.exp(-x * 2.2)} s={1.12} /> : undefined} />;
   const ele = q.copias ? q.copias.map(um) : um(0, 0);
-  return cena1711(c, <>{im ? <Impacto k={ult ? "sol" : "quente"} at={[0.55, 2.62, -6.4]} cam={cam1711.p} fov={cam1711.fov} t={t} d={0.01} /> : <Interior17 t={t} giro={8} h={12} m={0} sem="CE" />}
+  return cena1711(c, <>{im ? <Impacto k={ult ? "sol" : "quente"} at={[0.8, 2.03, -6.4]} cam={cam1711.p} fov={cam1711.fov} t={t} d={0.01} /> : <Interior17 t={t} giro={8} h={12} m={0} sem="CE" />}
     {q.chapa ? <group position={[0, 0, q.pos[2]]} scale={[1.12, 1.08, q.chapa]}><group position={[0, 0, -q.pos[2]]}>{ele}</group></group> : ele}
-    {q.tonto ? <Estrelas p={[q.pos[0], 1.75, q.pos[2]]} t={t} s={0.26} cam={cam1711.p} n={4} r={0.5} gira /> : null}
-    <Estalo p={[1.95, 2.9, -3.3]} t={x} s={1.5} cam={cam1711.p} dur={0.13} tras /><Onda p={[0, 3.6, -2.2]} t={x} r={4.6} c="#fff2c0" /></>, a, 0.1 * Math.exp(-x * 5) * Math.sin(x * 34 + 1.2), { tremor: tremor(x, [[0, ult || i === 0 ? 0.03 : 0.016]]), ...(im ? { nevoa: undefined } : {}) });
+    {q.trofeu ? <><Cx s={[0.86, 0.12, 0.7]} p={[q.pos[0], 0.06, q.pos[2]]} c="#8a4a2a" rd={0.05} /><Cx s={[0.62, 0.1, 0.5]} p={[q.pos[0], 0.16, q.pos[2]]} c="#a65c30" rd={0.04} /></> : null}
+    {q.tonto ? <Estrelas p={[q.pos[0], 1.3, q.pos[2]]} t={t} s={0.26} cam={cam1711.p} n={4} r={0.5} gira /> : null}
+    <Estalo p={[1.95, 2.9, -3.3]} t={x} s={1.5} cam={cam1711.p} dur={0.13} tras /><Onda p={[0, 2.6, -6.6]} t={x} r={5.2} c="#fff2c0" /></>, a, 0.17 * Math.exp(-x * 5) * Math.sin(x * 34 + 1.2), { tremor: tremor(x, [[0, ult || i === 0 ? 0.03 : 0.016]]), ...(im ? { nevoa: undefined } : {}) });
 };
 
 // ---------------- 17.12: a praça inteira, e ninguém vê ----------------
