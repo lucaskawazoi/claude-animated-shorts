@@ -185,7 +185,7 @@ const p173a = (c: Ctx): Saida => {
       [salta + 0.09, [F.gargalha, { fx: PI / 2 + 0.3, ...both([0.04, 0.98, 0.06]), sq: 0.08, np: -0.4, ny: 0.2 }], 0.14],
       [entra - 0.04, [{ fx: PI / 2, np: 0 }], 0.06],
     ]) }; };
-  return { cam, luz: dia(noF(0, 0, 0.05), 0.16, { far: 4, dir: [0.55, 0.05, 1] }), foco: noF(0.004, 0, 0.03), faixa: 0.09, boke: 1.6, ao: 0.008, nos: (<><Rua c={c} h={6} m={34} /><ParedePerto /><Latao /><V c={c} at={at} d={HEROI} cam={cam.p} q={1024} seed={2} semMola />
+  return { cam, luz: dia(noF(0, 0, 0.05), 0.16, { far: 4, dir: [0.85, 0.12, 0.66] }), foco: noF(0.004, 0, 0.03), faixa: 0.09, boke: 1.6, ao: 0.008, nos: (<><Rua c={c} h={6} m={34} /><ParedePerto /><Latao /><V c={c} at={at} d={HEROI} cam={cam.p} q={1024} seed={2} semMola />
     <MaoGigante pose={mixMao(MAO.aponta, MAO.aberta, 0.06)} s={0.123} q={q} ancora={{ dedo: 0, em: ponta }} manga={TEO.top} punho={TEO.topD} braco={[0.12, -0.35, 0.5]} />
     <Poeira p={noF(0.012, 0.002, 0.056)} t={tt - salta} s={0.006} n={8} dur={0.3} /></>) }; };
 

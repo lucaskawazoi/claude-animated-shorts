@@ -129,6 +129,7 @@ q(0.08, corre_elos(0.22, 9), -10, nome="a corrente"); q(0.3, toc(1500, 0.12, 0.8
 for k in range(4): q(0.42 + 0.2 * k, tiq(k), -17, nome="tique-taque do bolso")
 q(1.2, esfrega(0.16, 9, (1200, 5000)), -14, nome="guarda"); q(1.32, clac(), -12, nome="no bolso")
 for k in range(2): q(1.42 + 0.2 * k, borracha(360 + 60 * k, 820, 0.09), -13, pan=0.2 * (-1) ** k, nome="os dois tufos sorriem")
+q(0.5, arrulho(0.2, 280, 0.8), -16, pan=0.3, nome="o pombo confere também"); q(1.44, asas(0.28, 42), -11, pan=0.2, nome="voa para a lente")
 q(1.7, bib("7d7969c329"), -3, corta=0.6, some=0.2, pico_em=0.03, nome="flash")
 # ------------------------------------------------------------------ 17.15 a foto antiga; o pontinho dá tchau; o apito continua
 q = em(614.36)
