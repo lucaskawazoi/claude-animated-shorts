@@ -14,10 +14,10 @@ import { At, CADS, J, JOGOS, P0, Posta, SENTA, W, YS, both, fala, qY } from "./u
 
 const K52 = 0.52, KH = 0.0094, LIAB: Def = { ...LIAPC, arm: 1.12 };
 /** cadeira dela afastada: a avó está de pé na cabeceira */
-const CADV: [number, number, number, string?][] = [[-0.5, -0.85, 0], [1.02, -0.98, -0.5], [-1.35, 0, 1.57], [1.35, 0, -1.57]];
+export const CADV: [number, number, number, string?][] = [[-0.5, -0.85, 0], [1.02, -0.98, -0.5], [-1.35, 0, 1.57], [1.35, 0, -1.57]];
 /** sentado no chão (raiz desce 0,47·k) */
 export const CHAO: PoseP = { f0: [0.1, 1.02, 0.9], f1: [0.1, 1.02, 0.9], p0: -0.4, p1: -0.4 };
-const noBoneco = (j: J, p: V3): V3 => { const q = new THREE.Vector3(...p).applyMatrix4(j.root.clone().invert()); return [q.x, q.y, q.z]; };
+export const noBoneco = (j: J, p: V3): V3 => { const q = new THREE.Vector3(...p).applyMatrix4(j.root.clone().invert()); return [q.x, q.y, q.z]; };
 
 // ---------------- 5.3 b: ela mede tudo o que passa pela frente, sem olhar ----------------
 const XB = (u: number) => kf(u, [[0, -0.02], [0.26, -0.02], [0.42, 0.45, "io"], [0.7, 0.45]]);
@@ -118,7 +118,7 @@ const p56a = (c: Ctx): Saida => {
       [1.0, [F.forcaUm, { nk: 0.2, tu: -0.25, sq: 0.09, m0: [-0.08, 1.02, 0.02], m1: [-0.08, 1.02, 0.02], h0: "pinca", h1: "pinca" }], 0.1, "back"], [1.24, [F.prosa, { nk: 0.18, gx: 0.6, gy: 0.3, tu: -0.25 }], 0.1]]);
     return { p, w: W(0.8, -1.893, -0.5 - 0.1 * u, KB, 0.0004) };
   };
-  const pl = seq(tt, [[0, [P(F.neutro), { nr: -1.3, gx: 0, gy: 0, cv: 0.2, o0: 0.9, o1: 0.9 }]], [0.3, [F.espanto, { nr: -1.36, mo: 0.06, mw: 0.3, np: 0.04 }], 0.1, "out"], [0.72, [F.sorriso, { nr: -1.32, es: 0 }], 0.12], [1.06, [F.desconfia, { nr: -1.4, o0: 0, o1: 0.9 }], 0.1, "back"]]), lia: At = () => ({ p: pl, w: naPos(LIAPC, pl, [1.4, 0.165, -1.64], -PI / 2, 0.455) });
+  const pl = seq(tt, [[0, [P(F.neutro), { nr: -1.3, gx: 0, gy: 0, cv: 0.2, o0: 0.9, o1: 0.9 }]], [0.3, [F.espanto, { nr: -1.36, mo: 0.06, mw: 0.3, np: 0.04 }], 0.1, "out"], [0.72, [F.sorriso, { nr: -1.32 }], 0.12], [1.06, [F.desconfia, { nr: -1.4, o0: 0, o1: 0.9 }], 0.1, "back"]]), lia: At = () => ({ p: pl, w: naPos(LIAPC, pl, [1.4, 0.165, -1.64], -PI / 2, 0.455) });
   return { cam, luz: <LuzCozinha hora="manha" alvo={[0.95, 0.05, -1.8]} r={0.5} />, foco: [0.9, 0.05, -1.85], faixa: 0.8, boke: 1.5, ao: 0.012,
     nos: (<Traco.Provider value={0.0012}><Cozinha t={t} hora="manha" cam={cam.p} mesa={false} novo={1} cadeiras={[]} traco={0.003} semQuintal /><Perto k="piso" p={[0.85, 0, -1.76]} />
       <Traco.Provider value={0.005}><Seg a={[1.5, 0.1, -1.42]} b={[1.62, 0.12, -0.9]} r={0.13} r2={0.15} c="#8fd3ff" /></Traco.Provider><Vivo d={LIAPC} soCabeca at={lia} t={tt} t0={0} cam={cam.p} q={900} seed={2} ol={0.5} cabeca={<CabeloLia />} />

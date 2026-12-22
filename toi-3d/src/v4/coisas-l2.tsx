@@ -82,7 +82,7 @@ export const FitaPescoco: React.FC<{ j: J; bal?: number; c?: string; puxa?: V3 }
   const g = tb.set([...esq, P(0, -0.03, -0.15), ...dir], () => [0.042, 0.011], V(0, 0, 1).applyQuaternion(j.qc));
   return <TM geo={g} c="#ffffff" map={fitaT} ol={0.7} />;
 };
-export type AvoP = Omit<GenteP, "d" | "corpo"> & { oculos?: number; bal?: number; semFita?: boolean; puxa?: (j: J) => V3 | undefined };
+export type AvoP = Omit<GenteP, "d" | "corpo" | "oculos"> & { oculos?: number; bal?: number; semFita?: boolean; puxa?: (j: J) => V3 | undefined };
 export const Avo: React.FC<AvoP> = ({ oculos, bal, semFita, puxa, ...r }) => <Gente {...r} d={AVO} pes={PANTUFAS} cabeca={<>{<CabecaAvo oculos={oculos} />}{r.cabeca}</>} corpo={(j) => <><Saia d={AVO} j={j} map={saiaAvo} bainha={0.6} larg={0.46} />{semFita ? null : <FitaPescoco j={j} bal={bal} puxa={puxa?.(j)} />}</>} />;
 
 /** ponta da fita vista na escala de 2 cm: `de` em cima, `ate` embaixo (mundo) */
