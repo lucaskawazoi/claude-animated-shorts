@@ -13,12 +13,18 @@ import { Ponteiros, pintaMostrador } from "./coisas-l1";
 const rodas = new Map<string, THREE.BufferGeometry>();
 const rodaG = (n: number, f: number, e: number, falta = -1) => { const k = `${n}|${f}|${e}|${falta}`; let g = rodas.get(k); if (!g) { const s = new THREE.Shape(), b = 0.84, q = (PI * 2) / n;
   for (let i = 0; i < n; i++) { const a = i * q, P = (r: number, x: number): [number, number] => [Math.cos(a + x * q) * r, Math.sin(a + x * q) * r]; if (!i) s.moveTo(...P(b, -0.5)); if (i === falta) s.lineTo(...P(b, 0)); else { s.lineTo(...P(b, -0.27)); s.lineTo(...P(1, -0.15)); s.lineTo(...P(1, 0.15)); s.lineTo(...P(b, 0.27)); } s.lineTo(...P(b, 0.5)); }
-  s.closePath(); for (let i = 0; i < f; i++) { const a = (i / f) * PI * 2, h = new THREE.Path(); h.absarc(Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0.17, 0, PI * 2, true); s.holes.push(h); }
+  s.closePath(); for (let i = 0; i < f; i++) { const a = (i / f) * PI * 2, h = new THREE.Path(); h.setFromPoints(Array.from({ length: 40 }, (_, j) => new THREE.Vector2(Math.cos(a) * 0.46 + 0.17 * Math.cos(-j * PI / 20), Math.sin(a) * 0.46 + 0.17 * Math.sin(-j * PI / 20)))); s.holes.push(h); }
   g = new THREE.ExtrudeGeometry(s, { depth: e, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 1 }); g.translate(0, 0, -e / 2); rodas.set(k, g); } return g; };
 /** roda dentada de raio 1 no plano xy, eixo com botão */
 /** casca do contorno: a mesma forma com as quinas soldadas (com quina viva o traço abre em lascas) */
 const cascas = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
-const casca = (g: THREE.BufferGeometry) => { let c = cascas.get(g); if (!c) { c = new THREE.BufferGeometry(); c.setAttribute("position", g.attributes.position.clone()); c = mergeVertices(c, 1e-4); c.computeVertexNormals(); cascas.set(g, c); } return c; };
+const casca = (g: THREE.BufferGeometry) => { let c = cascas.get(g); if (!c) { c = new THREE.BufferGeometry(); c.setAttribute("position", g.attributes.position.clone()); c = mergeVertices(c, 1e-4); c.computeVertexNormals();
+  // a normal do canto soldado vem quase toda do tampo e o traço ia para um lado qualquer (riscos pretos na frente da peça): só a parte no plano da peça vale.
+  // Triângulo fininho do tampo da frente (altura < 0,06) vira do avesso quando o traço engorda: sai da casca (ali ele nunca aparece mesmo).
+  const p = c.attributes.position as THREE.BufferAttribute, n = c.attributes.normal as THREE.BufferAttribute, ix = c.index!, fica: number[] = [], P = [0, 1, 2].map(() => new THREE.Vector3()), N = new THREE.Vector3();
+  for (let q = 0; q < n.count; q++) { N.fromBufferAttribute(n, q).setZ(0).normalize(); n.setXYZ(q, N.x, N.y, N.z); }
+  for (let i = 0; i < ix.count; i += 3) { P.forEach((v, k) => v.fromBufferAttribute(p, ix.getX(i + k))); N.subVectors(P[1], P[0]).cross(P[2].clone().sub(P[0])); if (N.z < 0.95 * N.length() || N.z / Math.max(P[0].distanceTo(P[1]), P[1].distanceTo(P[2]), P[2].distanceTo(P[0])) > 0.06) fica.push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)); }
+  c.setIndex(fica); cascas.set(g, c); } return c; };
 const Peca: React.FC<{ geo: THREE.BufferGeometry; c: string; ol?: number; map?: THREE.Texture }> = ({ geo, c, ol = 1, map }) => { const w = React.useContext(Traco); return <><mesh geometry={geo} material={toonM(c, "body", map)} castShadow receiveShadow /><mesh geometry={casca(geo)} material={inkM(w * ol)} /></>; };
 /** latão gravado (multiplica a cor da roda): anéis, risquinhos de minuto, moldura nos furos e rebites */
 const gravT = (f: number) => { const t = desenho(`latao-gravado-${f}`, 2.04, 2.04, 1000, (g0) => { const g = g0 as unknown as CanvasRenderingContext2D, c = "#e09a3c", an = (x: number, y: number, r: number, w: number) => { g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); };
