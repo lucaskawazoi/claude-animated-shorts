@@ -22,18 +22,18 @@ PALAVRAS = [('Field', '01', 'FIELD'), ('Round about', '02', 'ROUND ABOUT'), ('Un
 
 S = [
  AP('p1'),                                                                                         # título falado
- [("There is a", *C('tubo_mesa')), ("It has no", *F('NO WIRE. NO SWITCH.', 'tubo_mesa')),
+ [("There is a", *C('tubo_sobre')), ("that went dark", *C('tubo_escuro')), ("It has no", *F('NO WIRE. NO SWITCH.', 'tubo_sobre')),
   ("And on Christmas", *M('mapa-calhan.jpg', (0.5417, 0.4444), 'CALHAN, COLORADO', 'Christmas Eve, 1968')),
-  ("with nothing touching", *C('mao_escura')), ("it lit up", *C('tubo1968'))],
+  ("with nothing touching", *C('mao_escura', cy=0.0, acende=("lit up", X('tubo1968'))))],
  [("Tesla had given", *C(A + 'labtesla-0.jpg')), ("His name was", *Pa('amos', nome='AMOS PRUITT')), ("He was fifty-eight", *C('amos_rebanho')),
   ("So Tesla wrote", *Pa('lampiao', entra=True)), ("He gave him", *C('quatro_dedos')), ("all four from", *C('biblia'))],
  [("Star was not", *C(COLE)), ("Every Christmas card", *Pa('cartoes', entra=True)), ("But there are", *F('LUKE 2: THIRTEEN VERSES', 'biblia')),
-  ("The star belongs", *Pa(A + 'magos.jpg', nome='THE WISE MEN · MATTHEW 2')), ("What the shepherds", *C('g_dentro', sombra=True))],
+  ("The star belongs", *Pa(A + 'magos.jpg', nome='THE WISE MEN · MATTHEW 2')), ("What the shepherds", *C('g_dentro'))],
  [("Tonight, you can", *C('biblia_janela')), ("And before this", *C('bate'))],
  [("Amos always said", *Pa('amos_velho')), ("So why would", *C(A + 'descarga.jpg')), ("spend Christmas Eve", *C('convite')), ("And why did", *C('avo_pasto'))],
  AP('p7'),                                                                                         # «I'm Nathan Cole»
  # ── cena 1: véspera de Natal de 1899 ──
- [("On Christmas Eve", *M('mapa-springs.jpg', (0.5052, 0.5), 'COLORADO SPRINGS', 'Christmas Eve, 1899')), ("with six hundred", *C('amos_rebanho')),
+ [("On Christmas Eve", *M('mapa-springs.jpg', (0.5052, 0.5), 'COLORADO SPRINGS', 'Christmas Eve, 1899', chega=1.9, cai=1.0)), ("with six hundred", *C('amos_rebanho')),
   ("They belonged to", *C(A + 'camp-r.jpg', pb=True)), ("Cattlemen would not", *Pa(A + 'sheepraid-r.jpg')),
   ("and on Sundays", *C('banco')), ("He had not", *Pa(A + 'pikes-ave-r.jpg', pb=True)), ("Not since he", *C('nora')), ("and buried her", *C('cova')),
   ("He never said", *F('BUSY WITH OTHER PEOPLE', 'banco'))],
@@ -93,7 +93,7 @@ S = [
   ("Amos told him", *C('amos_soleira')), ("If this was", *C('banco'))],
  [("Tesla did not", *Pa(A + 'tesla1890-2.jpg')), ("That same winter", *C('fotografo')), ("Three ordinary light", *Pa(A + 'lampadas.jpg', nome='COLORADO SPRINGS, 1899')), ("and shining, with", *C(A + 'lampadas.jpg')),
   ("Now Tesla took", *C('caixote')), ("He put it", *C('tubo_escuro')), ("Then he called", *C('chave'))],
- [("And the tube", *C('tubo_acende')), ("Amos almost dropped", *C('amos_perfil')), ("He looked up", *C('amos_manga')), ("There is no", *F('THERE IS NO WIRE', 'tubo_acende')),
+ [("And the tube", *C('tubo_escuro', acende=("filled with", X('tubo_acende')))), ("Amos almost dropped", *C('amos_perfil')), ("He looked up", *C('amos_manga')), ("There is no", *F('THERE IS NO WIRE', 'tubo_acende')),
   ("So Amos walked", *C('amos_longe')), ("And the light", *C('amos_apagou')), ("He turned around", *C('amos_volta'))],
  [("What did you", *C('dois_noite')), ("And Tesla said", *F('THAT IS YOUR ANSWER', 'dois_noite'))],
  [("It is the", *C('tubo_escuro')), ("You did not", *Pa('amos_longe')), ("But there is", *C('campo_livro')), ("Engineers have a", *C(A + 'labext-1.jpg')),
@@ -114,7 +114,7 @@ S = [
  # ── clímax: o pasto, 1968 ──
  [("Clara walked out", *C('clara_pasto')), ("A thin moon", *C('lua')), ("She could hear", *C('torres_noite')), ("because that was", *Pa('avo_lado')),
   ("She took off", *C('luva')), ("And she held", *C('clara_ergue')), ("Field", *F('FIELD', 'clara_ergue'))],
- [("And the tube", *C('tubo1968')), ("A pale, shaking", *C('tubo_perto')), ("She could see", *C('geada')), ("She turned it", *Pa('tubo1968')), ("And then she", *C('clara_cima'))],
+ [("And the tube", *C('mao_escura', cy=0.0, acende=("filled with", X('tubo1968')))), ("A pale, shaking", *C('tubo_perto')), ("She could see", *C('geada')), ("She turned it", *Pa('tubo1968')), ("And then she", *C('clara_cima'))],
  [("It was the", *C('fios')), ("The thing that", *Pa('assina')), ("The thing she", *Pa('cortina')), ("was pouring out", *C('fios', sombra=True)), ("right down over", *C('dupla')), ("holding up a", *Pa('avo_lado')),
   ("Round about, she", *F('ROUND ABOUT', 'dupla')), ("Unto you", *F('UNTO YOU', 'dupla')), ("And then she", *C('clara_quieta')), ("There was only", *C('casa_walter', sombra=True))],
  [("She did not", *C('estrada')), ("with the tube", *C('banco_carro')), ("and she knocked", *C('varanda')), ("He opened it", *C('walter_porta')), ("She could not", *C('mostra')),
@@ -130,7 +130,7 @@ S = [
   ("Not the one", *Pa('telefone')), ("The one who is", *C('amos_rebanho'))],
  AP('p54'),
  [("Tesla's laboratory at", *Pa(A + 'lab-base.jpg', pb=True)), ("the bulbs that", *Pa(A + 'lampadas.jpg')), ("the halo he", *Pa(A + 'tesla1890-2.jpg')), ("his Christmas message", *Pa(A + 'tesla1896-1.jpg', pb=True)),
-  ("the voices from", *Pa(A + 'nasa-s68-55742.jpg')), ("and a glass", *Pa('torres')), ("Amos, Clara, Walter", *L('amos', ['clara', 'walter'])), ("are how this", *C('tubo_mesa'))],
+  ("the voices from", *Pa(A + 'nasa-s68-55742.jpg')), ("and a glass", *Pa('torres')), ("Amos, Clara, Walter", *L('amos', ['clara', 'walter'])), ("are how this", *C('tubo_sobre'))],
  AP('p56'),
 ]
 

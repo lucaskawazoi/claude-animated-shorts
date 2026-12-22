@@ -14,19 +14,29 @@ body = dict(model='Fal-Kling-V3-Pro', prompt=open(pr).read().strip(), start_imag
             duration=str(dur), generate_audio=True,
             negative_prompt='blur, distortion, morphing, extra fingers, extra hands, camera movement, zoom, music, background music, subtitles, text, watermark')
 t = time.time()
-r = s.post(f'{B}/fal-video/kling/v3/pro/image-to-video', headers=H, json=body, timeout=(15, 600))
-print(r.status_code, r.text[:200])
-if r.status_code != 200: sys.exit(1)
-j = r.json()
+PED = out + '.pedido.json'   # o pedido já pago fica gravado: se a consulta cair, a próxima rodada retoma em vez de pagar de novo
+if os.path.exists(PED): j = json.load(open(PED)); print('retomando', j['request_id'])
+else:
+    r = s.post(f'{B}/fal-video/kling/v3/pro/image-to-video', headers=H, json=body, timeout=(15, 600))
+    print(r.status_code, r.text[:200])
+    if r.status_code != 200: sys.exit(1)
+    j = r.json(); json.dump(j, open(PED, 'w'))
 via = lambda u: B + '/fal-video/' + u.split('/providers/falai/v1/')[1]
 for _ in range(240):
-    st = s.get(via(j['status_url']), headers=H, timeout=60).json()
+    try: st = s.get(via(j['status_url']), headers=H, timeout=60).json()
+    except (requests.RequestException, ValueError) as e: print('consulta falhou, tento de novo:', str(e)[:80]); time.sleep(10); continue
     if st.get('status') == 'COMPLETED': break
-    if st.get('status') not in ('IN_QUEUE', 'IN_PROGRESS'): sys.exit(str(st)[:400])
+    if (st.get('error') or {}).get('code') == 'Timeout': time.sleep(10); continue   # falha passageira do gateway (22/12)
+    if st.get('status') not in ('IN_QUEUE', 'IN_PROGRESS'): os.remove(PED); sys.exit(str(st)[:400])
     time.sleep(5)
-res = s.get(via(j['response_url']), headers=H, timeout=120)
-url = res.json().get('video', {}).get('url')
-if not url: sys.exit('sem video ' + res.text[:300])
-open(out, 'wb').write(s.get(via(url) if '/providers/falai/' in url else url, headers=H if '/providers/falai/' in url else None, timeout=300).content)
+for _ in range(20):   # o gateway responde «Timeout» em JSON no lugar da resposta ou do próprio vídeo: tenta de novo
+    try:
+        url = s.get(via(j['response_url']), headers=H, timeout=120).json().get('video', {}).get('url')
+        d = s.get(via(url) if '/providers/falai/' in url else url, headers=H if '/providers/falai/' in url else None, timeout=300).content if url else b''
+        if d[4:8] == b'ftyp': open(out, 'wb').write(d); break
+        print('resposta sem vídeo, tento de novo:', d[:80])
+    except (requests.RequestException, ValueError) as e: print('baixar falhou, tento de novo:', str(e)[:80])
+    time.sleep(10)
+else: sys.exit('sem video: ' + PED)
 open(os.path.join(os.path.dirname(os.path.abspath(out)), 'gastos.jsonl'), 'a').write(json.dumps(dict(quando=time.strftime('%F %T'), tipo='video+som', modelo='Fal-Kling-V3-Pro', dur=dur, usd_estimado=round(0.168 * int(dur), 3), s=round(time.time() - t), out=os.path.basename(out))) + '\n')
-print('ok', out, round(time.time() - t), 's')
+os.remove(PED); print('ok', out, round(time.time() - t), 's')

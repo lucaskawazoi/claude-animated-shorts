@@ -7,9 +7,11 @@ tesla, esboco, texto, out = sys.argv[1:5]
 W, H = 1280, 720
 t_ = ImageOps.autocontrast(ImageOps.grayscale(Image.open(tesla)), 1).convert('RGB')
 t_ = t_.resize((round(t_.width * H / t_.height), H), Image.LANCZOS)
-c = Image.new('RGB', (W, H), (14, 14, 14)); c.paste(t_, (-int(t_.width * 0.11), 0))   # Tesla à esquerda: o papel não cobre o rosto
+c = Image.new('RGB', (W, H), (14, 14, 14)); x0 = -int(t_.width * 0.11)   # Tesla à esquerda: o papel não cobre o rosto
+mt = Image.new('L', t_.size, 255); g_ = Image.linear_gradient('L').rotate(90, expand=True).resize((240, H))   # a borda direita da foto some no preto (sem emenda)
+mt.paste(g_ if g_.getpixel((0, 0)) > 128 else g_.transpose(Image.FLIP_LEFT_RIGHT), (t_.width - 240, 0)); c.paste(t_, (x0, 0), mt)
 # papel do esboço, levemente torto, com sombra
-e = ImageOps.grayscale(Image.open(esboco)).convert('RGB'); e = ImageOps.fit(e, (450, 470), Image.LANCZOS)
+e = ImageOps.grayscale(Image.open(esboco)).convert('RGB'); e = ImageOps.crop(e, e.height // 22); e = ImageOps.fit(e, (450, 470), Image.LANCZOS)
 p = Image.new('RGB', (e.width + 24, e.height + 24), (238, 234, 224)); p.paste(e, (12, 12))
 p = p.rotate(-3, Image.BICUBIC, expand=True, fillcolor=(0, 0, 0)); m = Image.new('L', p.size, 0)
 ImageDraw.Draw(m).polygon([(0, 0), (p.width, 0), (p.width, p.height), (0, p.height)], fill=255)

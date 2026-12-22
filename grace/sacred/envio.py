@@ -10,6 +10,7 @@ for p in P['planos']:
     for k in ('img',):
         if p.get(k): usados.add(p[k])
     usados.update(p.get('viz', []))
+    if p.get('acende'): usados.add(p['acende'][1])
 exec(open(D / ep).read().split('# ── derivados')[0])          # S, para os clipes e as telas divididas
 for g in P['segs']:
     s = S[int(g['id'][1:]) - 1] if g['id'].startswith('p') else None

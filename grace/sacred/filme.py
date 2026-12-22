@@ -7,7 +7,7 @@ Uso, de dentro da pasta do teste (o script é copiado para lá):
   python3 filme.py prova    folha com um quadro do meio de cada plano
   python3 filme.py render   notebook: o filme com som → sacred-teste1.mp4
 Imagem: colagem de arquivo sobre papel bege ou lousa escura, corte seco, zoom lento de 1,2 %/s, rótulos curtos, sem legenda."""
-import json, re, subprocess, sys
+import json, math, re, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
@@ -134,6 +134,7 @@ def plano():
         cortes = [g['f0']] + [max(g['f0'] + 1, round((acha(fr) - 0.06) * FPS)) for fr, _, _ in lst[1:]] + [g['f1']]
         for i, (fr, molde, kw) in enumerate(lst):
             kw = dict(kw)
+            if 'acende' in kw: kw['acende'] = (acha(kw['acende'][0]) - cortes[i] / FPS, kw['acende'][1])
             if molde in ('numeros', 'grafico'): kw['itens'] = [(acha(it[0]) - cortes[i] / FPS, *it[1:]) for it in kw['itens']]
             planos.append(dict(id=g['id'], molde=molde, a=cortes[i], b=cortes[i + 1], frase=fr, **kw))
     # trilha: take c + a + c emendados (3 s de cruzamento), 18 dB abaixo da voz; mestre a −14 LUFS
@@ -237,9 +238,14 @@ def moldar(p, n):
     m = p['molde']; cache = p.setdefault('_c', {})
     if m == 'cheia':
         if 'b' not in cache:
-            cache['b'] = vinheta(ImageOps.fit(img(p['img'], p.get('pb', False)), (BW, BH), Image.LANCZOS), 0.35)
+            cache['b'] = vinheta(ImageOps.fit(img(p['img'], p.get('pb', False)), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))), 0.35)   # cy: onde cortar a altura (0 = topo)
         sentido = (p['a'] // 7) % 2
-        q = camera(cache['b'], u, dur, *( (1.0, None) if sentido == 0 else (min(1.08, 1 + 0.012 * dur), 1.0) ), dx=0.02)
+        base = cache['b']
+        if p.get('acende') and u >= p['acende'][0]:   # a mesma foto com a luz acesa: pisca 3 vezes como lâmpada velha, firma e continua tremendo de leve
+            if 'b2' not in cache: cache['b2'] = vinheta(ImageOps.fit(img(p['acende'][1]), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))), 0.35)
+            v = u - p['acende'][0]; k = [0.55, 0.1, 0.75, 0.25, 0.9][int(v / 0.08)] if v < 0.4 else 0.94 + 0.06 * math.sin(v * 23) * math.sin(v * 7.3)
+            base = Image.blend(cache['b'], cache['b2'], k)
+        q = camera(base, u, dur, *( (1.0, None) if sentido == 0 else (min(1.08, 1 + 0.012 * dur), 1.0) ), dx=0.02)
         if p.get('sombra'):   # sombra escura difusa varrendo o quadro
             if 'som' not in _fundo:
                 s = Image.new('L', (W * 2, H), 0); ImageDraw.Draw(s).ellipse((int(W * 0.6), -H // 3, int(W * 1.4), H + H // 3), fill=150)
