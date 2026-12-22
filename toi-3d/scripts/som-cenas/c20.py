@@ -46,7 +46,7 @@ e = l2(691.36); e(0.36, borracha(520, 240, 0.24), -11, nome="os braços dele des
 # 20.6 «quá, quá»: chama e não vai som nenhum; 20.7 silêncio escrito
 e = l2(691.78)
 for k in range(3): e(0.02 + 0.11 * k, passo(2.4), -14, nome="corre para ela")
-e(1.10, apito(420, 300, 0.1, 1.4), -10, nome="quá"); e(1.28, apito(420, 280, 0.12, 1.4), -10, nome="quá")
+e(1.10, apito(420, 300, 0.1, 1.4), -10, nome="quá"); e(1.28, apito(420, 280, 0.12, 1.4), -10, nome="quá"); e(1.60, borracha(300, 130, 0.16), -17, nome="a voz perde a força"); e(1.72, tum(120, 0.12, 0.03, 0.5), -15, nome="e cai na toalha")
 e = l2(693.54); e(0.13, tum(52, 0.3, 0.1, 0.3), -9, nome="a mão para no ar"); e(0.70, "08d5bfb6c9", -15, corta=0.4, some=0.16, nome="papel de bala")
 
 # 20.8 puxa a cordinha e acende: fuh, fuh, fuh
