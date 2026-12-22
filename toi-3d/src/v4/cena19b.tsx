@@ -4,14 +4,14 @@ import * as THREE from "three";
 import { Def, F, M, P, Pose, PoseP, World, corre, seq, solve } from "./cena-util";
 import { HEROI } from "./elenco";
 import { PI, V3, add3, cl, ease, kf, kf3, kick, mix, mix3, ring, sm, win } from "./num";
-import { Cam, Ctx, Plano, Saida } from "./palco";
-import { GEO, Seg, TM, Traco, desenho } from "./malha";
+import { Cam, Ctx, Plano, Saida, Vivo } from "./palco";
+import { GEO, Seg, TM, desenho, toonM } from "./malha";
 import { Estalo, Impacto, NaLente, Poeira, tremor } from "./efeitos";
 import { Cx } from "./mundo";
-import { Cadeira, Cozinha, JANELA, Lustre, LuzCozinha, MESA, camDedo, camJanela } from "./lugar-cozinha";
-import { Avo, Cao, Fino, FitaCaida, MaoG, ell, maoLapis } from "./coisas-l2";
+import { Cadeira, Cozinha, JANELA, Lustre, LuzCozinha, MESA, camJanela } from "./lugar-cozinha";
+import { Avo, Cao, Fino, FitaCaida, MaoG, ell, maoLapis, maoPlana } from "./coisas-l2";
 import { At, H, Heroi, P0, W, both, fala, kH, mundo, olha } from "./util-l2";
-import { BROGY, Biscoito, CADF, ChapeuFesta, DORRY, Enfeites, LIAV, LiaV, Monte, PBAND, Velho } from "./festa-l2";
+import { AMIGOS, BROGY, Biscoito, CADF, ChapeuFesta, DORRY, Enfeites, LIAV, LiaV, Monte, PBAND, Velho } from "./festa-l2";
 import { Micro, Sala, Turma } from "./turma-l2";
 
 const LIAM = { ...LIAV, arm: 1.12 }, MANGA = { manga: "#c8434f", punho: "#8f2438" };
@@ -24,7 +24,7 @@ const quente = (ks: number[], t: number, de = 0) => ks.reduce((v, a, i) => mix(v
 const LuzProva: React.FC<{ q: number; alvo?: V3; r?: number }> = ({ q, alvo = [0, 0.9, 0.7], r = 2.4 }) => <LuzCozinha hora={q > 0.5 ? "festa" : "lua"} alvo={alvo} r={r} dir={[0.75, 0.85, 0.95]} k={q > 0.5 ? 0.95 : 1.25} amb={q > 0.5 ? 1 : 1.25} />;
 const Banquinho: React.FC = () => (<><TM geo={GEO.cyl} c="#ffd23f" p={[0, YL - 0.02, ZL]} s={[0.4, 0.04, 0.4]} />{[0, 1, 2].map((i) => { const a = i * 2.094 + 0.52, x = Math.cos(a), z = Math.sin(a); return <Seg key={i} a={[0.12 * x, YL - 0.03, ZL + 0.12 * z]} b={[0.18 * x, 0, ZL + 0.18 * z]} r={0.02} c="#e09a12" />; })}</>);
 /** persiana da janela: f 0 = recolhida, 1 = fechada; a cordinha vai até a mão de quem puxa */
-const Persiana: React.FC<{ f: number; mao: V3 }> = ({ f, mao }) => { const h = mix(0.16, 1.04, f); return (<><Cx s={[1.66, 0.09, 0.08]} p={[JANELA.x, 2.04, -1.92]} c="#e09a12" />{Array.from({ length: 9 }, (_, i) => <Cx key={i} s={[1.56, 0.1, 0.025]} rd={0.01} p={[JANELA.x, 2.0 - (h * (i + 0.5)) / 9, -1.92 + 0.004 * (i % 3)]} r={[0.25, 0, 0]} c={i % 2 ? "#ffd98a" : "#ffe9b8"} />)}<Seg a={[0.05, 1.98, -1.9]} b={mao} r={0.007} c="#fff6e0" /></>); };
+const Persiana: React.FC<{ f: number; mao: V3 }> = ({ f, mao }) => { const h = mix(0.16, 1.04, f); return (<><Cx s={[1.66, 0.09, 0.08]} p={[JANELA.x, 2.04, -1.92]} c="#e09a12" />{Array.from({ length: 9 }, (_, i) => <Cx key={i} s={[1.56, 0.1, 0.025]} rd={0.01} p={[JANELA.x, 2.0 - (h * (i + 0.5)) / 9, -1.92 + 0.004 * (i % 3)]} r={[0.25, 0, 0]} c={i % 2 ? "#ffd98a" : "#ffe9b8"} />)}<Seg a={[0.05, 1.98, -1.9]} b={mao} r={0.012} c="#35c4b0" /></>); };
 const ORG: PoseP = P(F.sorriso, { o0: 0.55, o1: 0.55, b0: 0.35, b1: 0.35, cp: -0.12 }), RAIVA: PoseP = P(F.bravo, { cp: 0.12 });
 /** ponto da mão i de um boneco no instante u */
 const maoDe = (d: Def, at: At, i: number, u: number): V3 => { const a = at(u); return mundo(solve(d, a.p, a.w), i); };
@@ -42,7 +42,7 @@ const Prova: React.FC<{ c: Ctx; cam: V3; q: number; bal?: number; D?: At; B?: At
   const tint = q > 0.5 ? "#fff0cc" : "#d6e2ff", lx = Math.sin(bal) * 1.12, ly = 2.5 - Math.cos(bal) * 1.12;
   return (<><Sala c={c} cam={cam} lustre={false} /><Turma c={c} cam={cam} so={so} tint={tint} olhar={() => [0, 0.9, ZL]} pos={{ "0": [-0.5, -0.75, 0], "1": [0.5, -0.75, 0] }} />
     <Lustre p={[0, 1.46, ZLAMP]} acesa={q > 0.5} bal={bal} /><pointLight position={[lx, ly - 0.05, ZLAMP + 0.1]} color="#ffcf6a" intensity={1.6 * q} distance={2.4} decay={1.2} />
-    <Persiana f={1 - q} mao={B && cordas ? maoDe(BROGY, B, 0, c.tt) : [0.05, 1.1, -1.88]} /><Seg a={[lx, ly, ZLAMP]} b={D && cordas ? maoDe(DORRY, D, 1, c.tt) : [lx * 1.3, ly - 0.3, ZLAMP]} r={0.006} c="#fff6e0" />
+    <Persiana f={1 - q} mao={B && cordas ? maoDe(BROGY, B, 0, c.tt) : [0.05, 1.1, -1.88]} /><Seg a={[lx, ly, ZLAMP]} b={D && cordas ? maoDe(DORRY, D, 1, c.tt) : [lx * 1.3, ly - 0.3, ZLAMP]} r={0.012} c="#e8483f" />
     <Banquinho /><LiaV d={undefined} branco={q > 0.5} {...fala(L, c)} cam={cam} q={900} seed={6} tint={tint} />
     {D ? <Velho quem="dorry" {...fala(D, c, dizD)} cam={cam} q={900} seed={3} tint={tint} /> : null}{B ? <Velho quem="brogy" {...fala(B, c, dizB)} cam={cam} q={900} seed={8} tint={tint} /> : null}{children}</>);
 };
@@ -54,8 +54,8 @@ const Palpebra: React.FC<{ a: number }> = ({ a }) => { const h = 1100 * cl(a); r
 /* ---- 19.8a · um acende a lâmpada, o outro fecha a persiana, e o vestido muda de cor ---- */
 const K8A = [0.4, 0.95, 1.45];
 const p198a = (c: Ctx): Saida => {
-  const { tt } = c, cam: Cam = { p: [0, 0.86, 2.95], l: [0, 0.86, 0], fov: 36 }, q = quente(K8A, tt);
-  const D = velho("dorry", -0.72, 0.88, 1.1, [-0.34, 1.0, 0.72], K8A, 0), B = velho("brogy", 0.72, 0.88, -1.1, [0.34, 1.0, 0.72], K8A, 0);
+  const { tt } = c, cam: Cam = { p: [0, 0.95, 3.55], l: [0, 0.9, 0], fov: 36 }, q = quente(K8A, tt);
+  const D = velho("dorry", -0.8, 1.0, 1.1, [-0.42, 1.08, 0.9], K8A, 0), B = velho("brogy", 0.8, 1.0, -1.1, [0.42, 1.08, 0.9], K8A, 0);
   return { cam, luz: <LuzProva q={q} />, foco: [0, 0.9, 0.85], faixa: 1.1, boke: 1.6, nos: <Prova c={c} cam={cam.p} q={q} bal={-0.16 * (kick(tt - 0.4, 9, 2.6) + kick(tt - 1.45, 9, 2.6))} D={D} B={B} /> };
 };
 /* ---- 19.8b · as duas cabeças apertam a dela; a câmera entra no olho do seu Dorry ---- */
@@ -88,7 +88,7 @@ const p1910b = (c: Ctx): Saida => {
     const p = P0(F.furia, { fire: 0, vein: 0, line: 0.7, pit: 0.36 * k + t, ny: 0.34 * -s, gx: -0.1 * s, np: 0.05 }, both(M.quadril, "punho"));
     return { p, w: W(x, 0.9, 1.22 * s, undefined, y) };
   };
-  const D = sobe(-0.63, 1), B = sobe(0.63, -1), av: At = (u) => { const w = W(1.12, 0.5, -0.7, undefined, 0.37); w.w0 = [[0.86, 1.52, 0.62], 1]; w.w1 = [[1.02, 1.12, 0.72], 1]; return { p: P0(seq(u, [[0, [F.neutro, { o0: 0.8, o1: 0.8 }]], [0.42, [QUE], 0.12]]) as PoseP, { ny: -0.35, gx: -0.7, gy: 0.3 }, { h0: "punho", h1: "punho" }), w }; };
+  const D = sobe(-0.75, 1), B = sobe(0.75, -1), av: At = (u) => { const w = W(1.12, 0.5, -0.7, undefined, 0.37); w.w0 = [[0.86, 1.52, 0.62], 1]; w.w1 = [[1.02, 1.12, 0.72], 1]; return { p: P0(seq(u, [[0, [F.neutro, { o0: 0.8, o1: 0.8 }]], [0.42, [QUE], 0.12]]) as PoseP, { ny: -0.35, gx: -0.7, gy: 0.3 }, { h0: "punho", h1: "punho" }), w }; };
   return { cam, luz: <LuzProva q={0} alvo={[0, 1.1, 0.8]} />, foco: [0, 1.25, 1.1], faixa: 1.1, boke: 1.6, tremor: tremor(tt, [[0.38, 0.05]]),
     nos: (<Prova c={c} cam={cam.p} q={0} cordas={false} D={D} B={B} dizB={[659.84, 661.05]} so="0" bal={0.1 * Math.cos(tt * 5 + 1)}>
       <Cadeira p={[1.12, 0, 0.5]} ry={-0.7} c="#35c4b0" /><Avo {...fala(av, c)} cam={cam.p} q={640} seed={12} tint="#d6e2ff" semFita /><FitaCaida cam={cam.p} larg={0.045} pts={[[-0.72, 1.62 + 0.1 * sm(0.1, 0.38, tt), 1.0], [-0.3, 1.78, 0.98], [0.3, 1.74, 0.9], [0.86, 1.54, 0.64], [0.9, 1.2, 0.7]]} />
@@ -110,9 +110,9 @@ const FioSolto: React.FC<{ a: V3; b: V3; c?: string }> = ({ a, b, c = "#2f63d8" 
 const ZH = 0.4965, luzFios = <LuzCozinha hora="festa" alvo={[0, MESA + 0.01, 0.48]} r={0.16} dir={[0.55, 0.8, -0.75]} />;
 /* ---- 19.11a · uma azul, uma preta: ele descobre ---- */
 const p1911a = (c: Ctx): Saida => {
-  const { tt } = c, cam: Cam = { p: [0.03, MESA + 0.0165, mix(0.404, 0.398, sm(0, 1.3, tt))], l: [-0.004, MESA + 0.0185, 0.49], fov: 34, near: 0.003 };
+  const { tt } = c, cam: Cam = { p: [0.022, MESA + 0.0145, mix(0.434, 0.429, sm(0, 1.3, tt))], l: [0.002, MESA + 0.0135, ZH], fov: 34, near: 0.003 };
   const he: At = (s) => {
-    const p = seq(s, [[0, [P(F.espanto), { np: -0.42, gy: 0.6, ny: -0.42, gx: 0.2, m0: [0.3, -0.5, 0.35], h0: "aberta" }]], [0.36, [F.esperanca, { np: -0.05, gy: 0.1, ny: -0.3, gx: 0.5 }], 0.1], [0.5, [{ o0: 1.2, o1: 1.2, mo: 0.35, sq: 0.94 }], 0.06], [0.64, [{ np: -0.25, gy: 0.5, y: 0.05, p0: 0.7, p1: 0.7, sq: 1.03 }], 0.08], [0.72, [F.espanto, { ny: -0.3, gx: 0.5, np: -0.25 }], 0.06], [0.96, [F.alegre, { fe: 0, o0: 1.2, o1: 1.2, y: 0, p0: 0, p1: 0, sq: 1, ny: -0.75, np: -0.3, gy: 0.5, gx: -0.3 }, { m0: [0.5, 0.7, 0.3], h0: "aberta" }], 0.12, "back"]]);
+    const p = seq(s, [[0, [P(F.espanto), { np: -0.38, gy: 0.6, ny: -0.72, gx: 0.6, m0: [0.3, -0.5, 0.35], h0: "aberta" }]], [0.36, [F.esperanca, { np: -0.05, gy: 0.1, ny: -0.8, gx: 0.85 }], 0.1], [0.5, [{ o0: 1.2, o1: 1.2, mo: 0.35, sq: -0.06 }], 0.06], [0.64, [{ np: -0.25, gy: 0.5, y: 0.05, p0: 0.7, p1: 0.7, sq: 0.04 }], 0.08], [0.72, [F.espanto, { ny: -0.8, gx: 0.85, np: -0.2 }], 0.06], [0.96, [F.alegre, { fe: 0, o0: 1.2, o1: 1.2, y: 0, p0: 0, p1: 0, sq: 0, ny: -1.15, np: -0.22, gy: 0.4, gx: 0 }, { m0: [0.5, 0.7, 0.3], h0: "aberta" }], 0.12, "back"]]);
     const w = H(0.011, ZH, -1.92), n = sm(0.3, 0.46, s) * (1 - sm(0.92, 1.04, s)); w.w1 = [mix3([0.0085, MESA + 0.0122, 0.5032], [0.007, MESA + 0.0185, 0.5046], sm(0.56, 0.7, s)), n]; return { p, w };
   };
   const v = (i: number) => (i === 10 || i === 9 ? 0.0011 * kick(tt - 0.48, 70, 6) : i === 13 || i === 12 ? 0.0011 * kick(tt - 0.72, 80, 6) : 0);
@@ -121,11 +121,11 @@ const p1911a = (c: Ctx): Saida => {
 };
 /* ---- 19.11b · puxa o fio com o corpo inteiro, aponta e grita ---- */
 const p1911b = (c: Ctx): Saida => {
-  const { tt } = c, cam: Cam = { p: [-0.054, MESA + 0.0145, 0.414], l: [0.004, MESA + 0.0135, 0.474], fov: 36, near: 0.003 };
+  const { tt } = c, cam: Cam = { p: [-0.038, MESA + 0.0135, 0.428], l: [0.003, MESA + 0.0128, 0.482], fov: 36, near: 0.003 };
   const anda = (s: number) => mix(0, 1, ease("io", cl((s - 0.24) / 0.7))) + 0.05 * Math.sin(cl((s - 0.24) / 0.7) * PI * 5), solta = (s: number) => sm(1.0, 1.12, s);
   const pos = (s: number): V3 => [mix(0.006, 0.0005, anda(s)), 0, mix(0.4925, 0.4805, anda(s))];
   const he: At = (s) => {
-    const g = seq(s, [[0, [P(F.determinado), { ny: 0.1, m0: [-0.1, 0.12, 0.42], m1: [-0.2, 0.0, 0.45], h0: "punho", h1: "punho" }]], [0.22, [F.forca, { pit: 0.42, cp: 0.12, np: -0.3, ny: 0.1 }], 0.12], [1.02, [F.grito, { pit: 0, cp: -0.16, np: -0.34, ny: 0.3, gy: 0.6, gx: 0.4, m0: [0.3, -0.3, 0.4], m1: [0.2, 0.35, -0.7], h1: "aponta" }], 0.13, "back"], [1.34, [{ m1: [0.3, 0.9, -0.5], sq: 1.05 }], 0.08]]);
+    const g = seq(s, [[0, [P(F.determinado), { ny: 0.1, m0: [-0.1, 0.12, 0.42], m1: [-0.2, 0.0, 0.45], h0: "punho", h1: "punho" }]], [0.22, [F.forca, { pit: 0.42, cp: 0.12, np: -0.3, ny: 0.1 }], 0.12], [1.02, [F.grito, { pit: 0, cp: -0.16, np: -0.34, ny: 0.3, gy: 0.6, gx: 0.4, m0: [0.3, -0.3, 0.4], m1: [0.2, 0.35, -0.7], h1: "aponta" }], 0.13, "back"], [1.34, [{ m1: [0.3, 0.9, -0.5], sq: 0.06 }], 0.08]]);
     const u = cl((s - 0.24) / 0.7), P1 = pos(s), w = H(P1[0], P1[2], mix(-2.66, -1.95, solta(s)));
     return { p: u > 0 && u < 1 ? P0(g as PoseP, { f0: [0.04, 0.12 * Math.max(0, Math.sin(u * 16)), 0.55 * Math.cos(u * 16) - 0.25], f1: [0.04, 0.12 * Math.max(0, -Math.sin(u * 16)), -0.55 * Math.cos(u * 16) - 0.25] }) : g, w };
   };
@@ -138,12 +138,14 @@ const p1911b = (c: Ctx): Saida => {
 /* ---- 19.11c · «xô», com as costas da mão ---- */
 const p1911c1 = (c: Ctx): Saida => {
   const { tt } = c, cam: Cam = { p: [0.02, MESA + 0.012, 0.33], l: [0, 0.759, 0.776], fov: 72, near: 0.004 }, T = 0.28;
-  const L: At = (u) => { const l = LIA8(u), w = W(0, ZL, 0.12, undefined, YL); w.w0 = [kf3(u, [[0, [-0.2, 0.66, 0.78]], [0.13, [-0.25, 0.74, 0.62]], [T, [-0.01, MESA + 0.052, 0.545], "in"], [0.42, [0.2, 0.66, 0.6], "out"]]), 1]; return { p: P0(l.p as PoseP, { h0: "aberta", w0: 1.4, pr: 0.1 * win(u, 0.1, 0.4, 0.1) }), w }; };
-  const he: At = (s) => { const v = Math.max(0, s - T), p = seq(s, [[0, [P(F.alegre), { np: -0.5, ny: 0.2 }, both([0.4, 0.86, 0.1], "aberta")]], [0.1, [F.susto, { np: -0.4, sq: 0.94 }, both([0.7, 0.3, 0.2], "aberta")], 0.07]]); const w = H(0.012 + 0.75 * v, 0.462 - 0.62 * v, -2.7 + 20 * v, 0.42 * v); return { p: v > 0 ? P0(p as PoseP, { fz: -18 * v, hs: 1 }) : p, w }; };
-  const fica = (x: number, s: 1 | -1): At => () => ({ p: P0(F.furia, { fire: 0, vein: 0, pit: 0.36, ny: 0.34 * -s }, both(M.quadril, "punho")), w: W(x, 0.9, 1.22 * s) });
+  const hm = kf3(tt, [[0, [0.2, MESA + 0.1, 0.66]], [T, [0.004, MESA + 0.044, 0.47], "in"], [0.44, [-0.2, MESA + 0.12, 0.52], "out"]]);
+  const L: At = (u) => { const l = LIA8(u), w = W(0, ZL, 0.12, undefined, YL); w.w1 = [[hm[0] + 0.012, hm[1], hm[2] + 0.05], 1]; return { p: P0(l.p as PoseP, { h1: "aberta" }), w }; };
+  const he: At = (s) => { const v = Math.max(0, s - T), p = seq(s, [[0, [P(F.alegre), { np: -0.5, ny: 0.2 }, both([0.4, 0.86, 0.1], "aberta")]], [0.1, [F.susto, { np: -0.4, sq: -0.06 }, both([0.7, 0.3, 0.2], "aberta")], 0.07]]); const w = H(0.012 - 0.35 * v, 0.462 - 0.75 * v, -2.7 + 14 * v, 0.34 * v); return { p: v > 0 ? P0(p as PoseP, { fz: 16 * v, hs: 1 }) : p, w }; };
+  const mg = maoPlana([0, 0, 0], 1);
   return { cam, luz: <LuzCozinha hora="festa" alvo={[0, 0.8, 0.6]} r={1.2} dir={[0.55, 0.8, -0.6]} />, foco: [0, MESA + 0.02, 0.5], faixa: 0.6, boke: 1.2, tremor: tremor(tt, [[T, 0.02]]),
-    nos: (<Micro c={c} cam={cam} pano={[0, 0, 0.42]} cad={[]} tr={0.002} sem="tl" lustre={false}><Banquinho /><LiaV {...fala(L, c)} d={LIAM} cam={cam.p} q={900} seed={6} /><Velho quem="dorry" at={fica(-0.63, 1)} t={tt} t0={0} cam={cam.p} q={512} seed={3} /><Velho quem="brogy" at={fica(0.63, -1)} t={tt} t0={0} cam={cam.p} q={512} seed={8} /><Lustre p={[0, 1.7, ZLAMP]} />
-      <Heroi at={he} c={c} cam={cam} /><Estalo p={[0.012, MESA + 0.014, 0.47]} t={tt - T} s={0.05} cam={cam.p} c="#fff3c4" dur={0.16} /></Micro>) };
+    nos: (<Micro c={c} cam={cam} pano={[0, 0, 0.42]} cad={[]} tr={0.002} sem="l" lustre={false}><Banquinho /><LiaV {...fala(L, c)} d={LIAM} cam={cam.p} q={900} seed={6} /><Lustre p={[0, 1.7, ZLAMP]} />
+      <group position={hm} rotation={[-PI / 2, 0, 0.25 * sm(T, 0.44, tt)]} scale={1.5}><MaoG {...mg} braco={[[0.034, -0.004, -0.002], [0.044, -0.03, 0.006]]} manga="#2f63d8" punho="#17132c" ol={0.0014} /></group>
+      <Heroi at={he} c={c} cam={cam} /><Estalo p={[0.012, MESA + 0.014, 0.45]} t={tt - T} s={0.05} cam={cam.p} c="#fff3c4" dur={0.16} /></Micro>) };
 };
 /** nuvem de canela colada na lente: a 1 cobre a tela, 0 some pelos lados */
 const NuvemLente: React.FC<{ cam: Cam; a: number }> = ({ cam, a }) => (a <= 0.01 ? null : <NaLente cam={cam} d={0.014}>{[[-1.35, 0.5], [-0.45, 0.55], [0.45, 0.5], [1.35, 0.55], [-1.35, -0.5], [-0.45, -0.55], [0.45, -0.5], [1.35, -0.55]].map(([x, y], i) => { const r = 1.62 * Math.pow(a, 0.8) * (1 + 0.12 * Math.sin(i * 2.3)), f = 1 + 0.9 * (1 - a); return <TM key={i} geo={GEO.sphM} c={["#d9a066", "#c98a4e", "#e6b985"][i % 3]} mk="soft" noOl p={[x * f, y * f, -0.3 * (i % 2)]} s={r} />; })}</NaLente>);
@@ -152,7 +154,7 @@ const p1911c2 = (c: Ctx): Saida => {
   const { tt } = c, cam: Cam = { p: [0.66, MESA + 0.03, 0.14], l: [0.545, MESA + 0.012, 0.02], fov: 38, near: 0.004 }, k = sm(PUF, PUF + 0.06, tt);
   const he: At = (s) => { const u = cl(s / PUF), q = mix3([0.44, MESA + 0.034, 0.2], [SL[0], MESA + 0.0105, SL[2] + 0.002], u); return { p: P0(F.panico, both([0.6, 0.8, 0.1], "aberta"), { fx: -PI * 2.5 * u, fz: 0.6 * u, hs: 1 }), w: W(q[0], q[2], 0.8, kH, q[1] + 0.012 * Math.sin(u * PI) - 0.0052) }; };
   return { cam, luz: <LuzCozinha hora="festa" alvo={[0.545, MESA, 0.02]} r={0.16} dir={[-0.5, 0.9, 0.7]} />, foco: SL, faixa: 0.09, boke: 2, ao: 0.006, tremor: tremor(tt, [[PUF, 0.05]]),
-    nos: (<Micro c={c} cam={cam} pano={[0.5, 0, 0.05]} cad={[]} tr={0.001} sem="tl"><Monte p={[SL[0], MESA + 0.006, SL[2]]} s={0.022 * (1 + 0.5 * k)} h={mix(0.62, 0.2, k)} c="#a8622c" />{tt < PUF + 0.05 ? <Heroi at={he} c={c} cam={cam} /> : null}
+    nos: (<Micro c={c} cam={cam} pano={[0.5, 0, 0.05]} cad={[]} tr={0.001} sem="l"><Monte p={[SL[0], MESA + 0.006, SL[2]]} s={0.022 * (1 + 0.5 * k)} h={mix(0.62, 0.2, k)} c="#a8622c" />{tt < PUF + 0.05 ? <Heroi at={he} c={c} cam={cam} /> : null}
       {[0, 1, 2].map((i) => <Poeira key={i} p={[SL[0] + 0.006 * (i - 1), MESA + 0.012, SL[2] + 0.004]} t={tt - PUF - 0.03 * i} s={0.03 + 0.012 * i} n={9} c={["#d9a066", "#e6b985", "#c98a4e"][i]} dur={0.9} dir={[0.02 * (i - 1), 0.05, 0.05]} abre={1.4} />)}<NuvemLente cam={cam} a={ease("in", cl((tt - PUF - 0.04) / 0.3))} /></Micro>) };
 };
 
@@ -168,12 +170,12 @@ const DEITA: PoseP = { fx: -PI / 2, m0: [0.94, 0.12, 0.05], m1: [0.94, 0.12, 0.0
 const FINGE: PoseP = P(F.sorriso, { o0: 0, o1: 0, fe: 0, mc: 0.9, mw: 0.62, te: 0 }), Wbis = H(SL[0], SL[2] + 0.0053, 0, 0.0036);
 const PING = [0.34, 0.48, 0.62], ZP = [0.0205, 0.0228, 0.0252];
 const p1912a = (c: Ctx): Saida => {
-  const { tt } = c, q = ease("io", cl((tt - 0.62) / 0.42)), cam: Cam = { p: mix3([0.47, MESA + 0.17, 0.07], [0.53, MESA + 0.088, 0.052], q), l: mix3([0.47, MESA + 0.004, 0.015], [0.53, MESA + 0.004, 0.0165], q), fov: 34, near: 0.004 };
+  const { tt } = c, q = ease("io", cl((tt - 0.62) / 0.42)), cam: Cam = { p: mix3([0.487, MESA + 0.215, 0.07], [0.53, MESA + 0.088, 0.052], q), l: mix3([0.487, MESA + 0.004, 0.015], [0.53, MESA + 0.004, 0.0165], q), fov: 34, near: 0.004 };
   const he: At = (s) => ({ p: seq(s, [[0, [FINGE, DEITA]], [0.98, [{ o1: 1.05 }], 0.05], [1.12, [{ o0: 1.15, o1: 1.15, mc: 0.1, mw: 0.4, b0: 0.6, b1: 0.6 }], 0.06], [1.2, [{ gx: -1 }], 0.05], [1.36, [{ gx: 1 }], 0.05], [1.5, [F.susto, { sweat: 0, gx: 0, gy: 0.6 }], 0.05], [1.62, [FINGE, { te: 0.9, mo: 0.3, mc: 1, b0: 0.5, b1: 0.5 }], 0.05]]), w: Wbis });
   const n = PING.filter((k) => tt >= k).length, i = Math.min(2, n), zb = kf(tt, [[0, ZP[0]], [PING[0], ZP[0]], [PING[1], ZP[1]], [PING[2], ZP[2]], [0.95, 0.0]]), yb = MESA + 0.0185 + 0.09 * ease("in", cl((tt - 0.68) / 0.3)), k = i < 3 ? PING[i] - tt : 1;
   return { cam, luz: <LuzCozinha hora="festa" alvo={[0.47, MESA, 0.02]} r={mix(0.2, 0.12, q)} dir={[-0.5, 0.9, 0.7]} />, foco: [cam.l[0], MESA + 0.008, 0.02], faixa: 0.08, boke: 1.6, ao: 0.006,
-    nos: (<Micro c={c} cam={cam} pano={[0.47, 0, 0.04]} cad={[]} tr={0.001} sem="tl"><Monte p={[SL[0], MESA + 0.0055, SL[2] + 0.004]} s={0.026} h={0.07} c="#a8622c" /><Heroi d={HC[n]} at={he} c={c} cam={cam} seed={3} />
-      {tt < 1 ? <Fino v={0.0006}><group position={[SL[0], yb, zb]} rotation={[-0.62, 0, 0]}><TM geo={GEO.cone} c="#cfd8ea" p={[0, 0.008, 0]} r={[PI, 0, 0]} s={[0.011, 0.016, 0.011]} /><TM geo={GEO.cone} c="#ff9ac0" p={[0, 0.044, 0]} r={[PI, 0, 0]} s={[0.036, 0.062, 0.036]} /><TM geo={GEO.sph} c="#ff9ac0" p={[0, 0.082, 0]} s={[0.046, 0.05, 0.046]} /></group>{k > 0 && k < 0.05 ? <TM geo={GEO.sph} c="#fff6e6" p={[SL[0], MESA + 0.0125 + k * 0.1, ZP[i]]} s={0.0016} /> : null}</Fino> : null}
+    nos: (<Micro c={c} cam={cam} pano={[0.47, 0, 0.04]} cad={[]} tr={0.001} sem="l"><Monte p={[SL[0], MESA + 0.0055, SL[2] + 0.004]} s={0.026} h={0.07} c="#a8622c" /><Heroi d={HC[n]} at={he} c={c} cam={cam} seed={3} />
+      {tt < 1 ? <Fino v={0.0006}><group position={[SL[0], yb, zb]} rotation={[0.95, 0, -0.15]}><TM geo={GEO.cone} c="#cfd8ea" p={[0, 0.008, 0]} r={[PI, 0, 0]} s={[0.011, 0.016, 0.011]} /><TM geo={GEO.cone} c="#ff9ac0" p={[0, 0.044, 0]} r={[PI, 0, 0]} s={[0.036, 0.062, 0.036]} /><TM geo={GEO.sph} c="#ff9ac0" p={[0, 0.082, 0]} s={[0.046, 0.05, 0.046]} /></group>{k > 0 && k < 0.05 ? <TM geo={GEO.sph} c="#fff6e6" p={[SL[0], MESA + 0.0125 + k * 0.1, ZP[i]]} s={0.0016} /> : null}</Fino> : null}
       {tt > 1.4 ? <mesh position={[0.5, MESA + 0.0142, mix(-0.02, 0.012, ease("out", cl((tt - 1.42) / 0.4)))]} rotation={[-PI / 2, 0, 0.3]} scale={[0.09, 0.028, 1]}><circleGeometry args={[0.5, 32]} /><meshBasicMaterial color="#2a1a5e" transparent opacity={0.38 * sm(1.4, 1.6, tt)} depthWrite={false} /></mesh> : null}<NuvemLente cam={cam} a={1 - ease("out", cl(tt / 0.42))} /></Micro>) };
 };
 /* ---- 19.12b · os dedos escolhem, trocam de ideia e pegam o sétimo ---- */
@@ -183,7 +185,7 @@ const p1912b = (c: Ctx): Saida => {
   const he: At = (s) => { const a = mao(Math.max(s, 0.68)); return { p: seq(s, [[0, [FINGE, DEITA, { te: 0.9, mo: 0.3 }]], [0.36, [{ o1: 0.5, mo: 0.1, te: 0, mc: 0.2 }], 0.08], [0.46, [FINGE], 0.06], [0.62, [F.espanto, { es: 1.2, gy: 0 }], 0.05], [0.74, [F.panico, both([0.9, 0.5, 0.2], "aberta")], 0.08]]), w: H(SL[0] + a[0] - SL[0], SL[2] + 0.0053 + a[2] - WZ, 0, 0.0036 + a[1] - MESA - 0.0125) }; };
   const cai = ease("in", cl((tt - 0.72) / 0.12)), qk = kick(tt - 0.84, 40, 10);
   return { cam, luz: <LuzCozinha hora="festa" alvo={[0.53, MESA, 0.02]} r={0.14} dir={[-0.5, 0.9, 0.7]} />, foco: [0.54, MESA + 0.012, 0.018], faixa: 0.07, boke: 1.8, ao: 0.006, tremor: tremor(tt, [[0.12, 0.014], [0.34, 0.014], [0.62, 0.03]]),
-    nos: (<Micro c={c} cam={cam} pano={[0.5, 0, 0.05]} cad={[]} tr={0.001} sem="tl" mf={{ semBisc: [5, 6] } as any}><Monte p={[SL[0], MESA + 0.0055, SL[2] + 0.004]} s={0.026} h={0.07} c="#a8622c" /><Biscoito semPerna p={[PBAND[0] + 0.0524 + 0.019 * cai, MESA + 0.0068 + 0.004 * Math.sin(cai * PI), 0.0305]} r={[-PI / 2, 0.12 * qk, 0.08 - 0.62 * cai]} />
+    nos: (<Micro c={c} cam={cam} pano={[0.5, 0, 0.05]} cad={[]} tr={0.001} sem="l" mf={{ semBisc: [5, 6] } as any}><Monte p={[SL[0], MESA + 0.0055, SL[2] + 0.004]} s={0.026} h={0.07} c="#a8622c" /><Biscoito semPerna p={[PBAND[0] + 0.0524 + 0.019 * cai, MESA + 0.0068 + 0.004 * Math.sin(cai * PI), 0.0305]} r={[-PI / 2, 0.12 * qk, 0.08 - 0.62 * cai]} />
       <Heroi d={HC[3]} at={he} c={c} cam={cam} seed={3} /><group position={g} rotation={[0, PI / 2, 0]}><MaoG {...pinca2(v, 1)} {...MANGA} ol={0.0006} /></group><Estalo p={[SL[0], MESA + 0.016, 0.018]} t={tt - 0.62} s={0.03} cam={cam.p} c="#fff3c4" dur={0.14} tras /></Micro>) };
 };
 /** o herói preso pela cintura na mão da avó. G = cintura; th = −π/2 deitado de costas → 0 em pé; ry = para onde ele está virado; v = folga dos dedos */
@@ -214,15 +216,16 @@ const p1913b = (c: Ctx): Saida => {
 };
 /* ---- 19.14 · ganhou um chapéu ---- */
 const p1914a = (c: Ctx): Saida => {
-  const { tt } = c, cam: Cam = { p: [0.58, MESA + 0.14, 0.045], l: [1.4, MESA + 0.2, -0.05], fov: 40, near: 0.004 }, G: V3 = [GX, MESA + 0.128, -0.012], T = 0.42, ch = ease("in", cl((tt - 0.12) / (T - 0.12)));
-  const cab: V3 = [2.12, 0.79, -0.1], alvo: V3 = [2.02, mix(1.66, 1.18, ch), -0.24];
-  const kid = (u: number): { p: Pose; w: World } => ({ p: P0(u < 0.5 ? F.alegre : F.gargalha, both([0.5, 0.8, 0.4], "aberta")), w: W(2.2, -0.72, 0.25) });
-  const w3 = kid(tt); w3.w.w1 = [[alvo[0], alvo[1] + 0.02, alvo[2] - 0.12], 1 - sm(T + 0.08, T + 0.25, tt)];
-  const D: At = () => { const w = W(2.02, 0.74, -2.2); w.w1 = [[1.86, 0.74, 0.22], 1]; return { p: P0(F.sorriso, { h1: "pinca" }, olha(2.02, 0.74, -2.2, 1.37, cab)), w }; };
+  const { tt } = c, cam: Cam = { p: [0.636, MESA + 0.137, 0.026], l: [1.4, MESA + 0.19, 0.02], fov: 40, near: 0.004 }, G: V3 = [GX, MESA + 0.128, -0.012], T = 0.42, ch = ease("in", cl((tt - 0.14) / (T - 0.14)));
+  const cab: V3 = [2.12, 0.79, -0.1], alvo: V3 = [2.13, 1.06 + 0.2 * (1 - ch), -0.1], larga = sm(T + 0.08, T + 0.25, tt);
+  const poe: At = (u) => { const w = W(2.42, 0.24, -PI / 2 - 0.35, undefined, 0.36); w.w0 = [[alvo[0] + 0.05, alvo[1] + 0.05, alvo[2] - 0.05], 1 - larga]; w.w1 = [[alvo[0] + 0.05, alvo[1] + 0.05, alvo[2] + 0.13], 1 - larga]; return { p: P0(u < T ? P(F.sorriso, { fg: 1 }) : F.gargalha, both([0.5, 0.8, 0.4], "aberta"), { np: 0.12 }), w }; };
+  const da: At = (u) => { const w = W(1.98, 0.74, -2.5); w.w1 = [[1.9, 0.76 + 0.012 * Math.sin(u * 15), 0.27], 1]; return { p: P0(F.alegre, { h1: "pinca", m0: M.peito }, olha(1.98, 0.74, -2.5, 0.7, cab)), w }; };
   return { cam, luz: <LuzCozinha hora="festa" alvo={[0.76, MESA + 0.1, 0]} r={1.6} dir={[-0.6, 0.85, 0.6]} />, foco: [1.5, MESA + 0.2, -0.05], faixa: 1.6, boke: 0.9, tremor: tremor(tt, [[T, 0.004]]),
-    nos: (<Micro c={c} cam={cam} pano={[0.8, 0, 0]} cad={[]} tr={0.0016} sem="la"><Cao p={[2.24, 0, -0.1]} ry={-PI / 2} s={0.62} t={c.t} pose="sentado" olho={1.1} sobr={mix(0.2, -0.5, sm(T, T + 0.1, tt))} olhar={[0.12, 0.05]} orelha={0.2 + 0.5 * kick(tt - T, 30, 8)} cab={[0.1 + 0.16 * kick(tt - T, 26, 8), 0.05, 0]} rabo={0.3} chapeu={tt >= T ? <ChapeuFesta c="#ff5f9a" c2="#ffd23f" s={0.62} inc={0.12 * ring(tt - T, 30, 7)} /> : undefined} />
-      {tt < T ? <group position={alvo} scale={0.31}><ChapeuFesta c="#ff5f9a" c2="#ffd23f" s={1} /></group> : null}<Turma c={c} cam={cam.p} so="1" pos={{ "1": [2.45, 0.35, -1.9] }} olhar={() => cab} ol={0.7} /><Velho quem="dorry" at={D} t={tt} t0={0} cam={cam.p} q={512} seed={5} ol={0.8} /><group position={[1.86, 0.78, 0.2]} rotation={[0, -PI / 2, 0]} scale={5}><Biscoito p={[0, 0, 0]} /></group>
-      <Pincado c={c} cam={cam} G={G} ry={PI / 2 - 0.35} v={0.0022} pose={(s) => P0(F.alegre, { fe: 0, o0: 1.2, o1: 1.2, ny: 0.1, np: -0.1 }, { ...PENDE(s, 0.8), ...both([0.55 + 0.2 * Math.sin(s * 21), 0.82, 0.2], "aberta") })} /></Micro>) };
+    nos: (<Micro c={c} cam={cam} pano={[0.8, 0, 0]} cad={[]} tr={0.0016} sem="lay"><Cao p={[2.24, 0, -0.1]} ry={-PI / 2} s={0.62} t={c.t} pose="sentado" olho={1.1} sobr={mix(0.2, -0.5, sm(T, T + 0.1, tt))} olhar={[0.12, 0.05]} orelha={0.2 + 0.5 * kick(tt - T, 30, 8)} cab={[0.1 + 0.16 * kick(tt - T, 26, 8), 0.05, 0]} rabo={0.3} chapeu={tt >= T ? <ChapeuFesta c="#ff5f9a" c2="#ffd23f" s={0.62} inc={0.12 * ring(tt - T, 30, 7)} /> : undefined} />
+      {tt < T ? <group position={alvo} scale={0.384}><group position={[0, -0.43, 0]}><ChapeuFesta c="#ff5f9a" c2="#ffd23f" /></group></group> : null}
+      <Vivo d={AMIGOS[1]} at={poe} t={tt} t0={0} cam={cam.p} q={512} seed={5} ol={0.8} cabeca={<ChapeuFesta c="#35c4b0" c2="#ffd23f" />} /><Vivo d={AMIGOS[3]} at={da} t={tt} t0={0} cam={cam.p} q={512} seed={9} ol={0.8} cabeca={<ChapeuFesta c="#ff9a3c" c2="#ffffff" />} /><group position={[1.9, 0.78 + 0.012 * Math.sin(tt * 15), 0.22]} rotation={[0, -PI / 2, 0]} scale={5}><Biscoito p={[0, 0, 0]} /></group>
+      <Heroi d={HC[3]} c={c} cam={cam} seed={3} at={(s) => ({ p: P0(F.alegre, { fe: 0, o0: 1.2, o1: 1.2, ny: -0.5, np: -0.08, gx: 0.7, gy: 0.15 }, { ...PENDE(s, 0.8), m0: [0.4, 0.5, 0.5], h0: "aberta", m1: [0.55 + 0.2 * Math.sin(s * 21), 0.82, 0.2], h1: "aberta" }), w: W(G[0], G[2], 0.25, kH, G[1] - 0.0052) })} />
+      <group position={G} rotation={[0, 0.5, 0]}><group position={[-0.002, -0.004, 0]}><MaoG {...pinca2(0.0022, 1)} {...MANGA} ol={0.0006} /></group></group></Micro>) };
 };
 const p1914b = (c: Ctx): Saida => {
   const { tt } = c, cam: Cam = { p: [0.803, MESA + 0.136, 0.012], l: [0.72, MESA + 0.1295, -0.013], fov: 34, near: 0.004 }, G: V3 = [GX, MESA + 0.128, -0.012];
@@ -233,12 +236,19 @@ const p1914b = (c: Ctx): Saida => {
 /* ==== 19.15 · um dedo do leite ==== */
 const LEITE = MESA + 0.0885;
 const Grao: React.FC<{ de: V3; t: number }> = ({ de, t }) => { if (t < 0) return null; const y = de[1] - 0.6 * t * t; return y < LEITE ? null : <TM geo={GEO.sphL} c="#a8622c" mk="skin" p={[de[0], y, de[2]]} s={0.0012} ol={0.4} />; };
+/** meio copo visto por dentro: só a parede do fundo, para o vão entre a sola e o leite ficar limpo */
+const MEIO_COPO = new THREE.CylinderGeometry(0.0347, 0.0347, 0.032, 28, 1, true, PI, PI);
+/** o herói pendurado pelo capuz: a mão da avó fica toda atrás dele. yS = altura das solas */
+const PeloCapuz: React.FC<{ yS: number }> = ({ yS }) => { const m = pinca2(0.0003, -1); return <group position={[GX - 0.006, yS + 0.015, -0.06]}><MaoG {...m} dedos={m.dedos.slice(0, 2)} {...MANGA} ol={0.0006} /></group>; };
 const p1915a = (c: Ctx): Saida => {
-  const { tt } = c, C: V3 = [GX, MESA + 0.0965, -0.06], cam: Cam = { ...camDedo(C, 0.058), near: 0.08 }, imp = win(tt, 0.2, 0.66, 0.07), sai = ease("in", cl((tt - 1.3) / 0.3));
-  const G: V3 = [GX, MESA + 0.1098 + 0.02 * (1 - ease("out", cl(tt / 0.2))) - 0.0012 * kick(tt - 0.18, 34, 9) + 0.03 * sai, -0.06];
-  return { cam, luz: <LuzCozinha hora="festa" alvo={C} r={0.12} dir={[-0.5, 0.9, 0.7]} />, foco: C, faixa: 0.05, boke: 2.1, ao: 0.006, tremor: [0.02 * imp * Math.sin(tt * 88), 0.02 * imp * Math.cos(tt * 71), 0],
-    nos: (<Micro c={c} cam={cam} pano={[0.72, 0, 0]} cad={[]} tr={0.0009} sem="" mf={{ ondas: tt > 1.06 ? [cl((tt - 1.06) * 1.1), cl((tt - 1.18) * 1.1)] : [] } as any}>{imp > 0.02 ? <Impacto k="frio" at={cam.l} cam={cam.p} fov={cam.fov} t={c.t} op={imp} /> : null}<Cx s={[0.09, 0.03, 0.004]} rd={0.001} p={[GX, LEITE - 0.015, -0.036]} c="#ffffff" noOl />
-      <Pincado c={c} cam={cam} G={G} pose={(s) => P0(F.panico, { f0: [0.05, 0.12 + 0.02 * Math.sin(s * 60), 0.16], f1: [0.05, 0.16 + 0.02 * Math.sin(s * 57 + 1), 0.05], p0: -0.5, p1: -0.5 }, both([0.8, 0.5, 0.1], "aberta"))} /><Grao de={[GX + 0.0014, MESA + 0.1035, -0.058]} t={tt - 0.9} /></Micro>) };
+  const { tt } = c, C: V3 = [GX, LEITE + 0.0135, -0.06], cam: Cam = { p: [GX + 0.108, C[1] + 0.003, -0.06], l: C, fov: 30, near: 0.004 }, imp = win(tt, 0.2, 0.66, 0.07), sai = ease("in", cl((tt - 1.3) / 0.3));
+  const yS = LEITE + 0.0085 + 0.02 * (1 - ease("out", cl(tt / 0.2))) - 0.0012 * kick(tt - 0.18, 34, 9) + 0.03 * sai, rim = (i: number): V3 => [GX - 0.0345 * Math.sin((i * PI) / 14), LEITE + 0.0125, -0.06 + 0.0345 * Math.cos((i * PI) / 14)];
+  const anel = (k: number) => { const u = (tt - k) * 1.1; return u > 0 && u < 0.75 ? <mesh key={k} geometry={GEO.torF} position={[GX, LEITE + 0.0002, -0.06]} rotation={[PI / 2, 0, 0]} scale={[0.0664 * cl(0.1 + 1.3 * u, 0, 0.96), 0.0664 * cl(0.1 + 1.3 * u, 0, 0.96), 0.02 * (1 - u)]} material={toonM("#a9c6f2", "skin")} /> : null; };
+  return { cam, luz: <LuzCozinha hora="festa" alvo={C} r={0.12} dir={[0.8, 0.9, 0.35]} />, foco: C, faixa: 0.05, boke: 2.1, ao: 0.006, tremor: [0.02 * imp * Math.sin(tt * 88), 0.02 * imp * Math.cos(tt * 71), 0],
+    nos: (<Micro c={c} cam={cam} pano={[0.6, 0, 0]} cad={CADF.slice(0, 2)} tr={0.0009} sem="l">{imp > 0.02 ? <Impacto k="frio" at={cam.l} cam={cam.p} fov={cam.fov} t={c.t} op={imp} /> : null}
+      <mesh geometry={MEIO_COPO} position={[GX, LEITE - 0.0035, -0.06]} material={toonM("#bfe6ff", "skin", undefined, { op: 0.35, em: "#cfeeff", ei: 0.55, side: THREE.DoubleSide })} renderOrder={3} /><TM geo={GEO.cyl} c="#ffffff" mk="skin" p={[GX, LEITE - 0.02, -0.06]} s={[0.0664, 0.04, 0.0664]} ol={0.5} />{anel(1.06)}{anel(1.18)}
+      <Fino v={0.0003}>{Array.from({ length: 14 }, (_, i) => <Seg key={i} a={rim(i)} b={rim(i + 1)} r={0.00055} c="#eefaff" />)}{[0, 14].map((i) => <Seg key={i} a={rim(i)} b={[rim(i)[0], LEITE - 0.03, rim(i)[2]]} r={0.00055} c="#eefaff" />)}</Fino>
+      <PeloCapuz yS={yS} /><Heroi d={HC[3]} c={c} cam={cam} seed={3} at={(s) => ({ p: P0(F.panico, { np: 0.1, gy: -0.7, f0: [0.05, 0.12 + 0.02 * Math.sin(s * 60), 0.16], f1: [0.05, 0.16 + 0.02 * Math.sin(s * 57 + 1), 0.05], p0: -0.5, p1: -0.5 }, both([0.8, 0.5, 0.1], "aberta")), w: W(GX, -0.06, PI / 2 - 0.15, kH, yS) })} /><Grao de={[GX + 0.0014, LEITE + 0.0085, -0.058]} t={tt - 0.9} /></Micro>) };
 };
 const p1915b = (c: Ctx): Saida => {
   const { tt } = c, cam: Cam = { p: [-0.45, MESA + 0.024, 0], l: [-0.5, MESA + 0.085, -0.4], fov: 48, near: 0.004 }, Q: V3 = [-0.48, MESA + 0.0152, -0.108], limpo = tt > 0.62;
