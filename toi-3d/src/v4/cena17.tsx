@@ -22,7 +22,7 @@ import { comum } from "./gente-fila";
 import { MAO, MaoGigante, mixMao, qMao } from "./mao-gigante";
 import { EscadaL, Pombo, calota, espalha, noMundo } from "./coisas-l1";
 import { Rua } from "./cena08";
-import { Tiques, paredeT } from "./cena08b";
+import { Latao, Tiques, paredeT } from "./cena08b";
 import { FURO, FURO_R, PORTAO } from "./lugar-escola";
 import { BoneTampa } from "./cena18b";
 import { AT, Gil, P0, V, W, both, dia } from "./l1-util";
@@ -165,15 +165,6 @@ const p172b = (c: Ctx): Saida => {
 // ---------------- 17.3: o dedo-trampolim e o furinho ----------------
 const F0 = FURO as V3, noF = (x: number, y: number, z: number): V3 => [F0[0] + x, F0[1] + y, F0[2] + z];
 const ParedePerto = () => <mesh material={toonM("#ffffff", "soft", paredeT())} position={noF(0, 0, 0.0004)} receiveShadow><planeGeometry args={[0.56, 0.36]} /></mesh>;
-/** chapa de latão do furinho, para a câmera a 4 cm: escovada em roda, sol gravado, quatro parafusos, riscos de quem tentou antes */
-const latao = () => desenho("latao17", 0.072, 0.072, 28000, (g0) => { const g = g0 as unknown as CanvasRenderingContext2D, T2 = PI * 2, f = g.createConicGradient(-0.5, 0, 0), aro = (r: number, w: number) => { g.strokeStyle = "#96590f"; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, T2); g.stroke(); g.strokeStyle = "rgba(255,243,200,0.75)"; g.lineWidth = w * 0.5; g.beginPath(); g.arc(0, 0, r + w * 0.8, 0, T2); g.stroke(); };
-  ([[0, "#dc9a2c"], [0.12, "#ffd878"], [0.25, "#dc9a2c"], [0.4, "#c98521"], [0.55, "#e9b044"], [0.64, "#ffe190"], [0.76, "#dfa033"], [1, "#dc9a2c"]] as [number, string][]).forEach(([u, c]) => f.addColorStop(u, c)); g.fillStyle = f; g.fillRect(-0.036, -0.036, 0.072, 0.072); g.lineCap = "round";
-  for (let i = 0; i < 110; i++) { const r = 0.0085 + 0.027 * rnd(i), a = rnd(i * 3) * T2; g.strokeStyle = i % 2 ? "rgba(255,243,200,0.4)" : "rgba(140,80,10,0.24)"; g.lineWidth = 0.00008 + 0.00012 * rnd(i * 7); g.beginPath(); g.arc(0, 0, r, a, a + 0.15 + 0.6 * rnd(i * 5)); g.stroke(); }
-  aro(0.0114, 0.0004); aro(0.0224, 0.0002); aro(0.0322, 0.0005);
-  for (let i = 0; i < 24; i++) { g.save(); g.rotate((i / 24) * T2); g.fillStyle = "#a96716"; g.beginPath(); g.ellipse(0.0168, 0, i % 2 ? 0.0018 : 0.0036, i % 2 ? 0.0005 : 0.0008, 0, 0, T2); g.fill(); g.restore(); }
-  for (let i = 0; i < 4; i++) { g.save(); g.rotate((i / 4) * T2 + 0.5); g.translate(0.0272, 0); g.fillStyle = "#fbd884"; g.strokeStyle = "#7c4a10"; g.lineWidth = 0.0004; g.beginPath(); g.arc(0, 0, 0.0024, 0, T2); g.fill(); g.stroke(); g.rotate(i * 1.3); g.lineWidth = 0.0006; g.beginPath(); g.moveTo(-0.0015, 0); g.lineTo(0.0015, 0); g.stroke(); g.restore(); }
-  for (let i = 0; i < 16; i++) { const a = rnd(i * 13) * T2, r = 0.0088 + 0.002 * rnd(i * 17); g.strokeStyle = i % 3 ? "rgba(255,248,220,0.85)" : "rgba(110,60,8,0.6)"; g.lineWidth = 0.00016; g.beginPath(); g.moveTo(r * Math.cos(a), r * Math.sin(a)); g.lineTo((r + 0.0026) * Math.cos(a + 0.12), (r + 0.0026) * Math.sin(a + 0.12)); g.stroke(); } });
-const Latao = () => <mesh material={toonM("#ffffff", "soft", latao())} position={noF(0, 0, 0.0024)} receiveShadow><ringGeometry args={[FURO_R, 0.036, 64]} /></mesh>;
 const p173a = (c: Ctx): Saida => {
   const { tt } = c, salta = 0.36, entra = 0.62, v = ease("io", tt / 0.82), cam: Cam = { p: mix3(noF(0.19, 0.05, 0.17), noF(0.1, 0.022, 0.085), v), l: mix3(noF(0.0, 0.004, 0.055), noF(0.002, 0.003, 0.012), v), fov: 38, near: 0.004 };
   const dobra = 0.012 * win(tt, salta - 0.1, salta, 0.05) - 0.006 * Math.exp(-Math.max(0, tt - salta) * 7) * Math.sin(Math.max(0, tt - salta) * 55) * (tt > salta ? 1 : 0), ponta = noF(0.012, -0.02 - dobra, 0.052);
