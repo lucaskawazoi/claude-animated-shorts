@@ -11,9 +11,11 @@ const [out, a, b] = process.argv.slice(2);
 const browserExecutable = process.env.CHROME || "/usr/bin/google-chrome";
 const chromiumOptions = { gl: process.env.GL || (process.env.RENDER_GPU === "1" ? "vulkan" : "swangle") }; // RENDER_GPU=1: placa do notebook (portão)
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public"), enableCaching: false });
-const composition = await selectComposition({ serveUrl, id: process.env.COMP || "ToiFilm", browserExecutable, chromiumOptions });
+// COMP=CNV1lista + remendo.json (quadros do filme, soltos ou em trechos): refaz vários trechos curtos num envio só; o quadro i do arquivo é o quadro remendo[i] do filme
+const inputProps = process.env.COMP === "CNV1lista" ? { lista: JSON.parse(fs.readFileSync("remendo.json", "utf8")).map((q) => q / 25) } : {};
+const composition = await selectComposition({ serveUrl, id: process.env.COMP || "ToiFilm", inputProps, browserExecutable, chromiumOptions });
 const t0 = Date.now(); let last = 0;
-await renderMedia({ composition, serveUrl, codec: "h264", crf: Number(process.env.CRF || 16), pixelFormat: "yuv420p", outputLocation: out, frameRange: [Number(a), Number(b)],
+await renderMedia({ composition, serveUrl, inputProps, codec: "h264", crf: Number(process.env.CRF || 16), pixelFormat: "yuv420p", outputLocation: out, frameRange: [Number(a), Number(b)],
   imageFormat: "jpeg", jpegQuality: Number(process.env.JPG || 95), concurrency: Number(process.env.CONC || 4), browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000,
   onProgress: ({ renderedFrames }) => { if (renderedFrames - last >= 10) { last = renderedFrames; console.log(`${a}-${b}: ${renderedFrames} quadros, ${((Date.now() - t0) / 1000).toFixed(0)} s`); } } });
 console.log("ok", out, ((Date.now() - t0) / 1000).toFixed(0) + "s");
