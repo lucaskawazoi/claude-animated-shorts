@@ -1,5 +1,6 @@
 // Chamado por studio.sh (que abre a janela, o túnel e segura a trava).
 //   studio.sh canal.mjs ler
+//   studio.sh canal.mjs listar   (vídeos do canal, com id, visibilidade e data)
 //   studio.sh canal.mjs renomear "<nome>" "<handle sem @>" <arquivo-descricao.txt>
 //   studio.sh canal.mjs nao-listar
 //   studio.sh canal.mjs avatar|faixa <imagem no notebook> [--ensaio]   (copie a imagem antes para o MESMO caminho no notebook)
@@ -83,6 +84,7 @@ try {
       console.log('url:', p.url());
       console.log('campos:', JSON.stringify(await campos(p), null, 1));
     }
+    if (modo === 'listar') for (const v of await videos(p)) console.log('VIDEO', v.id, v.titulo.slice(0, 260));
     if (modo === 'renomear') {
       const [nome, handle, arqDesc] = resto;
       const desc = readFileSync(arqDesc, 'utf8').trim();
