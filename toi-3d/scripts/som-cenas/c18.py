@@ -35,7 +35,7 @@ q = em(625.94)
 q(0.0, dong(980, 0.6, 0.5), -19, nome="o sino por dentro do olho"); q(0.0, zumbido(0.62, 2700), -27, nome="zumbido"); q(0.6, ploc(), -15, nome="pisca"); q(0.66, esfrega(0.2, 12, (1800, 7500)), -13, nome="vira na folha")
 # ------------------------------------------------------------------ 18.4 quem manda dormir não dorme: cinco carimbos
 q = em(626.93)
-for k, t in enumerate((0.0, 0.36, 0.72, 1.61, 2.17)): q(t, tum(82 - 7 * k, 0.34, 0.09, 0.6) + 0.4 * estalo(0.34, 700, 5000, 0.03), -7 + k, heroi=(k == 4), nome="tum do carimbo")
+for k, t in enumerate((0.0, 0.36, 0.72, 1.61, 2.17)): q(t, tum(82 - 7 * k, 0.34, 0.09, 0.6) + 0.4 * estalo(0.34, 700, 5000, 0.03), -7 + min(k, 2), heroi=(k == 4), nome="tum do carimbo")
 for k in range(16): q(0.18 + 0.19 * k, TAC(k), -22 + 0.75 * k, pan=0.25 * (-1) ** k, nome="o relógio não para")
 q(0.9, borracha(240, 420, 0.3), -17, nome="puxa a folha até o nariz"); q(1.75, esfrega(0.22, 14, (1800, 7500)), -15, nome="de ponta-cabeça"); q(2.5, borracha(300, 900, 0.46), -11, nome="segura a pálpebra"); q(3.0, estalo(0.05, 1500, 7000, 0.006), -9, nome="escapa")
 # ------------------------------------------------------------------ 18.5 traído pelo relógio que ele consertou

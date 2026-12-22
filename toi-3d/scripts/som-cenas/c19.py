@@ -4,7 +4,7 @@ def l2_festa(a, b, db=-29, de=0.0):
     t = a
     while t < b - 0.15:
         d = min(9.4 - de, b - t); B(t, "28f3c03443", db, de=de, corta=d, some=min(0.7, d / 3)); t += d - (0.5 if t + d < b - 0.2 else 0); de = 0.0
-def l2_latido(t, db=1.0):
+def l2_latido(t, db=-1.0):
     """o latido do Hajrudin no vidro (o de 5.10): cão, peito e vidro que treme"""
     poe(t, bib("c48b0966e1"), db, tom=0.74, pico_em=0.06, corta=0.42, some=0.16, nome="AU", heroi=True); poe(t, tum(58, 0.26, 0.08, 0.3), db - 6, nome="AU peito", heroi=True); poe(t + 0.02, catraca(4, 0.1, 1500), db - 11, pan=0.3, nome="o vidro treme")
 
@@ -61,7 +61,7 @@ e(0.98, toc(1700, 0.06, 0.6), -13, nome="abre um olho"); e(1.12, toc(2000, 0.06,
 e = l2(667.44); e(0.12, tum(150, 0.12, 0.03, 0.6), -8, pan=-0.3, nome="este?"); e(0.34, tum(165, 0.12, 0.03, 0.6), -8, pan=-0.1, nome="este?"); e(0.62, borracha(320, 560, 0.12), -7, pan=0.1, nome="este."); e(0.70, vento(0.24, 400, 1900, 0.6), -12, nome="sobe"); e(0.84, toc(980, 0.14, 1.4), -6, pan=-0.05, nome="o biscoito tomba"); e(0.92, toc(1180, 0.08, 0.9), -13, nome="toc")
 e = l2(668.34); e(0.0, tum(41, 0.9, 0.4, 0.08), -11, nome="o poço branco"); e(0.24, toc(1700, 0.06, 0.6), -13, nome="abre um olho"); e(0.40, xilo(NOTA(9), 0.2), -11, nome="leite?"); e(0.52, xilo(NOTA(8), 0.2), -11, nome="leite."); e(0.60, catraca(9, 0.3, 2600), -15, nome="treme"); e(0.86, borracha(520, 300, 0.24), -12, nome="de pé")
 # 19.13 o latido de 5.10, igual
-e = l2(669.47); e(0.05, borracha(900, 760, 0.28), -17, pan=-0.3, nome="focinho no vidro"); e(0.52, apito(700, 1500, 0.1), -10, pan=-0.3, nome="orelha em pé"); e(0.80, l2_respira(0.24), -9, pan=-0.3, nome="enche o peito"); l2_latido(670.52); l2_latido(670.87, 0.0)
+e = l2(669.47); e(0.05, borracha(900, 760, 0.28), -17, pan=-0.3, nome="focinho no vidro"); e(0.52, apito(700, 1500, 0.1), -10, pan=-0.3, nome="orelha em pé"); e(0.80, l2_respira(0.24), -9, pan=-0.3, nome="enche o peito"); l2_latido(670.52); l2_latido(670.87, -2.0)
 e = l2(671.07); e(0.02, l2_gota(700, 0.2), -13, nome="o leite faz roda"); e(0.16, l2_gota(560, 0.2), -16, nome="o leite faz roda")
 # 19.14 ganhou um chapéu
 e = l2(671.68); e(0.42, estalo(0.07, 2000, 9000, 0.007), -4, pan=0.1, nome="tlec do elástico"); e(0.43, mola(560, 0.3, 0.4), -9, pan=0.1, nome="tlec do elástico"); e(0.50, "c3e7791d93", -17, corta=0.4, some=0.2, pan=0.1, nome="sacode a orelha")
