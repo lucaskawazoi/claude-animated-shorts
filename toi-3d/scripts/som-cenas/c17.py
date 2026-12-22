@@ -46,7 +46,7 @@ q(0.88, borracha(260, 470, 0.13), -9, pan=0.3, nome="puxa a direita"); q(1.12, v
 q = em(585.37)
 B(585.37, "8248dd5bed", -20, corta=2.6, some=0.4)
 q(0.18, apito(520, 1350, 0.24, 0.8), -11, nome="pula"); q(0.44, toc(980, 0.09, 0.7), -9, nome="pousa na palma"); q(0.52, risinho(0.3, 2, 5, 420), -17, nome="o Teo ri")
-q(0.86, junta(tum(74, 0.36, 0.08, 0.6), 0.7 * toc(300, 0.3, 1.8), 0.4 * dong(255, 0.36, 0.2)), -1, heroi=True, nome="toc no portão"); q(1.0, estalo(0.1, 500, 3500, 0.012), -9, nome="mão na testa"); q(1.04, apito(760, 520, 0.2, 0.8), -12, nome="ai")
+q(0.86, junta(tum(74, 0.36, 0.08, 0.6), 0.7 * toc(300, 0.3, 1.8), 0.4 * dong(255, 0.36, 0.2)), -6, heroi=True, nome="toc no portão"); q(1.0, estalo(0.1, 500, 3500, 0.012), -9, nome="mão na testa"); q(1.04, apito(760, 520, 0.2, 0.8), -12, nome="ai")
 for k in range(3): q(1.06 + 0.07 * k, sininho(NOTA(19 + 5 * (k % 2)), 0.25), -19, pan=-0.2 + 0.2 * k, nome="estrelas")
 # ------------------------------------------------------------------ 17.3 o dedo-trampolim; a rolha
 q = em(586.68)
@@ -109,7 +109,7 @@ q(0.02, bib("f567a09fd7"), -13, tom=0.75, corta=0.26, some=0.05, nome="o martelo
 q = em(604.85); _b = 0.257
 _piada = (borracha(700, 160, 0.09), apito(1200, 500, 0.14, 0.9), apito(420, 1100, 0.16, 0.8), dong(1760, 0.24, 0.3), dong(1320, 0.24, 0.3), sininho(NOTA(19), 0.2), faixa(np.sign(np.sin(2 * np.pi * 100 * T(0.18))) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 23 * T(0.18)))) + 0.5 * _r(0.18), 300, 7000), dong(2350, 0.24, 0.24), borracha(620, 210, 0.14), borracha(190, 760, 0.16), apito(900, 420, 0.14, 0.8))
 for i in range(12):
-    u = i == 11; q(_b * i, dong(147 if u else 165, 2.6 if u else 0.9, 1.3 if u else 0.42), 1 if u else (-1 if i == 0 else -4), heroi=(i == 0), nome="sino"); q(_b * i, tum(46, 0.3, 0.08, 0.6), -6 if i in (0, 11) else -10, nome="bate no peito")
+    u = i == 11; q(_b * i, dong(147 if u else 165, 2.6 if u else 0.9, 1.3 if u else 0.42), -3 if u else (-5 if i == 0 else -5), heroi=(i == 0), nome="sino"); q(_b * i, tum(46, 0.3, 0.08, 0.6), -9 if i in (0, 11) else -11, nome="bate no peito")
     if not u: q(_b * i + 0.045, _piada[i], -12, pan=-0.15 + 0.08 * (i % 5), nome="a pose")
 q(_b * 11 + 0.02, zumbido(10.1), -26, nome="o apito que não vai embora")
 # ------------------------------------------------------------------ 17.12 a praça inteira aplaude, por baixo do apito
@@ -133,6 +133,7 @@ q(0.5, arrulho(0.2, 280, 0.8), -16, pan=0.3, nome="o pombo confere também"); q(
 q(1.7, bib("7d7969c329"), -3, corta=0.6, some=0.2, pico_em=0.03, nome="flash")
 # ------------------------------------------------------------------ 17.15 a foto antiga; o pontinho dá tchau; o apito continua
 q = em(614.36)
+q(0.44, esfrega(0.3, 7, (2600, 8200)), -13, nome="a caneta circula")
 q(0.12, pianinho([(0.0, 0, 1), (0.0, -12, 0.8), (0.3, 7, 0.6), (0.6, 7, 0.6), (0.9, 9, 1), (0.9, -7, 0.8), (1.2, 5, 0.6), (1.5, 5, 0.6), (1.8, 7, 1), (1.8, -12, 0.8), (2.1, 4, 0.6), (2.4, 4, 0.6), (2.7, 12, 1), (2.7, -5, 0.8), (2.95, 7, 0.6)], 3.35), -11, nome="piano de foto antiga")
 q(0.3, arrulho(0.26, 340, 1.3), -12, pan=0.4, nome="o pombo na frente da lente"); q(0.7, toc(2100, 0.06, 0.4), -13, pan=0.4, nome="bica o vidro")
 q = em(615.41)

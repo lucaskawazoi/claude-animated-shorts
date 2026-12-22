@@ -28,7 +28,7 @@ for i in range(6): q(0.17 + 0.185 * i, dong(430 - 38 * i, 0.55 + 0.12 * i, 0.16 
 q(1.0, vento(0.26, 200, 1800, 1.2), -9, pico_em=0.2, nome="entra no sonho")
 q = em(624.33)
 for t in (0.03, 0.14, 0.25): q(t, passo(1.5), -14, pan=-0.2, nome="sete corre")
-q(0.34, apito(380, 980, 0.24, 0.8), -11, nome="pula"); q(0.62, dong(104, 1.0, 0.85), 1, heroi=True, nome="DONG"); q(0.62, tum(48, 0.6, 0.18, 0.5), -3, nome="bate no peito")
+q(0.34, apito(380, 980, 0.24, 0.8), -11, nome="pula"); q(0.62, dong(104, 1.0, 0.85), -7, heroi=True, nome="DONG"); q(0.62, tum(48, 0.6, 0.18, 0.5), -8, nome="bate no peito")
 for k in range(5): q(0.72 + 0.09 * k, quac((330, 380, 300, 410, 350)[k], 0.13), -13 + (k == 0) * 3, pan=(-0.5, 0.4, -0.2, 0.55, 0.1)[k], nome="patos fogem")
 q(0.72, revoada(0.7, 14, 0.4), -13, nome="penas"); q(1.12, apito(1500, 420, 0.38, 0.9), -10, nome="cai")
 q = em(625.94)
@@ -57,7 +57,7 @@ for k in range(3): q(0.08 + 0.12 * k, esfrega(0.09, 9, (700, 3200)), -13, pan=(-
 q(0.36, vento(0.4, 50, 280, 0.8), -7, pico_em=0.28, nome="a sombra do boné")
 # ------------------------------------------------------------------ 18.8 a tampa
 q = em(635.48)
-q(0.08, bib("4d25459af2"), -8, corta=0.72, some=0.12, nome="o pano desce"); q(0.1, vento(0.66, 300, 60, 1.0), -10, pico_em=0.5, nome="o mundo fica longe"); q(0.72, tum(58, 0.4, 0.1, 0.3), -3, heroi=True, nome="fechou")
+q(0.08, bib("4d25459af2"), -8, corta=0.72, some=0.12, nome="o pano desce"); q(0.1, vento(0.66, 300, 60, 1.0), -10, pico_em=0.5, nome="o mundo fica longe"); q(0.72, tum(58, 0.4, 0.1, 0.3), -7, heroi=True, nome="fechou")
 q = em(636.35)
 for t in (0.04, 0.17): q(t, borracha(330, 520, 0.11), -16, pan=0.1, nome="ajeita o boné")
 q(0.42, assobio([(0.15, 0, 4), (0.12, 4, 4), (0.22, 7, 7), (0.13, 4, 2), (0.3, 0, 0)]), -13, pan=0.2, nome="sai assobiando")

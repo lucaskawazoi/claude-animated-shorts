@@ -52,7 +52,7 @@ e = l2(661.39); e(0.48, mola(116, 0.7, 0.1) + 0.5 * xilo(NOTA(-3), 0.7)[: len(mo
 e = l2(662.74); e(0.10, sininho(2093, 0.3), -15, nome="o sininho do cadarço"); e(0.28, "d4ae73b33c", -7, tom=1.35, nome="a corda estica"); e(0.32, "d80ad29ba4", -12, corta=0.75, some=0.12, tom=1.2, nome="o fio range")
 for tt in (0.30, 0.46, 0.62, 0.78, 0.92): e(tt, passo(2.1), -12, nome="reboca")
 e(1.02, borracha(380, 900, 0.16), -12, nome="vira"); e(1.06, "93149ad970", -15, tom=1.75, corta=0.4, some=0.15, nome="a vozinha dele")
-e = l2(664.39); e(0.08, vento(0.36, 90, 620, 0.7), -2, pico_em=0.2, pan=-0.2, nome="xô", heroi=True); e(0.28, tum(52, 0.32, 0.1, 0.4), -3, nome="as costas da mão", heroi=True)
+e = l2(664.39); e(0.08, vento(0.36, 90, 620, 0.7), -6, pico_em=0.2, pan=-0.2, nome="xô", heroi=True); e(0.28, tum(52, 0.32, 0.1, 0.4), -3, nome="as costas da mão", heroi=True)
 e = l2(664.85); e(0.0, apito(1500, 620, 0.2), -9, pan=-0.2, nome="voa"); e(0.20, tum(120, 0.2, 0.05, 1.0), -5, pan=0.1, nome="puf na canela"); e(0.22, sopro(0.42), -9, nome="a nuvem")
 # 19.12 o sétimo biscoito
 e = l2(665.49)
