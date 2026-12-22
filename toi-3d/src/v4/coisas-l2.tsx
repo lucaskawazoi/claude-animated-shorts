@@ -158,10 +158,11 @@ export const Migalhas: React.FC<{ p: V3; r?: number; n?: number; s?: number; c?:
 // ---------------- a Lia de coque puxado (5.1) ----------------
 /** as chiquinhas com os coques que sobem na mão: `alto` 0 caídos, 1 puxados para cima; `b` balanço. Usar com LIAPC (sem cabelo próprio) em `cabeca` */
 const DOMO_L = new THREE.SphereGeometry(0.518, 80, 40, 0, PI * 2, 0, 1.42), NUCA_L = new THREE.SphereGeometry(0.5135, 80, 40, 0, PI * 2, 0, 1.55);
+const lado = (v: number | [number, number], s: number) => (typeof v === "number" ? v : v[s < 0 ? 0 : 1]);
 export const LIAPC: Def = { ...LIAP, hair: "nenhum" as any };
-export const CabeloLia: React.FC<{ alto?: number; b?: number }> = ({ alto = 0, b = 0 }) => (<><TM geo={DOMO_L} c="#8a431d" r={[-0.42, 0, 0]} /><TM geo={NUCA_L} c="#8a431d" r={[-0.76, 0, 0]} />
+export const CabeloLia: React.FC<{ alto?: number | [number, number]; b?: number | [number, number] }> = ({ alto = 0, b = 0 }) => (<><TM geo={DOMO_L} c="#8a431d" r={[-0.42, 0, 0]} /><TM geo={NUCA_L} c="#8a431d" r={[-0.76, 0, 0]} />
   {[-0.3, -0.15, 0, 0.15, 0.3].map((x, i) => <TM key={i} geo={GEO.sphM} c="#8a431d" p={[x, 0.285 - x * x * 0.55, Math.sqrt(0.215 - x * x)]} r={[-0.45, 0, x * 1.1]} s={[0.18, 0.2, 0.1]} ol={0.9} pz={1.7} />)}
-  {[-1, 1].map((s) => <group key={s} position={[s * 0.47, 0.2, -0.06]} rotation={[0, 0, s * (0.35 + alto * 1.95 + b)]}><TM geo={GEO.tor} c="#ffd23f" p={[s * 0.07, -0.005, 0]} r={[0, 0, s * 0.55 + PI / 2]} s={[0.17, 0.17, 0.62]} /><TM geo={GEO.sph} c="#8a431d" p={[s * 0.19, -0.13, 0]} s={[0.24, 0.42, 0.24]} r={[0, 0, s * 0.32]} /><TM geo={GEO.mecha} c="#8a431d" p={[s * 0.25, -0.35, 0]} s={[0.15, 0.22, 0.15]} r={[PI, 0, -s * 0.25]} /></group>)}</>);
+  {[-1, 1].map((s) => <group key={s} position={[s * 0.47, 0.2, -0.06]} rotation={[0, 0, s * (0.35 + lado(alto, s) * 1.95 + lado(b, s))]}><TM geo={GEO.tor} c="#ffd23f" p={[s * 0.07, -0.005, 0]} r={[0, 0, s * 0.55 + PI / 2]} s={[0.17, 0.17, 0.62]} /><TM geo={GEO.sph} c="#8a431d" p={[s * 0.19, -0.13, 0]} s={[0.24, 0.42, 0.24]} r={[0, 0, s * 0.32]} /><TM geo={GEO.mecha} c="#8a431d" p={[s * 0.25, -0.35, 0]} s={[0.15, 0.22, 0.15]} r={[PI, 0, -s * 0.25]} /></group>)}</>);
 // ---------------- mãos e boca gigantes (2 cm = um dedo) ----------------
 /** dedo = [base, dobra, ponta] em metros do mundo; `n` = para onde olha a unha */
 export type DedoG = { p: [V3, V3, V3]; r?: number; n?: V3 };
