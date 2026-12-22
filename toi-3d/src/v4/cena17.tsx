@@ -4,14 +4,14 @@ import React from "react";
 import * as THREE from "three";
 import { Cam, Ctx, Plano, Saida } from "./palco";
 import { G } from "../paint";
-import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, nrm3, ns, rnd, sm, sub3, win } from "./num";
-import { Def, F, M, P, PoseP, World, anda, corre, naCabeca, seq, solve } from "./cena-util";
-import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
-import { HEROI, NORA, TEO } from "./elenco";
-import { Ceu, Cx } from "./mundo";
+import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, nrm3, rnd, sm, sub3, win } from "./num";
+import { Def, F, M, PoseP, World, anda, corre, naCabeca, seq, solve } from "./cena-util";
+import { GEO, Seg, TM, Traco, desenho, toonM } from "./malha";
+import { HEROI, TEO } from "./elenco";
+import { Ceu, NuvemFofa } from "./mundo";
 import { Despertador, Halo } from "./coisas";
 import { Estalo, Estrelas, Poeira, Tufo, tremor } from "./efeitos";
-import { Facho, Fio } from "./cabine";
+import { Fio } from "./cabine";
 import { Luz7, Rua7 } from "./lugar-rua";
 import { CaminhaoLeite, Cone, Pirulito } from "./coisas-l4";
 import { Conversivel } from "./coisas-l4b";
@@ -20,12 +20,12 @@ import { AVO, Avo } from "./coisas-l2";
 import { Lupa } from "./coisas-l5";
 import { comum } from "./gente-fila";
 import { MAO, MaoGigante, mixMao, qMao } from "./mao-gigante";
-import { EscadaL, GIL8, Pombo, calota, espalha, noMundo } from "./coisas-l1";
+import { EscadaL, Pombo, calota, espalha, noMundo } from "./coisas-l1";
 import { Rua } from "./cena08";
-import { EA, EB } from "./cena08b";
+import { Tiques, paredeT } from "./cena08b";
 import { FURO, FURO_R, PORTAO } from "./lugar-escola";
 import { BoneTampa } from "./cena18b";
-import { AT, Gil, P0, S, V, W, both, dia } from "./l1-util";
+import { AT, Gil, P0, V, W, both, dia } from "./l1-util";
 import { Confete, Enfeite, Povo, PovoLonge, grade } from "./praca-l1";
 
 const X = (g: G) => g as unknown as CanvasRenderingContext2D;
@@ -98,7 +98,7 @@ const p171b = (c: Ctx): Saida => {
   const sol: V3 = [50 + 0.5 * Math.sin(t * 13), 41, -150], yB = mix(17, 6.4, desce);
   return { cam, luz: dia([hx, hz + 0.5, -1], 9, { far: 90, dir: [0.35, 0.8, 0.75], cor: "#ffe2b8", ceu: "#ffe3cf", chao: "#d98a8a" }), foco: [hx, 2.6, hz], faixa: 60, boke: 0.5, ao: 0.25, nevoa: ["#ffd9bd", 45, 260], vin: 0.12 * desce, nos: (<><Ceu t={t} alto="#4fa9ec" baixo="#ffe6c4" nuvens={false} />
     <mesh geometry={dunaG()} material={dunaM()} receiveShadow castShadow /><CosturaR /><CoracaoDuna x={-2.7} z={4.1} s={2.7} a={0.3} /><Costura z={-29} x0={-70} x1={70} w={0.2} />
-    <mesh position={sol} scale={[17 + 0.5 * Math.sin(t * 21), 17 - 0.5 * Math.sin(t * 21), 1]}><circleGeometry args={[0.5, 48]} /><meshBasicMaterial color="#fff6cf" fog={false} /></mesh><Halo p={add3(sol, [0, 0, 2])} s={54} c="#ffd98a" op={0.7} cam={cam.p} />
+    <mesh position={sol} scale={[17 + 0.5 * Math.sin(t * 21), 17 - 0.5 * Math.sin(t * 21), 1]}><circleGeometry args={[0.5, 48]} /><meshBasicMaterial color="#fff6cf" fog={false} /></mesh><Halo p={add3(sol, [0, 0, -14])} s={54} c="#ffd98a" op={0.7} cam={cam.p} />
     <Avo at={av} t={t} t0={t - tt} cam={cam.p} q={768} seed={4} oculos={0} /><Lupa p={olhoA} r={[0.1, frente, 0]} s={44} t={t} f={P0(F.espanto, { shk: 0, o0: 1, o1: 1, la: 0, lb: 0, gy: -0.35, gx: 0.35 * Math.sin(tt * 4) })} d={AVO.face} lado={1} zoom={0.42} />
     {espalha(13, (i) => { const u = s - 0.035 - i * 0.036; if (u < 0) return null; const [x, z] = trilha(u), l = i % 2 ? 0.1 : -0.1; return <mesh key={i} position={[x - 0.35 * l, duna(x, z + l) + 0.02, z + l]} rotation={[-PI / 2 + 0.32, 0, 1.12]} scale={[0.15, 0.24, 1]}><circleGeometry args={[0.5, 20]} /><meshBasicMaterial color="#8f1531" /></mesh>; })}
     <Tufo p={[mix(3.4, 6.6, tt / 1.6), duna(4.5, 1.2) + 0.32 + 0.2 * Math.abs(Math.sin(tt * 5)), 1.2]} giro={tt * 5} s={0.34} /><V c={c} at={at} d={HEROI} cam={cam.p} q={1024} seed={6} />
@@ -117,6 +117,8 @@ const ilhos = (k: 1 | -1): V3 => { const y = 0.569, z = 0.085, c = Math.cos(-0.1
 const TX = (tt: number) => 3.5 - 2.5 * tt, ABA = (u: number) => win(u, 0.42, 0.74, 0.1), DES = (u: number) => win(u, 0.98, 1.3, 0.1);
 const teoCorre = (u: number): ReturnType<AT> => { const x = TX(u), d = DES(u), p = seq(u, [[0, [F.sorriso, { gx: 0 }]], [0.38, [F.espanto], 0.1], [0.75, [F.alegre], 0.1], [0.96, [F.espanto], 0.1], [1.3, [F.gargalha], 0.1]]); return { w: W(x, 5.2, -PI / 2, undefined, 0.1), p: { ...p, ...corre(x * 5.4, 0.62), ag: 0.12 + 0.5 * ABA(u), rol: 0.26 * d, hx: 0.12 * d, np: 0, ny: 0 } as typeof p }; };
 const PlacaDesvio = () => desenho("placa-rotatoria", 1, 1, 640, (g) => { const x = X(g); x.clearRect(-0.5, -0.5, 1, 1); x.fillStyle = "#ffffff"; x.beginPath(); x.arc(0, 0, 0.5, 0, 7); x.fill(); x.fillStyle = "#2f73e0"; x.beginPath(); x.arc(0, 0, 0.455, 0, 7); x.fill(); x.strokeStyle = "#ffffff"; x.fillStyle = "#ffffff"; x.lineWidth = 0.075; for (let i = 0; i < 3; i++) { x.save(); x.rotate((i * 2 * PI) / 3 - 0.5); x.beginPath(); x.arc(0, 0, 0.345, 0, 1.45); x.stroke(); x.rotate(1.45); x.beginPath(); x.moveTo(0.345 - 0.085, -0.01); x.lineTo(0.345 + 0.085, -0.01); x.lineTo(0.33, 0.14); x.closePath(); x.fill(); x.restore(); } });
+/** galho sem sombra: a dele passava escura por cima do boné por dois quadros */
+const Galho: React.FC<{ a: V3; b: V3; r: number }> = ({ a, b, r }) => { const d = new THREE.Vector3(...sub3(b, a)), L = d.length(); return <TM geo={GEO.cone} c="#8a5a34" p={mix3(a, b, 0.5)} q={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())} s={[2 * r, L, 2 * r]} sh={false} />; };
 const p172a = (c: Ctx): Saida => {
   const { t, tt } = c, topoEm = (u: number) => { const a = teoCorre(u), j = solve(TEO, a.p, a.w); return { j, topo: naCabeca(TEO, j, [0, 0.594, -0.084]) }; }, { j, topo } = topoEm(tt), atras = topoEm(tt - 0.05).topo, o = sm(0, 1.3, tt), lag: V3 = [0, 0.05 * (atras[1] - topo[1]), 0.05 * (atras[2] - topo[2])];
   const cam: Cam = { p: add3(topo, [mix(-0.095, -0.08, o), 0.0105 + lag[1], mix(0.034, 0.028, o) + lag[2]]), l: add3(topo, [0.01, 0.0125, -0.002]), fov: 36, near: 0.004, roll: -0.22 * DES(tt - 0.04) };
@@ -130,11 +132,11 @@ const p172a = (c: Ctx): Saida => {
   ]), fz: -0.34 * DES(u - 0.03) } as ReturnType<AT>["p"] });
   const ph = heroi(tt), jh = solve(HEROI, ph.p, ph.w), mao = (i: 0 | 1) => noMundo(jh, jh.wri[i]), solta = cl((tt - 1.28) / 0.1);
   const xr = TX(0.56), xp = TX(1.12), zp = 4.83, redea = (i: 0 | 1): V3 => { const b = naCabeca(TEO, j, ilhos(i ? 1 : -1)); return solta ? mix3(mao(i), add3(b, [-0.012, 0.004, 0]), solta) : mao(i); };
-  return { cam, luz: <Luz7 alvo={topo} r={0.4} hora="manha" dir={[-0.6, 0.75, 0.55]} />, foco: add3(topo, [0, 0.013, 0]), faixa: 0.09, boke: 1.5, ao: 0.008, nos: (<><Rua7 t={t} hora="manha" filas={2} />
+  return { cam, luz: <Luz7 alvo={topo} r={0.4} hora="manha" dir={[-0.6, 0.75, 0.55]} />, foco: add3(topo, [0, 0.013, 0]), faixa: 0.09, boke: 1.5, ao: 0.008, nos: (<><Rua7 t={t} hora="manha" filas={2} nuvens={false} /><NuvemFofa p={[234, 47, 9]} s={11} n={0.83} /><NuvemFofa p={[292, 40, 62]} s={13} n={0.83} /><NuvemFofa p={[290, 95, -50]} s={12} n={0.83} />
     <V c={c} at={teoCorre} d={TEO} cam={cam.p} q={256} seed={4} semMola ol={0.12} cabeca={<Conves />} />
     <Traco.Provider value={0.00018}>{([1, 0] as const).map((i) => <Fio key={i} a={naCabeca(TEO, j, ilhos(i ? 1 : -1))} b={redea(i)} tenso={0.8 + 0.12 * Math.max(win(tt, 0.3, 0.72, 0.07), i ? win(tt, 0.86, 1.26, 0.07) : 0)} r={0.0008} r1={0.0008} t={t} />)}</Traco.Provider>
     <V c={c} at={heroi} d={HEROI} cam={cam.p} q={1024} seed={2} semMola />
-    <Traco.Provider value={0.006}><Seg a={[xr + 0.3, 2.05, 3.7]} b={[xr, 1.76, 5.5]} r={0.05} r2={0.02} c="#8a5a34" /><Seg a={[xr + 0.12, 1.9, 4.7]} b={[xr - 0.12, 1.7, 5.1]} r={0.022} r2={0.012} c="#8a5a34" />{espalha(20, (i) => <TM key={i} geo={GEO.sph} c={["#58b947", "#6fcf57", "#3fa24c"][i % 3]} p={[xr + 0.24 * (rnd(i) - 0.5), 1.77 + 0.16 * (rnd(i * 3) - 0.5) + 0.012 * (20 - i), 5.56 - i * 0.07]} r={[rnd(i) * 3, i, 0.5]} s={[0.16, 0.035, 0.09]} />)}
+    <Traco.Provider value={0.006}><Galho a={[xr + 0.3, 2.05, 3.7]} b={[xr, 1.76, 5.6]} r={0.05} /><Galho a={[xr + 0.12, 1.9, 4.7]} b={[xr - 0.12, 1.7, 5.15]} r={0.022} />{espalha(20, (i) => <TM key={i} geo={GEO.sph} c={["#58b947", "#6fcf57", "#3fa24c"][i % 3]} p={[xr + 0.24 * (rnd(i) - 0.5), 1.77 + 0.16 * (rnd(i * 3) - 0.5) + 0.012 * (20 - i), 5.56 - i * 0.07]} r={[rnd(i) * 3, i, 0.5]} s={[0.16, 0.035, 0.09]} sh={false} />)}
       <Seg a={[xp, 0, zp - 0.38]} b={[xp, 2.15, zp - 0.38]} r={0.028} c="#d9dcea" /><TM geo={GEO.cyl} c="#c7cbe0" p={[xp, 1.74, zp]} r={[0, 0, PI / 2]} s={[0.6, 0.03, 0.6]} /><mesh position={[xp - 0.017, 1.74, zp]} rotation={[0, -PI / 2, 0]} material={toonM("#ffffff", "skin", PlacaDesvio())}><circleGeometry args={[0.285, 40]} /></mesh><Seg a={[xp, 1.74, zp - 0.28]} b={[xp, 1.74, zp - 0.38]} r={0.02} c="#d9dcea" /></Traco.Provider></>) }; };
 
 // ---------------- 17.2b: a escola em festa, «toc» ----------------
@@ -162,8 +164,18 @@ const p172b = (c: Ctx): Saida => {
 
 // ---------------- 17.3: o dedo-trampolim e o furinho ----------------
 const F0 = FURO as V3, noF = (x: number, y: number, z: number): V3 => [F0[0] + x, F0[1] + y, F0[2] + z];
+const ParedePerto = () => <mesh material={toonM("#ffffff", "soft", paredeT())} position={noF(0, 0, 0.0004)} receiveShadow><planeGeometry args={[0.56, 0.36]} /></mesh>;
+/** chapa de latão do furinho, para a câmera a 4 cm: escovada em roda, sol gravado, quatro parafusos, riscos de quem tentou antes */
+const latao = () => desenho("latao17", 0.072, 0.072, 28000, (g0) => { const g = g0 as unknown as CanvasRenderingContext2D, T2 = PI * 2, f = g.createConicGradient(-0.5, 0, 0), aro = (r: number, w: number) => { g.strokeStyle = "#96590f"; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, T2); g.stroke(); g.strokeStyle = "rgba(255,243,200,0.75)"; g.lineWidth = w * 0.5; g.beginPath(); g.arc(0, 0, r + w * 0.8, 0, T2); g.stroke(); };
+  ([[0, "#dc9a2c"], [0.12, "#ffd878"], [0.25, "#dc9a2c"], [0.4, "#c98521"], [0.55, "#e9b044"], [0.64, "#ffe190"], [0.76, "#dfa033"], [1, "#dc9a2c"]] as [number, string][]).forEach(([u, c]) => f.addColorStop(u, c)); g.fillStyle = f; g.fillRect(-0.036, -0.036, 0.072, 0.072); g.lineCap = "round";
+  for (let i = 0; i < 110; i++) { const r = 0.0085 + 0.027 * rnd(i), a = rnd(i * 3) * T2; g.strokeStyle = i % 2 ? "rgba(255,243,200,0.4)" : "rgba(140,80,10,0.24)"; g.lineWidth = 0.00008 + 0.00012 * rnd(i * 7); g.beginPath(); g.arc(0, 0, r, a, a + 0.15 + 0.6 * rnd(i * 5)); g.stroke(); }
+  aro(0.0114, 0.0004); aro(0.0224, 0.0002); aro(0.0322, 0.0005);
+  for (let i = 0; i < 24; i++) { g.save(); g.rotate((i / 24) * T2); g.fillStyle = "#a96716"; g.beginPath(); g.ellipse(0.0168, 0, i % 2 ? 0.0018 : 0.0036, i % 2 ? 0.0005 : 0.0008, 0, 0, T2); g.fill(); g.restore(); }
+  for (let i = 0; i < 4; i++) { g.save(); g.rotate((i / 4) * T2 + 0.5); g.translate(0.0272, 0); g.fillStyle = "#fbd884"; g.strokeStyle = "#7c4a10"; g.lineWidth = 0.0004; g.beginPath(); g.arc(0, 0, 0.0024, 0, T2); g.fill(); g.stroke(); g.rotate(i * 1.3); g.lineWidth = 0.0006; g.beginPath(); g.moveTo(-0.0015, 0); g.lineTo(0.0015, 0); g.stroke(); g.restore(); }
+  for (let i = 0; i < 16; i++) { const a = rnd(i * 13) * T2, r = 0.0088 + 0.002 * rnd(i * 17); g.strokeStyle = i % 3 ? "rgba(255,248,220,0.85)" : "rgba(110,60,8,0.6)"; g.lineWidth = 0.00016; g.beginPath(); g.moveTo(r * Math.cos(a), r * Math.sin(a)); g.lineTo((r + 0.0026) * Math.cos(a + 0.12), (r + 0.0026) * Math.sin(a + 0.12)); g.stroke(); } });
+const Latao = () => <mesh material={toonM("#ffffff", "soft", latao())} position={noF(0, 0, 0.0024)} receiveShadow><ringGeometry args={[FURO_R, 0.036, 64]} /></mesh>;
 const p173a = (c: Ctx): Saida => {
-  const { t, tt } = c, salta = 0.36, entra = 0.62, v = ease("io", tt / 0.82), cam: Cam = { p: mix3(noF(0.19, 0.05, 0.17), noF(0.1, 0.022, 0.085), v), l: mix3(noF(0.0, 0.004, 0.055), noF(0.002, 0.003, 0.012), v), fov: 38, near: 0.004 };
+  const { tt } = c, salta = 0.36, entra = 0.62, v = ease("io", tt / 0.82), cam: Cam = { p: mix3(noF(0.19, 0.05, 0.17), noF(0.1, 0.022, 0.085), v), l: mix3(noF(0.0, 0.004, 0.055), noF(0.002, 0.003, 0.012), v), fov: 38, near: 0.004 };
   const dobra = 0.012 * win(tt, salta - 0.1, salta, 0.05) - 0.006 * Math.exp(-Math.max(0, tt - salta) * 7) * Math.sin(Math.max(0, tt - salta) * 55) * (tt > salta ? 1 : 0), ponta = noF(0.012, -0.02 - dobra, 0.052);
   const q = qMao([-0.16, 0.05 - 2.2 * dobra, -1], [0.05, 1, 0.1]), topoD = 0.0205;
   const at: AT = (u) => { const r = cl(u / salta), h = cl((u - salta) / (entra - salta)), ini = noF(0.028, -0.02 + topoD, 0.135), fimR = noF(0.013, -0.02 - (u < salta ? 0.012 * win(u, salta - 0.1, salta, 0.05) : 0) + topoD, 0.056), alvo = noF(0, -0.0052, 0.028 - 0.03 * sm(0.75, 1, h)); const pos = u < salta ? mix3(ini, fimR, r) : add3(mix3(fimR, alvo, h), [0, 0.09 * h * (1 - h), 0]);
@@ -173,20 +185,25 @@ const p173a = (c: Ctx): Saida => {
       [salta + 0.09, [F.gargalha, { fx: PI / 2 + 0.3, ...both([0.04, 0.98, 0.06]), sq: 0.08, np: -0.4, ny: 0.2 }], 0.14],
       [entra - 0.04, [{ fx: PI / 2, np: 0 }], 0.06],
     ]) }; };
-  return { cam, luz: dia(noF(0, 0, 0.05), 0.16, { far: 4, dir: [0.6, 0.4, 1] }), foco: noF(0.004, 0, 0.03), faixa: 0.09, boke: 1.6, ao: 0.008, nos: (<><Rua c={c} h={6} m={34} /><V c={c} at={at} d={HEROI} cam={cam.p} q={1024} seed={2} semMola />
+  return { cam, luz: dia(noF(0, 0, 0.05), 0.16, { far: 4, dir: [0.55, 0.05, 1] }), foco: noF(0.004, 0, 0.03), faixa: 0.09, boke: 1.6, ao: 0.008, nos: (<><Rua c={c} h={6} m={34} /><ParedePerto /><Latao /><V c={c} at={at} d={HEROI} cam={cam.p} q={1024} seed={2} semMola />
     <MaoGigante pose={mixMao(MAO.aponta, MAO.aberta, 0.06)} s={0.123} q={q} ancora={{ dedo: 0, em: ponta }} manga={TEO.top} punho={TEO.topD} braco={[0.12, -0.35, 0.5]} />
     <Poeira p={noF(0.012, 0.002, 0.056)} t={tt - salta} s={0.006} n={8} dur={0.3} /></>) }; };
 
+// pernas compridas: só elas aparecem, e as dele (4 mm) sumiam num furo de 16 mm
+const PERNUDO: Def = { ...HEROI, leg: HEROI.leg * 2 }, KP = 0.0115;
 const p173b = (c: Ctx): Saida => {
   const { t, tt } = c, mergulha = 0.28, chega = 0.72, para = 1.06, dedo = 1.24, ploc = 1.46;
-  const v = kf(tt, [[mergulha, 0], [chega, 1, "io"]]), e = Math.pow(0.055, v), cam: Cam = { p: noF(0.05 + 0.242 * (e - 0.055), 0.012 + 0.5 * (e - 0.055), 0.036 + 1.828 * (e - 0.055)), l: noF(-0.0455 * (e - 0.055), -0.0005 + 0.44 * (e - 0.055), 0.0115), fov: 36, near: 0.004 };
-  const entra = kf(tt, [[dedo, 0], [dedo + 0.1, 0.0016, "out"], [ploc - 0.06, 0.0016], [ploc + 0.05, 0.03, "in"]]), chuta = 1 - sm(para - 0.08, para, tt), s = Math.sin(tt * 32);
-  const at: AT = (u) => ({ w: { pos: noF(0, -0.0052 + 0.0004 * s * chuta, 0.0045 - entra), ry: PI, k: MINI }, p: { ...seq(u, [[0, [{ fx: PI / 2, ...both([0.04, 0.98, 0.06]), f0: [0.12, 0.1, 0.1], f1: [0.12, 0.1, -0.1] }]], [para, [{ f0: [0.02, 0.06, 0.02], f1: [0.02, 0.06, 0.02], t0: -0.6, t1: -0.6, p0: 0.5, p1: 0.5, k0: -0.1, k1: -0.1 }], 0.12]]), ...(chuta > 0.02 ? { f0: [0.12, 0.12 + 0.1 * Math.cos(tt * 32), 0.42 * s * chuta], f1: [0.12, 0.12 - 0.1 * Math.cos(tt * 32), -0.42 * s * chuta], fz: 0.12 * Math.sin(tt * 21) * chuta } : {}) } as any });
-  const pt: V3 = noF(0.0006, -0.0015, kf(tt, [[dedo - 0.24, 0.07], [dedo, 0.0215, "io"], [dedo + 0.1, 0.0198], [ploc - 0.06, 0.0198], [ploc + 0.04, 0.0085, "in"], [ploc + 0.16, 0.0085], [1.9, 0.05, "io"]])), brilho = sm(ploc + 0.06, ploc + 0.3, tt), some = tt > ploc + 0.06;
-  return { cam, luz: dia(noF(0, 0.02, 0.02), mix(0.5, 0.05, v), { far: 5, dir: [0.85, 0.5, 0.75] }), foco: v < 0.5 ? noF(-0.1, 0.45, 0.2) : noF(0, 0, 0.008), faixa: mix(1.4, 0.05, v), boke: 1.4, ao: 0.01, tremor: tremor(tt, [[ploc, 0.006]]), nos: (<><Rua c={c} h={6} m={34} />
+  const v = kf(tt, [[mergulha, 0], [chega, 1, "io"]]), e = Math.pow(0.055, v), cam: Cam = { p: noF(0.04 + 0.2526 * (e - 0.055), 0.01 + 0.5021 * (e - 0.055), 0.0315 + 1.8328 * (e - 0.055)), l: noF(-0.0455 * (e - 0.055), -0.0012 + 0.44 * (e - 0.055), 0.0098), fov: 36 - 3 * v, near: 0.004 };
+  // quadril a 7,5 mm da parede; o dedo encosta nas solas, as pernas dobram, «ploc»
+  const entra = kf(tt, [[dedo + 0.04, 0], [ploc - 0.06, 0.0018, "out"], [ploc + 0.05, 0.03, "in"]]), qz = 0.0075 - entra, dz = kf(tt, [[dedo - 0.24, 0.07], [dedo, 0.0214, "io"], [ploc - 0.06, 0.0166, "io"], [ploc + 0.04, 0.0045, "in"], [ploc + 0.18, 0.0045], [1.9, 0.05, "io"]]);
+  const chuta = 1 - sm(para - 0.1, para - 0.02, tt), mole = sm(para - 0.06, para + 0.05, tt) * (1 - sm(dedo - 0.06, dedo + 0.01, tt)), s = Math.sin(tt * 26);
+  const pe = (i: number): V3 => { const f = tt * 26 + i * PI, a = 0.62 * chuta * Math.sin(f) - (1.12 + 0.07 * Math.sin(tt * 19 + i)) * mole, L = 0.0101 * (1 - 0.2 * chuta * (0.5 + 0.5 * Math.cos(f))); return noF((i ? -1 : 1) * 0.0029, -0.0004 + L * Math.sin(a), Math.min(qz + L * Math.cos(a), dz - 0.0019)); };
+  const at: AT = () => ({ w: { pos: noF(0, -0.0119, qz), ry: PI, k: KP, wf0: [pe(0), 1], wf1: [pe(1), 1] }, p: P0({ fx: PI / 2, ...both([0.04, 0.98, 0.06]), p0: 0.5 * chuta, p1: 0.5 * chuta }) });
+  const pt: V3 = noF(0.0004, -0.0006, dz), brilho = sm(ploc + 0.06, ploc + 0.3, tt), some = tt > ploc + 0.06;
+  return { cam, luz: dia(noF(0, 0.02, 0.02), mix(0.5, 0.05, v), { far: 5, dir: [0.85, 0.06, 0.75] }), foco: v < 0.5 ? noF(-0.1, 0.45, 0.2) : noF(0, 0, 0.01), faixa: mix(1.4, 0.05, v), boke: 1.4, ao: 0.01, tremor: tremor(tt, [[ploc, 0.006]]), nos: (<><Rua c={c} h={6} m={34} /><ParedePerto /><Latao />
     <Pombo p={[-0.14, 6.27, 0.8]} ry={0.25} rx={0.42} s={0.8} t={t} cab={[0.2, 0.85, tt < 0.2 ? 0.1 : -0.35]} palp={0.15} penacho={0.2} seed={3} />
-    <Traco.Provider value={0.00016}><TM geo={GEO.torF} c="#ffd76a" p={noF(0, 0, 0.0028)} s={[0.0188, 0.0188, 0.024]} />{some ? null : <TM geo={GEO.sph} c={HEROI.top} p={noF(0, -0.0002, 0.0032)} s={[0.0112 + 0.0006 * s * chuta, 0.0104, 0.0052]} />}</Traco.Provider>
-    {some ? <mesh position={noF(0, 0, 0.0034)} scale={FURO_R * 1.02}><circleGeometry args={[1, 40]} /><meshBasicMaterial color={new THREE.Color("#140f26").lerp(new THREE.Color("#ffd35a"), brilho)} /></mesh> : <V c={c} at={at} d={HEROI} cam={cam.p} q={256} seed={2} semMola />}
+    <Traco.Provider value={0.00016}><TM geo={GEO.torF} c="#ffd76a" p={noF(0, 0, 0.0028)} s={[0.0188, 0.0188, 0.024]} />{some ? null : <><TM geo={GEO.sph} c={HEROI.top} p={noF(0, -0.0002, 0.0026 - 0.4 * Math.min(entra, 0.003))} s={[0.0172 + 0.0005 * s * chuta, 0.0166 - 0.0004 * s * chuta, 0.0082]} /><TM geo={GEO.torF} c={HEROI.topD} p={noF(0, -0.0002, 0.0058 - Math.min(entra, 0.004))} s={[0.0112, 0.0104, 0.016]} /><TM geo={GEO.sph} c={HEROI.legs} p={noF(0, -0.0002, qz - 0.0004)} s={[0.0102, 0.0092, 0.0082]} /></>}</Traco.Provider>
+    {some ? <mesh position={noF(0, 0, 0.0034)} scale={FURO_R * 1.02}><circleGeometry args={[1, 40]} /><meshBasicMaterial color={new THREE.Color("#140f26").lerp(new THREE.Color("#ffd35a"), brilho)} /></mesh> : <V c={c} at={at} d={PERNUDO} cam={cam.p} q={256} seed={2} vida={0} semMola />}
     {brilho > 0.02 ? <Halo p={noF(0, 0, 0.006)} s={0.05} c="#ffcf5a" op={0.8 * brilho} cam={cam.p} /> : null}
     {tt > dedo - 0.26 ? <MaoGigante pose={MAO.aponta} s={0.123} q={qMao([-0.1, 0.12, -1], [0.1, 1, 0.12])} ancora={{ dedo: 0, em: pt }} manga={TEO.top} punho={TEO.topD} braco={[0.12, -0.35, 0.5]} /> : null}
     <Poeira p={noF(0, 0, 0.007)} t={tt - ploc} s={0.005} n={10} dur={0.32} dir={[0, 0, 0.012]} /></>) }; };
@@ -196,14 +213,13 @@ const LIVRE = (x: number, z: number) => Math.hypot(x + 0.35, z - 2.3) > 1.1 && M
 const PERTO = grade(-8, 1, 3.4, 11, 1.35, LIVRE), LONGE = grade(-14, 4, 12, 30, 1.2, LIVRE, 200);
 const p176a = (c: Ctx): Saida => {
   const { t, tt } = c, cam: Cam = { p: [1.7 - 0.05 * tt, 7.0, 1.35 + 0.04 * tt], l: [-0.9, 5.0, 2.0], fov: 48 }, bate = 0.5 + 0.5 * Math.sin(t * PI * 2 * 1.05);
-  const at: AT = (u) => ({ w: { ...W(-0.36, 0.92, PI / 2 - 0.12, undefined, 4.29), w0: [[-0.34, 5.02, 1.12], 1], w1: [[0.06, 6.12, 0.62], 1] }, p: { ...seq(u, [
-    [0, [F.fofo, { o0: 0.02, o1: 0.02, fe: -1, np: 0.02, nr: 0.3, ny: 0.05, mc: 0.2, m0: M.frente, m1: M.alto, h0: "punho", h1: "aberta", rol: 0.05 }]],
+  const at: AT = (u) => ({ w: { ...W(-0.36, 1.33, PI / 2 - 0.12, undefined, 4.5), wf0: [[-0.28, 4.57, 1.31], 1], wf1: [[-0.46, 4.57, 1.28], 1], w1: [[0.1, 6.1, 0.92], 1] }, p: { ...seq(u, [
+    [0, [F.fofo, { o0: 0.02, o1: 0.02, fe: -1, np: 0.02, nr: 0.3, ny: 0.05, mc: 0.2, m0: M.quadril, m1: M.alto, h0: "punho", h1: "aberta", rol: 0.05 }]],
     [0.5, [{ b0: 0.5, b1: 0.5, mc: 0.7, blush: 0.4 }], 0.16],
     [0.95, [{ o0: 0.8, o1: 0.14, gx: 0.5, gy: 0.3, mc: 1, b0: 0.7 }], 0.14],
   ]), y: 0.012 * bate } });
-  return { cam, luz: dia([-0.5, 5.4, 1.2], 2.6, { far: 60, dir: [0.7, 0.9, 0.62] }), foco: [-0.3, 5.9, 0.9], faixa: 5, boke: 0.9, ao: 0.2, nos: (<><Rua c={c} h={7} m={9} /><EscadaL a={EA} b={EB} /><Enfeite t={t} cam={cam.p} portao={false} faixa={false} baloes={false} />
+  return { cam, luz: dia([-0.5, 5.4, 1.2], 2.6, { far: 60, dir: [0.7, 0.9, 0.62] }), foco: [-0.3, 5.9, 0.9], faixa: 5, boke: 0.9, ao: 0.2, nos: (<><Rua c={c} h={7} m={9} /><EscadaL a={[-0.35, 0, 2.6]} b={[-0.35, 5.92, 0.9]} /><Seg a={[-0.63, 4.5, 1.3]} b={[-0.07, 4.5, 1.3]} r={0.03} c="#e0a05a" /><Tiques p={[-0.05, 6.32, 1.06]} r={0.16 + 0.05 * bate} u={(t * 1.05) % 1} n={5} c="#ffffff" ry={PI / 2} /><Enfeite t={t} cam={cam.p} portao={false} faixa={false} baloes={false} />
     <Povo t={t} cam={cam.p} g={PERTO} modo="galope" olha={[-3, 22]} q={160} /><PovoLonge t={t} g={LONGE} olha={[-3, 40]} /><Confete c={[-3.5, 3.4, 7]} s={[10, 6, 9]} t={t} n={70} k={0.11} />
     <Gil c={c} at={at} cam={cam.p} q={1024} seed={5} cab={{ tufos: [0.55 + 0.12 * bate, 0.35], sobe: 0.2 * sm(0.5, 0.7, tt) }} /></>) }; };
 
 export const CENA17A: Plano[] = [{ id: "17.1a", t0: 580.62, f: p171a }, { id: "17.1b", t0: 582.2, f: p171b }, { id: "17.2a", t0: 583.79, f: p172a }, { id: "17.2b", t0: 585.37, f: p172b }, { id: "17.3a", t0: 586.68, f: p173a }, { id: "17.3b", t0: 587.5, f: p173b }, { id: "17.6a", t0: 595.82, f: p176a }];
-void P; void NORA; void ns; void INK; void Cx; void Facho; void GIL8;

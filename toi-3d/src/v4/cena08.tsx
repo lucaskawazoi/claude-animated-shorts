@@ -14,7 +14,7 @@ import { Face, drawFace } from "./rosto";
 import { Arbusto, Cx, Mochila, chaoM } from "./mundo";
 import { MAO, MangaSolta, MaoGigante, mixMao, pulsoEm, qMao } from "./mao-gigante";
 import { GIL8, OlhoGigante, Pombo, RelogioGil, espalha, naMao, noMundo, noPeito, tique, useTela } from "./coisas-l1";
-import { Fachada, PEDRA, PEDRA_Y, PORTAO, Praca, REL, pontaMin } from "./lugar-escola";
+import { Fachada, PEDRA, PEDRA_Y, Praca, REL, pontaMin } from "./lugar-escola";
 import { MostradorDentro, Roda } from "./lugar-relogio";
 import { AT, Gil, P0, S, V, W, both, dia } from "./l1-util";
 

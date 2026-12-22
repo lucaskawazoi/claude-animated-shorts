@@ -133,12 +133,13 @@ const p88b = (c: Ctx): Saida => { const { tt } = c, tacs = [0.25, 0.6, 0.98, 1.1
 // ---------------- 8.9 ----------------
 let paredeFM: THREE.MeshBasicMaterial | undefined;
 /** a parede do furinho de perto: pinceladas, dois parafusos de latão, riscos de tentativas e uma reguinha a lápis */
-const paredeF = () => (paredeFM ??= new THREE.MeshBasicMaterial({ map: desenho("parede-furinho", 0.56, 0.36, 3600, (g) => { g.fillStyle = "#ffd98a"; g.fillRect(-0.28, -0.18, 0.56, 0.36); g.lineCap = "round";
+export const paredeT = () => desenho("parede-furinho", 0.56, 0.36, 3600, (g) => { g.fillStyle = "#ffd98a"; g.fillRect(-0.28, -0.18, 0.56, 0.36); g.lineCap = "round";
   for (let i = 0; i < 60; i++) { const x = -0.3 + ((i * 0.137) % 0.6), y = -0.18 + ((i * 0.0613) % 0.36); g.strokeStyle = i % 3 ? "rgba(255,240,190,0.55)" : "rgba(236,178,84,0.4)"; g.lineWidth = 0.004 + 0.003 * (i % 4); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 0.05, y - 0.006 + 0.004 * (i % 3), x + 0.09 + 0.02 * (i % 4), y + 0.002); g.stroke(); }
   for (const [x, a] of [[-0.098, 0.5], [0.098, -0.9]]) { g.save(); g.translate(x, 0); g.fillStyle = "rgba(160,96,30,0.45)"; g.beginPath(); g.arc(0.002, 0.003, 0.0135, 0, 7); g.fill(); g.fillStyle = "#f0b93a"; g.strokeStyle = INK; g.lineWidth = 0.0016; g.beginPath(); g.arc(0, 0, 0.012, 0, 7); g.fill(); g.stroke(); g.rotate(a); g.lineWidth = 0.003; g.beginPath(); g.moveTo(-0.008, 0); g.lineTo(0.008, 0); g.stroke(); g.restore(); }
   g.strokeStyle = "rgba(120,72,30,0.7)"; g.lineWidth = 0.0013; for (const [x, y, u, v] of [[-0.05, -0.034, -0.026, -0.021], [-0.056, -0.02, -0.036, -0.013], [0.03, -0.047, 0.018, -0.031], [0.046, 0.032, 0.03, 0.02]]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + u) / 2 + 0.003, (y + v) / 2 - 0.003, u, v); g.stroke(); }
   g.strokeStyle = "rgba(70,66,110,0.85)"; g.lineWidth = 0.0014; g.beginPath(); g.moveTo(-0.03, 0.056); g.lineTo(0.05, 0.056); g.stroke(); for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(-0.03 + i * 0.01, 0.056); g.lineTo(-0.03 + i * 0.01, 0.056 - (i % 2 ? 0.006 : 0.011)); g.stroke(); }
-}), toneMapped: false }));
+});
+const paredeF = () => (paredeFM ??= new THREE.MeshBasicMaterial({ map: paredeT(), toneMapped: false }));
 /** o furinho: o mindinho não cabe; o lápis entra até a ponta */
 const p89a = (c: Ctx): Saida => { const { tt } = c, bate = 0.1, sai = 0.24, entra = 0.4, amassa = win(tt, bate, sai, 0.03), cam: Cam = { p: [0.06, 5.9, 0.87], l: [0.006, 5.862, FURO[2]], fov: 30, near: 0.01 };
   const zD = kf(tt, [[0, 0.16], [bate, 0.012, "in"], [sai, 0.012], [sai + 0.12, 0.2, "in"]]), zL = kf(tt, [[sai + 0.02, 0.18], [entra, -0.012, "in"]]);

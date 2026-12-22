@@ -4,17 +4,17 @@ import * as THREE from "three";
 import { Cam, Ctx, Plano, Saida } from "./palco";
 import { G } from "../paint";
 import { PI, V3, add3, cl, ease, kf, mix, mix3, nrm3, rnd, sm, sub3, win } from "./num";
-import { F, M, P, Pose, PoseP, World, anda, corre, seq } from "./cena-util";
+import { F, M, Pose, PoseP, World, anda, corre, seq } from "./cena-util";
 import { GEO, INK, TM, Traco, desenho, toonM } from "./malha";
 import { HEROI, TEO, TURMA } from "./elenco";
 import { Bone } from "./ator";
-import { Clarao, Estalo, Estrelas, Poeira, tremor } from "./efeitos";
+import { Clarao, Estalo, Estrelas, tremor } from "./efeitos";
 import { Passarinho } from "./coisas";
 import { PILOTO, Piloto } from "./piloto";
 import { MAO, MaoGigante, PoseMao, mixMao, pontaMao, pulsoEm, qMao } from "./mao-gigante";
 import { calota, useTela } from "./coisas-l1";
 import { AT, P0, S, V, W, both, dia } from "./l1-util";
-import { BY, Banco18, BolhaL, CAMA, Cama18, H, Jardim18, KH, Patio18, SOL15, SOLF, Sombrao } from "./lugar-banco";
+import { BY, Banco18, BolhaL, CAMA, Cama18, H, Jardim18, KH, Patio18, SOLF, Sombrao } from "./lugar-banco";
 import { BoneSolto, CABIDE, DT, Dorm, MIN, SOLT, TD, TW, bolhaP, bolhaT18, cam182, camP, deit, mini } from "./cena18";
 
 const X = (g: G) => g as unknown as CanvasRenderingContext2D;
@@ -127,4 +127,3 @@ export const CENA18B: Plano[] = [
   { id: "18.7a", t0: 633.87, f: p187a }, { id: "18.7b", t0: 634.87, f: p187b },
   { id: "18.8a", t0: 635.48, f: p188a }, { id: "18.8b", t0: 636.35, f: p188b }, { id: "18.8c", t0: 637.33, f: p188c },
 ];
-void P; void Poeira; void SOL15;

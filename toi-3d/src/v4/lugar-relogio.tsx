@@ -3,8 +3,8 @@ import React from "react";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { G } from "../paint";
-import { PI, V3, cl, ease, mix, rnd } from "./num";
-import { GEO, INK, Seg, TM, Traco, desenho, inkM, toonM } from "./malha";
+import { PI, V3, rnd } from "./num";
+import { GEO, Seg, TM, Traco, desenho, inkM, toonM } from "./malha";
 import { Cx } from "./mundo";
 import { Facho } from "./cabine";
 import { Ciscos } from "./efeitos";
@@ -78,7 +78,7 @@ export const Interior17: React.FC<{ t: number; giro: number; h?: number; m?: num
   {PECAS.map(([id, x, y, z, R, n, sg, c, e]) => tem(id) ? <Roda key={id} p={[x, y, z]} s={R} n={n} e={0.14} giro={(sg * giro) / R + x} c={c} cE={e} ol={0.5} /> : null)}
   {tem("P") ? <group position={[5.2, 31, -10.6]} rotation={[0, 0, pe]}><Seg a={[0, 0, 0]} b={[0, -21, 0]} r={0.16} c="#8a5636" /><TM geo={GEO.cyl} c="#ffd76a" p={[0, -22.4, 0]} r={[PI / 2, 0, 0]} s={[4.2, 0.5, 4.2]} ol={4} /><TM geo={GEO.cyl} c="#e9a93a" p={[0, -22.4, 0.1]} r={[PI / 2, 0, 0]} s={[2.6, 0.5, 2.6]} ol={3} /></group> : null}
   {tem("K") ? ([[-7.6, 30, 11.5], [8.4, 30, 15]] as const).map(([x, y0, y1], i) => <group key={i} position={[x, 0, -9.2]}><Seg a={[0, y0, 0]} b={[0, y1 + 1.2 * Math.sin(giro * 0.12 + i), 0]} r={0.09} c="#b98a5a" /><TM geo={GEO.capo} c="#c98a5a" p={[0, y1 - 1.3 + 1.2 * Math.sin(giro * 0.12 + i), 0]} s={[1.5, 1.5, 1.5]} ol={4} /></group>) : null}
-  <Cx s={[46, 0.9, 9]} p={[0, -0.47, -5.5]} c="#8a5636" rd={0.08} ol={2} /><mesh material={toonM("#ffffff", "soft", tabuaT())} position={[0, -0.015, -5.5]} rotation={[-PI / 2, 0, 0]} receiveShadow><planeGeometry args={[45.8, 8.8]} /></mesh>
+  <Cx s={[46, 0.9, 9]} p={[0, -0.47, -5.5]} c="#8a5636" rd={0.08} ol={2} /><mesh material={toonM("#ffffff", "soft", tabuaT())} position={[0, -0.015, -5.5]} rotation={[-PI / 2, 0, 0]} receiveShadow><planeGeometry args={[45.8, 8.8, 9, 2]} /></mesh>
   <mesh material={solChaoM()} position={[1.6, 0.0, -4.9]} rotation={[-PI / 2, 0, 0.12]} scale={[7.4, 3.5, 1]} renderOrder={1}><planeGeometry args={[2.1, 2.1]} /></mesh>
   <Facho a={[-3, 23, -11.4]} b={[-6.5, -0.5, -1.5]} r={3} op={0.12} c="#ffe08a" semPe /><Facho a={[4, 21, -11.4]} b={[4.5, -0.5, -1.5]} r={3.4} op={0.12} c="#ffe08a" semPe />
   <Ciscos p={[0, 8, -5]} s={[26, 16, 9]} t={t} n={90} k={0.13} c="#ffe49a" op={0.85} />{children}</group>); };
@@ -102,4 +102,3 @@ const clarM = () => (_cl ??= new THREE.MeshBasicMaterial({ map: desenho("clarida
 export const RodaGigante: React.FC<{ t: number; ang: number; bal?: (i: number) => number; quem?: (i: number) => React.ReactNode; n?: number }> = ({ t, ang, bal, quem, n = 8 }) => (<group><Roda p={RG} s={RG_R} n={RG_N} e={0.13} giro={ang} c="#ffc93f" cE="#c9682a" furos={6} ol={0.42} />
   {Array.from({ length: RG_N }, (_, i) => { const a = ang + ((i + 0.5) / RG_N) * PI * 2, on = (Math.floor(t * 7) + i) % 2 === 0; return <group key={i} position={[RG[0] + 5.45 * Math.cos(a), RG[1] + 5.45 * Math.sin(a), RG[2] + 0.62]}><TM geo={GEO.cyl} c="#a8642c" r={[PI / 2, 0, 0]} s={[0.36, 0.16, 0.36]} ol={2} /><TM geo={GEO.sph} c="#fff3b8" mat={toonM(on ? "#fff3b8" : "#e8923c", "soft", undefined, on ? { em: "#ffcf5a", ei: 0.55 } : undefined)} p={[0, 0, 0.16]} s={on ? 0.36 : 0.32} ol={2} /><TM geo={GEO.sphL} c="#ffffff" p={[-0.06, 0.07, 0.31]} s={[0.08, 0.06, 0.03]} noOl />{on ? <mesh position={[0, 0, 0.1]} renderOrder={5} material={clarM()}><planeGeometry args={[1.3, 1.3]} /></mesh> : null}</group>; })}
   {Array.from({ length: n }, (_, i) => { const a = ang + (i / n) * PI * 2; return <Gondola key={i} p={pino(a)} bal={bal ? bal(i) : 0.05 * Math.sin(t * 3 + i * 2)} c={LONA[i]}>{quem?.(i)}</Gondola>; })}</group>);
-void cl; void ease; void mix; void INK;

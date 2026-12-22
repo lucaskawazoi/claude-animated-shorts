@@ -6,7 +6,7 @@ import { G, ell } from "../paint";
 import { Def, J } from "./atuar";
 import { GIL, HEROI } from "./elenco";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
-import { PI, V3, cl, mix, rnd, sm } from "./num";
+import { PI, V3, cl, mix, sm } from "./num";
 import { Face, FaceDef, drawFace } from "./rosto";
 
 /** canvas próprio, redesenhado a cada quadro como função do tempo (olho, lousa, espelho). Devolve a textura */
@@ -134,4 +134,3 @@ export const Bandeirinhas: React.FC<{ a: V3; b: V3; n?: number; s?: number; t: n
 export const Pena: React.FC<{ p: V3; r?: V3; s?: number; c?: string }> = ({ p, r, s = 0.2, c = "#a9b4d0" }) => (<Traco.Provider value={0.03 * s}><group position={p} rotation={r} scale={s}><TM geo={GEO.mecha} c={c} s={[0.42, 1, 0.07]} /><TM geo={GEO.cyl} c="#f3f4fb" p={[0, -0.12, 0.03]} s={[0.035, 1.05, 0.035]} noOl /></group></Traco.Provider>);
 export const espalha = (n: number, f: (i: number) => React.ReactNode) => Array.from({ length: n }, (_, i) => f(i));
 export const tique = (u: number, ts: number[], passo: number, d = 0.07) => ts.reduce((a, x) => a + passo * (sm(x, x + d, u) + 0.35 * Math.max(0, 1 - Math.abs(u - x - d) / 0.05)), 0);
-export const _semUso = rnd;

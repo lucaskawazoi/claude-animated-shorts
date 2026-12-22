@@ -3,8 +3,8 @@
 import React from "react";
 import * as THREE from "three";
 import { G } from "../paint";
-import { PI, V3, add3, cl, ease, kf, mix, nrm3, rnd, sm } from "./num";
-import { GEO, INK, TM, Traco, desenho, inkM, toonM } from "./malha";
+import { PI, V3, add3, cl, ease, mix, nrm3, rnd, sm } from "./num";
+import { GEO, INK, TM, Traco, desenho, toonM } from "./malha";
 import { Arbusto, Arvore, Banco, Casa, Ceu, Morro, Patio, Relogio, chaoM } from "./mundo";
 import { Tampinha } from "./coisas";
 import { Joaninha } from "./cabine";
@@ -110,4 +110,3 @@ export const PatoSonho: React.FC<{ p: V3; ry?: number; s?: number; asa?: number;
   {[-1, 1].map((k) => <React.Fragment key={k}>{olho < 0.15 ? <TM geo={GEO.sph} c={INK} p={[k * 0.15, 0.99, 0.42]} r={[0, k * 0.5, 0]} s={[0.12, 0.025, 0.03]} noOl /> : <><TM geo={GEO.sph} c="#ffffff" p={[k * 0.15, 1.0, 0.39]} s={[0.15, 0.17 * olho, 0.12]} ol={0.8} /><TM geo={GEO.sph} c={INK} p={[k * 0.15, 1.0, 0.445]} s={[0.07, 0.09, 0.05]} noOl /></>}<TM geo={GEO.sph} c="#ff9d6b" p={[k * 0.24, 0.89, 0.36]} s={[0.1, 0.06, 0.06]} noOl />
     <group position={[k * 0.31, 0.5, 0.02]} rotation={[-e * 0.35, 0, k * (0.15 + e * 2.75)]}><TM geo={GEO.sph} c="#ffc21f" p={[0, -0.13 - 0.06 * e, -0.03]} s={[0.12, 0.38 + 0.12 * e, 0.34 - 0.1 * e]} /></group>
     <group position={[k * 0.15, 0.04, 0.06 + k * 0.16 * w]}><TM geo={GEO.sph} c="#ff8a1f" p={[0, 0.02 + 0.07 * Math.max(0, k * w), 0.05]} s={[0.2, 0.06, 0.28]} /></group></React.Fragment>)}</group></group></Traco.Provider>); };
-void kf;

@@ -7,7 +7,7 @@ import { G } from "../paint";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm, sub3, win } from "./num";
 import { B, F, M, Pose, PoseP, World, naCabeca, seq, solve } from "./cena-util";
 import { Def } from "./atuar";
-import { GEO, Seg, TM, Traco, desenho, toonM } from "./malha";
+import { GEO, Seg, TM, desenho, toonM } from "./malha";
 import { HEROI, TEO } from "./elenco";
 import { Arvore, Ceu, Cx, Nuvem } from "./mundo";
 import { Halo, Sino } from "./coisas";
@@ -120,7 +120,7 @@ const p1711b = (c: Ctx): Saida => {
     {q.chapa ? <group position={[0, 0, q.pos[2]]} scale={[1.12, 1.08, q.chapa]}><group position={[0, 0, -q.pos[2]]}>{ele}</group></group> : ele}
     {q.trofeu ? <><Cx s={[0.86, 0.12, 0.7]} p={[q.pos[0], 0.06, q.pos[2]]} c="#8a4a2a" rd={0.05} /><Cx s={[0.62, 0.1, 0.5]} p={[q.pos[0], 0.16, q.pos[2]]} c="#a65c30" rd={0.04} /></> : null}
     {q.tonto ? <Estrelas p={[q.pos[0], 1.3, q.pos[2]]} t={t} s={0.26} cam={cam1711.p} n={4} r={0.5} gira /> : null}
-    <Estalo p={[1.95, 2.9, -3.3]} t={x} s={1.5} cam={cam1711.p} dur={0.13} tras /><Onda p={[0, 2.6, -6.6]} t={x} r={5.2} c="#fff2c0" /></>, a, 0.17 * Math.exp(-x * 5) * Math.sin(x * 34 + 1.2), { tremor: tremor(x, [[0, ult || i === 0 ? 0.03 : 0.016]]), ...(im ? { nevoa: undefined } : {}) });
+    <Estalo p={[1.95, 2.9, -3.3]} t={x} s={1.5} cam={cam1711.p} dur={0.13} tras />{im ? null : <Onda p={[0, 2.6, -6.6]} t={x} r={5.2} c="#fff2c0" />}</>, a, 0.17 * Math.exp(-x * 5) * Math.sin(x * 34 + 1.2), { tremor: tremor(x, [[0, ult || i === 0 ? 0.03 : 0.016]]), ...(im ? { nevoa: undefined } : {}) });
 };
 
 // ---------------- 17.12: a praça inteira, e ninguém vê ----------------
@@ -222,4 +222,3 @@ const p1715b = (c: Ctx): Saida => {
 };
 
 export const CENA17C: Plano[] = [{ id: "17.9", t0: 601.29, f: p179 }, { id: "17.10", t0: 603.45, f: p1710 }, { id: "17.11a", t0: 604.42, f: p1711a }, { id: "17.11b", t0: 604.85, f: p1711b }, { id: "17.12a", t0: 608.19, f: p1712a }, { id: "17.12b", t0: 609.58, f: p1712b }, { id: "17.13", t0: 610.71, f: p1713 }, { id: "17.14", t0: 612.59, f: p1714 }, { id: "17.15a", t0: 614.36, f: p1715a }, { id: "17.15b", t0: 615.41, f: p1715b }];
-void Traco;

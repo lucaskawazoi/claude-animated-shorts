@@ -4,14 +4,14 @@ import * as THREE from "three";
 import { Cam, Ctx, Plano, Saida } from "./palco";
 import { G } from "../paint";
 import { PI, V3, add3, cl, ease, kf, mix, mix3, rnd, sm, sub3, win } from "./num";
-import { F, M, P, Pose, PoseP, World, anda, corre, seq } from "./cena-util";
+import { F, M, P, Pose, World, corre, seq } from "./cena-util";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
-import { GIL, HEROI } from "./elenco";
-import { Clarao, Estalo, Estrelas, Impacto, Poeira, Riscos, tremor } from "./efeitos";
+import { HEROI } from "./elenco";
+import { Clarao, Estalo, Estrelas, Impacto, Poeira, tremor } from "./efeitos";
 import { Cx } from "./mundo";
 import { GIL8, OlhoGigante } from "./coisas-l1";
-import { DenteSolto, FURINHO, Interior17, Parafuso, RG, Roda, RodaGigante, pino } from "./lugar-relogio";
-import { AT, P0, S, V, both, dia } from "./l1-util";
+import { DenteSolto, FURINHO, Interior17, Parafuso, Roda, RodaGigante, pino } from "./lugar-relogio";
+import { AT, S, V, dia } from "./l1-util";
 const X = (g: G) => g as unknown as CanvasRenderingContext2D;
 
 /** luz de dentro do relógio: ouro de meio-dia vindo do mostrador, rosto sempre claro */
@@ -88,6 +88,11 @@ export const OrelhaGigante: React.FC<{ p: V3; r?: V3; s?: number; t: number; pel
   <TM geo={tuboG("helice", 0.14, [[-0.36, 0.02, 0.16], [-0.44, 0.42, 0.2], [-0.24, 0.8, 0.2], [0.16, 0.92, 0.18], [0.52, 0.66, 0.18], [0.62, 0.16, 0.16], [0.46, -0.36, 0.16], [0.24, -0.74, 0.16], [0, -0.92, 0.14], [-0.24, -0.78, 0.14]])} c={pele} mk="skin" ol={2.4} />
   <TM geo={tuboG("anti", 0.1, [[0.06, 0.58, 0.17], [0.28, 0.34, 0.2], [0.32, -0.06, 0.2], [0.16, -0.42, 0.2], [-0.12, -0.56, 0.18]])} c={pele} mk="skin" noOl /><TM geo={GEO.sphL} c={pele} mk="skin" p={[-0.4, -0.16, 0.22]} s={[0.26, 0.4, 0.26]} ol={2} />
   <group position={[-0.04, -0.1, 0.24]} rotation={[0.12 * Math.sin(t * 9), 0.1 * Math.sin(t * 7), 0]} scale={Math.max(0.001, pelo)}><TM geo={tuboG("pelo", 0.022, [[0, 0, 0], [0.06, 0.02, 0.14], [0.16, 0.12, 0.26], [0.12, 0.26, 0.34], [0, 0.24, 0.4], [0.02, 0.1, 0.46], [0.16, 0.08, 0.54], [0.22, 0.22, 0.62]])} c={INK} noOl /></group></group>);
+/** flanela de bolinhas: ondula sozinha, borda a traço */
+const flanelaT = () => desenho("flanela17", 0.44, 0.36, 2200, (g0) => { const g = g0 as unknown as CanvasRenderingContext2D; g.fillStyle = "#ff8c9d"; g.fillRect(-0.22, -0.18, 0.44, 0.36); g.fillStyle = "#ffffff"; for (let i = 0; i < 30; i++) { g.beginPath(); g.arc(-0.185 + (i % 6) * 0.074, -0.145 + Math.floor(i / 6) * 0.072 + (i % 2) * 0.03, 0.013, 0, PI * 2); g.fill(); } g.strokeStyle = "#d95d74"; g.lineWidth = 0.006; g.setLineDash([0.016, 0.011]); g.strokeRect(-0.2, -0.16, 0.4, 0.32); g.setLineDash([]); g.strokeStyle = INK; g.lineWidth = 0.02; g.strokeRect(-0.22, -0.18, 0.44, 0.36); });
+const Flanela: React.FC<{ t: number; p: V3 }> = ({ t, p }) => { const g = React.useMemo(() => new THREE.PlaneGeometry(0.44, 0.36, 14, 10), []), a = g.attributes.position;
+  for (let i = 0; i < a.count; i++) { const x = ((i % 15) / 14 - 0.5) * 0.44, y = (0.5 - Math.floor(i / 15) / 10) * 0.36; a.setXYZ(i, x * (0.9 + 0.1 * Math.cos(y * 14 + t * 9)), y + 0.016 * Math.sin(x * 15 + t * 11), 0.035 * Math.sin(x * 17 + t * 16) + 0.022 * Math.sin(y * 19 - t * 13)); } a.needsUpdate = true; g.computeVertexNormals();
+  return <mesh geometry={g} material={toonM("#ffffff", "soft", flanelaT(), { side: THREE.DoubleSide })} position={p} rotation={[0, 0.25, 0.2]} castShadow />; };
 const p176b = (c: Ctx): Saida => { const { t, tt } = c, vem = 0.3, luzA = 1 - sm(vem, vem + 0.24, tt), ox = mix(4.6, 0.15, ease("out", (tt - vem + 0.06) / 0.36)), cam: Cam = { p: [1.15, 1.42, mix(0.95, 0.6, sm(0, 1.4, tt))], l: [-0.42, 1.72, -12], fov: 40 }, HX = 2.12, pa = 0.09;
   const at: AT = (u) => { const lim = u < vem + 0.34 ? 1 : 0, cx = 2.62 + pa * Math.cos(u * 22) * lim, cy = 1.0 + pa * Math.sin(u * 22) * lim; return { w: { pos: [HX, 0, -2.95], ry: 0.5, w1: [[cx - 0.04, cy, -3.02], 1], w0: [[2.42, 0.72, -2.92], 1] }, p: seq(u, [
     [0, [F.prosa, { li: 0.9, mo: 0.16, mw: 0.12, mx: 0.5, gx: 0.8, gy: 0, ny: 0.42, np: 0.02, nr: 0.12, o0: 0.75, o1: 0.75, h0: "aberta", h1: "aberta", ag: 0.06 }]],
@@ -95,7 +100,7 @@ const p176b = (c: Ctx): Saida => { const { t, tt } = c, vem = 0.3, luzA = 1 - sm
     [vem + 0.5, [F.neutro, { gx: -0.9, gy: 0.3, ny: -0.1, li: 0.6, mo: 0.14, mw: 0.1 }], 0.12],
     [vem + 0.72, [F.susto, { shk: 1, gx: -0.9, gy: 0.3, ny: -0.42, np: -0.04, nr: 0, sh: 0.9, sq: 0.08, li: 0, h0: "aberta", h1: "aberta" }], 0.05, "out"]]) }; };
   return S(cam, <><Interior17 t={t} giro={1.2 * t} sem="AGF" furo={1} /><mesh position={[FURINHO[0] - 0.1, FURINHO[1], -12.9]}><circleGeometry args={[2.1, 48]} /><meshBasicMaterial color="#fffbe6" fog={false} toneMapped={false} /></mesh><RodaH g={0} torto={0} c="#ffc93f" />
-    <OrelhaGigante p={[FURINHO[0] + ox, FURINHO[1] - 0.05, -12.55]} s={1.5} t={t} pele={luzA > 0.5 ? "#c99ab0" : "#b98aa8"} pelo={ease("back", (tt - vem - 0.28) / 0.18)} /><mesh position={[2.72 + pa * Math.cos(tt * 22) * (tt < vem + 0.34 ? 1 : 0), 1.0 + pa * Math.sin(tt * 22) * (tt < vem + 0.34 ? 1 : 0), -2.98]} rotation={[0, 0.25, 0.2]} material={toonM("#ff7f8f", "soft", undefined, { side: THREE.DoubleSide })}><planeGeometry args={[0.36, 0.3]} /></mesh>
+    <OrelhaGigante p={[FURINHO[0] + ox, FURINHO[1] - 0.05, -12.55]} s={1.5} t={t} pele={luzA > 0.5 ? "#c99ab0" : "#b98aa8"} pelo={ease("back", (tt - vem - 0.28) / 0.18)} /><Flanela t={t} p={[2.72 + pa * Math.cos(tt * 22) * (tt < vem + 0.34 ? 1 : 0), 1.0 + pa * Math.sin(tt * 22) * (tt < vem + 0.34 ? 1 : 0), -2.98]} />
     <V c={c} at={at} d={HEROI} cam={cam.p} q={1152} seed={9} vida={0.6} /></>,
     { ...DEN, luz: ouro([1.6, 1, -3], 6, { i: mix(1.35, 2.35, luzA), amb: mix(1.05, 1.62, luzA), cor: luzA > 0.5 ? "#ffe2a0" : "#c9b0ff" }), foco: [HX, 1, -2.95], faixa: 9, vin: mix(0.55, 0.12, luzA), sat: mix(-0.1, 0, luzA) }); };
 
@@ -132,9 +137,8 @@ const p178 = (c: Ctx): Saida => { const { t, tt } = c, cam = camCiclope, im = tt
     [DIZ + 0.02, [F.determinado, { ny: -0.14, np: -0.14, gx: -0.55, gy: 0.35, sq: 0.06, m1: [-0.2, -0.12, 0.5], h1: "joia", m0: M.quadril, h0: "punho", br: 0.7 }], 0.1],
     [0.78, [F.determinado, { mo: 0, mw: 0.16, mc: 0, sq: 0, np: -0.08 }], 0.1], [0.98, [{ mo: 0.03, mw: 0.26, mc: 0.9, mr: 0, gx: 0.5, gy: 0, o0: 0.75, o1: 0.75, b0: 0.2, b1: 0.7, blush: 0.4, ny: 0.12, sh: 0.3 }], 0.14]]), ...(fala178(u) > 0.02 ? { mo: fala178(u), mw: 0.2, mr: u < DIZ + 0.2 ? 0 : 0.5 } : {}) } as Pose });
   const olho = seq(tt, [[0, P(F.desconfia, { gx: 0.95, gy: -0.45, o0: 0.9, la: 0.2, es: 1.02 })], [DIZ + 0.1, P(F.espanto, { gx: 0.9, gy: -0.4, o0: 1.05, es: 1.1, la: 0 }), 0.08], [pisca - 0.05, P({ o0: 0.12 }), 0.06, "io"], [pisca + 0.08, P({ o0: 1, es: 1.02 }), 0.07, "out"], [pisca + 0.24, P({ o0: 0.12 }), 0.06, "io"], [pisca + 0.36, P(F.esperanca, { gx: 0.4, gy: 0.3, o0: 0.9 }), 0.08]]);
-  return S(cam, <>{im ? <group position={[-0.64, 0.65, -11.95]} scale={1.35}><group position={[0.64, -0.65, 11.95]}><Impacto k="quente" at={[-0.64, 0.65, -11.95]} cam={cam.p} fov={cam.fov} t={t} d={0.01} /></group></group> : <Interior17 t={t} giro={8} sem="AGFC" furo={0} />}<OlhoNaLente t={t} f={olho} />{im ? null : <Poste />}<Holofote op={1 - im} /><V c={c} at={at} d={HEROI} cam={cam.p} q={1152} seed={5} vida={0.6} />
+  return S(cam, <>{im ? <group position={[-0.64, 0.65, -11.95]} scale={1.8}><group position={[0.64, -0.65, 11.95]}><Impacto k="quente" at={[-0.64, 0.65, -11.95]} cam={cam.p} fov={cam.fov} t={t} d={0.01} /></group></group> : <Interior17 t={t} giro={8} sem="AGFC" furo={0} />}<OlhoNaLente t={t} f={olho} />{im ? null : <Poste />}<Holofote op={1 - im} /><V c={c} at={at} d={HEROI} cam={cam.p} q={1152} seed={5} vida={0.6} />
     {[0, 0.12, 0.24].map((d) => { const u = (tt - DIZ - 0.16 - d) / 0.42; return u > 0 && u < 1 ? <mesh key={d} position={[EU[0] - 0.02, 0.98, EU[2] - 0.4]}><ringGeometry args={[0.45 + 1.7 * u, 0.55 + 1.8 * u, 48]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.95 * (1 - u)} depthWrite={false} fog={false} /></mesh> : null; })}</>,
     { ...DEN, luz: luzCic(), foco: [-1.4, 1, -9.7], faixa: 6, vin: mix(0.42, 0.1, im), tremor: tremor(tt, [[DIZ + 0.22, 0.03]]) }); };
 
 export const CENA17B: Plano[] = [{ id: "17.4a", t0: 589.4, f: p174a }, { id: "17.4b", t0: 591.09, f: p174b }, { id: "17.5a", t0: 592.38, f: p175a }, { id: "17.5b", t0: 593.97, f: p175b }, { id: "17.6b", t0: 597.2, f: p176b }, { id: "17.7", t0: 598.77, f: p177 }, { id: "17.8", t0: 599.97, f: p178 }];
-void X; void desenho; void anda; void Riscos; void Traco; void RG; void GIL; void both; void ease; void P0;

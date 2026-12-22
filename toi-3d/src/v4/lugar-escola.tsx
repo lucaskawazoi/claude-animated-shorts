@@ -5,7 +5,7 @@ import React from "react";
 import * as THREE from "three";
 import { G, ell, rrect } from "../paint";
 import { PI, V3, cl, mix, rnd } from "./num";
-import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
+import { GEO, INK, TM, Traco, desenho, toonM } from "./malha";
 import { Arbusto, Arvore, Casa, Ceu, Cx, Morro, chaoM } from "./mundo";
 import { Ponteiros, angM, mostrT } from "./coisas-l1";
 
@@ -88,4 +88,3 @@ export const Praca: React.FC<{ t?: number; lod?: number; semCeu?: boolean; pedra
   {[0, 1, 2, 6, 7, 8].map((i) => <Casa key={i} p={[-34 + i * 8.5, 0, 47 + 2 * (i % 2)]} s={1.75} ry={PI} c={["#ffd9a0", "#ffb3a1", "#bfe3ff", "#ffe98f", "#c9f0c4"][i % 5]} tel={i % 2 ? "#e8694a" : "#c9553c"} />)}{[-1, 1].map((k) => [0, 1, 2, 3].map((i) => <Casa key={`${k}${i}`} p={[k * 24, 0, 4 + i * 9]} s={1.8} ry={(-k * PI) / 2} c={["#ffc7dc", "#ffe98f", "#bfe3ff", "#ffd9a0"][(i + (k > 0 ? 1 : 0)) % 4]} tel={i % 2 ? "#c9553c" : "#e8694a"} />))}
   <Morro p={[-60, -8, 130]} s={1.2} seed={4} casas={lod ? 6 : 18} /><Morro p={[70, -8, 120]} s={1.1} seed={8} casas={lod ? 6 : 16} c="#55b566" /><Morro p={[-90, -8, -70]} s={1.2} seed={2} casas={lod ? 5 : 12} /><Morro p={[95, -8, -80]} s={1.25} seed={5} casas={lod ? 5 : 12} c="#55b566" /><Morro p={[0, -14, -150]} s={1.5} seed={11} casas={lod ? 6 : 14} />
   {pedra ? <Pedra ry={pedraRy} /> : null}{children}</Traco.Provider>);
-export { Seg as _Seg };

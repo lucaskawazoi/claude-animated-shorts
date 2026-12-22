@@ -1,20 +1,19 @@
 // Cena 9 «Presente», segunda metade: 9.7 a 9.14. A lousa é o mapa do filme: morro à esquerda, túnel no meio, lago à direita, água sempre da esquerda para a direita.
 import React from "react";
-import * as THREE from "three";
 import { Cam, Ctx, Plano } from "./palco";
 import { G } from "../paint";
-import { PI, V3, add3, cl, ease, kf, kf3, len3, mix, mix3, nrm3, rnd, sm, sub3, win } from "./num";
-import { Def, F, M, P, Pose, PoseP, anda, seq, soma } from "./cena-util";
+import { PI, V3, add3, cl, ease, kf, len3, mix, mix3, nrm3, rnd, sm, sub3, win } from "./num";
+import { F, M, P, Pose, PoseP, anda, seq } from "./cena-util";
 import { GEO, INK, Seg, TM } from "./malha";
-import { HEROI, TEO } from "./elenco";
+import { HEROI } from "./elenco";
 import { Estalo, Poeira, tremor } from "./efeitos";
 import { MAO, MangaSolta, MaoGigante, qMao } from "./mao-gigante";
 import { OlhoGigante, espalha, useTela } from "./coisas-l1";
-import { Caderno, DO_TEO, JW, JYM, L0, LUGAR, Lapis, Lousa, MAPA, MORRO_L, Ossos, Sala, TAB, TUNEL_L, aluno, camLousa, giz, GIZ, naLousa, pontaTraco, senta } from "./lugar-sala";
-import { Gil, P0, S, V, W, both, dia } from "./l1-util";
+import { Caderno, DO_TEO, JW, JYM, LUGAR, Lapis, MAPA, MORRO_L, Ossos, Sala, TAB, aluno, camLousa, giz, GIZ, naLousa, pontaTraco } from "./lugar-sala";
+import { Gil, P0, S, V, W, both } from "./l1-util";
 import { ReguaMadeira } from "./coisas";
 import { Ceu } from "./mundo";
-import { Chamada, Folha, Fora, GIL_P, LISTA, LampTeo, Mesinha, NA_MESA, OlhosNaJanela, Turma, camFundo, luzSala, quieto } from "./cena09";
+import { Folha, Fora, GIL_P, LISTA, LampTeo, Mesinha, NA_MESA, OlhosNaJanela, Turma, camFundo, luzSala, quieto } from "./cena09";
 
 const GIL_LE = P({ m0: [-0.12, -0.12, 0.62], h0: "aberta" }, F.neutro, { np: 0.5, cp: 0.08, o0: 0.45, o1: 0.45, gy: -0.7 });
 const Aberto: React.FC = () => <Caderno p={[0.05, 0.2, -0.09]} r={[-PI / 2 - 0.15, 0, 0]} aberto />;
