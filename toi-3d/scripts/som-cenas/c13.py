@@ -54,3 +54,6 @@ trilha("2f07adb31a", 437.2, 443.9, 14.0, M + 1.5, 0.3, 0.3)
 trilha("2f07adb31a", 450.5, 466.6, 30.0, M + 1.5, 0.3, 0.5)
 trilha("35d4d9451e", 468.9, 470.6, 0.4, M + 1, 0.2, 0.2)
 trilha("35d4d9451e", 475.7, 481.0, 8.0, M + 1.5, 0.5, 0.4)
+
+# ------------------------------------------------------------------ o curtir e o sininho (src/v4/curtir.tsx): três toques leves
+p = em(471.62); p(0.05, apito(420, 900, 0.1, 0.8), -15, pan=0.45, nome="curtir entra"); p(0.78, junta(clique(), 0.7 * xilo(NOTA(16), 0.3)), -12, pan=0.35, nome="curtir"); p(1.62, junta(clique(), 0.8 * sininho(1568, 0.8)), -12, pan=0.55, nome="sininho"); p(2.52, apito(900, 420, 0.1, 0.8), -17, pan=0.45, nome="curtir sai")
