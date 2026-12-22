@@ -1,0 +1,53 @@
+// O palco da v4: um plano = câmera + luz + quem está em cena, tudo função do tempo. `Filme` escolhe o plano do instante e aplica o acabamento.
+import React from "react";
+import * as THREE from "three";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
+import { EffectComposer, DepthOfField, HueSaturation, Vignette, N8AO, BrightnessContrast } from "@react-three/postprocessing";
+import { useFonts } from "../Beats";
+import { MotionBlur } from "../fx";
+import { Ator, AtorP, segue } from "./ator";
+import { Def, Pose, World, fala, viva } from "./atuar";
+import { V3, cl, dist3 } from "./num";
+import VOZ from "./voz.json";
+
+export type Cam = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
+export type Ctx = { t: number; /** segundos desde o corte */ tt: number; /** duração do plano */ d: number; f: number };
+export type Saida = { cam: Cam; nos: React.ReactNode; luz?: React.ReactNode; /** foco: ponto do mundo ou distância; faixa nítida em metros; tamanho do desfoque */ foco?: V3 | number; faixa?: number; boke?: number; ao?: number;
+  borra?: { dir?: [number, number]; zoom?: number }; ca?: number; dom?: React.ReactNode; sat?: number; contraste?: number; vin?: number; nevoa?: [string, number, number]; tremor?: [number, number, number] };
+export type Plano = { id: string; t0: number; f: (c: Ctx) => Saida };
+
+/** energia da voz do Johnny no instante t (0..1), para a boca de quem fala */
+export const voz = (t: number) => { const x = t * 50, i = Math.floor(x), a = (VOZ as number[])[i] ?? 0, b = (VOZ as number[])[i + 1] ?? 0; return (a + (b - a) * (x - i)) / 99; };
+/** boneco com vida (respira, pisca), mola no cabelo e, se `diz`, boca na voz */
+export const Vivo: React.FC<Omit<AtorP, "p" | "w" | "sec"> & { at: (t: number) => { p: Pose; w: World }; t0: number; seed?: number; vida?: number; diz?: [number, number]; molas?: { k?: number; c?: number; g?: number }; semMola?: boolean }> = ({ at, t0, seed = 0, vida = 1, diz, molas, semMola, ...r }) => {
+  const s = at(r.t); let p = viva(s.p, r.t, seed, vida); if (diz && r.t >= diz[0] && r.t <= diz[1]) p = fala(p, voz(r.t), r.t * 21);
+  return <Ator {...r} p={p} w={s.w} sec={semMola ? [0, 0] : segue(r.d, at, r.t, t0, molas)} />;
+};
+const Lente: React.FC<{ c: Cam; tr?: [number, number, number]; nevoa?: Saida["nevoa"] }> = ({ c, tr = [0, 0, 0], nevoa }) => {
+  const { camera, scene } = useThree(), q = camera as THREE.PerspectiveCamera, D = dist3(c.p, c.l); q.fov = c.fov; q.near = c.near ?? Math.max(0.0004, Math.min(0.08, D * 0.03)); q.far = c.far ?? 900; q.up.set(0, 1, 0); q.position.set(...c.p); q.lookAt(...c.l); if (c.roll) q.rotateZ(c.roll);
+  const h = D * Math.tan((c.fov * Math.PI) / 360); q.translateX(tr[0] * h); q.translateY(tr[1] * h); q.rotateZ(tr[2] * 0.25); q.updateProjectionMatrix(); q.updateMatrixWorld(); scene.fog = nevoa ? new THREE.Fog(nevoa[0], nevoa[1], nevoa[2]) : null; return null;
+};
+/** `leve` = prévia: sem oclusão nem desfoque */
+export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; w: number; h: number }> = ({ s, chave, leve, w, h }) => {
+  const foco = s.foco === undefined ? dist3(s.cam.p, s.cam.l) : typeof s.foco === "number" ? s.foco : dist3(s.cam.p, s.foco);
+  return (<AbsoluteFill style={{ background: "#2f86e6", overflow: "hidden" }}>
+    <ThreeCanvas key={chave} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
+      <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} />{s.luz}{s.nos}
+      {leve ? null : <EffectComposer multisampling={4}>
+        <N8AO aoRadius={s.ao ?? foco * 0.12} distanceFalloff={1} intensity={1.7} color="#3a2a6a" halfRes />
+        <DepthOfField worldFocusDistance={foco} worldFocusRange={s.faixa ?? foco * 0.7} bokehScale={(s.boke ?? 1.6) * (h / 1080)} />
+        <MotionBlur ca={s.ca ?? 0} dir={s.borra?.dir} zoom={s.borra?.zoom} />
+        <HueSaturation saturation={s.sat ?? 0.08} /><BrightnessContrast brightness={0} contrast={s.contraste ?? 0.03} /><Vignette offset={0.36} darkness={s.vin ?? 0.32} />
+      </EffectComposer>}
+    </ThreeCanvas>
+    {s.dom ? <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${w / 1920})`, transformOrigin: "0 0" }}>{s.dom}</div> : null}
+  </AbsoluteFill>);
+};
+export const planoEm = (ps: Plano[], t: number, fim: number): [Plano, Ctx] => { let i = ps.length - 1; while (i > 0 && t < ps[i].t0 - 1e-6) i--; const p = ps[i], t1 = ps[i + 1]?.t0 ?? fim; return [p, { t, tt: t - p.t0, d: t1 - p.t0, f: 0 }]; };
+export const Filme: React.FC<{ planos: Plano[]; de?: number; fim: number; leve?: boolean }> = ({ planos, de = 0, fim, leve }) => {
+  const fr = useCurrentFrame(), { fps, width, height } = useVideoConfig(), ok = useFonts(), t = de + fr / fps, [p, c] = planoEm(planos, t, fim); c.f = Math.round(t * 25);
+  return ok ? <Tela s={p.f(c)} chave={p.id} leve={leve} w={width} h={height} /> : <AbsoluteFill />;
+};
+void cl;
