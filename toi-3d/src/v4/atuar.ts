@@ -30,7 +30,7 @@ export const REST: Pose = { ...FACE0, x: 0, y: 0, z: 0, ag: 0.05, bob: 0, hx: 0,
 export const M: Record<string, V3> = {
   baixo: [0.16, -0.95, 0.08], quadril: [0.3, -0.62, 0.14], cruz: [-0.7, -0.4, 0.46], cruzB: [-0.6, -0.5, 0.56], alto: [0.32, 0.92, 0.06], altoV: [0.62, 0.74, 0.04], aviao: [0.98, 0.12, 0.06], queixo: [-0.26, 0.12, 0.55],
   peito: [-0.34, -0.3, 0.52], frente: [0.02, -0.05, 0.96], lado: [0.97, -0.02, 0.18], cabeca: [-0.2, 0.86, 0.3], nuca: [0.18, 0.72, -0.2], cara: [-0.32, 0.46, 0.58], aceno: [0.52, 0.72, 0.18], segura: [-0.34, -0.42, 0.62],
-  ombros: [0.55, -0.4, 0.42], boca: [-0.36, 0.26, 0.6], barriga: [-0.3, -0.58, 0.5], tras: [0.05, -0.7, -0.5], redea: [0.3, 0.1, 0.62], olhos: [-0.3, 0.6, 0.5],
+  ombros: [0.55, -0.4, 0.42], boca: [-0.36, 0.42, 0.62], barriga: [-0.3, -0.58, 0.5], tras: [0.05, -0.7, -0.5], redea: [0.3, 0.1, 0.62], olhos: [-0.3, 0.6, 0.5],
 };
 const both = (m: V3, h: Hand = "solta"): PoseP => ({ m0: m, m1: m, h0: h, h1: h });
 
@@ -173,7 +173,14 @@ export const solve = (d: Def, p: Pose, w: World): J => {
     let H = S.clone().add(V(s * m[0], m[1], m[2]).multiplyScalar(d.arm).applyQuaternion(qc));
     if (wm && wm[1] > 0) { const W = V(...wm[0]).applyMatrix4(inv); H = H.lerp(W, wm[1]); }
     // cotovelo: para baixo, para fora e um pouco para trás; `e` gira em volta (− encosta no corpo, + abre)
-    const pole = V(s * (0.55 + e), -0.75 + 0.35 * e, -0.45).applyQuaternion(qc); const [E, Wd] = ik2(S, H, d.arm * 0.5, d.arm * 0.5, pole); sho.push(S); elb.push(E); wri.push(Wd);
+    const pole = V(s * (0.55 + e), -0.75 + 0.35 * e, -0.45).applyQuaternion(qc); let [E, Wd] = ik2(S, H, d.arm * 0.5, d.arm * 0.5, pole); H = H.clone();
+    // a mão nunca entra na cabeça nem no tronco: escorrega para fora da superfície (era o «boneco sem mão»)
+    for (let it = 0; it < 4; it++) {
+      const hk = d.hand ?? 1, palm = Wd.clone().addScaledVector(Wd.clone().sub(E).normalize(), 0.09 * hk), D = palm.clone().sub(head), R = 0.5 * d.headK + 0.085 * hk, L = D.length(); let ps = 0, dir = D;
+      if (L < R - 2e-3) { dir = D.addScaledVector(V(0, 0, 1).applyQuaternion(qh), 0.3 * R).normalize(); ps = R - L; }
+      else { const ax = neck.clone().sub(pel), u = Math.max(0, Math.min(1, palm.clone().sub(pel).dot(ax) / ax.lengthSq())), rr = d.girth * (u < 0.55 ? 0.425 : 0.425 - 0.42 * (u - 0.55)), Dt = palm.clone().sub(pel.clone().addScaledVector(ax, u)).applyQuaternion(qc.clone().invert()), e = Math.hypot(Dt.x / rr, Dt.z / (rr * d.depth)); if (Math.abs(Dt.y) < 0.12 && e < 1) { ps = (1 - e) * rr * (Math.abs(Dt.z) > Math.abs(Dt.x) ? d.depth : 1) + 0.01; dir = V(Dt.x, 0, Dt.z + (Dt.z >= -0.02 ? 0.12 : -0.12) * rr).normalize().applyQuaternion(qc); } }
+      if (ps <= 0) break; H.addScaledVector(dir, ps); [E, Wd] = ik2(S, H, d.arm * 0.5, d.arm * 0.5, pole);
+    } sho.push(S); elb.push(E); wri.push(Wd);
     const f = i ? p.f1 : p.f0, ko = i ? p.k1 : p.k0, wf = i ? w.wf1 : w.wf0, HJ = pel.clone().add(V(s * d.hip, 0.02, 0).applyQuaternion(qp));
     let A = V(s * (d.hip * 1.06 + f[0] * d.leg), d.foot + f[1] * d.leg, f[2] * d.leg); if (wf && wf[1] > 0) A = A.lerp(V(...wf[0]).applyMatrix4(inv), wf[1]);
     const [K, Ad] = ik2(HJ, A, d.leg * 0.51, d.leg * 0.51, V(s * ko, 0.12, 1).applyQuaternion(Q(0, p.py * 0.5, 0))); hipJ.push(HJ); kne.push(K); ank.push(Ad);

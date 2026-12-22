@@ -120,8 +120,8 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
     if (f.te >= 0.75) { g.fillStyle = "#fff"; g.fillRect(-w * 1.2, -h * 1.6, w * 2.4, h * 3.4); g.strokeStyle = ink; g.lineWidth = 0.013; const ym = (yu + yd) * 0.5; g.beginPath(); g.moveTo(-w, (yl + ym) * 0.5); g.quadraticCurveTo(0, ym + f.mc * 0.03, w, (yr + ym) * 0.5); for (let i = -3; i <= 3; i++) { g.moveTo(i * w * 0.29, -h * 1.6); g.lineTo(i * w * 0.27, h * 1.8); } g.stroke(); }
     else {
       g.fillStyle = "#ef7f98"; g.beginPath(); ell(g, 0, yd * 1.0 + 0.004, w * 0.66, h * 0.3 * f.li + 0.004); g.fill();
-      if (f.te > 0.05) { g.fillStyle = "#fff"; g.beginPath(); g.moveTo(-w * 1.1, yl - h); g.lineTo(w * 1.1, yr - h); g.lineTo(w * 1.1, yr + h * 0.1); const ty = yu * 0.72 + h * 0.3 * f.te; g.quadraticCurveTo(0, ty + 0.01, -w * 1.1, yl + h * 0.1); g.closePath(); g.fill();
-        if (d.gap) { g.fillStyle = d.mouth; g.fillRect(-0.004, yu * 1.2, 0.034, h * 0.34); } }
+      if (f.te > 0.05) { g.fillStyle = "#fff"; g.beginPath(); const b = h * (0.12 + 0.24 * f.te); g.moveTo(-w * 1.1, yl - h * 2); g.lineTo(-w * 1.1, yl + b * 0.3); g.lineTo(-w, yl + b * 0.4); g.bezierCurveTo(-w * k, yu * 1.32 + b, w * k, yu * 1.32 + b, w, yr + b * 0.4); g.lineTo(w * 1.1, yr + b * 0.3); g.lineTo(w * 1.1, yr - h * 2); g.closePath(); g.fill(); // faixa de dentes acompanha o lábio de cima (antes virava bico na boca triste)
+        if (d.gap) { g.fillStyle = d.mouth; g.fillRect(-0.004, yu * 1.4, 0.034, h * 0.2 + b * 1.1); } }
     }
     g.restore(); path(); g.lineWidth = 0.028; g.strokeStyle = ink; g.stroke();
   }

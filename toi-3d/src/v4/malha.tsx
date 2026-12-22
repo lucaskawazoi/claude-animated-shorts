@@ -17,32 +17,33 @@ export const toonM = (c: string, k: "body" | "skin" | "soft" = "body", map?: THR
 };
 const oc = new Map<string, THREE.MeshBasicMaterial>();
 /** contorno: `w` = espessura no mundo (m); mínimo `px` pixels numa tela de 1080 de altura */
-export const inkM = (w: number, px = 2.3, c = INK) => {
-  const ww = Math.max(1e-6, Number(w.toPrecision(2))), key = `${ww}|${px}|${c}`; let m = oc.get(key);
+export const inkM = (w: number, px = 2.3, c = INK, pz = 0) => {
+  const ww = Math.max(1e-6, Number(w.toPrecision(2))), zz = Number((ww * pz).toPrecision(2)), key = `${ww}|${px}|${c}|${zz}`; let m = oc.get(key);
   if (!m) {
-    m = new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide }); const u = { olw: { value: ww }, olp: { value: px } };
-    m.onBeforeCompile = (s) => { s.uniforms.olw = u.olw; s.uniforms.olp = u.olp; s.vertexShader = "uniform float olw;\nuniform float olp;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+    m = new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide }); const u = { olw: { value: ww }, olp: { value: px }, olz: { value: zz } };
+    m.onBeforeCompile = (s) => { s.uniforms.olw = u.olw; s.uniforms.olp = u.olp; s.uniforms.olz = u.olz; s.vertexShader = "uniform float olw;\nuniform float olp;\nuniform float olz;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
   vec3 oN = normalize(normalMatrix * normal); vec2 oD = (projectionMatrix * vec4(oN, 0.0)).xy; float oL = length(oD);
   float oF = max(olp / 540.0 * gl_Position.w, olw * projectionMatrix[1][1]); // finito também para vértice atrás da câmera (senão a casca cobre a tela)
-  if (oL > 1e-5) { oD /= oL; float asp = projectionMatrix[1][1] / projectionMatrix[0][0]; gl_Position.xy += vec2(oD.x / asp, oD.y) * oF; }`); };
-    m.customProgramCacheKey = () => "ink-v4b"; oc.set(key, m);
+  if (oL > 1e-5) { oD /= oL; float asp = projectionMatrix[1][1] / projectionMatrix[0][0]; gl_Position.xy += vec2(oD.x / asp, oD.y) * oF; }
+  if (olz > 0.0 && -mvPosition.z > olz * 3.0) { vec4 oQ = projectionMatrix * vec4(mvPosition.xyz + vec3(0.0, 0.0, olz), 1.0); gl_Position.z = oQ.z / oQ.w * gl_Position.w; } // traço puxado para a câmera: mecha encostada na cabeça não perde a linha`); };
+    m.customProgramCacheKey = () => "ink-v4c"; oc.set(key, m);
   }
   return m;
 };
 /** espessura de contorno (mundo) que os objetos herdam do boneco/cena; TX = cor de luz sobre os rostos */
 export const Traco = React.createContext(0.011);
-export const TM: React.FC<{ geo: THREE.BufferGeometry; c: string; p?: V3; r?: V3; s?: V3 | number; q?: THREE.Quaternion; mk?: "body" | "skin" | "soft"; map?: THREE.Texture; ol?: number; noOl?: boolean; sh?: boolean; rs?: boolean; mat?: THREE.Material; o?: number }> = ({ geo, c, p, r, s, q, mk, map, ol = 1, noOl, sh = true, rs, mat, o }) => {
+export const TM: React.FC<{ geo: THREE.BufferGeometry; c: string; p?: V3; r?: V3; s?: V3 | number; q?: THREE.Quaternion; mk?: "body" | "skin" | "soft"; map?: THREE.Texture; ol?: number; noOl?: boolean; sh?: boolean; rs?: boolean; mat?: THREE.Material; o?: number; /** puxa o traço para a câmera, em espessuras */ pz?: number }> = ({ geo, c, p, r, s, q, mk, map, ol = 1, noOl, sh = true, rs, mat, o, pz }) => {
   const w = React.useContext(Traco);
   return (<group position={p} rotation={r} scale={s as any} quaternion={q}>
     <mesh geometry={geo} material={mat ?? toonM(c, mk, map)} castShadow={sh} receiveShadow={rs} renderOrder={o} />
-    {noOl ? null : <mesh geometry={geo} material={inkM(w * ol)} renderOrder={o} />}
+    {noOl ? null : <mesh geometry={geo} material={inkM(w * ol, undefined, undefined, pz)} renderOrder={o} />}
   </group>);
 };
 const sphereCap = (r: number, th: number) => new THREE.SphereGeometry(r, 48, 24, 0, Math.PI * 2, 0, th);
 export const GEO = {
-  sph: new THREE.SphereGeometry(0.5, 40, 28), sphL: new THREE.SphereGeometry(0.5, 20, 14), hemi: sphereCap(0.5, Math.PI / 2), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 32), cone: new THREE.ConeGeometry(0.5, 1, 24), capo: new THREE.CapsuleGeometry(0.5, 1, 8, 20),
+  sph: new THREE.SphereGeometry(0.5, 48, 32), /** cabeça e close: silhueta sem quina */ esf: new THREE.SphereGeometry(0.5, 96, 64), sphL: new THREE.SphereGeometry(0.5, 20, 14), sphM: new THREE.SphereGeometry(0.5, 36, 24), hemi: sphereCap(0.5, Math.PI / 2), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 56), cone: new THREE.ConeGeometry(0.5, 1, 24), capo: new THREE.CapsuleGeometry(0.5, 1, 8, 20),
   /** mecha: ponta fina e macia */ mecha: new THREE.LatheGeometry([[0.001, -0.5], [0.3, -0.48], [0.46, -0.36], [0.5, -0.2], [0.42, 0.05], [0.27, 0.28], [0.12, 0.44], [0.04, 0.495], [0.001, 0.5]].map(([x, y]) => new THREE.Vector2(x, y)), 18),
-  tor: new THREE.TorusGeometry(0.5, 0.09, 14, 40), torF: new THREE.TorusGeometry(0.5, 0.045, 12, 44),
+  tor: new THREE.TorusGeometry(0.5, 0.09, 16, 80), torF: new THREE.TorusGeometry(0.5, 0.045, 12, 64),
 };
 /** tubo por uma lista de pontos com raio por ponto; pontas fechadas com meia esfera. Reaproveita a mesma geometria a cada quadro. */
 export class Tubo {
