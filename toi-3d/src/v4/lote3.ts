@@ -4,4 +4,5 @@ import { CENA6A } from "./cena06";
 import { CENA6B } from "./cena06b";
 import { CENA6C } from "./cena06c";
 import { CENA11A } from "./cena11";
-export const LOTE3: Plano[] = [...CENA6A, ...CENA6B, ...CENA6C, ...CENA11A];
+import { CENA11B } from "./cena11b";
+export const LOTE3: Plano[] = [...CENA6A, ...CENA6B, ...CENA6C, ...CENA11A, ...CENA11B];
