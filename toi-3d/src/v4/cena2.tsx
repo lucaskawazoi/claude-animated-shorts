@@ -145,6 +145,12 @@ const GW: World = { pos: [0, 0.0, 0], ry: 0.12 };
 const Fundo29: React.FC<{ t: number; esc: number }> = ({ t, esc }) => { // o Teo ao longe, desfocado, escorregando pela trave
   const at = (): { p: Pose; w: World } => ({ p: P0(F.tonto, { ag: 0.95 * esc, hz: -0.3 * esc, f0: [0.3, 0.05 * esc, 0.9 * esc], f1: [0.3, 0.05 * esc, 0.9 * esc], ...both([0.1, 0.45 - 0.5 * esc, 0.7]), np: 0.1, nr: 0.25 * esc, hs: 0 }), w: W(2.55, -5.6, PI / 2 + 0.5, undefined, 0) });
   return (<><group position={[3.1, 0, -5.6]} rotation={[0, -0.3, 0]}><group position={[-GOL_X, 0, 0]}><Gol t={t} /></group></group><Vivo d={TEO} at={at} t={t} t0={t} cam={[0, 1, 3]} lod={1} q={320} semBone semMola /></>); };
+/** de frente, embaixo do travessão: tonto, abaixa, joia, sobe, bate outra vez */
+const TEO210 = { sobe: 0.86, bate: 1.02 };
+const Fundo210: React.FC<{ t: number; tt: number; cam: V3 }> = ({ t, tt, cam }) => {
+  const { sobe, bate } = TEO210, X = 1.72, Z = -3.5, at = (u: number): { p: Pose; w: World } => ({ p: seq(u, [[0, [F.tonto, { m1: M.cabeca, h1: "aberta", nr: 0.16, sh: 0.4 }]], [0.24, [F.espanto, { nr: 0, ny: -0.35, gx: -0.5, m1: [0.3, -0.6, 0.3], sh: 0 }], 0.09], [0.4, [F.determinado, { ag: 0.78, ny: 0, gx: 0, np: 0.1, ...both(M.cabeca, "aberta") }], 0.12, "out"], [0.62, [F.alegre, { ag: 0.7, np: -0.1, m0: [0.2, 0.5, 0.6], h0: "joia", m1: [0.2, 0.5, 0.6], h1: "joia" }], 0.12], [sobe, [F.gargalha, { ag: 0, sq: 0.1, np: -0.05 }], 0.13, "in"], [bate, [F.dor, { sq: -0.16, ag: 0.12, hs: -0.18, ...both([0.75, 0.1, 0.2], "aberta") }], 0.04, "out"], [bate + 0.12, [F.vesgo, { sq: 0, hs: 0, nr: 0.22, ag: 0.05 }], 0.16]]), w: W(X, Z, -0.2) });
+  return (<><group position={[X + 0.5, 0, Z]} rotation={[0, PI / 2 - 0.16, 0]}><group position={[-GOL_X, 0, 0]}><Gol t={t} treme={Math.exp(-Math.max(0, tt - bate) * 5) * (tt > bate ? 1 : 0)} /></group></group><Vivo d={TEO} at={at} t={tt} t0={0} cam={cam} lod={1} q={512} seed={4} semBone semMola /><Estalo p={[X, GOL_H + 0.02, Z + 0.3]} t={tt - bate} s={1.15} cam={cam} dur={0.24} c="#fff3a0" /></>);
+};
 const cenGil = (t: number) => (<><Patio t={t} semGol /><Banco p={[0.1, 0, -0.18]} ry={0.12} /></>);
 const p29 = (c: Ctx): Saida => {
   const { t, tt } = c, vib = Math.exp(-tt * 1.7) * sm(0, 0.12, tt) + 0.0, pega = 1.12, sac = vib * 0.02, cam: Cam = { p: [0.1, 1.12, 2.85], l: [0.08, 0.98, 0], fov: 35 };
@@ -156,7 +162,7 @@ const p29 = (c: Ctx): Saida => {
 };
 const p210 = (c: Ctx): Saida => {
   const { t, tt } = c, cam: Cam = { p: [0.34, 1.17, kf(tt, [[0, 1.9], [1.5, 1.68, "lin"]])], l: [0.17, 1.24, 0], fov: 33 }, at = () => ({ p: gilP(2.6), w: GW }), j = solve(GIL, at().p, GW), m0 = j.wri[0].clone().applyMatrix4(j.root);
-  return S(cam, (<>{cenGil(t)}<Fundo29 t={t} esc={mix(0.15, 1, ease("in", tt / 1.15))} /><Vivo d={GIL} at={at} t={t} t0={t} cam={cam.p} q={1280} seed={7} vida={0.2} diz={[55.0, 56.3]} /><RelogioBolso p={[m0.x + 0.01, m0.y + 0.05, m0.z + 0.05]} r={[-0.75, -0.1, 0]} s={0.062} t={t} /></>), { foco: [0, 1.5, 0.25], faixa: 0.7, boke: 2.4, luz: dia([0, 1.2, 0], 2.0) });
+  return S(cam, (<>{cenGil(t)}<Fundo210 t={t} tt={tt} cam={cam.p} /><Vivo d={GIL} at={at} t={t} t0={t} cam={cam.p} q={1280} seed={7} vida={0.2} diz={[55.0, 56.3]} /><RelogioBolso p={[m0.x + 0.01, m0.y + 0.05, m0.z + 0.05]} r={[-0.75, -0.1, 0]} s={0.062} t={t} /></>), { foco: [0, 1.5, 0.25], faixa: 1.6, boke: 0.9, luz: dia([0.6, 1.1, -1.4], 3.6), tremor: tremor(tt, [[TEO210.bate, 0.03]]) });
 };
 
 // ---------------------------------------------------------------- 2.11 · a cama elástica
