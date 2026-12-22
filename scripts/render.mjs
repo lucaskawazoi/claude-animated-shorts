@@ -26,8 +26,11 @@ if (mode === "still") {
   const scale = Number(a4 || 0.5);
   for (const f of a3.split(",").map(Number)) {
     const t0 = Date.now();
-    await renderStill({ composition, serveUrl, inputProps, frame: f, output: `${out}${f}.jpg`, imageFormat: "jpeg", jpegQuality: 90, scale,
-      browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000, onBrowserLog });
+    // no notebook uma imagem às vezes nunca chega ao Chrome (22/12): 40 s e tenta de novo, com navegador novo
+    for (let vez = 1; ; vez++) try {
+      await renderStill({ composition, serveUrl, inputProps, frame: f, output: `${out}${f}.jpg`, imageFormat: "jpeg", jpegQuality: 90, scale,
+        browserExecutable, chromiumOptions, timeoutInMilliseconds: Number(process.env.ESPERA || 240000), onBrowserLog }); break;
+    } catch (e) { if (vez === 4) throw e; console.log("still", f, "de novo", vez); }
     console.log("still", f, ((Date.now() - t0) / 1000).toFixed(1) + "s");
   }
 } else {
