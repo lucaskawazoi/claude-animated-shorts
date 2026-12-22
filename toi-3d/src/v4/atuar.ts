@@ -154,7 +154,7 @@ const ik2 = (S: THREE.Vector3, T: THREE.Vector3, a: number, b: number, pole: THR
   const pn = pole.clone().sub(u.clone().multiplyScalar(pole.dot(u))); if (pn.lengthSq() < 1e-6) pn.set(0, 0, 1); pn.normalize();
   return [S.clone().add(u.clone().multiplyScalar(x)).add(pn.multiplyScalar(h)), end];
 };
-export type World = { pos: V3; ry?: number; k?: number; /** alvo da mão/pé no MUNDO (gruda em objeto), com peso */ w0?: [V3, number]; w1?: [V3, number]; wf0?: [V3, number]; wf1?: [V3, number] };
+export type World = { pos: V3; ry?: number; k?: number; /** alvo da mão/pé no MUNDO (gruda em objeto), com peso */ w0?: [V3, number]; w1?: [V3, number]; wf0?: [V3, number]; wf1?: [V3, number]; /** polo do cotovelo no espaço do tronco e folga da mão para a frente: braço que cruza o corpo passa por cima dele, não por dentro (`scripts/mao-atravessa.tsx` acusa) */ pl0?: V3; pl1?: V3; mf0?: number; mf1?: number };
 export const solve = (d: Def, p: Pose, w: World): J => {
   const k = w.k ?? d.k, cH = d.foot + d.leg; // altura do quadril em pé
   const sy = 1 + p.sq, sx = 1 / Math.sqrt(Math.max(0.3, sy));
@@ -173,8 +173,9 @@ export const solve = (d: Def, p: Pose, w: World): J => {
     let H = S.clone().add(V(s * m[0], m[1], m[2]).multiplyScalar(d.arm).applyQuaternion(qc));
     if (d.maoMin && H.y < d.maoMin && Math.min(p.f0[1], p.f1[1]) < 0.2) H.y = d.maoMin;
     if (wm && wm[1] > 0) { const W = V(...wm[0]).applyMatrix4(inv); H = H.lerp(W, wm[1]); }
+    const pl = i ? w.pl1 : w.pl0, mf = i ? w.mf1 : w.mf0; if (mf) H.add(V(0, 0, mf).applyQuaternion(qc));
     // cotovelo: para baixo, para fora e um pouco para trás; `e` gira em volta (− encosta no corpo, + abre)
-    const pole = V(s * (0.55 + e), -0.75 + 0.35 * e, -0.45).applyQuaternion(qc); let [E, Wd] = ik2(S, H, d.arm * 0.5, d.arm * 0.5, pole); H = H.clone();
+    const pole = (pl ? V(...pl) : V(s * (0.55 + e), -0.75 + 0.35 * e, -0.45)).applyQuaternion(qc); let [E, Wd] = ik2(S, H, d.arm * 0.5, d.arm * 0.5, pole); H = H.clone();
     // a mão nunca entra na cabeça nem no tronco: escorrega para fora da superfície (era o «boneco sem mão»)
     for (let it = 0; it < 4; it++) {
       const hk = d.hand ?? 1, palm = Wd.clone().addScaledVector(Wd.clone().sub(E).normalize(), 0.09 * hk), D = palm.clone().sub(head), R = 0.5 * d.headK + 0.085 * hk, L = D.length(); let ps = 0, dir = D;

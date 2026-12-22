@@ -10,6 +10,7 @@ import { MotionBlur } from "../fx";
 import { Ator, AtorP, segue } from "./ator";
 import { Def, Pose, World, fala, viva } from "./atuar";
 import { V3, cl, dist3 } from "./num";
+import { comPolo } from "./cotovelos";
 import VOZ from "./voz.json";
 
 export type Cam = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
@@ -20,10 +21,12 @@ export type Plano = { id: string; t0: number; f: (c: Ctx) => Saida };
 
 /** energia da voz do Johnny no instante t (0..1), para a boca de quem fala */
 export const voz = (t: number) => { const x = t * 50, i = Math.floor(x), a = (VOZ as number[])[i] ?? 0, b = (VOZ as number[])[i + 1] ?? 0; return (a + (b - a) * (x - i)) / 99; };
+/** plano em cena, para o polo do cotovelo (`cotovelos.ts`) */
+export const PlanoId = React.createContext("");
 /** boneco com vida (respira, pisca), mola no cabelo e, se `diz`, boca na voz */
 export const Vivo: React.FC<Omit<AtorP, "p" | "w" | "sec"> & { at: (t: number) => { p: Pose; w: World }; t0: number; seed?: number; vida?: number; diz?: [number, number]; molas?: { k?: number; c?: number; g?: number }; semMola?: boolean }> = ({ at, t0, seed = 0, vida = 1, diz, molas, semMola, ...r }) => {
-  const s = at(r.t); let p = viva(s.p, r.t, seed, vida); if (diz && r.t >= diz[0] && r.t <= diz[1]) p = fala(p, voz(r.t), r.t * 21);
-  return <Ator {...r} p={p} w={s.w} sec={semMola ? [0, 0] : segue(r.d, at, r.t, t0, molas)} />;
+  const plano = React.useContext(PlanoId), s = at(r.t), w = comPolo(plano, r.d.id, s.w); let p = viva(s.p, r.t, seed, vida); if (diz && r.t >= diz[0] && r.t <= diz[1]) p = fala(p, voz(r.t), r.t * 21);
+  return <Ator {...r} p={p} w={w} sec={semMola ? [0, 0] : segue(r.d, at, r.t, t0, molas)} />;
 };
 const Lente: React.FC<{ c: Cam; tr?: [number, number, number]; nevoa?: Saida["nevoa"] }> = ({ c, tr = [0, 0, 0], nevoa }) => {
   const { camera, scene } = useThree(), q = camera as THREE.PerspectiveCamera, D = dist3(c.p, c.l); q.fov = c.fov; q.near = c.near ?? Math.max(0.0004, Math.min(0.08, D * 0.03)); q.far = c.far ?? 900; q.up.set(0, 1, 0); q.position.set(...c.p); q.lookAt(...c.l); if (c.roll) q.rotateZ(c.roll);
@@ -34,7 +37,7 @@ export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: bo
   const foco = s.foco === undefined ? dist3(s.cam.p, s.cam.l) : typeof s.foco === "number" ? s.foco : dist3(s.cam.p, s.foco);
   return (<AbsoluteFill style={{ background: "#2f86e6", overflow: "hidden" }}>
     <div style={{ position: "absolute", inset: 0, filter: s.filtro }}><ThreeCanvas key={fixa ? "fixa" : chave} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
-      <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} /><React.Fragment key={chave}>{s.luz}{s.nos}</React.Fragment>
+      <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} /><PlanoId.Provider key={chave} value={chave}>{s.luz}{s.nos}</PlanoId.Provider>
       {leve ? null : <EffectComposer multisampling={4}>
         <N8AO aoRadius={(s.ao ?? foco * 0.12) * 0.62} distanceFalloff={0.8} intensity={0.95} color="#4a3a86" halfRes />
         <DepthOfField worldFocusDistance={foco} worldFocusRange={s.faixa ?? foco * 0.7} bokehScale={(s.boke ?? 1.6) * (h / 1080)} />

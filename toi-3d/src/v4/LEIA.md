@@ -117,3 +117,10 @@ sem isso o painel escuro corta a cabeça), `Parede semSombra` (teto visto de ras
 - Gente em cima de gente: cabeça grande esconde o corpo de quem fica atrás. Um ombro só, a cabeça de baixo tombada para o outro lado (`dupla` em `cena30.tsx`), e o corpo de cima aparece inteiro.
 - Plano de «nada acontece» (15.11) precisa do mundo andando: nuvem, luz, bicho. Só o boneco fica parado.
 - A boca na voz (`voz.json`) cobre o episódio inteiro; fala nova = conferir `diz` com o tempo das palavras.
+
+## Do episódio inteiro (22/12, tarde): o braço que some
+- **Mão na frente da barriga com o cotovelo padrão = «boneco sem braço».** O polo padrão aponta para trás, o cotovelo entra no tronco e sobra um toco no ombro e uma mão saindo da roupa. Havia dezenas, e três
+  leituras de folha não viram. Meça com `bun scripts/mao-atravessa.tsx saida.json <de> <até>` (o filme inteiro em 30 s, sem desenhar) e conserte em `cotovelos.ts` (plano + boneco → polo por fora). Plano novo com mão
+  no peito, braço cruzado, prato ou volante já nasce com o polo `ABERTO`.
+- O mesmo conferidor acha mão de um boneco dentro da cabeça ou do tronco de outro (mão no ombro, mão puxando cordão) e cabeças fundidas. Multidão e quem está atrás de mesa aparecem na lista e são naturais: só o olho decide.
+- Trecho trocado no filme pronto termina em `ceil(t1 * 25) - 1`: com `int` sobra um quadro da versão velha na borda.
