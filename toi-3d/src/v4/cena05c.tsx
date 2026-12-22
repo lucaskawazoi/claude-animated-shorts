@@ -1,7 +1,7 @@
 // Lote 2 · cena 5, terceira parte: a tigela, a colher, o cachorro, «um dedo» e a boia de cereal (155,14–171,92 s)
 import React from "react";
 import * as THREE from "three";
-import { F, M, P, PoseP, World, seq, viva } from "./cena-util";
+import { Def, F, M, P, PoseP, World, seq, viva } from "./cena-util";
 import { HEROI } from "./elenco";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, ring, rnd, sm, win } from "./num";
 import { Cam, Ctx, Plano, Saida, Vivo } from "./palco";
@@ -116,11 +116,11 @@ const p59b = (c: Ctx): Saida => {
 };
 // ---------------- 5.10 a: na janela, o focinho e o vidro embaçando ----------------
 const p510a = (c: Ctx): Saida => {
-  const { t, tt } = c, cam = camJanela(), viu = sm(1.02, 1.14, tt);
-  const al: At = (u) => ({ p: seq(u, [[0, [P(F.neutro), SENTA, { cp: 0.06, np: 0.02 }, both(M.barriga)]], [1.4, { ny: -0.25 }, 0.2]]), w: W(-0.5, -0.82, PI - 0.7, undefined, YS) });
+  const { t, tt } = c, cam = camJanela(), viu = sm(1.02, 1.14, tt), boc = win(tt, 0.3, 0.82, 0.16);
+  const al: At = (u) => ({ p: seq(u, [[0, [P(F.neutro), SENTA, { cp: 0.06, np: 0.02 }, both(M.barriga)]], [0.16, { np: 0.14, nr: 0.05 }, 0.12], [0.34, { np: 0, nr: -0.04 }, 0.12], [0.52, { np: 0.14, nr: 0.05 }, 0.12], [0.7, { np: 0.02, nr: 0 }, 0.12], [1.4, { ny: -0.25 }, 0.2]]), w: W(-0.5, -0.82, PI - 0.7, undefined, YS) });
   return { cam, luz: <LuzCozinha hora="manha" alvo={[-0.7, 1, -1.6]} r={2.2} />, foco: [-0.75, 1.4, -2.2], faixa: 1, boke: 1.9,
     nos: (<><Cozinha t={t} hora="manha" cam={cam.p} jogos={JOGOS} cadeiras={CADV} embaca={mix(0.34 + 0.3 * Math.abs(Math.sin(tt * 3.1)), 0.24, viu)} />
-      <Cao p={[-0.75, 0.02 * Math.sin(tt * 3.1) * (1 - viu) + 0.05 * viu + 0.04 * sm(1.7, 1.94, tt), -2.95]} s={0.92} t={t} boca={mix(0.22 + 0.1 * Math.sin(tt * 6.2), 0, viu)} olho={mix(0.45, 1.12, viu)} sobr={mix(-0.2, 0.5, sm(1.4, 1.6, tt)) } olhar={[mix(-0.2, 0.6, viu), mix(0, -0.8, viu)]} orelha={viu + ring(tt - 1.05, 20, 5) * 0.3} cab={[mix(0.04, -0.06, viu) - 0.1 * sm(1.62, 1.9, tt), 0.12 * viu, -0.14 * (1 - viu) + 0.16 * win(tt, 1.2, 1.62, 0.1)]} rabo={1 - viu} sus={0.5 * sm(1.62, 1.9, tt)} />
+      <Cao p={[-0.75, 0.02 * Math.sin(tt * 3.1) * (1 - viu) + 0.05 * viu + 0.04 * sm(1.7, 1.94, tt), -2.95]} s={0.92} t={t} boca={mix(0.2 + 0.1 * Math.sin(tt * 6.2) + 0.7 * boc, 0, viu)} olho={mix(0.45 - 0.42 * boc, 1.12, viu)} sobr={mix(-0.2, 0.5, sm(1.4, 1.6, tt)) } olhar={[mix(-0.2, 0.6, viu), mix(0, -0.8, viu)]} orelha={viu + ring(tt - 1.05, 20, 5) * 0.3} cab={[mix(0.04, -0.06, viu) - 0.26 * boc - 0.1 * sm(1.62, 1.9, tt), 0.12 * viu, -0.14 * (1 - viu) + 0.16 * win(tt, 1.2, 1.62, 0.1)]} rabo={1 - viu} sus={0.5 * sm(1.62, 1.9, tt)} />
       <Gente d={LIAPC} at={al} t={tt} t0={0} cam={cam.p} q={256} seed={2} cabeca={<CabeloLia />} /></>) };
 };
 // ---------------- 5.10 b: o latido, de fora ----------------
@@ -189,18 +189,20 @@ const p513a = (c: Ctx): Saida => {
       {tt > nh ? Array.from({ length: 14 }, (_, i) => { const u = tt - nh, ld = i % 2 ? 1 : -1, v = 0.05 + 0.06 * rnd(i + 5), y = 0.0128 + (0.05 + 0.09 * rnd(i + 8)) * u - 0.42 * u * u; return y < 0.0006 && u > 0.5 ? null : <TM key={i} geo={GEO.sphL} c={i % 3 ? "#ffb76a" : "#ff8a3c"} mk="soft" p={[hx + ld * (0.0034 + v * u * (1 - 0.5 * u)), MESA + Math.max(0.0007, y), hz + 0.0085 + 0.03 * rnd(i + 2) * u]} s={0.0009 + 0.0009 * rnd(i + 3)} ol={0.5} />; }) : null}</Traco.Provider>) };
 };
 // ---------------- 5.13 b: ele confere se já cresceu ----------------
+/** braço que alcança o alto da própria cabeça */
+const HEROI_B: Def = { ...HEROI, arm: 1.02 };
 const p513b = (c: Ctx): Saida => {
   const { t, tt } = c, hx = 0.19, hz = 0.14, B: V3 = [0.2145, MESA + 0.0104, 0.186], vai = ease("in", sm(1.3, 1.7, tt)), p0: V3 = [0.2, MESA + 0.008, 0.236], l0: V3 = [0.2, MESA + 0.008 + 0.225, 0.236 - 1], cam: Cam = { p: mix3(p0, [B[0], B[1], B[2] + 0.004], vai), l: mix3(l0, [B[0], B[1], B[2] - 1], vai), fov: 40, near: 0.001 };
   const RY = hx + 0.031, at: At = (u) => {
     const mast = 0.5 + 0.5 * Math.sin(u * 34), p = seq(u, [[0, [P(F.determinado), { puff: 0.9, mo: 0, np: -0.02, ny: 0 }, both(M.barriga)]], [0.4, [F.sagaz, { puff: 0.7, ny: 0.55, gx: 0.8, gy: 0.3, np: -0.05 }], 0.1], [0.56, { sh: 0.2, nk: 0.04 }, 0.08], [0.9, [F.esperanca, { puff: 0.3, y: 0.08, p0: 0.85, p1: 0.85, nk: 0.1, ny: 0.5, gx: 0.8 }], 0.09, "back"], [1.18, [F.tedio, { puff: 0, y: 0, p0: 0, p1: 0, nk: 0, sh: -0.1, ny: 0.1, gx: 0, gy: 0 }], 0.1, "out"], [1.34, { cr: 0.08, np: 0.1 }, 0.1]]);
-    p.mw = p.puff > 0.5 ? 0.2 + 0.12 * mast : p.mw; const w = W(hx, hz, 0.08, KH, MESA + 0.0006), h = 0.0218 + (u > 0.9 && u < 1.18 ? 0.0011 : 0); w.w1 = [[mix(hx + 0.002, RY - 0.0245 + 0.0035, 1), MESA + h, hz + 0.001], win(u, 0.5, 1.16, 0.06)]; return { p, w };
+    p.mw = p.puff > 0.5 ? 0.2 + 0.12 * mast : p.mw; const w = W(hx, hz, 0.08, KH, MESA + 0.0006), h = 0.0218 + (u > 0.9 && u < 1.18 ? 0.0011 : 0); w.w1 = [[hx + 0.0062, MESA + h - 0.0002, hz + 0.0054], win(u, 0.5, 1.16, 0.06)]; return { p, w };
   };
   const al: At = (u) => { const p = seq(u, [[0, [P(F.determinado), SENTA, { puff: 0.9, cp: 0.16, np: 0.2, ny: 0.2, gx: 0.5, gy: -0.8 }]], [0.6, [F.sagaz, { puff: 0.7, nr: 0.12, gx: 0.6, gy: -0.8 }], 0.1], [1.0, [F.espanto, { puff: 0.2, np: 0.26, nr: 0, gx: 0.5, gy: -0.9, mo: 0.05 }], 0.1], [1.26, [F.tedio, { puff: 0, nr: 0.1, gx: 0.5, gy: -0.8 }], 0.12]]), w = W(-0.1, -0.68, 0.25, undefined, YS); w.w0 = [[-0.3, MESA + 0.03, -0.44], 1]; w.w1 = [[0.2, MESA + 0.04, -0.43], 1]; return { p, w }; };
   return { cam, luz: <LuzCozinha hora="manha" alvo={[0.2, MESA + 0.01, 0.13]} r={0.22} />, foco: [hx, MESA + 0.014, hz], faixa: 0.4, boke: 1.8, ao: 0.01, dom: <Clarao op={sm(1.55, 1.68, tt)} c="#0b0a1e" />,
     nos: (<Traco.Provider value={0.0012}><Cozinha t={t} hora="manha" cam={cam.p} jogos={JOGOS} cadeiras={CADV} traco={0.004} /><Perto k="madeira" p={[hx, MESA, 0.1]} /><Traco.Provider value={0.0024}><Posta sem="jc" leite={[0.046, 0.045, 0.05]} aneis={[8, 14, 11]} t={tt} /></Traco.Provider>
       <Traco.Provider value={0.0042}><Gente d={LIAPC} at={al} t={tt} t0={0} cam={cam.p} q={900} seed={2} ol={0.5} cabeca={<CabeloLia />} /></Traco.Provider><Torrada p={[0.2, MESA + 0.1, -0.405]} r={[0.1, 0, 0.1]} mord={3} />
       <AnelMordido p={[hx, MESA + 0.0082, hz]} r={[PI / 2 - 0.12, 0, PI]} m={1} /><Colher p={[RY, MESA + 0.0222, hz - 0.004]} r={[0, PI, 0]} /><Anel p={B} c="#ffc83a" /><Migalhas p={[hx, MESA + 0.0008, hz + 0.008]} r={0.014} n={9} s={0.0014} c="#ffb76a" />
-      <Vivo d={HEROI} at={at} t={tt} t0={0} cam={cam.p} q={900} seed={1} cabeca={PINGOS} /></Traco.Provider>) };
+      <Vivo d={HEROI_B} at={at} t={tt} t0={0} cam={cam.p} q={900} seed={1} cabeca={PINGOS} /></Traco.Provider>) };
 };
 
 export const CENA5C: Plano[] = [
