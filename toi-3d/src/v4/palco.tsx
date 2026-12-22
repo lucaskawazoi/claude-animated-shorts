@@ -15,7 +15,7 @@ import VOZ from "./voz.json";
 export type Cam = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
 export type Ctx = { t: number; /** segundos desde o corte */ tt: number; /** duração do plano */ d: number; f: number };
 export type Saida = { cam: Cam; nos: React.ReactNode; luz?: React.ReactNode; /** foco: ponto do mundo ou distância; faixa nítida em metros; tamanho do desfoque */ foco?: V3 | number; faixa?: number; boke?: number; ao?: number;
-  borra?: { dir?: [number, number]; zoom?: number }; ca?: number; dom?: React.ReactNode; sat?: number; contraste?: number; vin?: number; nevoa?: [string, number, number]; tremor?: [number, number, number] };
+  borra?: { dir?: [number, number]; zoom?: number }; ca?: number; dom?: React.ReactNode; sat?: number; contraste?: number; vin?: number; nevoa?: [string, number, number]; tremor?: [number, number, number]; /** filtro CSS sobre a imagem 3D (foto antiga, noite) */ filtro?: string };
 export type Plano = { id: string; t0: number; f: (c: Ctx) => Saida };
 
 /** energia da voz do Johnny no instante t (0..1), para a boca de quem fala */
@@ -33,7 +33,7 @@ const Lente: React.FC<{ c: Cam; tr?: [number, number, number]; nevoa?: Saida["ne
 export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; w: number; h: number }> = ({ s, chave, leve, w, h }) => {
   const foco = s.foco === undefined ? dist3(s.cam.p, s.cam.l) : typeof s.foco === "number" ? s.foco : dist3(s.cam.p, s.foco);
   return (<AbsoluteFill style={{ background: "#2f86e6", overflow: "hidden" }}>
-    <ThreeCanvas key={chave} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
+    <div style={{ position: "absolute", inset: 0, filter: s.filtro }}><ThreeCanvas key={chave} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
       <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} />{s.luz}{s.nos}
       {leve ? null : <EffectComposer multisampling={4}>
         <N8AO aoRadius={s.ao ?? foco * 0.12} distanceFalloff={1} intensity={1.7} color="#3a2a6a" halfRes />
@@ -41,7 +41,7 @@ export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; w: number
         <MotionBlur ca={s.ca ?? 0} dir={s.borra?.dir} zoom={s.borra?.zoom} />
         <HueSaturation saturation={s.sat ?? 0.08} /><BrightnessContrast brightness={0} contrast={s.contraste ?? 0.03} /><Vignette offset={0.36} darkness={s.vin ?? 0.32} />
       </EffectComposer>}
-    </ThreeCanvas>
+    </ThreeCanvas></div>
     {s.dom ? <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${w / 1920})`, transformOrigin: "0 0" }}>{s.dom}</div> : null}
   </AbsoluteFill>);
 };

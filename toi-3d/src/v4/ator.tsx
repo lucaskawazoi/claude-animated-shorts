@@ -62,14 +62,14 @@ export const Bone: React.FC<{ d: Def; inc?: number; k?: number }> = ({ d, inc = 
   <TM geo={GEO.sph} c={c} p={[0, 0.15, 0.485]} r={[0.2, 0, 0]} s={[0.86, 0.06, 0.62]} noOl />
   <TM geo={GEO.sphL} c={dd} p={[0, 0.572, 0]} s={[0.12, 0.06, 0.12]} ol={0.8} />
 </group>); };
-const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: boolean; lod: number }> = ({ d, sx, sz, tu, semBone, lod }) => {
+const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: boolean; inc?: number; lod: number }> = ({ d, sx, sz, tu, semBone, inc, lod }) => {
   const c = d.hairC, N = (n: number, f: (i: number) => React.ReactNode) => Array.from({ length: n }, (_, i) => f(i));
   switch (d.hair) {
     case "raio": return (<><TM geo={domo(1.16)} c={c} r={[-0.2, 0, 0]} />
       {[-0.25, -0.085, 0.085, 0.25].map((x, i) => <Bola key={i} c={c} p={[x, 0.275 - Math.abs(x) * 0.13, Math.sqrt(0.2 - x * x) + 0.012]} r={[-0.5, x * 1.2, (i % 2 ? -1 : 1) * 0.3]} s={[0.215, 0.165, 0.115]} />)}
       <Raio p={[0.02, 0.485, -0.01]} r={[sz * 0.6, 0, -0.14 - sx * 0.7]} c={c} b={0.25 + sx * 1.5 + tu} /></>);
     case "bone": return (<>
-      {!semBone ? <Bone d={d} /> : <><TM geo={domo(1.3, 0.528)} c={c} r={[-0.25, 0, 0]} />{N(13, (i) => { const a = i * 2.4, r = 0.2 + 0.3 * rnd(i + 3), y = Math.sqrt(Math.max(0, 0.29 - r * r)); return <Bola key={i} c={c} p={[Math.cos(a) * r + sx * 0.05, y + 0.03, Math.sin(a) * r - 0.05]} r={[sz * 0.5 + 0.5 * (rnd(i) - 0.5), a, 0.4 - sx]} s={[0.15, 0.28, 0.13]} />; })}
+      {!semBone ? <Bone d={d} inc={inc} /> : <><TM geo={domo(1.3, 0.528)} c={c} r={[-0.25, 0, 0]} />{N(13, (i) => { const a = i * 2.4, r = 0.2 + 0.3 * rnd(i + 3), y = Math.sqrt(Math.max(0, 0.29 - r * r)); return <Bola key={i} c={c} p={[Math.cos(a) * r + sx * 0.05, y + 0.03, Math.sin(a) * r - 0.05]} r={[sz * 0.5 + 0.5 * (rnd(i) - 0.5), a, 0.4 - sx]} s={[0.15, 0.28, 0.13]} />; })}
         {[-0.24, -0.08, 0.1, 0.26].map((x, i) => <Bola key={`f${i}`} c={c} p={[x, 0.27, Math.sqrt(0.22 - x * x)]} r={[-0.6, 0, (i % 2 ? -0.5 : 0.4) - sx]} s={[0.17, 0.2, 0.1]} />)}</>}
       <TM geo={domo(1.62, 0.522)} c={c} r={[-0.66, 0, 0]} />
       {[-1, 1].map((s) => <TM key={s} geo={GEO.sph} c={c} p={[s * 0.47, 0.03, 0.13]} s={[0.09, 0.3, 0.15]} r={[0.1, 0, s * 0.1]} />)}
@@ -110,10 +110,10 @@ const choque = (seed: number) => desenho(`choque-${seed}`, 2.6, 2.6, 260, (g) =>
 export const bolhaT = desenho("bolha", 1, 1, 256, (g) => { g.fillStyle = "rgba(196,232,255,0.72)"; g.beginPath(); ell(g, 0, 0, 0.44, 0.44); g.fill(); g.lineWidth = 0.035; g.strokeStyle = INK; g.stroke(); g.fillStyle = "#fff"; g.beginPath(); ell(g, -0.17, -0.17, 0.1, 0.065, -0.7); g.fill(); });
 
 export type AtorP = { d: Def; p: Pose; w: World; t: number; cam: V3; q?: number; lod?: number; /** cor da luz sobre o rosto (noite, sombra) */ tint?: string;
-  /** mola do cabelo [lado, frente] em rad */ sec?: [number, number]; semBone?: boolean; oculos?: string; aura?: number; choque?: number; bolha?: number; /** o que vai na cabeça, em cada mão */ cabeca?: React.ReactNode; mao0?: React.ReactNode; mao1?: React.ReactNode; soCabeca?: boolean; ol?: number };
+  /** mola do cabelo [lado, frente] em rad */ sec?: [number, number]; semBone?: boolean; /** inclinação do boné (− levanta a aba) */ bone?: number; oculos?: string; aura?: number; choque?: number; bolha?: number; /** o que vai na cabeça, em cada mão */ cabeca?: React.ReactNode; mao0?: React.ReactNode; mao1?: React.ReactNode; soCabeca?: boolean; ol?: number };
 const FT = new Map<string, FaceTex>();
 let uid = 0;
-export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, soCabeca, ol = 1 }) => {
+export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, bone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, soCabeca, ol = 1 }) => {
   const key = React.useMemo(() => `${d.id}#${uid++}`, [d.id]);
   const face = React.useMemo(() => { const f = new FaceTex(q); FT.set(key, f); return f; }, [key, q]);
   React.useEffect(() => () => { face.tex.dispose(); face.mat.dispose(); FT.delete(key); }, [face, key]);
@@ -153,7 +153,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
           <group position={[0, -0.47, 0]} scale={[1 - 0.45 * hj, 1 + hj, 1 - 0.3 * hj]}><group position={[0, 0.47, 0]}>
             <TM geo={GEO.sph} c={d.skin} mk="skin" />
             <mesh geometry={shell} material={face.mat} renderOrder={5} />
-            <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} lod={lod} />
+            <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} />
             <Oculos d={d} k={oculos} />
             {cabeca}
           </group></group>

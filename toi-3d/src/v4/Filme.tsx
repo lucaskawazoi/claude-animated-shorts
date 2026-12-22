@@ -2,5 +2,6 @@
 import React from "react";
 import { Filme } from "./palco";
 import { CENA1 } from "./cena1";
-export const V4_FIM = 36.52;
-export const V4Filme: React.FC<{ leve?: boolean }> = ({ leve }) => <Filme planos={CENA1} fim={V4_FIM} leve={leve} />;
+import { CENA2 } from "./cena2";
+export const V4_FIM = 61.76;
+export const V4Filme: React.FC<{ leve?: boolean }> = ({ leve }) => <Filme planos={[...CENA1, ...CENA2]} fim={V4_FIM} leve={leve} />;

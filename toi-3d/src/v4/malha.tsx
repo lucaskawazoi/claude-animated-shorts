@@ -23,9 +23,9 @@ export const inkM = (w: number, px = 2.3, c = INK) => {
     m = new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide }); const u = { olw: { value: ww }, olp: { value: px } };
     m.onBeforeCompile = (s) => { s.uniforms.olw = u.olw; s.uniforms.olp = u.olp; s.vertexShader = "uniform float olw;\nuniform float olp;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
   vec3 oN = normalize(normalMatrix * normal); vec2 oD = (projectionMatrix * vec4(oN, 0.0)).xy; float oL = length(oD);
-  float pxW = olw * projectionMatrix[1][1] / max(gl_Position.w, 1e-6) * 540.0; float t = max(olp, pxW);
-  if (oL > 1e-5) { oD /= oL; float asp = projectionMatrix[1][1] / projectionMatrix[0][0]; gl_Position.xy += vec2(oD.x / asp, oD.y) * t / 540.0 * gl_Position.w; }`); };
-    m.customProgramCacheKey = () => "ink-v4"; oc.set(key, m);
+  float oF = max(olp / 540.0 * gl_Position.w, olw * projectionMatrix[1][1]); // finito também para vértice atrás da câmera (senão a casca cobre a tela)
+  if (oL > 1e-5) { oD /= oL; float asp = projectionMatrix[1][1] / projectionMatrix[0][0]; gl_Position.xy += vec2(oD.x / asp, oD.y) * oF; }`); };
+    m.customProgramCacheKey = () => "ink-v4b"; oc.set(key, m);
   }
   return m;
 };
