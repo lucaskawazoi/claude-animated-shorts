@@ -7,7 +7,7 @@ def em(corte):
 def respira(d=1.3, f=1.0): return borda(faixa(ruido(d), 90 * f, 620 * f) * np.hanning(int(d * SR)) ** 1.2, 0.05, 0.1)
 
 
-B(547.16, "c31f8ca68e", -23, corta=3.95, some=0.3); B(551.06, "27c0154c31", -29, corta=14.4, some=0.4); B(565.5, "c31f8ca68e", -27, corta=2.5, some=0.4); B(568.0, "27c0154c31", -30, corta=7.2, some=0.3, de=6.0); B(575.2, "c31f8ca68e", -26, corta=1.6, some=0.4, de=8.0); B(576.8, "27c0154c31", -27, corta=3.9, some=0.5, de=12.0)
+B(547.16, "c31f8ca68e", -23, corta=3.95, some=0.3); B(551.06, "27c0154c31", -29, corta=14.4, some=0.4); B(565.5, "c31f8ca68e", -27, corta=2.5, some=0.4); B(568.0, "27c0154c31", -30, corta=7.2, some=0.3); B(575.2, "c31f8ca68e", -26, corta=1.6, some=0.4, de=8.0); B(576.8, "27c0154c31", -27, corta=3.9, some=0.5, de=2.0)
 # ---------------- 16.1 deita na rua
 p = em(547.16); p(0.0, junta(esfrega(0.85, 3, (260, 2200)), 0.5 * bib("2584d99476")[: int(0.9 * SR)]), -12, nome="a avó puxa a manta de cem cobertores"); [p(0.06 + 0.13 * k, passo(1.5), -21, nome="a avó corre") for k in range(6)]; p(0.95, borracha(70, 110, 0.36), -17, nome="o braço"); p(1.5, clique(), -6, nome="tlec, apaga o poste"); p(1.7, respira(1.2), -14, nome="respiração dele")
 p = em(549.3); p(0.72, junta(pesado(0.9), 0.4 * respira(0.7)), -13, nome="o queixo na calçada"); p(0.86, xilo(NOTA(7), 0.4), -17, nome="a luz no olho"); [p(0.1 + 0.16 * k, toc(300, 0.06), -20, pan=-0.4, nome="o cachorro chega") for k in range(5)]; p(1.1, tum(100, 0.2, 0.05), -18, pan=-0.2, nome="deita"); p(1.2, respira(0.5, 1.6), -20, nome="suspira")
