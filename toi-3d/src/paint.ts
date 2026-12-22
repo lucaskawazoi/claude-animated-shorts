@@ -6,8 +6,8 @@ export const NAVY = "#1f1b4d";
 export type G = CanvasRenderingContext2D;
 const texCache = new Map<string, THREE.CanvasTexture>();
 
-export function canvasTex(key: string, w: number, h: number, ppu: number, draw: (g: G) => void): THREE.CanvasTexture {
-  const s = Math.min(ppu, 2048 / Math.max(w, h));
+export function canvasTex(key: string, w: number, h: number, ppu: number, draw: (g: G) => void, max = 2048): THREE.CanvasTexture {
+  const s = Math.min(ppu, max / Math.max(w, h));
   const k = `${key}|${w}|${h}|${Math.round(s)}`;
   const hit = texCache.get(k);
   if (hit) return hit;

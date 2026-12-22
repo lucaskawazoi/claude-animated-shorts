@@ -30,6 +30,10 @@ Uma cena = um arquivo `cenaNN.tsx`; objetos novos do lote = `coisas-<lote>.tsx`;
 - `Vivo` dá respiração, piscada, mola no cabelo e boca na voz (`diz={[de, até]}`); `seed` diferente para cada um. `lod={1}` turma, `lod={2}` bem longe; `q` = nitidez do rosto (1024+ em close).
 - O motor já faz sozinho: mão nunca dentro da cabeça nem do tronco; palma e topete viram para a câmera; nuca com cabelo; contorno de espessura fixa na tela.
 
+- **Boné-bolha (a assinatura do filme):** `raiox={1}` no `Ator`/`Vivo` do Teo faz o pano virar vidro e inchar; quem está dentro é `cabeca={<Piloto pose={…} t={tt} cam={cam.p} puxa={[1, 1]} />}`
+  (`piloto.tsx`; poses `PILOTO.segura/esquerda/direita/osDois`; `solto`, `semFio`). Reserve 0,7 m acima da cabeça no quadro. O de fora e o de dentro fazem a mesma coisa no mesmo quadro: é a piada.
+- Relógio: `salta={posição}` faz a figura do mostrador pular quando o ponteiro passa; `noite` apaga o mostrador e deixa o ponteiro de néon.
+
 ## 3. Câmera, luz, efeito
 - `fov` 30–42; close do rosto em cheio pelo menos 1 plano em 5. Câmera só anda com motivo. Plano médio dura 1,3 s; nenhum acima de 2,5 s sem algo novo no meio.
 - `foco` no rosto que conta a história; `faixa` ≈ 0,6–1,2 em close; `borra.dir` até 0,02 e só no movimento rápido.
@@ -52,6 +56,12 @@ Regras do Lucas: sem LETRA na imagem (número e ícone podem); a cara do herói 
 7. Boca triste com dentes virava bico; lente de óculos lavava o olho; oclusão (`ao`) alta sujava o rosto em close.
 8. Tudo igual: se dois planos seguidos têm o mesmo tamanho de gente e a mesma cara, um deles está errado.
 
+9. A piada que só se entende por dentro: a cabine sozinha parecia uma floresta. Mostre **de fora** primeiro, uma vez, e só depois entre.
+10. A explicação depois do close: o pé no corredor só fez sentido com a casa inteira vista antes. Primeiro o todo, depois o pedaço.
+11. Perfil puro (90°) perde a boca: vire o corpo ≈ 25° e a cabeça ≈ 35° para a câmera.
+12. Piscada caindo na reação: `seed` diferente muda a hora da piscada (confira o quadro do susto).
+13. Escova, copo, telefone: o objeto encosta na boca, não na bochecha; ajuste a mão até o objeto chegar, não a mão.
+
 ## 6. Laço de trabalho (não renderize na VM; `NA_VM=1` só para quadro parado)
 `~/.local/share/my-hub/canal-toi/v4-trabalho/dev.sh` manda `src/` para a máquina da nuvem e traz de volta:
 - `dev.sh filme <COMP>leve <de s> <até s> <nome>`: prévia leve e folhas a 6 quadros por segundo (≈ 2 min para 36 s). `FPS=12` para pancada.
@@ -62,3 +72,18 @@ Regras do Lucas: sem LETRA na imagem (número e ícone podem); a cara do herói 
 ## 7. Som
 Os efeitos entram pelo instante da batida, com os mesmos números do plano: `scripts/ep1-som-v4.py` (cabeçalho explica os níveis). Um som por ideia, seco, curto; detalhe cede à voz;
 batida-herói (`heroi=True`) no máximo 1 a cada 10 s; os silêncios escritos na direção ficam sem trilha. Nada de API: acervo pago ou síntese.
+
+## 8. Segunda passada: só beleza (depois da cena pronta, antes de entregar)
+A folha de 6 quadros por segundo esconde defeito: olhe **um quadro de cada plano em 1920×1080**, um por vez, com a ordem «este quadro tem de ser foto de parede». Na cena 1–4 isso achou 20 defeitos que três leituras de folha não viram.
+**Já existe pronto (use, não refaça):** `Patio` (escola pintada, hera, giz, grama), `Casa` (tábuas, floreira, telha), `Arvore`, `Arbusto flor=`, `Vaso`, `Capim faixas=`, `NuvemFofa` (vista de cima), `Feira`/`BarracaV`/`Baloes`
+(cena3), `Velharias` (homenagens), `Quarto` (hora muda a cor da parede, vista e estrelas na janela, reflexo no chão, brinquedos), `Prateleira`, `Brinquedos`; em `efeitos`: `NaLente` + `Touceira`/`Galho` (primeiro plano
+desfocado preso à câmera), `Ciscos` (poeira de luz); em `cabine`: `Facho … livre semPe` (raio de sol sem recorte duro).
+**O que procurar no quadro grande:**
+1. Área lisa grande (parede, chão, céu): ponha desenho por textura de canvas (tábua, tijolo, sombra do beiral, mancha, risco de giz), não mais objetos. `desenho(…, ppu, f, 4096)` se a peça tem mais de 10 m.
+2. Fundo sem história: cada lugar ganha 3 coisas que só aquele dono teria (o esqueleto da aula de ciências, a amarelinha, o baú de brinquedos).
+3. Sem profundidade: algo desfocado na frente, a ação no meio, ar claro no fundo. O rosto continua sendo o ponto mais claro e limpo.
+4. Luz sem hora: diga a hora pela cor da parede, pela vista e por um desenho de luz no chão. Noite é azul, nunca marrom. Ponto de luz longe do teto (perto, estoura uma mancha).
+5. Coisa branca passando na frente de cabeça branca (gaivota, nuvem, poeira) lê como risco no rosto. Objeto de cenário na frente do rosto de quem fala: mude o objeto.
+6. Listras na parede distante quando a câmera está perto do chão: planos colados demais. Afaste a decoração 5 cm da parede.
+7. Efeito que some por transparência vira fantasma: faça sumir encolhendo.
+8. Disco sem detalhe (corneta de frente, bule de costas) não se reconhece: gire até a silhueta dizer o que é.

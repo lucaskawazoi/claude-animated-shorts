@@ -81,7 +81,7 @@ const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: b
       <group rotation={[0, gira, 0]}><Raio p={[0.02, 0.485, -0.01]} r={[sz * 0.6, 0, -0.14 - sx * 0.7]} c={c} b={0.25 + sx * 1.5 + tu} /></group></>);
     case "bone": return (<>
       {!semBone ? <Bone d={d} inc={inc} rx={rx} /> : <><TM geo={domo(1.3, 0.528)} c={c} r={[-0.25, 0, 0]} />{N(13, (i) => { const a = i * 2.4, r = 0.2 + 0.3 * rnd(i + 3), y = Math.sqrt(Math.max(0, 0.29 - r * r)); return <Bola key={i} c={c} p={[Math.cos(a) * r + sx * 0.05, y + 0.03, Math.sin(a) * r - 0.05]} r={[sz * 0.5 + 0.5 * (rnd(i) - 0.5), a, 0.4 - sx]} s={[0.15, 0.28, 0.13]} />; })}
-        {[-0.24, -0.08, 0.1, 0.26].map((x, i) => <Bola key={`f${i}`} c={c} p={[x, 0.27, Math.sqrt(0.22 - x * x)]} r={[-0.6, 0, (i % 2 ? -0.5 : 0.4) - sx]} s={[0.17, 0.2, 0.1]} />)}</>}
+        {[-0.24, -0.08, 0.1, 0.26].map((x, i) => <Bola key={`f${i}`} c={c} p={[x, 0.27, Math.sqrt(0.22 - x * x)]} r={[-0.6, 0, (i % 2 ? -0.5 : 0.4) - sx]} s={[0.17, 0.2, 0.1]} />)}<Bola c={c} p={[0.012, 0.335, 0.44]} r={[-0.75, 0, -sx]} s={[0.17, 0.2, 0.11]} /></>}
       <TM geo={domo(1.62, 0.522)} c={c} r={[-0.66, 0, 0]} />
       {[-1, 1].map((s) => <TM key={s} geo={GEO.sph} c={c} p={[s * 0.485, 0.03, 0.134]} s={[0.11, 0.31, 0.17]} r={[0.1, -s * 0.27, s * 0.06]} pz={1.5} />)}
       {[-0.27, -0.09, 0.09, 0.27].map((x, i) => <TM key={`n${i}`} geo={GEO.mecha} c={c} p={[x + sx * 0.05, -0.19, -0.44 + x * x * 0.6]} r={[Math.PI - 0.45 + sz * 0.6, 0, x * 0.8 + sx * 0.6]} s={[0.2, 0.26, 0.13]} />)}</>);
@@ -122,6 +122,8 @@ export const bolhaT = desenho("bolha", 1, 1, 256, (g) => { g.fillStyle = "rgba(1
 
 export type AtorP = { d: Def; p: Pose; w: World; t: number; cam: V3; q?: number; lod?: number; /** cor da luz sobre o rosto (noite, sombra) */ tint?: string;
   /** mola do cabelo [lado, frente] em rad */ sec?: [number, number]; semBone?: boolean; /** inclinação do boné (− levanta a aba) */ bone?: number; /** boné em raio-x, 0..1 */ raiox?: number; oculos?: string; aura?: number; choque?: number; bolha?: number; /** o que vai na cabeça, em cada mão */ cabeca?: React.ReactNode; mao0?: React.ReactNode; mao1?: React.ReactNode; soCabeca?: boolean; ol?: number; /** o que calça em cada pé no lugar do tênis */ pes?: [React.ReactNode, React.ReactNode] };
+/** a mesma cor, mais escura (o avesso do moletom) */
+const escuro = (c: string, k: number) => `#${new THREE.Color(c).multiplyScalar(k).getHexString()}`;
 const FT = new Map<string, FaceTex>();
 let uid = 0;
 export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, bone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, soCabeca, ol = 1, pes, raiox = 0 }) => {
@@ -155,7 +157,8 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
         {soCabeca ? null : <>
           {[0, 1].map((i) => <React.Fragment key={`l${i}`}><TM geo={le[i].g} c={d.legs} /><group position={v3(j.ank[i])} quaternion={limbs[i].qf}>{pes?.[i] ?? <Tenis d={d} lod={lod} />}</group></React.Fragment>)}
           <TM geo={tor.g} c="#ffffff" mat={toonM("#ffffff", "body", tex)} />
-          {d.hood ? <group position={chestAt(0, -0.045, -0.045)} quaternion={j.qc}><TM geo={GEO.tor} c={d.top} r={[Math.PI / 2 - 0.3, 0, 0]} s={[0.47 * (0.45 + 0.55 * d.girth / 0.84), 0.44 * (0.45 + 0.55 * d.girth / 0.84), 1.35]} />{lod < 2 ? <TM geo={GEO.sph} c={d.topD} p={[0, -0.06, -0.24]} s={[0.4, 0.26, 0.2]} ol={0.9} /> : null}</group> : d.kind === "jacket" ? null : <group position={chestAt(0, -0.02, 0)} quaternion={j.qc}><TM geo={GEO.tor} c={d.topD} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.29 * d.girth / 0.84, 0.27, 0.62]} /></group>}
+          {lod > 1 ? null : <mesh geometry={GEO.cyl} material={toonM(escuro(d.topD, 0.42))} position={v3(pts[0].clone().addScaledVector(upP, -0.06 * prof[0] * g0))} quaternion={j.qp} scale={[1.83 * prof[0] * g0, 0.006, 1.83 * prof[0] * g0 * d.depth]} />}
+          {d.hood ? <group position={chestAt(0, -0.045, -0.045)} quaternion={j.qc}><TM geo={GEO.tor} c={d.top} r={[Math.PI / 2 - 0.3, 0, 0]} s={[0.47 * (0.45 + 0.55 * d.girth / 0.84), 0.44 * (0.45 + 0.55 * d.girth / 0.84), 1.35]} />{lod < 2 ? <TM geo={GEO.sph} c={d.topD} p={[0, -0.06, -0.24]} s={[0.4, 0.26, 0.2]} ol={0.9} /> : null}</group> : d.kind === "jacket" ? null : <group position={chestAt(0, -0.02, 0)} quaternion={j.qc}><TM geo={GEO.tor} c={d.topD} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.29 * d.girth / 0.84, 0.27, 0.62]} /><TM geo={GEO.tor} c={d.top} p={[0, -0.034, 0.004]} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.292 * d.girth / 0.84, 0.274, 0.62]} noOl /></group>}
           {p.nk > 0.06 || d.neck > 0.02 ? <TM geo={GEO.cyl} c={d.skin} mk="skin" p={v3(j.neck.clone().lerp(j.head, 0.3))} q={new THREE.Quaternion().setFromUnitVectors(up, j.head.clone().sub(j.neck).normalize())} s={[0.2, j.neck.distanceTo(j.head) * 0.9, 0.2]} /> : null}
           {d.cord && lod < 2 ? [-1, 1].map((s) => <group key={`c${s}`} position={chestAt(s * 0.075, -0.1, 0.235 * d.girth / 0.84)} quaternion={cordQ(s)}><mesh geometry={GEO.capo} material={toonM(d.cord!)} position={[0, -0.09, 0]} scale={[0.026, 0.09, 0.026]} /><mesh geometry={GEO.sphL} material={toonM(d.cord!)} position={[0, -0.185, 0]} scale={[0.036, 0.05, 0.036]} /></group>) : null}
           {d.id.startsWith("heroi") && lod < 2 ? <group position={v3(pts[8].clone().add(new THREE.Vector3(0.185, 0.03, 0.262).applyQuaternion(j.qc)))} quaternion={j.qc}><Raio p={[0, -0.05, 0]} r={[-0.18, 0.42, -0.1]} s={0.42} c={d.cord!} b={0} /></group> : null}
@@ -183,7 +186,7 @@ const Marcas: React.FC<{ p: Pose; d: Def; at: V3; k: number; cam: V3; t: number;
     {au > 0.02 ? <Placa t={aura(f2)} p={pt(0, 0.05, -0.62)} s={2.6 * k * (0.9 + 0.1 * au)} cam={cam} op={cl(au)} o={-1} /> : null}
     {ch > 0.02 ? <Placa t={choque(f2)} p={pt(0, 0, -0.62)} s={2.6 * k * (0.75 + 0.3 * ch)} cam={cam} op={cl(ch * 2)} o={-1} /> : null}
     {p.sweat > 0.05 ? [[0.44, 0.3, 0.9, 0], [-0.46, 0.18, 0.7, 0.4]].map(([x, y, s, o], i) => { const u = ((t * 0.55 + o) % 1); return i && p.sweat < 0.7 ? null : <Placa key={i} t={gota} p={pt(x + (x > 0 ? 0.05 : -0.05), y - 0.32 * u * u, 0.42)} s={[0.3 * s * k * p.sweat, 0.4 * s * k * p.sweat]} cam={cam} op={1 - sm(0.8, 1, u)} o={13} />; }) : null}
-    {bolha > 0.03 ? <Placa t={bolhaT} p={pt(0.12 + 0.13 * bolha, -0.14 + 0.05 * bolha, 0.56)} s={0.42 * bolha * k} cam={cam} o={13} /> : null}
+    {bolha > 0.03 ? <Placa t={bolhaT} p={pt(0.03 + 0.1 * bolha, -0.19 - 0.02 * bolha, 0.56)} s={0.42 * bolha * k} cam={cam} o={13} /> : null}
   </>);
 };
 

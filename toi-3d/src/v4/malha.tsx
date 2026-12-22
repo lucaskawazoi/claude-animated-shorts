@@ -92,4 +92,4 @@ export const Placa: React.FC<{ t: THREE.Texture; p: V3; s: number | [number, num
   const [w, h] = typeof s === "number" ? [s, s] : s;
   return op <= 0.01 ? null : <mesh position={p} quaternion={q} material={m} renderOrder={o}><planeGeometry args={[w, h]} /></mesh>;
 };
-export const desenho = (key: string, w: number, h: number, ppu: number, f: (g: G) => void) => canvasTex(`v4-${key}`, w, h, ppu, f);
+export const desenho = (key: string, w: number, h: number, ppu: number, f: (g: G) => void, max?: number) => canvasTex(`v4-${key}`, w, h, ppu, f, max);
