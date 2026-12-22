@@ -32,9 +32,10 @@ export const inkM = (w: number, px = 2.3, c = INK, pz = 0) => {
 };
 /** espessura de contorno (mundo) que os objetos herdam do boneco/cena; TX = cor de luz sobre os rostos */
 export const Traco = React.createContext(0.011);
+const O3: V3 = [0, 0, 0];
 export const TM: React.FC<{ geo: THREE.BufferGeometry; c: string; p?: V3; r?: V3; s?: V3 | number; q?: THREE.Quaternion; mk?: "body" | "skin" | "soft"; map?: THREE.Texture; ol?: number; noOl?: boolean; sh?: boolean; rs?: boolean; mat?: THREE.Material; o?: number; /** puxa o traço para a câmera, em espessuras */ pz?: number }> = ({ geo, c, p, r, s, q, mk, map, ol = 1, noOl, sh = true, rs, mat, o, pz }) => {
   const w = React.useContext(Traco);
-  return (<group position={p} rotation={r} scale={s as any} quaternion={q}>
+  return (<group position={p ?? O3} scale={(s ?? 1) as any} {...(q ? { quaternion: q } : { rotation: r ?? O3 })}>
     <mesh geometry={geo} material={mat ?? toonM(c, mk, map)} castShadow={sh} receiveShadow={rs} renderOrder={o} />
     {noOl ? null : <mesh geometry={geo} material={inkM(w * ol, undefined, undefined, pz)} renderOrder={o} />}
   </group>);
