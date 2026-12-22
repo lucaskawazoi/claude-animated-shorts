@@ -28,9 +28,9 @@ export const rep7 = (t: THREE.Texture, x: number, y: number) => { const c = t.cl
 let A7: THREE.Texture, C7: THREE.Texture;
 /** só o chão: grama, calçadas, asfalto, faixa, bueiro */
 export const Chao7: React.FC<{ faixa?: boolean; verde?: string }> = ({ faixa = true, verde = "#7fd063" }) => { A7 ??= rep7(asf7(), 40, 1.15); C7 ??= rep7(calc7(), 80, 0.9); return (<>
-  <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.01, 0]} material={chaoM(verde)} receiveShadow><planeGeometry args={[420, 420]} /></mesh>
-  <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.002, 8.4]} material={chaoM("#ffffff", A7)} receiveShadow><planeGeometry args={[160, 4.7]} /></mesh>
-  {[5.2, 11.7].map((z) => <mesh key={z} rotation={[-PI / 2, 0, 0]} position={[0, 0.1, z]} material={chaoM("#ffffff", C7)} receiveShadow><planeGeometry args={[160, 1.75]} /></mesh>)}{[6.05, 10.75].map((z) => <Cx key={z} s={[160, 0.14, 0.2]} p={[0, 0.05, z]} c="#fff3e4" rd={0.03} ol={0.7} />)}
+  <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.01, 0]} material={chaoM(verde)} receiveShadow><planeGeometry args={[420, 420, 84, 84]} /></mesh>
+  <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.002, 8.4]} material={chaoM("#ffffff", A7)} receiveShadow><planeGeometry args={[160, 4.7, 32, 1]} /></mesh>
+  {[5.2, 11.7].map((z) => <mesh key={z} rotation={[-PI / 2, 0, 0]} position={[0, 0.1, z]} material={chaoM("#ffffff", C7)} receiveShadow><planeGeometry args={[160, 1.75, 32, 1]} /></mesh>)}{[6.05, 10.75].map((z) => <Cx key={z} s={[160, 0.14, 0.2]} p={[0, 0.05, z]} c="#fff3e4" rd={0.03} ol={0.7} />)}
   {faixa ? [0, 1, 2, 3, 4, 5].map((i) => <mesh key={i} rotation={[-PI / 2, 0, 0]} position={[0, 0.006, 6.55 + i * 0.74]} receiveShadow><planeGeometry args={[3.2, 0.42]} /><meshStandardMaterial color="#fffaf0" roughness={1} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></mesh>) : null}
   <group position={[-4.2, 0.008, 9.2]}><mesh rotation={[-PI / 2, 0, 0]}><circleGeometry args={[0.36, 32]} /><meshToonMaterial color="#6d668f" /></mesh>{[-0.18, -0.06, 0.06, 0.18].map((x) => <mesh key={x} rotation={[-PI / 2, 0, 0]} position={[x, 0.003, 0]}><planeGeometry args={[0.05, 0.44]} /><meshBasicMaterial color="#4d466e" /></mesh>)}</group></>); };
 

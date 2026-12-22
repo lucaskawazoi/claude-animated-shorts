@@ -183,9 +183,9 @@ export const GuardaSol: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (<gr
 export const Patio: React.FC<{ t?: number; gol?: React.ReactNode; lod?: number; semGol?: boolean; semCeu?: boolean; semBanco?: boolean }> = ({ t = 0, gol, lod = 0, semGol, semCeu, semBanco }) => {
   const q = quadraT(); return (<Traco.Provider value={0.022}>
     {semCeu ? null : <Ceu t={t} />}
-    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.02, 0]} material={chaoM("#5fc24f")} receiveShadow><planeGeometry args={[700, 700]} /></mesh>
-    {lod ? null : <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.011, 0]} material={gramaM()} receiveShadow><planeGeometry args={[108, 84]} /></mesh>}
-    <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0, 0]} material={chaoM("#ffffff", q)} receiveShadow><planeGeometry args={[26, 15]} /></mesh>
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.02, 0]} material={chaoM("#5fc24f")} receiveShadow><planeGeometry args={[700, 700, 140, 140]} /></mesh>
+    {lod ? null : <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.011, 0]} material={gramaM()} receiveShadow><planeGeometry args={[108, 84, 22, 17]} /></mesh>}
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0, 0]} material={chaoM("#ffffff", q)} receiveShadow><planeGeometry args={[26, 15, 6, 3]} /></mesh>
     {lod ? null : <Capim faixas={[[-13.4, 13.4, -9.3, -7.75, 150], [-13.4, 13.4, 7.72, 8.9, 150], [-17, 11.5, -16.9, -15.6, 130], [-13.5, -13.1, -8, 8, 50], [13.1, 13.5, -8, 8, 50], [-24, 24, -14.5, -10, 90], [-22, -14, -8, 12, 70], [14, 24, -8, 12, 70]]} />}
     <Escola p={[-3, 0, -21]} lod={lod} t={t} />
     {semGol ? null : gol ?? <Gol />}<Gol s={-1} />
