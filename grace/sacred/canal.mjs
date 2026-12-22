@@ -28,7 +28,7 @@ async function canais(para) {
         await p.locator('ytd-compact-link-renderer, yt-list-item-view-model', { hasText: /Switch account|Trocar de conta/ }).first().click({ timeout: 15000 });
         await p.waitForSelector('ytd-account-item-renderer', { timeout: 20000 });
         break;
-      } catch (e) { console.log(`menu da conta, tentativa ${i}:`, linha(e)); if (i === 3) throw e; await dorme(p, 5000); }
+      } catch (e) { console.log(`menu da conta, tentativa ${i}:`, linha(e)); if (i === 8) throw e; await dorme(p, 5000); }
     }
     await dorme(p, 1500);
     const lista = await p.evaluate(() => [...document.querySelectorAll('ytd-account-item-renderer')].map((e) => ({
