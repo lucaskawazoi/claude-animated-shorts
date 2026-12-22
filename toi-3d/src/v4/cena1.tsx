@@ -70,7 +70,7 @@ const p12 = (c: Ctx): Saida => {
       {tt < 0.5 ? <Bola p={[bx, 0.125, -0.128]} giro={[0, 0, -bx / 0.125]} /> : null}{[[1, -0.95, 0.3], [2, -1.5, 0.62], [3, -0.62, 1.0]].map(([n, z, s0]) => { const x = 1.5 - 3.4 * (tt - s0); return tt > s0 && x > -2.2 ? <Vivo key={n} d={TURMA[n]} at={(u) => ({ p: P0(F.alegre, corre((1.5 - 3.4 * (u - s0)) * 3, 1)), w: W(1.5 - 3.4 * (u - s0), z, -PI / 2) })} t={tt} t0={0} cam={cam.p} lod={1} q={128} semMola /> : null; })}
       <Joaninha p={[jx(tt), jy(tt), 0.004]} s={js} t={tt} cam={cam.p} ry={PI / 2 - 0.35 + 0.35 * sm(1.6, 2.2, tt)} anda={tt > 0.85 && tt < 1.6 ? tt : 0} asa={sm(2.18, 2.36, tt)} agacha={win(tt, 1.6, 2.2, 0.15)} olha={-0.3 * sm(1.6, 1.8, tt)} pit={-0.35 * voa} />
       <Vivo d={TEO} at={() => ({ p: seq(0, [[0, F.neutro]]), w: W(0.31, -0.42, 0.25) })} t={tt} t0={0} cam={cam.p} q={256} semMola />
-      <Poeira p={[-0.028, 0, 0.002]} t={tt - 0.3} s={0.014} dur={0.5} /><Poeira p={[0.02, 0, -0.05]} t={tt - 0.02} s={0.04} dur={0.6} dir={[-1, 0, 0]} /><Poeira p={[jx(tt), 0, 0.004]} t={tt - 2.4} s={0.02} dur={0.6} /></>),
+      <Poeira p={[-0.03, 0, -0.004]} t={tt - 0.3} s={0.008} dur={0.45} /><Poeira p={[0.03, 0, -0.075]} t={tt - 0.06} s={0.021} dur={0.5} dir={[-1, 0, 0]} /><Poeira p={[jx(tt), 0, -0.012]} t={tt - 2.4} s={0.0105} dur={0.55} /></>),
     { luz: dia([0, 0.02, 0], 0.45, { far: 8, dir: [-0.5, 0.9, 0.75] }), foco: l, faixa: 0.06, boke: 2.4, ao: 0.008, tremor: tremor(tt, [[0.02, 0.09], [0.3, 0.05]]), borra: { dir: [0.02 * (1 - sm(0, 0.35, tt)), 0] } });
 };
 
