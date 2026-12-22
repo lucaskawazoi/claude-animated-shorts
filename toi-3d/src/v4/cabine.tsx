@@ -17,7 +17,7 @@ const panoT = () => desenho("pano-bone", 6, 2, 220, (g) => { g.fillStyle = "#d93
 export const Fio: React.FC<{ a: V3; b: V3; tenso?: number; r?: number; cauda?: V3; t?: number; c?: string; r1?: number }> = ({ a, b, tenso = 0, r = 0.062, cauda, t = 0, c = "#6b3a1e", r1 }) => {
   const N = cauda ? 30 : 18, tb = useTubo(N, 10), A = new THREE.Vector3(...a), Bv = new THREE.Vector3(...b), L = A.distanceTo(Bv), k = 1 - tenso, up = new THREE.Vector3(0, 1, 0), sw = 0.05 * k * Math.sin(t * 6), M1 = A.clone().lerp(Bv, 0.36).addScaledVector(up, L * 0.5 * k).add(new THREE.Vector3(sw, 0, 0)), M2 = A.clone().lerp(Bv, 0.74).addScaledVector(up, L * 0.34 * k).add(new THREE.Vector3(sw * 1.4, 0, 0));
   const pts = [A, M1, M2, Bv]; if (cauda) { const C = new THREE.Vector3(...cauda); pts.push(Bv.clone().lerp(C, 0.5).addScaledVector(up, 0.1), C); } const cv = new THREE.CatmullRomCurve3(pts, false, "centripetal").getSpacedPoints(N - 1), fim = cauda ? 0.62 : 1;
-  return <TM geo={tb.set(cv, (u) => { const q = u < fim ? mix(r, r1 ?? r * 0.8, u / fim) : (r1 ?? r * 0.8) * (1 - 0.93 * ((u - fim) / (1 - fim)) ** 1.4); return [q, q]; }, new THREE.Vector3(0, 0, 1))} c={c} />;
+  return <TM geo={tb.set(cv, (u) => { const q = u <= fim ? mix(r, r1 ?? r * 0.8, u / fim) : (r1 ?? r * 0.8) * (1 - 0.93 * ((u - fim) / (1 - fim)) ** 1.4); return [q, q]; }, new THREE.Vector3(0, 0, 1))} c={c} />;
 };
 /** a mata de fios: 3 grupos que balançam fora de fase; clareira no meio e corredor até o para-brisa */
 const Mata: React.FC<{ t: number; vento: number; semTeto?: boolean; livre?: number; vaga?: [number, number] }> = ({ t, vento, semTeto, livre = 1.25, vaga }) => {
