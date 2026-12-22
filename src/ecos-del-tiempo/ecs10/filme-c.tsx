@@ -295,7 +295,7 @@ const dedo = (t: number) => { // desce linha por linha e para na vazia
 };
 const C11b: Shot = {
   a: T18, b: T19, focus: 10, fade: 0, desf: () => 0,
-  cam: [KV(T18, Z0), KV(102.2, Z0), KV(102.75, ver(LDN, [490, 900], DF, 1.1, 0), 0, "io"), KV(103.3, ver(LDN, [460, 930], DF, 1.25, 0), 0, "l"), KV(103.9, ver(LDN, [405, 960], DF, 1.62, -60), -1, "io"), KV(104.88, ver(LDN, [405, 965], DF, 1.68, -60), -1, "l"), KV(105.0, ver(LDN, [480, 940], DF, 1.28, -40), 0, "o"), KV(T19, ver(LDN, [480, 935], DF, 1.32, -40), 0, "l")],
+  cam: [KV(T18, Z0), KV(102.2, Z0), KV(102.75, ver(LDN, [490, 937], DF, 1.1, 0), 0, "io"), KV(103.3, ver(LDN, [460, 960], DF, 1.25, 0), 0, "l"), KV(103.9, ver(LDN, [405, 1000], DF, 1.62, -60), -1, "io"), KV(104.88, ver(LDN, [405, 1002], DF, 1.68, -60), -1, "l"), KV(105.0, ver(LDN, [480, 975], DF, 1.28, -40), 0, "o"), KV(T19, ver(LDN, [480, 973], DF, 1.32, -40), 0, "l")],
   layers: [...fundo(LDN),
     Hc(LDN, (a, b) => <Libro w={a} h={b} />, [LIB.px, LIB.py], DF, LIB.w, LIB.h, { mv: voa(102.12, 102.5, 0, 700, 8) }),
     L(LDN, { src: "mano-dedo", px: 470, py: linhaY(0) + 250, ph: 520, d: DF - 0.2 }, { mv: dedo, to: 104.95 }),

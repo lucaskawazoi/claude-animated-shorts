@@ -40,7 +40,7 @@ const B1: Shot = {
 
 // ---------- B2 · 33,6–35,85 · «estoy preso»: a grade é o encosto de uma cadeira ----------
 const CEL = CEN("cen-celda"), T2 = 35.85, VIRA = 34.95;
-const PRE: Pc = { src: "est-preso-1", px: 512, py: 1110, ph: 640, d: D, base: true };
+const PRE: Pc = { src: "est-preso-1", px: 490, py: 1090, ph: 590, d: D, base: true };
 const GRA: Pc = { src: "obj-silla-barrotes", px: 512, py: 1130, ph: 720, d: D - 0.05, base: true };
 const REV = iris(CEL, [512, 768], CH - 0.02, 1230, VIRA, VIRA + 0.42, OFI);
 const B2: Shot = {

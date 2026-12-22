@@ -4,7 +4,7 @@ import "./medidas";
 import React from "react";
 import { Img } from "remotion";
 import GEN_ from "./gente.json";
-import type { Shot } from "./motor";
+import type { Layer, Shot } from "./motor";
 import type { Cartao } from "./cartoes";
 import type { Rotulo } from "./rotulos";
 import { aparece, Contador, Hc, KV, L, mvs, ptP, ver, voa, Xis } from "./pecas";
@@ -96,7 +96,7 @@ const P1b: Shot = { a: T5, b: T6, focus: 10, fade: 0.16, desf: () => 0,
   layers: [...fundo(HOY), halo(HOY, [FPE[0], FPE[1] - 330], 500, 900, {}, "140,220,255", 0.45), Gv(HOY, MAE, T5, 1, { shadow: false }), sombra(HOY, FPE, 260, {}, 0.3),
     Jul(HOY, "hijo", FPE, FPH, JD, [], { life: 0.3, seq: monta }), L(HOY, MESAH), chat("Mamá, soy yo", 130.05, 440, 500)] };
 const CEL = CEN("cen-celda"), T7 = 132.0, T8 = 133.85;
-const PRE: Pc = { src: "est-preso-1", px: 512, py: 1190, ph: 620, d: D, base: true };
+const PRE: Pc = { src: "est-preso-1", px: 493, py: 1190, ph: 620, d: D, base: true };
 const BAR: Pc = { src: "obj-silla-barrotes", px: 512, py: 1330, ph: 760, d: DF, base: true };
 const P2a: Shot = { a: T6, b: T7, focus: 10, fade: 0.16, desf: () => 0,
   cam: [KV(T6, ver(CEL, [512, 800], D, 1.2, 0), 1), KV(T7, ver(CEL, [512, 790], D, 1.3, 0), 0, "l")],
@@ -104,6 +104,8 @@ const P2a: Shot = { a: T6, b: T7, focus: 10, fade: 0.16, desf: () => 0,
     Hc(CEL, (a, b) => <Folha w={a} h={b}><Letra txt="Estoy preso" t0={131.12} t1={131.6} x={a * 0.09} y={b * 0.2} fs={b * 0.6} /></Folha>, [512, 528], DF - 0.4, 430, 128, { mv: () => ({ rot: -3 }) })],
   atmos: { poeira: 16, raios: { x: 0.5, ang: 12, forca: 0.5 } } };
 const mae2 = (cut: number, sw: [number, string][], extra = {}) => Gv(HOY, MP, cut, 1, { swap: troca(...sw), ...extra });
+// o filho de quadradinhos muda de pose (hijo · hijo-b suplica · hijo-c mão na cabeça); cada pose é uma camada com começo e fim
+const hijo = (pe: [number, number], ph: number, ps: [number, string][], fim = 999): Layer[] => ps.map(([a, n], i) => Jul(HOY, n, pe, ph, JD, [[a, "t2"]], { life: 0.3, from: a, to: ps[i + 1]?.[0] ?? fim }));
 const P2b: Shot = { a: T7, b: T8, focus: 10, fade: 0.16, desf: () => 0,
   cam: [KV(T7, ver(HOY, [512, 780], D, 1.02, 0)), KV(T8, ver(HOY, [500, 800], D, 1.14, 0), 0, "l")],
   layers: [...fundo(HOY), halo(HOY, [FP2[0], FP2[1] - 330], 500, 900, {}, "140,220,255", 0.45), sombra(HOY, [330, 1350], 300), sombra(HOY, FP2, 260, {}, 0.3),
@@ -117,7 +119,7 @@ const P3a: Shot = { a: T8, b: T9, focus: 10, fade: 0.16, desf: () => 0,
 const P3b: Shot = { a: T9, b: T10, focus: 10, fade: 0.16, desf: () => 0,
   cam: [KV(T9, ver(HOY, [512, 780], D, 1.02, 0)), KV(135.8, ver(HOY, [512, 780], D, 1.05, 0), 0, "l"), KV(136.4, ver(HOY, [512, 745], D, 1.12, 0), 0, "io"), KV(T10, ver(HOY, [512, 745], D, 1.15, 0), 0, "l")],
   layers: [...fundo(HOY), halo(HOY, [FP2[0], FP2[1] - 330], 500, 900, {}, "140,220,255", 0.45), sombra(HOY, [330, 1350], 300), sombra(HOY, FP2, 260, {}, 0.4),
-    Gv(HOY, { ...MP, src: "hoy-lee-2" }, T9, 1, { swap: troca([136.1, "hoy-lee-1"]) }), Jul(HOY, "hijo", FP2, 660, JD, [], { life: 0.3, seq: monta }), chat("Lo necesito hoy", 135.25, 480, 512)] };
+    Gv(HOY, { ...MP, src: "hoy-lee-2" }, T9, 1, { swap: troca([136.1, "hoy-lee-1"]) }), Jul(HOY, "hijo", FP2, 660, JD, [], { life: 0.3, seq: monta, to: 136.2 }), ...hijo(FP2, 660, [[136.2, "hijo-b"]]), chat("Lo necesito hoy", 135.25, 480, 512)] };
 
 // ---------- D4 · 136,95–140,85 · felicidades ----------
 const T11 = 138.3, T12 = 140.85;
@@ -170,8 +172,8 @@ const Gente: React.FC<{ w: number; h: number }> = ({ w }) => {
         const nasce = lin(NOW, 141.45 + 1.9 * z, 141.75 + 1.9 * z);
         return (
           <React.Fragment key={k}>
-            {/* o chão escuro da ladeira, para nenhum buraco mostrar o rio */}
-            <div style={{ position: "absolute", left: 0, width: w, top: (pe - H * 0.62) * e, height: (GH - pe + H * 0.62) * e, opacity: nasce, background: "linear-gradient(rgba(13,14,34,0), rgba(13,14,34,.62) 14%, rgba(13,14,34,.62))" }} />
+            {/* o chão escuro da ladeira, para nenhum buraco mostrar os telhados */}
+            <div style={{ position: "absolute", left: 0, width: w, top: (pe - H * 0.62) * e, height: (GH + 120 - pe + H * 0.62) * e, opacity: nasce, background: `linear-gradient(rgba(13,14,34,0), rgba(13,14,34,.62) 14%, rgba(13,14,34,.62) calc(100% - ${120 * e}px), rgba(13,14,34,.09) calc(100% - ${62 * e}px), rgba(13,14,34,.015) calc(100% - ${26 * e}px), rgba(13,14,34,0))` }} />
             {fila.map(({ x, quem, i }) => {
               const t0 = 141.45 + 1.9 * z + 0.3 * r01(i, 1), p = outC(clamp((NOW - t0) / 0.22)); if (p <= 0) return null;
               const olha = NOW >= 145.7 + 0.75 * z + 0.12 * r01(i, 7), pulo = olha ? 1 - lin(NOW, 145.7 + 0.75 * z + 0.12 * r01(i, 7), 145.95 + 0.75 * z + 0.12 * r01(i, 7)) : 0;
@@ -196,8 +198,8 @@ const D5: Shot = {
   a: T12, b: T13, focus: 10, fade: 0.24, desf: () => 0,
   cam: [KV(T12, ver(NOI, [512, 1090], D, 1.5, 0)), KV(141.5, ver(NOI, [512, 1050], D, 1.42, 0), 0, "l"), KV(143.2, ver(NOI, [512, 806], D, 1.04, 0), 0, "io"), KV(T13, ver(NOI, [512, 804], D, 1.07, 0), 0, "l")],
   layers: [...fundo(NOI), Hc(NOI, (a, b) => <Gente w={a} h={b} />, [512, 1010], D + 0.03, GW, GH),
-    sombra(NOI, [512, 1387], 260), Gv(NOI, LEE, T12, 1, { swap: troca([143.2, "hoy-lee-2"]) }),
-    Hc(NOI, (a, b) => <Contador w={a} h={b} n={238} t0={141.6} t1={143.78} />, [512, 560], DF - 0.3, 560, 330, { from: 142.4 }),
+    sombra(NOI, [512, 1388], 330, {}, 0.8), Gv(NOI, LEE, T12, 1, { swap: troca([143.2, "hoy-lee-2"]) }),
+    Hc(NOI, (a, b) => <Contador w={a} h={b} n={238} t0={141.6} t1={143.78} />, [512, 560], DF - 0.3, 560, 330, { from: 142.9 }),
   ],
   hits: [143.78], flash: [], linhas: false,
 };
@@ -205,7 +207,7 @@ const D5b: Shot = {
   a: T13, b: T14, focus: 10, fade: 0, desf: () => 0,
   cam: [KV(T13, ver(NOI, [512, 804], D, 1.07, 0)), KV(146.6, ver(NOI, [512, 900], D, 1.24, 0), 0, "io"), KV(146.85, ver(NOI, [512, 930], D, 1.36, 0), 0, "o"), KV(T14, ver(NOI, [512, 930], D, 1.39, 0), 0, "l")],
   layers: [...fundo(NOI), Hc(NOI, (a, b) => <Gente w={a} h={b} />, [512, 1010], D + 0.03, GW, GH),
-    sombra(NOI, [512, 1387], 260), Gv(NOI, LEE, T12, 1, { swap: troca([T13, "hoy-lee-2"], [145.05, "hoy-lee-3"], [146.55, "hoy-mira"]) })],
+    sombra(NOI, [512, 1388], 330, {}, 0.8), Gv(NOI, LEE, T12, 1, { swap: troca([T13, "hoy-lee-2"], [145.05, "hoy-lee-3"], [146.55, "hoy-mira"]) })],
   hits: [146.82], flash: [], linhas: false,
 };
 
@@ -227,7 +229,7 @@ const D6b: Shot = {
   a: T15, b: T16, focus: 10, fade: 0.24, desf: () => 0,
   cam: [KV(T15, ver(HOY, [512, 800], D, 1.06, 0)), KV(152.0, ver(HOY, [500, 820], D, 1.12, 0), 0, "l"), KV(152.5, ver(HOY, [342, 755], D, 1.86, 0), 0, "io"), KV(T16, ver(HOY, [342, 755], D, 1.94, 0), 0, "l")],
   layers: [...fundo(HOY), halo(HOY, [FP2[0], FP2[1] - 330], 500, 900, {}, "140,220,255", 0.45), sombra(HOY, [330, 1350], 300), sombra(HOY, FP2, 260, {}, 0.4),
-    Gv(HOY, { ...MP, src: "hoy-lee-3" }, T15, 1, { swap: troca([152.34, "hoy-lee-1"]) }), Jul(HOY, "hijo", FP2, 660, JD, [[T15, "t2"]], { life: 0.3 })],
+    Gv(HOY, { ...MP, src: "hoy-lee-3" }, T15, 1, { swap: troca([152.34, "hoy-lee-1"]) }), ...hijo(FP2, 660, [[T15, "hijo-c"], [151.75, "hijo-b"]])],
 };
 const D6c: Shot = {
   a: T16, b: T17, focus: 10, fade: 0.26, desf: () => 0,
@@ -250,7 +252,7 @@ const D7b: Shot = {
   a: T18, b: T19, focus: 10, fade: 0.2, desf: () => 0,
   cam: [KV(T18, ver(HOY, [512, 790], D, 1.02, 0)), KV(T19, ver(HOY, [490, 790], D, 1.09, 0), 0, "io")],
   layers: [...fundo(HOY), halo(HOY, [FP2[0], FP2[1] - 330], 500, 900, {}, "140,220,255", 0.45), sombra(HOY, [330, 1350], 300), sombra(HOY, FP2, 260, {}, 0.4),
-    Gv(HOY, { ...MP, src: "hoy-lee-3" }, T18, 1, {}), Jul(HOY, "hijo", FP2, 660, JD, [[T18, "t2"]], { life: 0.3 })],
+    Gv(HOY, { ...MP, src: "hoy-lee-3" }, T18, 1, {}), ...hijo(FP2, 660, [[T18, "hijo-c"]])],
 };
 const Contactos: React.FC<{ w: number; h: number }> = ({ w, h }) => {
   const NOW = useNow(), aper = lin(NOW, 159.99, 160.1), lig = NOW >= 160.98, pul = 1 + 0.03 * Math.sin(NOW * 9);
@@ -287,16 +289,16 @@ const Ondas: React.FC<{ w: number; h: number; ts: [number, number][] }> = ({ w, 
 const OUV = ptP(ML, 0.27, 0.36);
 const D8: Shot = {
   a: T20, b: T21, focus: 10, fade: 0.22, desf: () => 0,
-  cam: [KV(T20, ver(HOY, [500, 830], D, 1.08, 0)), KV(163.6, ver(HOY, [500, 820], D, 1.14, 0), 0, "l"), KV(164.2, ver(HOY, [425, 800], DF, 1.34, 0), 0, "io"), KV(T21, ver(HOY, [425, 797], DF, 1.42, 0), 0, "l")],
+  cam: [KV(T20, ver(HOY, [500, 830], D, 1.08, 0)), KV(163.6, ver(HOY, [500, 820], D, 1.14, 0), 0, "l"), KV(164.2, ver(HOY, [505, 815], DF, 1.2, 0), 0, "io"), KV(T21, ver(HOY, [510, 812], DF, 1.27, 0), 0, "l")],
   layers: [...fundo(HOY), halo(HOY, [F3[0], F3[1] - 330], 480, 900, {}, "140,220,255", 0.45), sombra(HOY, F3, 260, {}, 0.35),
-    Jul(HOY, "hijo", F3, 650, JD, [[T20, "t2"]], { life: 0.3 }), Gv(HOY, ML, T20, 1, { shadow: false }),
+    ...hijo(F3, 650, [[T20, "hijo-b"], [164.02, "hijo-c"]]), Gv(HOY, ML, T20, 1, { shadow: false }),
     Hc(HOY, (a, b) => <Ondas w={a} h={b} ts={[[162.27, 163.27], [164.02, 165.02]]} />, OUV, DF - 0.05, 420, 420)],
 };
 const HL: Pc = { src: "hijo-llama-1", px: 512, py: 1310, ph: 800, d: D, base: true };
 const D8b: Shot = {
   a: T21, b: T22, focus: 10, fade: 0.14, desf: () => 0,
   cam: [KV(T21, ver(TAL, [512, 850], D, 1.05, 0)), KV(166.3, ver(TAL, [512, 840], D, 1.1, 0), 0, "l"), KV(166.55, ver(TAL, [500, 760], D, 1.36, 0), 0, "io"), KV(T22, ver(TAL, [500, 755], D, 1.46, 0), 0, "l")],
-  layers: [...fundo(TAL), Gv(TAL, HL, T21, 1, { shadow: false, swap: troca([166.36, "hijo-llama-2"]) })],
+  layers: [...fundo(TAL), Gv(TAL, HL, T21, 1, { shadow: false, swap: troca([166.36, "hijo-llama-2-b"], [167.0, "hijo-llama-2"], [167.34, "hijo-llama-2-b"], [168.05, "hijo-llama-2"]) })],
   atmos: { poeira: 26, raios: { x: 0.3, ang: 18, forca: 0.55 } },
 };
 const PF = iris(HOY, [512, 768], DF - 0.7, 1230, 172.9, FQ, COC, <><CartaDentro /><Dentro ps={[BARE]} /><JulImg nome="jul-mano" pe={JPE} ph={JPH} ps={[[0, "t3"]]} /><Dentro ps={[MANO0, MESA]} /></>);
@@ -304,7 +306,7 @@ const D8c: Shot = {
   a: T22, b: FQ, focus: 10, fade: 0.2, desf: () => 0,
   cam: [KV(T22, ver(HOY, [470, 820], D, 1.1, 0)), KV(169.9, ver(HOY, [470, 810], D, 1.18, 0), 0, "l"), KV(170.9, ver(HOY, [415, 785], DF, 1.42, 0), 0, "io"), KV(172.7, ver(HOY, [415, 780], DF, 1.53, 0), 0, "l"), KV(173.15, Z0, 0, "io")],
   layers: [...fundo(HOY), halo(HOY, [F3[0], F3[1] - 330], 480, 900, { mv: some(168.9, 1.2) }, "140,220,255", 0.45), sombra(HOY, F3, 260, { mv: some(168.9, 1) }, 0.35),
-    Jul(HOY, "hijo", F3, 650, JD, [[T22, "t2"], [168.75, "borra", 1.35]], { life: 0.3 }),
+    Jul(HOY, "hijo-c", F3, 650, JD, [[T22, "t2"], [168.75, "borra", 1.35]], { life: 0.3 }),
     Gv(HOY, { ...ML, src: "hoy-llama-3" }, T22, 1, { shadow: false, swap: troca([169.75, "hoy-llama-1"], [170.95, "hoy-llama-2"]) }), PF.layer],
   atmos: { poeira: 18, raios: { x: 0.36, ang: 16, forca: 0.45 }, de: 169 },
 };
