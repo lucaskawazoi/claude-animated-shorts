@@ -46,6 +46,7 @@ const Mao: React.FC<{ h: Hand; s: number; c: string; k?: number; lod: number }> 
 const Tenis: React.FC<{ d: Def; lod: number }> = ({ d, lod }) => { const k = d.lR / 0.095; return (<group scale={k}>
   <TM geo={GEO.sph} c={d.shoe} p={[0, -0.015, 0.075]} s={[0.21, 0.17, 0.36]} />
   <TM geo={GEO.sph} c={d.shoeD} p={[0, -0.075, 0.08]} s={[0.235, 0.075, 0.4]} ol={0.8} />
+  <TM geo={GEO.sph} c="#26305e" p={[0, -0.1, 0.08]} s={[0.2, 0.045, 0.36]} noOl />
   {lod < 1 ? <>{[0.0, 0.055, 0.11].map((z, i) => <mesh key={i} geometry={GEO.sphL} material={toonM(d.shoeD)} position={[0, 0.058 - i * 0.012, 0.04 + z]} rotation={[0.35, 0, 0]} scale={[0.13 - i * 0.012, 0.022, 0.026]} />)}
     <TM geo={GEO.tor} c={d.shoe} p={[0, 0.045, 0.0]} r={[Math.PI / 2, 0, 0]} s={[0.18, 0.18, 0.28]} ol={0.7} /></> : null}
 </group>); };

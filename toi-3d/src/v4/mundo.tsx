@@ -92,7 +92,7 @@ export const CadeiraPraia: React.FC<{ p: V3; ry?: number }> = ({ p, ry = 0 }) =>
 export const GuardaSol: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (<group position={p} scale={s} rotation={[0.12, 0, 0.1]}><Seg a={[0, 0, 0]} b={[0, 1.9, 0]} r={0.03} c="#f4f0e6" />{Array.from({ length: 8 }, (_, i) => <mesh key={i} material={toonM(i % 2 ? "#ffffff" : "#ffb52e", "body", undefined, { side: THREE.DoubleSide })} position={[0, 1.55, 0]} castShadow><sphereGeometry args={[1.0, 6, 8, (i * PI) / 4, PI / 4, 0, 1.05]} /></mesh>)}<TM geo={GEO.sphL} c="#e63b2e" p={[0, 2.56, 0]} s={0.12} /></group>);
 
 /** o pátio inteiro. `lod` 1 = versão leve (vista de dentro do boné, desfocada) */
-export const Patio: React.FC<{ t?: number; gol?: React.ReactNode; lod?: number; semGol?: boolean; semCeu?: boolean }> = ({ t = 0, gol, lod = 0, semGol, semCeu }) => {
+export const Patio: React.FC<{ t?: number; gol?: React.ReactNode; lod?: number; semGol?: boolean; semCeu?: boolean; semBanco?: boolean }> = ({ t = 0, gol, lod = 0, semGol, semCeu, semBanco }) => {
   const q = quadraT(); return (<Traco.Provider value={0.022}>
     {semCeu ? null : <Ceu t={t} />}
     <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.02, 0]} material={chaoM("#5fc24f")} receiveShadow><planeGeometry args={[700, 700]} /></mesh>
@@ -102,7 +102,7 @@ export const Patio: React.FC<{ t?: number; gol?: React.ReactNode; lod?: number; 
     <Alambrado a={[13.6, 0, -8.4]} b={[13.6, 0, 8.4]} /><Alambrado a={[-13.6, 0, -8.4]} b={[-13.6, 0, 8.4]} /><Alambrado a={[-13.6, 0, -8.4]} b={[-6, 0, -8.4]} h={2.4} /><Alambrado a={[2.4, 0, -8.4]} b={[13.6, 0, -8.4]} h={2.4} />
     {[[-16, -12, 1.5], [15.8, -13, 1.6], [18.5, -5, 1.7], [18, 4, 1.5], [-17.5, 2, 1.6], [-18, -5, 1.4], [20.5, 11, 1.8], [-20, 11, 1.7], [23, -11, 1.9]].map(([x, z, s], i) => <Arvore key={i} p={[x, 0, z]} s={s} n={i} t={t} c={i % 3 === 1 ? "#58b33f" : undefined} />)}
     <Morro p={[-60, -6, -120]} s={1.1} seed={2} casas={lod ? 6 : 18} /><Morro p={[62, -8, -110]} s={1.2} seed={5} casas={lod ? 6 : 20} c="#55b566" /><Morro p={[150, -8, 10]} s={1.2} seed={7} casas={lod ? 4 : 12} /><Morro p={[-150, -8, 20]} s={1.2} seed={9} casas={lod ? 4 : 12} />
-    {lod ? null : <>{[[-11.6, -7.3, "#e8453b"], [-10.9, -7.45, "#2f7df0"], [-10.1, -7.2, "#38c06a"], [4.2, -7.4, "#9a5bea"], [5.0, -7.3, "#ffb52e"]].map(([x, z, c], i) => <Mochila key={i} p={[x as number, 0, z as number]} c={c as string} ry={rnd(i) - 0.5} />)}<Banco p={[7.6, 0, -7.2]} />{[-8, 3.6, 11.5].map((x, i) => <Arbusto key={i} p={[x, 0, -9.4]} s={1.3} />)}{[-15.5, -12.4, 5.2, 9.6].map((x, i) => <Arbusto key={`b${i}`} p={[x, 0, -16.6]} s={1.7} c="#3fa24c" />)}</>}
+    {lod ? null : <>{[[-11.6, -7.3, "#e8453b"], [-10.9, -7.45, "#2f7df0"], [-10.1, -7.2, "#38c06a"], [4.2, -7.4, "#9a5bea"], [5.0, -7.3, "#ffb52e"]].map(([x, z, c], i) => <Mochila key={i} p={[x as number, 0, z as number]} c={c as string} ry={rnd(i) - 0.5} />)}{semBanco ? null : <Banco p={[7.6, 0, -7.2]} />}{[-8, 3.6, 11.5].map((x, i) => <Arbusto key={i} p={[x, 0, -9.4]} s={1.3} />)}{[-15.5, -12.4, 5.2, 9.6].map((x, i) => <Arbusto key={`b${i}`} p={[x, 0, -16.6]} s={1.7} c="#3fa24c" />)}</>}
   </Traco.Provider>);
 };
 void cl; void mix;

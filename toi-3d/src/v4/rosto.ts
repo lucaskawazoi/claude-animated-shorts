@@ -9,7 +9,7 @@ export type Face = {
   /** abertura de cada olho: 0 fechado, 1 normal, 1,25 arregalado */ o0: number; o1: number;
   /** inclinação da pálpebra (+ canto de dentro desce = bravo; − = triste) */ la: number;
   /** pálpebra de baixo subindo (sorriso, desconfiança) */ lb: number;
-  /** olhar −1..1 */ gx: number; gy: number;
+  /** olhar −1..1; `cv` = vesgo (os dois olhos para dentro) */ gx: number; gy: number; cv: number;
   /** choque: 0 olho preto, 1 olho branco com pupila de ponto */ shk: number;
   /** olho fechado: +1 feliz (^), −1 dormindo (arco para baixo), 0 linha */ fe: number;
   /** tamanho do olho */ es: number;
@@ -19,7 +19,7 @@ export type Face = {
   /** dentes 0..1 (≥ 0,75 = dentes cerrados com riscos), língua, onda, canino */ te: number; li: number; mv: number; fg: number;
   /** marcas 0..1 */ blush: number; gloom: number; bags: number; tears: number; vein: number; fire: number; sweat: number; puff: number; line: number;
 };
-export const FACE0: Face = { o0: 1, o1: 1, la: 0, lb: 0, gx: 0, gy: 0, shk: 0, fe: 0, es: 1, b0: 0, b1: 0, a0: 0, a1: 0, bc: 0, mw: 0.55, mo: 0, mc: 0, ms: 0, mr: 0, mx: 0, my: 0,
+export const FACE0: Face = { o0: 1, o1: 1, la: 0, lb: 0, gx: 0, gy: 0, cv: 0, shk: 0, fe: 0, es: 1, b0: 0, b1: 0, a0: 0, a1: 0, bc: 0, mw: 0.55, mo: 0, mc: 0, ms: 0, mr: 0, mx: 0, my: 0,
   te: 0, li: 0.6, mv: 0, fg: 0, blush: 0, gloom: 0, bags: 0, tears: 0, vein: 0, fire: 0, sweat: 0, puff: 0, line: 0 };
 
 /** desenho do rosto de cada pessoa */
@@ -49,7 +49,7 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
     g.fillStyle = ink; for (const xx of [-0.055, 0.055]) { g.beginPath(); ell(g, xx, 0, 0.006, 0.006); g.fill(); } g.restore(); }
   // ---------------- olhos ----------------
   for (const s of [-1, 1]) {
-    const op = s < 0 ? f.o0 : f.o1, E = S(s * d.th, eyeY), x = E.x + ox, c = Math.max(0.25, E.c * (1 - 0.14 * f.gx * s)), big = f.es * (op > 1 ? 1 + (op - 1) * 0.55 : 1);
+    const op = s < 0 ? f.o0 : f.o1, E = S(s * d.th, eyeY), x = E.x + ox - s * f.cv * 0.052, c = Math.max(0.25, E.c * (1 - 0.14 * f.gx * s)), big = f.es * (op > 1 ? 1 + (op - 1) * 0.55 : 1);
     const rx = d.rx * big * lerpC(1, 1.32, f.shk), ry = d.ry * big * lerpC(1, 1.2, f.shk);
     g.save(); g.translate(x, eyeY); g.scale(c, 1); // +x = direita da tela; o canto de FORA é s*x > 0
     const bag = Math.max(f.bags, d.bags ?? 0);
