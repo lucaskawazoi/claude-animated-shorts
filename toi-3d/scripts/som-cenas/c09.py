@@ -33,7 +33,7 @@ def ossos(d, passo=0.1047, toque="x.x.xx.x.x.x.xx."):
         if toque[k % len(toque)] == "x": n = toc((980, 1240, 1110)[k % 3], 0.08, 0.7); a = int(k * passo * SR); y[a : a + len(n)] += n * (1 if k % 4 == 0 else 0.7)
     return borda(y, 0.002, 0.04)
 def giz(d, forte=1.0): t = T(d); y = 0.8 * faixa(_r(d), 2300, 9000) * (0.65 + 0.35 * np.sin(2 * np.pi * 47 * t)); k = toc(1700, 0.05, 0.7); y[: min(len(k), len(y))] += 1.6 * forte * k[: len(y)]; return borda(y, 0.001, 0.02)
-def qua(f=310, d=0.17):
+def quac(f=310, d=0.17):
     t = T(d); f0 = f * (1 - 0.22 * t / d); p = varre(f0); return borda(sum(np.sin(h * p) * (np.exp(-(((h * f0 - 1150) / 330) ** 2)) + 0.5 * np.exp(-(((h * f0 - 2300) / 400) ** 2))) for h in range(1, 12)) * np.sin(np.pi * t / d) ** 0.5, 0.008, 0.03)
 def risinho(d=0.6, gente=5, seed=3, f=430):
     """crianças rindo baixo"""
@@ -91,7 +91,7 @@ q(0.72, giz(0.7, 0.4), -16, pan=-0.2, nome="risca o riacho"); q(0.78, bib("af8a8
 q = em(309.2)
 q(0.12, borracha(230, 330, 0.5), -14, pan=-0.2, nome="a pupila acompanha")
 q = em(310.09)
-q(0.0, giz(0.2, 1.0), -11, nome="um arco"); q(0.22, giz(0.2, 1.0), -11, nome="outro arco"); q(0.42, giz(0.42, 0.5), -14, pan=0.3, nome="o lago"); q(0.84, bib("c7fc403710"), -13, pico_em=0.1, pan=0.35, nome="nasce o pato"); q(0.94, qua(), -9, pan=0.35, nome="quá")
+q(0.0, giz(0.2, 1.0), -11, nome="um arco"); q(0.22, giz(0.2, 1.0), -11, nome="outro arco"); q(0.42, giz(0.42, 0.5), -14, pan=0.3, nome="o lago"); q(0.84, bib("c7fc403710"), -13, pico_em=0.1, pan=0.35, nome="nasce o pato"); q(0.94, quac(), -9, pan=0.35, nome="quá")
 # ------------------------------------------------------------------ 9.8 1 metro e 40
 q = em(311.33)
 q(0.2, toc(420, 0.2, 2.0), -7, nome="régua encosta"); q(0.32, giz(0.3, 0.8), -15, nome="anota")
@@ -105,7 +105,7 @@ q = em(313.79)
 q(0.12, estalo(0.06, 900, 5200, 0.01) + 0.5 * toc(1250, 0.06, 0.6), -7, nome="estala os dedos"); q(0.14, giz(0.34, 0.6), -15, pan=-0.35, nome="nuvem"); q(0.5, garoa(2.5), -14, pan=-0.3, nome="chuva de giz")
 q(0.9, bib("7f2e85d852"), -9, corta=2.11, some=0.02, nome="água grossa"); q(1.07, giz(0.24, 0.8), -16, nome="relógio")
 for k in range(9): q(1.4 + 0.128 * k, TAC(k) + 0.3 * toc(500 + 45 * k, 0.16, 1.0), -9 + 0.5 * k, nome="nove riscos")
-for k in range(4): q(2.05 + 0.13 * k, qua(330 + 25 * k, 0.11), -11, pan=0.35 + 0.1 * k, nome="o pato foge")
+for k in range(4): q(2.05 + 0.13 * k, quac(330 + 25 * k, 0.11), -11, pan=0.35 + 0.1 * k, nome="o pato foge")
 # ------------------------------------------------------------------ 9.10 o X, o giz quebra, silêncio
 q = em(316.81)
 q(0.03, giz(0.15, 2.2), -3, pan=-0.05, nome="um traço"); q(0.24, giz(0.15, 2.2), -2, pan=0.05, nome="outro traço"); q(0.39, estalo(0.12, 1200, 8000, 0.018) + 0.8 * toc(1650, 0.12, 0.8), -5, nome="o giz quebra")

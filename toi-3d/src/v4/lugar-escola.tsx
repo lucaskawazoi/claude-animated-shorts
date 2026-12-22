@@ -5,7 +5,7 @@ import React from "react";
 import * as THREE from "three";
 import { G, ell, rrect } from "../paint";
 import { PI, V3, cl, mix, rnd } from "./num";
-import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
+import { GEO, INK, TM, Traco, desenho, toonM } from "./malha";
 import { Arbusto, Arvore, Casa, Ceu, Cx, Morro, chaoM } from "./mundo";
 import { Ponteiros, angM, mostrT } from "./coisas-l1";
 
@@ -15,7 +15,8 @@ export const PORTAO = { w: 3, z: 0.14, y0: 0.8, y1: 1.22, h: 1.42, /** x das doz
 /** ponta do ponteiro grande no minuto m (para o pombo); `f` = fração do comprimento */
 export const pontaMin = (m: number, f = 0.8, z = 0.1): V3 => { const a = angM(m); return [REL[0] + Math.sin(a) * REL_R * f, REL[1] + Math.cos(a) * REL_R * f, REL[2] + z]; };
 
-const corpo = (o: number, d: number, porta = true) => { const w = 2.8 + o, r = 2.0 + o, y = REL[1], s = new THREE.Shape(); s.moveTo(-w, 0); s.lineTo(-w, 6.35 + o * 0.6); s.quadraticCurveTo(-r - 0.02, 6.5 + o * 0.6, -r, y); s.absarc(0, y, r, PI, 0, true); s.quadraticCurveTo(r + 0.02, 6.5 + o * 0.6, w, 6.35 + o * 0.6); s.lineTo(w, 0); if (porta) { s.lineTo(1.5, 0); s.lineTo(1.5, 2.05); s.absarc(0, 2.05, 1.5, 0, PI, false); s.lineTo(-1.5, 0); } s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3, curveSegments: 40 }); };
+/** `v` = meio vão da porta: o da faixa (o > 0) recua 5 cm, senão as duas paredes de dentro caem no mesmo plano e brigam em riscos */
+const corpo = (o: number, d: number, porta = true) => { const v = 1.5 + o * 0.2, w = 2.8 + o, r = 2.0 + o, y = REL[1], s = new THREE.Shape(); s.moveTo(-w, 0); s.lineTo(-w, 6.35 + o * 0.6); s.quadraticCurveTo(-r - 0.02, 6.5 + o * 0.6, -r, y); s.absarc(0, y, r, PI, 0, true); s.quadraticCurveTo(r + 0.02, 6.5 + o * 0.6, w, 6.35 + o * 0.6); s.lineTo(w, 0); if (porta) { s.lineTo(v, 0); s.lineTo(v, 2.05); s.absarc(0, 2.05, v, 0, PI, false); s.lineTo(-v, 0); } s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3, curveSegments: 40 }); };
 const arco = (r0: number, r1: number, a0: number, a1: number, d: number) => { const s = new THREE.Shape(); s.absarc(0, 0, r1, a0, a1, false); s.absarc(0, 0, r0, a1, a0, true); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 48 }); };
 let G0: Record<string, THREE.BufferGeometry> | undefined;
 const geos = () => (G0 ??= { corpo: corpo(0, 1.1), faixa: corpo(0.26, 1.5), telha: arco(2.2, 2.48, 0.16, PI - 0.16, 2.0), porta: arco(1.5, 1.86, 0, PI, 0.3), aro: (() => { const g = new THREE.LatheGeometry([[1.0, 0], [1.0, 0.13], [1.04, 0.17], [1.14, 0.16], [1.2, 0.08], [1.2, -0.1], [1.0, -0.1]].map(([x, y]) => new THREE.Vector2(x, y)), 96); g.rotateX(PI / 2); return g; })() });
@@ -88,4 +89,3 @@ export const Praca: React.FC<{ t?: number; lod?: number; semCeu?: boolean; pedra
   {[0, 1, 2, 6, 7, 8].map((i) => <Casa key={i} p={[-34 + i * 8.5, 0, 47 + 2 * (i % 2)]} s={1.75} ry={PI} c={["#ffd9a0", "#ffb3a1", "#bfe3ff", "#ffe98f", "#c9f0c4"][i % 5]} tel={i % 2 ? "#e8694a" : "#c9553c"} />)}{[-1, 1].map((k) => [0, 1, 2, 3].map((i) => <Casa key={`${k}${i}`} p={[k * 24, 0, 4 + i * 9]} s={1.8} ry={(-k * PI) / 2} c={["#ffc7dc", "#ffe98f", "#bfe3ff", "#ffd9a0"][(i + (k > 0 ? 1 : 0)) % 4]} tel={i % 2 ? "#c9553c" : "#e8694a"} />))}
   <Morro p={[-60, -8, 130]} s={1.2} seed={4} casas={lod ? 6 : 18} /><Morro p={[70, -8, 120]} s={1.1} seed={8} casas={lod ? 6 : 16} c="#55b566" /><Morro p={[-90, -8, -70]} s={1.2} seed={2} casas={lod ? 5 : 12} /><Morro p={[95, -8, -80]} s={1.25} seed={5} casas={lod ? 5 : 12} c="#55b566" /><Morro p={[0, -14, -150]} s={1.5} seed={11} casas={lod ? 6 : 14} />
   {pedra ? <Pedra ry={pedraRy} /> : null}{children}</Traco.Provider>);
-export { Seg as _Seg };

@@ -3,9 +3,9 @@
 // Janelas na parede x = −5 (câmera para −x: direita da tela = lado da lousa). Porta na parede x = +5, em z 2,7.
 import React from "react";
 import * as THREE from "three";
-import { PI, V3, add3, cl, ease, kf, mix, ns, rnd, sm } from "./num";
+import { PI, V3, add3, cl, ease, mix, rnd, sm } from "./num";
 import { G } from "../paint";
-import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
+import { GEO, INK, Seg, TM, desenho, toonM } from "./malha";
 import { Def, F, Pose, World, seq, solve } from "./cena-util";
 import { GIL, TURMA } from "./elenco";
 import { Cx, Mochila, chaoM } from "./mundo";
@@ -194,4 +194,3 @@ const COR = ["#ff9f6e", "#6fc4ff", "#ffd86b", "#8fdc9a", "#c9a4ff"], CAB = ["#5a
 /** aluno i: os dez da TURMA e, a partir daí, os mesmos com outra roupa e outro cabelo (Ravi derivado sai sem óculos) */
 export const aluno = (i: number): Def => { const b = TURMA[(i * 3 + 1) % 10]; return i < 10 ? b : ({ ...b, id: `${b.id}-b`, top: COR[i % 5], hairC: CAB[(i * 2) % 5], hairD: "#2a2036", band: COR[(i + 2) % 5], glasses: undefined } as Def); };
 export const CARA_DE_AULA = (i: number) => [F.neutro, F.sorriso, F.tedio, F.alegre, F.sagaz][i % 5];
-export { ns, kf };
