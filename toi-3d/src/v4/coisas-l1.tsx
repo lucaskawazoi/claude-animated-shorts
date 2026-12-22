@@ -22,13 +22,20 @@ const calota = (() => { const m = new Map<number, THREE.BufferGeometry>(); retur
 /** Um olho só, no tamanho que quiser, com o MESMO desenho do rosto (pálpebra, olhar, sobrancelha, choque: tudo pela pose) e cílios de verdade na
  *  frente. Olha para +z. `s` = diâmetro da cabeça de quem é o olho (herói de 30 m: 12,2); `lado` −1 = olho da esquerda da tela; `janela` =
  *  quanto do rosto aparece em volta (0,8 = olho, sobrancelha e pele). Pisca devagar: leve `o0`/`o1` até 0,11, não até 0. */
-export const OlhoGigante: React.FC<{ d?: FaceDef; f: Face; t: number; lado?: 1 | -1; p?: V3; r?: V3; s?: number; janela?: number; q?: number; cilios?: number; ciliosL?: number; children?: React.ReactNode }> = ({ d = HEROI.face, f, t, lado = -1, p, r, s = 1, janela = 0.8, q = 1536, cilios = 6, ciliosL = 1, children }) => {
+export const OlhoGigante: React.FC<{ d?: FaceDef; f: Face; t: number; lado?: 1 | -1; p?: V3; r?: V3; s?: number; janela?: number; q?: number; cilios?: number; ciliosL?: number; varre?: number; ergue?: number; children?: React.ReactNode }> = ({ d = HEROI.face, f, t, lado = -1, p, r, s = 1, janela = 0.8, q = 1536, cilios = 6, ciliosL = 1, varre = 0, ergue, children }) => {
   const eyeY = d.ey - f.gy * 0.03, ex = Math.sqrt(Math.max(0.01, 0.25 - eyeY * eyeY)) * 0.98 * Math.sin(lado * d.th), op = lado < 0 ? f.o0 : f.o1, big = f.es * (op > 1 ? 1 + (op - 1) * 0.55 : 1), rx = d.rx * big, ry = d.ry * big;
   const tex = useTela(q, q, (g) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, q, q); const k = q / janela; g.setTransform(k, 0, 0, k, q / 2 - ex * k, q / 2 - d.ey * k); drawFace(g, d, f, t); });
   const lt = (x: number) => -ry * 1.04 + 2.08 * ry * (1 - Math.min(1, op)) + f.la * (-lado * x / rx) * ry * 0.55, z0 = (x: number, y: number) => Math.sqrt(Math.max(0.012, 0.25 - x * x - y * y)) - 0.5;
   return (<group position={p} rotation={r} scale={s}><mesh geometry={calota(janela)} material={toonM("#ffffff", "skin", tex)} />
-    {Array.from({ length: cilios }, (_, i) => { const u = cilios > 1 ? (i / (cilios - 1)) * 2 - 1 : 0, x = u * rx * 1.02 + f.gx * 0.05, yb = Math.max(lt(x), -ry * Math.sqrt(Math.max(0, 1 - Math.min(0.98, u * u)))), y = -(yb + eyeY - d.ey), a = mix(-0.55, 0.8, cl(op)), L = (0.105 - 0.028 * Math.abs(u)) * ciliosL, D: V3 = [u * 0.62, a, 0.85], q2 = paraCima(D), l = Math.hypot(...D); return <TM key={i} geo={GEO.mecha} c={INK} p={[x + (D[0] / l) * L * 0.42, y + (D[1] / l) * L * 0.42, z0(x, y) + (D[2] / l) * L * 0.42]} q={q2} s={[0.021, L, 0.021]} noOl />; })}
+    {Array.from({ length: cilios }, (_, i) => { const u = cilios > 1 ? (i / (cilios - 1)) * 2 - 1 : 0, x = u * rx * 0.7 + f.gx * 0.05, yb = Math.max(lt(x), -ry * Math.sqrt(Math.max(0, 1 - Math.min(0.98, 0.49 * u * u)))), y = -(yb + eyeY - d.ey), a = mix(-0.55, 0.8, cl(op)), L = (0.105 - 0.028 * Math.abs(u)) * ciliosL, D: V3 = [u * 0.62 + varre, ergue ?? a, 0.85], q2 = paraCima(D), l = Math.hypot(...D); return <TM key={i} geo={GEO.mecha} c={INK} p={[x + (D[0] / l) * L * 0.42, y + (D[1] / l) * L * 0.42, z0(x, y) + (D[2] / l) * L * 0.42]} q={q2} s={[0.021, L, 0.021]} noOl />; })}
     {children}</group>);
+};
+
+/** um pedaço de rosto gigante atrás de um buraco (janela, porta, zero do 100). `c` = centro do recorte no rosto (x direita, y BAIXO, raio da cabeça 0,5: boca em [0, .25], olhos em [±.15, .04]);
+ *  `janela` = largura do recorte em cabeças; `s` = diâmetro da cabeça. `pinta(g)` desenha por cima (mesmas unidades) */
+export const RostoPerto: React.FC<{ d?: FaceDef; f: Face; t: number; c?: [number, number]; janela?: number; q?: number; p?: V3; r?: V3; s?: number; pinta?: (g: G) => void; children?: React.ReactNode }> = ({ d = HEROI.face, f, t, c = [0, 0.25], janela = 0.6, q = 2048, p, r, s = 1, pinta, children }) => {
+  const tex = useTela(q, q, (g) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, q, q); const k = q / janela; g.setTransform(k, 0, 0, k, q / 2 - c[0] * k, q / 2 - c[1] * k); drawFace(g, d, f, t); pinta?.(g); });
+  return (<group position={p} rotation={r} scale={s}><mesh geometry={calota(janela)} material={toonM("#ffffff", "skin", tex)} />{children}</group>);
 };
 
 // ---------------- pombo ----------------

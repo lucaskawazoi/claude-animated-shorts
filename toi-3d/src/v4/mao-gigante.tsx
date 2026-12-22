@@ -5,7 +5,7 @@
 import React from "react";
 import * as THREE from "three";
 import { PI, V3, cl, mix, mix3 } from "./num";
-import { GEO, INK, TM, Traco, inkM, toonM } from "./malha";
+import { GEO, INK, Seg, TM, Traco, inkM, toonM } from "./malha";
 
 type Dedo = [number, number, number, number];
 /** d = indicador, médio, mindinho: dobra das 3 juntas (rad; + fecha para a palma) e abertura para o lado do mindinho.
@@ -105,3 +105,7 @@ export const MaoGigante: React.FC<MaoP> = ({ pose, p = [0, 0, 0], r, q, s = 1, l
 /** pontos de cima para baixo: invertidos para a normal sair para fora */ const lathe = (pts: [number, number][]) => new THREE.LatheGeometry([...pts].reverse().map(([x, y]) => new THREE.Vector2(x, y)), 48);
 /** punho de ribana: toro gordo e canelado só no contorno */ const punhoG = lathe([[0.001, 0.12], [0.34, 0.12], [0.4, 0.09], [0.425, 0], [0.42, -0.1], [0.38, -0.16], [0.001, -0.16]]);
 const mangaG = lathe([[0.001, 0.02], [0.4, 0.02], [0.45, -0.04], [0.5, -0.3], [0.53, -1], [0.56, -2.4], [0.6, -5], [0.001, -5]]);
+/** onde fica o pulso (mundo) para a ponta do dedo `dedo` cair em `em` */
+export const pulsoEm = (pose: PoseMao, lado: number, dedo: number, em: V3, q: THREE.Quaternion, s: number, unha = false): V3 => { const v = new THREE.Vector3(...pontaMao(pose, lado, dedo, unha)).multiplyScalar(s).applyQuaternion(q); return [em[0] - v.x, em[1] - v.y, em[2] - v.z]; };
+/** manga avulsa para a mão com `semManga`: pulso, cotovelo e ombro no mundo, para o braço vir de onde o boneco está */
+export const MangaSolta: React.FC<{ a: V3; b: V3; c?: V3; s: number; cor?: string; punho?: string; r2?: number }> = ({ a, b, c, s, cor = "#17a38f", punho = "#0d7466", r2 = 0.45 }) => (<Traco.Provider value={0.02 * s}><TM geo={GEO.sphM} c={punho} p={a} s={0.86 * s} /><Seg a={a} b={b} r={0.4 * s} r2={r2 * s} c={cor} />{c ? <><TM geo={GEO.sphM} c={cor} p={b} s={2 * r2 * s} /><Seg a={b} b={c} r={r2 * s} r2={r2 * 1.13 * s} c={cor} /></> : null}</Traco.Provider>);
