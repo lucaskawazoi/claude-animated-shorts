@@ -87,7 +87,7 @@ const C4: Shot = {
     L(PTA, { src: "obj-sobre", px: 400, py: 1010, ph: 130, d: CH - 0.03, rot: 4 }, { from: T4, mv: mvs((t) => { const p = outC(lin(t, 67.42, 67.8)); return { dy: (1 - p) * -150, s: 0.7 + 0.3 * p, o: lin(t, 67.42, 67.5) }; }, some(68.15, 0.15)) }),
     Gv(PTA, { src: "bare-sorpresa", px: 715, py: 1345, ph: 760, d: D, base: true }, T4, 2, { swap: troca([68.55, "bare-sorpresa-b"], [69.42, "bare-sorpresa"]) }),
     prova(PTA, "bare-3", [350, 840], 820, DF, { mv: mvs(() => ({ rot: -4 }), voa(68.0, 68.35, 60, 700, 14)) }, [[0.08, 0.57, 0.84, 0.11, 68.6]]),
-    Hc(PTA, (a, b) => <Dolares w={a} h={b} />, [455, 690], DF - 0.3, 520, 220, { from: 68.55, mv: surge(68.55, 0.15) }),
+    Hc(PTA, (a, b) => <Dolares w={a} h={b} />, [488, 600], DF - 0.3, 420, 190, { from: 68.55, mv: surge(68.55, 0.15) }),
   ],
   hits: [69.42], flash: [], atmos: { poeira: 14 },
 };

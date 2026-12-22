@@ -6,7 +6,7 @@ import { AbsoluteFill, Composition, Freeze, registerRoot, useCurrentFrame } from
 import { Caption, Film, FPS } from "./motor";
 import { Cartoes } from "./cartoes";
 import { Rotulos } from "./rotulos";
-import { cena, CORTE, FIM, FIM_Q, OURO, PALAVRAS, PAUSA } from "./tempos";
+import { cena, FIM, FIM_Q, OURO, PALAVRAS } from "./tempos";
 import { SHOTS_A, CARTOES_A, ROTULOS_A } from "./filme-a";
 import { SHOTS_B, CARTOES_B, ROTULOS_B } from "./filme-b";
 import { SHOTS_C, CARTOES_C, ROTULOS_C } from "./filme-c";
@@ -45,5 +45,7 @@ export const Ecs10: React.FC<{ semTexto?: boolean }> = ({ semTexto }) => (
   </Freeze>
 );
 
-registerRoot(() => <Composition id="EdtEcs10" component={Ecs10} durationInFrames={FIM_Q + PAUSA.mais * FPS - Math.round(CORTE.tira * FPS)} fps={FPS} width={1080} height={1920}
+// A duração aqui é a da CENA (o Remotion prende o relógio do <Freeze> em durationInFrames − 1; mais curta, o fim congela).
+// O filme são os quadros 0 a FIM_Q + PAUSA.mais·FPS − CORTE.tira·FPS − 1 = 5071: renderize sempre a faixa 0-5071.
+registerRoot(() => <Composition id="EdtEcs10" component={Ecs10} durationInFrames={FIM_Q + 60} fps={FPS} width={1080} height={1920}
   defaultProps={{ semTexto: false }} />);
