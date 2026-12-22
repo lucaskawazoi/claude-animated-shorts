@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { G, ell } from "../paint";
 import { Face, drawFace } from "./rosto";
 import { PI, V3, add3, cl, mix, mix3, rnd, sm } from "./num";
-import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
+import { GEO, INK, Seg, TM, Traco, desenho, toonM, useTubo } from "./malha";
 import { Arvore, Cx, chaoM } from "./mundo";
 import { Passarinho, emis } from "./coisas";
 import { useTela } from "./coisas-l1";
@@ -76,3 +76,8 @@ export const Maquete: React.FC<{ t: number; tt: number; pano?: number; barro?: n
 export const EspelhoNuvem: React.FC<{ f: Face; t: number }> = ({ f, t }) => { const tex = useTela(512, 512, (g) => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#8fa2cf"; g.fillRect(0, 0, 512, 512); g.fillStyle = "#74c465"; g.beginPath(); g.ellipse(430, 420, 260, 170, 0, 0, 7); g.fill(); g.strokeStyle = "rgba(222,232,255,.85)"; g.lineWidth = 4; g.lineCap = "round"; for (let i = 0; i < 46; i++) { const x = 40 + 432 * rnd(i), y = 150 + ((rnd(i * 3) * 300 + t * 520) % 300), l = 26 + 20 * rnd(i * 5); g.beginPath(); g.moveTo(x, y); g.lineTo(x - l * 0.18, y + l); g.stroke(); } for (const [x, y, r, c] of [[110, 92, 92, "#3b3f66"], [402, 96, 96, "#3b3f66"], [256, 70, 118, "#4a4f78"], [180, 140, 70, "#5a608c"], [338, 142, 74, "#5a608c"], [256, 150, 74, "#3b3f66"]] as [number, number, number, string][]) { g.fillStyle = c; g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.arc(x, y + 4 * Math.sin(t * 2 + x), r, 0, 7); g.fill(); }
     g.setTransform(300, 0, 0, 300, 256, 372); g.fillStyle = "#c6ccdf"; for (const k of [-1, 1]) { g.beginPath(); ell(g, k * 0.47, -0.2, 0.17, 0.21); g.fill(); } g.fillStyle = "#ffffff"; g.strokeStyle = INK; g.lineWidth = 0.026; g.beginPath(); ell(g, 0, 0, 0.5, 0.5); g.fill(); g.stroke(); drawFace(g, GIL.face, f, t); g.lineWidth = 0.028; g.strokeStyle = "#5a4a3a"; for (const k of [-1, 1]) { g.beginPath(); ell(g, k * 0.15, 0.04, 0.13, 0.14); g.stroke(); } }); return <mesh material={toonM("#ffffff", "skin", tex)}><circleGeometry args={[0.9, 64]} /></mesh>; };
 void cl; void MARGEM;
+
+/** corda fina para macro: a trança da `Corda` do túnel, com o traço na medida do close */
+const cordaF = () => { const t = desenho("corda-l6", 1, 0.25, 256, (g: G) => { g.fillStyle = "#e6c288"; g.fillRect(-0.5, -0.125, 1, 0.25); g.strokeStyle = "#a8773c"; g.lineWidth = 0.05; for (let i = -6; i < 10; i++) { g.beginPath(); g.moveTo(-0.5 + i * 0.125, 0.125); g.lineTo(-0.5 + i * 0.125 + 0.2, -0.125); g.stroke(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 5); return t; };
+let CF: THREE.Texture;
+export const CordaF: React.FC<{ pts: V3[]; r?: number }> = ({ pts, r = 0.0085 }) => { const tb = useTubo(40, 10); CF ??= cordaF(); return <TM geo={tb.set(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), false, "centripetal").getSpacedPoints(39), () => [r, r], new THREE.Vector3(0.01, 1, 0.02))} c="#e6c288" mat={toonM("#ffffff", "body", CF)} rs />; };
