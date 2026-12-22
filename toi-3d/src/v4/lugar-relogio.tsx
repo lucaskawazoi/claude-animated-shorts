@@ -15,7 +15,7 @@ export const Roda: React.FC<{ p?: V3; r?: V3; s?: number; n?: number; furos?: nu
 
 const paredeM = new THREE.MeshBasicMaterial({ color: "#2c2146", side: THREE.DoubleSide }), aroM = new THREE.MeshBasicMaterial({ color: "#6b4a2e" });
 let vidroM: THREE.MeshBasicMaterial | undefined;
-const vidro = () => (vidroM ??= new THREE.MeshBasicMaterial({ map: desenho("mostrador-contraluz", 2.02, 2.02, 1000, (g) => pintaMostrador(g, "rgba(255,238,190,0.30)")), transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+const vidro = () => (vidroM ??= new THREE.MeshBasicMaterial({ map: desenho("mostrador-contraluz2", 2.02, 2.02, 1000, (g) => { const k = g.createRadialGradient(0, 0, 0.5, 0, 0, 0.74); k.addColorStop(0, "rgba(255,238,190,0.05)"); k.addColorStop(1, "rgba(255,238,190,0.78)"); pintaMostrador(g, k as any); }), transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
 /** o mostrador visto de DENTRO (câmera olhando para +z): vidro claro, números ao contrário, parede escura em volta. `p` = centro, `r` = raio */
 export const MostradorDentro: React.FC<{ p: V3; r: number; h: number; m: number; children?: React.ReactNode }> = ({ p, r, h, m, children }) => (<group position={p} scale={r}>
   <mesh material={paredeM}><ringGeometry args={[1, 7, 72]} /></mesh><mesh material={aroM} position={[0, 0, -0.03]}><torusGeometry args={[1.0, 0.055, 12, 72]} /></mesh>

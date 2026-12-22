@@ -12,8 +12,8 @@ import { Facho } from "./cabine";
 import { GIL, HEROI, TURMA } from "./elenco";
 import { Face, drawFace } from "./rosto";
 import { Arbusto, Cx, Mochila, chaoM } from "./mundo";
-import { MAO, MaoGigante, mixMao, qMao } from "./mao-gigante";
-import { OlhoGigante, Pombo, RelogioGil, espalha, noMundo, noPeito, tique, useTela } from "./coisas-l1";
+import { MAO, MangaSolta, MaoGigante, mixMao, pulsoEm, qMao } from "./mao-gigante";
+import { GIL8, OlhoGigante, Pombo, RelogioGil, espalha, naMao, noMundo, noPeito, tique, useTela } from "./coisas-l1";
 import { Fachada, PEDRA, PEDRA_Y, PORTAO, Praca, REL, pontaMin } from "./lugar-escola";
 import { MostradorDentro, Roda } from "./lugar-relogio";
 import { AT, Gil, P0, S, V, W, both, dia } from "./l1-util";
@@ -32,7 +32,7 @@ export const nasCostas = (d: Def, a: { p: Pose; w: World }, c: string) => { cons
 export const Reflexo: React.FC<{ d?: Def; f: Face; t: number }> = ({ d = GIL, f, t }) => { const tex = useTela(512, 512, (g) => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#a9d4f2"; g.fillRect(0, 0, 512, 512); g.setTransform(400, 0, 0, 400, 256, 268); g.fillStyle = "#c6ccdf"; for (const k of [-1, 1]) { g.beginPath(); ell(g, k * 0.47, -0.2, 0.17, 0.21); g.fill(); } g.fillStyle = "#ffffff"; g.strokeStyle = INK; g.lineWidth = 0.022; g.beginPath(); ell(g, 0, 0, 0.5, 0.5); g.fill(); g.stroke(); drawFace(g, d.face, f, t); g.lineWidth = 0.026; g.strokeStyle = "#5a4a3a"; for (const k of [-1, 1]) { g.beginPath(); ell(g, k * 0.15, 0.04, 0.13, 0.14); g.stroke(); } }); return <mesh material={toonM("#ffffff", "skin", tex)}><circleGeometry args={[0.9, 64]} /></mesh>; };
 /** enquadramento «tampa»: relógio de bolso na palma, dos olhos de quem segura (volta em 10.6, 23.6, 24.8, 27.14). `voa` 0..1 = do bolso à palma */
 export const tampa = (P: V3, t: number, o: { aberta: number; voa?: number; espelho?: React.ReactNode; desce?: number; h?: number; m?: number }): { cam: Cam; nos: React.ReactNode } => { const { aberta, voa = 1, desce = 0, h = 7, m = 0 } = o, e = sm(0, 1, voa), A = add3(mix3(add3(P, [0.17, -0.17, 0.1]), P, e), [0, 0.11 * Math.sin(PI * cl(voa)) - desce, 0]), dir = nrm3([0.3, 0.2, -0.9]);
-  return { cam: { p: add3(P, [0, 0.17, 0.38]), l: add3(P, [0, 0.045, 0]), fov: 34 }, nos: (<><MaoGigante pose={MAO.tigela} q={qMao(dir, [0, -1, 0])} p={add3(add3(P, dir, -0.062), [0, -0.03 - desce, 0])} s={0.12} lado={-1} tipo="paleto" manga="#3f8f57" punho="#f7f5ff" /><RelogioGil t={t} p={A} r={[-1.0 + 5 * (1 - e), 0, 0]} s={0.05} h={h} m={m} tampa={aberta} espelho={o.espelho} corrente={[5.5, -4.5, 2.5]} elos={13} /></>) }; };
+  return { cam: { p: add3(P, [0, 0.17, 0.38]), l: add3(P, [0, 0.045, 0]), fov: 34 }, nos: (<><MaoGigante pose={MAO.tigela} q={qMao(dir, [0, -1, 0])} p={add3(add3(P, dir, -0.062), [0, -0.055 - desce, -0.02])} s={0.12} lado={-1} tipo="paleto" manga="#3f8f57" punho="#f7f5ff" /><RelogioGil t={t} p={A} r={[-1.0 + 5 * (1 - e), 0, 0]} s={0.05} h={h} m={m} tampa={aberta} espelho={o.espelho} corrente={[3.2, -3.4, 0.6]} elos={15} /></>) }; };
 
 // ---------------- 8.1 ----------------
 const GUI = TURMA[7], MOC = "#ff8a1f";
@@ -88,7 +88,7 @@ const p81b = (c: Ctx): Saida => { const { tt } = c, bonc = 0.13, sai = 0.24, mos
 // ---------------- 8.2 ----------------
 /** os sapatos encaixam nas pegadas gastas da pedra: clec, clec, rebolada, três batidas de pé */
 const p82a = (c: Ctx): Saida => { const { tt } = c, c1 = 0.34, c0 = 0.64, reb = 0.84, bate = [1.1, 1.24, 1.38];
-  const passo = (i: 0 | 1, de: number, a: number, b: number, u: number): V3 => { const e = ease("io", cl((u - a) / (b - a))); return add3(mix3(pegada(i, de, 0.06), pegada(i), e), [0, 0.17 * Math.sin(PI * e) + 0.012 * win(u, b - 0.02, b + 0.02, 0.02), 0]); };
+  const passo = (i: 0 | 1, de: number, a: number, b: number, u: number): V3 => { const e = ease("io", cl((u - a) / (b - a))); return add3(mix3(pegada(i, de), pegada(i), e), [0, 0.17 * Math.sin(PI * e) + 0.012 * win(u, b - 0.02, b + 0.02, 0.02), 0]); };
   const at = (u: number) => { const b = kf(u, [[0, 0.62], [c1, 0.26, "io"], [c0, 0, "io"]]), rb = win(u, reb, reb + 0.2, 0.04) * Math.sin((u - reb) * 46), tp = Math.max(...bate.map((x) => win(u, x - 0.09, x - 0.02, 0.05)));
     return { w: { ...W(PX - b * Math.sin(RY), PZ - b * Math.cos(RY), RY + 0.12 * rb, undefined, kf(u, [[c1 - 0.05, 0], [c0, PEDRA_Y, "io"]])), wf0: [passo(0, 0.34, 0.32, c0, u), 1], wf1: [passo(1, 0.6, 0, c1, u), 1] } as World, p: seq(u, [[0, [F.prosa, { ...both(M.baixo, "solta"), ag: 0.12, p1: -0.25 }]], [c1 - 0.04, [{ p1: 0, p0: 0.3, ag: 0.16 }], 0.08], [c0 - 0.12, [{ p0: -0.25 }], 0.08], [c0, [{ p0: 0, ag: 0.05 }], 0.09]], {}) , tp, rb }; };
   const at2: AT = (u) => { const a = at(u); return { w: a.w, p: { ...a.p, t0: a.p.t0 + 0.32 * a.rb, t1: a.p.t1 - 0.32 * a.rb, p1: a.p.p1 - 0.42 * a.tp, bob: a.p.bob + 0.012 * Math.abs(a.rb) } }; };
@@ -129,7 +129,8 @@ const p82c = (c: Ctx): Saida => { const { tt } = c, sobe = 0.3, susto = 0.52, pu
     {espalha(7, (i) => <Cx key={i} s={[0.34, 0.13, 0.04]} p={[[-1.7, -1.35, -1.52, 2.6, 2.95, 2.78, -1.2][i], [2.3, 2.3, 2.15, 0.75, 0.75, 0.6, 0.62][i], -1.09]} c={i % 2 ? "#e9b877" : "#e2a867"} ol={0.5} rs={false} />)}
     <Arbusto p={[-1.95, 0, -0.55]} s={0.95} /><Arbusto p={[2.9, 0, -0.5]} s={0.7} c="#5bbf57" />
     <SombraCoelho p={[1.12, 0.05 + 0.9 * h, -1.07]} or={or} cab={kf(tt, [[sobe - 0.04, 0], [sobe + 0.1, 0.8], [volta, 0.8], [volta + 0.16, -0.25], [sombra, -0.25], [sombra + 0.12, 0.9, "back"]])} braco={kf(tt, [[0, 0.8], [sobe, 0.2]])} />
-    <Gil c={c} at={at} cam={cam.p} q={1024} seed={5} cab={{ tufos: [kf(tt, [[susto - 0.05, 0.1], [susto + 0.05, 1.15, "out"], [volta, 1], [volta + 0.15, 0.1]]), kf(tt, [[susto - 0.02, 0.1], [susto + 0.09, 1.1, "out"], [volta + 0.04, 1], [volta + 0.2, 0.1]])] }} mao1={<RelogioGil t={tt} p={[0, 0.14, 0.02]} r={[-0.5, 0.5, 0]} s={0.1} h={7} m={0} corrente={[-2.6, -4.2, 0.5]} elos={9} />} /></>,
+    <Gil c={c} at={at} cam={cam.p} q={1024} seed={5} cab={{ tufos: [kf(tt, [[susto - 0.05, 0.1], [susto + 0.05, 1.15, "out"], [volta, 1], [volta + 0.15, 0.1]]), kf(tt, [[susto - 0.02, 0.1], [susto + 0.09, 1.1, "out"], [volta + 0.04, 1], [volta + 0.2, 0.1]])] }} />
+    <RelogioGil t={tt} p={add3(naMao(solve(GIL8, at(tt).p, at(tt).w), 1, 0.1), [0, 0.05, 0.05])} r={[-0.15, 0.3, 0]} s={0.06} h={7} m={0} corrente={[-2.6, -5, -1]} elos={11} /></>,
     { faixa: 4, boke: 0.8, ao: 0.25, luz: dia([0.3, 1.2, 0], 3.4), tremor: tremor(tt, [[pula + 0.18, 0.012]]) }); };
 
 // ---------------- 8.3 ----------------
@@ -139,7 +140,7 @@ const p83a1 = (c: Ctx): Saida => { const { tt } = c, vira = 0.46, cam: Cam = { p
   return S(cam, <><Rua c={c} h={6} m={56} /><G30 c={c} at={at} cam={cam.p} seed={1} />
     <Pombo t={tt} seed={1} s={1.5} p={[pt[0], pt[1] + 0.02, pt[2]]} ry={kf(tt, [[0, 0.55], [vira, 0.55], [vira + 0.16, 2.5, "back"]])} cab={[kf(tt, [[vira - 0.1, -0.25], [vira + 0.02, 0.9, "out"], [vira + 0.2, 0.2], [0.78, 0.2], [0.86, -1.7, "out"]]), kf(tt, [[0, 0.75], [0.16, 0.1], [0.3, 0.75], [vira, 0], [vira + 0.2, -0.5]]), kf(tt, [[vira + 0.2, 0], [vira + 0.3, 0.5]])]} palp={tt > vira ? 0.05 : 0.25} incha={0.5 * sm(vira + 0.12, vira + 0.3, tt)} /></>, { ...amplo, luz: solG([0, 7.5, 0], { r: 9 }) }); };
 /** a cabeça sobe, sobe, sobe */
-const p83a2 = (c: Ctx): Saida => { const { tt } = c, d = [0.14, 0.46, 0.76], cam: Cam = { p: [PX + 0.42, 1.12, PZ - 2.05], l: [PX, 1.58, PZ], fov: 35 };
+const p83a2 = (c: Ctx): Saida => { const { tt } = c, d = [0.14, 0.46, 0.76], cam: Cam = { p: [PX - 0.55, 1.05, PZ - 2.1], l: [PX - 0.255, 1.42, PZ], fov: 38 };
   const at = (u: number) => ({ w: W(PX, PZ, PI - 0.16, undefined, PEDRA_Y), p: seq(u, [
     [0, [F.sorriso, { np: -0.12, ny: 0, gy: 0.25, m0: M.segura, h0: "aberta", m1: M.baixo, h1: "solta" }]],
     [d[0], [F.desconfia, { np: -0.3, gy: 0.5, cp: -0.05, mo: 0.08 }], 0.13],
@@ -179,15 +180,16 @@ const p84a2 = (c: Ctx): Saida => { const { tt } = c, tic = 0.42, m = 58 + tique(
     <Pombo t={tt} seed={1} s={1.35} p={pb} ry={cai < 0 ? 0.5 + 0.25 * Math.sin(tt * 24) : 0.9} rz={cai < 0 ? -0.35 * sm(0.1, 0.3, tt) : 0} rx={cai > 0 ? -0.2 : 0} voa={cai > 0 ? 1 : 0.75 * sm(0.12, 0.24, tt)} palp={0} bico={win(tt, 0.2, 0.55, 0.05)} cab={[-0.3, cai < 0 ? 0.6 : 0, 0]} /></>, { ...amplo, faixa: 12, boke: 0.8, luz: solG([0, 7.8, 1], { r: 8 }), tremor: tremor(tt, [[tic + 0.03, 0.02]]) }); };
 /** a cara do relojoeiro: olho fechado, língua de fora; passa do ponto e volta com o mindinho */
 const p84b = (c: Ctx): Saida => { const { tt } = c, tic = 0.1, volta = 0.5, pronto = 0.56, pousa = 0.78, m = 59 + kf(tt, [[tic, 0], [tic + 0.07, 1.75, "out"], [volta, 1.75], [volta + 0.08, 1, "io"]]), cam: Cam = { p: [-1, 6.5, 19], l: [0.75, 12.4, 0], fov: 41 };
-  const at = (u: number) => ({ w: W(1.6, -7, -0.06, K30, -6.6), p: seq(u, [
-    [0, [F.forcaUm, { o0: 0, o1: 0.62, np: 0.3, nr: -0.14, ny: -0.08, gx: -0.3, gy: -0.9, mo: 0.1, ...both([1.2, 0.2, -0.3]) }]],
+  const at = (u: number) => ({ w: { ...W(1.6, -7, -0.06, K30, -6.6), w1: [[6.4, 8.3, -1.2], 1] } as World, p: seq(u, [
+    [0, [F.forcaUm, { o0: 0, o1: 0.62, np: 0.3, nr: -0.14, ny: -0.08, gx: -0.3, gy: -0.9, mo: 0.1, m0: M.baixo, h0: "solta", h1: "aberta" }]],
     [tic + 0.05, [F.susto, { gy: -0.8, gx: -0.3, mo: 0.16, mw: 0.4, shk: 0, np: 0.16 }], 0.08, "out"],
     [volta - 0.12, [F.fofo, { gy: -0.8, gx: -0.3, mw: 0.3, np: 0.28, nr: 0.1 }], 0.14],
     [pronto + 0.02, [F.prosa, { np: 0.02, nr: 0.12, gy: -0.3, gx: -0.1, cp: -0.1 }], 0.16],
   ]) });
   const u = sm(volta - 0.16, volta - 0.06, tt), sai = ease("in", cl((tt - pronto - 0.08) / 0.34)), alvo = pontaMin(m, 0.84, 0.24), v = cl((tt - 0.56) / (pousa - 0.56));
-  return S(cam, <><Rua c={c} h={m >= 60 ? 7 : 6} m={m % 60} /><V c={c} d={{ ...HEROI, id: "heroi-sm", hand: 0.01 }} at={at} cam={cam.p} q={2048} seed={1} cabeca={<TM geo={GEO.sphM} c="#ff7f97" mk="skin" p={[0.13, -0.3, 0.43]} s={[0.13 * (1 - sm(tic, tic + 0.08, tt)), 0.09, 0.14]} />} />
-    <MaoGigante pose={mixMao(MAO.unha, MAO.mindinho, u)} s={2.44} ancora={{ dedo: u > 0.5 ? 2 : 0, em: add3(alvo, [-4.4 * sai - 0.5 * Math.sin(PI * u), -1.2 * sai + 0.3 * Math.sin(PI * u), 0.5 * sai]), unha: u <= 0.5 }} q={qMao([0.8, -0.5, -0.24], [0.1, 0.62, 0.8])} />
+  const po = mixMao(MAO.unha, MAO.mindinho, u), q = qMao([0.8, -0.5, -0.24], [0.1, 0.62, 0.8]), em = add3(alvo, [-4.4 * sai - 0.5 * Math.sin(PI * u), -1.2 * sai + 0.3 * Math.sin(PI * u), 0.5 * sai]), pu = mix3(pulsoEm(po, 1, 0, em, q, 2.44, true), pulsoEm(po, 1, 2, em, q, 2.44), u);
+  return S(cam, <><Rua c={c} h={m >= 60 ? 7 : 6} m={m % 60} /><G30 c={c} at={at} cam={cam.p} seed={1} cabeca={tt < tic + 0.08 ? <TM geo={GEO.sphM} c="#ff7f97" mk="skin" p={[0.13, -0.3, 0.43]} s={[0.13 * (1 - sm(tic, tic + 0.08, tt)), 0.09, 0.14]} /> : null} />
+    <MaoGigante pose={po} s={2.44} p={pu} q={q} semManga /><MangaSolta a={pu} b={[-3.9 - 2.2 * sai, 10.2 - 0.6 * sai, -2.5]} c={[-2.06, 7.33, -7]} s={2.44} />
     <Pombo t={tt} seed={1} s={2.2} p={add3(mix3([5.5, 25, -2], [1.9, 21.6, -5], ease("out", v)), [0, 0, 0])} ry={-0.7} voa={v < 1 ? 1 : 0} incha={0.4 * sm(pousa, pousa + 0.1, tt)} palp={0.1} /></>, { ...amplo, luz: solG([0.5, 11, 0], { r: 17 }), tremor: tremor(tt, [[tic + 0.03, 0.04]]) }); };
 
 export const CENA8A: Plano[] = [
