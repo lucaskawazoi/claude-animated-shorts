@@ -28,4 +28,4 @@ export const YS = 0.115;
 /** a mesa posta: três tigelas (amarela da Lia, verde-água dele, vermelha da avó), caixa, jarra e torrada */
 export const Posta: React.FC<{ leite?: V3; aneis?: V3; sem?: string; seed?: number; ondasA?: number[]; t?: number; semAneisA?: number[] }> = ({ leite = [0, 0, 0], aneis = [0, 0, 0], sem = "", ondasA, t, semAneisA }) => (<>
   <Tigela p={TL} c="#ffc83a" leite={leite[0]} aneis={aneis[0]} seed={3} t={t} />{sem.includes("h") ? null : <Tigela p={TH} c="#1fb7a4" leite={leite[1]} aneis={aneis[1]} seed={5} t={t} />}<Tigela p={TA} c="#e8483f" leite={leite[2]} aneis={aneis[2]} seed={8} t={t} ondas={ondasA} semAneis={semAneisA} />
-  {sem.includes("c") ? null : <CaixaCereal p={[0.2, MESA, -0.3]} r={[0, -0.25, 0]} />}{sem.includes("j") ? null : <Jarra p={[0.74, MESA, -0.3]} />}{sem.includes("t") ? null : <Torrada p={[-0.28, MESA + 0.0085, -0.12]} r={[-PI / 2, 0, 0.4]} />}</>);
+  {sem.includes("c") ? null : <CaixaCereal p={[0.2, MESA + 0.12, -0.3]} r={[0, -0.25, 0]} />}{sem.includes("j") ? null : <Jarra p={[0.74, MESA, -0.3]} />}{sem.includes("t") ? null : <Torrada p={[-0.28, MESA + 0.0085, -0.12]} r={[-PI / 2, 0, 0.4]} />}</>);
