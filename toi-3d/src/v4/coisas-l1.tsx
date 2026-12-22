@@ -18,7 +18,7 @@ export const useTela = (w: number, h: number, desenha: (g: G) => void) => {
 export const paraCima = (d: V3) => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...d).normalize());
 
 // ---------------- olho gigante ----------------
-const calota = (() => { const m = new Map<number, THREE.BufferGeometry>(); return (L: number) => { let g = m.get(L); if (!g) { g = new THREE.PlaneGeometry(L, L, 48, 48); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sqrt(Math.max(0.012, 0.25 - p.getX(i) ** 2 - p.getY(i) ** 2)) - 0.5); g.computeVertexNormals(); m.set(L, g); } return g; }; })();
+export const calota = (() => { const m = new Map<number, THREE.BufferGeometry>(); return (L: number) => { let g = m.get(L); if (!g) { g = new THREE.PlaneGeometry(L, L, 48, 48); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sqrt(Math.max(0.012, 0.25 - p.getX(i) ** 2 - p.getY(i) ** 2)) - 0.5); g.computeVertexNormals(); m.set(L, g); } return g; }; })();
 /** Um olho só, no tamanho que quiser, com o MESMO desenho do rosto (pálpebra, olhar, sobrancelha, choque: tudo pela pose) e cílios de verdade na
  *  frente. Olha para +z. `s` = diâmetro da cabeça de quem é o olho (herói de 30 m: 12,2); `lado` −1 = olho da esquerda da tela; `janela` =
  *  quanto do rosto aparece em volta (0,8 = olho, sobrancelha e pele). Pisca devagar: leve `o0`/`o1` até 0,11, não até 0. */
