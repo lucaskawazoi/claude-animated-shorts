@@ -6,7 +6,7 @@ import { Cam, Ctx, Plano, Saida } from "./palco";
 import { G } from "../paint";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm, win } from "./num";
 import { Def, F, M, P, Pose, PoseP, World, corre, naCabeca, seq, solve } from "./cena-util";
-import { GEO, INK, TM, Traco, desenho, toonM, useTubo } from "./malha";
+import { GEO, INK, TM, Traco, desenho, toonM } from "./malha";
 import { HEROI, TEO, TURMA } from "./elenco";
 import { Bone } from "./ator";
 import { Clarao, Estalo, Impacto, Poeira, Riscos, tremor } from "./efeitos";
@@ -28,11 +28,8 @@ export const TD: PoseP = P(F.dormindo, { fx: PI / 2, np: -1.4, ...both([-0.2, 0.
 /** sol de mentira para o rosto dele, que olha para −x */
 export const SOLT: V3 = [-0.6, 0.8, 0.5];
 /** onde o boné fica pendurado no encosto */
-export const CABIDE: V3 = [-0.75, 1.09, -0.27];
+export const CABIDE: V3 = [-1.0, 1.06, -0.27];
 export const BoneSolto: React.FC<{ p: V3; r?: V3 }> = ({ p, r = [0.05, 0.25, 0.1] }) => <group position={p} rotation={r} scale={TEO.k}><Traco.Provider value={0.0105}><group position={[0, -0.25, 0]}><Bone d={TEO} /></group></Traco.Provider></group>;
-/** rastro branco de quem voa */
-const Rastro: React.FC<{ f: (u: number) => V3; t: number; de: number; r: number; d?: number; op?: number }> = ({ f, t, de, r, d = 0.16, op = 0.9 }) => { const tb = useTubo(18, 8), a = Math.max(de, t - d); if (t - a < 0.02 || op <= 0.02) return null; const ps = Array.from({ length: 18 }, (_, i) => new THREE.Vector3(...f(mix(a, t, i / 17)))); return <mesh geometry={tb.set(ps, (u) => { const q = r * u; return [q, q]; }, new THREE.Vector3(0, 0, 1))}><meshBasicMaterial color="#ffffff" transparent opacity={op} /></mesh>; };
-
 // ---------------------------------------------------------------- 18.1a · o relógio bate as duas; a cama dele pronta, bocejo de profissional, a sombra do amigo
 const a181: AT = (u) => { const d = ease("io", (u - 1.3) / 0.2), tapa = u < 0.52 ? Math.abs(Math.sin(u * 14)) : 0;
   const p = seq(u, [
@@ -69,7 +66,7 @@ const mascVoa = (u: number): V3 => add3(vooB(Math.max(VOO, u - 0.05)), [0.03 * s
 const MascaraSolta: React.FC<{ p: V3; r: V3; k?: number }> = ({ p, r, k = KH }) => <Traco.Provider value={0.018 * k}><group position={p} rotation={r} scale={k}><group position={[0, 0, -0.42]}><Mascara /></group></group></Traco.Provider>;
 const p181b = (c: Ctx): Saida => { const { t, tt } = c, th = incl(tt), cam: Cam = { p: [-1.62, 0.8, 0.98], l: [-0.42, 0.79, 0.04], fov: 42 }, volta = ease("in", (tt - 0.4) / 0.2), perto = tt > 0.25 && tt < 0.5, pul = kf(tt, [[0, 0], [VOO, 0], [0.3, 0.03, "out"], [0.44, 0.02], [0.56, 0, "in"]]);
   return S(cam, <><Jardim18 t={t} /><Banco18 th={th}><V c={c} at={teoCai} d={TEO} cam={cam.p} q={1024} semBone seed={2} /><BoneSolto p={add3(mix3([-0.5, kf(tt, [[0, 1.75], [0.14, 1.5], [0.4, 2, "out"]]), 0], CABIDE, volta), [0, 0.03 * win(tt, 0.62, 0.64, 0.03), 0])} r={[0.05, 0.25 + 5 * (1 - volta), 0.1 + 0.7 * (1 - volta)]} /><Cama18 t={t} cam={cam.p} pula={pul} travesseiro={[[-0.004 * sm(0.2, 0.4, tt), pul * 1.4, 0.004], [pul * 30, 0, pul * 24]]} /></Banco18>
-    <Dorm c={c} at={heroiVoa} cam={cam.p} q={1024} seed={9} mk={tt < VOO ? { canto: 1 } : null} />{tt >= VOO ? <MascaraSolta p={mascVoa(tt)} r={[tt * 9, 0.4, tt * 6]} /> : null}<Rastro f={vooB} t={tt} de={VOO} r={0.006} op={0.9 * (1 - sm(0.26, 0.33, tt))} />
+    <Dorm c={c} at={heroiVoa} cam={cam.p} q={1024} seed={9} mk={tt < VOO ? { canto: 1 } : null} />{tt >= VOO ? <MascaraSolta p={mascVoa(tt)} r={[tt * 9, 0.4, tt * 6]} /> : null}
     <Poeira p={[-0.35, BY + 0.02, 0.24]} t={tt - 0.14} s={0.16} n={12} dur={0.5} /><Poeira p={[-0.95, 0.02, 0.2]} t={tt - 0.5} s={0.1} n={8} dur={0.4} /></>,
     { luz: dia([-0.5, 0.75, 0.1], 1.7, { dir: SOLT }), foco: perto ? vooB(tt) : [-0.6, 0.82, 0.1], faixa: perto ? 0.05 : 0.6, boke: 1.1, ao: 0.07, tremor: tremor(tt, [[0.14, 0.12], [0.5, 0.05]]) }); };
 
@@ -84,7 +81,7 @@ const POUSA = 0.24, a181c: AT = (u) => { const cai = kf(u, [[0, 0.055], [POUSA, 
 export const camP = (x = 0, y = 0, d = 0.09, fov = 38): Cam => ({ p: [H[0] + 0.012 + x, BY + 0.02 + y, H[2] + d], l: [H[0] + x, BY + 0.0125 + y, H[2]], fov });
 const p181c = (c: Ctx): Saida => { const { t, tt } = c, cam = camP(0.002, 0.001), puf = kf(tt, [[0, 0], [POUSA, 0], [POUSA + 0.04, 1, "out"], [POUSA + 0.2, 0.2], [2, 0.25]]), mt = 0.47, ch = cl(tt / mt), mp: V3 = [mix(H[0] + 0.004, H[0] - 0.0058, ch), CAMA + 0.004 + 0.052 * (1 - ch * ch), H[2] + 0.0035];
   return S(cam, <><Jardim18 t={t} /><Banco18 macro><Cama18 t={t} cam={cam.p} amassa={puf} travesseiro={[[0, 0.006 * win(tt, POUSA, POUSA + 0.12, 0.06), 0], [0, 0, 0.2 * win(tt, POUSA, POUSA + 0.12, 0.06)]]} /><Dorm c={c} at={a181c} cam={cam.p} seed={5} mk={tt < mt ? null : {}} />{tt < mt ? <MascaraSolta p={mp} r={[-PI / 2 + 0.6 * (1 - ch) + 0.5 * Math.sin(tt * 16) * (1 - ch), -0.7 * ch, 0.5 * Math.cos(tt * 13) * (1 - ch)]} /> : null}</Banco18>
-    <Rastro f={(u) => add3(a181c(u).w.pos, [-0.005, 0.005, 0])} t={tt} de={0} r={0.0042} d={0.12} op={1 - sm(POUSA, POUSA + 0.08, tt)} /><Poeira p={[H[0] - 0.002, CAMA, H[2] + 0.012]} t={tt - POUSA} s={0.0085} n={11} dur={0.42} /></>,
+    <Poeira p={[H[0] - 0.002, CAMA, H[2] + 0.012]} t={tt - POUSA} s={0.0085} n={11} dur={0.42} /></>,
     { luz: mini(H, SOLF), ...MIN, boke: 1.5, tremor: tremor(tt, [[POUSA, 0.05]]) }); };
 
 // ---------------------------------------------------------------- 18.2a · o Teo cruza as mãos e apaga; a bolha cresce até encostar na cama do outro
@@ -100,9 +97,9 @@ const p182a = (c: Ctx): Saida => { const { t, tt } = c, cam = cam182, r = bolhaT
     { luz: dia([-0.65, 0.75, 0.05], 1.4, { dir: SOLT }), foco: [-0.65, 0.82, 0.06], faixa: 0.5, boke: 0.9, ao: 0.05 }); };
 
 // ---------------------------------------------------------------- 18.2b · a mão de boa noite ainda no ar; a bolha encosta e empurra; inveja; ele aperta os olhos
-const p182b = (c: Ctx): Saida => { const { t, tt } = c, cam = camP(0.004, 0, 0.082), emp = 0.0035 * ease("out", (tt - 0.05) / 0.2) + 0.0009 * Math.sin(tt * 8), rb = 0.17;
+const p182b = (c: Ctx): Saida => { const { t, tt } = c, zo = ease("io", (tt - 0.28) / 0.4), cam = camP(mix(0.004, -0.002, zo), mix(0, 0.0015, zo), mix(0.082, 0.058, zo)), emp = 0.0035 * ease("out", (tt - 0.05) / 0.2) + 0.0009 * Math.sin(tt * 8), rb = 0.032;
   const at: AT = (u) => { const p = seq(u, [[0, [DT, F.sorriso, { ny: -0.75, m1: M.barriga, m0: [0.22, 0.42, 0.92], h0: "aberta" }]], [0.12, [F.espanto, { mo: 0.12, gx: 0.8, ny: -0.5, sq: -0.05, k0: 0.6, k1: 0.6 }], 0.08], [0.36, [F.tedio, { gx: 0.8, gy: 0.15, mc: -0.5, ms: -0.4, o0: 0.5, o1: 0.62, ny: -0.62, m0: [0.4, -0.1, 0.7], h0: "solta" }], 0.14], [0.56, [F.forca, { o0: 0, o1: 0, fe: 0, mo: 0, mv: 0.9, mw: 0.4, te: 0, b0: -0.6, b1: -0.6, ny: -0.8, np: 0.12, sh: 0.5, ...both(M.barriga, "punho") }], 0.09]]); return { p, w: deit({ pos: add3(DEITA, [-emp, 0, 0]) }) }; };
-  return S(cam, <><Jardim18 t={t} /><Banco18 macro><Cama18 t={t} cam={cam.p} amassa={0.25} ronca={Math.sin(tt * 8)} /><Dorm c={c} at={at} cam={cam.p} seed={5} mk={{ sobe: ease("back", (tt - 0.02) / 0.1) }} /></Banco18><BolhaL p={[H[0] + 0.0235 - emp * 1.2 + rb, BY + 0.05, H[2] + 0.004]} r={rb} cam={[H[0] + rb, BY + 0.05, 2]} fina /></>,
+  return S(cam, <><Jardim18 t={t} /><Banco18 macro><Cama18 t={t} cam={cam.p} amassa={0.25} ronca={Math.sin(tt * 8)} /><Dorm c={c} at={at} cam={cam.p} seed={5} mk={{ sobe: ease("back", (tt - 0.02) / 0.1) }} /></Banco18><BolhaL p={[H[0] + 0.0235 - emp * 1.2 + rb, BY + 0.0235, H[2] + 0.004]} r={rb} cam={[H[0] + rb, BY + 0.03, 2]} /></>,
     { luz: mini(H, SOLF), ...MIN, boke: 1.5 }); };
 
 // ---------------------------------------------------------------- 18.3a · visto de cima, como página de livro: os patos pulam a cerca no balão do pensamento
@@ -124,7 +121,7 @@ const p183a = (c: Ctx): Saida => { const { t, tt } = c, z = ease("in", (tt - 1.0
   return S(cam, <><Jardim18 t={t} /><Banco18 macro><Cama18 t={t} cam={cam.p} amassa={0.25} /><Dorm c={c} at={at} cam={cam.p} seed={11} mk={{ sobe: 1 }} /></Banco18>
     <Traco.Provider value={0.0002}>{[[0.0118, 0.0062, 0.2], [0.0134, 0.0088, 0.29], [0.0153, 0.0112, 0.4]].map(([x, z0, r], i) => <mesh key={i} position={[H[0] - x, CAMA + 0.0135 + i * 0.0002, H[2] + z0]} quaternion={Q_PINO} scale={r * K * (1 + 0.08 * Math.sin(tt * 7 + i))} renderOrder={4}><circleGeometry args={[1, 40]} /><meshBasicMaterial color="#ffffff" fog={false} /></mesh>)}</Traco.Provider>
     <Traco.Provider value={0.03 * K}><group position={[H[0] - 0.0234, CAMA + 0.0135, H[2]]} quaternion={Q_PINO} scale={K * (1 + 0.012 * Math.sin(tt * 5))}><mesh position={[0, 0.98, -0.6]} renderOrder={3}><planeGeometry args={[10.4, 5.6]} /><meshBasicMaterial map={nuvemT()} transparent depthWrite={false} fog={false} /></mesh>
-      <Cerca p={[0, 0, 0]} />{Array.from({ length: 6 }, (_, i) => { const a = patoA(i, tt), e = sm(4.3, 3.6, Math.abs(a.x)); return e > 0.02 ? <PatoSonho key={i} p={[a.x, a.y, 0.35]} ry={PI / 2 - 0.75} s={1.15 * e} esc={K} sq={a.sq} pit={a.ar ? -0.25 + 0.5 * (a.x + 1.2) / 2.4 : 0} asa={a.ar ? 0.42 + 0.18 * Math.sin(tt * 60) : 0} olho={0} passo={a.ar ? undefined : tt * 26 + i} /> : null; })}{Array.from({ length: 6 }, (_, i) => <Numero key={i} n={i + 1} p={[1.45, 1.5, 0.9]} t={tt - CAI(i)} s={1.05 + 0.07 * i} />)}</group></Traco.Provider></>,
+      <Cerca p={[0, 0, 0]} />{Array.from({ length: 6 }, (_, i) => { const a = patoA(i, tt), e = sm(4.3, 3.6, Math.abs(a.x)); return e > 0.02 ? <PatoSonho key={i} p={[a.x, a.y, 0.35]} ry={PI / 2 - 0.75} s={1.15 * e} esc={K} sq={a.sq} pit={a.ar ? -0.25 + 0.5 * (a.x + 1.2) / 2.4 : 0} asa={a.ar ? 0.42 + 0.18 * Math.sin(tt * 60) : 0} olho={0} passo={a.ar ? undefined : tt * 26 + i} /> : null; })}{Array.from({ length: 6 }, (_, i) => <Numero key={i} n={i + 1} p={[2.7, 2.1, 0.9]} t={tt - CAI(i)} s={1.05 + 0.07 * i} />)}</group></Traco.Provider></>,
     { luz: mini(H, [0.25, 0.9, 0.35]), foco: mix(0.08, 0.04, z), faixa: 0.03, boke: 1.6, ao: 0.004, borra: { zoom: 0.03 * z } }); };
 
 // ---------------------------------------------------------------- 18.3b · o sétimo pato é ele: pula e no meio do ar tem um sino
