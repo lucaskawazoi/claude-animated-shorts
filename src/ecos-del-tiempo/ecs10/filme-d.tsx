@@ -119,7 +119,7 @@ const P3a: Shot = { a: T8, b: T9, focus: 10, fade: 0.16, desf: () => 0,
 const P3b: Shot = { a: T9, b: T10, focus: 10, fade: 0.16, desf: () => 0,
   cam: [KV(T9, ver(HOY, [512, 780], D, 1.02, 0)), KV(135.8, ver(HOY, [512, 780], D, 1.05, 0), 0, "l"), KV(136.4, ver(HOY, [512, 745], D, 1.12, 0), 0, "io"), KV(T10, ver(HOY, [512, 745], D, 1.15, 0), 0, "l")],
   layers: [...fundo(HOY), halo(HOY, [FP2[0], FP2[1] - 330], 500, 900, {}, "140,220,255", 0.45), sombra(HOY, [330, 1350], 300), sombra(HOY, FP2, 260, {}, 0.4),
-    Gv(HOY, { ...MP, src: "hoy-lee-2" }, T9, 1, { swap: troca([136.1, "hoy-lee-1"]) }), Jul(HOY, "hijo", FP2, 660, JD, [], { life: 0.3, seq: monta, to: 136.2 }), ...hijo(FP2, 660, [[136.2, "hijo-b"]]), chat("Lo necesito hoy", 135.25, 480, 512)] };
+    Gv(HOY, { ...MP, src: "hoy-lee-2" }, T9, 1, { swap: troca([136.1, "hoy-lee-1"]) }), Jul(HOY, "hijo", FP2, 660, JD, [], { life: 0.3, seq: monta, to: 136.19 }), ...hijo(FP2, 660, [[136.19, "hijo-b"]]), chat("Lo necesito hoy", 135.25, 480, 512)] };
 
 // ---------- D4 · 136,95–140,85 · felicidades ----------
 const T11 = 138.3, T12 = 140.85;

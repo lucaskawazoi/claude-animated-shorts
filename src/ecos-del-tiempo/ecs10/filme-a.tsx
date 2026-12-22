@@ -24,7 +24,7 @@ const A1: Shot = {
   cam: [KV(0, Z0), KV(0.35, Z0), KV(1.0, ver(COC, [528, 915], D, 1.12, 30), 0, "io"), KV(1.95, ver(COC, [545, 905], D, 1.16, 20), 0, "io"), KV(2.75, ver(COC, [520, 900], D, 1.13, 0), 0, "io"),
     KV(3.5, ver(COC, [560, 895], D, 1.2, 0), 0, "io"), KV(4.35, ver(COC, [640, 850], DF, 1.3, 30), 1.2, "io"), KV(5.5, ver(COC, [650, 860], DF, 1.38, 20), 0.6, "l"), KV(6.35, Z0, 0, "io")],
   layers: [...fundo(COC), carta0({ to: 3.12 }),
-    ...mesa1910(0, troca([0.5, "bare-mesa-c"], [2.36, "bare-mesa-b"], [4.2, "bare-mesa-c"], [5.7, "bare-mesa"]), undefined, { seq: (t) => (t < 0.97 ? olha0(t) : olha1(t)) }), mano0(1.72, { to: 2.4 }),
+    ...mesa1910(0, troca([0.5, "bare-mesa-c"], [2.36, "bare-mesa-b"], [4.2, "bare-mesa-c"], [5.7, "bare-mesa"]), undefined, { seq: (t) => (t < 0.97 ? olha0(t) : olha1(t).replace("-nace-", "-va-")) }), mano0(1.72, { to: 2.4 }),
     prova(COC, "bare-4", [672, 925], 630, DF - 0.05, { from: 3.12, mv: (t) => { const k = 1 - outC(lin(t, 3.12, 3.6)); return { dx: k * (CARTA0.p[0] - 672) * 1.5625, dy: k * (CARTA0.p[1] - 925) * 1.5625, s: 1 + k * (CARTA0.ph / 630 - 1), rot: 3 + k * (CARTA0.rot - 3) }; } }),
   ],
   hits: [2.45], flash: [], linhas: false,
