@@ -57,7 +57,8 @@ export const shape = (g: G, f: () => void, fill: string | CanvasGradient | Canva
   g.beginPath(); f(); g.fillStyle = fill; g.fill();
   if (ol > 0) { g.lineWidth = ol; g.strokeStyle = stroke; g.stroke(); }
 };
-export const ell = (g: G, x: number, y: number, rx: number, ry: number, rot = 0) => g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+/** raio nunca negativo: a curva «back» passa um triz do zero e o canvas lança erro, o que derrubou 366 quadros do render final (711,52 s) */
+export const ell = (g: G, x: number, y: number, rx: number, ry: number, rot = 0) => g.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), rot, 0, Math.PI * 2);
 export const rrect = (g: G, x: number, y: number, w: number, h: number, r: number) => {
   r = Math.min(r, w / 2, h / 2);
   g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
