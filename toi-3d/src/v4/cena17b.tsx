@@ -9,7 +9,6 @@ import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
 import { GIL, HEROI } from "./elenco";
 import { Clarao, Estalo, Estrelas, Impacto, Poeira, Riscos, tremor } from "./efeitos";
 import { Cx } from "./mundo";
-import { Facho } from "./cabine";
 import { GIL8, OlhoGigante } from "./coisas-l1";
 import { DenteSolto, FURINHO, Interior17, Parafuso, RG, Roda, RodaGigante, pino } from "./lugar-relogio";
 import { AT, P0, S, V, both, dia } from "./l1-util";
@@ -47,10 +46,10 @@ const p174b = (c: Ctx): Saida => { const { t, tt } = c, a = ang17(t), seat = add
 // ---------------------------------------------------------------- 17.5 · o dente torto: a roda tropeça nele e volta; o ombro endireita o dente e entorta
 const HC: V3 = [3.2, -7.6, -4], HR = 9, HN = 18, DX = 3.2;
 /** a engrenagem grande que sai do chão: `g` = ângulo do dente especial fora do alto (+ = para a esquerda), `torto` em rad */
-export const RodaH: React.FC<{ g: number; torto: number; c?: string; sq?: number }> = ({ g, torto, c = "#d9773a", sq }) => (<>
+export const RodaH: React.FC<{ g: number; torto: number; c?: string; sq?: number }> = ({ g, torto, c = "#ff8468", sq }) => (<>
   <mesh rotation={[-PI / 2, 0, 0]} position={[3.2, 0.006, -4]} material={toonM("#3a1f3f")}><planeGeometry args={[17, 1.9]} /></mesh>{[-1, 1].map((s) => <Cx key={s} s={[17.2, 0.09, 0.16]} p={[3.2, 0.03, -4 + s * 0.98]} c="#e0a45a" rd={0.02} />)}
-  <Roda p={HC} s={HR} n={HN} e={0.16} giro={PI / 2 + g} falta={0} c="#ffc93f" cE="#c9682a"><DenteSolto n={HN} e={0.16} i={0} torto={torto} c={c} sq={sq} /></Roda>
-  <Roda p={[9.7, 3.6, -4]} s={4} n={8} e={0.3} giro={-(g * HR) / 4 + 0.32} c="#e8923c" cE="#a84f1f" /></>);
+  <Roda p={HC} s={HR} n={HN} e={0.16} giro={PI / 2 + g} falta={0} c="#ffc93f" cE="#c9682a" ol={0.28}><DenteSolto n={HN} e={0.16} i={0} torto={torto} c={c} sq={sq} ol={0.28}><Traco.Provider value={0.03}>{[0.75, -0.75].map((a) => <group key={a} position={[0.012, 0.088, 0.103 + (a > 0 ? 0.004 : 0)]} rotation={[0, 0, a]}><Cx s={[0.1, 0.028, 0.006]} c="#ffd9b0" rd={0.002} /><Cx s={[0.03, 0.026, 0.004]} p={[0, 0, 0.003]} c="#ffeeda" rd={0.001} noOl /></group>)}</Traco.Provider></DenteSolto>{([[[-0.085, 0.832], [-0.05, 0.85]], [[-0.05, 0.85], [-0.02, 0.828]], [[-0.02, 0.828], [0.03, 0.848]], [[0.03, 0.848], [0.085, 0.83]], [[-0.02, 0.828], [-0.035, 0.79]]] as const).map(([p, q], i) => <Seg key={i} a={[p[1], -p[0], 0.1]} b={[q[1], -q[0], 0.1]} r={0.0045} c="#7a3414" noOl />)}</Roda>
+  <Roda p={[9.7, 3.6, -4]} s={4} n={8} e={0.3} giro={-(g * HR) / 4 + 0.32} c="#e8923c" cE="#a84f1f" ol={0.5} /></>);
 const g175 = (u: number) => kf(u, [[0, 0.34], [0.34, -0.15, "in"], [0.42, 0.12, "out"], [0.62, 0.56, "io"], [0.74, 0.56], [1.06, -0.15, "in"], [1.16, 0.06, "out"], [1.3, 0, "io"], [3, 0]]);
 const p175a = (c: Ctx): Saida => { const { t, tt } = c, g = g175(tt), cam: Cam = { p: [mix(0.1, 0.5, sm(0, 1.5, tt)), 1.4, 2.35], l: [1.35, 0.98, -3.2], fov: 41 }, bx = DX + 9.6 * Math.sin(-g);
   const at: AT = (u) => { const q = g175(u - 0.05), hx = cl((3.2 - 9.6 * q - 1.0) / 5, -1, 1); return { p: { ...seq(u, [
@@ -75,7 +74,7 @@ const p175b = (c: Ctx): Saida => { const { t, tt } = c, z = ease("io", (tt - 1.0
     [solta - 0.13, [F.nervoso, { m0: [-0.62, 0.02, 0.4], h0: "aberta", gx: 0.7, gy: -0.1, ny: 0.2 }], 0.08],
     [solta, [F.grito, { cr: 0.14, nr: -0.16, sq: 0.1, tu: 1 }], 0.04, "out"],
     [solta + 0.14, [F.sagaz, { cr: 0, nr: 0.06, sq: 0, ny: -0.1, gx: -0.2, gy: 0, m0: M.quadril, h0: "punho", m1: [0.62, -0.35, 0.1], h1: "punho", br: 0.6 }], 0.13]]) }; };
-  return S(cam, <><Interior17 t={t} giro={-9 * 0 + gir * 3} sem="AGF" /><RodaH g={0} torto={torto} c={tt > CRR ? "#ffc93f" : "#d9773a"} sq={1 + 0.1 * win(tt, CRR, CRR + 0.12, 0.03)} /><V c={c} at={at} d={HEROI} cam={cam.p} q={1152} seed={3} />
+  return S(cam, <><Interior17 t={t} giro={-9 * 0 + gir * 3} sem="AGF" /><RodaH g={0} torto={torto} c={tt > CRR + 0.2 ? "#ffc93f" : "#ff8468"} sq={-0.16 * win(tt, CRR, CRR + 0.12, 0.03)} /><V c={c} at={at} d={HEROI} cam={cam.p} q={1152} seed={3} />
     <Estalo p={[2.75, 1.0, -2.8]} t={tt - CRR} s={1.6} cam={cam.p} c="#ffffff" /><Estrelas p={[1.62, 1.5, -2.7]} t={tt - CRR - 0.04} s={0.13} cam={cam.p} n={4} r={0.42} gira /><Estalo p={[1.92, 0.7, -2.6]} t={tt - solta} s={0.42} cam={cam.p} c="#fff3b0" /><Poeira p={[1.7, 0.05, -2.9]} t={tt - 0.04} s={0.26} n={6} c="#ffe2a0" dir={[-1, 0.2, 0.2]} />
     {[0, 1, 2, 3, 4].map((i) => <Poeira key={i} p={[-4 + i * 2.6, 3.2 + rnd(i) * 3, -8]} t={tt - resp - i * 0.03} s={1.1} n={6} c="#ffe6b0" dir={[0, -0.3, 1]} />)}</>,
     { ...DEN, luz: ouro([1.7, 0.8, -3], 5), foco: [1.7, 1, -3], faixa: 4, tremor: tremor(tt, [[CRR, 0.1], [solta, 0.03]]) }); };
@@ -83,12 +82,12 @@ const p175b = (c: Ctx): Saida => { const { t, tt } = c, z = ease("io", (tt - 1.0
 // ---------------------------------------------------------------- a orelha: tampa a luz do furinho como um eclipse
 const tuboG = (() => { const m = new Map<string, THREE.BufferGeometry>(); return (k: string, r: number, pts: V3[]) => { let g = m.get(k); if (!g) { g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q))), 72, r, 12); m.set(k, g); } return g; }; })();
 /** orelha gigante de frente para +z, 2 de altura (s = 1), com um pelo só; `pele` já na cor da sombra */
-export const OrelhaGigante: React.FC<{ p: V3; r?: V3; s?: number; t: number; pele?: string; fundo?: string }> = ({ p, r, s = 1, t, pele = "#d9b0c4", fundo = "#7d4a70" }) => (<group position={p} rotation={r} scale={s}>
+export const OrelhaGigante: React.FC<{ p: V3; r?: V3; s?: number; t: number; pele?: string; fundo?: string; /** 0..1 o pelo estica */ pelo?: number }> = ({ p, r, s = 1, t, pele = "#d9b0c4", fundo = "#7d4a70", pelo = 1 }) => (<group position={p} rotation={r} scale={s}>
   <TM geo={GEO.sphL} c={pele} mk="skin" p={[-0.9, 0.05, -0.75]} s={[5.2, 5.4, 1.3]} noOl /><TM geo={GEO.sphL} c={pele} mk="skin" p={[0.02, 0, 0]} s={[1.36, 1.96, 0.42]} ol={3} />
   <TM geo={GEO.sphL} c={fundo} mk="skin" p={[-0.08, -0.12, 0.15]} s={[0.62, 0.86, 0.2]} noOl />
   <TM geo={tuboG("helice", 0.14, [[-0.36, 0.02, 0.16], [-0.44, 0.42, 0.2], [-0.24, 0.8, 0.2], [0.16, 0.92, 0.18], [0.52, 0.66, 0.18], [0.62, 0.16, 0.16], [0.46, -0.36, 0.16], [0.24, -0.74, 0.16], [0, -0.92, 0.14], [-0.24, -0.78, 0.14]])} c={pele} mk="skin" ol={2.4} />
   <TM geo={tuboG("anti", 0.1, [[0.06, 0.58, 0.17], [0.28, 0.34, 0.2], [0.32, -0.06, 0.2], [0.16, -0.42, 0.2], [-0.12, -0.56, 0.18]])} c={pele} mk="skin" noOl /><TM geo={GEO.sphL} c={pele} mk="skin" p={[-0.4, -0.16, 0.22]} s={[0.26, 0.4, 0.26]} ol={2} />
-  <group position={[-0.04, -0.1, 0.24]} rotation={[0.12 * Math.sin(t * 9), 0.1 * Math.sin(t * 7), 0]}><TM geo={tuboG("pelo", 0.022, [[0, 0, 0], [0.06, 0.02, 0.14], [0.16, 0.12, 0.26], [0.12, 0.26, 0.34], [0, 0.24, 0.4], [0.02, 0.1, 0.46], [0.16, 0.08, 0.54], [0.22, 0.22, 0.62]])} c={INK} noOl /></group></group>);
+  <group position={[-0.04, -0.1, 0.24]} rotation={[0.12 * Math.sin(t * 9), 0.1 * Math.sin(t * 7), 0]} scale={Math.max(0.001, pelo)}><TM geo={tuboG("pelo", 0.022, [[0, 0, 0], [0.06, 0.02, 0.14], [0.16, 0.12, 0.26], [0.12, 0.26, 0.34], [0, 0.24, 0.4], [0.02, 0.1, 0.46], [0.16, 0.08, 0.54], [0.22, 0.22, 0.62]])} c={INK} noOl /></group></group>);
 const p176b = (c: Ctx): Saida => { const { t, tt } = c, vem = 0.3, luzA = 1 - sm(vem, vem + 0.24, tt), ox = mix(4.6, 0.15, ease("out", (tt - vem + 0.06) / 0.36)), cam: Cam = { p: [1.15, 1.42, mix(0.95, 0.6, sm(0, 1.4, tt))], l: [-0.42, 1.72, -12], fov: 40 }, HX = 2.12, pa = 0.09;
   const at: AT = (u) => { const lim = u < vem + 0.34 ? 1 : 0, cx = 2.62 + pa * Math.cos(u * 22) * lim, cy = 1.0 + pa * Math.sin(u * 22) * lim; return { w: { pos: [HX, 0, -2.95], ry: 0.5, w1: [[cx - 0.04, cy, -3.02], 1], w0: [[2.42, 0.72, -2.92], 1] }, p: seq(u, [
     [0, [F.prosa, { li: 0.9, mo: 0.16, mw: 0.12, mx: 0.5, gx: 0.8, gy: 0, ny: 0.42, np: 0.02, nr: 0.12, o0: 0.75, o1: 0.75, h0: "aberta", h1: "aberta", ag: 0.06 }]],
@@ -96,19 +95,26 @@ const p176b = (c: Ctx): Saida => { const { t, tt } = c, vem = 0.3, luzA = 1 - sm
     [vem + 0.5, [F.neutro, { gx: -0.9, gy: 0.3, ny: -0.1, li: 0.6, mo: 0.14, mw: 0.1 }], 0.12],
     [vem + 0.72, [F.susto, { shk: 1, gx: -0.9, gy: 0.3, ny: -0.42, np: -0.04, nr: 0, sh: 0.9, sq: 0.08, li: 0, h0: "aberta", h1: "aberta" }], 0.05, "out"]]) }; };
   return S(cam, <><Interior17 t={t} giro={1.2 * t} sem="AGF" furo={1} /><mesh position={[FURINHO[0] - 0.1, FURINHO[1], -12.9]}><circleGeometry args={[2.1, 48]} /><meshBasicMaterial color="#fffbe6" fog={false} toneMapped={false} /></mesh><RodaH g={0} torto={0} c="#ffc93f" />
-    <OrelhaGigante p={[FURINHO[0] + ox, FURINHO[1] - 0.05, -12.55]} s={1.5} t={t} pele={luzA > 0.5 ? "#c99ab0" : "#b98aa8"} /><mesh position={[2.72 + pa * Math.cos(tt * 22) * (tt < vem + 0.34 ? 1 : 0), 1.0 + pa * Math.sin(tt * 22) * (tt < vem + 0.34 ? 1 : 0), -2.98]} rotation={[0, 0.25, 0.2]} material={toonM("#ff7f8f", "soft", undefined, { side: THREE.DoubleSide })}><planeGeometry args={[0.36, 0.3]} /></mesh>
+    <OrelhaGigante p={[FURINHO[0] + ox, FURINHO[1] - 0.05, -12.55]} s={1.5} t={t} pele={luzA > 0.5 ? "#c99ab0" : "#b98aa8"} pelo={ease("back", (tt - vem - 0.28) / 0.18)} /><mesh position={[2.72 + pa * Math.cos(tt * 22) * (tt < vem + 0.34 ? 1 : 0), 1.0 + pa * Math.sin(tt * 22) * (tt < vem + 0.34 ? 1 : 0), -2.98]} rotation={[0, 0.25, 0.2]} material={toonM("#ff7f8f", "soft", undefined, { side: THREE.DoubleSide })}><planeGeometry args={[0.36, 0.3]} /></mesh>
     <V c={c} at={at} d={HEROI} cam={cam.p} q={1152} seed={9} vida={0.6} /></>,
     { ...DEN, luz: ouro([1.6, 1, -3], 6, { i: mix(1.35, 2.35, luzA), amb: mix(1.05, 1.62, luzA), cor: luzA > 0.5 ? "#ffe2a0" : "#c9b0ff" }), foco: [HX, 1, -2.95], faixa: 9, vin: mix(0.55, 0.12, luzA), sat: mix(-0.1, 0, luzA) }); };
 
 // ---------------------------------------------------------------- 17.7 e 17.8 · o ciclope no buraco: «Quem está aí?» «Ninguém.» (a mesma câmera; volta trocada em 20.11)
 /** câmera do ciclope: olho à esquerda, ele pequeno à direita */
-export const camCiclope: Cam = { p: [-3.2, 1.95, -5.1], l: [-3.2, 1.95, -12], fov: 40 };
+export const camCiclope: Cam = { p: [-3.2, 1.63, -4.6], l: [-3.2, 1.63, -12], fov: 40 };
 const EU: V3 = [-1.42, 0, -9.7];
 const aroG = new THREE.RingGeometry(1.6, 2.52, 72), brilhoG = new THREE.RingGeometry(1.24, 1.44, 24, 1, 2.0, 0.75), brilho2G = new THREE.RingGeometry(1.24, 1.44, 12, 1, 1.72, 0.16);
 /** o olho do Gil atrás da lente, tapando o furinho (na frente da parede, para o fundo poder mudar) */
-export const OlhoNaLente: React.FC<{ t: number; f: Pose; dx?: number }> = ({ t, f, dx = 0 }) => (<group position={[FURINHO[0], FURINHO[1], -11.72]}><mesh position={[0, 0, -0.32]}><circleGeometry args={[1.9, 48]} /><meshBasicMaterial color="#6a3f66" /></mesh><group position={[dx, 0, -0.02]}><OlhoGigante d={{ ...GIL8.face }} f={f} t={t} s={11} janela={0.31} cilios={5} ciliosL={0.6} q={1024} /></group>
+export const OlhoNaLente: React.FC<{ t: number; f: Pose; dx?: number }> = ({ t, f, dx = 0 }) => (<group position={[FURINHO[0], FURINHO[1] - 0.6, -11.72]}><mesh position={[0, 0, -0.32]}><circleGeometry args={[1.9, 48]} /><meshBasicMaterial color="#6a3f66" /></mesh><group position={[dx, 0, -0.02]}><OlhoGigante d={{ ...GIL8.face }} f={f} t={t} s={11} janela={0.31} cilios={5} ciliosL={0.6} q={1024} /></group>
   <mesh geometry={aroG} material={toonM("#e9a93a", "body")} position={[0, 0, 0.03]} /><mesh position={[0, 0, 0.06]} material={toonM("#ffd76a", "body")}><torusGeometry args={[1.66, 0.13, 14, 64]} /></mesh><mesh position={[0, 0, 0.03]} material={toonM("#c9822a", "body")}><torusGeometry args={[2.46, 0.12, 12, 64]} /></mesh>{[0.6, 2.2, 3.8, 5.4].map((a) => <TM key={a} geo={GEO.sph} c="#8a4f1f" p={[2.08 * Math.cos(a), 2.08 * Math.sin(a), 0.06]} s={[0.26, 0.26, 0.14]} ol={2} />)}
   {[brilhoG, brilho2G].map((g, i) => <mesh key={i} geometry={g} position={[0, 0, 0.4]} renderOrder={6}><meshBasicMaterial color="#ffffff" transparent opacity={0.62} depthWrite={false} fog={false} /></mesh>)}</group>);
+const feixeT = () => desenho("feixe17", 1, 1, 256, (g0) => { const g = X(g0); for (let i = 0; i < 64; i++) { const x = -0.5 + i / 64, a = sm(0.5, 0.3, Math.abs(x + 1 / 128)), k = g.createLinearGradient(0, 0.5, 0, -0.5); k.addColorStop(0, `rgba(255,246,206,${0.95 * a})`); k.addColorStop(1, `rgba(255,236,170,${0.5 * a})`); g.fillStyle = k; g.fillRect(x, -0.5, 1 / 64, 1); } });
+const feixeG = (() => { const N = 16, a: V3 = [-4.35, 2.15, -11.05], b: V3 = [EU[0] + 0.3, 0.62, -10.2], ra = 0.34, rb = 1.0, L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L, P: number[] = [], U: number[] = [], I: number[] = [];
+  for (let i = 0; i <= N; i++) { const u = i / N, m = mix3(a, b, u), r = mix(ra, rb, u); P.push(m[0] - nx * r, m[1] - ny * r, m[2], m[0] + nx * r, m[1] + ny * r, m[2]); U.push(0, u, 1, u); if (i < N) { const k = i * 2; I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; })();
+const claroT = () => desenho("poca17", 1, 1, 256, (g0) => { const g = X(g0), k = g.createRadialGradient(0, 0, 0.3, 0, 0, 0.5); k.addColorStop(0, "rgba(255,244,196,0.9)"); k.addColorStop(0.8, "rgba(255,236,170,0.75)"); k.addColorStop(1, "rgba(255,236,170,0)"); g.fillStyle = k; g.fillRect(-0.5, -0.5, 1, 1); });
+/** o olhar como holofote: feixe da lente até ele e a roda de luz atrás dele (nada passa na frente do rosto) */
+const Holofote: React.FC<{ op: number }> = ({ op }) => (op <= 0.01 ? null : <><mesh geometry={feixeG} renderOrder={4}><meshBasicMaterial map={feixeT()} transparent opacity={0.55 * op} depthWrite={false} side={THREE.DoubleSide} fog={false} toneMapped={false} /></mesh><mesh position={[EU[0] + 0.02, 0.82, -10.16]} scale={[2.0, 2.3, 1]} renderOrder={5}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={claroT()} transparent opacity={0.72 * op} depthWrite={false} fog={false} toneMapped={false} /></mesh></>);
 const luzCic = () => ouro([-1.6, 1, -9.7], 4.5, { dir: [-0.62, 0.62, 0.72], i: 2.1, amb: 1.25 });
 const Poste: React.FC = () => <group position={[EU[0] + 0.12, 0, -10.75]}><Cx s={[1.15, 12, 0.9]} p={[0, 6, 0]} c="#a86a3c" rd={0.06} ol={2} />{[0.9, 3.4].map((y) => <Cx key={y} s={[1.24, 0.16, 0.98]} p={[0, y, 0]} c="#5a628a" rd={0.03} ol={1.4} />)}</group>;
 const p177 = (c: Ctx): Saida => { const { t, tt } = c, cam = camCiclope, chega = 0.16;
@@ -117,17 +123,17 @@ const p177 = (c: Ctx): Saida => { const { t, tt } = c, cam = camCiclope, chega =
     [0.4, [{ gx: 0.7, gy: -0.1, ny: -0.1, mo: 0.02, mw: 0.12, mv: 0.6 }], 0.1], [0.62, [{ gx: -0.9, gy: 0.4, ny: -0.2 }], 0.1],
     [0.86, [F.neutro, { gx: 0.2, gy: 0.9, sh: 0.2, sq: 0, b0: 0.8, b1: 0.2, mo: 0.04, mw: 0.16, ny: 0.05 }], 0.12], [1.02, [F.sagaz, { gx: -0.5, gy: 0.2, sh: 0, mr: 0, m1: [-0.4, 0.34, 0.6], h1: "aberta", ny: -0.1, np: 0 }], 0.1]]) }; };
   const olho = seq(tt, [[0, P(F.desconfia, { gx: -0.7, gy: 0.4, o0: 0.9, es: 1 })], [chega, P(F.espanto, { gx: 0.1, gy: 0.1, o0: 1, es: 1.08 }), 0.08], [0.34, P(F.desconfia, { gx: 0.95, gy: -0.45, o0: 0.62, la: 0.35, es: 1.02 }), 0.12], [0.72, P({ gx: 0.7, gy: -0.6, o0: 0.8 }), 0.14], [1.0, P({ gx: 0.95, gy: -0.45, o0: 0.95 }), 0.1]]);
-  return S(cam, <><Interior17 t={t} giro={8 + 0.05 * Math.sin(t * 40)} sem="AGFC" furo={0} /><OlhoNaLente t={t} f={olho} dx={mix(-2.6, 0, ease("out", tt / chega))} /><Poste /><Facho livre semPe a={[-4.5, 2.9, -11.2]} b={[EU[0] + 0.1, 0.55, EU[2]]} r={0.86} op={0.4 * sm(0.1, 0.22, tt)} /><V c={c} at={at} d={HEROI} cam={cam.p} q={1152} seed={12} vida={0.5} /></>,
+  return S(cam, <><Interior17 t={t} giro={8 + 0.05 * Math.sin(t * 40)} sem="AGFC" furo={0} /><OlhoNaLente t={t} f={olho} dx={mix(-2.6, 0, ease("out", tt / chega))} /><Poste /><Holofote op={sm(0.1, 0.22, tt)} /><V c={c} at={at} d={HEROI} cam={cam.p} q={1152} seed={12} vida={0.5} /></>,
     { ...DEN, luz: luzCic(), foco: [-1.4, 1, -9.7], faixa: 6, vin: 0.42, tremor: tremor(tt, [[0.16, 0.03]]) }); };
 const DIZ = 0.06, fala178 = (u: number) => { const s = (a: number, b: number, m: number) => m * Math.sin(PI * cl((u - a) / (b - a))) * (u > a && u < b ? 1 : 0); return Math.max(s(DIZ, DIZ + 0.2, 0.42), s(DIZ + 0.2, DIZ + 0.62, 0.62)); };
-const p178 = (c: Ctx): Saida => { const { t, tt } = c, cam = camCiclope, im = win(tt, DIZ, DIZ + 0.62, 0.05), pisca = 0.82;
+const p178 = (c: Ctx): Saida => { const { t, tt } = c, cam = camCiclope, im = tt >= DIZ && tt < DIZ + 0.62 ? 1 : 0, pisca = 0.82;
   const at: AT = (u) => ({ w: { pos: EU, ry: 0.12 }, p: { ...seq(u, [
     [0, [F.sagaz, { m1: [-0.4, 0.34, 0.6], h1: "aberta", ny: -0.1, m0: [0.12, -0.98, 0.02] }]],
     [DIZ + 0.02, [F.determinado, { ny: -0.14, np: -0.14, gx: -0.55, gy: 0.35, sq: 0.06, m1: [-0.2, -0.12, 0.5], h1: "joia", m0: M.quadril, h0: "punho", br: 0.7 }], 0.1],
     [0.78, [F.determinado, { mo: 0, mw: 0.16, mc: 0, sq: 0, np: -0.08 }], 0.1], [0.98, [{ mo: 0.03, mw: 0.26, mc: 0.9, mr: 0, gx: 0.5, gy: 0, o0: 0.75, o1: 0.75, b0: 0.2, b1: 0.7, blush: 0.4, ny: 0.12, sh: 0.3 }], 0.14]]), ...(fala178(u) > 0.02 ? { mo: fala178(u), mw: 0.2, mr: u < DIZ + 0.2 ? 0 : 0.5 } : {}) } as Pose });
   const olho = seq(tt, [[0, P(F.desconfia, { gx: 0.95, gy: -0.45, o0: 0.9, la: 0.2, es: 1.02 })], [DIZ + 0.1, P(F.espanto, { gx: 0.9, gy: -0.4, o0: 1.05, es: 1.1, la: 0 }), 0.08], [pisca - 0.05, P({ o0: 0.12 }), 0.06, "io"], [pisca + 0.08, P({ o0: 1, es: 1.02 }), 0.07, "out"], [pisca + 0.24, P({ o0: 0.12 }), 0.06, "io"], [pisca + 0.36, P(F.esperanca, { gx: 0.4, gy: 0.3, o0: 0.9 }), 0.08]]);
-  return S(cam, <><Interior17 t={t} giro={8} sem="AGFC" furo={0} /><Impacto k="quente" at={[-3.2, 1.95, -11.35]} cam={cam.p} fov={cam.fov} t={t} d={0.2} op={im} /><OlhoNaLente t={t} f={olho} />{im > 0.4 ? null : <Poste />}<Facho livre semPe a={[-4.5, 2.9, -11.2]} b={[EU[0] + 0.1, 0.55, EU[2]]} r={0.86} op={0.4 * (1 - im)} /><V c={c} at={at} d={HEROI} cam={cam.p} q={1152} seed={5} vida={0.6} />
-    {[0, 0.12, 0.24].map((d) => { const u = (tt - DIZ - 0.16 - d) / 0.42; return u > 0 && u < 1 ? <mesh key={d} position={[EU[0] - 0.02, 0.92, EU[2] + 0.5]}><ringGeometry args={[0.35 + 1.5 * u, 0.4 + 1.55 * u, 48]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.75 * (1 - u)} depthWrite={false} fog={false} /></mesh> : null; })}</>,
+  return S(cam, <>{im ? <Impacto k="quente" at={[-0.64, 0.65, -11.95]} cam={cam.p} fov={cam.fov} t={t} d={0.01} /> : <Interior17 t={t} giro={8} sem="AGFC" furo={0} />}<OlhoNaLente t={t} f={olho} />{im ? null : <Poste />}<Holofote op={1 - im} /><V c={c} at={at} d={HEROI} cam={cam.p} q={1152} seed={5} vida={0.6} />
+    {[0, 0.12, 0.24].map((d) => { const u = (tt - DIZ - 0.16 - d) / 0.42; return u > 0 && u < 1 ? <mesh key={d} position={[EU[0] - 0.02, 0.98, EU[2] - 0.4]}><ringGeometry args={[0.45 + 1.7 * u, 0.55 + 1.8 * u, 48]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.95 * (1 - u)} depthWrite={false} fog={false} /></mesh> : null; })}</>,
     { ...DEN, luz: luzCic(), foco: [-1.4, 1, -9.7], faixa: 6, vin: mix(0.42, 0.1, im), tremor: tremor(tt, [[DIZ + 0.22, 0.03]]) }); };
 
 export const CENA17B: Plano[] = [{ id: "17.4a", t0: 589.4, f: p174a }, { id: "17.4b", t0: 591.09, f: p174b }, { id: "17.5a", t0: 592.38, f: p175a }, { id: "17.5b", t0: 593.97, f: p175b }, { id: "17.6b", t0: 597.2, f: p176b }, { id: "17.7", t0: 598.77, f: p177 }, { id: "17.8", t0: 599.97, f: p178 }];

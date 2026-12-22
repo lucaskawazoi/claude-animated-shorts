@@ -1,9 +1,10 @@
 // Dentro do relógio da torre (cenas 8 e 17): rodas dentadas, mostrador contra a luz visto de dentro (números ao contrário).
 import React from "react";
 import * as THREE from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { G } from "../paint";
 import { PI, V3, cl, ease, mix, rnd } from "./num";
-import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
+import { GEO, INK, Seg, TM, Traco, desenho, inkM, toonM } from "./malha";
 import { Cx } from "./mundo";
 import { Facho } from "./cabine";
 import { Ciscos } from "./efeitos";
@@ -15,7 +16,19 @@ const rodaG = (n: number, f: number, e: number, falta = -1) => { const k = `${n}
   s.closePath(); for (let i = 0; i < f; i++) { const a = (i / f) * PI * 2, h = new THREE.Path(); h.absarc(Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0.17, 0, PI * 2, true); s.holes.push(h); }
   g = new THREE.ExtrudeGeometry(s, { depth: e, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 1 }); g.translate(0, 0, -e / 2); rodas.set(k, g); } return g; };
 /** roda dentada de raio 1 no plano xy, eixo com botão */
-export const Roda: React.FC<{ p?: V3; r?: V3; s?: number; n?: number; furos?: number; e?: number; giro?: number; c?: string; cE?: string; ol?: number; /** índice do dente que falta (ponha o seu com DenteSolto) */ falta?: number; /** nós que giram junto, em raio 1 */ children?: React.ReactNode }> = ({ p, r, s = 1, n = 14, furos = 5, e = 0.22, giro = 0, c = "#f0b93a", cE = "#c98a2a", ol = 1, falta = -1, children }) => (<Traco.Provider value={0.022 * s}><group position={p} rotation={r} scale={s}><group rotation={[0, 0, giro]}><TM geo={rodaG(n, furos, e, falta)} c={c} ol={ol} rs />{children}</group><TM geo={GEO.cyl} c={cE} r={[PI / 2, 0, 0]} s={[0.32, e * 1.5, 0.32]} ol={ol} /></group></Traco.Provider>);
+/** casca do contorno: a mesma forma com as quinas soldadas (com quina viva o traço abre em lascas) */
+const cascas = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
+const casca = (g: THREE.BufferGeometry) => { let c = cascas.get(g); if (!c) { c = new THREE.BufferGeometry(); c.setAttribute("position", g.attributes.position.clone()); c = mergeVertices(c, 1e-4); c.computeVertexNormals(); cascas.set(g, c); } return c; };
+const Peca: React.FC<{ geo: THREE.BufferGeometry; c: string; ol?: number; map?: THREE.Texture }> = ({ geo, c, ol = 1, map }) => { const w = React.useContext(Traco); return <><mesh geometry={geo} material={toonM(c, "body", map)} castShadow receiveShadow /><mesh geometry={casca(geo)} material={inkM(w * ol)} /></>; };
+/** latão gravado (multiplica a cor da roda): anéis, risquinhos de minuto, moldura nos furos e rebites */
+const gravT = (f: number) => { const t = desenho(`latao-gravado-${f}`, 2.04, 2.04, 1000, (g0) => { const g = g0 as unknown as CanvasRenderingContext2D, c = "#e09a3c", an = (x: number, y: number, r: number, w: number) => { g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); };
+  g.fillStyle = "#ffffff"; g.fillRect(-1.1, -1.1, 2.2, 2.2); for (let k = 0; k < 6; k++) { const a = (k / 6) * PI * 2 + 0.2; g.fillStyle = "rgba(224,140,50,0.16)"; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 0.7, a, a + 0.42); g.closePath(); g.fill(); }
+  g.strokeStyle = g.fillStyle = c; g.lineCap = "round"; an(0, 0, 0.71, 0.013); an(0, 0, 0.69, 0.005); an(0, 0, 0.235, 0.012); an(0, 0, 0.215, 0.004);
+  for (let i = 0; i < 96; i++) { const a = (i / 96) * PI * 2, b = i % 8 === 0; g.lineWidth = b ? 0.011 : 0.006; g.beginPath(); g.moveTo(Math.cos(a) * 0.735, Math.sin(a) * 0.735); g.lineTo(Math.cos(a) * (b ? 0.79 : 0.76), Math.sin(a) * (b ? 0.79 : 0.76)); g.stroke(); }
+  for (let i = 0; i < f; i++) { const a = -(i / f) * PI * 2, m = a - PI / f; an(Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0.2, 0.008); for (const [r, q] of [[0.6, 0.016], [0.34, 0.011]]) { g.beginPath(); g.arc(Math.cos(m) * r, Math.sin(m) * r, q, 0, 7); g.fill(); }
+    g.lineWidth = 0.007; g.save(); g.translate(Math.cos(m) * 0.48, Math.sin(m) * 0.48); g.rotate(m); g.beginPath(); g.moveTo(-0.08, 0); g.bezierCurveTo(-0.03, -0.07, 0.03, -0.07, 0.08, 0); g.bezierCurveTo(0.03, 0.07, -0.03, 0.07, -0.08, 0); g.stroke(); g.restore(); } });
+  t.repeat.set(1 / 2.04, 1 / 2.04); t.offset.set(0.5, 0.5); return t; };
+export const Roda: React.FC<{ p?: V3; r?: V3; s?: number; n?: number; furos?: number; e?: number; giro?: number; c?: string; cE?: string; ol?: number; /** índice do dente que falta (ponha o seu com DenteSolto) */ falta?: number; /** nós que giram junto, em raio 1 */ children?: React.ReactNode }> = ({ p, r, s = 1, n = 14, furos = 5, e = 0.22, giro = 0, c = "#f0b93a", cE = "#c98a2a", ol = 1, falta = -1, children }) => (<Traco.Provider value={0.022 * s}><group position={p} rotation={r} scale={s}><group rotation={[0, 0, giro]}><Peca geo={rodaG(n, furos, e, falta)} c={c} ol={ol} map={furos ? gravT(furos) : undefined} />{children}</group><TM geo={GEO.cyl} c={cE} r={[PI / 2, 0, 0]} s={[0.32, e * 1.5, 0.32]} ol={ol} /></group></Traco.Provider>);
 
 const paredeM = new THREE.MeshBasicMaterial({ color: "#2c2146", side: THREE.DoubleSide }), aroM = new THREE.MeshBasicMaterial({ color: "#6b4a2e" });
 let vidroM: THREE.MeshBasicMaterial | undefined;
@@ -33,7 +46,7 @@ export const MOSTR: V3 = [0, 19.5, -11.95], MOSTR_R = 12, FURINHO: V3 = [-5.4, 3
 const dentes = new Map<string, THREE.BufferGeometry>();
 const denteG = (n: number, e: number) => { const k = `${n}|${e}`; let g = dentes.get(k); if (!g) { const s = new THREE.Shape(), b = 0.84, q = (PI * 2) / n, P = (r: number, x: number): [number, number] => [Math.sin(x * q) * r, Math.cos(x * q) * r - b]; s.moveTo(...P(b - 0.03, -0.3)); s.lineTo(...P(1, -0.15)); s.lineTo(...P(1, 0.15)); s.lineTo(...P(b - 0.03, 0.3)); s.closePath(); g = new THREE.ExtrudeGeometry(s, { depth: e, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 1 }); g.translate(0, 0, -e / 2); dentes.set(k, g); } return g; };
 /** o dente que falta numa Roda (use como filho dela, com o mesmo n e e): `torto` em rad para a esquerda de quem olha */
-export const DenteSolto: React.FC<{ n: number; e: number; i: number; torto?: number; c?: string; sq?: number }> = ({ n, e, i, torto = 0, c = "#f0b93a", sq = 0 }) => <group rotation={[0, 0, (i * PI * 2) / n - PI / 2]}><group position={[0, 0.84, 0]} rotation={[0, 0, torto]} scale={[1 - sq, 1 + sq, 1]}><TM geo={denteG(n, e)} c={c} rs /></group></group>;
+export const DenteSolto: React.FC<{ n: number; e: number; i: number; torto?: number; c?: string; /** 0 = normal, + estica */ sq?: number; ol?: number; /** nós presos no dente: base em y 0, ponta em y 0,16, frente em z e/2 */ children?: React.ReactNode }> = ({ n, e, i, torto = 0, c = "#f0b93a", sq = 0, ol = 1, children }) => <group rotation={[0, 0, (i * PI * 2) / n - PI / 2]}><group position={[0, 0.84, 0]} rotation={[0, 0, torto]} scale={[1 - sq, 1 + sq, 1]}><Peca geo={denteG(n, e)} c={c} ol={ol} />{children}</group></group>;
 
 let _pg: THREE.BufferGeometry | undefined;
 const paredeG = () => (_pg ??= (() => { const s = new THREE.Shape(); s.moveTo(-40, -14); s.lineTo(40, -14); s.lineTo(40, 44); s.lineTo(-40, 44); s.closePath(); for (const [x, y, r] of [[MOSTR[0], MOSTR[1], MOSTR_R], [FURINHO[0], FURINHO[1], FURINHO_R]]) { const h = new THREE.Path(); h.absarc(x, y, r, 0, PI * 2, true); s.holes.push(h); }
@@ -62,7 +75,7 @@ export const Interior17: React.FC<{ t: number; giro: number; h?: number; m?: num
   <mesh material={ceuM} position={[MOSTR[0], MOSTR[1], -13.4]}><circleGeometry args={[13, 48]} /></mesh><mesh position={[FURINHO[0], FURINHO[1], -16]}><circleGeometry args={[3.4, 40]} /><meshBasicMaterial color={furo > 0.5 ? "#fff6d6" : "#8a5a78"} fog={false} toneMapped={false} /></mesh>
   <mesh position={FURINHO} material={toonM("#8a5636")}><torusGeometry args={[FURINHO_R + 0.06, 0.16, 12, 56]} /></mesh>
   <group position={MOSTR} rotation={[0, PI, 0]}><MostradorDentro p={[0, 0, 0]} r={MOSTR_R} h={h} m={m} semParede /></group>
-  {PECAS.map(([id, x, y, z, R, n, sg, c, e]) => tem(id) ? <Roda key={id} p={[x, y, z]} s={R} n={n} e={0.14} giro={(sg * giro) / R + x} c={c} cE={e} /> : null)}
+  {PECAS.map(([id, x, y, z, R, n, sg, c, e]) => tem(id) ? <Roda key={id} p={[x, y, z]} s={R} n={n} e={0.14} giro={(sg * giro) / R + x} c={c} cE={e} ol={0.5} /> : null)}
   {tem("P") ? <group position={[5.2, 31, -10.6]} rotation={[0, 0, pe]}><Seg a={[0, 0, 0]} b={[0, -21, 0]} r={0.16} c="#8a5636" /><TM geo={GEO.cyl} c="#ffd76a" p={[0, -22.4, 0]} r={[PI / 2, 0, 0]} s={[4.2, 0.5, 4.2]} ol={4} /><TM geo={GEO.cyl} c="#e9a93a" p={[0, -22.4, 0.1]} r={[PI / 2, 0, 0]} s={[2.6, 0.5, 2.6]} ol={3} /></group> : null}
   {tem("K") ? ([[-7.6, 30, 11.5], [8.4, 30, 15]] as const).map(([x, y0, y1], i) => <group key={i} position={[x, 0, -9.2]}><Seg a={[0, y0, 0]} b={[0, y1 + 1.2 * Math.sin(giro * 0.12 + i), 0]} r={0.09} c="#b98a5a" /><TM geo={GEO.capo} c="#c98a5a" p={[0, y1 - 1.3 + 1.2 * Math.sin(giro * 0.12 + i), 0]} s={[1.5, 1.5, 1.5]} ol={4} /></group>) : null}
   <Cx s={[46, 0.9, 9]} p={[0, -0.47, -5.5]} c="#8a5636" rd={0.08} ol={2} /><mesh material={toonM("#ffffff", "soft", tabuaT())} position={[0, -0.015, -5.5]} rotation={[-PI / 2, 0, 0]} receiveShadow><planeGeometry args={[45.8, 8.8]} /></mesh>
@@ -82,8 +95,11 @@ export const Gondola: React.FC<{ p: V3; bal?: number; c?: string; children?: Rea
   <Cx s={[1.5, 0.16, 0.76]} p={[0, -1.88, 0.05]} c={c} rd={0.06} /><Cx s={[1.5, 0.66, 0.14]} p={[0, -1.5, -0.3]} c={c} rd={0.06} />{children}</group>);
 /** parafuso de fenda em pé: cabeça em cima, `s` = altura */
 export const Parafuso: React.FC<{ p?: V3; r?: V3; s?: number; giro?: number; c?: string }> = ({ p, r, s = 1, giro = 0, c = "#cfd6ea" }) => <group position={p} rotation={r} scale={s}><group rotation={[0, giro, 0]}><TM geo={GEO.cyl} c={c} p={[0, 0.88, 0]} s={[0.56, 0.22, 0.56]} /><Cx s={[0.5, 0.05, 0.1]} p={[0, 0.985, 0]} c="#5a628a" rd={0.01} noOl /><TM geo={GEO.cyl} c="#aab3cf" p={[0, 0.42, 0]} s={[0.26, 0.8, 0.26]} />{[0.12, 0.27, 0.42, 0.57, 0.72].map((y) => <TM key={y} geo={GEO.torF} c={c} p={[0, y, 0]} r={[PI / 2 + 0.16, 0, 0]} s={[0.3, 0.3, 0.5]} ol={0.6} />)}</group></group>;
+let _cl: THREE.MeshBasicMaterial | undefined;
+/** claridade redonda de uma lâmpada (plano de 1,3) */
+const clarM = () => (_cl ??= new THREE.MeshBasicMaterial({ map: desenho("claridade", 1, 1, 128, (g0) => { const g = X(g0), k = g.createRadialGradient(0, 0, 0.1, 0, 0, 0.5); k.addColorStop(0, "rgba(255,240,170,0.75)"); k.addColorStop(1, "rgba(255,240,170,0)"); g.fillStyle = k; g.fillRect(-0.5, -0.5, 1, 1); }), transparent: true, depthWrite: false, toneMapped: false }));
 /** a engrenagem que vira roda-gigante: 8 gôndolas, lâmpadas piscando nos dentes; `ang` = ângulo da gôndola 0; `bal(i)` = balanço; `quem(i)` = passageiro (no referencial da gôndola) */
-export const RodaGigante: React.FC<{ t: number; ang: number; bal?: (i: number) => number; quem?: (i: number) => React.ReactNode; n?: number }> = ({ t, ang, bal, quem, n = 8 }) => (<group><Roda p={RG} s={RG_R} n={RG_N} e={0.13} giro={ang} c="#ffc93f" cE="#c9682a" furos={6} />
-  {Array.from({ length: RG_N }, (_, i) => { const a = ang + ((i + 0.5) / RG_N) * PI * 2, on = (Math.floor(t * 7) + i) % 2 === 0; return <mesh key={i} position={[RG[0] + 5.55 * Math.cos(a), RG[1] + 5.55 * Math.sin(a), RG[2] + 0.62]}><sphereGeometry args={[on ? 0.24 : 0.19, 12, 10]} /><meshBasicMaterial color={on ? "#fffbe0" : "#ff9d5a"} toneMapped={false} /></mesh>; })}
+export const RodaGigante: React.FC<{ t: number; ang: number; bal?: (i: number) => number; quem?: (i: number) => React.ReactNode; n?: number }> = ({ t, ang, bal, quem, n = 8 }) => (<group><Roda p={RG} s={RG_R} n={RG_N} e={0.13} giro={ang} c="#ffc93f" cE="#c9682a" furos={6} ol={0.42} />
+  {Array.from({ length: RG_N }, (_, i) => { const a = ang + ((i + 0.5) / RG_N) * PI * 2, on = (Math.floor(t * 7) + i) % 2 === 0; return <group key={i} position={[RG[0] + 5.45 * Math.cos(a), RG[1] + 5.45 * Math.sin(a), RG[2] + 0.62]}><TM geo={GEO.cyl} c="#a8642c" r={[PI / 2, 0, 0]} s={[0.36, 0.16, 0.36]} ol={2} /><TM geo={GEO.sph} c="#fff3b8" mat={toonM(on ? "#fff3b8" : "#e8923c", "soft", undefined, on ? { em: "#ffcf5a", ei: 0.55 } : undefined)} p={[0, 0, 0.16]} s={on ? 0.36 : 0.32} ol={2} /><TM geo={GEO.sphL} c="#ffffff" p={[-0.06, 0.07, 0.31]} s={[0.08, 0.06, 0.03]} noOl />{on ? <mesh position={[0, 0, 0.1]} renderOrder={5} material={clarM()}><planeGeometry args={[1.3, 1.3]} /></mesh> : null}</group>; })}
   {Array.from({ length: n }, (_, i) => { const a = ang + (i / n) * PI * 2; return <Gondola key={i} p={pino(a)} bal={bal ? bal(i) : 0.05 * Math.sin(t * 3 + i * 2)} c={LONA[i]}>{quem?.(i)}</Gondola>; })}</group>);
 void cl; void ease; void mix; void INK;
