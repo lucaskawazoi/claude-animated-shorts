@@ -13,6 +13,8 @@ ACABS = {   # acabamento por época (ep3): 3º campo do pedido
            'a little soft, available light, natural documentary composition, period-accurate American clothing and objects. No text, no captions, no watermark, no border.'),
     'tubo': (' A genuine-looking old photograph, soft focus and heavy film grain, almost monochrome; the only color in the whole picture is the faint blue-white glow of the '
              'glass tube, like a hand-tinted print. Natural documentary composition, period-accurate clothing. No text, no captions, no watermark, no border.'),
+    'tubo1900': (' A genuine-looking antique photograph, warm sepia-toned silver gelatin print, heavy film grain, soft focus, soft vignette, scratches; the only color that is not sepia is the faint blue-white '
+                 'glow of the glass tube, like a hand-tinted print. Natural documentary composition, period-accurate clothing. No text, no captions, no watermark, no border.'),
     'gravura': (' A genuine 19th-century wood engraving printed in black ink on aged off-white paper, fine cross-hatching, dramatic light, no color, no text, no caption, no border.'),
     'puro': '',
 }

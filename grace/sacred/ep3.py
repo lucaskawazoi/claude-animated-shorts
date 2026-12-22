@@ -12,7 +12,7 @@ def Pa(i, **k): return ('papel', dict(img=X(i), **k))
 def L(i, viz=(), **k): return ('lousa', dict(img=X(i), viz=[X(v) for v in viz], **k))
 def R(i, lugar, ano, **k): return ('rotulo', dict(img=X(i), lugar=lugar, ano=ano, **k))
 def M(i, ponto, lugar, ano, **k): return ('mapa', dict(img=A + i, ponto=ponto, lugar=lugar, ano=ano, **k))
-def F(texto, i): return ('faixa', dict(texto=texto, img=X(i)))
+def F(texto, i, **k): return ('faixa', dict(texto=texto, img=X(i), **k))
 def V(ref, texto): return ('versiculo', dict(ref=ref, texto=texto))
 def N(i, itens): return ('numeros', dict(img=X(i), itens=itens))
 def K(texto): return ('capitulo', dict(texto=texto))
@@ -54,7 +54,7 @@ S = [
  [("It was about", *Pa(A + 'ovelhas-r.jpg', pb=True)), ("The power company", *C('torres')), ("and Walter, who", *C('assina')), ("Now steel towers", *Pa('torres')),
   ("and the wires", *C('torres_noite')), ("Clara had not", *Pa('clara_janela')), ("She kept that", *C('cortina'))],
  [("And in the", *C('gaveta')), ("It had lit", *Pa('amos_velho')), ("So every Christmas", *C('avo_pasto')), 
-  ("It never lit", *F('TWENTY-ONE YEARS', 'avo_lado')), ("He stood there", *C('ceia')), ("Clara used to", *C('mao_luva'))],
+  ("It never lit", *F('TWENTY-ONE YEARS', 'avo_lado', cy=0.0)), ("He stood there", *C('ceia')), ("Clara used to", *C('mao_luva'))],
  # ── a primeira palavra ──
  [("So here is", *K('The First Word'))],
  [("And there were", *V('LUKE 2:8', 'And there were in the same country shepherds abiding in the field, keeping watch over their flock by night.'))],
@@ -107,15 +107,15 @@ S = [
   ("And Tesla said", *C('amos_apagou', sombra=True))],
  [("The next day", *C('diario')), ("Four years later", *C('demolicao')), ("And every Christmas", *C('avo_pasto')),
   ("Field", *N('mao_luva', [*PALAVRAS, ('Go', '04', 'GO')])), ("I have hold", *Pa('amos_velho')), ("He died in", *C('lapide'))],
- [("But Tesla left", *Pa(A + 'tesla1896-1.jpg')), ("The very next", *C('carta')),
+ [("But Tesla left", *Pa(A + 'tesla1896-1.jpg', pb=True)), ("The very next", *C('carta')),
   ("He wrote that", *V('TESLA TO THE RED CROSS · CHRISTMAS 1900', '… ere long all human beings on this globe, as one, will turn their eyes to the firmament above, with feelings of love and reverence, thrilled by the glad news:')),
   ("Brethren", *V('TESLA TO THE RED CROSS · CHRISTMAS 1900', '“Brethren! We have a message from another world, unknown and remote.”'))],
  [("And on Christmas", *C('rua_ceu')), ("And when it", *C('casaco'))],
  # ── clímax: o pasto, 1968 ──
  [("Clara walked out", *C('clara_pasto')), ("A thin moon", *C('lua')), ("She could hear", *C('torres_noite')), ("because that was", *Pa('avo_lado')),
-  ("She took off", *C('luva')), ("And she held", *C('clara_ergue')), ("Field", *F('FIELD', 'clara_ergue'))],
- [("And the tube", *C('mao_escura', cy=0.0, acende=("filled with", X('tubo1968')))), ("A pale, shaking", *C('tubo_perto')), ("She could see", *C('geada')), ("She turned it", *Pa('tubo1968')), ("And then she", *C('clara_cima'))],
- [("It was the", *C('fios')), ("The thing that", *Pa('assina')), ("The thing she", *Pa('cortina')), ("was pouring out", *C('fios', sombra=True)), ("right down over", *C('dupla')), ("holding up a", *Pa('avo_lado')),
+  ("She took off", *C('luva')), ("And she held", *C('clara_ergue', cy=0.0)), ("Field", *F('FIELD', 'clara_ergue'))],
+ [("And the tube", *C('mao_escura', cy=0.0, acende=("filled with", X('tubo1968')))), ("A pale, shaking", *C('tubo_perto')), ("She could see", *C('geada')), ("She turned it", *Pa('tubo1968')), ("And then she", *C('clara_cima', cy=0.0))],
+ [("It was the", *C('fios')), ("The thing that", *Pa('assina')), ("The thing she", *Pa('cortina')), ("was pouring out", *C('fios', sombra=True)), ("right down over", *C('dupla', cy=0.0)), ("holding up a", *Pa('avo_lado')),
   ("Round about, she", *F('ROUND ABOUT', 'dupla')), ("Unto you", *F('UNTO YOU', 'dupla')), ("And then she", *C('clara_quieta')), ("There was only", *C('casa_walter', sombra=True))],
  [("She did not", *C('estrada')), ("with the tube", *C('banco_carro')), ("and she knocked", *C('varanda')), ("He opened it", *C('walter_porta')), ("She could not", *C('mostra')),
   ("And Walter looked", *C('walter_olha')), ("And she said", *Pa('mostra')), ("Then neither of", *C('gaveta', sombra=True)), ("He just went", *C('walter_casaco'))],

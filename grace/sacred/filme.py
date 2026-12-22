@@ -376,7 +376,7 @@ def moldar(p, n):
         return Image.blend(papel().resize((W, H)), q, min(1, u / 0.25)) if u < 0.25 else q
     if m == 'faixa':       # palavra-chave em faixa vermelha sobre a imagem escurecida
         if 'b' not in cache:
-            cache['b'] = Image.blend(ImageOps.fit(img(p['img']), (BW, BH), Image.LANCZOS), Image.new('RGB', (BW, BH), 0), 0.6)
+            cache['b'] = Image.blend(ImageOps.fit(img(p['img']), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))), Image.new('RGB', (BW, BH), 0), 0.6)
         q = camera(cache['b'], u, dur, 1.0, 1.04); d = ImageDraw.Draw(q, 'RGBA'); f = FN(800, 62)
         larg = sum(d.textlength(ch, font=f) + 10 for ch in p['texto']) - 10; k = min(1, u / 0.22)
         x1 = W / 2 - larg / 2 - 40; x2 = x1 + (larg + 80) * k
