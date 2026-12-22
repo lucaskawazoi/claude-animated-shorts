@@ -17,7 +17,7 @@
 import React from "react";
 import { Img, staticFile } from "remotion";
 import { t, fim, SEC } from "./fis-base";
-import { FRAME, camAt } from "./motor";
+import { FRAME, camAt, pisca } from "./motor";
 import type { Key, Layer, Mv, Shot } from "./motor";
 import { F, K, clamp, outC, mergulhoJanela } from "./kit";
 import { cena, Wc, fatias, useNow, lin, janelaL, DIM, asp } from "./camadas";
@@ -128,7 +128,7 @@ const PessoaH: React.FC<{ poses: Pose; w: number; h: number; flip: boolean; cort
     <div style={{ position: "relative", width: w, height: h }}>
       <div style={{ position: "absolute", left: w / 2 - hx, top: 0, width: iw, height: h, transform: `scale(${pop})`, transformOrigin: "50% 100%",
         clipPath: `inset(0 0 ${(corte(NOW) * 100).toFixed(2)}% 0)` }}>
-        <Img src={staticFile(FRAME.dir + src + ".png")} maxRetries={10} style={{ position: "absolute", left: 0, top: 0, width: iw, height: h, transform: flip ? "scaleX(-1)" : undefined }} />
+        <Img src={staticFile(FRAME.dir + pisca(src + ".png", NOW))} maxRetries={10} style={{ position: "absolute", left: 0, top: 0, width: iw, height: h, transform: flip ? "scaleX(-1)" : undefined }} />
       </div>
     </div>
   );
@@ -233,7 +233,7 @@ const CASA_C: V2 = [NOTA_X + 1.505 * NOTA.fs + (1.994 * NOTA.fs) / 2, NOTA.y + 0
 const JAN_H = 220, JAN_A = 9 / 16, D_J = D_L - 0.004;
 const JAN_C: V2 = em(CP, D_J, L_T[0] - LD.dw / 2 + CASA_C[0], L_T[1] - LD.dh / 2 + CASA_C[1]);
 const JAN_HP = (JAN_H * (D_J - CP[2])) / D_J;
-const T_LETRAS = T_CASA + 0.02, T_JANELA = B3 - 0.2;
+const T_LETRAS = T_MERG, T_JANELA = B3 - 0.2;   // QP1912R: o bilhete fica inteiro durante o respiro novo, até o mergulho
 
 const camK: Key[] = [
   K(A3, [0, 0], 0, 0),
@@ -399,6 +399,7 @@ const Lei: React.FC = () => {
   const letras = lin(NOW, T_LETRAS, T_LETRAS + 0.2);
   const kRua = (JAN_H * RUA.h) / (2 * FRAME.H2) / RUA.H, img = { w: RUA.W * kRua, h: RUA.H * kRua };
   // a caneta: chega em «responde», circula em «junto», descansa, vai à margem e escreve; sai para cima no fim
+  const sub = outC(lin(NOW, T_CASA + 0.34, T_CASA + 0.62)), SUB_Y = NOTA.y + NOTA.fs * 1.02;   // QP1912R: o risco por baixo do bilhete
   let pen: V2 | null = null, po = 1;
   const pontaNota = (p: number): V2 => [NOTA_X + NOTA_W * p, NOTA.y + NOTA.fs * 0.72 - 8 * Math.sin(p * 40)];
   if (NOW >= T_RESP - 0.1 && NOW < T_CIRC0) { const u = outC(lin(NOW, T_RESP - 0.1, T_RESP + 0.2)), p0 = elipse(0); pen = [p0[0] + 380 * (1 - u), p0[1] + 420 * (1 - u)]; }
@@ -407,6 +408,7 @@ const Lei: React.FC = () => {
     const e1 = elipse(1), r: V2 = [ELI.cx + ELI.rx + 10, ELI.cy + ELI.ry + 40], n0 = pontaNota(0), a = outC(lin(NOW, T_CIRC1 + 0.05, T_CIRC1 + 0.35)), u = 0.5 - 0.5 * Math.cos(Math.PI * lin(NOW, T_E + 0.6, T_ESC0 - 0.02));
     const q: V2 = [e1[0] + (r[0] - e1[0]) * a, e1[1] + (r[1] - e1[1]) * a - 50 * Math.sin(Math.PI * a)];
     pen = [q[0] + (n0[0] - q[0]) * u, q[1] + (n0[1] - q[1]) * u - 60 * Math.sin(Math.PI * u)]; }
+  else if (sub > 0) { pen = [NOTA_X + NOTA_W * sub, SUB_Y + 8 * Math.sin(Math.PI * sub)]; po = 1 - lin(NOW, T_MERG - 0.05, T_MERG + 0.05); }
   else if (NOW >= T_ESC0 && NOW < T_ESC1 + 0.3) { const q = lin(NOW, T_ESC1, T_ESC1 + 0.3); const pn = pontaNota(pe); pen = [pn[0] + 200 * q, pn[1] - 500 * q * q]; po = 1 - q; }
   const linha = (L: { y: number; fs: number }, txt: string, cor = TINTA) => (
     <div style={{ position: "absolute", left: 0, right: 0, top: L.y, textAlign: "center", fontSize: L.fs, lineHeight: 1, color: cor, whiteSpace: "nowrap" }}>{txt}</div>
@@ -436,6 +438,7 @@ const Lei: React.FC = () => {
       ) : null}
       <svg width={LD.dw} height={LD.dh} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
         {pc > 0 ? <polyline points={pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")} fill="none" stroke={VERMELHO} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" opacity={0.92} /> : null}
+        {sub > 0 ? <path d={`M ${NOTA_X} ${SUB_Y} q ${NOTA_W / 2} 16 ${NOTA_W} -4`} fill="none" stroke={VERMELHO} strokeWidth={9} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - sub} /> : null}
         {pen ? <Caneta x={pen[0]} y={pen[1]} o={po} /> : null}
       </svg>
     </div>

@@ -5,6 +5,7 @@
 // Cada plano é uma pilha de imagens em profundidades diferentes, vistas por uma câmera de furo (escala = F / (d - z)).
 import React from "react";
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
+import PISCA from "./fis-pisca.json";
 
 export const FPS = 30;
 const F = 10;              // profundidade 10 = 1 px por unidade com a câmera em z = 0
@@ -53,10 +54,19 @@ export const camAt = (keys: Key[], t: number) => {
   return keys[keys.length - 1];
 };
 
+// QP1912R: quem tem a versão de olho fechado (<pose>-p.png) pisca 3 quadros a cada ≈ 2,6 s; cada pessoa (1ª letra da pose) no
+// seu tempo. Função só do tempo: o laço (tempo negativo) e a janela que mostra a mesma pessoa piscam juntos.
+const TEM_P = new Set(PISCA as string[]);
+export const pisca = (src: string | undefined, t: number) => {
+  if (!src || !TEM_P.has(src.replace(/\.png$/, ""))) return src;
+  const c = src.charCodeAt(0), u = t + c * 0.37, n = Math.floor(u / 2.6), r = (((Math.sin(n * 12.99 + c) * 43758.5453) % 1) + 1) % 1;
+  const f = u - n * 2.6 - r * 1.4;
+  return (f >= 0 && f < 0.1) || (r > 0.6 && f >= 0.27 && f < 0.37) ? src.replace(/(\.png)?$/, "-p$1") : src;
+};
 const pic = (L: Layer, t: number) => {
   let s = L.src;
   for (const [at, src] of L.swap ?? []) if (t >= at) s = src;
-  return s;
+  return pisca(s, t);
 };
 
 // Onde a camada cai na tela (centro, altura) com a câmera em cam; null = atrás da câmera. Usado também por confere.ts.
@@ -214,21 +224,24 @@ export const Film: React.FC<{ shots: Shot[] }> = ({ shots }) => {
 // encolhido para a palavra caber em 88% da largura (o português tem «contribuintes», «inconstitucional»). Desenhada por
 // cima do filme: nenhum objeto a cobre.
 type Word = { text: string; start: number; end: number };
-export const Caption: React.FC<{ W: Word[]; centro?: (t: number) => number; tam?: number }> = ({ W, centro = () => 0.71, tam = 96 }) => {
+export const Caption: React.FC<{ W: Word[]; centro?: (t: number) => number; tam?: number; G?: [number, number][] }> = ({ W, G = W.map((_, k): [number, number] => [k, k]), centro = () => 0.71, tam = 96 }) => {
   const t = useCurrentFrame() / FPS;
   let i = -1;
   for (let k = 0; k < W.length; k++) if (t >= W[k].start - 0.03) i = k;
-  if (i < 0 || t > W[i].end + 0.5) return null;
-  const k = Math.min(1, (t - W[i].start + 0.03) / 0.08);
-  const txt = W[i].text.replace(/^"|[.,;:?!"…]+$/g, "").replace(/\.\.\.$/, ""); // ponytail: «trabalho:» na legenda parecia erro (crítico do filme v2)
-  const fs = Math.min(tam, (2 * FRAME.W2 * 0.88) / (Math.max(1, txt.length) * 0.6));
+  if (i < 0) return null;
+  const g = G.find(([a, b]) => i >= a && i <= b)!, fimG = W[g[1]].end;
+  if (t > fimG + 0.35) return null;
+  const k = Math.min(1, (t - W[g[0]].start + 0.03) / 0.08);
+  const limpa = (x: string) => x.replace(/^"|[.,;:?!"…]+$/g, "");
+  const palavras = W.slice(g[0], g[1] + 1).map((w) => limpa(w.text)), txt = palavras.join(" ");
+  const fs = Math.min(tam, (2 * FRAME.W2 * 0.86) / (Math.max(1, txt.length) * 0.56));
   const cy = centro(t) * 2 * FRAME.H2;
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", top: cy - 100, height: 200 }}>
       <style>{`@font-face { font-family: Baloo; src: url(${staticFile("fonts/Baloo2-800.woff2")}); font-weight: 800; }`}</style>
       <div style={{ fontFamily: "Baloo", fontSize: fs, lineHeight: 1, color: "#fff", WebkitTextStroke: `${Math.round(fs * 0.12)}px #000`, paintOrder: "stroke fill",
-        whiteSpace: "nowrap", transform: `scale(${0.85 + 0.15 * k})` }}>
-        {txt}
+        whiteSpace: "nowrap", transform: `scale(${0.9 + 0.1 * k})`, textShadow: "0 6px 16px rgba(0,0,0,.55)" }}>
+        {palavras.map((p, j) => <span key={j} style={{ color: g[0] + j === i ? "#ffd84a" : "#fff" }}>{j ? " " : ""}{p}</span>)}
       </div>
     </AbsoluteFill>
   );

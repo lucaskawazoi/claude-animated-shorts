@@ -50,7 +50,7 @@ const T_CAL = T_VALER - 0.12;                    // o calendário cai (assenta a
 const T_RISCA = T_JULHO + 0.04;                  // risca a folha de julho
 const T_SETA = T_ADI, T_SETA_POUSA = T_JAN - 0.06; // a seta pula outubro e pousa em janeiro
 const T_BATE = T_IMAG;                           // a marca do carimbo bate no começo de «imaginaria.» (som na pausa)
-const T_JANF = fim("p2", "imaginaria.") - 0.1;   // a folha de janeiro passa a mostrar a cozinha
+const T_JANF = fim("p2", "imaginaria.") + 0.16;   // a folha de janeiro passa a mostrar a cozinha
 const T_DV0 = FIM2 - 0.45;                       // começa o mergulho (ancorado no fim do capítulo)
 const T_FDV = FIM2 - 1 / 30;                     // o mergulho termina no último quadro do capítulo
 
@@ -332,7 +332,7 @@ const carimbo = (): Layer => Hz(<Marca />, cal2w(250, 900, D_ST), D_ST, 560, 220
 // a Janela da cozinha no corpo da folha de janeiro (na frente do «1º»): aparece depois do carimbo
 const D_JAN = D_C - 0.01, JH = 176, JW = Math.round(JH * 0.75);
 const JAN_C = cal2w(250, 900, D_JAN), JAN_HP = (JH * U_C * F) / D_JAN * ((D_JAN - ZC) / (D_C - ZC));
-const janela = (): Layer => janelaL(COZ, [], JAN_C[0], JAN_C[1], D_JAN, JAN_HP, JW / JH, { moldura: "nenhuma", from: T_JANF, mv: (tt) => ({ o: clamp((tt - T_JANF) / 0.25) }) });
+const janela = (): Layer => janelaL(COZ, [], JAN_C[0], JAN_C[1], D_JAN, JAN_HP, JW / JH, { moldura: "nenhuma", from: T_JANF, mv: (tt) => ({ o: clamp((tt - T_JANF) / 0.16) }) });
 
 const LAST = camG0[camG0.length - 1];
 const DIVE = mergulhoJanela(T_DV0 + 0.005, T_FDV, [LAST[1], LAST[2]], LAST[3], JAN_C, D_JAN, JAN_HP).slice(1);

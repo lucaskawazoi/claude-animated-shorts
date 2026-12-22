@@ -240,7 +240,7 @@ type Laco = { s1: Shot; camS1?: Key[]; cam?: Key[] };
 const LACO = (D1 as unknown as { LACO?: Laco }).LACO;
 if (!LACO) posesK.push([T_AGORA, "k-celular"]);
 const kM = gente(COZ, posesK, K_P, D_K, { pop: POP.K });
-const bM = gente(COZ, [[0, "b-espera"]], B_P, D_B, { pop: POP.B, pulo: T_PAGA });
+const bM = gente(COZ, [[0, "b-espera"]], B_P, D_B, { pop: POP.B, pulo: T_PAGA });   // QP1912R: o pulinho continua em «paga»
 
 // onde fica o crachá no peito de K, em cada pose (fração da imagem), e o celular na mão dela (k-celular)
 const CR_FR: Record<string, [number, number]> = { "k-celular": [0.645, 0.405], "k-susto": [0.63, 0.43], "k-cracha": [0.6, 0.385] };
@@ -270,7 +270,7 @@ const PALMA_B: V2 = naImg(COZ, "b-espera", B_P, D_B, 0.15, 0.41);               
 const MIRA_B: V2 = naImg(COZ, "b-espera", B_P, D_B, 0.3, 0.28);                      // entre o rosto e a mão de B
 const CR2: V2 = crIn("k-cracha");                                                    // o crachá com K olhando para ele
 const ROSTO_K2: V2 = naImg(COZ, "k-cracha", K_P, D_K, hx("k-cracha"), 0.2);
-const Z_W = 1.3, Z_B = 2.4, Z_K = 2.3, Z_W2 = 0.8, Z_K2 = 2.9, Z_CR = 6.2;
+const Z_W = 1.3, Z_B = 3.1, Z_K = 2.7, Z_W2 = 0.8, Z_K2 = 2.9, Z_CR = 6.2;
 
 const camM: Key[] = [
   K(A6, [0, 0], 0, 0),
@@ -362,7 +362,7 @@ const sLs: Shot[] = LACO && camL0 ? (() => {
   const L1 = LACO.s1.layers.map((L) => (L.html ? { ...L, html: <Atrasa>{L.html}</Atrasa> } : L));
   const A = LACO.s1.atmos;
   const atmos = A ? { ...A, seed: A.seed ?? Math.round(LACO.s1.a * 10), de: A.de === undefined ? undefined : A.de + T_LAST } : undefined;
-  const cam: Key[] = [K(T_CUT, [camL0[1], camL0[2] - L_DY], camL0[3] - L_DZ, camL0[4] ?? 0), K(T_LAST, [camL0[1], camL0[2]], camL0[3], camL0[4] ?? 0, "o")];
+  const cam: Key[] = [K(T_CUT, cabe(COZ, [camL0[1] + 40, camL0[2] - L_DY], camL0[3] - L_DZ), camL0[3] - L_DZ, camL0[4] ?? 0), K(T_LAST, [camL0[1], camL0[2]], camL0[3], camL0[4] ?? 0, "o")];
   const base = { fade: 0, cam, clock: (tt: number) => tt - T_LAST, focus: (tt: number) => foco1(tt - T_LAST), atmos };
   const fL = (tt: number): [number, number, number] => { const b = sino(tt, T_CUT - 0.2, T_CUT, T_CUT + 0.3, 30); return [b, b, sino(tt, T_CUT - 0.2, T_CUT, T_CUT + 0.3, 0.85)]; };
   // o filtro do borrão vai por último na pilha (o mais perto da câmera): a vida de cada camada usa o índice dela na pilha

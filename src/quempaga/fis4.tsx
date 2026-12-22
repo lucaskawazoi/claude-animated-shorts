@@ -54,7 +54,7 @@ const T_SETA = T_PASSA, T_SETA_FIM = T_SETA + 0.32;                  // a seta c
 const T_ROTULO = T_SETA_FIM - 0.02, T_ROTULO_SAI = T_FAMILIA + 0.3;
 const T_CALC = T_FAMILIA;
 const T_PLACA = T_ADIA, T_PLACA_BATE = F_ADIA - 0.01;                // a placa cai e finca no fim de «adia»
-const T_V0 = F_REFORMA - 0.04, T_V1 = T_V0 + 0.3, T_VC = (T_V0 + T_V1) / 2;   // chicote K → B
+const T_V0 = F_REFORMA + 0.24, T_V1 = T_V0 + 0.3, T_VC = (T_V0 + T_V1) / 2;   // chicote K → B
 const T_LUZ = T_CUSTO;                                               // o vidro do ponto acende
 const T_BATE = T_CAI;
 const T_MERG = B4 - 0.45;
@@ -250,7 +250,7 @@ const C_FIM: C3 = camX(REA, 50, 0, 0.5);                             // a rua in
 // =====================================================================================================================
 const FX = { x0: 520, y0: 915, w: 80, h: 168 };
 const Faixa: React.FC = () => {
-  const NOW = useNow(), p = outC(lin(NOW, T_LINHA, T_LINHA + 0.24));
+  const NOW = useNow(), p = outC(lin(NOW, T_LINHA, T_LINHA + 0.24)) * (1 - outC(lin(NOW, T_V0 + 0.04, T_V0 + 0.24)));   // sai com o poste: sozinha no chão parecia um cone solto (QP1912R)
   if (p <= 0) return null;
   const X = (x: number) => x - FX.x0, Y = (y: number) => y - FX.y0;
   const yTopo = Y(1078) - (Y(1078) - Y(922)) * p;

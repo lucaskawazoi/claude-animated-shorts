@@ -5,6 +5,7 @@ import { AbsoluteFill, Composition, registerRoot } from "remotion";
 import { PALAVRAS } from "./fis-base";
 import { Caption, Film, FPS } from "./motor";
 import CAPS from "./fis-capitulos";
+import GRUPOS from "./fis-grupos.json";
 
 const SHOTS = CAPS.flat().sort((a, b) => a.a - b.a);
 export const FIM = Math.max(...SHOTS.map((s) => s.b));
@@ -13,7 +14,7 @@ export const FIM = Math.max(...SHOTS.map((s) => s.b));
 const Mega: React.FC<{ legAte?: number }> = ({ legAte }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     <Film shots={SHOTS} />
-    <Caption W={PALAVRAS.filter((w) => w.start < (legAte ?? FIM))} />
+    <Caption W={PALAVRAS.filter((w) => w.start < (legAte ?? FIM))} G={GRUPOS as [number, number][]} />
   </AbsoluteFill>
 );
 registerRoot(() => <Composition id="QuemPagaFis" component={Mega} defaultProps={{}} durationInFrames={Math.round(FIM * FPS)} fps={FPS} width={1080} height={1920} />);

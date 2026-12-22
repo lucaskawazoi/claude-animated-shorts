@@ -38,7 +38,7 @@ import BORDAS from "./bordas.json";
 export const A5 = SEC.p6.start, FIM5 = SEC.p6.end;
 const FR = (x: number) => Math.round(x * 30) / 30;
 const T_MULTA = t("p6", "multa"), T_TAM = t("p6", "tamanho"), T_IMP = t("p6", "imposto"), T_QUEM = t("p6", "quem"), T_SERV = t("p6", "serviço");
-const F_NOTA = fim("p6", "nota."), T_COBRAR = t("p6", "cobrar"), T_CONTR = t("p6", "contrata");
+const F_NOTA = fim("p6", "nota."), T_COBRAR = t("p6", "cobrar"), T_NAO = t("p6", "não"), T_DISSE = t("p6", "disse"), T_CONTR = t("p6", "contrata");
 const T_MAS = t("p6", "Mas"), T_PORTA = t("p6", "porta"), T_ABERTA = t("p6", "aberta.");
 const T_VOCE = t("p6", "Você"), T_CONC = t("p6", "concurso,"), T_SAL = t("p6", "salário,"), T_MAS2 = t("p6", "mas", 2);
 const T_FISCAL = t("p6", "fiscal."), T_E = t("p6", "É", 2);
@@ -56,7 +56,7 @@ const T_CUT = FR(T_E + 0.52);                 // corte para a rua: o vão da por
 const T_DV0 = T_E + 0.005, T_DVF = T_CUT - 1 / 30;
 const T_AMAR = T_APP + 0.12, T_VERM = T_PORQUE; // o semáforo
 const T_DV1 = FIM5 - 0.28, T_FDV = FIM5 - 1 / 30; // mergulho na janela (grande: ≈ 5× de zoom em 0,28 s)
-const T_PEGA = T_DV1 - 0.52, T_VOA = T_FUROU + 0.03; // a multa sai do radar no flash e pousa inteira na mão de K 0,52 s antes
+const T_PEGA = T_FUROU + 0.45, T_VOA = T_FUROU + 0.03; // a multa sai do radar no flash e pousa inteira na mão de K 0,52 s antes
 const T_SEGURA0 = T_FUROU - 0.2, T_SEGURA1 = T_FUROU + 0.2; // a câmera segura no carro furando o sinal
 
 // =====================================================================================================================
@@ -348,8 +348,8 @@ const F_G: P3 = [770, 1080, 440];
 const PH_CARIMBA = 350;                       // f-carimba está curvado: a mesma pessoa tem menos altura de imagem
 const kAnda: Anda = (tt) => {
   const u = lin(tt, T_K_IN, T_K_IN + 0.5), andando = u > 0 && u < 1;
-  return { dx: -320 * (1 - outC(u)), dy: (andando ? -Math.abs(Math.sin((tt - T_K_IN) * 13)) * 9 : 0) - hop(tt, T_CONTR, 8) - hop(tt, T_VOCE, 10) - hop(tt, T_FISCAL, 6),
-    rot: andando ? 2.5 * Math.sin((tt - T_K_IN) * 13) : 0 };
+  return { dx: -320 * (1 - outC(u)), dy: (andando ? -Math.abs(Math.sin((tt - T_K_IN) * 13)) * 9 : 0) - hop(tt, T_COBRAR, 12) - hop(tt, T_CONTR, 8) - hop(tt, T_VOCE, 10) - hop(tt, T_FISCAL, 6),
+    rot: andando ? 2.5 * Math.sin((tt - T_K_IN) * 13) : 4 * Math.sin(Math.PI * lin(tt, T_COBRAR, T_COBRAR + 0.9)) };   // «se vai cobrar»: ela se inclina para ler o papel dele
 };
 const K_POSES: Pose[] = [["k-celular", T_K_IN, T_CONTR], ["k-paga", T_CONTR, T_VOCE], ["k-cracha", T_VOCE, undefined]];
 const kG = K_POSES.map(([s, a, b]) => pessoa(REP, K_G, D_P, s, a, b, kAnda));
@@ -359,7 +359,8 @@ const fAnda: Anda = (tt) => {
   const u = lin(tt, T_ENTRA + 0.06, T_ENTRA + 0.56), andando = u > 0 && u < 1;
   const s = lin(tt, T_SAI_F, T_SAI_F + 0.55), saindo = s > 0 && s < 1;
   const aperta = tt < T_MULTA ? 0 : tt < T_BATE ? lin(tt, T_MULTA, T_BATE) : 1 - lin(tt, T_BATE, T_BATE + 0.2);
-  return { dx: 320 * (1 - outC(u)) + 460 * s * s, dy: andando || saindo ? -Math.abs(Math.sin(tt * 13)) * 9 : 0, rot: andando || saindo ? 2.5 * Math.sin(tt * 13) : 0,
+  return { dx: 320 * (1 - outC(u)) + 460 * s * s, dy: (andando || saindo ? -Math.abs(Math.sin(tt * 13)) * 9 : 0) - hop(tt, T_DISSE, 12),
+    rot: andando || saindo ? 2.5 * Math.sin(tt * 13) : 3.2 * Math.sin(Math.PI * 4 * lin(tt, T_NAO, T_NAO + 0.8)),   // «não disse»: ele nega com o corpo
     s: 1 - 0.05 * aperta };
 };
 const F_POSES: [string, number, number, number][] = [
@@ -563,7 +564,7 @@ const carro: Layer = {
 
 // câmera da rua
 const C_S1: C3 = [...cabe(RUA, [-20, -20], 0.35), 0.35] as C3;  // o carro inteiro, o semáforo e K
-const C_S2: C3 = [...cabe(RUA, [60, -150], 1.3), 1.3] as C3;    // K com a multa na mão e a janela por cima
+const C_S2: C3 = cam(RUA, Wc(RUA, K_R[0], K_R[1] - 0.66 * K_R[2], D_KR), D_KR, 3.9, 0.52, 0.44);    // K com a multa na mão e a janela por cima
 const camR0: Key[] = [
   K(T_CUT, [0, 0], 0, 0),
   kc(T_CUT + 0.75, C_S1, "o"),                                     // avança um pouco: o carro entra pela esquerda

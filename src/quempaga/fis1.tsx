@@ -110,13 +110,15 @@ const CARTAO: React.CSSProperties = { ...BALOO, background: "linear-gradient(#ff
 // gente (cópia do min4): pé no ponto (px, py) da pintura, ph px de pintura de altura; a troca de pose mantém a cabeça no x
 // da âncora; anda = deslocamento em px da pintura; amp = tamanho do balanço
 // =====================================================================================================================
+// b-espera não tem a cabeça medida (o rosto está em 0,37 da largura): sem isto o pedreiro pulava de lado na troca de pose
+const HX: Record<string, number> = { "b-espera": 0.37 };
 type Pose = [number, string][];
 type P3 = [number, number, number];
 type Gente = Partial<Layer> & { anda?: (tt: number) => number; pula?: (tt: number) => number; amp?: number };
 const gente = (poses: Pose, [px, py, ph]: P3, d: number, o: Gente = {}): Layer => {
   const { anda, pula, amp = 1, ...resto } = o;
   const P = Wc(COZ, px, py, d), Hh = pp(ph, d), k = (px * 0.37 + py * 0.11) % 6.28;
-  const cab = (src: string) => { const hx = DIM[src].head?.[0] ?? 0.5; return -((resto.flip ? 1 - hx : hx) - 0.5) * Hh * asp(src); };
+  const cab = (src: string) => { const hx = HX[src] ?? DIM[src].head?.[0] ?? 0.5; return -((resto.flip ? 1 - hx : hx) - 0.5) * Hh * asp(src); };
   const qual = (tt: number) => { let s = poses[0][1]; for (const [a, n] of poses) if (tt >= a) s = n; return s; };
   return {
     src: poses[0][1] + ".png", x: (P[0] * F) / d, y: (P[1] * F) / d, h: (Hh * F) / d, d, base: true, life: 0, shadow: true,
@@ -139,7 +141,8 @@ const passo = (t0: number, t1: number) => (tt: number) => (tt > t0 && tt < t1 ? 
 const D_K = 9.49, D_F = 9.475, D_CR = 9.468, D_MINI = 9.462, D_P = 9.43, D_G = 9.4, D_B = 15.05;
 const K_P: P3 = [470, 1250, 880], F_P: P3 = [800, 1262, 900], B_P: P3 = [250, 905, 520];
 // K: celular → olha o crachá → ergue o celular de novo → susto
-const KL = gente([[0, "k-celular"], [T_KC1, "k-cracha"], [T_PAGA, "k-celular"], [T_TAMBEM, "k-susto"]], K_P, D_K, { amp: 0.45 });
+const kPula = (tt: number) => (tt > T_TAMBEM && tt < T_TAMBEM + 0.34 ? 26 * Math.sin((Math.PI * (tt - T_TAMBEM)) / 0.34) : 0); // o susto tira ela do chão
+const KL = gente([[0, "k-celular"], [T_KC1, "k-cracha"], [T_PAGA, "k-celular"], [T_TAMBEM, "k-susto"]], K_P, D_K, { amp: 0.45, pula: kPula });
 // F entra pela direita (espelhado: o braço com o crachá aponta para K); no fim de «fiscal» o crachá fica no peito dela, F
 // troca para f-linha (o carimbo na mão) e dá um passo para trás
 const X_CARD = naImg("f-cracha", F_P, 0.88, 0.335, true);       // o cartão na mão de F, com F em F_P
@@ -150,7 +153,8 @@ const T_FIN = T_FISCAL - 0.3, T_PIN = F_FISCAL - 0.02;
 const fAnda = (tt: number) => (tt < T_PIN ? DX_PIN + 430 * (1 - outC(lin(tt, T_FIN, T_PIN))) : DX_PIN + 12 * outC(lin(tt, T_KC1, T_KC1 + 0.4)));
 const FL = gente([[0, "f-cracha"], [T_PIN + 0.03, "f-linha"]], F_P, D_F, { flip: true, from: T_FIN, anda: fAnda, pula: passo(T_FIN, T_PIN), amp: 0.6 });
 // B, o pedreiro, ao fundo na lona (espelhado: a mão de b-espera vai para K); colher → espera o Pix → colher
-const BL = gente([[0, "b-colher"], [T_PAGA, "b-espera"], [T_PIX + 0.08, "b-colher"]], B_P, D_B, { flip: true, amp: 0.8 });
+const bPula = (tt: number) => (tt > 0.3 && tt < 0.62 ? 16 * Math.sin((Math.PI * (tt - 0.3)) / 0.32) : 0) + passo(T_AUTO, T_AUTO + 0.5)(tt);
+const BL = gente([[0, "b-espera"], [T_FISCAL, "b-colher"], [T_PAGA, "b-espera"], [T_PIX + 0.08, "b-colher"]], B_P, D_B, { flip: true, amp: 0.8, pula: bPula, sharp: true });   // nítido: ele é metade da promessa
 const B_BOLSO = naImg("b-colher", B_P, 0.62, 0.36, true);
 const B_HEAD = naImg("b-colher", B_P, 0.5, 0.12, true);
 
@@ -171,7 +175,7 @@ const Cracha: React.FC = () => {
 const CR_W = 72, CR_H = 50;                                     // px da pintura
 const cracha = (): Layer => Hw(<Cracha />, Wc(COZ, K_PEITO[0], K_PEITO[1], D_CR), D_CR, pp(CR_W, D_CR), pp(CR_H, D_CR), 300, 210, { from: T_FIN,
   mv: mvW(D_CR, (tt) => (tt < T_PIN ? { dx: pp(fAnda(tt) - DX_PIN, D_CR), dy: pp(X_CARD[1] - K_PEITO[1] - passo(T_FIN, T_PIN)(tt), D_CR) }
-    : { dy: pp((X_CARD[1] - K_PEITO[1]) * (1 - outC(lin(tt, T_PIN, T_PIN + 0.1))), D_CR) })) });
+    : { dy: pp((X_CARD[1] - K_PEITO[1]) * (1 - outC(lin(tt, T_PIN, T_PIN + 0.1))) - kPula(tt), D_CR) })) });
 
 // =====================================================================================================================
 // o celular de K (por código, de frente para nós): corpo 460 × 818, tela 420 × 746 (9:16) no meio; 264 px da pintura de altura
@@ -206,17 +210,17 @@ const TelaPix: React.FC = () => {
   return (
     <div style={{ position: "relative", width: 420, height: 746, borderRadius: 34, overflow: "hidden", opacity: o, ...BALOO, color: TINTA,
       background: "linear-gradient(#f7fcf9, #e6f3ec)", transform: `translateY(${-30 * lin(NOW, T_TROCA, T_TROCA + 0.16)}px)` }}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 66, background: VERDE }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 74, background: VERDE }}>
         <div style={{ position: "absolute", left: 26, top: 4, fontSize: 20, color: "#eafff3" }}>9:41</div>
         <div style={{ position: "absolute", right: 26, top: 8, width: 32, height: 14, border: "3px solid #eafff3", borderRadius: 4 }} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 28, textAlign: "center", fontSize: 30, color: "#fff" }}>COMPROVANTE</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 22, textAlign: "center", fontSize: 32, color: "#fff" }}>COMPROVANTE</div>
       </div>
       {u > 0 && u < 1 ? (
-        <div style={{ position: "absolute", left: 210 - (50 + 100 * u), top: 116 - (50 + 100 * u), width: 2 * (50 + 100 * u), height: 2 * (50 + 100 * u),
+        <div style={{ position: "absolute", left: 210 - (50 + 100 * u), top: 127 - (50 + 100 * u), width: 2 * (50 + 100 * u), height: 2 * (50 + 100 * u),
           borderRadius: "50%", border: `${10 * (1 - u) + 2}px solid ${VERDE}`, opacity: 1 - u, boxSizing: "border-box" }} />
       ) : null}
-      <svg width={420} height={120} style={{ position: "absolute", left: 0, top: 56, overflow: "visible" }}>
-        <g transform={`translate(210 60) scale(${k * 0.82})`}>
+      <svg width={420} height={120} style={{ position: "absolute", left: 0, top: 67, overflow: "visible" }}>
+        <g transform={`translate(210 60) scale(${k * 0.68})`}>
           <circle r={62} fill={VERDE} stroke="#0d5a35" strokeWidth={6} />
           <path d="M -30 2 L -8 24 L 32 -20" fill="none" stroke="#fff" strokeWidth={15} strokeLinecap="round" strokeLinejoin="round" />
         </g>
@@ -264,7 +268,7 @@ const Guia: React.FC = () => {
   );
 };
 // câmeras (precisam vir antes da guia: o ponto de partida dela é o bolso de B visto pela câmera CB)
-const CA0 = camZ(K_HEAD[0], K_HEAD[1], D_K, 2.8, 0.55, 0.325), CA0b = camZ(K_HEAD[0], K_HEAD[1], D_K, 2.95, 0.55, 0.325); // quadro 0
+const CA0 = camZ(365, 660, D_K, 2.15, 0.5, 0.42), CA0b = camZ(K_HEAD[0], K_HEAD[1], D_K, 2.95, 0.55, 0.325); // quadro 0
 const CW1 = camZ(360, 700, D_K, 1.9);                                       // «pra milhões»: K e B ao fundo
 const CF2 = camZ(630, 640, D_K, 1.65, 0.5, 0.44);                              // «Então arrumou»: K e F
 const CK = camZ(K_HEAD[0] + 30, K_HEAD[1] + 70, D_K, 2.7, 0.5, 0.38);         // «você,»: rosto e crachá
@@ -273,7 +277,8 @@ const CB = camZ(B_P[0], B_P[1] - 0.55 * B_P[2], D_B, 2.8, 0.62, 0.47);         /
 const CK3 = camZ(K_HEAD[0], K_HEAD[1], D_K, 2.8, 0.55, 0.325), CK3b = camZ(K_HEAD[0], K_HEAD[1] + 6, D_K, 2.92, 0.55, 0.325);
 const camA: Key[] = [
   kc(-0.6, CA0, "l"),
-  kc(T_FISCAL, CA0b, "l"),                                          // quadro 0 já andando
+  kc(0.12, CA0, "l", 0, 2, -3, 0.12),                               // quadro 0: os dois, já andando
+  kc(T_FISCAL - 0.12, CA0b, "io"),                                  // «não tem»: chega na patroa, a tempo do crachá
   kc(T_PIN + 0.06, CA0b, "l", 0, 6, 2, 0.04),                       // segura: o crachá no peito
   kc(T_MILH + 0.3, CW1, "io"),                                      // «pra milhões»: recua, B ao fundo
   kc(T_ENTAO - 0.02, CW1, "l", 0, 10, -6, 0.1),
@@ -327,9 +332,9 @@ const Obra: React.FC = () => {
         <polygon points={`${o(140)},${q(878)} ${o(332)},${q(872)} ${o(372)},${q(968)} ${o(128)},${q(976)}`} fill="rgba(70,120,170,.55)" stroke="rgba(30,60,90,.6)" strokeWidth={2} />
         <path d={`M ${o(170)} ${q(900)} L ${o(300)} ${q(915)} M ${o(160)} ${q(940)} L ${o(330)} ${q(948)}`} stroke="rgba(220,235,250,.5)" strokeWidth={3} fill="none" />
       </svg>
-      <div style={{ position: "absolute", left: o(150), top: q(872), width: 78, height: 62, background: "linear-gradient(#d9cfb8, #b9ac90)", border: "3px solid #5a5040",
+      <div style={{ position: "absolute", left: o(112), top: q(880), width: 78, height: 62, background: "linear-gradient(#d9cfb8, #b9ac90)", border: "3px solid #5a5040",
         borderRadius: "10px 10px 6px 6px", ...BALOO, fontSize: 13, color: "#4a4234", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 6px rgba(0,0,0,.35)" }}>CIMENTO</div>
-      {[[0, 0], [30, 0], [15, -14], [0, -28], [30, -28]].map(([x, y], i) => (
+      {[[0, 0], [30, 0], [60, 0], [15, -14], [45, -14], [30, -28]].map(([x, y], i) => (
         <div key={i} style={{ position: "absolute", left: o(335) + x, top: q(920) + y, width: 30, height: 14, background: "#b5532e", border: "2px solid #5a2410", borderRadius: 2 }} />
       ))}
     </div>
@@ -345,7 +350,7 @@ const Etiqueta: React.FC = () => {
   if (u < 0) return null;
   return (
     <div style={{ width: 330, height: 130, position: "relative", transform: `scale(${pulo(u)})`, opacity: 1 - lin(NOW, T_ENTAO + 0.05, T_ENTAO + 0.25) }}>
-      <div style={{ ...CARTAO, position: "absolute", left: 0, right: 0, top: 0, height: 100, fontSize: 64, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center",
+      <div style={{ ...CARTAO, position: "absolute", left: 0, right: 0, top: 0, height: 100, fontSize: 54, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center",
         paddingTop: 8, borderColor: "#7a5a12", background: "linear-gradient(#ffe46a, #ffcf2e)" }}>AUTÔNOMO</div>
       <div style={{ position: "absolute", left: 150, top: 96, width: 0, height: 0, borderLeft: "16px solid transparent", borderRight: "16px solid transparent", borderTop: "28px solid #7a5a12" }} />
     </div>
