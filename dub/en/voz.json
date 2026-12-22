@@ -1,0 +1,1 @@
+{"voz": "TX3LPaxmHKxFdv7VOQHJ", "modelo": "eleven_multilingual_v2", "ajustes": {"stability": 0.37, "similarity_boost": 0.75, "style": 0.35, "use_speaker_boost": true}, "cps": 18.3, "velocidade": [0.86, 1.04], "teto": 19000, "lento": 0.94, "nivel": -22, "fixas": {"5": 0.97}}

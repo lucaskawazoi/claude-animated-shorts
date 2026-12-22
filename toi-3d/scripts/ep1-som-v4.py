@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Som da v4 (cenas 1–4 do ep. 1, 0–133,96 s): narração aprovada + efeitos secos na ação + trilha baixa com silêncios escritos.
-Uso: python3 scripts/ep1-som-v4.py <saida.wav> [pistas_dir] [--de=257.1 --ate=325.7 --ganho=1.6 --cenas=4]
+Uso: python3 scripts/ep1-som-v4.py <saida.wav> [pistas_dir] [--de=257.1 --ate=325.7 --ganho=1.6 --cenas=4] [--narr=narracao-da-dublagem.wav]
 --cenas=4 = só a narração até a cena 4 (a amostra de 2 min passa 1 s do começo da cena 5).
 Os efeitos de cada cena moram em scripts/som-cenas/cNN*.py; este arquivo é a biblioteca e a mistura.
 Nada aqui chama API: ou é do acervo já pago, ou é sintetizado em numpy (xilofone, apito, mola, madeira, catraca, ronco, trombone…).
@@ -120,6 +120,8 @@ for i in range(1, int(OPT.get("cenas", 31)) + 1):  # cenas emendadas com 0,55 s 
     o += OFF.get(i, d + 0.55)
     if o > ATE: break
 REF = np.percentile(rms50(narr), 90)  # a voz forte = 0 dB
+if "narr" in OPT:  # dublagem: outra narração no mesmo nível da original; trilha e efeitos abaixam para ela, não para o português
+    y = ler(OPT["narr"])[int(DE * SR) :][:N]; narr = np.zeros(N); narr[: len(y)] = y * REF / np.percentile(rms50(y), 90)
 fx = np.zeros((N + SR * 4, 2)); fxh = np.zeros((N + SR * 4, 2)); LOG = []
 _cache = {}
 def bib(i):
