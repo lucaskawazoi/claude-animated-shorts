@@ -233,5 +233,5 @@ export const Casinha: React.FC<{ p: V3; ry?: number; s?: number }> = ({ p, ry = 
 void cl;
 /** pegada branca de açúcar no pano (20.2, 21.8): sola redonda e calcanhar. `ry` = rumo de quem andou */
 const PEGADA = desenho("pegada", 0.6, 1, 256, (g) => { g.fillStyle = "#ffffff"; ell(g, 0, -0.16, 0.2, 0.3); g.fill(); ell(g, 0, 0.33, 0.145, 0.14); g.fill(); });
-const PEGADAM = new THREE.MeshBasicMaterial({ map: PEGADA, transparent: true, depthWrite: false });
-export const Pegada: React.FC<{ p: V3; ry: number; s?: number }> = ({ p, ry, s = 0.0045 }) => <mesh material={PEGADAM} position={p} rotation={[-Math.PI / 2, 0, ry + Math.PI]} scale={[s * 0.6, s, 1]}><planeGeometry args={[1, 1]} /></mesh>;
+const PEGADAM = new THREE.MeshBasicMaterial({ map: PEGADA, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -12, polygonOffsetUnits: -12 });
+export const Pegada: React.FC<{ p: V3; ry: number; s?: number }> = ({ p, ry, s = 0.0045 }) => <mesh material={PEGADAM} renderOrder={3} position={p} rotation={[-Math.PI / 2, 0, ry + Math.PI]} scale={[s * 0.6, s, 1]}><planeGeometry args={[1, 1]} /></mesh>;
