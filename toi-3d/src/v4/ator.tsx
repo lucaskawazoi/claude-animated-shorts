@@ -107,7 +107,7 @@ const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: b
   }
   return null;
 };
-const Oculos: React.FC<{ d: Def; k?: string }> = ({ d, k }) => { const kind = k ?? d.glasses; if (!kind) return null; const y = -d.face.ey, x = 0.5 * Math.sin(d.face.th), z = 0.5 * Math.cos(d.face.th) + 0.035, esc = kind === "escuro"; const R = esc ? 0.25 : 0.255; return (<group>
+export const Oculos: React.FC<{ d: Def; k?: string }> = ({ d, k }) => { const kind = k ?? d.glasses; if (!kind) return null; const y = -d.face.ey, x = 0.5 * Math.sin(d.face.th), z = 0.5 * Math.cos(d.face.th) + 0.035, esc = kind === "escuro"; const R = esc ? 0.25 : 0.255; return (<group>
   {[-1, 1].map((s) => <group key={s} position={[s * (x + 0.005), y, z]} rotation={[0, s * 0.2, kind === "gatinho" ? s * 0.12 : 0]}><TM geo={GEO.torF} c={esc ? "#1a1530" : kind === "gatinho" ? "#e0447f" : "#4a3a6a"} s={[R, esc ? R * 0.8 : R, 0.42]} noOl={!esc} ol={0.6} />
     <mesh geometry={GEO.sphL} material={esc ? toonM("#221c3a") : toonM("#cfe4ff", "skin", undefined, { op: 0.09 })} scale={[R * 0.98, (esc ? R * 0.78 : R * 0.98), 0.03]} renderOrder={6} />
     <mesh position={[-R * 0.2, R * 0.12, 0.022]} rotation={[0, 0, 0.5]} material={toonM("#ffffff", "skin", undefined, { op: esc ? 0.55 : 0.36 })} renderOrder={7}><planeGeometry args={[0.03, 0.13]} /></mesh>
