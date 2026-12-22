@@ -192,7 +192,7 @@ const p197a = (c: Ctx): Saida => {
   };
   const he: At = (s) => { const y = Math.max(0, Math.sin(s * 12)), p = s < 1.2 ? P0(F.grito, acena(s, 21), { y: 0.45 * y, p0: 0.7 * y, p1: 0.7 * y, ag: 0.2 * (1 - y), np: -0.25 }) : seq(s - 1.2, [[0, [P(F.espanto), { m0: M.altoV, m1: M.altoV, np: -0.2, h0: "aberta", h1: "aberta" }]], [0.12, [F.desconfia, { ny: 0.7, gx: 0.8, np: 0.05, m0: [0.5, 0.2, 0.4], m1: [0.6, -0.2, 0.3] }], 0.12], [0.34, [F.tedio, { ny: 0.05, gx: 0, gy: 0, ...both(M.baixo), sh: -0.3, np: 0.04 }], 0.14]]); return { p, w: H(-0.958, 0.108, PI - 0.55 + (s < 1.2 ? 0 : 2.0 * ease("io", cl((s - 1.3) / 0.2)))) }; };
   return { cam, luz: <LuzCozinha hora="festa" alvo={[-0.95, MESA + 0.1, -0.1]} r={0.9} />, foco: [-0.95, MESA + 0.02, 0.1], faixa: 0.8, boke: 1.1, ao: 0.012, tremor: [0, treme * 0.03 * Math.sin(tt * 90), 0],
-    nos: (<Micro c={c} cam={cam} pano={[-0.94, 0, 0.1]} cad={CADV1} tr={0.0016} sem="i"><Heroi at={he} c={c} cam={cam} /><TM geo={GEO.sph} c="#ffb8c8" p={[MIG[0], MESA + 0.0068, MIG[2]]} r={[0.4, 0.9, 0.2]} s={[0.019, 0.0145, 0.016]} rs /><TM geo={GEO.sph} c="#ffd98a" p={[MIG[0] + 0.006, MESA + 0.0125, MIG[2] + 0.002]} s={[0.009, 0.007, 0.008]} rs />
+    nos: (<Micro c={c} cam={cam} pano={[-0.94, 0, 0.1]} cad={CADV1} tr={0.0016} sem="i"><Heroi at={he} c={c} cam={cam} /><TM geo={GEO.sph} c="#ffd98a" p={[MIG[0], MESA + 0.0068, MIG[2]]} r={[0.4, 0.9, 0.2]} s={[0.019, 0.0145, 0.016]} rs /><TM geo={GEO.sph} c="#ff8fb4" p={[MIG[0] + 0.006, MESA + 0.0125, MIG[2] + 0.002]} s={[0.009, 0.007, 0.008]} rs />
       <Vivo d={TEO} at={teo} t={tt} t0={0} cam={cam.p} q={900} seed={12} semBone={!temBone} ol={0.7} />{temBone ? null : <BoneT p={bon(tt)} rz={0.2} />}</Micro>) };
 };
 const SOMBRA = toonM("#9a7630", "body");
