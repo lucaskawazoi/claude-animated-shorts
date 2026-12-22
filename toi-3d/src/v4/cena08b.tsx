@@ -193,7 +193,7 @@ const p810 = (c: Ctx): Saida => { const { tt } = c, abre = 0.42, cabeca = 0.56, 
 const FuroG = () => <><mesh position={[FURO[0], FURO[1] + 0.02, FURO[2] + 0.012]}><circleGeometry args={[0.03, 32]} /><meshBasicMaterial color="#1a1530" /></mesh><mesh position={[FURO[0], FURO[1] + 0.02, FURO[2] + 0.011]}><ringGeometry args={[0.03, 0.042, 32]} /><meshBasicMaterial color="#c98a2a" /></mesh></>;
 /** «…você pode ter 2 centímetros?»: a pinça mostra o vãozinho, passa em frente ao furinho: cabe. O olho segue */
 const p811a = (c: Ctx): Saida => { const { tt } = c, mede = 0.14, passa = 0.84, cabe = 1.02, volta = 1.34, cam: Cam = { p: [1.2, 5.75, 5.9 - 0.2 * tt], l: [1.12, 5.42, 0.9], fov: 31 };
-  const at: AT = (u) => ({ w: W(-0.08, 0.72, 0.28, undefined, 3.62), p: seq(u, [
+  const at: AT = (u) => ({ w: { ...W(-0.08, 0.72, 0.28, undefined, 3.62), ...NA_BORDA, w1: [[0.3, 4.2, 0.5], 1] }, p: seq(u, [
     [0, [F.nervoso, { ny: 0.32, gx: 0.9, gy: 0.1, ...both(M.baixo) }]],
     [mede, [F.fofo, { ny: 0.28, gx: 0.6, gy: -0.2, np: 0.08, nr: 0.1, blush: 0.5, sh: 0.3 }], 0.16],
     [0.55, [{ gx: 0.95, gy: 0.05, ny: 0.4 }], 0.1],
@@ -210,6 +210,8 @@ const p811a = (c: Ctx): Saida => { const { tt } = c, mede = 0.14, passa = 0.84, 
     <OlhoGigante f={P0(F.fofo, { gx: olhar[0], gy: olhar[1], o0: 1.2 * pisca, b0: 0.5 })} t={c.t} p={[Z2, 5.36, 0.88]} s={6.4} janela={0.42} ciliosL={0.5} /></>, { faixa: 9, boke: 0.7, ao: 0.2, luz: dia([1, 5.4, 0.9], 3.4, { far: 60 }) }); };
 const semSombra = (g: THREE.Group | null) => { g?.traverse((o) => { o.castShadow = false; }); };
 /** o gigante de 8.11b e 8.12: de pé atrás da escola, ao lado da torre, peito acima do telhado */
+/** as mãos do Gil no pano: na borda do zero (como na 8.10); soltas, elas furavam o tecido */
+const NA_BORDA: Partial<World> = { w0: [[-0.36, 4.62, 1.0], 1], w1: [[0.36, 4.62, 1.0], 1] };
 const HX = 6.4, HY = -2.2, wPe = (y = HY): World => W(HX, -7, -0.12, K30, y);
 /** a mão dele que se lê de longe: luva escondida, mão com dedos no mesmo pulso */
 const SEM_LUVA = { ...HEROI, hand: 0.01 }, Q_EU = qMao([-1, -0.1, -0.3], [0.1, 0.4, 0.9]), Q_PINCA = qMao([0.42, 0.86, 0.1], [-0.7, 0.41, 0.45]), Q_PEITO = qMao([-0.97, 0.2, 0.05], [0, 0.12, 1]), PULSO_PEITO: V3 = [HX + 2.5, 9.9, -4.2];
@@ -224,7 +226,7 @@ const p811b = (c: Ctx): Saida => { const { tt } = c, eu = 0.16, tenta = 0.52, ho
     [tenta, [F.desconfia, { np: 0.02, ny: 0.24, nr: 0.1, gx: 0.95, gy: -0.1, o0: 0.95, o1: 0.2, b0: 0.7, sh: 0.2 }], 0.17],
     [honra, [F.fofo, { np: 0.06, ny: -0.08, nr: -0.08, gx: -0.45, gy: -0.6, o0: 1, o1: 1, tears: 0.5, blush: 0.6, cp: -0.14, sh: 0 }], 0.18],
   ]) });
-  return S(cam, <><Rua c={c} h={6} m={56} /><Pano c={c} /><Gil c={c} at={() => ({ w: W(-0.05, 0.72, 0.5, undefined, 3.7), p: P0(F.esperanca, { np: -0.5, ny: 0.3, gx: 0.6, gy: 0.9 }) })} cam={cam.p} seed={5} />
+  return S(cam, <><Rua c={c} h={6} m={56} /><Pano c={c} /><Gil c={c} at={() => ({ w: { ...W(-0.05, 0.72, 0.5, undefined, 3.7), ...NA_BORDA }, p: P0(F.esperanca, { np: -0.5, ny: 0.3, gx: 0.6, gy: 0.9 }) })} cam={cam.p} seed={5} />
     <V c={c} d={SEM_LUVA} q={2048} cam={cam.p} seed={1} vida={0.3} at={at} cabeca={<Poleiro t={c.t} n={tt < pousa ? 2 : 3} />} />
     <MaoGigante pose={mixMao(mixMao(MAO.aponta, pin, e1(tt)), MAO.aberta, e2(tt))} lado={-1} s={2.44} p={pul(tt)} q={Q_EU.clone().slerp(Q_PINCA, e1(tt)).slerp(Q_PEITO, e2(tt))} semManga semUnha />
     {tt > pousa - 0.4 && tt < pousa ? <Pombo t={c.t} seed={3} s={2.32} p={mix3([HX + 17, 28, 4], noTopete(2, at(pousa)), ease("out", cl((tt - pousa + 0.4) / 0.4)))} ry={-0.7} voa={1} /> : null}</>, { ...amplo, ao: 0.2, luz: solG([4.5, 12, -2], { r: 19 }) }); };
@@ -233,7 +235,7 @@ const p811b = (c: Ctx): Saida => { const { tt } = c, eu = 0.16, tenta = 0.52, ho
 /** o sim solene: a cabeça desce como guindaste e o vento da descida já chega */
 const p812a = (c: Ctx): Saida => { const { tt } = c, sobe = 0.12, desce = 0.4, cam: Cam = { p: [HX - 4.6, 3.0, 24], l: [HX - 2.3, kf(tt, [[0, 15.9], [sobe + 0.2, 17.8, "io"], [desce + 0.3, 19, "io"], [1.1, 18.6]]), -7], fov: kf(tt, [[0, 44], [sobe + 0.2, 46.5, "io"]]) }, np = (u: number) => kf(u, [[0, 0.05], [sobe + 0.2, -0.28, "io"], [desce, -0.28], [desce + 0.3, 0.62, "io"], [desce + 0.42, 0.55], [1.12, 0.05, "io"]]);
   const vt = sm(desce + 0.1, desce + 0.34, tt), bravo = sm(desce + 0.12, desce + 0.24, tt);
-  return S(cam, <><Rua c={c} h={6} m={56} /><Pano c={c} vento={0.75 * vt} onda={0.03 + 0.1 * vt} /><Gil c={c} at={(u) => ({ w: W(-0.05, 0.72, 0.5, undefined, 3.7), p: seq(u, [[0, [F.esperanca, { np: -0.5, ny: 0.3, gx: 0.6, gy: 0.9 }]], [desce + 0.16, [F.susto, { np: -0.3 }], 0.08]]) })} cam={cam.p} seed={5} cab={{ vento: vt }} />
+  return S(cam, <><Rua c={c} h={6} m={56} /><Pano c={c} vento={0.75 * vt} onda={0.03 + 0.1 * vt} /><Gil c={c} at={(u) => ({ w: { ...W(-0.05, 0.72, 0.5, undefined, 3.7), ...NA_BORDA }, p: seq(u, [[0, [F.esperanca, { np: -0.5, ny: 0.3, gx: 0.6, gy: 0.9 }]], [desce + 0.16, [F.susto, { np: -0.3 }], 0.08]]) })} cam={cam.p} seed={5} cab={{ vento: vt }} />
     <MaoGigante pose={MAO.aberta} lado={-1} s={2.44} p={PULSO_PEITO} q={Q_PEITO} semManga semUnha /><V c={c} d={SEM_LUVA} q={2048} vida={0.3} cam={cam.p} seed={1} at={(u) => ({ w: { ...wPe(), w1: [PULSO_PEITO, 1] }, p: { ...seq(u, [[0, [F.determinado, { o0: 0.9, o1: 0.9, la: 0.2, mc: 0.35, gx: -0.3, gy: -0.5, m0: M.baixo, cp: -0.12 }]], [desce - 0.04, [F.fofo, { o0: 0, o1: 0, fe: 1, tears: 0 }], 0.14]]), np: np(u) } })} cabeca={<Poleiro t={c.t} n={3} cab={[0, -0.7 * bravo, 0]} bravo={bravo} />} />
     {tt > desce + 0.1 ? espalha(6, (i) => { const q = tt - desce - 0.1 - i * 0.03; return q > 0 ? <Folhinha key={i} p={[4.5 - i * 0.9 - 9 * q, 7.6 - i * 0.8 + 1.2 * Math.sin(i * 2 + q * 6), 8 + i * 1.5]} t={q + i} s={0.5} c={i % 2 ? "#7ccf5e" : "#ffd23c"} /> : null; }) : null}</>, { ...amplo, ao: 0.2, luz: solG([4.5, 12, -2], { r: 19 }), dom: <Riscos t={c.t} tipo="lado" dir={-1} op={0.7 * win(tt, desce + 0.16, 1.2, 0.08)} n={26} />, tremor: tremor(tt, [[desce + 0.3, 0.06]]) }); };
 /** o vento da descida: Gil abraçado ao «1» como bandeira; a flor e as folhas vão embora */
