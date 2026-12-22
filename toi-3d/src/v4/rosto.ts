@@ -12,6 +12,7 @@ export type Face = {
   /** olhar −1..1; `cv` = vesgo (os dois olhos para dentro) */ gx: number; gy: number; cv: number;
   /** choque: 0 olho preto, 1 olho branco com pupila de ponto */ shk: number;
   /** olho fechado: +1 feliz (^), −1 dormindo (arco para baixo), 0 linha */ fe: number;
+  /** olho fechado com força, de medo ou choro: linha caída para fora, com vincos no canto (0..1) */ ap: number;
   /** tamanho do olho */ es: number;
   /** altura das sobrancelhas (+ sobe) e ângulo (+ = preocupado, − = bravo), por lado; arco */ b0: number; b1: number; a0: number; a1: number; bc: number;
   /** boca: largura, abertura, curva (−1 triste … 1 feliz), torta (canto da direita sobe), redonda, posição */
@@ -19,7 +20,7 @@ export type Face = {
   /** dentes 0..1 (≥ 0,75 = dentes cerrados com riscos), língua, onda, canino */ te: number; li: number; mv: number; fg: number;
   /** marcas 0..1 */ blush: number; gloom: number; bags: number; tears: number; vein: number; fire: number; sweat: number; puff: number; line: number;
 };
-export const FACE0: Face = { o0: 1, o1: 1, la: 0, lb: 0, gx: 0, gy: 0, cv: 0, shk: 0, fe: 0, es: 1, b0: 0, b1: 0, a0: 0, a1: 0, bc: 0, mw: 0.55, mo: 0, mc: 0, ms: 0, mr: 0, mx: 0, my: 0,
+export const FACE0: Face = { o0: 1, o1: 1, la: 0, lb: 0, gx: 0, gy: 0, cv: 0, shk: 0, fe: 0, ap: 0, es: 1, b0: 0, b1: 0, a0: 0, a1: 0, bc: 0, mw: 0.55, mo: 0, mc: 0, ms: 0, mr: 0, mx: 0, my: 0,
   te: 0, li: 0.6, mv: 0, fg: 0, blush: 0, gloom: 0, bags: 0, tears: 0, vein: 0, fire: 0, sweat: 0, puff: 0, line: 0 };
 
 /** desenho do rosto de cada pessoa */
@@ -57,9 +58,11 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
       g.fillStyle = `rgba(150,120,220,${0.3 * bag})`; g.beginPath(); g.ellipse(0, ry * 0.32, rx * 1.16, ry * 1.08, 0, 0.1 * Math.PI, 0.9 * Math.PI); g.fill(); }
     if (op < 0.1) { // fechado: arco feliz, arco de sono ou linha
       const k = f.fe, w = rx * 1.18; g.strokeStyle = ink; g.lineWidth = 0.036; g.beginPath();
-      if (Math.abs(k) < 0.15) { g.moveTo(-w, 0.01 + s * f.la * 0.03); g.lineTo(w, 0.01 - s * f.la * 0.03); }
+      if (f.ap > 0.05) { const a = f.ap, yf = 0.012 + 0.03 * a, yd = 0.012 - 0.02 * a; g.lineWidth = 0.036 + 0.006 * a; g.moveTo(-s * w, yd); g.quadraticCurveTo(0, 0.002 - 0.012 * a, s * w, yf); g.stroke();
+        g.lineWidth = 0.014; g.beginPath(); for (const [dx, dy] of [[0.05, -0.034], [0.06, 0.004], [0.046, 0.04]]) { g.moveTo(s * (w + 0.026), yf + dy * 0.35); g.lineTo(s * (w + 0.026 + dx * a), yf + dy * a); } g.stroke(); g.globalAlpha = 0.65 * a; g.beginPath(); g.moveTo(-w * 0.55, 0.056); g.quadraticCurveTo(0, 0.074, w * 0.55, 0.06); g.stroke(); g.globalAlpha = 1; g.beginPath(); }
+      else if (Math.abs(k) < 0.15) { g.moveTo(-w, 0.01 + s * f.la * 0.03); g.lineTo(w, 0.01 - s * f.la * 0.03); }
       else { g.moveTo(-w, k * ry * 0.34); g.quadraticCurveTo(0, -k * ry * 1.05, w, k * ry * 0.34); }
-      g.stroke(); if (d.lashes) { g.lineWidth = 0.018; g.beginPath(); g.moveTo(s * w * 0.95, k * ry * 0.25); g.lineTo(s * (w + 0.045), k * ry * 0.25 - 0.03); g.stroke(); }
+      g.stroke(); if (d.lashes && f.ap < 0.4) { g.lineWidth = 0.018; g.beginPath(); g.moveTo(s * w * 0.95, k * ry * 0.25); g.lineTo(s * (w + 0.045), k * ry * 0.25 - 0.03); g.stroke(); }
     } else {
       const lt = (xx: number) => -ry * 1.04 + 2.08 * ry * (1 - Math.min(1, op)) + f.la * (-s * xx / rx) * ry * 0.55; // linha da pálpebra de cima
       const lbt = (xx: number) => ry * 1.04 - 1.1 * ry * f.lb + (f.lb > 0 ? -f.lb * 0.35 * ry * (1 - (xx / rx) ** 2) : 0);
