@@ -137,9 +137,9 @@ const p1911b = (c: Ctx): Saida => {
 };
 /* ---- 19.11c · «xô», com as costas da mão ---- */
 const p1911c1 = (c: Ctx): Saida => {
-  const { tt } = c, cam: Cam = { p: [0.02, MESA + 0.012, 0.33], l: [0, 0.759, 0.776], fov: 72, near: 0.004 }, T = 0.28;
+  const { tt } = c, cam: Cam = { p: [0.02, MESA + 0.012, 0.33], l: [0, 0.8, 0.776], fov: 78, near: 0.004 }, T = 0.28;
   const hm = kf3(tt, [[0, [0.2, MESA + 0.1, 0.66]], [T, [0.004, MESA + 0.044, 0.47], "in"], [0.44, [-0.2, MESA + 0.12, 0.52], "out"]]);
-  const L: At = (u) => { const l = LIA8(u), w = W(0, ZL, 0.12, undefined, YL); w.w1 = [[hm[0] + 0.012, hm[1] + 0.02, hm[2] + 0.07], 1]; return { p: P0(l.p as PoseP, { h1: "punho", np: 0.46, ny: 0.4, gx: 0.9, gy: 0.3 }), w }; };
+  const L: At = (u) => { const w = W(0, ZL, 1.15, undefined, YL); w.w1 = [[hm[0] + 0.012, hm[1] + 0.02, hm[2] + 0.07], 1]; return { p: P0(F.tedio, { bags: 0, o0: 0.62, o1: 0.62, la: 0.35, mc: -0.3, mw: 0.42, np: 0.5, ny: 1.25, gx: 0.2, gy: -0.5, yaw: 0.25 }, both([0.34, -0.74, 0.18], "pinca"), { h1: "punho" }), w }; }; // por cima do ombro: a mão que espanta não olha direito
   const he: At = (s) => { const v = Math.max(0, s - T), p = seq(s, [[0, [P(F.alegre), { np: -0.5, ny: 0.2 }, both([0.4, 0.86, 0.1], "aberta")]], [0.1, [F.susto, { np: -0.4, sq: -0.06 }, both([0.7, 0.3, 0.2], "aberta")], 0.07]]); const w = H(0.012 - 0.35 * v, 0.462 - 0.75 * v, -2.7 + 14 * v, 0.34 * v); return { p: v > 0 ? P0(p as PoseP, { fz: 16 * v, hs: 0.25 }) : p, w }; };
   const mg = maoPlana([0, 0, 0], 1);
   return { cam, luz: <LuzCozinha hora="festa" alvo={[0, 0.8, 0.6]} r={1.2} dir={[0.55, 0.8, -0.6]} />, foco: [0, MESA + 0.02, 0.5], faixa: 0.6, boke: 1.2, tremor: tremor(tt, [[T, 0.02]]),
