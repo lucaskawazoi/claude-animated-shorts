@@ -17,7 +17,7 @@ export const LCH = 0.115;
 /** chave de casa: ponta para +z, dentes para +x, deitada no plano xz; `p` = meio. `pinga` 0..1 gotas penduradas */
 export const Chave: React.FC<{ p?: V3; r?: V3; q?: THREE.Quaternion; s?: number; ol?: number }> = ({ p, r, q, s = 1, ol = 1 }) => (<Traco.Provider value={0.0021 * s * ol}><group position={p} rotation={r} quaternion={q} scale={s}>
   <TM geo={ANEL} c="#ffc83a" p={[0, 0, -0.036]} r={[PI / 2, 0, 0]} /><TM geo={GEO.cyl} c="#e0a01e" p={[0, 0, -0.0145]} r={[PI / 2, 0, 0]} s={[0.0125, 0.006, 0.0125]} /><Seg a={[0, 0, -0.014]} b={[0, 0, 0.056]} r={0.0046} c="#ffc83a" />
-  {[[0.05, 0.0125], [0.041, 0.0085], [0.032, 0.0115]].map(([z, l]) => <Cx key={z} s={[l, 0.0052, 0.0062]} p={[l / 2 + 0.002, 0, z]} c="#ffc83a" rd={0.0012} />)}<mesh geometry={GEO.sphL} material={emis("#fff3c4")} position={[-0.0125, 0.0055, -0.045]} scale={[0.006, 0.002, 0.012]} /></group></Traco.Provider>);
+  {[[0.05, 0.0125], [0.041, 0.0085], [0.032, 0.0115]].map(([z, l]) => <Seg key={z} a={[0.002, 0, z]} b={[l + 0.0005, 0, z]} r={0.0034} c="#ffc83a" />)}<mesh geometry={GEO.sphL} material={emis("#fff3c4")} position={[-0.0125, 0.0055, -0.045]} scale={[0.006, 0.002, 0.012]} /></group></Traco.Provider>);
 const ANEL = new THREE.TorusGeometry(0.0165, 0.0052, 12, 40);
 /** ponto do anel da chave (onde a fita amarra), no mundo */
 export const anelDe = (p: V3, q: THREE.Quaternion, s = 1): V3 => { const v = new THREE.Vector3(0, 0, -0.052 * s).applyQuaternion(q); return [p[0] + v.x, p[1] + v.y, p[2] + v.z]; };

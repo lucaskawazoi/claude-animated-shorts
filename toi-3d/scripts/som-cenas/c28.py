@@ -1,0 +1,31 @@
+# Efeitos e trilha da cena 28 (946,51–968,92). Instantes = corte do plano + o MESMO nome de cena28.tsx.
+# A trilha sai antes do sopro (957,3): o sopro dela é pequeno e quase não faz barulho. Volta com a primeira risada.
+
+prato = lambda f=2300: junta(sininho(f, 0.35), 0.5 * toc(f * 0.6, 0.05))
+glace = lambda d=0.3: borda(faixa(borracha(170, 260, d) + 0.25 * ruido(d)[: len(borracha(170, 260, d))], 120, 2400), 0.02, 0.06)
+# ---------------- 28.1 torto e amassado
+B(946.51, "d9281f49e0", -25, corta=5.4, some=0.6); p = em(946.51); p(0.12, bib("9a42b5e4ea"), -19, corta=0.6, some=0.2, nome="grilo: ninguém tem coragem de falar do bolo"); p(1.56, glace(0.34), -9, nome="endireita com a palma"); p(1.92, toc(1500, 0.04), -15, nome="pronto"); p(2.32, junta(glace(0.26), 0.8 * tum(110, 0.14, 0.04)), -7, nome="cai para o outro lado"); p(2.76, bib("265ed3043f"), -13, corta=0.3, some=0.08, tom=1.55, nome="quá de aprovação")
+# ---------------- 28.2 a vela nova e os bombeiros
+p = em(949.82); [p(0.02 + 0.083 * k, passo(0.9 + 0.1 * (k % 3)), -17 + 0.7 * k, pan=0.5 - 0.3 * (k % 3) / 2, nome="botas correndo") for k in range(10)]; p(0.34, junta(toc(900, 0.05), glace(0.1)), -9, nome="espeta a vela"); p(0.62, junta(estalo(0.12, 1800, 9000, 0.02), 0.5 * faixa(ruido(0.3), 900, 5200)[: int(0.3 * SR)] * np.linspace(1, 0, int(0.3 * SR))), -11, nome="o fósforo"); p(0.86, esfrega(0.22, 26, (900, 3800)), -10, nome="as botas freiam"); p(0.9, faixa(bib("4e4b95fce8"), 100, 2400), -20, corta=0.6, some=0.2, nome="a mangueira arrasta")
+[p(1.3 + 0.12 * k, toc(520 + 60 * k, 0.07), -13, pan=0.4 - 0.4 * k, nome="tira o capacete") for k in range(2)]; p(1.52, toc(1900, 0.03, 0.5), -17, nome="só o olho dela anda"); p(1.92, junta(borracha(420, 190, 0.26), 0.4 * toc(300, 0.06)), -14, nome="abaixa a mangueira")
+# ---------------- 28.3 um olho, por garantia
+B(952.16, "d9281f49e0", -28, corta=5.2, some=0.5, de=1.5); p = em(952.16); [p(a, gota(), -20, pan=(-0.4, 0.3, 0.1)[k], nome="pingando") for k, a in enumerate((0.14, 0.98, 2.2))]; p(0.5, toc(1300, 0.04, 0.5), -14, nome="fecha os olhos com força"); [p(0.62 + 0.06 * k, toc(1700 + 130 * k, 0.03, 0.5), -19, pan=-0.4 + 0.2 * k, nome="os patinhos também") for k in range(5)]; p(1.5, junta(xilo(NOTA(9), 0.25), 0.4 * toc(2100, 0.03)), -14, nome="um olho só"); p(1.88, toc(1600, 0.03, 0.5), -17, nome="para o lado")
+# ---------------- 28.4 do lado dela
+p = em(954.79); p(0.14, vento(0.7, 300, 1300, 0.5), -21, nome="a câmera procura"); p(0.96, toc(1200, 0.04, 0.5), -17, nome="fecha o olho que faltava"); p(1.7, junta(xilo(NOTA(4), 0.9), xilo(NOTA(9), 0.9)), -11, nome="os dedinhos se enroscam", heroi=True); [p(a, borracha(500, 620, 0.09), -20, nome="puxa de leve") for a in (2.12, 2.36)]
+# ---------------- 28.5 e ele não voa
+B(957.36, "d9281f49e0", -28, corta=2.9, some=0.4, de=3.0); p = em(957.36); p(0.1, respira(0.7, 1.15), -13, nome="enche a bochecha"); p(0.86, sopro(0.72), -9, nome="sopra", heroi=True); p(0.88, junta(esfrega(0.24, 18, (600, 2600)), 0.4 * toc(260, 0.1)), -13, pan=0.4, nome="agarra a grama"); p(1.18, faixa(ruido(0.5), 1800, 6000) * np.linspace(1, 0, int(0.5 * SR)) ** 2, -21, nome="a chama vira fumaça"); p(1.86, toc(1500, 0.04, 0.5), -15, nome="abre um olho"); p(2.1, junta(estalo(0.12, 700, 4200, 0.03), 0.4 * esfrega(0.1, 20, (900, 3600))), -10, pan=0.4, nome="a grama veio junto"); p(2.36, bib("eface3c1db"), -7, corta=1.0, some=0.3, nome="ela ri"); p(2.5, risada(5, 430, 0.12), -13, pan=0.3, nome="ele ri de si mesmo")
+# ---------------- 28.6 o primeiro pedaço
+p = em(960.25); p(0.02, junta(glace(0.16), 0.6 * prato(2100)), -13, nome="a faca corta"); p(0.6, prato(2300), -13, nome="recebe com as duas mãos"); p(1.0, acorde(((0, 523.3), (0.09, 659.3), (0.18, 784.0)), 0.9), -14, nome="medalha"); p(1.66, vento(0.42, 400, 1500, 0.8), -20, nome="sobe até a testa"); p(2.12, faixa(ruido(0.7), 2600, 8000) * np.linspace(1, 0.1, int(0.7 * SR)), -14, nome="tsss: glacê gelado"); p(2.18, respira(0.62, 0.8), -9, nome="ahhh"); p(2.8, bib("c7fc403710")[: int(0.16 * SR)], -13, nome="a cobertura fica"); p(3.14, bib("f59931462b"), -7, corta=0.5, some=0.12, nome="nhac")
+# ---------------- 28.7 de quem bateu a cabeça
+p = em(963.91); p(0.02, toc(900, 0.05), -17, nome="aponta o galo"); p(0.42, vento(0.2, 300, 1300, 0.8), -18, nome="vêm dos dois lados"); p(0.62, junta(toc(560, 0.14), 0.9 * toc(760, 0.12), 0.5 * tum(150, 0.1, 0.03)), -4, nome="TOC", heroi=True); p(0.66, apito(1500, 1900, 0.4, 0.8, 0.12), -22, nome="estrelinhas"); [p(0.92 + 0.05 * k, prato(1900 + 300 * k), -11, pan=(-0.5, 0.5)[k], nome="o prato vazio") for k in range(2)]
+# ---------------- 28.8 a cor do bolo
+resmunga = lambda d, f: borda(faixa(trombone([(0, f), (0.12, f * 1.12), (0.26, f * 0.94)], d), 120, 1500), 0.02, 0.06)
+p = em(965.79); p(0.08, vento(0.2, 400, 1500, 0.6), -20, nome="o pedaço na luz")
+for a, f, pan in ((0.5, 130, -0.4), (0.64, 104, 0.4), (1.4, 118, 0.4), (1.54, 140, -0.4), (1.68, 110, 0.4)):
+    try: p(a, resmunga(0.34, f), -15, pan=pan, nome="a briga da vida inteira")
+    except Exception: p(a, borracha(f, f * 1.3, 0.24), -15, pan=pan, nome="a briga da vida inteira")
+p(0.5, toc(420, 0.06), -14, nome="nariz com nariz"); [p(0.88 + 0.06 * k, vento(0.16, 500, 1900, 0.6), -18, pan=(-0.4, 0.4)[k], nome="trocam de pedaço") for k in range(2)]; [p(1.16 + 0.09 * k, toc(700 + 90 * (k % 2), 0.05), -18, nome="provam") for k in range(3)]
+p(1.52, vento(0.34, 260, 2200, 0.85), -9, nome="o cachorro salta"); p(1.82, junta(bib("f59931462b"), 0.8 * tum(120, 0.16, 0.04)), -1, corta=0.5, some=0.1, nome="NHAC", heroi=True); [p(1.9 + 0.05 * k, prato(1700 + 250 * k), -13, pan=(-0.3, 0.3)[k], nome="o prato vazio balança") for k in range(2)]; p(2.18, passo(1.2), -11, nome="pousa"); [p(2.26 + 0.1 * k, toc(300 + 20 * k, 0.05), -17, nome="os gorros se viram") for k in range(2)]; [p(2.3 + 0.16 * k, faixa(ruido(0.1), 700, 2600) * np.hanning(int(0.1 * SR)), -19, pan=0.3, nome="ofega contente") for k in range(5)]; p(2.42, junta(xilo(NOTA(4), 0.6), 0.5 * toc(1100, 0.05)), -13, pan=0.4, nome="tira o chapéu que não tem")
+trilha("1cf872bd33", 946.8, 952.0, 4.0, M + 1, 0.5, 0.4)
+trilha("c27f926899", 952.3, 957.25, 30.0, M + 1.5, 0.6, 0.5)
+trilha("8d26a0409a", 959.75, 968.85, 6.0, M + 2, 0.4, 0.5)
