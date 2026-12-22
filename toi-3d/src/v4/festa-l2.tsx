@@ -23,7 +23,7 @@ const rendas = (g: G, a: string, b: string, n: number) => {
 };
 const vestido = (d: Def) => { for (const q of [640, 256]) desenho(`roupa-${d.id}-${d.top}`, 2, 1, q, (g) => rendas(g, d.top, d.topD, 4)); return desenho(`saia-${d.id}`, 2, 1, 640, (g) => rendas(g, d.top, d.topD, 5)); };
 /** a Lia de festa: azul e preto (o que ele é) e branco e dourado (o que o seu Dorry vê) */
-export const LIAV: Def = { ...LIA, id: "lia-vb", top: "#2f63d8", topD: "#17132c", legs: "#ffffff", shoe: "#2f63d8", shoeD: "#17132c", arm: 0.86, hair: "nenhum" as any };
+export const LIAV: Def = { ...LIA, id: "lia-vb", top: "#2f63d8", topD: "#17132c", legs: "#ffffff", shoe: "#2f63d8", shoeD: "#17132c", arm: 0.86, maoMin: 0.36, hair: "nenhum" as any };
 export const LIAVW: Def = { ...LIAV, id: "lia-vw", top: "#fff8ea", topD: "#d99a2e", shoe: "#fff8ea", shoeD: "#d99a2e" };
 const saiaVB = vestido(LIAV), saiaVW = vestido(LIAVW);
 const Curativo: React.FC = () => (<><Cx s={[0.2, 0.065, 0.03]} p={[0, 0.07, -0.062]} r={[0, 0, 0.6]} c="#f4c9a0" rd={0.03} /><Cx s={[0.07, 0.06, 0.036]} p={[0, 0.07, -0.065]} r={[0, 0, 0.6]} c="#fff0d8" rd={0.014} /></>);
@@ -151,12 +151,12 @@ export const PC: V3 = [-0.78, MESA, 0.05], PL: V3 = [-0.5, MESA, -0.2], PBOLO: V
 /** cadeiras da festa: a da Lia, a vazia (dele) e duas do outro lado */
 export const CADF: [number, number, number, string?][] = [[-0.5, -0.85, 0], [-1.35, 0.05, PI / 2, "#35c4b0"], [1.4, 0.05, -PI / 2]];
 const Guardanapo: React.FC<{ p: V3; ry?: number; c: string }> = ({ p, ry = 0, c }) => <group position={p} rotation={[0, ry, 0]}><Fino v={0.0018}><Cx s={[0.07, 0.003, 0.07]} p={[0, 0.0015, 0]} c={c} rd={0.001} /><Cx s={[0.05, 0.003, 0.07]} p={[-0.008, 0.0045, 0]} r={[0, 0, 0.03]} c={c} rd={0.001} /></Fino></group>;
-/** tudo o que está no pano. `sem` tira peças: b bolo, c coroa, d prato da coroa, t bandeja, l leite, a açucareiro, i miudezas da esquerda (perto da Lia) */
+/** tudo o que está no pano. `sem` tira peças: b bolo, c coroa, d prato da coroa, t bandeja, l leite, a açucareiro, i miudezas da esquerda (perto da Lia), y copo amarelo da direita */
 export const MesaFesta: React.FC<{ t: number; sem?: string; velas?: number; f?: (i: number) => number; deita?: (i: number) => number; cam?: V3; ondas?: number[]; semBisc?: number[]; tampa?: [number, number] | false; confete?: number; halo?: number }> = ({ t, sem = "", velas = 8, f, deita, cam, ondas, semBisc, tampa, confete = 90, halo }) => (<>
   {sem.includes("b") ? null : <Bolo p={PBOLO} velas={velas} f={f} deita={deita} t={t} cam={cam} halo={halo} />}{sem.includes("d") ? null : <Prato p={PC} c="#1fb7a4" s={1.12} />}{sem.includes("c") ? null : <CoroaPapel p={[PC[0], PC[1] + YCOROA, PC[2]]} r={[0, PI / 2, 0]} />}<Prato p={PL} />
   {sem.includes("t") ? null : <Bandeja p={PBAND} sem={semBisc} />}{sem.includes("l") ? null : <CopoLeite p={PCOPO} ondas={ondas} />}{sem.includes("a") ? null : <Acucareiro p={PACU} tampa={tampa} />}
   <Prato p={[0.46, MESA, -0.3]} c="#5aa2ff" /><Prato p={[0.84, MESA, -0.32]} c="#ffb52e" /><Prato p={[0.46, MESA, 0.34]} c="#35c4b0" />
-  <CopoPapel p={[0.3, MESA, -0.4]} c="#35c4b0" suco="#ff5f7e" /><CopoPapel p={[0.62, MESA, -0.4]} c="#ff7f9f" /><CopoPapel p={[0.32, MESA, 0.42]} c="#5aa2ff" /><CopoPapel p={[0.93, MESA, 0.02]} c="#ffd23f" suco="#ff5f7e" />
+  <CopoPapel p={[0.3, MESA, -0.4]} c="#35c4b0" suco="#ff5f7e" /><CopoPapel p={[0.62, MESA, -0.4]} c="#ff7f9f" /><CopoPapel p={[0.32, MESA, 0.42]} c="#5aa2ff" />{sem.includes("y") ? null : <CopoPapel p={[0.93, MESA, 0.02]} c="#ffd23f" suco="#ff5f7e" />}
   <Garfo p={[0.6, MESA, -0.24]} r={[0, 1.4, 0]} /><Garfo p={[0.34, MESA, 0.3]} r={[0, 1.7, 0]} /><Guardanapo p={[0.88, MESA, 0.38]} ry={0.3} c="#ff7f9f" /><Guardanapo p={[-0.24, MESA, 0.42]} ry={-0.4} c="#ffd23f" />
   {([[0.24, -0.12, 0.4, "#ff5f7e"], [0.3, -0.06, -0.7, "#35c4b0"], [0.62, 0.4, 1.2, "#ff9a3c"], [-0.2, -0.42, 0.3, "#8d6bff"], [0.9, 0.24, 2.2, "#5aa2ff"], [-0.28, -0.08, 0.9, "#ff9a3c"]] as [number, number, number, string][]).map(([x, z, a, c], i) => <Bala key={i} p={[x, MESA + 0.0084, z]} r={[0, a, 0]} c={c} />)}
   {sem.includes("i") ? null : <><CopoPapel p={[-0.34, MESA, -0.36]} c="#ffd23f" suco="#ff5f7e" /><CopoPapel p={[-0.92, MESA, -0.16]} c="#1fb7a4" /><Garfo p={[-0.36, MESA, -0.18]} r={[0, 1.5, 0]} /><Garfo p={[-0.78, MESA, 0.21]} r={[0, 3.05, 0]} /><Guardanapo p={[-0.62, MESA, -0.4]} ry={0.2} c="#ff9a3c" /></>}
