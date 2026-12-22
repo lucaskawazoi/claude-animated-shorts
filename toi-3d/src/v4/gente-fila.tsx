@@ -9,6 +9,8 @@ import { GEO, Seg, TM, Traco, toonM } from "./malha";
 import { Cx } from "./mundo";
 import { Vivo } from "./palco";
 import { Gente, Saia } from "./coisas-l2";
+import { W3 } from "./atuar";
+import { Senha } from "./coisas-l4b";
 
 type O = Omit<Partial<Def>, "face"> & { face?: Partial<Def["face"]> };
 const faz = (b: Def, id: string, o: O): Def => ({ ...b, id, ...o, face: { ...b.face, ...(o.face ?? {}) } }) as Def;
@@ -43,17 +45,19 @@ export const CachoBaloes: React.FC<{ p: V3; n?: number; alto?: number; r?: numbe
 export const palma = (u: number, f = 3.4, fase = 0): PoseP => { const a = Math.abs(Math.sin(PI * (u * f + fase))); return { m0: [-0.4 + 0.34 * a, 0.02, 0.62], m1: [-0.4 + 0.34 * a, 0.02, 0.62], h0: "aberta", h1: "aberta" }; };
 export type Quem = "sofa" | "sofa2" | "noiva" | "capitao" | "capitao2" | "padre" | "vizinho" | "comum";
 /** um da fila, no lugar `x, z`, virado para `olha`. `clap` = instante em que ele entra na palma (∞ = não bate) */
-export const DaFila: React.FC<{ quem: Quem; i: number; x: number; z: number; y?: number; olha: [number, number]; t: number; tt: number; clap?: number; para?: number; cam: V3; lod?: number; cara?: PoseP; q?: number }> = ({ quem, i, x, z, y = 0, olha, t, tt, clap = 1e9, para = 1e9, cam, lod = 1, cara, q = 256 }) => {
+export const DaFila: React.FC<{ quem: Quem; i: number; x: number; z: number; y?: number; olha: [number, number]; t: number; tt: number; clap?: number; para?: number; cam: V3; lod?: number; cara?: PoseP; q?: number; /** número da senha, presa na barriga */ senha?: string }> = ({ quem, i, x, z, y = 0, olha, t, tt, clap = 1e9, para = 1e9, cam, lod = 1, cara, q = 256, senha }) => {
   const ry = Math.atan2(olha[0] - x, olha[1] - z), bate = tt > clap && tt < para, carrega = quem === "sofa" || quem === "sofa2";
   const d = quem === "comum" ? comum(i) : { sofa: HSOFA, sofa2: HSOFA, noiva: NOIVA, capitao: capitao(0), capitao2: capitao(1), padre: PADRE, vizinho: VIZINHO }[quem];
   const f0: PoseP = [F.sorriso, F.esperanca, F.neutro, F.alegre, F.esperanca][i % 5];
   const at = (u: number): { p: Pose; w: World } => { const b = u - (T0 + clap), p = P0(cara ?? f0, { np: -0.06, ...(quem === "vizinho" ? { m1: [0.12, -0.05, 0.42], h1: "punho" } : quem === "noiva" ? { m0: [-0.34, -0.25, 0.55], m1: [-0.34, -0.25, 0.55], h0: "punho", h1: "punho" } : carrega ? { m0: [0.3, 0.95, 0.05], m1: [0.3, 0.95, 0.05], h0: "aberta", h1: "aberta", ...F.forca, vein: 0, blush: 0.7, ag: 0.12 + 0.05 * Math.sin(u * 5), nk: -0.06 } : {}) } as PoseP); if (bate && !carrega && quem !== "vizinho" && quem !== "padre") Object.assign(p, F.alegre, palma(b, 3.4), { y: 0.03 * Math.abs(Math.sin(PI * 3.4 * b)) }); return { p, w: { pos: [x, y + (quem === "padre" ? 0.34 + 0.05 * Math.sin(u * 1.9) : 0), z], ry } }; }, T0 = t - tt;
   const s = at(t), k = d.k, topo = k * 2.35, cap = quem === "capitao" || quem === "capitao2";
   const mao = quem === "vizinho" || quem === "padre" ? mundo(solve(d, s.p, s.w), 1) : null;
+  const js = senha ? solve(d, s.p, s.w) : null, papel = js ? W3(js, quem === "noiva" ? new THREE.Vector3(0, 0.56, 0.74) : js.pel.clone().lerp(js.neck, 0.36).add(new THREE.Vector3(0, 0, quem === "padre" ? 0.42 : 0.43 * d.girth * d.depth + 0.09).applyQuaternion(js.qc))) : null;
   const corpo = quem === "noiva" ? (j: any) => <><Saia d={d} j={j} c="#ffffff" bainha={1.02} larg={0.86} /><TM geo={GEO.sph} c="#ff9ac0" p={[0, 0.98, 0.52]} s={0.3} /><TM geo={GEO.sph} c="#ffd23f" p={[0.14, 1.06, 0.5]} s={0.2} /><TM geo={GEO.sph} c="#ffffff" p={[-0.13, 1.07, 0.52]} s={0.2} /></> : quem === "padre" ? (j: any) => <Saia d={d} j={j} c="#3a3558" bainha={1.0} larg={0.52} /> : undefined;
   const cabeca = quem === "noiva" ? <Veu bal={0.05 * Math.sin(t * 2)} /> : cap ? <><Barba c="#c9662e" /><QuepeMar /></> : quem === "vizinho" ? <CapaceteObra /> : undefined;
   return (<><Gente d={d} at={at} t={t} t0={T0} cam={cam} lod={lod as any} q={q} seed={i} semMola corpo={corpo} cabeca={cabeca} />
     {carrega ? <Traco.Provider value={0.012}><group rotation={[0, ry, 0]} position={[x, y + topo - 0.03 + 0.01 * Math.sin(t * 5), z]}><Sofa p={[0, 0, 0]} r={[0, 0.06, 0.03 * Math.sin(t * 2.3)]} />{quem === "sofa2" ? <Sofa p={[0.05, 0.74, 0]} r={[0, -0.12, 0.05 * Math.sin(t * 2.3 + 0.5)]} c="#5fd8c2" d="#2aa08b" /> : null}</group></Traco.Provider> : null}
+    {papel ? <group position={papel} rotation={[0, ry, 0]}><Senha n={senha!} r={[quem === "noiva" ? -0.32 : -0.1, 0, 0.07 * Math.sin(i * 5 + 1)]} s={2.1} /></group> : null}
     {quem === "padre" && mao ? <CachoBaloes p={add3(s.w.pos, [0, k * 1.62, 0])} n={22} alto={0.95} r={0.7} s={0.36} t={t} /> : null}</>);
 };
 void seq; void M; void ease; void win; void Vivo;
