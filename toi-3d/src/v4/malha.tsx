@@ -81,10 +81,10 @@ export const dobra = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, n: n
 };
 export const useTubo = (n: number, m = 12) => React.useMemo(() => new Tubo(n, m), [n, m]);
 /** segmento reto entre dois pontos (cabo, poste, perna de tripé) */
-export const Seg: React.FC<{ a: V3; b: V3; r: number; r2?: number; c: string; ol?: number; noOl?: boolean; mk?: "body" | "soft" | "skin" }> = ({ a, b, r, r2, c, ol, noOl, mk }) => {
+export const Seg: React.FC<{ a: V3; b: V3; r: number; r2?: number; c: string; ol?: number; noOl?: boolean; mk?: "body" | "soft" | "skin"; mat?: THREE.Material; sh?: boolean }> = ({ a, b, r, r2, c, ol, noOl, mk, mat, sh }) => {
   const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), L = D.length() || 1e-4, q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.clone().normalize()), m = A.add(D.multiplyScalar(0.5));
   const geo = React.useMemo(() => new THREE.CylinderGeometry(r2 ?? r, r, 1, 16), [r, r2]);
-  return <TM geo={geo} c={c} p={[m.x, m.y, m.z]} q={q} s={[1, L, 1]} ol={ol} noOl={noOl} mk={mk} />;
+  return <TM geo={geo} c={c} p={[m.x, m.y, m.z]} q={q} s={[1, L, 1]} ol={ol} noOl={noOl} mk={mk} mat={mat} sh={sh} />;
 };
 /** plano com desenho, sempre virado para a câmera (marcas de anime, faíscas) */
 export const Placa: React.FC<{ t: THREE.Texture; p: V3; s: number | [number, number]; cam: V3; rot?: number; op?: number; o?: number; dt?: boolean }> = ({ t, p, s, cam, rot = 0, op = 1, o = 20, dt = true }) => {

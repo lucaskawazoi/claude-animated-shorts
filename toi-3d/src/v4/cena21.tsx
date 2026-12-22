@@ -68,7 +68,7 @@ const p211 = (c: Ctx): Saida => {
   const vx = mix(0.42, -0.02, ease("io", cl((tt - 3.68) / 0.33)));
   return { cam, luz: <LuzCozinha hora="noite" alvo={[0.1, 0.7, -0.25]} r={1.4} />, foco: 0.085, faixa: 1.7, boke: 1.5, ao: 0.004, vin: 0.36, dom: <Clarao op={0.45 * sm(3.66, 3.96, tt)} c="#0e0b26" />,
     nos: (<Micro c={c} cam={cam} hora="noite" sem="abci" cad={[CADF[0], CADF[1]]} tr={0.0004} sol={false} porta={0.4} rel={19.4} mf={{ confete: 40 }}>
-      {[-1, 0, 1].map(uma)}<CoroaPapel p={[PC[0], MESA + 0.128, PC[2]]} r={[PI, PI / 2, 0]} />
+      {uma(0)}<CoroaPapel p={[PC[0], MESA + 0.128, PC[2]]} r={[PI, PI / 2, 0]} />
       <group position={O1} rotation={[0, RY1, 0]}>
         <TM geo={GEO.sph} c="#ffffff" p={[0, -0.012, 0]} s={[0.17, 0.026, 0.17]} mk="soft" noOl />{([[-0.041, 0.026, 0.4, 0.013], [0.036, 0.043, 1.0, 0.014], [0.047, 0.03, 0.2, 0.012], [0.024, 0.052, 0.7, 0.009]] as [number, number, number, number][]).map(([a, b, r, s], i) => <Torrao key={i} p={[a, CHI(a, b) + s * 0.42, -b]} r={[0.12, r, 0.1]} s={s} />)}
         {VIDRO.slice(0, 3).map(([a, b], i) => { const [a2, b2] = VIDRO[i + 1]; return <mesh key={i} position={[(a + a2) / 2, 0.03, -(b + b2) / 2]} rotation={[0, Math.atan2(b2 - b, a2 - a), 0]} material={vidD(i === 1 ? 0.06 : 0.17)} renderOrder={6}><planeGeometry args={[Math.hypot(a2 - a, b2 - b), 0.09]} /></mesh>; })}

@@ -15,7 +15,7 @@ import { Orelha } from "./lugar-lia";
 import { Micro, Muda, Sala, Turma } from "./turma-l2";
 import { PORTAO, camPorta } from "./cena19";
 import { Celular, telaT } from "./coisas-l4b";
-import { FioVoz, VOZ } from "./fio-voz";
+import { FioCm as Fio, FioVoz, VOZ } from "./fio-voz";
 
 /** cinco da tarde: o retângulo da porta já é laranja e comprido */
 export const TARDE = { hora: "laranja" as const, rel: 17, sol: { c: "#ff9a4a", comp: 2.0 } };
@@ -26,7 +26,6 @@ const naCab = (d: Def, at: At, u: number, v: V3): V3 => { const a = at(u); retur
 // ── 20.1 · a voz sai do tamanho dele ─────────────────────────────────────────────────────────
 /** o fio de voz do lote 7 a 2 cm: em unidades de 1 cm, porque ele guarda a curva arredondando os pontos em 3 casas */
 const U = 0.01, emCm = (p: V3): V3 => [p[0] / U, p[1] / U, p[2] / U];
-const Fio: React.FC<Omit<React.ComponentProps<typeof FioVoz>, "c"> & { c?: string }> = ({ pts, c = VOZ.heroi, ...r }) => <group scale={U}><FioVoz pts={pts.map(emCm)} c={c} r={0.075} onda={0.09} voltas={4} ol={0.0003} {...r} /></group>;
 const riso = (c: string) => desenho(`riso-${c}`, 2, 1, 512, (g) => {
   g.fillStyle = c; g.fillRect(-1, -0.5, 2, 1); g.strokeStyle = INK; g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = 0.034;
   for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 0.18, -0.05); g.lineTo(s * 0.115, -0.13); g.lineTo(s * 0.05, -0.05); g.stroke(); }
@@ -219,18 +218,16 @@ const p205d = (c: Ctx): Saida => {
 // ── 20.6 e 20.7 · «quá, quá»: o código que nunca falhou ──────────────────────────────────────
 /** onde ele chama: na toalha, entre o tecladinho e a irmã */
 const HQ: V3 = [0.035, MESA, 0.14];
-/** onda de som que sai da boca dele (a mesma de 6.13) */
-const ARCO = new THREE.TorusGeometry(0.5, 0.05, 8, 24, 1.2);
-const Onda: React.FC<{ p: V3; t: number; s: number }> = ({ p, t, s }) => (t < 0 || t > 0.5 ? null : <Traco.Provider value={0.0005}>{[0, 1, 2].map((i) => { const u = t / 0.5 - i * 0.16; return u < 0 || u > 1 ? null : <mesh key={i} geometry={ARCO} material={toonM("#ffffff", "soft")} position={[p[0] - (0.08 + 0.5 * u) * s, p[1], p[2]]} rotation={[0, 0, PI - 0.6]} scale={(0.1 + 0.36 * u) * s} />; })}</Traco.Provider>);
 /** a festa calada atrás dele: rindo sem som, desfocada */
 const Calada: React.FC<{ c: Ctx; cam: V3 }> = ({ c, cam }) => (<><Turma c={c} cam={cam} so="ab0" pos={{ a: [0.02, -1.12, -0.1], b: [0.95, -1.25, -0.5], "0": [-1.15, -0.75, 0.6] }} olhar={() => [0.5, 1.0, 0.4]} muda={{ a: [[0, [P(F.alegre), both(M.peito)]]], b: ri(0), "0": ri(0.08) }} ol={0.6} /></>);
 const CHAMA_INSPIRA: PoseP = { ny: 0.2, gx: -0.2, m1: [-0.22, 0.42, 0.55], h1: "aberta", cp: -0.14, np: -0.1, puff: 0.6 }, CHAMA: PoseP = { mo: 0.74, mr: 0.7, te: 0, puff: 0, cp: 0.26, np: -0.14, y: 0.04 };
 const p206a = (c: Ctx): Saida => {
   const { tt } = c, cam: Cam = { p: [HQ[0] - 0.0135, MESA + 0.0106, HQ[2] + 0.034], l: [HQ[0] - 0.0175, MESA + 0.0174, HQ[2]], fov: 46, near: 0.003 }, Q = 1.1, Q2 = 1.28;
   const he: At = (s) => { const g = seq(s, [[0, [P(F.neutro), { ny: 0.1, np: -0.06, m0: [0.3, -0.6, 0.2], m1: [0.3, -0.6, 0.2], gy: 0.4, mc: -0.15, mw: 0.36, b0: 0.2, b1: 0.2 }]], [0.42, [F.determinado, { mw: 0.32, mc: 0.05, ny: 0.15, np: -0.12, gy: 0.6, m0: M.quadril, h0: "punho", b0: 0.3, b1: 0.3, a0: 0, a1: 0, la: 0 }], 0.16], [0.72, [CHAMA_INSPIRA], 0.2, "back"], [Q - 0.03, [CHAMA], 0.06, "back"], [Q + 0.09, [{ mo: 0.14, cp: 0.12, np: -0.02, y: 0 }], 0.06], [Q2 - 0.03, [CHAMA], 0.06, "back"], [Q2 + 0.16, [{ mo: 0.05, mr: 1, mw: 0.26, cp: 0.12, np: -0.1, y: 0.02 }], 0.08], [Q2 + 0.28, [F.esperanca, { mo: 0, mc: 0.2, mw: 0.3, m1: [-0.22, 0.42, 0.55], y: 0.05, p0: 0.7, p1: 0.7, gy: 0.7, np: -0.16, ny: 0.12 }], 0.14]]), u = ease("out", cl(s / 0.34)); const w = H(mix(HQ[0] + 0.022, HQ[0], u), mix(HQ[2] + 0.02, HQ[2], u), -PI / 2 + 0.62); return { p: u < 1 ? P0(corre(s * 26, 0.8), g as PoseP, { m0: g.m0, m1: g.m1 }) : g, w }; };
-  const b = naCab(HEROI, he, tt, [0, -0.14, 0.55]);
+  // o fio da voz dele de novo (20.1): cada «quá» sai, perde a força e deita na toalha antes de chegar nela
+  const b = naCab(HEROI, he, tt, [0, -0.2, 0.5]), via: V3[] = [b, add3(b, [-0.009, 0.0028, -0.003]), add3(b, [-0.026, 0.0036, -0.026]), [HQ[0] - 0.05, MESA + 0.0016, HQ[2] - 0.078], [HQ[0] - 0.078, MESA + 0.0012, HQ[2] - 0.088]];
   return { cam, luz: <LuzCozinha hora="laranja" alvo={[HQ[0], MESA + 0.02, HQ[2]]} r={0.3} dir={[-0.35, 0.8, 0.75]} />, foco: [HQ[0], MESA + 0.016, HQ[2]], faixa: 0.05, boke: 2.6, ao: 0.006, vin: 0.42,
-    nos: (<Micro c={c} cam={cam} {...TARDE} pano={HQ} cad={[[-0.5, -0.88, 0]] as any} tr={0.001}><Heroi at={he} c={c} cam={cam} seed={6} /><Onda p={b} t={tt - Q} s={0.03} /><Onda p={b} t={tt - Q2} s={0.03} /><Calada c={c} cam={cam.p} /><Turma c={c} cam={cam.p} so="l" pos={{ l: [-0.5, -0.74, 0] }} olhar={() => [0.35, 0.7, 0.9]} muda={{ l: [[0, [P(F.alegre), SENTA]]] }} ol={0.6} /></Micro>) };
+    nos: (<Micro c={c} cam={cam} {...TARDE} pano={HQ} cad={[[-0.5, -0.88, 0]] as any} tr={0.001}><Heroi at={he} c={c} cam={cam} seed={6} />{[Q, Q2].map((q, i) => { const u = (tt - q) / 0.4; return u > 0 ? <Fio key={q} pts={via} t={c.t} de={Math.min(0.62 + 0.12 * i, Math.max(0, u - 0.34))} ate={Math.min(0.86 + 0.14 * i, ease("out", u))} r={0.085} onda={0.11 * (1 - 0.7 * sm(0.7, 1.1, u))} voltas={5} /> : null; })}<Calada c={c} cam={cam.p} /><Turma c={c} cam={cam.p} so="l" pos={{ l: [-0.5, -0.74, 0] }} olhar={() => [0.35, 0.7, 0.9]} muda={{ l: [[0, [P(F.alegre), SENTA]]] }} ol={0.6} /></Micro>) };
 };
 const DIR: V3 = [-0.528, 0, -0.849], BL = add3(HQ, DIR, 0.125) as V3;
 /** 20.6b e 20.7, sem corte: a mão para no ar, por meio segundo. Depois pega a bala, e atrás da bala está ele */
