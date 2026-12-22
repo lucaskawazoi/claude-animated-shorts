@@ -141,7 +141,7 @@ export const redemoinho = (t: number, w = 34): PoseP => { const f = (p: number):
 
 // ---------------- esqueleto ----------------
 export type Def = { id: string; k: number; ink: string; skin: string; leg: number; foot: number; torso: number; sh: number; hip: number; arm: number; aR: number; lR: number; girth: number; depth: number; prof?: number[]; neck: number; headK: number;
-  top: string; topD: string; legs: string; shoe: string; shoeD: string; cord?: string; hood?: boolean; kind: "hoodie" | "sweater" | "jacket" | "shirt" | "dress" | "pj"; hair: string; hairC: string; hairD: string; capC?: string; capD?: string; band?: string; glasses?: "redondo" | "gatinho" | "escuro"; face: FaceDef; paint?: string; hand?: number; shorts?: boolean };
+  top: string; topD: string; legs: string; shoe: string; shoeD: string; cord?: string; hood?: boolean; kind: "hoodie" | "sweater" | "jacket" | "shirt" | "dress" | "pj"; hair: string; hairC: string; hairD: string; capC?: string; capD?: string; band?: string; glasses?: "redondo" | "gatinho" | "escuro"; face: FaceDef; paint?: string; hand?: number; shorts?: boolean; /** altura mínima da mão solta (unidades do boneco): braço comprido não arrasta a mão no chão */ maoMin?: number };
 export type J = { pel: THREE.Vector3; neck: THREE.Vector3; head: THREE.Vector3; qp: THREE.Quaternion; qc: THREE.Quaternion; qh: THREE.Quaternion; sho: THREE.Vector3[]; elb: THREE.Vector3[]; wri: THREE.Vector3[]; hipJ: THREE.Vector3[]; kne: THREE.Vector3[]; ank: THREE.Vector3[]; root: THREE.Matrix4 };
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const Q = (p: number, y: number, r: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(p, y, -r, "YXZ")); // roll + = tomba para a direita da tela
@@ -171,6 +171,7 @@ export const solve = (d: Def, p: Pose, w: World): J => {
     const s = i ? 1 : -1, m = i ? p.m1 : p.m0, e = i ? p.e1 : p.e0, wm = i ? w.w1 : w.w0;
     const S = neck.clone().add(V(s * d.sh, -0.175 * (d.torso / 0.78) + p.sh * 0.09, 0).applyQuaternion(qc));
     let H = S.clone().add(V(s * m[0], m[1], m[2]).multiplyScalar(d.arm).applyQuaternion(qc));
+    if (d.maoMin && H.y < d.maoMin && Math.min(p.f0[1], p.f1[1]) < 0.2) H.y = d.maoMin;
     if (wm && wm[1] > 0) { const W = V(...wm[0]).applyMatrix4(inv); H = H.lerp(W, wm[1]); }
     // cotovelo: para baixo, para fora e um pouco para trás; `e` gira em volta (− encosta no corpo, + abre)
     const pole = V(s * (0.55 + e), -0.75 + 0.35 * e, -0.45).applyQuaternion(qc); let [E, Wd] = ik2(S, H, d.arm * 0.5, d.arm * 0.5, pole); H = H.clone();

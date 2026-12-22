@@ -15,7 +15,7 @@ import { Avo, CaixaCereal, Colher, Gente, Lapis, MaoG, Tigela, maoLapis } from "
 import { BAT, Cozinha, LuzCozinha, MESA, PORTA_RUA, camBatente } from "./lugar-cozinha";
 import { Acucar, BolsoCheio, Linha138, XL, YL, ZB } from "./cena22";
 
-export const KL = 0.52, KHE = 0.595, LIAD: Def = { ...LIA, id: "lia-dia", arm: 1.06 };
+export const KL = 0.52, KHE = 0.595, LIAD: Def = { ...LIA, id: "lia-dia", arm: 1.06, maoMin: 0.36 };
 /** curativo na palma (a vela da cena 20) */
 export const Curativo: React.FC = () => (<><TM geo={GEO.cyl} c="#ffe3c2" p={[0, 0.075, 0]} s={[0.2, 0.08, 0.17]} ol={0.8} /><TM geo={GEO.sph} c="#ff9ac0" p={[0, 0.075, 0.075]} s={[0.07, 0.06, 0.04]} noOl /></>);
 /** barbante frouxo entre dois pontos */
