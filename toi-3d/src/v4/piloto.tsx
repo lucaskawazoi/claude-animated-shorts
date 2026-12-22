@@ -15,7 +15,7 @@ const Redea: React.FC<{ a: V3; m?: V3; t: number; tenso: number; lado: number }>
   return <TM geo={tb.set(new THREE.CatmullRomCurve3(p, false, "centripetal").getSpacedPoints(19), (u) => { const r = 0.017 * (u < 0.6 ? 1 : 1 - 0.88 * ((u - 0.6) / 0.4)); return [r, r]; }, n(0, 0, 1))} c="#7a4526" />; };
 /** `pose` = o que ele faz lá dentro; `puxa` [esquerda, direita] 0..1 estica cada fio; `solto` = fio que ele não segura */
 export const Piloto: React.FC<{ pose: Pose; t: number; cam: V3; puxa?: [number, number]; solto?: [boolean, boolean]; semFio?: boolean; pos?: V3; vida?: number }> = ({ pose, t, cam, puxa = [0, 0], solto = [false, false], semFio, pos = [0, 0, 0], vida = 0.6 }) => {
-  const p = viva(pose, t, 1, vida), w = { pos: [pos[0], 0.468 + pos[1], pos[2] - 0.02] as V3, ry: 0, k: KP }, j = solve(HEROI, p, w), mao = (i: number): V3 => { const T = j.wri[i].clone().sub(j.elb[i]).normalize(), q = j.wri[i].clone().addScaledVector(T, 0.08).applyMatrix4(j.root); return [q.x, q.y, q.z]; };
+  const p = viva(pose, t, 5, vida), w = { pos: [pos[0], 0.468 + pos[1], pos[2] - 0.02] as V3, ry: 0, k: KP }, j = solve(HEROI, p, w), mao = (i: number): V3 => { const T = j.wri[i].clone().sub(j.elb[i]).normalize(), q = j.wri[i].clone().addScaledVector(T, 0.08).applyMatrix4(j.root); return [q.x, q.y, q.z]; };
   return (<><Traco.Provider value={0.004}>{semFio ? null : [0, 1].map((i) => { const lado = i ? 1 : -1; return <Redea key={i} a={[lado * 0.36, 0.35, 0.12]} m={solto[i] ? undefined : mao(i)} t={t} tenso={solto[i] ? 0 : puxa[i]} lado={lado} />; })}</Traco.Provider>
     <Ator d={PIL} p={p} w={w} t={t} cam={cam} q={640} ol={0.7} /></>);
 };
