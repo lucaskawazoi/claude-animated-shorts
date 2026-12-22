@@ -1,7 +1,7 @@
 // Cena 8 «Doze anos», segunda metade: 8.5 a 8.12.
 import React from "react";
 import { Cam, Ctx, Plano, Saida } from "./palco";
-import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, nrm3, ring, sm, win } from "./num";
+import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, nrm3, ring, rnd, sm, win } from "./num";
 import * as THREE from "three";
 import { F, M, World, anda, naCabeca, seq, solve } from "./cena-util";
 import { GEO, INK, Seg, TM, desenho } from "./malha";
@@ -10,7 +10,8 @@ import { Estalo, Folhinha, Impacto, Riscos, tremor } from "./efeitos";
 import { MAO, MangaSolta, MaoGigante, mixMao, pulsoEm, qMao } from "./mao-gigante";
 import { EscadaL, Flor, GIL8, OlhoGigante, Pano100, Pena, Pombo, RelogioGil, espalha, naEscada, naMao, noPeito, tique } from "./coisas-l1";
 import { FURO, PEDRA_Y, REL, pontaMin } from "./lugar-escola";
-import { AT, Gil, P0, S, W, both, dia } from "./l1-util";
+import { AT, Gil, P0, S, V, W, both, dia } from "./l1-util";
+import { Arvore, Casa } from "./mundo";
 import { G30, K30, PX, PZ, RY, Rua, amplo, solG } from "./cena08";
 
 /** risquinhos em volta de um relógio, no compasso do tique (`u` 0..1 = força) */
@@ -108,7 +109,7 @@ const p88a = (c: Ctx): Saida => { const { tt } = c, chega = 0.86, tocs = [1.16, 
   const y = (u: number) => kf(u, [[0, 2.35], [chega, topo, "lin"]]);
   const at: AT = (u) => { const v = ease("io", cl((u - chega) / 0.2)), ry = mix(PI + 0.8, 2 * PI - 1.15, v), w = naEsc(y(u), ry, 1 - v), e = bat(u); return { w: { ...w, pos: mix3(w.pos, [-0.33, topo + 0.05, 0.98], v), wf0: v > 0.02 ? [[-0.5, topo + 0.07, 1.04], 1] : w.wf0, wf1: v > 0.02 ? [[-0.24, topo + 0.07, 1.08], 1] : w.wf1, w0: v > 0.4 ? [[-0.82, 5.5, 0.64], v] : w.w0, w1: v > 0.4 ? [[-0.72, 5.6, 0.8 + 0.17 * (1 - e)], v] : w.w1 }, p: seq(u, [
     [0, [F.determinado, { np: -0.3, gy: 0.6, h0: "punho", h1: "punho" }]],
-    [chega + 0.02, [F.desconfia, { np: 0, nr: 0.16, ny: 0, h1: "aponta", h0: "aberta", gx: 0.2, gy: 0 }], 0.16],
+    [chega + 0.02, [F.desconfia, { np: 0, nr: 0.16, ny: 0.3, h1: "aponta", h0: "aberta", gx: 0.2, gy: 0 }], 0.16],
     [tocs[0], [F.shh, { gx: -0.6, gy: 0.3, o0: 0.6, o1: 0.95 }], 0.1], [tocs[1], [{ gx: 0.5, gy: 0.2, b1: 0.9 }], 0.1], [tocs[2], [F.sagaz, { gx: -0.5, gy: -0.1 }], 0.1],
   ]) }; };
   const cy = kf(tt, [[0, 3.0], [chega + 0.1, 5.05, "io"]]), cam: Cam = { p: [-1.35, cy, 5.4 - 1.2 * ease("io", cl((tt - chega + 0.1) / 0.7))], l: [-0.34, cy + 0.6, 0.6], fov: 36 }, a = at(tt);
@@ -124,10 +125,10 @@ const p88b = (c: Ctx): Saida => { const { tt } = c, tacs = [0.25, 0.6, 0.98, 1.1
     [tacs[0], [{ gx: 0.75, gy: 0.35, b1: 0.8 }], 0.08], [tacs[1], [F.desconfia, { nr: 0.2, gx: -0.4, gy: -0.3 }], 0.12],
     [grave, [F.triste, { nr: 0.08, np: 0.06, gx: 0.1, gy: -0.1, o0: 0.8, o1: 0.8, mc: -0.5, b0: -0.2, b1: -0.2, m1: M.baixo, h1: "solta" }], 0.16],
   ]); return { p, w: { ...o.w, w1: [naCabeca(GIL8, solve(GIL8, p, o.w), [0.6, -0.3, -0.02]), 1 - sm(grave, grave + 0.14, u)] } }; };
-  const enc = kf(tt, [[0, 0.25], [0.2, 0.9, "back"], [grave, 0.9], [grave + 0.12, 0.2]]);
-  return S(cam, <><Rua c={c} h={6} m={56} semAlas /><EscadaL a={EA} b={EB} /><Gil c={c} at={at} cam={cam.p} q={1536} seed={5} cab={{ tufos: [0.1, 0.1] }} />{lapela(at(tt), 1)}
+  const pul = Math.max(...tacs.map((x) => win(tt, x, x + 0.03, 0.08))), enc = kf(tt, [[0, 0.25], [0.2, 0.9, "back"], [grave, 0.9], [grave + 0.12, 0.2]]) + 0.35 * pul;
+  return S(cam, <><Rua c={c} h={6} m={56} semAlas /><EscadaL a={EA} b={EB} /><Gil c={c} at={at} cam={cam.p} q={1536} seed={5} cab={{ tufos: [0.1 + 0.6 * pul, 0.1 + 0.6 * pul] }} />{lapela(at(tt), 1)}
     <Pombo t={c.t} seed={1} s={0.8} p={[0.42, 6.27, 0.8]} ry={-0.5} cab={[-0.5 * enc, 0.9 * enc, 0.7 * enc]} palp={0.35 + 0.4 * sm(grave, grave + 0.1, tt)} />
-    {tacs.map((x, i) => <React.Fragment key={i}><Onda p={[FURO[0], FURO[1], FURO[2] + 0.02]} t={tt - x} r={0.3} /><Onda p={[FURO[0], FURO[1], FURO[2] + 0.02]} t={tt - x - 0.06} r={0.18} /></React.Fragment>)}</>, { faixa: 1.2, boke: 1, ao: 0.2, luz: dia([-0.2, 5.8, 0.8], 2, { far: 60 }) }); };
+    {tacs.map((x, i) => <React.Fragment key={i}><Onda p={[FURO[0], FURO[1], FURO[2] + 0.02]} t={tt - x} r={1.05} /><Onda p={[FURO[0], FURO[1], FURO[2] + 0.02]} t={tt - x - 0.05} r={0.78} c="#ffffff" /></React.Fragment>)}</>, { faixa: 1.2, boke: 1, ao: 0.2, luz: dia([-0.2, 5.8, 0.8], 2, { far: 60 }), tremor: tremor(tt, tacs.map((x) => [x, 0.006])) }); };
 
 // ---------------- 8.9 ----------------
 let paredeFM: THREE.MeshBasicMaterial | undefined;
@@ -191,57 +192,66 @@ const p811a = (c: Ctx): Saida => { const { tt } = c, mede = 0.14, passa = 0.84, 
     [volta, [F.fofo, { ny: 0.36, np: 0.04, gx: 0.95, gy: 0.05, nr: 0.12 }], 0.14],
   ]) });
   const po = mixMao(MAO.pinca, MAO.aberta, 0.17 + 0.03 * Math.sin(tt * 14) * win(tt, 0, passa - 0.1)), ALTO: V3 = [1.12, 5.6, 3.9], CABE: V3 = [0.754, 5.79, 3.9];
-  const alvo = kf3(tt, [[0, [1.0, 4.9, 3.6]], [mede + 0.04, ALTO, "back"], [passa - 0.04, add3(ALTO, [0, 0.015, 0])], [cabe, CABE, "io"], [volta - 0.08, CABE], [volta + 0.12, ALTO, "io"]]), vai = win(tt, passa, volta - 0.06, 0.09);
+  const alvo = kf3(tt, [[0, [1.0, 4.9, 3.6]], [mede + 0.04, ALTO, "back"], [passa - 0.04, add3(ALTO, [0, 0.015, 0])], [cabe, CABE, "io"], [volta - 0.08, CABE], [volta + 0.01, [1.22, 6.08, 3.9], "io"], [volta + 0.14, ALTO, "io"]]), vai = win(tt, passa, volta - 0.06, 0.09);
   const qm = qMao(mix3([0.42, 0.86, 0.1], [-0.62, 0.74, 0.1], vai), mix3([0.75, -0.3, 0.45], [0.72, 0.5, 0.45], vai)), pu = pulsoEm(po, 1, 0, alvo, qm, 0.2);
   const olhar = kf3(tt, [[0, [-0.5, 0, 0]], [mede + 0.1, [-0.8, -0.2, 0]], [passa, [-0.8, -0.2, 0]], [cabe, [-0.95, 0.55, 0]], [volta, [-0.95, 0.5, 0]], [volta + 0.12, [-0.4, 0, 0]]]), pisca = 1 - 0.9 * win(tt, 0.5, 0.56, 0.05) - 0.9 * win(tt, 1.22, 1.27, 0.05);
   return S(cam, <><Rua c={c} h={6} m={56} /><FuroG /><Pano c={c} /><Gil c={c} at={at} cam={cam.p} q={1024} seed={5} diz={[285.8, 288.39]} cab={{ tufos: [0.2, 0.2] }} />
-    <MaoGigante pose={po} s={0.2} p={pu} q={qm} semManga /><MangaSolta a={pu} b={[0.12, 4.74, 0.9]} s={0.2} cor="#3f8f57" punho="#f7f5ff" r2={0.36} /><Estalo p={[FURO[0], FURO[1], FURO[2] + 0.14]} t={tt - cabe - 0.02} s={0.42} cam={cam.p} dur={0.3} />
+    <group ref={semSombra}><MaoGigante pose={po} s={0.2} p={pu} q={qm} semManga /><MangaSolta a={pu} b={[0.12, 4.74, 0.9]} s={0.2} cor="#3f8f57" punho="#f7f5ff" r2={0.36} /></group><Estalo p={[FURO[0], FURO[1], FURO[2] + 0.14]} t={tt - cabe - 0.02} s={0.42} cam={cam.p} dur={0.3} />
     <OlhoGigante f={P0(F.fofo, { gx: olhar[0], gy: olhar[1], o0: 1.2 * pisca, b0: 0.5 })} t={c.t} p={[Z2, 5.36, 0.88]} s={6.4} janela={0.42} ciliosL={0.5} /></>, { faixa: 9, boke: 0.7, ao: 0.2, luz: dia([1, 5.4, 0.9], 3.4, { far: 60 }) }); };
-/** o gigante de 8.11b e 8.12: de pé atrás da escola, ombros acima do telhado */
-const wPe = (y = -3.4): World => W(2.8, -7, -0.12, K30, y);
+const semSombra = (g: THREE.Group | null) => { g?.traverse((o) => { o.castShadow = false; }); };
+/** o gigante de 8.11b e 8.12: de pé atrás da escola, ao lado da torre, peito acima do telhado */
+const HX = 6.4, HY = -2.2, wPe = (y = HY): World => W(HX, -7, -0.12, K30, y);
+/** a mão dele que se lê de longe: luva escondida, mão com dedos no mesmo pulso */
+const SEM_LUVA = { ...HEROI, hand: 0.01 }, Q_EU = qMao([-1, -0.1, -0.3], [0.1, 0.4, 0.9]), Q_PINCA = qMao([0.42, 0.86, 0.1], [-0.7, 0.41, 0.45]), Q_PEITO = qMao([-0.97, 0.2, 0.05], [0, 0.12, 1]), PULSO_PEITO: V3 = [HX + 2.5, 9.9, -4.2];
 /** ele aponta para si mesmo com um dedo de poste, mede a pinça ao lado do rosto com um olho só; depois, honrado */
-const p811b = (c: Ctx): Saida => { const { tt } = c, eu = 0.16, tenta = 0.52, honra = 0.98, pousa = 0.86, cam: Cam = { p: [-1.2, 3.4, 24 - 0.3 * tt], l: [1.4, 14.6, -7], fov: 44 };
-  const at: AT = (u) => ({ w: wPe(-3.4 + 0.9 * ease("back", cl((u - honra) / 0.3))), p: seq(u, [
-    [0, [F.espanto, { np: 0.12, gx: -0.3, gy: -0.7, ...both(M.baixo) }]],
-    [eu, [F.susto, { np: 0.06, gx: -0.2, gy: -0.6, shk: 0, sweat: 0, mo: 0.3, m1: [-0.12, -0.08, 0.55], h1: "aponta", sh: 0.3 }], 0.16],
-    [tenta, [F.desconfia, { np: 0.04, ny: 0.24, nr: 0.1, gx: 0.95, gy: -0.1, o0: 0.95, o1: 0.2, b0: 0.7, m1: [0.25, 0.62, 0.55], h1: "pinca", sh: 0.2 }], 0.17],
-    [honra, [F.fofo, { np: 0.1, ny: 0, nr: -0.06, gx: -0.35, gy: -0.6, o0: 1, o1: 1, tears: 0.5, blush: 0.6, m1: [-0.3, 0.12, 0.5], h1: "aberta", cp: -0.14, sh: 0 }], 0.18],
+const p811b = (c: Ctx): Saida => { const { tt } = c, eu = 0.16, tenta = 0.52, honra = 0.98, pousa = 0.86, cam: Cam = { p: [HX - 4.4, 3.4, 24 - 0.3 * tt], l: [HX - 2.2, 14.6 + 0.7 * ease("io", cl((tt - honra + 0.1) / 0.4)), -7], fov: 44 };
+  const e1 = (u: number) => ease("io", cl((u - tenta) / 0.17)), e2 = (u: number) => ease("io", cl((u - honra) / 0.18)), pin = mixMao(MAO.pinca, MAO.aberta, 0.17 + 0.05 * Math.sin(tt * 16) * win(tt, tenta + 0.2, honra - 0.05));
+  const EU = pulsoEm(MAO.aponta, -1, 1, [HX + 0.3, 10.1, -4.3], Q_EU, 2.44), PI2 = pulsoEm(MAO.pinca, -1, 0, [HX + 8.9, 18.9, -1], Q_PINCA, 2.44);
+  const pul = (u: number): V3 => kf3(u, [[0, [HX + 6, 3.5, -4.5]], [eu - 0.02, add3(EU, [1.2, 0.3, 0.6])], [eu + 0.12, EU, "back"], [tenta, EU], [tenta + 0.18, PI2, "back"], [honra, PI2], [honra + 0.2, PULSO_PEITO, "back"]]);
+  const at: AT = (u) => ({ w: { ...wPe(-3.4 + (HY + 3.4) * ease("back", cl((u - honra) / 0.3))), w1: [pul(u), 1] }, p: seq(u, [
+    [0, [F.espanto, { np: 0.12, gx: -0.4, gy: -0.7, ...both(M.baixo) }]],
+    [eu, [F.susto, { np: 0.06, gx: -0.35, gy: -0.6, shk: 0, sweat: 0, mo: 0.3, sh: 0.3 }], 0.16],
+    [tenta, [F.desconfia, { np: 0.02, ny: 0.24, nr: 0.1, gx: 0.95, gy: -0.1, o0: 0.95, o1: 0.2, b0: 0.7, sh: 0.2 }], 0.17],
+    [honra, [F.fofo, { np: 0.06, ny: -0.08, nr: -0.08, gx: -0.45, gy: -0.6, o0: 1, o1: 1, tears: 0.5, blush: 0.6, cp: -0.14, sh: 0 }], 0.18],
   ]) });
-  return S(cam, <><Rua c={c} h={6} m={56} /><Pano c={c} /><Gil c={c} at={() => ({ w: W(-0.05, 0.72, 0.3, undefined, 3.7), p: P0(F.esperanca, { np: -0.5, ny: 0.3, gx: 0.6, gy: 0.9 }) })} cam={cam.p} seed={5} />
-    <G30 c={c} cam={cam.p} seed={1} at={at} cabeca={<Poleiro t={c.t} n={tt < pousa ? 2 : 3} />} />
-    {tt > pousa - 0.4 && tt < pousa ? <Pombo t={c.t} seed={3} s={2.32} p={mix3([20, 28, 4], noTopete(2, at(pousa)), ease("out", cl((tt - pousa + 0.4) / 0.4)))} ry={-0.7} voa={1} /> : null}</>, { ...amplo, ao: 0.2, luz: solG([1.5, 12, -2], { r: 18 }) }); };
+  return S(cam, <><Rua c={c} h={6} m={56} /><Pano c={c} /><Gil c={c} at={() => ({ w: W(-0.05, 0.72, 0.5, undefined, 3.7), p: P0(F.esperanca, { np: -0.5, ny: 0.3, gx: 0.6, gy: 0.9 }) })} cam={cam.p} seed={5} />
+    <V c={c} d={SEM_LUVA} q={2048} cam={cam.p} seed={1} vida={0.3} at={at} cabeca={<Poleiro t={c.t} n={tt < pousa ? 2 : 3} />} />
+    <MaoGigante pose={mixMao(mixMao(MAO.aponta, pin, e1(tt)), MAO.aberta, e2(tt))} lado={-1} s={2.44} p={pul(tt)} q={Q_EU.clone().slerp(Q_PINCA, e1(tt)).slerp(Q_PEITO, e2(tt))} semManga semUnha />
+    {tt > pousa - 0.4 && tt < pousa ? <Pombo t={c.t} seed={3} s={2.32} p={mix3([HX + 17, 28, 4], noTopete(2, at(pousa)), ease("out", cl((tt - pousa + 0.4) / 0.4)))} ry={-0.7} voa={1} /> : null}</>, { ...amplo, ao: 0.2, luz: solG([4.5, 12, -2], { r: 19 }) }); };
 
 // ---------------- 8.12 ----------------
 /** o sim solene: a cabeça desce como guindaste e o vento da descida já chega */
-const p812a = (c: Ctx): Saida => { const { tt } = c, sobe = 0.12, desce = 0.4, cam: Cam = { p: [-1.8, 3.0, 24], l: [1.6, kf(tt, [[0, 14.6], [sobe + 0.2, 15, "io"], [desce + 0.3, 13.8, "io"], [1.1, 14.4]]), -7], fov: 44 }, np = (u: number) => kf(u, [[0, 0.05], [sobe + 0.2, -0.28, "io"], [desce, -0.28], [desce + 0.3, 0.62, "io"], [desce + 0.42, 0.55], [1.12, 0.05, "io"]]);
+const p812a = (c: Ctx): Saida => { const { tt } = c, sobe = 0.12, desce = 0.4, cam: Cam = { p: [HX - 4.6, 3.0, 24], l: [HX - 2.3, kf(tt, [[0, 15.3], [sobe + 0.2, 16.4, "io"], [desce + 0.3, 15.9, "io"], [1.1, 15.7]]), -7], fov: 44 }, np = (u: number) => kf(u, [[0, 0.05], [sobe + 0.2, -0.28, "io"], [desce, -0.28], [desce + 0.3, 0.62, "io"], [desce + 0.42, 0.55], [1.12, 0.05, "io"]]);
   const vt = sm(desce + 0.1, desce + 0.34, tt), bravo = sm(desce + 0.12, desce + 0.24, tt);
-  return S(cam, <><Rua c={c} h={6} m={56} /><Pano c={c} vento={0.75 * vt} onda={0.03 + 0.1 * vt} /><Gil c={c} at={(u) => ({ w: W(-0.05, 0.72, 0.3, undefined, 3.7), p: seq(u, [[0, [F.esperanca, { np: -0.5, ny: 0.3, gx: 0.6, gy: 0.9 }]], [desce + 0.16, [F.susto, { np: -0.3 }], 0.08]]) })} cam={cam.p} seed={5} cab={{ vento: vt }} />
-    <G30 c={c} cam={cam.p} seed={1} at={(u) => ({ w: wPe(), p: { ...seq(u, [[0, [F.determinado, { o0: 0.9, o1: 0.9, la: 0.2, mc: 0.35, gy: -0.5, m1: [-0.3, 0.12, 0.5], h1: "aberta", m0: M.baixo, cp: -0.12 }]], [desce - 0.04, [F.fofo, { o0: 0, o1: 0, fe: 1, tears: 0 }], 0.14]]), np: np(u) } })} cabeca={<Poleiro t={c.t} n={3} cab={[0, -0.7 * bravo, 0]} bravo={bravo} />} />
-    {tt > desce + 0.1 ? espalha(6, (i) => { const q = tt - desce - 0.1 - i * 0.03; return q > 0 ? <Folhinha key={i} p={[2 - i * 0.9 - 9 * q, 7.6 - i * 0.8 + 1.2 * Math.sin(i * 2 + q * 6), 8 + i * 1.5]} t={q + i} s={0.5} c={i % 2 ? "#7ccf5e" : "#ffd23c"} /> : null; }) : null}</>, { ...amplo, ao: 0.2, luz: solG([1.5, 12, -2], { r: 18 }), dom: <Riscos t={c.t} tipo="lado" dir={-1} op={0.7 * win(tt, desce + 0.16, 1.2, 0.08)} n={26} />, tremor: tremor(tt, [[desce + 0.3, 0.06]]) }); };
+  return S(cam, <><Rua c={c} h={6} m={56} /><Pano c={c} vento={0.75 * vt} onda={0.03 + 0.1 * vt} /><Gil c={c} at={(u) => ({ w: W(-0.05, 0.72, 0.5, undefined, 3.7), p: seq(u, [[0, [F.esperanca, { np: -0.5, ny: 0.3, gx: 0.6, gy: 0.9 }]], [desce + 0.16, [F.susto, { np: -0.3 }], 0.08]]) })} cam={cam.p} seed={5} cab={{ vento: vt }} />
+    <MaoGigante pose={MAO.aberta} lado={-1} s={2.44} p={PULSO_PEITO} q={Q_PEITO} semManga semUnha /><V c={c} d={SEM_LUVA} q={2048} vida={0.3} cam={cam.p} seed={1} at={(u) => ({ w: { ...wPe(), w1: [PULSO_PEITO, 1] }, p: { ...seq(u, [[0, [F.determinado, { o0: 0.9, o1: 0.9, la: 0.2, mc: 0.35, gx: -0.3, gy: -0.5, m0: M.baixo, cp: -0.12 }]], [desce - 0.04, [F.fofo, { o0: 0, o1: 0, fe: 1, tears: 0 }], 0.14]]), np: np(u) } })} cabeca={<Poleiro t={c.t} n={3} cab={[0, -0.7 * bravo, 0]} bravo={bravo} />} />
+    {tt > desce + 0.1 ? espalha(6, (i) => { const q = tt - desce - 0.1 - i * 0.03; return q > 0 ? <Folhinha key={i} p={[4.5 - i * 0.9 - 9 * q, 7.6 - i * 0.8 + 1.2 * Math.sin(i * 2 + q * 6), 8 + i * 1.5]} t={q + i} s={0.5} c={i % 2 ? "#7ccf5e" : "#ffd23c"} /> : null; }) : null}</>, { ...amplo, ao: 0.2, luz: solG([4.5, 12, -2], { r: 19 }), dom: <Riscos t={c.t} tipo="lado" dir={-1} op={0.7 * win(tt, desce + 0.16, 1.2, 0.08)} n={26} />, tremor: tremor(tt, [[desce + 0.3, 0.06]]) }); };
 /** o vento da descida: Gil abraçado ao «1» como bandeira; a flor e as folhas vão embora */
 const p812b = (c: Ctx): Saida => { const { tt } = c, cam: Cam = { p: [-2.55, 5.2, 5.5 - 0.35 * tt], l: [-2.62, 5.42, 0], fov: 38 };
-  const at: AT = (u) => ({ w: { ...W(UM - 0.98, 1.2, 0, undefined, 4.78), w0: [[UM + 0.05, 5.62, 1.08], 1], w1: [[UM + 0.05, 5.2, 1.08], 1] }, p: seq(u, [
+  const at: AT = (u) => ({ w: { ...W(UM - 0.98, 1.62, 0, undefined, 4.78), w0: [[UM + 0.05, 5.62, 1.38], 1], w1: [[UM + 0.05, 5.2, 1.4], 1] }, p: seq(u, [
     [0, [F.susto, { fz: PI / 2 + 0.1 * Math.sin(u * 24), f0: [0.12 + 0.2 * Math.sin(u * 31), 0, 0.2 * Math.sin(u * 27)], f1: [0.12 - 0.2 * Math.sin(u * 31), 0, -0.2 * Math.sin(u * 27)], nr: 0.1 * Math.sin(u * 40), h0: "aberta", h1: "aberta", mo: 0.8, sh: 0.4 }]],
     [0.4, [F.dor, {}], 0.1],
   ]) });
-  return S(cam, <><Rua c={c} h={6} m={56} /><Pano c={c} vento={1} onda={0.18} /><Gil c={c} at={at} cam={cam.p} q={1024} seed={5} vida={0} cab={{ vento: 1, tufos: [0.6, 0.7] }} />
-    <Flor p={add3([UM - 1.0, 5.55, 1.5], [-3.2, 1.3, 1.6], tt)} s={0.17} murcha={0.6} giro={tt * 14} />
+  return S(cam, <><Rua c={c} h={6} m={56} /><Pano c={c} vento={1} onda={0.09} /><Gil c={c} at={at} cam={cam.p} q={1024} seed={5} vida={0} cab={{ vento: 1, tufos: [0.6, 0.7] }} />
+    <Flor p={add3([UM - 1.0, 5.55, 1.95], [-3.2, 1.3, 1.6], tt)} s={0.17} murcha={0.6} giro={tt * 14} />
     {espalha(11, (i) => <Folhinha key={i} p={[1.4 - ((tt * 7 + i * 0.77) % 7), 4.2 + ((i * 0.77) % 2.6) + 0.2 * Math.sin(tt * 9 + i), 1.6 + (i % 4) * 0.7]} t={tt * 2 + i} s={0.15} c={["#7ccf5e", "#ffd23c", "#ff8a5c"][i % 3]} />)}
     {tt < 0.28 ? <Impacto k="verde" at={cam.l} cam={cam.p} fov={cam.fov} t={tt} d={9} op={1 - sm(0.16, 0.28, tt)} /> : null}</>, { ...amplo, ao: 0.35, luz: dia([-2.6, 5.4, 1], 4, { far: 90 }), dom: <Riscos t={c.t} tipo="lado" dir={-1} op={0.7} n={30} />, tremor: [0.02 * Math.sin(tt * 60), 0.02 * Math.sin(tt * 47), 0] }); };
+/** o bairro visto do alto, atrás da escola: três ruas de casas e árvores */
+const Bairro = () => <>{[[-34, 13, 0], [-54, 15, 5], [-80, 18, -3]].map(([z, d, x0], j) => espalha(8, (i) => <React.Fragment key={`${j}${i}`}><Casa p={[(i - 3.6) * d + x0, 0, z + 3 * rnd(i + j * 9)]} s={2.3} ry={0.3 * (rnd(i * 3 + j) - 0.5)} c={["#ffd9a0", "#ffb3a1", "#bfe3ff", "#ffe98f", "#c9f0c4", "#ffc7dc"][(i + j * 2) % 6]} tel={(i + j) % 3 ? "#e8694a" : "#c9553c"} /><Arvore p={[(i - 3.1) * d + x0, 0, z + 5]} s={1.9 + 0.5 * rnd(i + j)} n={i + j} c={i % 3 === 1 ? "#58b33f" : undefined} /></React.Fragment>))}</>;
 /** «…e três pombos levantam voo»: saem do topete ofendidos, um com o graveto do ninho; ele abre os olhos: «ops»; cai uma pena */
-const p812c = (c: Ctx): Saida => { const { tt } = c, sai = [0.1, 0.24, 0.38], abre = 0.36, ops = 0.72, pena = 0.42, cam: Cam = { p: [0.4, 21 + 0.4 * tt, 18.5], l: [2.2, 20.4 + 0.6 * tt, -7], fov: 46 };
+const p812c = (c: Ctx): Saida => { const { tt } = c, sai = [0.1, 0.24, 0.38], abre = 0.36, ops = 0.72, pena = 0.42, cam: Cam = { p: [HX - 2.4, 22 + 0.4 * tt, 18.5], l: [HX - 0.6, 21.4 + 0.6 * tt, -7], fov: 46 };
   const at: AT = (u) => ({ w: wPe(), p: seq(u, [
     [0, [F.fofo, { o0: 0, o1: 0, fe: 1, tears: 0, np: 0.34, ...both(M.baixo) }]],
     [0.06, [{ np: -0.04 }], 0.2],
     [abre, [F.susto, { shk: 0, sweat: 0, np: -0.14, gy: 0.95, gx: 0, mo: 0.2, mw: 0.3 }], 0.1, "out"],
     [ops, [F.vergonha, { np: 0.08, gx: 0.2, gy: 0.6, sh: 0.8, nr: 0.12, ...both([0.75, 0.15, 0.4], "aberta") }], 0.18],
   ]) });
-  const PERTO: V3[] = [[0.6, 24.7, 5.5], [-5.6, 23, 7], [8, 22.5, 6.5]], FORA: V3[] = [[2, 32, 12], [-14, 27, 13], [16, 25.5, 12]];
+  const PERTO: V3[] = [[HX - 2.2, 25.9, 5.5], [HX - 8.4, 24.2, 7], [HX + 5.2, 23.7, 6.5]], FORA: V3[] = [[HX - 0.8, 33.2, 12], [HX - 16.8, 28.2, 13], [HX + 13.2, 26.7, 12]];
   const voa = (i: number): React.ReactNode => { const s = tt - sai[i], o = noTopete(i, at(Math.min(tt, sai[i]))), p = s <= 0 ? o : mix3(mix3(o, PERTO[i], ease("io", cl(s / 0.6))), FORA[i], ease("in", cl((s - 0.48) / 0.62)));
     return <Pombo key={i} t={c.t + i * 0.4} seed={i + 1} s={2.32 + 0.5 * cl(s / 0.4)} p={p} ry={mix([0.25, -0.5, 0.6][i], [0.45, -0.8, 0.85][i], sm(0, 0.2, s))} rx={-0.15 * sm(0, 0.2, s)} voa={s > 0 ? 1 : 0.5 * sm(-0.12, 0, s)} incha={0.9} bico={s > 0 ? 0.6 * Math.abs(Math.sin(tt * 13 + i)) : 0} palp={0.05} cab={[0.4 * win(s, 0.12, 0.4, 0.08), -0.3, 0]} galho={i === 1} />; };
   const pu = cl((tt - pena) / 0.95);
-  return S(cam, <><Rua c={c} h={6} m={56} /><G30 c={c} cam={cam.p} seed={1} at={at} />{voa(0)}{voa(1)}{voa(2)}
-    {tt > pena ? <Pena p={[-3.3 + 0.7 * Math.sin(pu * 7), 24.8 - 6.4 * pu, 10]} r={[0.3, 0.4, 1.1 + 0.6 * Math.sin(pu * 7)]} s={1.1} /> : null}</>, { ...amplo, ao: 0.12, luz: solG([2, 19, 0], { r: 15 }), tremor: tremor(tt, sai.map((x) => [x + 0.02, 0.03])) }); };
+  return S(cam, <><Rua c={c} h={6} m={56} /><Bairro /><G30 c={c} cam={cam.p} seed={1} at={at} />{voa(0)}{voa(1)}{voa(2)}
+    {tt > pena ? <Pena p={[HX - 6.1 + 0.7 * Math.sin(pu * 7), 26 - 6.4 * pu, 10]} r={[0.3, 0.4, 1.1 + 0.6 * Math.sin(pu * 7)]} s={1.1} /> : null}</>, { ...amplo, ao: 0.12, nevoa: ["#cfe8ff", 45, 230], luz: solG([HX - 0.8, 20, 0], { r: 15 }), tremor: tremor(tt, sai.map((x) => [x + 0.02, 0.03])) }); };
 
 export const CENA8B: Plano[] = [
   { id: "8.5", t0: 271.68, f: p85 }, { id: "8.6", t0: 274.21, f: p86 }, { id: "8.7a", t0: 275.32, f: p87a }, { id: "8.7b", t0: 276.45, f: p87b }, { id: "8.7c", t0: 277.35, f: p87c },
