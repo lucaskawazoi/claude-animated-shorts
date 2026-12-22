@@ -5,7 +5,7 @@ import { Cam, Ctx, Plano, Saida, Vivo } from "./palco";
 import { F, M, P, Pose, PoseP, World, anda, seq, solve } from "./cena-util";
 import { HEROI } from "./elenco";
 import { PI, V3, add3, cl, ease, kf, kf3, kick, mix, mix3, rnd, sm, win } from "./num";
-import { GEO, Seg, TM, Traco, toonM } from "./malha";
+import { GEO, Seg, TM, Traco, desenho, toonM } from "./malha";
 import { Estalo, Poeira, Riscos, tremor } from "./efeitos";
 import { Casa, Cx, NuvemFofa } from "./mundo";
 import { Despertador, Halo, casa, emis } from "./coisas";
@@ -106,7 +106,8 @@ const p73b = (c: Ctx): Saida => {
       <NuvemFofa p={[-30, 34, -30]} s={3.4} n={2} /></>) };
 };
 // ---------------- 7.4 · «Faltam 28 metros e 50.» ----------------
-const Caderno: React.FC<{ p: V3; ry: number }> = ({ p, ry }) => (<group position={p} rotation={[-0.75, ry, 0, "YXZ"]}><Cx s={[0.17, 0.23, 0.018]} c="#4f7df0" rd={0.008} /><Cx s={[0.155, 0.215, 0.012]} p={[0, 0, 0.012]} c="#fffdf4" rd={0.004} ol={0.5} />{[0.07, 0.035, 0, -0.035].map((y, i) => <Seg key={y} a={[-0.05, y, 0.02]} b={[0.05 - 0.02 * (i % 2), y, 0.02]} r={0.003} c="#4a6fc4" noOl />)}</group>);
+const contaT = () => desenho("conta-7", 0.8, 1, 900, (g) => { const x = g as CanvasRenderingContext2D; x.fillStyle = "#fffdf4"; x.fillRect(-0.4, -0.5, 0.8, 1); x.textAlign = "center"; x.textBaseline = "middle"; const n = (s: string, y: number, k: number, c: string) => { x.save(); x.translate(0, y); x.scale(k / 100, k / 100); x.font = "800 100px Baloo"; x.fillStyle = c; x.fillText(s, 0, 0); x.restore(); }; n("30,00", -0.3, 0.2, "#4a6fc4"); n("−1,50", -0.1, 0.2, "#4a6fc4"); x.fillStyle = "#2b2550"; x.fillRect(-0.3, 0.015, 0.6, 0.022); n("28,50", 0.22, 0.31, "#e8352a"); });
+const Caderno: React.FC<{ p: V3; ry: number }> = ({ p, ry }) => (<group position={p} rotation={[-0.75, ry, 0, "YXZ"]}><Cx s={[0.235, 0.29, 0.018]} c="#4f7df0" rd={0.008} /><Cx s={[0.222, 0.277, 0.012]} p={[0, 0, 0.012]} c="#fffdf4" rd={0.004} ol={0.5} /><mesh position={[0, 0, 0.0195]} material={toonM("#ffffff", "soft", contaT())}><planeGeometry args={[0.215, 0.27]} /></mesh></group>);
 const p74 = (c: Ctx): Saida => {
   const { t, tt } = c, s0 = 0.66, cam: Cam = { p: kf3(tt, [[0, [6.1, 1.5, 12.9]], [s0, [6.1, 1.5, 13.0]], [1.14, [5.6, 6.4, 20], "in"], [1.62, [4.6, 14.6, 27], "lin"], [2.12, [2.4, 23.6, 35.5], "out"], [9, [2.3, 23.7, 35]]]), l: kf3(tt, [[0, [4.5, 1.08, 9.7]], [s0, [4.5, 1.1, 9.7]], [1.14, [1.4, 6.0, 9], "in"], [1.62, [0.5, 13.8, 9], "lin"], [2.12, [0, 21.3, 9.4], "out"]]), fov: kf(tt, [[0, 32], [s0, 32], [1.2, 40, "io"], [2.1, 33, "io"]]), near: 0.05, far: 900 };
   const av: At = (x) => ({ p: seq(x, [[0, [F.tedio, { np: 0.26, ny: 0.1, gy: -0.8, gx: 0.1, m0: [-0.25, -0.3, 0.62], h0: "aberta", m1: [-0.42, -0.2, 0.66], h1: "pinca" }]], [0.36, { m1: [-0.36, -0.24, 0.68], b0: 0.3, b1: 0.6 }, 0.08], [0.5, [F.espanto, { mo: 0.2, np: -0.5, cp: -0.16, gy: 1 }], 0.3]]), w: { pos: [banq[0], 0.31, banq[2]], ry: 0.46 } }), sa = av(tt), ja = solve(AVOD, sa.p, sa.w), cd = mundo(ja, 0);

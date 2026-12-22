@@ -57,3 +57,6 @@ export const Tufo: React.FC<{ p: V3; giro: number; s?: number }> = ({ p, giro, s
 /** tremor de câmera por pancadas [[instante, força], …] */
 export const tremor = (t: number, ps: [number, number][]): [number, number, number] => { let x = 0, y = 0, r = 0; ps.forEach(([a, f], i) => { const u = t - a; if (u < 0 || u > 0.7) return; const e = f * Math.exp(-u * 8.5); x += e * Math.sin(u * 95 + i); y += e * Math.cos(u * 83 + i * 2) * 1.15; r += e * 0.4 * Math.sin(u * 71 + i); }); return [x, y, r]; };
 void ell; void mix; void toonM;
+/** lembrança: borda clara e cor quente, em DOM por cima do quadro */
+export const LEMBRA = { filtro: "sepia(0.34) saturate(1.25) brightness(1.06)", vin: 0.1 };
+export const Borda: React.FC = () => <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 50%, rgba(255,250,236,0) 56%, rgba(255,250,236,0.92) 86%)" }} />;

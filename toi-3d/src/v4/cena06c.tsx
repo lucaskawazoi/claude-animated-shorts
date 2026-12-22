@@ -6,7 +6,7 @@ import { B, F, M, P, Pose, World, anda, corre, naCabeca, seq, solve } from "./ce
 import { HEROI, LIA } from "./elenco";
 import { PI, V3, add3, cl, ease, kf, kf3, kick, mix, mix3, rnd, sm, win } from "./num";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
-import { Estrelas, Impacto, NaLente, Poeira, tremor } from "./efeitos";
+import { Borda, Estrelas, Impacto, LEMBRA, NaLente, Poeira, tremor } from "./efeitos";
 import { G, ell, rrect } from "../paint";
 import { P0, W, both } from "./util-l2";
 import { CabeloLia, Cao, LIAPC } from "./coisas-l2";
@@ -101,8 +101,10 @@ const p618 = (c: Ctx): Saida => { const { t, tt } = c, rola = 0.98, sai = 1.5, c
   return S(cam, (<><QuartoLia t={t} hora="manha" cam={cam.p} casaco={false} porta={0.62} faixa={0.8} ate={0.34} colcha={false} corpo={0} cesto={<Cesto p={[-1.32, 0, -0.95]} />} /><group position={[CLX + 0.05, CLY + 0.03, -0.35]} /><Lia at={atL} t={tt} cam={cam.p} q={1024} ol={1} vida={0} alto={[0.6, 0.2]} /><group position={[lx, 0.19, lz + 0.08]} rotation={[0, 0, 1.4 * giro]}><Colcha p={[0, 0, 0]} s={[0.54, 0.42, 1.16]} /></group><Linha a={nov} b={[lx + 0.32 - 0.2 * giro, 0.06, lz - 0.24]} meio={[[mix(nov[0], lx, 0.4), 0.03, -0.32], [mix(nov[0], lx, 0.75), 0.015, -0.2]]} r={0.004} />
     <Vivo d={HEROI} at={atH} t={tt} t0={0} cam={cam.p} q={1024} seed={1} vida={0.3} /><Poeira p={[0.0, 0.02, -0.05]} t={tt - sai - 0.18} s={0.14} n={8} dur={0.4} /></>), { luz: <LuzLia hora="manha" alvo={[0.2, 0.3, -0.1]} r={2} dir={[-0.5, 1.1, 0.4]} />, foco: 3.2, faixa: 3, boke: 0.6, ao: 0.2 }); };
 
+/** lembrança: a mesma borda clara do flash da cena 11 diz que isto já aconteceu (ele aqui está do tamanho dele) */
+const lembranca = (f: Plano["f"]): Plano["f"] => (c) => { const s = f(c); return { ...s, dom: <><Borda />{s.dom}</>, ...LEMBRA }; };
 export const CENA6C: Plano[] = [
-  { id: "6.12a", t0: 199.11, f: p612a }, { id: "6.12b", t0: 200.36, f: p612b }, { id: "6.12c", t0: 202.06, f: p612c }, { id: "6.13a", t0: 202.5, f: p613a }, { id: "6.13b", t0: 203.71, f: p613b }, { id: "6.13c", t0: 204.97, f: p613c },
+  { id: "6.12a", t0: 199.11, f: lembranca(p612a) }, { id: "6.12b", t0: 200.36, f: lembranca(p612b) }, { id: "6.12c", t0: 202.06, f: lembranca(p612c) }, { id: "6.13a", t0: 202.5, f: lembranca(p613a) }, { id: "6.13b", t0: 203.71, f: lembranca(p613b) }, { id: "6.13c", t0: 204.97, f: lembranca(p613c) },
   { id: "6.14a", t0: 206.98, f: p614(0) }, { id: "6.14b", t0: 207.34, f: p614(1) }, { id: "6.14c", t0: 207.7, f: p614(2) }, { id: "6.15", t0: 208.08, f: p615 }, { id: "6.16a", t0: 209.5, f: p616a }, { id: "6.16b", t0: 210.37, f: p616b }, { id: "6.16c", t0: 211.58, f: p616c }, { id: "6.17", t0: 213.52, f: p617 }, { id: "6.18", t0: 215.17, f: p618 },
 ];
 void B; void HK; void add3; void kf3; void Seg; void Estrelas; void rrect; void cama; void deitaL;

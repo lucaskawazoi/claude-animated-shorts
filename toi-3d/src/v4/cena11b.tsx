@@ -6,7 +6,7 @@ import { F, M, Pose, World, anda, seq, solve } from "./cena-util";
 import { LIA, NORA, TEO } from "./elenco";
 import { PI, V3, add3, cl, ease, kf, kick, mix, mix3, sm, win } from "./num";
 import { GEO, INK, Seg, TM, Traco, toonM } from "./malha";
-import { Poeira, tremor } from "./efeitos";
+import { Borda, LEMBRA, Poeira, tremor } from "./efeitos";
 import { Arbusto, Ceu, Cx, chaoM } from "./mundo";
 import { P0, W, both, mundo } from "./l3-util";
 import { useTela } from "./coisas-l1";
@@ -22,13 +22,11 @@ import { FILHOS, HD, MOTORISTA, Quepe, S, passoF, passoM } from "./cena11";
 
 const BUS: V3 = [-1.35, 0, -3.1];
 /** cor de lembrança: a mesma nas duas, no mesmo lugar da tela */
-const LEMBRA = { filtro: "sepia(0.34) saturate(1.25) brightness(1.06)", vin: 0.1 };
-const Borda: React.FC = () => <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 50%, rgba(255,250,236,0) 56%, rgba(255,250,236,0.92) 86%)" }} />;
 // ---------------------------------------------------------------- 11.9a · ela chama sem olhar para trás
 const p119a = (c: Ctx): Saida => {
   const { t, tt } = c, q1 = 0.49, q2 = 0.79, V = 0.3, X = (u: number) => -1.3 + V * u, x = X(tt), q = win(tt, q1 - 0.03, q1 + 0.17, 0.04) + win(tt, q2 - 0.03, q2 + 0.2, 0.04); const cam: Cam = { p: [x + 0.86, 0.17, 0.43], l: [x - 0.28, 0.165, -0.035], fov: 33, near: 0.03 };
   const he = (u: number) => { const hx = X(u) - 0.3 - 6 * 0.118; return { p: seq(u, [[0, [F.alegre, anda(hx * 190, 1.1), { m0: [0.42, -0.62, -0.42], m1: [0.42, -0.62, -0.42], h0: "aberta", h1: "aberta" }]], [q2 + 0.1, { ny: 0.1 }, 0.1]]), w: W(hx, 0, PI / 2, HD) }; };
-  return S(cam, (<><Esquina t={t} perto u={1}><Onibus p={BUS} farol={0} baixa={1} /></Esquina>{FILHOS.map((f, i) => { const xx = x - 0.3 - i * 0.118; return <Filhote key={i} p={[xx, 0, 0.012 * (i % 2)]} ry={PI / 2 - 0.05} s={f.s} tufo={f.tufo} fase={passoF(xx, f.s)} cab={[-0.12 * q, 0, 0]} olho={q > 0.3 ? 1.15 : 1} />; })}<Pata p={[x, 0, 0]} ry={PI / 2} fase={passoM(x)} hp={add3(HP, [0, 0.05 * q, 0.02])} cab={[-0.18 * q, 0.1, 0]} bico={q} olho={0.75} sobr={0.18} /><Vivo d={HEROI} at={he} t={tt} t0={0} cam={cam.p} q={512} seed={1} ol={1.2} /></>), { luz: <LuzEsquina alvo={[x - 0.1, 0.15, 0]} r={0.75} far={14} />, foco: [x - 0.05, 0.22, 0], faixa: 0.55, boke: 2, ao: 0.03 });
+  return S(cam, (<><Esquina t={t} perto u={1} semVaso><Onibus p={BUS} farol={0} baixa={1} /></Esquina>{FILHOS.map((f, i) => { const xx = x - 0.3 - i * 0.118; return <Filhote key={i} p={[xx, 0, 0.012 * (i % 2)]} ry={PI / 2 - 0.05} s={f.s} tufo={f.tufo} fase={passoF(xx, f.s)} cab={[-0.12 * q, 0, 0]} olho={q > 0.3 ? 1.15 : 1} />; })}<Pata p={[x, 0, 0]} ry={PI / 2} fase={passoM(x)} hp={add3(HP, [0, 0.05 * q, 0.02])} cab={[-0.18 * q, 0.1, 0]} bico={q} olho={0.75} sobr={0.18} /><Vivo d={HEROI} at={he} t={tt} t0={0} cam={cam.p} q={512} seed={1} ol={1.2} /></>), { luz: <LuzEsquina alvo={[x - 0.1, 0.15, 0]} r={0.75} far={14} />, foco: [x - 0.05, 0.22, 0], faixa: 0.55, boke: 2, ao: 0.03 });
 };
 // ---------------------------------------------------------------- 11.9b · tubos de órgão; o menorzinho entra depois de todos
 const p119b = (c: Ctx): Saida => {

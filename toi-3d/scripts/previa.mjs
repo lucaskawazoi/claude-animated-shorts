@@ -11,7 +11,7 @@ const erro = (l) => { if (l.type === "error" && !/WebGL|swiftshader/i.test(l.tex
 if (process.env.QUADROS) {
   fs.mkdirSync(out, { recursive: true }); const qs = process.env.QUADROS.split(",").map(Number), esc = Number(process.env.ESCALA || 1);
   if (comp === "CNV1ep") { // fotos em blocos na mesma aba: o sombreador compila uma vez por navegador, não uma por foto
-    const { renderFrames } = await import("@remotion/renderer"), inputProps = { lista: qs.map((q) => q / 25) }, cl = await selectComposition({ serveUrl, id: "CNV1lista", inputProps, browserExecutable, chromiumOptions });
+    const { renderFrames } = await import("@remotion/renderer"), inputProps = { lista: qs.map((q) => q / 25), ...(process.env.LEVE ? { leve: true } : {}) }, cl = await selectComposition({ serveUrl, id: "CNV1lista", inputProps, browserExecutable, chromiumOptions }); if (process.env.LEVE) { cl.width = 640; cl.height = 360; }
     const N = Math.min(Number(conc), Math.ceil(qs.length / 4)), bloco = Math.max(4, Math.ceil(qs.length / (N * 2))), fila = []; for (let i = 0; i < qs.length; i += bloco) fila.push([i, Math.min(qs.length, i + bloco) - 1]); let feitas = 0;
     await Promise.all(Array.from({ length: N }, async () => { const br = await openBrowser("chrome", { browserExecutable, chromiumOptions });
       for (let f; (f = fila.shift());) { const dir = path.join(T, `q${f[0]}`); fs.mkdirSync(dir, { recursive: true });
