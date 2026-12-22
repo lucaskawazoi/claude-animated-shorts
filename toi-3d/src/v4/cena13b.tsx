@@ -130,7 +130,7 @@ const p1312b = (c: Ctx): Saida => {
 /** 13.12c: um instante da folha da Lia, por trás, com o mesmo giz de cera */
 const p1312c = (c: Ctx): Saida => {
   const { t, tt } = c, li0: At = () => ({ p: P0(F.esperanca, { np: -0.12, gy: 0.4, ny: -0.1 }), w: { pos: [6.46, 0.1, 5.3], ry: -0.1, k: KL } }), li = abraca(li0), cam: Cam = { p: [6.5, 0.98, 7.05 - 0.25 * tt], l: [6.46, 0.93, 5.3], fov: 30 };
-  return { cam, luz: <Luz7 hora="manha" alvo={[6.46, 0.8, 5.4]} r={1.6} />, foco: [6.46, 0.8, 5.5], faixa: 0.5, boke: 2.2, vin: 0.5, sat: 0.86,
+  return { cam, luz: <Luz7 hora="manha" alvo={[6.46, 0.8, 5.4]} r={1.6} />, foco: [6.46, 0.8, 5.5], faixa: 0.5, boke: 2.2, vin: 0.5, sat: -0.12,
     nos: (<><Rua7 t={t} hora="manha" /><Vivo d={LIAD} at={li} t={tt} t0={0} cam={cam.p} q={1152} seed={6} /><FolhaPeito at={li} t={tt} /><Halo p={[6.46, 1.0, 4.9]} s={3.4} c="#fff3d0" op={0.5} cam={cam.p} /></>) };
 };
 const p1312d = (c: Ctx): Saida => {
