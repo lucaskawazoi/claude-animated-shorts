@@ -59,13 +59,14 @@ for k in range(3): p(1.1 + 0.5 * k, abafa(toc(520 if k % 2 else 460, 0.1, 1.6), 
 # ---------------- 22.9 cento e doze
 p = em(756.5)
 p(0.58, toc(330, 0.1, 1.4), -12, nome="calcanhar no chão"); p(0.64, toc(300, 0.1, 1.4), -15, nome="o outro")
-for k in range(4): p(0.12 + 0.44 * k, passo(1.1), -18 + k, pan=0.5, nome="ele chega")
+for k in range(5): p(0.04 + 0.2 * k, 0.8 * passo(0.9) + 0.4 * toc(300, 0.1, 1.2)[: len(passo(0.9))], -19 + 0.6 * k, pan=0.35, nome="desce a escada")
+for k in range(3): p(1.1 + 0.2 * k, passo(1.1), -16 + k, pan=0.4, nome="ele chega")
 p(1.42, esfrega(0.5, 5, (1200, 5200)), -9, nome="risca")
 # ---------------- 22.10 ela mede
 p = em(759.63)
 for k, a in enumerate((0.06, 0.24, 0.4)): p(a, passo(1.15), -13, pan=0.2 - 0.1 * k, nome="passo")
 p(0.47, tum(120, 0.16, 0.04, 0.6), -10, nome="costas na tábua"); p(0.7, borracha(300, 430, 0.22), -16, nome="vontade de esticar"); p(1.0, sopro(0.26), -15, nome="desiste"); p(1.0, esfrega(0.2, 12, (300, 2400)), -11, pan=-0.3, nome="banquinho"); p(1.22, toc(420, 0.09, 1.2), -11, pan=-0.3, nome="sobe"); p(1.4, toc(380, 0.09, 1.2), -13, pan=-0.3, nome="sobe 2")
-p = em(761.56); p(0.2, 0.8 * esfrega(1.12, 4, (260, 2300)) + 0.7 * faixa(ruido(1.12), 110, 420)[: len(T(1.12))] * np.hanning(len(T(1.12))) ** 0.4, -5, nome="o lápis no sulco"); p(1.32, toc(520, 0.1, 1.5), -11, nome="fim da linha")
+p = em(761.56); p(0.2, 0.8 * esfrega(1.12, 4, (260, 2300)) + 0.7 * faixa(ruido(1.12), 110, 420)[: len(T(1.12))] * np.hanning(len(T(1.12))) ** 0.4, -5, nome="o lápis no sulco"); p(1.32, toc(520, 0.1, 1.5), -11, nome="fim da linha"); p(0.27, mola(330, 0.34), -13, pan=-0.2, nome="o topete volta")
 # ---------------- 22.11 nada
 p = em(763.38); p(0.06, esfrega(0.28, 3, (700, 2600)), -21, nome="dedo na linha"); p(1.02, toc(360, 0.1, 1.3), -14, pan=-0.3, nome="desce")
 # ---------------- 22.12 conversa de bolsos
@@ -75,7 +76,7 @@ p = em(767.01); p(0.0, esfrega(0.24, 3, (400, 2600)), -10, pan=0.2, nome="tigela
 # ---------------- 22.14 uma vela nova
 p = em(768.47)
 for k in range(6): p(0.14 + 0.26 * k, borda(faixa(ruido(0.05), 2200, 8000) * np.hanning(int(0.05 * SR)), 0.002, 0.01), -18, pan=0.4, nome="guardanapo")
-p(0.9, tum(105, 0.2, 0.05, 0.3), -11, nome="bolo na caixa"); p(1.32, toc(700, 0.08, 1.0), -10, nome="tampa"); p(1.44, toc(620, 0.07, 1.0), -16, nome="tampa quica")
+p(0.9, tum(105, 0.2, 0.05, 0.3), -11, nome="bolo na caixa"); p(1.04, sopro(0.24), -17, pan=-0.2, nome="a tampa vem"); p(1.33, tum(150, 0.12, 0.03, 0.5), -11, nome="tampa encaixa"); p(1.36, toc(560, 0.07, 1.0), -14, nome="papelão")
 p = em(770.3); p(0.52, xilo(NOTA(12), 0.2), -15, nome="está reta"); p(0.86, sininho(1318, 0.5), -12, nome="a vela é sua"); p(1.0, clique(), -11, pan=0.4, nome="trinco"); p(1.02, borracha(150, 210, 0.3), -17, pan=0.4, nome="porta"); p(1.04, bib("9ce4f86b38"), -13, corta=0.62, some=0.3, pan=0.3, nome="passarinhos entram")
 B(771.0, "9ce4f86b38", -24, corta=1.2, some=0.5)
 # ---------------- trilha: violão macio, do bolso em diante; cala no sulco e no silêncio dela
