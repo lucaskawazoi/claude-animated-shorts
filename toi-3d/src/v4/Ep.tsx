@@ -13,5 +13,5 @@ import { LOTE5 } from "./lote5";
 import { LOTE6 } from "./lote6";
 import { LOTE7 } from "./lote7";
 export const EP_FIM = 1026.6;
-const TODOS = [...CENA1, ...CENA2, ...CENA3, ...CENA4, ...LOTE1, ...LOTE2, ...LOTE3, ...LOTE4, ...LOTE5, ...LOTE6, ...LOTE7].sort((a, b) => a.t0 - b.t0);
+export const TODOS = [...CENA1, ...CENA2, ...CENA3, ...CENA4, ...LOTE1, ...LOTE2, ...LOTE3, ...LOTE4, ...LOTE5, ...LOTE6, ...LOTE7].sort((a, b) => a.t0 - b.t0);
 export const EpFilme: React.FC<{ leve?: boolean }> = ({ leve }) => <Filme planos={TODOS} fim={EP_FIM} leve={leve} />;
