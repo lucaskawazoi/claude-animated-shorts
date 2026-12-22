@@ -1,0 +1,189 @@
+// O boneco da v4: um esqueleto só para todo o elenco, no desenho 3D do V5. Coluna, braços e pernas são tubos que dobram; rosto vivo;
+// cabelo, boné, cordões e brincos com atraso próprio (mola calculada desde o começo do plano, quadro a quadro, sem estado).
+import React from "react";
+import * as THREE from "three";
+import { ell, rrect } from "../paint";
+import { V3, add3, cl, rnd, sm } from "./num";
+import { Def, J, Pose, World, solve, Hand } from "./atuar";
+import { FaceTex } from "./rosto";
+import { roupa } from "./elenco";
+import { GEO, INK, Placa, TM, Traco, Tubo, desenho, dobra, inkM, toonM, useTubo } from "./malha";
+
+const v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
+const shell = (() => { const g = new THREE.SphereGeometry(0.507, 72, 56, 0, Math.PI), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.3 + 0.5, p.getY(i) / 1.3 + 0.5); uv.needsUpdate = true; return g; })();
+const boltG = (() => { const P: [number, number][] = [[-0.055, -0.03], [0.012, 0.15], [-0.045, 0.14], [0.07, 0.36], [0.047, 0.185], [0.108, 0.2], [0.04, -0.03]], s = new THREE.Shape(); P.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 1 }); g.translate(0, 0, -0.035); return g; })();
+/** raio com contorno próprio (formas de quina viva: casca aumentada, não a do sombreador) */
+const boltOl = (() => { const P: [number, number][] = [[-0.055, -0.03], [0.012, 0.15], [-0.045, 0.14], [0.07, 0.36], [0.047, 0.185], [0.108, 0.2], [0.04, -0.03]]; const c = [0.025, 0.15], out: [number, number][] = []; const n = P.length;
+  for (let i = 0; i < n; i++) { const a = P[(i + n - 1) % n], b = P[i], d = P[(i + 1) % n], e1 = [b[0] - a[0], b[1] - a[1]], e2 = [d[0] - b[0], d[1] - b[1]], n1 = [e1[1], -e1[0]], n2 = [e2[1], -e2[0]], l1 = Math.hypot(...(n1 as [number, number])) || 1, l2 = Math.hypot(...(n2 as [number, number])) || 1; let m = [n1[0] / l1 + n2[0] / l2, n1[1] / l1 + n2[1] / l2]; const lm = Math.hypot(m[0], m[1]) || 1; m = [m[0] / lm, m[1] / lm]; const cs = Math.max(0.45, (m[0] * n1[0]) / l1 + (m[1] * n1[1]) / l1); out.push([b[0] - (m[0] / cs) * 0.02, b[1] - (m[1] / cs) * 0.02]); }
+  void c; const s = new THREE.Shape(); out.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: 0.11, bevelEnabled: false }); g.translate(0, 0, -0.055); return g; })();
+const inkBack = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
+/** o raio (topete e emblema) dobra em arco: `b` = quanto a ponta vai para o lado */
+export const Raio: React.FC<{ p: V3; r?: V3; s?: number | V3; c: string; b?: number }> = ({ p, r, s = 1, c, b = 0 }) => {
+  const [g1, g2] = React.useMemo(() => [boltG.clone(), boltOl.clone()], []);
+  for (const [g, src] of [[g1, boltG], [g2, boltOl]] as const) { const a = g.attributes.position as THREE.BufferAttribute, o = src.attributes.position as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { const x = o.getX(i), y = o.getY(i), u = Math.max(0, y / 0.36), th = b * u * u; a.setXYZ(i, x * Math.cos(th) + b * 0.13 * u * u, y * (1 - 0.12 * b * b * u) - x * Math.sin(th), o.getZ(i)); } a.needsUpdate = true; }
+  return <group position={p} rotation={r} scale={s as any}><mesh geometry={g1} material={toonM(c)} castShadow /><mesh geometry={g2} material={inkBack} /></group>;
+};
+
+// ---------------- mão ----------------
+const FG = new THREE.CapsuleGeometry(0.031, 0.075, 6, 12), FL = new THREE.CapsuleGeometry(0.031, 0.125, 6, 12);
+/** local: +y = ponta dos dedos, +z = costas da mão, polegar em −x·s */
+const Mao: React.FC<{ h: Hand; s: number; c: string; k?: number; lod: number }> = ({ h, s, c, k = 1, lod }) => {
+  if (lod > 1) return <TM geo={GEO.sphL} c={c} mk="skin" p={[0, 0.075, 0]} s={[0.17 * k, 0.21 * k, 0.15 * k]} />;
+  const fist = h === "punho" || h === "aponta" || h === "joia" || h === "pinca", f = (i: number) => {
+    const x = (i - 1) * 0.055, ext = h === "aponta" && i === (s > 0 ? 0 : 2);
+    if (ext) return <TM key={i} geo={FL} c={c} mk="skin" p={[x * 0.7, 0.215, 0]} />;
+    if (fist) return <TM key={i} geo={GEO.sphL} c={c} mk="skin" p={[x, 0.135, -0.032]} s={[0.068, 0.085, 0.09]} ol={0.8} />;
+    const sp = h === "aberta" ? 0.3 : 0.1, bend = h === "aberta" ? 0 : -0.42;
+    return <TM key={i} geo={FG} c={c} mk="skin" p={[x * 1.12 + (i - 1) * sp * 0.05, 0.175, bend * 0.06]} r={[bend, 0, -(i - 1) * sp]} ol={0.85} />; };
+  const th: { p: V3; r: V3 } = h === "joia" ? { p: [-s * 0.085, 0.07, 0.06], r: [Math.PI / 2, 0, 0] } : fist ? { p: [-s * 0.045, 0.085, -0.075], r: [0, 0, s * 1.25] } : h === "aberta" ? { p: [-s * 0.125, 0.08, 0], r: [0, 0, s * 0.95] } : { p: [-s * 0.095, 0.095, -0.02], r: [-0.2, 0, s * 0.5] };
+  return (<group scale={k}>
+    <TM geo={GEO.sph} c={c} mk="skin" p={[0, 0.07, 0]} s={fist ? [0.18, 0.19, 0.165] : [0.175, 0.19, 0.13]} />
+    {[0, 1, 2].map(f)}
+    <TM geo={h === "joia" ? FL : FG} c={c} mk="skin" p={h === "joia" ? [-s * 0.07, 0.09, 0.115] : th.p} r={th.r} ol={0.85} />
+  </group>);
+};
+// ---------------- tênis ----------------
+const Tenis: React.FC<{ d: Def; lod: number }> = ({ d, lod }) => { const k = d.lR / 0.095; return (<group scale={k}>
+  <TM geo={GEO.sph} c={d.shoe} p={[0, -0.015, 0.075]} s={[0.21, 0.17, 0.36]} />
+  <TM geo={GEO.sph} c={d.shoeD} p={[0, -0.075, 0.08]} s={[0.235, 0.075, 0.4]} ol={0.8} />
+  {lod < 1 ? <>{[0.0, 0.055, 0.11].map((z, i) => <mesh key={i} geometry={GEO.sphL} material={toonM(d.shoeD)} position={[0, 0.058 - i * 0.012, 0.04 + z]} rotation={[0.35, 0, 0]} scale={[0.13 - i * 0.012, 0.022, 0.026]} />)}
+    <TM geo={GEO.tor} c={d.shoe} p={[0, 0.045, 0.0]} r={[Math.PI / 2, 0, 0]} s={[0.18, 0.18, 0.28]} ol={0.7} /></> : null}
+</group>); };
+
+// ---------------- cabelos e bonés (espaço da cabeça, raio 0,5) ----------------
+const domo = (th: number, r = 0.518) => { const k = `${th}|${r}`; let g = DC.get(k); if (!g) { g = new THREE.SphereGeometry(r, 44, 22, 0, Math.PI * 2, 0, th); DC.set(k, g); } return g; };
+const DC = new Map<string, THREE.BufferGeometry>();
+const Bola: React.FC<{ c: string; p: V3; s: number | V3; r?: V3; ol?: number }> = ({ c, p, s, r, ol = 0.9 }) => <TM geo={GEO.sphL} c={c} p={p} s={typeof s === "number" ? [s, s, s] : s} r={r} ol={ol} />;
+const capTex = (c: string, d: string) => desenho(`cap-${c}`, 4, 1, 256, (g) => { g.fillStyle = c; g.fillRect(-2, -0.5, 4, 1); g.strokeStyle = d; g.lineWidth = 0.022; for (let i = 0; i < 6; i++) { const x = -2 + (i * 4) / 6 + 0.33; g.beginPath(); g.moveTo(x, -0.5); g.lineTo(x, 0.5); g.stroke(); } g.setLineDash([0.05, 0.04]); g.lineWidth = 0.012; g.beginPath(); g.moveTo(-2, 0.38); g.lineTo(2, 0.38); g.stroke(); g.setLineDash([]); });
+/** o boné do Teo, com aba para a frente e o furinho no alto (é por ali que entra o sol na cabine) */
+export const Bone: React.FC<{ d: Def; inc?: number; k?: number }> = ({ d, inc = 0, k = 1 }) => { const c = d.capC ?? "#e63b2e", dd = d.capD ?? "#a8231b"; const tex = capTex(c, dd); return (<group rotation={[-0.14 + inc, 0, 0]} scale={k}>
+  <TM geo={domo(1.32, 0.552)} c="#ffffff" map={tex} mat={toonM("#ffffff", "body", tex)} s={[1, 1.03, 1]} />
+  <TM geo={GEO.sph} c={dd} p={[0, 0.125, 0.5]} r={[0.2, 0, 0]} s={[0.92, 0.075, 0.66]} />
+  <TM geo={GEO.sph} c={c} p={[0, 0.15, 0.485]} r={[0.2, 0, 0]} s={[0.86, 0.06, 0.62]} noOl />
+  <TM geo={GEO.sphL} c={dd} p={[0, 0.572, 0]} s={[0.12, 0.06, 0.12]} ol={0.8} />
+</group>); };
+const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: boolean; lod: number }> = ({ d, sx, sz, tu, semBone, lod }) => {
+  const c = d.hairC, N = (n: number, f: (i: number) => React.ReactNode) => Array.from({ length: n }, (_, i) => f(i));
+  switch (d.hair) {
+    case "raio": return (<><TM geo={domo(1.16)} c={c} r={[-0.2, 0, 0]} />
+      {[-0.25, -0.085, 0.085, 0.25].map((x, i) => <Bola key={i} c={c} p={[x, 0.275 - Math.abs(x) * 0.13, Math.sqrt(0.2 - x * x) + 0.012]} r={[-0.5, x * 1.2, (i % 2 ? -1 : 1) * 0.3]} s={[0.215, 0.165, 0.115]} />)}
+      <Raio p={[0.02, 0.485, -0.01]} r={[sz * 0.6, 0, -0.14 - sx * 0.7]} c={c} b={0.25 + sx * 1.5 + tu} /></>);
+    case "bone": return (<>
+      {!semBone ? <Bone d={d} /> : <><TM geo={domo(1.3, 0.528)} c={c} r={[-0.25, 0, 0]} />{N(13, (i) => { const a = i * 2.4, r = 0.2 + 0.3 * rnd(i + 3), y = Math.sqrt(Math.max(0, 0.29 - r * r)); return <Bola key={i} c={c} p={[Math.cos(a) * r + sx * 0.05, y + 0.03, Math.sin(a) * r - 0.05]} r={[sz * 0.5 + 0.5 * (rnd(i) - 0.5), a, 0.4 - sx]} s={[0.15, 0.28, 0.13]} />; })}
+        {[-0.24, -0.08, 0.1, 0.26].map((x, i) => <Bola key={`f${i}`} c={c} p={[x, 0.27, Math.sqrt(0.22 - x * x)]} r={[-0.6, 0, (i % 2 ? -0.5 : 0.4) - sx]} s={[0.17, 0.2, 0.1]} />)}</>}
+      <TM geo={domo(1.62, 0.522)} c={c} r={[-0.66, 0, 0]} />
+      {[-1, 1].map((s) => <TM key={s} geo={GEO.sph} c={c} p={[s * 0.47, 0.03, 0.13]} s={[0.09, 0.3, 0.15]} r={[0.1, 0, s * 0.1]} />)}
+      {[-0.27, -0.09, 0.09, 0.27].map((x, i) => <TM key={`n${i}`} geo={GEO.mecha} c={c} p={[x + sx * 0.05, -0.19, -0.44 + x * x * 0.6]} r={[Math.PI - 0.45 + sz * 0.6, 0, x * 0.8 + sx * 0.6]} s={[0.2, 0.26, 0.13]} />)}</>);
+    case "chiquinhas": return (<><TM geo={domo(1.42)} c={c} r={[-0.42, 0, 0]} />
+      {[-0.3, -0.15, 0, 0.15, 0.3].map((x, i) => <Bola key={i} c={c} p={[x, 0.285 - x * x * 0.55, Math.sqrt(0.215 - x * x)]} r={[-0.45, 0, x * 1.1]} s={[0.18, 0.2, 0.1]} />)}
+      {[-1, 1].map((s) => <group key={s} position={[s * 0.47, 0.2, -0.06]} rotation={[sz * 0.9, 0, s * 0.35 - sx * 1.1]}><TM geo={GEO.tor} c={d.band ?? "#ffd23f"} p={[s * 0.07, -0.005, 0]} r={[0, 0, s * 0.55 + Math.PI / 2]} s={[0.17, 0.17, 0.62]} />
+        <TM geo={GEO.sph} c={c} p={[s * 0.19, -0.13, 0]} s={[0.24, 0.42, 0.24]} r={[0, 0, s * 0.32]} /><TM geo={GEO.mecha} c={c} p={[s * 0.25, -0.35, 0]} s={[0.15, 0.22, 0.15]} r={[Math.PI, 0, -s * 0.25]} /></group>)}</>);
+    case "coque": return (<><TM geo={domo(1.45)} c={c} r={[-0.36, 0, 0]} /><group rotation={[sz * 0.4, 0, -sx * 0.5]}><TM geo={GEO.sph} c={c} p={[0, 0.6, -0.08]} s={[0.36, 0.32, 0.36]} /><Bola c={d.hairD} p={[0, 0.49, -0.06]} s={[0.3, 0.08, 0.3]} /><TM geo={GEO.capo} c="#ff5f8f" p={[0.02, 0.62, -0.08]} r={[0, 0.4, 1.1]} s={[0.03, 0.24, 0.03]} /></group>
+      {[-1, 1].map((s) => <React.Fragment key={s}><Bola c={c} p={[s * 0.27, 0.27, 0.36]} s={[0.36, 0.18, 0.12]} r={[-0.5, 0, -s * 0.55]} /><Bola c="#ffd23f" p={[s * 0.5, -0.14 + 0.01 * Math.abs(sx), 0.04 + sz * 0.05]} s={0.075} /></React.Fragment>)}</>);
+    case "maluco": return (<>{N(13, (i) => { const a = -0.35 + (i / 12) * (Math.PI + 0.7), rr = 0.47, x = Math.cos(a) * rr, z = -Math.sin(a) * rr * 0.92 + 0.02, y = 0.1 + 0.16 * Math.sin((i / 12) * Math.PI) + 0.06 * (i % 2), dir = new THREE.Vector3(x * 1.4, 0.32 + 0.2 * (i % 3), z * 1.3).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); const L = 0.34 + 0.12 * rnd(i + 1);
+        return <TM key={i} geo={GEO.mecha} c={c} p={[x + dir.x * L * 0.35 + sx * 0.06, y + dir.y * L * 0.35, z + dir.z * L * 0.35]} q={q} s={[0.23, L, 0.2]} />; })}
+      {[-0.1, 0.03, 0.13].map((x, i) => <TM key={`t${i}`} geo={GEO.mecha} c={c} p={[x, 0.55, -0.05]} r={[-0.3 + sz, 0, -x * 3 - sx * 1.5]} s={[0.07, 0.24, 0.07]} ol={0.8} />)}</>);
+    case "afro": return (<><TM geo={GEO.sph} c={c} p={[0, 0.16, -0.12]} s={[1.24, 1.14, 1.06]} />{N(lod > 1 ? 9 : 15, (i) => { const n = lod > 1 ? 9 : 15, a = -0.35 + (i / (n - 1)) * (Math.PI + 0.7); return <Bola key={i} c={c} p={[Math.cos(a) * 0.52, 0.17 + Math.sin(a) * 0.42, 0.16]} s={0.27 + 0.05 * (i % 2)} />; })}</>);
+    case "cachos": return (<><TM geo={domo(1.5, 0.53)} c={c} r={[-0.35, 0, 0]} />{N(lod > 1 ? 9 : 16, (i) => { const a = i * 2.4, r = 0.12 + 0.4 * Math.sqrt(i / 16), y = Math.sqrt(Math.max(0.01, 0.31 - r * r)); return <Bola key={i} c={c} p={[Math.cos(a) * r, y + 0.03, Math.sin(a) * r * 0.9 - 0.02]} s={0.23} />; })}{[-0.24, -0.08, 0.09, 0.25].map((x, i) => <Bola key={`f${i}`} c={c} p={[x, 0.3 - x * x * 0.4, Math.sqrt(0.2 - x * x) + 0.02]} s={0.2} />)}</>);
+    case "liso": return (<><TM geo={domo(1.5)} c={c} r={[-0.45, 0, 0]} /><TM geo={GEO.sph} c={c} p={[0, -0.1, -0.26]} r={[sz * 0.3, 0, -sx * 0.4]} s={[1.0, 1.15, 0.56]} />{[-1, 1].map((s) => <TM key={s} geo={GEO.sph} c={c} p={[s * 0.44, -0.12, 0.08]} r={[sz * 0.5, 0, s * 0.06 - sx * 0.6]} s={[0.17, 0.92, 0.26]} />)}
+      {[-0.27, -0.09, 0.09, 0.27].map((x, i) => <Bola key={i} c={c} p={[x, 0.255, Math.sqrt(0.225 - x * x)]} r={[-0.35, 0, 0]} s={[0.2, 0.22, 0.09]} />)}</>);
+    case "bob": return (<><TM geo={domo(1.5, 0.535)} c={c} r={[-0.42, 0, 0]} /><TM geo={GEO.sph} c={c} p={[0, 0.0, -0.17]} s={[1.13, 0.86, 0.78]} />{[-1, 1].map((s) => <TM key={s} geo={GEO.sph} c={c} p={[s * 0.45, 0.0, 0.1]} r={[0, 0, s * 0.1 - sx * 0.5]} s={[0.2, 0.58, 0.32]} />)}
+      {[-0.26, -0.09, 0.09, 0.26].map((x, i) => <Bola key={i} c={c} p={[x, 0.275, Math.sqrt(0.23 - x * x)]} r={[-0.4, 0, 0]} s={[0.2, 0.18, 0.09]} />)}</>);
+    case "rabo": return (<><TM geo={domo(1.45)} c={c} r={[-0.42, 0, 0]} />{[-0.2, 0.0, 0.2].map((x, i) => <Bola key={i} c={c} p={[x, 0.29, Math.sqrt(0.2 - x * x) + 0.01]} r={[-0.5, 0, x * 1.6]} s={[0.26, 0.16, 0.1]} />)}<group position={[0, 0.33, -0.42]} rotation={[-0.5 + sz * 1.1, 0, -sx * 1.4]}><Bola c={d.band ?? "#19b5a5"} p={[0, 0, 0]} s={0.16} /><TM geo={GEO.sph} c={c} p={[0, -0.18, -0.16]} r={[0.6, 0, 0]} s={[0.27, 0.56, 0.27]} /></group></>);
+    case "topo": return (<><TM geo={domo(1.25)} c={c} r={[-0.35, 0, 0]} />{[-0.2, -0.07, 0.07, 0.2].map((x, i) => <TM key={i} geo={GEO.sph} c={c} p={[x, 0.45, 0.2]} r={[0.7 + sz * 0.4, 0, -x * 1.4 - sx]} s={[0.17, 0.32, 0.2]} />)}</>);
+    case "gorro": return (<><TM geo={domo(1.4, 0.55)} c={c} r={[-0.16, 0, 0]} /><TM geo={GEO.tor} c={d.band ?? "#ffc42e"} p={[0, 0.17, 0.01]} r={[Math.PI / 2 - 0.16, 0, 0]} s={[0.98, 0.98, 1.5]} /><Bola c={d.band ?? "#ffc42e"} p={[sx * 0.1, 0.6, -0.06 + sz * 0.1]} s={0.2} /></>);
+  }
+  return null;
+};
+const Oculos: React.FC<{ d: Def; k?: string }> = ({ d, k }) => { const kind = k ?? d.glasses; if (!kind) return null; const y = -d.face.ey, x = 0.5 * Math.sin(d.face.th), z = 0.5 * Math.cos(d.face.th) + 0.035, esc = kind === "escuro"; const R = esc ? 0.25 : 0.255; return (<group>
+  {[-1, 1].map((s) => <group key={s} position={[s * (x + 0.005), y, z]} rotation={[0, s * 0.2, kind === "gatinho" ? s * 0.12 : 0]}><TM geo={GEO.torF} c={esc ? "#1a1530" : kind === "gatinho" ? "#e0447f" : "#4a3a6a"} s={[R, esc ? R * 0.8 : R, 0.42]} noOl={!esc} ol={0.6} />
+    <mesh geometry={GEO.sphL} material={esc ? toonM("#221c3a") : toonM("#cfe4ff", "skin", undefined, { op: 0.22 })} scale={[R * 0.98, (esc ? R * 0.78 : R * 0.98), 0.03]} renderOrder={6} />
+    <mesh position={[-R * 0.2, R * 0.12, 0.022]} rotation={[0, 0, 0.5]} material={toonM("#ffffff", "skin", undefined, { op: esc ? 0.55 : 0.5 })} renderOrder={7}><planeGeometry args={[0.03, 0.13]} /></mesh>
+    {kind === "gatinho" ? <TM geo={GEO.cone} c="#e0447f" p={[s * 0.13, 0.1, 0]} r={[0, 0, -s * 0.95]} s={[0.05, 0.11, 0.03]} noOl /> : null}</group>)}
+  <mesh geometry={GEO.cyl} material={toonM(esc ? "#1a1530" : kind === "gatinho" ? "#e0447f" : "#4a3a6a")} position={[0, y + 0.015, z + 0.012]} rotation={[0, 0, Math.PI / 2]} scale={[0.02, Math.max(0.03, 2 * x - R + 0.02), 0.02]} />
+</group>); };
+
+// ---------------- marcas de anime presas na cabeça ----------------
+const gota = desenho("gota", 0.3, 0.4, 500, (g) => { const p = () => { g.beginPath(); g.moveTo(0, -0.15); g.quadraticCurveTo(0.1, 0.0, 0.085, 0.06); g.arc(0, 0.06, 0.085, 0, Math.PI); g.quadraticCurveTo(-0.1, 0, 0, -0.15); g.closePath(); }; const gr = g.createLinearGradient(0, -0.15, 0, 0.15); gr.addColorStop(0, "#d4f0ff"); gr.addColorStop(1, "#4eacf0"); p(); g.fillStyle = gr; g.fill(); g.lineWidth = 0.02; g.strokeStyle = INK; g.stroke(); g.fillStyle = "#fff"; g.beginPath(); ell(g, -0.028, 0.055, 0.018, 0.032, -0.3); g.fill(); });
+const aura = (seed: number) => desenho(`aura-${seed}`, 2.6, 2.6, 300, (g) => { for (let i = 0; i < 11; i++) { const a = Math.PI * (1.02 + i * 0.096), h = 0.44 + 0.14 * rnd(i + seed * 7), x = Math.cos(a) * 0.5, y = Math.sin(a) * 0.46 - 0.05; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2 + 0.12 * (rnd(i * 3 + seed) - 0.5)); for (const [k, c] of [[1, "#ff6a1a"], [0.56, "#ffd23a"]] as [number, string][]) { const w = 0.14 * k, hh = h * k; g.fillStyle = c; g.beginPath(); g.moveTo(0, -hh); g.bezierCurveTo(w * 0.3, -hh * 0.55, w, -hh * 0.3, w * 0.6, 0); g.bezierCurveTo(w * 0.4, hh * 0.2, -w * 0.4, hh * 0.2, -w * 0.6, 0); g.bezierCurveTo(-w, -hh * 0.4, -w * 0.3, -hh * 0.6, 0, -hh); g.fill(); } g.restore(); } });
+const choque = (seed: number) => desenho(`choque-${seed}`, 2.6, 2.6, 260, (g) => { g.fillStyle = INK; for (let i = 0; i < 15; i++) { const a = -Math.PI / 2 + (i - 7) * 0.27 + seed * 0.1, r0 = 0.66 + 0.05 * rnd(i + seed), L = 0.18 + 0.14 * rnd(i * 5 + seed), w = 0.026, ca = Math.cos(a), sa = Math.sin(a); g.beginPath(); g.moveTo(ca * r0, sa * r0); g.lineTo(ca * (r0 + L) - sa * w, sa * (r0 + L) + ca * w); g.lineTo(ca * (r0 + L) + sa * w, sa * (r0 + L) - ca * w); g.closePath(); g.fill(); } });
+export const bolhaT = desenho("bolha", 1, 1, 256, (g) => { g.fillStyle = "rgba(196,232,255,0.72)"; g.beginPath(); ell(g, 0, 0, 0.44, 0.44); g.fill(); g.lineWidth = 0.035; g.strokeStyle = INK; g.stroke(); g.fillStyle = "#fff"; g.beginPath(); ell(g, -0.17, -0.17, 0.1, 0.065, -0.7); g.fill(); });
+
+export type AtorP = { d: Def; p: Pose; w: World; t: number; cam: V3; q?: number; lod?: number; /** cor da luz sobre o rosto (noite, sombra) */ tint?: string;
+  /** mola do cabelo [lado, frente] em rad */ sec?: [number, number]; semBone?: boolean; oculos?: string; aura?: number; choque?: number; bolha?: number; /** o que vai na cabeça, em cada mão */ cabeca?: React.ReactNode; mao0?: React.ReactNode; mao1?: React.ReactNode; soCabeca?: boolean; ol?: number };
+const FT = new Map<string, FaceTex>();
+let uid = 0;
+export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, soCabeca, ol = 1 }) => {
+  const key = React.useMemo(() => `${d.id}#${uid++}`, [d.id]);
+  const face = React.useMemo(() => { const f = new FaceTex(q); FT.set(key, f); return f; }, [key, q]);
+  React.useEffect(() => () => { face.tex.dispose(); face.mat.dispose(); FT.delete(key); }, [face, key]);
+  const j = solve(d, p, w), k = w.k ?? d.k; face.draw(d.face, p, t, tint);
+  const tor = useTubo(13, lod > 1 ? 14 : 26); tor.c0 = 0.12; const ar = [useTubo(11, 12), useTubo(11, 12)], le = [useTubo(9, 12), useTubo(9, 12)];
+  const Z = new THREE.Vector3(0, 0, 1), up = new THREE.Vector3(0, 1, 0), bk = new THREE.Vector3(0, 0, -1).applyQuaternion(j.qp);
+  // tronco: curva do quadril ao pescoço, com o perfil do moletom
+  const upP = up.clone().applyQuaternion(j.qp), upC = up.clone().applyQuaternion(j.qc), a = j.pel.clone().addScaledVector(upP, -0.06 * d.torso), b = j.neck.clone(), L = a.distanceTo(b), pts: THREE.Vector3[] = [];
+  for (let i = 0; i < 13; i++) { const u = i / 12, h00 = 2 * u ** 3 - 3 * u * u + 1, h10 = u ** 3 - 2 * u * u + u, h01 = -2 * u ** 3 + 3 * u * u, h11 = u ** 3 - u * u; pts.push(new THREE.Vector3().addScaledVector(a, h00).addScaledVector(upP, h10 * L).addScaledVector(b, h01).addScaledVector(upC, h11 * L)); }
+  const prof = d.prof ?? [0.375, 0.43, 0.432, 0.425, 0.415, 0.402, 0.388, 0.37, 0.345, 0.315, 0.27, 0.2, 0.115], g0 = d.girth * (1 - p.br * 0.35);
+  if (!soCabeca) tor.set(pts, (u) => { const x = u * 12, i = Math.min(11, Math.floor(x)), r = (prof[i] + (prof[i + 1] - prof[i]) * (x - i)) * g0; return [r, r * d.depth]; }, bk);
+  const tex = roupa(d, lod > 1 ? 256 : 640), limbs = [0, 1].map((i) => { const s = i ? 1 : -1;
+    const A = dobra(j.sho[i], j.elb[i], j.wri[i], 11, 0.45); if (!soCabeca) ar[i].set(A, (u) => { const r = d.aR * (1.12 - 0.2 * u); return [r, r]; }, Z.clone().applyQuaternion(j.qc));
+    const Lp = dobra(j.hipJ[i], j.kne[i], j.ank[i].clone().add(new THREE.Vector3(0, 0.02, 0)), 9, 0.45); if (!soCabeca) le[i].set(Lp, (u) => { const r = d.lR * (1.1 - 0.16 * u); return [r, r]; }, Z);
+    const T = j.wri[i].clone().sub(j.elb[i]).normalize(), out = new THREE.Vector3(s, 0, 0.15).applyQuaternion(j.qc); let Zh = out.sub(T.clone().multiplyScalar(out.dot(T))); if (Zh.lengthSq() < 0.02) Zh = Z.clone().applyQuaternion(j.qc).sub(T.clone().multiplyScalar(T.z)); Zh.normalize(); const Xh = new THREE.Vector3().crossVectors(T, Zh).normalize();
+    const qm = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xh, T, Zh)).multiply(new THREE.Quaternion().setFromAxisAngle(up, (i ? p.w1 : -p.w0)));
+    const pt = i ? p.p1 : p.p0, to = i ? p.t1 : p.t0, qf = new THREE.Quaternion().setFromEuler(new THREE.Euler(pt, s * to + p.py * 0.5, 0, "YXZ"));
+    return { s, T, qm, qf }; });
+  const hj = p.hs; // achata/estica a cabeça a partir do pescoço
+  const cordQ = (s: number) => new THREE.Quaternion().copy(j.qc).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.32 + sec[1] * 0.8, 0, -sec[0] * 0.9 + s * 0.03)));
+  const chestAt = (x: number, y: number, z: number) => v3(new THREE.Vector3(x, y, z).applyQuaternion(j.qc).add(j.neck));
+  const headW = v3(j.head.clone().applyMatrix4(j.root)), f2 = Math.floor(t * 12.5) % 2;
+  return (
+    <Traco.Provider value={0.0195 * k * ol}>
+      <group matrixAutoUpdate={false} matrix={j.root}>
+        {soCabeca ? null : <>
+          {[0, 1].map((i) => <React.Fragment key={`l${i}`}><TM geo={le[i].g} c={d.legs} /><group position={v3(j.ank[i])} quaternion={limbs[i].qf}><Tenis d={d} lod={lod} /></group></React.Fragment>)}
+          <TM geo={tor.g} c="#ffffff" mat={toonM("#ffffff", "body", tex)} />
+          {d.hood ? <group position={chestAt(0, -0.045, -0.045)} quaternion={j.qc}><TM geo={GEO.tor} c={d.top} r={[Math.PI / 2 - 0.3, 0, 0]} s={[0.47 * d.girth / 0.84, 0.44 * d.girth / 0.84, 1.35]} />{lod < 2 ? <TM geo={GEO.sph} c={d.topD} p={[0, -0.06, -0.24]} s={[0.4, 0.26, 0.2]} ol={0.9} /> : null}</group> : d.kind === "jacket" ? null : <group position={chestAt(0, -0.02, 0)} quaternion={j.qc}><TM geo={GEO.tor} c={d.topD} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.29 * d.girth / 0.84, 0.27, 0.62]} /></group>}
+          {p.nk > 0.06 || d.neck > 0.02 ? <TM geo={GEO.cyl} c={d.skin} mk="skin" p={v3(j.neck.clone().lerp(j.head, 0.3))} q={new THREE.Quaternion().setFromUnitVectors(up, j.head.clone().sub(j.neck).normalize())} s={[0.2, j.neck.distanceTo(j.head) * 0.9, 0.2]} /> : null}
+          {d.cord && lod < 2 ? [-1, 1].map((s) => <group key={`c${s}`} position={chestAt(s * 0.075, -0.1, 0.235 * d.girth / 0.84)} quaternion={cordQ(s)}><mesh geometry={GEO.capo} material={toonM(d.cord!)} position={[0, -0.09, 0]} scale={[0.026, 0.09, 0.026]} /><mesh geometry={GEO.sphL} material={toonM(d.cord!)} position={[0, -0.185, 0]} scale={[0.036, 0.05, 0.036]} /></group>) : null}
+          {d.id.startsWith("heroi") && lod < 2 ? <group position={v3(pts[8].clone().add(new THREE.Vector3(0.185, 0.03, 0.262).applyQuaternion(j.qc)))} quaternion={j.qc}><Raio p={[0, -0.05, 0]} r={[-0.18, 0.42, -0.1]} s={0.42} c={d.cord!} b={0} /></group> : null}
+          {limbs.map(({ s, qm, T }, i) => <React.Fragment key={`a${i}`}><TM geo={ar[i].g} c={d.kind === "shirt" ? d.skin : d.top} mk={d.kind === "shirt" ? "skin" : "body"} />
+            <group position={v3(j.wri[i])} quaternion={qm}><TM geo={GEO.cyl} c={d.kind === "jacket" ? "#f7f5ff" : d.topD} p={[0, -0.02, 0]} s={[d.aR * 2.12, 0.075, d.aR * 2.12]} /><Mao h={i ? p.h1 : p.h0} s={s} c={d.skin} k={d.hand ?? 1} lod={lod} />{i ? mao1 : mao0}</group></React.Fragment>)}
+        </>}
+        <group position={v3(j.head)} quaternion={j.qh}><group scale={d.headK}>
+          <group position={[0, -0.47, 0]} scale={[1 - 0.45 * hj, 1 + hj, 1 - 0.3 * hj]}><group position={[0, 0.47, 0]}>
+            <TM geo={GEO.sph} c={d.skin} mk="skin" />
+            <mesh geometry={shell} material={face.mat} renderOrder={5} />
+            <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} lod={lod} />
+            <Oculos d={d} k={oculos} />
+            {cabeca}
+          </group></group>
+        </group></group>
+      </group>
+      <Marcas p={p} d={d} at={headW} k={k * d.headK} cam={cam} t={t} au={au} ch={ch} bolha={bolha} f2={f2} />
+    </Traco.Provider>
+  );
+};
+const Marcas: React.FC<{ p: Pose; d: Def; at: V3; k: number; cam: V3; t: number; au: number; ch: number; bolha: number; f2: number }> = ({ p, at, k, cam, t, au, ch, bolha, f2 }) => {
+  const C = new THREE.Vector3(...cam), A = new THREE.Vector3(...at), dir = C.clone().sub(A).normalize(), R = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize(), U = new THREE.Vector3().crossVectors(dir, R);
+  const pt = (x: number, y: number, z: number): V3 => v3(A.clone().addScaledVector(R, x * k).addScaledVector(U, y * k).addScaledVector(dir, z * k));
+  return (<>
+    {au > 0.02 ? <Placa t={aura(f2)} p={pt(0, 0.05, -0.62)} s={2.6 * k * (0.9 + 0.1 * au)} cam={cam} op={cl(au)} o={-1} /> : null}
+    {ch > 0.02 ? <Placa t={choque(f2)} p={pt(0, 0, -0.62)} s={2.6 * k * (0.75 + 0.3 * ch)} cam={cam} op={cl(ch * 2)} o={-1} /> : null}
+    {p.sweat > 0.05 ? [[0.44, 0.3, 0.9, 0], [-0.46, 0.18, 0.7, 0.4]].map(([x, y, s, o], i) => { const u = ((t * 0.55 + o) % 1); return i && p.sweat < 0.7 ? null : <Placa key={i} t={gota} p={pt(x + (x > 0 ? 0.05 : -0.05), y - 0.32 * u * u, 0.42)} s={[0.3 * s * k * p.sweat, 0.4 * s * k * p.sweat]} cam={cam} op={1 - sm(0.8, 1, u)} o={13} />; }) : null}
+    {bolha > 0.03 ? <Placa t={bolhaT} p={pt(0.12 + 0.13 * bolha, -0.14 + 0.05 * bolha, 0.56)} s={0.42 * bolha * k} cam={cam} o={13} /> : null}
+  </>);
+};
+
+/** mola do cabelo: segue a cabeça desde o começo do plano. `at(t)` devolve pose + lugar daquele instante */
+export const segue = (d: Def, at: (t: number) => { p: Pose; w: World }, t: number, t0: number, o: { k?: number; c?: number; g?: number } = {}): [number, number] => {
+  const dt = 1 / 50, a = Math.max(t0, t - 1.1), n = Math.max(1, Math.round((t - a) / dt)), K = o.k ?? 210, Cc = o.c ?? 9, G = o.g ?? 0.34;
+  let sx = 0, sz = 0, vx = 0, vz = 0, h0: THREE.Vector3 | null = null, h1: THREE.Vector3 | null = null; const kk = at(t).w.k ?? d.k;
+  for (let i = 0; i <= n; i++) {
+    const s = at(a + (i / n) * (t - a)), j = solve(d, s.p, s.w), H = new THREE.Vector3(0, 0.42, 0).applyQuaternion(j.qh).add(j.head).applyMatrix4(j.root);
+    if (h0 && h1) { const ac = H.clone().add(h0).addScaledVector(h1, -2).multiplyScalar(1 / (dt * dt * kk)); const inv = j.qh.clone().premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (s.w.ry ?? 0) + s.p.yaw)).invert(); ac.applyQuaternion(inv); const fx = cl(ac.x, -260, 260), fz = cl(ac.z - ac.y * 0.25, -260, 260);
+      vx += (-K * sx - Cc * vx - fx * G) * dt; vz += (-K * sz - Cc * vz - fz * G) * dt; sx += vx * dt; sz += vz * dt; }
+    h0 = h1; h1 = H;
+  }
+  return [cl(sx, -0.95, 0.95), cl(sz, -0.9, 0.9)];
+};
+void add3; void rrect; void inkM; void Tubo;
