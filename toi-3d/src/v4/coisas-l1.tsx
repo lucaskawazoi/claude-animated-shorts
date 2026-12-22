@@ -33,9 +33,9 @@ export const OlhoGigante: React.FC<{ d?: FaceDef; f: Face; t: number; lado?: 1 |
 
 /** um pedaço de rosto gigante atrás de um buraco (janela, porta, zero do 100). `c` = centro do recorte no rosto (x direita, y BAIXO, raio da cabeça 0,5: boca em [0, .25], olhos em [±.15, .04]);
  *  `janela` = largura do recorte em cabeças; `s` = diâmetro da cabeça. `pinta(g)` desenha por cima (mesmas unidades) */
-export const RostoPerto: React.FC<{ d?: FaceDef; f: Face; t: number; c?: [number, number]; janela?: number; q?: number; p?: V3; r?: V3; s?: number; pinta?: (g: G) => void; children?: React.ReactNode }> = ({ d = HEROI.face, f, t, c = [0, 0.25], janela = 0.6, q = 2048, p, r, s = 1, pinta, children }) => {
+export const RostoPerto: React.FC<{ d?: FaceDef; f: Face; t: number; c?: [number, number]; janela?: number; q?: number; p?: V3; r?: V3; s?: number; pinta?: (g: G) => void; /** cor da luz própria: o rosto fica claro mesmo com a cena escura */ lume?: string; children?: React.ReactNode }> = ({ d = HEROI.face, f, t, c = [0, 0.25], janela = 0.6, q = 2048, p, r, s = 1, pinta, lume, children }) => {
   const tex = useTela(q, q, (g) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, q, q); const k = q / janela; g.setTransform(k, 0, 0, k, q / 2 - c[0] * k, q / 2 - c[1] * k); drawFace(g, d, f, t); pinta?.(g); });
-  return (<group position={p} rotation={r} scale={s}><mesh geometry={calota(janela)} material={toonM("#ffffff", "skin", tex)} />{children}</group>);
+  return (<group position={p} rotation={r} scale={s}>{lume ? <mesh geometry={calota(janela)}><meshBasicMaterial map={tex} color={lume} /></mesh> : <mesh geometry={calota(janela)} material={toonM("#ffffff", "skin", tex)} />}{children}</group>);
 };
 
 // ---------------- pombo ----------------
