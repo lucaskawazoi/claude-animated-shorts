@@ -247,4 +247,5 @@ export const CENA4: Plano[] = comAr([
   { id: "4.14", t0: 120.3, f: p414 }, { id: "4.15", t0: 124.22, f: p415 }, { id: "4.16a", t0: 126.86, f: p416a }, { id: "4.16b", t0: 127.8, f: p416b }, { id: "4.17", t0: 130.16, f: p417 },
 ], null);
 export { GIG, Rachas, W as WW, both as ambas, P0 as PP };
+export { RB, SB, RRY, CK, COLO, CY, CZ }; // a cama e o relógio no colo (cena 22 repete os enquadramentos)
 void janelaCor; void Nuvem; void anda; void blend; void kick; type _H = Hora;

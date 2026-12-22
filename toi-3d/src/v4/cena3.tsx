@@ -205,3 +205,4 @@ export const CENA3: Plano[] = comAr([
   { id: "3.9", t0: 75.8, f: p39 }, { id: "3.10", t0: 78.28, f: p310 }, { id: "3.11", t0: 81.08, f: p311 }, { id: "3.12", t0: 83.2, f: p312 }, { id: "3.13", t0: 85.82, f: p313 }, { id: "3.14", t0: 87.6, f: p314 }, { id: "3.15", t0: 89.96, f: p315 }, { id: "3.15b", t0: 90.96, f: p315b }, { id: "3.15c", t0: 92.24, f: p315c },
 ], null);
 void add3; void corre;
+export { Sombra }; // a sombra do tamanho (cena 22)
