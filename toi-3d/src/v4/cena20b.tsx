@@ -38,10 +38,13 @@ const ROXO = "#0b0519";
 /** o boneco de verdade, todo de uma cor só; achatado na parede ele vira sombra e copia cada gesto do herói */
 const VULTO: Def = { ...HEROI, id: "vulto", ink: ROXO, skin: ROXO, top: ROXO, topD: ROXO, legs: ROXO, shoe: ROXO, shoeD: ROXO, cord: ROXO, hairC: "#000000", hairD: "#000000", paint: undefined };
 const POCA = desenho("poca-vela-20", 2.8, 2.4, 160, (g) => { const r = g.createRadialGradient(0, 0, 0.2, 0, 0, 1.15); r.addColorStop(0, "rgba(255,206,120,1)"); r.addColorStop(0.5, "rgba(255,166,80,.82)"); r.addColorStop(1, "rgba(255,140,60,0)"); g.fillStyle = r; g.fillRect(-1.4, -1.2, 2.8, 2.4); });
+/** tudo que está dentro vira uma cor só, sem rosto, sem faceta e sem contorno: é sombra, não é gente vestida de preto */
+const SOMBRA_M = new THREE.MeshBasicMaterial({ color: "#3a2246" });
+const Chapado: React.FC<{ children: React.ReactNode }> = ({ children }) => { const r = React.useRef<THREE.Group>(null); React.useLayoutEffect(() => { r.current?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.material = SOMBRA_M; m.castShadow = false; } }); }); return <group ref={r}>{children}</group>; };
 /** `n` 0..1.1 = claridade (a poça e a sombra encolhem juntas até um ponto); `z` = lugar na parede; `y` = altura do chão da sombra */
 const Sombra: React.FC<{ pose: Pose; z: number; n: number; t: number; cam: V3; k?: number; y?: number; ry?: number }> = ({ pose, z, n, t, cam, k = 0.74, y = -0.12, ry = PI / 2 - 0.16 }) => (n <= 0.02 ? null : <>
   <mesh position={[-2.565, 1.2, z]} rotation={[0, PI / 2, 0]} scale={n * (1 + 0.012 * Math.sin(t * 11))}><planeGeometry args={[2.8, 2.4]} /><meshBasicMaterial map={POCA} transparent depthWrite={false} opacity={0.86} /></mesh>
-  <group position={[-2.53, 0, 0]} scale={[0.01, 1, 1]}><Ator d={VULTO} p={pose} w={{ pos: [0, mix(1.2, y, Math.min(1, n)), z + 0.006 * Math.sin(t * 9)], ry, k: k * mix(0.12, 1, n) }} t={t} cam={cam} tint="#000000" ol={0.4} /></group></>);
+  <group position={[-2.53, 0, 0]} scale={[0.01, 1, 1]}><Chapado><Ator d={VULTO} p={pose} w={{ pos: [0, mix(1.2, y, Math.min(1, n)), z + 0.006 * Math.sin(t * 9)], ry, k: k * mix(0.12, 1, n) }} t={t} cam={cam} tint="#000000" ol={0.4} /></Chapado></group></>);
 
 /** a mão da avó com o fósforo: `p` = ponta acesa; o palito sobe para o fundo (−z), de onde ela está */
 const PAU: V3 = [0.004, 0.026, -0.037];
