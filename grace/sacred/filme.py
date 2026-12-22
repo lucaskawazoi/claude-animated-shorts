@@ -140,7 +140,9 @@ def plano():
     # trilha: take c + a + c emendados (3 s de cruzamento), 18 dB abaixo da voz; mestre a −14 LUFS
     som = D / 'som'
     pecas_m, tot = [], 0.0   # alterna as faixas da pasta som/ (trilha-*.flac) até cobrir o filme, 3 s de cruzamento
-    fx = sorted(som.glob('trilha-*.flac'))
+    limpa = som / 'limpa'; limpa.mkdir(exist_ok=True); fx = []   # o fim gravado de cada faixa morre em até 12 s: sem aparar, o filme fica sem música a cada emenda
+    for x in sorted(som.glob('trilha-*.flac')):
+        fx.append(limpa / x.name); ff('-i', x, '-af', 'areverse,silenceremove=start_periods=1:start_threshold=-36dB:start_duration=0.5:detection=rms,areverse,silenceremove=start_periods=1:start_threshold=-50dB', fx[-1])
     while tot < N / FPS + 5:
         f_ = fx[len(pecas_m) % len(fx)]; pecas_m.append(f_)
         tot += float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f_], capture_output=True, text=True).stdout) - 3
