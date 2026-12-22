@@ -1,3 +1,4 @@
-// Lote 1 · cenas 8, 9, 17, 18 (escola). Só a sessão do lote mexe aqui.
+// cenas 8, 9, 17 e 18 (escola)
 import { Plano } from "./palco";
-export const LOTE1: Plano[] = [];
+import { CENA8A } from "./cena08";
+export const LOTE1: Plano[] = [...CENA8A];
