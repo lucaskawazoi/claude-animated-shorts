@@ -106,7 +106,7 @@ def plano():
         elif s == 'VINHETA':   # vinheta da marca (vinheta.py): quadros e som prontos, duração exata do arquivo
             dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', D / 'vinheta/vinheta.mp4'],
                                        capture_output=True, text=True).stdout)
-            ff('-i', D / 'vinheta/vinheta.wav', '-ar', 44100, '-ac', 1, pecas / f'{s}-bruto.wav')
+            ff('-i', D / 'vinheta/vinheta.wav', '-af', 'volume=-6dB', '-ar', 44100, '-ac', 1, pecas / f'{s}-bruto.wav')
         else:
             a, b = sec[s]['start'], sec[s]['end']; dur = b - a + PAUSA
             ff('-ss', a, '-t', b - a, '-i', D / 'voz/voz.mp3', '-ac', 1, '-ar', 44100, pecas / f'{s}-bruto.wav')
@@ -382,8 +382,9 @@ def moldar(p, n):
         q = camera(cache['b'], u, dur, 1.0, 1.04); d = ImageDraw.Draw(q, 'RGBA'); f = FN(800, 62)
         larg = sum(d.textlength(ch, font=f) + 10 for ch in p['texto']) - 10; k = min(1, u / 0.22)
         x1 = W / 2 - larg / 2 - 40; x2 = x1 + (larg + 80) * k
-        d.rectangle((x1, H / 2 - 56, x2, H / 2 + 56), fill=(176, 34, 28, 240))
-        if k >= 1: espacado(d, (W / 2, H / 2 - 38), p['texto'], f, (255, 250, 244), 10, centro=True)
+        y0 = H * p.get('fy', 0.5)   # fy: desce a faixa quando o assunto da frase está no meio do quadro
+        d.rectangle((x1, y0 - 56, x2, y0 + 56), fill=(176, 34, 28, 240))
+        if k >= 1: espacado(d, (W / 2, y0 - 38), p['texto'], f, (255, 250, 244), 10, centro=True)
         return q
     if m == 'capitulo':    # cartão de capítulo: a frase enorme e apagada ao fundo, o título no meio
         if 'b' not in cache:
