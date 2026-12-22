@@ -91,7 +91,7 @@ export const FitaCaida: React.FC<{ pts: V3[]; larg?: number; cam: V3 }> = ({ pts
 
 // ---------------- a Lia desta cozinha ----------------
 /** pijama azul de bolinhas (o mesmo da cena 4), braço comprido o bastante para alcançar os coques */
-export const LIAP: Def = { ...LIA, id: "lia-pj", top: "#8fd3ff", topD: "#5fb0ea", legs: "#8fd3ff", shoe: "#ff9ac0", shoeD: "#ff7fae", paint: "bolinhas", arm: 0.86 };
+export const LIAP: Def = { ...LIA, id: "lia-pj", top: "#8fd3ff", topD: "#5fb0ea", legs: "#8fd3ff", shoe: "#ff9ac0", shoeD: "#ff7fae", paint: "bolinhas", arm: 0.86, maoMin: 0.36 };
 
 // ---------------- o retrato ----------------
 const SEP = { skin: "#f6e3c0", ink: INK };

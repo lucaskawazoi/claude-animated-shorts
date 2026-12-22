@@ -23,7 +23,7 @@ const rendas = (g: G, a: string, b: string, n: number) => {
 };
 const vestido = (d: Def) => { for (const q of [640, 256]) desenho(`roupa-${d.id}-${d.top}`, 2, 1, q, (g) => rendas(g, d.top, d.topD, 4)); return desenho(`saia-${d.id}`, 2, 1, 640, (g) => rendas(g, d.top, d.topD, 5)); };
 /** a Lia de festa: azul e preto (o que ele é) e branco e dourado (o que o seu Dorry vê) */
-export const LIAV: Def = { ...LIA, id: "lia-vb", top: "#2f63d8", topD: "#17132c", legs: "#ffffff", shoe: "#2f63d8", shoeD: "#17132c", arm: 0.86, hair: "nenhum" as any };
+export const LIAV: Def = { ...LIA, id: "lia-vb", top: "#2f63d8", topD: "#17132c", legs: "#ffffff", shoe: "#2f63d8", shoeD: "#17132c", arm: 0.86, maoMin: 0.36, hair: "nenhum" as any };
 export const LIAVW: Def = { ...LIAV, id: "lia-vw", top: "#fff8ea", topD: "#d99a2e", shoe: "#fff8ea", shoeD: "#d99a2e" };
 const saiaVB = vestido(LIAV), saiaVW = vestido(LIAVW);
 const Curativo: React.FC = () => (<><Cx s={[0.2, 0.065, 0.03]} p={[0, 0.07, -0.062]} r={[0, 0, 0.6]} c="#f4c9a0" rd={0.03} /><Cx s={[0.07, 0.06, 0.036]} p={[0, 0.07, -0.065]} r={[0, 0, 0.6]} c="#fff0d8" rd={0.014} /></>);

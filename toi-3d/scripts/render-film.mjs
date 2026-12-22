@@ -3,7 +3,7 @@
 // WebGL por software (swangle). Só roda FORA da VM (nuvem ou notebook; a trava do hub barra filme na VM): ver filme-nuvem.sh.
 import fs from "node:fs";
 import path from "node:path";
-const T = process.env.REMOTION_TMP || path.join(process.env.HOME, ".cache/toi-3d-film", String(process.pid));
+const T = path.join(process.env.REMOTION_TMP || path.join(process.env.HOME, ".cache/toi-3d-film"), String(process.pid)); // uma pasta por processo: esta é apagada no fim, e as 8 faixas da mesma máquina dividiam a REMOTION_TMP (22/12: a primeira a acabar derrubou as outras 7)
 fs.mkdirSync(T, { recursive: true }); process.env.TEMP = process.env.TMP = process.env.TMPDIR = T;
 const { bundle } = await import("@remotion/bundler");
 const { renderMedia, selectComposition } = await import("@remotion/renderer");

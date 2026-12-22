@@ -93,3 +93,15 @@ sem isso o painel escuro corta a cabeça), `Parede semSombra` (teto visto de ras
 11. Objeto na mão: a origem do objeto é a alça, presa na palma (punho + 0,1 na direção do braço). Água, fumaça e luz nascem na ponta calculada, nunca num número solto.
 12. Desenho de criança, rabisco e estampa: nunca zigue-zague (lê como W, N, M). Sol, coração e flor servem.
 13. `ao: 0.12` quando o rosto do gigante enche o quadro (a sombra de contato cresce com a escala e vira fumaça).
+
+## Dos lotes 3 e 4 (22/12): o que já saiu errado e o que já existe
+- `sat` em `Saida` é **deslocamento** (0,08 é o normal, −0,12 desbota); 1,05 vira arco-íris. `borra.dir` é **fração da tela** (0,01 a 0,03; 5 apaga o quadro). `borra.zoom` idem.
+- `P(...)` devolve pose **parcial**: em `at` use `P0(...)` (util-l2) ou `seq(...)`. Pose parcial derruba o quadro com «reading 'isVector3'». `seq` devolve a pose inteira: junte o que é seu **depois** dele.
+- Véu branco de 10% por cima de preto vira cinza claro (mistura linear). Atrás da janela da cozinha use `veu={0.12}` na `Cozinha`; risco em vidro embaçado se pinta escuro, não se fura.
+- `ease("back")` em gigante passa do quadro: deixe 10% de folga em cima. Antes de pôr gente perto do gigante, meça as juntas (`solve` + `W3`), não estime.
+- Câmera que passa perto de casa: a caixa de correio de `CasaDeles` fica em x 3,25 z 4,0 (`semCorreio` tira). `Bairro` tem `semCasas={[i]}` para abrir esquina.
+- Mão que tapa desenho em macro: a mão real tem de ter o tamanho do papel (giz de 4 cm, mão s 0,036 para um quadradinho de 3,6 cm) e entrar por baixo, à direita.
+- Folha no peito: `abraca(at, d0, d1)` e `FolhaPeito` (cena13.tsx) põem as mãos nas bordas do papel. Braço esticado para a frente parece sonâmbulo.
+- Existe para usar: `cobertor.tsx` (`Cobertor`, `Manta`), `lugar-rua.tsx` (`Rua7`, `Predio`, `Poste7`, `Caramelo`, `Bici`, `Fita7`, `PomboVoa`, `Aviao7`), `coisas-l4.tsx` (`KG`, `Cone`, `CaminhaoLeite`, `Banheira`,
+  `CaixaDagua`), `coisas-l4b.tsx` (`Navio`, `Escavadeira`, `Montinho`, `Senha`, `FolhaLia`, `Painel`, `Conversivel`, `Semaforo`, `Celular`, `Canal`), `coisas-l4c.tsx` (`Calendario`, `Giz`, `VidroPlano`, `mantaT`),
+  `cena07.tsx` (`giga`, `G0`), `cena13b.tsx` (avenida, sacadas), som: `pesado`, `junta`, `pingos` (c07.py).
