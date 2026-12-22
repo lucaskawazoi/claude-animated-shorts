@@ -1,0 +1,64 @@
+# Como se escreve uma cena no motor da v4
+
+Para quem vai animar um lote do episódio. A direção (o que acontece) está em `~/.local/share/my-hub/canal-toi/ep1/v4/`; aqui está o **como**.
+Exemplos prontos: `cena1.tsx` a `cena4.tsx` (≈ 105 planos em 134 s). Copie o jeito deles antes de inventar.
+
+## 1. Regra de ouro
+Todo quadro é função pura do tempo. Nada de estado, nada de `Math.random`, nada de hook dentro da função do plano (`Filme` a chama durante o
+render; textura e material nascem no módulo com `desenho(...)` / `toonM(...)`, ou dentro de um componente próprio).
+
+```tsx
+const p52 = (c: Ctx): Saida => {              // c.t = tempo do filme · c.tt = segundos desde o corte · c.d = duração do plano
+  const { t, tt } = c, bate = 0.62;           // os instantes da ação têm NOME, porque o som usa os mesmos números
+  const at = (u: number) => ({ p: seq(u, [[0, [F.sagaz, B.quadril]], [bate - 0.12, [F.susto, { np: -0.2 }], 0.1, "out"], [bate + 0.2, [F.vergonha, { sh: 0.6 }], 0.2]]), w: W(0.3, -1.2, 0.2) });
+  const cam: Cam = { p: [0.2, 1.1, 2.4 - 0.1 * tt], l: [0.1, 0.9, -1], fov: 36 };
+  return { cam, luz: <LuzQuarto hora="manha" alvo={[0.2, 0.8, -1]} r={2} />, foco: [0.3, 1, -1.2], faixa: 1, boke: 1.6, tremor: tremor(tt, [[bate, 0.05]]),
+    nos: (<><Quarto t={t} hora="manha" /><Vivo d={HEROI} at={at} t={tt} t0={0} cam={cam.p} q={1024} seed={1} /></>) };
+};
+export const CENA5: Plano[] = [{ id: "5.1", t0: 132.92, f: p51 }, { id: "5.2", t0: 134.1, f: p52 }];
+```
+Metros, y para cima, chão em 0, frente do boneco = +z, `ry` em radianos (π/2 = olha para a direita da tela com a câmera em +z).
+Uma cena = um arquivo `cenaNN.tsx`; objetos novos do lote = `coisas-<lote>.tsx`; cenário novo = `lugar-<nome>.tsx`. **Não mexa** em `ator`, `atuar`,
+`rosto`, `malha`, `palco`, `elenco` sem avisar a dona: os outros lotes usam os mesmos. Falta algo neles? Componha por fora ou peça.
+
+## 2. Atuação (`atuar.ts`, `rosto.ts`)
+- `seq(u, [[instante, pose | [poses], duração, curva], …])`: cada pose herda da anterior o que não disser. O atraso por parte já vem pronto (olho e cabeça antes, mão por último).
+- Caras `F.*`, mãos `M.*` (`[para fora, para cima, para a frente]` a partir do ombro, 1 = braço esticado), corpos `B.*`. Campos: `ag` agacha, `y` pula, `sq` estica/achata,
+  `pit`/`rol` inclina, `fx`/`fz` cambalhota, `yaw` gira, `cp cy cr` peito, `np ny nr` cabeça, `nk` pescoço, `hs` achata a cabeça, `sh` ombros, `f0 f1` pés, `h0 h1` mão (`solta aberta punho aponta joia pinca`).
+- `anda(fase, a)`, `corre(fase, a)`, `redemoinho(t)`: a fase sai da POSIÇÃO (`x * 7`), senão o pé escorrega.
+- Mão ou pé que segura algo gruda no mundo: `w: { pos, ry, k, w0: [[x, y, z], peso], w1, wf0, wf1 }`. Objeto na mão: pegue o ponto com `solve(d, s.p, s.w)` e `mundo(j, i)`.
+- `Vivo` dá respiração, piscada, mola no cabelo e boca na voz (`diz={[de, até]}`); `seed` diferente para cada um. `lod={1}` turma, `lod={2}` bem longe; `q` = nitidez do rosto (1024+ em close).
+- O motor já faz sozinho: mão nunca dentro da cabeça nem do tronco; palma e topete viram para a câmera; nuca com cabelo; contorno de espessura fixa na tela.
+
+## 3. Câmera, luz, efeito
+- `fov` 30–42; close do rosto em cheio pelo menos 1 plano em 5. Câmera só anda com motivo. Plano médio dura 1,3 s; nenhum acima de 2,5 s sem algo novo no meio.
+- `foco` no rosto que conta a história; `faixa` ≈ 0,6–1,2 em close; `borra.dir` até 0,02 e só no movimento rápido.
+- `Impacto` (fundo de anime) só nos **dois picos da cena**, sempre `at={cam.l}` para cobrir o quadro inteiro. `Estalo` com `tras` (atrás de quem apanha), pequeno e curto. `Poeira` nunca maior que quem pisou.
+- Luz da casa: `LuzQuarto hora=…`; de rua: `Sol` com `alvo` onde está a ação e `r` pequeno (a sombra fica nítida).
+
+## 4. Direção: o que cada plano tem de ter
+AÇÃO (alguém faz algo que muda o quadro) → REAÇÃO 0,1–0,3 s depois, com o corpo inteiro → CARA que muda dentro do plano → SOM que vende a ação.
+Antecipa, faz, passa do ponto, assenta. Pose de piada fica parada 0,4–0,8 s com o olho vivo. Impacto = 2 quadros de exagero. Quem não age também vive.
+Teste: sem a voz, uma criança que não fala português ri no lugar certo?
+Regras do Lucas: sem LETRA na imagem (número e ícone podem); a cara do herói nunca coberta; texto e voz aprovados não mudam.
+
+## 5. O que já saiu errado (procure em TODO quadro parado)
+1. Mão dentro do balcão, da parede, do próprio corpo; pé que atravessa o edredom; ombro que nasce de dentro da mesa.
+2. Objeto no ar: livro sem mão, escada que não encosta em nada, sombra solta.
+3. Mão, manga, fio ou corrimão na frente do rosto. Na escala de 2 cm, a poeira engolia o herói.
+4. Cabeça, topete ou objeto da piada cortado pela borda (o martelo saía do quadro justo quando subia).
+5. Continuidade: tênis num plano e meia no outro; objeto que some entre dois cortes; hora do dia que pula.
+6. Fundo vazio: a feira estava num deserto. Sempre primeiro plano, meio e fundo; o fundo desfocado, mas colorido.
+7. Boca triste com dentes virava bico; lente de óculos lavava o olho; oclusão (`ao`) alta sujava o rosto em close.
+8. Tudo igual: se dois planos seguidos têm o mesmo tamanho de gente e a mesma cara, um deles está errado.
+
+## 6. Laço de trabalho (não renderize na VM; `NA_VM=1` só para quadro parado)
+`~/.local/share/my-hub/canal-toi/v4-trabalho/dev.sh` manda `src/` para a máquina da nuvem e traz de volta:
+- `dev.sh filme <COMP>leve <de s> <até s> <nome>`: prévia leve e folhas a 6 quadros por segundo (≈ 2 min para 36 s). `FPS=12` para pancada.
+- `dev.sh quadros <COMP> 120,340,… <nome>`: quadros no acabamento final.
+1. Escreva a cena inteira. 2. Prévia, leia as folhas quadro a quadro, liste os defeitos por peso. 3. Conserte, 2ª prévia. 4. 1 quadro no acabamento por plano: a seção 5 inteira.
+5. Conserte, 3ª prévia. Só então a cena está pronta. Rode `tsc` sozinho (`node_modules/.bin/tsc --noEmit -p tsconfig.json`), uma checagem por vez.
+
+## 7. Som
+Os efeitos entram pelo instante da batida, com os mesmos números do plano: `scripts/ep1-som-v4.py` (cabeçalho explica os níveis). Um som por ideia, seco, curto; detalhe cede à voz;
+batida-herói (`heroi=True`) no máximo 1 a cada 10 s; os silêncios escritos na direção ficam sem trilha. Nada de API: acervo pago ou síntese.
