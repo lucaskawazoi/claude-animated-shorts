@@ -18,6 +18,8 @@ import { Quem } from "./palco3";
 export const PREF_PIJ: Def = { ...PREFEITO, id: "tp3-prefeito", top: "#a9cbf7", topD: "#6f9be0", legs: "#a9cbf7", shoe: "#4fae52", kind: "pj", paint: "listras" };
 export { PADEIRO };
 export const CASA3: V3 = [-172, 0, -66], ESC: V3 = [-169.4, 0, -57.6], CAMA3: V3 = [-161.6, 0.08, -55.6], P1: V3 = [-178.6, 6.4, -61.6], P2: V3 = [-160.6, 6.4, -58.6];
+/** onde o tênis do Teo (e quem mora nele) descansa, no meio do mato; aparece na cena 2 e é achado na 13 */
+export const TENIS3: V3 = [-158.4, 0.16, -54.2];
 /** ficha de corpo de quem é componente (para medir onde a mão chega) */
 export const defDe = (d: Quem): Def => (typeof d !== "function" ? d : (d as unknown) === AvoE ? AVO : (d as unknown) === GilE ? GIL : (d as unknown) === NoraE ? NORA : MAE); void Mae;
 /** ponto do cabo frouxo: `u` 0 (poste oeste) .. 1 (poste leste); `b` = barriga em metros */
@@ -39,7 +41,7 @@ export const CamaDela: React.FC<{ p?: V3; ry?: number; corpo?: number; colcha?: 
 /** o chão embaixo da escada: trevo e capim curto, denso, para o pé descer num lugar que dá vontade */
 export const Relva: React.FC<{ t: number; r?: number; em?: [number, number] }> = ({ t, em = [ESC[0] + 0.5, ESC[2] + 1.4], r = 3.2 }) => { const x: [number, number] = [em[0] - r, em[0] + r], z: [number, number] = [em[1] - r, em[1] + r]; return <><Tapete p={[em[0], 0.115, em[1]]} s={[2 * r, 2 * r]} /><Prado t={t} c={{ x, z, y: 0.1, flores: Math.round(5 * r * r), capim: Math.round(190 * r * r), alt: [0.07, 0.14], altCapim: [0.05, 0.13], cabeca: 0.22, mistura: [0.1, 0.8, 0, 0, 0.1], seed: 5, traco: 0.004 }} /></>; };
 /** pétalas e folhinhas que sobem de um ponto que anda: `em(t)` = onde está a coisa agora */
-export const Petalas: React.FC<{ t: number; em: (t: number) => V3; n?: number; vida?: number; h?: number }> = ({ t, em, n = 26, vida = 0.9, h = 0.9 }) => <>{Array.from({ length: n }, (_, i) => { const T = vida * (0.7 + 0.6 * rnd(i)), fase = t / T + rnd(i * 3.1), k = Math.floor(fase), u = fase - k, s = rnd(k * 13 + i * 7), o = em(t - u * T), a = s * 6.28, r = 0.25 + 0.75 * u * (0.4 + rnd(k + i)); return <TM key={i} geo={GEO.sphL} c={["#ffffff", "#ffd23f", "#ff7fc0", "#6fd05e", "#ff5f5f", "#a98bff"][(k * 3 + i) % 6 < 0 ? 0 : (k * 3 + i) % 6]} p={[o[0] + r * Math.cos(a), 0.55 + h * (2.6 * u - 2.3 * u * u) * (0.6 + 0.7 * rnd(i + k)), o[2] + r * Math.sin(a)]} r={[t * 7 + i, t * 5 + i * 2, 0]} s={[0.11 * (1 - u * 0.5), 0.075 * (1 - u * 0.4), 0.016]} ol={0.35} />; })}</>;
+export const Petalas: React.FC<{ t: number; em: (t: number) => V3; n?: number; vida?: number; h?: number; s?: number }> = ({ t, em, n = 26, vida = 0.9, h = 0.9, s: S = 1 }) => <>{Array.from({ length: n }, (_, i) => { const T = vida * (0.7 + 0.6 * rnd(i)), fase = t / T + rnd(i * 3.1), k = Math.floor(fase), u = fase - k, s = rnd(k * 13 + i * 7), o = em(t - u * T), a = s * 6.28, r = 0.25 + 0.75 * u * (0.4 + rnd(k + i)); return <TM key={i} geo={GEO.sphL} c={["#ffffff", "#ffd23f", "#ff7fc0", "#6fd05e", "#ff5f5f", "#a98bff"][(k * 3 + i) % 6 < 0 ? 0 : (k * 3 + i) % 6]} p={[o[0] + r * Math.cos(a), 0.55 + h * (2.6 * u - 2.3 * u * u) * (0.6 + 0.7 * rnd(i + k)), o[2] + r * Math.sin(a)]} r={[t * 7 + i, t * 5 + i * 2, 0]} s={[0.11 * S * (1 - u * 0.5), 0.075 * S * (1 - u * 0.4), 0.016]} ol={0.35} />; })}</>;
 export type S3p = { p: Pose; w: World };
 export const TAPA: PoseP = { m1: [-0.36, 0.27, 0.66], h1: "aberta", e1: 0.3 };
 /** pendurado no cabo no ponto `u`: a mão de fora (0) nunca solta; a outra segura até `tapa` e aí vai à boca. `gx` vira o olho; `chuta` agita a perna */

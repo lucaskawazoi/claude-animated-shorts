@@ -8,6 +8,8 @@ import { Sino } from "../v4/coisas";
 import { Tenis } from "../v4/ator";
 import { Carteira } from "../v4/lugar-sala";
 import { V3, mix, rnd } from "../v4/num";
+import { TEO } from "../elenco/gente";
+import { PeNu } from "./pe";
 const PI = Math.PI, v = (p: V3) => new THREE.Vector3(...p);
 type G = CanvasRenderingContext2D;
 
@@ -22,6 +24,13 @@ export const MeiaPe: React.FC<{ d: Def; i: number; cores?: [string, string][]; f
 /** chinelo de pano avulso: origem no meio da sola, bico em +z */
 export const Chinelo: React.FC<{ p?: V3; r?: V3; s?: number; c?: string; flor?: string | null }> = ({ p = [0, 0, 0], r = [0, 0, 0], s = 1, c = "#b06fd6", flor = "#ffd23f" }) => (<group position={p} rotation={r} scale={s}><TM geo={GEO.sph} c="#f3e2c0" p={[0, -0.02, 0]} s={[0.2, 0.05, 0.42]} /><TM geo={GEO.sph} c="#ffffff" p={[0, -0.002, -0.03]} s={[0.165, 0.03, 0.33]} noOl /><TM geo={GEO.hemi} c={c} p={[0, -0.01, 0.08]} s={[0.215, 0.24, 0.27]} /><TM geo={GEO.tor} c="#ffffff" p={[0, 0.05, -0.035]} r={[0.35, 0, 0]} s={[0.17, 0.12, 0.3]} ol={0.5} />
   {flor ? <group position={[0, 0.118, 0.1]} rotation={[-0.9, 0, 0]}>{[0, 1, 2, 3, 4].map((i) => <TM key={i} geo={GEO.sph} c={flor} p={[0.032 * Math.cos(i * 1.257), 0.032 * Math.sin(i * 1.257), 0]} s={[0.036, 0.036, 0.018]} ol={0.4} />)}<TM geo={GEO.sph} c="#ff7a4d" s={[0.032, 0.032, 0.03]} noOl /></group> : null}</group>);
+
+/** os pés do Teo no filme inteiro: `<Bon d={TEO} pes={PES_TEO} … />` = tênis num, chinelo azul no outro (o outro tênis «está descansando»). `chinelo: false` = pé descalço (quando ele esconde o chinelo) */
+export const pesTeo = (o: { chinelo?: boolean; sola?: number; enc?: number } = {}): React.ReactNode[] => { const { chinelo = true, sola = 0, enc = 0 } = o, k = TEO.lR / 0.095; return [undefined, <React.Fragment key={1}><PeNu d={TEO} i={1} sola={sola} enc={enc} />{chinelo ? <Chinelo p={[0, -0.075 * k, 0.09 * k]} s={k * 0.98} c="#2f7df0" flor={null} /> : null}</React.Fragment>]; };
+export const PES_TEO = pesTeo();
+
+/** a mochila dele (entra em `costas` do Bon): laranja, um bolso, uma alça de pano remendada. Mesma peça no filme inteiro */
+export const MochilaDele: React.FC<{ pula?: number }> = ({ pula = 0 }) => (<><group position={[0, -0.04 + 0.05 * pula, -0.27]} rotation={[-0.06 - 0.12 * pula, 0, 0]}><Cx s={[0.62, 0.74, 0.36]} c="#ff7a2e" rd={0.15} mk="body" /><Cx s={[0.44, 0.3, 0.14]} p={[0, -0.15, -0.19]} c="#ffb347" rd={0.06} mk="body" /><Seg a={[-0.17, -0.04, -0.262]} b={[0.17, -0.04, -0.262]} r={0.012} c="#7a3b12" noOl /><Cx s={[0.13, 0.13, 0.02]} p={[0.17, 0.2, -0.185]} r={[0, 0, 0.2]} c="#38c06a" rd={0.01} /><TM geo={GEO.tor} c="#c9551a" p={[0, 0.4, 0]} r={[0, 0, 0]} s={[0.2, 0.2, 0.4]} /></group>{[-1, 1].map((k) => <TM key={k} geo={GEO.tor} c="#c9551a" p={[k * 0.2, 0.02, -0.02]} r={[0, PI / 2 + k * 0.12, 0]} s={[0.56, 0.62, 0.5]} />)}</>);
 
 // ---------------- a galinha ----------------
 /** anda no chão em +z. `passo` = fase da perna (rad); `cab` = [vira, abaixa, tomba]; `asa` 0..1 abre; `bico` 0..1; `brava` 0..1 arrepia; `choca` = sem perna, sentada */

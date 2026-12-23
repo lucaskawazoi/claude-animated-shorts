@@ -6,7 +6,7 @@ import { INK, Seg, TM, desenho, toonM } from "../v4/malha";
 import { PI, mix, rnd } from "../v4/num";
 
 type V3 = [number, number, number];
-/** relógio do vento; `abre` = x, z, raio, força de quem passa no meio do mato (deita as hastes para fora); `onda` = x, z, raio de agora, força (o anel que sai do primeiro passo) */
+/** relógio do vento; `abre` = x, z, raio, força de quem passa no meio do mato (deita as hastes para fora; acima de 1, elas ainda pulam: 1,25 = pulo inteiro); `onda` = x, z, raio de agora, força (o anel que sai do primeiro passo) */
 const U = { vt: { value: 0 }, ab: { value: new THREE.Vector4(0, 0, 1, 0) }, on: { value: new THREE.Vector4(0, 0, 0, 0) }, ra: { value: Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, 1, 0)) } };
 /** `tinta` = casca escura do contorno; `k` = quanto o vento entorta (m por m de altura ao quadrado); `aBase` = altura do chão embaixo de cada pé */
 const mat = (tinta: boolean, k: number, esp = 0.008) => {
@@ -17,10 +17,11 @@ const mat = (tinta: boolean, k: number, esp = 0.008) => {
   float so = sin(vt * 1.7 + fa) * 0.6 + sin(vt * 2.9 + fa * 2.3) * 0.4; mvPosition.x += so * alt * alt * ${k.toFixed(3)}; mvPosition.z += 0.4 * so * alt * alt * ${k.toFixed(3)};
   vec2 da = instanceMatrix[3].xz - ab.xy; float la = max(0.02, length(da)), ka = (1.0 - smoothstep(ab.z * 0.25, ab.z, la)) * ab.w; mvPosition.xz += da / la * ka * alt * 0.8; mvPosition.y -= ka * alt * 0.45;
   mvPosition.xz += vec2(sin(vt * 41.0 + fa * 23.0), cos(vt * 37.0 + fa * 19.0)) * ka * alt * 0.16;
+  mvPosition.y += min(1.0, max(0.0, ab.w - 1.0) * 4.0) * ka / max(0.01, ab.w) * alt * 0.7 * abs(sin(vt * 17.0 + fa * 31.0));
   for (int i = 0; i < 12; i++) { if (ra[i].w <= 0.0) continue; vec2 dr = instanceMatrix[3].xz - ra[i].xy; float lr = max(0.02, length(dr)), kr = (1.0 - smoothstep(ra[i].z * 0.3, ra[i].z, lr)) * ra[i].w; mvPosition.xz += dr / lr * kr * alt * 0.45; mvPosition.y -= kr * alt * 0.62; }
   vec2 dn = instanceMatrix[3].xz - on.xy; float ln = max(0.02, length(dn)), kn = exp(-pow((ln - on.z) * 1.9, 2.0)) * on.w; mvPosition.xz += dn / ln * kn * alt * 0.55; mvPosition.y -= kn * alt * 0.22;
   mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`); };
-  m.customProgramCacheKey = () => `prado4-${tinta}-${k}-${esp}`; return m;
+  m.customProgramCacheKey = () => `prado5-${tinta}-${k}-${esp}`; return m;
 };
 const pinta = (g: THREE.BufferGeometry, c: string) => { const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g.index ? g.toNonIndexed() : g; };
 const esf = (s: V3, p: V3, r: V3 = [0, 0, 0], q = 1) => { const g = new THREE.SphereGeometry(0.5, Math.round(10 * q), Math.round(7 * q)); g.scale(...s); g.rotateX(r[0]); g.rotateY(r[1]); g.rotateZ(r[2]); g.translate(...p); return g; };
