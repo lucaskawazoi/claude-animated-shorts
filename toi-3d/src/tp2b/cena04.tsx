@@ -5,25 +5,25 @@ import * as THREE from "three";
 import { Cam, Ctx, Plano, Saida } from "../v4/palco";
 import { Def, F, M, P, Pose, World, naCabeca, seq, solve } from "../v4/cena-util";
 import { PI, V3, cl, ease, kf, kf3, mix, mix3, rnd, sm, win } from "../v4/num";
-import { Gil, S, V, W, both } from "../v4/l1-util";
+import { S, V, W, both } from "../v4/l1-util";
 import { GEO, Seg, TM, Traco } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { senta } from "../v4/lugar-sala";
 import { Ciscos, Estalo, Poeira, tremor } from "../v4/efeitos";
 import { Colher } from "../v4/coisas-l2";
 import { Caneta } from "./coisas";
-import { GIL8, noPeito } from "../v4/coisas-l1";
+import { noPeito } from "../v4/coisas-l1";
 import { mundo } from "../v4/util-l2";
 import { AMIGO, FILMA } from "../elenco/teo";
 import { FILA as DUDAJ } from "../elenco/duda";
 import { VOCE } from "../elenco/heroi";
 import { Fone, Suco, SucoNaMao } from "../elenco/objetos";
-import { COLEGAS, DUDA, HEROI, NORA, TEO } from "./gente";
+import { COLEGAS, DUDA, HEROI, NORA, TEO, Gil, GIL } from "./gente";
 import { Halo, ROSA } from "./fios";
 import { FioVivo, curva, trecho } from "./coisas-c03";
 import { Eu } from "./coisas-c02";
 import { recuo } from "./recuo";
-import { Bandeja, Cantina, CoqueC, FILA, GIL_W, GilC, LuzCantina, MESAS_C, MesaGilC, NoraC, PE, POTE_P, TAMPO_C } from "./lugar-cantina";
+import { Bandeja, Cantina, FILA, GIL_W, GilC, LuzCantina, MESAS_C, MesaGilC, NoraC, PE, POTE_P, TAMPO_C } from "./lugar-cantina";
 import { Azeitona, BocaPote, Caderno4, Corda, Curativo, NF, PH, PW, PonteLonge, PontoPeito, Aranha4, Tampa4, Traca, noCad, pagCaras, pagEle, pagFlip, pontaF } from "./coisas-c04";
 
 type St = { p: Pose; w: World };
@@ -68,7 +68,7 @@ const risca = (t: number): V3 => add3(TIP0, [0.006 * Math.sin(t * 9), 0.002 * Ma
 const GilM: React.FC<{ c: Ctx; cam: Cam; at: (u: number) => St; tip?: V3 | null; q?: number; cab?: any; diz?: [number, number]; mesa?: boolean; cad?: React.ReactNode; seed?: number; vida?: number }> = ({ c, cam, at, tip, q = 900, cab, diz, mesa = true, cad, seed = 5, vida }) => (<>{mesa ? <><MesaGilC />{cad ?? <Caderno4 esq={pagCaras([0, 1, 2, 3, 4, 5])} dir={pagEle(40, 2)} />}</> : null}<Gil c={c} cam={cam.p} q={q} seed={seed} vida={vida} diz={diz} cab={cab} at={at} />{tip ? <LapisM tip={tip} /> : null}</>);
 const GilEscreve: React.FC<{ c: Ctx; cam: Cam; q?: number; cad?: React.ReactNode }> = ({ c, cam, q = 640, cad }) => <GilM c={c} cam={cam} q={q} cad={cad} tip={risca(c.t)} at={(u) => gil(u, [], risca(u + c.t - c.tt))} />;
 /** o ponto no peito do Gil */
-const PG = (s: St) => noPeito(solve(GIL8, s.p, s.w), [0.13, -0.3, 0.262]);
+const PG = (s: St) => noPeito(solve(GIL, s.p, s.w), [0.13, -0.3, 0.262]);
 
 // ---------------- luz ----------------
 const L4 = (alvo: V3, r: number, o: Partial<React.ComponentProps<typeof LuzCantina>> = {}) => <LuzCantina alvo={alvo} r={r} {...o} />;
@@ -105,7 +105,7 @@ const p3 = (c: Ctx): Saida => { const { tt } = c, cam: Cam = { p: [0.86 - 0.08 *
 const p4a = (c: Ctx): Saida => { const { tt } = c, cam: Cam = { p: [1.98 - 0.06 * tt, 1.24, 1.78 - 0.12 * tt], l: [1.06, 0.99, -0.34], fov: 34 };
   return S(cam, <><Sala c={c} cam={cam} semT={[1, 2]} /><GilM c={c} cam={cam} q={1300} tip={risca(c.t)} at={(u) => gil(u, [[0.5, P({ np: 0.46, b1: 0.25, nr: 0.04 }), 0.3], [0.95, P({ b1: -0.12, np: 0.42, nr: -0.02 }), 0.25]], risca(u + c.t - c.tt))} /><Ele c={c} cam={cam} at={(u) => forca(u, [[0.4, [F.dor, { nr: -0.12, sh: 0.9 }], 0.14], [0.85, [F.furia, { nr: 0.1 }], 0.14]])} /></>, { luz: L4([1.0, 0.8, -0.2], 1.9), foco: [1.45, 1.15, -0.1], faixa: 0.7, boke: 2, ao: 0.22 }); };
 /** o caderno pelos olhos dele: o corpo recua para fora do quadro, só as mãos entram */
-const GILV: Def = { ...GIL8, arm: 1.32, hand: 0.5, aR: 0.05 } as Def;
+const GILV: Def = { ...GIL, arm: 1.32, hand: 0.5, aR: 0.05 } as Def;
 const MaosGil: React.FC<{ c: Ctx; cam: Cam; m0: V3; m1: V3; h0?: any; h1?: any }> = ({ c, cam, m0, m1, h0 = "solta", h1 = "pinca" }) => <V c={c} d={GILV} cam={cam.p} q={256} seed={5} vida={0} ol={0.3} at={() => ({ p: seq(0, [[0, P(F.neutro, { h0, h1 })]]), w: { pos: [1.4, -0.42, -0.72], ry: 0, ...ABERTO, w0: [m0, 1], w1: [m1, 1] } })} />;
 const POV = (a: number, b: number, h: number, inc = 0.16): Cam => { const l = noCad(a, b); return { p: [l[0], l[1] + h, l[2] - h * inc], l, fov: 34, near: 0.02 }; };
 const FundoPov: React.FC<{ c: Ctx; cam: Cam }> = ({ c, cam }) => <Cantina c={c} cam={cam} sem={TODOS} semGil semNora semPedra />;
@@ -136,7 +136,7 @@ const p8a = (c: Ctx): Saida => { const { tt } = c, cam = POV(mix(-0.085, -0.075,
 const camM: Cam = { p: [-0.12, 1.08, 2.35], l: [-0.16, 0.88, -0.25], fov: 34 }, LEMB = "saturate(0.82) sepia(0.16) brightness(1.03)";
 const lembra = (c: Ctx, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => S(camM, <><Sala c={c} cam={camM} semNora />{nos}<GilEscreve c={c} cam={camM} /></>, { luz: L4([0, 0.8, -0.2], 2.0), foco: [0, 1, -0.2], faixa: 1, boke: 1.7, ao: 0.18, filtro: LEMB, vin: 0.5, ...o });
 /** dona Nora: um aperto, e as duas mãos se lavam no ar */
-const p8n = (c: Ctx): Saida => lembra(c, <V c={c} d={NORA} cam={camM.p} q={1200} seed={8} cabeca={<CoqueC />} at={(u) => ({ p: { ...seq(u, [[0, P(F.forca, FORCA, { nr: 0.1 })], [0.26, P(F.tedio, { bags: 0, cp: 0, sh: 0.6, sweat: 0, h0: "aberta", h1: "aberta", m0: [0.36, -0.3, 0.55], m1: [0.36, -0.3, 0.55], np: -0.02, o0: 0.3, o1: 0.3 }), 0.12]]), ny: u > 0.3 ? 0.3 * Math.sin((u - 0.3) * 17) : 0 }, w: u < 0.26 ? abraca(u, 1) : { ...W(PE[0], PE[2]), ...ABERTO } })} />);
+const p8n = (c: Ctx): Saida => lembra(c, <V c={c} d={NORA} cam={camM.p} q={1200} seed={8} at={(u) => ({ p: { ...seq(u, [[0, P(F.forca, FORCA, { nr: 0.1 })], [0.26, P(F.tedio, { bags: 0, cp: 0, sh: 0.6, sweat: 0, h0: "aberta", h1: "aberta", m0: [0.36, -0.3, 0.55], m1: [0.36, -0.3, 0.55], np: -0.02, o0: 0.3, o1: 0.3 }), 0.12]]), ny: u > 0.3 ? 0.3 * Math.sin((u - 0.3) * 17) : 0 }, w: u < 0.26 ? abraca(u, 1) : { ...W(PE[0], PE[2]), ...ABERTO } })} />);
 /** o goleiro: a luva escorrega e ele sai voando para trás */
 const p8g = (c: Ctx): Saida => { const V0 = 0.24, voa = (u: number) => cl((u - V0) / 0.42), leo = COLEGAS[4]; return lembra(c, <><V c={c} d={leo} cam={camM.p} q={1200} seed={4} vida={0.5} at={(u) => { const k = voa(u); return { p: seq(u, [[0, P(F.furia, FORCA, { h0: "aberta", h1: "aberta", pit: -0.12 })], [V0, P(F.susto, { cp: -0.2, h0: "aberta", h1: "aberta", ...both([0.6, 0.62, 0.3]), pit: -0.5, f0: [0.2, 0.35, 0.6], f1: [0.25, 0.5, 0.6], sweat: 0 }), 0.07]]), w: k <= 0 ? { ...abraca(u, 1), w0: [[-0.18, TOPO - 0.03, 0.03], 1], w1: [[0.18, TOPO - 0.03, 0.03], 1] } : { ...W(0.0 - 0.28 * k, PE[2] - 1.5 * k), pos: [-0.28 * k, 1.5 * k * (1 - k) * 0.9, PE[2] - 1.5 * k], ...ABERTO } }; }} mao0={<Luva />} mao1={<Luva />} /><Estalo p={[0, TOPO + 0.02, -0.1]} t={c.tt - V0} s={0.42} dur={0.12} cam={camM.p} tras /></>); };
 const Luva: React.FC = () => <Cx s={[0.2, 0.09, 0.17]} p={[0, -0.01, 0]} c="#ff8a1f" rd={0.03} mk="body" />;
