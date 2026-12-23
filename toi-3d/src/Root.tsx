@@ -1,3 +1,5 @@
+import { FIMP, Porta } from "./elenco/porta";
+import { FIME, FolhaElenco } from "./elenco/Folha";
 import { Capas2, N_CAPAS2 } from "./tp2b/capas";
 import { EpB, FIMB } from "./tp2b/Ep";
 import { CAPAS, Capas } from "./v4/capa";
@@ -41,6 +43,13 @@ export const Root: React.FC = () => (
     <Composition id="TP2B" component={EpB} defaultProps={{}} durationInFrames={Math.round(FIMB * 25)} fps={25} width={1920} height={1080} />
     <Composition id="TP2Bleve" component={EpB} defaultProps={{ leve: true }} durationInFrames={Math.round(FIMB * 12)} fps={12} width={640} height={360} />
     <Composition id="TP2Blista" component={EpB} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
+    {/* elenco do TOPETE: folha de conferência e as peças de cada pessoa */}
+    <Composition id="ELENCO" component={FolhaElenco} defaultProps={{}} durationInFrames={FIME * 25} fps={25} width={1920} height={1080} />
+    <Composition id="ELENCOlista" component={FolhaElenco} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
+    {/* «A porta pesada»: os quatro principais, cada um do seu jeito */}
+    <Composition id="PORTA" component={Porta} defaultProps={{}} durationInFrames={Math.round(FIMP * 25)} fps={25} width={1920} height={1080} />
+    <Composition id="PORTAleve" component={Porta} defaultProps={{ leve: true }} durationInFrames={Math.round(FIMP * 12)} fps={12} width={640} height={360} />
+    <Composition id="PORTAlista" component={Porta} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
     <Composition id="TP2Bcapa" component={Capas2} durationInFrames={N_CAPAS2} fps={25} width={1920} height={1080} />
     <Composition id="CNVcapa" component={Capas} durationInFrames={CAPAS.length} fps={25} width={1920} height={1080} />
     {/* canal novo, ep. 2 (TP2): folha do elenco e o plano único da janela */}

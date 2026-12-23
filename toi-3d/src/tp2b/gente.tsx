@@ -1,9 +1,9 @@
 // TP2 «mais FORTE a cada pessoa que ACREDITA em você» · o elenco novo do episódio. Herói, Teo, Lia, Nora, Gil, avó e turma vêm da v4 sem mexer.
 import { Def } from "../v4/atuar";
-import { LIA, NORA, TURMA } from "../v4/elenco";
-export { HEROI, LIA, NORA, TEO, TURMA } from "../v4/elenco";
-/** a Duda, a da fila: cabelo amarelo curto, blusa vermelha com uma estrela (a mesma estrela no coral), janelinha no sorriso. Ri pelo nariz */
-export const DUDA: Def = { ...TURMA[2], id: "duda", k: 0.535, leg: 0.6 };
+import { NORA, TURMA } from "../v4/elenco";
+import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
+export { NORA, TURMA } from "../v4/elenco";
+export { DUDA, HEROI, LIA, TEO };
 /** a turma sem a Duda */
 export const COLEGAS: Def[] = TURMA.filter((_, i) => i !== 2);
 /** a professora de ginástica que agora dá xadrez: agasalho azul, rabo de cavalo, ombro largo. O apito vai em `cabeca`/`corpo` */

@@ -5,7 +5,7 @@ import { Def } from "./atuar";
 import { desenho } from "./malha";
 import { FaceDef } from "./rosto";
 
-const INK = "#1a1530";
+const INK = "#1a1530", rn = (n: number) => { const x = Math.sin(n * 91.7 + 3) * 43758.5; return x - Math.floor(x); };
 const FACE: FaceDef = { rx: 0.074, ry: 0.12, th: 0.31, ey: 0.04, my: 0.25, bw: 0.044, bl: 0.17, ink: INK, mouth: "#3a1a40" };
 const BASE = { ink: INK, skin: "#ffffff", leg: 0.46, foot: 0.1, torso: 0.78, sh: 0.3, hip: 0.15, arm: 0.76, aR: 0.078, lR: 0.095, girth: 0.84, depth: 0.76, neck: 0.0, headK: 1, shoe: "#ffffff", shoeD: "#17a38f" } as const;
 
@@ -62,6 +62,8 @@ export const roupa = (d: Def, q = 512) => desenho(`roupa-${d.id}-${d.top}`, 2, 1
     case "faixa": g.fillStyle = "#fff6e6"; g.fillRect(-1, -0.08, 2, 0.16); hem(d.topD, 0.4); break;
     case "bolinhas": g.fillStyle = "rgba(255,255,255,0.9)"; for (let y = -0.4, r = 0; y < 0.36; y += 0.15, r++) for (let x = -1 + (r % 2) * 0.09; x < 1; x += 0.18) { g.beginPath(); ell(g, x, y, 0.03, 0.03); g.fill(); } hem(d.topD, 0.4); break;
     case "estrela": hem(d.topD, 0.4); g.fillStyle = "#ffd23f"; L(0.014); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i / 10) * Math.PI * 2, r = i % 2 ? 0.07 : 0.16; g.lineTo(Math.cos(a) * r, -0.02 + Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); break;
+    case "estrelaTorta": hem(d.topD, 0.4); dobras(); g.save(); g.translate(0.02, 0.0); g.rotate(0.24); g.fillStyle = "#ffd23f"; L(0.014); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i / 10) * Math.PI * 2, r = i % 2 ? 0.075 : 0.165; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); // pontos de linha branca, tortos: ela mesma costurou
+      g.strokeStyle = "#fff6d8"; g.lineWidth = 0.012; for (let i = 0; i < 20; i++) { const e = Math.floor(i / 2), u = i % 2 ? 0.7 : 0.3, V = (q: number) => { const a = -Math.PI / 2 + (q / 10) * Math.PI * 2, r = q % 2 ? 0.075 : 0.165; return [Math.cos(a) * r, Math.sin(a) * r]; }, A = V(e), B = V(e + 1), x = A[0] + (B[0] - A[0]) * u, y = A[1] + (B[1] - A[1]) * u, n = Math.atan2(B[1] - A[1], B[0] - A[0]) + Math.PI / 2 + 0.5 * (rn(i) - 0.5), w = 0.016 + 0.008 * rn(i * 3); g.beginPath(); g.moveTo(x - Math.cos(n) * w, y - Math.sin(n) * w); g.lineTo(x + Math.cos(n) * w, y + Math.sin(n) * w); g.stroke(); } g.restore(); break;
     case "coracao": hem(d.topD, 0.4); g.fillStyle = "#ff5f8f"; L(0.014); g.beginPath(); g.moveTo(0, 0.12); g.bezierCurveTo(-0.2, -0.02, -0.13, -0.18, 0, -0.08); g.bezierCurveTo(0.13, -0.18, 0.2, -0.02, 0, 0.12); g.closePath(); g.fill(); g.stroke(); break;
     case "goleiro": hem(d.topD, 0.4); g.fillStyle = "#ffc42e"; g.fillRect(-1, -0.5, 2, 0.16); L(0.012); g.beginPath(); g.moveTo(-1, -0.34); g.lineTo(1, -0.34); g.stroke(); txt(g, "1", 0, 0.14, 0.36, { align: "center", color: "#ffffff" }); break;
     case "cauboi": g.fillStyle = "#fff1d0"; g.fillRect(-1, -0.5, 2, 1); g.fillStyle = "#8a4d22"; L(0.016); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 0.1, -0.5); g.lineTo(s * 0.2, 0.3); g.lineTo(s * 1, 0.3); g.lineTo(s * 1, -0.5); g.closePath(); g.fill(); g.stroke(); } g.fillStyle = "#4a2a14"; g.fillRect(-1, 0.3, 2, 0.13); g.fillStyle = "#ffd23f"; g.beginPath(); rrect(g, -0.08, 0.29, 0.16, 0.15, 0.03); g.fill(); g.stroke(); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i / 10) * Math.PI * 2, r = i % 2 ? 0.07 : 0.15; g.lineTo(0.31 + Math.cos(a) * r, -0.14 + Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); break;
