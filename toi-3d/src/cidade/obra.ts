@@ -85,4 +85,4 @@ export const fecha = (o: Obra, mat: THREE.Material, traco: THREE.Material, LP = 
   const G = new THREE.Group(), L: { m: THREE.Mesh; r: number }[] = []; G.name = o.nome;
   for (const c of o.cel.values()) for (const [p, perto] of [[c.b, false], [c.d, true]] as [Pilha, boolean][]) { const a = geoDe(p), t = tracoDe(p); if (a) { const m = new THREE.Mesh(a, mat); m.castShadow = m.receiveShadow = true; G.add(m); L.push({ m, r: perto ? LP : 1e9 }); } if (t) { const m = new THREE.Mesh(t, traco); m.renderOrder = -1; G.add(m); L.push({ m, r: perto ? LP * 0.8 : LT }); } }
   const ve = (c: V3) => { for (const { m, r } of L) { const s = m.geometry.boundingSphere!; m.visible = Math.hypot(s.center.x - c[0], s.center.y - c[1], s.center.z - c[2]) - s.radius < r; } };
-  o.cel.clear(); return { G, ve }; };
+  o.cel.clear(); return { G, ve, paredes: o.paredes, caixas: o.caixas }; };

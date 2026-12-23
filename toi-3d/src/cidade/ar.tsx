@@ -21,7 +21,7 @@ void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out ve
   bool ceuzao = depth > .999995; float LL = ceuzao ? 2600. : L;
   float a = exp(-max(camP.y - base, 0.) / uAlt), k = d.y / uAlt, I = abs(k * LL) < 1e-3 ? LL : (1. - exp(-clamp(k * LL, -40., 40.))) / k; float f = 1. - exp(-uDens * 3.2 * a * min(I, 4000.)); float longe = ceuzao ? 0. : 1. - exp(-L * uDens * .55);
   vec3 h = ceuLiso(normalize(vec3(d.x, .05, d.z))); vec3 fc = mix(uNev, h, .5) + uHalo * .30 * pow(s, 5.) * (1. - uNoite);
-  vec3 c = mix(cor.rgb, h, min(longe, .92)); c = mix(c, fc, min(f, teto) * (ceuzao ? .75 : 1.)); sai = vec4(c, cor.a); }`, { attributes: EffectAttribute.DEPTH, uniforms: new Map<string, THREE.Uniform>([...Object.entries(UC).filter(([k]) => !["uJan", "uAcesa", "uMolha"].includes(k)) as unknown as [string, THREE.Uniform][], ["invVP", new THREE.Uniform(new THREE.Matrix4())], ["camP", new THREE.Uniform(new THREE.Vector3())], ["base", new THREE.Uniform(0)], ["teto", new THREE.Uniform(0.94)]]) }); } }
+  vec3 c = mix(cor.rgb, h, min(longe, .92)); c = mix(c, fc, min(f, teto) * (ceuzao ? .75 : 1.)); sai = vec4(c, cor.a); }`, { attributes: EffectAttribute.DEPTH, uniforms: new Map<string, THREE.Uniform>([...Object.entries(UC).filter(([k]) => !["uJan", "uAcesa", "uMolha", "uTin"].includes(k)) as unknown as [string, THREE.Uniform][], ["invVP", new THREE.Uniform(new THREE.Matrix4())], ["camP", new THREE.Uniform(new THREE.Vector3())], ["base", new THREE.Uniform(0)], ["teto", new THREE.Uniform(0.94)]]) }); } }
 class BorraFx extends Effect { constructor() { super("BorraFx", REC + /* glsl */ `
 uniform mat4 VPa; uniform float forca, asp;
 void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out vec4 sai) {

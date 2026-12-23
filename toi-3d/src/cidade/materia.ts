@@ -6,7 +6,7 @@ import { Hora, hora } from "./horas";
 
 const c3 = (c = "#ffffff") => ({ value: new THREE.Color(c) }), n1 = (v = 0) => ({ value: v }), v3 = () => ({ value: new THREE.Vector3(0, 1, 0) });
 /** o que o céu, o ar e as paredes dividem */
-export const UC = { uT: n1(), uZen: c3(), uHor: c3(), uOpo: c3(), uHalo: c3(), uSolC: c3(), uSolD: v3(), uSolI: n1(1), uNev: c3(), uDens: n1(), uAlt: n1(40), uJan: n1(), uAcesa: n1(1), uNoite: n1(), uMolha: n1(0.5), uNuv: n1(1) };
+export const UC = { uT: n1(), uZen: c3(), uHor: c3(), uOpo: c3(), uHalo: c3(), uSolC: c3(), uSolD: v3(), uSolI: n1(1), uNev: c3(), uDens: n1(), uAlt: n1(40), uJan: n1(), uAcesa: n1(1), uNoite: n1(), uMolha: n1(0.5), uNuv: n1(1), uTin: c3() };
 export const CEU_GLSL = /* glsl */ `
 uniform vec3 uZen, uHor, uOpo, uHalo, uSolC, uSolD, uNev; uniform float uT, uNoite, uDens, uAlt, uSolI, uNuv;
 float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -22,7 +22,7 @@ vec3 ceu(vec3 d) { vec3 c = ceuLiso(d); float s = max(dot(d, uSolD), 0.);
   return c; }
 `;
 const FRAG = /* glsl */ `
-varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec3 vNW; uniform float uJan, uAcesa, uMolha;
+varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec3 vNW; uniform float uJan, uAcesa, uMolha; uniform vec3 uTin;
 vec3 gEmi; float gAlt, gVid, gBri; vec3 gRef;
 float lin(float x, float w, float f) { return 1. - smoothstep(w, w + f, abs(x)); }
 /** pinta a superfície: muda cor, relevo (gAlt), brilho próprio (gEmi), quanto espelha (gVid) */
@@ -63,7 +63,7 @@ vec3 materia(vec3 cor, float dist) {
   else if (id == 15) { float k = step(.5, fract(u.x / .8)); k = mix(k, .5, smoothstep(.2, .8, fu.x)); cor = mix(cor, vec3(1., .97, .92), k); cor *= .93 + .1 * vn(w * 2.); }
   else if (id == 16) { vec2 p = vW.xz; float corre = vK.z; float a = vn(vec2(p.x * .55, p.y * .32 - uT * corre)), b = vn(vec2(p.x * 1.7 + 5., p.y * .9 - uT * corre * 1.8)), c = vn(vec2(p.x * 4.3 + uT * .4, p.y * 2.6 - uT * corre * 2.4)); gAlt = (.22 * a + .12 * b + .05 * c * perto) * (.35 + .65 * medio); gVid = 1.; gBri = 1.; }
   else if (id == 17) { vec2 q = u / vec2(.9, .45); q.x += .5 * mod(floor(q.y), 2.); vec2 i = floor(q), f = fract(q), e = min(f, 1. - f) * vec2(.9, .45); float j = smoothstep(.012, .03 + fw.x, min(e.x, e.y)); cor *= mix(1., (.84 + .3 * h21(i + s * 31.)) * mix(.66, 1., j), medio); cor *= .9 + .2 * fbm(w * .8); gAlt = .02 * j * perto; }
-  return cor; }
+  return cor * uTin; }
 /** o rio devolve as margens: o raio refletido bate no plano das fachadas (|x| = 46) e no dos postes (|x| = 32,7) */
 vec3 margem(vec3 ceu0, vec3 w, vec3 R) { if (abs(R.x) < .004) return ceu0; float X = R.x > 0. ? 46. : -46., t = (X - w.x) / R.x; vec3 h = w + R * t; float b = floor(h.z / 11.), r = h21(vec2(b, X)), alt = (8. + 13. * r) * step(-118., h.z) * step(h.z, 124.) * step(9., abs(h.z + 2.8)) * step(.16, r); vec3 c = ceu0;
   if (h.y < alt) { vec3 par = .60 + .30 * cos(6.283 * (r * 3. + vec3(.02, .15, .32))); c = par * mix(vec3(.72), vec3(.10, .11, .26), uNoite); vec2 g = vec2(h.z / 2.7, h.y / 3.1), i = floor(g), f = abs(fract(g) - .5); float on = smoothstep(uAcesa + .02, uAcesa - .02, h21(i + X)) * uJan, v = step(f.x, .26) * step(f.y, .30); c = mix(c, mix(vec3(.2, .24, .4), vec3(1.5, 1.05, .5), on), v); }
@@ -89,7 +89,7 @@ export const cidadeM = (o: { fixo?: [number, number, number, number]; lado?: THR
   else if (gVid > .001) { vec3 ref = mix(ceuLiso(normalize(vec3(R_.x, abs(R_.y) * .9 + .06, R_.z))), uZen, .12); outgoingLight = mix(outgoingLight, ref, gVid * (.16 + .84 * fr)); outgoingLight += uSolC * pow(max(dot(R_, uSolD), 0.), 90.) * gVid * 1.2 * step(uNoite, .5); }
   outgoingLight += gEmi;
 #include <opaque_fragment>`); };
-  m.customProgramCacheKey = () => `cid4|${o.fixo?.join() ?? ""}|${o.balanca ?? 0}`; return m; };
+  m.customProgramCacheKey = () => `cid5|${o.fixo?.join() ?? ""}|${o.balanca ?? 0}`; return m; };
 /** contorno: forte de perto, some no ar de longe */
 export const tracoM = () => { const m = new THREE.MeshBasicMaterial({ color: "#1a1530", side: THREE.BackSide });
   m.onBeforeCompile = (s) => { s.vertexShader = "attribute float aW;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
@@ -97,4 +97,4 @@ export const tracoM = () => { const m = new THREE.MeshBasicMaterial({ color: "#1
   m.customProgramCacheKey = () => "cid-traco1"; return m; };
 export const ceuM = () => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: UC as unknown as Record<string, THREE.IUniform>, vertexShader: "varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }", fragmentShader: CEU_GLSL + "varying vec3 vD; void main() { vec3 d = normalize(vD); vec3 c = ceu(vec3(d.x, max(d.y, .0), d.z)); gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\n}" });
 export let AGORA: Hora = hora(7);
-export const poeHora = (h: number, t: number, o: { acesa?: number; molha?: number; nuvens?: number } = {}) => { const H = (AGORA = hora(h)); UC.uT.value = t; for (const [k, v] of [["uZen", H.zen], ["uHor", H.hor], ["uOpo", H.opo], ["uHalo", H.halo], ["uSolC", H.sol], ["uNev", H.nev]] as const) UC[k].value.set(v); UC.uSolD.value.set(...(H.dir as V3)); UC.uSolI.value = H.si; UC.uDens.value = H.dens; UC.uAlt.value = H.alt; UC.uJan.value = H.jan; UC.uNoite.value = H.noite; UC.uAcesa.value = o.acesa ?? H.acesa; UC.uMolha.value = o.molha ?? 0.45; UC.uNuv.value = o.nuvens ?? 1; return H; };
+export const poeHora = (h: number, t: number, o: { acesa?: number; molha?: number; nuvens?: number; /** escurece as paredes quando a luz é da cena, não da hora */ tinta?: string } = {}) => { const H = (AGORA = hora(h)); UC.uT.value = t; for (const [k, v] of [["uZen", H.zen], ["uHor", H.hor], ["uOpo", H.opo], ["uHalo", H.halo], ["uSolC", H.sol], ["uNev", H.nev]] as const) UC[k].value.set(v); UC.uSolD.value.set(...(H.dir as V3)); UC.uSolI.value = H.si; UC.uDens.value = H.dens; UC.uAlt.value = H.alt; UC.uJan.value = H.jan; UC.uNoite.value = H.noite; UC.uAcesa.value = o.acesa ?? H.acesa; UC.uMolha.value = o.molha ?? 0.45; UC.uNuv.value = o.nuvens ?? 1; UC.uTin.value.set(o.tinta ?? "#ffffff"); return H; };
