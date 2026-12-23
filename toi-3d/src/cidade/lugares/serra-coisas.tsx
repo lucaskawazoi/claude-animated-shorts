@@ -43,7 +43,9 @@ export const trilho = (o: Obra) => {
 
 // ---------------- o trem ----------------
 export const LV = 6.3, PASSO = 6.8, LOCO = 7;
-const V0 = 37, S0 = 131.8, VOLTA = TL + 130;
+/** quanto dura a parada da câmera no bebê: tudo o que vem depois anda este tanto no relógio do trecho */
+export const ESPIA_BEBE = 1.24;
+const V0 = 77 / (2.08 + ESPIA_BEBE), S0 = 209.5 - 2.1 * V0, VOLTA = TL + 130;
 /** metros do trilho onde está o nariz da locomotiva; três viagens por dia, sempre serra abaixo */
 export const nariz = (t: number) => { const s = S0 + V0 * t; return ((s % VOLTA) + VOLTA) % VOLTA; };
 /** distância do nariz até o meio do carro i */
