@@ -1,7 +1,7 @@
 // O CORPO DA AVÓ · redonda e baixinha: rosto mais largo que alto, queixo que some na papada, maçã do rosto que sobe e quase fecha o olho, nariz de batata (o do neto, meio século depois).
 // Permanente branco-creme de bobe, com dois bobes esquecidos atrás; vestido creme de florzinha, bolero bordô de crochê em ponto leque, avental de cintura com barra de crochê, meia caída e chinelo de pano.
 // Escondido no corpo (ninguém fala): os quatro botões forrados são retalho de quatro roupas de criança, uma por risco da faquinha · na lapela, a agulha com a linha verde do fio solto do moletom dele ·
-// o redemoinho no alto da cabeça é o raio do topete dele · os óculos azuis que ela vive procurando estão no bolso do avental · duas gotas de colorau no peito, porque ela prova duas vezes ·
+// a mecha espetada no alto da cabeça é o raio do topete dele, em cabelo · os óculos azuis que ela vive procurando estão no bolso do avental · duas gotas de colorau no peito, porque ela prova duas vezes ·
 // um pompom do chinelo caiu e ela refez com a lã dele · a fita métrica está apagada nos centímetros em que ela mede criança.
 import React from "react";
 import * as THREE from "three";
@@ -13,7 +13,7 @@ import { AVO as A8 } from "../v4/coisas-l2";
 import { canela, feltroM, gau, tecido, varia } from "./panos";
 import { GEO, INK, TM, desenho, toonM, useTubo } from "../v4/malha";
 
-const PI = Math.PI, VINHO = "#c8434f", VINHO_E = "#8f2438", VINHO_F = "#842238", CREME = "#fff3dc", CREME_E = "#e9cfa6", CAB = "#fff6e8", CAB_E = "#e2cda9", AZUL = "#6fa3f0", AZUL_E = "#3d6cc4", AMAR = "#ffd23f", LILAS = "#8f7ab8", AGUA = "#33c39a", TINTA = "#3a2550";
+const PI = Math.PI, VINHO = "#c8434f", VINHO_E = "#8f2438", VINHO_F = "#842238", CREME = "#fff3dc", CAB = "#fff6e8", CAB_E = "#e2cda9", AZUL = "#6fa3f0", AZUL_E = "#3d6cc4", AMAR = "#ffd23f", LILAS = "#8f7ab8", AGUA = "#33c39a", TINTA = "#3a2550";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
 const cinza = (g: G, W: number, H: number, c = "#808080") => { g.fillStyle = c; g.fillRect(-W / 2, -H / 2, W, H); };
 /** o que os braços dela fazem com a roupa (quem passa é `AvoE`): ponta da fita puxada até um ponto (`k` 0..1), avental erguido até as mãos, faquinha fora do bolso. Pontos no espaço do boneco */
@@ -109,7 +109,7 @@ const CaboFaca: React.FC = () => (<group><TM geo={GEO.capo} c="#b9713a" p={[0, 0
 
 const Gola: NonNullable<Pessoa["Gola"]> = ({ p, lod, sx, sz }) => { const mao = React.useContext(MaosVo), [vs, bol, av, re, bs, pl] = React.useMemo(() => [new Volta(76, 22), new Folha(160, 16, (u, v) => [(u - 0.5) * WB * mix(0.7, 1, sm(0, 0.6, v)), (v - 0.5) * HB], WB, HB), new Folha(34, 26, (u, v) => { const [x, y] = canto(u * 2 - 1, v); return [x, y - HA / 2 + 0.05]; }, LA, HA), new Folha(150, 5, (u, v) => [(u - 0.5) * WR, (v - 0.5) * HR], WR, HR), new Folha(20, 12, (u, v) => [(u * 2 - 1) * BW(v), mix(-0.13, 0.13, v)], 0.52, 0.3), new Volta(30, 8)], []);
   const ft = useTubo(44, 12), fp = useTubo(12, 12), ci = useTubo(44, 10), la = [useTubo(12, 10), useTubo(12, 10)], po = [useTubo(9, 10), useTubo(9, 10)], ln = useTubo(12, 6); ft.c0 = ft.c1 = fp.c0 = fp.c1 = 0.1; ci.c0 = ci.c1 = 0; for (const t of [...la, ...po]) t.c0 = t.c1 = 0.25;
-  const j = solve(D, p, { pos: [0, 0, 0], k: 1 }), S = tronco(j, p), K = saia(j, S, sx, sz), inv = new THREE.Matrix4().compose(V(0, -0.02, 0).applyQuaternion(j.qc).add(j.neck), j.qc, V(1, 1, 1)).invert(), longe = lod > 1 || p.blush > 0.95 /*TESTE*/;
+  const j = solve(D, p, { pos: [0, 0, 0], k: 1 }), S = tronco(j, p), K = saia(j, S, sx, sz), inv = new THREE.Matrix4().compose(V(0, -0.02, 0).applyQuaternion(j.qc).add(j.neck), j.qc, V(1, 1, 1)).invert(), longe = lod > 1;
   // o avental: assentado na saia, ou erguido da cintura até as mãos (aí se vê o avesso, e o lado troca)
   const E = mao.ergue, R = 0.5, assenta = (x: number, y: number, f: number) => K(x / R, y / COMP + 0.01, f + 0.014 + 0.012 * Math.sin(x * 17 + 0.5) * sm(0.1, 0.45, y)), ergue = (x: number, y: number, f: number) => { const v = y / YB, q = x / larg(y), pe = assenta(x * 0.96, 0, 0.012), al = E![0].clone().lerp(E![1], mix(-0.1, 1.1, q * 0.5 + 0.5)).add(V(0, -0.06 * Math.cos(q * PI * 0.5) + 0.018 * Math.sin(q * 9), 0.03 * Math.sin(q * 7) + 0.05)); return pe.lerp(al, v).add(V(0, 0, 0.13 * Math.sin(v * PI * 0.9) + 0.02 * Math.sin(q * 11) * v - f)); }, pano = (x: number, y: number, f: number) => (E ? ergue(-x, y, f) : assenta(x, y, f));
   const contorno = (t: number): [number, number] => (t < 0.36 ? [-1, mix(0.0, 0.93, t / 0.36)] : t < 0.64 ? [mix(-1, 1, (t - 0.36) / 0.28), 1] : [1, mix(0.93, 0.0, (t - 0.64) / 0.36)]), curva = React.useMemo(() => { const c = new THREE.CatmullRomCurve3(Array.from({ length: 46 }, (_, k) => { const [U, v] = contorno(k / 45), [x, y] = canto(U, v); return V(x, y, 0); })), n = 156, P = c.getSpacedPoints(n); return { P, N: P.map((_, k) => { const d = P[Math.min(n, k + 1)].clone().sub(P[Math.max(0, k - 1)]).normalize(); return V(-d.y, d.x, 0).normalize(); }), n }; }, []);
@@ -241,7 +241,6 @@ const Pe: NonNullable<Pessoa["Pe"]> = ({ lod, i }) => { const s = i ? 1 : -1, L 
   <TM geo={solaG[i]} c="#d8a877" /><mesh geometry={palmG[i]} material={toonM("#f7e6cc")} /><TM geo={gaspG[i]} c={AZUL} mat={L ? undefined : chineloM(i)} />
   {L ? null : <><TM geo={GEO.sphM} c={i ? AGUA : "#ffffff"} mat={feltroM(i ? "#49d3ab" : "#ffffff", i ? "#1b8f6d" : "#b9bfd6")} p={[-s * 0.004, i ? 0.074 : 0.08, 0.185]} s={i ? 0.1 : [0.135, 0.12, 0.13]} ol={0.8} /></>}</group>); };
 
-export const CORPO: Pessoa = { forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: blusaM, manga: mangaM, punho: punhoM, perna: pernaM, prof: PROF,
+export const CORPO: Pessoa = { folga: (u) => 0.12 + 0.24 * Math.max(0, 1 - u / 0.6), forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: blusaM, manga: mangaM, punho: punhoM, perna: pernaM, prof: PROF,
   perfilPerna: (u) => 1 + 0.06 * Math.sin(u * 40) * sm(0.4, 0.7, u),
   /** ombro fofo, crochê que embola no cotovelo quando ele fecha */ ruga: (u, dobra) => 1.02 + 0.07 * gau(u - 0.16, 0.13) + 0.16 * sm(0.5, 0.95, u) + 0.018 * Math.sin(u * 62) + 0.13 * dobra * Math.sin((u - 0.6) * 56) * gau(u - 0.6, 0.12) };
-void CREME_E;
