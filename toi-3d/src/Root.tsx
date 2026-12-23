@@ -51,8 +51,8 @@ export const Root: React.FC = () => (
     <Composition id="ELENCO" component={FolhaElenco} defaultProps={{}} durationInFrames={FIME * 25} fps={25} width={1920} height={1080} />
     <Composition id="ELENCOlista" component={FolhaElenco} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
     {/* «A porta pesada»: os quatro principais, cada um do seu jeito */}
-    <Composition id="TP2V" component={VooPonte} defaultProps={{}} durationInFrames={FIMV * 25} fps={25} width={1920} height={1080} />
-    <Composition id="TP2Vleve" component={VooPonte} defaultProps={{ leve: true }} durationInFrames={FIMV * 12} fps={12} width={640} height={360} />
+    <Composition id="TP2V" component={VooPonte} defaultProps={{}} durationInFrames={Math.round(FIMV * 25)} fps={25} width={1920} height={1080} />
+    <Composition id="TP2Vleve" component={VooPonte} defaultProps={{ leve: true }} durationInFrames={Math.round(FIMV * 12)} fps={12} width={640} height={360} />
     <Composition id="TP2Vlista" component={VooPonte} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
     <Composition id="ADULTOS" component={FolhaAdultos} defaultProps={{}} durationInFrames={FIMA * 25} fps={25} width={1920} height={1080} />
     <Composition id="ADULTOSlista" component={FolhaAdultos} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
