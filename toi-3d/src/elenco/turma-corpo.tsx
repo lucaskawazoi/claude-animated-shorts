@@ -1,0 +1,50 @@
+// A TURMA (Léo, Cora, Gui, Mel, Davi, Bia, Ravi, Yuki, Beto) e quem mais não tem corpo só seu: cada um ganha queixo e bochecha próprios, orelha, nariz de perfil e roupa de tecido por cima do desenho de sempre.
+import React from "react";
+import * as THREE from "three";
+import { G } from "../paint";
+import { V3, cl, mix, rnd, sm } from "../v4/num";
+import type { Def, Pessoa } from "../v4/atuar";
+import { GEO, INK, TM, toonM } from "../v4/malha";
+import { roupa } from "../v4/elenco";
+import { C_ORELHA, DOBRA_ORELHA, canela, gau, tecido, trico, varia } from "./panos";
+
+/** [queixo (1 = redondo, menos = fino, mais = quadrado), comprimento do rosto, bochecha, altura da testa] */
+const ROSTO: Record<string, [number, number, number, number]> = { bia: [0.9, 0.02, 0.0, 0.0], davi: [1.05, 0.03, 0.0, 0.03], ravi: [0.86, 0.035, 0.0, 0.02], cora: [1.02, -0.01, 0.045, 0.0], leo: [1.12, 0.0, 0.01, 0.0], mel: [0.96, -0.015, 0.05, 0.01], gui: [1.08, -0.02, 0.06, 0.0], yuki: [0.92, 0.0, 0.02, 0.0], beto: [1.0, 0.045, 0.0, 0.0], profa: [0.98, 0.03, 0.01, 0.0] };
+const formaDe = (id: string): NonNullable<Pessoa["forma"]> => { const [q, c, b, a] = ROSTO[id] ?? [0.98, 0.01, 0.02, 0.01]; return (x, y, z, p, o) => { const t = cl(-y), az = Math.atan2(x, z), ri = cl(p.mc * 0.8 + 0.25 * p.mo), k = mix(1, q, sm(0.12, 0.85, t)), abre = cl(p.mo) * 0.05, boch = b * gau(y + 0.34 - 0.12 * ri, 0.24) * (gau(az - 0.95, 0.42) + gau(az + 0.95, 0.42)) * (0.8 + 0.6 * ri);
+  const e = k + boch; o[0] = x * 0.5 * e; o[1] = y * 0.5 - (c + abre * cl(z + 0.4)) * sm(0.1, 0.85, t) + a * cl(y); o[2] = z * 0.5 * mix(1, e, 0.6); }; };
+/** o que muda na cara de cada um, por cima da ficha da v4 */
+export const CARA: Record<string, Partial<Def["face"]>> = { bia: { bw: 0.044, pinta: [0.6, 0.15] }, davi: { covinha: true }, ravi: { gap: true }, cora: { gap: true, covinha: true }, leo: { falha: 1, pesada: 0.86 }, mel: { pinta: [-0.6, 0.12] }, gui: { covinha: true, falha: -1 }, yuki: { pesada: 0.8 } };
+/** a coisa que cada um não tira da cabeça: muda a silhueta e diz quem é de longe */
+const FITA = new THREE.TorusGeometry(0.56, 0.035, 10, 40, Math.PI), FOLHA = new THREE.CapsuleGeometry(0.05, 0.12, 4, 12);
+const Petala: React.FC<{ p: V3; k: number; c: string }> = ({ p, k, c }) => { const q = Math.atan2(p[0], p[2]); return <group position={p} rotation={[-Math.asin(cl(p[1] / Math.hypot(...p), -1, 1)), q, 0, "YXZ"]} scale={k}>{[0, 1, 2, 3, 4].map((i) => <TM key={i} geo={GEO.sphM} c={c} p={[Math.cos(i * 1.257) * 0.075, Math.sin(i * 1.257) * 0.075, 0]} s={[0.095, 0.095, 0.05]} ol={0.7} />)}<TM geo={GEO.sphM} c="#ffc42e" p={[0, 0, 0.03]} s={[0.075, 0.075, 0.06]} noOl /></group>; };
+const Coisa: React.FC<{ id: string }> = ({ id }) => id === "bia" ? <group position={[-0.4, 0.24, 0.33]} rotation={[0, -0.88, 0.5]}>{[0, 1].map((i) => <TM key={i} geo={GEO.capo} c={i ? "#4fd0ff" : "#ff5a8a"} p={[0, i * 0.075, 0]} r={[0, 0, Math.PI / 2]} s={[0.04, 0.075, 0.04]} ol={0.7} />)}</group>
+  : id === "davi" ? <group position={[0.5, 0.36, 0.08]} rotation={[0.5, 0, -0.95]}><TM geo={GEO.cyl} c="#ffc42e" p={[0, 0.06, 0]} s={[0.05, 0.34, 0.05]} ol={0.75} /><TM geo={GEO.cyl} c="#ff7fae" p={[0, 0.26, 0]} s={[0.055, 0.07, 0.055]} ol={0.75} /></group>
+  : id === "ravi" ? <group position={[0, -0.01, 0.545]} rotation={[0, 0, 0.12]}><TM geo={GEO.capo} c="#fff3dc" r={[0, 0, Math.PI / 2]} s={[0.055, 0.05, 0.04]} ol={0.6} /></group>
+  : id === "cora" ? <><Petala p={[-0.37, 0.38, 0.33]} k={1.05} c="#ffffff" /><Petala p={[-0.5, 0.2, 0.22]} k={0.75} c="#ffd0e4" /></>
+  : id === "gui" ? <group position={[0.2, 0.53, 0.16]} rotation={[0.5, 0.3, -0.9]}><TM geo={FOLHA} c="#5cc24a" s={[1, 1, 0.35]} ol={0.75} /><TM geo={GEO.cyl} c="#7a4a22" p={[0, -0.14, 0]} s={[0.014, 0.09, 0.014]} noOl /></group>
+  : id === "yuki" ? <group rotation={[-0.12, 0, 0]}><TM geo={FITA} c="#ff6a3d" p={[0, 0.02, 0]} s={[1, 1.04, 1.4]} ol={0.8} />{[-1, 1].map((e) => <group key={e} position={[e * 0.575, -0.04, 0]}><TM geo={GEO.sphM} c="#ff6a3d" s={[0.13, 0.25, 0.25]} ol={0.85} /><TM geo={GEO.sphM} c="#fff3dc" p={[e * 0.045, 0, 0]} s={[0.07, 0.12, 0.12]} noOl /></group>)}</group>
+  : id === "beto" ? <Petala p={[0.28, 0.26, 0.48]} k={0.85} c="#4fd0ff" /> : id === "mel" ? <Petala p={[0.42, 0.27, 0.27]} k={0.8} c="#ff7fae" /> : null;
+/** orelha onde o cabelo deixa ver, e o nariz só de perfil */
+const TAPA = new Set(["bob", "liso", "mechao", "afro"]);
+const Extras: NonNullable<Pessoa["Extras"]> = ({ d, p, lod, az }) => { const v = Math.abs(az), nar = sm(0.7, 1.15, v) * sm(2.2, 1.9, v), n = d?.face.nose ?? 0.9, tapa = TAPA.has(d?.hair as string); return (<>
+  {nar > 0.03 ? <TM geo={GEO.sphM} c={d?.skin ?? "#ffffff"} mk="skin" p={[0, -0.09 + 0.008 * cl(p.mc), 0.475 + 0.02 * nar]} s={[0.1 * n * nar, 0.095 * n * nar, 0.14 * n * nar]} ol={0.85 * nar} /> : null}
+  {lod < 2 ? <Coisa id={(d?.id ?? "").split("-")[0]} /> : null}
+  {tapa || lod > 1 ? null : [-1, 1].map((s) => <group key={s} position={[s * 0.52, -0.07, -0.02]} rotation={[0.08, s * 0.4, s * 0.12]}><TM geo={GEO.sphM} c={d?.skin ?? "#ffffff"} mk="skin" s={[0.08, 0.21, 0.155]} ol={0.85} />{lod < 2 ? <mesh geometry={DOBRA_ORELHA} material={toonM("#b3a2d6")} position={[s * 0.038, 0.008, 0.004]} rotation={C_ORELHA} scale={[0.078, 0.112, 0.125]} /> : null}</group>)}</>); };
+
+// ---------------- tecido por cima do desenho: tricô (blusa), felpa (moletom), algodão (camiseta) ----------------
+type Fio = "trico" | "felpa" | "algodao";
+const fioDe = (d: Def): Fio => (d.kind === "hoodie" || d.kind === "jacket" ? "felpa" : d.kind === "shirt" || d.id === "profa" ? "algodao" : "trico");
+const pelo = (g: G, w: number, h: number, n: number, rel: boolean) => { g.lineCap = "round"; for (let i = 0; i < n; i++) { const x = (rnd(i * 3) - 0.5) * w, y = (rnd(i * 7) - 0.5) * h, a = 1.2 + 0.9 * (rnd(i * 5) - 0.5), b = Math.round(70 + 180 * rnd(i)); g.strokeStyle = rel ? `rgb(${b},${b},${b})` : rnd(i * 11) > 0.5 ? "rgba(255,255,255,0.17)" : "rgba(20,12,60,0.13)"; g.lineWidth = 0.007; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.022 * Math.cos(a), y + 0.022 * Math.sin(a)); g.stroke(); } };
+const trama = (g: G, w: number, h: number, rel: boolean) => { g.lineWidth = 0.004; for (let y = -h / 2; y < h / 2; y += 0.013) { g.strokeStyle = rel ? (Math.round(y / 0.013) % 2 ? "#b8b8b8" : "#585858") : Math.round(y / 0.013) % 2 ? "rgba(255,255,255,0.13)" : "rgba(20,12,60,0.08)"; g.beginPath(); g.moveTo(-w / 2, y); g.lineTo(w / 2, y); g.stroke(); } };
+const sobre = (g: G, w: number, h: number, f: Fio, rel: boolean, sx: number, sy: number) => { if (rel) { g.fillStyle = "#808080"; g.fillRect(-w / 2, -h / 2, w, h); } if (f === "trico") trico(g, w, h, sx, sy, () => "rgba(20,12,60,0.11)", rel); else if (f === "felpa") pelo(g, w, h, Math.round(2600 * w * h), rel); else trama(g, w, h, rel); };
+/** bolinha de lã, dobra na barra e fio puxado: roupa de todo dia */
+const uso = (g: G, d: Def) => { g.strokeStyle = "rgba(20,12,60,0.3)"; g.lineWidth = 0.013; g.lineCap = "round"; for (const [x, y, w, k] of [[-0.42, 0.18, 0.13, 0.03], [0.4, 0.22, 0.14, -0.03], [-0.36, -0.2, 0.09, 0.05], [0.37, -0.18, 0.1, -0.05], [0.72, 0.1, 0.12, 0.04], [-0.75, 0.05, 0.12, -0.04]]) { g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x, y + k, x + w / 2, y - k * 0.4); g.stroke(); } const s = d.id.charCodeAt(0) + d.id.charCodeAt(1); g.fillStyle = varia(d.top, s, 0.16); for (let i = 0; i < 16; i++) { g.beginPath(); g.arc(-0.95 + 1.9 * rnd(i * 3 + s), -0.3 + 0.65 * rnd(i * 5 + s), 0.006 + 0.005 * rnd(i), 0, 7); g.fill(); } };
+const blusa = (q?: Def) => { const d = q!, f = fioDe(d), im = roupa(d, 640).image as HTMLCanvasElement; return tecido(`turma-b-${d.id}-${d.top}-${d.paint}`, 2, 1, 560, (g) => { g.save(); (g as any).drawImage(im, -1, -0.5, 2, 1); g.restore(); sobre(g, 2, 1, f, false, 0.05, 0.042); uso(g, d); }, (g) => sobre(g, 2, 1, f, true, 0.05, 0.042), f === "algodao" ? 0.35 : 0.7); };
+const manga = (_p?: boolean, q?: Def) => { const d = q!, f = fioDe(d); return tecido(`turma-m-${d.top}-${f}`, 1, 1, 420, (g) => { g.fillStyle = d.top; g.fillRect(-0.5, -0.5, 1, 1); sobre(g, 1, 1, f, false, 0.09, 0.05); }, (g) => sobre(g, 1, 1, f, true, 0.09, 0.05), 0.7); };
+const punho = (q?: Def) => { const d = q!; return tecido(`turma-p-${d.topD}`, 1, 1, 200, (g) => canela(g, 1, -0.5, 0.5, 13, d.topD, INK, false), (g) => canela(g, 1, -0.5, 0.5, 13, "#fff", "#000", true), 0.6); };
+/** sarja, costura dupla e o joelho mais claro de quem se ajoelha para tudo */
+const perna = (i: number, q?: Def) => { const c = q!.legs; return tecido(`turma-c-${c}-${i}`, 1, 1, 420, (g) => { g.fillStyle = c; g.fillRect(-0.5, -0.5, 1, 1); g.lineWidth = 0.006; for (let k = -1; k < 1.6; k += 0.02) { g.strokeStyle = Math.round(k / 0.02) % 2 ? "rgba(255,255,255,0.1)" : "rgba(10,8,50,0.16)"; g.beginPath(); g.moveTo(-0.5, 0.5 - k * 0.9); g.lineTo(0.5, -0.02 - k * 0.9); g.stroke(); }
+  for (const x of [-0.5, 0.5]) { const gr = g.createRadialGradient(x, 0.02, 0.02, x, 0.02, 0.2 + 0.04 * i); gr.addColorStop(0, "rgba(255,255,255,0.3)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(-0.5, -0.3, 1, 0.6); } g.strokeStyle = "rgba(255,240,210,0.45)"; g.lineWidth = 0.007; g.setLineDash([0.018, 0.012]); for (const x of [-0.24, 0.24]) { g.beginPath(); g.moveTo(x, -0.5); g.lineTo(x, 0.5); g.stroke(); } g.setLineDash([]); }, (g) => { g.fillStyle = "#808080"; g.fillRect(-0.5, -0.5, 1, 1); g.lineWidth = 0.007; for (let k = -1; k < 1.6; k += 0.02) { g.strokeStyle = Math.round(k / 0.02) % 2 ? "#b0b0b0" : "#505050"; g.beginPath(); g.moveTo(-0.5, 0.5 - k * 0.9); g.lineTo(0.5, -0.02 - k * 0.9); g.stroke(); } }, 0.7); };
+const C = new Map<string, Pessoa>();
+/** corpo da turma: um por rosto; a cor e o desenho da roupa vêm sempre de quem usa (`{...LEO, top}` funciona) */
+export const corpoTurma = (id: string): Pessoa => { let p = C.get(id); if (!p) { p = { forma: formaDe(id), perfil: 0.38, Extras, blusa, manga, punho, perna, ruga: (u, d) => 1 + 0.05 * d * Math.sin(u * 46) * gau(u - 0.5, 0.18) }; C.set(id, p); } return p; };
