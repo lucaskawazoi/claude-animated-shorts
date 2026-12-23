@@ -4,12 +4,11 @@ import { F, M, Def, PoseP, anda, seq, soma } from "../v4/atuar";
 import { INK, desenho } from "../v4/malha";
 import { G, ell, rrect } from "../paint";
 import { PI, V3, cl, mix, sm } from "../v4/num";
-import { MAE as MAE2B } from "../tp2b/gente";
+import { MAE, MAE0 } from "./adultos";
 import { Gesto, Jeito, dois, pulso, volta } from "./jeito";
 export const GRAFITE = "#3b3560", AZUL = "#2b2764", AZUL_C = "#5d55c0";
-/** a mãe do episódio, com macacão de turno (faixa clara, zíper e cinto grafite) e cabelo próprio (`CabecaMae`) */
-export const MAE: Def = { ...MAE2B, id: "mae-turno", hair: "nenhum" as any, legs: "#f08219", face: { ...MAE2B.face, bags: 0.45, plaster: false } };
-for (const q of [640, 256]) desenho(`roupa-${MAE.id}-${MAE.top}`, 2, 1, q, (g: G) => {
+export { MAE };
+for (const id of [MAE0.id, MAE.id]) for (const q of [640, 256]) desenho(`roupa-${id}-${MAE0.top}`, 2, 1, q, (g: G) => {
   const L = (w: number) => { g.lineWidth = w; g.strokeStyle = INK; }; g.lineJoin = "round"; g.fillStyle = MAE.top; g.fillRect(-1, -0.5, 2, 1);
   g.strokeStyle = MAE.topD; g.lineWidth = 0.013; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 0.44, -0.3); g.quadraticCurveTo(s * 0.36, -0.24, s * 0.38, -0.16); g.moveTo(s * 0.46, 0.08); g.quadraticCurveTo(s * 0.36, 0.12, s * 0.37, 0.2); g.stroke(); }
   g.fillStyle = "#fff0c4"; g.fillRect(-1, -0.075, 2, 0.085); g.fillStyle = GRAFITE; g.fillRect(-1, -0.1, 2, 0.027); g.fillRect(-1, 0.01, 2, 0.027);

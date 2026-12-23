@@ -6,7 +6,7 @@ import { G, ell } from "../paint";
 import { V3, cl, mix, rnd, sm } from "../v4/num";
 import { Def, Hand, Pessoa, Pose } from "../v4/atuar";
 import { Mecha } from "../v4/ator";
-import { canela, feltroM, gau, jeansM, tecido, trico, varia } from "./panos";
+import { canela, feltroM, gau, jeansM, tecido, trico, varia, DOBRA_ORELHA, C_ORELHA } from "./panos";
 import { GEO, INK, TM, desenho, toonM } from "../v4/malha";
 
 const LA = "#e2352f", LA_E = "#8f1a20", LA_C = "#ff6a58", AMAR = "#ffc93a", AMAR_E = "#d9961a", OSSO = "#fff3dc";
@@ -54,12 +54,12 @@ const Cabelo: NonNullable<Pessoa["Cabelo"]> = ({ sx, sz, tu, lod }) => { const L
     {/* franja curta do lado do olho que ela mostra */}
     {L("f4", [-0.86, 0.3], 0.24, { r: 0.54 })}{L("f5", [-0.5, 0.42], 0.2, { r: 0.545 })}
     {/* a mecha: três ondas que caem em cima do outro olho */}
-    {L("g0", [0.98, -0.12 + 0.5 * V], 0.36, { th: 0.09, r: 0.545, alto: 0.05 + 0.1 * V, bal: B })}{L("g1", [0.62 + 0.1 * V, -0.2 + 0.85 * V], 0.32, { th: 0.1, r: 0.56, alto: 0.07 + 0.3 * V, bal: B })}{L("g2", [0.2 + 0.1 * V, 0.26 + 0.35 * V], 0.26, { th: 0.09, r: 0.565, alto: 0.05 + 0.2 * V, bal: B })}
-    {lod < 2 ? <>{L("h0", [-1.5, 0.95], 0.08, { th: 0.03, r: 0.56, alto: 0.17, bal: [sx * 0.6, 0, sz * 0.5], ol: 0.7 })}{L("h1", [2.6, 0.85], 0.07, { th: 0.028, r: 0.56, alto: 0.14, bal: [sx * 0.6, 0, sz * 0.5], ol: 0.7 })}{L("h2", [0.42 + 0.15 * V, -0.3 + 1.1 * V], 0.05, { th: 0.022, r: 0.575, alto: 0.08 + 0.4 * V, bal: [sx * 0.7, 0, 0.04 + 0.3 * sz], ol: 0.55 })}</> : null}</>); };
+    {L("g0", [1.04, -0.14 + 0.5 * V], 0.34, { th: 0.09, r: 0.545, alto: 0.05 + 0.1 * V, bal: B })}{L("g1", [0.78 + 0.1 * V, -0.18 + 0.85 * V], 0.28, { th: 0.1, r: 0.56, alto: 0.07 + 0.3 * V, bal: B })}{L("g2", [0.4 + 0.1 * V, 0.17 + 0.35 * V], 0.2, { th: 0.09, r: 0.565, alto: 0.05 + 0.2 * V, bal: B })}
+    {lod < 2 ? <>{L("h0", [-1.5, 0.95], 0.08, { th: 0.03, r: 0.56, alto: 0.17, bal: [sx * 0.6, 0, sz * 0.5], ol: 0.7 })}{L("h1", [2.6, 0.85], 0.07, { th: 0.028, r: 0.56, alto: 0.14, bal: [sx * 0.6, 0, sz * 0.5], ol: 0.7 })}{L("h2", [0.58 + 0.15 * V, -0.32 + 1.1 * V], 0.05, { th: 0.022, r: 0.575, alto: 0.08 + 0.4 * V, bal: [sx * 0.7, 0, 0.04 + 0.3 * sz], ol: 0.55 })}</> : null}</>); };
 const canudoT = desenho("canudo-duda", 0.4, 1, 260, (g) => { g.fillStyle = "#ffffff"; g.fillRect(-0.2, -0.5, 0.4, 1); g.strokeStyle = "#38b45a"; g.lineWidth = 0.07; for (let i = -4; i < 8; i++) { g.beginPath(); g.moveTo(-0.24, i * 0.16 - 0.5); g.lineTo(0.24, i * 0.16 - 0.34); g.stroke(); } });
 /** nariz arrebitado, orelha e o canudo mordido que ela guarda atrás dela */
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, sx, az }) => { const ri = cl(p.mc * 0.8), lado = sm(0.75, 1.15, Math.abs(az)) * sm(2.2, 1.9, Math.abs(az)); return (<><TM geo={GEO.sphM} c="#ffffff" mk="skin" p={[0, -0.115 + 0.008 * ri, 0.436]} s={[0.1 + 0.014 * ri, 0.085, 0.205]} r={[-0.28, 0, 0]} ol={0.85} noOl={lado < 0.05} />
-  <group position={[-0.512, -0.06, -0.01]} rotation={[0.05, -0.36, -0.12]}><TM geo={GEO.sphM} c="#ffffff" mk="skin" s={[0.07, 0.2, 0.145]} ol={0.85} />{lod < 2 ? <mesh geometry={GEO.torF} material={toonM("#8f7ab8")} position={[-0.034, 0.008, 0.004]} rotation={[0, Math.PI / 2, 0]} scale={[0.075, 0.11, 0.12]} /> : null}</group>
+  <group position={[-0.512, -0.06, -0.01]} rotation={[0.05, -0.36, -0.12]}><TM geo={GEO.sphM} c="#ffffff" mk="skin" s={[0.07, 0.2, 0.145]} ol={0.85} />{lod < 2 ? <mesh geometry={DOBRA_ORELHA} material={toonM("#b3a2d6")} position={[-0.034, 0.008, 0.004]} rotation={C_ORELHA} scale={[0.075, 0.11, 0.12]} /> : null}</group>
   {lod < 2 ? <group position={[-0.545, 0.075, 0.0]} rotation={[1.18 + 0.1 * sx, 0.1, 0.02]}><TM geo={GEO.cyl} c="#ffffff" mat={toonM("#ffffff", "body", canudoT)} s={[0.036, 0.42, 0.036]} ol={0.55} /><group position={[0, 0.235, -0.006]} rotation={[0.5, 0, 0]}><TM geo={GEO.sphL} c="#e9f7ea" s={[0.058, 0.075, 0.016]} ol={0.5} />{[-0.012, 0.014].map((y) => <mesh key={y} geometry={GEO.capo} material={toonM("#7aa886")} position={[0, y, 0.007]} rotation={[0, 0, Math.PI / 2 + y * 9]} scale={[0.007, 0.022, 0.006]} />)}</group></group> : null}</>); };
 
 // ---------------- gola alta: quando ela encolhe os ombros, o queixo some dentro ----------------
