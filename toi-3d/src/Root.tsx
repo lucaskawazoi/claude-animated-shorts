@@ -4,6 +4,7 @@ import { FIME, FolhaElenco } from "./elenco/Folha";
 import { Capas2, N_CAPAS2 } from "./tp2b/capas";
 import { EpB, FIMB } from "./tp2b/Ep";
 import { FIMV, VooPonte } from "./tp2b/voo";
+import { Mochila, QM } from "./tp2b/mochila";
 import { ClipeDuda, FIMC } from "./elenco/Duda";
 import { BANCAS, Bancada, FIMD } from "./elenco/Bancada";
 import { CAPAS, Capas } from "./v4/capa";
@@ -51,6 +52,8 @@ export const Root: React.FC = () => (
     <Composition id="ELENCO" component={FolhaElenco} defaultProps={{}} durationInFrames={FIME * 25} fps={25} width={1920} height={1080} />
     <Composition id="ELENCOlista" component={FolhaElenco} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
     {/* «A porta pesada»: os quatro principais, cada um do seu jeito */}
+    <Composition id="TP2M" component={Mochila} defaultProps={{}} durationInFrames={QM} fps={25} width={1920} height={1080} />
+    <Composition id="TP2Mlista" component={Mochila} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
     <Composition id="TP2V" component={VooPonte} defaultProps={{}} durationInFrames={Math.round(FIMV * 25)} fps={25} width={1920} height={1080} />
     <Composition id="TP2Vleve" component={VooPonte} defaultProps={{ leve: true }} durationInFrames={Math.round(FIMV * 12)} fps={12} width={640} height={360} />
     <Composition id="TP2Vlista" component={VooPonte} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
