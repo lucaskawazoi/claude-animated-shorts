@@ -1,7 +1,7 @@
 // O tecido da cidade: prédios com loja embaixo, casas de telha, calçada, poste, fiação e árvore de rua, espalhados pelos lotes livres ao longo de cada rua. Sempre os mesmos, no mesmo lugar.
 // Lote é sorteado por conta (rnd), nunca por estado: mudar um prédio não move os vizinhos.
 import { V3, mix } from "../v4/num";
-import { LUG, RAMPAS, RESERVA, RIO, RUAS, livre, pisoAv } from "./mapa";
+import { DEPOIS, LUG, RAMPAS, RESERVA, RIO, RUAS, livre, pisoAv } from "./mapa";
 import { M, Obra, mescla, rnd } from "./obra";
 import type { Pe } from "./terreno";
 
@@ -45,14 +45,14 @@ export const ARV: Pe[] = [];
 type Lote = { x: number; z: number; w: number; d: number; ry: number; s: number; rua: string };
 /** quantos andares cabem ali: centro alto, rua de casa baixinha, perto das vistas nada que tape */
 export const andares = (x: number, z: number, r: number): number => { const c = Math.exp(-(((x + 62) / 70) ** 2) - ((z + 14) / 60) ** 2), l = Math.exp(-(((x - 96) / 60) ** 2) - ((z - 6) / 50) ** 2); let n = 1.3 + 7.5 * c + 4.2 * l + 2.2 * r; if (z < -40 && x < -108) n = 1 + 1.4 * r; if (z > 60) n = Math.min(n, 2.2 + 1.2 * r); if (x > 128 && z < 0) n = Math.min(n, 1.4 + 1.6 * r); if (Math.abs(x) < 62 && z > 24) n = Math.min(n, 3 + 2 * r); return Math.max(1, Math.round(n)); };
-export const LOTES: Lote[] = (() => { const L: Lote[] = [], cabe = (r: [number, number, number, number]) => livre(r) && !L.some((q) => { const g = Math.abs(Math.sin(q.ry)) > 0.7, w = (g ? q.d : q.w) / 2 + 0.6, d = (g ? q.w : q.d) / 2 + 0.6; return r[0] < q.x + w && r[2] > q.x - w && r[1] < q.z + d && r[3] > q.z - d; }); let n = 0;
+export const LOTES: Lote[] = (() => { const L: Lote[] = [], cabe = (r: [number, number, number, number]) => livre(r, DEPOIS().map((q) => q.nome)) && !L.some((q) => { const g = Math.abs(Math.sin(q.ry)) > 0.7, w = (g ? q.d : q.w) / 2 + 0.6, d = (g ? q.w : q.d) / 2 + 0.6; return r[0] < q.x + w && r[2] > q.x - w && r[1] < q.z + d && r[3] > q.z - d; }); let n = 0;
   const poe = (x: number, z: number, w: number, d: number, ry: number, rua: string) => { const g = Math.abs(Math.sin(ry)) > 0.7, a = (g ? d : w) / 2, b = (g ? w : d) / 2, r: [number, number, number, number] = [x - a, z - b, x + a, z + b]; if (Math.abs(x) - a < 45 || !cabe(r)) return false; L.push({ x, z, w, d, ry, s: ++n * 1.37 + 0.5, rua }); return true; };
   for (const r of RUAS) { const vert = r.a[0] === r.b[0], av = r.nome.startsWith("Avenida"), t0 = Math.min(vert ? r.a[1] : r.a[0], vert ? r.b[1] : r.b[0]), t1 = Math.max(vert ? r.a[1] : r.a[0], vert ? r.b[1] : r.b[0]); for (const lado of [-1, 1]) for (let t = t0 + 2; t < t1 - 5; ) { const w = 8.5 + 5.5 * rnd(n * 3.3 + t), d = av ? 12 : 9 + 3 * rnd(n * 5.1 + t), off = r.w / 2 + 2.4 + d / 2, c = t + w / 2, base = vert ? r.a[0] : r.a[1], ok = vert ? poe(base + lado * off, c, w, d, lado > 0 ? -Math.PI / 2 : Math.PI / 2, r.nome) : poe(c, base + lado * off, w, d, lado > 0 ? Math.PI : 0, r.nome); t += ok ? w + 0.35 + (rnd(n * 7.7) > 0.8 ? 3 : 0) : 1.6; } }
   // rampas da avenida: prédios ao lado do viaduto, afastados
   for (const { x0, x1 } of RAMPAS) for (const lado of [-1, 1]) for (let x = Math.min(x0, x1) + 6; x < Math.max(x0, x1) - 6; ) { const w = 9 + 4 * rnd(x), ok = poe(x + w / 2, -2.8 + lado * 15, w, 11, lado > 0 ? Math.PI : 0, "rampa"); x += ok ? w + 0.5 : 1.8; }
   // miolo dos quarteirões e a borda da cidade: casas de fundo
   for (let i = 0; i < 1500; i++) { const x = mix(-268, 268, rnd(i * 1.31 + 2)), z = mix(-126, 128, rnd(i * 2.17 + 5)), w = 8 + 4 * rnd(i * 3.1), d = 8 + 3 * rnd(i * 4.3); if (rnd(i * 9.1) > 0.35 || Math.abs(x) > 150) poe(x, z, w, d, [0, Math.PI / 2, Math.PI, -Math.PI / 2][Math.floor(rnd(i * 5.7) * 4)], "miolo"); }
-  return L; })();
+  return L.filter((l) => { const g = Math.abs(Math.sin(l.ry)) > 0.7, w = (g ? l.d : l.w) / 2, d = (g ? l.w : l.d) / 2; return !DEPOIS().some(({ r }) => l.x - w < r[2] && l.x + w > r[0] && l.z - d < r[3] && l.z + d > r[1]); }); })();
 /** tudo o que é lote: prédio ou casinha */
 export const bairro = (o: Obra) => { for (const l of LOTES) { const r = rnd(l.s * 2.3), n = andares(l.x, l.z, r), cor = PAREDE[Math.floor(rnd(l.s * 4.1) * PAREDE.length)]; if (n > 2) o.em([l.x, 0, l.z], l.ry, () => o.cx([0, 0.05, 0.6], [l.w + 1.6, 0.13, l.d + 4], "#d8cbd2", { m: M.calcada, ol: 0 })); o.em([l.x, 0, l.z], l.ry, () => (n <= 2 ? casinha(o, l.w - 0.8, Math.min(l.d, 9) - 0.6, n, cor, l.s) : predio(o, l.w, l.d, n, cor, l.s, { loja: l.rua !== "miolo" }))); if (l.rua === "miolo" || rnd(l.s * 6.1) > 0.6) { const c = Math.cos(l.ry), s = Math.sin(l.ry), q = l.d / 2 + 2.8, x = l.x - s * q + c * l.w * 0.3, z = l.z - c * q - s * l.w * 0.3; if (livre([x - 1, z - 1, x + 1, z + 1]) && !LOTES.some((m) => Math.abs(m.x - x) < 6.5 && Math.abs(m.z - z) < 6.5)) ARV.push([x, 0, z, 0.8 + 0.5 * rnd(l.s), rnd(l.s * 3)]); } } };
 /** ruas, calçadas, faixas, rampas com muro de arrimo e guarda-corpo, cais do rio, postes e fios */
