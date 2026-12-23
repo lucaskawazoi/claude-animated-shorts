@@ -1,3 +1,4 @@
+import { Raiz3 } from "./tp3/Root";
 import { FIMA, FolhaAdultos } from "./elenco/FolhaAdultos";
 import { FIMP, Porta } from "./elenco/porta";
 import { FIME, FolhaElenco } from "./elenco/Folha";
@@ -32,6 +33,7 @@ const Uau: React.FC<{ leve?: boolean }> = ({ leve }) => <Filme planos={UAU} fim=
 // ToiFilm: a abertura animada inteira, 1920×1080 a 25 quadros/s (o mesmo ritmo da referência), 515 quadros = 20,6 s.
 export const Root: React.FC = () => (
   <>
+    {Raiz3()}
     <Composition id="ToiBeats" component={Beats} durationInFrames={BEATS.length} fps={25} width={1280} height={720} />
     <Composition id="BonecosPose" component={BonecosPose} durationInFrames={5} fps={25} width={1920} height={1080} />
     <Composition id="BonecosCena" component={BonecosCena} durationInFrames={5} fps={25} width={1920} height={1080} />

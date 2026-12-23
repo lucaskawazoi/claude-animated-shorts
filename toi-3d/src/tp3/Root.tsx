@@ -1,0 +1,5 @@
+// Composições do TP3 «Nesta cidade, ninguém PISA no CHÃO». Função (não componente): o Remotion lê a lista de `Composition` direto.
+import React from "react";
+import { Composition } from "remotion";
+import { Capas3, N_CAPAS3 } from "./capa";
+export const Raiz3 = () => <React.Fragment><Composition id="TP3capa" component={Capas3} durationInFrames={N_CAPAS3} fps={25} width={1920} height={1080} /></React.Fragment>;
