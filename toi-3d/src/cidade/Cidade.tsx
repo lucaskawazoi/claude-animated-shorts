@@ -11,6 +11,7 @@ import { miudeza } from "./miudeza";
 import { LuzDeRua } from "./noite";
 import { Transito } from "./transito";
 import { LUGARES } from "./lugares/indice";
+import { Vazio } from "./gente";
 import type { PV } from "./lugar";
 
 /** espelho d'água: um plano com a matéria «água»; `corre` = m/s para o sul */
@@ -20,5 +21,5 @@ const VP = ["#2f7d4f", "#3a8a4c", "#256b52", "#4c9a50", "#1f5f4c"], VC = ["#4fae
 /** só o que não se mexe e não tem dono: chão, serra, água, ruas, quarteirões, árvores */
 export const Base: React.FC<{ cam: V3 }> = ({ cam }) => (<><Fixo nome="chao" f={(o: Obra) => { chao(o); pico(o); }} cam={cam} lado={160} /><Agua /><Fixo nome="ruas" f={ruas} cam={cam} /><Fixo nome="bairro" f={bairro} cam={cam} /><Fixo nome="miudeza" f={miudeza} cam={cam} />
   <Plantacao nome="pinheiros" pes={pinheiros} g={pinhoG} cor={(r) => VP[Math.floor(r * 4.99)]} cam={cam} longe={620} /><Plantacao nome="mato" pes={mato} g={copaG} cor={(r) => VC[Math.floor(r * 5.15)]} cam={cam} longe={260} canteiro={80} /><Plantacao nome="copas" pes={() => ARV} g={copaG} cor={(r) => VC[Math.floor(r * 5.4)]} cam={cam} /></>);
-export const Cidade: React.FC<Omit<PV, "desde" | "marcas" | "noite"> & Partial<Pick<PV, "desde" | "marcas" | "noite">> & { /** lugares que não entram (a cena traz o seu) */ sem?: string[] }> = ({ sem = [], desde = () => -99, marcas = ["ep1"], noite = 0, ...p }) => (<><Base cam={p.cam} /><LuzDeRua cam={p.cam} noite={noite} /><Transito t={p.t} noite={noite} />
-  {LUGARES.filter((l) => !sem.includes(l.nome)).map((l) => <React.Fragment key={l.nome}>{l.fixo ? <Fixo nome={`l-${l.nome}`} f={l.fixo} cam={p.cam} /> : null}{l.Vivo && Math.hypot(p.cam[0] - l.centro[0], p.cam[1] - l.centro[1], p.cam[2] - l.centro[2]) < l.raio ? <l.Vivo {...p} desde={desde} marcas={marcas} noite={noite} /> : null}</React.Fragment>)}</>);
+export const Cidade: React.FC<Omit<PV, "desde" | "marcas" | "noite"> & Partial<Pick<PV, "desde" | "marcas" | "noite">> & { /** lugares que não entram (a cena traz o seu) */ sem?: string[]; /** lugares de pé, mas sem ninguém. Na escola os móveis ficam; nos outros, só o que não se mexe */ semGente?: string[]; /** relógio de cada lugar, em segundos de atraso (voos montados de trechos) */ desloca?: Record<string, number> }> = ({ sem = [], semGente = [], desloca = {}, desde = () => -99, marcas = ["ep1"], noite = 0, ...p }) => (<><Base cam={p.cam} /><LuzDeRua cam={p.cam} noite={noite} /><Transito t={p.t} noite={noite} semCarro={!sem.includes("transito")} />
+  {LUGARES.filter((l) => !sem.includes(l.nome)).map((l) => <React.Fragment key={l.nome}>{l.fixo ? <Fixo nome={`l-${l.nome}`} f={l.fixo} cam={p.cam} /> : null}{l.Vivo && Math.hypot(p.cam[0] - l.centro[0], p.cam[1] - l.centro[1], p.cam[2] - l.centro[2]) < l.raio && (l.nome === "escola" || !semGente.includes(l.nome)) ? <Vazio.Provider value={l.nome === "escola" && (semGente.includes("escola") || p.hora < 6.3 || p.hora > 18.7)}><l.Vivo {...p} t={p.t - (desloca[l.nome] ?? 0)} desde={desde} marcas={marcas} noite={noite} /></Vazio.Provider> : null}</React.Fragment>)}</>);

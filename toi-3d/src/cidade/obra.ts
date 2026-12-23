@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { V3 } from "../v4/num";
 
 /** matérias (o desenho de cada uma mora em `materia.ts`) */
-export const M = { liso: 0, reboco: 1, tijolo: 2, telha: 3, madeira: 4, asfalto: 5, calcada: 6, grama: 7, janela: 8, vidro: 9, luz: 10, rocha: 11, folha: 12, terra: 13, metal: 14, listra: 15, agua: 16, pedra: 17, neve: 18 } as const;
+export const M = { liso: 0, reboco: 1, tijolo: 2, telha: 3, madeira: 4, asfalto: 5, calcada: 6, grama: 7, janela: 8, vidro: 9, luz: 10, rocha: 11, folha: 12, terra: 13, metal: 14, listra: 15, agua: 16, pedra: 17, neve: 18, mural: 19 } as const;
 export type Op = { /** matéria */ m?: number; /** giro do objeto */ r?: V3; /** cor e matéria só do topo */ topo?: [string, number?]; /** espessura do contorno em m (0 = sem) */ ol?: number; /** só aparece de perto (até ≈ 90 m) */ perto?: boolean; semente?: number; /** parâmetros livres da matéria (a, b) */ k?: [number, number]; /** m por unidade de uv */ uv?: number; semBase?: boolean };
 type Pilha = { P: number[]; N: number[]; C: number[]; U: number[]; K: number[]; I: number[]; tP: number[]; tN: number[]; tW: number[]; tI: number[] };
 const nova = (): Pilha => ({ P: [], N: [], C: [], U: [], K: [], I: [], tP: [], tN: [], tW: [], tI: [] });

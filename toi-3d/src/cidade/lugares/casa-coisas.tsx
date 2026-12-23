@@ -5,6 +5,11 @@ import { G, ell, txt } from "../../paint";
 import { PI, V3, cl, mix, sm } from "../../v4/num";
 import { GEO, TM, Traco, desenho, toonM } from "../../v4/malha";
 import { M, Obra, Op, guarda, mescla, rnd } from "../obra";
+import { LAMPADAS } from "../quarteirao";
+import { P as PO, World, anda, seq } from "../../v4/cena-util";
+import type { Def, PoseP } from "../../v4/atuar";
+import { Alguem, At } from "../gente";
+import { Repete } from "../malhas";
 
 // ---------------- parado ----------------
 const TORO = () => guarda("toro-b", () => new THREE.TorusGeometry(0.5, 0.06, 8, 26)), TOROG = () => guarda("toro-g", () => new THREE.TorusGeometry(0.5, 0.16, 10, 26)), BOLA = () => guarda("bola-b", () => new THREE.SphereGeometry(0.5, 12, 8)), CONE = () => guarda("cone-b", () => new THREE.ConeGeometry(0.5, 1, 12));
@@ -36,6 +41,8 @@ export const pegadinha = (o: Obra, x: number, y: number, z: number, s: number, c
 // ---------------- o que se mexe ----------------
 export type Linha = { a: V3; b: V3; n: number; barriga?: number };
 const noFio = (l: Linha, u: number): V3 => [mix(l.a[0], l.b[0], u), mix(l.a[1], l.b[1], u) - 4 * (l.barriga ?? 0.5) * u * (1 - u), mix(l.a[2], l.b[2], u)];
+/** varal de lâmpadas (parado): uma a cada 1,3 m; à noite acende, com halo e poça de luz a cada 6 m. Chame em `fixo` */
+export const lampadas = (o: Obra, L: Linha[], chao = 0.06) => { for (const l of L) { const d = Math.hypot(l.b[0] - l.a[0], l.b[2] - l.a[2]), n = Math.round(d / 1.3), z = Math.max(1, Math.round(d / 6)); for (let i = 1; i < n; i++) { const p = noFio(l, i / n); o.cil([p[0], p[1] - 0.1, p[2]], 0.035, 0.035, 0.09, "#46416a", { ol: 0, perto: true }, 6); o.esf([p[0], p[1] - 0.17, p[2]], [0.15, 0.18, 0.15], ["#ffe6a8", "#ffd9c0", "#fff3c0"][i % 3], { m: M.luz, k: [1, 1.7], ol: 0.008, semente: 0.05 }); } for (let i = 0; i < z; i++) { const p = noFio(l, (i + 0.5) / z), q = o.mundo([p[0], p[1] - 0.17, p[2]]); LAMPADAS.push([q[0], q[1], q[2], chao]); } } };
 /** o fio das bandeirinhas (parado): chame em `fixo` com a mesma lista */
 export const fios = (o: Obra, L: Linha[]) => { for (const l of L) for (let i = 0; i < l.n; i++) o.barra(noFio(l, i / l.n), noFio(l, (i + 1) / l.n), 0.012, "#fff6df", { ol: 0.006, perto: true }, 4); };
 const triG = (() => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0, -1, 0], 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setIndex([0, 2, 1]); return g; })();
@@ -63,4 +70,19 @@ export const Ondas: React.FC<{ p: V3; d: V3; u: number; c?: string; n?: number; 
 export const mira = (p: V3, ry: number, cam: V3, alto = 1.2, lim = 1.15): { ny: number; np: number } => { const a = Math.atan2(cam[0] - p[0], cam[2] - p[2]) - ry, d = Math.atan2(Math.sin(a), Math.cos(a)), D = Math.hypot(cam[0] - p[0], cam[2] - p[2]); return { ny: cl(d, -lim, lim), np: cl(-Math.atan2(cam[1] - p[1] - alto, Math.max(0.6, D)) * 0.8, -0.55, 0.45) }; };
 /** polos do cotovelo por fora: mão na frente do corpo sem virar «boneco sem braço» */
 export const ABERTO: { pl0: V3; pl1: V3 } = { pl0: [-0.79, -0.51, 0.34], pl1: [0.79, -0.51, 0.34] };
-void ell; void txt; void toonM;
+void ell; void txt; void toonM; void PO; void anda;
+
+// ---------------- 2ª demão: janela e sacada de gente, peça solta que se mexe, morador com assunto ----------------
+/** vão de janela com venezianas abertas e parapeito; base do vão em `p`, frente em +z */
+export const vao = (o: Obra, p: V3, ry: number, w = 1.3, h = 1.5, cor = "#38a0a8", dentro = "#3a2a5a") => o.em(p, ry, () => { const CL = "#fffaf0"; o.cx([0, h / 2, 0.03], [w, h, 0.08], dentro, { ol: 0 }); for (const k of [-1, 1]) { o.cx([k * (w / 2 + w * 0.25), h / 2, 0.1], [w * 0.46, h, 0.07], cor, { m: M.madeira, ol: 0.022 }); o.cx([k * (w / 2 + 0.03), h / 2, 0.08], [0.1, h + 0.1, 0.16], CL, { ol: 0.014 }); } o.cx([0, h + 0.06, 0.1], [w + 0.24, 0.14, 0.22], CL, { ol: 0.018 }); o.cx([0, -0.06, 0.22], [w + 0.34, 0.12, 0.5], CL, { ol: 0.02 }); });
+/** sacadinha com porta aberta e peitoril de tábua (esconde a perna, mostra o gesto); piso em `p`, frente em +z, quem está nela fica em z ≈ 0,5 */
+export const sacada = (o: Obra, p: V3, ry: number, w = 2.4, cor = "#8a55dd", porta = "#38a0a8") => o.em(p, ry, () => { const CL = "#fffaf0"; o.cx([0, 1.05, 0.04], [1.2, 2.1, 0.1], "#3a2a5a", { ol: 0 }); for (const k of [-1, 1]) o.cx([k * 0.94, 1.05, 0.1], [0.62, 2.1, 0.07], porta, { m: M.madeira, ol: 0.022 }); o.cx([0, 2.18, 0.1], [2.1, 0.14, 0.22], CL, { ol: 0.018 }); o.cx([0, -0.08, 0.62], [w + 0.1, 0.16, 1.3], CL, { ol: 0.025 }); for (const k of [-1, 1]) { o.barra([k * w * 0.38, -0.14, 1.1], [k * w * 0.38, -0.85, 0.05], 0.05, CL, { ol: 0.014 }); o.cx([k * w / 2, 0.36, 0.64], [0.07, 0.72, 1.2], cor, { m: M.madeira, ol: 0.018 }); } for (let i = 0; i < 6; i++) o.cx([-w / 2 + ((i + 0.5) * w) / 6, 0.36, 1.23], [w / 6 - 0.05, 0.72, 0.06], i % 2 ? cor : mescla(cor, "#ffffff", 0.28), { m: M.madeira, ol: 0.014 }); o.cx([0, 0.76, 1.23], [w + 0.1, 0.09, 0.14], CL, { ol: 0.018 }); });
+/** uma peça só que se mexe (um desenho mais o traço); `f` em volta do zero */
+export const Um: React.FC<{ nome: string; f: (o: Obra) => void; p: V3; ry?: number; rx?: number; rz?: number; k?: number; sombra?: boolean }> = ({ nome, f, sombra, ...w }) => <Repete nome={nome} f={f} n={1} sombra={sombra} onde={() => w} />;
+type Olha = { ny: number; np: number };
+/** morador com assunto: `faz` é o verbo dele; em `u` ≥ 0 a câmera chegou e vale `reage`, com o olhar que a segue. `w` prende mão e pé quadro a quadro */
+export const Morador: React.FC<{ d: Def; p: V3 | ((u: number, tt: number) => V3); ry: number | ((u: number, tt: number) => number); t: number; cam: V3; u?: number; seed: number; faz: (tt: number, u: number) => PoseP; reage?: (tt: number, m: Olha, u: number) => PoseP; w?: (tt: number, u: number, pos: V3, ry: number) => Partial<World>; em?: number; alto?: number; cabeca?: React.ReactNode; mao0?: React.ReactNode; mao1?: React.ReactNode }> = ({ d, p, ry, t, cam, u = -9, seed, faz, reage, w, em = 0.12, alto = 1.3, ...r }) => { const u0 = u === -99 ? -9 : u, at: At = (tt) => { const x = tt - t + u0, pos = typeof p === "function" ? p(x, tt) : p, g = typeof ry === "function" ? ry(x, tt) : ry, a = faz(tt, x); return { p: reage ? seq(x, [[-90, [a]], [0.02, [reage(tt, mira(pos, g, cam, alto, 1.3), x)], em, "back"]]) : seq(0, [[-1, [a]]]), w: { pos, ry: g, ...ABERTO, ...w?.(tt, x, pos, g) } }; }; return <Alguem d={d} at={at} t={t} cam={cam} seed={seed} {...r} />; };
+/** galinha de quintal, frente em +x, pés em zero */
+export const galinha = (c = "#ffffff") => (o: Obra) => { o.esf([0, 0.26, 0], [0.42, 0.32, 0.3], c, { ol: 0.016 }); o.esf([-0.2, 0.38, 0], [0.2, 0.28, 0.1], mescla(c, "#b5654a", 0.25), { ol: 0.013 }); o.esf([0.17, 0.46, 0], [0.18, 0.22, 0.17], c, { ol: 0.013 }); o.cil([0.27, 0.42, 0], 0.035, 0.0, 0.1, "#ffb52e", { r: [0, 0, -PI / 2], ol: 0.006 }, 6); for (const x of [0.11, 0.18]) o.esf([x, 0.59, 0], [0.09, 0.1, 0.05], "#e8302a", { ol: 0.008 }); o.esf([0.24, 0.36, 0], [0.05, 0.09, 0.04], "#e8302a", { ol: 0.006 }); for (const k of [-1, 1]) { o.esf([0.22, 0.49, k * 0.075], [0.04, 0.05, 0.02], "#1a1530", { ol: 0 }); o.esf([-0.03, 0.28, k * 0.15], [0.28, 0.18, 0.06], mescla(c, "#b5654a", 0.18), { ol: 0.01 }); o.barra([0, 0.14, k * 0.07], [0.02, 0, k * 0.07], 0.014, "#ffb52e", { ol: 0.004 }); } };
+/** desenho de giz no chão, na altura `y` */
+export const giz = (o: Obra, a: [number, number], b: [number, number], y: number, cor = "#ffffff", w = 0.05) => o.cx([(a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2], [w, 0.008, Math.hypot(b[0] - a[0], b[1] - a[1]) + w * 0.6], cor, { r: [0, Math.atan2(b[0] - a[0], b[1] - a[1]), 0], ol: 0 });
