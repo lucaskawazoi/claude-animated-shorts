@@ -32,14 +32,14 @@ const forca = (u: number, k: any[] = [], f = 1): { p: Pose; w: World } => ({ p: 
 
 // b2.1 · o mesmo rosto da ponte: a noite abre em íris e o monstro era um pote
 const CARA0 = (() => { const s = forca(0, [], 0); return naCabeca(HEROI, solve(HEROI, s.p, { ...s.w }), [0, 0, 0]); })();
-const p1 = (c: Ctx) => { const { tt } = c, e = ease("io", (tt - 0.12) / 1.25), D0 = 0.56 / (0.45 * 2 * Math.tan((17 * PI) / 180)); const l = mix3(CARA0, [0.36, 0.8, -0.2], e), d = mix(D0, 3.02, e) - 0.16 * sm(1.3, 2.6, tt);
+const p1 = (c: Ctx) => { const { tt } = c, e = ease("io", (tt - 0.12) / 1.25), D0 = 0.56 / (0.45 * 2 * Math.tan((17 * PI) / 180)); const l = mix3(CARA0, [0.36, 0.86, -0.2], e), d = mix(D0, 3.02, e) - 0.16 * sm(1.3, 2.6, tt);
   const cam: Cam = { p: [mix(l[0], 0.12, e), l[1] + 0.16 * e, l[2] + d], l, fov: 34 }, r = mix(250, 1500, ease("in", cl((tt - 0.04) / 0.62))), op = 1 - sm(0.5, 0.72, tt);
   return S(cam, <><Cantina c={c} cam={cam} /><Eu c={c} cam={cam.p} q={1500} seed={1} at={(u) => forca(u, [[1.42, [F.furia, { nr: -0.1, blush: 0.9, sh: 0.9 }], 0.14], [1.95, [F.vesgo, { nr: 0.02, np: 0.26, blush: 0.9, sh: 0.5 }], 0.16], [2.3, [F.forcaUm, { nr: 0.12, np: 0, sh: 0.9 }], 0.12]])} /></>, { luz: <LuzCantina alvo={[0.3, 0.7, -0.2]} r={mix(1.4, 3, e)} />, foco: [0, 1, -0.1], faixa: 1.6, boke: 1.8, ao: 0.2,
     dom: op <= 0.01 ? null : <AbsoluteFill style={{ opacity: op, background: `radial-gradient(circle at 50% 50%, rgba(24,22,92,0) ${r}px, rgba(24,22,92,0.96) ${r * 1.42}px, rgb(20,18,80) ${r * 1.9}px)` }} /> }); };
 
 // b2.2 · «Tentativa quarenta.» o Gil risca sem levantar os olhos
 const RISCA = 0.78;
-const p2 = (c: Ctx) => { const { tt } = c, cam: Cam = { p: [2.12 - 0.05 * tt, 1.34, 1.86], l: [0.98, 0.98, -0.33], fov: 35 };
+const p2 = (c: Ctx) => { const { tt } = c, cam: Cam = { p: [2.12 - 0.05 * tt, 1.34, 1.86], l: [0.98, 1.04, -0.33], fov: 38 };
   return S(cam, <><Cantina c={c} cam={cam} semGil sem={[6, 8]} /><GilC c={c} cam={cam} q={1200} n={tt > RISCA ? 40 : 39} escreve={win(tt, RISCA - 0.14, RISCA + 0.12, 0.05) * 1.6} diz={[38.2, 39.54]} ex={[[0.5, P(F.tedio, { o0: 0.46, o1: 0.46, np: 0.46, gy: -0.8 }), 0.2], [RISCA + 0.22, P({ np: 0.4, b1: 0.75, o1: 0.62, ms: 0.5, nr: 0.05 }), 0.16], [1.5, P({ b1: 0, np: 0.45, nr: 0 }), 0.2]]} />
     <Eu c={c} cam={cam.p} q={900} seed={1} at={(u) => forca(u, [[0.5, [F.furia, { nr: -0.14, sh: 0.9 }], 0.14], [1.15, [F.dor, { nr: 0.1 }], 0.14]])} /></>, { luz: <LuzCantina alvo={[1.0, 0.8, -0.2]} r={2.2} />, foco: [1.45, 1.2, -0.1], faixa: 0.7, boke: 2.2, ao: 0.25 }); };
 
