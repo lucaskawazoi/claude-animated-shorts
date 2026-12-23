@@ -250,14 +250,14 @@ const B4b: Shot = {
 };
 
 // ---------- B4c · ¡Seguían en México! o povoado de verdade, com a raia longe, atrás dele ----------
-const LEJ = 28, NOC: V2 = [596, 292];
+const LEJ = 28, NOC: V2 = [596, 330];
 const HILO6: Pts = (t) => [-260, -60, 140, 330, 470, NOC[0] - 8, NOC[0] + 8, 740, 900, 1080, 1280].map((x, i) => [x, NOC[1] + (i === 5 || i === 6 ? 0 : 58 * (Math.abs(x - NOC[0]) / 620) + 30 * Math.sin((Math.min(1, Math.abs(x - NOC[0]) / 620)) * Math.PI) + 2.4 * Math.sin(t * 9 + i))] as V2);
 const FES: Pc = { src: "vec-fiesta-1", px: 506, py: 1150, ph: 432, d: D, base: true };
 const pula = (t: number, k = 0) => Math.abs(Math.sin(((t - T5) / 0.3) * Math.PI + k));
 const B4c: Shot = {
   a: T5, b: T6, focus: 10, fade: 0.1, desf: () => 0,
   cam: [KV(T5, ver(OBR, [570, 616], D, 1.34), 0), KV(T5 + 0.12, ver(OBR, [568, 622], D, 1.32), 0, "l"), KV(T5 + 0.6, ver(OBR, [528, 762], D, 0.98), -0.8, "io"), KV(T6 + 0.3, ver(OBR, [528, 766], D, 1.03), 0.6, "l")],
-  layers: [...fundo(OBR), L(OBR, { ...EST, px: NOC[0], py: 560, ph: 340, d: LEJ + 0.1 }), fio(OBR, 26.3, HILO6, 10), tela(OBR, 26.2, <><ellipse cx={NOC[0]} cy={374} rx={46} ry={12} fill="#6d6a8a" /><ellipse cx={NOC[0] - 6} cy={370} rx={30} ry={6} fill="#8f89a8" /></>), tela(OBR, LEJ - 0.1, <Nudo no={() => NOC} de={0} e={20} lw={9} />),
+  layers: [...fundo(OBR), sombra(OBR, [NOC[0], 493], 130, {}, 0.8), L(OBR, { ...EST, px: NOC[0], py: 488, ph: 205, d: 26.35 }), fio(OBR, 26.3, HILO6, 10), tela(OBR, 26.25, <><Nudo no={() => NOC} de={0} e={15} lw={7} /><path d="M 548 494 C 556 474, 572 468, 578 456 C 586 448, 606 447, 614 457 C 622 468, 638 474, 646 494 Z" fill="#94775a" stroke="#4a3420" strokeWidth={3} strokeLinejoin="round" /><path d="M 566 484 q 8 -9 14 -4 M 600 470 q 9 -6 14 2 M 612 487 q 8 -7 14 -1" fill="none" stroke="#6b5138" strokeWidth={3} strokeLinecap="round" /></>),
     tela(OBR, D + 0.02, <><path d="M 640 1000 L 640 480" stroke="#3a2412" strokeWidth={15} strokeLinecap="round" /><path d="M 638 998 L 638 482" stroke="#8a5f36" strokeWidth={7} strokeLinecap="round" /><circle cx={640} cy={474} r={11} fill="#e0a637" stroke="#3a2412" strokeWidth={4} /></>),
     sombra(OBR, [640, 1002], 90), Hc(OBR, (w) => <Bandera p="MX" w={w} />, [640 + 106, 490 + 62], D + 0.018, 210, 126),
     sombra(OBR, [506, 1154], 560, { mv: (t) => ({ s: 1 - 0.18 * pula(t) }) }, 0.6),
@@ -340,7 +340,7 @@ const B5b: Shot = {
 export const SHOTS_B: Shot[] = [B1, B2, B3, B4a, B4b, B4c, B5a, B5b];
 export const SHOTS = SHOTS_B;
 export const CARTOES_B: Cartao[] = [
-  { src: "bartlett-p215", a: BAI + 0.02, b: BAI + 1.52, w: 430, titulo: "LIBRO REAL · 1854", sub: "«firing of cannon and a grand ball»", rot: -2, lado: "e", foco: [0.45, 0.24] },
+  { src: "bartlett-p215", a: BAI + 0.02, b: BAI + 1.52, w: 430, titulo: "LIBRO DE 1854", sub: "«cañonazos y un gran baile»", rot: -2, lado: "e", foco: [0.45, 0.24] },
 ];
 export const ROTULOS_B: Rotulo[] = [
   { a: FRON + 0.1, b: NADIE + 0.1, txt: "SOLO EN UN MAPA", cor: "branco" },

@@ -34,7 +34,7 @@ const Um: React.FC<{ c: Cartao; t: number }> = ({ c, t }) => {
         </div>
         <div style={{ fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: 48, color: "#2a2018", marginTop: 9,
           letterSpacing: 1, maxWidth: Math.max(c.w, 520), lineHeight: 1.1, whiteSpace: "nowrap" }}>{c.titulo}</div>
-        {c.sub ? <div style={{ fontFamily: "'Courier New', Courier, monospace", fontSize: 30, color: "#4a3d30", marginTop: 4,
+        {c.sub ? <div style={{ fontFamily: "'Courier New', Courier, monospace", fontWeight: 700, fontSize: 36, color: "#4a3d30", marginTop: 4,
           maxWidth: Math.max(c.w, 520), lineHeight: 1.1 }}>{c.sub}</div> : null}
       </div>
     </div>
