@@ -2,6 +2,7 @@
 // VOO 3 (anoitece): sai do rosto dele no alto da ponte, acha a lanterna embaixo, a janela da Duda, a do menino, e recua até a cidade inteira acesa com o topete de pedra contra a lua.
 // As três peças são filmes separados colados sem corte: a última parada do VOO 2 e a primeira do VOO 3 são a câmera da CORRIDA nos segundos 0 e 9,4 (`ferramentas/olho.ts`).
 import type { Folha } from "../direcao";
+import { BASE3 } from "./corrida";
 export const VOO2: Folha = { nome: "voo2", dur: 34, base: 60, molha: 0, horas: [[0, 15.4], [12, 15.8], [24, 16.2], [34, 16.6]], exp: [[0, 1.2], [1.2, 1.2], [2, 1]], mao: [[0, 0.3], [3, 0.7], [34, 0.5]],
   rota: [
     { t: 0, em: [139.25, 0.86, -50.05], olha: [138.2, 1.48, -52.79], fov: 40, foco: 1.35, nota: "ele na carteira: toca o sinal" },
@@ -44,7 +45,7 @@ export const VOO2: Folha = { nome: "voo2", dur: 34, base: 60, molha: 0, horas: [
     { t: 34, em: [-150.33, 0.87, 22.5], olha: [-153.27, 1.09, 21.82], fov: 46, pousa: 1, nota: "emenda com a CORRIDA" },
   ],
   deixas: [{ quem: "gato", faz: "acorda", quando: { dist: 12 } }, { quem: "prefeito", faz: "conta", quando: { dist: 12 } }, { quem: "bombeiros", faz: "descem", quando: { dist: 14 } }] };
-export const VOO3: Folha = { nome: "voo3", dur: 22, base: 104, molha: 0.3, horas: [[0, 16.6], [2.2, 17.6], [6, 18.6], [10, 19.4], [22, 20.4]], exp: [[0, 1], [4, 1.15], [22, 1.25]], mao: [[0, 0.3], [22, 0.3]],
+export const VOO3: Folha = { nome: "voo3", dur: 22, base: BASE3, molha: 0.3, horas: [[0, 16.6], [2.2, 17.6], [6, 18.6], [10, 19.4], [22, 20.4]], exp: [[0, 1], [4, 1.15], [22, 1.25]], mao: [[0, 0.3], [22, 0.3]],
   rota: [
     { t: 0, em: [27.55, 11.35, -2.31], olha: [26.63, 10.95, 0], fov: 50, nota: "ele olha para onde o parafuso caiu" },
     { t: 1.4, em: [27.9, 11.2, -2.8], olha: [26.5, 10.7, 0], fov: 48 },
