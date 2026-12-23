@@ -1,4 +1,5 @@
 // bun src/cidade/ferramentas/relatorio.ts VOO1 : confere um voo sem desenhar. Deixas, velocidade, giro, parede e chão no caminho, e trecho morto (mais de 0,6 s sem ninguém agir perto da câmera).
+import "./dom";
 import { Obra, Caixa } from "../obra"; import { bairro } from "../quarteirao"; import { LUGARES, QUEM } from "../lugares/indice"; import { alto } from "../terreno"; import { dirige } from "../direcao"; import { VOO1 } from "../voos/voo1";
 const V = dirige(({ VOO1 } as any)[process.argv[2] ?? "VOO1"], QUEM), f = V.f, C: Caixa[] = []; { const o = new Obra("x"); bairro(o); C.push(...o.caixas); } for (const l of LUGARES) if (l.fixo) { const o = new Obra(l.nome); l.fixo(o); C.push(...o.caixas); }
 console.log("DEIXAS (99 = a câmera nunca chega)"); for (const [k, t] of Object.entries(V.H).sort((a, b) => a[1] - b[1])) console.log(`  ${t.toFixed(2)} ${k}`);

@@ -1,32 +1,5 @@
 // VOO 1 · da serra à carteira, sem corte, o sol nascendo no caminho (5h55 → 7h30). A rota sai do mapa da diretora (`enderecos.json` → voo1), afinada aqui.
 import type { Folha } from "../direcao";
+import * as A from "./v1a"; import * as B from "./v1b"; import * as C from "./v1c"; import * as D from "./v1d";
 export const VOO1: Folha = { nome: "voo1", dur: 30, molha: 0.5, horas: [[0, 5.92], [6, 6.45], [10.2, 6.85], [17, 7.15], [24, 7.4], [30, 7.6]], mao: [[0, 0.3], [9, 0.8], [30, 0.5]],
-  rota: [
-    { t: 0, em: [20, 165, -500], olha: [-20, 100, -440], fov: 52, nota: "o bico da serra" },
-    { t: 1.0, em: [-8, 122, -480], olha: [-46, 70, -440] },
-    { t: 2.2, em: [-52, 70, -445], olha: [-120, 52, -424], nota: "encosta no trem" },
-    { t: 3.4, em: [-112, 58, -423], olha: [-164, 42, -392], nota: "por dentro do vagão" },
-    { t: 4.4, em: [-168, 44, -392], olha: [-206, 24, -322], nota: "sai pela janela" },
-    { t: 5.6, em: [-206, 26, -322], olha: [-206, 5, -230], nota: "riacho" },
-    { t: 7.0, em: [-206, 6, -208], olha: [-180, 0, -165], nota: "espia a boca do túnel" },
-    { t: 7.8, em: [-172, 1.0, -160], olha: [-180, 3, -120], nota: "rente ao lago" },
-    { t: 8.5, em: [-184, 9, -114], olha: [-190, 0, -100], nota: "a pegada, do alto" },
-    { t: 9.3, em: [-164, 3.4, -84], olha: [-164, 1.4, -60], nota: "quintal do Hajrudin" },
-    { t: 10.2, em: [-164, 1.4, -57], olha: [-140, 1.6, -57] },
-    { t: 11.6, em: [-122, 1.4, -56], olha: [-117, 1.6, -30], nota: "esquina dos patos" },
-    { t: 13.0, em: [-118, 1.8, 4], olha: [-116, 1.6, 26], nota: "varal" },
-    { t: 14.4, em: [-112, 2.0, 32], olha: [-104, 2.4, 22], nota: "barracas" },
-    { t: 15.6, em: [-97, 3.4, 8], olha: [-70, 6, -2], nota: "rosquinha" },
-    { t: 17.0, em: [-60, 6.2, -2.8], olha: [-20, 10, -2.8], nota: "entre dois ônibus" },
-    { t: 18.2, em: [-22, 9.8, -2.8], olha: [0, 6, 4], nota: "a Lia na última janela" },
-    { t: 19.2, em: [0, 1.6, 8], olha: [24, 6, 18], nota: "mergulho: a luzinha apaga" },
-    { t: 20.4, em: [34, 9, 26], olha: [52, 14, 44], nota: "sobe para o teatro" },
-    { t: 21.6, em: [47, 15, 44], olha: [70, 10, 26], nota: "as seis notas" },
-    { t: 23.0, em: [92, 6, 12], olha: [140, 2, -16], nota: "avenida leste" },
-    { t: 24.4, em: [146, 1.2, -20], olha: [150, 1.4, -34], fov: 54, nota: "o portão pesado" },
-    { t: 25.4, em: [150, 1.4, -36], olha: [152, 1.4, -41.5], nota: "a porta pesada" },
-    { t: 26.6, em: [159, 1.5, -41.5], olha: [162, 1.2, -44], nota: "cantina: o pote" },
-    { t: 28.0, em: [142, 1.5, -41.5], olha: [138, 1.3, -45], nota: "a sala" },
-    { t: 29.6, em: [139, 1.2, -43.6], olha: [138.4, 1.1, -46], fov: 40, nota: "a carteira, o topete", pousa: 0 },
-  ],
-  deixas: [] };
+  rota: [...A.ROTA, ...B.ROTA, ...C.ROTA, ...D.ROTA], deixas: [...A.DEIXAS, ...B.DEIXAS, ...C.DEIXAS, ...D.DEIXAS] };
