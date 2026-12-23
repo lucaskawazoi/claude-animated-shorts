@@ -19,7 +19,7 @@ export const C = percurso([
   { t: 3.36, p: [-85.7, 9.8, 22.4], salta: 1.6 }, { t: 4.06, p: [-72.4, 16.6, 27.6] }, { t: 4.36, p: [-67.4, 16.6, 25.6], salta: 4.6, gira: 1 }, { t: 5.3, p: [-60, 25.85, 14] }, { t: 5.62, p: [-54.2, 26.4, 7.4], salta: 1.6 }, { t: 6.74, p: [-26.5, TR, 0], salta: 1.5 }, { t: 7.22, p: [0, TR, 0], salta: 1.5 }, { t: 7.7, p: [26.5, TR, 0], para: true }, { t: 9.6, p: [26.8, TR, 0] }]);
 /** segundos do FILME */
 export const RELOGIO = relogio([[4.78, 5.34, 0.2], [8.2, 8.62, 0.12]]), DUR = 9.4;
-const olho = camera(C, [
+export const olho = camera(C, [
   { t: 0, az: PI * 0.94, el: 0.04, d: 3.2, fov: 46, mira: 0.95, folga: 0.1 }, { t: 0.66, az: PI * 0.6, el: -0.1, d: 4.2, fov: 56, chicote: 0.16, roll: 0.06 }, { t: 1.2, az: -PI * 0.16, el: 0.5, d: 6.4, fov: 60, chicote: 0.24, roll: -0.05, folga: 0.6 }, { t: 2.0, az: PI * 0.86, el: 0.1, d: 4.4, fov: 54, chicote: 0.26, roll: 0.05, folga: 0.2 }, { t: 2.86, az: PI * 0.1, el: 0.2, d: 3.4, fov: 66, mira: 0.9, chicote: 0.24, folga: 0.2 },
   { t: 3.5, az: PI * 0.42, el: 0.16, d: 4.4, fov: 60, chicote: 0.22, roll: 0.1 }, { t: 4.0, az: -PI * 0.28, el: 0.36, d: 4.4, fov: 66, chicote: 0.36, roll: -0.1, folga: 0.4 }, { t: 5.34, az: -PI * 0.12, el: 0.32, d: 4.6, fov: 62, chicote: 0.4 }, { t: 6.12, az: 0.03, el: 0.2, d: 2.7, fov: 76, chicote: 0.18, mira: 0.7, folga: 0.1 }, { t: 7.16, az: -PI * 0.42, el: -0.02, d: 7.4, fov: 52, chicote: 0.2, mira: 0.5, folga: 0.5 }, { t: 8.02, az: -PI * 0.62, el: 0.12, d: 2.5, fov: 50, chicote: 0.12, mira: 0.5, folga: 0.05 }]);
 const Muro: React.FC = () => (<group position={[-142.4, 0, 22]}>{Array.from({ length: 9 }, (_, i) => <Cx key={i} p={[0, 1.08, (i - 4) * 1.6]} s={[0.5, 2.16, 1.56]} c={i % 2 ? "#f6e3c4" : "#fbeed6"} />)}</group>);
