@@ -4,6 +4,8 @@ import { FIME, FolhaElenco } from "./elenco/Folha";
 import { Capas2, N_CAPAS2 } from "./tp2b/capas";
 import { EpB, FIMB } from "./tp2b/Ep";
 import { FIMV, VooPonte } from "./tp2b/voo";
+import { ClipeDuda, FIMC } from "./elenco/Duda";
+import { BANCAS, Bancada, FIMD } from "./elenco/Bancada";
 import { CAPAS, Capas } from "./v4/capa";
 import React from "react";
 import { Composition } from "remotion";
@@ -54,6 +56,8 @@ export const Root: React.FC = () => (
     <Composition id="TP2Vlista" component={VooPonte} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
     <Composition id="ADULTOS" component={FolhaAdultos} defaultProps={{}} durationInFrames={FIMA * 25} fps={25} width={1920} height={1080} />
     <Composition id="ADULTOSlista" component={FolhaAdultos} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
+    {(["antes", "depois"] as const).map((quem) => <React.Fragment key={quem}><Composition id={`DUDA${quem}`} component={ClipeDuda} defaultProps={{ quem }} durationInFrames={FIMC * 25} fps={25} width={960} height={1080} /><Composition id={`DUDA${quem}leve`} component={ClipeDuda} defaultProps={{ quem, leve: true }} durationInFrames={FIMC * 12} fps={12} width={480} height={540} /><Composition id={`DUDA${quem}lista`} component={ClipeDuda} defaultProps={{ quem, lista: [0] } as { quem: "antes" | "depois"; leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={960} height={1080} /></React.Fragment>)}
+    {Object.keys(BANCAS).map((quem) => <React.Fragment key={quem}><Composition id={quem} component={Bancada} defaultProps={{ quem }} durationInFrames={FIMD * 25} fps={25} width={1920} height={1080} /><Composition id={`${quem}lista`} component={Bancada} defaultProps={{ quem, lista: [0] } as { quem: string; leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} /></React.Fragment>)}
     <Composition id="PORTA" component={Porta} defaultProps={{}} durationInFrames={Math.round(FIMP * 25)} fps={25} width={1920} height={1080} />
     <Composition id="PORTAleve" component={Porta} defaultProps={{ leve: true }} durationInFrames={Math.round(FIMP * 12)} fps={12} width={640} height={360} />
     <Composition id="PORTAlista" component={Porta} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
