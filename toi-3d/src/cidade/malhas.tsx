@@ -3,7 +3,7 @@ import React from "react";
 import * as THREE from "three";
 import { V3 } from "../v4/num";
 import { cidadeM, tracoM } from "./materia";
-import { Obra, fecha } from "./obra";
+import { Obra, fecha, umaSo } from "./obra";
 import type { Pe } from "./terreno";
 
 let MAT: THREE.Material | undefined, TRA: THREE.Material | undefined;
@@ -19,3 +19,8 @@ export const Plantacao: React.FC<{ nome: string; pes: () => Pe[]; g: () => THREE
     for (const L of cel.values()) { const I = new THREE.InstancedMesh(geo, m, L.length); L.forEach(([x, y, z, s, r], i) => { q.setFromEuler(e.set((r - 0.5) * 0.08, r * 40, (((r * 7) % 1) - 0.5) * 0.1)); I.setMatrixAt(i, M4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s * (0.9 + 0.3 * ((r * 13) % 1)), s))); I.setColorAt(i, c.set(cor(r))); }); I.castShadow = I.receiveShadow = true; I.computeBoundingSphere(); G.add(I); } plant.set(nome, G); }
   for (const o of G.children as THREE.InstancedMesh[]) { const s = o.boundingSphere!; o.visible = Math.hypot(s.center.x - cam[0], s.center.y - cam[1], s.center.z - cam[2]) - s.radius < longe; } return <primitive object={G} dispose={null} />; };
 let FO: THREE.Material | undefined; const folhaM = () => (FO ??= cidadeM({ fixo: [12, 0.3, 0, 0], balanca: 0.004 }));
+/** a mesma peça em muitos lugares que mudam a cada quadro. `onde(i)` = posição, giro em y (e em x, z) e escala, ou null para sumir */
+export type Onde = { p: V3; ry?: number; rx?: number; rz?: number; k?: number } | null;
+const pecas = new Map<string, ReturnType<typeof umaSo>>();
+export const Repete: React.FC<{ nome: string; f: (o: Obra) => void; n: number; onde: (i: number) => Onde; sombra?: boolean }> = ({ nome, f, n, onde, sombra = true }) => { const G = React.useMemo(() => { let q = pecas.get(nome); if (!q) { const o = new Obra(nome, 1e6); f(o); q = umaSo(o); pecas.set(nome, q); } const g = new THREE.Group(), m = new THREE.InstancedMesh(q.g, matCidade(), n), t = q.tr ? new THREE.InstancedMesh(q.tr, matTraco(), n) : null; m.castShadow = sombra; m.receiveShadow = true; m.frustumCulled = false; g.add(m); if (t) { t.frustumCulled = false; t.renderOrder = -1; g.add(t); } return { g, m, t }; }, [nome, n]);
+  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, "YXZ"), S = new THREE.Vector3(), P = new THREE.Vector3(); for (let i = 0; i < n; i++) { const w = onde(i); if (!w) M4.makeScale(0, 0, 0); else M4.compose(P.set(...w.p), Q.setFromEuler(E.set(w.rx ?? 0, w.ry ?? 0, w.rz ?? 0, "YXZ")), S.setScalar(w.k ?? 1)); G.m.setMatrixAt(i, M4); G.t?.setMatrixAt(i, M4); } G.m.instanceMatrix.needsUpdate = true; if (G.t) G.t.instanceMatrix.needsUpdate = true; return <primitive object={G.g} dispose={null} />; };

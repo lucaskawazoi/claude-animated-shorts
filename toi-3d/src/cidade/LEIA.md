@@ -28,7 +28,7 @@ const Vivo: React.FC<PV> = ({ t, cam, desde }) => { const u = desde("nora", "con
 export const LUGAR: LugarDef = { nome: "mercado", centro: A.p, raio: 140, fixo, Vivo, quem: { nora: () => A.em([0, 1.1, 1]) } };
 ```
 - Cenário pronto da v4 dentro de um `<group>` recebe a câmera em coordenadas do grupo: `cam={A.de(cam)}`. Os que têm `semCeu` pedem `semCeu`; nunca traga céu, sol nem névoa de lá.
-- Peça repetida e parada: `Obra`. Componente React da v4 (`Cx`, `TM`…) custa um desenho por peça: até ≈ 400 por lugar. O que se repete muito e mexe: `InstancedMesh`.
+- Peça repetida e parada: `Obra`. Componente React da v4 (`Cx`, `TM`…) custa um desenho por peça: até ≈ 400 por lugar. O que se repete muito e mexe: `Repete` (`malhas.tsx`): `<Repete nome="pombo" n={30} f={(o) => …a peça em volta do zero…} onde={(i) => ({ p, ry, rx, rz, k })} />`.
 - Hook dentro de `Vivo` é permitido (é componente). `Vivo` some quando a câmera está a mais de `raio` m do `centro`.
 - A pose de quem age sai de `desde`: `const at: At = (tt) => { const u = tt - t + desde("nora","conta"); … }` (o `Alguem` chama `at` em instantes vizinhos de `t` para a mola do cabelo).
 
