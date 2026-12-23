@@ -9,7 +9,9 @@ import { P0, both } from "../v4/util-l2";
 import { Rotulo } from "../v4/capa";
 import * as THREE from "three";
 import { GEO, Seg, TM, Traco, useTubo } from "../v4/malha";
-import { Cx, NuvemFofa } from "../v4/mundo";
+import { Bola, Cx, NuvemFofa } from "../v4/mundo";
+import { Tenis } from "../v4/ator";
+import { GuardaChuva } from "../v4/gente-fila";
 import { Ceu7, Luz7, Predio } from "../v4/lugar-rua";
 import { COLEGAS, DUDA, HEROI, LIA, TEO } from "../tp2b/gente";
 import { AvoE, GilE, Mae, NoraE } from "../elenco/objetos-adultos";
@@ -65,7 +67,32 @@ const doChao = (o: { px: number; pz: number; py: number; hx: number; lado: numbe
       <Traco.Provider value={0.004}>{FL.map(([p, pe, s, k], i) => <FlorSolta key={i} p={p} pe={pe} alvo={A} s={s} c={k} gira={i} />)}{CAP.map((q, i) => <Lamina key={i} {...q} c={["#4fb548", "#6fd05e", "#3f9f42"][i % 3]} />)}</Traco.Provider>
       </>), dom: null };
 };
-const CAPAS = [pePerto, doChao({ px: 0.41, pz: 0.17, py: 0.6, hx: -0.27, hz: -0.53, lado: 1, tu: -0.6 }), doChao({ px: 0.4, pz: 0.14, py: 0.5, hx: -0.3, hz: -0.53, lado: 1, tu: -1.1 })];
+// 4 · de lado (pedido da Central): o dedão a um palmo da grama com as coisas perdidas; em cima, a cidade pendurada nos cabos, gritando de rosto à mostra
+const Caido: React.FC<{ p: V3; r?: V3; s?: number; children: React.ReactNode }> = ({ p, r = [0, 0, 0], s = 1, children }) => <group position={p} rotation={r} scale={s}>{children}</group>;
+const deLado = (o: { fx: number; fy: number; fz: number; fk: number; hx: number }) => (c: Ctx): Saida => {
+  const cam: Cam = { p: [0.1, 0.42, 3.25], l: [0.1, 1.04, 0], fov: 47 }, K = 0.96, HY = 0.4;
+  const g = { p: P0(F.panico, { m0: [0.1, 0.98, 0.1], m1: [0.05, 0.98, 0.1], h0: "punho", h1: "punho", f0: [0.0, 0.5, 0.35], p0: 0.6, p1: 0.45, ny: 0.32, nr: 0.06, np: 0.24, gx: 0.6, gy: -0.9, sh: 0.7, cp: -0.05, cr: -0.14, tu: -0.4, sweat: 0 }), w: { pos: [o.hx, HY, 0] as V3, ry: 0.3, k: K, wf1: [[o.fx, o.fy, o.fz], 1] as [V3, number] } };
+  const Zc = -1.0, YC = (x: number) => 2.5 + 0.03 * (x - 0.4) ** 2;
+  const G: [React.FC<any> | Def, number, number, any, number][] = [[AvoE, 0.1, 0.05, F.grito, 0.1], [TEO, 0.74, -0.1, F.grito, -0.15], [GilE, 1.36, -0.15, F.grito, 0.12], [DUDA, 1.95, -0.25, F.grito, -0.12], [NoraE, -2.12, 0.4, F.grito, 0.15]];
+  return { cam, luz: <Luz7 hora="manha" alvo={[0, 1, 0]} r={3.5} k={1.08} dir={[-0.25, 1, 0.75]} />, foco: 2.6, faixa: 8, boke: 0.6, ao: 0.16, sat: 0.2, contraste: 0.1, vin: 0.06, nevoa: ["#bfe6ff", 14, 60],
+    nos: (<><Ceu7 hora="manha" t={2} nuvens={false} /><NuvemFofa p={[0.5, 8.5, -26]} s={2.6} n={2} /><NuvemFofa p={[9, 13, -30]} s={2.8} n={4} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[80, 60, 16, 12]} /><meshToonMaterial color="#46ad48" /></mesh>
+      <Predio p={[-8.0, 0, -9]} n={4} w={6} d={6} c="#ff9f7a" /><Predio p={[9.6, 0, -9]} n={4} w={6} d={6} c="#ffd27a" /><Predio p={[-12, 0, -20]} n={3} w={8} d={6} c="#c9a6ff" /><Predio p={[13, 0, -22]} n={3} w={8} d={6} c="#ff9fc0" />
+      <Traco.Provider value={0.012}>{Array.from({ length: 16 }, (_, i) => { const x = (n: number) => -4 + n * 0.55; return <Seg key={i} a={[x(i), YC(x(i)), Zc]} b={[x(i + 1), YC(x(i + 1)), Zc]} r={0.034} c="#3a3560" />; })}</Traco.Provider>
+      {G.map(([d, x, ry, f, tomb], i) => { const df = typeof d === "function" ? null : (d as Def), k = KG(d) * 1.06, mao = (l: number): [V3, number] => [[x + l * 0.24, YC(x + l * 0.24) - 0.04, Zc + 0.02], 1], q = { p: P0(f, { h0: "punho", h1: "punho", f0: [0.15 + 0.2 * (i % 2), 0.1 + 0.25 * (i % 2), 0.15], f1: [0.2, 0.3 * ((i + 1) % 2), -0.1], p0: 0.5, p1: 0.3, np: 0.2, cp: 0.05, cr: tomb, gy: -0.55, gx: Math.max(-0.6, -0.25 * x), sh: 0.8, sweat: 0, shk: 0 }), w: { pos: [x, YC(x) - (df ? 1.32 : 1.3), Zc] as V3, ry, k, w0: mao(-1), w1: mao(1) } }, D = df ? null : (d as React.FC<any>);
+        return D ? <D key={i} at={() => q} t={c.t} t0={0} cam={cam.p} q={1400} seed={i} vida={0} /> : <Vivo key={i} d={df!} at={() => q} t={c.t} t0={0} cam={cam.p} q={1400} seed={i} semMola vida={0} />; })}
+      <Traco.Provider value={0.012}><Seg a={[o.hx + 0.04, 1.4, 0.02]} b={[o.hx + 0.12, 3.6, -0.3]} r={0.034} c="#edca86" /></Traco.Provider>
+      <Vivo d={HER} at={() => g} t={c.t} t0={0} cam={cam.p} q={2048} seed={1} semMola vida={0} ol={0.95} pes={[<PeNu key={0} d={HEROI} i={0} enc={0.5} />, <group key={1} scale={o.fk} rotation={[0, 0.75, 0]}><group rotation={[0.5, 0, 0]}><PeNu d={HEROI} i={1} abre={0.9} /></group></group>]} />
+      <Traco.Provider value={0.009}>
+        <Caido p={[-0.78, 0.23, 0.7]} r={[0, 1.25, 0.12]} s={1.75}><Tenis d={{ ...TEO, shoe: "#ff5a36", shoeD: "#fff3dc" }} lod={0} /></Caido>
+        <Bola p={[1.72, 0.24, 0.1]} r={0.26} giro={[0.4, 0.6, 0.2]} />
+        <Caido p={[1.28, 0.19, 0.62]} r={[-0.5, -0.35, 0.14]}><Cx s={[0.42, 0.28, 0.02]} p={[0, 0, 0]} c="#fff6e0" rd={0.02} mk="body" /><Seg a={[-0.2, 0.13, 0.014]} b={[0, -0.01, 0.018]} r={0.009} c="#d9a45a" /><Seg a={[0.2, 0.13, 0.014]} b={[0, -0.01, 0.018]} r={0.009} c="#d9a45a" /><TM geo={GEO.sph} c="#ff4f7b" p={[0, -0.015, 0.02]} s={[0.08, 0.08, 0.03]} /></Caido>
+        <Caido p={[-1.95, 0.36, -0.5]} r={[1.0, 0.2, 0.5]} s={0.8}><GuardaChuva abre={0.95} c="#4f7df0" /></Caido>
+      </Traco.Provider>
+      <Prado t={c.t} c={{ x: [-9, 9], z: [-12, -2.0], flores: 420, capim: 2000, alt: [0.24, 0.44], seed: 3 }} /><Prado t={c.t} c={{ x: [-3, 3.2], z: [-2.0, 1.2], flores: 60, capim: 3000, alt: [0.16, 0.26], clareira: [[o.fx, 0.2, 1.05], [-0.5, 0.62, 0.8], [1.5, 0.5, 0.8]], seed: 11 }} /></>),
+    dom: null };
+};
+const CAPAS = [pePerto, doChao({ px: 0.41, pz: 0.17, py: 0.6, hx: -0.27, hz: -0.53, lado: 1, tu: -0.6 }), doChao({ px: 0.4, pz: 0.14, py: 0.5, hx: -0.3, hz: -0.53, lado: 1, tu: -1.1 }), deLado({ fx: 0.42, fy: 0.68, fz: 0.75, fk: 2.2, hx: -0.78 })];
 export const N_CAPAS3 = CAPAS.length;
 export const Capas3: React.FC = () => {
   const fr = useCurrentFrame(), { width, height } = useVideoConfig(), [h] = useState(() => delayRender("fonte da capa")), [ok, poe] = useState(false);
