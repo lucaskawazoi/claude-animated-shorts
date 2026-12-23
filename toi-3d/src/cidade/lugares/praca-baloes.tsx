@@ -66,7 +66,7 @@ const G = (top: string, x: Partial<Roupa> = {}): Roupa => ({ top, ...x });
 const estrela = (c: V3, ry: number, a: number, h = 0.7): { p: V3; ry: number; tomba: [number, number] } => ({ p: [c[0] + h * Math.sin(a) * Math.cos(ry), c[1] + h - h * Math.cos(a), c[2] - h * Math.sin(a) * Math.sin(ry)], ry, tomba: [0, a] });
 const noivos = (t: number, k: number): { p: V3; ry: number; f: number } => { const a = -0.95 * (t - 23.8) - k, x = 75.4 + 8.6 * Math.cos(a), z = 16.2 + 5.3 * Math.sin(a), dx = 8.6 * Math.sin(a), dz = -5.3 * Math.cos(a); return { p: [x, Y, z], ry: Math.atan2(dx, dz), f: t * 13 + k * 3 }; };
 const IRR: V3 = [85, 0.05, 29.4];
-const xSk = (t: number) => 68 + ((((7 * (t - 24.35)) % 24) + 24) % 24);
+const xSk = (t: number) => 68 + ((((7 * (t - 24.95)) % 24) + 24) % 24);
 const roda9 = Array.from({ length: 9 }, (_, i) => i), CORES9 = ["#ffffff", "#ffd23f", "#ffffff", "#38b06a", "#ffffff", "#e8453b", "#ffffff", "#2f9df0", "#ffffff"];
 const PRACA = (uP: number): Pessoa[] => [
   // roda de capoeira: palmas, berimbau, atabaque; no meio, um na ginga e outro na estrela
