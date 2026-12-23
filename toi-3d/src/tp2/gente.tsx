@@ -51,14 +51,14 @@ const pontos = (g: G, c: string) => { g.fillStyle = c; for (let i = -9; i <= 9; 
 const vestido = (id: string, top: string, esc: string, bola: string, gola: string) => desenho(`saia-${id}`, 2, 1, 640, (g) => { g.fillStyle = top; g.fillRect(-1, -0.5, 2, 1); pontos(g, bola); g.fillStyle = esc; g.fillRect(-1, 0.32, 2, 0.05); g.fillStyle = gola; g.fillRect(-1, 0.42, 2, 0.08); });
 const gola = (top: string, bola: string, gl: string, faixa: string) => (g: G) => { g.fillStyle = top; g.fillRect(-1, -0.5, 2, 1); pontos(g, bola); g.fillStyle = gl; g.strokeStyle = INK; g.lineWidth = 0.012; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, -0.33); g.quadraticCurveTo(s * 0.16, -0.24, s * 0.27, -0.36); g.lineTo(s * 0.27, -0.5); g.lineTo(0, -0.5); g.closePath(); g.fill(); g.stroke(); } g.fillStyle = faixa; g.fillRect(-1, 0.2, 2, 0.09); };
 const CORPO_R = { k: 0.55, leg: 0.52, torso: 0.72, sh: 0.26, hip: 0.13, arm: 0.76, aR: 0.074, lR: 0.08, girth: 0.78, depth: 0.78, foot: 0.1, neck: 0, headK: 1 };
-/** a avó com 11 anos: o mesmo coque e os mesmos óculos, agora enormes; vestido vermelho de bolinhas; tênis brancos */
-export const ROSA: Def = veste({ ...AVO, ...CORPO_R, id: "tp2-rosa", legs: "#ffffff", shoe: "#ffffff", shoeD: "#f5892a", face: ROSTO_R as any }, gola("#d8323f", "#ffe1dc", "#fff6e6", "#8f1f30"));
+/** a avó com 11 anos: o mesmo coque e os mesmos óculos, agora enormes; vestido vermelho de bolinhas; meia-calça azul grossa (sempre: ela sobe em muro e árvore, e a câmera nunca olha a saia de baixo); tênis brancos */
+export const ROSA: Def = veste({ ...AVO, ...CORPO_R, id: "tp2-rosa", legs: "#3563b8", shoe: "#ffffff", shoeD: "#f5892a", face: ROSTO_R as any }, gola("#d8323f", "#ffe1dc", "#fff6e6", "#8f1f30"));
 /** a mesma menina, 61 anos antes: avental azul-cinza de oficina */
-export const MENINA: Def = veste({ ...AVO, ...CORPO_R, id: "tp2-menina", top: "#7487b8", topD: "#4c5d8d", legs: "#ffffff", shoe: "#7a5232", shoeD: "#4a3120", face: ROSTO_R as any }, gola("#7487b8", "#8fa1cf", "#fff6e6", "#4c5d8d"));
+export const MENINA: Def = veste({ ...AVO, ...CORPO_R, id: "tp2-menina", top: "#7487b8", topD: "#4c5d8d", legs: "#4a4468", shoe: "#7a5232", shoeD: "#4a3120", face: ROSTO_R as any }, gola("#7487b8", "#8fa1cf", "#fff6e6", "#4c5d8d"));
 const saiaR = vestido("tp2-rosa", "#d8323f", "#8f1f30", "#ffe1dc", "#8f1f30"), saiaM = vestido("tp2-menina", "#7487b8", "#4c5d8d", "#8fa1cf", "#4c5d8d");
-type RP = BP & { semOculos?: boolean; semFita?: boolean; bal?: number; vento?: [number, number]; puxa?: (j: any) => V3 | undefined };
+type RP = BP & { semOculos?: boolean; semFita?: boolean; bal?: number; vento?: [number, number]; puxa?: (j: any) => V3 | undefined; /** [quanto passa do joelho, quanto a barra pende]: no rolimã, de joelho no alto, [0, 0] */ barra?: [number, number] };
 const CAB = { c: "#6b3524", d: "#43190f", aro: "#2f6fc9" };
-const menina = (d: Def, saia: THREE.Texture): React.FC<RP> => ({ c, at, cabeca, semFita, bal, vento, puxa, semOculos: _o, ...r }) => <Gente {...r} {...base(c, at)} d={d} cabeca={<><CabecaAvo {...CAB} />{cabeca}</>} corpo={(j) => <><Saia d={d} j={j} map={saia} bainha={0.12} larg={0.4} bal={vento} />{semFita ? null : <FitaPescoco j={j} bal={bal} puxa={puxa?.(j)} />}</>} />;
+const menina = (d: Def, saia: THREE.Texture): React.FC<RP> => ({ c, at, cabeca, semFita, bal, vento, puxa, semOculos: _o, barra = [0.3, 0.9], ...r }) => <Gente {...r} {...base(c, at)} d={d} cabeca={<><CabecaAvo {...CAB} />{cabeca}</>} corpo={(j) => <><Saia d={d} j={j} map={saia} bainha={barra[0]} larg={0.4} bal={vento} cai={barra[1]} />{semFita ? null : <FitaPescoco j={j} bal={bal} puxa={puxa?.(j)} />}</>} />;
 export const Rosa = menina(ROSA, saiaR), Menina = menina(MENINA, saiaM);
 /** a avó, no jeito curto deste episódio */
 export const Vo: React.FC<BP & { oculos?: number; bal?: number; semFita?: boolean; puxa?: (j: any) => V3 | undefined }> = ({ c, at, ...r }) => <Avo {...r} {...base(c, at)} />;

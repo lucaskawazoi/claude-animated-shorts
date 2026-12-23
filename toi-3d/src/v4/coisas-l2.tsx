@@ -28,9 +28,9 @@ export const Gente: React.FC<GenteP> = ({ corpo, ...r }) => {
   return <><Vivo {...r} />{corpo ? <Traco.Provider value={0.0195 * k * (r.ol ?? 1)}><group matrixAutoUpdate={false} matrix={j.root}>{corpo(j, p)}</group></Traco.Provider> : null}</>;
 };
 /** saia: da cintura até a barra (`bainha` 0 = joelho, 1 = tornozelo); dobra junto quando a pessoa senta. Textura com a frente em x = 0 */
-export const Saia: React.FC<{ d: Def; j: J; c?: string; map?: THREE.Texture; bainha?: number; larg?: number; bal?: [number, number] }> = ({ d, j, c = "#ffffff", map, bainha = 0.72, larg = 0.5, bal = [0, 0] }) => {
+export const Saia: React.FC<{ d: Def; j: J; c?: string; map?: THREE.Texture; bainha?: number; larg?: number; bal?: [number, number]; cai?: number }> = ({ d, j, c = "#ffffff", map, bainha = 0.72, larg = 0.5, bal = [0, 0], cai = 0 }) => {
   const tb = useTubo(9, 32); tb.c0 = 0;
-  const cint = j.pel.clone().addScaledVector(V(0, 1, 0).applyQuaternion(j.qp), 0.22 * d.torso), jo = j.kne[0].clone().add(j.kne[1]).multiplyScalar(0.5), to = j.ank[0].clone().add(j.ank[1]).multiplyScalar(0.5), barra = jo.clone().lerp(to, bainha).add(V(bal[0], 0, bal[1]));
+  const cint = j.pel.clone().addScaledVector(V(0, 1, 0).applyQuaternion(j.qp), 0.22 * d.torso), jo = j.kne[0].clone().add(j.kne[1]).multiplyScalar(0.5), to = j.ank[0].clone().add(j.ank[1]).multiplyScalar(0.5), barra = (bainha < 0 ? jo.clone().lerp(cint, -bainha) : jo.clone()).add(to.clone().sub(jo).normalize().lerp(V(0, -1, 0), cai).normalize().multiplyScalar(Math.max(0, bainha) * to.distanceTo(jo))).add(V(bal[0], 0, bal[1])); // `bainha` < 0 = para antes do joelho; `cai` 1 = a barra pende sempre para baixo (saia curta: a canela dobrada virava a barra e abria a saia)
   const abre = Math.min(0.22, j.ank[0].distanceTo(j.ank[1]) * 0.3), rB = larg + abre * 0.5, rC = 0.4 * d.girth;
   const g = tb.set(dobra(barra, jo, cint, 9, 0.45), (u) => { const r = mix(rC, rB, (1 - u) ** 1.25); return [r, r * mix(d.depth, 0.88, 1 - u)]; }, V(0, 0, -1));
   return <TM geo={g} c={c} map={map} />;

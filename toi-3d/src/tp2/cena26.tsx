@@ -17,6 +17,7 @@ import { Vo } from "./gente";
 import { Fosforos } from "./coisas";
 import { FolhaP, Pingo } from "./coisas-c01";
 import { MESA, Xicara, atrasMesa, naCoz } from "./casa";
+import { Cartaz } from "./coisas-praca3";
 import { JAN, LuzPraca, MESA_D, MURO_Y, PISO, Praca2 } from "./praca";
 import { Costura, Maquina } from "./costura";
 import { Peca } from "./cena17";
@@ -53,9 +54,7 @@ const dupla = (c: Ctx, cam: Saida["cam"], he: PoseP[], vo: PoseP[], fala?: [numb
 const camD = (x: number, z = -0.75, y = 1.1, fov = 34): Saida["cam"] => ({ p: [D[0] + x, y + 0.05, D[2] + z], l: [D[0] + x * 0.9, y, D[2] + 1.2], fov });
 const p5b = (c: Ctx) => dupla(c, camD(-0.3, -0.5, 1.0, 32), [c.tt < 0.25 ? F.determinado : F.sorriso, { np: -0.05, ny: 0.05 }], [{ ny: 0.3 }], [714.55, 715.3]);
 /** placa: só o número, com a seta para cima */
-const p5c = (c: Ctx): Saida => { const cam = { p: [D[0] - 0.4, 1.35, D[2] + 1.4] as V3, l: [D[0] + 0.05, 1.3, D[2] - 1.5] as V3, fov: 36 }; return noDomino(c, cam, <>{velhos(c, cam.p, [F.tedio, { ny: 0.45, np: -0.15 }], [F.tedio, { ny: -0.45, np: -0.15 }])}<group position={[D[0] + 0.02, 1.62 + 0.12 * Math.exp(-c.tt * 5) * Math.cos(c.tt * 20), D[2] - 1.35]}><Seg a={[0, -1.6, 0]} b={[0, 0, 0]} r={0.035} c="#8a5a34" /><Placa60 /></group></>, { faixa: 3 }); };
-const seg7: Record<string, number[][]> = { "6": [[0.13, 0.23, -0.04, 0.23], [-0.04, 0.23, -0.15, 0.08], [-0.15, 0.08, -0.16, -0.13], [-0.16, -0.13, -0.06, -0.24], [-0.06, -0.24, 0.08, -0.24], [0.08, -0.24, 0.16, -0.14], [0.16, -0.14, 0.15, -0.03], [0.15, -0.03, 0.05, 0.03], [0.05, 0.03, -0.14, -0.04]], "0": [[-0.08, 0.24, 0.08, 0.24], [0.08, 0.24, 0.16, 0], [0.16, 0, 0.08, -0.24], [0.08, -0.24, -0.08, -0.24], [-0.08, -0.24, -0.16, 0], [-0.16, 0, -0.08, 0.24]] };
-const Placa60: React.FC = () => (<group><Cx c="#fffaf0" s={[1.3, 0.72, 0.06]} rd={0.03} /><Cx c="#1fb7a4" s={[1.42, 0.84, 0.04]} p={[0, 0, -0.02]} rd={0.03} />{["6", "0"].map((n, k) => seg7[n].map(([a, b, x, y], i) => <Seg key={`${k}${i}`} a={[a - 0.36 + k * 0.42, b, 0.05]} b={[x - 0.36 + k * 0.42, y, 0.05]} r={0.034} c="#e8483f" ol={0.3} />))}<Seg a={[0.46, -0.22, 0.05]} b={[0.46, 0.2, 0.05]} r={0.034} c="#2b2550" ol={0.3} /><Seg a={[0.46, 0.24, 0.05]} b={[0.34, 0.08, 0.05]} r={0.034} c="#2b2550" ol={0.3} /><Seg a={[0.46, 0.24, 0.05]} b={[0.58, 0.08, 0.05]} r={0.034} c="#2b2550" ol={0.3} /></group>);
+const p5c = (c: Ctx): Saida => { const cam = { p: [D[0] - 0.4, 1.35, D[2] + 1.4] as V3, l: [D[0] + 0.05, 1.3, D[2] - 1.5] as V3, fov: 36 }; return noDomino(c, cam, <>{velhos(c, cam.p, [F.tedio, { ny: 0.45, np: -0.15 }], [F.tedio, { ny: -0.45, np: -0.15 }])}<group position={[D[0] + 0.02, 1.78 + 0.12 * Math.exp(-c.tt * 5) * Math.cos(c.tt * 20), D[2] - 1.35]}>{[-0.3, 0.3].map((x) => <Seg key={x} a={[x, -1.9, -0.04]} b={[x, 0.5, -0.04]} r={0.035} c="#8a5a34" />)}<Cartaz p={[0, 0, 0]} s={0.92} /></group></>, { faixa: 3 }); };
 const p5d = (c: Ctx): Saida => p5(c, [c.tt < 1.28 ? F.desconfia : F.espanto, { np: 0.02, ny: c.tt < 1.28 ? 0.15 : 0.55, gx: c.tt < 1.28 ? 0 : 0.6, gy: -0.1 }], [F.desconfia, { ny: c.tt < 1.4 ? -0.3 : 0.1 }]);
 /** o que ele viu: a avó de queixo erguido, a peça 1-1 na mão */
 const p5e = (c: Ctx): Saida => dupla(c, camD(0.42, -0.35, 1.0, 30), [F.sorriso, { ny: -0.4 }], [F.determinado, { np: -0.08, ms: 0.6 }]);
