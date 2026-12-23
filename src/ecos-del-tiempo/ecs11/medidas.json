@@ -1,0 +1,380 @@
+{
+"bando-a-1": {
+"w": 946,
+"h": 939,
+"head": null
+},
+"bando-a-2": {
+"w": 946,
+"h": 939,
+"head": null
+},
+"bando-b-1": {
+"w": 957,
+"h": 904,
+"head": null
+},
+"bando-b-2": {
+"w": 957,
+"h": 904,
+"head": null
+},
+"buey-1": {
+"w": 1322,
+"h": 902,
+"head": null
+},
+"buey-2": {
+"w": 1322,
+"h": 902,
+"head": null
+},
+"dol-camina-1": {
+"w": 576,
+"h": 1100,
+"head": null
+},
+"dol-camina-2": {
+"w": 576,
+"h": 1100,
+"head": null
+},
+"dol-dobla-1": {
+"w": 506,
+"h": 1100,
+"head": null
+},
+"dol-dobla-2": {
+"w": 506,
+"h": 1100,
+"head": null
+},
+"dol-extiende-1": {
+"w": 1173,
+"h": 918,
+"head": null
+},
+"dol-extiende-2": {
+"w": 1173,
+"h": 918,
+"head": null
+},
+"func-1": {
+"w": 887,
+"h": 911,
+"head": null
+},
+"func-2": {
+"w": 887,
+"h": 911,
+"head": null
+},
+"gallo-1": {
+"w": 903,
+"h": 998,
+"head": null
+},
+"gallo-2": {
+"w": 903,
+"h": 998,
+"head": null
+},
+"gallo-3": {
+"w": 903,
+"h": 998,
+"head": null
+},
+"gallo-viejo-1": {
+"w": 941,
+"h": 988,
+"head": null
+},
+"gallo-viejo-2": {
+"w": 941,
+"h": 988,
+"head": null
+},
+"gral-hilo-1": {
+"w": 702,
+"h": 861,
+"head": null
+},
+"gral-hilo-2": {
+"w": 702,
+"h": 861,
+"head": null
+},
+"musicos-1": {
+"w": 914,
+"h": 943,
+"head": null
+},
+"musicos-2": {
+"w": 914,
+"h": 943,
+"head": null
+},
+"obj-canon": {
+"w": 1429,
+"h": 824,
+"head": null
+},
+"obj-carreta": {
+"w": 1362,
+"h": 938,
+"head": null
+},
+"obj-escritorio-1850": {
+"w": 1447,
+"h": 651,
+"head": null
+},
+"obj-estaca": {
+"w": 162,
+"h": 1100,
+"head": null
+},
+"obj-marco-retrato": {
+"w": 762,
+"h": 1100,
+"head": null
+},
+"obj-mesa-larga": {
+"w": 1481,
+"h": 482,
+"head": null
+},
+"obj-monedas": {
+"w": 1393,
+"h": 804,
+"head": null
+},
+"obj-pergamino": {
+"w": 511,
+"h": 1100,
+"head": null
+},
+"obj-pueblo": {
+"w": 1407,
+"h": 842,
+"head": null
+},
+"obj-sello": {
+"w": 718,
+"h": 858,
+"head": null
+},
+"obj-tren": {
+"w": 1515,
+"h": 419,
+"head": null
+},
+"par-baila-1": {
+"w": 977,
+"h": 925,
+"head": null
+},
+"par-baila-2": {
+"w": 977,
+"h": 925,
+"head": null
+},
+"par-llega": {
+"w": 593,
+"h": 966,
+"head": null
+},
+"par-llega-b": {
+"w": 593,
+"h": 966,
+"head": null
+},
+"par-susto-1": {
+"w": 629,
+"h": 930,
+"head": null
+},
+"par-susto-2": {
+"w": 629,
+"h": 930,
+"head": null
+},
+"santa-1": {
+"w": 864,
+"h": 899,
+"head": null
+},
+"santa-2": {
+"w": 864,
+"h": 899,
+"head": null
+},
+"seb-guia-1": {
+"w": 757,
+"h": 1100,
+"head": null
+},
+"seb-guia-2": {
+"w": 757,
+"h": 1100,
+"head": null
+},
+"seb-nino-1": {
+"w": 849,
+"h": 1100,
+"head": null
+},
+"seb-nino-2": {
+"w": 849,
+"h": 1100,
+"head": null
+},
+"soldado-1": {
+"w": 334,
+"h": 1100,
+"head": null
+},
+"soldado-2": {
+"w": 334,
+"h": 1100,
+"head": null
+},
+"topo-hilo-1": {
+"w": 920,
+"h": 948,
+"head": null
+},
+"topo-hilo-2": {
+"w": 920,
+"h": 948,
+"head": null
+},
+"vec-acuerdo-1": {
+"w": 1536,
+"h": 784,
+"head": null
+},
+"vec-acuerdo-2": {
+"w": 1536,
+"h": 784,
+"head": null
+},
+"vec-carga-1": {
+"w": 1414,
+"h": 931,
+"head": null
+},
+"vec-carga-2": {
+"w": 1414,
+"h": 931,
+"head": null
+},
+"vec-fiesta-1": {
+"w": 1435,
+"h": 964,
+"head": null
+},
+"vec-fiesta-2": {
+"w": 1435,
+"h": 964,
+"head": null
+},
+"vec-fila-1": {
+"w": 1205,
+"h": 978,
+"head": null
+},
+"vec-fila-2": {
+"w": 1205,
+"h": 978,
+"head": null
+},
+"vec-firma-1": {
+"w": 808,
+"h": 879,
+"head": null
+},
+"vec-firma-2": {
+"w": 808,
+"h": 879,
+"head": null
+},
+"vie-dobla-1": {
+"w": 935,
+"h": 944,
+"head": null
+},
+"vie-dobla-2": {
+"w": 935,
+"h": 944,
+"head": null
+},
+"vie-dol-camina-1": {
+"w": 525,
+"h": 1100,
+"head": null
+},
+"vie-dol-camina-2": {
+"w": 525,
+"h": 1100,
+"head": null
+},
+"vie-raya-1": {
+"w": 730,
+"h": 918,
+"head": null
+},
+"vie-raya-2": {
+"w": 730,
+"h": 918,
+"head": null
+},
+"vie-raya-3": {
+"w": 730,
+"h": 918,
+"head": null
+},
+"vie-seb-guia-1": {
+"w": 758,
+"h": 1100,
+"head": null
+},
+"vie-seb-guia-2": {
+"w": 758,
+"h": 1100,
+"head": null
+},
+"obj-aguila": {
+"w": 782,
+"h": 911,
+"head": null
+},
+"arquivo/mesilla-plaza-1885-trousset": {
+"w": 4001,
+"h": 2456,
+"head": null
+},
+"arquivo/mesilla-plaza-1890s": {
+"w": 490,
+"h": 350,
+"head": null
+},
+"arquivo/mesilla-1854-schuchard": {
+"w": 1050,
+"h": 735,
+"head": null
+},
+"arquivo/bartlett-p215": {
+"w": 2551,
+"h": 4523,
+"head": null
+},
+"mano-pluma": {
+"h": 908,
+"head": [
+0.484,
+0.223
+],
+"w": 846
+}
+}
