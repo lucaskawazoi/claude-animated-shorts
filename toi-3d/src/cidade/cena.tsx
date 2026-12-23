@@ -11,9 +11,8 @@ import { Olho, TelaCidade } from "./ar";
 import { Cidade } from "./Cidade";
 import { Parada, drone } from "./direcao";
 import { hora as horaDe } from "./horas";
-import { LUGARES, QUEM } from "./lugares/indice";
+import { QUEM } from "./lugares/indice";
 import { Ancora, ENCAIXE, LUG, Nome, ancora, casaDe } from "./mapa";
-import { Fixo } from "./malhas";
 
 export type Onde = Nome | keyof typeof ENCAIXE | Ancora;
 export type SaidaC = Saida & { /** a pupila: 1 na rua, 1,2 a 1,6 dentro de casa */ exp?: number; /** janelas acesas 0..1 (padrão: o da hora) */ acesa?: number; /** chão molhado 0..1 */ molha?: number; nuvens?: number; /** onde a sombra é nítida (padrão: em volta de `cam.l`) */ sombra?: { p: V3; r: number }; /** borrão de câmera: 0 tira, 0,6 é o normal */ rastro?: number };
@@ -32,10 +31,10 @@ const olho = (s: Saida, A: Ancora): Olho => { const c = s.cam, p = A.em(c.p), l 
 /** `planos` em ordem de `t0`; `lista` = segundos avulsos, um por quadro (fotos). `hora` e `lugar` valem para o plano que não disser os seus. `base` = segundo do mundo em que o filme começa (muda quem está passando na rua) */
 export const FilmeCidade: React.FC<{ planos: PlanoC[]; fim: number; de?: number; leve?: boolean; lista?: number[]; hora?: number; lugar?: Onde; base?: number }> = ({ planos, fim, de = 0, leve, lista, hora = 12, lugar, base = 40 }) => {
   const fr = useCurrentFrame(), { fps, width: w, height: h } = useVideoConfig(), ok = useFonts(), t = lista ? lista[Math.min(fr, lista.length - 1)] : de + fr / fps, [q, c] = planoEm(planos as Plano[], t, fim), p = q as PlanoC; c.f = Math.round(t * 25); if (!ok) return <AbsoluteFill />;
-  const s = p.f(c), A = ondeE(p.lugar ?? lugar), dt = 0.5 / 25, cam = olho(s, A), antes = olho(p.f({ ...c, t: c.t - dt, tt: c.tt - dt }), A), H = p.hora ?? hora, hh = typeof H === "function" ? H(c.tt) : H, D = dist3(cam.p, cam.l), foco = s.foco === undefined ? D : typeof s.foco === "number" ? s.foco : dist3(cam.p, A.em(s.foco)), sg = p.semGente ?? [];
+  const s = p.f(c), A = ondeE(p.lugar ?? lugar), dt = 0.5 / 25, cam = olho(s, A), antes = olho(p.f({ ...c, t: c.t - dt, tt: c.tt - dt }), A), H = p.hora ?? hora, hh = typeof H === "function" ? H(c.tt) : H, D = dist3(cam.p, cam.l), foco = s.foco === undefined ? D : typeof s.foco === "number" ? s.foco : dist3(cam.p, A.em(s.foco));
   /** o que este plano manda; senão, a última vez que a deixa tocou até agora; senão, quanto falta. `99` num plano = «aqui ela ainda não tocou» */
   const desde = (quem: string, faz: string) => { const m = p.deixas?.[`${quem}.${faz}`]; let v = m === undefined ? undefined : p.t0 + m; if (v === undefined) for (const k of planos) { const d = k.deixas?.[`${quem}.${faz}`]; if (d !== undefined && (v === undefined || k.t0 + d <= t)) v = k.t0 + d; } return v === undefined ? -99 : t - v; };
-  const nos = (<><Cidade cam={cam.p} t={t + base} hora={hh} noite={horaDe(hh).noite} desde={desde} sem={[...(p.sem ?? []), ...sg]} marcas={p.marcas} />{LUGARES.filter((l) => sg.includes(l.nome) && l.fixo).map((l) => <Fixo key={l.nome} nome={`l-${l.nome}`} f={l.fixo!} cam={cam.p} />)}
+  const nos = (<><Cidade cam={cam.p} t={t + base} hora={hh} noite={horaDe(hh).noite} desde={desde} sem={p.sem} semGente={p.semGente} marcas={p.marcas} />
     <group key={p.id} position={A.p} rotation={[0, A.ry, 0]}>{s.luz}{s.nos}</group></>);
   const tela = (<TelaCidade w={w} h={h} leve={leve} chave={p.id} q={{ cam, antes, hora: hh, t: t + base, nos, dom: s.dom, borra: s.rastro ?? 0.6, exp0: s.exp, acesa: s.acesa, molha: s.molha, nuvens: s.nuvens, sombra: s.sombra ? { p: A.em(s.sombra.p), r: s.sombra.r } : { p: cam.l, r: cl(D * 1.4, 9, 260) },
     foco: foco < 16 ? foco : undefined, faixa: s.faixa ?? foco * 0.7, boke: (s.boke ?? 1.6) * sm(16, 9, foco), ao: cl((s.ao ?? foco * 0.12) * 0.62, 0.05, 2.4), sat: 0.24 + (s.sat ?? 0.08) - 0.08, con: 0.2 + (s.contraste ?? 0.03) - 0.03, vin: 0.24 + (s.vin ?? 0.32) - 0.32 }} />);

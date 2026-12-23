@@ -50,7 +50,8 @@ export const casinha = (o: Obra, w: number, d: number, n: number, cor: string, s
   if (rnd(s * 73) > 0.3) { const zc = D + 2.1; for (let x = -W; x <= W; x += 0.42) { if (Math.abs(x - px) < 0.75) continue; o.cx([x, 0.42, zc], [0.13, 0.84, 0.05], cla, { ol: 0.014, perto: true }); } for (const y of [0.28, 0.62]) for (const [a, b] of [[-W, px - 0.8], [px + 0.8, W]]) if (b - a > 0.3) o.cx([(a + b) / 2, y, zc - 0.04], [b - a, 0.07, 0.04], cla, { ol: 0.012 }); for (let i = 0; i < 7; i++) { const x = mix(-W, W, rnd(s * 79 + i)); if (Math.abs(x - px) > 0.9) o.esf([x, 0.36, D + 0.5 + 0.7 * rnd(s + i * 3)], 0.6 + 0.35 * rnd(s * 83 + i), ["#4fae52", "#5fbd55", "#3f9c5a", "#e86f8f"][Math.floor(rnd(s * 89 + i) * 4)], { m: M.folha, ol: 0.02, perto: true }); } }
 };
 /** onde estão as lâmpadas de rua (para o halo e a poça de luz da noite) */
-export const LAMPADAS: V3[] = [];
+/** toda lâmpada que acende à noite: [x, y, z, chão da poça de luz] (sem o 4º, o chão é o do poste) */
+export const LAMPADAS: [number, number, number, number?][] = [];
 /** poste com luminária que acende à noite, e o próximo ponto da fiação */
 export const poste = (o: Obra, x: number, z: number, y = 0, ry = 0) => o.em([x, y, z], ry, () => { LAMPADAS.push(o.mundo([0, 5.5, 1.35])); o.cil([0, 0, 0], 0.13, 0.08, 5.6, "#5b5680", { m: M.metal, ol: 0.022 }, 8); o.cil([0, 0, 0], 0.24, 0.18, 0.5, "#46416a", { m: M.metal, ol: 0.02 }, 8); o.barra([0, 5.4, 0], [0, 5.75, 1.3], 0.05, "#5b5680", { ol: 0.018 }, 6); o.esf([0, 5.66, 1.35], [0.5, 0.26, 0.5], "#46416a", { ol: 0.02 }); o.esf([0, 5.56, 1.35], [0.4, 0.24, 0.4], "#ffe6a8", { m: M.luz, k: [1, 1.5], ol: 0, semente: 0.05 }); });
 
