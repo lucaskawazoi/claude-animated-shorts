@@ -3,7 +3,7 @@ import { F, M, anda, seq, soma } from "../v4/atuar";
 import { V3, PI, sm } from "../v4/num";
 import { DUDA } from "./gente";
 import { Gesto, Jeito, dois, pulso, volta } from "./jeito";
-export const SUCO: V3 = [-0.28, 0.2, 0.5];
+export const SUCO: V3 = [-0.24, 0.02, 0.52];
 const JUNTO: V3 = [0.02, -0.88, 0.16];
 /** pisa só nas juntas do piso: cada pé pousa em linha, na ponta, e segura um instante. Uma junta = meia volta de fase */
 const passo: Jeito["anda"] = (ph, o = {}) => { const n = Math.floor(ph / PI), f = ph / PI - n, q = (n + sm(0.12, 0.8, f)) * PI, b = anda(q, 0.85), solo = pulso(f, 0.95, 0.2); return { ...b, f0: [-0.16, b.f0![1] * 1.25, b.f0![2]], f1: [-0.16, b.f1![1] * 1.25, b.f1![2]], t0: 0, t1: 0, ag: 0.05, sh: 0.45, cp: 0.12, np: 0.2, gy: -0.6, cr: 0.05 * Math.sin(q), nr: 0.07 * Math.sin(q), sq: -0.03 * solo, m0: JUNTO, h0: "solta", ...(o.suco === false ? { m1: JUNTO } : { m1: [-0.2, -0.05, 0.5] as V3, h1: "punho" as const }) }; };
