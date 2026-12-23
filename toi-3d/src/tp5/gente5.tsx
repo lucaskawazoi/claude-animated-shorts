@@ -52,4 +52,4 @@ export type Pessoas = Record<string, [Def, number, number]>;
 export const MANCHA: Record<string, [number, number]> = { [NORA.id]: [-16, -0.33], [GIL.id]: [20, -0.36], [MAE.id]: [8, -0.37], [AVO.id]: [-22, -0.34], osvaldo: [0, 9], "bigode-a": [26, -0.35], "bigode-b": [-26, -0.35], senhora: [-14, -0.35], marido: [16, -0.36], moca: [12, -0.35] };
 export const mancha = (id: string, i = 0): React.ReactNode => { const m = MANCHA[id] ?? [((i * 37) % 50) - 25, -0.32 - 0.05 * ((i * 13) % 10) / 10]; return m[1] > 1 ? null : <PastaQueixo az={m[0]} y={m[1]} r={0.3 - 0.1 * (i % 5)} />; };
 export { AVO, DUDA, GIL, HEROI, LIA, MAE, NORA, TEO };
-export type { At };
+export type { At, Def as Def5 };
