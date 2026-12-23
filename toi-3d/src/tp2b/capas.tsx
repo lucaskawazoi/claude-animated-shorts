@@ -15,6 +15,7 @@ import { Alunos, JAN, OnibusA } from "../v4/coisas-10";
 import { Lia } from "../v4/cena06";
 import { Mochila } from "../v4/mundo";
 import { Fitas, Halo, OURO, ROSA, leque } from "./fios";
+import { Pote } from "./coisas";
 
 /** topete aceso: o mesmo raio, maior e de luz, por cima do dele */
 const Aceso: React.FC<{ s?: number; c?: string }> = ({ s = 2.1, c = "#fff04a" }) => <group><Raio p={[0.0, 0.4, 0.02]} r={[0, 0, -0.1]} s={[s, s * 1.12, 1.2]} c={c} b={0.2} /></group>;
@@ -36,11 +37,6 @@ const mochilaOnibus = (c: Ctx): Saida => {
       <Vivo d={HEROI} at={() => m} t={c.t} t0={0} cam={cam.p} q={2048} seed={2} semMola vida={0} ol={0.9} /></>),
     dom: <><Rotulo x={40} y={186} num="1" un="PESSOA" tom="verm" s={0.6} /><Rotulo x={1020} y={1016} num="1" un="MILHÃO" tom="verde" s={0.8} rot={-3} /></> };
 };
-
-/** o pote da cantina: vidro com azeitonas e a tampa que ninguém abre. Base em y = 0, 0,34 m de altura */
-export const Pote: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={GEO.cyl} c="#a7cf4b" p={[0, 0.13, 0]} s={[0.25, 0.26, 0.25]} />
-  {Array.from({ length: 16 }, (_, i) => { const a = -1.25 + (i % 4) * 0.83 + (i % 8 > 3 ? 0.4 : 0), y = 0.05 + Math.floor(i / 4) * 0.055; return <group key={i} position={[Math.sin(a) * 0.118, y, Math.cos(a) * 0.118]}><TM geo={GEO.sph} c="#5f8f22" s={[0.058, 0.05, 0.03]} ol={0.5} /><TM geo={GEO.sphL} c="#e8402f" p={[Math.sin(a) * 0.012, 0, Math.cos(a) * 0.014]} s={0.018} noOl /></group>; })}
-  <TM geo={GEO.cyl} c="#ffd23f" p={[0, 0.295, 0]} s={[0.265, 0.07, 0.265]} />{Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * 2 * Math.PI; return <TM key={i} geo={GEO.sphL} c="#e0a21a" p={[Math.sin(a) * 0.132, 0.295, Math.cos(a) * 0.132]} r={[0, a, 0]} s={[0.018, 0.06, 0.012]} noOl />; })}</group>);
 
 // 2 · o pote e a ponte (quadro dividido)
 const poteD = (c: Ctx): Saida => {

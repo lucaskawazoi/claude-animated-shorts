@@ -10,7 +10,7 @@ const composition = await selectComposition({ serveUrl, id: comp, browserExecuta
 const erro = (l) => { if (l.type === "error" && !/WebGL|swiftshader/i.test(l.text)) console.log("[erro]", l.text.slice(0, 400)); };
 if (process.env.QUADROS) {
   fs.mkdirSync(out, { recursive: true }); const qs = process.env.QUADROS.split(",").map(Number), esc = Number(process.env.ESCALA || 1);
-  const LISTA = { CNV1ep: "CNV1lista", TP2: "TP2lista" }[comp];
+  const LISTA = { CNV1ep: "CNV1lista", TP2: "TP2lista", TP2B: "TP2Blista" }[comp];
   if (LISTA) { // fotos em blocos na mesma aba: o sombreador compila uma vez por navegador, não uma por foto
     const { renderFrames } = await import("@remotion/renderer"), inputProps = { lista: qs.map((q) => q / 25), ...(process.env.LEVE ? { leve: true } : {}) }, cl = await selectComposition({ serveUrl, id: LISTA, inputProps, browserExecutable, chromiumOptions }); if (process.env.LEVE) { cl.width = 640; cl.height = 360; }
     const N = Math.min(Number(conc), Math.ceil(qs.length / 4)), bloco = Math.max(4, Math.ceil(qs.length / (N * 2))), fila = []; for (let i = 0; i < qs.length; i += bloco) fila.push([i, Math.min(qs.length, i + bloco) - 1]); let feitas = 0;
