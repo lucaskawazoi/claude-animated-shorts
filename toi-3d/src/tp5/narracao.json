@@ -1,5 +1,5 @@
 {
-"fim": 891.59,
+"fim": 903.52,
 "estimado": true,
 "linhas": [
 {
@@ -2232,105 +2232,140 @@
 "c": "18",
 "n": 6,
 "a": 852.32,
-"b": 854.3,
-"x": "O Teo resolve olhar para você."
+"b": 855.62,
+"x": "De vez em quando, ela ainda te chama de Osvaldo."
 },
 {
 "c": "18",
 "n": 7,
-"a": 854.64,
-"b": 855.96,
-"x": "«Ah. É só você.»"
+"a": 855.96,
+"b": 856.62,
+"x": "Você responde."
 },
 {
 "c": "18",
 "n": 8,
-"a": 856.3,
-"b": 858.28,
-"x": "A Duda desdobra o papel dela."
+"a": 856.96,
+"b": 857.62,
+"x": "Por educação."
 },
 {
 "c": "18",
 "n": 9,
-"a": 858.62,
-"b": 860.6,
-"x": "Um topete, e um sorriso torto."
+"a": 857.96,
+"b": 859.94,
+"x": "O Teo resolve olhar para você."
 },
 {
 "c": "18",
 "n": 10,
-"a": 860.94,
-"b": 862.26,
-"x": "Ela ganhou a caixa."
+"a": 860.28,
+"b": 861.6,
+"x": "«Ah. É só você.»"
 },
 {
 "c": "18",
 "n": 11,
-"a": 862.6,
-"b": 865.57,
-"x": "E olha para a sua cara, a de verdade."
+"a": 861.94,
+"b": 864.25,
+"x": "Ninguém nunca te disse nada tão bonito."
 },
 {
 "c": "18",
 "n": 12,
-"a": 865.91,
-"b": 867.23,
-"x": "«Hoje é de fome.»"
+"a": 864.59,
+"b": 866.57,
+"x": "A Duda desdobra o papel dela."
 },
 {
 "c": "18",
 "n": 13,
-"a": 867.57,
-"b": 868.23,
-"x": "Vocês dividem."
+"a": 866.91,
+"b": 868.89,
+"x": "Um topete, e um sorriso torto."
 },
 {
 "c": "18",
 "n": 14,
-"a": 868.57,
-"b": 872.86,
-"x": "O vento passa, e leva um saco de papel por cima da avenida."
+"a": 869.23,
+"b": 870.55,
+"x": "Ela ganhou a caixa."
 },
 {
 "c": "18",
 "n": 15,
-"a": 873.2,
-"b": 874.85,
-"x": "Dessa vez, você não corre."
+"a": 870.89,
+"b": 874.19,
+"x": "Faltam três bombons, e o Teo olha para o lado."
 },
 {
 "c": "18",
 "n": 16,
-"a": 875.19,
-"b": 878.49,
-"x": "E, de noite, depois da janta, é a sua vez."
+"a": 874.53,
+"b": 877.5,
+"x": "E olha para a sua cara, a de verdade."
 },
 {
 "c": "18",
 "n": 17,
-"a": 878.83,
-"b": 882.79,
-"x": "Você vira para a parede, fecha os olhos, e conta até vinte."
+"a": 877.84,
+"b": 879.16,
+"x": "«Hoje é de fome.»"
 },
 {
 "c": "18",
 "n": 18,
-"a": 883.13,
-"b": 883.79,
-"x": "Sem espiar."
+"a": 879.5,
+"b": 880.16,
+"x": "Vocês dividem."
 },
 {
 "c": "18",
 "n": 19,
-"a": 884.13,
-"b": 887.1,
-"x": "Atrás da cortina, tem uma maria-chiquinha torta, para fora."
+"a": 880.5,
+"b": 884.79,
+"x": "O vento passa, e leva um saco de papel por cima da avenida."
 },
 {
 "c": "18",
 "n": 20,
-"a": 887.44,
-"b": 889.75,
+"a": 885.13,
+"b": 886.78,
+"x": "Dessa vez, você não corre."
+},
+{
+"c": "18",
+"n": 21,
+"a": 887.12,
+"b": 890.42,
+"x": "E, de noite, depois da janta, é a sua vez."
+},
+{
+"c": "18",
+"n": 22,
+"a": 890.76,
+"b": 894.72,
+"x": "Você vira para a parede, fecha os olhos, e conta até vinte."
+},
+{
+"c": "18",
+"n": 23,
+"a": 895.06,
+"b": 895.72,
+"x": "Sem espiar."
+},
+{
+"c": "18",
+"n": 24,
+"a": 896.06,
+"b": 899.03,
+"x": "Atrás da cortina, tem uma maria-chiquinha torta, para fora."
+},
+{
+"c": "18",
+"n": 25,
+"a": 899.37,
+"b": 901.68,
 "x": "E você demora, de propósito, para achar."
 }
 ]
