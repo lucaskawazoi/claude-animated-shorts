@@ -5,6 +5,8 @@ import type { Deixa, Parada } from "../direcao";
 import { CORREDOR, NINHO } from "../lugares/serra";
 import { ESPIA_BEBE as D, levaTrem, noCarro } from "../lugares/serra-coisas";
 // Duas espiadas: o bebê (3,70 a 4,86) e a mangueira do quintal (9,46 a 10,60). `D` = o que a primeira empurrou no relógio.
+/** a garganta do rio em ritmo de olhar: 0,14 s entre paradas (era 0,09, 130 m/s). `G` = tudo o que as duas coisas empurraram */
+const PASSO = 0.14, G = D + (PASSO - 0.09) * (CORREDOR.length - 2);
 const n = (x: number, y: number, z: number): V3 => [NINHO[0] + x, NINHO[1] + y, NINHO[2] + z];
 const c = (t: number, em: [number, V3], olha: [number, V3], fov?: number, nota?: string): Parada => ({ t, em: noCarro(em[0], t, em[1]), olha: noCarro(olha[0], t, olha[1]), fov, nota });
 /** entre 2,1 e 5,4 s a câmera viaja com o trem: o borrão só conta o que ela anda a mais que ele */
@@ -35,24 +37,24 @@ export const ROTA: Parada[] = [
   c(4.18 + D, [0, [-0.4, 2.9, 4.0]], [0, [7, 1.0, 3.6]]),
   { t: 4.38 + D, em: [-164.5, 44.4, -406], olha: [-184, 34, -374], fov: 64 },
   { t: 4.58 + D, em: [-178, 36.8, -384], olha: [-193, 27, -350], fov: 64, nota: "larga o trem e mergulha na garganta" },
-  ...CORREDOR.slice(1).map((em, j): Parada => { const i = j + 1; return { t: 4.76 + D + 0.09 * j, em, olha: i < CORREDOR.length - 2 ? [CORREDOR[i + 2][0], CORREDOR[i + 2][1], CORREDOR[i + 2][2]] : [-208, 0.8, -176], fov: i < 11 ? 64 : 60, foco: 14 }; }),
-  { t: 6.1 + D, em: [-205.6, 1.25, -200.5], olha: [-207, 0.7, -176], fov: 60 },
-  { t: 6.28 + D, em: [-201.2, 0.5, -187.5], olha: [-197.5, 0.3, -170], nota: "a boca do túnel, rente à água" },
-  { t: 6.56 + D, em: [-191.5, 0.12, -176.5], olha: [-181.5, 0.1, -164.5], fov: 56, nota: "os patos mergulham" },
-  { t: 6.82 + D, em: [-181.2, 0.35, -165.2], olha: [-173, 1.0, -149.5] },
-  { t: 7.05 + D, em: [-170.4, 1.0, -154.8], olha: [-165.8, 1.4, -145.6], nota: "bom-dia, cisne" },
-  { t: 7.25 + D, em: [-169.7, 1.2, -147], olha: [-168.6, 1.4, -135.5] },
-  { t: 7.45 + D, em: [-171.4, 1.8, -138], olha: [-174.6, 1.2, -128.6], nota: "Dorry e Brogy" },
-  { t: 7.66 + D, em: [-175.6, 4.1, -130.6], olha: [-182.6, 1.2, -118], nota: "por cima do varal" },
-  { t: 7.86 + D, em: [-181.6, 3.1, -118.6], olha: [-187.4, 1.3, -105.5], fov: 54 },
-  { t: 8.04 + D, em: [-186.3, 1.65, -108.6], olha: [-188.7, 1.2, -101], fov: 48 },
-  { t: 8.13 + D, em: [-187.75, 1.36, -105.3], olha: [-188.75, 1.18, -101], fov: 45 },
-  { t: 8.22 + D, em: [-188.05, 1.3, -104.55], olha: [-188.7, 1.16, -101], fov: 45, nota: "espia: a mangueira pisada" },
-  { t: 9.36 + D, em: [-188.15, 1.28, -104.3], olha: [-188.72, 1.16, -101], fov: 45, nota: "espia: a mangueira pisada" },
-  { t: 9.5 + D, em: [-187.9, 2.3, -107], olha: [-189.4, 1.0, -101.4], fov: 50 },
-  { t: 9.72 + D, em: [-188.3, 6.6, -112], olha: [-193.6, 0, -105.6], fov: 52 },
-  { t: 9.94 + D, em: [-188.9, 8.9, -114.4], olha: [-195.5, 0, -107.4], fov: 52, nota: "a pegada, do alto" },
-  { t: 10.28 + D, em: [-184, 9, -114], olha: [-190, 0, -100], nota: "a pegada, do alto" },
+  ...CORREDOR.slice(1).map((em, j): Parada => { const i = j + 1; return { t: 4.76 + D + PASSO * j, em, olha: i < CORREDOR.length - 2 ? [CORREDOR[i + 2][0], CORREDOR[i + 2][1], CORREDOR[i + 2][2]] : [-208, 0.8, -176], fov: i < 11 ? 64 : 60, foco: 14 }; }),
+  { t: 6.1 + G, em: [-205.6, 1.25, -200.5], olha: [-207, 0.7, -176], fov: 60 },
+  { t: 6.28 + G, em: [-201.2, 0.5, -187.5], olha: [-197.5, 0.3, -170], nota: "a boca do túnel, rente à água" },
+  { t: 6.56 + G, em: [-191.5, 0.12, -176.5], olha: [-181.5, 0.1, -164.5], fov: 56, nota: "os patos mergulham" },
+  { t: 6.82 + G, em: [-181.2, 0.35, -165.2], olha: [-173, 1.0, -149.5] },
+  { t: 7.05 + G, em: [-170.4, 1.0, -154.8], olha: [-165.8, 1.4, -145.6], nota: "bom-dia, cisne" },
+  { t: 7.25 + G, em: [-169.7, 1.2, -147], olha: [-168.6, 1.4, -135.5] },
+  { t: 7.45 + G, em: [-171.4, 1.8, -138], olha: [-174.6, 1.2, -128.6], nota: "Dorry e Brogy" },
+  { t: 7.66 + G, em: [-175.6, 4.1, -130.6], olha: [-182.6, 1.2, -118], nota: "por cima do varal" },
+  { t: 7.86 + G, em: [-181.6, 3.1, -118.6], olha: [-187.4, 1.3, -105.5], fov: 54 },
+  { t: 8.04 + G, em: [-186.3, 1.65, -108.6], olha: [-188.7, 1.2, -101], fov: 48 },
+  { t: 8.13 + G, em: [-187.75, 1.36, -105.3], olha: [-188.75, 1.18, -101], fov: 45 },
+  { t: 8.22 + G, em: [-188.05, 1.3, -104.55], olha: [-188.7, 1.16, -101], fov: 45, nota: "espia: a mangueira pisada" },
+  { t: 9.36 + G, em: [-188.15, 1.28, -104.3], olha: [-188.72, 1.16, -101], fov: 45, nota: "espia: a mangueira pisada" },
+  { t: 9.5 + G, em: [-187.9, 2.3, -107], olha: [-189.4, 1.0, -101.4], fov: 50 },
+  { t: 9.72 + G, em: [-188.3, 6.6, -112], olha: [-193.6, 0, -105.6], fov: 52 },
+  { t: 9.94 + G, em: [-188.9, 8.9, -114.4], olha: [-195.5, 0, -107.4], fov: 52, nota: "a pegada, do alto" },
+  { t: 10.28 + G, em: [-184, 9, -114], olha: [-190, 0, -100], nota: "a pegada, do alto" },
 ];
 /** quem age e quando. `dist` = a câmera chegou a tantos metros */
 export const DEIXAS: Deixa[] = [
@@ -79,11 +81,11 @@ export const DEIXAS: Deixa[] = [
   { quem: "dona-pedalinho", faz: "acena", quando: { dist: 24, de: 6 + D }, dura: 0.9 },
   { quem: "dorry", faz: "discorda", quando: { dist: 18, de: 6 + D }, dura: 0.8 },
   { quem: "brogy", faz: "discorda", quando: { dist: 17.4, de: 6 + D }, atraso: 0.04, dura: 0.8 },
-  { quem: "pegada", faz: "pisca", quando: { t: 9.7 + D }, dura: 1.0 },
-  { quem: "vendedor-lago", faz: "espanta", quando: { t: 7.74 + D }, dura: 0.7 },
-  { quem: "galinhas-lago", faz: "fogem", quando: { t: 8.0 + D }, dura: 0.7 },
-  { quem: "mangueira-lago", faz: "esguicha", quando: { t: 8.8 + D }, dura: 1.1 },
-  { quem: "fila-lago", faz: "vira", quando: { t: 9.62 + D }, dura: 0.6 },
-  { quem: "muro-lago", faz: "abaixa", quando: { t: 9.86 + D }, dura: 0.6 },
-  { quem: "crianca-pipa", faz: "puxada", quando: { t: 10.36 + D }, dura: 0.8 },
+  { quem: "pegada", faz: "pisca", quando: { t: 9.7 + G }, dura: 1.0 },
+  { quem: "vendedor-lago", faz: "espanta", quando: { t: 7.74 + G }, dura: 0.7 },
+  { quem: "galinhas-lago", faz: "fogem", quando: { t: 8.0 + G }, dura: 0.7 },
+  { quem: "mangueira-lago", faz: "esguicha", quando: { t: 8.8 + G }, dura: 1.1 },
+  { quem: "fila-lago", faz: "vira", quando: { t: 9.62 + G }, dura: 0.6 },
+  { quem: "muro-lago", faz: "abaixa", quando: { t: 9.86 + G }, dura: 0.6 },
+  { quem: "crianca-pipa", faz: "puxada", quando: { t: 10.36 + G }, dura: 0.8 },
 ];
