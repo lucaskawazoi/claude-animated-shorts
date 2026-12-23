@@ -8,13 +8,13 @@ import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
 import { Arbusto, Arvore, Ceu, Cx, NuvemFofa } from "../v4/mundo";
 import { PI, V3, cl, mix, rnd } from "../v4/num";
 import { F, P, PoseP, World, seq } from "../v4/cena-util";
-import { AT, Gil, V, W, both } from "../v4/l1-util";
+import { AT, V, W, both } from "../v4/l1-util";
 import { senta } from "../v4/lugar-sala";
 import { Sol } from "../v4/luz";
 import { Colher } from "../v4/coisas-l2";
 import { Despertador } from "../v4/coisas";
 import { Facho } from "../v4/cabine";
-import { COLEGAS, NORA } from "./gente";
+import { COLEGAS, NORA, Gil } from "./gente";
 import { Caneta, Pote } from "./coisas";
 
 export const SALA_C = { X: 5.6, Z: -4.6, H: 4.5 };
@@ -131,7 +131,7 @@ const Frente: React.FC = () => (<group position={[0, 0, SALA_C.Z + 9.6 - 0.05]} 
 /** o coque da Nora por cima do dela: `u` 1 = hoje (doze anos de coque) */
 export const CoqueC: React.FC<{ u?: number; c?: string; d?: string }> = ({ u = 1, c = NORA.hairC, d = NORA.hairD }) => { const s = 0.3 + 0.24 * u; return (<group position={[0, 0.5 + s * 0.42, -0.08]}><TM geo={GEO.sph} c={c} s={[s, s * 0.92, s]} /><TM geo={GEO.torF} c={d} p={[0, 0, s * 0.18]} s={[s * 0.62, s * 0.62, 0.5]} noOl /><TM geo={GEO.capo} c="#ff5f8f" p={[0.02, s * 0.12, 0.02]} r={[0, 0.4, 1.1]} s={[0.035, s * 0.85, 0.035]} /></group>); };
 /** a dona Nora no balcão, passando o pano. `ex` = mudanças de pose */
-export const NoraC: React.FC<{ c: Ctx; cam: Cam; q?: number; x?: number; ex?: any[]; d?: typeof NORA; cabeca?: React.ReactNode }> = ({ c, cam, q = 512, x = -1.85, ex = [], d = NORA, cabeca = <CoqueC /> }) => <V c={c} d={d} cam={cam.p} q={q} seed={8} cabeca={cabeca} at={(u) => { const a = Math.sin((u + c.t - c.tt) * 5); return { p: seq(u, [[0, P(F.sorriso, { np: 0.18, m0: [0.1, -0.45, 0.5], h0: "solta", h1: "solta", cr: 0.04 * a })], ...ex]), w: { pos: [x, 0.1, -3.92], ry: 0.2, w1: ex.length ? undefined : [[x + 0.3 + 0.16 * a, 0.84, -3.45], 1] } }; }} />;
+export const NoraC: React.FC<{ c: Ctx; cam: Cam; q?: number; x?: number; ex?: any[]; d?: typeof NORA; cabeca?: React.ReactNode }> = ({ c, cam, q = 512, x = -1.85, ex = [], d = NORA, cabeca }) => <V c={c} d={d} cam={cam.p} q={q} seed={8} cabeca={cabeca} at={(u) => { const a = Math.sin((u + c.t - c.tt) * 5); return { p: seq(u, [[0, P(F.sorriso, { np: 0.18, m0: [0.1, -0.45, 0.5], h0: "solta", h1: "solta", cr: 0.04 * a })], ...ex]), w: { pos: [x, 0.1, -3.92], ry: 0.2, w1: ex.length ? undefined : [[x + 0.3 + 0.16 * a, 0.84, -3.45], 1] } }; }} />;
 export type CantinaP = { c: Ctx; cam: Cam; /** luz do dia: manhã (claro, frio) ou recreio (dourado) */ hora?: "manha" | "recreio"; /** gente comendo ao fundo, 0..1 */ cheia?: number; /** colheres e gelatinas tremem, 0..1 */ treme?: number; /** todas as colheres pousadas na bandeja (a mão de quem come fica vazia) */ colherNaMesa?: boolean; sem?: number[]; gente?: (i: number, u: number, base: PoseP) => PoseP | null; semNora?: boolean; semGil?: boolean; semPedra?: boolean; pote?: Partial<React.ComponentProps<typeof Pote>> | null; cor?: number; planta?: number; relogio?: [number, number]; q?: number; children?: React.ReactNode };
 export const Cantina: React.FC<CantinaP> = ({ c, cam, hora = "manha", cheia = 1, treme = 0, colherNaMesa, sem, gente, semNora, semGil, semPedra, pote, cor = 0, planta = 1, relogio = [10, 10], q, children }) => { const { X, Z, H } = SALA_C, t = c.t, wL = 9.6; return (<Traco.Provider value={0.009}>
   <Ceu t={t} nuvens={false} {...(hora === "recreio" ? { baixo: "#d8efff" } : {})} /><NuvemFofa p={[7 + 0.05 * t, 6.5, -26]} s={2.4} n={1} /><NuvemFofa p={[17, 9, -34]} s={3.4} n={2} /><mesh rotation={[-PI / 2, 0, 0]} position={[4, -0.06, -16]} material={toonM("#8fd07a", "soft")}><planeGeometry args={[44, 22]} /></mesh><Arvore p={[3.4, -0.1, -9.6]} s={1.0} n={1} t={t} /><Arvore p={[8.2, -0.1, -11]} s={1.25} n={2} t={t} /><Arbusto p={[1.7, -0.1, -6.4]} s={1.5} flor="#ff8fb4" /><Arbusto p={[5.0, -0.1, -6.8]} s={1.7} flor="#ffd23f" />

@@ -11,12 +11,15 @@
 | Lia, 8 anos | `LIA` | `IRMA` (`lia.ts`) · `encara`, `canta` | `<MochilaLia pula pedras>` em `costas` | pronto 23/12 |
 | Teo, o melhor amigo | `TEO` | `AMIGO` (`teo.ts`) · `testa`, `abaixa`, `reve` | `<Fone d s>` e a pose `FILMA` | pronto 23/12 |
 | Duda, a da fila | `DUDA` | `FILA` (`duda.ts`) · `semSom` | `<SucoNaMao d s>` | pronto 23/12 |
-| Mãe | `<Mae at a={AD_MAE.gesto}>` | `TURNO` (`mae.ts`) | vem vestida | corpo novo até 24/12 12h |
-| Avó | `<AvoE …>` | `VO` (`avo.ts`) | idem | idem |
-| Professor Gil | `<GilE …>` | `PROFESSOR` (`gil.ts`) | idem | idem |
-| Dona Nora | `<NoraE …>` | `CANTINA` (`nora.ts`) | idem | idem |
+| Mãe, turno da ponte | `<Mae at a={AD_MAE.gesto}>` | `TURNO` (`mae.ts`) | vem vestida (corda, chave, parafuso no coque) | pronto 23/12 |
+| Avó | `<AvoE …>` | `VO` (`avo.ts`) | fita métrica, faquinha, novelo da cor do moletom dele | pronto 23/12 |
+| Professor Gil | `<GilE …>` | `PROFESSOR` (`gil.ts`) | caderno, relógio, caneta azul | pronto 23/12 |
+| Dona Nora | `<NoraE …>` | `CANTINA` (`nora.ts`) | casquinha no guardanapo, colher de pau | pronto 23/12 |
+| A turma (Bia, Davi, Ravi, Cora, Léo, Mel, Gui, Yuki, Beto) | `TURMA[i]` | sem jeito próprio ainda: `seq` + `F` | uma coisa na cabeça de cada um | pronto 23/12 |
 
-Os nomes não mudam quando o corpo novo dos adultos chegar: escreva a cena hoje, ela melhora sozinha no `git merge`.
+**Trocar a cor de alguém da turma:** `{ ...TURMA[4], top: "#…", topD: "#…" }`: o tecido acompanha. **Dona Nora mais nova:** `<NoraJovem.Provider value="#a8653c">` tinge o cabelo; `top` muda o cardigã.
+**Extra ou figurante novo:** `pessoa: corpoTurma("nome")` (`turma-corpo.tsx`) já dá orelha, nariz, tricô e sarja a qualquer ficha da v4.
+**Roupa que sai do corpo** (saia, avental): `folga(u)` na pessoa diz onde a mão para; sem isso ela afunda no pano.
 
 ## Como cada um atua
 - Todo `Jeito` tem `anda(fase)`, `espera(u)`, `ouve(u)`, `ri(u)`, `mente(u)`, `vergonha(u)`, `orgulho(u)` e `mania`. `u` = segundos desde o começo do gesto; `fase = metros andados × Jeito.passo` (assim o pé não escorrega). **Nunca use `anda()` puro num personagem com nome.**
@@ -32,4 +35,4 @@ Cara e silhueta do herói (aprovadas pelo Lucas) · as duas cores de cada um · 
 Uma mão com um dedo só esticado lê como ofensa: use «aberta», «punho», «pinca» ou «solta». Braço cruzado e mão no peito: confira com `scripts/maos.tsx` e `scripts/mao-atravessa.tsx` (as roupas novas são mais grossas que as antigas). Rosto de frente vazio = falta olhar: dê `gx`/`gy` e um terceiro gesto a todo plano de mais de 1,5 s. `q` = tamanho da textura do rosto (1.200 a 2.000 em close, 500 ao fundo com `lod={1}`).
 
 ## Bancadas
-Composições `HEROI`, `LIA`, `TEO`, `DUDA`, `MAE`, `AVO`, `GIL`, `NORA`: segundo n = vista n (frente, sorriso, perfil, tédio, costas, espanto, corpo, anda, espera, mãos, pés, ri, fúria, vergonha). À esquerda como era, à direita como ficou.
+Composições `HEROI`, `LIA`, `TEO`, `DUDA`, `MAE`, `AVO`, `GIL`, `NORA`, `TURMA`: segundo n = vista n (frente, sorriso, perfil, tédio, costas, espanto, corpo, anda, espera, mãos, pés, ri, fúria, vergonha). À esquerda como era, à direita como ficou.

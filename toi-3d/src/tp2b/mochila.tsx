@@ -8,7 +8,7 @@ import { both } from "../v4/util-l2";
 import { tremor } from "../v4/efeitos";
 import { GEO, TM, toonM } from "../v4/malha";
 import { Gato, Passarinho } from "../v4/coisas";
-import { AVO, CabecaAvo } from "../v4/coisas-l2";
+import { AVO } from "./gente";
 import { TelaCidade } from "../cidade/ar";
 import { Cidade } from "../cidade/Cidade";
 import { hora } from "../cidade/horas";
@@ -19,7 +19,7 @@ const avo = (u: number) => ({ p: seq(u, [[0, [F.prosa, both([-0.16, 0.0, 0.6], "
 const Borboleta: React.FC<{ t: number; p: V3; c: string; k: number }> = ({ t, p, c, k }) => { const f = 1.0 * Math.sin(t * 26 + k); return <group position={[p[0] + 0.34 * Math.sin(t * 1.9 + k), p[1] + 0.12 * Math.sin(t * 4.3 + k), p[2] + 0.2 * Math.cos(t * 1.5 + k)]} rotation={[0.3, t * 1.2 + k, 0]}>{[-1, 1].map((s) => <group key={s} rotation={[0, 0, s * (0.35 + f * 0.7)]}><TM geo={GEO.sphL} c={c} p={[s * 0.035, 0, 0]} s={[0.07, 0.008, 0.06]} ol={0.35} /></group>)}</group>; };
 /** quem mora na frente: a avó na janela, o gato em cima da cerca, os passarinhos que fogem do susto, a borboleta que nem viu, e a pedra que caiu da mochila e rola até o meio-fio */
 const Rua: React.FC<{ tt: number; t: number; cam: V3 }> = ({ tt, t, cam }) => { const v = cl((tt - SAI) / 0.9), pe = cl((tt - SAI - 0.12) / 0.32), ro = Math.max(0, tt - SAI - 0.44); return (<>
-  <Vivo d={AVO} at={avo} t={tt} t0={0} cam={cam} q={700} seed={21} cabeca={<CabecaAvo />} />
+  <Vivo d={AVO} at={avo} t={tt} t0={0} cam={cam} q={700} seed={21} />
   <Gato p={[-171.72, 0.86, -62.7]} ry={0.4 + 0.5 * sm(SAI, SAI + 0.1, tt)} s={1.0} t={t} sus={sm(SAI, SAI + 0.08, tt) * (1 - sm(SAI + 0.9, SAI + 1.3, tt))} />
   {([[-172.7, 0.0, "#4fb4ff"], [-172.45, 1.4, "#ff8a5f"], [-168.05, 0.7, "#ffd23f"]] as const).map(([x, k, c], i) => { const w = cl(v * 1.25 - 0.08 * i); return <Passarinho key={i} p={[x + (i < 2 ? -2.4 : 2.2) * w, 0.85 + 0.02 * Math.abs(Math.sin(t * 5 + k * 3)) * (w ? 0 : 1) + 2.6 * w * w + 0.5 * w, -62.7 + 0.8 * w]} ry={w ? (i < 2 ? -1.2 : 1.2) : 0.5 * Math.sin(Math.floor(t * 2 + k) * 2.1)} s={1.15} t={t + i} voa={w > 0 ? 1 : 0} c={c} />; })}
   <Borboleta t={t} p={[-167.6, 0.85, -62.3]} c="#ffffff" k={1} /><Borboleta t={t} p={[-172.9, 0.75, -62.1]} c="#ffb52e" k={3} />
