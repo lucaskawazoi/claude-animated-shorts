@@ -8,7 +8,7 @@ import { G, ell, rrect } from "../paint";
 import { V3, cl, rnd, sm } from "../v4/num";
 import type { Def, Pessoa } from "../v4/atuar";
 import { Bola, Mao as MaoComum, Nuca, Raio, domo } from "../v4/ator";
-import { canela, gau, tecido, varia } from "./panos";
+import { canela, gau, tecido, varia, DOBRA_ORELHA, C_ORELHA } from "./panos";
 import { GEO, INK, TM, desenho, toonM } from "../v4/malha";
 
 const VERDE = "#17a38f", VERDE_E = "#0d7466", CLARO = "#5fd0bb", LAR = "#f5892a", OSSO = "#fff3dc", CAB = "#2b2764", CAB_L = "#6a61d2", CAB_E = "#1b1848";
@@ -67,7 +67,7 @@ const forma: Pessoa["forma"] = (x, y, z, p, o) => { const t = cl(-y), abre = cl(
 /** orelha e nariz nascem quando ele vira: de frente ele é o mesmo de sempre */
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const v = Math.abs(az), nar = sm(0.8, 1.2, v) * sm(2.15, 1.85, v), ore = sm(0.3, 0.7, v) * sm(3.0, 2.7, v), s = Math.sign(az) || 1; return (<>
   {nar > 0.03 ? <TM geo={GEO.sphM} c="#ffffff" mk="skin" p={[0, -0.095 + 0.008 * cl(p.mc), 0.47 + 0.012 * nar]} s={[0.085 * nar, 0.075 * nar, 0.1 * nar]} ol={0.85 * nar} /> : null}
-  {ore > 0.03 && lod < 2 ? <group position={[s * 0.512, -0.055, -0.03]} rotation={[0.08, s * 0.42, s * 0.1]} scale={0.6 + 0.4 * ore}><TM geo={GEO.sphM} c="#ffffff" mk="skin" s={[0.075, 0.185, 0.14]} ol={0.85} /><mesh geometry={GEO.torF} material={toonM("#8f7ab8")} position={[s * 0.035, 0.008, 0.004]} rotation={[0, Math.PI / 2, 0]} scale={[0.07, 0.1, 0.12]} /></group> : null}</>); };
+  {ore > 0.03 && lod < 2 ? <group position={[s * 0.512, -0.055, -0.03]} rotation={[0.08, s * 0.42, s * 0.1]} scale={0.6 + 0.4 * ore}><TM geo={GEO.sphM} c="#ffffff" mk="skin" s={[0.075, 0.185, 0.14]} ol={0.85} /><mesh geometry={DOBRA_ORELHA} material={toonM("#b3a2d6")} position={[s * 0.035, 0.008, 0.004]} rotation={C_ORELHA} scale={[0.07, 0.1, 0.12]} /></group> : null}</>); };
 /** cabelo penteado com água: o sulco do pente, o brilho em dentes e o relevo do fio */
 const FIO = (n: number, pente: boolean) => (g: G) => { g.fillStyle = CAB; g.fillRect(-2, -0.5, 4, 1); if (pente) { const gr = g.createLinearGradient(0, -0.5, 0, 0.1); gr.addColorStop(0, "rgba(90,80,190,0.5)"); gr.addColorStop(1, "rgba(43,39,100,0)"); g.fillStyle = gr; g.fillRect(-2, -0.5, 4, 0.6); } g.lineCap = "round";
   for (let i = 0; i < n; i++) { const x = -2 + (i / n) * 4 + 0.02 * rnd(i), k = rnd(i * 3), y0 = -0.5 + 0.5 * rnd(i * 5), L = 0.25 + 0.6 * rnd(i * 7); g.strokeStyle = k > (pente ? 0.62 : 0.8) ? "rgba(122,112,232,0.5)" : `rgba(12,8,40,${0.16 + 0.2 * rnd(i * 9)})`; g.lineWidth = 0.006 + 0.012 * rnd(i * 11); g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 0.03 * (rnd(i * 13) - 0.5), y0 + L * 0.5, x + 0.02 * (rnd(i * 17) - 0.5), Math.min(0.5, y0 + L)); g.stroke(); }

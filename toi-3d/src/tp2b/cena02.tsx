@@ -13,7 +13,7 @@ import { Ciscos, Poeira, Estalo, tremor } from "../v4/efeitos";
 import { Confete } from "../v4/praca-l1";
 import { palma } from "../v4/gente-fila";
 import { Facho } from "../v4/cabine";
-import { COLEGAS, DUDA, HEROI, NORA, PROFA, TEO } from "./gente";
+import { COLEGAS, DUDA, HEROI, NORA, NORA0, PROFA, TEO } from "./gente";
 import { Halo } from "./fios";
 import { Pote } from "./coisas";
 import { Cantina, CoqueC, FILA, GilC, LuzCantina, NoraC, PE, POTE_P, Pedra } from "./lugar-cantina";
@@ -48,7 +48,7 @@ const CAB_N: Partial<Def>[] = [{ hair: "liso", hairC: "#6a3f2a", hairD: "#8a5a3c
 const POSE_N = [[F.alegre, { m1: M.aceno, h1: "aberta", m0: M.quadril, h0: "punho" }], [F.sorriso, both(M.quadril, "punho")], [F.espanto, both([0.6, 0.3, 0.4])], [F.prosa, { m0: M.quadril, h0: "punho", m1: [0.5, 0.2, 0.6], h1: "aberta" }], [F.neutro, both([0.2, -0.6, 0.5], "solta")], [F.gargalha, both([0.5, 0.5, 0.4])], [F.desconfia, both(M.quadril, "punho")], [F.tedio, both([0.16, -0.9, 0.2], "solta")]] as any[];
 const p3 = (c: Ctx) => { const { tt } = c, n = cl(Math.floor((tt - ANO0) / DT) + 1, 0, 12), u = n / 12, s = cl((tt - ANO0 - (n - 1) * DT) / 0.16), pulo = n > 0 && n <= 12 ? 0.07 * Math.sin(PI * s) : 0, fim = n >= 12;
   const cam: Cam = { p: [0.12, 0.92, 2.5 - 0.1 * tt], l: [-0.24, 0.76, -0.8], fov: 34 }, g = mix(0, 1, cl((n - 1) / 11)), hc = `#${new THREE.Color("#8a5a48").lerp(new THREE.Color(NORA.hairC), g).getHexString()}`, hd = `#${new THREE.Color("#6a4236").lerp(new THREE.Color(NORA.hairD), g).getHexString()}`;
-  const nd = { ...NORA, ...(n < 2 ? CAB_N[n] : { hairC: hc, hairD: hd }), top: ["#ff7f6e", "#ffc42e", "#4fb4f5", "#8a55dd"][fim ? 3 : n % 4], face: { ...NORA.face, wr: n > 7, bags: 0.25 * g } } as Def, ps = fim ? [F.murcha, both([0.16, -0.9, 0.2], "solta")] : POSE_N[n % 8];
+  const nd = { ...NORA0, ...(n < 2 ? CAB_N[n] : { hairC: hc, hairD: hd }), top: ["#ff7f6e", "#ffc42e", "#4fb4f5", "#8a55dd"][fim ? 3 : n % 4], face: { ...NORA.face, wr: n > 7, bags: 0.25 * g } } as Def, ps = fim ? [F.murcha, both([0.16, -0.9, 0.2], "solta")] : POSE_N[n % 8];
   const lz = fim ? 1 : [1, 0.62, 1.05, 0.72][n % 4], az = fim ? -0.55 : -1.1 + 2.0 * ((n * 0.37) % 1);
   return S(cam, <><Cantina c={c} cam={cam} semGil semNora semPedra cor={fim ? 0 : (n * 5 + 1) % 6} planta={0.03 + 0.97 * u} relogio={[(tt * 14) % 12, (tt * 700) % 60]} sem={fim ? [] : [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => rnd(i * 7 + n * 13) > 0.62)} q={256} />
     <Pedra t={c.t} teia={sm(0.25, 1, u)} />

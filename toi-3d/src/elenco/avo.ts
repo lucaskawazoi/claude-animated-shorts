@@ -1,7 +1,7 @@
 // A AVÓ · ama tanto que não acredita, e nunca notou que são duas coisas. O pé não sai do chão, a mão não para, e quando importa A FACA PARA.
 // O que ela segura vem em `AD_AVO` (mesmo nome do gesto), lido por `AvoE` em objetos-adultos.
 import { F, M, PoseP, seq, soma } from "../v4/atuar";
-import { AVO } from "../v4/coisas-l2";
+import { AVO } from "./adultos";
 import { PI, V3, cl, mix, sm } from "../v4/num";
 import { Gesto, Jeito, dois, pulso, volta } from "./jeito";
 /** tampo da mesinha dela (m), na altura em que as mãos de `ouve`, `mente`, `vergonha` e `orgulho` trabalham */
