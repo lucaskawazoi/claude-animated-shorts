@@ -18,7 +18,7 @@ import { EP_FIM, TODOS } from "./Ep";
 type Tom = "verm" | "verde" | "azul";
 const TOM: Record<Tom, [string, string]> = { verm: ["#ff6a4d", "#d30f1d"], verde: ["#8dff5c", "#0fa33a"], azul: ["#5cd0ff", "#1255e0"] };
 /** número gordo inclinado com contorno branco e sombra escura; `seta` = [x0, y0, x1, y1, curva] em px do quadro de 1920 */
-const Rotulo: React.FC<{ x: number; y: number; num: string; un: string; tom: Tom; s?: number; rot?: number; seta?: [number, number, number, number, number] }> = ({ x, y, num, un, tom, s = 1, rot = -4, seta }) => {
+export const Rotulo: React.FC<{ x: number; y: number; num: string; un: string; tom: Tom; s?: number; rot?: number; seta?: [number, number, number, number, number] }> = ({ x, y, num, un, tom, s = 1, rot = -4, seta }) => {
   const [a, b] = TOM[tom], id = `g${tom}${Math.round(x)}${Math.round(y)}`, T = { fontFamily: "Mont9", fontWeight: 900, fontSize: 250 * s, letterSpacing: -10 * s } as const;
   let S: React.ReactNode = null;
   if (seta) { const [x0, y0, x1, y1, k] = seta, mx = (x0 + x1) / 2 - (y1 - y0) * k, my = (y0 + y1) / 2 + (x1 - x0) * k, an = Math.atan2(y1 - my, x1 - mx), L = 92 * s, w = 58 * s, bx = x1 - Math.cos(an) * L * 0.8, by = y1 - Math.sin(an) * L * 0.8, d = `M${x0} ${y0} Q${mx} ${my} ${bx} ${by}`, P = [[x1, y1], [x1 - Math.cos(an) * L - Math.sin(an) * w, y1 - Math.sin(an) * L + Math.cos(an) * w], [x1 - Math.cos(an) * L + Math.sin(an) * w, y1 - Math.sin(an) * L - Math.cos(an) * w]].map((q) => q.map((v) => v.toFixed(1)).join(" ")).join("L");

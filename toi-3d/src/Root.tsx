@@ -1,3 +1,4 @@
+import { Capas2, N_CAPAS2 } from "./tp2b/capas";
 import { CAPAS, Capas } from "./v4/capa";
 import React from "react";
 import { Composition } from "remotion";
@@ -36,6 +37,7 @@ export const Root: React.FC = () => (
     <Composition id="CNV1epleve" component={EpFilme} defaultProps={{ leve: true }} durationInFrames={Math.round(EP_FIM * 12)} fps={12} width={640} height={360} />
     {/* fotos de conferência: um segundo do filme por quadro, em inputProps.lista */}
     <Composition id="CNV1lista" component={EpFilme} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
+    <Composition id="TP2Bcapa" component={Capas2} durationInFrames={N_CAPAS2} fps={25} width={1920} height={1080} />
     <Composition id="CNVcapa" component={Capas} durationInFrames={CAPAS.length} fps={25} width={1920} height={1080} />
     {/* canal novo, ep. 2 (TP2): folha do elenco e o plano único da janela */}
     <Composition id="TP2folha" component={Folha2} durationInFrames={N_FOLHA2} fps={25} width={1920} height={1080} />
