@@ -1,0 +1,7 @@
+// Árvore de rua: tronco e copa de bolas numa geometria só (≈ 500 triângulos), para repetir por instância. A cor da instância pinta a copa; o tronco sai escuro pelo uv.
+import * as THREE from "three";
+import { guarda, rnd } from "./obra";
+export const copaG = () => guarda("copa", () => { const P: number[] = [], N: number[] = [], U: number[] = [], bola = (c: number[], r: number, k: number) => { const g = new THREE.IcosahedronGeometry(r, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), l = Math.hypot(x, y, z), f = 1 + 0.10 * Math.sin(x * 5 + k) * Math.cos(y * 6 + z * 5 + k * 2); P.push(c[0] + x * f, c[1] + y * f * 0.88, c[2] + z * f); N.push(x / l, y / l, z / l); U.push(1, 0); } };
+  const t = new THREE.CylinderGeometry(0.13, 0.22, 2.2, 8, 1, true).toNonIndexed(), p = t.attributes.position, n = t.attributes.normal; for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i) + 1.1, p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); U.push(0, 0); }
+  bola([0, 3.0, 0], 1.35, 1); bola([0.95, 2.6, 0.3], 0.95, 2); bola([-0.95, 2.65, -0.15], 0.98, 3); bola([0.2, 3.9, -0.15], 0.95, 4); bola([-0.3, 2.55, 0.85], 0.88, 5); bola([0.25, 2.7, -0.95], 0.85, 6); void rnd;
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); return g; });

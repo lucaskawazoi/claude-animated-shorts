@@ -1,0 +1,57 @@
+// O ar da cidade: céu, sol com sombra, névoa que mora no vale, borrão de verdade quando a câmera corre (medido na profundidade, não na tela inteira) e a tela que junta tudo.
+import React from "react";
+import * as THREE from "three";
+import { AbsoluteFill } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
+import { Bloom, DepthOfField, EffectComposer, N8AO } from "@react-three/postprocessing";
+import { Effect, EffectAttribute } from "postprocessing";
+import { V3, dist3 } from "../v4/num";
+import { PlanoId } from "../v4/palco";
+import { CEU_GLSL, UC, ceuM, poeHora } from "./materia";
+import type { Hora } from "./horas";
+
+export type Olho = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
+const monta = (c: Olho, asp: number, q = new THREE.PerspectiveCamera()) => { q.fov = c.fov; q.aspect = asp; q.near = c.near ?? 0.08; q.far = c.far ?? 2600; q.up.set(0, 1, 0); q.position.set(...c.p); q.lookAt(...c.l); if (c.roll) q.rotateZ(c.roll); q.updateProjectionMatrix(); q.updateMatrixWorld(); return q; };
+const REC = "uniform mat4 invVP; uniform vec3 camP; vec3 noMundo(vec2 uv, float d) { vec4 p = invVP * vec4(uv * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; }\n";
+class ArFx extends Effect { constructor() { super("ArFx", CEU_GLSL + REC + /* glsl */ `
+uniform float base, teto;
+void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out vec4 sai) {
+  vec3 w = noMundo(uv, min(depth, .999999)), v = w - camP; float L = length(v); vec3 d = v / L; float s = max(dot(d, uSolD), 0.);
+  bool ceuzao = depth > .999995; float LL = ceuzao ? 2600. : L;
+  float a = exp(-max(camP.y - base, 0.) / uAlt), k = d.y / uAlt, I = abs(k * LL) < 1e-3 ? LL : (1. - exp(-clamp(k * LL, -40., 40.))) / k; float f = 1. - exp(-uDens * 3.2 * a * min(I, 4000.)); float longe = ceuzao ? 0. : 1. - exp(-L * uDens * .55);
+  vec3 h = ceuLiso(normalize(vec3(d.x, .05, d.z))); vec3 fc = mix(uNev, h, .5) + uHalo * .30 * pow(s, 5.) * (1. - uNoite);
+  vec3 c = mix(cor.rgb, h, min(longe, .92)); c = mix(c, fc, min(f, teto) * (ceuzao ? .75 : 1.)); sai = vec4(c, cor.a); }`, { attributes: EffectAttribute.DEPTH, uniforms: new Map<string, THREE.Uniform>([...Object.entries(UC).filter(([k]) => !["uJan", "uAcesa", "uMolha"].includes(k)) as unknown as [string, THREE.Uniform][], ["invVP", new THREE.Uniform(new THREE.Matrix4())], ["camP", new THREE.Uniform(new THREE.Vector3())], ["base", new THREE.Uniform(0)], ["teto", new THREE.Uniform(0.94)]]) }); } }
+class BorraFx extends Effect { constructor() { super("BorraFx", REC + /* glsl */ `
+uniform mat4 VPa; uniform float forca, asp;
+void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out vec4 sai) {
+  vec3 w = noMundo(uv, min(depth, .99999)); vec4 q = VPa * vec4(w, 1.); vec2 u0 = q.xy / max(q.w, 1e-4) * .5 + .5; vec2 v = (uv - u0) * forca; float m = length(v * vec2(asp, 1.)); if (q.w <= 0. || m < .0006) { sai = cor; return; } v *= min(1., .075 / m);
+  vec4 a = vec4(0.); float n = 0.; float j = fract(sin(dot(uv, vec2(12.9898, 78.233))) * 43758.5453) - .5; for (int i = 0; i < 14; i++) { float t = (float(i) + j) / 13. - .5; vec2 p = uv + v * t; if (p.x < 0. || p.y < 0. || p.x > 1. || p.y > 1.) continue; a += texture2D(inputBuffer, p); n += 1.; } sai = n > 0. ? a / n : cor; }`, { attributes: EffectAttribute.DEPTH | EffectAttribute.CONVOLUTION, uniforms: new Map<string, THREE.Uniform>([["invVP", new THREE.Uniform(new THREE.Matrix4())], ["camP", new THREE.Uniform(new THREE.Vector3())], ["VPa", new THREE.Uniform(new THREE.Matrix4())], ["forca", new THREE.Uniform(1)], ["asp", new THREE.Uniform(1.78)]]) }); } }
+class CorFx extends Effect { constructor() { super("CorFx", /* glsl */ `
+uniform float sat, con, vin, exp0; uniform vec2 solUV; uniform float solV; uniform vec3 solC;
+void mainImage(const in vec4 cor, const in vec2 uv, out vec4 sai) { vec3 c = cor.rgb * exp0; vec2 q = (uv - solUV) * vec2(1.78, 1.); c += solC * solV * (.16 * exp(-dot(q, q) * 5.) + .05 * exp(-abs(q.y) * 18.) * exp(-abs(q.x) * 1.6));
+  float l = dot(c, vec3(.2126, .7152, .0722)); c = max(mix(vec3(l), c, 1. + sat), 0.); c = c / (1. + max(c - .82, 0.) * .75); c = mix(c, c * c * (3. - 2. * c), con); vec2 p = uv - .5; c *= 1. - vin * smoothstep(.18, .72, dot(p, p) * 1.9); sai = vec4(c, cor.a); }`, { uniforms: new Map<string, THREE.Uniform>([["sat", new THREE.Uniform(0.1)], ["con", new THREE.Uniform(0.2)], ["vin", new THREE.Uniform(0.3)], ["exp0", new THREE.Uniform(1)], ["solUV", new THREE.Uniform(new THREE.Vector2())], ["solV", new THREE.Uniform(0)], ["solC", new THREE.Uniform(new THREE.Color())]]) }); } }
+const Fx: React.FC<{ cam: Olho; antes?: Olho; asp: number; H: Hora; borra: number; sat: number; con: number; vin: number; exp0: number }> = ({ cam, antes, asp, H, borra, sat, con, vin, exp0 }) => {
+  const [a, b, c] = React.useMemo(() => [new ArFx(), new BorraFx(), new CorFx()] as const, []), q = monta(cam, asp), VP = q.projectionMatrix.clone().multiply(q.matrixWorldInverse), inv = VP.clone().invert(), u = (e: Effect, k: string) => e.uniforms.get(k)!;
+  for (const e of [a, b]) { u(e, "invVP").value.copy(inv); u(e, "camP").value.set(...cam.p); } const r = antes ? monta(antes, asp) : q; u(b, "VPa").value.copy(r.projectionMatrix.clone().multiply(r.matrixWorldInverse)); u(b, "forca").value = antes ? borra : 0; u(b, "asp").value = asp;
+  const s = new THREE.Vector3(...cam.p).addScaledVector(new THREE.Vector3(...H.dir), 900).project(q), f = new THREE.Vector3(...cam.l).sub(new THREE.Vector3(...cam.p)).normalize().dot(new THREE.Vector3(...H.dir)); u(c, "solUV").value.set(s.x * 0.5 + 0.5, s.y * 0.5 + 0.5); u(c, "solV").value = f > 0 ? Math.max(0, 1 - Math.max(0, Math.hypot(s.x, s.y) - 0.9) * 1.4) * Math.min(1, H.si / 2.4) * (1 - H.noite) : 0; u(c, "solC").value.set(H.halo); Object.entries({ sat, con, vin, exp0 }).forEach(([k, v]) => (u(c, k).value = v));
+  return <><primitive object={a} dispose={null} /><primitive object={b} dispose={null} /><Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.25} intensity={0.35 + 0.75 * H.jan} radius={0.72} /><primitive object={c} dispose={null} /></>; };
+const Lente: React.FC<{ c: Olho; asp: number }> = ({ c, asp }) => { const { camera, scene, gl } = useThree(); React.useMemo(() => { const g = gl.getContext(), e = g.getExtension("WEBGL_debug_renderer_info"); console.log(">> placa: " + (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "?")); }, [gl]); monta(c, asp, camera as THREE.PerspectiveCamera); scene.fog = null; return null; };
+/** céu inteiro, sempre atrás de tudo */
+export const CeuCidade: React.FC = () => { const m = React.useMemo(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), ceuM()); q.frustumCulled = false; q.renderOrder = -30; return q; }, []); return <primitive object={m} />; };
+/** sol (ou lua) da hora, com a sombra presa em volta de `alvo` */
+export const LuzCidade: React.FC<{ H: Hora; alvo: V3; r: number; k?: number; map?: number; /** clareia o rosto virado para a câmera */ frente?: V3 }> = ({ H, alvo, r, k = 1, map = 4096, frente }) => {
+  const L = React.useMemo(() => { const l = new THREE.DirectionalLight(); l.castShadow = true; l.shadow.mapSize.set(map, map); l.shadow.radius = 2.2; return l; }, [map]), far = Math.max(160, r * 5), D = far * 0.5, [x, y, z] = H.dir, tx = (2 * r) / map; L.color.set(H.sol); L.intensity = H.si * k; L.shadow.bias = -0.00012; L.shadow.normalBias = Math.max(0.02, tx * 1.7);
+  L.position.set(alvo[0] + x * D, alvo[1] + y * D, alvo[2] + z * D); L.target.position.set(...alvo); L.target.updateMatrixWorld(); const s = L.shadow.camera; s.left = s.bottom = -r; s.right = s.top = r; s.near = 1; s.far = far; s.updateProjectionMatrix();
+  return <><hemisphereLight args={[H.hs, H.hc, H.hi * k]} /><primitive object={L} /><primitive object={L.target} />{frente ? <directionalLight position={frente} intensity={0.35} /> : null}</>; };
+export type Quadro = { cam: Olho; /** a câmera meio obturador antes: dá o borrão */ antes?: Olho; hora: number; t: number; nos: React.ReactNode; sombra?: { p: V3; r: number }; foco?: number; faixa?: number; boke?: number; borra?: number; ao?: number; sat?: number; con?: number; vin?: number; exp0?: number; acesa?: number; molha?: number; nuvens?: number; dom?: React.ReactNode };
+/** a tela da cidade: `leve` = sem oclusão, desfoque nem brilho (conferência rápida) */
+export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: number; chave?: string }> = ({ q, leve, w, h, chave = "cidade" }) => { const H = poeHora(q.hora, q.t, { acesa: q.acesa, molha: q.molha, nuvens: q.nuvens }), s = q.sombra ?? { p: q.cam.l, r: Math.max(14, dist3(q.cam.p, q.cam.l) * 1.3) };
+  return (<AbsoluteFill style={{ background: H.hor, overflow: "hidden" }}><ThreeCanvas width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }} camera={{ fov: q.cam.fov, position: q.cam.p, near: 0.08, far: 2600 }}>
+    <Lente c={q.cam} asp={w / h} /><CeuCidade /><LuzCidade H={H} alvo={s.p} r={s.r} map={leve ? 2048 : 4096} /><PlanoId.Provider value={chave}>{q.nos}</PlanoId.Provider>
+    {leve ? <EffectComposer multisampling={0}><Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? 0.1} con={q.con ?? 0.16} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} /></EffectComposer> : <EffectComposer multisampling={4}>
+      <N8AO aoRadius={q.ao ?? 1.6} distanceFalloff={0.6} intensity={1.5} color="#2c2466" halfRes />
+      {q.foco ? <DepthOfField worldFocusDistance={q.foco} worldFocusRange={q.faixa ?? q.foco * 0.9} bokehScale={(q.boke ?? 1.4) * (h / 1080)} /> : <></>}
+      <Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? 0.1} con={q.con ?? 0.16} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} />
+    </EffectComposer>}
+  </ThreeCanvas>{q.dom ? <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${w / 1920})`, transformOrigin: "0 0" }}>{q.dom}</div> : null}</AbsoluteFill>); };
