@@ -2,17 +2,17 @@
 import React from "react";
 import * as THREE from "three";
 import { Agua } from "../cidade/Cidade";
-import { teto, telhados } from "../cidade/alturas";
+import { caixas, teto, telhados } from "../cidade/alturas";
 import { LUGARES } from "../cidade/lugares/indice";
-import { RUAS } from "../cidade/mapa";
+import { RIO, RUAS } from "../cidade/mapa";
 import { Fixo, Plantacao } from "../cidade/malhas";
 import { LuzDeRua } from "../cidade/noite";
 import { M, Obra, rnd } from "../cidade/obra";
 import { ARV, LOTES, bairro, copaG } from "../cidade/quarteirao";
-import { chao, mato, pico, pinheiros, pinhoG } from "../cidade/terreno";
+import { alto, chao, mato, pico, pinheiros, pinhoG } from "../cidade/terreno";
 import { V3 } from "../v4/num";
 import { toonM } from "../v4/malha";
-import { campoT } from "./prado";
+import { Mato, campoT } from "./prado";
 
 export type Ponte = { a: V3; b: V3; l: number; s: number };
 const VP = ["#2f7d4f", "#3a8a4c", "#256b52", "#4c9a50", "#1f5f4c"], VC = ["#4fae52", "#62bd4e", "#3f9c5a", "#7cc24e", "#58b06a", "#e58fa6"];
@@ -38,8 +38,12 @@ export const fazPonte = (o: Obra, q: Ponte) => { const L = Math.hypot(q.b[0] - q
 const abandono = (o: Obra) => { for (const l of LOTES) o.em([l.x, 0, l.z], l.ry, () => { const D = Math.min(l.d, 9) / 2; for (let i = 0; i < 9; i++) { const r = rnd(l.s * 7 + i), x = (rnd(l.s * 3 + i * 1.3) - 0.5) * (l.w + 1), h = 0.6 + 2.2 * r; o.esf([x, h * 0.45, D + 0.15 + 0.5 * rnd(i + l.s)], [1.0 + r, h, 0.7 + 0.5 * r], ["#4fae52", "#3f9c5a", "#62bd4e"][i % 3], { m: M.folha, ol: 0.03 }); if (r > 0.5) o.esf([x + 0.3, h * 0.8, D + 0.6], 0.24, ["#ff7fc0", "#ffffff", "#ffd23f"][i % 3], { ol: 0.012, perto: true }); } }); };
 /** as ruas em faixas de prado, um dedo acima do chão da cidade */
 const Faixas: React.FC = () => { const G = React.useMemo(() => { const g = new THREE.Group(), m = toonM("#ffffff", "soft", campoT()); for (const r of RUAS) { const vert = r.a[0] === r.b[0], L = Math.abs(vert ? r.b[1] - r.a[1] : r.b[0] - r.a[0]) + r.w, w = r.w + 7, q = new THREE.PlaneGeometry(vert ? w : L, vert ? L : w); q.rotateX(-Math.PI / 2); const u = q.attributes.uv, X = vert ? w : L, Z = vert ? L : w; for (let i = 0; i < u.count; i++) u.setXY(i, (u.getX(i) * X) / 24, (u.getY(i) * Z) / 24); const k = new THREE.Mesh(q, m); k.position.set((r.a[0] + r.b[0]) / 2, 0.1 + 0.004 * (vert ? 1 : 0), (r.a[1] + r.b[1]) / 2); k.receiveShadow = true; g.add(k); } return g; }, []); return <primitive object={G} dispose={null} />; };
-export type SuspensaP = { cam: V3; t: number; hora: number; noite?: number; /** lugares fixos que a cena traz por conta própria */ sem?: string[]; semPontes?: boolean };
-export const Suspensa: React.FC<SuspensaP> = ({ cam, noite = 0, sem = [], semPontes }) => (<><Fixo nome="chao" f={(o: Obra) => { chao(o); pico(o); }} cam={cam} lado={160} /><Agua /><Fixo nome="bairro" f={bairro} cam={cam} /><Faixas />
+/** onde o mato nasce: em todo chão da cidade que não é prédio, água nem encosta. Guarda por quadradinho de 0,5 m */
+const CX = new Map<number, ReturnType<typeof caixas>>(), nasc = (x: number, z: number): number | null => { if (Math.abs(x) < RIO + 3) return null; const k = Math.floor(x / 12) * 4096 + Math.floor(z / 12); let L = CX.get(k); if (!L) { const cx = (Math.floor(x / 12) + 0.5) * 12, cz = (Math.floor(z / 12) + 0.5) * 12; L = caixas().filter((c) => c.p[1] - c.s[1] / 2 < 1.5 && Math.hypot(c.p[0] - cx, c.p[2] - cz) < 9 + Math.hypot(c.s[0], c.s[2]) / 2); CX.set(k, L); }
+  for (const c of L) { const a = x - c.p[0], b = z - c.p[2], q = Math.cos(c.ry), w = Math.sin(c.ry); if (Math.abs(a * q - b * w) < c.s[0] / 2 + 0.15 && Math.abs(a * w + b * q) < c.s[2] / 2 + 0.15) return null; } const y = alto(x, z); return y < -0.4 || y > 9 ? null : y + 0.08; };
+export { nasc as chaoDoMato };
+export type SuspensaP = { cam: V3; t: number; hora: number; noite?: number; /** lugares fixos que a cena traz por conta própria */ sem?: string[]; semPontes?: boolean; /** centro do mato cheio (padrão: embaixo da câmera) e quem o empurra */ mato?: { em?: [number, number]; perto?: number; longe?: number; abre?: [number, number, number, number]; onda?: [number, number, number, number]; clareira?: V3[] } | null };
+export const Suspensa: React.FC<SuspensaP> = ({ cam, t, noite = 0, sem = [], semPontes, mato: mt }) => (<>{mt === null ? null : <Mato em={mt?.em ?? [cam[0], cam[2]]} t={t} chao={nasc} {...mt} />}<Fixo nome="chao" f={(o: Obra) => { chao(o); pico(o); }} cam={cam} lado={160} /><Agua /><Fixo nome="bairro" f={bairro} cam={cam} /><Faixas />
   <Plantacao nome="pinheiros" pes={pinheiros} g={pinhoG} cor={(r) => VP[Math.floor(r * 4.99)]} cam={cam} longe={620} /><Plantacao nome="mato" pes={mato} g={copaG} cor={(r) => VC[Math.floor(r * 5.15)]} cam={cam} longe={260} canteiro={80} /><Plantacao nome="copas" pes={() => ARV} g={copaG} cor={(r) => VC[Math.floor(r * 5.4)]} cam={cam} />
   <Fixo nome="tp3-abandono" f={abandono} cam={cam} />{semPontes ? null : <Fixo nome="tp3-pontes" f={(o: Obra) => pontes().forEach((q) => fazPonte(o, q))} cam={cam} />}<LuzDeRua cam={cam} noite={noite} />
   {LUGARES.filter((l) => !sem.includes(l.nome)).map((l) => (l.fixo ? <Fixo key={l.nome} nome={`l-${l.nome}`} f={l.fixo} cam={cam} /> : null))}</>);
