@@ -26,10 +26,10 @@ import { CidadeQuieta, L, LuzCara, S, naRua, pl } from "./util4";
 
 /** o que a rua de casa tem de vivo na frente (a cidade parada não traz) */
 export const CasaFrente: React.FC<{ t: number }> = ({ t }) => <><Traco.Provider value={0.014}><group position={ENCAIXE.rua.p}><CasaDeles t={t} aberta={1} /></group></Traco.Provider><Fumaca p={[ENCAIXE.rua.p[0] - 1.1, 5.0, ENCAIXE.rua.p[2] - 5.9]} t={t} s={1} /></>;
-const LE = PI / 2, Y = 0.14, QX = -169.8, QZ = -61.9, HORA = 16.7;
+export const LE = PI / 2, Y = 0.14, QX = -169.8, QZ = -61.9, HORA = 16.7;
 /** «portão»: da rua, na altura do cachorro (volta em 12 e 19) */
 export const PORTAO: Cam = { p: [QX + 0.9, 0.72, -57.6], l: [QX + 0.1, 0.82, -62.3], fov: 33 };
-const rua = (cam: Cam, nos: React.ReactNode, c: Ctx, o: Partial<Saida4> & { alvo: V3; de?: V3; r?: number; k?: number; hora?: number }): Saida4 => { const { alvo, de, r = 6, k = 0.6, hora = HORA, ...x } = o; return naRua(cam, <><CidadeQuieta cam={cam.p} t={c.t} hora={hora} noite={0} /><CasaFrente t={c.t} /><LuzCara de={de ?? [cam.p[0], cam.p[1] + 1.6, cam.p[2]]} a={alvo} c="#ffe9cc" k={k} />{nos}</>, { hora, foco: alvo, faixa: 1.2, boke: 1.6, ...x, rua: { sombra: { p: alvo, r } } }); };
+export const rua = (cam: Cam, nos: React.ReactNode, c: Ctx, o: Partial<Saida4> & { alvo: V3; de?: V3; r?: number; k?: number; hora?: number }): Saida4 => { const { alvo, de, r = 6, k = 0.6, hora = HORA, ...x } = o; return naRua(cam, <><CidadeQuieta cam={cam.p} t={c.t} hora={hora} noite={0} /><CasaFrente t={c.t} /><LuzCara de={de ?? [cam.p[0], cam.p[1] + 1.6, cam.p[2]]} a={alvo} c="#ffe9cc" k={k} />{nos}</>, { hora, foco: alvo, faixa: 1.2, boke: 1.6, ...x, rua: { sombra: { p: alvo, r } } }); };
 
 /** mochila arrastada pela alça: pendura na mão 1 e raspa no chão atrás (`ry` = para onde ele anda) */
 const Arrasta: React.FC<{ s: S; t: number; chao?: number; k?: number }> = ({ s, t, chao = Y, k = 0.82 }) => { const h = mundo(solve(HEROI, s.p, s.w), 1, 0.03), ry = s.w.ry ?? 0, b: V3 = [h[0] - Math.sin(ry) * 0.36, chao + 0.02 + 0.025 * Math.abs(Math.sin(t * 13)), h[2] - Math.cos(ry) * 0.36]; return <><group position={b} rotation={[-0.72, ry, 0.12 * Math.sin(t * 6.5)]} scale={k}><Mochila p={[0, 0, 0]} c="#ff8a2a" /></group>{[-0.045, 0.045].map((x) => <Seg key={x} a={[b[0] + x * Math.cos(ry), b[1] + 0.3 * k, b[2] - x * Math.sin(ry) - Math.cos(ry) * 0.1]} b={h} r={0.014} c="#d9601a" />)}</>; };

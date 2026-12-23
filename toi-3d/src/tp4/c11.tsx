@@ -27,9 +27,9 @@ export const naTorre = (c: Ctx, cam: { p: V3; l: V3; fov: number; roll?: number 
 const QT = 0.55;
 /** ele encostado: `on` 0 = em pé do lado .. 1 = o corpo inteiro no bronze; `ab` = olho aberto */
 export const Encostado: React.FC<{ t: number; on?: number; ab?: number; bat?: number[]; cab?: V3; f?: React.ComponentProps<typeof Quase>["f"] } & Partial<Omit<React.ComponentProps<typeof Quase>, "cab" | "f">>> = ({ t, on = 1, ab = 0, bat = bate, cab = [0, 0, 0], f = {}, ...o }) => { const k = vibra(t, bat), rb = bat.reduce((s, b) => s + [0, 0.5, 1.01, 1.51].reduce((q, d) => q + Math.max(0, Math.sin(cl((t - b - d - 0.02) / 0.3) * PI)), 0), 0), tr = 0.004 * k * Math.sin(t * 95); return <Quase t={t} s={QT} p={[ENCOSTO[0] + 0.12 * (1 - on) + tr, 0.01, ENCOSTO[2]]} r={[0, 0.28, 0.2 * on]} cabP={[-0.1 * on, 0, 0]} cab={[-0.1 + cab[0], -0.12 + cab[1], 0.1 * on + cab[2] + 0.03 * Math.sin(t * 1.55)]} ore={[0, 0]} raboBate={Math.min(1, rb)} rabo={0} f={{ palp: 1 - ab, sorri: 0.75, baixo: 0.2, ...f }} {...o} />; };
-const Trio: React.FC<{ t: number; z?: number[]; p?: V3[]; ry?: number[]; f?: any[]; cab?: V3[]; pula?: number[]; asas?: [number, number][]; so?: number[] }> = ({ t, p, ry = [PI / 2, PI / 2, PI / 2], f = [], cab = [], pula = [], asas = [], so = [0, 1, 2] }) => <>{so.map((i) => <Pombo key={i} i={i as 0 | 1 | 2} p={(p ?? PEIT)[i]} ry={ry[i]} t={t} s={0.3} f={f[i]} cab={cab[i]} pula={pula[i]} asas={asas[i]} />)}</>;
+export const Trio: React.FC<{ t: number; z?: number[]; p?: V3[]; ry?: number[]; f?: any[]; cab?: V3[]; pula?: number[]; asas?: [number, number][]; so?: number[] }> = ({ t, p, ry = [PI / 2, PI / 2, PI / 2], f = [], cab = [], pula = [], asas = [], so = [0, 1, 2] }) => <>{so.map((i) => <Pombo key={i} i={i as 0 | 1 | 2} p={(p ?? PEIT)[i]} ry={ry[i]} t={t} s={0.3} f={f[i]} cab={cab[i]} pula={pula[i]} asas={asas[i]} />)}</>;
 /** parapeito do arco oeste (a cidade atrás) */
-const PEIT: V3[] = [[-3.02, 0.785, 0.62], [-3.02, 0.785, 0.0], [-3.02, 0.785, -0.62]];
+export const PEIT: V3[] = [[-3.02, 0.785, 0.62], [-3.02, 0.785, 0.0], [-3.02, 0.785, -0.62]];
 void AMANHA; void HOJE; void ONTEM;
 /** você, com as mãos nos ouvidos quando `k` = 1 */
 const EUZ: V3 = [-1.45, 0, -1.35];
@@ -57,8 +57,8 @@ const a7 = (c: Ctx) => { const k = 1 - sm(0.55, 1.15, c.tt), cam = { p: [-0.72, 
 const a8 = (c: Ctx) => { const cam = { p: [0.42, 0.9 + 0.035 * c.tt, -2.95 + 0.12 * c.tt] as V3, l: [0.38, 1.62, 1.2] as V3, fov: 60 }; return naTorre(c, cam, () => <><Encostado t={c.t} /><Poeira p={[0.2, 3.0, 1.6]} t={(c.tt % 2.4)} s={0.35} n={12} dur={2.4} dir={[0.1, -0.5, 0]} c="#ffe2a8" /></>, { h: 0.02, faixa: 14, foco: 3.4, k: 1.1, tremor: [0, 0.003 * vibra(c.t, bate) * Math.sin(c.t * 80), 0] }); };
 
 // ---------------- a dois passos dele
-const EUB: V3 = [1.12, 0, -1.12], CB = { p: [1.62, 0.78, 2.1] as V3, l: [0.98, 0.74, -0.25] as V3, fov: 38 };
-const Eu11: React.FC<{ c: Ctx; cam: V3; f: (u: number) => Pose; p?: (u: number) => V3; ry?: number; q?: number; diz?: [number, number] }> = ({ c, cam, f, p = () => EUB, ry = 0.02, q = 1400, diz }) => <Alguem d={HEROI} at={L(c, (u) => ({ p: f(u), w: { pos: p(u), ry } }))} t={c.t} cam={TORRE.em(cam)} seed={7} q={q} lod={0} diz={diz} />;
+export const EUB: V3 = [1.12, 0, -1.12], CB = { p: [1.62, 0.78, 2.1] as V3, l: [0.98, 0.74, -0.25] as V3, fov: 38 };
+export const Eu11: React.FC<{ c: Ctx; cam: V3; f: (u: number) => Pose; p?: (u: number) => V3; ry?: number; q?: number; diz?: [number, number] }> = ({ c, cam, f, p = () => EUB, ry = 0.02, q = 1400, diz }) => <Alguem d={HEROI} at={L(c, (u) => ({ p: f(u), w: { pos: p(u), ry } }))} t={c.t} cam={TORRE.em(cam)} seed={7} q={q} lod={0} diz={diz} />;
 // 11.9 · o sino para
 const a9 = (c: Ctx) => { const z = (u: number) => mix(-2.3, EUB[2], sm(0.2, 2.0, u)); return naTorre(c, { ...CB, p: [CB.p[0], CB.p[1], CB.p[2] - 0.05 * c.tt] }, (cam) => <><Encostado t={c.t} on={1 - 0.6 * sm(1.4, 2.4, c.tt)} ab={0.85 * sm(1.6, 2.1, c.tt)} f={{ gx: 0, gy: 0 }} /><Eu11 c={c} cam={cam} p={(u) => [EUB[0], 0, z(u)]} f={(u) => u < 2.0 ? ({ ...seq(1, [[0, [F.esperanca]]]), ...VOCE.anda((z(u) + 2.3) * VOCE.passo) } as Pose) : seq(u, [[2.0, [F.sorriso, { m0: M.baixo, m1: M.baixo }]]])} /></>, { foco: [1.0, 0.72, 0.5], faixa: 1.0, boke: 1.9, ondas: 0.4 }); };
 // 11.10 a 11.13 · «Quase.» Ele não vira. «Quase!» Nada. Um plano só; só o foco se mexe
@@ -70,7 +70,7 @@ const a14b = (c: Ctx) => { const u = Math.max(0, c.tt - 0.12), cai = Math.min(1,
 // ele, nada: a orelha queimada, que nem treme
 const a14c = (c: Ctx) => { const cam = { p: [0.62, 0.72, 1.3 - 0.03 * c.tt] as V3, l: [0.86, 0.62, 0.52] as V3, fov: 27 }; return naTorre(c, cam, (p) => <><Encostado t={c.t} on={0.4} ab={0.9} bat={[]} f={{ gx: 0.35, gy: -0.15, sorri: 0.45 }} raboBate={0} /><Eu11 c={c} cam={p} q={900} f={(u) => seq(u, [[0, [F.grito, { mo: 1.1, o0: 0, o1: 0, m0: [0.36, -0.7, -0.24], m1: [0.36, -0.7, -0.24] }]], [0.7, [F.nervoso, { mo: 0.3, cp: 0.2 }], 0.5]])} /></>, { foco: 0.8, faixa: 0.5, boke: 2.4, bat: [], ondas: 0 }); };
 // 11.15 · «três pombos»: os três olham para lados que não são você
-const CP = { p: [-0.92, 1.12, 0.98] as V3, l: [-3.05, 1.16, 0.02] as V3, fov: 36 };
+export const CP = { p: [-0.92, 1.12, 0.98] as V3, l: [-3.05, 1.16, 0.02] as V3, fov: 36 };
 const a15 = (c: Ctx) => { const b = T("11.15", "o", 1) - (c.t - c.tt), k = sm(b + 0.45, b + 0.8, c.tt); return naTorre(c, CP, () => <Trio t={c.t} ry={[2.2, PI / 2, 0.75]} f={[{ gx: 0.8, sb: 0.3 }, { gy: 0.95 * k, palp: 0.35 * k, sb: 0.5, si: -0.5 }, { gx: -0.6, palp: 0.2 }]} cab={[[0, 0.4, 0], [0.45 * k, 0, 0], [0.05, -0.2, 0.05]]} pula={[0.4 * (sm(0.9, 1, c.tt) - sm(1.3, 1.4, c.tt)), 0, 0]} />, { foco: 2.2, faixa: 1, boke: 1.8, bat: [], ondas: 0, k: 0.8 }); };
 // 11.16 a 11.19 · o Ontem dá um passo à frente, e conta. Sem corte dentro da fala
 const ont = (c: Ctx) => { const b = bico(c.t, "11.17", "11.19"), pa = T("11.16", "ontem") - T("11.16"), tt = c.t - T("11.16"), k = sm(pa - 0.05, pa + 0.5, tt), p: V3[] = [PEIT[0], PEIT[1], [mix(PEIT[2][0], -2.86, k), PEIT[2][1], mix(PEIT[2][2], -0.42, k)]]; return { b, k, p }; };
