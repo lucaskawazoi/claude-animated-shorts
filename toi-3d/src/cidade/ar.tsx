@@ -49,9 +49,9 @@ export type Quadro = { cam: Olho; /** a câmera meio obturador antes: dá o borr
 export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: number; chave?: string }> = ({ q, leve, w, h, chave = "cidade" }) => { const H = poeHora(q.hora, q.t, { acesa: q.acesa, molha: q.molha, nuvens: q.nuvens }), s = q.sombra ?? { p: q.cam.l, r: Math.max(14, dist3(q.cam.p, q.cam.l) * 1.3) };
   return (<AbsoluteFill style={{ background: H.hor, overflow: "hidden" }}><ThreeCanvas width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }} camera={{ fov: q.cam.fov, position: q.cam.p, near: 0.08, far: 2600 }}>
     <Lente c={q.cam} asp={w / h} /><CeuCidade /><LuzCidade H={H} alvo={s.p} r={s.r} map={leve ? 2048 : 4096} /><PlanoId.Provider value={chave}>{q.nos}</PlanoId.Provider>
-    {leve ? <EffectComposer multisampling={0}><Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? 0.1} con={q.con ?? 0.16} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} /></EffectComposer> : <EffectComposer multisampling={4}>
+    {leve ? <EffectComposer multisampling={0}><Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? 0.24} con={q.con ?? 0.2} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} /></EffectComposer> : <EffectComposer multisampling={4}>
       <N8AO aoRadius={q.ao ?? 1.6} distanceFalloff={0.6} intensity={1.5} color="#2c2466" halfRes />
       {q.foco ? <DepthOfField worldFocusDistance={q.foco} worldFocusRange={q.faixa ?? q.foco * 0.9} bokehScale={(q.boke ?? 1.4) * (h / 1080)} /> : <></>}
-      <Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? 0.1} con={q.con ?? 0.16} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} />
+      <Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? 0.24} con={q.con ?? 0.2} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} />
     </EffectComposer>}
   </ThreeCanvas>{q.dom ? <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${w / 1920})`, transformOrigin: "0 0" }}>{q.dom}</div> : null}</AbsoluteFill>); };

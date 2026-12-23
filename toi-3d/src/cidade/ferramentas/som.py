@@ -46,6 +46,9 @@ for x in F["FX"]:
     y = borda(y / nivel(y) * 0.1, 0.004, min(0.12, len(y) / SR / 3)); pan = o.get("pan", pan); poe(y, t + at, dB(g), pan)
     if o.get("rev"): # eco curto de corredor ou vale
         for n, (dt, ga) in enumerate([(0.09, .4), (0.19, .26), (0.33, .16), (0.52, .1)]): poe(y, t + at + dt * o["rev"], dB(g) * ga, pan * (-1) ** n)
-for i, a, b, g, de in F.get("MUS", []): y = ler(i)[int(de * SR):][: int((b - a) * SR)]; poe(borda(y / nivel(y) * 0.07, F.get("MUS_ENTRA", 0.6), 1.4), a, dB(g))
+# na espiada (câmera quase parada) a música recua e fica abafada: ouve-se a pessoa
+vc = np.convolve((C[:, 1] < 4.5).astype(float), np.ones(15) / 15, "same"); resp = np.interp(np.arange(N + 4 * SR) / SR, C[:, 0], vc)[:, None] * F.get("RESPIRA", 0.55)
+def abafa(y): Z = np.fft.rfft(y, axis=0); f = np.fft.rfftfreq(len(y), 1 / SR)[:, None]; return np.fft.irfft(Z / np.sqrt(1 + (f / 900) ** 4), len(y), axis=0)
+for i, a, b, g, de in F.get("MUS", []): y = ler(i)[int(de * SR):][: int((b - a) * SR)]; q = resp[int(a * SR):][: len(y)]; y = y * (1 - q) + abafa(y) * q * 0.8; poe(borda(y / nivel(y) * 0.07, F.get("MUS_ENTRA", 0.6), 1.4), a, dB(g))
 y = mix[:N]; y[-int(0.5 * SR):] *= np.linspace(1, 0, int(0.5 * SR))[:, None] ** 0.7; p = np.abs(y).max(); y = np.tanh(y / max(p, 1e-6) * 1.5) / np.tanh(1.5) * 0.89
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-af", "loudnorm=I=-15:TP=-1.2:LRA=11", "-ar", str(SR), sys.argv[3]], input=y.astype(np.float32).tobytes(), check=True); print(sys.argv[3])
