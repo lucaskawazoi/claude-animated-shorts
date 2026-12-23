@@ -24,7 +24,7 @@ import type { LugarDef, PV } from "../lugar";
 import { rnd } from "../obra";
 import { ArmarioPe, BEBE, Bandeira, Bebedouro, CANT, JCOR, SolNoChao, TintaDoPico, COL, DELE, FILA, Folhona, Furinho, Montinho, PORTA, REL_T, SALA_A, Y, YL, fixo, poda } from "./escola-coisas";
 import { CartoesSemNumero, PortaUso, UsoCantina, UsoCorredor, UsoFora, UsoSala, largado } from "./escola-uso";
-import { CantinaViva, Chegada, CorredorVivo, SalaCoisas, SalaViva, semNumero, tampa } from "./escola-vida";
+import { CantinaViva, Chegada, CorredorVivo, SalaCoisas, SalaViva, semNumero } from "./escola-vida";
 
 const GUI = crianca(TURMA[7], 0.76), BETO = TURMA[9], ZELADORA: Def = { ...PROFA, id: "zeladora", top: "#38a06a", topD: "#237048", legs: "#4b5b8a", hair: MAE.hair, hairC: "#5a3018", hairD: "#3b1d0d", band: "#ffd23f" };
 const SEDENTO: Def = { ...COLEGAS[5], id: "sedento", top: "#ff9f43", topD: "#c9701c" };
@@ -37,7 +37,7 @@ const mira = (c: V3, x: number, y: number, z: number, ry: number, k = 1): PoseP 
 const pequenoP = (u: number): { p: V3; ry: number; a: number; d: number } => { const x = kf(u, [[0, 149.95], [0.62, 149.9, "lin"], [0.95, 149.2, "sm"], [1.3, 149.1, "out"]]), z = kf(u, [[0, -34.95], [0.62, -38.9, "in"], [0.95, -41.2, "lin"], [1.3, -42.5, "out"]]); return { p: [x, Y, z], ry: u < 0.62 ? PI : mix(PI, PI + 0.9, sm(0.6, 0.9, u)) + (PI * 0.9 - 0.9) * sm(1.35, 1.7, u) * -1, a: sm(0, 0.1, u) * sm(1.35, 1.1, u), d: -z }; };
 const abre = (u: number) => kf(u, [[0, 0], [0.16, 0], [0.42, 0.28, "in"], [0.78, 1.3, "io"], [1.1, 1.42, "out"]]) + 0.05 * ring(u - 0.95, 14, 5);
 const betoW = (u: number): { pos: V3; ry: number; w0?: [V3, number]; w1?: [V3, number] } => { if (u < 0.06) { const z = mix(-34.9, -30.2, sm(0.06, -0.75, u)); return { pos: [150.85, Y, z], ry: PI }; } const a = abre(u), r = 0.72, d: V3 = [-Math.cos(a), 0, -Math.sin(a)], n: V3 = [-Math.sin(a), 0, Math.cos(a)], q: V3 = [PORTA.x + r * d[0], 0, PORTA.z + r * d[2]], k = sm(0.06, 0.16, u), h = (s: number): V3 => [q[0] + s * d[0] + 0.12 * n[0], 0.92, q[2] + s * d[2] + 0.12 * n[2]]; return { pos: [q[0] + 0.56 * n[0], Y, q[2] + 0.56 * n[2]], ry: Math.atan2(-n[0], -n[2]), w0: [h(-0.2), k], w1: [h(0.2), k] }; };
-const dudaX = (t: number) => 146.0 + 0.55 * cl(t - 25.95, 0, 3), DZ = -42;
+const dudaX = (t: number) => 146.0 + 0.55 * cl(t - 26.35, 0, 3), DZ = -42;
 const GP: V3 = [141.3, Y, -40.5];
 
 // ---------------- quem está lá fora ----------------
@@ -78,8 +78,8 @@ const M_BAIXO: V3 = [0.16, -0.95, 0.08];
 
 // ---------------- a cantina e o pote ----------------
 const cheio = (e: React.ReactElement<any>): boolean => { const q = e.props, a = q.position, k = q.children?.props?.args; return e.type === Ceu || e.type === NuvemFofa || (e.type === "mesh" && !!a && ((a[1] === -0.06 && k?.[0] === 44) || (Math.abs(a[0] + 5.6) < 0.05 && !!q.rotation))) || (!!q.p && typeof e.type !== "string" && (e.type as any) !== Cx && q.p[1] === -0.1); };
-const Refeitorio: React.FC<PV> = ({ t, cam, desde }) => { const uN = desde("nora", "acena"), uT = desde("pote", "abre"), m1 = desde("mesa", "vira"), m2 = desde("mesa2", "vira"), l: V3 = [cam[0] - CANT.p[0], cam[1] - Y, cam[2] - CANT.p[2]], c = { t, tt: t, d: 30, f: 0 }, C = { p: l, l: [0, 0.6, 0] as V3, fov: 50 };
-  const el = poda(Cantina({ c, cam: C, cheia: 0.8, sem: [4], semNora: true, semGil: true, relogio: [7, 28], q: 320, gente: (i: number, _u: number, base: PoseP): PoseP | null => { const [x, z, ry] = LUGAR_C(i), k = sm(0.02 * i, 0.12 + 0.02 * i, x < 0 ? m1 : m2); return k <= 0 ? null : P(base, k > 0.5 ? (i % 2 ? F.alegre : F.espanto) : {}, mira(l, x, 1.05, z, ry, k), { sh: 0.3 * k * sm(0.5, 0.2, x < 0 ? m1 : m2), ...(k > 0.8 && i % 3 === 1 ? { m0: [0.55, 0.7, 0.2] as V3, h0: "aberta" as const } : {}) }); }, pote: tampa(uT) } as any), cheio);
+const Refeitorio: React.FC<PV> = ({ t, cam, desde }) => { const uN = desde("nora", "acena"), m1 = desde("mesa", "vira"), m2 = desde("mesa2", "vira"), l: V3 = [cam[0] - CANT.p[0], cam[1] - Y, cam[2] - CANT.p[2]], c = { t, tt: t, d: 30, f: 0 }, C = { p: l, l: [0, 0.6, 0] as V3, fov: 50 };
+  const el = poda(Cantina({ c, cam: C, cheia: 0.8, sem: [4], semNora: true, semGil: true, relogio: [7, 28], q: 320, gente: (i: number, _u: number, base: PoseP): PoseP | null => { const [x, z, ry] = LUGAR_C(i), k = sm(0.02 * i, 0.12 + 0.02 * i, x < 0 ? m1 : m2) * sm(0.62, 0.42, x < 0 ? m1 : m2); return k <= 0 ? null : P(base, k > 0.5 ? (i % 2 ? F.alegre : F.espanto) : {}, mira(l, x, 1.05, z, ry, k), { sh: 0.3 * k * sm(0.5, 0.2, x < 0 ? m1 : m2), ...(k > 0.8 && i % 3 === 1 ? { m0: [0.55, 0.7, 0.2] as V3, h0: "aberta" as const } : {}) }); } } as any), cheio);
   return (<group position={CANT.p}>{el}<UsoCantina /><NoraC c={{ ...c, tt: Math.max(-1, uN) }} cam={C} q={640} ex={[[0.05, [F.espanto, { np: 0, m0: [0.5, 0.5, 0.3], h0: "aberta" }], 0.1], [0.3, [F.alegre, { np: -0.05, m0: [0.55, 0.8, 0.2], h0: "aberta", m1: [0.2, 0.1, 0.7], h1: "punho", ny: 0.5 }], 0.16]] as Key[]} /><Facho a={[5.4, 3.9, 2.95]} b={[0, 0.35, 0]} r={0.55} op={0.36} livre /><Ciscos p={[1.6, 1.5, 0.9]} s={[4, 2.6, 2.4]} t={t} n={70} k={0.026} /></group>); };
 
 // ---------------- a sala ----------------

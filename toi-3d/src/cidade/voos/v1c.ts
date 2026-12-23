@@ -1,5 +1,5 @@
 // VOO 1, trecho 17 a 25,6 s · a avenida entre dois ônibus, a Lia, a ponte por baixo, o teatro, o largo, a avenida leste. A PRIMEIRA e a ÚLTIMA parada são fronteira com o vizinho: não mude lugar nem olhar delas; no meio, a rota é de quem dirige o trecho.
-// Duas espiadas: a Lia na janela (17,65 a 19,25, andando com o ônibus) e a mãe embaixo da ponte (20,75 a 22,3).
+// Duas espiadas: a Lia na janela (17,65 a 19,25, andando com o ônibus) e a mãe embaixo da ponte (20,75 a 22,55).
 import type { Deixa, Parada } from "../direcao";
 import { V3, sm } from "../../v4/num";
 import { xBusA } from "../lugares/avenida";
@@ -8,7 +8,7 @@ import { pisoAv } from "../mapa";
 export const LEVA = (a: number, b: number): V3 => { const t = (a + b) / 2, w = sm(17.44, 17.6, t) * (1 - sm(19.26, 19.42, t)), d = xBusA(b) - xBusA(a); return [d * w, 0.116 * d * w, 0]; };
 /** parada presa ao ônibus: `x` metros do meio dele, `y` acima do asfalto debaixo da janela de trás */
 const junto = (t: number, x: number, y: number, z: number): V3 => [xBusA(t) + x, pisoAv(xBusA(t) - 4) + y, z];
-const S = 1.4, E = 2.7; // quanto cada espiada empurra o que vem depois
+const S = 1.4, E = 2.95; // quanto cada espiada empurra o que vem depois
 export const ROTA: Parada[] = [
   { t: 17.0, em: [-60, 6.2, -2.8], olha: [-20, 10, -2.8], nota: "entre dois ônibus" },
   { t: 17.32, em: [-53.4, 10.4, -2.6], olha: [-42.5, 7.6, -2.4], fov: 56, nota: "salta e vê os tetos amassados" },
@@ -21,8 +21,8 @@ export const ROTA: Parada[] = [
   { t: 18.52 + S, em: [-29.8, 8.3, -9.4], olha: [-15, 1.6, -16.2], fov: 58 },
   { t: 18.9 + S, em: [-23.4, 0.4, -11.8], olha: [-13, 2.6, -7.4], nota: "mergulho: a luzinha embaixo" },
   { t: 20.6, em: [-18.1, 3.05, -4.95], olha: [-14.5, 5.2, -1.85], fov: 46, nota: "ela aperta o último parafuso" },
-  { t: 20.78, em: [-17.5, 3.68, -4.32], olha: [-14.45, 5.37, -1.72], fov: 43, nota: "espiada: a mãe apaga a lanterna" },
-  { t: 22.24, em: [-17.0, 4.05, -3.82], olha: [-14.45, 5.4, -1.7], fov: 41, nota: "dá bom-dia de mão aberta" },
+  { t: 20.78, em: [-17.5, 3.68, -4.32], olha: [-14.3, 5.38, -2.02], fov: 43, nota: "espiada: a mãe puxa a chave grande" },
+  { t: 22.5, em: [-17.0, 4.05, -3.82], olha: [-14.38, 5.4, -1.92], fov: 41, nota: "dá bom-dia de mão aberta" },
   { t: 19.68 + E, em: [-16.85, 4.02, -3.66], olha: [-14.35, 5.3, -1.66], fov: 42, nota: "arranca" },
   { t: 19.92 + E, em: [-11.6, 1.7, 1.0], olha: [2, 1.2, 12], fov: 54 },
   { t: 20.24 + E, em: [1.6, -0.9, 11.8], olha: [20, 2.6, 23], fov: 58, nota: "rente à água" },
@@ -48,10 +48,12 @@ export const DEIXAS: Deixa[] = [
   { quem: "motorista", faz: "olha", quando: { dist: 5.4, de: 18.95 }, dura: 0.6 },
   { quem: "pescador", faz: "abaixa", quando: { dist: 7.4, de: 17.6 + S }, dura: 0.5 },
   { quem: "gaivotas", faz: "voam", quando: { dist: 21, de: 17.6 + S }, dura: 0.7 },
-  { quem: "mae", faz: "estala", quando: { t: 20.98 }, dura: 0.4 },
-  { quem: "mae", faz: "apaga", quando: { t: 21.18 }, dura: 0.4 },
-  { quem: "mae", faz: "olha", quando: { t: 21.34 }, dura: 1.1 },
-  { quem: "mae", faz: "aperta", quando: { t: 22.6 }, dura: 0.6 },
+  { quem: "gaivota-mae", faz: "rouba", quando: { t: 20.2 }, dura: 0.55 },
+  { quem: "mae", faz: "puxa", quando: { t: 20.74 }, dura: 0.5 },
+  { quem: "mae", faz: "estala", quando: { t: 21.24 }, dura: 0.5 },
+  { quem: "mae", faz: "olha", quando: { t: 21.74 }, dura: 0.9 },
+  { quem: "mae", faz: "apaga", quando: { t: 22.72 }, dura: 0.3 },
+  { quem: "mae", faz: "aperta", quando: { t: 22.74 }, dura: 0.6 },
   { quem: "barqueiro", faz: "agarra", quando: { dist: 21, de: 19.4 + E }, dura: 0.7 },
   { quem: "peixes", faz: "saltam", quando: { dist: 36.4, de: 19.4 + E }, dura: 0.95 },
   { quem: "avo-ponte", faz: "tapa", quando: { dist: 20, de: 19.4 + E }, atraso: 0.05, dura: 0.8 },

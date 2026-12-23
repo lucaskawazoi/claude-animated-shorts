@@ -1,17 +1,17 @@
 // VOO 1, trecho 9,3 a 19,2 s, com duas espiadas (a avó, o casal do lençol) · quintal do Hajrudin, rua de casa, esquina dos patos, varal, mercado, rosquinha. A PRIMEIRA e a ÚLTIMA parada são fronteira com o vizinho: não mude tempo, lugar nem olhar delas; no meio, a rota é de quem dirige o trecho.
 import type { Deixa, Parada } from "../direcao";
 /** corre, espia, corre: D1 = o que a avó atrasa, D2 = a avó mais o casal */
-const D1 = 2.2, D2 = 3.9;
+const D1 = 2.3, D2 = 4;
 export const ROTA: Parada[] = [
   { t: 9.3, em: [-164, 3.4, -84], olha: [-164, 1.4, -60], fov: 50, nota: "quintal do Hajrudin" },
   { t: 9.5, em: [-165.35, 2.1, -78.3], olha: [-168.8, 1.5, -70.6], fov: 50 },
   { t: 9.67, em: [-166.9, 1.68, -73.5], olha: [-169.1, 1.34, -71.3], fov: 47, nota: "freia: a avó na janela" },
   { t: 9.8, em: [-167.2, 1.6, -72.62], olha: [-169.2, 1.3, -71.5], fov: 45 },
   { t: 10.1, em: [-167.26, 1.58, -72.48], olha: [-169.26, 1.28, -71.42], fov: 44, nota: "ESPIADA 1" },
-  { t: 10.9, em: [-167.27, 1.57, -72.42], olha: [-169.27, 1.28, -71.38], fov: 44 },
-  { t: 11.52, em: [-167.2, 1.55, -72.2], olha: [-169.2, 1.3, -71.0], fov: 45 },
-  { t: 11.8, em: [-166.65, 1.47, -70.9], olha: [-168.6, 1.45, -67.0], fov: 47, nota: "arranca" },
-  { t: 12.1, em: [-165.4, 1.34, -68.0], olha: [-164.45, 1.85, -62.6], fov: 50, nota: "o cachorro e a bola que quase volta" },
+  { t: 11.0, em: [-167.27, 1.57, -72.42], olha: [-169.27, 1.28, -71.38], fov: 44 },
+  { t: 11.62, em: [-167.2, 1.55, -72.2], olha: [-169.2, 1.3, -71.0], fov: 45 },
+  { t: 11.9, em: [-166.65, 1.47, -70.9], olha: [-168.6, 1.45, -67.0], fov: 47, nota: "arranca" },
+  { t: 12.2, em: [-165.4, 1.34, -68.0], olha: [-164.45, 1.85, -62.6], fov: 50, nota: "o cachorro e a bola que quase volta" },
   { t: 10.25 + D1, em: [-163.4, 1.2, -64.6], olha: [-157, 1.75, -59.0] },
   { t: 10.56 + D1, em: [-157.2, 1.2, -58.2], olha: [-143, 1.45, -55.4] },
   { t: 10.98 + D1, em: [-147.6, 1.3, -56.5], olha: [-138, 1.3, -57.9], nota: "a buzina" },
@@ -35,8 +35,8 @@ export const ROTA: Parada[] = [
 ];
 /** quem age e quando. `dist` = a câmera chegou a tantos metros */
 export const DEIXAS: Deixa[] = [
-  { quem: "avo", faz: "corta", quando: { t: 9.65 }, dura: 0.6 },
-  { quem: "avo", faz: "olha", quando: { t: 10.22 }, dura: 1.25 },
+  { quem: "avo", faz: "corta", quando: { t: 9.65 }, dura: 0.85 },
+  { quem: "avo", faz: "olha", quando: { t: 10.5 }, dura: 1.15 },
   { quem: "hajrudin", faz: "bola", quando: { t: 9.76 + D1 }, dura: 1.1 },
   { quem: "maeTeo", faz: "buzina", quando: { dist: 17 }, dura: 1.0 },
   { quem: "teoPorta", faz: "bate", quando: { dist: 17 }, dura: 0.8 },
@@ -76,7 +76,8 @@ export const DEIXAS: Deixa[] = [
   { quem: "atrasado-feira", faz: "derruba", quando: { t: 15.58 + D2 }, dura: 1.0 },
   { quem: "tenis-rua", faz: "bate", quando: { t: 15.9 + D2 }, dura: 0.9 },
   { quem: "patinete-rua", faz: "desce", quando: { t: 16.33 + D2 }, dura: 0.6 },
-  { quem: "galinhas-rua", faz: "voam", quando: { t: 9.36 }, dura: 0.4 },
+  { quem: "galinhas-rua", faz: "voam", quando: { t: 9.05 }, dura: 0.65 },
+  { quem: "piloto-rua", faz: "foge", quando: { t: 10.32 + D1 }, dura: 0.6 },
   { quem: "gol-rua", faz: "chuta", quando: { t: 11.12 + D1 }, dura: 0.6 },
   { quem: "carteira-rua", faz: "foge", quando: { t: 11.12 + D1 }, dura: 0.6 },
   { quem: "amarelinha", faz: "trava", quando: { dist: 9 }, dura: 0.5 },
