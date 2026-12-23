@@ -28,11 +28,13 @@ export const RUAS: Rua[] = [...Object.entries(E.ruas).map(([nome, r]) => ({ nome
 export const RAMPAS = [{ x0: -91, x1: -31 }, { x0: 91, x1: 31 }];
 /** altura do piso da avenida em x */
 export const pisoAv = (x: number) => { const a = Math.abs(x); return a >= 91 ? 0 : a <= 31 ? PISTA : PISTA * (1 - ((a - 31) / 60)) ; };
+/** reserva que nasceu depois do sorteio dos lotes tem nome «depois: …»: tira quem está em cima sem mudar o resto da cidade */
+export const DEPOIS = () => RESERVA.filter((q) => q.nome.startsWith("depois"));
 type Ret = [number, number, number, number];
 const giraRet = (l: Lugar, f = 0): Ret => { const q = Math.abs(Math.sin(l.ry)) > 0.7, w = q ? l.d : l.w, d = q ? l.w : l.d; return [l.x - w / 2 - f, l.z - d / 2 - f, l.x + w / 2 + f, l.z + d / 2 + f]; };
 /** chão que ninguém constrói por cima: endereços (com folga), ruas, rampas, água, trilho e as quatro vistas */
 export const RESERVA: { r: Ret; nome: string }[] = [
   ...Object.entries(LUG).map(([k, l]) => ({ nome: k, r: giraRet(l, k === "campo" || k === "patio" ? 3 : 2) })), ...RUAS.map((s) => ({ nome: s.nome, r: [Math.min(s.a[0], s.b[0]) - (s.a[0] === s.b[0] ? s.w / 2 + 2.2 : 0), Math.min(s.a[1], s.b[1]) - (s.a[1] === s.b[1] ? s.w / 2 + 2.2 : 0), Math.max(s.a[0], s.b[0]) + (s.a[0] === s.b[0] ? s.w / 2 + 2.2 : 0), Math.max(s.a[1], s.b[1]) + (s.a[1] === s.b[1] ? s.w / 2 + 2.2 : 0)] as Ret })),
   { nome: "rampa-o", r: [-93, -9.6, -31, 4] }, { nome: "rampa-l", r: [31, -9.6, 93, 4] }, { nome: "rio", r: [-34, -900, 34, 900] }, { nome: "lago", r: [-214, -198, -116, -132] }, { nome: "canal", r: [-122, -173, -31, -154] }, { nome: "trilho", r: [-79, -300, -65, -120] },
-  { nome: "vista teatro", r: [34, -8, 51, 60] }, { nome: "vista roda", r: [34, 62, 66, 130] }, { nome: "quintal da casa", r: [-186, -100, -132, -74] }, { nome: "largo da escola", r: [128, -34, 172, -8] }, { nome: "largo do teatro", r: [64, 2, 104, 26] }, { nome: "frente de casa", r: [-186, -66, -132, -50] }];
+  { nome: "vista teatro", r: [34, -8, 51, 60] }, { nome: "vista roda", r: [34, 62, 66, 130] }, { nome: "quintal da casa", r: [-186, -100, -132, -74] }, { nome: "largo da escola", r: [128, -34, 172, -8] }, { nome: "depois: a pegada e o passeio do lago", r: [-204, -134, -152, -99] }, { nome: "largo do teatro", r: [64, 2, 104, 26] }, { nome: "frente de casa", r: [-186, -66, -132, -50] }];
 export const livre = (r: Ret, menos: string[] = []) => !RESERVA.some((q) => !menos.includes(q.nome) && r[0] < q.r[2] && r[2] > q.r[0] && r[1] < q.r[3] && r[3] > q.r[1]);
