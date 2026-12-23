@@ -10,7 +10,8 @@ import { GEO, Seg, TM, Traco } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { senta } from "../v4/lugar-sala";
 import { Ciscos, Estalo, Poeira, tremor } from "../v4/efeitos";
-import { Colher, Lapis } from "../v4/coisas-l2";
+import { Colher } from "../v4/coisas-l2";
+import { Caneta } from "./coisas";
 import { GIL8, noPeito } from "../v4/coisas-l1";
 import { mundo } from "../v4/util-l2";
 import { AMIGO, FILMA } from "../elenco/teo";
@@ -21,6 +22,7 @@ import { COLEGAS, DUDA, HEROI, NORA, TEO } from "./gente";
 import { Halo, ROSA } from "./fios";
 import { FioVivo, curva, trecho } from "./coisas-c03";
 import { Eu } from "./coisas-c02";
+import { recuo } from "./recuo";
 import { Bandeja, Cantina, CoqueC, FILA, GIL_W, GilC, LuzCantina, MESAS_C, MesaGilC, NoraC, PE, POTE_P, TAMPO_C } from "./lugar-cantina";
 import { Azeitona, BocaPote, Caderno4, Corda, Curativo, NF, PH, PW, PonteLonge, PontoPeito, Aranha4, Tampa4, Traca, noCad, pagCaras, pagEle, pagFlip, pontaF } from "./coisas-c04";
 
@@ -53,7 +55,7 @@ const Sala: React.FC<{ c: Ctx; cam: Cam; vira?: React.ComponentProps<typeof Turm
 
 // ---------------- o Gil e o lápis ----------------
 const DL = new THREE.Vector3(0.38, 0.8, -0.46).normalize(), QL = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), DL);
-const LapisM: React.FC<{ tip: V3; s?: number }> = ({ tip, s = 1.5 }) => <Lapis p={tip} q={QL} s={s} c="#3f86e0" />;
+const LapisM: React.FC<{ tip: V3; s?: number }> = ({ tip, s = 1.5 }) => <Caneta p={tip} q={QL} s={s} c="#3f86e0" />;
 const pega = (tip: V3, k = 0.12): V3 => [tip[0] + DL.x * k + 0.015, tip[1] + DL.y * k * 0.8, tip[2] + DL.z * k - 0.045];
 const ESCREVE = P(F.tedio, { o0: 0.5, o1: 0.5, np: 0.42, gy: -0.8, cp: 0.2, m0: [-0.05, -0.3, 0.7], m1: [-0.2, -0.3, 0.62], h0: "solta", h1: "pinca" });
 const REP0: V3 = noCad(0.215, 0.04, 0.03);
@@ -240,7 +242,7 @@ const p23 = (c: Ctx): Saida => { const { tt, t } = c, lp = kf3(tt, [[0, LP], [0.
 
 // ================= b4.28 a b4.30 · «Faltam só…» =================
 const lpA: V3 = add3(LP, [0.0, -0.05, 0.0]);
-const p24a = (c: Ctx): Saida => { const { tt, t } = c, e = ease("io", tt / 1.9), cam: Cam = { p: mix3([0.02, 1.25, 1.75], [-0.25, 2.6, 3.75], e), l: mix3([0.02, 1.05, -0.4], [0, 0.72, -1.15], e), fov: mix(39, 43, e) }, at = (u: number) => comTampa(u, [[0, [F.sorriso, { h0: "aberta", h1: "punho", ny: 0, gx: 0, tears: 0.3 }]], [0.35, [F.neutro, { ny: -0.6, gx: -0.7, np: 0 }], 0.16], [0.95, [{ ny: 0, gx: 0 }], 0.16], [1.45, [F.nervoso, { ny: 0.6, gx: 0.7 }], 0.18]], lpA, bandeja(lpA)), s = at(tt), G = G10(tt, [[0, P(F.tedio, { np: 0.36, ny: 0, gx: 0, gy: -0.8 }), 0.01]]), g = PG(G), td = teoBaixo(tt), tp = noPeito(solve(TEO, td.p, td.w), [0, -0.34, 0.27]), dd = dudaBolso(tt), dp = noPeito(solve(DUDA, dd.p, dd.w), [0.08, -0.34, 0.25]);
+const p24a = (c: Ctx): Saida => { const { tt, t } = c, e = 0.25 * sm(0, 0.8, tt) + 0.75 * cl(tt / 1.22) ** 3, cam: Cam = { p: mix3([0.02, 1.25, 1.75], [-0.25, 2.2, 5.4], e), l: mix3([0.02, 1.05, -0.4], [0, 0.95, -1.15], e), fov: mix(39, 46, e) }, at = (u: number) => comTampa(u, [[0, [F.sorriso, { h0: "aberta", h1: "punho", ny: 0, gx: 0, tears: 0.3 }]], [0.35, [F.neutro, { ny: -0.6, gx: -0.7, np: 0 }], 0.16], [0.95, [{ ny: 0, gx: 0 }], 0.16], [1.45, [F.nervoso, { ny: 0.6, gx: 0.7 }], 0.18]], lpA, bandeja(lpA)), s = at(tt), G = G10(tt, [[0, P(F.tedio, { np: 0.36, ny: 0, gx: 0, gy: -0.8 }), 0.01]]), g = PG(G), td = teoBaixo(tt), tp = noPeito(solve(TEO, td.p, td.w), [0, -0.34, 0.27]), dd = dudaBolso(tt), dp = noPeito(solve(DUDA, dd.p, dd.w), [0.08, -0.34, 0.25]);
   return S(cam, <><Sala c={c} cam={cam} vira={1} corpo={0.92} ponto cara={(i) => P([F.espanto, F.desconfia, F.neutro][i % 3], { mo: 0.05 })} nora q={600} {...PoteAberto} /><BocaPote p={[0, 0.682, 0]} /><GilM c={c} cam={cam} q={800} at={(u) => G10(u, [[0, P(F.tedio, { np: 0.36, ny: 0, gx: 0, gy: -0.8 }), 0.01]])} cad={CADF} /><PontoPeito p={g.p} q={g.q} cam={cam.p} luz={0.9} />
     <V c={c} d={TEO} cam={cam.p} q={800} seed={2} vida={0} at={teoBaixo} /><Fone d={TEO} s={td} /><PontoPeito p={tp.p} q={tp.q} cam={cam.p} s={2.5} /><V c={c} d={DUDA} cam={cam.p} q={800} seed={6} vida={0} at={dudaBolso} /><PontoPeito p={dp.p} q={dp.q} cam={cam.p} s={2.5} /><Suco p={[0.98, 0, -1.2]} r={[0, 0.3, 0]} s={1.15} murcho={1} /><Tampa4 p={lpA} r={RT} /><Ele c={c} cam={cam} q={1300} at={at} /><Tenso s={s} cam={cam} t={t} /><FioVivo P={trecho(curva([[-1.5, 1.2, 4.6], [-1.05, 0.8, 2.3], [-0.5, 0.78, 0.9], [-0.42, 1.24, 0.0], add3(PT(s), [-0.12, 0.12, 0.05]), PT(s)]), 0.12, 1, t, { n: 90, bal: 0.014, f: 11 })} cam={cam.p} w={0.032} c={ROSA} ponta={0.8} /></>, { luz: L4([0, 0.8, -0.8], mix(1.8, 3.8, e), { k: 0.92 }), foco: mix3([0, 1, -0.2], [0, 0.9, -1.0], e), faixa: mix(1.2, 5, e), boke: 1.2, ao: 0.14 }); };
 const teoBaixo = (u: number): St => ({ p: { ...AMIGO.mania.abaixa(3), gx: 0.2, cr: 0.02 * Math.sin(u * 2) }, w: { ...W(-1.2, -0.62, 0.95), ...ABERTO } });
@@ -257,5 +259,5 @@ const p24c = (c: Ctx): Saida => { const { tt, t } = c, cam: Cam = { p: [0.2 - 0.
 
 void VOCE; void FILMA; void PH; void PW; void Bandeja; void GilC;
 type L = [string, number, (c: Ctx) => Saida];
-const PL04: L[] = [["1", 123.3, p1], ["2", 125.69, p2], ["3", 127.32, p3], ["4", 128.71, p4a], ["5", 129.96, p4b], ["6", 131.34, p5a], ["6m", 132.54, p5m], ["7", 133.96, p5b], ["8", 135.13, p6], ["9", 136.49, p7], ["10", 137.61, p8a], ["11", 138.36, p8n], ["12", 139.02, p8g], ["13", 139.7, p8t], ["14", 140.44, p9], ["15", 142.55, p10], ["16", 145.33, p11], ["17", 147.81, p12], ["18", 149.2, p13], ["19", 150.26, p14a], ["20", 152.12, p14b], ["21", 152.76, p14c], ["22", 153.68, p15], ["23", 155.4, p16], ["24", 156.98, p16b], ["25", 157.62, p17a], ["26", 158.46, p17b], ["27", 158.99, p18a], ["28", 159.98, p18b], ["29", 160.68, p19], ["30", 162.55, p20], ["31", 163.62, p21], ["32", 164.3, p22], ["33", 164.98, p23], ["34", 166.38, p24a], ["35", 168.76, p24b], ["36", 170.52, p24c]];
+const PL04: L[] = [["1", 123.3, p1], ["2", 125.69, p2], ["3", 127.32, p3], ["4", 128.71, p4a], ["5", 129.96, p4b], ["6", 131.34, p5a], ["6m", 132.54, p5m], ["7", 133.96, p5b], ["8", 135.13, p6], ["9", 136.49, p7], ["10", 137.61, p8a], ["11", 138.36, p8n], ["12", 139.02, p8g], ["13", 139.7, p8t], ["14", 140.44, p9], ["15", 142.55, p10], ["16", 145.33, p11], ["17", 147.81, p12], ["18", 149.2, p13], ["19", 150.26, p14a], ["20", 152.12, p14b], ["21", 152.76, p14c], ["22", 153.68, p15], ["23", 155.4, p16], ["24", 156.98, p16b], ["25", 157.62, p17a], ["26", 158.46, p17b], ["27", 158.99, p18a], ["28", 159.98, p18b], ["29", 160.68, p19], ["30", 162.55, p20], ["31", 163.62, p21], ["32", 164.3, p22], ["33", 164.98, p23], ["34", 166.38, p24a], ["34x", 167.6, recuo], ["35", 169.5, (c) => p24b({ ...c, tt: c.tt + 0.56 })], ["36", 170.52, p24c]];
 export const C04: Plano[] = PL04.map(([id, t0, f]) => ({ id: `b4.${id}`, t0, f }));

@@ -25,7 +25,7 @@ range_(I["t2"] + 0.24, 0.62, -14); X = I["t2"] + 1.0; cocuruto(X, 0); poe(X + 0.
 for k in range(6): poe(I["t3"] + 0.02 + 0.17 * k, sininho(NOTA(24 - 2 * (k % 3)), 0.3), -17, pan=0.6 * np.sin(k * 2.1), nome="estrela")
 poe(I["t3"] + 0.05, apito(620, 470, 1.0, vib=0.05), -20, nome="tonto")
 mini = faixa(np.concatenate([pico(toc(360, 0.2, 2.2)), np.zeros(1200), 0.7 * pico(mola(210, 0.4))]), 900, 3400); poe(I["t4"] + 0.36, mini, -12, pan=0.2, nome="a batida no celular"); B(I["t4"] + 0.74, "059b758c69", -5, corta=2.7, some=1.0)
-anda(I["t5"] + 0.4, I["t5"] + 0.72, 2, -14); X = I["t5"] + 0.84; cocuruto(X, -1); range_(I["t5"] + 1.12, 0.46, -13, tom=1.2); bate(I["t5"] + 1.6, -5)
+anda(I["t5"] + 0.4, I["t5"] + 0.72, 2, -14); X = I["t5"] + 0.84; cocuruto(X, -1); range_(I["t5"] + 1.24, 0.46, -13, tom=1.2); bate(I["t5"] + 1.7, -5)
 # VOCÊ: sozinho ele é outro
 anda(I["v1"] + 0.06, I["v1"] + 1.72, 10, -11, 1.1); poe(I["v1"] + 1.8, mola(300, 0.35), -14, nome="a porta"); poe(I["v1"] + 2.16, apito(980, 330, 0.34), -15, nome="o topete cai")
 range_(I["v2"] + 0.2, 0.9, -13, "60791619e7", 0.95, 0); poe(I["v2"] + 0.5, esfrega(1.4, 3.2, (700, 4200)), -13, nome="escorrega"); poe(I["v2"] + 0.5, borracha(180, 420, 1.35), -19, nome="força")
@@ -34,7 +34,7 @@ poe(I["v3"] + 0.09, mola(420, 0.3), -11, nome="susto"); poe(I["v3"] + 0.45, vent
 assobio(I["v3"] + 0.9, [(0, 0, 0.15), (0.2, 4, 0.15), (0.4, 7, 0.32)]); assobio(I["d1"] + 0.25, [(0, 5, 0.15), (0.2, 4, 0.15), (0.4, 2, 0.3), (1.0, 0, 0.15), (1.2, 4, 0.15), (1.4, 7, 0.3)], -20, 0.6); assobio(I["d2"] + 0.1, [(0, 9, 0.15), (0.2, 7, 0.15), (0.4, 5, 0.26), (0.9, 7, 0.5, -9)], -14, 0.5)
 # DUDA: cada junta é uma nota
 for k in range(6): X = I["d1"] + 0.23 + 0.29 * k; poe(X, passo(1.35), -14, nome="junta"); poe(X, xilo(NOTA([0, 2, 4, 7, 9, 12][k]), 0.5), -11, nome="junta")
-B(I["d1"] + 1.98, "95ef254644", -9, corta=0.5); anda(I["d2"] + 0.08, I["d2"] + 0.6, 3, -16, 1.3); poe(I["d2"] + 0.86, sininho(NOTA(16), 0.5), -16, pan=-0.3, nome="ela olhou"); range_(I["d2"] + 1.44, 0.7, -14); B(I["d2"] + 1.95, "95ef254644", -14, corta=0.8, tom=1.1)
+B(I["d1"] + 1.98, "95ef254644", -9, corta=0.5); anda(I["d2"] + 0.08, I["d2"] + 0.6, 3, -16, 1.3); poe(I["d2"] + 0.86, sininho(NOTA(16), 0.5), -16, pan=-0.3, nome="ela olhou"); poe(I["d2"] + 1.4, faixa(tum(130, 0.2), 60, 900), -9, nome="encosta as costas"); range_(I["d2"] + 1.44, 0.7, -14); B(I["d2"] + 1.95, "95ef254644", -14, corta=0.8, tom=1.1)
 poe(I["v4"] + 0.04, mola(380, 0.3), -13, nome="a porta!"); range_(I["v4"] + 0.1, 1.1, -13, "b5fa40a917", 1.3, 0.3)
 for k in range(9): X = I["v4"] + 0.32 + 0.1 * k; poe(X, xilo(NOTA(k), 0.2), -14, nome="ponta do pé"); poe(X, passo(1.5), -16, nome="ponta do pé")
 B(I["d3"] + 0.3, "db20536cae", -1, pico_em=0.4, heroi=True); poe(I["d3"] + 0.3, tum(110, 0.25, 0.06), -6, nome="a mão segura"); B(I["d3"] + 0.92, "95ef254644", -12, corta=0.6)

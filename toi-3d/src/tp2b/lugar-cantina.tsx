@@ -11,11 +11,11 @@ import { F, P, PoseP, World, seq } from "../v4/cena-util";
 import { AT, Gil, V, W, both } from "../v4/l1-util";
 import { senta } from "../v4/lugar-sala";
 import { Sol } from "../v4/luz";
-import { Colher, Lapis } from "../v4/coisas-l2";
+import { Colher } from "../v4/coisas-l2";
 import { Despertador } from "../v4/coisas";
 import { Facho } from "../v4/cabine";
 import { COLEGAS, NORA } from "./gente";
-import { Pote } from "./coisas";
+import { Caneta, Pote } from "./coisas";
 
 export const SALA_C = { X: 5.6, Z: -4.6, H: 4.5 };
 /** topo da pedra: a base do pote mora aqui */
@@ -121,7 +121,7 @@ export const MesaGilC: React.FC = () => (<group position={[MESA_G[0], 0, MESA_G[
   <group position={[0.3, MESA_G[1], 0.12]}><TM geo={GEO.cyl} c="#ffffff" p={[0, 0.045, 0]} s={[0.1, 0.09, 0.1]} ol={0.8} /><TM geo={GEO.cyl} c="#7a4a2a" p={[0, 0.088, 0]} s={[0.085, 0.006, 0.085]} noOl /><TM geo={GEO.torF} c="#ffffff" p={[0.055, 0.045, 0]} s={[0.06, 0.06, 0.12]} ol={0.8} /></group></group>);
 /** o Gil sentado, escrevendo sem levantar os olhos. `ex` = mudanças [segundo desde o corte, pose, duração] */
 export const GilC: React.FC<{ c: Ctx; cam: Cam; q?: number; ex?: any[]; n?: number; escreve?: number; mesa?: boolean; diz?: [number, number]; at?: AT }> = ({ c, cam, q = 640, ex = [], n = 39, escreve = 1, mesa = true, diz, at }) => { const NOTA: V3 = [MESA_G[0] + 0.07, MESA_G[1] + 0.075, MESA_G[2] - 0.1]; return (<>{mesa ? <><MesaGilC /><CadernoGil n={n} /></> : null}
-  <Gil c={c} cam={cam.p} q={q} seed={5} diz={diz} mao0={null} mao1={<group position={[0.0, 0.12, 0.05]} rotation={[-0.5, 0, 0.35]}><Lapis p={[0, 0, 0]} s={2.0} c="#3f86e0" /></group>} at={at ?? ((u) => ({ p: seq(u, [[0, P(F.tedio, { o0: 0.5, o1: 0.5, np: 0.42, gy: -0.8, cp: 0.2, m0: [-0.05, -0.3, 0.7], m1: [-0.2, -0.3, 0.62], h0: "solta", h1: "pinca" })], ...ex]), w: { ...GIL_W, w0: [[MESA_G[0] - 0.24, MESA_G[1] + 0.05, MESA_G[2] - 0.12], 1], w1: [[NOTA[0] + escreve * 0.012 * Math.sin(c.t * 9), NOTA[1], NOTA[2] + escreve * 0.02 * Math.sin(c.t * 17)], 1], pl0: [-0.79, -0.51, 0.34], pl1: [0.79, -0.51, 0.34] } }))} /></>); };
+  <Gil c={c} cam={cam.p} q={q} seed={5} diz={diz} mao0={null} mao1={<group position={[0.0, 0.12, 0.05]} rotation={[-0.5, 0, 0.35]}><Caneta p={[0, 0, 0]} s={2.0} c="#3f86e0" /></group>} at={at ?? ((u) => ({ p: seq(u, [[0, P(F.tedio, { o0: 0.5, o1: 0.5, np: 0.42, gy: -0.8, cp: 0.2, m0: [-0.05, -0.3, 0.7], m1: [-0.2, -0.3, 0.62], h0: "solta", h1: "pinca" })], ...ex]), w: { ...GIL_W, w0: [[MESA_G[0] - 0.24, MESA_G[1] + 0.05, MESA_G[2] - 0.12], 1], w1: [[NOTA[0] + escreve * 0.012 * Math.sin(c.t * 9), NOTA[1], NOTA[2] + escreve * 0.02 * Math.sin(c.t * 17)], 1], pl0: [-0.79, -0.51, 0.34], pl1: [0.79, -0.51, 0.34] } }))} /></>); };
 
 // ---------------- parede da frente: porta vaivém e o quadro das medalhas de colher ----------------
 const Frente: React.FC = () => (<group position={[0, 0, SALA_C.Z + 9.6 - 0.05]} rotation={[0, PI, 0]}>{[-1, 1].map((s) => <group key={s} position={[-1.6 + s * 0.52, 1.05, 0]}><Cx s={[1.0, 2.1, 0.08]} c="#8f6fe0" rd={0.03} /><TM geo={GEO.cyl} c="#ffd23f" p={[0, 0.45, 0.03]} r={[PI / 2, 0, 0]} s={[0.5, 0.06, 0.5]} /><TM geo={GEO.cyl} c="#cfeaff" p={[0, 0.45, 0.05]} r={[PI / 2, 0, 0]} s={[0.4, 0.05, 0.4]} ol={0.6} /><Cx s={[0.86, 0.3, 0.03]} p={[0, -0.75, 0.045]} c="#cfd8ea" rd={0.02} /></group>)}
