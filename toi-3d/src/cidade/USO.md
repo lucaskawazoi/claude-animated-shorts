@@ -73,7 +73,7 @@ Laje de prédio é plana (10,29 · 13,39 · 16,49…, um andar = 3,1). **7,99 e 
 
 ## Não faça
 - `Sol`, `LuzQuarto`, céu ou névoa da v4 dentro do plano: já existe um sol, e viram dois. Hook dentro da função do plano.
-- Pôr o herói onde ele já está: a cidade tem **Lia** no ônibus da avenida, **Teo** na porta de casa, **dona Nora** no mercado, a **mãe** embaixo da ponte, **Duda, Gil e o herói na carteira** da escola. Filmando a escola, `semGente: ["escola"]` e traga a sua turma.
+- Pôr alguém do elenco onde a cidade já o tem: a cidade tem **Lia** no ônibus da avenida, **Teo** na porta de casa, **dona Nora** no mercado, a **mãe** embaixo da ponte, **Duda, Gil e o herói na carteira** da escola. Sua cena traz a Nora na feira? `some: ["nora"]` no plano tira só a da cidade (vale para `lia` `teo` `avo` `mae` `duda` `gil`). Filmando a escola por dentro, `semGente: ["escola"]` e traga a sua turma.
 - Letra na imagem · mão com um dedo só esticado (`h: "aberta"`; nunca `aponta` nem `joia`) · boneco sem `foco` em close · pé longe do chão (use `teto`) · câmera dentro de barraca, árvore ou poste (veja antes com `ver.sh`).
 - Mudar `t0` sem mexer no resto: o tempo da rua corre com o do filme. Para outra gente passando na mesma cena, `base={120}` no `FilmeCidade`.
 - `rm -rf` em script: a sessão trava pedindo licença. Nome novo a cada prova.
