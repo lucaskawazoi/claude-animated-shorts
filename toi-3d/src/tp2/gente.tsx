@@ -61,9 +61,9 @@ const CAB = { c: "#6b3524", d: "#43190f", aro: "#2f6fc9" };
 const menina = (d: Def, saia: THREE.Texture): React.FC<RP> => ({ c, at, cabeca, semFita, bal, vento, puxa, semOculos: _o, ...r }) => <Gente {...r} {...base(c, at)} d={d} cabeca={<><CabecaAvo {...CAB} />{cabeca}</>} corpo={(j) => <><Saia d={d} j={j} map={saia} bainha={0.12} larg={0.4} bal={vento} />{semFita ? null : <FitaPescoco j={j} bal={bal} puxa={puxa?.(j)} />}</>} />;
 export const Rosa = menina(ROSA, saiaR), Menina = menina(MENINA, saiaM);
 /** a avó, no jeito curto deste episódio */
-export const Vo: React.FC<BP & { oculos?: number; bal?: number; semFita?: boolean }> = ({ c, at, ...r }) => <Avo {...r} {...base(c, at)} />;
+export const Vo: React.FC<BP & { oculos?: number; bal?: number; semFita?: boolean; puxa?: (j: any) => V3 | undefined }> = ({ c, at, ...r }) => <Avo {...r} {...base(c, at)} />;
 
-// ---------------- as onze moças da foto ----------------
-const C60 = [["#b58a5a", "#7f5c36"], ["#7f9a86", "#566f5d"], ["#b0707a", "#7c4650"], ["#8a86b8", "#5f5b8c"], ["#c2a05a", "#8c7034"], ["#6f93a8", "#48697c"]], PENT = ["coque", "bob", "rabo", "liso", "coque", "cachos", "bob", "coque", "rabo", "liso", "bob"], CORC = ["#3d2a22", "#6b3a22", "#241d2e", "#8a5a30", "#4a3020", "#2e2432"];
+// ---------------- as dez moças da foto ----------------
+const C60 = [["#b58a5a", "#7f5c36"], ["#7f9a86", "#566f5d"], ["#b0707a", "#7c4650"], ["#8a86b8", "#5f5b8c"], ["#c2a05a", "#8c7034"], ["#6f93a8", "#48697c"]], PENT = ["coque", "bob", "rabo", "liso", "coque", "cachos", "bob", "coque", "rabo", "liso"], CORC = ["#3d2a22", "#6b3a22", "#241d2e", "#8a5a30", "#4a3020", "#2e2432"];
 export const MOCAS: Def[] = PENT.map((h, i) => { const [a, b] = C60[(i * 5) % 6]; return veste({ ...(TURMA[i % TURMA.length] as Def), id: `tp2-moca-${i}`, k: 0.6, leg: 0.8, torso: 0.86, arm: 0.86, girth: 0.86 + 0.12 * ((i * 7) % 3) / 2, hood: false, cord: undefined, kind: "sweater", hair: h, hairC: CORC[(i * 7) % 6], hairD: "#1c1626", band: "#e9dcc0", top: a, topD: b, legs: b, glasses: i % 5 === 2 ? "redondo" : undefined, face: { ...TURMA[i % TURMA.length].face, lashes: true, gap: false, plaster: false, freckles: false, brow: "#2a1c18", rx: 0.066, ry: 0.104 } }, gola(a, a, "#f6ecd8", b)); });
 void LIA; void NORA; void Seg; void toonM;

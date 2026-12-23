@@ -16,7 +16,7 @@ import { UAU } from "./tp2/uau";
 import { Ep2, FIM2 } from "./tp2/Ep";
 import { Filme } from "./v4/palco";
 
-const Uau: React.FC<{ leve?: boolean }> = ({ leve }) => <Filme planos={UAU} fim={16} leve={leve} />;
+const Uau: React.FC<{ leve?: boolean }> = ({ leve }) => <Filme planos={UAU} fim={18.2} leve={leve} />;
 
 // ToiBeats: um quadro por batida (quadro N = batida N), para os quadros parados de conferência.
 // V5Emocoes: o herói V5 passando por 6 emoções numa mini cena de 15 s (teste de expressão em movimento).
@@ -42,7 +42,7 @@ export const Root: React.FC = () => (
     <Composition id="TP2" component={Ep2} defaultProps={{}} durationInFrames={Math.round(FIM2 * 25)} fps={25} width={1920} height={1080} />
     <Composition id="TP2leve" component={Ep2} defaultProps={{ leve: true }} durationInFrames={Math.round(FIM2 * 12)} fps={12} width={640} height={360} />
     <Composition id="TP2lista" component={Ep2} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
-    <Composition id="TP2uau" component={Uau} defaultProps={{}} durationInFrames={16 * 25} fps={25} width={1920} height={1080} />
+    <Composition id="TP2uau" component={Uau} defaultProps={{}} durationInFrames={455} fps={25} width={1920} height={1080} />
     <Composition id="V4Folha" component={Folha} durationInFrames={6} fps={25} width={1920} height={1080} />
     <Composition id="CNVBracos" component={Bracos} durationInFrames={1} fps={25} width={1920} height={1080} />
     <Composition id="CNVEp1Abertura" component={Ep1} durationInFrames={EP1_DUR} fps={EP1_FPS} width={1920} height={1080} />

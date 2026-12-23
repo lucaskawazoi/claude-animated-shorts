@@ -12,6 +12,8 @@ import { Sol } from "../v4/luz";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 
 export type Epoca = (z: number) => number;
+/** a mangueira da praça */
+export const MANGA_X = -6.4;
 export const HOJE: Epoca = () => 0, ANTES: Epoca = () => 1;
 export const cor = (a: string, b: string, u: number) => `#${new THREE.Color(a).lerp(new THREE.Color(b), Math.round(cl(u) * 12) / 12).getHexString()}`;
 /** centro da janela, vão e piso da sala de costura */
@@ -39,17 +41,17 @@ const BX = new THREE.BoxGeometry(1, 1, 1);
 // ---------------- o mercado ----------------
 const fachG = (() => { const s = new THREE.Shape(); s.moveTo(-10, 0); s.lineTo(10, 0); s.lineTo(10, 8.4); s.lineTo(-10, 8.4); s.closePath(); const furo = (x: number, y: number, w: number, h: number) => { const p = new THREE.Path(); p.moveTo(x - w / 2, y - h / 2); p.lineTo(x - w / 2, y + h / 2); p.lineTo(x + w / 2, y + h / 2); p.lineTo(x + w / 2, y - h / 2); p.closePath(); s.holes.push(p); }; for (const x of [0, -5.6, 5.6]) furo(x, JAN[1], VAO[0], VAO[1]); const g = new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: false }); return g; })();
 /** uma janela de duas folhas com vaso. `cortina` 0..1 fechada; `vidro` opacidade */
-export const Janela: React.FC<{ x?: number; c?: string; vidro?: number; cortina?: number; vaso?: boolean; escura?: boolean; bal?: number }> = ({ x = 0, c = "#2f7fd6", vidro = 0.16, cortina = 0, vaso, escura, bal = 0 }) => { const [w, h] = VAO, y = JAN[1]; return (<group position={[x, y, 36.12]}><Traco.Provider value={0.012}>
+export const Janela: React.FC<{ x?: number; c?: string; vidro?: number; cortina?: number; vaso?: boolean; escura?: boolean; bal?: number; /** folhas de madeira fechadas */ trancada?: boolean }> = ({ x = 0, c = "#2f7fd6", vidro = 0.16, cortina = 0, vaso, escura, bal = 0, trancada }) => { const [w, h] = VAO, y = JAN[1]; return (<group position={[x, y, 36.12]}><Traco.Provider value={0.012}>
   {[-1, 1].map((s) => <Cx key={`v${s}`} s={[0.14, h + 0.28, 0.22]} c={c} p={[s * (w / 2 + 0.03), 0, 0]} rd={0.02} />)}{[-1, 1].map((s) => <Cx key={`h${s}`} s={[w + 0.34, 0.14, 0.24]} c={c} p={[0, s * (h / 2 + 0.05), 0]} rd={0.02} />)}<Cx s={[0.09, h, 0.12]} c={c} rd={0.015} /><Cx s={[w + 0.6, 0.1, 0.5]} c="#fff1d8" p={[0, -h / 2 - 0.16, -0.16]} rd={0.03} />
   {[-1, 1].map((s) => <Cx key={`f${s}`} s={[0.62, h + 0.1, 0.07]} c={c} p={[s * (w / 2 + 0.44), 0, -0.2]} r={[0, s * 0.12, 0]} rd={0.02} />)}
-  {escura ? <mesh position={[0, 0, 0.09]}><planeGeometry args={[w, h]} /><meshBasicMaterial color="#2c3260" side={THREE.DoubleSide} /></mesh> : null}
+  {escura ? <mesh position={[0, 0, 0.36]}><planeGeometry args={[w, h]} /><meshBasicMaterial color="#2c3260" side={THREE.DoubleSide} /></mesh> : null}
   {vidro > 0.01 ? <mesh position={[0, 0, 0.02]} renderOrder={4}><planeGeometry args={[w, h]} /><meshBasicMaterial color="#dff2ff" transparent opacity={vidro} depthWrite={false} side={THREE.DoubleSide} /></mesh> : null}
   {vidro > 0.01 ? [[-0.75, 0.1, 0.12], [-0.55, 0.05, 0.05], [0.4, 0.15, 0.12]].map(([a, b, l], i) => <mesh key={i} position={[a, b, 0.0]} rotation={[0, PI, 0.6]} renderOrder={5}><planeGeometry args={[l, 1.1]} /><meshBasicMaterial color="#ffffff" transparent opacity={vidro * 1.6} depthWrite={false} side={THREE.DoubleSide} /></mesh>) : null}
-  {[-1, 1].map((s) => <TM key={`c${s}`} geo={GEO.sph} c="#e63b4e" p={[s * mix(w * 0.44, w * 0.25, cortina) + bal * 0.05 * s, 0.02, 0.2]} s={[mix(0.34, 1.12, cortina), h * 1.12, 0.12]} />)}
+  {trancada ? [-1, 1].map((s) => <group key={`t${s}`} position={[s * w * 0.25, 0, -0.1]}><Cx s={[w / 2 - 0.02, h, 0.08]} c={c} rd={0.02} />{[-3, -2, -1, 0, 1, 2, 3].map((i) => <Cx key={i} s={[w / 2 - 0.2, 0.05, 0.03]} c="#1f5fae" p={[0, i * h * 0.12, -0.05]} rd={0.01} noOl />)}</group>) : [-1, 1].map((s) => { const L = mix(0.34, w / 2 - 0.02, cortina), n = 5; return Array.from({ length: n }, (_, i) => <TM key={`c${s}${i}`} geo={GEO.cyl} c={i % 2 ? "#e63b4e" : "#f04c5c"} p={[s * (w / 2 - (L * (i + 0.5)) / n) - s * bal * 0.11 * (i / n), 0, 0.2 + (i % 2) * 0.03]} r={[0, 0, s * bal * 0.05 * (i / n)]} s={[(L / n) * 1.35, h * 1.1, 0.12]} ol={0.35} />); })}
   {vaso ? <group position={[-w / 2 + 0.28, -h / 2 - 0.1, -0.24]}><Vaso p={[0, 0, 0]} s={0.52} flor="#ffd23f" /></group> : null}</Traco.Provider></group>); };
 export const Mercado: React.FC<{ e?: number; t?: number; cam?: V3; janela?: Partial<React.ComponentProps<typeof Janela>>; semBaixo?: boolean }> = ({ e = 0, t = 0, janela, semBaixo }) => (<group>
   <TM geo={fachG} c={cor("#ffd55e", "#f0dcae", e)} mk="soft" p={[0, 0, 36.05]} noOl /><Cx s={[20.6, 0.5, 0.9]} c={cor("#fff4dc", "#d8c096", e)} p={[0, 8.5, 36.1]} /><Cx s={[20.2, 0.26, 0.5]} c={cor("#fff4dc", "#d8c096", e)} p={[0, 4.0, 36.0]} />
-  <Janela vaso {...janela} /><Janela x={-5.6} escura={e < 0.5} cortina={0.25} /><Janela x={5.6} escura={e < 0.5} cortina={0.6} />
+  <Janela vaso {...janela} /><Janela x={-5.6} trancada /><Janela x={5.6} trancada />
   {semBaixo ? null : <>{[-7.2, -2.4, 2.4, 7.2].map((x, i) => <group key={x} position={[x, 0, 0]}><Cx s={[3.6, 2.5, 0.1]} c="#5b3f6a" p={[0, 1.25, 36.02]} noOl /><Toldo p={[0, 2.9, 35.2]} w={4.2} d={1.7} c={cor(["#e63b4e", "#2fb5a0", "#ff8a3c", "#4f7fe0"][i], ["#b8584a", "#8fa07a", "#c98a4f", "#7f8fae"][i], e)} t={t} />{Array.from({ length: 6 }, (_, k) => <TM key={k} geo={GEO.sphL} c={["#ff5f5f", "#ffc42e", "#7ad66b", "#ff9a3c"][(k + i) % 4]} p={[-1.3 + k * 0.52, 1.02 + 0.1 * (k % 2), 34.9]} s={0.42} />)}<Cx s={[3.3, 0.86, 0.8]} c={["#b5743c", "#a8683a"][i % 2]} p={[0, 0.43, 34.9]} /></group>)}</>}
 </group>);
 
@@ -64,9 +66,9 @@ export const Praca2: React.FC<PracaP> = ({ t, ep = HOJE, cam, g = 0, semMercado,
   <Plano s={[34, 26.5]} p={[0, 0, 21.2]} c={c(20, "#ffe4bf", "#dcb883")} /><Plano s={[34, 2]} p={[0, 0.004, 9]} c={c(9, "#ffffff", "#e8cfa4")} map={CT} />
   <Muro e={ep(0)} />{semEscola ? null : <Escola p={[-3, 0, -24]} t={t} lod={1} />}
   {[[-10, -4, 1.5, 1], [9.5, -5, 1.7, 2], [16, -3.6, 1.4, 3], [-17, -4.4, 1.5, 0]].map(([x, z, s, n]) => <Arvore key={x} p={[x, 0, z]} s={mix(s, s * 0.55, ep(z))} n={n} t={t} c={cor("#3da84a", "#7f9a42", ep(z))} />)}
-  {/* a mangueira da praça */}<TM geo={GEO.cyl} c={c(17, "#ff8a5c", "#c98a5c")} p={[-7.5, 0.18, 17]} s={[4.6, 0.36, 4.6]} /><TM geo={GEO.cyl} c="#6b4a34" p={[-7.5, 0.34, 17]} s={[4.1, 0.08, 4.1]} noOl /><Arvore p={[-7.5, 0.3, 17]} s={mix(3.0, 0.42, sm(0, 1, ep(17)))} n={2} t={t} c={cor("#35a04a", "#8fb04a", ep(17))} />
+  {/* a mangueira da praça */}<TM geo={GEO.cyl} c={c(17, "#ff8a5c", "#c98a5c")} p={[MANGA_X, 0.18, 17]} s={[4.6, 0.36, 4.6]} /><TM geo={GEO.cyl} c="#6b4a34" p={[MANGA_X, 0.34, 17]} s={[4.1, 0.08, 4.1]} noOl /><Arvore p={[MANGA_X, 0.3, 17]} s={mix(3.0, 0.42, sm(0, 1, ep(17)))} n={2} t={t} c={cor("#35a04a", "#8fb04a", ep(17))} />
   {[[-9, 9.4, 0.1], [9, 9.4, 2.9], [-9, 24, 0.1], [9, 24, 2.9], [3.3, 30.5, 2.9]].map(([x, z, r]) => <Troca key={`${x}${z}`} p={[x, 0, z]} ry={r} e={ep(z)} hoje={<PosteHoje />} antes={<Lampiao />} />)}
-  {semCarros ? null : <>{[[-6.4, 5.0, "#e8453b"], [7.6, 5.8, "#ffc42e"]].map(([x, z, k]) => <Troca key={x as number} p={[x as number, 0, z as number]} e={ep(z as number)} hoje={<Carro p={[0, 0, 0]} c={k as string} />} antes={<Carroca />} />)}<Troca p={[8.6, 0, 27.5]} ry={0.5} e={ep(27)} hoje={<Carro p={[0, 0, 0]} c="#4fb4ff" />} antes={<Carroca />} /></>}
+  {semCarros ? null : <>{[[-4.4, 5.0, "#e8453b"], [5.2, 5.8, "#ffc42e"]].map(([x, z, k]) => <Troca key={x as number} p={[x as number, 0, z as number]} e={ep(z as number)} hoje={<Carro p={[0, 0, 0]} c={k as string} />} antes={<Carroca />} />)}<Troca p={[8.6, 0, 27.5]} ry={0.5} e={ep(27)} hoje={<Carro p={[0, 0, 0]} c="#4fb4ff" />} antes={<Carroca />} /></>}
   {semMesa ? null : <Brota p={MESA_D} u={1 - cl(ep(15) / 0.6)}><MesaDomino p={[0, 0, 0]} /></Brota>}
   {[[-25, 8, 0, 7], [-26, 22, 1, 9], [25, 8, 2, 8], [26, 22, 3, 6], [-24, 34, 4, 5], [25, 35, 5, 8]].map(([x, z, i, n]) => <Troca key={`${x}${z}`} p={[x, 0, z]} ry={x < 0 ? PI / 2 : -PI / 2} e={ep(z)} hoje={<Predio p={[0, 0, 0]} n={n} w={11} d={9} c={["#ffb3a1", "#a9d8ff", "#ffe08a", "#d9c2ff", "#b8efc0", "#ffc7dc"][i]} />} antes={<Casa p={[0, 0, 0]} s={1.7} c={["#f0dcb4", "#e8d0a8", "#f4e2c0"][i % 3]} tel="#b5694a" />} />)}
   {[[-15, 12], [15.5, 13], [-15.5, 28], [15, 29]].map(([x, z], i) => <Arbusto key={i} p={[x, 0, z]} s={1.3} flor={["#ff8fb4", "#ffd23f"][i % 2]} c={cor("#46b153", "#9aa64a", ep(z))} />)}

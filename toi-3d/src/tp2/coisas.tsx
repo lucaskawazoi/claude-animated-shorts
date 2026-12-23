@@ -11,11 +11,13 @@ const ell = (g: G, ...a: [number, number, number, number, number?]) => { g.begin
 // ---------------- velas de número ----------------
 const E = (cx: number, cy: number, rx: number, ry: number, a0: number, a1: number, n = 14): [number, number][] => Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * PI) / 180; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
 const DIG: [number, number][][] = [
-  E(0, 0.5, 0.27, 0.5, 90, 450, 28), [[-0.2, 0.76], [0.03, 1], [0.03, 0]], [...E(0, 0.72, 0.27, 0.28, 165, -35, 14), [-0.27, 0], [0.29, 0]], [...E(-0.01, 0.76, 0.25, 0.24, 155, -75, 12), ...E(-0.01, 0.26, 0.28, 0.27, 75, -155, 14)],
+  E(0, 0.5, 0.37, 0.5, 90, 450, 28), [[-0.2, 0.76], [0.03, 1], [0.03, 0]], [...E(0, 0.72, 0.27, 0.28, 165, -35, 14), [-0.27, 0], [0.29, 0]], [...E(-0.01, 0.76, 0.25, 0.24, 155, -75, 12), ...E(-0.01, 0.26, 0.28, 0.27, 75, -155, 14)],
   [[0.14, 0], [0.14, 1], [-0.28, 0.32], [0.31, 0.32]], [[0.26, 1], [-0.2, 1], [-0.24, 0.52], ...E(-0.01, 0.31, 0.29, 0.31, 125, -150, 16)], [[0.17, 1], ...E(0, 0.31, 0.28, 0.31, 165, 525, 22)], [[-0.28, 1], [0.28, 1], [-0.07, 0]],
   [...E(0, 0.76, 0.22, 0.24, -90, 270, 20), ...E(0, 0.26, 0.28, 0.27, 90, 450, 22)], [[-0.17, 0], ...E(0, 0.69, 0.28, 0.31, -15, 345, 22)]];
-class Poli extends THREE.CurvePath<THREE.Vector3> {}
-const digG = (() => { const c = new Map<string, THREE.BufferGeometry>(); return (n: number, r: number) => { const k = `${n}|${r}`; let g = c.get(k); if (!g) { const ps = DIG[n].map(([x, y]) => new THREE.Vector3(x * 0.9, y, 0)), cv = new Poli(); for (let i = 1; i < ps.length; i++) cv.add(new THREE.LineCurve3(ps[i - 1], ps[i])); g = new THREE.TubeGeometry(cv, 90, r, 14, false); c.set(k, g); } return g; }; })();
+/** quinas do número (índice do ponto): ali o traço dobra seco; o resto é curva lisa */
+const QUINA: Record<number, number[]> = { 1: [1], 2: [15], 4: [1, 2], 5: [1, 2], 7: [1] };
+const digG = (() => { const c = new Map<string, THREE.BufferGeometry>(); return (n: number, r: number) => { const k = `${n}|${r}`; let g = c.get(k); if (!g) { const ps = DIG[n].map(([x, y]) => new THREE.Vector3(x * 0.9, y, 0)), q = QUINA[n] ?? [], fecha = n === 0;
+  if (fecha) g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ps.slice(0, -1), true), 96, r, 16, true); else { const cv = new THREE.CurvePath<THREE.Vector3>(), cortes = [0, ...q, ps.length - 1]; for (let i = 0; i + 1 < cortes.length; i++) { const v = ps.slice(cortes[i], cortes[i + 1] + 1); cv.add(v.length === 2 ? new THREE.LineCurve3(v[0], v[1]) : new THREE.CatmullRomCurve3(v)); } g = new THREE.TubeGeometry(cv, 120, r, 14, false); } c.set(k, g); } return g; }; })();
 export const CORES_V = ["#4fc3ff", "#ff6fa3", "#ffc42e", "#7ad66b", "#b07bff", "#ff8a3c", "#2fd0b8", "#ff5f5f", "#6f8dff", "#ffd23f"];
 /** chama: gota quente que treme. `u` 0 apagada … 1 acesa; `sopro` empurra para o lado */
 export const Chama: React.FC<{ p: V3; s: number; t: number; u?: number; sopro?: number; cam: V3 }> = ({ p, s, t, u = 1, sopro = 0, cam }) => { if (u <= 0.01) return null; const w = 0.1 * ns(t * 7, p[0] * 9), k = s * u; return (<group position={p} rotation={[0, 0, w - sopro * 1.2]}>
@@ -24,12 +26,12 @@ export const Chama: React.FC<{ p: V3; s: number; t: number; u?: number; sopro?: 
 /** uma vela de número de altura `h`; pavio no alto */
 export const Vela: React.FC<{ n: number; p: V3; h: number; t: number; cam: V3; aceso?: number; sopro?: number; ry?: number; rz?: number; c?: string; base?: boolean }> = ({ n, p, h, t, cam, aceso = 0, sopro = 0, ry = 0, rz = 0, c = CORES_V[n], base }) => { const topo = DIG[n].reduce((a, b) => (b[1] > a[1] + 0.02 || (Math.abs(b[1] - a[1]) <= 0.02 && Math.abs(b[0]) < Math.abs(a[0])) ? b : a)); return (
   <group position={p} rotation={[0, ry, rz]}><group scale={h} position={[0, h * 0.13, 0]}><Traco.Provider value={0.026 * h}>
-    <TM geo={digG(n, 0.125)} c={c} />{[DIG[n][0], DIG[n][DIG[n].length - 1]].map(([x, y], i) => <TM key={i} geo={GEO.sphL} c={c} p={[x * 0.9, y, 0]} s={0.25} noOl />)}
+    <TM geo={digG(n, n ? 0.125 : 0.11)} c={c} />{n ? [DIG[n][0], DIG[n][DIG[n].length - 1], ...(QUINA[n] ?? []).map((i) => DIG[n][i])].map(([x, y], i) => <TM key={i} geo={GEO.sphL} c={c} p={[x * 0.9, y, 0]} s={0.252} noOl />) : null}
     {base ? <TM geo={GEO.cyl} c="#ffffff" p={[0, -0.2, 0]} s={[0.06, 0.3, 0.06]} ol={0.6} /> : null}
     <Seg a={[topo[0] * 0.9, topo[1] + 0.09, 0]} b={[topo[0] * 0.9 + 0.012, topo[1] + 0.23, 0]} r={0.016} c="#3a2440" noOl /></Traco.Provider></group>
     <Chama p={[topo[0] * 0.9 * h, h * (0.13 + topo[1] + 0.2), 0]} s={h * 0.24} t={t} u={aceso} sopro={sopro} cam={cam} /></group>); };
 /** fumaça de vela apagada: fio que sobe e some. `u` = segundos desde o sopro */
-export const Fumo: React.FC<{ p: V3; u: number; s: number; cam: V3 }> = ({ p, u, s }) => u < 0 || u > 1.6 ? null : <>{Array.from({ length: 7 }, (_, i) => { const a = u - i * 0.07; if (a <= 0) return null; return <mesh key={i} geometry={GEO.sphL} material={toonM("#ffffff", "soft", undefined, { op: Math.round(6 * cl(0.6 * (1 - a / 1.5))) / 10 })} position={[p[0] + s * 0.5 * Math.sin(a * 6 + i), p[1] + s * a * 2.6, p[2]]} scale={s * (0.28 + a * 0.5)} />; })}</>;
+export const Fumo: React.FC<{ p: V3; u: number; s: number; cam: V3 }> = ({ p, u, s }) => u < 0 || u > 1.6 ? null : <>{Array.from({ length: 7 }, (_, i) => { const a = u - i * 0.07; if (a <= 0) return null; return <mesh key={i} geometry={GEO.sphL} material={emis("#ffffff", Math.round(6 * cl(0.75 * (1 - a / 1.5))) / 10)} position={[p[0] + s * 0.5 * Math.sin(a * 6 + i), p[1] + s * a * 2.6, p[2]]} scale={s * (0.28 + a * 0.5)} />; })}</>;
 /** estouro da troca de idade: anel de estrelinhas e confete na cor da vela */
 export const Puf: React.FC<{ p: V3; u: number; s: number; c?: string; n?: number }> = ({ p, u, s, c = "#ffd23f", n = 16 }) => u < 0 || u > 0.6 ? null : <>{Array.from({ length: n }, (_, i) => { const a = i * 2.4, k = 1 - (1 - cl(u / 0.45)) ** 3, r = s * (0.35 + 0.65 * rnd(i)) * k, y = s * (rnd(i + 9) - 0.35) * k * 1.2 - 0.6 * u * u * s; return <mesh key={i} geometry={i % 3 ? GEO.sphL : GEO.cone} material={toonM([c, "#ffffff", "#ffd23f", "#ff6fa3"][i % 4], "soft")} position={[p[0] + Math.cos(a) * r, p[1] + y, p[2] + Math.sin(a) * r * 0.6]} rotation={[u * 9, a, u * 7]} scale={s * 0.11 * (1 - cl((u - 0.25) / 0.35))} />; })}</>;
 

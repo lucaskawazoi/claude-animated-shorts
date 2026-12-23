@@ -12,6 +12,7 @@ import numpy as np
 SR = 48000; ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]; OPT = dict(a[2:].split("=") for a in sys.argv[1:] if a.startswith("--"))
 DE, ATE = float(OPT.get("de", 0)), float(OPT.get("ate", 133.96)); FIM = ATE - DE  # janela do filme, em segundos
 A = Path.home() / ".local/share/my-hub/acervo-som"; V = Path.home() / ".local/share/my-hub/canal-toi/ep1/voz/johnny"
+PASTA = "som-cenas-" + OPT["ep"] if "ep" in OPT else "som-cenas"  # --ep=tp2: outra pasta de cenas, e a narração inteira vem de --voz=<wav na linha do tempo do filme>
 CAT = {c["id"]: A / c["arquivo"] for c in map(json.loads, open(A / "catalogo.jsonl"))}
 R = np.random.default_rng(7)
 N = int(FIM * SR); OFF = {1: 36.521, 2: 25.235, 3: 31.375}  # as cenas 1 a 3 já estão animadas nestes tempos
@@ -114,7 +115,8 @@ def soma(bus, a, y):
     """soma y em bus a partir da amostra a (pode começar antes ou acabar depois da janela)"""
     s = max(0, -a); a = max(0, a); y = y[s : s + max(0, len(bus) - a)]
     if len(y): bus[a : a + len(y)] += y
-for i in range(1, int(OPT.get("cenas", 31)) + 1):  # cenas emendadas com 0,55 s de respiro, como no roteiro aprovado
+if "voz" in OPT: y = ler(OPT["voz"])[int(DE * SR) :][:N]; narr[: len(y)] = y
+for i in range(1, 0 if "voz" in OPT else int(OPT.get("cenas", 31)) + 1):  # cenas emendadas com 0,55 s de respiro, como no roteiro aprovado
     d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(V / f"c{i:02d}.mp3")], capture_output=True, text=True).stdout)
     if o < ATE and o + d > DE: soma(narr, int((o - DE) * SR), ler(V / f"c{i:02d}.mp3"))
     o += OFF.get(i, d + 0.55)
@@ -144,7 +146,7 @@ def trilha(i, a, b, de, db, ent=0.25, sai=0.35):
     """música i do acervo, do segundo a ao b do filme, a partir do segundo `de` da música"""
     if b < DE or a > ATE: return
     y = ler(CAT[i], 2)[int(de * SR) : int((de + b - a) * SR)]; r = np.sqrt((faixa(y.mean(1), 300, 4000) ** 2).mean()) + 1e-9; y = np.stack([faixa(y[:, c], 110, 9000) for c in (0, 1)], 1) / r * REF * 10 ** (db / 20); n = len(y); e = np.ones(n); k, j = int(ent * SR), int(sai * SR); e[:k] = np.linspace(0, 1, k); e[n - j :] *= np.linspace(1, 0, j); soma(mus, int((a - DE) * SR), y * e[:, None])
-for arq in sorted((Path(__file__).parent / "som-cenas").glob("c*.py")): exec(compile(arq.read_text(), str(arq), "exec"), globals())
+for arq in sorted((Path(__file__).parent / PASTA).glob("c*.py")): exec(compile(arq.read_text(), str(arq), "exec"), globals())
 # a trilha abaixa 5 dB quando alguém fala
 en = np.convolve(narr ** 2, np.ones(4800) / 4800, "same"); g = np.clip(np.sqrt(en) / (REF * 0.35), 0, 1); k = int(0.12 * SR); g = np.convolve(g, np.ones(k) / k, "same"); mus *= (10 ** (-5 * g / 20))[:, None]
 fx[:N] *= (10 ** (-(2 + 4.5 * g) / 20))[:, None]  # detalhe cede à palavra; no respiro ele aparece
