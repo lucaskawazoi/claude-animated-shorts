@@ -91,6 +91,8 @@ const teoFilma = (u: number): St => ({ p: AMIGO.ouve(u), w: { ...W(-1.2, -0.62, 
 const TeoF: React.FC<{ c: Ctx; cam: Cam; at?: (u: number) => St; q?: number }> = ({ c, cam, at = teoFilma, q = 700 }) => <><V c={c} d={TEO} cam={cam.p} q={q} seed={2} vida={0} at={at} /><Fone d={TEO} s={at(c.tt)} /></>;
 const dudaF = (u: number, ex: any = {}, w: Partial<World> = {}): St => ({ p: { ...DUDAJ.espera(u), ...ex }, w: { ...W(FILA[0][0], FILA[0][2], -0.3), ...ABERTO, ...w } });
 const DudaF: React.FC<{ c: Ctx; cam: Cam; at?: (u: number) => St; q?: number; suco?: boolean }> = ({ c, cam, at = (u) => dudaF(u), q = 700, suco = true }) => <><V c={c} d={DUDA} cam={cam.p} q={q} seed={6} vida={0} at={at} />{suco ? <SucoNaMao d={DUDA} s={at(c.tt)} murcho={1} /> : null}</>;
+/** o elenco do primeiro quadro de b4.2, em volta do pote: o voo (`voo.tsx`) chega neles e corta em cima da pose */
+export const ElencoNoPote: React.FC<{ c: Ctx; cam: Cam }> = ({ c, cam }) => <><GilEscreve c={c} cam={cam} /><TeoF c={c} cam={cam} /><DudaF c={c} cam={cam} /><Ele c={c} cam={cam} at={eleDeita} seed={3} /></>;
 const p2 = (c: Ctx): Saida => { const { tt } = c, cam: Cam = { p: [-0.42 + 0.05 * tt, 1.72, 3.5 - 0.14 * tt], l: [0.0, 0.8, -0.72], fov: 40 };
   return S(cam, <><Sala c={c} cam={cam} q={512} /><GilEscreve c={c} cam={cam} /><TeoF c={c} cam={cam} /><DudaF c={c} cam={cam} /><Ele c={c} cam={cam} at={eleDeita} seed={3} /><Poeira p={[0.38, 0.12, 0.16]} t={tt - ESC} s={0.07} n={6} /></>, { luz: L4([0.1, 0.7, -0.5], 2.9), foco: [0, 0.9, -0.3], faixa: 2.2, boke: 1.2, ao: 0.2 }); };
 
