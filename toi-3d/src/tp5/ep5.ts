@@ -1,0 +1,3 @@
+// O tipo de plano do TP5: o de sempre (`Plano` da v4) ou, com `cidade`, o da cidade (`PlanoC`: hora, lugar, sem, semGente, deixas).
+import type { Ctx, Saida } from "../v4/palco";
+export type Plano5 = { id: string; t0: number; f: (c: Ctx) => Saida; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; deixas?: Record<string, number>; marcas?: string[] };

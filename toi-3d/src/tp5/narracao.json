@@ -1,0 +1,2337 @@
+{
+"fim": 891.59,
+"estimado": true,
+"linhas": [
+{
+"c": "01",
+"n": 1,
+"a": 0.35,
+"b": 2.99,
+"x": "O vento acabou de levar o seu rosto."
+},
+{
+"c": "01",
+"n": 2,
+"a": 3.33,
+"b": 6.96,
+"x": "Ele está voando por cima da avenida, com um sorriso torto."
+},
+{
+"c": "01",
+"n": 3,
+"a": 7.3,
+"b": 8.95,
+"x": "É um saco de papel."
+},
+{
+"c": "01",
+"n": 4,
+"a": 9.29,
+"b": 11.93,
+"x": "Você usa um na cabeça desde que nasceu."
+},
+{
+"c": "01",
+"n": 5,
+"a": 12.27,
+"b": 15.9,
+"x": "Você tem onze anos, e ninguém nunca viu a sua cara."
+},
+{
+"c": "01",
+"n": 6,
+"a": 16.24,
+"b": 16.9,
+"x": "Nem você."
+},
+{
+"c": "01",
+"n": 7,
+"a": 17.24,
+"b": 20.21,
+"x": "E, agora, a rua inteira está virando a cabeça."
+},
+{
+"c": "01",
+"n": 8,
+"a": 20.55,
+"b": 22.86,
+"x": "Você se cobre com o que aparece."
+},
+{
+"c": "01",
+"n": 9,
+"a": 23.2,
+"b": 23.86,
+"x": "Uma alface."
+},
+{
+"c": "01",
+"n": 10,
+"a": 24.2,
+"b": 24.86,
+"x": "Um guarda-chuva."
+},
+{
+"c": "01",
+"n": 11,
+"a": 25.2,
+"b": 25.86,
+"x": "Um peixe."
+},
+{
+"c": "01",
+"n": 12,
+"a": 26.2,
+"b": 27.85,
+"x": "O peixe também não gostou."
+},
+{
+"c": "01",
+"n": 13,
+"a": 28.19,
+"b": 32.15,
+"x": "O saco desce, passa rente à sua mão, e sobe de novo."
+},
+{
+"c": "01",
+"n": 14,
+"a": 32.49,
+"b": 37.44,
+"x": "E você para, sem nada na cara, bem na frente da dona Nora, da cantina."
+},
+{
+"c": "01",
+"n": 15,
+"a": 37.78,
+"b": 38.44,
+"x": "Ela olha."
+},
+{
+"c": "01",
+"n": 16,
+"a": 38.78,
+"b": 40.1,
+"x": "Você espera o grito."
+},
+{
+"c": "01",
+"n": 17,
+"a": 40.44,
+"b": 46.38,
+"x": "Só que ela começa a chorar, e te abraça tão forte que os seus pés saem do chão."
+},
+{
+"c": "01",
+"n": 18,
+"a": 46.72,
+"b": 48.37,
+"x": "«Osvaldo», ela diz. «Achei. Achei.»"
+},
+{
+"c": "01",
+"n": 19,
+"a": 48.71,
+"b": 50.36,
+"x": "Você não é o Osvaldo."
+},
+{
+"c": "01",
+"n": 20,
+"a": 50.7,
+"b": 54.33,
+"x": "O Osvaldo era o marido dela, e morreu há doze anos."
+},
+{
+"c": "02",
+"n": 1,
+"a": 55.27,
+"b": 58.24,
+"x": "Até hoje de manhã, a sua vida era normal."
+},
+{
+"c": "02",
+"n": 2,
+"a": 58.58,
+"b": 63.53,
+"x": "Toda manhã, você pega um saco novo na gaveta, e desenha a cara do dia."
+},
+{
+"c": "02",
+"n": 3,
+"a": 63.87,
+"b": 66.51,
+"x": "Dia de prova é cara de quem estudou."
+},
+{
+"c": "02",
+"n": 4,
+"a": 66.85,
+"b": 72.46,
+"x": "Uma vez, você errou, e foi ao enterro do peixe da sua irmã com cara de sábado."
+},
+{
+"c": "02",
+"n": 5,
+"a": 72.8,
+"b": 74.45,
+"x": "Sopa, você toma de canudinho."
+},
+{
+"c": "02",
+"n": 6,
+"a": 74.79,
+"b": 76.77,
+"x": "Na sua casa, não tem espelho."
+},
+{
+"c": "02",
+"n": 7,
+"a": 77.11,
+"b": 82.06,
+"x": "Na cidade inteira, todo espelho está coberto com um pano, para você não se ver."
+},
+{
+"c": "02",
+"n": 8,
+"a": 82.4,
+"b": 86.36,
+"x": "Por isso, todo mundo na cidade tem pasta de dente no queixo."
+},
+{
+"c": "02",
+"n": 9,
+"a": 86.7,
+"b": 88.35,
+"x": "Você já perguntou o motivo."
+},
+{
+"c": "02",
+"n": 10,
+"a": 88.69,
+"b": 91.99,
+"x": "«Amanhã eu te conto», diz a sua mãe, toda vez."
+},
+{
+"c": "02",
+"n": 11,
+"a": 92.33,
+"b": 93.98,
+"x": "Só uma coisa te contaram."
+},
+{
+"c": "02",
+"n": 12,
+"a": 94.32,
+"b": 97.62,
+"x": "No dia em que você nasceu, a sala inteira chorou."
+},
+{
+"c": "02",
+"n": 13,
+"a": 97.96,
+"b": 98.62,
+"x": "Menos você."
+},
+{
+"c": "02",
+"n": 14,
+"a": 98.96,
+"b": 101.93,
+"x": "Você entendeu sozinho: deve ser uma cara muito feia."
+},
+{
+"c": "02",
+"n": 15,
+"a": 102.27,
+"b": 104.91,
+"x": "A sua mãe diz que você é lindo."
+},
+{
+"c": "02",
+"n": 16,
+"a": 105.25,
+"b": 106.9,
+"x": "Mas toda mãe diz isso."
+},
+{
+"c": "02",
+"n": 17,
+"a": 107.24,
+"b": 108.89,
+"x": "Você queria ver assim mesmo."
+},
+{
+"c": "02",
+"n": 18,
+"a": 109.23,
+"b": 110.22,
+"x": "Uma vez só."
+},
+{
+"c": "02",
+"n": 19,
+"a": 110.56,
+"b": 113.2,
+"x": "Um dia, você tentou, na colher da sopa."
+},
+{
+"c": "02",
+"n": 20,
+"a": 113.54,
+"b": 115.52,
+"x": "E fechou os olhos na hora."
+},
+{
+"c": "03",
+"n": 1,
+"a": 116.46,
+"b": 118.77,
+"x": "Na escola, cada um tem um palpite."
+},
+{
+"c": "03",
+"n": 2,
+"a": 119.11,
+"b": 119.77,
+"x": "Dois narizes."
+},
+{
+"c": "03",
+"n": 3,
+"a": 120.11,
+"b": 120.77,
+"x": "Nenhum nariz."
+},
+{
+"c": "03",
+"n": 4,
+"a": 121.11,
+"b": 121.77,
+"x": "Outro saco."
+},
+{
+"c": "03",
+"n": 5,
+"a": 122.11,
+"b": 127.72,
+"x": "O Teo, o seu melhor amigo, cobra um bombom por palpite, e quem acertar leva a caixa."
+},
+{
+"c": "03",
+"n": 6,
+"a": 128.06,
+"b": 130.04,
+"x": "«E você, Teo, acha o quê?»"
+},
+{
+"c": "03",
+"n": 7,
+"a": 130.38,
+"b": 132.03,
+"x": "«Eu não acho. Eu vendo.»"
+},
+{
+"c": "03",
+"n": 8,
+"a": 132.37,
+"b": 136.0,
+"x": "A Duda também deu um palpite, num papel dobrado em quatro."
+},
+{
+"c": "03",
+"n": 9,
+"a": 136.34,
+"b": 138.98,
+"x": "Mas ela só pergunta da cara do dia."
+},
+{
+"c": "03",
+"n": 10,
+"a": 139.32,
+"b": 140.64,
+"x": "«Hoje é de quê?»"
+},
+{
+"c": "03",
+"n": 11,
+"a": 140.98,
+"b": 141.64,
+"x": "«De coragem.»"
+},
+{
+"c": "03",
+"n": 12,
+"a": 141.98,
+"b": 142.64,
+"x": "«Parece fome.»"
+},
+{
+"c": "03",
+"n": 13,
+"a": 142.98,
+"b": 143.64,
+"x": "É fome."
+},
+{
+"c": "03",
+"n": 14,
+"a": 143.98,
+"b": 145.3,
+"x": "A Duda sempre acerta."
+},
+{
+"c": "04",
+"n": 1,
+"a": 146.24,
+"b": 150.2,
+"x": "Só uma pessoa nunca quis saber o que tem embaixo do saco."
+},
+{
+"c": "04",
+"n": 2,
+"a": 150.54,
+"b": 153.18,
+"x": "A Lia, a sua irmã, de oito anos."
+},
+{
+"c": "04",
+"n": 3,
+"a": 153.52,
+"b": 157.15,
+"x": "Ela quer é brincar de esconde-esconde, toda noite, depois da janta."
+},
+{
+"c": "04",
+"n": 4,
+"a": 157.49,
+"b": 161.45,
+"x": "Ela vira para a parede, fecha os olhos, e conta até vinte."
+},
+{
+"c": "04",
+"n": 5,
+"a": 161.79,
+"b": 163.11,
+"x": "A Lia nunca espiou."
+},
+{
+"c": "04",
+"n": 6,
+"a": 163.45,
+"b": 164.44,
+"x": "«Espiar é roubar.»"
+},
+{
+"c": "04",
+"n": 7,
+"a": 164.78,
+"b": 169.07,
+"x": "Você se esconde sempre atrás da mesma cortina, com o topete para fora."
+},
+{
+"c": "04",
+"n": 8,
+"a": 169.41,
+"b": 171.72,
+"x": "E ela demora, de propósito, para achar."
+},
+{
+"c": "04",
+"n": 9,
+"a": 172.06,
+"b": 176.02,
+"x": "Quando acha, bate no saco duas vezes, como quem bate na porta."
+},
+{
+"c": "04",
+"n": 10,
+"a": 176.36,
+"b": 177.35,
+"x": "«Tem alguém aí?»"
+},
+{
+"c": "04",
+"n": 11,
+"a": 177.69,
+"b": 178.11,
+"x": "«Tem.»"
+},
+{
+"c": "04",
+"n": 12,
+"a": 178.45,
+"b": 183.4,
+"x": "No dia em que caiu o dente da frente dela, você desenhou um saco banguela."
+},
+{
+"c": "04",
+"n": 13,
+"a": 183.74,
+"b": 185.06,
+"x": "Ela não falou nada."
+},
+{
+"c": "04",
+"n": 14,
+"a": 185.4,
+"b": 187.71,
+"x": "Mas, naquela noite, ela demorou o dobro."
+},
+{
+"c": "05",
+"n": 1,
+"a": 188.65,
+"b": 190.3,
+"x": "E aí, veio o vento."
+},
+{
+"c": "05",
+"n": 2,
+"a": 190.64,
+"b": 194.6,
+"x": "E a dona Nora está agarrada em você, no meio da rua."
+},
+{
+"c": "05",
+"n": 3,
+"a": 194.94,
+"b": 197.91,
+"x": "Ela conta que a pia da cantina ainda pinga."
+},
+{
+"c": "05",
+"n": 4,
+"a": 198.25,
+"b": 200.56,
+"x": "Ela pergunta se você está comendo direito."
+},
+{
+"c": "05",
+"n": 5,
+"a": 200.9,
+"b": 203.54,
+"x": "Você não sabe o que o Osvaldo diria."
+},
+{
+"c": "05",
+"n": 6,
+"a": 203.88,
+"b": 204.87,
+"x": "«Estou», você diz."
+},
+{
+"c": "05",
+"n": 7,
+"a": 205.21,
+"b": 206.86,
+"x": "E ela vai embora cantando."
+},
+{
+"c": "05",
+"n": 8,
+"a": 207.2,
+"b": 208.85,
+"x": "A dona Nora nunca canta."
+},
+{
+"c": "05",
+"n": 9,
+"a": 209.19,
+"b": 213.15,
+"x": "O professor Gil, que só olha para o relógio, levanta os olhos."
+},
+{
+"c": "05",
+"n": 10,
+"a": 213.49,
+"b": 216.79,
+"x": "E vê um menino de sete anos, de joelho ralado."
+},
+{
+"c": "05",
+"n": 11,
+"a": 217.13,
+"b": 217.79,
+"x": "Ele mesmo."
+},
+{
+"c": "05",
+"n": 12,
+"a": 218.13,
+"b": 220.11,
+"x": "«Você ainda solta pipa?», ele pergunta."
+},
+{
+"c": "05",
+"n": 13,
+"a": 220.45,
+"b": 225.73,
+"x": "O guarda de trânsito vê o Pipoca, o cachorro que ele teve, e joga uma bolinha."
+},
+{
+"c": "05",
+"n": 14,
+"a": 226.07,
+"b": 227.06,
+"x": "Você vai buscar."
+},
+{
+"c": "05",
+"n": 15,
+"a": 227.4,
+"b": 228.06,
+"x": "Por educação."
+},
+{
+"c": "05",
+"n": 16,
+"a": 228.4,
+"b": 230.38,
+"x": "Quem entende primeiro é o Teo."
+},
+{
+"c": "05",
+"n": 17,
+"a": 230.72,
+"b": 235.34,
+"x": "Quem olha para o seu rosto vê a pessoa de quem mais sente falta."
+},
+{
+"c": "05",
+"n": 18,
+"a": 235.68,
+"b": 237.0,
+"x": "Você não é feio."
+},
+{
+"c": "05",
+"n": 19,
+"a": 237.34,
+"b": 238.66,
+"x": "Você é todo mundo."
+},
+{
+"c": "05",
+"n": 20,
+"a": 239.0,
+"b": 240.32,
+"x": "Só não é você."
+},
+{
+"c": "06",
+"n": 1,
+"a": 241.26,
+"b": 244.89,
+"x": "A sua mãe sai para o trabalho às dez da noite."
+},
+{
+"c": "06",
+"n": 2,
+"a": 245.23,
+"b": 249.19,
+"x": "Às dez e cinco, a Lia está de testa na parede, contando."
+},
+{
+"c": "06",
+"n": 3,
+"a": 249.53,
+"b": 250.19,
+"x": "«Um. Dois.»"
+},
+{
+"c": "06",
+"n": 4,
+"a": 250.53,
+"b": 251.52,
+"x": "Batem na porta."
+},
+{
+"c": "06",
+"n": 5,
+"a": 251.86,
+"b": 256.81,
+"x": "A sua avó abre uma fresta, e tem uma rua inteira do lado de fora."
+},
+{
+"c": "06",
+"n": 6,
+"a": 257.15,
+"b": 262.1,
+"x": "«Eu queria ver a minha avó», diz a primeira da fila. «É só um minuto.»"
+},
+{
+"c": "06",
+"n": 7,
+"a": 262.44,
+"b": 266.4,
+"x": "Você está de saco novo na cabeça, e podia fechar a porta."
+},
+{
+"c": "06",
+"n": 8,
+"a": 266.74,
+"b": 268.06,
+"x": "Você tira o saco."
+},
+{
+"c": "06",
+"n": 9,
+"a": 268.4,
+"b": 270.71,
+"x": "Ela mostra a carteira de motorista, tremendo."
+},
+{
+"c": "06",
+"n": 10,
+"a": 271.05,
+"b": 271.71,
+"x": "«Passei, vó.»"
+},
+{
+"c": "06",
+"n": 11,
+"a": 272.05,
+"b": 273.04,
+"x": "E te abraça."
+},
+{
+"c": "06",
+"n": 12,
+"a": 273.38,
+"b": 277.34,
+"x": "Pela primeira vez na sua vida, todo mundo te olha nos olhos."
+},
+{
+"c": "06",
+"n": 13,
+"a": 277.68,
+"b": 280.32,
+"x": "Ninguém tinha te contado que era tão bom."
+},
+{
+"c": "06",
+"n": 14,
+"a": 280.66,
+"b": 283.96,
+"x": "«Só até a calçada da frente», diz a sua avó."
+},
+{
+"c": "06",
+"n": 15,
+"a": 284.3,
+"b": 287.27,
+"x": "«Conta até eu voltar», você diz para a Lia."
+},
+{
+"c": "06",
+"n": 16,
+"a": 287.61,
+"b": 288.27,
+"x": "«Sem espiar?»"
+},
+{
+"c": "06",
+"n": 17,
+"a": 288.61,
+"b": 289.27,
+"x": "«Sem espiar.»"
+},
+{
+"c": "06",
+"n": 18,
+"a": 289.61,
+"b": 291.26,
+"x": "E você atravessa a rua."
+},
+{
+"c": "07",
+"n": 1,
+"a": 292.2,
+"b": 295.83,
+"x": "O Teo põe uma cadeira na outra calçada, e distribui senha."
+},
+{
+"c": "07",
+"n": 2,
+"a": 296.17,
+"b": 297.82,
+"x": "Um minuto para cada um."
+},
+{
+"c": "07",
+"n": 3,
+"a": 298.16,
+"b": 302.45,
+"x": "Da janela, a sua avó vigia, e a Lia conta, de olho fechado."
+},
+{
+"c": "07",
+"n": 4,
+"a": 302.79,
+"b": 303.78,
+"x": "«Seiscentos e doze.»"
+},
+{
+"c": "07",
+"n": 5,
+"a": 304.12,
+"b": 305.44,
+"x": "Senha nove: um bebê."
+},
+{
+"c": "07",
+"n": 6,
+"a": 305.78,
+"b": 308.42,
+"x": "Um bebê ainda não sente falta de ninguém."
+},
+{
+"c": "07",
+"n": 7,
+"a": 308.76,
+"b": 311.4,
+"x": "Então, ele olha para você, e vê você."
+},
+{
+"c": "07",
+"n": 8,
+"a": 311.74,
+"b": 314.05,
+"x": "Ele ri, e puxa o seu topete."
+},
+{
+"c": "07",
+"n": 9,
+"a": 314.39,
+"b": 317.69,
+"x": "É a única pessoa ali que sabe como você é."
+},
+{
+"c": "07",
+"n": 10,
+"a": 318.03,
+"b": 318.69,
+"x": "Você pergunta."
+},
+{
+"c": "07",
+"n": 11,
+"a": 319.03,
+"b": 320.68,
+"x": "Ele ainda não sabe falar."
+},
+{
+"c": "07",
+"n": 12,
+"a": 321.02,
+"b": 322.01,
+"x": "«Setecentos e trinta.»"
+},
+{
+"c": "07",
+"n": 13,
+"a": 322.35,
+"b": 324.66,
+"x": "Senha onze: uma senhora vê o marido."
+},
+{
+"c": "07",
+"n": 14,
+"a": 325.0,
+"b": 328.96,
+"x": "Só que o marido está vivo, do lado dela, segurando a bolsa."
+},
+{
+"c": "07",
+"n": 15,
+"a": 329.3,
+"b": 331.28,
+"x": "«Ele era tão engraçado», ela diz."
+},
+{
+"c": "07",
+"n": 16,
+"a": 331.62,
+"b": 332.61,
+"x": "«Novecentos e quinze.»"
+},
+{
+"c": "07",
+"n": 17,
+"a": 332.95,
+"b": 335.92,
+"x": "Senha catorze: um homem de bigode vê o irmão."
+},
+{
+"c": "07",
+"n": 18,
+"a": 336.26,
+"b": 340.55,
+"x": "Eles não se falam há dez anos, por causa de uma escada emprestada."
+},
+{
+"c": "07",
+"n": 19,
+"a": 340.89,
+"b": 344.19,
+"x": "Ele pede desculpa para você, e chora no seu ombro."
+},
+{
+"c": "07",
+"n": 20,
+"a": 344.53,
+"b": 348.49,
+"x": "Lá no fim da fila, tem um homem com o mesmo bigode."
+},
+{
+"c": "07",
+"n": 21,
+"a": 348.83,
+"b": 350.81,
+"x": "Ele também veio ver o irmão."
+},
+{
+"c": "07",
+"n": 22,
+"a": 351.15,
+"b": 354.12,
+"x": "O minuto acaba antes de você reparar no bigode."
+},
+{
+"c": "07",
+"n": 23,
+"a": 354.46,
+"b": 356.77,
+"x": "Você nunca foi tão abraçado na vida."
+},
+{
+"c": "07",
+"n": 24,
+"a": 357.11,
+"b": 358.76,
+"x": "E nenhum abraço é seu."
+},
+{
+"c": "08",
+"n": 1,
+"a": 359.7,
+"b": 363.0,
+"x": "De madrugada, você põe o saco, e entra em casa."
+},
+{
+"c": "08",
+"n": 2,
+"a": 363.34,
+"b": 366.97,
+"x": "A Lia está dormindo em pé, com a testa na parede."
+},
+{
+"c": "08",
+"n": 3,
+"a": 367.31,
+"b": 369.29,
+"x": "«Nove mil e quatro. Você voltou?»"
+},
+{
+"c": "08",
+"n": 4,
+"a": 369.63,
+"b": 371.28,
+"x": "Você podia dizer que sim."
+},
+{
+"c": "08",
+"n": 5,
+"a": 371.62,
+"b": 372.61,
+"x": "Batem na porta."
+},
+{
+"c": "08",
+"n": 6,
+"a": 372.95,
+"b": 374.27,
+"x": "«Já volto», você diz."
+},
+{
+"c": "08",
+"n": 7,
+"a": 374.61,
+"b": 376.59,
+"x": "«Nove mil e cinco», ela diz."
+},
+{
+"c": "08",
+"n": 8,
+"a": 376.93,
+"b": 378.58,
+"x": "E ela não para mais."
+},
+{
+"c": "08",
+"n": 9,
+"a": 378.92,
+"b": 384.86,
+"x": "Conta no jantar, e a sua avó dá a sopa na boca dela, entre um número e outro."
+},
+{
+"c": "08",
+"n": 10,
+"a": 385.2,
+"b": 389.16,
+"x": "Conta na escola, e a professora já usa a Lia de relógio."
+},
+{
+"c": "08",
+"n": 11,
+"a": 389.5,
+"b": 395.44,
+"x": "Às seis da manhã, quando a sua mãe volta, a fila inteira se esconde atrás de um poste."
+},
+{
+"c": "08",
+"n": 12,
+"a": 395.78,
+"b": 399.41,
+"x": "E você desenha no saco a cara de quem dormiu bem."
+},
+{
+"c": "08",
+"n": 13,
+"a": 399.75,
+"b": 400.41,
+"x": "Ela acredita."
+},
+{
+"c": "08",
+"n": 14,
+"a": 400.75,
+"b": 403.06,
+"x": "«Hoje é de quê?», a Duda pergunta."
+},
+{
+"c": "08",
+"n": 15,
+"a": 403.4,
+"b": 404.72,
+"x": "«De quem dormiu bem.»"
+},
+{
+"c": "08",
+"n": 16,
+"a": 405.06,
+"b": 405.72,
+"x": "«Parece saudade.»"
+},
+{
+"c": "08",
+"n": 17,
+"a": 406.06,
+"b": 406.72,
+"x": "Você ri."
+},
+{
+"c": "08",
+"n": 18,
+"a": 407.06,
+"b": 410.36,
+"x": "Saudade de quem, se a cidade inteira vem te ver?"
+},
+{
+"c": "09",
+"n": 1,
+"a": 411.3,
+"b": 415.92,
+"x": "Em um mês, a fila dá a volta na cidade, e encosta nela mesma."
+},
+{
+"c": "09",
+"n": 2,
+"a": 416.26,
+"b": 420.55,
+"x": "O motorista está na fila, e o ônibus também, com a seta ligada."
+},
+{
+"c": "09",
+"n": 3,
+"a": 420.89,
+"b": 424.85,
+"x": "O prefeito está na fila há nove dias, e ninguém sentiu falta."
+},
+{
+"c": "09",
+"n": 4,
+"a": 425.19,
+"b": 427.17,
+"x": "A dona Nora vem toda noite."
+},
+{
+"c": "09",
+"n": 5,
+"a": 427.51,
+"b": 428.83,
+"x": "Ela não canta mais."
+},
+{
+"c": "09",
+"n": 6,
+"a": 429.17,
+"b": 432.47,
+"x": "E o homem da senha catorze volta, pela sexta vez."
+},
+{
+"c": "09",
+"n": 7,
+"a": 432.81,
+"b": 437.43,
+"x": "«A gente brincava de esconde-esconde», ele diz. «Ele demorava, de propósito, para me achar.»"
+},
+{
+"c": "09",
+"n": 8,
+"a": 437.77,
+"b": 439.09,
+"x": "Você para de escutar."
+},
+{
+"c": "09",
+"n": 9,
+"a": 439.43,
+"b": 443.39,
+"x": "Do outro lado da rua, a luz da sua casa está acesa."
+},
+{
+"c": "09",
+"n": 10,
+"a": 443.73,
+"b": 445.05,
+"x": "Alguém ainda está contando."
+},
+{
+"c": "09",
+"n": 11,
+"a": 445.39,
+"b": 446.38,
+"x": "Você se levanta."
+},
+{
+"c": "09",
+"n": 12,
+"a": 446.72,
+"b": 448.37,
+"x": "«Acabou. Eu vou para casa.»"
+},
+{
+"c": "09",
+"n": 13,
+"a": 448.71,
+"b": 452.34,
+"x": "É a pior frase para se dizer a oito mil pessoas."
+},
+{
+"c": "10",
+"n": 1,
+"a": 453.28,
+"b": 456.25,
+"x": "A sua casa fica do outro lado da rua."
+},
+{
+"c": "10",
+"n": 2,
+"a": 456.59,
+"b": 458.57,
+"x": "No meio, tem a cidade inteira."
+},
+{
+"c": "10",
+"n": 3,
+"a": 458.91,
+"b": 461.22,
+"x": "E ninguém quer que você vá embora."
+},
+{
+"c": "10",
+"n": 4,
+"a": 461.56,
+"b": 463.87,
+"x": "Você pega o saco, para se cobrir."
+},
+{
+"c": "10",
+"n": 5,
+"a": 464.21,
+"b": 467.84,
+"x": "O vento volta, e leva ele embora, por cima dos prédios."
+},
+{
+"c": "10",
+"n": 6,
+"a": 468.18,
+"b": 470.16,
+"x": "Todo mundo corre ao mesmo tempo."
+},
+{
+"c": "10",
+"n": 7,
+"a": 470.5,
+"b": 472.15,
+"x": "Cada janela grita um nome."
+},
+{
+"c": "10",
+"n": 8,
+"a": 472.49,
+"b": 472.91,
+"x": "«Vó!»"
+},
+{
+"c": "10",
+"n": 9,
+"a": 473.25,
+"b": 473.67,
+"x": "«Pai!»"
+},
+{
+"c": "10",
+"n": 10,
+"a": 474.01,
+"b": 474.43,
+"x": "«Rosinha!»"
+},
+{
+"c": "10",
+"n": 11,
+"a": 474.77,
+"b": 475.19,
+"x": "«Pipoca!»"
+},
+{
+"c": "10",
+"n": 12,
+"a": 475.53,
+"b": 476.85,
+"x": "Nenhum é o seu."
+},
+{
+"c": "10",
+"n": 13,
+"a": 477.19,
+"b": 481.81,
+"x": "Você corre por baixo da feira, por dentro da padaria, pelo meio dos varais."
+},
+{
+"c": "10",
+"n": 14,
+"a": 482.15,
+"b": 484.79,
+"x": "Atrás de um lençol, você é uma avó."
+},
+{
+"c": "10",
+"n": 15,
+"a": 485.13,
+"b": 487.44,
+"x": "Atrás do outro, você é um marido."
+},
+{
+"c": "10",
+"n": 16,
+"a": 487.78,
+"b": 490.09,
+"x": "Atrás do outro, você é um cachorro."
+},
+{
+"c": "10",
+"n": 17,
+"a": 490.43,
+"b": 495.05,
+"x": "E a fila vira onda, e dobra a esquina com a senha na mão."
+},
+{
+"c": "10",
+"n": 18,
+"a": 495.39,
+"b": 496.38,
+"x": "A rua acaba."
+},
+{
+"c": "10",
+"n": 19,
+"a": 496.72,
+"b": 501.34,
+"x": "No fim da praça, embaixo da roda-gigante, tem uma porta coberta com um pano."
+},
+{
+"c": "10",
+"n": 20,
+"a": 501.68,
+"b": 505.31,
+"x": "Nesta cidade, você sabe o que fica atrás de um pano."
+},
+{
+"c": "10",
+"n": 21,
+"a": 505.65,
+"b": 507.3,
+"x": "Mas é a única porta."
+},
+{
+"c": "10",
+"n": 22,
+"a": 507.64,
+"b": 508.3,
+"x": "Você entra."
+},
+{
+"c": "11",
+"n": 1,
+"a": 509.24,
+"b": 511.22,
+"x": "Lá dentro, não tem barulho nenhum."
+},
+{
+"c": "11",
+"n": 2,
+"a": 511.56,
+"b": 514.2,
+"x": "Você se enrola num pano, para se esconder."
+},
+{
+"c": "11",
+"n": 3,
+"a": 514.54,
+"b": 517.51,
+"x": "E esse pano puxa outro, e outro, e outro."
+},
+{
+"c": "11",
+"n": 4,
+"a": 517.85,
+"b": 518.84,
+"x": "São cem espelhos."
+},
+{
+"c": "11",
+"n": 5,
+"a": 519.18,
+"b": 522.15,
+"x": "Você fecha os olhos na hora, igual na colher."
+},
+{
+"c": "11",
+"n": 6,
+"a": 522.49,
+"b": 523.81,
+"x": "E se for feio?"
+},
+{
+"c": "11",
+"n": 7,
+"a": 524.15,
+"b": 525.8,
+"x": "E se não tiver ninguém?"
+},
+{
+"c": "11",
+"n": 8,
+"a": 526.14,
+"b": 527.46,
+"x": "Você abre um olho."
+},
+{
+"c": "11",
+"n": 9,
+"a": 527.8,
+"b": 530.11,
+"x": "Nos cem espelhos, não tem menino nenhum."
+},
+{
+"c": "11",
+"n": 10,
+"a": 530.45,
+"b": 533.42,
+"x": "Tem uma menina de oito anos, de maria-chiquinha torta."
+},
+{
+"c": "11",
+"n": 11,
+"a": 533.76,
+"b": 535.08,
+"x": "Você levanta a mão."
+},
+{
+"c": "11",
+"n": 12,
+"a": 535.42,
+"b": 537.07,
+"x": "Cem Lias levantam a mão."
+},
+{
+"c": "11",
+"n": 13,
+"a": 537.41,
+"b": 539.39,
+"x": "A regra também vale para você."
+},
+{
+"c": "11",
+"n": 14,
+"a": 539.73,
+"b": 542.37,
+"x": "A Lia mora na mesma casa que você."
+},
+{
+"c": "11",
+"n": 15,
+"a": 542.71,
+"b": 545.35,
+"x": "E é dela que você mais sente falta."
+},
+{
+"c": "12",
+"n": 1,
+"a": 546.29,
+"b": 547.28,
+"x": "A porta arrebenta."
+},
+{
+"c": "12",
+"n": 2,
+"a": 547.62,
+"b": 549.27,
+"x": "E a fila entra inteira."
+},
+{
+"c": "12",
+"n": 3,
+"a": 549.61,
+"b": 552.25,
+"x": "Agora, o seu rosto está em cem espelhos."
+},
+{
+"c": "12",
+"n": 4,
+"a": 552.59,
+"b": 555.89,
+"x": "E, em cada um, cada um vê a pessoa dele."
+},
+{
+"c": "12",
+"n": 5,
+"a": 556.23,
+"b": 559.53,
+"x": "A dona Nora vê cem Osvaldos, e corre para um."
+},
+{
+"c": "12",
+"n": 6,
+"a": 559.87,
+"b": 560.53,
+"x": "É vidro."
+},
+{
+"c": "12",
+"n": 7,
+"a": 560.87,
+"b": 563.51,
+"x": "O homem da senha catorze abraça um espelho."
+},
+{
+"c": "12",
+"n": 8,
+"a": 563.85,
+"b": 567.15,
+"x": "O irmão dele abraça o mesmo espelho, do outro lado."
+},
+{
+"c": "12",
+"n": 9,
+"a": 567.49,
+"b": 568.81,
+"x": "Ninguém acha a saída."
+},
+{
+"c": "12",
+"n": 10,
+"a": 569.15,
+"b": 570.14,
+"x": "Ninguém quer achar."
+},
+{
+"c": "12",
+"n": 11,
+"a": 570.48,
+"b": 574.44,
+"x": "E a casa, que é só madeira e prego, começa a balançar."
+},
+{
+"c": "12",
+"n": 12,
+"a": 574.78,
+"b": 575.77,
+"x": "Um espelho tomba."
+},
+{
+"c": "12",
+"n": 13,
+"a": 576.11,
+"b": 577.43,
+"x": "E, atrás dele, outro."
+},
+{
+"c": "12",
+"n": 14,
+"a": 577.77,
+"b": 578.76,
+"x": "«Lia!», você grita."
+},
+{
+"c": "12",
+"n": 15,
+"a": 579.1,
+"b": 581.08,
+"x": "Cem Lias gritam, sem som nenhum."
+},
+{
+"c": "13",
+"n": 1,
+"a": 582.02,
+"b": 583.34,
+"x": "E aí, você escuta."
+},
+{
+"c": "13",
+"n": 2,
+"a": 583.68,
+"b": 585.66,
+"x": "«Dois milhões, seiscentos mil e seis.»"
+},
+{
+"c": "13",
+"n": 3,
+"a": 586.0,
+"b": 589.63,
+"x": "Cem Lias olham para você, com a sua cara de medo."
+},
+{
+"c": "13",
+"n": 4,
+"a": 589.97,
+"b": 591.95,
+"x": "Só uma está de olho fechado."
+},
+{
+"c": "13",
+"n": 5,
+"a": 592.29,
+"b": 593.61,
+"x": "Essa não é espelho."
+},
+{
+"c": "13",
+"n": 6,
+"a": 593.95,
+"b": 597.25,
+"x": "Ela vem lá do fundo, com a mão na parede."
+},
+{
+"c": "13",
+"n": 7,
+"a": 597.59,
+"b": 600.89,
+"x": "A Duda trouxe a Lia pela mão, até a porta."
+},
+{
+"c": "13",
+"n": 8,
+"a": 601.23,
+"b": 602.88,
+"x": "O resto, ela faz sozinha."
+},
+{
+"c": "13",
+"n": 9,
+"a": 603.22,
+"b": 603.88,
+"x": "«E sete.»"
+},
+{
+"c": "13",
+"n": 10,
+"a": 604.22,
+"b": 607.52,
+"x": "Ela passa por uma Lia, por outra Lia, por outra."
+},
+{
+"c": "13",
+"n": 11,
+"a": 607.86,
+"b": 611.16,
+"x": "Um espelho cai do lado dela, e ela nem repara."
+},
+{
+"c": "13",
+"n": 12,
+"a": 611.5,
+"b": 612.16,
+"x": "«E oito.»"
+},
+{
+"c": "13",
+"n": 13,
+"a": 612.5,
+"b": 613.82,
+"x": "Ela esbarra em você."
+},
+{
+"c": "13",
+"n": 14,
+"a": 614.16,
+"b": 618.12,
+"x": "E bate na sua testa, duas vezes, como quem bate na porta."
+},
+{
+"c": "13",
+"n": 15,
+"a": 618.46,
+"b": 619.45,
+"x": "«Tem alguém aí?»"
+},
+{
+"c": "13",
+"n": 16,
+"a": 619.79,
+"b": 624.08,
+"x": "Faz um mês que você é o Osvaldo, a Rosinha e o Pipoca."
+},
+{
+"c": "13",
+"n": 17,
+"a": 624.42,
+"b": 625.74,
+"x": "Você demora para responder."
+},
+{
+"c": "13",
+"n": 18,
+"a": 626.08,
+"b": 626.5,
+"x": "«Tem.»"
+},
+{
+"c": "14",
+"n": 1,
+"a": 627.44,
+"b": 630.08,
+"x": "«Você não voltou», ela diz. «Aí, eu vim.»"
+},
+{
+"c": "14",
+"n": 2,
+"a": 630.42,
+"b": 631.41,
+"x": "«Desculpa», você diz."
+},
+{
+"c": "14",
+"n": 3,
+"a": 631.75,
+"b": 633.4,
+"x": "«Depois. Primeiro, a gente sai.»"
+},
+{
+"c": "14",
+"n": 4,
+"a": 633.74,
+"b": 635.06,
+"x": "«Você sabe sair daqui?»"
+},
+{
+"c": "14",
+"n": 5,
+"a": 635.4,
+"b": 637.05,
+"x": "«Sei. É só não olhar.»"
+},
+{
+"c": "14",
+"n": 6,
+"a": 637.39,
+"b": 641.02,
+"x": "Os espelhos caem um atrás do outro, cada vez mais perto."
+},
+{
+"c": "14",
+"n": 7,
+"a": 641.36,
+"b": 645.98,
+"x": "E atrás de você tem oito mil pessoas, que só sabem fazer uma coisa."
+},
+{
+"c": "14",
+"n": 8,
+"a": 646.32,
+"b": 646.74,
+"x": "Fila."
+},
+{
+"c": "14",
+"n": 9,
+"a": 647.08,
+"b": 651.7,
+"x": "«Fecha os olhos, e dá a mão para quem está do lado!», você grita."
+},
+{
+"c": "14",
+"n": 10,
+"a": 652.04,
+"b": 655.34,
+"x": "A dona Nora olha para o Osvaldo, mais um pouquinho."
+},
+{
+"c": "14",
+"n": 11,
+"a": 655.68,
+"b": 656.34,
+"x": "E fecha."
+},
+{
+"c": "14",
+"n": 12,
+"a": 656.68,
+"b": 659.98,
+"x": "E, um por um, a cidade inteira fecha os olhos."
+},
+{
+"c": "14",
+"n": 13,
+"a": 660.32,
+"b": 665.6,
+"x": "A fila mais comprida do mundo anda no escuro, atrás de uma menina de oito anos."
+},
+{
+"c": "14",
+"n": 14,
+"a": 665.94,
+"b": 666.36,
+"x": "Direita."
+},
+{
+"c": "14",
+"n": 15,
+"a": 666.7,
+"b": 667.69,
+"x": "Direita de novo."
+},
+{
+"c": "14",
+"n": 16,
+"a": 668.03,
+"b": 668.45,
+"x": "Abaixa."
+},
+{
+"c": "14",
+"n": 17,
+"a": 668.79,
+"b": 671.43,
+"x": "Atrás deles, vai caindo tudo, e ninguém vê."
+},
+{
+"c": "14",
+"n": 18,
+"a": 671.77,
+"b": 672.76,
+"x": "Sai o último."
+},
+{
+"c": "14",
+"n": 19,
+"a": 673.1,
+"b": 676.73,
+"x": "E a casa inteira desaba, com um barulho de mil copos."
+},
+{
+"c": "15",
+"n": 1,
+"a": 677.67,
+"b": 681.3,
+"x": "Quando a poeira baixa, está amanhecendo, e ninguém tem um arranhão."
+},
+{
+"c": "15",
+"n": 2,
+"a": 681.64,
+"b": 682.96,
+"x": "«Pode abrir», você diz."
+},
+{
+"c": "15",
+"n": 3,
+"a": 683.3,
+"b": 688.25,
+"x": "O homem da senha catorze abre os olhos, para ver de quem é aquela mão."
+},
+{
+"c": "15",
+"n": 4,
+"a": 688.59,
+"b": 689.91,
+"x": "É a do irmão."
+},
+{
+"c": "15",
+"n": 5,
+"a": 690.25,
+"b": 691.57,
+"x": "Os dois bigodes tremem."
+},
+{
+"c": "15",
+"n": 6,
+"a": 691.91,
+"b": 694.22,
+"x": "«Eu trouxe a escada», um deles diz."
+},
+{
+"c": "15",
+"n": 7,
+"a": 694.56,
+"b": 700.17,
+"x": "A senhora abre os olhos, e o marido está com a bolsa na cabeça, para se proteger."
+},
+{
+"c": "15",
+"n": 8,
+"a": 700.51,
+"b": 702.49,
+"x": "Ela ri tanto que precisa sentar."
+},
+{
+"c": "15",
+"n": 9,
+"a": 702.83,
+"b": 705.14,
+"x": "A dona Nora nem procura o Osvaldo."
+},
+{
+"c": "15",
+"n": 10,
+"a": 705.48,
+"b": 710.1,
+"x": "Ela está de mão dada com o professor Gil, e nenhum dos dois solta."
+},
+{
+"c": "15",
+"n": 11,
+"a": 710.44,
+"b": 713.08,
+"x": "Só uma pessoa ainda está de olho fechado."
+},
+{
+"c": "16",
+"n": 1,
+"a": 714.02,
+"b": 715.67,
+"x": "«Posso abrir?», a Lia pergunta."
+},
+{
+"c": "16",
+"n": 2,
+"a": 716.01,
+"b": 719.31,
+"x": "Você está sem o saco, na frente da cidade inteira."
+},
+{
+"c": "16",
+"n": 3,
+"a": 719.65,
+"b": 723.61,
+"x": "Se ela abrir os olhos, vai ver outra pessoa, como todo mundo."
+},
+{
+"c": "16",
+"n": 4,
+"a": 725.15,
+"b": 725.57,
+"x": "«Pode.»"
+},
+{
+"c": "16",
+"n": 5,
+"a": 725.91,
+"b": 728.22,
+"x": "Ela abre um olho, depois o outro."
+},
+{
+"c": "16",
+"n": 6,
+"a": 728.56,
+"b": 730.87,
+"x": "E olha para você, sem pressa nenhuma."
+},
+{
+"c": "16",
+"n": 7,
+"a": 731.21,
+"b": 734.51,
+"x": "«Quem é, Lia?», o Teo pergunta. «Quem você está vendo?»"
+},
+{
+"c": "16",
+"n": 8,
+"a": 734.85,
+"b": 735.51,
+"x": "«Um menino.»"
+},
+{
+"c": "16",
+"n": 9,
+"a": 735.85,
+"b": 736.51,
+"x": "«Que menino?»"
+},
+{
+"c": "16",
+"n": 10,
+"a": 736.85,
+"b": 737.51,
+"x": "Ela pensa."
+},
+{
+"c": "16",
+"n": 11,
+"a": 737.85,
+"b": 739.83,
+"x": "«Não sei. Nunca vi esse menino.»"
+},
+{
+"c": "16",
+"n": 12,
+"a": 740.17,
+"b": 741.82,
+"x": "Você olha para o chão."
+},
+{
+"c": "16",
+"n": 13,
+"a": 742.16,
+"b": 744.14,
+"x": "Mais um que não é você."
+},
+{
+"c": "16",
+"n": 14,
+"a": 744.48,
+"b": 746.79,
+"x": "E, bem devagar, você levanta a cabeça."
+},
+{
+"c": "16",
+"n": 15,
+"a": 747.13,
+"b": 750.43,
+"x": "Porque só existe um menino que a Lia nunca viu."
+},
+{
+"c": "16",
+"n": 16,
+"a": 750.77,
+"b": 753.74,
+"x": "Ele mora com ela, e está sempre de saco."
+},
+{
+"c": "16",
+"n": 17,
+"a": 754.08,
+"b": 756.39,
+"x": "É de você que ela sente falta."
+},
+{
+"c": "16",
+"n": 18,
+"a": 756.73,
+"b": 757.72,
+"x": "«Lia. Sou eu.»"
+},
+{
+"c": "16",
+"n": 19,
+"a": 758.06,
+"b": 759.38,
+"x": "Ela chega mais perto."
+},
+{
+"c": "16",
+"n": 20,
+"a": 759.72,
+"b": 760.71,
+"x": "«Você é assim?»"
+},
+{
+"c": "16",
+"n": 21,
+"a": 761.05,
+"b": 763.69,
+"x": "«Eu não sei», você diz. «Como eu sou?»"
+},
+{
+"c": "16",
+"n": 22,
+"a": 764.03,
+"b": 765.68,
+"x": "Ela olha mais um pouco."
+},
+{
+"c": "16",
+"n": 23,
+"a": 766.02,
+"b": 768.33,
+"x": "«Eu achei que você era mais feio.»"
+},
+{
+"c": "16",
+"n": 24,
+"a": 768.67,
+"b": 769.66,
+"x": "E te abraça."
+},
+{
+"c": "16",
+"n": 25,
+"a": 770.0,
+"b": 771.32,
+"x": "Esse abraço é seu."
+},
+{
+"c": "17",
+"n": 1,
+"a": 772.26,
+"b": 773.91,
+"x": "Sobrou um espelho em pé."
+},
+{
+"c": "17",
+"n": 2,
+"a": 774.25,
+"b": 777.22,
+"x": "Você vai até ele, de mão dada com ela."
+},
+{
+"c": "17",
+"n": 3,
+"a": 777.56,
+"b": 780.2,
+"x": "E, dessa vez, você não fecha os olhos."
+},
+{
+"c": "17",
+"n": 4,
+"a": 780.54,
+"b": 782.52,
+"x": "Tem uma menina, de maria-chiquinha torta."
+},
+{
+"c": "17",
+"n": 5,
+"a": 782.86,
+"b": 785.17,
+"x": "E, do lado dela, tem um menino."
+},
+{
+"c": "17",
+"n": 6,
+"a": 785.51,
+"b": 785.93,
+"x": "Topete."
+},
+{
+"c": "17",
+"n": 7,
+"a": 786.27,
+"b": 786.69,
+"x": "Curativo."
+},
+{
+"c": "17",
+"n": 8,
+"a": 787.03,
+"b": 790.66,
+"x": "Farelo de bolacha no canto da boca, sabe-se lá desde quando."
+},
+{
+"c": "17",
+"n": 9,
+"a": 791.0,
+"b": 792.32,
+"x": "Agora, não falta ninguém."
+},
+{
+"c": "17",
+"n": 10,
+"a": 792.66,
+"b": 793.65,
+"x": "«Oi», você diz."
+},
+{
+"c": "17",
+"n": 11,
+"a": 793.99,
+"b": 796.3,
+"x": "E ele diz oi ao mesmo tempo."
+},
+{
+"c": "17",
+"n": 12,
+"a": 796.64,
+"b": 799.61,
+"x": "Atrás de vocês dois, no espelho, aparece mais alguém."
+},
+{
+"c": "17",
+"n": 13,
+"a": 799.95,
+"b": 801.93,
+"x": "«Eu falei que você era lindo.»"
+},
+{
+"c": "17",
+"n": 14,
+"a": 802.27,
+"b": 804.58,
+"x": "É a sua mãe, voltando do trabalho."
+},
+{
+"c": "17",
+"n": 15,
+"a": 804.92,
+"b": 806.24,
+"x": "«Você já tinha visto?»"
+},
+{
+"c": "17",
+"n": 16,
+"a": 806.58,
+"b": 808.56,
+"x": "«No dia em que você nasceu.»"
+},
+{
+"c": "17",
+"n": 17,
+"a": 808.9,
+"b": 812.86,
+"x": "Naquele dia, o médico olhou para você, e viu o pai dele."
+},
+{
+"c": "17",
+"n": 18,
+"a": 813.2,
+"b": 814.85,
+"x": "A enfermeira viu a irmã."
+},
+{
+"c": "17",
+"n": 19,
+"a": 815.19,
+"b": 817.17,
+"x": "A sala inteira chorou, de saudade."
+},
+{
+"c": "17",
+"n": 20,
+"a": 817.51,
+"b": 819.16,
+"x": "E ninguém queria te devolver."
+},
+{
+"c": "17",
+"n": 21,
+"a": 819.5,
+"b": 822.47,
+"x": "O saco era para os outros não te confundirem."
+},
+{
+"c": "17",
+"n": 22,
+"a": 822.81,
+"b": 825.78,
+"x": "E os panos eram para você não se confundir."
+},
+{
+"c": "17",
+"n": 23,
+"a": 826.12,
+"b": 827.77,
+"x": "Ela ia te contar amanhã."
+},
+{
+"c": "17",
+"n": 24,
+"a": 828.11,
+"b": 830.09,
+"x": "Fazia onze anos que era amanhã."
+},
+{
+"c": "17",
+"n": 25,
+"a": 830.43,
+"b": 832.08,
+"x": "«E você, mãe? Viu quem?»"
+},
+{
+"c": "17",
+"n": 26,
+"a": 832.42,
+"b": 832.84,
+"x": "«Você.»"
+},
+{
+"c": "17",
+"n": 27,
+"a": 833.18,
+"b": 835.49,
+"x": "Fazia nove meses que ela te esperava."
+},
+{
+"c": "18",
+"n": 1,
+"a": 836.43,
+"b": 839.07,
+"x": "No dia seguinte, a cidade tira os panos."
+},
+{
+"c": "18",
+"n": 2,
+"a": 839.41,
+"b": 844.03,
+"x": "E oito mil pessoas veem a pasta de dente no queixo, ao mesmo tempo."
+},
+{
+"c": "18",
+"n": 3,
+"a": 844.37,
+"b": 845.36,
+"x": "Ninguém faz fila."
+},
+{
+"c": "18",
+"n": 4,
+"a": 845.7,
+"b": 849.0,
+"x": "Cada um foi bater na porta de quem estava faltando."
+},
+{
+"c": "18",
+"n": 5,
+"a": 849.34,
+"b": 851.98,
+"x": "Na cantina, a dona Nora voltou a cantar."
+},
+{
+"c": "18",
+"n": 6,
+"a": 852.32,
+"b": 854.3,
+"x": "O Teo resolve olhar para você."
+},
+{
+"c": "18",
+"n": 7,
+"a": 854.64,
+"b": 855.96,
+"x": "«Ah. É só você.»"
+},
+{
+"c": "18",
+"n": 8,
+"a": 856.3,
+"b": 858.28,
+"x": "A Duda desdobra o papel dela."
+},
+{
+"c": "18",
+"n": 9,
+"a": 858.62,
+"b": 860.6,
+"x": "Um topete, e um sorriso torto."
+},
+{
+"c": "18",
+"n": 10,
+"a": 860.94,
+"b": 862.26,
+"x": "Ela ganhou a caixa."
+},
+{
+"c": "18",
+"n": 11,
+"a": 862.6,
+"b": 865.57,
+"x": "E olha para a sua cara, a de verdade."
+},
+{
+"c": "18",
+"n": 12,
+"a": 865.91,
+"b": 867.23,
+"x": "«Hoje é de fome.»"
+},
+{
+"c": "18",
+"n": 13,
+"a": 867.57,
+"b": 868.23,
+"x": "Vocês dividem."
+},
+{
+"c": "18",
+"n": 14,
+"a": 868.57,
+"b": 872.86,
+"x": "O vento passa, e leva um saco de papel por cima da avenida."
+},
+{
+"c": "18",
+"n": 15,
+"a": 873.2,
+"b": 874.85,
+"x": "Dessa vez, você não corre."
+},
+{
+"c": "18",
+"n": 16,
+"a": 875.19,
+"b": 878.49,
+"x": "E, de noite, depois da janta, é a sua vez."
+},
+{
+"c": "18",
+"n": 17,
+"a": 878.83,
+"b": 882.79,
+"x": "Você vira para a parede, fecha os olhos, e conta até vinte."
+},
+{
+"c": "18",
+"n": 18,
+"a": 883.13,
+"b": 883.79,
+"x": "Sem espiar."
+},
+{
+"c": "18",
+"n": 19,
+"a": 884.13,
+"b": 887.1,
+"x": "Atrás da cortina, tem uma maria-chiquinha torta, para fora."
+},
+{
+"c": "18",
+"n": 20,
+"a": 887.44,
+"b": 889.75,
+"x": "E você demora, de propósito, para achar."
+}
+]
+}
