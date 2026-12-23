@@ -87,13 +87,13 @@ const p11k = (c: Ctx): Saida => { const { tt } = c, u = cl(tt / c.d), a = mix(-0
 // 11l · «A regra também vale para você.» · de cima, girando devagar: ele abaixa a mão, e as cem abaixam.
 const p11l = (c: Ctx): Saida => { const { tt } = c, a = 0.5 + 0.09 * tt, cam: Cam = { p: [Math.sin(a) * 3.2, 4.6 - 0.12 * tt, Math.cos(a) * 3.2], l: [0, 0.55, -0.5], fov: 60 }; return sala(c, cam, { img: lias(c.t), v: vL, pano: chao, menos: (p) => (p.inc > 0 && Math.cos(p.a + a) < 0.3) || livre(cam, 1.4, 0.4)(p), r: 7, nos: <Ele c={c} cam={cam} /> }, { faixa: 12 }); };
 // 11m · «A Lia mora na mesma casa que você.» · de lado, no nível do chão dele: ele anda até o vidro e encosta a mão.
-const VZ = VID + 0.03, TOCA: V3 = [0.12, 0.86, VZ + 0.09];
+const VZ = VID + 0.03, TOCA: V3 = [0.27, 0.7, VZ + 0.09];
 /** a mesma mão, vista de dentro do vidro */
 const liasToca = (t: number) => imagens("l", LIA, gesto, t, { w: (u) => ({ w1: [[-TOCA[0], TOCA[1], 0.42], sm(0.35, 1, cl((u - T(14)) / 1.7))] as [V3, number] }) });
 const eleToca = (t: number) => { const s = ele(t), k = sm(0.35, 1, cl((t - T(14)) / 1.7)); return { p: s.p, w: { ...s.w, w1: [TOCA, k] as [V3, number] } }; };
 const p11m = (c: Ctx): Saida => { const { tt } = c, z = zDele(c.t), cam: Cam = { p: [1.3 - 0.05 * tt, 1.12, mix(0.9, -0.72, ease("io", cl(tt / 1.8)))], l: [-0.02, 0.88, mix(-1.6, -2.7, ease("io", cl(tt / 1.8)))], fov: 42 }; void z; return sala(c, cam, { img: liasToca(c.t), pano: chao, v: (p, i) => vidro("l", p, i, i === 0 ? { d0: Math.max(0.08, -VID + zDele(c.t) - 0.3), n: 5 } : {}), menos: (p, i) => i !== 0 && livre(cam, 0.9)(p), nos: <Ele c={c} cam={cam} at={eleToca} /> }, { foco: [0, 0.9, VID], faixa: 2.2, boke: 1.5 }); };
 // 11n · «E é dela que você mais sente falta.» · em cheio, a mão dele e a dela, palma com palma, com o vidro no meio; atrás da mão, o rosto dela com a cara dele, cheio de água.
-const p11n = (c: Ctx): Saida => { const { tt } = c, cam: Cam = { p: [0.66 - 0.03 * tt, 1.0, VID + 0.82 - 0.03 * tt], l: [0.2, 0.9, VID - 0.1], fov: 34 }; return sala(c, cam, { img: liasToca(c.t), pano: chao, v: (p, i) => vidro("l", p, i, i === 0 ? { d0: 0.09, n: 5, em: [-0.02, 0.02] } : {}), menos: (p, i) => i !== 0 && livre(cam, 0.7)(p), nos: <Ele c={c} cam={cam} at={eleToca} /> }, { foco: [0, 0.92, VID], faixa: 1.0, boke: 2 }); };
+const p11n = (c: Ctx): Saida => { const { tt } = c, cam: Cam = { p: [0.66 - 0.03 * tt, 1.0, VID + 0.82 - 0.03 * tt], l: [0.25, 0.84, VID - 0.1], fov: 33 }; return sala(c, cam, { img: liasToca(c.t), pano: chao, v: (p, i) => vidro("l", p, i, i === 0 ? { d0: 0.09, n: 5, em: [-0.02, 0.02] } : {}), menos: (p, i) => i !== 0 && livre(cam, 0.7)(p), nos: <Ele c={c} cam={cam} at={eleToca} /> }, { foco: [0, 0.92, VID], faixa: 1.0, boke: 2 }); };
 void Ciscos; void kf; void ln;
 
 export const C11: Plano5[] = [
