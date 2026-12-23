@@ -10,7 +10,7 @@ import { quemCom } from "../lugares/indice";
 import { alto } from "../terreno";
 import { VOO1 } from "./voo1";
 import { VOO2, VOO3 } from "./voo2";
-import { BASE, Ele } from "./corrida";
+import { Ele } from "./corrida"; import { BASE } from "./passeio";
 const FOLHAS: Record<string, Folha> = { VOO1, VOO2, VOO3 };
 /** quem não mora num lugar e só existe naquele voo (`T` = segundo do mundo) */
 const SO: Record<string, React.FC<{ T: number; cam: V3 }>> = { VOO2: ({ T, cam }) => <Ele t={T - BASE} cam={cam} />, VOO3: ({ T, cam }) => <Ele t={T - BASE} cam={cam} /> };

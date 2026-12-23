@@ -1,4 +1,5 @@
 // A CORRIDA PELOS TELHADOS (cena 9 do episódio 2): do muro à ponte, com a câmera de luta. Rascunho: a folha é a lista de apoios, as tomadas e o tempo que quase para.
+import { BASE } from "./passeio";
 import React from "react";
 import * as THREE from "three";
 import { useCurrentFrame, useVideoConfig } from "remotion";
@@ -20,7 +21,7 @@ export const C = percurso([
 /** segundos do FILME */
 export const RELOGIO = relogio([[4.78, 5.34, 0.2], [8.2, 8.62, 0.12]]), DUR = 9.4;
 /** segundo do MUNDO em que a corrida começa: logo depois do voo 2 (`voo2.ts`); o voo 3 começa onde ela para */
-export const BASE = 94.6, BASE3 = BASE + RELOGIO(DUR);
+export const BASE3 = BASE + RELOGIO(DUR);
 export const olho = camera(C, [
   { t: 0, az: PI * 0.94, el: 0.04, d: 3.2, fov: 46, mira: 0.95, folga: 0.1 }, { t: 0.66, az: PI * 0.6, el: -0.1, d: 4.2, fov: 56, chicote: 0.16, roll: 0.06 }, { t: 1.2, az: -PI * 0.16, el: 0.5, d: 6.4, fov: 60, chicote: 0.24, roll: -0.05, folga: 0.6 }, { t: 2.0, az: PI * 0.86, el: 0.1, d: 4.4, fov: 54, chicote: 0.26, roll: 0.05, folga: 0.2 }, { t: 2.86, az: PI * 0.1, el: 0.2, d: 3.4, fov: 66, mira: 0.9, chicote: 0.24, folga: 0.2 },
   { t: 3.5, az: PI * 0.42, el: 0.16, d: 4.4, fov: 60, chicote: 0.22, roll: 0.1 }, { t: 4.0, az: -PI * 0.28, el: 0.36, d: 4.4, fov: 66, chicote: 0.36, roll: -0.1, folga: 0.4 }, { t: 5.34, az: -PI * 0.12, el: 0.32, d: 4.6, fov: 62, chicote: 0.4 }, { t: 6.12, az: 0.03, el: 0.2, d: 2.7, fov: 76, chicote: 0.18, mira: 0.7, folga: 0.1 }, { t: 7.16, az: -PI * 0.42, el: -0.02, d: 7.4, fov: 52, chicote: 0.2, mira: 0.5, folga: 0.5 }, { t: 8.02, az: -PI * 0.62, el: 0.12, d: 2.5, fov: 50, chicote: 0.12, mira: 0.5, folga: 0.05 }]);
