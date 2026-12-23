@@ -28,6 +28,7 @@ export const ROTA: Parada[] = [
 ];
 /** quem age e quando. `dist` = a câmera chegou a tantos metros */
 export const DEIXAS: Deixa[] = [
+  { quem: "boleira", faz: "salva", quando: { dist: 17, de: 15.8 }, dura: 0.6 },
   { quem: "guincheiro", faz: "acena", quando: { dist: 11, de: 16.4 }, dura: 0.9 },
   { quem: "ciclista", faz: "solta", quando: { dist: 8.5, de: 16.4 }, dura: 1.1 },
   { quem: "pombos", faz: "voam", quando: { dist: 11, de: 16.4 }, atraso: 0.05, dura: 0.6 },
@@ -41,7 +42,7 @@ export const DEIXAS: Deixa[] = [
   { quem: "mae", faz: "olha", quando: { dist: 7.6, de: 18.2 }, atraso: 0.14, dura: 0.7 },
   { quem: "mae", faz: "aperta", quando: { dist: 7.6, de: 18.2 }, atraso: 0.62, dura: 0.6 },
   { quem: "barqueiro", faz: "agarra", quando: { dist: 21, de: 19.4 }, dura: 0.7 },
-  { quem: "peixes", faz: "saltam", quando: { dist: 22, de: 19.4 }, dura: 0.6 },
+  { quem: "peixes", faz: "saltam", quando: { dist: 36.4, de: 19.4 }, dura: 0.95 },
   { quem: "corredora", faz: "passa", quando: { dist: 24, de: 19.4 }, atraso: 0.05, dura: 0.8 },
   { quem: "velhinho", faz: "passa", quando: { dist: 24, de: 19.4 }, atraso: 0.1, dura: 0.8 },
   { quem: "coro", faz: "canta", quando: { dist: 36, de: 19.4 }, dura: 1.6 },
