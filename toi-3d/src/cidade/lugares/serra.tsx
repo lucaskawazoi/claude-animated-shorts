@@ -5,7 +5,7 @@ import * as THREE from "three";
 import type { G } from "../../paint";
 import { Def, F, M as MAO, World, seq } from "../../v4/atuar";
 import { BEBE } from "../../tp2/gente";
-import { TURMA } from "../../v4/elenco";
+import { TURMA } from "../../elenco/gente";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "../../v4/malha";
 import { PI, V3, add3, cl, ease, kick, mix, mix3, sm } from "../../v4/num";
 import { Alguem, At } from "../gente";
