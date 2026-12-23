@@ -93,7 +93,7 @@ const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: b
   switch (d.hair) {
     case "raio": return (<><TM geo={domo(1.16)} c={c} mat={fioM(c, d.hairD)} r={[-0.2, 0, 0]} /><Nuca c={c} sx={sx} sz={sz} lod={lod} />
       {[-0.25, -0.085, 0.085, 0.25].map((x, i) => <Bola key={i} c={c} p={[x, 0.275 - Math.abs(x) * 0.13, Math.sqrt(0.2 - x * x) + 0.012]} r={[-0.5, x * 1.2, (i % 2 ? -1 : 1) * 0.3]} s={[0.215, 0.165, 0.115]} />)}
-      <group rotation={[0, gira, 0]}><Raio p={[0.02, 0.485, -0.01]} r={[sz * 0.6, 0, -0.14 - sx * 0.7]} c={c} b={0.25 + sx * 1.5 + tu} /></group></>);
+      <group rotation={[0, gira, 0]} visible={!d.semRaio}><Raio p={[0.02, 0.485, -0.01]} r={[sz * 0.6, 0, -0.14 - sx * 0.7]} c={c} b={0.25 + sx * 1.5 + tu} /></group></>);
     case "bone": return (<>
       {!semBone ? <Bone d={d} inc={inc} rx={rx} /> : <><TM geo={domo(1.3, 0.528)} c={c} r={[-0.25, 0, 0]} />{N(13, (i) => { const a = i * 2.4, r = 0.2 + 0.3 * rnd(i + 3), y = Math.sqrt(Math.max(0, 0.29 - r * r)); return <Bola key={i} c={c} p={[Math.cos(a) * r + sx * 0.05, y + 0.03, Math.sin(a) * r - 0.05]} r={[sz * 0.5 + 0.5 * (rnd(i) - 0.5), a, 0.4 - sx]} s={[0.15, 0.28, 0.13]} />; })}
         {[-0.24, -0.08, 0.1, 0.26].map((x, i) => <Bola key={`f${i}`} c={c} p={[x, 0.27, Math.sqrt(0.22 - x * x)]} r={[-0.6, 0, (i % 2 ? -0.5 : 0.4) - sx]} s={[0.17, 0.2, 0.1]} />)}<Bola c={c} p={[0.012, 0.335, 0.44]} r={[-0.75, 0, -sx]} s={[0.17, 0.2, 0.11]} /></>}

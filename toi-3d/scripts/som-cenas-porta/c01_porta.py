@@ -40,10 +40,14 @@ for k in range(9): X = I["v4"] + 0.32 + 0.1 * k; poe(X, xilo(NOTA(k), 0.2), -14,
 B(I["d3"] + 0.3, "db20536cae", -1, pico_em=0.4, heroi=True); poe(I["d3"] + 0.3, tum(110, 0.25, 0.06), -6, nome="a mão segura"); B(I["d3"] + 0.92, "95ef254644", -12, corta=0.6)
 poe(I["v5"] + 0.24, apito(420, 1050, 0.2), -14, nome="o topete sobe"); poe(I["v5"] + 0.85, acorde([(0, NOTA(12)), (0.12, NOTA(16)), (0.24, NOTA(19))], 1.0), -17, nome="ele entendeu")
 anda(I["v6"] + 0.1, I["v6"] + 0.72, 5, -14, 1.2); range_(I["v6"] + 0.78, 0.4, -15, tom=1.2); B(I["v6"] + 1.22, "37738498f2", -4, pico_em=0.22, heroi=True); poe(I["v6"] + 1.24, mola(520, 0.35), -14, pan=0.3, nome="ficou preso")
-for k in range(3): poe(I["v7"] + 0.28 + 0.16 * k, borracha(500 + 60 * k, 760 + 60 * k, 0.12), -14, pan=0.2, nome="puxa")
-poe(I["v7"] + 0.95, borracha(420, 1300, 0.25), -13, pan=0.2, nome="puxa forte"); B(I["v7"] + 1.21, "f8901a1690", -4, heroi=True); poe(I["v7"] + 1.72, estalo(0.05, 1500, 6000), -11, nome="solta de novo")
+for k in range(3): poe(I["v7"] + 0.06 + 0.14 * k, borracha(500 + 60 * k, 760 + 60 * k, 0.11), -14, pan=0.2, nome="mexe")
+poe(I["v7"] + 0.5, borracha(420, 700, 0.2), -13, pan=0.2, nome="estica")
+V8 = I["v7"] + 0.75  # do lado de dentro
+anda(V8 + 0.03, V8 + 0.4, 4, -13, 1.2, (0.4, 0.2)); poe(V8 + 0.1, borracha(300, 620, 0.34), -16, pan=0.2, nome="o topete fica"); poe(V8 + 0.42, mola(260, 0.35), -10, pan=0.2, nome="tranco")
+poe(V8 + 0.6, borracha(420, 1500, 0.48), -8, pan=0.2, nome="puxa"); poe(V8 + 0.6, esfrega(0.46, 9, (900, 5200)), -13, nome="tênis no chão")
+B(V8 + 1.08, "f8901a1690", 0, heroi=True); poe(V8 + 1.09, estalo(0.06, 900, 7000), -4, heroi=True, nome="POC"); poe(V8 + 1.12, mola(620, 0.5), -9, nome="o topete volta"); poe(V8 + 1.4, clique(), -10, pan=0.3, nome="a maçaneta cedeu")
 # OS QUATRO
-X = I["f1"] + 0.3; B(X, "c3fd89bfe5", 3, pico_em=0.25, corta=0.9, heroi=True); poe(X + 0.26, sininho(2300, 0.3), -15, nome="quica"); poe(X + 0.42, sininho(2100, 0.2), -19, nome="quica"); poe(I["f1"] + 0.44, mola(330, 0.3), -12, nome="pulam")
+X = I["f1"] + 0.42; B(X, "c3fd89bfe5", 3, pico_em=0.25, corta=0.9, heroi=True); poe(X + 0.26, sininho(2300, 0.3), -15, nome="quica"); poe(X + 0.42, sininho(2100, 0.2), -19, nome="quica"); poe(X + 0.5, rola(0.45)[::-1], -14, nome="rola até eles"); poe(I["f1"] + 0.44, mola(330, 0.3), -12, nome="pulam")
 for k, a in enumerate((0.42, 0.66, 0.88)): poe(I["f1"] + 1.55 + a - 0.05, faixa(ruido(0.13), 900, 5200) * np.hanning(int(0.13 * SR)), -11 + 2 * k, pan=0.5, nome="pelo nariz")
 B(I["f1"] + 2.42, "059b758c69", -6, corta=1.6, some=0.25, pan=-0.5, tom=0.94); B(I["f1"] + 2.6, "eface3c1db", -11, de=0.75, corta=1.2, some=0.2, pan=0.4)
 poe(I["f1"] + 3.1, toc(480, 0.12), -13, nome="fui eu que consertei")
