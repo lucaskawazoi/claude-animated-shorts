@@ -70,7 +70,7 @@ const doChao = (o: { px: number; pz: number; py: number; hx: number; lado: numbe
 // 4 · de lado (pedido da Central): o dedão a um palmo da grama com as coisas perdidas; em cima, a cidade pendurada nos cabos, gritando de rosto à mostra
 const Caido: React.FC<{ p: V3; r?: V3; s?: number; children: React.ReactNode }> = ({ p, r = [0, 0, 0], s = 1, children }) => <group position={p} rotation={r} scale={s}>{children}</group>;
 const deLado = (o: { fx: number; fy: number; fz: number; fk: number; hx: number }) => (c: Ctx): Saida => {
-  const cam: Cam = { p: [0.1, 0.42, 3.25], l: [0.1, 1.04, 0], fov: 47 }, K = 0.96, HY = 0.4;
+  const cam: Cam = { p: [0.1, 0.5, 3.4], l: [0.1, 1.26, 0], fov: 49 }, K = 0.96, HY = 0.4;
   const g = { p: P0(F.panico, { m0: [0.1, 0.98, 0.1], m1: [0.05, 0.98, 0.1], h0: "punho", h1: "punho", f0: [0.0, 0.5, 0.35], p0: 0.6, p1: 0.45, ny: 0.32, nr: 0.06, np: 0.24, gx: 0.6, gy: -0.9, sh: 0.7, cp: -0.05, cr: -0.14, tu: -0.4, sweat: 0 }), w: { pos: [o.hx, HY, 0] as V3, ry: 0.3, k: K, wf1: [[o.fx, o.fy, o.fz], 1] as [V3, number] } };
   const Zc = -1.0, YC = (x: number) => 2.5 + 0.03 * (x - 0.4) ** 2;
   const G: [React.FC<any> | Def, number, number, any, number][] = [[AvoE, 0.1, 0.05, F.grito, 0.1], [TEO, 0.74, -0.1, F.grito, -0.15], [GilE, 1.36, -0.15, F.grito, 0.12], [DUDA, 1.95, -0.25, F.grito, -0.12], [NoraE, -2.12, 0.4, F.grito, 0.15]];
