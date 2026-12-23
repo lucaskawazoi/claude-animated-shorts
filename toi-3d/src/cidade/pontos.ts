@@ -10,8 +10,8 @@ export const PONTOS = {
   casa: { aberta: c([-162.4, 3.4, -51.6], [-171, 2.6, -68]), media: c([-166.8, 1.7, -58.6], [-171.5, 1.7, -66]), marcas: [m(-170, -62.4), m(-166, -61, -0.5)], horas: "7, 17" },
   rua: { aberta: c([-187, 3.4, -55.6], [-150, 1.4, -58.4]), media: c([-152.5, 1.6, -53.2], [-146, 1.2, -58]), marcas: [m(-148, -57.4, -0.6), m(-145, -58.6, -0.6)], horas: "7, 18", nota: "a rua de casa, com o cachorro do Hajrudin e a casa do Teo" },
   esquina: { aberta: c([-113.4, 4.6, -44.6], [-119.4, 0.6, -58]), media: c([-113.6, 1.5, -51.4], [-118.5, 0.9, -56]), marcas: [m(-117, -53.6, 0.7), m(-114.2, -56.8, 0.4)], horas: "7", nota: "a faixa dos patos" },
-  lago: { aberta: c([-146.6, 4.8, -116], [-150, 0.4, -146], 54), media: c([-133.5, 1.6, -122], [-140.4, 1.1, -127.2]), marcas: [m(-137, -124.6, 0.8), m(-145, -125.4, 0.4)], horas: "7, 18", nota: "o banco das damas e os cisnes" },
-  pegada: { aberta: c([-184, 14, -96], [-196, 0, -108]), media: c([-189.4, 2.2, -101], [-196, 0.4, -108.4]), marcas: [m(-191, -104, 0.6), m(-192.5, -112, 0.6)], horas: "12" },
+  lago: { aberta: c([-146.6, 4.8, -116], [-150, 0.4, -146], 54), media: c([-141.8, 1.5, -132.8], [-140.2, 1.1, -127]), marcas: [m(-137.6, -127.6, PI), m(-143.6, -127.2, PI)], horas: "7, 18", nota: "o banco das damas e os cisnes" },
+  pegada: { aberta: c([-184, 14, -96], [-196, 0, -108]), media: c([-193.4, 3.2, -99.6], [-196, 0.3, -108.4]), marcas: [m(-191, -104, 0.6), m(-192.5, -112, 0.6)], horas: "12" },
   mercado: { aberta: c([-117.6, 7.4, 9], [-116.4, 1.2, 34], 50), media: c([-116.2, 1.5, 26], [-111.8, 1.3, 36.3]), marcas: [m(-115.2, 30.4, -0.3), m(-110.4, 30.6, -0.6)], horas: "7, 16", nota: "a banca de dona Nora é a da média" },
   padaria: { aberta: c([-104, 3.6, 17], [-93, 3, 23]), media: c([-98.4, 1.7, 18], [-93.4, 1.6, 22]), marcas: [m(-95.6, 20.6, -PI / 2), m(-96, 25.4, -PI / 2)], horas: "6, 16" },
   bombeiros: { aberta: c([-143, 5, -10], [-156, 3, 7.5]), media: c([-152.2, 1.7, -0.6], [-156, 1.7, 6.6]), marcas: [m(-154.4, 4.6, PI), m(-160, 4.8, PI)], horas: "9, 15" },
@@ -36,12 +36,12 @@ export const PONTOS = {
   sala: { aberta: c([135.4, 2.1, -43.8], [138.6, 0.9, -50.4], 58), media: c([139.6, 1.3, -48.4], [138.4, 1, -51.4]), marcas: [m(140.4, -45.6, 0), m(136.4, -46.4, 0.4)], horas: "7, 12", nota: "a carteira dele é a da janela; a serra está atrás do vidro" },
   patio: { aberta: c([133, 6, -55], [152, 0.8, -70], 52), media: c([145.2, 1.4, -62.4], [150.6, 1.1, -68.4]), marcas: [m(148.4, -65.4, -0.4), m(152.6, -66.4, -0.6)], horas: "12, 16" },
   campo: { aberta: c([66, 10, 131], [98, 0.6, 105], 52), media: c([75.6, 1.4, 107.4], [70.6, 1.2, 108.6]), marcas: [m(88, 108, 0.4), m(92, 105, 0.2)], horas: "16, 21", nota: "refletores acesos à noite" },
-  gil: { aberta: c([172, 5, -21], [186, 3, -38]), media: c([181.6, 1.7, -29], [186, 1.8, -35.6]), marcas: [m(184.4, -32.6), m(188, -32.4)], horas: "6, 21" },
+  gil: { aberta: c([172, 5, -21], [186, 3, -38]), media: c([184, 1.7, -26.6], [185.6, 1.8, -36]), marcas: [m(184.4, -32.6), m(188, -32.4)], horas: "6, 21" },
   menino: { aberta: c([172, 30, 66], [207, 24, 84]), media: c([200.4, 26.8, 81], [207.4, 26, 84]), marcas: [], horas: "21", nota: "a janela do menino da cama, no último andar" },
   // de cima
   serra: { aberta: c([107, 219, -682], [-15, 154, -418], 52), media: c([26, 124, -522], [-1, 90, -474], 55), marcas: [], horas: "6, 18", nota: "o topete de pedra; o ninho" },
   trem: { aberta: c([-46, 14, -205], [-73, 4, -232], 50), media: c([-62, 4, -190], [-73, 3, -212], 50), marcas: [], horas: "7, 17", nota: "a reta da estação; o trem passa quando passa" },
-  telhado: { aberta: c([-152, 26, -34], [-112, 12, -30], 52), media: c([-131, 18.6, -31], [-104, 13, -26], 50), marcas: [], horas: "18, 21" },
+  telhado: { aberta: c([-152, 26, -34], [-112, 12, -30], 52), media: c([-133, 21, -35], [-104, 13, -27], 50), marcas: [], horas: "18, 21" },
   cidade: { aberta: c([-250, 84, 190], [-30, 4, -30], 48), media: c([0, 26, 150], [0, 6, -20], 48), marcas: [], horas: "7, 18, 21", nota: "a cidade inteira, para abrir um episódio" },
 } satisfies Record<string, Ponto>;
 export type NomePonto = keyof typeof PONTOS;
