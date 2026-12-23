@@ -1,0 +1,43 @@
+// TP2 · o episódio 2 inteiro na linha do tempo da voz (`NARRACAO.txt`, `tempos.json`). Cada cena mora no seu `cenaNN.tsx`; a ordem sai do t0 de cada plano.
+import React from "react";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { Filme, Plano, fonteVoz } from "../v4/palco";
+import VOZ2 from "./voz2.json";
+import TEMPOS from "./tempos.json";
+import { ABRE } from "./abre";
+import { UAU } from "./uau";
+import { C01 } from "./cena01";
+import { C02 } from "./cena02";
+import { C03 } from "./cena03";
+import { C02B } from "./cena02b";
+import { C03A } from "./cena03a";
+import { C04 } from "./cena04";
+import { C05 } from "./cena05";
+import { C06 } from "./cena06";
+import { C07 } from "./cena07";
+import { C08 } from "./cena08";
+import { C09 } from "./cena09";
+import { C10 } from "./cena10";
+import { C11 } from "./cena11";
+import { C12 } from "./cena12";
+import { C13 } from "./cena13";
+import { C14 } from "./cena14";
+import { C15 } from "./cena15";
+import { C16 } from "./cena16";
+import { C17 } from "./cena17";
+import { C18 } from "./cena18";
+import { C19 } from "./cena19";
+import { C20 } from "./cena20";
+import { C21 } from "./cena21";
+import { C22 } from "./cena22";
+import { C23 } from "./cena23";
+import { C24 } from "./cena24";
+import { C25 } from "./cena25";
+import { C26 } from "./cena26";
+export const FIM2 = TEMPOS.fim;
+const T = TEMPOS.cenas as Record<string, number>, LISTAS: [string, Plano[]][] = [["01", C01], ["02", C02], ["02b", C02B], ["03a", C03A], ["03", C03], ["04", C04], ["05", C05], ["06", C06], ["07", C07], ["08", C08], ["09", C09], ["10", C10], ["11", C11], ["12", C12], ["13", C13], ["14", C14], ["15", C15], ["16", C16], ["17", C17], ["18", C18], ["19", C19], ["20", C20], ["21", C21], ["22", C22], ["23", C23], ["24", C24], ["25", C25], ["26", C26]];
+/** cena ainda sem desenho: um cartão liso com o número, para a prévia não congelar o plano anterior */
+const vazia = (n: string): Plano => ({ id: `vazia-${n}`, t0: T[n] ?? ({ "02b": 50.55, "03a": 64.31 } as Record<string, number>)[n] ?? T["21a"], f: () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#2f86e6", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#fff", fontWeight: 800 }}>{n}</AbsoluteFill> }) });
+export const TODOS2: Plano[] = [...ABRE, ...LISTAS.flatMap(([n, l]) => (l.length ? l : [vazia(n)])), ...UAU.map((p) => ({ ...p, t0: 545.05 }))].sort((a, b) => a.t0 - b.t0);
+{ const ids = new Set<string>(); for (const p of TODOS2) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
+export const Ep2: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { fonteVoz.v = VOZ2 as number[]; const fr = useCurrentFrame(), { fps } = useVideoConfig(); void fr; void fps; return <Filme planos={TODOS2} fim={FIM2} leve={leve} lista={lista} />; };

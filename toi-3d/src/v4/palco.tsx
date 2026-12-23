@@ -20,7 +20,9 @@ export type Saida = { cam: Cam; nos: React.ReactNode; luz?: React.ReactNode; /**
 export type Plano = { id: string; t0: number; f: (c: Ctx) => Saida };
 
 /** energia da voz do Johnny no instante t (0..1), para a boca de quem fala */
-export const voz = (t: number) => { const x = t * 50, i = Math.floor(x), a = (VOZ as number[])[i] ?? 0, b = (VOZ as number[])[i + 1] ?? 0; return (a + (b - a) * (x - i)) / 99; };
+/** energia da voz do filme em uso: o ep. 1 por padrão; cada episódio troca `fonteVoz.v` antes de desenhar */
+export const fonteVoz = { v: VOZ as number[] };
+export const voz = (t: number) => { const x = t * 50, i = Math.floor(x), a = fonteVoz.v[i] ?? 0, b = fonteVoz.v[i + 1] ?? 0; return (a + (b - a) * (x - i)) / 99; };
 /** plano em cena, para o polo do cotovelo (`cotovelos.ts`) */
 export const PlanoId = React.createContext("");
 /** boneco com vida (respira, pisca), mola no cabelo e, se `diz`, boca na voz */

@@ -1,0 +1,329 @@
+   0.00–   2.60 c01 E se você pudesse escolher a sua idade toda manhã?
+   3.00–   4.78 c01 Hoje, você escolheu zero.
+   5.00–   7.43 c01 E está na prova de matemática, de fralda.
+   7.83–  10.29 c01 O professor Gil põe a folha na sua frente.
+  10.68–  13.60 c01 São dez questões, e você não estudou nenhuma.
+  13.89–  15.26 c01 Você olha para a folha.
+  15.59–  16.66 c01 Olha para ele.
+  17.19–  18.83 c01 E baba na questão um.
+  19.23–  20.63 c01 O professor Gil nem pisca.
+  20.71–  21.66 c01 “Dispensado.”
+  22.12–  26.06 c01 O Teo, do seu lado, tem uma ideia, e baba na folha dele também.
+  26.78–  28.79 c01 “Zero”, diz o professor Gil.
+  29.29–  32.35 c02 Às dez, o professor Gil fala ao vivo na televisão.
+  32.74–  34.88 c02 “Nesta escola, reina a disciplina.”
+  35.50–  38.55 c02 Atrás dele, a porta abre, e você entra de andador.
+  38.94–  42.11 c02 O Teo entra de joelhos e te puxa para fora pela fralda.
+  42.25–  43.35 c02 “Como eu dizia.”
+  43.69–  45.34 c02 É a melhor manhã da sua vida.
+  45.56–  48.56 c02 Só tem um problema: a idade dura até você dormir.
+  48.85–  50.21 c02 E bebê dorme.
+  50.67–  53.88 c02 Você fecha os olhos com zero anos, e abre com onze.
+  54.10–  57.07 c02 No colo do professor Gil, com a mamadeira na boca.
+  57.30–  58.46 c02 Ele olha para você.
+  58.68–  59.77 c02 Você olha para ele.
+  60.06–  62.19 c02 Ele põe na sua frente a folha babada.
+  62.49–  63.56 c02 “A prova.”
+  64.32–  65.50 c03 Isso foi na terça.
+  65.72–  69.19 c03 Tudo começou na segunda, no seu aniversário de onze anos.
+  69.59–  74.42 c03 A sua irmã, a Lia, comprou as velas na barraca de coisas velhas da dona Nora.
+  74.71–  76.97 c03 A dona Nora conta tudo duas vezes.
+  77.16–  78.31 c03 “De zero a nove.
+  78.46–  79.58 c03 De zero a nove.”
+  79.77–  81.34 c03 “E o um veio repetido.
+  81.38–  82.33 c03 Repetido.”
+  82.58–  84.18 c03 “Serve”, diz a Lia.
+  84.40–  85.72 c03 “Meu irmão faz onze.”
+  86.06–  90.58 c03 Funciona assim: você acende a vela do número, sopra, e fica com aquela idade até dormir.
+  90.82–  92.82 c03 E só acende com os fósforos da caixa.
+  93.06–  93.82 c03 São sete.
+  94.04–  95.00 c03 Sete manhãs.
+  95.39–  98.83 c03 A primeira, a sua avó gasta no bolo: um e um, onze.
+  98.94– 100.70 c03 Você sopra, e não acontece nada.
+ 100.85– 102.83 c03 Claro: onze você já tinha.
+ 103.22– 105.81 c03 A sua avó corta as fatias iguais, sem olhar.
+ 106.10– 109.22 c03 Ela é costureira, e a fita métrica mora no pescoço dela.
+ 109.44– 110.89 c03 “Aprendi na sua idade.”
+ 111.35– 112.65 c03 Nada espanta a sua avó.
+ 112.98– 114.31 c03 Ela diz que já viu de tudo.
+ 114.49– 115.77 c03 “Come, que cresce.”
+ 116.27– 119.50 c04 No caminho da escola, ela para no muro mais alto da rua.
+ 119.68– 121.96 c04 “Na sua idade, eu pulava esse muro.”
+ 122.41– 123.43 c04 A Lia nem olha.
+ 123.72– 124.58 c04 “Aham.”
+ 124.77– 129.83 c04 E, como toda manhã, a sua avó dá tchau para uma janela fechada, em cima do mercado.
+ 130.05– 131.32 c04 Não tem ninguém lá.
+ 131.82– 135.00 c05 Na beira do lago, chegou um parque de diversões.
+ 135.18– 136.72 c05 Só fica até domingo.
+ 136.90– 140.00 c05 Na montanha-russa, só entra quem tem doze ou mais.
+ 140.11– 142.67 c05 “Idade?”, pergunta o homem da entrada.
+ 142.81– 143.57 c05 “Onze.”
+ 143.72– 144.87 c05 “Novo demais.”
+ 145.20– 148.26 c05 Na piscina de bolinhas, só entra quem tem menos de dez.
+ 148.36– 149.36 c05 “Idade?”
+ 149.51– 150.27 c05 “Onze.”
+ 150.45– 151.52 c05 “Velho demais.”
+ 152.05– 155.19 c05 O Teo, que já tem doze, passa gritando lá em cima.
+ 155.30– 157.08 c05 Com onze anos, não pode nada.
+ 157.58– 160.63 c06 Na terça, tem prova, e a Lia te mostra a vela do zero.
+ 160.85– 161.99 c06 “É a sua nota.”
+ 162.24– 164.34 c06 Você tem uma ideia melhor, e sopra.
+ 164.48– 165.78 c06 E some da cadeira.
+ 166.07– 168.04 c06 A Lia olha dentro do seu moletom.
+ 168.26– 169.71 c06 “Vó, ele encolheu.”
+ 170.17– 172.34 c06 A sua avó nem tira os olhos do fogão.
+ 172.56– 174.11 c06 “Lavou com água quente?”
+ 174.61– 176.46 c07 Na quarta, você escolhe cinco.
+ 176.70– 178.82 c07 Agora, você é o irmão mais novo.
+ 179.11– 182.29 c07 A Lia tem oito anos, e esperou a vida inteira por isso.
+ 182.58– 184.78 c07 Ela confere se você lavou a orelha.
+ 185.07– 186.95 c07 Ela te dá a mão para atravessar a rua.
+ 187.25– 189.00 c07 Três vezes, a mesma rua.
+ 189.33– 191.76 c07 Na piscina de bolinhas, o homem se abaixa.
+ 192.16– 193.08 c07 “Idade?”
+ 193.33– 194.58 c07 Você mostra a mão aberta.
+ 194.73– 195.48 c07 “Pode.”
+ 195.81– 198.58 c07 Três mil bolinhas, e ninguém mandando sair.
+ 199.08– 203.06 c08 Na volta, o balão da Lia escapa e fica preso na árvore da praça.
+ 203.45– 205.23 c08 Lá em cima, no último galho.
+ 205.68– 207.63 c08 A sua avó olha para a árvore.
+ 207.92– 210.58 c08 “Na sua idade, eu subia até o último galho.”
+ 210.69– 212.78 c08 “Aham”, diz a Lia.
+ 213.28– 216.46 c09 Na quinta, o professor Gil manda chamar um adulto da família.
+ 216.68– 218.98 c09 Você escolhe quarenta, e vai você mesmo.
+ 219.20– 220.51 c09 No espelho, tem uma barba.
+ 220.80– 224.91 c09 A sua avó prende em você o terno do seu avô, com três alfinetes.
+ 225.15– 226.87 c09 E fica olhando um segundo a mais.
+ 227.16– 230.12 c09 Na escola, você se apresenta como o seu próprio tio.
+ 230.46– 232.69 c09 Você senta na cadeirinha, e fica entalado.
+ 232.83– 234.62 c09 “O seu sobrinho babou na prova.”
+ 234.91– 236.68 c09 “É uma fase”, você diz.
+ 236.87– 238.85 c09 “Ele vive querendo ter outra idade.”
+ 239.14– 241.33 c09 O professor Gil olha o recreio pela janela.
+ 241.86– 243.50 c09 “Eu tive onze uma vez.”
+ 243.68– 245.13 c09 “Passou rápido.”
+ 245.63– 247.90 c10 No pátio, uma bola rola até o seu pé.
+ 248.12– 250.42 c10 Hoje, você é o maior do recreio.
+ 250.60– 252.87 c10 Você se prepara para o chute da sua vida.
+ 253.01– 254.76 c10 “Tio, devolve a bola?”
+ 255.00– 255.75 c10 É o Teo.
+ 256.04– 259.48 c10 À tarde, ele desce a ladeira de rolimã, com o freio apertado.
+ 259.70– 261.41 c10 A sua avó balança a cabeça.
+ 261.75– 264.77 c10 “Na sua idade, eu descia essa ladeira sem freio.”
+ 265.27– 268.72 c11 Na sexta, é feriado, e a sua avó põe a mesa do café.
+ 269.01– 272.71 c11 Ela sempre põe duas xícaras: a dela e a do seu avô.
+ 273.00– 275.22 c11 Faz três anos que ninguém usa a segunda.
+ 275.46– 279.54 c11 Você olha para a segunda xícara, e pega as velas do sete e do dois.
+ 279.83– 280.94 c11 É a idade dela.
+ 281.13– 283.25 c11 Você se abaixa para amarrar o sapato.
+ 283.50– 285.96 c11 E fica um tempo lá embaixo, pensando em como voltar.
+ 286.25– 288.85 c11 No ônibus lotado, todo mundo levanta para você sentar.
+ 289.09– 290.30 c11 O motorista também.
+ 290.80– 294.57 c12 Na praça, você senta do lado da sua avó e faz “ai”.
+ 294.97– 296.59 c12 Ela senta e faz “ai”.
+ 296.93– 298.31 c12 É o mesmo “ai”.
+ 298.53– 300.73 c12 Hoje, as suas mãos são iguais às dela.
+ 300.84– 302.49 c12 “Na sua idade, eu…”
+ 303.02– 303.86 c12 Ela para.
+ 304.01– 305.80 c12 “Eu estou na sua idade.”
+ 306.25– 308.32 c12 E ri tanto que segura a dentadura.
+ 308.61– 311.00 c12 Você nunca tinha visto a sua avó rir assim.
+ 311.50– 314.56 c13 Dois velhinhos jogam dominó ali há cinquenta anos.
+ 314.79– 316.31 c13 E o jogo está empatado.
+ 316.76– 317.98 c13 “Setenta e dois?
+ 318.05– 320.22 c13 Está conservado”, diz um deles.
+ 320.36– 322.83 c13 “Acordei assim hoje”, você diz.
+ 322.98– 325.66 c13 Debaixo da mesa, a sua avó te ensina um código.
+ 325.85– 327.23 c13 Um chute: esquerda.
+ 327.38– 329.12 c13 Dois chutes: direita.
+ 329.52– 332.82 c13 Vocês ganham nove partidas, e a sua canela fica roxa.
+ 333.27– 335.29 c13 No fim da tarde, ela olha o lago.
+ 335.47– 337.81 c13 “Na sua idade, eu pulava daquele píer.
+ 338.14– 339.17 c13 A água é morninha.”
+ 339.46– 341.48 c13 Depois, ela ajeita a fita métrica.
+ 341.58– 343.75 c13 “Amanhã, às três, tem campeonato.
+ 343.94– 345.96 c13 Só de dupla, e só com mais de sessenta.”
+ 346.06– 347.70 c13 “A minha dupla era o seu avô.
+ 347.89– 349.56 c13 Faz três anos que eu só olho.”
+ 349.95– 351.19 c13 Você segura a mão dela.
+ 351.38– 353.71 c13 “Amanhã, eu estou com setenta e dois.”
+ 354.21– 356.08 c14 No sábado, sobram dois fósforos.
+ 356.22– 357.98 c14 Você separa o sete e o dois.
+ 358.20– 360.75 c14 Na sua janela, o Teo balança dois bilhetes.
+ 360.87– 361.97 c14 “Montanha-russa!
+ 362.02– 363.63 c14 Só vale hoje, às três!”
+ 363.92– 364.72 c14 Às três.
+ 364.91– 366.26 c14 Você olha para o sete.
+ 366.40– 368.84 c14 Você pensa: campeonato tem todo sábado.
+ 368.99– 370.40 c14 E troca o sete pelo um.
+ 370.55– 371.43 c14 Doze anos.
+ 371.54– 374.18 c14 Quase nada muda: nasce um fio de bigode.
+ 374.68– 375.52 c15 “Idade?”
+ 375.86– 376.62 c15 “Doze.”
+ 377.16– 379.76 c15 O homem confere o fio de bigode com uma lupa.
+ 379.91– 380.71 c15 “Pode.”
+ 381.16– 382.81 c15 O carrinho sobe, estalando.
+ 383.05– 385.17 c15 Lá de cima, dá para ver a cidade inteira.
+ 385.46– 387.45 c15 O lago, a ladeira, a praça.
+ 387.70– 390.07 c15 Na praça, tem uma mesa com quatro cadeiras.
+ 390.25– 391.26 c15 Uma está vazia.
+ 391.48– 394.62 c15 A sua avó está de broche, com duas xícaras de café.
+ 394.86– 396.88 c15 Ela olha para a rua por onde você viria.
+ 397.10– 398.58 c15 Você abre a boca para chamar.
+ 398.72– 400.04 c15 E o carrinho desce.
+ 400.54– 403.05 c16 Na saída, eles vendem a foto da descida.
+ 403.38– 405.31 c16 Todo mundo olha para a câmera e grita.
+ 405.53– 407.09 c16 Você está olhando para o lado.
+ 407.38– 409.45 c16 A volta durou um minuto e meio.
+ 409.79– 413.54 c16 Quando você chega na praça, o café está frio, e a mesa está guardada.
+ 413.88– 416.51 c16 Na mão dela, sobrou uma peça: um e um.
+ 416.76– 418.09 c16 Ela vê o seu fio de bigode.
+ 418.21– 419.47 c16 “Foi bom lá em cima?”
+ 419.62– 420.93 c16 Você não consegue responder.
+ 421.22– 424.50 c16 Ela põe a peça na sua mão, e vai para casa, devagar.
+ 425.40– 428.35 c17 À noite, você vai guardar a peça na caixa de costura dela.
+ 428.54– 430.49 c17 No fundo, tem uma foto antiga.
+ 430.73– 432.14 c17 Onze máquinas de costura.
+ 432.36– 433.70 c17 Dez moças sérias.
+ 433.92– 438.24 c17 E, na última máquina, uma menina, em cima de um caixote para alcançar.
+ 438.49– 440.29 c17 Com uma fita métrica no pescoço.
+ 440.58– 442.27 c17 Todo mundo olha para a câmera.
+ 442.51– 443.98 c17 A menina olha para a janela.
+ 444.37– 445.24 c17 E está rindo.
+ 445.46– 447.91 c17 Atrás da foto, a lápis, tem a idade dela.
+ 447.97– 448.62 c17 Onze.
+ 449.12– 450.70 c18 Você conhece aquela janela.
+ 451.15– 453.39 c18 É a janela do tchau, em cima do mercado.
+ 453.64– 455.21 c18 A dona Nora te dá a chave.
+ 455.43– 456.88 c18 Ela contava os botões ali.
+ 457.02– 457.97 c18 Duas vezes.
+ 458.19– 460.46 c18 As máquinas estão cobertas com lençóis.
+ 460.69– 462.09 c18 O caixote ainda está lá.
+ 462.28– 464.20 c18 Você sobe nele e olha para fora.
+ 464.42– 465.00 c18 O muro.
+ 465.15– 465.73 c18 A árvore.
+ 465.84– 466.52 c18 A ladeira.
+ 466.86– 467.59 c18 O píer.
+ 468.22– 470.20 c18 A sua avó sempre disse que já viu de tudo.
+ 470.54– 471.09 c18 Viu mesmo.
+ 471.31– 471.92 c18 Daqui.
+ 472.82– 474.39 c19 No domingo, sobra um fósforo.
+ 474.61– 477.18 c19 É o último dia do parque, e hoje é tudo de graça.
+ 477.42– 479.26 c19 O Teo já está gritando lá embaixo.
+ 479.50– 481.18 c19 Você separa o um e o dois.
+ 481.52– 484.18 c19 Doze: a montanha-russa, o dia inteiro.
+ 484.42– 485.75 c19 Você olha para o dois.
+ 485.97– 487.48 c19 E troca pelo um repetido.
+ 487.72– 489.37 c19 “Onze?”, diz a Lia.
+ 489.52– 490.78 c19 “Onze você já tem.”
+ 491.18– 492.11 c19 “Não é para mim.”
+ 492.26– 494.29 c19 Você põe o bolo na frente da sua avó.
+ 494.48– 495.78 c19 “Não é meu aniversário.”
+ 496.07– 497.16 c19 “Sopra, vó.”
+ 497.66– 499.02 c20 O avental cai no chão.
+ 499.47– 504.04 c20 Na cadeira, no vestido vermelho da sua avó, tem uma menina de óculos enormes.
+ 504.33– 507.50 c20 Ela olha as próprias mãos, de um lado e do outro.
+ 507.72– 508.90 c20 Ela dobra o joelho.
+ 509.00– 509.97 c20 “Não dói.”
+ 510.26– 511.81 c20 O Teo entra correndo e para.
+ 512.03– 513.08 c20 “Quem é essa?”
+ 513.37– 514.50 c20 Ele olha para ela.
+ 515.04– 516.15 c20 “Qual é o seu nome?”
+ 516.55– 517.71 c20 Ela demora um pouco.
+ 517.89– 519.53 c20 Faz tempo que ninguém pergunta.
+ 519.72– 520.37 c20 “Rosa.”
+ 520.76– 522.50 c20 Você põe o prato na frente dela.
+ 522.79– 524.08 c20 “Come, que cresce.”
+ 524.58– 526.38 c21a Na frente do muro, ela para.
+ 526.57– 528.01 c21a “É mais alto de perto.”
+ 528.25– 530.29 c21a Você cruza as mãos e faz um degrau.
+ 530.63– 533.00 c21a Na primeira vez, ela cai em cima de você.
+ 533.24– 534.93 c21a Na segunda, em cima do Teo.
+ 535.26– 536.85 c21a Na terceira, ela fica.
+ 537.07– 539.45 c21a Sentada lá em cima, com o vento no rosto.
+ 539.70– 542.78 c21a E, como toda manhã, ela dá tchau para a janela fechada.
+ 543.02– 545.11 c21a Desta vez, alguém dá tchau de volta.
+ 559.71– 560.63 c21b É a mesma menina.
+ 560.78– 562.77 c21b Com sessenta e um anos de distância.
+ 563.27– 565.22 c22 Na árvore, ninguém mais segura a Rosa.
+ 565.47– 567.20 c22 Ela sobe até o último galho.
+ 567.54– 568.70 c22 “Tem formiga!”
+ 568.92– 571.46 c22 Ela grita como se fosse a melhor notícia do mundo.
+ 571.75– 573.82 c22 E desce com o balão murcho da Lia.
+ 574.32– 576.21 c23 A ladeira está fechada para a festa.
+ 576.50– 579.53 c23 A Lia distribui os capacetes: quatro panelas.
+ 579.82– 581.92 c23 “O freio fica aqui”, diz o Teo.
+ 582.21– 584.51 c23 A Rosa arranca o freio e põe na mão dele.
+ 584.85– 586.22 c23 No começo, é devagar.
+ 586.37– 587.34 c23 Depois, é rápido.
+ 587.56– 590.65 c23 Depois, a panela desce e tampa os olhos da Rosa.
+ 590.79– 592.00 c23 “Não enxergo nada!”
+ 592.39– 593.50 c23 Você enxerga por ela.
+ 593.79– 597.47 c23 Um chute, esquerda: vocês passam raspando na barraca da dona Nora.
+ 597.80– 603.13 c23 Dois chutes, direita: os velhinhos do dominó levantam a mesa, e vocês passam por baixo.
+ 603.47– 606.04 c23 O professor Gil, de tênis, corre do lado do rolimã.
+ 606.37– 608.19 c23 Por dez metros, ele também tem onze.
+ 608.53– 610.47 c23 Aí, a corda da direção arrebenta.
+ 610.71– 612.98 c23 A Rosa tira a fita métrica do pescoço.
+ 613.27– 615.09 c23 Duas voltas, um laço, um puxão.
+ 615.49– 617.27 c23 “Nó de costureira não solta.”
+ 617.77– 620.03 c24 Lá embaixo, o portão do parque está aberto.
+ 620.32– 622.42 c24 O homem da bilheteria vê o rolimã chegando.
+ 622.60– 623.33 c24 “Idade?”
+ 623.73– 625.03 c24 A Rosa abre os braços.
+ 625.25– 626.03 c24 “Onze!”
+ 626.36– 628.72 c24 O rolimã atravessa a piscina de bolinhas.
+ 628.86– 631.53 c24 E sai do outro lado com três mil bolinhas atrás.
+ 631.75– 632.70 c24 Acaba o píer.
+ 632.99– 635.00 c24 Por um segundo, ninguém pesa nada.
+ 635.25– 636.77 c24 Quatro crianças contra o sol.
+ 637.01– 638.11 c24 “É gelada!”
+ 638.45– 640.04 c24 O lago fica todo colorido.
+ 640.33– 642.49 c24 A Rosa ri e segura a dentadura.
+ 642.83– 643.65 c24 Não precisa.
+ 643.87– 645.34 c24 Hoje, os dentes são dela.
+ 645.52– 648.31 c24 No píer, a dona Nora olha as bolinhas e suspira.
+ 648.41– 649.06 c24 “Uma.
+ 649.25– 649.72 c24 Uma.
+ 649.91– 650.51 c24 Duas.
+ 650.73– 651.49 c24 Duas.”
+ 651.99– 656.41 c25 Dos cinco aos doze anos, cabem trezentos e sessenta e cinco domingos.
+ 656.86– 657.97 c25 A Rosa teve um.
+ 658.26– 660.43 c25 São dez da noite, e ela não quer dormir.
+ 660.77– 662.77 c25 “Na sua idade, eu já estava na cama.”
+ 663.11– 664.41 c25 Quem diz isso é você.
+ 664.63– 666.90 c25 Ela ri, e o riso vira um bocejo.
+ 667.19– 669.60 c25 No sofá, ela encosta a cabeça no seu ombro.
+ 670.00– 672.48 c25 “Foi bom lá em cima?”, você pergunta.
+ 672.63– 673.39 c25 “Foi.
+ 673.57– 675.01 c25 Dava para ver a janela.”
+ 675.46– 676.78 c25 Ela fica quieta um tempo.
+ 677.11– 680.79 c25 “Quando eu costurava ali, uma menina subiu no muro e me deu tchau.”
+ 681.19– 682.70 c25 “Eu nunca soube quem era.”
+ 683.03– 684.78 c25 “De que cor era o vestido dela?”
+ 685.02– 686.56 c25 “Vermelho”, ela diz.
+ 686.70– 688.32 c25 E olha para o próprio vestido.
+ 688.46– 689.18 c25 “Era eu.”
+ 689.51– 691.53 c25 Ela segura a sua mão, e dorme.
+ 691.82– 694.05 c25 De manhã, a mão dela ainda está na sua.
+ 694.30– 695.34 c25 Enrugada de novo.
+ 695.73– 697.45 c25 E com um curativo no dedo.
+ 698.15– 700.77 c26 Na segunda, a caixa de fósforos está vazia.
+ 701.10– 703.47 c26 E o professor Gil devolve a sua prova.
+ 703.76– 704.61 c26 Ainda úmida.
+ 704.79– 706.88 c26 Na mesa do café, tem duas xícaras.
+ 707.13– 708.88 c26 A segunda, agora, é a sua.
+ 709.07– 711.39 c26 E, no sábado, às três, tem campeonato.
+ 711.61– 714.31 c26 “Idade?”, pergunta o velhinho do dominó.
+ 714.60– 715.28 c26 “Onze.”
+ 715.52– 717.40 c26 Só entra com mais de sessenta.
+ 717.65– 718.77 c26 Ele olha para você.
+ 718.96– 720.24 c26 Olha para a sua avó.
+ 720.48– 721.20 c26 “Pode.”
+ 721.59– 723.46 c26 Na volta, ela para no muro.
+ 723.68– 725.69 c26 “Na sua idade, eu pulava esse muro.”
+ 725.98– 727.93 c26 “Aham”, diz a Lia.
+ 728.15– 730.41 c26 E, desta vez, ela olha para o muro.
+ 730.74– 733.29 c26 A sua avó dá tchau para a janela fechada.
+ 733.51– 734.38 c26 Você também dá.
+ 734.67– 736.10 c26 Vai que ela ainda está lá.
