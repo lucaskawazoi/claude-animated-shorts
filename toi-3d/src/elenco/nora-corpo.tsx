@@ -211,7 +211,7 @@ const Pe: NonNullable<Pessoa["Pe"]> = ({ lod, i }) => { const s = i ? 1 : -1; re
   <TM geo={solaG[i]} c={PAU} mat={lod > 1 ? undefined : madeiraM(i)} /><TM geo={gaspG[i]} c="#5b3a94" mat={lod > 1 ? undefined : couroS()} />
   {lod < 2 ? Array.from({ length: 11 }, (_, k) => { const a = mix(-1.42, 1.42, k / 10), P = gaspea(a, 0.09, s, 0.004); return <TM key={k} geo={GEO.sphL} c={AMAR} p={P} s={[0.022, 0.022, 0.022]} ol={0.4} />; }) : null}</group>); };
 
-export const CORPO: Pessoa = { forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: corpoM, manga: mangaM, punho: punhoM, perna: pernaM, prof: PROF,
+export const CORPO: Pessoa = { folga: (u) => 0.08 + 0.16 * Math.max(0, 1 - u / 0.6), forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: corpoM, manga: mangaM, punho: punhoM, perna: pernaM, prof: PROF,
   /** barriga da perna e tornozelo inchado de quem passa o dia em pé */ perfilPerna: (u) => 0.98 + 0.12 * gau(u - 0.62, 0.14) + 0.06 * sm(0.8, 1, u),
   /** manga empurrada para cima: fofa no alto, sanfona antes do punho; dobra no cotovelo quando ele fecha */ ruga: (u, dobra) => 1.03 + 0.05 * gau(u - 0.2, 0.16) + 0.075 * Math.sin((u - 0.72) * 46) * sm(0.62, 0.78, u) + 0.12 * sm(0.55, 0.9, u) + 0.15 * dobra * Math.sin((u - 0.6) * 58) * gau(u - 0.58, 0.11) };
 export const NOVO: Partial<Def> = { glasses: undefined, manga: 0.84, hand: 1.08, aR: 0.094, lR: 0.094, face: { ...E.NORA.face, lashes: false, pesada: 0.9, rx: 0.069, ry: 0.102, bags: 0.16, blush: 0.5, bw: 0.046, bl: 0.15, my: 0.258 } };
