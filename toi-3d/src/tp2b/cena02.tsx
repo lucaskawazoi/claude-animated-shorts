@@ -16,7 +16,8 @@ import { Facho } from "../v4/cabine";
 import { COLEGAS, DUDA, HEROI, NORA, NORA0, PROFA, TEO } from "./gente";
 import { Halo } from "./fios";
 import { Pote } from "./coisas";
-import { Cantina, CoqueC, FILA, GilC, LuzCantina, NoraC, PE, POTE_P, Pedra } from "./lugar-cantina";
+import { NoraJovem } from "../elenco/nora-corpo";
+import { Cantina, FILA, GilC, LuzCantina, NoraC, PE, POTE_P, Pedra } from "./lugar-cantina";
 import { Banheiro, CHAO_B, LuzBanheiro, PIA_Y, TORN_P } from "./lugar-banheiro";
 import { Apito, BanhoCasa, BigodePasta, CelTeo, Eu, LuzCasa, MesaXadrez, PIA_CASA, NaMao, Pasta, Peca, PiaCasa, PingosSuco, Suco, TU, Tipoia, Tubo } from "./coisas-c02";
 
@@ -44,15 +45,14 @@ const p2 = (c: Ctx) => { const { tt } = c, cam: Cam = { p: [2.12 - 0.05 * tt, 1.
 
 // b2.3 · doze anos em volta de um pote que nem pisca: doze estalos de tempo
 const ANO0 = 0.22, DT = 0.185;
-const CAB_N: Partial<Def>[] = [{ hair: "liso", hairC: "#6a3f2a", hairD: "#8a5a3c" }, { hair: "bob", hairC: "#7a4a30", hairD: "#99684a" }, { hair: "coque", hairC: "#8a5a48", hairD: "#6a4236" }];
 const POSE_N = [[F.alegre, { m1: M.aceno, h1: "aberta", m0: M.quadril, h0: "punho" }], [F.sorriso, both(M.quadril, "punho")], [F.espanto, both([0.6, 0.3, 0.4])], [F.prosa, { m0: M.quadril, h0: "punho", m1: [0.5, 0.2, 0.6], h1: "aberta" }], [F.neutro, both([0.2, -0.6, 0.5], "solta")], [F.gargalha, both([0.5, 0.5, 0.4])], [F.desconfia, both(M.quadril, "punho")], [F.tedio, both([0.16, -0.9, 0.2], "solta")]] as any[];
 const p3 = (c: Ctx) => { const { tt } = c, n = cl(Math.floor((tt - ANO0) / DT) + 1, 0, 12), u = n / 12, s = cl((tt - ANO0 - (n - 1) * DT) / 0.16), pulo = n > 0 && n <= 12 ? 0.07 * Math.sin(PI * s) : 0, fim = n >= 12;
-  const cam: Cam = { p: [0.12, 0.92, 2.5 - 0.1 * tt], l: [-0.24, 0.76, -0.8], fov: 34 }, g = mix(0, 1, cl((n - 1) / 11)), hc = `#${new THREE.Color("#8a5a48").lerp(new THREE.Color(NORA.hairC), g).getHexString()}`, hd = `#${new THREE.Color("#6a4236").lerp(new THREE.Color(NORA.hairD), g).getHexString()}`;
-  const nd = { ...NORA0, ...(n < 2 ? CAB_N[n] : { hairC: hc, hairD: hd }), top: ["#ff7f6e", "#ffc42e", "#4fb4f5", "#8a55dd"][fim ? 3 : n % 4], face: { ...NORA.face, wr: n > 7, bags: 0.25 * g } } as Def, ps = fim ? [F.murcha, both([0.16, -0.9, 0.2], "solta")] : POSE_N[n % 8];
+  const cam: Cam = { p: [0.12, 0.92, 2.5 - 0.1 * tt], l: [-0.24, 0.76, -0.8], fov: 34 }, g = mix(0, 1, cl((n - 1) / 11));
+  const nd = { ...NORA, top: ["#ff7f6e", "#ffc42e", "#4fb4f5", "#8a55dd"][fim ? 3 : n % 4], face: { ...NORA.face, bags: 0.25 * g } } as Def, tinta = fim ? "" : `#${new THREE.Color("#a8653c").lerp(new THREE.Color("#ffffff"), g).getHexString()}`, ps = fim ? [F.murcha, both([0.16, -0.9, 0.2], "solta")] : POSE_N[n % 8];
   const lz = fim ? 1 : [1, 0.62, 1.05, 0.72][n % 4], az = fim ? -0.55 : -1.1 + 2.0 * ((n * 0.37) % 1);
   return S(cam, <><Cantina c={c} cam={cam} semGil semNora semPedra cor={fim ? 0 : (n * 5 + 1) % 6} planta={0.03 + 0.97 * u} relogio={[(tt * 14) % 12, (tt * 700) % 60]} sem={fim ? [] : [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => rnd(i * 7 + n * 13) > 0.62)} q={256} />
     <Pedra t={c.t} teia={sm(0.25, 1, u)} />
-    <V c={c} d={nd} cam={cam.p} q={900} seed={8} vida={fim ? 1 : 0} cabeca={n >= 2 ? <CoqueC u={g} c={hc} d={hd} /> : undefined} at={() => ({ p: seq(1, [[0, P(...ps, { np: 0.05, ny: 0.35, sq: pulo * 1.4, y: 0 })]]), w: { ...W(-1.02, -0.95, 0.35), ...ABERTO } })} /></>,
+    <NoraJovem.Provider value={tinta}><V c={c} d={nd} cam={cam.p} q={900} seed={8} vida={fim ? 1 : 0} at={() => ({ p: seq(1, [[0, P(...ps, { np: 0.05, ny: 0.35, sq: pulo * 1.4, y: 0 })]]), w: { ...W(-1.02, -0.95, 0.35), ...ABERTO } })} /></NoraJovem.Provider></>,
     { luz: <LuzCantina alvo={[-0.3, 0.7, -0.4]} r={2.6} k={lz} dir={[az, 1, 0.75]} facho={fim ? 0.5 : 0.25} />, foco: [0, 0.6, 0.1], faixa: 2.2, boke: 1.5, ao: 0.2 }); };
 
 // b2.4 · a professora de ginástica contra o pote
@@ -102,7 +102,7 @@ const p8 = (c: Ctx) => { const { tt } = c, cam = { ...camS, p: [0.1, 1.16, 3.9 -
     {RODA.map(([d, x, z, ry], i) => <V key={i} c={c} d={COLEGAS[d]} cam={cam.p} q={640} lod={1} seed={i * 2 + 1} at={(u) => ({ p: seq((u + i * 0.13) % 0.9, [[0, P(F.gargalha, both(i < 4 ? [0.05, 0.98, 0.16] : M.altoV), { y: 0.16 * pul(i), cp: -0.08, np: -0.24, ny: -Math.sign(x) * 0.3, tears: 0 })], [0.45, P(F.alegre), 0.1]]), w: W(x, z, ry) })} />)}
     <V c={c} d={DUDA} cam={cam.p} q={900} seed={6} at={(u) => ({ p: P0s(F.gargalha, palma(u, 3.6), { y: 0.14 * pul(2), np: -0.2, ny: -0.1 }), w: { ...W(1.2, 0.45, -0.75), ...ABERTO } })} />
     <V c={c} d={TEO} cam={cam.p} q={900} seed={3} at={(u) => ({ p: P0s(F.gargalha, both(M.altoV, "punho"), { y: 0.12 * pul(3), np: -0.1, ny: 0.1 }), w: W(-1.32, 0.35, 0.7) })} />
-    <V c={c} d={NORA} cam={cam.p} q={600} seed={7} cabeca={<CoqueC />} at={(u) => ({ p: P0s(F.alegre, palma(u, 3), { y: 0.1 * pul(1) }), w: { ...W(-1.95, -0.75, 0.6), ...ABERTO } })} />
+    <V c={c} d={NORA} cam={cam.p} q={600} seed={7} at={(u) => ({ p: P0s(F.alegre, palma(u, 3), { y: 0.1 * pul(1) }), w: { ...W(-1.95, -0.75, 0.6), ...ABERTO } })} />
     <GilC c={c} cam={cam} mesa={false} at={(u) => ({ p: P0s(F.alegre, both(M.altoV), { y: 0.1 * pul(4) }), w: W(1.98, -0.85, -0.55) })} />
     <Confete c={[0, 1.5, 0.1]} s={[4.6, 3.4, 2.6]} t={c.t} n={150} k={0.06} /><Halo p={[0, 1.5, -1.6]} s={5.2} cam={cam.p} c="#ffcf5a" op={0.55} o={2} />{[-1, 1].map((k) => <Facho key={k} a={[k * 2.4, 4.4, -0.4]} b={[0, 0.8, -0.3]} r={0.9} op={0.4} semPe livre c="#fff0b0" />)}</>,
     { luz: <><LuzCantina alvo={[0, 1, -0.2]} r={3} hora="recreio" facho={0} /><pointLight position={[0, 2.6, 1.2]} color="#ffd25a" intensity={5} distance={5} /></>, foco: [0, 1.5, 0], faixa: 2.4, boke: 1.3, ao: 0.2, sat: 0.16, vin: 0.45 }); };
