@@ -1,5 +1,14 @@
+import { FIMA, FolhaAdultos } from "./elenco/FolhaAdultos";
+import { FIMP, Porta } from "./elenco/porta";
+import { FIME, FolhaElenco } from "./elenco/Folha";
 import { Capas2, N_CAPAS2 } from "./tp2b/capas";
 import { EpB, FIMB } from "./tp2b/Ep";
+import { FIMV, VooPonte } from "./tp2b/voo";
+import { Mochila, QM } from "./tp2b/mochila";
+import { ClipeDuda, FIMC } from "./elenco/Duda";
+import { BANCAS, Bancada, FIMD } from "./elenco/Bancada";
+import { ClipeTL, FIMTL } from "./elenco/TeoLia";
+import { ElencoEx, FIMEX } from "./elenco/exemplo";
 import { CAPAS, Capas } from "./v4/capa";
 import React from "react";
 import { Composition } from "remotion";
@@ -41,6 +50,25 @@ export const Root: React.FC = () => (
     <Composition id="TP2B" component={EpB} defaultProps={{}} durationInFrames={Math.round(FIMB * 25)} fps={25} width={1920} height={1080} />
     <Composition id="TP2Bleve" component={EpB} defaultProps={{ leve: true }} durationInFrames={Math.round(FIMB * 12)} fps={12} width={640} height={360} />
     <Composition id="TP2Blista" component={EpB} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
+    {/* elenco do TOPETE: folha de conferência e as peças de cada pessoa */}
+    <Composition id="ELENCO" component={FolhaElenco} defaultProps={{}} durationInFrames={FIME * 25} fps={25} width={1920} height={1080} />
+    <Composition id="ELENCOlista" component={FolhaElenco} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
+    {/* «A porta pesada»: os quatro principais, cada um do seu jeito */}
+    <Composition id="TP2M" component={Mochila} defaultProps={{}} durationInFrames={QM} fps={25} width={1920} height={1080} />
+    <Composition id="TP2Mlista" component={Mochila} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
+    <Composition id="TP2V" component={VooPonte} defaultProps={{}} durationInFrames={Math.round(FIMV * 25)} fps={25} width={1920} height={1080} />
+    <Composition id="TP2Vleve" component={VooPonte} defaultProps={{ leve: true }} durationInFrames={Math.round(FIMV * 12)} fps={12} width={640} height={360} />
+    <Composition id="TP2Vlista" component={VooPonte} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
+    <Composition id="ADULTOS" component={FolhaAdultos} defaultProps={{}} durationInFrames={FIMA * 25} fps={25} width={1920} height={1080} />
+    <Composition id="ADULTOSlista" component={FolhaAdultos} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
+    {(["antes", "depois"] as const).map((quem) => <React.Fragment key={quem}><Composition id={`DUDA${quem}`} component={ClipeDuda} defaultProps={{ quem }} durationInFrames={FIMC * 25} fps={25} width={960} height={1080} /><Composition id={`DUDA${quem}leve`} component={ClipeDuda} defaultProps={{ quem, leve: true }} durationInFrames={FIMC * 12} fps={12} width={480} height={540} /><Composition id={`DUDA${quem}lista`} component={ClipeDuda} defaultProps={{ quem, lista: [0] } as { quem: "antes" | "depois"; leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={960} height={1080} /></React.Fragment>)}
+    {(["antes", "depois"] as const).map((quem) => <React.Fragment key={quem}><Composition id={`TL${quem}`} component={ClipeTL} defaultProps={{ quem }} durationInFrames={Math.round(FIMTL * 25)} fps={25} width={960} height={1080} /><Composition id={`TL${quem}leve`} component={ClipeTL} defaultProps={{ quem, leve: true }} durationInFrames={Math.round(FIMTL * 12)} fps={12} width={480} height={540} /><Composition id={`TL${quem}lista`} component={ClipeTL} defaultProps={{ quem, lista: [0] } as { quem: "antes" | "depois"; leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={960} height={1080} /></React.Fragment>)}
+    {Object.keys(BANCAS).map((quem) => <React.Fragment key={quem}><Composition id={quem} component={Bancada} defaultProps={{ quem }} durationInFrames={FIMD * 25} fps={25} width={1920} height={1080} /><Composition id={`${quem}lista`} component={Bancada} defaultProps={{ quem, lista: [0] } as { quem: string; leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} /></React.Fragment>)}
+    <Composition id="ELENCOEX" component={ElencoEx} defaultProps={{}} durationInFrames={FIMEX * 25} fps={25} width={1920} height={1080} />
+    <Composition id="ELENCOEXlista" component={ElencoEx} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
+    <Composition id="PORTA" component={Porta} defaultProps={{}} durationInFrames={Math.round(FIMP * 25)} fps={25} width={1920} height={1080} />
+    <Composition id="PORTAleve" component={Porta} defaultProps={{ leve: true }} durationInFrames={Math.round(FIMP * 12)} fps={12} width={640} height={360} />
+    <Composition id="PORTAlista" component={Porta} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
     <Composition id="TP2Bcapa" component={Capas2} durationInFrames={N_CAPAS2} fps={25} width={1920} height={1080} />
     <Composition id="CNVcapa" component={Capas} durationInFrames={CAPAS.length} fps={25} width={1920} height={1080} />
     {/* canal novo, ep. 2 (TP2): folha do elenco e o plano único da janela */}

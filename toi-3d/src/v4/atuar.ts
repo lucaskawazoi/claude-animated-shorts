@@ -1,6 +1,7 @@
 // Atuação da v4: a pose é um registro só de números (corpo, mãos, pés, rosto); `seq` interpola entre poses com curvas de desenho
 // animado e ATRASO por parte (olho e cabeça antes, tronco depois, mão por último); `solve` resolve joelho, cotovelo e coluna.
 // Unidades do boneco: raio da cabeça 0,5. Raiz no CHÃO, y para cima, frente = +z. Lado 0 = esquerda da tela (−x), 1 = direita (+x).
+import type React from "react";
 import * as THREE from "three";
 import { V3, Ease, cl, mix, ease, ns, PI } from "./num";
 import { Face, FACE0, FaceDef } from "./rosto";
@@ -140,8 +141,12 @@ export const anda = (ph: number, a = 1): PoseP => {
 export const redemoinho = (t: number, w = 34): PoseP => { const f = (p: number): V3 => [0, 0.28 + 0.28 * Math.sin(p), 0.5 * Math.cos(p)]; return { f0: f(t * w), f1: f(t * w + PI), p0: 0.4, p1: 0.4 }; };
 
 // ---------------- esqueleto ----------------
-export type Def = { id: string; k: number; ink: string; skin: string; leg: number; foot: number; torso: number; sh: number; hip: number; arm: number; aR: number; lR: number; girth: number; depth: number; prof?: number[]; neck: number; headK: number;
-  top: string; topD: string; legs: string; shoe: string; shoeD: string; cord?: string; hood?: boolean; kind: "hoodie" | "sweater" | "jacket" | "shirt" | "dress" | "pj"; hair: string; hairC: string; hairD: string; capC?: string; capD?: string; band?: string; glasses?: "redondo" | "gatinho" | "escuro"; face: FaceDef; paint?: string; hand?: number; shorts?: boolean; /** altura mínima da mão solta (unidades do boneco): braço comprido não arrasta a mão no chão */ maoMin?: number };
+/** peças que são só de uma pessoa: o esqueleto e a atuação continuam os de todos (`elenco/duda-corpo.tsx` é o modelo) */
+export type Pessoa = { /** ponto da pele para a direção (x, y, z), já deformado por sorriso e boca aberta */ forma?: (x: number, y: number, z: number, p: Pose, o: number[]) => void; /** de perfil, o rosto escorrega esse tanto (rad) para o lado da câmera, como no desenho à mão */ perfil?: number;
+  Cabelo?: React.FC<{ sx: number; sz: number; tu: number; lod: number; p: Pose; /** quanto o topete gira para a câmera (rad) */ gira?: number; /** boné: tira, inclina, raio-x (0..1) */ semBone?: boolean; inc?: number; rx?: number }>; /** grossura da perna ao longo dela (u 0..1), multiplica */ perfilPerna?: (u: number) => number; Extras?: React.FC<{ d?: Def; p: Pose; lod: number; sx: number; sz: number; t: number; /** de que lado está a câmera (rad; 0 = de frente) */ az: number }>; Gola?: React.FC<{ p: Pose; lod: number; sx: number; sz: number }>; /** preso no peito; `r` = raio do corpo ali */ Peito?: React.FC<{ sx: number; sz: number; t: number; r: number; p?: Pose }>;
+  Mao?: React.FC<{ h: Hand; s: number; k?: number; lod: number }>; Pe?: React.FC<{ d: Def; lod: number; i: number }>; Barra?: React.FC<{ r: number; /** 0 | 1: qual perna */ i?: number }>; blusa?: (d?: Def) => THREE.Material; manga?: (ponta?: boolean, d?: Def) => THREE.Material; punho?: (d?: Def) => THREE.Material; perna?: (i: number, d?: Def) => THREE.Material; prof?: number[]; ruga?: (u: number, dobra: number) => number };
+export type Def = { pessoa?: Pessoa; id: string; k: number; ink: string; skin: string; leg: number; foot: number; torso: number; sh: number; hip: number; arm: number; aR: number; lR: number; girth: number; depth: number; prof?: number[]; neck: number; headK: number;
+  /** o topete é desenhado por fora (preso na porta, esticado) */ semRaio?: boolean; top: string; topD: string; legs: string; shoe: string; shoeD: string; cord?: string; hood?: boolean; kind: "hoodie" | "sweater" | "jacket" | "shirt" | "dress" | "pj"; hair: string; hairC: string; hairD: string; capC?: string; capD?: string; band?: string; glasses?: "redondo" | "gatinho" | "escuro"; face: FaceDef; paint?: string; hand?: number; shorts?: boolean; /** comprimento da manga: 1 = no punho; 0,8 = cresceu e a manga ficou; 1,3 = só a ponta da mão aparece */ manga?: number; /** curativo no boné, onde ele bate nas portas */ remendo?: boolean; /** laço duplo no tênis */ nos?: boolean; /** chiquinhas em alturas e elásticos diferentes (fez sozinha) */ torta?: string; /** o fio verde solto no peito e o tubo de pasta no bolso */ segredos?: boolean; /** altura mínima da mão solta (unidades do boneco): braço comprido não arrasta a mão no chão */ maoMin?: number };
 export type J = { pel: THREE.Vector3; neck: THREE.Vector3; head: THREE.Vector3; qp: THREE.Quaternion; qc: THREE.Quaternion; qh: THREE.Quaternion; sho: THREE.Vector3[]; elb: THREE.Vector3[]; wri: THREE.Vector3[]; hipJ: THREE.Vector3[]; kne: THREE.Vector3[]; ank: THREE.Vector3[]; root: THREE.Matrix4 };
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const Q = (p: number, y: number, r: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(p, y, -r, "YXZ")); // roll + = tomba para a direita da tela
@@ -175,7 +180,8 @@ export const solve = (d: Def, p: Pose, w: World): J => {
     if (wm && wm[1] > 0) { const W = V(...wm[0]).applyMatrix4(inv); H = H.lerp(W, wm[1]); }
     const pl = i ? w.pl1 : w.pl0, mf = i ? w.mf1 : w.mf0, br = d.arm * 0.5 * ((i ? w.al1 : w.al0) ?? 1); if (mf) H.add(V(0, 0, mf).applyQuaternion(qc));
     // cotovelo: para baixo, para fora e um pouco para trás; `e` gira em volta (− encosta no corpo, + abre)
-    const pole = (pl ? V(...pl) : V(s * (0.55 + e), -0.75 + 0.35 * e, -0.45)).applyQuaternion(qc); let [E, Wd] = ik2(S, H, br, br, pole); H = H.clone();
+    // mão na frente da barriga ou do peito: o cotovelo abre para fora e um pouco para a frente, senão o braço some dentro da roupa («boneco sem braço»)
+    const fr = pl ? 0 : cl((m[2] - 0.2) / 0.25) * cl((0.12 - m[0]) / 0.3) * cl((0.5 - m[1]) / 0.4), pole = (pl ? V(...pl) : V(s * (0.55 + e), -0.75 + 0.35 * e, -0.45).lerp(V(s * 0.95, -0.42, 0.3), fr)).applyQuaternion(qc); let [E, Wd] = ik2(S, H, br, br, pole); H = H.clone();
     // a mão nunca entra na cabeça nem no tronco: escorrega para fora da superfície (era o «boneco sem mão»)
     for (let it = 0; it < 4; it++) {
       const hk = d.hand ?? 1, palm = Wd.clone().addScaledVector(Wd.clone().sub(E).normalize(), 0.09 * hk), D = palm.clone().sub(head), R = 0.5 * d.headK + 0.085 * hk, L = D.length(); let ps = 0, dir = D;

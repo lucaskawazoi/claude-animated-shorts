@@ -1,0 +1,41 @@
+# Cena 3 (74,03–123,56 s): do lado de fora, o corredor vivo; do lado de dentro, água e azulejo. O fio da Lia é o primeiro som bonito do filme: tudo cala para ele nascer.
+CORR = "0a17feefc2"
+cama(CORR, 74.03, 85.96, -25, 160, 5200, ent=0.03, sai=0.02); agua(74.03, 76.25, -26, 300, 900)
+for a in (75.39, 75.59, 75.79): poe(a, toc(300, 0.16, 1.8), -5, heroi=True, nome="bate"); poe(a, tum(140, 0.15, 0.04), -8, nome="bate")
+poe(76.28, esfrega(0.3, 9, (1400, 6500)), -8, nome="derrapa"); poe(76.5, tum(110, 0.2), -9, nome="freia"); B(76.52, "36d866d94d", -13, de=0.4, corta=0.6); poe(77.9, mola(220, 0.4), -14, nome="a mochila puxa")
+trilha("7079b8db22", 79.12, 82.82, 0.0, M + 7, 0.03, 0.04)
+for a in (80.44, 81.0, 81.56, 82.12): poe(a, estalo(0.04, 1500, 7000, 0.005), -13, nome="outro dia")
+poe(79.4, borracha(420, 700, 0.35), -14, nome="na ponta do pé"); poe(80.3, tum(160, 0.12), -14, nome="desce"); poe(80.55, faixa(ruido(0.1), 2000, 7000), -20, nome="pinga"); poe(81.05, mastiga(3, 0.16), -12, nome="lanche"); poe(81.62, ronco(0.5), -12, nome="dorme em pé"); poe(82.14, tum(230, 0.18, 0.05), -7, nome="cone"); poe(82.16, toc(360, 0.12), -10, nome="cone")
+poe(84.95, borracha(170, 330, 0.5), -13, nome="imita a força"); B(85.1, "90280b23c0", -13, de=0.3, corta=0.86, some=0.03); B(85.3, "eface3c1db", -14, tom=1.1, corta=0.6)
+# dentro, ele ouviu
+agua(85.98, 86.98, -14); cama(CORR, 85.98, 86.98, -24, 120, 600, ent=0.01, sai=0.02); poe(86.1, abafa(bib("90280b23c0")[int(0.8 * SR) : int(1.6 * SR)], 700), -17, nome="riso do lado de lá")
+cama(CORR, 86.98, 88.66, -25, 160, 5200, ent=0.02, sai=0.1); B(87.0, "90280b23c0", -17, de=1.0, corta=1.68, some=0.05); poe(88.7, vento(0.3, 900, 200), -17, nome="o riso para"); poe(90.95, toc(260, 0.14, 2), -14, nome="ela não pisca")
+poe(92.2, vento(0.8, 1400, 120, 0.3), -13, nome="o corredor some"); cama("99dbf9f84c", 92.4, 94.9, -26, ent=0.3, sai=0.2); poe(93.2, sininho(NOTA(24), 1.0), -19, nome="ouve só")
+# o fio da Lia
+nasce(95.05, 16, -7); poe(95.07, acorde([(0.25, NOTA(28))], 0.9), -15, nome="plim"); poe(95.42, apito(NOTA(19), NOTA(23), 0.12), -17, nome="o fio olha em volta"); poe(95.72, apito(NOTA(21), NOTA(26), 0.14), -16, nome="o fio olha em volta")
+fio(95.2, 5.2, -11, 4, ent=0.5, sai=0.5); trilha("c27f926899", 96.1, 107.4, 0.5, M + 10, 0.4, 0.5); poe(96.1, vento(0.5, 500, 3200, 0.4), -13, nome="parte"); poe(97.8, vento(1.6, 260, 1900, 0.8), -11, nome="rente ao chão")
+poe(99.36, tum(120, 0.12), -14, nome="por baixo da porta"); agua(99.4, 103.7, -20, 300, 4200, ent=0.15); poe(99.5, acorde([(0, NOTA(16)), (0.16, NOTA(19)), (0.32, NOTA(16)), (0.5, NOTA(23))], 1.2), -14, nome="eco no azulejo")
+poe(102.12, sininho(NOTA(16), 0.6), -11, heroi=True, nome="toca"); poe(102.26, mola(420, 0.6), -7, heroi=True, nome="tóim, o topete"); poe(103.0, acorde([(0, NOTA(12)), (0.1, NOTA(16)), (0.2, NOTA(19))], 0.9), -17, nome="primeiro sorriso")
+agua(103.72, 107.6, -23, 300, 3000)
+for k, a in enumerate((105.3, 105.65, 106.0)): poe(a, borracha(700 + 90 * k, 980 + 90 * k, 0.13), -14, nome="puxa a linha")
+poe(105.84, sininho(NOTA(28), 0.35), -20, nome="o fiozinho verde, quase nada"); poe(107.1, apito(1500, 800, 0.16), -17, nome="a linha volta")
+# a torneira
+agua(107.58, 108.9, -15, sai=0.25)
+for k, a in enumerate((107.68, 108.13, 108.58)): poe(a, apito(820 + 90 * k, 1250 + 120 * k, 0.26, vib=0.05), -11, nome="fecha"); B(a, "32572df8cd", -13, tom=1.3 + 0.1 * k, corta=0.3, some=0.05)
+poe(108.95, sininho(1700, 0.2), -20, nome="última gota"); poe(109.2, borracha(110, 260, 0.7), -9, nome="o metal força"); B(109.92, "88291b954a", -7, tom=1.8, corta=0.4); poe(109.92, sininho(1250, 0.9), -4, heroi=True, nome="CLÉC, saiu inteira"); poe(109.93, tum(90, 0.3), -4, heroi=True, nome="saiu inteira")
+B(110.7, "a2e7dbdbb2", -10, corta=0.45, some=0.05)
+# 111,1 a 111,6: silêncio
+jat = lambda a, b, db: agua(a, b, db, 200, 9000, ent=0.02, sai=0.1)
+poe(111.6, estalo(0.12, 300, 7000, 0.03), 0, heroi=True, nome="estoura"); jat(111.6, 113.05, -3); trilha("2f07adb31a", 111.62, 114.6, 0.0, M + 9, 0.02, 0.08)
+for a in (112.4, 112.65): poe(a, borracha(90, 150, 0.22), -5, nome="a porta estufa"); range_(a, 0.22, -8, "b5fa40a917", 1.1, 0.6)
+B(113.0, "f5052d1648", 0, pico_em=0.01, heroi=True); B(113.02, "1d33c296fa", -1, corta=1.2, some=0.3, heroi=True); B(113.05, "18d0be1b90", -6, corta=1.5, some=0.4); B(113.75, "059b758c69", -4, de=0.4, corta=1.0, some=0.2, tom=1.08)
+# empresta a força
+agua(114.7, 115.85, -15, 500, 8000); poe(114.72, estalo(0.1, 600, 7000, 0.02), -8, nome="esguicho"); B(115.2, "059b758c69", -11, de=2.0, corta=0.7, tom=1.08)
+fio(115.9, 3.0, -15, 4, ent=0.2); poe(116.16, mola(300, 0.3), -9, nome="poc, o muque dela"); poe(116.18, toc(500, 0.1), -8, nome="poc")
+for k in range(6): poe(116.35 + 0.16 * k, xilo(NOTA(2 * k + 4), 0.3), -14, pan=-0.4 + 0.15 * k, nome="corre no fio")
+poe(117.46, sininho(NOTA(19), 0.5), -12, nome="chega"); poe(117.7, mola(240, 0.35), -7, nome="poc nele"); poe(117.72, toc(420, 0.12), -6, heroi=True, nome="poc nele")
+trilha("d2bae705d0", 118.78, 120.82, 16.0, M + 7, 0.05, 0.03); poe(119.05, borracha(200, 420, 0.5), -13, nome="levanta"); B(119.1, "773ac8e76d", -12, corta=0.9, tom=1.4); B(119.5, "36d866d94d", -14, corta=0.8); poe(119.72, tum(110, 0.22), -7, nome="em cima da cabeça")
+for a in (120.1, 120.42): poe(a, passo(1.4), -12, nome="pula"); poe(a, mola(520, 0.2), -18, nome="pula")
+poe(121.85, vento(0.25, 400, 2600), -13, nome="ela surge"); poe(122.76, toc(520, 0.14), -5, heroi=True, nome="mais uma na estante")
+for k in range(5): poe(122.8 + 0.055 * k, sininho(1500 + 230 * k, 0.45), -13 - k, pan=-0.5 + 0.25 * k, nome="as torneiras tilintam")
+trilha("7079b8db22", 76.3, 78.95, 8.0, M + 7, 0.05, 0.05); trilha("d2bae705d0", 86.98, 88.62, 32.0, M + 8, 0.05, 0.02)
