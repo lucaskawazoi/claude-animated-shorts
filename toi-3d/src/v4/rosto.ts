@@ -25,7 +25,7 @@ export const FACE0: Face = { o0: 1, o1: 1, la: 0, lb: 0, gx: 0, gy: 0, cv: 0, sh
 
 /** desenho do rosto de cada pessoa */
 export type FaceDef = { rx: number; ry: number; th: number; ey: number; my: number; bw: number; bl: number; ink: string; mouth: string;
-  lashes?: boolean; bags?: number; gap?: boolean; freckles?: boolean; plaster?: boolean; wr?: boolean; nose?: number; stache?: string; brow?: string; iris?: string; blush?: number; /** olho em amêndoa: íris de cor, pálpebra pesada, um cílio só no canto */ amendoa?: boolean; /** pálpebra que nunca abre toda, salvo no susto (0,85) */ pesada?: number; /** falha na sobrancelha (lado −1 esquerda da tela, 1 direita) */ falha?: number; /** pinta: [ângulo, altura] */ pinta?: [number, number]; /** a boca mora fora do centro */ bx?: number; covinha?: boolean };
+  /** onde pula a veia da raiva [ângulo, altura]; use quando franja ou aba tapa o lugar de sempre */ veia?: [number, number]; lashes?: boolean; bags?: number; gap?: boolean; freckles?: boolean; plaster?: boolean; wr?: boolean; nose?: number; stache?: string; brow?: string; iris?: string; blush?: number; /** olho em amêndoa: íris de cor, pálpebra pesada, um cílio só no canto */ amendoa?: boolean; /** pálpebra que nunca abre toda, salvo no susto (0,85) */ pesada?: number; /** falha na sobrancelha (lado −1 esquerda da tela, 1 direita) */ falha?: number; /** pinta: [ângulo, altura] */ pinta?: [number, number]; /** a boca mora fora do centro */ bx?: number; covinha?: boolean };
 
 const cl01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerpC = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -145,7 +145,7 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
   g.restore();
   if (d.stache) { g.fillStyle = d.stache; g.strokeStyle = ink; g.lineWidth = 0.016; const y0 = d.my - 0.055; g.beginPath(); g.moveTo(mx, y0 - 0.035); g.bezierCurveTo(mx + 0.09, y0 - 0.075, mx + 0.19, y0 - 0.02, mx + 0.2, y0 + 0.05); g.bezierCurveTo(mx + 0.12, y0 + 0.028, mx + 0.06, y0 + 0.05, mx, y0 + 0.018); g.bezierCurveTo(mx - 0.06, y0 + 0.05, mx - 0.12, y0 + 0.028, mx - 0.2, y0 + 0.05); g.bezierCurveTo(mx - 0.19, y0 - 0.02, mx - 0.09, y0 - 0.075, mx, y0 - 0.035); g.closePath(); g.fill(); g.stroke(); }
   if (f.puff > 0.05) { g.strokeStyle = ink; g.lineWidth = 0.014; g.globalAlpha = f.puff; for (const s of [-1, 1]) { const p = S(s * 0.62, d.my - 0.03); g.beginPath(); g.arc(p.x + ox, d.my - 0.02, 0.07, s > 0 ? -1.1 : Math.PI - 0.9, s > 0 ? 0.9 : Math.PI + 1.1); g.stroke(); } g.globalAlpha = 1; }
-  if (f.vein > 0.05) { const v = S(0.66, -0.25); g.save(); g.translate(v.x, -0.25); g.scale(f.vein, f.vein); const dr = () => { for (let i = 0; i < 4; i++) { g.save(); g.rotate((i * Math.PI) / 2); g.beginPath(); g.moveTo(0.024, -0.082); g.quadraticCurveTo(0.026, -0.026, 0.082, -0.024); g.stroke(); g.restore(); } }; g.strokeStyle = "#7a1426"; g.lineWidth = 0.04; dr(); g.strokeStyle = "#f0384c"; g.lineWidth = 0.022; dr(); g.restore(); }
+  if (f.vein > 0.05) { const [va, vy] = d.veia ?? [0.66, -0.25], v = S(va, vy); g.save(); g.translate(v.x, vy); g.scale(f.vein, f.vein); const dr = () => { for (let i = 0; i < 4; i++) { g.save(); g.rotate((i * Math.PI) / 2); g.beginPath(); g.moveTo(0.024, -0.082); g.quadraticCurveTo(0.026, -0.026, 0.082, -0.024); g.stroke(); g.restore(); } }; g.strokeStyle = "#7a1426"; g.lineWidth = 0.04; dr(); g.strokeStyle = "#f0384c"; g.lineWidth = 0.022; dr(); g.restore(); }
 }
 
 /** textura viva de um rosto: um canvas por boneco, redesenhado a cada quadro */

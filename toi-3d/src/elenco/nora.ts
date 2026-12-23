@@ -1,7 +1,7 @@
 // A DONA NORA · sabe o que cada um come e procura há doze anos a única coisa que perdeu. Faz tudo duas vezes, no mesmo tanto; o que ela faz UMA vez só é mentira.
 // O pano, a moeda, o coque e a casquinha vêm em `AD_NORA` (mesmo nome do gesto), lido por `NoraE` em objetos-adultos.
 import { F, M, PoseP, seq, soma } from "../v4/atuar";
-import { NORA } from "../v4/elenco";
+import { NORA } from "./adultos";
 import { PI, V3, cl, mix, sm } from "../v4/num";
 import { Gesto, Jeito, dois, pulso, volta } from "./jeito";
 /** tampo do balcão dela (m), na altura em que `espera` esfrega */

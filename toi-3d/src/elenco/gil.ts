@@ -1,10 +1,10 @@
 // O PROFESSOR GIL · parou de acreditar há vinte anos, mas nunca parou de anotar. Reto como régua: o corpo não conta nada, quem conta é a caneta, o relógio e o olho.
 // LEVANTAR OS OLHOS É O ACONTECIMENTO (`mania.levanta`): não gaste à toa. Bigode, tufos, óculos e relógio vêm em `AD_GIL`, lido por `GilE` em objetos-adultos.
-import { F, Def, PoseP, anda, seq, soma } from "../v4/atuar";
-import { GIL8 } from "../v4/coisas-l1";
+import { F, PoseP, anda, seq, soma } from "../v4/atuar";
 import { V3, mix, sm } from "../v4/num";
 import { Gesto, Jeito, pulso, volta } from "./jeito";
-export const GIL: Def = GIL8;
+import { GIL } from "./adultos";
+export { GIL };
 /** caderno na mão 0, caneta na mão 1 */
 export const CADERNO: V3 = [-0.2, -0.32, 0.6], CANETA: V3 = [-0.3, -0.26, 0.6];
 /** o Gil de sempre: tronco de régua, olho no papel, meia pálpebra */
