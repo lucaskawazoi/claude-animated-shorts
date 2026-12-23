@@ -25,7 +25,7 @@ void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out ve
 class BorraFx extends Effect { constructor() { super("BorraFx", REC + /* glsl */ `
 uniform mat4 VPa; uniform float forca, asp;
 void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out vec4 sai) {
-  vec3 w = noMundo(uv, min(depth, .99999)); vec4 q = VPa * vec4(w, 1.); vec2 u0 = q.xy / max(q.w, 1e-4) * .5 + .5; vec2 v = (uv - u0) * forca; float m = length(v * vec2(asp, 1.)); if (q.w <= 0. || m < .0006) { sai = cor; return; } v *= min(1., .075 / m);
+  vec3 w = noMundo(uv, min(depth, .99999)); vec4 q = VPa * vec4(w, 1.); vec2 u0 = q.xy / max(q.w, 1e-4) * .5 + .5; vec2 v = (uv - u0) * forca; float m = length(v * vec2(asp, 1.)); if (q.w <= 0. || m < .0006) { sai = cor; return; } v *= min(1., .05 / m);
   vec4 a = vec4(0.); float n = 0.; float j = fract(sin(dot(uv, vec2(12.9898, 78.233))) * 43758.5453) - .5; for (int i = 0; i < 14; i++) { float t = (float(i) + j) / 13. - .5; vec2 p = uv + v * t; if (p.x < 0. || p.y < 0. || p.x > 1. || p.y > 1.) continue; a += texture2D(inputBuffer, p); n += 1.; } sai = n > 0. ? a / n : cor; }`, { attributes: EffectAttribute.DEPTH | EffectAttribute.CONVOLUTION, uniforms: new Map<string, THREE.Uniform>([["invVP", new THREE.Uniform(new THREE.Matrix4())], ["camP", new THREE.Uniform(new THREE.Vector3())], ["VPa", new THREE.Uniform(new THREE.Matrix4())], ["forca", new THREE.Uniform(1)], ["asp", new THREE.Uniform(1.78)]]) }); } }
 class CorFx extends Effect { constructor() { super("CorFx", /* glsl */ `
 uniform float sat, con, vin, exp0; uniform vec2 solUV; uniform float solV; uniform vec3 solC;

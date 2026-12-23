@@ -81,7 +81,7 @@ export const cidadeM = (o: { fixo?: [number, number, number, number]; lado?: THR
   #endif
   vNW = normalize(mat3(modelMatrix) * wN); vW = (modelMatrix * wP).xyz; ${o.balanca ? `{ vec4 b0 = vec4(vW, 1.); float k = ${o.balanca.toFixed(3)} * transformed.y; vec2 v = vec2(sin(uT * 1.7 + vW.x * .35 + vW.z * .2), cos(uT * 1.3 + vW.z * .4)) * k; vW.xz += v; }` : ""}
   vec4 mvPosition = viewMatrix * vec4(vW, 1.0); gl_Position = projectionMatrix * mvPosition;`);
-    s.fragmentShader = CEU_GLSL + FRAG + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n float dC = length(vViewPosition); diffuseColor.rgb = materia(diffuseColor.rgb, dC);")
+    s.fragmentShader = CEU_GLSL + FRAG + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n float dC = length(vViewPosition); diffuseColor.rgb = materia(diffuseColor.rgb, dC); diffuseColor.rgb *= 1. - .30 * uNuv * (1. - uNoite) * smoothstep(.50, .66, fbm(vW.xz * .0065 + vec2(uT * .011, uT * .004)));")
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n if (abs(gAlt) > 0. || gVid > .9) normal = relevo(normal, -vViewPosition, gAlt);")
       .replace("#include <opaque_fragment>", `
   vec3 V_ = normalize(vW - cameraPosition), nW = normalize((vec4(normal, 0.) * viewMatrix).xyz); vec3 R_ = reflect(V_, nW); float fr = pow(1. - clamp(dot(-V_, nW), 0., 1.), 4.);
@@ -89,12 +89,17 @@ export const cidadeM = (o: { fixo?: [number, number, number, number]; lado?: THR
   else if (gVid > .001) { vec3 ref = mix(ceuLiso(normalize(vec3(R_.x, abs(R_.y) * .9 + .06, R_.z))), uZen, .12); outgoingLight = mix(outgoingLight, ref, gVid * (.16 + .84 * fr)); outgoingLight += uSolC * pow(max(dot(R_, uSolD), 0.), 90.) * gVid * 1.2 * step(uNoite, .5); }
   outgoingLight += gEmi;
 #include <opaque_fragment>`); };
-  m.customProgramCacheKey = () => `cid5|${o.fixo?.join() ?? ""}|${o.balanca ?? 0}`; return m; };
+  m.customProgramCacheKey = () => `cid6|${o.fixo?.join() ?? ""}|${o.balanca ?? 0}`; return m; };
 /** contorno: forte de perto, some no ar de longe */
 export const tracoM = () => { const m = new THREE.MeshBasicMaterial({ color: "#1a1530", side: THREE.BackSide });
   m.onBeforeCompile = (s) => { s.vertexShader = "attribute float aW;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
-  vec3 oN = normalize(normalMatrix * normal); vec2 oD = (projectionMatrix * vec4(oN, 0.0)).xy; float oL = length(oD), oZ = gl_Position.w, some = 1. - smoothstep(55., 125., oZ); float oF = max(1.5 / 540.0 * oZ, aW * projectionMatrix[1][1]) * some; if (oL > 1e-5) { oD /= oL; float asp = projectionMatrix[1][1] / projectionMatrix[0][0]; gl_Position.xy += vec2(oD.x / asp, oD.y) * oF; }`); };
-  m.customProgramCacheKey = () => "cid-traco1"; return m; };
+  #ifdef USE_INSTANCING
+  vec3 oN = normalize(normalMatrix * mat3(instanceMatrix) * normal);
+  #else
+  vec3 oN = normalize(normalMatrix * normal);
+  #endif
+  vec2 oD = (projectionMatrix * vec4(oN, 0.0)).xy; float oL = length(oD), oZ = gl_Position.w, some = 1. - smoothstep(55., 125., oZ); float oF = max(1.5 / 540.0 * oZ, aW * projectionMatrix[1][1]) * some; if (oL > 1e-5) { oD /= oL; float asp = projectionMatrix[1][1] / projectionMatrix[0][0]; gl_Position.xy += vec2(oD.x / asp, oD.y) * oF; }`); };
+  m.customProgramCacheKey = () => "cid-traco2"; return m; };
 export const ceuM = () => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: UC as unknown as Record<string, THREE.IUniform>, vertexShader: "varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }", fragmentShader: CEU_GLSL + "varying vec3 vD; void main() { vec3 d = normalize(vD); vec3 c = ceu(vec3(d.x, max(d.y, .0), d.z)); gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\n}" });
 export let AGORA: Hora = hora(7);
 export const poeHora = (h: number, t: number, o: { acesa?: number; molha?: number; nuvens?: number; /** escurece as paredes quando a luz é da cena, não da hora */ tinta?: string } = {}) => { const H = (AGORA = hora(h)); UC.uT.value = t; for (const [k, v] of [["uZen", H.zen], ["uHor", H.hor], ["uOpo", H.opo], ["uHalo", H.halo], ["uSolC", H.sol], ["uNev", H.nev]] as const) UC[k].value.set(v); UC.uSolD.value.set(...(H.dir as V3)); UC.uSolI.value = H.si; UC.uDens.value = H.dens; UC.uAlt.value = H.alt; UC.uJan.value = H.jan; UC.uNoite.value = H.noite; UC.uAcesa.value = o.acesa ?? H.acesa; UC.uMolha.value = o.molha ?? 0.45; UC.uNuv.value = o.nuvens ?? 1; UC.uTin.value.set(o.tinta ?? "#ffffff"); return H; };

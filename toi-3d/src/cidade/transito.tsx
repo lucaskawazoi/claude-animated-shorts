@@ -1,0 +1,14 @@
+// Trânsito das ruas comuns (a avenida tem dono): cada rua leva carros nos dois sentidos, em velocidade de passeio, que somem nas pontas. Revoada: bandos que cruzam o céu da cidade.
+import React from "react";
+import { V3 } from "../v4/num";
+import { RUAS } from "./mapa";
+import { CARRO, carro } from "./miudeza";
+import { Repete } from "./malhas";
+import { M, Obra, rnd } from "./obra";
+const S = RUAS.filter((r) => !r.nome.startsWith("Avenida") && r.w >= 5 && Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]) > 70), K = CARRO.length, POR = 5;
+const F = Array.from({ length: K * POR }, (_, i) => { const r = S[Math.floor(rnd(i * 3.7) * S.length)]; return { r, L: Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), u: rnd(i * 5.3), v: 5 + 4 * rnd(i * 7.9), s: rnd(i * 9.7) > 0.5 ? 1 : -1 }; });
+const onde = (i: number, t: number) => { const q = F[i], u0 = (((q.u + (q.v * t) / q.L) % 1) + 1) % 1, u = q.s > 0 ? u0 : 1 - u0, dx = (q.r.b[0] - q.r.a[0]) / q.L, dz = (q.r.b[1] - q.r.a[1]) / q.L, w = q.r.w * 0.16, k = Math.min(1, u0 * 14, (1 - u0) * 14); return k < 0.05 ? null : { p: [q.r.a[0] + dx * u * q.L - dz * w * q.s, 0.03 + 0.02 * Math.abs(Math.sin(t * 11 + i)), q.r.a[1] + dz * u * q.L + dx * w * q.s] as V3, ry: Math.atan2(-dz * q.s, dx * q.s), rz: 0.008 * Math.sin(t * 9 + i), k }; };
+const ave = (asa: number) => (o: Obra) => { o.esf([0, 0, 0], [0.62, 0.2, 0.2], "#f7f5ff", { ol: 0.03 }); o.esf([0.34, 0.06, 0], [0.2, 0.18, 0.18], "#f7f5ff", { ol: 0.02 }); o.cx([0.48, 0.04, 0], [0.12, 0.05, 0.06], "#ff9a3c", { ol: 0 }); for (const s of [-1, 1]) { const a: V3 = [0.12, 0.04, s * 0.06], b: V3 = [-0.16, 0.04, s * 0.06], c: V3 = [-0.12, 0.04 + 0.5 * asa, s * 0.72], d: V3 = [0.04, 0.04 + 0.5 * asa, s * 0.72]; if (s > 0) { o.quad(b, a, d, c, "#dfe3f7", { m: M.liso }); o.quad(a, b, c, d, "#c3cbe8", { m: M.liso }); } else { o.quad(a, b, c, d, "#dfe3f7", { m: M.liso }); o.quad(b, a, d, c, "#c3cbe8", { m: M.liso }); } } };
+const BANDO = 26, AVES = Array.from({ length: BANDO }, (_, i) => ({ b: Math.floor(i / 9), k: i % 9 }));
+export const Transito: React.FC<{ t: number; noite: number }> = ({ t, noite }) => (<>{CARRO.map((c, j) => <Repete key={c} nome={`carro-${j}`} f={(o) => carro(o, c, j * 1.7)} n={POR} onde={(i) => onde(j * POR + i, t)} />)}
+  {noite > 0.6 ? null : [0, 1, 2, 3].map((fa) => <Repete key={fa} nome={`ave-${fa}`} f={ave([-0.7, 0, 0.8, 0.1][fa])} n={BANDO} sombra={false} onde={(i) => { const { b, k } = AVES[i]; if (Math.floor(t * 9 + k * 0.37 + b) % 4 !== fa) return null; const a = t * (0.11 + 0.02 * b) + b * 2.1, R = 60 + 34 * b, cx = [-60, 70, 0][b], cz = [10, -10, -140][b], l = (k % 2 ? 1 : -1) * Math.ceil(k / 2); return { p: [cx + (R + l * 2.1) * Math.cos(a - Math.abs(l) * 0.035), 30 + 9 * b + 1.4 * Math.sin(a * 5 + k), cz + (R + l * 2.1) * Math.sin(a - Math.abs(l) * 0.035)] as V3, ry: -a - Math.PI / 2, rx: 0.2, k: 1.5 }; }} />)}</>);
