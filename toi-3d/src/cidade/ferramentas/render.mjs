@@ -6,7 +6,7 @@ import fs from "node:fs"; import path from "node:path"; import { execFileSync } 
 const [modo, comp, a, b, c] = process.argv.slice(2), T = path.join(process.env.HOME, ".cache/cidade", `${process.pid}`); fs.mkdirSync(T, { recursive: true }); process.env.TMPDIR = process.env.TEMP = process.env.TMP = T;
 const { bundle } = await import("@remotion/bundler"), { renderFrames, renderMedia, selectComposition, openBrowser } = await import("@remotion/renderer");
 const placa = process.env.RENDER_GPU === "1", gl = process.env.GL || (placa ? "angle" : "swangle"), browserExecutable = process.env.CHROME || "/usr/bin/google-chrome", chromiumOptions = { gl }, t0 = Date.now(), s = () => ((Date.now() - t0) / 1000).toFixed(0) + "s", leve = !!process.env.LEVE, esc = Number(process.env.ESC || 1);
-const serveUrl = await bundle({ entryPoint: path.resolve("src/cidade/index.ts"), publicDir: path.resolve("public"), enableCaching: false }); console.log("pacote", s(), "gl", gl);
+const serveUrl = await bundle({ entryPoint: path.resolve(process.env.ENTRADA || "src/cidade/index.ts"), publicDir: path.resolve("public"), enableCaching: false }); console.log("pacote", s(), "gl", gl);
 process.on("exit", () => { try { fs.rmSync(serveUrl, { recursive: true, force: true }); fs.rmSync(T, { recursive: true, force: true }); } catch { /* fica */ } });
 const vistos = new Set(), log = (l) => { if ((l.type === "error" || /^>>/.test(l.text)) && !vistos.has(l.text)) { vistos.add(l.text); console.log(`[${l.type}]`, l.text.slice(0, 1500)); } };
 if (modo === "vista") { // câmeras paradas: "x,y,z,ax,ay,az,fov,hora,t; …"
