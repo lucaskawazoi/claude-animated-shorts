@@ -7,6 +7,6 @@ const J = emenda([A, B, C, D], [0, 0.8, 1.4, 0.8]);
 /** atraso de cada trecho, em segundos */
 export const ATRASO = J.atraso;
 const [, b, c, d] = ATRASO, FIM = J.fim;
-export const VOO1: Folha = { nome: "voo1", dur: FIM, molha: 0.5, desloca: { casa: b, mercado: b, avenida: c, ponte: c, teatro: c, praca: c, escola: d },
+export const VOO1: Folha = { nome: "voo1", dur: FIM, molha: 0.5, sem: ["transito"], desloca: { casa: b, mercado: b, avenida: c, ponte: c, teatro: c, praca: c, escola: d },
   exp: [[0, 1.1], [0.9, 1.24], [2.4, 1.14], [6, 1.08], [9.3 + b, 1.12], [11 + b, 1], [24.5 + d, 1], [25.3 + d, 1.22], [28.2 + d, 1.05], [FIM - 1, 0.92]], horas: [[0, 5.92], [6, 6.45], [10.2 + b, 6.85], [17 + c, 7.15], [24 + d, 7.4], [FIM, 7.6]], mao: [[0, 0.3], [9 + b, 0.8], [FIM, 0.4]],
   rota: J.rota, deixas: J.deixas, leva: J.leva };
