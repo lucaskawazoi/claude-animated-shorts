@@ -2,4 +2,6 @@
 import React from "react";
 import { Composition } from "remotion";
 import { Capas5, N_CAPAS5 } from "./capa";
-export const Raiz5 = () => <React.Fragment><Composition id="TP5capa" component={Capas5} durationInFrames={N_CAPAS5} fps={25} width={1920} height={1080} /></React.Fragment>;
+import { FIMT, Teste5 } from "./teste";
+const T = { fps: 25, width: 1920, height: 1080 };
+export const Raiz5 = () => <React.Fragment><Composition id="TP5capa" component={Capas5} durationInFrames={N_CAPAS5} {...T} /><Composition id="TP5T" component={Teste5} durationInFrames={FIMT * 25} {...T} /><Composition id="TP5Tlista" component={Teste5 as any} durationInFrames={400} {...T} /></React.Fragment>;
