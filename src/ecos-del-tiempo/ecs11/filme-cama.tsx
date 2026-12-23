@@ -191,7 +191,7 @@ export const SHOTS_K: Shot[] = [plano(0, T_GUERRA, K1), plano(T_GUERRA, T_A, K2,
 export const CARTOES_K: Cartao[] = [];
 export const ROTULOS_K: Rotulo[] = [{ a: em("perder la guerra") - 0.35, b: em("y entregó más") + 0.1, txt: "MAPA REAL · 1846", cor: "branco" }, { a: em("más de la mitad"), b: em("con la gente"), txt: "MÁS DE LA MITAD", cor: "ouro" }];
 // legenda: some enquanto a cobija ou a tela já dizem a mesma frase em letras grandes
-export const MUDA_K: [number, number][] = [[0, 2.92], [TF1 + 0.12, em("Y ellos solo") - 0.02], [fim("siendo mexicanos.") + 0.12, T_PERO + 0.02], [em("no todos cruzaron") - 0.05, em("Y aquella primera") - 0.1]];
-export const CENTRO_K = (t: number) => ((t > 2.75 && t < em("Se movió la raya") - 0.02) || (t > em("Y ellos solo") - 0.02 && t < T_PERO - 0.02) ? 0.53 : t > TF0 - 0.3 && t < T_PERO - 0.02 ? 0.385 : t > T_PERO - 0.02 && t < T_GUERRA ? 0.777 : t < TF0 - 0.3 || (t > T_SUENO && t < T_VIA) ? 0.8 : (t > TF0 - 0.3 && t < TF1 + 0.4) || (t > T_PERO && t < T_GUERRA) || (t > em("Tres banderas, la") - 0.2 && t < T_D) ? 0.8 : 0.71);
+export const MUDA_K: [number, number][] = [[0, 2.92], [TF1 + 0.12, em("Y ellos solo") - 0.02], [T_PERO - 0.12, T_PERO - 0.035], [em("no todos cruzaron") - 0.05, em("Y aquella primera") - 0.1]];
+export const CENTRO_K = (t: number) => ((t > 2.75 && t < em("Se movió la raya") - 0.02) || (t > em("Y ellos solo") - 0.02 && t < T_PERO - 0.04) ? 0.53 : t > TF0 - 0.3 && t < T_PERO - 0.04 ? 0.385 : t > T_PERO - 0.04 && t < T_GUERRA ? 0.777 : t < TF0 - 0.3 || (t > T_SUENO && t < T_VIA) ? 0.8 : (t > TF0 - 0.3 && t < TF1 + 0.4) || (t > T_PERO && t < T_GUERRA) || (t > em("Tres banderas, la") - 0.2 && t < T_D) ? 0.8 : 0.71);
 // SOM: ver sons.py (o diretor monta a trilha).
 void RAZAO; void NP; void linha;

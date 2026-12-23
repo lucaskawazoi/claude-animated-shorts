@@ -8,7 +8,7 @@ import type { Cartao } from "./cartoes";
 import type { Rotulo } from "./rotulos";
 import { aparece, brilho, dP, Hc, KV, L, largura, mvs, ver } from "./pecas";
 import type { Pc } from "./pecas";
-import { CEN, CH, D, DF, fundo, Gv, img, sombra, treme, troca } from "./comum";
+import { CEN, CH, D, DF, Faixa, fundo, Gv, img, sombra, treme, troca } from "./comum";
 import { Bandera } from "./banderas";
 import { Hilo } from "./hilo";
 import { em, fim, q, T_B, T_SUENO } from "./tempos";
@@ -104,6 +104,8 @@ const HILO1: Pts = (t) => {
 const rabo = (p: Pc, fx: number, fy: number, m: (t: number) => Mv, k: number): Pts => (t) => { const [x, y] = mao(p, fx, fy, m(t)), s = Math.sin(t * 5 + k) * 9; return [[x, y], [x + s * 0.4, y + 24], [x + s, y + 50], [x + s * 1.7, y + 70]]; };
 const chicos = (p: Pc, ph: number, ...sw: [number, string][]): Pc & { sw: [number, string][] } => ({ src: "vec-fila-1", px: p.px + (0.475 - 0.5) * largura(p), py: p.py - p.ph * 0.5, ph, d: p.d - 0.004, base: true, sw });
 const CH1 = chicos(PUE, 34);
+// de quem é cada ponta do fio (dois leitores não souberam quem eram os dois homens): os comissários de cada país
+const pais = (x: string, p: Pc, from: number, m: (t: number) => Mv): Layer => Hc(TND, (a, b) => <Faixa w={a} h={b} t={x} from={from} fs={0.74} />, [p.px + (p === TOP ? 16 : 0), p.py - p.ph - (p === TOP ? 56 : 40)], D - 0.05, 250, 50, { mv: mvp(TND, (t) => ({ dx: m(t).dx, rot: 0.8 * Math.sin(t * 3) })) });
 const B1: Shot = {
   a: T_B, b: T1, focus: 10, desf: () => 0,
   cam: [KV(T_B, ver(TND, [518, 828], D, 0.87), 0), KV(PROB - 0.02, ver(TND, [516, 828], D, 0.9), 0, "l"), KV(PROB + 0.34, ver(TND, [382, 690], D, 1.1), -1.2, "o"), KV(MAPA - 0.22, ver(TND, [402, 688], D, 1.15), -0.8, "l"),
@@ -117,6 +119,7 @@ const B1: Shot = {
     fio(TND, D - 0.004, HILO1, 15, 0, { mv: (t) => ({ o: orgulho(t) ? 1 : 0 }) }),
     fio(TND, D - 0.006, rabo(TOP, 0.79, 0.725, mvT, 0), 13, 0, { mv: (t) => ({ o: t > PIERDE && t < AGARRA ? 0 : 1 }) }),
     fio(TND, D - 0.006, (t) => (orgulho(t) ? rabo(GRA, 0.53, 0.6, mvG, 2) : rabo(GRA, 0.2, 0.715, mvG, 2))(t), 13),
+    pais("ESTADOS\nUNIDOS", TOP, T_B + 0.12, mvT), pais("MÉXICO", GRA, T_B + 0.3, mvG),
     LARGA(TND, 930, 400, D - 0.03),
     Hc(TND, (w, h) => <Mapa w={w} h={h} borda={MAPA - 0.05} />, [520, 1087], D - 0.05, 738, 300),
   ],
