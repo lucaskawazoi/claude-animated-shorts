@@ -11,7 +11,8 @@ import { Raio } from "../v4/ator";
 import { GEO, Seg, TM, Traco } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { Ceu7, Luz7, Predio, Rua7 } from "../v4/lugar-rua";
-import { OnibusA } from "../v4/coisas-10";
+import { Alunos, JAN, OnibusA } from "../v4/coisas-10";
+import { Lia } from "../v4/cena06";
 import { Mochila } from "../v4/mundo";
 import { Fitas, Halo, OURO, ROSA, leque } from "./fios";
 
@@ -59,8 +60,28 @@ const ponteD = (c: Ctx): Saida => {
       <Fitas L={L} cam={cam.p} c={OURO} op={0.55} /><Halo p={T} s={1.3} cam={cam.p} op={0.3} o={12} />
       <Vivo d={HEROI} at={() => g} t={c.t} t0={0} cam={cam.p} q={2048} seed={1} semMola vida={0} ol={0.9} cabeca={<Aceso s={1.7} />} /></>) };
 };
+// 3 · a mochila e o ônibus cheio, com a Lia torcendo no meio (a do episódio com mais gente)
+const turmaOnibus = (c: Ctx): Saida => {
+  const cam: Cam = { p: [0, 1.2, 5.5], l: [0, 1.44, 0], fov: 31 };
+  const f = { p: P0(F.sagaz, both([0.5, 0.86, 0.02], "aberta"), { cp: -0.1, np: -0.04, ny: -0.12, nr: -0.04, sh: 0.3, gx: -0.5, f0: [0.25, 0, 0], f1: [0.25, 0, 0] }), w: { pos: [1.02, -0.3, 0.45] as V3, ry: -0.12, k: 1.08 } }, T = naCabeca(HEROI, solve(HEROI, f.p, f.w), [0.03, 0.72, 0.05]);
+  const m = { p: P0(F.forcaUm, both([0.8, 0.0, 0.6], "aberta"), { fx: 1.42, np: -1.12, ny: 0.16, y: -0.3, tu: 1.7, sweat: 1, blush: 1 }), w: { pos: [-1.42, 0.03, 0.62] as V3, ry: 0.16, k: 0.98 } }, t0 = naCabeca(HEROI, solve(HEROI, m.p, m.w), [0.02, 0.56, 0]);
+  const li = { p: P0(F.alegre, both([0.5, 0.9, 0.12], "punho"), { cp: -0.1, np: -0.05, ny: -0.42, nr: -0.08 }), w: { pos: [-0.36, 0.05, 1.05] as V3, ry: -0.42, k: 0.62 } };
+  const L = React.useMemo(() => leque(900, [[-16, 0.5, -16], [17, 9, -7]], add3(T, [0, 0.05, -0.3]), [0.01, 0.036], 1.6, 0.04), []), R = React.useMemo(() => [{ a: [-0.42, 0.62, 1.2] as V3, m: [-0.7, 0.98, 1.6] as V3, b: add3(t0, [0.06, 0.02, 0.4]), w: 0.085 }], []);
+  const CARA = [F.susto, F.grito, F.alegre, F.espanto, F.panico, F.grito, F.gargalha, F.susto, F.espanto, F.alegre];
+  return { cam, luz: <><Luz7 hora="manha" alvo={[0, 1, 0]} r={3.5} k={0.92} dir={[-0.35, 0.8, 1]} /><pointLight position={add3(T, [0, 0.35, 0.7])} color="#ffc94a" intensity={2.4} distance={4} /></>, foco: 4.8, faixa: 6, boke: 1.2, ao: 0.2, sat: 0.2, contraste: 0.12, vin: 0.08, nevoa: ["#3f8ff0", 14, 60],
+    nos: (<><mesh position={[0, 6, -34]}><planeGeometry args={[120, 40]} /><meshBasicMaterial color="#0f5fd6" fog={false} toneMapped={false} /></mesh><mesh position={[0, 0.4, -33.5]}><planeGeometry args={[120, 9]} /><meshBasicMaterial color="#2f86ea" fog={false} toneMapped={false} /></mesh><mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[90, 70]} /><meshToonMaterial color="#9fb2f2" /></mesh>
+      {CIDADE.map(([x, z, n, w], i) => <Predio key={i} p={[x * 1.25, -4.2, z - 6]} n={3 + (i % 2)} w={w} d={7} c={["#e8703f", "#8f63e0", "#e0486a", "#2fae86", "#e8973a"][i]} luz={0} />)}
+      <Halo p={[T[0], T[1] + 0.3, -3]} s={8} cam={cam.p} c="#fff08a" op={0.55} o={2} />
+      <group position={[0.8, 1.7, -0.45]} rotation={[0.1, -0.2, -0.07]} scale={0.44}><OnibusA p={[0, 0, 0]} olho={1} cor={["#f0483e", "#b92a2c", "#ff7a66"]}><Alunos n={10} tt={c.t} cam={cam.p} q={512} at={(i) => () => ({ p: P0(CARA[i], both(i % 3 ? [0.42, 0.42, 0.62] : [0.5, 0.9, 0.3], "aberta"), { ny: 0.1, tears: 0 }), w: { pos: [JAN(Math.floor(i / 2)) + (i % 2 ? 0.27 : -0.25), 0.74 + 0.03 * (i % 3), 0.5], ry: 0.1, k: 0.56 } })} /></OnibusA></group>
+      <Fitas L={L} cam={cam.p} c={OURO} op={0.5} /><Halo p={T} s={1.3} cam={cam.p} op={0.6} o={12} /><Fitas L={R} cam={cam.p} c={ROSA} op={1} o={11} />
+      <Vivo d={HEROI} at={() => f} t={c.t} t0={0} cam={cam.p} q={2048} seed={1} semMola vida={0} ol={0.9} cabeca={<Aceso />} />
+      <Lia d={{ ...LIA, hair: "nenhum" as any }} at={() => li} t={c.t} cam={cam.p} q={2048} vida={0} alto={0.6} ol={0.8} />
+      <group position={[-1.56, 0.66, -0.12]} rotation={[0.1, 0.24, -0.12]} scale={3.05}><Mochila p={[0, 0, 0]} c="#ff5f9e" ry={0} />{([[-0.1, 0.45, 0.02, 0.13], [0.02, 0.46, 0.03, 0.15], [0.12, 0.45, 0.0, 0.12]] as const).map(([x, y, z, r], i) => <TM key={i} geo={GEO.sphM} c={["#c9cbe0", "#b3b6d2", "#dcdcf0"][i]} p={[x, y, z]} r={[0.3 * i, i, 0.4]} s={[r, r * 0.8, r * 0.9]} ol={2.4} />)}</group>
+      <Vivo d={HEROI} at={() => m} t={c.t} t0={0} cam={cam.p} q={2048} seed={2} semMola vida={0} ol={0.9} /></>),
+    dom: <><Rotulo x={34} y={176} num="1" un="PESSOA" tom="verm" s={0.6} /><Rotulo x={1080} y={1020} num="1" un="MILHÃO" tom="verde" s={0.76} rot={-3} /></> };
+};
 const DIV = [860, 700]; // x da linha que divide, em cima e embaixo
-const CAPAS = [mochilaOnibus];
+const CAPAS = [mochilaOnibus, turmaOnibus];
 export const N_CAPAS2 = CAPAS.length + 1;
 const Uma: React.FC<{ i: number }> = ({ i }) => { const { width, height } = useVideoConfig(); return <Tela s={CAPAS[i]({ t: 3, tt: 3, d: 6, f: 75 })} chave={`tp2b${i}`} w={width} h={height} />; };
 const Dupla: React.FC = () => { const { width: w, height: h } = useVideoConfig(), k = w / 1920, C = { t: 3, tt: 3, d: 6, f: 75 }, pol = (p: number[][]) => `polygon(${p.map(([x, y]) => `${x * k}px ${y * k}px`).join()})`;
