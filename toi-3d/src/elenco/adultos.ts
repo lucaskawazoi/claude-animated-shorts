@@ -1,0 +1,19 @@
+// Os quatro adultos do TOPETE. `X0` = como era até 23/12 (para comparar); `X` = com o corpo de `<x>-corpo.tsx`. Não importe `gente.ts` daqui.
+import { Def } from "../v4/atuar";
+import { LIA, NORA as N8 } from "../v4/elenco";
+import { AVO as A8 } from "../v4/coisas-l2";
+import { GIL8 } from "../v4/coisas-l1";
+import * as cM from "./mae-corpo";
+import * as cA from "./avo-corpo";
+import * as cG from "./gil-corpo";
+import * as cN from "./nora-corpo";
+export const novo = (d: Def, c: { CORPO: Def["pessoa"]; NOVO: Partial<Def> }): Def => ({ ...d, ...(Object.keys(c.CORPO ?? {}).length ? { pessoa: c.CORPO } : {}), ...c.NOVO });
+/** a mãe: macacão laranja de turno (faixa clara, zíper, cinto grafite), mãos pretas de graxa, cabelo do mesmo azul do dele (vem em `CabecaMae`) */
+export const MAE0: Def = { ...N8, id: "mae0", k: 0.58, leg: 0.9, torso: 0.98, sh: 0.32, arm: 0.98, aR: 0.088, girth: 0.92, top: "#ff8a1f", topD: "#c75f0c", legs: "#f08219", shoe: "#3b3560", shoeD: "#241f40", hair: "nenhum" as any, hairC: "#2b2764", hairD: "#5d55c0", glasses: undefined, paint: "liso", face: { ...LIA.face, gap: false, blush: 0.15, bags: 0.45, brow: "#2b2764", rx: 0.07, ry: 0.112 } };
+export const MAE: Def = novo({ ...MAE0, id: "mae-turno" }, cM);
+export const AVO0: Def = { ...A8, id: "avo0" };
+export const AVO: Def = novo(A8, cA);
+export const GIL0: Def = { ...GIL8, id: "gil0" };
+export const GIL: Def = novo(GIL8, cG);
+export const NORA0: Def = { ...N8, id: "nora0" };
+export const NORA: Def = novo(N8, cN);

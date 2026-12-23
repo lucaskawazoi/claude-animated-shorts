@@ -82,8 +82,8 @@ export const FitaPescoco: React.FC<{ j: J; bal?: number; c?: string; puxa?: V3 }
   const g = tb.set([...esq, P(0, -0.03, -0.15), ...dir], () => [0.042, 0.011], V(0, 0, 1).applyQuaternion(j.qc));
   return <TM geo={g} c="#ffffff" map={fitaT} ol={0.7} />;
 };
-export type AvoP = Omit<GenteP, "d" | "corpo" | "oculos"> & { oculos?: number; bal?: number; semFita?: boolean; puxa?: (j: J) => V3 | undefined };
-export const Avo: React.FC<AvoP> = ({ oculos, bal, semFita, puxa, ...r }) => <Gente {...r} d={AVO} pes={PANTUFAS} cabeca={<>{<CabecaAvo oculos={oculos} />}{r.cabeca}</>} corpo={(j) => <><Saia d={AVO} j={j} map={saiaAvo} bainha={0.6} larg={0.46} />{semFita ? null : <FitaPescoco j={j} bal={bal} puxa={puxa?.(j)} />}</>} />;
+export type AvoP = Omit<GenteP, "d" | "corpo" | "oculos"> & { d?: Def; oculos?: number; bal?: number; semFita?: boolean; puxa?: (j: J) => V3 | undefined };
+export const Avo: React.FC<AvoP> = ({ d, oculos, bal, semFita, puxa, ...r }) => <Gente {...r} d={d ?? AVO} pes={d?.pessoa?.Pe ? undefined : PANTUFAS} cabeca={<>{<CabecaAvo oculos={oculos} />}{r.cabeca}</>} corpo={(j) => <><Saia d={d ?? AVO} j={j} map={saiaAvo} bainha={0.6} larg={0.46} />{semFita ? null : <FitaPescoco j={j} bal={bal} puxa={puxa?.(j)} />}</>} />;
 
 /** ponta da fita vista na escala de 2 cm: `de` em cima, `ate` embaixo (mundo) */
 const fitaG = once(() => desenho("fita-grande", 0.25, 2, 900, (g) => { g.fillStyle = "#ffd23f"; g.fillRect(-0.125, -1, 0.25, 2); g.fillStyle = "#3a2550"; for (let i = 0; i < 50; i++) { const y = 0.96 - i * 0.04, l = i % 5 ? 0.045 : 0.085; g.fillRect(-0.125, y, l, 0.005); } for (let i = 0; i < 10; i++) txt(g, String(i + 1), 0.045, 0.94 - i * 0.2 - 0.09, 0.075, { color: "#3a2550" }); g.fillStyle = "#b9c0d4"; g.fillRect(-0.125, 0.94, 0.25, 0.06); g.strokeStyle = INK; g.lineWidth = 0.006; g.strokeRect(-0.125, 0.94, 0.25, 0.06); }));
