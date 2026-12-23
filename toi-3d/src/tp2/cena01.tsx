@@ -1,21 +1,20 @@
 // TP2 · cena 1 (4,90 a 29,29 s): o bebê na prova de matemática. A turma olha para −z; quase tudo se vê da lousa para a turma (câmera em −z: +x do mundo = ESQUERDA da tela).
 // A folha fica com a frente para a câmera e de cabeça para baixo para ele: é a mesma folha que o Gil larga em pé e que tomba em cima da mesa.
 import React from "react";
-import * as THREE from "three";
 import { Cam, Ctx, Plano } from "../v4/palco";
-import { PI, V3, cl, ease, kf, mix, ns, sm, win } from "../v4/num";
+import { PI, V3, cl, ease, kf, mix, sm, win } from "../v4/num";
 import { Def, F, Pose, PoseP, P, World, naCabeca, seq, solve, viva } from "../v4/cena-util";
 import { GEO, Placa, TM } from "../v4/malha";
 import { TEO } from "../v4/elenco";
 import { GIL8 as GILD, naMao } from "../v4/coisas-l1";
 import { Carteira, Lampada, Lapis, Sala, TAB, aluno, senta } from "../v4/lugar-sala";
-import { AT, Gil, S, V, W, both } from "../v4/l1-util";
+import { AT, Gil, S, V, W } from "../v4/l1-util";
 import { luzSala } from "../v4/cena09";
 import { Estalo, NaLente, Riscos, tremor } from "../v4/efeitos";
 import { Halo } from "../v4/coisas";
 import { BEBE, Bebe } from "./gente";
 import { Baba } from "./coisas";
-import { CadeiraVazada, FioBaba, FolhaP, FolhaZero, FraldaFofa, Mosca, PilhaLivros, Pingo, RelogioVolta, Splash, Teto, ZERO, solT } from "./coisas-c01";
+import { CadeiraVazada, FioBaba, FolhaP, FolhaZero, FraldaFofa, Mosca, PilhaLivros, Pingo, RelogioVolta, Splash, Teto, solT } from "./coisas-c01";
 
 // ---------------- lugares ----------------
 /** a sala desta cena: 3 fileiras de 5, mais juntas que as da v4; o bebê no meio da primeira, o Teo ao lado */
@@ -103,7 +102,7 @@ const p16 = (c: Ctx) => { const t = c.tt, cam: Cam = { p: [0.2, 1.12 - 0.02 * t,
     { luz: luz([0, 1, -1.2], 1.9), foco: [0, 1.02, -1.25], faixa: 0.8, boke: 2.3, ao: 0.16, tremor: tremor(t, [[0.22, 0.012]]) }); };
 
 // ---------------- 1.7 «Olha para ele.» o Gil do tamanho de um prédio ----------------
-const p17 = (c: Ctx) => { const t = c.tt, cam: Cam = { p: [0.17, 0.8, -1.36], l: [0.0, 1.57 + 0.03 * t, -2.42], fov: 46, roll: 0.04 };
+const p17 = (c: Ctx) => { const t = c.tt, cam: Cam = { p: [0.17, 0.8, -1.36], l: [0.0, 1.65 + 0.03 * t, -2.42], fov: 48, roll: 0.04 };
   return S(cam, <><Sala t={c.t} semFundo semMesa semTeto /><Teto />
     <Gil c={c} cam={cam.p} q={1400} seed={9} vida={0.35} cab={{ tufos: [0.15, 0.1] }} at={(s) => ({ p: seq(s, [[0, [F.neutro, { m0: [0.05, -0.7, -0.5], m1: [0.05, -0.7, -0.5], np: 0.1, gy: -0.2, cp: 0.05, o0: 0.8, o1: 0.8 }]], [0.16, [F.tedio, { np: 0.5, cp: 0.24, gy: -0.6, o0: 0.7, o1: 0.7, bags: 0 }], 0.3, "io"], [0.62, [{ b1: 0.75, a1: -0.2, b0: -0.15 }], 0.12]]), w: W(0, -2.42, 0.03, undefined, TAB) })} /></>,
     { luz: luzSala([0, 1.4, -2.4], 2.0, [-0.5, 0.7, 0.75]), foco: [0, 1.7, -2.2], faixa: 0.9, boke: 1.6, ao: 0.2 }); };
@@ -122,9 +121,9 @@ const desce = (t: number) => kf(t, [[0, 0.1], [0.3, 0.2, "out"], [0.84, 0.62, "i
 const PLATEIA: [number, number, number, number, number][] = [[6, 0.74, -0.06, 0.86, 0.02], [8, -0.74, -0.04, 0.84, 0.07], [5, 1.24, 0.3, 0.98, 0.12], [9, -1.24, 0.28, 1.0, 0.04], [11, 0.74, 0.62, 1.2, 0.1], [13, -0.72, 0.6, 1.22, 0.16], [10, 1.5, 0.95, 1.22, 0.08], [14, -1.5, 0.95, 1.2, 0.13], [7, 0.02, 0.5, 1.42, 0.05]];
 const Plateia: React.FC<{ c: Ctx; cam: Cam; q?: number }> = ({ c, cam, q = 640 }) => (<>{PLATEIA.map(([i, x, z, hy, a]) => <V key={i} c={c} d={aluno(i)} cam={cam.p} q={q} lod={1} seed={i * 2.3 + 1} at={(s) => { const u = desce(Math.max(0, s - a)), la = x < 0 ? -1 : 1, post = sm(CAI + 0.02, CAI + 0.16, s - a * 0.4), k = mix(cl(u * 1.05), 0.62, post), p = seq(s, [[0, [i % 2 ? F.espanto : F.susto, { shk: 0, sweat: 0, mo: 0.08 + 0.34 * u, mr: 1, mc: 0, mw: 0.42, o0: 1.2, o1: 1.2, gx: la * 0.7, gy: -0.2 - 0.6 * u, cp: 0.1 + 0.3 * k, np: 0.02 + 0.12 * k, cr: la * 0.3 * k, nr: la * 0.34 * k, ny: la * 0.42, ag: 0.05 + 0.2 * k, m0: [0.1, -0.5, 0.5], m1: [0.1, -0.5, 0.5], h0: "aberta", h1: "aberta" }], 0], [CAI + 0.04 + a * 0.3, [F.alegre, { gy: -0.6 }], 0.12]]), d = aluno(i), w = W(x, z, PI), h = solve(d, p, w).head.clone().applyMatrix4(solve(d, p, w).root).y; return { p, w: { ...w, pos: [x, (hy - h) * k, z] } }; }} />)}</>);
 const p19 = (c: Ctx) => { const t = c.tt, u = desce(t), foi = t >= CAI, IN = 0.24, th = PI / 2 - IN, fx = -0.15, hz = FZ - FS / 2, q1: V3 = [fx + 0.28 * FS, TAMPO + 0.85 * FS * Math.cos(th) + 0.004, hz + 0.85 * FS * Math.sin(th)];
-  const at: AT = (s) => ({ p: seq(s, [[0, [F.fofo, PES, { np: 0.06, cp: 0.12, mo: 0.14, mw: 0.32, mc: 0.5, gy: -0.5, tears: 0 }]], [0.3, [F.vesgo, { np: 0.16, cp: 0.24, gy: -0.8, mo: 0.16, mw: 0.32, mr: 0.6 }], 0.3, "io"], [0.86, [{ np: 0.1, b0: 1, b1: 1 }], 0.16], [1.06, [{ np: 0.18 }], 0.26, "io"], [CAI, [F.fofo, { np: 0.06, mo: 0, mc: 0.9, mw: 0.42, gy: -0.6, tears: 0 }], 0.12]]), w: noBanco({ w0: [[0.19, TAMPO + 0.03, -1.27], 1], w1: [[-0.2, TAMPO + 0.03, -1.27], 1], al0: 1.35, al1: 1.35 }, Y0 + 0.13, -1.02) });
-  const j = junta(BEBE, at, c, 10, 0.4), a = labio(BEBE, j, 0.0, 0.035), r = mix(0.013, 0.028, sm(0, 1.2, t)), chao = q1[1] + r * 0.9, b: V3 = [mix(a[0], q1[0], sm(0.1, 1.3, t)) + 0.006 * Math.sin(t * 5.2) * (1 - u), mix(a[1] - 0.014, chao, u), mix(a[2] - 0.006, q1[2], sm(0.2, 1.4, t))];
-  const cam: Cam = { p: [mix(0.14, 0.06, sm(0, 1.4, t)), kf(t, [[0, 1.26], [1.45, 0.985, "io"]]), kf(t, [[0, -2.62], [1.45, -1.94, "io"], [2.1, -1.91, "lin"]])], l: [mix(0, q1[0], sm(0, 1.4, t)), kf(t, [[0, 1.2], [1.45, 0.862, "io"], [CAI, 0.85], [CAI + 0.2, 0.858, "out"]]), -1.24], fov: 34 };
+  const at: AT = (s) => ({ p: seq(s, [[0, [F.fofo, { f0: [0.2, 0.1, -0.5], f1: [0.2, 0.1, -0.5], np: 0.06, cp: 0.12, mo: 0.14, mw: 0.32, mc: 0.5, gy: -0.5, tears: 0 }]], [0.3, [F.vesgo, { np: 0.16, cp: 0.24, gy: -0.8, mo: 0.16, mw: 0.32, mr: 0.6 }], 0.3, "io"], [0.86, [{ np: 0.1, b0: 1, b1: 1 }], 0.16], [1.06, [{ np: 0.18 }], 0.26, "io"], [CAI, [F.fofo, { np: 0.06, mo: 0, mc: 0.9, mw: 0.42, gy: -0.6, tears: 0 }], 0.12]]), w: noBanco({ w0: [[0.13, TAMPO + 0.035, -1.255], 1], w1: [[-0.2, TAMPO + 0.03, -1.27], 1], pl0: [-0.9, -0.2, 0.3], al0: 1.35, al1: 1.35 }, Y0 + 0.1, -1.02) });
+  const j = junta(BEBE, at, c, 10, 0.4), a = labio(BEBE, j, 0.0, 0.035), r = mix(0.014, 0.035, sm(0, 1.2, t)), chao = q1[1] + r * 0.9, b: V3 = [mix(a[0], q1[0], sm(0.1, 1.3, t)) + 0.006 * Math.sin(t * 5.2) * (1 - u), mix(a[1] - 0.014, chao, u), mix(a[2] - 0.006, q1[2], sm(0.2, 1.4, t))];
+  const cam: Cam = { p: [mix(0.14, 0.06, sm(0, 1.4, t)), kf(t, [[0, 1.26], [1.45, 0.985, "io"]]), kf(t, [[0, -2.62], [1.45, -1.94, "io"], [2.1, -1.91, "lin"]])], l: [mix(0, q1[0], sm(0, 1.4, t)), kf(t, [[0, 1.2], [0.4, 1.19], [1.45, 0.862, "io"], [CAI, 0.85], [CAI + 0.2, 0.858, "out"]]), -1.24], fov: 34 };
   return S(cam, <><Fundo c={c} /><Posto /><Plateia c={c} cam={cam} />{[5, 6, 8, 9, 10, 11, 12, 13, 14].map((i) => <Carteira key={i} p={[LG(i)[0], 0, LG(i)[1] + 0.9]} i={i} semCadeira />)}
     <FolhaP p={[fx, TAMPO + (FS / 2) * Math.cos(th) + 0.002, hz + (FS / 2) * Math.sin(th)]} r={[th, PI, 0]} s={FS} onda={(x, y) => foi ? 0.05 * Math.exp(-(t - CAI) * 8) * Math.sin((t - CAI) * 50) * Math.exp(-((x + 0.28) ** 2 + (y - 0.35) ** 2) * 14) : 0} />
     <group position={q1} rotation={[-IN, 0, 0]}><Baba p={[0, 0, 0]} u={foi ? ease("elas", (t - CAI) / 0.5) : 0} s={0.036} /><Splash p={[0, 0.006, 0]} u={t - CAI} s={0.034} n={11} /></group>
@@ -198,4 +197,3 @@ export const C01: Plano[] = [
   { id: "t1.7", t0: 15.4, f: p17 }, { id: "t1.8", t0: 16.25, f: p18 }, { id: "t1.9", t0: 17.05, f: p19 }, { id: "t1.10", t0: 19.15, f: p110 }, { id: "t1.11", t0: 20.65, f: p111 }, { id: "t1.12", t0: 21.35, f: p112 },
   { id: "t1.13", t0: 22.05, f: p113 }, { id: "t1.14", t0: 23.75, f: p114 }, { id: "t1.15", t0: 25.15, f: p115 }, { id: "t1.16", t0: 26.6, f: p116 }, { id: "t1.17", t0: 27.42, f: p117 },
 ];
-void ns; void both; void ZERO; void THREE;

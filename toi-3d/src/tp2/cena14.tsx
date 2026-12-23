@@ -1,3 +1,37 @@
-// TP2 · cena 14
-import { Plano } from "../v4/palco";
-export const C14: Plano[] = [];
+// TP2 · cena 14 (354,1 a 374,6 s): sábado, dois fósforos. O sete ou o um: a sombra do sete fica na parede.
+import React from "react";
+import { Ctx, Plano, Saida } from "../v4/palco";
+import { F, M, P, World, seq, solve } from "../v4/cena-util";
+import { PI, V3, add3, cl, kf3, mix, sm } from "../v4/num";
+import { HEROI, TEO } from "../v4/elenco";
+import { V as Vv } from "../v4/l1-util";
+import { mundo } from "../v4/util-l2";
+import { GEO, Seg, TM } from "../v4/malha";
+import { Ceu, Cx } from "../v4/mundo";
+import { LuzQuarto, Quarto } from "../v4/quarto";
+import { Doze } from "./gente";
+import { Fosforos, Puf, Vela } from "./coisas";
+import { Relo } from "./cena25";
+import { PaoVela } from "./abre";
+import { PL0, PL1 } from "./cena06";
+
+const TAMPO = 0.557, noQuarto = (c: Ctx, cam: Saida["cam"], nos: React.ReactNode, o: Partial<Saida> & { alvo?: V3; r?: number; fora?: React.ReactNode } = {}): Saida => { const { alvo = [0.3, 0.8, -0.9], r = 2.2, fora, ...s } = o; return { cam, luz: <LuzQuarto hora="dia" alvo={alvo} r={r} />, foco: 2, faixa: 3, boke: 1, nos: <><Quarto t={c.t} hora="dia" fora={fora} janela={fora ? 1 : 0} semLuminaria />{nos}</>, ...s }; };
+const HW: World = { pos: [0.3, 0, -0.55], ry: 0.05, pl0: PL0, pl1: PL1 };
+const p1 = (c: Ctx): Saida => { const { tt } = c, cam = { p: [0.36, 0.86, -0.78 - 0.04 * tt] as V3, l: [0.32, 0.6, -1.36] as V3, fov: 34, near: 0.02 }; return noQuarto(c, cam, <Fosforos p={[0.32, TAMPO + 0.035, -1.38]} r={[0, 0.25, 0]} L={0.17} n={2} abre={0.25 + 0.45 * sm(0.2, 0.7, tt)} />, { alvo: [0.32, 0.6, -1.38], r: 0.7, faixa: 0.6 }); };
+const com = (c: Ctx, cam: Saida["cam"], pose: (u: number) => { p: any; w: World }, n0: number, n1: number, k = 1) => { const s = pose(c.tt), a = mundo(solve(HEROI, s.p, s.w), 0, 0.03), b = mundo(solve(HEROI, s.p, s.w), 1, 0.03); return <><Vv c={c} d={HEROI} cam={cam.p} seed={1} q={1100} at={pose} />{n0 >= 0 ? <Vela n={n0} p={add3(a, [0, 0.0, 0.03])} h={0.17 * k} t={c.t} cam={cam.p} /> : null}{n1 >= 0 ? <Vela n={n1} p={add3(b, [0, 0.0, 0.03])} h={0.17 * k} t={c.t} cam={cam.p} /> : null}</>; };
+const p2 = (c: Ctx): Saida => { const cam = { p: [0.3, 1.02, 1.15 - 0.06 * c.tt] as V3, l: [0.3, 0.86, -0.6] as V3, fov: 34 }; return noQuarto(c, cam, com(c, cam, (u) => ({ p: seq(u, [[0, [P(F.determinado), { m0: [0.2, -0.3, 0.7], m1: [0.2, -0.3, 0.7], h0: "punho", h1: "punho", np: 0.15 }]], [0.35, [F.alegre, { m0: [0.32, 0.06, 0.7], np: 0 }], 0.2, "back"], [0.85, [{ m1: [0.32, 0.06, 0.7] }], 0.2, "back"]]), w: HW }), 7, 2)); };
+const foraTeo = (c: Ctx, at: (u: number) => { p: any; w: World }, cam: V3, diz?: [number, number]) => { const s = at(c.tt), b = mundo(solve(TEO, s.p, s.w), 1, 0.05), bal = 0.5 * Math.sin(c.t * 8); return <><Ceu t={c.t} /><Cx s={[30, 0.1, 14]} c="#7fd65a" p={[0, -0.3, -9]} noOl />{[-4, 0.2, 4.4].map((x, i) => <React.Fragment key={x}><Seg a={[x, -0.2, -8]} b={[x, 1.2, -8]} r={0.14} c="#a0683a" /><TM geo={GEO.sph} c={i % 2 ? "#58c04a" : "#4aae45"} p={[x, 1.9, -8]} s={[2.4, 2.2, 1.6]} /></React.Fragment>)}<Vv c={c} d={TEO} cam={cam} seed={4} q={1100} at={at} diz={diz} />{[-1, 1].map((k) => <group key={k} position={add3(b, [0, 0.0, 0.03])} rotation={[0, 0, bal + k * 0.28]}><Cx s={[0.1, 0.2, 0.008]} c={k > 0 ? "#ffd23f" : "#ff6fa3"} p={[0, 0.13, 0.004 * k]} rd={0.01} /><Cx s={[0.1, 0.012, 0.01]} c="#ffffff" p={[0, 0.17, 0.004 * k]} noOl /><TM geo={GEO.tor} c="#ffffff" p={[0, 0.11, 0.008 * k + 0.004]} s={[0.055, 0.055, 0.04]} noOl /></group>)}</>; };
+const TW: World = { pos: [1.15, 0.28, -2.25], ry: 0 };
+const teoP = (u: number) => ({ p: { ...seq(u, [[0, [P(F.gargalha), { m1: [0.28, 0.18, 0.55], h1: "punho", m0: [-0.05, -0.1, 0.6], h0: "aberta" }]]]), y: 0.04 * Math.abs(Math.sin(u * 9)) }, w: TW });
+const p3 = (c: Ctx): Saida => { const cam = { p: [mix(0.4, 0.75, sm(0, 2.6, c.tt)), 1.32, 1.1] as V3, l: [1.1, 1.3, -1.8] as V3, fov: 36 }; return noQuarto(c, cam, <Vv c={c} d={HEROI} cam={cam.p} seed={1} q={700} at={() => ({ p: seq(0, [[0, [P(F.espanto), { ny: 0 }]]]), w: { pos: [0.55, 0, -0.9], ry: PI - 0.5 } })} />, { fora: foraTeo(c, teoP, cam.p), alvo: [0.9, 1.1, -1.4], foco: [1.15, 1.3, -2.2], faixa: 2 }); };
+const p4 = (c: Ctx): Saida => { const cam = { p: [1.12, 1.4, -0.55 - 0.05 * c.tt] as V3, l: [1.15, 1.34, -2.2] as V3, fov: 38 }; return noQuarto(c, cam, null, { fora: foraTeo(c, (u) => ({ p: seq(u, [[0, [P(F.grito), { m1: [0.36, 0.2, 0.5], h1: "punho", m0: [-0.05, -0.1, 0.6], h0: "aberta" }]], [1.2, [F.prosa, { ny: -0.15, m1: [0.2, 0.22, 0.6] }], 0.16], [2.2, [F.sagaz, { ny: 0.1 }], 0.16]]), w: TW }), cam.p, [360.87, 363.6]), alvo: [1.15, 1.3, -1.8], r: 1.6, foco: [1.15, 1.35, -2.1], faixa: 1 }); };
+const p5 = (c: Ctx): Saida => { const cam = { p: [-0.3, 1.5, 0.2 - 0.6 * sm(0, 0.9, c.tt)] as V3, l: [-0.3, 1.62, -1.7] as V3, fov: 30 }; return noQuarto(c, cam, <Relo p={[-0.3, 1.62, -1.64]} h={3} />, { alvo: [-0.3, 1.6, -1.6], r: 1, faixa: 2 }); };
+/** olho no olho com o sete */
+const p6 = (c: Ctx): Saida => { const { tt } = c, cam = { p: [0.3, 1.02, 0.72 - 0.04 * tt] as V3, l: [0.3, 0.93, -0.55] as V3, fov: 32 }; return noQuarto(c, cam, <><Vv c={c} d={HEROI} cam={cam.p} seed={1} q={1300} at={(u) => ({ p: seq(u, [[0, [P(F.desconfia), { m0: [0.28, 0.02, 0.72], h0: "punho", m1: [0.1, -0.5, 0.5], ny: -0.35, gx: -0.5 }]], [1.5, [F.nervoso, { sweat: 0, ny: 0.2, gx: 0.6, mc: 0 }], 0.2], [2.3, [F.desconfia, { ny: -0.35, gx: -0.4, gy: -0.2 }], 0.2], [3.3, [F.sagaz, { ny: 0.35, gx: 0.6 }], 0.2]]), w: HW })} /><Vela n={7} p={[-0.02, 0.8 + 0.015 * Math.sin(tt * 3), -0.12]} h={0.24} t={c.t} cam={cam.p} rz={0.12 * Math.sin(tt * 2.2)} /></>, { foco: [0.2, 0.95, -0.3], faixa: 0.7, boke: 2 }); };
+/** a troca, no criado-mudo: o sete sobe, o um desce, e a sombra do sete não vai embora */
+const p7 = (c: Ctx): Saida => { const { tt } = c, cam = { p: [0.36, 0.86, -0.62] as V3, l: [0.33, 0.7, -1.5] as V3, fov: 34, near: 0.02 }, s7 = kf3(tt, [[0.25, [0.24, TAMPO + 0.04, -1.36]], [0.6, [0.05, 1.05, -1.1], "in"]]), s1 = kf3(tt, [[0.55, [0.42, 1.1, -1.1]], [0.9, [0.24, TAMPO + 0.04, -1.36], "io"]]); return noQuarto(c, cam, <><Cx s={[0.32, 0.04, 0.16]} c="#e9a85a" p={[0.32, TAMPO + 0.02, -1.36]} rd={0.015} /><group position={[0.3, TAMPO + 0.03, -1.672]} scale={[1, 1, 0.02]}><Vela n={7} p={[0, 0, 0]} h={0.34} t={0} cam={cam.p} c="#c9a56a" /></group>{tt < 0.75 ? <Vela n={7} p={s7} h={0.17} t={c.t} cam={cam.p} /> : null}{tt > 0.5 ? <Vela n={1} p={s1} h={0.17} t={c.t} cam={cam.p} /> : null}<Vela n={2} p={[0.4, TAMPO + 0.04, -1.36]} h={0.17} t={c.t} cam={cam.p} /></>, { alvo: [0.32, 0.7, -1.4], r: 0.8, faixa: 0.7 }); };
+const p8 = (c: Ctx): Saida => { const { tt } = c, cam = { p: [0.3, 1.02, 1.05] as V3, l: [0.3, 0.88, -0.6] as V3, fov: 34 }; return noQuarto(c, cam, <><Doze c={c} cam={cam.p} seed={1} q={1100} at={(u) => ({ p: seq(u, [[0, [P(F.neutro), { m0: [0.3, -0.05, 0.6], m1: [0.3, -0.05, 0.6], h0: "aberta", h1: "aberta", np: 0.25, gy: -0.5 }]], [0.5, [F.desconfia, { np: 0.1, ny: 0.3 }], 0.16]]), w: HW })} /><Puf p={[0.3, 0.85, -0.45]} u={tt} s={0.5} c="#4fc3ff" /></>); };
+/** o fio: ele puxa, o fio volta com mola */
+const p9 = (c: Ctx): Saida => { const cam = { p: [0.32, 0.98, mix(0.62, 0.3, sm(0, 1.2, c.tt))] as V3, l: [0.32, 0.93, -0.5] as V3, fov: 28 }; return noQuarto(c, cam, <Doze c={c} cam={cam.p} seed={1} q={1500} at={(u) => ({ p: seq(u, [[0, [P(F.neutro), { gy: -0.8, np: 0.04, mc: 0 }]], [0.7, [F.espanto, { gy: -0.7, mo: 0.1, mr: 1, mw: 0.12 }], 0.14], [1.5, [F.sagaz, { ny: 0.25, m0: [0.1, 0.12, 0.62] }], 0.2]]), w: HW })} />, { foco: [0.32, 0.93, -0.25], faixa: 0.4, boke: 2 }); };
+export const C14: Plano[] = [{ id: "t14.1", t0: 354.1, f: p1 }, { id: "t14.2", t0: 356.12, f: p2 }, { id: "t14.3", t0: 358.08, f: p3 }, { id: "t14.4", t0: 360.8, f: p4 }, { id: "t14.5", t0: 363.8, f: p5 }, { id: "t14.6", t0: 364.85, f: p6 }, { id: "t14.7", t0: 368.9, f: p7 }, { id: "t14.8", t0: 370.48, f: p8 }, { id: "t14.9", t0: 371.5, f: p9 }];
+void PaoVela; void cl; void M;

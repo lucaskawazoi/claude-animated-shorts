@@ -15,6 +15,7 @@ import { C04 } from "./cena04";
 import { C05 } from "./cena05";
 import { C06 } from "./cena06";
 import { C07 } from "./cena07";
+import { C07B } from "./cena07b";
 import { C08 } from "./cena08";
 import { C09 } from "./cena09";
 import { C10 } from "./cena10";
@@ -35,7 +36,7 @@ import { C24 } from "./cena24";
 import { C25 } from "./cena25";
 import { C26 } from "./cena26";
 export const FIM2 = TEMPOS.fim;
-const T = TEMPOS.cenas as Record<string, number>, LISTAS: [string, Plano[]][] = [["01", C01], ["02", C02], ["02b", C02B], ["03a", C03A], ["03", C03], ["04", C04], ["05", C05], ["06", C06], ["07", C07], ["08", C08], ["09", C09], ["10", C10], ["11", C11], ["12", C12], ["13", C13], ["14", C14], ["15", C15], ["16", C16], ["17", C17], ["18", C18], ["19", C19], ["20", C20], ["21", C21], ["22", C22], ["23", C23], ["24", C24], ["25", C25], ["26", C26]];
+const T = TEMPOS.cenas as Record<string, number>, LISTAS: [string, Plano[]][] = [["01", C01], ["02", C02], ["02b", C02B], ["03a", C03A], ["03", C03], ["04", C04], ["05", C05], ["06", C06], ["07", C07], ["07b", C07B], ["08", C08], ["09", C09], ["10", C10], ["11", C11], ["12", C12], ["13", C13], ["14", C14], ["15", C15], ["16", C16], ["17", C17], ["18", C18], ["19", C19], ["20", C20], ["21", C21], ["22", C22], ["23", C23], ["24", C24], ["25", C25], ["26", C26]];
 /** cena ainda sem desenho: um cartão liso com o número, para a prévia não congelar o plano anterior */
 const vazia = (n: string): Plano => ({ id: `vazia-${n}`, t0: ({ "01": 4.9, "02b": 50.55, "03a": 64.31, "03": 86.0 } as Record<string, number>)[n] ?? T[n] ?? T["21a"], f: () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#2f86e6", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#fff", fontWeight: 800 }}>{n}</AbsoluteFill> }) });
 export const TODOS2: Plano[] = [...ABRE, ...LISTAS.flatMap(([n, l]) => (l.length ? l : [vazia(n)])), ...UAU.map((p) => ({ ...p, t0: p.t0 + 545.05 }))].sort((a, b) => a.t0 - b.t0);

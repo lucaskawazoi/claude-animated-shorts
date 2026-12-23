@@ -1,3 +1,39 @@
-// TP2 · cena 06
-import { Plano } from "../v4/palco";
-export const C06: Plano[] = [];
+// TP2 · cena 6 (157,4 a 174,5 s): terça, a vela do zero, e o moletom que ficou vazio.
+import React from "react";
+import { AbsoluteFill } from "remotion";
+import { Ctx, Plano, Saida } from "../v4/palco";
+import { F, M, P, PoseP, World, seq, solve } from "../v4/cena-util";
+import { PI, V3, add3, cl, mix, sm } from "../v4/num";
+import { HEROI, LIA } from "../v4/elenco";
+import { V as Vv } from "../v4/l1-util";
+import { mundo } from "../v4/util-l2";
+import { GEO, Seg, TM, toonM } from "../v4/malha";
+import { Tigela } from "../v4/coisas-l2";
+import { Bebe, Vo } from "./gente";
+import { Fumo, Puf, Vela } from "./coisas";
+import { DuasXicaras, FOGAO, MESA, atrasMesa, naCoz } from "./casa";
+import { PaoVela } from "./abre";
+
+export const PL0: V3 = [-0.79, -0.51, 0.34], PL1: V3 = [0.79, -0.51, 0.34];
+export const mesaM: PoseP = { m0: [0.02, -0.28, 0.66], m1: [0.02, -0.28, 0.66], h0: "aberta", h1: "aberta" };
+export const HE_W: World = { ...atrasMesa(0, 0.02), pl0: PL0, pl1: PL1 }, LIA_W: World = { ...atrasMesa(-0.78, 0.0, 0.25, -0.44), pl0: PL0, pl1: PL1 };
+const O = { r: 2.2, alvo: [0, 0.8, -0.4] as V3, foco: [0, 0.88, -0.35] as V3, faixa: 1, boke: 1.6 };
+const p1 = (c: Ctx): Saida => { const { tt } = c, cam = { p: [mix(0.0, -0.2, sm(0, 3.3, tt)), 0.98, 1.6] as V3, l: [-0.3, 0.88, -0.4] as V3, fov: 34 };
+  const li = (u: number) => ({ p: seq(u, [[0, [P(F.sagaz), mesaM, { ny: 0.45 }]], [1.5, [F.sagaz, { m1: [0.0, 0.22, 0.72], h1: "punho", ny: 0.4 }], 0.24, "back"]]), w: LIA_W }), s = li(tt), m = mundo(solve(LIA, s.p, s.w), 1, 0.03);
+  return naCoz(c, cam, <><Vv c={c} d={HEROI} cam={cam.p} seed={1} q={1000} at={(u) => ({ p: seq(u, [[0, [P(F.nervoso), mesaM, { sweat: 0, np: 0.2 }]], [1.7, [F.espanto, { ny: -0.4, np: 0 }], 0.14], [2.5, [F.desconfia, { ny: -0.45 }], 0.2]]), w: HE_W })} /><Vv c={c} d={LIA} cam={cam.p} seed={5} q={900} at={li} />{tt > 1.4 ? <Vela n={0} p={add3(m, [0, 0.0, 0.02])} h={0.16} t={c.t} cam={cam.p} /> : null}<Tigela p={[-0.4, MESA, -0.02]} c="#ffc83a" leite={0.7} aneis={0.6} seed={3} t={c.t} /><DuasXicaras /></>, O); };
+/** «É a sua nota.» o olho dela pelo buraco do zero */
+const p2 = (c: Ctx): Saida => { const cam = { p: [-0.72, 0.8, 0.42] as V3, l: [-0.74, 0.77, -0.3] as V3, fov: 33 }; return naCoz(c, cam, <><Vv c={c} d={LIA} cam={cam.p} seed={5} q={1400} diz={[160.85, 161.95]} at={(u) => ({ p: seq(u, [[0, [P(F.sagaz), { ny: -0.1, m1: [0.05, -0.2, 0.7] }]], [0.7, [F.gargalha], 0.14]]), w: LIA_W })} /><Vela n={0} p={[-0.66, 0.665, -0.02]} h={0.17} t={c.t} cam={cam.p} rz={0.06 * Math.sin(c.tt * 5)} /></>, { ...O, foco: [-0.74, 0.8, -0.25], faixa: 0.6 }); };
+/** ideia: acende e sopra (163,95) */
+const p3 = (c: Ctx): Saida => { const { tt } = c, so = 1.82, cam = { p: [0.12, 0.96, mix(1.5, 1.3, sm(0, 2, tt))] as V3, l: [0.08, 0.86, -0.4] as V3, fov: 34 }; return naCoz(c, cam, <><Vv c={c} d={HEROI} cam={cam.p} seed={1} q={1100} at={(u) => ({ p: seq(u, [[0, [P(F.desconfia), mesaM, { ny: 0.2 }]], [0.35, [F.espanto, { np: -0.12, o0: 1.1, o1: 1.1 }], 0.1], [0.85, [F.sagaz, { np: 0.05, m1: [-0.24, -0.28, 0.6] }], 0.16], [so - 0.35, [{ np: -0.14, cp: -0.12, puff: 1, mo: 0, mw: 0.3 }], 0.2], [so - 0.04, { np: 0.16, cp: 0.22, puff: 0.2, mo: 0.26, mr: 1, mw: 0.35, ny: 0.3, o0: 0.4, o1: 0.4 }, 0.06, "back"]]), w: HE_W })} /><PaoVela ns={[0]} t={c.t} cam={cam.p} aceso={cl((tt - 0.8) / 0.12) * cl(1 - (tt - so) / 0.05)} sopro={sm(so - 0.05, so + 0.03, tt)} /><Fumo p={[0.25, MESA + 0.22, -0.1]} u={tt - so - 0.03} s={0.05} cam={cam.p} /><DuasXicaras /></>, O); };
+/** o moletom sozinho: em pé um instante, e desaba. `u` 0 cheio … 1 no chão */
+export const Moletom: React.FC<{ p: V3; u: number; s?: number }> = ({ p, u, s = 1 }) => { const h = mix(1, 0.2, u), w = mix(1, 1.5, u); return (<group position={p} scale={s}><group scale={[w, h, w]}><TM geo={GEO.esf} c="#17a38f" p={[0, 0.17, 0]} s={[0.34, 0.36, 0.26]} /><TM geo={GEO.torF} c="#0f7f6e" p={[0, 0.35, 0]} r={[PI / 2, 0, 0]} s={[0.24, 0.22, 0.7]} />{[-1, 1].map((k) => <React.Fragment key={k}><Seg a={[k * 0.14, 0.26, 0]} b={[k * mix(0.24, 0.32, u), mix(0.06, 0.05, u), 0.12]} r={0.05} c="#17a38f" /><Seg a={[k * mix(0.24, 0.32, u), 0.06, 0.12]} b={[k * mix(0.245, 0.35, u), 0.03, 0.14]} r={0.054} c="#0f7f6e" /></React.Fragment>)}{[-1, 1].map((k) => <Seg key={`c${k}`} a={[k * 0.05, 0.3, 0.13]} b={[k * 0.055, 0.16, 0.16]} r={0.008} c="#f5892a" />)}</group></group>); };
+const p4 = (c: Ctx): Saida => { const { tt } = c, cam = { p: [0.05, 1.0, 1.55] as V3, l: [-0.1, 0.82, -0.4] as V3, fov: 34 }, u = sm(0.75, 0.95, tt); return naCoz(c, cam, <><Puf p={[0, 0.85, -0.36]} u={tt} s={0.62} c="#4fc3ff" /><Moletom p={[0, mix(0.42, 0.5, u), -0.42]} u={u} s={1.1} /><Vv c={c} d={LIA} cam={cam.p} seed={5} q={900} at={(v) => ({ p: seq(v, [[0, [P(F.espanto), mesaM, { ny: 0.45 }]], [1.0, [F.desconfia, { ny: 0.5, np: 0.1 }], 0.2]]), w: LIA_W })} /><PaoVela ns={[0]} t={c.t} cam={cam.p} aceso={0} /><DuasXicaras /></>, O); };
+/** de dentro do moletom, olhando para cima: a Lia tapa a luz da gola */
+const p5 = (c: Ctx): Saida => { const { tt } = c, k = sm(0.1, 0.55, tt), cam = { p: [0, 0.6, -0.4] as V3, l: [0.0, 1.26, mix(-0.75, -0.66, k)] as V3, fov: 50, near: 0.02 }; return { ...naCoz(c, cam, <Vv c={c} d={LIA} cam={cam.p} seed={5} q={1400} at={(u) => ({ p: seq(u, [[0, [P(F.desconfia), { np: 0.5, cp: 0.25, gy: -0.4 }]], [0.8, [F.espanto], 0.12], [1.5, [F.fofo], 0.2]]), w: { pos: [0, mix(0.75, 0.5, k), -0.95] as V3, ry: 0 } })} />, { r: 2, alvo: [0, 1, -0.4], faixa: 3 }), dom: <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 46%, transparent 34%, #0b5a4e 37%, #074038 60%, #03231f 100%)" }} /> }; };
+const p6 = (c: Ctx): Saida => { const { tt } = c, y = MESA + 0.02 + 0.02 * Math.abs(Math.sin(tt * 6)), cam = { p: [-0.1, 1.05, 1.6] as V3, l: [-0.2, 0.9, -0.4] as V3, fov: 34 }; return naCoz(c, cam, <><Vv c={c} d={LIA} cam={cam.p} seed={5} q={1000} diz={[168.26, 169.65]} at={(u) => ({ p: seq(u, [[0, [P(F.espanto), { ny: 0.1, m1: [0.25, -0.25, 0.7] }]], [0.5, [F.prosa, { ny: 0.75 }], 0.16]]), w: { ...LIA_W, pos: [-0.62, 0, -0.4] as V3 } })} /><Bebe c={c} cam={cam.p} seed={2} q={1100} chup at={(u) => ({ p: seq(u, [[0, [P(F.fofo), { m0: [0.3, 0.35, 0.55], m1: [0.3, 0.35, 0.55], np: -0.05, f0: [0.15, 0.2, 0.6], f1: [0.15, 0.2, 0.6] }]], [0.9, [F.alegre], 0.14]]), w: { pos: [0.1, y - 0.06, -0.2] as V3, ry: -0.1 } })} /><Moletom p={[0.1, MESA, -0.2]} u={0.95} s={1.0} /></>, { ...O, foco: [0, 0.85, -0.2], faixa: 0.9 }); };
+const vF: World = { pos: [FOGAO[0] - 0.42, 0, FOGAO[2] + 0.62], ry: PI - 0.35, pl0: PL0, pl1: PL1 };
+const p7 = (c: Ctx): Saida => { const cam = { p: [-0.1, 1.25, 2.1] as V3, l: [0.72, 0.86, -0.9] as V3, fov: 32 }; return naCoz(c, cam, <><Vo c={c} cam={cam.p} seed={7} q={1000} at={(x) => ({ p: seq(0, [[0, [P(F.neutro), { m1: [0.0, -0.32 + 0.05 * Math.sin(x * 8), 0.7], m0: M.quadril, h0: "punho", np: 0.2 }]]]), w: vF })} /><Bebe c={c} cam={cam.p} seed={2} q={600} chup at={() => ({ p: seq(0, [[0, [P(F.alegre), { m0: [0.3, 0.45, 0.4], m1: [0.3, 0.45, 0.4], ny: 0.5 }]]]), w: { pos: [0.18, MESA - 0.06, -0.1] as V3, ry: 0.6 } })} /></>, { ...O, foco: [0.9, 0.9, -1.0], faixa: 1.2 }); };
+/** «Lavou com água quente?» de lado, o vapor na frente, sem desviar os olhos */
+const p8 = (c: Ctx): Saida => { const cam = { p: [2.05, 1.12, -0.35] as V3, l: [1.16, 0.88, -1.08] as V3, fov: 42 }; return naCoz(c, cam, <Vo c={c} cam={cam.p} seed={7} q={1300} diz={[172.56, 174.05]} at={(x) => ({ p: seq(x, [[0, [P(F.tedio), { m1: [-0.1, -0.3 + 0.05 * Math.sin(x * 8), 0.7], np: 0.2, gy: -0.5 }]], [0.2, [F.prosa, { fg: 0, gy: -0.5, o0: 0.45, o1: 0.45 }], 0.16], [1.55, [F.tedio, { gy: -0.5 }], 0.2]]), w: { ...vF, ry: 1.35 } })} />, { ...O, alvo: [1.1, 0.9, -1], foco: [1.2, 1, -1], faixa: 0.8 }); };
+export const C06: Plano[] = [{ id: "t6.1", t0: 157.4, f: p1 }, { id: "t6.2", t0: 160.75, f: p2 }, { id: "t6.3", t0: 162.12, f: p3 }, { id: "t6.4", t0: 164.06, f: p4 }, { id: "t6.5", t0: 166.0, f: p5 }, { id: "t6.6", t0: 168.12, f: p6 }, { id: "t6.7", t0: 170.05, f: p7 }, { id: "t6.8", t0: 172.42, f: p8 }];
+void toonM;

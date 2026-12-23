@@ -1,9 +1,9 @@
 // TP2 · fim da cena 2 (50,55 a 64,31 s): ele dorme com zero anos no colo do Gil e abre os olhos com onze. A sala vazia; a cadeira de balanço do Gil no tablado, a carteira dele na frente.
 import React from "react";
 import * as THREE from "three";
-import { Cam, Ctx, Plano, Saida } from "../v4/palco";
+import { Cam, Ctx, Plano } from "../v4/palco";
 import { PI, V3, cl, ease, kf, mix, sm, win } from "../v4/num";
-import { F, P, Pose, PoseP, World, naCabeca, seq, solve, viva } from "../v4/cena-util";
+import { F, Pose, PoseP, World, naCabeca, seq, solve, viva } from "../v4/cena-util";
 import { HEROI } from "../v4/elenco";
 import { GIL8 } from "../v4/coisas-l1";
 import { Carteira, Sala, TAB } from "../v4/lugar-sala";
@@ -52,7 +52,7 @@ const p1 = (c: Ctx) => { const t = c.tt, a = balanco(c.t), cam: Cam = { p: [-0.0
 // ---------------- 2.21 abre: o Gil do tamanho do céu ----------------
 const p2 = (c: Ctx) => { const t = c.tt, a = balanco(c.t) * 0.4, olho: V3 = [-0.3, 1.0, 0.66], cam: Cam = { p: mun(olho), l: mun([0.03, 1.56, 0.04]), fov: 50, roll: 0.1 + 0.02 * Math.sin(t * 2.5) }, cai = 0.98;
   const u = kf(t, [[0.1, 1], [0.34, 0.5, "out"], [0.44, 0.56], [0.52, 1, "in"], [0.6, 1], [0.84, 0, "out"]]);
-  return S(cam, <><SalaV c={c} /><Cadeira a={a}><Gil c={c} cam={olho} q={1700} seed={9} vida={0.3} at={(s) => ({ p: seq(s, [[0, [F.fofo, { tears: 0, np: 0.42, ny: -0.4, cp: 0.06, nr: -0.14, mo: 0.24, mr: 1, mw: 0.36, m1: [-0.1, 0.1, 0.8] }]], [0.5, [F.alegre, { np: 0.44, nr: 0.1 }], 0.16], [cai, [F.neutro, { nr: 0, o0: 0.9, o1: 0.9, mc: 0.5, mw: 0.6 }], 0.12], [cai + 0.2, [{ o0: 1.02, o1: 1.02, mc: -0.15, mw: 0.4, b0: 0.2, b1: 0.2 }], 0.24, "io"]]), w: GILW({ w0: [[-0.42, 0.72, 0.3], 1], w1: [[0.12, 1.02 + 0.02 * Math.sin(s * 12), 0.4], 1] }) })} cab={{ sobe: 0.25 * (1 - sm(cai, cai + 0.3, t)), abre: 0.7 * (1 - sm(cai, cai + 0.35, t)) }} /></Cadeira></>,
+  return S(cam, <><SalaV c={c} /><Cadeira a={a}><Gil c={c} cam={olho} q={1700} seed={9} vida={0.3} at={(s) => ({ p: seq(s, [[0, [F.alegre, { blush: 0, np: 0.42, ny: -0.4, cp: 0.06, nr: -0.14, m1: [-0.1, 0.1, 0.8] }]], [0.5, [F.gargalha, { blush: 0, np: 0.44, nr: 0.1 }], 0.16], [cai, [F.neutro, { nr: 0, o0: 0.9, o1: 0.9, mc: 0.5, mw: 0.6 }], 0.12], [cai + 0.2, [{ o0: 1.02, o1: 1.02, mc: -0.15, mw: 0.4, b0: 0.2, b1: 0.2 }], 0.24, "io"]]), w: GILW({ w0: [[-0.42, 0.72, 0.3], 1], w1: [[0.12, 1.02 + 0.02 * Math.sin(s * 12), 0.4], 1] }) })} cab={{ sobe: 0.25 * (1 - sm(cai, cai + 0.3, t)), abre: 0.7 * (1 - sm(cai, cai + 0.35, t)) }} /></Cadeira></>,
     { luz: luzF([0, 1.5, -2.8], 1.8), foco: mun([0, 1.45, 0.25]), faixa: 0.8, boke: mix(6, 1.4, sm(0.6, 1.0, t)), ao: 0.12, dom: <Palpebra u={u} /> }); };
 
 // ---------------- o par na cadeira ----------------
@@ -65,10 +65,10 @@ const semW = (p: Pose, w: Partial<World> = {}) => ({ p, w: w as World });
 const suga = (t: number) => Math.max(0, Math.sin(t * 10));
 
 // ---------------- 2.22 comprido demais ----------------
-const p3 = (c: Ctx) => { const t = c.tt, cam: Cam = { p: [0.6 - 0.05 * t, 1.62, -0.12 + 0.12 * t], l: [0.04, 1.27, -2.66], fov: 37 }, a = balanco(c.t);
+const p3 = (c: Ctx) => { const t = c.tt, v = ease("io", cl((t - 0.12) / 0.86)), cam: Cam = { p: [mix(0.86, 0.42, v), mix(1.12, 1.56, v), mix(-1.42, -0.42, v) + 0.1 * t], l: [mix(0.62, -0.02, v), mix(0.9, 1.25, v), -2.64], fov: 37 }, a = balanco(c.t);
   return S(cam, <><SalaV c={c} />{MesaBaixa}<Par c={c} cam={cam} a={a} q={[900, 900]} gil={(s) => semW(seq(s, [[0, [F.neutro, { np: 0.24, ny: -0.4, cp: 0, cr: 0.1, o0: 0.95, o1: 0.95, gx: -0.4, gy: -0.85, mc: -0.12, mw: 0.4, h1: "punho" }]]]))}
-    heroi={(s) => ({ p: { ...seq(s, [[0, [F.dormindo, DEITA, { o0: 0.2, o1: 0.2 }]], [0.5, [F.fofo, { tears: 0, o0: 0.55, o1: 0.55, mo: 0.1, mr: 1, mw: 0.3 }], 0.3, "io"]]), puff: 0.7 * suga(s) } as Pose, w: HERW({}, Math.sin(s * 6)) })} /></>,
-    { luz: luzF([0.1, 0.9, -2.5], 2.6), foco: [-0.1, 1.15, -2.5], faixa: 1.3, boke: 1.8, ao: 0.24 }); };
+    heroi={(s) => ({ p: { ...seq(s, [[0, [F.dormindo, DEITA, { o0: 0.2, o1: 0.2 }]], [0.5, [F.fofo, { tears: 0, o0: 0.55, o1: 0.55, mo: 0.1, mr: 1, mw: 0.3 }], 0.3, "io"]]), puff: 0.7 * suga(s) } as Pose, w: HERW({}, 2.2 * Math.sin(s * 7)) })} /></>,
+    { luz: luzF([0.1, 0.9, -2.5], 2.6), foco: [mix(0.65, -0.1, v), mix(0.85, 1.15, v), -2.5], faixa: 1.3, boke: 1.8, ao: 0.24 }); };
 // ---------------- 2.23 a mamadeira na boca ----------------
 const p4 = (c: Ctx) => { const t = c.tt, cam: Cam = { p: [-0.14 + 0.03 * t, 1.44, -1.0 - 0.05 * t], l: [-0.27, 1.13, -2.6], fov: 33 }, a = balanco(c.t);
   return S(cam, <><SalaV c={c} /><Par c={c} cam={cam} a={a} q={[1500, 900]} sd={[2, 9]} gil={() => semW(seq(1, [[0, [F.neutro, { np: 0.24, ny: -0.4, cp: 0, cr: 0.1, o0: 0.95, o1: 0.95, gx: -0.4, gy: -0.85, mc: -0.12, mw: 0.4, h1: "punho" }]]]))} cheia={0.6 - 0.05 * t}
@@ -87,7 +87,7 @@ const p6 = (c: Ctx) => { const t = c.tt, cam: Cam = { p: mun([0.12, 1.36, 1.62])
 
 // ---------------- 2.26 a folha dura bate na mesa ----------------
 const BATE = 0.98, FH = 0.46;
-const dura = (t: number): ((x: number, y: number) => V3) => (x, y) => [0, 0, 0.018 * Math.sin(x * 21 + y * 9) + 0.022 * Math.sin(y * 13 - x * 6) + 0.05 * (0.25 - (x * 1.4) ** 2) + 0.014 * Math.sin(x * 40) * Math.cos(y * 31) + t * 0];
+const dura = (t: number): ((x: number, y: number) => V3) => (x, y) => [0, 0, 0.018 * Math.sin(x * 21 + y * 9) + 0.022 * Math.sin(y * 13 - x * 6) + 0.05 * (0.25 - (x * 1.4) ** 2) + 0.014 * Math.sin(x * 40) * Math.cos(y * 31) + 0 * t];
 const treme2 = (t: number) => (t < 0 ? 0 : 0.17 * Math.exp(-t * 4.6) * Math.sin(t * 46));
 const p7 = (c: Ctx) => { const t = c.tt, cam: Cam = { p: [0.4, 1.4, -0.3 - 0.06 * t], l: [0.06, 1.22, -2.4], fov: 40 };
   const fp: V3 = [kf(t, [[0.3, 1.05], [0.66, 0.8, "io"], [0.8, 0.5, "out"], [BATE, MX + 0.07, "in"]]), kf(t, [[0.3, 1.15], [0.66, 1.42, "io"], [0.8, 1.44], [BATE, TAMPO2 + FH / 2, "in"]]), kf(t, [[0.3, -2.5], [0.8, -2.0, "io"], [BATE, -1.96]])], solta = sm(BATE + 0.08, BATE + 0.2, t), mao = no([fp[0] + 0.16 + 0.12 * solta, fp[1] + 0.12 + 0.12 * solta, fp[2] - 0.03 - 0.12 * solta]);
@@ -103,8 +103,8 @@ const p8 = (c: Ctx) => { const t = c.tt, cam: Cam = { p: [MX, 0.98 + 0.01 * t, -
     <FolhaP p={[MX, TAMPO2 + FH / 2, -1.98]} r={[-0.05 + treme2(t + 0.1) * 0.35, PI + treme2(t + 0.06) * 0.8, 0]} s={FH} seca onda={dura(0)} />{[0.12, 0.5].map((q, i) => <Farelo key={i} p={[MX + 0.07 - 0.02 * i, 0.98 - 0.06 * i, -2.02]} u={t - q} n={5} s={0.08} />)}</>,
     { luz: luzSala([0, 0.9, -1.9], 2.0, [-0.6, 0.8, -0.75]), foco: [0, 0.95, -2.0], faixa: 0.3, boke: 2.4, ao: 0.1 }); };
 // ---------------- 2.28 «A prova.» ----------------
-const p9 = (c: Ctx) => { const t = c.tt, pop = 1.12, u = t - pop, cam: Cam = { p: [0.06, 1.56, -0.5 - 0.05 * t], l: [-0.1, 1.38, -2.6], fov: 37 };
-  const voa: V3 | null = u > 0 ? [-0.2 + 0.7 * u, 0.98 + 0.9 * u - 4.9 * u * u, 0.62 + 0.7 * u] : null;
+const p9 = (c: Ctx) => { const t = c.tt, pop = 1.12, u = t - pop, cam: Cam = { p: [0.1, 1.52, -0.4 - 0.05 * t], l: [-0.06, 1.33, -2.6], fov: 37 };
+  const voa: V3 | null = u > 0 ? [-0.17 + 1.35 * u, 0.93 + 0.55 * u - 4.9 * u * u, 0.62 + 0.7 * u] : null;
   return S(cam, <><SalaV c={c} />{MesaBaixa}<Par c={c} cam={cam} a={0} q={[1300, 1300]} sd={[1, 14]} diz={[62.45, 63.56]} semLeite={u > 0} gil={(s) => semW(seq(s, [[0, [F.neutro, { np: 0.2, ny: -0.26, cp: 0, cr: 0.1, o0: 0.9, o1: 0.9, gx: -0.4, gy: -0.7, mc: -0.12, mw: 0.42, h1: "punho" }]], [0.5, [{ np: 0.22, b1: 0.6 }], 0.12], [1.3, [{ o0: 0.62, o1: 0.62, b1: 0, np: 0.26 }], 0.14]]), { w1: [[0.3, 0.86, 0.42], 1] })}
     heroi={(s) => ({ p: seq(s, [[0, [F.neutro, DEITA, { mo: 0.1, mr: 1, mw: 0.3, o0: 1.25, o1: 1.25, gx: 0.6, gy: -0.6 }]], [0.42, [{ gx: 0.5, gy: 0.9 }], 0.1], [pop - 0.14, [{ puff: 1, o0: 1.1, o1: 1.1 }], 0.1], [pop, [F.nervoso, { puff: 0, mv: 0, mc: 0.7, mw: 0.95, mo: 0.32, te: 1, gx: 0.4, gy: 0.6, sweat: 0, a0: 0.75, a1: 0.75 }], 0.08]]), w: HERW({ w0: [[-0.04, 0.96, 0.42], 1] }) })} />
     {voa ? <group position={mun(voa)} rotation={[u * 5, 0.4, 2.2 - u * 7]}><Mamadeira p={[0, 0, 0]} s={0.2} cheia={0.4} /></group> : null}{u > 0 && u < 0.6 ? [0, 1, 2, 3].map((i) => <Gota key={i} p={mun([-0.2 + (0.25 + 0.16 * i) * u, 0.98 + (0.7 + 0.3 * i) * u - 4.9 * u * u, 0.46 + 0.3 * u])} r={0.012 + 0.004 * (i % 2)} />) : null}
@@ -114,4 +114,3 @@ export const C02B: Plano[] = [
   { id: "t2.20", t0: 50.55, f: p1 }, { id: "t2.21", t0: 52.5, f: p2 }, { id: "t2.22", t0: 54.0, f: p3 }, { id: "t2.23", t0: 55.65, f: p4 }, { id: "t2.24", t0: 57.2, f: p5 },
   { id: "t2.25", t0: 58.55, f: p6 }, { id: "t2.26", t0: 59.95, f: p7 }, { id: "t2.27", t0: 61.3, f: p8 }, { id: "t2.28", t0: 62.4, f: p9 },
 ];
-void P; export type { Saida };

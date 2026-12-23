@@ -35,7 +35,7 @@ const Meia: React.FC = () => (<><TM geo={GEO.sph} c="#ffd23f" p={[0, -0.015, 0.0
 /** barba curta: casca na metade de baixo do rosto, vazada na boca pelo próprio bigode */
 const barbaG = new THREE.SphereGeometry(0.512, 48, 14, PI * 0.12, PI * 0.76, PI * 0.72, PI * 0.2);
 const Barba: React.FC<{ c: string }> = ({ c }) => (<><TM geo={barbaG} c={c} ol={0.7} />{[-0.3, -0.15, 0, 0.15, 0.3].map((x, i) => <TM key={i} geo={GEO.mecha} c={c} p={[x, -0.44 + Math.abs(x) * 0.35, 0.29 - Math.abs(x) * 0.25]} r={[PI - 0.35, 0, x * 0.8]} s={[0.15, 0.16, 0.1]} ol={0.8} />)}</>);
-const Fio: React.FC = () => <group position={[0.055, -0.185, 0.468]} rotation={[0.3, 0.1, 0]}><Seg a={[0, 0, 0]} b={[0.07, 0.012, 0.012]} r={0.007} c={INK} noOl /><Seg a={[0.07, 0.012, 0.012]} b={[0.1, 0.035, 0.012]} r={0.005} c={INK} noOl /></group>;
+const Fio: React.FC = () => <group position={[0.0, -0.222, 0.452]} rotation={[0.42, 0.06, 0]}>{([[0, 0, 0.06, -0.012, 0.0085], [0.06, -0.012, 0.115, 0.004, 0.0075], [0.115, 0.004, 0.145, 0.04, 0.006], [0.145, 0.04, 0.13, 0.065, 0.005]] as const).map(([a, b, x, y, r], i) => <Seg key={i} a={[a, b, 0.012 * i * 0.3]} b={[x, y, 0.004]} r={r} c={INK} noOl />)}</group>;
 
 type AT = (tt: number) => { p: Pose; w: World };
 export type BP = { c: Ctx; at: AT; cam: V3 } & Omit<React.ComponentProps<typeof Gente>, "t" | "t0" | "at" | "d" | "cam" | "corpo">;

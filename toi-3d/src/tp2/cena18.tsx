@@ -1,3 +1,46 @@
-// TP2 · cena 18
-import { Plano } from "../v4/palco";
-export const C18: Plano[] = [];
+// TP2 · cena 18 (449,0 a 472,75 s): a sala de costura hoje, de noite. Ele sobe no caixote e entende: a avó viu tudo dali.
+import React from "react";
+import { AbsoluteFill } from "remotion";
+import { Ctx, Plano, Saida } from "../v4/palco";
+import { F, M, P, Pose, World, seq } from "../v4/cena-util";
+import { PI, V3, mix, rnd, sm } from "../v4/num";
+import { NORA } from "../v4/elenco";
+import { V as Vv } from "../v4/l1-util";
+import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
+import { Arvore, Casa, Cx } from "../v4/mundo";
+import { Sol } from "../v4/luz";
+import { Doze } from "./gente";
+import { MESA, atrasMesa, naCoz } from "./casa";
+import { CAIXOTE, CX_H, JAN, LuzPraca, Praca2 } from "./praca";
+import { Costura } from "./costura";
+import { Foto } from "./cena17";
+
+/** noite por cima de tudo: véu azul com um clarão de lua onde interessa (em % da tela) */
+export const Noite: React.FC<{ x?: number; y?: number; r?: number; f?: number; claro?: string }> = ({ x = 50, y = 40, r = 60, f = 0.62, claro = "rgba(120,140,255,0.14)" }) => <AbsoluteFill style={{ background: `radial-gradient(circle at ${x}% ${y}%, ${claro} 0%, rgba(24,30,112,${f}) ${r}%)` }} />;
+const SOBE: World = { pos: [CAIXOTE[0], CAIXOTE[1] + CX_H, CAIXOTE[2]], ry: PI };
+const sala = (c: Ctx, cam: Saida["cam"], nos: React.ReactNode, o: Partial<Saida> = {}): Saida => ({ cam: { near: 0.03, far: 700, ...cam }, luz: <Sol alvo={[-1.2, 5.2, 38.8]} r={5.4} far={40} dir={[0.32, 0.62, -0.95]} cor="#dfe6ff" i={2.4} amb={1.5} ceu="#cfd6ff" chao="#a9a4e0" />, faixa: 6, boke: 1, vin: 0.45, nos: <><Praca2 t={c.t} cam={cam.p} g={0} janela={{ vidro: 0.05, cortina: 0.12 }} /><Costura t={c.t}>{nos}</Costura>{Array.from({ length: 26 }, (_, i) => <mesh key={i} geometry={GEO.sphL} material={toonM("#ffffff", "soft", undefined, { em: "#ffffff", ei: 0.8 })} position={[-4 + 6 * rnd(i) + 0.1 * Math.sin(c.t * 0.7 + i), 4.8 + 2.6 * rnd(i * 3) + 0.06 * Math.sin(c.t + i * 2), 37 + 4 * rnd(i * 7)]} scale={0.012 + 0.01 * rnd(i * 5)} />)}</>, dom: <Noite x={62} y={40} r={75} />, ...o });
+
+const p1 = (c: Ctx): Saida => { const cam = { p: [0.0, 0.98, 0.95] as V3, l: [0.02, 0.9, -0.4] as V3, fov: 32 }; const at = (u: number) => ({ p: seq(u, [[0, [P(F.desconfia), { m0: [-0.02, -0.1, 0.72], m1: [-0.02, -0.1, 0.72], h0: "punho", h1: "punho", np: 0.12 }]], [0.7, [F.espanto, { np: -0.12, ny: -0.4, o0: 1, o1: 1 }], 0.14]]), w: atrasMesa(0, 0) }); return naCoz(c, cam, <><Doze c={c} cam={cam.p} at={at} seed={1} q={1200} /><Foto p={[0, 0.63, -0.02]} r={[0.2, 0, 0]} s={0.8} /></>, { hora: "noite", r: 2, alvo: [0, 0.8, -0.3], foco: [0, 0.9, -0.3], faixa: 0.8, boke: 2, vin: 0.5 }); };
+const p2 = (c: Ctx): Saida => { const k = sm(0, 2.6, c.tt), cam = { p: [mix(0.2, 0.12, k), mix(4.6, 5.7, k), mix(22, 30.4, k)] as V3, l: [JAN[0], JAN[1] + 0.05, 36] as V3, fov: 29 }; return { cam, luz: <LuzPraca alvo={[0, 5, 34]} r={9} dir={[-0.5, 0.9, -0.75]} />, faixa: 12, boke: 0.8, nos: <Praca2 t={c.t} cam={cam.p} semEscola janela={{ escura: true, cortina: 0.8, vidro: 0.09 }} />, dom: <Noite x={50} y={46} r={42} /> }; };
+const Chave: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.005}><TM geo={GEO.tor} c="#ffc42e" p={[0, 0.06, 0]} s={[0.09, 0.09, 0.2]} /><Seg a={[0, 0.02, 0]} b={[0, -0.1, 0]} r={0.011} c="#ffc42e" />{[-0.07, -0.095].map((y) => <Cx key={y} s={[0.04, 0.014, 0.014]} c="#ffc42e" p={[0.02, y, 0]} rd={0.003} />)}</Traco.Provider></group>);
+const porta = (c: Ctx, cam: Saida["cam"], nos: React.ReactNode): Saida => ({ cam, luz: <LuzPraca alvo={[0, 1.2, 33]} r={3.4} dir={[-0.5, 0.9, -0.75]} />, faixa: 3, boke: 1.6, foco: [0, 1, 33.3], nos: <><Praca2 t={c.t} cam={cam.p} semEscola semCarros />{nos}</>, dom: <Noite x={50} y={42} r={62} f={0.55} claro="rgba(255,214,140,0.12)" /> });
+const nora = (tt0: number) => (u: number): { p: Pose; w: World } => ({ p: seq(u + tt0, [[0, [P(F.sorriso), { m1: [0.05, 0.08, 0.78], h1: "aberta", m0: M.quadril, h0: "punho", ny: -0.35 }]], [1.95, [F.sagaz, { m0: [-0.1, -0.05, 0.6], m1: [-0.1, -0.05, 0.6], h1: "aberta", ny: 0.1, np: 0.2 }], 0.2], [2.8, [F.prosa, { m0: [0.3, 0.05, 0.6], np: 0.1 }], 0.16], [3.5, [F.alegre, { m0: [-0.1, -0.05, 0.6], m1: [0.3, 0.05, 0.6] }], 0.16], [4.0, [F.prosa, { m0: [0.3, 0.05, 0.6] }], 0.16]]), w: { pos: [-0.5, 0, 33.2], ry: PI - 0.45 } });
+const p3 = (c: Ctx): Saida => { const cam = { p: [0.1, 1.15, 30.9] as V3, l: [0, 0.98, 33.2] as V3, fov: 32 }; return porta(c, cam, <><Vv c={c} d={NORA} cam={cam.p} at={nora(0)} seed={5} q={900} /><Doze c={c} cam={cam.p} seed={1} q={900} at={(u) => ({ p: seq(u, [[0, [P(F.sorriso), { ny: 0.35, m0: [0.05, -0.05, 0.75], h0: "aberta" }]], [0.9, [F.esperanca, { np: -0.05 }], 0.2]]), w: { pos: [0.5, 0, 33.1] as V3, ry: PI + 0.5 } })} /><Chave p={[mix(-0.12, 0.16, sm(0.3, 1.0, c.tt)), 0.86, 32.72]} s={1.3} r={[0, 0, 0.3 * Math.sin(c.t * 6)]} /></>); };
+const p4 = (c: Ctx): Saida => { const cam = { p: [-0.3, 1.2, 31.5] as V3, l: [-0.45, 1.02, 33.2] as V3, fov: 32 }; return porta(c, cam, <><Vv c={c} d={NORA} cam={cam.p} at={nora(1.95)} seed={5} q={1200} />{Array.from({ length: 8 }, (_, i) => <TM key={i} geo={GEO.cyl} c={["#ff6fa3", "#4fc3ff", "#ffd23f", "#7ad66b"][i % 4]} p={[-0.62 + 0.05 * i, 0.74 + 0.1 * Math.abs(Math.sin(c.tt * 6 + i)), 32.7]} r={[PI / 2 + c.tt * 4 + i, 0, 0]} s={[0.05, 0.014, 0.05]} ol={0.35} />)}</>); };
+const p5 = (c: Ctx): Saida => sala(c, { p: [mix(4.2, 2.6, sm(0, 2.6, c.tt)), 6.0, 45.2], l: [-1.6, 5.1, 40.0], fov: 38 }, null, { faixa: 12, dom: <Noite x={40} y={40} r={80} /> });
+const p6 = (c: Ctx): Saida => sala(c, { p: [1.9, 5.0, 39.9 - 0.2 * c.tt], l: [0.05, 4.75, 37.35], fov: 32 }, null, { dom: <Noite x={52} y={52} r={50} /> });
+const p7 = (c: Ctx): Saida => { const cam = { p: [0.75, 5.9, 40.4 - 0.35 * sm(0.4, 2.2, c.tt)] as V3, l: [0.05, 5.5, 37] as V3, fov: 34 }; return sala(c, cam, <Doze c={c} cam={cam.p} seed={1} q={900} at={(u) => { const k = sm(0.1, 0.6, u); return { p: seq(u, [[0, [P(F.neutro), { np: 0.2 }]], [0.6, [F.esperanca, { np: 0.02, m0: [0.3, 0.05, 0.75], h0: "aberta" }], 0.3]]), w: { ...SOBE, pos: [CAIXOTE[0], mix(CAIXOTE[1], CAIXOTE[1] + CX_H, k) + 0.12 * Math.sin(PI * k), mix(CAIXOTE[2] + 0.6, CAIXOTE[2], k)] as V3 } }; }} />, { dom: <Noite x={45} y={36} r={62} /> }); };
+/** a moldura da janela na frente da câmera: o que ela via, uma coisa de cada vez */
+const daJanela = (c: Ctx, l: V3, fov: number, extra: React.ReactNode, semPraca?: boolean, x = 0.1): Saida => { const cam = { p: [x - 0.03 * c.tt, 5.9, 37.35] as V3, l, fov, near: 0.03, far: 700 }; return { cam, luz: <LuzPraca alvo={semPraca ? [l[0], 2, l[2]] : [0, 2, 12]} r={semPraca ? 14 : 19} />, faixa: 60, boke: 0.4, nos: <><Praca2 t={c.t} cam={cam.p} janela={{ vidro: 0.05, cortina: 0.1 }} />{extra}</>, dom: <Noite x={50} y={48} r={70} f={0.5} /> }; };
+const p8a = (c: Ctx) => daJanela(c, [0, 2.6, 0], 17, null);
+const p8b = (c: Ctx) => daJanela(c, [-6.4, 4.4, 17], 20, null);
+/** ladeira e píer de longe, só para o olhar dela chegar lá (as cenas 23 e 24 têm os de verdade) */
+export const LadeiraLonge: React.FC = () => (<group position={[21, 0, 4]}><group rotation={[0, 0, 0.3]}><Cx s={[26, 0.4, 4.4]} c="#8f88b6" p={[6, 0.4, 0]} noOl /><Cx s={[26, 0.6, 9]} c="#79cc5c" p={[6, 0.05, 0]} noOl /></group>{[0, 1, 2, 3, 4].map((i) => <Casa key={i} p={[-3 + i * 4.2, 0.3 + (-3 + i * 4.2) * 0.3, -4.4]} s={1.25} c={["#ffb3a1", "#a9d8ff", "#ffe08a", "#d9c2ff", "#b8efc0"][i]} tel="#e8604a" />)}</group>);
+export const PierLonge: React.FC = () => (<group position={[-26, 0, 2]}><mesh rotation={[-PI / 2, 0, 0]} position={[-6, 0.06, -6]}><planeGeometry args={[46, 26]} /><meshBasicMaterial color="#4fb0f0" /></mesh><Cx s={[1.6, 0.16, 12]} c="#c9854a" p={[2, 0.7, -2]} rd={0.03} />{[-7, -4, -1, 2].map((z) => <React.Fragment key={z}>{[1.3, 2.7].map((x) => <Seg key={x} a={[x, 0, z]} b={[x, 1.1, z]} r={0.12} c="#8a5a34" />)}</React.Fragment>)}<Arvore p={[8, 0, 2]} s={1.4} /></group>);
+const p8c = (c: Ctx) => daJanela(c, [22, 4.0, 4], 24, <LadeiraLonge />, true, -0.62);
+const p8d = (c: Ctx) => daJanela(c, [-23, 1.4, 0], 22, <PierLonge />, true, 0.62);
+const p9 = (c: Ctx): Saida => { const cam = { p: [-0.55, 6.5, 34.9 + 0.12 * c.tt] as V3, l: [CAIXOTE[0] - 0.05, 5.82, 37.4] as V3, fov: 25 }; return sala(c, cam, <Doze c={c} cam={cam.p} seed={1} q={1200} at={(u) => ({ p: seq(u, [[0, [P(F.esperanca), { m0: [0.25, 0.1, 0.72], h0: "aberta", np: 0.05 }]], [1.0, [F.murcha, { np: 0.1 }], 0.3], [1.7, [F.esperanca, { np: -0.02, mc: 0.2 }], 0.3]]), w: SOBE })} />, { foco: [0, 5.7, 37.4], faixa: 1, boke: 1.6, dom: <Noite x={50} y={45} r={55} /> }); };
+/** o mesmo lugar da foto antiga: ele no caixote dela */
+const p10 = (c: Ctx): Saida => { const k = sm(0, 2.3, c.tt), cam = { p: [mix(2.5, 3.5, k), 5.73, mix(37.9, 38.2, k)] as V3, l: [mix(0.0, -0.9, k), 5.45, mix(37.4, 38.2, k)] as V3, fov: 34 }; return sala(c, cam, <Doze c={c} cam={cam.p} seed={1} q={1000} at={(u) => ({ p: seq(u, [[0, [P(F.murcha), { m0: [0.02, 0.42, 0.86], h0: "aberta", m1: [0.3, -0.2, 0.62], h1: "aberta", ny: -0.3 }]], [1.0, [F.sorriso, { ny: -0.1 }], 0.4]]), w: SOBE })} />, { dom: <Noite x={62} y={38} r={70} /> }); };
+export const C18: Plano[] = [{ id: "t18.1", t0: 449.0, f: p1 }, { id: "t18.2", t0: 450.95, f: p2 }, { id: "t18.3", t0: 453.5, f: p3 }, { id: "t18.4", t0: 455.3, f: p4 }, { id: "t18.5", t0: 458.05, f: p5 }, { id: "t18.6", t0: 460.6, f: p6 }, { id: "t18.7", t0: 462.2, f: p7 }, { id: "t18.8", t0: 464.3, f: p8a }, { id: "t18.9", t0: 465.08, f: p8b }, { id: "t18.10", t0: 465.8, f: p8c }, { id: "t18.11", t0: 466.75, f: p8d }, { id: "t18.12", t0: 468.1, f: p9 }, { id: "t18.13", t0: 470.42, f: p10 }];
+void MESA;

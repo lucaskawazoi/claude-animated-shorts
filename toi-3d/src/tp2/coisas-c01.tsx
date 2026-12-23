@@ -5,7 +5,7 @@ import { G, txt } from "../paint";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM, useTubo } from "../v4/malha";
 import { emis, Livro } from "../v4/coisas";
 import { Cx } from "../v4/mundo";
-import { PI, V3, cl, mix, ns, rnd } from "../v4/num";
+import { PI, V3, cl, mix, rnd } from "../v4/num";
 
 type X2 = CanvasRenderingContext2D;
 // ---------------- a prova ----------------
@@ -30,7 +30,7 @@ export const FolhaP: React.FC<{ p: V3; r?: V3; q?: THREE.Quaternion; s?: number;
   return (<group position={p} {...(q ? { quaternion: q } : { rotation: r })} scale={s}><mesh geometry={g} castShadow receiveShadow material={toonM("#ffffff", "soft", seca ? secaT() : frenteT())} /><mesh geometry={g} receiveShadow material={toonM("#ffffff", "soft", seca ? versoSecoT() : versoT(), { side: THREE.BackSide })} />{children}</group>); };
 /** o zero de caneta vermelha, em alturas de folha; `u` 0..1 = quanto já foi riscado */
 export const ZERO: [number, number] = [0.205, 0.275];
-export const Zero: React.FC<{ u: number }> = ({ u }) => { const tb = useTubo(46, 10); if (u <= 0.01) return null; const pts = Array.from({ length: 46 }, (_, i) => { const a = PI / 2 + 0.25 + (i / 45) * u * (2 * PI + 0.18), k = 1 + 0.018 * Math.sin(a * 3) + 0.03 * (i / 45) * u; return new THREE.Vector3(ZERO[0] * k * Math.cos(a), ZERO[1] * k * Math.sin(a), 0.006); }); return <TM geo={tb.set(pts, (v) => { const r = 0.034 * (0.82 + 0.18 * Math.sin(v * 9)); return [r, 0.006]; }, new THREE.Vector3(0, 0, 1))} c="#e8261f" noOl sh={false} />; };
+export const Zero: React.FC<{ u: number }> = ({ u }) => { const tb = useTubo(110, 12); if (u <= 0.01) return null; const pts = Array.from({ length: 110 }, (_, i) => { const a = PI / 2 + 0.25 + (i / 109) * u * (2 * PI + 0.18), k = 1 + 0.018 * Math.sin(a * 3) + 0.03 * (i / 109) * u; return new THREE.Vector3(ZERO[0] * k * Math.cos(a), ZERO[1] * k * Math.sin(a), 0.006); }); return <TM geo={tb.set(pts, (v) => { const r = 0.034 * (0.82 + 0.18 * Math.sin(v * 9)); return [r, 0.006]; }, new THREE.Vector3(0, 0, 1))} c="#e8261f" noOl sh={false} />; };
 const elipse = (n = 60): [number, number][] => Array.from({ length: n }, (_, i) => { const a = (i / n) * 2 * PI, k = 0.95 + 0.012 * Math.sin(a * 7) + 0.01 * Math.sin(a * 11); return [ZERO[0] * k * Math.cos(a), ZERO[1] * k * Math.sin(a)]; });
 const comUv = (g: THREE.BufferGeometry) => { const P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / 0.7 + 0.5, P.getY(i) + 0.5); return g; };
 let furoG: THREE.BufferGeometry | undefined, miolo: THREE.BufferGeometry | undefined;
@@ -54,7 +54,7 @@ const gotaG = (() => { let g: THREE.BufferGeometry | undefined; return () => (g 
 export const FioBaba: React.FC<{ a: V3; b: V3; r: number; t: number; fino?: number; treme?: number; larg?: number; corta?: number; barriga?: V3 }> = ({ a, b, r, t, fino = 0.0026, treme = 0.0015, larg = 0.011, corta = 0, barriga = [0, 0, 0] }) => { const n = 34, tb = useTubo(n, 14), L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), fim = 1 - corta;
   const pts = Array.from({ length: n }, (_, i) => { const u = (i / (n - 1)) * fim, m = Math.sin(PI * u); return new THREE.Vector3(mix(a[0], b[0], u) + treme * m * Math.sin(t * 31 + u * 9) + barriga[0] * m, mix(a[1], b[1], u) + barriga[1] * m, mix(a[2], b[2], u) + treme * 0.6 * m * Math.cos(t * 27 + u * 7) + barriga[2] * m); });
   const f = mix(larg * 0.75, fino, cl(L / 0.09)), rad = (u: number): [number, number] => { const x = corta > 0 ? Math.max(f * 0.7, larg * (1 - u) ** 2) : f + (larg - f) * Math.exp(-u * 9) + (r * 0.5 - f) * Math.exp(-(1 - u) * L / (r * 0.8)); return [x, x * 0.8]; };
-  return (<Traco.Provider value={0.0016}>{corta >= 0.98 ? null : <TM geo={tb.set(pts, rad, new THREE.Vector3(0, 0, -1))} c="#b4e4ff" mk="skin" ol={0.9} sh={false} />}{corta > 0 ? null : <group position={b} rotation={[0, 0, treme * 40 * Math.sin(t * 31)]} scale={[r * 2, r * 2, r * 2]}><mesh geometry={gotaG()} material={gotaM()} castShadow /><mesh geometry={GEO.sph} material={toonM("#ffffff", "skin")} position={[0.2, 0.24, -0.4]} scale={[0.17, 0.12, 0.06]} /></group>}</Traco.Provider>); };
+  return (<Traco.Provider value={0.0016}>{corta >= 0.98 ? null : <TM geo={tb.set(pts, rad, new THREE.Vector3(0, 0, -1))} c="#b4e4ff" mk="skin" ol={0.9} sh={false} />}{corta > 0 ? null : <group position={b} rotation={[0, 0, treme * 40 * Math.sin(t * 31)]} scale={[r * 2, r * 2, r * 2]}><TM geo={gotaG()} c="#ffffff" mat={gotaM()} ol={1.1} /></group>}</Traco.Provider>); };
 /** gota solta no ar (respingo): a mesma sala dentro */
 export const Gota: React.FC<{ p: V3; r: number; rz?: number }> = ({ p, r, rz = 0 }) => <group position={p} rotation={[0, 0, rz]} scale={r * 2}><mesh geometry={gotaG()} material={gotaM()} /></group>;
 /** respingo: coroa de gotas a partir do pouso. `u` = segundos */
@@ -95,4 +95,3 @@ export const Teto: React.FC = () => (<><mesh rotation={[PI / 2, 0, 0]} position=
 export const FraldaFofa: React.FC<{ p: V3; r?: V3; sq?: number }> = ({ p, r, sq = 0 }) => (<group position={p} rotation={r}><Traco.Provider value={0.0085}><group scale={[1 + 0.4 * sq, 1 - sq, 1 + 0.4 * sq]}><TM geo={GEO.sph} c="#bfe0ff" s={[0.37, 0.235, 0.33]} /><TM geo={GEO.tor} c="#ffffff" p={[0, 0.062, 0]} r={[PI / 2, 0, 0]} s={[0.315, 0.28, 0.34]} />{[-1, 1].map((k) => <TM key={k} geo={GEO.sphL} c="#ff9a3c" p={[k * 0.155, 0.02, 0.07]} r={[0, k * 1.1, 0]} s={[0.09, 0.05, 0.03]} ol={0.7} />)}{[[-0.075, -0.02], [0.075, -0.03], [0, 0.0]].map(([x, y], i) => <TM key={i} geo={GEO.sphL} c={["#ffd23f", "#ff8fb4", "#ffd23f"][i]} p={[x, y - 0.012 * i, -Math.sqrt(Math.max(0, 1 - (x / 0.185) ** 2 - (y / 0.117) ** 2)) * 0.165]} s={[0.05, 0.05, 0.016]} r={[0, -x * 4, 0]} noOl />)}</group></Traco.Provider></group>);
 /** pingo de baba escorrendo num vidro: bolinha com rastro para cima */
 export const Pingo: React.FC<{ p: V3; r: number; L?: number }> = ({ p, r, L = 0.06 }) => (<Traco.Provider value={0.004}><Seg a={[p[0], p[1], p[2] - 0.004]} b={[p[0] + 0.004, p[1] + L, p[2] - 0.012]} r={r * 0.55} r2={r * 0.2} c="#a9defa" ol={0.8} sh={false} /><TM geo={GEO.sph} c="#9fdcff" p={p} s={[r * 2, r * 2.3, r * 1.1]} ol={0.9} sh={false} /><mesh geometry={GEO.sphL} material={emis("#ffffff")} position={[p[0] - r * 0.35, p[1] + r * 0.4, p[2] + r * 0.5]} scale={r * 0.5} /></Traco.Provider>);
-void ns;

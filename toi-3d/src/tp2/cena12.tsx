@@ -1,3 +1,62 @@
-// TP2 · cena 12
-import { Plano } from "../v4/palco";
-export const C12: Plano[] = [];
+// TP2 · cena 12 (290,80 a 311,50 s): sexta-feira, os dois com setenta e dois no banco da praça. Simétrico, a janela no meio. O mesmo «ai», a mesma mão.
+import React from "react";
+import { Ctx, Plano, Saida } from "../v4/palco";
+import { F, Key, M, P, PoseP, World, anda, seq } from "../v4/cena-util";
+import { PI, V3, cl, kick, mix, sm } from "../v4/num";
+import { GEO, TM, Traco, toonM } from "../v4/malha";
+import { Cx } from "../v4/mundo";
+import { Pombo } from "../v4/coisas-l1";
+import { AVO, MaoG, maoPlana } from "../v4/coisas-l2";
+import { Sol } from "../v4/luz";
+import { SETENTA, Setenta, Vo } from "./gente";
+import { ASSENTO, At, B, BancoP, naPraca } from "./coisas-praca3";
+
+const JAN = { escura: true, cortina: 0.8, vidro: 0.09 }, YE = -0.04, YA = -0.01, XE = -0.44, XA = 0.44;
+const SEN: PoseP = { f0: [0.03, 0.15, 0.62], f1: [0.03, 0.15, 0.62], k0: 0.05, k1: 0.05 };
+/** a mesma pose para os dois: é a piada */
+const AI: PoseP = { ...F.dor, mo: 0.42, te: 0, mr: 0.7, mw: 0.5, line: 0.6, m0: [0.02, -0.66, 0.42], h0: "aberta", m1: [0.34, -0.6, -0.12], h1: "aberta", cp: 0.12, np: -0.18, nr: 0.12, sh: 0.55 };
+const PZ: PoseP = { m0: [0.06, -0.66, 0.42], m1: [0.06, -0.66, 0.42], h0: "aberta", h1: "aberta" };
+/** senta em `t0` com duração `dur`: inclina, procura o banco, cai o último pedaço */
+const sentando = (x: number, y: number, t0: number, dur: number, keys: Key[]): At => (u) => { const k = sm(t0, t0 + dur, u), b = Math.sin(PI * cl((u - t0) / dur)), q = u > t0 + dur ? kick(u - t0 - dur, 26, 7) : 0; return { p: { ...seq(u, keys), f0: [0.03, 0.15 * k, 0.62 * k], f1: [0.03, 0.15 * k, 0.62 * k], k0: 0.05, k1: 0.05, ...(b > 0 ? { cp: 0.55 * b, np: -0.35 * b, sq: 0.05 * (1 - k) } : {}), ...(q ? { sq: -0.16 * q } : {}) }, w: B.w(x, mix(0.42, 0, k), 0, mix(0, y, k) + 0.05 * b) }; };
+const sentado = (x: number, y: number, keys: Key[], mais?: (u: number) => PoseP): At => (u) => ({ p: { ...seq(u, keys, SEN), ...(mais?.(u) ?? {}) }, w: B.w(x, 0, 0, y) });
+const Pombos: React.FC<{ t: number; hop?: number; x?: number; cab?: V3 }> = ({ t, hop = 0, x = 1.02, cab = [0, 0, 0] }) => <>{[-1, 1].map((s) => <Pombo key={s} p={[s * x, 0.7 + 0.16 * Math.abs(hop), -0.29]} ry={-s * 0.35} s={0.92} t={t} voa={Math.abs(hop) > 0.1 ? 1 : 0} cab={[cab[0], -s * cab[1], cab[2]]} seed={1} />)}</>;
+const noBanco = (c: Ctx, cam: Saida["cam"], ele: At, ela: At, o: { treme?: number; hop?: number; pombos?: boolean; dizEle?: [number, number]; dizEla?: [number, number]; q?: number; extra?: React.ReactNode; cab?: V3 } & Partial<Saida> = {}): Saida => { const { treme = 0, hop = 0, dizEle, dizEla, q = 1000, extra, cab, ...s } = o; return naPraca(c, cam, <><B.G><BancoP treme={treme} /><Pombos t={c.t} hop={hop} cab={cab} />{extra}</B.G><Setenta c={c} cam={cam.p} at={ele} seed={2} q={q} diz={dizEle} vida={0.7} /><Vo c={c} cam={cam.p} at={ela} seed={2} q={q} diz={dizEla} vida={0.7} bal={0.15 * treme} /></>, { foco: B.v(0, 0.8, 0.2), faixa: 1.8, boke: 1.8, alvo: B.v(0, 0.7, 0), r: 2.6, praca: { janela: JAN }, ...s }); };
+
+// 12.1 de costas, o mesmo passinho, as mãos para trás; os pombos abrem lugar
+const p1 = (c: Ctx): Saida => { const { tt } = c, z = (u: number) => 2.7 - 0.86 * u, ph = tt * 6.6, a = anda(ph, 0.8), cam = B.cam([0, 1.6, 6.0 - 0.3 * tt], [0, 0.92, 0], 34), costas = (x: number): At => (u) => ({ p: { ...seq(1, [[0, [P(F.sorriso), { cp: 0.16 }]]]), ...a, m0: M.tras, m1: M.tras, cp: 0.16, cr: 0.09 * Math.sin(ph) } as any, w: B.w(x, z(u), PI) }), k = sm(0.7, 1.1, tt);
+  return naPraca(c, cam, <><B.G><BancoP /><Pombos t={c.t} x={mix(0.13, 1.02, k)} hop={k > 0 && k < 1 ? 0.7 * Math.sin(PI * k) : 0} /></B.G><Setenta c={c} cam={cam.p} at={costas(XE)} seed={2} q={512} vida={0} /><Vo c={c} cam={cam.p} at={costas(XA)} seed={2} q={512} vida={0} /></>, { foco: B.v(0, 0.8, 1.2), faixa: 4, boke: 1.1, alvo: B.v(0, 0.7, 1.4), r: 3.4, praca: { janela: JAN } }); };
+// 12.2 quadro travado: ele senta, «ai»; ela senta, «ai»
+const AI1 = 294.16, AI2 = 296.08, T2 = 292.45;
+const p2 = (c: Ctx): Saida => { const { tt } = c, a1 = AI1 - T2, a2 = AI2 - T2, h = (tt > a1 ? kick(tt - a1, 26, 7) : 0) + (tt > a2 ? kick(tt - a2, 26, 7) : 0), cam = B.cam([0, 0.95, 3.55], [0, 0.93, 0], 35.5);
+  const ele = sentando(XE, YE, a1 - 0.95, 0.92, [[0, [P(F.sorriso), PZ, { m0: M.baixo, m1: M.baixo, ny: 0.3 }]], [0.22, [F.desconfia, { ny: -0.55, np: 0.3, cy: -0.25, cp: 0.12 }], 0.2], [a1 - 0.95, [F.nervoso, { sweat: 0, ny: 0, np: 0, cy: 0, cp: 0, m0: [0.2, -0.7, 0.4], m1: [0.2, -0.7, 0.4] }], 0.2], [a1, [AI], 0.06], [a1 + 0.62, [F.sorriso, PZ, { cp: 0, np: 0, nr: 0, sh: 0 }], 0.25], [a2 + 0.12, [F.espanto, { ny: 0.35 }], 0.1]]);
+  const ela = sentando(XA, YA, a2 - 0.95, 0.92, [[0, [P(F.sorriso), PZ, { m0: M.baixo, m1: M.baixo, ny: -0.3 }]], [a2 - 0.95, [F.nervoso, { sweat: 0, ny: 0, m0: [0.2, -0.7, 0.4], m1: [0.2, -0.7, 0.4] }], 0.2], [a2, [AI], 0.06]]);
+  return noBanco(c, cam, ele, ela, { treme: h * 1.6, hop: h * 0.9, tremor: [0, 0.02 * h, 0] as any }); };
+// 12.3 «É o mesmo “ai”.» os dois ao mesmo tempo, e o mesmo olhar um para o outro
+const p3 = (c: Ctx): Saida => { const { tt } = c, bate = 1.0, h = tt > bate ? kick(tt - bate, 26, 7) : 0, up = Math.sin(PI * cl((tt - 0.5) / 0.5)), cam = B.cam([0, 0.95, 2.55 - 0.08 * tt], [0, 0.9, 0], 32);
+  const k = (s: number): Key[] => [[0, [P(F.neutro), PZ, { ny: s * 0.45, o0: 1.1, o1: 1.1 }]], [0.42, [F.desconfia, { ny: s * 0.2 }], 0.12], [bate, [AI, { ny: 0 }], 0.05], [bate + 0.42, [F.espanto, PZ, { ny: s * 0.6, cp: 0, np: 0, nr: 0, sh: 0 }], 0.12]], m = (_: number): PoseP => ({ y: 0.32 * up, sq: 0.08 * up - 0.15 * h });
+  return noBanco(c, cam, sentado(XE, YE, k(1), m), sentado(XA, YA, k(-1), m), { treme: h * 1.8, hop: h, q: 1200, tremor: [0, 0.02 * h, 0] as any }); };
+// 12.4 «Hoje, as suas mãos são iguais às dela.» as mesmas manchinhas, no mesmo lugar; os dedos batem o mesmo compasso
+const MANCHA: [number, number, number][] = [[0.022, -0.012, 0.014], [0.034, 0.012, 0.011], [0.008, 0.01, 0.009], [0.02, 0.026, 0.008], [0.002, -0.02, 0.007]];
+const Mao72: React.FC<{ s: 1 | -1; manga: string; punho: string; bate: number }> = ({ s, manga, punho, bate }) => { const g = maoPlana([0, 0, 0], s); return (<group rotation={[0.02, s > 0 ? -PI / 2 : PI / 2, 0]}><MaoG {...g} dedos={g.dedos.map((d, i) => (i > 2 ? d : { ...d, p: d.p.map(([x, y, z], j) => [x, y + (j === 2 ? 0.022 : j === 1 ? 0.01 : 0) * Math.max(0, Math.sin(bate - i * 0.7)), z] as V3) as any }))} manga={manga} punho={punho} rb={0.03} />
+  {MANCHA.map(([x, z, r], i) => <mesh key={i} geometry={GEO.sphL} material={toonM("#c99560", "soft")} position={[s * x, 0.0265 - Math.abs(z) * 0.12 - Math.max(0, x - 0.03) * 0.1, z * s]} scale={[r, 0.0024, r * 0.86]} />)}{[[0.012, 0.016], [0.018, 0.02], [0.024, 0.016]].map(([x, L], i) => <mesh key={`r${i}`} position={[s * (x - 0.03), 0.0246, 0]} rotation={[-PI / 2, 0, PI / 2]}><planeGeometry args={[L, 0.0026]} /><meshBasicMaterial color="#8f7f9c" /></mesh>)}</group>); };
+const p4 = (c: Ctx): Saida => { const { tt } = c, cam = { p: [0.0, 0.27 - 0.015 * tt, 0.2 - 0.01 * tt] as V3, l: [0, 0.0, -0.004] as V3, fov: 33 }, bate = tt > 0.7 ? (tt - 0.7) * 11 : 0;
+  return { cam, luz: <Sol alvo={[0, 0, 0]} r={0.5} dir={[-0.6, 0.85, 0.35]} cor="#fff2d0" i={2.4} amb={1.5} />, foco: [0, 0.02, 0], faixa: 0.3, boke: 1.2, vin: 0.38, nos: <Traco.Provider value={0.0016}>{[-0.27, 0, 0.27].map((z, i) => <Cx key={i} s={[2, 0.05, 0.255]} c={["#4a7be0", "#3f6fd0", "#4a7be0"][i]} p={[0, -0.026, z]} rd={0.012} />)}{[-0.2, 0.2].map((x) => <TM key={x} geo={GEO.sphL} c="#ffc42e" p={[x * 1.05, 0.0, -0.06]} s={[0.02, 0.008, 0.02]} ol={0.6} />)}<group position={[-0.066, 0, 0]}><Mao72 s={-1} manga={SETENTA.top} punho={SETENTA.topD} bate={bate} /></group><group position={[0.066, 0, 0]}><Mao72 s={1} manga={AVO.top} punho={AVO.topD} bate={bate} /></group></Traco.Provider> }; };
+// 12.5 «Na sua idade, eu…» a mão que ia contar para no ar
+const camA = (c: Ctx, z = 2.0, f = 31) => B.cam([0.24, 0.98, z - 0.05 * c.tt], [0.4, 0.92, 0], f), camE = (c: Ctx, z = 2.0, f = 31) => B.cam([-0.24, 0.98, z - 0.05 * c.tt], [-0.4, 0.92, 0], f);
+const quieto = (ny = 0.5, f: PoseP = F.sorriso) => sentado(XE, YE, [[0, [P(f), PZ, { ny }]]]);
+const p5 = (c: Ctx) => noBanco(c, camA(c), quieto(0.5), sentado(XA, YA, [[0, [P(F.prosa), PZ, { ny: -0.35, np: -0.08 }]], [0.4, [F.alegre, { m1: [0.45, 0.35, 0.5], cp: -0.05 }], 0.2], [1.0, [F.prosa, { m1: [0.35, 0.85, 0.3], np: -0.25, ny: 0.05 }], 0.22], [1.62, [F.neutro, { o0: 1.05, o1: 1.05, mo: 0.18, np: -0.1, ny: -0.1 }], 0.12], [2.0, [F.espanto, { o0: 1.0, o1: 1.0, mo: 0.12, ny: -0.42, np: 0 }], 0.22]]), { dizEla: [300.84, 302.35], q: 1200, foco: B.v(0.4, 0.95, 0.2), faixa: 1 });
+// 12.6 «Ela para.» ele espera, com a cara de quem já ouviu essa
+const p6 = (c: Ctx) => noBanco(c, camE(c), sentado(XE, YE, [[0, [P(F.sorriso), PZ, { ny: 0.35 }]], [0.42, [F.espanto, { mo: 0, mr: 0, mc: 0.2, ny: 0.5, nr: 0.14, o0: 1.1, o1: 1.1 }], 0.14]]), sentado(XA, YA, [[0, [P(F.espanto), PZ, { mo: 0.1, m1: [0.35, 0.6, 0.3], ny: -0.42 }]]]), { q: 1200, foco: B.v(-0.4, 0.95, 0.2), faixa: 1 });
+// 12.7 «Eu estou na sua idade.» ela percebe de cima a baixo
+const p7 = (c: Ctx) => noBanco(c, camA(c, 1.72, 30), quieto(0.5, F.espanto), sentado(XA, YA, [[0, [P(F.espanto), PZ, { ny: -0.5, np: 0.12, mo: 0.1, gy: -0.5 }]], [0.55, [F.neutro, { gy: 0.2, np: -0.05, m1: PZ.m1!, b0: 0.5, b1: 0.5 }], 0.25], [1.25, [F.sorriso, { b0: 0.6, b1: 0.6 }], 0.14], [1.6, [F.alegre, { ny: -0.3, sh: 0.3 }], 0.12]]), { dizEla: [304.01, 305.8], q: 1200, foco: B.v(0.4, 0.95, 0.2), faixa: 1 });
+// 12.8 «E ri tanto que segura a dentadura.» a dentadura pula; ela pega no ar e volta a rir
+const Dentadura: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.005}>{[0, 1].map((k) => <group key={k} position={[0, k ? -0.018 : 0.018, 0]}><TM geo={GEO.tor} c="#ff8fa3" r={[PI / 2, 0, 0]} s={[0.13, 0.1, 0.22]} />{[-2, -1, 0, 1, 2].map((i) => <Cx key={i} s={[0.024, 0.026, 0.014]} c="#ffffff" p={[i * 0.024, k ? 0.012 : -0.012, 0.052 - Math.abs(i) * 0.006]} rd={0.004} ol={0.6} />)}</group>)}</Traco.Provider></group>);
+const p8 = (c: Ctx): Saida => { const { tt } = c, r = Math.sin(tt * 21), v0 = 0.82, v1 = 1.42, u = cl((tt - v0) / (v1 - v0)), voa = tt > v0 && tt < v1, seg = tt >= v1, cam = B.cam([0.12, 0.96, 2.7 - 0.12 * tt], [0.06, 0.9, 0], 33), bo: V3 = [XA - 0.06, 0.78, 0.36];
+  const ela = sentado(XA, YA, [[0, [P(F.gargalha), PZ, { np: -0.1 }]], [0.3, { cp: -0.15, np: -0.3 }, 0.15], [v0, [F.espanto, { mo: 0.55, np: -0.15, m1: [0.2, 0.5, 0.7], cp: 0 }], 0.05], [v1 - 0.12, { m1: [-0.24, 0.44, 0.86] }, 0.12], [v1, [F.gargalha, { mo: 0.2, m1: [-0.36, 0.4, 0.72], cp: 0.2, np: 0.1 }], 0.08]], (x) => ({ y: 0.05 * Math.abs(r) * (x < v0 || x > v1 ? 1 : 0), cr: 0.06 * r, sh: 0.3 + 0.2 * r }));
+  const ele = sentado(XE, YE, [[0, [P(F.espanto), PZ, { ny: 0.5 }]], [v0, [F.susto, { sweat: 0, ny: 0.35, np: -0.2, shk: 0 }], 0.08], [v1 + 0.1, [F.alegre, { ny: 0.5, np: 0 }], 0.16]]);
+  return noBanco(c, cam, ele, ela, { treme: 0.5 * r, hop: voa ? 0.3 : 0, q: 1100, foco: B.v(0.1, 0.9, 0.25), extra: voa ? <Dentadura p={[bo[0] - 0.24 * Math.sin(PI * u), bo[1] + 0.5 * Math.sin(PI * u), bo[2] + 0.12]} r={[0.15, -0.2, 0.5 * Math.sin(u * 9)]} s={2.1} /> : seg ? null : null }); };
+// 12.9 «Você nunca tinha visto a sua avó rir assim.» ele olha como se a visse pela primeira vez
+const p9 = (c: Ctx): Saida => { const { tt } = c, r = Math.sin(tt * 17) * (1 - 0.6 * sm(1.6, 3, tt)), cam = B.cam([mix(0.05, -0.05, sm(0, 3, tt)), 0.98, mix(2.1, 1.7, sm(0, 3, tt))], [mix(-0.12, -0.24, sm(0, 3, tt)), 0.93, 0.02], 32);
+  return noBanco(c, cam, sentado(XE, YE, [[0, [P(F.alegre), PZ, { ny: 0.55 }]], [0.55, [F.espanto, { mo: 0.06, mr: 0.3, mc: 0.4, ny: 0.62 }], 0.25], [1.6, [F.esperanca, { mc: 0.7, ny: 0.58, tears: 0.3 }], 0.45, "io"]]), sentado(XA, YA, [[0, [P(F.gargalha), { m0: [0.1, -0.5, 0.45], m1: [-0.36, 0.05, 0.62], h0: "aberta", h1: "aberta", ny: 0.15 }]], [2.0, [F.alegre, { ny: -0.1 }], 0.4]], () => ({ y: 0.04 * Math.abs(r), cp: 0.1 + 0.08 * r, np: -0.1 + 0.1 * r })), { q: 1300, foco: B.v(-0.42, 0.95, 0.25), faixa: 0.5, boke: 2.4, vin: 0.42 }); };
+export const C12: Plano[] = [{ id: "t12.1", t0: 290.75, f: p1 }, { id: "t12.2", t0: T2, f: p2 }, { id: "t12.3", t0: 296.78, f: p3 }, { id: "t12.4", t0: 298.45, f: p4 }, { id: "t12.5", t0: 300.75, f: p5 }, { id: "t12.6", t0: 302.95, f: p6 }, { id: "t12.7", t0: 303.95, f: p7 }, { id: "t12.8", t0: 306.05, f: p8 }, { id: "t12.9", t0: 308.5, f: p9 }];
+const _w: World | null = null; void _w; void ASSENTO;
