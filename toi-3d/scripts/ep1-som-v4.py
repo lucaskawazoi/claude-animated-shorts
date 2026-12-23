@@ -116,12 +116,13 @@ def soma(bus, a, y):
     s = max(0, -a); a = max(0, a); y = y[s : s + max(0, len(bus) - a)]
     if len(y): bus[a : a + len(y)] += y
 if "voz" in OPT: y = ler(OPT["voz"])[int(DE * SR) :][:N]; narr[: len(y)] = y
-for i in range(1, 0 if "voz" in OPT else int(OPT.get("cenas", 31)) + 1):  # cenas emendadas com 0,55 s de respiro, como no roteiro aprovado
+for i in range(1, 0 if "voz" in OPT or "semvoz" in OPT else int(OPT.get("cenas", 31)) + 1):  # cenas emendadas com 0,55 s de respiro, como no roteiro aprovado
     d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(V / f"c{i:02d}.mp3")], capture_output=True, text=True).stdout)
     if o < ATE and o + d > DE: soma(narr, int((o - DE) * SR), ler(V / f"c{i:02d}.mp3"))
     o += OFF.get(i, d + 0.55)
     if o > ATE: break
 REF = np.percentile(rms50(narr), 90)  # a voz forte = 0 dB
+if "semvoz" in OPT: REF = 0.1  # cena sem fala: a referência é fixa (o volume final é acertado em -15 LUFS)
 if "narr" in OPT:  # dublagem: outra narração no mesmo nível da original; trilha e efeitos abaixam para ela, não para o português
     y = ler(OPT["narr"])[int(DE * SR) :][:N]; narr = np.zeros(N); narr[: len(y)] = y * REF / np.percentile(rms50(y), 90)
 fx = np.zeros((N + SR * 4, 2)); fxh = np.zeros((N + SR * 4, 2)); LOG = []
