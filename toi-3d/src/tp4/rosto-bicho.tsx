@@ -14,6 +14,8 @@ const IM = new Map<string, THREE.Material>(); const irisM = (c: string, c2: stri
 const BRANCO = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
 
 export type OlhoDef = { az: number; el: number; w: number; h: number; pele: string; iris?: [string, string]; fora?: number; /** diâmetro da íris em relação à largura */ kIris?: number; /** 0 = segue a pele, 1 = olha reto para a frente */ frente?: number };
+/** a linha do olho fechado: meia-lua de tinta */
+const RISCO = (() => { const g = new THREE.TorusGeometry(0.5, 0.05, 10, 40, Math.PI * 0.9); g.rotateZ(Math.PI * 1.05); return g; })();
 const DE_FRENTE = new THREE.Quaternion();
 /** um olho; `k` −1 esquerdo da tela, +1 direito */
 export const Olho: React.FC<{ c: Cabeca; o: OlhoDef; k: 1 | -1; f: Cara; ol?: number }> = ({ c, o, k, f, ol = 0.8 }) => {
@@ -23,6 +25,7 @@ export const Olho: React.FC<{ c: Cabeca; o: OlhoDef; k: 1 | -1; f: Cara; ol?: nu
     <TM geo={GEO.sphM} c="#ffffff" mat={BRANCO} s={[w, h, d]} ol={ol} sh={false} />
     <group position={[gx, gy, z - d * 0.12]} rotation={[-gy / h * 1.4, gx / w * 1.6, 0]}><mesh geometry={discoG} material={irisM(i0, i1)} scale={[r, r * 1.12, d * 0.36]} /></group>
     <group scale={[w * 1.1, h * 1.08, d * 1.34]}>{palp > 0.03 ? <TM geo={GEO.hemi} c={o.pele} r={[mix(-1.05, 1.25, palp), 0, 0]} ol={ol} sh={false} /> : null}{(f.baixo ?? 0) > 0.02 ? <TM geo={GEO.hemi} c={o.pele} r={[Math.PI - mix(-1.15, 0.9, f.baixo ?? 0), 0, 0]} ol={ol} sh={false} /> : null}</group>
+    {palp > 0.86 ? <mesh geometry={RISCO} material={toonM(INK)} position={[0, -h * 0.12 * (f.sorri ?? 0.3), d * 0.62]} rotation={[-0.1, 0, (f.sorri ?? 0.3) >= 0 ? 0 : Math.PI]} scale={[w * 0.98, h * 0.42, d * 0.5]} /> : null}
   </group>);
 };
 /** tufo de sobrancelha: `sb` sobe, `si` inclina para dentro (bravo) ou para fora (aflito) */

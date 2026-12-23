@@ -16,3 +16,5 @@ export const blas = (id: string): number[] => fr(id).p.flatMap(([w, a, b]) => { 
 /** [de, até] da frase, para `diz` */
 export const fala = (id: string): [number, number] => [fr(id).a, fr(id).b];
 export const inicioCena = (n: number) => (J.cenas as Record<string, number>)[String(n)];
+/** começo de cada sílaba (vogal) da frase, para bico e boca de bicho */
+export const silabas = (id: string): number[] => fr(id).p.flatMap(([w, a, b]) => { const k = Math.max(1, (lim(w).match(/[aeiou]+/g) ?? []).length); return Array.from({ length: k }, (_, i) => a + ((b - a) * i) / k); });

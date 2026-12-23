@@ -15,8 +15,8 @@ export class Cabeca {
     this.c = f.b.map(([a, e, h, w]) => [dirDe(a, e), h, w]);
     const g = new THREE.SphereGeometry(0.5, 96, 64), p = g.attributes.position as THREE.BufferAttribute, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); this.em(v); p.setXYZ(i, v.x, v.y, v.z); }
-    g.computeVertexNormals(); const n = g.attributes.normal as THREE.BufferAttribute, W = 97; // costura do meridiano: a normal dos dois lados tem de ser a mesma, senão o contorno abre
-    for (let r = 0; r <= 64; r++) { const a = r * W, b = a + W - 1; v.set(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize(); n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z); }
+    const n = g.attributes.normal as THREE.BufferAttribute, u = new THREE.SphereGeometry(0.5, 96, 64).attributes.position; // normal pela conta da forma, não pelos triângulos: sem facetas no tom de sombra
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(u as THREE.BufferAttribute, i).normalize(); const el = Math.asin(Math.max(-1, Math.min(1, v.y))), az = Math.atan2(v.x, v.z), E = Math.max(-1.52, Math.min(1.52, el)), e = 0.03, N = this.p(az + e, E).sub(this.p(az - e, E)).cross(this.p(az, E + e).sub(this.p(az, E - e))).normalize(); if (Math.abs(el) > 1.52) N.set(0, Math.sign(el), 0); n.setXYZ(i, N.x, N.y, N.z); }
     this.g = g;
   }
   private em(d: THREE.Vector3) { let r = 0.5; for (const [c, h, w] of this.c) { const a = Math.acos(Math.min(1, Math.max(-1, d.dot(c)))); r += 0.5 * h * Math.exp(-((a / w) ** 2)); } const { s } = this.f; d.set(d.x * r * s[0], d.y * r * s[1], d.z * r * s[2]); return d; }

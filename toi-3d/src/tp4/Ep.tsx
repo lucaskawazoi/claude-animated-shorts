@@ -10,7 +10,8 @@ import { CENAS4 } from "./cenas";
 export type Rua = Omit<Quadro, "t" | "nos" | "cam">;
 export type Saida4 = Saida & { /** existe = desenha na tela da cidade (céu, névoa, brilho), à hora dita */ rua?: Rua; /** câmera meio quadro antes sai sozinha, chamando o plano de novo */ semBorrao?: boolean };
 export type Plano4 = { id: string; t0: number; f: (c: Ctx) => Saida4 };
-const TODOS4: Plano4[] = [...CENAS4].sort((a, b) => a.t0 - b.t0);
+export { FIM4 };
+export const TODOS4: Plano4[] = [...CENAS4].sort((a, b) => a.t0 - b.t0);
 { const ids = new Set<string>(); for (const p of TODOS4) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
 export const Quadro4: React.FC<{ t: number; leve?: boolean; fixa?: boolean; w: number; h: number }> = ({ t, leve, fixa, w, h }) => { fonteVoz.v = VOZ as number[];
   const [p, c] = planoEm(TODOS4 as Plano[], t, FIM4); c.f = Math.round(t * 25); const s = p.f(c) as Saida4; if (!s.rua) return <Tela s={s} chave={p.id} leve={leve} fixa={fixa} w={w} h={h} />;

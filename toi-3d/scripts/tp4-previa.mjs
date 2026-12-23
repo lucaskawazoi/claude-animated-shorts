@@ -7,7 +7,7 @@ const browserExecutable = process.env.CHROME || "/usr/bin/google-chrome", chromi
 const t0 = Date.now(), serveUrl = await bundle({ entryPoint: path.resolve("src/tp4/index.tsx"), publicDir: path.resolve("public"), enableCaching: true });
 process.on("exit", () => { fs.rmSync(serveUrl, { recursive: true, force: true }); fs.rmSync(T, { recursive: true, force: true }); });
 const composition = await selectComposition({ serveUrl, id: comp, browserExecutable, chromiumOptions }); console.log("pacote", ((Date.now() - t0) / 1000).toFixed(0) + "s");
-const erro = (l) => { if (l.type === "error" && !/WebGL|swiftshader/i.test(l.text)) console.log("[erro]", l.text.slice(0, 400)); };
+const erro = (l) => { if (l.type === "error" && (/Shader Error|ERROR:/.test(l.text) || !/WebGL|swiftshader/i.test(l.text))) console.log("[erro]", l.text.slice(0, 900)); };
 if (process.env.QUADROS) {
   fs.mkdirSync(out, { recursive: true }); const qs = process.env.QUADROS.split(",").map(Number), esc = Number(process.env.ESCALA || 1);
   const LISTA = { TP4: "TP4lista", CNV1ep: "CNV1lista", TP2: "TP2lista", TP2B: "TP2Blista", ELENCO: "ELENCOlista", PORTA: "PORTAlista", TP2V: "TP2Vlista", TP2M: "TP2Mlista", ADULTOS: "ADULTOSlista", DUDAantes: "DUDAanteslista", DUDAdepois: "DUDAdepoislista", ...Object.fromEntries(["DUDA", "TEO", "LIA", "HEROI", "GIL", "NORA", "MAE", "AVO"].map((n) => [n, `${n}lista`])) }[comp];

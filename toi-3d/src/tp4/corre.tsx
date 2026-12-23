@@ -11,12 +11,16 @@ import { AveDef, CAPIVARA, CabecaBicho, Especie, GATO, Membro, Pata, RATO, VACA,
 import { Boca, Cara, Gota, Olho, Sobrancelha } from "./rosto-bicho";
 
 /** tamanho de cada um em cena, ao lado do herói (≈ 1,45 m) */
-export const S_REAL = { quase: 0.6, gato: 0.36, rato: 0.17, vaca: 1.12, cavalo: 1.14, capi: 0.62, coelho: 0.3, ovelha: 0.72, mico: 0.32, sapo: 0.2, pombo: 0.2, pato: 0.26, papagaio: 0.22, filhote: 0.085, formiga: 0.02 };
+export const S_REAL = { quase: 0.5, gato: 0.36, rato: 0.17, vaca: 1.12, cavalo: 1.14, capi: 0.62, coelho: 0.3, ovelha: 0.72, mico: 0.32, lab: 0.74, sapo: 0.2, pombo: 0.2, pato: 0.26, papagaio: 0.22, filhote: 0.085, formiga: 0.02 };
 const PLANO = new THREE.PlaneGeometry(1, 1), CAIXA = new RoundedBoxGeometry(1, 1, 1, 3, 0.06);
 const crinaG = lathe([[0.001, 0], [0.16, 0.05], [0.2, 0.2], [0.12, 0.42], [0.001, 0.52]], 20, 20);
 export const CAVALO: Especie = { tex: "cavalo", cor: "#a5623a", corE: "#4a2812", barriga: "#c98452", pata: "#3d2436", kc: 1.02, cab: { id: "cavalo", s: [0.7, 0.98, 0.9], b: [[0, -0.5, 0.78, 0.5], [0.3, -0.62, 0.3, 0.32], [-0.3, -0.62, 0.3, 0.32], [0, 0.5, 0.12, 0.5]] }, corpo: { id: "c-cavalo", s: [0.9, 1.0, 0.9], b: [] },
   pinta: (o) => { o.pelo(700, "rgba(255,220,180,0.2)", 0.05, 0.004); o.pelo(600, "rgba(60,20,20,0.18)", 0.05, 0.004); o.mancha(0, 0.12, 0.13, 0.75, "#fff4e6"); o.mancha(0, -0.62, 0.62, 0.3, "#e7b98f"); }, pele: "#8a4d2b", olho: { az: 0.62, el: 0.3, w: 0.23, h: 0.29, iris: ["#3a1f10", "#b9743a"], kIris: 0.86, frente: 0.5 }, ore: { t: "ponta", az: 0.55, el: 1.05, s: 0.46, c: "#a5623a", d: "#e7a98f" }, nariz: { el: -0.4, s: [0.001, 0.001, 0.001], c: "#3d2436" }, boca: { el: -0.86, w: 0.3, nariz: -0.8, dentes: true }, sob: { az: 0.6, el: 0.66, w: 0.15, c: "#4a2812", e: 0.24 }, rabo: { t: "tufo", c: "#4a2812", L: 0.8 },
   extra: ({ c, t }) => <>{([-1, 1] as const).map((k) => { const n = c.sup(k * 0.24, -0.5, 0.002); return <group key={k} position={n.p} quaternion={n.q}><mesh geometry={GEO.sphM} material={toonM("#4a2338")} rotation={[0, 0, k * 0.5]} scale={[0.07, 0.12, 0.03]} /></group>; })}{[1.35, 1.75, 2.15, 2.6].map((e, i) => { const u = c.sup(e > PI / 2 ? PI : 0, e > PI / 2 ? PI - e : e, -0.02); return <group key={i} position={u.p} rotation={[-0.5 - 0.5 * i + 0.08 * Math.sin(t * 3 + i), 0, 0.12 * (i % 2 ? 1 : -1)]}><TM geo={crinaG} c="#4a2812" s={[0.75, 0.85, 0.9]} ol={0.85} /></group>; })}</> };
+
+/** o labrador de verdade: o que o Quase quase é */
+export const LABRADOR: Especie = { tex: "lab", cor: "#f6e2b8", corE: "#d9b06a", barriga: "#fffaf0", pata: "#fffaf0", cab: { id: "lab", s: [0.94, 0.9, 0.88], b: [[0, -0.34, 0.42, 0.5], [0.3, -0.42, 0.16, 0.34], [-0.3, -0.42, 0.16, 0.34]] }, corpo: { id: "c-lab", s: [0.9, 1.0, 0.9], b: [] },
+  pinta: (o) => { o.pelo(800, "rgba(255,255,255,0.3)", 0.05, 0.004); o.pelo(700, "rgba(170,110,40,0.18)", 0.05, 0.004); o.mancha(0, -0.42, 0.46, 0.34, "#fffaf0"); }, olho: { az: 0.46, el: 0.26, w: 0.23, h: 0.28, iris: ["#5a2f10", "#c98a45"], kIris: 0.82, frente: 0.5 }, ore: { t: "caida", az: 1.12, el: 0.66, s: 0.86, c: "#dcae66", d: "#dcae66" }, nariz: { el: -0.12, s: [0.24, 0.18, 0.15], c: "#3a2032" }, boca: { el: -0.42, w: 0.42, nariz: -0.2 }, sob: { az: 0.44, el: 0.62, w: 0.2, c: "#fffaf0", e: 0.34 }, rabo: { t: "tufo", c: "#f6e2b8", L: 0.7 } };
 
 type Pe4 = { /** corpo: larg, alt, comp */ c: V3; /** altura da perna (do chão até a barriga) */ alt: number; /** pescoço: quanto a cabeça sobe e avança a partir da frente do corpo */ cab: [number, number]; r: number; r2: number; ps: number; casco?: boolean; barriga?: string; mancha?: (o: Parameters<Parameters<typeof planisferio>[2]>[0]) => void };
 const PE4: Record<string, Pe4> = {
@@ -27,6 +31,7 @@ const PE4: Record<string, Pe4> = {
   cavalo: { c: [0.94, 0.96, 1.7], alt: 0.62, cab: [0.6, 0.42], r: 0.13, r2: 0.09, ps: 0.25, casco: true },
   coelho: { c: [0.72, 0.7, 1.0], alt: 0.2, cab: [0.34, 0.2], r: 0.1, r2: 0.08, ps: 0.22 },
   ovelha: { c: [1.2, 1.1, 1.55], alt: 0.36, cab: [0.24, 0.3], r: 0.09, r2: 0.08, ps: 0.2, casco: true },
+  lab: { c: [0.78, 0.8, 1.6], alt: 0.62, cab: [0.5, 0.3], r: 0.13, r2: 0.1, ps: 0.26 },
   mico: { c: [0.56, 0.54, 1.0], alt: 0.42, cab: [0.34, 0.24], r: 0.075, r2: 0.065, ps: 0.2 } };
 export type QuatroP = { e: Especie; p?: V3; ry?: number; r?: V3; s?: number; t: number; f?: Cara; cab?: V3; ore?: number; /** fase da passada (rad) e força 0..1 */ passo?: [number, number]; /** 0 trote .. 1 galope */ gal?: number; /** 0..1: patas fincadas para a frente, corpo para trás */ freia?: number; rabo?: number; seed?: number; /** abaixa a cabeça (pasto) em m */ baixa?: number; /** pata da frente em outro lugar (coordenadas do bicho) */ maos?: [V3 | null, V3 | null]; children?: React.ReactNode; semLaranja?: boolean };
 /** onde se senta em cima dele (coordenadas do bicho; multiplique por s) */
