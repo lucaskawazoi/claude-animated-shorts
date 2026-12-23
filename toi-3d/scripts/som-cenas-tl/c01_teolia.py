@@ -18,5 +18,9 @@ for k in range(26): poe(5.0 + 0.31 * k, toc(1250 + 120 * (k % 2), 0.03), -27, pa
 poe(8.1, esfrega(0.42, 8, (1200, 7000)), -13, pan=0.2, nome="fuça o bolso"); poe(9.3, acorde([(0, NOTA(7)), (0.08, NOTA(11)), (0.16, NOTA(14))], 0.6), -12, pan=0.1, nome="tem curativo"); poe(10.06, esfrega(0.18, 11, (1500, 7500)), -14, nome="mira"); poe(10.34, balao(0.12, 1.2), -7, nome="pluc"); poe(10.36, toc(520, 0.1), -8, nome="aperta"); poe(10.6, toc(560, 0.09), -13, nome="aperta mais")
 poe(11.12, range2(0.3, 40, 150), -7, nome="solta"); poe(11.14, vento(0.35, 250, 1500, 0.5), -9, nome="a porta desce"); poe(11.36, lata(0.85, 0.7, 0.13), -3, nome="pendurou"); poe(11.38, mola(190, 0.6), -11, nome="pendurou")
 for k, t in enumerate((11.72, 12.12, 12.55, 12.98)): poe(t, range2(0.24, 70 - 10 * (k % 2), 50 + 12 * (k % 2)), -15 - 2 * k, pan=-0.1, nome="balança no curativo")
-poe(11.74, vento(0.15, 600, 2600, 0.5), -15, nome="cruza os braços"); poe(12.24, toc(430, 0.12), -7, nome="sim, de chefe"); poe(12.25, sininho(NOTA(12), 0.7), -14, nome="sim, de chefe"); riso(12.14, 6, -9, 0.85, 0.25)
+poe(11.74, vento(0.15, 600, 2600, 0.5), -15, nome="cruza os braços"); poe(12.24, toc(430, 0.12), -7, nome="sim, de chefe"); poe(12.25, sininho(NOTA(12), 0.7), -14, nome="sim, de chefe"); riso(12.1, 3, -9, 0.85, 0.25); riso(12.86, 2, -12, 0.95, 0.25)
+poe(12.44, vento(0.22, 500, 2400, 0.7), -14, pan=0.1, nome="a mão desce"); poe(12.68, estalo(0.07, 900, 7000, 0.016), -5, pan=0.05, nome="toca aqui"); poe(12.68, tum(150, 0.12), -9, pan=0.05, nome="toca aqui")
 trilha("8d26a0409a", 0.0, 13.2, 0.0, M + 9, 0.05, 0.5)
+
+for t, g, f in ((2.23, -7, 1.0), (2.52, -13, 1.1), (2.66, -18, 1.2)): poe(t, toc(330 * f, 0.09), g, pan=0.35, nome="o suco quica")
+for t, g, f in ((2.24, -8, 1.0), (2.56, -13, 1.1)): poe(t, toc(520 * f, 0.07), g, pan=0.45, nome="a maçã quica")
