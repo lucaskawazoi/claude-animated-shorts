@@ -1,7 +1,8 @@
 // TP5 · o filme na linha do tempo da voz. Cada cena mora no seu `cenaNN.tsx`; cena sem desenho vira um cartão azul com o número.
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Filme, Plano, fonteVoz } from "../v4/palco";
+import { FilmeCidade, PlanoC } from "../cidade/cena";
 import type { Plano5 } from "./ep5";
 import { FIM5, LINHAS } from "./tempo";
 import VOZ5 from "./voz.json";
@@ -13,4 +14,6 @@ export const INI = L.map((_, i) => (i ? Math.max(0, LINHAS.find((l) => l.c === S
 const cartao = (n: number): Plano5 => ({ id: `vazia-${n}`, t0: INI[n], f: () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#2f86e6", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#fff", fontWeight: 800 }}>{n + 1}</AbsoluteFill> }) });
 export const TODOS5: Plano5[] = L.flatMap((l, i) => (l.length ? l : [cartao(i)])).sort((a, b) => a.t0 - b.t0);
 { const ids = new Set<string>(); for (const p of TODOS5) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
-export const Ep5: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { fonteVoz.v = VOZ5 as number[]; return <Filme planos={TODOS5 as Plano[]} fim={FIM5} leve={leve} lista={lista} />; };
+/** plano de cidade (`cidade: true`) é filmado por `FilmeCidade`, com a cidade em volta; os outros, por `Filme`. Os dois recebem a lista inteira: a duração de cada plano é a mesma nos dois */
+export const Ep5: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { fonteVoz.v = VOZ5 as number[]; const fr = useCurrentFrame(), { fps } = useVideoConfig(), t = lista ? lista[Math.min(fr, lista.length - 1)] : fr / fps; let i = TODOS5.length - 1; while (i > 0 && t < TODOS5[i].t0 - 1e-6) i--;
+  return TODOS5[i].cidade ? <FilmeCidade planos={TODOS5 as unknown as PlanoC[]} fim={FIM5} leve={leve} lista={lista} hora={8.2} /> : <Filme planos={TODOS5 as Plano[]} fim={FIM5} leve={leve} lista={lista} />; };

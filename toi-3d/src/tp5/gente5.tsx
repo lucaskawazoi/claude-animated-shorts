@@ -32,6 +32,8 @@ export const MARIDO_MOCO = velho("marido-moco", 9, { hair: "topo", hairC: "#6a3f
 /** a moça da carteira de motorista e a avó dela */
 export const MOCA = velho("moca", 0, { k: 0.57, hair: "rabo", hairC: "#3a2a5a", hairD: "#241a3c", kind: "sweater", top: "#4fc2b4", topD: "#2f8f84", legs: "#3b5aa8", girth: 0.8, face: { lashes: true, blush: 0.5 } });
 export const VOZINHA = velho("vozinha", 0, { hair: "coque", hairC: "#eef0f8", hairD: "#c2c8dc", glasses: "redondo", face: { wr: true, blush: 0.9, lashes: true, brow: "#c2c8dc" } });
+/** a Rosinha que alguém grita da janela: tranças ruivas, sardas de menina */
+export const ROSINHA = velho("rosinha", 0, { hair: "rabo", hairC: "#e0633f", hairD: "#a8412a", face: { lashes: true, blush: 0.95, gap: true, brow: "#a8412a" } });
 /** o professor Gil aos sete: os mesmos óculos, enormes */
 export const GIL_MENINO = velho("gil-menino", 5, { hair: "topo", hairC: "#8a7a5a", hairD: "#5f5238", glasses: "redondo", face: { blush: 0.8, gap: true, bags: 0, brow: "#6a5a3c" } });
 /** o Pipoca, caramelo: focinho, orelhas moles, língua. A cabeça é a do menino pintada de pelo; o resto vai em `cabeca` */
