@@ -8,7 +8,7 @@ import type { Olho } from "./ar";
 export type Parada = { t: number; em: V3; olha: V3 | string; fov?: number; foco?: number; r?: number; pousa?: number; nota?: string };
 export type Deixa = { quem: string; faz: string; quando: { dist?: number; de?: number; t?: number }; atraso?: number; dura?: number };
 export type Quem = Record<string, (t: number) => V3>;
-export type Folha = { nome: string; dur: number; horas: [number, number][]; rota: Parada[]; deixas: Deixa[]; /** tremor de mão 0..1 */ mao?: [number, number][]; molha?: number; /** exposição por segundo: a pupila abre quando a câmera entra num lugar escuro */ exp?: [number, number][]; /** quem carrega a câmera (trem, ônibus): deslocamento desse chão, em m, entre dois instantes. O borrão passa a valer para o mundo de fora, e o vagão fica nítido */ leva?: (a: number, b: number) => V3 };
+export type Folha = { nome: string; dur: number; horas: [number, number][]; rota: Parada[]; deixas: Deixa[]; /** tremor de mão 0..1 */ mao?: [number, number][]; molha?: number; /** exposição por segundo: a pupila abre quando a câmera entra num lugar escuro */ exp?: [number, number][]; /** quem carrega a câmera (trem, ônibus): deslocamento desse chão, em m, entre dois instantes. O borrão passa a valer para o mundo de fora, e o vagão fica nítido */ leva?: (a: number, b: number) => V3; /** relógio de cada lugar: segundos de atraso (`quemCom`) */ desloca?: Record<string, number> };
 const PI = Math.PI, ruido = (t: number) => Math.sin(t * 1.3) * 0.5 + Math.sin(t * 2.9 + 1) * 0.3 + Math.sin(t * 5.3 + 2) * 0.2;
 export const tabela = (T: [number, number][]) => (t: number) => { if (t <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (t < T[i][0]) return mix(T[i - 1][1], T[i][1], sm(T[i - 1][0], T[i][0], t)); return T[T.length - 1][1]; };
 type K = { t: number; x: number; y: number; z: number; yaw: number; pit: number; fov: number; lf: number; r: number };
@@ -27,4 +27,6 @@ export const dirige = (f: Folha, quem: Quem) => { const { cam, val, R } = drone(
   /** segundos desde a deixa (negativo = ainda não chegou; −99 = a folha não pede) */
   const desde = (t: number) => (q: string, faz: string) => { const h = H[`${q}.${faz}`]; return h === undefined ? -99 : t - h; };
   const sombra = (t: number, chao: (x: number, z: number) => number): { p: V3; r: number } => { let lr = 0; const c: V3 = [0, 0, 0], n = 7; for (let i = -3; i <= 3; i++) { const q = cam(t + i * 0.1), y = chao(q.p[0], q.p[2]), alt = Math.max(0, q.p[1] - y), r = cl(Math.max(q.foco * 1.1, alt * 2.2), 9, 260), d = Math.min(r * 0.7, q.foco * 1.2); lr += Math.log(r) / n; c[0] += (q.p[0] + q.dir[0] * d) / n; c[1] += Math.max(y, q.p[1] + q.dir[1] * d) / n; c[2] += (q.p[2] + q.dir[2] * d) / n; } return { p: c, r: Math.exp(lr) }; };
-  return { f, cam, val, R, H, hora, desde, sombra, quem }; };
+  /** 0 = ninguém por perto … 1 = alguém agindo a menos de 8 m: ali o borrão cai pela metade */
+  const perto = (t: number) => { const c = val(t); return Math.max(0, ...f.deixas.map((d) => { const h = H[`${d.quem}.${d.faz}`]; if (t < h - 0.3 || t > h + (d.dura ?? 0.9) + 0.5) return 0; const w = quem[d.quem](t); return sm(13, 8, Math.hypot(w[0] - c.x, w[1] - c.y, w[2] - c.z)); })); };
+  return { f, cam, val, R, H, hora, desde, sombra, perto, quem }; };

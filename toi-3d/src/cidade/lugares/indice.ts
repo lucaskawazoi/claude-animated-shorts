@@ -3,3 +3,5 @@ import { LUGAR as serra } from "./serra"; import { LUGAR as lago } from "./lago"
 import type { LugarDef } from "../lugar"; import type { Quem } from "../direcao";
 export const LUGARES: LugarDef[] = [serra, lago, casa, mercado, avenida, ponte, teatro, escola, praca, passeio, soltos, vida];
 export const QUEM: Quem = Object.assign({}, ...LUGARES.map((l) => l.quem));
+/** num voo, cada lugar pode ter o relógio atrasado de `desloca[lugar]` segundos: o trecho que o filmou foi escrito nas horas dele */
+export const quemCom = (desloca: Record<string, number> = {}): Quem => Object.assign({}, ...LUGARES.map((l) => Object.fromEntries(Object.entries(l.quem).map(([k, f]) => [k, (t: number) => f(t - (desloca[l.nome] ?? 0))]))));
