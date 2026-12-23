@@ -5,6 +5,7 @@ import { G, ell, txt } from "../../paint";
 import { PI, V3, cl, mix, sm } from "../../v4/num";
 import { GEO, TM, Traco, desenho, toonM } from "../../v4/malha";
 import { M, Obra, Op, guarda, mescla, rnd } from "../obra";
+import { LAMPADAS } from "../quarteirao";
 import { P as PO, World, anda, seq } from "../../v4/cena-util";
 import type { Def, PoseP } from "../../v4/atuar";
 import { Alguem, At } from "../gente";
@@ -40,6 +41,8 @@ export const pegadinha = (o: Obra, x: number, y: number, z: number, s: number, c
 // ---------------- o que se mexe ----------------
 export type Linha = { a: V3; b: V3; n: number; barriga?: number };
 const noFio = (l: Linha, u: number): V3 => [mix(l.a[0], l.b[0], u), mix(l.a[1], l.b[1], u) - 4 * (l.barriga ?? 0.5) * u * (1 - u), mix(l.a[2], l.b[2], u)];
+/** varal de lâmpadas (parado): uma a cada 1,3 m; à noite acende, com halo e poça de luz a cada 6 m. Chame em `fixo` */
+export const lampadas = (o: Obra, L: Linha[], chao = 0.06) => { for (const l of L) { const d = Math.hypot(l.b[0] - l.a[0], l.b[2] - l.a[2]), n = Math.round(d / 1.3), z = Math.max(1, Math.round(d / 6)); for (let i = 1; i < n; i++) { const p = noFio(l, i / n); o.cil([p[0], p[1] - 0.1, p[2]], 0.035, 0.035, 0.09, "#46416a", { ol: 0, perto: true }, 6); o.esf([p[0], p[1] - 0.17, p[2]], [0.15, 0.18, 0.15], ["#ffe6a8", "#ffd9c0", "#fff3c0"][i % 3], { m: M.luz, k: [1, 1.7], ol: 0.008, semente: 0.05 }); } for (let i = 0; i < z; i++) { const p = noFio(l, (i + 0.5) / z), q = o.mundo([p[0], p[1] - 0.17, p[2]]); LAMPADAS.push([q[0], q[1], q[2], chao]); } } };
 /** o fio das bandeirinhas (parado): chame em `fixo` com a mesma lista */
 export const fios = (o: Obra, L: Linha[]) => { for (const l of L) for (let i = 0; i < l.n; i++) o.barra(noFio(l, i / l.n), noFio(l, (i + 1) / l.n), 0.012, "#fff6df", { ol: 0.006, perto: true }, 4); };
 const triG = (() => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0, -1, 0], 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setIndex([0, 2, 1]); return g; })();
