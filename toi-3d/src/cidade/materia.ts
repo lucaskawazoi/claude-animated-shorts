@@ -27,7 +27,7 @@ vec3 gEmi; float gAlt, gVid, gBri; vec3 gRef;
 float lin(float x, float w, float f) { return 1. - smoothstep(w, w + f, abs(x)); }
 /** pinta a superfície: muda cor, relevo (gAlt), brilho próprio (gEmi), quanto espelha (gVid) */
 vec3 materia(vec3 cor, float dist) {
-  int id = int(vK.x + .5); float s = vK.y; vec2 u = vU, w = abs(vNW.y) > .6 ? vW.xz : (abs(vNW.x) > abs(vNW.z) ? vW.zy : vW.xy); vec2 fu = fwidth(u) + 1e-5, fw = fwidth(w) + 1e-5; float perto = 1. - smoothstep(.02, .10, max(fw.x, fw.y)), medio = 1. - smoothstep(.10, .5, max(fw.x, fw.y)); gEmi = vec3(0.); gAlt = 0.; gVid = 0.; gBri = 0.;
+  int id = int(vK.x + .5); float s = floor(vK.y * 4096. + .5) / 4096.; vec2 u = vU, w = abs(vNW.y) > .6 ? vW.xz : (abs(vNW.x) > abs(vNW.z) ? vW.zy : vW.xy); vec2 fu = fwidth(u) + 1e-5, fw = fwidth(w) + 1e-5; float perto = 1. - smoothstep(.02, .10, max(fw.x, fw.y)), medio = 1. - smoothstep(.10, .5, max(fw.x, fw.y)); gEmi = vec3(0.); gAlt = 0.; gVid = 0.; gBri = 0.;
   if (id == 0) { cor *= .97 + .06 * vn(w * 1.7 + s * 9.); }
   else if (id == 1) { float n = fbm(w * 1.4 + s * 30.); cor *= .90 + .19 * n; cor *= 1. - .16 * smoothstep(1.2, 0., vW.y) * n; gAlt = .004 * vn(w * 14.) * perto; }
   else if (id == 2) { vec2 q = vec2(u.x / .46, u.y / .19); q.x += .5 * mod(floor(q.y), 2.); vec2 i = floor(q), f = fract(q); vec2 e = min(f, 1. - f) * vec2(.46, .19); float j = smoothstep(.008, .02 + fw.x, min(e.x, e.y)); float r = h21(i + s * 50.); cor *= mix(1., mix(1.22, .80 + .36 * r, j), .25 + .75 * medio); gAlt = .012 * j * perto; }
@@ -50,7 +50,11 @@ vec3 materia(vec3 cor, float dist) {
     // alguém em casa: uma cabeça redonda atrás do vidro
     float g = h21(i + s * 23. + 5.); if (g > .72) { vec2 b = p - vec2((r2 - .5) * .16 + .012 * sin(uT * (.6 + r) + r * 20.), -hs.y + .115); float ca = min(length(b) - .062, max(abs(b.x) - .055, abs(b.y + .10) - .05)); lz = mix(lz, vec3(.32, .16, .22), (1. - smoothstep(-gf, gf, ca)) * .85 * medio); }
     vec3 vidro = mix(dentro, vec3(0.), on); cor = mix(cor, vidro, vi * (1. - cruz)); gEmi += lz * on * vi * (1. - cruz) * 1.15; gVid = vi * (1. - cruz) * mix(.72, .22, on); gAlt = .05 * md * perto - .10 * vi * perto; }
-  else if (id == 9) { gVid = .62; cor *= .55 + .3 * vn(w * .8 + s * 7.); float on = uJan * step(.5, vK.z); gEmi += on * vec3(1., .78, .42) * (.55 + .4 * vn(w * 1.3 + s * 3.)); }
+  else if (id == 9 && vK.w < .5) { gVid = .62; cor *= .55 + .3 * vn(w * .8 + s * 7.); float on = uJan * step(.5, vK.z); gEmi += on * vec3(1., .78, .42) * (.55 + .4 * vn(w * 1.3 + s * 3.)); }
+  else if (id == 9) { // vitrine (k[1] = 1): duas prateleiras de mercadoria colorida, fundo que acende
+    vec3 fun = mix(vec3(.16, .17, .30), cor * .8, .35) * (.8 + .4 * u.y / 2.); float on = uJan * step(.5, vK.z), dia = 1. - .55 * uNoite; vec3 cz = fun;
+    for (int k = 0; k < 2; k++) { float y0 = .12 + .86 * float(k), L = .34 + .1 * float(k); float i = floor(u.x / L), fx = fract(u.x / L) - .5, r = h21(vec2(i + 7. * float(k), s * 71.)), r2 = h21(vec2(i, s * 33. + float(k))), alt = .24 + .42 * r, lar = .22 + .2 * r2; vec2 q = vec2(fx * L, u.y - y0 - alt * .5); float d = r2 > .55 ? length(vec2(q.x, (q.y + alt * .5 - lar * .45) * 1.)) - lar * .45 : max(abs(q.x) - lar * .42, abs(q.y) - alt * .5); vec3 pr = .55 + .45 * cos(6.283 * (r * 5. + vec3(.0, .33, .67))); cz = mix(cz, pr * (.75 + .35 * step(q.x, 0.)), (1. - smoothstep(-fu.x, fu.x, d)) * step(.12, r)); cz = mix(cz, fun * 1.9, lin(u.y - y0 + .02, .02, fu.y)); }
+    cor = mix(cor * .5, cz, medio) * dia; gVid = .34; gEmi += on * vec3(1., .78, .42) * mix(vec3(.62), cz * 1.7, .6); }
   else if (id == 10) { float on = vK.z > .5 ? uNoite * smoothstep(uAcesa * 1.6 + .05, uAcesa * 1.6 - .05, s * .9) : 1.; gEmi += cor * (vK.w > 0. ? vK.w : 1.) * max(on, vK.z > .5 ? .0 : 1.); cor *= mix(.9, .1, on); }
   else if (id == 11) { float n = fbm(vW.xz * .035 + vW.y * .02), l = fbm(vec2(vW.y * .16 + n * 3., (vW.x + vW.z) * .012)), d = fbm(w * .5); cor *= .66 + .42 * l + .28 * (d - .5) + .2 * n; float mu = smoothstep(.42, .78, vNW.y + .35 * (fbm(vW.xz * .06) - .5)); vec3 mato = mix(vec3(.10, .34, .20), vec3(.36, .56, .20), fbm(vW.xz * .11)); cor = mix(cor, mato * (.8 + .4 * d), mu * vK.w); gAlt = .55 * d * medio + .05 * vn(w * 5.) * perto; }
   else if (id == 12) { float n = vn(vW.xz * 1.6 + vW.y * 1.9), n2 = vn(vW.xy * 5. + vW.z * 5.); cor *= .72 + .36 * n + .22 * (n2 - .5) * medio; cor *= .80 + .28 * smoothstep(-.6, .8, vNW.y); gAlt = .10 * n2 * perto; }
@@ -60,6 +64,10 @@ vec3 materia(vec3 cor, float dist) {
   else if (id == 16) { vec2 p = vW.xz; float corre = vK.z; float a = vn(vec2(p.x * .55, p.y * .32 - uT * corre)), b = vn(vec2(p.x * 1.7 + 5., p.y * .9 - uT * corre * 1.8)), c = vn(vec2(p.x * 4.3 + uT * .4, p.y * 2.6 - uT * corre * 2.4)); gAlt = (.22 * a + .12 * b + .05 * c * perto) * (.35 + .65 * medio); gVid = 1.; gBri = 1.; }
   else if (id == 17) { vec2 q = u / vec2(.9, .45); q.x += .5 * mod(floor(q.y), 2.); vec2 i = floor(q), f = fract(q), e = min(f, 1. - f) * vec2(.9, .45); float j = smoothstep(.012, .03 + fw.x, min(e.x, e.y)); cor *= mix(1., (.84 + .3 * h21(i + s * 31.)) * mix(.66, 1., j), medio); cor *= .9 + .2 * fbm(w * .8); gAlt = .02 * j * perto; }
   return cor; }
+/** o rio devolve as margens: o raio refletido bate no plano das fachadas (|x| = 46) e no dos postes (|x| = 32,7) */
+vec3 margem(vec3 ceu0, vec3 w, vec3 R) { if (abs(R.x) < .004) return ceu0; float X = R.x > 0. ? 46. : -46., t = (X - w.x) / R.x; vec3 h = w + R * t; float b = floor(h.z / 11.), r = h21(vec2(b, X)), alt = (8. + 13. * r) * step(-118., h.z) * step(h.z, 124.) * step(9., abs(h.z + 2.8)) * step(.16, r); vec3 c = ceu0;
+  if (h.y < alt) { vec3 par = .60 + .30 * cos(6.283 * (r * 3. + vec3(.02, .15, .32))); c = par * mix(vec3(.72), vec3(.10, .11, .26), uNoite); vec2 g = vec2(h.z / 2.7, h.y / 3.1), i = floor(g), f = abs(fract(g) - .5); float on = smoothstep(uAcesa + .02, uAcesa - .02, h21(i + X)) * uJan, v = step(f.x, .26) * step(f.y, .30); c = mix(c, mix(vec3(.2, .24, .4), vec3(1.5, 1.05, .5), on), v); }
+  float X2 = R.x > 0. ? 32.7 : -32.7, t2 = (X2 - w.x) / R.x; vec3 q = w + R * t2; float z = mod(q.z + 2., 24.) - 12.; c += uNoite * smoothstep(uAcesa * 1.6 + .05, uAcesa * 1.6 - .05, .05) * vec3(1.6, 1.15, .55) * exp(-(z * z * 1.3 + (q.y - 5.6) * (q.y - 5.6) * .55)) * step(-290., q.z) * step(q.z, 134.); return c; }
 vec3 relevo(vec3 n, vec3 pv, float h) { vec3 dx = dFdx(pv), dy = dFdy(pv), r1 = cross(dy, n), r2 = cross(n, dx); float det = dot(dx, r1), hx = dFdx(h), hy = dFdy(h); vec3 g = sign(det) * (hx * r1 + hy * r2); return normalize(abs(det) * n - g + 1e-9); }
 `;
 /** material da cidade parada. Aceita malha comum e malha repetida (InstancedMesh). `fixo` = matéria e semente iguais para o objeto todo (sem os atributos aU/aK) */
@@ -77,11 +85,11 @@ export const cidadeM = (o: { fixo?: [number, number, number, number]; lado?: THR
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n if (abs(gAlt) > 0. || gVid > .9) normal = relevo(normal, -vViewPosition, gAlt);")
       .replace("#include <opaque_fragment>", `
   vec3 V_ = normalize(vW - cameraPosition), nW = normalize((vec4(normal, 0.) * viewMatrix).xyz); vec3 R_ = reflect(V_, nW); float fr = pow(1. - clamp(dot(-V_, nW), 0., 1.), 4.);
-  if (vK.x > 15.5 && vK.x < 16.5) { R_.y = abs(R_.y) + .02; R_ = normalize(R_); vec3 fundo = diffuseColor.rgb * (.42 + .5 * reflectedLight.directDiffuse / max(diffuseColor.rgb, .02) * .5 + reflectedLight.indirectDiffuse); vec3 ref = ceuLiso(R_); float k = .10 + .80 * fr; outgoingLight = mix(fundo, ref, k); float gl = pow(max(dot(R_, uSolD), 0.), 180.); outgoingLight += uSolC * gl * 1.6 * min(uSolI, 1.5); outgoingLight += .10 * smoothstep(.62, .78, vn(vW.xz * vec2(1.7, .9) + vec2(5., -uT * vK.z * 1.8))) * vec3(.8, .9, 1.); }
+  if (vK.x > 15.5 && vK.x < 16.5) { R_.y = abs(R_.y) + .02; R_ = normalize(R_); vec3 fundo = diffuseColor.rgb * (.42 + .5 * reflectedLight.directDiffuse / max(diffuseColor.rgb, .02) * .5 + reflectedLight.indirectDiffuse); vec3 ref = ceuLiso(R_); if (vK.z > 1.2 && abs(vW.x) < 34. && vW.z > -190.) ref = margem(ref, vW, R_); float k = .10 + .80 * fr; k = mix(k, .35 + .6 * fr, uNoite); outgoingLight = mix(fundo * mix(1., .55, uNoite), ref, k); float gl = pow(max(dot(R_, uSolD), 0.), 180.); outgoingLight += uSolC * gl * 1.6 * min(uSolI, 1.5); outgoingLight += .10 * (1. - .85 * uNoite) * smoothstep(.62, .78, vn(vW.xz * vec2(1.7, .9) + vec2(5., -uT * vK.z * 1.8))) * vec3(.8, .9, 1.); }
   else if (gVid > .001) { vec3 ref = mix(ceuLiso(normalize(vec3(R_.x, abs(R_.y) * .9 + .06, R_.z))), uZen, .12); outgoingLight = mix(outgoingLight, ref, gVid * (.16 + .84 * fr)); outgoingLight += uSolC * pow(max(dot(R_, uSolD), 0.), 90.) * gVid * 1.2 * step(uNoite, .5); }
   outgoingLight += gEmi;
 #include <opaque_fragment>`); };
-  m.customProgramCacheKey = () => `cid1|${o.fixo?.join() ?? ""}|${o.balanca ?? 0}`; return m; };
+  m.customProgramCacheKey = () => `cid4|${o.fixo?.join() ?? ""}|${o.balanca ?? 0}`; return m; };
 /** contorno: forte de perto, some no ar de longe */
 export const tracoM = () => { const m = new THREE.MeshBasicMaterial({ color: "#1a1530", side: THREE.BackSide });
   m.onBeforeCompile = (s) => { s.vertexShader = "attribute float aW;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>

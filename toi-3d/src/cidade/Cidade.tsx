@@ -7,6 +7,8 @@ import { M, Obra, cor3 } from "./obra";
 import { AGUA, CANAL, LAGO } from "./mapa";
 import { chao, pico, pinheiros, pinhoG } from "./terreno";
 import { ARV, bairro, copaG, ruas } from "./quarteirao";
+import { miudeza } from "./miudeza";
+import { LuzDeRua } from "./noite";
 import { LUGARES } from "./lugares/indice";
 import type { PV } from "./lugar";
 
@@ -15,7 +17,7 @@ export const aguaG = (w: number, h: number, corre: number, cor: string) => { con
 export const Agua: React.FC = () => { const G = React.useMemo(() => { const q = new THREE.Group(), p = (g: THREE.BufferGeometry, x: number, y: number, z: number) => { const m = new THREE.Mesh(g, matCidade()); m.position.set(x, y, z); m.receiveShadow = true; q.add(m); }; p(aguaG(78, 580, 1.6, "#2f78a8"), 0, AGUA, -152); p(aguaG(1700, 900, 0.3, "#2f78a8"), 0, AGUA - 0.02, 588); p(aguaG(LAGO.rx * 2.3, LAGO.rz * 2.3, 0.12, "#2f8fa0"), LAGO.x, -0.55, LAGO.z); p(aguaG(100, 14, 0.5, "#2f8fa0"), (CANAL[0][0] + CANAL[1][0]) / 2, -1.7, -164); return q; }, []); return <primitive object={G} dispose={null} />; };
 const VP = ["#2f7d4f", "#3a8a4c", "#256b52", "#4c9a50", "#1f5f4c"], VC = ["#4fae52", "#62bd4e", "#3f9c5a", "#7cc24e", "#58b06a", "#e58fa6"];
 /** só o que não se mexe e não tem dono: chão, serra, água, ruas, quarteirões, árvores */
-export const Base: React.FC<{ cam: V3 }> = ({ cam }) => (<><Fixo nome="chao" f={(o: Obra) => { chao(o); pico(o); }} cam={cam} lado={160} /><Agua /><Fixo nome="ruas" f={ruas} cam={cam} /><Fixo nome="bairro" f={bairro} cam={cam} />
+export const Base: React.FC<{ cam: V3 }> = ({ cam }) => (<><Fixo nome="chao" f={(o: Obra) => { chao(o); pico(o); }} cam={cam} lado={160} /><Agua /><Fixo nome="ruas" f={ruas} cam={cam} /><Fixo nome="bairro" f={bairro} cam={cam} /><Fixo nome="miudeza" f={miudeza} cam={cam} />
   <Plantacao nome="pinheiros" pes={pinheiros} g={pinhoG} cor={(r) => VP[Math.floor(r * 4.99)]} cam={cam} longe={620} /><Plantacao nome="copas" pes={() => ARV} g={copaG} cor={(r) => VC[Math.floor(r * 5.4)]} cam={cam} /></>);
-export const Cidade: React.FC<Omit<PV, "desde" | "marcas" | "noite"> & Partial<Pick<PV, "desde" | "marcas" | "noite">> & { /** lugares que não entram (a cena traz o seu) */ sem?: string[] }> = ({ sem = [], desde = () => -99, marcas = ["ep1"], noite = 0, ...p }) => (<><Base cam={p.cam} />
+export const Cidade: React.FC<Omit<PV, "desde" | "marcas" | "noite"> & Partial<Pick<PV, "desde" | "marcas" | "noite">> & { /** lugares que não entram (a cena traz o seu) */ sem?: string[] }> = ({ sem = [], desde = () => -99, marcas = ["ep1"], noite = 0, ...p }) => (<><Base cam={p.cam} /><LuzDeRua cam={p.cam} noite={noite} />
   {LUGARES.filter((l) => !sem.includes(l.nome)).map((l) => <React.Fragment key={l.nome}>{l.fixo ? <Fixo nome={`l-${l.nome}`} f={l.fixo} cam={p.cam} /> : null}{l.Vivo && Math.hypot(p.cam[0] - l.centro[0], p.cam[1] - l.centro[1], p.cam[2] - l.centro[2]) < l.raio ? <l.Vivo {...p} desde={desde} marcas={marcas} noite={noite} /> : null}</React.Fragment>)}</>);
