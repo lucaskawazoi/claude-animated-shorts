@@ -1,4 +1,6 @@
 // TP6 · objetos do filme: o chinelo da avó.
+import { arte2 } from "../pecas/arte";
+import { ChineloAvo } from "../pecas/quarto/mesinha";
 import React from "react";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -14,4 +16,5 @@ const palmaG = (() => { const g = new THREE.ShapeGeometry(FORMA, 24), P = g.attr
 const tira = (lado: number) => { const t = new Tubo(12, 10), a = new THREE.Vector3(0, 0.3, 0.03), b = new THREE.Vector3(lado * 0.17, 0.2, 0.17), c = new THREE.Vector3(lado * 0.165, -0.06, 0.03); return t.set(Array.from({ length: 12 }, (_, i) => { const u = i / 11, k = 1 - u; return a.clone().multiplyScalar(k * k).addScaledVector(b, 2 * u * k).addScaledVector(c, u * u); }), (u) => [0.022 + 0.014 * Math.sin(u * Math.PI), 0.014], new THREE.Vector3(0, 0, 1)); };
 const TIRAS = [tira(-1), tira(1)];
 /** o chinelo de dedo da avó: 1 de comprimento em y (dedos em +y), sola em −z. `s` em metros: 0,27 */
-export const Chinelo: React.FC<{ p?: V3; r?: V3; q?: THREE.Quaternion; s?: number }> = ({ p, r, q, s = 0.27 }) => (<group position={p} scale={s} {...(q ? { quaternion: q } : { rotation: r })}><Traco.Provider value={0.022 * s}><TM geo={solaG} c="#ff5a3c" /><mesh geometry={palmaG} position={[0, 0, 0.0455]} scale={[0.95, 0.965, 1]} material={toonM("#ffffff", "body", palmaT())} />{TIRAS.map((g, i) => <TM key={i} geo={g} c="#ffffff" mk="skin" ol={0.8} />)}</Traco.Provider></group>);
+const ChineloV: React.FC<{ p?: V3; r?: V3; q?: THREE.Quaternion; s?: number }> = ({ p, r, q, s = 0.27 }) => (<group position={p} scale={s} {...(q ? { quaternion: q } : { rotation: r })}><Traco.Provider value={0.022 * s}><TM geo={solaG} c="#ff5a3c" /><mesh geometry={palmaG} position={[0, 0, 0.0455]} scale={[0.95, 0.965, 1]} material={toonM("#ffffff", "body", palmaT())} />{TIRAS.map((g, i) => <TM key={i} geo={g} c="#ffffff" mk="skin" ol={0.8} />)}</Traco.Provider></group>);
+export const Chinelo: React.FC<React.ComponentProps<typeof ChineloV>> = (p) => (arte2() ? <ChineloAvo {...p} /> : <ChineloV {...p} />);

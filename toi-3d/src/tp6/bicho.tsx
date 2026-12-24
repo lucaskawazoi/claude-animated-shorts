@@ -4,6 +4,8 @@ import React from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { G } from "../paint";
+import { arte2 } from "../pecas/arte";
+import { MeiaQ, MonstroQ } from "../pecas/quarto/monstro";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { GEO, INK, TM, Traco, Tubo, desenho, dobra, inkM, toonM } from "../v4/malha";
 
@@ -64,7 +66,7 @@ const MEIA = (() => {
   t.c0 = 0; return t.set(P, (u) => [0.17 + 0.02 * Math.sin(u * PI), 0.16 + 0.02 * Math.sin(u * PI)], V(0, 0, 1));
 })();
 /** a meia da Lia: 1 de altura, boca em y = 0, pé para +z. `s` em metros: 0,08 */
-export const Meia: React.FC<{ p?: V3; r?: V3; s?: number }> = ({ p, r, s = 0.08 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.0024}>
+const MeiaV: React.FC<{ p?: V3; r?: V3; s?: number }> = ({ p, r, s = 0.08 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.0024}>
   <TM geo={MEIA} c={COR.meia} mat={toonM("#ffffff", "body", meiaT())} /><TM geo={GEO.tor} c="#ffffff" p={[0, 0.03, 0]} r={[PI / 2, 0, 0]} s={[0.36, 0.34, 0.9]} /><TM geo={GEO.sphM} c="#ffffff" p={[0, 0.735, 0.6]} s={[0.3, 0.28, 0.22]} ol={0.8} /></Traco.Provider></group>);
 
 // ---------------- rosto ----------------
@@ -125,10 +127,14 @@ const Orelha: React.FC<{ lado: -1 | 1; sobe: number; bal: number; meia?: number 
 };
 
 export type BichoP = { p?: V3; ry?: number; /** altura em metros */ k: number; cara?: Cara; /** mãos no sistema dele, em alturas do corpo: [x, y, z] */ m0?: V3; m1?: V3; h0?: MaoB; h1?: MaoB; /** para onde os dedos apontam */ v0?: V3; v1?: V3; cot0?: V3; cot1?: V3; orelha?: [number, number]; bal?: number; t?: number; incl?: V3; estica?: number; /** meia em alturas do corpo; padrão = 8 cm no mundo; null = sem meia */ meia?: number | null; semPe?: boolean; pe0?: V3; pe1?: V3; ol?: number; rm?: number };
-export const Bicho: React.FC<BichoP> = ({ p = [0, 0, 0], ry = 0, k, cara = CARA.mau, m0 = [-0.5, 0.3, 0.16], m1 = [0.5, 0.3, 0.16], h0 = "aberta", h1 = "aberta", v0, v1, cot0, cot1, orelha = [0.7, 0.55], bal = 0, t = 0, incl = [0, 0, 0], estica = 0, meia, semPe, pe0 = [-0.17, 0.05, 0.12], pe1 = [0.17, 0.05, 0.12], ol = 1, rm = 0.115 }) => {
+const BichoV: React.FC<BichoP> = ({ p = [0, 0, 0], ry = 0, k, cara = CARA.mau, m0 = [-0.5, 0.3, 0.16], m1 = [0.5, 0.3, 0.16], h0 = "aberta", h1 = "aberta", v0, v1, cot0, cot1, orelha = [0.7, 0.55], bal = 0, t = 0, incl = [0, 0, 0], estica = 0, meia, semPe, pe0 = [-0.17, 0.05, 0.12], pe1 = [0.17, 0.05, 0.12], ol = 1, rm = 0.115 }) => {
   const sy = 1 + estica + 0.012 * Math.sin(t * 1.9), sx = 1 / Math.sqrt(sy), g = peloG(), M = meia === null ? undefined : (meia ?? 0.08 / k);
   return (<group position={p} rotation={[0, ry, 0]} scale={k}><Traco.Provider value={0.0095 * ol * Math.min(1, k / 0.8)}><group rotation={incl} scale={[sx, sy, sx]}><mesh geometry={g} material={peloM()} castShadow receiveShadow /><mesh geometry={g} material={inkM(0.006 * k * ol)} />
     <Orelha lado={-1} sobe={orelha[0]} bal={bal} meia={M} /><Orelha lado={1} sobe={orelha[1]} bal={bal} /><Olho s={-1} r={0.104} o={cara.o0 ?? 0.9} c={cara} /><Olho s={1} r={0.088} o={cara.o1 ?? 0.9} c={cara} /><Boca c={cara} />
     <Braco lado={-1} m={m0} h={h0} vira={v0} cot={cot0} rm={rm} /><Braco lado={1} m={m1} h={h1} vira={v1} cot={cot1} rm={rm} /></group>
     {semPe ? null : [pe0, pe1].map((q, i) => <group key={i} position={q}><TM geo={GEO.sph} c={COR.pelo} s={[0.25, 0.15, 0.34]} />{[-0.075, 0, 0.075].map((x) => <TM key={x} geo={GEO.sphM} c={COR.ponta} p={[x, -0.012, 0.15 - Math.abs(x) * 0.3]} s={[0.085, 0.09, 0.09]} ol={0.8} />)}</group>)}</Traco.Provider></group>);
 };
+
+// com `arte: 2`, as peças de `src/pecas/quarto/monstro.tsx`: mesma escultura, mesmas caras, pelo de verdade
+export const Meia: React.FC<React.ComponentProps<typeof MeiaV>> = (p) => (arte2() ? <MeiaQ {...p} /> : <MeiaV {...p} />);
+export const Bicho: React.FC<BichoP> = (p) => (arte2() ? <MonstroQ {...p} /> : <BichoV {...p} />);
