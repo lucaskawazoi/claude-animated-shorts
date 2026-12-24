@@ -5,7 +5,7 @@ import React from "react";
 import * as THREE from "three";
 import { Raio } from "../../v4/ator";
 import { F, M as MAO, World, anda, blend, seq } from "../../v4/atuar";
-import { Filhote, Pata } from "../../v4/coisas-l3";
+import { FilhoteB as Filhote, PataB as Pata } from "../../pecas/rua/bichos-mais";
 import { Boca, Borrifo, Jorro } from "../../v4/lugar-parque";
 import { Anelzinho, Boia } from "../../v4/lugar-tunel";
 import { Respingo } from "../../v4/lugar-parque";
