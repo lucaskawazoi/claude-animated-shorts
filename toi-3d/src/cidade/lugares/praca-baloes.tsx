@@ -8,10 +8,11 @@ import { pisoAv } from "../mapa";
 import type { PV } from "../lugar";
 import { M, Obra, guarda, mescla, rnd } from "../obra";
 import { Gaviao } from "./serra-coisas";
-import { CORC, Peca, TOPETE, disco, estrelaG, rb, roda, topeteG } from "./rio-coisas";
+import { CORC, Peca as PecaViva, TOPETE, disco, estrelaG, rb, roda, topeteG } from "./rio-coisas";
 import { Cao, Fig, Figuras, Pano, Pessoa, Roupa, emFig, maoFig, passo } from "./rio-gente";
 import { bancoPraca, biciNova, florSolta } from "../../pecas/rua/mobilia";
-import { bancaPraca, canteiroRedondo, esquecidos, estatua2, fonte2, piquenique2, sorveteiro2, xadrez2 } from "../../pecas/rua/praca-teatro";
+import { bancaPraca, canteiroRedondo, esquecidos, estatua2, fonte2, piquenique2, sorveteiro2, VIVA, xadrez2 } from "../../pecas/rua/praca-teatro";
+import { arte2 } from "../../pecas/arte";
 import { arvore } from "./casa-coisas";
 
 const Y = 0.11, FO: [number, number] = [84.5, 8.6], TO: V3 = [75.2, Y, 15.2], ALTO = -1.05, CR: V3 = [94, Y, 17.2];
@@ -19,6 +20,8 @@ const placa = (nome: string, pts: [number, number][]) => guarda(`chao-${nome}`, 
 const TOPETE_C: [number, number][] = TOPETE.map(([x, y]) => [x * 11.8, y * 11.8 + 0.05]);
 const gordo = (P: [number, number][], e: number): [number, number][] => { const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cy = P.reduce((s, p) => s + p[1], 0) / P.length; return P.map(([x, y], i) => { const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length], nx = b[1] - a[1], ny = -(b[0] - a[0]), l = Math.hypot(nx, ny) || 1; let k = 1; if ((x - cx) * nx + (y - cy) * ny < 0 && false) k = -1; return [x - (nx / l) * e * k, y - (ny / l) * e * k]; }); };
 const NAVY = "#2f3f98", CREME = "#fff0d6";
+/** na arte 2 a peça solta sai do meu arquivo novo, pelo nome */
+const Peca: typeof PecaViva = (p) => { const n = arte2() ? VIVA[p.nome] : undefined; return n ? <PecaViva {...p} nome={`pt-${p.nome}`} f={n} /> : <PecaViva {...p} />; };
 export const chao = (o: Obra) => { const f = { ol: 0, m: M.calcada }, cir = (x: number, z: number, r: number, c: string, h: number) => o.cil([x, Y + h - 0.01, z], r, r, 0.01, c, f, 40);
   o.cx([84, 0.05, 14.6], [38, 0.12, 21], "#f6cfa6", f); o.cx([84, 0.045, 14.6], [39.2, 0.12, 22.2], "#c98a6a", { ...f, m: M.tijolo });
   // onda de pedra portuguesa
