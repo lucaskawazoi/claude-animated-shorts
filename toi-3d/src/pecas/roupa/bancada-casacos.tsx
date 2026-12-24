@@ -1,0 +1,26 @@
+// Casacos na bancada: o do Escuro no corpo dele (só um vulto de noite, para vestir) e no herói, longe, perto, de costas e nas poses.
+import React from "react";
+import type { Def } from "../../v4/atuar";
+import { HEROI } from "../../elenco/gente";
+import { V3 } from "../../v4/num";
+import { GEO, TM } from "../../v4/malha";
+import type { Peca } from "../Bancada";
+import { mat } from "../materia";
+import { Boneco, Dobras } from "./boneco";
+import { CascoEscuro, GolaEscuro, MangaLa, casaco } from "./casacos";
+import type { Roupa2 } from "./Corpo";
+
+const veste = (d: Def, id: string, r: Roupa2): Def => ({ ...d, id, hood: false, cord: undefined, segredos: false, nos: false, pessoa: { ...d.pessoa!, Peito: undefined, Barra: undefined, roupa2: r } as Def["pessoa"] });
+const DELE = veste(HEROI, "heroi-casaco", casaco({ manga: 0.8 }));
+const ABERTO = veste(HEROI, "heroi-casaco-aberto", casaco({ manga: 0.5, aberto: 0.7 }));
+/** vulto: só para o casaco ter em quem cair */
+const Vulto: React.FC<{ t: number; ry?: number; aberto?: number }> = ({ t, ry = 0, aberto = 0 }) => { const N = mat("veludo", "#3a2c8a", { gasto: 0, em: "#20146a", ei: 0.25 }), B: V3[][] = [-1, 1].map((k) => [[k * 0.42, 2.02, 0], [k * 0.7, 1.75, 0.06], [k * 0.84, 1.38, 0.2]]); return <group rotation={[0, ry, 0]} scale={0.62}><TM geo={GEO.sph} c="#3a2c8a" mat={N} p={[0, 1.4, 0]} s={[1.02, 1.9, 1.0]} /><TM geo={GEO.sph} c="#3a2c8a" mat={N} p={[0, 2.66, 0.05]} s={[0.98, 0.84, 0.86]} />{[-1, 1].map((k) => <mesh key={k} geometry={GEO.sph} material={mat("plasticoBrilho", "#ffffff", { em: "#ffffff", ei: 0.4 })} position={[k * 0.2, 2.68, 0.42]} scale={[0.26, 0.3, 0.14]} />)}<CascoEscuro t={t} aberto={aberto} oco={aberto > 0} /><GolaEscuro />{B.map((p, i) => <React.Fragment key={i}><MangaLa pts={p} lado={i ? 1 : -1} remendo={!!i} /><TM geo={GEO.sph} c="#5a49bd" mat={mat("veludo", "#5a49bd", { gasto: 0 })} p={[p[2][0] * 1.04, 1.28, 0.24]} s={0.3} /></React.Fragment>)}</group>; };
+const um = (nome: string, d: Def, ry?: number, cx: V3 = [0.8, 1.0, 0.5], c: V3 = [0, 0.56, 0]): Peca => ({ nome, cx, c, ry: 0.25, alto: 0.1, nova: ({ t }) => <Boneco d={d} t={t} {...(ry === undefined ? {} : { ry })} /> });
+export const PECAS: Peca[] = [
+  { nome: "casaco-escuro", cx: [1.3, 1.75, 0.8], c: [0, 0.92, 0], ry: 0.25, alto: 0.06, nova: ({ t }) => <Vulto t={t} /> },
+  { nome: "casaco-escuro-costas", cx: [1.3, 1.75, 0.8], c: [0, 0.92, 0], ry: 0.25, alto: 0.06, nova: ({ t }) => <Vulto t={t} ry={Math.PI + 0.3} /> },
+  um("casaco-dele", DELE), um("casaco-dele-costas", DELE, Math.PI + 0.35), um("casaco-dele-lado", DELE, 1.35),
+  { nome: "casaco-aberto", cx: [1.7, 1.2, 0.6], c: [0, 0.85, 0], ry: 0.15, alto: 0.06, nova: ({ t }) => <><group position={[-0.55, 0, 0]}><Vulto t={t} aberto={1} /></group><Boneco d={ABERTO} x={0.5} t={t} /></> },
+  { nome: "casaco-passo", cx: [1.5, 0.8, 0.5], c: [-0.12, 0.56, 0], ry: 0.12, alto: 0.1, nova: ({ t }) => <><Boneco d={DELE} x={-0.6} ry={0.9} p={[{ f0: [0, 0.02, 0.34], f1: [0, 0.1, -0.3], m0: [0.05, -0.4, -0.3], m1: [0.05, -0.3, 0.4] }]} t={t} /><Boneco d={DELE} x={0.35} ry={0.1} p={[{ f0: [0, 0.02, 0.3], f1: [0, 0.08, -0.3], m0: [0.15, 0.1, 0.5], m1: [0.4, 0.0, 0.1] }]} t={t} /></> },
+  { nome: "casaco-dele-poses", cx: [3.2, 1.3, 0.6], c: [0, 0.62, 0], ry: 0.12, alto: 0.1, nova: ({ t }) => <Dobras d={DELE} t={t} /> },
+];

@@ -4,6 +4,7 @@ import type { Def } from "../../v4/atuar";
 import { AVO, DUDA, GIL, HEROI, LIA, MAE, NORA, TEO, TURMA } from "../../elenco/gente";
 import * as M from "../../cidade/moradores";
 import { PECAS as mae } from "./bancada-mae";
+import { PECAS as casacos } from "./bancada-casacos";
 import { Boneco, DOBRA, Dobras, Fila } from "./boneco";
 import { HEROI_PIJAMA } from "./pijama";
 import { vestePijama } from "./pijamas";
@@ -40,5 +41,6 @@ export const PECAS: Peca[] = [
   { nome: "moletom-costas", cx: [0.62, 0.6, 0.5], c: [0, 0.52, 0], ry: 0.3, alto: 0.2, nova: ({ t }) => <Boneco d={HEROI} ry={2.9} t={t} />, hoje: ({ t }) => <Boneco d={HEROI} ry={2.9} t={t} /> },
   ...lia,
   ...mae,
+  ...casacos,
   ...nora,
 ];
