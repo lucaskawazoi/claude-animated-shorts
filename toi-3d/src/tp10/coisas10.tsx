@@ -1,7 +1,7 @@
 // Coisas do TP10 em ESBOÇO: servem para a câmera e a atuação. A peça boa (src/pecas/lojas/vigia.tsx, src/pecas/**) entra com o mesmo nome.
 import React from "react";
 import * as THREE from "three";
-import { V3, mix, sm } from "../v4/num";
+import { V3, cl, mix, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 
@@ -42,3 +42,10 @@ export const Batente10: React.FC<{ novo?: number }> = ({ novo = 0 }) => (<group 
 /** lápis de carpinteiro, ponta em −x */
 export const Lapis10: React.FC<{ p: V3; r?: V3; s?: number; toco?: number }> = ({ p, r = [0, 0, 0], s = 1, toco = 1 }) => (<group position={p} rotation={r} scale={s}><Cx s={[0.13 * toco, 0.014, 0.014]} p={[0.02 + 0.065 * toco, 0, 0]} c="#e8453b" rd={0.004} /><TM geo={GEO.cone} c="#f2d2a0" p={[0.01, 0, 0]} r={[0, 0, Math.PI / 2]} s={[0.014, 0.022, 0.014]} /></group>);
 void mix; void sm;
+
+/** o céu da cidade apagada: estrelas até o chão, em volta da câmera (o céu da cidade não tem nenhuma). `k` 0..1 = quantas já nasceram, das maiores para as menores */
+const N_EST = 1500, D_EST = 240, COR_EST = ["#ffffff", "#dfe9ff", "#fff1cf", "#c9dcff"].map((x) => new THREE.Color(x));
+export const Estrelas10: React.FC<{ k?: number; t: number; em?: V3 }> = ({ k = 1, t, em = [0, 0, 0] }) => {
+  const m = React.useMemo(() => new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ toneMapped: false, fog: false }), N_EST), []), M = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), n = Math.floor(N_EST * cl(k));
+  for (let i = 0; i < n; i++) { const a = rnd(i * 3 + 1) * 6.2832, h = 0.03 + 0.97 * rnd(i * 5 + 2) ** 1.6, r = Math.sqrt(1 - h * h), g = Math.pow(1 - i / N_EST, 2), s = 0.13 + 0.5 * g; M.compose(new THREE.Vector3(em[0] + D_EST * r * Math.cos(a), em[1] + D_EST * h, em[2] + D_EST * r * Math.sin(a)), q, new THREE.Vector3(s, s, s)); m.setMatrixAt(i, M); m.setColorAt(i, c.copy(COR_EST[i % 4]).multiplyScalar((0.9 + 1.6 * g) * (0.8 + 0.2 * Math.sin(t * 2.3 + i * 1.7)))); }
+  m.count = n; m.frustumCulled = false; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; return <primitive object={m} dispose={null} />; };

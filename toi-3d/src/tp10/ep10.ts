@@ -4,6 +4,9 @@ import type { V3 } from "../v4/num";
 import type { SaidaC } from "../cidade/cena";
 export type Plano10 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; deixas?: Record<string, number>; marcas?: string[] };
 
+/** o mesmo plano filmado na cidade: a luz vem da hora, não do plano (tire a `<Sala>` e ponha o lugar no plano) */
+export const aoAr = (s: SaidaC, o: Partial<SaidaC> = {}): SaidaC => ({ acesa: 1, ...s, luz: undefined, nevoa: undefined, cam: { near: 0.04, p: s.cam.p, l: s.cam.l, fov: s.cam.fov, roll: s.cam.roll }, ...o });
+
 /** outro olho para a mesma ação: anda o ponto olhado (`l`), gira em volta dele (`g`, radianos, + = câmera vai para a direita), chega (`k` < 1) ou afasta, sobe (`y`), troca a lente */
 export type Olhar = { l?: V3; g?: number; k?: number; y?: number; fov?: number };
 type Cam = Saida["cam"];
