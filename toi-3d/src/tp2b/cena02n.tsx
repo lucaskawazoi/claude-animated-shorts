@@ -32,7 +32,7 @@ const cam = (p: V3, l: V3, fov: number, o: Partial<Cam> = {}): Cam => ({ p, l, f
 // ================= o campeão =================
 const CZ = -0.88, ALTO = 2.28, POLO_G: Partial<World> = { pl0: [-0.95, -0.15, 0.2], pl1: [0.95, -0.15, 0.2] };
 /** mãos nos dois lados da pedra que está em `r` */
-const naPedra = (r: V3, y = 0.1, x = 0.4): Partial<World> => ({ w0: [[r[0] - x, r[1] + y, r[2] + 0.02], 1], w1: [[r[0] + x, r[1] + y, r[2] + 0.02], 1], ...POLO_G });
+const naPedra = (r: V3, y = 0.1, x = 0.4): Partial<World> => { const k = sm(1.5, 2.1, r[1]), X = mix(x, 0.33, k), Y = r[1] + mix(y, -0.05, k); /* no alto, as palmas por baixo dela */ return { w0: [[r[0] - X, Y, r[2] + 0.02], 1], w1: [[r[0] + X, Y, r[2] + 0.02], 1], pa0: k, pa1: k, ...POLO_G }; };
 const PedraNoAr: React.FC<{ c: Ctx; r: V3; rz?: number }> = ({ c, r, rz = 0 }) => <><EmbaixoDaPedra /><group position={r} rotation={[0, 0, rz]}><Pedra t={c.t} teia={0} /></group></>;
 const UUU = { ...F.grito, o0: 0.55, o1: 0.55, la: 0.3, mo: 0.62, mr: 1, mw: 0.48, mc: -0.2, b0: 0.1, b1: 0.35, a0: -0.25, a1: -0.25, te: 0, li: 0.2 } as any;
 const CONCHA = { m0: [-0.3, 0.36, 0.6], m1: [-0.3, 0.36, 0.6], h0: "aberta", h1: "aberta" } as any;

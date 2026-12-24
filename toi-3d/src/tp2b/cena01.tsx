@@ -33,7 +33,7 @@ export const VERM: [string, string, string] = ["#f0483e", "#b92a2c", "#ff7a66"];
 const VERM7: Cor7 = { lata: "#e23b30", faixa: "#ffe9c4", fio: "#ffc21f", teto: "#ffe9c4", remendo: "#c8584a" }, TODAS = [0, 1, 2, 3, 4];
 const BUS: V3 = [0.5, PISTA, -2.9];
 /** ele segurando a viga: as duas palmas viradas para cima, coladas na face de baixo dela (z −0,21 a −0,51), `cai` = quanto o vão desceu. O corpo fica rente à viga: mais longe, o braço não alcança e a mão para no ar (Lucas, 24/12 13h19) */
-export const segura = (p: Pose, u: number, cai = 0, treme = 1): { p: Pose; w: World } => ({ p: soma(p, { x: 0.012 * treme * ns(u * 17, 3), cr: 0.02 * treme * ns(u * 13, 5) }), w: { pos: [0, PISO, 0.14], ry: 0, k: 0.56, w0: [[-0.43, VIGA - 0.045 - cai, -0.23], 1], w1: [[0.43, VIGA - 0.045 - cai, -0.23], 1], al0: 1.22, al1: 1.22, pa0: 1, pa1: 1 } });
+export const segura = (p: Pose, u: number, cai = 0, treme = 1): { p: Pose; w: World } => ({ p: soma(p, { x: 0.012 * treme * ns(u * 17, 3), cr: 0.02 * treme * ns(u * 13, 5) }), w: { pos: [0, PISO, 0.14], ry: 0, k: 0.56, w0: [[-0.43, VIGA - 0.036 - cai, -0.23], 1], w1: [[0.43, VIGA - 0.036 - cai, -0.23], 1], al0: 1.22, al1: 1.22, pa0: 1, pa1: 1 } });
 const POSE = { ...both([0.5, 0.9, 0.02], "aberta"), f0: [0.3, 0, 0] as V3, f1: [0.3, 0, 0] as V3, ag: 0.1, sh: 0.5, np: -0.08 };
 const PF = P0(F.forca, POSE, { sweat: 1 });
 export const TOPO: V3 = (() => { const s = segura(PF, 0, 0, 0); return naCabeca(HEROI, solve(HEROI, s.p, s.w), [0.03, 0.74, 0.12]); })();

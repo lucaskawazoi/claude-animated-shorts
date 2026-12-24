@@ -111,7 +111,7 @@ const p10 = (c: Ctx): SaidaR => { const { tt } = c, d = VELHINHO, cam: Cam = { p
 
 // ================= 4 · QUATRO DEDOS =================
 const MF: V3 = [0.46, 8.97, 0.64];
-const soltaUma = (u: number, k: number): Partial<World> => ({ w1: [mix3([0.42, VIGA - 0.04 - CAI, 0], [MF[0], MF[1] + 0.012 * Math.sin(u * 7), MF[2]], k), 1], pl1: [0.8, -0.6, 0.2] });
+const soltaUma = (u: number, k: number): Partial<World> => ({ pa1: 1 - k, w1: [mix3([0.43, VIGA - 0.045 - CAI, -0.23], [MF[0], MF[1] + 0.012 * Math.sin(u * 7), MF[2]], k), 1], pl1: [0.8, -0.6, 0.2] });
 /** b16.11 · ele solta uma mão da ponte (a ponte geme, a outra treme) e olha */
 const p11 = (c: Ctx): SaidaR => { const { tt } = c, cam: Cam = { p: [0.5 - 0.06 * tt, 9.1, 3.05 - 0.12 * tt], l: [0.14, 8.98, 0.2], fov: 35 }, k = (u: number) => ease("back", (u - 0.42) / 0.3);
   return noite(c, cam, <EleN c={c} cam={cam} q={1700} aceso={0.9} treme={1.4 + 1.6 * sm(0.45, 0.8, tt)} ks={[[0, [F.dor, FORCA]], [0.18, [F.desconfia, FORCA, { ny: 0.4, gx: 0.8, gy: 0.2, ms: 0 }], 0.14], [0.62, [F.neutro, FORCA, { h1: "aberta", mc: -0.3, ny: 0.34, gx: 0.75, gy: 0, np: 0.02, b0: 0.35, b1: 0.35, o0: 1.05, o1: 1.05, ag: 0.36 }], 0.14], [1.5, [F.desconfia, FORCA, { h1: "aberta", ny: 0.36, gx: 0.75, gy: -0.1, np: 0.04, ms: 0, mc: -0.3, ag: 0.36 }], 0.16]]} o={(u) => soltaUma(u, k(u))} />,

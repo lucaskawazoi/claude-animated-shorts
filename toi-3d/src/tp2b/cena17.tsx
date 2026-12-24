@@ -171,7 +171,7 @@ const lembra = (X: () => { id: string; t0: number; f: (c: Ctx) => any }[], id: s
 const tela = (cam: Cam, x: number, y: number, d: number): V3 => { const C = new THREE.PerspectiveCamera(cam.fov, 16 / 9, 0.05, 100); C.position.set(...cam.p); C.lookAt(...cam.l); C.updateMatrixWorld(); C.updateProjectionMatrix(); const v = new THREE.Vector3(x, y, 0.5).unproject(C).sub(C.position).normalize().multiplyScalar(d).add(C.position); return [v.x, v.y, v.z]; };
 const daLia: V3 = [BUS[0] + LX - 0.05, BUS[1] + 1.5, BUS[2] + 0.98];
 const HD = (cam: Cam) => Math.hypot(cam.p[0], cam.p[1] - 9, cam.p[2]);
-const p19a = lembra(() => C01, "b1.5", 11.9, () => [daLia, [daLia[0] + 0.15, 10.9, -0.75], [1.45, 9.9, -0.2], [1.0, 9.0, 0.0], [0.5, 8.66, -0.12], [0.17, 8.64, -0.18]], 0.03);
+const p19a = lembra(() => C01, "b1.5", 11.9, () => [daLia, [daLia[0] + 0.15, 10.9, -0.75], [1.45, 9.9, -0.2], [1.0, 9.0, -0.1], [0.5, 8.66, -0.3], [0.17, 8.64, -0.38]], 0.03);
 /** o dourado baixa, e o rosa que estava lá aparece */
 const p19 = (c: Ctx): SaidaR => { const s = p19a(c), cam = s.cam as Cam; return { ...s, nos: <>{s.nos}<Veu cam={cam} d={HD(cam) + 0.75} i={-7} k={sm(0.08, 0.4, c.tt)} c="#6f6a9c" /></> }; };
 const p20 = lembra(() => C10, "b10.16", 587.1, (cam) => [tela(cam, 1.2, 0.02, 4.6), tela(cam, 1.0, -0.2, 3.9), tela(cam, 0.72, -0.3, 3.2)], 0.02);

@@ -134,13 +134,13 @@ const p16 = (c: Ctx): SaidaR => { const { tt } = c, r = sm(0.12, 1.02, tt), Q = 
 
 // ================= 10 · A RODA E O CÍRCULO =================
 /** mesma hora nos dois lados do corte */
-const H2 = 18.15, RE: V3 = [-66, 0, 55], RRY = 1.862, nR = (p: V3): V3 => [RE[0] + p[0] * Math.cos(RRY) + p[2] * Math.sin(RRY), RE[1] + p[1], RE[2] - p[0] * Math.sin(RRY) + p[2] * Math.cos(RRY)], HUB = 13.7, FOV_C = 46;
+const H2 = 17.35, RE: V3 = [-66, 0, 55], RRY = 1.862, nR = (p: V3): V3 => [RE[0] + p[0] * Math.cos(RRY) + p[2] * Math.sin(RRY), RE[1] + p[1], RE[2] - p[0] * Math.sin(RRY) + p[2] * Math.cos(RRY)], HUB = 13.7, FOV_C = 46;
 const ergue = (t: number) => kf(t, [[684.62, 0.45], [686.0, 0.8, "io"], [687.8, 1.02, "io"], [689.2, 1.08, "io"]] as any), ANG = (t: number) => PI / 2 + 0.16 * (t - 684);
 const RIU: Def[] = [VELHINHO, MAE_BEBE, COLEGAS[3], PIPOQUEIRO, COLEGAS[6], VARAL_ELA, COLEGAS[1], PASSANTES[0], COLEGAS[8], DUDA, PASSANTES[1], COLEGAS[4], PASSANTES[2], COLEGAS[5]];
 const Gente: React.FC<{ c: Ctx; i: number; lod?: number }> = ({ c, i, lod = 2 }) => { const d = RIU[i % RIU.length]; return <V c={c} d={d} cam={[0, 0, 6]} q={lod > 1 ? 256 : 900} seed={20 + i} vida={0.8} lod={lod as any} at={(u) => est(u, [[0, [SENTA, [F.alegre, F.gargalha, F.sorriso][i % 3], { m0: i % 2 ? [0.4, 0.8 + 0.1 * Math.sin(u * 9 + i), 0.2] : [0.0, -0.4, 0.6], h0: "aberta", m1: [0.0, -0.4, 0.6], h1: "punho", ny: 0.2 * Math.sin(u * 2 + i) }]]], { pos: [ASSENTO[0], ASSENTO[1] - (d.foot + d.leg) * d.k * 0.93 + 0.1, ASSENTO[2] - 0.05], ry: 0 })} />; };
 const RodaE: React.FC<{ c: Ctx; detalhe?: number[]; gente?: boolean; lodG?: number; longe?: boolean }> = ({ c, detalhe, gente = true, lodG = 2, longe }) => <group position={[RE[0], ergue(c.t), RE[2]]} rotation={[0, RRY, 0]}><Roda t={c.t} ang={ANG(c.t)} acende={1} longe={longe} detalhe={detalhe} quem={gente ? (i) => <Gente c={c} i={i} lod={detalhe?.includes(i) ? 1 : lodG} /> : undefined} /></group>;
 /** ele na frente do estrado, com a viga nas palmas; o topete sobe pela frente */
-const DZF = 3.14, eleR = (t: number, u: number, ks: any[]): St => { const y = ergue(t), a = nR([-0.36, y - 0.01, DZF - 0.03]), b = nR([0.36, y - 0.01, DZF - 0.03]); return est(u, ks, { ...(W(nR([0, 0, DZF + 0.38])[0], nR([0, 0, DZF + 0.38])[2], RRY) as any), w0: [a, 1], w1: [b, 1] }); };
+const DZF = 3.14, eleR = (t: number, u: number, ks: any[]): St => { const y = ergue(t), a = nR([-0.4, y - 0.05, DZF - 0.06]), b = nR([0.4, y - 0.05, DZF - 0.06]); return est(u, ks, { ...(W(nR([0, 0, DZF + 0.3])[0], nR([0, 0, DZF + 0.3])[2], RRY) as any), w0: [a, 1], w1: [b, 1], al0: 1.2, al1: 1.2, pa0: 1, pa1: 1 }); };
 const fiosR = (c: Ctx, alvo: V3, cam: Cam, n = 260, op = 0.6) => { const L = leque(n, [[-120, 2, -10], [-20, 26, 110]], alvo, [0.02, 0.07], 9, 0.5, 5); return <><Fitas L={L} cam={cam.p} c={OURO} op={op} afina={0.6} /><Pulsos L={L} t={c.t} n={220} k={0.5} op={0.9} v={0.6} /></>; };
 const saiR = (c: Ctx, cam: Cam, nos: React.ReactNode, o: any = {}) => sai(c, cam, nos, { h: 0, hora: H2, sem: ["praca", "transito", "passeio"], vazio: [], ...o });
 /** o espetáculo: por trás da plateia, a roda inteira no ar */
