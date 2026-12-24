@@ -18,7 +18,7 @@ import { em, ln, palavra } from "./tempo";
 import { Gente10, Quem10 } from "./gente10";
 import { Batente10, Lapis10 } from "./coisas10";
 import { Chapeu, Sala, luz } from "./cena10";
-import { avenida1 } from "./cena01";
+import { NA_AV, avenida1 } from "./cena01";
 import { maoDe } from "./lago10";
 import * as THREE from "three";
 
@@ -65,7 +65,7 @@ const f02 = (toco: number, dia: number) => (c: Ctx): Saida => { const { tt, d } 
   [HEROI, [-0.52, 0, 0], 0.75, (u) => seq(u, [[0, [F.neutro, { bags: 0.45 + 0.15 * dia, o0: 0.8 - 0.1 * dia, o1: 0.8 - 0.1 * dia, gx: 0.6, m0: [0, -0.3, 0.7], h0: "aberta" }]], [0.7, [F.murcha, { tears: 0, bags: 0.45 + 0.15 * dia, gx: 0.6, m0: [0, -0.45, 0.6], h0: "aberta" }], 0.4]])],
   [DUDA, [0.52, 0, 0], -0.7, (u) => soma(seq(u, [[0, [F.sagaz, { bags: 0.3 + 0.15 * dia, gx: -0.6, m0: M.quadril, m1: dia === 0 ? [0.1, 0.4, 0.3] : M.quadril, h1: dia === 0 ? "pinca" : "punho" }]], [0.9, [F.sorriso, { bags: 0.3 + 0.15 * dia, gx: -0.6, m0: M.quadril, m1: M.quadril, h1: "punho" }], 0.3]]), { mo: diz ? 0.12 + 0.12 * Math.abs(Math.sin(u * 9.5)) : 0 }), undefined, <Lapis10 key="l" p={[ORE[0], ORE[1], ORE[2]]} r={[0.3, 1.5, 0.25]} s={2.2} toco={toco} />]]} /></> }; };
 export const C02: Plano10[] = [
-  { id: "02a", t0: em(2, 1, 0, -0.3), f: a02 }, { id: "02a2", t0: em(2, 2, 0, -0.15), cidade: true, hora: (tt: number) => mix(21.2, 22.8, tt / 3.4), sem: ["transito"], f: a202 }, { id: "02b", t0: em(2, 3, 0, -0.15), f: b02 }, { id: "02b2", t0: em(2, 4, 0, -0.1), f: b202 },
+  { id: "02a", t0: em(2, 1, 0, -0.3), ...NA_AV, f: a02 }, { id: "02a2", t0: em(2, 2, 0, -0.15), cidade: true, hora: (tt: number) => mix(21.2, 22.8, tt / 3.4), sem: ["transito"], f: a202 }, { id: "02b", t0: em(2, 3, 0, -0.15), f: b02 }, { id: "02b2", t0: em(2, 4, 0, -0.1), f: b202 },
   { id: "02c", t0: em(2, 5, 0, -0.2), cidade: true, hora: HC, sem: ["transito", "passeio"], f: c02 }, { id: "02d", t0: em(2, 6, 0, -0.2), cidade: true, hora: 16.4, sem: ["transito"], semGente: ["casa"], f: d02 }, { id: "02d2", t0: em(2, 7, 0, -0.1), cidade: true, hora: 16.4, sem: ["transito"], semGente: ["casa"], f: d202 },
   { id: "02e", t0: em(2, 8, 0, -0.2), f: e02 }, { id: "02e2", t0: palavra(2, 8, "pudim") - 0.35, f: e202 }, { id: "02f", t0: em(2, 9, 0, -0.1), f: f02(1, 0) }, { id: "02f2", t0: em(2, 10, 0, -0.12), f: f02(0.62, 1) }, { id: "02f3", t0: em(2, 11, 0, -0.12), f: f02(0.3, 2) } ];
 void cl; void maoDe;
