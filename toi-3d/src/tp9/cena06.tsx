@@ -15,7 +15,7 @@ import { em, ln, palavra } from "./tempo";
 
 const PI = Math.PI, cam9 = (p: V3, l: V3, fov: number, o: object = {}) => ({ p, l, fov, ...o });
 /** o tênis em cima do topete, de lado, com a língua para fora */
-const NA_CABECA = (r = 0, y = 0) => <group key="tn" position={[0.04, 0.44 + y, 0.02]} rotation={[0.06, 0.75, 0.1 + r]}><TenisVelho s={2.5} cheio={0.3} /></group>;
+export const NA_CABECA = (r = 0, y = 0) => <group key="tn" position={[0.04, 0.44 + y, 0.02]} rotation={[0.06, 0.75, 0.1 + r]}><TenisVelho s={2.5} cheio={0.3} /></group>;
 /** onde cada um está na sala: a Lia, ele, o ponto do medidor dela */
 const L6: V3 = [-0.36, 0, 0.36], RL = 1.02, E6: V3 = [0.3, 0, 0.42], RE = -1.3, DL: V3 = [L6[0] + 0.17 * Math.sin(RL), 0.37, L6[2] + 0.17 * Math.cos(RL)];
 const K = (o: PoseP = {}): PoseP => ({ ...SERIO, ag: 0.6, f0: [0.1, 0.05, -0.42], f1: [0.12, 0, 0.22], p0: 1.1, p1: 0, cp: 0.12, np: 0.05, ...o });
