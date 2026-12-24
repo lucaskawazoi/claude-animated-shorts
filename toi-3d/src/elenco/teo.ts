@@ -2,7 +2,7 @@
 import { F, M, anda, seq, soma } from "../v4/atuar";
 import { V3, sm } from "../v4/num";
 import { TEO } from "./gente";
-import { Gesto, Jeito, dois, pulso, volta } from "./jeito";
+import { mentindo, Gesto, Jeito, dois, pulso, volta } from "./jeito";
 /** celular erguido na frente do rosto, braço comprido esticado */
 export const FILMA: V3 = [-0.2, 0.12, 0.72];
 const passo: Jeito["anda"] = (ph, o = {}) => { const b = anda(ph, 1.28), f = o.filma ?? 1; return { ...b, k0: 0.6, k1: 0.6, t0: 0.42, t1: 0.42, bob: 0.075 * Math.cos(2 * ph + Math.PI), cp: -0.06, cr: 0.09 * Math.sin(ph), hx: 0.06 * Math.sin(ph), np: 0.05 + 0.13 * Math.sin(2 * ph - 1.1), nr: 0.12 * Math.sin(ph - 0.9), m0: [0.42, -0.72, -0.5 * Math.cos(ph)], h0: "solta", e0: 0.7, ...(f ? { m1: [FILMA[0], FILMA[1] + 0.03 * Math.sin(2 * ph), FILMA[2]] as V3, h1: "punho" as const, e1: 0.5 } : { m1: [0.42, -0.72, 0.5 * Math.cos(ph)] as V3, e1: 0.7 }) }; };
@@ -22,4 +22,4 @@ const testa: Gesto = (u) => { const h = u - HIT, k = h < 0 ? 0 : Math.exp(-h * 5
 const abaixa: Gesto = (u) => seq(u, [[0, [F.sagaz, { m1: FILMA, h1: "punho" }]], [0.25, [F.neutro, { m1: [0.05, -0.8, 0.3], np: 0.02, ny: 0, gx: 0, o0: 1.06, o1: 1.06 }], 0.7, "sm"]]);
 /** revê o que acabou de filmar, com o nariz na tela */
 const reve: Gesto = (u) => seq(u, [[0, [F.vesgo, { m1: [-0.22, -0.12, 0.5], h1: "punho", m0: [-0.3, -0.25, 0.5], h0: "punho", np: 0.26, cp: 0.14, gy: -0.4, cv: 0 }]], [0.35, [F.espanto, { np: 0.2 }], 0.12]]);
-export const AMIGO: Jeito = { d: TEO, passo: 5.2, anda: passo, espera, ouve, ri, mente, vergonha, orgulho, mania: { testa, abaixa, reve } };
+export const AMIGO: Jeito = { d: TEO, passo: 5.2, anda: passo, espera, ouve, ri, mente: mentindo(mente), vergonha, orgulho, mania: { testa, abaixa, reve } };
