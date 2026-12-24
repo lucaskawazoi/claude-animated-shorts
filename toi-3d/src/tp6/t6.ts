@@ -17,8 +17,8 @@ export const DIZ = (id: string, ate = id): [number, number] => [A(id), Z(ate)];
 /** plano que sabe os próprios instantes: `x(segundo do filme)` = segundo do plano */
 export type C6 = Ctx & { x: (s: number) => number };
 export type Plano6 = Plano & { cidade?: true };
-export const pl = (id: string, t0: number, g: (c: C6) => Saida): Plano6 => ({ id, t0, f: (c) => g({ ...c, x: (s) => s - t0 }) });
+export const pl = (id: string, t0: number, g: (c: C6) => Saida): Plano6 => ({ id, t0, f: (c) => ({ arte: 2, ...g({ ...c, x: (s) => s - t0 }) }) });
 /** plano na cidade: `o` leva hora, lugar, sem, semGente, deixas (ver `cidade/USO.md`). Sem `Luz6`, sem céu */
-export const pc = (id: string, t0: number, o: Omit<PlanoC, "id" | "t0" | "f">, g: (c: C6) => SaidaC): Plano6 => ({ id, t0, ...o, cidade: true, f: (c: Ctx) => g({ ...c, x: (s: number) => s - t0 }) }) as Plano6;
+export const pc = (id: string, t0: number, o: Omit<PlanoC, "id" | "t0" | "f">, g: (c: C6) => SaidaC): Plano6 => ({ id, t0, ...o, cidade: true, f: (c: Ctx) => ({ arte: 2, ...g({ ...c, x: (s: number) => s - t0 }) }) }) as Plano6;
 /** o tempo que para: corre até `a`, fica preso `d` segundos, e continua. É o «nhec»: pano, poeira e cabelo leem este relógio */
 export const para = (t: number, a: number, d: number) => (t < a ? t : t < a + d ? a : t - d);

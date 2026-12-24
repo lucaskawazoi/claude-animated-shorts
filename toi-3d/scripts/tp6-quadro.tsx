@@ -6,7 +6,7 @@ const falso = (base: any): any => new Proxy(base, { get: (t, k) => (k in t ? t[k
 const cv: any = falso({ width: 1, height: 1, style: {}, nodeType: 1, ownerDocument: null, toDataURL: () => "" });
 (globalThis as any).document ??= falso({ nodeType: 9, documentElement: cv, head: cv, body: cv, fonts: { add() {}, load: async () => [] }, addEventListener() {}, removeEventListener() {}, createElement: () => cv, createElementNS: () => cv, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] });
 (globalThis as any).window ??= globalThis; (globalThis as any).FontFace ??= class { load() { return Promise.resolve(this); } };
-const { solve, W3 } = await import("../src/v4/atuar"), { TODOS6: EP } = (await import("../src/tp6/Ep6")) as any, { GIL8 } = await import("../src/v4/coisas-l1");
+const { solve, W3 } = await import("../src/v4/atuar"), { TODOS6: EP } = (await import("../src/tp6/Ep6")) as any, { EU: GIL8 } = (await import("../src/tp6/gente6")) as any;
 const [de, ate, modo = "avisos", lista = ""] = [Number(process.argv[2] ?? 0), Number(process.argv[3] ?? 1e9), process.argv[4], process.argv[5]], fim = 987.26, v3 = (a: any, z = 0) => (Array.isArray(a) ? new THREE.Vector3(...(a as [number, number, number])) : new THREE.Vector3(a ?? z, a ?? z, a ?? z)), n2 = (x: number) => x.toFixed(2);
 type Visita = (p: any, m: THREE.Matrix4) => void;
 const anda = (e: any, m: THREE.Matrix4, f: Visita): void => { if (!e || typeof e !== "object") return; if (Array.isArray(e)) { e.forEach((x) => anda(x, m, f)); return; } if (!e.props) return; const p = e.props; let q = m;

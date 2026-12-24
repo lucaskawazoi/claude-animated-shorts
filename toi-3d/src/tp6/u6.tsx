@@ -5,7 +5,8 @@ import React from "react";
 import * as THREE from "three";
 import { G } from "../paint";
 import { PI, V3, cl, mix, sm } from "../v4/num";
-import { Cam, Ctx, Vivo } from "../v4/palco";
+import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
+import type { Plano6 } from "./t6";
 import { Def, Pose, World, solve, viva } from "../v4/cena-util";
 import { At, J } from "../v4/util-l2";
 import { GEO, TM, Traco, desenho, toonM, useTubo } from "../v4/malha";
@@ -26,6 +27,11 @@ export const rumo = (a: V3, b: V3) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 export const diante = (p: V3, ry: number, f: number, y = 0, l = 0): V3 => [p[0] + Math.sin(ry) * f + Math.cos(ry) * l, p[1] + y, p[2] + Math.cos(ry) * f - Math.sin(ry) * l];
 /** passo de câmera: de A para B com freio */
 export const leva = (u: number, a: Cam, b: Cam): Cam => { const e = sm(0, 1, u), m = (p: V3, q: V3): V3 => [mix(p[0], q[0], e), mix(p[1], q[1], e), mix(p[2], q[2], e)]; return { p: m(a.p, b.p), l: m(a.l, b.l), fov: mix(a.fov, b.fov, e), roll: mix(a.roll ?? 0, b.roll ?? 0, e) }; };
+
+/** troca a câmera velha pela nova em tudo o que está em cena (rosto, contorno e brilho olham para ela) */
+const olhaPara = (n: any, a: Cam, b: Cam): any => { if (Array.isArray(n)) return n.map((x) => olhaPara(x, a, b)); if (!React.isValidElement(n)) return n; const m: any = {}; for (const [k, v] of Object.entries(n.props as any)) { if (v === a) m[k] = b; else if (v === a.p) m[k] = b.p; else if (k === "fov" && v === a.fov) m[k] = b.fov; else if (React.isValidElement(v) || (Array.isArray(v) && v.some((x) => React.isValidElement(x) || Array.isArray(x)))) m[k] = olhaPara(v, a, b); } return Object.keys(m).length ? React.cloneElement(n, m) : n; };
+/** mais câmeras para a mesma atuação: o plano `b`, que ia até `fim`, é cortado aos `s` segundos dele, e a cena não recomeça. `quarto` = props que mudam na primeira peça do plano (paredes) */
+export const cortes = (b: Plano6, fim: number, ...q: { s: number; cam: (tt: number, u: number) => Cam; quarto?: object; o?: Partial<Saida> }[]): Plano6[] => { const D = fim - b.t0; return [{ ...b, f: (c) => b.f({ ...c, d: D }) }, ...q.map((k, i): Plano6 => ({ ...b, id: `${b.id}+${i + 1}`, t0: b.t0 + k.s, f: (c) => { const tt = c.tt + k.s, s = b.f({ ...c, tt, d: D }), cam = k.cam(tt, cl(c.tt / c.d)); let nos: any = olhaPara(s.nos, s.cam, cam); if (k.quarto) { const [sala, ...r] = nos.props.children; nos = React.cloneElement(nos, {}, React.cloneElement(sala, k.quarto), ...r); } return { ...s, nos, cam, ...k.o }; } }))]; };
 
 const linguaT = () => desenho("lingua6", 1, 1, 256, (g: G) => { g.fillStyle = "#ff7d9c"; g.fillRect(-0.5, -0.5, 1, 1); for (let i = 0; i < 220; i++) { g.fillStyle = i % 2 ? "rgba(255,190,205,0.6)" : "rgba(210,70,110,0.28)"; g.beginPath(); g.arc(((i * 0.618) % 1) - 0.5, ((i * 0.377) % 1) - 0.5, 0.012, 0, 7); g.fill(); } });
 /** a língua jogada por cima do peitoril. `P` = eixo; `w` = meia largura; a gota pendurada na ponta tem tamanho `gota` (m) */
