@@ -44,7 +44,7 @@ const a2 = (c: Ctx): Saida => { const k = sm(CRESC - 0.1, CRESC + 0.3, c.tt), ca
 // 3.2a · ele levanta o rosto, enche o peito, abre a boca… e para
 const T32 = T("3.1", "crescer") + 0.5, PARA = T("3.2", "para") - T32;
 const vaiResponder = (u: number): S => (u >= PARA + 0.12 ? travado() : { p: seq(u, [[0, [ESCREVE]], [0.1, [F.esperanca, { ...mira3(ELE, G_CARA, 0.9), np: -0.02, nr: -0.05, tu: 0.05 }], 0.2], [0.5, [F.alegre, { o0: 1, o1: 1, fe: 0, mo: 0.28, m1: [0.16, 0.12, 0.7], np: -0.1, cp: -0.08, tu: -0.1 }], 0.26], [PARA - 0.12, [TRAVA], 0.2, "out"]]), w: eleW(0) });
-const a3 = (c: Ctx): Saida => { const cam: Cam = { p: [1.78, 1.26, -1.12 + 0.06 * sm(0, PARA, c.tt)], l: [1.84, 1.17, 0.75], fov: 37 }, k = c.tt - PARA;
+const a3 = (c: Ctx): Saida => { const cam: Cam = { p: [1.78, 1.26, -1.12 + 0.06 * sm(0, PARA, c.tt)], l: [1.84, 1.21, 0.75], fov: 37 }, k = c.tt - PARA;
   return { cam, luz: luzSala([1.8, 1, 0.6], 2.4, "turma"), foco: CARA, faixa: 0.55, boke: 2, ...cheio,
     nos: <><Aula c={c} cam={cam.p} turma={(i, u) => aula(i, u + c.t)} teo={(u) => ({ p: seq(u, [[0, [F.sorriso, NA_MESA, { np: 0.1 }]], [PARA + 0.16, [F.susto, { mo: 0.2, gx: -0.35, sweat: 0.4 }], 0.12]]), w: senta3(TEO_L, 0, 4, -0.03) })} duda={(u) => ({ p: seq(u, [[0, [F.neutro, NA_MESA, mira3(DUD, G_CARA, 0.7)]], [PARA + 0.12, [{ gx: 0.95, b0: 0.5, b1: 0.5 }], 0.1]]), w: senta3(DUD, 0, 7) })} />
       <Ele c={c} cam={cam.p} f={vaiResponder} vida={1 - sm(PARA - 0.2, PARA, c.tt)} k={sm(0.36, 0.72, c.tt)} luz={mix(0.9, 0.12, sm(0, 0.3, k))} q={1900} />{daFrente(c, [2.4, 2.2, -2.4], [1.9, 1.1, 0.7], 0.55)}</> }; };
