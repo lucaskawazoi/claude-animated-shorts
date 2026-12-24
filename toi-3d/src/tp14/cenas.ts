@@ -10,4 +10,6 @@ import { C07 } from "./c07";
 import { C08 } from "./c08";
 import { C09 } from "./c09";
 import { C10 } from "./c10";
-export const CENAS14: Plano14[] = [...C01, ...C02, ...C03, ...C03B, ...C04, ...C05, ...C06, ...C07, ...C08, ...C09, ...C10];
+import { C11 } from "./c11";
+import { C12 } from "./c12";
+export const CENAS14: Plano14[] = [...C01, ...C02, ...C03, ...C03B, ...C04, ...C05, ...C06, ...C07, ...C08, ...C09, ...C10, ...C11, ...C12];
