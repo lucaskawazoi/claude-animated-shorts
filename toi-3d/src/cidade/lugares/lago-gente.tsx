@@ -9,6 +9,7 @@ import { arte2 } from "../../pecas/arte";
 import { bichoLeve, cachorro2, gaivota2, novo } from "../../pecas/rua/bichos-cidade";
 import { sapo2 } from "../../pecas/rua/bichos-lago";
 import { cabra2, castor2, esquilo2, galinhaLago, lontra2, rosca2, urso2, veado2 } from "../../pecas/rua/bichos-mato";
+import { figura2 } from "../../pecas/rua/gente-leve";
 import { ripas2 } from "../../pecas/rua/lago-coisas";
 import { Movel } from "./serra-coisas";
 
@@ -24,7 +25,7 @@ export const dente = (t: number, hz: number, fase = 0) => (((t * hz + fase) % 1)
 export type Fig = { pele?: string; cab?: string; corte?: "cuia" | "coque" | "longo" | "topete" | "cachos" | "careca" | "maria"; cor: string; lista?: string; calca?: string; sap?: string; saia?: string; /** mãos, em metros do boneco (x + = mão esquerda dele) */ e?: V3; d?: V3; pe?: V3; pd?: V3; /** quadril: altura (0,46 em pé; 0,2 sentado no chão) */ q?: number; /** corpo tombado para a frente (rad) */ ag?: number; /** cabeça: gira, abaixa, tomba */ cb?: V3; boca?: "o" | "riso" | "reta" | "grita"; olho?: "fecha" | "arregala"; chapeu?: ["palha" | "bone" | "lenco" | "gorro", string]; barba?: string; oculos?: string; avental?: string };
 const cuiaG = () => guarda("cuia-l", () => new THREE.SphereGeometry(0.5, 14, 7, 0, 2 * PI, 0, PI * 0.54)), coneG = () => guarda("cone-l", () => new THREE.ConeGeometry(0.5, 1, 14));
 /** uma pessoa de ≈ 1,55 m virada para +z, pés em y = 0. Sempre com dois braços e duas mãos abertas */
-export const figura = (o: Obra, f: Fig) => {
+export const figura = (o: Obra, f: Fig) => { if (o.v2) return figura2(o, f);
   const { pele = "#f6c9a0", cab = "#3a2c24", corte = "cuia", cor, calca = "#3b4a8f", sap = "#e8453b", q = 0.46, ag = 0, cb = [0, 0, 0], boca = "riso" } = f, L = 0.018, sa = Math.sin(ag), ca = Math.cos(ag);
   const up = (p: V3): V3 => { const y = p[1] - 0.46, z = p[2]; return [p[0], q + y * ca - z * sa, y * sa + z * ca]; }, C = up([0, 1.24, 0.02]), [ny, np, nr] = cb, R = new THREE.Euler(np, ny, nr, "YXZ"), er = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromEuler(R)), giro: V3 = [er.x, er.y, er.z], hd = (p: V3): V3 => { const v = new THREE.Vector3(...p).applyEuler(R); return [C[0] + v.x, C[1] + v.y, C[2] + v.z]; };
   // pernas
