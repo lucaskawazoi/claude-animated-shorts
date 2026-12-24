@@ -1,5 +1,6 @@
 // TP5 · cena 02 (casa, antes do vento). A linha n desta cena é `em(2, n)`; direção em `topete-ep2/linha/tp5/direcao.md`. Todo instante sai da fala.
 import React from "react";
+import { Guardanapo5 } from "./miudo5";
 import { Fosforo5 } from "./cidade-panos";
 import { arte2 } from "../pecas/arte";
 import { Onibus } from "../pecas/parque/onibus";
@@ -118,7 +119,8 @@ const QuintalPeixe: React.FC<{ t: number; perto?: boolean }> = ({ t, perto }) =>
 const AZ = toonM("#ff8a3c", "soft");
 const LuzChuva: React.FC<{ alvo: V3; r?: number }> = ({ alvo, r = 2 }) => <>{dia(alvo, r, { i: 1.35, amb: 1.72, cor: "#dfe6ff", ceu: "#d5defa", chao: "#b9c4d6", dir: [-0.4, 1.1, 0.8] })}</>;
 /** o véu de guardanapo da Lia */
-const Guardanapo: React.FC = () => <><mesh geometry={GEO.hemi} material={toonM("#ffffff", "soft", rep(xadT("#ff9ac0"), 3))} position={[0, 0.08, -0.03]} rotation={[-0.18, 0, 0]} scale={[1.3, 1.12, 1.32]} castShadow />{Array.from({ length: 15 }, (_, i) => { const a = -PI * 0.12 - (i / 14) * PI * 0.76 - PI * 0.0, x = Math.cos(a), z = Math.sin(a); return <TM key={i} geo={GEO.sph} c="#ffffff" p={[x * 0.65, 0.06, z * 0.65 - 0.03]} s={[0.17, 0.1, 0.08]} ol={0.6} />; })}<Cx s={[0.12, 0.06, 0.05]} p={[0.34, 0.42, 0.2]} c="#ffd23f" rd={0.02} /></>;
+const Guardanapo: React.FC = (p) => (arte2() ? <Guardanapo5 {...(p as any)} /> : <GuardanapoAntigo {...p} />);
+const GuardanapoAntigo: React.FC = () => <><mesh geometry={GEO.hemi} material={toonM("#ffffff", "soft", rep(xadT("#ff9ac0"), 3))} position={[0, 0.08, -0.03]} rotation={[-0.18, 0, 0]} scale={[1.3, 1.12, 1.32]} castShadow />{Array.from({ length: 15 }, (_, i) => { const a = -PI * 0.12 - (i / 14) * PI * 0.76 - PI * 0.0, x = Math.cos(a), z = Math.sin(a); return <TM key={i} geo={GEO.sph} c="#ffffff" p={[x * 0.65, 0.06, z * 0.65 - 0.03]} s={[0.17, 0.1, 0.08]} ol={0.6} />; })}<Cx s={[0.12, 0.06, 0.05]} p={[0.34, 0.42, 0.2]} c="#ffd23f" rd={0.02} /></>;
 const LX5 = -0.1, EX = 0.6;
 /** os quatro na chuva; `cena` por pessoa */
 const Cortejo: React.FC<{ c: Ctx; cam: Cam; lia: (u: number) => A; eu: (u: number) => A; teo: (u: number) => A; avo: (u: number) => A; guarda: { p: V3; r: V3 }; caixa?: boolean; q?: number; teoSem?: boolean }> = ({ c, cam, lia, eu, teo, avo, guarda, caixa, q: qq = 1000, teoSem }) => { const L = lia(c.tt); return (<><QuintalPeixe t={c.t} /><Vivo d={LIA} at={lia} {...k0(c, cam, 3, qq)} cabeca={<Guardanapo />} /><Eu cara={CARAS.sabado} at={eu} {...k0(c, cam, 1, qq)} /><Vivo d={TEO} at={teo} {...k0(c, cam, 2, qq)} semBone={teoSem ?? true} /><AvoM at={avo} c={c} cam={cam} q={qq} />{caixa ? <Fosforo p={[LX5, 0.36, 0.42]} s={0.95} ab={0.25} /> : null}{teoSem === false ? null : <NaMao d={TEO} s={teo(c.tt)} i={1} t={c.tt} seed={2}><group rotation={[0.4, 0.4, 0.2]}><TM geo={GEO.hemi} c="#e63b2e" p={[0, 0, 0.03]} s={[0.3, 0.3, 0.32]} /><Cx s={[0.24, 0.02, 0.17]} p={[0, 0.0, 0.2]} c="#e63b2e" rd={0.01} /></group></NaMao>}<group position={guarda.p} rotation={guarda.r} scale={0.86}><GuardaChuva abre={1} c="#3b5aa8" c2="#6f8fd0" /></group><Garoa p={[0, 0, 0.4]} s={[2.4, 1.3, 1.6]} t={c.t} n={120} /></>); void L; };

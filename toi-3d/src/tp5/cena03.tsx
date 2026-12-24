@@ -14,7 +14,7 @@ import { Facho } from "../v4/cabine";
 import { NaMao } from "../tp2b/coisas-c02";
 import { TURMA } from "../elenco/gente";
 import { VOCE } from "../elenco/heroi";
-import { SucoNaMao } from "../elenco/objetos";
+import { SucoNaMao5 as SucoNaMao } from "./miudo5";
 import { DUDA, Eu, HEROI, TEO } from "./gente5";
 import { CARAS } from "./saco";
 import { Pano } from "./espelho";

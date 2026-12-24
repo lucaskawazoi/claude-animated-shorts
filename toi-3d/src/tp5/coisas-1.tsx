@@ -1,5 +1,6 @@
 // O que as cenas de rua (1, 5, 10, 18) trazem para a cidade: o saco que voa, o vento com coisas dentro, a banca que tem alface, guarda-chuva e peixe, a bandeja de coxinha, o medalhão.
 import React from "react";
+import { Coxinha5 } from "./miudo5";
 import { Medalhao as MedalhaoNovo } from "../pecas/parque/historia";
 import { arte2 } from "../pecas/arte";
 import { Alface5, BancaFeira5, PeixeCara5 } from "./feira5";
@@ -55,7 +56,9 @@ const BancaVelha: React.FC<BancaP> = ({ p, ry = 0, t, semPeixe, semAlface }) => 
   <TM geo={GEO.cyl} c="#5f6a9a" p={[1.72, 0.26, -0.1]} s={[0.36, 0.52, 0.36]} />{["#4f7df0", "#ffd23f", "#e0568a"].map((c, i) => <group key={i} position={[1.66 + 0.07 * i, 0.55, -0.1 + 0.06 * (i - 1)]} rotation={[0.1 * (i - 1), 0, 0.12 * (1 - i)]}><TM geo={GEO.cone} c={c} p={[0, 0.16, 0]} r={[PI, 0, 0]} s={[0.13, 0.5, 0.13]} /><Seg a={[0, 0.36, 0]} b={[0, 0.55, 0]} r={0.013} c="#8a5a34" /><TM geo={GEO.torF} c="#8a5a34" p={[0.04, 0.56, 0]} s={0.09} /></group>)}
   <Seg a={[0.4, 2.05, -0.1]} b={[0.4 + 0.05 * Math.sin(t * 5), 1.62, -0.1]} r={0.008} c="#4a4458" /><TM geo={GEO.sph} c="#fff0b8" mat={toonM("#fff2c0", "skin", undefined, { em: "#ffcf6a", ei: 0.35 })} p={[0.4 + 0.05 * Math.sin(t * 5), 1.55, -0.1]} s={0.13} /></group>);
 /** coxinha: gota dourada com farinha de rosca */
-export const Coxinha: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => <group position={p} rotation={r} scale={s}><TM geo={GEO.sph} c="#d98a34" s={[0.12, 0.11, 0.12]} /><TM geo={GEO.cone} c="#e39a40" p={[0, 0.07, 0]} s={[0.1, 0.12, 0.1]} />{[0, 1, 2, 3, 4].map((i) => <mesh key={i} geometry={GEO.sphL} material={toonM("#f6cf8a")} position={[0.055 * Math.cos(i * 1.3), -0.01 + 0.018 * (i % 3), 0.055 * Math.sin(i * 1.3)]} scale={0.014} />)}</group>;
+type CoxinhaPr = { p: V3; r?: V3; s?: number };
+export const Coxinha: React.FC<CoxinhaPr> = (p) => (arte2() ? <Coxinha5 {...(p as any)} /> : <CoxinhaAntigo {...p} />);
+const CoxinhaAntigo: React.FC<CoxinhaPr> = ({ p, r, s = 1 }) => <group position={p} rotation={r} scale={s}><TM geo={GEO.sph} c="#d98a34" s={[0.12, 0.11, 0.12]} /><TM geo={GEO.cone} c="#e39a40" p={[0, 0.07, 0]} s={[0.1, 0.12, 0.1]} />{[0, 1, 2, 3, 4].map((i) => <mesh key={i} geometry={GEO.sphL} material={toonM("#f6cf8a")} position={[0.055 * Math.cos(i * 1.3), -0.01 + 0.018 * (i % 3), 0.055 * Math.sin(i * 1.3)]} scale={0.014} />)}</group>;
 /** bandeja redonda da cantina; `tomba` = inclinação (rad); as coxinhas escorregam e caem com ela */
 export const Bandeja: React.FC<{ p: V3; ry?: number; tomba?: number; cai?: number; vazia?: boolean; n?: number }> = ({ p, ry = 0, tomba = 0, cai = 0, vazia, n = 9 }) => (<group position={p} rotation={[0, ry, 0]}><group rotation={[0, 0, -tomba]}><TM geo={GEO.cyl} c="#c9d2e6" s={[0.62, 0.025, 0.62]} /><TM geo={GEO.torF} c="#e8eefc" r={[PI / 2, 0, 0]} s={[0.62, 0.62, 0.3]} ol={0.6} /><TM geo={GEO.cyl} c="#ffffff" p={[0, 0.016, 0]} s={[0.46, 0.006, 0.46]} noOl />
     {vazia ? null : Array.from({ length: n }, (_, i) => { const a = i * 2.4, R = 0.075 * Math.sqrt(i) * 1.05, x = Math.cos(a) * R + cl(tomba * 0.6) * 0.3; return cai > 0.02 + 0.06 * i ? null : <Coxinha key={i} p={[x, 0.07 + (i < 3 ? 0.03 : 0), Math.sin(a) * R]} r={[0, a, 0.05 * Math.sin(i)]} />; })}</group>
