@@ -5,6 +5,7 @@ import { Filme, Plano, fonteVoz } from "../v4/palco";
 import { FilmeCidade, PlanoC } from "../cidade/cena";
 import type { Plano7 } from "./ep7";
 import { FIM7, LINHAS } from "./tempo";
+export { FIM7 };
 import VOZ7 from "./voz.json";
 import { Banco7 } from "./plataforma7";
 import { ARTE7 } from "./arte7";
