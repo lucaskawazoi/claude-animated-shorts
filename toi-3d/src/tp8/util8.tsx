@@ -1,7 +1,7 @@
 // TP8 · os atalhos que toda cena usa. O jeito de escrever: `c02.tsx`. A direção: ~/.local/share/my-hub/topete-ep2/linha/tp8/direcao.md.
 import React from "react";
 import * as THREE from "three";
-import { Cam, Ctx, Vivo } from "../v4/palco";
+import { Cam, Ctx, Vivo, voz } from "../v4/palco";
 import { Def, Pose, World, seq, solve } from "../v4/atuar";
 import { F } from "./caras8";
 import { PI, V3, mix, mix3, sm } from "../v4/num";
@@ -24,8 +24,10 @@ export { DUDA, HEROI, LIA, TEO };
 export const L = (c: Ctx, f: (u: number) => S): At => (T) => f(T - (c.t - c.tt));
 /** o mesmo, com a careta da hora (`caretas8.ts`) */
 export const comCareta = (d: Def, at: At): At => (T) => { const s = at(T), p = comSalto(d.id, T, s.p, [!!s.w.w0, !!s.w.w1]); return p === s.p ? s : { ...s, p }; };
+/** a boca na voz: larga e redonda. A `fala` do palco abre o dobro para baixo, e com a boca pequena da pose virava um rasgo do nariz ao queixo */
+const comFala = (at: At, diz?: [number, number]): At => !diz ? at : (T) => { const s = at(T), v = T < diz[0] || T > diz[1] ? 0 : voz(T); if (v < 0.04) return s; const p = s.p, m = Math.min(1, v * 1.15); return { ...s, p: { ...p, mo: Math.max(p.mo * 0.4, 0.1 + 0.34 * m), mw: Math.max(p.mw, 0.56) * (1.05 + 0.14 * Math.sin(T * 21)), mr: Math.min(1, 0.3 + p.mr * 0.4 + 0.25 * Math.max(0, Math.sin(T * 35.7))), te: Math.max(p.te < 0.75 ? p.te : 0.3, 0.3), mv: 0, ms: p.ms * 0.5 } }; };
 /** gente com nome. `f(u)` = pose e lugar, em segundos desde o corte */
-export const Gente: React.FC<{ d: Def; c: Ctx; cam: Cam; f: (u: number) => S } & Partial<Omit<React.ComponentProps<typeof Vivo>, "d" | "at" | "t" | "t0" | "cam">>> = ({ d, c, cam, f, q = 1000, seed = 1, ...r }) => <Vivo d={d} at={comCareta(d, L(c, f))} t={c.t} t0={c.t - c.tt} cam={cam.p} q={q} seed={seed} {...r} />;
+export const Gente: React.FC<{ d: Def; c: Ctx; cam: Cam; f: (u: number) => S } & Partial<Omit<React.ComponentProps<typeof Vivo>, "d" | "at" | "t" | "t0" | "cam">>> = ({ d, c, cam, f, q = 1000, seed = 1, diz, ...r }) => <Vivo d={d} at={comFala(comCareta(d, L(c, f)), diz)} t={c.t} t0={c.t - c.tt} cam={cam.p} q={q} seed={seed} {...r} />;
 export const Eu: React.FC<Omit<React.ComponentProps<typeof Gente>, "d"> & { d?: Def }> = ({ d = HEROI, ...r }) => <Gente d={d} seed={1} {...r} />;
 /** você em casa, de noite: moletom, calça de pijama e meia */
 export const EuCasa: typeof Eu = (r) => <Eu {...r} d={r.d ?? EU_CASA} />;
