@@ -57,7 +57,7 @@ export const Quarto2: React.FC<Quarto8P> = ({ t, hora: h0 = "noite", corpo, colc
     {semMesa ? null : <><Mesinha p={[0.3, -0.065, -1.4]} /><VasoAvo p={[0.24, 0.56, -1.47]} /></>}
     {longe ? null : <>{/* a face de dentro da parede da porta: some quando a câmera está do lado de fora */}<group position={[0, 0, ZP - 0.012]} rotation={[0, PI, 0]}><ParedeQ x0={-MW} x1={MW} vao={[0, 1.001, 0.9, 2]} rod={[]} semSanca hora={hora} /></group><Bau /><group position={[-0.02, 0, -1.02]}><BrinquedosQ /></group><group position={[0, 0, 0.45]} rotation={[0, PI, 0]}><group position={[MW - S6.w / 2, 0, -1.75]}><GuardaQ /></group></group><LustreQ p={[-0.15, S6.h, 0.2]} />
       <RabiscoQ k={0} p={[MW - 0.02, 1.32, 0.45]} ry={-PI / 2} rz={-0.05} s={0.3} /><RabiscoQ k={1} p={[MW - 0.02, 1.5, 0.95]} ry={-PI / 2} rz={0.06} /><RabiscoQ k={2} p={[MW - 0.02, 1.16, 1.32]} ry={-PI / 2} rz={-0.04} s={0.3} /><RabiscoQ k={1} p={[0.28, 1.62, ZF + 0.02]} rz={0.04} />
-      <group position={[jx - JN.x * (jw / JN.w), jy - JN.y, ZF - S6.z]} scale={[jw / JN.w, 1, 1]}><LuzDaJanela hora={hora} /></group><Ciscos p={[0.6, 1, -0.4]} s={[1.9, 1.9, 1.9]} t={t} n={34} k={0.018} c={hora === "noite" ? "#d5dcff" : "#fff0c0"} op={0.7} /></>}</>); };
+      <group position={[jx - JN.x * (jw / JN.w), jy - JN.y, ZF - S6.z]} scale={[jw / JN.w, 1, 1]}><LuzDaJanela hora={hora} k={hora === "noite" ? 0.42 : 1} /></group><Ciscos p={[0.6, 1, -0.4]} s={[1.9, 1.9, 1.9]} t={t} n={34} k={0.018} c={hora === "noite" ? "#d5dcff" : "#fff0c0"} op={0.7} /></>}</>); };
 
 /** a cama dele solta, com a origem no chão embaixo do meio dela */
 export const Cama2: React.FC = () => <group position={[-CE.p[0], YC - CE.y, -CE.p[2]]}><CamaDele semCob /></group>;
