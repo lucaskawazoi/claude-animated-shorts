@@ -6,7 +6,7 @@ import { G, ell } from "../paint";
 import { GEO, desenho } from "../v4/malha";
 import { V3, cl, mix, rnd } from "../v4/num";
 import { Caixa, Cano, Chapa, Copias, P, Torno, geo, superficie } from "../pecas/formas";
-import { mat } from "../pecas/materia";
+import { Materia, OpM, mat } from "../pecas/materia";
 import { CasaFora } from "../pecas/fora/casa";
 import { CasacoCrianca } from "../pecas/aula/detalhes";
 import { CasacoNovo } from "../pecas/noite/noite";
@@ -80,4 +80,9 @@ export const Luneta: React.FC<{ a: V3; b: V3 }> = ({ a, b }) => { const A = new 
 /** a frigideira da avó, em pé: fundo para −z, cabo para baixo com furo de pendurar. Zero no meio do disco */
 export const Frigideira: React.FC<{ p?: V3; r?: V3 }> = ({ p, r }) => <group position={p} rotation={r}><group rotation={[PI / 2, 0, 0]}><Torno pts={[[0, -0.028], [0.135, -0.028], [0.158, -0.02], [0.182, 0.045], [0.188, 0.047], [0.187, 0.053], [0.176, 0.051], [0.153, -0.012], [0.132, -0.019], [0, -0.019]]} rd={0.004} seg={80} m="esmalte" c="#e4473c" o={{ gasto: 1, lasca: 0.3, lado: DS }} /><Torno pts={[[0, -0.0185], [0.13, -0.0185], [0.15, -0.011], [0.172, 0.046]]} rd={0.001} seg={80} m="esmalte" c="#fbf3e2" o={{ gasto: 0.4, mancha: 1.4, lado: DS }} /></group>
   <Caixa s={[0.034, 0.08, 0.012]} rd={0.004} p={[0, -0.2, 0.03]} m="aluminio" c="#c9ced6" /><Chapa pts={[[-0.02, 0.09], [0.02, 0.09], [0.026, -0.06], [0.018, -0.1], [-0.018, -0.1], [-0.026, -0.06]]} furos={[[[-0.007, -0.086], [-0.007, -0.072], [0.007, -0.072], [0.007, -0.086]]]} e={0.026} ch={0.006} rd={0.01} p={[0, -0.3, 0.03]} m="madeira" c="#6b3a26" /></group>;
+// ---------------- os nomes velhos, com matéria: `Cx` e `TM` das cenas viram peça de verdade sem mudar a marcação ----------------
+const OURO = /^#(ffd23f|d9a441|ffc52e|ffcf4a|f2b52e|ffc93c|e8bd58)$/i, METAL = /^#(9aa1b5|dfe6f2|c9ced6|aeb4c0|b8c4d8)$/i;
+export const Cx: React.FC<{ s: V3; p?: V3; r?: V3; c?: string; rd?: number; m?: Materia; o?: OpM; torta?: number; ol?: number; noOl?: boolean }> = ({ c = "#ffffff", m, ol: _a, noOl: _b, s, ...x }) => <Caixa s={s} c={c} m={m ?? (OURO.test(c) ? "latao" : METAL.test(c) ? "aluminio" : "madeiraPintada")} {...x} o={{ eixo: s[0] > s[1] && s[0] >= s[2] ? 0 : s[2] > s[1] ? 2 : 1, ...x.o }} />;
+export const TM: React.FC<{ geo: THREE.BufferGeometry; c?: string; p?: V3; r?: V3; s?: V3 | number; m?: Materia; o?: OpM; ol?: number; noOl?: boolean }> = ({ c = "#ffffff", m, ol: _a, noOl: _b, ...x }) => <P c={c} m={m ?? (OURO.test(c) ? "latao" : METAL.test(c) ? "aluminio" : /^#(ffffff|fff3dc|fffaf0)$/i.test(c) ? "louca" : "plasticoBrilho")} {...x} />;
+export const MatK: React.FC<{ m: Materia; c: string; o?: OpM }> = ({ m, c, o }) => <primitive attach="material" object={mat(m, c, o)} />;
 void mix;
