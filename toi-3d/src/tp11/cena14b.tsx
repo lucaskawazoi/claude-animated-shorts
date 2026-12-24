@@ -4,6 +4,7 @@ import type { Cam, Ctx } from "../v4/palco";
 import { Vivo } from "../v4/palco";
 import { F, seq } from "../v4/cena-util";
 import type { PoseP } from "../v4/cena-util";
+import { P0 } from "../v4/l1-util";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import type { SaidaC } from "../cidade/cena";
 import { Multidao } from "../cidade/gente";
@@ -33,12 +34,12 @@ const teto = (x: number, o: { h?: number; dz?: number; fov?: number; longe?: num
 /** a câmera correndo de costas na frente do para-choque: o caminhão enche o quadro */
 const costas = (x: number, o: { d?: number; h?: number; dz?: number; fov?: number } = {}): Cam => { const { d = 7.6, h = 1.25, dz = 2.3, fov = 46 } = o; return { p: [x + d, Y(x + d) + h, AVZ + dz], l: [x + 0.6, Y(x) + 1.35, AVZ + 0.1], fov }; };
 const treme = (t: number, k = 1): any => [0.012 * k * Math.sin(t * 47), 0.012 * k * Math.cos(t * 39), 0.002 * k * Math.sin(t * 31)];
-const corre = (v: number, p: PoseP): any => ({ ...p, pit: 0.22, f0: [0.06, 0.16 * Math.max(0, Math.sin(v)), 0.42 * Math.cos(v)], f1: [-0.06, 0.16 * Math.max(0, -Math.sin(v)), -0.42 * Math.cos(v)] });
+const corre = (v: number, p: PoseP): any => ({ ...P0(p), pit: 0.22, f0: [0.06, 0.16 * Math.max(0, Math.sin(v)), 0.42 * Math.cos(v)], f1: [-0.06, 0.16 * Math.max(0, -Math.sin(v)), -0.42 * Math.cos(v)] });
 
 /** 1 · o portão enrola e a luz da rua entra; o caminhão sai para dentro dela */
 const portao = (c: Ctx): SaidaC => { const u = c.tt, V = PLANTA_QUARTEL.vaga, z = V[2] + 5.2 * Math.max(0, u - 1.0) ** 2 + 0.05 * Math.max(0, u - 0.8), ab = ease("io", cl((u - 0.05) / 1.0)), cam = via(u, [[0, [0.35, 0.95, -2.75], [2.35, 1.5, 3.2], 58], [B, [0.7, 1.0, -2.2], [2.5, 1.35, 4.4], 54, "io"]]);
   return { arte: 2, cam, vin: 0.25, ao: 0.3, exp: mix(0.95, 1.25, ab), foco: [2.6, 1.2, 1.5], faixa: 6, boke: 0.6, tremor: treme(c.t, sm(0.6, 1.2, u)), luz: <><LuzQuartel alvo={[1.6, 1, 0.8]} r={6} /><pointLight position={[2.7, 1.7, 5.4]} color="#fff0c4" intensity={60 * ab} distance={14} decay={1.3} /></>,
-    nos: <><Quartel t={c.t} portao={ab} toca={0.9 * Math.sin(c.t * 16)} /><mesh position={[2.7, 2, 9]}><planeGeometry args={[14, 7]} /><meshBasicMaterial color="#ffe9b4" toneMapped={false} /></mesh><CaminhaoBombeiro p={[V[0], 0, z]} roda={z / RODA_R} luzes={0.7 + 0.3 * Math.sin(c.t * 9)} gira={c.t * 7} sino={0.7 * Math.sin(c.t * 9)} balanca={[-0.03 * sm(0.95, 1.2, u), 0]} />{[0, 1].map((i) => <Vivo key={i} d={BOMBEIROS[i]} at={() => ({ p: { ...F.alegre, ...seco, m0: [0.2, 0.5, 0.5], m1: [0.2, 0.5, 0.5], h0: "punho", h1: "punho" } as any, w: { pos: [V[0] + (i ? 0.42 : -0.42), 0.53, z - 2.62] as V3, ry: 0 } })} t={c.t} t0={0} cam={cam.p} q={900} seed={i} />)}</> }; };
+    nos: <><Quartel t={c.t} portao={ab} toca={0.9 * Math.sin(c.t * 16)} /><mesh position={[2.7, 2, 9]}><planeGeometry args={[14, 7]} /><meshBasicMaterial color="#ffe9b4" toneMapped={false} /></mesh><CaminhaoBombeiro p={[V[0], 0, z]} roda={z / RODA_R} luzes={0.7 + 0.3 * Math.sin(c.t * 9)} gira={c.t * 7} sino={0.7 * Math.sin(c.t * 9)} balanca={[-0.03 * sm(0.95, 1.2, u), 0]} />{[0, 1].map((i) => <Vivo key={i} d={BOMBEIROS[i]} at={() => ({ p: P0(F.alegre, seco, { m0: [0.2, 0.5, 0.5], m1: [0.2, 0.5, 0.5], h0: "punho", h1: "punho" }), w: { pos: [V[0] + (i ? 0.42 : -0.42), 0.53, z - 2.62] as V3, ry: 0 } })} t={c.t} t0={0} cam={cam.p} q={900} seed={i} />)}</> }; };
 
 /** 2 · sete patos, já na faixa: a grande para a direita, os seis em leque, um para cada lado */
 const XP = -118;
@@ -63,7 +64,7 @@ const melancias = (c: Ctx): SaidaC => { const u = c.tt, x = 69 + 6.4 * u, bx = x
 /** 6 · quatro varais atravessados; a vizinha puxa a corda e os lençóis sobem um a um, na frente do vidro */
 const lencois = (c: Ctx): SaidaC => { const u = c.tt, x = 93.5 + 8 * u, cam = teto(x, { h: 2.95, dz: 0.5, fov: 58 }), CL = ["#fffaf2", "#ffd6e2", "#cfeaff", "#fff1b8"];
   return caixa(c, cam, <><Carro x={x} y={Y(x)} t={c.t} cam={cam.p} gente={false} />{[0, 1, 2, 3].map((i) => { const X = 101 + 4.6 * i, k = ease("out", cl((u - 0.2 - 0.46 * i) / 0.55)), h = mix(2.7, 6.6, k); return <group key={i}><VaralFora a={[X, h, AVZ - 4.3]} b={[X, h + 0.15, AVZ + 4.3]} t={c.t + i} sopro={0.4 + 0.5 * Math.sin(k * PI)} pecas={[1.4, 3.1, 4.9, 6.7].map((z, j) => ({ z, k: "lencol" as const, c: CL[(i + j) % 4], s: 1.15 }))} /><Peca nome="tp11-mastro" f={(o) => o.cil([0, 0, 0], 0.05, 0.06, 7.2, "#c98a4e", { ol: 0.012 })} p={[X, 3.55, AVZ - 4.35] as any} /><Peca nome="tp11-mastro" f={(o) => o.cil([0, 0, 0], 0.05, 0.06, 7.2, "#c98a4e", { ol: 0.012 })} p={[X, 3.55, AVZ + 4.35] as any} /></group>; })}
-    {[AVO, NORA].map((d, i) => { const X = 101 + 9.2 * i + 0.5; return <Vivo key={i} d={d} at={(t) => { const q = (t * 2.2 + i) % 1; return { p: { ...F.alegre, ...seco, m0: [0.1, 0.9 - 0.7 * q, 0.35], m1: [0.1, 0.3 + 0.6 * q, 0.35], h0: "punho", h1: "punho", np: -0.25 } as any, w: { pos: [X, 0, AVZ - 3.7] as V3, ry: -PI / 2 + 0.7 } }; }} t={c.t} t0={0} cam={cam.p} q={900} seed={i} />; })}</>, [x + 7, 2.2, AVZ], { faixa: 9, tremor: treme(c.t), rastro: 0.45 }); };
+    {[AVO, NORA].map((d, i) => { const X = 101 + 9.2 * i + 0.5; return <Vivo key={i} d={d} at={(t) => { const q = (t * 2.2 + i) % 1; return { p: P0(F.alegre, seco, { m0: [0.1, 0.9 - 0.7 * q, 0.35], m1: [0.1, 0.3 + 0.6 * q, 0.35], h0: "punho", h1: "punho", np: -0.25 }), w: { pos: [X, 0, AVZ - 3.7] as V3, ry: -PI / 2 + 0.7 } }; }} t={c.t} t0={0} cam={cam.p} q={900} seed={i} />; })}</>, [x + 7, 2.2, AVZ], { faixa: 9, tremor: treme(c.t), rastro: 0.45 }); };
 
 /** 7 · o padeiro ergue a tábua de pão; o caminhão passa por baixo, e um pão fica */
 const pao = (c: Ctx): SaidaC => { const u = c.tt, X = 121, x = 106.5 + 8.6 * u, k = ease("out", cl((u - 0.35) / 0.5)), yb = mix(1.15, 3.55, k), cam: Cam = { p: [X + 3.7, 1.5, AVZ + 4.7], l: [X - 0.6, 1.9, AVZ + 0.5], fov: 48 };

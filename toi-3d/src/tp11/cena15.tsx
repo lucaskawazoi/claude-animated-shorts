@@ -4,6 +4,7 @@ import type { Cam, Ctx, Saida } from "../v4/palco";
 import { Vivo } from "../v4/palco";
 import { F, seq } from "../v4/cena-util";
 import type { PoseP } from "../v4/cena-util";
+import { P0 } from "../v4/l1-util";
 import { PI, V3, add3, cl, ease, mix, mix3, ns, ring, sm } from "../v4/num";
 import type { SaidaC } from "../cidade/cena";
 import { Celular } from "../v4/coisas-l4b";
@@ -63,7 +64,7 @@ const naPonte = (c: Ctx): SaidaC => { const x = -8 + 7 * c.tt, cam: Cam = { p: [
 /** perto só tem ele: a torre inteira e a portinha de baixo, aberta */
 const perto = (c: Ctx): SaidaC => { const t1 = A("15.8") + 0.1, cam = via(c.tt, [[0, [0.75, 0.85, 14.1], [0.1, 2.9, 4], 46], [1.7, [0.7, 0.85, 13.4], [0.1, 2.5, 4], 45, "io"]]); return quadro(c, cam, <Ele t={c.t} cam={cam.p} q={1400} k={[[-8, { m0: [0.1, -0.5, 0.4] }, 0.1], [t1 + 0.35, { np: 0.02, gy: 0, ag: 0.03 }, 0.22], [t1 + 1.0, { m0: [0.3, -0.4, 0.2], m1: [0.3, -0.4, 0.2], h0: "punho", h1: "punho", ag: 0.12 }, 0.2]]} />, { Sf: S15, livre: 2.8, foco: [0, 2, 8], faixa: 14, boke: 0.4, mae: { livre: CANSA }, sombra: { p: [0, 3, 7], r: 11 } }); };
 const telaFone = () => canvasTex("tp11-fone-corre", 0.074, 0.146, 300, (g: any) => { g.fillStyle = "#1f2a55"; g.fillRect(-1, -1, 2, 2); g.fillStyle = "#e5483d"; g.beginPath(); g.arc(0, -0.03, 0.017, 0, 7); g.fill(); });
-const corrida = (v: number, p: PoseP): any => ({ ...p, pit: 0.28, f0: [0.06, 0.2 * Math.max(0, Math.sin(v)), 0.48 * Math.cos(v)], f1: [-0.06, 0.2 * Math.max(0, -Math.sin(v)), -0.48 * Math.cos(v)], m0: [0.12, -0.05 + 0.12 * Math.sin(v), -0.55 * Math.cos(v)], m1: [0.12, -0.05 - 0.12 * Math.sin(v), 0.55 * Math.cos(v)], h0: "punho", h1: "punho" });
+const corrida = (v: number, p: PoseP): any => ({ ...P0(p), pit: 0.28, f0: [0.06, 0.2 * Math.max(0, Math.sin(v)), 0.48 * Math.cos(v)], f1: [-0.06, 0.2 * Math.max(0, -Math.sin(v)), -0.48 * Math.cos(v)], m0: [0.12, -0.05 + 0.12 * Math.sin(v), -0.55 * Math.cos(v)], m1: [0.12, -0.05 - 0.12 * Math.sin(v), 0.55 * Math.cos(v)], h0: "punho", h1: "punho" });
 /** larga tudo e corre: o telefone ainda no ar, os três pombos sem maestro, o microfone sozinho no palco */
 const larga = (c: Ctx): SaidaC => { const go = W("15.9", "corre") - 0.55, zz = (u: number) => 11 - (u < go ? 0 : 2.1 * (u - go) + 3.4 * (u - go) ** 2), jo = A("15.9") + 0.35, v = Math.max(0, c.t - jo), cam = via(c.t, [[go - 2.6, [2.9, 1.0, 8.6], [-0.1, 0.95, 10.8], 40], [go, [2.7, 1.0, 8.4], [-0.1, 0.95, 10.7], 40, "io"], [go + 1.2, [2.4, 1.1, 8.9], [-0.1, 1.0, 4.6], 44, "io"]]);
   return quadro(c, cam, <><Vivo d={HEROI} at={(u) => ({ p: u < go ? seq(u, [[-9, [F.determinado, seco, { np: -0.3, gy: 0.6, m0: [0.1, 0.0, 0.6], h0: "punho" }]], [jo - 0.15, { np: 0, gy: 0, m0: [0.8, 0.6, 0.2], h0: "aberta" }, 0.12], [go - 0.25, { ag: 0.25, m0: [0.3, -0.4, -0.3], m1: [0.3, -0.4, 0.3], h0: "punho", h1: "punho" }, 0.18]]) : corrida((u - go) * 17, { ...F.determinado, ...seco }), w: { pos: [0, 0, zz(u)] as V3, ry: PI } })} t={c.t} t0={0} cam={cam.p} q={1600} seed={1} />
