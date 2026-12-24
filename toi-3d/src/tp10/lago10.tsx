@@ -22,7 +22,7 @@ export type At10 = (u: number) => S10;
 /** altura do tampo e profundidade de quem senta, no mundo */
 export const TAMPO = BANCO[1] + 0.46, ZQ = BANCO[2] + 0.02;
 /** x de cada um no banco: o avô no lugar gasto dele; o menino começa mais longe e escorrega para perto */
-export const X_VO = -0.45, X_NETO = 0.42, X_PERTO = 0.06;
+export const X_VO = -0.45, X_NETO = 0.42, X_PERTO = 0.16;
 /** senta alguém no banco olhando a água (ry = π) ou virado `gira` rad para o meio. `x` pode andar */
 export const no = (quem: "vo" | "neto", pose: (u: number) => Pose, o: { x?: number | ((u: number) => number); gira?: number | ((u: number) => number); balanca?: number; w?: (u: number) => Partial<World> } = {}): At10 => (u) => {
   const d = quem === "vo" ? VELHO : HEROI, k = d.k, f = <T,>(v: T | ((u: number) => T) | undefined, z: T): T => (typeof v === "function" ? (v as (u: number) => T)(u) : v ?? z), x = f(o.x, quem === "vo" ? X_VO : X_NETO), g = f(o.gira, quem === "vo" ? -0.28 : 0.28), ry = Math.PI + g, quadril = (d.foot + d.leg * 0.985) * k, p = pose(u);
