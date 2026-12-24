@@ -2,7 +2,7 @@
 // Planta (x leste, z sul): torre 147,2–152,8 com a porta em z −35,6 · corredor x 131,2–156,4 e z −43…−39,9 (janelas para o sul) · cantina a leste (156,4–167,6)
 // · sala ao norte do corredor, girada −90°: lousa a leste, janelas ao norte (a serra), porta em x 135,3 · pátio em z −57…−80.
 import { arvoreEm } from "../../pecas/rua/arvore";
-import { alaEsc2, torreEsc2 } from "../../pecas/rua/publicos";
+import { alaEsc2, cantinaEsc2, torreEsc2 } from "../../pecas/rua/publicos";
 import React from "react";
 import * as THREE from "three";
 import { GEO, Seg, TM } from "../../v4/malha";
@@ -78,8 +78,8 @@ export const fixo = (o: Obra) => {
   for (let i = 0; i < 5; i++) { const x = 134.57 + i * 2.35; o.cx([x, 1.95, -39.99], [0.42, 0.52, 0.03], ["#fffdf4", "#eaf6ff", "#fff3d0"][i % 3], { r: [0, 0, 0.06 * (rnd(i) - 0.5)], ol: 0.01 }); o.esf([x, 2.0, -40.01], [0.2, 0.2, 0.02], ["#ff8a5c", "#38b089", "#4d8df0", "#ffc93c", "#c06fe0"][i], { ol: 0.006 }); o.cx([x, 1.8, -40.01], [0.26, 0.05, 0.02], "#38b089", { ol: 0 }); }
   // ---------- cantina por fora ----------
   const PC = "#ffd98f"; o.cx([156.42, 2.3, -38.4], [0.2, 4.6, 3.0], PC, { m: M.reboco, ol: 0.03 }); o.cx([156.42, 2.3, -44.9], [0.2, 4.6, 3.7], PC, { m: M.reboco, ol: 0 }); o.cx([156.42, 3.85, -41.45], [0.2, 1.5, 3.3], PC, { m: M.reboco, ol: 0 }); for (const z of [-43.0, -39.95]) o.cx([156.42, 1.52, z], [0.36, 3.04, 0.16], "#ffb52e", { ol: 0.02 }); o.cx([156.42, 3.08, -41.47], [0.36, 0.18, 3.25], "#ffb52e", { ol: 0.02 });
-  o.cx([162, 2.3, -36.82], [11.6, 4.6, 0.2], PC, { m: M.reboco, ol: 0.035 }); o.janelas([156.6, 0.9, -36.7], [167.4, 0.9, -36.7], 3.0, 4, 1, PC, 0, 0.9, 0.77); o.cx([162, 0.45, -36.7], [11.3, 0.9, 0.08], LARANJA, { m: M.reboco, ol: 0.02 }); o.cx([167.8, 2.3, -43.25], [0.2, 4.6, 6.9], PC, { m: M.reboco, ol: 0.03 }); o.cx([167.8, 2.3, -37.5], [0.2, 4.6, 1.4], PC, { m: M.reboco, ol: 0.03 }); o.cx([167.8, 1.55, -39], [0.2, 3.1, 1.7], PC, { m: M.reboco, ol: 0 });
-  parede(o, 156.4, 167.8, 0, 4.6, -46.78, 0.2, [[164.98, 4.05, 1.04, 2.92]], PC, LARANJA, 0.9); o.aguas([162, 4.6, -41.8], 11.6, 10.2, 2.0, "#e2574c", {}, 0.35, PC); o.cil([165.4, 5.2, -44.6], 0.34, 0.34, 1.9, "#c9793a", { m: M.tijolo, ol: 0.03 });
+  o.cx([162, 2.3, -36.82], [11.6, 4.6, 0.2], PC, { m: M.reboco, ol: 0.035 }); if (o.v2) cantinaEsc2(o, PC); else { o.janelas([156.6, 0.9, -36.7], [167.4, 0.9, -36.7], 3.0, 4, 1, PC, 0, 0.9, 0.77); o.cx([162, 0.45, -36.7], [11.3, 0.9, 0.08], LARANJA, { m: M.reboco, ol: 0.02 }); } o.cx([167.8, 2.3, -43.25], [0.2, 4.6, 6.9], PC, { m: M.reboco, ol: 0.03 }); o.cx([167.8, 2.3, -37.5], [0.2, 4.6, 1.4], PC, { m: M.reboco, ol: 0.03 }); o.cx([167.8, 1.55, -39], [0.2, 3.1, 1.7], PC, { m: M.reboco, ol: 0 });
+  parede(o, 156.4, 167.8, 0, 4.6, -46.78, 0.2, [[164.98, 4.05, 1.04, 2.92]], PC, LARANJA, 0.9); if (!o.v2) o.aguas([162, 4.6, -41.8], 11.6, 10.2, 2.0, "#e2574c", {}, 0.35, PC); o.cil([165.4, 5.2, -44.6], 0.34, 0.34, 1.9, "#c9793a", { m: M.tijolo, ol: 0.03 });
   // ---------- sala por fora ----------
   const W = (z: number): Vao => [138 - z, 2.12, 0.98 + Y, 2.7 + Y]; parede(o, 133.2, 142.8, 0, 3.55, -53.16, 0.14, [W(-2.55), W(0), W(2.55)], CREME, LARANJA, 0.9); o.cx([133.28, 1.77, -48.1], [0.16, 3.54, 10], CREME, { m: M.reboco, ol: 0.03 }); o.cx([142.72, 1.3, -48.1], [0.16, 2.6, 10], CREME, { m: M.reboco, ol: 0.03 }); o.cx([137.3, 3.66, -48.2], [8.4, 0.16, 10.2], CORNIJA, { topo: [AZUL, M.telha], ol: 0.035 }); o.quad([142.9, 2.6, -43.2], [142.9, 2.6, -53.2], [141.4, 3.72, -53.2], [141.4, 3.72, -43.2], "#8fd2f8", { m: M.vidro }, [0, 0, 10, 2]); for (let i = 0; i < 6; i++) o.barra([142.9, 2.62, -43.3 - i * 1.96], [141.4, 3.76, -43.3 - i * 1.96], 0.04, BRANCO, { ol: 0.012 });
   o.cx([150.2, 1.6, -46.7], [12.3, 3.2, 6.9], CREME, { m: M.reboco, ol: 0.035 }); o.cx([150.2, 3.28, -46.7], [12.7, 0.2, 7.2], CORNIJA, { topo: [AZUL, M.telha], ol: 0.03 }); o.janelas([156.3, 0.8, -50.17], [144.1, 0.8, -50.17], 2.0, 5, 1, CREME, 0, 0.9, 0.2);
