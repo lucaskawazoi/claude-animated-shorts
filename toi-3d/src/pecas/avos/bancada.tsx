@@ -1,4 +1,7 @@
 import React from "react";
+import { RosquinhaGigante } from "./rosquinha";
+import { Barraca } from "./barraca";
+import { Padaria as PadariaVelha, Rosquinha as RosquinhaVelha } from "../../v4/coisas-l5";
 import type { Peca } from "../Bancada";
 import { CadeiraBalanco } from "./cadeira";
 import { Varanda } from "./varanda";
@@ -25,4 +28,6 @@ export const PECAS: Peca[] = [
   { nome: "avo-mangueira", cx: [5.6, 6.4, 3.4], ry: 0.35, alto: 0.02, luz: "rua", nova: ({ t }) => <Mangueira t={t} /> },
   { nome: "avo-tronco", cx: [1.6, 1.9, 1.2], c: [0, 0.9, 0], ry: 0.35, alto: 0.05, luz: "rua", nova: ({ t }) => <Mangueira t={t} /> },
   { nome: "avo-muda", cx: [0.7, 1.15, 0.6], ry: 0.4, alto: 0.25, luz: "rua", nova: ({ t }) => <Muda t={t} /> },
+  { nome: "avo-rosquinha", cx: [3, 3, 1.1], c: [0, 1.52, 0], ry: 0.45, alto: 0.02, luz: "rua", nova: () => <group position={[0, 1.51, 0]}><RosquinhaGigante s={1.4} giro={0.35} /></group>, hoje: () => <group position={[0, 1.51, 0]}><RosquinhaVelha s={1.4} giro={0.35} /></group> },
+  { nome: "avo-barraca", cx: [6, 6.6, 3], c: [0, 3, 0], ry: 0.4, alto: 0.0, luz: "rua", nova: ({ t }) => <Barraca t={t} nos={3} fios={2} />, hoje: ({ t }) => <group scale={1.25}><PadariaVelha t={t} /></group> },
 ];
