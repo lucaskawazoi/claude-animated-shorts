@@ -13,6 +13,10 @@ import { Confeito } from "../v4/coisas-l5";
 import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { VELHO, Cicatriz, Hora, Marcas, Relogio } from "./velho-corpo";
 import { Tira7 } from "./coisas7";
+import { ARTE7 } from "./arte7";
+import { AVO_HEROI_ROUPA, PROF_AVO } from "../pecas/roupa/avo-heroi";
+import { emEstado, tinta as tinta2 } from "../pecas/roupa/estado";
+import { MOLETOM } from "../pecas/roupa/moletom";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 export { DUDA, TEO, TURMA };
 
@@ -33,7 +37,7 @@ const cabelo7 = (AZ: string, AZ_C: string): NonNullable<NonNullable<Def["pessoa"
 const CabeloAz = cabelo7(AZ, AZ_C);
 /** você no meio do caminho, quarenta e poucos: o mesmo moletom, maior; o topete grisalho (só a janela do ônibus, 19b) */
 export const EUMEIO: Def = { ...HEROI, id: "heroi-meio", k: 0.6, leg: 0.68, hairC: "#7d86ad", hairD: "#4c5480", face: { ...HEROI.face, plaster: false, bags: 0.16 }, pessoa: { ...HEROI.pessoa, Cabelo: cabelo7("#7d86ad", "#c3cae6") } };
-export const EUAZUL: Def = { ...HEROI, id: "heroi-azul", top: AZ, topD: AZ_E, cord: AZ_C, pessoa: { ...HEROI.pessoa, Cabelo: CabeloAz, blusa: () => toonM("#ffffff", "body", blusaAz()), manga: () => toonM("#ffffff", "body", mangaAz()) } };
+export const EUAZUL: Def = { ...HEROI, id: "heroi-azul", top: AZ, topD: AZ_E, cord: AZ_C, pessoa: ARTE7 === 2 ? { ...HEROI.pessoa, Cabelo: CabeloAz, roupa2: emEstado(MOLETOM, tinta2("#2f6fe0", 0.55)) } : { ...HEROI.pessoa, Cabelo: CabeloAz, blusa: () => toonM("#ffffff", "body", blusaAz()), manga: () => toonM("#ffffff", "body", mangaAz()) } };
 /** ponto da cabeça lisa dele (esfera de raio 0,5): azimute, altura, folga */
 const cab = (az: number, el: number, f = 0): THREE.Vector3 => V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(0.5 + f);
 const naCab = (az: number, el: number, giro: number, f = 0.012) => { const d = cab(az, el).normalize(), p = cab(az, el, f); return { p: [p.x, p.y, p.z] as V3, q: new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), d).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), giro)) }; };
@@ -54,7 +58,8 @@ export const Ralado: React.FC<{ s?: number }> = ({ s = 1 }) => <mesh scale={s} m
 export type Tem = { testa?: number; queixo?: number; bochecha?: number; mao?: number };
 /** o que ele tem no rosto e na mão em cada parte da história. No braço: `<Braco7 cic={BRACO.…} />` */
 export const TEM = { comeco: { testa: 1, queixo: 1, mao: 1 } as Tem, /** cenas 2 a 5g */ n9: { queixo: 1, mao: 1 } as Tem, /** 5h a 7e */ n10: { queixo: 1, bochecha: 1, mao: 1 } as Tem, /** 7f a 9i */ n6: { queixo: 1, bochecha: 1, mao: 0 } as Tem, /** 9k a 10b */ n5: { bochecha: 1, mao: 0 } as Tem, /** 10e a 14k */ n1: { bochecha: 1, mao: 0 } as Tem, /** 14l em diante (o queixo voltou) */ sexta: { queixo: 1, bochecha: 1, mao: 1 } as Tem };
-const VO7: Def = { ...VELHO, id: "velho7", face: { ...VELHO.face, plaster: false } }, VOMANGA: Def = { ...VO7, id: "velho7m", manga: 0.5 };
+/** o cardigã de verdade (peça de `pecas/roupa`), feito nas medidas dele */
+const VO7: Def = { ...VELHO, id: "velho7", face: { ...VELHO.face, plaster: false }, ...(ARTE7 === 2 ? { pessoa: { ...VELHO.pessoa, prof: PROF_AVO, roupa2: AVO_HEROI_ROUPA } } : {}) }, VOMANGA: Def = { ...VO7, id: "velho7m", manga: 0.5 };
 /** pijama listrado de manga curta: as noites (4, 8, 12) */
 const pijT = (w: number) => desenho(`pijama7-${w}`, w, 1, 400, (g: G) => { g.fillStyle = "#fff3dc"; g.fillRect(-w / 2, -0.5, w, 1); for (let x = -w / 2; x < w / 2; x += 0.1) { g.fillStyle = "#17a38f"; g.fillRect(x, -0.5, 0.032, 1); g.fillStyle = "#e8812c"; g.fillRect(x + 0.05, -0.5, 0.01, 1); } if (w > 1.5) { g.fillStyle = "#ffffff"; g.fillRect(-0.03, -0.5, 0.06, 1); for (let y = -0.4; y < 0.5; y += 0.2) { g.fillStyle = "#e8812c"; g.beginPath(); ell(g, 0, y, 0.015, 0.015); g.fill(); } } });
 const VOPIJ: Def = { ...VO7, id: "velho7p", manga: 0.4, legs: "#f4e6c8", pessoa: { ...VELHO.pessoa, Gola: ({ lod }) => <TM geo={GEO.tor} c="#fff3dc" p={[0, 0.0, 0]} r={[PI / 2 - 0.12, 0, 0]} s={[0.36, 0.34, 0.8]} ol={lod < 2 ? 0.8 : 0.5} />, blusa: () => toonM("#ffffff", "body", pijT(2)), manga: () => toonM("#ffffff", "body", pijT(1)), punho: () => toonM("#17a38f", "body"), perna: () => toonM("#ffffff", "body", pijT(1)) } };
