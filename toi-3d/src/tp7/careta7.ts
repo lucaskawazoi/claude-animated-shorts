@@ -1,0 +1,7 @@
+// A careta em cima de qualquer atuação: `at={comCareta(eu, quando, POSES.nojo)}`. Cara de sempre → salto em 2 quadros → segura → volta em 4 como se nada fosse (regra: src/elenco/LEIA.md).
+import type { Pose, PoseP, World } from "../v4/atuar";
+type S = { p: Pose; w: World };
+const lerp = (a: any, b: any, k: number): any => (Array.isArray(b) ? b.map((v, i) => (a?.[i] ?? 0) + (v - (a?.[i] ?? 0)) * k) : typeof b === "number" ? (typeof a === "number" ? a : 0) + (b - (typeof a === "number" ? a : 0)) * k : k > 0.5 ? b : a);
+/** `quando` e `seg` em segundos do mesmo relógio que chega em `at`. `corpo` = false deixa as mãos e o tronco como estão (mão segurando coisa) */
+export const comCareta = (at: (u: number) => S, quando: number, q: PoseP, { seg = 0.62, corpo = true }: { seg?: number; corpo?: boolean } = {}) => (u: number): S => { const s = at(u), k = u < quando ? 0 : u < quando + 0.08 ? (u - quando) / 0.08 : u < quando + 0.08 + seg ? 1 : Math.max(0, 1 - (u - quando - 0.08 - seg) / 0.16); if (k <= 0) return s;
+  const { ct, cf: _, ...resto } = q as any, p: any = { ...s.p, ct, cf: k }; if (corpo) for (const c of ["m0", "m1", "h0", "h1", "cp", "cr", "sh", "np", "tu", "ag", "f0", "f1"]) if (resto[c] !== undefined) p[c] = lerp((s.p as any)[c], resto[c], k); for (const c of ["a0", "a1", "mc", "e0", "e1", "b0", "b1"]) if (resto[c] !== undefined) p[c] = lerp((s.p as any)[c], resto[c], k); return { ...s, p }; };
