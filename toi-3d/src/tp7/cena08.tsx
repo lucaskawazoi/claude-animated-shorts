@@ -12,6 +12,7 @@ import { Mao } from "../v4/ator";
 import { P0 } from "../v4/util-l2";
 import type { SaidaC } from "../cidade/cena";
 import type { Plano7 } from "./ep7";
+import { S08 } from "./subida07";
 import { em, ln, palavra } from "./tempo";
 import { BRACO, Braco7, EU2, LIA2, TEM } from "./gente7";
 import * as C from "./casa7";
@@ -95,5 +96,5 @@ const lencoG8 = () => superficie("lenco8", (u, v) => { const a = u * 2 * PI, b =
 export const C08: Plano7[] = [
   { id: "08a1", t0: em(8, 1, 0, -0.3), f: C.noLeito(p08a1) }, { id: "08a2", t0: palavra(8, 1, "escolhe") - 0.25, f: C.noLeito(p08a2) }, { id: "08a3", t0: em(8, 2, 0, -0.1), f: C.noLeito(p08a3) }, { id: "08b", t0: em(8, 3, 0, -0.1), f: p08b }, { id: "08c1", t0: em(8, 4, 0, -0.12), f: p08c1 }, { id: "08c2", t0: em(8, 5, 0, -0.08), f: C.noLeito(p08c2) },
   { id: "08d", t0: em(8, 6, 0, -0.1), f: p08d }, { id: "08e1", t0: em(8, 7, 0, -0.14), f: p08e1 }, { id: "08e2", t0: em(8, 8, 0, -0.08), f: p08e2 }, { id: "08f1", t0: em(8, 9, 0, -0.08), f: C.noLeito(p08f1) }, { id: "08f2", t0: em(8, 10, 0, -0.1), f: C.noLeito(p08f2) }, { id: "08f3", t0: em(8, 11, 0, -0.14), f: C.noLeito(p08f3) },
-  { id: "08g1", t0: em(8, 12, 0, -0.16), f: C.noLeito(p08g1) }, { id: "08g2", t0: em(8, 13, 0, -0.1), f: p08g2 }, { id: "08h1", t0: em(8, 14, 0, -0.55), f: p08h1 }, { id: "08h2", t0: em(8, 14, 1, -1.2), f: p08h2 }];
+  { id: "08g1", t0: em(8, 12, 0, -0.16), f: C.noLeito(p08g1) }, { id: "08g2", t0: em(8, 13, 0, -0.1), f: p08g2 }, { id: "08h1", t0: em(8, 14, 0, -0.55), f: p08h1 }, { id: "08h2", t0: em(8, 14, 1, -1.2), f: p08h2 }, ...S08];
 void ns; void naColcha; type _P = PoseP;

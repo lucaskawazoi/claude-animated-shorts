@@ -22,6 +22,7 @@ import { Braco7, BRACO, EU2, LIA2, TEM, VOS, Vo } from "./gente7";
 import { AVO7 } from "./velho";
 import { Chuva7, Colchao7, Respingo7 } from "./coisas7";
 import { COLCHAO2, PORTAO } from "./lugares7";
+import { S07 } from "./subida07";
 import { Cozinha7, LuzCoz, MesaJantar, sentado } from "./casa7";
 import { Abelha7, Avesso7, BALDE7, Balde7, Barraca7, Cao7, Fone7, Freada7, GANCHO7, Matilha7, Mochila7, Onda7, PINT7, Padeiro7, Pegadas7, Pintor7, Pombos7, RACAS, RF, RR, Rosca7, Soltos7, VOAZ7, VoAzul7, chao7, colchaoQ, peito7, percorre, rola, rota7, rotaF, trilha7, troca7 } from "./ladeira7";
 type S = { p: Pose; w: World };
@@ -207,4 +208,5 @@ export const C07: Plano7[] = [
   { id: "07e3", t0: em(7, 16, 0, -0.1), ...ESC, f: p07e3 },
   { id: "07f", t0: em(7, 17, 0, -0.35), ...ESC, f: p07f },
   { id: "07g", t0: em(7, 18, 0, -0.2), ...RUA, f: p07g },
+  ...S07,
 ];
