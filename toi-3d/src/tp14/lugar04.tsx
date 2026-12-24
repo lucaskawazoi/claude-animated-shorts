@@ -6,7 +6,7 @@ import type { Def } from "../v4/atuar";
 import { PI, V3, mix, rnd, sm } from "../v4/num";
 import { GEO } from "../v4/malha";
 import { Halo } from "../v4/coisas";
-import { Arbusto, Arvore, Ceu, NuvemFofa } from "../v4/mundo";
+import { Arbusto, Arvore, Casa, Ceu, NuvemFofa } from "../v4/mundo";
 import { Sol } from "../v4/luz";
 import { solve } from "../v4/atuar";
 import { MAE } from "../elenco/adultos";
@@ -117,3 +117,9 @@ export const LuzNeve: React.FC<{ alvo: V3; r?: number }> = ({ alvo, r = 3 }) => 
 export const Picole: React.FC<{ p?: V3; q?: THREE.Quaternion; r?: V3; s?: number; come?: number }> = ({ p = [0, 0, 0], q, r, s = 1, come = 0.2 }) => <group position={p} {...(q ? { quaternion: q } : { rotation: r ?? [0, 0, 0] })} scale={s}><Caixa s={[0.022, 0.13, 0.008]} p={[0, 0.02, 0]} rd={0.004} m="madeiraCrua" c="#f0cf98" /><P geo={almofada([0.092, 0.036, 0.16], 0.55, 1)} p={[0, 0.155, 0]} r={[PI / 2, 0, 0]} m="cera" c="#ff5fa0" o={{ r: [0.15, 0.35], vz: [0.8, 0.12] }} /><P geo={almofada([0.094, 0.038, 0.05], 0.55, 2)} p={[0, 0.115, 0]} r={[PI / 2, 0, 0]} m="cera" c="#ffd23f" o={{ r: [0.15, 0.35] }} />{come > 0 ? <P geo={GEO.sphM} p={[0.034, 0.222, 0]} s={0.062} m="cera" c="#ffd9ea" /> : null}</group>;
 /** mão que segura: onde está a palma no mundo e para onde o braço aponta */
 export const naMao = (d: Def, s: S, i: 0 | 1, dy = 0): V3 => { const j = solve(d, s.p, s.w), v = palma(j, i, dy).applyMatrix4(j.root); return [v.x, v.y, v.z]; };
+
+/** a rua em frente à escola, para a câmera que olha do pátio para fora (+z): casas, árvores e sebe do outro lado do asfalto. O pátio sozinho acaba num gramado vazio */
+export const OutroLado: React.FC<{ t: number }> = ({ t }) => (<>
+  {([[-11.2, 20.6, 1.5, "#ffc7dc", "#5a86c9"], [-6.2, 19.4, 1.65, "#ffe98f", "#e8694a"], [-1.3, 20.4, 1.55, "#bfe3ff", "#c9553c"], [3.6, 19.5, 1.7, "#ffd9a0", "#4a9a86"], [8.6, 20.7, 1.5, "#d9c8ff", "#e8694a"], [13.2, 19.6, 1.6, "#ffc7dc", "#c9553c"]] as [number, number, number, string, string][]).map(([x, z, k, c, tel], i) => <Casa key={i} p={[x, -0.15, z]} s={k} c={c} tel={tel} ry={PI + 0.07 * ((i % 3) - 1)} />)}
+  {([[-8.6, 16.6, 1.35], [-3.7, 17.0, 1.15], [1.3, 16.8, 1.3], [6.1, 16.6, 1.2], [10.9, 17.1, 1.4]] as V3[]).map(([x, z, k], i) => <Arvore key={i} p={[x, -0.1, z]} s={k} n={i + 11} t={t} />)}
+  {([[-10.2, 15.6, 1.1], [-6.6, 15.5, 1.0], [-5.2, 15.7, 0.8], [-1.9, 15.5, 1.05], [-0.4, 15.7, 0.8], [3.2, 15.5, 1.0], [4.6, 15.7, 0.85], [8.2, 15.5, 1.1]] as V3[]).map(([x, z, k], i) => <Arbusto key={i} p={[x, -0.12, z]} s={k} flor={["#ffd23f", "#ffffff", "#ff8a5c", "#ff8fb4"][i % 4]} />)}</>);

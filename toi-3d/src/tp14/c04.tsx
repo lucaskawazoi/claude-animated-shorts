@@ -40,7 +40,7 @@ import { CorredorBanho, LuzCorredor } from "../tp2b/lugar-banheiro";
 import type { Plano14 } from "./Ep";
 import { LuzPatio, Patio14 } from "./lugar-patio";
 import { BENTO, COLEGAS, teto } from "./salao";
-import { CasacoNoBraco, CasacoVermelho, JanelaVizinho, LanternaTesta, LuzNeve, LuzVizinho, MAE_PRETA, Picole, PlantaPlastico, RuaNeve, VIZINHO14 } from "./lugar04";
+import { CasacoNoBraco, CasacoVermelho, JanelaVizinho, LanternaTesta, LuzNeve, LuzVizinho, MAE_PRETA, Picole, PlantaPlastico, RuaNeve, VIZINHO14, OutroLado } from "./lugar04";
 import { Adulto, Gente, L, LuzCara, NaNuca, NasCostas, Plim, S, naCara, pl } from "./util14";
 import { T, Tf, fala } from "./tempo";
 
@@ -211,7 +211,7 @@ const d3 = (c: Ctx): Saida => { const k = ease("io", cl(c.tt / 1.0)), z = 4.6 + 
   return neve(c, cam, [2.5, 0.8, z - 0.5], 3.2, <><LuzCara de={[2.6, 2, z + 5]} a={[2.6, 1, z]} k={0.4} /><MaeC c={c} cam={cam.p} f={() => naPorta(e(F.triste, { tears: 0, bags: 0.4, ny: 0.12 }), 1.06, 0.92)} q={700} /><CasacoVermelho p={[PX + 0.02, 1.04, 0.96]} /><Eu c={c} cam={cam.p} f={eu} q={1700} /><Doce c={c} f={eu} /></>, { foco: D, faixa: 3, boke: 1.1 }, PEG(12, 2.86, z)); };
 
 // ---------------- 4.11 a 4.15 · o portão ----------------
-const GZP = 8.15, patio = (c: Ctx, cam: Cam, alvo: V3, r: number, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => ({ cam, luz: <LuzPatio alvo={alvo} r={r} />, boke: 1.6, ao: 0.16, ...o, nos: <><Patio14 t={c.t} mesa={null} />{nos}</> });
+const GZP = 8.15, patio = (c: Ctx, cam: Cam, alvo: V3, r: number, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => ({ cam, luz: <LuzPatio alvo={alvo} r={r} />, boke: 1.6, ao: 0.16, ...o, nos: <><Patio14 t={c.t} mesa={null} />{cam.l[2] > cam.p[2] ? <OutroLado t={c.t} /> : null}{nos}</> });
 /** as crianças entrando: [quem, x, z do começo, velocidade] */
 const ENTRA: [Def, number, number, number][] = [[COLEGAS[1], 0.55, 9.6, 0.9], [COLEGAS[4], -0.45, 8.7, 0.95], [COLEGAS[7], 0.95, 11.2, 0.9], [BENTO, -0.95, 10.2, 1.0], [COLEGAS[3], 0.2, 7.2, 0.85], [COLEGAS[8], 1.75, 12.0, 0.9]];
 // 4.11a · a cidade entra na escola; ela vem do lado de lá, com a noite ainda nos ombros
