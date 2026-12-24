@@ -21,7 +21,7 @@ import { Bicho, CAPIVARA, COELHO, GATO, OVELHA, VACA } from "./bichos";
 import { Bolhas, COR, falaBolhas } from "./bolha";
 import { LE, O } from "./c01";
 import { PORTAO, QX, QZ, Y, rua } from "./c02f";
-import { AC, Eu4, HX, HZ, LE4, NAMESA, Turma4, W5, boca, sala } from "./c04";
+import { AC, Eu as Eu4, HX, HZ, LE as LE4, NAMESA, Turma4, W5, boca, sala } from "./c04";
 import { Balsa, VIRALATA } from "./c16";
 import { S_REAL } from "./corre";
 import { cabB } from "./duplas";
