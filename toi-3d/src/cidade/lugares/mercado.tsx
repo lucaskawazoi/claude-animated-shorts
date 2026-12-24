@@ -17,7 +17,8 @@ import { escadaRosca, padaria2, roscaPadaria } from "../../pecas/rua/padaria-ros
 import { bancaTinta, escadaPoda, mastro2, mosaico, portal2, sujeira2, pisada } from "../../pecas/rua/feira-chao";
 import { Confeito, PEIXEIRO, Peixe, Rosquinha, SUQUEIRA, SacoPao, Touca } from "../../v4/coisas-l5";
 import { Cx } from "../../v4/mundo";
-import { Estrelas, Poeira } from "../../v4/efeitos";
+import { Estrelas } from "../../v4/efeitos";
+import { Poeira } from "../poeira";
 import { Vazio, Alguem, At, Multidao, Passo } from "../gente";
 import type { LugarDef, PV } from "../lugar";
 import { ancora, casaDe, pisoAv } from "../mapa";
