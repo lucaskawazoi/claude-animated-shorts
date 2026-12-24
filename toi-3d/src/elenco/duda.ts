@@ -2,7 +2,7 @@
 import { F, M, anda, seq, soma } from "../v4/atuar";
 import { V3, PI, sm } from "../v4/num";
 import { DUDA } from "./gente";
-import { Gesto, Jeito, dois, pulso, volta } from "./jeito";
+import { mentindo, Gesto, Jeito, dois, pulso, volta } from "./jeito";
 export const SUCO: V3 = [-0.24, 0.02, 0.52];
 const JUNTO: V3 = [0.02, -0.88, 0.16];
 /** pisa só nas juntas do piso: cada pé pousa em linha, na ponta, e segura um instante. Uma junta = meia volta de fase */
@@ -20,5 +20,5 @@ const vergonha: Gesto = (u) => soma(seq(u, [[0, [F.vergonha, { m0: [-0.5, -0.46,
 const orgulho: Gesto = (u) => { const T = volta(u, 2.2); return soma(seq(T, [[0, [F.sorriso, { sh: 0.35 }]], [0.2, [F.shh, { mo: 0.18, gy: 0.8, np: -0.06, b0: 0.6 }], 0.1], [0.75, [F.sorriso, { gy: 0.1, np: 0 }], 0.2]]), { tu: 1.1 * pulso(T, 0.5, 0.32) }); };
 /** mexe a boca sem som quando a Lia canta longe */
 const semSom: Gesto = (u) => soma(seq(u, [[0, [F.neutro, { ny: 0.5, gx: 0.3, sh: 0.4, ...dois(JUNTO, "solta") }]]]), { mo: 0.16 * Math.max(0, Math.sin(u * 7.5)), mr: 0.6, mw: -0.1 });
-export const FILA: Jeito = { d: DUDA, passo: PI / 0.42, anda: passo, espera, ouve, ri, mente, vergonha, orgulho, mania: { semSom } };
+export const FILA: Jeito = { d: DUDA, passo: PI / 0.42, anda: passo, espera, ouve, ri, mente: mentindo(mente), vergonha, orgulho, mania: { semSom } };
 void M;
