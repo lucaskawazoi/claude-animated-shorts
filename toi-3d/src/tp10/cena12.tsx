@@ -1,9 +1,9 @@
 // CENA 12 · O batente. O coração do filme: dois na altura um do outro, uma madeira, uma lâmpada. Quase nada se mexe. Sem música da 12e até «Manhã».
 import React from "react";
+import { Cx } from "./pecas10";
 import type { Ctx, Saida } from "../v4/palco";
 import { F, M, PoseP, seq, soma } from "../v4/atuar";
 import { V3, cl, ease, mix, sm } from "../v4/num";
-import { Cx } from "../v4/mundo";
 import { HEROI } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";
 import type { Plano10 } from "./ep10";

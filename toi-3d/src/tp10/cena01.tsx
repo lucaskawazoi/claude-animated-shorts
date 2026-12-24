@@ -1,9 +1,10 @@
 // CENA 1 · Avenida, noite de tudo aceso. O filme abre no quadro da capa: ele em paz, a cidade na cara dele. REGRA DO SEGREDO: o avô está ATRÁS dele (z = −2,4), pequeno, com o sino de mão calado, e o olho de quem grita passa um palmo acima do topete.
 import React from "react";
+import { TM } from "./pecas10";
 import type { Ctx, Saida } from "../v4/palco";
 import { F, M, PoseP, seq, soma } from "../v4/atuar";
 import { V3, cl, ease, mix, sm } from "../v4/num";
-import { GEO, TM } from "../v4/malha";
+import { GEO } from "../v4/malha";
 import { Luz7 } from "../v4/lugar-rua";
 import { tremor } from "../v4/efeitos";
 import { AvoE, GilE, NoraE } from "../elenco/objetos-adultos";

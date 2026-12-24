@@ -1,11 +1,13 @@
 // CENA 17 · Quarta-feira, de tarde. O aniversário que a cidade devia à Lia, com um ano de atraso; a Duda; e o risco novo.
 import React from "react";
+import { Cx, TM } from "./pecas10";
 import type { Ctx, Saida } from "../v4/palco";
 import { F, M, PoseP, anda, corre, seq, soma } from "../v4/atuar";
 import { V3, cl, ease, kick, mix, sm } from "../v4/num";
 import { Poeira } from "../v4/efeitos";
-import { GEO, TM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO } from "../v4/malha";
+import { ChapeuFesta } from "../pecas/lojas/vigia";
+import { Chapeu } from "../pecas/comida/chapeus";
 import { LuzCozinha } from "../pecas/cozinha/luz";
 import { MesaNua } from "../pecas/cozinha/mesa";
 import { TAMPO as MESA } from "../pecas/cozinha/planta";
@@ -32,7 +34,7 @@ const festa = (c: Ctx, cam: Saida["cam"], o: FP): Saida => ({ arte: 2, cam: { ne
 /** na porta da cozinha, com a festa lá dentro */
 const porta17 = (c: Ctx, cam: Saida["cam"], o: FP): Saida => ({ ...festa(c, cam, o), luz: <LuzVao dia />, nos: <><NoBatente t={c.t} dia novo={o.novo} />{o.nos}</> });
 /** chapéu de festa preso na cabeça (coordenada da cabeça); `voa` 0..: sai girando */
-export const Chapeu17: React.FC<{ c?: string; voa?: number; lado?: number }> = ({ c = "#ff5f8f", voa = 0, lado = 1 }) => (<group position={[lado * 1.1 * voa, 0.48 + 2.6 * voa - 2.4 * voa * voa, -1.7 * voa]} rotation={[-5 * voa, 0, lado * (0.12 + 4 * voa)]}><TM geo={GEO.cone} c={c} p={[0, 0.17, 0]} s={[0.34, 0.42, 0.34]} />{[0.05, 0.17].map((y, i) => <TM key={i} geo={GEO.torF} c={["#ffd23f", "#ffffff"][i]} p={[0, y - 0.02, 0]} r={[PI / 2, 0, 0]} s={[0.33 - 0.6 * y, 0.33 - 0.6 * y, 0.4]} />)}<TM geo={GEO.sph} c="#ffd23f" p={[0, 0.39, 0]} s={0.09} /></group>);
+export const Chapeu17: React.FC<{ c?: string; voa?: number; lado?: number }> = ({ voa = 0, lado = 1 }) => (<group position={[lado * 1.1 * voa, 0.48 + 2.6 * voa - 2.4 * voa * voa, -1.7 * voa]} rotation={[-5 * voa, 0, lado * (0.12 + 4 * voa)]}><ChapeuFesta p={[0, 0, 0]} s={3.3} /></group>);
 /** o último bolinho, com a vela */
 const BOLO: V3 = [0.06, MESA, 0.1];
 const Bolinho: React.FC<{ t: number; aceso: number; p?: V3 }> = ({ t, aceso, p = BOLO }) => { const f = 1 + 0.12 * Math.sin(t * 23) + 0.08 * Math.sin(t * 37); return (<group position={p}><TM geo={GEO.cyl} c="#ffffff" p={[0, 0.008, 0]} s={[0.26, 0.014, 0.26]} /><TM geo={GEO.sph} c="#e2a24e" p={[0, 0.05, 0]} s={[0.15, 0.1, 0.15]} />{Array.from({ length: 16 }, (_, i) => <TM key={i} geo={GEO.sph} c="#fff3dc" noOl p={[0.055 * Math.cos(i * 2.4) * Math.sqrt(i / 16), 0.096 - 0.018 * (i / 16), 0.055 * Math.sin(i * 2.4) * Math.sqrt(i / 16)]} s={0.008} />)}
@@ -92,7 +94,7 @@ const n917 = (c: Ctx): SaidaC => { const { tt, d } = c, A = aqui(c, palavra(17, 
   return rua17(c, cam, <><Gente10 c={c} cam={cam} q={950} G={[...carrega(c), ...OMBRO.map(([e, dx, dz, g], i): Quem10 => [e, junto(dx, dz), PI + g, (u) => { const m = nome17(c, u); return e === TADEU ? seq(0, [[0, [F.neutro, POSTURA_RIVAL.tadeu, { mo: 0.28 * m, mr: 0.6, gy: 0.5, np: -0.1 }]]]) : seq(0, [[0, [F.alegre, { fe: 0, o0: 1, o1: 1, mo: 0.08 + 0.62 * m, mr: 0.5 * (1 - m), gy: 0.8, np: -0.24, blush: 0.4, m0: M.baixo, m1: i % 2 ? M.baixo : [0.3, 0.5, 0.4], h0: "aberta", h1: "aberta" }]]]); }])]} />
     <Gente10 c={c} cam={cam} q={1800} G={[noOmbro((u) => soma(seq(u, [[0, [F.espanto, { mo: 0.05, tu: 0, gx: -0.7, gy: -0.4, ny: -0.4, np: 0.14, m0: [-0.1, -0.5, 0.5], m1: [-0.1, -0.5, 0.5], h0: "aberta", h1: "aberta" }]], [A - 0.05, [F.espanto, { mo: 0.05, gx: 0.6, gy: -0.4, ny: 0.35, np: 0.14 }], 0.16], [A + 0.28, [F.esperanca, { mo: 0.24, mr: 0.4, a0: 0.6, a1: 0.6, gx: 0, gy: -0.35, ny: 0, np: 0.1, blush: 0.5 }], 0.14], [A + 0.52, [F.esperanca, { mo: 0, mv: 0.5, a0: 0.6, a1: 0.6, gx: 0, gy: -0.35, blush: 0.7, tears: 0.3 }], 0.12]]), { tu: 0.06 * Math.sin(u * 9) }))]} /></>, { foco: 2.45, faixa: 1.4, boke: 0.9 }); };
 /** o boné de lã do avô; unidade da cabeça */
-const Bone17: React.FC = () => <group rotation={[-0.1, 0, 0]}><TM geo={GEO.sph} c="#7b5a4a" p={[0, 0.02, -0.03]} s={[1.0, 0.44, 1.04]} /><TM geo={GEO.sph} c="#5f4338" p={[0, -0.09, 0.42]} r={[0.28, 0, 0]} s={[0.66, 0.06, 0.46]} /><TM geo={GEO.sph} c="#5f4338" p={[0, 0.235, -0.03]} s={0.09} /></group>;
+const Bone17: React.FC = () => <Chapeu q="carregador" p={[0, -0.08, -0.02]} r={[-0.1, 0, 0]} s={0.46} />;
 // 17n10 · «o seu nome.» · do meio da roda, por entre os ombros, sem foco: lá atrás, do outro lado da rua, o avô, o único que não correu. A mão já está na aba; ele tira o boné, o topete branco pula, igual ao seu, e o boné vai para o peito. Vigia cumprimentando vigia. A lente comprida, porque é de longe que ele olha.
 const AV17: V3 = [H[0] + 1.62, 0, 2.05];
 const n1017 = (c: Ctx): SaidaC => { const { tt, d } = c, T = 0.18, k = ease("io", (tt - T) / 0.4), cam = { p: [H[0] + mix(1.78, 1.72, tt / d), 1.24, H[2] - 2.35] as V3, l: [AV17[0] - 0.12, 1.1, AV17[2]] as V3, fov: 27 }, ab: V3 = [AV17[0] - 0.14, 1.56, AV17[2] - 0.3], pt: V3 = [AV17[0] - 0.06, 0.86, AV17[2] - 0.38], m: V3 = [mix(ab[0], pt[0], k) - 0.16 * Math.sin(PI * k), mix(ab[1], pt[1], k) + 0.12 * Math.sin(PI * k), mix(ab[2], pt[2], k) - 0.08 * Math.sin(PI * k)], solto = tt > T + 0.02;

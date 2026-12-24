@@ -1,10 +1,10 @@
 // CENA 4 · Beira do lago. O avô: o vigia da noite. A tarde no banco (dourada) corta para a memória (azul, estrelas até o chão) e volta. É a primeira vez que se vê o céu.
 import React from "react";
+import { Cx } from "./pecas10";
 import type { Ctx, Saida } from "../v4/palco";
 import { Vivo } from "../v4/palco";
 import { Def, F, M, PoseP, seq, soma } from "../v4/atuar";
 import { V3, cl, ease, kick, mix, sm } from "../v4/num";
-import { Cx } from "../v4/mundo";
 import { Bici } from "../v4/lugar-rua";
 import { LIA } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";

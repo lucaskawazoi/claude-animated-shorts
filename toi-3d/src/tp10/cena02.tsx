@@ -1,9 +1,10 @@
 // CENA 2 · A cidade que não fecha: a regra (luz apagada = casa dormindo), a terça que não acaba, a Lia e o pudim, a Duda e o lápis. Tudo aceso, todo mundo cansado.
 import React from "react";
+import { TM } from "./pecas10";
 import type { Ctx, Saida } from "../v4/palco";
 import { F, M, PoseP, anda, seq, soma } from "../v4/atuar";
 import { V3, cl, ease, mix, rnd, sm } from "../v4/num";
-import { GEO, TM } from "../v4/malha";
+import { GEO } from "../v4/malha";
 import { LuzCozinha } from "../pecas/cozinha/luz";
 import { DUDA, HEROI, LIA } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";

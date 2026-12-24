@@ -1,11 +1,11 @@
 // CENA 6 · Rua de casa: o jeito como tratam o avô (abraço, cachecol, tosse) e a janela da madrugada, em que ele procura estrela. Tudo aqui parece graça; só na cena 9 vira outra coisa.
 import React from "react";
+import { Cx, TM } from "./pecas10";
 import * as THREE from "three";
 import type { Ctx, Saida } from "../v4/palco";
 import { F, M, PoseP, anda, seq, soma } from "../v4/atuar";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
-import { GEO, TM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO } from "../v4/malha";
 import { CobertorOmbros, PEGA_COBERTOR, SacoPipoca } from "../pecas/servico/miudezas";
 import { HEROI, LIA } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";

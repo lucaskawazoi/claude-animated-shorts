@@ -86,3 +86,6 @@ export const Cx: React.FC<{ s: V3; p?: V3; r?: V3; c?: string; rd?: number; m?: 
 export const TM: React.FC<{ geo: THREE.BufferGeometry; c?: string; p?: V3; r?: V3; s?: V3 | number; m?: Materia; o?: OpM; ol?: number; noOl?: boolean }> = ({ c = "#ffffff", m, ol: _a, noOl: _b, ...x }) => <P c={c} m={m ?? (OURO.test(c) ? "latao" : METAL.test(c) ? "aluminio" : /^#(ffffff|fff3dc|fffaf0)$/i.test(c) ? "louca" : "plasticoBrilho")} {...x} />;
 export const MatK: React.FC<{ m: Materia; c: string; o?: OpM }> = ({ m, c, o }) => <primitive attach="material" object={mat(m, c, o)} />;
 void mix;
+/** bastão de `a` até `b`, na matéria da peça; pode mudar a cada quadro */
+const _CIMA = new THREE.Vector3(0, 1, 0);
+export const Seg: React.FC<{ a: V3; b: V3; r: number; c?: string; m?: Materia; o?: OpM; ol?: number; noOl?: boolean }> = ({ a, b, r, c = "#c98a4a", m = "madeira", o }) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), L = d.length() || 1e-4, q = new THREE.Quaternion().setFromUnitVectors(_CIMA, d.clone().divideScalar(L)), p = A.addScaledVector(d, 0.5); return <group position={p} quaternion={q}><P geo={GEO.cyl} m={m} c={c} o={o} s={[r * 2, L, r * 2]} /></group>; };

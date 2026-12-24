@@ -1,5 +1,6 @@
 // Coisas do TP10 em ESBOÇO: servem para a câmera e a atuação. A peça boa (src/pecas/lojas/vigia.tsx, src/pecas/**) entra com o mesmo nome.
 import React from "react";
+import { Cx } from "./pecas10";
 import { CadeiraCozinha, MesaCozinha, MesaNua } from "../pecas/cozinha/mesa";
 import type { Quem } from "../pecas/cozinha/planta";
 import { Cozinha } from "../pecas/cozinha/sala";
@@ -9,8 +10,7 @@ import { BatenteCozinha, LuzBatente } from "../pecas/lojas/batente";
 import { ApitoVigia, BaldeVigia, CornetaVigia, PlacarPedras } from "../pecas/lojas/vigia";
 import * as THREE from "three";
 import { V3, cl, mix, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, toonM } from "../v4/malha";
 
 
 /** janela vista da rua, com cortina acesa e uma sombra atrás. Zero no centro; 1 × 1,2. `acesa` 0..1 */

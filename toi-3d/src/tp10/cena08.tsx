@@ -1,9 +1,10 @@
 // CENA 8 · Última rua: o abraço que não era para ele, e o quadro da abertura visto do outro lado. Coordenada do lugar (RB): a rua corre em x; a casa do bebê em −z; a guia da calçada em z ≈ −2,2.
 import React from "react";
+import { TM, Seg } from "./pecas10";
 import type { Ctx, Saida } from "../v4/palco";
 import { F, M, PoseP, corre, seq, soma } from "../v4/atuar";
 import { PI, V3, cl, ease, mix, sm } from "../v4/num";
-import { GEO, Seg, TM } from "../v4/malha";
+import { GEO } from "../v4/malha";
 import { tremor } from "../v4/efeitos";
 import { Bici } from "../v4/lugar-rua";
 import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";

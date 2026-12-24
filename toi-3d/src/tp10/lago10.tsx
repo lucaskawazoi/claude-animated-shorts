@@ -2,13 +2,13 @@
 //   const eu = no("neto", (u) => seq(u, […])), vo = no("vo", (u) => seq(u, […]));   → `at` já sentado, com o pé no chão (o dele balança)
 //   nos: <><BeiraLago …/><Dupla c={c} cam={cam} eu={eu} vo={vo} /></>
 import React from "react";
+import { Cx, TM } from "./pecas10";
 import * as THREE from "three";
 import { Vivo, Ctx, Cam, Saida } from "../v4/palco";
 import { Def, F, Pose, PoseP, World, seq, solve } from "../v4/atuar";
 import { V3, cl, mix, sm } from "../v4/num";
-import { GEO, TM, Traco, toonM } from "../v4/malha";
+import { GEO, toonM } from "../v4/malha";
 import { mundo } from "../v4/util-l2";
-import { Cx } from "../v4/mundo";
 import { Bici } from "../v4/lugar-rua";
 import { HEROI } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";

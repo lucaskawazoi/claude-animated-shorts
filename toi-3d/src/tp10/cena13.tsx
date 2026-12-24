@@ -1,19 +1,20 @@
 // CENA 13 · A ÚLTIMA RONDA: o apito, e a cidade se apaga devagar, casa por casa, na velocidade do pedal; no fim, uma estrela para cada janela. É a rota do bocejo (07) sem ninguém correndo. Nenhum plano tem pressa.
 import React from "react";
+import { Cx, TM } from "./pecas10";
 import type { Ctx, Saida } from "../v4/palco";
 import { Vivo } from "../v4/palco";
 import { F, M, PoseP, seq, soma } from "../v4/atuar";
 import { PI, V3, cl, ease, kick, mix, sm } from "../v4/num";
-import { GEO, TM } from "../v4/malha";
+import { GEO } from "../v4/malha";
 import { DUDA, HEROI, TEO } from "../elenco/gente";
 import { POSTURA_RIVAL, TADEU } from "../elenco/rivais";
 import { RelogioXadrez } from "../pecas/roupa/rivais";
 import { AvoE, NoraE } from "../elenco/objetos-adultos";
 import { VELHO } from "../tp7/velho-corpo";
 import type { SaidaC } from "../cidade/cena";
-import { Cx } from "../v4/mundo";
 import { P } from "../pecas/formas";
 import { ApitoVigia, BilheteVigia } from "../pecas/lojas/vigia";
+import { PoltronaVo } from "../pecas/casa/sala";
 import { MaletaMedico } from "../pecas/lojas/medico";
 import type { Plano10 } from "./ep10";
 import { em, ln, palavra } from "./tempo";
@@ -84,10 +85,10 @@ const c213 = (c: Ctx): Saida => { const { tt, d } = c, O = aqui(c, palavra(13, 7
 const c313 = (c: Ctx): SaidaC => { const { tt, d } = c, V = 0.22, cam = { p: [mix(-149.8, -149.74, tt / d), 1.55, mix(-56.02, -56.12, tt / d)] as V3, l: [-149.2, 1.45, -57.4] as V3, fov: 30 }; return deDentro(c, cam, (u) => seq(u, [[0, [F.espanto, { bags: 0.5, ny: 0.95, gx: 0.35, gy: 0.2, mo: 0.04, tu: 0.35 }]], [V, [F.determinado, { la: 0.1, a0: -0.2, a1: -0.2, mc: 0, bags: 0.5, ny: 0.93, gx: 0.3, gy: 0.2 }], 0.1], [V + 0.22, [F.prosa, { mc: 0.4, mv: 0.4, bags: 0.5, ny: 0.93, gx: -0.2, gy: 0.1, nr: 0.12 }], 0.1], [V + 0.42, [{ ct: "semGraca", cf: 1, nr: 0, sh: -0.3, tu: -0.6 } as PoseP], 0.08], [V + 0.98, [F.neutro, { cf: 0, bags: 0.5, blush: 0.9, ny: 0.85, gx: 0.1, gy: -0.35, np: 0.12, sh: 0.85, mc: 0.3, mw: 0.36, tu: -0.15 }], 0.16]]), 1 - sm(d - 0.22, d - 0.1, tt), "#ffc880", undefined, 1.4); };
 // ---------------- a sala de casa ----------------
 const CAD: V3 = [0.95, 0.44, 0.25];
-const Cadeira: React.FC = () => <group position={[CAD[0], 0, CAD[2]]} rotation={[0, -0.35, 0]}><Cx s={[0.56, 0.1, 0.52]} p={[0, 0.4, 0]} c="#c05a6e" rd={0.04} /><Cx s={[0.56, 0.8, 0.1]} p={[0, 0.82, -0.26]} c="#c05a6e" rd={0.05} />{[[-0.24, -0.2], [0.24, -0.2], [-0.24, 0.22], [0.24, 0.22]].map(([x, z], i) => <Cx key={i} s={[0.05, 0.38, 0.05]} p={[x, 0.19, z]} c="#7a4a2a" rd={0.01} />)}</group>;
+const Cadeira: React.FC = () => <PoltronaVo p={[CAD[0], 0, CAD[2] - 0.04]} ry={-0.35} />;
 const avoDorme = (p: (u: number) => ReturnType<typeof seq>): Quem10 => [AvoE, CAD, -0.35, p, () => { const y = CAD[1]; return { pos: [CAD[0], y - 0.42, CAD[2]] as V3, w0: [[CAD[0] - 0.12, 0.66, CAD[2] + 0.3], 1] as [V3, number], w1: [[CAD[0] + 0.06, 0.66, CAD[2] + 0.33], 1] as [V3, number], wf0: [[CAD[0] - 0.16, 0.06, CAD[2] + 0.42], 1] as [V3, number], wf1: [[CAD[0] + 0.02, 0.06, CAD[2] + 0.45], 1] as [V3, number] }; }];
 const Manta: React.FC<{ sobe: number }> = ({ sobe }) => <CobertorOmbros forma="colo" sobe={sobe} p={[CAD[0] - 0.08, 0.5, CAD[2] + 0.2]} r={[0, -0.35, 0]} />;
-const sala = (c: Ctx, cam: Saida["cam"], G: Quem10[], nos: React.ReactNode, o: Partial<Saida> = {}): Saida => ({ arte: 2, foco: 2.2, faixa: 1, boke: 1.3, vin: 0.22, luz: luzSala(0.7), ...o, cam: { near: 0.04, far: 500, ...cam }, nos: <><Sala10 t={c.t} noite={0.7} /><Cadeira /><Gente10 c={c} cam={cam} q={1600} G={G} />{nos}</> });
+const sala = (c: Ctx, cam: Saida["cam"], G: Quem10[], nos: React.ReactNode, o: Partial<Saida> = {}): Saida => ({ arte: 2, foco: 2.2, faixa: 1, boke: 1.3, vin: 0.22, luz: luzSala(0.7), ...o, cam: { near: 0.04, far: 500, ...cam }, nos: <><Sala10 t={c.t} cam={cam.p} /><Cadeira /><Gente10 c={c} cam={cam} q={1600} G={G} />{nos}</> });
 // 13d · «A sua avó dorme sentada, com o bilhete na mão. Fechado.» · a mão do avô entra no quadro, puxa a manta um palmo, e demora. O bilhete, dobrado, preso entre dois dedos dela. Ele vê; não toca.
 const d13 = (c: Ctx): Saida => { const { tt, d } = c, B = aqui(c, palavra(13, 8, "bilhete")) - 0.5, k = ease("io", (tt - B) / 1.1), s = ease("io", (tt - 0.5) / 0.9), cam = { p: [mix(0.3, 0.62, k), mix(1.25, 0.95, k), mix(2.0, 1.25, k)] as V3, l: [mix(0.88, 0.92, k), mix(0.92, 0.7, k), 0.35] as V3, fov: 36 }; void d; return sala(c, cam, [avoDorme((u) => soma(seq(0, [[0, [F.dormindo, { np: 0.22, nr: -0.18, mc: 0.3 }]]]), { sh: 0.1 * Math.sin(u * 1.9), cp: 0.02 * Math.sin(u * 1.9) })), [VELHO, [1.72, 0, 0.35], -1.35, (u) => seq(u, [[0, [F.sorriso, VIGIA, { gx: 0.2, gy: -0.6, np: 0.22, cp: 0.24, mc: 0.4 }]], [B + 0.6, [F.neutro, VIGIA, { gx: 0.3, gy: -0.8, np: 0.26, cp: 0.24, a0: 0.4, a1: 0.4 }], 0.4]]), (u) => { const q = ease("io", (u - 0.5) / 0.9); return { w0: [[1.22, mix(0.58, 0.72, q), 0.4], sm(0.05, 0.4, u) * (1 - 0.6 * sm(2.4, 3.0, u))] }; }]], <><Manta sobe={s} /><BilheteVigia p={[CAD[0] - 0.03, 0.735, CAD[2] + 0.36]} r={[1.1, -0.3, 0.12]} s={1.15} /></>, { foco: mix(2.0, 1.05, k), faixa: 0.7 }); };
 // 13e · «E o homem da maleta levanta do sofá, na ponta do pé.» · no fundo, atrás dela, fora de foco: ele solta o corpo do buraco do sofá, uma mola de cada vez; pega a maleta; atravessa de meia, com os sapatos na outra mão. Olha para ela. Segue. Só isso.

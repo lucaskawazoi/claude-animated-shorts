@@ -1,12 +1,13 @@
 // CENA 10 · Você, o acordador. A piada da ação 1 volta sem graça: a mesma corneta, cada toque mais sério, e a olheira agora é sua. No banco, três tardes sem você.
 import React from "react";
+import { TM } from "./pecas10";
 import type { Ctx, Saida } from "../v4/palco";
 import { Vivo } from "../v4/palco";
 import { Def, F, M, PoseP, anda, seq, soma } from "../v4/atuar";
 import { V3, ease, kick, mix, sm } from "../v4/num";
-import { Cx } from "../v4/mundo";
-import { GEO, TM } from "../v4/malha";
+import { GEO } from "../v4/malha";
 import { Bici } from "../v4/lugar-rua";
+import { ChapeuFesta } from "../pecas/lojas/vigia";
 import { LuzCozinha } from "../pecas/cozinha/luz";
 import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";
@@ -80,7 +81,7 @@ const ef10 = (c: Ctx): Saida => { const am = aqui(c, ln(10, 6).a), { tt } = c, x
   const f = x * 6.5, eu: At10 = () => ({ p: soma(seq(0, [[0, [F.neutro, { o0: 0.7, o1: 0.7, bags: 0.65, pit: 0.22, mo: 0.2, m0: [-0.1, -0.35, 0.6], h0: "punho", m1: M.tras }]]]), { f0: [0, 0.25 * Math.max(0, Math.sin(f)), 0.5 * Math.cos(f)], f1: [0, 0.25 * Math.max(0, -Math.sin(f)), -0.5 * Math.cos(f)], bob: 0.04 * Math.abs(Math.cos(f)) }), w: { pos: [x, y - 0.35, -0.55], ry: -Math.PI / 2 } });
   return tarde(c, { cam, foco: [-0.3, 1.3, 1.4], faixa: 1, boke: 1.4, nos: <><Tres dia={0} />{[0, 1, 2].map((i) => <Carta10 key={i} p={[m[0], m[1] + 0.05, m[2] - 0.006 * i]} r={[0, 0, 0.05 * i]} />)}<Dupla cach={[4, 0]} c={c} cam={cam} eu={tt > am - 0.4 && tt < am + 1 ? eu : undefined} vo={vo} dizVo={[ln(10, 5).a, ln(10, 5).b]} dizEu={[ln(10, 6).a, ln(10, 6).b]} q={[1000, 1500]} /></> }); };
 // 10g · «A Lia cochila em pé, de chapéu de festa, tomando conta do pudim.» · cozinha à noite: ela de guarda na frente da geladeira, colher de pau no ombro como lança, o chapéu de festa torto; cabeceia, volta, cabeceia. 10h · a corneta entra pelo lado. 10i · susto; o elástico estala; ela arruma o chapéu como quem ajeita capacete. 10j · «Pode deixar. Eu nem queria fazer oito.» · ela não olha para você; você fica com a corneta no ar.
-export const Chapeu: React.FC<{ torto?: number }> = ({ torto = 0 }) => (<group position={[0.02, 0.46, 0.02]} rotation={[0, 0, -0.16 - torto]}><TM geo={GEO.cone} c="#ff5f8f" p={[0, 0.17, 0]} s={[0.36, 0.44, 0.36]} />{[0.05, 0.16, 0.26].map((y, i) => <TM key={i} geo={GEO.torF} c={["#ffd23f", "#4fd0ff", "#ffffff"][i]} p={[0, y - 0.02, 0]} r={[Math.PI / 2, 0, 0]} s={[0.35 - 0.62 * y, 0.35 - 0.62 * y, 0.4]} />)}<TM geo={GEO.sph} c="#ffd23f" p={[0, 0.4, 0]} s={0.1} /></group>);
+export const Chapeu: React.FC<{ torto?: number }> = ({ torto = 0 }) => <group position={[0.02, 0.44, 0.02]} rotation={[0, 0, -0.16 - torto]}><ChapeuFesta p={[0, 0, 0]} s={3.3} /></group>;
 /** a Lia guarda a geladeira, à direita; você fica entre a mesa e a pia, em HX, HZ */
 const LX = 1.8, LZ = -0.98, HX = 0.75, HZ = -0.86;
 const cozinha = (c: Ctx, cam: Saida["cam"], lia: At10, o: { torto?: number; q?: number; eu?: React.ReactNode; foco?: V3; boke?: number; diz?: [number, number] }): Saida => { const s = lia(c.tt), m = maoDe(LIA, s, 1); return { arte: 2, cam: { near: 0.05, far: 500, ...cam }, foco: o.foco ?? [LX, 0.95, LZ], faixa: 0.9, boke: o.boke ?? 1.3, vin: 0.12, luz: <LuzCozinha alvo={[LX - 0.4, 0.8, LZ]} k={0.9} />, nos: <><Coz10 t={c.t} hora={1} min={25} quem={["vo", "avo"]} /><Vivo d={LIA} at={lia} t={c.tt} t0={0} cam={cam.p} q={o.q ?? 1500} seed={2} cabeca={<Chapeu torto={o.torto} />} diz={o.diz} /><group position={[m[0], m[1] + 0.12, m[2]]} rotation={[0.05, 0, -0.08]}><TM geo={GEO.cyl} c="#c98a4a" s={[0.03, 0.62, 0.03]} /><TM geo={GEO.sph} c="#c98a4a" p={[0, 0.36, 0]} s={[0.12, 0.17, 0.05]} /></group>{o.eu}</> }; };

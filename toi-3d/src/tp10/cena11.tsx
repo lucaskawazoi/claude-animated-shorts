@@ -1,11 +1,11 @@
 // CENA 11 · AÇÃO 3: a descida. Ele vê o avô dormindo pela luneta e desce a cidade inteira para gritar na cara dele. A rota da cena 5 ao contrário (agora da DIREITA para a ESQUERDA) e sozinho; o quadro da capa, trocado.
 import React from "react";
+import { Cx, TM, Seg } from "./pecas10";
 import * as THREE from "three";
 import type { Ctx, Saida } from "../v4/palco";
 import { F, M, PoseP, corre, seq, soma } from "../v4/atuar";
 import { PI, V3, cl, ease, kick, mix, sm } from "../v4/num";
-import { GEO, Seg, TM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO } from "../v4/malha";
 import { tremor } from "../v4/efeitos";
 import { HEROI, TEO } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";
