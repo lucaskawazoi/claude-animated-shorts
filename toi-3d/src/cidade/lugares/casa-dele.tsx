@@ -14,6 +14,7 @@ import { Fumaca, bol, cone, roda } from "./casa-coisas";
 import { Cozinha, JW, casaCorpo, casaUso } from "./casa";
 import { Peca } from "./rio-coisas";
 import { arte2 } from "../../pecas/arte";
+import { terreno2 } from "../../pecas/rua/terreno";
 import { capacho, corredorDele, folhaPorta, quartoDele, veneziana } from "../../pecas/rua/casas";
 
 const A = ENCAIXE.rua;
@@ -42,14 +43,14 @@ const fundo = (o: Obra) => { o.cx([-0.2, -0.09, -1.5], [6.7, 0.2, 3.3], "#c9b8a8
 export const CasaSolta: React.FC<{ t: number; p?: V3; r?: V3; s?: number; porta?: number; aberta?: number; luz?: number; semCapacho?: boolean; acesa?: number }> = ({ t, p = [0, 0, 0], r = [0, 0, 0], s = 1, luz, ...f }) => (<group position={p} rotation={r} scale={s}><Peca nome={`casa-solta-${luz ?? ""}`} f={(o) => { casaCorpo(o); casaUso(o); fundo(o); }} luz={luz} /><Frente t={t} {...f} /></group>);
 
 /** onde a casa estava: sem `p`, no lugar dela (plano sem `lugar`). A chave de luz ficou em pé na lasca de parede; o capacho, no lugar dele */
-export const TerrenoDaCasa: React.FC<{ p?: V3 }> = ({ p = A.p }) => (<Peca nome="terreno-casa" p={p} f={(o) => { for (const [x, z, w, d] of [[-0.2, -1.5, 6.9, 3.5], [0.65, -5.3, 6.1, 4.7]]) o.esf([x, -0.02, z], [w * 1.12, 0.14, d * 1.12], "#7d5438", { ol: 0.02 }, true);
+export const TerrenoDaCasa: React.FC<{ p?: V3 }> = ({ p = A.p }) => (<Peca nome="terreno-casa" p={p} f={(o) => { if (o.v2) { terreno2(o); return o.em([PORTA7.x, 0.05, 0.38], 0, () => capacho(o)); } for (const [x, z, w, d] of [[-0.2, -1.5, 6.9, 3.5], [0.65, -5.3, 6.1, 4.7]]) o.esf([x, -0.02, z], [w * 1.12, 0.14, d * 1.12], "#7d5438", { ol: 0.02 }, true);
   for (let i = 0; i < 38; i++) { const a = (i / 38) * 2 * PI, rx = 3.5 + 0.4 * rnd(i), rz = 3.95 + 0.35 * rnd(i * 3), k = 0.3 + 0.35 * rnd(i * 5); o.esf([0.1 + rx * Math.cos(a), 0.05, -3.7 + rz * Math.sin(a)], [k * 1.3, k * 0.8, k], ["#6b4630", "#8a5f40", "#5a3a28"][i % 3], { ol: 0.014 }); }
   // marcas limpas dos móveis, um pé de meia, o pato que caiu atrás do sofá
   for (const [x, z, w, d] of [[-1.9, -1.6, 1.5, 0.8], [0.6, -5.6, 1.1, 1.5], [2.3, -5.0, 0.7, 0.7]]) o.cx([x, 0.055, z], [w, 0.02, d], "#a87a55", { ol: 0 }); o.esf([-2.0, 0.17, -1.4], [0.34, 0.22, 0.24], "#ffd43a", { ol: 0.012 }); o.esf([-1.86, 0.33, -1.4], 0.18, "#ffd43a", { ol: 0.01 }); o.esf([-1.75, 0.32, -1.4], [0.1, 0.05, 0.09], "#ff8a3c", { ol: 0.006 }); o.cx([0.5, 0.08, -2.4], [0.3, 0.05, 0.12], "#ffffff", { ol: 0.01 }); o.cx([0.62, 0.08, -2.33], [0.12, 0.05, 0.2], "#e8453b", { ol: 0.01 });
   // cano partido com poça, e a lasca de parede com a chave de luz
   o.barra([1.9, 0, -5.6], [1.9, 0.55, -5.6], 0.09, "#8f97ad", { m: M.metal, ol: 0.016 }); roda(o, [1.9, 0.55, -5.6], 0.24, "#8f97ad", { m: M.metal, r: [PI / 2, 0, 0] }, true); o.esf([2.1, 0.05, -5.4], [1.3, 0.04, 0.9], "#7cc4f0", { ol: 0.01 }); cone(o, [1.9, 0.72, -5.6], [0.12, 0.3, 0.12], "#bfe8ff", { ol: 0.006 });
   o.cx([1.2, 0.62, -0.5], [0.42, 1.24, 0.12], "#ffcf7a", { m: M.madeira, ol: 0.022 }); for (const [dx, h] of [[-0.14, 0.2], [0.02, 0.34], [0.15, 0.14]]) cone(o, [1.2 + dx, 1.24 + h / 2, -0.5], [0.15, h, 0.12], "#ffcf7a", { m: M.madeira, ol: 0.014 }); o.cx([1.2, 0.98, -0.425], [0.2, 0.28, 0.04], "#ffffff", { ol: 0.012 }); o.cx([1.2, 1.0, -0.39], [0.07, 0.12, 0.05], "#fff0c4", { r: [-0.4, 0, 0], ol: 0.008 }); bol(o, [1.2, 0.87, -0.4], 0.03, mescla("#ffffff", "#2b2440", 0.4), { ol: 0 });
-  if (o.v2) o.em([PORTA7.x, 0.05, 0.38], 0, () => capacho(o)); else o.cx([PORTA7.x, 0.07, 0.38], [0.72, 0.04, 0.42], "#4fb0a8", { ol: 0.012 }); }} />);
+  o.cx([PORTA7.x, 0.07, 0.38], [0.72, 0.04, 0.42], "#4fb0a8", { ol: 0.012 }); }} />);
 
 const Vivo: React.FC<PV> = (p) => (<><group position={A.p}><Frente t={p.t} acesa={p.hora > 12 ? sm(17.8, 18.6, p.hora) * sm(23.4, 23.2, p.hora) : 0} /></group><Cozinha {...p} /><Fumaca p={[A.p[0] - 1.1, 5.0, A.p[2] - 5.9]} t={p.t} s={1} /></>);
 export const LUGAR: LugarDef = { nome: "casa-dele", segue: "casa", oco: true, dorme: [23.4, 5], centro: [A.p[0], 0, A.p[2] - 3], raio: 105, fixo: (o) => void o.em(A.p, 0, () => { casaCorpo(o); casaUso(o); }), Vivo, quem: { avo: () => [JW[0], 1.5, JW[2]] } };
