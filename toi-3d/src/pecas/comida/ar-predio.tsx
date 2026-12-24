@@ -8,6 +8,7 @@ import { Caixa, Cano, Chapa, Copias, P, Torno, geo, superficie } from "../formas
 import { OpM } from "../materia";
 import { MedidorNovo, Moeda } from "./ar";
 import { Espada, PortaVidro, Volante } from "./ar-sala";
+import { CaixaAr } from "./ar-vida";
 import { Assento, cl, mix, rnd } from "./base";
 
 const PEDRA = "#e2cda6", LAT = "#e8b450", MAD = "#8a5230", H = PI / 2, OL: OpM = { gasto: 0.9, mancha: 1, varia: 0.14, m: 0.6 };
@@ -56,8 +57,5 @@ export const PredioAr: React.FC<{ p?: V3; ry?: number; s?: number; k?: number; p
 
 /** QUARENTA ANOS ATRÁS: a mesinha dobrável com a caixa vazia, onde ele pôs ar à venda, de piada. `moeda` = quantas já deixaram no pires */
 export const MesinhaAr: React.FC<{ p?: V3; ry?: number; moeda?: number }> = ({ p, ry = 0, moeda = 0 }) => <group position={p} rotation={[0, ry, 0]}>{[-0.12, 0, 0.12].map((z, i) => <Caixa key={z} s={[0.72, 0.022, 0.112]} rd={0.006} torta={0.4} p={[0, 0.62, z]} m="madeiraCrua" c={["#d29a5e", "#c98f54", "#d8a468"][i]} o={{ sem: i * 0.3 }} />)}{[-1, 1].map((k) => <React.Fragment key={k}><Caixa s={[0.034, 0.72, 0.022]} rd={0.005} p={[k * 0.27, 0.305, 0]} r={[0.44, 0, 0]} m="madeiraCrua" c="#b57c46" o={{ poeira: 1 }} /><Caixa s={[0.034, 0.72, 0.022]} rd={0.005} p={[k * 0.235, 0.305, 0]} r={[-0.44, 0, 0]} m="madeiraCrua" c="#bf8650" o={{ poeira: 1 }} /></React.Fragment>)}
-  <group position={[-0.08, 0.632, 0]} rotation={[0, 0.14, 0]}>{([[0, 0.1, 0.13, 0], [0, 0.1, -0.13, PI]] as [number, number, number, number][]).map(([x, y, z, a]) => <Chapa key={z} pts={[[-0.17, -0.1], [0.17, -0.1], [0.17, 0.1], [-0.17, 0.1]]} e={0.006} ch={0.001} rd={0.003} p={[x, y, z]} r={[0, a, 0]} m="papelao" c="#c99a62" />)}{[-1, 1].map((k) => <Chapa key={k} pts={[[-0.13, -0.1], [0.13, -0.1], [0.13, 0.1], [-0.13, 0.1]]} e={0.006} ch={0.001} rd={0.003} p={[k * 0.17, 0.1, 0]} r={[0, H, 0]} m="papelao" c="#bd8d56" />)}<Caixa s={[0.34, 0.006, 0.26]} rd={0.002} p={[0, 0.004, 0]} m="papelao" c="#a97a48" />
-    {([[0, 0.2, 0.13, -0.95, 0.34], [0, 0.2, -0.13, 0.8, 0.34]] as number[][]).map(([x, y, z, a, l]) => <group key={z} position={[x, y, z]} rotation={[-a * Math.sign(z) * -1, 0, 0]}><Chapa pts={[[-l / 2, 0], [l / 2, 0], [l / 2 - 0.01, 0.12], [-l / 2 + 0.01, 0.12]]} e={0.005} ch={0.001} rd={0.003} m="papelao" c="#d3a56c" /></group>)}{[-1, 1].map((k) => <group key={k} position={[k * 0.17, 0.2, 0]} rotation={[0, H, 0]}><group rotation={[k * 1.0, 0, 0]}><Chapa pts={[[-0.13, 0], [0.13, 0], [0.12, 0.12], [-0.12, 0.12]]} e={0.005} ch={0.001} rd={0.003} m="papelao" c="#d3a56c" /></group></group>)}
-    {/* três sopros pintados à mão, com o dedo */}
-    {[-1, 0, 1].map((i) => <Cano key={i} pts={[[-0.09, 0.1 + i * 0.036, 0.1345], [0.02, 0.104 + i * 0.036, 0.1345], [0.075, 0.1 + i * 0.036, 0.1345], [0.09, 0.114 + i * 0.036, 0.1345], [0.076, 0.124 + i * 0.036, 0.1345], [0.064, 0.116 + i * 0.036, 0.1345]]} d={0.0085} m="cera" c="#3f7bd0" />)}</group>
+  <CaixaAr p={[-0.08, 0.632, 0]} r={[0, 0.14, 0]} />
   <Torno pts={[[0.0001, 0.002], [0.03, 0], [0.034, 0.002], [0.058, 0.012], [0.06, 0.0145], [0.056, 0.0145], [0.033, 0.006], [0.0001, 0.006]]} rd={0.0015} p={[0.23, 0.631, 0.06]} m="louca" c="#fffaf0" />{Array.from({ length: moeda }, (_, i) => <Moeda key={i} p={[0.23 + 0.012 * Math.cos(i * 2.2), 0.638 + i * 0.0024, 0.06 + 0.012 * Math.sin(i * 2.2)]} r={[0.05 * rnd(i), i, 0.06 * rnd(i + 3)]} s={1.3} liga={(i % 3) as 0} sem={i % 3} />)}<Assento r={[0.36, 0.17]} op={0.35} /></group>;
