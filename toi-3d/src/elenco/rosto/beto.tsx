@@ -19,8 +19,8 @@ export const ROSTO: Rosto = {
   rubor: [0.7, 0.2, 0.095, 0.058, 0.28],
   jeito: (c, w) => { const ra = w.ra * (1 - cl(c.mc * 1.5)); // só é raiva se a boca não está sorrindo (o `determinado` e o `fogo` continuam os dele)
     const calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - w.tr); c.beico = Math.max(0, 1 - w.ri - w.su - w.me - ra); c.o0 *= 1 - 0.15 * calma; c.o1 *= 1 - 0.1 * calma;
-    // parado: já está duvidando
-    c.mc -= 0.4 * calma; c.ms += 0.34 * calma; c.mw *= 1 + 0.08 * calma; c.b1 += 0.18 * calma; c.gx += 0.42 * calma; c.gy += 0.12 * calma;
+    // parado: já está duvidando, e se divertindo (com o canto caído ele só parecia triste)
+    c.mc -= 0.1 * calma; c.ms += 0.5 * calma; c.mw *= 1 + 0.08 * calma; c.b0 -= 0.12 * calma; c.b1 += 0.55 * calma; c.a0 -= 0.5 * calma; c.a1 -= 0.3 * calma; c.gx += 0.42 * calma; c.gy += 0.12 * calma;
     // sorriso: escapou, e ele não gostou
     vai(c, "ms", 0.8, w.ri * (1 - w.gar)); c.mw *= 1 + 0.12 * w.ri; vai(c, "a0", -0.85, w.ri * (1 - 0.8 * w.gar)); vai(c, "a1", -0.7, w.ri * (1 - 0.8 * w.gar)); vai(c, "b0", -0.3, w.ri * (1 - w.gar)); vai(c, "b1", -0.1, w.ri * (1 - w.gar)); vai(c, "lb", 0.28, w.ri * sm(0.1, 0.55, c.o0)); vai(c, "gx", -0.45, w.ri * (1 - w.gar) * 0.8);
     // susto: eu sabia
