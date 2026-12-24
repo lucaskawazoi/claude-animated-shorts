@@ -5,7 +5,7 @@ import { INK, desenho } from "../v4/malha";
 import { G, ell, rrect } from "../paint";
 import { PI, V3, cl, mix, sm } from "../v4/num";
 import { MAE, MAE0 } from "./adultos";
-import { Gesto, Jeito, dois, pulso, volta } from "./jeito";
+import { mentindo, Gesto, Jeito, dois, pulso, volta } from "./jeito";
 export const GRAFITE = "#3b3560", AZUL = "#2b2764", AZUL_C = "#5d55c0";
 export { MAE };
 for (const id of [MAE0.id, MAE.id]) for (const q of [640, 256]) desenho(`roupa-${id}-${MAE0.top}`, 2, 1, q, (g: G) => {
@@ -47,7 +47,7 @@ const aperta: Gesto = (u) => { const a = CHAVE(u), f = cl((a - 2.25) / 1.7), pux
 const doisNos: Gesto = (u) => { const T = volta(u, 2.6), k = pulso(T, 0.62, 0.24) + pulso(T, 1.36, 0.24), e = pulso(T, 0.6, 0.1) + pulso(T, 1.34, 0.1), vai = sm(0.0, 0.3, T) - sm(0.4, 0.55, T) + sm(0.75, 1.05, T) - sm(1.14, 1.28, T); return { ...seq(T, [[0, [F.neutro, { bags: 0.45, gy: -0.75, np: 0.22, cp: 0.08, o0: 0.7, o1: 0.7, h0: "punho", h1: "punho" }]], [0.5, [F.determinado, { gy: -0.5, bags: 0.45 }], 0.1], [0.85, [F.neutro, { gy: -0.75, bags: 0.45, o0: 0.7, o1: 0.7 }], 0.12], [1.24, [F.determinado, { gy: -0.5, bags: 0.45 }], 0.1], [1.75, [F.sorriso, { bags: 0.45, gy: 0.1, np: -0.04, cp: 0 }], 0.2], [2.35, [F.neutro, { bags: 0.45, gy: -0.75, np: 0.22, cp: 0.08, o0: 0.7, o1: 0.7 }], 0.2]]), sh: 0.4 * e, m0: [-0.3 + 0.5 * k, -0.32 + 0.12 * vai, 0.6 - 0.08 * k], m1: [-0.3 + 0.5 * k, -0.32 - 0.12 * vai, 0.6 - 0.08 * k] }; };
 /** escuta o parafuso com a orelha encostada. De olho fechado, porque é assim que ele fala */
 const escuta: Gesto = (u) => { const T = volta(u, 3.4), k = sm(0.1, 0.42, T) - sm(2.9, 3.25, T), t1 = pulso(T, 1.0, 0.09) + pulso(T, 1.24, 0.09); return soma(seq(T, [[0, [F.neutro, { bags: 0.45, h1: "aberta", m1: [0.36, -0.3, 0.42], m0: [0.0, -0.45, 0.5], h0: "punho" }]], [0.12, [{ o0: 0, o1: 0, fe: -1, mw: 0.36, b0: 0.4, b1: 0.4 }], 0.14], [1.5, [{ o0: 0.9, fe: -1, gx: 0.2, b0: 0.7 }], 0.12], [2.0, [{ o0: 0, mc: 0.8, mw: 0.5 }], 0.12], [2.85, [F.neutro, { bags: 0.45 }], 0.2]]), { rol: 0.05 * k, cr: 0.16 * k, nr: 0.3 * k, hx: 0.06 * k, m1: [0, -0.02 * t1, -0.08 * t1], np: 0.03 * Math.sin(u * 3) }); };
-export const TURNO: Jeito = { d: MAE, passo: 10.6, anda: passo, espera, ouve, ri, mente, vergonha, orgulho, mania: { aperta, doisNos, escuta } };
+export const TURNO: Jeito = { d: MAE, passo: 10.6, anda: passo, espera, ouve, ri, mente: mentindo(mente), vergonha, orgulho, mania: { aperta, doisNos, escuta } };
 /** o que acompanha o gesto: `bolha` do sono, `solta` = o quanto o coque desmanchou, `chave` na mão, `porca` = giro da porca entre as mãos, `nos` = corda com nós, `sopro` pelo nariz, `bolso` = mãos dentro */
 export type AdMae = { vida?: number; bolha?: number; solta?: number; bal?: number; chave?: boolean; poste?: boolean; porca?: number; nos?: number; sopro?: number; bolso?: number };
 export const AD_MAE: Record<string, (u: number) => AdMae> = {

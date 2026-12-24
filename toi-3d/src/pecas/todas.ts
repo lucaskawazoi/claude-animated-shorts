@@ -1,5 +1,6 @@
 // Todas as peças na bancada, uma família por linha. Não mexa aqui: a sua peça entra em `src/pecas/<família>/bancada.tsx`.
 import type { Peca } from "./Bancada";
+import { PECAS as campo } from "./campo/bancada";
 import { PECAS as cozinha } from "./cozinha/bancada";
 import { PECAS as quarto } from "./quarto/bancada";
 import { PECAS as casa } from "./casa/bancada";
@@ -16,6 +17,8 @@ import { PECAS as ferro } from "./ferro/bancada";
 import { PECAS as comida } from "./comida/bancada";
 import { PECAS as papel } from "./papel/bancada";
 import { PECAS as torre } from "./torre/bancada";
+import { PECAS as sino } from "./sino/bancada";
+import { PECAS as praca } from "./praca/bancada";
 import { PECAS as oficio } from "./oficio/bancada";
 import { PECAS as lojas } from "./lojas/bancada";
 import { PECAS as rua } from "./rua/bancada";
@@ -39,10 +42,13 @@ export const PECAS: Peca[] = [
   ...comida,
   ...papel,
   ...torre,
+  ...sino,
+  ...praca,
   ...oficio,
   ...lojas,
   ...rua,
   ...roupa,
   ...gente,
   ...dobro,
+  ...campo,
 ];
