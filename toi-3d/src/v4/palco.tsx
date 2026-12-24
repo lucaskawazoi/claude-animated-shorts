@@ -17,6 +17,7 @@ import { ARTE, poeArte } from "../pecas/arte";
 import { Magro } from "../pecas/magro";
 import { Ambiente } from "../pecas/luz";
 import { LUME, PELE, TETO, useTexturas } from "../pecas/materia";
+import { CABELO } from "../pecas/cabelo";
 import { Limpa } from "../cidade/ar";
 
 export type Cam = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
@@ -33,7 +34,10 @@ export const voz = (t: number) => { const x = t * 50, i = Math.floor(x), a = fon
 export const PlanoId = React.createContext("");
 /** boneco com vida (respira, pisca), mola no cabelo e, se `diz`, boca na voz */
 export const Vivo: React.FC<Omit<AtorP, "p" | "w" | "sec"> & { at: (t: number) => { p: Pose; w: World }; t0: number; seed?: number; vida?: number; diz?: [number, number]; molas?: { k?: number; c?: number; g?: number }; semMola?: boolean }> = ({ at, t0, seed = 0, vida = 1, diz, molas, semMola, ...r }) => {
-  const plano = React.useContext(PlanoId), s = at(r.t), w = comPolo(plano, r.d.id, s.w); let p = viva(semSalto(at, r.t, t0), r.t, seed, vida); if (diz && r.t >= diz[0] && r.t <= diz[1]) p = fala(p, voz(r.t), r.t * 21);
+  const plano = React.useContext(PlanoId), s = at(r.t), w = comPolo(plano, r.d.id, s.w); const Q = (u: number) => viva(semSalto(at, u, t0), u, seed, vida); let p = Q(r.t);
+  /* piscada limpa: no quadro do meio, a fresta com íris lia mancha (TP2, 24/12 14h38). Olho em movimento fica fechado até passar da metade; olho apertado parado (força, tédio) não muda */
+  for (const o of ["o0", "o1"] as const) if (p[o] > 0.03 && p[o] < 0.5 && Math.abs(Q(Math.max(t0, r.t - 0.04))[o] - Q(r.t + 0.04)[o]) > 0.25) p = { ...p, [o]: 0 };
+  if (diz && r.t >= diz[0] && r.t <= diz[1]) p = fala(p, voz(r.t), r.t * 21);
   return <Ator {...r} p={p} w={w} sec={semMola ? [0, 0] : segue(r.d, at, r.t, t0, molas)} />;
 };
 const Lente: React.FC<{ c: Cam; tr?: [number, number, number]; nevoa?: Saida["nevoa"] }> = ({ c, tr = [0, 0, 0], nevoa }) => {
@@ -47,7 +51,7 @@ const Curva: React.FC<{ a: number }> = ({ a }) => { const fx = React.useMemo(() 
 const rebate = (p: any) => { if (!p || p.comRebate) return; p.comRebate = true; const faz = p.configureEffectCompositer.bind(p), troca = () => { const m = p.effectCompositerQuad.material; m.fragmentShader = m.fragmentShader.replace("void main() {", "vec3 rebate(float a, vec3 c) { c = clamp(c * 1.3, 0., 1.); return max(vec3(a), ((a * (2.0404 * c - .3324) - 4.7951 * c + .6417) * a + 2.7552 * c + .6903) * a); }\n    void main() {").replace(/mix\(sceneTexel\.rgb, aoApplied, 1\.0 - finalAo\)/g, "mix(aoApplied, sceneTexel.rgb, rebate(finalAo, sceneTexel.rgb))"); m.needsUpdate = true; };
   p.configureEffectCompositer = (...a: any[]) => { faz(...a); troca(); }; troca(); };
 /** começa cada plano sem luz própria de rosto. Só ao montar: a luz do lugar pode ser constante (`const luz = <LuzX />`) e o React não a refaz; zerar a cada quadro apagava o tom do rosto do 2º quadro em diante */
-const Zera: React.FC = () => { React.useMemo(() => { PELE.value.set(1, 0, 0); LUME.value.w = 0; }, []); return null; };
+const Zera: React.FC = () => { React.useMemo(() => { PELE.value.set(1, 0, 0); LUME.value.w = 0; CABELO.value.set(1, 0); }, []); return null; };
 /** `leve` = prévia: sem oclusão nem desfoque. `fixa` = a mesma tela para todos os planos (o navegador não recompila tudo a cada corte): só para conferência */
 export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: boolean; w: number; h: number }> = ({ s, chave, leve, fixa, w, h }) => {
   const temTx = useTexturas(s.arte === 2); poeArte(s.arte ?? 1); const a2 = s.arte === 2; TETO.value = a2 ? 1 : 0; chave = `${chave}|${ARTE.v}`;
