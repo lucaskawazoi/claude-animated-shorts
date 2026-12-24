@@ -1,6 +1,6 @@
 // Os objetos do TP3: o que a cidade deixou cair, o que ela veste no pé e o que ela pendura. Tudo função pura do tempo; metros.
 import React from "react";
-import { Cx, Seg, TM, feito } from "./t3";
+import { Cx, Seg, TM, feito, pano } from "./t3";
 import { EscadaCordaFora, arte2 } from "./novo";
 import { SinoN } from "./sino3";
 import { Galinha as GalinhaN } from "../pecas/bichos/galinha";
@@ -19,7 +19,7 @@ type G = CanvasRenderingContext2D;
 /** listras em volta da canela e do pé: a meia de tricô */
 const listraT = (a: string, b: string, n: number) => desenho(`meia-${a}-${b}-${n}`, 1, 1, 256, (g) => { const x = g as unknown as G; x.fillStyle = a; x.fillRect(-0.5, -0.5, 1, 1); x.fillStyle = b; for (let i = 0; i < n; i++) x.fillRect(-0.5, -0.5 + (i + 0.25) / n, 1, 0.42 / n); x.globalAlpha = 0.12; x.fillStyle = "#1a1530"; for (let i = 0; i < 64; i++) x.fillRect(-0.5 + i / 64, -0.5, 0.004, 1); x.globalAlpha = 1; });
 /** pé de meia. `grossa` 1..4 = quantas meias por cima uma da outra (a cor de cada uma aparece no cano); `furo` = dedão de fora */
-export const MeiaPe: React.FC<{ d: Def; i: number; cores?: [string, string][]; furo?: number }> = ({ d, i, cores = [["#ffffff", "#ff4f7b"]], furo = 0 }) => { const k = d.lR / 0.095, s = i ? 1 : -1, n = cores.length, g = 1 + 0.13 * (n - 1), [a, b] = cores[n - 1], m = toonM("#ffffff", "body", listraT(a, b, 5)); return (<group scale={[k * s, k, k]}>
+export const MeiaPe: React.FC<{ d: Def; i: number; cores?: [string, string][]; furo?: number }> = ({ d, i, cores = [["#ffffff", "#ff4f7b"]], furo = 0 }) => { const k = d.lR / 0.095, s = i ? 1 : -1, n = cores.length, g = 1 + 0.13 * (n - 1), [a, b] = cores[n - 1], m = pano(listraT(a, b, 5)); return (<group scale={[k * s, k, k]}>
   <TM geo={GEO.sph} c={a} mat={m} p={[0.004, -0.015, 0.11]} r={[PI / 2, 0, 0]} s={[0.2 * g, 0.29 * g, 0.15 * g]} /><TM geo={GEO.sph} c={a} mat={m} p={[0, -0.01, -0.02]} s={[0.17 * g, 0.165 * g, 0.19 * g]} />
   {cores.map(([c], q) => <TM key={q} geo={GEO.tor} c={c} p={[0, 0.075 + 0.045 * (n - 1 - q), -0.005]} r={[PI / 2, 0, 0]} s={[0.215 + 0.016 * q, 0.215 + 0.016 * q, 0.5]} ol={0.7} />)}
   {furo > 0 ? <TM geo={GEO.sph} c="#ffffff" mk="skin" p={[-0.055, -0.01, 0.235 + 0.02 * furo]} s={[0.095, 0.085, 0.11]} ol={0.8} /> : null}</group>); };
@@ -82,7 +82,7 @@ const cerzT = () => desenho("meia-sino", 1, 1, 512, (g) => { const x = g as unkn
 /** o sino da torre: a meia veste o badalo e aparece embaixo da boca do sino. `veste` 0 = sem meia; `a` = balanço */
 export const SinoMeia: React.FC<{ p: V3; a?: number; s?: number; veste?: boolean; t?: number; cor?: [string, string] | null }> = ({ p, a = 0, s = 1, veste = true, t = 0, cor = null }) => (<group position={p} scale={s}>{arte2() ? <SinoN a={a} /> : <Sino p={[0, 0, 0]} a={a} />}{veste ? <MeiaSolta p={[0.62 * a, -0.6, 0]} q={[0.1, -0.7, a * 1.6 + 0.05 * Math.sin(t * 2.1)]} s={1.75} f={t * 2.4} mole={0.35} cor={cor ?? ["#e9dcc4", "#d9574c"]} mapa={cor ? undefined : cerzT()} /> : null}</group>);
 /** meia no ar: um tubo mole que ondula. `a` = cano, `rumo` = para onde aponta o bico, `f` = fase */
-export const MeiaSolta: React.FC<{ p: V3; q?: V3; s?: number; f?: number; mole?: number; cor?: [string, string]; mapa?: THREE.Texture }> = ({ p, q = [0, 0, 0], s = 1, f = 0, mole = 1, cor = ["#ffffff", "#ff4f7b"], mapa }) => { const tb = useTubo(14, 14); tb.c0 = 0; const P = Array.from({ length: 14 }, (_, i) => { const u = i / 13, w = mole * 0.09 * u * Math.sin(f - u * 4.2), c = Math.max(0, (u - 0.6) / 0.4); return new THREE.Vector3(w, -0.34 * Math.min(u, 0.72) / 0.72 - 0.03 * c, 0.2 * c * c + 0.5 * w); }); return (<group position={p} rotation={q} scale={s}><TM geo={tb.set(P, (u) => { const k = u < 0.08 ? 1.12 : u > 0.62 ? 1.12 - 0.2 * Math.max(0, u - 0.85) / 0.15 : 0.95; return [0.066 * k, 0.05 * k]; }, new THREE.Vector3(0, 0, 1))} c={cor[0]} mat={toonM("#ffffff", "body", mapa ?? listraT(cor[0], cor[1], 7))} ol={0.8} /></group>); };
+export const MeiaSolta: React.FC<{ p: V3; q?: V3; s?: number; f?: number; mole?: number; cor?: [string, string]; mapa?: THREE.Texture }> = ({ p, q = [0, 0, 0], s = 1, f = 0, mole = 1, cor = ["#ffffff", "#ff4f7b"], mapa }) => { const tb = useTubo(14, 14); tb.c0 = 0; const P = Array.from({ length: 14 }, (_, i) => { const u = i / 13, w = mole * 0.09 * u * Math.sin(f - u * 4.2), c = Math.max(0, (u - 0.6) / 0.4); return new THREE.Vector3(w, -0.34 * Math.min(u, 0.72) / 0.72 - 0.03 * c, 0.2 * c * c + 0.5 * w); }); return (<group position={p} rotation={q} scale={s}><TM geo={tb.set(P, (u) => { const k = u < 0.08 ? 1.12 : u > 0.62 ? 1.12 - 0.2 * Math.max(0, u - 0.85) / 0.15 : 0.95; return [0.066 * k, 0.05 * k]; }, new THREE.Vector3(0, 0, 1))} c={cor[0]} mat={pano(mapa ?? listraT(cor[0], cor[1], 7))} ol={0.8} /></group>); };
 
 // ---------------- de que cada coisa é feita (arte 2) ----------------
 export const Chinelo = feito("veludo", ChineloV);
