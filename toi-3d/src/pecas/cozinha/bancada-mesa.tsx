@@ -1,7 +1,7 @@
-// A mesa e as cadeiras da cozinha na bancada. `hoje` = o desenho velho (`MesaJantar`, `CadeiraC` e `Jogo` de `src/tp7/casa7.tsx`; os dois últimos não são exportados, então vão copiados aqui).
+// A mesa e as cadeiras da cozinha na bancada. `hoje` = o desenho velho (`MesaJantar`, `CadeiraC` e `Jogo` de `src/tp7/casa7.tsx`; copiados aqui: a peça não importa filme; o velho da mesa inteira está nas fotos de `arte-primeiro/pecas/cozinha`).
 import React from "react";
 import type { Peca } from "../Bancada";
-import { Copo, LUGAR, MesaJantar, Paozinho, Quem } from "../../tp7/casa7";
+import { LUGAR, Quem } from "./planta";
 import { Cx, chaoM } from "../../v4/mundo";
 import { Seg, desenho } from "../../v4/malha";
 import { CadeiraCozinha, CestaPao, JogoAmericano, MesaCozinha, MesaNua, PaoFrances } from "./mesa";
@@ -13,12 +13,12 @@ const Aqui: React.FC<{ q: Quem; children: React.ReactNode }> = ({ q, children })
 const cad = (q: Quem, nome: string, ry: number, livros = false): Peca => ({ nome, cx: [0.46, 0.74, 0.5], c: [0, 0.45, -0.05], ry, nova: () => <Aqui q={q}><CadeiraCozinha q={q} livros={livros} /></Aqui>, hoje: () => <Velha q={q} livros={livros} /> });
 const Jogos: React.FC = () => <>{(["eu", "vo", "avo", "lia", "mae"] as Quem[]).map((q, i) => { const L = LUGAR[q], x = [-0.57, 0, 0.57, -0.3, 0.3][i], z = i < 3 ? -0.22 : 0.24; return <group key={q} position={[x, -0.52, z]}><group rotation={[0, -L.ry, 0]}><group position={[-L.prato[0], 0, -L.prato[2]]}><JogoAmericano q={q} /></group></group></group>; })}</>;
 export const PECAS: Peca[] = [
-  { nome: "mesajantar", cx: [2.16, 0.9, 1.7], c: [0, 0.45, 0], ry: 0.35, alto: 0.42, luz: "noite", nova: ({ t }) => <MesaCozinha t={t} />, hoje: ({ t }) => <MesaJantar t={t} /> },
-  { nome: "mesanua", cx: [2.16, 0.53, 1.1], ry: 0.35, alto: 0.5, nova: () => <MesaNua />, hoje: ({ t }) => <MesaJantar t={t} quem={[]} /> },
-  { nome: "mesagaveta", cx: [0.5, 0.5, 1.0], c: [-1.0, 0.36, 0.05], ry: -1.05, alto: 0.12, nova: () => <MesaNua />, hoje: ({ t }) => <MesaJantar t={t} quem={[]} /> },
-  { nome: "mesaraio", cx: [0.34, 0.26, 0.2], c: [0.42, 0.44, -0.5], ry: Math.PI - 0.3, alto: -0.05, nova: () => <MesaNua />, hoje: ({ t }) => <MesaJantar t={t} quem={[]} /> },
+  { nome: "mesajantar", cx: [2.16, 0.9, 1.7], c: [0, 0.45, 0], ry: 0.35, alto: 0.42, luz: "noite", nova: ({ t }) => <MesaCozinha t={t} /> },
+  { nome: "mesanua", cx: [2.16, 0.53, 1.1], ry: 0.35, alto: 0.5, nova: () => <MesaNua /> },
+  { nome: "mesagaveta", cx: [0.5, 0.5, 1.0], c: [-1.0, 0.36, 0.05], ry: -1.05, alto: 0.12, nova: () => <MesaNua /> },
+  { nome: "mesaraio", cx: [0.34, 0.26, 0.2], c: [-0.42, 0.42, 0.5], ry: -0.25, alto: 0.02, nova: () => <group rotation={[0, Math.PI, 0]}><MesaNua /></group> },
   cad("eu", "cadeiraeu", 0.55), cad("vo", "cadeiravo", 0.55), cad("avo", "cadeiraavo", -0.5), cad("lia", "cadeiralia", 0.55, true), cad("mae", "cadeiramae", 0.5),
-  { nome: "cadeiramaecostas", cx: [0.46, 0.74, 0.5], c: [0, 0.46, -0.05], ry: Math.PI + 0.4, nova: () => <Aqui q="mae"><CadeiraCozinha q="mae" /></Aqui>, hoje: () => <Velha q="mae" /> },
+  { nome: "cadeiramaecostas", cx: [0.46, 0.74, 0.5], c: [0, 0.52, 0.05], ry: 0.4, nova: () => <group rotation={[0, Math.PI, 0]}><Aqui q="mae"><CadeiraCozinha q="mae" /></Aqui></group>, hoje: () => <group rotation={[0, Math.PI, 0]}><Velha q="mae" /></group> },
   { nome: "jogos", cx: [1.7, 0.06, 0.9], ry: 0.2, alto: 0.75, nova: () => <Jogos />, hoje: () => <>{(["eu", "vo", "avo", "lia", "mae"] as Quem[]).map((q, i) => <mesh key={q} position={[[-0.57, 0, 0.57, -0.3, 0.3][i], 0.002, i < 3 ? -0.22 : 0.24]} rotation={[-Math.PI / 2, 0, 0]} material={chaoM("#ffffff", jogoV(LUGAR[q].c))} receiveShadow><planeGeometry args={[0.52, 0.4]} /></mesh>)}</> },
-  { nome: "cestapao", cx: [0.36, 0.13, 0.28], ry: 0.35, alto: 0.55, nova: () => <><CestaPao /><PaoFrances p={[0.27, 0, 0.12]} r={[0, 0.5, 0]} i={2} /><PaoFrances p={[-0.26, 0, 0.14]} r={[0, -0.7, 0]} i={1} meio /></>, hoje: () => <><Paozinho /><Paozinho p={[0.2, 0, 0]} meio /><Copo p={[-0.2, 0, 0]} /></> },
+  { nome: "cestapao", cx: [0.36, 0.13, 0.28], ry: 0.35, alto: 0.55, nova: () => <><CestaPao /><PaoFrances p={[0.27, 0, 0.12]} r={[0, 0.5, 0]} i={2} /><PaoFrances p={[-0.26, 0, 0.14]} r={[0, -0.7, 0]} i={1} meio /></> },
 ];
