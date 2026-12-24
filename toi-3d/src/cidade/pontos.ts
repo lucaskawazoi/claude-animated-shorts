@@ -36,7 +36,7 @@ export const PONTOS = {
   sala: { aberta: c([135.4, 2.1, -43.8], [138.6, 0.9, -50.4], 58), media: c([139.6, 1.3, -48.4], [138.4, 1, -51.4]), marcas: [m(140.4, -45.6, 0), m(136.4, -46.4, 0.4)], horas: "7, 12", nota: "a carteira dele é a da janela; a serra está atrás do vidro" },
   patio: { aberta: c([133, 6, -55], [152, 0.8, -70], 52), media: c([145.2, 1.4, -62.4], [150.6, 1.1, -68.4]), marcas: [m(148.4, -65.4, -0.4), m(152.6, -66.4, -0.6)], horas: "12, 16" },
   campo: { aberta: c([66, 10, 131], [98, 0.6, 105], 52), media: c([75.6, 1.4, 107.4], [70.6, 1.2, 108.6]), marcas: [m(88, 108, 0.4), m(92, 105, 0.2)], horas: "16, 21", nota: "refletores acesos à noite" },
-  gil: { aberta: c([168.4, 3.6, -34.8], [182.4, 2.7, -41.2]), media: c([175, 1.75, -40.7], [181.8, 1.72, -40.45], 36), marcas: [m(179, -42.9, -PI / 2), m(178.6, -37.8, -PI / 2)], horas: "15, 21", nota: "a janela dos cadernos olha para a escola (oeste); as deixas dele são `casa-do-gil`" },
+  gil: { aberta: c([168.4, 3.6, -34.8], [182.4, 2.7, -41.2]), media: c([175, 1.75, -40.7], [181.8, 1.72, -40.45], 36), marcas: [m(178.6, -41.9, -PI / 2), m(178.8, -39.1, -PI / 2)], horas: "15, 21", nota: "a janela dos cadernos olha para a escola (oeste); as deixas dele são `casa-do-gil`" },
   menino: { aberta: c([172, 30, 66], [207, 24, 84]), media: c([200.4, 26.8, 81], [207.4, 26, 84]), marcas: [], horas: "21", nota: "a janela do menino da cama, no último andar" },
   // de cima
   serra: { aberta: c([107, 219, -682], [-15, 154, -418], 52), media: c([26, 124, -522], [-1, 90, -474], 55), marcas: [], horas: "6, 18", nota: "o topete de pedra; o ninho" },

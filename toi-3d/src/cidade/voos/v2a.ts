@@ -2,7 +2,7 @@
 import type { Deixa, Parada } from "../direcao";
 import { V3, mix3 } from "../../v4/num";
 /** uma espiada: chega, assenta em 0,2 s, deriva devagar e só então larga. Sem os dois apoios do meio a curva passa do ponto (afunda no chão antes de subir) */
-const espia = (t0: number, t1: number, a: V3, b: V3, la: V3 | string, lb: V3 | string, fov: number, nota: string): Parada[] => { const m = (k: number): Pick<Parada, "em" | "olha"> => ({ em: mix3(a, b, k), olha: typeof la === "string" || typeof lb === "string" ? la : mix3(la, lb, k) }); return [{ t: t0, ...m(0), fov }, { t: t0 + 0.2, ...m(0.12), fov }, { t: t1 - 0.16, ...m(0.92), fov }, { t: t1, ...m(1), fov, nota }]; };
+export const espia = (t0: number, t1: number, a: V3, b: V3, la: V3 | string, lb: V3 | string, fov: number, nota: string): Parada[] => { const m = (k: number): Pick<Parada, "em" | "olha"> => ({ em: mix3(a, b, k), olha: typeof la === "string" || typeof lb === "string" ? la : mix3(la, lb, k) }); return [{ t: t0, ...m(0), fov }, { t: t0 + 0.2, ...m(0.12), fov }, { t: t1 - 0.16, ...m(0.92), fov }, { t: t1, ...m(1), fov, nota }]; };
 export const ROTA: Parada[] = [
     { t: 0, em: [139.25, 0.86, -50.05], olha: [138.2, 1.48, -52.79], fov: 40, foco: 1.35, nota: "ele na carteira: toca o sinal" },
     { t: 1.0, em: [138.6, 1.5, -50.4], olha: [138.1, 1.75, -54], fov: 46 },
