@@ -3,7 +3,6 @@
 import React from "react";
 import * as THREE from "three";
 import { F, Pose, seq, soma } from "../../v4/atuar";
-import { Passarinho } from "../../v4/coisas";
 import { Estalo, Estrelas } from "../../v4/efeitos"; import { Poeira } from "../poeira";
 import { TURMA, crianca } from "../../v4/elenco";
 import { V3, cl, mix, sm } from "../../v4/num";
@@ -19,6 +18,7 @@ import { ancora, casaDe } from "../mapa";
 import { UC } from "../materia";
 import { M, Obra, mescla, rnd } from "../obra";
 import { ABERTO, Ondas, Um, VaralR, hera, mira } from "./casa-coisas";
+import { PassarinhoB as Passarinho } from "../../pecas/rua/bichos-cidade";
 const PI = Math.PI, dv = (u: number, t: number) => (tt: number) => (u > -90 ? tt - t + u : -99);
 
 /** a espera e o riso da Duda, iguais aos de `elenco/duda.ts`: o bun do relatório confunde `duda.ts` com `Duda.tsx` e não abre o arquivo */
