@@ -3,6 +3,7 @@ import React from "react";
 import { CadeiraCozinha, MesaCozinha, MesaNua } from "../pecas/cozinha/mesa";
 import type { Quem } from "../pecas/cozinha/planta";
 import { Cozinha } from "../pecas/cozinha/sala";
+import { LapisUsado } from "../pecas/aula/mesa";
 import { Enfeites } from "../pecas/festa/festa";
 import { BatenteCozinha, LuzBatente } from "../pecas/lojas/batente";
 import * as THREE from "three";
@@ -42,8 +43,11 @@ export const LuzVao: React.FC<{ dia?: boolean; k?: number }> = ({ dia, k }) => <
 export const NoBatente: React.FC<{ t: number; novo?: number; dia?: boolean }> = ({ t, novo = 0, dia }) => <><group position={[0, 0, VAO10[2] - 4.2]}><Cozinha t={t} dia={dia ? 1 : 0} luz={dia ? 0 : 0.12} semFrente semVapor aceso={0} /><MesaCozinha t={t} semPao semCadeira={["mae"]} />{dia ? <Enfeites t={t} /> : null}</group><BatenteCozinha p={VAO10} parede={[2.93, 2.27]} chao={4} novo={novo} /></>;
 /** a cozinha de casa, inteira, com a mesa nua e as cadeiras de `quem`. Geladeira à DIREITA (x 1,98 · z −1,56, frente em −1,25), fogão à esquerda, janela no meio */
 export const Coz10: React.FC<Omit<React.ComponentProps<typeof Cozinha>, "semVapor"> & { quem?: Quem[]; mesa?: boolean }> = ({ dia = 0, luz = 1, aceso = 0, quem = ["eu", "vo"], mesa = true, ...o }) => <><Cozinha {...o} dia={dia} luz={dia ? 0 : luz} aceso={aceso} semVapor />{mesa ? <MesaNua /> : null}{quem.map((q) => <CadeiraCozinha key={q} q={q} />)}</>;
-/** lápis de carpinteiro, ponta em −x */
-export const Lapis10: React.FC<{ p: V3; r?: V3; s?: number; toco?: number }> = ({ p, r = [0, 0, 0], s = 1, toco = 1 }) => (<group position={p} rotation={r} scale={s}><Cx s={[0.13 * toco, 0.014, 0.014]} p={[0.02 + 0.065 * toco, 0, 0]} c="#e8453b" rd={0.004} /><TM geo={GEO.cone} c="#f2d2a0" p={[0.01, 0, 0]} r={[0, 0, Math.PI / 2]} s={[0.014, 0.022, 0.014]} /></group>);
+/** onde a geladeira fica, e o olho de quem mora dentro dela: atrás do pudim, na prateleira do meio, olhando para a porta (`Coz10 abre`) */
+export const GEL10: V3 = [1.98, 0, -1.56];
+export const dentroGel = (u = 0): { p: V3; l: V3; fov: number; near: number; far: number } => ({ p: [GEL10[0] + 0.1 - 0.03 * u, 0.835, GEL10[2] - 0.2], l: [GEL10[0] - 0.05, 0.8, GEL10[2] + 1], fov: 60, near: 0.02, far: 60 });
+/** o lápis dele: sextavado, vermelho, mordido. Ponta em −x; `toco` 1..0 = quanto sobra */
+export const Lapis10: React.FC<{ p: V3; r?: V3; s?: number; toco?: number }> = ({ p, r = [0, 0, 0], s = 1, toco = 1 }) => (<group position={p} rotation={r} scale={s}><LapisUsado p={[0.02 + 0.13 * toco, 0, 0]} r={[0, 0, -Math.PI / 2]} c="#e8453b" mordido uso={(0.16 - Math.max(0.016, 0.13 * toco - 0.028)) / 0.08} /></group>);
 void mix; void sm;
 
 /** o céu da cidade apagada: estrelas até o chão, em volta da câmera (o céu da cidade não tem nenhuma). `k` 0..1 = quantas já nasceram, das maiores para as menores */
