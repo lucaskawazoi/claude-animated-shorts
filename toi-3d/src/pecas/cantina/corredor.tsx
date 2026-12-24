@@ -121,7 +121,7 @@ const Sineta: React.FC<{ p: V3 }> = ({ p }) => (<group position={p}><P geo={geo(
 export const ParedeCorredor: React.FC<TrechoP> = ({ de = -7, ate = 9 }) => { const R = mat("parede", "#ffffff", { ...REB, map: listraT() }); return (<>{([[de, -VAO], [VAO, ate]] as XY[]).map(([a, b], i) => <P key={i} geo={reboco(a, b, 0.86, ALT)} m={R} sh={false} />)}<P geo={reboco(-VAO, VAO, 1.98, ALT)} m={R} sh={false} /><Lambri vaos={[[de, -VAO], [VAO, ate]]} />
   <Cola t={alturaT()} p={[-0.664, 1.17, 0.0036]} w={0.13} h={0.46} /><Espelhinho p={[-0.664, 1.5, 0.002]} /><Espelhinho p={[0.665, 0.3, 0.002]} tomada /><Espelhinho p={[-6.2, 0.34, 0.002]} tomada /><Espelhinho p={[7.9, 0.34, 0.002]} tomada />
   <Cola t={fantasmaT()} p={[1.5, 2.34, 0.0034]} w={0.72} h={0.576} r={[0, 0, 0.012]} /><Cola t={fantasmaT()} p={[7.35, 1.62, 0.0034]} w={1} h={0.8} r={[0, 0, -0.016]} />
-  <P geo={gizG(de, -3.95)} p={[0, 0, 0.002]} m={mat("cera", "#8f6fe0")} sh={false} /><P geo={gizG(0.62, 3.0)} p={[0, 0, 0.002]} m={mat("cera", "#ff5f8f")} sh={false} /><P geo={gizG(6.15, ate)} p={[0, 0, 0.002]} m={mat("cera", "#ff5f8f")} sh={false} />
+  <P geo={gizG(de, -3.95)} p={[0, 0, 0.002]} m={mat("cera", "#8f6fe0")} sh={false} /><P geo={gizG(0.62, 3.0)} p={[0, 0, 0.002]} m={mat("cera", "#ff5f8f")} sh={false} />
   {de < -4.6 ? <Extintor x={-4.55} /> : null}{ate > 7 ? <Extintor x={6.62} k={1} /> : null}<Sineta p={[-1.35, 2.36, 0.002]} /></>); };
 
 // ---------------- JANELAS ----------------
