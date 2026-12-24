@@ -26,10 +26,10 @@ export const ROSTO: Rosto = {
     vai(c, "mo", 0.3, w.su); vai(c, "mr", 1, w.su); vai(c, "mw", 0.42, w.su); c.b0 += 0.35 * w.su; c.b1 += 0.35 * w.su; c.shk *= 0.35;
     // raiva de avó: não grita, engole o lábio e olha por cima
     c.aperta = Math.max(c.aperta, 0.95 * w.ra); vai(c, "mo", 0, w.ra); vai(c, "te", 0, w.ra); vai(c, "mw", 0.86, w.ra); vai(c, "mc", -0.5, w.ra); vai(c, "ms", -0.16, w.ra); vai(c, "b1", 0.35, w.ra); vai(c, "a1", -0.1, w.ra); vai(c, "gy", 0.35, w.ra * 0.8); c.vein *= 1 - w.ra;
-    // mentira: «claro que acredito, meu filho». O sorriso mostra a dentadura inteira e o olho não vem junto
-    c.mostra = 0.95 * w.me; vai(c, "mc", 0.95, w.me); vai(c, "mw", 0.74, w.me); vai(c, "o0", 1.1, w.me); vai(c, "o1", 1.1, w.me); vai(c, "b0", 0.75, w.me); vai(c, "b1", 0.75, w.me); vai(c, "a0", 0.55, w.me); vai(c, "a1", 0.55, w.me);
+    // mentira: «claro que acredito, meu filho». O sorriso estica demais e o olho não vem junto
+    vai(c, "mo", 0, w.me); vai(c, "te", 0, w.me); vai(c, "mc", 1, w.me); vai(c, "ms", 0, w.me); vai(c, "mw", 0.92, w.me); vai(c, "o0", 1.1, w.me); vai(c, "o1", 1.1, w.me); vai(c, "b0", 0.75, w.me); vai(c, "b1", 0.75, w.me); vai(c, "a0", 0.55, w.me); vai(c, "a1", 0.55, w.me);
     // vergonha: o olho desce para o que está arrumado e a boca some
-    vai(c, "gx", 0.25, w.ve); vai(c, "gy", -0.9, w.ve); vai(c, "o0", 0.5, w.ve); vai(c, "o1", 0.5, w.ve); vai(c, "mv", 0, w.ve); vai(c, "mc", 0.12, w.ve); vai(c, "ms", 0.7, w.ve); vai(c, "mw", 0.62, w.ve); c.mx += 0.12 * w.ve; c.blush *= 1 - 0.35 * w.ve; },
+    vai(c, "gx", 0.25, w.ve); vai(c, "gy", -0.62, w.ve); vai(c, "o0", 0.7, w.ve); vai(c, "o1", 0.7, w.ve); vai(c, "mv", 0, w.ve); vai(c, "mc", 0.12, w.ve); vai(c, "ms", 0.35, w.ve); vai(c, "mw", 0.5, w.ve); c.mx += 0.12 * w.ve; c.blush *= 1 - 0.35 * w.ve; },
 };
 const jeito = cara(ROSTO);
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = jeito(p), w = pesos(p); return (<>
