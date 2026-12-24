@@ -3,6 +3,7 @@ import React from "react";
 import * as THREE from "three";
 import { GEO, INK, Traco } from "../v4/malha";
 import { PI, V3, mix, rnd } from "../v4/num";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Caixa, Cano, Chapa, Copias, P, Torno, geo, superficie } from "../pecas/formas";
 import { grumo, nuvem } from "../pecas/comida/base";
 import { Ninho } from "../pecas/miudos/ninho";
@@ -70,3 +71,8 @@ export const CaixaFioN: React.FC<{ p: V3; ry?: number; bal?: number }> = ({ p, r
   {[1, -1].map((k) => <group key={k} position={[0, -0.05, k * 0.142]} rotation={[0, k > 0 ? 0 : PI, 0]}><Caixa s={[0.19, 0.12, 0.004]} rd={0.002} m="metalPintado" c="#ffd23f" o={o} /><Cano pts={[[-0.09, 0.052, 0.003], [0, -0.012, 0.004], [0.09, 0.052, 0.003]]} d={0.007} reto m="metalPintado" c="#2a57a8" traco={false} /></group>)}
   {[-1, 1].map((k) => <P key={k} geo={GEO.sph} p={[k * 0.256, -0.02, 0]} s={0.034} m="latao" c="#e0b040" />)}<group position={[0.262, 0.08, 0.05]}><Caixa s={[0.008, 0.19, 0.016]} rd={0.003} p={[0, 0.05, 0]} m="metalPintado" c="#e8453b" o={o} /><Caixa s={[0.008, 0.075, 0.11]} rd={0.003} p={[0, 0.115, 0.05]} m="metalPintado" c="#e8453b" o={o} traco={0.6} /></group></group></group></group></Traco.Provider>); };
 
+
+// ---------------- a pedra com musgo ----------------
+const pedraG = () => geo("pedra-tp3", () => { const g = new THREE.IcosahedronGeometry(0.5, 24), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), k = 1 + 0.2 * nuvem(x * 4, z * 4 + y * 3, 2) + 0.05 * nuvem(x * 14 + y * 6, z * 13, 5); a.setXYZ(i, x * k, Math.min(y * k, 0.4 + 0.05 * nuvem(x * 7, z * 7, 3)), z * k); } const h = mergeVertices(g.deleteAttribute("normal").deleteAttribute("uv"), 1e-4); h.computeVertexNormals(); return h; });
+/** pedra de jardim, topo gasto (onde a dentadura pousa), musgo em tufos na beira */
+export const PedraMusgo: React.FC<{ p: V3 }> = ({ p }) => <group position={p}><P geo={pedraG()} s={[0.66, 0.42, 0.54]} m="pedra" c="#9a9fb5" /><Copias geo={grumo(4)} m="grama" c="#6fae4a" ms={Array.from({ length: 90 }, (_, i) => { const a = i * 2.4, r = 0.17 + 0.1 * rnd(i * 3), k = 0.035 + 0.045 * rnd(i * 7), x = r * Math.cos(a) * 1.1 - 0.02, z = r * Math.sin(a) * 0.9; return [[x, 0.21 * Math.sqrt(Math.max(0, 1 - (x / 0.34) ** 2 - (z / 0.28) ** 2)) * 0.86, z], [0, a, 0], [k, k * 0.6, k], ["#6fae4a", "#86c455", "#558f3c"][i % 3]] as [V3, V3, V3, string]; })} /></group>;
