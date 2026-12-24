@@ -1,12 +1,13 @@
 // Cena 10 · a avó com a colher no ar, esperando a pergunta que não veio. Ela olha para o pé dele, puxa uma cadeira pela primeira vez, abre a boca, e o clarão responde antes.
 import React from "react";
+import { TM } from "./t3";
 import * as THREE from "three";
 import { AVO, HEROI, LIA } from "../elenco/gente";
 import { AvoE, Mae } from "../elenco/objetos-adultos";
 import { AD_MAE } from "../elenco/mae";
 import { F, PoseP, World, seq, soma } from "../v4/atuar";
 import { emis } from "../v4/coisas";
-import { GEO, TM } from "../v4/malha";
+import { GEO } from "../v4/malha";
 import { JANELA, MESA } from "../v4/lugar-cozinha";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Cam, Saida } from "../v4/palco";

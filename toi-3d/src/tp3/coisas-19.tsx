@@ -1,11 +1,12 @@
 // ESBOÇO (24/12): encenação pronta, forma simples. A peça boa entra no lugar com o mesmo nome e as mesmas props: Pista19, Arvore19, Correio19, Pasta19, Papeis19, Caracol19, Curativo19.
 // Coisas da cena 19 (a festa no chão): a chuva de escadas da cidade inteira, a pista de grama amassada, a árvore que segura todo mundo, a caixa de correio dela e o curativo.
 import React from "react";
+import { Cx, Seg, TM, feito } from "./t3";
 import * as THREE from "three";
 import { Multidao, Passo } from "../cidade/gente";
 import { alto } from "../cidade/terreno";
-import { Arvore, Cx } from "../v4/mundo";
-import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
+import { Arvore } from "../v4/mundo";
+import { GEO, Traco, toonM } from "../v4/malha";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { PassoRoda } from "./coisas-04";
 import { vagas14 } from "./praca";
@@ -53,12 +54,19 @@ export const Arvore19: React.FC<{ p: V3; t: number; bate: number[]; s?: number }
 
 // ---------------- miudezas ----------------
 /** ESBOÇO · a pasta de papel do professor Gil, com uma folha para fora */
-export const Pasta19: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <Traco.Provider value={0.007}><group position={p} rotation={r} scale={s}><Cx s={[0.36, 0.27, 0.03]} c="#d9b06a" rd={0.012} mk="body" /><Cx s={[0.33, 0.27, 0.016]} p={[0.012, 0.03, 0]} r={[0, 0, 0.04]} c="#fffaf0" rd={0.004} /></group></Traco.Provider>;
+const Pasta19V: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <Traco.Provider value={0.007}><group position={p} rotation={r} scale={s}><Cx s={[0.36, 0.27, 0.03]} c="#d9b06a" rd={0.012} mk="body" /><Cx s={[0.33, 0.27, 0.016]} p={[0.012, 0.03, 0]} r={[0, 0, 0.04]} c="#fffaf0" rd={0.004} /></group></Traco.Provider>;
 /** ESBOÇO · a caixa de correio dela */
-export const Correio19: React.FC<{ p: V3; ry?: number; t: number }> = ({ p, ry = 0 }) => <Traco.Provider value={0.01}><group position={p} rotation={[0, ry, 0.04]}><Seg a={[0, 0, 0]} b={[0, 1.02, 0]} r={0.05} c="#a96c3c" /><Cx s={[0.34, 0.3, 0.5]} p={[0, 1.17, 0]} c="#e8453b" rd={0.05} mk="body" /></group></Traco.Provider>;
+const Correio19V: React.FC<{ p: V3; ry?: number; t: number }> = ({ p, ry = 0 }) => <Traco.Provider value={0.01}><group position={p} rotation={[0, ry, 0.04]}><Seg a={[0, 0, 0]} b={[0, 1.02, 0]} r={0.05} c="#a96c3c" /><Cx s={[0.34, 0.3, 0.5]} p={[0, 1.17, 0]} c="#e8453b" rd={0.05} mk="body" /></group></Traco.Provider>;
 /** ESBOÇO · o caracol da 02i, em cima da carta */
-export const Caracol19: React.FC<{ p: V3; r?: V3; s?: number; t: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <Traco.Provider value={0.005}><group position={p} rotation={r} scale={s}><TM geo={GEO.sph} c="#f3d7a0" p={[0.02, 0.018, 0]} s={[0.17, 0.035, 0.055]} /><TM geo={GEO.sph} c="#e58a4a" p={[-0.01, 0.066, 0]} s={[0.11, 0.11, 0.07]} /></group></Traco.Provider>;
+const Caracol19V: React.FC<{ p: V3; r?: V3; s?: number; t: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <Traco.Provider value={0.005}><group position={p} rotation={r} scale={s}><TM geo={GEO.sph} c="#f3d7a0" p={[0.02, 0.018, 0]} s={[0.17, 0.035, 0.055]} /><TM geo={GEO.sph} c="#e58a4a" p={[-0.01, 0.066, 0]} s={[0.11, 0.11, 0.07]} /></group></Traco.Provider>;
 /** ESBOÇO · o curativo de caprichar: grande, bege, com a almofadinha clara */
-export const Curativo19: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <Traco.Provider value={0.005}><group position={p} rotation={r} scale={s}><TM geo={GEO.capo} c="#ffb27a" r={[0, 0, PI / 2]} s={[0.066, 0.075, 0.018]} /><Cx s={[0.052, 0.052, 0.02]} p={[0, 0, 0.005]} c="#fff0dc" rd={0.008} mk="body" noOl />{[-1, 1].map((k) => [-1, 1].map((j) => <TM key={`${k}${j}`} geo={GEO.sphL} c="#d98a52" p={[0.052 * k, 0.012 * j, 0.01]} s={0.006} noOl />))}</group></Traco.Provider>;
+const Curativo19V: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <Traco.Provider value={0.005}><group position={p} rotation={r} scale={s}><TM geo={GEO.capo} c="#ffb27a" r={[0, 0, PI / 2]} s={[0.066, 0.075, 0.018]} /><Cx s={[0.052, 0.052, 0.02]} p={[0, 0, 0.005]} c="#fff0dc" rd={0.008} mk="body" noOl />{[-1, 1].map((k) => [-1, 1].map((j) => <TM key={`${k}${j}`} geo={GEO.sphL} c="#d98a52" p={[0.052 * k, 0.012 * j, 0.01]} s={0.006} noOl />))}</group></Traco.Provider>;
 /** ESBOÇO · folhas do caderno dele voando enquanto ele rola */
-export const Papeis19: React.FC<{ t: number; t0: number; p: V3; n?: number }> = ({ t, t0, p, n = 9 }) => { const x = t - t0; if (x < 0) return null; return <Traco.Provider value={0.006}>{Array.from({ length: n }, (_, i) => { const a = i * 2.2, v = 0.5 + 0.7 * rnd(i), y = Math.max(0.16, p[1] + 1.7 * v * x - 1.1 * x * x); return <Cx key={i} s={[0.24, 0.008, 0.32]} p={[p[0] + (0.5 * Math.cos(a) + 0.7) * v * x, y, p[2] + 0.7 * Math.sin(a) * v * x]} r={[0.6 * Math.sin(x * 5 + i), i + x * 2, 0.5 * Math.cos(x * 4 + i)]} c={i % 3 ? "#fffaf0" : "#ffe9c2"} rd={0.002} />; })}</Traco.Provider>; };
+const Papeis19V: React.FC<{ t: number; t0: number; p: V3; n?: number }> = ({ t, t0, p, n = 9 }) => { const x = t - t0; if (x < 0) return null; return <Traco.Provider value={0.006}>{Array.from({ length: n }, (_, i) => { const a = i * 2.2, v = 0.5 + 0.7 * rnd(i), y = Math.max(0.16, p[1] + 1.7 * v * x - 1.1 * x * x); return <Cx key={i} s={[0.24, 0.008, 0.32]} p={[p[0] + (0.5 * Math.cos(a) + 0.7) * v * x, y, p[2] + 0.7 * Math.sin(a) * v * x]} r={[0.6 * Math.sin(x * 5 + i), i + x * 2, 0.5 * Math.cos(x * 4 + i)]} c={i % 3 ? "#fffaf0" : "#ffe9c2"} rd={0.002} />; })}</Traco.Provider>; };
+
+// ---------------- de que cada coisa é feita (arte 2) ----------------
+export const Pasta19 = feito("papelao", Pasta19V);
+export const Correio19 = feito("metalPintado", Correio19V);
+export const Caracol19 = feito("ceramica", Caracol19V);
+export const Curativo19 = feito("algodao", Curativo19V);
+export const Papeis19 = feito("papel", Papeis19V);

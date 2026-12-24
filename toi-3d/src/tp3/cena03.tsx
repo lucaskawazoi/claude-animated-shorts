@@ -1,12 +1,13 @@
 // Cena 3 · a única que nunca responde: a avó no fogão, o prato que cresce a cada pergunta, a mãe que comeu a mesma resposta, a luz que não apaga e o chinelo que nunca caiu.
 import React from "react";
+import { Seg, TM } from "./t3";
 import { HEROI, LIA } from "../elenco/gente";
 import { AvoE, Mae } from "../elenco/objetos-adultos";
 import { AD_MAE, TURNO } from "../elenco/mae";
 import { F, M, PoseP, World, seq, solve, soma } from "../v4/atuar";
 import { emis } from "../v4/coisas";
 import { Passarinho } from "../v4/coisas";
-import { GEO, Seg, TM, Traco } from "../v4/malha";
+import { GEO, Traco } from "../v4/malha";
 import { Cadeira as CadeiraV, Cozinha, Hora, LuzCozinha, MESA } from "../v4/lugar-cozinha";
 import { CadeiraN, Cozinha3, LuzCozN } from "./cozinha3";
 import { arte2 } from "./novo";

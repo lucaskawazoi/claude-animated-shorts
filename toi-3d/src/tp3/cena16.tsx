@@ -1,11 +1,11 @@
 // Cena 16 · oitenta anos antes. A mesma rua, de madeira, térrea, todo mundo no chão; uma menina que não dorme; e a tarde em que ela dormiu e ninguém mais desceu. Cor de leite (`LEITE`); volta ao presente na mancha do caderno.
 import React from "react";
+import { Cx, Seg, TM } from "./t3";
 import * as THREE from "three";
 import { HEROI, LIA } from "../elenco/gente";
 import { GilE, Mae, NoraE } from "../elenco/objetos-adultos";
 import { Def, F, PoseP, World, seq } from "../v4/atuar";
-import { GEO, Seg, TM, Traco } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, Traco } from "../v4/malha";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Agua } from "../cidade/Cidade";
 import { GuardaChuva } from "../v4/gente-fila";

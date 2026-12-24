@@ -1,5 +1,6 @@
 // Cena 7 · AÇÃO 2: o cesto (sexta, 10h40). O Teo bate no varal do terceiro andar, o cesto do bebê escorrega andar por andar, ele desce atrás preso ao fio pela alça da mochila, estica a perna: o cesto para no joelho, e o pé descalço pousa no chão. `PEB` = ponto do pé do bebê; `CAM_07K` = o quadro que a cena 18 repete com a avó.
 import React from "react";
+import { TM } from "./t3";
 import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { GilE, Mae, NoraE } from "../elenco/objetos-adultos";
 import { MochilaLia } from "../elenco/objetos";
@@ -10,7 +11,7 @@ import { Tenis } from "../v4/ator";
 import { Pao } from "../v4/coisas-l3";
 import { Olho } from "../cidade/ar";
 import { F, PoseP, World } from "../v4/atuar";
-import { GEO, TM } from "../v4/malha";
+import { GEO } from "../v4/malha";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { At3, Bon, C3, Plano3, Quem, S3, bate, entre, mao, rota } from "./palco3";
 import { Borboletas, Pombos, Povo } from "./vida3";

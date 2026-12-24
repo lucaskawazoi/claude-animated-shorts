@@ -1,13 +1,13 @@
 // Cena 6 · AÇÃO 1: a corrida das carteiras (sexta, recreio). Do telhado da escola, pela avenida leste, ao lado da roda-gigante, por cima do mercado, e a curva para a Rua do Lago. Três cabos lado a lado (`FIO` em coisas-06); quem corre anda por metros no cabo. A cada curva muda quem ganha.
 import React from "react";
+import { Cx, TM } from "./t3";
 import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { GilE } from "../elenco/objetos-adultos";
 import { MochilaLia } from "../elenco/objetos";
 import { CARTEIRO, VARAL_ELA } from "../cidade/moradores";
 import { F, PoseP } from "../v4/atuar";
 import { Pao } from "../v4/coisas-l3";
-import { GEO, TM, Traco } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, Traco } from "../v4/malha";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Bon, C3, Plano3, S3, bate, entre, mao, rota } from "./palco3";
 import { Borboletas, Pombos, Povo } from "./vida3";

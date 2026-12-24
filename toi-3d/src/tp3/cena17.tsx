@@ -1,9 +1,10 @@
 // Cena 17 · o segredo dela (domingo). Os dois sentados lado a lado no último degrau; no passado, um quadro só, parado, em que ela cresce e o banco esvazia.
 import React from "react";
+import { Seg, TM } from "./t3";
 import { HEROI, LIA } from "../elenco/gente";
 import { AvoE, Mae } from "../elenco/objetos-adultos";
 import { F, M, PoseP, World, seq } from "../v4/atuar";
-import { GEO, Seg, TM, Traco } from "../v4/malha";
+import { GEO, Traco } from "../v4/malha";
 import { Banco } from "../v4/mundo";
 import { Def } from "../v4/atuar";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";

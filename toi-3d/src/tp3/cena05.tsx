@@ -1,5 +1,6 @@
 // Cena 5 · escola (sexta, 9h às 10h20): cada um tem uma explicação para o chão, e ninguém ali é inocente. O Teo e a lava de papel, a dona Nora e o pé que se esconde, o caderno do Gil com a mancha branca, a Duda depressa demais, a corda que para em você.
 import React from "react";
+import { TM } from "./t3";
 import { DUDA, HEROI, NORA, TEO, TURMA } from "../elenco/gente";
 import { AMIGO } from "../elenco/teo";
 import { GilE, NoraE } from "../elenco/objetos-adultos";
@@ -7,7 +8,7 @@ import { Cantina, LuzCantina } from "../tp2b/lugar-cantina";
 import { Def, F, PoseP, World, seq } from "../v4/atuar";
 import { Carteira, LUGAR, MESA, Sala, TAB, senta } from "../v4/lugar-sala";
 import { Sol } from "../v4/luz";
-import { GEO, TM, Traco } from "../v4/malha";
+import { GEO, Traco } from "../v4/malha";
 import { Saida } from "../v4/palco";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { PES_TEO, pesTeo } from "./coisas";

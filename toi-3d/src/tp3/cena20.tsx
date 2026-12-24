@@ -1,10 +1,11 @@
 // Cena 20 · enquanto ela dorme (domingo, 17h, luz comprida). A cidade inteira sobe de novo, desta vez por carinho.
 import React from "react";
+import { Seg, TM } from "./t3";
 import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import { AvoE, GilE, Mae, NoraE } from "../elenco/objetos-adultos";
 import { Multidao, Passo } from "../cidade/gente";
 import { Def, F, M, PoseP, World, seq } from "../v4/atuar";
-import { GEO, Seg, TM, Traco } from "../v4/malha";
+import { GEO, Traco } from "../v4/malha";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Bon, C3, Plano3, Quem, S3, entre, mao, rota } from "./palco3";
 import { Borboletas, Pombos } from "./vida3";

@@ -1,13 +1,13 @@
 // O palco das cenas 13 a 18: a tábua comprida entre os dois telhados, com o elenco sentado na beira, e a cidade inteira sentada nas outras beiras com o pé verde para fora.
 import React from "react";
+import { Cx, Seg, TM, feito } from "./t3";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DUDA, TEO, TURMA } from "../elenco/gente";
 import { GilE, Mae, NoraE } from "../elenco/objetos-adultos";
 import { telhados } from "../cidade/alturas";
 import { Def, F, PoseP, World, seq, solve } from "../v4/atuar";
-import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, Traco, toonM } from "../v4/malha";
 import { V3, cl, mix, rnd } from "../v4/num";
 import { Tabuas } from "./capa";
 import { Bebe3, MAE_BEBE } from "./centro3";
@@ -22,7 +22,7 @@ const TA: V3 = [-169.8, 3.66, -65.7], TB: V3 = [-159.2, 3.86, -65.7], LT = 1;
 export const BEIRA_Z = TA[2] + LT / 2;
 /** altura de cima da tábua no x */
 export const yTab = (x: number) => { const u = cl((x - TA[0]) / (TB[0] - TA[0])); return mix(TA[1], TB[1], u) - 0.012 * (TB[0] - TA[0]) * Math.sin(u * Math.PI) + 0.04; };
-export const Palanque: React.FC = () => <Traco.Provider value={0.013}><Tabuas a={TA} b={TB} l={LT} corda={0} />{[0.22, 0.5, 0.78].map((u) => { const x = mix(TA[0], TB[0], u), y = yTab(x) - 0.1; return <React.Fragment key={u}><Seg a={[x - 0.9, y - 0.02, BEIRA_Z - 0.12]} b={[x + 0.9, y - 0.02, BEIRA_Z - 0.12]} r={0.05} c="#8f5a30" /><TM geo={GEO.tor} c="#edca86" p={[x, y + 0.02, BEIRA_Z - 0.1]} r={[0, Math.PI / 2, 0]} s={[0.26, 0.26, 0.4]} /></React.Fragment>; })}<Cx s={[0.6, 0.34, 0.03]} p={[-164.85, yTab(-164.85) - 0.24, BEIRA_Z + 0.01]} r={[0, 0, -0.08]} c="#5fb8ff" rd={0.02} mk="body" /></Traco.Provider>;
+const PalanqueV: React.FC = () => <Traco.Provider value={0.013}><Tabuas a={TA} b={TB} l={LT} corda={0} />{[0.22, 0.5, 0.78].map((u) => { const x = mix(TA[0], TB[0], u), y = yTab(x) - 0.1; return <React.Fragment key={u}><Seg a={[x - 0.9, y - 0.02, BEIRA_Z - 0.12]} b={[x + 0.9, y - 0.02, BEIRA_Z - 0.12]} r={0.05} c="#8f5a30" /><TM geo={GEO.tor} c="#edca86" p={[x, y + 0.02, BEIRA_Z - 0.1]} r={[0, Math.PI / 2, 0]} s={[0.26, 0.26, 0.4]} /></React.Fragment>; })}<Cx s={[0.6, 0.34, 0.03]} p={[-164.85, yTab(-164.85) - 0.24, BEIRA_Z + 0.01]} r={[0, 0, -0.08]} c="#5fb8ff" rd={0.02} mk="body" /></Traco.Provider>;
 
 // ---------------- sentar na beira ----------------
 type Pe2 = "verde" | "branco" | "sapato" | { meias: [string, string][] };
@@ -68,7 +68,7 @@ const BebeColo: React.FC<{ t: number; cam: V3; verde?: boolean }> = ({ t, cam, v
 /** a mãe no alto do poste, sentada na travessa, com uma mão no nó que segura a rua. `mostra` 0..1 = as duas solas */
 export const maeSentada = (mostra: (t: number) => number, pose?: (t: number) => PoseP) => (t: number) => { const p: V3 = [P2[0] + 0.02, P2[1] + 0.12, P2[2] + 0.12], s = senta(Mae, p, { ry: -0.35, bal: 0.7, mostra: (x) => { const m = mostra(x); return [m, m]; }, pose })(t); return { p: s.p, w: { ...s.w, w1: [[P2[0] + 0.24, P2[1] + 0.62, P2[2] + 0.2], 1] as [V3, number] } }; };
 /** o poste cresce um palmo de mastro para ela segurar, com o nó de quatro meias */
-export const MastroNo: React.FC<{ t: number }> = ({ t }) => <Traco.Provider value={0.012}><Seg a={[P2[0] + 0.26, P2[1], P2[2] + 0.02]} b={[P2[0] + 0.26, P2[1] + 1.0, P2[2] + 0.02]} r={0.06} c="#9a6237" />{[0, 1, 2, 3].map((i) => <TM key={i} geo={GEO.tor} c={["#ff4f7b", "#ffd23f", "#5fb8ff", "#38c06a"][i]} p={[P2[0] + 0.26, P2[1] + 0.52 + 0.075 * i, P2[2] + 0.02]} r={[Math.PI / 2, 0.2 * Math.sin(i * 2), 0]} s={[0.2, 0.2, 0.7]} />)}{[-1, 1].map((k) => <Seg key={k} a={[P2[0] + 0.26, P2[1] + 0.6, P2[2] + 0.08]} b={[P2[0] + 0.26 + 0.16 * k, P2[1] + 0.34 + 0.02 * Math.sin(t * 3 + k), P2[2] + 0.16]} r={0.035} c={k > 0 ? "#ff4f7b" : "#5fb8ff"} />)}</Traco.Provider>;
+const MastroNoV: React.FC<{ t: number }> = ({ t }) => <Traco.Provider value={0.012}><Seg a={[P2[0] + 0.26, P2[1], P2[2] + 0.02]} b={[P2[0] + 0.26, P2[1] + 1.0, P2[2] + 0.02]} r={0.06} c="#9a6237" />{[0, 1, 2, 3].map((i) => <TM key={i} geo={GEO.tor} c={["#ff4f7b", "#ffd23f", "#5fb8ff", "#38c06a"][i]} p={[P2[0] + 0.26, P2[1] + 0.52 + 0.075 * i, P2[2] + 0.02]} r={[Math.PI / 2, 0.2 * Math.sin(i * 2), 0]} s={[0.2, 0.2, 0.7]} />)}{[-1, 1].map((k) => <Seg key={k} a={[P2[0] + 0.26, P2[1] + 0.6, P2[2] + 0.08]} b={[P2[0] + 0.26 + 0.16 * k, P2[1] + 0.34 + 0.02 * Math.sin(t * 3 + k), P2[2] + 0.16]} r={0.035} c={k > 0 ? "#ff4f7b" : "#5fb8ff"} />)}</Traco.Provider>;
 
 // ---------------- a cidade inteira sentada ----------------
 type Vaga = { p: V3; ry: number; s: number };
@@ -94,3 +94,7 @@ export const Sentados: React.FC<{ t: number; cam: V3; L: Vaga[]; junto?: number;
     for (const k of [0, 1]) { const w = 2.6, fa = v.s * 5.1 + k * (2.2 + h(6)), a = mix(Math.sin(t * w * (0.8 + 0.5 * h(7)) + fa), Math.sin(t * w + k * Math.PI), junto), rx = -(mix(0.42, 1.15, ergue) + mix(0.42, 0.3, ergue) * a), j: V3 = [k ? 0.1 : -0.1, 0.05, 0.2]; for (const c of G.perna) poe(c, 2 * i + k, j, [rx, 0, 0]); poe([G.sola], 2 * i + k, j, [rx, 0, 0]); } });
   for (const [a, b] of [...G.corpo, ...G.cab, ...G.perna]) { a.instanceMatrix.needsUpdate = true; b.instanceMatrix.needsUpdate = true; } [...G.rosto, G.sola].forEach((m) => (m.instanceMatrix.needsUpdate = true)); return <primitive object={G.g} dispose={null} />; };
 void Chinelo;
+
+// ---------------- de que cada coisa é feita (arte 2) ----------------
+export const Palanque = feito("madeiraPintada", PalanqueV);
+export const MastroNo = feito("algodao", MastroNoV);

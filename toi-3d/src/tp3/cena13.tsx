@@ -1,8 +1,9 @@
 // Cena 13 · a descida (domingo). Volta ao quadro da capa, agora do lado dele: o dedão desce, a cidade cala, ele pisa, corre reto pela primeira vez, e o monstro é uma galinha que não gosta de visita.
 import React from "react";
+import { Seg, TM } from "./t3";
 import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import { F, PoseP, seq, solve } from "../v4/atuar";
-import { GEO, Seg, TM, Traco } from "../v4/malha";
+import { GEO, Traco } from "../v4/malha";
 import { Olho } from "../cidade/ar";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Bon, C3, Plano3, S3, bate, entre, mao, rota } from "./palco3";

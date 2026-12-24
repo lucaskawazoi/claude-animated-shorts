@@ -1,8 +1,9 @@
 // O pé descalço (o filme inteiro olha para ele): encaixa em `pes` do Ator, no lugar do tênis. `sola` = 0 limpa … 1 verde de capim.
 import React from "react";
+import { TM } from "./t3";
 import { PeNuFora, arte2 } from "./novo";
 import { Def } from "../v4/atuar";
-import { GEO, TM } from "../v4/malha";
+import { GEO } from "../v4/malha";
 /** `i` = 0 pé da esquerda da tela, 1 da direita; `enc` = dedos encolhidos (medo) 0..1; `abre` = dedos abertos */
 export const PeNu: React.FC<{ d: Def; i: number; sola?: number; enc?: number; abre?: number; c?: string }> = ({ d, i, sola = 0, enc = 0, abre = 0, c = "#ffffff" }) => { if (arte2()) return <PeNuFora {...{ d, i, sola, enc, abre, c }} />; const k = d.lR / 0.095, s = i ? 1 : -1;
   const D: [number, number, number][] = [[-0.076, 0.262, 0.104], [-0.012, 0.272, 0.066], [0.036, 0.258, 0.06], [0.078, 0.232, 0.054], [0.113, 0.198, 0.05]]; // dedão para dentro

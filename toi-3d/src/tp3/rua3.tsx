@@ -1,8 +1,8 @@
 // O palco principal do TP3: a rua de casa. Mundo em metros (x leste, y cima, z sul): a rua corre em x, z −57,6; a casa dele fica ao norte, telhado a 3,6 m. A escada de corda pende da ponte; o cabo frouxo cruza a rua atrás dela; a cama cai a leste.
 import React from "react";
+import { Cx, Seg, TM } from "./t3";
 import { CaboN, CasaN, EscadaVoN, PostesN, arte2 } from "./novo";
-import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, Traco, toonM } from "../v4/malha";
 import { PI, V3, add3, cl, mix, rnd, sm } from "../v4/num";
 import { AVO, GIL, MAE, NORA } from "../elenco/gente";
 import { AvoE, GilE, Mae, NoraE } from "../elenco/objetos-adultos";

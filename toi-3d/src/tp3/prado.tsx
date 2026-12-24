@@ -1,8 +1,9 @@
 // O chão de «Nesta cidade, ninguém PISA no CHÃO»: oitenta anos de mato florido. Quatro flores e o capim, um objeto por tipo de peça; vento, passo e onda no sombreador; função pura do tempo.
 import React from "react";
+import { Seg, TM } from "./t3";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { INK, Seg, TM, desenho, toonM } from "../v4/malha";
+import { INK, desenho, toonM } from "../v4/malha";
 import { PI, mix, rnd } from "../v4/num";
 import { arte2 } from "../pecas/arte";
 import { mat as matNova } from "../pecas/materia";

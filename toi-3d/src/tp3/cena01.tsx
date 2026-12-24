@@ -1,10 +1,10 @@
 // Cena 1 · a um palmo do chão (domingo, 6h50). O quadro da capa: ele na ponta da escada de corda, a cidade pendurada no cabo frouxo gritando; no «palmo» que falta, todo mundo tapa a boca.
 import React from "react";
+import { Cx, Seg, TM } from "./t3";
 import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import { AvoE, GilE, Mae, NoraE } from "../elenco/objetos-adultos";
 import { F, PoseP, seq } from "../v4/atuar";
-import { GEO, Seg, TM, Traco } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, Traco } from "../v4/malha";
 import { Olho } from "../cidade/ar";
 import { hora as horaDe } from "../cidade/horas";
 import { Borboleta } from "../v4/lugar-parque";

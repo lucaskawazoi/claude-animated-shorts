@@ -1,5 +1,6 @@
 // Cena 2 · a cidade na sexta de manhã (VOO 1): a porta no telhado, o ônibus no cabo, o pão pescado, o bebê que atravessa a rua de colo em colo e não pisca, o que caiu e ficou, os pés do Teo e o único que ainda pergunta.
 import React from "react";
+import { Seg, TM } from "./t3";
 import { HEROI, TEO } from "../elenco/gente";
 import { AvoE } from "../elenco/objetos-adultos";
 import { AMIGO } from "../elenco/teo";
@@ -11,7 +12,7 @@ import { Gato } from "../v4/coisas";
 import { GuardaChuva } from "../v4/gente-fila";
 import { Borboleta } from "../v4/lugar-parque";
 import { Pregador } from "../v4/lugar-rua";
-import { GEO, Seg, TM, Traco } from "../v4/malha";
+import { GEO, Traco } from "../v4/malha";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Mosca } from "../tp2/coisas-c01";
 import { Lesma } from "../tp2/coisas-escola4";

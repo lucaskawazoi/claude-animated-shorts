@@ -1,10 +1,10 @@
 // Cena 12 · domingo, 6h30: a rua torta, pingando, dourada. A cama desceu no meio das flores com a Lia dentro; alguém tem que descer, e todo mundo olha para o lado. A mãe segura o nó.
 import React from "react";
+import { Cx, Seg, TM } from "./t3";
 import { HEROI, LIA } from "../elenco/gente";
 import { AvoE, Mae } from "../elenco/objetos-adultos";
 import { F, PoseP, World, seq } from "../v4/atuar";
-import { GEO, Seg, TM, Traco } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, Traco } from "../v4/malha";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Bon, C3, Plano3, S3, bate, entre, mao, rota } from "./palco3";
 import { Borboletas, Pombos, Povo } from "./vida3";

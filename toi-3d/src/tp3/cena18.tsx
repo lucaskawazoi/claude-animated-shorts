@@ -1,11 +1,12 @@
 // Cena 18 · o primeiro passo (domingo). Oitenta anos para descer um palmo.
 import React from "react";
+import { TM } from "./t3";
 import { DUDA, HEROI, TEO } from "../elenco/gente";
 import { AVO } from "../elenco/adultos";
 import { AvoE } from "../elenco/objetos-adultos";
 import { Def, F, PoseP, World, seq } from "../v4/atuar";
 import { Gente } from "../v4/coisas-l2";
-import { GEO, TM, Traco } from "../v4/malha";
+import { GEO, Traco } from "../v4/malha";
 import { Cam, Saida } from "../v4/palco";
 import { MESA } from "../v4/lugar-cozinha";
 import { PI, V3, cl, ease, mix, sm } from "../v4/num";

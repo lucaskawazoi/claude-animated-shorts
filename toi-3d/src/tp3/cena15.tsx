@@ -1,9 +1,10 @@
 // Cena 15 · o último degrau (domingo). A fileira de pés verdes acaba num chinelo; ele balança, cai, e a sola dela é branca.
 import React from "react";
+import { Seg, TM } from "./t3";
 import { AVO, HEROI } from "../elenco/gente";
 import { AvoE } from "../elenco/objetos-adultos";
 import { F, PoseP, World, seq } from "../v4/atuar";
-import { GEO, Seg, TM } from "../v4/malha";
+import { GEO } from "../v4/malha";
 import { PI, V3, cl, ease, mix, sm } from "../v4/num";
 import { Bon, C3, Plano3, S3, bate, entre, mao, rota } from "./palco3";
 import { Borboletas, Povo } from "./vida3";

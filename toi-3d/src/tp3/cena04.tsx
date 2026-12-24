@@ -1,5 +1,6 @@
 // Cena 4 · caminho da escola (sexta, 7h20): quatro coisas que ninguém explica, cada uma uma piada inteira: a tábua que todo mundo pula, o sino de meia, a pista de baile vazia, a escada debaixo da cama, o banco da tinta fresca.
 import React from "react";
+import { Cx, Seg, TM } from "./t3";
 import { HEROI, NORA, TEO } from "../elenco/gente";
 import { VOCE } from "../elenco/heroi";
 import { AMIGO } from "../elenco/teo";
@@ -7,8 +8,7 @@ import { NoraE } from "../elenco/objetos-adultos";
 import { DONA_GATO, PADEIRO } from "../cidade/moradores";
 import { Def, F, PoseP, World, seq } from "../v4/atuar";
 import { Sol } from "../v4/luz";
-import { Seg, TM, GEO, Traco } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, Traco } from "../v4/malha";
 import { Saida } from "../v4/palco";
 import { PI, V3, cl, ease, kf, mix, sm } from "../v4/num";
 import { Bon, C3, Plano3, Quem, S3, entre, mao, rota } from "./palco3";

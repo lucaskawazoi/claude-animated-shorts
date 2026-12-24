@@ -1,10 +1,11 @@
 // Cena 11 · AÇÃO 3: o temporal. A meia voa, o sino toca, o chão «abre um olho», o cabo arrebenta e a cidade inteira escorrega. A mãe pega a ponta; ele pega o cabo; o Teo pega ele; e assim a rua toda, até a avó, de chinelo. Um nó. Dois nós.
 import React from "react";
+import { Seg, TM } from "./t3";
 import { AVO, DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { AvoE, GilE, Mae, NoraE } from "../elenco/objetos-adultos";
 import { CARTEIRO, MAE_BEBE } from "../cidade/moradores";
 import { Def, F, Pose, PoseP, World, seq } from "../v4/atuar";
-import { GEO, Seg, TM, Traco } from "../v4/malha";
+import { GEO, Traco } from "../v4/malha";
 import { Olho } from "../cidade/ar";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Bon, C3, Plano3, Quem, S3, bate, entre, mao, rota } from "./palco3";

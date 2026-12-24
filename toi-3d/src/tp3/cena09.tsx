@@ -1,5 +1,6 @@
 // Cena 9 · o telhado de casa (sábado, 14h, calor branco): três meias, o ronco, e a meia que a Duda dá. Culpa e delicadeza: ninguém tem pressa.
 import React from "react";
+import { Cx, Seg, TM } from "./t3";
 import * as THREE from "three";
 import { DUDA, HEROI, TEO, TURMA } from "../elenco/gente";
 import { VOCE } from "../elenco/heroi";
@@ -7,8 +8,8 @@ import { GilE, NoraE } from "../elenco/objetos-adultos";
 import { F, Pose, PoseP, World, anda, blend, seq, solve } from "../v4/atuar";
 import { Gato } from "../v4/coisas";
 import { Copo } from "../v4/lugar-sala";
-import { GEO, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
-import { Cx, GuardaSol, Vaso as Vaso1 } from "../v4/mundo";
+import { GEO, Traco, desenho, toonM } from "../v4/malha";
+import { GuardaSol, Vaso as Vaso1 } from "../v4/mundo";
 import { VasoFora, arte2 } from "./novo";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { mundo } from "../v4/util-l2";

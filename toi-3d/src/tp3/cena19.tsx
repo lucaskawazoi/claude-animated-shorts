@@ -1,12 +1,12 @@
 // Cena 19 · todo mundo desce (domingo de manhã). A cidade chove escada, ninguém sabe correr reto, e a pista que nunca foi pisada ganha dois pés verdes de uma vez.
 import React from "react";
+import { Cx, Seg } from "./t3";
 import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { AD_GIL, PROFESSOR } from "../elenco/gil";
 import { AvoE, GilE, Mae, NoraE } from "../elenco/objetos-adultos";
 import { CARTEIRO, VELHINHO } from "../cidade/moradores";
 import { Def, F, PoseP, World, corre, seq } from "../v4/atuar";
-import { Seg, Traco } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { Traco } from "../v4/malha";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Bon, C3, Plano3, Quem, S3, bate, entre, mao, rota } from "./palco3";
 import { Borboletas, Pombos } from "./vida3";

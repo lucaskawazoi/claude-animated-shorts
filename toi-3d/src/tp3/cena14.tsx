@@ -1,10 +1,11 @@
 // Cena 14 · os pés verdes (domingo, 7h). Um por um, a cidade mostra a sola; no fim, a câmera sai do pé do bebê e sobe até a cidade inteira balançando os pés verdes ao sol.
 import React from "react";
+import { Seg, TM } from "./t3";
 import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import { AvoE, GilE, Mae, NoraE } from "../elenco/objetos-adultos";
 import { MochilaLia } from "../elenco/objetos";
 import { F, M, PoseP, World, seq, solve } from "../v4/atuar";
-import { GEO, Seg, TM, Traco } from "../v4/malha";
+import { GEO, Traco } from "../v4/malha";
 import { Olho } from "../cidade/ar";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Bon, C3, Plano3, S3, entre, mao, rota } from "./palco3";
