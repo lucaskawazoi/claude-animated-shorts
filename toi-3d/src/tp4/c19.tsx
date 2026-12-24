@@ -1,6 +1,7 @@
 // CENA 19 · só luz. A bolha do Gil volta (e você entende); no outro ano novo a cidade inteira está na avenida, com bicho e tudo, e os fogos sobem mudos.
 import React from "react";
 import { arte2 } from "../pecas/arte";
+import { amacia } from "../pecas/materia";
 import { CachecolNovo, CadeiraPraiaNova, PastaNova } from "../pecas/noite/coisas";
 import * as THREE from "three";
 import { Alguem } from "../cidade/gente";
@@ -68,10 +69,12 @@ const Cachecol: React.FC<{ p: V3; ry: number; s: number; t: number }> = (p) => a
 // ---------------- a plateia da avenida: gente e bicho, um sim, um não, todos virados para o rio
 const PASSO = 2.35, COLS = 7, TOPS = ["#e8453b", "#ffc42e", "#2f9df0", "#38c06a", "#ff7ab8", "#8a5bea", "#ff8a1f", "#19b5a5", "#fff4de"], CABS = ["#25213b", "#5a3018", "#ffcf4a", "#7a4524", "#d6daea"], EST = ["tigela", "coque", "longo", "bone", "touca", "careca"] as const;
 const lugar = (n: number, x0: number): V3 => { const r = Math.floor(n / COLS), x = x0 + r * PASSO + 0.3 * (rnd(n * 3) - 0.5); return [x, chaoAv(x), ZA - 4.2 + (n % COLS) * 1.4 + (r % 2) * 0.35 + 0.16 * (rnd(n * 5) - 0.5)]; };
+/** a gente miúda da plateia recebe o clarão dos fogos sem estourar em branco */
+const macio = (g: THREE.Group | null) => g?.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshToonMaterial; if (m?.isMeshToonMaterial && !m.userData.macio) { m.userData.macio = true; amacia(m, "toon2"); m.color.setScalar(0.72); m.needsUpdate = true; } });
 export const Povo: React.FC<{ t: number; cam: V3; x0: number; filas: number; livre?: (x: number, z: number) => boolean; semente?: number }> = ({ t, cam, x0, filas, livre, semente = 0 }) => {
   const N = React.useMemo(() => Array.from({ length: filas * COLS }, (_, n) => n).filter((n) => { const p = lugar(n, x0); return !livre?.(p[0], p[2]); }), [x0, filas, semente]), H = N.filter((n) => (Math.floor(n / COLS) + (n % COLS)) % 2 === 0), B = N.filter((n) => (Math.floor(n / COLS) + (n % COLS)) % 2 === 1);
   const G = React.useMemo<Pessoa[]>(() => H.map((n) => { const h = (k: number) => rnd(n * 2.7 + k + semente); return { r: { top: h(1) < 0.45 ? "#fff8ea" : TOPS[Math.floor(h(2) * 9)], cabelo: CABS[Math.floor(h(3) * 5)], est: EST[Math.floor(h(4) * 6)], chapeu: TOPS[Math.floor(h(5) * 9)], calca: ["#3b3f78", "#5a4a7c", "#27509a", "#f6f1e6"][Math.floor(h(6) * 4)] }, at: (T: number) => { const p = lugar(n, x0), s = 0.82 + 0.3 * h(7), w = Math.sin(T * (0.5 + h(8)) + n); return { p: [p[0], p[1] + 0.27 - 0.47 * s, p[2]], ry: LE + 0.3 * (h(9) - 0.5), s, tomba: [-0.12, 0.03 * w], l: [1.4, 1.4], b: [[0.7 + 0.1 * w, 0.18], h(10) > 0.7 ? [2.5 + 0.2 * w, 0.4] : [0.7 - 0.1 * w, 0.18]], cab: [-0.34 - 0.12 * h(11), 0.3 * w * h(12), 0.08 * w], boca: 0.25 + 0.4 * h(13), ve: false }; } }; }), [H.length, x0, semente]);
-  return <><Figuras nome={`povo19-${x0}-${semente}`} gente={G} t={t} cam={cam} ate={90} />
+  return <><group ref={macio}><Figuras nome={`povo19-${x0}-${semente}`} gente={G} t={t} cam={cam} ate={90} /></group>
     <Repete nome="cadeira19" n={H.length} f={(o: Obra) => { for (const k of [-1, 0, 1]) { const q = k ? "#e8453b" : "#fff6e2"; o.cx([k * 0.19, 0.235, 0.03], [0.19, 0.035, 0.46], q, { r: [-0.16, 0, 0], ol: 0.012 }); o.cx([k * 0.19, 0.5, -0.31], [0.19, 0.66, 0.035], q, { r: [-0.4, 0, 0], ol: 0.012 }); } for (const k of [-1, 1]) { o.barra([k * 0.31, 0.02, 0.24], [k * 0.31, 0.86, -0.46], 0.02, "#d99a52", { ol: 0.01 }, 6); o.barra([k * 0.31, 0.02, -0.4], [k * 0.31, 0.3, 0.27], 0.02, "#d99a52", { ol: 0.01 }, 6); } }} onde={(i) => ({ p: lugar(H[i], x0), ry: LE + 0.3 * (rnd(H[i] * 2.7 + 9 + semente) - 0.5) })} />
     <Manada n={B.length} t={t} semente={semente + 5} so={[["gato", 14], ["cachorro", 22], ["cavalo", 7], ["vaca", 6], ["capi", 10], ["ovelha", 16], ["coelho", 14], ["mico", 8]]} anda={(i) => { const p = lugar(B[i], x0); return { p, ry: LE + 0.5 * (rnd(i * 7) - 0.5), fase: 0, amp: 0, freia: 0 }; }} /></>; };
 
