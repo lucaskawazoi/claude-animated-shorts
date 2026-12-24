@@ -1,0 +1,37 @@
+# Cena 5 · seis da manhã. Silêncio de braço de ferro, a chave da mãe vira gongo, a faxina corre com a trilha; quando a porta abre tudo cala. A mãe tem a música mais quente do filme, e a verdade que ele engole é um respiro sem música.
+trilha("47fa77b715", q("5a3", 0.5), W("5.3", "abre") - 0.04, 40.0, M + 3.5, 0.1, 0.03)
+trilha("e91ac3544e", q("5d", 0.3), q("5f3", 0.0), 0.0, M + 3, 0.9, 0.12); trilha("e91ac3544e", W("5.6", "sim") + 0.15, q("5g5", 0.5), 12.0, M + 3.5, 0.3, 0.3)
+noite(q("5a1"), q("5a2", 0.5), -35, 0.5)
+# 5a: a chave
+for _k in range(4): poe(q("5a1", 0.08 + 0.3 * _k), borracha(150 + 14 * _k, 190 + 14 * _k, 0.24), -15, pan=0.3 if _k % 2 else -0.3, nome="braço de ferro"); poe(q("5a1", 0.2 + 0.3 * _k), nhec(1.6, 0.13), -20)
+poe(q("5a1", 0.4), acorde([(0, 1318), (0.12, 1568), (0.24, 1976)], 0.9), -15, nome="o sol entra")
+for _k in range(5): poe(q("5a2", 0.08 + 0.2 * _k), sininho(2700 + 310 * (_k % 3), 0.22), -15 + _k, pan=-0.3 + 0.07 * _k, nome="chaveiro vem")
+poe(W("5.1", "entra") + 0.08, catraca(5, 0.13, 2900), -6, nome="a chave entra", heroi=True); poe(W("5.1", "porta") + 0.02, clique(), -3, nome="a chave gira", heroi=True); poe(W("5.1", "porta") + 0.06, sininho(2350, 0.4), -14)
+B(q("5a3", 0.24), "d6a2f32554", -4, corta=1.6, some=0.5, heroi=True); poe(q("5a3", 0.0), mola(520, 0.2), -13, nome="os dois saltam"); poe(q("5a3", 0.24), estalo(0.07, 500, 5200, 0.012), -8, nome="as mãos batem"); poe(q("5a3", 0.56), toc(1400, 0.05), -14, nome="soltam")
+# 5b: a faxina
+for _k in range(9): poe(W("5.2", "varre") - 0.1 + 0.137 * _k, esfrega(0.12, 8, (1300, 6800)), -11 + 0.3 * _k, pan=-0.3 + 0.07 * _k, nome="varre depressa")
+for _k in range(6): poe(q("5b1", 0.1 + 0.2 * _k), tum(78, 0.12, 0.035, 0.7), -15, pan=0.7 - 0.25 * _k, nome="ele passa correndo")
+poe(W("5.2", "pendura") + 0.1, toc(1150, 0.08) + 0.5 * estalo(0.08, 1800, 8000, 0.008), -9, nome="gancho", heroi=True)
+for _k in range(5): poe(W("5.2", "pendura") + 0.18 + 0.08 * _k, sininho(2200 + 260 * (_k * 3 % 5), 0.3), -15 - _k, nome="cristais")
+poe(W("5.2", "lustre") + 0.36, sopro(0.34), -9, nome="sopra o pó"); poe(W("5.2", "so") + 0.02, apito(700, 1050, 0.18), -14, nome="o menino estica"); poe(W("5.2", "so") + 0.24, apito(700, 1050, 0.18), -14); poe(W("5.2", "alcanca") - 0.1, apito(620, 330, 0.3), -14, nome="desiste")
+poe(q("5b3", 0.1), vento(0.36, 260, 2400, 0.7), -9, pico_em=0.24, nome="puxam a coberta"); poe(q("5b3", 0.62), tum(82, 0.22, 0.06, 0.7), -5, nome="quadril na cama", heroi=True); poe(q("5b3", 0.63), nhec(0.8, 0.22), -12, nome="cama no lugar")
+# 5c: debaixo da cama
+poe(q("5c1", 0.16), toc(640, 0.07) + 0.6 * estalo(0.07, 1500, 7000, 0.008), -10, nome="a maçaneta mexe")
+for _k in range(4): poe(q("5c1", 0.3 + 0.17 * _k), borracha(190 + 20 * _k, 260 + 25 * _k, 0.16), -13, nome="empurra")
+poe(W("5.3", "porta") - 0.12, nhec(1.25, 0.32), -9, nome="a maçaneta gira", heroi=True)
+poe(W("5.3", "abre") + 0.02, vento(0.24, 300, 5200, 0.75), -4, pico_em=0.14, nome="VUP para debaixo da cama", heroi=True); poe(W("5.3", "abre") + 0.15, tum(68, 0.2, 0.05, 0.9), -9); poe(W("5.3", "abre") + 0.28, tum(190, 0.12, 0.03, 0.6), -11, nome="o menino cai sentado")
+poe(q("5c2", 0.34), toc(1500, 0.045), -15, nome="pisca"); poe(W("5.3", "debaixo") - 0.1, apito(420, 300, 0.2), -18, nome="a garra vem"); poe(W("5.3", "debaixo") + 0.14, borracha(320, 820, 0.2), -10, nome="puxa a orelha da meia"); poe(W("5.3", "debaixo") + 0.35, mola(880, 0.12), -13)
+B(q("5c3", 0.12), "bdae4c79b6", -13, corta=1.0, some=0.2); poe(q("5c3", 0.02), esfrega(0.3, 9, (900, 4800)), -11, nome="desliza no tapete"); poe(q("5c3", 0.32), toc(480, 0.09), -11, nome="para em pé"); poe(W("5.3", "pe"), acorde([(0, 1318), (0.03, 1661)], 0.6), -12, nome="todos os dentes", heroi=True); poe(q("5c3", 1.32), toc(1700, 0.04), -20, nome="pisca embaixo da cama")
+# 5d: a mãe
+_n = max(3, int((W("5.4", "noite") - q("5d")) / 0.37))
+for _k in range(_n): poe(q("5d", 0.05) + 0.37 * _k, tum(92, 0.16, 0.045, 0.5), -10 + 0.5 * _k, pan=-0.5 + 0.12 * _k, nome="bota cansada"); poe(q("5d", 0.16) + 0.37 * _k, sininho(2500 + 200 * (_k % 2), 0.12), -22, nome="ferramenta no cinto")
+poe(W("5.4", "inteira") + 0.21, tum(88, 0.3, 0.08, 1.0), -7, nome="rolo de corda", heroi=True); poe(W("5.4", "inteira") + 0.34, tum(110, 0.16, 0.04, 0.8), -13); poe(W("5.4", "inteira") + 0.4, sopro(0.4), -17, nome="ela respira")
+for _k in range(2): poe(W("5.4", "parafusos") + 0.02 + 0.22 * _k, toc(880, 0.09), -6, nome="toc toc no batente", heroi=True)
+poe(W("5.4", "ponte") + 0.1, xilo(659, 0.5), -17, nome="sorriso cansado")
+# 5e a 5g: só para me ver
+poe(q("5e", 0.15), esfrega(0.3, 5, (700, 3600)), -19, nome="ela se abaixa"); poe(W("5.5", "ver") - 0.06, sininho(2093, 0.5), -15, nome="tira a pena"); poe(W("5.5", "ver") + 0.4, apito(980, 760, 0.3), -20, nome="os dois olham a pena")
+poe(q("5f1", 0.14), sopro(0.32), -15, nome="enche o peito para contar"); poe(W("5.6", "grande") - 0.1, acorde([(0, 1046), (0.07, 1318), (0.14, 1568), (0.21, 2093)], 1.1), -12, nome="o sorriso dela", heroi=True)
+poe(q("5f3", 0.16), tum(190, 0.09, 0.022, 0.2), -13, nome="engole a verdade")
+for _k in range(2): poe(W("5.6", "sim") + 0.03 + 0.24 * _k, xilo(784 - 125 * _k, 0.3), -14, nome="faz que sim")
+for _k, _p in enumerate(("5g1", "5g2", "5g3", "5g4", "5g5")): quadro(q(_p, 0.0), -19); poe(q(_p, 0.12), xilo(784 * 2 ** (-2 * _k / 12), 0.35), -12, nome="sim, um tom mais baixo", heroi=True)
+poe(q("5g5", 0.5), nhec(2.2, 0.16), -22, nome="os olhos fecham")

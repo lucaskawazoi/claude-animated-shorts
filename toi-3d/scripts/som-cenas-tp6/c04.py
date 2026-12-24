@@ -1,0 +1,65 @@
+# Cena 4 · a briga silenciosa. O relógio é o ronco da avó, de quatro em quatro segundos, contado da palavra «Agora»: só dentro dele alguma coisa faz barulho. Fora dele, pelo, pena e respiração presa.
+_rk = lambda n: W("4.6", "agora") + 4.0 * n
+trilha("7079b8db22", q("4a1", 0.15), W("4.1", "bate") - 0.1, 8.0, M + 1.5, 0.3, 0.05); trilha("7079b8db22", q("4b1", 0.2), W("4.3", "lado") - 0.2, 16.0, M + 1, 0.4, 0.3)
+trilha("7079b8db22", q("4e1", 0.0), W("4.5", "espera") - 0.1, 30.0, M + 1, 0.2, 0.06)
+trilha("7079b8db22", q("4f1", 0.0), W("4.7", "travesseirada") - 0.55, 40.0, M + 3, 0.05, 0.05); trilha("7079b8db22", W("4.10", "correm") - 0.1, _rk(3) - 0.3, 48.0, M + 3.5, 0.08, 0.06); trilha("7079b8db22", q("4i1", 0.25), W("4.12", "levanta") - 0.05, 60.0, M + 1.5, 0.4, 0.12)
+trilha("82e493d547", W("4.12", "levanta"), W("4.12", "agora") - 0.1, 0.0, M + 3, 0.15, 0.05)
+noite(q("4a1"), q("4k1"), -34, 0.4); noite(q("4k2", 0.3), q("4k2", 2.2), -30, 0.5)
+# o ronco: alto no quarto da avó, abafado do lado de cá, e só um fôlego antes de cada um para o ouvido aprender a contar
+for _n, _db in ((-3, -3), (-2, -8), (-1, -8), (0, -8), (1, -9), (2, -12), (3, -9), (4, -11), (5, -7)): poe(_rk(_n), ronco(1.9), _db, pan=0.35, pico_em=0.32, tom=1.0 if _n == -3 else 0.94, corta=0.62 if _n == 5 else None, some=0.03, nome=f"RONCO {_n}", heroi=True)
+for _n in (-2, -1, 0, 1, 3): poe(_rk(_n) - 0.55, sopro(0.5), -21, pan=0.35, nome="a avó puxa o ar")
+# 4a: a cabeça no lustre
+poe(q("4a1", 0.1), rosna(1.2, 52, 74, 1.0, 0.5), -9, nome="ele se ergue"); poe(q("4a1", 0.35), nhec(0.55, 0.6), -17, nome="o chão reclama"); poe(q("4a1", 1.2), apito(420, 900, 0.45), -18, nome="o menino olha, olha, olha")
+B(W("4.1", "bate") + 0.06, "1a7a693c3b", -5, corta=1.5, some=0.3, heroi=True); poe(W("4.1", "bate") + 0.06, toc(300, 0.14, 1.4), -7, nome="testa")
+for _k in range(9): poe(W("4.1", "bate") + 0.14 + 0.075 * _k + 0.004 * _k * _k, sininho(2100 + 240 * (_k * 5 % 7), 0.35), -13 - 0.6 * _k, pan=0.3 if _k % 2 else -0.3, nome="cristais")
+poe(W("4.1", "lustre") + 0.1, toc(1600, 0.05, 0.5), -9, nome="segura: silêncio", heroi=True); poe(W("4.1", "lustre") + 0.38, sopro(0.3), -13, nome="xiu")
+# 4b: travesseiro no pé
+for _k in range(5): poe(q("4b1", 0.2 + 0.52 * _k), borracha(210, 300 + 20 * _k, 0.24), -14, pan=0.3 if _k % 2 else -0.3, nome="corda puxada")
+poe(W("4.2", "os") + 0.02, mola(300, 0.22), -14, nome="deu nó"); poe(W("4.2", "os") + 0.14, guincho(0.3, 1500, 1050), -14, nome="pede ajuda")
+poe(W("4.2", "travesseiro"), esfrega(0.4, 9, (900, 5000)), -16, nome="cordão"); poe(W("4.2", "cada") - 0.02, vento(0.14, 700, 4500, 0.7) + 0.8 * acorde([(0, 1318), (0.05, 1760)], 0.14), -9, nome="laço", heroi=True)
+for _k in range(2): poe(W("4.2", "pe") + 0.04 + 0.24 * _k, tum(180, 0.1, 0.02, 1.2), -14, nome="tapinha")
+# 4c: do outro lado
+poe(W("4.3", "sua") - 0.1, vento(1.1, 180, 1500, 0.6), -14, pan=0.2, nome="atravessa a parede")
+for _k in range(11): poe(_rk(-3) + 0.08 + 0.13 * _k, sininho(2900 + 120 * (_k % 2), 0.12), -17, pan=0.5, nome="a dentadura treme no copo")
+poe(_rk(-3) + 1.5, apito(1500, 900, 0.5), -21, pan=0.35, nome="a pena desce")
+# 4d: caem no ronco
+for _k in range(3): poe(q("4d1", 0.05 + 0.3 * _k), esfrega(0.18, 8, (1500, 7000)), -19, pan=0.3 if _k % 2 else -0.3, nome="pelo no pelo")
+poe(_rk(-2) - 0.62, apito(900, 260, 0.6), -16, nome="os dois tombam"); poe(_rk(-2), tum(44, 0.75, 0.2, 0.55), -1, nome="PUM no ronco", heroi=True); poe(_rk(-2) + 0.03, tum(120, 0.22, 0.05, 1.0), -7, pan=-0.4, nome="o menino")
+poe(q("4d2", 0.72), sopro(0.45), -13, nome="ufa"); poe(q("4d2", 0.8), bafo(0.6, 1.8), -14, pan=0.35)
+poe(_rk(-1) - 1.42, apito(820, 420, 0.38), -15, nome="começam a cair"); poe(_rk(-1) - 1.02, mola(230, 0.3), -9, nome="param no ar", heroi=True)
+for _k in range(3): poe(_rk(-1) - 0.8 + 0.24 * _k, nhec(1.7 + 0.15 * _k, 0.16), -17, nome="tremem"); poe(_rk(-1) - 0.7 + 0.24 * _k, estalo(0.04, 1500, 6000, 0.005) + 0.7 * toc(1900 + 150 * _k, 0.04, 0.4), -19, nome="pinga suor")
+poe(_rk(-1) + 0.11, tum(40, 0.85, 0.24, 0.55), 0, nome="PUM no ronco", heroi=True); poe(_rk(-1) + 0.15, tum(115, 0.22, 0.05, 1.0), -6, pan=0.4); poe(_rk(-1) + 0.2, sininho(2400, 0.3), -18)
+# 4e: devagar, espera, agora
+for _k in range(4): poe(q("4e1", 0.05 + 0.3 * _k), tum(75, 0.14, 0.04, 0.9), -14, pan=-0.3 + 0.15 * _k, nome="pata de travesseiro")
+poe(W("4.5", "joga"), nhec(1.05, 0.4), -13, nome="porta do armário"); poe(q("4e2", 0.0), apito(520, 250, W("4.5", "espera") - q("4e2")), -16, nome="câmera lenta"); poe(W("4.5", "espera"), mola(150, 0.25), -12, nome="trava", heroi=True)
+for _k in range(4): poe(W("4.5", "espera") + 0.2 + 0.25 * _k, toc(1500 - 350 * (_k % 2), 0.04, 0.35), -19, nome="tique")
+poe(W("4.5", "espera") + 0.45, sopro(0.42), -15, nome="o menino boceja")
+poe(_rk(0) - 0.04, vento(0.24, 300, 3800, 0.7), -5, pico_em=0.1, nome="arremesso", heroi=True); poe(_rk(0) + 0.18, tum(85, 0.3, 0.08, 1.5), -4, nome="casacos", heroi=True); poe(_rk(0) + 0.24, esfrega(0.3, 13, (900, 5200)), -11, pan=0.3, nome="cabides"); poe(_rk(0) + 0.4, tum(110, 0.18, 0.045, 0.9), -7, pan=0.3, nome="porta encosta")
+for _k in range(2): poe(_rk(0) + 0.6 + 0.14 * _k, estalo(0.05, 700, 5200, 0.009), -12, nome="limpa as mãos")
+# 4f: a melhor travesseirada
+for _k in range(2): poe(q("4f1", 0.18 + 0.32 * _k), vento(0.3, 250, 2600 + 900 * _k, 0.6), -9 + 2 * _k, pan=0.4 - 0.6 * _k, nome="sai girando")
+poe(W("4.7", "travesseirada") - 0.04, vento(0.3, 260, 4200, 0.92), -5, pico_em=0.28, nome="gira"); poe(W("4.7", "travesseirada"), tum(62, 0.5, 0.14, 1.6), 0, nome="TRAVESSEIRADA", heroi=True); poe(W("4.7", "travesseirada") + 0.02, estalo(0.12, 250, 3200, 0.03), -5, heroi=True)
+poe(W("4.7", "travesseirada") + 0.3, bafo(0.6, 1.7), -12, nome="ele perde o ar"); poe(W("4.7", "da"), apito(1100, 480, 0.6), -14, nome="vai tombando"); poe(q("4f3", 0.62), borracha(220, 420, 0.35), -11, nome="o menino segura o braço"); poe(q("4f3", 0.98), nhec(1.5, 0.2), -17, nome="espera o ronco")
+poe(_rk(1), tum(38, 0.95, 0.28, 0.6), 0, nome="PUM no ronco", heroi=True); poe(_rk(1) + 0.03, vento(0.5, 300, 5200, 0.2), -9, nome="penas")
+# 4g/4h: a pena no nariz
+for _k in range(4): poe(W("4.8", "uma") - 0.05 + 0.2 * _k, apito(1500 - 190 * _k, 1290 - 190 * _k, 0.17), -17, pan=0.25 if _k % 2 else -0.25, nome="a pena desce")
+poe(W("4.8", "nariz") - 0.08, sininho(2637, 0.4), -10, nome="pousa", heroi=True)
+for _k in range(3): poe(W("4.8", "nariz") + 0.2 + 0.17 * _k, esfrega(0.12, 18, (3000, 9500)), -15 + _k, nome="coça")
+for _k in range(3): poe(W("4.9", "puxa") - 0.12 + 0.3 * _k, vento(0.3, 300 + 120 * _k, 1800 + 700 * _k, 0.8), -11 + 1.5 * _k, nome="a, aa, aaa")
+for _k in range(7): poe(W("4.10", "correm") - 0.12 + 0.09 * _k, passo(1.2) if _k % 2 else tum(70, 0.12, 0.035, 0.9), -13 + 0.4 * _k, pan=-0.4 + 0.1 * _k, nome="correm")
+for _k in range(4): poe(W("4.10", "tapar") + 0.03 + 0.13 * _k, tum(210 + 30 * _k, 0.09, 0.02, 0.9), -7 + 0.5 * _k, nome="mão")
+poe(q("4h3", 0.1), borracha(170, 760, 1.25), -9, nome="a pressão sobe", heroi=True); poe(q("4h3", 0.25), rola(1.15), -14)
+for _k in range(2): poe(q("4h3", 0.62 + 0.3 * _k), apito(380 + 160 * _k, 620 + 160 * _k, 0.24), -11, pan=-0.5 + _k, nome="orelha enche")
+poe(_rk(3), estalo(0.3, 300, 8000, 0.08) + 0.8 * tum(55, 0.3, 0.09, 0.8), 0, nome="ESPIRRO PELAS ORELHAS", heroi=True)
+for _k in range(2): poe(_rk(3) + 0.03, apito(900 + 220 * _k, 2600 + 300 * _k, 0.5, 0.6), -8, pan=-0.8 + 1.6 * _k, nome="vapor")
+poe(_rk(3) + 0.35, apito(1500, 700, 0.55, 1.0, 0.06), -14, pan=0.5, nome="a meia sai girando")
+# 4i/4j: de costas
+poe(W("4.11", "abaixa"), nhec(0.7, 0.45), -14, nome="abaixa"); poe(W("4.11", "costas"), esfrega(0.3, 8, (900, 4800)), -18); poe(W("4.11", "voce") - 0.02, acorde([(0, 440), (0.02, 466)], 0.7), -10, nome="o menino vê a vassoura", heroi=True)
+for _k in range(4): poe(W("4.11", "amarrar") + 0.02 + 0.26 * _k, borracha(240, 330, 0.18), -15, nome="cordão")
+poe(W("4.11", "pe") - 0.12, vento(0.5, 180, 900, 0.8), -14, nome="atrás dele, uma sombra sobe")
+poe(W("4.12", "levanta"), borracha(110, 190, 1.0), -14, nome="ergue a vassoura"); poe(W("4.12", "vassoura") + 0.15, rufo(W("4.12", "agora") - W("4.12", "vassoura") - 0.25, 1.6), -13, nome="rufo")
+poe(W("4.12", "agora") + 0.05, sopro(0.4), -17, nome="espera o ronco"); poe(_rk(5) - 0.16, vento(0.26, 220, 4200, 0.95), -5, pico_em=0.24, nome="o golpe desce", heroi=True)
+# o nhec corta tudo, até o ronco
+NH(q("4k1", 0.04), -1, 1.0); poe(q("4k1", 0.3), acorde([(0, 2637), (0.1, 3136)], 0.5), -21, nome="brilhinhos")
+poe(q("4k2", 0.42), nhec(1.4, 0.18), -17, nome="vira a cabeça"); poe(q("4k2", 0.86), toc(900, 0.06), -12, nome="vê o menino", heroi=True)
+for _k in range(4): poe(q("4k2", 1.2 + 0.25 * _k), esfrega(0.2, 5, (1200, 6500)), -11, pan=-0.2 + 0.1 * _k, nome="varre, distraído")

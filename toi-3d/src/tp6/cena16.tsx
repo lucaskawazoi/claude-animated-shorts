@@ -1,0 +1,94 @@
+// TP6 · cena 16, dias depois: tudo o que era de um passa a ser do outro. O risco, o ombro, a luzinha e o segredo.
+// Esboço com o que já existe: quarto, banco e muro do recreio (cena 6), `Montanha` (cena 6), batente (cena 3), `Luazinha`, `Laco`, `Pombo`.
+import React from "react";
+import { F, PoseP, naCabeca, seq, solve, soma } from "../v4/cena-util";
+import { PI, V3, cl, ease, kf, mix, mix3, ring, sm, win } from "../v4/num";
+import type { Cam, Saida } from "../v4/palco";
+import { At, P0 } from "../v4/util-l2";
+import { Patio } from "../v4/mundo";
+import { Pombo } from "../v4/coisas-l1";
+import { tremor } from "../v4/efeitos";
+import { DUDA, TEO } from "../elenco/gente";
+import { A, C6, PAL, Plano6, pl } from "./t6";
+import { Bicho, CARA, Cara } from "./bicho";
+import { Luazinha } from "./coisas6";
+import { EU, EUDIA } from "./gente6";
+import { Quarto6, RISCOS_1ANO } from "./quarto6";
+import { Ele, leva } from "./u6";
+import { BAT, Laco, RiscoVivo, doMundo, encosta, encostaB, foto6 } from "./cena03";
+import { BZ, CAM6J, Casaco6, Correria, LIA_TOPO, MU, Montanha, Muro6, PM, RecreioBanco, YB, conta, noMuro, pes, sentaEm, sol6, tarde } from "./cena06";
+
+const L = (id: string, d = -0.14) => A(id) + d;
+/** a altura dele hoje. O outro risco cai em cima deste */
+export const IGUAL = 1.31;
+
+// ---------------- 16a · a noite sem luta ----------------
+/** os dois em guarda, por costume. O chinelo desce primeiro */
+const p16a1 = (c: C6): Saida => { const { tt, t, x } = c, de = x(PAL("16.1", "nao")) - 0.15, k = ease("io", cl((tt - de) / 0.45)), k2 = ease("io", cl((tt - de - 0.22) / 0.45)), cam: Cam = leva(cl(tt / c.d), { p: [-0.75, 1.02, 3.0], l: [-0.72, 0.78, 0.3], fov: 37 }, { p: [-0.85, 1.0, 2.75], l: [-0.76, 0.8, 0.3], fov: 36 });
+  const at: At = (u) => ({ p: soma(seq(u, [[0, [F.determinado, { ag: 0.18, cp: 0.12, f0: [0.12, 0, 0.12], f1: [0.12, 0, -0.12], m1: [0.42, 0.72, 0.2], h1: "punho", m0: [0.1, -0.2, 0.62], h0: "aberta", ny: -0.1 }]], [de, [F.neutro, { ag: 0.03, cp: 0, m1: [0.22, -0.82, 0.2], h1: "punho", m0: [0.18, -0.85, 0.1], h0: "solta", ny: -0.05 }], 0.4], [de + 0.62, [F.sorriso, { ms: 0.5, nr: 0.12, gx: -0.3 }], 0.2]]), { ag: 0.03 * Math.sin(u * 7) * (1 - k) }), w: { pos: [-1.4, 0, 0.55], ry: 0.72 } });
+  const cara: Cara = { ...CARA.mau, o0: mix(0.75, 1.0, k2), o1: mix(0.75, 1.0, k2), a: mix(-0.9, 0.35, k2), b: mix(-0.2, 0.3, k2), mo: mix(0.6, 0.05, k2), mc: mix(0.5, 0.7, k2), gx: -0.35 };
+  return foto6(cam, (<><Quarto6 t={t} hora="noite" porta={{ riscos: RISCOS_1ANO }} /><Ele d={EU} at={at} c={c} cam={cam} q={1200} chin={{ i: 1, incl: 0.2 }} /><Bicho p={[-0.12, 0, 0.28]} ry={-0.7} k={IGUAL} t={t} cara={cara} orelha={[mix(0.7, 0.2, k2), mix(0.55, 0.15, k2)]} m0={mix3([-0.45, 0.95, 0.16], [-0.42, 0.24, 0.12], k2) as V3} m1={mix3([0.45, 0.95, 0.16], [0.42, 0.24, 0.12], k2) as V3} h0={k2 < 0.5 ? "gancho" : "aberta"} h1={k2 < 0.5 ? "gancho" : "aberta"} /></>), { hora: "noite", foco: [-0.9, 0.9, 0.5], faixa: 1.8, alvo: [-0.8, 0.8, 0.4], r: 2 }); };
+/** encostados no batente, queixo para cima; um risco, o outro risco: o mesmo lugar. Aí batem as mãos, de propósito */
+const p16a2 = (c: C6): Saida => { const { tt, t, x } = c, r0 = 0.5, r1 = 1.05, ve = x(PAL("16.2", "mesmo")) - 0.05, ba = x(PAL("16.2", "tamanho")) + 0.32, v = tt - ba, cam: Cam = leva(ease("io", cl(tt / (ve + 0.2))), { p: [-0.35, 1.12, 1.35], l: [-2.3, 0.86, 0.34], fov: 41 }, { p: [-0.6, 1.16, 1.12], l: [-2.3, 0.96, 0.34], fov: 38 });
+  const b = encostaB(IGUAL), arma = sm(ba - 0.42, ba - 0.16, tt), bate = ease("in", cl((tt - ba + 0.12) / 0.12)), solta = sm(0.12, 0.5, v), P: V3 = [-1.92 + 0.02 * ring(v, 24, 8), 0.86, 0.36], AF: V3 = [-1.86, 0.98, -0.05], AB: V3 = [-1.86, 0.98, 0.78], pe = cl(arma - solta);
+  const at: At = (u) => ({ p: seq(u, [[0, [F.determinado, { np: -0.12, cp: -0.05, sh: 0.4, gx: -0.5, gy: 0.5, mw: 0.4, m0: [0.1, -0.9, 0.1], m1: [0.1, -0.9, 0.1] }]], [r1 + 0.25, [F.neutro, { np: 0, sh: 0, ny: -0.35, gx: -0.75, gy: 0.35 }], 0.2], [ve, [F.espanto, { ny: -0.55, gx: -0.6, gy: 0.4, mo: 0.2 }], 0.14], [ve + 0.5, [F.sorriso, { ny: -0.4, gx: -0.6, gy: 0.05 }], 0.16], [ba, [F.alegre, { ny: -0.3, gx: -0.4, fe: 0, o0: 1.05, o1: 1.05, mo: 0.4 }], 0.08]]), w: { ...encosta(EU), w0: [mix3(AF, P, bate) as V3, pe] } });
+  const cara: Cara = tt < ve ? { ...CARA.espia, o0: 1.0, o1: 1.0, gx: 0.5, gy: 0.7, mc: 0.1 } : { ...CARA.doce, o0: 1.1, o1: 1.1, gx: 0.65, gy: 0.2, mo: v > 0 ? 0.25 : 0, te: 0.5 };
+  return foto6(cam, (<><Quarto6 t={t} hora="noite" sem={["dir"]} porta={{ riscos: RISCOS_1ANO }} /><Ele d={EU} at={at} c={c} cam={cam} q={1400} vida={0.5} /><Bicho {...b} t={t} cara={cara} orelha={[0.35 + 0.3 * ring(v, 14, 4), 0.3]} m0={[-0.42, 0.22, 0.14]} m1={mix3([0.42, 0.22, 0.14], doMundo(b, mix3(AB, P, bate) as V3), pe) as V3} h1="aberta" /><RiscoVivo y={IGUAL} q={0} u={ease("out", cl((tt - r0) / 0.35))} /><RiscoVivo y={IGUAL + 0.004} q={1} u={ease("out", cl((tt - r1) / 0.35))} /></>), { hora: "noite", foco: [-2.2, 1.05, 0.3], faixa: 1.3, alvo: [-2.2, 0.8, 0.35], r: 1.7, dir: [0.9, 0.7, 0.5], k: 1.15, tremor: tremor(tt, [[ba, 0.008]]) }); };
+
+// ---------------- 16b · «Então o seu olho é dessa cor» ----------------
+const EX = 7.2, DX = 7.68, naoBanco = (d: typeof DUDA, x: number, ry = 0) => sentaEm(d, x, YB, BZ + 0.1, ry), PEU: PoseP = { ...pes(EUDIA, YB, 0.8), m0: [0.06, -0.6, 0.42], m1: [0.06, -0.62, 0.4] }, PDU: PoseP = { ...pes(DUDA, YB, 0.72), sh: 0.4 };
+const banco = (cam: Cam, c: C6, nos: React.ReactNode, o: Partial<Saida> & { alvo?: V3; r?: number } = {}) => sol6(cam, <><RecreioBanco c={c} cam={cam} n={3} />{nos}</>, { alvo: [7.4, 1, BZ], r: 1.8, foco: [7.4, 1.1, BZ + 0.2], faixa: 0.9, boke: 1.4, ...o });
+/** ela chega perto demais. Ele descobre que não sabe onde pôr o olho */
+const p16b1 = (c: C6): Saida => { const { tt } = c, k = ease("io", cl((tt - 0.35) / 1.5)), cam: Cam = leva(cl(tt / c.d), { p: [7.05, 1.2, BZ + 2.6], l: [7.42, 1.05, BZ], fov: 33 }, { p: [7.1, 1.2, BZ + 2.1], l: [7.42, 1.1, BZ], fov: 32 });
+  const eu: At = (u) => ({ p: soma(seq(u, [[0, [F.neutro, PEU, { ny: 0.08, o0: 0.95, o1: 0.95 }]], [0.9, [F.espanto, { gx: 0.95, mo: 0.05, ny: 0.1, sh: 0.4 }], 0.12], [1.5, [F.vergonha, { blush: 0.9, gx: -0.5, gy: 0.2, sh: 0.8, tu: 0.6 }], 0.14], [2.1, [{ gx: 0.9 }], 0.08]]), { cr: -0.14 * k, nr: -0.06 * k }), w: naoBanco(EUDIA, EX, 0.12) });
+  const du: At = () => ({ p: P0(F.neutro, PDU, { o0: 1.05, o1: 1.05, b0: 0.2, b1: 0.35, mw: 0.3, ny: mix(-0.4, -0.85, k), gx: -0.4, cr: mix(0, -0.34, k), cp: mix(0.1, 0.18, k), nr: 0.12 * k, m0: [-0.2, -0.42, 0.55], m1: [-0.2, -0.42, 0.55], h0: "punho", h1: "punho" }), w: naoBanco(DUDA, DX, -0.18) });
+  return banco(cam, c, <><Ele d={EUDIA} at={eu} c={c} cam={cam} q={1400} /><Ele d={DUDA} at={du} c={c} cam={cam} q={1300} seed={8} /></>); };
+const PERTO: PoseP = { ny: -0.8, cr: -0.34, cp: 0.18, nr: 0.12, m0: [-0.2, -0.42, 0.55], m1: [-0.2, -0.42, 0.55], h0: "punho", h1: "punho" };
+const p16b2 = (c: C6): Saida => { const { tt, x } = c, ol = x(PAL("16.4", "olho")), cam: Cam = leva(cl(tt / c.d), { p: [6.98, 1.2, BZ + 1.75], l: [7.44, 1.12, BZ + 0.1], fov: 32 }, { p: [7.0, 1.19, BZ + 1.55], l: [7.44, 1.13, BZ + 0.1], fov: 31 });
+  const du: At = (u) => ({ p: seq(u, [[0, [F.neutro, PDU, PERTO, { o0: 1.05, o1: 1.05, b0: 0.3, b1: 0.3, gx: -0.3 }]], [ol - 0.1, [F.fofo, PERTO, { tears: 0, nr: 0.22, blush: 0.3 }], 0.2]]), w: naoBanco(DUDA, DX, -0.18) });
+  return banco(cam, c, <><Ele d={EUDIA} at={(u) => ({ p: soma(P0(F.vergonha, PEU, { blush: 0.9, ny: 0.22, gx: 0.8, gy: 0.05, mv: 0.4, sh: 0.7, cr: -0.12, o0: 1.1, o1: 1.1, tu: 0.5 }), { tu: 0.25 * Math.sin(u * 9) * win(u, ol, ol + 0.8, 0.1) }), w: naoBanco(EUDIA, EX, 0.12) })} c={c} cam={cam} q={1300} /><Ele d={DUDA} at={du} c={c} cam={cam} q={1536} seed={8} diz={[A("16.4"), PAL("16.4", "ela") - 0.06]} /></>, { faixa: 0.7 }); };
+/** a cara dele quando alguém repara */
+const p16b3 = (c: C6): Saida => { const { tt } = c, cam: Cam = leva(cl(tt / c.d), { p: [7.36, 1.24, BZ + 1.35], l: [7.24, 1.18, BZ + 0.1], fov: 31 }, { p: [7.35, 1.24, BZ + 1.2], l: [7.24, 1.19, BZ + 0.1], fov: 30 });
+  return banco(cam, c, <><Ele d={EUDIA} at={(u) => ({ p: soma(seq(u, [[0, [F.espanto, PEU, { blush: 0.9, ny: 0.2, gx: 0.6, mo: 0.06, sh: 0.6, cr: -0.12 }]], [0.35, [F.fofo, { tears: 0.35, blush: 1, mo: 0.1, mc: 0.7 }], 0.16]]), { tu: 0.8 * ease("elas", cl((u - 0.35) / 0.5)) }), w: naoBanco(EUDIA, EX, 0.12) })} c={c} cam={cam} q={1536} /><Ele d={DUDA} at={() => ({ p: P0(F.fofo, PDU, PERTO, { tears: 0 }), w: naoBanco(DUDA, DX, -0.18) })} c={c} cam={cam} q={600} seed={8} /></>, { faixa: 0.5, alvo: [7.25, 1.15, BZ + 0.1], r: 1.3 }); };
+/** ela dormindo no ombro dele: `k` 0 sentada → 1 caída */
+const DORMEDU = (k: number, T: number): PoseP => ({ ...F.dormindo, ...PDU, mo: 0.1 + 0.05 * Math.sin(T * 1.7), br: 0.03 * Math.sin(T * 1.7), cr: mix(-0.3, -0.5, k), cp: 0.14, ny: mix(-0.6, -0.25, k), nr: mix(0.12, -0.62, k), np: 0.16, m0: [0.0, -0.62, 0.42], m1: [0.0, -0.62, 0.42], h0: "solta", h1: "solta" });
+const DURO: PoseP = { ...F.espanto, ...PEU, blush: 1, mo: 0.05, mw: 0.3, sh: 0.55, ny: 0.02, gx: 0.2, o0: 1.3, o1: 1.3, tu: 1 };
+const p16b4 = (c: C6): Saida => { const { tt, t } = c, k = ease("in", cl((tt - 0.12) / 0.3)), v = tt - 0.42, q = v > 0 ? 0.05 * ring(v, 18, 6) : 0, cam: Cam = leva(cl(tt / c.d), { p: [7.0, 1.2, BZ + 2.35], l: [7.4, 1.05, BZ], fov: 32 }, { p: [7.05, 1.2, BZ + 2.15], l: [7.38, 1.07, BZ], fov: 31 });
+  const eu: At = (u) => ({ p: soma(seq(u, [[0, [F.fofo, PEU, { tears: 0, blush: 0.8, ny: 0.2, gx: 0.6 }]], [0.44, [DURO], 0.06, "out"]]), { cr: -q, sq: -0.5 * q }), w: naoBanco(EUDIA, EX, 0.12) });
+  return banco(cam, c, <><Ele d={EUDIA} at={eu} c={c} cam={cam} q={1400} vida={tt > 0.5 ? 0 : 0.6} /><Ele d={DUDA} at={() => ({ p: P0(DORMEDU(cl(k + q), t)), w: naoBanco(DUDA, mix(DX, DX - 0.1, k), -0.05) })} c={c} cam={cam} q={1300} seed={8} vida={0.2} /></>, { faixa: 1 }); };
+/** duro feito nhec: pousa um pombo no topete, e ele não mexe nem o ar. Só os olhos sobem */
+const p16b5 = (c: C6): Saida => { const { tt, t } = c, po = 0.72, ch = ease("out", cl(tt / po)), v = tt - po, cam: Cam = leva(cl(tt / c.d), { p: [7.02, 1.28, BZ + 2.4], l: [7.36, 1.2, BZ], fov: 34 }, { p: [7.05, 1.28, BZ + 2.25], l: [7.36, 1.2, BZ], fov: 34 });
+  const eu: At = (u) => ({ p: seq(u, [[0, [DURO, { tu: 0.4 }]], [po + 0.12, [{ gy: 0.9, gx: 0, o0: 1.35, o1: 1.35, np: 0 }], 0.08], [po + 0.62, [{ gy: 0, gx: 0.85 }], 0.1]]), w: naoBanco(EUDIA, EX, 0.12) }), s = eu(tt), h = naCabeca(EUDIA, solve(EUDIA, s.p, s.w), [0, 0.5, 0.02]), P: V3 = [mix(5.7, h[0], ch), mix(2.5, h[1], ch) + 0.1 * Math.sin(PI * ch), mix(BZ - 0.5, h[2], ch)];
+  return banco(cam, c, <><Ele d={EUDIA} at={eu} c={c} cam={cam} q={1400} vida={0} semMola /><Ele d={DUDA} at={() => ({ p: P0(DORMEDU(1, t)), w: naoBanco(DUDA, DX - 0.1, -0.05) })} c={c} cam={cam} q={1200} seed={8} vida={0.2} /><Pombo p={P} ry={v > 0 ? 0.35 : 1.2} s={1.0} t={t} voa={v < 0 ? 1 : 0} cab={[0.3 * sm(0.3, 0.45, v), 0, 0]} /></>, { faixa: 1.1 }); };
+/** o casaco, dobrado com uma mão só, vai para debaixo da cabeça dela. O mesmo cuidado, devolvido */
+const p16b6 = (c: C6): Saida => { const { tt, t } = c, d0 = 1.0, en = ease("io", cl((tt - 1.15) / 0.4)), ap = sm(1.5, 1.7, tt), CO: V3 = [EX - 0.02, 0.62, BZ + 0.46], OM: V3 = [EX + 0.3, 0.86, BZ + 0.16], K = mix3(CO, OM, en) as V3, g = Math.sin(PI * cl(tt / 0.5)) - Math.sin(PI * cl((tt - 0.5) / 0.5)), cam: Cam = leva(cl(tt / c.d), { p: [6.95, 1.22, BZ + 2.0], l: [7.34, 0.98, BZ + 0.05], fov: 33 }, { p: [7.0, 1.2, BZ + 1.8], l: [7.36, 1.02, BZ + 0.05], fov: 32 });
+  const eu: At = (u) => ({ p: seq(u, [[0, [DURO, { tu: 0.6, gy: -0.7, gx: 0.1, np: 0.1, o0: 1.05, o1: 1.05, mv: 0.5 }]], [1.1, [F.determinado, { blush: 0.8, gx: 0.75, gy: -0.2, ny: 0.2, np: 0.06 }], 0.14], [1.72, [F.fofo, { tears: 0, blush: 0.9, ny: 0.12, gx: 0.5, np: 0 }], 0.2]]), w: { ...naoBanco(EUDIA, EX, 0.12), w0: [[K[0] - 0.1 + 0.1 * g * (1 - en), K[1] + 0.09 + 0.05 * Math.abs(g), K[2] + 0.07], 1 - sm(1.8, 2.0, tt)] } });
+  return banco(cam, c, <><Ele d={EUDIA} at={eu} c={c} cam={cam} q={1400} vida={0.15} semMola /><Ele d={DUDA} at={() => ({ p: P0(DORMEDU(1, t), { nr: -0.62 + 0.34 * win(tt, 1.1, 1.75, 0.18) + 0.08 * ap, mc: 0.7 * ap }), w: naoBanco(DUDA, DX - 0.1, -0.05) })} c={c} cam={cam} q={1300} seed={8} vida={0.2} /><Casaco6 p={K} r={[0.25 * (1 - en), 0.1, -0.5 * en]} s={0.72} u={cl(tt / d0)} fofo={ap} /></>, { faixa: 0.9 }); };
+
+// ---------------- 16c · a luzinha, de presente ----------------
+const MX = MU[0], MZ = MU[2];
+const p16c = (c: C6): Saida => { const { tt, t, x } = c, da = 0.25, pg = x(PAL("16.7", "dele")) - 0.05, pr = x(PAL("16.7", "de")) + 0.15, e = ease("back", cl((tt - da) / 0.35)), vem = ease("io", cl((tt - pg) / 0.4)), Q: V3 = mix3([MX + 0.5, 0.62, MZ + 0.42], [MX + 0.36, 0.88, MZ + 0.58], e) as V3, R = mix3(Q, [MX + 0.06, 0.84, MZ + 0.6], vem) as V3, cam: Cam = leva(cl(tt / c.d), { p: [MX + 0.12, 1.26, MZ + 2.75], l: [MX + 0.36, 1.08, MZ + 0.1], fov: 35 }, { p: [MX + 0.14, 1.22, MZ + 2.1], l: [MX + 0.28, 1.08, MZ + 0.1], fov: 35 });
+  const te: At = (u) => ({ p: seq(u, [[0, [F.neutro, pes(TEO, 0.5, 0.75), { ny: -0.55, gx: -0.4, gy: -0.3, h0: "aberta", h1: "aberta", m1: [0.05, -0.5, 0.5], cp: 0.1 }]], [da, [F.esperanca, { gy: 0, cr: -0.1 }], 0.16], [pg + 0.45, [F.sorriso, { ny: -0.35, gx: -0.2, m1: [0.1, -0.7, 0.35] }], 0.2], [pr + 0.35, [F.prosa, { ny: 0.25, gx: 0.6, gy: 0.4, sh: 0.6, blush: 0.5 }], 0.18]]), w: { ...noMuro(TEO, 0.72, -0.2), w0: [[R[0] + 0.07, R[1] - 0.07, R[2] - 0.02], 1 - sm(pg + 0.35, pg + 0.55, u)] } });
+  const eu: At = (u) => ({ p: seq(u, [[0, [F.neutro, { f0: [0.05, 0.34, 0.72], f1: [0.05, 0.3, 0.74], ny: 0.45, gx: 0.5, m0: [-0.1, -0.6, 0.45], m1: [-0.1, -0.6, 0.45] }]], [da + 0.25, [F.espanto, { gy: -0.45, np: 0.12, ny: 0.35, mo: 0.12, h0: "aberta", h1: "aberta" }], 0.14], [pg + 0.4, [F.fofo, { tears: 0.2, np: 0.2, gy: -0.65, ny: 0.05, gx: 0 }], 0.2], [pr + 0.45, [F.sorriso, { ny: 0.42, gx: 0.6, gy: 0.1, np: 0, tears: 0, blush: 0.4 }], 0.2]]), w: { ...noMuro(EUDIA, 0), w0: [[R[0] - 0.08, R[1] - 0.07, R[2]], sm(pg - 0.15, pg + 0.1, u)], w1: [[R[0] + 0.08, R[1] - 0.09, R[2]], sm(pg - 0.15, pg + 0.1, u)] } });
+  return sol6(cam, (<><Patio t={t} semBanco /><Correria c={c} cam={cam} dz={-9} n={2} /><Muro6 /><Ele d={EUDIA} at={eu} c={c} cam={cam} q={1300} /><Ele d={TEO} at={te} c={c} cam={cam} q={1300} seed={2} /><Luazinha p={R} r={[0, 0, 0.12 * Math.sin(tt * 4) * (1 - vem)]} s={0.18} luz={0.75 * sm(da, da + 0.3, tt)} /><Laco p={[R[0] + 0.045, R[1] + 0.105, R[2] + 0.03]} r={[0, 0, -0.35]} s={0.07} c="#ff5f6d" /></>), { alvo: [MX + 0.3, 1.0, MZ], r: 1.9, foco: [MX + 0.3, 1.05, MZ + 0.4], faixa: 0.9 }); };
+
+// ---------------- 16d · a montanha escuta ----------------
+/** ele por baixo da cama, só a cabeça de fora: a orelha da meia se levanta e vira para a Lia. `k` 0 caída → 1 em pé, de lado para ela */
+export const Escuta16: React.FC<{ t: number; k: number; sai?: number }> = ({ t, k, sai = 1 }) => <Bicho p={[-1.2, mix(-1.35, -0.845, sai), -0.5]} ry={0.55 + 0.25 * k} k={IGUAL} t={t} semPe orelha={[mix(-0.35, 0.75, k), mix(-0.3, 0.1, k)]} bal={0.6 * Math.sin(t * 5) * k * (1 - k) * 4} incl={[0, 0, -0.1 * k]} cara={{ ...CARA.doce, o0: 0.95, o1: 0.95, gx: 0.55, gy: 0.25, pu: 1.1, mo: 0, mc: 0.3 }} m0={[-0.4, 0.1, 0.1]} m1={[0.4, 0.1, 0.1]} />;
+const ACORDADO: PoseP = { ...F.neutro, fe: 0, o0: 0.95, o1: 0.95, mo: 0, br: 0 };
+/** ela sobe; ele, que «dorme», abre um olho e fecha antes que ela veja */
+const p16d1 = (c: C6): Saida => { const { tt, x } = c, so = x(PAL("16.8", "sobe")) - 0.2, k = ease("back", cl((tt - so) / 0.55)), ab = win(tt, 0.7, so + 0.35, 0.1), ab2 = sm(so + 0.75, so + 0.87, tt), cam: Cam = leva(cl(tt / c.d), { p: [0.25, 0.86, 2.85], l: [0.02, 0.5, 0.45], fov: 36 }, { p: [0.35, 0.84, 2.5], l: [0.14, 0.54, 0.45], fov: 35 }), T = LIA_TOPO(0);
+  const li: At = (u) => ({ p: soma(seq(u, [[0, [F.determinado, { cp: 0.5, pp: 0.25, np: -0.2, ny: -0.5, m0: [0.3, -0.35, 0.6], m1: [0.3, -0.35, 0.6], h0: "aberta", h1: "aberta", f0: [0.05, 0.15, 0.3], f1: [0.05, 0.02, -0.2] }]], [so + 0.5, [F.sorriso, { cp: 0.2, ny: -0.35, f0: [0.1, 0.5, 0.75], f1: [0.05, 0.2, 0.7], m0: [0.2, -0.4, 0.5], m1: [0.3, -0.5, 0.3] }], 0.25]]), { y: 0.14 * Math.sin(PI * cl(k)) }), w: { ...T.w, w0: undefined, pos: mix3([-0.72, 0.18, PM[2] - 0.05], T.w.pos, k) as V3 } });
+  return tarde(cam, <Montanha c={c} cam={cam} lia={li} sobe={0.8} sol={0.35} ele={{ ...F.dormindo, o0: Math.max(0.75 * ab, 0.9 * ab2), o1: 0.9 * ab2, fe: ab > 0 || ab2 > 0 ? 0 : -1, gx: -0.3 * ab, gy: 0.5, mo: 0.04, mc: 0.4 * ab2, br: 0 }}><Escuta16 t={c.t} k={0} sai={0.35 * sm(1.6, 2.2, tt)} /></Montanha>, { r: 2.1, foco: [0.1, 0.5, 0.6], faixa: 1.4 }); };
+/** o segredo; e, de baixo da cama, a orelha da meia */
+const p16d2 = (c: C6): Saida => { const { tt, t } = c, cam: Cam = leva(cl(tt / c.d), CAM6J, { ...CAM6J, p: [0.6, 0.9, 2.25] }), li: At = (u) => { const b = LIA_TOPO(u); return { p: soma(b.p, conta(u)), w: b.w }; };
+  return tarde(cam, <Montanha c={c} cam={cam} lia={li} sobe={0.9} sol={0.45} ele={{ ...ACORDADO, gx: -0.35, gy: 0.5, b0: 0.1, b1: 0.2 }}><Escuta16 t={t} sai={ease("back", cl(tt / 0.35)) * 0.65 + 0.35} k={ease("back", cl((tt - 0.4) / 0.4))} /></Montanha>, { foco: [0.38, 0.6, 0.65], faixa: 1.6 }); };
+/** a cara dele, sozinha, mudando com o que ela conta. Nós não ouvimos */
+const p16d3 = (c: C6): Saida => { const { tt, t } = c, cam: Cam = leva(cl(tt / c.d), { p: [0.52, 0.62, 2.05], l: [0.3, 0.46, 0.52], fov: 31 }, { p: [0.46, 0.55, 1.75], l: [0.34, 0.41, 0.52], fov: 30 }), li: At = (u) => { const b = LIA_TOPO(u); return { p: soma(b.p, u < 1.9 ? conta(u + 1.2) : { mc: 0.3 * sm(1.9, 2.1, u) }), w: b.w }; };
+  const T = (a: number, b: number) => sm(a, b, tt), es = T(0.35, 0.5), te = T(0.95, 1.25), ri = T(1.7, 2.1);
+  return tarde(cam, <Montanha c={c} cam={cam} lia={li} sobe={0.92} sol={0.55} q={1536} ele={{ ...ACORDADO, o0: mix(0.95, 1.2, es) - 0.35 * ri, o1: mix(0.95, 1.2, es) - 0.35 * ri, b0: 0.15 + 0.6 * es - 0.3 * ri, b1: 0.15 + 0.6 * es - 0.3 * ri, a0: 0.75 * te, a1: 0.75 * te, tears: 0.45 * te, mo: 0.12 * es * (1 - ri), mr: es, mc: 0.9 * ri - 0.1, mw: mix(0.35, 0.55, ri), blush: 0.5 * ri, gx: kf(tt, [[0, -0.35], [0.35, 0.1], [0.95, 0.1], [1.2, -0.5], [1.7, -0.5], [2.0, 0]]), gy: 0.4 - 0.5 * ri }}><Escuta16 t={t} k={1} /></Montanha>, { foco: [0.4, 0.42, 0.7], faixa: 0.7 }); };
+
+export const C16: Plano6[] = [
+  pl("16a1", L("16.1"), p16a1), pl("16a2", L("16.2"), p16a2), pl("16b1", L("16.3"), p16b1), pl("16b2", L("16.4"), p16b2), pl("16b3", PAL("16.4", "ela") - 0.14, p16b3), pl("16b4", L("16.5"), p16b4), pl("16b5", L("16.6"), p16b5), pl("16b6", PAL("16.6", "esperando") - 0.14, p16b6),
+  pl("16c", L("16.7"), p16c), pl("16d1", L("16.8"), p16d1), pl("16d2", PAL("16.8", "conta") - 0.16, p16d2), pl("16d3", L("16.9"), p16d3),
+];

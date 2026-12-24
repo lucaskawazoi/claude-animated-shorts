@@ -124,7 +124,7 @@ const p17f2 = (c: C6): Saida => { const { tt, t } = c, u = cl((tt - 0.1) / (c.d 
   const at = NAC(deitado9([[0, [F.dormindo, { ny: -0.5, np: 0.24, ms: 0.6 }]]]), s);
   return n17(cam, <><Q17 t={t} semChao cob={cobre(t, 1)} sobe={s} /><Ele at={at} c={c} cam={cam} q={900} vida={0.5} semMola /><Pezao p={PE(s)} meia mex={0.4 * Math.sin((tt - c.d + 0.6) * 12) * win(tt, c.d - 0.6, c.d - 0.08)} />{k > 0.03 ? <Vem k={k} ate={T} curva={0.3} unha={[0.3, 1, 0.4]} /> : null}</>, { foco: [-1.1, 0.8, -0.6], faixa: 2.4, boke: 0.9, alvo: [-1.0, 0.7, -0.6], r: 1.9 }); };
 /** lá fora, atrás do telhado, uma orelha. A meia é a mesma cor de sempre; esta é nova */
-const p17f3 = (c: C6): SaidaC => { const { tt, t } = c, d = ease("io", cl(tt / 0.7)), cam: Cam = leva(cl(tt / c.d), { p: [-165, 3.4, -38], l: [-170.5, 9.4, -74], fov: 40 }, { p: [-165, 3.8, -37], l: [-170.5, 10.0, -74], fov: 40 });
+const p17f3 = (c: C6): SaidaC => { const { tt, t } = c, d = ease("io", cl(tt / 0.7)), cam: Cam = leva(cl(tt / c.d), { p: [-157, 3.4, -41], l: [-170.5, 9.4, -74], fov: 40 }, { p: [-156, 3.8, -40], l: [-170.5, 10.0, -74], fov: 40 });
   return { cam, nos: <Bicho k={29.99} p={[-170, mix(-19.5, -17.6, d), -87]} ry={0.2} t={t} ol={0.55} incl={[0.05, 0, 0.04 * Math.sin(t * 1.1)]} cara={CARA.dorme} orelha={[0.95, 0.55]} bal={Math.sin(t * 1.4)} meia={0.03} />, luz: <pointLight position={[-168, 12, -70]} color="#b9c4ff" intensity={90} distance={40} decay={1.4} />, foco: 40, faixa: 200, exp: 1.6, acesa: 0.35 } as SaidaC; };
 void Seg; void Brilhinhos; void NaJanela; void ({} as Def);
 

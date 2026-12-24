@@ -22,4 +22,4 @@ poe(W("9.7", "luz") - 0.2, bafo(1.7, 0.8), -20, nome="ar quente do outro lado");
 poe(q("9g1", 0.2), rola(1.1), -25, nome="o vão respira"); poe(W("9.8", "entrou") - 0.08, borracha(300, 170, 0.18), -11, nome="engole em seco", heroi=True)
 poe(W("9.9", "chinelo") - 0.45, esfrega(0.3, 5, (900, 4200)), -18, nome="a mão desce"); poe(W("9.9", "chinelo") - 0.12, estalo(0.06, 700, 5200, 0.009), -8, nome="pega", heroi=True); poe(W("9.9", "chinelo") + 0.06, vento(0.24, 300, 2600, 0.7), -12, nome="de pé")
 for k in range(5): poe(q("9g4", 0.02 + 0.13 * k), esfrega(0.1, 12, (600, 3600)), -14, pan=0.1, nome="engatinha")
-poe(q("9g4", 0.67), estalo(0.08, 300, 3400, 0.016) + 0.5 * toc(300, 0.1), -9, nome="a meia ficou"); poe(q("9g4", 0.7), mola(700, 0.22), -13); poe(q("9g4", 1.09), vento(0.17, 700, 4200, 0.75), -9, nome="zip", heroi=True); poe(q("9g4", 1.25), toc(1800, 0.04, 0.4), -15)
+poe(q("9g4", 0.67), estalo(0.1, 300, 3400, 0.016) + 0.5 * toc(300, 0.1), -9, nome="a meia ficou"); poe(q("9g4", 0.7), mola(700, 0.22), -13); poe(q("9g4", 1.09), vento(0.17, 700, 4200, 0.75), -9, nome="zip", heroi=True); poe(q("9g4", 1.25), toc(1800, 0.04, 0.4), -15)
