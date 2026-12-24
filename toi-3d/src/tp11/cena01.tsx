@@ -12,7 +12,7 @@ import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { MAE } from "../elenco/adultos";
 import { AvoE, ChaveInglesa, GilE, Mae } from "../elenco/objetos-adultos";
 import { NOIVA, VIZINHO, comum } from "../v4/gente-fila";
-import { Andaime } from "../pecas/torre/andaime";
+import { PalcoLargo, Queda } from "./torre";
 import { RelogioGrande, pega } from "../pecas/torre/relogio";
 import { Pombo, Voa } from "../pecas/bichos/pombos";
 import { Ave, PATO } from "../pecas/bichos/aves";
@@ -29,32 +29,30 @@ export const TIC = W("1.5", "andar"), FECHA = W("1.6", "mão") + 0.2, VOLTA: [nu
 const s0 = (t: number) => 60 + (t - TIC);
 /** segundos do relógio depois das 10h15: 60 = o TIC. Na volta, os quatro segundos ruins desfazem devagar e o resto do minuto some num giro */
 export const S = (t: number) => (t < VOLTA[0] ? s0(Math.min(t, FECHA + 0.05)) : t > VOLTA[1] ? s0(t) - 60 : kf(t, [[VOLTA[0], s0(FECHA + 0.05)], [VOLTA[0] + 0.98, 59.4, "io"], [VOLTA[1], s0(VOLTA[1]) - 60, "io"]] as [number, number, Ease?][]));
-const tic = (s: number) => (s < 60 ? 0 : 1 + 0.35 * ring(s - 60, 34, 9));
+export const tic = (s: number) => (s < 0 ? -1 : s < 60 ? 0.35 * ring(s, 34, 9) * cl(9 - s) : 1 + 0.35 * ring(s - 60, 34, 9));
 /** onde o punho dela segura: escorrega dois palmos depois do TIC */
 const fr = (s: number) => mix(0.6, 0.81, ease("in", cl((s - 60.72) / 0.5)));
 /** a mão dela no mundo da torre */
 export const G = (s: number): V3 => { const p = pega(RR, 15 + tic(s), fr(s)); return [REL[0] + p[0], REL[1] + p[1] + 0.03, REL[2] + p[2] + 0.05]; };
 const KM = MAE.k ?? 0.58;
-const balanca = (t: number, s: number) => 0.045 * Math.sin(t * 1.55) + (s > 60 ? 0.05 * ring(s - 60, 8, 1.4) + 0.16 * (s > 61.22 ? Math.exp(-(s - 61.22) * 1.1) * Math.sin((s - 61.22) * 6.5) : 0) : 0);
-type M1 = { t: number; cam: V3; q?: number; /** poses por cima da cara de tédio, no relógio do filme */ k?: [number, PoseP | PoseP[], number?, Ease?][]; livre?: PoseP };
-const PENDE: PoseP = { ...F.tedio, ...seco, bags: 0.5, o0: 0.55, o1: 0.62, b0: -0.12, b1: 0.45, gx: -0.7, gy: -0.1, ny: -0.3, nr: 0.12, np: 0.02, m1: [0.12, 0.99, 0.1], h1: "punho", m0: [0.5, -0.42, 0.32], h0: "aberta", cr: 0.16, sh: 0.25, rol: 0.07, f0: [0.1, 0.06, 0.16], f1: [-0.04, 0.02, -0.08], p0: 0.7, p1: 0.9 };
+export const balanca = (t: number, s: number) => 0.045 * Math.sin(t * 1.55) + (s > 60 ? 0.05 * ring(s - 60, 8, 1.4) + 0.16 * (s > 61.22 ? Math.exp(-(s - 61.22) * 1.1) * Math.sin((s - 61.22) * 6.5) : 0) : 0);
+type M1 = { t: number; cam: V3; q?: number; /** poses por cima da cara de tédio, no relógio do filme */ k?: [number, PoseP | PoseP[], number?, Ease?][]; livre?: PoseP; /** o relógio da cena (as cenas 13 a 15 têm o seu) */ Sf?: (t: number) => number; /** [segundo em que ela pula do andaime, de onde] */ salta?: [number, V3]; ganha?: number };
+export const PENDE: PoseP = { ...F.tedio, ...seco, bags: 0.5, o0: 0.55, o1: 0.62, b0: -0.12, b1: 0.45, gx: -0.7, gy: -0.1, ny: -0.3, nr: 0.12, np: 0.02, m1: [0.12, 0.99, 0.1], h1: "punho", m0: [0.5, -0.42, 0.32], h0: "aberta", cr: 0.16, sh: 0.25, rol: 0.07, f0: [0.1, 0.06, 0.16], f1: [-0.04, 0.02, -0.08], p0: 0.7, p1: 0.9 };
 /** ela, pendurada por uma mão, com cara de quem já esteve ali */
-export const Pendura: React.FC<M1> = ({ t, cam, q = 1024, k = [], livre = {} }) => {
-  const at = (u: number) => { const s = S(u), g = G(s), a = balanca(u, s), cai = cl((s - 60.72) / 0.25) * Math.exp(-Math.max(0, s - 61.3) * 0.55), L: V3 = [-0.6 * KM, -2.6 * KM, 0], c = Math.cos(a), se = Math.sin(a), pe = (f: number) => cai * Math.sin(u * 15 + f);
-    const p = seq(u, [[-9, [PENDE, livre]], ...(k as any)]); return { p: { ...p, rol: p.rol - a * 0.4, f0: [p.f0[0], p.f0[1] + 0.16 * cl(pe(0)), p.f0[2] + 0.26 * pe(0)] as V3, f1: [p.f1[0], p.f1[1] + 0.16 * cl(pe(PI)), p.f1[2] + 0.26 * pe(PI)] as V3 }, w: { pos: [g[0] + L[0] * c - L[1] * se, g[1] + L[0] * se + L[1] * c, g[2] + 0.17] as V3, ry: -0.12, k: KM, w1: [g, 1] as [V3, number] } }; };
-  const s = S(t); return <Mae at={at} t={t} t0={0} cam={cam} q={q} seed={2} vida={0.5} a={() => ({ vida: 0.5, chave: false, solta: 0.45 })} ol={s > 1 ? 1 : 1} />; };
+export const Pendura: React.FC<M1> = ({ t, cam, q = 1024, k = [], livre = {}, Sf = S, salta }) => {
+  const at = (u: number) => { const s = Sf(u), g = G(s), a = balanca(u, s), cai = cl((s - 60.72) / 0.25) * Math.exp(-Math.max(0, s - 61.3) * 0.55), L: V3 = [-0.6 * KM, -2.6 * KM, 0], c = Math.cos(a), se = Math.sin(a), pe = (f: number) => cai * Math.sin(u * 15 + f);
+    const p = seq(u, [[-9, [PENDE, livre]], ...(k as any)]), pula = (x: V3): V3 => { if (!salta) return x; const j = cl((u - salta[0]) / 0.34), m = mix3(salta[1], x, j); return [m[0], m[1] + 0.5 * Math.sin(PI * j), m[2]]; }; return { p: { ...p, rol: p.rol - a * 0.4, f0: [p.f0[0], p.f0[1] + 0.16 * cl(pe(0)), p.f0[2] + 0.26 * pe(0)] as V3, f1: [p.f1[0], p.f1[1] + 0.16 * cl(pe(PI)), p.f1[2] + 0.26 * pe(PI)] as V3 }, w: { pos: pula([g[0] + L[0] * c - L[1] * se, g[1] + L[0] * se + L[1] * c, g[2] + 0.17]), ry: -0.12, k: KM, w1: [g, salta ? cl((u - salta[0] - 0.16) / 0.12) : 1] as [V3, number] } }; };
+  const s = Sf(t); return <Mae at={at} t={t} t0={0} cam={cam} q={q} seed={2} vida={0.5} a={() => ({ vida: 0.5, chave: false, solta: 0.45 })} ol={s > 1 ? 1 : 1} />; };
 /** o que cai do cinto dela até a praça: a chave inglesa */
-const CHAVE_CAI = 61.32;
-const Chave: React.FC<{ s: number }> = ({ s }) => { if (s < CHAVE_CAI) return null; const u = s - CHAVE_CAI, y = Math.max(0.05, 8.35 - 4.9 * u * u), noChao = y <= 0.05, g = noChao ? 1.35 : u; return <ChaveInglesa p={[0.95 + 0.28 * g, y, 0.75 + 0.62 * g]} r={noChao ? [PI / 2, 0.4, 0] : [g * 5.2, 0.4 + g * 1.3, g * 3.1]} s={1.15} />; };
-/** o andaime de onde ela caiu: torto, preso por um cabo só */
-const Torto: React.FC<{ t: number }> = ({ t }) => <Andaime p={[-1.05, 5.35, 1.0]} L={6.2} cabo={1} t={2.5 + t} inclina={0.72 + 0.02 * Math.sin(t * 1.1)} balanco={0.02 * Math.sin(t * 0.9)} />;
-export const Mostrador: React.FC<{ t: number }> = ({ t }) => { const s = S(t), seg = Math.floor(s) + ease("back", cl((s - Math.floor(s)) / 0.16)) - 1; return <RelogioGrande p={REL} r={RR} h={10 + (15 + tic(s)) / 60} m={15 + tic(s)} seg={t > VOLTA[0] && t < VOLTA[1] ? s : seg + 1 > 60 && s < 60 ? 59 : seg} />; };
+export const CHAVE_CAI = 61.32;
+export const Chave: React.FC<{ s: number }> = ({ s }) => { if (s < CHAVE_CAI) return null; const u = s - CHAVE_CAI, y = Math.max(0.05, 8.35 - 4.9 * u * u), noChao = y <= 0.05, g = noChao ? 1.35 : u; return <ChaveInglesa p={[0.95 + 0.28 * g, y, 0.75 + 0.62 * g]} r={noChao ? [PI / 2, 0.4, 0] : [g * 5.2, 0.4 + g * 1.3, g * 3.1]} s={1.15} />; };
+export const Mostrador: React.FC<{ t: number; s?: number; gira?: boolean; portinha?: number }> = ({ t, s: s1, gira, portinha }) => { const s = s1 ?? S(t), seg = Math.floor(s) + ease("back", cl((s - Math.floor(s)) / 0.16)) - 1; return <RelogioGrande p={REL} r={RR} h={10 + (15 + tic(s)) / 60} m={15 + tic(s)} portinha={portinha} seg={gira || (s1 === undefined && t > VOLTA[0] && t < VOLTA[1]) ? s : seg + 1 > 60 && s < 60 ? 59 : seg} />; };
 
 // ---------------- os pombos: um no telhado, os outros revoam com o TIC
 const POUSO: V3 = [-1.28, 10.98, 0.42];
 /** quanto do voo já passou: 0 pousado */
 const foge = (s: number, i: number) => cl((s - 60.05 - 0.05 * i) / 2.6);
-const Pombos: React.FC<{ s: number; t: number; so?: boolean }> = ({ s, t, so }) => (<>{Array.from({ length: so ? 1 : 7 }, (_, i) => { const u = foge(s, i), base: V3 = i === 0 ? POUSO : [-1.95 - 0.42 * ((i * 7) % 5) - 0.12 * i, 8.02, 0.55 + 0.3 * (i % 2)], x = rnd(i * 3 + 1) - 0.5; if (u >= 1) return null; if (u <= 0) return <Pombo key={i} i={(i % 3) as 0} p={base} ry={0.5 + x} t={t + i} s={0.3} cab={[0.25, 0.5 * Math.sin(t * 1.3 + i * 2), 0]} />;
+export const Pombos: React.FC<{ s: number; t: number; so?: boolean }> = ({ s, t, so }) => (<>{Array.from({ length: so ? 1 : 7 }, (_, i) => { const u = foge(s, i), base: V3 = i === 0 ? POUSO : [-1.95 - 0.42 * ((i * 7) % 5) - 0.12 * i, 8.02, 0.55 + 0.3 * (i % 2)], x = rnd(i * 3 + 1) - 0.5; if (u >= 1) return null; if (u <= 0) return <Pombo key={i} i={(i % 3) as 0} p={base} ry={0.5 + x} t={t + i} s={0.3} cab={[0.25, 0.5 * Math.sin(t * 1.3 + i * 2), 0]} />;
   const d: V3 = [(x * 9 - 2) * u, 2.6 * Math.sin(u * 1.9) + 1.2 * u, 9 * u + 2 * u * u]; return <Voa key={i} i={(i % 3) as 0} p={[base[0] + d[0], base[1] + d[1], base[2] + d[2]]} ry={Math.atan2(x * 9 - 2, 9)} t={t} s={0.3} incl={0.5} />; })}</>);
 
 // ---------------- a praça: quem tem nome na frente, a cidade atrás. O zero é o pé da torre; todos olham para −z
@@ -82,21 +80,21 @@ export const Largo: React.FC<{ t: number; s: number; cam: V3; sem?: string[]; q?
   <Multidao n={NM} t={t} cam={cam} v={0.01} perto={cam[1] < 3 ? 8.2 : 0} semente={11} anda={(i) => { const [p, ry] = lugarDe(i); return (cam[1] < 3 && Math.hypot(p[0] - cam[0], p[2] - cam[2]) < livre + 0.6) || (furo && Math.abs((p[0] - furo[0]) / (p[2] - furo[1]) - furo[2] + 0.13) < 0.2) ? null : { p: [p[0], 0.015 * Math.abs(Math.sin(t * 2 + i)), p[2]], ry: ry + 0.1 * ns(t * 0.6, i), fase: 0, anda: 0 }; }} />
 </>);
 /** ele: olho lá em cima, a mão direita pronta na frente do peito */
-const PRONTO: PoseP = { ...F.determinado, ...seco, mc: 0.1, ms: 0.2, np: -0.44, gy: 0.9, m0: [0.02, 0.02, 0.66], h0: "aberta", m1: [0.24, -0.72, 0.2], h1: "solta", sh: 0.2, cp: 0.04 };
-const Ele: React.FC<{ t: number; cam: V3; q?: number; k?: any[]; ry?: number }> = ({ t, cam, q = 1400, k = [], ry = PI }) => <Vivo d={HEROI} at={(u) => ({ p: seq(u, [[-9, [PRONTO]], ...k]), w: { pos: ELE, ry } })} t={t} t0={0} cam={cam} q={q} seed={1} />;
+export const PRONTO: PoseP = { ...F.determinado, ...seco, mc: 0.1, ms: 0.2, np: -0.44, gy: 0.9, m0: [0.02, 0.02, 0.66], h0: "aberta", m1: [0.24, -0.72, 0.2], h1: "solta", sh: 0.2, cp: 0.04 };
+export const Ele: React.FC<{ t: number; cam: V3; q?: number; k?: any[]; ry?: number }> = ({ t, cam, q = 1400, k = [], ry = PI }) => <Vivo d={HEROI} at={(u) => ({ p: seq(u, [[-9, [PRONTO]], ...k]), w: { pos: ELE, ry } })} t={t} t0={0} cam={cam} q={q} seed={1} />;
 
 /** o conjunto: relógio, ela, andaime, pombos, praça */
-const quadro = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> & { semTorre?: boolean; semLargo?: boolean; sem?: string[]; mae?: Partial<M1>; largo?: any; livre?: number; furo?: [number, number, number]; soPombo?: boolean } = {}): SaidaC => { const { semTorre, semLargo, sem, mae, largo, livre, furo, soPombo, ...r } = o, s = S(c.t);
-  return { arte: 2, cam, ao: 0.2, vin: 0.12, ...r, nos: <>{semTorre ? null : <><Mostrador t={c.t} /><Pendura t={c.t} cam={cam.p} {...mae} /><Torto t={c.t} /><Pombos s={s} t={c.t} so={soPombo} /><Chave s={s} /></>}{semLargo ? null : <Largo t={c.t} s={s} cam={cam.p} sem={sem} livre={livre} furo={furo} k={largo} />}{nos}</> }; };
+export const quadro = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> & { semTorre?: boolean; semLargo?: boolean; sem?: string[]; mae?: Partial<M1>; largo?: any; livre?: number; furo?: [number, number, number]; soPombo?: boolean; Sf?: (t: number) => number; gira?: boolean; portinha?: number; /** o palco e o andaime caído já vêm; false tira */ chao?: boolean } = {}): SaidaC => { const { semTorre, semLargo, sem, mae, largo, livre, furo, soPombo, Sf = S, gira, portinha, chao = true, ...r } = o, s = Sf(c.t);
+  return { arte: 2, cam, ao: 0.2, vin: 0.12, ...r, nos: <>{semTorre ? null : <><Mostrador t={c.t} s={Sf === S ? undefined : s} gira={gira} portinha={portinha} /><Pendura t={c.t} cam={cam.p} Sf={Sf} {...mae} />{chao ? <Queda u={9} t={c.t} /> : null}<Pombos s={s} t={c.t} so={soPombo} /><Chave s={s} /></>}{semLargo || !chao ? null : <PalcoLargo t={c.t} />}{semLargo ? null : <Largo t={c.t} s={s} cam={cam.p} sem={sem} livre={livre} furo={furo} k={largo} />}{nos}</> }; };
 /** um caminho de câmera: [segundo do plano, posição, alvo, lente] */
-const via = (tt: number, L: [number, V3, V3, number, Ease?][]): Cam => ({ p: kf3(tt, L.map(([a, p, , , e]) => [a, p, e])), l: kf3(tt, L.map(([a, , l, , e]) => [a, l, e])), fov: kf(tt, L.map(([a, , , f, e]) => [a, f, e])) });
+export const via = (tt: number, L: [number, V3, V3, number, Ease?][]): Cam => ({ p: kf3(tt, L.map(([a, p, , , e]) => [a, p, e])), l: kf3(tt, L.map(([a, , l, , e]) => [a, l, e])), fov: kf(tt, L.map(([a, , , f, e]) => [a, f, e])) });
 
 // ---------------- os planos
 /** do punho e do tédio até a praça lá embaixo */
 const a = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [1.28, 9.2, 2.05], [0.78, 9.16, 0.5], 27], [0.8, [1.36, 9.25, 2.25], [0.76, 9.12, 0.5], 28, "io"], [2.8, [6.2, 13.4, 16.5], [0.3, 6.2, 2.4], 47, "io"]]);
   return quadro(c, cam, <Ele t={c.t} cam={cam.p} q={400} />, { foco: G(S(c.t)), faixa: 7, boke: 0.7, mae: { q: 1500, k: [[0.15, { gy: -0.35, gx: -0.2 }, 0.3], [1.0, { gx: 0.3, gy: 0.1 }, 0.25]] }, sombra: { p: [0.6, 8.4, 0.4], r: 5 } }); };
 const b = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.75, 1.42, 17.6], [0.1, 5.3, 0], 46], [1.5, [0.55, 1.5, 17.0], [0.1, 5.5, 0], 45, "io"]]); return quadro(c, cam, <Ele t={c.t} cam={cam.p} q={600} />, { livre: 2, foco: [0, 6, 1], faixa: 22, boke: 0.6, sombra: { p: [0, 5, 6], r: 14 } }); };
-const FRENTE = (c: Ctx): Cam => via(c.tt, [[0, [0.35, 9.0, 6.0], [0.05, 8.98, 0], 40], [2.2, [0.35, 9.02, 5.5], [0.1, 8.95, 0], 40, "io"]]);
+export const FRENTE = (c: Ctx): Cam => via(c.tt, [[0, [0.35, 9.0, 6.0], [0.05, 8.98, 0], 40], [2.2, [0.35, 9.02, 5.5], [0.1, 8.95, 0], 40, "io"]]);
 const cc = (c: Ctx): SaidaC => { const cam = FRENTE(c); return quadro(c, cam, null, { semLargo: true, foco: [0.6, 9, 0.4], faixa: 3, sombra: { p: [0.3, 8.8, 0.3], r: 4 }, mae: { q: 1400 } }); };
 /** o vermelho chega ao doze */
 const d = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [-0.42, 10.45, 1.55], [-0.12, 10.62, 0.3], 25], [1.3, [-0.34, 10.5, 1.42], [-0.05, 10.66, 0.3], 24, "io"]]); return quadro(c, cam, null, { semLargo: true, foco: [0, 10.65, 0.35], faixa: 0.7, boke: 1.6, sombra: { p: [0, 10.6, 0.3], r: 2 } }); };
@@ -104,10 +102,10 @@ const e = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.5, 1.02, 8.55], [-
 /** TIC: o ponteiro desce um minuto; ela olha a mão; a mão vai */
 const f = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [1.75, 9.55, 3.0], [0.85, 9.1, 0.4], 34], [0.75, [1.7, 9.5, 2.8], [0.88, 9.08, 0.4], 34, "io"], [1.9, [1.85, 9.25, 2.9], [1.05, 8.9, 0.4], 35, "io"]]);
   return quadro(c, cam, null, { semLargo: true, foco: [1, 9, 0.5], faixa: 1.6, sombra: { p: [0.9, 8.8, 0.3], r: 3 }, mae: { q: 1800, k: [[TIC + 0.12, { gx: 0.75, gy: 0.8, ny: 0.25, np: -0.25, b1: 0.75 }, 0.16], [TIC + 0.62, { o0: 0.72, o1: 0.78, mo: 0.12 }, 0.12], [TIC + 0.95, { gx: 0.1, gy: -0.4, np: 0.1, m0: [0.75, 0.25, 0.35] }, 0.14]] }, tremor: S(c.t) > 60 && S(c.t) < 60.25 ? [0.012 * Math.sin(c.t * 90), 0.014 * Math.cos(c.t * 77), 0] as any : undefined }); };
-const DE_CIMA: [number, V3, V3, number, Ease?][] = [[0, [1.05, 11.75, 0.8], [0.9, 6.0, 2.7], 56], [1.4, [1.0, 11.95, 0.85], [0.8, 6.0, 3.2], 58, "io"]];
+export const DE_CIMA: [number, V3, V3, number, Ease?][] = [[0, [1.05, 11.75, 0.8], [0.9, 6.0, 2.7], 56], [1.4, [1.0, 11.95, 0.85], [0.8, 6.0, 3.2], 58, "io"]];
 const g = (c: Ctx): SaidaC => { const cam = via(c.tt, DE_CIMA); return quadro(c, cam, <Ele t={c.t} cam={cam.p} q={400} />, { foco: [1.1, 7, 1], faixa: 12, mae: { q: 1400, k: [[TIC + 0.95, { gx: 0.1, gy: -0.8, np: 0.35, m0: [0.75, 0.25, 0.35], o0: 0.7, o1: 0.7 }, 0.1]] }, sombra: { p: [0.8, 6, 3], r: 7 } }); };
 /** o punho dele na frente do peito: a mesma mão da macro e a que enche o quadro na passagem para a cena 2 */
-const PUNHO: V3 = [0.13, 0.9, 10.38], QP = qMao([-0.1, 1, 0.06], [0.22, 0.05, 1]);
+export const PUNHO: V3 = [0.13, 0.9, 10.38], QP = qMao([-0.1, 1, 0.06], [0.22, 0.05, 1]);
 /** a mão fecha, palma para nós, a cara dele atrás */
 const h = (c: Ctx): SaidaC => { const u = fecha(c.t, W("1.6", "mão")), cam = via(c.tt, [[0, [0.34, 0.98, 9.42], [0.06, 0.98, 10.6], 25], [1.2, [0.3, 0.96, 9.6], [0.08, 0.96, 10.6], 24, "io"]]); return quadro(c, cam, <><Ele t={c.t} cam={cam.p} q={2048} k={[[-8, { m0: [0.2, -0.8, 0.1] }, 0.1], [FECHA - 0.16, { ag: 0.06, sh: 0.45, b0: -0.4, b1: -0.4, o0: 0.55, o1: 0.55 }, 0.16, "in"]]} /><MaoFecha u={u.u} estala={u.est} p={PUNHO} q={QP} s={0.095} /></>, { semTorre: true, livre: 2.2, foco: PUNHO, faixa: 0.32, boke: 1.8, sombra: { p: [0, 0.9, 10.6], r: 2 } }); };
 /** a praça de cima, de trás para a frente: a chave sobe, os pombos voltam de ré, a câmera refaz o caminho e para no relógio */
@@ -123,7 +121,7 @@ const l = (c: Ctx): SaidaC => { const u = 1 - ease("in", cl((c.tt - 0.15) / 1.0)
 const m = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [-4.6, 1.35, 8.7], [-3.4, 1.05, 13], 34], [3.6, [3.4, 1.35, 8.4], [2.6, 1.05, 13], 34, "io"]]); return quadro(c, cam, <Ele t={c.t} cam={cam.p} q={1024} />, { semTorre: true, livre: 1.2, foco: [mix(-2.6, 2, c.tt / c.d), 1.1, 11.7], faixa: 2.6, boke: 1, sombra: { p: [0, 1, 11.5], r: 7 }, largo: { gil: { np: 0.3, gy: -0.7 }, avo: { ...F.fofo, np: 0.05, gy: -0.4 }, noiva: { ...F.sorriso, np: -0.25 }, duda: { ...F.tedio, np: -0.2, m0: [-0.3, -0.35, 0.5], m1: [-0.3, -0.35, 0.5] } } }); };
 const n = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.12, 1.12, 9.35], [-0.02, 1.1, 11], 27], [1.1, [0.1, 1.12, 9.5], [-0.02, 1.1, 11], 25.5, "out"]]); return quadro(c, cam, <Ele t={c.t} cam={cam.p} q={2048} k={[[A("1.10") + 0.35, { gx: 0.55, np: -0.1, gy: 0.05 }, 0.12], [A("1.10") + 0.75, { gx: -0.5 }, 0.12]]} />, { semTorre: true, livre: 1.8, foco: [0, 1.15, 10.8], faixa: 0.7, boke: 1.7, sombra: { p: [0, 1, 11], r: 3 } }); };
 /** a câmera sobe a torre e acha o olho dela */
-const OLHA: PoseP = { gx: -0.15, gy: -0.75, ny: -0.1, np: 0.24, nr: 0.05, o0: 0.68, o1: 0.7 };
+export const OLHA: PoseP = { gx: -0.15, gy: -0.75, ny: -0.1, np: 0.24, nr: 0.05, o0: 0.68, o1: 0.7 };
 const o = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.3, 1.6, 7.6], [0.2, 5.2, 0], 44], [1.05, [1.0, 8.5, 2.6], [0.72, 9.05, 0.5], 32, "io"], [1.7, [1.0, 8.55, 2.5], [0.72, 9.07, 0.5], 31, "out"]]); return quadro(c, cam, null, { semLargo: true, foco: [0.8, 8.7, 0.6], faixa: 2, rastro: 0.7, mae: { q: 2048, livre: OLHA }, sombra: { p: [0.8, 8.5, 0.4], r: 4 } }); };
 /** «Os patos!»: a mão livre mostra o tamanho do absurdo */
 const p = (c: Ctx): SaidaC => { const t1 = A("1.12"), cam = via(c.tt, [[0, [1.35, 8.75, 3.2], [0.52, 8.98, 0.5], 33], [2.1, [1.25, 8.8, 2.95], [0.52, 8.98, 0.5], 32, "io"]]); return quadro(c, cam, null, { semLargo: true, foco: [0.8, 8.6, 0.6], faixa: 2, mae: { q: 2048, livre: OLHA, k: [[t1 + 0.05, [F.grito, seco, { np: 0.16, gy: -0.7, gx: -0.15, m0: [0.95, 0.35, 0.3], h0: "aberta", sh: 0.5 }], 0.13], [t1 + 0.72, [F.bravo, seco, { np: 0.2, gy: -0.7, m0: [0.7, -0.05, 0.55], h0: "aberta", mo: 0.1 }], 0.2], [t1 + 1.35, [F.tedio, seco, { np: 0.22, gy: -0.7, nr: 0.16, m0: [0.55, -0.35, 0.4], h0: "aberta" }], 0.25]] }, sombra: { p: [0.8, 8.5, 0.4], r: 4 } }); };
@@ -135,6 +133,6 @@ const q = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.5, 1.2, 7.6], [-1.
 /** por cima do ombro dela; e o mergulho até o punho dele, que enche o quadro */
 const r = (c: Ctx): SaidaC => { const v = c.d - 0.95, cam = via(c.tt, [[0, [1.45, 9.55, -0.0 + 0.62], [0.05, 0.6, 11.0], 40], [v, [1.38, 9.45, 0.7], [0.0, 0.7, 11.0], 34, "io"], [c.d, [PUNHO[0] + 0.01, PUNHO[1] + 0.05, PUNHO[2] - 0.36], [PUNHO[0], PUNHO[1] + 0.03, PUNHO[2]], 34, "in"]]); return quadro(c, cam, <><Ele t={c.t} cam={cam.p} q={2048} k={[[-8, { m0: [0.2, -0.8, 0.1], np: -0.42 }, 0.1]]} /><MaoFecha u={1} p={PUNHO} q={QP} s={0.095} /></>, { livre: 0.4, foco: [0, 0.8, 10.8], faixa: 14, boke: 0.6, rastro: 1, mae: { q: 1200, livre: OLHA }, sombra: { p: [0, 1, 11], r: 7 } }); };
 
-const SEMC: any = { ...NA_TORRE, semGente: ["escola"] }, RUA: any = { ...SEMC, sem: ["transito", "avenida"] };
+export const SEMC: any = { ...NA_TORRE, semGente: ["escola"] }, RUA: any = { ...SEMC, sem: ["transito", "avenida"] };
 export const CENA01 = cena([["1a", 0, a, SEMC], ["1b", A("1.2") - 0.14, b, SEMC], ["1c", A("1.3") - 0.12, cc, SEMC], ["1d", A("1.4") - 0.08, d, SEMC], ["1e", W("1.4", "vão") - 0.06, e, SEMC], ["1f", A("1.5") - 0.1, f, SEMC], ["1g", TIC + 1.28, g, SEMC], ["1h", A("1.6") - 0.1, h, SEMC], ["1i", FECHA + 0.08, i1, SEMC], ["1j", VOLTA[1], j, SEMC], ["1k", A("1.8") - 0.12, k, SEMC], ["1l", W("1.8", "A") - 0.1, l, SEMC], ["1m", A("1.9") - 0.12, m, SEMC], ["1n", A("1.10") - 0.12, n, SEMC], ["1o", A("1.11") - 0.1, o, SEMC], ["1p", A("1.12") - 0.08, p, SEMC], ["1q", W("1.12", "Dessa") - 0.1, q, RUA], ["1r", A("1.13") - 0.12, r, SEMC]]);
 void B; void M;
