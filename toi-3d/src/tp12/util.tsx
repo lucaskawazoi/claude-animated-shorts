@@ -11,6 +11,9 @@ import { HEROI } from "../elenco/gente";
 import type { Def } from "../v4/atuar";
 import { MOLETOM_AVESSO } from "../pecas/roupa/avesso";
 import { Branco, PAPEL } from "./papel";
+import { POSES as CARA } from "../elenco/rosto/caretas";
+import { POSES_TURMA } from "../elenco/rosto/caretas/turma";
+import type { PoseP } from "../v4/atuar";
 
 export const AR_BRANCO: Partial<Saida> = { arte: 2, nevoa: [PAPEL, 60, 400], vin: 0.2, sat: 0.12, contraste: 0.04, ao: 0.3 };
 /** luz do branco: vem de todo lado, com um pouco mais de cima; a sombra é lilás e macia */
@@ -25,6 +28,9 @@ export const noQuarto = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<Said
 export type Plano12 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; some?: string[]; deixas?: Record<string, number>; marcas?: string[]; /** nascido no relógio novo da voz */ novo?: boolean };
 /** planos com o começo tirado da fala: `[id, t0, f, opções da cidade]` */
 export const cena = (L: [string, number, (c: Ctx) => SaidaC, Partial<Plano12>?][]): Plano12[] => L.map(([id, t0, f, o]) => ({ id, t0, f, ...o }));
+/** careta dentro de um `seq`: a cara de antes fica parada; salta em 2 quadros, segura até `fim`, volta em 4 para `depois` (regra: `arte-primeiro/heroi/CARETAS-QUANDO.md`; no máximo uma a cada 8 s, nunca duas da mesma pessoa em 30 s) */
+export const salta = (t: number, fim: number, qual: string | PoseP, mais: PoseP = {}, depois: PoseP[] = []): any[] => { const q = typeof qual === "string" ? CARA[qual] : qual; return [[t, [q, mais], 0.08, "back"], ...(depois.length ? [[fim, [...depois, { ct: (q as any).ct, cf: 0 }], 0.16, "out"]] : [])]; };
+export { CARA, POSES_TURMA as CARA_TURMA };
 /** sentado no chão, de pernas cruzadas: some à pose; a raiz desce `CHAO_Y` × k/0,56 */
 export const NOCHAO = { f0: [0.1, 1.02, 0.9] as V3, f1: [0.1, 1.02, 0.9] as V3, p0: -0.4, p1: -0.4 }, CHAO_Y = -0.263;
 /** ele de moletom do avesso, da cena 3 à 17: felpa clara, costura para fora e a etiqueta na nuca */

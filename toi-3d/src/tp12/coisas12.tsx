@@ -1,5 +1,7 @@
 // Coisas do TP12 que ainda não são peça: carrinho de mão (dublê: a peça é da ff5507df), pedaços soltos de cidade, a pilha dele correndo com o carrinho.
 import React from "react";
+import { arvore } from "../cidade/lugares/casa-coisas";
+import { Peca } from "../cidade/lugares/rio-coisas";
 import * as THREE from "three";
 import { PI, V3, cl, ease, mix, rnd } from "../v4/num";
 import { corre } from "../v4/cena-util";
@@ -57,7 +59,7 @@ export const Dentadura: React.FC<{ p?: V3; r?: V3; q?: THREE.Quaternion; s?: num
 
 /** o que se vê pela porta da frente aberta, de dia: caminho de pedra, grama, cerca e as casas. Zero na sala (porta em z 1,7) */
 const gramaG = new THREE.PlaneGeometry(26, 12, 1, 1), ripaG = new THREE.BoxGeometry(0.11, 0.86, 0.03);
-export const Jardim12: React.FC<{ t: number }> = ({ t }) => <group><group position={[0, -0.4, 0]} rotation={[0, PI, 0]}><VistaQ hora="manha" /></group><P geo={gramaG} p={[0, -0.03, 7.9]} r={[-PI / 2, 0, 0]} m="grama" c="#7cc65a" />
+export const Jardim12: React.FC<{ t: number }> = ({ t }) => <group><group position={[0, -0.4, 0]} rotation={[0, PI, 0]}><VistaQ hora="manha" /></group>{/* a porta também é vista de esguelha: céu e árvores para o lado da avenida */}<mesh position={[40, 12, 30.6]} rotation={[0, PI, 0]}><planeGeometry args={[150, 60]} /><meshBasicMaterial color="#a5dcff" toneMapped={false} /></mesh><Peca nome="tp12-arvores" f={(o) => { arvore(o, 9.6, 11.2, 1.3, 1); arvore(o, 14.5, 13.5, 1.6, 2); arvore(o, 13.0, 19.0, 1.5, 3); }} /><P geo={gramaG} p={[0, -0.03, 7.9]} r={[-PI / 2, 0, 0]} m="grama" c="#7cc65a" />
   {Array.from({ length: 6 }, (_, i) => <P key={i} geo={GEO.cyl} p={[0.95 + 0.1 * Math.sin(i * 2.3), -0.015, 2.35 + i * 0.72]} r={[0, i, 0]} s={[0.62 + 0.1 * rnd(i), 0.05, 0.46]} m="pedra" c={i % 2 ? "#cfc4b4" : "#bdb2a4"} />)}
   <Copias geo={ripaG} m="madeiraPintada" c="#fff4e0" ms={Array.from({ length: 74 }, (_, i) => i).filter((i) => Math.abs(-5.6 + i * 0.16 - 0.95) > 0.5).map((i) => [[-5.6 + i * 0.16, 0.42 + 0.02 * rnd(i), 6.9], [0, 0, 0.05 * (rnd(i * 3) - 0.5)], [1, 1, 1]] as [V3, V3, V3])} />{[-1, 1].map((k) => <Caixa key={k} p={[0.95 + k * 3.35, 0.5, 6.94]} s={[5.7, 0.07, 0.04]} rd={0.01} m="madeiraPintada" c="#fff4e0" />)}
   <VasoFora p={[0.2, 0, 2.15]} s={1} flor="#ff7fae" t={t} sem={2} /><VasoFora p={[1.8, 0, 2.1]} s={0.9} flor="#ffc42e" t={t} sem={5} /></group>;
