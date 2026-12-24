@@ -1,3 +1,4 @@
+import { Capas11, N_CAPAS11 } from "./tp11/capa";
 import { FIMA, FolhaAdultos } from "./elenco/FolhaAdultos";
 import { FIMP, Porta } from "./elenco/porta";
 import { FIME, FolhaElenco } from "./elenco/Folha";
@@ -81,5 +82,6 @@ export const Root: React.FC = () => (
     <Composition id="CNVBracos" component={Bracos} durationInFrames={1} fps={25} width={1920} height={1080} />
     <Composition id="CNVEp1Abertura" component={Ep1} durationInFrames={EP1_DUR} fps={EP1_FPS} width={1920} height={1080} />
     <Composition id="ToiFilm" component={Film} durationInFrames={DURATION} fps={FPS} width={1920} height={1080} />
+    <Composition id="TP11capa" component={Capas11} durationInFrames={N_CAPAS11} fps={25} width={1920} height={1080} />
   </>
 );
