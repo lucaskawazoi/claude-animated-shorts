@@ -10,7 +10,8 @@ import { At, J, P0, W } from "../v4/util-l2";
 import { GEO, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { Estalo, Impacto, Poeira, tremor } from "../v4/efeitos";
-import { Pena } from "../v4/coisas-l1";
+import { Pena6 as Pena, RoloN } from "./arte/guerra";
+import { troca } from "./arte/troca";
 import { MAE } from "../elenco/adultos";
 import { Mae } from "../elenco/objetos-adultos";
 import { A, C6, DIZ, PAL, Plano6, Z, pl } from "./t6";
@@ -104,7 +105,8 @@ const p5c3 = (c: C6): Saida => { const { tt, t, x } = c, PEE = x(PAL("5.3", "pé
 // ---------------- 5d · a noite inteira ----------------
 /** cansaço bom de quem trabalhou a noite toda: o turno nas costas, o carinho na cara */
 const CANSADA: PoseP = { ...F.neutro, bags: 0.6, o0: 0.62, o1: 0.62, b0: 0.3, b1: 0.3 }, DERRETE: PoseP = { ...F.sorriso, o0: 0.5, o1: 0.5, bags: 0.55, b0: 0.5, b1: 0.5, a0: 0.5, a1: 0.5, mw: 0.95, mc: 1, blush: 0.6, nr: 0.14 };
-const Rolo5: React.FC<{ p: V3; r?: V3 }> = ({ p, r }) => <group position={p} rotation={r}>{[0, 1, 2, 3].map((i) => <TM key={i} geo={GEO.tor} c={i % 2 ? "#edca86" : "#dcb46c"} p={[0.012 * (i % 2), 0.035 + 0.045 * i, 0]} r={[PI / 2, 0, 0]} s={[0.42 - 0.02 * i, 0.4 - 0.02 * i, 0.6]} ol={0.7} />)}<Seg a={[0.17, 0.05, 0.05]} b={[0.34, 0.03, 0.12]} r={0.022} c="#dcb46c" /></group>;
+const Rolo5V: React.FC<{ p: V3; r?: V3 }> = ({ p, r }) => <group position={p} rotation={r}>{[0, 1, 2, 3].map((i) => <TM key={i} geo={GEO.tor} c={i % 2 ? "#edca86" : "#dcb46c"} p={[0.012 * (i % 2), 0.035 + 0.045 * i, 0]} r={[PI / 2, 0, 0]} s={[0.42 - 0.02 * i, 0.4 - 0.02 * i, 0.6]} ol={0.7} />)}<Seg a={[0.17, 0.05, 0.05]} b={[0.34, 0.03, 0.12]} r={0.022} c="#dcb46c" /></group>;
+const Rolo5 = troca(Rolo5V, RoloN);
 const p5d = (c: C6): Saida => { const { tt, t, x } = c, NO = x(PAL("5.4", "noite")), IN = x(PAL("5.4", "inteira")), PA = x(PAL("5.4", "parafusos")), PO = x(PAL("5.4", "ponte")), and = cl((tt + 0.15) / (NO + 0.1)), cai = cl((tt - IN + 0.05) / 0.26), T1 = PA + 0.02, T2 = PA + 0.24, toc = win(tt, T1 - 0.02, T1 + 0.02, 0.07) + win(tt, T2 - 0.02, T2 + 0.02, 0.07), cam: Cam = leva(ease("io", cl(tt / c.d)), { p: [-0.35, 1.02, 2.0], l: [-2.45, 1.16, 0.72], fov: 42, roll: 0.03 }, { p: [-0.62, 1.12, 1.62], l: [-2.45, 1.22, 0.62], fov: 38, roll: -0.01 }), X = mix(-3.35, -2.6, ease("out", and)), ph = X * TURNO5;
   const at: At = (u) => { const mv = 1 - sm(0.8, 1, cl((u + 0.15) / (NO + 0.1))), g = win(u, T1 - 0.02, T1 + 0.02, 0.07) + win(u, T2 - 0.02, T2 + 0.02, 0.07), bt = sm(PA - 0.32, PA - 0.08, u) * (1 - sm(PO + 0.1, PO + 0.35, u)), xx = mix(-3.35, -2.6, ease("out", cl((u + 0.15) / (NO + 0.1)))), q = Math.sin(xx * TURNO5); return { p: soma(seq(u, [[0, [CANSADA, { cp: 0.2, np: 0.12, sh: -0.2, m0: [0.02, -0.8, 0.35], h0: "punho", m1: [0.15, -0.95, 0.1], h1: "solta" }]], [IN - 0.12, [{ sh: 0.5, cp: 0.0, np: -0.1, o0: 0.3, o1: 0.3 }], 0.2], [IN + 0.03, [{ sh: -0.35, cp: 0.12, np: 0.08, h0: "aberta", m0: [0.2, -0.85, 0.2], puff: 0.7, o0: 0.2, o1: 0.2 }], 0.14], [PA - 0.3, [F.neutro, CANSADA, { gx: -0.7, ny: -0.35, np: 0, cp: 0, puff: 0, sh: 0, h1: "punho", o0: 0.75, o1: 0.75 }], 0.2], [PO - 0.1, [F.prosa, { bags: 0.6, mo: 0, mc: 0.9, mw: 0.7, o0: 0.55, o1: 0.55, gx: 0.3, ny: 0.05, np: -0.06, nr: 0.05 }], 0.22]]), { f0: [0, 0.1 * Math.max(0, q) * mv, 0.26 * q * mv], f1: [0, 0.1 * Math.max(0, -q) * mv, -0.26 * q * mv], nr: 0.06 * q * mv, hx: 0.05 * q * mv }), w: { pos: [xx, 0.02 * Math.abs(q) * mv, PT.z + 0.0], ry: PI / 2 - 0.12, w1: [[mix(-2.36, -2.53, g), 1.3, 0.33], bt] } }; };
   return foto6(cam, (<><Q5 t={t} cam={cam.p} luar={1.2} porta={PORTA5(1.45)} /><Mae5 at={at} c={c} cam={cam} q={1500} />{cai <= 0 ? null : <Rolo5 p={[-2.4 + 0.06 * cai, mix(0.62, 0, ease("in", cai)) + (cai >= 1 ? 0.06 * Math.abs(Math.sin((tt - IN - 0.21) * 13)) * Math.exp(-(tt - IN - 0.21) * 7) : 0), 1.12]} r={[0.3 * (1 - cai), 0.4, 0.2 * (1 - cai)]} />}

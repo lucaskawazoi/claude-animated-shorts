@@ -9,11 +9,16 @@ import { Caixa } from "../../pecas/formas";
 import { Ambiente } from "../../pecas/luz";
 import { VELHINHO } from "../../cidade/moradores";
 import { Andaime7, Antena7, Base7, BebeRede, CS7, Caixa7, Corda7, CorpoL7, Dorme7, Estatua7, Gela7, Giz7, GizMao7, Lencol7, Lua7, Maquina7, Mourao7, Pombo7, Poste77, PosteRua7, Pudim7, Varal7 } from "../cena07";
+import { Pedra } from "../cena13";
 
 const CAM: V3 = [0, 1, 6], PP: V3[] = [[-3.4, 1.2, 0], [-1.6, 1.8, 0], [0.8, 3.0, 0.2], [3.2, 3.2, 0]];
 /** a mesma casca do filme serve para hoje e para a nova: quem decide é a chave da arte */
 type B = Omit<Peca, "nova" | "hoje"> & { ver: React.FC<{ t: number }>; ceu?: boolean };
 export const PECAS: B[] = [
+  { nome: "pedra", cx: [5.6, 1.6, 4.4], c: [-1.65, -0.2, 0], ry: 0.5, alto: 0.34, ver: () => <Pedra t={0.4} racha={0.8} /> },
+  { nome: "pedra-beira", cx: [1.7, 0.8, 1.6], c: [0.55, 0.05, -0.4], ry: 0.35, alto: 0.3, ver: () => <Pedra t={0.4} racha={1} /> },
+  { nome: "pedra-baixo", cx: [3.4, 3.4, 3], c: [0.2, -1.8, 0], ry: 0.7, alto: 0.02, ver: () => <Pedra t={0.4} /> },
+  { nome: "pedra-chao", cx: [2.4, 0.9, 2], c: [-0.8, 0.1, -1.2], ry: 3.5, alto: 0.2, ver: () => <Pedra t={0.4} /> },
   { nome: "gela", cx: [1.1, 1.8, 0.95], ry: -0.45, alto: 0.14, ver: () => <Gela7 esp amassa={1} /> },
   { nome: "gela-aberta", cx: [1.1, 1.8, 1.0], ry: -0.12, alto: 0.12, ver: () => <Gela7 esp abre={1.05} amassa={1} bal={0.5} /> },
   { nome: "gela-porta", cx: [0.9, 1.2, 0.3], c: [0.3, 1.0, 0.4], ry: -0.7, alto: 0.1, ver: () => <Gela7 esp abre={0.9} amassa={1} /> },

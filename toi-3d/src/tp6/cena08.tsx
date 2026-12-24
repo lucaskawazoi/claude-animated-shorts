@@ -20,11 +20,12 @@ import type { SaidaC } from "../cidade/cena";
 import { A, C6, PAL, Plano6, Z, pc, pl } from "./t6";
 import { COR, Pele } from "./bicho";
 import { arte2 } from "../pecas/arte";
+import { CamaVoN, ChaoVoN, CriadoVoN, RetratosVoN, SalaVoN, TravVoN } from "./arte/quarto-vo";
 import { GloboQ } from "../pecas/quarto/monstro";
 import { Dedao } from "./coisas6";
 import { Chinelo } from "./coisas";
 import { EU, EUDIA } from "./gente6";
-import { vo6 } from "./avo6";
+import { VON } from "./cena03";
 import { CE, LiaCama, Quarto6, Quarto6P, Rabisco } from "./quarto6";
 import { ChinNaMao, Ele, Gota, leva, palma6 } from "./u6";
 import { cenaN } from "./cena10";
@@ -130,14 +131,15 @@ const p8h2 = caraB([[0, [GUARDA, { o0: 0.3, o1: 0.42, cp: 0.24, np: 0.2, nr: 0.0
 const p8h4 = caraB([[0, [F.murcha, { bags: 1.3, o0: 0.46, o1: 0.3, cp: 0.5, np: 0.36, nr: 0.18, tu: 1, m0: [0.15, -0.7, 0.4], h0: "solta", m1: [0.1, -0.55, 0.5], h1: "punho", mo: 0.06 }]], [0.42, [{ o0: 0.12, o1: 0.08, np: 0.5, cp: 0.58 }], 0.34, "io"], [0.84, [{ o0: 0.6, o1: 0.7, np: 0.3, cp: 0.44, b0: 0.6, b1: 0.6 }], 0.08, "out"], [1.02, [{ o0: 0, o1: 0, fe: 0, np: 0.56, cp: 0.66, b0: 0, b1: 0, nr: 0.24 }], 0.34, "io"]]);
 
 // ---------------- 8i · esse ronco não é da sua avó ----------------
-const VON = vo6("n", "n");
 /** o quarto da avó, do outro lado da parede: cabeceira de ferro, colcha de quadradinho de crochê, um retrato que bate na parede a cada ronco */
-const QuartoVo: React.FC<{ t: number; bate: number }> = ({ t, bate }) => (<Traco.Provider value={0.012}><Parede w={6} h={2.8} p={[0, 1.4, -1.05]} c="#b59cf0" /><Parede w={7} h={6} p={[0, 0, 1]} rx={-PI / 2} tipo="madeira" c="#a596ff" /><Cx s={[6, 0.12, 0.05]} p={[0, 0.06, -1.02]} c="#ffffff" rd={0.01} />
+const LUZVO = <pointLight position={[-1.25, 0.98, -0.35]} color="#ffb765" intensity={2.6} distance={4.4} decay={1.3} />;
+const QuartoVo: React.FC<{ t: number; bate: number }> = ({ t, bate }) => arte2() ? (<Traco.Provider value={0.012}><SalaVoN x0={-3} x1={3} z={-1.05} z1={3.4} /><group position={[0, 0, 0.12]}><CamaVoN L={2.1} W={1.7} y={0.57} h={1.2} Q={0.3} cs={[[-0.12, -0.1, -0.16, 0.74, 0.17, 0.17], [0.13, -0.1, 0.17, 0.74, 0.17, 0.17], [0, -0.2, 0, 0.0, 0.28, 0.2]]} z0={-0.36} /><TravVoN p={[-0.43, 0.84, -0.86]} r={[1.12, 0.05, 0.04]} /><TravVoN p={[0.43, 0.83, -0.85]} r={[1.08, -0.06, -0.05]} sem={4} /><TravVoN p={[0.02, 0.86, -0.68]} r={[1.0, 0, 0.03]} s={[0.78, 0.26, 0.52]} c="#ffc3d4" sem={7} /></group>
+  <CriadoVoN p={[-1.2, 0, -0.76]} s={1.12} tr={Math.sin(t * 40) * bate} on={1} /><RetratosVoN p={[1.28, 1.62, -1.05]} bate={bate} s={1.2} /><ChaoVoN tapete={[0, 0, 2.2]} cesta={[1.45, 0, -0.55]} />{LUZVO}</Traco.Provider>) : (<Traco.Provider value={0.012}><Parede w={6} h={2.8} p={[0, 1.4, -1.05]} c="#b59cf0" /><Parede w={7} h={6} p={[0, 0, 1]} rx={-PI / 2} tipo="madeira" c="#a596ff" /><Cx s={[6, 0.12, 0.05]} p={[0, 0.06, -1.02]} c="#ffffff" rd={0.01} />
   {[-0.82, 0.82].map((x) => <React.Fragment key={x}><Seg a={[x, 0, -0.92]} b={[x, 1.28, -0.92]} r={0.032} c="#e8c25a" /><TM geo={GEO.sph} c="#ffd98a" p={[x, 1.33, -0.92]} s={0.12} /></React.Fragment>)}<Seg a={[-0.82, 1.2, -0.92]} b={[0.82, 1.2, -0.92]} r={0.024} c="#e8c25a" />{[-0.5, -0.17, 0.17, 0.5].map((x) => <Seg key={x} a={[x, 0.5, -0.92]} b={[x, 1.2, -0.92]} r={0.015} c="#e8c25a" ol={0.7} />)}
   <Cx s={[1.7, 0.34, 2.1]} p={[0, 0.4, 0.12]} c="#fff4dc" rd={0.1} mk="body" /><TM geo={GEO.sph} c="#fff8ea" mk="skin" p={[-0.06, 0.82, -0.68]} r={[0.5, 0, 0.04]} s={[1.05, 0.62, 0.36]} /><TM geo={GEO.sph} c="#ffb3c8" mk="skin" p={[0.08, 0.66, -0.6]} r={[0.4, 0, -0.05]} s={[1.1, 0.4, 0.4]} />
   {/* a colcha dela */}<TM geo={GEO.sph} c="#e8574c" p={[0, 0.5, 0.52]} s={[1.86, 0.62, 1.7]} />{Array.from({ length: 26 }, (_, i) => { const a = -1.15 + (i % 7) * 0.38 + (Math.floor(i / 7) % 2) * 0.19, b = 0.28 + Math.floor(i / 7) * 0.33, x = Math.sin(a) * Math.cos(b) * 0.945, y = Math.sin(b + 0.25) * 0.315, z = Math.cos(a) * Math.cos(b) * 0.86; return <group key={i} position={[x, 0.5 + y, 0.52 + z]} rotation={[-b - 0.35, a, 0]}><Cx s={[0.19, 0.17, 0.02]} c={["#ffd23f", "#4fc2b0", "#fff0d2", "#ff9ac0", "#7a9bf0"][i % 5]} rd={0.03} mk="body" ol={0.5} /><mesh geometry={GEO.sphL} material={toonM(["#e8453b", "#fff0d2", "#2f7df0"][i % 3])} position={[0, 0, 0.012]} scale={[0.07, 0.07, 0.012]} /></group>; })}
   {/* o retrato: os dois netos, a giz */}<group position={[1.28, 1.62, -1.01]} rotation={[0, 0, 0.05 + 0.13 * bate]}><Cx s={[0.5, 0.42, 0.04]} c="#e08a3c" rd={0.02} mk="body" /><group scale={[1, 1, 1]}><Rabisco k={0} p={[0, 0, 0.022]} s={0.4} /></group><Seg a={[-0.14, 0.2, 0]} b={[0, 0.34, 0]} r={0.006} c="#ffd98a" noOl /><Seg a={[0.14, 0.2, 0]} b={[0, 0.34, 0]} r={0.006} c="#ffd98a" noOl /></group>
-  {/* criado, abajur, dente no copo */}<TM geo={GEO.cyl} c="#7b5bd6" p={[-1.3, 0.33, -0.62]} s={[0.5, 0.66, 0.5]} /><TM geo={GEO.cyl} c="#cfeeff" mat={toonM("#cfeeff", "skin", undefined, { op: 0.55 })} p={[-1.18, 0.75, -0.46]} s={[0.1, 0.15, 0.1]} /><TM geo={GEO.tor} c="#fff6ec" p={[-1.18, 0.73 + 0.006 * Math.sin(t * 40) * bate, -0.46]} r={[1.3, 0, 0]} s={[0.07, 0.06, 0.09]} ol={0.5} /><TM geo={GEO.sph} c="#4fc2b0" p={[-1.38, 0.78, -0.7]} s={[0.16, 0.22, 0.16]} /><TM geo={GEO.cone} c="#ffd98a" mat={toonM("#ffd98a", "skin", undefined, { em: "#ffb347", ei: 0.75 })} p={[-1.38, 1.0, -0.7]} s={[0.36, 0.26, 0.36]} /><pointLight position={[-1.25, 0.98, -0.35]} color="#ffb765" intensity={2.6} distance={4.4} decay={1.3} /></Traco.Provider>);
+  {/* criado, abajur, dente no copo */}<TM geo={GEO.cyl} c="#7b5bd6" p={[-1.3, 0.33, -0.62]} s={[0.5, 0.66, 0.5]} /><TM geo={GEO.cyl} c="#cfeeff" mat={toonM("#cfeeff", "skin", undefined, { op: 0.55 })} p={[-1.18, 0.75, -0.46]} s={[0.1, 0.15, 0.1]} /><TM geo={GEO.tor} c="#fff6ec" p={[-1.18, 0.73 + 0.006 * Math.sin(t * 40) * bate, -0.46]} r={[1.3, 0, 0]} s={[0.07, 0.06, 0.09]} ol={0.5} /><TM geo={GEO.sph} c="#4fc2b0" p={[-1.38, 0.78, -0.7]} s={[0.16, 0.22, 0.16]} /><TM geo={GEO.cone} c="#ffd98a" mat={toonM("#ffd98a", "skin", undefined, { em: "#ffb347", ei: 0.75 })} p={[-1.38, 1.0, -0.7]} s={[0.36, 0.26, 0.36]} />{LUZVO}</Traco.Provider>);
 /** o ronco: 1 na puxada, em cadência de avó */
 const RONCO = (t: number) => Math.max(0, Math.sin(t * 3.6)) ** 0.7;
 const p8i1 = (c: C6): Saida => { const { tt, t } = c, r = RONCO(tt), bate = r * Math.sin(tt * 52) * 0.5 + 0.2 * r, sat = 1.0, HV = (VON.foot + VON.leg) * VON.k, cam: Cam = leva(cl(tt / c.d), { p: [0.92, 1.42, 1.9], l: [0.1, 1.08, -0.55], fov: 38 }, { p: [0.7, 1.36, 1.35], l: [0.06, 1.12, -0.55], fov: 36 });
