@@ -2,7 +2,7 @@
 // bombeiros.descem: 0 o sino · 0,15 alarme · 0,3 a 0,9 os três no cano · 1,45 na mesa · 1,6 a xícara, olho fechado. Ficam tomando café; aos 6,5 s sobem de volta pelo cano. Sem deixa, repete a cada 11 s.
 import React from "react";
 import { F, M as MAO, seq, soma } from "../../v4/atuar";
-import { Poeira } from "../../v4/efeitos";
+import { Poeira } from "../poeira";
 import { PI, V3, cl, mix, sm } from "../../v4/num";
 import { Alguem, At, noLugar } from "../gente";
 import type { PV } from "../lugar";

@@ -1,8 +1,7 @@
 // Gente dos trechos em que a câmera corre (entre uma espiada e outra): a professora de ginástica no xadrez, o zelador da rede de pegar bola, o lençol que virou fantasma, o carrinho que não acerta nada, quem quis pegar o balão e o aviãozinho que não desiste.
 import React from "react";
 import { F, seq } from "../../v4/atuar";
-import { Passarinho } from "../../v4/coisas";
-import { Estrelas, Poeira } from "../../v4/efeitos";
+import { Estrelas } from "../../v4/efeitos"; import { Poeira } from "../poeira";
 import { TURMA, crianca } from "../../v4/elenco";
 import { V3, cl, mix, sm } from "../../v4/num";
 import { P0, SENTA } from "../../v4/util-l2";
@@ -12,6 +11,7 @@ import { Repete } from "../malhas";
 import { ancora, casaDe } from "../mapa";
 import { M, Obra, rnd } from "../obra";
 import { ABERTO, Um, VaralR, mira } from "./casa-coisas";
+import { PassarinhoB as Passarinho } from "../../pecas/rua/bichos-cidade";
 const PI = Math.PI, dv = (u: number, t: number) => (tt: number) => (u > -90 ? tt - t + u : -99), perto = (a: V3, b: V3, r: number) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < r;
 /** gente grande a partir de um aluno da turma */
 const adulto = (i: number, id: string, top: string, topD: string, legs: string) => ({ ...TURMA[i], id, k: 0.58, leg: 0.92, torso: 0.98, sh: 0.33, arm: 0.98, aR: 0.086, lR: 0.1, girth: 1.05, neck: 0.04, top, topD, legs, hood: false, cord: undefined });
