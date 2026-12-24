@@ -197,7 +197,7 @@ export const C07: Plano7[] = [
   { id: "07a", t0: em(7, 1, 0, -0.3), f: p07a },
   { id: "07b1", t0: DEv, ...RUA, f: p07b1 },
   { id: "07b2", t0: W(2, "de") - 0.05, ...RUA, f: p07b2 },
-  { id: "07c", t0: V1A, ...RUA, f: p07c, semGente: ["avenida", "praca", "escola"] },
+  { id: "07c", t0: V1A, ...RUA, f: p07c, semGente: ["avenida", "praca", "escola", "teatro", "ponte"] },
   { id: "07d", t0: VFIM, ...ESC, f: p07d },
   { id: "07e1", t0: em(7, 14, 0, -0.1), ...ESC, f: p07e1 },
   { id: "07e2", t0: em(7, 15, 0, -0.1), ...ESC, f: p07e2 },
