@@ -12,7 +12,8 @@ import * as THREE from "three";
 import { G, ell } from "../paint";
 import { B, Def, F, PoseP, seq, solve, soma } from "../v4/cena-util";
 import { PI, V3, cl, ease, kf, kf3, mix, mix3, ring, rnd, sm, win } from "../v4/num";
-import { Cam, Saida, Vivo } from "../v4/palco";
+import { Cam, Saida } from "../v4/palco";
+import { Vivo, caraEm } from "./vivo6";
 import { At, J, P0, W, mundo, olha } from "../v4/util-l2";
 import { GEO, INK, Seg, TM, Traco, desenho, dobra, toonM, useTubo } from "../v4/malha";
 import { Cx, Mochila, chaoM } from "../v4/mundo";
@@ -360,9 +361,9 @@ const sopa = (c: C6, cam: Cam, mon: (u: number) => number, ele: (u: number) => n
     {o.semVo ? null : <><Banquinho p={[TIG[0], 0, TIG[2]]} h={0.24} /><Tigela p={TIG} c="#ffc83a" leite={0} s={1.5} /><mesh geometry={GEO.cyl} material={toonM("#ff9a3c")} position={[TIG[0], TIG[1] + 0.065, TIG[2]]} scale={[0.2, 0.012, 0.2]} />{ap > 0.3 ? null : col(ponta(tt, 0), dM, 0)}{col(ponta(tt, 1), dE, 1)}</>}</>), { foco: [-0.05, 0.6, 0.25], faixa: 1.2, boke: 1.0, alvo: [0, 0.55, 0.1], r: 1.6, porta: 1, k: 1.05 }); };
 const vaiVem = (u: number, a: number) => sm(a - 0.22, a, u) - sm(a + 0.2, a + 0.42, u);
 const p3p2 = (c: C6): Saida => { const { tt, x } = c, S0 = x(PAL("3.19", "sopa")) + 0.05, D = x(PAL("3.19", "dois")) + 0.05, cam: Cam = leva(cl(tt / c.d), { p: [0.18, 0.7, 2.0], l: [-0.06, 0.58, 0], fov: 38 }, { p: [0.12, 0.68, 1.9], l: [-0.06, 0.59, 0], fov: 38 });
-  return sopa(c, cam, (u) => vaiVem(u, S0), (u) => vaiVem(u, D), { caraM: tt > S0 - 0.12 && tt < S0 + 0.06 ? { ...CARA.espia, mo: 0.6, mw: 0.6, gx: 0.3 } : tt < S0 ? { ...CARA.espia, gx: 0.5, gy: 0.1 } : { ...CARA.espia, o0: 1.25, o1: 1.25, mo: 0.0, mw: 0.35 + 0.06 * Math.sin(tt * 24), mc: 0.2, gy: 0.5 }, caraE: tt > D - 0.12 && tt < D + 0.06 ? { ...F.vesgo, mo: 0.6, mr: 0.8, ny: 0.1 } : tt < D ? { ...F.nervoso, sweat: 0.4, gx: -0.7, ny: -0.1 } : { ...F.tedio, puff: 0.8, ny: -0.1, gx: -0.4, mw: 0.3 } as PoseP }); };
+  return sopa(c, cam, (u) => vaiVem(u, S0), (u) => vaiVem(u, D), { caraM: tt > S0 - 0.12 && tt < S0 + 0.06 ? { ...CARA.espia, mo: 0.6, mw: 0.6, gx: 0.3 } : tt < S0 ? { ...CARA.espia, gx: 0.5, gy: 0.1 } : { ...CARA.espia, o0: 1.25, o1: 1.25, mo: 0.0, mw: 0.35 + 0.06 * Math.sin(tt * 24), mc: 0.2, gy: 0.5 }, caraE: caraEm(tt, [[0, [F.nervoso, { sweat: 0.4, gx: -0.7, ny: -0.1 }]], [D - 0.14, [F.vesgo, { mo: 0.6, mr: 0.8, ny: 0.1 }], 0.12], [D + 0.06, [F.tedio, { puff: 0.8, ny: -0.1, gx: -0.4, mw: 0.3 }], 0.16]]) }); };
 const p3p3 = (c: C6): Saida => { const { tt, x } = c, CR = x(PAL("3.20", "cresce")), cam: Cam = leva(cl(tt / c.d), { p: [0.32, 0.76, 1.72], l: [-0.02, 0.62, 0], fov: 46 }, { p: [0.26, 0.74, 1.62], l: [-0.02, 0.62, 0], fov: 46 }), ap = (u: number) => ease("back", cl((u - 0.1) / 0.18)) * (1 - 0.0 * u) * (0.85 + 0.15 * Math.sin(u * 19));
-  return sopa(c, cam, () => 0, () => 0, { voz: DIZ("3.20"), aperta: ap, caraV: { mw: 0.7, b0: 0.3, b1: 0.3 }, caraM: { ...CARA.espia, o0: 1.15, o1: 0.7, cv: 0.25, gx: 0.4, gy: 0.35, b: 0.7, a: 0.4, mo: 0.06, mw: 0.5, mc: -0.3 }, caraE: { ...(tt > CR ? F.espanto : F.neutro), ny: -0.35, gx: -0.8, mo: tt > CR ? 0.2 : 0 }, bal: 3 * Math.sin(tt * 19) }); };
+  return sopa(c, cam, () => 0, () => 0, { voz: DIZ("3.20"), aperta: ap, caraV: { mw: 0.7, b0: 0.3, b1: 0.3 }, caraM: { ...CARA.espia, o0: 1.15, o1: 0.7, cv: 0.25, gx: 0.4, gy: 0.35, b: 0.7, a: 0.4, mo: 0.06, mw: 0.5, mc: -0.3 }, caraE: caraEm(tt, [[0, [F.neutro, { ny: -0.35, gx: -0.8, mo: 0 }]], [CR, [F.espanto, { ny: -0.35, gx: -0.8, mo: 0.2 }], 0.16]]), bal: 3 * Math.sin(tt * 19) }); };
 /** o menino olha o monstro, o monstro olha o prato, e come tudo: raspa, lambe, mostra o fundo */
 const p3p4 = (c: C6): Saida => { const { tt, t, x } = c, MO = x(PAL("3.20", "monstro")), V = MO + 0.12, F1 = V + 0.75, cam: Cam = leva(cl(tt / c.d), { p: [0.1, 0.6, 1.95], l: [-0.06, 0.5, 0.1], fov: 36 }, { p: [0.05, 0.58, 1.76], l: [-0.06, 0.5, 0.1], fov: 36 }), vira = ease("io", cl((tt - V) / 0.25)) * (1 - sm(F1, F1 + 0.2, tt)), gole = tt > V && tt < F1 ? 0.03 * Math.sin((tt - V) * 26) : 0, b = { ...SM, incl: [0.12 * (1 - vira) - 0.22 * vira, 0, 0] as V3, estica: gole - 0.02 + 0.05 * sm(F1 + 0.1, F1 + 0.3, tt) };
   const pr = mix3([0.0, 0.34, 0.5], [0.0, 0.58, 0.47], vira), W0 = noBicho(b, pr), fim = tt > F1 + 0.1;

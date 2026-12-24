@@ -3,7 +3,7 @@ import React from "react";
 import * as THREE from "three";
 import { PI, mix } from "../v4/num";
 import type { V3 } from "../v4/num";
-import { Vivo } from "../v4/palco";
+import { Vivo } from "./vivo6";
 import { F, PoseP } from "../v4/cena-util";
 import { P0 } from "../v4/util-l2";
 import { arte2 } from "../pecas/arte";
