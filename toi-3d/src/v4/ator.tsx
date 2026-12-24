@@ -1,14 +1,16 @@
 // O boneco da v4: um esqueleto só para todo o elenco, no desenho 3D do V5. Coluna, braços e pernas são tubos que dobram; rosto vivo;
 // cabelo, boné, cordões e brincos com atraso próprio (mola calculada desde o começo do plano, quadro a quadro, sem estado).
+import { ESTILO2 } from "./estilos";
 import React from "react";
 import * as THREE from "three";
 import { ell, rrect } from "../paint";
 import { V3, add3, cl, rnd, sm } from "./num";
-import { Gente } from "../pecas/arte";
+import { Gente, arte2 } from "../pecas/arte";
+import { Fio } from "../pecas/cabelo";
 import { Def, J, Pessoa, Pose, World, solve, Hand } from "./atuar";
 import { FaceTex } from "./rosto";
 import { roupa } from "./elenco";
-import { GEO, INK, Placa, TM, Traco, Tubo, desenho, dobra, inkM, toonM, useTubo } from "./malha";
+import { GEO, INK, Placa, TM, Traco, Tubo, desenho, dobra, fioLiso, inkM, toonM, useTubo } from "./malha";
 
 const v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
 const shell = (() => { const g = new THREE.SphereGeometry(0.507, 72, 56, 0, Math.PI), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.3 + 0.5, p.getY(i) / 1.3 + 0.5); uv.needsUpdate = true; return g; })();
@@ -18,11 +20,16 @@ const boltOl = (() => { const P: [number, number][] = [[-0.055, -0.03], [0.012, 
   for (let i = 0; i < n; i++) { const a = P[(i + n - 1) % n], b = P[i], d = P[(i + 1) % n], e1 = [b[0] - a[0], b[1] - a[1]], e2 = [d[0] - b[0], d[1] - b[1]], n1 = [e1[1], -e1[0]], n2 = [e2[1], -e2[0]], l1 = Math.hypot(...(n1 as [number, number])) || 1, l2 = Math.hypot(...(n2 as [number, number])) || 1; let m = [n1[0] / l1 + n2[0] / l2, n1[1] / l1 + n2[1] / l2]; const lm = Math.hypot(m[0], m[1]) || 1; m = [m[0] / lm, m[1] / lm]; const cs = Math.max(0.45, (m[0] * n1[0]) / l1 + (m[1] * n1[1]) / l1); out.push([b[0] - (m[0] / cs) * 0.02, b[1] - (m[1] / cs) * 0.02]); }
   void c; const s = new THREE.Shape(); out.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: 0.11, bevelEnabled: false }); g.translate(0, 0, -0.055); return g; })();
 const inkBack = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
+/** o topete na arte 2: mesma silhueta, quina chanfrada e fio penteado da raiz à ponta */
+const bolt2G = (() => { const P: [number, number][] = [[-0.055, -0.03], [0.012, 0.15], [-0.045, 0.14], [0.07, 0.36], [0.047, 0.185], [0.108, 0.2], [0.04, -0.03]], s = new THREE.Shape(); P.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: 0.036, bevelEnabled: true, bevelOffset: -0.014, bevelSize: 0.022, bevelThickness: 0.026, bevelSegments: 4 }); g.translate(0, 0, -0.018); return g; })();
+const raioMs = new Map<string, THREE.Material>(), raioM = (c: string) => { let m = raioMs.get(c); if (!m) { const k = document.createElement("canvas"); k.width = 256; k.height = 512; const g = k.getContext("2d")!, w = new THREE.Color(c), cor = (f: number, a = 1) => { const q = w.clone(); f > 0 ? q.lerp(new THREE.Color("#a9a0ff"), f) : q.multiplyScalar(1 + f); return `${q.getStyle().replace("rgb", "rgba").replace(")", `,${a})`)}`; }, gr = g.createLinearGradient(0, 512, 0, 0); gr.addColorStop(0, cor(-0.35)); gr.addColorStop(0.4, cor(0)); gr.addColorStop(1, cor(0.3)); g.fillStyle = gr; g.fillRect(0, 0, 256, 512); g.lineCap = "round";
+    for (let i = 0; i < 90; i++) { const x = -40 + 340 * rnd(i), y = 512 - 420 * rnd(i * 3), L = 120 + 240 * rnd(i * 5); g.strokeStyle = rnd(i * 7) > 0.55 ? cor(0.55, 0.42) : cor(-0.6, 0.4); g.lineWidth = 1.5 + 4 * rnd(i * 11); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6, y - L * 0.5, x + 46 * (L / 360), y - L); g.stroke(); }
+    const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1 / 0.19, 1 / 0.42); t.offset.set(0.07 / 0.19, 0.045 / 0.42); t.anisotropy = 8; raioMs.set(c, (m = toonM("#ffffff", "body", t))); } return m; };
 /** o raio (topete e emblema) dobra em arco: `b` = quanto a ponta vai para o lado */
 export const Raio: React.FC<{ p: V3; r?: V3; s?: number | V3; c: string; b?: number }> = ({ p, r, s = 1, c, b = 0 }) => {
-  const [g1, g2] = React.useMemo(() => [boltG.clone(), boltOl.clone()], []);
-  for (const [g, src] of [[g1, boltG], [g2, boltOl]] as const) { const a = g.attributes.position as THREE.BufferAttribute, o = src.attributes.position as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { const x = o.getX(i), y = o.getY(i), u = Math.max(0, y / 0.36), th = b * u * u; a.setXYZ(i, x * Math.cos(th) + b * 0.13 * u * u, y * (1 - 0.12 * b * b * u) - x * Math.sin(th), o.getZ(i)); } a.needsUpdate = true; }
-  return <group position={p} rotation={r} scale={s as any}><mesh geometry={g1} material={toonM(c)} castShadow /><mesh geometry={g2} material={inkBack} /></group>;
+  const [g1, g2] = React.useMemo(() => [(arte2() ? bolt2G : boltG).clone(), boltOl.clone()], []);
+  for (const [g, src] of [[g1, arte2() ? bolt2G : boltG], [g2, boltOl]] as const) { const a = g.attributes.position as THREE.BufferAttribute, o = src.attributes.position as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { const x = o.getX(i), y = o.getY(i), u = Math.max(0, y / 0.36), th = b * u * u; a.setXYZ(i, x * Math.cos(th) + b * 0.13 * u * u, y * (1 - 0.12 * b * b * u) - x * Math.sin(th), o.getZ(i)); } a.needsUpdate = true; }
+  return <group position={p} rotation={r} scale={s as any}><mesh geometry={g1} material={arte2() ? raioM(c) : toonM(c)} castShadow /><mesh geometry={g2} material={inkBack} /></group>;
 };
 
 // ---------------- mão ----------------
@@ -59,7 +66,7 @@ const DC = new Map<string, THREE.BufferGeometry>();
 /** textura de fio de cabelo: riscos que descem do redemoinho e um anel de brilho largo */
 const fioT = (c: string, d: string) => desenho(`fio-${c}-${d}`, 4, 1, 256, (g) => { g.fillStyle = c; g.fillRect(-2, -0.5, 4, 1); g.lineCap = "round";
   for (let i = 0; i < 86; i++) { const x = -2 + (i / 86) * 4 + 0.02 * rnd(i), k = rnd(i * 3), y0 = -0.42 + 0.5 * rnd(i * 5), L = 0.2 + 0.55 * rnd(i * 7); g.strokeStyle = k > 0.66 ? d : `rgba(12,8,40,${0.1 + 0.16 * rnd(i * 9)})`; g.globalAlpha = k > 0.66 ? 0.5 : 1; g.lineWidth = 0.006 + 0.012 * rnd(i * 11); g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 0.03 * (rnd(i * 13) - 0.5), y0 + L * 0.5, x + 0.02 * (rnd(i * 17) - 0.5), Math.min(0.5, y0 + L)); g.stroke(); } g.globalAlpha = 1; });
-const fioM = (c: string, d: string) => toonM("#ffffff", "body", fioT(c, d));
+const fioM = (c: string, d: string) => (arte2() ? (fioLiso(c) as THREE.MeshToonMaterial) : toonM("#ffffff", "body", fioT(c, d)));
 /** ponto da cabeça: az = para a direita da tela (rad), el = altura (rad), r = distância do centro */
 const naBola = (az: number, el: number, r = 0.5) => new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(r);
 /** mecha que abraça a cabeça de `a` até `b` ([az, el]), afina na ponta e balança com a mola. `w` largura, `th` grossura, `alto` = quanto a ponta descola, `r` = altura da raiz */
@@ -90,6 +97,7 @@ export const Bone: React.FC<{ d: Def; inc?: number; k?: number; /** raio-x 0..1:
   <TM geo={GEO.sphL} c={dd} p={[0, 0.572 + 0.657 * rx, 0]} s={[0.12, 0.06, 0.12]} ol={0.8} />
 </group>); };
 const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: boolean; inc?: number; lod: number; gira?: number; rx?: number }> = ({ d, sx, sz, tu, semBone, inc, lod, gira = 0, rx = 0 }) => {
+  const E = arte2() ? ESTILO2[d.hair] : undefined; if (E) return <E d={d} sx={sx} sz={sz} tu={tu} semBone={semBone} inc={inc} lod={lod} gira={gira} rx={rx} />; // elenco/cabelo
   const c = d.hairC, N = (n: number, f: (i: number) => React.ReactNode) => Array.from({ length: n }, (_, i) => f(i));
   switch (d.hair) {
     case "raio": return (<><TM geo={domo(1.16)} c={c} mat={fioM(c, d.hairD)} r={[-0.2, 0, 0]} /><Nuca c={c} sx={sx} sz={sz} lod={lod} />
@@ -220,7 +228,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
             <TM geo={cab ? cab.pele : GEO.esf} c={d.skin} mk="skin" />
             <mesh geometry={cab ? cab.folha : shell} material={face.mat} renderOrder={5} />
             {X?.Extras ? <X.Extras d={d} p={p} lod={lod} sx={sec[0]} sz={sec[1]} t={t} az={Math.atan2(camH.x, camH.z)} /> : null}
-            {X?.Cabelo ? <X.Cabelo sx={sec[0]} sz={sec[1]} tu={p.tu} lod={lod} p={p} gira={gira} semBone={semBone} inc={bone} rx={raiox} /> : <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />}
+            <Fio.Provider value={d.hairC}>{X?.Cabelo ? <X.Cabelo sx={sec[0]} sz={sec[1]} tu={p.tu} lod={lod} p={p} gira={gira} semBone={semBone} inc={bone} rx={raiox} /> : <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />}</Fio.Provider>
             <Oculos d={d} k={oculos} />
             {cabeca}
           </group></group>

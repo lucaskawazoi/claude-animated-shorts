@@ -15,6 +15,7 @@ import { Seg, Traco } from "../../v4/malha";
 import { Ceu, Cx, Mochila, NuvemFofa } from "../../v4/mundo";
 import { PI, V3, cl, kf, kick, mix, ring, sm, win } from "../../v4/num";
 import { CelTeo } from "../../tp2b/coisas-c02";
+import { morador } from "../../elenco/rosto/povo";
 import { COLEGAS, DUDA, GIL, HEROI, PROFA, TEO, TURMA } from "../../tp2b/gente";
 import { MAE_BEBE } from "../moradores";
 import { Mural, PortaB } from "../../tp2b/lugar-banheiro";
@@ -27,7 +28,7 @@ import { CartoesSemNumero, PortaUso, UsoCantina, UsoCorredor, UsoFora, UsoSala, 
 import { Sino, sinoFixo } from "./escola-sino";
 import { CantinaViva, Chegada, CorredorVivo, SalaCoisas, SalaViva, semNumero } from "./escola-vida";
 
-const GUI = crianca(TURMA[7], 0.76), BETO = TURMA[9], ZELADORA: Def = { ...PROFA, id: "zeladora", top: "#38a06a", topD: "#237048", legs: "#4b5b8a", hair: "coque", hairC: "#5a3018", hairD: "#3b1d0d", band: "#ffd23f" };
+const GUI = crianca(TURMA[7], 0.76), BETO = TURMA[9], ZELADORA: Def = morador("zeladora", { ...PROFA, id: "zeladora", top: "#38a06a", topD: "#237048", legs: "#4b5b8a", hair: "coque", hairC: "#5a3018", hairD: "#3b1d0d", band: "#ffd23f" });
 const MAE_GOLA: Def = { ...MAE_BEBE, id: "mae-gola", top: "#8a55dd", topD: "#6337ae", hair: "coque", hairC: "#2b2140", hairD: "#4a3c66" };
 const SEDENTO: Def = { ...COLEGAS[5], id: "sedento", top: "#ff9f43", topD: "#c9701c" };
 const MESA: PoseP = { m0: [0, -0.34, 0.62], m1: [0, -0.34, 0.62] }, SOLTA: PoseP = { h0: "aberta", h1: "aberta" };
