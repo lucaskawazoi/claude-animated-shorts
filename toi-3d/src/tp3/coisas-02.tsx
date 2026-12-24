@@ -6,6 +6,7 @@ import { V3, mix, rnd } from "../v4/num";
 import { AlcapaoFora, arte2 } from "./novo";
 import { CaixaFioN, CascaN, SapoN } from "./achados3";
 import { PaoFrances } from "../pecas/comida/pao";
+import { Lancheira as LancheiraN } from "../pecas/parque/serio";
 const PI = Math.PI;
 
 /** a porta da frente, deitada no telhado. `p` = centro do vão, no nível da laje; `u` 0 fechada … 1 aberta (dobradiça ao norte) */
@@ -46,7 +47,9 @@ export const caboY = (x: number, y0: number, xb: number, peso = 0.22) => y0 - pe
 export const CaboOnibus: React.FC<{ x0: number; x1: number; y0: number; z: number; xb: number; peso?: number }> = ({ x0, x1, y0, z, xb, peso }) => { const n = 36, q = (i: number): V3 => { const x = mix(x0, x1, i / n); return [x, caboY(x, y0, xb, peso), z]; }; return <Traco.Provider value={0.014}>{Array.from({ length: n }, (_, i) => <Seg key={i} a={q(i)} b={q(i + 1)} r={0.045} c="#3a3560" />)}</Traco.Provider>; };
 
 // ---------------- de que cada coisa é feita (arte 2) ----------------
-export const Lancheira = feito("metalPintado", LancheiraV);
+const LancheiraF = feito("metalPintado", LancheiraV);
+/** na arte 2, a lancheira de lata da oficina, com fecho de alavanca e sem etiqueta */
+export const Lancheira: typeof LancheiraF = (z) => (arte2() ? <Traco.Provider value={0.009}><group position={z.p} rotation={z.r} scale={1.42 * (z.s ?? 1)}><LancheiraN i={1} semEtiqueta p={[0, -0.075, 0]} /></group></Traco.Provider> : <LancheiraF {...z} />);
 const PaoVelho2 = feito("pao", PaozinhoV);
 /** na arte 2, o pão francês da oficina (14 cm deitado, base em y = 0) no tamanho do nosso, que tem a origem no meio */
 export const Paozinho: typeof PaozinhoV = (z) => (arte2() ? <group position={z.p} rotation={z.r} scale={2.85 * (z.s ?? 1)}><PaoFrances p={[0, -0.022, 0]} sem={2} /></group> : <PaoVelho2 {...z} />);
