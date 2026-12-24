@@ -87,7 +87,7 @@ export const Pilha: React.FC<{ sem?: number[]; treme?: number; pato?: number }> 
 
 // ---------------- o leque: as dezessete saem quicando ----------------
 /** onde cada uma vai parar no campo [x, z] e por onde sai: 0 por cima do gol, 1 pela direita, −1 pela esquerda */
-const FIM_L: [number, number, number][] = [[0.5, 6.6, 0], [4.7, 3.3, 1], [-3.3, 1.1, -1], [2.9, 1.0, 1], [2.3, 5.5, 0], [-5.4, 2.2, -1], [1.0, 2.6, 0], [-2.2, 5.9, 0], [-1.1, 3.9, 0], [5.9, 5.3, 1], [-4.2, 4.0, -1], [3.4, 2.4, 1], [-1.3, 7.6, 0], [3.9, 7.0, 1], [-6.3, 4.9, -1], [2.0, 7.9, 0], [-3.9, 6.7, -1]];
+const FIM_L: [number, number, number][] = [[0.75, 6.1, 0], [4.3, 2.6, 1], [-3.4, 1.0, -1], [3.1, 0.9, 1], [2.5, 4.9, 0], [-5.3, 1.9, -1], [1.35, 2.5, 0], [-2.3, 5.1, 0], [-1.35, 2.9, 0], [5.6, 4.4, 1], [-4.1, 3.3, -1], [2.9, 3.0, 1], [-0.85, 6.5, 0], [4.2, 5.9, 1], [-6.0, 4.0, -1], [2.2, 6.9, 0], [-3.9, 6.0, -1]];
 type Salto = { p: V3[]; T: number[]; H: number[] };
 const SALTO: Salto[] = FIM_L.map(([x, z, lado], i) => { const a = naPilha(i), r = RAIO[i], at = 0.05 * rnd(i * 4.7) + (i === 0 ? 0 : 0.05), f: V3 = [x, r, z];
   if (lado === 0) { const b: V3 = [mix(a[0], x, 0.55), r, mix(1.4, z, 0.35)], c = mix3(b, f, 0.6); c[1] = r; return { p: [a, b, c, f], T: [at + 0.95 + 0.1 * rnd(i), 0.5, 0.55], H: [2.75 + 0.5 * rnd(i * 9), 0.75, 0.22] }; }
@@ -110,8 +110,8 @@ export const correAtras = (i: number, s: number): S & { tem: boolean } => { cons
 
 // ================================================================ o campinho ================================================================
 const chaoGol = () => pinta("chao-gol", 5, 2.6, 380, (g) => { const N = (k: number) => rnd(k) + rnd(k * 1.7 + 3) - 1; for (let i = 0; i < 9000; i++) { const x = N(i) * 2.4, y = N(i + 0.37) * 1.25; g.fillStyle = ["rgba(128,82,48,0.55)", "rgba(196,144,92,0.6)", "rgba(104,66,42,0.45)", "rgba(92,150,62,0.6)", "rgba(222,178,122,0.5)"][i % 5]; g.beginPath(); g.ellipse(x, y, 0.004 + 0.022 * rnd(i * 5) ** 2, 0.003 + 0.012 * rnd(i * 7), rnd(i * 11) * 3, 0, 7); g.fill(); }
-  // a cal da linha do gol, falhada onde o goleiro pisa: y = 0.6 no desenho é z = 0
-  for (let i = 0; i < 7000; i++) { const x = -2.35 + 4.7 * rnd(i * 2.7), y = 0.35 + 0.055 * N(i * 5.1), pis = 0.35 * Math.exp(-((x / 0.8) ** 2)); if (rnd(i * 9.1) < pis) continue; g.fillStyle = `rgba(255,255,250,${0.5 + 0.45 * rnd(i * 3.3)})`; disco(g, x, y, 0.006 + 0.02 * rnd(i * 6.3), 0.005 + 0.012 * rnd(i * 8.3), rnd(i) * 3); } });
+  // a cal da linha do gol, falhada onde o goleiro pisa: y = -0.35 no desenho é z = 0
+  for (let i = 0; i < 7000; i++) { const x = -2.35 + 4.7 * rnd(i * 2.7), y = -0.35 + 0.055 * N(i * 5.1), pis = 0.35 * Math.exp(-((x / 0.8) ** 2)); if (rnd(i * 9.1) < pis) continue; g.fillStyle = `rgba(255,255,250,${0.5 + 0.45 * rnd(i * 3.3)})`; disco(g, x, y, 0.006 + 0.02 * rnd(i * 6.3), 0.005 + 0.012 * rnd(i * 8.3), rnd(i) * 3); } });
 let mCG: THREE.MeshStandardMaterial | null = null;
 const chaoGolM = () => (mCG ??= new THREE.MeshStandardMaterial({ map: chaoGol(), transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
 /** grade baixa e colorida dos dois lados, onde a escola se debruça (topo em 0,62 m) */
@@ -154,8 +154,8 @@ export const chutador = (u: number, murcha = true): S => { const k = cl(u / KI),
 /** a guarda do Breno: pronto, balançando */
 export const guarda = (u: number): Pose => P0(F.sagaz, { ag: 0.3 + 0.06 * Math.sin(u * 7), m0: [0.72, -0.28, 0.42], m1: [0.72, -0.28, 0.42], h0: "aberta", h1: "aberta", cp: 0.16, rol: 0.05 * Math.sin(u * 3.5), f0: [0.18, 0, 0], f1: [0.18, 0, 0] });
 /** o voo para o lado `l` (1 = direita de quem chuta). `k` 0..1 = no ar; `alvo` = onde a luva tem de chegar; `cai` 0..1 = já no chão */
-export const voo = (l: 1 | -1, k: number, alvo: V3, cai = 0, cara: PoseP = F.determinado): S => { const e = sm(0, 1, k), fora = l > 0 ? 1 : 0; void fora; return { p: P0(cara, { ag: 0.3 * (1 - e), fz: l * 1.28 * e + l * 0.24 * cai, cp: -0.1 * e, m0: [0.25, 0.95, 0.15], m1: [0.25, 0.95, 0.15], h0: "aberta", h1: "aberta", f0: [0.1 + 0.2 * e, 0, l > 0 ? -0.35 * e : 0.3 * e], f1: [0.1 + 0.2 * e, 0, l > 0 ? 0.3 * e : -0.35 * e], nr: -l * 0.45 * e, np: -0.1 * e }), w: { ...Wr(l * 0.82 * e, 0.12, 0, undefined, 0.36 * Math.sin(PI * cl(k * 0.72)) - 0.42 * cai), w0: [add3(alvo, [-0.12, 0, 0]), cl(e * 1.4 - 0.4)], w1: [add3(alvo, [0.12, 0, 0]), cl(e * 1.4 - 0.4)] } }; };
-export const alvoDe = (l: 1 | -1, alto = 1.0): V3 => [l * 1.62, alto, 0.22];
+export const voo = (l: 1 | -1, k: number, alvo: V3, cai = 0, cara: PoseP = F.determinado): S => { const e = sm(0, 1, k), fora = l > 0 ? 1 : 0; void fora; return { p: P0(cara, { ag: 0.3 * (1 - e), fz: l * 1.28 * e + l * 0.24 * cai, cp: -0.1 * e, m0: [0.25, 0.95, 0.15], m1: [0.25, 0.95, 0.15], h0: "aberta", h1: "aberta", f0: [0.1 + 0.2 * e, 0, l > 0 ? -0.35 * e : 0.3 * e], f1: [0.1 + 0.2 * e, 0, l > 0 ? 0.3 * e : -0.35 * e], nr: -l * 0.45 * e, np: -0.1 * e }), w: { ...Wr(l * 0.5 * e, 0.12, 0, undefined, 0.36 * Math.sin(PI * cl(k * 0.72)) - 0.42 * cai), w0: [add3(alvo, [-0.12, 0, 0]), cl(e * 1.4 - 0.4)], w1: [add3(alvo, [0.12, 0, 0]), cl(e * 1.4 - 0.4)] } }; };
+export const alvoDe = (l: 1 | -1, alto = 1.0): V3 => [l * 1.74, alto, 0.26];
 /** já de pé, penteado: a bola debaixo do braço, a outra mão no cabelo */
 export const posando = (l: 1 | -1, u: number): S => ({ p: seq(u, [[PEZ, [F.sagaz, { m0: [0.5, -0.45, 0.35], m1: [0.36, -0.5, 0.32], h1: "solta", h0: "solta", cr: 0.12, sq: 0.08 }]], [PEZ + 0.1, [F.sorriso, { sq: 0, m0: [0.22, 0.78, 0.2], h0: "aberta", nr: 0.2, cr: 0.16, hx: 0.05, o0: 0.45, o1: 0.45 }], 0.14, "back"], [PEZ + 0.34, [F.sorriso, { m0: [0.34, 0.7, -0.05], np: -0.12, nr: 0.26, o0: 0.05, o1: 0.05 }], 0.2], [PEZ + 0.62, [F.sagaz, { m0: [0.3, -0.62, 0.14], h0: "punho", np: 0, nr: 0.1 }], 0.18]]), w: Wr(l * 0.9, 0.2, 0.1 * l) });
 export const goleiro = (l: 1 | -1, u: number, alto = 1.0): S => (u < PEZ ? voando(l, u, alto) : posando(l, u));
