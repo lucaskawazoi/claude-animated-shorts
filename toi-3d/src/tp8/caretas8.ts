@@ -18,10 +18,12 @@ export const salto = (p: Pose, u: number, t0: number, ct: string, segura = 0.62,
 type Salto = [string, number, string, number?];
 /** quem (começo do `id` do elenco) · segundo do filme · careta · quanto segura; uma pessoa por vez, de frente */
 export const SALTOS: Salto[] = [
-  ["heroi", T("1.9", "medo"), "convencido", 0.8],
+  ["heroi", T("1.4") + 0.12, "convencido", 0.42], // meio segundo antes de o punho do escuro fechar ao lado da orelha dele
   ["mae", T("2.6", "noite") - 0.05, "mae-dormindo", 0.7],
+  ["duda", T("2.9a", "ninguem") + 0.05, "duda-vi", 0.95], // a escola acena para a Lia; só ela percebe que ele achou que era para ele
   ["heroi", T("2.11") + 0.2, "mentindo", 0.75],
-  ["heroi", T("2.19", "corre") - 0.03, "choque", 0.4],
+  ["heroi", T("2.26") + 0.38, "choque", 0.5],
+  ["lia", T("2.27") + 0.92, "lia-motor", 0.55], // e a tampa sai
   ["lia", T("2.35") + 0.02, "lia-mentira", 0.9],
   ["heroi", T("3.24", "assustador"), "tramando", 0.8],
   ["heroi", Tf("4.10") - 0.72, "mentindo", 0.6],
@@ -36,6 +38,6 @@ export const SALTOS: Salto[] = [
   ["heroi", T("11.6", "cospe") + 0.45, "nojo", 0.7],
   ["heroi", T("12.9", "nem"), "semGraca", 0.7],
 ];
-{ const ult: Record<string, number> = {}; for (const [q, t] of [...SALTOS].sort((a, b) => a[1] - b[1])) { if (t - (ult[q] ?? -99) < 13) throw new Error(`caretas de ${q} perto demais: ${t}`); ult[q] = t; } }
+{ const ult: Record<string, number> = {}; for (const [q, t] of [...SALTOS].sort((a, b) => a[1] - b[1])) { if (t - (ult[q] ?? -99) < 28) throw new Error(`caretas de ${q} perto demais: ${t}`); ult[q] = t; } }
 /** a careta que vale para esta pessoa neste segundo do filme */
 export const comSalto = (id: string, t: number, p: Pose, presas?: [boolean, boolean]): Pose => { for (const [q, t0, ct, s] of SALTOS) if (id.startsWith(q) && t > t0 - 0.01 && t < t0 + 0.3 + (s ?? 0.62)) return salto(p, t, t0, ct, s, presas); return p; };
