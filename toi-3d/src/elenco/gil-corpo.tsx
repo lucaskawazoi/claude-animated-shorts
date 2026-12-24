@@ -5,6 +5,7 @@
 // o segundo botão e o cadarço de um pé são linha laranja da própria gravata.
 import React from "react";
 import * as THREE from "three";
+import { arte2 } from "../pecas/arte";
 import { G, ell, rrect } from "../paint";
 import { V3, cl, mix, rnd, sm } from "../v4/num";
 import type { Def, Pessoa, Pose } from "../v4/atuar";
@@ -161,7 +162,7 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az, sx }) => { const x 
   return (<>{nz ?? <><TM geo={narizG} c="#ffffff" mk="skin" ol={mix(0.62, 0.9, sm(0.2, 0.8, aa))} />{lod < 2 ? [-1, 1].map((s) => <mesh key={s} geometry={GEO.sphL} material={toonM("#5a4a86")} position={[s * 0.026, -0.1765, 0.548]} rotation={[0, 0, s * 0.3]} scale={[0.026, 0.009, 0.034]} />) : null}</>}
     {/* testa de quem corrige prova há quarenta anos: duas rugas que sobem com a sobrancelha */}
     {lod < 2 ? ru.map((t, k) => <mesh key={k} geometry={t.set(Array.from({ length: 12 }, (_, n) => { const q = n / 11 - 0.5; return pele(ds * 0.8 + q * (0.86 - 0.2 * k), 0.56 + 0.13 * k + 0.05 * (q < 0 ? p.b0 : p.b1) + 0.03 * Math.cos(q * 7), 0.0015, p); }), (u) => [0.0042 * Math.sin(PI * cl(u, 0.06, 0.94)) + 0.001, 0.0035], V(0, 0, 1))} material={toonM("#b7a6da")} />) : null}
-    {x.semOculos ? null : <>{ol.map(({ s, C, q, e }, k) => { const H = pto(k, s * 0.126, 0.03); return <React.Fragment key={s}><group position={v3(C)} quaternion={q} visible={e > 0.02} scale={Math.max(0.01, e)}><TM geo={aroT} c={ARO} ol={0.45} /><mesh geometry={vidro} material={toonM("#cfe4ff", "skin", undefined, { op: 0.12, side: THREE.DoubleSide })} renderOrder={6} /><mesh position={[-0.048, 0.03, 0.012]} rotation={[0, 0, 0.5]} material={toonM("#ffffff", "skin", undefined, { op: 0.4 })} renderOrder={7}><planeGeometry args={[0.026, 0.12]} /></mesh></group>
+    {x.semOculos ? null : <>{ol.map(({ s, C, q, e }, k) => { const H = pto(k, s * 0.126, 0.03); return <React.Fragment key={s}><group position={v3(C)} quaternion={q} visible={e > 0.02} scale={Math.max(0.01, e)}><TM geo={aroT} c={ARO} ol={0.45} /><mesh geometry={vidro} material={toonM("#cfe4ff", "skin", undefined, { op: arte2() ? 0.05 : 0.12, side: THREE.DoubleSide })} renderOrder={6} /><mesh position={[-0.048, 0.03, 0.012]} rotation={[0, 0, 0.5]} material={toonM("#ffffff", "skin", undefined, { op: arte2() ? 0.22 : 0.4 })} renderOrder={7}><planeGeometry args={[0.026, 0.12]} /></mesh></group>
       <TM geo={ha[k].set(Array.from({ length: 10 }, (_, n) => { const u = n / 9, ai = Math.atan2(H.x, H.z), e2 = mix(Math.asin(cl(H.y / H.length(), -1, 1)), 0.17, u); return n ? pele(mix(ai, s * 1.6, u), e2, mix(H.length() - 0.5, 0.034, sm(0, 0.3, u)), p) : H; }), () => [0.0105, 0.013], Y1)} c={ARO} ol={0.45} /></React.Fragment>; })}
       <TM geo={pt.set(Array.from({ length: 9 }, (_, n) => { const u = n / 8, m = 1 - u; return V(0, 0, 0).addScaledVector(A, m * m).addScaledVector(topo.clone().multiplyScalar(2).addScaledVector(A, -0.5).addScaledVector(B, -0.5), 2 * u * m).addScaledVector(B, u * u); }), () => [0.0115, 0.0115], Y1)} c={ARO} ol={0.45} /></>}
     {/* orelha grande, de abano */}
