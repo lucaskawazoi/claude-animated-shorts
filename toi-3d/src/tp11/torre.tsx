@@ -16,8 +16,8 @@ export const noPalco = (q: V3): V3 => [PAL[0] + q[2], ALTO + q[1], PAL[2] - q[0]
 export const XIS: V3 = noPalco([0, 0, 0.62]), PARA_LA = PI / 2;
 export const PalcoLargo: React.FC<{ t: number; mic?: { h?: number; incl?: number; treme?: number } }> = ({ mic = {} }) => <Palco p={PAL} ry={PARA_LA} fundo={false} cortina={1}><Microfone p={[0, 0, 1.06]} h={mic.h ?? 0.8} incl={mic.incl} treme={mic.treme} /></Palco>;
 /** a plateia sentada na praça, virada para o palco; `ri` 0..1 balança */
-export const Plateia: React.FC<{ t: number; cam: V3; ri?: number; n?: number; livre?: number }> = ({ t, cam, ri = 0, n = 110, livre = 1.2 }) => <Multidao n={n} t={t} cam={cam} v={0.01} perto={cam[1] < 3.4 ? 7 : 0} semente={11} anda={(i) => { const f = Math.floor(i / 11), c = (i % 11) - 5, p: V3 = [-3.2 + f * 1.15 + 0.4 * (rnd(i * 3) - 0.5), 0, 10.4 + c * 1.12 + (f % 2) * 0.5 + 0.4 * (rnd(i * 7) - 0.5)];
-  return Math.hypot(p[0] - cam[0], p[2] - cam[2]) < livre || Math.hypot(p[0], p[2]) < 3.2 ? null : { p: [p[0], (0.015 + 0.06 * ri) * Math.abs(Math.sin(t * (2 + 9 * ri) + i)), p[2]], ry: -PI / 2 + Math.atan2(p[2] - PAL[2], 14) + 0.12 * ns(t * 0.6, i), fase: 0, anda: 0 }; }} />;
+export const Plateia: React.FC<{ t: number; cam: V3; ri?: number; n?: number; livre?: number; /** pontos do caminho da câmera: quem está perto de um deles fica fora do plano inteiro, em vez de sumir no meio */ evita?: V3[] }> = ({ t, cam, ri = 0, n = 110, livre = 1.2, evita = [] }) => <Multidao n={n} t={t} cam={cam} v={0.01} perto={cam[1] < 3.4 ? 7 : 0} semente={11} anda={(i) => { const f = Math.floor(i / 11), c = (i % 11) - 5, p: V3 = [-3.2 + f * 1.15 + 0.4 * (rnd(i * 3) - 0.5), 0, 10.4 + c * 1.12 + (f % 2) * 0.5 + 0.4 * (rnd(i * 7) - 0.5)];
+  return [cam, ...evita].some((e) => Math.hypot(p[0] - e[0], p[2] - e[2]) < livre) || Math.hypot(p[0], p[2]) < 3.2 ? null : { p: [p[0], (0.015 + 0.06 * ri) * Math.abs(Math.sin(t * (2 + 9 * ri) + i)), p[2]], ry: -PI / 2 + Math.atan2(p[2] - PAL[2], 14) + 0.12 * ns(t * 0.6, i), fase: 0, anda: 0 }; }} />;
 
 // ---------------- o andaime
 /** o piso dele em serviço, na frente do mostrador, e o canteiro onde vai parar */

@@ -5,6 +5,8 @@ import React from "react";
 import { Vivo } from "../v4/palco";
 import { F, seq } from "../v4/cena-util";
 import type { PoseP } from "../v4/cena-util";
+import { blend } from "../v4/atuar";
+import { P0 } from "../v4/l1-util";
 import { PI, V3, cl, rnd } from "../v4/num";
 import { BOMBEIROS, PINTOR } from "../cidade/moradores";
 import { Caixa, Cano, Torno } from "../pecas/torre/engrenagem";
@@ -30,5 +32,5 @@ const PUXA = PINTOR, EMPURRA = { ...BOMBEIROS[3], id: "carregador", top: "#8a6fd
 /** `ry` = para onde o piano ANDA (a frente do carrinho). `susto` 0..1: os dois arregalam e param */
 export const PianoDeRua: React.FC<{ p: V3; ry?: number; t: number; cam: V3; anda?: number; susto?: number; tampa?: number; nota?: [number, number] | null; so?: boolean }> = ({ p, ry = 0, t, cam, anda = 0, susto = 0, tampa = 1, nota, so }) => { const c = Math.cos(ry), s = Math.sin(ry), em = (q: V3): V3 => [p[0] + q[0] * c + q[2] * s, p[1] + q[1], p[2] - q[0] * s + q[2] * c], f = t * 8, k = anda * (1 - susto), treme = 0.012 * Math.sin(t * 19) * k;
   return (<><group position={[p[0], p[1] + Math.abs(treme), p[2]]} rotation={[0, ry - PI / 2, treme]}><Piano tampa={tampa} nota={nota ?? (k > 0.3 ? [Math.floor(rnd(Math.floor(t * 3)) * 27), cl(Math.sin((t * 3 % 1) * PI))] : null)} giro={-t * 6 * k} /></group>
-    {so ? null : <><Vivo d={PUXA} at={(u) => ({ p: PASSO(f + (u - t) * 8, k, seq(1, [[-9, [susto > 0.5 ? F.susto : F.forca, { sweat: 0.4, tears: 0, shk: 0 }, susto > 0.5 ? { m0: [0.7, 0.5, 0.3], m1: [0.7, 0.5, 0.3], h0: "aberta", h1: "aberta" } : { pit: 0.3, m0: [0.1, 0.05, -0.35], m1: [0.1, 0.05, -0.35], h0: "punho", h1: "punho" }]]])), w: { pos: em([0.1, 0, 1.35]), ry } })} t={t} t0={0} cam={cam} q={800} seed={12} />
-      <Vivo d={EMPURRA} at={(u) => ({ p: PASSO(f + 1.6 + (u - t) * 8, k, seq(1, [[-9, [susto > 0.5 ? F.susto : F.forcaUm ?? F.forca, { sweat: 0.6, tears: 0, shk: 0 }, { pit: susto > 0.5 ? -0.1 : 0.45, m0: [0.0, 0.15, 0.8], m1: [0.0, 0.15, 0.8], h0: "aberta", h1: "aberta" }]]])), w: { pos: em([-0.05, 0, -1.25]), ry } })} t={t} t0={0} cam={cam} q={800} seed={13} /></>}</>); };
+    {so ? null : <><Vivo d={PUXA} at={(u) => ({ p: PASSO(f + (u - t) * 8, k, blend(P0(F.forca, { sweat: 0.4, tears: 0, shk: 0, pit: 0.3, m0: [0.1, 0.05, -0.35], m1: [0.1, 0.05, -0.35], h0: "punho", h1: "punho" }), P0(F.susto, { sweat: 0.4, tears: 0, shk: 0, m0: [0.7, 0.5, 0.3], m1: [0.7, 0.5, 0.3], h0: "aberta", h1: "aberta" }), susto)), w: { pos: em([0.1, 0, 1.35]), ry } })} t={t} t0={0} cam={cam} q={800} seed={12} />
+      <Vivo d={EMPURRA} at={(u) => ({ p: PASSO(f + 1.6 + (u - t) * 8, k, blend(P0(F.forcaUm ?? F.forca, { sweat: 0.6, tears: 0, shk: 0, pit: 0.45, m0: [0.0, 0.15, 0.8], m1: [0.0, 0.15, 0.8], h0: "aberta", h1: "aberta" }), P0(F.susto, { sweat: 0.6, tears: 0, shk: 0, pit: -0.1, m0: [0.0, 0.15, 0.8], m1: [0.0, 0.15, 0.8], h0: "aberta", h1: "aberta" }), susto)), w: { pos: em([-0.05, 0, -1.25]), ry } })} t={t} t0={0} cam={cam} q={800} seed={13} /></>}</>); };
