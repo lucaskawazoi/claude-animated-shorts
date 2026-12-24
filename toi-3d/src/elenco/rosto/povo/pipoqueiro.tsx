@@ -4,7 +4,7 @@ import React from "react";
 import type { Def, Pessoa } from "../../../v4/atuar";
 import type { Proprio } from "../../../v4/rosto";
 import { V3, cl, mix, sm } from "../../../v4/num";
-import { Nariz, Orelhas, cabeca } from "../volume";
+import { Frente, Nariz, Orelhas, cabeca } from "../volume";
 import { Cara, Rosto, cara, pesos, proprio, vai } from "../traco";
 import { Fios, polo } from "./velho";
 
@@ -44,5 +44,5 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = je
   <Nariz lod={lod} az={az} ri={c.boch} fun={0.7 * w.ra} n={{ y: -0.092, p: [0.138, 0.118, 0.14], sobe: 0.16, ol: [0.5, 0.86], risco: [0.044, 0.0064] }} />
   <Orelhas lod={lod} o={{ x: 0.525, y: -0.06, s: [0.085, 0.225, 0.17], abano: 0.6, lobo: 0.08 }} />
   {/* bigode de letreiro: sai grosso do meio, faz um «til» e termina enrolado para cima */}
-  <Fios forma={forma} p={p} az={az} cor={BIG[0]} ol={0.55} anda={0.6} fios={(s) => [{ w: 0.062, th: 0.058, ini: 0.78, pico: 0.28, fim: 0.1, cam: (q) => { const l = sobe + (s < 0 ? -0.02 : 0.012) * w.me; return [(0.012 + 0.59 * Math.sin(q * 1.5)) * abre, 0.188 + 0.044 * Math.sin(Math.min(1, q * 1.2) * Math.PI * 0.75) - (0.098 + l) * sm(0.42, 1, q) ** 1.4, 0.028 + 0.018 * Math.sin(q * Math.PI)] as V3; } }]} /></>); };
+  <Frente p={p}><Fios forma={forma} p={p} az={az} cor={BIG[0]} ol={0.55} anda={0.6} fios={(s) => [{ w: 0.062, th: 0.058, ini: 0.78, pico: 0.28, fim: 0.1, cam: (q) => { const l = sobe + (s < 0 ? -0.02 : 0.012) * w.me; return [(0.012 + 0.59 * Math.sin(q * 1.5)) * abre, 0.188 + 0.044 * Math.sin(Math.min(1, q * 1.2) * Math.PI * 0.75) - (0.098 + l) * sm(0.42, 1, q) ** 1.4, 0.028 + 0.018 * Math.sin(q * Math.PI)] as V3; } }]} /></Frente></>); };
 export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: { ...P0, boca } } });

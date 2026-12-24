@@ -2,6 +2,7 @@
 // damas.joga: 0 a mão de seu Dorry, parada há tanto tempo que tem teia, enfim desce: TAC · 0,5 seu Brogy abre um olho · 0,62 a 1,05 varre quatro peças: tac tac tac tac · 1,15 já dorme de novo, sorrindo; seu Dorry, de boca aberta. As peças comidas ficam na grama. Sem deixa, repete a cada 12 s.
 // Só existe das 8h em diante: antes disso os dois ainda vêm andando pela beira do lago (`lago.tsx`).
 import React from "react";
+import { borrao, terraBatida } from "../../pecas/rua/feira-chao";
 import { F, M as MAO, seq, soma } from "../../v4/atuar";
 import { PomboB as Pombo } from "../../pecas/rua/bichos-mais";
 import { PataB as Pata, caracol2, pintinho2 } from "../../pecas/rua/bichos-mais";
@@ -26,7 +27,7 @@ import { ninhoBone2, teiaDorry2 } from "../../pecas/rua/oeste-miudo";
 const B = casaDe("banco").p, YT = 0.9, C = 0.17, cel = (i: number, j: number): V3 => [-2.5 * C + C * i, YT, -2.5 * C + C * j], OURO = "#ffd23f";
 export const damasF = (o: Obra) => o.em([B[0], 0, B[2]], 0, () => {
   // chão gasto, tabuleiro grosso por cima do velho, relógio de xadrez parado, garrafa térmica, bengalas, medalhas
-  o.cil([0, 0.03, 0], 2.3, 2.3, 0.02, "#d9bd8f", { m: M.terra, ol: 0 }, 30); for (const s of [-1, 1]) { o.cil([s * 0.62, 0.045, 0], 0.4, 0.4, 0.015, "#c9a877", { m: M.terra, ol: 0 }, 18); } if (o.v2) damas2(o, YT, C); else { for (let i = 0; i < 9; i++) o.cil([1.2 - 0.62 * i, 0.03, 1.4 + 0.5 * i * (i < 4 ? 0.7 : 0.4)], 0.36, 0.34, 0.05, i % 2 ? "#cfc6d6" : "#e0d6de", { m: M.pedra, ol: 0.012 }, 9);
+  if (o.v2) terraBatida(o, [0, 0], [2.3, 2.3], 0.034, 5, "#d9bd8f", M.terra); else o.cil([0, 0.03, 0], 2.3, 2.3, 0.02, "#d9bd8f", { m: M.terra, ol: 0 }, 30); for (const s of [-1, 1]) { if (o.v2) borrao(o, [s * 0.62, 0], [0.5, 0.42], 0.05, s + 2, "#c9a877", { m: M.terra }, 0.94, 1.04, 0, 20); else o.cil([s * 0.62, 0.045, 0], 0.4, 0.4, 0.015, "#c9a877", { m: M.terra, ol: 0 }, 18); } if (o.v2) damas2(o, YT, C); else { for (let i = 0; i < 9; i++) o.cil([1.2 - 0.62 * i, 0.03, 1.4 + 0.5 * i * (i < 4 ? 0.7 : 0.4)], 0.36, 0.34, 0.05, i % 2 ? "#cfc6d6" : "#e0d6de", { m: M.pedra, ol: 0.012 }, 9);
   o.cx([0, YT - 0.045, 0], [6.7 * C, 0.09, 6.7 * C], "#8a5530", { m: M.madeira, ol: 0.022 }); for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) o.cx([-2.5 * C + C * i, YT + 0.002, -2.5 * C + C * j], [C, 0.012, C], (i + j) % 2 ? "#5a3a2a" : "#ffe9c4", { ol: 0 }); o.cil([0, 0, 0], 0.42, 0.42, 0.1, "#9aa58c", { m: M.pedra, ol: 0.014 }, 14);
   for (let i = 0; i < 22; i++) { const a = i * 0.9, y = 0.08 + i * 0.03; o.esf([(0.32 - 0.16 * (i / 22)) * Math.cos(a), y, (0.32 - 0.16 * (i / 22)) * Math.sin(a)], [0.15, 0.1, 0.15], i % 4 ? "#4f9e46" : "#6fbf5a", { ol: 0.008, perto: true }); } // hera que subiu pelo pé da mesa
   for (const [x, z, s] of [[-1.35, 0.62, 1], [-1.55, 0.7, 0.7], [1.42, -0.62, 0.9], [1.58, 0.5, 0.6], [1.3, 0.68, 0.75]]) { o.cil([x, 0, z], 0.05 * s, 0.045 * s, 0.17 * s, "#fff2dc", { ol: 0.01 }, 8); o.esf([x, 0.18 * s, z], [0.26 * s, 0.17 * s, 0.26 * s], "#e8453b", { ol: 0.012 }); for (let k = 0; k < 3; k++) o.esf([x + 0.07 * s * Math.cos(k * 2.1), 0.25 * s, z + 0.07 * s * Math.sin(k * 2.1)], 0.04 * s, "#ffffff", { ol: 0 }); }
