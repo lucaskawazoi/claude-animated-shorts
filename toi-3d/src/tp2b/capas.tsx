@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Cam, Ctx, Saida, Tela, Vivo } from "../v4/palco";
 import { F, naCabeca, solve } from "../v4/cena-util";
-import { HEROI, LIA } from "../v4/elenco";
+import { HEROI, LIA } from "../elenco/gente";
 import { V3, add3 } from "../v4/num";
 import { P0, both } from "../v4/util-l2";
 import { Rotulo } from "../v4/capa";

@@ -153,7 +153,8 @@ const p18 = (c: Ctx): SaidaR => { const { tt } = c, at = (u: number): St => eleR
 const DR = 30, p19 = (c: Ctx): SaidaR => { const y = HUB + ergue(c.t), cam: Cam = { p: nR([0, y + 0.6, DR]), l: nR([0, y, 0]), fov: FOV_C }; return saiR(c, cam, <><RodaE c={c} detalhe={[]} />{fiosR(c, nR([0, 2.6, DZF + 0.3]), cam, 160, 0.4)}</>, { foco: nR([0, y, 0]), faixa: 40, boke: 0.3, sp: nR([0, 0, 2]), sr: 18 }); };
 
 const CA: V3 = [96, 0.05, 108], RC = 3.6, DC = (DR * RC) / 10.55;
-const NUMS = ["2", "3", "4", "5", "6", "8", "9", "10", "11"], TIME: Def[] = COLEGAS.slice(0, 9).map((d, i) => uniforme(d, { ...TIME_A, numero: NUMS[i] }, "final")), TEO_F = uniforme(TEO, { ...TIME_A, numero: "1", sujo: undefined } as any, "final"), TEO_S = uniforme(TEO, { ...TIME_A, numero: "1", sujo: 1 } as any, "suja");
+/** sem número nas costas: nenhum algarismo no filme */
+const TIME: Def[] = COLEGAS.slice(0, 9).map((d, i) => uniforme(d, { ...TIME_A }, "final")), TEO_F = uniforme(TEO, { ...TIME_A, sujo: undefined } as any, "final"), TEO_S = uniforme(TEO, { ...TIME_A, sujo: 1 } as any, "suja");
 const saiC = (c: Ctx, cam: Cam, nos: React.ReactNode, o: any = {}) => sai(c, cam, nos, { h: 0, hora: H2, sem: ["transito", "passeio"], vazio: ["soltos", "campo", "passeio-leste"], ...o });
 /** folha seca e papel de bala atravessando o campo: o público que não veio */
 const Vento: React.FC<{ t: number; n?: number; raio?: number; y?: number; o?: V3 }> = ({ t, n = 22, raio = 9, y = 1.4, o = CA }) => <>{Array.from({ length: n }, (_, i) => { const u = (t * (0.35 + 0.2 * rnd(i)) + rnd(i * 3)) % 1; return <Pc key={i} geo={GEO.sphL} m={i % 4 ? "folha" : "papel"} c={i % 4 ? ["#e0a13a", "#c8722f", "#d9b64a"][i % 3] : "#fff3dc"} s={[0.13, 0.012, 0.08]} p={[o[0] + mix(-raio, raio, u), o[1] + 0.05 + y * rnd(i * 5) * (0.4 + 0.6 * Math.abs(Math.sin(u * 9 + i))), o[2] + (rnd(i * 7) - 0.5) * raio * 1.3]} r={[t * 5 + i, t * 3, t * 4 + i * 2]} />; })}</>;

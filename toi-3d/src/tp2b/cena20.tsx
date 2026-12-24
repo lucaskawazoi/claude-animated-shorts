@@ -28,7 +28,7 @@ import { Acesas, BANCO, BX, Bar, Barco, CORES7, Claroes, Esteira, Lanterna20, Lu
 import { PlanoR, SaidaR } from "./tela";
 
 // ================= quem, onde, com que luz =================
-const TEO20: Def = uniforme(TEO, { ...TIME_A, numero: "1", sujo: 1 } as any, "suja"), DUDA20: Def = { ...DUDA, id: "duda-molhada", pessoa: { ...DUDA.pessoa!, roupa2: emEstado(DUDA.pessoa!.roupa2!, MOLHADO) } };
+const TEO20: Def = uniforme(TEO, { ...TIME_A, sujo: 1 } as any, "suja"), DUDA20: Def = { ...DUDA, id: "duda-molhada", pessoa: { ...DUDA.pessoa!, roupa2: emEstado(DUDA.pessoa!.roupa2!, MOLHADO) } };
 const AMBAR = "#ffbf78", CINZA = "#aebcff";
 /** docas: o 1º e o 3º cisne encostados no ônibus, os outros por fora */
 const CX: V3[] = [[2.66, WA, -3.3], [5.34, WA, -3.55], [2.66, WA, -7.5], [5.36, WA, -7.8], [8.05, WA, -5.6]], CC = ["#ffd23f", "#ff7fae", "#2f7df0", "#38c06a", "#8a55dd"];
