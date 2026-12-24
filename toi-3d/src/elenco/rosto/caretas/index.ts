@@ -7,6 +7,7 @@ import { AZUL, BOCA, IRIS, LINGUA, P2, banho, bola, brilho, cl, curva, dentes, d
 
 import "./nanquim"; // de lá valem só `nojo` e `semGraca`
 import "./bonitas"; // as outras: bonitas (Lucas, 24/12 04h02)
+export { POSES_SONO } from "./sono"; // bocejo, engole, cochila: servem em qualquer pessoa
 const seno = Math.sin;
 // ---------------- com o corpo ----------------
 const c = (ct: string, o: PoseP): PoseP => ({ ...FACE0, ct, cf: 1, ...o });
