@@ -3,6 +3,9 @@ import { arte2 } from "../pecas/arte";
 import { SalaNova } from "../pecas/aula/sala";
 import { Sala as SalaVelha, SalaP as SalaV } from "../v4/lugar-sala";
 import React from "react";
+import { Caixa } from "../pecas/formas";
+import { mat } from "../pecas/materia";
+import { AviaoNovo } from "../pecas/noite/coisas";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { G, ell } from "../paint";
@@ -42,7 +45,7 @@ const pinta = (g: G, apaga: number, certa: number) => { g.fillStyle = "#fffdf4";
     const n = i === 6 ? 9 : a + b, lapis = (k: number) => { const xx = 0.036 + k * 0.0135; C.strokeStyle = "#3b3550"; C.lineWidth = 0.0026; C.beginPath(); C.arc(xx, y + 0.0012 * Math.sin(k * 5 + i), 0.0044, 0.4 + k, 0.2 + k + 2 * PI); C.stroke(); C.beginPath(); C.arc(xx, y, 0.0022, 0, 7); C.stroke(); };
     if (i !== 6) for (let k = 0; k < n; k++) lapis(k); else { C.save(); C.beginPath(); C.rect(0.03, y - 0.0165, 0.135 * (1 - apaga), 0.033); C.clip(); for (let k = 0; k < n; k++) lapis(k); C.restore(); if (apaga > 0.02) { C.save(); C.globalAlpha = 0.3; C.strokeStyle = "#b9aebf"; C.lineWidth = 0.006; for (let k = 0; k < 7; k++) { const xx = 0.16 - 0.128 * apaga * (k / 6); C.beginPath(); C.moveTo(xx, y - 0.01); C.lineTo(xx - 0.012, y + 0.01); C.stroke(); } C.restore(); } for (let k = 0; k < 7 * certa; k++) lapis(k); } }); };
 /** a prova deitada (topo para −z). `apaga` 0..1 = a resposta da sete some; `certa` 0..1 = a nova; `estrelas` = quantas já caíram (fração = a que está caindo) */
-export const Prova4: React.FC<{ p: V3; ry?: number; r?: V3; apaga?: number; certa?: number; estrelas?: number; s?: number }> = ({ p, ry = 0, r, apaga = 0, certa = 0, estrelas = 0, s = 1 }) => { const tx = useTela(1020, 1260, (g) => { g.setTransform(3000, 0, 0, 3000, 510, 630); pinta(g, apaga, certa); }), m = React.useMemo(() => toonM("#ffffff", "soft", tx), [tx]); return (<group position={p} rotation={r ?? [0, ry, 0]} scale={s}><Cx s={[PW, 0.005, PH]} c="#fffdf4" rd={0.002} ol={0.7} /><mesh position={[0, 0.0032, 0]} rotation={[-PI / 2, 0, 0]} material={m} receiveShadow><planeGeometry args={[PW, PH]} /></mesh>
+export const Prova4: React.FC<{ p: V3; ry?: number; r?: V3; apaga?: number; certa?: number; estrelas?: number; s?: number }> = ({ p, ry = 0, r, apaga = 0, certa = 0, estrelas = 0, s = 1 }) => { const tx = useTela(1020, 1260, (g) => { g.setTransform(3000, 0, 0, 3000, 510, 630); pinta(g, apaga, certa); }), n = arte2(), m = React.useMemo(() => (n ? mat("papel", "#ffffff", { map: tx, gasto: 0.2, lado: THREE.DoubleSide }) : toonM("#ffffff", "soft", tx)), [tx, n]); return (<group position={p} rotation={r ?? [0, ry, 0]} scale={s}>{n ? <Caixa s={[PW, 0.0016, PH]} rd={0.0006} p={[0, 0.0016, 0]} m="papel" c="#fffdf4" /> : <Cx s={[PW, 0.005, PH]} c="#fffdf4" rd={0.002} ol={0.7} />}<mesh position={[0, 0.0032, 0]} rotation={[-PI / 2, 0, 0]} material={m} receiveShadow><planeGeometry args={[PW, PH]} /></mesh>
   {Array.from({ length: 10 }, (_, i) => { const k = estrelas - i; return k <= 0 ? null : <Estrela key={i} p={[-0.146 + i * 0.0325, 0.0075 + 0.05 * (1 - cl(k * 1.6)) + 0.0004 * i, -0.177 + 0.004 * Math.sin(i * 1.9)]} r={[-PI / 2, 0, 0.16 * Math.sin(i * 2.3)]} s={(i === 9 ? 0.0225 : 0.0185) * mix(1.9, 1, ease("back", cl(k * 1.6)))} />; })}</group>); };
 
 // ================= ESTRELA =================
@@ -52,7 +55,8 @@ export const Estrela: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0,
 
 // ================= AVIÃO DE PAPEL =================
 const avG = (() => { const g = new THREE.BufferGeometry(), N = [0, 0, 0.17], A = [-0.1, 0.018, -0.11], B = [0.1, 0.018, -0.11], C = [-0.012, 0, -0.11], D = [0.012, 0, -0.11], Q = [0, -0.05, -0.1]; g.setAttribute("position", new THREE.Float32BufferAttribute([...N, ...A, ...C, ...N, ...D, ...B, ...N, ...C, ...Q, ...N, ...Q, ...D], 3)); g.computeVertexNormals(); return g; })();
-export const Aviao: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <group position={p} rotation={r} scale={s}><mesh geometry={avG} material={toonM("#ffffff", "soft", undefined, { side: THREE.DoubleSide })} castShadow />{([[[0, 0, 0.17], [-0.1, 0.018, -0.11]], [[0, 0, 0.17], [0.1, 0.018, -0.11]], [[-0.1, 0.018, -0.11], [-0.012, 0, -0.11]], [[0.1, 0.018, -0.11], [0.012, 0, -0.11]], [[0, 0, 0.17], [0, -0.05, -0.1]]] as [V3, V3][]).map(([a, b], i) => <Seg key={i} a={a} b={b} r={0.0035} c={INK} noOl sh={false} />)}</group>;
+const Aviao1: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <group position={p} rotation={r} scale={s}><mesh geometry={avG} material={toonM("#ffffff", "soft", undefined, { side: THREE.DoubleSide })} castShadow />{([[[0, 0, 0.17], [-0.1, 0.018, -0.11]], [[0, 0, 0.17], [0.1, 0.018, -0.11]], [[-0.1, 0.018, -0.11], [-0.012, 0, -0.11]], [[0.1, 0.018, -0.11], [0.012, 0, -0.11]], [[0, 0, 0.17], [0, -0.05, -0.1]]] as [V3, V3][]).map(([a, b], i) => <Seg key={i} a={a} b={b} r={0.0035} c={INK} noOl sh={false} />)}</group>;
+export const Aviao: React.FC<{ p: V3; r?: V3; s?: number }> = (p) => arte2() ? <AviaoNovo {...p} /> : <Aviao1 {...p} />;
 
 // ================= A CALHA DA LOUSA: o lugar da explicação (você, do tamanho de um giz) =================
 const LX = 9.2, LY = 5, LZ = -1.55;

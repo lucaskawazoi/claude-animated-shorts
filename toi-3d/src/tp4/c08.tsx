@@ -1,5 +1,7 @@
 // CENA 8 · o muro. A mais quieta da primeira metade: câmera no tripé, cinco da tarde. Você de cá, o Teo de lá, o ninho em cima; e a última voz vira bolha.
 import React from "react";
+import { arte2 } from "../pecas/arte";
+import { PlacaNova } from "../pecas/noite/coisas";
 import * as THREE from "three";
 import { Alguem } from "../cidade/gente";
 import { Fixo } from "../cidade/malhas";
@@ -45,7 +47,8 @@ const GIZ = () => desenho("giz-tp4", 2.4, 0.6, 260, (g) => { g.strokeStyle = "rg
   C(-0.95, 0.02, 0.1); for (let i = 0; i < 8; i++) l(-0.95 + 0.14 * Math.cos(i * 0.785), 0.02 + 0.14 * Math.sin(i * 0.785), -0.95 + 0.2 * Math.cos(i * 0.785), 0.02 + 0.2 * Math.sin(i * 0.785)); g.strokeStyle = "rgba(255,214,120,.85)"; l(-0.35, 0.15, -0.35, -0.02, -0.18, -0.16, -0.01, -0.02, -0.01, 0.15, -0.35, 0.15); l(-0.22, 0.15, -0.22, 0.03, -0.14, 0.03, -0.14, 0.15); g.strokeStyle = "rgba(160,220,255,.85)"; C(0.5, 0.0, 0.11); l(0.41, -0.07, 0.36, 0.08); l(0.59, -0.07, 0.64, 0.08); C(0.46, -0.02, 0.012); C(0.54, -0.02, 0.012); l(0.47, 0.05, 0.5, 0.07, 0.53, 0.05); });
 /** a placa em que ele vai bater: redonda, só cor */
 const PLACA: V3 = [126.75, CH, -8.75];
-const Placa: React.FC<{ v: number }> = ({ v }) => <group position={PLACA} rotation={[0, 0, 0.09 * v]}><Traco.Provider value={0.01}><TM geo={GEO.cyl} c="#a9a3c4" p={[0, 0.95, 0]} s={[0.05, 1.9, 0.05]} /><TM geo={GEO.cyl} c="#2f7df0" p={[0, 1.6, 0.03]} r={[PI / 2, 0, 0]} s={[0.46, 0.03, 0.46]} /><TM geo={GEO.cyl} c="#ffffff" p={[0, 1.6, 0.05]} r={[PI / 2, 0, 0]} s={[0.3, 0.012, 0.3]} noOl /></Traco.Provider></group>;
+const Placa1: React.FC<{ v: number }> = ({ v }) => <group position={PLACA} rotation={[0, 0, 0.09 * v]}><Traco.Provider value={0.01}><TM geo={GEO.cyl} c="#a9a3c4" p={[0, 0.95, 0]} s={[0.05, 1.9, 0.05]} /><TM geo={GEO.cyl} c="#2f7df0" p={[0, 1.6, 0.03]} r={[PI / 2, 0, 0]} s={[0.46, 0.03, 0.46]} /><TM geo={GEO.cyl} c="#ffffff" p={[0, 1.6, 0.05]} r={[PI / 2, 0, 0]} s={[0.3, 0.012, 0.3]} noOl /></Traco.Provider></group>;
+const Placa: React.FC<{ v: number }> = (p) => arte2() ? <PlacaNova p={PLACA} v={p.v} /> : <Placa1 {...p} />;
 /** a nuvem: nove bolas de algodão. `v` 0 = pato de perfil para a esquerda, 1 = ele virou */
 const NUV: V3 = [101, 41, 44];
 const Nuvem: React.FC<{ v?: number; t: number; p?: V3; s?: number }> = ({ v = 0, t, p = NUV, s = 1 }) => { const k = mix(1, -1, v), B = (x: number, y: number, r: number, i: number) => <mesh key={i} position={[x, y, -0.2 * rnd(i)]} scale={[r * (1 + 0.02 * Math.sin(t + i)), r * 0.86, r * 0.6]} geometry={GEO.sphL}><meshLambertMaterial color="#fff6e6" emissive="#ffdcb0" emissiveIntensity={0.42} fog={false} /></mesh>; return <group position={p} scale={s} rotation={[0, PI, 0]}>{[[0, 0, 7.6], [4.6, -0.6, 5.4], [-4.0, -0.8, 5.6], [8.2, 1.4, 3.6], [10.4, 3.2, 2.2]].map(([x, y, r], i) => B(-k * x, y, r, i))}{B(k * 5.4, 6.2, 5.0, 6)}{B(k * 4.6, 2.6, 3.8, 7)}{[0, 1, 2].map((i) => <React.Fragment key={i}>{B(k * (10.2 + 1.7 * i), 5.4 - 0.25 * i, 2.1 - 0.35 * i, 10 + i)}</React.Fragment>)}<mesh position={[k * 6.6, 7.2, 3.4]} scale={0.62} geometry={GEO.sphL}><meshBasicMaterial color="#c79a86" fog={false} /></mesh></group>; };
