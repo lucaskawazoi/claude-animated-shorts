@@ -4,7 +4,8 @@
 import React from "react";
 import * as THREE from "three";
 import type { SaidaC } from "../cidade/cena";
-import { Ctx, Vivo } from "../v4/palco";
+import { Ctx } from "../v4/palco";
+import { Vivo } from "./vivo7";
 import { Def, F, M, PoseP, anda, corre, redemoinho, seq, soma } from "../v4/cena-util";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
 import { P0, loc } from "../v4/util-l2";

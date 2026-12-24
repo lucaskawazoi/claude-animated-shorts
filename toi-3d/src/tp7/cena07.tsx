@@ -3,7 +3,8 @@
 import React from "react";
 import * as THREE from "three";
 import type { SaidaC } from "../cidade/cena";
-import { Ctx, Vivo } from "../v4/palco";
+import { Ctx } from "../v4/palco";
+import { Vivo } from "./vivo7";
 import { F, M, Pose, PoseP, World, blend, seq, solve, soma } from "../v4/cena-util";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, ring, rnd, sm, win } from "../v4/num";
 import { P0, fala, mundo } from "../v4/util-l2";

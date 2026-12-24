@@ -3,7 +3,8 @@
 import React from "react";
 import { Pombo } from "./bichos7";
 import type { SaidaC } from "../cidade/cena";
-import { Ctx, Vivo } from "../v4/palco";
+import { Ctx } from "../v4/palco";
+import { Vivo } from "./vivo7";
 import { F, M, PoseP, seq, soma } from "../v4/cena-util";
 import { PI, V3, add3, cl, ease, mix, mix3, rnd, sm } from "../v4/num";
 import { P0, loc } from "../v4/util-l2";

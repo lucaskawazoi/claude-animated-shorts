@@ -9,7 +9,7 @@ import { Def, Pose, World, solve } from "../v4/atuar";
 import { Mao as MaoComum, Nuca, Raio, domo } from "../v4/ator";
 import { fioLiso } from "../v4/malha";
 import { arte2 } from "../pecas/arte";
-import { Vivo } from "../v4/palco";
+import { Vivo } from "./vivo7";
 import { GEO, TM, desenho, toonM, useTubo } from "../v4/malha";
 import { Confeito } from "../v4/coisas-l5";
 import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
