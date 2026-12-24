@@ -9,7 +9,7 @@ import { PI, V3, cl, mix, rnd, sm } from "../../v4/num";
 import { GEO, Seg, TM, Traco, desenho } from "../../v4/malha";
 import { Copias, geo } from "../formas";
 import { mat } from "../materia";
-import { arte2 } from "../arte";
+import { Gente, arte2 } from "../arte";
 import { PeNuHoje } from "./hoje-pe";
 
 // ---------------- a forma ----------------
@@ -59,5 +59,5 @@ export const PeNuFora: React.FC<{ d: Def; i: number; sola?: number; enc?: number
 
 /** a casca: arte 2 usa o pé novo */
 export const PeNu: typeof PeNuFora = (p) => arte2() ? <PeNuFora {...p} /> : <PeNuHoje {...p} />;
-const D0 = { lR: 0.095 } as Def, Par: React.FC<{ Pe: typeof PeNuFora; t: number }> = ({ Pe, t }) => <Traco.Provider value={0.009}><group position={[-0.16, 0.103, -0.03]}><Pe d={D0} i={0} sola={0} abre={0.25 + 0.25 * Math.sin(t * 2)} /><Seg a={[0, 0.05, -0.012]} b={[0, 0.34, -0.012]} r={0.0855} c="#ffffff" mk="skin" /></group><group position={[0.17, 0.26, 0.02]} rotation={[-1.35, 0.25, 0.1]}><Pe d={D0} i={1} sola={1} enc={0.15} /><Seg a={[0, 0.05, -0.012]} b={[0, 0.3, -0.012]} r={0.0855} c="#ffffff" mk="skin" /></group></Traco.Provider>;
-export const B: Record<string, Omit<Peca, "nome">> = { penu: { cx: [0.72, 0.5, 0.5], ry: 0.15, alto: 0.3, nova: ({ t }) => <Par Pe={PeNuFora} t={t} />, hoje: ({ t }) => <Par Pe={PeNuHoje} t={t} /> } };
+const D0 = { lR: 0.095 } as Def, Perna: React.FC = () => <Seg a={[0, 0.035, -0.01]} b={[0, 0.32, -0.012]} r={0.098} c="#3f5fae" mk="body" />, Par: React.FC<{ Pe: typeof PeNuFora; t: number }> = ({ Pe, t }) => <Gente.Provider value><Traco.Provider value={0.009}><group position={[-0.17, 0.103, -0.03]} rotation={[0, 0.35, 0]}><Pe d={D0} i={0} sola={0} abre={0.25 + 0.25 * Math.sin(t * 2)} /><Perna /></group><group position={[0.17, 0.22, 0.02]} rotation={[-1.3, 0.2, 0.08]}><Pe d={D0} i={1} sola={1} enc={0.1} /><Perna /></group></Traco.Provider></Gente.Provider>;
+export const B: Record<string, Omit<Peca, "nome">> = { penu: { cx: [0.62, 0.42, 0.4], c: [-0.06, 0.15, 0], ry: 0.1, alto: 0.42, nova: ({ t }) => <Par Pe={PeNuFora} t={t} />, hoje: ({ t }) => <Par Pe={PeNuHoje} t={t} /> } };

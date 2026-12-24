@@ -75,5 +75,5 @@ const PRETO = new THREE.MeshBasicMaterial({ color: "#3a2018" });
 
 export const B: Record<string, Omit<Peca, "nome">> = {
   escadavo: { cx: [1.4, 4.4, 5], c: [0, 2.1, 0], ry: 0.75, alto: 0.2, nova: ({ t }) => <group position={[0, 0.62, 2.1]}><EscadaVoFora t={t} /></group>, hoje: () => <group position={[0, 0.62, 2.1]}><EscadaVoHoje /></group> },
-  degrauvo: { cx: [1.3, 0.9, 1.1], c: [0, 0.75, 0.0], ry: 0.55, alto: 0.4, nova: ({ t }) => <group position={[0, 0.62, 0]}><EscadaVoFora t={t} /></group>, hoje: () => <group position={[0, 0.62, 0]}><EscadaVoHoje /></group> },
+  degrauvo: { cx: [1.25, 0.8, 0.9], c: [0, 1.0, -0.35], ry: 0.5, alto: 0.42, nova: ({ t }) => <group position={[0, 0.62, 0]}><EscadaVoFora t={t} /></group>, hoje: () => <group position={[0, 0.62, 0]}><EscadaVoHoje /></group> },
 };
