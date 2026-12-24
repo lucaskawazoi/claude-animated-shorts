@@ -2,12 +2,11 @@ import React from "react";
 import type { Peca } from "../Bancada";
 import { AquarioNovo, BalsaNova } from "./balsa";
 import { AviaoNovo, CachecolNovo, CadeiraPraiaNova, ColherPauNova, LanternaNova, PastaNova, PilhaPrato, PlacaNova, PoteNovo, TenisNovo } from "./coisas";
-import { CasacoNovo, ConeNovo, PosteNovo, ToucaNova } from "./noite";
+import { CasacoNovo, PosteNovo, ToucaNova } from "./noite";
 export const PECAS: Peca[] = [
   { nome: "casaco-vo", cx: [0.95, 0.95, 0.3], c: [0, 0.6, 0], ry: 0.3, nova: () => <CasacoNovo p={[0, 0.72, 0]} /> },
   { nome: "touca-vo", cx: [1.9, 1.2, 1.9], c: [0, 0.65, 0], ry: 0.35, nova: () => <ToucaNova p={[0, 0.2, 0]} /> },
   { nome: "poste-fino", cx: [0.5, 3.5, 0.5], ry: 0.3, luz: "noite", nova: () => <PosteNovo /> },
-  { nome: "cone", cx: [0.42, 0.6, 0.42], ry: 0.5, nova: () => <ConeNovo /> },
   { nome: "lanterna", cx: [0.26, 0.5, 0.26], c: [0, 0.24, 0], ry: 0.4, luz: "noite", nova: ({ t }) => <LanternaNova p={[0, -0.37, 0]} t={t} /> },
   { nome: "pote-agua-cao", cx: [0.6, 0.12, 0.6], ry: 0.3, alto: 0.5, nova: ({ t }) => <PoteNovo p={[0, 0, 0]} t={t} bate={0.4} /> },
   { nome: "cadeira-praia", cx: [0.7, 0.9, 0.75], ry: 0.7, nova: () => <CadeiraPraiaNova p={[0, 0, 0]} /> },
