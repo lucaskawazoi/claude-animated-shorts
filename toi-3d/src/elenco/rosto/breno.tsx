@@ -30,6 +30,8 @@ export const ROSTO: Rosto = {
     vai(c, "gx", -0.75, w.ve); vai(c, "gy", -0.5, w.ve); vai(c, "o0", 0.86, w.ve); vai(c, "o1", 0.86, w.ve); vai(c, "mv", 0, w.ve); c.mostra = 0.85 * w.ve; vai(c, "mc", 0.15, w.ve); vai(c, "ms", -0.3, w.ve); vai(c, "mw", 0.62, w.ve); vai(c, "a0", 0.9, w.ve); vai(c, "a1", 0.9, w.ve); },
 };
 const P0 = proprio(ROSTO), jeito = cara(ROSTO);
+/** os mesmos fios durante a careta, em repouso */
+const fiosCareta: Proprio["marcas"] = (g, d, f, t, S) => { P0.marcas!(g, d, f, t, S); g.lineCap = "round"; g.strokeStyle = "#c08a48"; g.lineWidth = 0.0082; const y = d.my + ROSTO.boca.y! - 0.088; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = 0.044 + 0.021 * i; g.beginPath(); g.moveTo(s * x, y); g.quadraticCurveTo(s * (x + 0.011), y + 0.004, s * (x + 0.021), y + 0.019 - 0.003 * i); g.stroke(); } };
 /** quase um bigode: três fios claros em cada canto, penteados para fora. No susto e na mentira eles levantam. O meio, embaixo do nariz, fica limpo */
 const boca: Proprio["boca"] = (g, d, f0, t, S) => { P0.boca(g, d, f0, t, S); const f = f0 as Cara, w = pesos(f0), b = ROSTO.boca, M = S(f.mx * 0.5 + (b.x ?? 0), d.my), h = 0.31 * f.mo * (1 + 0.12 * f.mr), W = Math.max(0.05, 0.2 * f.mw * b.w * (1 - 0.45 * f.mr)), my = d.my + (b.y ?? 0) + f.my * 0.08 - f.gy * 0.012 - 0.012 * f.boch + h * (0.3 * Math.max(0, -f.mc) + 0.16 * f.mr * f.mo), arma = Math.max(w.su, w.me);
   const meio = f.mo < 0.07 ? 0.022 * f.mc - 0.03 * f.mostra : -h * (0.5 - 0.42 * f.mc); g.save(); g.translate(M.x + f.gx * 0.0425, my); g.scale(M.c, 1); g.lineCap = "round"; g.strokeStyle = "#c08a48"; g.lineWidth = 0.0082;
@@ -64,4 +66,4 @@ export const CabeloBreno: React.FC<any> = ({ sx, sz, tu, lod }: { sx: number; sz
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = jeito(p), w = pesos(p); return (<>
   <Nariz lod={lod} az={az} ri={0.5 * c.boch} fun={0.8 * w.ra} z={0.478} n={{ y: -0.112, p: [0.07, 0.3, 0.1], osso: [[0.14, 0.011, 0], [0.09, 0.017, 0.02], [0.045, 0.023, 0.04], [0.01, 0.03, 0.064], [-0.016, 0.034, 0.075], [-0.04, 0.032, 0.071], [-0.058, 0.022, 0.042], [-0.06, 0.01, 0]], aresta: 1, ol: [0.7, 0.9], risco: [0.026, 0.0068] }} />
   <Orelhas lod={lod} o={{ x: 0.48, y: -0.06, s: [0.075, 0.2, 0.15], abano: 0.35 }} /></>); };
-export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras, Cabelo: (p: any) => <CabeloBreno {...p} /> }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, nose: undefined, stache: undefined, blush: 0, proprio: { ...P0, boca } } });
+export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras, Cabelo: (p: any) => <CabeloBreno {...p} /> }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, nose: undefined, stache: undefined, blush: 0, proprio: { ...P0, boca, marcas: fiosCareta } } });
