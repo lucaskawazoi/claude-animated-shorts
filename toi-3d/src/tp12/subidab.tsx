@@ -33,7 +33,7 @@ import { Branco, Corta } from "./papel";
 import { BoneDoTeo, Brinco, LuvaGoleiro, REGUA, ZELADOR } from "./patio6";
 import { Escondido, Poste, camPoste } from "./subida";
 import { Brilho, Gente, JD, JanelaDuda, Portao, QuaseCom, TapeteErguido, VAO, Via, arco, beira, doAvesso } from "./subidab-pecas";
-import { AR_BRANCO, AVESSO, cena, noBranco, noQuarto } from "./util";
+import { AR_BRANCO, AVESSO, cena, noBranco, noQuarto, salta, CARA_TURMA } from "./util";
 
 type R = keyof typeof RACAS;
 const S = 0.72, V0: V3 = [0, 0, 0];
@@ -169,7 +169,7 @@ const p18x5 = batente(GIL_AV, 1.45, [[0, [F.neutro]], [0.4, [F.sagaz, { np: 0.05
 const p18x6 = batente(ZEL_AV, 1.4, [[0, [F.sorriso, {}]], [0.35, [F.alegre, { m1: [0.45, 0.62, 0.3], h1: "aberta", nr: 0.1 }], 0.25]], { fov: 42 });
 /** ele avisa um por um, baixinho: a mão em concha, e o segredo passa adiante */
 const p18x7 = (c: Ctx): Saida => { const { tt } = c, v = ease("io", cl((tt - 0.75) / 0.5)), [X1, Z1] = LUGAR(7), x = mix(X1 - 0.62, X1 + 0.98, v), z = Z1 - 0.02 - 0.42 * Math.sin(v * PI), cam: Cam = { p: [mix(0.15, 1.05, v), 1.35, -1.55], l: [mix(-0.1, 0.95, v), 1.05, 0.8], fov: 38 }, ouve = (t0: number, k: number) => [[0, [F.neutro, NA_MESA]], [t0, [F.espanto, NA_MESA, { nr: 0.1, ny: 0 }], 0.1], [t0 + 0.55, [F.neutro, { np: 0.4, gy: -0.8 }], 0.2], [t0 + 1.0, [k ? F.sagaz : F.sorriso, NA_MESA, { np: 0, gy: 0 }], 0.25]];
-  return aula(c, cam, { sem: [1, 2, 3, 7, 8, 11, 12, 13], o: { foco: [x + 0.3, 1.1, Z1], faixa: 1.4 }, nos: <>{[7, 8].map((i) => <NaCarteira key={i} c={c} cam={cam} i={i} d={daCarteira(i)} q={896} L={ouve(i === 7 ? 0.05 : 1.1, i % 2)} />)}{[11, 12, 13].map((i) => <NaCarteira key={i} c={c} cam={cam} i={i} d={daCarteira(i)} L={[[0, [F.neutro, NA_MESA, olhar(vira(i, x, z))]]]} />)}
+  return aula(c, cam, { sem: [1, 2, 3, 7, 8, 11, 12, 13], o: { foco: [x + 0.3, 1.1, Z1], faixa: 1.4 }, nos: <>{[7, 8].map((i) => <NaCarteira key={i} c={c} cam={cam} i={i} d={daCarteira(i)} q={896} L={i === 7 ? [[0, [F.neutro, NA_MESA]], ...salta(0.1, 0.8, CARA_TURMA.duda[1], NA_MESA, [F.sagaz, NA_MESA])] : ouve(1.1, 0)} />)}{[11, 12, 13].map((i) => <NaCarteira key={i} c={c} cam={cam} i={i} d={daCarteira(i)} L={[[0, [F.neutro, NA_MESA, olhar(vira(i, x, z))]]]} />)}
     <Gente d={HEROI} c={c} cam={cam} q={1024} pos={[x, 0, z]} ry={PI / 2 + 0.1} L={(u) => { const w = u > 0.75 && u < 1.25 ? 1 : 0; return [[0, [w ? anda(u * 12, 0.7) : {}, F.fofo, { cp: 0.22 - 0.2 * w, np: 0.05, mo: 0.14 * Math.abs(Math.sin(u * 15)) * (1 - w), m0: [-0.02, 0.3, 0.72], h0: "aberta", m1: [0.2, -0.4, 0.3], h1: "solta" }]]]; }} /></> }); };
 /** ninguém desvira: o Teo responde por todos, e a fileira responde com ele */
 const p18x8 = (c: Ctx): Saida => { const [X, Z] = LUGAR(13), cam: Cam = { p: [X - 0.5, 1.4, Z - 2.75], l: [X - 0.3, 1.05, Z], fov: 46 }, n = 0.55 * Math.sin(cl((c.tt - 0.12) / 0.85) * 2 * PI) * (c.tt < 0.97 ? 1 : 0); return aula(c, cam, { sem: [6, 7, 8, 9, 2, 3, 4, 11, 12, 13, 14], o: { foco: [X, 1.15, Z], faixa: 1.2 }, nos: [11, 12, 13, 14].map((i) => <NaCarteira key={i} c={c} cam={cam} i={i} d={daCarteira(i)} q={i === 13 ? 1024 : 640} L={[[0, [i === 13 ? F.determinado : F.sagaz, i === 13 ? { m0: M.cruz, m1: M.cruzB, h0: "punho", h1: "punho", o0: 0.6, o1: 0.6 } : NA_MESA, { ny: n * (i === 13 ? 1 : 0.8) }]]]} />) }); };

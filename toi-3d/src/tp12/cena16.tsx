@@ -23,14 +23,14 @@ import { RUA4 } from "./cena04";
 import { Digno, GRAMA, p02i2, p02i3 } from "./cena02";
 import { Buraco, Pe, volta } from "./cena05";
 import { PAPEL } from "./papel";
-import { AVESSO, CHAO_Y, NOCHAO, cena, noQuarto } from "./util";
+import { AVESSO, CHAO_Y, NOCHAO, cena, noQuarto, salta, CARA_TURMA } from "./util";
 
 const SQ = 0.72;
 // ------------------------------------------------ 16
 /** a câmera da 4: as janelas abrem em onda */
 const p16a = (c: Ctx): SaidaC => ({ arte: 2, cam: RUA4, acesa: 0.7 * ease("io", cl((c.tt - 0.2) / 1.8)), nos: null });
 /** alguém estranha: mede com a mão aberta, inclina a cabeça */
-const p16a2 = (c: Ctx): SaidaC => { const m = PONTOS.prefeitura.marcas[0].p, cam: Cam = { p: [m[0] + 1.7, 1.35, m[2] + 1.5], l: [m[0] - 0.1, 1.5, m[2] - 1.2], fov: 42 }; return { arte: 2, cam, foco: [m[0], 1.3, m[2]], faixa: 4, nos: <GilE at={(u) => ({ p: seq(u, [[0, [F.desconfia, { np: -0.25, nr: 0 }]], [0.35, [F.vesgo, { np: -0.25, nr: 0.35, m1: [0.1, 0.45, 0.9], h1: "aberta" }], 0.25]]), w: { pos: m, ry: PI - 0.55 } })} t={c.tt} t0={0} cam={cam.p} q={768} /> }; };
+const p16a2 = (c: Ctx): SaidaC => { const m = PONTOS.prefeitura.marcas[0].p, cam: Cam = { p: [m[0] + 1.7, 1.35, m[2] + 1.5], l: [m[0] - 0.1, 1.5, m[2] - 1.2], fov: 42 }; return { arte: 2, cam, foco: [m[0], 1.3, m[2]], faixa: 4, nos: <GilE at={(u) => ({ p: seq(u, [[0, [F.desconfia, { np: -0.25, nr: 0 }]], [0.35, [F.vesgo, { np: -0.25, nr: 0.35, m1: [0.1, 0.45, 0.9], h1: "aberta" }], 0.25], ...salta(0.95, 9, CARA_TURMA.gil[1], { m1: [0.1, 0.45, 0.9], h1: "aberta", nr: 0.3 })]), w: { pos: m, ry: PI - 0.55 } })} t={c.tt} t0={0} cam={cam.p} q={768} /> }; };
 const H: V3 = [-175, 0, -80], GI: V3 = [H[0] + 0.4, 0, H[2] - 3.0]; // à esquerda da piscina, os pés em volta do buraco
 /** o gigante sentado, joelhos no queixo */
 const Sentado: React.FC<{ t: number; cab?: V3; m1?: [V3, V3] }> = ({ t, cab = [0.35, 0, 0.08], m1 = [[1.9, 2.2, 1.4], [0.9, 1.6, 2.5]] }) => <group position={GI} rotation={[0, -0.35, 0]}><GiganteNovo s={1.05} p={[0, -0.55, 0]} cab={[cab[0] + 0.02 * Math.sin(t * 1.3), cab[1], cab[2]]} m0={[[-1.9, 2.2, 1.4], [-0.75, 1.9, 2.3]]} m1={m1} />{[-1, 1].map((k) => <group key={k}><P geo={GEO.capo} p={[k * 0.75, 0.85, 1.85]} r={[0.35, 0, k * 0.1]} s={[0.95, 0.95, 0.95]} m="papel" c="#ffffff" /><P geo={GEO.sphM} p={[k * 0.8, 0.18, 2.35]} s={[0.8, 0.4, 1.2]} m="papel" c="#ffffff" /></group>)}</group>;
