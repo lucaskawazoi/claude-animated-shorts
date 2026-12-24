@@ -10,15 +10,15 @@ import { Forma, Nariz, Orelhas, cabeca } from "../volume";
 import { Cara, Rosto, cara, pesos, proprio, vai } from "../traco";
 
 export const ROSTO: Rosto = {
-  olho: { th: 0.345, y: -0.002, w: 0.098, h: 0.108, ci: 0.012, co: 0.012, pico: 0, cheio: 1, fundo: 0.86, fcheio: 1, irx: 0.064, iry: 0.076, ix: -0.04, cor: "#3fb4e0", lc: 0.021, lb: 0.009, feliz: [1.1, 0.1], d: { h: 0.112 } },
-  sobr: { l: 0.15, g: [0.042, 0.054, 0.028], arco: 0.026, pico: 0.45, y: -0.184, x: 0.004, cai: 0.02, cor: "#b8521a", tipo: "fios", d: { y: -0.194 } },
+  olho: { th: 0.35, y: -0.002, w: 0.102, h: 0.122, ci: 0.012, co: 0.012, pico: 0, cheio: 1, fundo: 0.86, fcheio: 1, irx: 0.076, iry: 0.095, ix: -0.04, cor: "#3fb4e0", lc: 0.021, lb: 0.008, feliz: [1.1, 0.1], d: { h: 0.126 } },
+  sobr: { l: 0.142, g: [0.04, 0.056, 0.034], arco: 0.026, pico: 0.45, y: -0.196, x: 0.004, cai: 0.02, cor: "#b8521a", d: { y: -0.206 } },
   boca: { w: 1.22, lw: 0.026, afina: 0.35, y: 0.004, canto: [0.038, 0], dente: { h: 1.7, vao: 0.044, n: 6 }, gengiva: 0.5 },
   linhas: [
-    { par: true, w: 0.0085, p: [[0.66, 0.0], [0.74, -0.018], [0.81, -0.046]], q: (f) => 0.6 + 0.4 * f.boch }, { par: true, w: 0.0085, p: [[0.67, 0.034], [0.76, 0.03], [0.83, 0.014]], q: (f) => 0.6 + 0.4 * f.boch }, { par: true, w: 0.0075, p: [[0.66, 0.066], [0.74, 0.076], [0.81, 0.076]], q: (f) => f.boch }, // sol na água
+    { par: true, w: 0.0085, p: [[0.66, 0.0], [0.74, -0.018], [0.81, -0.046]], q: (f) => 0.3 + 0.6 * f.boch }, { par: true, w: 0.0085, p: [[0.67, 0.034], [0.76, 0.03], [0.83, 0.014]], q: (f) => 0.3 + 0.6 * f.boch }, { par: true, w: 0.0075, p: [[0.66, 0.066], [0.74, 0.076], [0.81, 0.076]], q: (f) => f.boch }, // sol na água
     { w: 0.009, p: [[-0.2, 0.392], [0, 0.41], [0.2, 0.392]] },
   ],
   rubor: [0.7, 0.18, 0.15, 0.085, 0.6],
-  jeito: (c, w) => { const p0 = sm(0.04, 0.3, c.o0), p1 = sm(0.04, 0.3, c.o1), cala = 1 - sm(0.08, 0.3, c.mo), feliz = w.ri * (1 - w.ve), calma = (1 - feliz) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * (1 - w.te);
+  jeito: (c, w) => { const p0 = sm(0.04, 0.3, c.o0), p1 = sm(0.04, 0.3, c.o1), cala = 1 - sm(0.08, 0.3, c.mo), feliz = w.ri * (1 - w.ve), calma = (1 - feliz) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * (1 - cl(-2 * c.fe)) * (1 - sm(0.1, 0.5, c.mv)) * (1 - sm(0.2, 0.6, c.mr)) * (1 - w.te);
     // parada: sorriso de dente cerrado, de quem acabou de sair da água
     const fala = sm(0.03, 0.14, c.mo); c.mostra = 0.9 * calma * (1 - fala); c.mc += 0.85 * calma * (1 - 0.6 * fala); c.b1 += 0.1 * calma; c.boch = Math.max(feliz, 0.45 * calma);
     // o riso joga a cabeça toda
@@ -39,7 +39,7 @@ const SARDA: [number, number, number][] = [[-0.5, 0.14, 0.0095], [-0.64, 0.122, 
 const meu: Proprio = { ...base,
   olhos: (g, d, f, t, S) => { base.olhos(g, d, f, t, S); g.fillStyle = "rgba(190,96,50,0.85)"; for (const [a, y, r] of SARDA) { const q = S(a, y); g.beginPath(); ell(g, q.x + f.gx * 0.02, y - 0.02 * (f as Cara).boch, r * q.c + 0.002, r * 0.86); g.fill(); } },
   boca: (g, d, f, t, S) => { const b = (f as any).bate ?? 0; g.save(); g.translate(0.004 * b * Math.sin(t * 95), 0.005 * b * Math.sin(t * 61)); base.boca(g, d, f, t, S); g.restore(); } };
-const casca = cabeca({ l: 1.045, cima: 0.98, baixo: 0.975, z: 1, quina: 0.16, boch: [0.05, -0.34, 0.5], queixo: [0.016, -0.85, 0.3], papo: 0.03, abre: 0.05 });
+const casca = cabeca({ l: 1.035, cima: 0.98, baixo: 0.98, z: 1, boch: [0.044, -0.5, 0.56], queixo: [0.012, -1.0, 0.4], papo: 0.01, abre: 0.05 });
 /** a cabeça obedece à cara dela, não à pedida; embaixo do queixo todas as voltas chegam na mesma altura */
 let ult: Pose | null = null, chave = 0, viva: Pose;
 const forma: Forma = (x, y, z, p, o) => { const k = p.mo * 7 + p.mc * 13 + p.la * 31 + p.blush * 57 + p.me * 101 + p.shk * 211 + p.o0 * 3; if (p !== ult || k !== chave) { ult = p; chave = k; viva = { ...p, ...jeito(p) } as Pose; } casca(x, y, z, viva, o); if (y < -0.82) { const u = [0, 0, 0], zf = Math.sqrt(1 - Math.min(1, y * y)) + 1e-6; casca(0, y, zf, viva, u); o[1] = mix(o[1], u[1] + cl(viva.mo) * 0.05 * (cl(zf + 0.4) - cl(z + 0.4)), sm(-0.82, -0.995, y)); } };
