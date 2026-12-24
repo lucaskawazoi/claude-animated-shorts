@@ -8,8 +8,8 @@ import { Saida, Tela } from "../../v4/palco";
 import { carregaTexturas, pecasPendentes } from "../materia";
 // @ts-ignore: o estúdio troca @alvo pelo módulo do pedido
 import * as ALVO from "@alvo";
-type Foto = { id: string; s: () => Saida }; let L: Foto[] = [], n = 0; const root = createRoot(document.getElementById("r")!), W = window as any;
-const Cena: React.FC<{ i: number; leve: boolean; w: number; h: number }> = ({ i, leve, w, h }) => <Tela s={L[i].s()} chave={`${n}-${L[i].id}`} leve={leve} w={w} h={h} />;
+type Foto = { id: string; s: () => Saida; /** tela própria (a da cidade), no lugar da `Tela` do palco */ tela?: (w: number, h: number, leve: boolean) => React.ReactNode }; let L: Foto[] = [], n = 0; const root = createRoot(document.getElementById("r")!), W = window as any;
+const Cena: React.FC<{ i: number; leve: boolean; w: number; h: number }> = ({ i, leve, w, h }) => L[i].tela ? <>{L[i].tela!(w, h, leve)}</> : <Tela s={L[i].s()} chave={`${n}-${L[i].id}`} leve={leve} w={w} h={h} />;
 W.foto = async (ids: string[], o: any) => { await carregaTexturas(); L = (ALVO as any).estudio(ids, o); return L.map((x) => x.id); };
 W.mostra = async (i: number, leve: boolean, w: number, h: number) => { n++; const q = (ms: number) => new Promise((r) => setTimeout(r, ms));
   flushSync(() => root.render(<Thumbnail key={n} component={Cena as any} inputProps={{ i, leve, w, h } as any} compositionWidth={w} compositionHeight={h} durationInFrames={1} fps={25} frameToDisplay={0} style={{ width: w, height: h }} />));
