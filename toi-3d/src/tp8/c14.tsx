@@ -3,7 +3,7 @@ import React from "react";
 import { NINGUEM, SaidaC } from "../cidade/cena";
 import { Pose, corre, seq, soma } from "../v4/atuar";
 import { F } from "../v4/cena-util";
-import { Gato } from "../v4/coisas";
+import { Gato } from "./troca";
 import { Estrelas, Poeira, tremor } from "../v4/efeitos";
 import { GEO, TM, Traco } from "../v4/malha";
 import { PI, V3, cl, kf, kick, mix, mix3, rnd, sm } from "../v4/num";

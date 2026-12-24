@@ -1,5 +1,6 @@
 // O CLUBE DA PISCINA em arte 2 (2 de 2): em volta da água. Muro caiado com a marca da bola, primavera por cima, chuveiro que pinga, cesto de boias, cadeira do salva-vidas, guarda-sol e cadeira de lona,
 // cabines de cortina listrada, varal, bandeirinhas e os prédios de trás (só matéria e pouca cor, para recuarem). `Clube` entra no lugar de `Clube8`; `Sul` e `Norte` são os lugares de `FundoSul` e `FundoNorte`, sem a gente.
+import { Nuvem8 } from "./nuvem-arte";
 import React from "react";
 import * as THREE from "three";
 import { G, ell } from "../paint";
@@ -139,10 +140,7 @@ export const ToalhaChao: React.FC<{ p: V3; ry?: number; k?: number }> = ({ p, ry
 /** o lado do trampolim, sem a gente */
 export const Norte: React.FC = () => <CadeiraVigia />;
 const Volta = React.memo(() => <><CadeiraLona p={[-6.2, 0, -4.4]} ry={0.9} k={2} /><Sombra p={[-7.0, 0, -5.4]} s={1.15} remendo /><CadeiraLona p={[6.2, 0, -2.4]} ry={-0.9} c="#4f9f90" k={0} /><Sombra p={[7.0, 0, -3.4]} s={1.1} c="#5a93b8" /><Tamanco p={[-5.5, 0, -4.05]} ry={1.1} /><Tamanco p={[-5.38, 0, -4.2]} ry={0.7} /></>);
-/** a mesma nuvem de `NuvemFofa`, em duas malhas e um décimo do peso (aqui ela está sempre a mais de 45 m) */
-const nuvemG = (luz: 0 | 1) => geo(`c8n-nuvem${luz}`, () => { const b = new THREE.SphereGeometry(0.5, 18, 11); return junta([[0, 0, 0, 1.5], [1.15, -0.1, 0.12, 1.12], [-1.2, -0.1, -0.1, 1.16], [0.5, 0.3, -0.5, 1.05], [-0.55, 0.28, 0.45, 1.0], [2.0, -0.2, -0.05, 0.74], [-2.05, -0.2, 0.1, 0.72], [0.35, -0.05, 0.75, 0.8]].map(([x, y, z, k]) => poe(b, [x + (luz ? 0 : 0.16), y - (luz ? 0 : 0.42), z + (luz ? 0 : 0.2)], [k * (luz ? 1.2 : 1.34), k * 0.8, k * (luz ? 1.1 : 1.24)]))); });
-const Nuvem: React.FC<{ p: V3; s: number; n?: number }> = ({ p, s, n = 0 }) => <group position={p} scale={s} rotation={[0, n * 1.9, 0]}><mesh geometry={nuvemG(0)} material={toonM("#b9d2fb", "soft", undefined, { em: "#a9c6f6", ei: 0.45 })} /><mesh geometry={nuvemG(1)} material={toonM("#ffffff", "soft", undefined, { em: "#dbe9ff", ei: 0.42 })} /></group>;
 /** o clube. `semAgua` (a cena traz a sua), `semMuro` (câmera atrás do muro) */
-export const Clube: React.FC<{ t: number; bate?: number; hora?: Hora7; semAgua?: boolean; semMuro?: boolean; semCeu?: boolean }> = ({ t, bate, hora = "manha", semAgua, semMuro, semCeu }) => <>{semCeu ? null : <><Ambiente a="rua" i={0.19} /><Ceu7 hora={hora} t={t} nuvens={false} /><Nuvem p={[-16, 13, -46]} s={3.4} n={1} /><Nuvem p={[15, 16, -52]} s={3} n={3} /></>}
+export const Clube: React.FC<{ t: number; bate?: number; hora?: Hora7; semAgua?: boolean; semMuro?: boolean; semCeu?: boolean }> = ({ t, bate, hora = "manha", semAgua, semMuro, semCeu }) => <>{semCeu ? null : <><Ambiente a="rua" i={0.19} /><Ceu7 hora={hora} t={t} nuvens={false} /><Nuvem8 p={[-16, 13, -46]} s={3.4} n={1} /><Nuvem8 p={[15, 16, -52]} s={3} n={3} /></>}
   <Miolo t={t} bate={bate} semAgua={semAgua} /><Lados /><Volta />{semMuro ? null : <><MuroNorte /><Coqueiro p={[-9.4, 0, -12.6]} t={t} /><Coqueiro p={[8.8, 0, -12.6]} t={t + 2} ry={2.4} s={1.08} /><Chuveiro p={[-4.3, 0, -10.5]} t={t} /><Cesto p={[-5.55, 0, -10.2]} ry={3.4} /></>}
   {([[2.9, -4.6, 1], [-2.6, -5.1, 2]] as const).map(([x, z, k], i) => <Boia key={k} p={[x, AGUA8 + 0.05 + 0.02 * Math.sin(t * 2 + i + 1), z]} t={t} k={k} />)}</>;

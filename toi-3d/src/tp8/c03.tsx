@@ -5,7 +5,7 @@ import { seq, soma } from "../v4/atuar";
 import { F, M, corre } from "../v4/cena-util";
 import { Poeira, tremor } from "../v4/efeitos";
 import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
-import { Gato } from "../v4/coisas";
+import { Gato } from "./troca";
 import { Fita } from "../v4/coisas-12";
 import { CestaPic } from "../v4/cena22b";
 import { Carro, Cozinha as CozinhaV, LuzCozinha as LuzCozinhaV, MESA } from "../v4/lugar-cozinha";

@@ -10,6 +10,8 @@ import { HEROI, LIA } from "../elenco/gente";
 import { arte2 } from "../pecas/arte";
 import { PIJAMAS } from "../pecas/roupa/pijamas";
 import { peDeMeia } from "../pecas/roupa/pijama";
+import { PeNuFora } from "../pecas/fora/pe";
+import { bermuda2, praia2 } from "./praia-arte";
 
 type G = CanvasRenderingContext2D;
 // no desenho do pano: y = +0,5 é o começo do tubo (quadril, ombro) e −0,5 o fim (pescoço, pulso, tornozelo)
@@ -23,7 +25,8 @@ const bermuda = (c: string, pele = "#ffffff") => (g: G) => { g.fillStyle = pele;
 const m = (k: string, w: number, cor: (g: G) => void, f = 0.5) => () => tecido(`tp8-${k}`, w, 1, 700, cor, lona, f);
 
 const PeMeia = (c: string, faixa: string): NonNullable<Pessoa["Pe"]> => ({ d }) => { const k = d.lR / 0.092; return <group scale={k}><TM geo={GEO.sph} c={c} p={[0, -0.03, 0.05]} s={[0.17, 0.13, 0.29]} /><TM geo={GEO.sphM} c={faixa} p={[0, -0.034, 0.158]} s={[0.146, 0.108, 0.1]} ol={0.5} /><TM geo={GEO.tor} c={c} p={[0, 0.045, 0]} r={[PI / 2, 0, 0]} s={[0.17, 0.17, 0.34]} ol={0.7} /><TM geo={GEO.tor} c={faixa} p={[0, 0.075, 0]} r={[PI / 2, 0, 0]} s={[0.172, 0.172, 0.14]} noOl /></group>; };
-const PeNu: NonNullable<Pessoa["Pe"]> = ({ d }) => { const k = d.lR / 0.092; return <group scale={k}><TM geo={GEO.sph} c={d.skin} mk="skin" p={[0, -0.034, 0.05]} s={[0.16, 0.12, 0.28]} />{[-0.05, -0.018, 0.014, 0.046].map((x, i) => <TM key={i} geo={GEO.sphL} c={d.skin} mk="skin" p={[x, -0.048, 0.175 - 0.012 * Math.abs(i - 1)]} s={[0.04, 0.045, 0.05]} ol={0.5} />)}</group>; };
+const PeNu: NonNullable<Pessoa["Pe"]> = (p) => (arte2() ? <PeNuFora d={p.d} i={p.i} c={p.d.skin} /> : <PeNuV {...p} />);
+const PeNuV: NonNullable<Pessoa["Pe"]> = ({ d }) => { const k = d.lR / 0.092; return <group scale={k}><TM geo={GEO.sph} c={d.skin} mk="skin" p={[0, -0.034, 0.05]} s={[0.16, 0.12, 0.28]} />{[-0.05, -0.018, 0.014, 0.046].map((x, i) => <TM key={i} geo={GEO.sphL} c={d.skin} mk="skin" p={[x, -0.048, 0.175 - 0.012 * Math.abs(i - 1)]} s={[0.04, 0.045, 0.05]} ol={0.5} />)}</group>; };
 const gola = (c: string, c2: string): NonNullable<Pessoa["Gola"]> => () => <><TM geo={GEO.tor} c={c2} r={[PI / 2 - 0.12, 0, 0]} s={[0.27, 0.25, 0.5]} /><TM geo={GEO.tor} c={c} p={[0, -0.032, 0.004]} r={[PI / 2 - 0.12, 0, 0]} s={[0.285, 0.265, 0.55]} noOl /></>;
 
 /** arte 2: a meia de tricô do catálogo no lugar da de bolinha */
@@ -40,8 +43,10 @@ const PATO_B = m("pj-lia", 2, patinhos(2, 1, 0.24)), PATO_C = m("pj-lia-c", 1, p
 export const LIA_PJ: Def = { ...LIA, id: "lia-pj8", top: "#ffa9cf", topD: "#ff6fae", legs: "#ffa9cf", shoe: "#fffaf4", shoeD: "#ffd23f", pessoa: { ...LIA.pessoa!, blusa: PATO_B, manga: m("pj-lia-m", 1, patinhos(1, 1.15, 0.3)), punho: m("pj-lia-p", 1, liso("#ff6fae")), perna: PATO_C, roupa2: { ...PIJAMAS.pato, deBlusa: PATO_B, dePerna: PATO_C }, Peito: undefined, Gola: gola("#ffa9cf", "#ff6fae"), Pe: meia("tp8-lia", ["#fffaf4", "#fffaf4", "#ffd23f"], PeMeia("#fffaf4", "#ffd23f")) } };
 
 /** roupa de piscina para qualquer pessoa do elenco: camisa de lycra de manga curta, bermuda, pé descalço */
-export const praia = (d: Def, o: { cam: string; faixa: string; short: string; k?: string }): Def => { const k = o.k ?? d.id; return { ...d, id: `praia-${k}`, manga: 0.42, kind: "sweater", hood: false, cord: undefined, segredos: false, nos: false, paint: undefined, top: o.cam, topD: o.faixa, legs: o.short, shoe: d.skin, shoeD: d.skin, shorts: true,
-  pessoa: { ...d.pessoa!, blusa: m(`lycra-${k}`, 2, liso(o.cam, 2, [o.faixa, -0.08, 0.16])), manga: m(`lycram-${k}`, 1, liso(o.cam)), punho: m(`lycrap-${k}`, 1, liso(o.faixa)), perna: m(`berm-${k}`, 1, bermuda(o.short, d.skin)), Barra: undefined, Peito: undefined, Gola: gola(o.cam, o.faixa), Pe: PeNu, folga: undefined } }; };
+export const praia = (d: Def, o: { cam: string; faixa: string; short: string; k?: string }): Def => { const k = o.k ?? d.id, blusa = m(`lycra-${k}`, 2, liso(o.cam, 2, [o.faixa, -0.08, 0.16])), perna = m(`berm-${k}`, 1, bermuda(o.short, d.skin)); return { ...d, id: `praia-${k}`, manga: 0.42, kind: "sweater", hood: false, cord: undefined, segredos: false, nos: false, paint: undefined, top: o.cam, topD: o.faixa, legs: o.short, shoe: d.skin, shoeD: d.skin, /* na arte 2 o calção é pano de verdade por cima da perna de fora */ get shorts() { return !arte2(); },
+  pessoa: { ...d.pessoa!, blusa, manga: m(`lycram-${k}`, 1, liso(o.cam)), punho: m(`lycrap-${k}`, 1, liso(o.faixa)), perna, roupa2: praia2(k, o.cam, o.faixa, o.short, blusa, perna), Barra: undefined, Peito: undefined, Gola: gola(o.cam, o.faixa), Pe: PeNu, folga: undefined } }; };
+/** bermuda por baixo de outra roupa (cena 9) */
+export const deBermuda = (d: Def, short: string, k: string): Def => { const perna = m(`berm-${k}`, 1, bermuda(short, d.skin)); return { ...d, id: `berm-${k}`, legs: short, get shorts() { return !arte2(); }, pessoa: { ...d.pessoa!, perna, roupa2: bermuda2(short, d.pessoa!.roupa2, perna) } }; };
 export const EU_PISCINA = praia(HEROI, { cam: "#1fb59c", faixa: "#ff9f43", short: "#ff6f5e", k: "eu" });
 export const LIA_PISCINA = praia(LIA, { cam: "#ff8fc0", faixa: "#ffffff", short: "#8f82e0", k: "lia" });
 
@@ -58,6 +63,6 @@ export const CurativoTenis: React.FC<{ s?: number }> = ({ s = 1 }) => <group pos
 /** o pé que tem o curativo: 0 = o direito dele (−x) */
 export const PE_CUR = 0;
 /** a mesma pessoa, com o curativo na ponta do tênis direito */
-export const comCurativo = (d: Def): Def => { const Pe0 = d.pessoa!.Pe!; return { ...d, id: `${d.id}-cur`, pessoa: { ...d.pessoa!, Pe: (q) => <><Pe0 {...q} />{q.i === PE_CUR ? <group scale={q.d.lR / 0.095}><CurativoTenis /></group> : null}</> } }; };
+export const comCurativo = (d: Def): Def => { const Pe0 = d.pessoa!.Pe!; return { ...d, get shorts() { return d.shorts; }, id: `${d.id}-cur`, pessoa: { ...d.pessoa!, Pe: (q) => <><Pe0 {...q} />{q.i === PE_CUR ? <group scale={q.d.lR / 0.095}><CurativoTenis /></group> : null}</> } }; };
 /** você de dia, da cena 4 em diante; e na rua de madrugada (cenas 1, 11 a 15) */
 export const EU_CUR = comCurativo(HEROI), EU_RUA_CUR = comCurativo(EU_RUA);

@@ -19,7 +19,7 @@ import type { SaidaC } from "../cidade/cena";
 import type { Cam, Ctx } from "../v4/palco";
 import type { Plano8 } from "./Ep";
 import { NaCabeca, ReguaAltura, Sono } from "./coisas8";
-import { Gato } from "../v4/coisas";
+import { Gato } from "./troca";
 import { BEIRA, Banho8, CABIDE, CAMA_L, Chinelos, Corredor8, Lampada, Po, Quarto8, Z, tabua, Edredom8 } from "./lugar-casa";
 import { Cabide, Escuro } from "./medos";
 import { T, Tf, fala } from "./tempo";

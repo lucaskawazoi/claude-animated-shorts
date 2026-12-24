@@ -1,4 +1,5 @@
 // CENA 4 · objetos: o tênis que abre na ponta (com o dedão dentro), a faixa na mão da Lia, a noite puxada feito cortina, os olhos no escuro, o caderno do Gil com um peixe na capa, a tela preta do Teo, a janela e a cidade.
+import { Estojo2 } from "./miudos-arte2";
 import React from "react";
 import * as THREE from "three";
 import { G } from "../paint";
@@ -54,7 +55,8 @@ const pretaT = () => desenho("tp8-c04-preta", 0.07, 0.14, 2600, (g: G) => { g.fi
 export const FonePreto: React.FC<{ d: Def; s: S; para: V3; tela?: THREE.Texture }> = ({ d, s, para, tela }) => { const m0 = mundo(solve(d, s.p, s.w), 1, 0.08), l = Math.hypot(para[0] - m0[0], para[1] - m0[1], para[2] - m0[2]) || 1, m = m0.map((x, i) => x + (0.075 * (para[i] - x)) / l + (i === 1 ? 0.045 : 0)) as V3, q = olha(m, para); return <><Celular p={m} q={q} s={1.5} tela={tela ?? pretaT()} /><group position={m} quaternion={q} scale={1.5}><TM geo={GEO.sph} c="#4fb4ff" p={[0, 0, -0.008]} s={[0.092, 0.168, 0.012]} ol={0.6} /></group></>; };
 
 /** caixinha de lápis aberta na mesa */
-export const Estojo: React.FC<{ p: V3; ry?: number; tampa: number }> = ({ p, ry = 0, tampa }) => <group position={p} rotation={[0, ry, 0]}><TM geo={GEO.capo} c="#ff6f5e" r={[0, 0, PI / 2]} s={[0.075, 0.12, 0.085]} p={[0, 0.03, 0]} ol={0.8} /><TM geo={GEO.capo} c="#3a1030" r={[0, 0, PI / 2]} s={[0.05, 0.1, 0.06]} p={[0, 0.047, 0.004]} noOl />{[["#ffc93c", 0.0], ["#5cc48a", 0.018], ["#6fa8ff", -0.018]].map(([c, z], i) => <TM key={i} geo={GEO.cyl} c={c as string} p={[-0.01 + 0.01 * i, 0.062, z as number]} r={[0, 0, PI / 2 - 0.05]} s={[0.016, 0.15, 0.016]} ol={0.5} />)}<group position={[0, 0.05, -0.036]} rotation={[-1.9 * (1 - tampa), 0, 0]}><TM geo={GEO.capo} c="#ff8a75" r={[0, 0, PI / 2]} s={[0.05, 0.12, 0.088]} p={[0, 0.012, 0.036]} ol={0.7} /></group></group>;
+export const Estojo: typeof EstojoV = (p) => (arte2() ? <Estojo2 {...p} /> : <EstojoV {...p} />);
+const EstojoV: React.FC<{ p: V3; ry?: number; tampa: number }> = ({ p, ry = 0, tampa }) => <group position={p} rotation={[0, ry, 0]}><TM geo={GEO.capo} c="#ff6f5e" r={[0, 0, PI / 2]} s={[0.075, 0.12, 0.085]} p={[0, 0.03, 0]} ol={0.8} /><TM geo={GEO.capo} c="#3a1030" r={[0, 0, PI / 2]} s={[0.05, 0.1, 0.06]} p={[0, 0.047, 0.004]} noOl />{[["#ffc93c", 0.0], ["#5cc48a", 0.018], ["#6fa8ff", -0.018]].map(([c, z], i) => <TM key={i} geo={GEO.cyl} c={c as string} p={[-0.01 + 0.01 * i, 0.062, z as number]} r={[0, 0, PI / 2 - 0.05]} s={[0.016, 0.15, 0.016]} ol={0.5} />)}<group position={[0, 0.05, -0.036]} rotation={[-1.9 * (1 - tampa), 0, 0]}><TM geo={GEO.capo} c="#ff8a75" r={[0, 0, PI / 2]} s={[0.05, 0.12, 0.088]} p={[0, 0.012, 0.036]} ol={0.7} /></group></group>;
 
 /** a janela da sala em primeiro plano: batente e parapeito borrados, em unidades de `NaLente` (x ±1,78, y ±1) */
 export const Batente: React.FC = () => <>{([[-1.72, 0, 0.3, 2.6], [1.74, 0, 0.26, 2.6], [0, -1.02, 4, 0.34]] as const).map(([x, y, w, h], i) => <TM key={i} geo={caixaG} c="#fff3dc" mk="soft" p={[x, y, 0]} s={[w, h, 0.12]} ol={0.7} />)}</>;

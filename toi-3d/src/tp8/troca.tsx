@@ -8,6 +8,11 @@ import { Cozinha as CozinhaN } from "../pecas/cozinha/sala";
 import { LuzCozinha as LuzCozinhaN } from "../pecas/cozinha/luz";
 import { CadeiraCozinha, MesaNua } from "../pecas/cozinha/mesa";
 import { LUGAR, Quem } from "../pecas/cozinha/planta";
+import { Gato as GatoV } from "../v4/coisas";
+import { Gato2 } from "./miudos-arte2";
+
+// ---------------- o gato laranja da casa: na arte 2, o bicho do catálogo com a cor dele
+export const Gato: typeof GatoV = (p) => (arte2() ? <Gato2 {...p} /> : <GatoV {...p} />);
 
 // ---------------- cozinha: a do filme é de manhã ou no escuro com a candeia («vela»)
 type PC = Omit<React.ComponentProps<typeof CozinhaV>, "hora"> & { hora: "manha" | "vela" };

@@ -22,14 +22,14 @@ import { Caixa9, Rato9, Tampa9 } from "./coisas-c09";
 import { Fita8, MorroDia, Tesoura8 } from "./coisas-c08";
 import { Escuro, Trovao } from "./medos";
 import { FILA, Fila, Ganso, Tb, Um, largura } from "./medos2";
-import { comCurativo, praia } from "./roupas";
+import { comCurativo, deBermuda } from "./roupas";
 import { T, Tf } from "./tempo";
 import { DUDA, Eu, Gente, HEROI, L, LIA, S, de, mao, naCara, pl } from "./util8";
 
 const O = -PI / 2, Y = 0.02, YC = 0.14;
 const tarde = { hora: 17, semGente: NINGUEM, sem: ["transito", "passeio", "avenida"] };
 /** você de bermuda (é ela que o ganso morde), o moletom e o tênis com o curativo */
-const BERM = "#4f86ff", EU9 = comCurativo({ ...HEROI, id: "heroi-bermuda", legs: BERM, shorts: true, pessoa: { ...HEROI.pessoa!, perna: praia(HEROI, { cam: "#1fb59c", faixa: "#ff9f43", short: BERM, k: "eu9" }).pessoa!.perna } });
+const BERM = "#4f86ff", EU9 = comCurativo(deBermuda(HEROI, BERM, "eu9"));
 /** instante da palavra, em segundos desde o corte */
 const em = (c: Ctx, id: string, pal?: string, n = 0) => T(id, pal, n) - (c.t - c.tt);
 /** luz de apoio dourada, do lado da câmera */

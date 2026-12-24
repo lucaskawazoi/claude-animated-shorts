@@ -14,6 +14,8 @@ import { both } from "../v4/util-l2";
 import { tecido } from "../elenco/panos";
 import { ENCOLHIDO, GIG, Gigante, KGIG } from "./gigante";
 import { Pano8 } from "./coisas-c08";
+import { arte2 } from "../pecas/arte";
+import { CobertaJogada2, CopoCanudo2 } from "./miudos-arte2";
 import { DUDA, S } from "./util8";
 
 // ---------------- o gigante se levanta: a mesma pose da 1.1 (de costas para a cidade)
@@ -33,7 +35,8 @@ export const Janela11: React.FC<{ cam: Cam }> = ({ cam }) => { const g = [cam.l[
 
 // ---------------- a coberta da Lia, jogada: metade na cama, metade no chão (coordenadas do quarto)
 /** um pano só: sai do colchão, escorre pela beira e se esparrama no chão. `z0` = até onde ela cobre, do lado do travesseiro */
-export const CobertaJogada: React.FC<{ z0?: number }> = ({ z0 = 0.86 }) => <Traco.Provider value={0.01}><Pano8 N={44} M={40} mat={toonM("#ffffff", "body", colchaT(), { side: THREE.DoubleSide })} uv={(u, v) => [u, 1 - v]} f={(u, v) => { const x = kf(v, [[0, 1.86], [0.38, 1.16], [0.5, 1.07], [0.66, 1.0], [1, 0.56]]), y = kf(v, [[0, 0.53], [0.38, 0.54], [0.5, 0.36], [0.66, 0.07], [1, 0.03]]), o = Math.abs(Math.sin(u * 7.5 + v * 2.6)), cai = sm(0.34, 0.46, v) * (1 - sm(0.6, 0.7, v)); return [x - 0.07 * o * cai + 0.05 * Math.sin(u * 5) * v, y + 0.075 * o * (1 - cai) + 0.03 * Math.sin(v * 11 + u * 3) * (1 - cai), mix(z0 + 0.1 * Math.sin(v * 5), 1.56, u) - 0.2 * v * v]; }} /></Traco.Provider>;
+export const CobertaJogada: typeof CobertaJogadaV = (p) => (arte2() ? <CobertaJogada2 {...p} /> : <CobertaJogadaV {...p} />);
+const CobertaJogadaV: React.FC<{ z0?: number }> = ({ z0 = 0.86 }) => <Traco.Provider value={0.01}><Pano8 N={44} M={40} mat={toonM("#ffffff", "body", colchaT(), { side: THREE.DoubleSide })} uv={(u, v) => [u, 1 - v]} f={(u, v) => { const x = kf(v, [[0, 1.86], [0.38, 1.16], [0.5, 1.07], [0.66, 1.0], [1, 0.56]]), y = kf(v, [[0, 0.53], [0.38, 0.54], [0.5, 0.36], [0.66, 0.07], [1, 0.03]]), o = Math.abs(Math.sin(u * 7.5 + v * 2.6)), cai = sm(0.34, 0.46, v) * (1 - sm(0.6, 0.7, v)); return [x - 0.07 * o * cai + 0.05 * Math.sin(u * 5) * v, y + 0.075 * o * (1 - cai) + 0.03 * Math.sin(v * 11 + u * 3) * (1 - cai), mix(z0 + 0.1 * Math.sin(v * 5), 1.56, u) - 0.2 * v * v]; }} /></Traco.Provider>;
 
 // ---------------- a Duda de pijama: listra verde de canudo; a gola alta e o cabelo são os dela
 const lona = (g: CanvasRenderingContext2D) => { g.fillStyle = "#606060"; g.fillRect(-1, -0.5, 2, 1); };
@@ -59,6 +62,7 @@ export const JanelaDuda: React.FC<{ luz: number; t: number; perto?: boolean }> =
   {/* o peitoril largo, com a caixa de flor: ela se debruça atrás dele */}<Cx s={[w + 0.3, 0.09, 0.72]} p={[0, -0.4, 0.34]} c="#ffffff" rd={0.02} /><Cx s={[w + 0.16, 0.86, 0.6]} p={[0, -0.87, 0.3]} c="#ffb98a" rd={0.03} mk="body" />{[-0.5, -0.3, 0.32, 0.52].map((x, i) => <TM key={x} geo={GEO.sphM} c={["#3fae5a", "#57c062"][i % 2]} p={[x, -0.32, 0.6]} s={[0.24, 0.2, 0.2]} />)}</Traco.Provider>
   {luz > 0.02 ? <pointLight position={[0, 0.55, 0.95]} color="#ffd08a" intensity={(perto ? 0.7 : 3.2) * luz} distance={5} /> : null}</group>; };
 /** o copo com canudo. `p` = a mão; `b` = a boca */
-export const CopoCanudo: React.FC<{ p: V3; b: V3 }> = ({ p, b }) => <Traco.Provider value={0.006}><TM geo={GEO.cyl} c="#dff6ff" p={[p[0], p[1] + 0.03, p[2]]} s={[0.1, 0.17, 0.1]} /><TM geo={GEO.cyl} c="#ff9f43" p={[p[0], p[1], p[2]]} s={[0.104, 0.1, 0.104]} noOl /><Seg a={[p[0], p[1] + 0.04, p[2]]} b={b} r={0.012} c="#38b45a" /></Traco.Provider>;
+export const CopoCanudo: typeof CopoCanudoV = (p) => (arte2() ? <CopoCanudo2 {...p} /> : <CopoCanudoV {...p} />);
+const CopoCanudoV: React.FC<{ p: V3; b: V3 }> = ({ p, b }) => <Traco.Provider value={0.006}><TM geo={GEO.cyl} c="#dff6ff" p={[p[0], p[1] + 0.03, p[2]]} s={[0.1, 0.17, 0.1]} /><TM geo={GEO.cyl} c="#ff9f43" p={[p[0], p[1], p[2]]} s={[0.104, 0.1, 0.104]} noOl /><Seg a={[p[0], p[1] + 0.04, p[2]]} b={b} r={0.012} c="#38b45a" /></Traco.Provider>;
 /** a marca limpa que dois chinelos deixam no chão */
 export const Marca: React.FC<{ p: V3 }> = ({ p }) => <group position={p} rotation={[0, -PI / 2 + 0.12, 0]}>{[-0.075, 0.075].map((x) => <mesh key={x} position={[x, 0.012, 0]} rotation={[-PI / 2, 0, 0]} scale={[0.06, 0.132, 1]} material={toonM("#ffd9a0", "soft")} receiveShadow><circleGeometry args={[1, 32]} /></mesh>)}</group>;

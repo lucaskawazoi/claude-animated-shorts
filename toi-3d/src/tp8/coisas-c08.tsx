@@ -1,10 +1,14 @@
 // TP8 · objetos da cena 8 (a Altura): o passarinho que desiste, o céu lá de cima, o clube visto do alto, a onda, o cano de cobre, a toalha que se dobra a quatro mãos, a tesoura do prefeito.
+import { Tesoura2 } from "./miudos-arte2";
+import { mat } from "../pecas/materia";
+import { arte2 } from "../pecas/arte";
 import React from "react";
 import * as THREE from "three";
 import { G } from "../paint";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
-import { Ceu, Cx, NuvemFofa } from "../v4/mundo";
+import { Ceu, Cx } from "../v4/mundo";
+import { Nuvem8 } from "./nuvem-arte";
 import { Luz7 } from "../v4/lugar-rua";
 import { Pombo } from "../v4/coisas-l1";
 import { Patinho } from "../v4/coisas-l4";
@@ -27,8 +31,8 @@ const estrelasG = (() => { const P: number[] = []; for (let i = 0; i < 170; i++)
 const bolaT = () => desenho("tp8-ponto", 1, 1, 64, (g: G) => { g.clearRect(-0.5, -0.5, 1, 1); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(0, 0, 0.42, 0, PI * 2); g.fill(); });
 /** céu de altitude: azul-escuro no alto (com estrela de dia), claro na linha do horizonte, mar de nuvem embaixo. `H` = altura da prancha */
 export const CeuAlto: React.FC<{ t: number; H: number; perto?: boolean }> = ({ t, H, perto = true }) => <><group position={[0, H - 40, 0]}><Ceu alto="#2a5fd0" baixo="#c4f0ff" nuvens={false} t={t} /></group><points geometry={estrelasG} position={[0, H - 60, 0]}><pointsMaterial map={bolaT()} size={2.1} transparent opacity={0.6} depthWrite={false} color="#eaf4ff" fog={false} /></points>
-  {Array.from({ length: 40 }, (_, i) => { const a = i * 2.399, r = 13 + 3.4 * i; return <NuvemFofa key={i} p={[r * Math.cos(a) + 1.5 * Math.sin(t * 0.2 + i), H - 5.2 - 0.012 * r + 1.6 * rnd(i), r * Math.sin(a)]} s={2.4 + 2.2 * rnd(i * 3) + r * 0.035} n={i % 5} />; })}
-  {perto ? <><NuvemFofa p={[-3.4 + 0.3 * Math.sin(t * 0.3), H - 1.7, -8.4]} s={0.62} n={1} /><NuvemFofa p={[-4.2, H - 1.9, -3.4]} s={0.7} n={3} /></> : null}</>;
+  {Array.from({ length: 40 }, (_, i) => { const a = i * 2.399, r = 13 + 3.4 * i; return <Nuvem8 key={i} p={[r * Math.cos(a) + 1.5 * Math.sin(t * 0.2 + i), H - 5.2 - 0.012 * r + 1.6 * rnd(i), r * Math.sin(a)]} s={2.4 + 2.2 * rnd(i * 3) + r * 0.035} n={i % 5} longe={i > 5} />; })}
+  {perto ? <><Nuvem8 p={[-3.4 + 0.3 * Math.sin(t * 0.3), H - 1.7, -8.4]} s={0.62} n={1} /><Nuvem8 p={[-4.2, H - 1.9, -3.4]} s={0.7} n={3} /></> : null}</>;
 export const noAlto = (t: number, H: number, cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> & { alvo?: V3; r?: number; dir?: V3; k?: number; perto?: boolean } = {}): SaidaC => { const { alvo = cam.l, r = 2.4, dir = [0.9, 0.75, 0.35], k = 1, perto, ...s } = o; return { cam, luz: <Luz7 hora="manha" alvo={alvo} r={r} dir={dir} k={k} />, nevoa: ["#bfe6ff", 60, 420], vin: 0.24, ao: 0.16, sat: 0.12, contraste: 0.05, boke: 1.3, nos: <><CeuAlto t={t} H={H} perto={perto} />{nos}</>, ...s }; };
 
 // ---------------- o clube lá embaixo, no meio da cidade (o chão da cidade tapa o tanque: a água aqui é uma chapa)
@@ -87,8 +91,9 @@ export const cantoB = (A: V3, d1: number, dir: 1 | -1 = -1): V3 => { const m = T
 export const ToalhaDobra: React.FC<{ A: V3; d1: number; d2: number; t: number; dir?: 1 | -1 }> = ({ A, d1, d2, t, dir = -1 }) => { const m = TOA.w / 2, a = PI * d1, b = PI * 0.98 * d2, meio = TOA.h / 2; return <Pano8 N={44} M={24} mat={toalhaM()} f={(u, v) => { const s = u * TOA.w, seio = 0.1 * (1 - d1) * Math.sin(PI * u), q: V3 = s <= m ? [s, 0, 0] : [m + (s - m) * Math.cos(a), 0, -(s - m) * Math.sin(a) - 0.014 * sm(0, 0.08, s - m)]; let y = -v * TOA.h - seio * (1 - 0.6 * v), z = q[2] + 0.014 * Math.sin(u * 19 + t * 1.6) * v * (1 - 0.7 * d1); if (v > 0.5 && d2 > 0) { const r = (v - 0.5) * TOA.h; y = -meio - r * Math.cos(b); z += -r * Math.sin(b) - 0.024 * d2 * sm(0, 0.1, v - 0.5); } return [A[0] + dir * q[0], Math.max(0.016 + 0.01 * v, A[1] + y), A[2] + z]; }} />; };
 
 // ---------------- o prefeito que vinha passando
-export const Tesoura8: React.FC<{ p: V3; r?: V3; s?: number; abre?: number }> = ({ p, r, s = 1, abre = 0.3 }) => <group position={p} rotation={r} scale={s}>{([-1, 1] as const).map((k) => <group key={k} rotation={[0, 0, k * abre]}><Cx s={[0.05, 0.42, 0.018]} p={[k * 0.012, 0.21, k * 0.008]} c="#e4ecfa" rd={0.012} /><TM geo={GEO.tor} c="#ff5f4a" p={[-k * 0.05, -0.12, k * 0.008]} s={[0.15, 0.19, 0.3]} /></group>)}<TM geo={GEO.sphL} c="#ffd23f" p={[0, 0, 0.015]} s={0.035} /></group>;
-const fitaM = () => toonM("#ff3f5f", "body", undefined, { side: THREE.DoubleSide });
+export const Tesoura8: typeof Tesoura8V = (p) => (arte2() ? <Tesoura2 {...p} /> : <Tesoura8V {...p} />);
+const Tesoura8V: React.FC<{ p: V3; r?: V3; s?: number; abre?: number }> = ({ p, r, s = 1, abre = 0.3 }) => <group position={p} rotation={r} scale={s}>{([-1, 1] as const).map((k) => <group key={k} rotation={[0, 0, k * abre]}><Cx s={[0.05, 0.42, 0.018]} p={[k * 0.012, 0.21, k * 0.008]} c="#e4ecfa" rd={0.012} /><TM geo={GEO.tor} c="#ff5f4a" p={[-k * 0.05, -0.12, k * 0.008]} s={[0.15, 0.19, 0.3]} /></group>)}<TM geo={GEO.sphL} c="#ffd23f" p={[0, 0, 0.015]} s={0.035} /></group>;
+const fitaM = (): THREE.Material => arte2() ? mat("veludo", "#ff3f5f", { lado: THREE.DoubleSide, m: 0.12 }) : toonM("#ff3f5f", "body", undefined, { side: THREE.DoubleSide });
 /** fita vermelha ao vento: sai de `a`, corre `L` metros na direção `d` */
 export const Fita8: React.FC<{ a: V3; d: V3; L?: number; t: number; w?: number; onda?: number }> = ({ a, d, L = 2.4, t, w = 0.12, onda = 0.16 }) => <Pano8 N={40} M={2} mat={fitaM()} f={(u, v) => [a[0] + d[0] * L * u + (d[2] ? onda * u * Math.sin(u * 9 - t * 9) : 0), a[1] + d[1] * L * u + onda * u * Math.sin(u * 10 - t * 11) - (v - 0.5) * w, a[2] + d[2] * L * u + (d[0] ? onda * u * Math.cos(u * 8 - t * 9) : 0)]} ol={0.7} />;
 const muro8T = () => desenho("tp8-muro-rua", 6, 2.4, 170, (g: G) => { g.fillStyle = "#ff9f8a"; g.fillRect(-3, -1.2, 6, 2.4); for (let r = 0; r < 7; r++) for (let i = -1; i < 16; i++) { const x = -3 + i * 0.4 + (r % 2) * 0.2, y = 0.1 + r * 0.17; g.fillStyle = ["#ffd23f", "#5fc7e8", "#ff8fc0", "#fff1d0", "#38c0a8"][(((i * 3 + r * 2) % 5) + 5) % 5]; g.beginPath(); g.arc(x + 0.2, y, 0.2, 0, PI); g.fill(); g.strokeStyle = "rgba(60,30,80,0.35)"; g.lineWidth = 0.012; g.stroke(); } g.fillStyle = "#fff6e4"; g.fillRect(-3, -1.2, 6, 0.12); });

@@ -7,7 +7,7 @@ import { Peca, carro } from "../cidade/lugares/rio-coisas";
 import { NINGUEM, SaidaC } from "../cidade/cena";
 import { REST, anda, soma, seq } from "../v4/atuar";
 import { B, F, M } from "../v4/cena-util";
-import { Gato } from "../v4/coisas";
+import { Gato } from "./troca";
 import { Poeira, tremor } from "../v4/efeitos";
 import { GEO, TM, desenho } from "../v4/malha";
 import { Cx } from "../v4/mundo";

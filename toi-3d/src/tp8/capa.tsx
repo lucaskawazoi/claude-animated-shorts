@@ -5,7 +5,7 @@ import { Cam, Ctx, Saida, Tela, Vivo } from "../v4/palco";
 import { F, solve } from "../v4/cena-util";
 import type { V3 } from "../v4/num";
 import { P0, mundo } from "../v4/util-l2";
-import { NuvemFofa } from "../v4/mundo";
+import { Nuvem8 } from "./nuvem-arte";
 import { Seg } from "../v4/malha";
 import { Ceu7, Hora7, Luz7, Predio } from "../v4/lugar-rua";
 import { HEROI, LIA } from "../tp2b/gente";
@@ -26,7 +26,7 @@ const exercito = (hora: Hora7) => (c: Ctx): Saida => {
   const l = { p: P0(F.esperanca, { m1: [0.72, 0.2, 0.1], h1: "punho", m0: [0.1, -0.35, 0.55], h0: "punho", ny: -0.5, gx: -0.8, gy: 0.2, nr: -0.08 }), w: { pos: [1.98, 0.0, 3.1] as V3, ry: -0.2, k: 0.8 } }, maoL = mundo(solve(LIA, l.p, l.w), 1, 0.02);
   const D: V3 = [-1.95, -0.1, 0.2], E: V3 = [2.2, -0.1, -0.1];
   return { cam, luz: <><Luz7 hora={hora} alvo={[0, 1.6, 1]} r={5.5} k={noite ? 1.9 : 1} dir={[-0.4, 0.8, 1]} />{noite ? <pointLight position={[0.3, 1.6, 5.4]} color="#ffe3d0" intensity={5} distance={5} /> : null}</>, foco: 3.2, faixa: 9, boke: 0.4, ao: 0.14, sat: 0.18, contraste: 0.1, vin: 0.08, nevoa: noite ? ["#3b3fb0", 12, 60] : ["#bfe6ff", 16, 70],
-    nos: (<><Ceu7 hora={hora} t={2} nuvens={false} />{noite ? null : <><NuvemFofa p={[-9, 11, -26]} s={2.2} n={2} /><NuvemFofa p={[8, 13, -30]} s={2.6} n={4} /></>}<Chao c={noite ? "#5c62d6" : "#8fb4f2"} />
+    nos: (<><Ceu7 hora={hora} t={2} nuvens={false} />{noite ? null : <><Nuvem8 p={[-9, 11, -26]} s={2.2} n={2} /><Nuvem8 p={[8, 13, -30]} s={2.6} n={4} /></>}<Chao c={noite ? "#5c62d6" : "#8fb4f2"} />
       <Predio p={[-12.5, -1, -16]} n={3} w={7} d={6} c="#ff9f7a" luz={noite ? 1 : 0} /><Predio p={[12.6, -1, -16]} n={3} w={7} d={6} c="#ffd27a" luz={noite ? 1 : 0} /><Predio p={[-4.4, -3, -24]} n={3} w={8} d={6} c="#c9a6ff" luz={noite ? 1 : 0} /><Predio p={[5.2, -3, -24]} n={3} w={8} d={6} c="#ff9fc0" luz={noite ? 1 : 0} />
       <Olhos p={[-4.55, 2.75, -1.2]} ry={0.3} t={c.t} ol={[0.5, -0.5]} ab={0.95} br={-0.35} bo={0.9} s={1.2} m0={[-1.3, 0.75, 0.3]} m1={[1.2, 0.5, 0.2]} />
       <Escuro p={D} ry={0.14} t={c.t} s={1.42} ol={[0.3, -0.45]} ab={0.85} br={-0.45} m1={de(mao, D, 0.14, 1.42)} h1="punho" km={[0.8, 0.55]} m0={[-0.98, 1.0, 0.5]} h0="punho" />
