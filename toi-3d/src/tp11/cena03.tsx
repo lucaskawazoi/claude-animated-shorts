@@ -1,11 +1,12 @@
 // 3 · A mãe de noite (poste, ponte, sino, relógio) e o minuto do degrau, às seis da manhã.
 import React from "react";
+import * as THREE from "three";
 import type { Cam, Ctx, Saida } from "../v4/palco";
 import { Vivo } from "../v4/palco";
 import { B, F, M, seq, soma } from "../v4/cena-util";
 import type { PoseP, World } from "../v4/cena-util";
 import { MAO, qMao } from "../v4/mao-gigante";
-import { Ease, PI, V3, cl, ease, kf, kf3, mix, sm } from "../v4/num";
+import { Ease, PI, V3, cl, ease, kf, kf3, mix, rnd, sm } from "../v4/num";
 import { SENTA } from "../v4/util-l2";
 import type { SaidaC } from "../cidade/cena";
 import { NINGUEM } from "../cidade/cena";
@@ -16,6 +17,7 @@ import { TURNO } from "../elenco/mae";
 import { Mae } from "../elenco/objetos-adultos";
 import { HEROI_PIJAMA } from "../pecas/roupa/pijama";
 import { PosteLago } from "../pecas/lojas/poste";
+import { Caixa } from "../pecas/formas";
 import { Escada } from "../pecas/parque/multidao";
 import { Andaime } from "../pecas/torre/andaime";
 import { RelogioGrande } from "../pecas/torre/relogio";
@@ -41,14 +43,14 @@ const Trabalho: React.FC<{ p?: V3; i?: number }> = ({ p = [1.0, 1.7, 1.5], i = 9
 const RUA_P: V3 = [-137, 0.14, 4.6], ALTO = 1.95;
 /** a avenida às três, apagada; uma volta de chave e a rua aparece */
 const a = (c: Ctx): SaidaC => { const on = W("3.1", "conserta") - c.t + c.tt + 0.1, k = c.tt < on ? 0 : c.tt < on + 0.07 ? 1 : c.tt < on + 0.13 ? 0.15 : 1, rua = c.tt < on + 0.13 ? 0.03 : sm(on + 0.1, on + 0.75, c.tt) * 0.95, cam = via(c.tt, [[0, [-131.6, 4.9, 9.8], [-137.3, 2.1, 3.9], 40], [on, [-131.4, 5.1, 10.1], [-137.3, 2.2, 3.7], 41, "io"], [2.35, [-128.6, 7.4, 14.2], [-138.6, 2.6, 1.2], 47, "io"]]);
-  return { arte: 2, cam, acesa: rua, foco: [-137, 2.4, 4.6], faixa: 14, boke: 0.7, sombra: { p: [-137, 1, 4.6], r: 8 }, luz: <pointLight position={[RUA_P[0], RUA_P[1] + 3.15, RUA_P[2]]} color="#ffd08a" intensity={26 * k} distance={13} decay={1.35} />, nos: <><PosteLago p={RUA_P} aceso={k} luz sem={1} t={c.t} /><Escada p={[RUA_P[0] + 0.05, 0.14, RUA_P[2] + 0.62]} r={[-0.22, 0, 0]} s={1.25} /><Aperta t={c.t} u={1.35 + c.tt - on} cam={cam.p} p={[RUA_P[0] - 0.42, ALTO, RUA_P[2] + 0.42]} ry={2.6} /></> }; };
+  return { arte: 2, cam, acesa: rua, foco: [-137, 2.4, 4.6], faixa: 14, boke: 0.7, sombra: { p: [-137, 1, 4.6], r: 8 }, luz: <pointLight position={[RUA_P[0], RUA_P[1] + 3.15, RUA_P[2]]} color="#ffd08a" intensity={26 * k} distance={13} decay={1.35} />, nos: <><PosteLago p={RUA_P} aceso={k} luz sem={1} t={c.t} />{/* escada de abrir: ela em cima, de frente para a rua, com o poste do lado da chave */}<Escada p={[RUA_P[0] - 0.47, 0.14, RUA_P[2] + 0.36]} r={[-0.22, 0, 0]} s={1.25} /><Escada p={[RUA_P[0] - 0.47, 0.14, RUA_P[2] - 0.72]} r={[0.22, 0, 0]} s={1.25} /><Aperta t={c.t} u={1.35 + c.tt - on} cam={cam.p} p={[RUA_P[0] - 0.47, ALTO, RUA_P[2] - 0.02]} ry={0} /></> }; };
 /** embaixo da ponte: a viga, o parafuso, a água lá embaixo */
 const MP: V3 = [-14.5, 4.72, -1.75];
 const corte = (c: Ctx, nos: React.ReactNode, o: Partial<SaidaC> & { u?: number } = {}): SaidaC => { const { u = 1.9 + c.tt * 1.4, ...r } = o; return { arte: 2, cam: CASA_CAM, foco: [0.3, 0.9, 0.3], faixa: 1.4, boke: 1.2, exp: 1.25, sombra: { p: [0, 0.9, 0], r: 3 }, luz: <Trabalho />, nos: <><Aperta t={c.t} u={u} cam={CASA_CAM.p} q={1800} />{nos}</>, ...r }; };
 const b = (c: Ctx): SaidaC => corte(c, <><PosteLago p={[0.47, -2.25, 0.04]} aceso={1} luz sem={1} t={c.t} /></>, { acesa: 0.8, luz: <><Trabalho i={4} /><pointLight position={[0.5, 1.3, 0.5]} color="#ffd08a" intensity={5} distance={6} decay={1.3} /></> });
-const cc = (c: Ctx): SaidaC => corte(c, null, { acesa: 0.8 });
+const cc = (c: Ctx): SaidaC => corte(c, <Andaime p={[0.45, 0, 0.05]} L={3.3} balanco={0.008 * Math.sin(c.t)} />, { acesa: 0.8 });
 /** o sino: ela do lado de fora da saia dele, na altura do parafuso */
-const d = (c: Ctx): Saida => ({ arte: 2, cam: CASA_CAM, foco: [0.3, 0.9, 0.3], faixa: 1.4, boke: 1, luz: <><LuzTorre k={1} /><Trabalho i={5} /></>, nos: <><group position={[1.38, -0.55, 0.2]}><Torre t={c.t} h={3.05} /><Sino t={c.t} /></group><Aperta t={c.t} u={1.9 + c.tt * 1.4} cam={CASA_CAM.p} q={1800} /></> });
+const d = (c: Ctx): Saida => ({ arte: 2, cam: CASA_CAM, foco: [0.3, 0.9, 0.3], faixa: 1.4, boke: 1, luz: <><LuzTorre k={0.85} /><Trabalho i={3} /></>, nos: <>{/* três da manhã lá fora */}<mesh scale={60}><sphereGeometry args={[1, 24, 16]} /><meshBasicMaterial color="#262c74" side={THREE.BackSide} toneMapped={false} fog={false} /></mesh>{Array.from({ length: 40 }, (_, i) => <mesh key={i} position={[-30 + 34 * rnd(i), -6 + 24 * rnd(i * 3 + 1), -34 - 6 * rnd(i * 7)]} scale={0.06 + 0.1 * rnd(i * 5)}><sphereGeometry args={[1, 8, 6]} /><meshBasicMaterial color={i % 5 ? "#fff3cf" : "#bcd0ff"} toneMapped={false} fog={false} /></mesh>)}<group position={[1.38, -0.55, 0.2]}><Torre t={c.t} h={3.05} /><Sino t={c.t} /></group><Aperta t={c.t} u={1.9 + c.tt * 1.4} cam={CASA_CAM.p} q={1800} /></> });
 /** o relógio novo: no mesmo gesto; a câmera abre e a torre aparece, com uma luz só na cidade */
 const PE = REL[1] - 0.755;
 const e = (c: Ctx): SaidaC => { const o0: V3 = [-0.45, PE, 0.5], cam = via(c.tt, [[0, [CASA_CAM.p[0] + o0[0], CASA_CAM.p[1] + o0[1], CASA_CAM.p[2] + o0[2]], [CASA_CAM.l[0] + o0[0], CASA_CAM.l[1] + o0[1], CASA_CAM.l[2] + o0[2]], 32], [0.45, [1.45, 10.1, 3.4], [0, 9.3, 0.3], 36, "io"], [2.35, [7.6, 11.6, 17.5], [0.6, 7.7, 0], 44, "io"]]);
@@ -77,14 +79,14 @@ const f = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [-1.75, 1.05, 3.1], [
 /** de tarde: ela apagou na poltrona, de bota no pé; ele para no meio do passo e volta na ponta dos pés */
 const g = (c: Ctx): Saida => { const cam = via(c.tt, [[0, [-2.15, 1.05, -0.5], [0.35, 0.86, 0.05], 53], [2.8, [-2.0, 1.03, -0.5], [0.32, 0.86, -0.02], 52, "io"]]), T0 = c.t - c.tt, x = 1.15 - 0.42 * sm(0, 0.7, c.tt) + 0.3 * sm(1.25, 2.2, c.tt), z = 1.32 - 0.35 * sm(0, 0.7, c.tt) + 0.25 * sm(1.25, 2.2, c.tt), anda = sm(1.25, 1.35, c.tt) * (1 - sm(2.15, 2.25, c.tt)), fp = c.tt * 11;
   return { arte: 2, cam, vin: 0.25, ao: 0.25, foco: [0.1, 0.8, -0.8], faixa: 2.4, boke: 0.8, luz: <LuzSalaDia alvo={[0.3, 0.6, 0]} r={2.6} />, nos: <><Sala t={c.t} cam={cam.p} dia chuva={0} semCao hora={16.8} />
-    <Mae at={(u) => ({ p: { ...soma(TURNO.espera(0.4 + ((u * 0.9) % 2.3)), {}), ...SENTA, f0: [0.12, 0.1, 0.72], f1: [0.12, 0.06, 0.85], m0: [0.42, -0.62, 0.4], m1: [0.42, -0.62, 0.4], nr: 0.34, np: -0.2, mo: 0.5 + 0.12 * Math.sin(u * 2.2), mw: 0.5 } as any, w: { pos: [0.12, 0.02, -0.92], ry: 0.12, k: KM } })} t={c.t} t0={0} cam={cam.p} q={1800} seed={2} vida={0} a={(u) => ({ vida: 0, solta: 1, bolha: 0.62 + 0.38 * Math.sin(u * 2.2) })} />
+    <Mae at={(u) => ({ p: { ...soma(TURNO.espera(0.4 + ((u * 0.9) % 2.3)), {}), ...SENTA, f0: [0.12, 0.1, 0.72], f1: [0.12, 0.06, 0.85], m0: [0.42, -0.62, 0.4], m1: [0.42, -0.62, 0.4], nr: 0.34, np: -0.2, o0: 0, o1: 0, fe: -1, mo: 0.42 + 0.12 * Math.sin(u * 2.2), mw: 0.5 } as any, w: { pos: [0.12, 0.02, -0.92], ry: 0.12, k: KM } })} t={c.t} t0={0} cam={cam.p} q={1800} seed={2} vida={0} a={(u) => ({ vida: 0, solta: 1, bolha: 0.62 + 0.38 * Math.sin(u * 2.2) })} />
     <Vivo d={HEROI} at={(u) => ({ p: seq(u, [[-9, [F.alegre, seco, { m1: [0.4, 0.3, 0.4], h1: "aberta", ny: -0.4 }]], [T0 + 0.55, [F.susto, seco, { ny: -0.75, np: 0, m0: [0.4, -0.1, 0.4], m1: [0.4, -0.1, 0.4], h0: "aberta", h1: "aberta", f0: [0.02, 0.28, 0.35], sh: 0.7 }], 0.12], [T0 + 1.2, [F.shh, seco, { ny: -0.7, m0: [0.5, -0.2, 0.3], m1: [0.5, -0.2, 0.3], f0: [0.02, 0.22 * anda * Math.max(0, Math.sin(fp)), 0.1], f1: [0.02, 0.22 * anda * Math.max(0, -Math.sin(fp)), 0.1], p0: 0.8, p1: 0.8, ag: 0.2 }], 0.2]]), w: { pos: [x, 0, z], ry: PI + 0.35 } })} t={c.t} t0={0} cam={cam.p} q={1200} seed={1} /></> }; };
 /** o minuto deles, de frente; no fim ele encosta o ombro */
 const h = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.38, 1.0, 3.7], [0.02, 0.64, 0.35], 34], [2.9, [0.25, 0.96, 3.35], [0.02, 0.64, 0.35], 33, "io"]]); return degrau(c, cam, <><Puxa t={c.t} s={c.tt} cam={cam.p} /><EleSenta t={c.t} t0={0} cam={cam.p} enc={sm(1.0, 1.6, c.tt)} /></>); };
 /** por trás, de dentro da casa: os dois recortados no sol que nasce */
-const h2 = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.0, 1.1, -0.95], [0, 0.72, 3], 44], [2.3, [0.0, 1.06, -0.8], [0, 0.72, 3], 44, "io"]]); return degrau(c, cam, <><Puxa t={c.t} s={c.tt + 2.6} cam={cam.p} /><EleSenta t={c.t} cam={cam.p} enc={1} /></>, { sol: [82, 9], porta: 1, exp: 0.95, foco: [0, 0.6, 0.5], faixa: 3, vista: 1 }); };
+const h2 = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.0, 1.1, -0.95], [0, 0.72, 3], 44], [2.3, [0.0, 1.06, -0.8], [0, 0.72, 3], 44, "io"]]); return degrau(c, cam, <><Puxa t={c.t} s={c.tt + 2.6} cam={cam.p} /><EleSenta t={c.t} cam={cam.p} enc={1} /><Caixa m="madeiraPintada" c="#c78a4e" p={[-1.02, 1.2, -0.17]} s={[1.0, 2.8, 0.05]} rd={0.01} /><pointLight position={[-0.5, 1.7, -0.9]} color="#ffcf8f" intensity={2.5} distance={3} decay={1.4} /></>, { sol: [82, 9], porta: 1, exp: 0.95, foco: [0, 0.6, 0.5], faixa: 3, vista: 1 }); };
 /** a madeira: duas marcas lado a lado; a mão dele alisa a dele */
-const i1 = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.1, 0.72, 1.5], [0.02, 0.1, 0.36], 27], [3.5, [0.05, 0.62, 1.28], [0.04, 0.1, 0.36], 27, "io"]]), k = 0.5 - 0.5 * Math.cos(cl((c.tt - 0.5) / 2.4) * PI * 2), en = 1 - ease("out", cl((c.tt - 0.25) / 0.45)); return degrau(c, cam, <MaoFecha u={0.05} abre={MAO.aberta} p={[0.38 + 0.12 * k + 0.5 * en, 0.175 + 0.25 * en, 0.42 - 0.05 * k]} q={qMao([-0.9, -0.12, -0.42], [0, 1, 0.1])} s={0.1} lado={1} />, { sol: [58, 38], foco: [0, 0.12, 0.4], faixa: 0.5, boke: 1.6, sombra: { p: [0, 0.1, 0.4], r: 1.4 }, bolsa: [-1.6, 0, 0.9] }); };
+const i1 = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.16, 1.12, 2.35], [0.06, 0.12, 0.36], 27], [3.5, [0.12, 1.0, 2.05], [0.1, 0.12, 0.36], 26, "io"]]), k = 0.5 - 0.5 * Math.cos(cl((c.tt - 0.5) / 2.4) * PI * 2), en = 1 - ease("out", cl((c.tt - 0.25) / 0.45)); return degrau(c, cam, <MaoFecha u={0.05} abre={MAO.aberta} p={[0.38 + 0.12 * k + 0.5 * en, 0.175 + 0.25 * en, 0.42 - 0.05 * k]} q={qMao([-0.9, -0.12, -0.42], [0, 1, 0.1])} s={0.1} lado={1} />, { sol: [58, 38], foco: [0, 0.12, 0.4], faixa: 0.5, boke: 1.6, sombra: { p: [0, 0.1, 0.4], r: 1.4 }, bolsa: [-1.6, 0, 0.9] }); };
 /** a bolsa: ele calcula, agarra, sobe ele e ela não; ela levanta com dois dedos */
 const BP: V3 = [0.05, 0, 1.5];
 const j = (c: Ctx): SaidaC => { const T0 = c.t - c.tt, ag = W("3.5", "tenta") - T0 + c.t - c.t, go = W("3.5", "tenta") - 0.1, cam = via(c.tt, [[0, [-0.75, 0.7, 3.75], [0.0, 0.66, 1.4], 39], [2.7, [-0.62, 0.68, 3.55], [0.0, 0.68, 1.4], 38, "io"]]), u = c.t - go, sobe = sm(0.45, 1.0, u), treme = sobe * (1 - sm(1.9, 2.1, u)); void ag;
