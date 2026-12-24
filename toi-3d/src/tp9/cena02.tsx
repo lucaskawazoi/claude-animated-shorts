@@ -13,6 +13,7 @@ import { ChapeuPalha } from "../tp2/velhos";
 import { Teia } from "../tp2/coisas-praca3";
 import { GIL } from "../elenco/gente";
 import { GilE } from "../elenco/objetos-adultos";
+import { POSES_TURMA } from "../elenco/rosto/caretas/turma";
 import { LUGARES } from "../cidade/lugares/indice";
 import { Multidao } from "../cidade/gente";
 import { SaidaC, voa } from "../cidade/cena";
@@ -221,8 +222,8 @@ const suspira = (q: number) => (u: number): Pose => { const i = sm(q - 0.85, q -
 // 02l · «Uma vez, o professor Gil suspirou.» · fim de tarde, ele na janela, olhando para onde o sol vai. O peito enche de saudade… e solta. Um suspiro de verdade, desses compridos.
 const l02 = (c: Ctx): SaidaC => { const { tt, d } = c, q = aqui(c, palavra(2, 10, "suspirou")) - 0.02, cam = K([mix(178.7, 179.05, ease("sm", tt / d)), 1.86, mix(-41.5, -41.3, tt / d)], [182.2, 1.84, -40.42], 33);
   return naRua(cam, <Gente c={c} cam={cam} q={1800} G={[{ d: GilP(0.2 + 0.7 * sm(q, q + 0.3, tt)), p: GP, ry: -H, at: suspira(q) }]} />, { faixa: 1.6, boke: 0.6, exp: 1.12 }); };
-// 02l2 · (depois do suspiro) · trrrr. O olho dele abre, desce, encontra o papelzinho que começou a sair do peito. Ele ainda acha que vai ser um papelzinho.
-const l202 = (c: Ctx): SaidaC => { const { tt, d } = c, cam = K([mix(180.55, 180.62, tt / d), 1.94, -41.05], [182.2, 1.7, -40.44], 38), at = (u: number): Pose => seq(u, [[0, [F.neutro, SECO, { o0: 0.1, o1: 0.1, fe: -1, mo: 0.1, mc: 0.3, np: 0.06, sh: -0.3, m0: M.baixo, m1: M.baixo }]], [0.2, [F.espanto, SECO, { mo: 0.04, mr: 0.4, mw: 0.3, gy: -0.1, np: 0.02, m0: M.baixo, m1: M.baixo }], 0.14], [0.5, [F.espanto, SECO, { mo: 0.12, mr: 0.6, mw: 0.32, gy: -1, np: 0.3, ny: -0.08, m0: M.baixo, m1: M.baixo }], 0.2]]), de = peito(GilF(1), at(tt), GW, -0.17), L = 0.06 + 0.62 * ease("lin", cl((tt - 0.05) / (d - 0.05)));
+// 02l2 · (depois do suspiro) · trrrr. O olho dele abre, desce, acha o papelzinho que começou a sair do peito… e a conta não fecha (a careta da cena: a dele). Corta no meio da conta, para hoje.
+const l202 = (c: Ctx): SaidaC => { const { tt, d } = c, cam = K([mix(180.55, 180.62, tt / d), 1.94, -40.98], [182.2, 1.72, -40.44], 38), at = (u: number): Pose => seq(u, [[0, [F.neutro, SECO, { o0: 0.5, o1: 0.5, mo: 0.06, mc: 0.2, np: 0.06, sh: -0.3, m0: M.baixo, m1: M.baixo }]], [0.06, [F.espanto, SECO, { mo: 0.1, mr: 0.6, mw: 0.3, gy: -1, np: 0.26, m0: M.baixo, m1: M.baixo }], 0.12], [0.4, [POSES_TURMA.gil[1], { np: 0.05, ny: -0.06 }], 0.08, "out"]]), de = peito(GilF(1), at(tt), GW, -0.17), L = 0.1 + 0.62 * cl(tt / d);
   return naRua(cam, <><Fita c={(s) => [de[0] - 0.03 - 0.05 * Math.sin(Math.min(s, 0.3) * 5) - 0.02 * Math.sin(s * 9 - tt * 9) * s, de[1] - s * 0.96, de[2] - 0.02]} n={() => [-1, 0.1, -0.2]} L={L} l={0.1} N={60} /><Gente c={c} cam={cam} q={1900} G={[{ d: GilP(0.95), p: GP, ry: -H, at }]} /></>, { faixa: 0.8, boke: 0.8, exp: 1.12 }); };
 const XG = (u: number) => -149.4 - 0.42 * u, ZG = -57.0;
 /** o recibo de hoje: sai do peito, sobe por cima do ombro feito cachecol, desce pelas costas e segue a rua inteira, em onda e em dobra */
