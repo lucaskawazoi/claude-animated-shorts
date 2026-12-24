@@ -8,7 +8,7 @@ import { GEO, INK, Seg, TM, Traco, desenho, dobra, toonM, useTubo } from "../v4/
 import { Cx } from "../v4/mundo";
 import { Def, F, M, P, Pose, PoseP, W3, World, anda, blend, corre, seq, soma } from "../v4/atuar";
 import { Vivo } from "../v4/palco";
-import { Poeira } from "./poeira7";
+import { Poeira } from "../v4/efeitos";
 import { Pombo } from "../v4/coisas-l1";
 import { Confeito, PADEIRO, Padaria, Touca } from "../v4/coisas-l5";
 import { Rosquinha } from "./rosca7";
