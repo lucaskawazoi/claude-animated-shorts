@@ -16,6 +16,7 @@ import { BARRO, MOLHADO, desbotado, emEstado, tinta } from "./estado";
 import type { Roupa2 } from "./Corpo";
 import { PECAS as lia } from "./bancada-lia";
 import { PECAS as teo } from "./bancada-teo";
+import { PECAS as rivais } from "./bancada-rivais";
 /** o herói com outra roupa: é assim que um filme troca (o id muda junto) */
 const eu = (k: string, roupa2: Roupa2): Def => ({ ...HEROI, id: `heroi-${k}`, pessoa: { ...HEROI.pessoa, roupa2: { ...HEROI.pessoa!.roupa2, ...roupa2 } } });
 const ESTADOS = [eu("molhado", emEstado(MOLETOM, MOLHADO)), eu("tinta", emEstado(MOLETOM, tinta("#2f6fe0", 0.55))), eu("barro", emEstado(MOLETOM, BARRO)), eu("desbotado", emEstado(MOLETOM, desbotado(0.6)))], AVESSO = eu("avesso", MOLETOM_AVESSO);
@@ -49,4 +50,5 @@ export const PECAS: Peca[] = [
   ...mae,
   ...casacos,
   ...nora,
+  ...rivais,
 ];
