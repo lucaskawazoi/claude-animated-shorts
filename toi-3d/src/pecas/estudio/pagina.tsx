@@ -4,6 +4,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { Thumbnail } from "@remotion/player";
+import { _roots } from "@react-three/fiber";
 import { Saida, Tela } from "../../v4/palco";
 import { carregaTexturas, pecasPendentes } from "../materia";
 // @ts-ignore: o estúdio troca @alvo pelo módulo do pedido
@@ -15,4 +16,5 @@ W.mostra = async (i: number, leve: boolean, w: number, h: number) => { n++; cons
   flushSync(() => root.render(<Thumbnail key={n} component={Cena as any} inputProps={{ i, leve, w, h } as any} compositionWidth={w} compositionHeight={h} durationInFrames={1} fps={25} frameToDisplay={0} style={{ width: w, height: h }} />));
   for (let k = 0; k < 1600; k++) { await q(25); const c = document.querySelector("canvas"); if (c && c.clientWidth > 0 && getComputedStyle(c).display !== "none" && pecasPendentes() === 0 && document.fonts.status === "loaded") break; }
   for (let k = 0; k < 2; k++) await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30))); return n; };
+W.raizes = _roots; // para o perfil.mjs medir quadro a quadro
 W.pronto = true;
