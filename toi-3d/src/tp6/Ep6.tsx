@@ -7,7 +7,8 @@ import { FIM6, Plano6 } from "./t6";
 import TEMPOS from "./tempos.json";
 import VOZ6 from "./voz.json";
 import { C01 } from "./cena01";
-const T = TEMPOS.cenas as Record<string, number>, L: Record<number, Plano6[]> = { 1: C01 };
+import { C02 } from "./cena02";
+const T = TEMPOS.cenas as Record<string, number>, L: Record<number, Plano6[]> = { 1: C01, 2: C02 };
 const cartao = (n: number): Plano6 => ({ id: `vazia-${n}`, t0: T[n], f: () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#2f86e6", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#fff", fontWeight: 800 }}>{n}</AbsoluteFill> }) });
 export const TODOS6: Plano6[] = Object.keys(T).map(Number).flatMap((n) => (L[n]?.length ? L[n] : [cartao(n)])).sort((a, b) => a.t0 - b.t0);
 { const ids = new Set<string>(); for (const p of TODOS6) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
