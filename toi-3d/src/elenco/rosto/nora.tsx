@@ -17,7 +17,7 @@ const forma: Forma = (x, y, z, p, o) => { casca(x, y, z, p, o); const el = Math.
 export const ROSTO: Rosto = {
   olho: { th: 0.314, y: 0.006, w: 0.08, h: 0.087, ci: 0.012, co: 0.012, pico: 0.0, cheio: 1, fundo: 0.86, fcheio: 0.9, irx: 0.06, iry: 0.08, ix: 0, cor: "#a5673a", lc: 0.022, lb: 0.007, sombra: ["#5aa7ea", 0.03], cil: [[0.62, 0.036, 1.0], [0.92, 0.04, 0.55]], feliz: [0.8, 0.1] },
   sobr: { l: 0.165, g: [0.013, 0.026, 0.01], arco: 0.048, pico: 0.5, y: -0.198, x: 0.012, cai: 0.06, cor: "#574d85", mov: 0.55, d: { y: -0.203 } },
-  boca: { w: 1.36, lw: 0.018, afina: 0.55, arco: 0.013, y: 0.012, batom: ["#f04a40", 0.026, 0.032], dente: { h: 1, n: 9 } },
+  boca: { w: 1.36, lw: 0.018, afina: 0.55, arco: 0.013, y: 0.012, batom: ["#e85f50", 0.017, 0.022], dente: { h: 1, n: 9 } },
   linhas: [
     { par: true, w: 0.0085, p: [[0.33, 0.165], [0.52, 0.2], [0.6, 0.265], [0.58, 0.315]], q: (f) => 0.55 + 0.45 * f.boch }, // do nariz ao maxilar
     { w: 0.0095, p: [[-0.3, 0.392], [-0.14, 0.422], [0.14, 0.422], [0.3, 0.392]] }, // a papada
@@ -26,7 +26,7 @@ export const ROSTO: Rosto = {
   rubor: [0.78, 0.175, 0.12, 0.066, 0.42],
   jeito: (c, w) => { const feliz = w.ri * (1 - w.ve), calma = (1 - feliz) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve);
     // parada: a boca já está reclamando, o olho não
-    c.mc -= 0.42 * calma; c.b1 += 0.3 * calma; c.boch = feliz;
+    c.mc -= 0.3 * calma; c.b1 += 0.3 * calma; c.boch = feliz;
     // o sorriso escapa e ela tenta segurar
     const segura = feliz * (1 - w.gar); vai(c, "ms", 0.55, segura); vai(c, "mc", 0.85, segura); c.aperta = 0.18 * segura; c.mw *= 1 - 0.06 * segura; vai(c, "lb", 0.4, feliz * sm(0.1, 0.4, c.o0)); c.b1 += 0.4 * segura; c.b0 -= 0.1 * segura;
     // susto: a sobrancelha passa dos óculos e quase entra no cabelo

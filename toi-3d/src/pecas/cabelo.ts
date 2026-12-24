@@ -10,7 +10,7 @@ const veste = (m: THREE.MeshToonMaterial, cor: string, fio: number, forca: numbe
   m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); Object.assign(s.uniforms, u);
     s.vertexShader = "varying vec2 vUF; varying vec3 vTF;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vUF = uv; vec3 nF = normalize(normal), eF = abs(nF.y) > .985 ? vec3(0., 0., 1.) : vec3(0., 1., 0.); vTF = normalMatrix * normalize(eF - nF * dot(nF, eF));");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec2 vUF; varying vec3 vTF; uniform vec3 cLz; uniform float fK, fB;\n${RUIDO}`)
-      .replace("#include <map_fragment>", `#include <map_fragment>\n float aF = vUF.x * 6.2831853, pxF = fwidth(vUF.x); vec3 pF = vec3(cos(aF), sin(aF), 0.); float f1 = nP(pF * 34. + vec3(0., 0., vUF.y * 1.6)), f2 = nP(pF * 11. + vec3(3., 0., vUF.y * 1.1)); f1 = mix(.5, f1, 1. - smoothstep(.004, .016, pxF)); float raF = smoothstep(.1, .95, vUF.y);
+      .replace("#include <map_fragment>", `#include <map_fragment>\n float aF = vUF.x * 6.2831853, pxF = fwidth(vUF.x); vec3 pF = vec3(cos(aF), sin(aF), 0.); float f1 = nP(pF * 34. + vec3(0., 0., vUF.y * 1.6)), f2 = nP(pF * 11. + vec3(3., 0., vUF.y * 1.1)); f1 = mix(.5, f1, 1. - smoothstep(.004, .016, pxF)); if (fK < .001) { f1 = .5; f2 = .5; } float raF = smoothstep(.1, .95, vUF.y);
       diffuseColor.rgb *= 1. + fK * ((f1 - .5) * .62 + (f2 - .5) * .46);`)
       .replace("#include <opaque_fragment>", `{ vec3 ldF = vec3(-.45, .72, .53), vF = normalize(vViewPosition);
         #if NUM_DIR_LIGHTS > 0
@@ -23,4 +23,5 @@ const lisos = new Map<string, THREE.Material>(), feitos = new WeakMap<THREE.Mate
 export const vesteCabelo = (m: THREE.MeshToonMaterial, cor: string) => veste(m, cor, 1, 1, "cab2");
 /** guardado por cor; `base` cria o toon (vem de `malha.tsx`, para não importar em círculo) */
 export const cabeloM = (cor: string, base: () => THREE.MeshToonMaterial): THREE.Material => { let m = lisos.get(cor); if (!m) lisos.set(cor, (m = vesteCabelo(base(), cor))); return m; };
-export const cabelo2 = <M extends THREE.Material>(m: M, cor: string): M => { if (!arte2()) return m; let n = feitos.get(m); if (!n) { const o = m as unknown as THREE.MeshToonMaterial, c = o.clone(); c.onBeforeCompile = o.onBeforeCompile; c.customProgramCacheKey = o.customProgramCacheKey.bind(o); feitos.set(m, (n = veste(c, cor, 0.25, 0.62, "cabd"))); } return n as unknown as M; };
+/** `fio` 0 = só o brilho, para desenho que já corre de lado (o caracol da franja dele) */
+export const cabelo2 = <M extends THREE.Material>(m: M, cor: string, fio = 0.25): M => { if (!arte2()) return m; let n = feitos.get(m); if (!n) { const o = m as unknown as THREE.MeshToonMaterial, c = o.clone(); c.onBeforeCompile = o.onBeforeCompile; c.customProgramCacheKey = o.customProgramCacheKey.bind(o); feitos.set(m, (n = veste(c, cor, fio, 0.62, "cabd"))); } return n as unknown as M; };

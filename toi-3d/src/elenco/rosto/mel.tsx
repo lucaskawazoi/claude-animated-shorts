@@ -14,7 +14,7 @@ export const ROSTO: Rosto = {
   rubor: [0.7, 0.2, 0.1, 0.07, 0.45],
   jeito: (c, w) => { const fch = 1 - sm(0.1, 0.3, c.mo), te = w.te * sm(-0.02, -0.1, c.mc) * (1 - sm(0.15, 0.4, (c.a0 + c.a1) / 2)), ra = w.ra * (1 - cl(1.5 * c.mc)), calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - te) * (1 - sm(0.02, 0.22, -c.mc)) * (1 - sm(0.1, 0.5, c.mv)) * (1 - cl(-2 * c.fe));
     // parada não existe: é pose
-    c.mc += 0.62 * calma; c.ms += 0.22 * calma; c.b1 += 0.3 * calma; c.mw *= 1 - 0.04 * calma; c.o0 *= 1 + 0.02 * calma;
+    c.mc += 0.8 * calma; c.ms += 0.42 * calma; c.b1 += 0.85 * calma; c.b0 -= 0.12 * calma; c.mw *= 1 + 0.14 * calma; c.o0 *= 1 - 0.17 * calma; c.o1 *= 1 + 0.04 * calma; c.gx += 0.12 * calma;
     // sorriso treinado: dente certinho e uma piscadela
     const ab = w.ri * (c.o1 > 0.2 ? 1 : 0); c.mo = Math.max(c.mo, 0.26 * w.ri); vai(c, "mc", 0.82, w.ri); c.mw *= mix(1, 1.45, w.ri * (1 - 0.7 * w.gar)); c.te = Math.max(c.te, 0.7 * w.ri); vai(c, "o1", 0.84, ab); vai(c, "lb", 0.3, ab); c.b1 -= 0.1 * ab; c.b0 += 0.5 * w.ri; c.boch = 0.85 * w.ri;
     // susto de novela: «ó»
