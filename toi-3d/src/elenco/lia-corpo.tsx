@@ -3,6 +3,7 @@
 // Segredos: o pato é um BOLSO, e a pedra do dia espia por trás da asa, com o raio do irmão desenhado; o pato tem o mesmo curativo que os dois; a asa foi costurada com a linha laranja do rasgo dele;
 // a pulseira tem sete contas, seis juntas e uma afastada, da cor dele (a última nota); a luzinha de um tênis queimou, de tanto ela bater o pé.
 import React from "react";
+import { arte2 } from "../pecas/arte";
 import * as THREE from "three";
 import { G, ell } from "../paint";
 import { V3, cl, kf, mix, rnd, sm } from "../v4/num";
@@ -11,6 +12,7 @@ import { LIA as BASE } from "../v4/elenco";
 import { Raio } from "../v4/ator";
 import { canela, gau, tecido, varia } from "./panos";
 import { GEO, INK, TM, Traco, Tubo, inkM, toonM, useTubo } from "../v4/malha";
+import { LIA_ROUPA, coxaLia, golaLia, patoDe } from "../pecas/roupa/lia";
 
 const ROSA = "#ff7fae", ROSA_E = "#d9558a", ROSA_P = "#e0568a", LEITE = "#fff3f7", AMAR = "#ffd23f", AMAR_E = "#d99a16", CREME = "#fff6d8", ROXO = "#6a5bd8", ROXO_E = "#42369c", LARANJA = "#f5892a", AGUA = "#17a38f", PEDRA = "#aeb2d0";
 const HK = 1.06, EY = 0.068, RY = 0.122;
@@ -79,7 +81,7 @@ const Cacho: React.FC<{ s: number; f: number; L: number; g: number; w: number; v
 const Chiquinha: React.FC<{ s: number; sx: number; sz: number; tu: number; lod: number }> = ({ s, sx, sz, tu, lod }) => { const alta = s > 0, P = pele(EIXO[alta ? 1 : 0], 0.045), cor = alta ? "#4fd0ff" : AMAR;
   const K: [number, number, number, number, number][] = alta ? [[0.3, 0.92, 0.056, 0.07, 1.1], [2.1, 0.8, 0.062, 0.064, 0.8], [3.7, 0.98, 0.058, 0.068, 0.9], [5.3, 0.86, 0.064, 0.06, 1.3]] : [[0.1, 1.0, 0.07, 0.076, 0.9], [1.4, 1.08, 0.078, 0.07, 1.0], [2.6, 0.92, 0.07, 0.072, 0.7], [3.8, 1.12, 0.074, 0.072, 0.8], [5.0, 0.98, 0.078, 0.07, 1.2]], EX = new THREE.Vector3(s * 0.74, 0.67, 0), QE = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), EX);
   const bola = (x: number, y: number, z: number, k: string) => <React.Fragment key={k}><TM geo={GEO.sphM} c={cor} p={[x, y, z]} s={0.098} ol={0.8} pz={2} /><mesh geometry={GEO.sphL} material={toonM("#ffffff")} position={[x - 0.018, y + 0.022, z + 0.041]} scale={[0.026, 0.02, 0.012]} /></React.Fragment>;
-  return (<group position={[P.x, P.y, P.z]} rotation={[sz * 0.9 + (alta ? 0.1 : -0.06), 0, s * ((alta ? 0.62 : -0.04) + 0.95 * tu) - sx * 1.1]}>
+  return (<group scale={arte2() ? 1.24 : 1} position={[P.x, P.y, P.z]} rotation={[sz * 0.9 + (alta ? 0.1 : -0.06), 0, s * ((alta ? 0.62 : -0.04) + 0.95 * tu) - sx * 1.1]}>
     {(lod > 1 ? K.slice(0, 2) : K).map(([f, L, g, w, v], i) => <Cacho key={i} s={s} f={f} L={L} g={lod > 1 ? 0.05 : g} w={lod > 1 ? w * 1.35 : w} vira={v} sx={sx} sz={sz} />)}
     {[0.056, 0.084].map((q, i) => <TM key={i} geo={GEO.tor} c={cor} p={[EX.x * q, EX.y * q, 0]} q={QE} s={[0.142 + 0.014 * i, 0.142 + 0.014 * i, 0.22]} ol={0.6} pz={1.5} />)}
     {/* o amarelo tem as duas bolinhas; do azul uma caiu */}
@@ -173,7 +175,7 @@ const Pe: NonNullable<Pessoa["Pe"]> = ({ d, lod, i }) => { const k = d.lR / 0.08
     {i ? <group position={[0, 0.03, -0.004]}><Fofo g={barraG} liso={barraL} mat={barraT()} /></group> : <group position={[0, 0.034, -0.004]}><Fofo g={meiaG} liso={meiaL} mat={meiaM()} /></group>}</> : null}
 </group>); };
 
-export const CORPO: Pessoa = { forma, perfil: 0.42, Cabelo, Extras, Gola, Peito, Mao, Pe, blusa: blusaM, manga: mangaM, punho: punhoM, perna: coteleM,
+export const CORPO: Pessoa = { roupa2: { ...LIA_ROUPA, Gola: golaLia(rCab, HK, EY + RY * 0.95), deBlusa: blusaM, dePerna: coteleM }, perfilPerna: coxaLia, forma, perfil: 0.42, Cabelo, Extras, Gola, Peito: patoDe(Peito), Mao, Pe, blusa: blusaM, manga: mangaM, punho: punhoM, perna: coteleM,
   /** barriga de criança: o blusão é redondo, a barra segura embaixo */
   prof: [0.35, 0.4, 0.43, 0.438, 0.432, 0.416, 0.396, 0.37, 0.342, 0.308, 0.264, 0.196, 0.12],
   /** manga fofa: gomos de lã no contorno, e a dobra do cotovelo quando fecha */

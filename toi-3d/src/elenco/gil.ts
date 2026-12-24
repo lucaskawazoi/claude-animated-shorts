@@ -2,7 +2,7 @@
 // LEVANTAR OS OLHOS É O ACONTECIMENTO (`mania.levanta`): não gaste à toa. Bigode, tufos, óculos e relógio vêm em `AD_GIL`, lido por `GilE` em objetos-adultos.
 import { F, PoseP, anda, seq, soma } from "../v4/atuar";
 import { V3, mix, sm } from "../v4/num";
-import { Gesto, Jeito, pulso, volta } from "./jeito";
+import { mentindo, Gesto, Jeito, pulso, volta } from "./jeito";
 import { GIL } from "./adultos";
 export { GIL };
 /** caderno na mão 0, caneta na mão 1 */
@@ -37,7 +37,7 @@ export const PE_NO_AR: PoseP = { f0: [-0.03, 0, -0.06], f1: [-0.03, 0.17, 0.4], 
 const para: Gesto = (u) => { const T = volta(u, 3.4), e = ESCRITA(u), on = T < 1.1 ? 1 : 0; return soma(seq(T, [[0, [LENDO, RETO, PE_NO_AR]], [1.15, [VE, { np: 0.12, gy: -0.4 }], 0.22], [2.2, [SACA], 0.18], [2.45, [LENDO], 0.2]]), { m1: [e[0] * on, e[1] * on, 0], f1: [0, 0.03 * pulso(volta(u, 0.52), 0.12, 0.12), 0], p1: 0.22 * pulso(volta(u, 0.52), 0.12, 0.12), rol: -0.012 * Math.sin(u * 5) }); };
 /** o acontecimento: a caneta para, a cabeça sobe, e atrás da pálpebra tinha um olho inteiro */
 const levanta: Gesto = (u) => { const T = volta(u, 4), e = ESCRITA(u), on = T < 0.6 ? 1 : 0; return soma(seq(T, [[0, [LENDO, RETO]], [0.6, [{ b0: 0.25, b1: 0.25, m1: [-0.24, -0.2, 0.6] }], 0.12], [0.95, [F.esperanca, { bags: 0.2, mc: 0.1, mw: 0.3, o0: 1.12, o1: 1.12, gy: 0.15, np: -0.06, a0: 0.45, a1: 0.45, m0: [-0.2, -0.46, 0.58], m1: [-0.05, -0.42, 0.56] }], 0.85, "sm"], [2.35, [{ mo: 0.13, mr: 0.8, nr: 0.08 }], 0.2], [3.3, [LENDO, { mo: 0, nr: 0, a0: 0, a1: 0, bags: 0.35 }], 0.4]]), { m1: [e[0] * on, e[1] * on, 0] }); };
-export const PROFESSOR: Jeito = { d: GIL, passo: 7.3, anda: passo, espera, ouve, ri, mente, vergonha, orgulho, mania: { hora, para, levanta } };
+export const PROFESSOR: Jeito = { d: GIL, passo: 7.3, anda: passo, espera, ouve, ri, mente: mentindo(mente), vergonha, orgulho, mania: { hora, para, levanta } };
 /** `bigode` = quanto cada ponta sobe [esquerda, direita da tela]; `tufos` = os dois tufos; `caderno` 1 aberto, 0 fechado; `prova` = maço de provas no lugar do caderno, com a folha virando 0..1; `caneta`; `relogio` = tampa aberta 0..1 na mão 1 (sem o campo, fica no bolso, só a corrente aparece); `semOculos` */
 export type AdGil = { vida?: number; bigode?: [number, number]; tufos?: [number, number]; caderno?: number; prova?: number; caneta?: boolean; relogio?: number; semOculos?: boolean };
 const COM: AdGil = { caderno: 1, caneta: true, vida: 0.35 };

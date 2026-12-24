@@ -15,6 +15,7 @@ import { Seg, Traco } from "../../v4/malha";
 import { Ceu, Cx, Mochila, NuvemFofa } from "../../v4/mundo";
 import { PI, V3, cl, kf, kick, mix, ring, sm, win } from "../../v4/num";
 import { CelTeo } from "../../tp2b/coisas-c02";
+import { morador } from "../../elenco/rosto/povo";
 import { COLEGAS, DUDA, GIL, HEROI, PROFA, TEO, TURMA } from "../../tp2b/gente";
 import { MAE_BEBE } from "../moradores";
 import { Mural, PortaB } from "../../tp2b/lugar-banheiro";
@@ -27,7 +28,7 @@ import { CartoesSemNumero, PortaUso, UsoCantina, UsoCorredor, UsoFora, UsoSala, 
 import { Sino, sinoFixo } from "./escola-sino";
 import { CantinaViva, Chegada, CorredorVivo, SalaCoisas, SalaViva, semNumero } from "./escola-vida";
 
-const GUI = crianca(TURMA[7], 0.76), BETO = TURMA[9], ZELADORA: Def = { ...PROFA, id: "zeladora", top: "#38a06a", topD: "#237048", legs: "#4b5b8a", hair: "coque", hairC: "#5a3018", hairD: "#3b1d0d", band: "#ffd23f" };
+const GUI = crianca(TURMA[7], 0.76), BETO = TURMA[9], ZELADORA: Def = morador("zeladora", { ...PROFA, id: "zeladora", top: "#38a06a", topD: "#237048", legs: "#4b5b8a", hair: "coque", hairC: "#5a3018", hairD: "#3b1d0d", band: "#ffd23f" });
 const MAE_GOLA: Def = { ...MAE_BEBE, id: "mae-gola", top: "#8a55dd", topD: "#6337ae", hair: "coque", hairC: "#2b2140", hairD: "#4a3c66" };
 const SEDENTO: Def = { ...COLEGAS[5], id: "sedento", top: "#ff9f43", topD: "#c9701c" };
 const MESA: PoseP = { m0: [0, -0.34, 0.62], m1: [0, -0.34, 0.62] }, SOLTA: PoseP = { h0: "aberta", h1: "aberta" };
@@ -107,7 +108,7 @@ const Vivo: React.FC<PV> = (p) => { const vazia = React.useContext(Vazio), [x, y
     {perto && !(dentro && (x > 157 || x < 147)) ? <>{vazia ? null : <Fora {...p} />}<UsoFora /></> : null}{!vazia && (perto && !(dentro && x > 157)) || !vazia && Math.hypot(x - 145, z + 45) < 180 && !dentro ? <Chegada {...p} /> : null}{perto && z > -44 && (z > -36.6 || x > 146) ? <Porta {...p} /> : null}{perto && y < 9 ? <><Corredor {...p} />{vazia ? null : <CorredorVivo {...p} />}</> : null}{dentro && x > 148.5 ? <><Refeitorio {...p} />{vazia ? null : <CantinaViva {...p} />}</> : null}{dentro && x < 147 ? <Classe {...p} /> : null}</Traco.Provider>); };
 
 const fixoEm = (p: V3) => () => p;
-export const LUGAR: LugarDef = { nome: "escola", centro: [150, 2, -42], raio: 175, fixo: (o) => { fixo(o); largado(o); sinoFixo(o); }, Vivo,
+export const LUGAR: LugarDef = { nome: "escola", oco: true, dorme: [18.7, 6.3], centro: [150, 2, -42], raio: 175, fixo: (o) => { fixo(o); largado(o); sinoFixo(o); }, Vivo,
   quem: { torre: fixoEm([150, 9, -34]), sino: fixoEm([150, 12.9, -35.1]), porta: fixoEm([150, 1.2, -35.6]), portao: fixoEm([150, 1, -33.6]), pote: fixoEm([162, 1.05, -42.4]), "van-escola": fixoEm([139, 1.2, -6.2]), "bola-escola": fixoEm([124, 1, -22]), "aviao-escola": fixoEm([141.4, 4.8, -39.3]), "skate-escola": fixoEm([149, 1, -31.2]), "guardanapo-escola": fixoEm([162, 1.5, -43.8]), "meia-escola": fixoEm([138, 1, -40.5]), "hamster-escola": fixoEm([134.2, 1.4, -45]), "aviao-sala": fixoEm([138.4, 1.8, -48.9]), "mae-portao": fixoEm([143.9, 1, -29.2]), bici: fixoEm([141.1, 1, -28.2]), varre: fixoEm([155.5, 1.2, -26.4]), bandeira: fixoEm([159.6, 6.8, -27]), "pombos-patio": fixoEm([150, 11.5, -34.6]), beto: (t) => { void t; return [150.8, 0.9, -35.2]; }, pequeno: fixoEm([149.9, 0.7, -35]), pe: fixoEm([153.7, 0.3, -42.4]), nora: fixoEm([160.15, 1.1, -45.9]), mesa: fixoEm([159.2, 1.05, -43.3]), mesa2: fixoEm([165, 1.05, -43.7]), duda: (t) => [dudaX(t), 1, DZ], gil: fixoEm([GP[0], 1.2, GP[2]]), bebe: fixoEm([BEBE[0], 1.05, -42]), teo: fixoEm([TP[0], 1.1, TP[1]]), heroi: fixoEm([HX + 0.45, 1.0, HZ]), topete: fixoEm([HX + 0.5, 1.3, HZ]), ...Object.fromEntries(CAD.map((c) => [`aluno${c.i}`, fixoEm([c.x, 1.05, c.z])])) } };
 void anda;
 /** cabeça de cada um no instante t: serve para conferir, sem desenhar, se a câmera passa por dentro de alguém */
