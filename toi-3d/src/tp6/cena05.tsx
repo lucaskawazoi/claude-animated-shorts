@@ -14,7 +14,7 @@ import { Pena } from "../v4/coisas-l1";
 import { MAE } from "../elenco/adultos";
 import { Mae } from "../elenco/objetos-adultos";
 import { A, C6, DIZ, PAL, Plano6, Z, pl } from "./t6";
-import { CARA, COR, Cara, Meia } from "./bicho";
+import { CARA, COR, Cara, Meia, Pele, SegPele } from "./bicho";
 import { EU, EU3 } from "./gente6";
 import { CamaEle, LU, PT } from "./quarto6";
 import { Ele, leva } from "./u6";
@@ -89,7 +89,7 @@ const p5c1 = (c: C6): Saida => { const { tt, t, x } = c, AB = x(PAL("5.3", "abre
 /** debaixo da cama: a cara dele virou panqueca; a orelha da meia ficou de fora, e a garra vem buscar */
 const p5c2 = (c: C6): Saida => { const { tt, t, x } = c, DE = x(PAL("5.3", "debaixo")), vem = ease("io", cl((tt - DE + 0.28) / 0.26)), leva1 = ease("in", cl((tt - DE - 0.12) / 0.22)), cam: Cam = leva(ease("io", cl(tt / c.d)), { p: [-0.62, 0.2, 0.72], l: [-1.26, 0.19, -0.9], fov: 36, roll: 0.04 }, { p: [-0.78, 0.17, 0.42], l: [-1.3, 0.18, -0.9], fov: 35, roll: 0.0 }), b: BiP = { k: 0.84, p: [-1.4, 0.015, -1.3], ry: 0.3, estica: -0.68 }, ME: V3 = mix3([-0.86, 0.055, -0.4], [-1.02, 0.07, -1.0], leva1) as V3, G: V3 = mix3([-1.25, 0.06, -0.95], [ME[0] - 0.05, 0.08, ME[2] - 0.07], leva1 > 0 ? 1 : vem) as V3;
   return foto6(cam, (<><Q5 t={t} cam={cam.p} luar={1.2} cama={{ cs: [], dobra: 0 }} /><M5 t={t} {...b} orelha={[-0.5, -0.3]} meia={null} cara={{ ...CARA.congela, o0: 1.1 - 1.0 * win(tt, 0.32, 0.42, 0.04), o1: 1.1 - 1.0 * win(tt, 0.32, 0.42, 0.04), gx: leva1 > 0.9 ? -0.7 : 0.75, gy: leva1 > 0.9 ? 0.3 : -0.35, mo: 0.02, mw: 0.5, mc: -0.3 }} m0={[-0.44, 0.3, 0.2]} m1={[0.44, 0.3, 0.2]} pe0={[-0.17, 0.05, -0.1]} pe1={[0.17, 0.05, -0.1]} />
-    {/* a orelha que não coube */}{leva1 < 0.97 ? <><Seg a={[-1.12, 0.1, -1.0]} b={[ME[0] - 0.1, 0.055, ME[2] - 0.14]} r={0.05} r2={0.062} c={COR.pelo} mk="body" /><TM geo={GEO.sph} c={COR.pelo} p={[ME[0] - 0.07, 0.055, ME[2] - 0.1]} s={[0.13, 0.1, 0.15]} /><group position={ME} rotation={[PI / 2 - 0.2, 0, -0.7]}><Meia s={0.085} /></group></> : null}
+    {/* a orelha que não coube */}{leva1 < 0.97 ? <><SegPele a={[-1.12, 0.1, -1.0]} b={[ME[0] - 0.1, 0.055, ME[2] - 0.14]} r={0.05} r2={0.062} /><Pele k={0.7} geo={GEO.sph} p={[ME[0] - 0.07, 0.055, ME[2] - 0.1]} s={[0.13, 0.1, 0.15]} /><group position={ME} rotation={[PI / 2 - 0.2, 0, -0.7]}><Meia s={0.085} /></group></> : null}
     {vem > 0.02 && leva1 < 0.97 ? <Garra k={0.62} lado={1} a={[-1.62, 0.16, -1.1]} b={[(-1.62 + G[0]) / 2, 0.18, -0.92]} c={G} h={leva1 > 0 ? "punho" : "pinca"} v={[0.8, -0.25, 0.5]} g={0.8} /> : null}
     {Array.from({ length: 7 }, (_, i) => { const w = tt * 0.9 + 0.1 * i; return <TM key={i} geo={GEO.sphM} c={i % 2 ? COR.ponta : COR.pelo} p={[-1.7 + 0.2 * i, 0.03 + 0.09 * Math.exp(-w * 2) * rnd(i * 3), -0.66 + 0.1 * rnd(i * 5)]} s={0.05 * (0.5 + rnd(i)) * (1 - cl(w / 1.6)) + 0.001} ol={0.6} />; })}<pointLight position={[-1.0, 0.25, -0.35]} color="#ffd98a" intensity={0.7} distance={1.4} decay={1.4} /></>), { hora: "manha", foco: [-1.3, 0.2, -0.85], faixa: 0.55, boke: 1.3, alvo: [-1.3, 0.3, -0.6], r: 1.1 }); };
 /** o corredor até onde a vista alcança (o da porta é curto e deixa ver o céu) */

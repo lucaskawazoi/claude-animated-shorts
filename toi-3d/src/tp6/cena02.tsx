@@ -1,5 +1,7 @@
 // TP6 · cena 2: a primeira noite. Ele tem três anos e um pijama de urso; o monstro tem um centímetro.
 import React from "react";
+import { troca } from "./arte/troca";
+import { PeBebeN } from "./arte/bebe";
 import * as THREE from "three";
 import { G, ell } from "../paint";
 import { B, F, PoseP, seq, solve, soma } from "../v4/cena-util";
@@ -35,7 +37,8 @@ const Luzinhas: React.FC<{ p: V3; k: number; abre: number; gx?: number }> = ({ p
 /** a cara da bebê: dorme com um tufo cor de telha para cima */
 export const CaraBebe: React.FC<{ espirra?: number }> = ({ espirra = 0 }) => (<group position={[0, 0.2, 0.05]} rotation={[-0.3 * espirra, 0, 0]}><TM geo={GEO.sph} c="#fff3e6" mk="skin" s={[0.4, 0.37, 0.36]} />{[-1, 1].map((k) => <React.Fragment key={k}><mesh geometry={GEO.torF} material={toonM(INK)} position={[k * 0.088, -0.012 + 0.012 * espirra, 0.166]} rotation={[0, k * 0.4, 0]} scale={[0.066, espirra > 0.4 ? 0.016 : 0.034, 0.05]} /><mesh geometry={GEO.sphL} material={toonM("#ffb0a8")} position={[k * 0.13, -0.066, 0.132]} rotation={[0, k * 0.7, 0]} scale={[0.07, 0.04, 0.02]} /></React.Fragment>)}<mesh geometry={GEO.sphL} material={toonM("#c22a4a")} position={[0, -0.09, 0.158]} scale={[0.03 + 0.05 * espirra, 0.016 + 0.07 * espirra, 0.02]} />{[-0.5, 0, 0.5].map((a) => <TM key={a} geo={GEO.mecha} c="#c4602c" p={[a * 0.05, 0.17, 0.06]} r={[0.35, 0, -a]} s={[0.07, 0.16, 0.05]} ol={0.8} />)}</group>);
 /** pezinho de recém-nascida. Origem no tornozelo, dedos em +z */
-export const PeBebe: React.FC<{ p: V3; r: V3; s?: number }> = ({ p, r, s = 0.085 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.05 * s}><TM geo={GEO.capo} c="#fff3e6" mk="skin" p={[0, 0.3, -0.1]} r={[0.2, 0, 0]} s={[0.44, 0.5, 0.44]} /><TM geo={GEO.sph} c="#fff3e6" mk="skin" p={[0, 0, 0.2]} s={[0.46, 0.34, 0.86]} />{[-0.17, -0.08, 0, 0.08, 0.16].map((x, i) => <TM key={x} geo={GEO.sphM} c="#ffe3d2" mk="skin" p={[x, 0.05, 0.62 - i * 0.035]} s={i ? 0.12 : 0.17} ol={0.8} />)}</Traco.Provider></group>);
+const PeBebeV: React.FC<{ p: V3; r: V3; s?: number }> = ({ p, r, s = 0.085 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.05 * s}><TM geo={GEO.capo} c="#fff3e6" mk="skin" p={[0, 0.3, -0.1]} r={[0.2, 0, 0]} s={[0.44, 0.5, 0.44]} /><TM geo={GEO.sph} c="#fff3e6" mk="skin" p={[0, 0, 0.2]} s={[0.46, 0.34, 0.86]} />{[-0.17, -0.08, 0, 0.08, 0.16].map((x, i) => <TM key={x} geo={GEO.sphM} c="#ffe3d2" mk="skin" p={[x, 0.05, 0.62 - i * 0.035]} s={i ? 0.12 : 0.17} ol={0.8} />)}</Traco.Provider></group>);
+export const PeBebe = troca(PeBebeV, PeBebeN);
 /** o embrulho no meio das duas mãos de quem carrega */
 const noColo = (d: any, at: At, tt: number, f = 0.02): V3 => { const s = at(tt), j = solve(d, s.p, s.w) as J, a = palma6(j, 0).p, b = palma6(j, 1).p; return [(a.x + b.x) / 2 + Math.sin(s.w.ry ?? 0) * f, (a.y + b.y) / 2 + 0.11, (a.z + b.z) / 2 + Math.cos(s.w.ry ?? 0) * f]; };
 const dormeNela = <Embrulho p={[0, BY + 0.1, 0]} r={[-PI / 2 + 0.35, 0, PI / 2]} s={0.42}><CaraBebe /></Embrulho>;

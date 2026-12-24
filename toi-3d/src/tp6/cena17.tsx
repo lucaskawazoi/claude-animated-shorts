@@ -9,7 +9,7 @@ import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
 import { tremor } from "../v4/efeitos";
 import type { SaidaC } from "../cidade/cena";
 import { A, C6, DIZ, PAL, Plano6, Z, para, pc, pl } from "./t6";
-import { Bicho, CARA, COR, Meia } from "./bicho";
+import { Bicho, CARA, COR, Meia, Pele } from "./bicho";
 import { Brilhinhos, Dedao, Luazinha, Luz6, NaJanela, Noitinha, Ursinho } from "./coisas6";
 import { EU, LID } from "./gente6";
 import { CE, CLI, LiaCama, Petala, Quarto6, Quarto6P, S6 } from "./quarto6";
@@ -38,7 +38,7 @@ const PE = (s = 0, k = 1): V3 => [-1.0, CE.y + 0.1 + s, mix(-1.0, -0.71, k)];
 const cobre = (t: number, k = 0): any[] => [[0, -0.3, 0, 0.0, 0.2, 0.32 + 0.008 * Math.sin(t * 1.9)], [0.07, 0.05, 0.08, 0.36, 0.12, 0.19], [-0.07, 0.05, mix(-0.08, -0.36, k), mix(0.36, 0.46, k), 0.12, 0.2]];
 const NAC = (at: At, s = 0): At => (u) => { const q = at(u); return { ...q, w: { ...q.w, pos: [NACAMA[0], NACAMA[1] + s, NACAMA[2]] as V3 } }; };
 /** o dedo que sai de baixo da cama: `k` 0 = ponta no vão · 1 = para fora, maior que a cama. `ate` = onde a unha está */
-const Vem: React.FC<{ k: number; ate: V3; curva?: number; unha?: V3; r?: number }> = ({ k, ate, curva = 0, unha = [0, 0.4, 1], r = 0.5 }) => { const R = mix(0.15, r, k), N: V3 = [-0.62 + 0.1 * k, mix(0.17, 0.34, k), mix(-0.6, 0.2, k)]; return (<>{k > 0.02 ? <><Dedao de={[-1.25, 0.17 + 0.1 * k, -2.2]} ate={[N[0] - 0.03, N[1], N[2] + 0.05]} r={R * 0.92} ol={0.6} unha={[0, -1, 0]} /><TM geo={GEO.sph} c={COR.pelo} p={N} s={[R * 2.12, R * 2.02, R * 2.12]} /></> : null}<Dedao de={k > 0.02 ? N : [-1.25, 0.17, -2.0]} ate={ate} r={R} ol={0.7} curva={curva} unha={unha} /></>); };
+const Vem: React.FC<{ k: number; ate: V3; curva?: number; unha?: V3; r?: number }> = ({ k, ate, curva = 0, unha = [0, 0.4, 1], r = 0.5 }) => { const R = mix(0.15, r, k), N: V3 = [-0.62 + 0.1 * k, mix(0.17, 0.34, k), mix(-0.6, 0.2, k)]; return (<>{k > 0.02 ? <><Dedao de={[-1.25, 0.17 + 0.1 * k, -2.2]} ate={[N[0] - 0.03, N[1], N[2] + 0.05]} r={R * 0.92} ol={0.6} unha={[0, -1, 0]} /><Pele k={R * 9} geo={GEO.sph} p={N} s={[R * 2.12, R * 2.02, R * 2.12]} /></> : null}<Dedao de={k > 0.02 ? N : [-1.25, 0.17, -2.0]} ate={ate} r={R} ol={0.7} curva={curva} unha={unha} /></>); };
 
 // ---------------- 17a · a luzinha · de guarda, como sempre ----------------
 const p17a1 = (c: C6): Saida => { const { tt, t } = c, lig = 1.05, on = sm(lig, lig + 0.06, tt) * (1 - 0.5 * Math.exp(-(tt - lig) * 5) * (Math.sin((tt - lig) * 60) > 0 ? 1 : 0)), on1 = tt > lig ? on : 0, vai = ease("io", cl((tt - 0.25) / 0.7)), solta = sm(1.35, 1.7, tt), M: V3 = [TOM[0] - 0.02, TOM[1] + 0.02, TOM[2] + 0.17 + 0.32 * (1 - vai)], cam: Cam = leva(cl(tt / c.d), { p: [1.12, 1.18, 0.62], l: [0.28, 0.55, -1.5], fov: 34 }, { p: [1.0, 1.12, 0.44], l: [0.28, 0.55, -1.5], fov: 34 });

@@ -8,7 +8,7 @@ import { arte2 } from "../pecas/arte";
 import { MeiaQ, MonstroQ, MaoQ, PedacoQ } from "../pecas/quarto/monstro";
 import { troca } from "./arte/troca";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
-import { GEO, INK, TM, Traco, Tubo, desenho, dobra, inkM, toonM } from "../v4/malha";
+import { GEO, INK, Seg, TM, Traco, Tubo, desenho, dobra, inkM, toonM, useTubo } from "../v4/malha";
 
 const V = (...a: V3) => new THREE.Vector3(...a);
 export const COR = { pelo: "#6d5bd0", fundo: "#4b3aa6", ponta: "#a394f5", barriga: "#c9bdff", olho: "#ffe45e", meia: "#ff7fae", unha: "#fff3d6" };
@@ -130,7 +130,7 @@ const Orelha: React.FC<{ lado: -1 | 1; sobe: number; bal: number; meia?: number 
     {meia ? <group position={[e.x - d.x * meia * 0.42, e.y - d.y * meia * 0.42, e.z]} quaternion={new THREE.Quaternion().setFromUnitVectors(up, d)}><group rotation={[0, lado * 0.6, 0]}><Meia s={meia} /></group></group> : null}</>);
 };
 
-export type BichoP = { p?: V3; ry?: number; /** altura em metros */ k: number; cara?: Cara; /** mãos no sistema dele, em alturas do corpo: [x, y, z] */ m0?: V3; m1?: V3; h0?: MaoB; h1?: MaoB; /** para onde os dedos apontam */ v0?: V3; v1?: V3; cot0?: V3; cot1?: V3; orelha?: [number, number]; bal?: number; t?: number; incl?: V3; estica?: number; /** meia em alturas do corpo; padrão = 8 cm no mundo; null = sem meia */ meia?: number | null; semPe?: boolean; pe0?: V3; pe1?: V3; ol?: number; rm?: number };
+export type BichoP = { p?: V3; ry?: number; /** altura em metros */ k: number; cara?: Cara; /** mãos no sistema dele, em alturas do corpo: [x, y, z] */ m0?: V3; m1?: V3; h0?: MaoB; h1?: MaoB; /** para onde os dedos apontam */ v0?: V3; v1?: V3; cot0?: V3; cot1?: V3; orelha?: [number, number]; bal?: number; t?: number; incl?: V3; estica?: number; /** meia em alturas do corpo; padrão = 8 cm no mundo; null = sem meia */ meia?: number | null; semPe?: boolean; pe0?: V3; pe1?: V3; ol?: number; rm?: number; /** pelo mais fino, na arte nova, quando a câmera anda em cima dele */ fino?: number };
 const BichoV: React.FC<BichoP> = ({ p = [0, 0, 0], ry = 0, k, cara = CARA.mau, m0 = [-0.5, 0.3, 0.16], m1 = [0.5, 0.3, 0.16], h0 = "aberta", h1 = "aberta", v0, v1, cot0, cot1, orelha = [0.7, 0.55], bal = 0, t = 0, incl = [0, 0, 0], estica = 0, meia, semPe, pe0 = [-0.17, 0.05, 0.12], pe1 = [0.17, 0.05, 0.12], ol = 1, rm = 0.115 }) => {
   const sy = 1 + estica + 0.012 * Math.sin(t * 1.9), sx = 1 / Math.sqrt(sy), g = peloG(), M = meia === null ? undefined : (meia ?? 0.08 / k);
   return (<group position={p} rotation={[0, ry, 0]} scale={k}><Traco.Provider value={0.0095 * ol * Math.min(1, k / 0.8)}><group rotation={incl} scale={[sx, sy, sx]}><mesh geometry={g} material={peloM()} castShadow receiveShadow /><mesh geometry={g} material={inkM(0.006 * k * ol)} />
@@ -144,3 +144,5 @@ export const Meia: React.FC<React.ComponentProps<typeof MeiaV>> = (p) => (arte2(
 export const Bicho: React.FC<BichoP> = (p) => (arte2() ? <MonstroQ {...p} /> : <BichoV {...p} />);
 /** pedaço solto dele (braço, orelha, pálpebra): `k` = altura que ele teria, `tubo` = [raio, comprimento] se dobra. No desenho antigo é a forma lisa de sempre */
 export const Pele: React.FC<{ geo: THREE.BufferGeometry; k: number; tubo?: [number, number]; c?: string; p?: V3; r?: V3; s?: V3 | number; q?: THREE.Quaternion; mat?: THREE.Material; ol?: number }> = ({ geo, k, tubo, c = COR.pelo, p, r, s, q, mat, ol }) => (arte2() ? <PedacoQ geo={geo} k={k} tubo={tubo} p={p} r={r} s={s} q={q} {...(c === COR.ponta ? { c: "#9184dc" } : {})} /> : <TM geo={geo} c={c} p={p} r={r} s={s} q={q} mat={mat} ol={ol} />);
+/** braço ou perna reta dele, de `a` a `b`: na arte nova é tubo de pelo; na antiga, o mesmo `Seg` liso */
+export const SegPele: React.FC<{ a: V3; b: V3; r: number; r2?: number; k?: number; mk?: "body" | "soft"; bola?: boolean }> = ({ a, b, r, r2 = r, k = r / 0.088, mk = "body", bola }) => { const t = useTubo(12, 18); if (!arte2()) return <><Seg a={a} b={b} r={r} r2={r2} c={COR.pelo} mk={mk} />{bola ? <TM geo={GEO.sph} c={COR.pelo} p={b} s={r2 * 2.15} /> : null}</>; const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B); return <><Pele geo={t.set(Array.from({ length: 12 }, (_, i) => A.clone().lerp(B, i / 11)), (u) => { const q = r + (r2 - r) * u; return [q, q]; }, new THREE.Vector3(0.01, 1, 0.02))} k={k} tubo={[(r + r2) / 2, L]} />{bola ? <Pele geo={GEO.sph} k={k} p={b} s={r2 * 2.08} /> : null}</>; };

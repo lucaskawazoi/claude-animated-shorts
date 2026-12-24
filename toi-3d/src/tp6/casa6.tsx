@@ -1,5 +1,8 @@
 // TP6 · o monstro com a casa na cabeça: o chapéu das cenas 11 a 15. Tudo em metros do mundo; a casa cresce 1,7× para caber «até as orelhas».
 import React from "react";
+import { arte2 } from "../pecas/arte";
+import { troca } from "./arte/troca";
+import { CasaPassa, NuvemN } from "./arte/cozinha6";
 import * as THREE from "three";
 import { V3, cl, ease, mix, rnd } from "../v4/num";
 import { GEO, TM, Traco } from "../v4/malha";
@@ -23,10 +26,11 @@ export const corre6 = (ph: number, a = 1): { pe0: V3; pe1: V3; incl: V3; y: numb
 
 
 /** uma nuvem de bolinhas */
-export const Nuvem6: React.FC<{ p: V3; s?: number; seed?: number; c?: string }> = ({ p, s = 1, seed = 0, c = "#eceaff" }) => (<group position={p} scale={s}><Traco.Provider value={0.03}>{[[0, 0, 0, 1], [-0.62, -0.1, 0.1, 0.7], [0.64, -0.08, -0.05, 0.74], [0.24, 0.26, 0.05, 0.66], [-0.28, 0.2, -0.05, 0.6], [1.06, -0.18, 0, 0.42], [-1.02, -0.2, 0, 0.4]].map(([x, y, z, r], i) => <TM key={i} geo={GEO.sph} c={c} mk="soft" p={[x + 0.08 * rnd(seed + i), y, z]} s={[r, r * 0.82, r * 0.8]} noOl={i > 4} />)}</Traco.Provider></group>);
+const Nuvem6V: React.FC<{ p: V3; s?: number; seed?: number; c?: string }> = ({ p, s = 1, seed = 0, c = "#eceaff" }) => (<group position={p} scale={s}><Traco.Provider value={0.03}>{[[0, 0, 0, 1], [-0.62, -0.1, 0.1, 0.7], [0.64, -0.08, -0.05, 0.74], [0.24, 0.26, 0.05, 0.66], [-0.28, 0.2, -0.05, 0.6], [1.06, -0.18, 0, 0.42], [-1.02, -0.2, 0, 0.4]].map(([x, y, z, r], i) => <TM key={i} geo={GEO.sph} c={c} mk="soft" p={[x + 0.08 * rnd(seed + i), y, z]} s={[r, r * 0.82, r * 0.8]} noOl={i > 4} />)}</Traco.Provider></group>);
+export const Nuvem6 = troca(Nuvem6V, NuvemN);
 
 /** o que passa do lado de fora da janela do quarto enquanto ele corre: céu, nuvem e telhado lá embaixo. `v` = m/s, `hora` do céu */
 export const ForaVoo: React.FC<{ t: number; v?: number; hora?: "noite" | "madruga" | "manha"; baixo?: number }> = ({ t, v = 9, hora = "madruga", baixo = 0 }) => { const X = (i: number, L: number, k: number) => ((((i * 7.31 - t * v * k) % L) + L) % L) - L / 2; return (<><Noitinha hora={hora} />
   {Array.from({ length: 6 }, (_, i) => <Nuvem6 key={`n${i}`} seed={i} p={[JN.x + X(i, 26, 0.5), 2.2 + 1.8 * rnd(i * 3) - baixo * 0.3, S6.z - 9 - 6 * rnd(i * 5)]} s={1.1 + rnd(i)} c={hora === "noite" ? "#8f8fe0" : hora === "madruga" ? "#ffd9e6" : "#ffffff"} />)}
-  {Array.from({ length: 9 }, (_, i) => { const x = JN.x + X(i * 1.7, 40, 1), h = 3 + 3 * rnd(i * 7), y = -3.2 - baixo + h / 2 + 1.2 * rnd(i); return <group key={`p${i}`} position={[x, y, S6.z - 8 - 5 * rnd(i * 9)]}><Cx c={["#6a62c8", "#8a5fc0", "#5a78c8"][i % 3]} s={[2.8, h, 2.4]} /><Cx c="#4b3f9a" p={[0, h / 2 + 0.06, 0]} s={[3.0, 0.14, 2.6]} />{[-0.8, 0, 0.8].map((q, n) => rnd(i * 3 + n) > 0.55 ? <mesh key={n} position={[q, h * 0.22, 1.21]}><planeGeometry args={[0.4, 0.5]} /><meshBasicMaterial color="#ffd98a" /></mesh> : null)}</group>; })}</>); };
+  {Array.from({ length: 9 }, (_, i) => { const x = JN.x + X(i * 1.7, 40, 1), h = 3 + 3 * rnd(i * 7), y = -3.2 - baixo + h / 2 + 1.2 * rnd(i); if (arte2()) return <CasaPassa key={`p${i}`} i={i} h={h} p={[x, y, S6.z - 8 - 5 * rnd(i * 9)]} />; return <group key={`p${i}`} position={[x, y, S6.z - 8 - 5 * rnd(i * 9)]}><Cx c={["#6a62c8", "#8a5fc0", "#5a78c8"][i % 3]} s={[2.8, h, 2.4]} /><Cx c="#4b3f9a" p={[0, h / 2 + 0.06, 0]} s={[3.0, 0.14, 2.6]} />{[-0.8, 0, 0.8].map((q, n) => rnd(i * 3 + n) > 0.55 ? <mesh key={n} position={[q, h * 0.22, 1.21]}><planeGeometry args={[0.4, 0.5]} /><meshBasicMaterial color="#ffd98a" /></mesh> : null)}</group>; })}</>); };
 export const passo6 = (u: number, a: V3, b: V3): V3 => { const e = ease("io", cl(u)); return [mix(a[0], b[0], e), mix(a[1], b[1], e), mix(a[2], b[2], e)]; };
