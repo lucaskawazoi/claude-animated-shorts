@@ -111,7 +111,7 @@ const TenisNoBanco: React.FC = () => <group position={[0.52, 1.1, -2.98]} rotati
 const Passageiros: React.FC<{ c: Ctx; k: Cam; quem: number[] }> = ({ c, k, quem }) => { const d = desceT(c.t), foge = sm(0.24, 0.5, d), T0 = c.t - c.tt; const G: [Def, World, (u: number) => Pose, number][] = [
   [DAVI, { ...noBanco(DAVI, 1, -1, 1, 0.1, c.t), pos: [-0.6 - 0.14 * foge, noBanco(DAVI, 1, -1, 1).pos[1], noBanco(DAVI, 1, -1, 1).pos[2]] }, () => P0(F.tedio, { rol: 0, cr: -0.34 * foge, nr: -0.2 * foge, np: 0.3, gy: -0.5, m0: [-0.2, -0.3, 0.6], m1: [-0.2, -0.3, 0.6] }), 2],
   [CORA, noBanco(CORA, 0, 1, 0, 0.2, c.t), (u) => P0(F.sorriso, { ny: 0.5, np: 0.02, nr: 0.06 * Math.sin((T0 + u) * 3), ...both([0, -0.6, 0.45], "solta") }), 4],
-  [BETO, noBanco(BETO, 2, 1, 1, 0, c.t), (u) => P0(F.prosa, { np: -0.1, ny: -0.4, nr: 0.05 * Math.sin((T0 + u) * 5), m1: [0.3, 0.1, 0.6], h1: "aberta" }), 6],
+  [BETO, noBanco(BETO, 2, 1, 1, 0, c.t), (u) => P0(F.esperanca, { np: -0.16, ny: -0.4, gy: 0.5, mo: 0.3, nr: 0.05 * Math.sin((T0 + u) * 5), m1: [0.3, 0.1, 0.6], h1: "aberta" }), 6],
   [RAVI, noBanco(RAVI, 2, -1, 1, 0, c.t), (u) => P0(F.dormindo, { np: 0.1 + 0.05 * Math.sin((T0 + u) * 2.2), nr: 0.4, ...both([0, -0.6, 0.45], "solta") }), 8]];
   return <>{G.map(([d1, w, p, s], i) => (quem.includes(i) ? <V key={i} c={c} d={d1} cam={k.p} q={i < 2 ? 800 : 512} lod={i < 2 ? 0 : 1} seed={s} at={(u) => ({ p: p(u), w: { ...w, ...ABERTO } })} /> : null))}</>; };
 // b2n.4 · quase no teto: a tampa do pote, do tamanho de uma roda
@@ -120,7 +120,7 @@ const p4 = (c: Ctx) => { const { t, tt } = c, v = volta(t), k = cam([0.12, 2.3 -
     { luz: <LuzOnibus />, foco: [0.2, 2.35, -3.2], faixa: 0.9, boke: 1.6, ao: 0.16 }); };
 // b2n.4b · meio metro de rosca, e ela continua
 const p4b = (c: Ctx) => { const { t, tt } = c, v = volta(t), k = cam([-0.16, 1.74, -0.98 - 0.1 * tt], [0.1, 1.98, -3.3], 51, { near: 0.02 });
-  return S(k, <OnibusEscola t={t}><TampaOnibus p={NO_TETO} gira={v.g} /><PlacaSaida p={[0.0, 2.5, -4.22]} /><TenisNoBanco /><LiaBus c={c} k={k} q={1100} ks={[[0, P({ mv: 0.5, nr: 0.12, gx: 0.2, np: 0.05 })], [0.45, P(F.alegre, { mo: 0.3, nr: -0.12, np: 0.1 }), 0.18], [0.95, P(F.sorriso, { nr: 0.1, ny: 0.55, gx: 0.7, np: 0.06 }), 0.18]]} /><Passageiros c={c} k={k} quem={[0, 1, 2, 3]} /></OnibusEscola>,
+  return S(k, <OnibusEscola t={t}><TampaOnibus p={NO_TETO} gira={v.g} /><PlacaSaida p={[0.0, 2.5, -4.22]} /><TenisNoBanco /><LiaBus c={c} k={k} q={1100} ks={[[0, P({ mv: 0.5, nr: 0.12, gx: 0.2, np: 0.05 })], [0.45, P(F.alegre, { mo: 0.3, nr: -0.12, np: 0.1 }), 0.18], [0.95, P(F.sorriso, { nr: 0.1, ny: 0.55, gx: 0.7, np: 0.06 }), 0.18]]} /><Passageiros c={c} k={k} quem={[2, 3]} /></OnibusEscola>,
     { luz: <LuzOnibus />, foco: [0.1, 2.1, -3.2], faixa: 1.6, boke: 1.3, ao: 0.18 }); };
 
 // ================= a porta =================

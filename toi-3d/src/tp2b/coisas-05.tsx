@@ -58,7 +58,7 @@ export const FundoPote: React.FC<{ u: number; cam: V3 }> = ({ u, cam }) => { vM 
   {ONZE.map(([x, y, z, g, b], i) => <Velha key={i} p={[x, y, z]} r={[b, g, 0.2 * (i % 3) - 0.2]} k={i} s={i ? 0.6 : 0.66} />)}
   <Alianca p={[0.1, 0.4, 0.3]} r={[0.32, 0, 0.22]} s={0.84} cam={cam} brilho={0.55 * lam} />
   {/* caroço, folhinha de louro e um sal grosso que sobrou */}<Copias geo={GEO.sphL} m="comida" ms={[[[-0.1, 0.05, 0.72], [0, 0.4, 1.3], [0.12, 0.2, 0.12], "#7a4a26"], [[1.2, 0.05, 0.36], [0.3, 1, 1.2], [0.1, 0.17, 0.1], "#8a5a30"], ...Array.from({ length: 34 }, (_, i): [V3, V3, V3, string] => { const a = rnd(i * 3.3) * 2 * PI, d = 1.42 * Math.sqrt(rnd(i * 7.7)); return [[d * Math.cos(a), 0.02, d * Math.sin(a)], [i, i * 2, i * 3], [0.035, 0.035, 0.035], "#f6ffd8"]; })]} />
-  <Ferias u={u} /></Traco.Provider>); };
+  <Ferias u={u} /><mesh><sphereGeometry args={[14, 24, 16]} /><meshBasicMaterial color="#5a8f1c" side={THREE.BackSide} toneMapped={false} /></mesh></Traco.Provider>); };
 
 // ---------------- a concha da dona Nora ----------------
 export const ConchaN: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => (<group position={p} rotation={r} scale={s}><mesh geometry={GEO.hemi} material={mat("aluminio", "#d5dbe8", { lado: THREE.DoubleSide })} rotation={[PI, 0, 0]} scale={[0.15, 0.13, 0.15]} castShadow /><TM geo={GEO.capo} c="#c9cfdd" mat={mat("aluminio", "#c9cfdd")} p={[0.075, 0.17, 0]} s={[0.018, 0.17, 0.018]} noOl /><TM geo={GEO.capo} c="#e8453b" p={[0.075, 0.36, 0]} s={[0.034, 0.06, 0.034]} /></group>);
