@@ -42,8 +42,8 @@ const p13b4 = vazio([-6, 34, 96], [-10, 8, -60], 50, 5.93, [0, 0.35, 0]);
 const p13c = (c: Ctx): Saida => { const b = CAES[1], y = b.p[1] + b.s * 0.9, u = ease("io", cl(c.tt / c.d)), cam: Cam = { p: [B1[0] - mix(9.5, 8, u), y + mix(1.2, 2.2, u), B1[2] + mix(11.5, 11, u)], l: [B1[0] + 0.4, y + mix(1.0, 2.8, u), B1[2] - 0.6], fov: 34 };
   return noVale(c, cam, null, { hora: 5.96, r: 16, alvo: [B1[0], y + 2, B1[2]], foco: [B1[0], y + 1.2, B1[2]], faixa: 7, boke: 1.2, vale: { foco: [B1[0] - 6, B1[2] + 9] } }); };
 /** «Cadê?»: de costas, saco no ombro, pequena */
-const p13d = (c: Ctx): Saida => { const cam: Cam = { p: [2.4, 12.4, 60.5 - 0.25 * c.tt], l: [-1.2, 1.4, 12], fov: 42 }, sac = loc(ELA[0], ELA[2], PI, [-0.16, 0.86, -0.3]);
-  return noVale(c, cam, <><Ela13 t={c.tt} cam={cam.p} at={(u) => seq(u, [[0, [F.esperanca, { m1: [0.0, 0.1, 0.2], h1: "punho", m0: M.baixo, sh: 0.2, ny: 0.6 }]], [0.5, [{ ny: -0.65 }], 0.32], [1.15, [F.neutro, { ny: 0, sh: -0.3, cp: 0.12 }], 0.3]])} /><Saco p={[sac[0], ELA[1] + 0.5, sac[2]]} r={[-0.25, 0, 0.2]} s={0.95} murcho={0.25} />
+const p13d = (c: Ctx): Saida => { const cam: Cam = { p: [2.4, 12.4, 60.5 - 0.25 * c.tt], l: [-1.2, 1.4, 12], fov: 42 }, sac = loc(ELA[0], ELA[2], PI, [-0.34, 0.86, -0.3]);
+  return noVale(c, cam, <><Ela13 t={c.tt} cam={cam.p} at={(u) => seq(u, [[0, [F.esperanca, { m1: [0.0, 0.1, 0.2], h1: "punho", m0: M.baixo, sh: 0.2, ny: 0.6 }]], [0.5, [{ ny: -0.65 }], 0.32], [1.15, [F.neutro, { ny: 0, sh: -0.3, cp: 0.12 }], 0.3]])} /><Saco p={[sac[0], ELA[1] + 0.42, sac[2]]} r={[-0.3, 0, -0.32]} s={1.08} murcho={0.1} />
     <Ele13 t={c.tt} cam={cam.p} p={naTerra(-1.35, 45.7)} at={(u) => seq(u, [[0, [F.vergonha, both(M.baixo, "solta"), { np: 0.05 }]], [0.7, [{ np: 0.24, ny: -0.35 }], 0.3]])} /></>, { hora: 5.99, r: 9, alvo: ELA, foco: ELA, faixa: 26, boke: 0.8 }); };
 /** a primeira verdade dele: olha para baixo, para ela, e não para cima */
 const p13e = (c: Ctx): Saida => { const cam: Cam = { p: [ELE[0] - 0.5, ELE[1] + 1.02, ELE[2] - 1.55 + 0.04 * c.tt], l: [ELE[0] + 0.06, ELE[1] + 0.98, ELE[2]], fov: 30 };
