@@ -6,11 +6,11 @@ import { F, M, PoseP, corre, seq, soma } from "../v4/atuar";
 import { V3, ease, kick, mix, sm } from "../v4/num";
 import { TM, GEO } from "../v4/malha";
 import { Cx } from "../v4/mundo";
-import { Sol } from "../v4/luz";
 import { Bici } from "../v4/lugar-rua";
 import { HEROI } from "../elenco/gente";
 import type { Plano10 } from "./ep10";
 import { em, ln, palavra } from "./tempo";
+import { CampoSonho, luzSonho } from "./cena03";
 import { Carta10, Dupla, Q10, S10, TAMPO, Voltas10, Vem, X_PERTO, naBeira, no } from "./lago10";
 import { altoMargem } from "../pecas/lojas/margem";
 
@@ -26,10 +26,11 @@ const Embrulho: React.FC<{ s: S10 }> = ({ s }) => <Voltas10 s={s} v={4} />;
 // 15a · «No sonho, alguém bate na porta. Dessa vez, dá tempo de chegar.» · a porta da 03e, sozinha num campo branco. A batida: a porta pula. Ele corre, e o chão, que antes esticava, desta vez deixa. A mão chega.
 const PORTA: V3 = [0, 0, -3];
 const Porta: React.FC<{ abre?: number; bate?: number }> = ({ abre = 0, bate = 0 }) => (<group position={PORTA}><Cx s={[1.16, 2.2, 0.12]} p={[0, 1.1, -0.08]} c="#fff6e4" rd={0.02} /><group position={[-0.5, 0, 0.02 * bate]} rotation={[0, -1.9 * abre, 0]}><Cx s={[1, 2.06, 0.07]} p={[0.5, 1.03, 0]} c="#ff8a3c" rd={0.03} />{[0.62, 1.46].map((y) => <Cx key={y} s={[0.7, 0.62, 0.02]} p={[0.5, y, 0.04]} c="#f2722b" rd={0.02} />)}<TM geo={GEO.sph} c="#ffd23f" p={[0.88, 1.02, 0.09]} s={0.09} /></group>{abre > 0.02 ? <mesh position={[0, 1.05, -0.02]}><planeGeometry args={[1.02, 2.06]} /><meshBasicMaterial color="#fff3c4" /></mesh> : null}</group>);
-const sonho = (cam: Saida["cam"], nos: React.ReactNode, abre = 0): Saida => ({ cam, foco: [0, 1, -2.6], faixa: 4, boke: 0.6, nevoa: ["#eef4ff", 5, 26], luz: <><Sol alvo={[0, 1, -1.5]} r={4} far={24} dir={[-0.4, 0.9, 0.8]} cor="#ffffff" i={1.9} amb={2.1} ceu="#ffffff" chao="#dfe8ff" />{abre > 0 ? <pointLight position={[0, 1.2, -2.6]} color="#ffdf8a" intensity={14 * abre} distance={9} /> : null}</>, nos: <><mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[80, 80]} /><meshToonMaterial color="#f7faff" /></mesh>{nos}</> });
+const sonho = (cam: Saida["cam"], nos: React.ReactNode, abre = 0): Saida => ({ cam, foco: [0, 1, -2.6], faixa: 4, boke: 0.6, arte: 2, vin: 0, nevoa: ["#ffe6ee", 8, 40], luz: <>{luzSonho}{abre > 0 ? <pointLight position={[0, 1.2, -2.6]} color="#ffdf8a" intensity={14 * abre} distance={9} /> : null}</>, nos: <><CampoSonho />{nos}</> });
 const a15 = (c: Ctx): Saida => { const { tt } = c, b1 = aqui(c, palavra(15, 1, "bate")), va = aqui(c, ln(15, 2).a) - 0.25, bt = [b1, b1 + 0.22, b1 + 0.44].reduce((s, b) => s + (tt > b ? kick(tt - b, 40, 16) : 0), 0), X = (u: number) => mix(2.6, -2.32, ease("io", (u - va) / 1.55)), cam = { p: [2.1, 1.25, mix(3.4, 0.9, ease("io", (tt - va) / 1.8))] as V3, l: [0.1, 1.05, mix(0.6, -2.8, ease("io", (tt - va) / 1.6))] as V3, fov: 40 };
   const at = (u: number): S10 => { const z = X(u), v = u - va; return { p: v < 0 ? seq(u, [[0, [F.dormindo, { ny: 0.2, tu: 0.5 }]], [b1 + 0.05, [F.espanto, { np: -0.05, tu: 0, sh: 0.5 }], 0.1], [va - 0.2, [F.esperanca, { ag: 0.3, pit: 0.12, m0: M.tras, m1: M.segura }], 0.16]]) : v < 1.45 ? soma(seq(v, [[0, [F.alegre, corre(z * 7, 1), { o0: 1, o1: 1, fe: 0 }]]]), {}) : seq(v, [[1.45, [F.esperanca, { m1: [0.05, 0.2, 0.8], h1: "aberta", pit: 0.05 }]], [1.7, [F.esperanca, { h1: "punho", mc: 1 }], 0.1]]), w: { pos: [0.24, 0, z], ry: Math.PI, ...(v > 1.3 ? { w1: [[0.38, 1.02, -2.9], sm(1.3, 1.55, v)] as [V3, number] } : {}) } }; };
   return sonho(cam, <><Porta bate={bt} /><Vivo d={HEROI} at={at} t={tt} t0={0} cam={cam.p} q={1100} seed={1} /></>); };
+// (o campo é o mesmo do sonho da cena 3: é a mesma porta, e agora ela abre)
 // 15b · «Você abre.» · por trás dele: a luz entra pela fresta, cresce, toma o quadro inteiro. Atrás da porta não tem uma pessoa: tem um lago com sol.
 const b15 = (c: Ctx): Saida => { const { tt, d } = c, ab = ease("out", tt / 0.8), cam = { p: [0.1, 1.3, mix(-0.9, -1.75, ease("in", tt / d))] as V3, l: [0, 1.15, -4] as V3, fov: 42 }; const s = sonho(cam, <><Porta abre={ab} /><Vivo d={HEROI} at={() => ({ p: seq(0, [[0, [F.esperanca, { tu: 0 }]]]), w: { pos: [0.24, 0, -2.3], ry: Math.PI - 0.1, w1: [[0.38 - 0.7 * ab, 1.02, -2.86 + 0.5 * ab], 1 - sm(0.5, 0.8, ab)] } })} t={tt} t0={0} cam={cam.p} q={900} seed={1} /></>, ab); return { ...s, dom: <div style={{ position: "absolute", inset: 0, background: "#fff4cf", opacity: sm(d * 0.35, d * 0.92, tt) }} /> }; };
 // 15c · «É a quarta-feira.» · o branco vira luz; o seu olho, em cheio, no mesmo tamanho da 14l. Ele abre um, a luz dói, abre o outro. A boca faz que sim.
