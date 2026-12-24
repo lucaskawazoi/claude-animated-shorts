@@ -166,7 +166,7 @@ const ik2 = (S: THREE.Vector3, T: THREE.Vector3, a: number, b: number, pole: THR
   const pn = pole.clone().sub(u.clone().multiplyScalar(pole.dot(u))); if (pn.lengthSq() < 1e-6) pn.set(0, 0, 1); pn.normalize();
   return [S.clone().add(u.clone().multiplyScalar(x)).add(pn.multiplyScalar(h)), end];
 };
-export type World = { pos: V3; ry?: number; k?: number; /** alvo da mão/pé no MUNDO (gruda em objeto), com peso */ w0?: [V3, number]; w1?: [V3, number]; wf0?: [V3, number]; wf1?: [V3, number]; /** polo do cotovelo no espaço do tronco e folga da mão para a frente: braço que cruza o corpo passa por cima dele, não por dentro (`scripts/mao-atravessa.tsx` acusa) */ pl0?: V3; pl1?: V3; mf0?: number; mf1?: number; /** comprimento do braço (1 = o do boneco): alvo perto demais dobra o braço para trás e o ombro vira uma bola solta */ al0?: number; al1?: number };
+export type World = { pos: V3; ry?: number; k?: number; /** alvo da mão/pé no MUNDO (gruda em objeto), com peso */ w0?: [V3, number]; w1?: [V3, number]; wf0?: [V3, number]; wf1?: [V3, number]; /** polo do cotovelo no espaço do tronco e folga da mão para a frente: braço que cruza o corpo passa por cima dele, não por dentro (`scripts/mao-atravessa.tsx` acusa) */ pl0?: V3; pl1?: V3; mf0?: number; mf1?: number; /** comprimento do braço (1 = o do boneco): alvo perto demais dobra o braço para trás e o ombro vira uma bola solta */ al0?: number; al1?: number; /** 0..1 a palma vira para cima e encosta no que ele sustenta (viga, teto): dedos para fora, polegar na frente */ pa0?: number; pa1?: number };
 export const solve = (d: Def, p: Pose, w: World): J => {
   const k = w.k ?? d.k, cH = d.foot + d.leg; // altura do quadril em pé
   const sy = 1 + p.sq, sx = 1 / Math.sqrt(Math.max(0.3, sy));
