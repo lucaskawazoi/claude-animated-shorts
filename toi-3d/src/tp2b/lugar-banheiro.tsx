@@ -138,7 +138,7 @@ export const Banheiro: React.FC<BanheiroP> = ({ t, cam, abre = 0, estufa = 0, tr
   <group position={[-1.5, 0, -2.95]}><TM geo={GEO.cyl} c="#38c0a8" p={[0, 0.2, 0]} s={[0.34, 0.4, 0.34]} /><TM geo={GEO.tor} c="#2aa08c" p={[0, 0.4, 0]} r={[PI / 2, 0, 0]} s={[0.34, 0.34, 0.5]} />{[[0.05, 0.42, 0], [-0.06, 0.41, 0.06], [0.34, 0.045, 0.2], [0.24, 0.04, 0.42], [-0.12, 0.04, 0.36]].map((p, i) => <TM key={i} geo={GEO.sphL} c="#f6f8ff" p={p as V3} r={[i, i * 2, 0]} s={[0.1, 0.085, 0.09]} ol={0.8} />)}</group>
   <Balde p={[-1.5, 0, -0.5]} s={0.75} /><Seg a={[-1.42, 0.12, -0.42]} b={[-1.72, 1.45, -0.2]} r={0.018} c="#c98242" /><TM geo={GEO.sph} c="#e9f1ff" p={[-1.42, 0.2, -0.43]} s={[0.24, 0.2, 0.2]} />
   <mesh rotation={[-PI / 2, 0, 0]} position={[0.34, 0.004, -2.5]} scale={[1.25, 0.72, 1]} renderOrder={1}><circleGeometry args={[0.24, 40]} /><meshBasicMaterial color="#cfeaff" transparent opacity={0.55} depthWrite={false} /></mesh>
-  {soFundo ? null : <BanheiroVivo t={t} rato={rato} semFundo={semFundo} />}
+  {soFundo ? null : <BanheiroVivo t={t} rato={rato} semFundo={semFundo} brilha={0.45 + 0.55 * Math.min(1, agua)} corAgua={corVao === "#ff8fbc" ? "#ffc9e6" : undefined} />}
   {children}</Traco.Provider>); };
 
 // ---------------- as luzes ----------------
