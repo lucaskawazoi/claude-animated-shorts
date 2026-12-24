@@ -5,7 +5,7 @@ import { Olho, Quadro, TelaCidade } from "../cidade/ar";
 import { hora as poe } from "../cidade/horas";
 import { Alguem, At } from "../cidade/gente";
 import { useFonts } from "../Beats";
-import { Def, Pose, PoseP, World } from "../v4/atuar";
+import { Def, F, Pose, PoseP, World } from "../v4/atuar";
 import { V3, cl, dist3, mix, mix3 as lerp3, sm } from "../v4/num";
 import { Saida, Tela, Vivo, fonteVoz } from "../v4/palco";
 import { Suspensa, SuspensaP } from "./suspensa";
@@ -40,4 +40,6 @@ export type Quem = React.FC<any> | Def;
 /** boneco no mundo, criança (Def) ou adulto (componente do elenco) */
 export const Bon: React.FC<{ d: Quem; at: At; t: number; cam: V3; t0?: number; seed?: number; q?: number; lod?: number; vida?: number; diz?: [number, number]; semMola?: boolean; [k: string]: unknown }> = ({ d, at, t, cam, t0, seed = 0, ...r }) => { (globalThis as { BONS?: unknown[] }).BONS?.push({ d, at, t }); if (typeof d !== "function") return <Alguem d={d} at={at} t={t} cam={cam} t0={t0} seed={seed} {...r} />; const w = at(t).w.pos as V3, D = Math.hypot(w[0] - cam[0], w[1] + 0.8 - cam[1], w[2] - cam[2]), A = d; return D > 90 ? null : <A at={at} t={t} t0={t0 ?? Math.max(0, t - 0.7)} cam={cam} seed={seed} q={r.q ?? (D > 12 ? 420 : D > 5 ? 800 : 1200)} {...r} />; };
 export type At3 = (t: number) => { p: Pose; w: World };
+/** o herói disfarçando: boca curta de lado e uma sobrancelha só. A boca ondulada de `F.nervoso` lia como bobo (dois leitores, 24/12) */
+export const NERVO: PoseP = { ...F.nervoso, mv: 0, mw: 0.4, ms: 0.45, mc: -0.12, b0: 0.38, b1: 0.02 };
 export { Vivo, sm };
