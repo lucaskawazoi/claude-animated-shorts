@@ -14,7 +14,7 @@ const Cena: React.FC<{ i: number; leve: boolean; w: number; h: number }> = ({ i,
 W.foto = async (ids: string[], o: any) => { await carregaTexturas(); L = (ALVO as any).estudio(ids, o); return L.map((x) => x.id); };
 W.mostra = async (i: number, leve: boolean, w: number, h: number) => { n++; const q = (ms: number) => new Promise((r) => setTimeout(r, ms));
   flushSync(() => root.render(<Thumbnail key={n} component={Cena as any} inputProps={{ i, leve, w, h } as any} compositionWidth={w} compositionHeight={h} durationInFrames={1} fps={25} frameToDisplay={0} style={{ width: w, height: h }} />));
-  for (let k = 0; k < 1600; k++) { await q(25); const c = document.querySelector("canvas"); if (c && c.clientWidth > 0 && getComputedStyle(c).display !== "none" && pecasPendentes() === 0 && !W.pintando /* a cidade avisa quando a cena já foi desenhada */ && document.fonts.status === "loaded") break; }
+  const ate = Date.now() + 210000; for (;;) { if (Date.now() > ate) throw new Error("Timeout 210000ms no desenho: a cena não ficou pronta (não fotografo tela vazia)"); await q(25); const c = document.querySelector("canvas"); if (c && c.clientWidth > 0 && getComputedStyle(c).display !== "none" && pecasPendentes() === 0 && !W.pintando /* a cidade avisa quando a cena já foi desenhada */ && document.fonts.status === "loaded") break; }
   for (let k = 0; k < 2; k++) await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30))); return n; };
 W.raizes = _roots; // para o perfil.mjs medir quadro a quadro
 W.pronto = true;
