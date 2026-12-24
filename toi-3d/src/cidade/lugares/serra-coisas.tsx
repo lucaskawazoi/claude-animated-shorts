@@ -8,7 +8,7 @@ import { GEO, Seg, TM, Traco, desenho, toonM } from "../../v4/malha";
 import { At, Multidao, Passo } from "../gente";
 import { matCidade, matTraco } from "../malhas";
 import { arte2 } from "../../pecas/arte";
-import { locoL } from "../../pecas/rua/trem";
+import { locoL, vagaoL } from "../../pecas/rua/trem";
 import { TL } from "../mapa";
 import { M, Obra, cor3, fecha, guarda, rnd } from "../obra";
 import { alto, noTrilho } from "../terreno";
@@ -65,7 +65,7 @@ const PISO = 0.86, J0 = 1.52, J1 = 2.82, TETO = 3.1, W = 2.5, JX = [-2.02, 0, 2.
 const COR: [string, string][] = [["#ff7fae", "#ffd23f"], ["#ffc42e", "#e8453b"], ["#17a38f", "#fff2d0"], ["#8a55dd", "#ffb52e"], ["#ff7a4d", "#fff2d0"], ["#2f7df0", "#ffd23f"], ["#38c06a", "#ff7fae"], ["#e8453b", "#fff2d0"], ["#4f60dd", "#ff8a1f"]];
 const tetoG = () => guarda("teto-vagao", () => { const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 20, 1, false, 0, PI); g.rotateZ(PI / 2); g.rotateX(-PI / 2); return g; });
 const roda = (o: Obra, x: number, z: number, r: number, c = "#ffd23f") => { const e: V3 = [PI / 2, 0, 0]; o.geo(guarda("roda", () => new THREE.CylinderGeometry(0.5, 0.5, 1, 20)), [x, r, z], [2 * r, 0.14, 2 * r], "#4a4470", { m: M.metal, r: e, ol: 0.03 }); o.geo(guarda("roda", () => new THREE.CylinderGeometry(0.5, 0.5, 1, 20)), [x, r, z + Math.sign(z) * 0.06], [1.35 * r, 0.1, 1.35 * r], c, { r: e, ol: 0.02 }); };
-export const vagao = (i: number) => (o: Obra) => { const [c, c2] = COR[i - 1], hx = LV / 2, quente = { m: M.luz, k: [0, 0.62] as [number, number], ol: 0 };
+export const vagao = (i: number) => (o: Obra) => { if (o.v2) return vagaoL(o, i, COR[i - 1], { LV, PISO, J0, J1, TETO, W, JX, JL }); const [c, c2] = COR[i - 1], hx = LV / 2, quente = { m: M.luz, k: [0, 0.62] as [number, number], ol: 0 };
   o.cx([0, 0.66, 0], [LV - 0.2, 0.24, 1.9], "#3b3560", { m: M.metal }); o.cx([0, PISO - 0.06, 0], [LV, 0.12, W], "#b9825a", { m: M.madeira }); o.cx([hx + 0.25, 0.7, 0], [0.5, 0.14, 0.2], "#3b3560", { m: M.metal }); for (const x of [-2.1, -1.3, 1.3, 2.1]) for (const z of [-0.8, 0.8]) roda(o, x, z, 0.4, c2);
   for (const z of [-1, 1]) { const Z = z * (W / 2 - 0.05); o.cx([0, (PISO + J0) / 2 - 0.08, Z], [LV, J0 - PISO + 0.16, 0.12], c, { m: M.madeira, uv: 1.2 }); o.cx([0, J0 - 0.03, Z + z * 0.05], [LV + 0.04, 0.09, 0.13], c2, { ol: 0.02 }); o.cx([0, PISO + 0.1, Z + z * 0.045], [LV + 0.02, 0.07, 0.07], c2, { ol: 0.015 }); o.cx([0, (J1 + TETO) / 2, Z], [LV, TETO - J1, 0.12], c, { m: M.liso });
     for (const [a, b] of [[-hx, JX[0] - JL / 2], [JX[0] + JL / 2, JX[1] - JL / 2], [JX[1] + JL / 2, JX[2] - JL / 2], [JX[2] + JL / 2, hx]]) o.cx([(a + b) / 2, (J0 + J1) / 2, Z], [b - a, J1 - J0, 0.13], c);
