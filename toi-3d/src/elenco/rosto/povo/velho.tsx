@@ -63,5 +63,8 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = je
   <Nariz lod={lod} az={az} ri={0.6 * c.boch} fun={0.5 * w.ra} n={{ y: -0.114, p: [0.108, 0.094, 0.118], sobe: 0.05, ol: [0.35, 0.85], risco: [0.038, 0.0062] }} />
   <Orelhas lod={lod} o={{ x: 0.512, y: -0.075, s: [0.085, 0.265, 0.185], abano: 0.42, lobo: 0.1 }} />
   <Fios forma={forma} p={p} az={az} cor="#e9edfa" perfil={0.4} anda={1} some ol={0.72} fios={(s) => [sobrancelha(c, s, SB)]} /></>); };
-/** o cabelo do corpo do herói é pintado de azul fixo: sai, e entra o mesmo raio na cor da ficha (branco). Quem traz cabelo próprio (`hair: "nenhum"`, o velho do TP7) fica com o dele */
-export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, Cabelo: (d.hair as string) === "nenhum" ? d.pessoa!.Cabelo : undefined, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: { ...P0, olhos } } });
+/** quem já traz corpo de velho pronto (`hair: "nenhum"`, o avô do TP7) fica com a cabeça, o cabelo, o bigode, as rugas e as cicatrizes dele: daqui só vêm o olho com pálpebra pesada e a boca. Sem curativo: ele entregaria a virada */
+const SO = proprio({ ...ROSTO, linhas: undefined, rubor: undefined });
+/** o cabelo do corpo do herói é pintado de azul fixo: sai, e entra o mesmo raio na cor da ficha (branco) */
+export const vestir = (d: Def): Def => (d.hair as string) === "nenhum" ? { ...d, face: { ...d.face, plaster: false, lashes: false, bags: 0, pesada: undefined, proprio: { ...SO, olhos } } }
+  : { ...d, pessoa: { ...d.pessoa!, Cabelo: undefined, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: { ...P0, olhos } } };
