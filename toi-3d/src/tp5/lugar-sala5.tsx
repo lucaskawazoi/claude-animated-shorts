@@ -12,8 +12,7 @@ import { Dir } from "../v4/luz";
 import type { Cam } from "../v4/palco";
 import { NaMao, arte2 } from "../pecas/arte";
 import * as N from "../pecas/casa/sala";
-import { Porta as PortaC } from "../pecas/casa/porta";
-import { Caixa, P, geo } from "../pecas/formas";
+import { FolhaRua } from "../pecas/casa/sala-porta";
 
 import { CAO, CORT, ESCONDE, ESP, JAN5, LAMP5, MARCA, MESINHA, MESTRE, POLT, PORTA5, SH, SX, SZ, TAMPO5, TAPETE } from "../pecas/casa/planta-sala";
 export { CAO, CORT, ESCONDE, ESP, JAN5, LAMP5, MARCA, MESINHA, MESTRE, POLT, PORTA5, SH, SX, SZ, TAMPO5, TAPETE };
@@ -105,10 +104,7 @@ const portT = () => desenho("sala5-porta", PORTA5.w, PORTA5.h, 460, (g) => { con
 export const MACA5: V3 = [PORTA5.w - 0.12, 0.86, 0];
 /** a folha da porta da rua. Dobradiça em x = P1 (à direita de quem olha da rua para dentro… à esquerda de quem sai); abre para dentro. `naMac` = coisa pendurada na maçaneta de fora (o saco) */
 type FolhaP5 = { abre: number; treme?: number; t: number; chave?: number; naMac?: React.ReactNode };
-/** na arte 2 é a porta da rua da casa (a mesma de todos os filmes), espelhada: aqui a dobradiça fica do lado de P1. A chave com o aro rosa e o que pende na maçaneta continuam */
-export const Folha5: React.FC<FolhaP5> = (o) => { if (!arte2()) return <Folha5V {...o} />; const { abre, treme = 0, t, chave = 0, naMac } = o, k = PORTA5.w / 0.9, mx = -0.78 * k, y = 0.965;
-  return <group position={[P1, 0, SZ + 0.05]} rotation={[0, -abre, 0]}><group position={[0, 0, treme * 0.02 * Math.sin(t * 70)]}><group scale={[-1, y, 1]}><PortaC zp={0} x={PORTA5.w / 2} w={PORTA5.w} tipo="frente" /></group>
-    <group position={[mx, 0.86, -0.05]} rotation={[0, 0, chave + 0.16 * treme * Math.sin(t * 31)]}><Caixa s={[0.014, 0.05, 0.006]} p={[0, -0.015, 0]} rd={0.002} m="latao" c="#e6b23e" o={{ gasto: 1 }} /><P geo={geo("tp5-aro-chave", () => new THREE.TorusGeometry(0.02, 0.0042, 10, 28))} p={[0, -0.062, 0]} m="plasticoBrilho" c="#ff7fae" traco={0.4} /></group>{naMac ? <group position={[mx, 0.92, 0.1]}>{naMac}</group> : null}</group></group>; };
+export const Folha5: React.FC<FolhaP5> = (o) => (arte2() ? <FolhaRua {...o} /> : <Folha5V {...o} />);
 const Folha5V: React.FC<FolhaP5> = ({ abre, treme = 0, t, chave = 0, naMac }) => (<group position={[P1, 0, SZ + 0.05]} rotation={[0, -abre, 0]}><group position={[-PORTA5.w / 2, 0, treme * 0.02 * Math.sin(t * 70)]}><Cx s={[PORTA5.w - 0.02, PORTA5.h - 0.02, 0.06]} p={[0, PORTA5.h / 2, 0]} c="#c9452f" rd={0.012} mk="body" />{[1, -1].map((s) => <mesh key={s} position={[0, PORTA5.h / 2, s * 0.032]} rotation={[0, s > 0 ? 0 : PI, 0]} receiveShadow material={toonM("#ffffff", "soft", portT())}><planeGeometry args={[PORTA5.w - 0.03, PORTA5.h - 0.03]} /></mesh>)}
   {[1, -1].map((s) => <group key={s} position={[-PORTA5.w / 2 + 0.1, 0.86, s * 0.05]}><TM geo={GEO.cyl} c="#c9871f" r={[PI / 2, 0, 0]} s={[0.1, 0.02, 0.1]} ol={0.6} /><TM geo={GEO.sph} c="#ffd23f" p={[0, 0, s * 0.045]} s={[0.085, 0.085, 0.07]} ol={0.8} />{s > 0 && naMac ? <group position={[0, -0.02, 0.06]}>{naMac}</group> : null}</group>)}
   <group position={[-PORTA5.w / 2 + 0.1, 0.74, -0.045]} rotation={[0, 0, chave + 0.16 * treme * Math.sin(t * 31)]}><Cx s={[0.016, 0.07, 0.01]} p={[0, -0.02, 0]} c="#ffd23f" rd={0.003} ol={0.5} /><TM geo={GEO.tor} c="#ff7fae" p={[0, -0.09, 0]} s={[0.05, 0.06, 0.12]} ol={0.6} /></group>
