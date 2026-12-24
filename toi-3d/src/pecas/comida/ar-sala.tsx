@@ -9,7 +9,7 @@ import { MedidorNovo, MonteMoeda, Moedas } from "./ar";
 import { BALCAO, DEGRAU, ESPERA, GRANDE, GUICHE, PORTA, SALA } from "./ar-planta";
 import { Assento, cl, mix, rnd } from "./base";
 
-const VERDE = "#3f7d68", CREME = "#f2dfb6", MAD = "#8a5230", LAT = "#d9a441", OL: OpM = { gasto: 0.9, mancha: 1, varia: 0.12, r: [0.2, 0.5] }, H = PI / 2;
+const VERDE = "#3f7d68", CREME = "#f2dfb6", MAD = "#8a5230", LAT = "#e8b450", OL: OpM = { gasto: 0.9, mancha: 1, varia: 0.12, r: [0.2, 0.5] }, H = PI / 2;
 /** contorno de vão em arco: base y0, reto até y1, meia-volta em cima; `f` = folga */
 const arco = (l: number, y0: number, y1: number, f = 0, n = 20): [number, number][] => { const r = l / 2 + f; return [[-r, y0 - f], [r, y0 - f], ...Array.from({ length: n + 1 }, (_, i) => [r * Math.cos((i / n) * PI), y1 + r * Math.sin((i / n) * PI)] as [number, number])]; };
 

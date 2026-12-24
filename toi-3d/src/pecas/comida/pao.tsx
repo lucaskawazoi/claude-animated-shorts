@@ -39,7 +39,7 @@ export const PaoFrances: React.FC<{ p?: V3; r?: V3; s?: number; ate?: number; se
   const casca = superficie(`paof${sem}|${ate}`, (u, v) => paoP(u, v * fim(u % 1), sem), 128, 96);
   return <group position={p} rotation={r} scale={s}>
     <P geo={casca} m="pao" c="#ffffff" o={{ map: cascaT(sem), cf: 0.35, nf: 0.55, r: [0.42, 0.8], gasto: 0, varia: 0.04, sem: sem * 0.17 }} />
-    {m ? <P geo={React.useMemo(() => uvReto(superficie(`paom${sem}|${ate}`, (u, v) => { const [, y, z] = paoP(1 - u, fim((1 - u) % 1), sem), Y = 0.0215 + (y - 0.0215) * v * 0.995, Z = z * v * 0.995; return [dentada(Y, Z, ate) - 0.0009 * nuvem(Y * 420, Z * 420, sem) * (1 - v ** 8), Y, Z]; }, 128, 44), 0, 0.075, 0, 0.022), [sem, ate])} m="pao" c="#ffffff" o={{ map: mioloT(sem), cf: 0.12, nf: 0.35, r: [0.88, 1], gasto: 0, mancha: 0, varia: 0.03, em: "#f0b878", ei: 0.24 }} sh={false} rs={false} /> : null}
+    {m ? <P geo={React.useMemo(() => uvReto(superficie(`paom${sem}|${ate}`, (u, v) => { const [, y, z] = paoP(1 - u, fim((1 - u) % 1), sem), Y = 0.0215 + (y - 0.0215) * v * 0.995, Z = z * v * 0.995; return [dentada(Y, Z, ate) - 0.0011 * nuvem(Y * 130, Z * 130, sem) * (1 - v ** 8), Y, Z]; }, 128, 44), 0, 0.075, 0, 0.022), [sem, ate])} m="pao" c="#ffffff" o={{ map: mioloT(sem), cf: 0.12, nf: 0.35, r: [0.88, 1], gasto: 0, mancha: 0, varia: 0.03, em: "#f0b878", ei: 0.24 }} sh={false} rs={false} /> : null}
     <Assento r={[m ? 0.05 * ate : 0.056, 0.022]} p={[(ate - 1) * 0.5 * LP - (m ? 0.009 : 0), 0, 0]} op={0.65} />
     {migalha ? <Migalhas sem={sem} n={16} R={0.07} p={[m ? 0.03 : 0, 0, 0.02]} /> : null}</group>; };
 /** migalhas espalhadas num raio */
