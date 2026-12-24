@@ -3,7 +3,7 @@
 import React from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Def, F, M as MAO, P, Pose, World, anda as passada, seq } from "../v4/atuar";
+import { Def, F, M as MAO, P, Pose, PoseP, World, anda as passada, seq } from "../v4/atuar";
 import { Mochila } from "../v4/mundo";
 import { crianca as menor } from "../v4/elenco";
 import { ChapeuPalha } from "../tp2/velhos";

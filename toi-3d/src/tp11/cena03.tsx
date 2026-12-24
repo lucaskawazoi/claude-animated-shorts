@@ -29,6 +29,7 @@ import { TelhadoFora } from "../pecas/fora/telhado";
 import { VasoFora } from "../pecas/fora/plantas";
 import { LuzSalaDia, Sala } from "../pecas/casa/sala";
 import { MaoFecha, fecha } from "./coisas-02";
+import { Pombo, Voa } from "../pecas/bichos/pombos";
 import { A, REL, RR, TORRE, W, Z, cena, comFala } from "./util";
 
 const seco: PoseP = { sweat: 0, tears: 0, shk: 0 }, KM = MAE.k ?? 0.58;
@@ -86,7 +87,11 @@ const h = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.38, 1.0, 3.7], [0.
 /** por trás, de dentro da casa: os dois recortados no sol que nasce */
 const h2 = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.0, 1.1, -0.95], [0, 0.72, 3], 44], [2.3, [0.0, 1.06, -0.8], [0, 0.72, 3], 44, "io"]]); return degrau(c, cam, <><Puxa t={c.t} s={c.tt + 2.6} cam={cam.p} /><EleSenta t={c.t} cam={cam.p} enc={1} /><Caixa m="madeiraPintada" c="#c78a4e" o={{ em: "#b0763f", ei: 0.45 }} p={[-1.02, 1.2, -0.17]} s={[1.0, 2.8, 0.05]} rd={0.01} /><pointLight position={[-0.5, 1.7, -0.9]} color="#ffcf8f" intensity={2.5} distance={3} decay={1.4} /></>, { sol: [82, 9], porta: 1, exp: 0.95, foco: [0, 0.6, 0.5], faixa: 3, vista: 1 }); };
 /** a madeira: duas marcas lado a lado; a mão dele alisa a dele */
-const i1 = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.16, 1.12, 2.35], [0.06, 0.12, 0.36], 27], [3.5, [0.12, 1.0, 2.05], [0.1, 0.12, 0.36], 26, "io"]]), k = 0.5 - 0.5 * Math.cos(cl((c.tt - 0.5) / 2.4) * PI * 2), en = 1 - ease("out", cl((c.tt - 0.25) / 0.45)); return degrau(c, cam, <MaoFecha u={0.05} abre={MAO.aberta} p={[0.38 + 0.12 * k + 0.5 * en, 0.175 + 0.25 * en, 0.42 - 0.05 * k]} q={qMao([-0.9, -0.12, -0.42], [0, 1, 0.1])} s={0.1} lado={1} />, { sol: [58, 38], foco: [0, 0.12, 0.4], faixa: 0.5, boke: 1.6, sombra: { p: [0, 0.1, 0.4], r: 1.4 }, bolsa: [-1.6, 0, 0.9] }); };
+/** o degrau gasto, com lugar para dois: dois pombos descem e sentam cada um na sua marca, encostados */
+const i1 = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.2, 1.16, 2.45], [0.04, 0.16, 0.36], 27], [3.6, [0.06, 0.86, 1.95], [0.02, 0.2, 0.36], 26, "io"]]), T = c.t - c.tt, t2 = W("3.4", "espaço") - T - 0.35;
+  const ave = (i: 0 | 1, t0: number, x: number, de: V3) => { const u = cl((c.tt - t0) / 0.7), k = ease("out", u), fim = i ? c.tt - t0 - 1 : c.tt - (t2 + 1), jun = 0.07 * sm(0, 0.5, fim), P: V3 = [x + (i ? -jun : jun), YD, 0.36]; return u <= 0 ? null : u < 1 ? <Voa i={i} p={[mix(de[0], P[0], k), mix(de[1], P[1], k), mix(de[2], P[2], k)]} ry={i ? -0.5 : 0.5} t={c.t} s={0.2} incl={0.5 * (1 - u)} plana={u > 0.8 ? 1 : 0} />
+    : <Pombo i={i} p={P} ry={i ? -0.25 : 0.25} t={c.t} s={0.2} pula={c.tt - t0 < 1.05 ? 1 : 0} cab={[0.12 * Math.sin(c.t * 5 + i * 2), (i ? -1 : 1) * 0.55 * sm(0, 0.25, i ? c.tt - t0 - 0.8 : c.tt - t2 - 0.3), 0]} asas={[0.25 * Math.max(0, 1 - (c.tt - t0 - 0.7) * 3), 0]} />; };
+  return degrau(c, cam, <>{ave(0, 0.15, XM, [-1.5, 1.2, 1.4])}{ave(1, t2, XE, [1.5, 1.2, 1.3])}</>, { sol: [58, 38], foco: [0, 0.2, 0.42], faixa: 0.6, boke: 1.4, sombra: { p: [0, 0.1, 0.4], r: 1.4 }, bolsa: [-1.6, 0, 0.9] }); };
 /** a bolsa: ele calcula, agarra, sobe ele e ela não; ela levanta com dois dedos */
 const BP: V3 = [0.05, 0, 1.5];
 const j = (c: Ctx): SaidaC => { const T0 = c.t - c.tt, ag = W("3.5", "tenta") - T0 + c.t - c.t, go = W("3.5", "tenta") - 0.1, cam = via(c.tt, [[0, [-0.75, 0.7, 3.75], [0.0, 0.66, 1.4], 39], [2.7, [-0.62, 0.68, 3.55], [0.0, 0.68, 1.4], 38, "io"]]), u = c.t - go, sobe = sm(0.45, 1.0, u), treme = sobe * (1 - sm(1.9, 2.1, u)); void ag;
