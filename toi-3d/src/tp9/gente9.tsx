@@ -13,6 +13,7 @@ import { DONA_GATO, MAE_TEO, MAGICO, MOTORISTA, PADEIRO, PASSANTES, PREFEITO, VE
 import { comMedidorNovo } from "../pecas/comida/vestir";
 import { Chapeu, QualChapeu } from "../pecas/comida/chapeus";
 import { BoloNaCabeca } from "../pecas/comida/bolo";
+import { Traco } from "../v4/malha";
 import { casacao } from "../pecas/roupa/casacos";
 import { EM_PE, suave } from "./atua9";
 
@@ -39,8 +40,8 @@ export const SOLUCO: Def = m({ ...DONA_GATO, id: "soluco9", top: "#c96a8a", topD
 export const TURMA9: Def[] = TURMA.map((d, i) => m(d, { k: 0.2 + 0.05 * i })), POVO: Def[] = [...PASSANTES, MAE_TEO, VELHINHO, MOTORISTA].map((d, i) => m(d, { k: 0.2 + 0.05 * (i % 9) }));
 /** quem espera na companhia do ar: dez sentados (`ESPERA` da planta) e dois em pé */
 export const SALA_POVO: Def[] = [SOLUCO, ...POVO.slice(0, 9)];
-/** o bolo de casamento enfiado na cabeça (11 em diante). `treme` 0..1 */
-export const BOLO = (treme = 0) => <BoloNaCabeca key="bolo" R={0.5} p={[0, 0.42, 0]} treme={treme} />;
+/** o bolo de casamento enfiado na cabeça (11 em diante). Traço fino: com o do rosto, a guirlanda e a flor sumiam debaixo de um pente preto. `treme` 0..1 */
+export const BOLO = (treme = 0) => <Traco.Provider key="bolo" value={0.0045}><BoloNaCabeca R={0.5} p={[0, 0.42, 0]} treme={treme} /></Traco.Provider>;
 
 // ---------------- pôr gente em cena ----------------
 /** uma pessoa: `d` = ficha ou componente (`Mae9`…) · `p` onde · `ry` para onde · `at` pose no segundo do PLANO · `w` mãos e pés presos no mundo · `cab` na cabeça · `diz` [de, até] em segundos do FILME */
