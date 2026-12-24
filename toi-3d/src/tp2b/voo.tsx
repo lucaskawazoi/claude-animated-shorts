@@ -11,7 +11,7 @@ import { alto } from "../cidade/terreno";
 import { ElencoNoPote } from "./cena04";
 export const FIMV = 6.6;
 const POTE: V3 = [162, 0, -42];
-const FOLHA: Folha = { nome: "tp2v", dur: FIMV, molha: 0, horas: [[0, 10], [FIMV, 10]], mao: [[0, 0.25], [2, 0.7], [FIMV, 0.4]], exp: [[4.9, 1], [5.4, 1.35], [6.6, 1.3]],
+const FOLHA: Folha = { nome: "tp2v", dur: FIMV, molha: 0, horas: [[0, 10], [FIMV, 10]], mao: [[0, 0.25], [2, 0.7], [FIMV, 0.4]], exp: [[4.9, 1], [5.4, 1.35], [6.0, 1.42], [6.6, 1.55]],
   rota: [ // corre, espia, corre: quem se vê bem é o Beto brigando com a porta
     { t: 0, em: [-45, 17, 27], olha: [-4, 6.5, -4], fov: 46, nota: "a ponte inteira, calma" },
     { t: 1.15, em: [-42, 15.4, 20], olha: [0, 7, -4], fov: 46 },
