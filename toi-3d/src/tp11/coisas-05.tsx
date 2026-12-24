@@ -5,7 +5,8 @@ import * as THREE from "three";
 import { Def, F, M, Pose, PoseP, blend, corre, seq, solve } from "../v4/atuar";
 import { GEO, desenho } from "../v4/malha";
 import { Mao } from "../v4/ator";
-import { Alambrado, Arbusto, Arvore, Casa, Ceu, Escola, Morro } from "../v4/mundo";
+import { Alambrado } from "../v4/mundo";
+import { ancora, pisoAv } from "../cidade/mapa";
 import { PI, V3, add3, cl, ease, kf, kick, len3, mix, mix3, rnd, sm, sub3 } from "../v4/num";
 import { P0, W as Wr, mundo, olha } from "../v4/util-l2";
 import { LIA, TURMA } from "../elenco/gente";
@@ -14,8 +15,7 @@ import { ROSTO as ROSTO_BIA } from "../elenco/rosto/bia";
 import { Caixa, Cano, Copias, P, Torno, geo } from "../pecas/formas";
 import { GolNovo, Gramado } from "../pecas/campo/gramado";
 import { BolaNova } from "../pecas/oficio/bola";
-import { BRENO_TOCA, Gente, LUGAR_SALA, S, Violao, luzPatio } from "./coisas-04";
-void LUGAR_SALA;
+import { BRENO_TOCA, Gente, S, Violao } from "./coisas-04";
 
 type Q = CanvasRenderingContext2D;
 type G5 = Parameters<Parameters<typeof desenho>[4]>[0];
@@ -49,7 +49,7 @@ export const maoDe = (d: Def, s: S, i: 0 | 1, dy = 0): V3 => mundo(solve(d, s.p,
 
 // ================================================================ as bolas ================================================================
 /** 0 patinho (Lia) · 1 praia · 2 murcha · 3 oval · 4 basquete · 5 borracha rosa · 6 tênis · 7 melancia · 8 estrelas · 9 vôlei · 10 mundo · 11 joaninha · 12 a gigante · 13 redemoinho · 14 a de meia · 15 pintada de flor · 16 a bola oito */
-export const RAIO = [0.15, 0.2, 0.15, 0.15, 0.165, 0.13, 0.08, 0.155, 0.14, 0.15, 0.14, 0.13, 0.29, 0.135, 0.12, 0.14, 0.11];
+export const RAIO = [0.15, 0.2, 0.15, 0.15, 0.165, 0.13, 0.08, 0.155, 0.14, 0.15, 0.14, 0.13, 0.235, 0.135, 0.12, 0.14, 0.11];
 const disco = (g: Q, x: number, y: number, rx: number, ry = rx, a = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, 7); g.fill(); };
 const DES: ((g: Q) => void)[] = [
   (g) => { for (const x of [-0.5, 0.5]) { g.fillStyle = "#ff8a1f"; disco(g, x, 0.07, 0.17, 0.062); g.fillStyle = "#e2660c"; g.fillRect(x - 0.15, 0.063, 0.3, 0.012); g.fillStyle = "#241b3a"; disco(g, x - 0.14, -0.07, 0.036, 0.05); disco(g, x + 0.14, -0.07, 0.036, 0.05); g.fillStyle = "#fff"; disco(g, x - 0.128, -0.088, 0.013); disco(g, x + 0.152, -0.088, 0.013); g.fillStyle = "rgba(255,140,90,0.55)"; disco(g, x - 0.27, 0.05, 0.05, 0.032); disco(g, x + 0.27, 0.05, 0.05, 0.032); } },
@@ -79,7 +79,7 @@ export const Bola17: React.FC<{ k: number; p: V3; r?: V3; s?: number; sq?: numbe
     {k === 2 ? <P geo={GEO.sph} m="borracha" c="#8a4c22" p={[0.12, 0.44, 0.1]} s={[0.5, 0.08, 0.46]} /> : null}</group></group>); };
 /** a pilha atrás do gol: nove embaixo, cinco no meio, duas em cima e o patinho no alto (o lugar dele). Ordem = número da bola */
 export const PILHA0: V3 = [0.1, 0, -2.25];
-const PIL: V3[] = [[0.03, 0.83, 0.02], [0.62, 0.2, 0.12], [-0.3, 0.092, 0.55], [0.3, 0.12, 0.55], [0.0, 0.165, 0.3], [-0.58, 0.13, 0.32], [0.62, 0.08, 0.5], [-0.24, 0.42, 0.2], [0.16, 0.41, 0.28], [0.3, 0.4, -0.04], [-0.02, 0.66, 0.18], [0.36, 0.13, 0.2], [-0.32, 0.29, -0.2], [0.46, 0.53, 0.12], [-0.64, 0.12, 0.05], [0.12, 0.64, -0.08], [-0.02, 0.11, 0.62]];
+const PIL: V3[] = [[0.03, 0.83, 0.02], [0.62, 0.2, 0.06], [-0.3, 0.092, 0.55], [0.3, 0.12, 0.55], [0.0, 0.165, 0.3], [-0.62, 0.13, 0.42], [0.62, 0.08, 0.5], [-0.24, 0.42, 0.2], [0.16, 0.41, 0.28], [0.3, 0.4, -0.04], [-0.02, 0.66, 0.18], [0.24, 0.13, -0.24], [-0.5, 0.235, 0.0], [0.46, 0.53, 0.12], [-0.16, 0.12, -0.34], [0.12, 0.64, -0.08], [-0.02, 0.11, 0.62]];
 export const naPilha = (i: number): V3 => add3(PILHA0, PIL[i]);
 const GIRO = (i: number): V3 => (i === 0 ? [0.05, 0.0, 0.06] : i === 3 ? [1.2, 0.4, 0.3] : i === 2 ? [0.1, 0.8, 0.08] : [rnd(i * 3) * 0.7 - 0.35, rnd(i * 5) * 6, rnd(i * 7) * 0.7 - 0.35]);
 /** `treme` = segundos desde que a pilha estremeceu; `sem` = quais faltam; `virada` = giro do conjunto (rosto do patinho para quem vê) */
@@ -100,7 +100,7 @@ const win0 = (d: number) => Math.exp(-((d / 0.035) ** 2));
 /** a bola do leque desenhada: gira pelo caminho e achata quando bate */
 export const BolaLeque: React.FC<{ i: number; s: number; p?: V3 }> = ({ i, s, p }) => { const q = p ?? leque(i, s), d = sub3(q, leque(i, 0)), L = Math.hypot(d[0], d[2]), g = GIRO(i); return <Bola17 k={i} p={q} r={p ? [0.1, 0.4, 0] : [g[0] + (d[2] / RAIO[i]) * 0.55, g[1], g[2] - (d[0] / RAIO[i]) * 0.55]} sq={p ? 0 : cl(batidaL(i, s), 0, 0.3) * (L > 0.1 ? 1 : 0)} />; };
 /** quando a criança `i` alcança a bola dela, e de onde vem [x, z] */
-export const ALCANCE = FIM_L.map((_, i) => 2.35 + 0.95 * rnd(i * 12.3 + 1));
+export const ALCANCE = FIM_L.map((_, i) => 2.2 + 1.3 * rnd(i * 12.3 + 1));
 const VEM = (i: number): [number, number] => { const f = FIM_L[i], b = leque(i, ALCANCE[i]), atras = i % 4 === 1; const a = atras ? Math.atan2(f[0], 2.2) : Math.atan2(b[0], b[2] - 2.6), k = 5.4 + 1.4 * rnd(i * 2.1); return atras ? [b[0] - Math.sin(a) * 3.4 * 0.4 + Math.sign(f[0]) * 3.2, b[2] - 4.2] : [b[0] + Math.sin(a) * k, b[2] + Math.cos(a) * k]; };
 /** a criança `i` no leque: corre, abaixa, agarra e ergue. `s` = o relógio das bolas */
 export const correAtras = (i: number, s: number): S & { tem: boolean } => { const d = DONOS[i], T = ALCANCE[i], A = VEM(i), B = leque(i, T), dx = B[0] - A[0], dz = B[2] - A[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, par = L - 0.34, v = 3.5, x0 = Math.max(0, par - v * Math.max(0, T - s)) + Math.min(0, -(T - par / v - s) * v) * 0, ry = Math.atan2(ux, uz), u = s - T, vira = sm(0.25, 0.6, u) * Math.atan2(Math.sin(0.25 * (rnd(i) - 0.5) - ry), Math.cos(0.25 * (rnd(i) - 0.5) - ry));
@@ -117,23 +117,15 @@ const chaoGolM = () => (mCG ??= new THREE.MeshStandardMaterial({ map: chaoGol(),
 /** grade baixa e colorida dos dois lados, onde a escola se debruça (topo em 0,62 m) */
 export const XG = 5.05, HG = 0.62;
 const GradeBaixa: React.FC<{ s: 1 | -1 }> = ({ s }) => { const C = ["#ee4236", "#ffc42a", "#2f7be0", "#43b05c"]; return (<group position={[s * XG, 0, 0]}>{[-2.4, -0.8, 0.8, 2.4].map((z, i) => <group key={z} position={[0, 0, z]}><Cano pts={[[0, 0, -0.72], [0, HG - 0.06, -0.72], [0, HG, -0.62], [0, HG, 0.62], [0, HG - 0.06, 0.72], [0, 0, 0.72]]} d={0.05} m="metalPintado" c={C[(i + (s > 0 ? 2 : 0)) % 4]} o={{ gasto: 0.8, sob: "#c98a5a" }} seg={48} /><Cano reto pts={[[0, 0.3, -0.72], [0, 0.3, 0.72]]} d={0.034} m="metalPintado" c={C[(i + (s > 0 ? 2 : 0)) % 4]} />{[-0.36, 0, 0.36].map((q) => <Cano key={q} reto pts={[[0, 0.3, q], [0, HG, q]]} d={0.026} m="metalPintado" c="#fbfaf4" />)}<Caixa s={[0.3, 0.03, 0.07]} p={[0, 0.015, -0.72]} m="metalPintado" c="#8f97ad" /><Caixa s={[0.3, 0.03, 0.07]} p={[0, 0.015, 0.72]} m="metalPintado" c="#8f97ad" /></group>)}</group>); };
-export const luzCampo = (alvo: V3, r: number) => luzPatio(alvo, r);
-export type CampP = { t: number; cam: V3; olhar: V3; bate?: [number, number, number] | null; semGrade?: boolean; semViolao?: boolean; capim?: number; semMato?: boolean };
-/** o campinho da escola: gramado gasto, gol de rede, grade colorida, escola atrás, casas e morro em volta */
-export const Campinho: React.FC<CampP> = ({ t, cam, olhar, bate = null, semGrade, semViolao, capim = 2.2, semMato }) => { const dx = olhar[0] - cam[0], dz = olhar[2] - cam[2], l = Math.hypot(dx, dz) || 1, fx = cam[0] + (dx / l) * 1.7, fz = cam[2] + (dz / l) * 1.7, perto = cam[1] < 1.7 && !semMato; return (<>
-  <Ceu t={t} />
-  <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow><planeGeometry args={[700, 700, 140, 140]} /><meshStandardMaterial color="#58b545" roughness={1} /></mesh>
+export type CampP = { t: number; cam: V3; olhar: V3; bate?: [number, number, number] | null; semGrade?: boolean; semViolao?: boolean; capim?: number; semMato?: boolean; /** só a grade de um lado */ so?: 1 | -1 };
+/** o campinho: gramado gasto, gol de rede, grade colorida e a tela do fundo. O resto em volta (casas, árvores, serra, céu) é a cidade */
+export const Campinho: React.FC<CampP> = ({ t, cam, olhar, bate = null, semGrade, semViolao, capim = 2.2, semMato, so }) => { const dx = olhar[0] - cam[0], dz = olhar[2] - cam[2], l = Math.hypot(dx, dz) || 1, fx = cam[0] + (dx / l) * 1.7, fz = cam[2] + (dz / l) * 1.7, perto = cam[1] < 1.7 && !semMato; return (<>
   <group position={[0, 0, 27]} rotation={[0, PI / 2, 0]}><Gramado t={t} foco={perto ? [27 - fz, fx] : undefined} raio={capim} vento={0.5} /></group>
   <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.006, 0.35]} material={chaoGolM()} receiveShadow><planeGeometry args={[5, 2.6]} /></mesh>
   <group rotation={[0, PI / 2, 0]}><GolNovo t={t} bate={bate} /></group>
   {semViolao ? null : <Violao p={[-2.52, 0.4, 0.13]} r={[-0.26, 0.12, PI / 2 - 0.12]} s={0.62} />}
-  {semGrade ? null : <><GradeBaixa s={1} /><GradeBaixa s={-1} /></>}
+  {semGrade ? null : <>{so === -1 ? null : <GradeBaixa s={1} />}{so === 1 ? null : <GradeBaixa s={-1} />}</>}
   <Alambrado a={[-17, 0, -5.4]} b={[17, 0, -5.4]} h={2.4} />
-  <Escola p={[-5, 0, -21]} t={t} />
-  {[[-9.5, -8, 1.3], [9.5, -8.5, 1.5], [15, -10, 1.7], [-17, -9, 1.5], [18.5, 0, 1.6], [-19, 2, 1.7], [19.5, 9, 1.4], [-18.5, 11, 1.5], [18.6, 19, 1.7], [-19.4, 21, 1.5], [19, 31, 1.6], [-19, 33, 1.7], [-12, 58, 1.8], [-3, 60, 1.6], [6, 58.5, 1.9], [14, 60, 1.7]].map(([x, z, s], i) => <Arvore key={i} p={[x, 0, z]} s={s} n={i} t={t} c={i % 3 === 1 ? "#58b33f" : undefined} />)}
-  {[[-7, -6.3], [4.2, -6.4], [11.8, -6.2], [-13, -6.5]].map(([x, z], i) => <Arbusto key={i} p={[x, 0, z]} s={1.3} flor={["#ff8fc0", "#ffd23f", "#ffffff", "#ff9d5c"][i]} />)}
-  {[[-27, 6, "#ffe2ad", "#e8694a"], [-28, 17, "#cfe6ff", "#c9563c"], [-27, 28, "#ffd0c4", "#a4604a"], [27, 5, "#fff1c9", "#c9563c"], [28, 16, "#d8f0c8", "#e8694a"], [27, 27, "#ffe2ad", "#a4604a"]].map(([x, z, c, q], i) => <Casa key={i} p={[x as number, 0, z as number]} s={1.15} c={c as string} tel={q as string} ry={(x as number) > 0 ? -PI / 2 : PI / 2} />)}
-  <Morro p={[-60, -6, -120]} s={1.1} seed={2} casas={18} /><Morro p={[62, -8, -110]} s={1.2} seed={5} casas={20} c="#55b566" /><Morro p={[150, -8, 10]} s={1.2} seed={7} casas={12} /><Morro p={[-150, -8, 20]} s={1.2} seed={9} casas={12} /><Morro p={[-40, -8, 150]} s={1.2} seed={11} casas={16} /><Morro p={[70, -8, 160]} s={1.1} seed={13} casas={14} c="#55b566" />
 </>); };
 
 // ================================================================ a torcida na grade ================================================================
@@ -191,21 +183,10 @@ export const Botijao: React.FC<{ p?: V3; q?: THREE.Quaternion; r?: V3; s?: numbe
   <P geo={geo("tp11-alca", () => new THREE.CylinderGeometry(0.105, 0.11, 0.1, 30, 1, true, 0.5, 2 * PI - 1))} p={[0, 0.235, 0]} m="metalPintado" c="#2f7fe0" o={{ lado: THREE.DoubleSide }} /><P geo={geo("tp11-alcaB", () => new THREE.TorusGeometry(0.105, 0.012, 8, 30, 2 * PI - 1).rotateX(PI / 2).rotateY(-0.5 - PI / 2 + 0.5 + PI))} p={[0, 0.286, 0]} m="metalPintado" c="#5b9cf0" traco={0.6} />
   <Torno pts={[[0, 0.18], [0.028, 0.18], [0.028, 0.215], [0.014, 0.222], [0.014, 0.25], [0, 0.25]]} rd={0.003} m="latao" c="#e8b84a" /></group>);
 
-// ================================================================ a ladeira ================================================================
-/** quanto a rua sobe por metro andado para a esquerda (−x) */
-export const SOBE_L = 0.27, TOPO_L = -4.4;
-export const yLad = (x: number) => (x > TOPO_L ? -x : -TOPO_L) * SOBE_L + SOBE_L * 0.35 * Math.exp(-((x - TOPO_L) ** 2) / 0.5) * 0;
-const pedraT = () => { const t = pinta("paralelo", 4, 2, 160, (g) => { g.fillStyle = "#8d86a0"; g.fillRect(-2, -1, 4, 2); for (let j = 0; j < 10; j++) for (let i = 0; i < 13; i++) { const x = -2 + (i + (j % 2) * 0.5) * 0.32, y = -1 + j * 0.2, h = rnd(i * 7 + j * 31); g.fillStyle = ["#b9b2c8", "#aaa3bc", "#c6bfd2", "#b0a5ae"][Math.floor(h * 4)]; g.beginPath(); (g as any).roundRect(x + 0.012, y + 0.012, 0.296, 0.176, 0.05); g.fill(); g.fillStyle = "rgba(255,255,255,0.16)"; g.fillRect(x + 0.04, y + 0.03, 0.2, 0.03); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
-const ladG = (z0: number, z1: number, dy: number, uv: number) => geo(`tp11-lad${z0}|${z1}|${dy}`, () => { const n = 60, g = new THREE.PlaneGeometry(1, 1, n, 4), a = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < a.count; i++) { const U = a.getX(i) + 0.5, V = a.getY(i) + 0.5, x = -18 + 34 * U, z = mix(z1, z0, V); a.setXYZ(i, x, yLad(x) + dy, z); u.setXY(i, x / uv, z / (uv / 2)); } g.computeVertexNormals(); return g; });
-/** a rua do outro lado: sobe para a esquerda, casas em degraus, calçada com corrimão. A ação anda em z = 0 */
-export const Ladeira: React.FC<{ t: number }> = ({ t }) => { const C = [["#ffd9a0", "#e8694a"], ["#bfe3ff", "#c9563c"], ["#ffc4c9", "#a4604a"], ["#fff1c9", "#e8694a"], ["#cdeec0", "#c9563c"], ["#e6d2ff", "#a4604a"]]; return (<>
-  <Ceu t={t} /><Morro p={[-70, -10, -130]} s={1.3} seed={3} casas={20} /><Morro p={[50, -14, -120]} s={1.2} seed={8} casas={20} c="#55b566" />
-  <P geo={ladG(1.6, -1.5, 0, 4)} m="pedra" c="#ffffff" o={{ map: pedraT(), m: 0.2, lado: THREE.DoubleSide }} sh={false} />
-  <P geo={ladG(-1.5, -3.0, 0.1, 4)} m="concreto" c="#e4dac8" o={{ lado: THREE.DoubleSide }} sh={false} /><P geo={ladG(1.6, 9, -0.02, 4)} m="grama" c="#6cc04f" o={{ lado: THREE.DoubleSide }} sh={false} /><P geo={ladG(-3, -60, -0.05, 4)} m="grama" c="#69bd4d" o={{ lado: THREE.DoubleSide }} sh={false} />
-  <Cano reto pts={[[16, yLad(16) + 0.06, -1.5], [TOPO_L, yLad(TOPO_L) + 0.06, -1.5]]} d={0.13} m="concreto" c="#cfc5b4" />
-  {/* corrimão polido no meio, de tanta mão */}<Cano pts={[[10, yLad(10) + 0.85, -1.75], [2, yLad(2) + 0.85, -1.75], [TOPO_L, yLad(TOPO_L) + 0.85, -1.75], [TOPO_L - 0.3, yLad(TOPO_L) + 0.75, -1.75]]} reto d={0.055} m="metalPintado" c="#ffb52e" o={{ gasto: 1, sob: "#d9dfe8" }} />{Array.from({ length: 8 }, (_, i) => { const x = 9 - i * 1.9; return <Cano key={i} reto pts={[[x, yLad(x), -1.75], [x, yLad(x) + 0.85, -1.75]]} d={0.045} m="metalPintado" c="#ffb52e" />; })}
-  {C.concat(C).slice(0, 9).map(([c, q], i) => { const x = 14 - i * 4.3; return <Casa key={i} p={[x, yLad(x - 1.6) - 0.55, -6.2 - 0.6 * rnd(i)]} s={0.98 + 0.12 * rnd(i * 3)} c={c} tel={q} />; })}
-  {[[11.8, 1.5], [3.4, 1.2], [-5.4, 1.4], [-9.8, 1.6]].map(([x, s], i) => <Arbusto key={i} p={[x, yLad(x) + 0.02, -3.5]} s={s} flor={["#ff8fc0", "#ffd23f", "#ff9d5c", "#ffffff"][i]} />)}
-  {[7.8, -6.6].map((x, i) => <Arvore key={x} p={[x, yLad(x), -4.2]} s={1.05} n={i + 2} t={t} />)}
-</>); };
+// ================================================================ os dois lugares na cidade ================================================================
+/** o campinho fica no terreno do campo da cidade, virado: o gol no lado norte, com as casas da rua de cima e a serra atrás. Zero no meio da linha do gol */
+export const NO_CAMPO = ancora([96, 0.06, 87], 0);
+/** a ladeira é a subida da ponte (leste): 1 m a cada 9; quem sobe anda para a esquerda. Zero no meio da subida, na calçada do norte (a câmera fica no asfalto e vê a mureta florida, as casas e a serra) */
+export const NA_LADEIRA = ancora([62, pisoAv(62) + 0.25, -8.1], 0);
+export const yLad = (x: number) => pisoAv(cl(62 + x, 31, 91)) - pisoAv(62);
 export { Copias, len3, kf };
