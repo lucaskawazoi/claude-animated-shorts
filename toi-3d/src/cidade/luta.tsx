@@ -6,7 +6,7 @@
 import React from "react";
 import * as THREE from "three";
 import { F, M as MAO, Pose, World, corre, seq } from "../v4/atuar";
-import { Poeira } from "../v4/efeitos";
+import { Poeira } from "./poeira";
 import { P0, both } from "../v4/util-l2";
 import { V3, add3, cl, ease, mix, mix3, sm, sub3 } from "../v4/num";
 import type { Olho } from "./ar";
