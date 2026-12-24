@@ -57,7 +57,10 @@ const riscosT = () => desenho("bn-riscos", 0.1, 0.5, 2400, (g) => { g.beginPath(
 
 /** rodapé: a sola do tênis raspou a tinta escura e deixou borracha clara */
 const rodapeT = () => desenho("bn-rodape", 3.93, 0.088, 800, (g) => { const A = Q("#5b2c50"), B = Q("#a98a9c"), M = Q("#b08258"); ponto(g, 3.93, 0.088, (x, y) => { const w = fb(x * 9, y * 26) * 0.6 + fb(x * 48, y * 60) * 0.4 + 0.16 * Math.exp(-(((y - 0.05) / 0.025) ** 2)) * nz(x * 2, 3), l = sm(0.5, 0.72, nz(x * 14, y * 90) * 0.5 + nz(x * 3, 9) * 0.5); return w > 0.67 ? M : mc(mc(A, B, 0.55 * l), M, 0.7 * sm(0.61, 0.67, w)); }); }, 4096);
-const Corpo: React.FC = () => { const fr = mat("madeiraPintada", "#ffffff", { map: frenteT(), bump: frenteB(), eixo: 1, gasto: 0.7, lasca: 0, poeira: 0.8, varia: 0.05, mancha: 0.6 }); fr.bumpScale = 0.0016;
+/** o relevo (`bump`) dá normal inválida num pixel de quina e o brilho do palco espalha: a câmera 3 da sala ficava toda branca. Cor inválida vira a cor da tinta */
+const limpos = new WeakSet<THREE.Material>();
+const semFuro = (m: THREE.MeshPhysicalMaterial) => { if (limpos.has(m)) return m; limpos.add(m); const antes = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (x, r) => { antes.call(m, x, r); x.fragmentShader = x.fragmentShader.replace("outgoingLight = joelho(outgoingLight);", "if (!(outgoingLight.r + outgoingLight.g + outgoingLight.b < 1e4)) outgoingLight = diffuseColor.rgb * .6;\n outgoingLight = joelho(outgoingLight);"); }; m.customProgramCacheKey = () => k + "|sf"; return m; };
+const Corpo: React.FC = () => { const fr = semFuro(mat("madeiraPintada", "#ffffff", { map: frenteT(), bump: frenteB(), eixo: 1, gasto: 0.7, lasca: 0, poeira: 0.8, varia: 0.05, mancha: 0.6 })); fr.bumpScale = 0.0016;
   return (<group>
     {/* miolo escuro (a fresta entre as ripas), rodapé recuado */}<Caixa s={[4.0, 0.57, 0.44]} p={[-3.25, 0.375, -3.31]} m="liso" c="#7d2b4e" /><Caixa s={[3.94, 0.1, 0.4]} p={[-3.25, 0.05, -3.31]} m="madeiraPintada" c="#5b2c50" rd={0.006} /><P geo={geo("bn-rodape", () => new THREE.PlaneGeometry(3.93, 0.088))} p={[-3.25, 0.05, -3.1093]} m="madeiraPintada" c="#ffffff" o={{ map: rodapeT(), eixo: 0, lasca: 0, gasto: 0 }} sh={false} />
     <P geo={ripasG()} p={[0, 0, -3.05]} m={fr} />
