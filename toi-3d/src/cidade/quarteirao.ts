@@ -4,12 +4,14 @@ import { V3, mix } from "../v4/num";
 import { DEPOIS, LUG, RAMPAS, RESERVA, RIO, RUAS, livre, pisoAv } from "./mapa";
 import { M, Obra, mescla, rnd } from "./obra";
 import type { Pe } from "./terreno";
+import { predio2 } from "../pecas/rua/fachada";
 
 export const PAREDE = ["#f2b04a", "#e87f5c", "#79b4d6", "#f3d7a0", "#8fc98a", "#e58ca4", "#b99be0", "#f7eedd", "#56b3a6", "#d96f63"], TELHA = ["#c9583a", "#b84a34", "#d06a44", "#a8483e"], TOLDO = ["#e63b4e", "#1f9e8f", "#ffb52e", "#3d7be0", "#8a55dd", "#ff7a4d"];
 /** quem aparece na sacada (x, y, z, giro) e onde há roupa no arame (x, y, z, giro, semente): `lugares/vida.tsx` põe gente e vento. `CHAMINE`: de onde sai fumaça. `BEIRAL`: canto de telhado onde bicho senta */
 export const SACADAS: [number, number, number, number][] = [], ROUPA: [number, number, number, number, number][] = [], CHAMINE: V3[] = [], BEIRAL: [number, number, number, number][] = [];
 /** prédio: frente em +z, base no chão. n = andares (com a loja). Chame dentro de `o.em(...)` */
 export const predio = (o: Obra, w: number, d: number, n: number, cor: string, s: number, k: { loja?: boolean; estilo?: number; semCaixa?: boolean; topo?: number } = {}) => {
+  if (o.v2) return predio2(o, w, d, n, cor, s, k);
   const A = 3.1, b = k.loja === false ? 0.7 : 3.7, h = b + (n - 1) * A, W = w / 2, D = d / 2, est = k.estilo ?? Math.floor(rnd(s * 3) * 5), nw = Math.max(2, Math.round(w / 2.7)), nd = Math.max(2, Math.round(d / 2.9)), esc = mescla(cor, "#3a2560", 0.28), cla = mescla(cor, "#ffffff", 0.45), lado = rnd(s * 7) > 0.6 ? mescla(cor, "#b5654a", 0.5) : cor;
   o.solido([0, h / 2, 0], [w, h, d]);
   o.janelas([-W, b, D], [W, b, D], h - b, nw, n - 1, cor, est, 0.9, rnd(s * 11)); o.janelas([W, b, -D], [-W, b, -D], h - b, nw, n - 1, lado, est, 0.9, rnd(s * 17));
