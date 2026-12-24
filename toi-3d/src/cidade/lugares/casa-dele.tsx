@@ -53,4 +53,4 @@ export const TerrenoDaCasa: React.FC<{ p?: V3 }> = ({ p = A.p }) => (<Peca nome=
   o.cx([PORTA7.x, 0.07, 0.38], [0.72, 0.04, 0.42], "#4fb0a8", { ol: 0.012 }); }} />);
 
 const Vivo: React.FC<PV> = (p) => (<><group position={A.p}><Frente t={p.t} acesa={p.hora > 12 ? sm(17.8, 18.6, p.hora) * sm(23.4, 23.2, p.hora) : 0} /></group><Cozinha {...p} /><Fumaca p={[A.p[0] - 1.1, 5.0, A.p[2] - 5.9]} t={p.t} s={1} /></>);
-export const LUGAR: LugarDef = { nome: "casa-dele", segue: "casa", oco: true, dorme: [23.4, 5], centro: [A.p[0], 0, A.p[2] - 3], raio: 105, fixo: (o) => void o.em(A.p, 0, () => { casaCorpo(o); casaUso(o); }), Vivo, quem: { avo: () => [JW[0], 1.5, JW[2]] } };
+export const LUGAR: LugarDef = { nome: "casa-dele", segue: "casa", oco: true, dorme: [23.4, 5], centro: [A.p[0], 0, A.p[2] - 3], raio: 105, fixo: (o) => void o.em(A.p, 0, () => { casaCorpo(o, true); casaUso(o); }), Vivo, quem: { avo: () => [JW[0], 1.5, JW[2]] } };
