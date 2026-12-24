@@ -28,13 +28,13 @@ import { Plano13, TAM, cena, dito, fala } from "./util";
 
 const MIL = TAM(1000), OESTE = -PI / 2, CX = 7.45, K = HEROI.k, CH18 = { cidade: true, hora: 9.2, lugar: AV, sem: ["transito", "passeio"], semGente: ["avenida"] } as Partial<Plano13>;
 /** o velhinho da fila (cena 6): o mesmo boneco */
-const VELHO: Def = { ...VIZINHO, id: "velhinho13", k: 0.56 } as Def;
+export const VELHO: Def = { ...VIZINHO, id: "velhinho13", k: 0.56 } as Def;
 /** sentado no chão, de pernas cruzadas; a raiz desce até o quadril encostar no asfalto, na conta de cada corpo */
 const SENTA: PoseP = { f0: [0.1, 1.02, 0.9], f1: [0.1, 1.02, 0.9], p0: -0.4, p1: -0.4 };
 const baixos = new Map<string, number>(), baixo = (d: Def, k = d.k) => { const c = d.id + k; if (!baixos.has(c)) { const j: any = solve(d, P0(SENTA), { pos: [0, 0, 0], ry: 0, k } as any); baixos.set(c, 0.14 * (k / 0.56) - W3(j, j.pel)[1]); } return baixos.get(c)!; };
-const COLO: PoseP = { ...both([0.12, -0.5, 0.55], "aberta") };
+export const COLO: PoseP = { ...both([0.12, -0.5, 0.55], "aberta") };
 /** alguém sentado: `s` 0 em pé .. 1 no chão */
-const sentado = (d: any, x: number, z: number, ry: number, ks: any[], o: Partial<Fig> & { def?: Def; s?: (u: number) => number } = {}): Fig => { const { def = d as Def, s = () => 1, k = def.k, ...r } = o, b = baixo(def, k); return { d, p: (u: number) => [x, b * s(u), z] as V3, ry, k, ks: (u: number) => { const e = s(u), q = seq(u, ks as any); return e > 0.99 ? { ...q, ...SENTA } : e < 0.01 ? q : { ...q, ag: Math.max(q.ag ?? 0, 0.9 * Math.sin(Math.min(1, e * 1.4) * PI / 2) * (1 - e)), f0: [0.1 * e, 1.02 * e, 0.9 * e], f1: [0.1 * e, 1.02 * e, 0.9 * e], p0: -0.4 * e, p1: -0.4 * e }; }, ...r } as Fig; };
+export const sentado = (d: any, x: number, z: number, ry: number, ks: any[], o: Partial<Fig> & { def?: Def; s?: (u: number) => number } = {}): Fig => { const { def = d as Def, s = () => 1, k = def.k, ...r } = o, b = baixo(def, k); return { d, p: (u: number) => [x, b * s(u), z] as V3, ry, k, ks: (u: number) => { const e = s(u), q = seq(u, ks as any); return e > 0.99 ? { ...q, ...SENTA } : e < 0.01 ? q : { ...q, ag: Math.max(q.ag ?? 0, 0.9 * Math.sin(Math.min(1, e * 1.4) * PI / 2) * (1 - e)), f0: [0.1 * e, 1.02 * e, 0.9 * e], f1: [0.1 * e, 1.02 * e, 0.9 * e], p0: -0.4 * e, p1: -0.4 * e }; }, ...r } as Fig; };
 /** o Quase deitado na avenida; `y` = quanto ele saiu do chão */
 const Dog: React.FC<{ t: number; y?: number; palp?: number; f?: any; cab?: V3; cabP?: V3; rabo?: number }> = ({ t, y = 0, palp = 1, f = {}, cab = [0.1, 0, 0], cabP = [0, -0.02, 0.02], rabo = 0.15 }) => <Quase p={[CX, y, 0]} ry={OESTE} s={MIL} t={t} pose="deita" f={{ sorri: 0.8, palp, ...f }} cab={cab} cabP={cabP} rabo={rabo} topete={0.3} gasta={1} />;
 /** quem já sentou, na ordem; cada plano mostra até onde a história chegou */
@@ -49,7 +49,7 @@ const QUEM: ((v: PoseP) => Fig)[] = [
   (v) => sentado(Mae, 2.4, 3.4, PI + 0.15, [[0, [F.sorriso, seco, COLO, v]]], { def: MAE, seed: 2 }),
 ];
 /** as fileiras dos dois lados, de verdade só as de perto; `n` de cada lado */
-const lado = (n: number, v: PoseP = {}, de = 0, z0 = 3.4): Fig[] => Array.from({ length: n * 2 }, (_, i) => { const j = Math.floor(i / 2) + de, s = i % 2 ? -1 : 1, d = j % 5 === 4 ? PASSANTES[j % PASSANTES.length] : j % 3 === 0 ? TURMA[(j * 3 + i) % 10] : comum(j * 2 + (i % 2)); return sentado(d, (s > 0 ? 3.15 : 0.9) + 0.68 * j, s * (z0 + 0.1 * rnd(j * 3 + i)), s > 0 ? PI : 0, [[0, [[F.sorriso, F.alegre, F.sorriso, F.sagaz][j % 4], seco, COLO, v]]], { q: 512, seed: 20 + i, k: 0.46 + 0.08 * rnd(j + i) }); });
+export const lado = (n: number, v: PoseP = {}, de = 0, z0 = 3.4): Fig[] => Array.from({ length: n * 2 }, (_, i) => { const j = Math.floor(i / 2) + de, s = i % 2 ? -1 : 1, d = j % 5 === 4 ? PASSANTES[j % PASSANTES.length] : j % 3 === 0 ? TURMA[(j * 3 + i) % 10] : comum(j * 2 + (i % 2)); return sentado(d, (s > 0 ? 3.15 : 0.9) + 0.68 * j, s * (z0 + 0.1 * rnd(j * 3 + i)), s > 0 ? PI : 0, [[0, [[F.sorriso, F.alegre, F.sorriso, F.sagaz][j % 4], seco, COLO, v]]], { q: 512, seed: 20 + i, k: 0.46 + 0.08 * rnd(j + i) }); });
 /** as mil: até as duas pontas da avenida. Quem está longe senta afundado meio palmo (barato: ninguém vê a perna) */
 const MILP = (s = 1) => (i: number): [V3, number] | null => { const l = i % 2 ? 1 : -1, f = Math.floor(i / 2) % 4, j = Math.floor(i / 8), x = -7 + 0.62 * j, z = l * (3.5 + 0.72 * f), frente = x < 1.4 - 0.3 * f; return frente ? [[-1.3 - 0.75 * f - 0.05 * rnd(i), -0.3 * s, (i % 2 ? 1 : -1) * (0.35 + 0.62 * (j % 6))], PI / 2] : [[x, -0.3 * s, z], l > 0 ? PI : 0]; };
 /** quem ainda está em pé, na calçada, olhando */

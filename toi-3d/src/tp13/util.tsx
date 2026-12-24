@@ -13,7 +13,8 @@ import { Cozinha } from "../pecas/cozinha/sala";
 import TEMPOS from "./tempos.json";
 
 const T0 = TEMPOS.t0 as Record<string, number>, FR = TEMPOS.f as unknown as Record<string, [number, number, string][]>;
-export const FIM13 = TEMPOS.fim;
+/** 4 s depois da última palavra: ela dá mais uma volta e o Quase fecha o olho */
+export const FIM13 = TEMPOS.fim + 4;
 /** plano do filme: o de sempre ou, com `cidade`, o da cidade (hora, lugar, sem, semGente, some, deixas: `src/cidade/USO.md`) */
 export type Plano13 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; some?: string[]; deixas?: Record<string, number>; marcas?: string[]; fr: [number, number][] };
 /** `[id, f, opções]`: o começo do plano vem da voz (`tempos.json`, gerado por linha/tp13/tempos-planos.py). Um id com ponto (`06d.2`) é um corte a mais dentro do plano: diga `em` = segundos depois do começo dele */
