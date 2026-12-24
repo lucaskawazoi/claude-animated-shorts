@@ -6,4 +6,4 @@ import { Sol } from "../v4/luz";
 import type { V3 } from "../v4/num";
 import type { Plano } from "../v4/palco";
 import { Estacao7, TODOS7, naEstacao } from "./Ep";
-export const estudio = dePlanos(TODOS7.map((p) => (p.cidade ? { ...p, cidade: undefined, f: (c: any) => { const s = p.f(c); const alvo = (Array.isArray(s.foco) ? s.foco : s.cam.l) as V3; return { luz: <Sol alvo={alvo} r={9} amb={1.4} i={3.2} />, ...s, nos: naEstacao(p) ? <>{s.nos}<Estacao7 t={c.t} /></> : s.nos }; } } : p)) as unknown as Plano[]);
+export const estudio = dePlanos(TODOS7.map((p) => (p.cidade ? { ...p, cidade: undefined, f: (c: any) => { const s = p.f(c); const alvo = (Array.isArray(s.foco) ? s.foco : s.cam.l) as V3; return { ...s, luz: <><Sol alvo={alvo} r={9} amb={1.4} i={3.2} />{s.luz}</>, nos: naEstacao(p) ? <>{s.nos}<Estacao7 t={c.t} /></> : s.nos }; } } : p)) as unknown as Plano[]);

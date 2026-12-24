@@ -3,6 +3,7 @@
 import { arte2 } from "../pecas/arte";
 import { BancoEstacao } from "../pecas/estacao/banco";
 import { RelogioColuna } from "../pecas/estacao/relogio";
+import { FumacaTrem, VaporChao } from "../pecas/estacao/vapor";
 import { Locomotiva, Vagao, VarandaVagao } from "../pecas/estacao/trem";
 import React from "react";
 import * as THREE from "three";
@@ -40,11 +41,14 @@ const Trem7Hoje: React.FC<{ t: number; z: number; vapor?: number }> = ({ t, z, v
   return (<>{[locomotiva, vagao(3), vagao(6), vagao(9)].map((f, i) => <Um key={i} nome={i ? `vagao-${i * 3}` : "loco"} f={f} p={[TRILHO_X, 0.3 + 0.02 * and * Math.abs(Math.sin(t * 13 + i * 1.7)), z - recuo(i)]} ry={-PI / 2} rx={0} rz={0} />)}
     <Fumaca7 t={t} z={z} vapor={vapor} y={4.6} /></>); };
 /** vapor baixo que cobre a plataforma quando ele para (ou sai) e abre devagar: `u` = segundos desde a batida; `abre` = quando começa a abrir no meio */
-export const Vapor7: React.FC<{ u: number; c?: V3; abre?: number }> = ({ u, c = [-75.5, PISO_P, -132], abre = 0.8 }) => u < 0 || u > 4 ? null : <>{Array.from({ length: 34 }, (_, i) => { const a = i * 2.4, r = 0.6 + 4.2 * Math.sqrt(rnd(i * 7)) * (0.5 + 0.6 * sm(0, 0.8, u)), ab = 1.9 * sm(abre, abre + 1.6, u), s = (0.7 + 1.0 * rnd(i * 3)) * sm(0, 0.35, u) * sm(3.9, 1.6 + rnd(i), u); return s < 0.03 ? null : <TM key={i} geo={GEO.sph} c={i % 3 ? "#ffffff" : "#ece6ff"} p={[c[0] + Math.cos(a) * (r + ab), c[1] + 0.35 + 0.8 * rnd(i * 5) + 0.35 * u, c[2] + Math.sin(a) * (r * 0.8 + ab)]} s={mix(0.6, 1, rnd(i)) * s} noOl />; })}</>;
+const Vapor7Hoje: React.FC<{ u: number; c?: V3; abre?: number }> = ({ u, c = [-75.5, PISO_P, -132], abre = 0.8 }) => u < 0 || u > 4 ? null : <>{Array.from({ length: 34 }, (_, i) => { const a = i * 2.4, r = 0.6 + 4.2 * Math.sqrt(rnd(i * 7)) * (0.5 + 0.6 * sm(0, 0.8, u)), ab = 1.9 * sm(abre, abre + 1.6, u), s = (0.7 + 1.0 * rnd(i * 3)) * sm(0, 0.35, u) * sm(3.9, 1.6 + rnd(i), u); return s < 0.03 ? null : <TM key={i} geo={GEO.sph} c={i % 3 ? "#ffffff" : "#ece6ff"} p={[c[0] + Math.cos(a) * (r + ab), c[1] + 0.35 + 0.8 * rnd(i * 5) + 0.35 * u, c[2] + Math.sin(a) * (r * 0.8 + ab)]} s={mix(0.6, 1, rnd(i)) * s} noOl />; })}</>;
 void THREE;
 /** arte 2: a peça de verdade no lugar da de hoje */
 export const Relogio7: React.FC<{ p?: V3; ry?: number; min: number; balanca?: number }> = ({ p = RELOGIO_P, ...x }) => arte2() ? <RelogioColuna p={p} {...x} /> : <Relogio7Hoje p={p} {...x} />;
 export const Banco7: React.FC = () => arte2() ? <group position={BANCO_P} rotation={[0, PI / 2, 0]}><BancoEstacao /></group> : <Banco7Hoje />;
+/** boca da chaminé: metros atrás do nariz, metros acima do trilho */
+const CHAM = [0.9, 3.75];
 /** `y` = topo do trilho (0,75 na estação nova); `degrau` 0..1 desdobra o estribo da varanda para a plataforma */
 export const Trem7: React.FC<{ t: number; z: number; vapor?: number; y?: number; degrau?: number }> = ({ t, z, vapor = 1, y = 0.75, degrau = 0 }) => { if (!arte2()) return <Trem7Hoje t={t} z={z} vapor={vapor} />; const and = Math.abs(z - NARIZ_Z) > 0.02 && Math.abs(z - NARIZ_Z - 0.75) > 0.02 ? 1 : 0;
-  return (<>{[0, 1, 2, 3].map((i) => <group key={i} position={[TRILHO_X, y + 0.02 * and * Math.abs(Math.sin(t * 13 + i * 1.7)), z - recuo(i)]} rotation={[0, -PI / 2, 0]}>{i ? <Vagao cor={([0, 0, 1, 2] as const)[i]} t={t} /> : <Locomotiva roda={z} t={t} />}{i === 3 ? <VarandaVagao degrau={degrau} lado={1} /> : null}</group>)}<Fumaca7 t={t} z={z} vapor={vapor} y={4.3 + y} /></>); };
+  return (<>{[0, 1, 2, 3].map((i) => <group key={i} position={[TRILHO_X, y + 0.02 * and * Math.abs(Math.sin(t * 13 + i * 1.7)), z - recuo(i)]} rotation={[0, -PI / 2, 0]}>{i ? <Vagao cor={([0, 0, 1, 2] as const)[i]} t={t} /> : <Locomotiva roda={z} t={t} />}{i === 3 ? <VarandaVagao degrau={degrau} lado={1} /> : null}</group>)}<FumacaTrem p={[TRILHO_X, y + CHAM[1], z - CHAM[0]]} t={t} anda={5 * and} forca={vapor} /></>); };
+export const Vapor7: typeof Vapor7Hoje = (x) => arte2() ? <VaporChao u={x.u} p={x.c ?? [-75.5, PISO_P, -132]} abre={x.abre} /> : <Vapor7Hoje {...x} />;
