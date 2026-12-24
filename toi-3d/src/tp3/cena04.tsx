@@ -11,7 +11,7 @@ import { Sol } from "../v4/luz";
 import { GEO, Traco } from "../v4/malha";
 import { Saida } from "../v4/palco";
 import { PI, V3, cl, ease, kf, mix, sm } from "../v4/num";
-import { Bon, C3, Plano3, Quem, S3, entre, mao, rota } from "./palco3";
+import { Bon, C3, Plano3, Quem, S3, entre, faz, mao, rota } from "./palco3";
 import { BEIRA_BAILE, BancoFresco, Baile, Campanario, Guarda, LQ, MeioPao, POSTO, PRACA, PRACA_RY, Pr, PracaAlta, Poeira, QuartoCorte, Rolo, SENHOR, SINO_Y, TORRE_SINO, Taca, GUARDA, guardaEm, maoDe, naRoda } from "./coisas-04";
 import { PES_TEO } from "./coisas";
 import { PREF_PIJ } from "./rua3";
@@ -37,7 +37,7 @@ const a1 = (c: C3): S3 => { const { t, tt } = c, sT = (x: number) => 6.05 + 1.42
   const anda = (d: Def, s: (x: number) => number, v: number, passo: number, pose: (ph: number, x: number) => PoseP) => (x: number) => { const q = s(x), [y, ar] = salto(q), p = noChaoA(q, v); return { p: seq(1, [[0, [pose(q * passo, x), { y, ...(ar ? { f0: [0.05, 0.22, 0.34], f1: [0.05, 0.2, -0.22], p0: -0.2, p1: 0.6 } : {}) }]]]), w: { pos: p, ry: PI / 2 } as World }; };
   return { ...DOM, cam, foco: 3.4, faixa: 3.4, boke: 1.1, sombra: { p: noChaoA(TABUA), r: 9 }, nos: <>
     {/* a tábua que range: vermelha, meio solta, com um paninho amarrado */}<Traco.Provider value={0.012}><group position={[P0[0], P0[1] + 0.05, P0[2]]} rotation={[0.1 * tr, 0.03, 0.12 + 0.24 * tr]}><Cx s={[0.36, 0.07, 1.5]} c="#e8564a" rd={0.015} mk="body" />{[-0.5, 0.5].map((z) => <TM key={z} geo={GEO.sph} c="#f3efe2" p={[0.1, 0.04, z]} s={0.05} ol={0.5} />)}<TM geo={GEO.sph} c="#ffd23f" p={[-0.12, 0.05, 0.62]} s={[0.12, 0.08, 0.1]} ol={0.6} /></group></Traco.Provider><Poeira t={t} t0={T.chao + bat[0]} p={[P0[0], P0[1] - 0.1, P0[2]]} dir={[0, -0.5, 0.2]} n={8} s={0.07} />
-    <Bon d={TEO} pes={PES_TEO} at={anda(TEO, sT, -0.32, AMIGO.passo, (ph, x) => ({ ...AMIGO.anda(ph), ...F.prosa, ny: 0.55 * Math.sin((x - T.chao) * 1.7 + 2.4), mo: 0.35 + 0.3 * Math.abs(Math.sin(x * 11)), m1: [0.42, 0.35 + 0.16 * Math.sin(x * 6), 0.55], h1: "aberta", gx: -0.5 }))} t={t} cam={cam.p} t0={T.chao} seed={2} />
+    <Bon d={TEO} pes={PES_TEO} at={anda(TEO, sT, -0.32, AMIGO.passo, (ph, x) => ({ ...AMIGO.anda(ph), ...F.prosa, ny: 0.55 * Math.sin((x - T.chao) * 1.7 + 2.4), mo: 0.35 + 0.3 * Math.abs(Math.sin(x * 11)), m1: [0.42, 0.35 + 0.16 * Math.sin(x * 6), 0.55], h1: "aberta", gx: -0.5, ...faz(x, T.chao + 1.35, 0.8, "teo-narrador") }))} t={t} cam={cam.p} t0={T.chao} seed={2} />
     <Bon d={HEROI} at={anda(HEROI, sH, 0.42, VOCE.passo, (ph, x) => ({ ...VOCE.anda(ph), ...(x > T.unica + 0.1 ? F.desconfia : F.neutro), np: x > T.unica - 0.1 ? 0.24 : 0.05, gy: x > T.unica - 0.1 ? -0.7 : 0, gx: 0.2, tu: 0.1 }))} t={t} cam={cam.p} t0={T.chao} seed={1} />
     <Bon d={DONA_GATO} at={anda(DONA_GATO, sV, -0.4, 8, (ph) => ({ ...F.sorriso, f0: [0.02, 0.1 * Math.max(0, Math.sin(ph)), 0.3 * Math.cos(ph)], f1: [0.02, 0.1 * Math.max(0, -Math.sin(ph)), -0.3 * Math.cos(ph)], gx: -0.3 }))} t={t} cam={cam.p} t0={T.chao} seed={4} />
     <Povo t={t} cam={cam.p} em={[-156, -40]} n={26} modo="anda" livre={6} /><Pombos t={t} t0={T.chao + 1.0} d={2.2} a={[-166, 11, -50]} b={[-150, 13, -40]} /></> }; };

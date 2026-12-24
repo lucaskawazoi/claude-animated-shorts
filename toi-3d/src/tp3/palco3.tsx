@@ -5,7 +5,7 @@ import { Olho, Quadro, TelaCidade } from "../cidade/ar";
 import { hora as poe } from "../cidade/horas";
 import { Alguem, At } from "../cidade/gente";
 import { useFonts } from "../Beats";
-import { Def, Pose, World } from "../v4/atuar";
+import { Def, Pose, PoseP, World } from "../v4/atuar";
 import { V3, cl, dist3, mix, mix3 as lerp3, sm } from "../v4/num";
 import { Saida, Tela, Vivo, fonteVoz } from "../v4/palco";
 import { Suspensa, SuspensaP } from "./suspensa";
@@ -30,6 +30,8 @@ export const entre = (a: Olho, b: Olho, u: number): Olho => ({ ...a, p: lerp3(a.
 /** rota com vários olhos no tempo: [segundo, olho][] → câmera suave (Catmull-Rom na posição e no alvo) */
 export const rota = (ks: [number, Olho][], t: number): Olho => { let i = 0; while (i < ks.length - 2 && t > ks[i + 1][0]) i++; const K = (j: number) => ks[Math.max(0, Math.min(ks.length - 1, j))][1], u = cl((t - ks[i][0]) / (ks[i + 1][0] - ks[i][0])), cr = (a: number, b: number, c: number, d: number) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u), v = (f: (o: Olho) => V3): V3 => [0, 1, 2].map((q) => cr(f(K(i - 1))[q], f(K(i))[q], f(K(i + 1))[q], f(K(i + 2))[q])) as V3, n = (f: (o: Olho) => number) => mix(f(K(i)), f(K(i + 1)), u); return { p: v((o) => o.p), l: v((o) => o.l), fov: n((o) => o.fov), roll: n((o) => o.roll ?? 0) }; };
 /** mão nervosa: tremor pequeno e contínuo da câmera, em metros */
+/** careta `ct` a partir de `t0`: salta em 2 quadros, segura, volta em 4 (`arte-primeiro/heroi/CARETAS-QUANDO.md`). Soma na pose: `soma(p, faz(x, t0, 0.8, "zoeira"))` */
+export const faz = (x: number, t0: number, d: number, ct: string): PoseP => { const u = x - t0; return u < 0 || u > d ? {} : { ct, cf: u < 0.08 ? 1.1 * (u / 0.08) : Math.min(1, (d - u) / 0.16) }; };
 export const mao = (o: Olho, t: number, k = 0.012): Olho => { const n = (a: number) => Math.sin(t * 1.7 + a) + 0.6 * Math.sin(t * 2.9 + a * 2.3) + 0.3 * Math.sin(t * 5.3 + a * 3.1); return { ...o, p: [o.p[0] + k * n(0), o.p[1] + k * n(2), o.p[2] + k * n(4)], l: [o.l[0] + k * 0.7 * n(1), o.l[1] + k * 0.7 * n(3), o.l[2] + k * 0.7 * n(5)] }; };
 /** pancada: tremor que nasce em `t0` e morre em `s` segundos */
 export const bate = (o: Olho, t: number, t0: number, k = 0.06, s = 0.45): Olho => { const u = t - t0; if (u < 0 || u > s) return o; const a = k * (1 - u / s) ** 2; return { ...o, p: [o.p[0] + a * Math.sin(u * 71), o.p[1] + a * Math.cos(u * 83), o.p[2]], l: [o.l[0] + a * 0.6 * Math.sin(u * 67), o.l[1] + a * 0.8 * Math.cos(u * 79), o.l[2]] }; };
