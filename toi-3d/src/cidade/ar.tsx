@@ -12,6 +12,7 @@ import { CEU_GLSL, UC, ceuM, poeHora } from "./materia";
 import type { Hora } from "./horas";
 import { ARTE, poeArte } from "../pecas/arte";
 import { useTexturas } from "../pecas/materia";
+import { ceu2M } from "../pecas/rua/ceu";
 
 export type Olho = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
 const monta = (c: Olho, asp: number, q = new THREE.PerspectiveCamera()) => { q.fov = c.fov; q.aspect = asp; q.near = c.near ?? 0.08; q.far = c.far ?? 2600; q.up.set(0, 1, 0); q.position.set(...c.p); q.lookAt(...c.l); if (c.roll) q.rotateZ(c.roll); q.updateProjectionMatrix(); q.updateMatrixWorld(); return q; };
@@ -42,7 +43,7 @@ const Fx: React.FC<{ cam: Olho; antes?: Olho; asp: number; H: Hora; borra: numbe
   return <><primitive object={a} dispose={null} /><primitive object={b} dispose={null} /><Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.25} intensity={0.35 + 0.75 * H.jan} radius={0.72} /><primitive object={c} dispose={null} /></>; };
 const Lente: React.FC<{ c: Olho; asp: number }> = ({ c, asp }) => { const { camera, scene, gl } = useThree(); React.useMemo(() => { const g = gl.getContext(), e = g.getExtension("WEBGL_debug_renderer_info"); console.log(">> placa: " + (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "?")); }, [gl]); monta(c, asp, camera as THREE.PerspectiveCamera); scene.fog = null; return null; };
 /** céu inteiro, sempre atrás de tudo */
-export const CeuCidade: React.FC = () => { const m = React.useMemo(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), ceuM()); q.frustumCulled = false; q.renderOrder = -30; return q; }, []); return <primitive object={m} />; };
+export const CeuCidade: React.FC = () => { const a2 = ARTE.v === 2, m = React.useMemo(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), a2 ? ceu2M() : ceuM()); q.frustumCulled = false; q.renderOrder = -30; return q; }, [a2]); return <primitive object={m} />; };
 /** sol (ou lua) da hora, com a sombra presa em volta de `alvo` */
 export const LuzCidade: React.FC<{ H: Hora; alvo: V3; r: number; k?: number; map?: number; /** clareia o rosto virado para a câmera */ frente?: V3 }> = ({ H, alvo, r, k = 1, map = 4096, frente }) => {
   const L = React.useMemo(() => { const l = new THREE.DirectionalLight(); l.castShadow = true; l.shadow.mapSize.set(map, map); l.shadow.radius = 2.2; return l; }, [map]), far = Math.max(160, r * 5), D = far * 0.5, [x, y, z] = H.dir, tx = (2 * r) / map; L.color.set(H.sol); L.intensity = H.si * k; L.shadow.bias = -0.00012; L.shadow.normalBias = Math.max(0.02, tx * 1.7); L.shadow.radius = ARTE.v === 2 ? (0.045 * far) / (2 * r) : 2.2;
