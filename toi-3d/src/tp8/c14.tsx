@@ -1,3 +1,5 @@
+import { FumacaG } from "./gigante-fumaca";
+import { arte2 } from "../pecas/arte";
 // CENA 14 · «Peguei.» Ele vira de frente; ela encosta a mão no curativo; a montanha volta a ser nada; e você cai. Quem segura são eles, um no pé do outro, até o bico do ganso.
 import { Puf8 } from "./soltas-arte";
 import React from "react";
@@ -35,7 +37,7 @@ const ACHOU: Partial<Pose> = { ...F.esperanca, mc: 0.25, a0: 0.75, a1: 0.75, gy:
 // 14.1 · o pé para no ar, em cima de uma casa acesa; a chaminé encosta na sola; o gato do telhado também para
 const a1 = (c: Ctx): SaidaC => { const t0 = c.t - c.tt, b = 0.62, y = c.tt < b ? mix(21, 14.55, sm(0, b, c.tt)) : 14.55 + 0.34 * kick(c.tt - b, 7, 4), P: V3 = [mix(-233, -238.5, sm(0, b, c.tt)), y, -5], cam: Cam = { p: [-233.8, 1.5, 4.3], l: [-239.4, mix(12.4, 10.6, sm(0, 0.7, c.tt)), -4.6], fov: 66 }, sola = y - 3.35;
   return { cam, foco: 14, faixa: 60, boke: 0, acesa: 1, exp: 1.3, sombra: { p: [-238, 8, -4], r: 14 }, tremor: tremor(c.tt, [[b, 0.05]]), nos: <><TapaLua cam={cam.p} /><Lz p={[-236, 5, 9]} d={14} k={0.7} c={QT} /><Gg c={c} cam={cam} f={(q) => emPe(t0 + q, { p1: -0.22 + 0.06 * Math.sin(q * 5), t1: 0.1 }, { p1: P })} casas={0} mato={0} />
-    <Chamine p={[-237.2, 9.15, -2.6]} s={1.05} /><Gato p={[-235.9, 9.2, -1.7]} ry={0.9} s={1.7} t={c.t} sus={sm(b - 0.1, b + 0.1, c.tt)} />{[0, 1, 2, 3, 4].map((i) => { const u = (c.t * 0.5 + i / 5) % 1, top = Math.min(1, u * 1.8), esp = Math.max(0, u - 0.55) * 2.2; return <Puf8 key={i} i={i} c="#e9ecff" p={[-237.2 + (i % 2 ? 1 : -1) * esp * 1.6, mix(11.0, Math.max(11.1, sola - 0.25), top), -2.6 + 0.8 * esp]} s={[(0.35 + 0.7 * u) * (1 + esp), 0.35 + 0.5 * u * (1 - 0.5 * esp), 0.35 + 0.6 * u]} ol={0.6} />; })}</> }; };
+    <Chamine p={[-237.2, 9.15, -2.6]} s={1.05} /><Gato p={[-235.9, 9.2, -1.7]} ry={0.9} s={1.7} t={c.t} sus={sm(b - 0.1, b + 0.1, c.tt)} />{arte2() ? <FumacaG boca={[-237.2, 11.0, -2.6]} sola={sola} t={c.t} /> : [0, 1, 2, 3, 4].map((i) => { const u = (c.t * 0.5 + i / 5) % 1, top = Math.min(1, u * 1.8), esp = Math.max(0, u - 0.55) * 2.2; return <Puf8 key={i} i={i} c="#e9ecff" p={[-237.2 + (i % 2 ? 1 : -1) * esp * 1.6, mix(11.0, Math.max(11.1, sola - 0.25), top), -2.6 + 0.8 * esp]} s={[(0.35 + 0.7 * u) * (1 + esp), 0.35 + 0.5 * u * (1 - 0.5 * esp), 0.35 + 0.6 * u]} ol={0.6} />; })}</> }; };
 
 // 14.2 · e, pela primeira vez, ele vira de frente
 const giro = (q: number) => { const u = cl((q - 0.3) / 1.25); return u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2; };

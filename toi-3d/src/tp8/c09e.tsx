@@ -1,4 +1,5 @@
 // CENA 9, bloco G (24/12) · só a dona Nora chega perto do rato, e você segura a outra mão. No dia seguinte, a fila na sua porta: cada um com o seu medo numa caixa de sapato. E a Lia, de mochila, vai para o fim da fila.
+import { CAIO } from "../elenco/rivais";
 import React from "react";
 import { REST, anda, seq, soma } from "../v4/atuar";
 import type { Def } from "../v4/atuar";
@@ -66,7 +67,7 @@ const d1 = (c: Ctx): SaidaC => { const u = c.tt, f = em(c, "9.10c", "fila"), k =
 const ZC = 2.05, CARA: Cam = { p: [PX + 0.12, 1.0, 0.62], l: [PX - 0.03, 0.82, ZC], fov: 44 };
 const cartao = (d: Def, f: any, f2: (c: Ctx) => (u: number) => any, duas = false, y = 0) => (c: Ctx): SaidaC => { const cam: Cam = { ...CARA, p: [CARA.p[0], CARA.p[1] + y, CARA.p[2] + 0.04 * c.tt], l: [CARA.l[0], CARA.l[1] + y, CARA.l[2]] }, g = duas ? em(c, "9.10d", "duas") : 9, k = sm(g - 0.2, g + 0.08, c.tt), S0: S = { p: P0(f, SEGURA), w: { pos: [PX - 0.05, Y, ZC], ry: PI - 0.05 } }, B = naMaos(d, S0); return casa(cam, [PX - 0.05, 0.85, ZC], <><ComCaixa d={d} c={c} cam={cam} p={[PX - 0.05, Y, ZC]} ry={PI - 0.05} i={3} f={f} f2={f2(c)} q={1800} lod={0} />{duas && k > 0.01 ? <><Caixa9 p={[B[0], B[1] + 0.16 + 0.1 * (1 - k), B[2]]} ry={PI + 0.2} /><Tampa9 p={[B[0], B[1] + 0.235 + 0.1 * (1 - k) + 0.02 * Math.abs(Math.sin(c.t * 31)), B[2]]} r={[0.05 * Math.sin(c.t * 37), PI + 0.2, 0]} /></> : null}<FilaPorta c={c} cam={cam} de={2} perto={8} n={26} /></>, { faixa: 0.8, boke: 1.6, sombra: { p: [PX, 0, 2.4], r: 3 } }); };
 /** o Caio: troca pela ficha oficial quando o elenco entregar */
-export const CAIO_: { d: Def } = { d: TURMA[4] };
+export const CAIO_: { d: Def } = { d: CAIO };
 const caio = (c: Ctx): SaidaC => cartao(CAIO_.d, F.vergonha, () => (u) => ({ gx: u > 0.4 ? 0 : -0.7, gy: -0.3, np: 0.08 }))(c);
 const gil = cartao(GIL, F.nervoso, () => (u) => ({ gx: 0.6 * Math.sin(u * 5), np: 0.1, sweat: 0.2 }), false, 0.36);
 const prefeito = cartao(PREFEITO, F.sagaz, (c) => (u) => (u > em(c, "9.10d", "duas") - 0.15 ? { ...F.vergonha, blush: 0.4, gx: 0.6, np: 0.04 } : { fg: 0, cp: -0.12 }), true, 0.12);

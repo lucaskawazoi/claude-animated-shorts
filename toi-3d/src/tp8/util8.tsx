@@ -11,6 +11,7 @@ import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import type { SaidaC } from "../cidade/cena";
 import type { Plano8 } from "./Ep";
 import { comSalto } from "./caretas8";
+import { LUME, PELE } from "../pecas/materia";
 import { Chinelo, LuzCasa } from "./lugar-casa";
 import { EU_CASA, EU_CUR, EU_RUA_CUR, LIA_PJ } from "./roupas";
 
@@ -35,8 +36,10 @@ export const EuCur: typeof Eu = (r) => <Eu {...r} d={r.d ?? EU_CUR} />;
 export const Lia: React.FC<Omit<React.ComponentProps<typeof Gente>, "d"> & { d?: Def }> = ({ d = LIAP, ...r }) => <Gente d={d} seed={4} {...r} />;
 /** plano de rua (cidade inteira em volta). `o`: hora, lugar, deixas, sem, semGente… (`src/cidade/USO.md`) */
 export const pl = (id: string, t0: number, f: (c: Ctx) => SaidaC, o: Partial<Omit<Plano8, "id" | "t0" | "f">> = {}): Plano8 => ({ id: `m${id}`, t0, f, ...o });
+/** rosto redondo por padrão (claro de um lado, sombra lavanda do outro). Só ao montar, como o `Zera` do palco: a luz do lugar, que vem depois, pode trazer a sua */
+const Rosto8: React.FC = () => { React.useMemo(() => { PELE.value.set(0.96, 1, 0.4); LUME.value.w = 0; }, []); return null; };
 /** plano de interior: palco da v4, com a luz que o plano trouxer */
-export const pc = (id: string, t0: number, f: (c: Ctx) => SaidaC): Plano8 => ({ id: `m${id}`, t0, f, casa: true });
+export const pc = (id: string, t0: number, f: (c: Ctx) => SaidaC): Plano8 => ({ id: `m${id}`, t0, casa: true, f: (c) => { const s = f(c); return { ...s, luz: <><Rosto8 />{s.luz}</> }; } });
 /** interior da casa de noite. `banho` 0..1 a luz âmbar; `alvo`/`r` = onde a sombra é nítida */
 /** o que se vê onde a casa cortada acaba (em vez do azul do palco) */
 const Fora8: React.FC<{ c: string }> = ({ c }) => <mesh scale={60} renderOrder={-60} frustumCulled={false}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color={c} side={THREE.BackSide} depthWrite={false} fog={false} /></mesh>;

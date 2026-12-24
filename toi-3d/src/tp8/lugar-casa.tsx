@@ -1,6 +1,7 @@
 // TP8 · a casa de noite num lugar só: o quarto dos dois (o `Quarto` da v4 com a cama da Lia), o corredor de onze tábuas e o banheiro. Tudo na mesma régua, para a câmera e a gente atravessarem.
 // z cresce do quarto para o banheiro: janela em −1,7 · cama dele (−1,05; −1,12) · cama da Lia (1,62; 0,85) · parede da porta 2,2 · corredor 2,26 a 7,76 (tábua i em `tabua(i)`, i de 1 a 11) · parede do banheiro 7,82 · fundo do banheiro 10,3. Corredor: x −0,95 a 0,95.
 // Câmera em +x olhando para −x: banheiro à esquerda da tela, corredor à direita («corte da porta»: `corte`).
+import { LUME, PELE } from "../pecas/materia";
 import React from "react";
 import * as THREE from "three";
 import { G, ell } from "../paint";
@@ -32,9 +33,10 @@ export const BEIRA: V3 = [1.2, CLY, 0.7];
 // ---------------- luz. `banho` 0..1 = a luz âmbar do banheiro; `lua` = janela do quarto; `dia` = manhã
 export const LuzCasa: React.FC<{ alvo: V3; r?: number; lua?: number; banho?: number; dia?: number; frente?: number; de?: V3; cor?: string }> = ({ alvo, r = 2.4, lua = 1, banho = 0, dia = 0, frente = 1, de = [1.6, 4.2, -2.4], cor }) => {
   const [D, S] = React.useMemo(() => { const d = new THREE.DirectionalLight("#fff", 1); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); d.shadow.bias = -0.0009; d.shadow.normalBias = 0.02; const s = new THREE.SpotLight("#ffb95e", 1); s.decay = 0; s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.camera.near = 0.1; s.shadow.camera.far = 12; s.shadow.bias = -0.0012; s.shadow.normalBias = 0.014; s.shadow.radius = 4; return [d, s]; }, []);
-  const c = D.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 0.1; c.far = 16; c.updateProjectionMatrix(); D.color.set(cor ?? (dia > 0.5 ? "#fff0d0" : "#bac2f8")); D.intensity = mix(1.0 * lua, 2.0, dia); D.position.set(alvo[0] + de[0], alvo[1] + de[1], alvo[2] + de[2]); D.target.position.set(...alvo); D.target.updateMatrixWorld();
+  const c = D.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 0.1; c.far = 16; c.updateProjectionMatrix(); D.color.set(cor ?? (dia > 0.5 ? "#fff0d0" : "#c6caf2")); D.intensity = mix(1.0 * lua, 2.0, dia); D.position.set(alvo[0] + de[0], alvo[1] + de[1], alvo[2] + de[2]); D.target.position.set(...alvo); D.target.updateMatrixWorld();
   S.intensity = 2.0 * banho; S.angle = 0.95; S.penumbra = 0.7; S.position.set(-0.25, 2.1, 9.7); S.target.position.set(0, 0.4, 5); S.target.updateMatrixWorld();
-  return <><hemisphereLight args={[dia > 0.5 ? "#dfe6ff" : "#9695e2", dia > 0.5 ? "#e6c0c8" : "#4a3fb0", mix(0.82 + 0.25 * banho, 1.6, dia)]} /><primitive object={D} /><primitive object={D.target} />{banho > 0.01 ? <><primitive object={S} /><primitive object={S.target} /></> : null}<directionalLight color={dia > 0.5 ? "#fff4e0" : banho > 0.4 ? "#ffcf9a" : "#bcc0ec"} position={[alvo[0] - 0.8, alvo[1] + 1.6, alvo[2] + 4]} intensity={0.42 * Math.min(frente, 1) + 0.1 * Math.max(0, frente - 1)} /></>; };
+  PELE.value.set(dia > 0.5 ? 1.05 : 0.92, 1, dia > 0.5 ? 0 : 1); LUME.value.set(alvo[0] + (banho > 0.4 ? -0.3 : 0.55), alvo[1] + 1.9, alvo[2] + 2.1, 1);
+  return <><hemisphereLight args={[dia > 0.5 ? "#dfe6ff" : "#8088d6", dia > 0.5 ? "#e6c0c8" : "#d9a07a", mix(0.72 + 0.25 * banho, 1.6, dia)]} /><primitive object={D} /><primitive object={D.target} />{banho > 0.01 ? <><primitive object={S} /><primitive object={S.target} /></> : null}<directionalLight color={dia > 0.5 ? "#fff4e0" : banho > 0.4 ? "#ffcf9a" : "#ffe6cf"} position={[alvo[0] - 0.8, alvo[1] + 1.6, alvo[2] + 4]} intensity={0.42 * Math.min(frente, 1) + 0.1 * Math.max(0, frente - 1)} /></>; };
 
 // ---------------- o corredor
 const MAD = ["#d99650", "#e0a05a", "#cf8a45", "#dc9c56"], NOITE = "#a5a6ff";
