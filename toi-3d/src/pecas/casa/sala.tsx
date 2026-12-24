@@ -1,4 +1,5 @@
-// A SALA DA CASA (arte 2). Mesma planta e mesmas props da `Sala5` do TP5; peças soltas com as mesmas props das velhas. A porta da rua entra pronta em `folha` (é de outra peça); o sofá também.
+// A SALA DA CASA (arte 2). Mesma planta e mesmas props da `Sala5` do TP5; peças soltas com as mesmas props das velhas. A porta da rua já vem fechada; para abrir ou tremer, passe `folha={<FolhaRua … />}` (`sala-porta.tsx`); o sofá também.
+import { FolhaRua } from "./sala-porta";
 import React from "react";
 import * as THREE from "three";
 import { V3, mix } from "../../v4/num";
@@ -17,7 +18,7 @@ export type SalaP = { t: number; cam: V3; /** paredes e teto a tirar: N S L O T 
   /** televisão em cima da cômoda: true = desligada, número = quanto acesa */ tv?: boolean | number; semCesta?: boolean; /** de manhã: céu claro na janela, sol no chão, abajur apagado (luz: `LuzSalaDia`) */ dia?: boolean; /** luar da janela no chão, 0..1 */ luar?: number };
 /** a sala inteira. Junto: `luz: <LuzSala alvo={…} />` */
 export const Sala: React.FC<SalaP> = ({ t, cam, sem = "", folha, dia, hora = dia ? 9.2 : 20.35, ab = dia ? 0 : 1, cort, bule = [0, 0, 0], depois, chuva = dia ? 0 : 1, semPolt, semMesinha, semAbajur, semCao, caoBoca, tapete = true, rua, tv, semCesta, luar = 1, children }) => { const n = (l: string) => !sem.includes(l);
-  return (<Traco.Provider value={0.011}><Tacos tapete={tapete} />{tapete ? <Tapete2 /> : null}{n("T") ? <Teto /> : null}{n("N") ? <ParedeN hora={hora} t={t} depois={depois} /> : null}{n("S") ? <><ParedeS depois={depois} chuva={chuva} rua={rua} dia={dia} t={t} folha={folha} /></> : null}<Luar dia={dia} k={luar * mix(1, 0.6, ab)} />{n("O") ? <ParedeO depois={depois} /> : null}{n("L") ? <ParedeL depois={depois} /> : null}
+  return (<Traco.Provider value={0.011}><Tacos tapete={tapete} />{tapete ? <Tapete2 /> : null}{n("T") ? <Teto /> : null}{n("N") ? <ParedeN hora={hora} t={t} depois={depois} /> : null}{n("S") ? <><ParedeS depois={depois} chuva={chuva} rua={rua} dia={dia} t={t} folha={folha ?? <FolhaRua t={t} />} /></> : null}<Luar dia={dia} k={luar * mix(1, 0.6, ab)} />{n("O") ? <ParedeO depois={depois} /> : null}{n("L") ? <ParedeL depois={depois} /> : null}
     {cort === false ? null : <Cortina {...(cort as any)} t={(cort as any)?.t ?? t} />}{semPolt ? null : <PoltronaVo />}{semPolt || semCesta ? null : <CestaDeLa />}{semAbajur ? null : <Abajur2 cam={cam} ac={ab} t={t} />}{semMesinha ? null : <Mesinha bule={bule} />}{semCao ? null : <CaoDePano boca={caoBoca} />}{tv === undefined || tv === false ? null : <Televisao p={[SX - 0.2, 0.581, 0.33]} ry={-Math.PI / 2} s={0.86} liga={tv === true ? 0 : tv} />}{children}</Traco.Provider>); };
 
 /** foco com alvo próprio: a sombra é a da cúpula, da poltrona, da cortina */
