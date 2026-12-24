@@ -8,7 +8,7 @@ import { Forma, Nariz, Orelhas, cabeca } from "./volume";
 import { Cara, Rosto, cara, proprio, vai } from "./traco";
 
 export const ROSTO: Rosto = {
-  olho: { th: 0.33, w: 0.078, h: 0.158, ci: 0.044, co: 0.03, pico: 0.05, cheio: 0.95, fundo: 0.6, fcheio: 0.88, irx: 0.071, iry: 0.134, ix: -0.02, iy: -0.004, cor: "#e0982e", lc: 0.02, lb: 0, rabo: [0.003, 0.03], cil: [[0.6, 0.032, 1.0], [0.9, 0.036, 0.55]], feliz: [0.8, 0.05] },
+  olho: { limpo: true, th: 0.33, w: 0.078, h: 0.158, ci: 0.044, co: 0.03, pico: 0.05, cheio: 0.95, fundo: 0.6, fcheio: 0.88, irx: 0.071, iry: 0.134, ix: -0.02, iy: -0.004, cor: "#e0982e", lc: 0.02, lb: 0, rabo: [0.003, 0.03], cil: [[0.6, 0.032, 1.0], [0.9, 0.036, 0.55]], feliz: [0.8, 0.05] },
   sobr: { l: 0.145, g: [0.022, 0.035, 0.018], arco: 0.038, pico: 0.52, y: -0.166, x: 0.03, cai: 0.07, cor: "#6d3616", tipo: "lisa", mov: 0.75, e: { y: -0.156, cai: 0.11 }, d: { y: -0.16 } },
   boca: { w: 0.6, lw: 0.023, afina: 0.4, arco: 0.0065, y: 0.004, canto: [0.026, 0], labio: [0.034, 0.02, 0.0085], dente: { h: 1.5, n: 7 } },
   rubor: [0.7, 0.2, 0.1, 0.07, 0.45],

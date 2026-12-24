@@ -78,6 +78,7 @@ Laje de prédio é plana (10,29 · 13,39 · 16,49…, um andar = 3,1). **7,99 e 
 ⏱ **Quanto custa.** Placa do notebook, fria, 1920×1080: 0,33 s por quadro (um pedaço de 6 a 7 s leva de 70 a 130 s). Todo pedido paga antes uns 20 s de preparo: junte as fotos num pedido só. Ela é uma fila única e recusa com o processador acima de ≈ 92 °C; `partes.sh` espera e tenta de novo. Máquina de apoio, 960×540: 12 fotos em 2 a 5 minutos, conforme a fila; desligada das 20h20 à 0h de Brasília. Placa quente e quer ver movimento? `ESC=0.3 ABAS=8 src/cidade/ferramentas/foto.sh TP5 0-6@6 nome 6 384` (6 quadros por segundo, pequenos: 12 s de cena em 7 minutos).
 
 **Foto rápida, sem filme:** `W=1280 H=720 src/cidade/ferramentas/ver.sh "x,y,z,ax,ay,az,fov,hora; …" nome` tira a foto no estúdio (máquinas de apoio) com a arte nova; `HOJE=1` põe a velha antes. A pasta é fotografada como está: não peça foto no meio de uma edição.
+**Mais rápida ainda, só o que é fixo:** `apoio node src/cidade/ferramentas/perto.mjs "saida%.jpg" "x,y,z,ax,ay,az,fov,hora; …" "chao,ruas,agua,l-lago"` tira em ≈ 15 s, sem fila e sem placa, um pedaço da cidade ou uma peça solta com a matéria de verdade (sem gente, carro nem capim). Os nomes das partes estão no topo do arquivo.
 
 ## Não faça
 - `Sol`, `LuzQuarto`, céu ou névoa da v4 dentro do plano: já existe um sol, e viram dois. Hook dentro da função do plano.
