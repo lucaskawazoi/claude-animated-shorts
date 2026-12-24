@@ -22,6 +22,7 @@ import { VELHO } from "../tp7/velho-corpo";
 import { EscolaFora } from "../pecas/cantina/escola-fora";
 import { CadernoTadeu, RelogioXadrez } from "../pecas/parque/serio";
 import { Mochila } from "../pecas/roupa/rua";
+import { MochilaPendurada } from "../pecas/aula/detalhes";
 import { Mosca } from "../tp2/coisas-c01";
 import { berra } from "./cena01";
 import type { Plano10 } from "./ep10";
@@ -182,7 +183,7 @@ const k202 = (c: Ctx): Saida => { const cam: Cam = { p: [0.17, 1.06, 6.35], l: [
 const festeja = (gx: number, i: number, o: PoseP = {}) => (u: number): Pose => { const s = Math.abs(Math.sin(u * 7.2 + i * 1.7)); return soma(seq(0, [[0, [i % 3 === 1 ? F.alegre : F.grito, { sweat: 0, tears: 0, shk: 0, mo: 0.95, mc: 0.95, mw: 0.95, gx, gy: 0.32, bags: 0.2, sh: 0.3, cp: -0.06, m0: i % 2 ? M.altoV : [0.5, 0.35, 0.4], m1: M.altoV, h0: i % 2 ? "punho" : "aberta", h1: "punho" }, o]]]), { y: 0.2 * s, p0: 0.5 * s, p1: 0.5 * s, mo: -0.2 * Math.max(0, Math.sin(u * 13 + i * 1.7)), nr: 0.06 * Math.sin(u * 7.2 + i) }); };
 const no = (x: number, y: number, z: number): V3 => [x * 0.7, y, 3.2 + z * 0.7];
 /** mochilas para o alto */
-const Voam: React.FC<{ u: number; z: number; x?: number }> = ({ u, z, x = 0 }) => <>{["#e8453b", "#4f7df0", "#ffc42e", "#5fbf6a"].map((k, i) => { const h = Math.max(0, u - 0.04 * i), y = 1.5 + 0.25 * (i % 2) + 2.6 * h - 2.9 * h * h; return h > 0 && y > 0.9 ? <group key={k} position={[x - 1.35 + 0.9 * i + 0.2 * h * (i - 1.5), y, z - 0.25 * (i % 2)]} rotation={[h * 3 + i, h * 2, h * (i % 2 ? 4 : -4)]}><Caixa s={[0.22, 0.26, 0.12]} m="brim" c={k} rd={0.05} /><Caixa s={[0.16, 0.1, 0.05]} p={[0, -0.05, 0.07]} m="brim" c="#2f3f88" rd={0.02} /></group> : null; })}</>;
+const Voam: React.FC<{ u: number; z: number; x?: number }> = ({ u, z, x = 0 }) => <>{["#e8453b", "#4f7df0", "#ffc42e", "#5fbf6a"].map((k, i) => { const h = Math.max(0, u - 0.04 * i), y = 1.5 + 0.25 * (i % 2) + 2.6 * h - 2.9 * h * h; return h > 0 && y > 0.9 ? <group key={k} position={[x - 1.35 + 0.9 * i + 0.2 * h * (i - 1.5), y, z - 0.25 * (i % 2)]} rotation={[h * 3 + i, h * 2, h * (i % 2 ? 4 : -4)]}><group scale={0.85}><MochilaPendurada p={[0, -0.24, 0]} c={k} i={i} /></group></group> : null; })}</>;
 // 02l · «E a escola inteira grita…» · o quadro da abertura do filme, igual: a cara dele no meio, as bocas em volta, o avô atrás. Só que é festa. CARETA «choque», em corte seco: ele não entende. Volta a ser sério, e desconfia.
 // Em quadro: ele no centro · Teo, Duda, Bia, Beto, Lia e o menorzinho, nos lugares da capa · mais cinco na escada · o avô, na porta, de mão para trás.
 // Câmera: o mesmo tranco para trás da 01b. Ao fundo mexe: todo mundo pula, mochilas no ar.
