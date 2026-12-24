@@ -2,6 +2,7 @@
 // Planta (x leste, z sul): torre 147,2–152,8 com a porta em z −35,6 · corredor x 131,2–156,4 e z −43…−39,9 (janelas para o sul) · cantina a leste (156,4–167,6)
 // · sala ao norte do corredor, girada −90°: lousa a leste, janelas ao norte (a serra), porta em x 135,3 · pátio em z −57…−80.
 import { armario2 } from "../../pecas/rua/escola-fora";
+import { abrigoBici, gradilBici, muroTorre } from "../../pecas/rua/escola-patio";
 import { golPatio2 } from "../../pecas/rua/escola-gol";
 import { arvoreEm } from "../../pecas/rua/arvore";
 import { alaEsc2, cantinaEsc2, torreEsc2, lampiao2 } from "../../pecas/rua/publicos";
@@ -47,11 +48,12 @@ export const fixo = (o: Obra) => {
     o.cx([150 + s * 13.2, 0.16, -20], [8.6, 0.32, 5.6], "#d9a27a", { m: M.tijolo, ol: 0.025 }); o.cx([150 + s * 13.2, 0.29, -20], [8.2, 0.14, 5.2], "#69b84f", { m: M.grama, ol: 0 }); if (s > 0) arvore(o, 163.2, -20, 1.5, 2); for (const [a, b] of [[-3, 1.6], [3, 1.5], [-2.8, -1.7], [2.9, -1.6]]) moita(o, 150 + s * 13.2 + a, -20 + b, 0.9, a > 0 ? "#ffd23f" : "#ff8fc0"); o.em([150 + s * 13.2, YL, -16.3], 0, () => banco(o)); }
   arvore(o, 129.4, -29.5, 1.35, 1); arvore(o, 170.4, -12.5, 1.4, 2);
   // bicicletário, mastro
+  if (o.v2) { abrigoBici(o); gradilBici(o); } else {
   for (let i = 0; i < 6; i++) { const x = 137 + i * 0.75; o.barra([x, YL, -28.4], [x, 0.85, -28.4], 0.025, "#8f6fe0", { m: M.metal, ol: 0.012, perto: true }); o.barra([x, YL, -29], [x, 0.85, -29], 0.025, "#8f6fe0", { m: M.metal, ol: 0.012, perto: true }); o.barra([x, 0.85, -28.4], [x, 0.85, -29], 0.025, "#8f6fe0", { m: M.metal, ol: 0.012, perto: true }); }
-  for (const [x, z] of [[136.6, -31.2], [141.6, -31.2]]) o.barra([x, 0, z], [x, 2.2, z], 0.05, "#5b5680", { m: M.metal, ol: 0.018 }); o.cx([139.1, 2.26, -30.6], [5.8, 0.1, 2.2], "#ffd23f", { r: [0.12, 0, 0], ol: 0.025 });
+  for (const [x, z] of [[136.6, -31.2], [141.6, -31.2]]) o.barra([x, 0, z], [x, 2.2, z], 0.05, "#5b5680", { m: M.metal, ol: 0.018 }); o.cx([139.1, 2.26, -30.6], [5.8, 0.1, 2.2], "#ffd23f", { r: [0.12, 0, 0], ol: 0.025 }); }
   o.cil([158.6, 0, -27], 0.5, 0.42, 0.4, "#d9cfdc", { m: M.pedra, ol: 0.02 }); o.cil([158.6, 0.4, -27], 0.07, 0.045, 7.4, "#f4f0fa", { m: M.metal, ol: 0.02 }, 10); o.esf([158.6, 7.9, -27], 0.24, "#ffb52e", { ol: 0.018 });
   // ---------- torre ----------
-  if (o.v2) { o.geo(corpoG()[0], [150, 0, -39.95], [1, 1, 5.9 / 5.95], CREME, { m: M.liso }); o.geo(arcoG(2.02, 2.5, 0.1, PI - 0.1, 6.5), [150, REL_T[1], -40.2], 1, AZUL, { m: M.telha }); torreEsc2(o, CREME); for (const k of [-1, 1]) { lampiao2(o, 150 + k * 2.36, 2.95, -33.55, -34); LAMPADAS.push(o.mundo([150 + k * 2.36, 2.9, -33.3])); } } else { o.geo(corpoG()[0], [150, 0, -39.95], 1, CREME, { m: M.reboco, ol: 0.045 }); o.geo(corpoG()[1], [150, 0, -34.42], [1, 1, 1], "#ffe2a6", { m: M.reboco, ol: 0.03 }); o.geo(corpoG()[0], [150, 0.001, -34.3], [0.999, 0.999, 0.32 / 5.95], CREME, { m: M.reboco, ol: 0 });
+  if (o.v2) { o.geo(corpoG()[0], [150, 0, -39.95], [1, 1, 5.9 / 5.95], CREME, { m: M.liso }); o.geo(arcoG(2.02, 2.5, 0.1, PI - 0.1, 6.5), [150, REL_T[1], -40.2], 1, AZUL, { m: M.telha }); torreEsc2(o, CREME); for (const k of [-1, 1]) muroTorre(o, k, CREME); for (const k of [-1, 1]) { lampiao2(o, 150 + k * 2.36, 2.95, -33.55, -34); LAMPADAS.push(o.mundo([150 + k * 2.36, 2.9, -33.3])); } } else { o.geo(corpoG()[0], [150, 0, -39.95], 1, CREME, { m: M.reboco, ol: 0.045 }); o.geo(corpoG()[1], [150, 0, -34.42], [1, 1, 1], "#ffe2a6", { m: M.reboco, ol: 0.03 }); o.geo(corpoG()[0], [150, 0.001, -34.3], [0.999, 0.999, 0.32 / 5.95], CREME, { m: M.reboco, ol: 0 });
   o.geo(arcoG(2.02, 2.5, 0.1, PI - 0.1, 6.5), [150, REL_T[1], -40.2], 1, AZUL, { m: M.telha, ol: 0.045 }); o.geo(arcoG(1.5, 1.86, 0, PI, 0.4), [150, 2.05, -34.15], 1, LARANJA, { ol: 0.03 });
   for (const s of [-1, 1]) { o.cx([150 + s * 1.68, 1.02, -33.95], [0.36, 2.06, 0.4], LARANJA, { ol: 0.03 }); o.cx([150 + s * 2.35, 5.2, -33.95], [0.5, 1.5, 0.1], "#4e6fb8", { m: M.vidro, ol: 0.03 }); o.cx([150 + s * 2.35, 5.2, -33.93], [0.62, 0.08, 0.1], BRANCO, { ol: 0.01 }); }
   o.cx([150, 6.75, -33.92], [5.75, 0.3, 0.3], CORNIJA, { ol: 0.03 }); o.cil([150, REL_T[1] - 0, -34.02], 1.62, 1.62, 0.12, "#ffb52e", { r: [PI / 2, 0, 0], ol: 0.03 }, 40); o.cil([150, REL_T[1], -33.985], 1.36, 1.36, 0.1, "#fffdf2", { r: [PI / 2, 0, 0], ol: 0 }, 40); for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * PI; o.cx([150 + 1.12 * Math.sin(a), REL_T[1] + 1.12 * Math.cos(a), -33.95], [0.07, i % 3 ? 0.16 : 0.28, 0.03], "#25213b", { r: [0, 0, -a], ol: 0 }); }
