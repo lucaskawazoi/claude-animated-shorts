@@ -1,11 +1,12 @@
 // Peças miúdas do TP3 na arte 2 (cenas 1 a 3): lasanha, sapo, carta, casa do caracol, placa da rua enferrujada, caixa de correio do cabo.
 import React from "react";
 import * as THREE from "three";
-import { GEO, INK, Traco } from "../v4/malha";
+import { GEO, INK, Traco, desenho } from "../v4/malha";
 import { PI, V3, mix, rnd } from "../v4/num";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Caixa, Cano, Chapa, Copias, P, Torno, geo, superficie } from "../pecas/formas";
 import { grumo, nuvem } from "../pecas/comida/base";
+import { mat } from "../pecas/materia";
 import { Ninho } from "../pecas/miudos/ninho";
 import { Ave, PINTINHO } from "../pecas/bichos/aves";
 
@@ -100,3 +101,10 @@ export const MochilaDudaN: React.FC<{ p: V3; r?: V3; abre?: number; s?: number }
   {[-1, 1].map((k) => <Cano key={k} pts={[[k * 0.09, 0.13, -0.1], [k * 0.13, 0.03, -0.15], [k * 0.13, -0.08, -0.14], [k * 0.12, -0.14, -0.09]]} d={0.032} m="brim" c="#1c3f86" />)}<Cano pts={[[-0.035, 0.15, -0.09], [-0.025, 0.2, -0.1], [0.025, 0.2, -0.1], [0.035, 0.15, -0.09]]} d={0.015} m="corda" c="#1c3f86" />
   <group position={[0, 0.15, -0.09]} rotation={[-1.9 * abre, 0, 0]}><Caixa s={[0.35, 0.05, 0.2]} p={[0, 0.02, 0.1]} rd={0.024} m="brim" c="#e2352f" o={B} traco /><Caixa s={[0.05, 0.1, 0.012]} p={[0, -0.02, 0.203]} rd={0.005} m="couro" c="#8a5230" /><Caixa s={[0.066, 0.03, 0.008]} p={[0, -0.035, 0.211]} rd={0.004} m="latao" c="#e8c25a" /></group>
 </group></Traco.Provider>; };
+
+// ---------------- o lençol do bebê (07a, 07b): pano de bolinha jogado por cima da cabeça, com franzido e as duas orelhas de cabelo empurrando por baixo ----------------
+const lencolP = (a: number, v: number): V3 => { const R = 0.5, u = Math.min(1, v / 0.5), q = cl2((v - 0.42) / 0.58), f = (u * PI) / 2, dobra = 0.05 * Math.cos(9 * a + 1.4 * Math.sin(2 * a)) + 0.02 * Math.cos(16 * a + 1), tufo = [-0.85, PI - 0.85].reduce((n, c) => n + 0.16 * Math.exp(-((Math.atan2(Math.sin(a - c), Math.cos(a - c)) / 0.34) ** 2) - ((v - 0.31) / 0.13) ** 2), 0), r = R * Math.sin(f) + tufo + q * (0.04 + dobra) + 0.006 * Math.sin(5 * a + 9 * v), y = v < 0.5 ? -0.6 + R * Math.cos(f) + 0.6 * tufo : -0.6 - 0.44 * ((v - 0.5) / 0.5) - 0.05 * q * Math.cos(5 * a + 0.6); return [r * Math.cos(a), y, r * Math.sin(a)]; };
+const cl2 = (x: number) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
+const bolinhas = () => { const t = desenho("tp3-lencol", 0.3, 0.3, 900, (g0) => { const g = g0 as unknown as CanvasRenderingContext2D; g.fillStyle = "#dcebff"; g.fillRect(-0.15, -0.15, 0.3, 0.3); ([[-0.075, -0.075, "#ff9ac0"], [0.075, -0.075, "#5fb0ff"], [-0.075, 0.075, "#ffd23f"], [0.075, 0.075, "#ff9ac0"]] as [number, number, string][]).forEach(([x, y, c]) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, 0.034, 0, 7); g.fill(); }); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 0.3, 1 / 0.3); return t; };
+export const LencolN: React.FC = () => { const g = geo("tp3-lencol", () => { const nu = 180, nv = 70, Pt: number[] = [], U: number[] = [], I: number[] = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = (i / nu) * 2 * PI, v = Math.max(0.002, j / nv), ro = v * 1.25; Pt.push(...lencolP(a, v)); U.push(ro * Math.cos(a), ro * Math.sin(a)); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i; I.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1); } const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.Float32BufferAttribute(Pt, 3)); q.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); q.setIndex(I); q.computeVertexNormals(); return q; });
+  return <mesh geometry={g} material={mat("algodao", "#ffffff", { map: bolinhas(), lado: THREE.DoubleSide })} castShadow receiveShadow />; };

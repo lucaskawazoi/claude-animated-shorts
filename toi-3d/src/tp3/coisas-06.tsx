@@ -15,6 +15,8 @@ import { PI, V3, cl, mix, rnd } from "../v4/num";
 import { noVaral } from "./centro3";
 import { teto } from "../cidade/alturas";
 import { hora } from "../cidade/horas";
+import { arte2 } from "./novo";
+import { LencolN } from "./achados3";
 
 // ---------------- os cabos ----------------
 export type Fio = { c: THREE.CatmullRomCurve3; L: number };
@@ -141,7 +143,7 @@ const PassadicoV: React.FC<{ x0: number; x1: number; z0: number; z1: number; y: 
 export const Cueca = feito("malha", CuecaV);
 export const Dobrada = feito("algodao", DobradaV);
 export const Peca = feito("algodao", PecaV);
-export const Lencol6 = feito("algodao", Lencol6V);
+const Lencol6A = feito("algodao", Lencol6V); export const Lencol6: React.FC = () => (arte2() ? <LencolN /> : <Lencol6A />);
 export const Rampa = feito("madeiraPintada", RampaV);
 export const CabineGato = feito("metalPintado", CabineGatoV);
 export const PedraCara = feito("pedra", PedraCaraV);
