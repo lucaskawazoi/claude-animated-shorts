@@ -4,11 +4,12 @@ import React from "react";
 import * as THREE from "three";
 import { ell, rrect } from "../paint";
 import { V3, add3, cl, rnd, sm } from "./num";
-import { Gente } from "../pecas/arte";
+import { Gente, arte2 } from "../pecas/arte";
+import { Fio } from "../pecas/cabelo";
 import { Def, J, Pessoa, Pose, World, solve, Hand } from "./atuar";
 import { FaceTex } from "./rosto";
 import { roupa } from "./elenco";
-import { GEO, INK, Placa, TM, Traco, Tubo, desenho, dobra, inkM, toonM, useTubo } from "./malha";
+import { GEO, INK, Placa, TM, Traco, Tubo, desenho, dobra, fioLiso, inkM, toonM, useTubo } from "./malha";
 
 const v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
 const shell = (() => { const g = new THREE.SphereGeometry(0.507, 72, 56, 0, Math.PI), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.3 + 0.5, p.getY(i) / 1.3 + 0.5); uv.needsUpdate = true; return g; })();
@@ -59,7 +60,7 @@ const DC = new Map<string, THREE.BufferGeometry>();
 /** textura de fio de cabelo: riscos que descem do redemoinho e um anel de brilho largo */
 const fioT = (c: string, d: string) => desenho(`fio-${c}-${d}`, 4, 1, 256, (g) => { g.fillStyle = c; g.fillRect(-2, -0.5, 4, 1); g.lineCap = "round";
   for (let i = 0; i < 86; i++) { const x = -2 + (i / 86) * 4 + 0.02 * rnd(i), k = rnd(i * 3), y0 = -0.42 + 0.5 * rnd(i * 5), L = 0.2 + 0.55 * rnd(i * 7); g.strokeStyle = k > 0.66 ? d : `rgba(12,8,40,${0.1 + 0.16 * rnd(i * 9)})`; g.globalAlpha = k > 0.66 ? 0.5 : 1; g.lineWidth = 0.006 + 0.012 * rnd(i * 11); g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 0.03 * (rnd(i * 13) - 0.5), y0 + L * 0.5, x + 0.02 * (rnd(i * 17) - 0.5), Math.min(0.5, y0 + L)); g.stroke(); } g.globalAlpha = 1; });
-const fioM = (c: string, d: string) => toonM("#ffffff", "body", fioT(c, d));
+const fioM = (c: string, d: string) => (arte2() ? (fioLiso(c) as THREE.MeshToonMaterial) : toonM("#ffffff", "body", fioT(c, d)));
 /** ponto da cabeça: az = para a direita da tela (rad), el = altura (rad), r = distância do centro */
 const naBola = (az: number, el: number, r = 0.5) => new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(r);
 /** mecha que abraça a cabeça de `a` até `b` ([az, el]), afina na ponta e balança com a mola. `w` largura, `th` grossura, `alto` = quanto a ponta descola, `r` = altura da raiz */
@@ -220,7 +221,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
             <TM geo={cab ? cab.pele : GEO.esf} c={d.skin} mk="skin" />
             <mesh geometry={cab ? cab.folha : shell} material={face.mat} renderOrder={5} />
             {X?.Extras ? <X.Extras d={d} p={p} lod={lod} sx={sec[0]} sz={sec[1]} t={t} az={Math.atan2(camH.x, camH.z)} /> : null}
-            {X?.Cabelo ? <X.Cabelo sx={sec[0]} sz={sec[1]} tu={p.tu} lod={lod} p={p} gira={gira} semBone={semBone} inc={bone} rx={raiox} /> : <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />}
+            <Fio.Provider value={d.hairC}>{X?.Cabelo ? <X.Cabelo sx={sec[0]} sz={sec[1]} tu={p.tu} lod={lod} p={p} gira={gira} semBone={semBone} inc={bone} rx={raiox} /> : <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />}</Fio.Provider>
             <Oculos d={d} k={oculos} />
             {cabeca}
           </group></group>
