@@ -6,7 +6,7 @@ import type { Proprio } from "../../v4/rosto";
 import { PI, cl, mix, sm } from "../../v4/num";
 import { ell } from "../../paint";
 import { GEO, TM, toonM } from "../../v4/malha";
-import { ContornoOrelha, gau } from "../panos";
+import { ContornoOrelha, Dobra, gau } from "../panos";
 import { CORPO } from "../teo-corpo";
 import { Forma, Nariz } from "./volume";
 import { Cara, LILAS, Rosto, cara, pesos, proprio, vai } from "./traco";
@@ -57,5 +57,5 @@ const forma: Forma = (x, y, z, p0, o) => { const p = de(p0); antes(x, y, z, p, o
 const DOBRA = new THREE.TorusGeometry(0.5, 0.05, 8, 40, PI * 1.35);
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = jeito(p), w = pesos(p), ri = cl(p.mc * 0.8 + 0.3 * p.mo); return (<>
   <Nariz lod={lod} az={az} z={0.428} ri={c.boch} fun={0.7 * w.ra} n={{ y: -0.09, p: [0.146, 0.122, 0.17], sobe: 0.14, ol: [0, 0.85], risco: [0.054, 0.0085], torto: -0.004 }} />
-  {[-1, 1].map((s) => <group key={s} position={[s * 0.53, -0.07, -0.05]} rotation={[0.08, -s * 0.52, -s * (0.16 + 0.04 * ri)]}><TM geo={GEO.sphM} c="#ffffff" mk="skin" s={[0.085, 0.25, 0.195]} ol={0.9} />{lod < 2 ? <><ContornoOrelha s={[0.085, 0.25, 0.195]} /><mesh geometry={DOBRA} material={toonM(LILAS)} position={[s * 0.036, 0.012, 0.004]} rotation={[0, PI / 2, 0]} scale={[0.105, 0.143, 0.3]} /><mesh geometry={GEO.sphL} material={toonM("#ddd2ee")} position={[s * 0.028, -0.012, 0.012]} scale={[0.036, 0.1, 0.07]} /></> : null}</group>)}</>); };
+  {[-1, 1].map((s) => <group key={s} position={[s * 0.53, -0.07, -0.05]} rotation={[0.08, -s * 0.52, -s * (0.16 + 0.04 * ri)]}><TM geo={GEO.sphM} c="#ffffff" mk="skin" s={[0.085, 0.25, 0.195]} ol={0.9} />{lod < 2 ? <><ContornoOrelha s={[0.085, 0.25, 0.195]} /><Dobra geometry={DOBRA} material={toonM(LILAS)} position={[s * 0.036, 0.012, 0.004]} rotation={[0, PI / 2, 0]} scale={[0.105, 0.143, 0.3]} /><mesh geometry={GEO.sphL} material={toonM("#ddd2ee")} position={[s * 0.028, -0.012, 0.012]} scale={[0.036, 0.1, 0.07]} /></> : null}</group>)}</>); };
 export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, blush: 0, bags: 0, pesada: undefined, wr: false, lashes: false, proprio: desenho } });
