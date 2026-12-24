@@ -9,6 +9,8 @@ import { PI, V3, cl, mix, ns, rnd, sm } from "../v4/num";
 import { GEO, INK, Placa, Traco, desenho, toonM } from "../v4/malha";
 
 import { Dir } from "../v4/luz";
+import { Ambiente } from "../pecas/luz";
+import { Pele5 } from "./luz5";
 import type { Cam } from "../v4/palco";
 import { NaMao, arte2 } from "../pecas/arte";
 import * as N from "../pecas/casa/sala";
@@ -155,5 +157,9 @@ export const Relogio5: React.FC<PP<typeof Relogio5V>> = (p) => (arte2() ? <N.Rel
 export const Retrato5: React.FC<PP<typeof Retrato5V>> = (p) => (arte2() ? <N.Retrato {...p} /> : <Retrato5V {...p} />);
 export const Desenho5: React.FC<PP<typeof Desenho5V>> = (p) => (arte2() ? <N.Desenho {...p} /> : <Desenho5V {...p} />);
 export const CaoPano: React.FC<PP<typeof CaoPanoV>> = (p) => (arte2() ? <N.CaoDePano {...p} /> : <CaoPanoV {...p} />);
-export const Luz5: React.FC<PP<typeof Luz5V>> = (p) => (arte2() ? <N.LuzSala {...p} /> : <Luz5V {...p} />);
+/** a `LuzSala` comum com a mesma montagem, mais branca onde bate em gente: laranja só o leque do abajur na parede. Com a comum a pele da Lia lia laranja (145, 87, 64) */
+const Foco5: React.FC<{ a: V3; c: string; i: number; ang: number; pen: number; sombra?: boolean; dist: number }> = ({ a, c, i, ang, pen, sombra, dist }) => { const alvo = React.useMemo(() => new THREE.Object3D(), []); return <><primitive object={alvo} position={a} /><spotLight position={[LAMP5[0], LAMP5[1], LAMP5[2]]} target={alvo} color={c} intensity={i} angle={ang} penumbra={pen} distance={dist} decay={0.7} castShadow={sombra} shadow-mapSize={[1024, 1024]} shadow-camera-near={0.12} shadow-camera-far={5} shadow-bias={-0.0012} shadow-normalBias={0.012} shadow-radius={5} /></>; };
+const LuzSalaBranca: React.FC<PP<typeof N.LuzSala>> = ({ alvo, r = 2.6, k = 1, ab = 1, dir = [0.42, 0.95, 0.85], amb = 1 }) => { const [x, y, z] = LAMP5; return <><Pele5 e={1} volta={0.6} quente={0.25} /><Ambiente a={ab > 0.3 ? "noite" : "abajur"} i={mix(0.3, 0.42, ab) * k} /><hemisphereLight args={["#c4bfff", "#b98f92", mix(0.95, 0.62, ab) * k * amb]} /><Dir dir={dir} alvo={alvo} c="#fff0e2" i={mix(0.42, 1.2, ab) * k} r={r} far={16} sombra mole={0.34} />
+  {ab > 0.01 ? <><Foco5 a={[x, 0, z]} c="#ffcf9c" i={5 * ab * k} ang={1.06} pen={0.3} sombra dist={5} /><Foco5 a={[x, 3, z]} c="#ffa54c" i={4.6 * ab * k} ang={0.8} pen={0.22} dist={3} /><pointLight position={[x, y, z + 0.1]} color="#ffe0bd" intensity={1.25 * ab * k} distance={3.4} decay={1.2} /></> : null}</>; };
+export const Luz5: React.FC<PP<typeof Luz5V>> = (p) => (arte2() ? <LuzSalaBranca {...p} /> : <Luz5V {...p} />);
 export const Sala5: React.FC<Sala5P> = ({ porta = 0, treme, chave, naMac, ...p }) => (arte2() ? <N.Sala {...p} folha={<Folha5 abre={porta} treme={treme} chave={chave} t={p.t} naMac={naMac} />} /> : <Sala5V porta={porta} treme={treme} chave={chave} naMac={naMac} {...p} />);

@@ -3,8 +3,7 @@ import React from "react";
 import * as THREE from "three";
 import { Caixa, Cano, P, Torno, geo } from "../pecas/formas";
 import { arte2 } from "../pecas/arte";
-import { LuzSala } from "../pecas/casa/sala";
-import { PORTA5, SZ, Sala5 } from "./lugar-sala5";
+import { Luz5, PORTA5, SZ, Sala5 } from "./lugar-sala5";
 import { RuaNoiteNova } from "./rua-noite";
 import { PI, V3 } from "../v4/num";
 
@@ -21,4 +20,4 @@ const Idade: React.FC<{ i: 0 | 1 | 2 }> = ({ i }) => (i === 0 ? <group position=
 const Apoio: React.FC = () => (<group position={[0.2, 0, 0.42]}><Caixa s={[0.32, 0.036, 0.28]} p={[0, 0.242, 0]} rd={0.014} m="madeiraPintada" c="#ffd23f" o={{ lasca: 0.9, gasto: 1, sob: "#c08a54" }} />{[-1, 1].flatMap((a) => [-1, 1].map((b) => <Cano key={`${a}${b}`} pts={[[a * 0.115, 0.235, b * 0.09], [a * 0.145, 0, b * 0.115]]} d={0.034} m="madeira" c="#c98a44" />))}{[-1, 1].map((a) => <Cano key={a} pts={[[a * 0.13, 0.11, -0.1], [a * 0.13, 0.11, 0.1]]} d={0.018} m="madeira" c="#b5713a" />)}</group>);
 export const CenarioAmanha5: React.FC<{ t: number; cam: V3; i: 0 | 1 | 2 }> = ({ t, cam, i }) => { const c: V3 = [T[0] - cam[0], cam[1], T[2] - cam[2]]; return (<><group position={T} rotation={[0, PI, 0]}><Sala5 t={t} cam={c} sem="N" porta={1.45} rua semPolt semMesinha semAbajur semCao cort={false} hora={20.2}><RuaNoiteNova cam={c} t={t} /></Sala5></group><Idade i={i} /><Apoio /></>); };
 /** a luz da sala de noite no enquadramento da porta; no desenho velho, a que o plano já usava */
-export const LuzAmanha5: React.FC<{ velha: React.ReactNode }> = ({ velha }) => (arte2() ? <LuzSala alvo={[0, 0.8, 0]} r={2} dir={[-0.35, 1.1, 0.9]} /> : <>{velha}</>);
+export const LuzAmanha5: React.FC<{ velha: React.ReactNode }> = ({ velha }) => (arte2() ? <Luz5 alvo={[0, 0.8, 0]} r={2} dir={[-0.35, 1.1, 0.9]} /> : <>{velha}</>);
