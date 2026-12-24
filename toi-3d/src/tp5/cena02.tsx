@@ -56,12 +56,12 @@ const AvoM: React.FC<{ at: (u: number) => A; c: Ctx; cam: Cam; q?: number; seed?
 const HK = 0.56; // o saco solto no mundo tem este tamanho
 
 // 02a · «Até hoje de manhã, a sua vida era normal.» Estamos DENTRO da gaveta: escuro, ela abre, a luz corre pelos sacos dobrados, e ele, com a cara de ontem, escolhe. A mão desce e leva um.
-const p02a = (c: Ctx): Saida => { const { tt } = c, abre = 0.14, pega = Math.min(c.d - 1.15, 1.85), ab = ease("io", (tt - abre) / 0.62), tr = kick(tt - abre - 0.6, 26, 9), foi = tt > pega + 0.32;
+const p02a = (c: Ctx): Saida => { const { tt } = c, abre = 0.14, pega = Math.min(c.d - 1.15, 1.85), ab = ease("out", (tt + 0.03) / 0.6), tr = kick(tt - abre - 0.6, 26, 9), foi = tt > pega + 0.32;
   const alvo = mix3([0.45, 0.42, 0.62], [0.33, 0.2, 0.2], ease("io", (tt - pega) / 0.32)), volta = ease("io", (tt - pega - 0.36) / 0.45), mao = mix3(alvo, [0.2, 0.46, 0.55], volta);
   const at = (u: number): A => ({ p: seq(u, [[0, [F.neutro, { np: 0.5, gy: -0.9, cp: 0.2, sh: 0.3 }]], [abre + 0.7, [F.esperanca, { np: 0.42, gx: -0.8, gy: -0.8, ny: -0.25 }], 0.16], [abre + 1.12, [F.esperanca, { gx: 0.8, ny: 0.22, gy: -0.8 }], 0.18], [pega + 0.4, [F.alegre, { np: 0.2, ny: 0.05, o0: 1, o1: 1, fe: 0 }], 0.2]]), w: { pos: [0.02, -0.56, 0.8], ry: PI, w1: [mao, sm(pega - 0.35, pega - 0.05, u)], w0: [[-0.36, 0.26, 0.42], sm(abre - 0.1, abre + 0.1, u)], pl1: [0.8, -0.2, 0.5] } });
   const cam: Cam = { p: [0.0, 0.17 + 0.02 * tr, -0.44 + 0.05 * sm(0, c.d, tt)], l: [0.01, 0.35, 0.6], fov: 56, near: 0.01 };
   return S(cam, <><group position={[0, -0.56, 2.1]} rotation={[0, PI, 0]}><Quarto t={c.t} hora="manha" criado={false} semLuminaria /></group><DentroDaGaveta ab={ab} tirou={foi} /><Eu cara={CARAS.torto} at={at} {...k0(c, cam, 1, 1000)} />{foi ? <SacoDobrado p={[mao[0] - 0.04, mao[1] + 0.02, mao[2] - 0.06]} r={[0.3 + 0.7 * volta, 0.3, 0.1]} w={0.28} /> : null}</>,
-    { luz: <LuzQuarto hora="manha" alvo={[0, 0.2, 0.6]} r={1.8} dir={[0.4, 1.1, 1.0]} k={mix(0.12, 1, ab)} />, foco: [0, 0.45, 0.75], faixa: 1.1, boke: 1.4, ao: 0.1, tremor: tremor(tt, [[abre + 0.62, 0.02]]), dom: tt < 0.13 ? <AbsoluteFill style={{ background: "#120d2c", opacity: 0.85 * (1 - sm(0, 0.13, tt)) }} /> : undefined }); };
+    { luz: <LuzQuarto hora="manha" alvo={[0, 0.2, 0.6]} r={1.8} dir={[0.4, 1.1, 1.0]} k={mix(0.3, 1, ab)} />, foco: [0, 0.45, 0.75], faixa: 1.1, boke: 1.4, ao: 0.1, tremor: tremor(tt, [[abre + 0.62, 0.02]]) }); };
 
 /** as caras da semana, presas com pregador no varal do quarto */
 const SEMANA = [CARAS.foto, CARAS.medo, CARAS.dormiu, CARAS.estudou] as Cara[];
