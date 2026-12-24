@@ -1,5 +1,6 @@
 // TP8 · guarda-roupa: de noite (você: moletom, calça de pijama e meia; a Lia: pijama de patinho) e de piscina (camisa de lycra, bermuda e pé descalço).
 // Só troca as peças de `pessoa`: esqueleto, rosto e cabelo continuam os do elenco.
+import { CurativoArte } from "./miudos-arte3";
 import React from "react";
 import * as THREE from "three";
 import type { Def, Pessoa } from "../v4/atuar";
@@ -59,10 +60,10 @@ const faixaG = (() => { const N = 20, M = 6, R = [0.106, 0.061, 0.092], pt = (u:
 /** curativo cor de creme com um coração torto de giz de cera: foi ela que desenhou */
 const faixaT = () => tecido("tp8-faixa", 2, 1, 512, (g) => { g.fillStyle = "#ffd79a"; g.fillRect(-1, -0.5, 2, 1); g.fillStyle = "#ffe9c4"; g.fillRect(-0.36, -0.5, 0.72, 1); g.fillStyle = "#c98a4a"; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { g.beginPath(); g.arc(s * (0.48 + i * 0.12), -0.32 + j * 0.16, 0.024, 0, PI * 2); g.fill(); } g.strokeStyle = "#ff4f6d"; g.lineCap = "round"; for (let k = 0; k < 3; k++) { g.lineWidth = 0.05; g.beginPath(); for (let a = 0; a <= 1.02; a += 0.03) { const t = a * PI * 2, x = 0.017 * (13 * Math.sin(t) - 0) * Math.abs(Math.sin(t)) ** 1.2 * (1 - 0.18 * k) + 0.02, y = -0.0185 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * (1 - 0.16 * k); g.lineTo(x + 0.008 * Math.sin(a * 40 + k), y); } g.stroke(); } }, lona, 0.4);
 /** o curativo no espaço do pé (multiplique por `d.lR / 0,095`) */
-export const CurativoTenis: React.FC<{ s?: number }> = ({ s = 1 }) => <group position={[0, -0.036, 0.186]} scale={s}><TM geo={faixaG} c="#ffffff" mat={faixaT()} ol={0.45} /></group>;
+export const CurativoTenis: React.FC<{ s?: number }> = ({ s = 1 }) => arte2() ? <CurativoArte /> : <group position={[0, -0.036, 0.186]} scale={s}><TM geo={faixaG} c="#ffffff" mat={faixaT()} ol={0.45} /></group>;
 /** o pé que tem o curativo: 0 = o direito dele (−x) */
 export const PE_CUR = 0;
 /** a mesma pessoa, com o curativo na ponta do tênis direito */
-export const comCurativo = (d: Def): Def => { const Pe0 = d.pessoa!.Pe!; return { ...d, get shorts() { return d.shorts; }, id: `${d.id}-cur`, pessoa: { ...d.pessoa!, Pe: (q) => <><Pe0 {...q} />{q.i === PE_CUR ? <group scale={q.d.lR / 0.095}><CurativoTenis /></group> : null}</> } }; };
+export const comCurativo = (d: Def): Def => { const Pe0 = d.pessoa!.Pe!; return { ...d, get shorts() { return d.shorts; }, id: `${d.id}-cur`, pessoa: { ...d.pessoa!, Pe: (q) => <><Pe0 {...q} />{q.i === PE_CUR ? <group scale={[-q.d.lR / 0.095, q.d.lR / 0.095, q.d.lR / 0.095]}><CurativoTenis /></group> : null}</> } }; };
 /** você de dia, da cena 4 em diante; e na rua de madrugada (cenas 1, 11 a 15) */
 export const EU_CUR = comCurativo(HEROI), EU_RUA_CUR = comCurativo(EU_RUA);

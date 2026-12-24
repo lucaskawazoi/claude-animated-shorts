@@ -1,0 +1,47 @@
+// TP8 · as peças soltas das cenas 6 a 13, na ARTE 2: a língua do elevador (o tapete do saguão), o ninho das cegonhas no ombro do gigante, o poste arrancado, o degrau do trampolim, a janela dele com o patinho.
+import React from "react";
+import * as THREE from "three";
+import { G } from "../paint";
+import { PI, V3, mix, rnd, sm } from "../v4/num";
+import { GEO, desenho } from "../v4/malha";
+import { Caixa, Cano, Copias, P, geo, superficie } from "../pecas/formas";
+import { mat } from "../pecas/materia";
+import { Pelo } from "../pecas/bichos/pelo";
+import { Ninho } from "../pecas/miudos/ninho";
+import { PosteNovo } from "../pecas/noite/noite";
+import { CortinaQ, JanelaQ, VaraoQ } from "../pecas/quarto/janela";
+import { PatoBanho } from "../pecas/casa/banheiro";
+
+// ---------------- a língua: passadeira de veludo com barra dourada; de língua mesmo, só o sulco e as bolinhas
+const linguaT = () => desenho("tp8-lingua", 0.62, 1.44, 900, (g: G) => { const W = 0.31, H = 0.72; g.fillStyle = "#e92f52"; g.fillRect(-W, -H, 2 * W, 2 * H); for (let i = 0; i < 420; i++) { const x = -W + 2 * W * rnd(i), y = -H + 2 * H * rnd(i * 3); g.fillStyle = i % 2 ? "rgba(255,140,158,0.55)" : "rgba(168,12,52,0.35)"; g.beginPath(); g.arc(x, y, 0.004 + 0.004 * rnd(i * 5), 0, 7); g.fill(); } const s = g.createLinearGradient(-0.05, 0, 0.05, 0); s.addColorStop(0, "rgba(140,6,44,0)"); s.addColorStop(0.5, "rgba(140,6,44,0.75)"); s.addColorStop(1, "rgba(140,6,44,0)"); g.fillStyle = s; g.fillRect(-0.05, -H, 0.1, 1.9 * H);
+  for (const k of [-1, 1]) { g.fillStyle = "#ffc845"; g.fillRect(k * 0.262 - 0.011, -H, 0.022, 2 * H); g.fillStyle = "#b9701c"; g.fillRect(k * 0.24 - 0.002, -H, 0.004, 2 * H); for (let i = 0; i < 36; i++) { g.fillStyle = "#b9701c"; g.beginPath(); g.moveTo(k * 0.262, -H + i * 0.04); g.lineTo(k * 0.262 + 0.008, -H + i * 0.04 + 0.009); g.lineTo(k * 0.262, -H + i * 0.04 + 0.018); g.lineTo(k * 0.262 - 0.008, -H + i * 0.04 + 0.009); g.fill(); } } });
+/** `k` 0..1 = quanto desenrolou (1,44 m); `w` = largura. Sai de z = 0 para +z */
+export const LinguaArte: React.FC<{ k: number; w?: number; L?: number }> = ({ k, w = 0.62, L = 1.44 }) => k < 0.02 ? null : <group scale={[w / 0.62, 1, k * L]}>
+  <P geo={superficie("tp8-lingua-g", (u, v) => { const q = 2 * u - 1, pt = Math.max(0, (v - 0.8) / 0.2), l = 0.31 * Math.sqrt(1 - pt * pt * 0.97) * (1 - 0.05 * Math.sin(v * 6)); return [q * l, 0.05 + 0.03 * Math.abs(q) ** 3 - 0.026 * Math.exp(-((q / 0.13) ** 2)) * (1 - pt) + 0.01 * Math.sin(v * 21) * (1 - Math.abs(q)) + 0.03 * pt * pt, v]; }, 40, 60, 0.034)} m={mat("veludo", "#ffffff", { map: linguaT(), uv: [1, 1], lado: THREE.DoubleSide, gasto: 0, m: 0.14 })} traco={0.6} />
+  {/* no fim, o rolo que ainda não abriu */}{k < 0.93 ? <P geo={GEO.cyl} p={[0, 0.075, 1]} r={[0, 0, PI / 2]} s={[0.13, 0.52, 0.13 / Math.max(0.12, k * L)]} m="veludo" c="#c9203f" traco={false} /> : null}</group>;
+
+// ---------------- o ninho no ombro do gigante
+const cegonhaG = () => geo("tp8-cegonha", () => { const g = new THREE.SphereGeometry(0.5, 48, 36), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), cab = sm(0.02, 0.2, y); a.setXYZ(i, x * mix(1, 0.86, cab), y * 1.36 + 0.12, z * mix(1, 0.84, cab) + 0.06 * cab); } g.computeVertexNormals(); return g; });
+const bicoG = (k: 1 | -1) => superficie(`tp8-ceg-bico${k}`, (u, v) => { const a = u * PI, r = 0.1 * (1 - v) ** 0.75 * (1 + 0.05 * Math.sin(v * 20)); return [r * 1.05 * Math.cos(a), k * r * 0.8 * Math.sin(a) + 0.012 * k, 0.52 * v - 0.03]; }, 20, 20, 0.008);
+/** filhote de cegonha: penugem, bico comprido que ainda é grande demais, olho de sono */
+const Cegonha: React.FC<{ p: V3; ry: number; t: number; acorda: number; f: number }> = ({ p, ry, t, acorda, f }) => { const bo = acorda * (0.55 + 0.45 * Math.sin(t * 14 + f)); return <group position={[p[0], p[1] + 0.12 * acorda * Math.abs(Math.sin(t * 9 + f)), p[2]]} rotation={[0.06 * Math.sin(t * 2 + f), ry, 0.05 * Math.sin(t * 1.3 + f)]}>
+  <Pelo geo={cegonhaG()} c="#fffdf4" L={0.1} n={18} d={64} tufo={14} cai={0.12} raiz="#cfc3cf" />
+  {[-1, 1].map((k) => <Pelo key={k} geo={GEO.sph} c="#f1ecf2" p={[k * 0.46, -0.02, -0.02]} r={[0.2, 0, k * (0.35 + 0.7 * acorda * Math.abs(Math.sin(t * 11 + f)))]} s={[0.16, 0.52, 0.36]} L={0.05} n={12} d={60} raiz="#b9aebf" />)}
+  <Pelo geo={GEO.sph} c="#2f2a4a" p={[0, 0.84, -0.02]} r={[-0.25, 0, 0]} s={[0.12, 0.2, 0.12]} L={0.09} n={12} d={50} raiz="#1c1833" />
+  {[-1, 1].map((k) => <group key={k} position={[k * 0.2, 0.5, 0.41]} rotation={[-0.1, k * 0.42, 0]}><P geo={GEO.sph} s={[0.17, 0.17, 0.09]} m="louca" c="#ffffff" traco={false} /><P geo={GEO.sph} p={[-k * 0.012, -0.008, 0.03]} s={[0.098, 0.108, 0.05]} m="plasticoBrilho" c="#231a36" traco={false} /><P geo={GEO.sph} p={[0.02, 0.026, 0.05]} s={0.026} m="liso" c="#ffffff" o={{ em: "#ffffff", ei: 0.6 }} traco={false} /><P geo={GEO.hemi} p={[0, 0, 0]} r={[mix(1.45, -0.25, acorda), 0, 0]} s={[0.19, 0.19, 0.12]} m="pele" c="#ffd9c4" o={{ lado: THREE.DoubleSide }} traco={false} /></group>)}
+  <group position={[0, 0.4, 0.45]}><group rotation={[0.18 - 0.5 * bo, 0, 0]}><P geo={bicoG(1)} m="plastico" c="#ff8a2e" traco={0.5} />{[-1, 1].map((k) => <P key={k} geo={GEO.sph} p={[k * 0.045, 0.06, 0.08]} r={[0.2, 0, 0]} s={[0.012, 0.01, 0.04]} m="plastico" c="#a84a12" traco={false} />)}</group><group rotation={[0.18 + 0.42 * bo, 0, 0]}><P geo={bicoG(-1)} m="plastico" c="#f0741c" traco={0.5} />{bo > 0.1 ? <P geo={GEO.sph} p={[0, 0.006, 0.14]} s={[0.1, 0.03, 0.26]} m="pele" c="#ff6f86" traco={false} /> : null}</group></group></group>; };
+export const NinhoArte: React.FC<{ p: V3; t: number; acorda: number }> = ({ p, t, acorda }) => <group position={p}><group position={[0, 0.34, 0]} rotation={[0, 0.5, 0]}><Ninho p={[0, 0, 0]} t={t} s={3.3} /></group>{([[-0.5, 0.35, 0.3], [0.55, -0.2, 1.7]] as const).map(([x, z, f], i) => <Cegonha key={i} p={[x, 0.72, z]} ry={0.9 + 0.3 * i} t={t} acorda={acorda} f={f} />)}</group>;
+
+// ---------------- o poste que veio junto: o da rua, com o torrão de calçada e a fiação pendurada
+const torraoG = () => geo("tp8-torrao", () => { const g = new THREE.IcosahedronGeometry(0.5, 5), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), k = 1 + 0.16 * Math.sin(x * 11 + z * 5) + 0.1 * Math.sin(z * 17 - y * 9) + 0.07 * Math.sin(x * 29 + y * 23); a.setXYZ(i, x * k, Math.min(0.06, y * k), z * k); } g.computeVertexNormals(); return g; });
+export const PosteSolto: React.FC<{ t: number; i: number }> = ({ t, i }) => <><group rotation={[0, i * 2.1, 0]} scale={1.38}><PosteNovo t={t} /></group>
+  <P geo={torraoG()} p={[0, -0.04, 0]} s={[1.5, 1.35, 1.4]} m="terra" c="#7a4a2c" traco={false} /><Copias geo={geo("tp8-laje", () => new THREE.BoxGeometry(0.5, 0.09, 0.42))} ms={[[[0.1, 0.03, 0.16], [0.05, 0.3, 0.04]], [[-0.36, 0.01, -0.12], [-0.08, -0.4, 0.12]], [[0.3, 0.0, -0.3], [0.14, 0.9, -0.05]], [[-0.24, 0.02, 0.36], [0.05, 1.2, 0.1]]]} m="concreto" c="#c9b8c8" />
+  {Array.from({ length: 9 }, (_, j) => { const a = j * 0.7 + i, r = 0.4 + 0.2 * rnd(j); return <Cano key={j} pts={[[0.5 * r * Math.cos(a), -0.4, 0.5 * r * Math.sin(a)], [r * Math.cos(a), -0.72, r * Math.sin(a)], [1.15 * r * Math.cos(a + 0.4), -0.92 - 0.25 * rnd(j * 3), 1.15 * r * Math.sin(a + 0.4)]]} d={j % 3 ? 0.03 : 0.045} m={j % 3 ? "casca" : "borracha"} c={j % 3 ? "#8a5a34" : ["#e8433a", "#2f7fe0", "#ffd23f"][(j / 3) | 0]} traco={false} />; })}</>;
+
+// ---------------- o degrau de madeira do trampolim (8.19 e 8.20): dois caixotes pintados, tapete de borracha, um cantinho roído
+export const DegrauArte: React.FC = () => <group position={[0, 0, -6.75]}>{([[0.95, 0.7, 0.0, 0.2, "#ffd98a"], [0.75, 0.5, 0.19, 0.18, "#ff9f43"]] as const).map(([w, d, y0, h, c], n) => <group key={n} position={[0, y0, 0]}>{[-1, 1].map((k) => <Caixa key={k} s={[0.035, h - 0.03, d - 0.05]} p={[k * (w / 2 - 0.03), (h - 0.03) / 2, 0]} m="madeiraPintada" c={c} rd={0.006} o={{ gasto: 1.2, lasca: 0.6, sob: "#b98a55" }} />)}{[-1, 1].map((k) => <Caixa key={`f${k}`} s={[w - 0.06, h - 0.045, 0.028]} p={[0, (h - 0.03) / 2, k * (d / 2 - 0.02)]} m="madeiraPintada" c={c} rd={0.005} o={{ gasto: 1.3, lasca: 0.7, sob: "#b98a55", sem: n + k }} />)}{[0, 1, 2, 3].map((i) => <Caixa key={i} s={[w, 0.028, d / 4 - 0.012]} p={[0.004 * (i % 2), h - 0.014, -d / 2 + (i + 0.5) * (d / 4)]} m="madeiraPintada" c={i === 2 && n ? "#ffb969" : c} rd={0.006} o={{ gasto: 1.4, lasca: 0.6, sob: "#b98a55", sem: 9 + i + n * 5 }} />)}<Copias geo={GEO.sphL} ms={[-1, 1].flatMap((k) => [0, 1, 2, 3].map((i) => [[k * (w / 2 - 0.035), h + 0.001, -d / 2 + (i + 0.5) * (d / 4)], [0, 0, 0], [0.018, 0.007, 0.018]] as [V3, V3, V3]))} m="latao" c="#d8a44a" /></group>)}
+  <P geo={superficie("tp8-tapete-deg", (u, v) => [(u - 0.5) * 0.5, 0.376 + 0.0035 * Math.abs(Math.sin(u * 60)) + 0.03 * Math.max(0, u - 0.9) * 10 * Math.max(0, v - 0.8) * 5, (v - 0.5) * 0.34], 90, 8, 0.012)} m={mat("borracha", "#2f9bd0", { lado: THREE.DoubleSide, gasto: 0.6 })} traco={false} /></group>;
+
+// ---------------- 13.15: a janela dele, de dentro, com o patinho no peitoril. Origem no meio do vão
+export const JanelaPato: React.FC<{ t: number }> = ({ t }) => <group><JanelaQ p={[0, 0, 0]} w={1.62} h={1.02} hora="noite" t={t} aberta={0.55} cortina={0} vazada /><group position={[0.5, -0.578, 0.1]} rotation={[0, -0.6, 0]}><PatoBanho s={1.55} /></group></group>;
+void CortinaQ; void VaraoQ;
