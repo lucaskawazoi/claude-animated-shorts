@@ -125,7 +125,7 @@ export const viva = (p: Pose, t: number, seed = 0, a = 1): Pose => {
   return o;
 };
 /** fala: a boca abre pela energia da voz (0..1), por cima da cara */
-export const fala = (p: Pose, v: number, forma = 0): Pose => { if (v < 0.04) return p; const m = cl(v * 1.15); return { ...p, mo: Math.max(p.mo * 0.4, 0.12 + (0.5 - 0.55 * Math.max(0, Math.sin(forma * 1.7)) * 0.35) * m), /* boca redonda E muito aberta batia no nariz num rosto grande (TP9, 25 s) */ mw: Math.max(p.mw, 0.42 + 0.3 * m) * (0.9 + 0.14 * Math.sin(forma)), mc: p.mc * (1 - 0.75 * m), /* boca estreita e triste falando virava fenda alta (TP4, TP6) */ mr: cl(p.mr + 0.35 * Math.max(0, Math.sin(forma * 1.7))), te: Math.max(p.te < 0.75 ? p.te : 0.3, 0.3), mv: 0, ms: p.ms * 0.5 }; };
+export const fala = (p: Pose, v: number, forma = 0): Pose => { if (v < 0.04) return p; const m = cl(v * 1.15), ri = sm(0.2, 0.5, p.mc), abre = mix(1, sm(0.14, 0.32, v), ri); /* sorrindo e falando baixo, a fresta escura lia bigode (TP3): lábio fechado até a voz subir, e aí com dente */ return { ...p, mo: Math.max(p.mo * 0.4, (0.12 + (0.5 - 0.55 * Math.max(0, Math.sin(forma * 1.7)) * 0.35) * m) * abre), /* boca redonda E muito aberta batia no nariz num rosto grande (TP9, 25 s) */ mw: Math.max(p.mw, 0.42 + 0.3 * m) * (0.9 + 0.14 * Math.sin(forma)), mc: p.mc * (1 - 0.75 * m), /* boca estreita e triste falando virava fenda alta (TP4, TP6) */ mr: cl(p.mr + 0.35 * Math.max(0, Math.sin(forma * 1.7))), te: Math.max(p.te < 0.75 ? p.te : 0.3, 0.3 + 0.35 * ri), mv: 0, ms: p.ms * 0.5 }; };
 
 // ---------------- locomoção ----------------
 const TAU = PI * 2;
