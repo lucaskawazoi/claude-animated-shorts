@@ -1,15 +1,15 @@
 // Coisas do TP10 em ESBOÇO: servem para a câmera e a atuação. A peça boa (src/pecas/lojas/vigia.tsx, src/pecas/**) entra com o mesmo nome.
 import React from "react";
+import { CadeiraCozinha, MesaCozinha, MesaNua } from "../pecas/cozinha/mesa";
+import type { Quem } from "../pecas/cozinha/planta";
+import { Cozinha } from "../pecas/cozinha/sala";
+import { Enfeites } from "../pecas/festa/festa";
+import { BatenteCozinha, LuzBatente } from "../pecas/lojas/batente";
 import * as THREE from "three";
 import { V3, cl, mix, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 
-/** bebê enrolado (só cabeça e trouxa), zero no meio da trouxa, rosto para +z: `olho` 0 dorme..1.2 arregala · `sono` boca do bocejo 0..1 · `gx` olhar */
-export const Bebe10: React.FC<{ p: V3; r?: V3; s?: number; olho?: number; sono?: number; gx?: number; gy?: number }> = ({ p, r = [0, 0, 0], s = 1, olho = 1, sono = 0, gx = 0, gy = 0 }) => (<group position={p} rotation={r} scale={s}>
-  <TM geo={GEO.sph} c="#8fd0ff" mk="soft" p={[0, -0.12, 0]} s={[0.36, 0.44, 0.32]} /><TM geo={GEO.torF} c="#ffffff" p={[0, 0.06, 0.02]} r={[Math.PI / 2, 0, 0]} s={[0.27, 0.27, 0.36]} />
-  <TM geo={GEO.sph} c="#ffcfae" mk="skin" p={[0, 0.22, 0.02]} s={[0.36, 0.33, 0.33]} />{[-1, 1].map((k) => <React.Fragment key={k}><mesh geometry={GEO.sph} material={toonM("#1d1730", "skin")} position={[k * 0.07 + 0.012 * gx, 0.225 + 0.012 * gy, 0.172]} scale={[0.05, Math.max(0.008, 0.06 * olho), 0.02]} />{olho > 0.4 ? <mesh geometry={GEO.sph} material={toonM("#ffffff", "skin")} position={[k * 0.07 + 0.014, 0.24, 0.184]} scale={0.014} /> : null}<TM geo={GEO.sph} c="#ff9f98" noOl p={[k * 0.115, 0.165, 0.15]} s={[0.05, 0.03, 0.02]} /></React.Fragment>)}
-  <mesh geometry={GEO.sph} material={toonM("#8c3140", "skin")} position={[0, 0.145, 0.176]} scale={[0.03 + 0.03 * sono, 0.012 + 0.075 * sono, 0.02]} /><Seg a={[0, 0.375, 0.02]} b={[0.035, 0.44, 0.05]} r={0.016} r2={0.004} c="#7a4a2a" /></group>);
 
 /** janela vista da rua, com cortina acesa e uma sombra atrás. Zero no centro; 1 × 1,2. `acesa` 0..1 */
 export const Janela10: React.FC<{ p: V3; acesa?: number; quem?: "dente" | "conta" | "saudade" | "bebe"; t?: number; cor?: string }> = ({ p, acesa = 1, quem, t = 0, cor = "#ffd98a" }) => { const luz = React.useMemo(() => new THREE.MeshBasicMaterial(), []), S = "#7a4a3a"; luz.color.set("#2a2c5a").lerp(new THREE.Color(cor), acesa); const b = Math.sin(t * 1.9), so = (x: number, y: number, sx: number, sy: number, rz = 0, k = 0) => <mesh key={`${x}${y}${k}`} geometry={GEO.sph} material={toonM(S, "skin", undefined, { op: acesa })} position={[x, y, 0.012 + 0.002 * k]} rotation={[0, 0, rz]} scale={[sx, sy, 0.004]} />;
@@ -36,9 +36,12 @@ const SINO_C = new THREE.LatheGeometry([[0.012, 0], [0.012, 0.2], [0.018, 0.28],
 export const Corneta10: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={SINO_C} c="#ffc53a" r={[-Math.PI / 2, 0, 0]} /><TM geo={GEO.torF} c="#ffc53a" p={[0, -0.05, -0.16]} r={[0, Math.PI / 2, 0]} s={[0.17, 0.11, 0.17]} /><TM geo={GEO.torF} c="#e08a12" p={[0, 0, -0.42]} s={[0.165, 0.165, 0.1]} /></group>);
 /** o batente do TP10 por cima do de sempre: madeira lisa e um risco só, grosso, preto, de um ano no mesmo lugar. `novo` 0..1 = o risco fino da quarta-feira, um dedo acima */
 export const BATENTE: V3 = [0.85, 1.235, -1.876];
-export const Batente10: React.FC<{ novo?: number }> = ({ novo = 0 }) => (<group position={[BATENTE[0], 0, BATENTE[2]]}><Cx s={[0.35, 1.985, 0.03]} p={[0, 0.992, 0]} c="#fbe7c0" rd={0.008} />{[-0.12, -0.05, 0.03, 0.1].map((x, i) => <Cx key={i} s={[0.003, 1.9, 0.002]} p={[x, 0.99, 0.0152]} c="#e6cb98" rd={0.0005} />)}
-  <Cx s={[0.27, 0.021, 0.006]} p={[0, BATENTE[1], 0.0145]} r={[0, 0, 0.008]} c="#1d1626" rd={0.003} />{[0, 1, 2, 3, 4].map((i) => <Cx key={i} s={[0.2 + 0.03 * (i % 3), 0.004, 0.003]} p={[0.02 * Math.sin(i * 5), BATENTE[1] + 0.012 * Math.cos(i * 2.6), 0.0155]} r={[0, 0, 0.03 * Math.sin(i * 7)]} c="#2b2236" rd={0.001} />)}
-  {novo > 0 ? <Cx s={[0.24 * novo, 0.005, 0.003]} p={[-0.12 * (1 - novo), BATENTE[1] + 0.052, 0.0155]} c="#2b2236" rd={0.001} /> : null}</group>);
+/** o batente fica onde a cozinha acaba (z 4,2 dela). As cenas foram marcadas com o risco em z −1,876; aqui é a cozinha que anda, e a marcação não muda. A câmera está no corredor e vê a cozinha pelo vão */
+const VAO10: V3 = [0.33, 0, -1.951];
+export const LuzVao: React.FC<{ dia?: boolean; k?: number }> = ({ dia, k }) => <LuzBatente p={VAO10} hora={dia ? "dia" : "noite"} k={k} />;
+export const NoBatente: React.FC<{ t: number; novo?: number; dia?: boolean }> = ({ t, novo = 0, dia }) => <><group position={[0, 0, VAO10[2] - 4.2]}><Cozinha t={t} dia={dia ? 1 : 0} luz={dia ? 0 : 0.12} semFrente semVapor aceso={0} /><MesaCozinha t={t} semPao semCadeira={["mae"]} />{dia ? <Enfeites t={t} /> : null}</group><BatenteCozinha p={VAO10} parede={[2.93, 2.27]} chao={4} novo={novo} /></>;
+/** a cozinha de casa, inteira, com a mesa nua e as cadeiras de `quem`. Geladeira à DIREITA (x 1,98 · z −1,56, frente em −1,25), fogão à esquerda, janela no meio */
+export const Coz10: React.FC<Omit<React.ComponentProps<typeof Cozinha>, "semVapor"> & { quem?: Quem[]; mesa?: boolean }> = ({ dia = 0, luz = 1, aceso = 0, quem = ["eu", "vo"], mesa = true, ...o }) => <><Cozinha {...o} dia={dia} luz={dia ? 0 : luz} aceso={aceso} semVapor />{mesa ? <MesaNua /> : null}{quem.map((q) => <CadeiraCozinha key={q} q={q} />)}</>;
 /** lápis de carpinteiro, ponta em −x */
 export const Lapis10: React.FC<{ p: V3; r?: V3; s?: number; toco?: number }> = ({ p, r = [0, 0, 0], s = 1, toco = 1 }) => (<group position={p} rotation={r} scale={s}><Cx s={[0.13 * toco, 0.014, 0.014]} p={[0.02 + 0.065 * toco, 0, 0]} c="#e8453b" rd={0.004} /><TM geo={GEO.cone} c="#f2d2a0" p={[0.01, 0, 0]} r={[0, 0, Math.PI / 2]} s={[0.014, 0.022, 0.014]} /></group>);
 void mix; void sm;

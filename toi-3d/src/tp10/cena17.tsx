@@ -5,18 +5,25 @@ import { F, M, PoseP, anda, seq, soma } from "../v4/atuar";
 import { V3, cl, ease, mix, sm } from "../v4/num";
 import { GEO, TM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
-import { Cozinha, LuzCozinha, MESA } from "../v4/lugar-cozinha";
+import { LuzCozinha } from "../pecas/cozinha/luz";
+import { MesaNua } from "../pecas/cozinha/mesa";
+import { TAMPO as MESA } from "../pecas/cozinha/planta";
+import { Cozinha } from "../pecas/cozinha/sala";
+import { Enfeites } from "../pecas/festa/festa";
 import { AvoE } from "../elenco/objetos-adultos";
 import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";
 import type { Plano10 } from "./ep10";
 import { em, palavra } from "./tempo";
 import { A10, Ator, MEDICO } from "./gente10";
-import { BATENTE, Batente10, Lapis10 } from "./coisas10";
+import { BATENTE, Lapis10, LuzVao, NoBatente } from "./coisas10";
 import { maoDe } from "./lago10";
 
 const aqui = (c: Ctx, s: number) => s - (c.t - c.tt), PI = Math.PI;
-const festa = (c: Ctx, cam: Saida["cam"], o: { nos?: React.ReactNode; foco?: V3; faixa?: number; boke?: number; mesa?: boolean; novo?: number; escuro?: number }): Saida => ({ arte: 2, cam: { near: 0.04, far: 500, ...cam }, foco: o.foco, faixa: o.faixa ?? 0.9, boke: o.boke ?? 1.4, ao: 0.16, vin: 0.06, luz: <LuzCozinha hora="festa" alvo={[0, 0.8, -0.4]} r={2.4} k={0.78} amb={0.75} />, nos: <><Cozinha t={c.t} hora="festa" cam={cam.p} mesa={o.mesa === false ? false : "toalha"} lustre={{ acesa: false }} festa /><Batente10 novo={o.novo} />{o.nos}</> });
+type FP = { nos?: React.ReactNode; foco?: V3; faixa?: number; boke?: number; mesa?: boolean; novo?: number };
+const festa = (c: Ctx, cam: Saida["cam"], o: FP): Saida => ({ arte: 2, cam: { near: 0.04, far: 500, ...cam }, foco: o.foco, faixa: o.faixa ?? 0.9, boke: o.boke ?? 1.4, ao: 0.16, vin: 0.06, luz: <LuzCozinha dia={1} alvo={[0, 0.8, -0.4]} />, nos: <><Cozinha t={c.t} dia={1} luz={0} hora={16} min={10} semVapor aceso={0} />{o.mesa === false ? null : <MesaNua />}<Enfeites t={c.t} />{o.nos}</> });
+/** na porta da cozinha, com a festa lá dentro */
+const porta17 = (c: Ctx, cam: Saida["cam"], o: FP): Saida => ({ ...festa(c, cam, o), luz: <LuzVao dia />, nos: <><NoBatente t={c.t} dia novo={o.novo} />{o.nos}</> });
 /** chapéu de festa preso na cabeça (coordenada da cabeça); `voa` 0..: sai girando */
 export const Chapeu17: React.FC<{ c?: string; voa?: number; lado?: number }> = ({ c = "#ff5f8f", voa = 0, lado = 1 }) => (<group position={[lado * 1.1 * voa, 0.48 + 2.6 * voa - 2.4 * voa * voa, -1.7 * voa]} rotation={[-5 * voa, 0, lado * (0.12 + 4 * voa)]}><TM geo={GEO.cone} c={c} p={[0, 0.17, 0]} s={[0.34, 0.42, 0.34]} />{[0.05, 0.17].map((y, i) => <TM key={i} geo={GEO.torF} c={["#ffd23f", "#ffffff"][i]} p={[0, y - 0.02, 0]} r={[PI / 2, 0, 0]} s={[0.33 - 0.6 * y, 0.33 - 0.6 * y, 0.4]} />)}<TM geo={GEO.sph} c="#ffd23f" p={[0, 0.39, 0]} s={0.09} /></group>);
 /** o último bolinho, com a vela */
@@ -38,10 +45,10 @@ const b217 = (c: Ctx): Saida => { const { tt, d } = c, cam = { p: [mix(0.95, 1.0
   return festa(c, cam, { foco: [m[0], m[1], m[2]], faixa: 0.9, boke: 1.2, mesa: false, nos: <><Ator d={DUDA} c={c} cam={cam} q={1200} seed={5} at={(u) => { const a = at(u); return { p: seq(0, [[0, [F.neutro, a.p as PoseP]]]), w: a.w }; }} /><Cx s={[0.09, 0.045, 0.05]} p={[m[0], m[1] + 0.01, m[2] + 0.06]} r={[0.2, 0.4, 0.3]} c="#ff8fb8" rd={0.012} /><Ator d={HEROI} c={c} cam={cam} q={800} at={(u) => ({ p: seq(u, [[0, [F.desconfia, { ny: -0.35, gx: -0.5, gy: -0.6, np: 0.15 }]], [0.6, [F.espanto, { ny: -0.6, gx: -0.8, mo: 0.15 }], 0.15]]), w: { pos: [0.78, 0, 0.62], ry: -1.9, w0: [[0.5, 0.68, 0.45], 1] } })} /></> }); };
 // 17c · «E, no batente da porta, o seu avô faz um risco novo.» · o mesmo quadro da 12a, agora com sol: você de costas na madeira, de calcanhar no chão, sério de tão importante; ele deita o lápis em cima da sua cabeça e risca devagar, com a língua de fora.
 const EUB: V3 = [BATENTE[0], 0, -1.68], VOB: V3 = [0.22, 0, -1.5];
-const c17 = (c: Ctx): Saida => { const { tt, d } = c, k = cl((tt - 1.0) / 1.0), cam = { p: [mix(0.42, 0.5, tt / d), 1.1, mix(1.1, 0.8, tt / d)] as V3, l: [0.56, 0.96, -1.6] as V3, fov: 36 }, Y = BATENTE[1] + 0.055, V = (u: number): A10 => ({ p: seq(u, [[0, [F.sorriso, { ny: 0.35, gx: 0.6, gy: -0.1, h1: "punho" }]], [0.9, [F.determinado, { ny: 0.35, gx: 0.6, gy: 0.05, line: 0.4, h1: "punho", np: 0.05 }], 0.3]]), w: { pos: VOB, ry: 0.95, w1: [[mix(0.74, 0.92, k), Y + 0.03, BATENTE[2] + 0.1], 1] } });
-  return festa(c, cam, { mesa: false, novo: k, foco: [0.7, 1.05, -1.65], faixa: 0.8, boke: 1.5, nos: <><Ator d={VELHO} at={V} c={c} cam={cam} q={1400} seed={3} /><Ator d={HEROI} c={c} cam={cam} q={1400} at={(u) => ({ p: seq(u, [[0, [F.neutro, { gy: 0.7, m0: M.baixo, m1: M.baixo, mc: 0.15, tu: 0.4, sh: 0.1 }]], [1.6, [F.sorriso, { gy: 0.75, m0: M.baixo, m1: M.baixo, tu: 0.4 }], 0.3]]), w: { pos: EUB, ry: -0.05 } })} /><Lapis10 p={[mix(0.74, 0.97, k), Y, BATENTE[2] + 0.024]} r={[0.2, -0.9, 0.3]} s={1.3} /></> }); };
+const c17 = (c: Ctx): Saida => { const { tt, d } = c, k = cl((tt - 1.0) / 1.0), cam = { p: [mix(0.42, 0.5, tt / d), 1.1, mix(1.1, 0.8, tt / d)] as V3, l: [0.56, 0.96, -1.6] as V3, fov: 36 }, Y = BATENTE[1] + 0.055, V = (u: number): A10 => ({ p: seq(u, [[0, [F.sorriso, { ny: 0.35, gx: 0.6, gy: -0.1, h1: "punho" }]], [0.9, [F.determinado, { ny: 0.35, gx: 0.6, gy: 0.05, line: 0.4, h1: "punho", np: 0.05 }], 0.3]]), w: { pos: VOB, ry: 0.95, w1: [[mix(0.8, 0.905, k) - 0.02, Y + 0.03, BATENTE[2] + 0.1], 1] } });
+  return porta17(c, cam, { novo: k, foco: [0.7, 1.05, -1.65], faixa: 0.8, boke: 1.5, nos: <><Ator d={VELHO} at={V} c={c} cam={cam} q={1400} seed={3} /><Ator d={HEROI} c={c} cam={cam} q={1400} at={(u) => ({ p: seq(u, [[0, [F.neutro, { gy: 0.7, m0: M.baixo, m1: M.baixo, mc: 0.15, tu: 0.4, sh: 0.1 }]], [1.6, [F.sorriso, { gy: 0.75, m0: M.baixo, m1: M.baixo, tu: 0.4 }], 0.3]]), w: { pos: EUB, ry: -0.05 } })} /><Lapis10 p={[mix(0.8, 0.905, k), Y, BATENTE[2] + 0.024]} r={[0.2, -0.9, 0.3]} s={1.3} /></> }); };
 // 17c2 · «Um dedo acima do antigo.» · em cheio, na madeira: o risco grosso e preto de um ano; um palmo de nada acima, o risco novo, fino. Farelo de grafite caindo no sol. Você sai de baixo dele e vira para ver.
-const c217 = (c: Ctx): Saida => { const { tt, d } = c, y = BATENTE[1], sai = ease("io", (tt - 0.15) / 0.6), cam = { p: [mix(0.74, 0.77, tt / d), y + 0.07, mix(-1.28, -1.36, tt / d)] as V3, l: [0.86, y + 0.025, -1.88] as V3, fov: 34 }; return festa(c, cam, { mesa: false, novo: 1, foco: [0.86, y + 0.03, -1.86], faixa: 0.25, boke: 1.7, nos: <><Ator d={HEROI} c={c} cam={cam} q={700} at={() => ({ p: seq(0, [[0, [F.neutro, { gy: 0.8, tu: 0.3 }]]]), w: { pos: [EUB[0] + 0.05 * sai, -0.75 * sai, EUB[2]], ry: 0 } })} />{Array.from({ length: 14 }, (_, i) => { const v = (tt * 0.5 + i * 0.13) % 1; return <mesh key={i} geometry={GEO.sph} position={[0.76 + 0.018 * i, y + 0.055 - 0.2 * v * v, -1.85 + 0.02 * Math.sin(i * 3)]} scale={0.0022}><meshBasicMaterial color="#3a3040" transparent opacity={1 - v} /></mesh>; })}</> }); };
+const c217 = (c: Ctx): Saida => { const { tt, d } = c, y = BATENTE[1], sai = ease("io", (tt - 0.15) / 0.6), cam = { p: [mix(0.74, 0.77, tt / d), y + 0.07, mix(-1.28, -1.36, tt / d)] as V3, l: [0.86, y + 0.025, -1.88] as V3, fov: 34 }; return porta17(c, cam, { novo: 1, foco: [0.86, y + 0.03, -1.86], faixa: 0.25, boke: 1.7, nos: <><Ator d={HEROI} c={c} cam={cam} q={700} at={() => ({ p: seq(0, [[0, [F.neutro, { gy: 0.8, tu: 0.3 }]]]), w: { pos: [EUB[0] + 0.05 * sai, -0.75 * sai, EUB[2]], ry: 0 } })} />{Array.from({ length: 14 }, (_, i) => { const v = (tt * 0.5 + i * 0.13) % 1; return <mesh key={i} geometry={GEO.sph} position={[0.76 + 0.018 * i, y + 0.055 - 0.2 * v * v, -1.85 + 0.02 * Math.sin(i * 3)]} scale={0.0022}><meshBasicMaterial color="#3a3040" transparent opacity={1 - v} /></mesh>; })}</> }); };
 export const C17: Plano10[] = [
   { id: "17a", t0: em(17, 1, 0, -0.45), f: a17 }, { id: "17a2", t0: em(17, 2, 0, -0.2), f: a217 }, { id: "17b", t0: em(17, 3, 0, -0.15), f: b17 }, { id: "17b2", t0: em(17, 4, 0, -0.15), f: b217 }, { id: "17c", t0: em(17, 5, 0, -0.4), f: c17 }, { id: "17c2", t0: em(17, 6, 0, -0.2), f: c217 } ];
 void aqui; void palavra;
