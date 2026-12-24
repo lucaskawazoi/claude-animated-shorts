@@ -12,7 +12,8 @@ import { Halo } from "../tp2b/fios";
 import { Cantina, LuzCantina } from "../tp2b/lugar-cantina";
 import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { GilE, NoraE, mira } from "../elenco/objetos-adultos";
-import { Fio, Grudada, Portinha } from "./pecas";
+import { Fio, Grudada } from "./pecas";
+import { PortinhaNova } from "../pecas/ferro/robo";
 
 type Quem = [React.FC<any> | Def, V3, number, PoseP, any?];
 const Povo: React.FC<{ G: Quem[]; cam: V3; t: number }> = ({ G, cam, t }) => <>{G.map(([d, p, ry, ex, w], i) => { const q = { p: P0(ex), w: { pos: p, ry, ...w } }, C = typeof d === "function" ? d : null; return C ? <C key={i} at={() => q} t={t} t0={0} cam={cam} q={1400} seed={i} vida={0} /> : <Vivo key={i} d={d as Def} at={() => q} t={t} t0={0} cam={cam} q={1800} seed={i} semMola vida={0} />; })}</>;
@@ -22,7 +23,7 @@ const boca = (gx: number, ny = 0, h: any = "aberta"): PoseP => ({ ...F.espanto, 
 /** `porta`, `colheres`, `fio`: o que aparece */
 const capa = ({ porta = 1, fio = 1, perto = 0 }: { porta?: number; fio?: number; perto?: number }) => (c: Ctx): Saida => {
   const cam: Cam = { p: [0, 1.42, 5.0 - 0.35 * perto], l: [0, 1.46, 0], fov: 29 };
-  const pH = P0({ ...F.esperanca, ...seco, mo: 0.62, mc: 1, mw: 0.95, te: 0.55, blush: 0.5, gx: 0.05, ny: 0.06, nr: 0.08, cr: 0.04, m0: M.quadril, h0: "punho", m1: [0.86, 0.34, 0.3], h1: "aberta", tu: 0.12 }), wH = { pos: [-0.12, -0.36, 1.0] as V3, ry: 0.34, k: 1.06 };
+  const pH = P0({ ...F.esperanca, ...seco, mo: 0.4, mc: 1, mw: 0.85, te: 0.6, blush: 0.4, b0: 0.35, b1: 0.55, gx: 0.05, ny: 0.06, nr: 0.08, cr: 0.04, m0: M.quadril, h0: "punho", m1: [0.86, 0.34, 0.3], h1: "aberta", tu: 0.12 }), wH = { pos: [-0.12, -0.36, 1.0] as V3, ry: 0.34, k: 1.06 };
   const j = solve(HEROI, pH, wH), na = (p: V3) => naCabeca(HEROI, j, p), dir = new THREE.Vector3(-0.86, 0.34, 0.4).normalize(), qR = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(j.root));
   const zP = dir.clone().applyQuaternion(j.qh).applyQuaternion(qR), pP = na([dir.x * 0.445, dir.y * 0.445, dir.z * 0.445]);
   const ombro = (i: number, dx: number, dy: number, dz: number): V3 => { const [x, y, z] = W3(j, j.sho[i]); return [x + dx, y + dy, z + dz]; }, cot = (i: number, dx: number, dy: number, dz: number): V3 => { const [x, y, z] = W3(j, j.elb[i]); return [x + dx, y + dy, z + dz]; };
@@ -42,10 +43,10 @@ const capa = ({ porta = 1, fio = 1, perto = 0 }: { porta?: number; fio?: number;
   return { cam, luz: <LuzCantina alvo={[0, 1.2, 0.5]} r={3.4} facho={0} dir={[-0.4, 0.8, 1]} />, foco: 4.0, faixa: 5, boke: 1.0, ao: 0.16, sat: 0.18, contraste: 0.08, vin: 0.08,
     nos: <><Cantina c={c} cam={cam} cheia={0} semNora semGil semPedra planta={0} /><Povo G={G} cam={cam.p} t={c.t} />
       {C.map(([p, a], i) => <Grudada key={i} p={p} ang={a} i={i} s={2.1} />)}
-      {porta ? <><Halo p={[pP[0] - 0.05, pP[1] + 0.05, pP[2] + 0.3]} s={1.0} cam={cam.p} c="#ffd86a" op={0.4} o={3} /><group position={pP} quaternion={mira(zP)}><Portinha s={0.25} giro={0.3} /></group></> : null}
+      {porta ? <><Halo p={[pP[0] - 0.05, pP[1] + 0.05, pP[2] + 0.3]} s={1.0} cam={cam.p} c="#ffd86a" op={0.4} o={3} /><group position={pP} quaternion={mira(zP)}><PortinhaNova s={0.27} giro={0.3} luz={1} /></group></> : null}
       {fio ? <Fio pts={[ombro(0, -0.05, -0.62, 0.3), ombro(0, -0.35, -0.72, 0.42), ombro(0, -0.62, -0.5, 0.45), ombro(0, -0.78, -0.62, 0.5), ombro(0, -0.92, -0.42, 0.5)]} r={0.026} /> : null}</>, dom: null };
 };
-const CAPAS = [capa({ porta: 1, fio: 0 }), capa({ porta: 0, fio: 1 }), capa({ porta: 1, fio: 0, perto: 1 })];
+export const CAPAS = [capa({ porta: 1, fio: 0 }), capa({ porta: 0, fio: 1 }), capa({ porta: 1, fio: 0, perto: 1 })];
 export const N_CAPAS14 = CAPAS.length;
 export const Capas14: React.FC = () => {
   const fr = useCurrentFrame(), { width, height } = useVideoConfig(), [h] = useState(() => delayRender("fonte da capa")), [ok, poe] = useState(false);

@@ -3,7 +3,7 @@ import React from "react";
 import * as THREE from "three";
 import { GEO, INK, Seg, TM, toonM, useTubo } from "../v4/malha";
 import { Parafuso, Roda } from "../v4/lugar-relogio";
-import { Colher } from "../v4/coisas-l2";
+import { ColherNova } from "../pecas/comida/talher";
 import { V3, PI, rnd } from "../v4/num";
 
 const casca = new THREE.SphereGeometry(1, 40, 20, 0, PI * 2, 0, PI * 0.34);
@@ -23,7 +23,7 @@ export const Portinha: React.FC<{ s?: number; c?: string; abre?: number; giro?: 
   </group></group></group>);
 
 /** colher grudada: concha encostada em `p`, cabo saindo para `ang` (rad, no plano da câmera) */
-export const Grudada: React.FC<{ p: V3; ang: number; s?: number; i?: number; vira?: number }> = ({ p, ang, s = 2, i = 0, vira = 0 }) => <group position={p} rotation={[0, vira, ang + PI]}><Colher r={[PI / 2, 0, 0]} s={s} c={["#d8e1f6", "#c4cfea", "#e6ecfb"][i % 3]} /></group>;
+export const Grudada: React.FC<{ p: V3; ang: number; s?: number; i?: number; vira?: number }> = ({ p, ang, s = 2, i = 0, vira = 0 }) => <group position={p} rotation={[0, vira, ang + PI]}><ColherNova r={[PI / 2, 0, 0]} s={s * 1.25} cor={["#ff6a8c", "#fff4e2", "#4fb2ff", "#ff8a2b", "#ffce26"][i % 5]} /></group>;
 
 /** fio com a tomada na ponta, por pontos; o último trecho aponta o plugue */
 export const Fio: React.FC<{ pts: V3[]; r?: number; c?: string }> = ({ pts, r = 0.022, c = "#ff8a1f" }) => { const n = 40, tb = useTubo(n, 10); tb.c0 = tb.c1 = 0.2;

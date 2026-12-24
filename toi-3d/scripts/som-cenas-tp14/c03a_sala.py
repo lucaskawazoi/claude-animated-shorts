@@ -16,7 +16,7 @@ S34 = Q("3.4") - 0.1; poe(S34, esfrega(0.16, 7, (300, 2200)), -11, pan=0.25, nom
 poe(P35, asas(0.35, 36), -16, pan=0.3, nome="outro passarinho"); poe(P35 + 0.3, toc(1500, 0.05, 0.4), -13, nome="pousa no professor"); poe(P35 + 0.42, sininho(NOTA(4), 0.4), -19, nome="pousa no professor")
 trilha(TANGO, Q("3.5", "ele"), Q("3.6") - 0.1, 44.0, M + 7, 0.1, 0.15); poe(Q("3.5", "todo"), trombone([(0.15 * k, 0.12, 240 + 14 * k, 226 + 14 * k) for k in range(5)], 0.9), -14, nome="todo contente"); passaro(Q("3.5", "contente") + 0.35, -18, 0.3, 2)
 # a Duda cochicha; lá dentro liga
-poe(Q("3.6") - 0.16, vento(0.2, 900, 2600), -19, pan=-0.2, nome="a Duda chega perto"); TR = Qf("3.6") - 0.75; poe(TR, clique(), -14, nome="liga"); poe(TR + 0.15, catraca(20, 0.75, 1900), -12, nome="as engrenagens correm")
+poe(Q("3.6") - 0.16, vento(0.2, 900, 2600), -19, pan=-0.2, nome="a Duda chega perto"); TR = Q("3.7") - 0.42; poe(TR - 0.55, toc(900, 0.05, 0.4), -17, nome="falha"); poe(TR - 0.23, toc(960, 0.05, 0.4), -16, nome="falha"); poe(TR, clique(), -12, nome="liga"); poe(TR + 0.05, catraca(16, 0.42, 1900), -11, nome="as engrenagens correm")
 poe(SOLTA, sininho(NOTA(12), 0.9), -7, heroi=True, nome="Quatro!"); poe(SOLTA, tum(130, 0.25), -5, nome="Quatro!"); poe(SOLTA + 0.05, asas(0.8, 40, 0.5), -15, pan=0.2, nome="o passarinho foge"); poe(SOLTA + 0.05, vento(0.5, 700, 3400, 0.3), -14, nome="os papéis voam")
 QD = Q("3.7", "voce") + 0.12; poe(QD + 0.28, tum(120, 0.2), -7, nome="cai de bumbum"); poe(QD + 0.3, toc(420, 0.12, 1.2), -9, nome="a cadeira")
 poe(QD + 0.3, palmas(1.5, 1500, 0.4), -17, nome="a sala aplaude"); B(QD + 0.25, "545f8f5e9f", -22, corta=1.6, some=0.6)
