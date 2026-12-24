@@ -37,7 +37,7 @@ export const p01a = (c: Ctx): Saida => { const { tt, t } = c, erra = 0.9, acerta
 const p01b = (c: Ctx): Saida => { const { tt, t } = c, a = ease("back", cl((tt - 0.35) / 0.5)), cam = { p: [0.55, 1.55, 0.55] as V3, l: [1.2, 1.5, -1.9] as V3, fov: 38 };
   return quarto(c, cam, <><Vivo d={HP} at={(u) => ({ p: seq(u, [[0, [F.dormindo, { m0: M.peito, m1: M.peito, h0: "punho", h1: "punho", sh: 0.3 }]], [0.35, [F.tedio, { m0: M.aviao, m1: M.aviao, cp: -0.2, sh: 0 }], 0.3, "back"]]), w: { pos: NAJ, ry: PI + 0.05 } })} t={tt} t0={0} cam={cam.p} q={640} seed={1} /></>, { q: { abreCort: mix(0.1, 1, a), janela: a }, foco: [1, 1.4, -1.5] }); };
 /** o rosto dele visto de fora: a cara acorda por partes */
-const naJanela = (caras: any[]) => (c: Ctx): Saida => { const { tt } = c, cam = { p: [1.42 - 0.03 * tt, 1.5, -3.35] as V3, l: [1.1, 1.42, -1.5] as V3, fov: 30 };
+const naJanela = (caras: any[]) => (c: Ctx): Saida => { const { tt } = c, cam = { p: [1.42 - 0.03 * tt, 1.5, -3.35] as V3, l: [1.1, 1.5, -1.5] as V3, fov: 36 };
   return quarto(c, cam, <Vivo d={HP} at={(u) => ({ p: seq(u, caras as any), w: { pos: NAJ, ry: PI } })} t={tt} t0={0} cam={cam.p} q={1280} seed={1} />, { q: { frente: true }, foco: [1, 1.45, -1.6], faixa: 0.8, boke: 1.6 }); };
 const apoia = { m0: [0.2, -0.32, 0.55] as V3, m1: [0.2, -0.32, 0.55] as V3, h0: "punho" as const, h1: "punho" as const };
 const p01c = naJanela([[0, [F.tedio, apoia, { gy: -0.2 }]], [0.22, [F.neutro, apoia, { gy: -0.5, np: 0.1 }], 0.1], ...salta(0.5, 9, "choque")]);
