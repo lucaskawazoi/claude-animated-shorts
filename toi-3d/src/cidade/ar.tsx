@@ -36,7 +36,7 @@ export const ACUSA = { v: 0 };
 class LimpaFx extends Effect { constructor() { super("LimpaFx", /* glsl */ `
 uniform float acusa; ${RUIM}
 void mainImage(const in vec4 cor, const in vec2 uv, out vec4 sai) { vec3 c = cor.rgb; bool mau = ruimL(cor); if (mau) { if (acusa > .5) c = acusa < 1.5 ? vec3(9., 0., 9.) : vec3(9., 9., 0.); else { c = vec3(0.); for (int i = 1; i < 7; i++) { vec2 d = vec2(i % 2 == 0 ? 1. : -1., i % 3 == 0 ? 1. : -1.) * float(i); vec4 v = texture2D(inputBuffer, uv + d * texelSize); if (!ruimL(v)) { c = v.rgb; break; } } } } sai = vec4(clamp(c, 0., 200.), mau ? 1. : cor.a); /* o alfa também: um alfa sem número apagava a tela toda */ }`, { blendFunction: BlendFunction.SET /* o NORMAL faz mix(velho, novo, 1): sem número × 0 = sem número, e a limpeza não limpava */, attributes: EffectAttribute.CONVOLUTION, uniforms: new Map<string, THREE.Uniform>([["acusa", new THREE.Uniform(0)]]) }); } }
-const Limpa: React.FC<{ n?: number }> = ({ n = 1 }) => { const e = React.useMemo(() => new LimpaFx(), []); e.uniforms.get("acusa")!.value = ACUSA.v === 1 ? n : 0; return <primitive object={e} dispose={null} />; };
+export const Limpa: React.FC<{ n?: number }> = ({ n = 1 }) => { const e = React.useMemo(() => new LimpaFx(), []); e.uniforms.get("acusa")!.value = ACUSA.v === 1 ? n : 0; return <primitive object={e} dispose={null} />; };
 class BorraFx extends Effect { constructor() { super("BorraFx", REC + /* glsl */ `
 uniform mat4 VPa; uniform float forca, asp;
 void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out vec4 sai) {
