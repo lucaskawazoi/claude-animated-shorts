@@ -12,5 +12,5 @@ export const PECAS: Peca[] = [
   { nome: "lia-dobra", cx: [1.18, 0.9, 0.5], c: [0, 0.42, 0], ry: 0.04, alto: 0.08, nova: Poses, hoje: Poses },
   { nome: "lia-pijama", cx: [0.46, 0.5, 0.4], c: [0, 0.31, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={LIA_PIJAMA} t={t} />, hoje: ({ t }) => <Boneco d={LIA} t={t} /> },
   { nome: "lia-costas", cx: [0.46, 0.5, 0.4], c: [0, 0.31, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <><Boneco d={LIA} x={-0.24} ry={Math.PI + 0.1} t={t} /><Boneco d={LIA_PIJAMA} x={0.24} ry={Math.PI + 0.3} t={t} /></> },
-  { nome: "lia-pes", cx: [0.62, 0.2, 0.3], c: [0, 0.1, 0.03], ry: 0.2, alto: 0.3, nova: ({ t }) => <><Boneco d={LIA} x={-0.16} ry={0.35} t={t} /><Boneco d={LIA_PIJAMA} x={0.16} ry={0.35} t={t} /></> },
+  { nome: "lia-pes", cx: [0.3, 0.2, 0.3], c: [0, 0.12, 0.03], ry: 0.2, alto: 0.24, nova: ({ t }) => <><Boneco d={LIA} x={-0.16} ry={0.35} t={t} /><Boneco d={LIA_PIJAMA} x={0.16} ry={0.35} t={t} /></> },
 ];
