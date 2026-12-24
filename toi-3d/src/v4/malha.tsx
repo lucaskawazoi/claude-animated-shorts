@@ -6,6 +6,7 @@ import { canvasTex, G } from "../paint";
 import { V3 } from "./num";
 import { ARTE, Gente } from "../pecas/arte";
 import { amacia, mat as matP } from "../pecas/materia";
+import { vestePele } from "../pecas/pele";
 
 export const INK = "#1a1530";
 const ramp = (a: number[]) => { const t = new THREE.DataTexture(new Uint8Array(a), a.length, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
@@ -17,7 +18,7 @@ const tc = new Map<string, THREE.MeshToonMaterial>();
 /** cor toon: corpo (3 tons marcados), pele (sombra lilás clara), mole (cenário) */
 export const toonM = (c: string, k: "body" | "skin" | "soft" = "body", map?: THREE.Texture, extra?: { side?: THREE.Side; op?: number; em?: string; ei?: number }) => {
   const v2 = ARTE.v === 2, key = `${v2 ? 2 : 1}|${c}|${k}|${map?.uuid ?? ""}|${extra?.side ?? ""}|${extra?.op ?? ""}|${extra?.em ?? ""}|${extra?.ei ?? ""}`; let m = tc.get(key);
-  if (!m) { m = new THREE.MeshToonMaterial({ color: c, gradientMap: v2 ? (k === "skin" ? M_SKIN : M_BODY) : k === "skin" ? R_SKIN : k === "soft" ? R_SOFT : R_BODY, map: map ?? null, side: extra?.side ?? THREE.FrontSide }); if (extra?.op !== undefined) { m.transparent = true; m.opacity = extra.op; } if (extra?.em) { m.emissive.set(extra.em); m.emissiveIntensity = extra.ei ?? 1; } if (v2) amacia(m, "toon2"); tc.set(key, m); }
+  if (!m) { m = new THREE.MeshToonMaterial({ color: c, gradientMap: v2 ? (k === "skin" ? M_SKIN : M_BODY) : k === "skin" ? R_SKIN : k === "soft" ? R_SOFT : R_BODY, map: map ?? null, side: extra?.side ?? THREE.FrontSide }); if (extra?.op !== undefined) { m.transparent = true; m.opacity = extra.op; } if (extra?.em) { m.emissive.set(extra.em); m.emissiveIntensity = extra.ei ?? 1; } if (v2) { if (k === "skin") vestePele(m); amacia(m, "toon2"); } tc.set(key, m); }
   return m;
 };
 const oc = new Map<string, THREE.MeshBasicMaterial>();
