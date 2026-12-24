@@ -7,6 +7,7 @@ import { Forma, Nariz, Orelhas, cabeca } from "./volume";
 import { Cara, Rosto, cara, pesos, proprio, vai } from "./traco";
 
 export const ROSTO: Rosto = {
+  aba: -0.17, falhas: { s: 1, u: [0.74], w: 0.017 },
   olho: { limpo: true, th: 0.33, y: 0.018, w: 0.096, h: 0.09, ci: 0.014, co: 0.014, pico: 0, cheio: 1, fundo: 0.82, fcheio: 0.9, irx: 0.074, iry: 0.096, ix: -0.03, iy: -0.004, cor: "#7288ae", lc: 0.029, lb: 0, rabo: [0.006, 0.018], feliz: [0.85, 0.12] },
   sobr: { l: 0.22, g: [0.042, 0.05, 0.034], arco: 0.008, pico: 0.6, y: -0.092, x: -0.022, cai: 0.04, cor: "#2b2840", tipo: "lisa", mov: 0.7, e: { y: -0.088, cai: 0.09 }, d: { y: -0.096 } },
   boca: { w: 0.8, lw: 0.031, afina: 0.25, y: 0.0, x: -0.02, canto: [0.024, 0], labio: [0.04, 0.028, 0.008], dente: { h: 2.1, n: 6 } },
