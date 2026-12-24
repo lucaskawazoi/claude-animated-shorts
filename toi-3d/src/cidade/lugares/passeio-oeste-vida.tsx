@@ -7,7 +7,7 @@ import React from "react";
 import { Def, F, M as MAO, seq, soma } from "../../v4/atuar";
 import { Gato } from "../../v4/coisas";
 import { TURMA } from "../../v4/elenco";
-import { Poeira } from "../../v4/efeitos";
+import { Poeira } from "../poeira";
 import { Caramelo, PomboVoa } from "../../v4/lugar-rua";
 import { PI, V3, cl, mix, sm } from "../../v4/num";
 import { Alguem, At } from "../gente";

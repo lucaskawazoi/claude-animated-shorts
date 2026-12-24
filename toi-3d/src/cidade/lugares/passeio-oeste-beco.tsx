@@ -3,7 +3,7 @@
 import React from "react";
 import * as THREE from "three";
 import { Def, F, M as MAO, seq, soma } from "../../v4/atuar";
-import { Poeira } from "../../v4/efeitos";
+import { Poeira } from "../poeira";
 import { toonM } from "../../v4/malha";
 import { PI, V3, cl, mix, sm } from "../../v4/num";
 import { Alguem, At } from "../gente";
