@@ -1,3 +1,4 @@
+import { SERIO } from "./bancada-serio";
 import { PARTO } from "./bancada-parto";
 import React from "react";
 import type { Peca } from "../Bancada";
@@ -26,5 +27,5 @@ export const PECAS: Peca[] = [
   ...LAMPIAO,
   ...FACHADA,
   ...PARTO, ...HISTORIA,
-  ...MULTIDAO,
+  ...MULTIDAO, ...SERIO,
 ];
