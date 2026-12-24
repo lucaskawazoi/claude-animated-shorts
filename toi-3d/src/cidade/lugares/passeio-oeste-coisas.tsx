@@ -1,7 +1,7 @@
 // Peças que os lugares do trecho oeste dividem: laço de quem age sem ser chamado, passeio por uma linha, poste de globo, ponteiros, pombo no chão, papel.
 import React from "react";
 import { Def, P, Pose, PoseP, anda, corre, seq } from "../../v4/atuar";
-import { Pombo } from "../../v4/coisas-l1";
+import { PomboB as Pombo } from "../../pecas/rua/bichos-mais";
 import { PI, V3, cl, mix, sm } from "../../v4/num";
 import { Alguem, At } from "../gente";
 import { M, Obra, rnd } from "../obra";

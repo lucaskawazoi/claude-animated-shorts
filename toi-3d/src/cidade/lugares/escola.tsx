@@ -4,7 +4,7 @@ import { Ator } from "../../v4/ator";
 import { Def, F, P, Pose, PoseP, World, anda, corre, crianca, seq, soma, viva } from "../../v4/cena-util";
 import type { Key } from "../../v4/cena-util";
 import { Bicicleta } from "../../v4/cena11";
-import { Pombo } from "../../v4/coisas-l1";
+import { PomboB as Pombo } from "../../pecas/rua/bichos-mais";
 import { RelogioBolso } from "../../v4/coisas";
 import { Ciscos } from "../../v4/efeitos";
 import { Facho } from "../../v4/cabine";
