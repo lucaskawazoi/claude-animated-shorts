@@ -1,6 +1,7 @@
 // A CAIXA DE COSTURA (arte 2): o que a roupa de adulto pede além do `Pano` e da `Aba`. Tudo refeito a cada quadro, em unidades do boneco.
 //   Cinta: faixa fechada que aperta o tronco (cinto, cós) · Tira: fita com espessura por um caminho (passador, alça, laço, fita métrica) · Folha: pano solto por função (avental, trapo) · Volta: pano fechado por função (saia)
 import React from "react";
+import { comEstado } from "./estado";
 import * as THREE from "three";
 import type { G } from "../../paint";
 import { rnd, sm } from "../../v4/num";
@@ -58,7 +59,7 @@ export class Cinta { g = new THREE.BufferGeometry(); P: Float32Array; R: Float32
 
 // ---------------- desenho de costura ----------------
 /** cor e relevo do mesmo desenho, com nitidez à escolha */
-export const dois = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void, max = 2048) => { const a = desenho(`cost-${k}`, w, h, ppu, f(false), max), b = desenho(`costr-${k}`, w, h, ppu, f(true), max); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };
+export const dois = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void, max = 2048) => { const a = comEstado(k, w, h, f(false), (z, d) => desenho(`cost-${k}${z}`, w, h, ppu, d, max)), b = desenho(`costr-${k}`, w, h, ppu, f(true), max); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };
 type Pt = [number, number];
 const traca = (g: G, P: Pt[], c: string, w: number, d?: Pt) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = d ? "butt" : "round"; g.lineJoin = "round"; if (d) g.setLineDash(d); g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.setLineDash([]); };
 /** pesponto: linha grossa que afunda o pano; `c` = um tom acima do pano, `s` = a sombra dela */

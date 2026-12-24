@@ -1,7 +1,7 @@
 // A LUZ das peças (arte 2): o que as superfícies refletem (`Ambiente`) e o par sombra macia + rebatida. As luzes do filme continuam as de `v4/luz.tsx`: na arte 2 a sombra delas amolece sozinha.
 import React from "react";
 import * as THREE from "three";
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { V3 } from "../v4/num";
 
 /** um retângulo de luz no reflexo: direção, tamanho (rad), cor, força */
@@ -25,4 +25,5 @@ const faz = (gl: THREE.WebGLRenderer, a: Amb) => { const s = new THREE.Scene(), 
   for (const [d, [w, h], c, f] of a.luzes) { const v = new THREE.Vector3(...d).normalize().multiplyScalar(10), m = new THREE.Mesh(new THREE.PlaneGeometry(w * 10, h * 10), cor(c, f)); m.position.copy(v); m.lookAt(0, 0, 0); s.add(m); }
   const p = new THREE.PMREMGenerator(gl), t = p.fromScene(s, 0.02).texture; p.dispose(); return t; };
 /** o que o esmalte, o vidro e o metal refletem. Um nome de `AMB` ou o seu próprio; `i` = força. O último da cena vence */
-export const Ambiente: React.FC<{ a?: string | Amb; i?: number }> = ({ a = "neutro", i }) => { const { gl, scene } = useThree(), A = typeof a === "string" ? AMB[a] ?? AMB.neutro : a, k = typeof a === "string" ? a : JSON.stringify(a); let m = feitos.get(gl); if (!m) feitos.set(gl, (m = new Map())); let t = m.get(k); if (!t) m.set(k, (t = faz(gl, A))); scene.environment = t; scene.environmentIntensity = i ?? A.i ?? 0.42; return null; };
+/** põe o reflexo na hora de desenhar, não na de montar: com a luz guardada numa constante (`const luz = <LuzX />`) o React não a refaz, e o neutro do palco passava por cima dela do 2º quadro em diante */
+export const Ambiente: React.FC<{ a?: string | Amb; i?: number }> = ({ a = "neutro", i }) => { const { gl, scene } = useThree(), A = typeof a === "string" ? AMB[a] ?? AMB.neutro : a, k = typeof a === "string" ? a : JSON.stringify(a); let m = feitos.get(gl); if (!m) feitos.set(gl, (m = new Map())); let t = m.get(k); if (!t) m.set(k, (t = faz(gl, A))); const v = i ?? A.i ?? 0.42; useFrame(() => { scene.environment = t!; scene.environmentIntensity = v; }); return null; };
