@@ -7,6 +7,9 @@ import { V3 } from "../v4/num";
 import { Dir } from "../v4/luz";
 import { Ambiente } from "../pecas/luz";
 import { Quarto, QuartoP } from "../pecas/quarto/quarto";
+import { HEROI } from "../elenco/gente";
+import type { Def } from "../v4/atuar";
+import { MOLETOM_AVESSO } from "../pecas/roupa/avesso";
 import { Branco, PAPEL } from "./papel";
 
 export const AR_BRANCO: Partial<Saida> = { arte: 2, nevoa: [PAPEL, 60, 400], vin: 0.2, sat: 0.12, contraste: 0.04, ao: 0.3 };
@@ -22,3 +25,5 @@ export type Plano12 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: 
 export const cena = (L: [string, number, (c: Ctx) => SaidaC, Partial<Plano12>?][]): Plano12[] => L.map(([id, t0, f, o]) => ({ id, t0, f, ...o }));
 /** sentado no chão, de pernas cruzadas: some à pose; a raiz desce `CHAO_Y` × k/0,56 */
 export const NOCHAO = { f0: [0.1, 1.02, 0.9] as V3, f1: [0.1, 1.02, 0.9] as V3, p0: -0.4, p1: -0.4 }, CHAO_Y = -0.263;
+/** ele de moletom do avesso, da cena 3 à 17: felpa clara, costura para fora e a etiqueta na nuca */
+export const AVESSO: Def = { ...HEROI, id: "heroi-avesso", top: "#5cbfad", topD: "#2f9483", cord: undefined, pessoa: { ...HEROI.pessoa!, Gola: MOLETOM_AVESSO.Gola ?? HEROI.pessoa!.Gola, Peito: undefined, roupa2: MOLETOM_AVESSO } };

@@ -9,7 +9,7 @@ import { HEROI } from "../elenco/gente";
 import { Quase } from "../pecas/cachorro/quase";
 import { TenisNovo } from "../pecas/oficio/tenis";
 import { Parte, SO_RABO } from "./cena12";
-import { CHAO_Y, NOCHAO, cena, noBranco, noQuarto } from "./util";
+import { AVESSO, CHAO_Y, NOCHAO, cena, noBranco, noQuarto } from "./util";
 
 export const SQ = 0.72, CAO: V3 = [-0.25, 0, 0], ELE: V3 = [1.3, CHAO_Y, 0];
 const nasce = (T: number, a: number, d = 1.3) => cl((T - a) / d);
@@ -18,7 +18,7 @@ export const quanto = (T: number): Record<string, number> => { const cara = nasc
 type G = { rabo?: number; f?: any; cab?: V3; ore?: [number, number]; idade?: any };
 const Cao: React.FC<{ T: number; g?: G; so?: Record<string, number> }> = ({ T, g, so }) => <Parte partes={{ ...SO_RABO, ...(so ?? quanto(T)) }} p={CAO} ry={PI / 2} s={SQ} t={T} q={{ rabo: 0.7, ...g }} />;
 /** ele sentado, de frente para o lugar do cachorro; `caras` = seq; fala com a voz do filme entre `diz` */
-const Ele: React.FC<{ c: Ctx; cam: Cam; caras: any[]; diz?: [number, number]; q?: number; sat?: number }> = ({ c, cam, caras, diz, q = 1024 }) => <Vivo d={HEROI} {...fala((u) => ({ p: seq(u, caras.map((k, i) => (i ? k : [k[0], [...(Array.isArray(k[1]) ? k[1] : [k[1]]), NOCHAO, COLO]])) as any), w: { pos: ELE, ry: -PI / 2 } }), c, diz)} cam={cam.p} q={q} seed={1} />;
+const Ele: React.FC<{ c: Ctx; cam: Cam; caras: any[]; diz?: [number, number]; q?: number; sat?: number }> = ({ c, cam, caras, diz, q = 1024 }) => <Vivo d={AVESSO} {...fala((u) => ({ p: seq(u, caras.map((k, i) => (i ? k : [k[0], [...(Array.isArray(k[1]) ? k[1] : [k[1]]), NOCHAO, COLO]])) as any), w: { pos: ELE, ry: -PI / 2 } }), c, diz)} cam={cam.p} q={q} seed={1} />;
 const COLO = { m0: [0.02, -0.72, 0.42] as V3, m1: [0.02, -0.72, 0.42] as V3, h0: "solta" as const, h1: "solta" as const };
 const doisP: Cam = { p: [0.5, 0.78, 3.7], l: [0.5, 0.56, 0], fov: 34 };
 const dois = (k: number, dz = 0): Cam => ({ p: [mix(0.5, 0.62, k), mix(0.78, 0.74, k), mix(3.7, 2.3, k) - dz], l: [mix(0.5, 0.6, k), mix(0.56, 0.66, k), 0], fov: 34 });
@@ -46,7 +46,7 @@ const p13k = plano(() => caoP, [[0, [F.triste, { m0: [-0.05, -0.12, 0.95], h0: "
 const p13l = plano((c) => ({ ...caoP, p: [1.0 - 0.02 * c.tt, 0.98, 0.66 - 0.02 * c.tt] }), [[0, [F.neutro]], [1.3, [F.nervoso, { mo: 0.2 }], 0.2]], () => ({ rabo: 0.1 }), { diz: [595.7, 597.2], foco: [0.35, 0.78, 0] });
 /** o que o Quase viu em sete anos: as costas dele */
 const costas = (k: 0 | 1 | 2) => (c: Ctx): Saida => { const cam: Cam = k === 0 ? { p: [0.9, 0.36, 1.5], l: [0.4, 0.7, -0.6], fov: 40 } : k === 1 ? { p: [0.4, 0.36, 1.0], l: [-2.0, 0.75, 0.78], fov: 38 } : { p: [-0.2, 0.62, 0.35], l: [-1.5, 0.8, -1.3], fov: 38 }; const w = k === 0 ? { pos: [0.4, 0, -0.75] as V3, ry: PI } : k === 1 ? { pos: [-2.05, 0, 0.78] as V3, ry: -PI / 2 } : { pos: [-1.5, 0.5, -1.05] as V3, ry: PI - 0.4 };
-  return noQuarto(c, cam, <Vivo d={HEROI} at={() => ({ p: P0(k === 2 ? F.dormindo : F.neutro, k === 0 ? { m1: M.boca, h1: "punho" } : B.murcho), w })} t={c.tt} t0={0} cam={cam.p} q={512} seed={1} />, { hora: k === 2 ? "noite" : "manha", foco: w.pos, faixa: 1.4, boke: 2 }); };
+  return noQuarto(c, cam, <Vivo d={AVESSO} at={() => ({ p: P0(k === 2 ? F.dormindo : F.neutro, k === 0 ? { m1: M.boca, h1: "punho" } : B.murcho), w })} t={c.tt} t0={0} cam={cam.p} q={512} seed={1} />, { hora: k === 2 ? "noite" : "manha", foco: w.pos, faixa: 1.4, boke: 2 }); };
 const p13n = plano((c) => ({ ...deleP, p: [0.3, 0.76, 0.5 - 0.02 * c.tt] }), [[0, [F.nervoso]], [0.8, [F.triste, { np: 0.2, tears: 0.8 }], 0.5]], undefined, { foco: [1.25, 0.75, 0] });
 const p13o = plano(() => caoP, [[0, F.panico]], () => ({ rabo: 0 }), { foco: [0.4, 0.72, 0] });
 const p13p = plano(() => ({ ...deleP, p: [0.28, 0.76, 0.5] }), [[0, [F.triste, { tears: 1 }]], [0.7, [F.desconfia, { tears: 1, nr: 0.12 }], 0.2]], undefined, { foco: [1.25, 0.75, 0] });
