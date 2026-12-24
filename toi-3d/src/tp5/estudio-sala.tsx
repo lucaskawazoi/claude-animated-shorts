@@ -7,6 +7,7 @@ import { dePlanos } from "../pecas/estudio/planos";
 import { Caixa } from "../pecas/formas";
 import { Sol } from "./luz5";
 import { Alface5, BancaFeira5, PeixeCara5 } from "./feira5";
+import { FilmeCidade, PlanoC } from "../cidade/cena";
 import VOZ from "./voz.json";
 import { TODOS5 } from "./Ep";
 import { Luz5, MESTRE, Sala5, Sala5P } from "./lugar-sala5";
@@ -19,4 +20,7 @@ const PROVA = [
   f("banca", { p: [-1.2, 1.5, -2.9], l: [0, 1.05, 0], fov: 44 }, (t) => <BancaFeira5 p={[0, 0, 0]} t={t} />), f("banca2", { p: [1.6, 1.35, -1.5], l: [0.5, 0.95, 0], fov: 40 }, (t) => <BancaFeira5 p={[0, 0, 0]} t={t} />), f("tras", { p: [0.55, 1.42, 1.35], l: [0.06, 0.66, -0.6], fov: 38 }, (t) => <BancaFeira5 p={[0, 0, 0]} t={t} />),
   f("alface", { p: [0, 1, 1.5], l: [0, 1, 0], fov: 34 }, (t) => <Alface5 p={[0, 1, 0]} t={t} lagarta s={1.2} />), f("peixe", { p: [0.25, 1.05, 1.5], l: [0, 1, 0], fov: 34 }, (t) => <PeixeCara5 p={[0, 1, 0]} t={t} />), f("peixe2", { p: [0.25, 1.05, 1.5], l: [0, 1, 0], fov: 34 }, (t) => <PeixeCara5 p={[0, 1, 0]} t={t} despreza={1} />),
 ] as unknown as Plano[];
-export const estudio = dePlanos([...(TODOS5 as any), ...PROVA], () => { fonteVoz.v = VOZ as number[]; });
+const parado = dePlanos([...(TODOS5 as any), ...PROVA], () => { fonteVoz.v = VOZ as number[]; });
+/** plano de cidade sai pela tela da cidade, com a cidade inteira em volta */
+export const estudio = (ids: string[], o: { arte?: 1 | 2; hoje?: number }) => ids.flatMap((x) => { const [id, u] = x.split("@"), i = TODOS5.findIndex((p) => p.id === id), p = TODOS5[i]; if (!p?.cidade) return parado([x], o); const d = Math.min(6, (TODOS5[i + 1]?.t0 ?? p.t0 + 2) - p.t0), t = p.t0 + d * Number(u ?? 0.5);
+  return (o.hoje ? [1, 2] : [o.arte ?? 2]).map((a) => ({ id: `${x}-a${a}`, s: () => { throw new Error("plano de cidade tem tela própria"); }, tela: (_w: number, _h: number, leve: boolean) => { fonteVoz.v = VOZ as number[]; return <FilmeCidade planos={TODOS5.map((q) => ({ ...q, f: (c: any) => ({ ...q.f(c), arte: a }) })) as unknown as PlanoC[]} fim={t + 60} leve={leve} lista={[t]} hora={8.2} />; } })); });
