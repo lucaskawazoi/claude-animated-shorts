@@ -50,7 +50,10 @@ export const Casaco: React.FC<{ p: V3; r?: V3; s?: number; abre?: number }> = (p
 
 // ---------------------------------------------------------------- fachos: farol, olho de pombo, lanterna
 const fachoG = (() => { const g = new THREE.ConeGeometry(1, 1, 28, 6, true); g.translate(0, -0.5, 0); g.rotateX(-PI / 2); const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const k = (1 - cl(p.getZ(i))) ** 1.5; c.set([k, k, k], i * 3); } g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; })();
-const fM = new Map<string, THREE.Material>(), fachoM = (c: string, k: number) => { const id = `${c}${k}`; let m = fM.get(id); if (!m) { const x = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }); fM.set(id, x); m = x; } return m; };
+const fM = new Map<string, THREE.Material>(), fachoM = (c: string, k: number) => { const id = `${c}${k}`; let m = fM.get(id); if (!m) { const x = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
+  // a beira do facho some: sem isto o cone lê como triângulo de papel
+  x.onBeforeCompile = (h) => { h.vertexShader = h.vertexShader.replace("void main() {", "varying vec3 vNf, vPf;\nvoid main() {").replace("#include <project_vertex>", "#include <project_vertex>\n vNf = normalMatrix * normal; vPf = mvPosition.xyz;"); h.fragmentShader = h.fragmentShader.replace("void main() {", "varying vec3 vNf, vPf;\nvoid main() {").replace("#include <opaque_fragment>", "float bf = abs(dot(normalize(vNf), normalize(vPf))); outgoingLight *= bf * smoothstep(0., .8, bf);\n#include <opaque_fragment>"); };
+  fM.set(id, x); m = x; } return m; };
 /** cone de luz: ponta em `p`, abre para +z local */
 export const Facho: React.FC<{ p: V3; r?: V3; L?: number; w?: number; c?: string; k?: number }> = ({ p, r = [0, 0, 0], L = 3, w = 0.8, c = "#ffe9a8", k = 0.35 }) => <mesh position={p} rotation={r} scale={[w, w, L]} geometry={fachoG} material={fachoM(c, k)} renderOrder={12} />;
 /** ponto de luz com halo */
