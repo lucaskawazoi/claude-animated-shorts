@@ -22,11 +22,11 @@ import { pijamaDe } from "../roupa/pijamas";
 // ---------------- rosto ----------------
 const LOIRO = "#8a5228", LOIRO_E = "#5c3416";
 const ROSTO: Rosto = {
-  olho: { th: 0.37, y: 0.055, w: 0.112, h: 0.15, ci: 0.004, co: 0.01, pico: -0.05, cheio: 1, fundo: 0.86, fcheio: 1, irx: 0.094, iry: 0.128, ix: -0.03, cor: "#8a5a32", lc: 0.02, lb: 0, vinco: [0.013, 0.005], feliz: [0.85, 0.2] },
+  olho: { th: 0.37, y: 0.055, w: 0.112, h: 0.15, ci: 0.004, co: 0.01, pico: -0.05, cheio: 1, fundo: 0.86, fcheio: 1, irx: 0.099, iry: 0.14, ix: -0.02, iy: -0.012, cor: "#8a5a32", lc: 0.02, lb: 0, feliz: [0.85, 0.2] },
   sobr: { l: 0.07, g: [0.007, 0.012, 0.005], arco: 0.012, pico: 0.5, y: -0.2, x: 0.02, cor: "#c08a58", mov: 0.9 },
-  boca: { w: 0.78, lw: 0.02, afina: 0.6, arco: 0.0016, y: 0.0, labio: [0.034, 0.026, 0.009], canto: [0.012, 0], dente: { h: 0 }, min: 0.045 },
+  boca: { w: 0.78, lw: 0.02, afina: 0.6, arco: 0.0016, y: 0.0, canto: [0.012, 0], dente: { h: 0 }, min: 0.045 },
   rubor: [0.78, 0.2, 0.17, 0.105, 0.72],
-  jeito: (c, w) => { const chora = sm(0.45, 0.85, c.mo) * sm(-0.2, -0.6, c.mc), boceja = sm(0.4, 0.9, c.mo) * sm(0.5, 0.9, c.mr) * (1 - chora), quieto = (1 - w.ri) * (1 - w.su) * (1 - w.tr) * (1 - sm(0.05, 0.2, c.mo));
+  jeito: (c, w) => { const chora = sm(0.45, 0.85, c.mo) * sm(-0.2, -0.6, c.mc), boceja = sm(0.3, 0.58, c.mo) * sm(0.35, 0.6, c.mr) * (1 - chora), quieto = (1 - w.ri) * (1 - w.su) * (1 - w.tr) * (1 - sm(0.05, 0.2, c.mo));
     c.te = 0; c.fg = 0; c.li = Math.max(c.li, 0.75); c.boch = Math.max(w.ri, 0.9 * chora, 0.5 * boceja, c.boch); c.lb = Math.max(c.lb, 0.35 * chora);
     // parado ele encara: boca pequena e fechada, o beiço de baixo para a frente, como quem está julgando
     c.mw *= 1 - 0.25 * quieto; c.mc -= 0.2 * quieto; c.beico = 0.8 * quieto;
@@ -34,13 +34,13 @@ const ROSTO: Rosto = {
     vai(c, "ap", 1, chora * (1 - sm(0.1, 0.3, Math.max(c.o0, c.o1)))); vai(c, "mw", 1.05, chora); vai(c, "mr", 0.12, chora); c.my += 0.35 * Math.max(chora, 0.7 * boceja) + 0.3 * w.gar; c.a0 += 0.35 * chora; c.a1 += 0.35 * chora; },
 };
 const casca = cabeca({ l: 1.04, cima: 0.98, baixo: 0.93, z: 1.0, fino: 0, quina: 0.22, boch: [0.082, -0.6, 0.52], queixo: [0.026, -1.04, 0.3], papo: 0.06, testa: 0.026, abre: 0.045 });
-const jeito = cara(ROSTO);
+const jeito = cara(ROSTO), /** enrolado, a orelha fica dentro do capuz */ ENROLADO = "bebe-manta";
 /** a cabeça obedece à cara dele (a bochecha sobe quando ele chora) */
 let ult: Pose | null = null, viva: Pose;
 const forma: NonNullable<Pessoa["forma"]> = (x, y, z, p, o) => { if (p !== ult) { ult = p; const c = jeito(p); viva = { ...p, mc: Math.max(p.mc, c.boch * 0.9) } as Pose; } casca(x, y, z, viva, o); const inc = cl(p.puff) * 0.035; if (inc) { const b = Math.exp(-(((Math.abs(Math.atan2(x, z)) - 0.8) / 0.4) ** 2) - (((y + 0.42) / 0.26) ** 2)); o[0] += x * inc * 2 * b; o[2] += z * inc * 2 * b; } };
-const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = jeito(p); return (<>
+const Extras: NonNullable<Pessoa["Extras"]> = ({ d, p, lod, az }) => { const c = jeito(p); return (<>
   <Nariz lod={lod} az={az} ri={c.boch} n={{ y: -0.128, p: [0.074, 0.062, 0.062], sobe: 0.25, ol: [0.62, 0.85], risco: [0.024, 0.007] }} />
-  <Orelhas lod={lod} o={{ x: 0.545, y: -0.09, s: [0.07, 0.19, 0.14], abano: 0.7 }} /></>); };
+  {d?.id.startsWith(ENROLADO) ? null : <Orelhas lod={lod} o={{ x: 0.545, y: -0.09, s: [0.07, 0.19, 0.14], abano: 0.7 }} />}</>); };
 
 // ---------------- cabelo: penugem rente e a mecha ----------------
 const semCabelo: { d?: Def } = {};
@@ -54,11 +54,12 @@ export const BEBE_RUA: Def = { ...HEROI, id: "bebe-rua", k: 0.44, leg: 0.24, tor
   pessoa: { ...HEROI.pessoa!, forma, perfil: 0.4, Cabelo, Extras, Peito: undefined, Barra: undefined, roupa2: MAC, Gola: MAC.Gola, Pe: peDeMeia("bebe-rua", [["#fff3d6", AM, AM_E], ["#fff3d6", AM, AM_E]]) },
   face: { ...HEROI.face, ey: 0.055, my: 0.262, plaster: false, blush: 0, lashes: false, bags: 0, pesada: undefined, wr: false, nose: undefined, brow: "#c08a58", proprio: proprio(ROSTO) } };
 semCabelo.d = BEBE_RUA;
+const BEBE_ENROLADO: Def = { ...BEBE_RUA, id: ENROLADO };
 
 // ---------------- a cara em números ----------------
 export type CaraBebe = { /** pálpebra: 0 dorme, 0,5 pesa, 1 encara, 1,2 arregala */ olho?: number; /** para onde olha, −1..1 (gy + = para cima) */ gx?: number; gy?: number; /** 0..1 cada um; o choro ganha do bocejo */ bocejo?: number; choro?: number; ri?: number; /** 0..1 prende o ar, bochecha de balão */ enche?: number; /** 0..1 a mais de vermelho */ bochecha?: number; /** 0..1 a cabeça pende de sono */ pende?: number };
 export const caraBebe = ({ olho = 1, gx = 0, gy = 0, bocejo = 0, choro = 0, ri = 0, enche = 0, bochecha = 0, pende = 0 }: CaraBebe): PoseP => { const b = cl(bocejo) * (1 - cl(choro)), c = cl(choro), a = olho * (1 - sm(0.15, 0.7, b)) * (1 - sm(0.1, 0.55, c));
-  return { ...F.neutro, o0: a, o1: a, gx, gy, fe: a < 0.1 ? (c > 0.2 || b > 0.3 ? 0 : -1) : 0, mo: Math.max(0.86 * b, 0.86 * c, 0.55 * cl(ri)), mr: mix(b, 0.15, c), mc: mix(0.9 * cl(ri), -0.62, c), mw: mix(mix(mix(0.55, 0.7, cl(ri)), 1.0, b), 1.05, c), a0: 0.45 * b + 0.8 * c, a1: 0.45 * b + 0.8 * c, b0: 0.8 * b + 0.15 * c - 0.2 * enche, b1: 0.8 * b + 0.15 * c - 0.2 * enche, li: 0.6 + 0.4 * c, tears: 0.8 * sm(0.5, 1, c), puff: cl(enche), blush: cl(bochecha), np: -0.22 * b - 0.14 * c + 0.27 * cl(pende), nr: 0.15 * cl(pende), tu: 0.5 * c + 0.3 * b }; };
+  return { ...F.neutro, o0: a, o1: a, gx, gy, fe: a < 0.1 ? (c > 0.2 || b > 0.3 ? 0 : -1) : 0, mo: Math.max(0.6 * b, 0.86 * c, 0.5 * cl(ri)), mr: mix(0.62 * b, 0.15, c), mc: mix(0.9 * cl(ri), -0.62, c), mw: mix(mix(mix(0.55, 0.64, cl(ri)), 1.12, b), 1.05, c), a0: 0.45 * b + 0.8 * c, a1: 0.45 * b + 0.8 * c, b0: 0.8 * b + 0.15 * c - 0.2 * enche, b1: 0.8 * b + 0.15 * c - 0.2 * enche, li: 0.6 + 0.4 * c, tears: 0.8 * sm(0.5, 1, c), puff: cl(enche), blush: cl(bochecha), np: -0.22 * b - 0.14 * c + 0.27 * cl(pende), nr: 0.15 * cl(pende), tu: 0.5 * c + 0.3 * b }; };
 
 type BP = { p?: V3; cara?: CaraBebe; /** corpo por cima (mãos `h0`/`h1`: "solta" · "aberta" · "punho") */ pose?: PoseP; t?: number; /** posição da câmera no mundo: acerta o perfil */ cam?: V3; q?: number; s?: number; seed?: number };
 /** sentado: `p` = ponto do assento; os pés para a frente. `ry` gira para onde olha */
@@ -68,7 +69,7 @@ export const BebeSentado: React.FC<BP & { ry?: number; /** alvo das mãos no mun
 
 // ---------------- enrolado na manta ----------------
 // unidades do boneco (cabeça = 1,24); origem no meio da cabeça; fundo da trouxa em −1,65
-const TAU = 2 * PI, FU = -1.68, TO = -0.5, S = 0.33;
+const TAU = 2 * PI, FU = -1.68, TO = -0.55, S = 0.33;
 const PERF: [number, number][] = [[0, 0.02], [0.035, 0.2], [0.13, 0.4], [0.3, 0.55], [0.52, 0.605], [0.72, 0.59], [0.88, 0.53], [1, 0.44]];
 const raioM = (v: number) => { let i = 0; while (i < PERF.length - 2 && v > PERF[i + 1][0]) i++; const [a, b] = [PERF[i], PERF[i + 1]], q = PERF[i - 1] ?? a, r = PERF[i + 2] ?? b, h = b[0] - a[0], x = cl((v - a[0]) / h), m0 = ((b[1] - q[1]) / (b[0] - q[0] || 1)) * h, m1 = ((r[1] - a[1]) / (r[0] - a[0] || 1)) * h; return (2 * x ** 3 - 3 * x * x + 1) * a[1] + (x ** 3 - 2 * x * x + x) * m0 + (3 * x * x - 2 * x ** 3) * b[1] + (x ** 3 - x * x) * m1; };
 /** a beira que passa por cima: desce do ombro direito da tela até o pé, do outro lado (ângulo a partir de +z) */
@@ -81,10 +82,10 @@ const aberto = (f: number) => { const c = Math.cos(f), s = Math.abs(Math.sin(f))
 const capuz = (f: number, w: number, fora = 0): V3 => { const th = mix(aberto(f), PI, w), R = 0.735 + 0.03 * Math.exp(-(((w - 0.03) / 0.05) ** 2)) + 0.012 * Math.sin(f * 7 + w * 9) * sm(0, 0.2, w) * (1 - w) + 0.035 * sm(0.2, 0.7, w) * Math.max(0, Math.cos(f)) + fora, s = Math.sin(th); return [Math.sin(f) * s * R, Math.cos(f) * s * R * 0.99, Math.cos(th) * R]; };
 const MANTA = "#8fd0ff", BARRA = "#fff6e8";
 /** `cam` no mundo; `giro` do grupo entra na conta para o perfil sair certo */
-export const BebeManta: React.FC<BP & { r?: V3; c?: string; barra?: string }> = ({ p = [0, 0, 0], r = [0, 0, 0], s = 1, cara: a = {}, pose, t = 0, cam = [0, 1, 4], q = 1200, seed = 3, c = MANTA, barra = BARRA }) => { const d = BEBE_RUA, k = S * s, olha = new THREE.Vector3(...cam).applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(k, k, k)).invert()).toArray() as V3, res = 1 + 0.008 * Math.sin(t * 2.1), pano = mat("moletom", c, { nf: 1.1, cf: 0.5, m: 0.5, gasto: 0 }), fita = mat("moletom", barra, { m: 0.4, gasto: 0 });
+export const BebeManta: React.FC<BP & { r?: V3; c?: string; barra?: string }> = ({ p = [0, 0, 0], r = [0, 0, 0], s = 1, cara: a = {}, pose, t = 0, cam = [0, 1, 4], q = 1200, seed = 3, c = MANTA, barra = BARRA }) => { const d = BEBE_ENROLADO, k = S * s, olha = new THREE.Vector3(...cam).applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(k, k, k)).invert()).toArray() as V3, res = 1 + 0.008 * Math.sin(t * 2.1), pano = mat("moletom", c, { nf: 1.1, cf: 0.5, m: 0.5, gasto: 0 }), fita = mat("moletom", barra, { m: 0.4, gasto: 0 });
   return (<group position={p} rotation={r} scale={k}>
     <Vivo d={d} soCabeca at={() => ({ p: P0(caraBebe({ ...a, pende: 0.5 * (a.pende ?? 0) }), pose ?? {}), w: { pos: [0, -(d.foot + d.leg * 0.95 + d.torso + 0.48 * d.headK + d.neck), 0], ry: 0, k: 1 } })} t={t} t0={0} cam={olha} q={q} seed={seed} vida={(a.olho ?? 1) > 0.6 ? 0.5 : 0} semMola />
-    <group scale={[res, 1, res]}><P geo={superficie("bebe-trouxa", (u, v) => trouxa(u * TAU, v), 120, 60)} m={pano} traco={0.9} /><P geo={superficie("bebe-capuz", (u, w) => capuz((1 - u) * TAU, w), 72, 26, 0.03)} m={pano} traco={0.9} />
+    <group scale={[res, 1, res]}><P geo={superficie("bebe-trouxa", (u, v) => trouxa((u - 0.5) * TAU, v), 120, 60)} m={pano} traco={0.9} /><P geo={superficie("bebe-capuz", (u, w) => capuz((1 - u) * TAU, w), 72, 26, 0.03)} m={pano} traco={0.9} />
       <Cano pts={Array.from({ length: 26 }, (_, i) => { const v = 0.03 + (0.965 * i) / 25; return trouxa(beira(v) - 0.012, v, 0.004); })} d={0.05} seg={90} m={fita} /><Cano fecha pts={Array.from({ length: 28 }, (_, i) => capuz((i / 28) * TAU, 0.004, -0.008))} d={0.078} seg={140} m={fita} /></group>
   </group>); };
 export const CORES_MANTA = { MANTA, BARRA };
