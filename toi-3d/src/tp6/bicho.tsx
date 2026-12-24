@@ -68,7 +68,7 @@ export const Meia: React.FC<{ p?: V3; r?: V3; s?: number }> = ({ p, r, s = 0.08 
   <TM geo={MEIA} c={COR.meia} mat={toonM("#ffffff", "body", meiaT())} /><TM geo={GEO.tor} c="#ffffff" p={[0, 0.03, 0]} r={[PI / 2, 0, 0]} s={[0.36, 0.34, 0.9]} /><TM geo={GEO.sphM} c="#ffffff" p={[0, 0.735, 0.6]} s={[0.3, 0.28, 0.22]} ol={0.8} /></Traco.Provider></group>);
 
 // ---------------- rosto ----------------
-export type Cara = { /** abertura das pálpebras 0..1,3 */ o0?: number; o1?: number; /** olhar */ gx?: number; gy?: number; /** pupila */ pu?: number; /** sobrancelha: altura e ângulo (+ = triste, − = bravo) */ b?: number; a?: number; /** boca: abre, largura, curva (+ sorri), dentes, língua */ mo?: number; mw?: number; mc?: number; te?: number; lingua?: number };
+export type Cara = { /** abertura das pálpebras 0..1,3 */ o0?: number; o1?: number; /** olhar */ gx?: number; gy?: number; /** pupila */ pu?: number; /** vesgo: 1 = as duas pupilas no nariz */ cv?: number; /** sobrancelha: altura e ângulo (+ = triste, − = bravo) */ b?: number; a?: number; /** boca: abre, largura, curva (+ sorri), dentes, língua */ mo?: number; mw?: number; mc?: number; te?: number; lingua?: number };
 export const CARA: Record<string, Cara> = {
   mau: { o0: 0.72, o1: 0.72, b: -0.2, a: -0.9, mo: 0.62, mw: 0.95, mc: 0.5, te: 1 },
   ruge: { o0: 0.9, o1: 0.9, b: 0.1, a: -0.9, mo: 1, mw: 1, mc: 0.1, te: 1, lingua: 1 },
@@ -96,7 +96,7 @@ const Boca: React.FC<{ c: Cara }> = ({ c }) => {
     {lingua > 0 && mo > 0.3 ? <mesh geometry={GEO.sphM} material={toonM("#ff6f91", "skin")} position={naFrente(0, BY - H * 0.52, 0.012)} scale={[W * 1.0, H * 0.5, 0.03]} /> : null}{dentes}</>);
 };
 const Olho: React.FC<{ s: -1 | 1; r: number; o: number; c: Cara }> = ({ s, r, o, c }) => {
-  const { gx = 0, gy = 0, pu = 1, b = 0, a = 0 } = c, p = naFrente(s * 0.118, 0.775), q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), V(s * 0.34, 0.12, 1).normalize()), ab = cl(o, 0, 1.15);
+  const { gy = 0, pu = 1, b = 0, a = 0 } = c, gx = (c.gx ?? 0) - s * (c.cv ?? 0), p = naFrente(s * 0.118, 0.775), q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), V(s * 0.34, 0.12, 1).normalize()), ab = cl(o, 0, 1.15);
   return (<group position={[p[0], p[1], p[2] - r * 0.18]} quaternion={q}><TM geo={GEO.esf} c={COR.olho} mat={toonM(COR.olho, "skin", undefined, { em: "#ffb52e", ei: 0.35 })} s={[r * 2, r * 2.12, r * 1.7]} ol={1.1} />
     <mesh geometry={GEO.esf} material={PUPILA} position={[gx * r * 0.42, gy * r * 0.42, r * (0.62 - 0.1 * (gx * gx + gy * gy))]} scale={[r * 0.92 * pu, r * 1.06 * pu, r * 0.5]} />
     <mesh geometry={GEO.sphL} material={BRILHO} position={[gx * r * 0.42 - r * 0.17 * pu, gy * r * 0.42 + r * 0.22 * pu, r * 0.87]} scale={[r * 0.3 * pu, r * 0.34 * pu, r * 0.08]} />
