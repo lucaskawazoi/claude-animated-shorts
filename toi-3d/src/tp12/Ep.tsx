@@ -7,6 +7,8 @@ import type { Plano12 } from "./util";
 import VOZ12 from "./voz.json";
 import { CENA01 } from "./cena01";
 import { CENA05 } from "./cena05";
+import { CENA09, CENA10 } from "./cena09";
+import { CENA11 } from "./cena11";
 import { CENA12 } from "./cena12";
 import { CENA13 } from "./cena13";
 import { CENA14 } from "./cena14";
@@ -14,7 +16,7 @@ import { CENA15 } from "./cena15";
 export const FIM12 = 842.88;
 /** começo de cada cena na voz */
 export const INI = [0, 29.93, 86.29, 138.9, 175.87, 315.13, 340.2, 358.49, 390.99, 411.05, 453.85, 534.83, 552.46, 637.69, 655.75, 740.4, 754.33, 792.59, 807.2];
-const L: Record<number, Plano12[]> = { 1: CENA01, 5: CENA05, 12: CENA12, 13: CENA13, 14: CENA14, 15: CENA15 };
+const L: Record<number, Plano12[]> = { 1: CENA01, 5: CENA05, 9: CENA09, 10: CENA10, 11: CENA11, 12: CENA12, 13: CENA13, 14: CENA14, 15: CENA15 };
 const cartao = (n: number): Plano12 => ({ id: `vazia-${n}`, t0: INI[n - 1], f: () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#f4f0e4", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#8a84a8", fontWeight: 800 }}>{n}</AbsoluteFill> }) });
 export const TODOS12: Plano12[] = INI.flatMap((_, i) => L[i + 1] ?? [cartao(i + 1)]).sort((a, b) => a.t0 - b.t0);
 { const ids = new Set<string>(); for (const p of TODOS12) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }

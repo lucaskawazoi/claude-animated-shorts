@@ -62,7 +62,7 @@ const aroG = geo("q2-aro", () => new THREE.TorusGeometry(0.5, 0.032, 14, 72)), R
 const frente = new THREE.Quaternion(), PP: OpPelo = { L: 0.016, d: 170, tufo: 26, n: 10, junta: 0.3 };
 const Olho: React.FC<{ c: Cabeca; k: 1 | -1; f: Cara; pele: string; R: Raca }> = ({ c, k, f, pele, R }) => {
   const u = c.sup(k * 0.44, 0.17, 0), q = u.q.clone().slerp(frente, 0.45), w = 0.265, h = 0.32 * (1 + 0.22 * (f.arreg ?? 0)), d = w * 0.62, palp = f.palp ?? 0, r = w * 0.8 * 0.98 * (f.iris ?? 1) * (1 - 0.22 * (f.arreg ?? 0));
-  const gx = ((f.gx ?? 0) - k * 0.3 * (1 - Math.abs(f.gx ?? 0))) * w * 0.17, gy = (f.gy ?? 0) * h * 0.15, z = (d / 2) * Math.sqrt(Math.max(0.05, 1 - (gx / (w / 2)) ** 2 - (gy / (h / 2)) ** 2));
+  const gx = ((f.gx ?? 0) + k * ((f as { vesgo?: number }).vesgo ?? 0) - k * 0.3 * (1 - Math.abs(f.gx ?? 0))) * w * 0.17, gy = (f.gy ?? 0) * h * 0.15, z = (d / 2) * Math.sqrt(Math.max(0.05, 1 - (gx / (w / 2)) ** 2 - (gy / (h / 2)) ** 2));
   return (<group position={u.p} quaternion={q}>
     <mesh geometry={GEO.esf} material={ESCLERA} scale={[w, h, d]} receiveShadow />
     <group position={[gx, gy, z - d * 0.13]} rotation={[-gy / h * 1.4, gx / w * 1.6, 0]}><mesh geometry={discoG} material={irisM(R.iris, !!R.verde && k > 0)} scale={[r, r * 1.12, d * 0.36]} /></group>
