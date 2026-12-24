@@ -3,7 +3,7 @@
 // Unidades do boneco: raio da cabeça 0,5. Raiz no CHÃO, y para cima, frente = +z. Lado 0 = esquerda da tela (−x), 1 = direita (+x).
 import type React from "react";
 import * as THREE from "three";
-import { V3, Ease, cl, mix, ease, ns, PI } from "./num";
+import { V3, Ease, cl, mix, ease, ns, PI, sm } from "./num";
 import { Face, FACE0, FaceDef } from "./rosto";
 
 export type Hand = "solta" | "aberta" | "punho" | "aponta" | "joia" | "pinca";
@@ -94,13 +94,14 @@ export const seq = (t: number, keys: Key[], base: PoseP = {}): Pose => {
     const tt = t - LAG(k as string); let i = 0; while (i + 1 < keys.length && tt >= keys[i + 1][0]) i++;
     if (i === 0) { out[k] = full[0][k]; continue; }
     // nenhuma cara muda seca: rosto em 3 quadros no mínimo; careta (`ct`, `cf`) em 5
-    const [at, , dur0 = 0.22, e0 = "back"] = keys[i], cara = k === "ct" || k === "cf", dur = cara && full[i].ct !== full[i - 1].ct ? Math.max(dur0, 0.2) : FACE_K.has(k as string) ? Math.max(dur0, 0.12) : dur0, e = cara ? "io" : e0, u = (tt - at) / dur, w = ease(e as Ease, u);
+    // (e, em passagem curta, sem o tranco do "back": ele dava 90% da mudança no 1º quadro; achado do TP7)
+    const cara = k === "ct" || k === "cf", ritmo = (j: number) => { const [at, , d0 = 0.22, e0 = "back"] = keys[j], dur = cara && full[j].ct !== full[j - 1].ct ? Math.max(d0, 0.2) : FACE_K.has(k as string) ? Math.max(d0, 0.12) : d0; return { at, w: (x: number) => ease((cara || (FACE_K.has(k as string) && dur <= 0.16) ? "io" : e0) as Ease, (x - at) / dur) }; }, agora = ritmo(i), at = agora.at, w = agora.w(tt);
     const troca = cara && !!full[i].ct && !!full[i - 1].ct && full[i].ct !== full[i - 1].ct; // de uma careta para outra: fecha a 1ª e abre a 2ª
     if (k === "ct") { out[k] = troca ? (w < 0.5 ? full[i - 1].ct : full[i].ct) : w < 1 && !full[i].ct ? full[i - 1].ct : full[i].ct; continue; } // entra já no 1º quadro e só sai no último: quem anda é `cf`
     if (troca) { out[k] = Math.abs(1 - 2 * cl(w)); continue; }
     // de onde parte: o valor que a passagem anterior tinha neste instante (não pula se a pose foi interrompida)
     let from: any = full[i - 1][k];
-    if (i >= 2) { const [a2, , d2 = 0.22, e2 = "back"] = keys[i - 1]; const w2 = ease(e2, (at - a2) / d2); from = lerpK(full[i - 2][k], full[i - 1][k], w2); }
+    if (i >= 2) { const w2 = ritmo(i - 1).w(at); from = lerpK(full[i - 2][k], full[i - 1][k], w2); }
     out[k] = lerpK(from, full[i][k], w);
   }
   return out as Pose;
@@ -109,10 +110,6 @@ const lerpK = (a: any, b: any, w: number): any => (typeof a === "number" ? a + (
 export const blend = (a: Pose, b: PoseP, w: number): Pose => { const o: any = { ...a }; for (const k of Object.keys(b)) o[k] = lerpK((a as any)[k], (b as any)[k], w); return o; };
 /** soma pequenos deslocamentos numéricos (tranco, tremor) */
 export const soma = (a: Pose, b: PoseP): Pose => { const o: any = { ...a }; for (const [k, v] of Object.entries(b)) o[k] = typeof v === "number" ? (a as any)[k] + v : Array.isArray(v) ? (a as any)[k].map((x: number, i: number) => x + (v as number[])[i]) : v; return o; };
-
-/** nenhuma cara muda seca, nem quando a pose troca fora do `seq`: olho, sobrancelha, olhar, sorriso e cabeça são a média dos últimos 5 quadros. Boca aberta (`mo`) fica de fora: é a fala */
-const MACIO = ["o0", "o1", "b0", "b1", "a0", "a1", "gx", "gy", "mc", "mw", "ny", "np", "nr", "blush"] as (keyof Pose)[];
-export const macio = (p: Pose, at: (t: number) => { p: Pose }, t: number, t0: number): Pose => { const o: any = { ...p }, A = [0.04, 0.08, 0.12, 0.16].map((d) => at(Math.max(t0, t - d)).p); for (const k of MACIO) if (typeof o[k] === "number") { let v = o[k]; for (const a of A) v += (a[k] as number) ?? o[k]; o[k] = v / 5; } return o; };
 
 /** vida: respira, muda o peso, pisca, o olho pula de ponto em ponto. `a` = quanto (0 = estátua) */
 export const viva = (p: Pose, t: number, seed = 0, a = 1): Pose => {
@@ -209,3 +206,15 @@ export const solve = (d: Def, p: Pose, w: World): J => {
 export const W3 = (j: J, v: THREE.Vector3): V3 => { const q = v.clone().applyMatrix4(j.root); return [q.x, q.y, q.z]; };
 /** ponto preso na cabeça (coordenadas da cabeça, raio 0,5) → mundo */
 export const naCabeca = (d: Def, j: J, p: V3): V3 => W3(j, V(...p).multiplyScalar(d.headK).applyQuaternion(j.qh).add(j.head));
+
+// ---------------- nenhuma cara muda seca (Lucas, 24/12 10h10: «a cara da pessoa muda do nada») ----------------
+const TRACO = ["o0", "o1", "mo", "mc", "mw", "mr", "mv", "b0", "b1", "a0", "a1", "puff", "te", "fe"], Q25 = 1 / 25;
+/** troca seca entre dois quadros: três traços do rosto (ou a careta) saltam de uma vez, parados antes e depois (régua do TP9) */
+export const seca = (a2: any, a: any, b: any, c: any): boolean => ((a.ct ?? "") !== (b.ct ?? "") && Math.max(a.ct ? a.cf ?? 0 : 0, b.ct ? b.cf ?? 0 : 0) > 0.5) || TRACO.filter((k) => { const s = Math.abs((b[k] ?? 0) - (a[k] ?? 0)); return s > 0.35 && Math.abs((a[k] ?? 0) - (a2[k] ?? 0)) < 0.1 * s && Math.abs((c[k] ?? 0) - (b[k] ?? 0)) < 0.35 * s; }).length >= 3;
+/** A pose que troca por condição de tempo (`u < q ? A : B`, fora do `seq`) entra em 5 quadros: o salto (antes − depois) se desfaz aos poucos por cima da pose viva, e quem está correndo não trava. O `Vivo` chama; o filme não precisa fazer nada. */
+export const semSalto = (at: (t: number) => { p: Pose }, t: number, t0: number): Pose => { const em = (x: number) => at(Math.max(t0, x)).p as any, p = em(t); let c = em(t + Q25), b = p;
+  for (let k = 1; k <= 5 && t - k * Q25 >= t0 - 1e-6; k++) { const a = em(t - k * Q25), a2 = em(t - (k + 1) * Q25);
+    if (seca(a2, a, b, c)) { const w = sm(0, 1, k / 6), r: any = { ...p }, falta = (x: any, y: any, z: any): any => typeof z === "number" ? z + ((x ?? 0) - (y ?? 0)) * (1 - w) : Array.isArray(z) && Array.isArray(x) && Array.isArray(y) ? z.map((v, i) => falta(x[i], y[i], v)) : z;
+      for (const q in p) if (q !== "ct" && q !== "cf") r[q] = falta(a[q], b[q], p[q]);
+      if ((a.ct ?? "") !== (p.ct ?? "")) { r.ct = a.ct && p.ct ? (w < 0.5 ? a.ct : p.ct) : a.ct || p.ct; r.cf = a.ct && p.ct ? Math.abs(1 - 2 * w) : a.ct ? (a.cf ?? 0) * (1 - w) : (p.cf ?? 0) * w; }
+      return r; } c = b; b = a; } return p; };

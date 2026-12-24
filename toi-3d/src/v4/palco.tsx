@@ -9,7 +9,7 @@ import { Effect } from "postprocessing";
 import { useFonts } from "../Beats";
 import { MotionBlur } from "../fx";
 import { Ator, AtorP, segue } from "./ator";
-import { Def, Pose, World, fala, macio, viva } from "./atuar";
+import { Def, Pose, World, fala, semSalto, viva } from "./atuar";
 import { V3, cl, dist3 } from "./num";
 import { comPolo } from "./cotovelos";
 import VOZ from "./voz.json";
@@ -33,7 +33,7 @@ export const voz = (t: number) => { const x = t * 50, i = Math.floor(x), a = fon
 export const PlanoId = React.createContext("");
 /** boneco com vida (respira, pisca), mola no cabelo e, se `diz`, boca na voz */
 export const Vivo: React.FC<Omit<AtorP, "p" | "w" | "sec"> & { at: (t: number) => { p: Pose; w: World }; t0: number; seed?: number; vida?: number; diz?: [number, number]; molas?: { k?: number; c?: number; g?: number }; semMola?: boolean }> = ({ at, t0, seed = 0, vida = 1, diz, molas, semMola, ...r }) => {
-  const plano = React.useContext(PlanoId), s = at(r.t), w = comPolo(plano, r.d.id, s.w); let p = viva(macio(s.p, at, r.t, t0), r.t, seed, vida); if (diz && r.t >= diz[0] && r.t <= diz[1]) p = fala(p, voz(r.t), r.t * 21);
+  const plano = React.useContext(PlanoId), s = at(r.t), w = comPolo(plano, r.d.id, s.w); let p = viva(semSalto(at, r.t, t0), r.t, seed, vida); if (diz && r.t >= diz[0] && r.t <= diz[1]) p = fala(p, voz(r.t), r.t * 21);
   return <Ator {...r} p={p} w={w} sec={semMola ? [0, 0] : segue(r.d, at, r.t, t0, molas)} />;
 };
 const Lente: React.FC<{ c: Cam; tr?: [number, number, number]; nevoa?: Saida["nevoa"] }> = ({ c, tr = [0, 0, 0], nevoa }) => {
