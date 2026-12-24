@@ -5,6 +5,7 @@ import { Vivo } from "../v4/palco";
 import { F, seq } from "../v4/cena-util";
 import type { PoseP } from "../v4/cena-util";
 import { P0 } from "../v4/l1-util";
+import { blend } from "../v4/atuar";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import type { SaidaC } from "../cidade/cena";
 import { Multidao } from "../cidade/gente";
@@ -68,7 +69,7 @@ const lencois = (c: Ctx): SaidaC => { const u = c.tt, x = 93.5 + 8 * u, cam = te
 
 /** 7 · o padeiro ergue a tábua de pão; o caminhão passa por baixo, e um pão fica */
 const pao = (c: Ctx): SaidaC => { const u = c.tt, X = 121, x = 106.5 + 8.6 * u, k = ease("out", cl((u - 0.35) / 0.5)), yb = mix(1.15, 3.55, k), cam: Cam = { p: [X + 3.7, 1.5, AVZ + 4.7], l: [X - 0.6, 1.9, AVZ + 0.5], fov: 48 };
-  return caixa(c, cam, <><Carro x={x} t={c.t} cam={cam.p} />{[1, -1].map((l) => <React.Fragment key={l}><Peca nome="tp11-caixote" f={(o) => { o.cx([0, 0.36, 0], [0.9, 0.72, 0.8], "#d99a5a", { ol: 0.012 }); for (const y of [0.16, 0.4, 0.62]) o.cx([0, y, 0.405], [0.92, 0.12, 0.02], "#e9b877", { ol: 0.006 }); }} p={[X, 0, AVZ + l * 2.05] as any} /><Vivo d={l > 0 ? PADEIRO : NORA} at={() => ({ p: P0(k > 0.5 ? F.alegre : F.determinado, seco, { h0: "aberta", h1: "aberta", np: -0.35 * k, y: 0 }), w: { pos: [X, 0.72, AVZ + l * 2.05] as V3, ry: l > 0 ? PI : 0, w0: [[X + 0.28 * l, 0.72 + yb * 0.62 - 0.35, AVZ + l * 1.75], 1], w1: [[X - 0.28 * l, 0.72 + yb * 0.62 - 0.35, AVZ + l * 1.75], 1] } })} t={c.t} t0={0} cam={cam.p} q={1100} seed={3 + l} /></React.Fragment>)}
+  return caixa(c, cam, <><Carro x={x} t={c.t} cam={cam.p} />{[1, -1].map((l) => <React.Fragment key={l}><Peca nome="tp11-caixote" f={(o) => { o.cx([0, 0.36, 0], [0.9, 0.72, 0.8], "#d99a5a", { ol: 0.012 }); for (const y of [0.16, 0.4, 0.62]) o.cx([0, y, 0.405], [0.92, 0.12, 0.02], "#e9b877", { ol: 0.006 }); }} p={[X, 0, AVZ + l * 2.05] as any} /><Vivo d={l > 0 ? PADEIRO : NORA} at={() => ({ p: blend(P0(F.determinado, seco, { h0: "aberta", h1: "aberta" }), P0(F.alegre, seco, { h0: "aberta", h1: "aberta", np: -0.35 }), k), w: { pos: [X, 0.72, AVZ + l * 2.05] as V3, ry: l > 0 ? PI : 0, w0: [[X + 0.28 * l, 0.72 + yb * 0.62 - 0.35, AVZ + l * 1.75], 1], w1: [[X - 0.28 * l, 0.72 + yb * 0.62 - 0.35, AVZ + l * 1.75], 1] } })} t={c.t} t0={0} cam={cam.p} q={1100} seed={3 + l} /></React.Fragment>)}
     <Peca nome="tp11-tabua" f={(o) => o.cx([0, 0, 0], [0.75, 0.05, 3.9], "#e2ab6b", { ol: 0.01 })} p={[X, yb - 0.05 + 0.02 * Math.sin(u * 20) * k, AVZ] as any} />{Array.from({ length: 22 }, (_, i) => <PaoFrances key={i} p={[X + (i % 2 ? 0.17 : -0.17), yb + 0.03 + 0.05 * Math.abs(Math.sin(u * 13 + i)) * sm(0.8, 1.1, u) * (1 - sm(1.8, 2.2, u)), AVZ - 1.75 + 0.33 * Math.floor(i / 2)]} r={[0, 0.2 * (rnd(i) - 0.5), 0]} s={1.15} sem={i + 1} />)}</>, [X, 1.8, AVZ + 1], { faixa: 7, rastro: 0.3 }); };
 
 /** 8 · o piano roda uma volta inteira, a tampa abre, uma nota */

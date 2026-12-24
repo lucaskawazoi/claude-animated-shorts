@@ -6,6 +6,7 @@ import { B, F, M, seq } from "../v4/cena-util";
 import type { PoseP } from "../v4/cena-util";
 import { Ease, PI, V3, cl, ease, kf, kf3, mix, mix3, ns, ring, rnd, sm } from "../v4/num";
 import { P0 } from "../v4/util-l2";
+import { blend } from "../v4/atuar";
 import type { SaidaC } from "../cidade/cena";
 import { Multidao } from "../cidade/gente";
 import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
@@ -60,10 +61,10 @@ export const Pombos: React.FC<{ s: number; t: number; so?: boolean; /** sem o do
 export const PEDRA = 0.055, ELE: V3 = [0, PEDRA, 11];
 type Um = { id: string; d?: any; C?: React.FC<any>; p: V3; ry?: number; f: (s: number, t: number) => PoseP; a?: any; extra?: (t: number, s: number) => React.ReactNode };
 const cima: PoseP = { np: -0.42, gy: 0.75 }, susto = (s: number, i: number) => sm(60.1 + 0.06 * i, 60.35 + 0.06 * i, s);
-const pasmo = (i: number, base: PoseP): Um["f"] => (s) => { const k = susto(s, i); return k > 0.5 ? { ...F.susto, ...seco, ...cima, m0: [0.3, -0.05, 0.6], m1: [0.3, -0.05, 0.6], h0: "aberta", h1: "aberta", sh: 0.4 } : { ...F.neutro, ...seco, ...cima, ...base }; };
+const pasmo = (i: number, base: PoseP): Um["f"] => (s) => { const k = susto(s, i); return blend(P0(F.neutro, seco, cima, base), P0(F.susto, seco, cima, { m0: [0.3, -0.05, 0.6], m1: [0.3, -0.05, 0.6], h0: "aberta", h1: "aberta", sh: 0.4 }), sm(0.1, 0.9, k)); };
 const SACO: V3 = [-1.17, 0.66, 9.62];
 export const GENTE: Um[] = [
-  { id: "teo", d: TEO, p: [-1.25, 0, 10.0], ry: PI + 0.1, f: (s) => ({ ...F.neutro, ...seco, ...cima, mo: 0.18, m1: [0.05, -0.32, 0.72], h1: "pinca", m0: [-0.06, -0.3, 0.72], h0: "aberta", ...(susto(s, 1) > 0.5 ? { ...F.susto, ...cima } : {}) }), extra: (_t, s) => <SacoPipoca p={SACO} r={[-0.15, 0.3, 0]} s={1.5} cheio={0.95} cai={cl((s - 60.2) / 1.5)} soltas={3} chao={-0.44} /> },
+  { id: "teo", d: TEO, p: [-1.25, 0, 10.0], ry: PI + 0.1, f: (s) => { const b: PoseP = { m1: [0.05, -0.32, 0.72], h1: "pinca", m0: [-0.06, -0.3, 0.72], h0: "aberta" }; return blend(P0(F.neutro, seco, cima, { mo: 0.18 }, b), P0(F.susto, cima, b), sm(0.1, 0.9, susto(s, 1))); }, extra: (_t, s) => <SacoPipoca p={SACO} r={[-0.15, 0.3, 0]} s={1.5} cheio={0.95} cai={cl((s - 60.2) / 1.5)} soltas={3} chao={-0.44} /> },
   { id: "gil", C: GilE, p: [-2.15, 0, 11.7], ry: PI - 0.15, f: pasmo(2, { np: 0.12, gy: -0.6, m0: [0.02, -0.3, 0.62], m1: [0.1, -0.16, 0.66], h0: "aberta", h1: "pinca" }), a: () => ({ caderno: 1, caneta: true }) },
   { id: "avo", C: AvoE, p: [1.55, 0, 11.5], ry: PI + 0.12, f: pasmo(3, { m0: [0.02, -0.2, 0.6], m1: [0.02, -0.2, 0.6] }), a: () => ({ rolo: 0.9 }) },
   { id: "duda", d: DUDA, p: [1.2, 0, 9.9], ry: PI - 0.2, f: pasmo(4, { m0: [-0.3, -0.35, 0.5], m1: [-0.3, -0.35, 0.5], o0: 0.75, o1: 0.75 }) },
@@ -84,7 +85,7 @@ export const Largo: React.FC<{ t: number; s: number; cam: V3; sem?: string[]; q?
 </group>);
 /** ele: olho lá em cima, a mão direita pronta na frente do peito */
 export const PRONTO: PoseP = { ...F.determinado, ...seco, mc: 0.1, ms: 0.2, np: -0.44, gy: 0.9, m0: [0.02, 0.02, 0.66], h0: "aberta", m1: [0.24, -0.72, 0.2], h1: "solta", sh: 0.2, cp: 0.04 };
-export const Ele: React.FC<{ t: number; cam: V3; q?: number; k?: any[]; ry?: number }> = ({ t, cam, q = 1400, k = [], ry = PI }) => <Vivo d={HEROI} at={(u) => ({ p: seq(u, [[-9, [PRONTO]], ...k]), w: { pos: ELE, ry } })} t={t} t0={0} cam={cam} q={q} seed={1} />;
+export const Ele: React.FC<{ t: number; cam: V3; q?: number; k?: any[]; ry?: number; mao1?: React.ReactNode }> = ({ t, cam, q = 1400, k = [], ry = PI, mao1 }) => <Vivo d={HEROI} at={(u) => ({ p: seq(u, [[-9, [PRONTO]], ...k]), w: { pos: ELE, ry } })} t={t} t0={0} cam={cam} q={q} seed={1} mao1={mao1} />;
 
 /** o conjunto: relógio, ela, andaime, pombos, praça */
 export const quadro = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> & { semTorre?: boolean; semLargo?: boolean; sem?: string[]; mae?: Partial<M1>; largo?: any; livre?: number; perto?: number; furo?: [number, number, number]; soPombo?: boolean; sem0?: boolean; Sf?: (t: number) => number; gira?: boolean; portinha?: number; /** o palco e o andaime caído já vêm; false tira */ chao?: boolean } = {}): SaidaC => { const { semTorre, semLargo, sem, mae, largo, livre, perto, furo, soPombo, sem0, Sf = S, gira, portinha, chao = true, ...r } = o, s = Sf(c.t);
