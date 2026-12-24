@@ -1,7 +1,7 @@
 // A PELE na arte 2: papel com sangue por baixo. A luz atravessa a borda da sombra (pêssego), a sombra é lilás quente, o papel tem fibra de perto, a beira pega um fio de luz do céu.
 // Continua branca, continua brinquedo. Quem chama é o `toonM` quando a matéria é "skin" (malha.tsx). Também serve ao cabelo: `vesteCabelo`.
 import * as THREE from "three";
-const RUIDO = /* glsl */ `
+export const RUIDO = /* glsl */ `
 float hP(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float nP(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(hP(i), hP(i + vec3(1,0,0)), f.x), mix(hP(i + vec3(0,1,0)), hP(i + vec3(1,1,0)), f.x), f.y), mix(mix(hP(i + vec3(0,0,1)), hP(i + vec3(1,0,1)), f.x), mix(hP(i + vec3(0,1,1)), hP(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
 const liga = (m: THREE.Material, chave: string, meio: string, fim: string) => { const antes = m.onBeforeCompile, k0 = m.customProgramCacheKey?.bind(m); m.onBeforeCompile = (s, r) => { antes?.call(m, s, r);

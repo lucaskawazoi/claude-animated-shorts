@@ -1,0 +1,15 @@
+// Como a ponte, o poste e o cabo são hoje no filme (cópia de `src/tp3/suspensa.tsx` e `src/tp3/rua3.tsx`): serve para a folha «hoje × nova». Não melhore nada aqui.
+import React from "react";
+import { GEO, Seg, TM, Traco } from "../../v4/malha";
+import { Cx } from "../../v4/mundo";
+import { PI, V3, rnd } from "../../v4/num";
+
+type Ponte = { a: V3; b: V3; l: number; s: number };
+const naPonte = (q: Ponte, u: number, v = 0): V3 => { const L = Math.hypot(q.b[0] - q.a[0], q.b[2] - q.a[2]) || 1, dx = (q.b[0] - q.a[0]) / L, dz = (q.b[2] - q.a[2]) / L; return [q.a[0] + (q.b[0] - q.a[0]) * u - dz * v * q.l * 0.5, q.a[1] + (q.b[1] - q.a[1]) * u - 0.035 * L * 4 * u * (1 - u) + 0.05, q.a[2] + (q.b[2] - q.a[2]) * u + dx * v * q.l * 0.5]; };
+const TA = ["#c98d56", "#b97a45", "#d9a066", "#a96c3c", "#c2a184"], FITA = ["#e8453b", "#2f7df0", "#ffc42e", "#38c06a", "#ff7fc0", "#f7f5ff"];
+export const PassarelaHoje: React.FC<Ponte> = (q) => { const L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1], q.b[2] - q.a[2]), n = Math.max(3, Math.round(L / 0.36)), ry = -Math.atan2(q.b[2] - q.a[2], q.b[0] - q.a[0]), k = Math.max(2, Math.round(L / 1.5));
+  return <Traco.Provider value={0.012}>{Array.from({ length: n }, (_, i) => { const r = rnd(q.s + i * 3.3), p = naPonte(q, (i + 0.5) / n); return <group key={i} position={p} rotation={[0, ry + 0.06 * (r - 0.5), 0]}><Cx s={[(L / n) * 0.86, 0.07, q.l * (0.94 + 0.2 * rnd(q.s * 3 + i))]} p={[0, 0, 0.12 * (rnd(q.s + i) - 0.5)]} r={[0.05 * (rnd(i * 5) - 0.5), 0, 0]} c={r > 0.93 ? FITA[Math.floor(r * 911) % 6] : TA[Math.floor(r * 997) % 5]} rd={0.012} /></group>; })}
+    {[-1, 1].map((v) => Array.from({ length: k }, (_, i) => { const a = naPonte(q, i / k, v), b = naPonte(q, (i + 1) / k, v), h = (u: number) => 0.92 - 0.1 * Math.sin(u * PI), a1: V3 = [a[0], a[1] + h(i / k), a[2]], b1: V3 = [b[0], b[1] + h((i + 1) / k), b[2]], m: V3 = [(a1[0] + b1[0]) / 2, (a1[1] + b1[1]) / 2 - 0.09, (a1[2] + b1[2]) / 2]; return <React.Fragment key={`${v}${i}`}><Seg a={a1} b={m} r={0.026} c="#e6c17c" /><Seg a={m} b={b1} r={0.026} c="#e6c17c" /><Seg a={a} b={a1} r={0.02} c="#d1a763" />{i === k - 1 ? <Seg a={b} b={b1} r={0.02} c="#d1a763" /> : null}</React.Fragment>; }))}</Traco.Provider>; };
+
+export const PosteHoje: React.FC<{ h?: number; k?: number }> = ({ h = 6.4, k = 0 }) => <Traco.Provider value={0.016}><Seg a={[0, 0, 0]} b={[0, h + 0.35, 0]} r={0.13} c="#9a6237" /><Cx s={[1.7, 0.16, 0.18]} p={[0, h + 0.02, 0]} c="#a96c3c" rd={0.03} mk="body" />{[-0.65, 0.65].map((x) => <TM key={x} geo={GEO.sph} c="#f3efe2" p={[x, h + 0.19, 0]} s={[0.17, 0.22, 0.17]} />)}{Array.from({ length: 9 }, (_, i) => <Seg key={i} a={[0, 1.2 + i * 0.52, 0]} b={[i % 2 ? 0.36 : -0.36, 1.24 + i * 0.52, 0]} r={0.035} c="#d6924a" />)}{[1.7, 3.5].map((y, i) => <TM key={i} geo={GEO.tor} c={["#e8453b", "#ffc42e"][(i + k) % 2]} p={[0, y, 0]} r={[PI / 2, 0, 0]} s={[0.31, 0.31, 1.4]} />)}</Traco.Provider>;
+export const CaboHoje: React.FC<{ pts: V3[]; c?: string }> = ({ pts, c = "#3a3560" }) => <Traco.Provider value={0.012}>{pts.slice(1).map((b, i) => <Seg key={i} a={pts[i]} b={b} r={0.036} c={c} />)}</Traco.Provider>;
