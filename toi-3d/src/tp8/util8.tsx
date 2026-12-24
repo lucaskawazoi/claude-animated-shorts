@@ -9,6 +9,7 @@ import { mundo } from "../v4/util-l2";
 import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import type { SaidaC } from "../cidade/cena";
 import type { Plano8 } from "./Ep";
+import { comSalto } from "./caretas8";
 import { Chinelo, LuzCasa } from "./lugar-casa";
 import { EU_CASA, EU_CUR, EU_RUA_CUR, LIA_PJ } from "./roupas";
 
@@ -19,8 +20,10 @@ export const LIAP: Def = LIA_PJ;
 export { DUDA, HEROI, LIA, TEO };
 /** escreve a atuação em segundos desde o corte; devolve no relógio do filme (é o que `Vivo` recebe) */
 export const L = (c: Ctx, f: (u: number) => S): At => (T) => f(T - (c.t - c.tt));
+/** o mesmo, com a careta da hora (`caretas8.ts`) */
+const comCareta = (d: Def, at: At): At => (T) => { const s = at(T), p = comSalto(d.id, T, s.p, [!!s.w.w0, !!s.w.w1]); return p === s.p ? s : { ...s, p }; };
 /** gente com nome. `f(u)` = pose e lugar, em segundos desde o corte */
-export const Gente: React.FC<{ d: Def; c: Ctx; cam: Cam; f: (u: number) => S } & Partial<Omit<React.ComponentProps<typeof Vivo>, "d" | "at" | "t" | "t0" | "cam">>> = ({ d, c, cam, f, q = 1000, seed = 1, ...r }) => <Vivo d={d} at={L(c, f)} t={c.t} t0={c.t - c.tt} cam={cam.p} q={q} seed={seed} {...r} />;
+export const Gente: React.FC<{ d: Def; c: Ctx; cam: Cam; f: (u: number) => S } & Partial<Omit<React.ComponentProps<typeof Vivo>, "d" | "at" | "t" | "t0" | "cam">>> = ({ d, c, cam, f, q = 1000, seed = 1, ...r }) => <Vivo d={d} at={comCareta(d, L(c, f))} t={c.t} t0={c.t - c.tt} cam={cam.p} q={q} seed={seed} {...r} />;
 export const Eu: React.FC<Omit<React.ComponentProps<typeof Gente>, "d"> & { d?: Def }> = ({ d = HEROI, ...r }) => <Gente d={d} seed={1} {...r} />;
 /** você em casa, de noite: moletom, calça de pijama e meia */
 export const EuCasa: typeof Eu = (r) => <Eu {...r} d={r.d ?? EU_CASA} />;
