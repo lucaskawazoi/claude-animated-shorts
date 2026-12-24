@@ -23,7 +23,7 @@ const X0 = 224, Z0 = -364, G = -0.6, Y0 = alto(X0, Z0), C = Math.cos(G), S = Mat
 export const SERRA = ancora([X0, Y0, Z0], G), NA_SERRA: Partial<Plano13> = { cidade: true, hora: 7.5, lugar: SERRA, sem: ["transito", "passeio"] };
 /** a altura do chão DESENHADO (a malha tem célula de 7 m): pela conta, o pé entrava até 0,31 na grama */
 export const ch = (x: number, z: number) => chaoEm(X0 + x * C + z * S, Z0 - x * S + z * C)[0] - Y0;
-export const no = (x: number, z: number, dy = 0): V3 => [x, ch(x, z) + dy, z];
+export const no = (x: number, z: number, dy = 0): V3 => [x, ch(x, z) + dy + 0.05, z] /* na ladeira, a ponta do pé entrava 5 cm */;
 /** quanto o chão desce para a frente (rad): quem anda ladeira abaixo pende para trás */
 export const LADEIRA = Math.atan(-(ch(0, 6) - ch(0, -6)) / 12);
 /** o sol das sete e meia nos bichos repetidos, que têm um ar só deles (o do vale) */
