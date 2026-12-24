@@ -6,13 +6,13 @@ def trem(a, b, db0, db1, f=46, hi=700):
     k = a
     while k < b - 0.2: v = (k - a) / d; [poe(k + e, tum(f * 1.5 + 20 * v, 0.14, 0.04, 0.6), db0 + (db1 - db0) * v - 3, nome="emenda do trilho") for e in (0, 0.11)]; k += 0.42 - 0.1 * v
 trem(559.41, 562.45, -13, -10); poe(559.45, faixa(vento(1.0, 90, 700, 0.8), 60, 1200), -9, nome="o túnel"); poe(560.2, vento(0.7, 200, 2600, 0.4), -6, heroi=True, nome="por cima da câmera"); poe(560.35, faixa(acorde([(0, 311), (0.0, 370), (0.0, 466)], 0.75), 200, 3000), -12, nome="o apito"); poe(561.5, panela(700, 0.5), -12, pan=0.4, nome="a sineta da vaca"); poe(561.8, panela(700, 0.4), -15, pan=0.4, nome="a sineta da vaca")
-trem(562.45, 566.6, -18, -12, 44, 420); cama("d73036a5fb", 562.6, 566.6, -24, 200, 4000, ent=0.4, sai=0.05); trilha("ba0582e5e5", 562.6, 576.68, 0.0, M + 10, 0.6, 0.04)
+trem(562.45, 566.6, -18, -12, 44, 420); cama("d73036a5fb", 562.6, 566.6, -24, 200, 4000, ent=0.4, sai=0.05); trilha("ba0582e5e5", 562.6, 576.68, 0.0, M + 1, 0.6, 0.04)
 for k in range(9): poe(565.5 + 0.12 * k, sininho(1900 + 90 * (k % 2), 0.12), -17 + 0.6 * k, pan=-0.2, nome="o vasinho tilinta")
 B(566.7, "392f0e138b", -13, corta=1.7, some=0.4, pan=0.3)
-for k in range(16): poe(566.75 + 0.11 * k, passo(0.9 + 0.35 * (k % 4) / 3), -12 - 0.2 * k, pan=0.1 + 0.05 * k, nome="todo mundo corre")
-for k in range(9): poe(568.6 + 0.155 * k, passo(1.2), -10, pan=0.4 - 0.1 * k, nome="ele corre para o outro")
-poe(569.2, faixa(ruido(0.14), 400, 2600) * np.hanning(int(0.14 * SR)), -14, nome="devolve o chapéu"); poe(570.0, toc(300, 0.1, 1.2), -9, nome="pula no trilho")
-poe(570.25, vento(2.6, 110, 900, 0.7), -12, nome="só o vento"); trem(570.25, 576.7, -20, -7, 44, 520); fio(571.6, 1.3, -20, 0, ent=0.3, sai=0.3)
+for k in range(16): poe(566.75 + 0.11 * k, passo(0.9 + 0.35 * (k % 4) / 3), -15 - 0.2 * k, pan=0.1 + 0.05 * k, nome="todo mundo corre")
+for k in range(9): poe(568.6 + 0.155 * k, passo(1.2), -13, pan=0.4 - 0.1 * k, nome="ele corre para o outro")
+poe(569.2, faixa(ruido(0.14), 400, 2600) * np.hanning(int(0.14 * SR)), -14, nome="devolve o chapéu"); poe(570.02, toc(300, 0.1, 1.2), -13, nome="pula no trilho")
+poe(570.25, vento(2.6, 110, 900, 0.7), -19, nome="só o vento"); trem(570.25, 573.0, -26, -20, 44, 420); trem(573.0, 576.7, -20, -8, 44, 520); fio(571.6, 1.3, -23, 0, ent=0.3, sai=0.3)
 B(573.7, "916db6e5a5", -10, corta=0.5, some=0.1); poe(574.4, tum(120, 0.1, 0.03, 0.4), -13, nome="as mãos na frente"); poe(574.55, tum(120, 0.1, 0.03, 0.4), -13, nome="as mãos na frente"); poe(576.0, borracha(120, 90, 0.35), -12, nome="dobra o joelho"); poe(576.35, faixa(ruido(0.1), 200, 2200) * np.hanning(int(0.1 * SR)), -13, nome="o pé firma")
 # o ferro grita
 poe(576.72, tum(40, 0.9, 0.2, 0.7), -1, heroi=True, nome="o encontro"); B(576.72, "ee5846a082", -5, corta=1.4, some=0.6); B(576.98, "1edd5cd908", -4, corta=1.5, some=0.5, heroi=True); poe(577.8, borracha(210, 130, 0.5), -10, nome="o ferro amassa")
@@ -22,7 +22,7 @@ risca(580.55, -8); poe(580.7, faixa(ruido(2.1), 300, 2600) * np.hanning(int(2.1 
 dois_nos(584.2, 584.75, -7)
 # dentro do vagão: quase nada
 cama("f8ac6844f2", 585.45, 594.7, -29, 60, 900, ent=0.3, sai=0.5); poe(587.0, respira(1.1, 1.4), -18, nome="ela respira"); poe(588.6, respira(0.6, 2.6), -20, nome="o bebê respira"); poe(590.6, sininho(NOTA(4), 0.8), -20, nome="nunca te viu")
-nasce(591.6, 9, -9); fio(591.7, 5.4, -14, 0, ent=0.3, sai=0.3); poe(592.3, sininho(NOTA(24), 0.6), -14, nome="atravessa o vidro"); trilha("0263f03d2c", 592.9, 602.42, 8.0, M + 13, 0.6, 0.03)
+nasce(591.6, 9, -9); fio(591.7, 5.4, -14, 0, ent=0.3, sai=0.3); poe(592.3, sininho(NOTA(24), 0.6), -14, nome="atravessa o vidro"); trilha("0263f03d2c", 592.9, 602.42, 8.0, M + 10, 0.6, 0.03)
 for k in range(9): poe(593.14 + 0.16 * k, xilo(NOTA((0, 2, 4, 5, 7, 9, 11, 12, 14)[k]), 0.5), -8, pan=-0.6 + 0.15 * k, nome="janela, uma nota cada")
 for k in range(5): poe(594.6 + 0.07 * k * k, passo(1.0), -13 - k, pan=0.3, nome="os passos param")
 for k in range(10): poe(594.95 + 0.1 * k, sininho(NOTA((0, 4, 7, 12)[k % 4] + 12), 0.35), -14, pan=0.7 * (-1) ** k, nome="a estação")
