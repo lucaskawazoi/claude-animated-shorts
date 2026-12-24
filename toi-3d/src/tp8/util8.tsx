@@ -34,8 +34,10 @@ export const EuRua: typeof Eu = (r) => <Eu {...r} d={r.d ?? EU_RUA_CUR} />;
 /** você de dia, da cena 4 (depois do conserto) em diante: o tênis direito tem o curativo na ponta */
 export const EuCur: typeof Eu = (r) => <Eu {...r} d={r.d ?? EU_CUR} />;
 export const Lia: React.FC<Omit<React.ComponentProps<typeof Gente>, "d"> & { d?: Def }> = ({ d = LIAP, ...r }) => <Gente d={d} seed={4} {...r} />;
+/** na rua o rosto também é redondo: claro para o lado da lua ou do sol, lavanda do outro. A `TelaCidade` zera isto a cada quadro; por isso aqui também é a cada quadro */
+const RostoRua8: React.FC = () => { PELE.value.y = 0.8; return null; };
 /** plano de rua (cidade inteira em volta). `o`: hora, lugar, deixas, sem, semGente… (`src/cidade/USO.md`) */
-export const pl = (id: string, t0: number, f: (c: Ctx) => SaidaC, o: Partial<Omit<Plano8, "id" | "t0" | "f">> = {}): Plano8 => ({ id: `m${id}`, t0, f, ...o });
+export const pl = (id: string, t0: number, f: (c: Ctx) => SaidaC, o: Partial<Omit<Plano8, "id" | "t0" | "f">> = {}): Plano8 => ({ id: `m${id}`, t0, f: (c) => { const s = f(c); return { ...s, nos: <><RostoRua8 />{s.nos}</> }; }, ...o });
 /** rosto redondo por padrão (claro de um lado, sombra lavanda do outro). Só ao montar, como o `Zera` do palco: a luz do lugar, que vem depois, pode trazer a sua */
 const Rosto8: React.FC = () => { React.useMemo(() => { PELE.value.set(0.96, 1, 0.4); LUME.value.w = 0; }, []); return null; };
 /** plano de interior: palco da v4, com a luz que o plano trouxer */
