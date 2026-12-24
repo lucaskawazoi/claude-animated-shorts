@@ -5,7 +5,7 @@ import * as THREE from "three";
 import type { CabP } from "../../v4/estilos";
 import { V3, cl, mix, rnd, sm } from "../../v4/num";
 import { GEO, INK, TM, Traco, fioLiso, inkM, toonM } from "../../v4/malha";
-import { C_ORELHA, DOBRA_ORELHA } from "../panos";
+import { C_ORELHA, ContornoOrelha, DOBRA_ORELHA } from "../panos";
 
 // ---------------- oficina ----------------
 /** de quem é a cabeça (cópia da linha de `./index`, para a importação não dar volta) */
@@ -123,4 +123,4 @@ const montaLiso = (id: string, longe: boolean): Base[] => { const q = QUEM[id] ?
   return M.fim(); };
 export const Liso: React.FC<CabP> = ({ d, sx, sz, tu, lod }) => { const id = quemE(d.id), longe = lod > 1, b = guarda(`liso|${id}|${longe}`, () => montaLiso(id, longe)), o = (QUEM[id] ?? padrao(id)).orelha; return (<><Peruca b={b} c={d.hairC} sx={sx} sz={sz} tu={tu} bal={0.42} />
   {/* do lado em que o cabelo vai para trás, a orelha aparece */}
-  {o && !longe ? <group position={[o * 0.485, -0.065, -0.02]} rotation={[0.08, -o * 0.36, -o * 0.1]}><TM geo={GEO.sphM} c={d.skin} mk="skin" s={[0.075, 0.2, 0.145]} ol={0.85} /><mesh geometry={DOBRA_ORELHA} material={toonM("#b3a2d6")} position={[o * 0.036, 0.012, 0.004]} rotation={C_ORELHA} scale={[0.09, 0.1, 0.2]} /></group> : null}</>); };
+  {o && !longe ? <group position={[o * 0.485, -0.065, -0.02]} rotation={[0.08, -o * 0.36, -o * 0.1]}><TM geo={GEO.sphM} c={d.skin} mk="skin" s={[0.075, 0.2, 0.145]} ol={0.85} /><ContornoOrelha s={[0.075, 0.2, 0.145]} /><mesh geometry={DOBRA_ORELHA} material={toonM("#b3a2d6")} position={[o * 0.036, 0.012, 0.004]} rotation={C_ORELHA} scale={[0.09, 0.1, 0.2]} /></group> : null}</>); };

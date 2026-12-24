@@ -18,7 +18,7 @@ import { nuvemTufo } from "../../pecas/rua/fumaca";
 import { M, Obra, cor3, fecha, guarda, rnd } from "../obra";
 import { CHEGADA, alto, noTrilho } from "../terreno";
 import { Gaviao2 } from "../../pecas/rua/bichos-mais";
-import { dormente2, ovoPintado2, trilhoPerfil2 } from "../../pecas/rua/praca-miudo";
+import { ovoPintado2 } from "../../pecas/rua/praca-miudo";
 
 // ---------------- ferramentas ----------------
 const moveis = new Map<string, ReturnType<typeof fecha>>();
