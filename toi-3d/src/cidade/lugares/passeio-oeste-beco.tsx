@@ -3,7 +3,7 @@
 import React from "react";
 import * as THREE from "three";
 import { Def, F, M as MAO, seq, soma } from "../../v4/atuar";
-import { Poeira } from "../../v4/efeitos";
+import { Poeira } from "../poeira";
 import { toonM } from "../../v4/malha";
 import { PI, V3, cl, mix, sm } from "../../v4/num";
 import { Alguem, At } from "../gente";
@@ -29,6 +29,6 @@ export const VivoBeco: React.FC<PV> = ({ t, cam, desde }) => { const D = Math.hy
   return <><Pano f={pano} m={[Z1 - Z0, H]} mat={branco} nx={36} ny={36} /><Corda a={[X, YV + 0.08, 21.0]} b={[X, YV + 0.04 + (u > 0 ? 0.1 * Math.exp(-u * 3) * Math.sin(u * 40) : 0), 22.4]} /><Corda a={[X, YV + 0.04 + (u > 0 ? 0.1 * Math.exp(-u * 3) * Math.sin(u * 40) : 0), 22.4]} b={[X, YV + 0.08, 24.5]} />
     {[0, 1, 2, 3].map((i) => { const v = u - 0.12, z = mix(Z0 + 0.08, Z1 - 0.08, i / 3); return <Peca key={i} nome="pregador" f={(o) => { for (const s of [-1, 1]) o.cx([s * 0.02, 0, 0], [0.026, 0.17, 0.05], "#ff8a3c", { r: [0, 0, s * 0.1], ol: 0.008 }); }} p={v > 0 ? [X + 2.2 * v + 0.3 * i * v, Math.max(0.05, YV + 2.2 * v - 4.9 * v * v), z + (i - 1.5) * v] : [X, YV + 0.03, z]} r={v > 0 && v < 1 ? [v * 14, v * 9, 0] : [0, 0, 0]} />; })}
     <Poeira p={[X + 0.4, 0.1, 21.9]} t={u} s={0.4} n={12} dur={0.8} dir={[0.8, 0, 0]} />
-    {[0, 1, 2].map((i) => { const v = u - 0.12 - 0.09 * i, k = cl(v / 0.7); return <Vida key={i} nome={`galinha-beco${i}`} f={(o) => galinha(o, ["#ffffff", "#e8a04a", "#fff2dc"][i])} p={[-156.4 + i * 1.5 + 1.2 * k, 0.03 + (v > 0 ? 0.9 * Math.abs(Math.sin(PI * k)) + 0.04 * Math.abs(Math.sin(t * 20)) * (k < 1 ? 1 : 0) : 0), 23.9 + 0.3 * i + 0.7 * k]} ry={v > 0 ? 0.9 : 2 + 0.4 * Math.sin(t * 0.8 + i)} rx={v > 0 ? 0 : 0.35 * Math.max(0, Math.sin(t * 5 + i * 2)) ** 3} s={0.8} cam={cam} />; })}
+    {[0, 1, 2].map((i) => { const v = u - 0.12 - 0.09 * i, k = cl(v / 0.7); return <Vida bicho key={i} nome={`galinha-beco${i}`} f={(o) => galinha(o, ["#ffffff", "#e8a04a", "#fff2dc"][i])} p={[-156.4 + i * 1.5 + 1.2 * k, 0.03 + (v > 0 ? 0.9 * Math.abs(Math.sin(PI * k)) + 0.04 * Math.abs(Math.sin(t * 20)) * (k < 1 ? 1 : 0) : 0), 23.9 + 0.3 * i + 0.7 * k]} ry={v > 0 ? 0.9 : 2 + 0.4 * Math.sin(t * 0.8 + i)} rx={v > 0 ? 0 : 0.35 * Math.max(0, Math.sin(t * 5 + i * 2)) ** 3} s={0.8} cam={cam} />; })}
     <Alguem d={VIUVA} at={ela} t={t} cam={cam} seed={51} /></>; };
 export const QUEM_BECO = { "varal-beco": () => [X + 0.4, 1.5, 22.6] as V3, "dona-lencol": () => [ELA[0], 1.2, ELA[2]] as V3 };

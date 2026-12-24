@@ -3,6 +3,7 @@
 //  · `Folha` = retalho com direito, avesso e beirada arredondada (espessura de verdade). `naPele` põe a folha em cima de um Pano.
 //  · `relevo` = relevo em METROS: o do three se mede por ponto da tela e some quando a câmera chega perto; este não.
 import React from "react";
+import { comEstado } from "./estado";
 import * as THREE from "three";
 import { G } from "../../paint";
 import { sm, cl, rnd } from "../../v4/num";
@@ -21,7 +22,7 @@ const pronto = new WeakSet<THREE.Material>(), CHAO = THREE.ShaderChunk.bumpmap_p
 export const relevo = (m: THREE.MeshPhysicalMaterial, alto: number, pelo?: [number, string]) => { if (pronto.has(m)) return m; pronto.add(m); m.bumpScale = alto; if (pelo) { m.sheen = pelo[0]; m.sheenColor.set(pelo[1]); m.sheenRoughness = 0.55; m.specularIntensity = 0.3; } // pano não brilha
   const a = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (s, r) => { a.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("#include <bumpmap_pars_fragment>", CHAO).replace("#include <lights_physical_fragment>", "if (!(dot(normal, normal) > 0.25)) normal = vec3(0.0, 0.0, 1.0);\n#include <lights_physical_fragment>"); }; m.customProgramCacheKey = () => `${k()}|rl2`; return m; };
 /** cor e relevo do mesmo desenho; `max` = maior lado em pontos */
-export const dupla = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void, max = 2048) => { const a = desenho(`fl-${k}`, w, h, ppu, f(false), max), b = desenho(`flr-${k}`, w, h, ppu, f(true), max); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };
+export const dupla = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void, max = 2048) => { const a = comEstado(k, w, h, f(false), (z, d) => desenho(`fl-${k}${z}`, w, h, ppu, d, max)), b = desenho(`flr-${k}`, w, h, ppu, f(true), max); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };
 
 // ---------------- folha com espessura ----------------
 const R = 3;

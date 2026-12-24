@@ -30,6 +30,17 @@ Nome exportado, altura do olho, tamanho da cabeça, poses e `F.*` são os mesmos
 - **Foto:** `ALVO=src/elenco/estudio.ts src/pecas/estudio/ver.sh gil.0,gil.5 folha.jpg` com `W=1800 H=900`. Folhas: 0 seis caras · 1 voltas · 2 sem cabelo · 3 de perto · 4 todas as caras · 5 cabelo em volta; `nus.0` e `povo.0` = todos sem cabelo, `.2` = com cabelo.
 - **Criança não tem maquiagem.** Ninguém é retrato: cada um mistura três ou quatro pessoas reais, e um leitor limpo não pode reconhecer nenhuma.
 
+## O herói e as caretas (24/12)
+Herói: o A, com o topete em três pontas (`rosto/heroi.tsx`). O topete reage à careta: fica em pé, murcha ou vai no vento.
+
+**Só o nojo é feio, e no máximo uma vez por filme** (Lucas, 24/12 04h02: «as expressões devem ser mais bonitinhas. Apenas o nojo deve ser feio, essa eh a graça»). Na tecla da cena: `{ ct: "feliz", cf: 1 }`.
+- **Como entra:** cara séria por 6 a 10 quadros, salto em 2, segura 12 a 20 (só o traço treme), volta em 4 à cara séria. No máximo uma a cada 8 s, e uma pessoa por vez; todos juntos, uma vez por filme.
+- **De qualquer um** (`rosto/caretas/index.ts`, `POSES`, já com o corpo): `choque` `feliz` `convencido` `raiva` `choro` `mentindo` `babando` `tramando` `zoeira` `alma` `semGraca` `nojo`. No `choque`, `a0` e `a1` mudam o tamanho de cada olho e `mc` a boca: numa mesa cheia, dê uma medida a cada um.
+- **De uma pessoa só** (`rosto/caretas/turma.ts`, `POSES_TURMA.<quem>`, duas de cada): `lia-motor` `lia-mentira` · `duda-vi` `duda-riso` · `teo-narrador` `teo-ficha` · `mae-dormindo` `mae-chave` · `avo-inocente` `avo-fareja` · `vo-siesta` `vo-menino` · `gil-errada` `gil-conta` · `nora-zero` `nora-vende` · `caio-orelhas` `caio-sorriso` · `breno-desmonta` `breno-bigode` · `tadeu-olho` `tadeu-gota` · `iris-fogo` `iris-bufa`. Nenhum usa a do outro.
+- **Só de frente** (até uns 30°): de perfil o desenho não foi conferido.
+- **Os rivais** vêm de `src/elenco/rivais.ts` (`CAIO`, `BRENO`, `TADEU`, `IRIS`), nunca de `gente`: dá volta de importação e a página não abre.
+- Ver: `QUEM=caretas` ou `QUEM=careta-de:gil,nora` no estúdio de fotos.
+
 ## Como cada um atua
 - Todo `Jeito` tem `anda(fase)`, `espera(u)`, `ouve(u)`, `ri(u)`, `mente(u)`, `vergonha(u)`, `orgulho(u)` e `mania`. `u` = segundos desde o começo do gesto; `fase = metros andados × Jeito.passo` (assim o pé não escorrega). **Nunca use `anda()` puro num personagem com nome.**
 - Cara e gesto à mão: `seq(u, [[quando, [F.cara, {retoques}], quantoDemora], …])`. Mão num lugar do mundo: `w: { pos, ry, w0: [[x,y,z], peso], w1: … }` (0 = mão direita da pessoa, 1 = esquerda).
