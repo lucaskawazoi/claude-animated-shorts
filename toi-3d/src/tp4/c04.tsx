@@ -12,7 +12,6 @@ import { arte2 } from "../pecas/arte";
 import { Ambiente } from "../pecas/luz";
 import { olha } from "../v4/util-l2";
 import { Facho } from "../v4/cabine";
-import { Fora } from "../v4/cena09";
 import { Borracha, Carteira, GIZ, LUGAR, Lapis, SalaP, TAB, aluno, giz, senta } from "../v4/lugar-sala";
 import { Ciscos, Poeira, tremor } from "../v4/efeitos";
 import { NaMao } from "../tp2b/coisas-c02";
@@ -27,7 +26,7 @@ import { Bolhas, COR, UmaBolha, falaBolhas, nasce } from "./bolha";
 import { Pombo, PomboP, Voa, bico } from "./pombos";
 import { T, blas } from "./tempo";
 import { L, LuzCara, S, naCara, pl } from "./util4";
-import { Sala, Aviao, BolhaGil, Calha, Corredor4, GX, Gangorra, Ondas, Prova4, R_GIL, SETE, bichoGiz, bolhaGil, genteGiz, ponta } from "./coisas-c04";
+import { Sala, Aviao, BolhaGil, Calha, Corredor4, Fora, GX, Gangorra, Ondas, Prova4, R_GIL, SETE, bichoGiz, bolhaGil, genteGiz, ponta } from "./coisas-c04";
 export { bolhaGil, BolhaGil, R_GIL };
 
 // ---------------- lugar, luz e gente ----------------

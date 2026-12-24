@@ -8,11 +8,18 @@ import React from "react";
 import { Caixa } from "../pecas/formas";
 import { mat } from "../pecas/materia";
 import { AviaoNovo } from "../pecas/noite/coisas";
+import { PortaAula } from "../pecas/aula/detalhes";
+import { ArmarioNovo } from "../pecas/cantina/armario";
+import { ParedeCorredor, PisoCorredor, TetoCorredor } from "../pecas/cantina/corredor";
+import { PortaBNova } from "../pecas/cantina/porta-corredor";
+import { arvore2 } from "../pecas/rua/arvore";
+import { Fora as ForaV } from "../v4/cena09";
+import { cidade2M } from "../pecas/rua/materia-rua";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { G, ell } from "../paint";
 import { GEO, INK, Seg, TM, desenho, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { Ceu, Cx, NuvemFofa } from "../v4/mundo";
 import { useTela } from "../v4/coisas-l1";
 import { GIZ, giz } from "../v4/lugar-sala";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
@@ -97,11 +104,18 @@ const parT = () => desenho("corredor-parede", 9, 3.4, 190, (g) => { const x = g 
 const pisoT = () => desenho("corredor-piso", 6, 9, 150, (g) => { for (let i = 0; i < 12; i++) for (let j = 0; j < 18; j++) { g.fillStyle = (i + j) % 2 ? "#f6e7cf" : "#ecd3ae"; g.fillRect(-3 + i * 0.5, -4.5 + j * 0.5, 0.5, 0.5); } }, 2048);
 const Armario: React.FC<{ z: number; c: string; i: number }> = ({ z, c, i }) => <group position={[5.36, 0, z]}><Cx s={[0.44, 1.72, 0.5]} p={[0, 0.88, 0]} c={c} rd={0.03} />{[0, 1, 2].map((k) => <Cx key={k} s={[0.02, 0.025, 0.26]} p={[0.225, 1.5 - 0.07 * k, 0]} c={INK} rd={0.004} noOl />)}<Cx s={[0.03, 0.1, 0.03]} p={[0.235, 0.95, 0.16]} c="#ffd76a" rd={0.01} ol={0.6} />{i % 2 ? <TM geo={GEO.sphL} c={["#ffd23c", "#ff7fae", "#5cc48a"][i % 3]} p={[0.225, 1.12, -0.06]} s={[0.02, 0.1, 0.1]} ol={0.6} /> : null}</group>;
 /** `fecha` 0..1 = a porta de mola voltando. O batente fica em x 5, z 2,7 (o mesmo da sala; use `Sala semDir`) */
-export const Corredor4: React.FC<{ fecha?: number }> = ({ fecha = 0 }) => { const Z = 2.7, m = toonM("#ffffff", "soft", parT()), pl = (z0: number, z1: number, y0: number, y1: number, k: string) => { const g = new THREE.PlaneGeometry(z1 - z0, y1 - y0), u = g.attributes.uv; for (let i = 0; i < u.count; i++) { const a = u.getX(i) ? z0 : z1, b = u.getY(i) ? y1 : y0; u.setXY(i, 0.5 - (a - Z) / 9, b / 3.4); } return <mesh key={k} geometry={g} material={m} position={[5.12, (y0 + y1) / 2, (z0 + z1) / 2]} rotation={[0, PI / 2, 0]} receiveShadow />; }; return (<>
+const CorredorV: React.FC<{ fecha?: number }> = ({ fecha = 0 }) => { const Z = 2.7, m = toonM("#ffffff", "soft", parT()), pl = (z0: number, z1: number, y0: number, y1: number, k: string) => { const g = new THREE.PlaneGeometry(z1 - z0, y1 - y0), u = g.attributes.uv; for (let i = 0; i < u.count; i++) { const a = u.getX(i) ? z0 : z1, b = u.getY(i) ? y1 : y0; u.setXY(i, 0.5 - (a - Z) / 9, b / 3.4); } return <mesh key={k} geometry={g} material={m} position={[5.12, (y0 + y1) / 2, (z0 + z1) / 2]} rotation={[0, PI / 2, 0]} receiveShadow />; }; return (<>
   <mesh rotation={[-PI / 2, 0, 0]} position={[8, 0.001, Z]} material={toonM("#ffffff", "soft", pisoT())} receiveShadow><planeGeometry args={[6, 9]} /></mesh>{React.useMemo(() => [pl(Z - 4.5, Z - 0.6, 0, 3.4, "a"), pl(Z + 0.6, Z + 4.5, 0, 3.4, "b"), pl(Z - 0.6, Z + 0.6, 2.2, 3.4, "c")], [])}
   {[-1, 1].map((s) => <Cx key={s} s={[0.3, 2.28, 0.13]} p={[5.04, 1.14, Z + s * 0.63]} c="#ff9f6e" rd={0.03} />)}<Cx s={[0.3, 0.14, 1.4]} p={[5.04, 2.27, Z]} c="#ff9f6e" rd={0.03} />
   <group position={[5.1, 0, Z + 0.57]} rotation={[0, 1.9 * (1 - fecha), 0]}><Cx s={[0.06, 2.18, 1.12]} p={[0, 1.1, -0.56]} c="#4aa3df" rd={0.02} /><Cx s={[0.07, 0.5, 0.5]} p={[0, 1.6, -0.56]} c="#d8f1ff" rd={0.02} ol={0.7} /><TM geo={GEO.sph} c="#ffd76a" p={[0.06, 1.0, -1.0]} s={0.09} /></group>
   {[0.45, 0.97, 1.49, 4.05, 4.57, 5.09].map((z, i) => <Armario key={z} z={z} i={i} c={["#ff7d6e", "#ffc93c", "#38b089", "#ff7d6e", "#4d8df0", "#ffc93c"][i]} />)}</>); };
+/** arte 2: a casca do corredor das peças (parede da porta em x 5,06), armários de aço e a porta da sala na mesma dobradiça */
+const CorredorN: React.FC<{ fecha?: number }> = ({ fecha = 0 }) => <group position={[5.06, 0, 2.7]} rotation={[0, PI / 2, 0]}><PisoCorredor de={-4} ate={4} /><ParedeCorredor de={-4} ate={4} /><TetoCorredor de={-4} ate={4} /><PortaBNova sem /><group position={[-0.52, 0, 0.03]} rotation={[0, 1.9 * (1 - fecha), 0]} scale={[0.93, 0.905, 1]}><PortaAula r={[0, PI, 0]} /></group>
+  {["#ff7d6e", "#ffc93c", "#38b089", "#ff7d6e", "#4d8df0", "#ffc93c"].map((k, i) => <ArmarioNovo key={i} x={[2.25, 1.81, 1.37, -1.5, -1.94, -2.38][i]} i={i} c={k} />)}</group>;
+export const Corredor4: React.FC<{ fecha?: number }> = (q) => (arte2() ? <CorredorN {...q} /> : <CorredorV {...q} />);
+/** o que se vê pela janela da sala: na arte 2, as árvores de folha da cidade */
+const FORA_A: [number, number, number, number][] = [[-15, -9, 1.5, 1], [-19, 8, 1.8, 2], [-23, -1, 1.7, 0], [-13.5, 3.6, 1.05, 1]]; let forM: THREE.Material | undefined;
+export const Fora: typeof ForaV = (q) => { if (!arte2()) return <ForaV {...q} />; forM ??= cidade2M({ balanca: 0.004 }); return <><Ceu t={q.t} nuvens={false} /><NuvemFofa p={[-60, 17, -16]} s={5} n={1} /><NuvemFofa p={[-70, 13, 22]} s={6} n={2} />{FORA_A.map(([x, z, s, k], i) => <mesh key={i} geometry={arvore2(k)} material={forM} position={[x, -0.3, z]} rotation={[0, i * 1.7, 0.02 * Math.sin(q.t * 0.7 + i)]} scale={s} />)}{q.children}</>; };
 void sm;
 /** arte 2: a sala de aula das peças, mesmos parâmetros */
 export const Sala: React.FC<SalaV> = (q) => (arte2() ? <SalaNova {...q} /> : <SalaVelha {...q} />);
