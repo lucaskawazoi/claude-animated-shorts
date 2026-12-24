@@ -4,7 +4,7 @@ import { CARETAS } from "../../../v4/careta";
 import { FACE0 } from "../../../v4/rosto";
 import type { PoseP } from "../../../v4/atuar";
 import type { G } from "../../../paint";
-import { P2, bola, brilho, cl, curva, dentro, forma, mix, passa, risco, sm } from "./pena";
+import { P2, bola, brilho, cl, curva, dentro, forma, mix, passa, pastel, risco, sm } from "./pena";
 import { arcoB, bocaB, corado, cores, estrela, faisca, gotaB, impacto, olhoB, raioB, sobrB, vapor } from "./bonitas";
 const S = Math.sin, C = Math.cos, PI = Math.PI, PELE = "#f3ece6", BRANCO = "#fbf6ee", CINZA = "#cdd3e4";
 
@@ -56,7 +56,7 @@ CARETAS["duda-riso"] = {
   forma: (o, x, y, z, k, t) => { o[0] *= 1 + 0.19 * k * (1 + 0.06 * S(t * 30)) * Math.exp(-(((y + 0.2) / 0.36) ** 2)); },
   pele: (g, d, k) => { for (const s of [-1, 1]) corado(g, s * 0.33, 0.14, 0.24, 1.1 * cl(k)); },
   casca: (g, d, k, t) => { const { I, p } = cores(d); for (const s of [-1, 1]) { arcoB(g, s * 0.2, -0.05, 0.12, 0.115, s, I, 0.052); gotaB(g, s * 0.355, -0.01, 0.034, I, s * -0.5); bola(g, s * 0.33, 0.1, 0.06, 0.032, "rgba(255,255,255,0.8)", undefined, 0, s * 0.35); } par(g, [[0.08, -0.225], [0.2, -0.265], [0.32, -0.195]], 0.044, p, I);
-    linhaTreme(g, -0.13, 0.13, 0.225, 0.012, 7, 0.034, I, 0.004 * S(t * 44)); for (const s of [-1, 1]) risco(g, [[s * 0.15, 0.18], [s * 0.172, 0.225], [s * 0.155, 0.275]], 0.022, I, 0.2, 0.2); const u = (t * 1.5 + 0.5) % 1; g.globalAlpha = 1 - sm(0.7, 1, u); vapor(g, 0.62 + 0.16 * u, 0.22 - 0.06 * u, 0.06 + 0.05 * u, 1, I); g.globalAlpha = 1; } };
+    { const b = 0.004 * S(t * 44); risco(g, [[-0.165, 0.185], [-0.115, 0.232 + b], [-0.07, 0.226], [-0.025, 0.254 - b], [0.025, 0.234 + b], [0.07, 0.25], [0.115, 0.228 - b], [0.165, 0.185]], 0.036, I, 0.4, 0.4); } for (const s of [-1, 1]) risco(g, [[s * 0.148, 0.155], [s * 0.19, 0.17], [s * 0.202, 0.212]], 0.022, I, 0.25, 0.25); const u = (t * 1.5 + 0.5) % 1; g.globalAlpha = 1 - sm(0.7, 1, u); vapor(g, 0.62 + 0.16 * u, 0.22 - 0.06 * u, 0.06 + 0.05 * u, 1, I); g.globalAlpha = 1; } };
 
 // ================ TEO ================
 /** narrador possuído: a boca do tamanho do celular e, na tela, o olho dele maior que a tela */
@@ -80,7 +80,7 @@ CARETAS["teo-ficha"] = {
 CARETAS["mae-dormindo"] = {
   grupo: (k, t) => ({ r: [0.05 * k + 0.05 * k * S(t * 1.8), 0, 0.12 * k + 0.03 * k * S(t * 1.8)] }),
   pele: (g, d, k) => { for (const s of [-1, 1]) corado(g, s * 0.34, 0.12, 0.11, 0.8 * cl(k)); },
-  casca: (g, d, k, t) => { const { I, p } = cores(d), T = "#3b6be0"; for (const s of [-1, 1]) { const x = s * 0.185, y = -0.065; bola(g, x, y, 0.118, 0.118, "#ffffff"); for (let v = 0; v < 2; v++) { const P: P2[] = []; for (let i = 0; i <= 16; i++) { const a = (i / 16) * PI * 2.1 + v; P.push([x + (0.116 + 0.005 * S(i * 2.3 + v * 4)) * C(a), y + (0.116 + 0.005 * C(i * 1.9 + v * 3)) * S(a)]); } risco(g, P, 0.016, T, 0.4, 0.4, false); } bola(g, x + (s < 0 ? 0.035 : -0.03), y + (s < 0 ? -0.03 : 0.025), 0.05, 0.055, T); bola(g, x + (s < 0 ? 0.02 : -0.045), y + (s < 0 ? -0.05 : 0.005), 0.017, 0.018, "#ffffff"); for (let i = 0; i < 3; i++) { const a = -PI * (0.32 + 0.18 * i); risco(g, [[x + 0.13 * C(a), y + 0.13 * S(a)], [x + 0.17 * C(a), y + 0.17 * S(a)]], 0.015, T, 0.6, 0.3, false); } risco(g, [[x - 0.13, y + 0.085], [x - 0.05, y + 0.142], [x + 0.05, y + 0.142], [x + 0.13, y + 0.085]], 0.044, I, 0.35, 0.35); for (const l of [0.6, 1]) risco(g, [[x + s * 0.13 * l, y + 0.142 - 0.055 * l * l], [x + s * (0.13 * l + 0.035), y + 0.175 - 0.055 * l * l]], 0.018, I, 0.9, 0.1); }
+  casca: (g, d, k, t) => { const { I, p } = cores(d), T = "#3b6be0"; for (const s of [-1, 1]) { const x = s * 0.185, y = -0.065; for (let v = 0; v < 2; v++) { const P: P2[] = []; for (let i = 0; i <= 16; i++) { const a = (i / 16) * PI * 2.1 + v; P.push([x + (0.116 + 0.005 * S(i * 2.3 + v * 4)) * C(a), y + (0.116 + 0.005 * C(i * 1.9 + v * 3)) * S(a)]); } risco(g, P, 0.016, T, 0.4, 0.4, false); } bola(g, x + (s < 0 ? 0.035 : -0.03), y + (s < 0 ? -0.03 : 0.025), 0.05, 0.055, T); bola(g, x + (s < 0 ? 0.02 : -0.045), y + (s < 0 ? -0.05 : 0.005), 0.015, 0.016, PELE); for (let i = 0; i < 3; i++) { const a = -PI * (0.32 + 0.18 * i); risco(g, [[x + 0.13 * C(a), y + 0.13 * S(a)], [x + 0.17 * C(a), y + 0.17 * S(a)]], 0.015, T, 0.6, 0.3, false); } risco(g, [[x - 0.13, y + 0.085], [x - 0.05, y + 0.142], [x + 0.05, y + 0.142], [x + 0.13, y + 0.085]], 0.044, I, 0.35, 0.35); for (const l of [0.6, 1]) risco(g, [[x + s * 0.13 * l, y + 0.142 - 0.055 * l * l], [x + s * (0.13 * l + 0.035), y + 0.175 - 0.055 * l * l]], 0.018, I, 0.9, 0.1); }
     par(g, [[0.08, -0.255], [0.2, -0.29], [0.32, -0.235]], 0.04, p, I); risco(g, [[-0.13, 0.255], [-0.05, 0.29], [0.05, 0.29], [0.13, 0.25]], 0.032, I, 0.35, 0.35); { const u = 0.5 + 0.5 * S(t * 1.8), r = 0.05 + 0.07 * u; bola(g, 0.05 + r * 0.7, 0.1 + r * 0.8, r, r, "rgba(190,232,255,0.72)", I, 0.018); bola(g, 0.05 + r * 0.38, 0.1 + r * 0.42, r * 0.2, r * 0.28, "#ffffff", undefined, 0, 0.6); }
     { const x = 0.66, y = -0.5 + 0.03 * S(t * 1.8); g.save(); g.translate(x, y); g.rotate(-0.4); g.beginPath(); g.arc(0, 0, 0.13, PI * 0.35, PI * 1.65); g.quadraticCurveTo(-0.05, 0, 0.13 * C(PI * 0.35), 0.13 * S(PI * 0.35)); g.closePath(); g.lineJoin = "round"; g.strokeStyle = I; g.lineWidth = 0.05; g.stroke(); g.fillStyle = "#ffe27a"; g.fill(); g.restore(); estrela(g, 0.84, -0.64, 0.036, "#ffe27a", I, 0.016); } } };
 /** quem mexeu na minha chave: sorriso doce, a sombra desce, e um olho só abre um risco de luz */
@@ -88,7 +88,7 @@ CARETAS["mae-chave"] = {
   grupo: (k, t) => ({ p: [0, -0.02 * k, 0.14 * k], r: [0.14 * k, 0, 0.06 * k], s: [1 + 0.05 * k + 0.004 * S(t * 9), 1 + 0.05 * k, 1] }),
   pele: (g, d, k) => { sombraDeCima(g, cl(k), 0.03); },
   casca: (g, d, k, t) => { const { I, p } = cores(d), L = 0.88 + 0.12 * S(t * 7); for (const s of [-1, 1]) arcoB(g, s * 0.19, -0.045, 0.115, 0.1, s, I, 0.05); par(g, [[0.07, -0.19], [0.19, -0.245], [0.32, -0.195]], 0.042, p, I); faisca(g, 0.255, -0.075, 0.115 * L, I, "#fff4c4"); for (const s of [-1, 1]) corado(g, s * 0.33, 0.13, 0.11, 1);
-    bocaB(g, [[-0.17, 0.2], [-0.08, 0.232], [0, 0.238], [0.08, 0.232], [0.17, 0.2], [0.12, 0.29], [0, 0.325], [-0.12, 0.29]], I, { cor: "#ffffff" }); risco(g, [[-0.145, 0.248], [0, 0.284], [0.145, 0.248]], 0.011, I, 0.3, 0.3); for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const x = s * (0.64 + 0.12 * i), P: P2[] = []; for (let j = 0; j <= 6; j++) P.push([x + 0.028 * S(j * 1.5 + t * 8 + i), 0.12 - 0.105 * j + 0.1 * i]); risco(g, P, 0.03, I, 0.1, 0.1); } } };
+    bocaB(g, [[-0.17, 0.2], [-0.08, 0.232], [0, 0.238], [0.08, 0.232], [0.17, 0.2], [0.12, 0.29], [0, 0.325], [-0.12, 0.29]], I, { cor: "#ffffff" }); risco(g, [[-0.145, 0.248], [0, 0.284], [0.145, 0.248]], 0.011, I, 0.3, 0.3); } };
 
 // ================ AVÓ ================
 /** inocente: encolhe a uma ervilha, dois pontos brilhantes e auréola de farinha. Foi ela */
@@ -101,9 +101,9 @@ CARETAS["avo-inocente"] = {
 CARETAS["avo-fareja"] = { semNariz: true,
   grupo: (k, t) => ({ p: [0.02 * k * S(t * 4), 0, 0.16 * k], r: [-0.12 * k, 0.05 * k * S(t * 4), 0.05 * k] }),
   pele: (g, d, k) => { for (const s of [-1, 1]) corado(g, s * 0.34, 0.11, 0.14, cl(k)); },
-  casca: (g, d, k, t) => { const { I, p } = cores(d), q = cl(k), f = 0.5 + 0.5 * S(t * 15), r = mix(0.09, 0.175 + 0.012 * f, q); for (const s of [-1, 1]) { const x = s * 0.225, y = -0.105; risco(g, [[x - 0.11, y - 0.02], [x - 0.05, y + 0.03], [x + 0.05, y + 0.03], [x + 0.11, y - 0.02]], 0.046, I, 0.35, 0.35); risco(g, [[x + s * 0.105, y - 0.01], [x + s * 0.15, y + 0.012]], 0.02, I, 0.9, 0.1); } par(g, [[0.1, -0.24], [0.225, -0.285], [0.345, -0.23]], 0.042, p, I);
+  casca: (g, d, k, t) => { const { I, p } = cores(d), q = cl(k), f = 0.5 + 0.5 * S(t * 15), r = mix(0.08, 0.135 + 0.01 * f, q); for (const s of [-1, 1]) { const x = s * 0.225, y = -0.105; risco(g, [[x - 0.11, y - 0.02], [x - 0.05, y + 0.03], [x + 0.05, y + 0.03], [x + 0.11, y - 0.02]], 0.046, I, 0.35, 0.35); risco(g, [[x + s * 0.105, y - 0.01], [x + s * 0.15, y + 0.012]], 0.02, I, 0.9, 0.1); } par(g, [[0.1, -0.24], [0.225, -0.285], [0.345, -0.23]], 0.042, p, I);
     risco(g, [[-0.15, 0.285], [-0.06, 0.325], [0.06, 0.325], [0.15, 0.28]], 0.034, I, 0.35, 0.35); const c = g.createRadialGradient(-r * 0.3, 0.08 - r * 0.35, r * 0.1, 0, 0.08, r * 1.1); c.addColorStop(0, "#fbf3ee"); c.addColorStop(0.62, "#f6ddd2"); c.addColorStop(1, "#eebaac"); bola(g, 0, 0.08, r * 1.12, r * 0.92, c, I, 0.027); bola(g, -r * 0.38, 0.08 - r * 0.4, r * 0.24, r * 0.15, "#ffffff", undefined, 0, -0.45);
-    for (let i = 0; i < 2; i++) { const L: P2[] = []; for (let j = 0; j <= 12; j++) { const v = j / 12; L.push([mix(1.1, 0.24, v), mix(0.02 + 0.2 * i, 0.1 + 0.04 * i, v) + 0.055 * (1 - v * 0.7) * S(v * 9 - t * 9 + i * 2)]); } risco(g, L, 0.062, I, 0.15, 0.1); risco(g, L, 0.03, i ? "#ffffff" : "#ffe27a", 0.2, 0.1); } } };
+    { const x = 0.86, y = 0.32 + 0.012 * S(t * 3); for (let i = 0; i < 2; i++) { const L: P2[] = []; for (let j = 0; j <= 12; j++) { const v = j / 12; L.push([mix(x - 0.08 + 0.12 * i, 0.2, v), mix(y - 0.14, 0.05 + 0.05 * i, Math.pow(v, 0.7)) - 0.16 * S(PI * v) * (1 - 0.35 * i) + 0.026 * S(v * 9 - t * 9 + i * 2)]); } risco(g, L, 0.056, I, 0.5, 0.1); risco(g, L, 0.026, i ? "#ffffff" : "#ffe27a", 0.5, 0.1); } pastel(g, x, y, 0.17, I); } } };
 
 // ================ AVÔ ================
 /** siesta interrompida: um olho abriu, o outro continua dormindo, o bigode aponta para os dois lados */
