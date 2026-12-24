@@ -32,13 +32,13 @@ export type FaceDef = { rx: number; ry: number; th: number; ey: number; my: numb
 /** altura e ângulo do rosto → lugar na tela da textura */
 export type NaEsfera = (th: number, y: number) => { x: number; c: number };
 /** rosto próprio: `jeito` traduz a cara pedida (`F.sorriso`, `F.susto`…) para o jeito da pessoa; `olhos` e `boca` desenham no lugar do desenho comum. As marcas (rubor, lágrima, veia, curativo) seguem as de todos */
-export type Proprio = { jeito: (f: Face) => Face; olhos: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; boca: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void };
+export type Proprio = { /** `false` = usa o desenho comum (o herói e a sua chave) */ vale?: () => boolean; jeito: (f: Face) => Face; olhos: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; boca: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void };
 
 const cl01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerpC = (a: number, b: number, u: number) => a + (b - a) * u;
 
 export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
-  if (d.antes && !arte2()) d = { ...d, ...d.antes }; const ink = d.ink, R = d.proprio; if (R) f = R.jeito(f); g.lineCap = "round"; g.lineJoin = "round";
+  if (d.antes && !arte2()) d = { ...d, ...d.antes }; const ink = d.ink, R = d.proprio?.vale?.() === false ? undefined : d.proprio; if (R) f = R.jeito(f); g.lineCap = "round"; g.lineJoin = "round";
   // onde um traço no ângulo th (rad) e altura y cai na esfera vista de frente
   const S = (th: number, y: number) => ({ x: Math.sqrt(Math.max(0.01, 0.25 - y * y)) * 0.98 * Math.sin(th), c: Math.max(0.2, Math.cos(th)) });
   const eyeY = d.ey - f.gy * 0.03, ox = f.gx * 0.05;
