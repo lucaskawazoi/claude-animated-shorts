@@ -15,7 +15,7 @@ import { CEU_GLSL, UC, ceuM, poeHora } from "./materia";
 import { type Hora, hora } from "./horas";
 import { ARTE, poeArte } from "../pecas/arte";
 import { ceu2M } from "../pecas/rua/ceu";
-import { pesa } from "./ferramentas/peso";
+import { audita, cacaPreto, pesa } from "./ferramentas/peso";
 
 export type Olho = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
 const monta = (c: Olho, asp: number, q = new THREE.PerspectiveCamera()) => { q.fov = c.fov; q.aspect = asp; q.near = c.near ?? 0.08; q.far = c.far ?? 2600; q.up.set(0, 1, 0); q.position.set(...c.p); q.lookAt(...c.l); if (c.roll) q.rotateZ(c.roll); q.updateProjectionMatrix(); q.updateMatrixWorld(); return q; };
@@ -53,7 +53,7 @@ const Fx: React.FC<{ cam: Olho; antes?: Olho; asp: number; H: Hora; borra: numbe
   return <><primitive object={a} dispose={null} /><primitive object={b} dispose={null} /><Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.25} intensity={0.35 + 0.75 * H.jan} radius={0.72} /><primitive object={c} dispose={null} /></>; };
 const Lente: React.FC<{ c: Olho; asp: number }> = ({ c, asp }) => { const { camera, scene, gl } = useThree(); React.useMemo(() => { if (ACUSA.v === 2) return; const g = gl.getContext(), e = g.getExtension("WEBGL_debug_renderer_info"); console.log(">> placa: " + (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "?")); }, [gl]); monta(c, asp, camera as THREE.PerspectiveCamera); scene.fog = null; return null; };
 /** a 1ª foto de cada aba saía vazia (o Remotion fotografava antes de a tela pintar): segura até a cena montada ter sido desenhada duas vezes */
-const Pintou: React.FC<{ h: number }> = ({ h }) => { const advance = useThree((s) => s.advance), gl = useThree((s) => s.gl), cena = useThree((s) => s.scene), cam = useThree((s) => s.camera); React.useEffect(() => { advance(performance.now()); const r = requestAnimationFrame(() => { gl.info.autoReset = false; gl.info.reset(); advance(performance.now()); if (ACUSA.v === 2) pesa(cena, cam); console.log(`>> peso: ${(gl.info.render.triangles / 1e6).toFixed(1)} mi de triângulos em ${gl.info.render.calls} chamadas (sombra e tela juntas)`); gl.info.autoReset = true; (window as any).pintando = false; continueRender(h); }); return () => { cancelAnimationFrame(r); continueRender(h); }; }, [h, advance, gl, cena, cam]); return null; };
+const Pintou: React.FC<{ h: number }> = ({ h }) => { const advance = useThree((s) => s.advance), gl = useThree((s) => s.gl), cena = useThree((s) => s.scene), cam = useThree((s) => s.camera); React.useEffect(() => { advance(performance.now()); const r = requestAnimationFrame(() => { if (ACUSA.v >= 2) audita(cena, ACUSA.v); gl.info.autoReset = false; gl.info.reset(); advance(performance.now()); if (ACUSA.v === 2) pesa(cena, cam); if (ACUSA.v === 6) cacaPreto(gl, cena, cam); console.log(`>> peso: ${(gl.info.render.triangles / 1e6).toFixed(1)} mi de triângulos em ${gl.info.render.calls} chamadas (sombra e tela juntas)`); gl.info.autoReset = true; (window as any).pintando = false; continueRender(h); }); return () => { cancelAnimationFrame(r); continueRender(h); }; }, [h, advance, gl, cena, cam]); return null; };
 /** céu inteiro, sempre atrás de tudo */
 export const CeuCidade: React.FC = () => { const a2 = ARTE.v === 2, m = React.useMemo(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), a2 ? ceu2M() : ceuM()); q.frustumCulled = false; q.renderOrder = -30; return q; }, [a2]); return <primitive object={m} />; };
 /** sol (ou lua) da hora, com a sombra presa em volta de `alvo` */
