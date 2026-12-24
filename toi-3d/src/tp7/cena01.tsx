@@ -3,7 +3,7 @@ import React from "react";
 import * as THREE from "three";
 import type { SaidaC } from "../cidade/cena";
 import { Ctx, Vivo } from "../v4/palco";
-import { B, F, M, PoseP, World, seq, solve, soma } from "../v4/cena-util";
+import { B, F, M, PoseP, World, corre, seq, solve, soma } from "../v4/cena-util";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
 import { P0, mundo } from "../v4/util-l2";
 import { Folhinha, Poeira, tremor } from "../v4/efeitos";
@@ -71,7 +71,7 @@ const p01e = (c: Ctx): SaidaC => { const { t, tt, d } = c, e = ease("io", cl((tt
   const k = kf(tt, [[0, 0], [2.1, 0], [2.6, 1, "back"]]), w0 = DEIT(2 + tt); return { cam, foco: add3(AV, [0, mix(0.2, 1.1, e), -0.2]), faixa: mix(0.7, 1.6, e), boke: 1.8, nos: <><Quintal7 t={t} semGalho /><Colchao7 p={C} r={[0, RC, 0]} funda={[[0, 0.1, 0.72, 0.48]]} /><Vivo d={EU} at={(u) => ({ p: { ...soma(DEIT(2 + u).p, { np: 0.5 * k, cp: 0.35 * k }), fx: -1.32 + 0.35 * k }, w: w0.w })} t={tt} t0={0} cam={cam.p} q={700} seed={4} /><Vo tem={TEM.comeco} at={vo01} t={tt} t0={0} cam={cam.p} q={1600} seed={3} /><Manga p={add3(m, [0, 0.13, 0])} r={[0, 0.3, 0.2]} s={0.92} /></> }; };
 
 // 01f · o relógio em cheio, 4h12. Uma formiga atravessa o vidro para provar que o tempo corre. O pulso respira; o ponteiro, não.
-const Formiga: React.FC<{ p: V3; ry: number; t: number }> = ({ p, ry, t }) => (<group position={p} rotation={[0, ry, 0]} scale={0.013}>{[[-0.9, 0.5, 0.9], [0, 0.45, 0.6], [0.85, 0.55, 0.75]].map(([x, y, s], i) => <TM key={i} geo={GEO.sphL} c="#5a2a2a" p={[x, y, 0]} s={s} ol={0.12} />)}{[-0.4, 0, 0.4].map((x, i) => [-1, 1].map((k) => <Seg key={`${x}${k}`} a={[x, 0.4, 0]} b={[x + 0.35 * Math.sin(t * 22 + i * 2 + k), 0, k * 0.85]} r={0.06} c="#3a1a1a" noOl />))}{[-1, 1].map((k) => <Seg key={k} a={[1.1, 0.7, 0.15 * k]} b={[1.7, 1.2 + 0.1 * Math.sin(t * 13 + k), 0.4 * k]} r={0.05} c="#3a1a1a" noOl />)}</group>);
+export const Formiga: React.FC<{ p: V3; ry: number; t: number }> = ({ p, ry, t }) => (<group position={p} rotation={[0, ry, 0]} scale={0.013}>{[[-0.9, 0.5, 0.9], [0, 0.45, 0.6], [0.85, 0.55, 0.75]].map(([x, y, s], i) => <TM key={i} geo={GEO.sphL} c="#5a2a2a" p={[x, y, 0]} s={s} ol={0.12} />)}{[-0.4, 0, 0.4].map((x, i) => [-1, 1].map((k) => <Seg key={`${x}${k}`} a={[x, 0.4, 0]} b={[x + 0.35 * Math.sin(t * 22 + i * 2 + k), 0, k * 0.85]} r={0.06} c="#3a1a1a" noOl />))}{[-1, 1].map((k) => <Seg key={k} a={[1.1, 0.7, 0.15 * k]} b={[1.7, 1.2 + 0.1 * Math.sin(t * 13 + k), 0.4 * k]} r={0.05} c="#3a1a1a" noOl />)}</group>);
 const p01f = (c: Ctx): SaidaC => { const { t, tt, d } = c, O = add3(AV, [0, 1.02, -0.35]), s = 0.42, cam = { p: add3(O, [0.03, 0.66 - 0.05 * tt, -0.06]) as V3, l: add3(O, [0, 0.05, -0.228]) as V3, fov: 24 }, u = cl(tt / d), a = mix(-2.5, 0.5, u), R = 0.055;
   return { cam, foco: add3(O, [0, 0.11, -0.228]), faixa: 0.16, boke: 1.4, ao: 0.02, nos: <><Quintal7 t={t} semGalho /><Colchao7 p={C} r={[0, RC, 0]} funda={[[0, 0.1, 0.72, 0.48]]} /><group rotation={[0, PI / 2, 0]} position={add3(O, [0, 0.003 * Math.sin(tt * 2.2), 0])}><Braco7 cic={BRACO.n9} roupa="manga" h="punho" s={s} r={[-PI / 2, 0, 0]} /></group><Formiga p={add3(O, [R * Math.cos(a), 0.118, -0.228 + R * Math.sin(a)])} ry={-a - PI / 2} t={t} /></> }; };
 

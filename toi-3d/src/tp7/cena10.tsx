@@ -18,7 +18,7 @@ import { Broche7 } from "./plataforma7";
 import { AVO7 } from "./velho";
 import { Chuva7, PontoVelho } from "./coisas7";
 import { Barraca7, Matilha7, Mochila7, Padeiro7 } from "./ladeira7";
-import { BAL, CINZA, Chuva, Goteja7, Guardas7, Mato7, Molhados7, Nublado7, Passa7, Pingos7, RUA, S, boca, mao7, molhado, naCab7, senta7 } from "./rua7";
+import { BAL, CINZA, Casca7, Chuva, Goteja7, Guardas7, Mato7, Molhados7, Nublado7, Passa7, Pingos7, RUA, S, boca, mao7, molhado, naCab7, senta7 } from "./rua7";
 import { desenho, toonM } from "../v4/malha";
 
 const K = 0.5, KV = 0.6, MOL = molhado(EU2), Costas = <Mochila7 aberta={false} />;
@@ -40,7 +40,7 @@ const POSTE: V3 = [96.8, 0.25, -7.9];
 const p10a2 = (c: Ctx): SaidaC => { const { t, tt, d } = c, cam = { p: [98.35, 1.12, -5.55] as V3, l: [96.75, 1.1, -8.25] as V3, fov: 34 }, u = cl(tt / d), P: V3 = [96.5, 0.25, -8.4];
   const at = (q: number): S => ({ p: soma(seq(q, [[0, [F.shh, { mo: 0.12, mr: 1, mw: 0.24, m0: [0.32, 0.2, 0.55], h0: "pinca", m1: [0.42, 0.42, 0.42], h1: "punho", gx: -0.9, gy: -0.1, sh: 0.5, cp: -0.12, b0: 0.6, b1: 0.6 }]], [0.35, [{ gx: 0.0 }], 0.3], [0.7, [{ gx: 0.9, gy: -0.2, ny: 0.2 }], 0.35], [1.15, [F.orgulho ?? F.sorriso, { ...F.sorriso, gx: 0.9, ny: 0.35, mc: 1 }], 0.2]]), { sq: 0.02 * Math.sin(q * 5) }), w: { pos: P, ry: 0.35, k: KV } }), s = at(tt), m0 = mao7(VOS.dia, s, 0, 0.03), m1 = mao7(VOS.dia, s, 1, 0.03), h = naCab7(VOS.dia, s, [0.02, 0.62, 0]);
   return { cam, foco: [96.75, 1.25, -8.2], faixa: 1.1, boke: 1.6, nos: <><Vo tem={TEM.n5} at={at} t={tt} t0={0} cam={cam.p} q={1500} seed={3} />
-    <group position={m0} rotation={[0.2, 0.3, 0.1 * Math.sin(tt * 6)]}>{[0, 1, 2, 3].map((i) => { const a = i * PI / 2 + 0.4; return <group key={i} rotation={[0, -a, 0]}><Seg a={[0, 0, 0]} b={[0.07, -0.05, 0]} r={0.022} c="#f0d060" /><Seg a={[0.07, -0.05, 0]} b={[0.1, -0.17, 0]} r={0.021} r2={0.01} c="#f7e3a0" /></group>; })}<TM geo={GEO.capo} c="#8a6a2a" p={[0, 0.03, 0]} s={[0.02, 0.02, 0.02]} /></group>
+    <Casca7 p={m0} r={[0.2, 0.3, 0.1 * Math.sin(tt * 6)]} />
     <group position={m1} rotation={[0, 0, -0.25 + 0.05 * Math.sin(tt * 7)]}><Seg a={[0, -0.12, 0]} b={[0.02, 0.5, 0]} r={0.016} c="#8a5a34" />{Array.from({ length: 11 }, (_, i) => <TM key={i} geo={GEO.sphL} c={["#5cc665", "#3da84a", "#a4d65e"][i % 3]} p={[(i % 2 ? 1 : -1) * (0.1 + 0.04 * rnd(i)), 0.08 + 0.045 * i, 0.05 * Math.sin(i * 2)]} r={[0.3, 0, (i % 2 ? 1 : -1) * 0.7]} s={[0.17, 0.03, 0.09]} ol={0.7} />)}</group>
     <Pombo p={h} ry={0.6 + 0.5 * Math.sin(tt * 2)} t={t} cab={[0, 0.2 * Math.sin(tt * 5), 0]} s={1.0} seed={2} c="#a9b4d0" /><Amarelo p={[95.6, 1.2, -9.5]} r={[-0.15, 0, PI - 0.1]} abre={0} />
     <Vivo d={EU2} at={() => ({ p: P0(emburra(tt * 1.3)), w: { pos: [mix(96.9, 100.9, cl(tt / 0.8)), 0.03, -6.75], ry: PI / 2 - 0.1, k: K } })} t={tt} t0={0} cam={cam.p} q={600} seed={4} costas={Costas} /></> }; void POSTE; };
