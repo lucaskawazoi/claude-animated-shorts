@@ -8,7 +8,6 @@ import { PI, V3, add3, cl, mix, mix3, rnd } from "./num";
 import { GEO, INK, Seg, TM, Traco, desenho, dobra, toonM, useTubo } from "./malha";
 import { emis } from "./coisas";
 import { Cx } from "./mundo";
-import { arte2 } from "../pecas/arte";
 import { FatiaPao } from "../pecas/comida/pao";
 
 // ------------------------------------------------------------------ patos
