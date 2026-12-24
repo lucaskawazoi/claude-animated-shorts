@@ -8,18 +8,18 @@ import { GEO, TM, toonM } from "../../v4/malha";
 import { gau } from "../panos";
 import { CORPO } from "../lia-corpo";
 import { Forma, Nariz, peleDe } from "./volume";
-import { Cara, Rosto, cara, pesos, proprio, vai } from "./traco";
+import { Cara, arregala, Rosto, cara, pesos, proprio, vai } from "./traco";
 
 const antes = CORPO.forma as Forma;
 export const ROSTO: Rosto = {
-  // o olho de antes: oval alto, escuro inteiro, castanho só no fundo
-  olho: { th: 0.35, w: 0.088, h: 0.122, ci: 0, co: 0, pico: 0, cheio: 0.873, fundo: 1, fcheio: 1, irx: 0.096, iry: 0.13, cor: "#7a4526", lc: 0.03, lb: 0, feliz: [1.0, 0.06], d: { h: 0.125 } },
-  sobr: { l: 0.15, g: [0.036, 0.05, 0.016], arco: 0.03, pico: 0.42, y: -0.184, x: 0.02, cor: "#5c2a10", e: { y: -0.178, l: 0.156 }, d: { arco: 0.025 } },
+  // olho enorme com a pálpebra reta de quem já resolveu (régua do herói, 24/12): age antes de pensar, e acerta
+  olho: { th: 0.345, y: 0.004, w: 0.1, h: 0.05, ci: -0.062, co: -0.07, pico: 0, cheio: 0.9, fundo: 3.75, fcheio: 0.98, irx: 0.092, iry: 0.134, iy: 0.012, cor: "#8a4a22", lc: 0.026, lb: 0.006, reta: 1, limpo: true, feliz: [2.4, 0.15] },
+  sobr: { l: 0.16, g: [0.044, 0.056, 0.018], arco: 0.024, pico: 0.45, y: -0.19, x: 0.014, mov: 0.7, cor: "#5c2a10", e: { y: -0.184 }, d: { y: -0.196, arco: 0.03 } },
   boca: { w: 1.12, lw: 0.03, afina: 0.3, x: 0.02, canto: [0.034, 0], labio: [0.05, 0.03, 0.009], dente: { h: 0.9, vao: 0.016, coelho: 0.2 }, gengiva: 0.7 },
   jeito: (c, w) => { const cru = c.mc, mo0 = c.mo, medo = w.su * sm(-0.25, -0.5, cru), su = w.su - medo, grande = su * sm(0.4, 0.9, c.shk), bravo = w.ra * (1 - sm(0, 0.22, cru)), beico = bravo * (1 - sm(0.05, 0.25, mo0)); // pânico não é susto; determinado não é bravo; quem fala com raiva mexe a boca
     const calma = (1 - w.ri) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * (1 - w.te) * sm(0.2, 0.5, Math.max(c.o0, c.o1)) * (1 - sm(0.2, 0.6, c.mr)) * (1 - sm(0.15, 0.5, c.mv));
     // parada: já decidiu. Boca firme, cantos para cima
-    c.mc += 0.34 * calma; c.a0 -= 0.5 * calma; c.a1 -= 0.42 * calma; c.b0 -= 0.22 * calma; c.b1 -= 0.12 * calma; c.gy += 0.12 * calma; c.la += 0.12 * calma;
+    c.mc += 0.46 * calma; c.ms += 0.18 * calma; c.a0 -= 0.24 * calma; c.a1 -= 0.14 * calma; c.b0 -= 0.12 * calma; c.b1 += 0.1 * calma; c.gy += 0.12 * calma; c.la += 0.02 * calma;
     // sorriso com o rosto inteiro: a bochecha fecha o olho e a boca abre com dente, vão e gengiva
     const tudo = sm(0.62, 0.86, w.ri) * (1 - sm(1.08, 1.2, c.o0)); vai(c, "o0", 0, tudo); vai(c, "o1", 0, tudo); vai(c, "fe", 1, sm(0.3, 0.8, tudo)); c.mo += 0.5 * tudo * (1 - c.mo) ** 1.5; c.te = Math.max(c.te, 0.6 * tudo); c.mw *= 1 + 0.3 * tudo * (1 - 1.1 * w.gar); c.my += 0.2 * w.gar; c.b0 += 0.2 * tudo; c.b1 += 0.2 * tudo;
     // susto: a boca maior do mundo, e adorando
@@ -35,7 +35,7 @@ export const ROSTO: Rosto = {
 };
 const jeito = cara(ROSTO), B = ROSTO.boca, O = ROSTO.olho;
 /** o que muda de número com a cara: o branco do olho aparece quando ela olha para um lado, a pálpebra só ganha traço quando desce, a covinha só vem com o riso, o beiço sai na raiva */
-const agora = (f: Cara): Rosto => { const cov = 0.034 * sm(0.15, 0.4, f.mc) * (1 - sm(0.05, 0.25, f.mv)), olha = sm(0.3, 0.9, Math.hypot(f.gx, f.gy)); return { ...ROSTO, olho: { ...O, irx: O.irx * (1 - 0.22 * olha), iry: O.iry * (1 - 0.14 * olha), lc: mix(0.003, O.lc, Math.max(sm(0.97, 0.82, Math.min(f.o0, f.o1)), sm(0.05, 0.4, Math.abs(f.la)), 0.35 * olha)) }, boca: { ...B, canto: cov > 0.004 ? [cov, 0] : undefined, labio: [mix(0.05, 0.082, f.beico), mix(0.03, 0.036, f.beico), 0.009], dente: { ...B.dente, coelho: 0.2 * (1 - 0.65 * sm(0.55, 0.85, f.mo)) } } }; };
+const agora = (f: Cara): Rosto => arregala(agora0(f))(f), agora0 = (f: Cara): Rosto => { const cov = 0.034 * sm(0.15, 0.4, f.mc) * (1 - sm(0.05, 0.25, f.mv)), olha = sm(0.3, 0.9, Math.hypot(f.gx, f.gy)); return { ...ROSTO, olho: { ...O, irx: O.irx * (1 - 0.22 * olha), iry: O.iry * (1 - 0.14 * olha), lc: O.lc }, boca: { ...B, canto: cov > 0.004 ? [cov, 0] : undefined, labio: [mix(0.05, 0.082, f.beico), mix(0.03, 0.036, f.beico), 0.009], dente: { ...B.dente, coelho: 0.2 * (1 - 0.65 * sm(0.55, 0.85, f.mo)) } } }; };
 const desenho: Proprio = { jeito, boca: (g, d, f, t, S) => proprio(agora(f as Cara)).boca(g, d, f, t, S), olhos: (g, d, f, t, S) => { const boch = (f as Cara).boch, R = agora(f as Cara), o = R.olho;
   g.save(); g.globalCompositeOperation = "destination-over"; // rosado macio, por trás do curativo
   for (const s of [-1, 1]) { const y = 0.212 - 0.03 * boch, q = S(s * 0.6, y), k = 0.5 * (1 + 0.35 * boch + 0.7 * f.blush) * (1 - 0.6 * f.gloom); g.save(); g.translate(q.x + f.gx * 0.02, y); g.scale(q.c * 0.13 * (1 + 0.12 * boch), 0.078); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, `rgba(255,118,142,${k})`); r.addColorStop(0.45, `rgba(255,128,150,${k * 0.72})`); r.addColorStop(1, "rgba(255,140,160,0)"); g.fillStyle = r; g.beginPath(); ell(g, 0, 0, 1, 1); g.fill(); g.restore(); }

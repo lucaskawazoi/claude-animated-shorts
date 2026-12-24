@@ -13,7 +13,7 @@ import { Cara, LILAS, Olho, Rosto, cara, pesos, proprio, vai } from "./traco";
 const antes = CORPO.forma as Forma;
 export const ROSTO: Rosto = {
   // o âmbar de antes num olho de criança: redondo, aberto, traço fino, um cílio curto e o canto de fora só um fio mais alto
-  olho: { th: 0.345, w: 0.092, h: 0.121, ci: 0.007, co: -0.008, pico: 0, cheio: 0.86, fundo: 1.0, fcheio: 0.95, irx: 0.108, iry: 0.13, cor: "#ffae38", lc: 0.026, lb: 0, cil: [[0.93, 0.03, 0.6]], feliz: [0.8, -0.1], e: { h: 0.118 } },
+  olho: { limpo: true, th: 0.345, w: 0.092, h: 0.121, ci: 0.007, co: -0.008, pico: 0, cheio: 0.86, fundo: 1.0, fcheio: 0.95, irx: 0.108, iry: 0.13, cor: "#ffae38", lc: 0.026, lb: 0, cil: [[0.93, 0.03, 0.6]], feliz: [0.8, -0.1], e: { h: 0.118 } },
   sobr: { l: 0.152, g: [0.032, 0.045, 0.015], arco: 0.03, pico: 0.56, y: -0.19, x: 0.02, cor: "#8a5414", e: { y: -0.184 }, d: { arco: 0.036 } },
   boca: { w: 0.96, lw: 0.028, afina: 0.45, x: -0.12, min: 0.045, canto: [0.034, 0], labio: [0.052, 0.034, 0.009], dente: { h: 0.9 } },
   jeito: (c, w) => { const cru = c.mc, mo0 = c.mo, medo = w.su * sm(-0.25, -0.5, cru), su = w.su - medo, grande = su * sm(0.4, 0.9, c.shk), bravo = w.ra * (1 - sm(0, 0.22, cru)), beico = bravo * (1 - sm(0.05, 0.25, mo0)); // pânico não é susto; determinado não é bravo; quem fala com raiva mexe a boca

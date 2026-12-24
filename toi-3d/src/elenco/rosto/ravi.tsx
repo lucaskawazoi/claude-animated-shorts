@@ -10,8 +10,8 @@ import { Rosto, cara, pesos, proprio, vai } from "./traco";
 const bola = cabeca({ l: 1, cima: 1.03, baixo: 1.04, z: 0.98, testa: 0.02, abre: 0.045 });
 /** lâmpada: larga em cima, estreita depressa embaixo do olho e acaba num queixinho redondo */
 const forma: Forma = (x, y, z, p, o) => { bola(x, y, z, p, o); const t = cl(-y), e = 1.03 - 0.27 * sm(0.02, 0.7, t) + 0.06 * sm(0.68, 0.97, t); o[0] *= e; if (z > 0) o[2] *= mix(1, e, 0.4); };
-export const ROSTO: Rosto = {
-  olho: { th: 0.292, w: 0.084, h: 0.084, ci: 0.004, co: 0.004, pico: 0, cheio: 1, fundo: 0.95, fcheio: 1, irx: 0.055, iry: 0.07, ix: -0.08, iy: -0.004, cor: "#3f8a62", lc: 0.022, lb: 0.009, feliz: [0.95, 0.05], d: { h: 0.088 } },
+export const ROSTO: Rosto = { cabe: 1.1,
+  olho: { limpo: true, th: 0.292, w: 0.084, h: 0.084, ci: 0.004, co: 0.004, pico: 0, cheio: 1, fundo: 0.95, fcheio: 1, irx: 0.055, iry: 0.07, ix: -0.08, iy: -0.004, cor: "#3f8a62", lc: 0.022, lb: 0.009, feliz: [0.95, 0.05], d: { h: 0.088 } },
   sobr: { l: 0.13, g: [0.022, 0.021, 0.009], arco: 0.012, pico: 0.4, y: -0.17, x: 0.03, cai: 0.24, cor: "#4a2812", mov: 0.4, d: { y: -0.178, cai: 0.32 } },
   boca: { w: 0.62, lw: 0.023, afina: 0.45, x: -0.02, y: 0.036, labio: [0.034, 0.02, 0.008], dente: { h: 1.2, n: 8 }, aparelho: "#4f9bff" },
   rubor: [0.72, 0.2, 0.09, 0.052, 0.3],

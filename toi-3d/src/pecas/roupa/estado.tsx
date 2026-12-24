@@ -10,7 +10,7 @@ import { GEO } from "../../v4/malha";
 import { mat } from "../materia";
 import type { Roupa2, SobreP } from "./Corpo";
 
-export type Estado = { /** nome único: entra na chave da textura */ k: string; /** pinta por cima da cor. `parte` = corpo, manga, bolso, perna ou gola */ cor?: (g: G, w: number, h: number, parte: string) => void; /** peça sem desenho */ tom?: (c: string) => string; /** mexe no material */ mat?: (m: THREE.MeshPhysicalMaterial) => void; /** mexe no caimento */ cai?: (r: Roupa2) => Partial<Roupa2>; Mais?: React.FC<SobreP> };
+export type Estado = { /** nome único: entra na chave da textura */ k: string; /** pinta por cima da cor. `parte` = corpo, manga, bolso, perna ou gola */ cor?: (g: G, w: number, h: number, parte: string, chave: string) => void; /** peça sem desenho */ tom?: (c: string) => string; /** mexe no material */ mat?: (m: THREE.MeshPhysicalMaterial) => void; /** mexe no caimento */ cai?: (r: Roupa2) => Partial<Roupa2>; Mais?: React.FC<SobreP> };
 let atual: Estado | null = null;
 export const estado = () => atual;
 const dentro = <T,>(e: Estado, f: () => T): T => { const a = atual; atual = e; try { return f(); } finally { atual = a; } };
@@ -18,6 +18,9 @@ const feitas = new Map<string, Roupa2>(), nomes = new WeakMap<object, number>();
 const num = (o: object) => { let i = nomes.get(o); if (i === undefined) nomes.set(o, (i = n++)); return i; };
 export const emEstado = (r: Roupa2, e: Estado): Roupa2 => { const k = `${num(r)}|${e.k}`; let q = feitas.get(k); if (q) return q; const f = <A extends unknown[], T>(x: ((...a: A) => T) | undefined) => x && ((...a: A) => dentro(e, () => x(...a))), S = r.Sobre as ((p: SobreP) => React.ReactNode) | undefined, Go = r.Gola as ((p: any) => React.ReactNode) | undefined, M = e.Mais;
   q = { ...r, ...e.cai?.(r), blusa: f(r.blusa), manga: f(r.manga), perna: f(r.perna), punho: f(r.punho), barra: f(r.barra), Sobre: (p) => <>{S ? dentro(e, () => S(p)) : null}{M ? <M {...p} /> : null}</>, Gola: Go && ((p) => <>{dentro(e, () => Go(p))}</>) }; feitas.set(k, q); return q; };
+
+/** dois ou mais estados na mesma roupa: `emEstado(MOLETOM, junta(tinta("#2f6fe0", 0.55), rasgado(1)))` */
+export const junta = (...es: Estado[]): Estado => ({ k: es.map((e) => e.k).join("+"), cor: (...a) => es.forEach((e) => { a[0].save(); e.cor?.(...a); a[0].restore(); }), tom: (c) => es.reduce((x, e) => e.tom?.(x) ?? x, c), mat: (m) => es.forEach((e) => e.mat?.(m)), cai: (r) => es.reduce((x, e) => ({ ...x, ...e.cai?.({ ...r, ...x }) }), {} as Partial<Roupa2>), Mais: (p) => <>{es.map((e, i) => (e.Mais ? <e.Mais key={i} {...p} /> : null))}</> });
 
 const mist = (c: string, d: string, k: number) => `#${new THREE.Color(c).lerp(new THREE.Color(d), k).getHexString()}`;
 /** que parte do corpo é aquele desenho, pela chave dele */
