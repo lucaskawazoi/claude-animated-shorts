@@ -54,7 +54,7 @@ const GatoFio: React.FC<{ t: number }> = ({ t }) => { const q = t - T.ronco - 0.
 const PASSO_D = PI / 0.42, andaDuda = (ph: number): PoseP => { const n = Math.floor(ph / PI), f = ph / PI - n, q = (n + sm(0.12, 0.8, f)) * PI, b = anda(q, 0.85); return { ...b, f0: [-0.16, b.f0![1] * 1.25, b.f0![2]], f1: [-0.16, b.f1![1] * 1.25, b.f1![2]], t0: 0, t1: 0, ag: 0.05, sh: 0.45, cp: 0.12, np: 0.2, cr: 0.05 * Math.sin(q), nr: 0.07 * Math.sin(q), m0: [-0.1, -0.35, 0.45], m1: [-0.1, -0.35, 0.45] }; };
 /** o telhado: guarda-sol, caixotes, copo, vaso, fio com gato. `onda` = aros no copo · `caixote` do Teo */
 const CX_TEO: V3 = [-169.1, Y, -66.5], COPO9: V3 = [-169.02, Y + 0.475, -66.44];
-const Telhado: React.FC<{ t: number; onda?: number }> = ({ t, onda = 0 }) => <><Casa3 t={t} /><Estrado /><Postes3 /><EscadaVo /><GatoFio t={t} /><Traco.Provider value={0.011}><GuardaSol p={[-174.75, Y, -67.02]} s={1.05} /><Copo p={COPO9} t={t} onda={onda} s={1.5} /><Caixote p={CX_TEO} ry={-0.1} s={[0.52, 0.46, 0.4]} /><Vaso p={[-171.08, Y, -65.92]} s={0.42} flor="#ff7fae" /><Vaso p={[-175.1, Y, -66.07]} s={0.4} flor="#ffd23f" /></Traco.Provider></>;
+const Telhado: React.FC<{ t: number; onda?: number }> = ({ t, onda = 0 }) => <><Casa3 t={t} /><Estrado /><Postes3 /><EscadaVo t={t} /><GatoFio t={t} /><Traco.Provider value={0.011}><GuardaSol p={[-174.75, Y, -67.02]} s={1.05} /><Copo p={COPO9} t={t} onda={onda} s={1.5} /><Caixote p={CX_TEO} ry={-0.1} s={[0.52, 0.46, 0.4]} /><Vaso p={[-171.08, Y, -65.92]} s={0.42} flor="#ff7fae" /><Vaso p={[-175.1, Y, -66.07]} s={0.4} flor="#ffd23f" /></Traco.Provider></>;
 
 // ---------------- a gente do telhado ----------------
 type Vz = { d: Quem; x: number; z: number; y?: number; ry: number; leque?: string; beira: number; cara: PoseP };

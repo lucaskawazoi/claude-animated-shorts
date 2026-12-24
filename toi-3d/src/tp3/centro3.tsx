@@ -1,5 +1,6 @@
 // A rua do bebê: Rua do Lago (corre em z, x −118), prédio amarelo a oeste (laje 16,5; fachada x −122,9) e vermelho a leste (laje 19,6; fachada x −113). O bebê do terceiro andar, o varal que desce andar por andar e a ponte onde ele passa de colo em colo.
 import React from "react";
+import { CaboN, VaralN, arte2 } from "./novo";
 import { HEROI } from "../elenco/gente";
 import { MAE_BEBE } from "../cidade/moradores";
 import { At } from "../cidade/gente";
@@ -23,7 +24,7 @@ export const noVaral = (u: number, t = 0): V3 => [mix(VARA[0], VARB[0], u), mix(
 /** fração do varal em que ele passa pela altura do andar `n` (3, 2, 1, 0 = rente às flores) */
 export const andar = (n: number): number => { const y = [2.0, 5.6, 8.7, 11.7][n]; let a = 0, b = 1; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; noVaral(m)[1] > y ? (a = m) : (b = m); } return a; };
 /** o fio, o poste de baixo e a roupa pendurada (de `de` a `ate`; o cesto precisa do resto livre) */
-export const Varal3: React.FC<{ t: number; de?: number; ate?: number; sacode?: number }> = ({ t, de = 0.04, ate = 0.2, sacode = 0 }) => { const C = ["#ff7fae", "#5fb8ff", "#ffd23f", "#ffffff", "#38c06a", "#ff8a1f", "#a98bff"], n = 9; return <Traco.Provider value={0.012}>{Array.from({ length: 30 }, (_, i) => <Seg key={i} a={noVaral(i / 30, t)} b={noVaral((i + 1) / 30, t)} r={0.022} c="#f3efe2" ol={0.8} />)}<Seg a={[VARB[0], 0, VARB[2]]} b={[VARB[0], VARB[1] + 0.2, VARB[2]]} r={0.07} c="#a96c3c" />
+export const Varal3: React.FC<{ t: number; de?: number; ate?: number; sacode?: number }> = ({ t, de = 0.04, ate = 0.2, sacode = 0 }) => { const C = ["#ff7fae", "#5fb8ff", "#ffd23f", "#ffffff", "#38c06a", "#ff8a1f", "#a98bff"], n = 9; if (arte2()) return <><CaboN no={(u) => noVaral(u, t)} varal /><Seg a={[VARB[0], 0, VARB[2]]} b={[VARB[0], VARB[1] + 0.2, VARB[2]]} r={0.07} c="#a96c3c" /><VaralN no={(u) => noVaral(u, t)} {...{ de, ate, n, t, sacode }} cores={C} /></>; return <Traco.Provider value={0.012}>{Array.from({ length: 30 }, (_, i) => <Seg key={i} a={noVaral(i / 30, t)} b={noVaral((i + 1) / 30, t)} r={0.022} c="#f3efe2" ol={0.8} />)}<Seg a={[VARB[0], 0, VARB[2]]} b={[VARB[0], VARB[1] + 0.2, VARB[2]]} r={0.07} c="#a96c3c" />
   {Array.from({ length: n }, (_, i) => { const u = mix(de, ate, (i + 0.5) / n), p = noVaral(u, t), w = 0.22 * Math.sin(t * 2.4 + i * 1.7) + sacode * 0.6 * Math.sin(t * 23 + i), l = 0.5 + 0.35 * rnd(i * 3); return <group key={i} position={p} rotation={[0, Math.PI / 2 - 0.15, 0]}><group rotation={[w, 0, 0]}><TM geo={GEO.sphM} c={C[i % 7]} p={[0, -l / 2, 0]} s={[0.62, l, 0.05]} ol={0.7} />{[-0.2, 0.2].map((x) => <TM key={x} geo={GEO.sphL} c="#c67f3a" p={[x, 0.01, 0]} s={[0.05, 0.12, 0.05]} ol={0.6} />)}</group></group>; })}</Traco.Provider>; };
 /** a ponte onde o bebê atravessa a rua todo dia: liga a laje amarela à vermelha, a 17 m do chão */
 export const PONTE_BEBE = (): Ponte => pontes().reduce((m, q) => { const d = (p: Ponte) => Math.hypot((p.a[0] + p.b[0]) / 2 + 118, (p.a[2] + p.b[2]) / 2 + 31.5); return d(q) < d(m) ? q : m; });

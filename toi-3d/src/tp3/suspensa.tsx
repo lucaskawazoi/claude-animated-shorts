@@ -1,5 +1,6 @@
 // A cidade do TOPETE oitenta anos sem ninguém pisar: as ruas viraram prado, e tudo anda por cima. Monta em volta da cidade fixa (`src/cidade`, só leitura): tira rua, carro e gente do chão; põe tapete verde, flor, ponte de tábua, varal e cabo entre os telhados.
 import React from "react";
+import { PontesN, arte2 } from "./novo";
 import * as THREE from "three";
 import { Agua } from "../cidade/Cidade";
 import { caixas, teto, telhados } from "../cidade/alturas";
@@ -51,5 +52,5 @@ const sas = new Set<string>(), sara = (nome: string, f: (o: Obra) => void) => { 
 export type SuspensaP = { cam: V3; t: number; hora: number; noite?: number; /** lugares fixos que a cena traz por conta própria */ sem?: string[]; semPontes?: boolean; /** centro do mato cheio (padrão: embaixo da câmera) e quem o empurra */ mato?: { em?: [number, number]; perto?: number; longe?: number; abre?: [number, number, number, number]; onda?: [number, number, number, number]; rastro?: [number, number, number, number][]; clareira?: V3[] } | null };
 export const Suspensa: React.FC<SuspensaP> = ({ cam, t, noite = 0, sem = [], semPontes, mato: mt }) => (<>{mt === null ? null : <Mato em={mt?.em ?? [cam[0], cam[2]]} t={t} chao={nasc} {...mt} />}<Fixo nome="chao" f={(o: Obra) => { chao(o); pico(o); }} cam={cam} lado={160} /><Agua /><Fixo nome="bairro" f={bairro} cam={cam} /><Faixas />
   <Plantacao nome="pinheiros" pes={pinheiros} g={pinhoG} cor={(r) => VP[Math.floor(r * 4.99)]} cam={cam} longe={620} /><Plantacao nome="mato" pes={mato} g={copaG} cor={(r) => VC[Math.floor(r * 5.15)]} cam={cam} longe={260} canteiro={80} /><Plantacao nome="copas" pes={() => ARV} g={copaG} cor={(r) => VC[Math.floor(r * 5.4)]} cam={cam} />
-  <Fixo nome="tp3-abandono" f={abandono} cam={cam} />{semPontes ? null : <Fixo nome="tp3-pontes" f={(o: Obra) => pontes().forEach((q) => { fazPonte(o, q); fazVaral(o, q); })} cam={cam} />}<LuzDeRua cam={cam} noite={noite} />
+  <Fixo nome="tp3-abandono" f={abandono} cam={cam} />{semPontes ? null : arte2() ? <><PontesN qs={pontes()} cam={cam} t={t} /><Fixo nome="tp3-varais" f={(o: Obra) => pontes().forEach((q) => fazVaral(o, q))} cam={cam} /></> : <Fixo nome="tp3-pontes" f={(o: Obra) => pontes().forEach((q) => { fazPonte(o, q); fazVaral(o, q); })} cam={cam} />}<LuzDeRua cam={cam} noite={noite} />
   {LUGARES.filter((l) => !sem.includes(l.nome)).map((l) => (l.fixo ? (sara(`l-${l.nome}`, l.fixo), <Fixo key={l.nome} nome={`l-${l.nome}`} f={l.fixo} cam={cam} />) : null))}</>);

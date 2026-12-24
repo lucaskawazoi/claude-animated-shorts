@@ -29,7 +29,7 @@ const balanca = (o: Olho, t: number, k = 1): Olho => { const s = treme11(t) * k;
 const CEU: [V3, V3][] = [[[-190, 95, -260], [-205, 24, -260]], [[-120, 100, -250], [-98, 20, -250]], [[-158, 110, -270], [-150, 26, -270]]];
 const Ceu: React.FC<{ t: number; i?: number }> = ({ t, i = 0 }) => <RaioCeu a={CEU[i % 3][0]} b={CEU[i % 3][1]} s={i * 7 + 3} op={cl(1.6 * R11(t))} />;
 /** a rua no temporal: casa dele, passarela, chuva, respingo */
-const Rua11: React.FC<{ t: number; cam: V3; ceu?: number; casa?: boolean; povo?: number; verga?: number; n?: number; em?: V3 }> = ({ t, cam, ceu = 0, casa = true, povo = 22, verga = 0, n = 1300, em }) => <>{casa ? <><Casa3 t={t} /><EscadaVo /></> : null}<Passarela t={t} cam={cam} verga={verga} /><Pingado t={t} k={chove(t)} /><Chuva p={em ?? [mix(cam[0], L11(0, 0, 0, t)[0], 0.45), cam[1], mix(cam[2], -57, 0.45)]} t={t} n={n} r={9} h={9} v={-3.4} k={chove(t)} op={0.42} /><Ceu t={t} i={ceu} />{povo ? <Povo t={t} cam={cam} em={[-160, -62]} n={povo} modo="grita" para={L11(1.6, 3, -1, t)} livre={9} /> : null}</>;
+const Rua11: React.FC<{ t: number; cam: V3; ceu?: number; casa?: boolean; povo?: number; verga?: number; n?: number; em?: V3 }> = ({ t, cam, ceu = 0, casa = true, povo = 22, verga = 0, n = 1300, em }) => <>{casa ? <><Casa3 t={t} /><EscadaVo t={t} /></> : null}<Passarela t={t} cam={cam} verga={verga} /><Pingado t={t} k={chove(t)} /><Chuva p={em ?? [mix(cam[0], L11(0, 0, 0, t)[0], 0.45), cam[1], mix(cam[2], -57, 0.45)]} t={t} n={n} r={9} h={9} v={-3.4} k={chove(t)} op={0.42} /><Ceu t={t} i={ceu} />{povo ? <Povo t={t} cam={cam} em={[-160, -62]} n={povo} modo="grita" para={L11(1.6, 3, -1, t)} livre={9} /> : null}</>;
 
 // ---------- 11a, 11b · a meia e o sino ----------
 const SAI = T.ini + 1.05, TS = TORRE_SINO;
