@@ -125,7 +125,7 @@ const VOLTA_PELE = /* glsl */ `{ vec3 ldF = vec3(-.45, .72, .53);
     ldF = directionalLights[0].direction;
     #endif
     if (uLume.w > .5) ldF = normalize((viewMatrix * vec4(uLume.xyz, 1.)).xyz + vViewPosition);
-    outgoingLight *= mix(vec3(1.), mix(vec3(.66, .69, .94), vec3(1.), smoothstep(-.25, 1., dot(normal, ldF))), uPele.y); }
+    outgoingLight *= mix(vec3(1.), mix(vec3(.80, .71, .78), vec3(1.), smoothstep(-.25, 1., dot(normal, ldF))), uPele.y); }
   outgoingLight = joelhoPele(outgoingLight);`;
 
 const VS_P = /* glsl */ `varying vec3 vOP; varying vec3 vON; varying vec3 vWP; varying mat3 vNM; varying float vSe;\n`;

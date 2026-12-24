@@ -14,7 +14,6 @@ import { Couro, cascoG, dirc, fioM, linhaCurta, pele } from "../cabelo/topo";
 import { Nariz, Orelhas, cabeca } from "./volume";
 import { Cara, Rosto, arregala, cara, pesos, proprio, vai } from "./traco";
 import { HEROI_V, HeroiV } from "./heroi-chave";
-import { careta } from "../../v4/careta";
 import "./caretas";
 
 type V = "A" | "B" | "C";
@@ -93,7 +92,7 @@ export const CabeloHeroi: React.FC<any> = ({ v, d, sx, sz, tu, lod, gira = 0 }: 
     <group rotation={[0, gira, 0]}><Raio p={p} r={[r[0] + sz * 0.6, r[1], r[2] - sx * 0.7]} s={s} c={c} b={0.25 + sx * 1.5 + tu} /></group></>); };
 
 // ---------------- vestir ----------------
-const ExtrasN: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => (<>{careta(p)?.semNariz ? null : <Nariz lod={lod} az={az} z={0.468} ri={cl(p.mc)} n={{ y: -0.132, p: [0.06, 0.052, 0.075], sobe: 0.2, ol: [0, 0.8], risco: [0.022, 0.0065] }} />}<Orelhas lod={lod} o={{ y: -0.05, s: [0.08, 0.2, 0.15], abano: 0.5, x: 0.5 }} /></>);
+const ExtrasN: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => (<><Nariz lod={lod} az={az} z={0.468} ri={cl(p.mc)} n={{ y: -0.132, p: [0.06, 0.052, 0.075], sobe: 0.2, ol: [0, 0.8], risco: [0.022, 0.0065] }} /><Orelhas lod={lod} o={{ y: -0.05, s: [0.08, 0.2, 0.15], abano: 0.5, x: 0.5 }} /></>);
 /** o herói que obedece à chave `HEROI_V`; com `fixo`, é sempre aquele (a folha dos três) */
 export const vestirHeroi = (d: Def, fixo?: HeroiV): Def => { const A = d.pessoa!, qual = (): HeroiV => (arte2() ? fixo ?? HEROI_V.v : "hoje"), P = (): Proprio => DESENHO[qual() as V], fA = A.forma!, CA = A.Cabelo as React.FC<any>, EA = A.Extras as React.FC<any>;
   const pessoa: Pessoa = { ...A, /** manga arregaçada: postura de quem vai fazer */ mangaDe: () => (qual() === "hoje" ? undefined : 0.66), forma: (x, y, z, p, o) => (qual() === "hoje" ? fA : formaN)(x, y, z, p, o), Extras: (p: any) => (qual() === "hoje" ? <EA {...p} /> : <ExtrasN {...p} />), Cabelo: (p: any) => { const v = qual(); return v === "hoje" ? <CA {...p} /> : <CabeloHeroi {...p} v={v} d={novo} />; } };

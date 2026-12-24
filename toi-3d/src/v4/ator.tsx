@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { ell, rrect } from "../paint";
 import { V3, add3, cl, rnd, sm } from "./num";
 import { Gente, arte2 } from "../pecas/arte";
-import { Careta, careta } from "./careta";
+import { Careta, SemNariz, careta } from "./careta";
 import { Fio } from "../pecas/cabelo";
 import { Def, J, Pessoa, Pose, World, solve, Hand } from "./atuar";
 import { FaceTex } from "./rosto";
@@ -177,7 +177,7 @@ const FioSolto: React.FC<{ sx: number; t: number }> = ({ sx, t }) => { const tb 
 /** a cabeça de quem tem forma própria: pele e folha do rosto deformadas juntas, a cada quadro */
 class Cabeca { pele = new THREE.SphereGeometry(0.5, 88, 60); folha = new THREE.SphereGeometry(0.5, 88, 60, -0.55, Math.PI + 1.1); a: Float32Array; b: Float32Array;
   constructor(public f: NonNullable<Pessoa["forma"]>) { this.a = (this.pele.attributes.position.array as Float32Array).slice(); this.b = (this.folha.attributes.position.array as Float32Array).slice(); }
-  set(p: Pose, desvio: number, C?: Careta, t = 0) { const o = [0, 0, 0], cd = Math.cos(desvio), sd = Math.sin(desvio); for (const [g, src, k] of [[this.pele, this.a, 1], [this.folha, this.b, 1.013]] as const) { const P = g.attributes.position as THREE.BufferAttribute, U = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < P.count; i++) { const x = src[i * 3] * 2, y = src[i * 3 + 1] * 2, z = src[i * 3 + 2] * 2; this.f(x, y, z, p, o); if (C?.forma) C.forma(o, x, y, z, p.cf, t); P.setXYZ(i, o[0] * k, o[1] * k, o[2] * k); if (k > 1) { const xx = x * cd - z * sd, zz = z * cd + x * sd; U.setXY(i, ((zz < 0 ? Math.sign(xx || 1) * (Math.hypot(xx, zz) - zz * 0.6) : xx) * 0.507) / 1.3 + 0.5, (y * 0.507) / 1.3 + 0.5); } } P.needsUpdate = true; U.needsUpdate = true; g.computeVertexNormals(); this.costura(g, 88, 60); } }
+  set(p: Pose, desvio: number, C?: Careta, t = 0) { const o = [0, 0, 0], cd = Math.cos(desvio), sd = Math.sin(desvio); for (const [g, src, k] of [[this.pele, this.a, 1], [this.folha, this.b, 1.013]] as const) { const P = g.attributes.position as THREE.BufferAttribute, U = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < P.count; i++) { const x = src[i * 3] * 2, y = src[i * 3 + 1] * 2, z = src[i * 3 + 2] * 2; this.f(x, y, z, p, o); if (C?.forma) C.forma(o, x, y, z, p.cf, t); if (C?.forma && k > 1) P.setXYZ(i, o[0] * k, o[1], o[2] + 0.016); else P.setXYZ(i, o[0] * k, o[1] * k, o[2] * k); if (k > 1) { const xx = x * cd - z * sd, zz = z * cd + x * sd; U.setXY(i, ((zz < 0 ? Math.sign(xx || 1) * (Math.hypot(xx, zz) - zz * 0.6) : xx) * 0.507) / 1.3 + 0.5, (y * 0.507) / 1.3 + 0.5); } } P.needsUpdate = true; U.needsUpdate = true; g.computeVertexNormals(); this.costura(g, 88, 60); } }
   /** a emenda da esfera (primeira e última coluna) recebe a mesma normal, senão vira um risco na nuca */
   costura(g: THREE.BufferGeometry, w: number, h: number) { if (g !== this.pele) return; const N = g.attributes.normal as THREE.BufferAttribute; for (let i = 0; i <= h; i++) { const a = i * (w + 1), b = a + w, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l); } } }
 // ---------------- careta: a cabeça que escorrega e o desenho que sai dela (`careta.ts`) ----------------
@@ -241,7 +241,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
             <TM geo={cab ? cab.pele : GEO.esf} c={d.skin} mk="skin" />
             <mesh geometry={cab ? cab.folha : shell} material={face.mat} renderOrder={5} />
             {/* forro: entre um triângulo e outro da pele escapa um pixel; por trás dele tem pele, não a tinta do contorno */}{arte2() ? <mesh geometry={cab && lod < 1 ? cab.pele : GEO.sphL} material={toonM(d.skin, "skin")} scale={cab && lod < 1 ? 0.985 : 0.84} /> : null}
-            {X?.Extras ? <X.Extras d={d} p={p} lod={lod} sx={sec[0]} sz={sec[1]} t={t} az={Math.atan2(camH.x, camH.z)} /> : null}
+            {X?.Extras ? <SemNariz.Provider value={!!CT?.semNariz}><X.Extras d={d} p={p} lod={lod} sx={sec[0]} sz={sec[1]} t={t} az={Math.atan2(camH.x, camH.z)} /></SemNariz.Provider> : null}
             <Fio.Provider value={d.hairC}>{X?.Cabelo ? <X.Cabelo sx={sec[0]} sz={sec[1]} tu={p.tu} lod={lod} p={p} gira={gira} semBone={semBone} inc={bone} rx={raiox} /> : <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />}</Fio.Provider>
             <Oculos d={d} k={oculos} />
             {cabeca}

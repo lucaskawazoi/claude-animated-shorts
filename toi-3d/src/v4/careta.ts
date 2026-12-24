@@ -1,5 +1,6 @@
 // CARETAS · a cara que muda de forma (Lucas, 24/12 02h19: «caras muito engraçadas e fora do esperado»). A pose diz qual (`ct`) e quanto (`cf`, 0..1; passa de 1 no salto). Sem `ct`, nada muda.
 // Aqui só o registro, para `rosto.ts` e `ator.tsx` lerem sem dar a volta. Os desenhos moram em `elenco/rosto/caretas/`.
+import React from "react";
 import type { G } from "../paint";
 import type { Face, FaceDef } from "./rosto";
 import type { V3 } from "./num";
@@ -12,3 +13,5 @@ export type Careta = {
   /** o desenho já traz o nariz */ semNariz?: boolean; /** sem o curativo e as sardas */ limpa?: boolean };
 export const CARETAS: Record<string, Careta> = {};
 export const careta = (f: { ct?: string; cf?: number }): Careta | undefined => (f.ct && (f.cf ?? 0) > 0.02 ? CARETAS[f.ct] : undefined);
+/** a careta já desenha o nariz: o de volume sai (`elenco/rosto/volume.tsx`) */
+export const SemNariz = React.createContext(false);
