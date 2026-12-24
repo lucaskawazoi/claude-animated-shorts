@@ -153,7 +153,7 @@ const p15f2 = (c: C6): SaidaC => { const { tt, x } = c, fo = x(PAL("15.12", "fol
 const p15f3 = (c: C6): SaidaC => { const { tt } = c, cam: Cam = leva(cl(tt / c.d), { p: [PX - 0.75, 1.25, -0.25], l: [PX + 0.18, 1.42, 1.15], fov: 36 }, { p: [PX - 0.65, 1.28, -0.1], l: [PX + 0.18, 1.42, 1.15], fov: 34 });
   const at: At = (u) => ({ p: seq(u, [[0, [F.cansado, { np: 0.12, gy: -0.45, m1: [0.1, -0.2, 0.6], m0: [0.15, -0.8, 0.2] }]], [0.3, [F.sorriso, { np: 0.2, nr: 0.12, gy: -0.5, ms: 0.9, blush: 0.4, m0: [0.02, 0.0, 0.5], h0: "aberta", m1: [0.14, -0.7, 0.3] }], 0.3]]), w: { pos: [PX + 0.18, 0, 1.2], ry: PI - 0.25 } });
   return { cam, nos: <Ele d={MAE} at={at} c={c} cam={cam} q={1600} diz={[A("15.13"), PAL("15.13", "ela") - 0.06]} />, foco: [PX + 0.18, 1.4, 1.15], faixa: 0.7, boke: 1.5, exp: 1.2 } as SaidaC; };
-const p15f4 = (c: C6): SaidaC => { const { tt, x } = c, vc = x(PAL("15.14", "voce")), cam: Cam = leva(cl(tt / c.d), { p: [PX + 0.42, 1.18, 1.5], l: [PX, 1.02, 0], fov: 32 }, { p: [PX + 0.36, 1.16, 1.3], l: [PX, 1.02, 0], fov: 31 });
+const p15f4 = (c: C6): SaidaC => { const { tt, x } = c, vc = x(PAL("15.14", "voce")), cam: Cam = leva(cl(tt / c.d), { p: [PX + 0.42, 1.18, 1.5], l: [PX, 1.04, 0], fov: 32 }, { p: [PX + 0.36, 1.16, 1.36], l: [PX, 1.08, 0], fov: 33 });
   const at: At = (u) => ({ p: seq(u, [[0, [F.nervoso, DEPE, { gy: 0.45, mo: 0, gx: 0.2 }]], [vc, [F.sorriso, DEPE, { gy: 0.45, ms: 0.3 }], 0.3]]), w: { pos: EP, ry: 0.2 } });
   return { cam, nos: <><CasaSolta t={c.t} p={LARGO} semCapacho porta={1} acesa={0} /><Entrada /><Ele at={at} c={c} cam={cam} q={1600} diz={[A("15.14"), PAL("15.14", "voce") - 0.06]} /></>, foco: [PX, 1.05, 0.05], faixa: 0.7, boke: 1.4, exp: 1.2 } as SaidaC; };
 /** toc, toc na testa; e o sorriso, desta vez, vai até o olho */
@@ -172,7 +172,7 @@ const p15g1 = (c: C6): Saida => { const { tt, t } = c, n = (i: number) => 0.35 +
 /** os dois chinelos vermelhos, outra vez */
 const VOV = vo6("v", "v");
 const PP = (u: number): V3 => [-1.05, 0.035, mix(0.25, -1.05, u)];
-const p15g2 = (c: C6): Saida => { const { tt, t, x } = c, em = x(PAL("15.17", "empurra")), u = ease("io", cl((tt - em) / 1.0)), P = PP(u), cam: Cam = leva(cl(tt / c.d), { p: [-1.95, 0.55, 1.5], l: [-0.82, 0.46, -0.2], fov: 42 }, { p: [-1.8, 0.46, 1.25], l: [-0.86, 0.4, -0.3], fov: 41 });
+const p15g2 = (c: C6): Saida => { const { tt, t, x } = c, em = x(PAL("15.17", "empurra")), u = ease("io", cl((tt - em) / 1.0)), P = PP(u), cam: Cam = leva(cl(tt / c.d), { p: [-1.95, 0.55, 1.5], l: [-0.82, 0.48, -0.2], fov: 42 }, { p: [-1.86, 0.46, 1.36], l: [-0.8, 0.54, -0.3], fov: 43 });
   const at: At = (v) => ({ p: seq(v, [[0, [F.sorriso, { pit: 0.35, y: -0.3, f0: [0.1, 0, 0.35], f1: [0.1, 0, -0.25], p1: 0.6, np: 0.1, gy: -0.5, m0: [0.3, -0.7, 0.2], h1: "aberta" }]], [em + 1.0, [F.riso, { pit: 0.2, y: -0.24, np: 0 }], 0.3]]), w: { pos: [-0.42, 0, 0.35], ry: -PI / 2 - 0.6, w1: [[P[0] + 0.12, 0.12, Math.max(-0.62, P[2] + 0.22)], u < 1 ? 1 : 1 - cl((tt - em - 1.0) / 0.3)] } });
   return dentro(cam, <><Quarto6 t={t} hora="manha" semChao vaso={{ p: [0.06, 0.625, -1.52] }} cama={{ cs: [], dobra: 0.02 }} />{tt < em + 1.35 ? <Prato p={P} /> : null}<Ele d={VOV} at={at} c={c} cam={cam} q={1000} seed={4} />{tt > em + 1.0 ? <Olhinhos t={tt - em - 1.0} /> : null}</>, { foco: [-1.0, 0.25, -0.4], faixa: 1.4, alvo: [-0.9, 0.4, -0.3], r: 1.7, dir: [0.6, 0.8, 0.9] }); };
 /** dois olhos no escuro, embaixo da cama: abrem, veem o prato, crescem */
