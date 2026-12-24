@@ -8,10 +8,10 @@ import * as THREE from "three";
 import { V3, mix } from "../v4/num";
 import { desenho } from "../v4/malha";
 
-export const PAPEL = "#fdfbf4";
+export const PAPEL = "#f4f0e4";
 const MAXD = 40;
 type U = Record<string, THREE.IUniform>;
-const VS = "varying vec3 pkvCo; varying vec3 pkvCw; uniform mat4 pkcInv;\n", FS = /* glsl */ `varying vec3 pkvCo; varying vec3 pkvCw; uniform vec3 pkcDir; uniform float pkcF; uniform float pkcJ; uniform float pkcP; uniform float pkcW; uniform float pkcVolta; uniform vec2 pkcB; uniform int pkcN; uniform vec3 pkcD[${MAXD}]; uniform vec3 pkcPapel;
+const VS = "varying vec3 pkvCo; varying vec3 pkvCw; uniform mat4 pkcInv;\n", FS = /* glsl */ `varying vec3 pkvCo; varying vec3 pkvCw; uniform vec3 pkcDir; uniform float pkcF; uniform float pkcJ; uniform float pkcP; uniform float pkcW; uniform float pkcVolta; uniform float pkcT; uniform vec2 pkcB; uniform int pkcN; uniform vec3 pkcD[${MAXD}]; uniform vec3 pkcPapel;
 float pkcR_(float n) { return fract(sin(n * 91.345 + 3.1) * 47453.5453); }
 float pkcZig(float x) { float i = floor(x), f = x - i; return mix(pkcR_(i), pkcR_(i + 1.), f) * 2. - 1.; }
 /* > 0 = recortado. Serrilha em segmentos retos: é tesoura, não fumaça */
@@ -22,8 +22,8 @@ float pkcCampo(vec3 q) { float s = 1e6;
 `;
 const CORPO = /* glsl */ `float pkcS_ = pkcCampo(pkvCo); if (pkcS_ > 0.) discard;`;
 const FIM = /* glsl */ `{ vec3 n = normalize(cross(dFdx(pkvCw), dFdy(pkvCw))), v = normalize(cameraPosition - pkvCw); float raso = 1. - abs(dot(n, v)), L = dot(gl_FragColor.rgb, vec3(.3, .55, .15));
-  if (pkcVolta > .5) { float d = -pkcS_, lap = 1. - smoothstep(pkcB.x * .92, pkcB.x, d), cha = 1. - smoothstep(pkcB.y * .94, pkcB.y, d); vec2 h = gl_FragCoord.xy; float w1 = abs(fract((h.x + h.y + 2. * sin(h.x * .05)) / 9.) - .5), w2 = abs(fract((h.x - h.y + 2. * sin(h.y * .06)) / 9.) - .5);
-    vec3 chap = diffuseColor.rgb * (L < .12 ? .72 : 1.); float risco = max(max(smoothstep(.72, .86, raso), (L < .3 ? smoothstep(.34, .46, w1) : 0.) * .6), (L < .1 ? smoothstep(.34, .46, w2) : 0.) * .7); vec3 lapis = mix(pkcPapel, vec3(.2, .2, .34), risco * .85);
+  if (pkcVolta > .5) { float d = -pkcS_, lap = pkcT < 0. ? 1. - smoothstep(pkcB.x * .92, pkcB.x, d) : 1. - smoothstep(.42, .55, pkcT), cha = pkcT < 0. ? 1. - smoothstep(pkcB.y * .94, pkcB.y, d) : 1. - smoothstep(.72, .98, pkcT); vec2 h = gl_FragCoord.xy; float w1 = abs(fract((h.x + h.y + 2. * sin(h.x * .05)) / 9.) - .5), w2 = abs(fract((h.x - h.y + 2. * sin(h.y * .06)) / 9.) - .5);
+    vec3 chap = diffuseColor.rgb * (L < .12 ? .72 : 1.); float risco = max(max(smoothstep(.6, .74, raso) * 1.15, (L < .3 ? smoothstep(.34, .46, w1) : 0.) * .6), (L < .1 ? smoothstep(.34, .46, w2) : 0.) * .7); vec3 lapis = mix(pkcPapel, vec3(.2, .2, .34), min(1., risco * .9));
     gl_FragColor.rgb = mix(gl_FragColor.rgb, chap, cha); gl_FragColor.rgb = mix(gl_FragColor.rgb, lapis, lap); }
   if (!gl_FrontFacing) gl_FragColor.rgb = pkcPapel * (.8 + .16 * (1. - raso));
   if (pkcS_ > -pkcW) gl_FragColor.rgb = pkcPapel; }`;
@@ -33,19 +33,23 @@ const veste = (m: THREE.Material, u: U): THREE.Material => { const c = m.clone()
   c.onBeforeCompile = (s, r) => { antes?.call(m, s, r); Object.assign(s.uniforms, u);
     s.vertexShader = VS + antesDoFim(s.vertexShader, "{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n q = modelMatrix * q; pkvCw = q.xyz; pkvCo = (pkcInv * q).xyz; }");
     const f = FS + s.fragmentShader, i = f.indexOf("{", f.indexOf("void main")); s.fragmentShader = antesDoFim(f.slice(0, i + 1) + CORPO + f.slice(i + 1), semCor || !f.includes("diffuseColor") ? FIM.replace("diffuseColor.rgb", "gl_FragColor.rgb") : FIM); };
-  c.customProgramCacheKey = () => `corta1|${k0 ? k0() : ""}`; return c; };
+  c.customProgramCacheKey = () => `corta2|${k0 ? k0() : ""}`; return c; };
 
-export type CortaP = { /** 0 inteiro .. 1 sumiu (com `volta`: 0 nada .. 1 pronto) */ u?: number; volta?: boolean; /** por onde anda o corte e entre que medidas (m, no espaço do grupo) */ dir?: V3; de?: number; ate?: number; /** serrilha: altura e passo (m); filete branco (m) */ jag?: number; passo?: number; filete?: number; /** volta: largura da faixa de lápis e da de cor chapada (m) */ faixas?: [number, number]; /** existe só dentro destes discos [x, z, raio] */ discos?: V3[]; p?: V3; children: React.ReactNode };
-export const Corta: React.FC<CortaP> = ({ u = 0, volta = false, dir = [1, 0, 0], de = -0.5, ate = 0.5, jag = 0.03, passo = 0.12, filete = 0.008, faixas = [0.18, 0.3], discos, p, children }) => {
-  const g = React.useRef<THREE.Group>(null), feitos = React.useRef(new Map<THREE.Material, THREE.Material>()), nossos = React.useRef(new WeakSet<THREE.Material>());
-  const un = React.useMemo<U>(() => ({ pkcInv: { value: new THREE.Matrix4() }, pkcDir: { value: new THREE.Vector3(1, 0, 0) }, pkcF: { value: 0 }, pkcJ: { value: 0 }, pkcP: { value: 1 }, pkcW: { value: 0 }, pkcVolta: { value: 0 }, pkcB: { value: new THREE.Vector2(1, 1) }, pkcN: { value: 0 }, pkcD: { value: Array.from({ length: MAXD }, () => new THREE.Vector3()) }, pkcPapel: { value: new THREE.Color(PAPEL) } }), []);
+const sombraM = (un: U) => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); d.onBeforeCompile = (s) => { Object.assign(s.uniforms, un); s.vertexShader = VS + antesDoFim(s.vertexShader, "{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n q = modelMatrix * q; pkvCw = q.xyz; pkvCo = (pkcInv * q).xyz; }"); const f = FS + s.fragmentShader, i = f.indexOf("{", f.indexOf("void main")); s.fragmentShader = f.slice(0, i + 1) + CORPO + f.slice(i + 1); }; d.customProgramCacheKey = () => "corta-sombra2"; return d; };
+
+export type CortaP = { /** 0 inteiro .. 1 sumiu (com `volta`: 0 nada .. 1 pronto) */ u?: number; volta?: boolean; /** por onde anda o corte e entre que medidas (m, no espaço do grupo) */ dir?: V3; de?: number; ate?: number; /** serrilha: altura e passo (m); filete branco (m) */ jag?: number; passo?: number; filete?: number; /** volta: largura da faixa de lápis e da de cor chapada (m) */ faixas?: [number, number]; /** existe só dentro destes discos [x, z, raio] */ discos?: V3[]; /** parte a parte: { "orelha-1": 0.4 } = o grupo com esse `name` está 40% desenhado (0 não existe · 0,4 lápis · 0,7 cor · 1 pronto). Quem não está na lista aparece inteiro */ partes?: Record<string, number>; p?: V3; children: React.ReactNode };
+export const Corta: React.FC<CortaP> = ({ u = 0, volta = false, dir = [1, 0, 0], de = -0.5, ate = 0.5, jag = 0.03, passo = 0.12, filete = 0.008, faixas = [0.18, 0.3], discos, partes, p, children }) => {
+  const g = React.useRef<THREE.Group>(null), feitos = React.useRef(new Map<string, Map<THREE.Material, THREE.Material>>()), nossos = React.useRef(new WeakMap<THREE.Material, string>()), us = React.useRef(new Map<string, U>());
+  const novoU = (): U => ({ pkcInv: { value: new THREE.Matrix4() }, pkcDir: { value: new THREE.Vector3(1, 0, 0) }, pkcF: { value: 0 }, pkcJ: { value: 0 }, pkcP: { value: 1 }, pkcW: { value: 0 }, pkcVolta: { value: 0 }, pkcB: { value: new THREE.Vector2(1, 1) }, pkcN: { value: 0 }, pkcD: { value: Array.from({ length: MAXD }, () => new THREE.Vector3()) }, pkcPapel: { value: new THREE.Color(PAPEL) }, pkcT: { value: -1 } }), uDe = (k: string) => { let u0 = us.current.get(k); if (!u0) us.current.set(k, (u0 = novoU())); return u0; }, un = uDe("");
   const lim = jag * 1.25, some = !discos && (volta ? u <= 0 : u >= 1), larg = volta ? faixas[0] + faixas[1] : 0;
   (un.pkcDir.value as THREE.Vector3).set(...dir).normalize(); un.pkcF.value = volta ? mix(de - lim, ate + lim + larg, u) : mix(ate + lim, de - lim, u); un.pkcJ.value = jag; un.pkcP.value = passo; un.pkcW.value = filete; un.pkcVolta.value = volta ? 1 : 0; (un.pkcB.value as THREE.Vector2).set(faixas[0], faixas[0] + faixas[1]);
   un.pkcN.value = discos ? Math.min(MAXD, discos.length) : 0; discos?.slice(0, MAXD).forEach((d, i) => (un.pkcD.value as THREE.Vector3[])[i].set(...d));
-  React.useLayoutEffect(() => { const G = g.current; if (!G) return; G.updateWorldMatrix(true, false); (un.pkcInv.value as THREE.Matrix4).copy(G.matrixWorld).invert();
-    const F = feitos.current, N = nossos.current, t = (m: THREE.Material) => { if (N.has(m)) return m; let c = F.get(m); if (!c) { c = veste(m, un); F.set(m, c); N.add(c); } return c; };
-    G.traverse((o) => { const q = o as THREE.Mesh; if (!q.isMesh) return; q.material = Array.isArray(q.material) ? q.material.map(t) : t(q.material);
-      if (q.castShadow && !q.customDepthMaterial) { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); d.onBeforeCompile = (s) => { Object.assign(s.uniforms, un); s.vertexShader = VS + antesDoFim(s.vertexShader, "{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n q = modelMatrix * q; pkvCw = q.xyz; pkvCo = (pkcInv * q).xyz; }"); const f = FS + s.fragmentShader, i = f.indexOf("{", f.indexOf("void main")); s.fragmentShader = f.slice(0, i + 1) + CORPO + f.slice(i + 1); }; d.customProgramCacheKey = () => "corta-sombra1"; q.customDepthMaterial = d; } }); });
+  React.useLayoutEffect(() => { const G = g.current; if (!G) return; G.updateWorldMatrix(true, true); const inv = new THREE.Matrix4().copy(G.matrixWorld).invert(), N = nossos.current; (un.pkcInv.value as THREE.Matrix4).copy(inv);
+    const t = (m: THREE.Material, k: string, u0: U) => { if (N.get(m) === k) return m; let F = feitos.current.get(k); if (!F) feitos.current.set(k, (F = new Map())); let c = F.get(m); if (!c) { c = veste(m, u0); F.set(m, c); N.set(c, k); } return c; };
+    const pinta = (o: THREE.Object3D, k: string, u0: U) => { const q = o as THREE.Mesh; if (q.isMesh) { q.material = Array.isArray(q.material) ? q.material.map((m) => t(m, k, u0)) : t(q.material, k, u0); if (q.castShadow && !q.customDepthMaterial) q.customDepthMaterial = sombraM(u0); }
+      for (const f of o.children) { const v = f.name ? partes?.[f.name] : undefined; if (v === undefined) { pinta(f, k, u0); continue; } f.visible = v > 0; const kk = `${k}/${f.name}`, w = uDe(kk), B = new THREE.Box3().setFromObject(f), D = un.pkcDir.value as THREE.Vector3; let a = Infinity, b = -Infinity; for (let i = 0; i < 8; i++) { const s = new THREE.Vector3(i & 1 ? B.max.x : B.min.x, i & 2 ? B.max.y : B.min.y, i & 4 ? B.max.z : B.min.z).applyMatrix4(inv).dot(D); a = Math.min(a, s); b = Math.max(b, s); }
+        (w.pkcInv.value as THREE.Matrix4).copy(inv); (w.pkcDir.value as THREE.Vector3).copy(D); w.pkcF.value = mix(a - lim, b + lim, Math.min(1, v / 0.36)); w.pkcJ.value = jag; w.pkcP.value = passo; w.pkcW.value = v < 0.36 ? filete : 0; w.pkcVolta.value = 1; w.pkcT.value = v; pinta(f, kk, w); } };
+    pinta(G, "", un); });
   return <group ref={g} position={p} visible={!some}>{children}</group>;
 };
 

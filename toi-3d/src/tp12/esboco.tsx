@@ -17,7 +17,7 @@ import { Branco, Corta } from "./papel";
 import * as THREE from "three";
 
 const luz = (alvo: V3, r: number) => <Luz7 hora="manha" alvo={alvo} r={r} far={80} k={0.85} dir={[-0.4, 0.9, 0.7]} />;
-const base = { nevoa: ["#fdfbf4", 40, 300] as [string, number, number], vin: 0.16, sat: 0.12, contraste: 0.04 };
+const base = { nevoa: ["#f4f0e4", 40, 300] as [string, number, number], vin: 0.16, sat: 0.12, contraste: 0.04 };
 /** 01h: o tapete parado no meio do corte; o menino olha */
 const b1 = (c: Ctx): Saida => { const cam = { p: [0.3, 1.5, 3.6] as V3, l: [0, 0.45, 0] as V3, fov: 36 }; return { ...base, cam, luz: luz([0, 0.4, 0], 3), nos: (<><Branco margem={-1.6} /><Corta u={mix(0.1, 0.75, c.tt / c.d)} dir={[1, 0, 0.35]} de={-1.1} ate={0.9} jag={0.05} passo={0.22} filete={0.018}><group position={[0.35, 0.01, 0.6]}><TapeteQ /></group></Corta>
   <Vivo d={HEROI} at={() => ({ p: P0(F.espanto, { m0: M.peito, m1: M.queixo, h0: "aberta", h1: "aberta", np: 0.35, ny: 0.3, gx: 0.6, gy: -0.6, ag: 0.2 }), w: { pos: [-0.75, 0, 0.1], ry: 0.7 } })} t={c.t} t0={0} cam={cam.p} q={1024} seed={1} semMola /></>) }; };
