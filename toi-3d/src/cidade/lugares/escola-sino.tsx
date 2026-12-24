@@ -1,7 +1,7 @@
 // O sino da escola, em cima da torre: deixa `sino.toca` (balança e bate por ≈ 7 s; o pombo que mora na viga sai na primeira batida). Batidas do badalo, para o som: `BATE`.
 import React from "react";
 import * as THREE from "three";
-import { Pombo } from "../../v4/coisas-l1";
+import { PomboB as Pombo } from "../../pecas/rua/bichos-mais";
 import { PI, V3, cl, sm } from "../../v4/num";
 import { M, Obra, guarda } from "../obra";
 import { Peca } from "./rio-coisas";
