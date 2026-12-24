@@ -33,9 +33,9 @@ import { BY, Berco, CE, CLI, H6, MV, MesaVaso, PT, Quarto6, Quarto6P, Rabisco, R
 import { Ele, entre, leva, palma6, rumo, treme } from "./u6";
 
 // ================= PEÇAS QUE AS CENAS 4 E 5 (E QUEM QUISER) REAPROVEITAM =================
-type FO = Partial<Saida> & { hora?: H6; alvo?: V3; r?: number; k?: number; dir?: V3; porta?: number; ambar?: number };
+type FO = Partial<Saida> & { hora?: H6; alvo?: V3; r?: number; k?: number; dir?: V3; porta?: number; ambar?: number; pele?: V3 };
 /** a foto do quarto por hora: luz, foco e cor já no padrão do filme */
-export const foto6 = (cam: Cam, nos: React.ReactNode, o: FO = {}): Saida => { const { hora = "noite", alvo = [cam.l[0], 0.5, cam.l[2]], r = 2.4, k, dir, porta, ambar, ...s } = o, dia = hora === "manha" || hora === "tarde"; return { cam, nos, luz: <Luz6 hora={hora} alvo={alvo} r={r} k={k} dir={dir} porta={dia ? 0 : porta} ambar={ambar} />, faixa: 2.2, boke: 1.1, ao: 0.16, sat: dia ? 0.1 : 0.14, vin: dia ? 0.22 : 0.36, ...s }; };
+export const foto6 = (cam: Cam, nos: React.ReactNode, o: FO = {}): Saida => { const { hora = "noite", alvo = [cam.l[0], 0.5, cam.l[2]], r = 2.4, k, dir, porta, ambar, pele, ...s } = o, dia = hora === "manha" || hora === "tarde"; return { cam, nos, luz: <Luz6 hora={hora} alvo={alvo} r={r} k={k} dir={dir} porta={dia ? 0 : porta} ambar={ambar} pele={pele} />, faixa: 2.2, boke: 1.1, ao: 0.16, sat: dia ? 0.1 : 0.14, vin: dia ? 0.22 : 0.36, ...s }; };
 /** o quarto do primeiro ano: berço no lugar da cama dela, ela de costas para nós */
 export const QB: React.FC<Partial<Quarto6P> & { t: number; cam: V3; bal?: number; lia?: React.ReactNode }> = ({ t, cam, bal, lia, ...o }) => <Quarto6 t={t} hora="noite" ano={0} abreCort={0.3} porta={{ riscos: [] }} camaLia={<Berco bal={bal}>{lia ?? <LiaBerco t={t} cam={cam} />}</Berco>} {...o} />;
 /** a Lia de dois anos deitada no berço, virada para a janela (`vira` 1). Vai como filha do `Berco` */
