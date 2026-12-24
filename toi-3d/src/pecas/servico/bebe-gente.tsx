@@ -39,7 +39,7 @@ const jeito = cara(ROSTO), /** enrolado, a orelha fica dentro do capuz */ ENROLA
 let ult: Pose | null = null, viva: Pose;
 const forma: NonNullable<Pessoa["forma"]> = (x, y, z, p, o) => { if (p !== ult) { ult = p; const c = jeito(p); viva = { ...p, mc: Math.max(p.mc, c.boch * 0.9) } as Pose; } casca(x, y, z, viva, o); const inc = cl(p.puff) * 0.035; if (inc) { const b = Math.exp(-(((Math.abs(Math.atan2(x, z)) - 0.8) / 0.4) ** 2) - (((y + 0.42) / 0.26) ** 2)); o[0] += x * inc * 2 * b; o[2] += z * inc * 2 * b; } };
 const Extras: NonNullable<Pessoa["Extras"]> = ({ d, p, lod, az }) => { const c = jeito(p); return (<>
-  <Nariz lod={lod} az={az} ri={c.boch} n={{ y: -0.128, p: [0.074, 0.062, 0.062], sobe: 0.25, ol: [0.62, 0.85], risco: [0.024, 0.007] }} />
+  <Nariz lod={lod} az={az} ri={c.boch} n={{ y: -0.128, p: [0.074, 0.062, 0.062], sobe: 0.25, ol: [0.5, 0.6], risco: [0.024, 0.007] }} />
   {d?.id.startsWith(ENROLADO) ? null : <Orelhas lod={lod} o={{ x: 0.545, y: -0.09, s: [0.07, 0.19, 0.14], abano: 0.7 }} />}</>); };
 
 // ---------------- cabelo: penugem rente e a mecha ----------------
@@ -75,7 +75,7 @@ const raioM = (v: number) => { let i = 0; while (i < PERF.length - 2 && v > PERF
 /** a beira que passa por cima: desce do ombro direito da tela até o pé, do outro lado (ângulo a partir de +z) */
 const beira = (v: number) => mix(-0.75, 0.62, cl(v) ** 0.85);
 /** ponto da trouxa: `a` = ângulo (0 = frente), `v` = 0 fundo … 1 pescoço */
-const trouxa = (a: number, v: number, fora = 0): V3 => { let d = a - beira(v); while (d > PI) d -= TAU; while (d < -PI) d += TAU; const cima = d < 0 ? 0.05 * sm(-1.7, -0.02, d) : 0.05 * sm(0.035, 0, d), frente = sm(1.9, 0.5, Math.abs(d)), dobra = (d < 0 ? 0.021 * Math.sin((d * 7 + (1 - v) * 9) * (1 + 0.15 * Math.sin(d * 3))) * sm(0, -0.3, d) * sm(-2.6, -1.2, d) : 0.014 * Math.sin(d * 8 - v * 12) * sm(0.05, 0.4, d)) * (0.45 + 0.55 * sm(0.05, 0.4, v)), pe = 0.05 * Math.exp(-(((v - 0.2) / 0.13) ** 2)) * Math.max(0, Math.cos(a)) ** 2, mao = 0.035 * Math.exp(-(((v - 0.68) / 0.12) ** 2) - (((a + 0.5) / 0.4) ** 2)), R = raioM(v) + cima + dobra + pe + mao + fora;
+const trouxa = (a: number, v: number, fora = 0): V3 => { let d = a - beira(v); while (d > PI) d -= TAU; while (d < -PI) d += TAU; const cima = d < 0 ? 0.05 * sm(-1.7, -0.02, d) : 0.05 * sm(0.13, 0, d), frente = sm(1.9, 0.5, Math.abs(d)), dobra = (d < 0 ? 0.021 * Math.sin((d * 7 + (1 - v) * 9) * (1 + 0.15 * Math.sin(d * 3))) * sm(0, -0.3, d) * sm(-2.6, -1.2, d) : 0.014 * Math.sin(d * 8 - v * 12) * sm(0.05, 0.4, d)) * (0.45 + 0.55 * sm(0.05, 0.4, v)), pe = 0.05 * Math.exp(-(((v - 0.2) / 0.13) ** 2)) * Math.max(0, Math.cos(a)) ** 2, mao = 0.035 * Math.exp(-(((v - 0.68) / 0.12) ** 2) - (((a + 0.5) / 0.4) ** 2)), R = raioM(v) + cima + dobra + pe + mao + fora;
   return [Math.sin(a) * R, mix(FU, TO, v) + 0.02 * Math.sin(a * 2 + 1) * v, Math.cos(a) * R * 0.84 + 0.05 * Math.sin(v * PI)]; };
 /** o capuz da manta: casca atrás da cabeça, aberta na frente; `f` = volta em torno do rosto (0 = alto), `w` = 0 na beira … 1 atrás */
 const aberto = (f: number) => { const c = Math.cos(f), s = Math.abs(Math.sin(f)); return c > 0 ? mix(1.36, 1.13, c ** 1.5) - 0.02 * s : mix(1.36, 1.02, (-c) ** 1.4); };
@@ -85,7 +85,7 @@ const MANTA = "#8fd0ff", BARRA = "#fff6e8";
 export const BebeManta: React.FC<BP & { r?: V3; c?: string; barra?: string }> = ({ p = [0, 0, 0], r = [0, 0, 0], s = 1, cara: a = {}, pose, t = 0, cam = [0, 1, 4], q = 1200, seed = 3, c = MANTA, barra = BARRA }) => { const d = BEBE_ENROLADO, k = S * s, olha = new THREE.Vector3(...cam).applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(k, k, k)).invert()).toArray() as V3, res = 1 + 0.008 * Math.sin(t * 2.1), pano = mat("moletom", c, { nf: 1.1, cf: 0.5, m: 0.5, gasto: 0 }), fita = mat("moletom", barra, { m: 0.4, gasto: 0 });
   return (<group position={p} rotation={r} scale={k}>
     <Vivo d={d} soCabeca at={() => ({ p: P0(caraBebe({ ...a, pende: 0.5 * (a.pende ?? 0) }), pose ?? {}), w: { pos: [0, -(d.foot + d.leg * 0.95 + d.torso + 0.48 * d.headK + d.neck), 0], ry: 0, k: 1 } })} t={t} t0={0} cam={olha} q={q} seed={seed} vida={(a.olho ?? 1) > 0.6 ? 0.5 : 0} semMola />
-    <group scale={[res, 1, res]}><P geo={superficie("bebe-trouxa", (u, v) => trouxa((u - 0.5) * TAU, v), 120, 60)} m={pano} traco={0.9} /><P geo={superficie("bebe-capuz", (u, w) => capuz((1 - u) * TAU, w), 72, 26, 0.03)} m={pano} traco={0.9} />
+    <group scale={[res, 1, res]}><P geo={superficie("bebe-trouxa", (u, v) => trouxa((u - 0.5) * TAU, v), 140, 70)} m={pano} traco={0.6} /><P geo={superficie("bebe-capuz", (u, w) => capuz((1 - u) * TAU, w), 72, 26, 0.03)} m={pano} traco={0.9} />
       <Cano pts={Array.from({ length: 26 }, (_, i) => { const v = 0.03 + (0.965 * i) / 25; return trouxa(beira(v) - 0.012, v, 0.004); })} d={0.05} seg={90} m={fita} /><Cano fecha pts={Array.from({ length: 28 }, (_, i) => capuz((i / 28) * TAU, 0.004, -0.008))} d={0.078} seg={140} m={fita} /></group>
   </group>); };
 export const CORES_MANTA = { MANTA, BARRA };
