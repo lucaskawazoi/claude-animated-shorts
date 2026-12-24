@@ -4,7 +4,7 @@ import { CARETAS, Careta } from "../../../v4/careta";
 import type { FaceDef } from "../../../v4/rosto";
 import type { G } from "../../../paint";
 import { rnd } from "../../../v4/num";
-import { ele, naBoca, quem, sobrDele } from "./dele";
+import { ele, lente, naBoca, quem, sobrDele } from "./dele";
 import { AZUL, P2, bola, brilho, cl, curva, dentro, forma, gota, mix, passa, pastel, risco, sm, sobr, treme } from "./pena";
 
 const S = Math.sin, C = Math.cos, SOMBRA = "188,160,198"; /* sombra lilás, a da pele do boneco: em bege a careta trocava a pele da pessoa (24/12, TP4) */ export const ROSA = "240,150,166";
@@ -121,7 +121,7 @@ CARETAS.nojo = { semNariz: true, // o traço é feio, a pessoa é a mesma: pele,
     const fio = 0.05 * S(t * 7); risco(g, [[0.255, 0.33], [0.268, 0.42], [0.262, 0.5 + fio]], 0.014, "#cfeaf2", 0.4, 0.9); gota(g, 0.262, 0.53 + fio, 0.02, I);
     // arrepio que sobe pelo pescoço
     for (let i = 0; i < 3; i++) { const y = 0.44 - 0.1 * i, x = 0.54 + 0.02 * (i % 2), v = 0.01 * S(t * 50 + i); risco(g, [[x, y + v], [x + 0.045, y - 0.03 + v], [x + 0.09, y - 0.036 + v]], 0.018, I, 0.7, 0.1); }
-    for (const [P, w] of [[[[-0.36, -0.235], [-0.23, -0.2], [-0.08, -0.115]], 0.058], [[[0.07, -0.37], [0.23, -0.44], [0.41, -0.345]], 0.054]] as [P2[], number][]) if (!(ele() && p && sobrDele(g, P, w, p)) && p) sobr2(g, P, w, P[0][0] < 0 ? 0.2 : 0.9, P[0][0] < 0 ? 0.95 : 0.15, p, I);
+    for (const [P, w] of [[[[-0.36, -0.235], [-0.23, -0.2], [-0.08, -0.115]], 0.058], [[[0.07, -0.37], [0.23, -0.44], [0.41, -0.345]], 0.054]] as [P2[], number][]) if (!(ele() && p && sobrDele(g, P, w, p, I)) && p) sobr2(g, P, w, P[0][0] < 0 ? 0.2 : 0.9, P[0][0] < 0 ? 0.95 : 0.15, p, I);
     suor(g, [[-0.42, -0.1, 0.022, 0.1], [0.43, -0.05, 0.024, 0.5], [0.42, 0.22, 0.017, 0.8], [-0.41, 0.2, 0.018, 0.4]], t, I); } };
 
 /** o buraco da boca, vinho quente; `borda` = o lábio esticado por fora */
@@ -280,6 +280,6 @@ CARETAS.convencido = { semNariz: true, limpa: true,
 // ---------------- SEM GRAÇA: o contraste. Quase nenhuma linha, e o vento passa ----------------
 CARETAS.semGraca = { semNariz: true, limpa: true,
   grupo: (k) => ({ p: [0, -0.16 * k, 0], s: [1 + 0.3 * k, 1 - 0.4 * k, 1] }),
-  pele: (g, d) => { const I = d.ink; quem(d); const q = ele(), p = pelo(d); for (const s of [-1, 1]) { const x = q ? 0.44 * S(q.R.olho.th) : 0.15, y = 0.03 + (q ? 0.6 * q.dy : 0); bola(g, s * x, y, 0.021, 0.036, I); if (q && p) sobrDele(g, [[s * (x - 0.07), y - 0.15], [s * x, y - 0.155], [s * (x + 0.07), y - 0.145]], 0.04, p); } naBoca(g, () => risco(g, [[-0.085, 0.215], [0.085, 0.215]], 0.026, I, 0.9, 0.9, false)); },
+  pele: (g, d) => { const I = d.ink; quem(d); const q = ele(), p = pelo(d); for (const s of [-1, 1]) { const L = lente(s), x = q ? Math.abs(L.x) * 0.95 : 0.15, y = q ? mix(0.03, L.y, 0.7) : 0.03; bola(g, s * x, y, 0.021, 0.036, I); if (q && p) sobrDele(g, [[s * (x - 0.07), y - 0.15], [s * x, y - 0.155], [s * (x + 0.07), y - 0.145]], 0.04, p, I); } naBoca(g, () => risco(g, [[-0.085, 0.215], [0.085, 0.215]], 0.026, I, 0.9, 0.9, false)); },
   casca: (g, d, k, t) => { const u = (t * 0.55 + 0.74) % 1, x = mix(-1.2, 1.2, u); g.globalAlpha = 0.95 * sm(0, 0.15, u) * (1 - sm(0.85, 1, u)); for (const [y, l, r] of [[-0.62, 0.62, 0.085], [-0.44, 0.44, 0.06]] as number[][]) { const P: P2[] = [[x - l, y + 0.035], [x - l * 0.5, y - 0.01], [x, y]]; for (let i = 0; i <= 7; i++) { const a = Math.PI / 2 - (i / 7) * 4.6, q = r * (1 - i * 0.07); P.push([x + 0.05 + q * C(a), y - r + q * S(a)]); } risco(g, P, 0.042, d.ink, 0.1, 0.4); risco(g, P, 0.024, "#ffffff", 0.1, 0.4); } g.globalAlpha = 1;
     g.save(); g.translate(x + 0.24, -0.34 + 0.07 * S(t * 6)); g.rotate(t * 5); forma(g, [[-0.075, 0.01], [-0.02, -0.036], [0.055, -0.02], [0.082, 0.012], [0.02, 0.036]], "#e08a2c", d.ink, 0.016); risco(g, [[-0.1, 0.018], [0.0, 0.0], [0.07, 0.008]], 0.01, d.ink, 0.6, 0.2); g.restore(); g.save(); g.translate(0.33, -0.06); g.scale(0.77, 1.6); gota(g, 0, 0, 0.042, d.ink); g.restore(); } };

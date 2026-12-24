@@ -13,6 +13,7 @@ import { Cara, LILAS, Rosto, cara, pesos, proprio, vai } from "./traco";
 
 const antes = CORPO.forma as Forma;
 export const ROSTO: Rosto = {
+  aba: -0.2,
   // o olho de antes: oval escuro, castanho no fundo; o da direita um fio maior
   olho: { th: 0.335, w: 0.078, h: 0.062, ci: -0.046, co: -0.04, pico: 0, cheio: 0.95, fundo: 2.55, fcheio: 1, irx: 0.078, iry: 0.12, iy: 0.004, cor: "#8a4a1a", lc: 0.028, lb: 0, limpo: true, feliz: [1.7, 0.18], d: { h: 0.066 } },
   // sobrancelha de narrador: grossa, e a da direita vive um andar acima
