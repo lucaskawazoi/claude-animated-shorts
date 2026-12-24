@@ -97,7 +97,7 @@ export const MesaComprida: React.FC<{ p: [number, number]; c?: string }> = ({ p,
   const rm = v ? { p: [-1.085, 0.215] as Par, giro: 0.06, c: "#ffd23f", pts: [[-0.17, -0.105], [0.15, -0.125], [0.165, 0.128], [-0.175, 0.12]] as Par[] } : { p: [-1.09, 0.222] as Par, giro: -0.05, c: "#ff6fa3", pts: [[-0.165, -0.12], [0.17, -0.105], [0.158, 0.12], [-0.17, 0.125]] as Par[] }, ca = Math.cos(rm.giro), sa = Math.sin(rm.giro);
   return (<group position={[p[0], 0, p[1]]} scale={[v ? -1 : 1, 1, 1]}>
     {/* tampo: laminado, seis camadas de compensado, friso, fita e remendo */}
-    <P geo={lamina("mesac-laminado", volta(LX - 0.003, LZ - 0.003, 0.045, LASCA), 0.004, H - 0.004)} m={fosca("plasticoBrilho", tampoT(J), { eixo: 0, sem: 0.3 + sm * 0.1, sob: cor2(c), gasto: 0.2, mancha: 0.9 })} />
+    <P geo={lamina("mesac-laminado", volta(LX - 0.003, LZ - 0.003, 0.045, LASCA), 0.004, H - 0.004)} m={fosca("plasticoBrilho", tampoT(J), { eixo: 0, sem: 0.3 + sm * 0.1, sob: cor2(c), gasto: 0.1, mancha: 0.6, r: [0.36, 0.6], vz: [0.14, 0.35] })} />
     {[0, 1, 2, 3, 4, 5].map((i) => <P key={i} geo={lamina(`mesac-camada${i}|${sm}`, volta(LX - 0.0035, LZ - 0.0035, 0.046, cantoCamada(i, sm)), 0.0056, H - 0.0041 - (i + 1) * 0.0059)} m="madeiraCrua" c={["#f2cb92", "#b87740", "#f0c486", "#a96a38", "#efc68a", "#b87740"][i]} o={{ eixo: i % 2 ? 2 : 0, sem: i * 0.17, m: 0.3 }} />)}
     <P geo={arrasta("mesac-friso", caminho(), PERFIL)} m="aluminio" c="#e6eaf0" o={{ eixo: 0, sem: 0.2 + sm * 0.1, r: [0.3, 0.6] }} /><Parafusos ps={borda} />
     <P geo={fita(sm)} p={[0.915, 0, 0]} m="plastico" c={v ? "#ff6fa3" : "#ffd23f"} o={{ gasto: 0.5, lado: THREE.DoubleSide }} />

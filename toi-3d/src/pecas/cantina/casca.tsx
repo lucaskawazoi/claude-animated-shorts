@@ -17,7 +17,7 @@ const J = { x0: 0.95, y0: 0.98, x1: 5.0, y1: 2.86 };
 const PA = 0.176, ROD = 0.085, FIA = 5, TOPO = ROD + PA * FIA, PINTA = 0.95;
 /** ladrilho de 0,30: 36 × 31 inteiros e uma faixa cortada em volta */
 const PL = 0.3, NX = 36, NZ = 31, X0 = -(NX * PL) / 2, Z0 = Z + (LZ - NZ * PL) / 2;
-const COR = { parede: "#ffcf9e", coral: "#ff7f6e", ferro: "#fffaf0" };
+const COR = { parede: "#ffcb95", coral: "#ff7f6e", ferro: "#fffaf0" };
 
 // ---------------- formas da casca ----------------
 const guarda = new Map<string, unknown>();
@@ -62,14 +62,12 @@ const linha = (g: G2, c: string, w: number, ...q: Par[]) => { g.strokeStyle = c;
 const fura = (g: G2, f: () => void) => { g.save(); g.globalCompositeOperation = "destination-out"; f(); g.restore(); };
 const poli = (g: G2, c: string, x: number, y: number, r: number, sem: number, n = 9, ach = 0.6) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < n; i++) { const a = (i / n) * 2 * PI, k = r * (0.6 + 0.7 * rnd(sem * 7.7 + i * 3.1)); i ? g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k * ach) : g.moveTo(x + Math.cos(a) * k, y + Math.sin(a) * k * ach); } g.closePath(); g.fill(); };
 
-/** as quatro caras do ladrilho (lado 1): creme, pêssego e os de outro lote */
-const ladrilhoT = (k: "creme" | "pessego" | "menta" | "azul" | "tijolo") => desenho(`casca-lad-${k}`, 1, 1, 512, (g0) => { const g = g0 as G2; const base = { creme: "#f6e0ba", pessego: "#f2b182", menta: "#8fd0b2", azul: "#f3f1ea", tijolo: "#c95540" }[k]; g.fillStyle = base; g.fillRect(-0.5, -0.5, 1, 1);
-  const cantos = (f: (x: number, y: number, a: number) => void) => [[-0.5, -0.5, 0], [0.5, -0.5, PI / 2], [0.5, 0.5, PI], [-0.5, 0.5, -PI / 2]].forEach(([x, y, a]) => f(x, y, a));
-  if (k === "creme") { cantos((x, y) => { oval(g, "#f3b58a", x, y, 0.3); oval(g, "#f6e0ba", x, y, 0.2); oval(g, "#e07c5c", x, y, 0.1); }); for (let i = 0; i < 4; i++) { const a = (i * PI) / 2; oval(g, "#f3b58a", Math.cos(a) * 0.13, Math.sin(a) * 0.13, 0.095, 0.05, a); } oval(g, "#e07c5c", 0, 0, 0.045); }
-  if (k === "pessego") { cantos((x, y) => { oval(g, "#f6e0ba", x, y, 0.3); oval(g, "#f2b182", x, y, 0.2); oval(g, "#e07c5c", x, y, 0.1); }); g.save(); g.rotate(PI / 4); g.fillStyle = "#f6e0ba"; g.fillRect(-0.12, -0.12, 0.24, 0.24); g.fillStyle = "#e07c5c"; g.fillRect(-0.05, -0.05, 0.1, 0.1); g.restore(); }
-  if (k === "menta") { g.save(); g.rotate(PI / 4); g.fillStyle = "#4fae93"; g.fillRect(-0.36, -0.36, 0.72, 0.72); g.fillStyle = "#eafaf0"; g.fillRect(-0.2, -0.2, 0.4, 0.4); g.restore(); }
-  if (k === "azul") { for (let i = 0; i < 8; i++) { const a = (i * PI) / 4; g.fillStyle = i % 2 ? "#5b86d8" : "#8fb4ee"; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - PI / 8) * 0.24, Math.sin(a - PI / 8) * 0.24); g.lineTo(Math.cos(a) * 0.47, Math.sin(a) * 0.47); g.lineTo(Math.cos(a + PI / 8) * 0.24, Math.sin(a + PI / 8) * 0.24); g.fill(); } oval(g, "#ffd66b", 0, 0, 0.08); }
-  for (let i = 0; i < 160; i++) oval(g, i % 2 ? "rgba(255,248,230,.12)" : "rgba(150,90,70,.07)", rnd(i) - 0.5, rnd(i * 3.3) - 0.5, 0.004 + 0.02 * rnd(i * 5.1)); });
+/** as caras do ladrilho (lado 1): creme com a flor quase apagada (um terço do contraste, para não disputar com os bonecos), pêssego liso, e os três de outro lote */
+const ladrilhoT = (k: "creme" | "pessego" | "menta" | "azul" | "tijolo") => desenho(`casca-lad-${k}`, 1, 1, 512, (g0) => { const g = g0 as G2, C = "#fbebc6", M = "#f9dab2", F = "#f2c7a3"; g.fillStyle = { creme: C, pessego: "#fbbb7e", menta: "#b0dac2", azul: "#ebead8", tijolo: "#d4755a" }[k]; g.fillRect(-0.5, -0.5, 1, 1);
+  if (k === "creme") { for (const [x, y] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) { oval(g, M, x, y, 0.3); oval(g, C, x, y, 0.2); oval(g, F, x, y, 0.1); } for (let i = 0; i < 4; i++) { const a = (i * PI) / 2; oval(g, M, Math.cos(a) * 0.13, Math.sin(a) * 0.13, 0.095, 0.05, a); } oval(g, F, 0, 0, 0.045); }
+  if (k === "menta") { g.save(); g.rotate(PI / 4); g.fillStyle = "#83c5ab"; g.fillRect(-0.34, -0.34, 0.68, 0.68); g.fillStyle = "#d9eedd"; g.fillRect(-0.18, -0.18, 0.36, 0.36); g.restore(); }
+  if (k === "azul") { for (let i = 0; i < 8; i++) { const a = (i * PI) / 4; g.fillStyle = i % 2 ? "#8eabdf" : "#b2c8ea"; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - PI / 8) * 0.24, Math.sin(a - PI / 8) * 0.24); g.lineTo(Math.cos(a) * 0.47, Math.sin(a) * 0.47); g.lineTo(Math.cos(a + PI / 8) * 0.24, Math.sin(a + PI / 8) * 0.24); g.fill(); } oval(g, "#f7d98a", 0, 0, 0.08); }
+  for (let i = 0; i < 160; i++) oval(g, i % 2 ? "rgba(255,248,230,.12)" : "rgba(150,90,70,.06)", rnd(i) - 0.5, rnd(i * 3.3) - 0.5, 0.004 + 0.02 * rnd(i * 5.1)); });
 const florT = () => desenho("casca-azulejo-flor", 1, 1, 420, (g0) => { const g = g0 as G2; g.fillStyle = "#fffdf6"; g.fillRect(-0.5, -0.5, 1, 1); for (const [x, y] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) { oval(g, "#79aef2", x, y, 0.17); oval(g, "#fffdf6", x, y, 0.1); } g.translate(0, -0.02); g.scale(1.3, 1.3); linha(g, "#57a86a", 0.03, [0, 0.36], [0.02, 0.05]); oval(g, "#6cc07a", -0.09, 0.25, 0.1, 0.045, 0.5); oval(g, "#6cc07a", 0.11, 0.2, 0.1, 0.045, -0.6); for (let i = 0; i < 6; i++) { const a = (i * PI) / 3 + 0.3; oval(g, "#ff7a6a", Math.cos(a) * 0.12, Math.sin(a) * 0.12 - 0.08, 0.085, 0.07, a); } oval(g, "#ffd23f", 0, -0.08, 0.06); });
 
 /** a fruta do carimbo, em caixa de ±0,25: tinta chapada, com o que o entalhe da batata deixou em branco */
@@ -110,7 +108,7 @@ const fita = (g: G2, x: number, y: number, a: number) => { g.save(); g.translate
 
 /** o que os pés fizeram no chão: caminho da porta ao balcão, faixa em frente ao balcão, arco de banco arrastado, canto que a vassoura não alcança. Sai em (x, z - 0,2) */
 const usoT = () => desenho("casca-uso", 2 * X, LZ, 365, (g0) => { const g = g0 as G2, k = g.canvas.width / (2 * X), z = (v: number) => v - 0.2; const cv = new THREE.CatmullRomCurve3([[1.6, 5.1], [1.3, 3.7], [0.35, 2.3], [-0.75, 1.1], [-1.35, -0.4], [-1.75, -1.7], [-2.5, -2.45], [-4.6, -2.5]].map(([a, b]) => new THREE.Vector3(a, 0, b))).getSpacedPoints(60);
-  g.save(); g.lineJoin = g.lineCap = "round"; g.filter = `blur(${Math.round(0.11 * k)}px)`; for (const [w, a] of [[1.0, 0.36], [0.6, 0.42], [0.3, 0.35]]) { g.strokeStyle = `rgba(250,232,204,${a})`; g.lineWidth = w; g.beginPath(); cv.forEach((p, i) => (i ? g.lineTo(p.x, z(p.z)) : g.moveTo(p.x, z(p.z)))); g.stroke(); } for (const [a, b, r] of [[1.6, 4.6, 0.7], [-3, -2.5, 0.6], [-1.9, -2.4, 0.5], [0, 0.75, 0.4]]) oval(g, "rgba(250,232,204,.42)", a, z(b), r * 1.4, r * 0.6); g.restore();
+  g.save(); g.lineJoin = g.lineCap = "round"; g.filter = `blur(${Math.round(0.11 * k)}px)`; for (const [w, a] of [[1.0, 0.17], [0.6, 0.2], [0.3, 0.18]]) { g.strokeStyle = `rgba(250,222,176,${a})`; g.lineWidth = w; g.beginPath(); cv.forEach((p, i) => (i ? g.lineTo(p.x, z(p.z)) : g.moveTo(p.x, z(p.z)))); g.stroke(); } for (const [a, b, r] of [[1.6, 4.6, 0.7], [-3, -2.5, 0.6], [-1.9, -2.4, 0.5], [0, 0.75, 0.4]]) oval(g, "rgba(250,222,176,.2)", a, z(b), r * 1.4, r * 0.6); g.restore();
   // cada peça gastou por si, e o miolo gasta mais que a beira
   fura(g, () => { for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { const q = rnd(i * 7.3 + j * 3.9); g.globalAlpha = 0.55 * q * q; g.fillRect(X0 + i * PL, z(Z0 + j * PL), PL, PL); } for (let i = 0; i < 9000; i++) { g.globalAlpha = 0.5 * rnd(i * 1.1); oval(g, "#000", 2 * X * (rnd(i * 2.1) - 0.5), LZ * (rnd(i * 3.7) - 0.5), 0.004 + 0.03 * rnd(i * 4.3) ** 3); } g.globalAlpha = 1; });
   // junta encardida no caminho
@@ -124,11 +122,13 @@ const usoT = () => desenho("casca-uso", 2 * X, LZ, 365, (g0) => { const g = g0 a
   const [rx, rz] = RALO; for (let i = 0; i < 3; i++) { g.strokeStyle = "rgba(150,96,74,.07)"; g.lineWidth = 0.05; g.beginPath(); g.ellipse(rx, z(rz), 0.15 + i * 0.05, 0.14 + i * 0.045, 0.3 * i, 0, 7); g.stroke(); } }, 4096);
 
 // ---------------- piso ----------------
+/** o xadrez se lê de longe em casas de 0,60: quatro ladrilhos da mesma cor */
+const corDe = (i: number, j: number) => ((i >> 1) + (j >> 1)) % 2 ? "creme" as const : "pessego" as const;
 const cel = (i: number, j: number): Par => [X0 + (i + 0.5) * PL, Z0 + (j + 0.5) * PL];
-const RALO_C: Par = [13, 17], RACHA_C: Par = [15, 18], OUTROS: [number, number, "menta" | "tijolo" | "azul"][] = [[21, 18, "menta"], [10, 17, "tijolo"], [27, 16, "azul"]], RALO = cel(...RALO_C);
-const listaPiso = () => uma("piso", () => { const L: Record<"creme" | "pessego", Ms> = { creme: [], pessego: [] }, borda: Ms = [], tons = { creme: ["#ffffff", "#fff6e6", "#f7ecd8", "#fffaf0", "#f4e4cc"], pessego: ["#ffffff", "#ffefe0", "#f6dfcc", "#fff4ea", "#efd2bc"] }, pula = [RALO_C, RACHA_C, ...OUTROS.map(([a, b]) => [a, b] as Par)];
+const RALO_C: Par = [13, 17], RACHA_C: Par = [17, 18], OUTROS: [number, number, "menta" | "tijolo" | "azul"][] = [[21, 18, "menta"], [10, 17, "tijolo"], [27, 16, "azul"]], RALO = cel(...RALO_C);
+const listaPiso = () => uma("piso", () => { const L: Record<"creme" | "pessego", Ms> = { creme: [], pessego: [] }, borda: Ms = [], tons = { creme: ["#ffffff", "#fffaf0", "#faf2e2", "#fffcf6", "#f8ecd8"], pessego: ["#ffffff", "#fff6ee", "#fbeadc", "#fffaf4", "#f6e0d0"] }, pula = [RALO_C, RACHA_C, ...OUTROS.map(([a, b]) => [a, b] as Par)];
   const giro = (s: number, k: number): V3 => [-PI / 2 + 0.006 * (rnd(s * 1.3) - 0.5), 0.006 * (rnd(s * 2.9) - 0.5), (k * PI) / 2];
-  for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { if (pula.some(([a, b]) => a === i && b === j)) continue; const c = (i + j) % 2 ? "creme" : "pessego", s = i * 5.3 + j * 11.9, [x, z] = cel(i, j); L[c].push([[x + 0.0012 * (rnd(s * 3) - 0.5), -0.0009 * rnd(s * 4), z + 0.0012 * (rnd(s * 5) - 0.5)], giro(s, Math.floor(rnd(s * 6) * 4)), 1, tons[c][Math.floor(rnd(s * 7) * 5)]]); }
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { if (pula.some(([a, b]) => a === i && b === j)) continue; const c = corDe(i, j), s = i * 5.3 + j * 11.9, [x, z] = cel(i, j); L[c].push([[x + 0.0012 * (rnd(s * 3) - 0.5), -0.0009 * rnd(s * 4), z + 0.0012 * (rnd(s * 5) - 0.5)], giro(s, Math.floor(rnd(s * 6) * 4)), 1, tons[c][Math.floor(rnd(s * 7) * 5)]]); }
   const bx = X + X0, bz = Z0 - Z, ton = ["#ffffff", "#f3dcd0", "#fff0e6", "#ead0c4"]; for (let j = -1; j <= NZ; j++) for (const e of [-1, 1]) { const canto = j < 0 || j === NZ, z = j < 0 ? Z + bz / 2 : j === NZ ? ZF - bz / 2 : cel(0, j)[1]; borda.push([[e * (X - bx / 2), -0.0008 * rnd(j + e), z], giro(j * 3 + e, 0), [bx / PL, canto ? bz / PL : 1, 1], ton[Math.floor(rnd(j * 3.3 + e) * 4)]]); }
   for (let i = 0; i < NX; i++) for (const e of [-1, 1]) borda.push([[cel(i, 0)[0], -0.0008 * rnd(i * 5 + e), e < 0 ? Z + bz / 2 : ZF - bz / 2], giro(i * 7 + e, 0), [1, bz / PL, 1], ton[Math.floor(rnd(i * 2.3 + e) * 4)]]); return { ...L, borda }; });
 /** o janelão refletido na cera do ladrilho, calculado raio a raio: quebra de uma peça para a outra, borra com a distância, some no caminho gasto e atrás das mesas */
@@ -143,7 +143,7 @@ const reflexoM = () => uma("reflexo", () => new THREE.ShaderMaterial({ transpare
     float s = (${Z.toFixed(2)} - vW.z) / R.z; vec3 h = vW + R * s; float b = .035 + .026 * s, m = faixa(${J.x0}, ${J.x1.toFixed(1)}, h.x, b) * faixa(${J.y0}, ${J.y1}, h.y, b * 1.7);
     for (int i = 1; i < 3; i++) m *= 1. - .75 * (.09 / (.09 + b)) * exp(-pow((h.x - mix(${J.x0}, ${J.x1.toFixed(1)}, float(i) / 3.)) / (b + .03), 2.));
     float o = max(max(tapa(vW, R, vec3(3.15, .55, -1.75), vec3(1.3, .4, .85)) * .8, tapa(vW, R, vec3(1.42, .45, .05), vec3(.35, .5, .5)) * .8), tapa(vW, R, vec3(0., .35, 0.), vec3(.3, .45, .3)) * .9);
-    float F = .05 + .95 * pow(1. - R.y, 5.), a = clamp(F * 3.6, 0., .62) * m * (1. - o) * (1. - .6 * texture2D(tG, vU).a) * (1. - smoothstep(.482, .495, max(be.x, be.y)));
+    float F = .05 + .95 * pow(1. - R.y, 5.), a = clamp(F * 2.2, 0., .42) * m * (1. - o) * (1. - .6 * texture2D(tG, vU).a) * (1. - smoothstep(.482, .495, max(be.x, be.y)));
     gl_FragColor = vec4(mix(uB, uC, smoothstep(1.2, 1.95, h.y)), a);
     #include <colorspace_fragment>
   }` }));
@@ -151,11 +151,11 @@ const Piso: React.FC = () => { const L = listaPiso(), g = placaG(PL - 0.004, 0.0
   const roda = (r: number, n = 26): Par[] => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * 2 * PI) * r, Math.sin((i / n) * 2 * PI) * r]);
   return (<>
     <P geo={PLANO()} s={[2 * X, LZ, 1]} r={[-PI / 2, 0, 0]} p={[0, -0.0038, 0.2]} m="concreto" c="#b59c88" o={{ gasto: 0 }} sh={false} />
-    <Copias geo={g} ms={L.creme} m={M("creme")} sh={false} /><Copias geo={g} ms={L.pessego} m={M("pessego")} sh={false} /><Copias geo={g} ms={L.borda} m="ceramica" c="#dd8464" o={o} sh={false} />
+    <Copias geo={g} ms={L.creme} m={M("creme")} sh={false} /><Copias geo={g} ms={L.pessego} m={M("pessego")} sh={false} /><Copias geo={g} ms={L.borda} m="ceramica" c="#ec9468" o={o} sh={false} />
     {OUTROS.map(([i, j, k], n) => { const [x, z] = cel(i, j); return <P key={k} geo={g} m={M(k)} p={[x, 0.0004 + 0.0012 * n * 0.3, z]} r={[-PI / 2 + 0.006, 0.004 * (n - 1), n === 1 ? 0.012 : 0]} sh={false} />; })}
-    <Rachado k={0} w={PL - 0.004} m={M("creme")} p={[xq, 0, zq]} r={[-PI / 2, 0, 0]} sem={4} />
+    <Rachado k={0} w={PL - 0.004} m={M(corDe(...RACHA_C))} p={[xq, 0, zq]} r={[-PI / 2, 0, 0]} sem={4} />
     {/* ralo: a peça foi recortada em volta do aro de latão */}
-    <group position={[xr, 0, zr]} rotation={[-PI / 2, 0, 0]}><Chapa pts={[[-0.148, -0.148], [0.148, -0.148], [0.148, 0.148], [-0.148, 0.148]]} e={0.02} ch={0.003} rd={0.004} furos={[roda(0.078)]} p={[0, 0, -0.01]} m="ceramica" c="#f2b182" o={o} sh={false} />
+    <group position={[xr, 0, zr]} rotation={[-PI / 2, 0, 0]}><Chapa pts={[[-0.148, -0.148], [0.148, -0.148], [0.148, 0.148], [-0.148, 0.148]]} e={0.02} ch={0.003} rd={0.004} furos={[roda(0.078)]} p={[0, 0, -0.01]} m="ceramica" c="#fbbb7e" o={o} sh={false} />
       <mesh position={[0, 0, -0.018]}><circleGeometry args={[0.08, 32]} /><meshBasicMaterial color="#2a1f2c" /></mesh>
       <P geo={geo("casca-ralo-aro", () => new THREE.TorusGeometry(0.0715, 0.0065, 10, 48))} s={[1, 1, 0.7]} p={[0, 0, -0.001]} m="latao" c="#e0ae45" sh={false} />
       <Chapa pts={roda(0.066)} e={0.005} ch={0.0012} rd={0.003} furos={[-2, -1, 0, 1, 2].map((k) => { const h = Math.sqrt(0.056 ** 2 - (k * 0.021) ** 2) * 0.92; return [[k * 0.021 - 0.0052, -h], [k * 0.021 + 0.0052, -h], [k * 0.021 + 0.0052, h], [k * 0.021 - 0.0052, h]] as Par[]; })} p={[0, 0, -0.0035]} r={[0, 0, 0.5]} m="latao" c="#d9a53c" sh={false} /></group>
