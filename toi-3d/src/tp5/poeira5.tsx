@@ -1,12 +1,13 @@
 // Nuvem de poeira, farinha e pena na arte 2: tufo de algodão com gomos de verdade, em vez de três bolas lisas. Mesmas propriedades e tempos da `Poeira` da v4.
 import React from "react";
 import * as THREE from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { geo } from "../pecas/formas";
 import { arte2 } from "../pecas/arte";
 import { Poeira as PoeiraV } from "../v4/efeitos";
 import { PI, V3, ease, rnd, sm } from "../v4/num";
 
-const tufo = (k: number) => geo(`tp5-tufo-${k}`, () => { const g = new THREE.IcosahedronGeometry(1, 14), a = g.attributes.position, v = new THREE.Vector3(), C = Array.from({ length: 15 }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / 15, q = Math.sqrt(1 - y * y), t = i * 2.39996 + k; return { d: new THREE.Vector3(q * Math.cos(t), y, q * Math.sin(t)), r: 0.42 + 0.26 * rnd(i * 3 + k * 7) }; });
+const tufo = (k: number) => geo(`tp5-tufo-${k}`, () => { const g = mergeVertices(new THREE.IcosahedronGeometry(1, 14).deleteAttribute("normal").deleteAttribute("uv"), 1e-5) /* vértice solto dava faceta na nuvem grande */, a = g.attributes.position, v = new THREE.Vector3(), C = Array.from({ length: 15 }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / 15, q = Math.sqrt(1 - y * y), t = i * 2.39996 + k; return { d: new THREE.Vector3(q * Math.cos(t), y, q * Math.sin(t)), r: 0.42 + 0.26 * rnd(i * 3 + k * 7) }; });
   for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).normalize(); let m = 0.66; for (const c of C) { const cs = v.dot(c.d), s2 = 1 - cs * cs, o = 0.68, h = c.r * c.r - o * o * s2; if (h > 0 && cs > 0) m = Math.max(m, o * cs + Math.sqrt(h)); } m += 0.02 * Math.sin(v.x * 23 + k) * Math.sin(v.y * 19) * Math.sin(v.z * 21); a.setXYZ(i, v.x * m, v.y * m * 0.86, v.z * m); } g.computeVertexNormals(); return g; });
 /** ar com pó dentro: a beira some pela bola (não pelo gomo, que riscava a nuvem) e o branco para antes de estourar; some na beira e se desfaz no fim, em vez de encolher como pipoca. Dez degraus de transparência por cor */
 const ares = new Map<string, THREE.ShaderMaterial>();
