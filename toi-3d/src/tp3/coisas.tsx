@@ -88,7 +88,7 @@ export const MeiaSolta: React.FC<{ p: V3; q?: V3; s?: number; f?: number; mole?:
 
 // ---------------- de que cada coisa é feita (arte 2) ----------------
 export function Chinelo(q: React.ComponentProps<typeof ChineloV>) { return <Feito.Provider value="veludo"><ChineloV {...q} /></Feito.Provider>; }
-export const MochilaDele = feito("algodao", MochilaDeleV);
+export const MochilaDele = feito("algodao", MochilaDeleV, { "#7a3b12": "couro" });
 /** declarada como função porque `PES_TEO` nasce no carregamento do arquivo, antes desta linha */
 function TenisPerto(q: React.ComponentProps<typeof TenisPertoV>) { return <Feito.Provider value="algodao"><TenisPertoV {...q} /></Feito.Provider>; }
 export const TenisCasa = feito("algodao", TenisCasaV);

@@ -113,7 +113,7 @@ void sm;
 
 // ---------------- de que cada coisa é feita (arte 2) ----------------
 const Ripa = feito("madeiraPintada", RipaV);
-export const BancoFresco = feito("madeiraPintada", BancoFrescoV);
+export const BancoFresco = feito("madeiraPintada", BancoFrescoV, { "#fff3da": "papel" });
 const Teia = feito("algodao", TeiaV);
 export const PracaAlta = feito("madeiraPintada", PracaAltaV);
 export const Apito = feito("latao", ApitoV);

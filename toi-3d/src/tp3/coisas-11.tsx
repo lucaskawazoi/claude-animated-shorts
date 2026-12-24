@@ -87,6 +87,6 @@ const Padaria11V: React.FC<{ x: number; t: number; bate: number }> = ({ x, t, ba
 // ---------------- de que cada coisa é feita (arte 2) ----------------
 const Tralha = feito("madeiraPintada", TralhaV);
 export const Tampa = feito("madeiraPintada", TampaV);
-export const QuartoPref = feito("algodao", QuartoPrefV);
-export const Padaria11 = feito("madeiraPintada", Padaria11V);
+export const QuartoPref = feito("algodao", QuartoPrefV, { "#6a4f9c": "parede", "#7d62b4": "parede", "#f3dfc4": "madeiraPintada", "#fff6e2": "madeiraPintada", "#ffd23f": "ouro", "#fff3dc": "cera" });
+export const Padaria11 = feito("madeiraPintada", Padaria11V, { "#d9914a": "pao", "#c67f3a": "pao", "#e6a45a": "pao", "#ffffff": "algodao", "#e63b4e": "algodao", "#ffd23f": "latao" });
 export const Desfiado = feito("corda", DesfiadoV);
