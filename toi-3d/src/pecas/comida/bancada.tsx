@@ -6,6 +6,7 @@ import { Garfo, Prato, CopoLeite, Bolo, FatiaBolo } from "../../v4/festa-l2";
 import { Colher, Jarra, Tigela } from "../../v4/coisas-l2";
 import { Pao } from "../../v4/coisas-l3";
 import { CopoNovo, Pires, PratoNovo } from "./louca";
+import { CoxinhaNova, FatiaPudim, FioMacarrao, FormaPudim, Macarrao, PernilNovo, PratoFeito, PudimNovo, PudimVazio } from "./feita";
 import { FatiaPao, Migalhas, PaoFrances } from "./pao";
 import { MedidorNovo, Moeda, MonteMoeda } from "./ar";
 import { Balcao, BancoEspera, Guiche, NoBalcao } from "./ar-sala";
