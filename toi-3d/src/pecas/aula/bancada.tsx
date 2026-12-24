@@ -21,7 +21,7 @@ export const PECAS: Peca[] = [
   { nome: "mesagil-tras", cx: [1.9, 0.9, 0.9], c: [0, 0.45, 0], ry: 0.5, alto: 0.35, nova: () => <group rotation={[0, PI, 0]}><MesaGilNova noLugar={false} cadeira={false} /></group>, hoje: () => <group rotation={[0, PI, 0]}><group position={[-MESA[0], -MESA[1], -MESA[2]]}><MesaGil /></group></group> },
   { nome: "cadeiragil", cx: [0.6, 0.95, 0.6], c: [0, 0.55, 0], ry: 0.5, alto: 0.3, nova: () => <CadeiraGil /> },
   { nome: "lata-e-cadernos", cx: [0.55, 0.26, 0.3], c: [0, 0.1, 0], ry: 0.3, alto: 0.5, nova: () => <><LataDeLapis p={[0.17, 0, 0]} r={[0, 0.7, 0]} /><PilhaCadernos p={[-0.1, 0, 0]} /></>, hoje: () => <><Caderno p={[-0.1, 0, 0]} /><group position={[0.17 - MESA[0] - 0.7, -MESA[1] - 0.835, -MESA[2] + 0.12]}><MesaGil /></group></> },
-  { nome: "janela", cx: [2.9, 2.3, 1.6], c: [0, 0.05, 0], parede: true, ry: 0.3, alto: 0.12, luz: "manha", nova: () => <><Ceu /><ParedeAula k="banca" w={4.2} p={[0, -JYM, 0]} ry={0} vaos={[[0, JYM, JW, JY1 - JY0]]} /><JanelaAula n={0} t={0.4} /></>, hoje: () => <><Ceu /><Hoje c={[-5, JYM, 0]} ry={-PI / 2} o={{ semEsq: false }} /></> },
+  { nome: "janela-aula", cx: [2.9, 2.3, 1.6], c: [0, 0.05, 0], parede: true, ry: 0.3, alto: 0.12, luz: "manha", nova: () => <><Ceu /><ParedeAula k="banca" w={4.2} p={[0, -JYM, 0]} ry={0} vaos={[[0, JYM, JW, JY1 - JY0]]} /><JanelaAula n={0} t={0.4} /></>, hoje: () => <><Ceu /><Hoje c={[-5, JYM, 0]} ry={-PI / 2} o={{ semEsq: false }} /></> },
   { nome: "peitoril", cx: [1.1, 0.5, 0.3], c: [0, JY0 - JYM + 0.14, 0.05], parede: true, ry: 0.25, alto: 0.2, luz: "manha", nova: () => <JanelaAula n={0} t={0.4} semCortina /> },
   { nome: "mural", cx: [3.6, 1.55, 0.1], parede: true, c: [0, 0, 0.02], ry: 0.25, alto: 0.05, nova: () => <MuralAula />, hoje: () => <Hoje c={[-0.9, 1.98, 4.47]} ry={PI} o={{ semFundo: false }} /> },
   { nome: "relogio", cx: [0.54, 0.54, 0.08], c: [0, 0, 0], parede: true, ry: 0.4, alto: 0.15, nova: () => <RelogioAula t={12} />, hoje: () => <Hoje c={[3.35, 2.75, -4.42]} o={{ semFrente: false }} /> },
@@ -35,4 +35,3 @@ export const PECAS: Peca[] = [
   { nome: "cartoes", cx: [4.2, 0.6, 0.1], c: [1.8, 0, 0], parede: true, ry: 0.15, alto: 0.02, nova: () => <><CartoesDeContar /><EsquadroAula p={[0.4, -0.5, 0]} /></> },
   { nome: "sala", cx: [6.5, 3, 5], c: [0.3, 1.5, -1.6], ry: 0.12, alto: 0.05, luz: "manha", nova: () => <group position={[0, 0.012, 0]}><SalaNova t={0.4} e={MAPA} semFundo /></group>, hoje: () => <group position={[0, 0.012, 0]}><Sala t={0.4} e={MAPA} semFundo /></group> },
 ];
-void JY0;
