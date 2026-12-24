@@ -1,0 +1,22 @@
+# CENA 1 (0 a 32,8): cinco para as cinco. Um tique que aperta, a risada presa dela, e o silêncio enorme antes de «Qual é a graça?».
+trilha("7079b8db22", 0.05, em(1, 10, -0.75), 0.6, M + 2.5, 0.05, 0.12)
+B(0.25, "89e82501f1", -13, corta=1.1, some=0.3, de=0.2)                      # o «pf» que escapa pela bochecha
+poe(em(1, 2) + 0.45, borracha(300, 420, 0.22), -17, nome="morde a manga")
+for i in range(4): poe(em(1, 2) + 0.7 + 0.12 * i, estalo(0.04, 500, 2600, 0.008), -20, nome="ombro sacode")
+poe(em(1, 3) + 0.15, apito(500, 900, 0.35), -19, nome="olha para o teto")
+poe(em(1, 4) + 0.75, mola(900, 0.4, 0.3), -17, nome="arrepio do dentista")
+poe(em(1, 5) + 0.3, vento(0.25, 300, 2400), -17, pan=0.5, nome="olho para a porta"); poe(em(1, 5) + 0.75, vento(0.25, 300, 2400), -19, pan=-0.3, nome="e volta")
+poe(em(1, 6) + 0.35, esfrega(0.5, 5, (1500, 6000)), -18, nome="o papel desliza"); poe(pal(1, 6, "perdem") + 0.1, tum(62, 0.5, 0.14, 0.2), -11, nome="a casa")
+for i in range(5): poe(pal(1, 6, "perdem") + 0.25 + 0.1 * i, toc(1500, 0.03, 0.3), -22, nome="a caneta treme")
+for i, tt in enumerate((0.0, 1.45, 2.3, 3.1)): poe(em(1, 7, 1.0) + tt * 0.9, toc((420, 380, 340, 300)[i], 0.2, 1.4) + 0.5 * tum(90, 0.2, 0.05, 0.4), -14, pan=(-0.4, 0.4, -0.2, 0.2)[i], nome="depósito")
+poe(pal(1, 8, "olhando") - 0.08, vento(0.28, 200, 3000, 0.7), -10, pico_em=0.2, nome="todas as cabeças"); poe(pal(1, 8, "olhando") + 0.1, tum(80, 0.3, 0.07, 0.3), -13, nome="juntas")
+for i in range(6): tic(em(1, 9, 0.05) + 0.56 * i, -15, -0.6 + 0.12 * i); poe(em(1, 9, 0.02) + 0.56 * i, passo(0.9), -17, pan=-0.6 + 0.12 * i, nome="o tênis dele")
+for t in (0.9, 1.9, 2.8): poe(em(1, 9) + t, tum(210, 0.1, 0.03, 0.5), -20, nome="uma bolota de creme cai")
+poe(em(1, 10, -0.62), esfrega(0.3, 7, (900, 4200)), -17, nome="arruma o que não dá para ver"); poe(em(1, 10, -0.2), tum(200, 0.12, 0.03, 0.4), -18, nome="pof de creme")
+# silêncio inteiro na pergunta. Depois, só o tique e a bochecha
+f = fim(1, 10)
+for i in range(3): poe(f + 0.35 + 0.42 * i, toc(1750, 0.05, 0.6), -14, nome="tique da parede")
+poe(f + 0.5, borracha(190, 520, 1.0), -14, nome="a bochecha enche"); poe(em(1, 11, 0.3), borracha(420, 640, 0.6), -17, nome="mais")
+poe(em(1, 12, -0.85), sininho(1568, 0.5), -21, nome="a mão dela")
+poe(em(1, 12, -0.35), borracha(560, 860, 0.45), -15, nome="não cabe mais"); poe(em(1, 12, 0.05), apito(1500, 900, 0.18), -21, nome="uma lágrima")
+v = pal(1, 12, "voltar"); y = bib("eac478bb61"); B(v - 0.1, "eac478bb61", -9, corta=1.9, some=0.3, heroi=True); poe(v + 0.1, vento(1.7, 180, 3800, 0.88), -9, pico_em=1.45, nome="o tempo anda para trás", heroi=True)
