@@ -19,7 +19,7 @@ const linguaT = () => desenho("tp8-lingua", 0.62, 1.44, 900, (g: G) => { const W
   for (const k of [-1, 1]) { g.fillStyle = "#ffc845"; g.fillRect(k * 0.262 - 0.011, -H, 0.022, 2 * H); g.fillStyle = "#b9701c"; g.fillRect(k * 0.24 - 0.002, -H, 0.004, 2 * H); for (let i = 0; i < 36; i++) { g.fillStyle = "#b9701c"; g.beginPath(); g.moveTo(k * 0.262, -H + i * 0.04); g.lineTo(k * 0.262 + 0.008, -H + i * 0.04 + 0.009); g.lineTo(k * 0.262, -H + i * 0.04 + 0.018); g.lineTo(k * 0.262 - 0.008, -H + i * 0.04 + 0.009); g.fill(); } } });
 /** `k` 0..1 = quanto desenrolou (1,44 m); `w` = largura. Sai de z = 0 para +z */
 export const LinguaArte: React.FC<{ k: number; w?: number; L?: number }> = ({ k, w = 0.62, L = 1.44 }) => k < 0.02 ? null : <group scale={[w / 0.62, 1, k * L]}>
-  <P geo={superficie("tp8-lingua-g", (u, v) => { const q = 2 * u - 1, pt = Math.max(0, (v - 0.8) / 0.2), l = 0.31 * Math.sqrt(1 - pt * pt * 0.97) * (1 - 0.05 * Math.sin(v * 6)); return [q * l, 0.05 + 0.03 * Math.abs(q) ** 3 - 0.026 * Math.exp(-((q / 0.13) ** 2)) * (1 - pt) + 0.01 * Math.sin(v * 21) * (1 - Math.abs(q)) + 0.03 * pt * pt, v]; }, 40, 60, 0.034)} m={mat("veludo", "#ffffff", { map: linguaT(), uv: [1, 1], lado: THREE.DoubleSide, gasto: 0, m: 0.14 })} traco={0.6} />
+  <P geo={superficie("tp8-lingua-g", (u, v) => { const q = 2 * u - 1, pt = Math.max(0, (v - 0.8) / 0.2), l = 0.31 * Math.sqrt(1 - pt * pt * 0.97) * (1 - 0.05 * Math.sin(v * 6)); return [q * l, 0.05 + 0.03 * Math.abs(q) ** 3 - 0.013 * Math.exp(-((q / 0.13) ** 2)) * (1 - pt) + 0.01 * Math.sin(v * 21) * (1 - Math.abs(q)) + 0.03 * pt * pt, v]; }, 40, 60, 0.034)} m={mat("veludo", "#ffffff", { map: linguaT(), uv: [1, 1], lado: THREE.DoubleSide, gasto: 0, m: 0.14 })} traco={0.6} />
   {/* no fim, o rolo que ainda não abriu */}{k < 0.93 ? <P geo={GEO.cyl} p={[0, 0.075, 1]} r={[0, 0, PI / 2]} s={[0.13, 0.52, 0.13 / Math.max(0.12, k * L)]} m="veludo" c="#c9203f" traco={false} /> : null}</group>;
 
 // ---------------- o ninho no ombro do gigante
@@ -45,7 +45,7 @@ export const DegrauArte: React.FC = () => <group position={[0, 0, -6.75]}>{([[0.
   <P geo={superficie("tp8-tapete-deg", (u, v) => [(u - 0.5) * 0.5, 0.376 + 0.0035 * Math.abs(Math.sin(u * 60)) + 0.03 * Math.max(0, u - 0.9) * 10 * Math.max(0, v - 0.8) * 5, (v - 0.5) * 0.34], 90, 8, 0.012)} m={mat("borracha", "#2f9bd0", { lado: THREE.DoubleSide, gasto: 0.6 })} traco={false} /></group>;
 
 // ---------------- 13.15: a janela dele, de dentro, com o patinho no peitoril. Origem no meio do vão
-export const JanelaPato: React.FC<{ t: number }> = ({ t }) => <group><JanelaQ p={[0, 0, 0]} w={1.62} h={1.02} hora="noite" t={t} aberta={0.55} cortina={0} vazada /><group position={[0.5, -0.578, 0.1]} rotation={[0, -0.6, 0]}><PatoBanho s={1.55} /></group></group>;
+export const JanelaPato: React.FC<{ t: number }> = ({ t }) => <group><JanelaQ p={[0, 0, 0]} w={1.62} h={1.02} hora="noite" t={t} aberta={0.55} cortina={0} vazada /><group position={[0.34, -0.578, 0.12]} rotation={[0, -0.6, 0]}><PatoBanho s={1.55} /></group></group>;
 void CortinaQ; void VaraoQ;
 
 // ---------------- o que voa e o que se solta
