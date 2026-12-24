@@ -6,7 +6,6 @@ import { GEO, Seg, TM, Traco, desenho, toonM } from "../../v4/malha";
 import { F, M as MAO, P, seq } from "../../v4/cena-util";
 import type { Def, PoseP } from "../../v4/atuar";
 import { Cx } from "../../v4/mundo";
-import { PomboVoa } from "../../v4/lugar-rua";
 import { Alguem, At } from "../gente";
 import { M, Obra, guarda, mescla, rnd } from "../obra";
 import { ABERTO, bol, cone, mira } from "./casa-coisas";
@@ -16,6 +15,7 @@ import { capa2, quadroToldo, ripaToldo } from "../../pecas/rua/feira-viva";
 import { Peca } from "./rio-coisas";
 import { barraca2 } from "../../pecas/rua/feira";
 import { alface2, caixaAmassada2, carrinho2, gigante2, laranja2, patinete2, quadroVirado2, raquete2, rodaSolta2, tapete2, vasinho2 } from "../../pecas/rua/feira-soltas";
+import { PomboVoaB as PomboVoa } from "../../pecas/rua/bichos-cidade";
 
 // ---------------------------------------------------------------- panos
 type Mol = (u: number, v: number) => V3;
