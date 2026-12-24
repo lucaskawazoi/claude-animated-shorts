@@ -15,7 +15,6 @@ import { GiganteNovo } from "../pecas/oficio/gigante";
 import { ColeiraNova } from "../pecas/oficio/coleira";
 import { Branco, Corta } from "./papel";
 import * as THREE from "three";
-import { SUBIDA } from "./subida";
 
 const luz = (alvo: V3, r: number) => <Luz7 hora="manha" alvo={alvo} r={r} far={80} k={0.85} dir={[-0.4, 0.9, 0.7]} />;
 const base = { nevoa: ["#f4f0e4", 40, 300] as [string, number, number], vin: 0.16, sat: 0.12, contraste: 0.04 };
@@ -34,4 +33,4 @@ const ILHAS: V3[] = [[-86, 24, 13], [-58, -36, 14], [-172, -66, 12], [-118, 34, 
 const b4 = (c: Ctx): Saida => { poeHora(7.5, 40, { molha: 0 }); const cam = { p: [-190, 70, 70] as V3, l: [-90, 0, -10] as V3, fov: 42 }; return { ...base, cam, foco: 130, faixa: 400, boke: 0, ao: 2, luz: luz([-90, 0, 0], 120), nos: (<><Branco y={-0.4} linha={14} longe={700} /><Corta discos={ILHAS} jag={0.8} passo={3} filete={0.35}><Cidade cam={cam.p} t={40 + c.t} hora={7} semGente={["transito", "passeio"]} /></Corta></>) }; };
 /** 16b: o gigante sentado ao lado do buraco, no papel */
 const b5 = (c: Ctx): Saida => { const cam = { p: [0.6, 2.2, 13] as V3, l: [0, 3, 0] as V3, fov: 36 }; return { ...base, cam, luz: luz([0, 2.5, 0], 6), nos: (<><Branco margem={-3.4} /><GiganteNovo><ColeiraNova p={[0, 2.78, 0.1]} r={[0.12, 0, 0]} raio={1.02} larg={0.42} cai={0.12} /></GiganteNovo><Quase p={[2.4, 0, 3.4]} ry={2.6} t={c.t} pose="senta" /></>) }; };
-export const ESBOCO: Plano[] = [{ id: "b1", t0: 0, f: b1 }, { id: "b2", t0: 4, f: b2 }, { id: "b3", t0: 8, f: b3 }, { id: "b4", t0: 12, f: b4 }, { id: "b5", t0: 16, f: b5 }, { id: "b6", t0: 20, f: b5 }, ...SUBIDA, { id: "fim", t0: 32, f: b5 }];
+export const ESBOCO: Plano[] = [{ id: "b1", t0: 0, f: b1 }, { id: "b2", t0: 4, f: b2 }, { id: "b3", t0: 8, f: b3 }, { id: "b4", t0: 12, f: b4 }, { id: "b5", t0: 16, f: b5 }, { id: "b6", t0: 20, f: b5 }, { id: "fim", t0: 32, f: b5 }];

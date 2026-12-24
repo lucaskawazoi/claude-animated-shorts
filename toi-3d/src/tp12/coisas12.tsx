@@ -10,6 +10,9 @@ import { banca, caixaCorreio, posteNovo, semaforo } from "../pecas/rua/mobilia";
 import { carroParado } from "../pecas/rua/veiculo";
 import { Caixa, Cano, P, superficie } from "../pecas/formas";
 import { TapeteQ } from "../pecas/quarto/chao";
+import { VistaQ } from "../pecas/quarto/quarto";
+import { VasoFora } from "../pecas/fora/plantas";
+import { Copias } from "../pecas/formas";
 import { VasoAvo } from "../pecas/quarto/mesinha";
 import { GEO } from "../v4/malha";
 
@@ -51,3 +54,10 @@ const arcada = (n: number, rx: number, rz: number, a1: number) => Array.from({ l
 export const Dentadura: React.FC<{ p?: V3; r?: V3; q?: THREE.Quaternion; s?: number; abre?: number }> = ({ p, r, q, s = 1, abre = 0.03 }) => <group position={p} rotation={q ? undefined : r} quaternion={q} scale={s}>{([[1, 10, 0.25, 0.17, 0.092], [-1, 8, 0.225, 0.155, 0.074]] as const).map(([k, n, rx, rz, h]) => <group key={k} position={[0, k * abre, 0]}>
   <Cano pts={arcada(15, rx, rz - 0.012, 1.5).map((d) => [d.x, k * (h + 0.012), d.z] as V3)} d={0.075} m="plasticoBrilho" c="#ef7f8b" />
   {arcada(n, rx, rz, 1.38).map((d, i) => { const w = (2.76 * (rx + rz) * 0.5) / n, c = 1 - 0.22 * Math.abs(d.a); return <Caixa key={i} p={[d.x, k * h * 0.5, d.z]} r={[0, d.a, 0]} s={[w * 0.97, h * (0.94 + 0.12 * c), 0.05]} rd={0.016} m="ceramica" c="#fffaf0" o={{ gasto: 0.1 }} />; })}</group>)}</group>;
+
+/** o que se vê pela porta da frente aberta, de dia: caminho de pedra, grama, cerca e as casas. Zero na sala (porta em z 1,7) */
+const gramaG = new THREE.PlaneGeometry(26, 12, 1, 1), ripaG = new THREE.BoxGeometry(0.11, 0.86, 0.03);
+export const Jardim12: React.FC<{ t: number }> = ({ t }) => <group><group position={[0, -0.4, 0]} rotation={[0, PI, 0]}><VistaQ hora="manha" /></group><P geo={gramaG} p={[0, -0.03, 7.9]} r={[-PI / 2, 0, 0]} m="grama" c="#7cc65a" />
+  {Array.from({ length: 6 }, (_, i) => <P key={i} geo={GEO.cyl} p={[0.95 + 0.1 * Math.sin(i * 2.3), -0.015, 2.35 + i * 0.72]} r={[0, i, 0]} s={[0.62 + 0.1 * rnd(i), 0.05, 0.46]} m="pedra" c={i % 2 ? "#cfc4b4" : "#bdb2a4"} />)}
+  <Copias geo={ripaG} m="madeiraPintada" c="#fff4e0" ms={Array.from({ length: 74 }, (_, i) => i).filter((i) => Math.abs(-5.6 + i * 0.16 - 0.95) > 0.5).map((i) => [[-5.6 + i * 0.16, 0.42 + 0.02 * rnd(i), 6.9], [0, 0, 0.05 * (rnd(i * 3) - 0.5)], [1, 1, 1]] as [V3, V3, V3])} />{[-1, 1].map((k) => <Caixa key={k} p={[0.95 + k * 3.35, 0.5, 6.94]} s={[5.7, 0.07, 0.04]} rd={0.01} m="madeiraPintada" c="#fff4e0" />)}
+  <VasoFora p={[0.2, 0, 2.15]} s={1} flor="#ff7fae" t={t} sem={2} /><VasoFora p={[1.8, 0, 2.1]} s={0.9} flor="#ffc42e" t={t} sem={5} /></group>;
