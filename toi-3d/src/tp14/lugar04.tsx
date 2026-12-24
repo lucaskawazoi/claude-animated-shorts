@@ -3,7 +3,7 @@ import React from "react";
 import * as THREE from "three";
 import type { Ctx } from "../v4/palco";
 import type { Def } from "../v4/atuar";
-import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
+import { PI, V3, mix, rnd, sm } from "../v4/num";
 import { GEO } from "../v4/malha";
 import { Halo } from "../v4/coisas";
 import { Arbusto, Arvore, Ceu, NuvemFofa } from "../v4/mundo";
@@ -69,8 +69,6 @@ const tinge = (e: any): any => { if (Array.isArray(e)) return e.map(tinge); if (
 const MaoMae = MAE.pessoa!.Mao as any;
 /** a mãe no fim do turno: mãos pretas de graxa. Use em `<Mae d={MAE_PRETA} …>` */
 export const MAE_PRETA: Def = { ...MAE, id: MAE.id, pessoa: { ...MAE.pessoa!, Mao: ((x: any) => tinge(MaoMae(x))) as any } };
-/** manchas de graxa que ela deixou no macacão ao limpar as mãos: `k` 0..1 */
-export const Limpou: React.FC<{ c: Ctx; f: (u: number) => S; k: number; seed?: number }> = ({ c, f, k, seed = 2 }) => k <= 0 ? null : <Preso d={MAE} at={L(c, f)} t={c.t} seed={seed}>{(j) => { const A = palma(j, 0), B = palma(j, 1); void A; void B; return null; }}</Preso>;
 
 // ---------------- o vizinho ----------------
 /** o vizinho que tem a chave de fenda (cenas 4 e 11): o moço do varal, com rosto próprio */
@@ -117,4 +115,3 @@ export const LuzNeve: React.FC<{ alvo: V3; r?: number }> = ({ alvo, r = 3 }) => 
 export const Picole: React.FC<{ p?: V3; q?: THREE.Quaternion; r?: V3; s?: number; come?: number }> = ({ p = [0, 0, 0], q, r, s = 1, come = 0.2 }) => <group position={p} {...(q ? { quaternion: q } : { rotation: r ?? [0, 0, 0] })} scale={s}><Caixa s={[0.022, 0.13, 0.008]} p={[0, 0.02, 0]} rd={0.004} m="madeiraCrua" c="#f0cf98" /><P geo={almofada([0.092, 0.036, 0.16], 0.55, 1)} p={[0, 0.155, 0]} r={[PI / 2, 0, 0]} m="cera" c="#ff5fa0" o={{ r: [0.15, 0.35], vz: [0.8, 0.12] }} /><P geo={almofada([0.094, 0.038, 0.05], 0.55, 2)} p={[0, 0.115, 0]} r={[PI / 2, 0, 0]} m="cera" c="#ffd23f" o={{ r: [0.15, 0.35] }} />{come > 0 ? <P geo={GEO.sphM} p={[0.034, 0.222, 0]} s={0.062} m="cera" c="#ffd9ea" /> : null}</group>;
 /** mão que segura: onde está a palma no mundo e para onde o braço aponta */
 export const naMao = (d: Def, s: S, i: 0 | 1, dy = 0): V3 => { const j = solve(d, s.p, s.w), v = palma(j, i, dy).applyMatrix4(j.root); return [v.x, v.y, v.z]; };
-void cl;
