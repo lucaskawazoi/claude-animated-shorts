@@ -1,4 +1,6 @@
 // TP8 · os objetos que estavam desenhados dentro das cenas, na ARTE 2 (3): estante e xícaras (1), canto da avó (2), pão da manhã (3), jornal, chapéu e argola (15). Mesmo lugar e tamanho dos velhos.
+import { AbajurNovo } from "../pecas/abajur/abajur";
+import { QuadroFamilia } from "../pecas/casa/corredor";
 import React from "react";
 import * as THREE from "three";
 import { G } from "../paint";
@@ -30,7 +32,9 @@ const tabuasG = () => geo("tp8-tabua-canto", () => new THREE.BoxGeometry(1, 0.03
 export const CantoDaVo: React.FC = () => { const ms: [V3, V3?, (V3 | number)?, string?][] = []; for (let j = 0; j < 32; j++) for (let i = 0; i < 5; i++) { const L = 1.7 + 0.3 * rnd(j * 3), x = -4.4 + ((j * 0.67) % 1.7) + i * 1.8; ms.push([[x, -0.016 + 0.0025 * rnd(i * 7 + j), -1.05 + j * 0.18], [0, 0, 0.0016 * (rnd(i + j * 5) - 0.5)], [Math.min(1.79, L), 1, 1], ["#a8603c", "#b56c44", "#9c5636", "#c0774a"][Math.floor(4 * rnd(i * 13 + j * 7))]]); }
   return <><Copias geo={tabuasG()} ms={ms} m="tabua" /><mesh position={[0, -0.034, 1]} rotation={[-PI / 2, 0, 0]}><planeGeometry args={[10, 6]} /><meshBasicMaterial color="#2a1a2c" /></mesh>
     <Caixa s={[7, 3, 0.1]} p={[0, 1.5, -1.12]} m="parede" c="#a5a6ff" /><Caixa s={[7, 0.8, 0.03]} p={[0, 0.4, -1.06]} m="madeiraPintada" c="#6d6fd0" rd={0.006} />{Array.from({ length: 24 }, (_, i) => <Caixa key={i} s={[0.012, 0.7, 0.012]} p={[-3.4 + i * 0.29, 0.42, -1.042]} m="madeiraPintada" c="#5a5cba" rd={0.004} />)}<Caixa s={[7, 0.05, 0.06]} p={[0, 0.82, -1.05]} m="madeiraPintada" c="#8587e6" rd={0.012} /><Caixa s={[7, 0.11, 0.05]} p={[0, 0.055, -1.045]} m="madeiraPintada" c="#8587e6" rd={0.01} />
-    <Tapete2 p={[0.1, 0, 0.55]} ry={0.4} r={1.15} /><group scale={1.2}><PoltronaVo p={[0, 0, 0]} ry={0} /></group><CestaDeLa p={[-0.86, 0, 0.62]} ry={0.5} trico={false} /></>; };
+    <Tapete2 p={[0.1, 0, 0.55]} ry={0.4} r={1.15} /><group scale={1.2}><PoltronaVo p={[0, 0, 0]} ry={0} /></group><CestaDeLa p={[-0.86, 0, 0.62]} ry={0.5} trico={false} />
+    {/* a parede dela tem história: a família em dois quadros (o de palitos é da Lia) e o abajur que ela esquece aceso */}
+    <group position={[-1.5, 1.27, -1.07]} scale={1.12}><QuadroFamilia n={1} p={[0, 0, 0]} rz={-0.03} /></group><group position={[-0.98, 1.36, -1.07]} scale={1.05}><QuadroFamilia n={2} p={[0, 0, 0]} rz={0.05} /></group><AbajurNovo p={[0.98, 1.3, -0.83]} on={0.75} t={0} parede={0.24} /></>; };
 
 export const PaoManha: React.FC<{ p: V3 }> = ({ p }) => <group position={p}><PratoNovo c="#ff8f7a" s={1.5} sem={4} /><PaoFrances p={[-0.055, 0.035, 0.035]} r={[0, 0.5, 0.06]} s={1.1} sem={2} migalha /><PaoFrances p={[0.065, 0.036, 0.02]} r={[0, -0.7, -0.05]} s={1.08} sem={5} /><PaoFrances p={[0.0, 0.07, -0.02]} r={[0.05, 1.35, 0.1]} s={1.1} sem={8} /></group>;
 
