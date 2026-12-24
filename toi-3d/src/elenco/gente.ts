@@ -9,9 +9,11 @@ import * as cL from "./lia-corpo";
 import * as cH from "./heroi-corpo";
 import { CARA, corpoTurma } from "./turma-corpo";
 import { vestir as rosto } from "./rosto/quem";
+import { vestirHeroi } from "./rosto/heroi";
 /** você: laço duplo da mãe, fio verde solto, tubo de pasta no bolso. Cara e silhueta são as aprovadas: não mudar */
 export const HEROI0: Def = { ...V.HEROI, nos: true, segredos: true, id: "heroi0" };
-export const HEROI: Def = novo({ ...HEROI0, id: V.HEROI.id }, cH);
+export const HEROI_ANTES: Def = { ...novo(HEROI0, cH), id: "heroi-antes" };
+export const HEROI: Def = vestirHeroi(novo({ ...HEROI0, id: V.HEROI.id }, cH));
 /** a Lia: chiquinhas tortas (fez sozinha), elásticos diferentes, e um curativo igual ao dele, sem machucado embaixo */
 export const LIA0: Def = { ...V.LIA, torta: "#4fd0ff", face: { ...V.LIA.face, plaster: true }, id: "lia0" };
 export const LIA_ANTES: Def = { ...novo(LIA0, cL), id: "lia-antes" };

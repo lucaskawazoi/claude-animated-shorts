@@ -4,6 +4,7 @@ import { Balcao, Bandeja, EspadaPedra, Frente, MesaC, MesaGilC, Pedra, Planta, P
 import { Armario, CorredorBanho, Mural, PortaB } from "../../tp2b/lugar-banheiro";
 import { TetoCantina } from "./teto";
 import { EscolaFora, LenteLonge } from "./escola-fora";
+import { PECAS as SERVICO } from "../servico/bancada";
 /** uma linha por peça. `hoje` e `nova` chamam a MESMA casca: ela escolhe pela arte do plano. Centradas na origem */
 const nos = (f: (t: number) => React.ReactNode) => ({ nova: ({ t }: { t: number }) => <>{f(t)}</>, hoje: ({ t }: { t: number }) => <>{f(t)}</> });
 export const PECAS: Peca[] = [
@@ -27,4 +28,5 @@ export const PECAS: Peca[] = [
   { nome: "escolafora", cx: [9, 7, 9], c: [0, 3.5, 3], alto: 0.12, ry: 0.3, luz: "rua", nova: ({ t }) => <><LenteLonge /><group position={[0, 0.15, 0]}><EscolaFora t={t} abre={0.75} /></group></> },
   { nome: "escolaporta", cx: [4, 3.4, 1.8], c: [0, 1.95, 0.6], alto: 0.06, ry: 0.12, luz: "rua", nova: ({ t }) => <><LenteLonge /><group position={[0, 0.15, 0]}><EscolaFora t={t} abre={0.75} /></group></> },
   { nome: "escolaportao", cx: [3.8, 2.6, 1.2], c: [0.7, 1.25, 6.2], alto: 0.26, ry: 0.04, luz: "rua", nova: ({ t }) => <><LenteLonge /><group position={[0, 0.15, 0]}><EscolaFora t={t} abre={0.75} /></group></> },
+  ...SERVICO,
 ];
