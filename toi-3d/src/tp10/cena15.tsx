@@ -1,5 +1,6 @@
 // CENA 15 · Manhã. Silêncio, névoa, sol baixo. É a primeira luz diferente do filme inteiro.
 import React from "react";
+import { respira } from "./gente10";
 import type { Ctx, Saida } from "../v4/palco";
 import { Vivo } from "../v4/palco";
 import { F, M, PoseP, corre, seq, soma } from "../v4/atuar";
@@ -30,7 +31,7 @@ const Porta: React.FC<{ abre?: number; bate?: number }> = ({ abre = 0, bate = 0 
 const sonho = (cam: Saida["cam"], nos: React.ReactNode, abre = 0): Saida => ({ cam, foco: [0, 1, -2.6], faixa: 4, boke: 0.6, arte: 2, vin: 0, nevoa: ["#ffe6ee", 8, 40], luz: <>{luzSonho}{abre > 0 ? <pointLight position={[0, 1.2, -2.6]} color="#ffdf8a" intensity={14 * abre} distance={9} /> : null}</>, nos: <><CampoSonho />{nos}</> });
 const a15 = (c: Ctx): Saida => { const { tt } = c, b1 = aqui(c, palavra(15, 1, "bate")), va = aqui(c, ln(15, 2).a) - 0.25, bt = [b1, b1 + 0.22, b1 + 0.44].reduce((s, b) => s + (tt > b ? kick(tt - b, 40, 16) : 0), 0), X = (u: number) => mix(2.6, -2.32, ease("io", (u - va) / 1.55)), cam = { p: [2.1, 1.25, mix(3.4, 0.9, ease("io", (tt - va) / 1.8))] as V3, l: [0.1, 1.05, mix(0.6, -2.8, ease("io", (tt - va) / 1.6))] as V3, fov: 40 };
   const at = (u: number): S10 => { const z = X(u), v = u - va; return { p: v < 0 ? seq(u, [[0, [F.dormindo, { ny: 0.2, tu: 0.5 }]], [b1 + 0.05, [F.espanto, { np: -0.05, tu: 0, sh: 0.5 }], 0.1], [va - 0.2, [F.esperanca, { ag: 0.3, pit: 0.12, m0: M.tras, m1: M.segura }], 0.16]]) : v < 1.45 ? soma(seq(v, [[0, [F.alegre, corre(z * 7, 1), { o0: 1, o1: 1, fe: 0 }]]]), {}) : seq(v, [[1.45, [F.esperanca, { m1: [0.05, 0.2, 0.8], h1: "aberta", pit: 0.05 }]], [1.7, [F.esperanca, { h1: "punho", mc: 1 }], 0.1]]), w: { pos: [0.24, 0, z], ry: Math.PI, ...(v > 1.3 ? { w1: [[0.38, 1.02, -2.9], sm(1.3, 1.55, v)] as [V3, number] } : {}) } }; };
-  return sonho(cam, <><Porta bate={bt} /><Vivo d={HEROI} at={at} t={tt} t0={0} cam={cam.p} q={1100} seed={1} /></>); };
+  return sonho(cam, <><Porta bate={bt} /><Vivo d={HEROI} at={(t) => { const x = at(t); return { ...x, p: respira(x.p, t) }; }} t={tt} t0={0} cam={cam.p} q={1100} seed={1} /></>); };
 // (o campo é o mesmo do sonho da cena 3: é a mesma porta, e agora ela abre)
 // 15b · «Você abre.» · por trás dele: a luz entra pela fresta, cresce, toma o quadro inteiro. Atrás da porta não tem uma pessoa: tem um lago com sol.
 const b15 = (c: Ctx): Saida => { const { tt, d } = c, ab = ease("out", tt / 0.8), cam = { p: [0.1, 1.3, mix(-0.9, -1.75, ease("in", tt / d))] as V3, l: [0, 1.15, -4] as V3, fov: 42 }; const s = sonho(cam, <><Porta abre={ab} /><Vivo d={HEROI} at={() => ({ p: seq(0, [[0, [F.esperanca, { tu: 0 }]]]), w: { pos: [0.24, 0, -2.3], ry: Math.PI - 0.1, w1: [[-0.5 + 0.833 * Math.cos(1.5 * ab), 0.96, -2.87 - 0.833 * Math.sin(1.5 * ab)], 1 - sm(0.3, 0.6, ab)] } })} t={tt} t0={0} cam={cam.p} q={900} seed={1} /></>, ab); return { ...s, dom: <div style={{ position: "absolute", inset: 0, background: "#fff4cf", opacity: sm(d * 0.35, d * 0.92, tt) }} /> }; };
