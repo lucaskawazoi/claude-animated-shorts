@@ -5,9 +5,11 @@ import { Pose, PoseP, blend } from "../v4/atuar";
 import { sm } from "../v4/num";
 import { T, Tf } from "./tempo";
 
+/** Lucas, 24/12 4h02: «Apenas o nojo deve ser feio […] o estilo eh mais bonito estiloso esperto sagaz». As outras voltam para esta lista quando a folha bonita chegar; o lugar delas está guardado em `SALTOS` */
+const LIBERADAS = new Set(["nojo"]);
 /** a pose `p` saltando para a careta `ct` em `t0`; `presas` = a mão que está segurando algo não larga */
 export const salto = (p: Pose, u: number, t0: number, ct: string, segura = 0.62, presas: [boolean, boolean] = [false, false]): Pose => {
-  const k = sm(t0, t0 + 0.08, u) * (1 - sm(t0 + 0.08 + segura, t0 + 0.24 + segura, u)); if (k <= 0) return p;
+  const k = sm(t0, t0 + 0.08, u) * (1 - sm(t0 + 0.08 + segura, t0 + 0.24 + segura, u)); if (k <= 0 || !LIBERADAS.has(ct)) return p;
   const { ct: _c, cf: _f, ...corpo } = POSES[ct] as PoseP & Record<string, unknown>; void _c; void _f;
   for (const i of [0, 1] as const) if (presas[i]) for (const q of ["m", "h", "e"]) delete (corpo as Record<string, unknown>)[q + i];
   return { ...blend(p, corpo, k), ct, cf: k } as Pose; };
