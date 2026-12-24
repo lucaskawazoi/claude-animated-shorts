@@ -25,7 +25,7 @@ import { AVO, COLEGAS, LIA, MAE, NORA } from "./gente";
 import { EscolaFora } from "../pecas/cantina/escola-fora";
 import { SacadaLeo } from "./sacada";
 import { OnibusVivo } from "./onibus-vivo";
-import { PilarVivo, VigaUso } from "./pilar-vivo";
+import { PePilar, PilarVivo, VigaUso } from "./pilar-vivo";
 import { LuzPonte, PISO, PISTA, Pilar, Ponte, VIGA, fiosCidade, rnd } from "./lugar-ponte";
 
 export const VERM: [string, string, string] = ["#f0483e", "#b92a2c", "#ff7a66"];
@@ -61,7 +61,7 @@ type Extra = Partial<Saida> & { r?: number; brilho?: number; luzes?: number; cai
 /** a noite da ponte: cidade, pilar, vão, ônibus, fios. O que é de cada plano vem em `nos` */
 const N = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Extra = {}): Saida => { const { r = 3, brilho = 1, luzes = 1, cai = 0, k = 1, semFrente, bus, fios, op = 0.4, afina = 0.8, halo = 1.3, racha, semPonte, semPulso, semT, alvo = cam.l, sos, semAv, foge = c.t < 28.1 ? -1 : c.t - 28.3, ...resto } = o, L = longe(fios === undefined ? vivos(F900, luzes) : fios, cam.p);
   return { cam, luz: <LuzPonte alvo={alvo} r={r} k={k} T={semT ? undefined : TOPO} brilho={brilho} />, ao: 0.25, sat: 0.12, contraste: 0.1, vin: 0.24, nevoa: ["#2a2080", 60, 700], ...resto,
-    nos: (<><Cidade t={c.t} cam={cam.p} luz={luzes} sem={semAv ? ["ponte", "passeio", "avenida"] : sos ? ["ponte", "passeio"] : undefined} />{semPonte ? null : <><Pilar racha={racha} />{Math.hypot(cam.p[0], cam.p[1] - PISO, cam.p[2]) < 26 ? <PilarVivo t={c.t} cam={cam.p} cai={cai} treme={c.t > 26.4 ? 1 : c.t > 24.1 ? 0.6 : 0.3} foge={foge} /> : null}<Ponte cai={cai} semFrente={semFrente}>{semFrente ? null : <VigaUso t={c.t} />}{bus === null ? null : <Onibus t={c.t} tt={c.tt} cam={cam.p} pende={1} q={192} {...bus} />}</Ponte></>}{L ? <Fitas L={L} cam={cam.p} c={OURO} op={op} afina={afina} /> : null}{semPulso || !L ? null : <Pulsos L={L.filter((_, i) => i % 3 === 0)} t={c.t} n={420} k={0.34} />}{halo ? <Halo p={TOPO} s={halo} cam={cam.p} op={0.55} o={12} /> : null}{nos}</>) }; };
+    nos: (<><Cidade t={c.t} cam={cam.p} luz={luzes} sem={semAv ? ["ponte", "passeio", "avenida"] : sos ? ["ponte", "passeio"] : undefined} />{semPonte ? null : <><Pilar racha={racha} />{cam.p[1] > 10.5 || Math.hypot(cam.p[0], cam.p[2]) > 14 ? <PePilar t={c.t} /> : null}{Math.hypot(cam.p[0], cam.p[1] - PISO, cam.p[2]) < 26 ? <PilarVivo t={c.t} cam={cam.p} cai={cai} treme={c.t > 26.4 ? 1 : c.t > 24.1 ? 0.6 : 0.3} foge={foge} /> : null}<Ponte cai={cai} semFrente={semFrente}>{semFrente ? null : <VigaUso t={c.t} />}{bus === null ? null : <Onibus t={c.t} tt={c.tt} cam={cam.p} pende={1} q={192} {...bus} />}</Ponte></>}{L ? <Fitas L={L} cam={cam.p} c={OURO} op={op} afina={afina} /> : null}{semPulso || !L ? null : <Pulsos L={L.filter((_, i) => i % 3 === 0)} t={c.t} n={420} k={0.34} />}{halo ? <Halo p={TOPO} s={halo} cam={cam.p} op={0.55} o={12} /> : null}{nos}</>) }; };
 const Heroi: React.FC<{ c: Ctx; cam: Cam; at: (u: number) => { p: Pose; w: World }; q?: number; aceso?: number }> = ({ c, cam, at, q = 1024, aceso = 1.35 }) => <Vivo d={HEROI} at={at} t={c.tt} t0={0} cam={cam.p} q={q} seed={1} cabeca={aceso > 0.05 ? <Aceso s={aceso} /> : undefined} />;
 const FORCA: any = { ...POSE, sweat: 1 };
 const peito = (d: typeof LIA, s: { p: Pose; w: World }, v: V3 = [0, -0.2, 0.24]): V3 => noPeito(solve(d, s.p, s.w), v).p;

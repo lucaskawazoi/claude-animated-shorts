@@ -3,12 +3,13 @@
 import React from "react";
 import * as THREE from "three";
 import { G, ell } from "../paint";
-import { PI, V3, cl, mix, sm } from "../v4/num";
+import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { emis } from "../v4/coisas";
 import { Pombo } from "../v4/coisas-l1";
 import { Halo } from "./fios";
+import { Caixa } from "../pecas/formas";
 const Y = 8.03, VI = 9.2, ZF = -0.36, r = (n: number) => { const x = Math.sin(n * 57.3 + 4.1) * 43758.5453; return x - Math.floor(x); };
 export const pinta = (k: string, w: number, h: number, ppu: number, f: (g: G) => void) => toonM("#ffffff", "soft", desenho(`pilar-${k}`, w, h, ppu, f), { op: 0.999 });
 export const Pano: React.FC<{ p: V3; w: number; h: number; m: THREE.Material; rot?: V3; o?: number }> = ({ p, w, h, m, rot = [0, 0, 0], o = 1 }) => <mesh position={p} rotation={rot} material={m} renderOrder={o} receiveShadow><planeGeometry args={[w, h]} /></mesh>;
@@ -89,3 +90,10 @@ export const PilarVivo: React.FC<PilarVivoP> = ({ t, cam, cai = 0, treme = 0.25,
   {F >= 0 && F < 2 ? [0, 1, 2].map((i) => { const u = cl(F / 1.9); return <TM key={i} geo={GEO.sphL} c="#dfe5f7" p={[1.9 + 0.3 * i + 0.14 * Math.sin(F * 5 + i), Y + 0.5 + 0.2 * i - 0.42 * u, -1.3 + 0.2 * i]} r={[0, 0, Math.sin(F * 6 + i)]} s={[0.1, 0.02, 0.035]} ol={0.3} />; }) : null}
   <Caracol p={[1.02, Y + 0.3 + 0.011 * t, -2.88]} t={t} s={1.15} />
   <Po t={t} k={treme} /></>); };
+
+/** o pé do pilar na água: faixa molhada, anel de espuma que respira, e o reflexo dele (e da luz lá de cima) escorrendo para quem olha. Água em y = 0 */
+const espumaT = () => desenho("pilar-espuma", 8.4, 9.8, 60, (g: G) => { g.lineCap = "round"; for (let i = 0; i < 260; i++) { const a = rnd(i * 3) * 4, q = Math.floor(a), f = a - q, X = 2.66, Z = 3.36, fora = 0.03 + 0.85 * rnd(i * 7) ** 2.4, x = q === 0 ? -X + 2 * X * f : q === 1 ? X + fora : q === 2 ? X - 2 * X * f : -X - fora, y = q === 0 ? -Z - fora : q === 1 ? -Z + 2 * Z * f : q === 2 ? Z + fora : Z - 2 * Z * f, r = (0.05 + 0.13 * rnd(i * 11)) * (1 - 0.6 * fora); g.fillStyle = `rgba(226,232,255,${(0.75 - 0.6 * fora) * (0.5 + 0.5 * rnd(i))})`; g.beginPath(); ell(g, x, y, r * (q % 2 ? 0.7 : 1.7), r * (q % 2 ? 1.7 : 0.7)); g.fill(); } });
+const reflexoT = () => desenho("pilar-reflexo", 6, 14, 60, (g: G) => { for (let l = 0; l < 120; l++) { const u = l / 120, y = -7 + 14 * u, w = 2.6 * (1 - 0.35 * u) + 0.5 * (rnd(l * 3) - 0.5) * (0.3 + u), x = 0.5 * (rnd(l * 7) - 0.5) * u; g.fillStyle = `rgba(158,150,214,${0.62 * (1 - u) ** 1.3 * (rnd(l) > 0.24 * u + 0.12 ? 1 : 0.25)})`; g.fillRect(x - w, y, 2 * w, 0.085); if (rnd(l * 5) > 0.35) { const q = 0.22 + 0.6 * rnd(l * 9); g.fillStyle = `rgba(255,214,110,${0.75 * (1 - 0.75 * u)})`; g.fillRect(x * 1.6 - q / 2, y, q, 0.06); } } });
+export const PePilar: React.FC<{ t: number }> = ({ t }) => { const k = 1 + 0.012 * Math.sin(t * 1.7); return (<><Caixa s={[5.23, 0.85, 6.63]} rd={0.06} p={[0, 0.12 + 0.02 * Math.sin(t * 1.7), -2.2]} m="concreto" c="#3f3a72" o={{ m: 1.6, r: [0.18, 0.4], vz: [0.6, 0.15] }} />
+  <mesh position={[0, 0.05, -2.2]} rotation={[-Math.PI / 2, 0, 0]} scale={[k, k, 1]} renderOrder={3}><planeGeometry args={[8.4, 9.8]} /><meshBasicMaterial map={espumaT()} transparent depthWrite={false} opacity={0.85} color="#b9b6ee" /></mesh>
+  <mesh position={[0.05 * Math.sin(t * 1.3), 0.04, 8.1]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}><planeGeometry args={[6, 14]} /><meshBasicMaterial map={reflexoT()} transparent depthWrite={false} opacity={0.8} /></mesh></>); };
