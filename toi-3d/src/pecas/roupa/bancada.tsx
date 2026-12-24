@@ -21,6 +21,7 @@ import { PECAS as teo } from "./bancada-teo";
 const eu = (k: string, roupa2: Roupa2): Def => ({ ...HEROI, id: `heroi-${k}`, pessoa: { ...HEROI.pessoa, roupa2: { ...HEROI.pessoa!.roupa2, ...roupa2 } } });
 const ESTADOS = [eu("molhado", emEstado(MOLETOM, MOLHADO)), eu("tinta", emEstado(MOLETOM, tinta("#2f6fe0", 0.55))), eu("barro", emEstado(MOLETOM, BARRO)), eu("desbotado", emEstado(MOLETOM, desbotado(0.6)))], AVESSO = eu("avesso", MOLETOM_AVESSO);
 import { PECAS as nora } from "./bancada-nora";
+import { PECAS as avoHeroi } from "./bancada-avo-heroi";
 const PIJ = [vestePijama(M.VELHINHO, "avo"), vestePijama(M.PREFEITO, "prefeito"), vestePijama(LIA, "pato"), vestePijama(HEROI, "azul"), vestePijama(DUDA, "canudo"), vestePijama(TEO, "xadrez"), vestePijama(MAE, "bola")];
 import { PECAS as time } from "./bancada-time";
 let PULS: any;
@@ -55,4 +56,5 @@ export const PECAS: Peca[] = [
   ...mae,
   ...casacos,
   ...nora,
+  ...avoHeroi,
 ];
