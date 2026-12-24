@@ -25,6 +25,7 @@ import type { Plano7 } from "./ep7";
 import { em, ln, palavra } from "./tempo";
 import { CurativosCorpo, EUAZUL, JoelhoRalado, LIA2, Sexta, TEM, VOS, VOZINHA7, Vo } from "./gente7";
 import { LIA16, ROSCA16, TEO16 } from "./cena16";
+import { S15 } from "./subida15";
 import { AVO7 } from "./velho";
 import { Caixa7, Chuva7, Mala7, Tesourinha } from "./coisas7";
 import { LuzCoz } from "./casa7";
@@ -294,7 +295,7 @@ const p15k = (c: Ctx): SaidaC => { const { t, tt, d } = c, cam = { p: add3(RELOG
 export const PROVA15 = { r15, deita, T: { PL1, PL2, E0, E2, FIME, SAI, FRENTE, TV, PASSA, I2, RAMPA, T1, T2, T3, VOA, BATEJ, DOZE, PAROU } };
 void AVO7; void VOCE; void IRMA; void AMIGO; void H;
 
-export const C15: Plano7[] = [
+export const C15: Plano7[] = [...S15,
   { id: "15a1", t0: em(15, 1, 0, -0.3), ...RUA, f: p15a1 },
   { id: "15a2", t0: em(15, 2, 0, -0.1), ...RUA, f: p15a2 },
   { id: "15b1", t0: B1, ...RUA, f: p15b1 },
