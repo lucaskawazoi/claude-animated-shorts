@@ -6,6 +6,7 @@ import * as M from "../../cidade/moradores";
 import { PECAS as mae } from "./bancada-mae";
 import { Boneco, DOBRA, Dobras, Fila } from "./boneco";
 import { HEROI_PIJAMA } from "./pijama";
+import { vestePijama } from "./pijamas";
 import { PoteNovo } from "./Pote";
 import { MOLETOM } from "./moletom";
 import { MOLETOM_AVESSO } from "./avesso";
@@ -17,6 +18,7 @@ import { PECAS as teo } from "./bancada-teo";
 const eu = (k: string, roupa2: Roupa2): Def => ({ ...HEROI, id: `heroi-${k}`, pessoa: { ...HEROI.pessoa, roupa2: { ...HEROI.pessoa!.roupa2, ...roupa2 } } });
 const ESTADOS = [eu("molhado", emEstado(MOLETOM, MOLHADO)), eu("tinta", emEstado(MOLETOM, tinta("#2f6fe0", 0.55))), eu("barro", emEstado(MOLETOM, BARRO)), eu("desbotado", emEstado(MOLETOM, desbotado(0.6)))], AVESSO = eu("avesso", MOLETOM_AVESSO);
 import { PECAS as nora } from "./bancada-nora";
+const PIJ = [vestePijama(M.VELHINHO, "avo"), vestePijama(M.PREFEITO, "prefeito"), vestePijama(LIA, "pato"), vestePijama(HEROI, "azul"), vestePijama(DUDA, "canudo"), vestePijama(TEO, "xadrez"), vestePijama(MAE, "bola")];
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 export const PECAS: Peca[] = [
   { nome: "pote", cx: [0.27, 0.34, 0.27], nova: () => <PoteNovo p={[0, 0, 0]} /> },
@@ -32,6 +34,7 @@ export const PECAS: Peca[] = [
   ...([["passantes-1", M.PASSANTES.slice(0, 4), 0.1], ["passantes-2", M.PASSANTES.slice(4), 0.1], ["passantes-costas", M.PASSANTES, 3.0]] as [string, Def[], number][]).map(([nome, ds, ry]): Peca => ({ nome, cx: [ds.length > 4 ? 3 : 1.7, 1.3, 0.6], c: [0, 0.78, 0], ry: 0.12, alto: 0.08, nova: ({ t }) => <Fila ds={ds} t={t} passo={0.74} ry={ry} />, hoje: ({ t }) => <Fila ds={ds} t={t} passo={0.74} ry={ry} /> })),
   { nome: "moletom-estados", cx: [1.7, 1.2, 0.6], c: [0, 0.64, 0], ry: 0.12, alto: 0.08, nova: ({ t }) => <Fila ds={ESTADOS} t={t} /> },
   { nome: "moletom-arregacado", cx: [1.1, 0.7, 0.6], c: [0, 0.52, 0], ry: 0.1, alto: 0.1, nova: ({ t }) => <><Boneco d={{ ...HEROI, id: "heroi-arr", manga: 0.66 }} x={-0.34} t={t} /><Boneco d={{ ...HEROI, id: "heroi-arr2", manga: 0.66 }} x={0.34} p={DOBRA[2]} t={t} /></> },
+  { nome: "pijamas", cx: [2.2, 1.0, 0.6], c: [0, 0.6, 0], ry: 0.1, alto: 0.08, nova: ({ t }) => <Fila ds={PIJ} t={t} passo={0.62} /> },
   { nome: "moletom-avesso", cx: [1.1, 0.7, 0.6], c: [0, 0.52, 0], ry: 0.1, alto: 0.1, nova: ({ t }) => <><Boneco d={AVESSO} x={-0.34} t={t} /><Boneco d={{ ...AVESSO, id: "heroi-avesso2" }} x={0.34} ry={2.8} t={t} /></> },
   { nome: "moletom-costas", cx: [0.62, 0.6, 0.5], c: [0, 0.52, 0], ry: 0.3, alto: 0.2, nova: ({ t }) => <Boneco d={HEROI} ry={2.9} t={t} />, hoje: ({ t }) => <Boneco d={HEROI} ry={2.9} t={t} /> },
   ...lia,
