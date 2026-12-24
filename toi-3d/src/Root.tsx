@@ -1,3 +1,4 @@
+import { Capas10, N_CAPAS10 } from "./tp10/capa";
 import { FIMA, FolhaAdultos } from "./elenco/FolhaAdultos";
 import { FIMP, Porta } from "./elenco/porta";
 import { FIME, FolhaElenco } from "./elenco/Folha";
@@ -70,6 +71,7 @@ export const Root: React.FC = () => (
     <Composition id="PORTAleve" component={Porta} defaultProps={{ leve: true }} durationInFrames={Math.round(FIMP * 12)} fps={12} width={640} height={360} />
     <Composition id="PORTAlista" component={Porta} defaultProps={{ lista: [0] } as { leve?: boolean; lista?: number[] }} calculateMetadata={({ props }) => ({ durationInFrames: Math.max(1, (props.lista as number[] | undefined)?.length ?? 1) })} durationInFrames={1} fps={25} width={1920} height={1080} />
     <Composition id="TP2Bcapa" component={Capas2} durationInFrames={N_CAPAS2} fps={25} width={1920} height={1080} />
+    <Composition id="TP10capa" component={Capas10} durationInFrames={N_CAPAS10} fps={25} width={1920} height={1080} />
     <Composition id="CNVcapa" component={Capas} durationInFrames={CAPAS.length} fps={25} width={1920} height={1080} />
     {/* canal novo, ep. 2 (TP2): folha do elenco e o plano único da janela */}
     <Composition id="TP2folha" component={Folha2} durationInFrames={N_FOLHA2} fps={25} width={1920} height={1080} />
