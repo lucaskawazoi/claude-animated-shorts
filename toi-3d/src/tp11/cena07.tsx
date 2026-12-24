@@ -179,5 +179,5 @@ export const CENA07: Plano11[] = cena([
   ["7a", T7a, p7a, NO_LARGO], ["7a.2", T7a2, p7a2, NO_LARGO], ["7b", T7b, p7b, NO_LARGO], ["7b.2", T7b2, p7b2, NO_LARGO], ["7c", A("7.3") - 0.12, p7c, NO_LARGO], ["7d", T7d, p7d, NO_LARGO], ["7d.2", T7d2, p7d2, NO_LARGO],
   ["7e", T7e, p7e, DE_MEL], ["7e.2", T7e2, p7e2, DE_MEL], ["7f", T7f, p7f as any], ["7f.2", T7f2, p7f2 as any], ["7f.3", T7f3, p7f3 as any], ["7g", T7g, p7g as any], ["7g.2", T7g2, p7g2 as any], ["7g.3", T7g3, p7g3 as any],
   ["7h", T7h, p7h as any], ["7h.2", T7h2, p7h2 as any], ["7i", T7i, p7i as any], ["7i.2", T7i2, p7i2 as any],
-  ["7j", T7j, p7j, NO_DEGRAU], ["7j.2", T7j2, p7j2, NO_DEGRAU], ["7j.3", T7j3, p7j3, NO_DEGRAU], ["7k", T7k, p7k, { ...NO_DEGRAU, hora: 6.9, atraso: 3.5 }], ["7k.2", T7k2, p7k2, { ...NO_DEGRAU, hora: 7.2, atraso: 1.5 }],
+  ["7j", T7j, p7j, NO_DEGRAU], ["7j.2", T7j2, p7j2, NO_DEGRAU], ["7j.3", T7j3, p7j3, NO_DEGRAU], ["7k", T7k, p7k, { ...NO_DEGRAU, hora: 6.9, atraso: 3.5, semGente: ["casa", "passeio"] }], ["7k.2", T7k2, p7k2, { ...NO_DEGRAU, hora: 7.2, atraso: 1.5 }],
 ]);
