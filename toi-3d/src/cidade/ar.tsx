@@ -10,6 +10,9 @@ import { V3, dist3 } from "../v4/num";
 import { PlanoId } from "../v4/palco";
 import { CEU_GLSL, UC, ceuM, poeHora } from "./materia";
 import type { Hora } from "./horas";
+import { ARTE, poeArte } from "../pecas/arte";
+import { useTexturas } from "../pecas/materia";
+import { ceu2M } from "../pecas/rua/ceu";
 
 export type Olho = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
 const monta = (c: Olho, asp: number, q = new THREE.PerspectiveCamera()) => { q.fov = c.fov; q.aspect = asp; q.near = c.near ?? 0.08; q.far = c.far ?? 2600; q.up.set(0, 1, 0); q.position.set(...c.p); q.lookAt(...c.l); if (c.roll) q.rotateZ(c.roll); q.updateProjectionMatrix(); q.updateMatrixWorld(); return q; };
@@ -21,7 +24,9 @@ void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out ve
   bool ceuzao = depth > .999995; float LL = ceuzao ? 2600. : L;
   float a = exp(-max(camP.y - base, 0.) / uAlt), k = d.y / uAlt, I = abs(k * LL) < 1e-3 ? LL : (1. - exp(-clamp(k * LL, -40., 40.))) / k; float f = 1. - exp(-uDens * 3.2 * a * min(I, 4000.)); float longe = ceuzao ? 0. : 1. - exp(-L * uDens * .55);
   vec3 h = ceuLiso(normalize(vec3(d.x, .05, d.z))); vec3 fc = mix(uNev, h, .5) + uHalo * .30 * pow(s, 5.) * (1. - uNoite);
-  vec3 c = mix(cor.rgb, h, min(longe, .92)); c = mix(c, fc, min(f, teto) * (ceuzao ? .75 : 1.)); sai = vec4(c, cor.a); }`, { attributes: EffectAttribute.DEPTH, uniforms: new Map<string, THREE.Uniform>([...Object.entries(UC).filter(([k]) => !["uJan", "uAcesa", "uMolha", "uTin"].includes(k)) as unknown as [string, THREE.Uniform][], ["invVP", new THREE.Uniform(new THREE.Matrix4())], ["camP", new THREE.Uniform(new THREE.Vector3())], ["base", new THREE.Uniform(0)], ["teto", new THREE.Uniform(0.94)]]) }); } }
+  vec3 c = mix(cor.rgb, h, min(longe, .92)); c = mix(c, fc, min(f, teto) * (ceuzao ? .75 : 1.)); if (ceuzao) c = mix(c, vec3(1.35, 1.2, .85), .95 * (1. - uNoite) * smoothstep(.99925, .99960, dot(d, uSolD)));
+  if (ceuzao && uNoite > .01) { float q = dot(d, uSolD); vec3 m = d - uSolD * q; c += vec3(.26, .32, .56) * uNoite * (.75 * pow(max(q, 0.), 130.) + .25 * pow(max(q, 0.), 24.)); c = mix(c, vec3(1.16, 1.09, .92) * (.8 + .24 * smoothstep(.3, .62, vn(m.xy * 46. + 7.))), uNoite * smoothstep(.99826, .99837, q)); } /* a lua: 6,6 graus de largura, onde a luz da noite nasce */
+  sai = vec4(c, cor.a); }`, { attributes: EffectAttribute.DEPTH, uniforms: new Map<string, THREE.Uniform>([...Object.entries(UC).filter(([k]) => !["uJan", "uAcesa", "uMolha", "uTin"].includes(k)) as unknown as [string, THREE.Uniform][], ["invVP", new THREE.Uniform(new THREE.Matrix4())], ["camP", new THREE.Uniform(new THREE.Vector3())], ["base", new THREE.Uniform(0)], ["teto", new THREE.Uniform(0.94)]]) }); } }
 class BorraFx extends Effect { constructor() { super("BorraFx", REC + /* glsl */ `
 uniform mat4 VPa; uniform float forca, asp;
 void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out vec4 sai) {
@@ -38,20 +43,21 @@ const Fx: React.FC<{ cam: Olho; antes?: Olho; asp: number; H: Hora; borra: numbe
   return <><primitive object={a} dispose={null} /><primitive object={b} dispose={null} /><Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.25} intensity={0.35 + 0.75 * H.jan} radius={0.72} /><primitive object={c} dispose={null} /></>; };
 const Lente: React.FC<{ c: Olho; asp: number }> = ({ c, asp }) => { const { camera, scene, gl } = useThree(); React.useMemo(() => { const g = gl.getContext(), e = g.getExtension("WEBGL_debug_renderer_info"); console.log(">> placa: " + (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "?")); }, [gl]); monta(c, asp, camera as THREE.PerspectiveCamera); scene.fog = null; return null; };
 /** céu inteiro, sempre atrás de tudo */
-export const CeuCidade: React.FC = () => { const m = React.useMemo(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), ceuM()); q.frustumCulled = false; q.renderOrder = -30; return q; }, []); return <primitive object={m} />; };
+export const CeuCidade: React.FC = () => { const a2 = ARTE.v === 2, m = React.useMemo(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), a2 ? ceu2M() : ceuM()); q.frustumCulled = false; q.renderOrder = -30; return q; }, [a2]); return <primitive object={m} />; };
 /** sol (ou lua) da hora, com a sombra presa em volta de `alvo` */
 export const LuzCidade: React.FC<{ H: Hora; alvo: V3; r: number; k?: number; map?: number; /** clareia o rosto virado para a câmera */ frente?: V3 }> = ({ H, alvo, r, k = 1, map = 4096, frente }) => {
-  const L = React.useMemo(() => { const l = new THREE.DirectionalLight(); l.castShadow = true; l.shadow.mapSize.set(map, map); l.shadow.radius = 2.2; return l; }, [map]), far = Math.max(160, r * 5), D = far * 0.5, [x, y, z] = H.dir, tx = (2 * r) / map; L.color.set(H.sol); L.intensity = H.si * k; L.shadow.bias = -0.00012; L.shadow.normalBias = Math.max(0.02, tx * 1.7);
+  const L = React.useMemo(() => { const l = new THREE.DirectionalLight(); l.castShadow = true; l.shadow.mapSize.set(map, map); l.shadow.radius = 2.2; return l; }, [map]), far = Math.max(160, r * 5), D = far * 0.5, [x, y, z] = H.dir, tx = (2 * r) / map; L.color.set(H.sol); L.intensity = H.si * k; L.shadow.bias = -0.00012; L.shadow.normalBias = Math.max(0.02, tx * 1.7); L.shadow.radius = ARTE.v === 2 ? (0.045 * far) / (2 * r) : 2.2;
   L.position.set(alvo[0] + x * D, alvo[1] + y * D, alvo[2] + z * D); L.target.position.set(...alvo); L.target.updateMatrixWorld(); const s = L.shadow.camera; s.left = s.bottom = -r; s.right = s.top = r; s.near = 1; s.far = far; s.updateProjectionMatrix();
   return <><hemisphereLight args={[H.hs, H.hc, H.hi * k]} /><primitive object={L} /><primitive object={L.target} />{frente ? <directionalLight position={frente} intensity={0.35} /> : null}</>; };
-export type Quadro = { cam: Olho; /** a câmera meio obturador antes: dá o borrão */ antes?: Olho; hora: number; t: number; nos: React.ReactNode; sombra?: { p: V3; r: number }; foco?: number; faixa?: number; boke?: number; borra?: number; ao?: number; sat?: number; con?: number; vin?: number; exp0?: number; acesa?: number; molha?: number; nuvens?: number; dom?: React.ReactNode };
+export type Quadro = { /** 2 = arte nova (matéria, janela funda, folha, sem contorno no cenário) */ arte?: 1 | 2; /** outro lugar para o sol, em graus: [do leste para o sul, altura] */ sol?: [number, number]; /** multiplica a névoa da hora */ nevoa?: number; cam: Olho; /** a câmera meio obturador antes: dá o borrão */ antes?: Olho; hora: number; t: number; nos: React.ReactNode; sombra?: { p: V3; r: number }; foco?: number; faixa?: number; boke?: number; borra?: number; ao?: number; sat?: number; con?: number; vin?: number; exp0?: number; acesa?: number; molha?: number; nuvens?: number; dom?: React.ReactNode };
 /** a tela da cidade: `leve` = sem oclusão, desfoque nem brilho (conferência rápida) */
-export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: number; chave?: string }> = ({ q, leve, w, h, chave = "cidade" }) => { const H = poeHora(q.hora, q.t, { acesa: q.acesa, molha: q.molha, nuvens: q.nuvens }), s = q.sombra ?? { p: q.cam.l, r: Math.max(14, dist3(q.cam.p, q.cam.l) * 1.3) };
-  return (<AbsoluteFill style={{ background: H.hor, overflow: "hidden" }}><ThreeCanvas width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }} camera={{ fov: q.cam.fov, position: q.cam.p, near: 0.08, far: 2600 }}>
+export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: number; chave?: string }> = ({ q, leve, w, h, chave = "cidade" }) => { const temTx = useTexturas(q.arte === 2); poeArte(q.arte ?? 1); const a2 = q.arte === 2, H = poeHora(q.hora, q.t, { acesa: q.acesa, molha: q.molha, nuvens: q.nuvens, sol: q.sol, nevoa: (q.nevoa ?? 1) * (a2 ? 0.6 : 1) }), s = q.sombra ?? { p: q.cam.l, r: Math.max(14, dist3(q.cam.p, q.cam.l) * 1.3) };
+  if (!temTx) return <AbsoluteFill />;
+  return (<AbsoluteFill style={{ background: H.hor, overflow: "hidden" }}><ThreeCanvas key={ARTE.v} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }} camera={{ fov: q.cam.fov, position: q.cam.p, near: 0.08, far: 2600 }}>
     <Lente c={q.cam} asp={w / h} /><CeuCidade /><LuzCidade H={H} alvo={s.p} r={s.r} map={leve ? 2048 : 4096} /><PlanoId.Provider value={chave}>{q.nos}</PlanoId.Provider>
-    {leve ? <EffectComposer multisampling={0}><Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? 0.24} con={q.con ?? 0.2} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} /></EffectComposer> : <EffectComposer multisampling={4}>
-      <N8AO aoRadius={q.ao ?? 1.6} distanceFalloff={0.6} intensity={1.5} color="#2c2466" halfRes />
+    {leve ? <EffectComposer multisampling={0}><Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} /></EffectComposer> : <EffectComposer multisampling={4}>
+      <N8AO aoRadius={q.ao ?? 1.6} distanceFalloff={0.6} intensity={a2 ? 1.9 : 1.5} color={a2 ? "#241a30" : "#2c2466"} halfRes />
       {q.foco ? <DepthOfField worldFocusDistance={q.foco} worldFocusRange={q.faixa ?? q.foco * 0.9} bokehScale={(q.boke ?? 1.4) * (h / 1080)} /> : <></>}
-      <Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? 0.24} con={q.con ?? 0.2} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} />
+      <Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} />
     </EffectComposer>}
   </ThreeCanvas>{q.dom ? <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${w / 1920})`, transformOrigin: "0 0" }}>{q.dom}</div> : null}</AbsoluteFill>); };

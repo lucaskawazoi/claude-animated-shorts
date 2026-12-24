@@ -17,7 +17,7 @@ export const CARA: Record<string, Partial<Def["face"]>> = { bia: { bw: 0.044, pi
 /** a coisa que cada um não tira da cabeça: muda a silhueta e diz quem é de longe */
 const FITA = new THREE.TorusGeometry(0.56, 0.035, 10, 40, Math.PI), FOLHA = new THREE.CapsuleGeometry(0.05, 0.12, 4, 12);
 const Petala: React.FC<{ p: V3; k: number; c: string }> = ({ p, k, c }) => { const q = Math.atan2(p[0], p[2]); return <group position={p} rotation={[-Math.asin(cl(p[1] / Math.hypot(...p), -1, 1)), q, 0, "YXZ"]} scale={k}>{[0, 1, 2, 3, 4].map((i) => <TM key={i} geo={GEO.sphM} c={c} p={[Math.cos(i * 1.257) * 0.075, Math.sin(i * 1.257) * 0.075, 0]} s={[0.095, 0.095, 0.05]} ol={0.7} />)}<TM geo={GEO.sphM} c="#ffc42e" p={[0, 0, 0.03]} s={[0.075, 0.075, 0.06]} noOl /></group>; };
-const Coisa: React.FC<{ id: string }> = ({ id }) => id === "bia" ? <group position={[-0.4, 0.24, 0.33]} rotation={[0, -0.88, 0.5]}>{[0, 1].map((i) => <TM key={i} geo={GEO.capo} c={i ? "#4fd0ff" : "#ff5a8a"} p={[0, i * 0.075, 0]} r={[0, 0, Math.PI / 2]} s={[0.04, 0.075, 0.04]} ol={0.7} />)}</group>
+export const Coisa: React.FC<{ id: string }> = ({ id }) => id === "bia" ? <group position={[-0.4, 0.24, 0.33]} rotation={[0, -0.88, 0.5]}>{[0, 1].map((i) => <TM key={i} geo={GEO.capo} c={i ? "#4fd0ff" : "#ff5a8a"} p={[0, i * 0.075, 0]} r={[0, 0, Math.PI / 2]} s={[0.04, 0.075, 0.04]} ol={0.7} />)}</group>
   : id === "davi" ? <group position={[0.5, 0.36, 0.08]} rotation={[0.5, 0, -0.95]}><TM geo={GEO.cyl} c="#ffc42e" p={[0, 0.06, 0]} s={[0.05, 0.34, 0.05]} ol={0.75} /><TM geo={GEO.cyl} c="#ff7fae" p={[0, 0.26, 0]} s={[0.055, 0.07, 0.055]} ol={0.75} /></group>
   : id === "ravi" ? <group position={[0, -0.01, 0.545]} rotation={[0, 0, 0.12]}><TM geo={GEO.capo} c="#fff3dc" r={[0, 0, Math.PI / 2]} s={[0.055, 0.05, 0.04]} ol={0.6} /></group>
   : id === "cora" ? <><Petala p={[-0.37, 0.38, 0.33]} k={1.05} c="#ffffff" /><Petala p={[-0.5, 0.2, 0.22]} k={0.75} c="#ffd0e4" /></>
@@ -25,7 +25,7 @@ const Coisa: React.FC<{ id: string }> = ({ id }) => id === "bia" ? <group positi
   : id === "yuki" ? <group rotation={[-0.12, 0, 0]}><TM geo={FITA} c="#ff6a3d" p={[0, 0.02, 0]} s={[1, 1.04, 1.4]} ol={0.8} />{[-1, 1].map((e) => <group key={e} position={[e * 0.575, -0.04, 0]}><TM geo={GEO.sphM} c="#ff6a3d" s={[0.13, 0.25, 0.25]} ol={0.85} /><TM geo={GEO.sphM} c="#fff3dc" p={[e * 0.045, 0, 0]} s={[0.07, 0.12, 0.12]} noOl /></group>)}</group>
   : id === "beto" ? <Petala p={[0.28, 0.26, 0.48]} k={0.85} c="#4fd0ff" /> : id === "mel" ? <Petala p={[0.42, 0.27, 0.27]} k={0.8} c="#ff7fae" /> : null;
 /** orelha onde o cabelo deixa ver, e o nariz só de perfil */
-const TAPA = new Set(["bob", "liso", "mechao", "afro"]);
+export const TAPA = new Set(["bob", "liso", "mechao", "afro"]);
 const Extras: NonNullable<Pessoa["Extras"]> = ({ d, p, lod, az }) => { const v = Math.abs(az), nar = sm(0.7, 1.15, v) * sm(2.2, 1.9, v), n = d?.face.nose ?? 0.9, tapa = TAPA.has(d?.hair as string); return (<>
   {nar > 0.03 ? <TM geo={GEO.sphM} c={d?.skin ?? "#ffffff"} mk="skin" p={[0, -0.09 + 0.008 * cl(p.mc), 0.475 + 0.02 * nar]} s={[0.1 * n * nar, 0.095 * n * nar, 0.14 * n * nar]} ol={0.85 * nar} /> : null}
   {lod < 2 ? <Coisa id={(d?.id ?? "").split("-")[0]} /> : null}
@@ -47,4 +47,4 @@ const perna = (i: number, q?: Def) => { const c = q!.legs; return tecido(`turma-
   for (const x of [-0.5, 0.5]) { const gr = g.createRadialGradient(x, 0.02, 0.02, x, 0.02, 0.2 + 0.04 * i); gr.addColorStop(0, "rgba(255,255,255,0.3)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(-0.5, -0.3, 1, 0.6); } g.strokeStyle = "rgba(255,240,210,0.45)"; g.lineWidth = 0.007; g.setLineDash([0.018, 0.012]); for (const x of [-0.24, 0.24]) { g.beginPath(); g.moveTo(x, -0.5); g.lineTo(x, 0.5); g.stroke(); } g.setLineDash([]); }, (g) => { g.fillStyle = "#808080"; g.fillRect(-0.5, -0.5, 1, 1); g.lineWidth = 0.007; for (let k = -1; k < 1.6; k += 0.02) { g.strokeStyle = Math.round(k / 0.02) % 2 ? "#b0b0b0" : "#505050"; g.beginPath(); g.moveTo(-0.5, 0.5 - k * 0.9); g.lineTo(0.5, -0.02 - k * 0.9); g.stroke(); } }, 0.7); };
 const C = new Map<string, Pessoa>();
 /** corpo da turma: um por rosto; a cor e o desenho da roupa vêm sempre de quem usa (`{...LEO, top}` funciona) */
-export const corpoTurma = (id: string): Pessoa => { let p = C.get(id); if (!p) { p = { forma: formaDe(id), perfil: 0.38, Extras, blusa, manga, punho, perna, ruga: (u, d) => 1 + 0.05 * d * Math.sin(u * 46) * gau(u - 0.5, 0.18) }; C.set(id, p); } return p; };
+export const corpoTurma = (id: string): Pessoa => { let p = C.get(id); if (!p) { p = { forma: formaDe(id), perfil: 0.38, Extras, comum: blusa, blusa, manga, punho, perna, ruga: (u, d) => 1 + 0.05 * d * Math.sin(u * 46) * gau(u - 0.5, 0.18) }; C.set(id, p); } return p; };

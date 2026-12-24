@@ -64,6 +64,7 @@ export const F: Record<string, PoseP> = {
   tonto: { ...FACE0, cv: 0.5, o0: 0.9, o1: 0.55, mv: 0.9, mw: 0.6, a0: 0.5, a1: 0.3, b0: 0.4, b1: -0.1, gx: -0.6, gy: 0.4 },
   dor: { ...FACE0, o0: 0, o1: 0, fe: 0, la: 0.9, mo: 0.6, te: 1, mc: -0.5, mw: 0.9, a0: 0.4, a1: 0.4, b0: -0.35, b1: -0.35, tears: 0, line: 1 },
   vesgo: { ...FACE0, cv: 1, o0: 1.1, o1: 1.1, mo: 0.18, mr: 0.7, mw: 0.42, a0: 0.4, a1: 0.4, b0: 0.6, b1: 0.6 },
+  mentira: { ...FACE0, me: 1, mc: 0.6, mw: 0.6, gx: 0.45, b0: 0.45, b1: 0.45, a0: 0.15, a1: 0.15 },
   shh: { ...FACE0, o0: 0.55, o1: 0.62, la: 0.1, mo: 0.13, mr: 1, mw: 0.4, b0: 0.1, b1: 0.6 },
   fofo: { ...FACE0, o0: 1.25, o1: 1.25, es: 1.16, mc: 0.5, mw: 0.32, a0: 0.55, a1: 0.55, b0: 0.4, b1: 0.4, blush: 0.35, tears: 0.3 },
 };
@@ -142,7 +143,7 @@ export const redemoinho = (t: number, w = 34): PoseP => { const f = (p: number):
 
 // ---------------- esqueleto ----------------
 /** peças que são só de uma pessoa: o esqueleto e a atuação continuam os de todos (`elenco/duda-corpo.tsx` é o modelo) */
-export type Pessoa = { /** ponto da pele para a direção (x, y, z), já deformado por sorriso e boca aberta */ forma?: (x: number, y: number, z: number, p: Pose, o: number[]) => void; /** de perfil, o rosto escorrega esse tanto (rad) para o lado da câmera, como no desenho à mão */ perfil?: number;
+export type Pessoa = { /** a roupa da arte 2 (pecas/roupa/Corpo.tsx) */ roupa2?: import("../pecas/roupa/Corpo").Roupa2; /** a blusa genérica da turma: quem ainda a usa veste o guarda-roupa da arte 2 */ comum?: Pessoa["blusa"]; /** ponto da pele para a direção (x, y, z), já deformado por sorriso e boca aberta */ forma?: (x: number, y: number, z: number, p: Pose, o: number[]) => void; /** de perfil, o rosto escorrega esse tanto (rad) para o lado da câmera, como no desenho à mão */ perfil?: number;
   Cabelo?: React.FC<{ sx: number; sz: number; tu: number; lod: number; p: Pose; /** quanto o topete gira para a câmera (rad) */ gira?: number; /** boné: tira, inclina, raio-x (0..1) */ semBone?: boolean; inc?: number; rx?: number }>; /** grossura da perna ao longo dela (u 0..1), multiplica */ perfilPerna?: (u: number) => number; /** roupa que sai do corpo (avental, saia, bolso cheio): quanto a mão para antes, por altura (0 quadril, 1 pescoço) */ folga?: (u: number) => number; Extras?: React.FC<{ d?: Def; p: Pose; lod: number; sx: number; sz: number; t: number; /** de que lado está a câmera (rad; 0 = de frente) */ az: number }>; Gola?: React.FC<{ p: Pose; lod: number; sx: number; sz: number }>; /** preso no peito; `r` = raio do corpo ali */ Peito?: React.FC<{ sx: number; sz: number; t: number; r: number; p?: Pose }>;
   Mao?: React.FC<{ h: Hand; s: number; k?: number; lod: number }>; Pe?: React.FC<{ d: Def; lod: number; i: number }>; Barra?: React.FC<{ r: number; /** 0 | 1: qual perna */ i?: number }>; blusa?: (d?: Def) => THREE.Material; manga?: (ponta?: boolean, d?: Def) => THREE.Material; punho?: (d?: Def) => THREE.Material; perna?: (i: number, d?: Def) => THREE.Material; prof?: number[]; ruga?: (u: number, dobra: number) => number };
 export type Def = { pessoa?: Pessoa; id: string; k: number; ink: string; skin: string; leg: number; foot: number; torso: number; sh: number; hip: number; arm: number; aR: number; lR: number; girth: number; depth: number; prof?: number[]; neck: number; headK: number;

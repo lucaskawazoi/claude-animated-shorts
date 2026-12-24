@@ -5,6 +5,8 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { G, ell, rrect } from "../paint";
 import { PI, V3, cl, mix, rnd } from "./num";
+import { arte2 } from "../pecas/arte";
+import { mat as matP } from "../pecas/materia";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
 
 const bc = new Map<string, THREE.BufferGeometry>();
@@ -13,7 +15,7 @@ const rbox = (s: V3, r: number) => { const k = `${s}|${r}`; let g = bc.get(k); i
 export const Cx: React.FC<{ s: V3; p?: V3; r?: V3; c: string; rd?: number; ol?: number; noOl?: boolean; map?: THREE.Texture; rs?: boolean; mk?: "body" | "soft" | "skin" }> = ({ s, p, r, c, rd = 0.04, ol, noOl, map, rs = true, mk = "soft" }) => <TM geo={rbox(s, rd)} c={c} p={p} r={r} ol={ol} noOl={noOl} mk={mk} map={map} rs={rs} />;
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 /** chão e parede grande: cor chapada que recebe sombra nítida */
-export const chaoM = (c: string, map?: THREE.Texture) => { const k = `${c}|${map?.uuid}`; let m = mats.get(k); if (!m) { m = new THREE.MeshStandardMaterial({ color: c, map: map ?? null, roughness: 1, metalness: 0 }); mats.set(k, m); } return m; };
+export const chaoM = (c: string, map?: THREE.Texture): THREE.MeshStandardMaterial => { if (arte2()) return matP("liso", c, { map, gasto: 0 }); const k = `${c}|${map?.uuid}`; let m = mats.get(k); if (!m) { m = new THREE.MeshStandardMaterial({ color: c, map: map ?? null, roughness: 1, metalness: 0 }); mats.set(k, m); } return m; };
 
 // ---------------- céu ----------------
 export const Ceu: React.FC<{ alto?: string; baixo?: string; nuvens?: boolean; t?: number; r?: number }> = ({ alto = "#2f86e6", baixo = "#bfe6ff", nuvens = true, t = 0, r = 420 }) => {
