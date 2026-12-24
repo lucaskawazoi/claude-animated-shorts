@@ -9,9 +9,11 @@ import { obra } from "../malhas";
 import { pisoAv } from "../mapa";
 import { M, Obra, Op, guarda, mescla, rnd } from "../obra";
 import { UC, cidadeM } from "../materia";
+import { arte2 } from "../../pecas/arte";
+import { cidade2M } from "../../pecas/rua/materia-rua";
 
 /** a matéria da cidade com luz rebatida: brinquedo em contraluz continua colorido (amarelo na sombra virava marrom) */
-const CH = new Map<number, THREE.Material>(), cheiaM = (luz: number) => CH.get(luz) ?? (() => { const m = cidadeM(), f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("outgoingLight += gEmi;", `outgoingLight += gEmi + diffuseColor.rgb * ${luz.toFixed(3)} * (1. - .68 * uNoite);`); }; const k = m.customProgramCacheKey(); m.customProgramCacheKey = () => `${k}|cheia${luz}`; CH.set(luz, m); return m; })();
+const CH = new Map<number, THREE.Material>(), cheiaM = (luz: number) => arte2() ? CH.get(-luz) ?? (() => { const m = cidade2M({ luz }); CH.set(-luz, m); return m; })() : CH.get(luz) ?? (() => { const m = cidadeM(), f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("outgoingLight += gEmi;", `outgoingLight += gEmi + diffuseColor.rgb * ${luz.toFixed(3)} * (1. - .68 * uNoite);`); }; const k = m.customProgramCacheKey(); m.customProgramCacheKey = () => `${k}|cheia${luz}`; CH.set(luz, m); return m; })();
 const LA = 60, moldes = new Map<string, THREE.Group>();
 const molde = (nome: string, f: (o: Obra) => void, luz = 0.25) => { let g = moldes.get(nome); if (!g) { g = obra(`p-${nome}`, (o) => void o.em([LA, 0, LA], 0, () => f(o)), 1e6, 1e9, 1e9).G; for (const m of g.children as THREE.Mesh[]) { m.position.set(-LA, 0, -LA); m.visible = true; if (m.castShadow) m.material = cheiaM(luz); } moldes.set(nome, g); } return g; };
 /** objeto desenhado em `Obra` e movido inteiro. O nome é a chave: a mesma peça pode aparecer muitas vezes */
