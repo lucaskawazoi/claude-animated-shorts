@@ -4,12 +4,15 @@
 import React from "react";
 import * as THREE from "three";
 import { Vivo, Ctx, Cam, Saida } from "../v4/palco";
-import { Def, Pose, PoseP, World, solve } from "../v4/atuar";
+import { Def, F, Pose, PoseP, World, seq, solve } from "../v4/atuar";
 import { V3, cl, mix, sm } from "../v4/num";
 import { GEO, TM, Traco, toonM } from "../v4/malha";
 import { mundo } from "../v4/util-l2";
+import { Cx } from "../v4/mundo";
+import { Bici } from "../v4/lugar-rua";
 import { HEROI } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";
+import { P, geo } from "../pecas/formas";
 import { BANCO, BeiraLago, BeiraP, LuzBeira, neblina } from "../pecas/lojas/beira";
 import { altoMargem } from "../pecas/lojas/margem";
 import type { HoraLago } from "../pecas/lojas/agua";
@@ -19,15 +22,15 @@ export type At10 = (u: number) => S10;
 /** altura do tampo e profundidade de quem senta, no mundo */
 export const TAMPO = BANCO[1] + 0.46, ZQ = BANCO[2] + 0.02;
 /** x de cada um no banco: o avô no lugar gasto dele; o menino começa mais longe e escorrega para perto */
-export const X_VO = -0.42, X_NETO = 0.34, X_PERTO = 0.08;
+export const X_VO = -0.45, X_NETO = 0.42, X_PERTO = 0.06;
 /** senta alguém no banco olhando a água (ry = π) ou virado `gira` rad para o meio. `x` pode andar */
 export const no = (quem: "vo" | "neto", pose: (u: number) => Pose, o: { x?: number | ((u: number) => number); gira?: number | ((u: number) => number); balanca?: number; w?: (u: number) => Partial<World> } = {}): At10 => (u) => {
   const d = quem === "vo" ? VELHO : HEROI, k = d.k, f = <T,>(v: T | ((u: number) => T) | undefined, z: T): T => (typeof v === "function" ? (v as (u: number) => T)(u) : v ?? z), x = f(o.x, quem === "vo" ? X_VO : X_NETO), g = f(o.gira, quem === "vo" ? -0.28 : 0.28), ry = Math.PI + g, quadril = (d.foot + d.leg * 0.985) * k, p = pose(u);
   const frente = (lado: number, dz: number, y: number): V3 => { const s = lado * d.hip * 1.15 * k; return [x + s * Math.cos(ry) + dz * Math.sin(ry), y, ZQ - s * Math.sin(ry) + dz * Math.cos(ry)]; }, bal = (o.balanca ?? 1) * 0.045, chao = (z: number) => altoMargem(x, z) + d.foot * k;
   const pe = (i: 0 | 1): [V3, number] => { const s = i ? 1 : -1; if (quem === "vo") { const q = frente(s, 0.4 + 0.03 * i, 0); return [[q[0], chao(q[2]) + 0.005, q[2]], 1]; } const q = frente(s, 0.36 + bal * Math.sin(u * 2.1 + i * 2.2), 0); return [[q[0], TAMPO - 0.26 + 0.02 * Math.cos(u * 2.1 + i * 2.2), q[2]], 1]; };
   return { p: { ...p, f0: [0.02, 0.4, 0.5], f1: [0.02, 0.4, 0.5], pp: p.pp - 0.06 }, w: { pos: [x, TAMPO + 0.085 - quadril, ZQ], ry, k, wf0: pe(0), wf1: pe(1), ...(o.w?.(u) ?? {}) } }; };
-export const Dupla: React.FC<{ c: Ctx; cam: Cam; eu?: At10; vo?: At10; q?: [number, number]; dizEu?: [number, number]; dizVo?: [number, number]; cabecaEu?: React.ReactNode; semOl?: boolean }> = ({ c, cam, eu, vo, q = [1400, 1400], dizEu, dizVo, cabecaEu }) => { const T = c.t - c.tt, fx = (a: At10): At10 => (t) => a(t - T); return (<>
-  {vo ? <Vivo d={VELHO} at={fx(vo)} t={c.t} t0={T} cam={cam.p} q={q[1]} seed={3} diz={dizVo} /> : null}{eu ? <Vivo d={HEROI} at={fx(eu)} t={c.t} t0={T} cam={cam.p} q={q[0]} seed={1} diz={dizEu} cabeca={cabecaEu} /> : null}</>); };
+export const Dupla: React.FC<{ c: Ctx; cam: Cam; eu?: At10; vo?: At10; q?: [number, number]; dizEu?: [number, number]; dizVo?: [number, number]; cabecaEu?: React.ReactNode; /** voltas de cachecol: [dele, sua] */ cach?: [number, number] }> = ({ c, cam, eu, vo, q = [1400, 1400], dizEu, dizVo, cabecaEu, cach = [0, 0] }) => { const T = c.t - c.tt, fx = (a: At10): At10 => (t) => a(t - T); return (<>
+  {vo ? <Vivo d={VELHO} at={fx(vo)} t={c.t} t0={T} cam={cam.p} q={q[1]} seed={3} diz={dizVo} /> : null}{eu ? <Vivo d={HEROI} at={fx(eu)} t={c.t} t0={T} cam={cam.p} q={q[0]} seed={1} diz={dizEu} cabeca={cabecaEu} /> : null}{vo && cach[0] > 0 ? <Voltas10 s={vo(c.tt)} d={VELHO} v={cach[0]} /> : null}{eu && cach[1] > 0 ? <Voltas10 s={eu(c.tt)} v={cach[1]} /> : null}</>); };
 /** mão i de quem está em `s`, no mundo */
 export const maoDe = (d: Def, s: S10, i: 0 | 1): V3 => mundo(solve(d, s.p, s.w), i, 0.02);
 
@@ -38,10 +41,17 @@ export const Carta10: React.FC<{ p: V3; r?: V3; vira?: boolean; k?: number; s?: 
 /** leque na mão: as costas para quem olha de frente (−z local do dono) */
 export const Leque10: React.FC<{ p: V3; ry?: number; n?: number; abre?: number; cai?: number }> = ({ p, ry = 0, n = 5, abre = 1, cai = 0 }) => (<group position={p} rotation={[0.25 + cai, ry, 0]}>{Array.from({ length: n }, (_, i) => { const a = (i - (n - 1) / 2) * 0.2 * abre; return <Carta10 key={i} p={[-0.07 * Math.sin(a) * 1.4, 0.055 * Math.cos(a), 0.004 * i]} r={[0, 0, a]} />; })}</group>);
 /** a lanterna da bicicleta, a última luz da cidade: `aceso` 0..1. Traz a luz de verdade junto */
-export const Lanterna10: React.FC<{ p: V3; aceso?: number; luz?: number }> = ({ p, aceso = 1, luz = 1 }) => (<group position={p}><TM geo={GEO.cyl} c="#c9d3e6" r={[Math.PI / 2, 0, 0]} s={[0.12, 0.1, 0.12]} /><mesh geometry={GEO.sph} material={new THREE.MeshBasicMaterial({ color: new THREE.Color("#5a5c86").lerp(new THREE.Color("#ffe2a0"), aceso) })} position={[0, 0, -0.05]} scale={[0.1, 0.1, 0.04]} />{aceso * luz > 0.01 ? <pointLight color="#ffbf70" intensity={3.4 * aceso * luz} distance={7} decay={1.6} position={[0, 0.06, -0.16]} /> : null}</group>);
-/** cachecol enrolado no pescoço, `v` voltas (0 a 4): cada volta de uma cor, a última sobe até o nariz */
-export const Voltas10: React.FC<{ s: S10; d?: Def; v: number }> = ({ s, d = HEROI, v }) => { const j = solve(d, s.p, s.w), n = j.neck.clone().applyMatrix4(j.root), h = j.head.clone().applyMatrix4(j.root), up = h.clone().sub(n).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), up), k = s.w.k ?? d.k; return (<Traco.Provider value={0.01}>{["#ff7a4d", "#2f9df0", "#ffd23f", "#c75fd0"].map((c, i) => { const a = cl(v - i); if (a <= 0) return null; const o = n.clone().addScaledVector(up, k * (0.02 + 0.085 * i)); return <TM key={i} geo={GEO.torF} c={c} p={[o.x, o.y, o.z]} q={q} s={[k * (0.66 + 0.05 * i) * mix(1.6, 1, a), k * (0.6 + 0.05 * i) * mix(1.6, 1, a), k * 0.62]} />; })}</Traco.Provider>); };
+export const Lanterna10: React.FC<{ p: V3; aceso?: number; luz?: number }> = ({ p, aceso = 1, luz = 1 }) => (<group position={p}><TM geo={GEO.cyl} c="#c9d3e6" r={[Math.PI / 2, 0, 0]} s={[0.12, 0.1, 0.12]} /><mesh geometry={GEO.sph} material={new THREE.MeshBasicMaterial({ color: new THREE.Color("#5a5c86").lerp(new THREE.Color("#ffe2a0"), aceso) })} position={[0, 0, -0.05]} scale={[0.1, 0.1, 0.04]} />{aceso * luz > 0.01 ? <pointLight color="#ffbf70" intensity={9 * aceso * luz} distance={9} decay={1.5} position={[0, 0.06, -0.16]} /> : null}</group>);
+/** cachecóis no pescoço, `v` voltas (0 a 4), um de cada cor, empilhados do ombro ao queixo (a boca fica livre); as pontas caem no peito. `d` = de quem é o pescoço */
+const LA10 = ["#f2643c", "#2f8fe0", "#ffc93a", "#b85ac8"];
+const volta = (i: number) => geo(`vl10-${i}`, () => { const R = [0.31, 0.35, 0.39, 0.42][i], g = new THREE.TorusGeometry(R, 0.082, 18, 132), a = g.attributes.position; for (let k = 0; k < a.count; k++) { const x = a.getX(k), y = a.getY(k), z = a.getZ(k), t = Math.atan2(y, x), cx = R * Math.cos(t), cy = R * Math.sin(t), f = 1 + 0.07 * Math.cos(t * 44) + 0.1 * Math.sin(t * 3 + i * 2); a.setXYZ(k, cx + (x - cx) * f, cy + (y - cy) * f, z * f + 0.02 * Math.sin(t * 2 + i)); } g.computeVertexNormals(); return g; });
+const ponta10 = (i: number) => geo(`pt10-${i}`, () => { const g = new THREE.BoxGeometry(0.17, 0.44 + 0.05 * i, 0.04, 14, 26, 2), a = g.attributes.position; for (let k = 0; k < a.count; k++) { const y = a.getY(k); a.setZ(k, a.getZ(k) + 0.012 * Math.cos(a.getX(k) * 210) + 0.02 * Math.sin(y * 8 + i)); } g.computeVertexNormals(); return g; });
+export const Voltas10: React.FC<{ s: S10; d?: Def; v: number }> = ({ s, d = HEROI, v }) => { const j = solve(d, s.p, s.w), n = j.neck.clone().applyMatrix4(j.root), h = j.head.clone().applyMatrix4(j.root), up = h.clone().sub(n).normalize(), qr = new THREE.Quaternion().setFromRotationMatrix(j.root), fr = new THREE.Vector3(0, 0, 1).applyQuaternion(j.qc).applyQuaternion(qr), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), up), qt = qr.clone().multiply(j.qc), k = s.w.k ?? d.k; return (<>{LA10.map((c, i) => { const a = cl(v - i); if (a <= 0) return null; const o = n.clone().addScaledVector(up, k * (-0.05 + 0.075 * i)), e = k * mix(1.5, 1, a), z = o.clone().addScaledVector(fr, k * (0.36 + 0.02 * i)).add(new THREE.Vector3((i % 2 ? 0.1 : -0.11) * k, -0.2 * k, 0)); return <React.Fragment key={i}><P geo={volta(i)} m="malha" c={c} o={{ varia: 0.3 }} p={[o.x, o.y, o.z]} q={q} s={e} />{a > 0.9 && i < 2 ? <P geo={ponta10(i)} m="malha" c={c} p={[z.x, z.y, z.z]} q={qt} s={k} /> : null}</React.Fragment>; })}</>); };
 
+/** o avô na bicicleta, em qualquer ponto: `s` = metros andados (pedal), saco de pão no guidão */
+export const Vem: React.FC<{ c: Ctx; cam: V3; /** saco de pão no guidão */ pao?: boolean; /** outra cara, outro corpo (memória) */ d?: Def; cara?: (u: number) => PoseP; /** a mão 1 vai a este ponto (mundo) */ mao?: V3; lanterna?: number; p: V3; ry: number; s: number; acena?: number; q?: number; diz?: [number, number] }> = ({ c, cam, p, ry, s, acena = 0, q = 900, diz, pao, d = VELHO, cara, mao, lanterna }) => { const a = s * 3.2, r = (x: number, y: number, z: number): V3 => [p[0] + (x * Math.cos(ry) + z * Math.sin(ry)) * 1.45, p[1] + y * 1.45, p[2] + (-x * Math.sin(ry) + z * Math.cos(ry)) * 1.45], pe = (k: number): V3 => r((k ? 1 : -1) * 0.1, 0.24 + 0.1 * Math.sin(a + k * Math.PI), 0.02 + 0.1 * Math.cos(a + k * Math.PI)), T = c.t - c.tt;
+  const at = (t: number) => { const u = t - T, k = acena * (0.5 + 0.5 * Math.sin(u * 9)); return { p: seq(u, [[0, [F.alegre, { fe: 0, o0: 0.9, o1: 0.9, mo: 0.1, cp: 0.24, np: -0.16 }, cara?.(u) ?? {}]]]), w: { pos: r(0, 0.5 - (VELHO.foot + VELHO.leg * 0.98) * VELHO.k / 1.45 + 0.02, -0.14), ry, k: VELHO.k, w0: [r(-0.18, 0.72, 0.26), 1] as [V3, number], w1: mao ? ([mao, 1] as [V3, number]) : acena > 0.5 ? ([[p[0] + 0.5, p[1] + 1.8 + 0.12 * k, p[2] + 0.1], 1] as [V3, number]) : ([r(0.18, 0.72, 0.26), 1] as [V3, number]), wf0: [pe(0), 1] as [V3, number], wf1: [pe(1), 1] as [V3, number] } }; };
+  return (<><Bici p={p} r={[0, ry - Math.PI / 2, 0]} s={1.45} c="#38a05a" giro={-a} />{lanterna !== undefined ? <group position={r(0, 0.6, 0.5)} rotation={[0, ry + Math.PI, 0]}><Lanterna10 p={[0, 0, 0]} aceso={lanterna} /></group> : null}{pao ? <group position={r(0.2, 0.52, 0.32)} rotation={[0, ry, 0.06 * Math.sin(a)]}><Cx s={[0.2, 0.3, 0.14]} c="#e2b57c" rd={0.04} />{[-0.05, 0.02, 0.07].map((x, i) => <TM key={i} geo={GEO.capo} c="#e8a24a" p={[x, 0.2 + 0.03 * i, 0]} r={[0, 0, 0.2 * (i - 1)]} s={[0.07, 0.2, 0.07]} />)}</group> : null}<Vivo d={d} at={at} t={c.t} t0={T} cam={cam} q={q} seed={3} diz={diz} /></>); };
 // ---------------- o quadro ----------------
 export type Q10 = { cam: Cam; nos?: React.ReactNode; hora?: HoraLago; beira?: Partial<BeiraP>; luz?: React.ReactNode; k?: number; foco?: V3; faixa?: number; boke?: number; tremor?: [number, number, number]; vin?: number; sat?: number };
 /** uma `Saida` na beira do lago, com a arte nova, a luz e a névoa da hora */
