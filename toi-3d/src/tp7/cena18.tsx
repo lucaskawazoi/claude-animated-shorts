@@ -1,10 +1,10 @@
 // CENA 18 · COZINHA, sexta 19h. A mesma mesa da cena 3: agora tem cinco, um azul, dezesseis curativos, e um relógio que anda. Ela sempre soube. Ele veio jantar.
 import React from "react";
+import { Gato } from "./bichos7";
 import { Ctx } from "../v4/palco";
 import { PI, V3, cl, ease, kf, mix, sm, win } from "../v4/num";
 import { F, PoseP, seq } from "../v4/atuar";
 import { GEO, TM } from "../v4/malha";
-import { Gato } from "../v4/coisas";
 import { P0, W } from "../v4/util-l2";
 import type { SaidaC } from "../cidade/cena";
 import type { Plano7 } from "./ep7";

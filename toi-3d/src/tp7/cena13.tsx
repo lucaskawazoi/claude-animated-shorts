@@ -1,5 +1,6 @@
 // TP7 · cena 13 · sexta: a cama feita, o bilhete, o portão. A linha n desta cena é `em(13, n)`; direção em `topete-ep2/linha/tp7/direcao.md`.
 import React from "react";
+import { Gato, Pombo } from "./bichos7";
 import { NINGUEM, type SaidaC } from "../cidade/cena";
 import { Ctx, Vivo } from "../v4/palco";
 import { Def, F, M, Pose, PoseP, World, seq, soma } from "../v4/cena-util";
@@ -10,8 +11,6 @@ import { GEO, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
 import { Cx, chaoM } from "../v4/mundo";
 import { Dir } from "../v4/luz";
 import { Ciscos } from "../v4/efeitos";
-import { Pombo } from "../v4/coisas-l1";
-import { Gato } from "../v4/coisas";
 import { Portao } from "../v4/lugar-escola";
 import { AvoE, GilE } from "../elenco/objetos-adultos";
 import { VO } from "../elenco/avo";

@@ -1,6 +1,7 @@
 // TP7 · cena 14 · a corrida (rua: cor cheia, cortes curtos, câmera correndo) respondida pela estação (dourada, parada, simétrica). A linha n desta cena é `em(14, n)`; direção em `topete-ep2/linha/tp7/direcao.md`.
 // Você corre para o oeste: na tela, sempre para a esquerda. O avô fica no banco da plataforma, sempre no eixo.
 import React from "react";
+import { Pombo } from "./bichos7";
 import { NINGUEM, type SaidaC } from "../cidade/cena";
 import { Ctx, Vivo } from "../v4/palco";
 import { Def, F, M, PoseP, seq, soma } from "../v4/cena-util";
@@ -9,7 +10,6 @@ import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
 import { P0, loc } from "../v4/util-l2";
 import { GEO, Placa, TM, desenho, toonM } from "../v4/malha";
 import { Ciscos, Estrelas, Poeira } from "../v4/efeitos";
-import { Pombo } from "../v4/coisas-l1";
 import { Confeito } from "../v4/coisas-l5";
 import type { Plano7 } from "./ep7";
 import { em, ln, palavra } from "./tempo";

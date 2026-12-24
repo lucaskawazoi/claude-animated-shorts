@@ -2,13 +2,14 @@
 import { arte2 } from "../pecas/arte";
 import { P, almofada } from "../pecas/formas";
 import React from "react";
+import { Gato } from "./bichos7";
 import * as THREE from "three";
 import { Ctx } from "../v4/palco";
 import { PI, V3, cl, ease, kf, mix, sm, win } from "../v4/num";
 import { F, PoseP, World, seq, solve } from "../v4/atuar";
 import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
-import { Gato, Halo } from "../v4/coisas";
+import { Halo } from "../v4/coisas";
 import { Estalo, Folhinha, Poeira } from "../v4/efeitos";
 import { P0, W } from "../v4/util-l2";
 import { Borboleta } from "../v4/lugar-parque";

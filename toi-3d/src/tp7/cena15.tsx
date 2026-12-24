@@ -1,6 +1,7 @@
 // TP7 · cena 15 · da poça à estação, sexta, 16h10: AÇÃO 4, a maior. A linha n desta cena é `em(15, n)`; direção em `topete-ep2/linha/tp7/direcao.md`.
 // Os três andam EM CIMA dela, de costas para onde vão: a câmera vê a cara deles e o que vem pela frente; eles, só o que já passou. O segredo: a tesourinha volta para a caixa antes de qualquer correria.
 import React from "react";
+import { Gato } from "./bichos7";
 import * as THREE from "three";
 import type { SaidaC } from "../cidade/cena";
 import { Ctx, Vivo } from "../v4/palco";
@@ -11,7 +12,6 @@ import { Estalo, tremor, Poeira } from "../v4/efeitos";
 import { GEO, Seg, TM, Traco, desenho, toonM, useTubo } from "../v4/malha";
 import { Confeito, NotaM } from "../v4/coisas-l5";
 import { Rosquinha } from "./rosca7";
-import { Gato } from "../v4/coisas";
 import { Cx } from "../v4/mundo";
 import { TEO } from "../elenco/gente";
 import { AMIGO } from "../elenco/teo";

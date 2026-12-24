@@ -1,13 +1,13 @@
 // TP7 · cena 17 · os lanches no banco, 16h20: o respiro. Câmera na altura deles, quase parada; o sol baixo já virou mel. A linha n desta cena é `em(17, n)`; direção em `topete-ep2/linha/tp7/direcao.md`.
 // Continua a 16: a rosquinha encaixada no poste do relógio, a senhora do broche no banco dela, a mala e o guarda-chuva do lado do avô. O relógio dele voltou a andar: 4h13.
 import React from "react";
+import { Pombo } from "./bichos7";
 import type { SaidaC } from "../cidade/cena";
 import { Ctx, Vivo } from "../v4/palco";
 import { F, M, PoseP, seq, soma } from "../v4/cena-util";
 import { PI, V3, add3, cl, ease, mix, mix3, rnd, sm } from "../v4/num";
 import { P0, loc } from "../v4/util-l2";
 import { GEO, TM } from "../v4/malha";
-import { Pombo } from "../v4/coisas-l1";
 import { Rosquinha } from "./rosca7";
 import type { Plano7 } from "./ep7";
 import { em, palavra } from "./tempo";

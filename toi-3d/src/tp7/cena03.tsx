@@ -1,11 +1,12 @@
 // CENA 3 · COZINHA, 19h, lustre baixo. Quem é esse avô: a mesa sabe (as mãos iguais), a avó sabe (a fita, a faca), a mãe faz sem saber (o guardanapo).
 import React from "react";
+import { Gato } from "./bichos7";
 import * as THREE from "three";
 import { Ctx } from "../v4/palco";
 import { PI, V3, cl, ease, kf, kf3, mix, rnd, sm, win } from "../v4/num";
 import { B, F, M, PoseP, soma } from "../v4/atuar";
 import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
-import { Halo, Gato, emis } from "../v4/coisas";
+import { Halo, emis } from "../v4/coisas";
 import { Clarao, Estalo, LEMBRA, Borda, tremor } from "../v4/efeitos";
 import { P0, W, olha } from "../v4/util-l2";
 import type { SaidaC } from "../cidade/cena";

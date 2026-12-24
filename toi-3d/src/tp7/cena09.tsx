@@ -1,5 +1,6 @@
 // TP7 · cena 09 · terça, 7h20, o pé da ladeira. A dor do meio: ele acerta o amor e erra a promessa. A linha n desta cena é `em(9, n)`; direção em `topete-ep2/linha/tp7/direcao.md`.
 import React from "react";
+import { Pombo } from "./bichos7";
 import type { SaidaC } from "../cidade/cena";
 import { Ctx, Vivo } from "../v4/palco";
 import { F, M, PoseP, anda, seq, soma } from "../v4/cena-util";
@@ -7,7 +8,6 @@ import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
 import { P0 } from "../v4/util-l2";
 import { tremor, Poeira } from "../v4/efeitos";
 import { GEO, Seg, TM } from "../v4/malha";
-import { Pombo } from "../v4/coisas-l1";
 import { VOCE } from "../elenco/heroi";
 import { AMIGO } from "../elenco/teo";
 import type { Plano7 } from "./ep7";

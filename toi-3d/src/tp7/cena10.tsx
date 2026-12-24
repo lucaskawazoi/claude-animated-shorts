@@ -1,5 +1,6 @@
 // TP7 · cena 10 · o silêncio de dois dias, a primeira chuva da vida e o ponto onde não passa mais ônibus. A linha n desta cena é `em(10, n)`; direção em `topete-ep2/linha/tp7/direcao.md`.
 import React from "react";
+import { Pombo } from "./bichos7";
 import type { SaidaC } from "../cidade/cena";
 import { Ctx, Vivo } from "../v4/palco";
 import { F, M, PoseP, seq, soma, solve } from "../v4/cena-util";
@@ -7,7 +8,6 @@ import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
 import { P0, loc } from "../v4/util-l2";
 import { GEO, Placa, Seg, TM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
-import { Pombo } from "../v4/coisas-l1";
 import { Estrelas } from "../v4/efeitos";
 import { pisoAv } from "../cidade/mapa";
 import { VOCE } from "../elenco/heroi";

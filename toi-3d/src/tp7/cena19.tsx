@@ -1,6 +1,7 @@
 // TP7 · cena 19 · uma porta; e, sem fala, o quintal. A linha n desta cena é `em(19, n)`; direção em `topete-ep2/linha/tp7/direcao.md`.
 // O fim rima com o começo: o colchão pousa no MESMO lugar da cena 1 (`q(2.1, 0, 0.75)`, giro 0,35), na mesma luz (16h36), e o ar em cima dele está vazio.
 import React from "react";
+import { Gato } from "./bichos7";
 import * as THREE from "three";
 import type { SaidaC } from "../cidade/cena";
 import { Ctx, Vivo } from "../v4/palco";
@@ -13,7 +14,7 @@ import { GEO, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { arte2 } from "../pecas/arte";
 import { PoteNovo } from "../pecas/noite/coisas";
-import { Gato, emis } from "../v4/coisas";
+import { emis } from "../v4/coisas";
 import { Cobertor } from "../v4/cobertor";
 import { Onibus } from "../v4/coisas-l3";
 import { ancora, pisoAv } from "../cidade/mapa";

@@ -1,6 +1,7 @@
 // TP7 · cena 11 · a ladeira, quinta, 16h40: AÇÃO 2. A linha n desta cena é `em(11, n)`; direção em `topete-ep2/linha/tp7/direcao.md`.
 // O segredo da cena: a mão dele agarra a manga do avô na 11d, sem ele saber, e não solta mais em nenhum plano. A 11k conta.
 import React from "react";
+import { Gato } from "./bichos7";
 import * as THREE from "three";
 import type { SaidaC } from "../cidade/cena";
 import { Ctx, Vivo } from "../v4/palco";
@@ -11,7 +12,6 @@ import { P0, fala, mundo } from "../v4/util-l2";
 import { Clarao, Estalo, Folhinha, tremor, Poeira } from "../v4/efeitos";
 import { GEO, Seg, TM, Traco, toonM, useTubo } from "../v4/malha";
 import { Confeito, NotaM } from "../v4/coisas-l5";
-import { Gato } from "../v4/coisas";
 import { VOCE } from "../elenco/heroi";
 import { pisoAv } from "../cidade/mapa";
 import { PASSANTES } from "../cidade/moradores";
