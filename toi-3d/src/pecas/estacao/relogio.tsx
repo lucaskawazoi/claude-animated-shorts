@@ -10,7 +10,7 @@ import { desenho } from "../../v4/malha";
 import { Copias, P, PP, geo, macio, superficie } from "../formas";
 import { mat } from "../materia";
 
-const VERDE = "#1f9e8f", FUNDO = "#15796f", LATAO = "#ffc25a", TINTA = "#1d1849", LARANJA = "#ff8a3c", TOMATE = "#e8453b";
+const VERDE = "#1f9e8f", FUNDO = "#15796f", LATAO = "#ffc25a", TINTA = "#17123f", LARANJA = "#ff8a3c", TOMATE = "#e33527";
 type C3 = [number, number, number];
 const rgb = (h: string): C3 => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as C3, mis = (a: C3, b: C3, u: number): C3 => [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)];
 const hh = (i: number, j: number) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -69,7 +69,7 @@ const mostrador = (f: 0 | 1) => desenho(`est-relogio-face${f}`, 2 * RM, 2 * RM, 
   g.lineWidth = 0.0009; for (let i = 0; i < 34; i++) { let m = rnd(i * 7 + S) * 60, r = i % 3 ? 0.44 : 0.03; g.strokeStyle = `rgba(150,112,70,${0.16 + 0.2 * rnd(i)})`; g.beginPath(); g.moveTo(...em(m, r)); const N = 3 + Math.floor(5 * rnd(i * 11)); for (let j = 0; j < N; j++) { r += (i % 3 ? -1 : 1) * (0.012 + 0.02 * rnd(i * 13 + j)); m += (rnd(i * 17 + j) - 0.5) * 2.2; g.lineTo(...em(m, r)); } g.stroke(); }
   // trilho e 60 traços (nenhum igual ao vizinho)
   g.strokeStyle = TINTA; g.lineWidth = 0.0034; for (const r of [0.392, 0.3625]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
-  g.fillStyle = TINTA; for (let i = 0; i < 60; i++) if (i % 5) traco(g, i, 0.363, 0.392, 0.0075 + 0.0018 * rnd(i + S), 0.0085, 0.004 * (rnd(i * 9 + S) - 0.5)); else { traco(g, i, 0.306, 0.391, i % 15 ? 0.0155 : 0.022, i % 15 ? 0.027 : 0.034); if (i % 15 === 0) { g.fillStyle = q; traco(g, i, 0.318, 0.38, 0.0045, 0.009); g.fillStyle = TINTA; } }
+  g.fillStyle = TINTA; for (let i = 0; i < 60; i++) if (i % 5) traco(g, i, 0.363, 0.392, 0.0075 + 0.0018 * rnd(i + S), 0.0085, 0.004 * (rnd(i * 9 + S) - 0.5)); else { traco(g, i, i % 15 ? 0.31 : 0.296, 0.391, i % 15 ? 0.021 : 0.027, i % 15 ? 0.031 : 0.038); }
   // o traço dos 12: arco laranja, pintado à mão
   g.strokeStyle = LARANJA; g.lineCap = "round"; g.lineWidth = 0.021; const a0 = (12 / 60) * 2 * PI - PI / 2; g.beginPath(); g.arc(0, 0, 0.4125, a0 - 0.062, a0 + 0.062); g.stroke(); g.strokeStyle = "rgba(255,166,84,.55)"; g.lineWidth = 0.009; g.beginPath(); g.arc(0, 0, 0.4155, a0 - 0.058, a0 + 0.02); g.stroke(); g.strokeStyle = "rgba(226,98,34,.45)"; g.lineWidth = 0.005; g.beginPath(); g.arc(0, 0, 0.4055, a0 - 0.02, a0 + 0.066); g.stroke();
   const ferida = (x: number, y: number, r: number, s: number) => { g.fillStyle = "#fffdf6"; bolha(g, x, y, r * 1.13, r * 0.98, s, 13, 0.3); g.fill(); g.fillStyle = "#5b5a78"; bolha(g, x, y, r, r * 0.86, s, 13, 0.32); g.fill(); g.fillStyle = "#3b2f36"; bolha(g, x + r * 0.05, y + r * 0.06, r * 0.74, r * 0.62, s + 5, 11, 0.36); g.fill(); for (let i = 0; i < 26; i++) { const a = rnd(i + s) * 7, k = r * 0.55 * Math.sqrt(rnd(i * 3 + s)); g.fillStyle = i % 2 ? "rgba(200,98,46,.8)" : "rgba(120,58,38,.8)"; g.beginPath(); g.arc(x + Math.cos(a) * k, y + Math.sin(a) * k, r * (0.05 + 0.13 * rnd(i * 7)), 0, 7); g.fill(); } };
@@ -88,10 +88,10 @@ const mostrador = (f: 0 | 1) => desenho(`est-relogio-face${f}`, 2 * RM, 2 * RM, 
 /** o contorno sobe por um lado e desce pelo outro; `eixo` = desvio do meio (o torto) */
 const lamina = (L: [number, number][], eixo: (y: number) => number): [number, number][] => [...L.map(([y, w]) => [eixo(y) + w, y] as [number, number]), ...L.slice().reverse().map(([y, w]) => [eixo(y) - w, y] as [number, number])];
 const torto = (y: number) => 0.0125 * Math.exp(-(((y - 0.205) / 0.05) ** 2)) - 0.005 * Math.exp(-(((y - 0.292) / 0.035) ** 2)), zero = () => 0;
-const L_MIN: [number, number][] = [[-0.098, 0.004], [-0.07, 0.011], [-0.034, 0.014], [-0.02, 0.025], [0, 0.032], [0.02, 0.025], [0.036, 0.0175], [0.07, 0.0195], [0.105, 0.0245], [0.14, 0.0282], [0.175, 0.0285], [0.198, 0.0272], [0.215, 0.026], [0.24, 0.0232], [0.268, 0.0192], [0.295, 0.0155], [0.325, 0.0122], [0.352, 0.0088], [0.368, 0.0052], [0.377, 0.0012]];
-const F_MIN: [number, number][] = [[0.108, 0.002], [0.126, 0.0068], [0.148, 0.0088], [0.175, 0.0086], [0.2, 0.0072], [0.218, 0.005], [0.236, 0.0016]];
-const L_HORA: [number, number][] = [[-0.075, 0.02], [-0.06, 0.017], [-0.036, 0.018], [-0.024, 0.032], [0, 0.041], [0.024, 0.032], [0.04, 0.0225], [0.08, 0.0225], [0.096, 0.027], [0.108, 0.043], [0.124, 0.0565], [0.144, 0.0585], [0.166, 0.0495], [0.188, 0.0355], [0.208, 0.0245], [0.23, 0.014], [0.246, 0.0066], [0.254, 0.0014]];
-const F_HORA: [number, number][] = [[0.12, 0.004], [0.127, 0.013], [0.14, 0.016], [0.156, 0.012], [0.172, 0.0062], [0.186, 0.0012]];
+const L_MIN: [number, number][] = [[-0.098, 0.006], [-0.07, 0.015], [-0.034, 0.018], [-0.02, 0.027], [0, 0.034], [0.02, 0.028], [0.036, 0.023], [0.07, 0.0245], [0.105, 0.0285], [0.14, 0.0318], [0.175, 0.0325], [0.198, 0.0315], [0.215, 0.0302], [0.24, 0.0278], [0.268, 0.0242], [0.295, 0.0205], [0.325, 0.0165], [0.352, 0.012], [0.368, 0.007], [0.378, 0.0014]];
+const F_MIN: [number, number][] = [[0.132, 0.0012], [0.146, 0.0042], [0.165, 0.0054], [0.184, 0.0052], [0.2, 0.0038], [0.214, 0.001]];
+const L_HORA: [number, number][] = [[-0.075, 0.023], [-0.06, 0.021], [-0.036, 0.024], [-0.024, 0.035], [0, 0.043], [0.024, 0.036], [0.04, 0.029], [0.08, 0.0295], [0.096, 0.034], [0.108, 0.0475], [0.124, 0.0595], [0.144, 0.0615], [0.166, 0.0535], [0.188, 0.0405], [0.208, 0.0295], [0.23, 0.0178], [0.248, 0.0086], [0.258, 0.0014]];
+const F_HORA: [number, number][] = [[0.124, 0.0022], [0.13, 0.0074], [0.141, 0.0092], [0.153, 0.0068], [0.164, 0.0034], [0.173, 0.001]];
 const Ponteiros: React.FC<{ am: number; ah: number; f: 0 | 1 }> = ({ am, ah, f }) => { const ex = f ? (y: number) => 0.35 * torto(y + 0.03) : torto; return (<>
   <group position={[0, 0, 0.1555]} rotation={[0, 0, -ah]}><Ch pts={lamina(L_HORA, zero)} furos={[lamina(F_HORA, zero)]} e={0.007} ch={0.0022} rd={0.02} m="metalPintado" c={TINTA} o={{ gasto: 0.5, lasca: 0.1, sob: "#8d86b8" }} /><Tn pts={[[0, 0], [0.02, 0], [0.02, 0.005], [0.012, 0.009], [0, 0.009]]} rd={0.002} seg={28} p={[0, -0.078, -0.003]} r={[PI / 2, 0, 0]} m="metalPintado" c={TINTA} /></group>
   <group position={[0, 0, 0.1665]} rotation={[0, 0, -am]}><Ch pts={lamina(L_MIN, ex)} furos={[lamina(F_MIN, ex)]} e={0.0065} ch={0.002} rd={0.02} r={[f ? 0 : -0.012, f ? 0 : 0.05, 0]} m="metalPintado" c={TOMATE} o={{ gasto: 0.8, lasca: f ? 0.15 : 0.3, sob: "#f7d8b0" }} /><Tn pts={[[0, 0], [0.024, 0], [0.026, 0.004], [0.022, 0.009], [0.01, 0.012], [0, 0.0125]]} rd={0.003} seg={32} p={[0, -0.1, -0.004]} r={[PI / 2, 0, 0]} m="metalPintado" c={TOMATE} o={{ sob: "#f7d8b0" }} />
@@ -151,7 +151,7 @@ const Face: React.FC<{ f: 0 | 1; am: number; ah: number }> = ({ f, am, ah }) => 
   {[0.035, -0.035].map((y) => <Tn key={y} pts={[[0, -0.024], [0.008, -0.022], [0.0095, -0.016], [0.0095, 0.016], [0.008, 0.022], [0, 0.024]]} rd={0.002} seg={16} p={[-0.508, y, 0.158]} m="latao" c="#d79a30" />)}<group position={[0.507, 0, 0.158]} rotation={[0, 0, f ? 0.5 : -0.3]}><Tn pts={[[0.011, 0], [0.011, 0.012], [0.006, 0.014], [0.006, 0.02], [0, 0.02]]} rd={0.002} seg={20} r={[0, 0, -PI / 2]} m="latao" c="#d79a30" /><Cx s={[0.022, 0.036, 0.006]} rd={0.003} p={[0.029, 0, 0]} m="latao" c={LATAO} /></group>
   <Ponteiros am={am} ah={ah} f={f} />
   <mesh geometry={disco("vidro", 0.4345, 0.036)} position={[0, 0, 0.1845]} material={ceuM(f)} renderOrder={6} />
-  <P geo={disco("vidro", 0.4345, 0.036)} p={[0, 0, 0.183]} m={mat("vidro", "#eaf6ff", { op: 0.05, mancha: 0.6 })} sh={false} rs={false} ordem={5} /></group>);
+  <P geo={disco("vidro", 0.4345, 0.036)} p={[0, 0, 0.183]} m={mat("vidro", "#eaf6ff", { op: 0.03, mancha: 0.6 })} sh={false} rs={false} ordem={5} /></group>);
 
 /** `min` = minutos depois das 16h (o ponteiro grande anda aos saltos de meio minuto); `balanca` = inclinação do poste (rad) */
 export const RelogioColuna: React.FC<{ p?: V3; ry?: number; min: number; balanca?: number }> = ({ p = [0, 0, 0], ry = 0, min, balanca = 0 }) => { const m = Math.floor(min * 2) / 2, u = min * 2 - Math.floor(min * 2), am = ((m + 0.5 * ease("back", u / 0.05) - 0.5) / 60) * 2 * PI, ah = ((4 + min / 60) / 12) * 2 * PI;
