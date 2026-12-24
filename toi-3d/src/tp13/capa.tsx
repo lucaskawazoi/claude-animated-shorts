@@ -34,7 +34,10 @@ export const eul = (q: THREE.Quaternion): V3 => { const e = new THREE.Euler().se
 /** o Quase com o corpo deitado para qualquer lado e a cara virada para onde se quer (mundo), com a língua de fora */
 export const Gigante: React.FC<{ corpo: THREE.Quaternion; cara: THREE.Quaternion; lingua?: number; q: Omit<QuaseP, "r" | "cab">; p: V3; s: number }> = ({ corpo, cara, lingua = 1, q, p, s }) => {
   const cab = eul(corpo.clone().invert().multiply(cara)), cP = q.cabP ?? [0, 0, 0], hp: V3 = q.pose === "senta" ? [cP[0], 1.24 + cP[1], 0.13 + cP[2]] : q.pose === "deita" ? [cP[0], 0.5 + cP[1], 0.8 + cP[2]] : [cP[0], 1.08 + cP[1], 0.66 + cP[2]];
-  return (<><Quase {...q} p={p} s={s} r={eul(corpo)} cab={cab} />
+  // deitado no colo, a coleira fica em pé no pescoço, atrás da cabeça, e a medalha pende do lado de trás (a de sempre corta o olho quando a cara vira para a câmera)
+  const eixo = new THREE.Vector3(0, 0, 1), inv = corpo.clone().invert(), plano = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(inv).setZ(0).normalize(), chao = plano(0, -1, 0), preso = plano(0, -0.64, -0.77), lado = eixo.clone().cross(preso);
+  const colar = q.pose === "deita" ? { p: [hp[0] * 0.5, hp[1] - 0.2, hp[2] - 0.48] as V3, r: eul(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(lado, eixo, preso))), cai: Math.PI / 2, gira: Math.asin(chao.dot(lado)), torce: 0.9 } : undefined;
+  return (<><Quase {...q} {...(colar && arte2() ? { colar } : {})} p={p} s={s} r={eul(corpo)} cab={cab} />
     {lingua && !arte2() ? <Traco.Provider value={0.013 * s}><group position={p} quaternion={corpo} scale={s}><group position={hp} rotation={cab}><group position={[0.04, -0.33, 0.485]} rotation={[0.18, 0, 0.12]}><TM geo={GEO.sphM} c="#ff7f93" p={[0, -0.13 * lingua, 0]} s={[0.17, 0.36 * lingua, 0.07]} ol={0.9} /><mesh geometry={GEO.sphM} position={[0, -0.12 * lingua, 0.034]} scale={[0.018, 0.22 * lingua, 0.012]}><meshToonMaterial color="#d9506e" /></mesh></group></group></group></Traco.Provider> : null}</>);
 };
 export const feliz: QuaseP["f"] = { abre: 0.75, sorri: 1, sb: 0.6, si: -0.2, baixo: 0.35, gx: -0.1, iris: 1 };
