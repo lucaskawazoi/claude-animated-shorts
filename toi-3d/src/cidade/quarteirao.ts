@@ -3,6 +3,7 @@
 import { V3, mix } from "../v4/num";
 import { DEPOIS, LUG, RAMPAS, RESERVA, RIO, RUAS, livre, pisoAv } from "./mapa";
 import { M, Obra, mescla, rnd } from "./obra";
+import { posteNovo } from "../pecas/rua/mobilia";
 import type { Pe } from "./terreno";
 
 export const PAREDE = ["#f2b04a", "#e87f5c", "#79b4d6", "#f3d7a0", "#8fc98a", "#e58ca4", "#b99be0", "#f7eedd", "#56b3a6", "#d96f63"], TELHA = ["#c9583a", "#b84a34", "#d06a44", "#a8483e"], TOLDO = ["#e63b4e", "#1f9e8f", "#ffb52e", "#3d7be0", "#8a55dd", "#ff7a4d"];
@@ -55,7 +56,7 @@ export const LAMPADAS: [number, number, number, number?][] = [];
 /** frente de loja: à noite derrama luz na calçada (arte 2) */
 export const VITRINES: [number, number, number][] = [];
 /** poste com luminária que acende à noite, e o próximo ponto da fiação */
-export const poste = (o: Obra, x: number, z: number, y = 0, ry = 0) => o.em([x, y, z], ry, () => { LAMPADAS.push(o.mundo([0, 5.5, 1.35])); o.cil([0, 0, 0], 0.13, 0.08, 5.6, "#5b5680", { m: M.metal, ol: 0.022 }, 8); o.cil([0, 0, 0], 0.24, 0.18, 0.5, "#46416a", { m: M.metal, ol: 0.02 }, 8); o.barra([0, 5.4, 0], [0, 5.75, 1.3], 0.05, "#5b5680", { ol: 0.018 }, 6); o.esf([0, 5.66, 1.35], [0.5, 0.26, 0.5], "#46416a", { ol: 0.02 }); o.esf([0, 5.56, 1.35], [0.4, 0.24, 0.4], "#ffe6a8", { m: M.luz, k: [1, 1.5], ol: 0, semente: 0.05 }); });
+export const poste = (o: Obra, x: number, z: number, y = 0, ry = 0) => o.em([x, y, z], ry, () => { LAMPADAS.push(o.mundo([0, 5.5, 1.35])); if (o.v2) return void posteNovo(o); o.cil([0, 0, 0], 0.13, 0.08, 5.6, "#5b5680", { m: M.metal, ol: 0.022 }, 8); o.cil([0, 0, 0], 0.24, 0.18, 0.5, "#46416a", { m: M.metal, ol: 0.02 }, 8); o.barra([0, 5.4, 0], [0, 5.75, 1.3], 0.05, "#5b5680", { ol: 0.018 }, 6); o.esf([0, 5.66, 1.35], [0.5, 0.26, 0.5], "#46416a", { ol: 0.02 }); o.esf([0, 5.56, 1.35], [0.4, 0.24, 0.4], "#ffe6a8", { m: M.luz, k: [1, 1.5], ol: 0, semente: 0.05 }); });
 
 export const ARV: Pe[] = [];
 type Lote = { x: number; z: number; w: number; d: number; ry: number; s: number; rua: string };
