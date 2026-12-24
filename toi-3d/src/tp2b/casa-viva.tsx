@@ -8,7 +8,7 @@ import { V } from "../v4/l1-util";
 import { GEO, INK, Seg, TM, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { Gato } from "../v4/coisas";
-import { Patinho } from "../v4/coisas-l4";
+import { PatoBanho } from "../pecas/casa/banheiro";
 import * as THREE from "three";
 import { LIA } from "./gente";
 
@@ -32,6 +32,6 @@ export const CasaViva: React.FC<{ c: Ctx; cam: Cam; perto?: boolean }> = ({ c, c
   return (<>
     <Gato p={[-0.88, 1.745, -1.56]} ry={0.25} s={0.82} t={t * 0.8} dorme={t < VOA + 0.1 || t > VOA + 0.95} sus={0.5 * win(t, VOA + 0.08, VOA + 0.9, 0.08)} />
     <Dentadura p={[perto ? 0.585 : 0.6, PIA, perto ? -0.1 : 0.0]} t={t} k={cl(forca + 0.5 * Math.abs(bt))} />
-    {/* a torcida: os patinhos da Lia */}{perto ? [0].map((i) => <group key={i} position={[[-0.02, 0.5][i], PIA + pulo(i), [-0.12, 0.13][i]]} rotation={[0, [0.7, -1.1][i], 0.12 * Math.sin(t * 14 + i) * sm(54.5, 54.6, t)]}><Patinho p={[0, 0, 0]} s={0.5 + 0.06 * rnd(i)} /></group>) : null}
+    {/* a torcida: os patinhos da Lia */}{perto ? [0].map((i) => <group key={i} position={[0.045, PIA + 0.6 * pulo(i), -0.17]} rotation={[0, [0.7, -1.1][i], 0.12 * Math.sin(t * 14 + i) * sm(54.5, 54.6, t)]}><PatoBanho s={0.95} /></group>) : null}
     {t < ABRE_P ? null : <V c={c} d={LIA} cam={cam.p} q={perto ? 1100 : 800} seed={12} at={(u) => lia(u + c.t - c.tt)} mao1={<Gongo bate={bt} />} />}</>); };
 void kf; void toonM;
