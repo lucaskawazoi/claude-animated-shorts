@@ -1,3 +1,4 @@
 import { fotosDe } from "./fotos";
-import { CENA14 } from "./cena14";
-export const estudio = fotosDe(CENA14);
+import { CENA14A, CENA14C } from "./cena14";
+import { CENA14B } from "./cena14b";
+export const estudio = fotosDe([...CENA14A, ...CENA14B, ...CENA14C]);
