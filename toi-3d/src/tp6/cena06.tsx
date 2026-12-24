@@ -7,7 +7,7 @@ import { PI, V3, cl, ease, kf, mix, mix3, ring, rnd, sm, win } from "../v4/num";
 import { Cam, Saida, Vivo } from "../v4/palco";
 import { At, J, P0 } from "../v4/util-l2";
 import { GEO, INK, Seg, TM, Traco, toonM, useTubo } from "../v4/malha";
-import { Arvore, Ceu, Cx, Patio, chaoM } from "../v4/mundo";
+import { Arvore, Ceu, Cx, chaoM } from "../v4/mundo"; import { PatioG as Patio } from "./arte/escola-planos";
 import { Sol } from "../v4/luz";
 import { Poeira, tremor } from "../v4/efeitos";
 import { Borboleta } from "../v4/lugar-parque";
@@ -32,7 +32,7 @@ import { Ele, leva, palma6 } from "./u6";
 import { dentro } from "./cena14";
 import { OlhoVao } from "./cena08";
 import { troca } from "./arte/troca";
-import { CasacoN, CordaN, MuroN, PatioN } from "./arte/escola";
+import { CasacoN, CordaN, MuroN, PatioN } from "./arte/escola"; import { GizChaoN } from "./arte/escola-coisas";
 import { CarteiraN } from "./arte/escola-carteira";
 import { OnibusN } from "./arte/escola-onibus";
 import { BandeirinhaN, BonecoN, CaixaBrinqN, CarrinhoN, ColherN, LancheiraN, LanternaN, LuvaN, MochilaN, OculosN, PipocaN, RoloN, SacoN, SolChaoN, TravesseiroN, VidroN } from "./arte/escola-coisas";
@@ -92,7 +92,7 @@ export const Correria: React.FC<{ c: C6; cam: Cam; dz?: number; n?: number }> = 
 /** o banco do pátio (o mesmo da cena 8) */
 export const BX = 7.6, BZ = -7.2, YB = 0.515;
 /** o pátio com o banco: na arte nova, o banco e a tela atrás dele são peças */
-export const PatioBanco = troca(({ t }: { t: number }) => <Patio t={t} />, PatioN);
+export const PatioBanco = troca(({ t }: { t: number }) => <Patio t={t} />, ({ t }: { t: number }) => <><PatioN t={t} /><GizChaoN /></>);
 export const RecreioBanco: React.FC<{ c: C6; cam: Cam; n?: number }> = ({ c, cam, n = 4 }) => <><PatioBanco t={c.t} /><Correria c={c} cam={cam} n={n} /></>;
 
 // ---------------- 6a · o quarto de manhã: a lancheira esquecida ----------------
@@ -196,7 +196,7 @@ const p6e4 = (c: C6): Saida => { const { tt, t, x } = c, pe = x(PAL("6.11", "per
   const eu: At = (u) => ({ p: seq(u, [[0, [F.triste, SENTADO, { tears: 0, bags: 1, o0: 0.6, o1: 0.6, ny: -0.2, gy: -0.7, np: 0.18, m0: [-0.16, -0.62, 0.5], m1: [-0.16, -0.62, 0.5], h0: "punho", h1: "punho" }]], [pe + 0.3, [F.neutro, { bags: 1, ny: 0.45, gx: 0.6, gy: 0.1, np: 0 }], 0.22]]), w: noMuro(EUDIA, 0) });
   return sol6(cam, (<><Patio t={t} semBanco /><Correria c={c} cam={cam} dz={-9} n={1} /><Muro6 /><Ele d={EUDIA} at={eu} c={c} cam={cam} q={1100} /><Ele d={TEO} at={te} c={c} cam={cam} q={1200} seed={2} /><Fone d={TEO} s={s} tela={2} /></>), { alvo: [MX + 0.3, 1.0, MZ], r: 2, foco: [MX + 0.4, 1.3, MZ + 0.2], faixa: 1.1 }); };
 const SEGREDO: PoseP = { ...F.neutro, o0: 0.86, o1: 0.86, b0: 0.35, b1: 0.35, a0: 0.5, a1: 0.5, mw: 0.35, mc: 0.12, ny: -0.7, np: 0.12, cr: -0.2, cp: 0.16, m1: [0.12, -0.7, 0.35], h1: "punho" };
-const p6e5 = (c: C6): Saida => { const { tt, t, x } = c, ne = x(PAL("6.12", "ne")), oh = mix(0.7, 1.1, sm(0.5, 0.75, tt)), cam: Cam = leva(cl(tt / c.d), { p: [MX - 0.32, 1.42, MZ + 1.5], l: [MX + 0.56, 1.3, MZ + 0.05], fov: 34 }, { p: [MX - 0.24, 1.41, MZ + 1.35], l: [MX + 0.56, 1.3, MZ + 0.05], fov: 33 });
+const p6e5 = (c: C6): Saida => { const { tt, t, x } = c, ne = x(PAL("6.12", "ne")), oh = mix(0.7, 1.1, sm(0.5, 0.75, tt)), cam: Cam = leva(cl(tt / c.d), { p: [MX - 0.32, 1.42, MZ + 1.72], l: [MX + 0.4, 1.24, MZ + 0.05], fov: 42 }, { p: [MX - 0.26, 1.41, MZ + 1.6], l: [MX + 0.4, 1.24, MZ + 0.05], fov: 41 });
   return sol6(cam, (<><Patio t={t} semBanco /><Muro6 /><Ele d={EUDIA} at={() => ({ p: P0(F.neutro, SENTADO, { bags: 1, ny: 0.6, gx: 0.7, o0: oh, o1: oh, m0: [-0.16, -0.62, 0.5], m1: [-0.16, -0.62, 0.5] }), w: noMuro(EUDIA, 0) })} c={c} cam={cam} q={800} /><Ele d={TEO} at={(u) => ({ p: seq(u, [[0, [TEOS, SEGREDO]], [ne - 0.08, [{ nr: 0.14, b0: 0.6, b1: 0.6, gy: -0.2 }], 0.14]]), w: noMuro(TEO, 0.66, -0.15) })} c={c} cam={cam} q={1536} seed={2} diz={DIZ("6.12")} /></>), { alvo: [MX + 0.5, 1.2, MZ], r: 1.6, foco: [MX + 0.62, 1.4, MZ + 0.2], faixa: 0.7 }); };
 /** a luazinha sai do bolso, brilha um segundo e volta; os dois disfarçam */
 const p6e6 = (c: C6): Saida => { const { tt, t, x } = c, lu = x(PAL("6.12", "luzinha")) - 0.45, vo = x(PAL("6.12", "acesa")) + 0.42, mo = ease("back", cl((tt - lu) / 0.3)) * (1 - ease("in", cl((tt - vo) / 0.18))), cam: Cam = leva(cl(tt / c.d), { p: [MX + 0.1, 1.24, MZ + 2.05], l: [MX + 0.38, 1.12, MZ + 0.1], fov: 34 }, { p: [MX + 0.16, 1.2, MZ + 1.75], l: [MX + 0.38, 1.09, MZ + 0.1], fov: 34 }), Q: V3 = [MX + 0.36, mix(0.62, 0.9, mo), MZ + mix(0.18, 0.46, mo)];
@@ -222,7 +222,7 @@ const p6f2 = (c: C6): Saida => { const { tt, t, x } = c, ac = 0.16, k = ease("ba
 /** o andar dela (o `passo` de elenco/duda.ts: um pé na frente do outro, ombro alto); copiado porque o bun confunde duda.ts com Duda.tsx */
 export const passoDuda = (m: number): PoseP => { const ph = (m * PI) / 0.42, n = Math.floor(ph / PI), q = (n + sm(0.12, 0.8, ph / PI - n)) * PI, b = anda(q, 0.85); return { ...b, f0: [-0.16, b.f0![1] * 1.25, b.f0![2]], f1: [-0.16, b.f1![1] * 1.25, b.f1![2]], t0: 0, t1: 0, sh: 0.45, cp: 0.12, np: 0.2, gy: -0.6, m0: [0.02, -0.88, 0.16], m1: [0.02, -0.88, 0.16] }; };
 /** ela já vai longe, pisando só nas juntas do piso, sem casaco */
-const p6f3 = (c: C6): Saida => { const { tt, t } = c, cam: Cam = { p: [7.95 - 0.04 * tt, 1.3, BZ - 0.95], l: [6.15, 0.86, 0.4], fov: 30 };
+const p6f3 = (c: C6): Saida => { const { tt, t } = c, cam: Cam = { p: [7.95 - 0.04 * tt, 1.3, BZ - 0.95], l: [6.15, 0.9, 0.1], fov: 38 };
   return sol6(cam, (<><RecreioBanco c={c} cam={cam} n={3} /><Ele d={EUDIA} at={() => ({ p: P0(F.neutro, pes(EUDIA, YB, 0.8), { ny: 0.05, m0: [0.02, -0.5, 0.55], m1: [0.02, -0.5, 0.55] }), w: noBanco6(EUDIA, 7.12, -0.36) })} c={c} cam={cam} q={600} /><Ele d={DUDA} at={() => ({ p: P0(F.neutro, passoDuda(tt * 1.5)), w: { pos: [6.75 - 0.4 * tt, 0, -2.7 + 1.35 * tt], ry: Math.atan2(-0.4, 1.35) } })} c={c} cam={cam} q={900} seed={8} /></>), { alvo: [6.6, 0.7, -2.4], r: 3, foco: [6.6, 0.9, -2.2], faixa: 1.8, boke: 1.2 }); };
 /** cheira. O pombo viu */
 const p6f4 = (c: C6): Saida => { const { tt, t, x } = c, viu = x(PAL("6.15", "estar")) + 0.1, lim = viu + 0.24, cam: Cam = leva(cl(tt / c.d), { p: [7.75, 1.16, BZ + 2.35], l: [7.24, 1.02, BZ + 0.05], fov: 33 }, { p: [7.68, 1.17, BZ + 2.05], l: [7.26, 1.04, BZ + 0.05], fov: 33 }), W1 = noBanco6(EUDIA, 7.12, 0.12);
@@ -305,7 +305,7 @@ export const Montanha: React.FC<MontanhaP> = ({ c, cam, lia = LIA_TOPO, liaFala,
     {lia ? <Ele d={LIADIA} at={(u) => { const l = lia(u); return { p: l.p, w: { ...l.w, pos: [l.w.pos[0], l.w.pos[1] + 0.014 * re, l.w.pos[2]] } }; }} c={c} cam={cam} q={q} seed={3} diz={liaFala} cabeca={<><Despenteada t={c.t} /><OculosEsqui /></>} mao0={<Luva />} mao1={<Luva />} /> : null}{children}</>); };
 
 /** a cabeça chega ao tapete antes da frase acabar; o carrinho encosta de leve no nariz */
-const p6h3 = (c: C6): Saida => { const { tt, t } = c, ch = 0.3, e = ease("in", cl(tt / ch)), v = tt - ch, sobe = v > 0 ? 0.1 * Math.max(0, Math.sin(v * 14)) * Math.exp(-v * 7) : 0, cam: Cam = leva(cl(tt / c.d), { p: [0.2, 0.42, 2.05], l: [0.3, 0.26, 0.55], fov: 33 }, { p: [0.24, 0.4, 1.9], l: [0.3, 0.25, 0.55], fov: 32 });
+const p6h3 = (c: C6): Saida => { const { tt, t } = c, ch = 0.3, e = ease("in", cl(tt / ch)), v = tt - ch, sobe = v > 0 ? 0.1 * Math.max(0, Math.sin(v * 14)) * Math.exp(-v * 7) : 0, cam: Cam = leva(cl(tt / c.d), { p: [0.2, 0.44, 2.15], l: [0.3, 0.32, 0.55], fov: 37 }, { p: [0.24, 0.42, 2.0], l: [0.3, 0.29, 0.55], fov: 35 });
   return dentro(cam, (<><Quarto6 t={t} hora="tarde" semChao luar={0} /><SolChao u={0.15} /><Ele d={EUDIA} at={() => ({ p: P0(MONTE, { fz: mix(0.75, PI / 2, e) - sobe * 0.6, y: mix(0, -0.24, e), mo: v > 0.25 ? 0.14 + 0.24 * ronca(t, 1.9) : 0.05, nr: mix(-0.1, -0.46, e) - sobe, tu: 0.5 * ring(v, 14, 5) }), w: { pos: PM, ry: 0 } })} c={c} cam={cam} q={1400} /><Carrinho p={[mix(1.05, 0.62, ease("out", cl(v / 0.5))), 0.012, 0.98]} r={[0, PI, 0]} s={1.15} roda={tt * 10} />{v > 0 ? <Poeira p={[0.42, 0.04, 0.85]} t={v} s={0.22} dur={0.55} n={9} c="#fff0c0" /> : null}</>), { hora: "tarde", foco: [0.35, 0.28, 0.75], faixa: 0.8, alvo: [0.2, 0.3, 0.6], r: 1.4, tremor: tremor(tt, [[ch, 0.02]]) }); };
 
 // ---------------- 6i–6k · a montanha é você ----------------

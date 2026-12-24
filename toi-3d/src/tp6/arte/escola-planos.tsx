@@ -17,6 +17,7 @@ import type { C6 } from "../t6";
 import { pes, sentaEm } from "../cena06";
 import { Ele } from "../u6";
 import { BancoN, TelaN } from "./escola";
+import { GizChaoN } from "./escola-coisas";
 
 /** onde o banco nasceu (na sombra) e onde ele vai morar daqui para a frente: o lugar das cenas 6f, 8 e 16 */
 export const SB: V3 = [0.9, 0, -7.4], FB: V3 = [7.6, 0, -7.2], YA = 0.515, YT = 1.075;
@@ -36,7 +37,9 @@ const COPA = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false 
 /** a copa que não se vê, entre o sol e o banco: só faz sombra. `dir` = de onde vem o sol */
 export const Copa: React.FC<{ p?: V3; dir: V3; t: number }> = ({ p = SB, dir, t }) => { const n = Math.hypot(...dir), k = 6 / n; return <group position={[p[0] + dir[0] * k, p[1] + dir[1] * k, p[2] + dir[2] * k + 0.1]}>{[[0, 0, 0, 2.6], [1.25, 0.2, 0.1, 1.7], [-1.3, 0.1, 0.2, 1.8], [0.4, 0.3, 1.0, 1.7], [-0.6, 0.2, -1.0, 1.7], [1.9, 0, -0.5, 0.9], [-2.1, 0, -0.4, 0.9]].map(([x, y, z, s], i) => <mesh key={i} geometry={GEO.sphL} material={COPA} castShadow position={[x + 0.04 * Math.sin(t * 1.4 + i), y, z]} scale={[s, s * 0.6, s]} />)}</group>; };
 /** o pátio do lado da sombra: a árvore, a tela, sem o banco de sempre */
-export const PatioS: React.FC<{ t: number; dir: V3; copa?: boolean }> = ({ t, dir, copa = true }) => <><Patio t={t} semBanco /><TelaN /><Arvore p={[SB[0] + 0.75, 0, SB[2] - 1.75]} s={1.75} n={4} t={t} />{copa ? <Copa dir={dir} t={t} /> : null}</>;
+/** o pátio com o giz sem número por cima da amarelinha (nada de número em cena) */
+export const PatioG: typeof Patio = (p) => <><Patio {...p} /><GizChaoN /></>;
+export const PatioS: React.FC<{ t: number; dir: V3; copa?: boolean }> = ({ t, dir, copa = true }) => <><Patio t={t} semBanco /><GizChaoN /><TelaN /><Arvore p={[SB[0] + 0.75, 0, SB[2] - 1.75]} s={1.75} n={4} t={t} />{copa ? <Copa dir={dir} t={t} /> : null}</>;
 const GX = [[-5.6, -1.2, 0.8], [5.2, 0.6, 0.95], [-1.4, 2.8, 1.1], [10.2, -2.6, 0.9], [3.0, 5.0, 1.0]];
 /** cinco que correm longe (ninguém que esteja no banco); `para` = segundo em que todos param e olham */
 export const Longe: React.FC<{ c: C6; cam: Cam; n?: number; dz?: number; para?: number; olha?: V3 }> = ({ c, cam, n = 5, dz = 0, para = 99, olha = FB }) => <>{GX.slice(0, n).map(([x, z, w], q) => { const T = c.t - Math.max(0, c.tt - para), s = T * w + q * 2, X = x + 2.0 * Math.sin(s), dir = Math.cos(s) > 0 ? 1 : -1, pa = c.tt > para; return <Vivo key={q} d={aluno(10 + q)} t={c.t} t0={c.t - c.tt} cam={cam.p} q={256} lod={2} seed={10 + q} semMola at={() => ({ p: pa ? P0(F.espanto, { mo: 0.5, m0: [0.4, -0.6, 0.2], m1: [0.4, -0.6, 0.2] }) : { ...P0(F.alegre), ...(VOCE.anda(T * 11 + q) as any), m0: [0.6, 0.3, 0.3], m1: [0.5, -0.4, 0.3] } as Pose, w: { pos: [X, 0, z + dz], ry: pa ? Math.atan2(olha[0] - X, olha[2] - z - dz) : (dir * PI) / 2 } })} />; })}</>;

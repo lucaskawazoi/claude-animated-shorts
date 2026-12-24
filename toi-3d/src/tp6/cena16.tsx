@@ -5,7 +5,7 @@ import { F, PoseP, naCabeca, seq, solve, soma } from "../v4/cena-util";
 import { PI, V3, cl, ease, kf, mix, mix3, ring, sm, win } from "../v4/num";
 import type { Cam, Saida } from "../v4/palco";
 import { At, P0 } from "../v4/util-l2";
-import { Patio } from "../v4/mundo";
+import { PatioG as Patio } from "./arte/escola-planos";
 import { Pombo } from "../v4/coisas-l1";
 import { tremor } from "../v4/efeitos";
 import { DUDA, TEO } from "../elenco/gente";
@@ -48,7 +48,7 @@ const p16b2 = (c: C6): Saida => { const { tt, x } = c, ol = x(PAL("16.4", "olho"
   const du: At = (u) => ({ p: seq(u, [[0, [F.neutro, PDU, PERTO, { o0: 1.05, o1: 1.05, b0: 0.3, b1: 0.3, gx: -0.3 }]], [ol - 0.1, [F.fofo, PERTO, { tears: 0, nr: 0.22, blush: 0.3 }], 0.2]]), w: naoBanco(DUDA, DX, -0.18) });
   return banco(cam, c, <><Ele d={EUDIA} at={(u) => ({ p: soma(P0(F.vergonha, PEU, { blush: 0.9, ny: 0.22, gx: 0.8, gy: 0.05, mv: 0.4, sh: 0.7, cr: -0.12, o0: 1.1, o1: 1.1, tu: 0.5 }), { tu: 0.25 * Math.sin(u * 9) * win(u, ol, ol + 0.8, 0.1) }), w: naoBanco(EUDIA, EX, 0.12) })} c={c} cam={cam} q={1300} /><Ele d={DUDA} at={du} c={c} cam={cam} q={1536} seed={8} diz={[A("16.4"), PAL("16.4", "ela") - 0.06]} /></>, { faixa: 0.7 }); };
 /** a cara dele quando alguém repara */
-const p16b3 = (c: C6): Saida => { const { tt } = c, cam: Cam = leva(cl(tt / c.d), { p: [7.36, 1.24, BZ + 1.35], l: [7.24, 1.18, BZ + 0.1], fov: 31 }, { p: [7.35, 1.24, BZ + 1.2], l: [7.24, 1.19, BZ + 0.1], fov: 30 });
+const p16b3 = (c: C6): Saida => { const { tt } = c, cam: Cam = leva(cl(tt / c.d), { p: [7.42, 1.28, BZ + 1.62], l: [7.34, 1.22, BZ + 0.1], fov: 38 }, { p: [7.41, 1.28, BZ + 1.48], l: [7.34, 1.23, BZ + 0.1], fov: 38 });
   return banco(cam, c, <><Ele d={EUDIA} at={(u) => ({ p: soma(seq(u, [[0, [F.espanto, PEU, { blush: 0.9, ny: 0.2, gx: 0.6, mo: 0.06, sh: 0.6, cr: -0.12 }]], [0.35, [F.fofo, { tears: 0.35, blush: 1, mo: 0.1, mc: 0.7 }], 0.16]]), { tu: 0.8 * ease("elas", cl((u - 0.35) / 0.5)) }), w: naoBanco(EUDIA, EX, 0.12) })} c={c} cam={cam} q={1536} /><Ele d={DUDA} at={() => ({ p: P0(F.fofo, PDU, PERTO, { tears: 0 }), w: naoBanco(DUDA, DX, -0.18) })} c={c} cam={cam} q={600} seed={8} /></>, { faixa: 0.5, alvo: [7.25, 1.15, BZ + 0.1], r: 1.3 }); };
 /** ela dormindo no ombro dele: `k` 0 sentada → 1 caída */
 const DORMEDU = (k: number, T: number): PoseP => ({ ...F.dormindo, ...PDU, mo: 0.1 + 0.05 * Math.sin(T * 1.7), br: 0.03 * Math.sin(T * 1.7), cr: mix(-0.3, -0.85, k), cp: 0.2, ny: mix(-0.6, -0.2, k), nr: mix(0.12, -0.45, k), np: 0.16, m0: [0.0, -0.62, 0.42], m1: [0.0, -0.62, 0.42], h0: "solta", h1: "solta" });
@@ -61,7 +61,7 @@ const p16b5 = (c: C6): Saida => { const { tt, t } = c, po = 0.72, ch = ease("out
   const eu: At = (u) => ({ p: seq(u, [[0, [DURO, { tu: 0.4 }]], [po + 0.12, [{ gy: 0.9, gx: 0, o0: 1.35, o1: 1.35, np: 0 }], 0.08], [po + 0.62, [{ gy: 0, gx: 0.85 }], 0.1]]), w: naoBanco(EUDIA, EX, 0.12) }), s = eu(tt), h = naCabeca(EUDIA, solve(EUDIA, s.p, s.w), [0, 0.5, 0.02]), P: V3 = [mix(5.7, h[0], ch), mix(2.5, h[1], ch) + 0.1 * Math.sin(PI * ch), mix(BZ - 0.5, h[2], ch)];
   return banco(cam, c, <><Ele d={EUDIA} at={eu} c={c} cam={cam} q={1400} vida={0} semMola /><Ele d={DUDA} at={() => ({ p: P0(DORMEDU(1, t)), w: naoBanco(DUDA, DO, -0.05) })} c={c} cam={cam} q={1200} seed={8} vida={0.2} /><Pombo p={P} ry={v > 0 ? 0.35 : 1.2} s={1.0} t={t} voa={v < 0 ? 1 : 0} cab={[0.3 * sm(0.3, 0.45, v), 0, 0]} /></>, { faixa: 1.1 }); };
 /** o casaco, dobrado com uma mão só, vai para debaixo da cabeça dela. O mesmo cuidado, devolvido */
-const p16b6 = (c: C6): Saida => { const { tt, t } = c, d0 = 1.0, en = ease("io", cl((tt - 1.15) / 0.4)), ap = sm(1.5, 1.7, tt), CO: V3 = [EX - 0.02, 0.62, BZ + 0.46], OM: V3 = [EX + 0.33, 0.9, BZ + 0.16], K = mix3(CO, OM, en) as V3, g = Math.sin(PI * cl(tt / 0.5)) - Math.sin(PI * cl((tt - 0.5) / 0.5)), cam: Cam = leva(cl(tt / c.d), { p: [6.95, 1.22, BZ + 2.0], l: [7.34, 0.98, BZ + 0.05], fov: 33 }, { p: [7.0, 1.2, BZ + 1.8], l: [7.36, 1.02, BZ + 0.05], fov: 32 });
+const p16b6 = (c: C6): Saida => { const { tt, t } = c, d0 = 1.0, en = ease("io", cl((tt - 1.15) / 0.4)), ap = sm(1.5, 1.7, tt), CO: V3 = [EX - 0.02, 0.62, BZ + 0.46], OM: V3 = [EX + 0.33, 0.9, BZ + 0.16], K = mix3(CO, OM, en) as V3, g = Math.sin(PI * cl(tt / 0.5)) - Math.sin(PI * cl((tt - 0.5) / 0.5)), cam: Cam = leva(cl(tt / c.d), { p: [6.95, 1.24, BZ + 2.05], l: [7.34, 1.02, BZ + 0.05], fov: 36 }, { p: [7.0, 1.22, BZ + 1.95], l: [7.36, 1.05, BZ + 0.05], fov: 36 });
   const eu: At = (u) => ({ p: seq(u, [[0, [DURO, { tu: 0.6, gy: -0.7, gx: 0.1, np: 0.1, o0: 1.05, o1: 1.05, mv: 0.5 }]], [1.1, [F.determinado, { blush: 0.8, gx: 0.75, gy: -0.2, ny: 0.2, np: 0.06 }], 0.14], [1.72, [F.fofo, { tears: 0, blush: 0.9, ny: 0.12, gx: 0.5, np: 0 }], 0.2]]), w: { ...naoBanco(EUDIA, EX, 0.12), w0: [[K[0] - 0.1 + 0.1 * g * (1 - en), K[1] + 0.09 + 0.05 * Math.abs(g), K[2] + 0.07], 1 - sm(1.8, 2.0, tt)] } });
   return banco(cam, c, <><Ele d={EUDIA} at={eu} c={c} cam={cam} q={1400} vida={0.15} semMola /><Ele d={DUDA} at={() => ({ p: P0(DORMEDU(1, t), { nr: -0.45 + 0.3 * win(tt, 1.1, 1.75, 0.18) + 0.08 * ap, mc: 0.7 * ap }), w: naoBanco(DUDA, DO, -0.05) })} c={c} cam={cam} q={1300} seed={8} vida={0.2} /><Casaco6 p={K} r={[0.25 * (1 - en), 0.1, -0.5 * en]} s={0.72} u={cl(tt / d0)} fofo={ap} /></>, { faixa: 0.9 }); };
 
