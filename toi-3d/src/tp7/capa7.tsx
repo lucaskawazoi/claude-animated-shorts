@@ -12,7 +12,7 @@ import type { Plano7 } from "./ep7";
 import { VOS } from "./gente7";
 /** só na capa ele tem o curativo: é o que faz ver que é a mesma pessoa */
 const AVO_CAPA: Def = { ...VOS.dia, id: "velho7capa", face: { ...VOS.dia.face, plaster: true } };
-const X = -167.1, Z = -60.7, seco: PoseP = { sweat: 0, tears: 0, shk: 0 };
+const X = -166.2, Z = -60.7, seco: PoseP = { sweat: 0, tears: 0, shk: 0 };
 const p = (c: Ctx): SaidaC => { const cam = { p: [X, 1.06, Z + 2.75] as V3, l: [X + 0.02, 1.2, Z] as V3, fov: 30 };
   const A = (pos: V3, ry: number, q: PoseP) => () => ({ p: P0({ ...q, ...seco }), w: { pos, ry } });
   const n = { t: c.t, t0: 0, cam: cam.p, vida: 0, semMola: true } as const;
@@ -22,4 +22,4 @@ const p = (c: Ctx): SaidaC => { const cam = { p: [X, 1.06, Z + 2.75] as V3, l: [
     <AvoE at={A([X - 0.08, 0.3, Z - 2.3], 0.05, { ...F.susto, ...both([0.4, 0.5, 0.4], "aberta") })} {...n} q={1024} seed={3} />
     <Vivo d={TEO} at={A([X - 1.72, 0.0, Z - 2.0], 0.5, { ...F.espanto, gx: 0.6, ...both([-0.1, -0.1, 0.4], "punho") })} {...n} q={1024} seed={4} />
     <Vivo d={DUDA} at={A([X + 1.85, 0.16, Z - 2.0], -0.5, { ...F.espanto, gx: -0.6 })} {...n} q={1024} seed={5} /></> }; };
-export const CAPA7 = { id: "capa7", t0: 0, cidade: true, hora: 8.6, semGente: ["casa"], sem: ["transito", "passeio"], f: p } as unknown as Plano7;
+export const CAPA7 = { id: "capa7", t0: 0, arte: 2, cidade: true, hora: 8.6, semGente: ["casa"], sem: ["transito", "passeio"], f: p } as unknown as Plano7;
