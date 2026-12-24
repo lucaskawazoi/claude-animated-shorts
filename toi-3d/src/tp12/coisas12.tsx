@@ -19,7 +19,7 @@ export const Carrinho: React.FC<{ p?: V3; ry?: number; lev?: number; anda?: numb
   <P geo={cacamba} p={[0, 0.27, 0]} m="metalPintado" c="#e8623a" o={{ lado: THREE.DoubleSide, gasto: 0.9 }} />
   {[-1, 1].map((k) => <React.Fragment key={k}><Cano pts={[[k * 0.05, 0.17, -0.66], [k * 0.2, 0.25, -0.2], [k * 0.26, 0.34, 0.5], [k * 0.27, 0.5, 1.02]]} d={0.035} m="madeira" c="#c98a4a" /><Cano pts={[[k * 0.22, 0.29, 0.3], [k * 0.26, 0.01, 0.42]]} reto d={0.03} m="ferro" c="#5a5670" /><Caixa p={[k * 0.27, 0.5, 0.98]} s={[0.045, 0.045, 0.14]} rd={0.02} m="borracha" c="#3a3350" /></React.Fragment>)}
   <group position={[0, 0.17, -0.66]} rotation={[-anda / 0.17, 0, 0]}><P geo={GEO.cyl} r={[0, 0, PI / 2]} s={[0.34, 0.08, 0.34]} m="borracha" c="#3a3350" /><P geo={GEO.cyl} r={[0, 0, PI / 2]} s={[0.17, 0.1, 0.17]} m="metalPintado" c="#ffd35a" /><Caixa s={[0.11, 0.04, 0.24]} rd={0.01} m="metalPintado" c="#ffd35a" /></group>
-  {tapete ? <group position={[0, 0.42, 0]} scale={[0.4, 0.4, 0.52]}><TapeteQ /></group> : null}{children}</group></group></group>);
+  {tapete ? <group position={[0, 0.42, 0]} scale={[0.29, 0.4, 0.42]}><TapeteQ /></group> : null}{children}</group></group></group>);
 /** ele empurrando o carrinho que está em `z` (carrinho virado para −z): corpo, giro e mãos nos cabos */
 export const empurra = (t: number, z: number, x = 0, vel = 13): { p: any[]; w: any } => ({ p: [corre(t * vel, 1)], w: { pos: [x, 0, z + 1.32] as V3, ry: PI, w0: [[x + CABO[0][0], 0.6, z + CABO[0][2]], 1], w1: [[x + CABO[1][0], 0.6, z + CABO[1][2]], 1] } });
 
