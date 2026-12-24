@@ -11,6 +11,7 @@ import { palma } from "../elenco/objetos-adultos";
 import { NORA } from "../elenco/gente";
 import { SinoMeia } from "./coisas";
 import { arte2 } from "./novo";
+import { PaoFrances } from "../pecas/comida/pao";
 import { CordaN, TorreN } from "./sino3";
 import { PomboDorme as PomboNovo } from "../pecas/bichos/aves";
 import { At3, Bon } from "./palco3";
@@ -117,7 +118,9 @@ export const BancoFresco = feito("madeiraPintada", BancoFrescoV, { "#fff3da": "p
 const Teia = feito("algodao", TeiaV);
 export const PracaAlta = feito("madeiraPintada", PracaAltaV);
 export const Apito = feito("latao", ApitoV);
-export const MeioPao = feito("pao", MeioPaoV);
+const MeioPaoVelho = feito("pao", MeioPaoV);
+/** na arte 2, meio pão francês da oficina, com o miolo aberto na partida */
+export const MeioPao: typeof MeioPaoV = (z) => (arte2() ? <group position={z.p} rotation={z.r} scale={[2.35 * (z.s ?? 1) * (z.lado ?? 1), 2.6 * (z.s ?? 1), 2.35 * (z.s ?? 1)]}><PaoFrances p={[0, -0.022, 0]} ate={z.mordida ? 0.36 : 0.5} sem={2} /></group> : <MeioPaoVelho {...z} />);
 export const Baile = feito("papel", BaileV);
 export const Taca = feito("ouro", TacaV);
 export const Rolo = feito("algodao", RoloV);

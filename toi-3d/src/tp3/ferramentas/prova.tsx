@@ -6,6 +6,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { FIM3, TODOS3 } from "../Ep3";
 import { poeArte } from "../../pecas/arte";
+{ const tela = document.createElement("canvas"), c0 = tela.getContext("2d"); tela.getContext = () => new Proxy(c0, { get: (t, k) => (k === "createImageData" ? (w, h) => new ImageData(w, h) : t[k]), set: () => true }); }
 const quer = process.argv.slice(2), erro = console.error; let motivo = ""; console.error = (...a) => { const m = a.join(" "); if (/incorrect casing|unknown prop|not a valid|non-boolean|recognize the|unrecognized|unique "key"/i.test(m)) return; motivo += " " + m.slice(0, 700); }; console.warn = () => {};
 const vistos = new Map(); let ok = 0;
 for (let i = 0; i < TODOS3.length; i++) { const p = TODOS3[i]; if (quer.length && !quer.some((q) => p.id.startsWith(q))) continue; const d = (TODOS3[i + 1]?.t0 ?? FIM3) - p.t0; motivo = "";

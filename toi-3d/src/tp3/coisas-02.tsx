@@ -4,6 +4,7 @@ import { Cx, Seg, TM, feito } from "./t3";
 import { GEO, INK, Traco, toonM } from "../v4/malha";
 import { V3, mix, rnd } from "../v4/num";
 import { AlcapaoFora, arte2 } from "./novo";
+import { PaoFrances } from "../pecas/comida/pao";
 const PI = Math.PI;
 
 /** a porta da frente, deitada no telhado. `p` = centro do vão, no nível da laje; `u` 0 fechada … 1 aberta (dobradiça ao norte) */
@@ -45,7 +46,9 @@ export const CaboOnibus: React.FC<{ x0: number; x1: number; y0: number; z: numbe
 
 // ---------------- de que cada coisa é feita (arte 2) ----------------
 export const Lancheira = feito("metalPintado", LancheiraV);
-export const Paozinho = feito("pao", PaozinhoV);
+const PaoVelho2 = feito("pao", PaozinhoV);
+/** na arte 2, o pão francês da oficina (14 cm deitado, base em y = 0) no tamanho do nosso, que tem a origem no meio */
+export const Paozinho: typeof PaozinhoV = (z) => (arte2() ? <group position={z.p} rotation={z.r} scale={2.85 * (z.s ?? 1)}><PaoFrances p={[0, -0.022, 0]} sem={2} /></group> : <PaoVelho2 {...z} />);
 export const VaraPesca = feito("madeiraPintada", VaraPescaV);
 export const Sacada = feito("madeiraPintada", SacadaV);
 export const Sapo = feito("cera", SapoV);
