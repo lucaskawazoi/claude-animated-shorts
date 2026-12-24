@@ -15,6 +15,7 @@ import { Nariz, Orelhas, cabeca } from "./volume";
 import { Cara, Rosto, arregala, cara, pesos, proprio, vai } from "./traco";
 import { HEROI_V, HeroiV } from "./heroi-chave";
 import "./caretas";
+import "./caretas/turma";
 import { careta } from "../../v4/careta";
 
 type V = "A" | "B" | "C";
@@ -89,10 +90,11 @@ function PI2() { return Math.PI; }
 /** onde o raio nasce em cada um: [lugar, giro, tamanho] */
 const RAIO: Record<V, [V3, V3, number]> = { A: [[0.01, 0.52, 0.3], [-0.1, 0, -0.22], 1.5], B: [[0.06, 0.52, 0.24], [-0.05, 0, -0.06], 1.45], C: [[-0.05, 0.4, 0.05], [-0.22, 0, 0.12], 1.45] };
 /** o topete reage à careta: cada ponta gira em volta da raiz, mais na ponta do que no pé */
-const penteia = (P: V3[], w: number, q: { pe?: number; murcha?: number; vento?: number }, k: number): V3[] => { const r = P[0], u = P[P.length - 1]; if (w < 0.3) return P; const a = Math.atan2(u[0] - r[0], u[1] - r[1]), pe = (q.pe ?? 0) * k, mu = (q.murcha ?? 0) * k, ve = (q.vento ?? 0) * k, g = (cl(r[0] * 1.5 + 0.12, -0.5, 0.6) - a) * pe + (1.95 - a) * mu + (1.2 - a) * 0.35 * ve, L = 1 + 0.12 * pe + 0.2 * ve - 0.1 * mu;
-  return P.map((p, i) => { const f = i / (P.length - 1), h = g * (0.45 + 0.55 * f), c = Math.cos(h), s = Math.sin(h), x = (p[0] - r[0]) * L, y = (p[1] - r[1]) * L; return [r[0] + x * c + y * s, r[1] - x * s + y * c + 0.05 * ve * Math.sin(f * 5), p[2] + 0.08 * mu * f] as V3; }); };
+const LEQUE = [-0.62, 0.12, -0.2, 0.62];
+const penteia = (P: V3[], n: number, w: number, q: { pe?: number; murcha?: number; vento?: number }, k: number): V3[] => { const r = P[0], u = P[P.length - 1]; if (w < 0.3) return P; const a = Math.atan2(u[0] - r[0], u[1] - r[1]), pe = (q.pe ?? 0) * k, mu = (q.murcha ?? 0) * k, ve = (q.vento ?? 0) * k, g = ((LEQUE[n] ?? 0) - a) * pe + (1.95 - a) * mu + (1.2 - a) * 0.35 * ve, L = 1 - 0.16 * pe + 0.2 * ve - 0.1 * mu, L0 = Math.hypot(u[0] - r[0], u[1] - r[1]);
+  return P.map((p, i) => { const f = i / (P.length - 1), h = g * (0.45 + 0.55 * f), c = Math.cos(h), s = Math.sin(h), x = (p[0] - r[0]) * L, y = (p[1] - r[1]) * L, dobra = 0.09 * pe * L0 * Math.sin(f * Math.PI) * (n % 2 ? 1 : -1); return [r[0] + x * c + y * s + dobra, r[1] - x * s + y * c + 0.05 * ve * Math.sin(f * 5), p[2] + 0.08 * mu * f] as V3; }); };
 export const CabeloHeroi: React.FC<any> = ({ v, d, sx, sz, tu, lod, gira = 0, p: pose }: { v: V; d: Def; sx: number; sz: number; tu: number; lod: number; gira?: number; p?: { ct?: string; cf?: number } }) => { const q = pose && careta(pose)?.cabelo, kq = cl(pose?.cf ?? 0, 0, 1.15); const c = React.useContext(Fio) || d.hairC, sus = cl(tu, -0.5, 1.2), [p, r, s] = RAIO[v], L = lod > 1 ? MASSAS[v].filter((_, i) => i < 10) : MASSAS[v];
-  return (<><Couro g={cascoG(`heroi${v}`, pele(d), COURO[v])} c={c} lod={lod} />{L.map(([P, w, o = {}], i) => { const b = (o.b ?? 0.5) * (w > 0.2 ? 1 : 0.5); return <Ponta key={i} P={q ? penteia(P, w, q, kq) : P} w={w} th={o.th} n={o.n} cheia={o.cheia} c={c} lod={lod} bal={[sx * 0.3 * b, 0.12 * sus * b, sz * 0.22 * b]} />; })}
+  return (<><Couro g={cascoG(`heroi${v}`, pele(d), COURO[v])} c={c} lod={lod} />{L.map(([P, w, o = {}], i) => { const b = (o.b ?? 0.5) * (w > 0.2 ? 1 : 0.5); return <Ponta key={i} P={q ? penteia(P, i, w, q, kq) : P} w={w * (1 - 0.14 * (q?.pe ?? 0) * kq)} th={o.th} n={o.n} cheia={o.cheia} c={c} lod={lod} bal={[sx * 0.3 * b, 0.12 * sus * b, sz * 0.22 * b]} />; })}
     <group rotation={[0, gira, 0]}><Raio p={p} r={[r[0] + sz * 0.6, r[1], r[2] - sx * 0.7]} s={s} c={c} b={0.25 + sx * 1.5 + tu} /></group></>); };
 
 // ---------------- vestir ----------------

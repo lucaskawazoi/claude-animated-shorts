@@ -11,7 +11,7 @@ const S = Math.sin, C = Math.cos, SOMBRA = "222,166,128"; export const ROSA = "2
 export const hachura = (g: G, P: P2[], n: number, L: number, ang: number | ((u: number) => number), w: number, cor: string, s = 0, arco = 0.12) => { const Q = curva(P, false, 6), m = Q.length - 1; for (let i = 0; i < n; i++) { const u = (i + 0.5 * rnd(i * 7 + s)) / Math.max(1, n - 1), q = Q[Math.min(m, Math.round(u * m))], a = (typeof ang === "number" ? ang : ang(u)) + 0.16 * (rnd(i * 13 + s) - 0.5), l = L * (0.55 + 0.7 * rnd(i * 5 + s)) * (0.45 + 0.55 * S(Math.PI * cl(0.08 + 0.84 * u))), dx = C(a), dy = S(a); risco(g, [[q[0], q[1]], [q[0] + dx * l * 0.5 - dy * l * arco, q[1] + dy * l * 0.5 + dx * l * arco], [q[0] + dx * l, q[1] + dy * l]], w * (0.7 + 0.6 * rnd(i * 3 + s)), cor, 0.9, 0.05); } };
 export const mancha = (g: G, x: number, y: number, rx: number, ry: number, a: number, gira = 0, rgb = SOMBRA) => { g.save(); g.translate(x, y); g.rotate(gira); g.scale(rx, ry); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, `rgba(${rgb},${a})`); r.addColorStop(0.6, `rgba(${rgb},${a * 0.6})`); r.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); };
 /** a cor da sobrancelha de quem faz a careta; `undefined` = a dele já é em volume */
-export const pelo = (d: FaceDef) => (d.brow?.startsWith("rgba(0,0,0,0") ? undefined : (d.brow ?? AZUL));
+export const pelo = (d: FaceDef) => (d.brow?.startsWith("rgba(0,0,0,0") ? undefined : (d.proprio?.cores?.[1] ?? d.brow ?? AZUL));
 /** a pele inteira num tom só, do olho ao queixo (sem isto o queixo lê remendo) */
 export const banho1 = (g: G, a: number, rgb = "240,212,188") => { g.save(); g.translate(0, 0.14); g.scale(0.52, 0.62); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, `rgba(${rgb},${a})`); r.addColorStop(0.72, `rgba(${rgb},${a})`); r.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); };
 /** olho saltado: bola com sombra, veia, íris miúda e a pele franzida em volta */
@@ -119,13 +119,13 @@ CARETAS.nojo = { semNariz: true, limpa: true,
     // um fio de baba no canto, só água
     const fio = 0.05 * S(t * 7); risco(g, [[0.255, 0.33], [0.268, 0.42], [0.262, 0.5 + fio]], 0.014, "#cfeaf2", 0.4, 0.9); gota(g, 0.262, 0.53 + fio, 0.02, I);
     // arrepio que sobe pelo pescoço
-    for (const s of [1]) for (let i = 0; i < 3; i++) { const y = 0.44 - 0.09 * i, x = s * (0.53 + 0.02 * (i % 2)), v = 0.01 * S(t * 50 + i); risco(g, [[x, y + v], [x + s * 0.03, y - 0.025 + v], [x + s * 0.045, y + 0.012 + v], [x + s * 0.08, y - 0.014 + v]], 0.012, I, 0.15, 0.15, false); }
+    for (let i = 0; i < 3; i++) { const y = 0.44 - 0.1 * i, x = 0.54 + 0.02 * (i % 2), v = 0.01 * S(t * 50 + i); risco(g, [[x, y + v], [x + 0.045, y - 0.03 + v], [x + 0.09, y - 0.036 + v]], 0.018, I, 0.7, 0.1); }
     if (p) { sobr2(g, [[-0.36, -0.235], [-0.23, -0.2], [-0.08, -0.115]], 0.062, 0.2, 0.95, p, I); sobr2(g, [[0.07, -0.37], [0.23, -0.44], [0.41, -0.345]], 0.056, 0.9, 0.15, p, I); }
     suor(g, [[-0.42, -0.1, 0.022, 0.1], [0.43, -0.05, 0.024, 0.5], [0.42, 0.22, 0.017, 0.8], [-0.41, 0.2, 0.018, 0.4]], t, I); } };
 
 /** o buraco da boca, vinho quente; `borda` = o lábio esticado por fora */
 export const vao = (g: G, Q: P2[], x: number, y: number, r: number, I: string, borda = 1.08) => { g.save(); g.translate(x, y); g.scale(borda, borda); g.translate(-x, -y); passa(g, Q); g.fillStyle = "#e5937f"; g.fill(); g.strokeStyle = I; g.lineWidth = 0.017; g.stroke(); g.restore(); const c = g.createRadialGradient(x, y, 0.02, x, y, r); c.addColorStop(0, "#1a0508"); c.addColorStop(0.55, "#42101a"); c.addColorStop(1, "#8f2a34"); passa(g, Q); g.fillStyle = c; g.fill(); };
-export const irisDe = (d: FaceDef) => d.iris ?? (d.brow && !d.brow.startsWith("rgba") ? "#7a3f1c" : "#1f9c8c");
+export const irisDe = (d: FaceDef) => d.proprio?.cores?.[0] ?? d.iris ?? (d.brow && !d.brow.startsWith("rgba") ? "#7a3f1c" : "#1f9c8c");
 
 // ---------------- RAIVA: a cabeça vem para cima de você, dente de serra, olho branco ----------------
 CARETAS.raiva = { semNariz: true, limpa: true,
