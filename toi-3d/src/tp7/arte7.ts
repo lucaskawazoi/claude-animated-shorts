@@ -1,2 +1,2 @@
-/** qual arte o filme usa: 1 = a de hoje (esboço), 2 = a biblioteca nova. Troque aqui quando a gestora liberar; `ARTE7=2` no ambiente vale para o esboço */
-export const ARTE7: 1 | 2 = (globalThis as any).process?.env?.ARTE7 === "2" ? 2 : 1;
+/** qual arte o filme usa: 1 = a do esboço, 2 = a biblioteca nova. Liberado em 24/12 04h08; `ARTE7=1` no ambiente volta ao esboço */
+export const ARTE7: 1 | 2 = (globalThis as any).process?.env?.ARTE7 === "1" ? 1 : 2;
