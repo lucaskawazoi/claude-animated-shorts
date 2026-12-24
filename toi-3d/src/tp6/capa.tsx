@@ -36,8 +36,8 @@ const BRACO: PoseP = { m0: [0.6, 0.72, 0.3], h0: "punho", m1: [0.36, 0.06, 0.8],
 /** A: o silêncio nervoso (a aprovada) · B: olhos esbugalhados, boca em O · C: esperto, de quem já fez isso três mil vezes */
 export const CAPAS = [quarto({ rot: UM, pose: { ...F.nervoso, gx: 0.75, gy: 0.35, sweat: 1, tu: 0.1, ...BRACO } }), quarto({ rot: UM, pose: { ...POSES.choque, ...BRACO } }), quarto({ rot: UM, pose: { ...F.sagaz, gx: 0.5, gy: 0.3, ...BRACO } })];
 export const N_CAPAS6 = CAPAS.length;
-export const Capas6: React.FC = () => {
+export const Capas6: React.FC<{ lista?: number[] }> = ({ lista }) => {
   const fr = useCurrentFrame(), { width, height } = useVideoConfig(), [h] = useState(() => delayRender("fonte da capa")), [ok, poe] = useState(false);
   useEffect(() => { const f = new FontFace("Mont9", `url(${staticFile("fonts/Montserrat.ttf")})`, { weight: "100 900" }), b = new FontFace("Baloo", `url(${staticFile("fonts/Baloo2-800.ttf")})`); Promise.all([f.load(), b.load()]).then((L) => { L.forEach((x) => document.fonts.add(x)); poe(true); continueRender(h); }); }, [h]);
-  const i = Math.min(fr, CAPAS.length - 1); return ok ? <Tela key={i} s={CAPAS[i]({ t: 3, tt: 3, d: 6, f: 75 })} chave={`tp6${i}`} w={width} h={height} /> : <AbsoluteFill />;
+  const i = Math.min(lista ? lista[Math.min(fr, lista.length - 1)] : fr, CAPAS.length - 1); return ok ? <Tela key={i} s={CAPAS[i]({ t: 3, tt: 3, d: 6, f: 75 })} chave={`tp6${i}`} w={width} h={height} /> : <AbsoluteFill />;
 };
