@@ -20,7 +20,7 @@ import { RACAS } from "../pecas/cachorro/racas";
 import { P } from "../pecas/formas";
 import { GEO } from "../v4/malha";
 import { Fig, Gente, LapisP, MENTE, diz, seco } from "./coisas04";
-import { AV, NOIVO, SENHORA, Turba, rua7 } from "./coisas07";
+import { AV, NOIVO, SENHORA, Turba, rua7, BASE, CALADOS, fixa } from "./coisas07";
 import { ESCREVE, papel } from "./cena10";
 import { Pedra } from "./cena03";
 import { IRIS } from "./escada";
@@ -62,9 +62,7 @@ const MILP = (s = 1) => (i: number): [V3, number] | null => { const l = i % 2 ? 
 const EMPE = (vira = 0) => (i: number): [V3, number] => { const l = i % 2 ? 1 : -1, x = -11 + 24 * ((Math.floor(i / 2) + 0.5 * rnd(i)) / 45); return [[x, 0.14, l * (6 + 1.9 * rnd(i * 3.1))], l > 0 ? PI + vira : vira]; };
 /** o sol do lado de onde a câmera olha: sem isto o focinho e o rosto dele ficam na sombra, cinza */
 const SOL18: [number, number] = [132, 38];
-/** a câmera do começo do plano: é por ela que se decide quem da calçada é boneco inteiro. Pela câmera de agora, alguém trocava de desenho no meio do plano */
-const BASE: { v: V3 | null } = { v: null }, fixa = (f: (c: Ctx) => any) => (c: Ctx) => { BASE.v = null; const p = f({ ...c, tt: 0 }).cam.p; BASE.v = p; const r = f(c); BASE.v = null; return r; };
-const av = (c: Ctx, cam: Cam, L: (Fig | null | false)[], nos: React.ReactNode, o: Partial<SaidaC> & { pe?: number } = {}): SaidaC => { const { pe = 90, ...s } = o, k0 = BASE.v ?? cam.p; return rua7(cam, <>{nos}<Gente L={L} t={c.tt} cam={cam.p} />{pe ? <Turba n={pe} t={c.t} cam={k0} perto={11} onde={(i) => { const q = EMPE()(i); return Math.hypot(q[0][0] - k0[0], q[0][2] - k0[2]) < 3.4 ? null : q; }} /> : null}</>, { foco: cam.l, faixa: 4, sol: SOL18, ...s }); };
+const av = (c: Ctx, cam: Cam, L: (Fig | null | false)[], nos: React.ReactNode, o: Partial<SaidaC> & { pe?: number } = {}): SaidaC => { const { pe = 90, ...s } = o, k0 = BASE.v ?? cam.p, calados = c.t < 944; /* até a Lia sentar, ninguém na calçada ri */ return rua7(cam, <>{nos}<Gente L={L} t={c.tt} cam={cam.p} />{pe ? <Turba n={pe} t={c.t} cam={k0} perto={11} caras={calados ? CALADOS : undefined} onde={(i) => { const q = EMPE()(i); return Math.hypot(q[0][0] - k0[0], q[0][2] - k0[2]) < 3.4 ? null : q; }} /> : null}</>, { foco: cam.l, faixa: 4, sol: SOL18, ...s }); };
 const GILQ: V3 = [-3.2, 0, -1.4], Gil = (ks: any, o: any = {}): Fig => ({ d: GilE, p: GILQ, ry: 1.0, ks, q: 1400, seed: 4, ...o });
 
 // ---------------- 18a · a lei ----------------

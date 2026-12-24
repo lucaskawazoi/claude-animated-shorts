@@ -17,7 +17,7 @@ import { Lapis } from "../v4/lugar-sala";
 import { Quase } from "../pecas/cachorro/quase";
 import { Colo } from "./colo";
 import { Povo, Quem, feliz, forca, seco } from "./capa";
-import { Turba } from "./coisas07";
+import { BASE, CALADOS, Turba } from "./coisas07";
 import { Cinturao } from "./cena07";
 import { PRACA, Plano13, TAM, cena, fala } from "./util";
 
@@ -29,7 +29,7 @@ export const Ele: React.FC<{ t: number; cam: V3; q?: number; o?: any }> = ({ t, 
 export const roda = (n: number, cara: (i: number) => any, vao = 0): Quem[] => Array.from({ length: n }, (_, i) => { const a = mix(-1.25, 1.25, (i + 0.5) / n) + 0.05 * rnd(i), r = 7.2 + 1.3 * (i % 2) + 0.4 * rnd(i + 9), x = Math.sin(a) * r, z = Math.cos(a) * r - 1; return [comum(i), [x, 0, z] as V3, a + PI, cara(i), { k: 0.5 + 0.08 * rnd(i + 3) }] as Quem; }).filter((q) => Math.abs(q[1][0]) > vao);
 /** a praça cheia: meia-lua de gente na frente e dos lados (barata, repetida); a frente da câmera fica livre pelo `livre` */
 export const MILGENTE = (i: number): [V3, number] => { const f = i % 5, a = mix(-2.05, 2.05, (Math.floor(i / 5) + 0.5 * rnd(i)) / 19), r = 9.4 + 1.25 * f + 0.5 * rnd(i + 5), x = Math.sin(a) * r, z = Math.cos(a) * r - 1; return [[x, 0, z], a + PI]; };
-export const praca = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> & { pula?: number; semMil?: boolean; livre?: number } = {}): SaidaC => { const { pula = 0, semMil, livre = 3.2, ...s } = o; return { arte: 2, cam, foco: [0, 1.1, 0.6], faixa: 14, boke: 0.8, sombra: { p: [0, 1, 0], r: 9 }, nos: <>{nos}{semMil ? null : <Turba n={95} t={c.t} cam={cam.p} pula={pula} onde={(i) => { const q = MILGENTE(i), dx = q[0][0] - cam.p[0], dz = q[0][2] - cam.p[2]; return Math.hypot(dx, dz) < livre || (cam.p[2] > 6 && (q[0][2] > cam.p[2] - 4 || Math.abs(q[0][0]) < 2.4 + 0.25 * q[0][2])) ? null : q; }} />}</>, ...s }; };
+export const praca = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> & { pula?: number; semMil?: boolean; livre?: number } = {}): SaidaC => { const { pula = 0, semMil, livre = 3.2, ...s } = o, k0 = BASE.v ?? cam.p; return { arte: 2, cam, foco: [0, 1.1, 0.6], faixa: 14, boke: 0.8, sombra: { p: [0, 1, 0], r: 9 }, nos: <>{nos}{semMil ? null : <Turba n={95} t={c.t} cam={k0} perto={BASE.v ? 10 : 0} caras={CALADOS} pula={pula} onde={(i) => { const q = MILGENTE(i), dx = q[0][0] - k0[0], dz = q[0][2] - k0[2]; return Math.hypot(dx, dz) < livre || (k0[2] > 6 && (q[0][2] > k0[2] - 4 || Math.abs(q[0][0]) < 2.4 + 0.25 * q[0][2])) ? null : q; }} />}</>, ...s }; };
 export const COM_COLO = (c: Ctx, cam: V3, p: Partial<React.ComponentProps<typeof Colo>> = {}, ele: any = {}) => <><Colo s={MIL} t={c.t} {...p} /><Ele t={c.tt} cam={cam} o={ele} />{/* o cinturão do campeão (07n), frouxo, duas voltas */}<Cinturao c={[0, 0.44, 0.5]} r={0.255} voltas={2} placa={0.6} /></>;
 
 /** do tênis ao focinho: a câmera sobe e não para de subir */

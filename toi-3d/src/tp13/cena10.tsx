@@ -21,7 +21,7 @@ import { GEO } from "../v4/malha";
 import { Povo, Quase, Quem, feliz, seco } from "./capa";
 import { Colo } from "./colo";
 import { CID, COM_COLO, Ele, MIL, praca, roda, segura } from "./cena01";
-import { SENHORA, Turba } from "./coisas07";
+import { SENHORA, Turba, fixa } from "./coisas07";
 import { LapisP, Pagina, pontaRisco } from "./coisas04";
 import { IRIS } from "./escada";
 import { Pedra } from "./cena03";
@@ -87,7 +87,7 @@ const p10q = (c: Ctx): SaidaC => { const cam: Cam = { p: [0.2, 11.5, 9.5 - 0.3 *
 const mix3 = (a: V3, b: V3, u: number): V3 => [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)];
 const p10a = (c: Ctx): SaidaC => { const cam: Cam = { p: [1.6 - 0.06 * c.tt, 1.5, 13.3 - 0.4 * c.tt], l: [0.2, 3.7, 0], fov: 46 }; return praca(c, cam, <>{COM_COLO(c, cam.p)}<Povo G={[[GilE, [2.6, 0, 3.0], -2.4, { ...F.neutro, ...seco, np: -0.2, gy: 0.4 }], ...roda(10, () => cima)] as Quem[]} cam={cam.p} t={c.t} /></>, { foco: [0, 2.4, 0.6] }); };
 const NOITE: Partial<Plano13> = { ...CID, hora: 21.5 }, M8 = fala("10m", 1);
-export const CENA10: Plano13[] = cena([["10a", p10a, CID], ["10b", p10b1, CID], ["10b.2", p10b2, { ...CID, em: 1.75 }], ["10b.3", p10b3, { ...CID, em: fala("10b", 1) - 0.15 }], ["10c", p10c, CID], ["10c.2", p10c2, { ...CID, em: fala("10c", 1) - 0.5 }], ["10d", p10d as any], ["10e", p10e, CID], ["10f", p10f, CID], ["10g", p10g, CID], ["10h", p10h, CID],
+export const CENA10: Plano13[] = cena(([["10a", p10a, CID], ["10b", p10b1, CID], ["10b.2", p10b2, { ...CID, em: 1.75 }], ["10b.3", p10b3, { ...CID, em: fala("10b", 1) - 0.15 }], ["10c", p10c, CID], ["10c.2", p10c2, { ...CID, em: fala("10c", 1) - 0.5 }], ["10d", p10d as any], ["10e", p10e, CID], ["10f", p10f, CID], ["10g", p10g, CID], ["10h", p10h, CID],
   ["10i", noite(0), NOITE], ["10i.2", noite(1), { ...NOITE, em: 0.38 }], ["10i.3", noite(2), { ...NOITE, em: 0.72 }], ["10i.4", noite(3), { ...NOITE, em: 1.05 }], ["10j", p10j, CID], ["10k", p10k, CID], ["10l", p10l, CID], ["10m", mes(0), CID], ["10m.2", mes(1), { ...CID, hora: 16.8, em: 2.9 }], ["10m.3", mes(2), { ...CID, hora: 10.5, em: 4.9 }], ["10m.4", p10m4, { ...CID, em: M8 - 0.2 }],
-  ["10n", p10n, CID], ["10o", p10o, CID], ["10o.2", p10o2 as any, { em: fala("10o", 1) - 0.1 }], ["10o.3", p10o3, { ...CID, em: fala("10o", 2) - 0.1 }], ["10p", p10p, CID], ["10q", p10q, CID]]);
+  ["10n", p10n, CID], ["10o", p10o, CID], ["10o.2", p10o2 as any, { em: fala("10o", 1) - 0.1 }], ["10o.3", p10o3, { ...CID, em: fala("10o", 2) - 0.1 }], ["10p", p10p, CID], ["10q", p10q, CID]] as [string, (c: Ctx) => any, any][]).map(([id, f, o]) => [id, fixa(f), o]));
 void THREE; void Turba; void Quase; void Cao; void PataQ; void QUASE; void mat;

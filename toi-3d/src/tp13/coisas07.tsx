@@ -95,8 +95,12 @@ export const Floreira: React.FC<{ p: V3; ry?: number; s?: number; n?: number }> 
 export const Carro13: React.FC<{ p: V3; ry?: number; i?: number; r?: V3 }> = ({ p, ry = 0, i = 0, r }) => <Peca nome={`tp13-carro${i}`} f={(o) => carro(o, i)} p={p} r={r ?? [0, ry, 0]} />;
 
 // ---------------- multidão
+/** a câmera do começo do plano: é por ela que se decide quem da multidão é boneco inteiro (`perto`). Pela câmera de agora, alguém trocava de desenho no meio do plano */
+export const BASE: { v: V3 | null } = { v: null }, fixa = (f: (c: Ctx) => any) => (c: Ctx) => { BASE.v = null; const p = f({ ...c, tt: 0 }).cam?.p ?? null; BASE.v = p; const r = f(c); BASE.v = null; return r; };
+/** quem assiste calado: hora séria não tem gente rindo atrás */
+export const CALADOS = [F.neutro, F.espanto, F.neutro, F.tedio, F.desconfia, F.neutro];
 /** bonecos repetidos em volta (baratos). `onde(i)` = pé e giro; `pula` = altura do pulinho */
-export const Turba: React.FC<{ n: number; t: number; cam: V3; onde: (i: number) => [V3, number] | null; pula?: number; semente?: number; perto?: number }> = ({ n, t, cam, onde, pula = 0, semente = 3, perto = 0 }) => <Multidao n={n} t={t} cam={cam} v={0.01} ate={260} perto={perto} semente={semente} anda={(i, tt) => { const q = onde(i); return q ? { p: [q[0][0], q[0][1] + pula * Math.abs(Math.sin(tt * 8 + i * 1.7)), q[0][2]], ry: q[1], fase: 0, anda: 0 } : null; }} />;
+export const Turba: React.FC<{ n: number; t: number; cam: V3; onde: (i: number) => [V3, number] | null; pula?: number; semente?: number; perto?: number; caras?: any[] }> = ({ n, t, cam, onde, pula = 0, semente = 3, perto = 0, caras }) => <Multidao caras={caras} n={n} t={t} cam={cam} v={0.01} ate={260} perto={perto} semente={semente} anda={(i, tt) => { const q = onde(i); return q ? { p: [q[0][0], q[0][1] + pula * Math.abs(Math.sin(tt * 8 + i * 1.7)), q[0][2]], ry: q[1], fase: 0, anda: 0 } : null; }} />;
 /** as duas calçadas da avenida cheias, todo mundo virado para `x` */
 export const calcadas = (n: number, de: number, ate: number, x: number, z = 0) => (i: number): [V3, number] => { const lado = i % 2 ? 1 : -1, px = mix(de, ate, (i + 0.5 * rnd(i)) / n), pz = lado * (5.7 + 2.1 * rnd(i * 3.1)); return [[px, 0.14, pz], Math.atan2(x - px, z - pz)]; };
 
