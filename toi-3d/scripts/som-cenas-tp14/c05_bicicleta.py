@@ -44,8 +44,8 @@ poe(P("5.16", 0.15), sininho(NOTA(16), 0.5), -20, nome="a folha cai reta"); poe(
 cama(DIA, P("5.17"), P("5.20"), -25, ent=0.05, sai=0.05); trilha(PIZZ, P("5.17"), P("5.20") - 0.1, 0.0, M + 8, 0.05, 0.1)
 for k in range(8): poe(P("5.17", 0.08 + 0.21 * k), sopro(0.42), -14 + (k % 3), pan=0.7 * (-1) ** k, nome="vento de boca"); poe(P("5.17", 0.15 + 0.21 * k), esfrega(0.09, 12, (700, 3400)), -18, pan=-0.6 * (-1) ** k, nome="segura o chapéu")
 poe(P("5.18a", 0.5), faixa(np.concatenate([tum(180, 0.1), tum(230, 0.1)]), 90, 1500), -11, nome="os dois levantam o carteiro"); poe(P("5.18a", 0.7), apito(330, 620, 0.6), -13, nome="o carteiro sobe")
-for k in range(5): poe(P("5.18b", 0.1 + 0.27 * k), faixa(sopro(0.3), 900, 5000), -15, pan=0.4 * (-1) ** k, nome="vento de boca")
-poe(P("5.18b", 0.6), esfrega(0.16, 10, (1800, 7500)), -15, nome="a carta")
+for k in range(5): poe(P("5.18b", 0.1 + 0.27 * k), faixa(sopro(0.3), 900, 5000), -21, pan=0.4 * (-1) ** k, nome="vento de boca")
+poe(P("5.18b", 0.6), esfrega(0.16, 10, (1800, 7500)), -20, nome="a carta")
 poe(P("5.19", 0.5), apito(500, 1500, 1.7, vib=0.02), -13, nome="o professor Gil sobe sozinho"); poe(P("5.19", 1.95), talher(2700, 0.4), -13, nome="a xícara cheia"); assobia(P("5.19", 2.25), [(0, 5, 0.12), (0.14, 4, 0.1), (0.26, 0, 0.24)], -18, -0.5)
 # a mãe: para tudo. Só os passos dela
 for k in range(8): poe(P("5.20", 0.1 + 0.42 * k), passo(0.85), -9, nome="ela anda reta")

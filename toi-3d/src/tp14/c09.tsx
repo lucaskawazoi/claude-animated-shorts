@@ -26,7 +26,7 @@ import { C05 } from "./c05";
 import { Bola14 } from "./lugar-patio";
 import { AMARELO, AZUL, Bolinha, CadeiraPano, GUARDADAS, mesaDeCima } from "./lugar02";
 import { CasacoVermelho, MAE_PRETA, PlantaPlastico, VIZINHO14 } from "./lugar04";
-import { CAIO_JOGO, Estadio, EstadioP, Grama, OlhoFixo, SemPeca, luzCampo } from "./estadio";
+import { CAIO_JOGO, EmVolta, Estadio, EstadioP, Grama, OlhoFixo, SemPeca, luzCampo } from "./estadio";
 import { BENTO_JOGO, Campo7 } from "./lugar07";
 import { Chuva, EU8, Eu8, Respingos } from "./lugar08";
 import { CasacoColo, LuzOlho, Motor, Pinga, Some, Respingos as Pisada, Trico, dobra, giroAte, lembra, palmaM } from "./lugar09";
@@ -53,7 +53,7 @@ const Ele: React.FC<EleP> = ({ c, cam, f, q = 1500, diz, vida = 1, k = 1, giro =
 type CampoP = Omit<Partial<Saida14>, "cam" | "nos"> & { em: V3; r?: number; lances: EstadioP["lances"]; ceu?: number; pe?: number; chao?: number; perto?: V3; mato?: boolean; cara?: number; de?: V3; bate?: EstadioP["bate"]; tira?: ("golD" | "banco" | "alambrado")[] };
 /** o campo na chuva. `mato: false` = sem a grama fina em volta da ação. `em` = onde está a ação; `perto` = de onde se mede quem do público é elenco (longe = só cópias) */
 const campo = (c: Ctx, cam: Cam, nos: React.ReactNode, { em, r = 5, lances, ceu = 1, pe = 1, chao = 2.6, mato = true, bate, tira, perto, cara = 0.4, de, ...o }: CampoP): Saida14 => { const grama: [number, number] | undefined = !mato || cam.p[1] > 2.2 ? undefined : r > 10 ? [mix(cam.p[0], cam.l[0], 0.13), mix(cam.p[2], cam.l[2], 0.13)] : [em[0], em[2]], est: EstadioP = { t: c.t, mo: 1, pe, ceu, placar: [3, 4], lances, bate }; return { cam, luz: <>{luzCampo("chuva", em, r)}<LuzCara de={de ?? [cam.p[0], cam.p[1] + 1.4, cam.p[2]]} a={em} c="#e9eeff" k={cara} /></>, boke: 1.6, ao: 0.16, vin: 0.3, sat: -0.04, nevoa: ["#a4b0c8", 26, 270], ...o,
-  nos: <><OlhoFixo.Provider value={perto ?? null}>{tira ? <Grama.Provider value={grama ?? null}><SemPeca.Provider value={tira}><Estadio {...est} /></SemPeca.Provider></Grama.Provider> : <Campo7 {...est} furo grama={grama} />}</OlhoFixo.Provider>{nos}<Chuva T={c.t} cam={cam} forca={CHOVE(c.t)} vento={-0.7} />{chao ? <Respingos T={c.t} cam={cam} em={[em[0], em[2]]} r={chao + 4.5} op={0.55 * CHOVE(c.t - 0.12)} /> : null}</> }; };
+  nos: <><EmVolta.Provider value={{ cam: cam.p, semCeu: true, hora: 16, tinta: "#a9b4cc" }}><OlhoFixo.Provider value={perto ?? null}>{tira ? <Grama.Provider value={grama ?? null}><SemPeca.Provider value={tira}><Estadio {...est} /></SemPeca.Provider></Grama.Provider> : <Campo7 {...est} furo grama={grama} />}</OlhoFixo.Provider></EmVolta.Provider>{nos}<Chuva T={c.t} cam={cam} forca={CHOVE(c.t)} vento={-0.7} />{chao ? <Respingos T={c.t} cam={cam} em={[em[0], em[2]]} r={chao + 4.5} op={0.55 * CHOVE(c.t - 0.12)} /> : null}</> }; };
 /** água no cabelo, na manga e na barra dele */
 const aguaDele = (s: S, i = 2): V3[] => [naCara(HEROI, s, [0.02, 0.3, 0.62]), palmaM(HEROI, s, 0, 0.08), palmaM(HEROI, s, 1, 0.08), naCara(HEROI, s, [-0.1, -0.5, 0.36])].slice(0, 2 + i);
 const LONGE: V3 = [0, 60, 0];

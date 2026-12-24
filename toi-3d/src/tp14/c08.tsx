@@ -28,7 +28,7 @@ import * as R from "../cidade/moradores";
 import { Halo } from "../tp2b/fios";
 import { Ceu } from "../v4/mundo";
 import type { Plano14, Saida14 } from "./Ep";
-import { CAIO_JOGO, ELES, JUIZ_JOGO, NOS, NomeLance, OlhoFixo, luzCampo, vaga, Vagos } from "./estadio";
+import { CAIO_JOGO, ELES, EmVolta, JUIZ_JOGO, NOS, NomeLance, OlhoFixo, luzCampo, vaga, Vagos } from "./estadio";
 import { BENTO_JOGO, Campo7, GIGA, Gigante, costas7 } from "./lugar07";
 import { CasacoNoBraco, MAE_PRETA } from "./lugar04";
 import { Bola14 } from "./lugar-patio";
@@ -47,7 +47,7 @@ type CampoO = Omit<Partial<Saida14>, "cam" | "nos" | "rua" | "luz"> & { /** onde
 const campo = (c: Ctx, cam: Cam, nos: React.ReactNode, o: CampoO = {}): Saida14 => { const { em: e = cam.l, r = 8, hora = "chuva", mo = hora === "chuva" ? 1 : 0.2, pe = 0.8, ceu = 0, gol = false, lances = ["principal"], gente = c.t < DESCEU, bate = null, grama, olho = cam, vagos, chuva = {}, chao, nuvem, ns = 1.75, raio, noite, furo = true, ...s } = o, dx = olho.l[0] - olho.p[0], dz = olho.l[2] - olho.p[2], n = Math.hypot(dx, dz) || 1, np: V3 = nuvem || [olho.p[0] + (dx / n) * 80, 33, olho.p[2] + (dz / n) * 80], k = raio?.k ?? 0, placar: [number, number] = [3, gol ? 4 : 3], forca = chuva === false ? 0 : chuva.forca ?? 1;
   const est = { t: c.t, mo, pe, ceu, placar, lances, gente }, solo = <Campo7 {...est} bate={bate} furo={furo} grama={grama} />;
   return { cam, luz: noite ? <><Ceu alto="#10142e" baixo="#323c70" nuvens={false} /><hemisphereLight args={["#7d8fe0", "#2a2450", 0.5]} /><group>{(luzCampo("chuva", e, r) as any).props.children[2]}</group><ambientLight intensity={0.12} color="#8fa0ff" /><LuzRaio p={raio?.p ?? [e[0], 1, e[2]]} k={k} de={raio?.de} alvo={e} ponto={raio?.ponto} /></> : <>{luzCampo(hora, e, r)}<LuzRaio p={raio?.p ?? [e[0], 1, e[2]]} k={k} de={raio?.de} alvo={e} ponto={raio?.ponto} /></>,
-    nos: <><OlhoFixo.Provider value={olho.p}><Vagos.Provider value={vagos ?? []}>{solo}</Vagos.Provider></OlhoFixo.Provider>{nuvem === false ? null : <NuvemBrava p={np} ry={Math.atan2(dx, dz)} s={ns} t={c.t} cam={cam.p} acende={k} />}{chuva === false ? null : <Chuva cam={cam} T={c.t} brilho={1.6 * k} {...chuva} />}{chuva === false || chao === null ? null : <Respingos em={chao ? [chao[0], chao[1]] : [e[0], e[2]]} r={chao?.[2] ?? 6} T={chuva.T ?? c.t} cam={cam} op={0.35 + 0.65 * forca} brilho={k} />}{nos}</>,
+    nos: <><EmVolta.Provider value={{ cam: cam.p, semCeu: true, hora: noite ? 20 : 16, tinta: noite ? "#8a8ad0" : hora === "chuva" ? "#a9b4cc" : "#d5dcea" }}><OlhoFixo.Provider value={olho.p}><Vagos.Provider value={vagos ?? []}>{solo}</Vagos.Provider></OlhoFixo.Provider></EmVolta.Provider>{nuvem === false ? null : <NuvemBrava p={np} ry={Math.atan2(dx, dz)} s={ns} t={c.t} cam={cam.p} acende={k} />}{chuva === false ? null : <Chuva cam={cam} T={c.t} brilho={1.6 * k} {...chuva} />}{chuva === false || chao === null ? null : <Respingos em={chao ? [chao[0], chao[1]] : [e[0], e[2]]} r={chao?.[2] ?? 6} T={chuva.T ?? c.t} cam={cam} op={0.35 + 0.65 * forca} brilho={k} />}{nos}</>,
     boke: 1.2, ao: 0.2, sat: hora === "chuva" ? 0.04 : 0.07, contraste: 0.05, vin: 0.38, nevoa: [hora === "chuva" ? "#a4b0c8" : "#c9d6e8", 26, 270], ...s }; };
 /** daqui em diante a cidade está no campo: arquibancada vazia */
 const DESCEU = 360.55;

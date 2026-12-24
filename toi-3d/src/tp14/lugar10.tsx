@@ -22,7 +22,7 @@ import { Engrenagem } from "../pecas/ferro/robo";
 import { Ambiente, Amb } from "../pecas/luz";
 import { Caixa, Cano, Copias, P, Torno, geo } from "../pecas/formas";
 import type { Saida14 } from "./Ep";
-import { CAIO_JOGO, type EstadioP } from "./estadio";
+import { CAIO_JOGO, EmVolta, type EstadioP } from "./estadio";
 import { Bola14, MesaRacha } from "./lugar-patio";
 import { BiciNova } from "./lugar05";
 import { BENTO_JOGO, Campo7 } from "./lugar07";
@@ -77,7 +77,7 @@ export const CeuNoite: React.FC<{ cam: V3; lua?: V3; s?: number }> = ({ cam, lua
 export type NoiteP = Omit<Partial<Saida14>, "cam" | "nos"> & { em?: V3; r?: number; lances?: EstadioP["lances"]; lua?: V3; luaS?: number; cara?: number; de?: V3; k?: number; lamp?: [number, number][] };
 /** o campo na noite de sábado: arquibancada vazia, chão molhado, a roda de gente em volta dele. Tudo medido a partir dele */
 export const noite = (c: Ctx, cam: Cam, nos: React.ReactNode, { em = HP, r = 4, lances = ["principal"], lua, luaS, cara = 0.45, de, k = 1, lamp = LAMP, ...o }: NoiteP = {}): Saida14 => { const alto = cam.p[1] > 2.4; return { cam, luz: <>{luzNoite(em, r, k)}<LuzCara de={de ?? [cam.p[0], cam.p[1] + 1.2, cam.p[2]]} a={em} c="#ffe9cf" k={cara} /></>, boke: 1.8, ao: 0.16, vin: 0.36, sat: 0.02, nevoa: ["#434c9c", 24, 230], ...o,
-  nos: <><Campo7 t={c.t} mo={1} gente={false} placar={[3, 4]} lances={lances} furo grama={alto ? undefined : [em[0], em[2]]} /><CeuNoite cam={cam.p} lua={lua} s={luaS} />{lamp.map(([a, f], i) => <LampiaoChao key={i} p={m([a, 0, f])} t={c.t + i * 3} cam={cam.p} />)}{nos}</> }; };
+  nos: <><EmVolta.Provider value={{ cam: cam.p, semCeu: true, hora: 21, tinta: "#8a8ad0" }}><Campo7 t={c.t} mo={1} gente={false} placar={[3, 4]} lances={lances} furo grama={alto ? undefined : [em[0], em[2]]} /></EmVolta.Provider><CeuNoite cam={cam.p} lua={lua} s={luaS} />{lamp.map(([a, f], i) => <LampiaoChao key={i} p={m([a, 0, f])} t={c.t + i * 3} cam={cam.p} />)}{nos}</> }; };
 
 // ---------------- o lampião ----------------
 /** o lampião azul de alça de arame: origem na alça (a mão), 0,34 m para baixo. `luz` 0..1 */

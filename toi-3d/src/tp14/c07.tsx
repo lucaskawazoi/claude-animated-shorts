@@ -18,7 +18,7 @@ import * as R from "../cidade/moradores";
 import type { Plano14, Saida14 } from "./Ep";
 import { Bola14 } from "./lugar-patio";
 import { CasacoNoBraco, MAE_PRETA } from "./lugar04";
-import { CAIO_JOGO, HEROI_JOGO, JUIZ_JOGO, DetalheCopia, TetoElenco, Vagos, assento, luzCampo, vaga } from "./estadio";
+import { CAIO_JOGO, EmVolta, HEROI_JOGO, JUIZ_JOGO, DetalheCopia, TetoElenco, Vagos, assento, luzCampo, vaga } from "./estadio";
 import { BENTO_JOGO, Bento7, Campo7, Eu7, FURO, FURO_CERCA, FURO_REDE, GIGA, GOLEIRAO, Gigante, MedalhaPuxa, NOSSOS, Presilha, Travesseiro, arco, sentaB } from "./lugar07";
 import { Gente, L, LuzCara, S, naCara, pl } from "./util14";
 import { T, Tf, fala } from "./tempo";
@@ -43,7 +43,7 @@ const ACENDE1 = T("7.3", "zero") - 0.1, ACENDE2 = T("7.12", "três", 1), FURA = 
 const placarEm = (t: number): [number, number] => [t < ACENDE1 ? 2 : 3, t < FURA + 0.3 ? 0 : t < T("7.10") + 0.6 ? 1 : t < ACENDE2 ? 2 : 3];
 type O7 = Omit<Partial<Saida14>, "rua" | "luz"> & { em?: V3; r?: number; hora?: number; campo?: Partial<React.ComponentProps<typeof Campo7>>; mais?: React.ReactNode; /** ver DetalheCopia */ cheio?: number; /** quantos do público viram gente do elenco (padrão 12; plano com muita gente na frente pede menos) */ elenco?: number; /** lugares da arquibancada sem ninguém */ vagos?: string[] };
 const NADA: string[] = [];
-const noCampo = (c: Ctx, cam: Cam, nos: React.ReactNode, { em: alvo = cam.l, r = 5, hora = 0, campo = {}, mais, elenco = 12, cheio = 95, vagos = NADA, ...x }: O7 = {}): Saida14 => ({ cam, nos: <><TetoElenco.Provider value={elenco}><Vagos.Provider value={vagos}><DetalheCopia.Provider value={cheio}><Campo7 t={c.t} placar={placarEm(c.t)} furo={c.t > FURA + 0.05} {...campo} /></DetalheCopia.Provider></Vagos.Provider></TetoElenco.Provider>{nos}</>, luz: <>{luzCampo(hora, alvo, r)}{mais}</>, faixa: 3, boke: 1, ...x });
+const noCampo = (c: Ctx, cam: Cam, nos: React.ReactNode, { em: alvo = cam.l, r = 5, hora = 0, campo = {}, mais, elenco = 12, cheio = 95, vagos = NADA, ...x }: O7 = {}): Saida14 => ({ cam, nos: <><EmVolta.Provider value={{ cam: cam.p, hora: 15.5, nuvens: 0.45 + 0.4 * Math.min(1, hora) }}><TetoElenco.Provider value={elenco}><Vagos.Provider value={vagos}><DetalheCopia.Provider value={cheio}><Campo7 t={c.t} placar={placarEm(c.t)} furo={c.t > FURA + 0.05} {...campo} /></DetalheCopia.Provider></Vagos.Provider></TetoElenco.Provider></EmVolta.Provider>{nos}</>, luz: <>{luzCampo(hora, alvo, r, true)}{mais}</>, faixa: 3, boke: 1, ...x });
 /** papel picado: cai para sempre dentro da caixa. Nada de vermelho */
 const CORP = ["#ffd23f", "#17a38f", "#ff8f2e", "#fff1d6", "#6b4bd6", "#8fd0ff"];
 const Confete: React.FC<{ t: number; p: V3; s: V3; n?: number; k?: number }> = ({ t, p, s, n = 60, k = 0.05 }) => <Copias geo={geo("tp14-confete", () => new THREE.PlaneGeometry(1, 0.7))} m="papel" o={{ lado: THREE.DoubleSide }} sh={false} ms={Array.from({ length: n }, (_, i): [V3, V3, number, string] => { const v = (t * (0.16 + 0.1 * rnd(i * 3)) + rnd(i * 7)) % 1; return [[p[0] + (rnd(i) - 0.5) * s[0] + 0.12 * s_(t * 1.7 + i), p[1] + (0.5 - v) * s[1], p[2] + (rnd(i * 5) - 0.5) * s[2]], [t * (2 + rnd(i)) + i, i * 2.1, t * 1.6 + i], k * (0.7 + 0.6 * rnd(i * 9)), CORP[i % 6]]; })} />;

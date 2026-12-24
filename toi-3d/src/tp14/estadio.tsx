@@ -21,6 +21,10 @@ import { INK, desenho, toonM } from "../v4/malha";
 import { Casa, Ceu, Morro, NuvemFofa } from "../v4/mundo";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { Vivo } from "../v4/palco";
+import { CeuCidade } from "../cidade/ar";
+import { Cidade as CidadeToda } from "../cidade/Cidade";
+import { hora as horaDe } from "../cidade/horas";
+import { poeHora } from "../cidade/materia";
 import { HEROI } from "../elenco/gente";
 import { CAIO } from "../elenco/rivais";
 import { uniforme } from "../pecas/roupa/time";
@@ -41,7 +45,7 @@ const corEntre = (a: string, b: string, k: number) => `#${new THREE.Color(a).ler
 /** 0 = sol · 1 = nuvem · 2 = chuva, com tudo entre eles */
 const luzEntre = (h: number): LuzH => { const [a, b] = (h < 1 ? [LZ.sol, LZ.nuvem] : [LZ.nuvem, LZ.chuva]) as unknown as [LuzH, LuzH], k = Math.min(1, h < 1 ? Math.max(0, h) : h - 1), m = (x: number, y: number) => mix(x, y, k); return { hem: [corEntre(a.hem[0], b.hem[0], k), corEntre(a.hem[1], b.hem[1], k), m(a.hem[2], b.hem[2])], dir: [m(a.dir[0], b.dir[0]), m(a.dir[1], b.dir[1]), m(a.dir[2], b.dir[2])], c: corEntre(a.c, b.c, k), i: m(a.i, b.i), mole: m(a.mole, b.mole), amb: k < 0.5 ? a.amb : b.amb, alto: corEntre(a.alto, b.alto, k), baixo: corEntre(a.baixo, b.baixo, k) }; };
 /** a luz do sábado, com o céu. Vai em `luz` da Saida. `hora` = nome ou número (0 sol, 1 nuvem, 2 chuva, 0.4 no meio do caminho). `alvo` = onde está a ação; `r` = raio (m) da sombra nítida */
-export const luzCampo = (hora: "sol" | "nuvem" | "chuva" | number, alvo: V3 = [0, 0, 0], r = 9): React.ReactNode => { const l = (typeof hora === "number" ? luzEntre(hora) : LZ[hora]) as LuzH; return <><hemisphereLight args={l.hem as unknown as [string, string, number]} /><Dir dir={l.dir as unknown as V3} alvo={alvo} c={l.c} i={l.i} r={r} far={Math.max(60, r * 8)} sombra mole={l.mole} /><Ambiente a={l.amb as any} /><Ceu alto={l.alto} baixo={l.baixo} nuvens={false} /></>; };
+export const luzCampo = (hora: "sol" | "nuvem" | "chuva" | number, alvo: V3 = [0, 0, 0], r = 9, semCeu = false): React.ReactNode => { const l = (typeof hora === "number" ? luzEntre(hora) : LZ[hora]) as LuzH; return <><hemisphereLight args={l.hem as unknown as [string, string, number]} /><Dir dir={l.dir as unknown as V3} alvo={alvo} c={l.c} i={l.i} r={r} far={Math.max(60, r * 8)} sombra mole={l.mole} /><Ambiente a={l.amb as any} />{semCeu ? null : <Ceu alto={l.alto} baixo={l.baixo} nuvens={false} />}</>; };
 
 // ---------------- os lugares ----------------
 /** onde o quadril senta (metros) e para onde a pessoa olha */
@@ -169,11 +173,18 @@ const Volta: React.FC<{ t: number; mo: number }> = ({ t, mo }) => { const { copa
   <Morro p={[-70, -6, -215]} s={1.35} seed={2} /><Morro p={[95, -7, -225]} s={1.2} seed={5} c="#7cc866" /><Morro p={[225, -8, 20]} s={1.25} seed={7} c="#6cc05e" casas={10} /><Morro p={[-230, -7, 30]} s={1.2} seed={9} casas={10} />{[[-60, 225], [80, 230]].map(([x, z], i) => <group key={i} rotation={[0, PI, 0]}><Morro p={[-x, -7, -z]} s={1.3} seed={11 + i} c={i ? "#62bf57" : "#7cc866"} casas={10} /></group>)}
   {chuva ? null : [[-52, 46, -120, 7, 1], [38, 58, -140, 8.5, 2], [120, 50, -60, 7.5, 3], [140, 62, 40, 8, 5], [-130, 54, -20, 8, 4], [-40, 52, 140, 8, 6], [60, 60, 130, 7, 7]].map(([x, y, z, s, n]) => <NuvemFofa key={n} p={[x + 0.4 * (t % 400), y, z]} s={s} n={n} />)}</>; };
 
+/** a cidade de verdade em volta do campo (o campo dela é este, nas mesmas medidas): a câmera do quadro, a hora do céu, as nuvens e a cor que segura a cidade atrás da gente */
+export type EmVoltaP = { cam: V3; hora: number; nuvens?: number; tinta?: string; luz?: number; /** a cena traz o céu dela (chuva, noite de lua) */ semCeu?: boolean };
+export const EmVolta = React.createContext<EmVoltaP | null>(null);
+/** o estádio fica 12 m a oeste do meio do campo dela e virado: +z do campo olha para os prédios e a serra, +x (o gol da direita) para o rio, a ponte e a outra margem; ao sul não há nada, e quem tapa é a arquibancada principal */
+const ZX = 84, ZZ = 108, ZY = 0.06, SEM_C = ["soltos", "passeio", "passeio-leste", "passeio-oeste", "transito", "vida"];
+const VoltaCidade: React.FC<EmVoltaP & { t: number }> = ({ t, cam, hora, nuvens = 0.5, tinta = "#ffffff", luz = 1, semCeu }) => { poeHora(hora, t, { acesa: 0.62 * luz, nuvens, tinta }); return <>{semCeu ? null : <CeuCidade />}<group position={[ZX, -ZY, ZZ]} rotation={[0, PI, 0]}><CidadeToda cam={[ZX - cam[0], cam[1] + ZY, ZZ - cam[2]]} t={t} hora={hora} noite={horaDe(hora).noite} sem={SEM_C} /></group></>; };
+
 /** o estádio inteiro: campo, gols, público, cabine, placar e a cidade em volta */
-export const Estadio: React.FC<EstadioP> = ({ t, mo = 0, pe = 0, ceu = 0, placar = [0, 0], lances = ["principal", "frente", "golE", "golD"], gente = true, cabine = lances.includes("principal"), bate = null }) => { const f = React.useContext(Grama), sem = React.useContext(SemPeca); return <>
+export const Estadio: React.FC<EstadioP> = ({ t, mo = 0, pe = 0, ceu = 0, placar = [0, 0], lances = ["principal", "frente", "golE", "golD"], gente = true, cabine = lances.includes("principal"), bate = null }) => { const f = React.useContext(Grama), sem = React.useContext(SemPeca), volta = React.useContext(EmVolta); return <>
   <Gramado t={t} molhado={mo} {...(f ? { foco: f, raio: 2.6 } : {})} />{sem.includes("golD") ? null : <GolNovo p={[WC, 0, 0]} t={t} molhado={mo} bate={bate} />}<GolNovo p={[-WC, 0, 0]} lado={-1} t={t} molhado={mo} />
   {LANCES.filter((l) => lances.includes(l.nome)).map((l) => <ArquibancadaNova key={l.nome} l={l} t={t} molhado={mo} />)}{gente ? <Publico t={t} pe={pe} ceu={ceu} lances={lances} mo={mo} /> : null}
-  {cabine ? <CabineNova t={t} aberta={1} molhado={mo} /> : null}{sem.includes("alambrado") ? null : <AlambradoNovo t={t} molhado={mo} />}<PlacarNovo a={placar[0]} b={placar[1]} t={t} molhado={mo} ca={[ROXO, CREME]} cb={[VERDE_T, LARANJA]} />{sem.includes("banco") ? null : <BancoReserva molhado={mo} />}<Refletores liga={mo > 0.3 ? 1 : 0} t={t} /><Cantos t={t} /><Volta t={t} mo={mo} /></>; };
+  {cabine ? <CabineNova t={t} aberta={1} molhado={mo} /> : null}{sem.includes("alambrado") ? null : <AlambradoNovo t={t} molhado={mo} />}<PlacarNovo a={placar[0]} b={placar[1]} t={t} molhado={mo} ca={[ROXO, CREME]} cb={[VERDE_T, LARANJA]} />{sem.includes("banco") ? null : <BancoReserva molhado={mo} />}<Refletores liga={mo > 0.3 ? 1 : 0} t={t} /><Cantos t={t} />{volta ? <VoltaCidade t={t} {...volta} /> : <Volta t={t} mo={mo} />}</>; };
 /** grama de verdade em volta deste ponto [x, z] (para câmera a menos de 2 m do chão): <Grama.Provider value={[x, z]}> em volta do Estadio */
 export const Grama = React.createContext<[number, number] | null>(null);
 /** o que o plano desenha por conta própria (gol furado, banco que balança): `<SemPeca.Provider value={["golD"]}>` em volta do Estadio */
