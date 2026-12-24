@@ -21,6 +21,8 @@ const escreve = (u: number): S => ({ p: soma(P0(ESCREVE), { m1: [0.03 * Math.sin
 const TRAVA: PoseP = { ...F.esperanca, m0: NA_MESA.m0, h0: "solta", m1: [0.42, 0.4, 0.6], h1: "pinca", mo: 0.17, mr: 0.35, mw: 0.42, gx: 0.42, gy: 0.5, np: -0.06, ny: 0.1, nr: 0.11, b0: 0.5, b1: 0.62, tu: 0.42, cp: -0.02, cy: 0 };
 const travado = (): S => ({ p: P0(TRAVA), w: eleW(0) });
 const PASSO = poleiro(travado());
+/** as mãos do Teo no tampo, fora do caminho do passarinho */
+const BAIXAS: PoseP = both([-0.02, -0.52, 0.52], "solta");
 const daFrente = (c: Ctx, de: V3, a: V3, k = 0.5) => <LuzCara de={de} a={a} k={k} />;
 
 // 3.1a · a aula vista da mesa do Teo: o professor lá na frente, e a Duda tira um clipe da nuca dele sem parar de olhar para a lousa
@@ -47,10 +49,10 @@ const a3 = (c: Ctx): Saida => { const cam: Cam = { p: [1.86, 1.24, -0.86 + 0.05 
 // 3.2b · silêncio: o passarinho entra pela janela, pousa no lápis, estranha, e se ajeita. Ele não se mexe
 const POUSA = 1.02;
 const passarinho = (t: number, u: number) => { const no = u >= POUSA, k = u - POUSA, cede = no ? 0.07 + 0.09 * ring(k, 24, 7) : 0; return { cede, no, k }; };
-const a4 = (c: Ctx): Saida => { const u = c.tt, { cede, k } = passarinho(c.t, u), cam: Cam = { p: [1.12, 1.3, -1.14], l: [1.6, 1.13, 0.75], fov: 36 }, onde1 = rota([-0.9, 1.9, -0.3], poleiro(travado(), cede), (u - 0.3) / (POUSA - 0.3), 0.1);
+const a4 = (c: Ctx): Saida => { const u = c.tt, { cede, k } = passarinho(c.t, u), cam: Cam = { p: [0.74, 1.3, -1.1], l: [1.52, 1.12, 0.75], fov: 34 }, onde1 = rota([-0.9, 1.9, -0.3], poleiro(travado(), cede), (u - 0.3) / (POUSA - 0.3), 0.1);
   const cab: V3 = [kf(k, [[0, 0], [0.5, 0], [0.62, 0.25, "out"], [0.95, 0.1, "io"]]), kf(k, [[0, 0], [0.22, 0], [0.32, 0.7, "out"], [0.72, 0.7], [0.82, -0.75, "out"], [1.2, -0.75], [1.3, 0, "out"]]), kf(k, [[0, 0], [0.32, 0.25, "out"], [0.72, 0.25], [0.82, -0.35, "out"], [1.3, 0, "out"]])];
   return { cam, luz: luzSala([1.7, 1, 0.6], 2.6, "turma"), foco: [1.7, 1.15, 0.5], faixa: 0.8, boke: 1.7, ...cheio,
-    nos: <><Aula c={c} cam={cam.p} vidaTeo={0.3} teo={(v) => ({ p: seq(v, [[0, [F.susto, NA_MESA, { mo: 0.12, gx: 0.1, sweat: 0.5 }]], [0.5, [{ gx: 0.8, gy: 0.4 }], 0.12], [POUSA, [F.nervoso, { gx: -0.05, gy: -0.25, sh: 0.6, mw: 0.5 }], 0.14]]), w: senta3(TEO_L, 0, 4, -0.03) })}
+    nos: <><Aula c={c} cam={cam.p} vidaTeo={0.3} teo={(v) => ({ p: seq(v, [[0, [F.susto, BAIXAS, { mo: 0.12, gx: 0.1, sweat: 0.5 }]], [0.5, [{ gx: 0.8, gy: 0.4 }], 0.12], [POUSA, [F.nervoso, { gx: 0.1, gy: -0.25, sh: 0.6, mw: 0.5 }], 0.14]]), w: senta3(TEO_L, 0, 4, -0.03) })}
         duda={(v) => ({ p: seq(v, [[0, [F.neutro, NA_MESA, { gx: 0.8, ny: 0.2 }]], [POUSA + 0.1, [F.neutro, { gx: 0.95, gy: -0.1, b0: 0.6, b1: 0.6, ny: 0.35 }], 0.14]]), w: senta3(DUD, 0, 7) })} turma={(i, v) => (i === 3 || i === 4 ? { ...F.espanto, ...NA_MESA, mo: 0.12, ...mira3(onde(i), PASSO, 1) } : aula(i, v + c.t))} />
       <Ele c={c} cam={cam.p} f={travado} vida={0} k={1} cede={cede} luz={0.12} q={1600} /><Passaro p={onde1} ry={mix(1.35, 2.75, sm(0.75, 1.05, u))} t={c.t} voa={1 - sm(-0.06, 0.12, k)} cab={cab} f={{ palp: Math.abs(k - 1.12) < 0.05 ? 1 : 0, abre: k > 1.28 && k < 1.4 ? 0.7 : 0 }} pula={Math.max(0, Math.sin(cl((k - 0.5) / 0.16) * PI)) * 0.5} />{daFrente(c, [2.0, 2.2, -2.4], [1.8, 1.1, 0.7], 0.55)}</> }; };
 

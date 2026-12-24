@@ -18,7 +18,7 @@ const hx = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)),
 // ---------------- matéria com brilho por lugar: o alfa do desenho diz onde ficou fosco (1 = brilha, 0,5 = fosco e sem verniz) ----------------
 const feitas = new WeakSet<THREE.Material>();
 const fosca = (m: Materia, map: THREE.Texture, o: OpM) => { const M = mat(m, "#ffffff", { ...o, map }); if (feitas.has(M)) return M; feitas.add(M); const antes = M.onBeforeCompile, k0 = M.customProgramCacheKey.bind(M);
-  M.onBeforeCompile = (s, r) => { antes.call(M, s, r); s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n float fosco = clamp((1. - diffuseColor.a) * 2., 0., 1.); diffuseColor.a = 1.;").replace("float roughnessFactor = gR_;", "float roughnessFactor = mix(gR_, .84, fosco);").replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n material.clearcoat *= 1. - fosco;"); };
+  M.onBeforeCompile = (s, r) => { antes.call(M, s, r); s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n float foscoT = clamp((1. - diffuseColor.a) * 2., 0., 1.); diffuseColor.a = 1.;").replace("float roughnessFactor = gR_;", "float roughnessFactor = mix(gR_, .84, foscoT);").replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n material.clearcoat *= 1. - foscoT;"); };
   M.customProgramCacheKey = () => `fosca|${k0()}`; return M; };
 
 // ---------------- formas ----------------
