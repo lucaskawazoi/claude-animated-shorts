@@ -2,10 +2,9 @@ import React from "react";
 import * as THREE from "three";
 import { P, geo } from "../formas";
 import type { Peca } from "../Bancada";
-import { Garfo, Prato } from "../../v4/festa-l2";
+import { Garfo, Prato, CopoLeite, Bolo, FatiaBolo } from "../../v4/festa-l2";
 import { Colher } from "../../v4/coisas-l2";
 import { Pao } from "../../v4/coisas-l3";
-import { CopoLeite } from "../../v4/festa-l2";
 import { CopoNovo, Pires, PratoNovo } from "./louca";
 import { FatiaPao, Migalhas, PaoFrances } from "./pao";
 import { MedidorNovo, Moeda, MonteMoeda } from "./ar";
@@ -14,6 +13,8 @@ import { BALCAO } from "./ar-planta";
 import { Chapeu, QualChapeu } from "./chapeus";
 import { MesinhaAr, PredioAr } from "./ar-predio";
 import { ColherNova, FacaNova, GarfoNovo } from "./talher";
+import { BoloAniversario, BoloCasamento, BoloNaCabeca, FatiaNova, NoivoAcucar } from "./bolo";
+import { GEO } from "../../v4/malha";
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 export const PECAS: Peca[] = [
   { nome: "prato", cx: [0.2, 0.02, 0.2], alto: 0.62, nova: () => <PratoNovo dono="ele" />, hoje: () => <Prato p={[0, 0, 0]} c="#2f6fd0" /> },
@@ -29,5 +30,11 @@ export const PECAS: Peca[] = [
   { nome: "chapeus", cx: [2.7, 1.3, 0.7], c: [0, 0.78, 0], alto: 0.16, ry: 0.12, nova: () => <>{(["cobrador", "carregador", "porteiro", "guiche", "gerente", "dono"] as QualChapeu[]).map((q, i) => <group key={q} position={[(i % 3 - 1) * 0.95, i < 3 ? 0.98 : 0.28, i < 3 ? -0.3 : 0.3]}><P geo={geo("cabecach", () => new THREE.SphereGeometry(0.3, 40, 28))} m="liso" c="#fff6ea" /><Chapeu q={q} /></group>)}</> },
   { nome: "predioar", cx: [9.6, 11, 7], c: [0, 5.1, -2.6], alto: 0.1, ry: 0.42, luz: "rua", nova: ({ t }) => <PredioAr t={t + 3} sopro="bolha" /> },
   { nome: "mesinha", cx: [0.75, 0.85, 0.4], alto: 0.35, ry: 0.4, nova: () => <MesinhaAr moeda={2} /> },
+  { nome: "bolocasamento", cx: [0.42, 0.51, 0.42], alto: 0.24, ry: 0.35, nova: () => <BoloCasamento /> },
+  { nome: "bolodedo", cx: [0.24, 0.16, 0.24], c: [0, 0.13, 0.12], alto: 0.2, ry: 0.3, nova: () => <BoloCasamento r={[0, Math.PI - 0.42, 0]} /> },
+  { nome: "noivo", cx: [0.05, 0.11, 0.05], alto: 0.12, ry: 0.3, nova: () => <NoivoAcucar /> },
+  { nome: "bolonacabeca", cx: [0.44, 0.52, 0.44], c: [0, 0.42, 0], alto: 0.16, ry: 0.3, nova: () => <><P geo={GEO.esf} p={[0, 0.17, 0]} s={0.34} m="pele" c="#ffffff" />{[-1, 1].map((k) => <P key={k} geo={GEO.sph} p={[k * 0.052, 0.184, 0.158]} s={[0.05, 0.08, 0.02]} m="plasticoBrilho" c="#17122b" />)}<BoloNaCabeca p={[0, 0.34, 0]} /></> },
+  { nome: "boloaniversario", cx: [0.34, 0.24, 0.34], alto: 0.42, nova: ({ t }) => <BoloAniversario p={[0, 0, 0]} f={(i) => (i < 5 ? 1 : 0)} t={t} />, hoje: ({ t }) => <Bolo p={[0, 0, 0]} f={(i) => (i < 5 ? 1 : 0)} t={t} /> },
+  { nome: "fatiabolo", cx: [0.1, 0.09, 0.12], c: [0, 0.045, -0.05], alto: 0.4, ry: 0.75, nova: ({ t }) => <FatiaNova p={[0, 0, 0]} f={1} t={t} migalha />, hoje: ({ t }) => <FatiaBolo p={[0, 0, 0]} f={1} t={t} /> },
 ];
 void Pires;
