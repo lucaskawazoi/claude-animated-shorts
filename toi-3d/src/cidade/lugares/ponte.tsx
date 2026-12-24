@@ -19,7 +19,7 @@ import { Brilhos, PeixeSalta, Peca, ReflexoPonte, barco, disco, rb, rebocador, t
 import * as THREE from "three";
 import { escorrido } from "../../pecas/rua/agua";
 import { cunhal, passarela2, pilar2, pista2, rebiteG, trelica2 } from "../../pecas/rua/ponte2";
-import { GaivotaVoaB, PecaB, PomboVoaB as PomboVoa, asaGaivotaS, gaivotaLanche, troca } from "../../pecas/rua/bichos-cidade";
+import { GaivotaVoaB, PomboVoaB as PomboVoa } from "../../pecas/rua/bichos-cidade";
 import { Dentro } from "../../pecas/rua/dentro";
 import { Corda, LUZ_PONTE, chaveForjada, desenhoFilho, montante, parafusoNovo, sanduiche, sobPonte, tabuaAndaime } from "../../pecas/rua/ponte-espia";
 
