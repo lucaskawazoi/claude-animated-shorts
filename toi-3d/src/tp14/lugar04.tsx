@@ -21,7 +21,7 @@ import { CasaFora } from "../pecas/fora/casa";
 import { Cidade } from "../cidade/Cidade";
 import { Some } from "../cidade/gente";
 import { LUGARES } from "../cidade/lugares/indice";
-import type { Ancora } from "../cidade/mapa";
+import { ancora, type Ancora } from "../cidade/mapa";
 import type { Saida14 } from "./Ep";
 import { L, S, naCara, naRua } from "./util14";
 
@@ -134,3 +134,5 @@ type OC = Omit<Partial<Saida14>, "rua" | "cam" | "nos"> & { em?: V3; r?: number;
 /** plano escrito em metros de um lugar da cidade (`A` = `ENCAIXE.escola`, `ENCAIXE.ponte`): a câmera e a gente vão junto. `em` = onde a sombra é nítida, no zero do lugar */
 export const emCidade = (A: Ancora, c: Ctx, cam: Cam, nos: React.ReactNode, { em = cam.l, r = 5, hora = 8, noite = 0, sem = ["passeio", "transito", "vida"], ...o }: OC = {}): Saida14 => { const cm: Cam = { ...cam, p: A.em(cam.p), l: A.em(cam.l) };
   return naRua(cm, <><Some.Provider value={["heroi", "mae", "avo", "lia", "teo", "duda"]}><Cidade cam={cm.p} t={c.t + 40} hora={hora} noite={noite} sem={sem as any} semGente={LUGARES.map((l) => l.nome)} /></Some.Provider><group position={A.p} rotation={[0, A.ry, 0]}>{nos}</group></>, { hora, boke: 1.4, ao: 0.16, ...o, foco: Array.isArray(o.foco) ? A.em(o.foco as V3) : o.foco, rua: { sombra: { p: A.em(em), r } } }); };
+/** a porta da escola, 5,5 cm acima do zero: é a altura do chão do pátio da cidade (`pes14.tsx`) */
+export const ESCOLA14 = ancora([150, 0.055, -34]);

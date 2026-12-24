@@ -8,8 +8,7 @@ import { Arbusto, Arvore, Casa, Ceu, Morro, NuvemFofa } from "../v4/mundo";
 import { Sol } from "../v4/luz";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import type { Cam, Ctx, Saida } from "../v4/palco";
-import { ENCAIXE } from "../cidade/mapa";
-import { emCidade } from "./lugar04";
+import { ESCOLA14, emCidade } from "./lugar04";
 import { EscolaFora } from "../pecas/cantina/escola-fora";
 import { Caixa, Chapa, Copias, P, Torno, geo, superficie } from "../pecas/formas";
 import { Ambiente } from "../pecas/luz";
@@ -52,7 +51,7 @@ export const Patio14: React.FC<{ t: number; mesa?: { racha?: number; abre?: numb
   <mesh position={[QUADRA[0] + 0.1, 0.034, QUADRA[2] - 0.1]} rotation={[-PI / 2, 0, 0]} material={linhaM()} renderOrder={2} receiveShadow><planeGeometry args={[5.6, 4.6]} /></mesh>
   {mesa ? <MesaRacha {...mesa} t={t} /> : null}</>);
 /** plano no pátio, em metros da porta da escola */
-export const noPatio = (c: Ctx, cam: Cam, alvo: V3, r: number, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => emCidade(ENCAIXE.escola, c, cam, nos, { em: alvo, r, hora: 8, ...(o as any) });
+export const noPatio = (c: Ctx, cam: Cam, alvo: V3, r: number, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => emCidade(ESCOLA14, c, cam, nos, { em: alvo, r, hora: 8, ...(o as any) });
 
 const gomosT = () => desenho("tp14-bola", 1, 0.5, 300, (g: G) => { ["#ff4f3f", "#fff6e6", "#2f7df0", "#ffc42e", "#fff6e6", "#38b86a"].forEach((c, i) => { g.fillStyle = c; g.fillRect(-0.5 + i / 6, -0.25, 1 / 6 + 0.002, 0.5); }); g.fillStyle = "#fff6e6"; g.fillRect(-0.5, -0.25, 1, 0.035); g.fillRect(-0.5, 0.215, 1, 0.035); });
 /** a bola dos pequenos (diâmetro 0,24), a mesma que a árvore não devolveu */
