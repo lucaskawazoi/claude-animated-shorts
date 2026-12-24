@@ -11,6 +11,7 @@ import { BolaNova } from "./bola";
 import { ColeiraNova, GuiaNova } from "./coleira";
 import { CaixaFerramenta, MarteloNovo } from "./ferramenta";
 import { LanternaNova } from "./lanterna";
+import { GiganteNovo } from "./gigante";
 /** cada peça mora no seu arquivo; aqui só a linha dela */
 export const PECAS: Peca[] = [
   { nome: "tenis", cx: [0.56, 0.26, 0.44], nova: () => <>{([-1, 1] as const).map((k) => <group key={k} position={[k * 0.15, 0.123, k > 0 ? 0.02 : -0.04]} rotation={[0, k * 0.16, 0]}><TenisNovo d={HEROI} lod={0} pe={k} /></group>)}</>, hoje: () => <>{[-1, 1].map((k) => <group key={k} position={[k * 0.15, 0.123, k > 0 ? 0.02 : -0.04]} rotation={[0, k * 0.16, 0]}><Tenis d={HEROI} lod={0} /></group>)}</> },
@@ -19,4 +20,5 @@ export const PECAS: Peca[] = [
   { nome: "ferramenta", cx: [0.5, 0.34, 0.26], nova: () => <CaixaFerramenta p={[0, 0, 0]} abre={0.8} /> },
   { nome: "martelo", cx: [0.14, 0.34, 0.05], nova: () => <MarteloNovo p={[0, 0, 0]} />, hoje: () => <Martelo p={[0, 0, 0]} s={0.25} /> },
   { nome: "lanterna", cx: [0.3, 0.13, 0.13], nova: () => <LanternaNova a={[-0.02, 0.062, 0]} b={[1, 0.062, 0.2]} />, hoje: () => <><Seg a={[-0.14, 0.062, -0.02]} b={[0.06, 0.062, 0.016]} r={0.034} c="#e8453b" /><Seg a={[0.05, 0.062, 0.014]} b={[0.11, 0.062, 0.026]} r={0.036} r2={0.062} c="#ffc42e" /></> },
+  { nome: "gigante", cx: [6, 5.6, 3.4], c: [0, 2.7, 0.2], ry: 0.15, alto: 0.1, nova: () => <GiganteNovo /> },
 ];
