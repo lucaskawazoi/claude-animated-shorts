@@ -10,7 +10,7 @@ import { FIM8 } from "./tempo";
 import { CENAS8 } from "./cenas";
 import { comArte, poeArte } from "../pecas/arte";
 // o pelo do gato dá cor inválida num ponto só na placa de vídeo, e o brilho a espalha: quadro inteiro branco (2.6b e 13.20A; variantes em nan8.tsx). A guarda vale para todo material com luz
-{ const C = THREE.ShaderChunk as Record<string, string>, g = "if (!(outgoingLight.r + outgoingLight.g + outgoingLight.b < 1e4)) outgoingLight = diffuseColor.rgb * .6;\n"; if (!C.opaque_fragment.includes("* .6;")) C.opaque_fragment = g + C.opaque_fragment; }
+{ const C = THREE.ShaderChunk as Record<string, string>, g = "if (!(diffuseColor.r + diffuseColor.g + diffuseColor.b < 1e4)) diffuseColor.rgb = vec3(.4);\nif (!(outgoingLight.r + outgoingLight.g + outgoingLight.b < 1e4)) outgoingLight = diffuseColor.rgb * .6;\n"; if (!C.opaque_fragment.includes("* .6;")) C.opaque_fragment = g + C.opaque_fragment; }
 export type Plano8 = PlanoC & { /** interior: palco da v4, sem cidade */ casa?: boolean };
 export const TODOS8: Plano8[] = comArte([...CENAS8]).sort((a, b) => a.t0 - b.t0);
 { const ids = new Set<string>(); for (const p of TODOS8) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }

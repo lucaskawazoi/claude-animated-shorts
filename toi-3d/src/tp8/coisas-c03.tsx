@@ -14,6 +14,7 @@ import { Escuro, LAS } from "./medos";
 import { arte2 } from "../pecas/arte";
 import { NOI2, Q, uT } from "./medos-arte";
 import { Candeia2, Novelo2 } from "./miudos-arte2";
+import { MangaMao } from "./miudos-arte3";
 import { Fiapo5, JoelhosNoite, MaoNoite, PalpebraBaixo } from "./medos-arte5";
 import { Gente, LIAP, S } from "./util8";
 
@@ -113,7 +114,7 @@ export const MaosDadas: React.FC<{ c: V3; t: number; fecha?: [number, number, nu
   const yS = xB.clone(), zS = zB.clone().negate(), xS = new THREE.Vector3().crossVectors(yS, zS), qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xS, yS, zS)), meio = new THREE.Vector3(0, 0.62, 0).multiplyScalar(U_EU * 1.0).applyQuaternion(qS), bal = 0.02 * busca;
   const eu = mixMao(procura(t, busca), mixMao(DENTRO, APERTA, volta), dentro), dy = -0.004 * volta;
   return <group position={[c[0] + tr(67, 0.0035), c[1] + tr(59, 0.003), c[2]]} quaternion={Y}>{semE ? null : <MaoEscuro pose={fechaE([fecha[0], fecha[1], fecha[2], fecha[3]], fecha[4], aperta)} p={[pB.x, pB.y, pB.z]} q={qE} s={ue} lado={1} manga={manga} />}
-    {semEu ? null : <MaoGigante pose={eu} p={[-meio.x + bal * (Math.sin(t * 4.1) + 0.5 * Math.sin(t * 7.3)), -meio.y + dy + bal * Math.cos(t * 3.3), -meio.z]} q={qS} s={U_EU} lado={1} h={0.045} />}</group>; };
+    {semEu ? null : <MaoGigante pose={eu} p={[-meio.x + bal * (Math.sin(t * 4.1) + 0.5 * Math.sin(t * 7.3)), -meio.y + dy + bal * Math.cos(t * 3.3), -meio.z]} q={qS} s={U_EU} lado={1} h={0.045} semManga><MangaMao /></MaoGigante>}</group>; };
 
 // ---------------- fundo dos closes da mão: preto e azul, nada mais ----------------
 const fundoT = () => desenho("tp8-fundo-mao", 2, 1, 900, (g: G) => { const q = g.createLinearGradient(0, -0.5, 0, 0.5); q.addColorStop(0, "#0d0a30"); q.addColorStop(0.6, "#1b1656"); q.addColorStop(1, "#2a2478"); g.fillStyle = q; g.fillRect(-1, -0.5, 2, 1); const h = g.createRadialGradient(-0.45, 0.05, 0, -0.45, 0.05, 0.5); h.addColorStop(0, "rgba(110,120,240,0.5)"); h.addColorStop(1, "rgba(110,120,240,0)"); g.fillStyle = h; g.fillRect(-1, -0.5, 2, 1); });
