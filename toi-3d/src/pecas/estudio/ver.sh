@@ -9,4 +9,4 @@ cd "$R" && node_modules/.bin/esbuild src/pecas/estudio/pagina.tsx --bundle --min
 cat > "$P/$id.tmp" <<J
 {"raiz":"$R","alvo":"${ALVO:-src/pecas/Bancada.tsx}","ids":$IDS,"o":{"hoje":${HOJE:-0},"arte":${ARTE:-2}},"saida":"$S","cheio":${CHEIO:-0},"leve":${LEVE:-0},"w":${W:-960},"h":${H:-540},"cols":${COLS:-3},"larg":${LARG:-0},"soltas":"${SOLTAS:-}","prio":${PRIO:-0},"js":1}
 J
-mv "$P/$id.tmp" "$P/$id.json"; for i in $(seq 1 ${ESPERA:-600}); do [ -f "$P/$id.ok" ] && { cat "$P/$id.ok"; exit 0; }; [ -f "$P/$id.erro" ] && { cat "$P/$id.erro"; exit 1; }; sleep 1; done; mv "$P/$id.json" "$P/$id.velho" 2>/dev/null; echo "o estúdio não respondeu em ${ESPERA:-600} s ($id); veja arte-primeiro/estudio/estudio.log"; exit 2
+mv "$P/$id.tmp" "$P/$id.json"; for i in $(seq 1 ${ESPERA:-1200}); do [ -f "$P/$id.ok" ] && { cat "$P/$id.ok"; exit 0; }; [ -f "$P/$id.erro" ] && { cat "$P/$id.erro"; exit 1; }; sleep 1; done; mv "$P/$id.json" "$P/$id.velho" 2>/dev/null; echo "o estúdio não respondeu em ${ESPERA:-1200} s ($id); veja arte-primeiro/estudio/estudio.log"; exit 2
