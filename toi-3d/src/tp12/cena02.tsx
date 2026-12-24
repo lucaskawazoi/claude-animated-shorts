@@ -24,9 +24,8 @@ import { PanelaGrande } from "../pecas/cozinha/fogao";
 import { Caixa, Cano, P, superficie } from "../pecas/formas";
 import { Quase, QuaseP } from "../pecas/cachorro/quase";
 import { RACAS } from "../pecas/cachorro/racas";
-import { ColeiraNova } from "../pecas/oficio/coleira";
 import { TenisNovo } from "../pecas/oficio/tenis";
-import { Jardim12, MesaFesta, VasoColado } from "./coisas12";
+import { ColeiraPendura, Gancho, Jardim12, MesaFesta, VasoColado } from "./coisas12";
 import { SO_RABO } from "./cena12";
 import { Buraco, Pe, Tomba } from "./cena05";
 import { NaBoca, noPortao } from "./cena13";
@@ -156,7 +155,7 @@ export const CENA08 = cena([["08a", 358.49, p08a, { cidade: true, hora: 17.3, se
 /** a sala vazia, o vaso que já parece um mapa; a festa da 2 passa a lápis */
 const p17a = (c: Ctx): Saida => { const { tt, t } = c, v = 2.2 * ease("io", cl((tt - 1.6) / 3.2)), w = roda(v), vis = sm(1.2, 1.6, tt) * (1 - sm(4.9, 5.4, tt)); return festa(c, { n: 9, nos: vis > 0 ? <Corta tom={0.4 * vis + 0.02} de={-3} ate={3}><Quase p={w.pos} r={[0, w.ry, -0.2]} s={SQ} t={t} pose="quatro" passo={[tt * 22, 1]} ore={[-0.5, -0.5]} f={{ sorri: 1, abre: 0.6 }} rabo={1.5} /></Corta> : null }); };
 /** as marcas de sete anos: o tapete, o gancho, o batente gasto */
-const p17b = (c: Ctx): Saida => { const { tt } = c, k = tt < 1.2 ? 0 : 1, cam: Cam = k ? { p: [-1.1, 1.08, 0.75], l: [-2.6, 1.0, 0.14], fov: 34 } : { p: [0.5, 1.7, 1.9], l: [0.08, 0, 0.55], fov: 36 }; return noQuarto(c, cam, <><P geo={GEO.sphM} p={[0.1, 0.02, 0.62]} r={[0, 0.5, 0]} s={[0.95, 0.03, 0.62]} m="malha" c="#8a6a5a" o={{ op: 0.25 }} /><ColeiraNova p={[-2.62, 1.12, 0.14]} r={[0, PI / 2, 0]} raio={0.3} larg={0.11} /></>, { hora: "manha", foco: k ? [-2.6, 1.05, 0.14] : [0.1, 0, 0.6], faixa: 0.8 }); };
+const p17b = (c: Ctx): Saida => { const { tt } = c, k = tt < 1.2 ? 0 : 1, cam: Cam = k ? { p: [-1.1, 1.08, 0.75], l: [-2.6, 1.0, -0.1], fov: 34 } : { p: [0.5, 1.7, 1.9], l: [0.08, 0, 0.55], fov: 36 }; return noQuarto(c, cam, <><P geo={GEO.sphM} p={[0.1, 0.02, 0.62]} r={[0, 0.5, 0]} s={[0.95, 0.03, 0.62]} m="malha" c="#8a6a5a" o={{ op: 0.25 }} /><Gancho /><ColeiraPendura /></>, { hora: "manha", foco: k ? [-2.6, 1.05, 0.14] : [0.1, 0, 0.6], faixa: 0.8 }); };
 const p17c = (c: Ctx): Saida => { const { tt, t } = c, a = ease("io", cl((tt - 1.0) / 0.7)), u = cl((tt - 2.4) / 3.6), z = mix(4.6, 2.1, u), cam: Cam = { p: [0.0, 0.85, -0.9], l: [0.92, 0.66, 1.7], fov: 42 }; const s = naSala(c, cam, <><Jardim12 t={t} /><Quase p={[0.95 + 0.03 * Math.sin(tt * 4), 0, z]} r={[0, PI, 0.05 * Math.sin(tt * 4)]} s={SQ} t={t} pose="quatro" passo={[tt * 4, 0.28]} cab={[0.15, 0, 0]} ore={[0, -0.25]} rabo={0.3} /><Ele d={AVESSO} c={c} cam={cam} L={[[0, [F.determinado, { m1: [0.3, -0.1, 0.7], h1: "aberta" }]], [1.8, [F.esperanca, { ...both(M.boca, "punho"), sh: 0.6, bob: 0.02 * Math.sin(tt * 30) }], 0.3]]} pos={[0.32, 0, 1.25]} ry={1.0} /></>, { foco: [0.7, 0.75, 1.5], faixa: 1.8 }, { folha: <Folha5 a={a} />, rua: true, semPolt: true }); return s; };
 /** a tomada única: pula, corre, derruba; entram a Lia, a avó, a mãe. No fim, ele, no meio de tudo, sem entender */
 const CAO17: V3 = [MF[0] - 0.5, 0, MF[2] - 0.36];

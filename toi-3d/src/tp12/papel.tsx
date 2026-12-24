@@ -34,7 +34,9 @@ const veste = (m: THREE.Material, u: U): THREE.Material => { const n = camadas(m
   if ((m as any).isShaderMaterial) return m;
   c.onBeforeCompile = (s, r) => { antes?.call(m, s, r); for (const k in u) s.uniforms[nome(k, n)] = u[k];
     s.vertexShader = nome(VS, n) + antesDoFim(s.vertexShader, nome("{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n q = modelMatrix * q; pkvCw = q.xyz; pkvCo = (pkcInv * q).xyz; }", n));
-    const f = nome(FS, n) + s.fragmentShader, i = f.indexOf("{", f.indexOf("void main")); s.fragmentShader = antesDoFim(f.slice(0, i + 1) + nome(CORPO, n) + f.slice(i + 1), nome(semCor || !f.includes("diffuseColor") ? FIM.replace("diffuseColor.rgb", "gl_FragColor.rgb") : FIM, n)); };
+    /* folha de árvore da cidade (matéria 12 e 21) já vem com os dois lados: sem isto o verso saía papel e a árvore parecia nevada */
+    const FI = s.fragmentShader.includes("varying vec4 vK") ? FIM.replace("if (!gl_FrontFacing)", "if (!gl_FrontFacing && (abs(vK.x - 12.) < .5 || abs(vK.x - 21.) < .5)) discard; if (!gl_FrontFacing)") : FIM;
+    const f = nome(FS, n) + s.fragmentShader, i = f.indexOf("{", f.indexOf("void main")); s.fragmentShader = antesDoFim(f.slice(0, i + 1) + nome(CORPO, n) + f.slice(i + 1), nome(semCor || !f.includes("diffuseColor") ? FI.replace("diffuseColor.rgb", "gl_FragColor.rgb") : FI, n)); };
   PAI.set(c, m); c.customProgramCacheKey = () => `corta3.${n}|${k0 ? k0() : ""}`; return c; };
 
 const sombraM = (un: U) => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); d.onBeforeCompile = (s) => { Object.assign(s.uniforms, un); s.vertexShader = VS + antesDoFim(s.vertexShader, "{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n q = modelMatrix * q; pkvCw = q.xyz; pkvCo = (pkcInv * q).xyz; }"); const f = FS + s.fragmentShader, i = f.indexOf("{", f.indexOf("void main")); s.fragmentShader = f.slice(0, i + 1) + CORPO + f.slice(i + 1); }; d.customProgramCacheKey = () => "corta-sombra2"; return d; };

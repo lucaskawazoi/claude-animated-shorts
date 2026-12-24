@@ -9,7 +9,6 @@ import { AvoE } from "../elenco/objetos-adultos";
 import { HEROI_PIJAMA as HP } from "../pecas/roupa/pijama";
 import { Quase } from "../pecas/cachorro/quase";
 import { RACAS } from "../pecas/cachorro/racas";
-import { ColeiraNova } from "../pecas/oficio/coleira";
 import { Corredor } from "../pecas/casa/corredor";
 import { NINGUEM, SaidaC } from "../cidade/cena";
 import { poeHora } from "../cidade/materia";
@@ -20,11 +19,11 @@ import { P } from "../pecas/formas";
 import { Branco, Corta } from "./papel";
 import { Buraco, Pe, naCama, p05b, volta } from "./cena05";
 import { p01a, p01e, p01f } from "./cena01";
-import { Carrinho } from "./coisas12";
+import { Carrinho, ColeiraPendura, GAN, Gancho } from "./coisas12";
 import { AVESSO, AR_BRANCO, cena, noBranco, noQuarto } from "./util";
 import * as THREE from "three";
 
-const SQ = 0.72, GAN: V3 = [-2.62, 1.12, 0.14];
+const SQ = 0.72;
 /** embaixo da cama: duas marcas no pó */
 const p09a1 = (c: Ctx): Saida => { const { tt, t } = c, cam: Cam = { p: [-0.35, 0.22, 0.75], l: [-1.15, 0.2, -0.9], fov: 42 }; return noQuarto(c, cam, <><group position={[-0.62, 0, -0.15]} rotation={[0, PI + 0.65, 0]}><Quase s={SQ} t={t} pose="quatro" cab={[0.75 + 0.06 * Math.sin(tt * 9), 0.35 * Math.sin(tt * 1.7), 0]} cabP={[0, -0.42, 0.1]} rabo={0.1} /></group>{[0, 1].map((k) => <mesh key={k} position={[-1.22 + 0.17 * k, 0.012, -0.75]} rotation={[-PI / 2, 0, 0.35]}><circleGeometry args={[0.075, 24]} /><meshBasicMaterial color="#8d86c8" transparent opacity={0.5} depthWrite={false} /></mesh>)}</>, { hora: "noite", foco: [-1.1, 0.2, -0.6], faixa: 1.2, boke: 1.4 }); };
 const p09a2 = (c: Ctx): Saida => { const { tt, t } = c, cam: Cam = { p: [0.1, 0.85, 2.7], l: [1.5, 0.75, 0.5], fov: 40 }; return noQuarto(c, cam, <Quase p={[1.35, 0, 0.75]} ry={PI / 2 - 0.15} s={SQ} t={t} pose="senta" cab={[kf(tt, [[0, 0.25], [1.2, 0.25], [1.6, -0.3], [2.6, -0.3], [3.1, 0.45]]), kf(tt, [[0, 0], [2.6, 0], [3.1, -0.4]]), 0]} rabo={kf(tt, [[0, 0.3], [2.8, 0]])} ore={[mix(0.4, -0.1, sm(2.6, 3.1, tt)), -0.2]} />, { hora: "noite", foco: [1.35, 0.8, 0.7], faixa: 1.4 }); };
@@ -58,7 +57,7 @@ const p10f = cachorrao((c) => ({ p: [CP[0] + 2.7, 1.7, CP[2] + 3.6], l: [CP[0], 
 const p10g = (c: Ctx): Saida => { const { tt } = c, cam: Cam = { p: [0.2, 0.85, 1.7], l: [-0.35, 0.72, -0.1], fov: 38 }, sai = tt > 0.62; return noQuarto(c, cam, <Vivo d={sai ? AVESSO : HP} at={(u) => ({ p: seq(u, [[0, [F.dormindo, { ...both(M.alto, "punho"), np: 0.25, sh: 0.8, pr: 0.15 * Math.sin(u * 22) }]], [0.62, [F.susto, { ...both(M.ombros, "punho"), np: -0.1, tu: 0.4 }], 0.1], [0.95, [F.determinado, B.quadril], 0.25]]), w: { pos: [-0.35, 0, -0.1], ry: 0.35 } })} t={tt} t0={0} cam={cam.p} q={896} seed={1} />, { nada: true, foco: [-0.35, 0.8, 0], q: { janela: 1, abreCort: 1, luar: 0.4 } }); };
 /** duas batidas: os dois pés; a coleira */
 const p10h1 = (c: Ctx): Saida => { const { tt } = c, cam: Cam = { p: [1.1, 0.8, 1.0], l: [2.25, 0.5, 0.6], fov: 36 }, u = ease("out", cl((tt - 0.3) / 0.25)); return noQuarto(c, cam, <><Pe p={[mix(2.2, 1.6, u), mix(0.16, 0.6, u), 0.5]} r={[0, -1.3, 0]} pe={-1} /><Pe p={[mix(2.2, 1.6, u), mix(0.16, 0.6, u), 0.75]} r={[0, -1.3, 0]} pe={1} /></>, { nada: true, foco: [2.0, 0.4, 0.6], q: { janela: 1, abreCort: 1, luar: 0.4, guarda: { abre: 1 } as any } }); };
-const p10h2 = (c: Ctx): Saida => { const { tt } = c, u = ease("out", cl((tt - 0.3) / 0.22)), cam: Cam = { p: [-1.4, 1.1, 0.7], l: [-2.6, 1.08, 0.14], fov: 34 }; return noQuarto(c, cam, <ColeiraNova p={[mix(GAN[0], -1.95, u), mix(GAN[1], 1.0, u), mix(GAN[2], 0.35, u)]} r={[0.3 * u, PI / 2, 0]} raio={0.3} larg={0.11} />, { nada: true, foco: [-2.4, 1.05, 0.2], q: { janela: 1, abreCort: 1, luar: 0.4 } }); };
+const p10h2 = (c: Ctx): Saida => { const { tt } = c, u = ease("out", cl((tt - 0.3) / 0.22)), cam: Cam = { p: [-1.4, 1.1, 0.7], l: [-2.6, 1.08, -0.08], fov: 34 }; return noQuarto(c, cam, <><Gancho /><ColeiraPendura p={[mix(GAN[0], -1.95, u), mix(GAN[1], 1.0, u), mix(GAN[2], 0.2, u)]} solta={0.2 * u} gira={0.15 * u} /></>, { nada: true, foco: [-2.4, 1.05, 0.2], q: { janela: 1, abreCort: 1, luar: 0.4 } }); };
 /** o carrinho virado no quintal; ele limpa com a manga e põe o tapete dentro */
 const p10i = (c: Ctx): Saida => { const { tt } = c, vira = ease("back", cl((tt - 0.5) / 0.45)), tap = tt > 2.9, y = tap ? 0.35 * (1 - ease("in", cl((tt - 2.9) / 0.35))) : 0, cam: Cam = { p: [1.5, 0.95, 2.5], l: [0, 0.5, 0.25], fov: 40 }; return noBranco(cam, <><group position={[0, 0.34 * Math.sin(vira * PI), 0]} rotation={[0, 0, PI * (1 - vira)]}><group position={[0, -0.62 * (1 - vira), 0]}><Carrinho tapete={false} /></group></group>{tap ? <group position={[0, y, 0]}><group position={[0, 0.02, 0]}><SoTapete /></group></group> : null}<Vivo d={AVESSO} at={(u) => ({ p: seq(u, [[0, [F.determinado, { cp: 0.4, np: 0.2, ...both([0.05, -0.55, 0.75], "aberta") }]], [0.5, [F.determinado, { cp: 0.15, ...both([0.05, -0.1, 0.75], "aberta") }], 0.2], [1.15, [F.neutro, { cp: 0.45, np: 0.25, m1: [-0.1 + 0.35 * Math.sin(u * 14), -0.5, 0.8], h1: "punho" }], 0.2], [2.7, [F.fofo, { cp: 0.35, np: 0.35, ...both([0.05, -0.4, 0.8], "aberta") }], 0.25], [3.9, [F.triste, { cp: 0.2, np: 0.3, ...both([0.05, -0.45, 0.75], "aberta") }], 0.3]]), w: { pos: [-0.72, 0, 0.1], ry: PI / 2 } })} t={tt} t0={0} cam={cam.p} q={896} seed={1} /></>, { foco: [-0.2, 0.6, 0.2], faixa: 1.6, r: 3, alvo: [0, 0.5, 0] }); };
 import { TapeteQ } from "../pecas/quarto/chao";

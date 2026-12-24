@@ -17,6 +17,13 @@ import { VasoFora } from "../pecas/fora/plantas";
 import { Copias } from "../pecas/formas";
 import { VasoAvo } from "../pecas/quarto/mesinha";
 import { GEO } from "../v4/malha";
+import { ColeiraNova } from "../pecas/oficio/coleira";
+
+/** onde a coleira grande mora: a parede ao lado da porta do quarto */
+export const GAN: V3 = [-2.62, 1.12, -0.16];
+export const Gancho: React.FC = () => <><P geo={GEO.sphM} p={[-2.725, 1.41, GAN[2]]} s={[0.02, 0.07, 0.05]} m="latao" c="#e2b04a" /><Cano pts={[[-2.72, 1.41, GAN[2]], [-2.6, 1.392, GAN[2]], [-2.545, 1.4, GAN[2]], [-2.53, 1.44, GAN[2]]]} d={0.02} m="latao" c="#e2b04a" /></>;
+/** pendurada: o aro em pé, a medalha para baixo. `solta` 0 no gancho (aro rente à parede) .. 1 de frente para a sala */
+export const ColeiraPendura: React.FC<{ p?: V3; solta?: number; raio?: number; larg?: number; gira?: number }> = ({ p = GAN, solta = 0, raio = 0.3, larg = 0.11, gira = 0 }) => <group position={p} rotation={[0, (PI / 2) * (1 - solta), gira]}><ColeiraNova p={[0, 0, 0]} r={[PI / 2, 0, 0]} raio={raio} larg={larg} cai={PI / 2} gira={-gira} /></group>;
 
 const cacamba = superficie("carr12-cacamba", (u, w) => { const a = u * PI * 2, c = Math.cos(a), s = Math.sin(a), q = (v: number) => Math.sign(v) * Math.abs(v) ** 0.55, k = w < 0.5 ? mix(0.72, 1, w * 2) : mix(1, 0.7, (w - 0.5) * 2), y = w < 0.5 ? w * 0.56 : (1 - w) * 0.56 + 0.02 * (w - 0.5) * 2; return [q(c) * 0.36 * k, y, q(s) * 0.52 * k - 0.05 * y]; }, 48, 12, 0.008);
 /** carrinho de mão. Zero no chão, no meio da caçamba; a roda aponta para −z, os cabos para +z (mãos em `CABO`). `lev` 0 parado .. 1 erguido */
