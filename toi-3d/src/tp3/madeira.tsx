@@ -9,6 +9,8 @@ import { copaG } from "../cidade/quarteirao";
 import { chao, mato, pico, pinheiros, pinhoG } from "../cidade/terreno";
 import { GEO, INK, Traco } from "../v4/malha";
 import { PI, V3, cl, mix, rnd } from "../v4/num";
+import { CAVALO, Quatro } from "../pecas/bichos/corre";
+import { arte2 } from "../pecas/arte";
 import { SinoMeia } from "./coisas";
 
 export const RM: V3 = [-172, 0, -56], ASS16 = 0.24;
@@ -91,4 +93,6 @@ export const clarao = (t: number, t0: number) => { const u = t - t0; return u < 
 export const Placas = feito("madeiraPintada", PlacasV);
 export const Lampiao = feito("madeiraPintada", LampiaoV);
 export const Berco = feito("madeira", BercoV);
-export const Cavalo = feito("madeiraPintada", CavaloV);
+const CavaloF = feito("madeiraPintada", CavaloV);
+/** arte 2: o cavalo de verdade da oficina dos bichos, com sono no olho e a cabeça baixa; as quatro patas juntas em cima do caixote */
+export const Cavalo: typeof CavaloV = (q) => { if (!arte2()) return <CavaloF {...q} />; const { p, ry = 0, t, sono = 0, junta = 0, olha = 0, baixa = 0, s = 1 } = q; return <Quatro e={CAVALO} p={p} ry={ry} s={1.02 * s * (1 - 0.12 * junta)} t={t} f={{ palp: 0.52 * sono + 0.04 * Math.sin(t * 1.3), arreg: 0.7 * junta, sb: junta ? 0.6 : 0.2, si: -0.5, sorri: junta ? -0.4 : -0.1 }} cab={[0.35 * baixa + 0.03 * Math.sin(t * 1.7), olha, 0]} baixa={0.45 * baixa} ore={junta ? 0.4 : -0.5 * sono} rabo={0.25 + 0.2 * Math.sin(t * 2.3)} seed={3} />; };
