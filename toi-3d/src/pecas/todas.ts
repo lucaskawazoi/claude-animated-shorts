@@ -27,6 +27,7 @@ import { PECAS as rua } from "./rua/bancada";
 import { PECAS as roupa } from "./roupa/bancada";
 import { PECAS as gente } from "./gente/bancada";
 import { PECAS as dobro } from "./dobro/bancada";
+import { PECAS as miudos } from "./miudos/bancada";
 export const PECAS: Peca[] = [
   ...cozinha,
   ...quarto,
@@ -55,4 +56,5 @@ export const PECAS: Peca[] = [
   ...gente,
   ...dobro,
   ...campo,
+  ...miudos,
 ];
