@@ -184,7 +184,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
   React.useEffect(() => () => { face.tex.dispose(); face.mat.dispose(); FT.delete(key); }, [face, key]);
   const j = solve(d, p, w), k = w.k ?? d.k, X = d.pessoa, fino = !!X && lod < 2; face.draw(d.face, p, t, tint);
   const cab = React.useMemo(() => (X?.forma ? new Cabeca(X.forma) : null), [X]), na = fino ? 34 : 11;
-  const tor = useTubo(13, lod > 1 ? 14 : 26); tor.c0 = 0.12; const ar = [useTubo(na, fino ? 18 : 12), useTubo(na, fino ? 18 : 12)], an = [useTubo(5, 12), useTubo(5, 12)], mg = d.manga ?? 1, le = [useTubo(9, 12), useTubo(9, 12)];
+  const tor = useTubo(13, lod > 1 ? 14 : 26); tor.c0 = 0.12; const ar = [useTubo(na, fino ? 18 : 12), useTubo(na, fino ? 18 : 12)], an = [useTubo(5, 12), useTubo(5, 12)], mg = d.pessoa?.mangaDe?.() ?? d.manga ?? 1, le = [useTubo(9, 12), useTubo(9, 12)];
   const Z = new THREE.Vector3(0, 0, 1), up = new THREE.Vector3(0, 1, 0), bk = new THREE.Vector3(0, 0, -1).applyQuaternion(j.qp);
   // tronco: curva do quadril ao pescoço, com o perfil do moletom
   const upP = up.clone().applyQuaternion(j.qp), upC = up.clone().applyQuaternion(j.qc), a = j.pel.clone().addScaledVector(upP, -0.06 * d.torso), b = j.neck.clone(), L = a.distanceTo(b), pts: THREE.Vector3[] = [];
