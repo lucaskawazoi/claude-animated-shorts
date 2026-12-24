@@ -3,9 +3,9 @@ import * as THREE from "three";
 import type { G } from "../../paint";
 import { rnd } from "../../v4/num";
 import { Materia, OpM, mat } from "../materia";
-import { estado } from "./estado";
+import { acabado, estado } from "./estado";
 const ok = new WeakSet<THREE.Material>(), ES: string[] = [], nE = (k: string) => { let i = ES.indexOf(k); if (i < 0) i = ES.push(k) - 1; return i; };
-export const veste = (nome: Materia, cor = "#ffffff", o: OpM = {}, penugem = 0.32): THREE.MeshPhysicalMaterial => { const e = estado(), m = mat(nome, e?.tom && !o.map ? e.tom(cor) : cor, { gasto: 0, ...o, ei: (o.ei ?? 1) + 1e-6 * (e ? 2 + nE(e.k) : 1) }); if (!ok.has(m)) { ok.add(m); m.sheen = Math.min(m.sheen, penugem); m.sheenRoughness = 0.75; if (o.map) m.sheenColor.set("#8f8aa8"); e?.mat?.(m); } return m; };
+export const veste = (nome: Materia, cor = "#ffffff", o: OpM = {}, penugem = 0.32): THREE.MeshPhysicalMaterial => { const e = estado(), m = mat(nome, e?.tom && !o.map ? e.tom(cor) : cor, { gasto: 0, ...o, ei: (o.ei ?? 1) + 1e-6 * (e ? 2 + nE(e.k) : 1) }); if (!ok.has(m)) { ok.add(m); m.sheen = Math.min(m.sheen, penugem); m.sheenRoughness = 0.75; if (o.map) m.sheenColor.set("#8f8aa8"); if (e?.mat) { e.mat(m); acabado(m); } } return m; };
 /** malha fina de moletom e camiseta: colunas de «V». `w`, `h` = tamanho do desenho; `c`, `l` = coluna e fileira nas medidas do desenho; `claro`/`escuro` = "r,g,b" do fio e do vão */
 export const jersey = (g: G, w: number, h: number, c: number, l: number, claro: string, escuro: string, rel: boolean, forca = 1) => { g.lineCap = "round"; const nx = Math.ceil(w / c), ny = Math.ceil(h / l) + 1;
   g.strokeStyle = rel ? `rgba(20,20,20,${0.75 * forca})` : `rgba(${escuro},${0.3 * forca})`; g.lineWidth = c * 0.24; g.beginPath(); for (let i = 0; i <= nx; i++) { g.moveTo(-w / 2 + i * c, -h / 2); g.lineTo(-w / 2 + i * c, h / 2); } g.stroke();
