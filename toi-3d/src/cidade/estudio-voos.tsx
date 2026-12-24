@@ -3,6 +3,8 @@
 import React from "react";
 import { CorridaFilme, DUR } from "./voos/corrida";
 import { VooFilme, VOOS } from "./voos/filme";
+import { fonteVoz } from "../v4/palco";
+fonteVoz.v = []; /* o passeio não tem fala: ninguém segue a voz de episódio nenhum */
 const PARTES: [string, number][] = [["VOO1", VOOS.VOO1.f.dur], ["VOO2", VOOS.VOO2.f.dur], ["CORRIDA", DUR], ["VOO3", VOOS.VOO3.f.dur]], PEDACO = 4;
 /** pedaços: nome, início no passeio, voo, início no voo */
 export const PEDACOS = (() => { const L: { id: string; t0: number; v: string; de: number }[] = []; let q = 0; for (const [v, dur] of PARTES) { const f = Math.round(dur * 25); for (let i = 0; i * PEDACO * 25 < f; i++) L.push({ id: `${v}_${String(i).padStart(2, "0")}`, t0: (q + i * PEDACO * 25) / 25, v, de: i * PEDACO }); q += f; } return L; })();
