@@ -1,4 +1,6 @@
 // Objetos do lote 3: a mãe pata e os filhotes (voltam em 12, 23 a 28 e 31), o ônibus com cara, o relógio de rua, a rede da mochila.
+import { arte2 } from "../pecas/arte";
+import { Onibus as OnibusNovo } from "../pecas/parque/onibus";
 import React from "react";
 import * as THREE from "three";
 import { G, ell, rrect, txt } from "../paint";
@@ -6,6 +8,7 @@ import { PI, V3, add3, cl, mix, mix3, rnd } from "./num";
 import { GEO, INK, Seg, TM, Traco, desenho, dobra, toonM, useTubo } from "./malha";
 import { emis } from "./coisas";
 import { Cx } from "./mundo";
+import { FatiaPao } from "../pecas/comida/pao";
 
 // ------------------------------------------------------------------ patos
 const LAR = "#ff9a2e", LARE = "#f07f14", ARCO_O = new THREE.TorusGeometry(0.5, 0.12, 8, 24, PI);
@@ -43,7 +46,9 @@ const EMT = new Map<string, THREE.MeshBasicMaterial>(), emisT = (t: THREE.Textur
 const numT = (n: string, c: string, fundo: string, w = 1, h = 1) => desenho(`num-${n}-${c}-${fundo}-${w}`, w, h, 300, (g: G) => { g.fillStyle = fundo; g.fillRect(-w / 2, -h / 2, w, h); txt(g, n, 0, h * 0.34, h * 0.96, { align: "center", color: c, weight: 800 }); });
 const frenteT = () => desenho("onibus-frente", 2.5, 1.1, 420, (g: G) => { g.fillStyle = "#3f8fe8"; g.fillRect(-1.25, -0.55, 2.5, 1.1); g.fillStyle = "#fff1d0"; g.fillRect(-1.25, -0.55, 2.5, 0.2); g.fillStyle = "#ff6f5e"; g.fillRect(-1.25, -0.35, 2.5, 0.05); g.lineCap = "round"; g.strokeStyle = INK; g.lineWidth = 0.035; g.beginPath(); g.moveTo(-0.42, 0.06); g.quadraticCurveTo(0, 0.3, 0.42, 0.06); g.stroke(); g.lineWidth = 0.02; for (const x of [-0.24, -0.08, 0.08, 0.24]) { g.beginPath(); g.moveTo(x, 0.1); g.lineTo(x, 0.16 - Math.abs(x) * 0.14); g.stroke(); } g.fillStyle = "#e6ecff"; g.lineWidth = 0.022; g.beginPath(); rrect(g, -0.26, 0.3, 0.52, 0.15, 0.03); g.fill(); g.stroke(); g.fillStyle = INK; for (const x of [-0.14, -0.05, 0.05, 0.14]) { g.beginPath(); ell(g, x, 0.375, 0.02, 0.02); g.fill(); } });
 /** frente em z = 0, olhando para +z; origem no chão. `farol` 1 aceso … 0 dorme (pálpebra cai); `linha` = número do letreiro (quantos patos ele espera) */
-export const Onibus: React.FC<{ p: V3; ry?: number; farol?: number; baixa?: number; treme?: number; linha?: number; gira?: number; semFrente?: boolean; semVidro?: boolean; children?: React.ReactNode }> = ({ p, ry = 0, farol = 1, baixa = 0, treme = 0, linha = 6, gira = 0, semFrente, semVidro, children }) => { const m = React.useMemo(() => { const s = toonM("#3f8fe8", "soft"); return [s, s, s, s, toonM("#ffffff", "soft", frenteT()), s]; }, []);
+type OnibusL3 = { p: V3; ry?: number; farol?: number; baixa?: number; treme?: number; linha?: number; gira?: number; semFrente?: boolean; semVidro?: boolean; children?: React.ReactNode };
+export const Onibus: React.FC<OnibusL3> = (o) => arte2() ? <OnibusNovo linha={6} {...o} /> : <OnibusVelho {...o} />;
+const OnibusVelho: React.FC<OnibusL3> = ({ p, ry = 0, farol = 1, baixa = 0, treme = 0, linha = 6, gira = 0, semFrente, semVidro, children }) => { const m = React.useMemo(() => { const s = toonM("#3f8fe8", "soft"); return [s, s, s, s, toonM("#ffffff", "soft", frenteT()), s]; }, []);
   return (<group position={[p[0], p[1] - 0.05 * baixa + 0.012 * treme, p[2]]} rotation={[0, ry, 0.004 * treme]}><Traco.Provider value={0.018}>
     {semFrente ? null : <><mesh position={[0, 0.98, -0.07]} material={m} castShadow receiveShadow><boxGeometry args={[2.5, 1.1, 0.14]} /></mesh><TM geo={FRENTE_G} c="#3f8fe8" p={[0, 0.98, -0.075]} /></>}<Cx s={[2.56, 0.24, 0.3]} p={[0, 0.42, -0.02]} c="#ff6f5e" rd={0.08} /><Cx s={[2.5, 0.5, 0.2]} p={[0, 2.74, -0.1]} c="#fff1d0" rd={0.07} />{[-1, 1].map((k) => <Cx key={k} s={[0.13, 1.06, 0.14]} p={[k * 1.185, 2.0, -0.07]} c="#3f8fe8" rd={0.03} />)}
     <mesh position={[0, 2.75, 0.006]} material={emis("#1c1547")}><planeGeometry args={[1.15, 0.34]} /></mesh><group position={[0, 2.75, 0.012]} rotation={[gira < 0.5 ? gira * PI : (gira - 1) * PI, 0, 0]}><mesh material={emisT(numT(String(gira < 0.5 ? linha : linha + 1), "#ffd23f", "#1c1547"))}><planeGeometry args={[0.32, 0.32]} /></mesh></group>
@@ -69,4 +74,6 @@ export const Rede: React.FC<{ w: number; h: number; n?: number; r?: number; c?: 
 const PAO = (() => { const forma = (m: boolean) => { const f = new THREE.Shape(); f.moveTo(-0.38, -0.44); f.lineTo(0.38, -0.44); f.lineTo(0.4, 0.06); if (m) { f.absarc(0.44, 0.17, 0.12, -PI * 0.62, PI * 0.72, true); f.absarc(0.27, 0.3, 0.12, -PI * 0.32, PI * 0.78, true); f.absarc(0.09, 0.4, 0.11, -PI * 0.2, PI * 0.95, true); } else { f.bezierCurveTo(0.54, 0.3, 0.32, 0.47, 0.12, 0.41); f.quadraticCurveTo(0, 0.45, -0.12, 0.41); } if (m) f.lineTo(-0.14, 0.42); f.bezierCurveTo(-0.32, 0.47, -0.54, 0.3, -0.4, 0.06); f.closePath(); return f; };
   const mk = (m: boolean, d: number, k: number) => { const g = new THREE.ExtrudeGeometry(forma(m), { depth: d, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3, curveSegments: 16 }); g.translate(0, 0, -d / 2); g.scale(k, k, 1); g.computeVertexNormals(); return g; }; return { casca: [mk(false, 0.12, 1), mk(true, 0.12, 1)], miolo: [mk(false, 0.135, 0.9), mk(true, 0.135, 0.9)] }; })();
 const FURO = Array.from({ length: 12 }, (_, i) => [(rnd(i) - 0.5) * 0.62, (rnd(i * 3) - 0.6) * 0.56, 0.02 + 0.02 * rnd(i * 7)] as V3);
-export const Pao: React.FC<{ p?: V3; r?: V3; s?: number; mordida?: boolean }> = ({ p, r, s = 0.13, mordida }) => { const m = mordida ? 1 : 0; return (<group position={p} rotation={r} scale={s}><TM geo={PAO.casca[m]} c="#d3934a" /><mesh geometry={PAO.miolo[m]} material={toonM("#fff0c9", "soft")} castShadow receiveShadow />{[-1, 1].map((k) => FURO.map(([x, y, q], i) => <mesh key={`${k}${i}`} geometry={GEO.sphL} material={toonM("#efd39a", "soft")} position={[x, y, k * 0.088]} scale={[q * 1.4, q, 0.008]} />))}</group>); };
+const PaoV: React.FC<{ p?: V3; r?: V3; s?: number; mordida?: boolean }> = ({ p, r, s = 0.13, mordida }) => { const m = mordida ? 1 : 0; return (<group position={p} rotation={r} scale={s}><TM geo={PAO.casca[m]} c="#d3934a" /><mesh geometry={PAO.miolo[m]} material={toonM("#fff0c9", "soft")} castShadow receiveShadow />{[-1, 1].map((k) => FURO.map(([x, y, q], i) => <mesh key={`${k}${i}`} geometry={GEO.sphL} material={toonM("#efd39a", "soft")} position={[x, y, k * 0.088]} scale={[q * 1.4, q, 0.008]} />))}</group>); };
+/** arte 2: `src/pecas/comida/pao.tsx` */
+export const Pao: typeof PaoV = (x) => (arte2() ? <FatiaPao {...x} /> : <PaoV {...x} />);

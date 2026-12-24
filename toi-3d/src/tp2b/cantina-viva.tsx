@@ -10,6 +10,7 @@ import { V, W, both } from "../v4/l1-util";
 import { Pombo } from "../v4/coisas-l1";
 import { COLEGAS } from "./gente";
 import { Pano } from "./pilar-vivo";
+import { arte2 } from "../pecas/arte";
 const Z = -4.6, H = 4.5, fr = (x: number) => x - Math.floor(x);
 
 // ---------------- gente ----------------
@@ -60,9 +61,9 @@ export const CantinaViva: React.FC<{ c: Ctx; cam: Cam; /** alguém tomou um sust
     <Pequeno c={c} cam={cam} />
     {foge < 1 ? <Pombo p={[4.42 + 1.2 * foge, 1.0 + 1.1 * foge, Z + 0.17 - 1.4 * foge]} ry={-0.5 - 1.4 * foge} s={0.62} t={t} voa={v > 0 ? 1 : 0} cab={[0.2 * Math.sin(t * 1.3), v > 0 ? 0 : 0.85 * bica, 0]} palp={0.15} /> : null}
     <TM geo={GEO.sphM} c="#ffd98a" p={[4.34, 1.01, Z + 0.32]} s={[0.06, 0.03, 0.05]} ol={0.7} />
-    {/* ventilador de teto e a sombra dele */}<Seg a={[-0.9, H, -1.7]} b={[-0.9, 3.62, -1.7]} r={0.03} c="#ffffff" /><group position={[-0.9, 3.6, -1.7]} rotation={[0, g, 0]}><TM geo={GEO.cyl} c="#ffc42e" s={[0.3, 0.16, 0.3]} />{[0, 1, 2, 3].map((i) => <group key={i} rotation={[0, (i * PI) / 2, 0]}><Cx s={[0.95, 0.025, 0.24]} p={[0.62, 0, 0]} r={[0.2, 0, 0]} c={i % 2 ? "#ff7f6e" : "#ffffff"} rd={0.012} /></group>)}</group>
+    {/* ventilador de teto e a sombra dele (na arte 2 ele já vem no teto novo) */}{arte2() ? null : <><Seg a={[-0.9, H, -1.7]} b={[-0.9, 3.62, -1.7]} r={0.03} c="#ffffff" /><group position={[-0.9, 3.6, -1.7]} rotation={[0, g, 0]}><TM geo={GEO.cyl} c="#ffc42e" s={[0.3, 0.16, 0.3]} />{[0, 1, 2, 3].map((i) => <group key={i} rotation={[0, (i * PI) / 2, 0]}><Cx s={[0.95, 0.025, 0.24]} p={[0.62, 0, 0]} r={[0.2, 0, 0]} c={i % 2 ? "#ff7f6e" : "#ffffff"} rd={0.012} /></group>)}</group></>}
     <mesh position={[-1.35, 0.008, 0.75]} rotation={[-PI / 2, 0, g]} material={helice()} renderOrder={1}><planeGeometry args={[2.8, 2.8]} /></mesh>
-    <Pano p={[0, 0.005, -0.4]} w={9} h={7} m={usoM()} rot={[-PI / 2, 0, 0]} /><Pano p={[-0.1, 1.2, Z + 0.012]} w={4.2} h={2.2} m={paredeUso()} />
+    <Pano p={[0, 0.005, -0.4]} w={9} h={7} m={usoM()} rot={[-PI / 2, 0, 0]} />{arte2() ? null : <Pano p={[-0.1, 1.2, Z + 0.012]} w={4.2} h={2.2} m={paredeUso()} />}
     {[0, 1].map((n) => <mesh key={n} position={[-0.6 + n * 1.6 + 0.07 * Math.sin(t * (1.1 + 0.3 * n) + n * 2), 2.45 + 0.4 * n + 0.04 * Math.sin(t * 1.7 + n), Z + 0.02 + 0.004 * n]} rotation={[0, 0, 0.05 * Math.sin(t * 1.35 + n * 1.4) + n * 0.5]} material={folhaS(n)} renderOrder={1}><planeGeometry args={[4.2, 2.8]} /></mesh>)}
     <mesh position={[1.9 + 0.08 * Math.sin(t * 1.2), 0.009, 1.0]} rotation={[-PI / 2, 0, 0.6 + 0.05 * Math.sin(t * 1.5)]} material={folhaS(2)} renderOrder={1}><planeGeometry args={[4.4, 2.9]} /></mesh>
     {[0, 1].map((n) => <mesh key={`f${n}`} position={[-1.2 + n * 2.3 + 0.08 * Math.sin(t * (1.0 + 0.3 * n) + n), 2.35 + 0.35 * n, Z + 9.6 - 0.02 - 0.004 * n]} rotation={[0, PI, 0.06 * Math.sin(t * 1.3 + n * 1.7) + 0.3 * n]} material={folhaS(n)} renderOrder={1}><planeGeometry args={[4.4, 2.9]} /></mesh>)}<Espia k={0} t={t} /><Espia k={1} t={t} />

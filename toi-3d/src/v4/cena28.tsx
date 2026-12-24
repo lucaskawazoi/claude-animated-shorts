@@ -23,6 +23,8 @@ import { colchaT } from "./lugar-lia";
 import { LagoDia, LuzParque } from "./lugar-parque";
 import { MAO, MangaSolta, MaoGigante, PoseMao, qMao } from "./mao-gigante";
 import { comum } from "./gente-fila";
+import { arte2 } from "../pecas/arte";
+import { BoloCaido } from "../pecas/comida/feio";
 
 const GY = 0.12, O: V3 = [1.2, GY, 5.0], P = (x: number, y: number, z: number): V3 => [O[0] + x, O[1] + y, O[2] + z];
 const S = (cam: Cam, alvo: V3, r: number, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => ({ cam, luz: <LuzParque alvo={alvo} r={r} hora="baixo" far={22} />, nos, ao: 0.05, boke: 1.7, faixa: 0.8, vin: 0.26, contraste: 0.04, sat: 0.14, ...o });
@@ -35,7 +37,7 @@ const Beira: React.FC<{ t: number; cesta?: V3 | false; toalha?: boolean; dentro?
 const TOPO = 0.168;
 const Pezinho: React.FC<{ p: V3; r: V3; s?: number }> = ({ p, r, s = 1 }) => <group position={p} rotation={r} scale={s}>{[-0.6, 0, 0.6].map((a) => <Seg key={a} a={[0, 0, 0]} b={[0.02 * Math.sin(a), 0, -0.023 * Math.cos(a)]} r={0.0036} r2={0.0022} c="#d13f7c" noOl />)}<Seg a={[0, 0, 0]} b={[0, 0, 0.007]} r={0.0036} c="#d13f7c" noOl /></group>;
 const GOTAO: [number, number, number][] = [[-0.5, 0.045, 0.04], [0.12, 0.125, 0.046], [0.62, 0.05, 0.036], [1.15, 0.03, 0.034], [1.9, 0.06, 0.04], [2.6, 0.04, 0.036], [3.3, 0.075, 0.04], [4.0, 0.035, 0.036], [4.7, 0.09, 0.044], [5.3, 0.04, 0.036]];
-export const BoloFeio: React.FC<{ vela?: number; f?: number; deita?: number; t: number }> = ({ vela = 0, f = 0, deita = 0, t }) => (<Traco.Provider value={0.0036}>
+const BoloFeioV: React.FC<{ vela?: number; f?: number; deita?: number; t: number }> = ({ vela = 0, f = 0, deita = 0, t }) => (<Traco.Provider value={0.0036}>
   <TM geo={GEO.cyl} c="#bfe0ff" p={[0, 0.006, 0]} s={[0.37, 0.012, 0.37]} /><TM geo={GEO.sph} c="#ff7fae" p={[0.05, 0.014, 0.142]} s={[0.12, 0.02, 0.07]} ol={0.7} />
   <group position={[0, 0.012, 0]} rotation={[0, 0, 0.05]}><TM geo={GEO.cyl} c="#ffd0e2" p={[0, 0.036, 0]} s={[0.288, 0.072, 0.282]} />{Array.from({ length: 13 }, (_, i) => { const a = (i / 13) * 2 * PI + 0.25 * rnd(i); return i === 4 || i === 9 ? null : <TM key={i} geo={GEO.sphM} c="#fff8f0" p={[0.147 * Math.sin(a), 0.006 + 0.004 * rnd(i * 3), 0.145 * Math.cos(a)]} s={[0.044, 0.03 + 0.012 * rnd(i * 5), 0.034]} r={[0, a, 0.5 * rnd(i) - 0.25]} ol={0.7} />; })}
     <Pezinho p={[-0.095, 0.03, 0.108]} r={[PI / 2, 0, -0.75]} /><Pezinho p={[-0.052, 0.058, 0.134]} r={[PI / 2, 0, -0.4]} /></group>
@@ -49,6 +51,8 @@ export const BoloFeio: React.FC<{ vela?: number; f?: number; deita?: number; t: 
   {/* capim grudado, uma margaridinha e a joaninha */}{[[0.136, 0.05, 0.05], [0.05, 0.05, 0.142], [-0.14, 0.055, 0.03], [0.1, 0.03, 0.112], [-0.03, 0.03, 0.145]].map(([x, y, z], i) => <Seg key={i} a={[x, y, z]} b={[x + 0.032 * Math.sin(i * 2 + 1), y + 0.03, z + 0.012]} r={0.0034} r2={0.0012} c={["#5fb04a", "#4f9e44"][i % 2]} noOl />)}
   <group position={[0.085, 0.052, 0.122]} rotation={[0.1, 0.6, 0.3]}>{[0, 1, 2, 3, 4].map((i) => <TM key={i} geo={GEO.sphL} c="#ffffff" p={[0.012 * Math.cos(i * 1.257), 0.012 * Math.sin(i * 1.257), 0]} s={[0.016, 0.016, 0.006]} ol={0.4} />)}<TM geo={GEO.sphL} c="#ffd23f" p={[0, 0, 0.004]} s={[0.012, 0.012, 0.008]} noOl /></group><TM geo={GEO.sphL} c="#e8362a" p={[-0.118, 0.066, 0.086]} s={[0.018, 0.016, 0.012]} ol={0.5} /><TM geo={GEO.sphL} c={INK} p={[-0.112, 0.073, 0.09]} s={0.009} noOl />
   {vela ? <group position={[0.02, TOPO - 0.012, 0.01]} rotation={[0, 0, -0.26]}><Traco.Provider value={0.0026}><TM geo={GEO.cyl} c="#ffffff" p={[0, 0.052, 0]} s={[0.019, 0.104, 0.019]} />{[0.02, 0.052, 0.084].map((y) => <TM key={y} geo={GEO.cyl} c="#1fb7a4" p={[0, y, 0]} s={[0.0198, 0.014, 0.0198]} noOl />)}<Seg a={[0, 0.104, 0]} b={[0, 0.116, 0]} r={0.0018} c={INK} noOl /></Traco.Provider><group position={[0, 0.114, 0]} rotation={[0, 0, 0.26]}><Chama p={[0, 0, 0]} f={f} deita={deita} t={t} s={1.7} /></group></group> : null}</Traco.Provider>);
+/** o mesmo bolo; na arte 2, a peça nova no mesmo lugar */
+export const BoloFeio: typeof BoloFeioV = (x) => (arte2() ? <BoloCaido {...x} /> : <BoloFeioV {...x} />);
 /** ponta da vela no bolo de origem B (já com a inclinação do bolo na cesta) */
 const PAVIO = (B: V3): V3 => [B[0] + 0.065, B[1] + 0.262, B[2] + 0.01];
 /** fumacinha de vela apagada: um fio só, que dança */

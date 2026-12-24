@@ -11,6 +11,10 @@ import { PI, V3, cl, mix, rnd, sm } from "./num";
 import { CabeloLia, Fino, Gente, GenteP, Saia, V, ell, lathe, liso, once } from "./coisas-l2";
 import { J } from "./util-l2";
 import { MESA } from "./lugar-cozinha";
+import { arte2 } from "../pecas/arte";
+import { CopoNovo, PratoNovo } from "../pecas/comida/louca";
+import { GarfoNovo } from "../pecas/comida/talher";
+import { BoloAniversario, FatiaNova } from "../pecas/comida/bolo";
 
 const Z1 = V(0, 0, 1), Y1 = V(0, 1, 0), COR5 = ["#ff5f7e", "#ffd23f", "#35c4b0", "#5aa2ff", "#ff9a3c"];
 const vidro = (op = 0.3) => toonM("#bfe6ff", "skin", undefined, { op, em: "#cfeeff", ei: 0.55 });
@@ -51,13 +55,17 @@ export const AMIGOS: Def[] = [0, 5, 6, 8].map((i) => crianca(TURMA[i], 0.8));
 // ---------------- em cima da mesa ----------------
 const PRATO = lathe(liso([[0.001, 0.002], [0.058, 0.002], [0.066, 0.003], [0.086, 0.0105], [0.1, 0.0165], [0.1005, 0.0185], [0.098, 0.0186], [0.084, 0.0135], [0.066, 0.0062], [0.06, 0.0052], [0.001, 0.0052]], 4), 72);
 /** prato de festa (Ø 20 cm; fundo em y = 0,0055) */
-export const Prato: React.FC<{ p: V3; c?: string; s?: number }> = ({ p, c = "#ff7f9f", s = 1 }) => (<Fino v={0.0026 * s}><group position={p} scale={s}><TM geo={PRATO} c="#ffffff" rs /><mesh geometry={GEO.torF} rotation={[PI / 2, 0, 0]} position={[0, 0.0152, 0]} scale={[0.183, 0.183, 0.035]} material={toonM(c)} />{Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * PI * 2; return <mesh key={i} geometry={GEO.sphL} position={[Math.sin(a) * 0.0755, 0.0092, Math.cos(a) * 0.0755]} scale={[0.0066, 0.0026, 0.0066]} material={toonM(COR5[i % 5])} />; })}</group></Fino>);
+const PratoV: React.FC<{ p: V3; c?: string; s?: number }> = ({ p, c = "#ff7f9f", s = 1 }) => (<Fino v={0.0026 * s}><group position={p} scale={s}><TM geo={PRATO} c="#ffffff" rs /><mesh geometry={GEO.torF} rotation={[PI / 2, 0, 0]} position={[0, 0.0152, 0]} scale={[0.183, 0.183, 0.035]} material={toonM(c)} />{Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * PI * 2; return <mesh key={i} geometry={GEO.sphL} position={[Math.sin(a) * 0.0755, 0.0092, Math.cos(a) * 0.0755]} scale={[0.0066, 0.0026, 0.0066]} material={toonM(COR5[i % 5])} />; })}</group></Fino>);
+/** arte 2: `src/pecas/comida/louca.tsx` */
+export const Prato: typeof PratoV = (x) => (arte2() ? <PratoNovo p={x.p} s={x.s} c={x.c} des="bolinha" sem={1 + ((x.c ?? "").charCodeAt(2) || 0) % 5} /> : <PratoV {...x} />);
 const COPO_P = lathe([[0.001, 0], [0.026, 0], [0.0275, 0.002], [0.0355, 0.082], [0.0375, 0.083], [0.0375, 0.0855], [0.035, 0.0855], [0.0268, 0.004], [0.001, 0.004]], 56);
 /** copinho de papel com suco */
 export const CopoPapel: React.FC<{ p: V3; c?: string; suco?: string; r?: V3 }> = ({ p, c = "#ffd23f", suco = "#ff9a3c", r }) => (<Fino v={0.0026}><group position={p} rotation={r}><TM geo={COPO_P} c={c} />{[0.026, 0.05].map((y) => <mesh key={y} geometry={GEO.torF} rotation={[PI / 2, 0, 0]} position={[0, y, 0]} scale={[0.0545 + y * 0.2, 0.0545 + y * 0.2, 0.09]} material={toonM("#ffffff")} />)}<mesh geometry={GEO.cyl} position={[0, 0.06, 0]} scale={[0.066, 0.022, 0.066]} material={toonM(suco, "skin")} /></group></Fino>);
 /** garfo de 17 cm deitado: dentes para +x, cabo para −x; y = 0 é o tampo. DENTE(i) = ponta de cada dente */
 export const DENTE = (i: number): V3 => [0.084, 0.0075, (i - 1.5) * 0.0058];
-export const Garfo: React.FC<{ p: V3; r?: V3; s?: number; c?: string }> = ({ p, r, s = 1, c = "#d3dcf0" }) => (<Fino v={0.0011 * s}><group position={p} rotation={r} scale={s}>{[0, 1, 2, 3].map((i) => <React.Fragment key={i}><Seg a={DENTE(i)} b={[0.045, 0.0035, (i - 1.5) * 0.0056]} r={0.0013} r2={0.0019} c={c} /></React.Fragment>)}<TM geo={GEO.sph} c={c} p={[0.036, 0.0038, 0]} s={[0.032, 0.0046, 0.0235]} /><Seg a={[0.026, 0.004, 0]} b={[-0.03, 0.0062, 0]} r={0.0024} r2={0.002} c={c} /><Seg a={[-0.03, 0.0062, 0]} b={[-0.07, 0.003, 0]} r={0.002} r2={0.0034} c={c} /><TM geo={GEO.sph} c={c} p={[-0.074, 0.003, 0]} s={[0.026, 0.0055, 0.0125]} /></group></Fino>);
+const GarfoV: React.FC<{ p: V3; r?: V3; s?: number; c?: string }> = ({ p, r, s = 1, c = "#d3dcf0" }) => (<Fino v={0.0011 * s}><group position={p} rotation={r} scale={s}>{[0, 1, 2, 3].map((i) => <React.Fragment key={i}><Seg a={DENTE(i)} b={[0.045, 0.0035, (i - 1.5) * 0.0056]} r={0.0013} r2={0.0019} c={c} /></React.Fragment>)}<TM geo={GEO.sph} c={c} p={[0.036, 0.0038, 0]} s={[0.032, 0.0046, 0.0235]} /><Seg a={[0.026, 0.004, 0]} b={[-0.03, 0.0062, 0]} r={0.0024} r2={0.002} c={c} /><Seg a={[-0.03, 0.0062, 0]} b={[-0.07, 0.003, 0]} r={0.002} r2={0.0034} c={c} /><TM geo={GEO.sph} c={c} p={[-0.074, 0.003, 0]} s={[0.026, 0.0055, 0.0125]} /></group></Fino>);
+/** arte 2: `src/pecas/comida/talher.tsx` */
+export const Garfo: typeof GarfoV = (x) => (arte2() ? <GarfoNovo p={x.p} r={x.r} s={x.s} /> : <GarfoV {...x} />);
 /** bala embrulhada (4 cm de ponta a ponta) */
 export const Bala: React.FC<{ p: V3; r?: V3; c?: string; s?: number }> = ({ p, r, c = "#ff5f7e", s = 1 }) => (<Fino v={0.0012 * s}><group position={p} rotation={r} scale={s}>{[-1, 1].map((k) => <React.Fragment key={k}><TM geo={GEO.cone} c={c} p={[k * 0.0135, 0, 0]} r={[0, 0, k * PI / 2]} s={[0.018, 0.012, 0.007]} /></React.Fragment>)}<TM geo={GEO.sph} c={c} s={[0.02, 0.0165, 0.0165]} />{[-0.004, 0.004].map((x) => <mesh key={x} geometry={GEO.torF} position={[x, 0, 0]} rotation={[0, PI / 2, 0]} scale={[0.0154, 0.0154, 0.012]} material={toonM("#ffffff")} />)}</group></Fino>);
 /** confetes no pano: moedinhas de papel de 7 mm */
@@ -82,17 +90,21 @@ export const RVELA = 0.088, TOPO_BOLO = 0.0685 + 0.111;
 /** onde nasce a vela i (0..7) em relação ao centro do bolo, em ordem da esquerda para a direita */
 export const POSVELA = (i: number): V3 => { const a = PI * 1.5 + ((i % 2 ? 1 : -1) * (Math.floor(i / 2) + 0.5) * PI) / 4 * 1; return [Math.sin(a) * RVELA, TOPO_BOLO, Math.cos(a) * RVELA]; };
 /** bolo cor-de-rosa no prato de pé (Ø 28 cm); origem no tampo. f(i) e deita(i) mandam nas 8 chamas; `falta` = sem os dois chantilis da ponta esquerda, a sacada onde o herói sobe */
-export const Bolo: React.FC<{ p: V3; velas?: number; f?: (i: number) => number; deita?: (i: number) => number; t?: number; cam?: V3; halo?: number; falta?: boolean; semVela?: number[] }> = ({ p, semVela = [], velas = 8, f = () => 0, deita = () => 0, t = 0, cam, halo, falta }) => (<><Fino v={0.004}><group position={p}><TM geo={PE_B} c="#bfe0ff" rs /><group position={[0, 0.0685, 0]}><TM geo={MASSA} c="#ffd0e2" rs /><TM geo={CALDA} c="#ff7fae" rs />
+const BoloV: React.FC<{ p: V3; velas?: number; f?: (i: number) => number; deita?: (i: number) => number; t?: number; cam?: V3; halo?: number; falta?: boolean; semVela?: number[] }> = ({ p, semVela = [], velas = 8, f = () => 0, deita = () => 0, t = 0, cam, halo, falta }) => (<><Fino v={0.004}><group position={p}><TM geo={PE_B} c="#bfe0ff" rs /><group position={[0, 0.0685, 0]}><TM geo={MASSA} c="#ffd0e2" rs /><TM geo={CALDA} c="#ff7fae" rs />
   {Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * PI * 2 + 0.1 * rnd(i), l = 0.03 + 0.034 * rnd(i + 7); return <TM key={i} geo={GEO.sphM} c="#ff7fae" p={[Math.sin(a) * 0.1405, 0.082 - l * 0.38, Math.cos(a) * 0.1405]} r={[0, a, 0]} s={[0.032, l, 0.012]} ol={0.7} />; })}
   {Array.from({ length: 12 }, (_, i) => { const a = ((i + 0.5) / 12) * PI * 2, x = Math.sin(a) * 0.119, z = Math.cos(a) * 0.119; return falta && (i === 8 || i === 9) ? null : <React.Fragment key={i}><TM geo={GEO.sphM} c="#fff8f0" p={[x, 0.114, z]} s={[0.034, 0.02, 0.034]} ol={0.8} /><TM geo={GEO.mecha} c="#fff8f0" p={[x, 0.127, z]} s={[0.022, 0.026, 0.022]} ol={0.8} /></React.Fragment>; })}
   {Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * PI * 2; return <TM key={i} geo={GEO.sphM} c="#fff8f0" p={[Math.sin(a) * 0.143, 0.008, Math.cos(a) * 0.143]} s={[0.034, 0.026, 0.026]} r={[0, a, 0]} ol={0.8} />; })}
   <TM geo={GEO.sphM} c="#fff8f0" p={[0, 0.113, 0]} s={[0.044, 0.022, 0.044]} ol={0.8} /><TM geo={GEO.sph} c="#d3203a" p={[0, 0.131, 0]} s={[0.03, 0.029, 0.03]} ol={0.8} /><mesh geometry={GEO.sphL} position={[-0.007, 0.138, 0.0095]} scale={[0.006, 0.0075, 0.004]} material={toonM("#ffd6de", "skin")} /><Seg a={[0, 0.143, 0]} b={[0.006, 0.158, 0]} r={0.0011} c="#5a8a3a" ol={0.6} /><Seg a={[0.006, 0.158, 0]} b={[0.017, 0.168, 0]} r={0.0011} r2={0.0016} c="#5a8a3a" ol={0.6} /></group></group></Fino>
   {Array.from({ length: velas }, (_, i) => { const q = POSVELA(i); return semVela.includes(i) ? null : <Vela key={i} p={[p[0] + q[0], p[1] + q[1] - 0.004, p[2] + q[2]]} c={["#5aa2ff", "#35c4b0", "#ff9a3c", "#8d6bff"][i % 4]} f={f(i)} deita={deita(i)} t={t} seed={i * 1.3} cam={cam} halo={halo} />; })}</>);
+/** arte 2: `src/pecas/comida/bolo.tsx` */
+export const Bolo: typeof BoloV = (x) => (arte2() ? <BoloAniversario {...x} /> : <BoloV {...x} />);
 const SETOR = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.absarc(0, 0, 1, PI / 2 - 0.36, PI / 2 + 0.36, false); s.lineTo(0, 0); return new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 18 }).rotateX(-PI / 2); })();
 /** fatia guardada (10,5 cm, 6 cm de altura) com uma vela só; ponta em `p`, fundo para −z. `f` = chama (0 = apagada) */
-export const FatiaBolo: React.FC<{ p: V3; r?: V3; s?: number; vela?: boolean; f?: number; t?: number }> = ({ p, r, s = 1, vela = true, f = 0, t = 0 }) => (<Fino v={0.0026 * s}><group position={p} rotation={r} scale={s}>{([[0, 0.02, "#ffe2a0", 0.105], [0.02, 0.006, "#ff5f8a", 0.1035], [0.026, 0.02, "#ffe2a0", 0.105], [0.046, 0.011, "#ff7fae", 0.108]] as [number, number, string, number][]).map(([y, h, c, R], i) => <TM key={i} geo={SETOR} c={c} p={[0, y, 0]} s={[R, h, R]} rs />)}
+const FatiaBoloV: React.FC<{ p: V3; r?: V3; s?: number; vela?: boolean; f?: number; t?: number }> = ({ p, r, s = 1, vela = true, f = 0, t = 0 }) => (<Fino v={0.0026 * s}><group position={p} rotation={r} scale={s}>{([[0, 0.02, "#ffe2a0", 0.105], [0.02, 0.006, "#ff5f8a", 0.1035], [0.026, 0.02, "#ffe2a0", 0.105], [0.046, 0.011, "#ff7fae", 0.108]] as [number, number, string, number][]).map(([y, h, c, R], i) => <TM key={i} geo={SETOR} c={c} p={[0, y, 0]} s={[R, h, R]} rs />)}
   {[-0.027, -0.009, 0.009, 0.027].map((x, i) => <TM key={i} geo={GEO.sphM} c="#fff8f0" p={[x * 1.15, 0.061, -0.096 + Math.abs(x) * 0.12]} s={[0.022, 0.016, 0.022]} ol={0.8} />)}
   {vela ? <Vela p={[0, 0.052, -0.062]} c="#1fb7a4" f={f} t={t} /> : null}</group></Fino>);
+/** arte 2: `src/pecas/comida/bolo.tsx` */
+export const FatiaBolo: typeof FatiaBoloV = (x) => (arte2() ? <FatiaNova {...x} /> : <FatiaBoloV {...x} />);
 
 // ---------------- biscoitos, leite e açúcar ----------------
 /** homenzinho de gengibre de 2,1 cm, em pé, frente para +z, origem nos pés */
@@ -109,9 +121,11 @@ export const COPO_V = lathe(liso([[0.001, 0], [0.027, 0], [0.0305, 0.003], [0.03
 const DENTRO_V = lathe([[0.0333, 0.087], [0.0346, 0.1022]], 56);
 export const YLEITE = 0.0885, RCOPO = 0.0332;
 /** copo de leite (Ø 7 cm, 10 cm). `ondas` = segundos desde cada pancada; `sobe` levanta o leite no meio */
-export const CopoLeite: React.FC<{ p: V3; ondas?: number[]; s?: number }> = ({ p, ondas = [], s = 1 }) => (<Fino v={0.0024 * s}><group position={p} scale={s}><mesh geometry={DENTRO_V} material={toonM("#e3f3ff", "skin", undefined, { side: THREE.BackSide })} /><TM geo={LEITE_V} c="#ffffff" mk="skin" noOl /><group position={[0, YLEITE, 0]}><mesh geometry={DISCO_F} rotation={[-PI / 2, 0, 0]} scale={RCOPO} material={toonM("#ffffff", "skin")} receiveShadow /><mesh geometry={GEO.torF} rotation={[PI / 2, 0, 0]} scale={[RCOPO * 1.94, RCOPO * 1.94, 0.012]} material={toonM("#cfe2fb", "skin")} />
+const CopoLeiteV: React.FC<{ p: V3; ondas?: number[]; s?: number }> = ({ p, ondas = [], s = 1 }) => (<Fino v={0.0024 * s}><group position={p} scale={s}><mesh geometry={DENTRO_V} material={toonM("#e3f3ff", "skin", undefined, { side: THREE.BackSide })} /><TM geo={LEITE_V} c="#ffffff" mk="skin" noOl /><group position={[0, YLEITE, 0]}><mesh geometry={DISCO_F} rotation={[-PI / 2, 0, 0]} scale={RCOPO} material={toonM("#ffffff", "skin")} receiveShadow /><mesh geometry={GEO.torF} rotation={[PI / 2, 0, 0]} scale={[RCOPO * 1.94, RCOPO * 1.94, 0.012]} material={toonM("#cfe2fb", "skin")} />
   {ondas.map((u, i) => (u > 0 && u < 0.8 ? <mesh key={i} geometry={GEO.torF} rotation={[PI / 2, 0, 0]} scale={[RCOPO * 2 * cl(0.1 + u * 1.3, 0, 0.96), RCOPO * 2 * cl(0.1 + u * 1.3, 0, 0.96), 0.05 * (1 - u / 0.8)]} material={toonM("#bcd6f8", "skin")} /> : null))}</group>
   <TM geo={COPO_V} c="#e4f6ff" mat={vidro(0.24)} o={4} ol={0.9} /><mesh geometry={GEO.torF} position={[0, 0.102, 0]} rotation={[PI / 2, 0, 0]} scale={[0.0705, 0.0705, 0.018]} material={toonM("#eefaff", "skin")} /></group></Fino>);
+/** arte 2: `src/pecas/comida/louca.tsx` */
+export const CopoLeite: typeof CopoLeiteV = (x) => (arte2() ? <CopoNovo p={x.p} s={x.s} ondas={x.ondas} liq="leite" cheio={1} /> : <CopoLeiteV {...x} />);
 export const facetas = (pts: [number, number][], n = 8) => { const g = lathe(pts, n).toNonIndexed(); g.computeVertexNormals(); return g; };
 const PF_A: [number, number][] = [[0.042, 0], [0.056, 0.012], [0.062, 0.045], [0.058, 0.078], [0.052, 0.085]], PF_T: [number, number][] = [[0.056, 0], [0.056, 0.006], [0.04, 0.02], [0.012, 0.027], [0.001, 0.028]];
 const ACU = facetas([[0.001, 0], ...PF_A]), ACU_T = facetas(PF_T), ACU_S = facetas([[0.001, 0], [0.039, 0.0015], [0.0525, 0.013], [0.0572, 0.034]]);

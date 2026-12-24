@@ -18,12 +18,14 @@ Imports (caminhos de quem está em `exemplos/`; de `src/tp5/` são `../cidade/ce
 | Quero | Escrevo no plano |
 |---|---|
 | **um lugar** | `lugar: "mercado"`: o zero de TODAS as coordenadas do plano (câmera, foco, boneco) passa a ser o do lugar, com o giro dele. Sem `lugar`, coordenada do mundo. Um canto seu: `lugar: ancora([x, y, z], giro)` (de `../mapa`). O zero pode cair dentro de uma barraca: olhe com `ver.sh` antes de pôr alguém nele |
+| **a cidade nova** (parede, chão, árvore, carro e poste com matéria de verdade) | `arte: 2` no que o plano devolve; as duas artes convivem no mesmo filme, plano a plano. A primeira foto demora mais (carrega as texturas de `public/tx`). Sem `arte`, tudo continua como estava |
 | **uma hora** | `hora: 16.5` (0 a 24) ou `hora: (tt) => 5.9 + tt * 0.1` para o sol andar. 5,9 azul com névoa · 6,9 primeiro raio · 7 a 8 dourado · 12 claro · 16 a 17 dourado do outro lado · 18 laranja, janelas acendendo · 20 em diante noite. O sol nasce no leste (escola) e se põe no oeste (casa) |
 | **um voo** | fora do plano: `const V = voa([{ t: 0, em: [-150, 17, -6], olha: [-113, 2, 28], fov: 54 }, { t: 2.5, em: [-119.7, 3, 19.6], olha: "noraFeira", pousa: 0 }])`; dentro: `cam: V(tt)`. Sempre em coordenada do mundo. Freia, inclina na curva; até ≈ 20 m/s na rua e 130° por segundo de giro |
 | **quem mora ali agir** | `deixas: { "noraFeira.conta": 1.2 }` = aos 1,2 s deste plano; vale para os planos seguintes; `99` = aqui ela ainda não agiu. Lista abaixo |
 | **rua vazia, ou cheia** | `semGente: NINGUEM`, ou `sem: ["transito", "passeio"]`; ver «Rua cheia, rua vazia» |
 | **um lugar vazio, de pé** | `semGente: ["escola"]`: some quem mora ali. Na escola ficam os móveis (carteira, mesa, pote), e das 18h42 às 6h18 ela já se esvazia sozinha; nos outros lugares fica só o que não se mexe. `sem: ["escola"]` tira o lugar inteiro (a cena traz o seu) |
 | **a casa dele fora do chão** | `sem: ["casa-dele"]` tira só ela (o jardim, a cerca e a rua ficam) e `<TerrenoDaCasa />` põe terra, cano pingando, capacho e a chave de luz em pé no lugar. `<CasaSolta t={c.t} p={…} r={…} />` é a casa inteira, com raízes e torrões por baixo, onde você quiser: zero no chão, no meio da frente, que olha para +z. Os dois de `../lugares/casa-dele`; exemplo em `exemplos/provas.tsx` |
+| **a plataforma da Estação sem a da cidade** | `sem: ["estacao-plataforma"]` tira piso, trilho de z −20 a +11, cobertura, pilares, bancos, malas, o trem e quem está ali (cachorro, velhinho, carregador), com as luzes. Ficam a fachada, o arco, o relógio dos dois lados, o largo e quem anda nele. Medidas no zero da `estacao`: piso a 1,1 m de altura, de x ±1,5 a ±9,8; trilho plano em x = 0, a 0,75 m, e o da serra chega nessa mesma altura em z −20 |
 | **o sol onde eu preciso** | `sol: [90, 4]` no que o plano devolve: graus do leste para o sul (0 leste, 90 sul e mar, 180 oeste) e altura. Baixo, ele faz um caminho de luz na água. `ar: 0.4` afina a névoa para a cidade inteira ficar nítida de longe |
 | **chão molhado** | `molha: 1` no que o plano devolve (0 a 1). Chuva caindo não existe: só o asfalto brilha |
 | **dentro de casa** | `exp: 1.2` a `1.5` (a pupila abre). `luz: <pointLight … />` é luz A MAIS, de lâmpada |
@@ -74,6 +76,9 @@ Laje de prédio é plana (10,29 · 13,39 · 16,49…, um andar = 3,1). **7,99 e 
 | conferir o código | `node_modules/.bin/tsc --noEmit -p tsconfig.json 2>&1 \| grep cidade` (os avisos de `'process'` são antigos) |
 
 ⏱ **Quanto custa.** Placa do notebook, fria, 1920×1080: 0,33 s por quadro (um pedaço de 6 a 7 s leva de 70 a 130 s). Todo pedido paga antes uns 20 s de preparo: junte as fotos num pedido só. Ela é uma fila única e recusa com o processador acima de ≈ 92 °C; `partes.sh` espera e tenta de novo. Máquina de apoio, 960×540: 12 fotos em 2 a 5 minutos, conforme a fila; desligada das 20h20 à 0h de Brasília. Placa quente e quer ver movimento? `ESC=0.3 ABAS=8 src/cidade/ferramentas/foto.sh TP5 0-6@6 nome 6 384` (6 quadros por segundo, pequenos: 12 s de cena em 7 minutos).
+
+**Foto rápida, sem filme:** `W=1280 H=720 src/cidade/ferramentas/ver.sh "x,y,z,ax,ay,az,fov,hora; …" nome` tira a foto no estúdio (máquinas de apoio) com a arte nova; `HOJE=1` põe a velha antes. A pasta é fotografada como está: não peça foto no meio de uma edição.
+**Mais rápida ainda, só o que é fixo:** `apoio node src/cidade/ferramentas/perto.mjs "saida%.jpg" "x,y,z,ax,ay,az,fov,hora; …" "chao,ruas,agua,l-lago"` tira em ≈ 15 s, sem fila e sem placa, um pedaço da cidade ou uma peça solta com a matéria de verdade (sem gente, carro nem capim). Os nomes das partes estão no topo do arquivo.
 
 ## Não faça
 - `Sol`, `LuzQuarto`, céu ou névoa da v4 dentro do plano: já existe um sol, e viram dois. Hook dentro da função do plano.
