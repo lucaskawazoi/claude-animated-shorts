@@ -1,4 +1,5 @@
 // CENA 13 · no alto. O medo não é seu: é da Lia, e é você indo embora. Quarenta monstros, nenhum serve; então você faz o que fazia toda noite: chama.
+import { tarde as TARDE9 } from "./c09";
 import { Folha8, JanelaPato } from "./soltas-arte";
 import { arte2 } from "../pecas/arte";
 import React from "react";
@@ -163,7 +164,7 @@ const vez = (id: string, s0: number, senao: (c: Ctx) => SaidaC) => outraVez(id, 
 const breu = (c: Ctx): SaidaC => deNoite({ p: [0, 1, 1], l: [0, 1, 5], fov: 40 }, <Corredor8 t={c.t} />);
 
 export const C13: Plano8[] = [
-  pl("13.1", T("13.1") - 0.16, a1, noite), pl("13.2", T("13.2") - 0.14, a2, noite), pc("13.3", T("13.3") - 0.12, vez("9.9", 0.4, breu)), pl("13.4", T("13.4") - 0.2, a4, noite),
+  pl("13.1", T("13.1") - 0.16, a1, noite), pl("13.2", T("13.2") - 0.14, a2, noite), pl("13.3", T("13.3") - 0.12, vez("9.9", 0.4, breu), TARDE9), pl("13.4", T("13.4") - 0.2, a4, noite),
   pl("13.6", T("13.6") - 0.16, comPao(false), noite), pl("13.7", T("13.7") - 0.14, comPao(true), noite), pl("13.8", T("13.8") - 0.16, a8, noite), pl("13.8b", T("13.8", "gigante") - 0.1, a8b, noite),
   pl("13.9", T("13.9") - 0.1, a9, noite), pc("13.9b", T("13.9", "conserta") - 0.1, vez("4.1", 2.4, breu)), pl("13.9c", T("13.9", "curativo") - 0.1, a9, noite),
   pl("13.10", T("13.10") - 0.12, a10, noite), pl("13.11", T("13.11") - 0.12, a11, noite), pl("13.11b", T("13.11", "Com") - 0.12, a11b, noite), pl("13.12", T("13.12") - 0.16, a12, noite),
