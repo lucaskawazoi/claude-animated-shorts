@@ -1,5 +1,6 @@
 // O que as cenas de rua (1, 5, 10, 18) trazem para a cidade: o saco que voa, o vento com coisas dentro, a banca que tem alface, guarda-chuva e peixe, a bandeja de coxinha, o medalhão.
 import React from "react";
+import { Medalhao as MedalhaoNovo } from "../pecas/parque/historia";
 import { arte2 } from "../pecas/arte";
 import { Alface5, BancaFeira5, PeixeCara5 } from "./feira5";
 import * as THREE from "three";
@@ -60,7 +61,9 @@ export const Bandeja: React.FC<{ p: V3; ry?: number; tomba?: number; cai?: numbe
     {vazia ? null : Array.from({ length: n }, (_, i) => { const a = i * 2.4, R = 0.075 * Math.sqrt(i) * 1.05, x = Math.cos(a) * R + cl(tomba * 0.6) * 0.3; return cai > 0.02 + 0.06 * i ? null : <Coxinha key={i} p={[x, 0.07 + (i < 3 ? 0.03 : 0), Math.sin(a) * R]} r={[0, a, 0.05 * Math.sin(i)]} />; })}</group>
   {vazia || cai <= 0 ? null : Array.from({ length: n }, (_, i) => { const u = cai - 0.02 - 0.06 * i; if (u < 0) return null; const a = i * 2.4, q = Math.min(u, 0.52), y = 0.3 * q - 5.2 * q * q, chao = -p[1] + 0.06; return <Coxinha key={i} p={[0.3 + 0.5 * q + 0.25 * rnd(i) * q * 4, Math.max(chao, y), (rnd(i * 3) - 0.5) * 0.9 * q * 2]} r={[u < 0.52 ? u * 9 + i : i, a, u < 0.52 ? u * 7 : 1.5]} />; })}</group>);
 /** o medalhão da dona Nora aberto: `abre` 0..1; dentro, o retrato (o que vier em `children`, em unidades de ≈ 1 = largura da foto) */
-export const Medalhao: React.FC<{ p: V3; r?: V3; s?: number; abre?: number; children?: React.ReactNode }> = ({ p, r, s = 1, abre = 1, children }) => (<Traco.Provider value={0.012 * s}><group position={p} rotation={r} scale={s}><TM geo={GEO.cyl} c="#f2bf4a" r={[PI / 2, 0, 0]} s={[1.24, 0.12, 1.36]} /><TM geo={GEO.torF} c="#ffd878" p={[0, 0, 0.07]} s={[1.2, 1.32, 0.7]} ol={0.6} /><mesh position={[0, 0, 0.066]} material={toonM("#cfe3d6", "soft")}><circleGeometry args={[0.55, 40]} /></mesh>{children}
+type MedalhaoPr = { p: V3; r?: V3; s?: number; abre?: number; children?: React.ReactNode };
+export const Medalhao: React.FC<MedalhaoPr> = (p) => (arte2() ? <MedalhaoNovo {...(p as any)} /> : <MedalhaoAntigo {...p} />);
+const MedalhaoAntigo: React.FC<MedalhaoPr> = ({ p, r, s = 1, abre = 1, children }) => (<Traco.Provider value={0.012 * s}><group position={p} rotation={r} scale={s}><TM geo={GEO.cyl} c="#f2bf4a" r={[PI / 2, 0, 0]} s={[1.24, 0.12, 1.36]} /><TM geo={GEO.torF} c="#ffd878" p={[0, 0, 0.07]} s={[1.2, 1.32, 0.7]} ol={0.6} /><mesh position={[0, 0, 0.066]} material={toonM("#cfe3d6", "soft")}><circleGeometry args={[0.55, 40]} /></mesh>{children}
   <group position={[-0.62, 0, 0.06]} rotation={[0, -mix(0, 2.75, abre), 0]}><group position={[0.62, 0, 0]}><TM geo={GEO.cyl} c="#f2bf4a" r={[PI / 2, 0, 0]} s={[1.24, 0.08, 1.36]} /><TM geo={GEO.torF} c="#ffd878" p={[0, 0, 0.04]} s={[1.0, 1.1, 0.5]} ol={0.5} /><TM geo={GEO.mecha} c="#e0637a" p={[0, 0.02, 0.05]} s={[0.2, 0.3, 0.04]} noOl /></group></group>
   <TM geo={GEO.torF} c="#f2bf4a" p={[0, 0.76, 0]} s={0.2} /></group></Traco.Provider>);
 export { Pombo };

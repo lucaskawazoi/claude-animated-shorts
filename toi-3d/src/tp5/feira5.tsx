@@ -27,7 +27,7 @@ export const BancaFeira5: React.FC<{ p: V3; ry?: number; t: number; semPeixe?: b
   <LataGC p={[-1.62, 0, 0.12]} /></group>); };
 
 /** a alface que serve de rosto: a mesma da banca, de frente (o miolo olha para +z), com a lagarta que mora nela */
-export const Alface5: React.FC<{ p: V3; r?: V3; s?: number; t: number; lagarta?: boolean; olha?: [number, number] }> = ({ p, r, s = 1, t, lagarta, olha = [0, 0] }) => (<NaMao><group position={p} rotation={r} scale={s}><group rotation={[PI / 2, 0, 0]}><Folhas p={[0, -0.06, 0]} s={1.9} v={0} sem={3} traco /></group>
+export const Alface5: React.FC<{ p: V3; r?: V3; s?: number; t: number; lagarta?: boolean; olha?: [number, number] }> = ({ p, r, s = 1, t, lagarta, olha = [0, 0] }) => (<NaMao><group position={p} rotation={r} scale={s}><group rotation={[PI / 2, 0, 0]}><Folhas p={[0, -0.06, 0]} s={1.9} v={0} sem={3} traco={0.4} /></group>
   {lagarta ? <group position={[0.1, 0.15, 0.17]} rotation={[0, 0, 0.35]}>{[0, 1, 2, 3, 4].map((i) => <P key={i} geo={GEO.sph} m="borracha" c={i % 2 ? "#ffd84a" : "#ff9a3c"} p={[0.044 * i, 0.012 * Math.sin(t * 5 + i * 1.3) + (i === 4 ? 0.05 : 0), 0.01]} s={i === 4 ? 0.085 : 0.066 - 0.004 * Math.abs(i - 2)} traco />)}{[0, 1, 2, 3].flatMap((i) => [-1, 1].map((k) => <P key={`${i}${k}`} geo={GEO.sphL} m="borracha" c="#c9641e" p={[0.044 * i + 0.012 * k, 0.012 * Math.sin(t * 5 + i * 1.3) - 0.032, 0.02]} s={[0.012, 0.018, 0.012]} />))}
     {[-1, 1].map((k) => <group key={k} position={[0.19 + 0.02 * k, 0.075, 0.045]}><P geo={GEO.sphL} m="plasticoBrilho" c="#ffffff" s={[0.034, 0.04, 0.02]} /><P geo={GEO.sphL} m="plasticoBrilho" c="#17121f" p={[0.006 * olha[0], 0.006 * olha[1], 0.009]} s={[0.018, 0.02, 0.012]} /></group>)}</group> : null}</group></NaMao>);
 

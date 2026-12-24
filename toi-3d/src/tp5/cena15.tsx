@@ -1,5 +1,7 @@
 // TP5 · cena 15 · amanhece na praça: de quem é a mão que eu estava segurando. Coordenadas de `CASA5`: zero na soleira da casa caída, +z = para dentro da praça (oeste), +x = sul; a roda-gigante em z ≈ 8,5; o sol nasce atrás da casa (−z).
 import React from "react";
+import { arte2 } from "../pecas/arte";
+import * as M5 from "../pecas/parque/multidao";
 import { Cam, Ctx, Vivo } from "../v4/palco";
 import type { SaidaC } from "../cidade/cena";
 import { NINGUEM } from "../cidade/cena";
@@ -47,7 +49,9 @@ const irmaoA: At = (q) => { const v = q - T(3); return { p: seq(v, [[-2, [FECHA,
 const irmaoB: At = (q) => { const v = q - T(4); return { p: seq(v, [[-6, [FECHA]], [0.35, [F.espanto, { ny: 0.4, gx: 0.9, gy: -0.7, np: 0.2 }], 0.25], [0.75, [F.espanto, { ny: 0.75, gx: 0.95, gy: 0.1, np: 0 }], 0.3], [T(5) - T(4), [F.triste, { ny: 0.72, gx: 0.8, tears: 0.7, mc: -0.3, b0: 0.6, b1: 0.6 }], 0.35], [T(6) - T(4), [F.vergonha, { ny: 0.6, gx: 0.6, tears: 0.6, blush: 0.6, mv: 0.3 }], 0.25]]), w: { pos: BB, ry: PI + 0.35 * sm(0.5, 1.1, v), w1: [MAO5, 1] } }; };
 const Irmaos: React.FC<{ c: Ctx; cam: Cam; q?: number; bi?: number }> = ({ c, cam, q = 1300, bi = 0 }) => <>{[[BIGODE_A, irmaoA], [BIGODE_B, irmaoB]].map(([d, at]: any, i) => <Vivo key={i} d={d} at={(t: number) => { const s = at(t); return { ...s, p: soma(s.p, { mw: 0.06 * bi * Math.sin(t * 34 + i), nr: 0.02 * bi * Math.sin(t * 31 + i) }) }; }} t={c.t} t0={c.t - c.tt - 1} cam={cam.p} q={q} seed={10 + i} cabeca={mancha(d.id)} />)}</>;
 /** escada velha de madeira, torta: um degrau remendado, outro que falta. Zero no pé */
-export const Escada: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => <group position={p} rotation={r} scale={s}>{[-0.2, 0.2].map((x) => <Seg key={x} a={[x, 0, 0]} b={[x * 0.8 + 0.06, 1.95, 0]} r={0.032} c="#c98a4a" />)}{[0.25, 0.55, 0.85, 1.45, 1.72].map((y, i) => <Seg key={y} a={[-0.2 + 0.02 * i, y, 0]} b={[0.21, y + (i === 2 ? 0.09 : i === 3 ? -0.06 : 0), 0]} r={0.024} c="#e0a860" />)}<TM geo={GEO.torF} c="#f3c9a0" p={[0.12, 0.9, 0]} r={[0, PI / 2, 0]} s={[0.11, 0.11, 0.3]} /></group>;
+type EscadaPr = { p: V3; r?: V3; s?: number };
+export const Escada: React.FC<EscadaPr> = (p) => (arte2() ? <M5.Escada {...(p as any)} /> : <EscadaAntigo {...p} />);
+const EscadaAntigo: React.FC<EscadaPr> = ({ p, r, s = 1 }) => <group position={p} rotation={r} scale={s}>{[-0.2, 0.2].map((x) => <Seg key={x} a={[x, 0, 0]} b={[x * 0.8 + 0.06, 1.95, 0]} r={0.032} c="#c98a4a" />)}{[0.25, 0.55, 0.85, 1.45, 1.72].map((y, i) => <Seg key={y} a={[-0.2 + 0.02 * i, y, 0]} b={[0.21, y + (i === 2 ? 0.09 : i === 3 ? -0.06 : 0), 0]} r={0.024} c="#e0a860" />)}<TM geo={GEO.torF} c="#f3c9a0" p={[0.12, 0.9, 0]} r={[0, PI / 2, 0]} s={[0.11, 0.11, 0.3]} /></group>;
 // 15d · «O homem da senha catorze abre os olhos, para ver de quem é aquela mão.» · ele abre um olho só, desconfiado; olha para a mão que está segurando, e a câmera desce com o olhar dele.
 const p15d: P5 = (c) => { const { t, tt } = c, k = ease("io", cl((tt - 2.1) / 1.6)), C = cam([mix(-0.5, -0.1, k), mix(1.22, 0.82, k), mix(1.75, 1.95, k)], [mix(-0.42, 0, k), mix(1.1, 0.72, k), 3.4], mix(38, 27, k)); return { cam: C, foco: [mix(-0.42, 0, k), 0.9, 3.35], faixa: 0.9, boke: 1.5, nos: <><Irmaos c={c} cam={C} /><Povo c={c} cam={C} n={60} meio={[0, 0, 4]} raio={[2.4, 8]} olha={[0, 0, 0]} /><PoDeVidro p={[0, 1.2, 3]} t={t} n={40} s={[3, 2, 2]} /></> }; };
 // 15e · «É a do irmão.» · a câmera sobe pela manga: malha verde, ombro, e um bigode igual.
@@ -61,7 +65,9 @@ const p15g: P5 = (c) => { const { t, tt } = c, C = cam([-0.35, 1.18, 1.05], [0.1
 
 // ---------- a senhora e o marido da bolsa
 const SE: V3 = [-0.36, 0, 3.4], MA: V3 = [0.4, 0, 3.4];
-const Bolsa5: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => <group position={p} rotation={r} scale={s}><TM geo={GEO.capo} c="#e0568a" r={[0, 0, PI / 2]} s={[0.3, 0.3, 0.26]} /><Cx s={[0.4, 0.16, 0.24]} p={[0, -0.08, 0]} c="#e0568a" rd={0.06} /><TM geo={GEO.torF} c="#b03a66" p={[0, 0.12, 0]} s={[0.3, 0.42, 0.6]} /><TM geo={GEO.sph} c="#ffd23f" p={[0, 0.06, 0.15]} s={0.07} /></group>;
+type Bolsa5Pr = { p: V3; r?: V3; s?: number };
+const Bolsa5: React.FC<Bolsa5Pr> = (p) => (arte2() ? <M5.Bolsa {...(p as any)} /> : <Bolsa5Antigo {...p} />);
+const Bolsa5Antigo: React.FC<Bolsa5Pr> = ({ p, r, s = 1 }) => <group position={p} rotation={r} scale={s}><TM geo={GEO.capo} c="#e0568a" r={[0, 0, PI / 2]} s={[0.3, 0.3, 0.26]} /><Cx s={[0.4, 0.16, 0.24]} p={[0, -0.08, 0]} c="#e0568a" rd={0.06} /><TM geo={GEO.torF} c="#b03a66" p={[0, 0.12, 0]} s={[0.3, 0.42, 0.6]} /><TM geo={GEO.sph} c="#ffd23f" p={[0, 0.06, 0.15]} s={0.07} /></group>;
 const marido = (fim = 9): At => (q) => { const v = q - palavra(15, 7, "e o marido"); return { p: seq(v, [[-6, [F.panico, { fe: 1, sweat: 0, ag: 0.22, sh: 0.9, np: 0.2, m0: [0.02, 0.86, 0.12], m1: [0.02, 0.86, 0.12], h0: "punho", h1: "punho" }]], [2.0, [F.nervoso, { o0: 0.5, o1: 0, fe: 0, ag: 0.2, sh: 0.8, sweat: 0.4, m0: [0.02, 0.86, 0.12], m1: [0.02, 0.86, 0.12] }], 0.25], [2.7, [F.vergonha, { ag: 0.05, sh: 0.4, gx: 0.8, ny: 0.35, blush: 0.6 }], 0.3], [fim, [F.gargalha, { ag: 0, sh: 0, ny: 0.3, m0: [0.1, 0.55, 0.35], m1: [0.1, 0.55, 0.35], h0: "aberta", h1: "aberta" }], 0.2]]), w: { pos: MA, ry: PI + 0.12 } }; };
 const Marido: React.FC<{ c: Ctx; cam: Cam; at: At; q?: number; bolsa?: number }> = ({ c, cam, at, q = 1200, bolsa = 1 }) => { const s = at(c.t), j = solve(MARIDO, s.p, s.w), H = W3(j, j.head); return <><Vivo d={MARIDO} at={at} t={c.t} t0={c.t - c.tt - 1} cam={cam.p} q={q} seed={15} cabeca={mancha("marido")} /><Bolsa5 p={add3(H, [0, 0.33 * bolsa, 0])} r={[0.1, 0.3, 0.12]} s={1.15} /></>; };
 // 15h · «A senhora abre os olhos,» · ela abre os olhos, e procura, sem querer, o marido de antigamente: para um lado, para o outro.

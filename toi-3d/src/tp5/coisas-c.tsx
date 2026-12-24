@@ -1,5 +1,7 @@
 // TP5 · cenas 12 e 14: a fila (quem é quem, com chapéu, faixa e senha), a multidão de centenas em cartaz, a porta que arrebenta, e as coisas de mão.
 import React from "react";
+import { arte2 } from "../pecas/arte";
+import * as M5 from "../pecas/parque/multidao";
 import * as THREE from "three";
 import { createPortal, useFrame } from "@react-three/fiber";
 import { ell as ell0 } from "../paint";
@@ -22,12 +24,18 @@ const PA = (o: any = {}) => ({ side: THREE.DoubleSide, ...o });
 
 // ---------- o que vai na cabeça (unidades da cabeça, raio 0,5) ----------
 /** cartola do prefeito: fica até para dormir */
-export const Cartola: React.FC<{ p?: V3; r?: V3; s?: number }> = ({ p = [0.02, 0.44, -0.02], r = [-0.06, 0, -0.07], s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={GEO.cyl} c="#2f2750" p={[0, 0.02, 0]} s={[1.02, 0.05, 1.02]} /><TM geo={GEO.cyl} c="#3b3264" p={[0, 0.3, 0]} s={[0.64, 0.56, 0.64]} /><TM geo={GEO.cyl} c="#ffd23f" p={[0, 0.1, 0]} s={[0.662, 0.11, 0.662]} noOl /><TM geo={GEO.cyl} c="#544a86" p={[0, 0.583, 0]} s={[0.56, 0.01, 0.56]} noOl /></group>);
+type CartolaPr = { p?: V3; r?: V3; s?: number };
+export const Cartola: React.FC<CartolaPr> = (p) => (arte2() ? <M5.Cartola {...(p as any)} /> : <CartolaAntigo {...p} />);
+const CartolaAntigo: React.FC<CartolaPr> = ({ p = [0.02, 0.44, -0.02], r = [-0.06, 0, -0.07], s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={GEO.cyl} c="#2f2750" p={[0, 0.02, 0]} s={[1.02, 0.05, 1.02]} /><TM geo={GEO.cyl} c="#3b3264" p={[0, 0.3, 0]} s={[0.64, 0.56, 0.64]} /><TM geo={GEO.cyl} c="#ffd23f" p={[0, 0.1, 0]} s={[0.662, 0.11, 0.662]} noOl /><TM geo={GEO.cyl} c="#544a86" p={[0, 0.583, 0]} s={[0.56, 0.01, 0.56]} noOl /></group>);
 /** a peruca dele: um topete de galã que assenta onde quer */
-export const Peruca: React.FC<{ p?: V3; r?: V3; s?: number }> = ({ p = [0, 0.3, -0.02], r = [0, 0, 0.05], s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={GEO.sph} c="#6a3f22" p={[0, 0, -0.06]} s={[0.98, 0.52, 0.94]} />{[[-0.28, 0.02, 0.34, 0.7], [-0.02, 0.08, 0.42, 0.95], [0.26, 0.04, 0.36, 0.75]].map(([x, y, z, k], i) => <TM key={i} geo={GEO.sph} c={i % 2 ? "#7d4c2a" : "#6a3f22"} p={[x, y, z]} r={[0.3, 0, -0.5]} s={[0.4 * k, 0.24 * k, 0.26]} />)}</group>);
+type PerucaPr = { p?: V3; r?: V3; s?: number };
+export const Peruca: React.FC<PerucaPr> = (p) => (arte2() ? <M5.Peruca {...(p as any)} /> : <PerucaAntigo {...p} />);
+const PerucaAntigo: React.FC<PerucaPr> = ({ p = [0, 0.3, -0.02], r = [0, 0, 0.05], s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={GEO.sph} c="#6a3f22" p={[0, 0, -0.06]} s={[0.98, 0.52, 0.94]} />{[[-0.28, 0.02, 0.34, 0.7], [-0.02, 0.08, 0.42, 0.95], [0.26, 0.04, 0.36, 0.75]].map(([x, y, z, k], i) => <TM key={i} geo={GEO.sph} c={i % 2 ? "#7d4c2a" : "#6a3f22"} p={[x, y, z]} r={[0.3, 0, -0.5]} s={[0.4 * k, 0.24 * k, 0.26]} />)}</group>);
 const xadrezT = () => desenho("boina-xadrez", 1, 1, 300, (g) => { g.fillStyle = "#8a6a4a"; g.fillRect(-0.5, -0.5, 1, 1); g.fillStyle = "rgba(250,226,180,0.5)"; for (let i = 0; i < 7; i++) { g.fillRect(-0.5 + i / 7, -0.5, 0.03, 1); g.fillRect(-0.5, -0.5 + i / 7, 1, 0.03); } g.fillStyle = "rgba(70,40,30,0.4)"; for (let i = 0; i < 7; i++) { g.fillRect(-0.44 + i / 7, -0.5, 0.05, 1); g.fillRect(-0.5, -0.44 + i / 7, 1, 0.05); } });
 /** a boina do Osvaldo */
-export const Boina: React.FC<{ p?: V3; r?: V3; s?: number }> = ({ p = [0.02, 0.4, 0.0], r = [0.14, 0, -0.08], s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={GEO.sph} c="#ffffff" map={xadrezT()} p={[0, 0.06, -0.04]} s={[1.08, 0.34, 1.06]} /><TM geo={GEO.sph} c="#6f5138" p={[0, -0.02, 0.44]} r={[0.25, 0, 0]} s={[0.66, 0.07, 0.42]} /><TM geo={GEO.sphL} c="#6f5138" p={[0, 0.24, -0.04]} s={0.09} ol={0.6} /></group>);
+type BoinaPr = { p?: V3; r?: V3; s?: number };
+export const Boina: React.FC<BoinaPr> = (p) => (arte2() ? <M5.Boina {...(p as any)} /> : <BoinaAntigo {...p} />);
+const BoinaAntigo: React.FC<BoinaPr> = ({ p = [0.02, 0.4, 0.0], r = [0.14, 0, -0.08], s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={GEO.sph} c="#ffffff" map={xadrezT()} p={[0, 0.06, -0.04]} s={[1.08, 0.34, 1.06]} /><TM geo={GEO.sph} c="#6f5138" p={[0, -0.02, 0.44]} r={[0.25, 0, 0]} s={[0.66, 0.07, 0.42]} /><TM geo={GEO.sphL} c="#6f5138" p={[0, 0.24, -0.04]} s={0.09} ol={0.6} /></group>);
 /** a senha mordida: pendura do canto da boca e balança com a corrida */
 export const SenhaBoca: React.FC<{ n: string; t: number; k?: number }> = ({ n, t, k = 1 }) => <Senha n={n} p={[0.13, -0.33, 0.47]} r={[-0.12 + 0.2 * k * Math.sin(t * 15), 0.25, -0.35 + 0.12 * k * Math.sin(t * 11)]} s={2.3} />;
 
@@ -127,8 +135,12 @@ export const Coxinha: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }
 /** a bandeja escorrega e cai: `u` = segundos desde que a mão abriu */
 export const BandejaCai: React.FC<{ u: number; de: V3; vx?: number }> = ({ u, de, vx = 0.4 }) => { const q = Math.max(0, u), T = Math.sqrt((2 * (de[1] - 0.03)) / 9.8), y = q < T ? de[1] - 4.9 * q * q : 0.03 + 0.1 * Math.abs(Math.sin((q - T) * 14)) * Math.exp(-(q - T) * 5), g = q < T ? q * 3.2 : 0.25 * Math.exp(-(q - T) * 5) * Math.sin((q - T) * 30); return (<><group position={[de[0] + vx * Math.min(q, T), y, de[2]]} rotation={[g, 0, 0.3 * g]}><TM geo={GEO.cyl} c="#c9d2ea" s={[0.46, 0.025, 0.34]} /><TM geo={GEO.torF} c="#8f9cc4" r={[PI / 2, 0, 0]} s={[0.46, 0.34, 0.5]} /></group>
   {Array.from({ length: 7 }, (_, i) => { const a = i * 0.9, vy = 0.6 + 1.4 * rnd(i * 3), v = 0.4 + 0.9 * rnd(i * 5), H = de[1] + 0.03, tc = (vy + Math.sqrt(vy * vy + 19.6 * H)) / 9.8, w = Math.min(q, tc), rola = Math.max(0, q - tc); return <Coxinha key={i} p={[de[0] + 0.13 * Math.cos(a) + (v * w + 0.5 * v * (1 - Math.exp(-rola * 3))) * Math.cos(a) + vx * w, u <= 0 ? H : Math.max(0.04, H + vy * w - 4.9 * w * w), de[2] + 0.09 * Math.sin(a) + v * 0.7 * w * Math.sin(a)]} r={u <= 0 ? [0, 0, 0] : [q * 9 * (rnd(i) - 0.5), 0, Math.min(1.4, q * 6)]} />; })}</>); };
-export const Carteira: React.FC<{ p?: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => (<group position={p} rotation={r} scale={s}><Cx s={[0.24, 0.16, 0.012]} c="#bfe8c8" rd={0.01} mk="body" /><Cx s={[0.07, 0.09, 0.006]} p={[-0.065, -0.005, 0.008]} c="#ffffff" rd={0.004} noOl /><TM geo={GEO.sphL} c="#3a2a5a" p={[-0.065, 0.005, 0.012]} s={[0.05, 0.055, 0.012]} noOl />{[0.035, 0.005, -0.025].map((y, i) => <Cx key={i} s={[[0.09, 0.07, 0.1][i], 0.012, 0.004]} p={[0.05, y, 0.008]} c="#5f9f78" rd={0.002} noOl />)}</group>);
-export const Bolinha: React.FC<{ p?: V3; s?: number }> = ({ p, s = 1 }) => (<group position={p} scale={s}><TM geo={GEO.sph} c="#cdf04a" s={0.15} /><TM geo={GEO.torF} c="#ffffff" r={[0.6, 0.5, 0]} s={[0.146, 0.146, 0.2]} noOl /></group>);
+type CarteiraPr = { p?: V3; r?: V3; s?: number };
+export const Carteira: React.FC<CarteiraPr> = (p) => (arte2() ? <M5.Carteira {...(p as any)} /> : <CarteiraAntigo {...p} />);
+const CarteiraAntigo: React.FC<CarteiraPr> = ({ p, r, s = 1 }) => (<group position={p} rotation={r} scale={s}><Cx s={[0.24, 0.16, 0.012]} c="#bfe8c8" rd={0.01} mk="body" /><Cx s={[0.07, 0.09, 0.006]} p={[-0.065, -0.005, 0.008]} c="#ffffff" rd={0.004} noOl /><TM geo={GEO.sphL} c="#3a2a5a" p={[-0.065, 0.005, 0.012]} s={[0.05, 0.055, 0.012]} noOl />{[0.035, 0.005, -0.025].map((y, i) => <Cx key={i} s={[[0.09, 0.07, 0.1][i], 0.012, 0.004]} p={[0.05, y, 0.008]} c="#5f9f78" rd={0.002} noOl />)}</group>);
+type BolinhaPr = { p?: V3; s?: number };
+export const Bolinha: React.FC<BolinhaPr> = (p) => (arte2() ? <M5.Bolinha {...(p as any)} /> : <BolinhaAntigo {...p} />);
+const BolinhaAntigo: React.FC<BolinhaPr> = ({ p, s = 1 }) => (<group position={p} scale={s}><TM geo={GEO.sph} c="#cdf04a" s={0.15} /><TM geo={GEO.torF} c="#ffffff" r={[0.6, 0.5, 0]} s={[0.146, 0.146, 0.2]} noOl /></group>);
 /** a bolsa vermelha da senhora, com o fecho dourado; origem na alça */
 export const Bolsa: React.FC<{ p?: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={GEO.torF} c="#a8232f" p={[0, -0.08, 0]} s={[0.2, 0.24, 0.6]} /><Cx s={[0.36, 0.25, 0.13]} p={[0, -0.29, 0]} c="#e23b4a" rd={0.05} mk="body" /><Cx s={[0.37, 0.1, 0.14]} p={[0, -0.21, 0]} c="#c22d3b" rd={0.04} mk="body" /><TM geo={GEO.sph} c="#ffd23f" p={[0, -0.26, 0.075]} s={0.055} /></group>);
 export const Caixote: React.FC<{ p: V3; ry?: number }> = ({ p, ry = 0 }) => (<group position={p} rotation={[0, ry, 0]}>{[0.07, 0.21, 0.35].map((y, i) => <Cx key={i} s={[0.78 - 0.01 * i, 0.12, 0.62]} p={[0.01 * (i % 2), y, 0]} c={["#c98a4e", "#b97a42", "#d29a5e"][i]} rd={0.02} mk="body" />)}{[-1, 1].map((s) => <Cx key={s} s={[0.08, 0.42, 0.66]} p={[s * 0.33, 0.21, 0]} c="#8f5a30" rd={0.02} mk="body" />)}</group>);

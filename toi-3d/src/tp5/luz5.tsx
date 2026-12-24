@@ -5,6 +5,6 @@ import { PELE } from "../pecas/materia";
 import { Sol as SolComum } from "../v4/luz";
 import type { V3 } from "../v4/num";
 
-export const Pele5: React.FC<{ e?: number; volta?: number }> = ({ e = 0.74, volta = 0.9 }) => { if (arte2()) PELE.value.set(e, volta); return null; };
+export const Pele5: React.FC<{ e?: number; volta?: number; quente?: number }> = ({ e = 0.74, volta = 0.9, quente = 0.25 }) => { if (arte2()) PELE.value.set(e, volta, quente); return null; };
 export const Sol: React.FC<React.ComponentProps<typeof SolComum>> = (p) => <><Pele5 /><SolComum {...p} /></>;
 export const dia = (alvo: V3, r = 7, o: any = {}) => <Sol alvo={alvo} r={r} {...o} />;
