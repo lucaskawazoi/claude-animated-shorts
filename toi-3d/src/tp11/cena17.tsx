@@ -78,7 +78,7 @@ const ri = (c: Ctx): SaidaC => { const cam = PERTO(c, 0.15), h = Math.abs(Math.s
 const palmas = (c: Ctx): SaidaC => { const p = Math.abs(Math.sin(c.t * 9.5)), cam = via(c.tt, [[0, [1.0, 9.05, 0.32], [-5.0, 1.9, 9.6], 42], [3.6, [0.92, 9.16, 0.36], [-5.2, 2.1, 9.8], 45, "io"]]), k = c.tt; return praca(c, cam, <><NoMic t={c.t} cam={cam.p} q={400} k={[[A("17.20") + 1.0, { np: -0.4, gy: 0.8, ny: 0.6 }, 0.2]]} /><Multidao n={90} t={c.t} cam={cam.p} v={0.01} perto={0} semente={33} anda={(i) => ({ p: [2.4 + 5 * rnd(i), 0.09 * Math.abs(Math.sin(c.t * 9 + i)) * sm(1.2 + 1.2 * rnd(i * 3), 1.6 + 1.2 * rnd(i * 3), k), 7 + 12 * rnd(i * 7)], ry: -PI / 2 + 1.2 * sm(1.0 + rnd(i * 3), 1.3 + rnd(i * 3), k), fase: 0, anda: 0 })} /></>, { mk: { v: 1, q: 1800, k: [[-8, [F.alegre, seco, { bags: 0.45, np: 0.25, gy: -0.6 }], 0.1], [c.t, { m0: [-0.08 + 0.32 * p, 0.12, 0.62], m1: [-0.08 + 0.32 * p, 0.12, 0.62], h0: "aberta", h1: "aberta" }, 0.001]] }, foco: [0.4, 8.7, 0.9], faixa: 7, boke: 0.5, ri: 0.6 * sm(1.6, 2.4, k), sombra: { p: [-1, 5, 5], r: 12 } }); };
 
 // ---------------- 17o a 17v: na saída. O banco do pátio, agora na praça; a mãe do outro lado
-const BO: V3 = [2.2, -0.05, 27.6], BZ = BO[2] + BANCO.z, noBanco = (q: V3): V3 => add3(q, BO);
+const BO: V3 = [2.2, 0.02, 27.6], BZ = BO[2] + BANCO.z, noBanco = (q: V3): V3 => add3(q, BO);
 const MB: Def = { ...NORA, id: "mae-do-breno", hairC: (BRENO_B as any).hairC, hairD: (BRENO_B as any).hairD, top: (BRENO_B as any).top, topD: (BRENO_B as any).topD } as Def;
 const [, , , RAVI, CORA, , MEL, , YUKI, BETO] = TURMA;
 /** quem senta, da esquerda para a direita de quem olha; o vão é no meio */
