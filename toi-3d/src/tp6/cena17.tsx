@@ -28,7 +28,7 @@ const RISC: [number, 0 | 1][] = [[0.62, 0], [0.66, 0], [0.7, 0], [0.72, 1], [0.7
 
 // ---------------- o pé, a meia e o dedo ----------------
 /** pé descalço dele, deitado: origem no tornozelo, dedos em +z do objeto. `mex` = dedão (rad); `meia` = 0..1 vestida (undefined = sem) */
-const Pezao: React.FC<{ p: V3; r?: V3; s?: number; mex?: number; meia?: boolean; enc?: number }> = ({ p, r = [-PI / 2 + 0.3, 0, 0.28], s = 0.2, mex = 0, meia, enc = 0 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.04}>
+const Pezao: React.FC<{ p: V3; r?: V3; s?: number; mex?: number; meia?: boolean; enc?: number }> = ({ p, r = [-PI / 2 + 0.3, 0, 0.28], s = 0.2, mex = 0, meia, enc = 0 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.03 * s}>
   <TM geo={GEO.capo} c="#1a8f86" p={[0, 0.72, -0.16]} r={[0.1, 0, 0]} s={[0.86, 0.6, 0.86]} /><TM geo={GEO.tor} c="#0d6a68" p={[0, 0.44, -0.12]} r={[PI / 2 + 0.1, 0, 0]} s={[0.8, 0.8, 1.6]} />
   <TM geo={GEO.capo} c="#fff3e6" mk="skin" p={[0, 0.28, -0.1]} r={[0.2, 0, 0]} s={[0.46, 0.5, 0.46]} /><TM geo={GEO.sph} c="#fff3e6" mk="skin" p={[0, 0, 0.2]} s={[0.5, 0.34, 0.9]} />
   {[-0.07, 0.02, 0.1, 0.17].map((x, i) => <TM key={x} geo={GEO.sphM} c="#ffe3d2" mk="skin" p={[x, 0.05 + 0.03 * enc, 0.62 - i * 0.045 - 0.05 * enc]} s={0.125} ol={0.8} />)}
