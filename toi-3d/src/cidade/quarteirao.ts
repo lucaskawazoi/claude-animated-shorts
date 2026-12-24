@@ -6,12 +6,14 @@ import { M, Obra, mescla, rnd } from "./obra";
 import { posteNovo } from "../pecas/rua/mobilia";
 import type { Pe } from "./terreno";
 import { ruas2 } from "../pecas/rua/chao";
+import { casinha2, predio2 } from "../pecas/rua/fachada";
 
 export const PAREDE = ["#f2b04a", "#e87f5c", "#79b4d6", "#f3d7a0", "#8fc98a", "#e58ca4", "#b99be0", "#f7eedd", "#56b3a6", "#d96f63"], TELHA = ["#c9583a", "#b84a34", "#d06a44", "#a8483e"], TOLDO = ["#e63b4e", "#1f9e8f", "#ffb52e", "#3d7be0", "#8a55dd", "#ff7a4d"];
 /** quem aparece na sacada (x, y, z, giro) e onde há roupa no arame (x, y, z, giro, semente): `lugares/vida.tsx` põe gente e vento. `CHAMINE`: de onde sai fumaça. `BEIRAL`: canto de telhado onde bicho senta */
 export const SACADAS: [number, number, number, number][] = [], ROUPA: [number, number, number, number, number][] = [], CHAMINE: V3[] = [], BEIRAL: [number, number, number, number][] = [];
 /** prédio: frente em +z, base no chão. n = andares (com a loja). Chame dentro de `o.em(...)` */
 export const predio = (o: Obra, w: number, d: number, n: number, cor: string, s: number, k: { loja?: boolean; estilo?: number; semCaixa?: boolean; topo?: number } = {}) => {
+  if (o.v2) return predio2(o, w, d, n, cor, s, k);
   const A = 3.1, b = k.loja === false ? 0.7 : 3.7, h = b + (n - 1) * A, W = w / 2, D = d / 2, est = k.estilo ?? Math.floor(rnd(s * 3) * 5), nw = Math.max(2, Math.round(w / 2.7)), nd = Math.max(2, Math.round(d / 2.9)), esc = mescla(cor, "#3a2560", 0.28), cla = mescla(cor, "#ffffff", 0.45), lado = rnd(s * 7) > 0.6 ? mescla(cor, "#b5654a", 0.5) : cor;
   o.solido([0, h / 2, 0], [w, h, d]);
   o.janelas([-W, b, D], [W, b, D], h - b, nw, n - 1, cor, est, 0.9, rnd(s * 11)); o.janelas([W, b, -D], [-W, b, -D], h - b, nw, n - 1, lado, est, 0.9, rnd(s * 17));
@@ -41,7 +43,7 @@ export const predio = (o: Obra, w: number, d: number, n: number, cor: string, s:
     else if (r2 < 0.84) { const vx = sx * w * 0.27, vz = sz * d * 0.22, c = ["#e8453b", "#2f7df0", "#38c06a"][Math.floor(r2 * 97) % 3]; o.barra([vx, y - 0.1, vz], [vx + 0.2, y + 2.1, vz], 0.04, "#f7f5ff", { ol: 0.012 }, 6); o.cil([vx + 0.2, y + 1.85, vz], 1.25, 0.05, 0.5, c, { ol: 0.03 }, 10); o.cx([vx - 0.2, y + 0.28, vz + 0.9], [0.7, 0.08, 1.5], c, { m: M.listra, ol: 0.02 }); o.cx([vx - 0.2, y + 0.62, vz + 0.1], [0.7, 0.75, 0.08], c, { m: M.listra, r: [-0.5, 0, 0], ol: 0.02 }); o.cx([vx + 0.7, y + 0.16, vz + 1.2], [0.5, 0.36, 0.4], "#79d4f0", { ol: 0.018 }); gente(vx + 0.9, vz - 0.9, vx + 5, vz + 3); } }
 };
 /** casa de rua: um ou dois andares, telha, varandinha, cerca */
-export const casinha = (o: Obra, w: number, d: number, n: number, cor: string, s: number) => { const A = 2.9, h = n * A + 0.2, W = w / 2, D = d / 2, est = [0, 1, 4][Math.floor(rnd(s * 3) * 3)], T = TELHA[Math.floor(rnd(s * 5) * 4)], esc = mescla(cor, "#3a2560", 0.3), cla = "#fbf3e4", nw = Math.max(2, Math.round(w / 2.7)), nd = Math.max(2, Math.round(d / 2.9)), gira = rnd(s * 59) > 0.55; o.solido([0, h / 2 + 0.8, 0], [w, h + 1.6, d]);
+export const casinha = (o: Obra, w: number, d: number, n: number, cor: string, s: number) => { if (o.v2) return casinha2(o, w, d, n, cor, s); const A = 2.9, h = n * A + 0.2, W = w / 2, D = d / 2, est = [0, 1, 4][Math.floor(rnd(s * 3) * 3)], T = TELHA[Math.floor(rnd(s * 5) * 4)], esc = mescla(cor, "#3a2560", 0.3), cla = "#fbf3e4", nw = Math.max(2, Math.round(w / 2.7)), nd = Math.max(2, Math.round(d / 2.9)), gira = rnd(s * 59) > 0.55; o.solido([0, h / 2 + 0.8, 0], [w, h + 1.6, d]);
   o.janelas([-W, 0.2, D], [W, 0.2, D], h - 0.2, nw, n, cor, est, 0.9, rnd(s * 11)); o.janelas([W, 0.2, D], [W, 0.2, -D], h - 0.2, nd, n, cor, est, 0.9, rnd(s * 13)); o.janelas([W, 0.2, -D], [-W, 0.2, -D], h - 0.2, nw, n, cor, est, 0.9, rnd(s * 17)); o.janelas([-W, 0.2, -D], [-W, 0.2, D], h - 0.2, nd, n, cor, est, 0.9, rnd(s * 19));
   o.cx([0, h / 2, 0], [w - 0.06, h - 0.06, d - 0.06], esc, { ol: 0.055 }); o.cx([0, 0.22, 0], [w + 0.16, 0.44, d + 0.16], mescla(cor, "#6f6788", 0.6), { m: M.pedra, ol: 0.03 }); for (const [x, z] of [[-W, D], [W, D], [W, -D], [-W, -D]]) o.cx([x, h / 2, z], [0.24, h, 0.24], cla, { m: M.madeira, ol: 0 });
   const rh = 0.36 * (gira ? w : d) + 0.4; if (gira) o.em([0, 0, 0], Math.PI / 2, () => o.aguas([0, h, 0], d, w, rh, T, { ol: 0.05 }, 0.5, cla)); else o.aguas([0, h, 0], w, d, rh, T, { ol: 0.05 }, 0.5, cla);
