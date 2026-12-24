@@ -4,7 +4,8 @@ def portao(d=0.4, f0=20, f1=46):
     t = T(d); u = t / d; g = np.maximum(0, np.sin(varre(f0 + (f1 - f0) * u))) ** 14; k = 1 + 0.25 * u; return borda(faixa(g * (np.sin(varre(610 * k)) + 0.8 * np.sin(varre(1190 * k)) + 0.5 * np.sin(varre(2380 * k))) + 0.05 * g * ruido(d)[: len(t)], 380, 4200), 0.02, 0.05)
 def treme_bolo(t, n=5, db=-18):
     for i in range(n): poe(t + 0.08 * i, toc(1000 + 70 * (i % 3), 0.04, 0.5), db, pan=0.25 * (-1) ** i, nome="o bolo treme")
-# 12a–c ninguém conhece esse som
+# 12a–c ninguém conhece esse som: o riso da 11 continua, por baixo da fala
+sobT(em(12, 1, -0.02), ri_ele(fim(12, 1) - em(12, 1) - 0.9, 0), [(em(12, 1), -4), (pal(12, 1, "som"), -7), (fim(12, 1, -0.9), -11)], 8, nome="ele ri, pela primeira vez", heroi=True)
 for i in range(5): poe(em(12, 1, 0.05) + 0.11 * i, toc(900 + 90 * i, 0.05, 0.5), -19, pan=-0.5 + 0.25 * i, nome="uma cabeça tomba")
 poe(fim(12, 1, 0.05), portao(0.26), -9, nome="enferrujado"); poe(fim(12, 1, 0.2), ele(0, 0.74), -6, nome="e outro", heroi=True)
 poe(fim(12, 2, 0.04), portao(0.32, 24, 60), -8, nome="o portão velho", heroi=True); poe(fim(12, 2, 0.3), ele(1, 0.78), -5, nome="é ele", heroi=True); treme_bolo(fim(12, 2, 0.32), 4)

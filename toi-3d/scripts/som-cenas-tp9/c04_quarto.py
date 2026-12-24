@@ -2,7 +2,7 @@
 # ---- ferramentas das cenas 4, 5 e 11 a 16
 def _onde_fala():
     """1 enquanto alguém fala (de 10 em 10 ms), sem abrir em pausa menor que 0,45 s"""
-    v = np.sqrt(np.convolve(narr ** 2, np.ones(2400) / 2400, "same")[::480]) > 0.08 * REF; i = np.flatnonzero(v)
+    c = np.concatenate([[0], np.cumsum(narr ** 2)]); k = np.arange(0, N, 480); v = np.sqrt((c[np.minimum(k + 1200, N)] - c[np.maximum(k - 1200, 0)]) / 2400) > 0.08 * REF; i = np.flatnonzero(v)
     for a, b in zip(i[:-1], i[1:]):
         if 1 < b - a < 45: v[a:b] = True
     return np.convolve(np.convolve(v, np.ones(17), "same") > 0, np.ones(9) / 9, "same")

@@ -25,7 +25,7 @@ for i in range(9): poe(pal(5, 11, "não") + 0.07 * i, toc(1300, 0.03, 0.3), -20,
 poe(pal(5, 11, "correr") + 0.38, passo(1.0), -11, nome="pousa. Um só"); tic(pal(5, 11, "correr") + 0.42, -13)
 for i in range(5): moe(pal(5, 11, "cinco") + 0.02 + 0.17 * i, -14 + 0.5 * i, 0.0, 1 + 0.04 * i)
 # 05u–C a perseguição: dois furiosos, andando
-P5 = pal(5, 18, "param") + 0.06; leito("01eb04d737", em(5, 12, -0.12), fim(5, 17, 0.1), 0.0, [(em(5, 12), -21.5), (fim(5, 14), -21.5), (fim(5, 14, 0.2), -11), (em(5, 15, -0.25), -11), (em(5, 15, 0.05), -21.5), (fim(5, 17), -21.5)], 0.04, 0.1)
+P5 = pal(5, 18, "param") + 0.06; leito("01eb04d737", em(5, 12, -0.12), fim(5, 17, 0.1), 0.0, [(em(5, 12), -21.5), (fim(5, 14), -21.5), (fim(5, 14, 0.2), -11), (em(5, 15, -0.45), -11), (em(5, 15, -0.12), -22), (fim(5, 17), -21.5)], 0.04, 0.1)
 m = pal(5, 15, "mais"); pes(em(5, 12, 0.1), m - 0.1, 0.5, -15, -0.12); pes(em(5, 12, 0.32), m - 0.1, 0.5, -20, 0.3, False, 0.8); pes(m, em(5, 17, 1.0), 0.42, -14, -0.12); pes(m + 0.2, em(5, 17, 1.0), 0.42, -18, 0.25, False, 0.8)
 poe(em(5, 15, 0.15), apito(420, 640, 0.3), -18, pan=0.2, nome="a sobrancelha dele sobe")
 pano(pal(5, 17, "casamento") - 0.2, 0.9, -16, -0.2, 260, 1800); poe(pal(5, 17, "casamento") + 0.62, respira(0.5, 1.6), -12, nome="a noiva suspira"); poe(pal(5, 17, "domingo") + 0.2, toc(700, 0.1), -14, nome="e dá mais um passo")
@@ -43,13 +43,13 @@ poe(fim(5, 20, 0.1), passo(1.0), -10, pan=-0.2, nome="o mesmo pé"); poe(fim(5, 
 leito("01eb04d737", em(5, 21, -0.15), fim(5, 22, 0.05), 0.4, [(em(5, 21), -21), (pal(5, 22, "Ele"), -21.5), (fim(5, 22), -30)], 0.05, 0.3); pes(em(5, 21, 0.0), pal(5, 22, "pesa"), 0.44, -16, -0.15)
 for i, q in enumerate((0.0, 0.62, 1.4)): poe(pal(5, 22, "pesa") + 0.05 + q, borracha(150 - 12 * i, 230 - 18 * i, 0.4), -14 + i, pan=0.2, nome="a roda sobe um palmo"); poe(pal(5, 22, "pesa") + 0.46 + q, rola(0.22)[::-1], -17, pan=0.2, nome="e volta")
 pes(em(5, 23, -0.1), em(5, 23, 0.45), 0.42, -13, -0.2); poe(pal(5, 23, "Estica") + 0.1, vento(0.5, 200, 1500, 0.6), -17, nome="a mão chega"); poe(em(5, 24, -0.1), tum(150, 0.16, 0.04, 0.5), -11, nome="na alça")
-leito("e91ac3544e", em(5, 24, 0.0), fim(5, 28, 0.02), 0.0, -21.5, 0.5, 0.06); rodinha(pal(5, 24, "empurrar"), fim(5, 25, 0.4), 0.7, -20, 0.1); poe(fim(5, 25, 0.02), respira(0.5, 0.8), -14, nome="a avó se ajeita")
+leito("e91ac3544e", em(5, 24, 0.0), fim(5, 28, 0.02), 0.0, -22.5, 0.5, 0.06); rodinha(pal(5, 24, "empurrar"), fim(5, 25, 0.4), 0.7, -20, 0.1); poe(fim(5, 25, 0.02), respira(0.5, 0.8), -14, nome="a avó se ajeita")
 # 05N–P4 a companhia do ar
 poe(em(5, 26, -0.1), tum(110, 0.2, 0.05, 0.5), -14, nome="encostam o carrinho"); chap(pal(5, 26, "chapéu") + 0.1, -13); poe(pal(5, 27, "chave") + 0.15, acorde([(0, 2093), (0.12, 2637)], 0.9), -14, nome="a chave pega o sol")
 for i in range(3): poe(pal(5, 27, "teia") + 0.35 + 0.11 * i, toc(2100 - 200 * i, 0.03, 0.3), -18, nome="a aranha desce")
 pano(pal(5, 28, "obrigado") + 0.3, 0.4, -16); poe(pal(5, 28, "guarda") + 0.1, borracha(120, 165, 0.6), -16, nome="o sofá range"); poe(fim(5, 28, -0.02), ronco(0.42), -8, nome="meio ronco"); poe(pal(5, 29, "olho") + 0.12, toc(1100, 0.06, 0.5), -12, nome="abre um olho")
 # 05Q a volta de braço dado; 05Q3 A OLHADA nº 2: nada
-leito("e91ac3544e", em(5, 31, -0.25), fim(5, 31, 0.05), 28.0, -20.5, 0.3, 0.12); pes(em(5, 31, 0.0), fim(5, 31, -0.2), 0.62, -17, -0.1)
+leito("e91ac3544e", em(5, 31, -0.25), pal(5, 31, "foi") + 0.28, 28.0, -21.5, 0.3, 0.1); pes(em(5, 31, 0.0), pal(5, 31, "acha"), 0.62, -17, -0.1)
 # 05R–S o Breno quer revanche
 leito("8ce3affb1b", em(5, "C1", -0.1), fim(5, "C2", 0.05), 0.0, -21.5, 0.1, 0.08); pes(em(5, "C1", 0.1), em(5, "C1", 0.9), 0.4, -17, 0.4); poe(pal(5, "C1", "mão") + 0.05, tum(170, 0.12, 0.03, 0.5), -13, nome="uma sacudida"); poe(pal(5, "C1", "mão") + 0.4, tum(170, 0.12, 0.03, 0.5), -12, nome="duas")
 for i in range(4): poe(pal(5, "C1", "revanche") + 0.1 + 0.13 * i, passo(0.85), -14, pan=0.2, nome="pronto para andar")

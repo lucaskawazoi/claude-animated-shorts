@@ -10,7 +10,7 @@ hic(pal(13, 1, "senhora") + 0.42, -9); hic(pal(13, 1, "soluço") + 0.62, -8); po
 sobT(pal(13, 1, "olha"), ri4(em(13, 2) - pal(13, 1, "olha") + 0.4, 3), -9, 6, pan=0.25, nome="a Lia, no chão"); sobT(pal(13, 1, "olha") + 0.2, ri_ele(em(13, 2) - pal(13, 1, "olha") + 0.2, 1), -9, 6, pan=0.05, nome="ele, no chão")
 hic(pal(13, 2, "pega") - 0.22, -9); solta(pal(13, 2, "pega") + 0.12, "4210232f9e", 1.45, -5, 0.96, 0.1, -0.3); solta(fim(13, 2, 0.1), "2d06d94d24", 1.3, -7, 1.0, 0.0, 0.1); solta(fim(13, 2, 0.42), "789c9a1349", 1.0, -8, 1.0, 0.2, 0.5)
 # 13d a porta, a ladeira, o noivo, a noiva
-leito("3a96b21283", em(13, 3, -0.12), S13, 0.0, -21, 0.05, 0.06); poe(em(13, 3, -0.6), vento(3.6, 180, 2600, 0.45), -15, pico_em=0.5, nome="a risada sai pela porta")
+leito("3a96b21283", em(13, 3, -0.12), S13, 0.0, -23, 0.05, 0.06); poe(em(13, 3, -0.6), vento(3.6, 180, 2600, 0.45), -15, pico_em=0.5, nome="a risada sai pela porta")
 CID = [(em(13, 3, -0.6), -26), (em(13, 3), -17), (em(13, 4), -13), (em(13, 5), -11), (em(13, 6), -9.5), (S13 - 0.2, -8), (S13 + 0.15, -26), (VO, -26), (fim(13, 8, 0.1), -15), (fim(13, 9), -8), (FIM13 + 0.25, -6)]
 mar(1.0, 0, -0.5, em(13, 3, -0.6), FIM13, CID); mar(0.9, 1, 0.5, em(13, 4, -0.2), FIM13, [(t, d - 1.5) for t, d in CID]); mar(1.12, 2, 0.0, em(13, 6, -0.3), FIM13, [(t, d - 2.5) for t, d in CID])
 solta(pal(13, 3, "pega") + 0.12, "57ea7aecf4", 0.9, -6, 0.9, 0.0, -0.3); solta(pal(13, 3, "pega", 2) + 0.2, "d1d6001efd", 1.3, -6, 1.05, 0.2, 0.35)
