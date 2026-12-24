@@ -3,7 +3,7 @@
 import React from "react";
 import type { Def, Pessoa } from "../../../v4/atuar";
 import { V3, cl, mix, sm } from "../../../v4/num";
-import { Nariz, Orelhas, cabeca } from "../volume";
+import { Frente, Nariz, Orelhas, cabeca } from "../volume";
 import { Rosto, cara, pesos, proprio, vai } from "../traco";
 import { FioP, Fios, polo } from "./velho";
 
@@ -37,7 +37,7 @@ const bigode = (sobe: number, abre: number): FioP => ({ n: 40, w: 0.056, th: 0.0
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = jeito(p), w = pesos(p), abaixa = 0.31 * c.mo * 0.9 * (1 - 0.3 * w.ri); return (<>
   <Nariz lod={lod} az={az} ri={0.5 * c.boch} fun={w.ra} z={0.48} n={{ y: -0.12, p: [0.08, 0.34, 0.128], osso: [[0.175, 0.011, 0], [0.12, 0.018, 0.024], [0.06, 0.023, 0.06], [0.005, 0.027, 0.094], [-0.04, 0.03, 0.118], [-0.066, 0.026, 0.108], [-0.074, 0.016, 0.06], [-0.06, 0.01, 0]], aresta: 0.66, asa: [0.027, 0.03, -0.042], ol: [0.4, 0.92], risco: [0.024, 0.0058] }} />
   <Orelhas lod={lod} o={{ x: 0.5, y: -0.05, s: [0.075, 0.22, 0.15], abano: 0.28 }} />
-  <Fios forma={forma} p={p} az={az} cor={PR} ol={0.55} anda={0.6} fios={(s) => [bigode(0.014 * w.ri - 0.006 * w.su - 0.012 * w.ra + (s > 0 ? 0.008 : 0), 1 - 0.95 * w.ve)]} />
+  <Frente p={p}><Fios forma={forma} p={p} az={az} cor={PR} ol={0.55} anda={0.6} fios={(s) => [bigode(0.014 * w.ri - 0.006 * w.su - 0.012 * w.ra + (s > 0 ? 0.008 : 0), 1 - 0.95 * w.ve)]} /></Frente>
   {/* cavanhaque de baralho: um naipe só, embaixo da boca */}
-  <Fios forma={forma} p={p} az={az} cor={PR} ol={0.55} anda={0.6} fios={(s) => (s < 0 ? [{ w: 0.105, th: 0.07, ini: 0.25, pico: 0.4, fim: 0, cam: (q) => [(p.gx ?? 0) * 0.01, Math.min(0.498, 0.372 + abaixa + (0.12 - 0.4 * abaixa) * q), 0.012 + 0.05 * q * q + 0.02 * Math.sin(q * Math.PI)] as V3 }] : [])} /></>); };
+  <Frente p={p} y={0}><Fios forma={forma} p={p} az={az} cor={PR} ol={0.55} anda={0.6} fios={(s) => (s < 0 ? [{ w: 0.105, th: 0.07, ini: 0.25, pico: 0.4, fim: 0, cam: (q) => [(p.gx ?? 0) * 0.01, Math.min(0.498, 0.372 + abaixa + (0.12 - 0.4 * abaixa) * q), 0.012 + 0.05 * q * q + 0.02 * Math.sin(q * Math.PI)] as V3 }] : [])} /></Frente></>); };
 export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: proprio(ROSTO) } });
