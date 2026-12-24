@@ -1,3 +1,4 @@
+import { PECAS_VERDE } from "./verde";
 import React from "react";
 import type { Peca } from "../Bancada";
 import { B as parede } from "./parede";
@@ -35,5 +36,6 @@ export const PECAS: Peca[] = [
   { nome: "casafora", ...casa.casafora },
   { nome: "casaterraco", ...casa.casaterraco },
   { nome: "penu", ...pe.penu },
+  ...PECAS_VERDE,
 ];
 void React;
