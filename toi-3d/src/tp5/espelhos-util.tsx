@@ -1,6 +1,7 @@
 // O que as cenas 11 a 14 dividem: a pose dele (que as cem Lias copiam no mesmo instante), as imagens dos espelhos e o plano padrão da sala.
 import React from "react";
-import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
+import { Cam, Ctx, Saida } from "../v4/palco";
+import { Vivo } from "./vivo5";
 import { Def, Pose, World } from "../v4/atuar";
 import { P0 } from "../v4/util-l2";
 import { PI, V3, cl } from "../v4/num";

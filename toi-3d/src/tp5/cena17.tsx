@@ -3,7 +3,8 @@
 import { Seg, TM } from "./prim5";
 import React from "react";
 import * as THREE from "three";
-import { Cam, Ctx, Vivo } from "../v4/palco";
+import { Cam, Ctx } from "../v4/palco";
+import { Vivo } from "./vivo5";
 import type { SaidaC } from "../cidade/cena";
 import { Multidao } from "../cidade/gente";
 import { F, PoseP, seq, soma, solve } from "../v4/cena-util";

@@ -3,7 +3,8 @@
 import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import * as THREE from "three";
-import { Cam, Ctx, Vivo } from "../v4/palco";
+import { Cam, Ctx } from "../v4/palco";
+import { Vivo, GilE } from "./vivo5";
 import type { SaidaC } from "../cidade/cena";
 import { F, M, PoseP, corre, seq, soma, solve } from "../v4/cena-util";
 import { W3, viva } from "../v4/atuar";
@@ -14,7 +15,7 @@ import { Estalo } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { SENTA } from "../v4/util-l2";
 import { VOCE } from "../elenco/heroi";
 import { PROFESSOR, AD_GIL } from "../elenco/gil";
-import { GilE } from "../elenco/objetos-adultos";
+
 import { BROGY, CARTEIRO, DORRY, MAE_BEBE, MOTORISTA, PADEIRO, PASSANTES } from "../cidade/moradores";
 import { BIGODE_A, BIGODE_B, Eu, GIL, GIL_MENINO, HEROI, MARIDO_MOCO, MOCA, NORA, NaCabeca, OSVALDO, PIPOCA, Pipoca, ROSINHA, SENHORA, TEO, VOZINHA, mancha, visto } from "./gente5";
 import { CARAS } from "./saco";
@@ -33,7 +34,7 @@ const PARADA: PoseP = { m0: [0.14, -0.9, 0.12], m1: [0.14, -0.9, 0.12], h0: "sol
 
 // 05a · «E aí, veio o vento.» · de manhã, de saco na cabeça, de peito aberto, dando bom-dia para a rua; o vento bate pelas costas: o papel incha, os olhos arregalam nos furos, e o saco sai voando para dentro da lente.
 const SAI = 1.12;
-const p05a: P5 = (c) => { const { t, tt } = c, x = -1.7 + 1.0 * Math.min(tt, 1.0), cam: Cam = { p: [1.35, 1.02, -0.62], l: [mix(-0.9, -0.55, cl(tt)), 1.0 + 0.18 * sm(SAI, 1.7, tt), 0], fov: 42 };
+const p05a: P5 = (c) => { const { t, tt } = c, x = -1.7 + 1.0 * Math.min(tt, 1.0), /* z +0,3: do outro lado há um poste (0,70, −0,32) bem na frente do saco */ cam: Cam = { p: [1.35, 1.02, 0.3], l: [mix(-0.9, -0.55, cl(tt)), 1.0 + 0.18 * sm(SAI, 1.7, tt), 0], fov: 42 };
   const at: At = (q) => { const v = q - t + tt, X = -1.7 + 1.0 * Math.min(v, 1.0); return { p: { ...seq(v, [[-1, [F.alegre, VOCE.anda(X * VOCE.passo), { m1: [0.35, 0.85 + 0.1 * Math.sin(v * 14), 0.2], h1: "aberta" }]], [0.72, [F.susto, { sh: 0.5, ag: 0.12, cp: -0.1, m0: [0.4, 0.5, 0.2], m1: [0.4, 0.5, 0.2], h0: "aberta", h1: "aberta", sweat: 0 }], 0.12, "back"], [SAI, [{ m0: [0.15, 0.95, 0.35], m1: [0.15, 0.95, 0.35], y: 0.08 }], 0.12]]), tu: -0.2 * sm(0.6, 0.9, v) }, w: { pos: [X, 0, 0], ry: LESTE + 0.2 } }; };
   const j = solve(HEROI, at(t).p, at(t).w), H = W3(j, j.head), k = 0.13 + 0.87 * ease("in", cl((tt - SAI) / 0.62)), fora = tt >= SAI;
   return { cam, foco: [x, 1, 0], faixa: 1.2, boke: 1.3, nos: <>{fora ? <><Ele c={c} cam={cam} at={at} /><SacoVoa p={add3(mix3(H, cam.p, k), [0, 0.03 * Math.sin(tt * 20), 0])} r={[0.25 * Math.sin(tt * 9), Math.atan2(cam.p[0] - H[0], cam.p[2] - H[2]), 0.5 * (tt - SAI)]} t={t} s={0.6} ppu={700} cara={{ ...CARAS.torto, vazio: true } as any} /></> : <Eu cara={CARAS.torto} at={at} t={t} t0={t - tt - 1} cam={cam.p} q={800} seed={1} sac={{ sobe: 0.22 * sm(0.72, SAI, tt), sopro: 1.0 * sm(0.6, 0.85, tt), tomba: [0.05 * Math.sin(tt * 30) * sm(0.7, 0.9, tt), 0] }} />}

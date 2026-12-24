@@ -4,7 +4,8 @@
 import { Seg, TM } from "./prim5";
 import React from "react";
 import * as THREE from "three";
-import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
+import { Cam, Ctx, Saida } from "../v4/palco";
+import { Vivo } from "./vivo5";
 import { F, Pose, PoseP, World, seq, soma, solve } from "../v4/cena-util";
 import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, mix, mix3, ns, rnd, sm } from "../v4/num";
@@ -131,8 +132,8 @@ const p13p: P5 = (c) => { const { t, tt } = c, i = NOME.filter((x) => t >= x).le
 // 13q · «Você demora para responder.» · de cima, bem alto, parado: dois pontos no meio de uma estrela de vidro; em volta, sem som, três espelhos vão caindo para trás, um depois do outro.
 const p13q: P5 = (c) => { const { tt } = c, cam: Cam = { p: [2.6, 6.0 + 0.1 * tt, 3.4], l: [0.25, 0.2, -0.3], fov: 50 }; return sala(c, cam, { img: lias(c.t), v: vL, menos: (p) => (p.inc > 0 && Math.cos(p.a - 2.5) > -0.2) || livre(cam, 2.4, 0.4)(p), cai: (p, i) => Math.max(longe(c.t)(p, i), p.r > 5 && !p.inc && [30, 34, 26].includes(i) ? ease("cai", cl((tt - 0.1 - 0.35 * [30, 34, 26].indexOf(i)) / 0.8)) : 0), quente: 0.4, r: 7, nos: <><Ele c={c} cam={cam} /><Lia c={c} cam={cam} at={batendo} /><Presos c={c} cam={cam} n={6} /></> }, { faixa: 12 }); };
 // 13r · «Tem.» · a mão dela ainda na testa dele; a dele sobe e segura. O topete murcho levanta sozinho. Ela ri de olho fechado: achou.
-const p13r: P5 = (c) => { const { t, tt } = c, cam: Cam = { p: [-0.62, 1.22, 0.95 - 0.04 * tt], l: [0.28, 0.86, 0.0], fov: 34 }, m = add3(testa(t), [0.07, 0.0, 0]), k = sm(T(18, 0.05), T(18, 0.4), t), ri = sm(T(18, 0.2), T(18, 0.5), t);
-  return sala(c, cam, { img: lias(t), v: vL, menos: (p) => livre(cam, 0.9)(p), quente: 0.85, nos: <><Vivo d={HEROI} at={(u) => { const s = ele(u); return { ...s, w: { ...s.w, w1: [add3(m, [0.04, -0.09, 0.03]), k] as [V3, number] } }; }} t={t} t0={t - tt - 1} cam={cam.p} q={900} seed={1} /><Lia c={c} cam={cam} at={(u) => { const s = batendo(u); return { ...s, p: ri > 0.5 ? { ...s.p, ...F.gargalha, fe: 1, li: 0, mo: 0.5, np: -0.12, sh: 0.4 } : s.p }; }} q={1600} /></> }, { foco: [0.4, 0.98, 0.05], faixa: 0.9, boke: 1.9 }); };
+const p13r: P5 = (c) => { const { t, tt } = c, cam: Cam = { p: [-0.62, 1.22, 0.95 - 0.04 * tt], l: [0.28, 0.86, 0.0], fov: 34 }, m = add3(testa(t), [0.07, 0.0, 0]), k = sm(T(18, 0.05), T(18, 0.4), t);
+  return sala(c, cam, { img: lias(t), v: vL, menos: (p) => livre(cam, 0.9)(p), quente: 0.85, nos: <><Vivo d={HEROI} at={(u) => { const s = ele(u); return { ...s, w: { ...s.w, w1: [add3(m, [0.04, -0.09, 0.03]), k] as [V3, number] } }; }} t={t} t0={t - tt - 1} cam={cam.p} q={900} seed={1} /><Lia c={c} cam={cam} at={(u) => { const s = batendo(u); return { ...s, p: sm(T(18, 0.2), T(18, 0.5), u) > 0.5 ? { ...s.p, ...F.gargalha, fe: 1, li: 0, mo: 0.5, np: -0.12, sh: 0.4 } : s.p }; }} q={1600} /></> }, { foco: [0.4, 0.98, 0.05], faixa: 0.9, boke: 1.9 }); };
 void Espelho; void ns; void sm; void FIMC; void mix3;
 
 export const C13: Plano5[] = [

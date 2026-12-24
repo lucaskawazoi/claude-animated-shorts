@@ -1,7 +1,8 @@
 // TP5 · cena 16 · «Posso abrir?» · a cidade em roda, os dois no meio. Você de costas para nós até o fim: o único rosto é o da Lia, com o sol nela.
 // Coordenadas de `CASA5` (praça): você em z 2,95 virado para +z (oeste, a roda atrás dela); a Lia em z 3,75 virada para o sol.
 import React from "react";
-import { Cam, Ctx, Vivo } from "../v4/palco";
+import { Cam, Ctx } from "../v4/palco";
+import { Vivo } from "./vivo5";
 import type { SaidaC } from "../cidade/cena";
 import { F, Pose, PoseP, World, seq, soma, solve } from "../v4/cena-util";
 import { W3 } from "../v4/atuar";

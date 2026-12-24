@@ -2,7 +2,8 @@
 import React from "react";
 import type { Plano5 } from "./ep5";
 import { Seg, TM } from "./prim5";
-import { Cam, Ctx, Vivo, voz } from "../v4/palco";
+import { Cam, Ctx, voz } from "../v4/palco";
+import { Vivo } from "./vivo5";
 import type { SaidaC } from "../cidade/cena";
 import { NINGUEM } from "../cidade/cena";
 import { F, Pose, PoseP, World, corre, seq, soma, solve } from "../v4/cena-util";

@@ -2,21 +2,21 @@
 // Ela não abre o olho a cena inteira. Ele só aparece de costas. Nenhum espelho encosta em ninguém: caco é pó de luz.
 import { Seg, TM, Cx } from "./prim5";
 import React from "react";
-import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
+import { Cam, Ctx, Saida } from "../v4/palco";
+import { Vivo } from "./vivo5";
 import { Def, F, Pose, PoseP, World, corre, seq } from "../v4/cena-util";
 import { P0 } from "../v4/util-l2";
 import { PI, V3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
 import { Ciscos, Estalo, Estrelas, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { GEO, toonM } from "../v4/malha";
 
-import { Senha } from "../v4/coisas-l4b";
 import { BEBE } from "../tp2/gente";
 import { MAE_BEBE } from "../cidade/moradores";
 import { HEROI, LIA, mancha } from "./gente5";
 import { Espelho, Img, Vidro } from "./espelho";
 import { PAINEIS, Painel, lugarDe } from "./lugar-espelhos";
 import { imagens, livre, sala, vidro } from "./espelhos-util";
-import { AtU, Bafo, Boina, Bolsa, Caixote, Cartola, Cid, FECHADO, Mesa, Multidao, Nome, PZ, Peruca, Porta, Um, marcha, meio, quem } from "./coisas-c";
+import { AtU, Bafo, Boina, Bolsa, Caixote, Cartola, Cid, FECHADO, Mesa, Multidao, Nome, PZ, Peruca, Porta, Um, marcha, meio, quem, Senha } from "./coisas-c";
 import { Baque, V_OSV, mistura, rel } from "./cena12";
 import { em, ln, palavra } from "./tempo";
 import type { Plano5 } from "./ep5";

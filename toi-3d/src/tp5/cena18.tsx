@@ -4,7 +4,8 @@ import React from "react";
 import { arte2 } from "../pecas/arte";
 import { PortaCasa5, Banco5 } from "./porta5";
 import * as THREE from "three";
-import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
+import { Cam, Ctx, Saida } from "../v4/palco";
+import { Vivo, GilE } from "./vivo5";
 import type { SaidaC } from "../cidade/cena";
 import { NINGUEM } from "../cidade/cena";
 import { ancora } from "../cidade/mapa";
@@ -21,7 +22,7 @@ import { Caramelo } from "../v4/lugar-rua";
 import { voz } from "../v4/palco";
 import { VOCE } from "../elenco/heroi";
 import { IRMA } from "../elenco/lia";
-import { GilE } from "../elenco/objetos-adultos";
+
 import { TURMA } from "../elenco/gente";
 import { CARTEIRO, DONA_GATO, DORRY, MAE_BEBE, PADEIRO, PASSANTES, PREFEITO, VELHINHO } from "../cidade/moradores";
 import { BIGODE_A, BIGODE_B, DUDA, GIL, HEROI, LIA, MARIDO, MOCA, NORA, NaCabeca, ROSINHA, SENHORA, TEO, mancha } from "./gente5";

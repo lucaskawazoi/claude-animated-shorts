@@ -3,7 +3,8 @@ import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { arte2 } from "../pecas/arte";
 import * as M5 from "../pecas/parque/multidao";
-import { Cam, Ctx, Vivo } from "../v4/palco";
+import { Cam, Ctx } from "../v4/palco";
+import { Vivo, AvoE, GilE } from "./vivo5";
 import type { SaidaC } from "../cidade/cena";
 import { NINGUEM } from "../cidade/cena";
 import { Multidao } from "../cidade/gente";
@@ -13,7 +14,7 @@ import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
 import { GEO } from "../v4/malha";
 
 import { Ciscos } from "../v4/efeitos"; import { Poeira } from "./poeira5";
-import { AvoE, GilE } from "../elenco/objetos-adultos";
+
 import { IRMA } from "../elenco/lia";
 import { BROGY, CARTEIRO, DONA_GATO, DORRY, MAE_BEBE, MAGICO, MOTORISTA, PADEIRO, PASSANTES, PIPOQUEIRO, PREFEITO } from "../cidade/moradores";
 import { AVO, BIGODE_A, BIGODE_B, DUDA, GIL, LIA, MARIDO, MOCA, NORA, NaCabeca, SENHORA, TEO, mancha } from "./gente5";

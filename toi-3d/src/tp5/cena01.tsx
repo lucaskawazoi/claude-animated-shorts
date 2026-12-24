@@ -4,7 +4,8 @@
 import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import * as THREE from "three";
-import { Cam, Ctx, Vivo } from "../v4/palco";
+import { Cam, Ctx } from "../v4/palco";
+import { Vivo, NoraE } from "./vivo5";
 import type { SaidaC } from "../cidade/cena";
 import { F, Pose, PoseP, World, corre, seq, soma, solve } from "../v4/cena-util";
 import { W3 } from "../v4/atuar";
@@ -14,7 +15,7 @@ import { GEO, desenho, toonM } from "../v4/malha";
 import { GuardaChuva, comum } from "../v4/gente-fila";
 import { Estalo, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { VOCE } from "../elenco/heroi";
-import { NoraE } from "../elenco/objetos-adultos";
+
 import { CARTEIRO, CORREDORA, DORRY, MAE_BEBE, PADEIRO, PASSANTES } from "../cidade/moradores";
 import { DUDA, Eu, HEROI, NORA, NaCabeca, OSVALDO, TEO, mancha, visto } from "./gente5";
 import { CARAS } from "./saco";

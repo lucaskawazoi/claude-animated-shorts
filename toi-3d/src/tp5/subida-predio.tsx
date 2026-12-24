@@ -1,7 +1,8 @@
 // TP5 · as falas novas da subida: quem segura o batente (S14) e o nome na praça (S18a a S18c). Direção em `topete-ep2/linha/tp5/direcao-subida.md`. Linhas: `em(114, n)` e `em(118, n)`.
 // S14a/b: dentro da casa, zero = o meio da sala. S14c a f: a fachada de verdade, vista da praça (`CasaFora` + `BatenteMole`; zero na soleira, +z = praça); quem sai anda para +z; ele segura o batente da direita com as costas, virado para dentro: só se vê a nuca.
 import React from "react";
-import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
+import { Cam, Ctx, Saida } from "../v4/palco";
+import { Vivo } from "./vivo5";
 import type { SaidaC } from "../cidade/cena";
 import { NINGUEM } from "../cidade/cena";
 import { F, Pose, PoseP, World, seq, solve, soma } from "../v4/cena-util";

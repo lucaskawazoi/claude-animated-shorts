@@ -1,6 +1,7 @@
 // TP5 · cena 11 · a casa dos espelhos, em silêncio. Direção em `topete-ep2/linha/tp5/direcao.md`. A pose é uma só (`gesto`), no tempo do filme: ele e as cem Lias são o mesmo relógio.
 import React from "react";
-import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
+import { Cam, Ctx, Saida } from "../v4/palco";
+import { Vivo } from "./vivo5";
 import { F, Pose, PoseP, seq } from "../v4/cena-util";
 import { PI, V3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
 import { Ciscos } from "../v4/efeitos"; import { Poeira } from "./poeira5";

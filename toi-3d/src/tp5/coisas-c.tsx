@@ -8,16 +8,16 @@ import { BASE_Y, Moldura as MolduraP } from "../pecas/parque/moldura";
 import * as THREE from "three";
 import { createPortal, useFrame } from "@react-three/fiber";
 import { ell as ell0 } from "../paint";
-import { Cam, Ctx, Vivo } from "../v4/palco";
+import { Cam, Ctx } from "../v4/palco";
+import { Vivo, NoraE } from "./vivo5";
 import { Def, Pose, PoseP, W3, World, solve, viva } from "../v4/atuar";
 import { F, anda } from "../v4/cena-util";
 import { P0 } from "../v4/util-l2";
 import { GEO, desenho, toonM } from "../v4/malha";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 
-import { Senha } from "../v4/coisas-l4b";
 import { comum } from "../v4/gente-fila";
-import { NoraE } from "../elenco/objetos-adultos";
+
 import { MAGICO, MOTORISTA, PADEIRO, PIPOQUEIRO, PREFEITO } from "../cidade/moradores";
 import { BIGODE_A, BIGODE_B, GIL, MARIDO, MOCA, NORA, NaCabeca, SENHORA, mancha } from "./gente5";
 import type { Painel } from "./lugar-espelhos";
@@ -40,6 +40,17 @@ type BoinaPr = { p?: V3; r?: V3; s?: number };
 export const Boina: React.FC<BoinaPr> = (p) => (arte2() ? <M5.Boina {...(p as any)} /> : <BoinaAntigo {...p} />);
 const BoinaAntigo: React.FC<BoinaPr> = ({ p = [0.02, 0.4, 0.0], r = [0.14, 0, -0.08], s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={GEO.sph} c="#ffffff" map={xadrezT()} p={[0, 0.06, -0.04]} s={[1.08, 0.34, 1.06]} /><TM geo={GEO.sph} c="#6f5138" p={[0, -0.02, 0.44]} r={[0.25, 0, 0]} s={[0.66, 0.07, 0.42]} /><TM geo={GEO.sphL} c="#6f5138" p={[0, 0.24, -0.04]} s={0.09} ol={0.6} /></group>);
 /** a senha mordida: pendura do canto da boca e balança com a corrida */
+/** papel de senha sem letra nem número: borda vermelha e um desenho (o mesmo `n` dá sempre o mesmo desenho) */
+const senha5T = (k: number) => desenho(`tp5-senha-${k}`, 0.7, 1, 160, (g: any) => { g.fillStyle = "#fff6dc"; g.fillRect(-0.35, -0.5, 0.7, 1); g.strokeStyle = "#e8453b"; g.lineWidth = 0.06; g.strokeRect(-0.29, -0.43, 0.58, 0.86); g.fillStyle = ["#e8453b", "#f0a21c", "#4f7df0", "#2fa04c", "#ff7fa6", "#f0a21c", "#1f9a8a"][k]; g.strokeStyle = g.fillStyle; g.lineWidth = 0.05; g.lineCap = "round"; g.beginPath();
+  if (k === 0) { g.moveTo(0, 0.2); g.bezierCurveTo(-0.3, 0, -0.18, -0.24, 0, -0.08); g.bezierCurveTo(0.18, -0.24, 0.3, 0, 0, 0.2); }
+  else if (k === 1) for (let i = 0; i < 10; i++) { const a = (i / 10) * 2 * PI - PI / 2, r = i % 2 ? 0.095 : 0.22; g[i ? "lineTo" : "moveTo"](r * Math.cos(a), r * Math.sin(a)); }
+  else if (k === 2) { g.arc(0, 0, 0.2, 0.9, 5.4); g.quadraticCurveTo(-0.06, -0.02, 0.124, 0.157); }
+  else if (k === 3) { for (const [x, y] of [[-0.09, -0.09], [0.09, -0.09], [-0.09, 0.07], [0.09, 0.07]]) { g.moveTo(x, y); g.arc(x, y, 0.1, 0, 7); } }
+  else if (k === 4) for (let i = 0; i < 5; i++) { const a = (i / 5) * 2 * PI - PI / 2, x = 0.13 * Math.cos(a), y = 0.13 * Math.sin(a); g.moveTo(x, y); g.arc(x, y, 0.085, 0, 7); }
+  else if (k === 5) { g.arc(0, 0, 0.12, 0, 7); for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * PI; g.moveTo(0.17 * Math.cos(a), 0.17 * Math.sin(a)); g.lineTo(0.22 * Math.cos(a), 0.22 * Math.sin(a)); } g.stroke(); }
+  else { g.ellipse(-0.03, 0, 0.17, 0.1, 0, 0, 7); g.moveTo(0.1, 0); g.lineTo(0.24, -0.1); g.lineTo(0.24, 0.1); }
+  g.closePath(); g.fill(); if (k === 4) { g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(0, 0, 0.07, 0, 7); g.fill(); } if (k === 6) { g.fillStyle = "#fff6dc"; g.beginPath(); g.arc(-0.11, -0.02, 0.025, 0, 7); g.fill(); } });
+export const Senha: React.FC<{ n: string; p?: V3; r?: V3; q?: THREE.Quaternion; s?: number }> = ({ n, p, r, q, s = 1 }) => (<group position={p} rotation={r} quaternion={q} scale={s}><mesh material={toonM("#ffffff", "skin", senha5T(Number(n) % 7), { side: THREE.DoubleSide })} castShadow><planeGeometry args={[0.112, 0.16]} /></mesh></group>);
 export const SenhaBoca: React.FC<{ n: string; t: number; k?: number }> = ({ n, t, k = 1 }) => <Senha n={n} p={[0.13, -0.33, 0.47]} r={[-0.12 + 0.2 * k * Math.sin(t * 15), 0.25, -0.35 + 0.12 * k * Math.sin(t * 11)]} s={2.3} />;
 
 // ---------- quem é quem ----------

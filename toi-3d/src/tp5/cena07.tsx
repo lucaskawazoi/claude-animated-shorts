@@ -3,7 +3,8 @@
 import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import * as THREE from "three";
-import { Cam, Ctx, Vivo } from "../v4/palco";
+import { Cam, Ctx } from "../v4/palco";
+import { Vivo, AvoE } from "./vivo5";
 import type { SaidaC } from "../cidade/cena";
 import { NINGUEM } from "../cidade/cena";
 import type { Passo } from "../cidade/gente";
@@ -17,7 +18,7 @@ import { Ampulheta, Gato } from "../v4/coisas";
 import { BolhaL } from "../v4/lugar-banco";
 import { comum } from "../v4/gente-fila";
 import { BEBE as BEBE2 } from "../tp2/gente";
-import { AvoE } from "../elenco/objetos-adultos";
+
 import { BROGY, CARTEIRO, DORRY, MAE_BEBE, MAGICO, PADEIRO, PASSANTES } from "../cidade/moradores";
 import { AVO, BIGODE_A, BIGODE_B, HEROI, MARIDO, MARIDO_MOCO, MOCA, NaCabeca, SENHORA, TEO, mancha, visto } from "./gente5";
 import { Bolsa } from "./coisas-c";

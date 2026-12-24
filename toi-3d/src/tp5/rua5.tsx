@@ -13,7 +13,8 @@ import { GEO, desenho, toonM } from "../v4/malha";
 
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { F, Pose, PoseP, World, seq } from "../v4/cena-util";
-import { Cam, Ctx, Vivo } from "../v4/palco";
+import { Cam, Ctx } from "../v4/palco";
+import { Vivo } from "./vivo5";
 import { ParedeVao } from "../v4/quarto";
 import { ancora } from "../cidade/mapa";
 import { Multidao, Passo } from "../cidade/gente";

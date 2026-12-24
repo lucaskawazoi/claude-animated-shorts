@@ -1,7 +1,8 @@
 // TP5 · as falas novas da subida, na rua: a senha dez (S7), a chave (S9) e ele volta (S10). Direção em `topete-ep2/linha/tp5/direcao-subida.md`. As linhas são a cena 100 + número: `em(107, 1)` é a primeira do bloco da cena 7.
 // S7 e S9 usam a calçada de `cena07`/`cena09` (`RUA5`: x leste, z sul; ele sentado de costas para nós). S10 = `Z10`, a rua do Lago logo depois de 10i: z é o rumo da corrida, e a banca está no meio da rua, como pedra no rio.
 import React from "react";
-import { Cam, Ctx, Vivo } from "../v4/palco";
+import { Cam, Ctx } from "../v4/palco";
+import { Vivo } from "./vivo5";
 import { NINGUEM } from "../cidade/cena";
 import { ancora } from "../cidade/mapa";
 import { Multidao, Passo } from "../cidade/gente";

@@ -13,7 +13,8 @@ import { Fosforo5 } from "./cidade-panos";
 import { arte2 } from "../pecas/arte";
 import { Onibus } from "../pecas/parque/onibus";
 import { AbsoluteFill } from "remotion";
-import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
+import { Cam, Ctx, Saida } from "../v4/palco";
+import { Vivo, AvoE } from "./vivo5";
 import { Def, F, Pose, PoseP, World, blend, seq, solve } from "../v4/cena-util";
 import { PI, V3, cl, ease, kick, mix, mix3, ns, rnd, sm, win } from "../v4/num";
 import { P0, SENTA, W, YS, both } from "../v4/util-l2";
@@ -35,7 +36,7 @@ import { GuardaChuva, Veu, comum } from "../v4/gente-fila";
 import { PADEIRO, Peixe, Touca } from "../v4/coisas-l5";
 import { Pombo } from "../v4/coisas-l1";
 import { LuzCasa, NaMao, PiaCasa } from "../tp2b/coisas-c02";
-import { AvoE } from "../elenco/objetos-adultos";
+
 import { AVO, DE_SACO, Eu, GIL, HEROI, LIA, MAE, NaCabeca, TEO, mancha } from "./gente5";
 import { Mae } from "../elenco/objetos-adultos";
 import { TURMA } from "../elenco/gente";

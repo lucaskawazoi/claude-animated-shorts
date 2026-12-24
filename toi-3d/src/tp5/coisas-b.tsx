@@ -10,11 +10,12 @@ import { PI, V3, cl, mix, ns, rnd, sm } from "../v4/num";
 import { GEO, INK, Placa, Traco, desenho, toonM } from "../v4/malha";
 
 import { Dir } from "../v4/luz";
-import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
+import { Cam, Ctx, Saida } from "../v4/palco";
+import { Vivo, AvoE } from "./vivo5";
 import { Def, F, P, PoseP, seq, solve } from "../v4/cena-util";
 import { W, mundo } from "../v4/util-l2";
 import type { World } from "../v4/atuar";
-import { AvoE } from "../elenco/objetos-adultos";
+
 import { AVO, At, Eu, HEROI, LIA, NaCabeca, mancha } from "./gente5";
 import { Pele5 } from "./luz5";
 import { LAMP5, Luz5, MARCA, POLT, SZ, Sala5, Sala5P } from "./lugar-sala5";
