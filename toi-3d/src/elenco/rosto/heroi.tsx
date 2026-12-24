@@ -12,7 +12,7 @@ import { Raio } from "../../v4/ator";
 import { arte2 } from "../../pecas/arte";
 import { Couro, cascoG, dirc, fioM, linhaCurta, pele } from "../cabelo/topo";
 import { Nariz, Orelhas, cabeca } from "./volume";
-import { Cara, Olho, Rosto, cara, pesos, proprio, vai } from "./traco";
+import { Cara, Rosto, arregala, cara, pesos, proprio, vai } from "./traco";
 import { HEROI_V, HeroiV } from "./heroi-chave";
 
 type V = "A" | "B" | "C";
@@ -40,8 +40,6 @@ const jeitoDe = (o: { ms: number; mc: number; mw: number; o: number; sorri: numb
   vai(c, "mo", 0.45, w.su * sm(0.5, 0.95, c.shk) * sm(0.45, 0.7, c.mo)); vai(c, "my", -0.2, w.su); const mole = Math.max(w.ve, w.tr); c.a0 += 0.4 * mole; c.a1 += 0.4 * mole; c.b0 += 0.2 * mole; c.b1 += 0.2 * mole;
   // mentira: olha para o lado e uma sobrancelha entrega
   vai(c, "gx", -0.8, w.me); vai(c, "ms", 0.8, w.me); vai(c, "mc", 0.45, w.me); vai(c, "b0", -0.2, w.me); vai(c, "b1", 0.7, w.me); vai(c, "o0", 0.72, w.me); vai(c, "o1", 0.85, w.me); };
-/** no susto o olho perde o desenho e fica redondo */
-const assusta = (R: Rosto): ((f: Cara) => Rosto) => (f) => { const su = pesos(f).su, k = Math.max(sm(0.25, 0.8, f.shk), 0.72 * su); if (k < 0.01) return R; const o = R.olho, m = (a: number | undefined, b: number) => mix(a ?? 0, b, k), O: Olho = { ...o, w: m(o.w, 0.088), h: m(o.h, 0.1), ci: m(o.ci, 0), co: m(o.co, 0), pico: m(o.pico, 0), cheio: m(o.cheio, 0.9), fundo: m(o.fundo, 1), fcheio: m(o.fcheio, 1), lc: m(o.lc, 0.024), reta: 1 - k, irx: o.irx * (1 - 0.16 * k), iry: o.iry * (1 - 0.2 * k), iy: m(o.iy, 0) }; return { ...R, olho: O, sobr: { ...R.sobr, mov: mix(R.sobr.mov ?? 1, R === ROSTOS.B ? 0.42 : 0.6, k), cai: mix(R.sobr.cai ?? 0, 0.12, k), d: R.sobr.d ? { ...R.sobr.d, cai: mix(R.sobr.d.cai ?? 0, 0.12, k) } : undefined } }; };
 const RUBOR: Rosto["rubor"] = [0.62, 0.17, 0.1, 0.058, 0.26];
 export const ROSTOS: Record<V, Rosto> = {
   // olho de gato, uma sobrancelha acima da outra, meio sorriso
@@ -50,14 +48,14 @@ export const ROSTOS: Record<V, Rosto> = {
     boca: { w: 0.98, lw: 0.03, afina: 0.45, canto: [0.022, 0], dente: { h: 1, n: 5 } }, jeito: jeitoDe({ ms: 0.5, mc: 0.48, mw: 0.94, o: 0.92, sorri: 0.52 }) },
   // olho grande, traço reto, sobrancelha baixa, canino
   B: { rubor: RUBOR, olho: { th: 0.32, y: 0.024, w: 0.104, h: 0.045, ci: -0.07, co: -0.09, pico: 0.1, cheio: 0.9, fundo: 3.9, fcheio: 0.9, irx: 0.079, iry: 0.124, iy: 0.016, cor: IRIS, lc: 0.041, lb: 0.012, reta: 1, limpo: true, feliz: [2.6, 0] },
-    sobr: { l: 0.18, g: [0.054, 0.062, 0.028], arco: 0.012, pico: 0.6, y: -0.18, x: 0.01, cai: -0.08, mov: 0.45, cor: PRETO },
+    sobr: { l: 0.18, g: [0.054, 0.062, 0.028], arco: 0.012, pico: 0.6, y: -0.18, x: 0.01, cai: -0.08, mov: 0.45, sobe: 0.42, cor: PRETO },
     boca: { w: 1.12, lw: 0.031, afina: 0.35, canto: [0.028, 0], presa: 0.72, dente: { h: 1.1, n: 5 } }, jeito: jeitoDe({ ms: 0.22, mc: 0.72, mw: 1.08, o: 0.97, sorri: 0.3, dente: 1 }) },
   // pálpebra pesada, íris grande, boca reta com um canto erguido
   C: { rubor: RUBOR, olho: { th: 0.31, y: 0.028, w: 0.106, h: 0.044, ci: -0.068, co: -0.07, pico: 0, cheio: 0.8, fundo: 3.6, fcheio: 0.88, irx: 0.086, iry: 0.124, iy: 0.024, cor: "#2f7fa3", lc: 0.034, lb: 0.011, reta: 1, limpo: true, feliz: [2.2, 0.2] },
     sobr: { l: 0.17, g: [0.036, 0.044, 0.018], arco: 0.016, pico: 0.55, y: -0.165, x: 0.012, cai: -0.03, mov: 0.45, cor: PRETO, e: { y: -0.196, arco: 0.032 } },
     boca: { w: 0.82, lw: 0.028, afina: 0.4, canto: [0.02, 0], dente: { h: 1, n: 5 } }, jeito: jeitoDe({ ms: 0.45, mc: 0.26, mw: 0.9, o: 0.87, sorri: 0.45 }) },
 };
-const DESENHO = Object.fromEntries((Object.keys(ROSTOS) as V[]).map((k) => { const R = ROSTOS[k], J = cara(R), ag = assusta(R); return [k, { jeito: J, olhos: (g, d, f, t, S) => proprio(ag(f as Cara)).olhos(g, d, f, t, S), boca: (g, d, f, t, S) => proprio(R).boca(g, d, f, t, S) } as Proprio]; })) as Record<V, Proprio>;
+const DESENHO = Object.fromEntries((Object.keys(ROSTOS) as V[]).map((k) => { const R = ROSTOS[k], J = cara(R), ag = arregala(R); return [k, { jeito: J, olhos: (g, d, f, t, S) => proprio(ag(f as Cara)).olhos(g, d, f, t, S), boca: (g, d, f, t, S) => proprio(R).boca(g, d, f, t, S) } as Proprio]; })) as Record<V, Proprio>;
 
 // ---------------- a cabeça: a mesma para os três, com um queixo leve ----------------
 const formaN = cabeca({ fino: 0.1, de: 0.2, baixo: 1.0, queixo: [0.009, -1.02, 0.4], boch: [0.008, -0.42, 0.4], abre: 0.04 });
@@ -88,7 +86,7 @@ const COURO = { A: { polo: [-1.5, 0.9] as [number, number], linha: linhaCurta({ 
 function PI2() { return Math.PI; }
 /** onde o raio nasce em cada um: [lugar, giro, tamanho] */
 const RAIO: Record<V, [V3, V3, number]> = { A: [[0.01, 0.52, 0.3], [-0.1, 0, -0.22], 1.5], B: [[0.06, 0.52, 0.24], [-0.05, 0, -0.06], 1.45], C: [[-0.05, 0.4, 0.05], [-0.22, 0, 0.12], 1.45] };
-const CabeloN: React.FC<any> = ({ v, d, sx, sz, tu, lod, gira = 0 }: { v: V; d: Def; sx: number; sz: number; tu: number; lod: number; gira?: number }) => { const c = React.useContext(Fio) || d.hairC, sus = cl(tu, -0.5, 1.2), [p, r, s] = RAIO[v], L = lod > 1 ? MASSAS[v].filter((_, i) => i < 10) : MASSAS[v];
+export const CabeloHeroi: React.FC<any> = ({ v, d, sx, sz, tu, lod, gira = 0 }: { v: V; d: Def; sx: number; sz: number; tu: number; lod: number; gira?: number }) => { const c = React.useContext(Fio) || d.hairC, sus = cl(tu, -0.5, 1.2), [p, r, s] = RAIO[v], L = lod > 1 ? MASSAS[v].filter((_, i) => i < 10) : MASSAS[v];
   return (<><Couro g={cascoG(`heroi${v}`, pele(d), COURO[v])} c={c} lod={lod} />{L.map(([P, w, o = {}], i) => { const b = (o.b ?? 0.5) * (w > 0.2 ? 1 : 0.5); return <Ponta key={i} P={P} w={w} th={o.th} n={o.n} cheia={o.cheia} c={c} lod={lod} bal={[sx * 0.3 * b, 0.12 * sus * b, sz * 0.22 * b]} />; })}
     <group rotation={[0, gira, 0]}><Raio p={p} r={[r[0] + sz * 0.6, r[1], r[2] - sx * 0.7]} s={s} c={c} b={0.25 + sx * 1.5 + tu} /></group></>); };
 
@@ -96,5 +94,5 @@ const CabeloN: React.FC<any> = ({ v, d, sx, sz, tu, lod, gira = 0 }: { v: V; d: 
 const ExtrasN: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => (<><Nariz lod={lod} az={az} z={0.468} ri={cl(p.mc)} n={{ y: -0.132, p: [0.06, 0.052, 0.075], sobe: 0.2, ol: [0, 0.8], risco: [0.022, 0.0065] }} /><Orelhas lod={lod} o={{ y: -0.05, s: [0.08, 0.2, 0.15], abano: 0.5, x: 0.5 }} /></>);
 /** o herói que obedece à chave `HEROI_V`; com `fixo`, é sempre aquele (a folha dos três) */
 export const vestirHeroi = (d: Def, fixo?: HeroiV): Def => { const A = d.pessoa!, qual = (): HeroiV => (arte2() ? fixo ?? HEROI_V.v : "hoje"), P = (): Proprio => DESENHO[qual() as V], fA = A.forma!, CA = A.Cabelo as React.FC<any>, EA = A.Extras as React.FC<any>;
-  const pessoa: Pessoa = { ...A, /** manga arregaçada: postura de quem vai fazer */ mangaDe: () => (qual() === "hoje" ? undefined : 0.66), forma: (x, y, z, p, o) => (qual() === "hoje" ? fA : formaN)(x, y, z, p, o), Extras: (p: any) => (qual() === "hoje" ? <EA {...p} /> : <ExtrasN {...p} />), Cabelo: (p: any) => { const v = qual(); return v === "hoje" ? <CA {...p} /> : <CabeloN {...p} v={v} d={novo} />; } };
+  const pessoa: Pessoa = { ...A, /** manga arregaçada: postura de quem vai fazer */ mangaDe: () => (qual() === "hoje" ? undefined : 0.66), forma: (x, y, z, p, o) => (qual() === "hoje" ? fA : formaN)(x, y, z, p, o), Extras: (p: any) => (qual() === "hoje" ? <EA {...p} /> : <ExtrasN {...p} />), Cabelo: (p: any) => { const v = qual(); return v === "hoje" ? <CA {...p} /> : <CabeloHeroi {...p} v={v} d={novo} />; } };
   const novo: Def = { ...d, pessoa, face: { ...d.face, proprio: { vale: () => qual() !== "hoje", jeito: (f) => P().jeito(f), olhos: (...a) => P().olhos(...a), boca: (...a) => P().boca(...a) } } }; return novo; };

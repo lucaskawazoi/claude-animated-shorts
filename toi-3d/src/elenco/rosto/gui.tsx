@@ -15,7 +15,7 @@ const base = cabeca({ l: 0.985, cima: 1.0, baixo: 0.975, z: 1, fino: -0.09, de: 
 /** abóbora (atrás, a bola de sempre: o cabelo mora ali); na mentira e no susto a bochecha enche como se tivesse um pão dentro */
 const forma: Forma = (x, y, z, p, o) => { base(x, y, z, p, o); const tras = sm(0.05, -0.55, z); if (tras > 0) { o[0] = mix(o[0], x * 0.5, tras); o[1] = mix(o[1], y * 0.49, tras); o[2] = mix(o[2], z * 0.5, tras); } const cheia = Math.max(cl(p.me), 0.8 * sm(0.4, 0.9, p.shk)); if (cheia > 0.01) { const az = Math.atan2(x, z), el = Math.asin(cl(y, -1, 1)), k = 1 + 0.1 * cheia * (gau(az - 0.85, 0.34) + gau(az + 0.85, 0.34)) * gau(el + 0.46, 0.2); o[0] *= k; o[2] *= k; } };
 export const ROSTO: Rosto = {
-  olho: { th: 0.365, y: 0.0, w: 0.08, h: 0.086, ci: -0.018, co: -0.016, pico: 0, cheio: 0.88, fundo: 1.4, fcheio: 1, irx: 0.071, iry: 0.102, iy: 0.002, ix: -0.04, cor: "#5a3a26", lc: 0.026, lb: 0, feliz: [1.15, 0.1], d: { h: 0.09 } },
+  olho: { limpo: true, th: 0.365, y: 0.0, w: 0.08, h: 0.086, ci: -0.018, co: -0.016, pico: 0, cheio: 0.88, fundo: 1.4, fcheio: 1, irx: 0.071, iry: 0.102, iy: 0.002, ix: -0.04, cor: "#5a3a26", lc: 0.026, lb: 0, feliz: [1.15, 0.1], d: { h: 0.09 } },
   sobr: { l: 0.095, g: [0.04, 0.042, 0.022], arco: 0.022, pico: 0.5, y: -0.198, x: 0.01, cai: 0.1, cor: "#2a1f1a", tipo: "lisa", mov: 0.8, d: { y: -0.21, cai: 0.16 } },
   boca: { w: 1.08, lw: 0.028, afina: 0.45, x: -0.02, y: 0.0, canto: [0.04, 0], dente: { h: 0.9, vao: 0.016, coelho: 0.3 } },
   rubor: [0.72, 0.19, 0.115, 0.075, 0.5],
