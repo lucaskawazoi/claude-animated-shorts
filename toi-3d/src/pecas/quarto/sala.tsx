@@ -11,7 +11,7 @@ import { HoraQ, JN, PT, S6 } from "./medidas";
 
 type P2 = [number, number];
 /** cor que a hora do dia joga em parede, chão e teto (metade do que era: a luz do filme faz o resto) */
-export const TINTA: Record<HoraQ, { par: string; chao: string; teto: string }> = { noite: { par: "#c4c6ff", chao: "#dcd2ff", teto: "#e4dcf2" }, madruga: { par: "#dccfff", chao: "#dccdf8", teto: "#e6dcf4" }, manha: { par: "#ffffff", chao: "#ffffff", teto: "#fffaf0" }, tarde: { par: "#fff4e8", chao: "#ffeedd", teto: "#fff2e0" } };
+export const TINTA: Record<HoraQ, { par: string; chao: string; teto: string }> = { noite: { par: "#b0b4f4", chao: "#c2bbf4", teto: "#cfcaee" }, madruga: { par: "#dccfff", chao: "#dccdf8", teto: "#e6dcf4" }, manha: { par: "#ffffff", chao: "#ffffff", teto: "#fffaf0" }, tarde: { par: "#fff4e8", chao: "#ffeedd", teto: "#fff2e0" } };
 const rep = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 const estrela = (g: G, x: number, y: number, R: number, r: number, a = 0, n = 5) => { g.beginPath(); for (let i = 0; i < n * 2; i++) { const b = -PI / 2 + a + (i / (n * 2)) * PI * 2, q = i % 2 ? r : R; g.lineTo(x + Math.cos(b) * q, y + Math.sin(b) * q); } g.closePath(); };
 
@@ -132,14 +132,15 @@ export const Teto: React.FC<{ hora: HoraQ }> = ({ hora }) => { const { w, d, h }
   <Copias geo={estG()} m="plastico" c="#e6ffc4" o={{ em: "#b6ff8a", ei: ac }} sh={false} ms={ESTR.map(([x, z, r, a], i) => [[x, h - (i === 7 ? r * 0.6 : 0.0005), z], [PI / 2 + (i === 7 ? 0.75 : 0), i === 7 ? 0.2 : 0, a], [r, r, r]] as [V3, V3, V3])} /></group>); };
 
 // ================= A LUZ QUE ENTRA PELA JANELA =================
-const LUAR: Record<HoraQ, [string, number, number]> = { noite: ["#b9c6ff", 1.5, 0.1], madruga: ["#ffc2b4", 1.1, 0.16], manha: ["#ffe9ae", 2.6, 0.07], tarde: ["#ffb066", 2.6, 0.08] };
+// [cor, força, borrão]. Borrão acima de 0,04 apaga a cruz dos vidros e faz o tapete trançado se cobrir com a própria sombra
+const LUAR: Record<HoraQ, [string, number, number]> = { noite: ["#a9bcff", 12, 0.014], madruga: ["#ffc2b4", 4.5, 0.035], manha: ["#ffe9ae", 13, 0.012], tarde: ["#ffb066", 9, 0.014] };
 /** o clarão que a janela espalha em volta dela */
 const RESTO: Record<HoraQ, [string, number]> = { noite: ["#93a8ff", 1.5], madruga: ["#ffb7b0", 1.0], manha: ["#fff0cc", 0.9], tarde: ["#ffc48c", 1.0] };
 const CEGA = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
 /** só existe para a luz da janela: nas sombras das outras luzes, sai de cena */
 const soJanela = (_r: any, o: any, _c: any, sc: any) => { if (sc.name !== "janela") o.modelViewMatrix.makeTranslation(0, 0, 1e6); };
 /** luar (ou sol) de verdade: a folha, a cortina e quem estiver na frente desenham a sombra no chão. A caixa cega segura a luz que passaria por cima quando a cena esconde parede ou teto */
-export const LuzDaJanela: React.FC<{ hora: HoraQ; k?: number }> = ({ hora, k = 1 }) => { const [c, i, mole] = LUAR[hora], { w, h, z } = S6, R = 6.6, FAR = 26, L = React.useMemo(() => { const l = new THREE.DirectionalLight(); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.012; const s = l.shadow.camera; s.name = "janela"; s.left = -R; s.right = R; s.top = R; s.bottom = -R; s.near = 0.4; s.far = FAR; s.updateProjectionMatrix(); return l; }, []);
+export const LuzDaJanela: React.FC<{ hora: HoraQ; k?: number }> = ({ hora, k = 1 }) => { const [c, i, mole] = LUAR[hora], { w, h, z } = S6, R = 6.6, FAR = 26, L = React.useMemo(() => { const l = new THREE.DirectionalLight(); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.02; const s = l.shadow.camera; s.name = "janela"; s.left = -R; s.right = R; s.top = R; s.bottom = -R; s.near = 0.4; s.far = FAR; s.updateProjectionMatrix(); return l; }, []);
   const A: V3 = [JN.x - 0.9, 0, -0.4], n = Math.hypot(0.62, 1, 1.12), D = 11 / n; L.color.set(c); L.intensity = i * k; L.shadow.radius = (mole * FAR) / (2 * R); L.position.set(A[0] + 0.62 * D, D, A[2] - 1.12 * D); L.target.position.set(...A); L.target.updateMatrixWorld(); if (k <= 0.01) return null;
   return (<><pointLight position={[JN.x - 0.25, 1.75, z + 0.6]} color={RESTO[hora][0]} intensity={RESTO[hora][1] * k} distance={6.5} decay={1.1} /><primitive object={L} /><primitive object={L.target} />
     <mesh geometry={paredeG(-w / 2 - 0.3, w / 2 + 3, [JN.x, JN.y, JN.w, JN.h])} position={[0, 0, z - 0.02]} material={CEGA} castShadow onBeforeShadow={soJanela} /><mesh position={[0, h + 0.02, 2.4]} rotation={[PI / 2, 0, 0]} material={CEGA} castShadow onBeforeShadow={soJanela}><planeGeometry args={[12, 9]} /></mesh><mesh position={[w / 2 + 0.02, h / 2, 2]} rotation={[0, PI / 2, 0]} material={CEGA} castShadow onBeforeShadow={soJanela}><planeGeometry args={[8, h]} /></mesh></>); };

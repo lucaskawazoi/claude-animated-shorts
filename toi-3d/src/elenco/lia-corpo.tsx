@@ -11,6 +11,7 @@ import { LIA as BASE } from "../v4/elenco";
 import { Raio } from "../v4/ator";
 import { canela, gau, tecido, varia } from "./panos";
 import { GEO, INK, TM, Traco, Tubo, inkM, toonM, useTubo } from "../v4/malha";
+import { LIA_ROUPA, coxaLia, golaLia, patoDe } from "../pecas/roupa/lia";
 
 const ROSA = "#ff7fae", ROSA_E = "#d9558a", ROSA_P = "#e0568a", LEITE = "#fff3f7", AMAR = "#ffd23f", AMAR_E = "#d99a16", CREME = "#fff6d8", ROXO = "#6a5bd8", ROXO_E = "#42369c", LARANJA = "#f5892a", AGUA = "#17a38f", PEDRA = "#aeb2d0";
 const HK = 1.06, EY = 0.068, RY = 0.122;
@@ -173,7 +174,7 @@ const Pe: NonNullable<Pessoa["Pe"]> = ({ d, lod, i }) => { const k = d.lR / 0.08
     {i ? <group position={[0, 0.03, -0.004]}><Fofo g={barraG} liso={barraL} mat={barraT()} /></group> : <group position={[0, 0.034, -0.004]}><Fofo g={meiaG} liso={meiaL} mat={meiaM()} /></group>}</> : null}
 </group>); };
 
-export const CORPO: Pessoa = { forma, perfil: 0.42, Cabelo, Extras, Gola, Peito, Mao, Pe, blusa: blusaM, manga: mangaM, punho: punhoM, perna: coteleM,
+export const CORPO: Pessoa = { roupa2: { ...LIA_ROUPA, Gola: golaLia(rCab, HK, EY + RY * 0.95), deBlusa: blusaM, dePerna: coteleM }, perfilPerna: coxaLia, forma, perfil: 0.42, Cabelo, Extras, Gola, Peito: patoDe(Peito), Mao, Pe, blusa: blusaM, manga: mangaM, punho: punhoM, perna: coteleM,
   /** barriga de criança: o blusão é redondo, a barra segura embaixo */
   prof: [0.35, 0.4, 0.43, 0.438, 0.432, 0.416, 0.396, 0.37, 0.342, 0.308, 0.264, 0.196, 0.12],
   /** manga fofa: gomos de lã no contorno, e a dobra do cotovelo quando fecha */

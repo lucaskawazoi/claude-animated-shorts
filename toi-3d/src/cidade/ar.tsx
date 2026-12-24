@@ -1,4 +1,7 @@
 // O ar da cidade: céu, sol com sombra, névoa que mora no vale, borrão de verdade quando a câmera corre (medido na profundidade, não na tela inteira) e a tela que junta tudo.
+import { Magro } from "../pecas/magro";
+import { LUME, PELE, TETO, useTexturas } from "../pecas/materia";
+import { Amb, Ambiente } from "../pecas/luz";
 import React from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender } from "remotion";
@@ -9,9 +12,8 @@ import { Effect, EffectAttribute } from "postprocessing";
 import { V3, dist3 } from "../v4/num";
 import { PlanoId } from "../v4/palco";
 import { CEU_GLSL, UC, ceuM, poeHora } from "./materia";
-import type { Hora } from "./horas";
+import { type Hora, hora } from "./horas";
 import { ARTE, poeArte } from "../pecas/arte";
-import { useTexturas } from "../pecas/materia";
 import { ceu2M } from "../pecas/rua/ceu";
 import { pesa } from "./ferramentas/peso";
 
@@ -50,7 +52,7 @@ const Fx: React.FC<{ cam: Olho; antes?: Olho; asp: number; H: Hora; borra: numbe
   return <><primitive object={a} dispose={null} /><primitive object={b} dispose={null} /><Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.25} intensity={0.35 + 0.75 * H.jan} radius={0.72} /><primitive object={c} dispose={null} /></>; };
 const Lente: React.FC<{ c: Olho; asp: number }> = ({ c, asp }) => { const { camera, scene, gl } = useThree(); React.useMemo(() => { if (ACUSA.v === 2) return; const g = gl.getContext(), e = g.getExtension("WEBGL_debug_renderer_info"); console.log(">> placa: " + (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "?")); }, [gl]); monta(c, asp, camera as THREE.PerspectiveCamera); scene.fog = null; return null; };
 /** a 1ª foto de cada aba saía vazia (o Remotion fotografava antes de a tela pintar): segura até a cena montada ter sido desenhada duas vezes */
-const Pintou: React.FC<{ h: number }> = ({ h }) => { const advance = useThree((s) => s.advance), gl = useThree((s) => s.gl), cena = useThree((s) => s.scene), cam = useThree((s) => s.camera); React.useEffect(() => { advance(performance.now()); const r = requestAnimationFrame(() => { gl.info.autoReset = false; gl.info.reset(); advance(performance.now()); if (ACUSA.v === 2) pesa(cena, cam); console.log(`>> peso: ${(gl.info.render.triangles / 1e6).toFixed(1)} mi de triângulos em ${gl.info.render.calls} chamadas (sombra e tela juntas)`); gl.info.autoReset = true; continueRender(h); }); return () => { cancelAnimationFrame(r); continueRender(h); }; }, [h, advance, gl, cena, cam]); return null; };
+const Pintou: React.FC<{ h: number }> = ({ h }) => { const advance = useThree((s) => s.advance), gl = useThree((s) => s.gl), cena = useThree((s) => s.scene), cam = useThree((s) => s.camera); React.useEffect(() => { advance(performance.now()); const r = requestAnimationFrame(() => { gl.info.autoReset = false; gl.info.reset(); advance(performance.now()); if (ACUSA.v === 2) pesa(cena, cam); console.log(`>> peso: ${(gl.info.render.triangles / 1e6).toFixed(1)} mi de triângulos em ${gl.info.render.calls} chamadas (sombra e tela juntas)`); gl.info.autoReset = true; (window as any).pintando = false; continueRender(h); }); return () => { cancelAnimationFrame(r); continueRender(h); }; }, [h, advance, gl, cena, cam]); return null; };
 /** céu inteiro, sempre atrás de tudo */
 export const CeuCidade: React.FC = () => { const a2 = ARTE.v === 2, m = React.useMemo(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), a2 ? ceu2M() : ceuM()); q.frustumCulled = false; q.renderOrder = -30; return q; }, [a2]); return <primitive object={m} />; };
 /** sol (ou lua) da hora, com a sombra presa em volta de `alvo` */
@@ -59,12 +61,14 @@ export const LuzCidade: React.FC<{ H: Hora; alvo: V3; r: number; k?: number; map
   L.position.set(alvo[0] + x * D, alvo[1] + y * D, alvo[2] + z * D); L.target.position.set(...alvo); L.target.updateMatrixWorld(); const s = L.shadow.camera; s.left = s.bottom = -r; s.right = s.top = r; s.near = 1; s.far = far; s.updateProjectionMatrix();
   return <><hemisphereLight args={[H.hs, H.hc, H.hi * k]} /><primitive object={L} /><primitive object={L.target} />{frente ? <directionalLight position={frente} intensity={0.35} /> : null}</>; };
 export type Quadro = { /** 2 = arte nova (matéria, janela funda, folha, sem contorno no cenário) */ arte?: 1 | 2; /** outro lugar para o sol, em graus: [do leste para o sul, altura] */ sol?: [number, number]; /** multiplica a névoa da hora */ nevoa?: number; cam: Olho; /** a câmera meio obturador antes: dá o borrão */ antes?: Olho; hora: number; t: number; nos: React.ReactNode; sombra?: { p: V3; r: number }; foco?: number; faixa?: number; boke?: number; borra?: number; ao?: number; sat?: number; con?: number; vin?: number; exp0?: number; acesa?: number; molha?: number; nuvens?: number; dom?: React.ReactNode };
+/** o que vidro, metal e roupa das peças refletem na rua: o céu da hora */
+const reflexo = (h: number): Amb => { const H = hora(h); return { ceu: H.zen, meio: H.hor, chao: H.hc, luzes: [[H.dir, [0.22, 0.22], H.sol, 9 * H.si]], i: 0.42 - 0.2 * H.noite }; };
 /** a tela da cidade: `leve` = sem oclusão, desfoque nem brilho (conferência rápida) */
-export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: number; chave?: string }> = ({ q, leve, w, h, chave = "cidade" }) => { const temTx = useTexturas(q.arte === 2), seg = React.useMemo(() => delayRender("primeiro desenho da cidade", { timeoutInMilliseconds: 270000 }), [q.arte === 2]); poeArte(q.arte ?? 1); const a2 = q.arte === 2, H = poeHora(q.hora, q.t, { acesa: q.acesa, molha: q.molha, nuvens: q.nuvens, sol: q.sol, nevoa: (q.nevoa ?? 1) * (a2 ? 0.6 : 1) }), s = q.sombra ?? { p: q.cam.l, r: Math.max(14, dist3(q.cam.p, q.cam.l) * 1.3) };
+export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: number; chave?: string }> = ({ q, leve, w, h, chave = "cidade" }) => { const temTx = useTexturas(q.arte === 2), seg = React.useMemo(() => ((window as any).pintando = true, delayRender)("primeiro desenho da cidade", { timeoutInMilliseconds: 270000 }), [q.arte === 2]); poeArte(q.arte ?? 1); const a2 = q.arte === 2; PELE.value.set(1, 0, 0); LUME.value.w = 0; TETO.value = a2 ? 1 : 0; const H = poeHora(q.hora, q.t, { acesa: q.acesa, molha: q.molha, nuvens: q.nuvens, sol: q.sol, nevoa: (q.nevoa ?? 1) * (a2 ? 0.6 : 1) }), s = q.sombra ?? { p: q.cam.l, r: Math.max(14, dist3(q.cam.p, q.cam.l) * 1.3) };
   if (!temTx) return <AbsoluteFill />;
   return (<AbsoluteFill style={{ background: H.hor, overflow: "hidden" }}><ThreeCanvas key={ARTE.v} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }} camera={{ fov: q.cam.fov, position: q.cam.p, near: 0.08, far: 2600 }}>
     <Lente c={q.cam} asp={w / h} /><CeuCidade /><LuzCidade H={H} alvo={s.p} r={s.r} map={leve ? 2048 : 4096} /><PlanoId.Provider value={chave}>{q.nos}</PlanoId.Provider>
-    <Pintou h={seg} />
+    {a2 ? <><Ambiente a={reflexo(Math.round(q.hora * 2) / 2)} />{(globalThis as any).__gordo ? null : <Magro />}</> : null}<Pintou h={seg} />
     {leve ? <EffectComposer multisampling={0}>{a2 ? <Limpa /> : <></>}<Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} /></EffectComposer> : <EffectComposer multisampling={4}>
       {a2 ? <Limpa /> : <></>}
       <N8AO aoRadius={q.ao ?? 1.6} distanceFalloff={0.6} intensity={a2 ? 1.9 : 1.5} color={a2 ? "#241a30" : "#2c2466"} halfRes />

@@ -16,11 +16,11 @@ export const lista = <T,>(k: string, f: () => T): T => { let v = guardaL.get(k);
 // ---------------- matéria que molha ----------------
 const feitas = new Map<string, THREE.MeshPhysicalMaterial>(), idT = new WeakMap<object, number>(); let nT = 0;
 const seco = { porosa: 0.42, lisa: 0.2 };
-/** como `mat`, mas com chuva: `mo` escurece, alisa e dá brilho (mais no que olha para cima). `senta` = tinta gasta a cada 0,55 m, onde a pessoa senta. `corta` = recorta pelo desenho */
+/** como `mat`, mas com chuva: `mo` escurece, alisa e dá brilho (mais no que olha para cima). `senta` = tinta gasta até o veio, a cada 0,55 m, onde a pessoa senta. `corta` = recorta pelo desenho */
 export const matC = (nome: Materia, cor: string, o: OpM = {}, mo = 0, x: { senta?: boolean; corta?: boolean } = {}): THREE.MeshPhysicalMaterial => {
   const q = Math.round(cl(mo) * 16) / 16; let it = 0; if (o.map) { it = idT.get(o.map) ?? 0; if (!it) idT.set(o.map, (it = ++nT)); } const k = `${nome}|${cor}|${JSON.stringify({ ...o, map: it })}|${q}|${!!x.senta}|${!!x.corta}`, ja = feitas.get(k); if (ja) return ja;
   const b = mat(nome, cor, o), m = b.clone() as THREE.MeshPhysicalMaterial, porosa = /madeira|tabua|corda|algodao|papel|toalha|brim|taco|palha|compensado/.test(nome), uMo = { value: q }, uEs = { value: porosa ? seco.porosa : seco.lisa };
-  if (x.corta) m.alphaTest = 0.5; if (q > 0) { m.clearcoat = mix(b.clearcoat, porosa ? 0.75 : 1, q); m.clearcoatRoughness = mix(b.clearcoatRoughness, 0.07, q); m.envMapIntensity = b.envMapIntensity * (1 + 0.5 * q); if (b.sheen) m.sheen = b.sheen * (1 - q); }
+  if (x.corta) m.alphaTest = 0.5; if (q > 0) { m.clearcoat = mix(b.clearcoat, porosa ? 0.75 : 1, q); m.clearcoatRoughness = mix(b.clearcoatRoughness, 0.07, q); if (!/algodao|malha|toalha|corda|papel/.test(nome)) m.ior = mix(1.5, 2.3, q); /* a água reflete o céu */ if (b.sheen) m.sheen = b.sheen * (1 - q); }
   m.onBeforeCompile = (s, r) => { b.onBeforeCompile(s, r); s.uniforms.uMo = uMo; s.uniforms.uEs = uEs;
     s.vertexShader = "varying vec3 vLP;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
       #ifdef USE_INSTANCING
@@ -29,7 +29,8 @@ export const matC = (nome: Materia, cor: string, o: OpM = {}, mo = 0, x: { senta
       vLP = transformed;
       #endif`);
     s.fragmentShader = "uniform float uMo, uEs; varying vec3 vLP;\n" + s.fragmentShader;
-    if (x.senta) s.fragmentShader = s.fragmentShader.replace("float ri = smoothstep(.45, .8, k.g)", `{ float id = floor(vLP.x / .55) + 91. * floor(vLP.y / .42), usa = fract(sin(id * 12.9898) * 43758.5453), sx = abs(fract(vLP.x / .55) - .5) * .55 + .09 * (nu - .5) + .06 * (k.b - .5); float g_ = smoothstep(.23, .06, sx) * step(.5, nO.y) * mix(.25, 1., usa); w = max(w, .92 * smoothstep(.34, .62, g_ + .45 * (k.b - .5))); } float ri = smoothstep(.45, .8, k.g)`);
+    if (x.senta) s.fragmentShader = s.fragmentShader.replace("float ri = smoothstep(.45, .8, k.g)", `{ float fi = floor((vLP.y - .35) / .42 + .5), id = floor(vLP.x / .55) + 91. * fi, usa = fract(sin(id * 12.9898) * 43758.5453), d = length(vec2((fract(vLP.x / .55) - .5) * .55 + .1 * (usa - .5), vLP.z + .75 * fi - .03) / vec2(.21, .17)); float ws = smoothstep(.12, .7, 1. - d - .75 * (1. - smoothstep(.15, .85, usa)) + 1.5 * (c.g - .5) + .9 * (k.b - .5)) * smoothstep(.6, .95, nO.y);
+        diffuseColor.rgb = mix(diffuseColor.rgb, cS * pow(clamp(c * 2., .02, 3.), vec3(1.7)), .88 * ws); } float ri = smoothstep(.45, .8, k.g)`);
     s.fragmentShader = s.fragmentShader.replace("gNo_ *= 1. - .6 * ls; }", `gNo_ *= 1. - .6 * ls;
       if (uMo > 0.) { float cima = smoothstep(.15, .9, inverseTransformDirection(normalize(vNormal), viewMatrix).y), po = smoothstep(.42, .6, nu + .25 * (k.b - .5)) * cima; float esc = uMo * uEs * (.75 + .5 * nu); diffuseColor.rgb = pow(max(diffuseColor.rgb, vec3(0.)), vec3(1. + .35 * uMo * step(.3, uEs))) * (1. - esc); gR_ = mix(gR_, mix(.34, .05, po), uMo * (.55 + .45 * cima)); gNo_ *= 1. - uMo * mix(.35, .92, po); } }`); };
   m.customProgramCacheKey = () => `${b.customProgramCacheKey()}|campo${x.senta ? "s" : ""}`; feitas.set(k, m); return m; };

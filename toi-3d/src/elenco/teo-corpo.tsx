@@ -12,6 +12,8 @@ import { Bone } from "../v4/ator";
 import * as E from "../v4/elenco";
 import { gau, tecido, varia } from "./panos";
 import { GEO, INK, TM, Tubo, toonM } from "../v4/malha";
+import { TEO as ROUPA_TEO } from "../pecas/roupa/teo";
+import { peitoAntigo } from "../pecas/roupa/costura";
 
 const MEL = "#ffc42e", MEL_E = "#b9720a", AMBAR = "#e59b14", VERM = "#e63b2e", VERM_E = "#a8231b", LILAS = "#8f7ab8", PI = Math.PI;
 /** superfície por função: `u` dá a volta (0,5 = frente), `v` sobe; `volta` = as duas beiradas de `u` se encontram (mesma normal na emenda) */
@@ -192,7 +194,7 @@ const calcaM = (i: number) => { const f = (rel: boolean) => (g: G) => { cotele(g
 const barraG = sup(40, 7, (u, v) => { const a = (u - 0.5) * 2 * PI, [k, y] = [[0.9, -0.36], [1.24, -0.46], [1.36, -0.38], [1.33, -0.1], [1.24, 0.2], [1.17, 0.42], [1.08, 0.5], [0.9, 0.46]][Math.round(v * 7)]; return [Math.sin(a) * k, y, Math.cos(a) * k]; }), barraM = () => { const f = (rel: boolean) => (g: G) => { cotele(g, -0.5, -0.125, 1, 0.25, 17, rel); g.strokeStyle = rel ? "#000000" : "#f0c25a"; g.lineWidth = 0.009; g.setLineDash([0.024, 0.016]); g.beginPath(); g.moveTo(-0.5, -0.06); g.lineTo(0.5, -0.06); g.stroke(); g.setLineDash([]); }; return tecido("teo-barra", 1, 0.25, 640, f(false), f(true), 1.4); };
 const Barra: NonNullable<Pessoa["Barra"]> = ({ r }) => <TM geo={barraG} c={AZUL} mat={barraM()} p={[0, 0.158, 0]} s={[r, 0.085, r]} />;
 
-export const CORPO: Pessoa = { forma, Cabelo, Extras, Gola, Peito, Mao, Pe, Barra, perfil: 0.42, blusa: blusaM, manga: mangaM, perna: calcaM,
+export const CORPO: Pessoa = { roupa2: { ...ROUPA_TEO, deBlusa: blusaM, dePerna: calcaM }, forma, Cabelo, Extras, Gola, Peito: peitoAntigo(Peito), Mao, Pe, Barra, perfil: 0.42, blusa: blusaM, manga: mangaM, perna: calcaM,
   /** pera: barriga mole em cima da barra, ombro redondo que cai do pescoço */
   prof: [0.415, 0.462, 0.474, 0.47, 0.458, 0.444, 0.43, 0.418, 0.402, 0.378, 0.334, 0.25, 0.14],
   /** ombro redondo, manga fofa que estufa antes do punho apertado, dobra na frente do cotovelo quando ele fecha */
