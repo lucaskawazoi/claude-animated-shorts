@@ -83,6 +83,12 @@ const NIVEL = /* glsl */ `
 #else
  vec3 kG = ambientLightColor * .85 + .12;
 #endif
+#if NUM_DIR_LIGHTS > 0
+ kG += directionalLights[0].color * .08;
+#endif
+#if NUM_SPOT_LIGHTS > 0
+ kG += spotLights[0].color * .05;
+#endif
  kG = mix(kG, vec3(dot(kG, vec3(.3, .5, .2))) * vec3(1.03, 1., .95), .8);`;
 const feitas = new Map<string, THREE.MeshPhysicalMaterial>();
 /** põe um capítulo a mais no material da casa, sem mexer em `materia.ts`: `corpo` roda depois da cor e antes da luz */

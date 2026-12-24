@@ -33,10 +33,10 @@ float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); r
 float fb(vec2 p) { float a = .5, r = 0.; for (int i = 0; i < 4; i++) { r += a * vn(p); p = p * 2.03 + 17.1; a *= .5; } return r / .9375; }
 vec3 olho() { return (uInv * vec4(cameraPosition, 1.)).xyz; }
 void portal() { vec3 o = olho(), d = vL - o; if (o.z < .02 || d.z > -1e-4) discard; vec2 h = o.xy - d.xy * (o.z / d.z); if (abs(h.x) > .9 || abs(h.y) > .56) discard; }
-vec3 ceu(float e) { vec3 n = mix(mix(${L3("#d07f9f")}, ${L3("#6a52b4")}, S(0., .34, e)), ${L3("#252d80")}, S(.2, .95, e)), nc = mix(${L3("#8a86bd")}, ${L3("#3a4585")}, S(0., .85, e));
+vec3 ceu(float e) { vec3 n = mix(mix(${L3("#a4598f")}, ${L3("#4a3a9a")}, S(0., .34, e)), ${L3("#161d66")}, S(.2, .95, e)), nc = mix(${L3("#8a86bd")}, ${L3("#3a4585")}, S(0., .85, e));
   vec3 d = mix(mix(${L3("#fff1da")}, ${L3("#bfe6ff")}, S(0., .3, e)), ${L3("#4fa6f6")}, S(.18, 1., e)), dc = mix(${L3("#dde5ee")}, ${L3("#95a8c6")}, S(0., .9, e)); return mix(mix(n, nc, uChuva), mix(d, dc, uChuva), uDia); }
-vec3 ar(vec3 c, float z) { float a = 1. - exp(-max(z - 2.5, 0.) * mix(.027, .02, uDia) * (1. + 1.5 * uChuva)); return mix(c, ceu(.1) * mix(.78, .98, uDia), a * .92); }
-vec3 luz(vec3 b, vec3 N, float w) { vec3 am = mix(mix(${L3("#3a2b66", 1.0)}, ${L3("#6f78d6", 0.95)}, .5 + .5 * N.y), mix(${L3("#a08a78", 0.8)}, ${L3("#cfe6ff", 0.95)}, .5 + .5 * N.y), uDia);
+vec3 ar(vec3 c, float z) { float a = 1. - exp(-max(z - 2.5, 0.) * mix(.027, .02, uDia) * (1. + 1.5 * uChuva)); return mix(c, ceu(.1) * mix(.6, .98, uDia), a * .92); }
+vec3 luz(vec3 b, vec3 N, float w) { vec3 am = mix(mix(${L3("#33265e", 0.9)}, ${L3("#5a64c8", 0.72)}, .5 + .5 * N.y), mix(${L3("#a08a78", 0.8)}, ${L3("#cfe6ff", 0.95)}, .5 + .5 * N.y), uDia);
   vec3 di = mix(${L3("#a9b8ff", 0.75)} * max(dot(N, normalize(vec3(.45, .8, .35))), 0.), ${L3("#ffe2ae", 1.2)} * max(dot(N, normalize(vec3(-.55, .75, .5))), 0.), uDia) * (1. - .85 * uChuva); vec3 c = b * (am + di);
   vec3 k = vec3(0., .1, .2) - vL; float q = dot(k, k); c += b * ${L3("#ffb066", 3.2)} * max(dot(N, k / sqrt(q)) * .65 + .35, 0.) * w * (1. - .85 * uDia) / (.7 + q * .55);
   vec3 pl = vec3(${POSTE.join(",")}) - vL; float p2 = dot(pl, pl); c += b * ${L3("#ffb56a", 3.4)} * max(dot(N, pl / sqrt(p2)) * .75 + .25, 0.) / (1. + p2 * .5) * (1. - uDia); return c; }

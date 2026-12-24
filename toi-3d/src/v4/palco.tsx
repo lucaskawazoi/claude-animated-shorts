@@ -40,7 +40,7 @@ const Lente: React.FC<{ c: Cam; tr?: [number, number, number]; nevoa?: Saida["ne
 /** `leve` = prévia: sem oclusão nem desfoque. `fixa` = a mesma tela para todos os planos (o navegador não recompila tudo a cada corte): só para conferência */
 export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: boolean; w: number; h: number }> = ({ s, chave, leve, fixa, w, h }) => {
   const temTx = useTexturas(s.arte === 2); poeArte(s.arte ?? 1); const a2 = s.arte === 2; chave = `${chave}|${ARTE.v}`;
-  const L2 = { ao: 2.1, aoc: "#1c1020", bl: 0.9, sat: 0.1, con: 0.07, ...((globalThis as any).__luz ?? {}) };
+  const L2 = { ao: 2.1, aoc: "#1c1020", bl: 0.9, sat: 0.1, con: 0.08, ...((globalThis as any).__luz ?? {}) };
   const foco = s.foco === undefined ? dist3(s.cam.p, s.cam.l) : typeof s.foco === "number" ? s.foco : dist3(s.cam.p, s.foco);
   if (!temTx) return <AbsoluteFill />;
   return (<AbsoluteFill style={{ background: "#2f86e6", overflow: "hidden" }}>
