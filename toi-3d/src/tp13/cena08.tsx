@@ -1,0 +1,3 @@
+// 8 · o morro. Direção: linha/tp13/direcao.md
+import { Plano13 } from "./util";
+export const CENA08: Plano13[] = [];

@@ -26,7 +26,7 @@ const sobe: PoseP = both([0.35, 0.9, 0.2], "aberta"), cima: PoseP = { gy: 0.7, n
 const plateia = (n: number, f: (i: number) => [V3, number], cara: PoseP = {}): Quem[] => Array.from({ length: n }, (_, i) => { const [p, ry] = f(i); return [comum(i), p, ry, { ...[F.alegre, F.espanto, F.alegre][i % 3], ...seco, ...cara, ...(i % 2 ? sobe : {}) }] as Quem; });
 const FILA: V3[] = [[-0.55, 0, -0.9], [-2.0, 0, -1.15], [-3.6, 0, -1.0], [-5.4, 0, -1.35], [-7.4, 0, -1.2]];
 /** a Íris, da oitava série: baixa, larga de ombro, verde-limão e roxo (rascunho; o desenho oficial é do elenco) */
-const IRIS: Def = { ...comum(2), id: "iris13", k: 0.6, girth: 1.14, hair: "rabo", hairC: "#3b241c", hairD: "#22130e", top: "#b9ea3c", topD: "#86b421", legs: "#7a4fc6", paint: "liso", face: { ...comum(2).face, stache: undefined, wr: false, bags: 0, lashes: true, brow: "#2a1812" } } as Def;
+export const IRIS: Def = { ...comum(2), id: "iris13", k: 0.6, girth: 1.14, hair: "rabo", hairC: "#3b241c", hairD: "#22130e", top: "#b9ea3c", topD: "#86b421", legs: "#7a4fc6", paint: "liso", face: { ...comum(2).face, stache: undefined, wr: false, bags: 0, lashes: true, brow: "#2a1812" } } as Def;
 const VALE = ["preto", "sao", "caramelo", "lobo", "farofa", "poodle", "dalmata", "pirata", "pingo"];
 const CENAS: Record<string, () => Saida> = {
   // 1 · o sofá: «Vai andando, filho. Você ficou grande.»
