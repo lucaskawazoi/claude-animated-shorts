@@ -57,7 +57,7 @@ export const DIR_CLIPE: V3 = [-0.2, -0.36, -0.9];
 export const pontoClipe = (s: S): V3 => { const j = solve(HEROI, s.p, s.w), v = naNuca(HEROI, j, DIR_CLIPE, 0.6).p.applyMatrix4(j.root); return [v.x, v.y, v.z]; };
 
 /** ele, na carteira: o lápis, a portinha, e o que grudou desde ontem */
-export const Ele: React.FC<{ c: Ctx; cam: V3; f: (u: number) => S; vida?: number; k?: number; cede?: number; q?: number; diz?: [number, number]; clipe?: boolean; ziper?: boolean; lapis?: boolean; porta?: number; giro?: number; luz?: number; bate?: number }> = ({ c, cam, f, vida = 1, k = 0, cede = 0, q = 1200, diz, clipe, ziper = true, lapis = true, porta = 0.1, giro = 0, luz = 0.9, bate = 0 }) => (<>
+export const Ele: React.FC<{ c: Ctx; cam: V3; f: (u: number) => S; vida?: number; k?: number; cede?: number; q?: number; diz?: [number, number]; clipe?: boolean; ziper?: boolean; lapis?: boolean; porta?: number; giro?: number; luz?: number; bate?: number }> = ({ c, cam, f, vida = 1, k = 0, cede = 0, q = 1200, diz, clipe, ziper = true, lapis = true, porta = 0.04, giro = 0, luz = 0.9, bate = 0 }) => (<>
   <Gente c={c} cam={cam} d={HEROI} f={f} seed={1} vida={vida} q={q} diz={diz} />
   <NasCostas c={c} f={f} n={0} vida={vida} filhos={(j) => (<>
     {clipe ? (() => { const g = naNuca(HEROI, j, DIR_CLIPE); return <group position={g.p} quaternion={g.q}><Clipe s={3.4} r={[0, 0, 0.7]} c="#4fc3f7" /></group>; })() : null}

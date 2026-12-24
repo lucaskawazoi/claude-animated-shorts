@@ -4,4 +4,5 @@ import { fonteVoz } from "../v4/palco";
 import { dePlanos } from "../pecas/estudio/planos";
 import VOZ from "./voz.json";
 import { CENAS14 } from "./cenas";
-export const estudio = dePlanos([...CENAS14].sort((a, b) => a.t0 - b.t0) as Plano[], () => { fonteVoz.v = VOZ as number[]; });
+const TODOS = [...CENAS14].sort((a, b) => a.t0 - b.t0) as Plano[]; (globalThis as any).__planos = TODOS.map((p) => [p.id, p.t0]); // o render de quadros (linha/tp14/maquina/foto.mjs) pergunta à página
+export const estudio = dePlanos(TODOS, () => { fonteVoz.v = VOZ as number[]; });

@@ -8,6 +8,7 @@ import { PI, V3, cl, kf, kick, mix, ring, sm } from "../v4/num";
 import { P0, both } from "../v4/util-l2";
 import { luzSala } from "../v4/cena09";
 import { Facho } from "../v4/cabine";
+import { Glow } from "../sets";
 import { LuzCara, S, pl } from "./util14";
 import type { Plano14 } from "./Ep";
 import { T, Tf, fala } from "./tempo";
@@ -94,8 +95,8 @@ const a9 = (c: Ctx): Saida => { const u = c.tt, k = u - POUSA2, cam: Cam = { p: 
 
 // 3.5b · «todo contente»: o professor valsa em volta da xícara e vem rir de frente para nós; lá no fundo, pequeno, ele parado com o passarinho no lápis
 const RODA = 0.62, gilFeliz = (u: number): S => { const b = Math.abs(Math.sin(u * 7)); return { p: soma(seq(u, [[0, [F.alegre, { m1: [0.5, 0.05, 0.4], h1: "aberta" }]], [0.7, [F.alegre, { m1: [0.4, 0.6, 0.3], nr: 0.12 }], 0.2]]), { y: 0.03 * b, cr: 0.09 * Math.sin(u * 7), nr: 0.08 * Math.sin(u * 7), hx: 0.05 * Math.sin(u * 7) }), w: wGil() }; };
-const volta = (u: number) => 0.3 + 0.7 * (1 - (1 - cl(u / RODA)) ** 2.2), gilValsa = (u: number): S => { const s = gilFeliz(u), v = 1 - cl(u / RODA); return { p: soma(s.p, { cr: -0.2 * v, ny: 0.35 * v }), w: wGilVolta(volta(u)) }; };
-const a10 = (c: Ctx): Saida => { const cam: Cam = { p: [1.42, 1.66, -4.24 + 0.05 * c.tt], l: [1.16, 1.42, 0.75], fov: 39 }, u = c.tt, b = Math.abs(Math.sin(u * 7)), w = wGilVolta(volta(u)).pos, k = sm(0.85, 1.15, u); return { cam, luz: luzSala([1, 1.1, -0.9], 4.4, "turma"), foco: mix(2.2, 4.95, k), faixa: mix(0.9, 1.3, k), boke: 1.7, ...cheio,
+const volta = (u: number) => 0.12 + 0.62 * (1 - (1 - cl(u / RODA)) ** 2.2), gilValsa = (u: number): S => { const s = gilFeliz(u), v = 1 - cl(u / RODA); return { p: soma(s.p, { cr: -0.2 * v, ny: 0.35 * v }), w: wGilVolta(volta(u)) }; };
+const a10 = (c: Ctx): Saida => { const cam: Cam = { p: [1.0, 1.66, -4.32 + 0.05 * c.tt], l: [0.36, 1.68, 0.75], fov: 42 }, u = c.tt, b = Math.abs(Math.sin(u * 7)), w = wGilVolta(volta(u)).pos, k = sm(0.85, 1.15, u); return { cam, luz: luzSala([1, 1.1, -0.9], 4.4, "turma"), foco: mix(2.2, 4.95, k), faixa: mix(0.9, 1.3, k), boke: 1.7, ...cheio,
   nos: <><Aula c={c} cam={cam.p} q={560} duda={(v) => ({ p: P0(F.neutro, NA_MESA, { gx: 0.9, ny: 0.35, np: 0.04 }), w: senta3(DUD, v, 7) })} teo={(v) => ({ p: P0(F.nervoso, NA_MESA, mira3(TEO_L, CARA, 0.8)), w: senta3(TEO_L, v, 4, -0.03) })} gil={gilValsa} qGil={1800} turma={(i, v) => ({ ...(i % 2 ? F.alegre : F.sorriso), ...NA_MESA, ...mira3(onde(i), G_CARA, 0.9), nr: 0.1 * Math.sin(v * 7 + i) })} />
     <Passaro e={CANARIO} p={[w![0] + 0.03 * Math.sin(u * 7), TOPO_G(0.02 * b)[1], w![2]]} ry={GIL_R + PI * volta(u) + 0.2} t={c.t} /><Ele c={c} cam={cam.p} f={travado} vida={0} k={1} cede={0.07} luz={0.1} q={900} /><Passaro p={poleiro(travado(), 0.07)} ry={2.7} t={c.t} cab={[0, -0.4, 0.1]} />{daFrente(c, [1.6, 2.6, -4.4], [0.6, 1.5, -2], 0.55)}</> }; };
 
@@ -150,7 +151,7 @@ const a17 = (c: Ctx): Saida => { const cam: Cam = { p: [1.98 + 0.03 * c.tt, 1.28
 // 3.9 · a janela, lá do outro lado, cheia de sol, com a cadeira vazia embaixo; os dois aqui
 const a18 = (c: Ctx): Saida => { const cam: Cam = { p: [4.45, 1.86, -3.55], l: [-1.25, 0.98, 1.5], fov: 37 }; return { cam, luz: luzSala([-0.9, 0.6, 0.4], 5.4, "turma"), foco: 6, faixa: 7, boke: 0.8, ...cheio,
   nos: <><Aula c={c} cam={cam.p} q={420} sala={{ sol: 1, semMesa: true }} turma={(i, u) => aula(i, u + c.t)} duda={(u) => ({ p: soma(seq(u, [[0, [F.sorriso, NA_MESA, { ny: 0.35, gx: 0.7, blush: 0.4 }]]]), perto(u, 0.9)), w: senta3(DUD, u, 7) })} teo={(u) => ({ p: P0(F.sorriso, NA_MESA, { np: 0.2, gy: -0.5 }), w: senta3(TEO_L, u, 4, -0.03) })} />
-    <Ele c={c} cam={cam.p} f={escreve} q={900} luz={1} /><Facho a={[-5.3, 3.0, -0.5]} b={[-3.7, 0.0, 0.25]} r={0.95} op={0.5} livre semPe /><Ciscos p={[-3.6, 1.3, 0.2]} s={[1.4, 1.2, 1.8]} t={c.t} n={46} k={0.022} op={0.9} />{daFrente(c, [4.4, 3, -4.4], [0.6, 0.8, 0.8], 0.45)}</> }; };
+    <Ele c={c} cam={cam.p} f={escreve} q={900} luz={1} /><Facho a={[-5.05, 2.5, 0.0]} b={[-3.75, 0.0, 0.32]} r={0.8} op={0.42} livre /><Glow p={[-3.75, 0.62, 0.35]} s={1.7} c="#ffe2a0" o={0.55} /><Ciscos p={[-3.6, 1.3, 0.2]} s={[1.4, 1.2, 1.8]} t={c.t} n={46} k={0.022} op={0.9} />{daFrente(c, [4.4, 3, -4.4], [0.6, 0.8, 0.8], 0.45)}</> }; };
 
 export const C03: Plano14[] = [
   pl("3.1a", T("3.1") - 0.14, a1), pl("3.1b", T("3.1", "O", 1) - 0.14, a2), pl("3.2a", T32, a3), pl("3.2b", T("3.2", "lapis") - 0.06, a4), pl("3.3a", T("3.3") - 0.08, a5), pl("3.3b", T("3.3", "voce") - 0.26, a6),

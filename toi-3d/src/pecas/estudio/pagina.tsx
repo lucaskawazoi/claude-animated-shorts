@@ -10,7 +10,7 @@ import { carregaTexturas, pecasPendentes } from "../materia";
 // @ts-ignore: o estúdio troca @alvo pelo módulo do pedido
 import * as ALVO from "@alvo";
 type Foto = { id: string; s: () => Saida; /** tela própria (a da cidade), no lugar da `Tela` do palco */ tela?: (w: number, h: number, leve: boolean) => React.ReactNode }; let L: Foto[] = [], n = 0; const root = createRoot(document.getElementById("r")!), W = window as any;
-const Cena: React.FC<{ i: number; leve: boolean; w: number; h: number }> = ({ i, leve, w, h }) => L[i].tela ? <>{L[i].tela!(w, h, leve)}</> : <Tela s={L[i].s()} chave={`${n}-${L[i].id}`} leve={leve} fixa={!!W.__fixa} w={w} h={h} />;
+const Cena: React.FC<{ i: number; leve: boolean; w: number; h: number }> = ({ i, leve, w, h }) => L[i].tela ? <>{L[i].tela!(w, h, leve)}</> : <Tela s={L[i].s()} chave={W.__filme ? L[i].id.split("@")[0] : `${n}-${L[i].id}`} leve={leve} fixa={!!W.__fixa} w={w} h={h} />;
 W.__umaVez ??= 1; /* foto parada: desenha uma vez, não em laço (0 = laço) */ W.__fixa ??= 1; /* a mesma tela para todas as fotos do pedido: o material não recompila (0 = tela nova) */
 const quadros = () => { const st = [..._roots.values()].at(-1)?.store.getState() as any; return st ? { gl: st.gl, n: st.gl.info.render.frame as number, falta: st.internal.frames as number } : undefined; };
 W.foto = async (ids: string[], o: any) => { await carregaTexturas(); L = (ALVO as any).estudio(ids, o); return L.map((x) => x.id); };
