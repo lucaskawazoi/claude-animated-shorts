@@ -77,7 +77,7 @@ const ele4 = (u: number): S => { const e = sm(0.12, SENTA4, u); return { p: soma
 const b4 = (c: Ctx): Saida => { const k = sm(0, 1.6, c.tt), cam: Cam = { p: [mix(0.16, 0.1, k), mix(1.12, 1.08, k), mix(1.62, 1.36, k)], l: [0.08, 0.86, BZ], fov: 40 }, en = sm(0.12, SENTA4, c.tt); return { cam, luz: luz([0.05, 0.8, BZ], 2.6), foco: [0.06, 0.98, BZ + 0.24], faixa: 0.8, boke: 1.6, ...cheio, tremor: tremor(c.tt, [[SENTA4, 0.006]]),
   nos: <><Salao c={c} cam={cam} semFrente fora={TODOS} /><MesaC p={[MESA14[0], MESA14[2]]} c="#ffb35c" /><Bandeja p={[DX, TAMPO_C, MESA14[2] - 0.17]} ry={PI} i={1} t={c.t} /><LuzCara de={[0.5, 2.2, 4]} a={[0, 0.9, BZ]} k={0.5} />
     {[17, 18, 19, 20, 21, 24, 25, 26].map((i) => <ComCadeira key={i} c={c} cam={cam.p} i={i} alvo={[0, 0.95, BZ]} q={600} pose={(j, u) => u < OLHA4 - 0.1 + 0.05 * (j % 4) ? { ...F.fofo, mc: 1, nr: 0.16 * (j % 2 ? 1 : -1) } : TETO(j, u + c.t - c.tt)} />)}
-    <BebeNaJanela c={c} cam={cam.p} x={3.2} diz={sm(0.55, 0.75, c.tt)} />
+    <BebeNaJanela c={c} cam={cam.p} x={3.2} diz={sm(0.5, 0.78, c.tt)} />
     <Gente c={c} cam={cam.p} d={DUDA} q={1800} seed={61} f={duda4} /><MochilaDuda p={mochila4(c.tt)} r={[0.3 * en, 0.1, -0.3 * Math.sin(PI * en)]} /><Eu16 c={c} cam={cam.p} q={1900} f={ele4} /></> }; };
 
 // ---------------- 16.5 · a quadra dos pequenos: agora quem escolhe é ele ----------------

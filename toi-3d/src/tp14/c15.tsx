@@ -11,7 +11,6 @@ import { HEROI } from "../elenco/gente";
 import { ChaveNova } from "../pecas/ferro/chave";
 import type { Plano14, Saida14 } from "./Ep";
 import { CasacoVermelho, MAE_PRETA, VIZINHO14 } from "./lugar04";
-import { Eu8 } from "./lugar08";
 import { palmaM } from "./lugar09";
 import { Pato11 } from "./lugar11";
 import { CasacoMao, Mae12, PISTA, ZF, ZM } from "./lugar12";
@@ -152,7 +151,7 @@ const g5 = (c: Ctx): Saida14 => { const cam: Cam = { p: [SOFA15[0] - 3.5 - 0.12 
     dorme = (): S => ({ p: P0(F.dormindo, { bags: 0.2, mc: 0.5, mo: 0.03, fx: -PI / 2 + 0.06, np: 0.16, ny: -0.55, m0: [0.05, -0.75, 0.05], m1: [0.05, -0.75, 0.05], ...SOLTA }), w: { pos: [SOFA15[0] - 0.14, PISTA + 0.6 - H, SOFA15[2] - 0.12], ry: PI } }),
     f = (): S => ({ p: P0(F.determinado, { mc: 0.6, np: -0.06, h0: "punho", h1: "punho", cp: 0.06 }), w: { pos: [PF[0] + 0.4, PISTA, PF[2] - 0.5], ry: -0.75, w0: [[PF[0] + 0.12, PF[1] - 0.06 + 0.05 * gi, PF[2] - 0.14], 1], w1: [[PF[0] + 0.04, PF[1] - 0.2 + 0.09 * gi, PF[2] - 0.16], 1] } });
   return na15(c, cam, <><LuzesPonte cam={cam.p} /><Mae12 c={c} cam={cam.p} q={1800} f={dorme} vida={0.3} /><group position={[SOFA15[0] - 0.16, PISTA + 0.74 + 0.01 * Math.sin(c.t * 2), SOFA15[2] + 0.24]} rotation={[0, PI, 0]} scale={[1.2, 0.95, 1]}><CasacoVermelho r={[-PI / 2, 0, 0]} s={1.75} /></group><Gente c={c} cam={cam.p} d={EU_GRAXA} f={f} seed={1} q={1700} /><NasCostas c={c} f={f} n={0} parafuso={false} filhos={undefined} /><NaNuca c={c} f={f} abre={0} luz={0} /><ChaveNova p={[PF[0] - 0.12, PF[1] - 0.06 + 0.04 * gi, PF[2] - 0.06]} q={new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -1.1 + 0.5 * gi))} /><group position={PF} rotation={[-PI / 2, 0, 0]} scale={1.4}><ParafusoChao p={[0, 0, 0]} s={1} /></group><Patos t={c.t} /></>, { ...NOITE, em: [SOFA15[0] - 0.6, PISTA + 0.6, ZM + 0.6], r: 3.4, foco: [SOFA15[0] - 0.8, PISTA + 0.8, SOFA15[2] + 0.6], faixa: 2.6, boke: 1 }); };
-void cl; void ZM; void Eu8;
+void cl; void ZM;
 
 export const C15: Plano14[] = [pl("15.1", T1, a1), pl("15.2a", T2, a2), pl("15.2b", T2B, a3), pl("15.3a", T3, a4), pl("15.3b", T3B, a5), pl("15.4a", T4, b1), pl("15.4b", T4B, b2), pl("15.5", T5, b3), pl("15.6a", T6, b4), pl("15.6b", T6B, b5),
   pl("15.7", T7, c1), pl("15.8a", T8, c2), pl("15.8b", T8B, c3), pl("15.9a", T9, d1), pl("15.9b", T9B, d2), pl("15.10", T10, d3), pl("15.11", T11, d4), pl("15.12a", T12, e1), pl("15.12b", T12B, e2), pl("15.13a", T13, e3), pl("15.13b", T13B, e4),

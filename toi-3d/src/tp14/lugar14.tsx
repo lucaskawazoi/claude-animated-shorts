@@ -17,7 +17,7 @@ import { BebeSentado, type CaraBebe } from "../pecas/servico/bebe-gente";
 import { Caixa, Cano, Copias, Torno, geo, superficie, P } from "../pecas/formas";
 import type { Saida14 } from "./Ep";
 import { VIZINHO14 } from "./lugar04";
-import { EU8 } from "./lugar08";
+import { HEROI_JOGO as EU8 } from "./estadio"; // de domingo em diante o uniforme já secou
 import { Est12, PISTA, Sofa12, ZM, doCarro, naPonteDia } from "./lugar12";
 import { RODA15, SOFA15 } from "./lugar15";
 import { Adulto, Gente, NaNuca, NasCostas, S, naCara } from "./util14";
@@ -78,8 +78,8 @@ export const costas14 = (t: number): V3 => { const s = ele14(t), j = solve(EU8, 
 // ================= OS RISCOS, A FAÍSCA, O PÉ NO ASFALTO =================
 /** os dois riscos do tênis no asfalto da ponte, em coordenada da cidade: ficam para a 15. `k` 0..1 = quanto já riscou · `quente` = a ponta em brasa */
 export const Riscos14: React.FC<{ k?: number; quente?: number }> = ({ k = 1, quente = 0 }) => { const A = pe14(RISCA, 0), B = pe14(RISCA + 1.4, 0), A1 = pe14(RISCA, 1), B1 = pe14(RISCA + 1.4, 1), N = 26, ms: [V3, V3, V3, string][] = [], br: [V3, V3, V3][] = [];
-  [[A, B], [A1, B1]].forEach(([a, b], f) => { const ry = -Math.atan2(b[2] - a[2], b[0] - a[0]), L = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = -(b[2] - a[2]) / L, nz = (b[0] - a[0]) / L; for (let i = 0; i < N; i++) { const u = (i + 0.5) / N; if (u > k) break; const w = 0.02 * Math.sin(u * 9 + f) + 0.008 * (rnd(i + f * 40) - 0.5), q: V3 = [mix(a[0], b[0], u) + nx * w, PISTA + 0.004, mix(a[2], b[2], u) + nz * w], l = (L / N) * 1.25;
-    ms.push([q, [0, ry + 0.12 * (rnd(i * 3 + f) - 0.5), 0], [l, 0.005, 0.062 + 0.02 * rnd(i * 7 + f)], rnd(i * 5 + f) < 0.25 ? "#3f3856" : "#2b2540"]); ms.push([[q[0] + nx * 0.052, PISTA + 0.003, q[2] + nz * 0.052], [0, ry, 0], [l, 0.004, 0.018], "#a79fc0"], [[q[0] - nx * 0.052, PISTA + 0.003, q[2] - nz * 0.052], [0, ry, 0], [l, 0.004, 0.013], "#b8b0cf"]);
+  [[A, B], [A1, B1]].forEach(([a, b], f) => { const ry = -Math.atan2(b[2] - a[2], b[0] - a[0]), L = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = -(b[2] - a[2]) / L, nz = (b[0] - a[0]) / L; for (let i = 0; i < N; i++) { const u = (i + 0.5) / N; if (u > k) break; const w = 0.005 * Math.sin(u * 5 + f), q: V3 = [mix(a[0], b[0], u) + nx * w, PISTA + 0.004, mix(a[2], b[2], u) + nz * w], l = (L / N) * 1.25;
+    ms.push([q, [0, ry, 0], [l, 0.005, 0.072 + 0.012 * rnd(i * 7 + f)], rnd(i * 5 + f) < 0.25 ? "#2a2440" : "#1d1830"]); if (rnd(i * 11 + f) > 0.3) ms.push([[q[0] + nx * 0.052, PISTA + 0.003, q[2] + nz * 0.052], [0, ry, 0], [l, 0.004, 0.012], "#8f87a8"], [[q[0] - nx * 0.052, PISTA + 0.003, q[2] - nz * 0.052], [0, ry, 0], [l, 0.004, 0.009], "#9b93b4"]);
     const h = quente * sm(k - 0.34, k, u); if (h > 0.05) br.push([[q[0], PISTA + 0.008, q[2]], [0, ry, 0], [l, 0.004, 0.05 * h]]); } });
   return <><Copias geo={CUBO()} m="borracha" ms={ms} sh={false} />{br.length ? <Copias geo={CUBO()} m={BRASA()} ms={br} sh={false} rs={false} /> : null}</>; };
 const CUBO = () => geo("c14-cubo", () => new THREE.BoxGeometry(1, 1, 1));

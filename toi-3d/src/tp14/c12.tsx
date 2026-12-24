@@ -19,7 +19,7 @@ import { CAIO_JOGO } from "./estadio";
 import { Bola14 } from "./lugar-patio";
 import { CasacoVermelho, MAE_PRETA, PlantaPlastico, VIZINHO14 } from "./lugar04";
 import { BENTO_JOGO } from "./lugar07";
-import { EU8 } from "./lugar08";
+import { HEROI_JOGO as EU8 } from "./estadio"; // de domingo em diante o uniforme já secou
 import { Trico, palmaM } from "./lugar09";
 import { BANCO_AVO, Ele10, HP, PARADO, RYM, em10, joelhos, m, parado, senta } from "./lugar10";
 import { BolhaSono, RuaCanto, CasacoOmbros, Dorminhoco, Dormidos, Est12, Guindaste12, ImaCheio, LencolNela, MAE_IMA, Mae12, Muro12, PISTA, PilhaLatas, SOFA_IMA, VIGA, Varais12, ZF, ZM, aurora, doIma, eleNoIma, est12, maeNoIma, naCidade12, naPonteDia, naRoda } from "./lugar12";

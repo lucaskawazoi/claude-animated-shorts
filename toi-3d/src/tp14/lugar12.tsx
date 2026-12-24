@@ -33,7 +33,7 @@ import { Mae, Preso } from "../elenco/objetos-adultos";
 import type { Rua, Saida14 } from "./Ep";
 import { CasacoVermelho, MAE_PRETA } from "./lugar04";
 import { Ele10, HP, m, parado } from "./lugar10";
-import { EU8 } from "./lugar08";
+import { HEROI_JOGO as EU8 } from "./estadio"; // de domingo em diante o uniforme já secou
 import { palmaM } from "./lugar09";
 import { PomboDorme } from "../pecas/bichos/aves";
 import { Gente, L, LuzCara, S, naCara, naRua } from "./util14";

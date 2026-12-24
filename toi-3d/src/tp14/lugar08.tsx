@@ -14,12 +14,13 @@ import { Engrenagem } from "../pecas/ferro/robo";
 import { Caixa, Cano, Copias, P, Torno, geo, superficie } from "../pecas/formas";
 import { mat } from "../pecas/materia";
 import { Preso, naRoupa, rumo } from "../elenco/objetos-adultos";
-import { HEROI_CHUVA } from "./estadio";
+import { HEROI_CHUVA, HEROI_JOGO } from "./estadio";
+import { T } from "./tempo";
 import { Gente, L, NaNuca, NasCostas, S } from "./util14";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), a3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z], TAU = 2 * PI;
 /** a roupa dele nesta cena, num lugar só */
-export const EU8: Def = HEROI_CHUVA;
+export const EU8: Def = HEROI_CHUVA, /** da cena 12 (domingo) em diante o uniforme já secou */ SECOU = T("12.1") - 0.5;
 
 // ---------------- o relógio dos clarões ----------------
 /** cada clarão do filme nesta cena (segundos do filme). Segurança de quem tem epilepsia: nunca mais de 3 em 1 segundo; aqui são 3 na cena inteira, e cada um só desce depois de subir */
@@ -128,7 +129,7 @@ export const Apito: React.FC<{ p?: V3; r?: V3; q?: THREE.Quaternion; s?: number;
 // ---------------- ele ----------------
 type EuP = { c: Ctx; cam: V3; f: (u: number) => S; q?: number; diz?: [number, number]; vida?: number; treme?: number; /** a portinha */ abre?: number; luz?: number; giro?: number; roda?: number; /** o apito já grudou */ apito?: boolean; cabeca?: React.ReactNode };
 /** ele, com tudo o que é dele: a portinha, a digital, o parafuso, e o apito do juiz nas costas */
-export const Eu8: React.FC<EuP> = ({ c, cam, f, q = 1500, diz, vida = 1, treme = 0.25, abre = 0.07, luz: lz = 0.5, giro = 0, roda = 0, apito = true, cabeca }) => <><Gente c={c} cam={cam} d={EU8} f={f} seed={1} q={q} diz={diz} vida={vida} cabeca={cabeca} /><NasCostas c={c} f={f} d={EU8} n={0} vida={vida} treme={treme} filhos={(j) => { if (!apito) return null; const g = naRoupa(EU8, j, 0.5, PI + 0.5, 0.022); return <Apito p={a3(g.p)} q={g.q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.5 + 0.16 * treme * Math.sin(c.t * 27))))} s={1.9} />; }} /><NaNuca c={c} f={f} d={EU8} abre={abre} luz={lz} giro={giro} roda={roda} vida={vida} /></>;
+export const Eu8: React.FC<EuP> = ({ c, cam, f, q = 1500, diz, vida = 1, treme = 0.25, abre = 0.07, luz: lz = 0.5, giro = 0, roda = 0, apito = true, cabeca }) => <><Gente c={c} cam={cam} d={c.t > SECOU ? HEROI_JOGO : EU8} f={f} seed={1} q={q} diz={diz} vida={vida} cabeca={cabeca} /><NasCostas c={c} f={f} d={EU8} n={0} vida={vida} treme={treme} filhos={(j) => { if (!apito) return null; const g = naRoupa(EU8, j, 0.5, PI + 0.5, 0.022); return <Apito p={a3(g.p)} q={g.q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.5 + 0.16 * treme * Math.sin(c.t * 27))))} s={1.9} />; }} /><NaNuca c={c} f={f} d={EU8} abre={abre} luz={lz} giro={giro} roda={roda} vida={vida} /></>;
 
 // ---------------- os guarda-chuvas ----------------
 /** gente correndo com guarda-chuva na mão direita. `inc` = tombo do guarda-chuva [frente, lado] */

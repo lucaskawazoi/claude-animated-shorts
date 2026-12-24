@@ -23,7 +23,7 @@ import type { Rua, Saida14 } from "./Ep";
 import { CAIO_JOGO } from "./estadio";
 import { VERMELHO, VIZINHO14 } from "./lugar04";
 import { BENTO_JOGO } from "./lugar07";
-import { EU8 } from "./lugar08";
+import { HEROI_JOGO as EU8 } from "./estadio"; // de domingo em diante o uniforme já secou
 import { Est12, Guindaste12, PISTA, ParafusosDela, Sofa12, ZF, ZM, ZT } from "./lugar12";
 import { TEO16 } from "./lugar16";
 import { Adulto, Gente, L, LuzCara, NaNuca, NasCostas, S, naRua } from "./util14";
