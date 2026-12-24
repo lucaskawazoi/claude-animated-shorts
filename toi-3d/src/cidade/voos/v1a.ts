@@ -55,6 +55,10 @@ export const ROTA: Parada[] = [
   { t: 9.72 + G, em: [-188.3, 6.6, -112], olha: [-193.6, 0, -105.6], fov: 52 },
   { t: 9.94 + G, em: [-188.9, 8.9, -114.4], olha: [-195.5, 0, -107.4], fov: 52, nota: "a pegada, do alto" },
   { t: 10.28 + G, em: [-184, 9, -114], olha: [-190, 0, -100], nota: "a pegada, do alto" },
+  { t: 10.74 + G, em: [-179.4, 4.2, -104.2], olha: [-175.6, 1.9, -96], fov: 54, nota: "desce pela linha da pipa" },
+  { t: 11.0 + G, em: [-177.5, 2.2, -99.9], olha: [-175.5, 1.62, -95.6], fov: 48, foco: 4.7, nota: "espia curta: a pipa levanta a menina" },
+  { t: 11.52 + G, em: [-177.2, 2.05, -99.2], olha: [-175.45, 1.7, -95.6], fov: 47 },
+  { t: 11.74 + G, em: [-173.7, 2.9, -96.2], olha: [-167.4, 2.2, -84], fov: 50 },
 ];
 /** quem age e quando. `dist` = a câmera chegou a tantos metros */
 export const DEIXAS: Deixa[] = [
@@ -87,5 +91,5 @@ export const DEIXAS: Deixa[] = [
   { quem: "mangueira-lago", faz: "esguicha", quando: { t: 8.8 + G }, dura: 1.1 },
   { quem: "fila-lago", faz: "vira", quando: { t: 9.62 + G }, dura: 0.6 },
   { quem: "muro-lago", faz: "abaixa", quando: { t: 9.86 + G }, dura: 0.6 },
-  { quem: "crianca-pipa", faz: "puxada", quando: { t: 10.36 + G }, dura: 0.8 },
+  { quem: "crianca-pipa", faz: "puxada", quando: { t: 10.8 + G }, dura: 0.8 },
 ];
