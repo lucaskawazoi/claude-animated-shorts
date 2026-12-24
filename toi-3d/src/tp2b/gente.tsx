@@ -1,4 +1,5 @@
 // TP2 «mais FORTE a cada pessoa que ACREDITA em você» · o elenco novo do episódio. Herói, Teo, Lia, Nora, Gil, avó e turma vêm da v4 sem mexer.
+import "./caras";
 import { Def } from "../v4/atuar";
 import React from "react";
 import { V } from "../v4/l1-util";
