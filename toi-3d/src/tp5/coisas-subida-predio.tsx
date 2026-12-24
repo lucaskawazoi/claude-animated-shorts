@@ -7,6 +7,7 @@ import { Def, Pose, World, solve, viva } from "../v4/cena-util";
 import { PI, V3, cl, mix } from "../v4/num";
 import { Caixa, P, Torno, superficie } from "../pecas/formas";
 import { Caderno } from "../pecas/papel/caderno";
+import { Faixa } from "./coisas-c";
 import { Seg, TM } from "./prim5";
 
 // ---------------- o batente que entorta como borracha ----------------
@@ -55,5 +56,5 @@ export const Pontinha: React.FC<Lug> = ({ p, r = [0, 0, 0], s = 1 }) => <group p
 // ---------------- de dia ----------------
 /** a luz da janela em cheio, agora de manhã: a de `LuzJanelao` era de noite */
 export const LuzJanelaDia: React.FC = () => <><hemisphereLight args={["#fff4e0", "#e8b98a", 1.15]} /><directionalLight position={[2.2, 4.2, 5]} intensity={2.0} color="#fff0d0" /><pointLight position={[0, 1.9, -0.5]} color="#ffdca0" intensity={1.4} distance={5} decay={1.2} /></>;
-/** a faixa de prefeito, atravessada no peito do terno */
-export const FaixaNoPeito: React.FC<{ d: Def; at: (t: number) => { p: Pose; w: World }; t: number; seed: number; vida?: number }> = ({ d, at, t, seed, vida = 1 }) => { const s = at(t), j = solve(d, viva(s.p, t, seed, vida), s.w), m = j.pel.clone().lerp(j.neck, 0.52), R = d.girth * 0.425; return <group matrixAutoUpdate={false} matrix={j.root.clone().multiply(new THREE.Matrix4().compose(m, j.qc, new THREE.Vector3(1, 1, 1)))}><group rotation={[0, 0, -0.72]}><TM geo={GEO.tor} c="#ffd23f" r={[PI / 2, 0, 0]} s={[2.2 * R, 2.2 * R * d.depth, 1.5]} /><TM geo={GEO.torF} c="#38a84f" r={[PI / 2, 0, 0]} p={[0, 0.045, 0]} s={[2.26 * R, 2.26 * R * d.depth, 0.9]} noOl /><TM geo={GEO.sphM} c="#e8453b" p={[0, 0, R * d.depth * 1.15]} s={[0.17, 0.17, 0.07]} /></group></group>; };
+/** a faixa de prefeito (a de pano, com roseta, de `coisas-c`), presa no peito do terno */
+export const FaixaNoPeito: React.FC<{ d: Def; at: (t: number) => { p: Pose; w: World }; t: number; seed: number; vida?: number }> = ({ d, at, t, seed, vida = 1 }) => { const s = at(t), j = solve(d, viva(s.p, t, seed, vida), s.w), m = j.pel.clone().lerp(j.neck, 0.52); return <group matrixAutoUpdate={false} matrix={j.root.clone().multiply(new THREE.Matrix4().compose(m, j.qc, new THREE.Vector3(1, 1, 1)))}><Faixa d={d} /></group>; };
