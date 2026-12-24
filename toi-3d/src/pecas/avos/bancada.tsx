@@ -1,4 +1,6 @@
 import React from "react";
+import { CaixaCurativos, Curativo, Lanche } from "./lanche";
+import { Caixa7, Lanche7, Tira7 } from "./velho-lanche";
 import { RosquinhaGigante } from "./rosquinha";
 import { Barraca } from "./barraca";
 import { Padaria as PadariaVelha, Rosquinha as RosquinhaVelha } from "../../v4/coisas-l5";
@@ -30,6 +32,11 @@ export const PECAS: Peca[] = [
   { nome: "avo-mangueira", cx: [5.6, 6.4, 3.4], ry: 0.35, alto: 0.02, luz: "rua", nova: ({ t }) => <Mangueira t={t} /> },
   { nome: "avo-tronco", cx: [1.6, 1.9, 1.2], c: [0, 0.9, 0], ry: 0.35, alto: 0.05, luz: "rua", nova: ({ t }) => <Mangueira t={t} /> },
   { nome: "avo-muda", cx: [0.7, 1.15, 0.6], ry: 0.4, alto: 0.25, luz: "rua", nova: ({ t }) => <Muda t={t} /> },
+  { nome: "avo-lanche", cx: [0.5, 0.26, 0.3], ry: 0.4, alto: 0.4, nova: () => <><Lanche p={[-0.13, 0, 0]} r={[0, 0.3, 0]} /><Lanche p={[0.13, 0, 0.02]} r={[0, 0.3, 0]} outro /></>, hoje: () => <><Lanche7 p={[-0.13, 0, 0]} r={[0, 0.3, 0]} /><Lanche7 p={[0.13, 0, 0.02]} r={[0, 0.3, 0]} outro /></> },
+  { nome: "avo-lanche-a", cx: [0.56, 0.24, 0.3], ry: 0.4, alto: 0.6, nova: () => <><Lanche p={[-0.14, 0, 0]} r={[0, 0.25, 0]} aberto={1} mordida={0.6} /><Lanche p={[0.19, 0, 0.02]} r={[0, 0.35, 0]} outro azul={0.8} /></>, hoje: () => <><Lanche7 p={[-0.14, 0, 0]} r={[0, 0.25, 0]} aberto={1} /><Lanche7 p={[0.19, 0, 0.02]} r={[0, 0.35, 0]} outro azul={0.8} /></> },
+  { nome: "avo-caixa", cx: [0.42, 0.3, 0.3], ry: 0.5, alto: 0.5, nova: () => <CaixaCurativos velha={1} tesoura />, hoje: () => <Caixa7 velha={1} /> },
+  { nome: "avo-caixa-a", cx: [0.42, 0.36, 0.34], ry: 0.5, alto: 0.6, nova: () => <CaixaCurativos abre={1} sobra={16} tesoura />, hoje: () => <Caixa7 abre={1} sobra={16} /> },
+  { nome: "avo-curativo", cx: [0.3, 0.17, 0.05], c: [0, 0.06, 0], ry: 0.3, parede: true, nova: () => <><Curativo p={[-0.075, 0.115, 0.017]} r={[0, 0, 0.1]} sem={1} /><Curativo p={[0.075, 0.105, 0.017]} r={[0, 0, -0.12]} sem={2} /><Curativo p={[-0.065, 0.04, 0.017]} r={[0, 0, 0.06]} sem={0} /><Curativo p={[0.05, -0.012, 0.008]} em sem={2} /><Curativo p={[0.1, -0.016, 0.008]} r={[0, 0, -0.06]} em sem={1} /></>, hoje: () => <><Tira7 p={[-0.075, 0.115, 0.01]} r={[0, 0, 0.1]} /><Tira7 p={[0.075, 0.105, 0.01]} r={[0, 0, -0.12]} /><Tira7 p={[-0.065, 0.04, 0.01]} r={[0, 0, 0.06]} /><Tira7 p={[0.05, -0.012, 0.01]} em /><Tira7 p={[0.1, -0.016, 0.01]} r={[0, 0, -0.06]} em /></> },
   { nome: "avo-rosquinha", cx: [3, 3, 1.1], c: [0, 1.52, 0], ry: 0.45, alto: 0.02, luz: "rua", nova: () => <group position={[0, 1.51, 0]}><RosquinhaGigante s={1.4} giro={0.35} /></group>, hoje: () => <group position={[0, 1.51, 0]}><RosquinhaVelha s={1.4} giro={0.35} /></group> },
   { nome: "avo-barraca", cx: [6, 6.6, 3], c: [0, 3, 0], ry: 0.4, alto: 0.0, luz: "rua", nova: ({ t }) => <Barraca t={t} nos={3} fios={2} />, hoje: ({ t }) => <group scale={1.25}><PadariaVelha t={t} /></group> },
 ];
