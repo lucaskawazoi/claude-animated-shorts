@@ -1,0 +1,20 @@
+// TP12 · o filme na linha do tempo da voz. Cada cena mora no seu `cenaNN.tsx`; cena sem desenho vira um cartão com o número.
+import React from "react";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { Filme, Plano, fonteVoz } from "../v4/palco";
+import { FilmeCidade, PlanoC } from "../cidade/cena";
+import type { Plano12 } from "./util";
+import VOZ12 from "./voz.json";
+import { CENA01 } from "./cena01";
+import { CENA12 } from "./cena12";
+import { CENA13 } from "./cena13";
+import { CENA14 } from "./cena14";
+export const FIM12 = 842.88;
+/** começo de cada cena na voz */
+export const INI = [0, 29.93, 86.29, 138.9, 175.87, 315.13, 340.2, 358.49, 390.99, 411.05, 453.85, 534.83, 552.46, 637.69, 655.75, 740.4, 754.33, 792.59, 807.2];
+const L: Record<number, Plano12[]> = { 1: CENA01, 12: CENA12, 13: CENA13, 14: CENA14 };
+const cartao = (n: number): Plano12 => ({ id: `vazia-${n}`, t0: INI[n - 1], f: () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#f4f0e4", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#8a84a8", fontWeight: 800 }}>{n}</AbsoluteFill> }) });
+export const TODOS12: Plano12[] = INI.flatMap((_, i) => L[i + 1] ?? [cartao(i + 1)]).sort((a, b) => a.t0 - b.t0);
+{ const ids = new Set<string>(); for (const p of TODOS12) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
+export const Ep12: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { fonteVoz.v = VOZ12 as number[]; const fr = useCurrentFrame(), { fps } = useVideoConfig(), t = lista ? lista[Math.min(fr, lista.length - 1)] : fr / fps; let i = TODOS12.length - 1; while (i > 0 && t < TODOS12[i].t0 - 1e-6) i--;
+  return TODOS12[i].cidade ? <FilmeCidade planos={TODOS12 as unknown as PlanoC[]} fim={FIM12} leve={leve} lista={lista} hora={3} /> : <Filme planos={TODOS12 as Plano[]} fim={FIM12} leve={leve} lista={lista} />; };

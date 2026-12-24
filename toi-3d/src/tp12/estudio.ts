@@ -1,7 +1,2 @@
-import { dePlanos } from "../pecas/estudio/planos";
-import { ESBOCO } from "./esboco";
-import { CENA01 } from "./cena01";
-import type { Plano } from "../v4/palco";
-/** todos os planos do filme, em ordem de tempo; as provas do branco ficam depois do fim */
-export const TODOS: Plano[] = [...CENA01, { ...ESBOCO[0], id: "fim", t0: 842.9 }, ...ESBOCO.map((p) => ({ ...p, t0: p.t0 + 900 }))];
-export const estudio = dePlanos(TODOS);
+// Fotos de plano no estúdio, de cidade também: ALVO=src/tp12/estudio.ts src/pecas/estudio/ver.sh 13d@0.5,05g@0.8 folha.jpg
+export { estudio } from "./fotos";
