@@ -5,6 +5,7 @@ import { F, M, seq } from "../v4/cena-util";
 import { PI, V3, cl, ease, kf, kf3, mix, sm } from "../v4/num";
 import { both } from "../v4/util-l2";
 import { rnd } from "../v4/num";
+import { tremor } from "../v4/efeitos";
 import type { SaidaC } from "../cidade/cena";
 import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { AVO, MAE } from "../elenco/adultos";
@@ -40,7 +41,7 @@ const p01f = (c: Ctx): SaidaC => { const cam: Cam = { p: [0, 1.35, 0.9], l: [0, 
   const A: [any, number, number][] = [[MAE, -1.5, 4.4], [VIZINHO, -0.5, 4.8], [AVO, 0.55, 4.4], [NOIVA, 1.6, 4.8]], K: [any, number, number][] = [[TEO, -2.3, 3.8], [LIA, 0.02, 3.6], [TURMA[4], 2.3, 3.9]];
   return praca(c, cam, <>{A.map(([d, x, z], i) => { const at = (u: number) => ({ ...cima(i)(u), w: { pos: [x, 0, z] as V3, ry: PI } }); return typeof d === "function" ? React.createElement(d, { key: i, at, t: c.tt, t0: 0, cam: cam.p, q: 900, seed: i }) : <Vivo key={i} d={d} at={at} t={c.tt} t0={0} cam={cam.p} q={900} seed={i + 2} />; })}
     {K.map(([d, x, z], i) => <Vivo key={`k${i}`} d={d} at={(u) => ({ p: seq(u, [[0, [F.neutro, { gy: 0.3 }]], [0.8, [F.desconfia, { ny: x < 0 ? -0.7 : 0.7, np: -0.25, gy: 0.5 }], 0.25]]), w: { pos: [x, 0, z] as V3, ry: PI } })} t={c.tt} t0={0} cam={cam.p} q={768} seed={i + 9} />)}<Povo G={roda(10, () => ({ ...F.mentira, ...seco, np: -0.5, gy: 1 }))} cam={cam.p} t={c.t} /></>, { foco: [0, 1.4, 4.5], faixa: 3 }); };
-const p01g = (c: Ctx): SaidaC => { const cam: Cam = { p: [0.55, 0.3, 1.45], l: [0.04, 0.3, 0.5], fov: 22 }, preto = c.tt > 0.62 && c.tt < 0.74; return praca(c, cam, COM_COLO(c, cam.p, {}, { ag: 0.2 + 0.16 * sm(0.55, 0.62, c.tt) }), { foco: [0.1, 0.3, 0.6], faixa: 0.5, boke: 2, tremor: 0.03 * Math.exp(-Math.max(0, c.tt - 0.62) * 8) * (c.tt > 0.62 ? 1 : 0), ...(preto ? { dom: <div style={{ position: "absolute", inset: 0, background: "#000" }} /> } : {}) } as any); };
+const p01g = (c: Ctx): SaidaC => { const cam: Cam = { p: [0.55, 0.3, 1.45], l: [0.04, 0.3, 0.5], fov: 22 }, preto = c.tt > 0.62 && c.tt < 0.74; return praca(c, cam, COM_COLO(c, cam.p, {}, { ag: 0.2 + 0.16 * sm(0.55, 0.62, c.tt) }), { foco: [0.1, 0.3, 0.6], faixa: 0.5, boke: 2, tremor: tremor(c.tt, [[0.62, 0.03]]), ...(preto ? { dom: <div style={{ position: "absolute", inset: 0, background: "#000" }} /> } : {}) } as any); };
 /** ele encolhe até caber na sombra de um bolso */
 const p01h = (c: Ctx): SaidaC => { const u = ease("io", cl((c.tt - 0.5) / (c.d - 1))), s = mix(MIL, TAM(1), Math.pow(u, 0.35)), cam: Cam = { p: kf3(u, [[0, [1.6, 1.6, 12]], [1, [0.25, 1.0, 2.1]]]), l: kf3(u, [[0, [0, 3.4, 0]], [1, [0, 0.82, 0.55]]]), fov: mix(46, 30, u) };
   return praca(c, cam, <><Quase p={[0, mix(0.9, 0.62, u), mix(-1.4, 0.86, u)]} s={s} t={c.t} pose="senta" f={{ ...feliz, sorri: 1 }} rabo={0.6} topete={0.5} idade={0} /><Ele t={c.tt} cam={cam.p} o={u > 0.4 ? { ...F.sorriso, sweat: 0, line: 0, np: 0.3, gy: -0.6, ag: 0, sh: 0, m0: [-0.12, -0.42, 0.6], m1: [-0.12, -0.42, 0.6] } : {}} /></>, { foco: [0, mix(2, 0.85, u), 0.6], faixa: mix(10, 1.2, u) }); };

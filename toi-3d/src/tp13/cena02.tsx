@@ -1,2 +1,80 @@
-import { Plano13 } from "./util";
-export const CENA02: Plano13[] = [];
+// 2 · Sala, a noite anterior ao dia um · e o corredor, a câmera que volta na última cena (`CAM_CORREDOR`). ESBOÇO
+import React from "react";
+import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
+import { B, F, M, seq } from "../v4/cena-util";
+import { PI, V3, cl, ease, kf, mix, rnd, sm } from "../v4/num";
+import { P0, both } from "../v4/util-l2";
+import { tremor } from "../v4/efeitos";
+import type { SaidaC } from "../cidade/cena";
+import { PONTOS } from "../cidade/pontos";
+import { DUDA, HEROI, LIA } from "../elenco/gente";
+import { VOCE } from "../elenco/heroi";
+import { IRMA } from "../elenco/lia";
+import { FILA } from "../elenco/duda";
+import { TURNO } from "../elenco/mae";
+import { MochilaLia } from "../elenco/objetos";
+import { Mae } from "../elenco/objetos-adultos";
+import { HEROI_PIJAMA as HP } from "../pecas/roupa/pijama";
+import { Corredor, LuzCorredor } from "../pecas/casa/corredor";
+import { P, superficie } from "../pecas/formas";
+import { CE } from "../pecas/quarto/medidas";
+import { Sofa } from "../v4/gente-fila";
+import { Plano13, cena, fala, naSala, noQuarto } from "./util";
+
+/** o sofá da sala, no lugar da poltrona; ele com 8 anos */
+export const SOFA: V3 = [-0.12, 0, -1.08], K = 0.5;
+export const OSofa: React.FC = () => <Sofa p={SOFA} s={1.05} c="#e8785f" d="#b8503f" />;
+/** deitado de costas, a cabeça para −x (esquerda da tela): `p` = onde fica o quadril, já na altura do colchão */
+export const Deitado: React.FC<{ d?: any; p: V3; ry?: number; rz?: number; at: (u: number) => any; t: number; cam: V3; k?: number; q?: number; seed?: number }> = ({ d = HP, p, ry = PI / 2, rz = 0, at, t, cam, k = K, q = 1024, seed = 1 }) => <group position={p} rotation={[0, ry, rz]}><Vivo d={d} at={(u) => ({ p: at(u), w: { pos: [0, -0.5 * k, 0], ry: 0, k } })} t={t} t0={0} cam={cam} q={q} seed={seed} semMola vida={0.4} /></group>;
+const DEITA = { fx: -PI / 2, np: 0.12, ag: 0, tu: 2.1, m0: [0.24, -0.88, 0.12] as V3, m1: [0.2, -0.6, 0.45] as V3, h0: "solta" as const, h1: "solta" as const, f0: [0.08, 0, 0.05] as V3, f1: [0.08, 0, 0.05] as V3, p0: 0.6, p1: 0.6 };
+const FINGE = { ...F.dormindo, mo: 0, mc: 0.35, mw: 0.42, b0: -0.12, b1: -0.12 };
+const NO_SOFA: V3 = [SOFA[0] + 0.12, 0.7, SOFA[2] + 0.1];
+/** a coberta que ele arrasta: faixa de pano no chão, com ondinha */
+export const Arrasta: React.FC<{ p: V3; ry?: number; L?: number; c?: string }> = ({ p, ry = 0, L = 1.15, c = "#6f8fe0" }) => <group position={p} rotation={[0, ry, 0]}><P geo={superficie("tp13-arrasta", (u, v) => [(u - 0.5) * (0.34 + 0.42 * v), 0.42 * Math.pow(1 - v, 3) + 0.018 + 0.03 * Math.abs(Math.sin(v * 11 + u * 3)) + 0.012 * Math.sin(u * 17), -v * L], 26, 40, 0.012)} m="toalha" c={c} /></group>;
+
+const p02a = (c: Ctx): Saida => { const { tt } = c, cam: Cam = { p: [mix(-0.75, -0.6, cl(tt / 4)), 1.12, 0.62], l: [-0.42, 0.7, -1.02], fov: 34 };
+  return naSala(c, cam, <><OSofa /><Deitado p={NO_SOFA} t={tt} cam={cam.p} q={1400} at={(u) => seq(u, [[0, [FINGE, DEITA, { ny: 0.55 }]], [1.1, [{ mc: 0.8, b0: 0.15, b1: 0.15 }], 0.3], [1.9, [{ mc: 0.35, b0: -0.12, b1: -0.12 }], 0.2]])} /></>, { foco: [-0.5, 0.75, -0.95], faixa: 0.9, boke: 1.6 }); };
+/** de dia, na rua: a Lia de cinco anos leva as duas mochilas e assobia; ele leva a lancheira */
+export const RUA_ESCOLA = { cam: { p: [-152.2, 1.25, -53.4], l: [-147.6, 0.72, -57.6], fov: 40 } as Cam, de: [-150.6, 0, -57.2] as V3 };
+const p02b = (c: Ctx): SaidaC => { const { tt } = c, v = 0.62, x = (d: number) => RUA_ESCOLA.de[0] + d + v * tt, z = RUA_ESCOLA.de[2], cam: Cam = { ...RUA_ESCOLA.cam, l: [RUA_ESCOLA.cam.l[0] + 0.45 * tt, 0.72, -57.6] };
+  const lia = (u: number) => ({ p: P0({ ...IRMA.anda(v * u * IRMA.passo), mo: 0.14, mr: 1, mw: 0.3, np: -0.12, cp: 0.12 }), w: { pos: [x(1.55), 0, z] as V3, ry: PI / 2 - 0.35, k: 0.37 } }), ele = (u: number) => ({ p: P0({ ...VOCE.anda(v * u * VOCE.passo), ...F.dor, o0: 0.3, o1: 0.3, cp: 0.38, np: 0.15, sweat: 0.8, line: 0, ...both([0.12, -0.8, 0.35]) }), w: { pos: [x(0.35), 0, z + 0.1] as V3, ry: PI / 2 - 0.35, k: K } });
+  return { arte: 2, cam, foco: [x(1), 0.7, z], faixa: 3, nos: <><Vivo d={LIA} at={lia} t={tt} t0={0} cam={cam.p} q={900} seed={3} costas={<><MochilaLia pula={Math.abs(Math.sin(tt * 6))} /><group position={[0, 0.34, -0.2]} scale={1.15}><MochilaLia pedras={0} /></group></>} /><Vivo d={HEROI} at={ele} t={tt} t0={0} cam={cam.p} q={900} seed={1} />
+    <Vivo d={DUDA} at={(u) => ({ p: P0({ ...FILA.anda(0.9 * u * FILA.passo), ny: -0.6, gx: -0.6 }), w: { pos: [x(3.4) - 1.5 * u, 0, z - 0.9] as V3, ry: -PI / 2 + 0.35, k: 0.48 } })} t={tt} t0={0} cam={cam.p} q={768} seed={5} /></> }; };
+/** o olho abre um milímetro: a sombra dela veio */
+const p02c = (c: Ctx): Saida => { const { tt } = c, f = fala("02c", 1), cam: Cam = { p: [-0.68, 1.02, -0.28], l: [-0.55, 0.74, -0.98], fov: 27 }, sombra = sm(f + 0.35, f + 0.9, tt);
+  return naSala(c, cam, <><OSofa /><Deitado p={NO_SOFA} t={tt} cam={cam.p} q={1800} at={(u) => seq(u, [[0, [FINGE, DEITA, { ny: 0.75 }]], [f + 0.1, [{ o1: 0.42, fe: 0, gx: 0.7 }], 0.1], [f + 0.72, [{ o1: 0, fe: -1, mc: 0.7 }], 0.06]])} /><mesh position={[0.35 - 0.6 * sombra, 1.3, 0.35]} castShadow><sphereGeometry args={[0.24, 20, 14]} /><meshBasicMaterial colorWrite={false} depthWrite={false} /></mesh></>, { ab: 1 - 0.35 * sombra, foco: [-0.55, 0.75, -0.95], faixa: 0.5, boke: 2 }); };
+
+/** O CORREDOR: a câmera de 02d, 02g e 20e. Ela vem da sala (z baixo não: do fundo) até nós */
+export const CAM_CORREDOR: Cam = { p: [0.12, 0.92, 7.55], l: [0, 0.74, 3.2], fov: 33 };
+export const noCorredor = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => ({ arte: 2, vin: 0.35, ao: 0.25, cam, luz: <LuzCorredor noite fresta={0.35} />, nos: <><Corredor t={c.t} sem="fundo" />{nos}</>, ...o });
+/** ela com ele no colo: um braço embaixo, outro atrás. `z` = onde ela está; ele atravessado, de olho fechado, sorrindo para nós */
+export const NoColoDela: React.FC<{ z: number; t: number; cam: V3; fase: number; k?: number; d?: any; cara?: any; x?: number }> = ({ z, t, cam, fase, k = K, d = HP, cara = {}, x = 0 }) => { const by = 0.018 * Math.abs(Math.sin(fase));
+  return <><Mae at={() => ({ p: P0({ ...TURNO.anda(fase), ...F.sorriso, np: 0.16, gy: -0.5, m0: [0.3, -0.42, 0.72], m1: [0.3, -0.42, 0.72], h0: "aberta", h1: "aberta", cp: -0.12 }), w: { pos: [x, 0, z], ry: 0 } })} t={t} t0={0} cam={cam} q={900} seed={2} />
+    <Deitado d={d} p={[x + 0.08, 0.84 + by, z + 0.4]} ry={PI / 2 - 0.42} rz={0.2} t={t} cam={cam} k={k} q={1200} at={() => ({ ...seq(0, [[0, [FINGE, DEITA, { ny: 0.75, mc: 0.9, m1: [0.3, -0.75, 0.15] }]]]), f0: [0.08, 0.1, 0.28 + 0.05 * Math.sin(fase)], f1: [0.08, 0.1, 0.24 - 0.05 * Math.sin(fase)], ...cara })} /></>; };
+/** quatro noites, a mesma câmera */
+const p02d = (c: Ctx): Saida => { const n = Math.min(3, Math.floor(c.tt / (c.d / 4))), u = c.tt - (n * c.d) / 4, z = 3.3 + 0.85 * n * 0.35 + 0.62 * u; return noCorredor(c, CAM_CORREDOR, <NoColoDela key={n} z={z} t={c.tt} cam={CAM_CORREDOR.p} fase={z * 5.4 + n} x={0.03 * (n % 2 ? 1 : -1)} />, { foco: [0, 0.9, z + 0.4], faixa: 1.6 }); };
+const JUNTO: V3 = [-0.05, 0, -0.42];
+/** um braço, outro braço; e as costas estalam. O olho dele abre antes do dela */
+const p02e = (c: Ctx): Saida => { const { tt } = c, f = c.d - 1.15, cam: Cam = { p: [-1.72, 1.12, 0.35], l: [-0.22, 0.82, -0.72], fov: 36 }, est = sm(f, f + 0.08, tt), sobe = 0.12 * sm(f - 0.7, f - 0.05, tt) * (1 - 0.7 * est);
+  return naSala(c, cam, <><OSofa /><Mae at={(u) => ({ p: seq(u, [[0, [F.sorriso, { ag: 0.32, pit: 0.42, np: 0.2, gy: -0.6, m0: [0.2, -0.5, 0.5], m1: [0.2, -0.5, 0.5], h0: "aberta", h1: "aberta" }]], [f - 0.75, [F.forca, { line: 0, ag: 0.26, pit: 0.36 }], 0.3], [f + 0.02, [F.dor, { cp: -0.28, pit: 0.24, np: -0.25, tears: 0 }], 0.08]]), w: { pos: JUNTO, ry: PI - 0.25, w0: [[-0.55, 0.62 + sobe, -0.92], sm(0.5, 0.95, u)], w1: [[0.22, 0.6 + sobe, -0.92], sm(1.3, 1.75, u)] } })} t={tt} t0={0} cam={cam.p} q={1200} seed={2} />
+    <Deitado p={[NO_SOFA[0], NO_SOFA[1] + sobe, NO_SOFA[2]]} t={tt} cam={cam.p} q={1200} at={(u) => seq(u, [[0, [FINGE, DEITA, { ny: 0.2 }]], [f - 0.02, [F.espanto, { mo: 0.1, gx: 0.4 }], 0.06]])} /></>, { foco: [-0.4, 0.85, -0.8], faixa: 1.4, tremor: tremor(tt, [[f, 0.02]]) }); };
+const p02f = (c: Ctx): Saida => { const { tt } = c, f2 = fala("02f") + 1.35, cam: Cam = { p: [0.1, 0.92, 1.75], l: [0.02, 0.78, -0.4], fov: 38 };
+  return naSala(c, cam, <><OSofa /><Mae at={(u) => ({ p: seq(u, [[0, [F.dor, { tears: 0, line: 0, ag: 0.62, cp: 0.2, m1: [0.3, -0.5, -0.45], h1: "aberta", m0: [0.2, -0.3, 0.6], h0: "aberta" }]], [0.35, [F.sorriso, { o0: 0.7, o1: 0.7, gy: 0, np: 0.05, bags: 0.4 }], 0.3], [f2, [F.sorriso, { o0: 0.6, o1: 0.6, a0: 0.5, a1: 0.5, nr: 0.14 }], 0.3]]), w: { pos: [0.46, 0, -0.3], ry: -0.85, w0: [[-0.12, 0.8, -0.18], 0.9 * sm(0.5, 0.9, u)] } })} t={tt} t0={0} cam={cam.p} q={1400} seed={2} />
+    <Vivo d={HP} at={(u) => ({ p: seq(u, [[0, [F.espanto, B.pe, { mo: 0, gx: 0.5, tu: 0.8 }]], [0.7, [F.neutro, { gx: 0.5, gy: 0.1 }], 0.2], [f2 + 0.25, [F.murcha, { mc: -0.3, gy: -0.7, np: 0.2, sh: -0.2 }], 0.35]]), w: { pos: [-0.32, 0, -0.22], ry: 0.75, k: K } })} t={tt} t0={0} cam={cam.p} q={1400} seed={1} /></>, { foco: [0, 0.9, -0.2], faixa: 1.4 }); };
+/** ele vai sozinho pelo mesmo corredor, e o cobertor atrás, feito um rabo */
+const p02g = (c: Ctx): Saida => { const z = 3.5 + 0.55 * c.tt, fase = z * VOCE.passo; return noCorredor(c, CAM_CORREDOR, <><Vivo d={HP} at={() => ({ p: P0({ ...VOCE.anda(fase), ...F.murcha, mc: -0.2, np: 0.28, gy: -0.6, sh: -0.3, tu: 1, m1: [0.1, -0.7, -0.35], h1: "punho" }), w: { pos: [0, 0, z], k: K } })} t={c.tt} t0={0} cam={CAM_CORREDOR.p} q={1200} seed={1} /><Arrasta p={[0.14, 0, z - 0.1]} /></>, { foco: [0, 0.8, z], faixa: 1.6 }); };
+const CAMA: V3 = [CE.p[0] - 0.12, CE.y + 0.14, CE.p[2] + 0.08];
+const Coberta: React.FC = () => <P geo={superficie("tp13-cob", (u, v) => { const x = -0.35 + 1.25 * v, a = (u - 0.5) * 2, corpo = Math.max(0, 1 - Math.pow(Math.abs(a) / 0.45, 2.2)) * (0.17 - 0.05 * v); return [x, 0.03 + corpo + 0.012 * Math.sin(v * 19 + a * 5) - 0.42 * Math.pow(Math.max(0, Math.abs(a) - 0.72) / 0.28, 1.4), a * 0.62]; }, 44, 44, 0.014)} p={[CE.p[0], CE.y, CE.p[2]]} m="algodao" c="#6f8fe0" />;
+const Q = { cama: { semCob: true }, abreCort: 0.5, luar: 0.8 } as any, PORTA: V3 = [-2.28, 0, 0.72];
+const Dele: React.FC<{ t: number; cam: V3; at: (u: number) => any; q?: number }> = (a) => <><Deitado p={CAMA} {...a} /><Coberta /></>;
+const p02h = (c: Ctx): Saida => { const { tt } = c, f = fala("02h", 1), cam: Cam = { p: [0.75, 1.22, 1.55], l: [-1.75, 0.86, -0.35], fov: 40 };
+  return noQuarto(c, cam, <><Dele t={tt} cam={cam.p} at={(u) => seq(u, [[0, [F.neutro, DEITA, { ny: 0.85, gx: 0.6 }]], [0.2, [{ mo: 0.25 }], 0.1], [2.1, [{ mo: 0 }], 0.1]])} /><Mae at={(u) => ({ p: seq(u, [[0, [F.neutro, { np: 0.1 }]], [0.5, [F.neutro, { ny: 0.5, gx: 0.5 }], 0.3], [f + 0.1, [F.neutro, { ny: 0.35, np: -0.2, gx: -0.3, gy: 0.5, o0: 0.75, o1: 0.75 }], 0.4]]), w: { pos: PORTA, ry: PI / 2 - 0.1 } })} t={tt} t0={0} cam={cam.p} q={1024} seed={2} /></>, { q: Q, foco: [-1.9, 1, 0.1], faixa: 3 }); };
+/** só o rosto dela */
+const p02i = (c: Ctx): Saida => { const { tt } = c, f = fala("02i") + 1.0, cam: Cam = { p: [-1.25, 1.36, 0.95 - 0.03 * tt], l: [-2.28, 1.36, 0.72], fov: 30 };
+  return noQuarto(c, cam, <Mae at={(u) => ({ p: seq(u, [[0, [F.neutro, { np: -0.08, gx: -0.5, gy: 0.3, o0: 0.8, o1: 0.8 }]], [f, [F.neutro, { gx: 0.3, gy: -0.3, o0: 0.72, o1: 0.72, mc: 0.15, a0: 0.5, a1: 0.5, np: 0.06 }], 0.4]]), w: { pos: PORTA, ry: PI / 2 + 0.15 } })} t={tt} t0={0} cam={cam.p} q={2000} seed={2} />, { q: Q, foco: [-2.2, 1.36, 0.72], faixa: 0.6, boke: 2 }); };
+/** a mão alisa a coberta uma vez a mais do que precisa */
+const p02j = (c: Ctx): Saida => { const { tt } = c, f = fala("02j", 1), cam: Cam = { p: [-0.35, 1.1, 0.62], l: [-1.85, 0.86, -1.0], fov: 35 }, vai = kf(tt, [[0, 0], [0.7, 0], [1.3, 1], [1.7, 0], [2.4, 1], [f + 1.2, 1], [f + 1.7, 0], [f + 2.6, 1]]);
+  return noQuarto(c, cam, <><Dele t={tt} cam={cam.p} q={1600} at={(u) => seq(u, [[0, [F.neutro, DEITA, { ny: 0.95, gx: 0.8, gy: -0.1, o0: 0.75, o1: 0.75 }]], [f + 0.6, [{ o0: 1, o1: 1, gx: 0.9, gy: 0.4, a0: 0.4, a1: 0.4 }], 0.3]])} />
+    <Mae at={(u) => ({ p: seq(u, [[0, [F.sorriso, { ag: 0.5, pit: 0.3, np: 0.25, gy: -0.6, o0: 0.6, o1: 0.6 }]], [f, [F.neutro, { mc: 0.2, a0: 0.55, a1: 0.55, o0: 0.65, o1: 0.65, gy: -0.7 }], 0.4]]), w: { pos: [-1.05, 0, -0.42], ry: -PI + 0.75, w1: [[mix(-1.45, -1.0, vai), CE.y + 0.2, -1.0], 1] } })} t={tt} t0={0} cam={cam.p} q={1200} seed={2} /></>, { q: Q, foco: [-1.9, 0.9, -1.1], faixa: 1.4, boke: 1.4 }); };
+export const CENA02: Plano13[] = cena([["02a", p02a], ["02b", p02b, { cidade: true, hora: 7.3, some: ["lia"], semGente: ["casa"] }], ["02c", p02c], ["02d", p02d], ["02e", p02e], ["02f", p02f], ["02g", p02g], ["02h", p02h], ["02i", p02i], ["02j", p02j]]);
+void ease; void rnd; void M;
