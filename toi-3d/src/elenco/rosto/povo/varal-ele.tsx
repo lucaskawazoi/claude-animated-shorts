@@ -6,7 +6,7 @@ import type { Def, Pessoa, Pose } from "../../../v4/atuar";
 import { V3, cl, mix, sm } from "../../../v4/num";
 import { TM, fioLiso } from "../../../v4/malha";
 import { gau } from "../../panos";
-import { Nariz, Orelhas, cabeca, desvio, peleDe } from "../volume";
+import { Frente, Nariz, Orelhas, cabeca, desvio, peleDe } from "../volume";
 import { Cara, Rosto, cara, pesos, proprio, vai } from "../traco";
 import { Fios, polo } from "./velho";
 
@@ -46,5 +46,5 @@ const extras = (COR: string): NonNullable<Pessoa["Extras"]> => ({ p, lod, az }) 
   <Nariz lod={lod} az={az} ri={c.boch} fun={0.6 * w.ra} n={{ y: -0.108, p: [0.12, 0.094, 0.112], asa: [0.036, 0.052, -0.02], sobe: 0.1, ol: [0.45, 0.88], risco: [0.036, 0.006] }} />
   <Orelhas lod={lod} cor={cora} o={{ x: 0.515, y: -0.04, s: [0.095, 0.25, 0.19], abano: 0.95 }} />
   <TM geo={barba.set(p, c, az)} c={COR} mat={fioLiso(COR)} ol={0.6} />
-  <Fios forma={forma} p={p} az={az} cor={COR} ol={0.5} anda={0.6} fios={() => [{ w: 0.056, th: 0.04, ini: 0.62, pico: 0.36, fim: 0.08, cam: (q) => [0.008 + 0.44 * q * (1 + 0.06 * w.ri), 0.194 + 0.004 * Math.sin(q * 3) + (0.066 - 0.022 * w.ri) * q ** 1.6, 0.01 + 0.012 * Math.sin(q * Math.PI) - 0.006 * q] as V3 }]} /></>); };
+  <Frente p={p} fino><Fios forma={forma} p={p} az={az} cor={COR} ol={0.5} anda={0.6} fios={() => [{ w: 0.056, th: 0.04, ini: 0.62, pico: 0.36, fim: 0.08, cam: (q) => [0.008 + 0.44 * q * (1 + 0.06 * w.ri), 0.194 + 0.004 * Math.sin(q * 3) + (0.066 - 0.022 * w.ri) * q ** 1.6, 0.01 + 0.012 * Math.sin(q * Math.PI) - 0.006 * q] as V3 }]} /></Frente></>); };
 export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras: extras(`#${new THREE.Color(d.hairC).lerp(new THREE.Color("#a48fd6"), 0.2).getHexString()}`) }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: proprio(ROSTO) } });
