@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { Bon, At3, Quem } from "./palco3";
 import { CarteiraFio, MochilaDele } from "./coisas";
 import { Def, Pose, PoseP, World, seq } from "../v4/atuar";
-import { Alguem } from "../cidade/gente";
+import { Alguem, Multidao, Passo } from "../cidade/gente";
 import { Fixo } from "../cidade/malhas";
 import { M, Obra } from "../cidade/obra";
 import { predio } from "../cidade/quarteirao";
@@ -13,6 +13,8 @@ import { GEO, Traco } from "../v4/malha";
 import { Gato } from "../v4/coisas";
 import { PI, V3, cl, mix, rnd } from "../v4/num";
 import { noVaral } from "./centro3";
+import { teto } from "../cidade/alturas";
+import { hora } from "../cidade/horas";
 
 // ---------------- os cabos ----------------
 export type Fio = { c: THREE.CatmullRomCurve3; L: number };
@@ -108,6 +110,33 @@ const PenasV: React.FC<{ p: V3; u: number; n?: number; r?: number; h?: number }>
 export const parado = (p: V3, ry: number, pose: (t: number) => PoseP, w: (t: number) => Partial<World> = () => ({})): At3 => (t) => ({ p: seq(1, [[0, [pose(t)]]]) as Pose, w: { pos: p, ry, ...w(t) } });
 export { Bon }; export type { Quem };
 
+// ---------------- a graxa: o cabo do sol e o cabo da sombra ----------------
+const CaboGraxaV: React.FC<{ f: Fio; lane: number; de: number; ate: number; t: number; sol: boolean; k?: number; /** trecho sem gota caindo: na frente de um rosto */ livre?: [number, number] }> = ({ f, lane, de, ate, t, sol, k = 0, livre }) => { const a = Math.max(0, de), b = Math.min(f.L, ate), n = Math.max(2, Math.round((b - a) / 0.8)), P = (s: number): V3 => { const p = noFio(f, s, lane).p; return [p[0], p[1] + k * Math.sin(t * 21 + s * 0.4), p[2]]; }, i0 = Math.ceil(a / 0.55), i1 = Math.floor(b / 0.55);
+  return <Traco.Provider value={0.012}>{Array.from({ length: n }, (_, i) => <Seg key={i} a={P(mix(a, b, i / n))} b={P(mix(a, b, (i + 1) / n))} r={sol ? 0.036 : 0.026} c={sol ? "#ffb51f" : "#4b4a78"} mk="skin" ol={0.7} />)}{Array.from({ length: Math.max(0, i1 - i0) }, (_, j) => { const i = i0 + j, s = i * 0.55 + 0.2 * rnd(i), p = P(s), ry = noFio(f, s, lane).ry; if (!sol) return <TM key={i} geo={GEO.sphL} mk="skin" c={i % 2 ? "#8a88b4" : "#6f6d9e"} p={[p[0], p[1] + 0.022, p[2]]} r={[0, ry + 0.3 * (rnd(i * 3) - 0.5), 0]} s={[0.1, 0.07 + 0.03 * rnd(i * 7), 0.17]} ol={0.6} />;
+    // a gota: engorda, estica, cai; a poça em cima fica
+    const seca = livre && s > livre[0] && s < livre[1], u = ((t * 0.62 + rnd(i * 5)) % 1) * (seca ? 0.6 : 1), g = cl(u / 0.62), q = Math.max(0, u - 0.62) / 0.38; return <React.Fragment key={i}><TM geo={GEO.sphL} mk="skin" c="#ffd34d" p={[p[0], p[1] - 0.02, p[2]]} r={[0, ry, 0]} s={[0.085, 0.075, 0.19]} ol={0.5} /><TM geo={GEO.sphL} mk="skin" c="#ffd34d" p={[p[0], p[1] - 0.04 - 0.055 * g - 1.7 * q * q, p[2]]} s={[0.05 + 0.02 * g - 0.02 * q, 0.05 + 0.09 * g, 0.05 + 0.02 * g - 0.02 * q]} ol={0.5} /></React.Fragment>; })}</Traco.Provider>; };
+/** de onde saem os cabos do lago: dois mastros no telhado e uma travessa, senão a ponta fica solta no ar */
+const MastroCaboV: React.FC<{ f: Fio; lanes?: [number, number] }> = ({ f, lanes = [-3.2, 2.1] }) => { const P = lanes.map((l) => noFio(f, 0.15, l).p), ry = noFio(f, 0.15).ry; return <Traco.Provider value={0.014}>{P.map((p, i) => <React.Fragment key={i}><Seg a={[p[0], Math.max(0, teto(p[0], p[2])), p[2]]} b={[p[0], p[1] + 1.1, p[2]]} r={0.09} c={i ? "#e8453b" : "#4d8df0"} /><TM geo={GEO.sphM} c="#ffd23f" p={[p[0], p[1] + 1.2, p[2]]} s={0.3} /></React.Fragment>)}<Seg a={P[0]} b={P[1]} r={0.07} c="#c98d56" />{[-2.4, -1.35, 0, 1.35].map((l) => { const p = noFio(f, 0.15, l).p; return <TM key={l} geo={GEO.tor} c="#8f9ac0" p={p} r={[0, ry + PI / 2, 0]} s={[0.3, 0.3, 0.5]} />; })}</Traco.Provider>; };
+/** a sombra que cobre um cabo só: panos esticados em fila por cima dele, do lado de onde vem o sol (`h` = hora) */
+const FilaPanosV: React.FC<{ f: Fio; lane: number; de: number; ate: number; t: number; h: number }> = ({ f, lane, de, ate, t, h }) => { const [sx, sy, sz] = hora(h).dir, C1 = ["#5b6fd0", "#8f9be6", "#4d8df0", "#7a63c9", "#5fb0d6"], onde = (s: number, l: number, y: number): V3 => { const c = Math.cos(noFio(f, s).ry), n = Math.sin(noFio(f, s).ry), k = 1.6 * ((sx / sy) * c - (sz / sy) * n), p = noFio(f, s, lane + k + l).p; return [p[0], p[1] + y, p[2]]; }, i0 = Math.ceil(Math.max(0, de) / 1.1), i1 = Math.floor(Math.min(f.L, ate) / 1.1);
+  return <Traco.Provider value={0.012}>{Array.from({ length: Math.max(0, i1 - i0) }, (_, j) => { const i = i0 + j, s = i * 1.1, o = 0.05 * Math.sin(t * 3.1 + i * 0.9), p = onde(s + 0.55, 0, 0.78 + o), q = noFio(f, s + 0.55); return <React.Fragment key={i}><group position={p} rotation={[0, q.ry, 0.05 * Math.sin(t * 2.3 + i)]}><group rotation={[q.inc, 0, 0]}><Cx s={[1.16, 0.035, 1.04]} c={C1[i % 5]} rd={0.015} mk="body" />{[-1, 1].map((k) => <Cx key={k} s={[0.1, 0.045, 1.05]} p={[k * 0.44, 0, 0]} c="#e8ecff" rd={0.01} noOl />)}</group></group>{[-0.6, 0.6].map((l) => <Seg key={l} a={onde(s, l, 0.8)} b={onde(s + 1.1, l, 0.8)} r={0.018} c="#edca86" ol={0.6} />)}</React.Fragment>; })}</Traco.Provider>; };
+
+// ---------------- a escola em volta da largada: três andares de janela, virados para o tablado ----------------
+export const ESC6 = { x0: 126, z: -72.4, y: 5.2, passo: 2.5, vao: 1.8, cols: 10, and: 3, alt: 2.95, peito: 0.95, luz: 1.42 };
+/** `abre` 0..1 = as folhas da janela (coluna, andar) */
+const Escola6V: React.FC<{ t: number; abre?: (c: number, a: number) => number }> = ({ t, abre = () => 1 }) => { const E = ESC6, W = E.cols * E.passo, xm = E.x0 + W / 2, CJ = ["#ff7a4d", "#4d8df0", "#38b06a", "#ff7fae", "#a98bff"], topo = E.y + E.and * E.alt; return <Traco.Provider value={0.018}>
+  <Cx s={[W, E.y + E.peito, 0.34]} p={[xm, (E.y + E.peito) / 2, E.z]} c="#ffd98f" rd={0.03} />{Array.from({ length: E.and }, (_, a) => { const y0 = E.y + a * E.alt + E.peito + E.luz, y1 = a < E.and - 1 ? E.y + (a + 1) * E.alt + E.peito : topo + 0.35; return <React.Fragment key={a}><Cx s={[W, y1 - y0, 0.34]} p={[xm, (y0 + y1) / 2, E.z]} c="#ffd98f" rd={0.03} /><Cx s={[W, 0.12, 2]} p={[xm, E.y + a * E.alt - 0.06, E.z - 1.15]} c="#e2b57c" noOl /><Cx s={[W + 0.1, 0.13, 0.42]} p={[xm, y0 + 0.24, E.z]} c="#ffffff" rd={0.03} /></React.Fragment>; })}
+  <Cx s={[W, topo - E.y, 0.1]} p={[xm, (E.y + topo) / 2, E.z - 2.1]} c="#a9cdf2" noOl />{Array.from({ length: E.cols + 1 }, (_, c) => <Cx key={c} s={[c === 0 || c === E.cols ? 0.6 : E.passo - E.vao, topo - E.y, 0.36]} p={[E.x0 + c * E.passo, (E.y + topo) / 2, E.z]} c="#ffcf78" rd={0.03} />)}<Cx s={[W + 0.7, 0.22, 0.7]} p={[xm, topo + 0.42, E.z]} c="#ff8a5c" rd={0.05} />
+  {Array.from({ length: E.cols * E.and }, (_, i) => { const c = i % E.cols, a = Math.floor(i / E.cols), x = E.x0 + (c + 0.5) * E.passo, y = E.y + a * E.alt + E.peito, k = abre(c, a), co = CJ[(c * 2 + a * 3) % 5]; return <React.Fragment key={i}><Cx s={[E.vao + 0.24, 0.1, 0.56]} p={[x, y - 0.03, E.z + 0.06]} c="#ffffff" rd={0.03} />{[-1, 1].map((q) => <group key={q} position={[x + (q * E.vao) / 2, y + E.luz / 2, E.z + 0.2]} rotation={[0, q * (2.15 + 0.06 * Math.sin(t * 2 + i)) * k, 0]}><Cx s={[E.vao / 2 - 0.02, E.luz, 0.06]} p={[(-q * E.vao) / 4, 0, 0]} c={co} rd={0.02} />{[-0.33, 0, 0.33].map((h) => <Cx key={h} s={[E.vao / 2 - 0.2, 0.2, 0.08]} p={[(-q * E.vao) / 4, h, 0]} c="#ffffff" rd={0.02} noOl />)}</group>)}
+    {/* desenhos pregados na parede */}{[0, 1, 2].map((h) => (rnd(i * 5 + h) > 0.35 ? <Cx key={h} s={[0.26, 0.32, 0.03]} p={[x - 0.5 + 0.5 * h, y - 0.42, E.z + 0.19]} r={[0, 0, 0.16 * (rnd(i + h * 3) - 0.5)]} c={["#ffffff", "#bfe8ff", "#ffe27a", "#ffc3d8", "#c9f2b5"][(i + h * 2) % 5]} rd={0.01} ol={0.5} /> : null))}</React.Fragment>; })}</Traco.Provider>; };
+/** a escola inteira nas janelas, três por vão. `sobe(i)` 0..1 = quanto cada um já apareceu; `para` = para onde olham; `v` 260 = pulam e acenam para a câmera */
+export const Janelas6: React.FC<{ t: number; cam: V3; para?: V3; v?: number; sobe?: (i: number, t: number) => number }> = ({ t, cam, para, v = 0.5, sobe = () => 1 }) => { const E = ESC6, n = E.cols * E.and * 3, anda: Passo = (i, x) => { const j = i % 3, w = Math.floor(i / 3), c = w % E.cols, a = Math.floor(w / E.cols), k = sobe(i, x); if (k < 0.02) return null; const px = E.x0 + (c + 0.5) * E.passo + (j - 1) * 0.54 + 0.12 * (rnd(i) - 0.5), pz = E.z - 0.5 - 0.42 * (j === 1 ? 1 : 0), y = E.y + a * E.alt + 0.28 + 0.03 * Math.abs(Math.sin(x * (5 + 2 * rnd(i)) + i)) - 1.5 * (1 - k); return { p: [px, y, pz], ry: para ? Math.atan2(para[0] - px, para[2] - pz) : 0.3 * Math.sin(x + i), fase: 0, anda: 0 }; }; return <Multidao n={n} t={t} cam={cam} anda={anda} v={v} semente={5} perto={4.5} />; };
+/** o toldo que faz a ponta escura da fila */
+export const TOL = { x0: 142.3, x1: 148.5, zp: -72.2, zb: -66.4, yp: 8.98, yb: 8.5 };
+const Toldo6V: React.FC<{ t: number }> = ({ t }) => { const T = TOL, L = Math.hypot(T.zb - T.zp, T.yp - T.yb), a = Math.atan2(T.yp - T.yb, T.zb - T.zp), n = 10, w = (T.x1 - T.x0) / n; return <Traco.Provider value={0.014}>{Array.from({ length: n }, (_, i) => <React.Fragment key={i}><Cx s={[w, 0.05, L]} p={[T.x0 + (i + 0.5) * w, (T.yp + T.yb) / 2, (T.zp + T.zb) / 2]} r={[a, 0, 0]} c={i % 2 ? "#eef1ff" : "#3f58b8"} rd={0.01} ol={0.5} /><Cx s={[w * 0.94, 0.3, 0.05]} p={[T.x0 + (i + 0.5) * w, T.yb - 0.14, T.zb + 0.02]} r={[0.12 * Math.sin(t * 2.6 + i * 0.7), 0, 0]} c={i % 2 ? "#eef1ff" : "#3f58b8"} rd={0.02} /></React.Fragment>)}{[T.x0 + 0.1, T.x1 - 0.1].map((x) => <Seg key={x} a={[x, 5.2, T.zb]} b={[x, T.yb, T.zb]} r={0.05} c="#8f9ac0" />)}</Traco.Provider>; };
+/** passadiço de tábua com corda atrás, entre `x0` e `x1`, na altura `y` */
+const PassadicoV: React.FC<{ x0: number; x1: number; z0: number; z1: number; y: number; corda?: boolean }> = ({ x0, x1, z0, z1, y, corda }) => { const n = Math.round((x1 - x0) / 0.36); return <Traco.Provider value={0.012}>{Array.from({ length: n }, (_, i) => <Cx key={i} s={[0.33, 0.07, z1 - z0 + 0.14 * rnd(i)]} p={[x0 + (i + 0.5) * ((x1 - x0) / n), y - 0.035, (z0 + z1) / 2]} r={[0, 0.04 * (rnd(i * 3) - 0.5), 0]} c={i % 7 === 3 ? "#4d8df0" : ["#d9a066", "#c98d56", "#e2b57c"][i % 3]} rd={0.014} />)}{[z0 + 0.12, z1 - 0.12].map((z) => <Cx key={z} s={[x1 - x0, 0.12, 0.1]} p={[(x0 + x1) / 2, y - 0.13, z]} c="#a96c3c" rd={0.02} />)}{corda ? Array.from({ length: 5 }, (_, i) => { const x = mix(x0 + 0.1, x1 - 0.1, i / 4), d = (x1 - x0 - 0.2) / 4; return <React.Fragment key={i}><Seg a={[x, y, z0 + 0.06]} b={[x, y + 1.0, z0 + 0.06]} r={0.035} c="#a96c3c" />{i < 4 ? <><Seg a={[x, y + 0.95, z0 + 0.06]} b={[x + d / 2, y + 0.84, z0 + 0.06]} r={0.022} c="#edca86" /><Seg a={[x + d / 2, y + 0.84, z0 + 0.06]} b={[x + d, y + 0.95, z0 + 0.06]} r={0.022} c="#edca86" /></> : null}</React.Fragment>; }) : null}</Traco.Provider>; };
+
 // ---------------- de que cada coisa é feita (arte 2) ----------------
 export const Cueca = feito("malha", CuecaV);
 export const Dobrada = feito("algodao", DobradaV);
@@ -121,3 +150,9 @@ export const Prancha = feito("madeiraPintada", PranchaV);
 export const Cesto = feito("palha", CestoV);
 export const MochilaGancho = feito("algodao", MochilaGanchoV);
 export const Penas = feito("folha", PenasV);
+export const CaboGraxa = feito("ferro", CaboGraxaV);
+export const MastroCabo = feito("metalPintado", MastroCaboV);
+export const FilaPanos = feito("algodao", FilaPanosV);
+export const Escola6 = feito("parede", Escola6V);
+export const Toldo6 = feito("algodao", Toldo6V);
+export const Passadico = feito("madeiraPintada", PassadicoV);
