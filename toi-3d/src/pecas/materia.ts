@@ -119,13 +119,16 @@ export const JOELHO = /* glsl */ `vec3 joelho(vec3 x) { if (!(x.r + x.g + x.b < 
 
 /** a pele do boneco tem joelho próprio: pára em ~93% na tela, para a cabeça ler como bola e não como chapa. `PELE` = [exposição, volta da luz 0..1 (claro, meio, sombra lavanda), calor do branco 0..1]; `LUME` = de onde a luz do rosto vem: [x, y, z no mundo, 1] ou [0, 0, 0, 0] = a primeira direcional. A `Tela` volta a [1, 0, 0]; quem ilumina a cena acerta */
 export const PELE = { value: new THREE.Vector3(1, 0, 0) }, LUME = { value: new THREE.Vector4(0, 0, 0, 0) };
-const JOELHO_PELE = /* glsl */ `uniform vec3 uPele; uniform vec4 uLume; vec3 joelhoPele(vec3 x) { if (!(x.r + x.g + x.b < 1e4)) x = vec3(.6); x *= uPele.x; vec3 a = vec3(.60), w = mix(vec3(.785, .762, .738), vec3(.80, .755, .672), uPele.z) - a; return mix(x, a + w * (1. - exp(-(x - a) / w * .92)), step(a, x)); }`;
+/** quanto a pele guarda a própria cor 0..1 sob luz colorida (sol de fim de tarde deixava o rosto laranja, noite deixava roxo; TP2, 24/12). O filme liga uma vez, na sua tela; 0 = como antes */
+export const PELE_K = { value: 0 };
+const JOELHO_PELE = /* glsl */ `uniform vec3 uPele; uniform vec4 uLume; uniform float uPeleK; vec3 joelhoPele(vec3 x) { if (!(x.r + x.g + x.b < 1e4)) x = vec3(.6); x *= uPele.x; vec3 a = vec3(.60), w = mix(vec3(.785, .762, .738), vec3(.80, .755, .672), uPele.z) - a; return mix(x, a + w * (1. - exp(-(x - a) / w * .92)), step(a, x)); }`;
 const VOLTA_PELE = /* glsl */ `{ vec3 ldF = vec3(-.45, .72, .53);
     #if NUM_DIR_LIGHTS > 0
     ldF = directionalLights[0].direction;
     #endif
     if (uLume.w > .5) ldF = normalize((viewMatrix * vec4(uLume.xyz, 1.)).xyz + vViewPosition);
     outgoingLight *= mix(vec3(1.), mix(vec3(.80, .71, .78), vec3(1.), smoothstep(-.25, 1., dot(normal, ldF))), uPele.y); }
+  { const vec3 lP = vec3(.3, .5, .2); outgoingLight = mix(outgoingLight, diffuseColor.rgb / max(dot(diffuseColor.rgb, lP), .02) * dot(outgoingLight, lP), uPeleK); }
   outgoingLight = joelhoPele(outgoingLight);`;
 
 const VS_P = /* glsl */ `varying vec3 vOP; varying vec3 vON; varying vec3 vWP; varying mat3 vNM; varying float vSe;\n`;
@@ -190,4 +193,4 @@ export const TETO = { value: 0 };
 const TETO_FS = /* glsl */ `{ vec3 xT = gl_FragColor.rgb, aT = vec3(.60), wT = vec3(.80, .79, .775) - aT; gl_FragColor.rgb = mix(xT, mix(xT, aT + wT * (1. - exp(-(xT - aT) / wT * .92)), step(aT, xT)), uTeto); }\n#include <tonemapping_fragment>`;
 THREE.MeshToonMaterial.prototype.onBeforeCompile = (s) => { s.uniforms.uTeto = TETO; s.fragmentShader = "uniform float uTeto;\n" + s.fragmentShader.replace("#include <tonemapping_fragment>", TETO_FS); };
 /** põe sombra macia e joelho num material qualquer (modelo CC0 com textura própria, toon do boneco) */
-export const amacia = <M extends THREE.Material>(m: M, chave = "ama"): M => { const antes = m.onBeforeCompile, k0 = m.customProgramCacheKey?.bind(m), pele = !!k0 && k0().startsWith("pele"); m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); if (pele) Object.assign(s.uniforms, { uPele: PELE, uLume: LUME }); s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${pele ? JOELHO_PELE : JOELHO}`).replace("#include <shadowmap_pars_fragment>", SOMBRA).replace("#include <opaque_fragment>", `${pele ? VOLTA_PELE : `outgoingLight = joelho(outgoingLight)${chave === "toon2" ? " * .9" : ""};`}\n#include <opaque_fragment>`); if (pele) s.fragmentShader = s.fragmentShader.replace(TETO_FS, "#include <tonemapping_fragment>"); }; m.customProgramCacheKey = () => `${chave}|${k0 ? k0() : ""}`; return m; };
+export const amacia = <M extends THREE.Material>(m: M, chave = "ama"): M => { const antes = m.onBeforeCompile, k0 = m.customProgramCacheKey?.bind(m), pele = !!k0 && k0().startsWith("pele"); m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); if (pele) Object.assign(s.uniforms, { uPele: PELE, uLume: LUME, uPeleK: PELE_K }); s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${pele ? JOELHO_PELE : JOELHO}`).replace("#include <shadowmap_pars_fragment>", SOMBRA).replace("#include <opaque_fragment>", `${pele ? VOLTA_PELE : `outgoingLight = joelho(outgoingLight)${chave === "toon2" ? " * .9" : ""};`}\n#include <opaque_fragment>`); if (pele) s.fragmentShader = s.fragmentShader.replace(TETO_FS, "#include <tonemapping_fragment>"); }; m.customProgramCacheKey = () => `${chave}|${k0 ? k0() : ""}`; return m; };
