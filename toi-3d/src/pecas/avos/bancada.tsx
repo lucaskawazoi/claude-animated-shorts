@@ -19,9 +19,9 @@ import { GuardaChuva } from "../../v4/gente-fila";
 import * as H from "./velho";
 import { MochilaRaio } from "./mochila";
 export const PECAS: Peca[] = [
-  { nome: "avo-mochila", cx: [0.9, 1.05, 0.8], ry: PI + 0.45, alto: 0.12, nova: () => <MochilaRaio /> },
-  { nome: "avo-mochila-a", cx: [0.9, 1.15, 0.8], ry: PI - 0.4, alto: 0.3, nova: () => <MochilaRaio aberta /> },
-  { nome: "avo-mochila-f", cx: [0.9, 1.05, 0.8], ry: 0.5, alto: 0.12, nova: () => <MochilaRaio /> },
+  { nome: "avo-mochila", cx: [0.9, 1.05, 0.8], ry: 0.45, alto: 0.12, nova: () => <group position={[0, 0.39, 0]} rotation={[0, PI, 0]}><MochilaRaio /></group> },
+  { nome: "avo-mochila-a", cx: [0.9, 1.15, 0.8], ry: -0.4, alto: 0.3, nova: () => <group position={[0, 0.39, 0]} rotation={[0, PI, 0]}><MochilaRaio aberta /></group> },
+  { nome: "avo-mochila-f", cx: [0.9, 1.05, 0.8], ry: 0.5, alto: 0.12, nova: () => <group position={[0, 0.39, 0]}><MochilaRaio /></group> },
   { nome: "avo-cadeira", cx: [1.25, 1.4, 0.72], ry: 0.95, nova: () => <CadeiraBalanco a={0.06} />, hoje: () => <H.CadeiraBalanco a={0.06} /> },
   { nome: "avo-varanda", cx: [5.4, 2.9, 3], c: [-0.2, 1.7, 0], ry: 0.45, alto: 0.12, luz: "manha", nova: ({ t }) => <group position={[0, 0.3, 0]}><Varanda t={t} semFrente /></group> },
   { nome: "avo-janela", cx: [2, 1.3, 0.5], c: [-1.72, 1.55, -1.3], ry: 0.3, luz: "manha", nova: ({ t }) => <group position={[0, 0.3, 0]}><Varanda t={t} semFrente /></group> },
