@@ -9,6 +9,7 @@ import { GEO, Seg, TM, desenho } from "../../v4/malha";
 import { Cx } from "../../v4/mundo";
 import { V3 } from "../../v4/num";
 import { MOTORISTA, PREFEITO } from "../../cidade/moradores";
+import { comum } from "../../v4/gente-fila";
 import { NaMao } from "../arte";
 import { Caixa } from "../formas";
 import { Ambiente } from "../luz";
@@ -34,8 +35,8 @@ export const MULTIDAO: Peca[] = [
   { nome: "cartola", cx: [0.6, 0.42, 0.5], c: G(0.18), ry: 0.3, alto: 0.2, nova: () => <Na y={0.02}><Cartola p={O} r={O} /></Na>, hoje: () => <Na y={0.02}><VCartola /></Na> },
   { nome: "cartola-dentro", cx: [0.6, 0.5, 0.5], c: G(0.3), ry: 0.2, alto: 0.1, nova: () => <Na y={0.42} r={[-1.95, 0, 0.2]}><Cartola p={O} r={O} /></Na> },
   { nome: "cartola-lado", cx: [0.6, 0.42, 0.5], c: G(0.18), ry: 1.25, alto: 0.5, nova: () => <Na y={0.02}><Cartola p={O} r={O} /></Na> },
-  { nome: "peruca", cx: [0.62, 0.4, 0.6], c: G(0.2), ry: 0.3, alto: 0.16, nova: () => <Na y={0.18}><Peruca p={O} r={O} /></Na>, hoje: () => <Na y={0.18}><VPeruca /></Na> },
-  { nome: "peruca-costas", cx: [0.62, 0.4, 0.6], c: G(0.2), ry: 3.6, alto: 0.25, nova: () => <Na y={0.18}><Peruca p={O} r={O} /></Na> },
+  { nome: "peruca", cx: [0.62, 0.4, 0.6], c: G(0.2), ry: 0.3, alto: 0.16, nova: () => <Na y={0.215}><Peruca p={O} r={O} /></Na>, hoje: () => <Na y={0.18}><VPeruca /></Na> },
+  { nome: "peruca-costas", cx: [0.62, 0.4, 0.6], c: G(0.2), ry: 3.6, alto: 0.25, nova: () => <Na y={0.215}><Peruca p={O} r={O} /></Na> },
   { nome: "peruca-dentro", cx: [0.62, 0.6, 0.6], c: G(0.36), ry: 0.1, alto: 0.05, nova: () => <Na y={0.4} r={[-1.5, 0, 0.2]}><Peruca p={O} r={O} /></Na> },
   { nome: "boina", cx: [0.64, 0.3, 0.7], c: G(0.1), ry: 0.4, alto: 0.35, nova: () => <Na y={0.09}><Boina p={O} r={O} /></Na>, hoje: () => <Na y={0.09}><VBoina /></Na> },
   { nome: "boina-dentro", cx: [0.64, 0.5, 0.6], c: G(0.3), ry: 0.1, alto: 0.05, nova: () => <Na y={0.32} r={[-1.5, 0, 0.1]}><Boina p={O} r={O} /></Na> },
@@ -56,6 +57,10 @@ export const MULTIDAO: Peca[] = [
   { nome: "escada-pe", cx: [0.5, 0.5, 0.3], c: G(0.2), ry: 0.5, alto: 0.15, nova: () => <NaMao><Escada p={[0, 0.01, 0]} /></NaMao> },
   { nome: "escada-costas", cx: [0.5, 0.9, 0.3], c: G(1.5), ry: 3.7, alto: 0.05, nova: () => <NaMao><Escada p={[0, 0.01, 0]} /></NaMao> },
   { nome: "cnh", cx: [0.25, 0.17, 0.05], c: G(0.09), ry: 0.25, alto: 0.12, nova: () => <NaMao><Carteira p={[0, 0.09, 0]} /></NaMao> },
+  { nome: "cnh-verso", cx: [0.25, 0.17, 0.05], c: G(0.09), ry: 3.4, alto: 0.12, nova: () => <NaMao><Carteira p={[0, 0.09, 0]} /></NaMao> },
+  { nome: "peruca-nuca", cx: [0.34, 0.22, 0.2], c: [0, 0.1, -0.2], ry: 3.3, alto: 0.1, nova: () => <Na y={0.215}><Peruca p={O} r={O} /></Na> },
+  { nome: "peruca-falha", cx: [0.34, 0.22, 0.2], c: [-0.14, 0.25, 0.12], ry: -0.55, alto: 0.4, nova: () => <Na y={0.215}><Peruca p={O} r={O} /></Na> },
+  { nome: "cabeca-chapeus", cx: [1.6, 0.8, 0.6], c: [0, 1.28, 0], ry: 0.1, alto: 0.05, nova: ({ t }) => <>{([[-0.66, 0, "#6a4a34", 0, 3], [0, 1, "#2f7fd0", 1, 8], [0.66, 2, "#d8433a", 2, 14]] as [number, number, string, number, number][]).map(([x, k, c, s, i]) => <Gente key={k} d={k === 2 ? { ...comum(i), k: 0.6 } : k ? PREF : CALVO} t={t} x={x} topo={<Chapeu k={k} c={c} seed={s} p={[0, 0.36, -0.02]} r={[-0.12, 0, 0.05]} />} />)}</> },
   { nome: "caixote", cx: [0.8, 0.43, 0.66], ry: 0.6, alto: 0.4, nova: () => <Caixote p={O} /> },
   { nome: "bolinha", cx: [0.16, 0.16, 0.16], c: G(0.075), ry: 0.4, alto: 0.3, nova: () => <NaMao><Bolinha p={[0, 0.075, 0]} /></NaMao> },
   { nome: "multidao-longe", cx: [2.2, 0.6, 0.7], c: G(0.25), ry: 0.2, alto: 0.2, nova: () => <><Na x={-0.8} y={0.02}><Cartola p={O} r={O} longe /></Na><Na x={-0.1} y={0.18}><Peruca p={O} r={O} longe /></Na><Na x={0.6} y={0.09}><Boina p={O} r={O} longe /></Na></>, hoje: VPar },
