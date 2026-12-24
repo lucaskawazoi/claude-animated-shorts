@@ -22,14 +22,23 @@ import { Corda } from "./mercado-coisas";
 import { M, Obra, mescla, rnd } from "../obra";
 import { CORREDORA, MAE_TEO, MOTORISTA, PASSANTES, VELHINHO } from "../moradores";
 import { ABERTO, Bandeiras, Fumaca, Linha, Morador, Ondas, Roupa, Um, VaralR, arbusto, arvore, bancoP, bici, bol, canteiro, cerca, cone, correio, fios, galinha, giz, hera, hidrante, lixeira, mira, pegadinha, roda, sacada, sebe, vaso } from "./casa-coisas";
+import { casaDele2 } from "../../pecas/rua/casas";
 
 const A = ENCAIXE.rua, TELHA = "#d9623f";
 /** janela da cozinha: vão no lado leste da casa (coordenadas do lugar) */
 const JAN = { x: 3.4, z: -5.5, y0: 0.98, y1: 2.2, w: 2.2 };
 
 // ---------------------------------------------------------------- parado
+/** por dentro da cozinha, visto da janela: parede quente, prateleira de louça, panelas, relógio, lâmpada */
+const cozinhaDentro = (o: Obra) => {
+  const lz = (k: number) => ({ m: M.luz, k: [0, k] as [number, number], ol: 0 }); o.cx([0.75, 1.4, -5.3], [0.08, 2.6, 4.1], "#ffc983", lz(0.62)); o.cx([2.1, 1.4, -7.28], [2.6, 2.6, 0.06], "#f7b268", lz(0.5)); o.cx([2.1, 1.4, -3.12], [2.6, 2.6, 0.06], "#f7b268", lz(0.5)); o.cx([2.1, 2.66, -5.3], [2.6, 0.06, 4.1], "#ffe2b0", lz(0.5)); o.cx([2.1, 0.05, -5.3], [2.6, 0.1, 4.1], "#c98a4a", { m: M.madeira, ol: 0 });
+  for (const y of [1.55, 2.02]) { o.cx([0.92, y, -5.4], [0.24, 0.05, 2.6], "#a8642c", { ol: 0.012 }); for (let i = 0; i < 8; i++) { const z = -6.5 + i * 0.31; if (y > 1.8 && i > 4) bol(o, [0.95, y + 0.14, z], [0.2, 0.24, 0.22], ["#e8453b", "#4fb4ff", "#ffd23f"][i % 3], { perto: false }); else o.cil([0.99, y + 0.17, z], 0.13, 0.13, 0.03, ["#ffffff", "#bfe3ff", "#ffd0dc"][i % 3], { r: [0, 0, -PI / 2], ol: 0.01 }, 30), o.cil([1.008, y + 0.17, z], 0.085, 0.085, 0.02, ["#ffd0a8", "#e6f6ff", "#fff1f4"][i % 3], { r: [0, 0, -PI / 2], ol: 0 }, 26); } }
+  for (let i = 0; i < 4; i++) { const z = -4.3 + i * 0.28; o.barra([1.0, 1.42, z], [1.0, 1.2, z], 0.012, "#6d5a4a", { ol: 0 }); o.cil([1.02, 1.0 + 0.03 * i, z], 0.1 + 0.015 * i, 0.12 + 0.015 * i, 0.12, ["#e07a3a", "#8f97ad", "#e07a3a", "#5a5470"][i], { ol: 0.01 }); }
+  o.cx([0.81, 1.26, -6.42], [0.04, 0.4, 0.5], "#e8744a", { m: M.madeira, ol: 0.012 }); o.cx([0.835, 1.26, -6.42], [0.02, 0.3, 0.4], "#cfeeff", { ol: 0 }); o.esf([0.85, 1.22, -6.42], [0.02, 0.18, 0.18], "#f3cf9a", { ol: 0.006 }); for (const [z, y, q] of [[-6.36, 1.32, 0.11], [-6.42, 1.36, 0.1], [-6.48, 1.38, 0.07]]) o.esf([0.855, y, z], [0.02, q, q], "#ff8a1f", { ol: 0.005 }); for (let i = 0; i < 7; i++) o.esf([0.86, 1.46 - 0.07 * i, -6.02 + 0.03 * (i % 2 ? 1 : -1)], [0.1, 0.1, 0.1], i % 3 ? "#fff6e6" : "#ffe0ec", { ol: 0.007 });
+  o.barra([2.2, 2.64, -5.7], [2.2, 2.3, -5.7], 0.012, "#5a3a22", { ol: 0 }); cone(o, [2.2, 2.24, -5.7], [0.46, 0.22, 0.46], "#e8453b", { ol: 0.014 }); o.esf([2.2, 2.12, -5.7], 0.16, "#fff0b8", { m: M.luz, k: [0, 1.5], ol: 0 });
+  o.cx([3.0, 0.9, JAN.z], [0.66, 0.08, 2.15], "#e08a3c", { m: M.madeira, ol: 0.014 }); o.cx([2.45, 0.25, -4.86], [0.7, 0.5, 0.8], "#4f7df0", { ol: 0.014 }); };
 /** a casa dele, com o zero no chão, no meio da frente (a frente olha para +z; corpo de z 0 a −7,5). Quem monta é `casa-dele.tsx`, que também a entrega solta */
-export const casaCorpo = (o: Obra) => { const C = "#ffcf7a", CL = "#fffaf0", md = { m: M.madeira };
+export const casaCorpo = (o: Obra) => { if (o.v2) return casaDele2(o, () => cozinhaDentro(o)); const C = "#ffcf7a", CL = "#fffaf0", md = { m: M.madeira };
   o.solido([-0.2, 1.8, -1.6], [6.6, 3.6, 3.2]); o.solido([0.6, 1.7, -5.3], [5.8, 3.4, 4.4]);
   // corpo da frente (a fachada é a `CasaDeles`): lados, empena, água de trás
   o.cx([2.95, 1.4, -1.55], [0.12, 2.8, 3.0], C, { ...md, ol: 0.03 }); o.cx([-3.36, 1.4, -1.55], [0.12, 2.8, 3.0], C, { ...md, ol: 0.03 }); o.cx([-0.2, 1.4, -3.0], [6.4, 2.8, 0.12], C, { ...md, ol: 0.03 });
@@ -39,13 +48,7 @@ export const casaCorpo = (o: Obra) => { const C = "#ffcf7a", CL = "#fffaf0", md 
   o.cx([-2.2, 1.35, -5.2], [0.14, 2.7, 4.4], C, md); o.cx([0.6, 1.35, -7.4], [5.72, 2.7, 0.14], C, md);
   o.cx([JAN.x, 0.49, JAN.z], [0.16, 0.98, 2.2], C, { ...md, ol: 0 }); o.cx([JAN.x, 2.45, JAN.z], [0.16, 0.5, 2.2], C, { ...md, ol: 0 }); o.cx([JAN.x, 1.35, -7.0], [0.16, 2.7, 0.84], C, { ...md, ol: 0 }); o.cx([JAN.x, 1.35, -3.7], [0.16, 2.7, 1.42], C, { ...md, ol: 0 }); o.barra([3.49, 0, -7.45], [3.49, 2.7, -7.45], 0.07, CL, { ol: 0.016 });
   o.em([0.6, 0, -5.2], PI / 2, () => o.aguas([0, 2.7, 0], 4.5, 5.8, 1.6, TELHA, { ol: 0.05 }, 0.42, C));
-  // por dentro, visto da janela: parede quente, prateleira de louça, panelas, relógio, lâmpada
-  const lz = (k: number) => ({ m: M.luz, k: [0, k] as [number, number], ol: 0 }); o.cx([0.75, 1.4, -5.3], [0.08, 2.6, 4.1], "#ffc983", lz(0.62)); o.cx([2.1, 1.4, -7.28], [2.6, 2.6, 0.06], "#f7b268", lz(0.5)); o.cx([2.1, 1.4, -3.12], [2.6, 2.6, 0.06], "#f7b268", lz(0.5)); o.cx([2.1, 2.66, -5.3], [2.6, 0.06, 4.1], "#ffe2b0", lz(0.5)); o.cx([2.1, 0.05, -5.3], [2.6, 0.1, 4.1], "#c98a4a", { m: M.madeira, ol: 0 });
-  for (const y of [1.55, 2.02]) { o.cx([0.92, y, -5.4], [0.24, 0.05, 2.6], "#a8642c", { ol: 0.012 }); for (let i = 0; i < 8; i++) { const z = -6.5 + i * 0.31; if (y > 1.8 && i > 4) bol(o, [0.95, y + 0.14, z], [0.2, 0.24, 0.22], ["#e8453b", "#4fb4ff", "#ffd23f"][i % 3], { perto: false }); else o.cil([0.99, y + 0.17, z], 0.13, 0.13, 0.03, ["#ffffff", "#bfe3ff", "#ffd0dc"][i % 3], { r: [0, 0, -PI / 2], ol: 0.01 }, 30), o.cil([1.008, y + 0.17, z], 0.085, 0.085, 0.02, ["#ffd0a8", "#e6f6ff", "#fff1f4"][i % 3], { r: [0, 0, -PI / 2], ol: 0 }, 26); } }
-  for (let i = 0; i < 4; i++) { const z = -4.3 + i * 0.28; o.barra([1.0, 1.42, z], [1.0, 1.2, z], 0.012, "#6d5a4a", { ol: 0 }); o.cil([1.02, 1.0 + 0.03 * i, z], 0.1 + 0.015 * i, 0.12 + 0.015 * i, 0.12, ["#e07a3a", "#8f97ad", "#e07a3a", "#5a5470"][i], { ol: 0.01 }); }
-  o.cx([0.81, 1.26, -6.42], [0.04, 0.4, 0.5], "#e8744a", { m: M.madeira, ol: 0.012 }); o.cx([0.835, 1.26, -6.42], [0.02, 0.3, 0.4], "#cfeeff", { ol: 0 }); o.esf([0.85, 1.22, -6.42], [0.02, 0.18, 0.18], "#f3cf9a", { ol: 0.006 }); for (const [z, y, q] of [[-6.36, 1.32, 0.11], [-6.42, 1.36, 0.1], [-6.48, 1.38, 0.07]]) o.esf([0.855, y, z], [0.02, q, q], "#ff8a1f", { ol: 0.005 }); for (let i = 0; i < 7; i++) o.esf([0.86, 1.46 - 0.07 * i, -6.02 + 0.03 * (i % 2 ? 1 : -1)], [0.1, 0.1, 0.1], i % 3 ? "#fff6e6" : "#ffe0ec", { ol: 0.007 });
-  o.barra([2.2, 2.64, -5.7], [2.2, 2.3, -5.7], 0.012, "#5a3a22", { ol: 0 }); cone(o, [2.2, 2.24, -5.7], [0.46, 0.22, 0.46], "#e8453b", { ol: 0.014 }); o.esf([2.2, 2.12, -5.7], 0.16, "#fff0b8", { m: M.luz, k: [0, 1.5], ol: 0 });
-  o.cx([3.0, 0.9, JAN.z], [0.66, 0.08, 2.15], "#e08a3c", { m: M.madeira, ol: 0.014 }); o.cx([2.45, 0.25, -4.86], [0.7, 0.5, 0.8], "#4f7df0", { ol: 0.014 });
+  cozinhaDentro(o);
   // moldura, venezianas, floreira de temperos
   for (const z of [-6.62, -4.38]) o.cx([3.46, 1.6, z], [0.2, 1.36, 0.12], CL, { ol: 0.016 }); o.cx([3.46, 2.26, JAN.z], [0.22, 0.12, 2.4], CL, { ol: 0.016 }); o.cx([3.56, 0.93, JAN.z], [0.46, 0.09, 2.5], CL, { ol: 0.018 });
   for (const [z, r] of [[-7.08, 0.12], [-3.92, -0.12]] as const) { o.cx([3.54, 1.6, z], [0.06, 1.32, 0.78], "#38a0a8", { r: [0, r, 0], ol: 0.016 }); for (let i = 0; i < 6; i++) o.cx([3.58, 1.12 + i * 0.19, z], [0.04, 0.1, 0.62], "#5fc4cc", { r: [0, r, 0], ol: 0.006, perto: true }); }
@@ -145,7 +148,7 @@ const uso = (o: Obra) => { // mangueira laranja serpenteando, com um nó inchado
   // a casa de vocês: batente com riscos de altura, telhado remendado com lona, tábua e telha de outra cor, chinelo e pato esquecidos lá em cima
 };
 /** o uso da casa dele, no mesmo zero de `casaCorpo` */
-export const casaUso = (o: Obra) => { for (const x of [-1.47, -0.33]) o.cx([x, 1.08, -7.56], [0.14, 2.16, 0.1], "#fffaf0", { ol: 0.014 }); [0.62, 0.78, 0.9, 1.05, 1.14, 1.32].forEach((y, i) => { o.cx([-1.47, y, -7.62], [0.16, 0.03, 0.02], ["#e8453b", "#17a38f"][i % 2], { ol: 0 }); o.esf([-1.3, y + 0.02, -7.62], 0.07, ["#ff8a3c", "#17a38f"][i % 2], { ol: 0.006 }); });
+export const casaUso = (o: Obra) => { if (o.v2) return; /* já vem em `casaDele2` */ for (const x of [-1.47, -0.33]) o.cx([x, 1.08, -7.56], [0.14, 2.16, 0.1], "#fffaf0", { ol: 0.014 }); [0.62, 0.78, 0.9, 1.05, 1.14, 1.32].forEach((y, i) => { o.cx([-1.47, y, -7.62], [0.16, 0.03, 0.02], ["#e8453b", "#17a38f"][i % 2], { ol: 0 }); o.esf([-1.3, y + 0.02, -7.62], 0.07, ["#ff8a3c", "#17a38f"][i % 2], { ol: 0.006 }); });
     o.em([0.6, 0, -5.2], PI / 2, () => { const R = (u0: number, f0: number, u1: number, f1: number, c: string, m: number = M.telha, d = 0.05) => { const p = (u: number, f: number): V3 => [u, 2.468 + 1.832 * f + d, 3.32 * (1 - f) + d * 0.5]; o.quad(p(u0, f0), p(u1, f0), p(u1, f1), p(u0, f1), c, { m }, [0, 0, u1 - u0, (f1 - f0) * 3.7]); }; R(0.5, 0.18, 1.6, 0.5, "#4f8fe8", M.liso); R(-0.6, 0.52, 0.1, 0.78, "#f0a03a"); R(-1.9, 0.1, -1.2, 0.3, "#e87f5c"); R(-0.2, 0.08, 0.35, 0.24, "#ffcf7a", M.madeira, 0.07); for (const [u, f] of [[0.56, 0.2], [1.54, 0.2], [0.56, 0.48], [1.54, 0.48]]) o.esf([u, 2.54 + 1.832 * f, 3.36 * (1 - f)], 0.12, "#8a8fa8", { ol: 0.01 }); const q = (u: number, f: number, h: number): V3 => [u, 2.5 + 1.832 * f + h, 3.32 * (1 - f) + 0.05]; o.esf(q(-0.9, 0.26, 0.16), [0.42, 0.26, 0.3], "#ffd43a", { ol: 0.014 }); o.esf(q(-0.74, 0.28, 0.36), 0.22, "#ffd43a", { ol: 0.012 }); o.esf(q(-0.6, 0.28, 0.35), [0.12, 0.06, 0.1], "#ff8a3c", { ol: 0.008 }); }); };
 const usoRua = (o: Obra) => {
   // amarelinha de desenho (peixe, coração, lua, estrela) e gol de chinelo

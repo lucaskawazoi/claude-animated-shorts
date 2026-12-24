@@ -3,12 +3,10 @@
 import * as THREE from "three";
 import { M, Obra, Op, cor3, guarda, mescla, rnd } from "../../cidade/obra";
 import { PI, V3, mix, sm } from "../../v4/num";
-import { adesivo, chapa, fita, grade, malaL, pinta, pino, poe, ret, ru, torno, tubo, vao } from "./veiculo";
+import { adesivo, chapa, copo, fita, grade, malaL, pinta, pino, poe, ret, ru, torno, tubo, vao } from "./veiculo";
 
 const LIS = { m: M.liso } as const, VER = { m: M.verniz } as const, CR = { m: M.cromo } as const, ME = { m: M.metal } as const, MAD = { m: M.madeira } as const, COU = { m: M.borracha } as const;
 const Y = "#ffd23f", OURO = "#ffcf5a", ACO = "#c6cde0", P = "#2b2a4a", ESC = "#1d1a2c", CREME = "#fff2d0", COBRE = "#d9814a", FUL = "#2a2438";
-/** torno em pé que olha para fora do próprio eixo em toda a altura (funil, boca de sino). `dentro` vira */
-const copo = (o: Obra, [x, y, z]: V3, perfil: [number, number][], n: number, cor: string, op: Op, dentro = false) => poe(o, grade(perfil.map(([r, h]) => Array.from({ length: n }, (_, j): V3 => { const a = (j / n) * 2 * PI; return [x + r * Math.cos(a), y + h, z + r * Math.sin(a)]; })), { anel: true, c: (i) => [x, y + perfil[i][1], z], dentro }), cor, op);
 /** pino olhando para fora do eixo x (rebite de cinta) */
 const rebites = (o: Obra, x: number, y: number, r: number, n: number, cor: string, a0 = -0.6, a1 = PI + 0.6) => { for (let i = 0; i < n; i++) { const a = mix(a0, a1, (i + 0.5) / n), d: V3 = [0, Math.sin(a), Math.cos(a)]; torno(o, [x, y + r * d[1], r * d[2]], d, [[0.02, -0.003], [0.015, 0.012], [0, 0.017]], 5, cor, ME); } };
 /** roda de ferro: aba, pista, raios, cubo, e na motriz o contrapeso e o pino da biela */

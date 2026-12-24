@@ -16,6 +16,7 @@ import { poste } from "../quarteirao";
 import { biciAluno } from "../../pecas/rua/veiculo";
 import { AvenidaGente, reservado } from "./avenida-gente";
 import { BUS, Flamulas, Peca, VidroTopete, carro, disco, guincho, naPista, onibus, poca, quadro, rb, traco, vidroM } from "./rio-coisas";
+import { florSolta } from "../../pecas/rua/mobilia";
 
 const V = 6, T0 = 17.9, VOLTA = 464, abre = (x: number) => sm(33, 43, Math.abs(x));
 const zE = (x: number) => mix(-1.55, 1.1, abre(x)), zW = (x: number) => mix(-4.0, -6.7, abre(x)), zA = (x: number) => mix(-1.55, -0.9, abre(x)), zB = (x: number) => mix(-4.0, -4.7, abre(x));
@@ -32,7 +33,7 @@ const biciQ = (t: number, rol = 0) => { const x = xBici(t), q = naPista(x, -2.75
 // ---------------- o que não anda: postes na rampa, floreiras no guarda-corpo, mirantes na cabeceira da ponte
 const fixo = (o: Obra) => {
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const x = s * (40 + i * 11.5), n = i % 2 ? 1 : -1; if (Math.abs(x) > 90) continue; poste(o, x, n > 0 ? 3.0 : -8.6, pisoAv(x) + 0.2, n > 0 ? PI : 0); }
-  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const x = s * (34.5 + i * 5.6), y = pisoAv(x), z = i % 2 ? 3.2 : -8.8; rb(o, [x, y + 0.98, z], [1.5, 0.3, 0.34], "#b5654a", 0.05, { m: M.madeira, r: [0, 0, Math.atan(6.96 / 60) * -s] }); for (let k = 0; k < 6; k++) o.esf([x - 0.6 + k * 0.24, y + 1.2 + 0.08 * rnd(i * 7 + k) - s * 0.115 * (-0.6 + k * 0.24), z + 0.08 * (k % 2 ? 1 : -1)], 0.24 + 0.1 * rnd(k + i), ["#4fae52", "#ff7ab8", "#ffd23f", "#4fae52", "#e8453b", "#5fbd55"][(k + i) % 6], { m: M.folha, ol: 0.014, perto: true }); }
+  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const x = s * (34.5 + i * 5.6), y = pisoAv(x), z = i % 2 ? 3.2 : -8.8; rb(o, [x, y + 0.98, z], [1.5, 0.3, 0.34], "#b5654a", 0.05, { m: M.madeira, r: [0, 0, Math.atan(6.96 / 60) * -s] }); for (let k = 0; k < 6; k++) florSolta(o, [x - 0.6 + k * 0.24, y + 1.2 + 0.08 * rnd(i * 7 + k) - s * 0.115 * (-0.6 + k * 0.24), z + 0.08 * (k % 2 ? 1 : -1)], 0.24 + 0.1 * rnd(k + i), ["#4fae52", "#ff7ab8", "#ffd23f", "#4fae52", "#e8453b", "#5fbd55"][(k + i) % 6], { m: M.folha, ol: 0.014, perto: true }); }
   // placas só de ícone: um ônibus de brinquedo no topo do poste do ponto
   for (const [x, z] of [[-97, 3.6], [97, -9.2]]) { o.cil([x, 0.14, z], 0.07, 0.07, 3, "#5b5680", { m: M.metal, ol: 0.02 }); rb(o, [x, 3.3, z], [1.3, 0.56, 0.4], "#ffc42e", 0.1); for (const k of [-0.36, 0.36]) disco(o, [x + k, 3.02, z], 0.13, 0.46, "#2a2440", "z", { ol: 0.016 }); for (const k of [-0.4, 0, 0.4]) rb(o, [x + k, 3.38, z], [0.28, 0.2, 0.42], "#2f3d6e", 0.03, { m: M.vidro, ol: 0 }); }
 };
