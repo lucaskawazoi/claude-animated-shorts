@@ -1,4 +1,5 @@
 // TP5 · cena 8 · Casa de madrugada, jantar, escola, rua às seis: a conta que não para. A batida é a mesma (toc, toc). O rosto dele nunca aparece: de costas até pôr o saco.
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { Onibus as Onibus7 } from "../pecas/parque/onibus";
 import { BairroNovo, PosteFino } from "./rua-noite";
@@ -6,8 +7,8 @@ import { arte2 } from "../pecas/arte";
 import * as THREE from "three";
 import { ell } from "../paint";
 import { PI, V3, cl, kf, mix, rnd, sm } from "../v4/num";
-import { GEO, INK, Seg, TM, desenho, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, INK, desenho, toonM } from "../v4/malha";
+
 import { ArbustoA as Arbusto, ArvoreA as Arvore } from "./rua-noite";
 import { Sol } from "./luz5";
 import type { Cam, Ctx, Saida } from "../v4/palco";

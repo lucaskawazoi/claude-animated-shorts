@@ -1,4 +1,5 @@
 // TP5 · cena 15 · amanhece na praça: de quem é a mão que eu estava segurando. Coordenadas de `CASA5`: zero na soleira da casa caída, +z = para dentro da praça (oeste), +x = sul; a roda-gigante em z ≈ 8,5; o sol nasce atrás da casa (−z).
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { arte2 } from "../pecas/arte";
 import * as M5 from "../pecas/parque/multidao";
@@ -9,8 +10,8 @@ import { Multidao } from "../cidade/gente";
 import { F, M, PoseP, seq, soma, solve } from "../v4/cena-util";
 import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO } from "../v4/malha";
+
 import { Ciscos } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { AvoE, GilE } from "../elenco/objetos-adultos";
 import { IRMA } from "../elenco/lia";

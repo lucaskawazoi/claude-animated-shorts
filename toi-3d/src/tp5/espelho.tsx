@@ -1,5 +1,6 @@
 // Espelhos do TP5. O reflexo é um boneco de verdade, desenhado antes numa imagem transparente (`Imagens`, um ângulo por boneco) e posto DENTRO do vidro por
 // profundidade: cada camada fica um pouco mais longe, como dois espelhos frente a frente. Cem Lias custam cinco. Vidro, trinca, pano e queda são função do tempo.
+import { TM } from "./prim5";
 import React from "react";
 import * as THREE from "three";
 import { createPortal, useFrame } from "@react-three/fiber";
@@ -8,7 +9,7 @@ import { arte2 } from "../pecas/arte";
 import { mat } from "../pecas/materia";
 import { EspelhoParque } from "../pecas/parque/espelho";
 import type { Modelo } from "../pecas/parque/moldura";
-import { GEO, TM, toonM } from "../v4/malha";
+import { GEO, toonM } from "../v4/malha";
 import { PI, V3, cl, ease, mix, ns, rnd, sm } from "../v4/num";
 
 /** largura e altura (m) do pedaço de mundo que cada imagem mostra; o chão fica em −BASE */

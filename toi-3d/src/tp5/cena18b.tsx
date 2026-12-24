@@ -1,10 +1,11 @@
 // TP5 · fim da cena 18, de «E, de noite, depois da janta, é a sua vez.» (linha 21) até o último quadro do filme. Tudo rima com a cena 4, com os papéis trocados: o quadro MESTRE é o mesmo do 04d.
 // Agora o rosto dele é o de verdade (`HEROI`), os retratos estão desvirados, o espelho está sem pano, e o cachorro de pano herdou o saco.
+import { TM } from "./prim5";
 import React from "react";
 import * as THREE from "three";
 import { ell } from "../paint";
 import { PI, kf, mix, sm } from "../v4/num";
-import { GEO, TM, desenho } from "../v4/malha";
+import { GEO, desenho } from "../v4/malha";
 import type { Cam, Ctx, Saida } from "../v4/palco";
 import { F, M, P, PoseP, seq, soma } from "../v4/cena-util";
 import { W, both } from "../v4/util-l2";

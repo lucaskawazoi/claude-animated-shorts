@@ -1,9 +1,10 @@
 // Quem é do TP5: você de saco (`Eu`), você como os outros veem (`visto`), os perdidos de cada um, e a pasta de dente no queixo.
+import { TM } from "./prim5";
 import React from "react";
 import { Vivo } from "../v4/palco";
 import * as THREE from "three";
 import { Def, Pose, World, solve, viva } from "../v4/atuar";
-import { GEO, TM, desenho, toonM } from "../v4/malha";
+import { GEO, desenho, toonM } from "../v4/malha";
 import { P, superficie } from "../pecas/formas";
 import { arte2 } from "../pecas/arte";
 import { V3, cl, ns } from "../v4/num";

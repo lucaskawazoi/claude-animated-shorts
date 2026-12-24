@@ -1,13 +1,14 @@
 // TP5 · cena 14 · a saída: oito mil pessoas de olho fechado atrás de uma menina de oito anos. A linha n é `em(14, n)`; direção em `topete-ep2/linha/tp5/direcao-12-14.md`.
 // Ela não abre o olho a cena inteira. Ele só aparece de costas. Nenhum espelho encosta em ninguém: caco é pó de luz.
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
 import { Def, F, Pose, PoseP, World, corre, seq } from "../v4/cena-util";
 import { P0 } from "../v4/util-l2";
 import { PI, V3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
 import { Ciscos, Estalo, Estrelas, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
-import { GEO, Seg, TM, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, toonM } from "../v4/malha";
+
 import { Senha } from "../v4/coisas-l4b";
 import { BEBE } from "../tp2/gente";
 import { MAE_BEBE } from "../cidade/moradores";

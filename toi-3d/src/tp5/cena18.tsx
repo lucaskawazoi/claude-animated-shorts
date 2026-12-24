@@ -1,4 +1,5 @@
 // TP5 · cena 18 · o dia seguinte: a cidade tira os panos. Linhas 1 a 20 aqui; a noite (21 a 25) é `cena18b.tsx`. Agora o rosto dele aparece, e é só ele.
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { arte2 } from "../pecas/arte";
 import { PortaCasa5, Banco5 } from "./porta5";
@@ -10,8 +11,8 @@ import { ancora } from "../cidade/mapa";
 import { F, PoseP, seq, soma, solve } from "../v4/cena-util";
 import { W3, fala } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
-import { Cx, Banco as BancoV, Vaso } from "../v4/mundo";
+import { GEO, desenho, toonM } from "../v4/malha";
+import { Banco as BancoV, Vaso } from "../v4/mundo";
 import { Poeira } from "./poeira5";
 import { Sol } from "./luz5";
 import { ParedeVao } from "../v4/quarto";

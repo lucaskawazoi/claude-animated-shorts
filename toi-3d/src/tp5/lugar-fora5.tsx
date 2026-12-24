@@ -1,11 +1,12 @@
 // A casa dos espelhos por fora, embaixo da roda-gigante (praça, −66, 58): fachada de tábua listrada com um olho enorme FECHADO em cima da porta, e um pano xadrez no lugar da porta.
 // Fica na cidade depois do filme: antes, a casa de pé; depois, um batente com um espelho só. Zero = o meio da soleira; +z = para a praça (oeste), +x = sul. A roda está em z ≈ 8,5.
+import { Seg, TM, Cx } from "./prim5";
 import { arte2 } from "../pecas/arte";
 import { CasaFora as CasaNova, Escombro as EscombroNovo } from "../pecas/parque/fachada";
 import React from "react";
 import * as THREE from "three";
-import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, desenho, toonM } from "../v4/malha";
+
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Poeira } from "./poeira5";
 import { ancora } from "../cidade/mapa";

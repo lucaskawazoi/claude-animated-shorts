@@ -1,5 +1,6 @@
 // TP5 · cena 5 · a regra: cada um vê, no rosto dele, quem mais faz falta. A mesma calçada da cena 1 (`AV`), a mesma manhã, meia hora depois.
 // Ou ele está de costas, ou estamos nos olhos de alguém: o moletom é o dele, a cabeça é a da pessoa que falta.
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import * as THREE from "three";
 import { Cam, Ctx, Vivo } from "../v4/palco";
@@ -7,8 +8,8 @@ import type { SaidaC } from "../cidade/cena";
 import { F, M, PoseP, corre, seq, soma, solve } from "../v4/cena-util";
 import { W3, viva } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO } from "../v4/malha";
+
 import { Estalo } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { SENTA } from "../v4/util-l2";
 import { VOCE } from "../elenco/heroi";

@@ -1,10 +1,11 @@
 // TP5 · cena 6 · Casa, a mesma noite: batem na porta. A batida é a da Lia (toc, toc). O rosto dele nunca aparece: de costas, pelos olhos da moça (`visto(VOZINHA)`), só a mão, ou de cima.
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { arte2 } from "../pecas/arte";
 import * as M5 from "../pecas/parque/multidao";
 import { PI, V3, cl, kf, mix, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO } from "../v4/malha";
+
 import type { Cam, Ctx, Saida } from "../v4/palco";
 import { Def, F, M, P, PoseP, seq, solve, soma } from "../v4/cena-util";
 import { W, both, mundo } from "../v4/util-l2";

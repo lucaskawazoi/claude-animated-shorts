@@ -1,4 +1,5 @@
 // TP5 · cena 02 (casa, antes do vento). A linha n desta cena é `em(2, n)`; direção em `topete-ep2/linha/tp5/direcao.md`. Todo instante sai da fala.
+import { Seg, TM, Cx } from "./prim5";
 import { Pele5 } from "./luz5";
 import { Quepe5N } from "./cenas2";
 import { Borracha5, Cama02k, Caneca5, FANTASIAS, Lapis02, Lugar02b2, Lugar02f, Muro5, PanoColher5, Parada5, Pente5, Pingo5, Prova5, Tampos02c2, Ursinho5 } from "./cenas2";
@@ -18,8 +19,8 @@ import { PI, V3, cl, ease, kick, mix, mix3, ns, rnd, sm, win } from "../v4/num";
 import { P0, SENTA, W, YS, both } from "../v4/util-l2";
 import { S } from "../v4/l1-util";
 import { dia } from "./luz5";
-import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, Traco, toonM } from "../v4/malha";
+
 import { ArbustoA as Arbusto, ArvoreA as Arvore, CasaA as Casa } from "./rua-noite";
 import { Gato, Toldo } from "../v4/coisas";
 import { NaLente, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";

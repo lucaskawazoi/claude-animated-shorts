@@ -1,12 +1,13 @@
 // TP5 · a sala da casa deles, de noite. x −2,4..2,4 · z −1,7..1,7 · pé-direito 2,5. Parede N (z −1,7) = a do esconde-esconde: a marca da testa da Lia à esquerda, a poltrona no meio,
 // a cortina curta à direita. Parede S (z 1,7) = a da rua: janela (atrás da Lia, quem está na rua vê as costas dela) e porta. L = o espelho tapado com pano. O = a passagem da cozinha.
 // `sem="S"` tira paredes para a câmera. `depois` = noite da cena 18: retratos desvirados, espelho sem pano.
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import * as THREE from "three";
 import { G, ell } from "../paint";
 import { PI, V3, cl, mix, ns, rnd, sm } from "../v4/num";
-import { GEO, INK, Placa, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, INK, Placa, Traco, desenho, toonM } from "../v4/malha";
+
 import { Dir } from "../v4/luz";
 import type { Cam } from "../v4/palco";
 import { NaMao, arte2 } from "../pecas/arte";

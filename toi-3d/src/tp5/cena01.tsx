@@ -1,14 +1,15 @@
 // TP5 · cena 1 · o vento leva o rosto dele. Manhã, avenida, em frente à feira. Direção em `topete-ep2/linha/tp5/direcao.md`.
 // O rosto não aparece: o saco, a mão, a alface, o guarda-chuva, o peixe, o ombro da dona Nora ou as próprias costas estão sempre no caminho.
 // Coordenadas da calçada (`AV`): x = leste, z = sul; a pista vai de z −1,1 a −11. O vento sopra para leste (+x).
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { Cam, Ctx, Vivo } from "../v4/palco";
 import type { SaidaC } from "../cidade/cena";
 import { F, Pose, PoseP, World, corre, seq, soma, solve } from "../v4/cena-util";
 import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, desenho, toonM } from "../v4/malha";
+
 import { GuardaChuva, comum } from "../v4/gente-fila";
 import { Estalo, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { VOCE } from "../elenco/heroi";

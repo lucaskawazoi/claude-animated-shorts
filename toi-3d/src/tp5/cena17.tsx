@@ -1,5 +1,6 @@
 // TP5 · cena 17 · o último espelho em pé. A primeira vez que alguém vê o rosto dele: nós, a Lia e ele, ao mesmo tempo.
 // Praça (`CASA5`): o espelho no batente, em z −0,9, olhando para a praça (+z). O reflexo é verdade: o mesmo boneco, com a mesma pose, desenhado do lado de lá do plano do vidro (`Reflexo`), visto pelo vão da moldura.
+import { Seg, TM } from "./prim5";
 import React from "react";
 import * as THREE from "three";
 import { Cam, Ctx, Vivo } from "../v4/palco";
@@ -8,7 +9,7 @@ import { Multidao } from "../cidade/gente";
 import { F, PoseP, seq, soma, solve } from "../v4/cena-util";
 import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM, desenho } from "../v4/malha";
+import { GEO, desenho } from "../v4/malha";
 import { VOCE } from "../elenco/heroi";
 import { IRMA } from "../elenco/lia";
 import { Mae } from "../elenco/objetos-adultos";

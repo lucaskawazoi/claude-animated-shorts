@@ -1,13 +1,14 @@
 // TP5 · cena 13 · cem Lias, só uma de olho fechado, ainda contando. A cena forte do filme. Direção em `topete-ep2/linha/tp5/direcao.md`.
 // O caminho dela: aparece no vão do corredor (+z), passa por trás da 1ª volta de espelhos (raio 3,4), some atrás de uma moldura, aparece no vão seguinte e entra pelo lado dele (+x).
 // Os reflexos fazem o que ELE faz (`g13`); ela é a única coisa quente e a única que não repete.
+import { Seg, TM } from "./prim5";
 import React from "react";
 import * as THREE from "three";
 import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
 import { F, Pose, PoseP, World, seq, soma, solve } from "../v4/cena-util";
 import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, mix, mix3, ns, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
+import { GEO, desenho, toonM } from "../v4/malha";
 import { Ciscos, Estalo, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { DUDA } from "../elenco/gente";
 import { IRMA } from "../elenco/lia";

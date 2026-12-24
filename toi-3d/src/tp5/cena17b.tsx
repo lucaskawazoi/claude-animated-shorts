@@ -1,6 +1,7 @@
 // TP5 · cena 17, linhas 17 a 24 e 27 · o que aconteceu no dia em que ele nasceu, agora sabendo. A sala da 02j2 de novo: lá era engraçado, aqui se entende.
 // O bebê fica de costas em tudo, menos em `17z`. Quem cada um viu aparece no RETRATO que a pessoa tira do bolso e mostra ao bebê (a câmera está atrás dele: a foto olha para nós).
 // Os panos vieram DEPOIS desse dia: aqui ninguém tem pasta de dente no queixo, e o espelho de testa do médico ainda brilha.
+import { Seg, TM, Cx } from "./prim5";
 import { arte2 } from "../pecas/arte";
 import { Berco17z, Rua17v } from "./berco5";
 import { LuzAmanha5 } from "./amanha5";
@@ -13,8 +14,8 @@ import { PI, V3, cl, ease, mix, mix3, sm } from "../v4/num";
 import { W, both } from "../v4/util-l2";
 import { S } from "../v4/l1-util";
 import { dia } from "./luz5";
-import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, Traco, toonM } from "../v4/malha";
+
 import { CasaA as Casa } from "./rua-noite";
 import { Gato } from "../v4/coisas";
 import { LuzCozinha } from "./cozinha5";

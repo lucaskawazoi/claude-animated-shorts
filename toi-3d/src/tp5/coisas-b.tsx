@@ -1,4 +1,5 @@
 // TP5 · casa à noite: ferramentas das cenas 4, 6, 8 e 18b. Quem está na sala, o tricô da avó, a fila de lampião, o que cabe na mão.
+import { Seg, TM, Cx } from "./prim5";
 import { NaMao, arte2 } from "../pecas/arte";
 import { Lampiao as LampiaoNovo } from "../pecas/parque/lampiao";
 import React from "react";
@@ -6,8 +7,8 @@ import * as M5 from "../pecas/parque/multidao";
 import * as THREE from "three";
 import { ell } from "../paint";
 import { PI, V3, cl, mix, ns, rnd, sm } from "../v4/num";
-import { GEO, INK, Placa, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, INK, Placa, Traco, desenho, toonM } from "../v4/malha";
+
 import { Dir } from "../v4/luz";
 import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
 import { Def, F, P, PoseP, seq, solve } from "../v4/cena-util";

@@ -1,4 +1,5 @@
 // TP5 · cena 03 (escola, os palpites). A linha n desta cena é `em(3, n)`; direção em `topete-ep2/linha/tp5/direcao.md`. A cara do dia aqui é a de coragem.
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
 import { F, Pose, PoseP, World, anda, seq, solve } from "../v4/cena-util";
@@ -6,8 +7,8 @@ import { PI, V3, cl, ease, kick, mix, mix3, rnd, sm, win } from "../v4/num";
 import { P0, W, both, mundo } from "../v4/util-l2";
 import { S } from "../v4/l1-util";
 import { dia } from "./luz5";
-import { GEO, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
-import { Cx, Mochila } from "../v4/mundo";
+import { GEO, Traco, desenho, toonM } from "../v4/malha";
+import { Mochila } from "../v4/mundo";
 import { Pao } from "../v4/coisas-l3";
 import { Ciscos, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { Facho } from "../v4/cabine";

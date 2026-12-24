@@ -1,4 +1,5 @@
 // TP5 · cenas 12 e 14: a fila (quem é quem, com chapéu, faixa e senha), a multidão de centenas em cartaz, a porta que arrebenta, e as coisas de mão.
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { Capa5, Coxinha5 } from "./miudo5";
 import { arte2 } from "../pecas/arte";
@@ -10,9 +11,9 @@ import { Cam, Ctx, Vivo } from "../v4/palco";
 import { Def, Pose, PoseP, World, solve, viva } from "../v4/atuar";
 import { F, anda } from "../v4/cena-util";
 import { P0 } from "../v4/util-l2";
-import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
+import { GEO, desenho, toonM } from "../v4/malha";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
-import { Cx } from "../v4/mundo";
+
 import { Senha } from "../v4/coisas-l4b";
 import { comum } from "../v4/gente-fila";
 import { NoraE } from "../elenco/objetos-adultos";

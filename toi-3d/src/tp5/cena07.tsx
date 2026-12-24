@@ -1,5 +1,6 @@
 // TP5 · cena 07 · A CADEIRA. Noite de 22h40, na calçada em frente à casa. `RUA5`: x leste, z sul; a casa ao norte. Ele senta de frente para a casa: nós ficamos atrás, na nuca, ou nos olhos de quem veio ver alguém.
 // A cada senha a câmera muda de lado (bebê: esquerda; senhora: direita; bigode: esquerda) e a janela laranja diz o número; a cada número, o tricô da avó está mais comprido.
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import * as THREE from "three";
 import { Cam, Ctx, Vivo } from "../v4/palco";
@@ -9,8 +10,8 @@ import type { Passo } from "../cidade/gente";
 import { F, M, Pose, PoseP, World, seq, solve, soma } from "../v4/cena-util";
 import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, desenho, toonM } from "../v4/malha";
+
 import { Estalo, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { Ampulheta, Gato } from "../v4/coisas";
 import { BolhaL } from "../v4/lugar-banco";

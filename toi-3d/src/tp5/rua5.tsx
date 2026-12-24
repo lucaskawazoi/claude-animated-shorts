@@ -1,5 +1,6 @@
 // A rua de casa de noite, para as cenas 7, 9 e 10 (e para quem voa por cima): o rio de lampiões, a janela laranja da Lia, a cadeira, a luz de lampião na cara das pessoas, as janelas que gritam.
 // `RUA5`: zero no meio da pista, em frente à janela dela; x = leste, +z = sul. Casa deles: parede em z −8,4, janela em x 0, porta em x 2,15. Calçada norte z −4,4 a −2,4; calçada sul 2,3 a 4,5 (a cadeira). Plano de voo: sem `lugar`, coordenada do mundo.
+import { Seg, TM, Cx } from "./prim5";
 import { arte2 } from "../pecas/arte";
 import { FilaDeLampioes } from "../pecas/parque/lampiao";
 import { CadeiraEm } from "./cozinha5";
@@ -8,8 +9,8 @@ import { ParedeFora, VAO_JANELA } from "../pecas/fora/parede";
 import { JanelaFora } from "../pecas/fora/janela";
 import React from "react";
 import * as THREE from "three";
-import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, desenho, toonM } from "../v4/malha";
+
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { F, Pose, PoseP, World, seq } from "../v4/cena-util";
 import { Cam, Ctx, Vivo } from "../v4/palco";

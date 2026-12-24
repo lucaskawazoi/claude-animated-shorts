@@ -1,7 +1,8 @@
 // A casa dos espelhos (cenas 11 a 14). Você no centro (0,0,0); três voltas de espelhos olham para lá; tábua encerada, pano velho nas paredes, luz que entra pelas frestas do teto.
+import { Seg, TM } from "./prim5";
 import React from "react";
 import * as THREE from "three";
-import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
+import { GEO, desenho, toonM } from "../v4/malha";
 import { PI, V3, cl, mix, rnd } from "../v4/num";
 import { Ciscos } from "../v4/efeitos";
 import { Dir } from "../v4/luz";

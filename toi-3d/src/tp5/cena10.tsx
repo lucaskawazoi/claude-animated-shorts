@@ -1,5 +1,6 @@
 // TP5 · cena 10 · AÇÃO 2: a cidade inteira não deixa ele ir embora. Noite de 23h. Dois voos colados no saco: o do vento (10e, por cima da rua até a do Lago) e o da roda-gigante (10n, em parafuso até a porta com pano).
 // O rosto dele não aparece: nuca, saco na frente, sombra no lençol. Rua de casa = `RUA5` (x leste, z sul); voos e ruas = coordenada do mundo.
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { arte2 } from "../pecas/arte";
 import { Mesona5, Padoca5 } from "./festa5";
@@ -12,8 +13,8 @@ import { Multidao, Passo } from "../cidade/gente";
 import { F, M, Pose, PoseP, corre, seq, soma, solve } from "../v4/cena-util";
 import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, desenho, toonM } from "../v4/malha";
+
 import { Estalo, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { comum } from "../v4/gente-fila";
 import { Tabuleiro } from "../v4/coisas-10";

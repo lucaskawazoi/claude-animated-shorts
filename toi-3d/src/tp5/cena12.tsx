@@ -1,12 +1,13 @@
 // TP5 · cena 12 · a multidão entra na casa dos espelhos. A linha n é `em(12, n)`; direção em `topete-ep2/linha/tp5/direcao-12-14.md`. O reflexo é sempre o gesto DELE (`gesto12`) com a cabeça de quem falta a quem olha.
+import { TM, Cx } from "./prim5";
 import React from "react";
 import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
 import { Def, F, Pose, PoseP, corre, seq } from "../v4/cena-util";
 import { P0 } from "../v4/util-l2";
 import { PI, V3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
 import { Ciscos, Estalo, Estrelas, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
-import { GEO, TM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO } from "../v4/malha";
+
 import { BIGODE_A, BIGODE_B, GIL_MENINO, HEROI, LIA, MARIDO_MOCO, OSVALDO, PIPOCA, Pipoca, VOZINHA, visto } from "./gente5";
 import { Espelho, Img, Vidro } from "./espelho";
 import { PAINEIS, Painel, lugarDe } from "./lugar-espelhos";

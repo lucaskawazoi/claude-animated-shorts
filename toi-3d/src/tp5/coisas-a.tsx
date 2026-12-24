@@ -1,4 +1,5 @@
 // TP5 · objetos e lugares das cenas 2 e 3 (a casa de manhã e a escola). Dois voltam na cena 17: `PortaAmanha` (a mesma porta, ele crescendo) e `SalaDeParto` (quem está em volta do berço).
+import { Seg, TM, Cx } from "./prim5";
 import { CenarioAmanha5 } from "./amanha5";
 import React from "react";
 import * as H from "../pecas/parque/historia";
@@ -10,8 +11,8 @@ import { G, ell as ell0, rrect } from "../paint";
 import { Ctx, Vivo, fonteVoz, voz } from "../v4/palco";
 import { Def, F, Pose, World, fala, seq, solve } from "../v4/cena-util";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
-import { Ceu, Cx, chaoM } from "../v4/mundo";
+import { GEO, Traco, desenho, toonM } from "../v4/malha";
+import { Ceu, chaoM } from "../v4/mundo";
 import { ArbustoA as Arbusto, ArvoreA as Arvore, CasaA as Casa } from "./rua-noite";
 import { Raio } from "../v4/ator";
 import { both } from "../v4/util-l2";

@@ -1,9 +1,10 @@
 // TP5 · cena 4 · Casa, noite: o esconde-esconde. Todo gesto se pendura em `em(4, n)`. O quadro MESTRE (04d) volta em 04h e na 18.
+import { Seg, TM } from "./prim5";
 import { arte2 } from "../pecas/arte";
 import { Cafe5 } from "./miudo5";
 import React from "react";
 import { PI, V3, cl, kf, mix, sm } from "../v4/num";
-import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
+import { GEO, desenho, toonM } from "../v4/malha";
 import type { Cam, Ctx, Saida } from "../v4/palco";
 import { F, M, P, PoseP, seq, soma } from "../v4/cena-util";
 import { W, both, loc, mundo, olha } from "../v4/util-l2";

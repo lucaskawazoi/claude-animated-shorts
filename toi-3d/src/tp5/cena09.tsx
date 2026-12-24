@@ -1,5 +1,6 @@
 // TP5 · cena 09 · A ÚLTIMA NOITE. A mesma calçada da cena 7, um mês depois: a fila deu a volta na cidade. Mais roxo, mais frio, e a janela laranja. `RUA5`: x leste, z sul.
 // 09g é silêncio (a nuca dele, e nada se mexe); 09k é a frase: a cadeira cai e todo lampião para no mesmo quadro (`PAROU`).
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { Cam, Ctx } from "../v4/palco";
 import { NINGUEM } from "../cidade/cena";
@@ -7,8 +8,8 @@ import type { Passo } from "../cidade/gente";
 import { F, M, Pose, PoseP, World, seq, solve, soma } from "../v4/cena-util";
 import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, mix, mix3, rnd, sm } from "../v4/num";
-import { GEO, Seg, TM } from "../v4/malha";
-import { CadeiraPraia, Cx } from "../v4/mundo";
+import { GEO } from "../v4/malha";
+import { CadeiraPraia } from "../v4/mundo";
 import { Estalo, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { Onibus } from "../v4/coisas-l3";
 import { comum } from "../v4/gente-fila";

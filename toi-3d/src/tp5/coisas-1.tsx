@@ -1,12 +1,13 @@
 // O que as cenas de rua (1, 5, 10, 18) trazem para a cidade: o saco que voa, o vento com coisas dentro, a banca que tem alface, guarda-chuva e peixe, a bandeja de coxinha, o medalhão.
+import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { Coxinha5 } from "./miudo5";
 import { Medalhao as MedalhaoNovo } from "../pecas/parque/historia";
 import { arte2 } from "../pecas/arte";
 import { Alface5, BancaFeira5, PeixeCara5 } from "./feira5";
 import * as THREE from "three";
-import { GEO, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
-import { Cx } from "../v4/mundo";
+import { GEO, Traco, desenho, toonM } from "../v4/malha";
+
 import { Folhinha } from "../v4/efeitos";
 import { Pombo } from "../v4/coisas-l1";
 import { PI, V3, cl, mix, ns, rnd, sm } from "../v4/num";
