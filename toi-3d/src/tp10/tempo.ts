@@ -1,7 +1,7 @@
 // O relógio do filme: `narracao.json` diz quando cada linha do roteiro começa e acaba. Antes da voz é estimativa; depois, a medida (`voz/tempos.py`). Nenhum plano escreve segundo à mão.
 import N from "./narracao.json";
 export type Linha = { c: string; n: number; a: number; b: number; x: string };
-export const LINHAS = N.linhas as Linha[], FIM10 = N.fim as number;
+export const LINHAS = N.linhas as Linha[], FIM10 = (N.fim as number) + 10; // + a última imagem, sem voz
 const M = new Map(LINHAS.map((l) => [`${l.c}.${l.n}`, l]));
 /** linha n (1 em diante) da cena c */
 export const ln = (c: number, n: number): Linha => { const l = M.get(`${String(c).padStart(2, "0")}.${n}`); if (!l) throw new Error(`linha ${c}.${n} não existe`); return l; };
