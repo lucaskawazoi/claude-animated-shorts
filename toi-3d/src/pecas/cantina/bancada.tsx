@@ -26,6 +26,5 @@ export const PECAS: Peca[] = [
   { nome: "corredorescola", cx: [4.6, 2.6, 3.4], c: [0.5, 1.25, 1.5], parede: true, alto: 0.1, ry: 0.3, ...nos((t) => <CorredorBanho t={t} cam={[1, 1, 5]} vivo={{ semTarta: true }} />) },
   { nome: "escolafora", cx: [9, 7, 9], c: [0, 3.5, 3], alto: 0.12, ry: 0.3, luz: "rua", nova: ({ t }) => <><LenteLonge /><group position={[0, 0.15, 0]}><EscolaFora t={t} abre={0.75} /></group></> },
   { nome: "escolaporta", cx: [4, 3.4, 1.8], c: [0, 1.95, 0.6], alto: 0.06, ry: 0.12, luz: "rua", nova: ({ t }) => <><LenteLonge /><group position={[0, 0.15, 0]}><EscolaFora t={t} abre={0.75} /></group></> },
-  { nome: "escolaportao", cx: [3.8, 2.6, 1.2], c: [0.1, 1.35, 6.4], alto: 0.24, ry: 0.1, luz: "rua", nova: ({ t }) => <><LenteLonge /><group position={[0, 0.15, 0]}><EscolaFora t={t} abre={0.75} /></group></> },
-  { nome: "escolalado", cx: [3.6, 2, 2], c: [5.6, 1.2, 1.4], alto: 0.16, ry: -0.2, luz: "rua", nova: ({ t }) => <><LenteLonge /><group position={[0, 0.15, 0]}><EscolaFora t={t} abre={0.75} /></group></> },
+  { nome: "escolaportao", cx: [3.8, 2.6, 1.2], c: [0.7, 1.25, 6.2], alto: 0.26, ry: 0.04, luz: "rua", nova: ({ t }) => <><LenteLonge /><group position={[0, 0.15, 0]}><EscolaFora t={t} abre={0.75} /></group></> },
 ];
