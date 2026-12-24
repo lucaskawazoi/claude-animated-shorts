@@ -9,6 +9,8 @@ import { Dir, Sol } from "./luz";
 import { Halo, emis } from "./coisas";
 import { Facho } from "./cabine";
 import { Ciscos } from "./efeitos";
+import { ARTE } from "../pecas/arte";
+import { PELE } from "../pecas/materia";
 
 // ---------------- luz por hora ----------------
 export type Hora = "aurora" | "manha" | "dia" | "tarde" | "noite";
@@ -20,7 +22,7 @@ const L: Record<Hora, { sol: string; i: number; amb: number; ceu: string; chao: 
   noite: { sol: "#d3d4ff", i: 1.55, amb: 1.24, ceu: "#a9a4ff", chao: "#6354d4", dir: [0.5, 0.95, 0.8], jan: "#2b2f86" },
 };
 /** `para` + `q`: passa aos poucos da luz de uma hora para a de outra */
-export const LuzQuarto: React.FC<{ hora: Hora; alvo: V3; r?: number; far?: number; dir?: V3; k?: number; para?: Hora; q?: number }> = ({ hora, alvo, r = 2.6, far = 16, dir, k = 1, para, q = 0 }) => { const a = L[hora], b = L[para ?? hora], c = (x: string, y: string) => (q <= 0 ? x : `#${new THREE.Color(x).lerp(new THREE.Color(y), q).getHexString()}`); return <Sol alvo={alvo} r={r} far={far} dir={dir ?? a.dir} i={mix(a.i, b.i, q) * k} amb={mix(a.amb, b.amb, q) * k} cor={c(a.sol, b.sol)} ceu={c(a.ceu, b.ceu)} chao={c(a.chao, b.chao)} />; };
+export const LuzQuarto: React.FC<{ hora: Hora; alvo: V3; r?: number; far?: number; dir?: V3; k?: number; para?: Hora; q?: number }> = ({ hora, alvo, r = 2.6, far = 16, dir, k = 1, para, q = 0 }) => { /* de noite o rosto branco virava chapa: exposição menor e a volta da luz (TP6; foto de 24/12). Quem põe a sua `PELE` depois, na `luz` da cena, manda */ if (ARTE.v === 2 && hora === "noite" && !para) PELE.value.set(0.46 / Math.sqrt(k), 1, 0); const a = L[hora], b = L[para ?? hora], c = (x: string, y: string) => (q <= 0 ? x : `#${new THREE.Color(x).lerp(new THREE.Color(y), q).getHexString()}`); return <Sol alvo={alvo} r={r} far={far} dir={dir ?? a.dir} i={mix(a.i, b.i, q) * k} amb={mix(a.amb, b.amb, q) * k} cor={c(a.sol, b.sol)} ceu={c(a.ceu, b.ceu)} chao={c(a.chao, b.chao)} />; };
 export const janelaCor = (h: Hora) => L[h].jan;
 /** a cor do ar em cada hora multiplica parede e chão: à noite o papel amarelo tem de ir para o azul, não para o marrom */
 const TINTA: Record<Hora, string> = { aurora: "#fff0ee", manha: "#ffffff", dia: "#ffffff", tarde: "#fff0e0", noite: "#a5a6ff" };
