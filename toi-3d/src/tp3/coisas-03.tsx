@@ -10,6 +10,7 @@ import { Chinelo } from "./coisas";
 import { PeNu } from "./pe";
 import { ColherPauN, PratoCheioN } from "./cozinha3";
 import { arte2 } from "./novo";
+import { LasanhaN } from "./achados3";
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 
 /** prato fundo no tampo; arroz, feijão, ovo de 0 a 1 (cada um cai e assenta). Origem no centro do prato */
@@ -39,5 +40,6 @@ export const PernaVo: React.FC<{ p: V3; ry?: number; bal: number; enc: number; t
 void cl; void sm;
 
 // ---------------- de que cada coisa é feita (arte 2) ----------------
-export const Lasanha = feito("comida", LasanhaV);
+const LasanhaF = feito("comida", LasanhaV);
+export const Lasanha: typeof LasanhaF = (q) => (arte2() ? <LasanhaN {...q} /> : <LasanhaF {...q} />);
 export const Fora = feito("madeiraPintada", ForaV);

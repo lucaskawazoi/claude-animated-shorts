@@ -4,6 +4,7 @@ import { Cx, Seg, TM, feito } from "./t3";
 import { GEO, INK, Traco, toonM } from "../v4/malha";
 import { V3, mix, rnd } from "../v4/num";
 import { AlcapaoFora, arte2 } from "./novo";
+import { CaixaFioN, CascaN, SapoN } from "./achados3";
 import { PaoFrances } from "../pecas/comida/pao";
 const PI = Math.PI;
 
@@ -51,6 +52,7 @@ const PaoVelho2 = feito("pao", PaozinhoV);
 export const Paozinho: typeof PaozinhoV = (z) => (arte2() ? <group position={z.p} rotation={z.r} scale={2.85 * (z.s ?? 1)}><PaoFrances p={[0, -0.022, 0]} sem={2} /></group> : <PaoVelho2 {...z} />);
 export const VaraPesca = feito("madeiraPintada", VaraPescaV);
 export const Sacada = feito("madeiraPintada", SacadaV);
-export const Sapo = feito("cera", SapoV);
-export const Casca = feito("cera", CascaV);
-export const CaixaFio = feito("metalPintado", CaixaFioV);
+const SapoF = feito("cera", SapoV), CascaF = feito("cera", CascaV), CaixaFioF = feito("metalPintado", CaixaFioV);
+export const Sapo: typeof SapoF = (q) => (arte2() ? <SapoN {...q} /> : <SapoF {...q} />);
+export const Casca: typeof CascaF = () => (arte2() ? <CascaN /> : <CascaF />);
+export const CaixaFio: typeof CaixaFioF = (q) => (arte2() ? <CaixaFioN {...q} /> : <CaixaFioF {...q} />);

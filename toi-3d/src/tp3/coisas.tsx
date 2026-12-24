@@ -2,6 +2,7 @@
 import React from "react";
 import { Cx, Feito, Seg, TM, feito, pano } from "./t3";
 import { EscadaCordaFora, arte2 } from "./novo";
+import { CartaN } from "./achados3";
 import { ChineloN } from "./quarto3";
 import { SinoN } from "./sino3";
 import { TenisNovo } from "../pecas/oficio/tenis";
@@ -94,7 +95,8 @@ export const MochilaDele = feito("algodao", MochilaDeleV, { "#7a3b12": "couro" }
 /** declarada como função porque `PES_TEO` nasce no carregamento do arquivo, antes desta linha */
 function TenisPerto(q: React.ComponentProps<typeof TenisPertoV>) { return <Feito.Provider value="algodao"><TenisPertoV {...q} /></Feito.Provider>; }
 export const TenisCasa = feito("algodao", TenisCasaV);
-export const Carta = feito("papel", CartaV);
+const CartaF = feito("papel", CartaV);
+export const Carta: typeof CartaF = (q) => (arte2() ? <CartaN {...q} /> : <CartaF {...q} />);
 export const Dentadura = feito("louca", DentaduraV);
 export const CarteiraFio = feito("metalPintado", CarteiraFioV);
 export const Ovo = feito("liso", OvoV);
