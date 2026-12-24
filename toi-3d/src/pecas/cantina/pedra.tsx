@@ -1,7 +1,26 @@
-// A pedra onde mora o pote que ninguém abre: pedra, lasca, musgo, florzinha.
+// A pedra onde mora o pote que ninguém abre: rocha lascada em faces, topo polido de tanto apoiar o pote, musgo na sombra, florzinha que ninguém plantou e o pé gasto de quem fez força.
 import React from "react";
-import { V3 } from "../../v4/num";
-import { Caixa } from "../formas";
+import * as THREE from "three";
+import { GEO } from "../../v4/malha";
+import { PI, V3, cl, mix, rnd } from "../../v4/num";
+import { Copias, P, geo, superficie } from "../formas";
+
+const PERFIL: [number, number][] = [[0.41, 0.0], [0.425, 0.05], [0.375, 0.13], [0.345, 0.24], [0.29, 0.32], [0.262, 0.4], [0.235, 0.42]];
+const raio = (y: number) => { for (let i = 1; i < PERFIL.length; i++) if (y <= PERFIL[i][1]) { const [a, b] = [PERFIL[i - 1], PERFIL[i]]; return mix(a[0], b[0], (y - a[1]) / (b[1] - a[1])); } return 0.235; };
+/** rocha: um bloco cortado por `n` planos (as lascas) e enrugado por ruído miúdo. O topo fica plano em y 0,42 */
+export const rochaG = (sem = 0, n = 34) => geo(`rocha-${sem}-${n}`, () => { const nu = 150, nv = 60, C: [V3, number][] = Array.from({ length: n }, (_, i) => { const a = rnd(i * 3.1 + sem) * 2 * PI, e = mix(-0.15, 0.85, rnd(i * 5.7 + sem)), q: V3 = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], y0 = 0.4 * rnd(i * 7.3 + sem), r0 = raio(y0) * mix(0.84, 0.97, rnd(i * 9.1 + sem)); return [q, r0 * Math.cos(e) + y0 * Math.sin(e)]; });
+  const g = superficie(`rocha-sup-${sem}-${n}`, (u, v) => { const a = u * 2 * PI, lado = v < 0.72, y = lado ? (v / 0.72) * 0.42 : 0.42, r = lado ? raio(y) * (1 + 0.05 * Math.sin(3 * a + sem) + 0.035 * Math.sin(5 * a + sem * 2)) : 0.235 * (1 - (v - 0.72) / 0.28); const p = [Math.cos(a) * r, y, Math.sin(a) * r];
+    for (const [q, d] of C) { const k = p[0] * q[0] + p[1] * q[1] + p[2] * q[2] - d; if (k > 0 && (lado || q[1] < 0.5)) { p[0] -= q[0] * k; p[1] -= q[1] * k * 0.6; p[2] -= q[2] * k; } }
+    const f = lado ? 1 : 0.12, rz = 0.0042 * f * (Math.sin(p[0] * 71 + sem) * Math.sin(p[1] * 63 + 1) + Math.sin(p[2] * 83 + p[1] * 41) * 0.7); return [p[0] * (1 + rz * 2.4), Math.max(0, p[1] + rz), p[2] * (1 + rz * 2.4)]; }, nu, nv); return g; });
+/** pétala e folhinha: uma folha só, dobrada no meio */
+const petalaG = () => superficie("petala", (u, v) => { const k = v * 2 - 1; return [u, 0.16 * Math.sin(u * 2.6) + 0.1 * Math.abs(k), k * 0.36 * Math.sin(PI * (0.12 + 0.8 * u)) ** 0.8]; }, 10, 8, 0.02);
+export const Florzinha: React.FC<{ p: V3; r?: V3; c: string; miolo?: string; s?: number; n?: number; t?: number; sem?: number }> = ({ p, r = [0, 0, 0], c, miolo = "#ffc42e", s = 0.02, n = 6, t = 0, sem = 0 }) => { const v = 0.06 * Math.sin(t * 1.4 + sem * 3); return (<group position={p} rotation={[r[0] + v, r[1], r[2] + 0.5 * v]}><P geo={GEO.capo} p={[0, -s * 0.9, 0]} s={[s * 0.1, s * 0.95, s * 0.1]} m="folha" c="#4f9a3f" /><Copias geo={petalaG()} m="papel" c={c} o={{ lado: THREE.DoubleSide }} ms={Array.from({ length: n }, (_, i) => [[0, 0, 0], [0, (i / n) * 2 * PI + 0.2 * rnd(i + sem), 0.25 + 0.3 * rnd(i * 3 + sem)], s * mix(0.85, 1.1, rnd(i * 7 + sem))] as [V3, V3, number])} /><P geo={GEO.sphL} p={[0, s * 0.1, 0]} s={[s * 0.52, s * 0.36, s * 0.52]} m="algodao" c={miolo} o={{ m: 0.03 }} /></group>); };
+/** tufo de musgo: almofadinha felpuda com pontas */
+const Musgo: React.FC<{ p: V3; s: V3; sem: number }> = ({ p, s, sem }) => { const n = 46; return (<group position={p}><P geo={GEO.sphM} s={s} m="toalha" c={sem % 2 ? "#5aa83f" : "#468f3c"} o={{ m: 0.07 }} /><Copias geo={GEO.sphL} m="toalha" c={sem % 2 ? "#74c24e" : "#5aa845"} ms={Array.from({ length: n }, (_, i) => { const a = i * 2.4, q = Math.sqrt((i + 0.5) / n), y = Math.sqrt(1 - q * q); return [[Math.cos(a) * q * s[0] * 0.5, y * s[1] * 0.5, Math.sin(a) * q * s[2] * 0.5], [0, a, 0], 0.012 * mix(0.6, 1.3, rnd(i * 3 + sem))] as [V3, V3, number]; })} /></group>); };
 /** base 0,82 de largura, topo plano de 0,44 em y 0,42 (o pote mora ali). O pote, a lousinha e a teia vêm de fora */
-export const PedraNova: React.FC<{ t: number }> = () => (<Caixa s={[0.7, 0.42, 0.7]} p={[0, 0.21, 0]} m="pedra" c="#a79ad0" />);
-void (0 as unknown as V3);
+export const PedraNova: React.FC<{ t: number }> = ({ t }) => (<><P geo={rochaG(3)} m="pedra" c="#b3a6d8" o={{ gasto: 0.8, sob: "#e4dcf6", poeira: 1, m: 0.7, lado: THREE.DoubleSide }} />
+  {/* o topo polido, mais claro onde o pote roda e não sai */}<P geo={GEO.cyl} p={[0, 0.4192, 0]} s={[0.4, 0.004, 0.4]} m="granilite" c="#d5cbee" o={{ r: [0.12, 0.3], gasto: 0 }} /><P geo={geo("pedra-roda", () => new THREE.TorusGeometry(0.128, 0.0022, 6, 80))} p={[0, 0.4214, 0]} r={[PI / 2, 0, 0]} m="pedra" c="#8f82b8" />
+  {/* lascas caídas ao pé */}{[[0.37, 0.02, 0.27, 0.13], [-0.44, 0.016, 0.17, 0.1], [0.46, 0.01, 0.12, 0.06], [-0.3, 0.01, 0.38, 0.055]].map(([a, , b, s], i) => <P key={i} geo={rochaG(11 + i, 22)} p={[a, -0.002, b]} r={[0, i * 1.7, 0]} s={[s, s * 0.8, s * 0.85]} m="pedra" c={["#c3b8e2", "#a99ccf", "#bdb2de", "#9d90c6"][i]} o={{ m: 0.3, gasto: 1, sob: "#ece6fa" }} />)}
+  {([[-0.27, 0.14, 0.215, 0.15, 0.07, 0.11], [-0.35, 0.035, 0.13, 0.14, 0.06, 0.12], [0.31, 0.19, 0.11, 0.1, 0.05, 0.1], [0.235, 0.335, 0.115, 0.09, 0.035, 0.07], [0.37, 0.03, 0.13, 0.14, 0.055, 0.1]] as number[][]).map(([a, b, c, x, y, z], i) => <Musgo key={i} p={[a, b, c]} s={[x, y, z]} sem={i} />)}
+  <Florzinha p={[-0.3, 0.215, 0.245]} r={[0.6, 0, 0.15]} c="#ffd23f" miolo="#ff8a3c" s={0.026} t={t} sem={1} /><Florzinha p={[0.37, 0.12, 0.2]} r={[0.7, 0, -0.2]} c="#ff8fb4" s={0.024} n={5} t={t} sem={2} /><Florzinha p={[-0.4, 0.115, 0.2]} r={[0.6, 0, 0.25]} c="#fffaf0" s={0.022} n={8} t={t} sem={3} /></>);
+void cl;
