@@ -17,7 +17,8 @@ W.foto = async (ids: string[], o: any) => { await carregaTexturas(); L = (ALVO a
 W.mostra = async (i: number, leve: boolean, w: number, h: number) => { n++; const antes = quadros(); const q = (ms: number) => new Promise((r) => setTimeout(r, ms));
   flushSync(() => root.render(<Thumbnail key={W.__fixa && (!L[i].tela || W.__filme) ? "fixa" : n} component={Cena as any} inputProps={{ i, leve, w, h } as any} compositionWidth={w} compositionHeight={h} durationInFrames={1} fps={25} frameToDisplay={0} style={{ width: w, height: h }} />));
   const ate = Date.now() + 400000; for (;;) { if (Date.now() > ate) throw new Error("Timeout 400000ms no desenho: a cena não ficou pronta (não fotografo tela vazia)"); await q(25); const c = document.querySelector("canvas"); if (c && c.clientWidth > 0 && getComputedStyle(c).display !== "none" && pecasPendentes() === 0 && !W.pintando /* a cidade avisa quando a cena já foi desenhada */ && document.fonts.status === "loaded") break; }
-  if (W.__umaVez) for (;;) { if (Date.now() > ate) throw new Error("Timeout 400000ms: a tela não foi desenhada"); const d = quadros(); if (d && d.falta === 0 && d.n > (d.gl === antes?.gl ? antes!.n : 0)) break; await q(25); }
+  let pede = Date.now() + 700; // plano parado pedido 2 vezes: nada mudou, o motor não pede desenho e a espera ia até os 400 s (achado do TP3); aqui pede 1 vez
+  if (W.__umaVez) for (;;) { if (Date.now() > ate) throw new Error("Timeout 400000ms: a tela não foi desenhada"); const d = quadros(); if (d && d.falta === 0) { if (d.n > (d.gl === antes?.gl ? antes!.n : 0)) break; if (Date.now() > pede) { pede = Date.now() + 5000; ([..._roots.values()].at(-1)?.store.getState() as any)?.invalidate(); } } await q(25); }
   for (let k = 0; k < 2; k++) await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30))); return n; };
 W.raizes = _roots; // para o perfil.mjs medir quadro a quadro
 W.pronto = true;
