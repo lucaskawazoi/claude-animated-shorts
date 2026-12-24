@@ -12,6 +12,7 @@ import { achados, aviaoE, botijao, cacamba, caixaLaje, calhaTorta, camaElastica,
 import { horta2, trepa2 } from "../../pecas/rua/escola-verde";
 import { bolaPerdida } from "../../pecas/rua/lago-coisas";
 import { arte2 } from "../../pecas/arte";
+import { fundoTurma } from "../../pecas/rua/murais";
 import { DesenhosDaEscola, desenhaGiz, folhaGiz, folhasEscola } from "../../pecas/rua/giz-de-cera";
 import { bicicleta, florSolta } from "../../pecas/rua/mobilia";
 import { ninhoG2 } from "../../pecas/rua/serra-coisas2";
@@ -199,7 +200,7 @@ const lambri = (x: X) => { for (let i = 0; i < 46; i++) if (longeDele(-4.8 + 9.6
 const cartoes = (x: X) => { for (let i = 0; i < 10; i++) dentro(x, -1.8 + i * 0.4, 0, 0, 0.21, () => rabisco(x, [9, 4, 2, 0, 1, 5, 11, 6, 10, 3][i])); };
 
 /** atrás da cantina: o mural da turma (a serra com o topete, o sol, ele), sabão escorrido da pia, bola na parede; a janela fica livre à esquerda de quem olha */
-const tras = (x: X) => { poli(x, "#8fd6f2", [[-1.0, -1.7], [5.3, -1.7], [5.3, 1.0], [-1.0, 1.0]]); poli(x, "#7fcf7a", [[-1.0, 1.0], [0.4, 0.1], [2.2, -0.1], [4, 0.2], [5.3, 0.6], [5.3, 1.0]]); dentro(x, 2.4, -0.4, 0, 2.5, () => rabisco(x, 3)); dentro(x, 4.4, -1.0, 0, 1.1, () => rabisco(x, 0)); dentro(x, 0.1, -0.9, -0.1, 1.2, () => rabisco(x, 5)); dentro(x, 4.3, 0.55, 0.1, 1.1, () => rabisco(x, 7)); dentro(x, 0.6, 0.55, 0, 0.9, () => rabisco(x, 6)); for (let i = 0; i < 11; i++) palma(x, -0.7 + i * 0.56, 1.3 + 0.08 * rnd(i), 0.4, LAPIS[i % 7], 0.5 * (rnd(i * 3) - 0.5)); descasca(x, -1.7, 1.1, 0.4, 5); bolada(x, -4.0, -1.3, 1.4, 0.4); bolada(x, 3.2, 0.9, 1.2, 0.35); hera(x, -5.3, 2.2, 3.6, 1, 95); for (let i = 0; i < 3; i++) li(x, "rgba(90,70,120,0.25)", 0.07, [[-4.2 + i * 0.7, 1.32], [-4.2 + i * 0.7 + 0.03, 1.6 + 0.35 * rnd(i)]]); };
+const tras = (x: X) => { if (arte2()) fundoTurma(x); else { poli(x, "#8fd6f2", [[-1.0, -1.7], [5.3, -1.7], [5.3, 1.0], [-1.0, 1.0]]); poli(x, "#7fcf7a", [[-1.0, 1.0], [0.4, 0.1], [2.2, -0.1], [4, 0.2], [5.3, 0.6], [5.3, 1.0]]); } dentro(x, 2.4, -0.4, 0, 2.5, () => rabisco(x, 3)); dentro(x, 4.4, -1.0, 0, 1.1, () => rabisco(x, 0)); dentro(x, 0.1, -0.9, -0.1, 1.2, () => rabisco(x, 5)); dentro(x, 4.3, 0.55, 0.1, 1.1, () => rabisco(x, 7)); dentro(x, 0.6, 0.55, 0, 0.9, () => rabisco(x, 6)); for (let i = 0; i < 11; i++) palma(x, -0.7 + i * 0.56, 1.3 + 0.08 * rnd(i), 0.4, LAPIS[i % 7], 0.5 * (rnd(i * 3) - 0.5)); descasca(x, -1.7, 1.1, 0.4, 5); bolada(x, -4.0, -1.3, 1.4, 0.4); bolada(x, 3.2, 0.9, 1.2, 0.35); hera(x, -5.3, 2.2, 3.6, 1, 95); for (let i = 0; i < 3; i++) li(x, "rgba(90,70,120,0.25)", 0.07, [[-4.2 + i * 0.7, 1.32], [-4.2 + i * 0.7 + 0.03, 1.6 + 0.35 * rnd(i)]]); };
 /** o muro atrás do corredor, na altura de quem brinca: giz, bola, mão */
 const muroTras = (x: X) => { for (let i = 0; i < 9; i++) { const a = -5.6 + i * 1.4; dentro(x, a, 0.02 + 0.12 * (rnd(i * 3) - 0.5), 0.2 * (rnd(i) - 0.5), 0.62, () => rabisco(x, [0, 5, 9, 3, 2, 11, 6, 7, 8][i], i % 3 === 1 ? "#ffffff" : undefined)); if (i % 2) bolada(x, a + 0.7, -0.2, 0.9, 0.35); else palma(x, a + 0.7, 0.1, 0.28, LAPIS[i % 7], rnd(i) - 0.5); } hera(x, 6.1, 0.5, 0.9, 0.8, 97); };
 /** o oitão da cozinha: fumaça da chaminé na parede, mãos de farinha em volta da porta, marcas de engradado */

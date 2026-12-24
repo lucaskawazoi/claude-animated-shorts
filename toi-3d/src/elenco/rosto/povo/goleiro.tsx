@@ -13,6 +13,7 @@ const base = cabeca({ l: 0.985, cima: 1, baixo: 1.09, z: 1, fino: 0.05, de: 0.5,
 /** o maxilar é a parte mais larga do rosto */
 const forma = polo((x, y, z, p, o) => { base(x, y, z, p, o); const e = Math.asin(cl(y, -1, 1)); o[0] *= 1 + 0.03 * gau(e + 0.8, 0.18); if (z > 0) o[2] += 0.022 * gau(Math.atan2(x, z), 0.4) * gau(e + 0.98, 0.2); });
 export const ROSTO: Rosto = {
+  falhas: { s: 1, u: [0.67, 0.81], w: 0.0125 },
   olho: { th: 0.325, y: 0.014, w: 0.104, h: 0.086, ci: 0.012, co: -0.008, pico: 0.12, cheio: 0.86, fundo: 0.72, fcheio: 0.75, irx: 0.066, iry: 0.086, ix: 0, iy: 0.004, cor: "#b0803a", lc: 0.03, lb: 0.006, rabo: [0.016, -0.006], feliz: [0.7, 0.05] },
   sobr: { l: 0.205, g: [0.04, 0.048, 0.014], arco: 0.024, pico: 0.62, y: -0.112, x: 0.006, cai: -0.05, cor: "#7a4320", mov: 0.7, d: { y: -0.13, arco: 0.036 } },
   boca: { w: 1.08, lw: 0.026, afina: 0.45, x: 0.03, y: 0.03, arco: 0.004, canto: [0.034, 0], labio: [0.05, 0.05, 0.0095], dente: { h: 2.3, n: 8 } },
