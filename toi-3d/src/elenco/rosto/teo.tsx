@@ -25,7 +25,7 @@ export const ROSTO: Rosto = {
     // quando fala, uma sobrancelha fala junto
     c.b1 += 0.35 * sm(0.1, 0.5, mo0) * (1 - w.su) * (1 - w.ra);
     // sorriso torto, com dente
-    const solta = sm(0.5, 0.86, w.ri); c.ms = mix(c.ms, 0.72 - 0.25 * w.gar, solta); c.my += 0.25 * w.gar; c.mo += 0.42 * solta * (1 - c.mo) ** 1.5; c.te = Math.max(c.te, 0.65 * solta); c.mw *= 1 + 0.22 * solta * (1 - 0.8 * w.gar); if (c.o1 > 0.1) { vai(c, "o1", 0.88, solta); vai(c, "lb", 0.26, solta); } c.b0 -= 0.12 * solta; c.b1 += 0.02 * solta; c.a0 += 0.1 * solta; c.a1 += 0.1 * solta;
+    const solta = sm(0.5, 0.86, w.ri); c.ms = mix(c.ms, 0.72 - 0.25 * w.gar, solta); c.my += 0.25 * w.gar; c.mo += 0.42 * solta * Math.max(0, 1 - c.mo) ** 1.5; c.te = Math.max(c.te, 0.65 * solta); c.mw *= 1 + 0.22 * solta * (1 - 0.8 * w.gar); if (c.o1 > 0.1) { vai(c, "o1", 0.88, solta); vai(c, "lb", 0.26, solta); } c.b0 -= 0.12 * solta; c.b1 += 0.02 * solta; c.a0 += 0.1 * solta; c.a1 += 0.1 * solta;
     // susto: narra. Boca redonda enorme, sobrancelha no boné
     vai(c, "shk", 0.3 + 0.12 * medo, w.su); vai(c, "o0", 1.22, w.su); vai(c, "o1", 1.22, w.su); vai(c, "mo", 0.95, grande); vai(c, "mr", 1, su); vai(c, "mw", 0.98, su); vai(c, "mc", 0.1, su); vai(c, "ms", 0, su); vai(c, "te", 0, su); vai(c, "my", 0.25, grande); vai(c, "b0", 0.7, w.su); vai(c, "b1", 0.85, w.su); vai(c, "a0", 0.3, w.su); vai(c, "a1", 0.3, w.su);
     // raiva: não briga, se ofende. Beiço, e o olho vai embora
