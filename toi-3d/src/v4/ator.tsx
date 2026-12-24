@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { ell, rrect } from "../paint";
 import { V3, add3, cl, rnd, sm } from "./num";
 import { Gente, arte2 } from "../pecas/arte";
-import { Careta, SemNariz, careta } from "./careta";
+import { Careta, SemNariz, careta, entra } from "./careta";
 import { Fio } from "../pecas/cabelo";
 import { Def, J, Pessoa, Pose, World, solve, Hand } from "./atuar";
 import { FaceTex } from "./rosto";
@@ -192,7 +192,7 @@ const FT = new Map<string, FaceTex>();
 let uid = 0;
 /** de 8 m para lá, o boneco vira poucas malhas (funde.tsx); só na arte 2, para o que já saiu não mudar */
 const Junto: React.FC<React.PropsWithChildren<{ lod: number }>> = ({ lod, children }) => (lod > 0 && arte2() ? <Funde key={Math.min(2, lod)} lod={lod}>{children}</Funde> : <>{children}</>);
-export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, bone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, costas, soCabeca, ol = 1, pes, raiox = 0 }) => {
+export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, bone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, costas, soCabeca, ol = 1, pes, raiox = 0 }) => { p = entra(p);
   const key = React.useMemo(() => `${d.id}#${uid++}`, [d.id]);
   const face = React.useMemo(() => { const f = new FaceTex(q); FT.set(key, f); return f; }, [key, q]);
   React.useEffect(() => () => { face.tex.dispose(); face.mat.dispose(); FT.delete(key); }, [face, key]);
