@@ -72,8 +72,8 @@ CARETAS.convencido = { cabelo: { vento: 1 },
     sobrB(g, [[-0.33, -0.125], [-0.2, -0.165], [-0.065, -0.135]], 0.054, 0.2, 0.85, p, I); sobrB(g, [[0.075, -0.2], [0.19, -0.3], [0.345, -0.255]], 0.056, 0.85, 0.15, p, I);
     // o sorriso sobe de um lado só e mostra o dente
     const Q: P2[] = [[-0.04, 0.262], [0.07, 0.25], [0.17, 0.195], [0.232, 0.125], [0.225, 0.2], [0.165, 0.278], [0.07, 0.305]]; const K = curva(Q, true, 8); passa(g, K); g.fillStyle = "#ffffff"; g.fill(); g.strokeStyle = I; g.lineWidth = 0.026; g.lineJoin = "round"; g.stroke(); risco(g, [[-0.13, 0.243], [-0.08, 0.262], [-0.02, 0.263]], 0.027, I, 0.3, 0.9); brilho(g, 0.215, 0.168, 0.098 * L, "#e8a73a"); brilho(g, 0.215, 0.168, 0.086 * L, "#fffbe6");
-    // vento
-    for (const [y, l, o, w] of [[-1.02, 0.42, 0.1, 0.034], [-0.88, 0.28, 0.55, 0.026]] as number[][]) { const u = (t * 0.8 + o) % 1, x = mix(-1.05, 0.95, u); g.globalAlpha = q * sm(0, 0.18, u) * (1 - sm(0.8, 1, u)); const P: P2[] = [[x - l, y + 0.05], [x - l * 0.5, y], [x, y + 0.02], [x + l * 0.4, y - 0.03]]; risco(g, P, w + 0.026, I, 0.1, 0.1); risco(g, P, w, "#ffffff", 0.05, 0.05); g.globalAlpha = 1; } } };
+    // vento: nasce na ponta do topete e some a um palmo dela, afinando. Solto por cima da cabeça, dois leitores leram defeito na parede (TP4, 24/12). Só no herói: nos outros não há ponta que o segure
+    if (d.proprio?.vale) for (const [x, y, l, o, w] of [[0.8, -0.705, 0.42, 0.1, 0.04], [0.6, -0.465, 0.36, 0.6, 0.034]] as number[][]) { const u = (t * 1.1 + o) % 1, e = q * w * S(Math.PI * u), a = x, c = l * (0.5 + 0.5 * S(Math.PI * u)); if (e < 0.006) continue; const P: P2[] = [[a, y], [a + c * 0.35, y - 0.03], [a + c * 0.7, y - 0.012], [a + c, y - 0.035]]; risco(g, P, e + 0.024, I, 0.15, 0.1); risco(g, P, e, "#ffffff", 0.1, 0.05); } } };
 
 // ---------------- RAIVA · o topete pega fogo ----------------
 CARETAS.raiva = { cabelo: { pe: 0.35 },

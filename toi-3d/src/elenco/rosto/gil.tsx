@@ -29,7 +29,7 @@ export const ROSTO: Rosto = { cabe: 1.1,
     // ri com um canto só, e quase nada
     c.ms = mix(c.ms, 0.95, 0.95 * w.ri); c.mc *= 1 - 0.45 * w.ri; c.mx += 0.22 * w.ri * (1 - w.gar); c.mw *= 1 + 0.35 * w.ri; vai(c, "o1", 0.6, w.ri * (c.o1 > 0.1 ? 0.7 : 0)); vai(c, "lb", 0.2, w.ri * 0.7); c.mo *= 1 - 0.12 * w.gar; c.boch = w.ri;
     // susto: a persiana sobe inteira
-    vai(c, "shk", 0.3, w.su); vai(c, "o0", 1.3, w.su); vai(c, "o1", 1.3, w.su); vai(c, "mo", 0.3, w.su); vai(c, "mw", 0.5, w.su); vai(c, "mr", 0.9, w.su);
+    vai(c, "shk", 0.3, w.su); vai(c, "o0", 1.3, w.su); vai(c, "o1", 1.3, w.su); vai(c, "mo", 0.16, w.su); vai(c, "mw", 1.25, w.su); vai(c, "mr", 0.85, w.su); vai(c, "mc", 0, w.su); c.my -= 0.45 * w.su;
     // raiva: não abre a boca; a linha dela fica mais curta e mais reta
     vai(c, "mw", 0.42, w.ra); vai(c, "mc", -0.25, w.ra); vai(c, "te", 0, w.ra * 0.0); vai(c, "o0", 0.5, w.ra); vai(c, "o1", 0.5, w.ra);
     // mentira: confere a hora
