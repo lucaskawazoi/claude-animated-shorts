@@ -12,6 +12,7 @@ import { UC, cidadeM } from "../materia";
 import { arte2 } from "../../pecas/arte";
 import { cidade2M } from "../../pecas/rua/materia-rua";
 import { familias } from "../../pecas/rua/familias";
+import { ladosOnibus } from "../../pecas/rua/onibus-tras";
 import { carroAvenida, guinchoL, onibusFora } from "../../pecas/rua/veiculo";
 import { barcoL, rebocadorL } from "../../pecas/rua/barco";
 import { lataTinta } from "../../pecas/rua/teatro-sala";
@@ -54,7 +55,7 @@ export const BUS = { L: 8.4, chao: 0.64, jan: (i: number) => -3.35 + 1.3 * i, zp
 const sola = (x: number, z: number) => { const q = (cx: number, rx: number, rz: number) => sm(1.12, 0.62, Math.hypot((x - cx) / rx, z / rz)); return Math.max(q(1.35, 2.1, 0.86), q(-2.35, 1.35, 0.74), 0.78 * q(-0.6, 1.4, 0.56)); };
 const tetoG = () => guarda("teto-bus", () => { const nx = 56, nz = 18, P: number[] = [], U: number[] = [], I: number[] = [], y = (x: number, z: number) => 0.15 * (1 - (z / 1.12) ** 6) * (1 - (x / 4.26) ** 14) - 0.42 * sola(x, z) - (sola(x, z) > 0.9 && Math.floor((x + 20) / 0.34) % 2 ? 0.045 : 0); for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { const x = -4.26 + (8.52 * i) / nx, z = -1.12 + (2.24 * j) / nz; P.push(x, y(x, z), z); U.push(i / nx, j / nz); } for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = i * (nz + 1) + j, b = a + nz + 1; I.push(a, a + 1, b, b, a + 1, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; });
 export const onibus = (c: string, faixa: string) => (o: Obra) => { const e = mescla(c, "#40205a", 0.3), t = mescla(c, "#ffffff", 0.35), { jan, zp, vidro: [v0, v1] } = BUS;
-  if (o.v2) onibusFora(o, c, faixa, { jan, zp, vidro: BUS.vidro, teto: tetoG(), olho: () => { for (const s of [-1, 1]) { o.esf([4.34, 1.06, s * 0.7], [0.2, 0.44, 0.44], "#fff8e0", { m: M.luz, k: [0, 0.85] }, true); o.esf([4.43, 1.04, s * 0.7 - s * 0.04], [0.05, 0.18, 0.16], INKC); rb(o, [4.36, 1.36, s * 0.7], [0.12, 0.1, 0.52], e, 0.04, { m: M.liso }); } for (let k = 0; k < 5; k++) { const z = -0.32 + 0.16 * k; o.esf([4.37, 0.86 - 0.05 * (1 - (z / 0.32) ** 2), z], [0.05, 0.05, 0.17], INKC); } } });
+  if (o.v2) onibusFora(o, c, faixa, { jan, zp, vidro: BUS.vidro, teto: tetoG(), olho: () => { for (const s of [-1, 1]) { o.esf([4.34, 1.06, s * 0.7], [0.2, 0.44, 0.44], "#fff8e0", { m: M.luz, k: [0, 0.85] }, true); o.esf([4.43, 1.04, s * 0.7 - s * 0.04], [0.05, 0.18, 0.16], INKC); rb(o, [4.36, 1.36, s * 0.7], [0.12, 0.1, 0.52], e, 0.04, { m: M.liso }); } for (let k = 0; k < 5; k++) { const z = -0.32 + 0.16 * k; o.esf([4.37, 0.86 - 0.05 * (1 - (z / 0.32) ** 2), z], [0.05, 0.05, 0.17], INKC); } } }), ladosOnibus(c)(o);
   if (!o.v2) for (const x of [-2.5, 2.7]) for (const s of [-1, 1]) { roda(o, x, s * 0.98, 0.46); o.cil([x, 0.46 - 0.05, s * 1.08], 0.6, 0.6, 0.1, e, { r: [PI / 2, 0, 0], ol: 0 }, 22); }
   rb(o, [0, 0.62, 0], [8.4, 0.16, 2.1], "#4a4470", 0.04); o.cx([0, BUS.chao + 0.07, 0], [8.2, 0.03, 2.0], "#8a7fb8", { m: M.madeira, ol: 0 });
   if (!o.v2) {
