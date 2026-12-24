@@ -20,6 +20,7 @@ import { Cabide } from "./medos";
 import { Corredor, CorredorP, Lampada2 } from "../pecas/casa/corredor";
 import { ALT, BANH, CABIDE, LARG, PIA, TAMPA, Z, tabua } from "../pecas/casa/planta";
 import { ParedePorta2, Porta } from "../pecas/casa/porta";
+import { Chinelo2 } from "./miudos-arte";
 import { Cama2, Edredom2, Manta2, Quarto2, Quarto8P } from "./quarto-arte";
 export { ALT, BANH, CABIDE, LARG, PIA, TAMPA, Z, tabua };
 
@@ -98,8 +99,9 @@ const QuartoV: React.FC<{ t: number; hora?: Hora; corpo?: number; colcha?: boole
 /** poeira na luz */
 export const Po: React.FC<{ t: number; z?: number }> = ({ t, z = 5 }) => <Ciscos p={[0, 1.2, z]} s={[1.7, 2, 4.6]} t={t} n={40} k={0.014} c="#cfd8ff" op={0.6} />;
 /** os dois chinelos dela. `p` = meio do par; `vai` 0..1 = um passo à frente do outro; `k` cores */
-export const Chinelos: React.FC<{ p: V3; ry?: number; c?: [string, string]; so?: 0 | 1 | 2; s?: number; abre?: number }> = ({ p, ry = 0, c = ["#ff8fc0", "#ff8fc0"], so = 2, s = 1, abre = 0.07 }) => <group position={p} rotation={[0, ry, 0]} scale={s}>{[0, 1].map((i) => so !== 2 && so !== i ? null : <Chinelo key={i} p={[(i ? 1 : -1) * abre, 0, 0]} c={c[i]} />)}</group>;
-export const Chinelo: React.FC<{ p: V3; r?: V3; c?: string; s?: number }> = ({ p, r, c = "#ff8fc0", s = 1 }) => <group position={p} rotation={r} scale={s}><TM geo={GEO.capo} c={c} p={[0, 0.012, 0]} r={[PI / 2, 0, 0]} s={[0.1, 0.1, 0.024]} ol={0.7} />{[-1, 1].map((k) => <Seg key={k} a={[k * 0.042, 0.018, 0.0]} b={[0, 0.045, 0.055]} r={0.011} c="#ffffff" ol={0.6} />)}</group>;
+export const Chinelos: React.FC<{ p: V3; ry?: number; c?: [string, string]; so?: 0 | 1 | 2; s?: number; abre?: number }> = ({ p, ry = 0, c = ["#ff8fc0", "#ff8fc0"], so = 2, s = 1, abre = 0.07 }) => <group position={p} rotation={[0, ry, 0]} scale={s}>{[0, 1].map((i) => so !== 2 && so !== i ? null : <Chinelo key={i} p={[(i ? 1 : -1) * abre, 0, 0]} c={c[i]} lado={i ? 1 : -1} />)}</group>;
+export const Chinelo: React.FC<{ p: V3; r?: V3; c?: string; s?: number; lado?: 1 | -1 }> = (p) => (arte2() ? <Chinelo2 {...p} /> : <ChineloV {...p} />);
+const ChineloV: React.FC<{ p: V3; r?: V3; c?: string; s?: number }> = ({ p, r, c = "#ff8fc0", s = 1 }) => <group position={p} rotation={r} scale={s}><TM geo={GEO.capo} c={c} p={[0, 0.012, 0]} r={[PI / 2, 0, 0]} s={[0.1, 0.1, 0.024]} ol={0.7} />{[-1, 1].map((k) => <Seg key={k} a={[k * 0.042, 0.018, 0.0]} b={[0, 0.045, 0.055]} r={0.011} c="#ffffff" ol={0.6} />)}</group>;
 /** o edredom, o cobertor em volta dele, a cama solta e o criado-mudo: casca do desenho velho e do novo */
 export const Edredom8: typeof Edredom = (p) => (arte2() ? <Edredom2 {...p} /> : <Edredom {...p} />);
 export const Manta8: React.FC<{ p: V3; ry?: number; s?: number; sobe?: number; t?: number }> = (p) => (arte2() ? <Manta2 {...p} /> : <Manta {...p} mapa={edreT()} />);

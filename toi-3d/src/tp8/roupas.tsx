@@ -7,6 +7,9 @@ import { GEO, TM } from "../v4/malha";
 import { PI, rnd } from "../v4/num";
 import { tecido } from "../elenco/panos";
 import { HEROI, LIA } from "../elenco/gente";
+import { arte2 } from "../pecas/arte";
+import { PIJAMAS } from "../pecas/roupa/pijamas";
+import { peDeMeia } from "../pecas/roupa/pijama";
 
 type G = CanvasRenderingContext2D;
 // no desenho do pano: y = +0,5 é o começo do tubo (quadril, ombro) e −0,5 o fim (pescoço, pulso, tornozelo)
@@ -23,13 +26,18 @@ const PeMeia = (c: string, faixa: string): NonNullable<Pessoa["Pe"]> => ({ d }) 
 const PeNu: NonNullable<Pessoa["Pe"]> = ({ d }) => { const k = d.lR / 0.092; return <group scale={k}><TM geo={GEO.sph} c={d.skin} mk="skin" p={[0, -0.034, 0.05]} s={[0.16, 0.12, 0.28]} />{[-0.05, -0.018, 0.014, 0.046].map((x, i) => <TM key={i} geo={GEO.sphL} c={d.skin} mk="skin" p={[x, -0.048, 0.175 - 0.012 * Math.abs(i - 1)]} s={[0.04, 0.045, 0.05]} ol={0.5} />)}</group>; };
 const gola = (c: string, c2: string): NonNullable<Pessoa["Gola"]> => () => <><TM geo={GEO.tor} c={c2} r={[PI / 2 - 0.12, 0, 0]} s={[0.27, 0.25, 0.5]} /><TM geo={GEO.tor} c={c} p={[0, -0.032, 0.004]} r={[PI / 2 - 0.12, 0, 0]} s={[0.285, 0.265, 0.55]} noOl /></>;
 
+/** arte 2: a meia de tricô do catálogo no lugar da de bolinha */
+const meia = (k: string, cs: [string, string, string], Velha: NonNullable<Pessoa["Pe"]>): NonNullable<Pessoa["Pe"]> => { const Nova = peDeMeia(k, [cs, cs]); return (p) => (arte2() ? <Nova {...p} /> : <Velha {...p} />); };
 const calcaP = m("calca-pj", 1, listras("#9fd2ff", "#6fb2f0"));
+/** arte 2: moletom de sempre com a calça de flanela azul */
+const CALCA2 = { ...HEROI.pessoa!.roupa2, dePerna: calcaP, perna: PIJAMAS.azul.perna };
 /** você, de noite: o moletom de sempre, calça de pijama listrada (a barra laranja) e meia */
-export const EU_CASA: Def = { ...HEROI, id: "heroi-casa", legs: "#9fd2ff", shoe: "#fffaf4", shoeD: "#ff9f43", nos: false, pessoa: { ...HEROI.pessoa!, perna: calcaP, Pe: PeMeia("#fffaf4", "#ff9f43") } };
+export const EU_CASA: Def = { ...HEROI, id: "heroi-casa", legs: "#9fd2ff", shoe: "#fffaf4", shoeD: "#ff9f43", nos: false, pessoa: { ...HEROI.pessoa!, perna: calcaP, roupa2: CALCA2, Pe: meia("tp8-eu", ["#fffaf4", "#fffaf4", "#ff9f43"], PeMeia("#fffaf4", "#ff9f43")) } };
 /** você, na rua às três da manhã: saiu correndo, de tênis e calça de pijama */
-export const EU_RUA: Def = { ...HEROI, id: "heroi-rua", legs: "#9fd2ff", pessoa: { ...HEROI.pessoa!, perna: calcaP } };
+export const EU_RUA: Def = { ...HEROI, id: "heroi-rua", legs: "#9fd2ff", pessoa: { ...HEROI.pessoa!, perna: calcaP, roupa2: CALCA2 } };
 /** a Lia de pijama rosa de patinho e meia branca (o chinelo é objeto: `NosPes`) */
-export const LIA_PJ: Def = { ...LIA, id: "lia-pj8", top: "#ffa9cf", topD: "#ff6fae", legs: "#ffa9cf", shoe: "#fffaf4", shoeD: "#ffd23f", pessoa: { ...LIA.pessoa!, blusa: m("pj-lia", 2, patinhos(2, 1, 0.24)), manga: m("pj-lia-m", 1, patinhos(1, 1.15, 0.3)), punho: m("pj-lia-p", 1, liso("#ff6fae")), perna: m("pj-lia-c", 1, patinhos(1, 1.15, 0.3)), Peito: undefined, Gola: gola("#ffa9cf", "#ff6fae"), Pe: PeMeia("#fffaf4", "#ffd23f") } };
+const PATO_B = m("pj-lia", 2, patinhos(2, 1, 0.24)), PATO_C = m("pj-lia-c", 1, patinhos(1, 1.15, 0.3));
+export const LIA_PJ: Def = { ...LIA, id: "lia-pj8", top: "#ffa9cf", topD: "#ff6fae", legs: "#ffa9cf", shoe: "#fffaf4", shoeD: "#ffd23f", pessoa: { ...LIA.pessoa!, blusa: PATO_B, manga: m("pj-lia-m", 1, patinhos(1, 1.15, 0.3)), punho: m("pj-lia-p", 1, liso("#ff6fae")), perna: PATO_C, roupa2: { ...PIJAMAS.pato, deBlusa: PATO_B, dePerna: PATO_C }, Peito: undefined, Gola: gola("#ffa9cf", "#ff6fae"), Pe: meia("tp8-lia", ["#fffaf4", "#fffaf4", "#ffd23f"], PeMeia("#fffaf4", "#ffd23f")) } };
 
 /** roupa de piscina para qualquer pessoa do elenco: camisa de lycra de manga curta, bermuda, pé descalço */
 export const praia = (d: Def, o: { cam: string; faixa: string; short: string; k?: string }): Def => { const k = o.k ?? d.id; return { ...d, id: `praia-${k}`, manga: 0.42, kind: "sweater", hood: false, cord: undefined, segredos: false, nos: false, paint: undefined, top: o.cam, topD: o.faixa, legs: o.short, shoe: d.skin, shoeD: d.skin, shorts: true,

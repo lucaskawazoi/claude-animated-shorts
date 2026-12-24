@@ -2,18 +2,12 @@
 import React from "react";
 import { V3 } from "../v4/num";
 import { arte2 } from "../pecas/arte";
-import { MesaGil as MesaGilV, Sala as SalaV, SalaP } from "../v4/lugar-sala";
+export { MesaGil, Sala } from "../v4/lugar-sala";
 import { Cozinha as CozinhaV, LuzCozinha as LuzCozinhaV } from "../v4/lugar-cozinha";
-import { SalaNova } from "../pecas/aula/sala";
-import { MesaGilNova } from "../pecas/aula/mesa";
 import { Cozinha as CozinhaN } from "../pecas/cozinha/sala";
 import { LuzCozinha as LuzCozinhaN } from "../pecas/cozinha/luz";
 import { CadeiraCozinha, MesaNua } from "../pecas/cozinha/mesa";
 import { LUGAR, Quem } from "../pecas/cozinha/planta";
-
-// ---------------- sala de aula: mesma planta, mesmos parâmetros
-export const Sala: React.FC<SalaP> = (p) => (arte2() ? <SalaNova {...p} /> : <SalaV {...p} />);
-export const MesaGil: React.FC<{ children?: React.ReactNode }> = (p) => (arte2() ? <MesaGilNova {...p} /> : <MesaGilV {...p} />);
 
 // ---------------- cozinha: a do filme é de manhã ou no escuro com a candeia («vela»)
 type PC = Omit<React.ComponentProps<typeof CozinhaV>, "hora"> & { hora: "manha" | "vela" };
