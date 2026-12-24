@@ -67,7 +67,7 @@ const avB = (u: number, p: Pose, o: { x?: number; bal?: number; vira?: number } 
 /** ele ajoelhado na sua frente. `k` 0..1 = quanto já desceu (em três paradas) */
 const avJ = (p: Pose, k = 1): S => { const zz = 1.0; return { p, w: { pos: bl(XE, mix(0.0, 0.2 - 0.48, k), zz), ry: RB + PI, wf0: [bl(XE - 0.13, 0.09, zz - mix(0.02, 0.22, k)), 1], wf1: [bl(XE + 0.12, mix(0.09, 0.1, k), zz + mix(0.02, 0.4, k)), 1] } }; };
 const MAOJ = (i: number): V3 => bl(XE + (i ? -0.2 : 0.2), SEG + 0.1, 0.36);
-const PEDUCADO: PoseP = { ...F.sorriso, b0: 0, b1: 0, a0: 0, a1: 0, mc: 0.62, mw: 0.46, cp: 0.16, np: 0.1, ag: 0.08, m0: [0.16, -0.95, 0.1], h0: "punho", m1: [0.26, -0.72, 0.34], h1: "punho" };
+const PEDUCADO: PoseP = { ...F.sorriso, o0: 1.12, o1: 1.12, b0: 0, b1: 0, a0: 0, a1: 0, mc: 0.62, mw: 0.46, cp: 0.16, np: 0.1, ag: 0.08, m0: [0.16, -0.95, 0.1], h0: "punho", m1: [0.26, -0.72, 0.34], h1: "punho" };
 /** a luz que sobra do chão e do vapor: o sol vem de trás, isto segura o rosto */
 const Rebate: React.FC<{ p: V3; i?: number; c?: string; d?: number }> = ({ p, i = 2.2, c = "#ffd9a0", d = 4 }) => <pointLight position={p} color={c} intensity={i} distance={d} decay={1.3} />;
 
@@ -113,7 +113,7 @@ const p16h = (c: Ctx): SaidaC => { const { tt, d } = c, E = aqui(c, palavra(16, 
   const av = (u: number): S => { const k = sm(E + 0.25, E + 0.95, u), s = avB(u, seq(u, [[0, [PEDUCADO, { ny: 0.5, gx: 0.5, np: 0.15 }]], [E - 0.35, [{ np: 0.42 }], 0.2], [E, [{ np: 0.1, pit: 0.12 }], 0.2], [E + 0.9, [PEDUCADO, { pit: 0, cp: 0.3, np: 0.16, gy: -0.3, sh: -0.2, m0: [0.02, -0.62, 0.42], m1: [0.02, -0.62, 0.42], h0: "solta", h1: "solta" }], 0.3]]), { bal: sm(E + 1.1, E + 1.8, u) }); return { p: s.p, w: k >= 1 ? s.w : { ...s.w, pos: [mix(-78.85, s.w.pos[0], k), mix(Y, s.w.pos[1], k), s.w.pos[2]], wf0: [s.w.wf0![0], sm(0.6, 1, k)], wf1: [s.w.wf1![0], sm(0.6, 1, k)] } }; };
   return { cam, foco: bl(0, 0.9, 0.2), faixa: 1.8, boke: 1, luz: <Rebate p={bl(0, 1.3, 2.4)} i={3} d={5} />, nos: <><Resto c={c} cam={cam.p} min={12} /><Coisas16 /><Avo c={c} cam={cam.p} at={av} /><Eu banco c={c} cam={cam.p} at={eu} /></> }; };
 // 16i · «Do meu avô», você diz. De costas, os dois no banco: o mesmo ombro caído, os pés fora de tempo, a mochila e o cardigã. Lá na frente, a fumacinha do trem sumindo.
-const CAIDO: PoseP = { cp: 0.28, sh: -0.25, m0: [0.02, -0.62, 0.42], m1: [0.02, -0.62, 0.42], h0: "solta", h1: "solta" };
+const CAIDO: PoseP = { o0: 1.12, o1: 1.12, cp: 0.28, sh: -0.25, m0: [0.02, -0.62, 0.42], m1: [0.02, -0.62, 0.42], h0: "solta", h1: "solta" };
 const p16i = (c: Ctx): SaidaC => { const { tt, d } = c, D = dz(c, 10, 0, 0.55), cam: Cam = { p: bl(mix(-0.12, 0.04, tt / d), 1.42, -2.1), l: bl(0, 1.0, 0.4), fov: 38 };
   return { cam, foco: bl(0, 1, 0), faixa: 1.4, boke: 1.2, nos: <><Resto c={c} cam={cam.p} min={12} trem={6 + tt} /><Coisas16 /><Avo c={c} cam={cam.p} at={(u) => avB(u + 3, seq(u, [[0, [PEDUCADO, CAIDO]], [D[1] - 0.1, [{ ny: 0.8, gx: 0.6, np: 0.1 }], 0.35]]))} /><Eu banco c={c} cam={cam.p} diz={D} at={(u) => euB(u + 3, seq(u, [[0, [F.murcha, CAIDO, { np: 0.25 }]], [D[0], [{ np: 0.05, ny: -0.35 }], 0.25], [D[1] + 0.2, [{ np: 0.2, ny: 0 }], 0.3]]))} /></> }; };
 // 16j · «Ele é bom?» O rosto dele: interesse de verdade, a sobrancelha sobe. Ele nem sabe por que quer saber.
