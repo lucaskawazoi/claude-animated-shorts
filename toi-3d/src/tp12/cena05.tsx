@@ -27,6 +27,8 @@ import { Gato2 } from "../pecas/rua/bichos-cidade";
 import { Chave } from "../v4/coisas-12";
 import { Caixa, P } from "../pecas/formas";
 import { Fixo } from "../cidade/malhas";
+import type { Obra } from "../cidade/obra";
+import { sinoFixo } from "../cidade/lugares/escola-sino";
 import { REL_T, corpoTorre } from "../cidade/lugares/escola-coisas";
 import { ColeiraPendura, GAN, Gancho } from "./coisas12";
 import { Caes, TELHADOS } from "./caes";
@@ -83,10 +85,11 @@ const G5: React.FC<{ g?: GiganteP; dy?: number; p?: V3; ry?: number; s?: number;
 const noG = (q: V3): V3 => [GP[0] + q[0] * SG, GP[1] + q[1] * SG, GP[2] + q[2] * SG];
 const papM = new THREE.MeshBasicMaterial({ color: "#eeeaf4", toneMapped: false, fog: false });
 /** no lugar da torre, um recorte de tesoura */
-const semTorreG = (() => { const s = new THREE.Shape(), Z = (i: number) => 0.32 * (rnd(i) - 0.5); let k = 0; const pts: [number, number][] = [[-3.5, 0], [-3.5, 8.6], [-2.9, 9.8], [-2.2, 11.6], [-0.8, 12.6], [-0.9, 14.6], [0.9, 14.6], [0.8, 12.6], [2.2, 11.6], [2.9, 9.8], [3.5, 8.6], [3.5, 0]]; pts.forEach(([x, y], i) => { if (!i) { s.moveTo(x, y); return; } const [a, b] = pts[i - 1], n = Math.max(2, Math.round(Math.hypot(x - a, y - b) / 0.8)); for (let j = 1; j <= n; j++) { k++; s.lineTo(mix(a, x, j / n) + Z(k), mix(b, y, j / n) + Z(k + 50)); } }); const g = new THREE.ExtrudeGeometry(s, { depth: 7.4, bevelEnabled: false }); g.translate(150, 0, -40.8); return g; })();
+const semTorreG = (() => { const s = new THREE.Shape(), Z = (i: number) => 0.32 * (rnd(i) - 0.5); let k = 0; const pts: [number, number][] = [[-3.5, 0], [-3.5, 8.6], [-2.9, 9.8], [-2.1, 11.6], [-1.75, 11.9], [-1.75, 14.6], [-0.5, 15.2], [0.5, 15.2], [1.75, 14.6], [1.75, 11.9], [2.1, 11.6], [2.9, 9.8], [3.5, 8.6], [3.5, 0]]; pts.forEach(([x, y], i) => { if (!i) { s.moveTo(x, y); return; } const [a, b] = pts[i - 1], n = Math.max(2, Math.round(Math.hypot(x - a, y - b) / 0.8)); for (let j = 1; j <= n; j++) { k++; s.lineTo(mix(a, x, j / n) + Z(k), mix(b, y, j / n) + Z(k + 50)); } }); const g = new THREE.ExtrudeGeometry(s, { depth: 7.4, bevelEnabled: false }); g.translate(150, 0, -40.8); return g; })();
 const SemTorre = () => <mesh geometry={semTorreG} material={papM} />;
+const torreComSino = (o: Obra) => { corpoTorre(o); sinoFixo(o); };
 /** a torre arrancada: a mesma da cidade, com o relógio dela. `p` = o meio do pé */
-const Torre: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => <group position={p} rotation={r} scale={s}><group position={[-150, 0, 37]}><Fixo nome="torre-arrancada" f={corpoTorre} cam={[150, 8, -20]} /><RelogioGrande p={REL_T} h={3} m={2} semAro /></group></group>;
+const Torre: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => <group position={p} rotation={r} scale={s}><group position={[-150, 0, 37]}><Fixo nome="torre-arrancada" f={torreComSino} cam={[150, 8, -20]} /><Caixa p={[150, 1.75, -35.4]} s={[3.1, 3.5, 0.12]} rd={0.03} m="madeira" c="#d8622e" /><RelogioGrande p={REL_T} h={3} m={2} semAro /></group></group>;
 const cerca = (i: number) => i < 15;
 const E15 = TELHADOS.filter((_, i) => cerca(i));
 /** do telhado em frente: um cachorro em primeiro plano, a torre inteira e o gigante atrás. É o mesmo quadro de antes e depois de ela sumir */
