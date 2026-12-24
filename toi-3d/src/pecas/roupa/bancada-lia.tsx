@@ -24,8 +24,8 @@ export const PECAS: Peca[] = [
   { nome: "urso-costas", cx: [0.6, 0.72, 0.4], c: [0, 0.4, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={URSO} ry={Math.PI + 0.35} t={t} /> },
   { nome: "urso-dobra", cx: [1.06, 0.9, 0.5], c: [0, 0.42, 0], ry: 0.04, alto: 0.08, nova: poses(URSO, 0.42) },
   { nome: "urso-pes", cx: [0.3, 0.2, 0.3], c: [0, 0.12, 0.03], ry: 0.2, alto: 0.24, nova: ({ t }) => <Boneco d={URSO} t={t} /> },
-  { nome: "lia-vestido", cx: [0.5, 0.6, 0.4], c: [0, 0.34, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={LIA_VESTIDO} t={t} /> },
-  { nome: "lia-vestido-costas", cx: [0.5, 0.6, 0.4], c: [0, 0.34, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={LIA_VESTIDO} ry={Math.PI + 0.35} t={t} /> },
+  { nome: "lia-vestido", cx: [0.6, 0.72, 0.4], c: [0, 0.4, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={LIA_VESTIDO} t={t} /> },
+  { nome: "lia-vestido-costas", cx: [0.44, 0.44, 0.4], c: [0, 0.24, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={LIA_VESTIDO} ry={Math.PI + 0.35} t={t} /> },
   { nome: "lia-vestido-dobra", cx: [1.18, 0.9, 0.5], c: [0, 0.42, 0], ry: 0.04, alto: 0.08, nova: poses(LIA_VESTIDO) },
   { nome: "lia-vestido-saia", cx: [0.32, 0.3, 0.3], c: [0, 0.18, 0.03], ry: 0.2, alto: 0.2, nova: ({ t }) => <Boneco d={LIA_VESTIDO} t={t} /> },
 ];
