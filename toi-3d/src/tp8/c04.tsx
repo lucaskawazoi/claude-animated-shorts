@@ -17,7 +17,7 @@ import { Carteira, DELE, DO_TEO, LUGAR, Lapis, TAB, senta } from "../v4/lugar-sa
 import { Sala } from "./troca";
 import { AD_GIL, GIL, LENDO } from "../elenco/gil";
 import { GilE } from "../elenco/objetos-adultos";
-import { SucoNaMao } from "../elenco/objetos";
+import { Suco8 as SucoNaMao } from "./miudos-arte3";
 import type { Cam, Ctx } from "../v4/palco";
 import type { Plano8 } from "./Ep";
 import { Quarto8 } from "./lugar-casa";

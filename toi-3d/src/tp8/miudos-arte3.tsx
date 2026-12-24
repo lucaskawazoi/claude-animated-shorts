@@ -5,7 +5,10 @@ import React from "react";
 import * as THREE from "three";
 import { G } from "../paint";
 import { PI, V3, mix, rnd } from "../v4/num";
-import { GEO, desenho } from "../v4/malha";
+import { GEO, Seg, TM, desenho } from "../v4/malha";
+import { Cx } from "../v4/mundo";
+import { Def, Pose, World, solve } from "../v4/atuar";
+import { mundo } from "../v4/util-l2";
 import { Caixa, Cano, Copias, P, Parafuso, Torno, geo, superficie } from "../pecas/formas";
 import { mat } from "../pecas/materia";
 import { naPele } from "../pecas/oficio/tenis";
@@ -98,3 +101,8 @@ export const MangaGiz: React.FC<{ p: V3 }> = ({ p }) => { const q = new THREE.Qu
 export const MangaMao: React.FC = () => <group position={[0, 0.05, 0]} scale={[1, 1, 0.82]}>
   <P geo={superficie("tp8-manga-mao", (u, v) => { const a = u * 2 * PI, l = 0.3 + 4.7 * v, r = 0.45 + 0.12 * Math.min(1, v * 3) + 0.026 * Math.sin(v * 38 + 1.6 * Math.sin(a + 0.8)) * Math.exp(-v * 2) + 0.016 * Math.sin(a * 3 + v * 9); return [r * Math.cos(a), -l, r * Math.sin(a)]; }, 60, 110)} m={mat("malha", "#17a38f", { m: 1, gasto: 0.2, lado: THREE.DoubleSide })} traco={0.9} />
   <P geo={superficie("tp8-punho-mao", (u, v) => { const a = u * 2 * PI, r = 0.375 + 0.065 * Math.sin(v * PI) + 0.014 * Math.abs(Math.cos(a * 17)); return [r * Math.cos(a), 0.03 - 0.42 * v, r * Math.sin(a)]; }, 204, 12)} m={mat("malha", "#0f8273", { m: 0.8, lado: THREE.DoubleSide })} traco={0.9} /></group>;
+
+/** o suco da Duda. O do elenco tem canudo branco de ponta vermelha: de longe lia como cigarro aceso. Aqui a caixinha é maior e o canudo é grosso, listrado de azul e amarelo. A ponta do canudo fica na mesma altura do outro */
+export const Suco8: React.FC<{ d: Def; s: { p: Pose; w: World }; murcho?: number }> = ({ d, s, murcho = 0 }) => { const m = mundo(solve(d, s.p, s.w), 1, 0.03), C: V3[] = [[0.02, 0.112, 0], [0.02, 0.129, 0], [0.02, 0.146, 0], [0.02, 0.163, 0], [0.017, 0.178, 0.004], [0.008, 0.19, 0.011], [-0.004, 0.2, 0.018]];
+  return <group position={[m[0], m[1] - 0.12, m[2]]} rotation={[-0.25, s.w.ry ?? 0, 0]} scale={1.42}><Cx s={[0.092 * (1 - 0.2 * murcho), 0.125, 0.06 * (1 - 0.4 * murcho)]} p={[0, 0.062, 0]} c="#7ad66b" rd={0.008} /><Cx s={[0.094, 0.05, 0.062]} p={[0, 0.042, 0]} c="#fff6e2" rd={0.004} noOl /><TM geo={GEO.sphL} c="#ff8a1f" p={[0, 0.045, 0.029]} s={[0.05, 0.05, 0.014]} noOl /><TM geo={GEO.sphL} c="#3aa655" p={[0.008, 0.071, 0.03]} r={[0, 0, 0.6]} s={[0.022, 0.01, 0.008]} noOl />
+    {C.slice(1).map((b, i) => <Seg key={i} a={C[i]} b={b} r={0.0088} c={i % 2 ? "#ffd23f" : "#2f9df0"} ol={0.45} />)}</group>; };
