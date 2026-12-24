@@ -7,6 +7,7 @@ import { RelogioParede } from "./parede";
 import { GuardaChuvaDele } from "./guardachuva";
 import { Mala } from "./mala";
 import { ColchaoListrado } from "./colchao";
+import { Manga, Mangueira, Muda } from "./mangueira";
 import { GuardaChuva } from "../../v4/gente-fila";
 import * as H from "./velho";
 export const PECAS: Peca[] = [
@@ -20,4 +21,8 @@ export const PECAS: Peca[] = [
   { nome: "avo-mala-a", cx: [0.62, 0.55, 0.6], ry: 0.6, alto: 0.5, nova: () => <Mala abre={0.9} />, hoje: () => <H.Mala7 abre={0.9} /> },
   { nome: "avo-colchao", cx: [1.35, 0.35, 2.05], ry: 0.7, alto: 0.5, nova: () => <ColchaoListrado />, hoje: () => <H.Colchao7 /> },
   { nome: "avo-colchao-f", cx: [1.35, 0.6, 2.05], ry: 0.7, alto: 0.4, nova: () => <ColchaoListrado funda={[[0, 0.1, 0.9]]} dobra={0.35} />, hoje: () => <H.Colchao7 funda={[[0, 0.1, 0.9]]} dobra={0.35} /> },
+  { nome: "avo-manga", cx: [0.24, 0.5, 0.24], c: [0, 0.05, 0], ry: 0.4, luz: "rua", nova: () => <Manga p={[0, 0.02, 0]} fio={0.22} /> },
+  { nome: "avo-mangueira", cx: [5.6, 6.4, 3.4], ry: 0.35, alto: 0.02, luz: "rua", nova: ({ t }) => <Mangueira t={t} /> },
+  { nome: "avo-tronco", cx: [1.6, 1.9, 1.2], c: [0, 0.9, 0], ry: 0.35, alto: 0.05, luz: "rua", nova: ({ t }) => <Mangueira t={t} /> },
+  { nome: "avo-muda", cx: [0.7, 1.15, 0.6], ry: 0.4, alto: 0.25, luz: "rua", nova: ({ t }) => <Muda t={t} /> },
 ];
