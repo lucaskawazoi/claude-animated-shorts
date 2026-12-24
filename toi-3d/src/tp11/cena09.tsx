@@ -17,7 +17,7 @@ import * as THREE from "three";
 import { via } from "./cena01";
 import { A, W, Z, cena, comFala } from "./util";
 
-const seco: PoseP = { sweat: 0, tears: 0, shk: 0 }, KM = MAE.k ?? 0.58, Y = 0.14, DZ = -0.22, ZM = 3.62 + DZ, ZE = 4.62 + DZ, V = 0.75, X0 = -124.2, T9 = A("9.1") - 0.1, OESTE = -PI / 2;
+const seco: PoseP = { sweat: 0, tears: 0, shk: 0 }, KM = MAE.k ?? 0.58, Y = 0.14, DZ = -0.22, ZM = 3.62 + DZ, ZE = 4.62 + DZ, V = 0.75, X0 = -128.9, T9 = A("9.1") - 0.1, OESTE = -PI / 2;
 // ---------------- o relógio dos passos: andam, ela para, ele dá três passos e para; a mão fecha e tudo volta até a pergunta
 const PM9 = A("9.6") + 0.28, PE9 = A("9.6") + 1.12, FE9 = W("9.8", "fecha") - 0.05, VT: [number, number] = [A("9.9") - 0.1, A("9.9") + 1.05], ANT = A("9.2") - 0.1, DEPOIS = A("9.10") - 0.1;
 /** segundos da caminhada em que a cena está: na volta, corre para trás até ANT */
