@@ -17,7 +17,8 @@ import { Fogo, salva } from "./fogos";
 export type S = { p: Pose; w: World };
 export type At = (T: number) => S;
 /** escreve a atuação em segundos desde o corte; devolve no relógio do filme (é o que `Alguem` e `Vivo` recebem) */
-export const L = (c: Ctx, f: (u: number) => S): At => (T) => f(T - (c.t - c.tt));
+/** o olho chega 3 quadros antes da cabeça e a sobrancelha 1,5 (JEITO.md, regra 1): vale para todo mundo do filme */
+export const L = (c: Ctx, f: (u: number) => S): At => (T) => { const u = T - (c.t - c.tt), s = f(u), o = f(u + 0.12).p, b = f(u + 0.06).p; return { ...s, p: { ...s.p, gx: o.gx, gy: o.gy, b0: b.b0, b1: b.b1 } }; };
 export const pl = (id: string, t0: number, f: Plano4["f"]): Plano4 => ({ id: `q${id}`, t0, f });
 /** plano na rua da cidade. `o.sombra`: onde está a ação e o raio nítido */
 export const naRua = (cam: Cam, nos: React.ReactNode, o: Omit<Partial<Saida4>, "rua"> & { hora?: number; rua?: Partial<Rua> } = {}): Saida4 => { const { hora = VIRADA, rua, ...r } = o; return { cam, nos, ...r, rua: { hora, ...rua } }; };
