@@ -28,7 +28,7 @@ export const FACE0: Face = { o0: 1, o1: 1, la: 0, lb: 0, gx: 0, gy: 0, cv: 0, sh
 
 /** desenho do rosto de cada pessoa */
 export type FaceDef = { rx: number; ry: number; th: number; ey: number; my: number; bw: number; bl: number; ink: string; mouth: string;
-  /** onde pula a veia da raiva [ângulo, altura]; use quando franja ou aba tapa o lugar de sempre */ veia?: [number, number]; lashes?: boolean; bags?: number; gap?: boolean; freckles?: boolean; plaster?: boolean; wr?: boolean; nose?: number; stache?: string; brow?: string; iris?: string; blush?: number; /** olho em amêndoa: íris de cor, pálpebra pesada, um cílio só no canto */ amendoa?: boolean; /** pálpebra que nunca abre toda, salvo no susto (0,85) */ pesada?: number; /** falha na sobrancelha (lado −1 esquerda da tela, 1 direita) */ falha?: number; /** pinta: [ângulo, altura] */ pinta?: [number, number]; /** a boca mora fora do centro */ bx?: number; covinha?: boolean; /** o rosto só dela (`elenco/rosto/`): sem este campo, tudo continua o desenho de sempre */ proprio?: Proprio };
+  /** onde pula a veia da raiva [ângulo, altura]; use quando franja ou aba tapa o lugar de sempre */ veia?: [number, number]; lashes?: boolean; bags?: number; gap?: boolean; freckles?: boolean; plaster?: boolean; wr?: boolean; nose?: number; stache?: string; brow?: string; iris?: string; blush?: number; /** olho em amêndoa: íris de cor, pálpebra pesada, um cílio só no canto */ amendoa?: boolean; /** pálpebra que nunca abre toda, salvo no susto (0,85) */ pesada?: number; /** falha na sobrancelha (lado −1 esquerda da tela, 1 direita) */ falha?: number; /** pinta: [ângulo, altura] */ pinta?: [number, number]; /** a boca mora fora do centro */ bx?: number; covinha?: boolean; /** o rosto só dela (`elenco/rosto/`): sem este campo, tudo continua o desenho de sempre */ /** o que era diferente antes do rosto próprio: vale quando a arte nova está desligada */ antes?: Partial<FaceDef>; proprio?: Proprio };
 /** altura e ângulo do rosto → lugar na tela da textura */
 export type NaEsfera = (th: number, y: number) => { x: number; c: number };
 /** rosto próprio: `jeito` traduz a cara pedida (`F.sorriso`, `F.susto`…) para o jeito da pessoa; `olhos` e `boca` desenham no lugar do desenho comum. As marcas (rubor, lágrima, veia, curativo) seguem as de todos */
@@ -38,7 +38,7 @@ const cl01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerpC = (a: number, b: number, u: number) => a + (b - a) * u;
 
 export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
-  const ink = d.ink, R = d.proprio; if (R) f = R.jeito(f); g.lineCap = "round"; g.lineJoin = "round";
+  if (d.antes && !arte2()) d = { ...d, ...d.antes }; const ink = d.ink, R = d.proprio; if (R) f = R.jeito(f); g.lineCap = "round"; g.lineJoin = "round";
   // onde um traço no ângulo th (rad) e altura y cai na esfera vista de frente
   const S = (th: number, y: number) => ({ x: Math.sqrt(Math.max(0.01, 0.25 - y * y)) * 0.98 * Math.sin(th), c: Math.max(0.2, Math.cos(th)) });
   const eyeY = d.ey - f.gy * 0.03, ox = f.gx * 0.05;
