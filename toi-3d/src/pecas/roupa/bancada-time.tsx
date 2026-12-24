@@ -2,7 +2,7 @@ import React from "react";
 import type { Peca } from "../Bancada";
 import type { Def } from "../../v4/atuar";
 import { Boneco, Dobras, Fila } from "./boneco";
-import { HEROI_FUT, HEROI_MOLHADO, HEROI_SUJO, JOGADOR, JUIZ, TEO_FUT } from "./time";
+import { HEROI_ESCOLA, HEROI_FUT, HEROI_MOLHADO, HEROI_SUJO, JOGADOR, JUIZ, LIA_ESCOLA, TEO_ESCOLA, TEO_FUT } from "./time";
 const um = (nome: string, d: Def, alt = 0.52, ry?: number): Peca => ({ nome, cx: [0.6, alt * 1.2, 0.5], c: [0, alt, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={d} t={t} {...(ry === undefined ? {} : { ry })} /> });
 /** uniforme de futebol e roupa de escola; `-costas` e `-perna` só mudam o lugar da câmera */
 export const PECAS: Peca[] = [
@@ -12,4 +12,8 @@ export const PECAS: Peca[] = [
   { nome: "fut-times", cx: [2.0, 1.3, 0.6], c: [0, 0.62, 0], ry: 0.1, alto: 0.1, nova: ({ t }) => <Fila ds={[HEROI_FUT, TEO_FUT, JUIZ, JOGADOR]} t={t} passo={0.72} /> },
   { nome: "fut-dobra", cx: [1.5, 1.0, 0.6], c: [0, 0.6, 0], ry: 0.12, alto: 0.1, nova: ({ t }) => <Dobras d={HEROI_FUT} t={t} /> },
   { nome: "fut-teo-dobra", cx: [1.5, 1.2, 0.6], c: [0, 0.72, 0], ry: 0.12, alto: 0.1, nova: ({ t }) => <Dobras d={TEO_FUT} t={t} /> },
+  um("esc-heroi", HEROI_ESCOLA, 0.42), um("esc-heroi-costas", HEROI_ESCOLA, 0.42, Math.PI + 0.2), um("esc-teo", TEO_ESCOLA, 0.66), um("esc-lia", LIA_ESCOLA, 0.32), um("esc-lia-costas", LIA_ESCOLA, 0.32, Math.PI + 0.2),
+  { nome: "esc-turma", cx: [1.6, 1.3, 0.6], c: [0, 0.62, 0], ry: 0.1, alto: 0.1, nova: ({ t }) => <Fila ds={[HEROI_ESCOLA, TEO_ESCOLA, LIA_ESCOLA]} t={t} passo={0.72} /> },
+  { nome: "esc-dobra", cx: [1.5, 1.0, 0.6], c: [0, 0.6, 0], ry: 0.12, alto: 0.1, nova: ({ t }) => <Dobras d={HEROI_ESCOLA} t={t} /> },
+  { nome: "esc-lia-dobra", cx: [1.4, 0.9, 0.6], c: [0, 0.5, 0], ry: 0.12, alto: 0.1, nova: ({ t }) => <Dobras d={LIA_ESCOLA} t={t} /> },
 ];
