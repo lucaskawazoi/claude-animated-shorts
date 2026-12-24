@@ -39,7 +39,7 @@ const FC = /* glsl */ `#include <color_fragment>
     vec3 q = p * uD, id = floor(q), r = h33(id + 3.1), dv = fract(q) - .5 - (r - .5) * .55; dv -= n * dot(dv, n); float len = tL * (.62 + .42 * r.x), hh = vH / len, w = fwidth(q.x) + fwidth(q.y) + fwidth(q.z), raio = mix(.62, .06, clamp(hh, 0., 1.)); float longe = smoothstep(.7, 2.2, w), a = smoothstep(raio + .5 * min(w, .5), raio - .5 * min(w, .5), length(dv)); a = mix(a, clamp(1.35 - 1.25 * hh, 0., 1.), longe);
     if (vH < .001) a = 1.; else if (hh > 1. || a < .06) discard;
     vec3 cor = diffuseColor.rgb; float so = smoothstep(-.05, .62, vH + (1. - C) * .5); vec3 rz = mix(uR, vec3(1.), .45 * smoothstep(.45, .95, dot(cor, vec3(.3, .59, .11)))); cor *= mix(vec3(1.), mix(rz, vec3(1.), so) * (.80 + .34 * mix(r.y, .5, longe) + .10 * (hc.z - .5)), fundo * smoothstep(.02, .2, C)); cor = mix(cor, uPo > 0. ? vec3(1., .97, .92) : cor * .4, abs(uPo) * pow(vH, 2.2) * (.35 + .65 * r.z) * fundo);
-    gS_ = mix(1., mix(.62, 1., smoothstep(0., .55, vH + (1. - C) * .6)), fundo * smoothstep(.02, .2, C)); diffuseColor.rgb = cor; diffuseColor.a = a; }`;
+    gS_ = mix(1., mix(mix(.55, .92, dot(uR, vec3(.3, .59, .11))), 1., smoothstep(0., .55, vH + (1. - C) * .6)), fundo * smoothstep(.02, .2, C)); diffuseColor.rgb = cor; diffuseColor.a = a; }`;
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 const sig = (x: number) => Number(x.toPrecision(2));
 const pelM = (x: { c: string; map?: THREE.Texture; L: number; n: number; d: number; E: V3; pt: V3; pe: number; cai: number; tufo: number; la: number; tb: [number, number]; halo: number; ponta: number; junta: number; raiz: string }) => { const k = JSON.stringify({ ...x, map: x.map?.uuid }); let m = mats.get(k); if (m) return m;
