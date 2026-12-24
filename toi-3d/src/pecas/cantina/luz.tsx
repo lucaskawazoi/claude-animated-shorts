@@ -14,6 +14,6 @@ const Vidraca: React.FC<{ alvo: V3; dir: V3; meia: number; baixo: number; alto: 
   return <group position={p} quaternion={q}>{L.map(([x, y, w, h], i) => <mesh key={i} geometry={caixa} material={nada} position={[x, y, 0]} scale={[w, h, 0.05]} castShadow frustumCulled={false} />)}</group>; };
 export const LuzNova: React.FC<LuzP> = ({ alvo, r = 3.4, hora = "manha", k = 1, dir = [-0.55, 1, 0.75] }) => { const tarde = hora === "recreio", R = Math.max(r, 2.2); return (<>
   <hemisphereLight args={[tarde ? "#ffe6cc" : "#e2e6ff", "#d99a78", 0.92 * mix(1, k, 0.6)]} />
-  <Dir dir={dir} alvo={alvo} c={tarde ? "#ffcf8c" : "#ffe9c4"} i={3.3 * k} r={r < 2 ? r : r * 1.5} far={60} sombra mole={0.075} />
+  <Dir dir={dir} alvo={alvo} c={tarde ? "#ffcf8c" : "#ffe9c4"} i={3.3 * k} r={r < 2 ? r : Math.max(6.8, r * 1.5)} far={60} sombra mole={0.075} />
   {/* céu do janelão do fundo: frio, sem sombra, recorta quem está de costas para ele */}<Dir dir={[0.55, 0.5, -0.9]} alvo={alvo} c="#a9c4ff" i={0.42 * mix(1, k, 0.5)} />
   <Vidraca alvo={alvo} dir={dir} meia={R * 1.3 + 0.9} baixo={R * 0.9 + 0.6} alto={R * 0.7 + 1.3} /><Ambiente a={SALA} /></>); };

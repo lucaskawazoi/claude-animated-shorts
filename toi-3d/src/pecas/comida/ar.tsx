@@ -34,8 +34,16 @@ const OM = (i: number, s = 0): OpM => ({ map: moedaT(LIGA[i], s), bump: moedaB()
 export const Moeda: React.FC<{ p?: V3; r?: V3; s?: number; liga?: 0 | 1 | 2; sem?: number }> = ({ p, r, s = 1, liga = 0, sem = 0 }) => <P geo={moedaG()} p={p} r={r} s={s} m="latao" c="#ffffff" o={OM(liga, sem)} />;
 /** muitas moedas em posições dadas (chuva, enxurrada): [posição, giro, escala] */
 export const Moedas: React.FC<{ ms: [V3, V3, number][] }> = ({ ms }) => <>{[0, 1, 2].map((k) => { const q = ms.filter((_, i) => (i * 7) % 5 % 3 === k); return q.length ? <Copias key={k} geo={moedaG(false)} ms={q} m="latao" c="#ffffff" o={OM(k as 0, 3)} /> : null; })}</>;
-/** monte de moedas de raio R e altura H, cada uma caída no lugar da pilha */
-export const MonteMoeda: React.FC<{ p?: V3; n?: number; R?: number; H?: number; s?: number; sem?: number }> = ({ p, n = 60, R = 0.07, H = 0.03, s = 1, sem = 1 }) => <group position={p}><Moedas ms={Array.from({ length: n }, (_, i) => { const a = rnd(i + sem * 31) * 6.283, q = Math.sqrt(rnd(i + 50 + sem)), h = H * (1 - q * q) * rnd(i + 90) ** 0.5, inc = (0.12 + 0.5 * q) * (h > 0.002 ? 1 : 0.05); return [[R * q * Math.cos(a), h, R * q * Math.sin(a)], [inc * Math.sin(a) + 0.2 * (rnd(i + 3) - 0.5) * (h > 0.002 ? 1 : 0), rnd(i + 11) * 6, -inc * Math.cos(a)], s] as [V3, V3, number]; })} /></group>;
+/** monte de moedas de raio R e altura H no meio: cada uma pousa nas que já estão lá e encosta a outra beira no que houver embaixo; a que ficaria no ar é descartada */
+const giro = new THREE.Vector3(), e3 = new THREE.Euler(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), ax = new THREE.Vector3(), ay = new THREE.Vector3(0, 1, 0);
+const monte = (n: number, R: number, H: number, s: number, sem: number): [V3, V3, number][] => { const D = 2 * RM * s, e = EM * s, ms: [V3, V3, number][] = [];
+  /** o topo da pilha no ponto (x, z), com folga `d` */
+  const topo = (x: number, z: number, d: number) => { let h = 0, dx = 0, dz = 0; for (const [m] of ms) { const l = Math.hypot(x - m[0], z - m[2]); if (l < d && m[1] + e > h) { h = m[1] + e; dx = x - m[0]; dz = z - m[2]; } } return [h, dx, dz]; };
+  for (let i = 0; i < n; i++) { const a = rnd(i + sem * 31) * 6.283, q = R * rnd(i + 50 + sem) ** 0.7, x = q * Math.cos(a), z = q * Math.sin(a), [h, dx, dz] = topo(x, z, D * 0.8), l = Math.hypot(dx, dz) || 1, fora = topo(x + (dx / l) * D * 0.45, z + (dz / l) * D * 0.45, D * 0.4)[0], g = h > 0 ? Math.atan2(h - fora, D * 0.85) : 0;
+    if (h > H * (1 - (q / R) ** 2) + e || g > 0.42) continue;
+    ms.push([[x, h - Math.sin(g) * RM * s * 0.8, z], giro.set(e3.setFromQuaternion(q1.setFromAxisAngle(ax.set(dz / l, 0, -dx / l), g).multiply(q2.setFromAxisAngle(ay, rnd(i + 11) * 6))).x, e3.y, e3.z).toArray() as V3, s]); }
+  return ms; };
+export const MonteMoeda: React.FC<{ p?: V3; n?: number; R?: number; H?: number; s?: number; sem?: number }> = ({ p, n = 300, R = 0.06, H = 0.024, s = 1, sem = 1 }) => { const ms = React.useMemo(() => monte(n, R, H, s, sem), [n, R, H, s, sem]); return <group position={p}><Moedas ms={ms} /></group>; };
 
 // ---------------- medidor ----------------
 const A0 = PI * 1.12, AV = PI * 1.24;
