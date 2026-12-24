@@ -14,8 +14,9 @@ import { caixaDagua } from "../../pecas/rua/caixa-dagua";
 import { bola2, campo2, damas2 } from "../../pecas/rua/campo";
 import { SombrasDoRefletor, campoFixo } from "./passeio-leste-gente";
 import { cachorro2, pos, troca } from "../../pecas/rua/bichos-cidade";
+import { trave2 } from "../../pecas/rua/praca-miudo";
 const CLA = "#fbf3e4", FER = "#46416a";
-const trave = (o: Obra) => { for (const z of [-2.2, 2.2]) o.barra([0, 0, z], [0, 2.3, z], 0.07, "#f7f5ff", { ol: 0.02 }); o.barra([0, 2.3, -2.2], [0, 2.3, 2.2], 0.07, "#f7f5ff", { ol: 0.02 }); for (let i = 0; i <= 11; i++) o.barra([0, 2.3, -2.2 + i * 0.4], [1.2, 0, -2.2 + i * 0.4], 0.012, "#e6e2f2", { ol: 0, perto: true }, 4); for (let i = 1; i < 6; i++) o.barra([i * 0.2, 2.3 - i * 0.383, -2.2], [i * 0.2, 2.3 - i * 0.383, 2.2], 0.012, "#e6e2f2", { ol: 0, perto: true }, 4); };
+const trave = (o: Obra) => { if (o.v2) return trave2(o); for (const z of [-2.2, 2.2]) o.barra([0, 0, z], [0, 2.3, z], 0.07, "#f7f5ff", { ol: 0.02 }); o.barra([0, 2.3, -2.2], [0, 2.3, 2.2], 0.07, "#f7f5ff", { ol: 0.02 }); for (let i = 0; i <= 11; i++) o.barra([0, 2.3, -2.2 + i * 0.4], [1.2, 0, -2.2 + i * 0.4], 0.012, "#e6e2f2", { ol: 0, perto: true }, 4); for (let i = 1; i < 6; i++) o.barra([i * 0.2, 2.3 - i * 0.383, -2.2], [i * 0.2, 2.3 - i * 0.383, 2.2], 0.012, "#e6e2f2", { ol: 0, perto: true }, 4); };
 const campo = (o: Obra) => { const W = 27, D = 16, li = (a: [number, number], b: [number, number]) => { const v = a[0] === b[0]; o.cx([(a[0] + b[0]) / 2, 0.06, (a[1] + b[1]) / 2], v ? [0.14, 0.02, Math.abs(b[1] - a[1])] : [Math.abs(b[0] - a[0]), 0.02, 0.14], "#ffffff", { ol: 0 }); };
   if (o.v2) campo2(o); else {
   for (let i = 0; i < 9; i++) o.quad([-W + i * 6, 0.05, D], [-W + (i + 1) * 6, 0.05, D], [-W + (i + 1) * 6, 0.05, -D], [-W + i * 6, 0.05, -D], i % 2 ? "#5fb548" : "#74c95a", { m: M.grama });
