@@ -19,6 +19,13 @@ export const inc = (o: Obra, p: V3, r: V3, f: () => void, s = 1) => { const g = 
 /** folha ou pano dos dois lados: `f(u, v)` dá o ponto */
 export const dupla = (m: Massa, nu: number, nv: number, f: (u: number, v: number) => V3, e = 0) => { const q = (i: number, j: number) => { const p = f(i / nu, j / nv); return { p, u: i / nu, v: j / nv }; }; m.malha(nu, nv, q); m.malha(nu, nv, (i, j) => { const k = q(nu - i, j); return { ...k, p: [k.p[0], k.p[1] - e, k.p[2]] as V3 }; }); return m; };
 
+const un = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, vet = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** largura da folha de hera ao longo do talo (cinco pontas) e da folha comum */
+const HERA = [0.1, 0.52, 0.6, 0.34, 0.62, 0.4, 0.2, 0];
+export const COMUM = [0.06, 0.24, 0.36, 0.4, 0.36, 0.26, 0.13, 0];
+/** folha em `p`, com a ponta para `d` e a face para `n`: vinco no meio e a ponta caída */
+export const ramada = (m: Massa, p: V3, n: V3, d: V3, s: number, W = HERA) => { const N = un(n), L = un(vet(vet(N, d), N)), S = vet(N, L); return dupla(m, 7, 4, (u, v) => { const w = W[Math.round(u * 7)] * (v - 0.5) * 2 * s, l = (u - (W === HERA && Math.abs(v - 0.5) > 0.4 && (Math.round(u * 7) === 1 || Math.round(u * 7) === 4) ? 0.1 : 0)) * s, h = s * (0.1 * sen(u * PI) - 0.14 * u * u) + 0.22 * Math.abs(w); return [0, 1, 2].map((e) => p[e] + L[e] * l + S[e] * w + N[e] * h) as V3; }); };
+
 // ---------------------------------------------------------------- a peça de muitas cores
 export type Peca = { g: THREE.BufferGeometry; /** cor (absoluta) ou fator por ponto */ c: Float32Array; a: Uint8Array };
 type Parte = [Massa, string | null, Tinta?];
