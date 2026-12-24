@@ -1,6 +1,23 @@
 import React from "react";
 import type { Peca } from "../Bancada";
-/** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
+import { CadeiraBalanco } from "./cadeira";
+import { Varanda } from "./varanda";
+import { RelogioPulso } from "./pulso";
+import { RelogioParede } from "./parede";
+import { GuardaChuvaDele } from "./guardachuva";
+import { Mala } from "./mala";
+import { ColchaoListrado } from "./colchao";
+import { GuardaChuva } from "../../v4/gente-fila";
+import * as H from "./velho";
 export const PECAS: Peca[] = [
+  { nome: "avo-cadeira", cx: [1.25, 1.4, 0.72], ry: 0.95, nova: () => <CadeiraBalanco a={0.06} />, hoje: () => <H.CadeiraBalanco a={0.06} /> },
+  { nome: "avo-varanda", cx: [5.4, 2.9, 3], c: [-0.2, 1.4, 0], ry: 0.45, alto: 0.12, luz: "manha", nova: ({ t }) => <Varanda t={t} semFrente /> },
+  { nome: "avo-pulso", cx: [0.24, 0.1, 0.24], c: [0, 0, 0.06], ry: 0.3, alto: 0.12, nova: () => <RelogioPulso />, hoje: () => <H.Relogio /> },
+  { nome: "avo-parede", cx: [0.36, 0.36, 0.06], c: [0, 0, 0], ry: 0.4, parede: true, nova: ({ t }) => <RelogioParede p={[0, 0, 0]} h={4} m={12} t={t} />, hoje: ({ t }) => <H.RelogioParede p={[0, 0, 0]} h={4} m={12} t={t} /> },
+  { nome: "avo-guardachuva", cx: [1.26, 1.24, 1.26], c: [0, 0.36, 0], ry: 0.4, alto: -0.1, nova: () => <GuardaChuvaDele abre={1} />, hoje: () => <GuardaChuva abre={1} c="#ffc42e" c2="#fff6df" /> },
+  { nome: "avo-guardachuva-f", cx: [0.3, 1.24, 0.3], c: [0, 0.36, 0], ry: 0.4, nova: () => <GuardaChuvaDele abre={0} />, hoje: () => <GuardaChuva abre={0} c="#ffc42e" c2="#fff6df" /> },
+  { nome: "avo-mala", cx: [0.62, 0.3, 0.46], ry: 0.6, alto: 0.5, nova: () => <Mala />, hoje: () => <H.Mala7 /> },
+  { nome: "avo-mala-a", cx: [0.62, 0.55, 0.6], ry: 0.6, alto: 0.5, nova: () => <Mala abre={0.9} />, hoje: () => <H.Mala7 abre={0.9} /> },
+  { nome: "avo-colchao", cx: [1.35, 0.35, 2.05], ry: 0.7, alto: 0.5, nova: () => <ColchaoListrado />, hoje: () => <H.Colchao7 /> },
+  { nome: "avo-colchao-f", cx: [1.35, 0.6, 2.05], ry: 0.7, alto: 0.4, nova: () => <ColchaoListrado funda={[[0, 0.1, 0.9]]} dobra={0.35} />, hoje: () => <H.Colchao7 funda={[[0, 0.1, 0.9]]} dobra={0.35} /> },
 ];
-void React;
