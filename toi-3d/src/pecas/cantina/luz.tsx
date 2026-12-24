@@ -3,7 +3,7 @@ import React from "react";
 import * as THREE from "three";
 import { Dir } from "../../v4/luz";
 import { V3, mix } from "../../v4/num";
-import type { LuzP } from "../../tp2b/lugar-cantina";
+type LuzP = { alvo: V3; r?: number; hora?: "manha" | "recreio"; k?: number; dir?: V3; facho?: number };
 import { Ambiente } from "../luz";
 
 const nada = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }), caixa = new THREE.BoxGeometry(1, 1, 1);
