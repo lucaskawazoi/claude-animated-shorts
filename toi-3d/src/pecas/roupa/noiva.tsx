@@ -7,14 +7,14 @@ import type { G } from "../../paint";
 import { ell } from "../../paint";
 import type { Def, Pessoa } from "../../v4/atuar";
 import { GEO, TM, toonM } from "../../v4/malha";
-import { PI, cl, mix, rnd, sm } from "../../v4/num";
-import { superficie } from "../formas";
+import { PI, cl, rnd, sm } from "../../v4/num";
 import { OpM, mat } from "../materia";
-import { ATRAS, type Roupa2, type SobreP } from "./Corpo";
+import type { Roupa2, SobreP } from "./Corpo";
 import { dois } from "./costura-mae";
 import { Corre } from "./costurados";
-import { Preso, pano, tampa } from "./costura";
-import { Aba, Pano, gs } from "./pano";
+import { Preso, pano } from "./costura";
+import { Fita, Fofa, Laco, Saia } from "./saias";
+import { gs } from "./pano";
 
 const TAU = PI * 2, ALVO = "#fffaf0", SOMBRA = "#dcd6ea", FIO = "#f3e3c0", AZUL = "#6fb4ec";
 const linhaR = (g: G, P: [number, number][], w: number, c: string) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
@@ -36,27 +36,9 @@ const cetim = (suja: number) => pano(`noiva-saia-${suja}`, 4, 1, 460, (rel) => (
 const rendaSaia = () => vazada({ ...dois("noiva-barra", 4, 0.9, 520, (rel) => (g) => { barraRenda(g, 4, -0.45, 0.2, 34, 1, rel ? "#b8b8b8" : "#ffffff", rel ? "#ffffff" : FIO); for (let i = 0; i < 90; i++) { const x = (rnd(i * 2.3) - 0.5) * 3.9, k = rnd(i * 6.1), y = -0.22 + 0.62 * k ** 1.5; flor(g, x, y, 0.036 * (1.2 - 0.5 * k), rel ? "#c8c8c8" : "#ffffff", rel ? "#ffffff" : FIO, i); } }), uv: [2.4, 0.7], ...W });
 const rendaVeu = () => vazada({ ...dois("noiva-veu", 3, 2, 560, (rel) => (g) => { const c = rel ? "#c0c0c0" : "#ffffff", e = rel ? "#ffffff" : FIO; barraRenda(g, 3, -1, 0.17, 22, 1, c, e); for (const s of [-1, 1]) { g.save(); g.translate(s * 1.5, 0); g.rotate((s * PI) / 2); barraRenda(g, 2, 0, 0.12, 16, 1, c, e); g.restore(); } for (let i = 0; i < 54; i++) flor(g, (rnd(i * 4.7) - 0.5) * 2.7, -0.78 + 1.3 * rnd(i * 8.3) ** 1.6, 0.026, c, e, i); }), uv: [1.4, 1], ...W });
 
-/** saia comprida: pregas que nascem na cintura, joelho e pé que empurram o pano, cauda curta atrás */
-const Saiao: React.FC<SobreP & { suja: number }> = ({ tronco, pernas, d, j, sx, sz, t, suja, lod }) => { const N = lod ? 18 : 30, M = lod ? 96 : 192, S = React.useMemo(() => new Pano(N, M, 0, 1, [true, true]), [N, M]), T = React.useMemo(() => new Pano(N, M, 0, 1, [true, true]), [N, M]); void pernas;
-  const z = new THREE.Vector3(0, 0, 1).applyQuaternion(j.qp).setY(0).normalize(), y = new THREE.Vector3(0, 1, 0).applyQuaternion(j.qp), x = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), z), i0 = Math.round((tronco.n - 1) * 0.12), topo = new THREE.Vector3(tronco.C[i0 * 3], tronco.C[i0 * 3 + 1], tronco.C[i0 * 3 + 2]), cinta = tronco.em(0.12, 0.25).p.distanceTo(topo) + 0.012, chao = Math.min(j.ank[0].y, j.ank[1].y) - d.foot + 0.075, pes = j.ank[0].clone().lerp(j.ank[1], 0.5), fim = new THREE.Vector3(topo.x * 0.45 + pes.x * 0.55, Math.min(chao, topo.y - 0.12), topo.z * 0.45 + pes.z * 0.55).addScaledVector(x, sx * 0.3).addScaledVector(z, sz * 0.3 - 0.03);
-  const H = topo.y - fim.y, L0 = d.leg + 0.13, larga = Math.min(1.5, (L0 / Math.max(0.2, H)) ** 0.6), R0 = Math.max(cinta, d.hip + d.lR * 1.1), eixo = (P: Pano) => P.eixo(Array.from({ length: N }, (_, i) => { const u = i / (N - 1), a = topo.clone().addScaledVector(y, -0.42 * H * u), b = topo.clone().lerp(fim, u); return a.lerp(b, sm(0, 0.7, u)); }), z);
-  // quanto cada joelho e cada pé pedem de pano, e para que lado
-  const pede = [j.kne, j.ank].flatMap((J, q) => J.map((p) => { const u = cl((topo.y - p.y) / H), c = topo.clone().lerp(fim, u), v = p.clone().sub(c).setY(0); return { u, a: Math.atan2(v.dot(x), v.dot(z)), r: v.length() + d.lR * (q ? 0.9 : 1.25) }; }));
-  // a mão que cai ao lado afunda o pano em vez de sumir dentro dele
-  const mao = [0, 1].map((i) => { const p = j.wri[i].clone().addScaledVector(j.wri[i].clone().sub(j.elb[i]).normalize(), 0.08), u = (topo.y - p.y) / H, c = topo.clone().lerp(fim, cl(u)), v = p.sub(c).setY(0); return { u, a: Math.atan2(v.dot(x), v.dot(z)), r: v.length() - 0.085 }; }).filter((m) => m.u > -0.1 && m.u < 1);
-  const raio = (u: number) => R0 * (1 + (0.95 * u ** 1.45 + 0.2 * u ** 4) * larga), prega = (amp: number, n: number, f: number) => (_i: number, _j: number, u: number, a: number) => { let e = 0; const r = raio(u); for (const p of pede) { const da = Math.atan2(Math.sin(a - p.a), Math.cos(a - p.a)); e = Math.max(e, (p.r - r) * gs(u - p.u, 0.26) * Math.max(0, Math.cos(da)) ** 1.5); } const tras = Math.max(0, -Math.cos(a)); for (const m of mao) if (m.r < r) { const da = Math.atan2(Math.sin(a - m.a), Math.cos(a - m.a)); e += (m.r - r) * (u > m.u ? gs(u - m.u, 0.2) : gs(u - m.u, 0.34)) * gs(da, 0.42); } return e + amp * sm(-0.1, 0.4, u) * u ** 0.5 * Math.cos(a * n + f + 0.9 * Math.sin(a * 3 + f) + 0.5 * u) + amp * 0.35 * u * Math.sin(a * (n * 0.5) - f) + 0.2 * tras ** 2 * u ** 5 + 0.05 * u * u * Math.sin(a * 2 + t * 1.6) * (Math.abs(sx) + Math.abs(sz)); };
-  eixo(S).pele((u) => { const r = raio(u); return [r, r * mix(d.depth, 0.97, sm(0, 0.35, u))]; }, prega(0.05, 14, 0.4), 0.02); eixo(T).pele((u) => { const r = raio(u) * (1.014 + 0.05 * u); return [r, r * mix(d.depth, 0.97, sm(0, 0.35, u))]; }, prega(0.05, 14, 0.4), 0.012);
-  return <><TM geo={S.g} c={ALVO} mat={cetim(suja)} rs pz={ATRAS} />{lod > 1 ? null : <mesh geometry={T.g} material={rendaSaia()} renderOrder={3} />}{lod > 1 ? null : <mesh geometry={T.g} material={tule(0.1)} renderOrder={2} />}</>; };
 const tule = (op: number) => toonM("#ffffff", "skin", undefined, { op, side: THREE.DoubleSide });
-/** manga fofa no ombro, com elástico */
-const Fofa: React.FC<SobreP> = ({ mangas, d }) => { const F = React.useMemo(() => [0, 1].map(() => new Pano(16, 72, 0, 1, [true, true])), []);
-  return <>{mangas.map((q, i) => { const n = Math.round(q.n * 0.36), A = Array.from({ length: 16 }, (_, k) => { const f = (k / 15) * n, a = Math.min(q.n - 2, Math.floor(f)), v = (e: number) => new THREE.Vector3(q.C[e * 3], q.C[e * 3 + 1], q.C[e * 3 + 2]); return v(a).lerp(v(a + 1), f - a); }); F[i].eixo(A, new THREE.Vector3(q.A[0], q.A[1], q.A[2])).pele((u) => { const r = d.aR * (1.16 + 0.95 * Math.sin(PI * cl(u * 0.98 + 0.01)) ** 0.62); return [r, r]; }, (_a, _b, u, a) => 0.013 * Math.cos(a * 15 + 0.6 * Math.sin(a * 3 + i)) * (1 - 0.75 * Math.sin(PI * u)) + 0.012 * Math.cos(a * 7 + i) * Math.sin(PI * u), 0.018); tampa(F[i]); const e = q.em(0.37, 0, 0); void e; return <React.Fragment key={i}><TM geo={F[i].g} c={ALVO} mat={cetim(0)} rs pz={-1.4} /></React.Fragment>; })}</>; };
-/** laço de fita: duas alças, duas pontas, nó. `s` em unidades do boneco */
-export const Laco: React.FC<{ c?: string; s?: number; sx?: number; sz?: number }> = ({ c = AZUL, s = 1, sx = 0, sz = 0 }) => { const M = mat("algodao", c, { ...W, lado: THREE.DoubleSide }), alca = superficie("laco-alca", (u, v) => { const k = Math.sin(PI * u); return [0.145 * k ** 0.85, (v - 0.5) * (0.035 + 0.075 * k) + 0.022 * Math.sin(TAU * u), 0.036 * Math.sin(TAU * u) + 0.02]; }, 28, 6, 0.004), rabo = superficie("laco-rabo", (u, v) => [0.02 + 0.06 * v + (u - 0.5) * (0.05 + 0.05 * v), -0.3 * v - 0.03 * v * Math.abs(u - 0.5) * 2, 0.02 + 0.022 * Math.sin(v * 7)], 6, 20, 0.004);
-  return <group scale={s}>{[1, -1].map((k) => <group key={k} scale={[k, 1, 1]}><TM geo={alca} c={c} mat={M} ol={0.35} pz={-1} /><group rotation={[0.25 - sz * 0.8, 0, k * sx * 0.8 + 0.08]}><TM geo={rabo} c={c} mat={M} ol={0.35} pz={-1} /></group></group>)}<TM geo={GEO.capo} c={c} mat={M} p={[0, 0, 0.034]} s={[0.044, 0.05, 0.03]} ol={0.35} /></group>; };
-const Fita: React.FC<{ q: Pano }> = ({ q }) => { const A = React.useMemo(() => new Aba(72, 5), []); A.set(q, (a, b) => [a * 0.996 + 0.502, 0.09 + 0.085 * b], (a, b) => 0.03 + 0.006 * Math.sin(PI * b) + 0.003 * Math.sin(a * 60 + b * 4)); return <TM geo={A.g} c={AZUL} mat={mat("algodao", AZUL, { ...W, uv: [1.2, 0.06], lado: THREE.DoubleSide })} ol={0.35} pz={-1} />; };
 const Sobre = (suja: number): React.FC<SobreP> => (s) => { const { tronco: q, sx, sz } = s, perola = mat("ceramica", "#fff6ea", { m: 0.06, gasto: 0 });
-  return <><Saiao {...s} suja={suja} /><Fofa {...s} /><Fita q={q} /><Preso q={q} x={0.5} u={0.13} off={0.06}><Laco s={1.15} sx={sx} sz={sz} /></Preso>
+  return <><Saia {...s} m={cetim(suja)} c={ALVO} cauda={0.2} cima={[{ m: tule(0.1), ordem: 2 }, { m: rendaSaia(), ordem: 3 }]} /><Fofa {...s} m={cetim(0)} c={ALVO} /><Fita q={q} c={AZUL} /><Preso q={q} x={0.5} u={0.13} off={0.06}><Laco s={1.15} sx={sx} sz={sz} /></Preso>
     {/* o botão amarelo é da Lia */}<Preso q={q} x={0.1} u={0.13} off={0.042}><TM geo={GEO.cyl} c="#ffd23f" mat={mat("plasticoBrilho", "#ffd23f")} r={[PI / 2, 0, 0.3]} s={[0.044, 0.014, 0.044]} ol={0.3} />{[[-1, -1], [1, 1], [-1, 1], [1, -1]].map(([a, b], i) => <mesh key={i} geometry={GEO.sphL} material={mat("liso", "#9a6a10")} position={[a * 0.007, b * 0.007, 0.008]} scale={0.006} />)}</Preso>
     <Corre q={q} c={ALVO} off={0.014} r={0.017} ol={0} pts={[[-0.5, 0.965], [-0.35, 0.95], [-0.2, 0.93], [-0.08, 0.9], [0, 0.86], [0.08, 0.9], [0.2, 0.93], [0.35, 0.95], [0.5, 0.965]]} />{Array.from({ length: 21 }, (_, i) => { const x = (i / 20 - 0.5) * 0.76, u = 0.83 + 0.115 * sm(0, 0.36, Math.abs(x)) + 0.004; return <Preso key={i} q={q} x={x} u={u} off={0.03}><mesh geometry={GEO.sph} material={perola} scale={0.022 + 0.008 * gs(x, 0.05)} castShadow /></Preso>; })}
     {Array.from({ length: 9 }, (_, i) => <Preso key={`b${i}`} q={q} x={0.5} u={0.28 + i * 0.068} off={0.014}><mesh geometry={GEO.sph} material={perola} scale={0.023} castShadow /></Preso>)}</>; };
