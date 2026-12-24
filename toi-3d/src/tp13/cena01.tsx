@@ -15,16 +15,19 @@ import { Lapis } from "../v4/lugar-sala";
 import { Quase } from "../pecas/cachorro/quase";
 import { Colo } from "./colo";
 import { Povo, Quem, feliz, forca, seco } from "./capa";
+import { Turba } from "./coisas07";
 import { PRACA, Plano13, TAM, cena, fala } from "./util";
 
-const MIL = TAM(1000), CID: Partial<Plano13> = { cidade: true, hora: 8.2, lugar: PRACA, sem: ["transito"] };
+export const MIL = TAM(1000), CID: Partial<Plano13> = { cidade: true, hora: 8.2, lugar: PRACA, sem: ["transito"] };
 /** a força dele, no meio da praça: braços por baixo, joelho tremendo */
 export const segura = (u: number) => ({ ...forca, np: -0.1, cp: 0.1, ag: 0.2 + 0.015 * Math.sin(u * 27), sh: 0.6, ...both([0.55, 0.72, 0.1], "aberta") });
-const Ele: React.FC<{ t: number; cam: V3; q?: number; o?: any }> = ({ t, cam, q = 1024, o = {} }) => <Vivo d={HEROI} at={(u) => ({ p: { ...seq(u, [[0, [F.forca, segura(u), o]]]) }, w: { pos: [0, 0, 0.5], ry: 0.05 } })} t={t} t0={0} cam={cam} q={q} seed={1} />;
+export const Ele: React.FC<{ t: number; cam: V3; q?: number; o?: any }> = ({ t, cam, q = 1024, o = {} }) => <Vivo d={HEROI} at={(u) => ({ p: { ...seq(u, [[0, [F.forca, segura(u), o]]]) }, w: { pos: [0, 0, 0.5], ry: 0.05 } })} t={t} t0={0} cam={cam} q={q} seed={1} />;
 /** a roda de gente: quem tem nome na frente, a praça atrás. `cara(i)` dá a pose */
-const roda = (n: number, cara: (i: number) => any): Quem[] => Array.from({ length: n }, (_, i) => { const a = mix(-1.25, 1.25, (i + 0.5) / n) + 0.05 * rnd(i), r = 7.2 + 1.3 * (i % 2) + 0.4 * rnd(i + 9), x = Math.sin(a) * r, z = Math.cos(a) * r - 1; return [comum(i), [x, 0, z] as V3, a + PI, cara(i), { k: 0.5 + 0.08 * rnd(i + 3) }] as Quem; });
-const praca = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> = {}): SaidaC => ({ arte: 2, cam, foco: [0, 1.1, 0.6], faixa: 14, boke: 0.8, sombra: { p: [0, 1, 0], r: 9 }, nos, ...o });
-const COM_COLO = (c: Ctx, cam: V3, p: Partial<React.ComponentProps<typeof Colo>> = {}, ele: any = {}) => <><Colo s={MIL} t={c.t} {...p} /><Ele t={c.tt} cam={cam} o={ele} /></>;
+export const roda = (n: number, cara: (i: number) => any): Quem[] => Array.from({ length: n }, (_, i) => { const a = mix(-1.25, 1.25, (i + 0.5) / n) + 0.05 * rnd(i), r = 7.2 + 1.3 * (i % 2) + 0.4 * rnd(i + 9), x = Math.sin(a) * r, z = Math.cos(a) * r - 1; return [comum(i), [x, 0, z] as V3, a + PI, cara(i), { k: 0.5 + 0.08 * rnd(i + 3) }] as Quem; });
+/** a praça cheia: meia-lua de gente na frente e dos lados (barata, repetida); a frente da câmera fica livre pelo `livre` */
+export const MILGENTE = (i: number): [V3, number] => { const f = i % 5, a = mix(-2.05, 2.05, (Math.floor(i / 5) + 0.5 * rnd(i)) / 19), r = 9.4 + 1.25 * f + 0.5 * rnd(i + 5), x = Math.sin(a) * r, z = Math.cos(a) * r - 1; return [[x, 0, z], a + PI]; };
+export const praca = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> & { pula?: number; semMil?: boolean; livre?: number } = {}): SaidaC => { const { pula = 0, semMil, livre = 3.2, ...s } = o; return { arte: 2, cam, foco: [0, 1.1, 0.6], faixa: 14, boke: 0.8, sombra: { p: [0, 1, 0], r: 9 }, nos: <>{nos}{semMil ? null : <Turba n={95} t={c.t} cam={cam.p} pula={pula} onde={(i) => { const q = MILGENTE(i), dx = q[0][0] - cam.p[0], dz = q[0][2] - cam.p[2]; return Math.hypot(dx, dz) < livre || (cam.p[2] > 6 && q[0][2] > cam.p[2] - 4) ? null : q; }} />}</>, ...s }; };
+export const COM_COLO = (c: Ctx, cam: V3, p: Partial<React.ComponentProps<typeof Colo>> = {}, ele: any = {}) => <><Colo s={MIL} t={c.t} {...p} /><Ele t={c.tt} cam={cam} o={ele} /></>;
 
 /** do tênis ao focinho: a câmera sobe e não para de subir */
 const p01a = (c: Ctx): SaidaC => { const u = ease("io", cl(c.tt / Math.min(c.d, 4.2))), cam: Cam = { p: kf3(u, [[0, [0.35, 0.28, 2.1]], [0.45, [0.5, 1.0, 3.6]], [1, [1.6, 1.5, 13.5]]]), l: kf3(u, [[0, [0, 0.12, 0.5]], [0.4, [0, 1.0, 0.4]], [1, [0.2, 3.9, 0]]]), fov: mix(34, 46, u) };
