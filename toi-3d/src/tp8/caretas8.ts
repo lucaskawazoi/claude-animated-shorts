@@ -1,26 +1,28 @@
 // CARETAS do TP8 · onde a cara esperta salta e volta. A regra (salto de 2 quadros, segura 12 a 20, volta em 4; nunca duas da mesma pessoa em 30 s; nunca em cima de medo, choro ou despedida de verdade): `arte-primeiro/heroi/CARETAS-QUANDO.md`.
 // O motivo que se repete: quem não quer ver olha para o teto e assobia (`mentindo`): ele no corredor, ele na sala de aula e, no fim, o próprio escuro. Da cena 13 à 17, nenhuma careta: ali a cara é de verdade.
 import { POSES } from "../elenco/rosto/caretas";
+import { POSES_TURMA } from "../elenco/rosto/caretas/turma";
 import { Pose, PoseP, blend } from "../v4/atuar";
 import { sm } from "../v4/num";
 import { T, Tf } from "./tempo";
 
-/** Lucas, 24/12 4h02: «Apenas o nojo deve ser feio […] o estilo eh mais bonito estiloso esperto sagaz». As outras voltam para esta lista quando a folha bonita chegar; o lugar delas está guardado em `SALTOS` */
-const LIBERADAS = new Set(["nojo"]);
+/** Lucas, 24/12 4h02: «Apenas o nojo deve ser feio […] o estilo eh mais bonito estiloso esperto sagaz». As bonitas chegaram às 4h45 (`caretas/bonitas.ts`, `caretas/turma.ts`); o nojo é uma vez só, na 11.6 */
+const TODAS: Record<string, PoseP> = { ...POSES, ...Object.fromEntries(Object.values(POSES_TURMA).flat().map((q) => [(q as PoseP & { ct: string }).ct, q])) };
 /** a pose `p` saltando para a careta `ct` em `t0`; `presas` = a mão que está segurando algo não larga */
 export const salto = (p: Pose, u: number, t0: number, ct: string, segura = 0.62, presas: [boolean, boolean] = [false, false]): Pose => {
-  const k = sm(t0, t0 + 0.08, u) * (1 - sm(t0 + 0.08 + segura, t0 + 0.24 + segura, u)); if (k <= 0 || !LIBERADAS.has(ct)) return p;
-  const { ct: _c, cf: _f, ...corpo } = POSES[ct] as PoseP & Record<string, unknown>; void _c; void _f;
+  const k = sm(t0, t0 + 0.08, u) * (1 - sm(t0 + 0.08 + segura, t0 + 0.24 + segura, u)); if (k <= 0) return p; if (!TODAS[ct]) throw new Error(`careta que não existe: ${ct}`);
+  const { ct: _c, cf: _f, ...corpo } = TODAS[ct] as PoseP & Record<string, unknown>; void _c; void _f;
   for (const i of [0, 1] as const) if (presas[i]) for (const q of ["m", "h", "e"]) delete (corpo as Record<string, unknown>)[q + i];
   return { ...blend(p, corpo, k), ct, cf: k } as Pose; };
 
 type Salto = [string, number, string, number?];
-/** quem (começo do `id` do elenco) · segundo do filme · careta · quanto segura. Falta a turma: a da Lia em 2.35 («Alto demais.»), a da Duda em 9.7, o Teo em 7.7 */
+/** quem (começo do `id` do elenco) · segundo do filme · careta · quanto segura; uma pessoa por vez, de frente */
 export const SALTOS: Salto[] = [
-  ["heroi", T("1.3", "pulo") + 0.06, "semGraca", 0.6],
   ["heroi", T("1.9", "medo"), "convencido", 0.8],
-  ["heroi", T("2.11", "olhando") + 0.1, "mentindo", 0.65],
+  ["mae", T("2.6", "noite") - 0.05, "mae-dormindo", 0.7],
+  ["heroi", T("2.11") + 0.2, "mentindo", 0.75],
   ["heroi", T("2.19", "corre") - 0.03, "choque", 0.4],
+  ["lia", T("2.35") + 0.02, "lia-mentira", 0.9],
   ["heroi", T("3.24", "assustador"), "tramando", 0.8],
   ["heroi", Tf("4.10") - 0.72, "mentindo", 0.6],
   ["heroi", T("5.6"), "feliz", 1.0],
@@ -28,6 +30,8 @@ export const SALTOS: Salto[] = [
   ["heroi", Tf("7.2") - 0.55, "zoeira", 0.7],
   ["heroi", T("8.10", "azulejo"), "alma", 0.8],
   ["heroi", T("9.5", "bermuda"), "choro", 1.0],
+  ["duda", T("9.7", "ganso") + 0.25, "duda-vi", 0.6],
+  ["gil", T("9.10d", "professor") + 0.25, "gil-errada", 0.5],
   ["heroi", T("10.4", "facil"), "convencido", 0.7],
   ["heroi", T("11.6", "cospe") + 0.45, "nojo", 0.7],
   ["heroi", T("12.9", "nem"), "semGraca", 0.7],
