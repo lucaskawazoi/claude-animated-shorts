@@ -8,4 +8,4 @@ import type { V3 } from "../v4/num";
 import type { Obra } from "./obra";
 import type { Quem } from "./direcao";
 export type PV = { /** segundos do voo ou da cena */ t: number; /** câmera no mundo */ cam: V3; /** hora do dia, 0 a 24 */ hora: number; /** 0 de dia … 1 de noite */ noite: number; /** segundos desde que a deixa tocou (negativo = ainda não) */ desde: (quem: string, faz: string) => number; marcas: string[] };
-export type LugarDef = { nome: string; centro: V3; raio: number; fixo?: (o: Obra) => void; Vivo?: React.FC<PV>; quem: Quem };
+export type LugarDef = { nome: string; /** pedaço de outro lugar: some, esvazia e atrasa junto com ele (e pode sumir sozinho) */ segue?: string; /** o `Vivo` tem parede ou móvel: `semGente` não o desmonta, só avisa por `Vazio` */ oco?: boolean; /** horas sem ninguém na rua, [de, até]; só vale com `oco` */ dorme?: [number, number]; centro: V3; raio: number; fixo?: (o: Obra) => void; Vivo?: React.FC<PV>; quem: Quem };
