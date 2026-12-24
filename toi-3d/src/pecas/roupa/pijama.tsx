@@ -3,13 +3,14 @@
 import React from "react";
 import * as THREE from "three";
 import { G, ell } from "../../paint";
-import { PI, V3, cl, rnd, sm } from "../../v4/num";
+import { PI, cl, rnd, sm } from "../../v4/num";
 import type { Def, Pessoa } from "../../v4/atuar";
 import { GEO, TM, useTubo } from "../../v4/malha";
 import { HEROI } from "../../elenco/gente";
 import { mat } from "../materia";
+import { veste } from "./tecidos";
 import { Aba, Pano, gs } from "./pano";
-import { ATRAS, Roupa2, SobreP } from "./Corpo";
+import type { Roupa2, SobreP } from "./Corpo";
 import { linha, mancha, par, pesponto } from "./moletom";
 
 const VE = "#1f8d86", VE_E = "#0e6462", LAR = "#f0862c", CREME = "#fff0d2";
@@ -27,39 +28,46 @@ const PERNA = (i: number) => (rel: boolean) => (g: G) => { fundo(g, 1, 1, rel); 
   linha(g, [[-0.5, -0.42], [0.5, -0.42]], rel ? "#e0e0e0" : LAR, 0.022);
   // joelho remendado: um retalho xadrez, ponto a ponto, cada um de um tamanho
   if (i) for (const x of [-0.5, 0.5]) { g.save(); g.translate(x, 0.01); g.rotate(-0.09); g.fillStyle = rel ? "#c8c8c8" : "#df5147"; g.fillRect(-0.17, -0.1, 0.34, 0.22); if (!rel) { for (let k = 0; k < 7; k++) { g.fillStyle = "rgba(255,236,206,0.42)"; g.fillRect(-0.17 + k * 0.05, -0.1, 0.018, 0.22); g.fillStyle = "rgba(110,12,30,0.32)"; g.fillRect(-0.17, -0.1 + k * 0.034, 0.34, 0.012); } mancha(g, 0, 0, 0.13, "255,240,220", 0.35); } const V: [number, number][] = [[-0.17, -0.1], [0.17, -0.1], [0.17, 0.12], [-0.17, 0.12]]; V.forEach(([a, b], k) => { const [c, d] = V[(k + 1) % 4], n = Math.round(Math.hypot(c - a, d - b) / 0.034); for (let q = 0; q < n; q++) { const u = (q + 0.5) / n, X = a + (c - a) * u, Y = b + (d - b) * u, h = k % 2 ? [1, 0.1] : [0.1, 1], l = 0.014 + 0.012 * rnd(q * 3 + k); linha(g, [[X - h[0] * l, Y - h[1] * l], [X + h[0] * l, Y + h[1] * l]], rel ? "#ffffff" : CREME, 0.0085); } }); g.restore(); } };
-const O = { gasto: 0, m: 0.13, nf: 0.75, cf: 0.45 };
-const corpo = () => mat("algodao", "#ffffff", { ...par("pj-corpo", 2, 1, 1024, CORPO), uv: [1.27, 0.5], ...O }), manga = (i: number) => mat("algodao", "#ffffff", { ...par("pj-manga", 1, 1, 640, MANGA), uv: [0.3, 0.43], sem: i + 1, ...O }), perna = (i: number) => mat("algodao", "#ffffff", { ...par(`pj-perna${i}`, 1, 1, 640, PERNA(i)), uv: [0.36, 0.3], sem: i + 5, ...O });
-const liso = (c: string, s = 0) => mat("algodao", c, { uv: [0.2, 0.2], sem: 9 + s, ...O });
+export const O_PJ = { gasto: 0, m: 0.13, nf: 0.75, cf: 0.45 };
+const corpo = () => veste("algodao", "#ffffff", { ...par("pj-corpo", 2, 1, 1024, CORPO), uv: [1.27, 0.5], ...O_PJ }), manga = (i: number) => veste("algodao", "#ffffff", { ...par("pj-manga", 1, 1, 640, MANGA), uv: [0.3, 0.43], sem: i + 1, ...O_PJ }), perna = (i: number) => veste("algodao", "#ffffff", { ...par(`pj-perna${i}`, 1, 1, 640, PERNA(i)), uv: [0.36, 0.3], sem: i + 5, ...O_PJ });
+const liso = (c: string, s = 0) => veste("algodao", c, { uv: [0.2, 0.2], sem: 9 + s, ...O_PJ });
 
 /** botão de quatro furos, costurado em X */
 const BOTAO = (() => { const g = new THREE.LatheGeometry([[0.0001, -0.07], [0.44, -0.07], [0.5, -0.03], [0.5, 0.06], [0.43, 0.085], [0.36, 0.05], [0.3, 0.02], [0.0001, 0.02]].map(([x, y]) => new THREE.Vector2(x, y)), 36); g.rotateX(PI / 2); return g; })();
 const Botao: React.FC<{ d: number; c: string; linha?: string }> = ({ d, c, linha: l = LAR }) => <group scale={d}><TM geo={BOTAO} c={c} mat={mat("plasticoBrilho", c, { m: 0.1 })} ol={0.3} />{[-1, 1].map((s) => <mesh key={s} geometry={GEO.capo} material={liso(l, 3)} position={[0, 0, 0.055]} rotation={[0, 0, (s * PI) / 4]} scale={[0.07, 0.17, 0.05]} />)}{[[-1, -1], [1, 1], [-1, 1], [1, -1]].map(([a, b], i) => <mesh key={i} geometry={GEO.sphL} material={mat("borracha", "#241a33", { m: 0.1 })} position={[a * 0.11, b * 0.11, 0.022]} scale={[0.09, 0.09, 0.03]} />)}</group>;
 const quat = (e: { lado: THREE.Vector3; cima: THREE.Vector3; fora: THREE.Vector3 }) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(e.lado, e.cima, e.fora));
 /** debrum: cordinha que corre pela beirada, presa no pano */
-const Debrum: React.FC<{ q: Pano; pts: [number, number][]; off: number; r?: number }> = ({ q, pts, off, r = 0.008 }) => { const n = pts.length, tb = useTubo(n, 8); tb.set(pts.map(([x, u]) => q.em(u, x, off).p), () => [r, r], q.em(pts[0][1], pts[0][0]).fora); return <mesh geometry={tb.g} material={liso(LAR, 1)} castShadow receiveShadow />; };
-const Sobre: React.FC<SobreP> = ({ tronco: q, sx, sz }) => { const carcela = React.useMemo(() => new Aba(8, 44), []), bolso = React.useMemo(() => new Aba(16, 16), []), lenco = React.useMemo(() => new Aba(8, 6), []);
+const Debrum: React.FC<{ q: Pano; pts: [number, number][]; off: number; r?: number; c?: string }> = ({ q, pts, off, r = 0.008, c = LAR }) => { const n = pts.length, tb = useTubo(n, 8); tb.set(pts.map(([x, u]) => q.em(u, x, off).p), () => [r, r], q.em(pts[0][1], pts[0][0]).fora); return <mesh geometry={tb.g} material={liso(c, 1)} castShadow receiveShadow />; };
+/** cores de um pijama: pano da vista e do bolso, debrum, botões, linha; `meu` = os segredos do pijama do herói (botão da Lia, alfinete, lenço) */
+export type CorPj = { e: string; d: string; bt: string; l: string; meu?: boolean };
+const HEROICO: CorPj = { e: VE_E, d: LAR, bt: "#fbeed6", l: LAR, meu: true };
+export const sobrePj = (K: CorPj): React.FC<SobreP> => ({ tronco: q }) => { const carcela = React.useMemo(() => new Aba(8, 44), []), bolso = React.useMemo(() => new Aba(16, 16), []), lenco = React.useMemo(() => new Aba(8, 6), []);
   // a frente que fecha por cima, com a beirada solta entre um botão e outro
   carcela.set(q, (a, b) => [-0.018 + 0.036 * a, 0.012 + 0.93 * b], (a, b) => 0.007 + 0.008 * Math.sin(PI * a) + 0.016 * sm(0.5, 1, a) * Math.abs(Math.sin(b * PI * 4 + 0.35)));
   const PX = 0.108, PU = 0.6; bolso.set(q, (a, b) => [PX + (a - 0.5) * 0.074 * (1 + 0.04 * b), PU + (b - 0.5) * 0.17 - 0.012 * (1 - b) * Math.cos((a - 0.5) * PI)], (a, b) => 0.007 + 0.006 * Math.sin(PI * a) * Math.sin(PI * b) + 0.024 * sm(0.8, 1, b) * Math.sin(PI * a));
   lenco.set(q, (a, b) => [PX - 0.004 + (a - 0.5) * 0.05 * (1 - 0.6 * b), PU + 0.06 + b * (0.03 + 0.05 * Math.sin(PI * a) ** 0.7 + 0.006 * Math.sin(a * 6))], (a, b) => 0.012 + 0.008 * Math.sin(a * 7) * b);
   const us = [0.16, 0.385, 0.61, 0.83], fio = (n: number, f: (u: number) => [number, number]) => Array.from({ length: n }, (_, i) => f(i / (n - 1)));
   const al = q.em(0.05, -0.17, 0.008);
-  return (<><TM geo={lenco.g} c="#ffffff" mat={liso("#f7f4ff", 6)} ol={0.3} pz={-1} /><TM geo={carcela.g} c={VE} mat={liso(VE_E, 2)} ol={0.35} pz={-1.2} /><Debrum q={q} off={0.012} pts={fio(40, (u) => [0.019, 0.012 + 0.93 * u])} />
-    <TM geo={bolso.g} c={VE} mat={liso(VE_E, 4)} ol={0.45} pz={-1} /><Debrum q={q} off={0.026} pts={fio(14, (u) => [PX + (u - 0.5) * 0.074, PU + 0.083])} />
-    {us.map((u, i) => { const e = q.em(u, 0.0, 0.016 + (i === 2 ? 0.006 : 0)); return <group key={i} position={e.p} quaternion={quat(e)}><group rotation={[i === 2 ? -0.22 : 0.05, i === 2 ? 0.15 : 0, rnd(i) * 1.4]}><Botao d={i === 2 ? 0.066 : 0.05} c={i === 2 ? "#ffcf33" : "#fbeed6"} linha={i === 2 ? "#ff7fae" : LAR} /></group></group>; })}
+  return (<>{K.meu ? <TM geo={lenco.g} c="#ffffff" mat={liso("#f7f4ff", 6)} ol={0.3} pz={-1} /> : null}<TM geo={carcela.g} c={K.e} mat={liso(K.e, 2)} ol={0.35} pz={-1.2} /><Debrum c={K.d} q={q} off={0.012} pts={fio(40, (u) => [0.019, 0.012 + 0.93 * u])} />
+    <TM geo={bolso.g} c={K.e} mat={liso(K.e, 4)} ol={0.45} pz={-1} /><Debrum c={K.d} q={q} off={0.026} pts={fio(14, (u) => [PX + (u - 0.5) * 0.074, PU + 0.083])} />
+    {us.map((u, i) => { const dela = K.meu && i === 2, e = q.em(u, 0.0, 0.016 + (dela ? 0.006 : 0)); return <group key={i} position={e.p} quaternion={quat(e)}><group rotation={[dela ? -0.22 : 0.05, dela ? 0.15 : 0, rnd(i) * 1.4]}><Botao d={dela ? 0.066 : 0.05} c={dela ? "#ffcf33" : K.bt} linha={dela ? "#ff7fae" : K.l} /></group></group>; })}
     {/* o alfinete que ficou da bainha */}
-    <group position={al.p} quaternion={quat(al)}><group rotation={[0.1, 0, 1.25]}><mesh geometry={GEO.capo} material={mat("aluminio", "#dfe4ee", { m: 0.05 })} position={[0, 0, 0.004]} scale={[0.004, 0.05, 0.004]} castShadow /><TM geo={GEO.sphM} c="#ff7fae" mat={mat("plasticoBrilho", "#ff7fae")} p={[0, 0.054, 0.004]} s={0.016} ol={0.25} /></group></group>{void sx}{void sz}</>); };
+    {K.meu ? <group position={al.p} quaternion={quat(al)}><group rotation={[0.1, 0, 1.25]}><mesh geometry={GEO.capo} material={mat("aluminio", "#dfe4ee", { m: 0.05 })} position={[0, 0, 0.004]} scale={[0.004, 0.05, 0.004]} castShadow /><TM geo={GEO.sphM} c="#ff7fae" mat={mat("plasticoBrilho", "#ff7fae")} p={[0, 0.054, 0.004]} s={0.016} ol={0.25} /></group></group> : null}</>); };
+const Sobre = sobrePj(HEROICO);
 /** gola aberta de duas abas, com espessura e debrum; a esquerda não assenta */
 const aba = (s: number) => { const n = 26, m = 12, pos: number[] = [], uv: number[] = [], ix: number[] = []; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const u = i / n, v = j / m, a = 0.16 + u * 2.95, bico = gs(u - 0.02, 0.1), R = 0.2 + v * (0.092 + 0.07 * bico) + 0.006 * Math.sin(u * 17 + s), y = 0.05 + 0.03 * Math.sin(PI * Math.min(1, v * 2.2)) * (1 - v) - 0.135 * v * (0.75 + 0.6 * bico) + 0.012 * v * Math.sin(u * 9 + s * 2) + (s > 0 ? 0.03 * v * gs(u - 0.06, 0.09) : 0); pos.push(s * Math.sin(a - 0.12 * v * bico) * R, y + 0.03 * (1 - Math.cos(a)) * 0.5, Math.cos(a) * R * 0.96); uv.push(u, v); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; s > 0 ? ix.push(a, c, b, b, c, d) : ix.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); const beira = Array.from({ length: n + 1 + m }, (_, i) => { const q = i < m ? i * (n + 1) : m * (n + 1) + i - m; return new THREE.Vector3(pos[q * 3], pos[q * 3 + 1], pos[q * 3 + 2]); }); return { g, d: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(beira), 60, 0.0078, 8) }; };
 const GOLA = (() => { let g: ReturnType<typeof aba>[] | null = null; return () => (g ??= [aba(-1), aba(1)]); })();
-const Gola: NonNullable<Pessoa["Gola"]> = ({ p }) => <group position={[0, -0.03 + 0.03 * cl(p.sh), 0.0]} scale={[1.02, 1, 1.02]}>{GOLA().map(({ g, d }, i) => <React.Fragment key={i}><TM geo={g} c={VE_E} mat={mat("algodao", VE_E, { uv: [0.5, 0.12], sem: 3 + i, lado: THREE.DoubleSide, ...O })} ol={0.5} pz={-1} /><mesh geometry={d} material={liso(LAR, 1)} castShadow /></React.Fragment>)}<TM geo={GEO.cyl} c="#ffffff" mk="skin" p={[0, -0.02, 0]} s={[0.36, 0.09, 0.34]} noOl /></group>;
+export const golaPj = (K: Pick<CorPj, "e" | "d">): NonNullable<Pessoa["Gola"]> => ({ p }) => <group position={[0, -0.03 + 0.03 * cl(p.sh), 0.0]} scale={[1.02, 1, 1.02]}>{GOLA().map(({ g, d }, i) => <React.Fragment key={i}><TM geo={g} c={K.e} mat={veste("algodao", K.e, { uv: [0.5, 0.12], sem: 3 + i, lado: THREE.DoubleSide, ...O_PJ })} ol={0.5} pz={-1} /><mesh geometry={d} material={liso(K.d, 1)} castShadow /></React.Fragment>)}<TM geo={GEO.cyl} c="#ffffff" mk="skin" p={[0, -0.02, 0]} s={[0.36, 0.09, 0.34]} noOl /></group>;
+const Gola = golaPj(HEROICO);
 
 // ---------------- meia de par trocado: canelada, listrada, o dedão quase furando ----------------
 const MEIA = (i: number) => (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : i ? "#fff3e0" : "#6a5bd8"; g.fillRect(-1, -0.5, 2, 1); if (!rel) { if (i) { g.fillStyle = "#e2352f"; for (let k = 0; k < 9; k++) g.fillRect(-1, -0.46 + k * 0.115, 2, 0.05); } else for (let k = 0; k < 60; k++) { g.fillStyle = "#ffffff"; g.beginPath(); ell(g, -0.95 + (k % 12) * 0.17 + (Math.floor(k / 12) % 2) * 0.08, -0.4 + Math.floor(k / 12) * 0.2, 0.03, 0.03); g.fill(); } mancha(g, 0, 0.4, 0.4, "110,90,90", 0.35); } };
+const MEIA_L = (c: string, c2: string) => (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : c; g.fillRect(-1, -0.5, 2, 1); g.fillStyle = rel ? "#a0a0a0" : c2; for (let k = 0; k < 6; k++) g.fillRect(-1, -0.46 + k * 0.17, 2, 0.055); if (!rel) mancha(g, 0, 0.42, 0.4, "110,90,90", 0.3); };
 const PE = (() => { let g: THREE.BufferGeometry | null = null; return () => { if (g) return g; g = new THREE.SphereGeometry(0.5, 40, 30); const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), pl = Math.max(-0.3, y); p.setXYZ(i, x * (1 + 0.18 * sm(-0.1, 0.4, z)) + 0.03 * Math.sin(z * 9) * (y > 0 ? 1 : 0), pl + 0.03 * Math.sin(z * 26 + x * 6) * sm(0, 0.3, y) * sm(0.3, -0.1, z), z); } g.computeVertexNormals(); return g; }; })();
-const Pe: NonNullable<Pessoa["Pe"]> = ({ d, i }) => { const k = d.lR / 0.095, M = mat("malha", "#ffffff", { ...par(`pj-meia${i}`, 2, 1, 300, MEIA(i)), uv: [0.3, 0.16], m: 0.07, gasto: 0, sem: i }), R: V3 = [0, 0, 0]; return <group scale={k}><TM geo={PE()} c="#ffffff" mat={M} p={[0, -0.01, 0.07]} s={[0.2, 0.21, 0.36]} pz={-0.8} /><TM geo={GEO.tor} c={i ? "#e2352f" : "#4f42b5"} mat={mat("malha", i ? "#e2352f" : "#4f42b5", { m: 0.06, gasto: 0 })} p={[0, 0.055, 0]} r={[PI / 2, 0, 0]} s={[0.19, 0.19, 0.42]} ol={0.6} />{R ? null : null}</group>; };
+/** pé de meia: `par2` = [cor, estampa, boca] de cada pé; sem isso, o par trocado do herói */
+export const peDeMeia = (k: string, par2?: [string, string, string][]): NonNullable<Pessoa["Pe"]> => ({ d, i }) => { const e = d.lR / 0.095, boca = (j: number) => par2?.[j][2] ?? (j ? "#e2352f" : "#4f42b5"), M = veste("malha", "#ffffff", { ...par(`pj-meia${k}${i}`, 2, 1, 300, par2 ? MEIA_L(par2[i][0], par2[i][1]) : MEIA(i)), uv: [0.3, 0.16], m: 0.07, gasto: 0, sem: i }); return <group scale={e}><TM geo={PE()} c="#ffffff" mat={M} p={[0, -0.01, 0.07]} s={[0.2, 0.21, 0.36]} pz={-0.8} /><TM geo={GEO.tor} c={boca(i)} mat={veste("malha", boca(i), { m: 0.06, gasto: 0 })} p={[0, 0.055, 0]} r={[PI / 2, 0, 0]} s={[0.19, 0.19, 0.42]} ol={0.6} /></group>; };
+const Pe = peDeMeia("");
 
 export const PIJAMA: Roupa2 = { blusa: corpo, manga, perna, ribs: [0, 0], dobra: [1.15, 1.25, 1.3], g: 0.7, folga: [1.28, 1.26], Sobre, semCordao: true, Gola };
-void ATRAS;
 export const HEROI_PIJAMA: Def = { ...HEROI, id: "heroi-pijama", top: VE, topD: VE_E, legs: VE, hood: false, cord: undefined, segredos: false, nos: false, kind: "pj", pessoa: { ...HEROI.pessoa!, Gola, Pe, Peito: undefined, Barra: undefined, roupa2: PIJAMA } };

@@ -16,7 +16,7 @@ export const ROSTO: Rosto = {
   rubor: [0.74, 0.2, 0.12, 0.078, 0.5],
   jeito: (c, w) => { const fch = 1 - sm(0.1, 0.3, c.mo), te = w.te * sm(-0.02, -0.1, c.mc) * (1 - sm(0.15, 0.4, (c.a0 + c.a1) / 2)), ra = w.ra * (1 - cl(1.5 * c.mc)), calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - te) * (1 - sm(0.02, 0.22, -c.mc)) * (1 - sm(0.1, 0.5, c.mv)) * (1 - cl(-2 * c.fe));
     // parada: a boca já está aberta, só falta alguém olhar
-    c.mo = Math.max(c.mo, 0.2 * calma); vai(c, "mc", 0.72, calma * 0.95); c.te = Math.max(c.te, 0.6 * calma); c.ms += 0.18 * calma; c.b1 += 0.22 * calma; c.o0 *= 1 + 0.03 * calma; c.mw *= 1 + 0.02 * calma;
+    c.mo = Math.max(c.mo, 0.36 * calma); c.mr = Math.max(c.mr, 0.45 * calma); c.b0 += 0.6 * calma; c.b1 += 0.55 * calma; vai(c, "mc", 0.4, calma * 0.95); if (Math.abs(c.gx) < 0.2) c.gx -= 0.6 * calma; c.te = Math.max(c.te, 0.6 * calma); c.ms += 0.18 * calma; c.b1 += 0.22 * calma; c.o0 *= 1 + 0.12 * calma; c.o1 *= 1 + 0.1 * calma; c.mw *= 1 + 0.02 * calma;
     // sorriso dela é gargalhada: gengiva, bochecha empurrando o olho, e o olho um tico vesgo de animação
     const ab = w.ri * (c.o0 > 0.2 ? 1 : 0); c.mo = Math.max(c.mo, 0.5 * w.ri + 0.12 * w.gar); vai(c, "mc", 1, w.ri); c.mw *= mix(1, 1.38, w.ri * (1 - 0.72 * w.gar)); c.te = Math.max(c.te, 0.62 * w.ri); vai(c, "lb", 0.3, ab); c.cv += 0.3 * ab; c.b0 += 0.4 * w.ri; c.b1 += 0.55 * w.ri; c.boch = w.ri;
     // susto: adorou

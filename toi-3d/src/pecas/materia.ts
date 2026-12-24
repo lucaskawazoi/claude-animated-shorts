@@ -1,6 +1,7 @@
 // A MATÉRIA das peças (arte 2): cada superfície responde à luz do seu jeito, na escala certa, sem precisar de UV.
 //   mat("madeira", "#c8794a")            mat("esmalte", "#9adfc8", { gasto: 0.7, sob: "#7a3b2a" })            mat("papel", "#fff", { map: textura })
 // A textura (CC0, public/tx) é projetada em METROS pelos três lados do objeto e tingida com a nossa cor. A quina gasta sozinha (curvatura), a mão deixa mancha, o pé junta poeira.
+import { MeshoptSimplifier } from "./lib/meshopt_simplifier";
 import * as THREE from "three";
 import React from "react";
 import { continueRender, delayRender, staticFile } from "remotion";
@@ -77,7 +78,7 @@ export type OpM = { gasto?: number; lasca?: number; mancha?: number; varia?: num
 const NOMES = Array.from(new Set(Object.values(T).map((b) => b.t)));
 const TX = new Map<string, THREE.Texture>(); let pronta = false, espera: Promise<void> | null = null;
 const chapa = (r: number, g: number, b: number) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
-const carrega = async () => { const L = new THREE.TextureLoader(), um = async (k: string, arq: string, falta: () => THREE.Texture) => { let t: THREE.Texture; try { t = await L.loadAsync(staticFile(arq)); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; } catch { console.log(">> sem textura", arq); t = falta(); } t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; TX.set(k, t); };
+const carrega = async () => { await MeshoptSimplifier.ready; const L = new THREE.TextureLoader(), um = async (k: string, arq: string, falta: () => THREE.Texture) => { let t: THREE.Texture; try { t = await L.loadAsync(staticFile(arq)); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; } catch { console.log(">> sem textura", arq); t = falta(); } t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; TX.set(k, t); };
   await Promise.all([um("marcas", "tx/marcas.png", () => chapa(60, 0, 128)), ...NOMES.flatMap((n) => [um(n + "_c", `tx/${n}_c.jpg`, () => chapa(128, 128, 128)), um(n + "_n", `tx/${n}_n.jpg`, () => chapa(128, 128, 255)), um(n + "_m", `tx/${n}_m.jpg`, () => chapa(128, 255, 128))])]); pronta = true; };
 /** segura o quadro até o acervo de texturas chegar (o Remotion espera: é o Suspense do ThreeCanvas) */
 export const comTexturas = () => { if (!pronta) throw (espera ??= carrega()); };
@@ -102,11 +103,30 @@ float getShadow(sampler2D sm, vec2 sz, float si, float bias, float rad, vec4 c) 
   float a = ignS(gl_FragCoord.xy) * 6.2831853, px = 1.5 / sz.x, busca = clamp(rad * .16, px * 2., .045), s = 0., n = 0.;
   for (int i = 0; i < NB; i++) { vec2 o = vog(i, float(NB), a) * busca; float d = unpackRGBAToDepth(texture2D(sm, c.xy + o)); if (d < c.z + dot(gz, o) - .0006) { s += d; n += 1.; } }
   if (n < .5) return 1.; float pen = clamp((c.z - s / n) * rad, px, .055), l = 0.;
-  for (int i = 0; i < NL; i++) { vec2 o = vog(i, float(NL), a + 1.7) * pen; l += step(c.z + dot(gz, o) - .0004, unpackRGBAToDepth(texture2D(sm, c.xy + o))); }
+  // as 12 primeiras cobrem o disco inteiro: se todas concordam, é sombra cheia ou luz cheia e as outras 24 não são lidas
+  for (int i = 0; i < NL; i++) { vec2 o = vog((i * 11) % NL, float(NL), a + 1.7) * pen; l += step(c.z + dot(gz, o) - .0004, unpackRGBAToDepth(texture2D(sm, c.xy + o))); if (i == 11 && (l < .5 || l > 11.5)) { l = l < .5 ? 0. : float(NL); break; } }
   return mix(1., l / float(NL), si); }
 #endif`);
+/** de costas para a luz a conta já dá zero: não lê a sombra */
+export const LUZ_FRENTE = THREE.ShaderChunk.lights_fragment_begin.replaceAll("directLight.visible && receiveShadow", "directLight.visible && receiveShadow && dot(geometryNormal, directLight.direction) > 0.");
+// Contas que o three faz à toa, em todo material físico: luz que não chega no ponto (de costas, fora do cone) e reflexo borrado de coisa fosca.
+{ const C = THREE.ShaderChunk as any, troca = (k: string, a: string, n: string) => { if (C[k].includes(n)) return; if (!C[k].includes(a)) throw new Error(`three mudou: ${k}`); C[k] = C[k].replace(a, n); };
+  troca("lights_physical_pars_fragment", "vec3 irradiance = dotNL * directLight.color;", "vec3 irradiance = dotNL * directLight.color; if (irradiance.r + irradiance.g + irradiance.b < 1e-4) return;");
+  // acima de 0,62 de aspereza o reflexo do ambiente é a própria luz difusa: uma leitura no lugar de três
+  troca("lights_fragment_maps", "radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );", "float fosco = smoothstep(.5, .62, material.roughness); if (fosco < 1.) radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * (1. - fosco); radiance += iblIrradiance * RECIPROCAL_PI * fosco;"); }
 /** joelho: clareado forte assenta em vez de estourar */
-export const JOELHO = /* glsl */ `vec3 joelho(vec3 x) { vec3 a = vec3(.72); return mix(x, a + (1. - a) * (1. - exp(-(x - a) / (1. - a) * .82)), step(a, x)); }`;
+export const JOELHO = /* glsl */ `vec3 joelho(vec3 x) { if (!(x.r + x.g + x.b < 1e4)) x = vec3(.5); vec3 a = vec3(.72); return mix(x, a + (1. - a) * (1. - exp(-(x - a) / (1. - a) * .82)), step(a, x)); }`;
+
+/** a pele do boneco tem joelho próprio: pára em ~93% na tela, para a cabeça ler como bola e não como chapa. `PELE` = [exposição, volta da luz 0..1 (claro, meio, sombra lavanda), calor do branco 0..1]; `LUME` = de onde a luz do rosto vem: [x, y, z no mundo, 1] ou [0, 0, 0, 0] = a primeira direcional. A `Tela` volta a [1, 0, 0]; quem ilumina a cena acerta */
+export const PELE = { value: new THREE.Vector3(1, 0, 0) }, LUME = { value: new THREE.Vector4(0, 0, 0, 0) };
+const JOELHO_PELE = /* glsl */ `uniform vec3 uPele; uniform vec4 uLume; vec3 joelhoPele(vec3 x) { if (!(x.r + x.g + x.b < 1e4)) x = vec3(.6); x *= uPele.x; vec3 a = vec3(.60), w = mix(vec3(.785, .762, .738), vec3(.80, .755, .672), uPele.z) - a; return mix(x, a + w * (1. - exp(-(x - a) / w * .92)), step(a, x)); }`;
+const VOLTA_PELE = /* glsl */ `{ vec3 ldF = vec3(-.45, .72, .53);
+    #if NUM_DIR_LIGHTS > 0
+    ldF = directionalLights[0].direction;
+    #endif
+    if (uLume.w > .5) ldF = normalize((viewMatrix * vec4(uLume.xyz, 1.)).xyz + vViewPosition);
+    outgoingLight *= mix(vec3(1.), mix(vec3(.66, .69, .94), vec3(1.), smoothstep(-.25, 1., dot(normal, ldF))), uPele.y); }
+  outgoingLight = joelhoPele(outgoingLight);`;
 
 const VS_P = /* glsl */ `varying vec3 vOP; varying vec3 vON; varying vec3 vWP; varying mat3 vNM; varying float vSe;\n`;
 const VS = /* glsl */ `#include <project_vertex>
@@ -122,21 +142,23 @@ uniform sampler2D tC, tN, tM, tK; uniform float mM, cF, nF, gG, gL, gK, gV, gP, 
 float gR_, gMe_, gAO_; vec3 gNo_;`;
 // por eixo do fio: base (T, B) de cada um dos três lados
 const EIXO: Record<number, [string, string][]> = { 1: [["0,0,1", "0,1,0"], ["1,0,0", "0,0,1"], ["1,0,0", "0,1,0"]], 0: [["0,0,1", "0,1,0"], ["0,0,1", "1,0,0"], ["0,1,0", "1,0,0"]], 2: [["0,1,0", "0,0,1"], ["1,0,0", "0,0,1"], ["1,0,0", "0,1,0"]] };
-const FS = (e: number, porUV: boolean) => /* glsl */ `#include <color_fragment>
-  { float se = sE + vSe; vec3 nO = normalize(vON), b = pow(abs(nO), vec3(5.)); b /= dot(b, vec3(1.)); vec3 bk = b, q = vOP / mM; vec3 off = vec3(fract(se * 7.13), fract(se * 3.71), fract(se * 5.37));
-  ${porUV ? "vec2 u0 = vUvP * uVm / mM + off.xy, u1 = u0, u2 = u0; b = vec3(1., 0., 0.);" : EIXO[e].map(([t, bb], i) => `vec2 u${i} = vec2(dot(q, vec3(${t})), dot(q, vec3(${bb}))) + off.${["xy", "yz", "zx"][i]};`).join(" ")}
-  vec3 c = texture2D(tC, u0).rgb * b.x + texture2D(tC, u1).rgb * b.y + texture2D(tC, u2).rgb * b.z, m = texture2D(tM, u0).rgb * b.x + texture2D(tM, u1).rgb * b.y + texture2D(tM, u2).rgb * b.z;
-  vec2 n0 = texture2D(tN, u0).xy * 2. - 1., n1 = texture2D(tN, u1).xy * 2. - 1., n2 = texture2D(tN, u2).xy * 2. - 1.;
-  ${porUV ? "gNo_ = vec3(n0, 0.) * nF;" : `gNo_ = ((vec3(${EIXO[e][0][0]}) * n0.x + vec3(${EIXO[e][0][1]}) * n0.y) * b.x + (vec3(${EIXO[e][1][0]}) * n1.x + vec3(${EIXO[e][1][1]}) * n1.y) * b.y + (vec3(${EIXO[e][2][0]}) * n2.x + vec3(${EIXO[e][2][1]}) * n2.y) * b.z) * nF;`}
+/** lê a textura só nos lados que pesam (quase todo pixel: um dos três) e só com o detalhe que a tela mostra: de longe, cor; de perto, relevo e brilho */
+const FS = (e: number, porUV: boolean) => { const lado = (i: number) => `if (b.${"xyz"[i]} > 0.) { vec2 u = vec2(dot(q, vec3(${EIXO[e][i][0]})), dot(q, vec3(${EIXO[e][i][1]}))) + off.${["xy", "yz", "zx"][i]}, ux = vec2(dot(qx, vec3(${EIXO[e][i][0]})), dot(qx, vec3(${EIXO[e][i][1]}))), uy = vec2(dot(qy, vec3(${EIXO[e][i][0]})), dot(qy, vec3(${EIXO[e][i][1]})));
+    c += textureGrad(tC, u, ux, uy).rgb * b.${"xyz"[i]}; if (det > 0.) { m += textureGrad(tM, u, ux, uy).rgb * b.${"xyz"[i]}; vec2 n = textureGrad(tN, u, ux, uy).xy * 2. - 1.; gNo_ += (vec3(${EIXO[e][i][0]}) * n.x + vec3(${EIXO[e][i][1]}) * n.y) * b.${"xyz"[i]}; } }`;
+  return /* glsl */ `#include <color_fragment>
+  { float se = sE + vSe; vec3 nO = normalize(vON), b = pow(abs(nO), vec3(5.)); b /= dot(b, vec3(1.)); vec3 bk = step(max(b.x, max(b.y, b.z)), b); b = max(b - .06, 0.); b /= dot(b, vec3(1.)); vec3 q = vOP / mM, off = vec3(fract(se * 7.13), fract(se * 3.71), fract(se * 5.37));
+  vec3 qx = dFdx(q), qy = dFdy(q), c = vec3(0.), m = vec3(0.); gNo_ = vec3(0.); float tam = sqrt(max(dot(qx, qx), dot(qy, qy))), det = 1. - smoothstep(.012, .020, tam); // tam: quanto da textura cabe num pixel
+  ${porUV ? "vec2 u = vUvP * uVm / mM + off.xy; c = texture2D(tC, u).rgb; m = texture2D(tM, u).rgb; gNo_ = vec3(texture2D(tN, u).xy * 2. - 1., 0.); det = 1.;" : [0, 1, 2].map(lado).join("\n  ")}
+  m = mix(vec3(.5, 1., .5), m, det); gNo_ *= nF * det;
   // marcas de uso: mancha de mão, risco, nuvem — em outra escala, para não repetir com a textura
-  vec3 qk = vOP / .47 + off.zxy; vec3 k = texture2D(tK, qk.zy).rgb * bk.x + texture2D(tK, qk.xz).rgb * bk.y + texture2D(tK, qk.xy).rgb * bk.z; float nu = texture2D(tK, qk.xy * .31 + qk.z * .23).b;
+  vec3 qk = vOP / .47 + off.zxy, kx = qx * mM / .47, ky = qy * mM / .47; vec2 uk = bk.x > .5 ? qk.zy : bk.y > .5 ? qk.xz : qk.xy, ukx = bk.x > .5 ? kx.zy : bk.y > .5 ? kx.xz : kx.xy, uky = bk.x > .5 ? ky.zy : bk.y > .5 ? ky.xz : ky.xy; vec3 k = textureGrad(tK, uk, ukx, uky).rgb; float nu = texture2D(tK, qk.xy * .31 + qk.z * .23).b;
   // curvatura: quina para fora gasta e clareia, canto para dentro junta sombra
   vec3 nG = normalize(vNormal), pV = -vViewPosition, dx = dFdx(pV), dy = dFdy(pV); float px = max(length(dx), length(dy)), cv = (dot(dFdx(nG), dx) + dot(dFdy(nG), dy)) / (dot(dx, dx) + dot(dy, dy) + 1e-9); float perto = 1. - smoothstep(.003, .011, px), qu = smoothstep(18., 95., cv) * perto, ca = smoothstep(-14., -90., cv) * perto;
   diffuseColor.rgb *= pow(clamp(c * 2., .02, 3.), vec3(2.2 * cF)); diffuseColor.rgb *= 1. + gV * ((nu - .5) * 1.5 + (k.b - .5) * .5); diffuseColor.rgb *= 1. + .10 * qu * min(gG * 2., 1.) - .38 * ca;
   float w = smoothstep(.30, .52, qu * gG * (.35 + 1.1 * k.b)), ls = gL > 0. ? smoothstep(1. - gL * .42, 1. - gL * .42 + .03, k.b * .62 + nu * .38) : 0.; float ri = smoothstep(.45, .8, k.g) * min(gG, 1.) * .55; w = max(w, ls); diffuseColor.rgb = mix(diffuseColor.rgb, cS, max(w, ri * .5));
   float mn = smoothstep(.25, .85, k.r) * gK; diffuseColor.rgb *= 1. - .07 * mn;
   if (gP > 0.) { float po = smoothstep(.34, .0, vWP.y + .10 * (nu - .5)) * gP; diffuseColor.rgb *= mix(vec3(1.), vec3(.66, .58, .56), po * (.5 + .5 * k.b)); }
-  gR_ = mix(rR.x, rR.y, clamp((m.r - .5) * 1.4 + .5, 0., 1.)); gR_ = clamp(gR_ + .22 * mn + .12 * ri, .03, 1.); gR_ = mix(gR_, cSm.x, w); gMe_ = mix(mET, cSm.y, w); gAO_ = mix(1., m.g, .8) * (1. - .5 * ca); gNo_ *= 1. - .6 * ls; }`;
+  gR_ = mix(rR.x, rR.y, clamp((m.r - .5) * 1.4 + .5, 0., 1.)); gR_ = clamp(gR_ + .22 * mn + .12 * ri, .03, 1.); gR_ = mix(gR_, cSm.x, w); gMe_ = mix(mET, cSm.y, w); gAO_ = mix(1., m.g, .8) * (1. - .5 * ca); gNo_ *= 1. - .6 * ls; }`; };
 
 const cache = new Map<string, THREE.Material>(), ids = new WeakMap<object, number>(); let nid = 0; const idDe = (o?: object) => { if (!o) return 0; let i = ids.get(o); if (!i) ids.set(o, (i = ++nid)); return i; };
 /** o material pronto (um só para cada combinação). Chame no render: na primeira vez segura o quadro até a textura chegar */
@@ -149,11 +171,23 @@ export const mat = (nome: Materia, cor = "#ffffff", o: OpM = {}): THREE.MeshPhys
   if (!o.sob && b.sob === "#ffffff") u.cS.value.set(cor).lerp(new THREE.Color("#ffffff"), b.met ? 0.6 : 0.42);
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); const uv = !!o.uv;
     s.vertexShader = VS_P + (uv ? "varying vec2 vUvP;\n" : "") + s.vertexShader.replace("#include <project_vertex>", VS + (uv ? "\n vUvP = uv;" : ""));
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${JOELHO}\n${FS_P}${uv ? "varying vec2 vUvP; uniform vec2 uVm;" : ""}`).replace("#include <shadowmap_pars_fragment>", SOMBRA).replace("#include <color_fragment>", FS(e, uv))
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${JOELHO}\n${FS_P}${uv ? "varying vec2 vUvP; uniform vec2 uVm;" : ""}`).replace("#include <shadowmap_pars_fragment>", SOMBRA).replace("#include <lights_fragment_begin>", LUZ_FRENTE).replace("#include <color_fragment>", FS(e, uv))
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = gR_;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = gMe_;")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n normal = normalize(normal + ${uv ? "gNo_" : "vNM * gNo_"} * (gl_FrontFacing ? 1. : -1.));`)
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= gAO_; reflectedLight.indirectSpecular *= gAO_;")
-      .replace("#include <opaque_fragment>", `outgoingLight = joelho(outgoingLight);\n${vidro ? "diffuseColor.a = clamp(diffuseColor.a + max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b) * .55 * pow(1. - abs(dot(normal, normalize(vViewPosition))), 1.5) + .5 * max(0., outgoingLight.g - .75), 0., 1.);" : ""}\n#include <opaque_fragment>`); };
-  m.customProgramCacheKey = () => `pc1|${e}|${o.uv ? 1 : 0}|${vidro}`; cache.set(key, m); return m; };
+      .replace("#include <opaque_fragment>", `if (!(outgoingLight.r + outgoingLight.g + outgoingLight.b < 1e4)) outgoingLight = diffuseColor.rgb * .6; // quina com relevo dava cor inválida e o Bloom pintava o quadro de branco (TP14)\n outgoingLight = joelho(outgoingLight);\n${vidro ? "diffuseColor.a = clamp(diffuseColor.a + max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b) * .55 * pow(1. - abs(dot(normal, normalize(vViewPosition))), 1.5) + .5 * max(0., outgoingLight.g - .75), 0., 1.);" : ""}\n#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => `pc2|${e}|${o.uv ? 1 : 0}|${vidro}`; if (!vidro) fichas.set(m, [(u.rR.value.x + u.rR.value.y) / 2, u.mET.value]); cache.set(key, m); return m; };
+// ---------------- a mesma matéria para coisa pequena ----------------
+const fichas = new WeakMap<THREE.Material, [number, number]>(), leves = new WeakMap<THREE.Material, THREE.Material | null>();
+const SOMBRA_L = SOMBRA.slice(0, SOMBRA.indexOf("float getShadow(")) + /* glsl */ `float getShadow(sampler2D sm, vec2 sz, float si, float bias, float rad, vec4 c) { c.xyz /= c.w; c.z += bias; if (c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1. || c.z > 1.) return 1.; float a = ignS(gl_FragCoord.xy) * 6.2831853, l = 0.; for (int i = 0; i < 4; i++) l += step(c.z - .0006, unpackRGBAToDepth(texture2D(sm, c.xy + vog(i, 4., a) * 2.2 / sz.x))); return mix(1., l / 4., si); }\n#endif`;
+/** parafuso, grão, folha: num objeto de poucos pixels a textura não aparece, e a conta dela é 9 em cada 10 do quadro. Mesma cor, mesmo brilho médio, mesmas luzes. `null` = não é matéria nossa */
+export const leveDe = (m: THREE.Material): THREE.Material | null => { const ja = leves.get(m); if (ja !== undefined) return ja; const f = fichas.get(m), p = m as THREE.MeshPhysicalMaterial; let l: THREE.MeshStandardMaterial | null = null;
+  if (f && !p.bumpMap) { l = new THREE.MeshStandardMaterial({ color: p.color, map: p.map, roughness: f[0], metalness: f[1], side: p.side, transparent: p.transparent, opacity: p.opacity, depthWrite: p.depthWrite, emissive: p.emissive, emissiveIntensity: p.emissiveIntensity, vertexColors: p.vertexColors, envMapIntensity: p.envMapIntensity });
+    l.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${JOELHO}`).replace("#include <shadowmap_pars_fragment>", SOMBRA_L).replace("#include <lights_fragment_begin>", LUZ_FRENTE).replace("#include <opaque_fragment>", "outgoingLight = joelho(outgoingLight);\n#include <opaque_fragment>"); }; l.customProgramCacheKey = () => "pcL1"; }
+  leves.set(m, l); return l; };
+/** o mesmo teto de ~93% para todo branco de toon (bigode, sobrancelha, cabelo). A `Tela` liga só na arte 2. Fica na base do material, como última conta: muito cabelo é toon sem joelho, e o brilho dele soma depois; o branco passava de 1, chapava e entrava no Bloom. A pele tem o teto dela */
+export const TETO = { value: 0 };
+const TETO_FS = /* glsl */ `{ vec3 xT = gl_FragColor.rgb, aT = vec3(.60), wT = vec3(.80, .79, .775) - aT; gl_FragColor.rgb = mix(xT, mix(xT, aT + wT * (1. - exp(-(xT - aT) / wT * .92)), step(aT, xT)), uTeto); }\n#include <tonemapping_fragment>`;
+THREE.MeshToonMaterial.prototype.onBeforeCompile = (s) => { s.uniforms.uTeto = TETO; s.fragmentShader = "uniform float uTeto;\n" + s.fragmentShader.replace("#include <tonemapping_fragment>", TETO_FS); };
 /** põe sombra macia e joelho num material qualquer (modelo CC0 com textura própria, toon do boneco) */
-export const amacia = <M extends THREE.Material>(m: M, chave = "ama"): M => { const antes = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${JOELHO}`).replace("#include <shadowmap_pars_fragment>", SOMBRA).replace("#include <opaque_fragment>", "outgoingLight = joelho(outgoingLight);\n#include <opaque_fragment>"); }; const k0 = m.customProgramCacheKey?.bind(m); m.customProgramCacheKey = () => `${chave}|${k0 ? k0() : ""}`; return m; };
+export const amacia = <M extends THREE.Material>(m: M, chave = "ama"): M => { const antes = m.onBeforeCompile, k0 = m.customProgramCacheKey?.bind(m), pele = !!k0 && k0().startsWith("pele"); m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); if (pele) Object.assign(s.uniforms, { uPele: PELE, uLume: LUME }); s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${pele ? JOELHO_PELE : JOELHO}`).replace("#include <shadowmap_pars_fragment>", SOMBRA).replace("#include <opaque_fragment>", `${pele ? VOLTA_PELE : `outgoingLight = joelho(outgoingLight)${chave === "toon2" ? " * .9" : ""};`}\n#include <opaque_fragment>`); if (pele) s.fragmentShader = s.fragmentShader.replace(TETO_FS, "#include <tonemapping_fragment>"); }; m.customProgramCacheKey = () => `${chave}|${k0 ? k0() : ""}`; return m; };
