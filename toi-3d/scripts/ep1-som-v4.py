@@ -155,6 +155,10 @@ for arq in sorted((Path(__file__).parent / PASTA).glob("c*.py")): exec(compile(a
 # a trilha abaixa 5 dB quando alguém fala
 en = np.convolve(narr ** 2, np.ones(4800) / 4800, "same"); g = np.clip(np.sqrt(en) / (REF * 0.35), 0, 1); k = int(0.12 * SR); g = np.convolve(g, np.ones(k) / k, "same"); mus *= (10 ** (-5 * g / 20))[:, None]
 fx[:N] *= (10 ** (-(2 + 4.5 * g) / 20))[:, None]  # detalhe cede à palavra; no respiro ele aparece
+if "abaixa" in OPT:  # --abaixa=9: enquanto há palavra, a soma de efeito e trilha fica pelo menos 9 dB embaixo dela (até 14 dB de corte); fora da palavra nada muda
+    h = SR // 50; nq = N // h; r = lambda y: np.sqrt((y[: nq * h].reshape(nq, -1) ** 2).mean(1) + 1e-14); v = r(narr); v = np.maximum.reduce([np.roll(v, k) for k in range(-3, 6)]); resto = r((fx[:N] + fxh[:N]) * 0.9 + mus)
+    q = np.where(v > REF * 10 ** (-16 / 20), np.clip(v * 10 ** (-float(OPT["abaixa"]) / 20) / resto, 10 ** (-14 / 20), 1), 1); q = np.minimum.reduce([np.roll(q, k) for k in range(-2, 3)]); q = np.convolve(np.pad(q, 3, "edge"), np.ones(7) / 7, "valid")
+    q = np.interp(np.arange(N), (np.arange(nq) + 0.5) * h, q)[:, None]; fx[:N] *= q; fxh[:N] *= q; mus *= q
 
 mix = np.stack([narr, narr], 1) * 1.0 + (fx[:N] + fxh[:N]) * 0.9 + mus
 # limite macio só no que passa de −1,5 dB depois do ganho
