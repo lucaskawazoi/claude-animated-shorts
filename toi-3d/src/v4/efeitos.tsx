@@ -4,10 +4,12 @@ import * as THREE from "three";
 import { G, ell } from "../paint";
 import { PI, V3, cl, ease, mix, rnd, sm } from "./num";
 import { GEO, INK, Placa, TM, Traco, desenho, toonM } from "./malha";
+import { arte2 } from "../pecas/arte";
+import { PoeiraNova } from "../pecas/estacao/vapor";
 
 /** nuvenzinhas de poeira saindo de `p` (pouso, derrapada, arranque). `t` = segundos desde o evento */
 export const Poeira: React.FC<{ p: V3; t: number; s?: number; n?: number; c?: string; dur?: number; dir?: V3; abre?: number }> = ({ p, t, s = 0.3, n = 9, c = "#fbe2c6", dur = 0.6, dir = [0, 0, 0], abre = 1 }) => {
-  if (t < 0 || t > dur) return null; const u = t / dur, e = ease("out", u);
+  if (t < 0 || t > dur) return null; if (arte2()) return <PoeiraNova {...{ p, t, s, n, c, dur, dir, abre }} />; const u = t / dur, e = ease("out", u);
   // cada tufo são três bolas grudadas (nuvenzinha), não uma pérola solta
   return (<Traco.Provider value={s * 0.035}><group position={p}>{Array.from({ length: Math.max(3, Math.round(n * 0.7)) }, (_, i, ar = Math.max(3, Math.round(n * 0.7))) => { const a = (i / ar) * PI * 2 + rnd(i) * 0.7, r = s * (0.85 + 1.35 * rnd(i + 3)) * e * abre, k = s * (0.46 + 0.3 * rnd(i * 5)) * Math.sin(Math.min(1, u * 1.02 + 0.2) * PI), b = rnd(i * 11) * 6; if (k < 0.07 * s) return null; const q: V3 = [Math.cos(a) * r + dir[0] * e * s * 3 * (0.5 + rnd(i * 7)), s * (0.24 + 0.7 * e * rnd(i * 9)), Math.sin(a) * r * 0.75 + dir[2] * e * s * 3 * (0.5 + rnd(i * 7))];
     return <React.Fragment key={i}><TM geo={GEO.sphL} c={c} mk="soft" sh={false} p={q} s={[k, k * 0.88, k]} />{[[0.52, 0.06, 0.74], [-0.5, -0.02, 0.62]].map(([dx, dy, f], j) => <TM key={j} geo={GEO.sphL} c={c} mk="soft" sh={false} p={[q[0] + dx * k * Math.cos(b * 0.2), q[1] + dy * k + 0.1 * k * Math.sin(b + j), q[2] + dx * k * Math.sin(b * 0.2)]} s={[k * f, k * f * 0.9, k * f]} />)}</React.Fragment>; })}</group></Traco.Provider>);

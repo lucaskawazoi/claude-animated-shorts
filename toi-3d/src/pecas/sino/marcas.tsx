@@ -1,0 +1,92 @@
+// AS MARCAS da torre (arte 2): o que a chuva, o bicho, a mão e o tempo deixam por cima da matéria. Decalque (2 triângulos), cópia barata e a corda torcida.
+//   <Decal m={escorre("oleo", "44,26,34", 9)} p={…} s={[0.3, 0.9]} />     <Facho k={0.35} t={t} de="relogio" />     <Pelos ms={…} />
+// `poeira` da matéria mede a altura do mundo (a torre mora a 17 m): aqui em cima a sujeira de baixo é pintada, não calculada.
+import React from "react";
+import * as THREE from "three";
+import { G, ell } from "../../paint";
+import { PI, V3, mix, rnd } from "../../v4/num";
+import { desenho } from "../../v4/malha";
+import { Copias, P, PP, geo } from "../formas";
+import { amacia, mat } from "../materia";
+export type M = [V3, V3, V3 | number, string?];
+/** caixa de quina chanfrada com 44 faces (a `Caixa` tem 972): ripa, chapa, tijolo solto. `torta` torce as pontas */
+export const Bloco: React.FC<Omit<PP, "s"> & { s: V3; rd?: number; torta?: number }> = ({ s, rd = 0.006, torta = 0, o, ...x }) => <P geo={geo(`bloco3${s}|${rd}|${torta}`, () => { const k = Math.min(rd, ...s.map((v) => v / 2 - 1e-4)), f = new THREE.Shape(), [w, h] = [s[0] / 2 - k, s[1] / 2 - k]; f.moveTo(-w, -h); f.lineTo(w, -h); f.lineTo(w, h); f.lineTo(-w, h); f.closePath(); const g = new THREE.ExtrudeGeometry(f, { depth: Math.max(1e-4, s[2] - 2 * k), bevelEnabled: true, bevelSize: k, bevelThickness: k, bevelSegments: 2 }); g.translate(0, 0, -s[2] / 2 + k); if (torta) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const u = a.getX(i) / s[0], v = a.getZ(i) / s[2]; a.setY(i, a.getY(i) + torta * 0.004 * (u * v * 4 + Math.sin(u * 5 + s[0] * 31))); a.setZ(i, a.getZ(i) + torta * 0.003 * Math.sin(u * 4 + s[1] * 57)); } g.computeVertexNormals(); } return g; })} o={{ sem: rnd(s[0] * 17 + s[1] * 71 + (x.p?.[1] ?? 0) * 13), ...o }} {...x} />;
+
+// ---------------- decalque ----------------
+const DM = new Map<string, THREE.Material>();
+type OD = { /** aspereza */ r?: number; /** molhado */ vz?: number; op?: number; cor?: string; f?: number };
+export const decalM = (k: string, t: () => THREE.Texture, o: OD = {}) => { const id = `${k}|${JSON.stringify(o)}`; let m = DM.get(id); if (!m) DM.set(id, (m = amacia(new THREE.MeshPhysicalMaterial({ map: t(), color: o.cor ?? "#ffffff", transparent: true, opacity: o.op ?? 1, depthWrite: false, side: THREE.DoubleSide, roughness: o.r ?? 0.92, clearcoat: o.vz ?? 0, clearcoatRoughness: 0.14, polygonOffset: true, polygonOffsetFactor: -(o.f ?? 3), polygonOffsetUnits: -(o.f ?? 3) }), "dec"))); return m; };
+const PLANO = new THREE.PlaneGeometry(1, 1);
+export const Decal: React.FC<{ m: THREE.Material; p: V3; r?: V3; s: [number, number]; ordem?: number }> = ({ m, p, r, s, ordem }) => <mesh geometry={PLANO} material={m} position={p} rotation={r ?? [0, 0, 0]} scale={[s[0], s[1], 1]} receiveShadow renderOrder={ordem} />;
+/** no chão: `p` = centro */
+export const NoChao: React.FC<{ m: THREE.Material; p: V3; ry?: number; s: [number, number]; ordem?: number }> = ({ ry = 0, ...x }) => <Decal {...x} r={[-PI / 2, 0, ry]} />;
+/** desfoca a camada inteira de uma vez: `g.filter` ligado traço a traço custa minutos por textura. `apaga` = usa a camada como borracha */
+export const borra = (g: G, px: number, f: (g: G) => void, apaga = false) => { const d = document.createElement("canvas"); d.width = g.canvas.width; d.height = g.canvas.height; const q = d.getContext("2d") as G; q.setTransform(g.getTransform()); f(q); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = `blur(${px}px)`; if (apaga) g.globalCompositeOperation = "destination-out"; g.drawImage(d, 0, 0); g.restore(); };
+const limpo = (g: G, w: number, h: number) => g.clearRect(-w / 2, -h / 2, w, h);
+/** escorrido que desce de um lugar: `cor` = "r,g,b" */
+export const escorre = (k: string, cor: string, n: number, forca = 0.6, o: OD = {}) => decalM(`esc-${k}`, () => desenho(`esc-${k}`, 1, 1, 420, (g: G) => { limpo(g, 1, 1); borra(g, 2, (g) => { for (let i = 0; i < n; i++) { const a = rnd(i * 7 + n), x = (rnd(i * 3 + n) - 0.5) * 0.84, h = 0.18 + 0.78 * a * a * (1 - 1.2 * x * x), w = 0.012 + 0.06 * rnd(i * 5 + n), f = forca * (0.45 + 0.55 * rnd(i * 11)), q = g.createLinearGradient(0, -0.5, 0, -0.5 + h); q.addColorStop(0, `rgba(${cor},${f * 0.7})`); q.addColorStop(0.12, `rgba(${cor},${f})`); q.addColorStop(0.7, `rgba(${cor},${f * 0.5})`); q.addColorStop(1, `rgba(${cor},0)`); g.fillStyle = q; g.beginPath(); g.moveTo(x - w / 2, -0.5); g.lineTo(x + w / 2, -0.5); g.quadraticCurveTo(x + w * 0.16, -0.5 + h * 0.4, x + w * 0.14, -0.5 + h); g.lineTo(x - w * 0.14, -0.5 + h); g.quadraticCurveTo(x - w * 0.16, -0.5 + h * 0.4, x - w / 2, -0.5); g.fill(); } }); }), o);
+/** mancha sem forma (umidade, gordura, poeira): escura no meio, com a beira mais marcada, como água que secou */
+export const mancha = (k: string, cor: string, forca = 0.5, beira = 0.35, o: OD = {}) => decalM(`man-${k}`, () => desenho(`man-${k}`, 1, 1, 320, (g: G) => { limpo(g, 1, 1); const s = k.length * 7.3, C = (g: G, q: number) => { g.beginPath(); for (let i = 0; i <= 90; i++) { const a = (i / 90) * 2 * PI, r = q * (0.36 + 0.05 * Math.sin(a * 2 + s) + 0.04 * Math.sin(a * 5 + s * 2) + 0.02 * Math.sin(a * 11 + s)); i ? g.lineTo(r * Math.cos(a), r * Math.sin(a)) : g.moveTo(r, 0); } g.closePath(); }; borra(g, 11, (g) => { g.fillStyle = `rgba(${cor},${forca})`; C(g, 1); g.fill(); }); borra(g, 3, (g) => { g.strokeStyle = `rgba(${cor},${beira})`; g.lineWidth = 0.014; C(g, 1.06); g.stroke(); g.lineWidth = 0.007; C(g, 0.8); g.stroke(); }); }), o);
+/** rachadura que segue a junta do tijolo, da quina de cima à de baixo */
+export const trinca = () => decalM("trinca", () => desenho("torre-trinca", 1, 1.4, 420, (g: G) => { limpo(g, 1, 1.4); for (const [w, c] of [[0.034, "rgba(60,34,48,0.35)"], [0.014, "rgba(34,18,32,0.95)"]] as const) { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = "round"; g.beginPath(); let x = -0.42, y = -0.66; g.moveTo(x, y); for (let i = 0; i < 11; i++) { const dx = 0.05 + 0.07 * rnd(i * 3), dy = 0.11; g.lineTo(x + 0.01, y + dy); g.lineTo(x + dx, y + dy + 0.012); x += dx; y += dy + 0.012; if (i === 4 || i === 7) { g.lineTo(x + 0.12, y - 0.02); g.moveTo(x, y); } } g.stroke(); } }));
+/** riscos de contagem na massa: quatro em pé e um atravessado; o último grupo ficou pela metade */
+export const riscos = () => decalM("riscos", () => desenho("torre-riscos", 1, 0.8, 640, (g: G) => { limpo(g, 1, 0.8); const T = (a: number, b: number, c: number, d: number) => { for (const [w, k, o] of [[0.017, "rgba(255,240,220,0.75)", 0.006], [0.012, "rgba(58,30,40,0.92)", 0]] as const) { g.strokeStyle = k; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(a + o, b + o); g.quadraticCurveTo((a + c) / 2 + 0.006, (b + d) / 2, c + o, d + o); g.stroke(); } }; let n = 0; for (let l = 0; l < 3; l++) for (let c = 0; c < 4; c++) { const x = -0.42 + c * 0.225 + 0.02 * rnd(n), y = -0.3 + l * 0.235 + 0.02 * rnd(n * 3), fim = l === 2 && c === 2; if (l === 2 && c > 2) continue; for (let i = 0; i < (fim ? 2 : 4); i++) T(x + i * 0.034, y + 0.012 * (rnd(n * 9 + i) - 0.5), x + i * 0.034 + 0.008 * (rnd(n * 5 + i) - 0.5), y + 0.135 + 0.016 * rnd(n * 7 + i)); if (!fim) T(x - 0.022, y + 0.11, x + 0.126, y + 0.025); n++; } }));
+/** teia de canto */
+export const teia = () => decalM("teia", () => desenho("torre-teia", 1, 1, 420, (g: G) => { limpo(g, 1, 1); g.translate(-0.5, -0.5); g.strokeStyle = "rgba(236,232,250,0.62)"; const R = [0.02, 0.32, 0.62, 0.95, 1.25, 1.55]; g.lineWidth = 0.0032; for (const a of R) { g.beginPath(); g.moveTo(0, 0); g.lineTo(0.98 * Math.cos(a), 0.98 * Math.sin(a)); g.stroke(); } g.lineWidth = 0.0024; for (let k = 1; k < 9; k++) { const r = 0.1 * k + 0.02 * rnd(k); g.beginPath(); R.forEach((a, i) => { const x = r * Math.cos(a), y = r * Math.sin(a); if (!i) g.moveTo(x, y); else { const m = (a + R[i - 1]) / 2; if (rnd(k * 9 + i) > 0.86) g.moveTo(x, y); else g.quadraticCurveTo(r * 0.9 * Math.cos(m), r * 0.9 * Math.sin(m), x, y); } }); g.stroke(); } }), { op: 0.8 });
+
+// ---------------- o caminho dele: da boca da escada até a almofada ----------------
+export const trilha = (u: number): [number, number] => [mix(-2.15, 1.2, u) + 0.12 * Math.sin(u * 7), mix(-1.8, 0.55, u ** 1.4) - 0.5 * Math.sin(u * PI)];
+/** barro seco: o contorno fica, o meio racha; `v` = 0 inteira, 1 meio apagada */
+const pataT = (v: number) => () => desenho(`torre-pata${v}`, 1, 1, 200, (g: G) => { limpo(g, 1, 1); const D: [number, number, number, number, number][] = [[0, -0.13, 0.21, 0.17, 0], [-0.26, 0.09, 0.075, 0.105, 0.3], [-0.095, 0.27, 0.075, 0.105, 0.08], [0.095, 0.27, 0.075, 0.105, -0.08], [0.26, 0.09, 0.075, 0.105, -0.3]]; borra(g, 1, (g) => { D.forEach(([x, y, a, b, r], i) => { if (v && i === 1) return; g.fillStyle = `rgba(122,74,44,${v ? 0.5 : 0.78})`; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); g.strokeStyle = `rgba(86,48,30,${v ? 0.5 : 0.9})`; g.lineWidth = 0.035; g.stroke(); }); }); g.globalCompositeOperation = "destination-out"; g.strokeStyle = "rgba(0,0,0,0.85)"; g.lineWidth = 0.012; for (let i = 0; i < 9 + v * 9; i++) { let x = rnd(i + v * 40) - 0.5, y = rnd(i * 3 + v * 40) - 0.5; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) g.lineTo((x += 0.13 * (rnd(i * 5 + k) - 0.5)), (y += 0.13 * (rnd(i * 7 + k) - 0.5))); g.stroke(); } if (v) for (let i = 0; i < 22; i++) { g.beginPath(); ell(g, rnd(i * 11) - 0.5, rnd(i * 13) - 0.5, 0.05 * rnd(i), 0.03 * rnd(i * 2)); g.fill(); } g.globalCompositeOperation = "source-over"; });
+const PATAS = (() => { const A: M[] = [], B: M[] = [], C: M[] = []; for (let i = 0; i < 34; i++) { const u = (i + 0.5) / 34, [x, z] = trilha(u), [x2, z2] = trilha(Math.min(1, u + 0.02)), a = Math.atan2(x2 - x, z2 - z), k = i % 2 ? 0.1 : -0.1, q: M = [[x + Math.cos(a) * k + 0.03 * (rnd(i) - 0.5), 0.0065 + 0.0001 * i, z - Math.sin(a) * k], [-PI / 2, 0, a + PI + 0.35 * (rnd(i * 3) - 0.5)], 0.115 + 0.014 * rnd(i * 5)]; (u > 0.72 || rnd(i * 9) > 0.62 ? B : A).push(q); if (i % 2) C.push([[q[0][0] + 0.09 * (rnd(i * 7) - 0.5), 0.008, q[0][2] + 0.09 * (rnd(i * 11) - 0.5)], [0, i, 0], 0.012 + 0.012 * rnd(i * 13)]); } return { A, B, C }; })();
+const placa = () => geo("torre-placa", () => new THREE.PlaneGeometry(1, 1));
+/** torrão: esfera barata, para farelo de barro, limo, estofo */
+export const torrao = () => geo("torre-torrao", () => { const g = new THREE.SphereGeometry(0.5, 8, 6), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const k = 1 + 0.2 * Math.sin(a.getX(i) * 9 + a.getY(i) * 13) * Math.cos(a.getZ(i) * 11); a.setXYZ(i, a.getX(i) * k, a.getY(i) * k, a.getZ(i) * k); } g.computeVertexNormals(); return g; });
+/** o mesmo com 36 faces: limo, titica, farelo */
+export const grao = () => geo("torre-grao", () => { const g = new THREE.SphereGeometry(0.5, 6, 4), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const k = 1 + 0.16 * Math.sin(a.getX(i) * 9 + a.getZ(i) * 13); a.setXYZ(i, a.getX(i) * k, a.getY(i) * k, a.getZ(i) * k); } g.computeVertexNormals(); return g; });
+/** fio solto de pano ou de corda, 1 m */
+export const fiapoG = () => geo("torre-fiapo", () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [0.3, 0.1, 0.05], [0.7, 0.05, -0.1], [1, -0.08, 0.06]].map((q) => new THREE.Vector3(...(q as V3)))), 4, 0.05, 4));
+export const Patas: React.FC = () => <><Copias geo={placa()} ms={PATAS.A} m={decalM("pata0", pataT(0), { f: 6 })} sh={false} /><Copias geo={placa()} ms={PATAS.B} m={decalM("pata1", pataT(1), { f: 6 })} sh={false} /><Copias geo={grao()} ms={PATAS.C} m="terra" c="#a8703f" sh={false} /></>;
+/** pó parado: grosso no pé da parede e nos cantos, nenhum onde ele passa e dorme */
+const poT = () => desenho("torre-po", 6.4, 6.4, 120, (g: G) => { limpo(g, 6.4, 6.4); borra(g, 16, (g) => { for (let i = 0; i < 230; i++) { const l = i % 4, u = rnd(i) * 6.4 - 3.2, d = 3.15 - 1.1 * rnd(i * 3) ** 2, [x, z] = l === 0 ? [u, d] : l === 1 ? [u, -d] : l === 2 ? [d, u] : [-d, u]; g.fillStyle = `rgba(${i % 3 ? "206,184,172" : "92,62,74"},${(i % 3 ? 0.06 : 0.14) + 0.12 * rnd(i * 5)})`; g.beginPath(); ell(g, x, z, 0.16 + 0.4 * rnd(i * 7), 0.12 + 0.22 * rnd(i * 9)); g.fill(); } g.globalCompositeOperation = "destination-out"; g.strokeStyle = "#000"; g.lineWidth = 0.5; g.lineCap = "round"; g.beginPath(); for (let i = 0; i <= 30; i++) { const [x, z] = trilha(i / 30); i ? g.lineTo(x, z) : g.moveTo(x, z); } g.stroke(); g.beginPath(); ell(g, 1.55, 0.75, 0.75, 0.6); g.fill(); g.beginPath(); ell(g, 2.35, 0.7, 0.55, 0.8); g.fill(); }); });
+export const Po: React.FC = () => <NoChao m={decalM("po", poT, { r: 1, f: 1 })} p={[0, 0.0052, 0]} s={[6.4, 6.4]} />;
+
+// ---------------- pelo dele ----------------
+const peloG = () => geo("torre-pelo", () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [0.35, 0.16, 0.06], [0.75, 0.12, 0.3], [1, 0, 0.42]].map((q) => new THREE.Vector3(...(q as V3)))), 4, 0.0085, 3));
+export const CORP = ["#f2ae3e", "#fbe9cb", "#cf8226", "#f8d08a", "#f2ae3e", "#a85c24"];
+/** `ms` = [posição, giro, tamanho]; a cor sai da pelagem do Quase */
+export const Pelos: React.FC<{ ms: [V3, V3, number][] }> = ({ ms }) => <Copias geo={peloG()} ms={ms.map(([p, r, s], i) => [p, r, s, CORP[Math.floor(rnd(i * 3 + 1) * 6)]] as M)} m="liso" sh={false} />;
+
+// ---------------- corda de três pernas ----------------
+/** `d` = grossura; a torção é forma, não desenho */
+export const cordaG = (k: string, pts: V3[], d: number, seg = 120, rad = 8, passo = 2.7) => geo(`corda3-${k}`, () => { const cv = new THREE.CatmullRomCurve3(pts.map((v) => new THREE.Vector3(...v)), false, "centripetal"), L = cv.getLength(), g = new THREE.TubeGeometry(cv, seg, d / 2, rad), a = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < a.count; i++) { const j = Math.floor(i / (rad + 1)), th = ((i % (rad + 1)) / rad) * 2 * PI, q = 0.17 * Math.cos(2 * th - ((j / seg) * L * 2 * PI) / (d * passo)) * (d / 2); a.setXYZ(i, a.getX(i) + n.getX(i) * q, a.getY(i) + n.getY(i) * q, a.getZ(i) + n.getZ(i) * q); } g.computeVertexNormals(); return g; });
+
+// ---------------- facho ----------------
+const FV = /* glsl */ `#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec3 vN; varying vec3 vV; varying float vS; varying vec3 vO; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); vN = normalMatrix * normal; vV = -p.xyz; vS = 1. - uv.y; vO = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * p;
+#include <logdepthbuf_vertex>
+}`;
+const FF = /* glsl */ `#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform vec3 uC; uniform float uK; uniform float uT; varying vec3 vN; varying vec3 vV; varying float vS; varying vec3 vO;
+void main() {
+#include <logdepthbuf_fragment>
+float f = abs(dot(normalize(vN), normalize(vV))), po = .82 + .18 * sin(vO.x * 5. + vO.y * 3.1 + uT * .5) * sin(vO.z * 4.3 - vO.y * 2.2 - uT * .37); float a = f * f * smoothstep(0., .1, vS) * mix(1., .16, vS) * smoothstep(1., .8, vS) * po; gl_FragColor = vec4(uC * a * uK, 1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`;
+const FMs = new Map<string, THREE.ShaderMaterial>(), fachoM = (c: string) => { let m = FMs.get(c); if (!m) FMs.set(c, (m = new THREE.ShaderMaterial({ vertexShader: FV, fragmentShader: FF, uniforms: { uC: { value: new THREE.Color(c) }, uK: { value: 0.3 }, uT: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, /* soma só a cor: se gravasse opacidade, escurecia o céu onde não há cenário atrás */ blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, toneMapped: false }))); return m; };
+export type DeOnde = "relogio" | "leste" | "oeste" | "norte";
+const LUA = "#8fa6ff", ORIG: Record<DeOnde, { d: V3; c: string; r: [V3, number][] }> = {
+  relogio: { d: [-0.03, -0.583, -0.812], c: "#ffc265", r: [[[-1.0, 3.75, 3.05], 0.17], [[-0.2, 4.05, 3.05], 0.27], [[0.75, 3.85, 3.05], 0.15], [[1.25, 3.0, 3.05], 0.24], [[-1.35, 2.75, 3.05], 0.13], [[0.35, 2.7, 3.05], 0.2]] },
+  leste: { d: [-0.82, -0.55, 0.12], c: "#ffd08c", r: [[[3.05, 3.6, -0.55], 0.26], [[3.05, 3.9, 0.15], 0.34], [[3.05, 3.2, 0.72], 0.19], [[3.05, 2.4, -0.1], 0.23]] },
+  oeste: { d: [0.8, -0.58, 0.1], c: LUA, r: [[[-3.05, 3.6, 0.55], 0.26], [[-3.05, 3.9, -0.15], 0.34], [[-3.05, 3.2, -0.72], 0.19]] },
+  norte: { d: [-0.2, -0.62, 0.76], c: LUA, r: [[[0.55, 3.7, -3.05], 0.28], [[-0.15, 3.9, -3.05], 0.34], [[-0.75, 3.2, -3.05], 0.18]] } };
+const raioG = () => geo("torre-raio", () => { const g = new THREE.CylinderGeometry(0.8, 1.25, 1, 28, 1, true); return g; }), ciscoG = () => geo("torre-cisco", () => new THREE.OctahedronGeometry(0.5, 0));
+let CM: THREE.MeshBasicMaterial | undefined; const ciscoM = () => (CM ??= new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.75, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
+/** raios finos com poeira andando dentro. `k` = força (0 apaga; 0,35 de noite; até 1 ao amanhecer). Não ilumina: só desenha o ar */
+export const Facho: React.FC<{ t: number; k?: number; de?: DeOnde; c?: string }> = ({ t, k = 0.35, de = "relogio", c }) => { if (k <= 0) return null; const o = ORIG[de], cor = c ?? o.c, m = fachoM(cor), D = new THREE.Vector3(...o.d).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.clone().negate()); m.uniforms.uK.value = k * 0.42; m.uniforms.uT.value = t;
+  const R = o.r.map(([p, r]) => ({ p, r, L: Math.min(5.4, (p[1] - 0.02) / -D.y) })), N = 84, cs: M[] = Array.from({ length: N }, (_, i) => { const w = R[i % R.length], s = (rnd(i * 3) + t * (0.004 + 0.008 * rnd(i))) % 1, a = rnd(i * 5) * 6.28 + t * 0.12 * (rnd(i * 7) - 0.5), b = w.r * mix(0.8, 1.25, s) * 0.92 * Math.sqrt(rnd(i * 11)), v = new THREE.Vector3(Math.cos(a) * b, 0, Math.sin(a) * b).applyQuaternion(q), l = s * w.L; const br = Math.max(0, Math.sin(t * (0.7 + rnd(i * 13)) + i)) ** 2, z = (0.0045 + 0.008 * rnd(i * 17) ** 2) * (0.55 + 0.6 * br) * Math.min(1, k * 2.4); return [[w.p[0] + D.x * l + v.x, w.p[1] + D.y * l + v.y, w.p[2] + D.z * l + v.z], [i, i * 2, 0], z, cor]; });
+  return <>{R.map((w, i) => <mesh key={i} geometry={raioG()} material={m} position={[w.p[0] + (D.x * w.L) / 2, w.p[1] + (D.y * w.L) / 2, w.p[2] + (D.z * w.L) / 2]} quaternion={q} scale={[w.r, w.L, w.r]} renderOrder={20} />)}<Copias geo={ciscoG()} ms={cs} m={ciscoM()} sh={false} rs={false} /></>; };
+void mat;

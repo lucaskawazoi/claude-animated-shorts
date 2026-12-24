@@ -1,0 +1,2 @@
+// nomes repetidos na bancada: a foto sai da peça errada. node src/pecas/estudio/repetidas.mjs
+import fs from "node:fs"; const G = {}; for (const f of fs.readdirSync("src/pecas")) { const p = `src/pecas/${f}/bancada.tsx`; if (!fs.existsSync(p)) continue; for (const m of fs.readFileSync(p, "utf8").matchAll(/\bnome: "([^"]+)"/g)) (G[m[1]] ??= []).push(f); } const R = Object.entries(G).filter(([, v]) => v.length > 1); for (const [n, v] of R) console.log(n, v.join(" ")); process.exit(R.length ? 1 : 0);
