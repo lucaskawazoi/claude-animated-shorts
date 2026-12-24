@@ -27,8 +27,8 @@ export const fala = (id: string, i = 0) => frases(id)[i][0];
 export const TAM = (dia: number) => { const P: [number, number][] = [[1, 0.17], [60, 0.36], [100, 0.48], [200, 0.72], [300, 1.15], [500, 2.15], [900, 5], [1000, 5.4]]; for (let i = 1; i < P.length; i++) if (dia <= P[i][0]) return mix(P[i - 1][1], P[i][1], (dia - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return 5.4; };
 /** você com 8 anos (dia 1) e com 11 (dia 1000): `w.k` */
 export const K8 = 0.86, K11 = 1;
-/** a praça da prefeitura: o zero é onde ele segura o Quase; +z é a avenida, −z a prefeitura */
-export const PRACA = ancora([-58, 0, -24], 0);
+/** a praça da roda-gigante, a maior da cidade: o zero é onde ele segura o Quase; olhando para o leste (o sol das 8h na cara), com a roda inteira atrás dele. Bilheteria em ≈ [-9, 0, 3] */
+export const PRACA = ancora([-56, 0, 56], Math.PI / 2);
 
 type O = Partial<Saida> & { alvo?: V3; r?: number };
 /** a sala deles (planta em pecas/casa/planta-sala.ts); `ab` = abajur 0..1; `dia` = manhã */

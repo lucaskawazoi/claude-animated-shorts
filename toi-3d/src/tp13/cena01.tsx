@@ -18,7 +18,7 @@ import { Povo, Quem, feliz, forca, seco } from "./capa";
 import { Turba } from "./coisas07";
 import { PRACA, Plano13, TAM, cena, fala } from "./util";
 
-export const MIL = TAM(1000), CID: Partial<Plano13> = { cidade: true, hora: 8.2, lugar: PRACA, sem: ["transito"] };
+export const MIL = TAM(1000), CID: Partial<Plano13> = { cidade: true, hora: 8.2, lugar: PRACA, sem: ["transito", "passeio"], semGente: ["roda", "mercado"] };
 /** a força dele, no meio da praça: braços por baixo, joelho tremendo */
 export const segura = (u: number) => ({ ...forca, np: -0.1, cp: 0.1, ag: 0.2 + 0.015 * Math.sin(u * 27), sh: 0.6, ...both([0.55, 0.72, 0.1], "aberta") });
 export const Ele: React.FC<{ t: number; cam: V3; q?: number; o?: any }> = ({ t, cam, q = 1024, o = {} }) => <Vivo d={HEROI} at={(u) => ({ p: { ...seq(u, [[0, [F.forca, segura(u), o]]]) }, w: { pos: [0, 0, 0.5], ry: 0.05 } })} t={t} t0={0} cam={cam} q={q} seed={1} />;
