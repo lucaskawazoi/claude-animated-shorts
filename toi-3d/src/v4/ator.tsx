@@ -1,13 +1,18 @@
 // O boneco da v4: um esqueleto só para todo o elenco, no desenho 3D do V5. Coluna, braços e pernas são tubos que dobram; rosto vivo;
 // cabelo, boné, cordões e brincos com atraso próprio (mola calculada desde o começo do plano, quadro a quadro, sem estado).
+import { ESTILO2 } from "./estilos";
 import React from "react";
 import * as THREE from "three";
 import { ell, rrect } from "../paint";
 import { V3, add3, cl, rnd, sm } from "./num";
+import { Gente, arte2 } from "../pecas/arte";
+import { Fio } from "../pecas/cabelo";
 import { Def, J, Pessoa, Pose, World, solve, Hand } from "./atuar";
 import { FaceTex } from "./rosto";
 import { roupa } from "./elenco";
-import { GEO, INK, Placa, TM, Traco, Tubo, desenho, dobra, inkM, toonM, useTubo } from "./malha";
+import { CorpoVestido, roupaDe } from "../pecas/roupa/Corpo";
+import { TenisNovo } from "../pecas/oficio/tenis";
+import { GEO, INK, Placa, TM, Traco, Tubo, desenho, dobra, fioLiso, inkM, toonM, useTubo } from "./malha";
 
 const v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
 const shell = (() => { const g = new THREE.SphereGeometry(0.507, 72, 56, 0, Math.PI), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.3 + 0.5, p.getY(i) / 1.3 + 0.5); uv.needsUpdate = true; return g; })();
@@ -17,11 +22,16 @@ const boltOl = (() => { const P: [number, number][] = [[-0.055, -0.03], [0.012, 
   for (let i = 0; i < n; i++) { const a = P[(i + n - 1) % n], b = P[i], d = P[(i + 1) % n], e1 = [b[0] - a[0], b[1] - a[1]], e2 = [d[0] - b[0], d[1] - b[1]], n1 = [e1[1], -e1[0]], n2 = [e2[1], -e2[0]], l1 = Math.hypot(...(n1 as [number, number])) || 1, l2 = Math.hypot(...(n2 as [number, number])) || 1; let m = [n1[0] / l1 + n2[0] / l2, n1[1] / l1 + n2[1] / l2]; const lm = Math.hypot(m[0], m[1]) || 1; m = [m[0] / lm, m[1] / lm]; const cs = Math.max(0.45, (m[0] * n1[0]) / l1 + (m[1] * n1[1]) / l1); out.push([b[0] - (m[0] / cs) * 0.02, b[1] - (m[1] / cs) * 0.02]); }
   void c; const s = new THREE.Shape(); out.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: 0.11, bevelEnabled: false }); g.translate(0, 0, -0.055); return g; })();
 const inkBack = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
+/** o topete na arte 2: mesma silhueta, quina chanfrada e fio penteado da raiz à ponta */
+const bolt2G = (() => { const P: [number, number][] = [[-0.055, -0.03], [0.012, 0.15], [-0.045, 0.14], [0.07, 0.36], [0.047, 0.185], [0.108, 0.2], [0.04, -0.03]], s = new THREE.Shape(); P.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: 0.036, bevelEnabled: true, bevelOffset: -0.014, bevelSize: 0.022, bevelThickness: 0.026, bevelSegments: 4 }); g.translate(0, 0, -0.018); return g; })();
+const raioMs = new Map<string, THREE.Material>(), raioM = (c: string) => { let m = raioMs.get(c); if (!m) { const k = document.createElement("canvas"); k.width = 256; k.height = 512; const g = k.getContext("2d")!, w = new THREE.Color(c), cor = (f: number, a = 1) => { const q = w.clone(); f > 0 ? q.lerp(new THREE.Color("#a9a0ff"), f) : q.multiplyScalar(1 + f); return `${q.getStyle().replace("rgb", "rgba").replace(")", `,${a})`)}`; }, gr = g.createLinearGradient(0, 512, 0, 0); gr.addColorStop(0, cor(-0.35)); gr.addColorStop(0.4, cor(0)); gr.addColorStop(1, cor(0.3)); g.fillStyle = gr; g.fillRect(0, 0, 256, 512); g.lineCap = "round";
+    for (let i = 0; i < 90; i++) { const x = -40 + 340 * rnd(i), y = 512 - 420 * rnd(i * 3), L = 120 + 240 * rnd(i * 5); g.strokeStyle = rnd(i * 7) > 0.55 ? cor(0.55, 0.42) : cor(-0.6, 0.4); g.lineWidth = 1.5 + 4 * rnd(i * 11); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6, y - L * 0.5, x + 46 * (L / 360), y - L); g.stroke(); }
+    const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1 / 0.19, 1 / 0.42); t.offset.set(0.07 / 0.19, 0.045 / 0.42); t.anisotropy = 8; raioMs.set(c, (m = toonM("#ffffff", "body", t))); } return m; };
 /** o raio (topete e emblema) dobra em arco: `b` = quanto a ponta vai para o lado */
 export const Raio: React.FC<{ p: V3; r?: V3; s?: number | V3; c: string; b?: number }> = ({ p, r, s = 1, c, b = 0 }) => {
-  const [g1, g2] = React.useMemo(() => [boltG.clone(), boltOl.clone()], []);
-  for (const [g, src] of [[g1, boltG], [g2, boltOl]] as const) { const a = g.attributes.position as THREE.BufferAttribute, o = src.attributes.position as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { const x = o.getX(i), y = o.getY(i), u = Math.max(0, y / 0.36), th = b * u * u; a.setXYZ(i, x * Math.cos(th) + b * 0.13 * u * u, y * (1 - 0.12 * b * b * u) - x * Math.sin(th), o.getZ(i)); } a.needsUpdate = true; }
-  return <group position={p} rotation={r} scale={s as any}><mesh geometry={g1} material={toonM(c)} castShadow /><mesh geometry={g2} material={inkBack} /></group>;
+  const [g1, g2] = React.useMemo(() => [(arte2() ? bolt2G : boltG).clone(), boltOl.clone()], []);
+  for (const [g, src] of [[g1, arte2() ? bolt2G : boltG], [g2, boltOl]] as const) { const a = g.attributes.position as THREE.BufferAttribute, o = src.attributes.position as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { const x = o.getX(i), y = o.getY(i), u = Math.max(0, y / 0.36), th = b * u * u; a.setXYZ(i, x * Math.cos(th) + b * 0.13 * u * u, y * (1 - 0.12 * b * b * u) - x * Math.sin(th), o.getZ(i)); } a.needsUpdate = true; }
+  return <group position={p} rotation={r} scale={s as any}><mesh geometry={g1} material={arte2() ? raioM(c) : toonM(c)} castShadow /><mesh geometry={g2} material={inkBack} /></group>;
 };
 
 // ---------------- mão ----------------
@@ -43,7 +53,9 @@ export const Mao: React.FC<{ h: Hand; s: number; c: string; k?: number; lod: num
   </group>);
 };
 // ---------------- tênis ----------------
-export const Tenis: React.FC<{ d: Def; lod: number }> = ({ d, lod }) => { const k = d.lR / 0.095; return (<group scale={k}>
+/** casca: na arte 2 entra o tênis de lona (src/pecas/oficio/tenis.tsx); `pe` −1 esquerdo, +1 direito */
+export const Tenis: React.FC<{ d: Def; lod: number; pe?: 1 | -1 }> = (x) => (arte2() ? <TenisNovo {...x} /> : <TenisVelho {...x} />);
+const TenisVelho: React.FC<{ d: Def; lod: number }> = ({ d, lod }) => { const k = d.lR / 0.095; return (<group scale={k}>
   <TM geo={GEO.sph} c={d.shoe} p={[0, -0.015, 0.075]} s={[0.21, 0.17, 0.36]} />
   <TM geo={GEO.sph} c={d.shoeD} p={[0, -0.075, 0.08]} s={[0.235, 0.075, 0.4]} ol={0.8} />
   <TM geo={GEO.sph} c="#26305e" p={[0, -0.1, 0.08]} s={[0.2, 0.045, 0.36]} noOl />
@@ -58,7 +70,7 @@ const DC = new Map<string, THREE.BufferGeometry>();
 /** textura de fio de cabelo: riscos que descem do redemoinho e um anel de brilho largo */
 const fioT = (c: string, d: string) => desenho(`fio-${c}-${d}`, 4, 1, 256, (g) => { g.fillStyle = c; g.fillRect(-2, -0.5, 4, 1); g.lineCap = "round";
   for (let i = 0; i < 86; i++) { const x = -2 + (i / 86) * 4 + 0.02 * rnd(i), k = rnd(i * 3), y0 = -0.42 + 0.5 * rnd(i * 5), L = 0.2 + 0.55 * rnd(i * 7); g.strokeStyle = k > 0.66 ? d : `rgba(12,8,40,${0.1 + 0.16 * rnd(i * 9)})`; g.globalAlpha = k > 0.66 ? 0.5 : 1; g.lineWidth = 0.006 + 0.012 * rnd(i * 11); g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 0.03 * (rnd(i * 13) - 0.5), y0 + L * 0.5, x + 0.02 * (rnd(i * 17) - 0.5), Math.min(0.5, y0 + L)); g.stroke(); } g.globalAlpha = 1; });
-const fioM = (c: string, d: string) => toonM("#ffffff", "body", fioT(c, d));
+const fioM = (c: string, d: string) => (arte2() ? (fioLiso(c) as THREE.MeshToonMaterial) : toonM("#ffffff", "body", fioT(c, d)));
 /** ponto da cabeça: az = para a direita da tela (rad), el = altura (rad), r = distância do centro */
 const naBola = (az: number, el: number, r = 0.5) => new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(r);
 /** mecha que abraça a cabeça de `a` até `b` ([az, el]), afina na ponta e balança com a mola. `w` largura, `th` grossura, `alto` = quanto a ponta descola, `r` = altura da raiz */
@@ -89,6 +101,7 @@ export const Bone: React.FC<{ d: Def; inc?: number; k?: number; /** raio-x 0..1:
   <TM geo={GEO.sphL} c={dd} p={[0, 0.572 + 0.657 * rx, 0]} s={[0.12, 0.06, 0.12]} ol={0.8} />
 </group>); };
 const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: boolean; inc?: number; lod: number; gira?: number; rx?: number }> = ({ d, sx, sz, tu, semBone, inc, lod, gira = 0, rx = 0 }) => {
+  const E = arte2() ? ESTILO2[d.hair] : undefined; if (E) return <E d={d} sx={sx} sz={sz} tu={tu} semBone={semBone} inc={inc} lod={lod} gira={gira} rx={rx} />; // elenco/cabelo
   const c = d.hairC, N = (n: number, f: (i: number) => React.ReactNode) => Array.from({ length: n }, (_, i) => f(i));
   switch (d.hair) {
     case "raio": return (<><TM geo={domo(1.16)} c={c} mat={fioM(c, d.hairD)} r={[-0.2, 0, 0]} /><Nuca c={c} sx={sx} sz={sz} lod={lod} />
@@ -195,38 +208,39 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
   const chestAt = (x: number, y: number, z: number) => v3(new THREE.Vector3(x, y, z).applyQuaternion(j.qc).add(j.neck));
   if (cab) { const az = Math.atan2(camH.x, camH.z); cab.set(p, X!.perfil ? Math.sign(az) * X!.perfil * sm(0.55, 1.35, Math.abs(az)) : 0); }
   const legM = (i: number) => (fino && X?.perna ? X.perna(i, d) : lod > 1 || d.shorts ? undefined : calcaM(d.legs, escuro(d.legs, 0.62))), tornozelo = (i: number) => { const a = j.kne[i], b = j.ank[i], u = b.clone().sub(a).normalize(); return { p: v3(b.clone().addScaledVector(u, -0.115)), q: new THREE.Quaternion().setFromUnitVectors(up, u.negate()) }; };
+  const novo = arte2() && lod < 2 && !soCabeca, R2 = novo ? roupaDe(X, d) : undefined, Gola = R2?.Gola ?? X?.Gola; // arte 2: o pano dobra (pecas/roupa/Corpo.tsx)
   const headW = v3(j.head.clone().applyMatrix4(j.root)), f2 = Math.floor(t * 12.5) % 2;
   return (
-    <Traco.Provider value={0.0195 * k * ol}>
+    <Gente.Provider value={true}><Traco.Provider value={0.0195 * k * ol}>
       <group matrixAutoUpdate={false} matrix={j.root}>
         {soCabeca ? null : <>
-          {[0, 1].map((i) => <React.Fragment key={`l${i}`}><TM geo={le[i].g} c={d.legs} mat={legM(i)} />{fino && X?.Barra ? <group position={tornozelo(i).p} quaternion={tornozelo(i).q}><X.Barra r={d.lR} i={i} /></group> : null}<group position={v3(j.ank[i])} quaternion={limbs[i].qf}>{pes?.[i] ?? (X?.Pe ? <X.Pe d={d} lod={lod} i={i} /> : <Tenis d={d} lod={lod} />)}</group></React.Fragment>)}
-          <TM geo={tor.g} c="#ffffff" mat={fino && X?.blusa ? X.blusa(d) : toonM("#ffffff", "body", tex)} />
-          {lod > 1 ? null : <mesh geometry={GEO.cyl} material={toonM(escuro(d.topD, 0.42))} position={v3(pts[0].clone().addScaledVector(upP, -0.06 * prof[0] * g0))} quaternion={j.qp} scale={[1.83 * prof[0] * g0, 0.006, 1.83 * prof[0] * g0 * d.depth]} />}
-          {X?.Gola ? <group position={chestAt(0, -0.02, 0)} quaternion={j.qc}><X.Gola p={p} lod={lod} sx={sec[0]} sz={sec[1]} /></group> : d.hood ? <group position={chestAt(0, -0.045, -0.045)} quaternion={j.qc}><TM geo={GEO.tor} c={d.top} r={[Math.PI / 2 - 0.3, 0, 0]} s={[0.47 * (0.45 + 0.55 * d.girth / 0.84), 0.44 * (0.45 + 0.55 * d.girth / 0.84), 1.35]} />{lod < 2 ? <TM geo={GEO.sph} c={d.topD} p={[0, -0.06, -0.24]} s={[0.4, 0.26, 0.2]} ol={0.9} /> : null}</group> : d.kind === "jacket" ? null : <group position={chestAt(0, -0.02, 0)} quaternion={j.qc}><TM geo={GEO.tor} c={d.topD} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.29 * d.girth / 0.84, 0.27, 0.62]} /><TM geo={GEO.tor} c={d.top} p={[0, -0.034, 0.004]} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.292 * d.girth / 0.84, 0.274, 0.62]} noOl /></group>}
+          {[0, 1].map((i) => <React.Fragment key={`l${i}`}>{novo && !d.shorts ? null : <TM geo={le[i].g} c={d.legs} mat={legM(i)} />}{fino && X?.Barra && !R2?.perna ? <group position={tornozelo(i).p} quaternion={tornozelo(i).q}><X.Barra r={d.lR} i={i} /></group> : null}<group position={v3(j.ank[i])} quaternion={limbs[i].qf}>{pes?.[i] ?? (X?.Pe ? <X.Pe d={d} lod={lod} i={i} /> : <Tenis d={d} lod={lod} pe={i ? 1 : -1} />)}</group></React.Fragment>)}
+          {novo ? <CorpoVestido d={d} p={p} j={j} X={X} lod={lod} t={t} sx={sec[0]} sz={sec[1]} base={a} topo={b} upP={upP} upC={upC} prof={prof} g0={g0} costas={bk} mapa={tex} calca={legM} /> : <TM geo={tor.g} c="#ffffff" mat={fino && X?.blusa ? X.blusa(d) : toonM("#ffffff", "body", tex)} />}
+          {lod > 1 || novo ? null : <mesh geometry={GEO.cyl} material={toonM(escuro(d.topD, 0.42))} position={v3(pts[0].clone().addScaledVector(upP, -0.06 * prof[0] * g0))} quaternion={j.qp} scale={[1.83 * prof[0] * g0, 0.006, 1.83 * prof[0] * g0 * d.depth]} />}
+          {Gola ? <group position={chestAt(0, -0.02, 0)} quaternion={j.qc}><Gola p={p} lod={lod} sx={sec[0]} sz={sec[1]} /></group> : d.hood ? <group position={chestAt(0, -0.045, -0.045)} quaternion={j.qc}><TM geo={GEO.tor} c={d.top} r={[Math.PI / 2 - 0.3, 0, 0]} s={[0.47 * (0.45 + 0.55 * d.girth / 0.84), 0.44 * (0.45 + 0.55 * d.girth / 0.84), 1.35]} />{lod < 2 ? <TM geo={GEO.sph} c={d.topD} p={[0, -0.06, -0.24]} s={[0.4, 0.26, 0.2]} ol={0.9} /> : null}</group> : d.kind === "jacket" ? null : <group position={chestAt(0, -0.02, 0)} quaternion={j.qc}><TM geo={GEO.tor} c={d.topD} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.29 * d.girth / 0.84, 0.27, 0.62]} /><TM geo={GEO.tor} c={d.top} p={[0, -0.034, 0.004]} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.292 * d.girth / 0.84, 0.274, 0.62]} noOl /></group>}
           {p.nk > 0.06 || d.neck > 0.02 ? <TM geo={GEO.cyl} c={d.skin} mk="skin" p={v3(j.neck.clone().lerp(j.head, 0.3))} q={new THREE.Quaternion().setFromUnitVectors(up, j.head.clone().sub(j.neck).normalize())} s={[0.2, j.neck.distanceTo(j.head) * 0.9, 0.2]} /> : null}
-          {d.cord && lod < 2 ? [-1, 1].map((s) => <group key={`c${s}`} position={chestAt(s * 0.075, -0.1, 0.235 * d.girth / 0.84)} quaternion={cordQ(s)}><mesh geometry={GEO.capo} material={toonM(d.cord!)} position={[0, -0.09, 0]} scale={[0.026, 0.09, 0.026]} /><mesh geometry={GEO.sphL} material={toonM(d.cord!)} position={[0, -0.185, 0]} scale={[0.036, 0.05, 0.036]} /></group>) : null}
-          {d.id.startsWith("heroi") && lod < 2 ? <group position={v3(pts[8].clone().add(new THREE.Vector3(0.185, 0.03, 0.262).applyQuaternion(j.qc)))} quaternion={j.qc}><Raio p={[0, -0.05, 0]} r={[-0.18, 0.42, -0.1]} s={0.42} c={d.cord!} b={0} /></group> : null}
+          {d.cord && lod < 2 && !R2?.semCordao ? [-1, 1].map((s) => <group key={`c${s}`} position={chestAt(s * 0.075, -0.1, 0.235 * d.girth / 0.84)} quaternion={cordQ(s)}><mesh geometry={GEO.capo} material={toonM(d.cord!)} position={[0, -0.09, 0]} scale={[0.026, 0.09, 0.026]} /><mesh geometry={GEO.sphL} material={toonM(d.cord!)} position={[0, -0.185, 0]} scale={[0.036, 0.05, 0.036]} /></group>) : null}
+          {d.id.startsWith("heroi") && lod < 2 && !R2?.semCordao ? <group position={v3(pts[8].clone().add(new THREE.Vector3(0.185, 0.03, 0.262).applyQuaternion(j.qc)))} quaternion={j.qc}><Raio p={[0, -0.05, 0]} r={[-0.18, 0.42, -0.1]} s={0.42} c={d.cord!} b={0} /></group> : null}
           {X?.Peito && lod < 2 ? (() => { const r = (prof[6] * 0.35 + prof[7] * 0.65) * g0 * d.depth; return <group position={v3(pts[6].clone().lerp(pts[7], 0.65))} quaternion={j.qc}><X.Peito sx={sec[0]} sz={sec[1]} t={t} r={r} p={p} /></group>; })() : null}
-          {d.segredos && lod < 2 ? <><group position={v3(pts[9].clone().add(new THREE.Vector3(-0.155, 0.02, 0.262).applyQuaternion(j.qc)))} quaternion={cordQ(-1)}><FioSolto sx={sec[0]} t={t} /></group>
+          {d.segredos && lod < 2 && !R2?.semCordao ? <><group position={v3(pts[9].clone().add(new THREE.Vector3(-0.155, 0.02, 0.262).applyQuaternion(j.qc)))} quaternion={cordQ(-1)}><FioSolto sx={sec[0]} t={t} /></group>
             <group position={v3(pts[3].clone().add(new THREE.Vector3(-0.2, 0.075, 0.262).applyQuaternion(j.qp)))} quaternion={j.qp}><group rotation={[0.62, -0.35, 0.36]}><TM geo={GEO.capo} c="#ffffff" p={[0, -0.03, 0]} s={[0.085, 0.09, 0.05]} ol={0.7} /><mesh geometry={GEO.cyl} material={toonM("#4fb4ff")} position={[0, -0.01, 0]} scale={[0.088, 0.035, 0.054]} /><TM geo={GEO.cyl} c="#ff5f5f" p={[0, 0.085, 0]} s={[0.056, 0.06, 0.056]} ol={0.7} /></group></group></> : null}
           {costas ? <group position={chestAt(0, -0.42 * d.torso, -0.36 * d.girth * d.depth)} quaternion={j.qc}>{costas}</group> : null}
-          {limbs.map(({ s, qm, T, pu }, i) => <React.Fragment key={`a${i}`}><TM geo={ar[i].g} c={d.kind === "shirt" ? d.skin : d.top} mk={d.kind === "shirt" ? "skin" : "body"} mat={fino && X?.manga ? X.manga(false, d) : d.kind === "shirt" || lod > 1 ? undefined : mangaM(d.top, d.topD)} />{pu ? <><TM geo={an[i].g} c={d.skin} mk="skin" /><TM geo={GEO.cyl} c={d.topD} mat={fino && X?.punho ? X.punho(d) : punhoM(d.topD)} p={v3(pu[1])} q={new THREE.Quaternion().setFromUnitVectors(up, pu[1].clone().sub(pu[0]).normalize())} s={[d.aR * 2.2, 0.07, d.aR * 2.2]} /></> : null}
-            <group position={v3(j.wri[i])} quaternion={qm}>{pu ? null : mg > 1.01 ? <><TM geo={mangona()} c={d.top} mat={fino && X?.manga ? X.manga(true, d) : mangaM(d.top, d.topD)} p={[0, X ? 0.23 * (mg - 1) - 0.0075 : 0.02, 0]} s={[d.aR * 1.12, X ? 0.46 * (mg - 1) + 0.105 : 0.46 * (mg - 1) + 0.05, d.aR * 1.12]} /><TM geo={GEO.cyl} c={d.topD} mat={fino && X?.punho ? X.punho(d) : punhoM(d.topD)} p={[0, 0.045 + 0.46 * (mg - 1), 0]} s={X ? [d.aR * 2.28, 0.075, d.aR * 2.28] : [d.aR * 2.5, 0.05, d.aR * 2.5]} /></> : <TM geo={GEO.cyl} c={d.kind === "jacket" ? "#f7f5ff" : d.topD} mat={fino && X?.punho ? X.punho(d) : d.kind === "jacket" || lod > 1 ? undefined : punhoM(d.topD)} p={[0, -0.02, 0]} s={[d.aR * 2.12, 0.075, d.aR * 2.12]} />}<group position={[0, mg > 1.01 ? 0.07 : 0, 0]}>{X?.Mao ? <X.Mao h={i ? p.h1 : p.h0} s={s} k={d.hand ?? 1} lod={lod} /> : <Mao h={i ? p.h1 : p.h0} s={s} c={d.skin} k={d.hand ?? 1} lod={lod} />}</group>{i ? mao1 : mao0}</group></React.Fragment>)}
+          {limbs.map(({ s, qm, T, pu }, i) => <React.Fragment key={`a${i}`}>{novo ? null : <TM geo={ar[i].g} c={d.kind === "shirt" ? d.skin : d.top} mk={d.kind === "shirt" ? "skin" : "body"} mat={fino && X?.manga ? X.manga(false, d) : d.kind === "shirt" || lod > 1 ? undefined : mangaM(d.top, d.topD)} />}{pu ? <><TM geo={an[i].g} c={d.skin} mk="skin" /><TM geo={GEO.cyl} c={d.topD} mat={fino && X?.punho ? X.punho(d) : punhoM(d.topD)} p={v3(pu[1])} q={new THREE.Quaternion().setFromUnitVectors(up, pu[1].clone().sub(pu[0]).normalize())} s={[d.aR * 2.2, 0.07, d.aR * 2.2]} /></> : null}
+            <group position={v3(j.wri[i])} quaternion={qm}>{pu || novo ? null : mg > 1.01 ? <><TM geo={mangona()} c={d.top} mat={fino && X?.manga ? X.manga(true, d) : mangaM(d.top, d.topD)} p={[0, X ? 0.23 * (mg - 1) - 0.0075 : 0.02, 0]} s={[d.aR * 1.12, X ? 0.46 * (mg - 1) + 0.105 : 0.46 * (mg - 1) + 0.05, d.aR * 1.12]} /><TM geo={GEO.cyl} c={d.topD} mat={fino && X?.punho ? X.punho(d) : punhoM(d.topD)} p={[0, 0.045 + 0.46 * (mg - 1), 0]} s={X ? [d.aR * 2.28, 0.075, d.aR * 2.28] : [d.aR * 2.5, 0.05, d.aR * 2.5]} /></> : <TM geo={GEO.cyl} c={d.kind === "jacket" ? "#f7f5ff" : d.topD} mat={fino && X?.punho ? X.punho(d) : d.kind === "jacket" || lod > 1 ? undefined : punhoM(d.topD)} p={[0, -0.02, 0]} s={[d.aR * 2.12, 0.075, d.aR * 2.12]} />}<group position={[0, mg > 1.01 ? 0.07 : 0, 0]}>{X?.Mao ? <X.Mao h={i ? p.h1 : p.h0} s={s} k={d.hand ?? 1} lod={lod} /> : <Mao h={i ? p.h1 : p.h0} s={s} c={d.skin} k={d.hand ?? 1} lod={lod} />}</group>{i ? mao1 : mao0}</group></React.Fragment>)}
         </>}
         <group position={v3(j.head)} quaternion={j.qh}><group scale={d.headK}>
           <group position={[0, -0.47, 0]} scale={[1 - 0.45 * hj, 1 + hj, 1 - 0.3 * hj]}><group position={[0, 0.47, 0]}>
             <TM geo={cab ? cab.pele : GEO.esf} c={d.skin} mk="skin" />
             <mesh geometry={cab ? cab.folha : shell} material={face.mat} renderOrder={5} />
             {X?.Extras ? <X.Extras d={d} p={p} lod={lod} sx={sec[0]} sz={sec[1]} t={t} az={Math.atan2(camH.x, camH.z)} /> : null}
-            {X?.Cabelo ? <X.Cabelo sx={sec[0]} sz={sec[1]} tu={p.tu} lod={lod} p={p} gira={gira} semBone={semBone} inc={bone} rx={raiox} /> : <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />}
+            <Fio.Provider value={d.hairC}>{X?.Cabelo ? <X.Cabelo sx={sec[0]} sz={sec[1]} tu={p.tu} lod={lod} p={p} gira={gira} semBone={semBone} inc={bone} rx={raiox} /> : <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />}</Fio.Provider>
             <Oculos d={d} k={oculos} />
             {cabeca}
           </group></group>
         </group></group>
       </group>
       <Marcas p={p} d={d} at={headW} k={k * d.headK} cam={cam} t={t} au={au} ch={ch} bolha={bolha} f2={f2} />
-    </Traco.Provider>
+    </Traco.Provider></Gente.Provider>
   );
 };
 const Marcas: React.FC<{ p: Pose; d: Def; at: V3; k: number; cam: V3; t: number; au: number; ch: number; bolha: number; f2: number }> = ({ p, at, k, cam, t, au, ch, bolha, f2 }) => {

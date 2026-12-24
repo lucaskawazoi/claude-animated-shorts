@@ -5,6 +5,9 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { G, ell, rrect } from "../paint";
 import { PI, V3, cl, mix, rnd } from "./num";
+import { arte2 } from "../pecas/arte";
+import { mat as matP } from "../pecas/materia";
+import { BolaNova } from "../pecas/oficio/bola";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
 
 const bc = new Map<string, THREE.BufferGeometry>();
@@ -13,7 +16,7 @@ const rbox = (s: V3, r: number) => { const k = `${s}|${r}`; let g = bc.get(k); i
 export const Cx: React.FC<{ s: V3; p?: V3; r?: V3; c: string; rd?: number; ol?: number; noOl?: boolean; map?: THREE.Texture; rs?: boolean; mk?: "body" | "soft" | "skin" }> = ({ s, p, r, c, rd = 0.04, ol, noOl, map, rs = true, mk = "soft" }) => <TM geo={rbox(s, rd)} c={c} p={p} r={r} ol={ol} noOl={noOl} mk={mk} map={map} rs={rs} />;
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 /** chão e parede grande: cor chapada que recebe sombra nítida */
-export const chaoM = (c: string, map?: THREE.Texture) => { const k = `${c}|${map?.uuid}`; let m = mats.get(k); if (!m) { m = new THREE.MeshStandardMaterial({ color: c, map: map ?? null, roughness: 1, metalness: 0 }); mats.set(k, m); } return m; };
+export const chaoM = (c: string, map?: THREE.Texture): THREE.MeshStandardMaterial => { if (arte2()) return matP("liso", c, { map, gasto: 0 }); const k = `${c}|${map?.uuid}`; let m = mats.get(k); if (!m) { m = new THREE.MeshStandardMaterial({ color: c, map: map ?? null, roughness: 1, metalness: 0 }); mats.set(k, m); } return m; };
 
 // ---------------- céu ----------------
 export const Ceu: React.FC<{ alto?: string; baixo?: string; nuvens?: boolean; t?: number; r?: number }> = ({ alto = "#2f86e6", baixo = "#bfe6ff", nuvens = true, t = 0, r = 420 }) => {
@@ -103,7 +106,10 @@ export const Gol: React.FC<{ s?: 1 | -1; bola?: [number, number, number][]; trem
 };
 const bolaT = () => desenho("bola", 2, 1, 320, (g) => { g.fillStyle = "#ffffff"; g.fillRect(-1, -0.5, 2, 1); g.fillStyle = INK; const hx = (x: number, y: number, r: number) => { const sx = 1 / Math.max(0.35, Math.cos(y * PI)); g.beginPath(); for (let i = 0; i < 5; i++) { const a = (i / 5) * PI * 2 - PI / 2; g.lineTo(x + Math.cos(a) * r * 0.5 * sx, y + Math.sin(a) * r); } g.closePath(); g.fill(); }; for (let i = 0; i < 5; i++) { hx(-0.8 + i * 0.4, -0.15, 0.1); hx(-0.6 + i * 0.4, 0.15, 0.1); } g.fillRect(-1, -0.5, 2, 0.05); g.fillRect(-1, 0.45, 2, 0.05); g.strokeStyle = INK; g.lineWidth = 0.012; for (let i = 0; i < 5; i++) { const x = -0.8 + i * 0.4; g.beginPath(); g.moveTo(x, -0.07); g.lineTo(x + 0.2, 0.07); g.moveTo(x, -0.07); g.lineTo(x - 0.2, 0.07); g.moveTo(x, -0.24); g.lineTo(x, -0.46); g.moveTo(x + 0.2, 0.24); g.lineTo(x + 0.2, 0.46); g.stroke(); } });
 /** bola: `sq` achata (+ estica) na direção `dir` */
-export const Bola: React.FC<{ p: V3; r?: number; giro?: V3; sq?: number; dir?: V3 }> = ({ p, r = 0.125, giro = [0, 0, 0], sq = 0, dir = [1, 0, 0] }) => { const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...dir).normalize()); const tx = bolaT(); return (<group position={p} quaternion={q} scale={[r * 2 * (1 + sq), (r * 2) / Math.sqrt(1 + sq), (r * 2) / Math.sqrt(1 + sq)]}><group quaternion={q.clone().invert()}><TM geo={GEO.sph} c="#ffffff" mat={toonM("#ffffff", "skin", tx)} r={giro} /></group></group>); };
+type BolaP = { p: V3; r?: number; giro?: V3; sq?: number; dir?: V3 };
+/** casca: na arte 2 entra a bola de gomos (src/pecas/oficio/bola.tsx) */
+export const Bola: React.FC<BolaP> = (x) => (arte2() ? <BolaNova {...x} /> : <BolaVelha {...x} />);
+const BolaVelha: React.FC<BolaP> = ({ p, r = 0.125, giro = [0, 0, 0], sq = 0, dir = [1, 0, 0] }) => { const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(...dir).normalize()); const tx = bolaT(); return (<group position={p} quaternion={q} scale={[r * 2 * (1 + sq), (r * 2) / Math.sqrt(1 + sq), (r * 2) / Math.sqrt(1 + sq)]}><group quaternion={q.clone().invert()}><TM geo={GEO.sph} c="#ffffff" mat={toonM("#ffffff", "skin", tx)} r={giro} /></group></group>); };
 const telaT = () => desenho("tela", 1, 1, 256, (g) => { g.strokeStyle = "#cfd8ea"; g.lineWidth = 0.022; for (let i = -1; i <= 1.01; i += 0.125) { g.beginPath(); g.moveTo(i - 0.5, -0.5); g.lineTo(i + 0.5, 0.5); g.moveTo(i + 0.5, -0.5); g.lineTo(i - 0.5, 0.5); g.stroke(); } });
 export const Alambrado: React.FC<{ a: V3; b: V3; h?: number }> = ({ a, b, h = 3 }) => { const L = Math.hypot(b[0] - a[0], b[2] - a[2]), ry = Math.atan2(-(b[2] - a[2]), b[0] - a[0]), n = Math.max(1, Math.round(L / 3)); const m = React.useMemo(() => { const t = telaT().clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(L * 1.1, h * 1.1); t.needsUpdate = true; return new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }); }, [L, h]);
   return (<group position={[(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2]} rotation={[0, ry, 0]}><mesh material={m} position={[0, h / 2, 0]}><planeGeometry args={[L, h]} /></mesh>{Array.from({ length: n + 1 }, (_, i) => <TM key={i} geo={GEO.cyl} c="#3f9d8f" p={[-L / 2 + (i / n) * L, h / 2, 0]} s={[0.09, h, 0.09]} />)}{[0.05, h].map((y) => <TM key={y} geo={GEO.cyl} c="#3f9d8f" p={[0, y, 0]} r={[0, 0, PI / 2]} s={[0.07, L, 0.07]} />)}</group>); };
