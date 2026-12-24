@@ -9,7 +9,7 @@ export { EscadaCordaFora } from "../pecas/fora/varal";
 export { PeNuFora } from "../pecas/fora/pe";
 export { arte2 } from "../pecas/arte";
 
-export const CasaN: React.FC<{ p: V3; t: number }> = ({ p, t }) => <group position={p}><CasaFora t={t} hera semCorreio /></group>;
+export const CasaN: React.FC<{ p: V3; t: number }> = ({ p, t }) => <group position={p}><CasaFora t={t} hera semCorreio terraco={5} /></group>;
 export const EscadaVoN: React.FC<{ p: V3; t: number }> = ({ p, t }) => <group position={p}><EscadaVoFora t={t} /></group>;
 /** cabo entre dois postes, preso com laço nos dois */
 export const CaboN: React.FC<{ no: (u: number) => V3; /** corda fina de roupa, sem laço */ varal?: boolean }> = ({ no, varal }) => { const pts = Array.from({ length: 27 }, (_, i) => no(i / 26)); return varal ? <CaboAco pts={pts} d={0.034} c="#f3efe2" farpas={0} /> : <CaboAco pts={pts} laco="dois" desce={0.17} fita={[0.22, 0.71]} />; };
