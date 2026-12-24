@@ -12,7 +12,7 @@ import { Cara, Rosto, proprio, vai } from "./traco";
 
 const forma = cabeca({ l: 1.05, cima: 0.98, baixo: 0.93, z: 0.97, quina: 0.14, boch: [0.018, -0.3, 0.6], abre: 0.05 });
 export const ROSTO: Rosto = {
-  olho: { th: 0.375, y: 0.004, w: 0.096, h: 0.05, ci: -0.05, co: -0.046, pico: 0, cheio: 1.12, fundo: 3.0, fcheio: 1.05, irx: 0.082, iry: 0.106, iy: 0.006, ix: 0, cor: "#1c1730", lc: 0.03, lb: 0, feliz: [1.9, 0.0] },
+  olho: { limpo: true, th: 0.375, y: 0.004, w: 0.096, h: 0.05, ci: -0.05, co: -0.046, pico: 0, cheio: 1.12, fundo: 3.0, fcheio: 1.05, irx: 0.082, iry: 0.106, iy: 0.006, ix: 0, cor: "#1c1730", lc: 0.03, lb: 0, feliz: [1.9, 0.0] },
   sobr: { l: 0.07, g: [0.022, 0.03, 0.02], arco: 0.006, pico: 0.5, y: -0.158, x: 0.0, cai: 0.0, cor: "#1f1a2c", tipo: "lisa", mov: 0.9, d: { y: -0.163 } },
   boca: { w: 0.62, lw: 0.024, afina: 0.35, x: 0.02, y: -0.004, min: 0.04, dente: { h: 1 } },
   linhas: [{ w: 0.0105, p: [[-0.055, 0.13], [-0.024, 0.142], [0.02, 0.143], [0.055, 0.131]] }], // o nariz é um risquinho
