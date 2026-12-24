@@ -165,7 +165,7 @@ const POC = ((): V3 => { const p = AV1(NAO).p; return [p[0], p[1], p[2]]; })();
 const Pocas: React.FC<{ t: number }> = ({ t }) => <>{Array.from({ length: 11 }, (_, i) => { const a = i * 2.4, q = i ? 0.35 + 0.28 * Math.sqrt(i) : 0, x = POC[0] + q * Math.cos(a), z = POC[2] + q * Math.sin(a), s = (i ? 0.14 + 0.2 * rnd(i) : 0.72) * sm(0, 0.16, t - NAO - 0.02 * i); return <mesh key={i} geometry={GEO.sphL} material={toonM(i % 4 === 3 ? "#7fb6ff" : "#2f7df0", "soft")} position={[x, chao7(x, z) + 0.004, z]} rotation={[0, a, -0.115]} scale={[s, 0.012, s * (0.7 + 0.3 * rnd(i * 3))]} />; })}</>;
 
 // ================= o portão =================
-const G0: V3 = [PORTAO[0] - 0.5, 0.14, PORTAO[2] + 3.4], ESC: Pick<Plano7, "cidade" | "hora" | "sem" | "semGente"> = { cidade: true, hora: H + 0.15, sem: ["transito"], semGente: ["avenida", "escola"] };
+const G0: V3 = [PORTAO[0] - 0.5, 0.06, PORTAO[2] + 3.4], ESC: Pick<Plano7, "cidade" | "hora" | "sem" | "semGente"> = { cidade: true, hora: H + 0.15, sem: ["transito"], semGente: ["avenida", "escola"] };
 const FONE = W(13, "fone") - 0.08;
 // 07d · portão da escola. Você, em cheio, ainda no refrão; a mão sobe, puxa o fone, e o som da cidade inteira bate na sua cara como vento: o topete vai para trás, o olho abre, um bando de pombos passa.
 const p07d = (c: Ctx): SaidaC => { const { t, tt } = c, u = t - FONE, k = ease("out", (u + 0.14) / 0.24), cam = { p: add3(G0, [0.55, mix(1.02, 0.98, tt / 3), -1.5 + 0.2 * sm(FONE - 0.2, FONE + 0.6, t)]) as V3, l: add3(G0, [0.1, 1.0, 0]) as V3, fov: 38 };
