@@ -13,7 +13,7 @@ D9 = em(9, 4, -0.3); cobre(D9, borda(abafa(bib("8248dd5bed"), 1500)[: int(4.8 * 
 for i in range(4): poe(em(9, 5, 0.2) + 0.14 * i, toc(260 + 30 * i, 0.12, 1.2), -17, pan=-0.5 + 0.3 * i, nome="a arquibancada range")
 P9 = pal(9, 5, "Tem", 2) - 0.1
 for i, q in enumerate((0.35, 1.1)): poe(P9 + q, estalo(0.06, 500, 6000, 0.01) + 0.7 * apito(300, 900, 0.06), -8, pan=0.2 * (-1) ** i, nome="estoura uma"); poe(P9 + q + 0.12, vento(0.16, 300, 1900), -17, nome="a fila inteira olha")
-F9 = pal(9, 5, "Tem", 3) - 0.1; cama("8ddcbf40ac", F9 + 0.1, em(9, 8, -0.2), 0.0, -22, 0.2, 0.05)
+F9 = pal(9, 5, "Tem", 3) - 0.1; cama("8ddcbf40ac", F9 + 0.1, em(9, 8, -0.2), 0.0, -22.5, 0.2, 0.05)
 for i in range(5): poe(F9 + 0.25 + 0.997 * i, faixa(ruido(0.12), 900, 5200) * np.exp(-T(0.12) / 0.04) + 0.5 * tum(95, 0.12, 0.05, 0.1), -18, pan=-0.4, nome="tambor de vassourinha")
 # 9.6 mil e duzentas pela fenda, e o ponteiro sobe
 cobre(em(9, 6, 0.0), borda(bib("9b20a267a5")[int(0.1 * SR) : int(2.0 * SR)], 0.1, 0.3), -12.5, 5, nome="as moedas todas"); 
@@ -56,7 +56,7 @@ mur(em(9, 22, 0.0), 1.9, -14, 0.8); ven(pal(9, 22, "A", 3) - 0.1, 3.7, -13, -0.8
 coracao(fim(9, 24, 0.14), -8); coracao(fim(9, 24, 0.5), -7)
 # 9.25 a largada: a mão desce feito machado, a rua estoura… e ninguém passa
 J9 = em(9, 25); poe(J9 + 0.02, vento(0.24, 260, 4200, 0.6), -11, nome="a mão desce"); poe(J9 + 0.12, tum(62, 0.4, 0.1, 0.4), -8, nome="já", heroi=True); poe(J9 + 0.45, vento(0.6, 300, 4600, 0.35), -13, pan=-0.6, nome="ele já foi")
-Z9 = em(9, 27, -0.24); cr = emenda([("d9114b61ea", 1.0, 0.7, 2.6), ("545f8f5e9f", 1.0, 0.0, 2.6)], 0.4); cr = cr[: int((pal(9, 26, "correr") + 0.35 - J9 - 0.5) * SR)]; cobre(J9 + 0.5, borda(cr * np.linspace(1, 0.45, len(cr)), 0.25, 0.12), -6, 8, nome="a cidade inteira comemora")
+Z9 = em(9, 27, -0.24); cr = emenda([("d9114b61ea", 1.0, 0.7, 2.6), ("545f8f5e9f", 1.0, 0.0, 2.6)], 0.4); cr = cr[: int((pal(9, 26, "correr") + 0.35 - J9 - 0.5) * SR)]; cobre(J9 + 0.5, borda(cr * np.linspace(1, 0.45, len(cr)), 0.25, 0.12), -3, 10.5, nome="a cidade inteira comemora")
 poe(em(9, 26, 0.12), vento(0.24, 260, 2600, 0.7), -14, pan=0.6, nome="todos olham para a direita"); poe(Z9 + 0.16, vento(0.24, 260, 3200, 0.7), -10, pan=-0.6, nome="e todos para a esquerda")
 for i in range(5): poe(Z9 + 0.34 + 0.2417 * i, GRAO[i], -17 - 1.5 * i, pan=-0.8, nome="a corrida, já longe"); tic(Z9 + 0.33 + 0.2417 * i, -17 - 1.5 * i, -0.8)
 B(fim(9, 27, 0.02), "6d33871ddd", -8, corta=0.4, some=0.12)

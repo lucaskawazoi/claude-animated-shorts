@@ -16,7 +16,7 @@ def emenda(ps, k=0.1):
     return y
 def nivela(y, k=0.7, j=0.8):
     """segura o volume no lugar: o que sobe demais desce, o que some volta (só `k` do caminho)"""
-    m = y if y.ndim == 1 else np.sqrt((y ** 2).mean(1)); w = np.hanning(int(j * SR)); w /= w.sum(); e = np.sqrt(np.fft.irfft(np.fft.rfft(m ** 2, 2 ** 22) * np.fft.rfft(w, 2 ** 22), 2 ** 22)[len(w) // 2 : len(w) // 2 + len(m)].clip(0) + 1e-14); e = np.maximum(e, 0.03 * e.max()); g = e ** -k; return y * (g if y.ndim == 1 else g[:, None])
+    m = y if y.ndim == 1 else np.sqrt((y ** 2).mean(1)); w = int(j * SR / 2); s = np.r_[0, np.cumsum(m ** 2)]; i = np.arange(len(m)); p, q = np.maximum(i - w, 0), np.minimum(i + w, len(m)); e = np.sqrt((s[q] - s[p]) / (q - p) + 1e-14); e = np.maximum(e, 0.03 * e.max()); g = e ** -k; return y * (g if y.ndim == 1 else g[:, None])
 def cama(i, a, b, de=0.0, db=-21.5, ent=0.25, sai=0.35, k=0.7):
     """trilha nivelada: `db` no respiro (número, ou curva [(segundo do filme, db)…]); a mistura tira mais 5 dela debaixo da voz (≈ −26 sob fala)"""
     if b < DE or a > ATE: return
@@ -34,7 +34,7 @@ def correm(t0, a, b, db, n=5, pan=0.0, lado=0.0, x=6):
     """a corrida dele, da passada de cena10.tsx: um passo a cada PI/13 s desde `t0`; em cada um, UM tic e `n` moedas"""
     p = np.pi / 13
     for m in range(int(np.ceil((a - t0) / p - 1e-6)), int((b - t0) / p) + 1):
-        t = t0 + m * p; q = n(t) if callable(n) else n; fala = any(l["a"] - 0.05 < t < l["b"] for l in _L.values()); g = db - (x if fala else 0) - 1.2 * (m % 2)
+        t = t0 + m * p; q = n(t) if callable(n) else n; fala = any(l["a"] - 0.05 < t < l["b"] for l in _L.values()); g = (db(t) if callable(db) else db) - (x if fala else 0) - 1.2 * (m % 2)
         if t >= b: break
         poe(t, passo(0.75 + 0.1 * (m % 2)), g + 1, pan=pan, nome="corre"); tic(t, g - 1, pan)
         for i in range(q): poe(t + 0.02 + 0.033 * i, GRAO[(m * 5 + i * 3) % len(GRAO)], g - 1 - 0.5 * i, pan=float(np.clip(pan + lado + 0.22 * ((i * 2 + m) % 5 - 2), -0.9, 0.9)), nome="moeda da corrida")

@@ -1,5 +1,5 @@
 # CENA 8 (517,5 a 556,8): fazer a Lia rir é um serviço. Tango de quem vai desarmar uma bomba, que para no meio quando ela diz «Entendi». O resto é sala quieta, relógio e um grilo educado.
-A8 = em(8, 1, -0.3); cama("b35088df71", A8 + 0.75, pal(8, 4, "Teo") + 0.3, 0.0, -21.5, 0.05, 0.05)
+A8 = em(8, 1, -0.3); cama("b35088df71", A8 + 0.75, pal(8, 4, "Teo") + 0.3, 0.6, -22, 0.03, 0.05)
 # 8.1–8.3 senta de uma vez, arruma o topete, aperta o olho, ensaia um sorriso
 poe(A8 + 0.72, mola(260, 0.35, 0.35), -14, nome="senta feito porta que abre"); pano(A8 + 0.74, 0.3, -15)
 for q in (1.2, 1.65): poe(A8 + q, tum(230, 0.1, 0.025, 0.4), -16, nome="topete em ordem")
@@ -19,7 +19,7 @@ cadeira(em(8, 7, -0.14) + 0.8, -6); cadeira(pal(8, 7, "Duas") + 0.34, -6)
 h8 = pal(8, 8, "almofada") - 0.02; poe(h8 - 0.3, vento(0.3, 220, 1700, 0.8), -14, nome="a mesma queda"); poe(h8, faixa(tum(95, 0.3, 0.07, 0.2), 50, 500) + 0.5 * faixa(ruido(0.3), 200, 1100) * np.exp(-T(0.3) / 0.06), -11, nome="pof"); poe(h8 + 0.1, sopro(0.35), -20, nome="a almofada murcha")
 tq(fim(8, 8, 0.35), -15)
 # 8.9–8.10 a consulta: o tango volta, só até o fim da pergunta
-D8 = em(8, 9, -0.2); cama("b35088df71", D8, fim(8, 10, 0.05), 22.0, -21.5, 0.3, 0.06); ambr(D8, fim(8, 13, 0.6), -28, 3.0)
+D8 = em(8, 9, -0.2); cama("b35088df71", D8, fim(8, 10, 0.05), 22.0, -22, 0.3, 0.06); ambr(D8, fim(8, 13, 0.6), -28, 3.0)
 for i in range(3): poe(D8 + 0.1 + 0.34 * i, passo(1.05), -16, pan=-0.5 + 0.2 * i, nome="ele chega"); tic(D8 + 0.14 + 0.34 * i, -17, -0.5 + 0.2 * i)
 for q in (1.2, 1.6): poe(D8 + q, tum(230, 0.1, 0.025, 0.4), -18, nome="topete: é assunto sério")
 def funga(t, db=-12, pan=0.15): poe(t, faixa(ruido(0.1), 700, 4200) * np.exp(-T(0.1) / 0.035) + 0.25 * apito(520, 700, 0.1), db, pan=pan, nome="ri pelo nariz")
