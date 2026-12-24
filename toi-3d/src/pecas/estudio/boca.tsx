@@ -14,7 +14,7 @@ const anda = (e: any, f: (p: any, tipo: any) => void, n = 0) => { if (!e || type
 let n = 0;
 for (let i = 0; i < EP.length; i++) { const pl = EP[i], t1 = EP[i + 1]?.t0 ?? fim, d = t1 - pl.t0; if (t1 < de || pl.t0 > ate) continue; const vem = new Map<string, any>(), pior = new Map<string, string>();
   for (let q = Math.ceil(pl.t0 * 25); q < t1 * 25; q += 2) { const t = q / 25, tt = t - pl.t0, conta = new Map<string, number>(); let s: any; try { s = pl.f({ t, tt, d, f: q }); } catch { continue; }
-    anda(s.nos, (p) => { if (typeof p.at !== "function" || p.t === undefined || !p.d || (p.q ?? 1000) < 800) return; let v: any; try { v = semSalto(p.at, p.t, p.t0 ?? 0); } catch { return; } const m = conta.get(p.d.id) ?? 0; conta.set(p.d.id, m + 1); const id = p.d.id + (m ? "#" + m : ""), fala = (p.diz ?? []).some?.((x: any) => typeof x === "number") && p.t >= p.diz[0] && p.t <= p.diz[1], mo = fala ? 0 : v.mo ?? 0, h = vem.get(id);
+    anda(s.nos, (p) => { if (typeof p.at !== "function" || p.t === undefined || !p.d || (p.q ?? 1000) < 800) return; let v: any; try { v = semSalto(p.at, p.t, p.t0 ?? 0); } catch { return; } if (!v) return; const m = conta.get(p.d.id) ?? 0; conta.set(p.d.id, m + 1); const id = p.d.id + (m ? "#" + m : ""), fala = (p.diz ?? []).some?.((x: any) => typeof x === "number") && p.t >= p.diz[0] && p.t <= p.diz[1], mo = fala ? 0 : v.mo ?? 0, h = vem.get(id);
       if (mo > 0.4 && h && Math.abs(mo - h.mo) < 0.05) { if (t - h.t > 1) pior.set(id, `${(t - h.t).toFixed(1)} s mo ${mo.toFixed(2)}${v.ct ? " " + v.ct : ""}`); } else vem.set(id, { mo, t }); }); }
   for (const [k, v] of pior) { n++; console.log(pl.id, d.toFixed(1), k, v); } }
 console.log(`${n} bocas presas em ${EP.length} planos`);

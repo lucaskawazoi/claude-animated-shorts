@@ -23,7 +23,8 @@ import { PRACA, Plano13, TAM, cena, fala } from "./util";
 
 export const MIL = TAM(1000), CID: Partial<Plano13> = { cidade: true, hora: 8.2, lugar: PRACA, sem: ["transito", "passeio"], semGente: ["roda", "mercado", "praca", "passeio-leste"] };
 /** a força dele, no meio da praça: braços por baixo, joelho tremendo */
-export const segura = (u: number) => ({ ...forca, np: -0.1, cp: 0.1, ag: 0.2 + 0.015 * Math.sin(u * 27), sh: 0.6, ...both([0.55, 0.72, 0.1], "aberta") });
+/** a boca faz força junto com o braço: parada, a cara lia como foto (boca.tsx) */
+export const segura = (u: number) => ({ ...forca, mo: 0.46 + 0.13 * Math.sin(u * 3.1) + 0.06 * Math.sin(u * 7.7 + 1), np: -0.1, cp: 0.1, ag: 0.2 + 0.015 * Math.sin(u * 27), sh: 0.6, ...both([0.55, 0.72, 0.1], "aberta") });
 export const Ele: React.FC<{ t: number; cam: V3; q?: number; o?: any }> = ({ t, cam, q = 1024, o = {} }) => <Vivo d={HEROI} at={(u) => ({ p: { ...seq(u, [[0, [F.forca, segura(u), o]]]) }, w: { pos: [0, 0, 0.5], ry: 0.05 } })} t={t} t0={0} cam={cam} q={q} seed={1} />;
 /** a roda de gente: quem tem nome na frente, a praça atrás. `cara(i)` dá a pose */
 export const roda = (n: number, cara: (i: number) => any, vao = 0): Quem[] => Array.from({ length: n }, (_, i) => { const a = mix(-1.25, 1.25, (i + 0.5) / n) + 0.05 * rnd(i), r = 7.2 + 1.3 * (i % 2) + 0.4 * rnd(i + 9), x = Math.sin(a) * r, z = Math.cos(a) * r - 1; return [comum(i), [x, 0, z] as V3, a + PI, cara(i), { k: 0.5 + 0.08 * rnd(i + 3) }] as Quem; }).filter((q) => Math.abs(q[1][0]) > vao);

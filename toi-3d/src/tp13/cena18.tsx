@@ -68,7 +68,7 @@ const GILQ: V3 = [-3.2, 0, -1.4], Gil = (ks: any, o: any = {}): Fig => ({ d: Gil
 // ---------------- 18a · a lei ----------------
 /** abraços na calçada; um por um, os sorrisos lembram */
 const p18a = (c: Ctx): SaidaC => { const cam: Cam = { p: [-1.2 + 0.1 * c.tt, 1.3, 5.2], l: [0.3, 1.15, 0], fov: 36 }, k = [[0, [F.alegre, seco, { np: 0.1, ny: 0.4 }]], [1.0, [F.nervoso, seco, { np: -0.05, ny: -0.5, gx: -0.6 }], 0.35]] as any; void k;
-  const cai = (a: number, g: number): any[] => [[0, [F.alegre, seco, { ny: g, ...both([0.45, 0.35, 0.45], "aberta") }]], [a, [F.murcha, seco, { ny: -0.6 * Math.sign(g || 1), gx: -0.5, ...both(M.baixo) }], 0.35]];
+  const cai = (a: number, g: number): any[] => [[0, [F.alegre, seco, { ny: g, ...both([0.45, 0.35, 0.45], "aberta") }]], [a, [F.murcha, seco, { ny: -0.6 * Math.sign(g || 1), gx: -0.5 * Math.sign(g || 1), ...both(M.baixo) }], 0.35]];
   return av(c, cam, [{ d: PADEIRO, p: [-0.9, 0, 0.7], ry: 0.5, ks: cai(0.7, 0.7), q: 1200 }, { d: SENHORA, p: [0.2, 0, 1.1], ry: 0.3, ks: cai(1.0, 0.6), q: 1200 }, { d: NOIVO, p: [1.25, 0, 0.8], ry: -0.2, ks: cai(1.25, -0.5), q: 900 }, { d: TURMA[4], p: [2.1, 0, 1.3], ry: -0.5, ks: cai(1.45, -0.7), q: 900 }], <><CaoMorro p={[0.4, 0, -4.4]} ry={0.2} s={1.9} t={c.t} raca={RACAS.farofa} acorda={1} rabo={0.8} f={{ sorri: 1, abre: 0.5 }} /></>, { foco: [0, 1.1, 0.9], faixa: 2.4 }); };
 const PF: V3 = [-1.1, 0, 0.6];
 const molhado = (ks: any) => (u: number): PoseP => ({ ...(typeof ks === "function" ? ks(u) : seq(u, ks)), sweat: 0.7 });
