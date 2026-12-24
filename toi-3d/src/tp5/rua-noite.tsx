@@ -4,6 +4,8 @@ import * as THREE from "three";
 import { G, ell } from "../paint";
 import { PI, V3, mix, rnd, sm } from "../v4/num";
 import { Placa, desenho } from "../v4/malha";
+import { Arbusto as ArbustoV, Arvore as ArvoreV, Casa as CasaV } from "../v4/mundo";
+import { arte2 } from "../pecas/arte";
 import { Caixa, Cano, Copias, P, Torno, geo, superficie } from "../pecas/formas";
 import { mat } from "../pecas/materia";
 import { ParedeFora, PortaFora, VAO_JANELA, VAO_PORTA } from "../pecas/fora/parede";
@@ -71,3 +73,13 @@ export const PosteFino: React.FC<{ p: V3 }> = ({ p }) => <group position={p}><To
 
 /** um trecho de calçada de laje de dia, para quem está encostado numa parede */
 export const Calcada5: React.FC<{ z0: number; fundo: number; sem?: number }> = ({ z0, fundo, sem = 1 }) => { const A = React.useMemo(() => calcada(z0, fundo, sem), [z0, fundo, sem]); return <><Copias geo={A.g} ms={A.ms.map(([p, r, s, c]: any) => [p, r, s, new THREE.Color(c).lerp(new THREE.Color("#ffe9cf"), 0.5).getStyle()])} m="concreto" o={{ mancha: 1.2 }} sh={false} /><mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.03, z0 + fundo / 2]} receiveShadow material={mat("terra", "#a88a74")}><planeGeometry args={[17, fundo + 0.4]} /></mesh></>; };
+
+// ---------------- as três do `v4/mundo` que o filme ainda usa: arbusto, árvore e casa de fundo ----------------
+const MOITA: [V3, number][] = [[[0, 0.3, 0], 0.44], [[0.46, 0.22, 0.1], 0.33], [[-0.46, 0.24, 0.05], 0.35], [[0.14, 0.52, -0.06], 0.28]];
+const moita = (k: number) => { const L: any[] = []; for (let i = 0; i < 620; i++) { const [c, r] = MOITA[i % 4], a = i * 2.39996, y = 1 - 1.25 * rnd(i * 3 + k), q = Math.sqrt(Math.max(0, 1 - y * y)), d = 0.82 + 0.24 * rnd(i * 5 + k); L.push([[c[0] + r * d * q * Math.cos(a), Math.max(0.03, c[1] + 0.82 * r * d * y), c[2] + r * d * q * Math.sin(a)], [1.1 * (rnd(i * 7) - 0.2), -a + PI / 2, 0.8 * (rnd(i * 11) - 0.5)], 0.12 + 0.07 * rnd(i * 13), ["#4fa84f", "#63bd58", "#3c8f45", "#7ccc62"][Math.floor(4 * rnd(i * 17 + k))]]); } return L; };
+const MO = new Map<number, any[]>(), moitaDe = (k: number) => { let m = MO.get(k); if (!m) MO.set(k, (m = moita(k))); return m; };
+const petala5G = () => superficie("tp5-petala-arb", (u, v) => [0.021 * Math.sin(PI * v ** 0.75) * (u * 2 - 1), 0.012 * v * v, 0.008 + 0.05 * v], 4, 7);
+export const ArbustoA: React.FC<{ p: V3; s?: number; c?: string; flor?: string }> = (o) => { if (!arte2()) return <ArbustoV {...o} />; const { p, s = 1, flor } = o, k = Math.abs(Math.round(p[0] * 10)) % 3; return (<group position={p} scale={s} rotation={[0, p[0] * 3, 0]}>{MOITA.map(([c, r], i) => <P key={i} geo={miolo5G()} p={c} s={[r * 0.86, r * 0.72, r * 0.86]} m="folha" c="#2c6a35" />)}<Copias geo={folha5G()} ms={moitaDe(k)} m="folha" o={{ lado: THREE.DoubleSide }} />
+  {flor ? <Copias geo={petala5G()} m="folha" c={flor} o={{ lado: THREE.DoubleSide }} ms={Array.from({ length: 14 * 5 }, (_, i): any => { const f = Math.floor(i / 5), [c, r] = MOITA[f % 4], a = f * 2.4, y = 0.25 + 0.6 * rnd(f * 3), q = Math.sqrt(1 - y * y); return [[c[0] + r * 1.02 * q * Math.cos(a), c[1] + 0.86 * r * y, c[2] + r * 1.02 * q * Math.sin(a)], [0.3, (i % 5) * 1.257 + f, 0.2], 1.1 + 0.5 * rnd(f)]; })} /> : null}{flor ? <Copias geo={geo("tp5-miolo-flor", () => new THREE.SphereGeometry(0.017, 10, 8))} m="toalha" c="#ffc42e" ms={Array.from({ length: 14 }, (_, f): any => { const [c, r] = MOITA[f % 4], a = f * 2.4, y = 0.25 + 0.6 * rnd(f * 3), q = Math.sqrt(1 - y * y); return [[c[0] + r * 1.03 * q * Math.cos(a), c[1] + 0.86 * r * y + 0.006, c[2] + r * 1.03 * q * Math.sin(a)], [0, 0, 0], 1.1 + 0.5 * rnd(f)]; })} /> : null}</group>); };
+export const ArvoreA: React.FC<React.ComponentProps<typeof ArvoreV>> = (o) => (arte2() ? <Arvore5 p={o.p} s={o.s ?? 1} k={(o as any).n ?? 0} t={(o as any).t ?? 0} /> : <ArvoreV {...o} />);
+export const CasaA: React.FC<React.ComponentProps<typeof CasaV>> = (o) => { if (!arte2()) return <CasaV {...o} />; const { p, s = 1, c, tel, ry = 0 } = o as any, k = Math.abs(Math.round(p[0] * 7)); return <group position={p} rotation={[0, ry, 0]} scale={s}><Vizinha x={0} z={0} ry={0} c={c ?? "#f2a0a8"} tel={tel ?? "#c9503a"} luz={0.3} ab={0.5} porta={0} flor={["#ffd23f", "#ffffff", "#ff7fae"][k % 3]} sem={k + 3} t={0} vira={k % 2 > 0} /></group>; };
