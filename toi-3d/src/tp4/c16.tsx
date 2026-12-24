@@ -1,6 +1,7 @@
 // CENA 16 · quem tapa quem. Um par puxa o outro, e à meia-noite a cidade inteira está com a mão no ouvido de alguém.
 import React from "react";
 import { arte2 } from "../pecas/arte";
+import { Caixote } from "../pecas/feira/banca";
 import { BalsaNova } from "../pecas/noite/balsa";
 import * as THREE from "three";
 import { Alguem } from "../cidade/gente";
@@ -66,16 +67,18 @@ const g4 = (c: Ctx) => { const x = XS + 2.36, s = S_REAL.vaca, h = cabecaDe(VACA
 
 // ---------------- 16.4b a 16.8 · a corrente: um traveling só
 const X0 = XS + 5, Z0 = ZA + 0.9, ch = (p: V3): V3 => [X0 + p[0], chaoAv(X0 + p[0]) + p[1], Z0 + p[2]], RY = 0.3;
-const P = { vaca: ch([-0.95, 0.42, -1.05]), cavalo: ch([-0.42, 0, -0.28]), gato: ch([0.3, 0, 0.62]), rato: ch([0.72, 0, 1.12]), ovelha: ch([3.7, 0, -0.1]), avo: ch([7.0, 0, -0.75]), lia: ch([7.35, 0, -0.12]), capi: ch([7.72, 0, 0.62]) };
+const P = { vaca: ch([-0.95, 0.42, -1.05]), cavalo: ch([-0.42, 0, -0.28]), gato: ch([0.3, 0, 0.62]), rato: ch([0.72, 0, 1.12]), ovelha: ch([3.7, 0, -0.1]), avo: ch([7.48, 0, -0.2]), lia: ch([7.63, 0.24, 0.3]), capi: ch([7.72, 0, 0.62]) };
 /** gente em pé com as mãos em dois pontos do mundo; `k` 0..1 */
 const poeMaos = (d: Def, p: V3, ry: number, cara: PoseP, [a, b]: [V3, V3], k: number): S => { void d; return { p: seq(1, [[0, [F.sorriso, { h0: "aberta", h1: "aberta", ...cara } as any]]]), w: { pos: p, ry, w0: [a, k], w1: [b, k] } as any }; };
 const tw = (id: string, w: string, c: Ctx, n = 0, a = -0.2, b = 0.24) => sm(T(id, w, n) + a, T(id, w, n) + b, c.t);
+/** a capivara do tamanho de uma criança: a mão da Lia chega na orelha dela */
+const KC = 0.5;
 const g5 = (c: Ctx) => { const t = c.t, m: [number, V3, V3, number][] = [ // instante, câmera, alvo, lente
     [T("16.4", "tapa") - 0.7, [-1.0, 1.5, 3.75], [-0.75, 1.36, -0.6], 37], [Tf("16.4") - 0.1, [-0.85, 1.42, 3.6], [-0.65, 1.3, -0.6], 36], [T("16.5", "tapa") + 0.1, [0.05, 1.02, 3.6], [0.0, 0.88, 0.1], 34], [Tf("16.5") + 0.1, [0.2, 0.98, 3.5], [0.05, 0.84, 0.15], 34], [T("16.6", "tapa") + 0.15, [0.85, 0.6, 2.75], [0.58, 0.52, 0.85], 31], [Tf("16.6") - 0.1, [1.0, 0.56, 2.65], [0.62, 0.47, 0.9], 30],
-    [T("16.7") + 0.35, [3.3, 1.86, 2.0], [3.6, 1.66, -0.1], 31], [Tf("16.7") - 0.1, [3.75, 1.8, 1.85], [3.66, 1.67, -0.1], 28], [T("16.8", "tapa") + 0.05, [6.7, 1.28, 3.3], [7.05, 1.08, -0.5], 35], [T("16.8", "capivara"), [7.55, 0.98, 3.3], [7.45, 0.84, 0.1], 34], [T("16.8", "laranja") + 0.1, [8.2, 0.62, 2.75], [7.85, 0.5, 0.75], 32], [Tf("16.8") + 0.6, [8.3, 0.6, 2.65], [7.86, 0.5, 0.75], 31]];
+    [T("16.7") + 0.35, [3.3, 1.86, 2.0], [3.6, 1.66, -0.1], 31], [Tf("16.7") - 0.1, [3.75, 1.8, 1.85], [3.66, 1.67, -0.1], 28], [T("16.8", "tapa") + 0.05, [6.6, 1.62, 3.2], [7.45, 0.78, -0.1], 33], [T("16.8", "capivara"), [6.95, 1.5, 3.2], [7.55, 0.68, 0.15], 33], [T("16.8", "laranja") + 0.1, [8.2, 0.62, 2.75], [7.85, 0.5, 0.75], 32], [Tf("16.8") + 0.6, [8.3, 0.6, 2.65], [7.86, 0.5, 0.75], 31]];
   let i = 0; while (i < m.length - 2 && t > m[i + 1][0]) i++; const u = sm(m[i][0], m[i + 1][0], t), v3 = (a: V3, b: V3): V3 => ch([mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)]), cam = { p: v3(m[i][1], m[i + 1][1]), l: v3(m[i][2], m[i + 1][2]), fov: mix(m[i][3], m[i + 1][3], u) };
   const kv = tw("16.4", "tapa", c), kc = tw("16.5", "tapa", c), kg = tw("16.6", "tapa", c), kh = tw("16.7", "tapa", c), ka = tw("16.8", "tapa", c), kl = tw("16.8", "tapa", c, 1), kk = tw("16.8", "tapa", c, 2), feliz = (k: number, i: number) => ({ palp: k > 0.6 ? 1 : 0.15, sorri: mix(-0.2, 0.7, k), sb: 0.5, si: -0.3 * (1 - k), arreg: 0.4 * (1 - k), gx: 0.3 * (i % 2 ? 1 : -1) });
-  const ov = P.ovelha, lb = lombo(OVELHA), so = 0.98, py = ov[1] + lb[1] * so + 0.13, liaS = poeMaos(LIA, P.lia, RY, { np: 0.28 * kl, gy: 0.5 * kl, cp: 0.3 * kl, ag: 0.16 * kl, mc: 0.6, o0: ka > 0.6 && kl < 0.4 ? 0.2 : 1, o1: ka > 0.6 && kl < 0.4 ? 0.2 : 1 }, ouvidosB(CAPIVARA, P.capi, RY, SB.capi), kl), avoS = poeMaos(AVO, P.avo, RY, { np: 0.2, gy: 0.4, cp: 0.1, mc: 0.7 }, ouvidosDe(LIA, liaS), ka), ora: V3 = [P.capi[0] + 0.5 * SB.capi * Math.sin(RY), P.capi[1] + 0.52 * SB.capi, P.capi[2] + 0.66 * SB.capi], or0 = (k: number): V3 => [ora[0] + k * 0.12 * Math.cos(RY), ora[1] + 0.01, ora[2] - k * 0.12 * Math.sin(RY)];
+  const ov = P.ovelha, lb = lombo(OVELHA), so = 0.98, py = ov[1] + lb[1] * so + 0.13, liaS = poeMaos(LIA, P.lia, RY, { np: 0.28 * kl, gy: 0.5 * kl, cp: 0.3 * kl, ag: 0.16 * kl, mc: 0.6, o0: ka > 0.6 && kl < 0.4 ? 0.2 : 1, o1: ka > 0.6 && kl < 0.4 ? 0.2 : 1 }, ouvidosB(CAPIVARA, P.capi, RY, KC), kl), avoS = poeMaos(AVO, P.avo, RY, { np: 0.2, gy: 0.4, cp: 0.1, mc: 0.7 }, ouvidosDe(LIA, liaS), ka), ora: V3 = [P.capi[0] + 0.5 * KC * Math.sin(RY), P.capi[1] + 0.52 * KC, P.capi[2] + 0.66 * KC], or0 = (k: number): V3 => [ora[0] + k * 0.12 * Math.cos(RY), ora[1] + 0.01, ora[2] - k * 0.12 * Math.sin(RY)];
   return naRua(cam, <><Noite c={c} cam={cam.p} fs={[]} /><LuzCara de={[cam.p[0] - 1, 4, cam.p[2] + 2]} a={cam.l} k={0.95} c="#ffe6c4" />
     <BichoTapa e={VACA} p={P.vaca} ry={RY} s={SB.vaca} alvos={ouvidosB(CAVALO, P.cavalo, RY, SB.cavalo)} k={kv} t={t} cab={[0.12, 0.05, 0.05 * Math.sin(t)]} f={{ sorri: 0.4, palp: 0.25, gy: 0.4, sb: 0.2 }} seed={1} />
     <BichoTapa e={CAVALO} p={P.cavalo} ry={RY} s={SB.cavalo} alvos={ouvidosB(GATO, P.gato, RY, SB.gato)} k={kc} t={t} cab={[0.16 * kc, 0.08 * kc, 0]} f={{ ...feliz(kv, 0), ...(kc > 0.3 ? { palp: 0.3, gy: 0.6, gx: 0.2 } : {}) }} seed={2} />
@@ -83,8 +86,8 @@ const g5 = (c: Ctx) => { const t = c.t, m: [number, V3, V3, number][] = [ // ins
     <Bicho e={RATO} p={P.rato} ry={RY} s={SB.rato} t={t} cab={[-0.12, -0.05, 0.1 * kg]} f={{ ...feliz(kg, 2), arreg: 0.8 * (1 - kg), suor: 1 - kg }} seed={4} />
     <Quatro e={OVELHA} p={ov} ry={LE - 0.25} s={so} t={t} cab={[0.12, -0.75, 0.05]} f={{ palp: 1, sorri: 0.6 }} seed={5} />
     <Pombo i={0} p={[ov[0] - 0.4, py, ov[2] - 0.02]} ry={0.12} t={t} s={0.27} asas={[0, 0.62]} f={{ palp: 0.1, gx: 0.6 }} cab={[0, 0.35, 0]} /><Pombo i={1} p={[ov[0] - 0.08, py + 0.01, ov[2]]} ry={0.05} t={t} s={0.27} asas={[0, 0.62 * kh]} f={{ palp: 0.7, sorri: 0.4, gx: 0.6 * kh }} cab={[0, 0.3 * kh, 0]} /><Pombo i={2} p={[ov[0] + 0.25, py - 0.02, ov[2] + 0.02]} ry={-0.15} t={t} s={0.28} f={{ palp: kh > 0.7 ? 1 : 0, arreg: 0.6 * (1 - kh), sorri: 0.4 * kh }} cab={[0, 0.7 * (1 - kh), 0.12 * kh]} />
-    <AvoE at={() => avoS} t={t} cam={cam.p} /><Alguem d={LIA} at={() => liaS} t={t} cam={cam.p} seed={4} q={1200} />
-    <BichoTapa e={CAPI0} p={P.capi} ry={RY} s={SB.capi} alvos={[or0(-1), or0(1)]} k={0.55 + 0.45 * kk} t={t} cab={[0.14 * kk, 0, 0]} f={{ palp: 0.42, sorri: 0.3 + 0.3 * kk, gy: 0.7 * kk }} seed={6} /><Laranja p={ora} s={0.2} />
+    <Caixote p={[P.lia[0], P.lia[1] - 0.24, P.lia[2]]} ry={RY} s={[0.5, 0.24, 0.36]} semMarca /><AvoE at={() => avoS} t={t} cam={cam.p} /><Alguem d={LIA} at={() => liaS} t={t} cam={cam.p} seed={4} q={1200} />
+    <BichoTapa e={CAPI0} p={P.capi} ry={RY} s={KC} alvos={[or0(-1), or0(1)]} k={0.55 + 0.45 * kk} t={t} cab={[0.14 * kk, 0, 0]} f={{ palp: 0.42, sorri: 0.3 + 0.3 * kk, gy: 0.7 * kk }} seed={6} /><Laranja p={ora} s={0.2} />
     <Papel cam={cam.p} c={[cam.l[0], 1.6, Z0]} s={[6, 3.6, 5]} t={t * 0.4} n={40} k={0.035} /><Fundo t={t} zmax={ZA - 1.5} de={XS + 1.5} /></>, { foco: cam.l, faixa: 1.8, boke: 1.8, rua: { sombra: { p: [cam.l[0], 0.8, cam.l[2]], r: 5 } } }); };
 
 // ---------------- 16.9 · o Teo, que não está entendendo nada, tapa os seus
