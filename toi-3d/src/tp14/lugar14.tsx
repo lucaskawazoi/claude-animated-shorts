@@ -35,7 +35,7 @@ const segura = (t: number) => sm(SEG - 0.1, SEG + 0.1, t) * sm(ENCOSTA + 0.2, EN
 export const est14 = (t: number): Est12 => {
   const k = escorrega(t), h = segura(t), u = t - FREIA, bo = kf(t, [[VIRA, 0], [VIRA + 1.7, 1.06], [VIRA + 2.3, 1], [T("14.18"), 1], [TOC - 0.1, 0]]);
   const px = u < 0 ? PARA - 0.42 + 1.5 * u : u < 0.56 ? PARA - 0.42 * (1 - u / 0.56) ** 2 : t < POUSA ? mix(PARA, PARA + 0.9, k) : mix(FIMX, PARA + 0.9, k);
-  const to = kf(t, [[VIRA + 0.35, 0], [VIRA + 1.3, 0.05], [T("14.4"), 0.15], [SEG - 0.02, 0.235], [T("14.10"), 0.225], [RISCA + 0.1, 0.2], [RISCA + 1.3, 0.25], [SOBE, 0.24], [T("14.15"), 0.285], [POUSA - 0.02, 0.285], [POUSA + 0.1, 0.2, "out"], [T("14.17", "segura"), 0.2], [T("14.17", "segura") + 0.2, 0.18], [T("14.17", "segura", 1), 0.18], [T("14.17", "segura", 1) + 0.2, 0.16], [T("14.17", "segura", 2), 0.16], [T("14.17", "segura", 2) + 0.2, 0.14], [T("14.19"), 0.13], [ENCOSTA, 0.075], [TOC, 0, "in"]]);
+  const to = kf(t, [[VIRA + 0.25, 0], [VIRA + 1.5, 0.185], [T("14.4"), 0.215], [SEG - 0.02, 0.235], [T("14.10"), 0.225], [RISCA + 0.1, 0.2], [RISCA + 1.3, 0.25], [SOBE, 0.24], [T("14.15"), 0.285], [POUSA - 0.02, 0.285], [POUSA + 0.1, 0.2, "out"], [T("14.17", "segura"), 0.2], [T("14.17", "segura") + 0.2, 0.18], [T("14.17", "segura", 1), 0.18], [T("14.17", "segura", 1) + 0.2, 0.16], [T("14.17", "segura", 2), 0.16], [T("14.17", "segura", 2) + 0.2, 0.14], [T("14.19"), 0.13], [ENCOSTA, 0.075], [TOC, 0, "in"]]);
   const quique = t > TOC && t < TOC + 0.26 ? 0.014 * Math.sin(((t - TOC) / 0.26) * PI) : 0;
   const f = u > 0 ? 0.3 * Math.exp(-u * 0.75) * Math.sin(u * 2.5) : 0.05 * Math.sin(t * 1.5), l = 0.035 * Math.cos(t * 1.15) * (u < 0 ? 1 : 0.5) + 0.2 * Math.exp(-Math.max(0, t - VIRA - 1) * 0.35) * (t > VIRA ? Math.sin(cl((t - VIRA) / 4) * PI * 4) * sm(VIRA, VIRA + 0.8, t) : 0) * sm(TOC + 0.5, TOC - 1, t);
   return { px, pz: ZM + 0.36 * k, tomba: Math.max(0, to + h * (0.011 * Math.sin(t * 2.3) + 0.006 * Math.sin(t * 5.3 + 1))) + quique, giro: PI + 1.08 * bo, bal: [f, l], treme: u < 0 ? 0.2 : 0.35 * h };
@@ -45,26 +45,26 @@ export const kPe = (t: number) => (t > POUSA ? 0 : sm(SOBE, SOBE + 1.5, t) * (0.
 export const afunda = (t: number) => sm(POUSA - 0.02, POUSA + 0.05, t);
 
 // ================= O PARA-CHOQUE DE TRÁS =================
-const BX = -4.5, BY = 0.52;
+const BX = -4.5, BY = 0.44;
 /** o para-choque do guindaste, no espaço do caminhão: cano grosso listrado, dois pés, duas lanternas cor de âmbar */
 export const ParaChoque14: React.FC<{ e: Est12 }> = ({ e }) => { const o = V(...doCarro(e, [0, 0, 0])), M = new THREE.Matrix4().makeBasis(V(...doCarro(e, [1, 0, 0])).sub(o), V(...doCarro(e, [0, 1, 0])).sub(o), V(...doCarro(e, [0, 0, 1])).sub(o)).setPosition(o);
   return <group matrixAutoUpdate={false} matrix={M} matrixWorldNeedsUpdate>
     <Torno pts={[[0, -1.3], [0.075, -1.3], [0.095, -1.27], [0.095, 1.27], [0.075, 1.3], [0, 1.3]]} rd={0.012} r={[PI / 2, 0, 0]} p={[BX, BY, 0]} m="metalPintado" c="#ffc82e" o={{ gasto: 0.8, sob: "#dfe5f0", lasca: 0.3 }} />
     {[-1.13, -0.98, -0.12, 0.12, 0.98, 1.13].map((z) => <Torno key={z} pts={[[0.094, -0.038], [0.0975, -0.034], [0.0975, 0.034], [0.094, 0.038]]} rd={0.002} r={[PI / 2, 0, 0]} p={[BX, BY, z]} m="metalPintado" c="#2f2a48" sh={false} />)}
-    {[-0.86, 0.86].map((z) => <React.Fragment key={z}><Caixa s={[0.12, 0.52, 0.12]} rd={0.02} p={[BX + 0.12, 0.76, z]} m="ferro" c="#5a5478" o={{ gasto: 0.6 }} /><Cano reto pts={[[BX + 0.1, 0.58, z], [BX + 0.62, 1.0, z]]} d={0.07} m="ferro" c="#6b647f" /><Caixa s={[0.03, 0.17, 0.3]} rd={0.012} p={[BX + 0.05, 0.86, z * 1.18]} m="ferro" c="#4a4468" /><P geo={GEO.sphL} p={[BX + 0.035, 0.86, z * 1.18]} s={[0.07, 0.11, 0.22]} m="vidro" c="#ff9a2e" /></React.Fragment>)}
+    {[-0.86, 0.86].map((z) => <React.Fragment key={z}><Caixa s={[0.12, 0.52, 0.12]} rd={0.02} p={[BX + 0.12, 0.72, z]} m="ferro" c="#5a5478" o={{ gasto: 0.6 }} /><Cano reto pts={[[BX + 0.1, 0.5, z], [BX + 0.62, 1.0, z]]} d={0.07} m="ferro" c="#6b647f" /><Caixa s={[0.03, 0.17, 0.3]} rd={0.012} p={[BX + 0.05, 0.86, z * 1.18]} m="ferro" c="#4a4468" /><P geo={GEO.sphL} p={[BX + 0.035, 0.86, z * 1.18]} s={[0.07, 0.11, 0.22]} m="vidro" c="#ff9a2e" /></React.Fragment>)}
   </group>; };
 /** ponto de pegar no para-choque (z do caminhão) → mundo: em cima do cano, do lado de cá */
 export const pega = (e: Est12, z: number): V3 => doCarro(e, [BX - 0.075, BY + 0.055, z]);
 
 // ================= ELE SEGURANDO =================
-export const Z1 = -0.8, Z0 = -0.5;
+export const Z1 = -0.56, Z0 = -0.37;
 /** onde ele pisa e as duas mãos pregadas. O pé acompanha o caminhão: é por isso que risca */
-export const pisa = (t: number): V3 => { const k = escorrega(t), x = t < POUSA ? mix(PARA, PARA + 0.9, k) : mix(FIMX, PARA + 0.9, k); return [x + BX - 0.4, PISTA, ZM + 0.36 * k + Z1 - 0.34]; };
+export const pisa = (t: number): V3 => { const k = escorrega(t), x = t < POUSA ? mix(PARA, PARA + 0.9, k) : mix(FIMX, PARA + 0.9, k); return [x + BX - 0.24, PISTA, ZM + 0.36 * k + Z1 - 0.1]; };
 export const RY14 = -0.22;
 /** o corpo de quem segura vinte toneladas: joelho mole, calcanhar na frente, o peso todo para trás. `x` = cara e o que muda; `dp` anda com ele [x, z] */
 export const ele14 = (t: number, x: PoseP = {}, o: { ry?: number; forca?: number; solta?: number; treme?: number; dp?: [number, number] } = {}): S => { const e = est14(t), { ry = RY14, forca = 1, solta = 0, treme = 1, dp = [0, 0] } = o, p = pisa(t), k = kPe(t), g = e.tomba ?? 0, risc = sm(RISCA, RISCA + 0.3, t) * sm(RISCA + 1.9, RISCA + 1.4, t);
-  return { p: P0({ f0: [0.12, 0, 0.34 + 0.1 * risc], f1: [mix(0.1, 0.04, k), 0.42 * k, mix(-0.14, 0.3, k)], p0: -0.12 - 0.3 * risc, p1: 0.2 * (1 - k) - 0.2 * k, pit: -(0.13 + 0.45 * g + 0.1 * risc) * forca, ag: 0.1 + 0.05 * forca + 0.06 * risc - 0.04 * k, cp: 0.05, sh: 0.25 * forca, h0: "punho", h1: "punho", x: 0.006 * treme * Math.sin(t * 43), y: 0.004 * treme * Math.sin(t * 51), tu: 0.25 * forca + 0.12 * Math.sin(t * 9) * forca }, x),
-    w: { pos: [p[0] + dp[0], p[1] - 0.045 * afunda(t) * sm(T("14.19"), T("14.17", "duda"), t), p[2] + dp[1]], ry, w0: [pega(e, Z0), 1 - solta], w1: [pega(e, Z1), 1 - solta] } }; };
+  return { p: P0({ f0: [0.12, 0, 0.34 + 0.1 * risc], f1: [mix(0.1, 0.04, k), 0.8 * k - 0.17 * afunda(t) * sm(T("14.19"), T("14.17", "duda"), t), mix(-0.14, 0.3, k)], p0: -0.12 - 0.3 * risc, p1: 0.2 * (1 - k) - 0.2 * k, cy: 0.32, pit: -(0.1 + 0.45 * g + 0.1 * risc) * forca, ag: 0.1 + 0.05 * forca + 0.06 * risc - 0.04 * k, cp: 0.05, sh: 0.25 * forca, h0: "punho", h1: "punho", x: 0.006 * treme * Math.sin(t * 43), y: 0.004 * treme * Math.sin(t * 51), tu: 0.25 * forca + 0.12 * Math.sin(t * 9) * forca }, x),
+    w: { pos: [p[0] + dp[0], p[1], p[2] + dp[1]], ry, w0: [pega(e, Z0), 1 - solta], w1: [pega(e, Z1), 1 - solta], al0: 1.18 } }; };
 /** o tornozelo no mundo: onde nasce a faísca e onde o asfalto afunda */
 export const pe14 = (t: number, i: 0 | 1): V3 => { const s = ele14(t), a = solve(EU8, s.p, s.w).ank[i].applyMatrix4(solve(EU8, s.p, s.w).root); return [a.x, PISTA, a.z]; };
 /** ele de uniforme, com o parafuso que chacoalha (`sai` metros, `gira` rad). Depois do voo, use `EuFuro` do `lugar15` */
@@ -96,7 +96,7 @@ export const PeNoAsfalto: React.FC<{ t: number }> = ({ t }) => <Afundado14 p={pe
 
 // ================= O PARAFUSO NO AR =================
 /** sai das costas dele, brilha lá em cima, passa por cima da treliça e cai no rio do sul. `k` 0..1 */
-export const RIO14: V3 = [-4.6, -3.0, 7.2];
+export const RIO14: V3 = [-4.6, -3.0, 6.5];
 export const vooPar = (k: number, a: V3 = costas14(VOA), b: V3 = RIO14, h = 5.2): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k * k) + h * 4 * k * (1 - k) * (1 - 0.35 * k), mix(a[2], b[2], k)];
 
 // ================= O PLANO =================

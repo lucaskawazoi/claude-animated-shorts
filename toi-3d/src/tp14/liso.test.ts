@@ -1,4 +1,5 @@
 // a cara nunca muda seca: um degrau vira passagem de 5 quadros; o que já é suave passa igual
+// @ts-ignore o tipo de bun:test nao esta no tsconfig
 import { expect, test } from "bun:test";
 import { liso } from "./liso";
 const f = (g: (u: number) => any) => (u: number): any => ({ p: g(u), w: {} });

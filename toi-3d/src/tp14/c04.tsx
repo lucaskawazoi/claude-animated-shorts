@@ -35,12 +35,12 @@ import { Quarto } from "../pecas/quarto/quarto";
 import { Corredor } from "../pecas/casa/corredor";
 import { Caixa, P } from "../pecas/formas";
 import { GEO } from "../v4/malha";
-import { Cidade, LuzPonte, PISO, Pilar, Ponte } from "../tp2b/lugar-ponte";
+import { PISO } from "../tp2b/lugar-ponte";
+import { ENCAIXE } from "../cidade/mapa";
 import { CorredorBanho, LuzCorredor } from "../tp2b/lugar-banheiro";
 import type { Plano14 } from "./Ep";
-import { LuzPatio, Patio14 } from "./lugar-patio";
 import { BENTO, COLEGAS, teto } from "./salao";
-import { CasacoNoBraco, CasacoVermelho, JanelaVizinho, LanternaTesta, LuzNeve, LuzVizinho, MAE_PRETA, Picole, PlantaPlastico, RuaNeve, VIZINHO14, OutroLado } from "./lugar04";
+import { CasacoNoBraco, CasacoVermelho, JanelaVizinho, LanternaTesta, LuzNeve, LuzVizinho, MAE_PRETA, Picole, PlantaPlastico, RuaNeve, VIZINHO14, emCidade } from "./lugar04";
 import { Adulto, Gente, L, LuzCara, NaNuca, NasCostas, Plim, S, naCara, pl } from "./util14";
 import { T, Tf, fala } from "./tempo";
 
@@ -88,7 +88,7 @@ const a3 = (c: Ctx): Saida => { const cam: Cam = { p: [0.6 - 0.1 * c.tt, 1.62 - 
   const f = (u: number): S => { const k = ap(u), m = sm(BOA - 0.3, BOA, u); return { p: e(soma(seq(u, [[0, [F.neutro, { bags: 0.4, h0: "punho", h1: "punho", cp: 0.3, pit: 0.28, np: 0.12, ny: -0.35, gx: -0.3, gy: -0.5 }]], [PUXA[0] - 0.08, [F.determinado, { bags: 0.4 }], 0.08], [PUXA[1] + 0.25, [F.sorriso, { bags: 0.4, cp: 0.36, np: 0.06, ny: -0.42, o0: 0.75, o1: 0.75, h0: "aberta", h1: "aberta" }], 0.2]]), { cp: -0.12 * k }), falando(c, u, mn)) as any, w: { ...W(-1.5, -0.42, PI - 0.5), w0: [[mix(-1.42, -1.62, m) + 0.06 * k, 0.78 - 0.1 * k, mix(-0.9, -1.0, m) + 0.08 * k], 1], w1: [[mix(-1.78, -1.9, m), 0.84 - 0.1 * k + 0.05 * m, mix(-0.92, -0.98, m) + 0.1 * k], 1] } }; };
   return { cam, luz: <><LuzQuarto hora="noite" alvo={[-1.7, 0.9, -1.0]} r={2.4} /><Ambiente a="abajur" /><LuzCara de={[0.4, 2, -0.6]} a={[-1.8, 1, -1]} k={0.5} /></>, foco: [-1.8, 1.05, -0.9], faixa: 1.2, boke: 1.6, ao: 0.16, vin: 0.2, nos: <><Quarto t={c.t} hora="noite" cama={{ cs: CORPO.map((q) => [...q.slice(0, 4), q[4] * (1 - 0.12 * ap(c.tt)), q[5] * (1 - 0.08 * ap(c.tt))]) as any, dobra: 0.13 }} /><Eu c={c} cam={cam.p} f={eu} q={1500} vida={0.6} /><MaeC c={c} cam={cam.p} f={f} q={1700} a={(u) => ({ bal: 0.35 + 0.1 * Math.sin(u * 3) })} />{c.tt > PUXA[1] + 0.3 ? <>{[[-1.44, -1.0], [-1.62, -0.98]].map(([x, z], i) => <Digital key={i} p={[x, 0.672 + altura(-1.28 - z, x + 1.5, CORPO), z]} r={[-0.85, 0, 0.4 - 0.7 * i]} s={1.5} />)}</> : null}</> }; };
 // 4.2b · a ponte inteira, e uma luz pequena andando nela
-const noite = (c: Ctx, cam: Cam, alvo: V3, r: number, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => ({ cam, luz: <LuzPonte alvo={alvo} r={r} k={1} />, ao: 0.25, sat: 0.12, contraste: 0.1, vin: 0.24, nevoa: ["#2a2080", 60, 700], ...o, nos: <><Cidade t={c.t} /><Pilar /><Ponte />{nos}</> });
+const noite = (c: Ctx, cam: Cam, alvo: V3, r: number, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => emCidade(ENCAIXE.ponte, c, cam, <><LuzCara de={[cam.p[0], cam.p[1] + 1, cam.p[2]]} a={alvo} c="#c9d2ff" k={0.5} />{nos}</>, { em: alvo, r, hora: 22, noite: 1, ...(o as any) });
 const a4 = (c: Ctx): Saida => { const cam: Cam = { p: [5.4 - 0.3 * c.tt, 10.4, 11.2], l: [-1.3, 9.35, 0], fov: 37 }, f = (u: number): S => { const x = -1.7 + 0.95 * u; return { p: P0(TURNO.anda(x * TURNO.passo, {})), w: W(x, 0.45, PI / 2 - 0.25, undefined, PISO) }; }; return noite(c, cam, [-1, 9, 0], 5, <><MaeC c={c} cam={cam.p} f={f} q={700} /><LanternaTesta c={c} f={f} cam={cam.p} halo={1.5} k={2} /></>, { foco: 13, faixa: 40, boke: 0.6 }); };
 // 4.2c · um parafuso, outro, mil
 const PASSO = 0.155, BX = 0.08, BY = 9.262, BZ = -0.215, T2C = T("4.2", "apertar") - 0.1, MARCA = [T("4.2", "um"), T("4.2", "por"), T("4.2", "um", 1)].map((q) => q - T2C), YB = BY - PIVO[1] * MAE.k;
@@ -211,7 +211,7 @@ const d3 = (c: Ctx): Saida => { const k = ease("io", cl(c.tt / 1.0)), z = 4.6 + 
   return neve(c, cam, [2.5, 0.8, z - 0.5], 3.2, <><LuzCara de={[2.6, 2, z + 5]} a={[2.6, 1, z]} k={0.4} /><MaeC c={c} cam={cam.p} f={() => naPorta(e(F.triste, { tears: 0, bags: 0.4, ny: 0.12 }), 1.06, 0.92)} q={700} /><CasacoVermelho p={[PX + 0.02, 1.04, 0.96]} /><Eu c={c} cam={cam.p} f={eu} q={1700} /><Doce c={c} f={eu} /></>, { foco: D, faixa: 3, boke: 1.1 }, PEG(12, 2.86, z)); };
 
 // ---------------- 4.11 a 4.15 · o portão ----------------
-const GZP = 8.15, patio = (c: Ctx, cam: Cam, alvo: V3, r: number, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => ({ cam, luz: <LuzPatio alvo={alvo} r={r} />, boke: 1.6, ao: 0.16, ...o, nos: <><Patio14 t={c.t} mesa={null} />{cam.l[2] > cam.p[2] ? <OutroLado t={c.t} /> : null}{nos}</> });
+const GZP = 8.15, patio = (c: Ctx, cam: Cam, alvo: V3, r: number, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => emCidade(ENCAIXE.escola, c, cam, nos, { em: alvo, r, hora: 8, ...(o as any) });
 /** as crianças entrando: [quem, x, z do começo, velocidade] */
 const ENTRA: [Def, number, number, number][] = [[COLEGAS[1], 0.55, 9.6, 0.9], [COLEGAS[4], -0.45, 8.7, 0.95], [COLEGAS[7], 0.95, 11.2, 0.9], [BENTO, -0.95, 10.2, 1.0], [COLEGAS[3], 0.2, 7.2, 0.85], [COLEGAS[8], 1.75, 12.0, 0.9]];
 // 4.11a · a cidade entra na escola; ela vem do lado de lá, com a noite ainda nos ombros

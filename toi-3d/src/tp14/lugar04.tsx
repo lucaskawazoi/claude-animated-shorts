@@ -1,7 +1,7 @@
 // CENA 4 do TP14 · objetos e lugares da mãe: o casaco vermelho (volta nas cenas 5, 8, 9, 12 e 15), a lanterna da testa, as mãos pretas de graxa, a janela do vizinho, a rua com neve.
 import React from "react";
 import * as THREE from "three";
-import type { Ctx } from "../v4/palco";
+import type { Cam, Ctx } from "../v4/palco";
 import type { Def } from "../v4/atuar";
 import { PI, V3, mix, rnd, sm } from "../v4/num";
 import { GEO } from "../v4/malha";
@@ -18,7 +18,12 @@ import { Digital } from "../pecas/ferro/robo";
 import { JanelaFora } from "../pecas/fora/janela";
 import { ParedeFora, VAO_JANELA } from "../pecas/fora/parede";
 import { CasaFora } from "../pecas/fora/casa";
-import { L, S, naCara } from "./util14";
+import { Cidade } from "../cidade/Cidade";
+import { Some } from "../cidade/gente";
+import { LUGARES } from "../cidade/lugares/indice";
+import type { Ancora } from "../cidade/mapa";
+import type { Saida14 } from "./Ep";
+import { L, S, naCara, naRua } from "./util14";
 
 const DS = THREE.DoubleSide, TAU = PI * 2;
 
@@ -123,3 +128,9 @@ export const OutroLado: React.FC<{ t: number }> = ({ t }) => (<>
   {([[-11.2, 20.6, 1.5, "#ffc7dc", "#5a86c9"], [-6.2, 19.4, 1.65, "#ffe98f", "#e8694a"], [-1.3, 20.4, 1.55, "#bfe3ff", "#c9553c"], [3.6, 19.5, 1.7, "#ffd9a0", "#4a9a86"], [8.6, 20.7, 1.5, "#d9c8ff", "#e8694a"], [13.2, 19.6, 1.6, "#ffc7dc", "#c9553c"]] as [number, number, number, string, string][]).map(([x, z, k, c, tel], i) => <Casa key={i} p={[x, -0.15, z]} s={k} c={c} tel={tel} ry={PI + 0.07 * ((i % 3) - 1)} />)}
   {([[-8.6, 16.6, 1.35], [-3.7, 17.0, 1.15], [1.3, 16.8, 1.3], [6.1, 16.6, 1.2], [10.9, 17.1, 1.4]] as V3[]).map(([x, z, k], i) => <Arvore key={i} p={[x, -0.1, z]} s={k} n={i + 11} t={t} />)}
   {([[-10.2, 15.6, 1.1], [-6.6, 15.5, 1.0], [-5.2, 15.7, 0.8], [-1.9, 15.5, 1.05], [-0.4, 15.7, 0.8], [3.2, 15.5, 1.0], [4.6, 15.7, 0.85], [8.2, 15.5, 1.1]] as V3[]).map(([x, z, k], i) => <Arbusto key={i} p={[x, -0.12, z]} s={k} flor={["#ffd23f", "#ffffff", "#ff8a5c", "#ff8fb4"][i % 4]} />)}</>);
+
+// ---------------- a cidade de verdade no lugar dos fundos antigos (gestora, 24/12 10h33) ----------------
+type OC = Omit<Partial<Saida14>, "rua" | "cam" | "nos"> & { em?: V3; r?: number; hora?: number; noite?: number; sem?: string[] };
+/** plano escrito em metros de um lugar da cidade (`A` = `ENCAIXE.escola`, `ENCAIXE.ponte`): a câmera e a gente vão junto. `em` = onde a sombra é nítida, no zero do lugar */
+export const emCidade = (A: Ancora, c: Ctx, cam: Cam, nos: React.ReactNode, { em = cam.l, r = 5, hora = 8, noite = 0, sem = ["passeio", "transito", "vida"], ...o }: OC = {}): Saida14 => { const cm: Cam = { ...cam, p: A.em(cam.p), l: A.em(cam.l) };
+  return naRua(cm, <><Some.Provider value={["heroi", "mae", "avo", "lia", "teo", "duda"]}><Cidade cam={cm.p} t={c.t + 40} hora={hora} noite={noite} sem={sem as any} semGente={LUGARES.map((l) => l.nome)} /></Some.Provider><group position={A.p} rotation={[0, A.ry, 0]}>{nos}</group></>, { hora, boke: 1.4, ao: 0.16, ...o, foco: Array.isArray(o.foco) ? A.em(o.foco as V3) : o.foco, rua: { sombra: { p: A.em(em), r } } }); };

@@ -30,9 +30,10 @@ import type { Roupa2 } from "../pecas/roupa/Corpo";
 import { Caixa, Cano, Copias, P, Torno, geo, superficie } from "../pecas/formas";
 import { Barquinho } from "../pecas/ferro/rio";
 import { CaixaRobo, Digital, ParafusoCostas, PortinhaNova } from "../pecas/ferro/robo";
-import { Cidade, LuzPonte, Pilar, Ponte, VIGA } from "../tp2b/lugar-ponte";
+import { VIGA } from "../tp2b/lugar-ponte";
+import { ENCAIXE } from "../cidade/mapa";
 import type { Saida14 } from "./Ep";
-import { LanternaTesta } from "./lugar04";
+import { LanternaTesta, emCidade } from "./lugar04";
 import { Clarao, HP, Lampiao, m } from "./lugar10";
 import { Gente, L, LuzCara, S } from "./util14";
 
@@ -114,8 +115,7 @@ export type PonteP = Omit<Partial<Saida14>, "cam" | "nos"> & { em?: V3; r?: numb
 /** onde o lampião da obra fica pendurado */
 export const LAMPIAO: V3 = [BOLT[0] + 0.47, CY + 1.86, BOLT[2] + 0.12];
 /** a noite debaixo da ponte: o pilar atrás, a viga lá em cima, a cidade acesa nas margens, a água em volta */
-export const noitePonte = (c: Ctx, cam: Cam, nos: React.ReactNode, { em = [0, CY + 0.9, 2.5], r = 3, k = 0.85, cara = 0.4, lamp = 1, gira = 0, barco, semEscora, ...o }: PonteP = {}): Saida14 => ({ cam, luz: <><LuzPonte alvo={em} r={r} k={k} /><LuzCara de={[cam.p[0], cam.p[1] + 0.8, cam.p[2]]} a={em} c="#ffdcae" k={cara} /></>, ao: 0.22, sat: 0.1, contraste: 0.08, vin: 0.32, boke: 1.8, nevoa: ["#2a2080", 60, 700], ...o,
-  nos: <><Cidade t={c.t} /><Pilar /><Ponte t={c.t} /><Estrado />{semEscora ? null : <><Escora gira={gira} /><Cano pts={[[LAMPIAO[0] - 0.22, LAMPIAO[1] + 0.06, BOLT[2] - 0.05], [LAMPIAO[0] - 0.1, LAMPIAO[1] + 0.1, BOLT[2] + 0.06], [LAMPIAO[0], LAMPIAO[1] + 0.02, LAMPIAO[2]]]} d={0.02} m="ferro" c="#5b5480" /><group position={LAMPIAO} rotation={[0.03 * Math.sin(c.t * 1.3), 0, 0.05 * Math.sin(c.t * 1.1)]}><Lampiao t={c.t} c="#ffc42e" luz={lamp} s={1.1} /></group><Clarao p={LAMPIAO} k={lamp} cam={cam.p} forca={2.4} d={5.5} s={1.1} /></>}{barco ? <Barquinho p={[4.9, 0.02, 3.7]} ry={PI / 2 + 0.1} t={c.t} c="#4fb4c8" /> : null}{nos}</> });
+export const noitePonte = (c: Ctx, cam: Cam, nos: React.ReactNode, { em = [0, CY + 0.9, 2.5], r = 3, k = 0.85, cara = 0.4, lamp = 1, gira = 0, barco, semEscora, ...o }: PonteP = {}): Saida14 => emCidade(ENCAIXE.ponte, c, cam, <><LuzCara de={[cam.p[0], cam.p[1] + 0.8, cam.p[2]]} a={em} c="#ffdcae" k={cara * (k / 0.85)} /><Estrado />{semEscora ? null : <><Escora gira={gira} /><Cano pts={[[LAMPIAO[0] - 0.22, LAMPIAO[1] + 0.06, BOLT[2] - 0.05], [LAMPIAO[0] - 0.1, LAMPIAO[1] + 0.1, BOLT[2] + 0.06], [LAMPIAO[0], LAMPIAO[1] + 0.02, LAMPIAO[2]]]} d={0.02} m="ferro" c="#5b5480" /><group position={LAMPIAO} rotation={[0.03 * Math.sin(c.t * 1.3), 0, 0.05 * Math.sin(c.t * 1.1)]}><Lampiao t={c.t} c="#ffc42e" luz={lamp} s={1.1} /></group><Clarao p={LAMPIAO} k={lamp} cam={cam.p} forca={2.4} d={5.5} s={1.1} /></>}{barco ? <Barquinho p={[4.9, 0.02, 3.7]} ry={PI / 2 + 0.1} t={c.t} c="#4fb4c8" /> : null}{nos}</>, { em, r, hora: 22, noite: 1, boke: 1.8, ...(o as any) });
 
 /** a mãe, onze anos mais nova: sem olheira, o cabelo no lugar, a lanterna na testa. `chave` = a inglesa na mão, apontada para o parafuso */
 export const MaeJovem: React.FC<{ c: Ctx; cam: V3; f: (u: number) => S; q?: number; chave?: boolean; bolha?: number; lanterna?: number; halo?: number; vida?: number; solta?: number }> = ({ c, cam, f, q = 1700, chave, bolha = 0, lanterna = 1, halo = 0.35, vida = 1, solta = 0.05 }) => <><Mae d={MAE} at={L(c, f)} t={c.t} t0={c.t - c.tt} cam={cam} q={q} seed={2} vida={vida} a={() => { let n = 0; /* sem `chave`, a do cordão também some: ela está em outro lugar da cena (`Mae` lê duas vezes) */ return { solta, bolha, vida, get chave() { return chave ? true : n++ % 2 === 0; } }; }} />{lanterna < 0 ? null : <LanternaTesta c={c} f={f} cam={cam} luz={lanterna} halo={halo} k={0.5} vida={vida} />}</>;
