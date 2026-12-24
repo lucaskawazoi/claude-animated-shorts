@@ -20,6 +20,9 @@ import { via } from "./cena01";
 import { EleSenta, MANHA, NOITE, Puxa, SM, degrau, mundoM } from "./cena03";
 import { DOIS, Dele, Ela, FE, FN, NELA, NELE, PARA_ELA, PARA_ELE, SE } from "./cena18";
 import { MaoFecha, fecha } from "./coisas-02";
+import { NA_PADARIA } from "./cena04";
+import { NA_SUBIDA } from "./cena05";
+import { dentista10, festa10, ladeira10, pao10 } from "./coisas-10";
 import { A, NA_TORRE, REL, RR, W, Z, cena } from "./util";
 
 const seco: PoseP = { sweat: 0, tears: 0, shk: 0 }, KM = MAE.k ?? 0.58, FRIO: [number, number] = [38, 4];
@@ -84,4 +87,4 @@ const x1 = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.0, 1.3, -1.0], [0
 void fecha; void kick; void rnd; void ancora; void NOITE;
 
 const CEDO: any = { ...MANHA, hora: 6.05 };
-export const CENA10 = cena([["10a", A("10.1") - 0.1, a, { ...NA_TORRE, hora: 6.2 }], ["10a.2", W("10.1", "E") - 0.12, a2, CEDO], ["10b", A("10.2") - 0.1, b, CEDO], ["10c", A("10.3") - 0.1, cc, CEDO], ["10d", A("10.4") - 0.12, d, CEDO], ["10e", A("10.5") - 0.12, e, CEDO], ["10f", A("10.6") - 0.1, f, CEDO], ["10g", A("10.8") - 0.1, g, CEDO], ["10h", A("10.9") - 0.12, h, CEDO], ["10i", A("10.10") - 0.12, i1, CEDO], ["10l.2", A("10.14") - 0.08, l2, CEDO], ["10m", A("10.15") - 0.08, m, CEDO], ["10n", A("10.16") - 0.08, n, CEDO], ["10o", A("10.17") - 0.08, o1, { ...NOITE, hora: 4.5 }], ["10q", A("10.19") - 0.1, q, CEDO], ["10r", A("10.20") - 0.1, r1, CEDO], ["10s", A("10.21") - 0.1, s1, CEDO], ["10t", A("10.23") - 0.12, t, CEDO], ["10u", A("10.24") - 0.16, uv, CEDO], ["10w", A("10.26") - 0.08, w1, CEDO], ["10x", A("10.27") - 0.08, x1, CEDO]]);
+export const CENA10 = cena([["10a", A("10.1") - 0.1, a, { ...NA_TORRE, hora: 6.2 }], ["10a.2", W("10.1", "E") - 0.12, a2, CEDO], ["10b", A("10.2") - 0.1, b, CEDO], ["10c", A("10.3") - 0.1, cc, CEDO], ["10d", A("10.4") - 0.12, d, CEDO], ["10e", A("10.5") - 0.12, e, CEDO], ["10f", A("10.6") - 0.1, f, CEDO], ["10g", A("10.8") - 0.1, g, CEDO], ["10h", A("10.9") - 0.12, h, CEDO], ["10i", A("10.10") - 0.12, i1, CEDO], ["10j", A("10.11") - 0.08, pao10, NA_PADARIA], ["10k", A("10.12") - 0.08, ladeira10, NA_SUBIDA], ["10l", A("10.13") - 0.06, dentista10 as any], ["10l.2", A("10.14") - 0.08, l2, CEDO], ["10m", A("10.15") - 0.08, m, CEDO], ["10n", A("10.16") - 0.08, n, CEDO], ["10o", A("10.17") - 0.08, o1, { ...NOITE, hora: 4.5 }], ["10p", A("10.18") - 0.08, festa10 as any], ["10q", A("10.19") - 0.1, q, CEDO], ["10r", A("10.20") - 0.1, r1, CEDO], ["10s", A("10.21") - 0.1, s1, CEDO], ["10t", A("10.23") - 0.12, t, CEDO], ["10u", A("10.24") - 0.16, uv, CEDO], ["10w", A("10.26") - 0.08, w1, CEDO], ["10x", A("10.27") - 0.08, x1, CEDO]]);

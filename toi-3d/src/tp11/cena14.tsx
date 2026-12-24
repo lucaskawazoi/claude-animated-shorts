@@ -25,14 +25,14 @@ import { BancaNova } from "../pecas/feira/banca";
 import { Melancia } from "../pecas/feira/fruta";
 import { BRENO_TOCA, Gente, Nota, Violao } from "./coisas-04";
 import { PianoDeRua } from "./piano";
-import { ELE, Ele, OLHA, PRONTO, SEMC, quadro, via } from "./cena01";
+import { ELE, Ele, OLHA, PRONTO, PRACA, quadro, via } from "./cena01";
 import { A, REL, TORRE, W, Z, cena } from "./util";
 import type { Plano11 } from "./util";
 
 const seco: PoseP = { sweat: 0, tears: 0, shk: 0 };
 /** a avenida em coordenada do mundo, sem trânsito */
 export const AVN: Partial<Plano11> = { cidade: true, hora: 10.25, sem: ["transito", "avenida"] };
-export const LARGO: Partial<Plano11> = SEMC as any;
+export const LARGO: Partial<Plano11> = PRACA as any;
 /** o relógio da torre nesta cena: roda o minuto sem parar; nos TIC escritos na fala ele chega a sessenta */
 const TICS = [A("14.6"), A("14.35") - 0.35];
 export const S14 = (t: number) => { for (const k of TICS) if (t > k - 2.2 && t < k + 0.7) return t < k ? 60 + t - k : 60 + (t - k); return 6 + ((t * 2.3) % 44); };
