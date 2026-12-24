@@ -15,7 +15,7 @@ import { ancora } from "../cidade/mapa";
 import { CARAS, Cara, Saco } from "./saco";
 
 /** o trecho de calçada da cena 1 e da 5: calçada sul da avenida, em frente à feira. Aqui x = leste, z = sul; a pista vai de z −1,1 a −11 */
-export const AV = ancora([-128.6, 0, 3.3], 0);
+export const AV = ancora([-128.6, 0.14, 3.3], 0); // 0,14 = a calçada nova; no zero, os tênis ficavam enterrados
 export const FUGIU: Cara = { ...CARAS.torto, vazio: true };
 /** o saco solto no vento: `p` = centro, `r` = giro; do tamanho da cabeça dele */
 export const SacoVoa: React.FC<{ p: V3; r?: V3; t: number; s?: number; cara?: Cara; sopro?: number; ol?: number; ppu?: number }> = ({ p, r = [0, 0, 0], t, s = 0.56, cara = FUGIU, sopro, ol = 1, ppu = 420 }) => <group position={p} rotation={r} scale={s}><Saco cara={cara} t={t} seed={3} solto sopro={sopro ?? 0.5 + 0.5 * Math.sin(t * 6)} ol={ol} ppu={ppu} /></group>;

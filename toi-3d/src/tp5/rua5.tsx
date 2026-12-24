@@ -20,7 +20,7 @@ import { Multidao, Passo } from "../cidade/gente";
 import { LIA } from "./gente5";
 import type { Def5 } from "./gente5";
 
-export const RUA5 = ancora([-172, 0, -57.6], 0), CAL5 = 0.1;
+export const RUA5 = ancora([-172, 0, -57.6], 0), CAL5 = 0.14; // a calçada nova
 type At = (t: number) => { p: Pose; w: World };
 
 // ---------------------------------------------------------------- lampiões aos centos
