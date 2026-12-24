@@ -12,7 +12,8 @@ import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
 import { Arbusto, Arvore, Casa, Cx } from "../v4/mundo";
 import { Gato, Toldo } from "../v4/coisas";
 import { NaLente, Poeira, tremor } from "../v4/efeitos";
-import { Criado, LuzQuarto, Poster, Quarto } from "../v4/quarto";
+import { Criado, Poster } from "../v4/quarto";
+import { LuzQuarto, NA_CAMA, Quarto } from "./quarto5";
 import { BAT, Cadeira, Cozinha, LuzCozinha, MESA, Mesa } from "./cozinha5";
 import { Carteira, LUGAR, Sala, senta } from "../v4/lugar-sala";
 import { GuardaChuva, Veu, comum } from "../v4/gente-fila";
@@ -53,7 +54,7 @@ const Semana: React.FC<{ t: number }> = ({ t }) => <><Seg a={[-2.15, 1.72, -1.2]
 // 02a2 · «Toda manhã, você pega um saco novo na gaveta,» Ele sacode o saco no ar: POF, abre. Olha dentro para ver se não tem ninguém. A Lia, na cama, calça a meia no pé errado e nem repara.
 const p02a2 = (c: Ctx): Saida => { const { tt } = c, pof = 0.98, ab = ease("back", (tt - pof) / 0.2), sac = tt < pof ? 0.09 * Math.sin(tt * 24) * win(tt, 0.35, pof, 0.1) : 0, y = 0.72 + sac + 0.02 * kick(tt - pof, 24, 7);
   const at = (u: number): A => ({ p: seq(u, [[0, [F.determinado, { np: -0.05, cp: 0.05, sh: 0.2 }]], [pof - 0.16, [F.forca, { np: 0.1, cp: 0.16, o0: 0.4, o1: 0.4, te: 0 }], 0.12], [pof, [F.susto, { np: -0.12, cp: -0.12, sweat: 0, shk: 0 }], 0.06], [pof + 0.62, [F.neutro, { np: 0.42, ny: 0.35, gx: 0.6, gy: -0.6, nr: 0.1 }], 0.22]]), w: { pos: [0.04, 0, 0.1], ry: 0.72, ...POLO, w0: [[0.52, y - 0.2, 0.62], 1], w1: [[0.6, y + 0.12, 0.2], 1] } });
-  const lia = (u: number): A => ({ p: seq(u, [[0, [F.determinado, { np: 0.4, gy: -0.8, cp: 0.35 }, SENTA, { m0: [-0.05, -0.5, 0.7], m1: [-0.05, -0.5, 0.7], h0: "punho", h1: "punho" }]], [pof + 0.1, [F.neutro, { np: -0.05, gx: 0.8, ny: 0.45, cp: 0.2 }], 0.14], [pof + 0.8, [F.sorriso, { np: 0.3, gx: 0, ny: 0, cp: 0.35, gy: -0.7 }], 0.24]]), w: W(-0.86, -0.62, 0.35, undefined, 0.2) });
+  const lia = (u: number): A => ({ p: seq(u, [[0, [F.determinado, { np: 0.4, gy: -0.8, cp: 0.35 }, SENTA, { m0: [-0.05, -0.5, 0.7], m1: [-0.05, -0.5, 0.7], h0: "punho", h1: "punho" }]], [pof + 0.1, [F.neutro, { np: -0.05, gx: 0.8, ny: 0.45, cp: 0.2 }], 0.14], [pof + 0.8, [F.sorriso, { np: 0.3, gx: 0, ny: 0, cp: 0.35, gy: -0.7 }], 0.24]]), w: { ...W(-0.86, -0.62, 0.35, undefined, 0.2), pos: NA_CAMA() } });
   const cam: Cam = { p: [0.3 - 0.05 * tt, 1.08, 3.05 - 0.06 * tt], l: [0.2, 0.92, -0.4], fov: 37 };
   return S(cam, <><Quarto t={c.t} hora="manha" criado={false} janela={0.5} limpo semLuminaria /><Semana t={c.t} /><Comoda p={[1.62, 0, -0.35]} ry={-0.9} ab={0.32} /><Vivo d={LIA} at={lia} {...k0(c, cam, 3, 800)} /><TM geo={GEO.capo} c="#ffd23f" p={[-0.62, 0.05, -0.05]} r={[PI / 2, 0, 1]} s={[0.07, 0.1, 0.05]} />
     <Eu cara={CARAS.torto} at={at} {...k0(c, cam, 1, 1000)} /><group position={[0.9, y, 0.42]} rotation={[0.05 - 0.5 * sac * 4, -0.25, 0.05]} scale={[HK * 0.94, HK * 0.94 * mix(0.8, 1, cl(ab)), HK * 0.94 * mix(0.12, 1, Math.min(1.12, ab))]}><Saco cara={{ ...CARAS.branca, pi: 0.045 }} t={0} seed={2} solto sopro={0.5 * win(tt, pof, pof + 0.5, 0.1)} /></group>
