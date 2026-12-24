@@ -2,6 +2,7 @@
 import React from "react";
 import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
 import { B, F, M, seq } from "../v4/cena-util";
+import { anda } from "../v4/atuar";
 import { PI, V3, cl, ease, kf, kf3, mix, sm } from "../v4/num";
 import { P0, both } from "../v4/util-l2";
 import type { SaidaC } from "../cidade/cena";
@@ -91,10 +92,10 @@ const p03k = (c: Ctx): Saida => { const { tt } = c, l = ease("back", cl((tt - 0.
 /** a mãe abre a cortina */
 const p03l = (c: Ctx): Saida => { const { tt } = c, cam: Cam = { p: [0.5, 1.15, 1.35], l: [-0.05, 1.35, -1.9], fov: 40 };
   return coz(c, cam, <Mae at={(u) => ({ p: seq(u, [[0, [F.neutro, { m0: M.alto, m1: M.alto, h0: "punho", h1: "punho" }]], [0.5, [F.neutro, { m0: M.altoV, m1: M.altoV }], 0.25, "back"], [1.1, [F.desconfia, { ny: 0.5, gx: 0.6, ...both(M.quadril, "punho") }], 0.3]]), w: { pos: [-0.35, 0, -1.0], ry: PI } })} t={tt} t0={0} cam={cam.p} q={800} seed={2} />, { foco: [0, 1.4, -1.5], faixa: 3, coz: { luz: 0.4 } }); };
-/** na avenida, um cachorro do tamanho de um carro espera o sinal; o dono, embaixo dele, só com os pés de fora */
-const p03l2 = (c: Ctx): SaidaC => { const { tt } = c, A = PONTOS.avenida.marcas[0].p, cam: Cam = { p: [A[0] + 4.3, 0.95, A[2] + 5.4 - 0.2 * tt], l: [A[0] + 0.55, 1.35, A[2]], fov: 40 }, passa = kf(tt, [[0, 0], [1.6, 0], [3.4, 1]]);
-  return { arte: 2, cam, foco: [A[0], 1.2, A[2]], faixa: 7, nos: <><Cao raca={RACAS.sao} p={[A[0] - 1.5 * passa, 0.76 + 0.03 * Math.abs(Math.sin(tt * 7)) * (passa > 0 ? 1 : 0), A[2]]} ry={mix(0.3, -0.9, sm(1.4, 2.0, tt))} s={1.35} t={c.t} pose="senta" f={{ sorri: 1, abre: 0.6 }} rabo={0.7} />
-    <Vivo d={comum(3)} at={(u) => ({ p: P0(F.forca, { ag: 0.35 + 0.03 * Math.sin(u * 14), ...both([0.4, 0.9, 0.2], "aberta") }), w: { pos: [A[0] - 1.5 * passa + 0.05, 0.14, A[2] + 0.1], ry: 0.3, k: 0.6 } })} t={tt} t0={0} cam={cam.p} q={512} seed={6} />
+/** na avenida, um cachorro do tamanho de um carro espera o sinal; o dono levanta ele por cima da cabeça, e a força aparece no rosto e nos braços */
+const p03l2 = (c: Ctx): SaidaC => { const { tt } = c, A = PONTOS.avenida.marcas[0].p, passa = kf(tt, [[0, 0], [1.6, 0], [3.4, 1]]), px = A[0] - 1.5 * passa, gira = sm(1.4, 2.0, tt), y = 1.42 + 0.02 * Math.sin(tt * 9) + 0.03 * Math.abs(Math.sin(tt * 7)) * (passa > 0 ? 1 : 0), cam: Cam = { p: [A[0] + 4.3, 0.95, A[2] + 5.4 - 0.2 * tt], l: [A[0] + 0.55, 1.52, A[2]], fov: 43 };
+  return { arte: 2, cam, foco: [A[0], 1.2, A[2]], faixa: 7, nos: <><Cao raca={RACAS.sao} p={[px, y, A[2]]} ry={mix(0.3, -0.9, gira)} s={1.35} t={c.t} pose="senta" f={{ sorri: 1, abre: 0.6 }} rabo={0.7} />
+    <Vivo d={comum(3)} at={(u) => ({ p: P0(F.forca, { gx: -0.2, sweat: 0.7, np: -0.06, h0: "aberta", h1: "aberta" }, passa > 0 && passa < 1 ? anda(tt * 7, 0.6) : { ag: 0.12 + 0.02 * Math.sin(u * 14) }), w: { pos: [px + 0.05, 0.14, A[2] + 0.1], ry: mix(0.45, -0.5, gira), k: 0.6, w0: [[px - 0.4, y + 0.03, A[2] + 0.2], 1], w1: [[px + 0.46, y + 0.03, A[2] + 0.2], 1] } })} t={tt} t0={0} cam={cam.p} q={900} seed={6} />
     <Vivo d={HEROI} at={(u) => ({ p: seq(u, [[0, [F.neutro, { np: -0.2, gy: 0.6, ny: -0.05, gx: -0.8, m0: [-0.16, -0.4, 0.62], m1: [-0.16, -0.4, 0.62], h0: "aberta", h1: "aberta" }]], [1.0, [F.espanto, { np: -0.3, gy: 0.9, ny: -0.1, gx: -0.9, m0: [-0.16, -0.4, 0.62], m1: [-0.16, -0.4, 0.62], h0: "aberta", h1: "aberta" }], 0.2]]), w: { pos: [A[0] + 2.3, 0.03, A[2] + 1.7], ry: -0.35, k: K } })} t={tt} t0={0} cam={cam.p} q={900} seed={1} /><Quase p={[A[0] + 2.19, 0.42, A[2] + 1.99]} ry={-0.3} s={S} t={c.t} pose="senta" idade={0} f={{ sorri: 1, gy: 0.7 }} topete={0.5} /></> }; };
 /** corte dentro do plano: a mesma ação, outra câmera, sem voltar no tempo */
 const corta = (f: (c: Ctx, k?: number) => Saida, em: number) => (c: Ctx): Saida => f({ ...c, tt: c.tt + em, d: c.d + em }, 1);
