@@ -4,11 +4,11 @@ import React from "react";
 import * as THREE from "three";
 import { G } from "../paint";
 import { GEO, desenho } from "../v4/malha";
-import { Arbusto, Arvore, Ceu, NuvemFofa } from "../v4/mundo";
+import { Arbusto, Arvore, Casa, Ceu, Morro, NuvemFofa } from "../v4/mundo";
 import { Sol } from "../v4/luz";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { EscolaFora } from "../pecas/cantina/escola-fora";
-import { Caixa, Chapa, P, Torno, geo, superficie } from "../pecas/formas";
+import { Caixa, Chapa, Copias, P, Torno, geo, superficie } from "../pecas/formas";
 import { Ambiente } from "../pecas/luz";
 
 export const MESA_P: V3 = [3.7, 0.02, 4.0];
@@ -41,13 +41,18 @@ const riscoM = (k: number) => { const q = Math.round(k * 20) / 20; let m = RM.ge
 
 const linhaT = () => desenho("tp14-quadra", 5.6, 4.6, 260, (g: G) => { g.strokeStyle = "rgba(255,253,240,0.9)"; g.lineCap = "round"; const L = (P: [number, number][]) => { for (let i = 1; i < P.length; i++) for (let k = 0; k < 40; k++) { const u = k / 40, x = mix(P[i - 1][0], P[i][0], u), y = mix(P[i - 1][1], P[i][1], u); if (rnd(i * 53 + k) < 0.12) continue; g.globalAlpha = 0.55 + 0.4 * rnd(k * 3 + i); g.lineWidth = 0.05 + 0.02 * rnd(k + i); g.beginPath(); g.moveTo(x, y); g.lineTo(mix(P[i - 1][0], P[i][0], u + 0.03), mix(P[i - 1][1], P[i][1], u + 0.03)); g.stroke(); } }; L([[-2.6, -2.1], [-2.6, 2.1], [2.6, 2.1], [2.6, -2.1]]); L([[-1.3, -2.1], [-1.3, -1.1], [1.3, -1.1], [1.3, -2.1]]); L(Array.from({ length: 17 }, (_, i): [number, number] => [0.7 * Math.cos((i / 16) * 2 * PI), 0.7 + 0.7 * Math.sin((i / 16) * 2 * PI)])); g.globalAlpha = 1; });
 const linhaM = (() => { let m: THREE.Material | null = null; return () => (m ??= new THREE.MeshStandardMaterial({ map: linhaT(), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4 })); })();
+/** a cerca de ripas do fundo do pátio (x 8,1): cada ripa pende para um lado, e uma foi trocada */
+const ripaG = () => geo("tp14-ripa", () => { const f = new THREE.Shape([[-0.045, 0], [0.045, 0], [0.045, 0.66], [0, 0.74], [-0.045, 0.66]].map(([x, y]) => new THREE.Vector2(x, y))); return new THREE.ExtrudeGeometry(f, { depth: 0.022, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.005, bevelSegments: 1 }); });
+const CercaPatio: React.FC = () => <group position={[8.1, 0, 0]} rotation={[0, -PI / 2, 0]}><Copias geo={ripaG()} ms={Array.from({ length: 104 }, (_, i) => [[-7.9 + i * 0.152, 0.02 + 0.02 * rnd(i), 0], [0, 0, 0.05 * (rnd(i * 3) - 0.5)], [1, 0.96 + 0.08 * rnd(i * 5), 1]] as [V3, V3, V3])} m="madeiraPintada" c="#fff6e8" o={{ gasto: 1, lasca: 0.6, varia: 1 }} />{[0.2, 0.52].map((y) => <Caixa key={y} s={[15.9, 0.07, 0.03]} p={[0, y, -0.03]} rd={0.008} m="madeiraPintada" c="#f4e6d2" o={{ gasto: 1 }} />)}</group>;
 /** o pátio inteiro. `mesa` = estado da mesa de pedra; null = sem mesa */
 export const Patio14: React.FC<{ t: number; mesa?: { racha?: number; abre?: number } | null }> = ({ t, mesa = {} }) => (<>
   <Ceu t={t} nuvens={false} /><NuvemFofa p={[-9 + 0.05 * t, 13, -26]} s={2.6} n={1} /><NuvemFofa p={[12, 16, -32]} s={3.4} n={2} />
   <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow><planeGeometry args={[80, 80, 16, 16]} /><meshLambertMaterial color="#8fcf74" /></mesh>
   <EscolaFora t={t} abre={0.8} />
   <mesh position={[QUADRA[0] + 0.1, 0.014, QUADRA[2] - 0.1]} rotation={[-PI / 2, 0, 0]} material={linhaM()} renderOrder={2} receiveShadow><planeGeometry args={[5.6, 4.6]} /></mesh>
-  {/* o fim do pátio à direita: as árvores e a sebe que fecham o horizonte */}{[[9.6, -1.2, 1.35], [11.4, 1.6, 1.6], [12.6, -4.6, 1.75], [10.4, 4.6, 1.3], [15.2, -0.6, 1.9], [9.2, -6.2, 1.5]].map(([x, z, k], i) => <Arvore key={i} p={[x, -0.1, z]} s={k} n={i + 3} t={t} />)}{[[8.3, 0.4, 1.2], [8.7, 2.6, 1.05], [8.5, -2.6, 1.3], [9.6, 6.2, 1.2], [8.9, -4.4, 1.15], [9.4, 3.6, 0.9]].map(([x, z, k], i) => <Arbusto key={i} p={[x, -0.12, z]} s={k} flor={["#ff8fb4", "#ffd23f", "#ffffff", "#ff8a5c"][i % 4]} />)}
+  {/* o fim do pátio à direita: as árvores e a sebe que fecham o horizonte */}{[[9.6, -1.2, 1.35], [11.4, 1.6, 1.6], [12.6, -4.6, 1.75], [10.4, 4.6, 1.3], [15.2, -0.6, 1.9], [9.2, -6.2, 1.5]].map(([x, z, k], i) => <Arvore key={i} p={[x, -0.1, z]} s={k} n={i + 3} t={t} />)}{[[8.8, 0.4, 1.2], [8.9, 2.6, 1.05], [8.8, -2.6, 1.3], [9.6, 6.2, 1.2], [8.9, -4.8, 1.15], [9.4, 3.6, 0.9]].map(([x, z, k], i) => <Arbusto key={i} p={[x, -0.12, z]} s={k} flor={["#ff8fb4", "#ffd23f", "#ffffff", "#ff8a5c"][i % 4]} />)}
+  <CercaPatio />{[[17.4, -9.5, 1.5, "#ffd9a0", "#e8694a"], [18.6, -3.6, 1.7, "#bfe3ff", "#c9553c"], [17.6, 2.2, 1.45, "#ffc7dc", "#e8694a"], [18.8, 7.8, 1.6, "#ffe98f", "#5a86c9"]].map(([x, z, k, c, tel], i) => <Casa key={i} p={[x as number, -0.15, z as number]} s={k as number} c={c as string} tel={tel as string} ry={-PI / 2 + 0.1 * (i - 1.5)} />)}
+  <group position={[50, -5, -8]} rotation={[0, -PI / 2, 0]}><Morro p={[0, 0, 0]} s={0.55} casas={14} seed={3} /></group>
   {mesa ? <MesaRacha {...mesa} t={t} /> : null}</>);
 
 const gomosT = () => desenho("tp14-bola", 1, 0.5, 300, (g: G) => { ["#ff4f3f", "#fff6e6", "#2f7df0", "#ffc42e", "#fff6e6", "#38b86a"].forEach((c, i) => { g.fillStyle = c; g.fillRect(-0.5 + i / 6, -0.25, 1 / 6 + 0.002, 0.5); }); g.fillStyle = "#fff6e6"; g.fillRect(-0.5, -0.25, 1, 0.035); g.fillRect(-0.5, 0.215, 1, 0.035); });
