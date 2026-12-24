@@ -14,7 +14,7 @@ import { PI, V3, cl, rnd } from "../v4/num";
 import { AbajurMesa } from "./miudos10";
 import { ancora } from "../cidade/mapa";
 /** a rua da casa do bebê, com a origem na PAREDE (z 0) e a rua em +z */
-export const RUA_CASA = ancora([84, 0.14, -64], 0);
+export const RUA_CASA = ancora([102.4, 0.14, 70], 0);
 export type Papel = "flor" | "xadrez" | "estrela" | "risca";
 const TINTAS: Record<Papel, [string, string, string]> = { flor: ["#f2c27e", "#e9b069", "#d8604f"], xadrez: ["#c9d3b4", "#bcc8a4", "#6f8a6a"], estrela: ["#f3b6c0", "#eca7b4", "#fff3d0"], risca: ["#a9cdd8", "#98c0cf", "#f6efd8"] };
 /** papel de parede: faixa larga, desenho miúdo repetido, rodapé de sol mais claro onde o móvel não chega */
