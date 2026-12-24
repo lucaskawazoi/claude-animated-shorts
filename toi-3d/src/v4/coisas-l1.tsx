@@ -2,6 +2,7 @@
 // relógio de bolso com hora marcada e espelho na tampa, flor de lapela, escada comprida, pano de festa com buracos.
 import React from "react";
 import * as THREE from "three";
+import { arte2 } from "../pecas/arte";
 import { G, ell } from "../paint";
 import { Def, J } from "./atuar";
 import { GIL, HEROI } from "./elenco";
@@ -83,8 +84,9 @@ export const PONT = { h: ponteiro(0.52, 0.17), m: ponteiro(0.84, 0.115) };
 /** mostrador de raio 1 com números; `atraso` pinta de laranja os 4 riscos que faltam para o 12 */
 export const pintaMostrador = (g: G, fundo = "#fffbe9", atraso = true) => { g.fillStyle = fundo; g.beginPath(); ell(g, 0, 0, 1, 1); g.fill(); g.strokeStyle = INK; g.lineCap = "round";
   for (let i = 0; i < 60; i++) { const a = (i / 60) * PI * 2, b = i % 5 === 0, l = atraso && i > 55; g.strokeStyle = l ? "#ff6a1f" : INK; g.lineWidth = l ? 0.034 : b ? 0.03 : 0.013; g.beginPath(); g.moveTo(Math.sin(a) * 0.95, -Math.cos(a) * 0.95); g.lineTo(Math.sin(a) * (l ? 0.85 : b ? 0.85 : 0.905), -Math.cos(a) * (l ? 0.85 : b ? 0.85 : 0.905)); g.stroke(); }
+  if (arte2()) { /* arte 2: nenhum número na imagem; doze marcas de tinta, vermelhas no 12, 3, 6 e 9 */ for (let n = 0; n < 12; n++) { const k = n % 3 === 0, w = k ? 0.056 : 0.032, L = k ? 0.2 : 0.145, q = k ? 0.7 : 0.72; g.save(); g.rotate((n * PI) / 6); g.fillStyle = k ? "#e2453a" : "#2f357c"; g.beginPath(); g.moveTo(-w, -q - L / 2); g.lineTo(w, -q - L / 2); g.lineTo(w * 0.62, -q + L / 2); g.lineTo(-w * 0.62, -q + L / 2); g.closePath(); g.fill(); g.restore(); } return; }
   g.fillStyle = INK; for (let n = 1; n < 13; n++) { const a = (n / 12) * PI * 2; g.save(); g.translate(Math.sin(a) * 0.7, -Math.cos(a) * 0.7 + 0.075); g.scale(0.01, 0.01); g.font = `800 ${n % 3 ? 19 : 25}px Baloo`; g.textAlign = "center"; g.fillText(String(n), 0, 0); g.restore(); } };
-export const mostrT = (atraso = true) => desenho(`mostrador-${atraso}`, 2.02, 2.02, 1000, (g) => pintaMostrador(g, undefined, atraso));
+export const mostrT = (atraso = true) => desenho(`mostrador-${atraso}${arte2() ? "-2" : ""}`, 2.02, 2.02, 1000, (g) => pintaMostrador(g, undefined, atraso));
 /** ângulos dos ponteiros (rad, + = horário) para h:m */
 export const angH = (h: number, m: number) => (((h % 12) + m / 60) * PI) / 6; export const angM = (m: number) => (m * PI) / 30;
 export const Ponteiros: React.FC<{ h: number; m: number; z?: number; seg?: number; c?: string }> = ({ h, m, z = 0, seg, c = INK }) => (<><group position={[0, 0, z]} rotation={[0, 0, -angH(h, m)]}><mesh geometry={PONT.h} material={toonM(c)} castShadow /></group><group position={[0, 0, z + 0.035]} rotation={[0, 0, -angM(m)]}><mesh geometry={PONT.m} material={toonM(c)} castShadow /></group>{seg === undefined ? null : <group position={[0, 0, z + 0.07]} rotation={[0, 0, -angM(seg)]}><mesh material={toonM("#e63b2e")} position={[0, 0.3, 0]}><boxGeometry args={[0.026, 0.95, 0.012]} /></mesh></group>}<TM geo={GEO.sph} c="#e63b2e" p={[0, 0, z + 0.075]} s={[0.15, 0.15, 0.08]} /></>);
