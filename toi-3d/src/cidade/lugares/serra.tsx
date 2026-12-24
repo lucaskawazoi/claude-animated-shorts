@@ -2,7 +2,7 @@
 // Quem age: gaviao.desvia · gaviao-queda.acompanha · gaviao-guia.guia · trem.apita · leitor-trem.acorda · crianca-trem.careta · bebe-trem.encara · maquinista.apita · passaros.voam · pescador-lago.roda · barraca.abre
 import React from "react";
 import { florSolta } from "../../pecas/rua/mobilia";
-import { coguMiudo } from "../../pecas/rua/serra-coisas2";
+import { coguMiudo, margemRiacho2 } from "../../pecas/rua/serra-coisas2";
 import * as THREE from "three";
 import type { G } from "../../paint";
 import { Def, F, M as MAO, World, seq } from "../../v4/atuar";
@@ -21,6 +21,7 @@ import { Bolas, CordaApito, FitaAgua, Gaviao, Movel, OvoCurativo, Queda, Trem, e
 import { Borrifo } from "../../pecas/rua/queda";
 import { arte2 } from "../../pecas/arte";
 import { margemRio, paredao, seixo, touceira } from "../../pecas/rua/agua";
+import { pedraG } from "../../pecas/rua/serra";
 import { ABERTO, QUEM_S, VidaSerra, fixoSerra } from "./serra-vida";
 
 // ---------------- lugares ----------------
@@ -47,9 +48,9 @@ const fixo0 = (o: Obra) => {
   o.esf([NINHO[0] - 0.7, NINHO[1] - 1.15, NINHO[2] + 0.4], [4.6, 2.2, 4.4], "#8f82ac", { m: M.rocha, k: [0, 0.7], ol: 0.05 }); o.em(NINHO, 0.4, () => ninho(o));
   for (const [v, a, s, r] of [[0.6, -0.9, 0.55, -0.55], [0.612, -0.2, 0.42, -0.7], [0.585, 0.75, 0.6, -0.6], [0.5, 2.6, 0.7, 0.35], [0.47, 3.5, 0.5, 0.4]]) { const p = topete(v, a); o.geo(pinhoG(), [p[0], p[1] - 0.5, p[2]], [s, s * 1.15, s], ["#2f7d4f", "#3a8a4c", "#256b52"][Math.floor(rnd(v * 90) * 3)], { m: M.folha, r: [0.1, v * 20, r], ol: 0.06 }); }
   for (let i = 0; i < 70; i++) { const v = 0.555 + 0.075 * rnd(i), a = -1.9 + 3.4 * rnd(i * 3), p = topete(v, a); if (Math.hypot(p[0] - NINHO[0], p[2] - NINHO[2]) > 1.8) tufo(o, [p[0], p[1] - 0.1, p[2]], 0.7 + 0.7 * rnd(i * 5), i, i % 3 ? undefined : FLOR[i % 5]); }
-  for (let i = 0; i < 46; i++) { const v = 0.1 + 0.86 * rnd(i * 1.7), a = -2.6 + 3.6 * rnd(i * 2.3), p = topete(v, a); o.esf([p[0], p[1], p[2]], [1 + 2.6 * rnd(i * 7) * (1 - v * 0.7), 0.8 + 1.6 * rnd(i * 9) * (1 - v * 0.7), 1.2 + 1.6 * rnd(i * 11) * (1 - v * 0.7)], ["#8f82ac", "#7f73a0", "#a094b8"][i % 3], { m: M.rocha, k: [0, 0.9], r: [rnd(i), rnd(i * 2) * 3, 0.4], ol: 0.04 }); }
+  for (let i = 0; i < 46; i++) { const v = 0.1 + 0.86 * rnd(i * 1.7), a = -2.6 + 3.6 * rnd(i * 2.3), p = topete(v, a), S: V3 = [1 + 2.6 * rnd(i * 7) * (1 - v * 0.7), 0.8 + 1.6 * rnd(i * 9) * (1 - v * 0.7), 1.2 + 1.6 * rnd(i * 11) * (1 - v * 0.7)], C = ["#8f82ac", "#7f73a0", "#a094b8"][i % 3], O = { m: M.rocha, k: [0, 0.9] as [number, number], r: [rnd(i), rnd(i * 2) * 3, 0.4] as V3, ol: 0.04 }; if (o.v2) o.geo(pedraG(i % 6, 1), p, [S[0] * 1.15, S[1] * 1.3, S[2] * 1.15], C, O); else o.esf([p[0], p[1], p[2]], S, C, O); }
   // pedras na beira da cachoeira e no pé dela
-  if (o.v2) { paredao(o, -3); margemRio(o, -3); }
+  if (o.v2) { paredao(o, -3); margemRio(o, -3); margemRiacho2(o, linhaG(), largG); }
   for (let i = 0; i < 40; i++) { const z = -486 + 50 * rnd(i * 3), k = i % 2 ? 1 : -1, x = k * (10.6 + 1.6 * rnd(i * 5)), s = 1.2 + 2.2 * rnd(i * 7); if (o.v2) seixo(o, [x, 49 + 0.3 * s * rnd(i), z], [s * 1.2, s, s], ["#7d728c", "#8a7e90", "#6f6680"][i % 3], i * 2.3); else o.esf([x, 49 + 0.3 * s * rnd(i), z], [s * 1.2, s, s], ["#9c8fa6", "#a99aa8", "#857a98"][i % 3], { m: M.rocha, k: [0, 0.8], ol: 0.05 }); }
   // na arte 2, dois montes nas pontas (uma pedra grande e as filhas em volta) e o meio quase livre, só com pedra rasa que a espuma cobre
   if (o.v2) for (let i = 0; i < 34; i++) { const l = i % 2 ? 1 : -1, meio = i > 25, g = i < 4, q = rnd(i * 7.3), s = meio ? 0.7 + 1.1 * q : g ? 4.4 + 2.2 * q : 0.8 + 2.6 * q ** 2, x = meio ? (rnd(i * 3.7) - 0.5) * 17 : l * (g ? 13.5 + 3.6 * (i >> 1) + rnd(i) : 10.4 + 10.5 * rnd(i * 4.9)), z = -430.5 + (meio ? 5.5 * rnd(i * 2.9) : g ? 0.5 + 1.8 * (i >> 1) : 7.5 * rnd(i * 5.7) ** 1.4) - Math.max(0, Math.abs(x) - 16) * 0.5; seixo(o, [x, -3 + s * (meio ? 0.02 : g ? 0.2 : 0.16), z], [s * (1.1 + 0.6 * rnd(i * 1.3)), s * (g ? 0.95 : 0.8), s * (0.9 + 0.4 * rnd(i * 2.1))], ["#7d728c", "#6f6680", "#867a8c", "#665f7a"][i % 4], i * 1.9, -3); }
@@ -69,7 +70,7 @@ export const PINHO_G = () => TROCA().p;
 const PINHO_0 = (): Pe[] => { const L: Pe[] = []; for (let i = 0; i < 60; i++) { const z = -362 + 142 * ((i + 0.6 * rnd(i)) / 60), k = i % 2 ? 1 : -1, c = noCorredor(z), s = 0.7 + 0.75 * rnd(i * 5), lado = i % 3 === 0 ? 0.75 + 0.5 * rnd(i * 3) : 1.6 + 5 * rnd(i * 3); let x = c[0] + k * 2, y = 0; for (let q = 0; q < 6; q++) { y = alto(x, z) - 0.3; const h = cl((c[1] - y) / s, 0, 7), r = 1.85 * s * Math.max(0.05, 1 - h / 7.6); x = c[0] + k * (r + lado) * 1.04; } if ([PESCA, BARR].some((w) => Math.hypot(x - w[0], z - w[2]) < 5.2) || Math.abs(z + 286.6) < 5) continue; L.push([x, y, z, s, rnd(i * 7.7)]); } return L; };
 const fixo = (o: Obra) => { fixo0(o); fixoSerra(o); };
 const VP = ["#2f7d4f", "#3a8a4c", "#256b52", "#4c9a50", "#1f5f4c"];
-const rioAlto = () => fitaAgua([[0, 49.2, -488], [0.6, 49.2, -478], [0, 49.2, -462], [-0.4, 49.2, -448], [0, 49.1, -437]], () => 21, 3.2, "#3f93bf"), rioG = () => { const L: V3[] = []; for (let i = 0; i <= 90; i++) { const p = noGarg(i / 90); const x = p[0] + 0.5 * Math.sin(i * 0.8); L.push([x, Math.max(alto(x, p[2]), alto(x - 1.3, p[2]), alto(x + 1.3, p[2]), -0.62) + 0.16, p[2]]); } return fitaAgua(L, (i) => 3.1 + 0.6 * Math.sin(i * 1.3), 4.2, "#4aa9c8"); };
+const rioAlto = () => fitaAgua([[0, 49.2, -488], [0.6, 49.2, -478], [0, 49.2, -462], [-0.4, 49.2, -448], [0, 49.1, -437]], () => 21, 3.2, "#3f93bf"), linhaG = () => { const L: V3[] = []; for (let i = 0; i <= 90; i++) { const p = noGarg(i / 90); const x = p[0] + 0.5 * Math.sin(i * 0.8); L.push([x, Math.max(alto(x, p[2]), alto(x - 1.3, p[2]), alto(x + 1.3, p[2]), -0.62) + 0.16, p[2]]); } return L; }, largG = (i: number) => 3.1 + 0.6 * Math.sin(i * 1.3), rioG = () => fitaAgua(linhaG(), largG, 4.2, "#4aa9c8");
 
 // ---------------- quem age ----------------
 /** o gavião: pousado no bico, vigia; na deixa vem de frente e passa por cima da lente */
