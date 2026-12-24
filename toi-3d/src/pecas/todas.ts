@@ -20,12 +20,15 @@ import { PECAS as torre } from "./torre/bancada";
 import { PECAS as sino } from "./sino/bancada";
 import { PECAS as praca } from "./praca/bancada";
 import { PECAS as abajur } from "./abajur/bancada";
+import { PECAS as noite } from "./noite/bancada";
 import { PECAS as oficio } from "./oficio/bancada";
 import { PECAS as lojas } from "./lojas/bancada";
 import { PECAS as rua } from "./rua/bancada";
 import { PECAS as roupa } from "./roupa/bancada";
 import { PECAS as gente } from "./gente/bancada";
 import { PECAS as dobro } from "./dobro/bancada";
+import { PECAS as miudos } from "./miudos/bancada";
+import { PECAS as festa } from "./festa/bancada";
 import { PECAS as giz } from "./giz/bancada";
 export const PECAS: Peca[] = [
   ...cozinha,
@@ -47,6 +50,7 @@ export const PECAS: Peca[] = [
   ...sino,
   ...praca,
   ...abajur,
+  ...noite,
   ...oficio,
   ...lojas,
   ...rua,
@@ -54,5 +58,7 @@ export const PECAS: Peca[] = [
   ...gente,
   ...dobro,
   ...campo,
+  ...miudos,
+  ...festa,
   ...giz,
 ];
