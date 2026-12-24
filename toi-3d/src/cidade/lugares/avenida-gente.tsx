@@ -7,7 +7,9 @@ import { PI, V3, cl, mix, sm } from "../../v4/num";
 import { Repete } from "../malhas";
 import { pisoAv } from "../mapa";
 import { M, Obra, guarda } from "../obra";
-import { CORC, Peca, balde, disco, rb, topeteF } from "./rio-coisas";
+import { CORC, Peca, TOPETE, balde, disco, rb, topeteF } from "./rio-coisas";
+import { muralGato2 } from "../../pecas/rua/murais";
+import { Pele } from "./escola-uso";
 import { Cao, Figuras, Pano, Pessoa, Roupa, emFig, gatinho, maoFig, passo } from "./rio-gente";
 import { voa } from "../../pecas/rua/voa";
 import { arte2 } from "../../pecas/arte";
@@ -63,7 +65,8 @@ void cl; void sm; void (0 as unknown as Obra);
 // ---------------- o mural da parede cega que recebe quem entra na avenida (x = −76, de z 6,7 a 17,7): o gato gigante espiando por cima do muro, com o topete do irmão; o pintor ainda está no último peixe
 const MU: V3 = [-76.1, 6.25, 12.2], forma = (nome: string, pts: [number, number][]) => guarda(`mural-${nome}`, () => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false }); });
 const oval = (nome: string, rx: number, ry: number) => forma(nome, Array.from({ length: 36 }, (_, i) => [rx * Math.cos((i / 36) * 2 * PI), ry * Math.sin((i / 36) * 2 * PI)]));
-const muralGato = (o: Obra) => { const f = { ol: 0, m: M.liso }, z = (k: number) => 0.04 * k, L = "#ff8a2a", E = "#d9541a", T = "#262e60";
+const andaime = (o: Obra) => { for (const x of [2.3, 4.5]) o.barra([x, 21.8, 0.75], [x, 9.0, 0.75], 0.035, "#f0d9a0", { ol: 0.01 }, 5); o.cx([3.4, 9.0, 0.75], [2.7, 0.1, 0.6], "#c98a4a", { m: M.madeira, ol: 0.026 }); o.em([4.35, 9.05, 0.75], 0, () => balde("#ff5f8a")(o)); };
+const muralGato = (o: Obra) => { if (o.v2) return andaime(o); const f = { ol: 0, m: M.liso }, z = (k: number) => 0.04 * k, L = "#ff8a2a", E = "#d9541a", T = "#262e60";
   o.cx([0, 10.35, 0], [10.9, 22.9, 0.05], "#17b3b8", f); o.geo(oval("sol", 5.2, 5.2), [0.2, 6.6, z(1)], 1, "#ffd23f", f); for (let k = 0; k < 9; k++) { const a = 0.25 + k * 0.33; o.geo(forma("raio-m", [[-0.45, 0], [0.45, 0], [0, 1.7]]), [0.2 + 5.6 * Math.cos(a), 6.6 + 5.6 * Math.sin(a), z(1)], 1, "#fff0a8", { ...f, r: [0, 0, a - PI / 2] }); }
   for (const s of [-1, 1]) { o.geo(forma(`orelha${s}`, [[s * 0.6, 0], [s * 3.3, -0.9], [s * 3.5, 3.2]]), [0.2, 6.0, z(2)], 1, L, f); o.geo(forma(`orelhinha${s}`, [[s * 1.5, 0], [s * 2.9, -0.4], [s * 3.1, 2.1]]), [0.2, 6.1, z(3)], 1, "#ff9fbc", f); }
   o.geo(oval("cara", 4.4, 3.5), [0.2, 3.7, z(3)], 1, L, f); for (const [x, w, h] of [[-0.95, 0.3, 1.0], [0.95, 0.3, 1.0]]) o.geo(forma("risca", [[-0.3, 0], [0.3, 0], [0, -1]]), [0.2 + x, 6.75, z(4)], [w / 0.3, h * 1.3, 1], E, f); for (const s of [-1, 1]) for (const y of [2.6, 3.7]) o.geo(forma(`risca-l${s}`, [[0, 0.32], [0, -0.32], [-s * 1.3, 0]]), [0.2 + s * 4.15, y, z(4)], 1, E, f);
@@ -74,6 +77,6 @@ const muralGato = (o: Obra) => { const f = { ol: 0, m: M.liso }, z = (k: number)
   // peixes que sobem a parede; o último ainda é só contorno, e a tinta escorre
   for (const [i, x, y, c, k] of [[0, -3.2, 11.2, "#ff5f8a", 1.2], [1, 2.6, 13.0, "#ffffff", 1.4], [2, -2.2, 15.6, "#ffc42e", 1.3], [3, 2.4, 18.0, "#ff8a2a", 1.5]] as const) { o.geo(oval("peixe", 1.3, 0.75), [x, y, z(3)], [k, k, 1], c, { ...f, r: [0, 0, 0.3] }); o.geo(forma("cauda", [[1.0, 0.3], [2.1, 1.4], [2.0, 0.0]]), [x, y - 0.1, z(3)], [k, k, 1], c, f); o.geo(oval("olhinho", 0.16, 0.2), [x - 0.75 * k, y, z(4)], [k, k, 1], T, f); void i; }
   for (const [x, l] of [[-4.6, 1.3], [-3.9, 0.7], [1.9, 0.6], [4.4, 1.5], [5.0, 0.8]] as const) { o.barra([x, -1, z(2)], [x, -1 - l, z(2)], 0.1, "#17b3b8", f, 6); o.esf([x, -1 - l, z(2)], [0.3, 0.42, 0.08], "#17b3b8", f); }
-  for (const x of [2.3, 4.5]) o.barra([x, 21.8, 0.75], [x, 9.0, 0.75], 0.035, "#f0d9a0", { ol: 0.01 }, 5); o.cx([3.4, 9.0, 0.75], [2.7, 0.1, 0.6], "#c98a4a", { m: M.madeira, ol: 0.026 }); o.em([4.35, 9.05, 0.75], 0, () => balde("#ff5f8a")(o)); };
+  andaime(o); };
 const PINTOR: Pessoa[] = [{ r: G("#ffffff", { cabelo: "#25213b", est: "bone", chapeu: "#ff5f8a", calca: "#6a5be0", bigode: "#25213b" }), at: (t) => ({ p: [MU[0] - 0.8, MU[1] + 9.05, MU[2] + 3.0], ry: PI / 2 + 0.25, s: 1.15, l: [0.1, -0.1], tomba: [0.05, 0.08 * Math.sin(t * 3)], b: [[0.4, 0.4], [2.2 + 0.5 * Math.sin(t * 6), 0.2]], cab: [-0.3, 0, 0], ve: false }) }];
-const Mural: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => { const m = maoFig(PINTOR[0].at(t), 1); return <><Peca nome="mural-gato" f={muralGato} luz={0.3} p={MU} r={[0, -PI / 2, 0]} /><Figuras nome="mural-pintor" gente={PINTOR} t={t} cam={cam} /><Peca nome="rolo-mural-av" f={voa("rolo-mural-av", (o) => { o.barra([0, -0.2, 0], [0, 0.55, 0], 0.03, "#c98a4a", { ol: 0.01 }); o.cil([0, 0.55, -0.2], 0.1, 0.1, 0.4, "#ff5f8a", { ol: 0.014, r: [PI / 2, 0, 0] }, 12); })} p={m} luz={0.3} /></>; };
+const Mural: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => { const m = maoFig(PINTOR[0].at(t), 1); return <><Peca nome="mural-gato" f={muralGato} luz={0.3} p={MU} r={[0, -PI / 2, 0]} />{arte2() ? <Pele k="mural-gato" w={11.2} h={25.4} ppu={160} f={muralGato2(TOPETE)} p={[MU[0] - 0.05, MU[1] + 9.3, MU[2]]} r={[0, -PI / 2, 0]} luz={0.26} /> : null}<Figuras nome="mural-pintor" gente={PINTOR} t={t} cam={cam} /><Peca nome="rolo-mural-av" f={voa("rolo-mural-av", (o) => { o.barra([0, -0.2, 0], [0, 0.55, 0], 0.03, "#c98a4a", { ol: 0.01 }); o.cil([0, 0.55, -0.2], 0.1, 0.1, 0.4, "#ff5f8a", { ol: 0.014, r: [PI / 2, 0, 0] }, 12); })} p={m} luz={0.3} /></>; };
