@@ -34,7 +34,10 @@ export const voz = (t: number) => { const x = t * 50, i = Math.floor(x), a = fon
 export const PlanoId = React.createContext("");
 /** boneco com vida (respira, pisca), mola no cabelo e, se `diz`, boca na voz */
 export const Vivo: React.FC<Omit<AtorP, "p" | "w" | "sec"> & { at: (t: number) => { p: Pose; w: World }; t0: number; seed?: number; vida?: number; diz?: [number, number]; molas?: { k?: number; c?: number; g?: number }; semMola?: boolean }> = ({ at, t0, seed = 0, vida = 1, diz, molas, semMola, ...r }) => {
-  const plano = React.useContext(PlanoId), s = at(r.t), w = comPolo(plano, r.d.id, s.w); let p = viva(semSalto(at, r.t, t0), r.t, seed, vida); if (diz && r.t >= diz[0] && r.t <= diz[1]) p = fala(p, voz(r.t), r.t * 21);
+  const plano = React.useContext(PlanoId), s = at(r.t), w = comPolo(plano, r.d.id, s.w); const Q = (u: number) => viva(semSalto(at, u, t0), u, seed, vida); let p = Q(r.t);
+  /* piscada limpa: no quadro do meio, a fresta com íris lia mancha (TP2, 24/12 14h38). Olho em movimento fica fechado até passar da metade; olho apertado parado (força, tédio) não muda */
+  for (const o of ["o0", "o1"] as const) if (p[o] > 0.03 && p[o] < 0.5 && Math.abs(Q(Math.max(t0, r.t - 0.04))[o] - Q(r.t + 0.04)[o]) > 0.25) p = { ...p, [o]: 0 };
+  if (diz && r.t >= diz[0] && r.t <= diz[1]) p = fala(p, voz(r.t), r.t * 21);
   return <Ator {...r} p={p} w={w} sec={semMola ? [0, 0] : segue(r.d, at, r.t, t0, molas)} />;
 };
 const Lente: React.FC<{ c: Cam; tr?: [number, number, number]; nevoa?: Saida["nevoa"] }> = ({ c, tr = [0, 0, 0], nevoa }) => {
