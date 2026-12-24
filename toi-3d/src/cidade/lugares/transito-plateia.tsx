@@ -9,6 +9,7 @@ import { Repete } from "../malhas";
 import { PISTA, RUAS, pisoAv } from "../mapa";
 import { M, Obra, rnd } from "../obra";
 import { reservado } from "./avenida-gente";
+import { voa } from "../../pecas/rua/voa";
 import { Fig, Figuras, Pessoa, Roupa, maoFig } from "./rio-gente";
 
 type Olha = "pista" | "ceu" | V3;
@@ -51,8 +52,8 @@ const Trecho: React.FC<{ nome: string; L: Lugar[]; v: boolean; q: Required<Pick<
   const RUAx = (l: Lugar) => (v ? l.p[0] + 6 * Math.sin(l.ry) : l.p[2] + 6 * Math.cos(l.ry));
   const G = React.useMemo<Pessoa[]>(() => L.map((l) => ({ r: roupa(l.i + q.semente * 977, q.branco), at: at(l) })), [nome]); G.forEach((g, i) => (g.at = at(L[i]))); const F = L.filter((l) => h(l, 11) < q.faisca);
   return <><Figuras nome={nome} gente={G} t={q.t} cam={q.cam} ate={q.raio} />
-    {F.length ? <><Repete nome="tr-faisca-cabo" sombra={false} n={F.length} f={(o: Obra) => o.barra([0, 0, 0], [0, 0.34, 0], 0.012, "#8a8fa8", { ol: 0 }, 5)} onde={(i) => { const f = at(F[i])(q.t); return { p: maoFig(f, 1), ry: f!.ry, rz: 0.2 * Math.sin(q.t * 2.6 + F[i].i) }; }} />
-      <Repete nome="tr-faisca" sombra={false} n={F.length * 7} f={(o: Obra) => { for (let k = 0; k < 3; k++) { const a = (k * PI) / 3; o.barra([-0.11 * Math.cos(a), -0.11 * Math.sin(a), 0], [0.11 * Math.cos(a), 0.11 * Math.sin(a), 0], 0.009, "#ffe27a", { m: M.luz, k: [0, 2.4], ol: 0 }, 4); } o.esf([0, 0, 0], 0.045, "#fff7d0", { m: M.luz, k: [0, 2.6], ol: 0 }); }} onde={(j) => { const l = F[Math.floor(j / 7)], k = j % 7, f = at(l)(q.t), m = maoFig(f, 1), u = (q.t * 2.3 + rnd(j * 3.1)) % 1, a = rnd(j * 7.7 + Math.floor(q.t * 2.3 + rnd(j * 3.1))) * 6.3; return k === 0 ? { p: [m[0], m[1] + 0.36, m[2]], rz: q.t * 17 + j, ry: j, k: 1 + 0.25 * Math.sin(q.t * 31 + j) } : { p: [m[0] + 0.32 * u * Math.cos(a), m[1] + 0.36 + 0.3 * u * Math.sin(a) - 0.25 * u * u, m[2] + 0.2 * u * Math.sin(a * 2)], rz: a, k: 0.55 * (1 - u) }; }} /></> : null}</>; };
+    {F.length ? <><Repete nome="tr-faisca-cabo" sombra={false} n={F.length} f={voa("tr-faisca-cabo", (o: Obra) => o.barra([0, 0, 0], [0, 0.34, 0], 0.012, "#8a8fa8", { ol: 0 }, 5))} onde={(i) => { const f = at(F[i])(q.t); return { p: maoFig(f, 1), ry: f!.ry, rz: 0.2 * Math.sin(q.t * 2.6 + F[i].i) }; }} />
+      <Repete nome="tr-faisca" sombra={false} n={F.length * 7} f={voa("tr-faisca", (o: Obra) => { for (let k = 0; k < 3; k++) { const a = (k * PI) / 3; o.barra([-0.11 * Math.cos(a), -0.11 * Math.sin(a), 0], [0.11 * Math.cos(a), 0.11 * Math.sin(a), 0], 0.009, "#ffe27a", { m: M.luz, k: [0, 2.4], ol: 0 }, 4); } o.esf([0, 0, 0], 0.045, "#fff7d0", { m: M.luz, k: [0, 2.6], ol: 0 }); })} onde={(j) => { const l = F[Math.floor(j / 7)], k = j % 7, f = at(l)(q.t), m = maoFig(f, 1), u = (q.t * 2.3 + rnd(j * 3.1)) % 1, a = rnd(j * 7.7 + Math.floor(q.t * 2.3 + rnd(j * 3.1))) * 6.3; return k === 0 ? { p: [m[0], m[1] + 0.36, m[2]], rz: q.t * 17 + j, ry: j, k: 1 + 0.25 * Math.sin(q.t * 31 + j) } : { p: [m[0] + 0.32 * u * Math.cos(a), m[1] + 0.36 + 0.3 * u * Math.sin(a) - 0.25 * u * u, m[2] + 0.2 * u * Math.sin(a * 2)], rz: a, k: 0.55 * (1 - u) }; }} /></> : null}</>; };
 
 export const Plateia: React.FC<PropsPlateia> = ({ t, cam, rua = "Avenida", de = -999, ate = 999, olha = "pista", passa = null, filas = 2, cheia = 0.86, branco = 0, faisca = 0, lado, semente = 0, raio = 95, tudo = false }) => {
   const R = RUAS.find((r) => chave(r.nome).includes(chave(rua))), v = !!R && R.a[0] === R.b[0];

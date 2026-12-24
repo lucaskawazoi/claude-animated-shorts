@@ -18,6 +18,7 @@ import { barcoL, rebocadorL } from "../../pecas/rua/barco";
 import { lataTinta } from "../../pecas/rua/teatro-sala";
 import { troca } from "../../pecas/rua/bichos-cidade";
 import { caudaSalta2, peixeSalta2 } from "../../pecas/rua/bichos-mais";
+import { giroP, voa } from "../../pecas/rua/voa";
 import { busto2, jornal2, nota2 } from "../../pecas/rua/rio-miudo";
 
 /** a matéria da cidade com luz rebatida: brinquedo em contraluz continua colorido (amarelo na sombra virava marrom) */
@@ -143,4 +144,4 @@ const peixe = (c: string) => (o: Obra) => { const e = mescla(c, "#7a1030", 0.28)
 /** peixe que salta da água em arco, DE LADO para quem vê: `ry` aponta o focinho; `u` = segundos desde o salto; 1,9 m com a cauda (s = 1) */
 export const PeixeSalta: React.FC<{ i: number; p: V3; u: number; ry: number; alto: number; dura?: number; s?: number; av?: number }> = ({ i, p, u, ry, alto, dura = 0.7, s = 1.45, av = 5.4 }) => { if (u < 0 || u > dura + 0.5) return null; const q = u / dura, y = alto * Math.sin(PI * Math.min(1, q)); return <group position={p} rotation={[0, ry, 0]}>
   {q < 1 ? <group position={[av * (u - dura / 2), y, 0]} rotation={[0, 0, 1.05 * Math.cos(PI * q)]} scale={s}><Peca nome={`peixe${i % 4}`} f={troca(peixe(PEI[i % 4]), peixeSalta2(PEI[i % 4]))} luz={0.4} /><group position={[-0.6, 0, 0]} rotation={[0, 0.42 * Math.sin(u * 30), 0]}><Peca nome={`leque${i % 4}`} f={troca((o) => o.geo(lequeG(), [0, 0, 0], 1, mescla(PEI[i % 4], "#7a1030", 0.28), { ol: 0.035 }), caudaSalta2(PEI[i % 4]))} luz={0.4} /></group></group> : null}
-  {[0, dura].map((t0, k) => { const v = u - t0, x = (k ? 0.5 : -0.5) * av * dura; return v > 0 && v < 0.5 ? Array.from({ length: 9 }, (_, j) => { const a = j * 0.7 + k, z = 0.42 * (1 - v / 0.5) * (0.6 + rnd(j + i * 9)); return <Peca key={`${k}${j}`} nome="gota" f={(o) => o.esf([0, 0, 0], 1, "#f4fcff", { ol: 0 }, true)} p={[x + (0.4 + 1.9 * v) * Math.cos(a), Math.max(0, (3.4 + 2.2 * rnd(j * 3)) * v - 9 * v * v), (0.4 + 1.9 * v) * Math.sin(a)]} s={z} />; }) : null; })}</group>; };
+  {[0, dura].map((t0, k) => { const v = u - t0, x = (k ? 0.5 : -0.5) * av * dura; return v > 0 && v < 0.5 ? Array.from({ length: 9 }, (_, j) => { const a = j * 0.7 + k, z = 0.42 * (1 - v / 0.5) * (0.6 + rnd(j + i * 9)); const G = (v: number): V3 => [x + (0.4 + 1.9 * v) * Math.cos(a), Math.max(0, (3.4 + 2.2 * rnd(j * 3)) * v - 9 * v * v), (0.4 + 1.9 * v) * Math.sin(a)]; return <Peca key={`${k}${j}`} nome="gota" r={giroP(G(v - 0.01), G(v + 0.01))} f={voa("gota", (o) => o.esf([0, 0, 0], 1, "#f4fcff", { ol: 0 }, true))} p={[x + (0.4 + 1.9 * v) * Math.cos(a), Math.max(0, (3.4 + 2.2 * rnd(j * 3)) * v - 9 * v * v), (0.4 + 1.9 * v) * Math.sin(a)]} s={z} />; }) : null; })}</group>; };
