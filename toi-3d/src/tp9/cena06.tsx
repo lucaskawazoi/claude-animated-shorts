@@ -23,7 +23,7 @@ const K = (o: PoseP = {}): PoseP => ({ ...SERIO, ag: 0.6, f0: [0.1, 0.05, -0.42]
 /** moedas pelo chão: `q` 0..1 = quanto ainda sobra; somem de fora para dentro, na ordem em que ele cata */
 const Chao: React.FC<{ q?: number; n?: number; R?: number; c?: V3 }> = ({ q = 1, n = 150, R = 0.62, c = [0.02, 0, 0.62] }) => { const ms = React.useMemo(() => Array.from({ length: n }, (_, i): [V3, V3, number] => { const a = i * 2.399, r = R * Math.sqrt((i + 0.5) / n); return [[c[0] + r * Math.cos(a) * 1.35, 0.012 + 0.006 * rnd(i), c[2] + r * Math.sin(a) * 0.8], [0.12 * (rnd(i * 3) - 0.5), i, 0.12 * (rnd(i * 5) - 0.5)], 1.7]; }), [n, R]); return <Moedas ms={ms.slice(0, Math.round(n * q))} />; };
 const sala6 = (cam: Saida["cam"], nos: React.ReactNode, o: Parameters<typeof naSala>[2] = {}) => naSala(cam, nos, { sofa: false, tv: false, ...o });
-const porta = (c: Ctx, cam: Cam, abre = 1.45) => ({ folha: <><FolhaRua t={c.t} abre={abre} /><Fora5 c={c} cam={cam} s={Math.round(c.t) % 5} /></>, rua: true });
+const porta = (c: Ctx, cam: Cam, abre = 1.45) => ({ folha: <>{/* quem está no vão fica contra a luz da rua: sem isto o rosto sai pardo */}<pointLight position={[0.7, 1.45, 0.35]} color="#fff0dc" intensity={2.2} distance={3.2} /><FolhaRua t={c.t} abre={abre} /><Fora5 c={c} cam={cam} s={Math.round(c.t) % 5} /></>, rua: true });
 /** a sala do fim da cena: porta aberta, moedas no chão, a avó na cadeira que sobrou */
 const Vo: React.FC<{ c: Ctx; cam: Saida["cam"]; at: (u: number) => Pose }> = ({ c, cam, at }) => <><Cadeira q="avo" p={[-1.75, 0, -0.5]} r={[0, 0.9, 0]} /><Gente c={c} cam={cam} q={900} G={[{ d: Avo9, ...senta(fichaDe(Avo9), [-1.75, 0.345, -0.5], 0.9, at) }]} /></>;
 
