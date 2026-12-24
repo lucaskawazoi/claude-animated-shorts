@@ -26,7 +26,7 @@ Nome exportado, altura do olho, tamanho da cabeça, poses e `F.*` são os mesmos
 - **Rosto:** `rosto/<nome>.tsx`, um arquivo por pessoa: cabeça (`volume.tsx`), olho, sobrancelha, boca, linhas (`traco.ts`) e `jeito(c, w)` = o que só ela faz em cada cara. Turma, Lia, Teo, Duda e professora: `rosto/quem.ts`; mãe, avó, Gil e Nora: `adultos.ts`; quem mora na cidade: `rosto/povo/`.
 - **Cara nova:** `F.mentira`. O `mente(u)` de cada jeito já a usa.
 - **Cabelo:** por estilo (`Def.hair`), em `cabelo/<estilo>.tsx`; o nome da pessoa escolhe o corte. Vale para qualquer figurante. Peça da cor do cabelo dentro da cabeça ganha fio e brilho sozinha (`src/pecas/cabelo.ts`).
-- **Figurante com rosto:** `morador("zeladora", { …sua ficha })` (`rosto/povo`). Nomes: padeiro, dorry, brogy, motorista, maquinista, prefeito, pintor, mae-teo, mae-bebe, dona-gato, pedalinho, corredora, varal-ela, zeladora, pipoqueiro, magico, carteiro, velhinho, varal-ele, goleiro e velho (o herói setenta anos depois).
+- **Figurante com rosto:** `morador("zeladora", { …sua ficha })` (`rosto/povo`). Nomes: padeiro, dorry, brogy, motorista, maquinista, prefeito, pintor, mae-teo, mae-bebe, dona-gato, pedalinho, corredora, varal-ela, zeladora, pipoqueiro, magico, carteiro, velhinho, varal-ele, goleiro e velho (o herói setenta anos depois). **`vizinho` e `noiva` aceitam a cor de cabelo da sua ficha** (os outros têm cor própria). O elenco de fila (`src/v4/gente-fila.tsx`) já se veste sozinho com estes rostos.
 - **Foto:** `ALVO=src/elenco/estudio.ts src/pecas/estudio/ver.sh gil.0,gil.5 folha.jpg` com `W=1800 H=900`. Folhas: 0 seis caras · 1 voltas · 2 sem cabelo · 3 de perto · 4 todas as caras · 5 cabelo em volta; `nus.0` e `povo.0` = todos sem cabelo, `.2` = com cabelo.
 - **Criança não tem maquiagem.** Ninguém é retrato: cada um mistura três ou quatro pessoas reais, e um leitor limpo não pode reconhecer nenhuma.
 
@@ -37,7 +37,8 @@ Herói: o A, com o topete em três pontas (`rosto/heroi.tsx`). O topete reage à
 - **Como entra:** cara séria por 6 a 10 quadros, salto em 2, segura 12 a 20 (só o traço treme), volta em 4 à cara séria. No máximo uma a cada 8 s, e uma pessoa por vez; todos juntos, uma vez por filme.
 - **De qualquer um** (`rosto/caretas/index.ts`, `POSES`, já com o corpo): `choque` `feliz` `convencido` `raiva` `choro` `mentindo` `babando` `tramando` `zoeira` `alma` `semGraca` `nojo`. No `choque`, `a0` e `a1` mudam o tamanho de cada olho e `mc` a boca: numa mesa cheia, dê uma medida a cada um.
 - **De uma pessoa só** (`rosto/caretas/turma.ts`, `POSES_TURMA.<quem>`, duas de cada): `lia-motor` `lia-mentira` · `duda-vi` `duda-riso` · `teo-narrador` `teo-ficha` · `mae-dormindo` `mae-chave` · `avo-inocente` `avo-fareja` · `vo-siesta` `vo-menino` · `gil-errada` `gil-conta` · `nora-zero` `nora-vende` · `caio-orelhas` `caio-sorriso` · `breno-desmonta` `breno-bigode` · `tadeu-olho` `tadeu-gota` · `iris-fogo` `iris-bufa`. Nenhum usa a do outro.
-- **Só de frente** (até uns 30°): de perfil o desenho não foi conferido.
+- **De lado:** acima de uns 12° da câmera a cabeça vira sozinha para o público enquanto a careta dura (conferido de 0 a 60°). De costas, não há careta.
+- **De noite** (`rosto/caretas/sono.ts`, `POSES_SONO`, qualquer pessoa): `bocejo` `engole` `cochila`.
 - **Os rivais** vêm de `src/elenco/rivais.ts` (`CAIO`, `BRENO`, `TADEU`, `IRIS`), nunca de `gente`: dá volta de importação e a página não abre.
 - Ver: `QUEM=caretas` ou `QUEM=careta-de:gil,nora` no estúdio de fotos.
 

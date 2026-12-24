@@ -19,6 +19,7 @@ import { M, Obra, Op, mescla, rnd } from "../obra";
 import { casinha, predio } from "../quarteirao";
 import { ABERTO, Um, VaralR, arbusto, correio, mira, sebe, vaso } from "./casa-coisas";
 import { GatoB as Gato, PassarinhoB as Passarinho } from "../../pecas/rua/bichos-cidade";
+import { forro2 } from "../../pecas/rua/oeste-miudo";
 const PI = Math.PI, CLA = "#fbf3e4";
 /** acende à noite, sempre (semente baixa); de dia é matéria comum */
 const lz = (k: number, o: Op = {}): Op => ({ m: M.luz, k: [1, k], semente: 0.03, ol: 0, ...o });
@@ -37,7 +38,7 @@ export const oco = (o: Obra, q: Comodo, cor: string, casa: () => void, dentro: (
   o.em(q.a, q.ry, () => { const [a, b, c, d] = q.v, pl = (x0: number, y0: number, x1: number, y1: number) => o.quad([x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0], cor, { m: M.reboco }, [0, 0, x1 - x0, y1 - y0]); pl(X0, yr, a, yr + q.A); pl(c, yr, X1, yr + q.A); pl(a, yr, c, b); pl(a, d, c, yr + q.A);
     for (const s of [a - 0.06, c + 0.06]) o.cx([s, (b + d) / 2, -0.02], [0.13, d - b + 0.2, 0.32], moldura, { m: M.madeira, ol: 0.02 }); o.cx([(a + c) / 2, d + 0.07, 0], [c - a + 0.36, 0.15, 0.36], moldura, { m: M.madeira, ol: 0.02 }); o.cx([(a + c) / 2, b - 0.06, 0.1], [c - a + 0.46, 0.13, 0.6], moldura, { m: M.madeira, ol: 0.022 }); dentro(); }); };
 /** as cinco faces de dentro. `k` = quanto cada uma acende à noite: fundo, lados, chão, teto */
-const forro = (o: Obra, q: Comodo, c: [string, string, string, string], k: [number, number, number, number]) => { const [x0, x1] = q.x, [y0, y1] = q.y, X = (x0 + x1) / 2, Y = (y0 + y1) / 2, w = x1 - x0, h = y1 - y0, z = -q.f / 2 - 0.05, L = q.f - 0.1; o.cx([X, Y, -q.f + 0.03], [w, h, 0.06], c[0], lz(k[0])); for (const s of [x0 + 0.03, x1 - 0.03]) o.cx([s, Y, z], [0.06, h, L], c[1], lz(k[1])); o.cx([X, y0 + 0.02, z], [w, 0.05, L], c[2], lz(k[2])); o.cx([X, y1 - 0.02, z], [w, 0.05, L], c[3], lz(k[3])); };
+const forro = (o: Obra, q: Comodo, c: [string, string, string, string], k: [number, number, number, number]) => { const [x0, x1] = q.x, [y0, y1] = q.y, X = (x0 + x1) / 2, Y = (y0 + y1) / 2, w = x1 - x0, h = y1 - y0, z = -q.f / 2 - 0.05, L = q.f - 0.1; o.cx([X, Y, -q.f + 0.03], [w, h, 0.06], c[0], lz(k[0])); for (const s of [x0 + 0.03, x1 - 0.03]) o.cx([s, Y, z], [0.06, h, L], c[1], lz(k[1])); o.cx([X, y0 + 0.02, z], [w, 0.05, L], c[2], lz(k[2])); o.cx([X, y1 - 0.02, z], [w, 0.05, L], c[3], lz(k[3])); if (o.v2) forro2(o, q, c, k, lz); };
 
 // ================= A CASA DO GIL =================
 const GA = casaDe("gil"), GQ: Comodo = { a: [-4.2, 0, 0], ry: -PI / 2, w: 8, d: 8.4, B: [8.4, 8], nu: 3, cel: [0, 3], andar: 0, A: 2.9, yb: 0.2, x: [-3.7, 3.7], y: [0.45, 3.05], f: 3.6, v: [-2.7, 1.0, 1.9, 2.8] };
