@@ -25,8 +25,14 @@ export const naCara = (d: Def, s: S, o: V3): V3 => { const j = solve(d, s.p, s.w
 export const mao = (d: Def, s: S, i: 0 | 1, dy = 0): V3 => mundo(solve(d, s.p, s.w), i, dy);
 
 const [, DAVI, , RAVI, CORA, LEO, MEL, GUI, YUKI, BETO] = TURMA;
-// ---------------- BRENO: quando o rosto dele entrar, troque SÓ esta linha por `export { BRENO as BRENO_B } from "../elenco/rivais";`
-export const BRENO_B: Def = { ...GUI, k: 0.535, leg: 1.06, torso: 1.06, sh: 0.262, hip: 0.125, arm: 1.16, aR: 0.066, lR: 0.084, girth: 0.74, neck: 0.1, headK: 0.94, top: "#0f6f86", topD: "#f4f8fb", legs: "#e9eef6", shoe: "#ffffff", shoeD: "#0f6f86", hairC: "#a8662c", hairD: "#e0a050" };
+// ---------------- BRENO (o do time: rosto dele em `elenco/rosto/breno`, corpo e roupa em `pecas/roupa/rivais`)
+import { BRENO as BRENO_B } from "../elenco/rivais";
+import { ROUPA_BRENO, Violao as VBreno } from "../pecas/roupa/rivais";
+export { BRENO_B };
+/** o mesmo Breno com o violão no colo: o das costas sai */
+const Sobre0 = ROUPA_BRENO.Sobre as any;
+const SemViolao = (sp: any) => { const e = Sobre0(sp); return <>{React.Children.toArray(e.props.children).filter((c: any) => c.props?.children?.props?.children?.type !== VBreno)}</>; };
+export const BRENO_TOCA: Def = { ...BRENO_B, pessoa: { ...BRENO_B.pessoa!, roupa2: { ...ROUPA_BRENO, Sobre: SemViolao } } as any };
 export const BrenoB: React.FC<Omit<React.ComponentProps<typeof Gente>, "d">> = (p) => <Gente seed={17} q={1100} {...p} d={BRENO_B} />;
 
 const muda = (d: Def, top: string, topD: string, hairC: string, hairD: string, k = 1): Def => ({ ...d, top, topD, hairC, hairD, k: d.k * k });
@@ -114,18 +120,9 @@ export const BancoComprido: React.FC = () => { const L = (BANCO.x1 - BANCO.x0) /
   {[[2.35, 0.09], [2.46, -0.1], [1.9, 0.12]].map(([x, z], i) => <P key={i} geo={GEO.sphL} s={[0.03, 0.014, 0.026]} p={[x, BANCO.y - 0.04, z]} m="borracha" c={["#ff8fc0", "#8fe0c0", "#ff8fc0"][i]} />)}</group>); };
 
 // ================================================================ violão ================================================================
-const violaPts = (() => { const cima: [number, number][] = []; for (let i = 0; i <= 26; i++) { const x = -0.2 + (0.385 * i) / 26, A = Math.sqrt(Math.max(0, 0.125 ** 2 - (x + 0.076) ** 2)), B = Math.sqrt(Math.max(0, 0.094 ** 2 - (x - 0.092) ** 2)), c = x > -0.03 && x < 0.075 ? 0.078 : 0; cima.push([x, Math.max(A, B, c, 0.0005)]); } return [...cima, ...cima.slice(1, -1).reverse().map(([x, y]) => [x, -y] as [number, number])]; })();
-/** violão de verdade: zero no meio do corpo, braço para +x, tampo para +z. `vibra` 0..1 = cordas. A corda laranja é a que ele trocou (a original rebentou às três da manhã, ensaiando) */
-export const Violao: React.FC<{ p?: V3; r?: V3; s?: number; vibra?: number; t?: number }> = ({ p, r, s = 1, vibra = 0, t = 0 }) => (<group position={p} rotation={r} scale={s}>
-  <Chapa pts={violaPts} e={0.078} ch={0.006} rd={0.02} m="madeira" c="#8a4a26" o={{ gasto: 0.3, cf: 0.4 }} />
-  <Chapa pts={violaPts.map(([x, y]) => [x * 0.985, y * 0.985] as [number, number])} e={0.008} ch={0.002} rd={0.02} p={[0, 0, 0.041]} m="madeira" c="#f3c884" o={{ gasto: 0.5, cf: 0.4 }} />
-  <mesh position={[0.036, 0, 0.0455]}><circleGeometry args={[0.036, 40]} /><meshStandardMaterial color="#2a1510" roughness={1} /></mesh><P geo={geo("tp11-roseta", () => new THREE.TorusGeometry(0.041, 0.0032, 8, 48))} p={[0.036, 0, 0.045]} m="madeira" c="#1f9e9a" /><P geo={geo("tp11-roseta2", () => new THREE.TorusGeometry(0.047, 0.0016, 8, 48))} p={[0.036, 0, 0.045]} m="madeira" c="#5a2c18" />
-  <Caixa s={[0.024, 0.13, 0.01]} p={[-0.108, 0, 0.049]} rd={0.004} m="madeira" c="#4a2416" /><Caixa s={[0.004, 0.09, 0.006]} p={[-0.104, 0, 0.056]} rd={0.0015} m="plastico" c="#fff6e2" />
-  <Caixa s={[0.34, 0.038, 0.02]} p={[0.31, 0, 0.036]} rd={0.008} m="madeira" c="#a8622f" o={{ cf: 0.4 }} /><Caixa s={[0.4, 0.036, 0.007]} p={[0.28, 0, 0.0485]} rd={0.002} m="madeira" c="#3a2018" />
-  <Copias geo={geo("tp11-traste", () => new THREE.BoxGeometry(0.002, 0.036, 0.0025))} ms={Array.from({ length: 11 }, (_, i): [V3] => [[0.478 - 0.36 * (1 - Math.pow(0.915, i)), 0, 0.0528]])} m="aluminio" c="#e6eaf0" /><Copias geo={geo("tp11-ponto", () => new THREE.CylinderGeometry(0.0034, 0.0034, 0.001, 14).rotateX(PI / 2))} ms={[2, 4, 6, 8].map((i): [V3] => [[0.478 - 0.36 * (1 - Math.pow(0.915, i + 0.5)), 0, 0.0525]])} m="plastico" c="#fff6e2" />
-  <group position={[0.482, 0, 0.034]} rotation={[0, 0.2, 0]}><Chapa pts={[[0, -0.019], [0.03, -0.028], [0.108, -0.031], [0.118, -0.012], [0.112, 0], [0.118, 0.012], [0.108, 0.031], [0.03, 0.028], [0, 0.019]]} e={0.014} rd={0.006} m="madeira" c="#8a4a26" o={{ cf: 0.4 }} />{[0, 1, 2].flatMap((i) => [-1, 1].map((k) => <group key={`${i}${k}`} position={[0.036 + i * 0.027, k * 0.017, 0]}><Torno pts={[[0, 0], [0.004, 0], [0.004, 0.016], [0, 0.017]]} seg={12} r={[PI / 2, 0, 0]} p={[0, 0, 0.004]} m="aluminio" c="#eef1f6" /><Caixa s={[0.004, 0.018, 0.004]} p={[0, k * 0.02, -0.003]} m="aluminio" c="#dfe3ea" /><P geo={GEO.sphL} s={[0.015, 0.012, 0.009]} p={[0, k * 0.032, -0.003]} m="plasticoBrilho" c={i === 1 && k === 1 ? "#ffc42e" : "#fff6e2"} /></group>))}</group>
-  {Array.from({ length: 6 }, (_, i) => { const y0 = -0.03 + i * 0.012, y1 = -0.0125 + i * 0.005, a = Math.atan2(y1 - y0, 0.588), tr = vibra * 0.0022 * Math.sin(t * 120 + i * 2); return <P key={i} geo={geo("tp11-corda", () => new THREE.CylinderGeometry(1, 1, 1, 6).rotateZ(PI / 2))} s={[0.59, (i > 2 ? 0.0011 : 0.0016) * (1 + vibra), 0.0012]} p={[0.19, (y0 + y1) / 2 + tr, 0.0575]} r={[0, 0, a]} m="aluminio" c={i === 1 ? "#ff6a1f" : i > 2 ? "#f4f0e6" : "#d8c08a"} sh={false} />; })}
-  {/* uma estrela colada torta */}<Chapa pts={Array.from({ length: 10 }, (_, i): [number, number] => { const a = (i / 10) * 2 * PI, q = i % 2 ? 0.009 : 0.02; return [q * Math.cos(a), q * Math.sin(a)]; })} e={0.0012} ch={0} rd={0.002} p={[-0.15, -0.055, 0.0462]} r={[0, 0, 0.4]} m="papel" c="#ffd23f" /></group>);
+/** o violão do Breno, o mesmo que ele leva nas costas: zero no meio do corpo, braço para +x, tampo para +z. `vibra` 0..1 = cordas. A corda laranja é a que ele trocou (a outra rebentou às três da manhã, ensaiando) */
+export const Violao: React.FC<{ p?: V3; r?: V3; s?: number; vibra?: number; t?: number }> = ({ p, r, s = 0.62, vibra = 0, t = 0 }) => (<group position={p} rotation={r} scale={s}><group rotation={[0, 0, -PI / 2]}><VBreno />
+  <P geo={geo("tp11-corda", () => new THREE.CylinderGeometry(1, 1, 1, 8))} s={[0.0062 * (1 + 0.8 * vibra), 0.95, 0.0062]} p={[-0.0065 + vibra * 0.008 * Math.sin(t * 120), 0.33, 0.1365]} m="plasticoBrilho" c="#ff6a1f" sh={false} /></group></group>);
 const notaT = (c: string) => desenho(`tp11-nota-${c}`, 1, 1, 200, (g: G) => { g.fillStyle = c; g.strokeStyle = "#2a2356"; g.lineWidth = 0.05; g.lineJoin = "round"; g.beginPath(); g.moveTo(0.02, 0.22); g.lineTo(0.02, -0.38); g.quadraticCurveTo(0.3, -0.32, 0.3, -0.02); g.quadraticCurveTo(0.22, -0.18, 0.11, -0.18); g.lineTo(0.11, 0.25); g.closePath(); g.stroke(); g.fill(); g.beginPath(); g.ellipse(-0.06, 0.27, 0.19, 0.14, -0.35, 0, 7); g.stroke(); g.fill(); });
 /** a nota que sai da corda, sobe e some encolhendo. `u` = segundos desde a batida */
 export const Nota: React.FC<{ p: V3; u: number; cam: V3; c: string; lado?: number; s?: number }> = ({ p, u, cam, c, lado = 1, s = 0.17 }) => (u < 0 || u > 1.3 ? null : <Placa t={notaT(c)} p={[p[0] + lado * (0.12 + 0.24 * u) + 0.03 * Math.sin(u * 9), p[1] + 0.12 + 0.62 * Math.sqrt(u), p[2]]} s={s * sm(0, 0.12, u) * (1 - sm(0.95, 1.3, u))} cam={cam} rot={0.16 * Math.sin(u * 8)} o={14} />);

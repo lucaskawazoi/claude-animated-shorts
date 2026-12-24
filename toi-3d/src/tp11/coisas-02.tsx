@@ -5,8 +5,8 @@ import React from "react";
 import * as THREE from "three";
 import { PI, V3, add3, cl, cross3, ease, kf, mix, mix3, mul3, nrm3, ns, rnd, sm, sub3 } from "../v4/num";
 import { World, Key, PoseP, W3, seq, solve } from "../v4/atuar";
-import { GEO, desenho } from "../v4/malha";
-import { MAO, MaoGigante, PoseMao, mixMao } from "../v4/mao-gigante";
+import { GEO, desenho, inkM, toonM } from "../v4/malha";
+import { MAO, PoseMao } from "../v4/mao-gigante";
 import { mundo, SENTA } from "../v4/util-l2";
 import { AvoE } from "../elenco/objetos-adultos";
 import { AVO } from "../elenco/adultos";
@@ -14,24 +14,39 @@ import { P, superficie } from "../pecas/formas";
 import { mat } from "../pecas/materia";
 import { MOLETOM } from "../pecas/roupa/moletom";
 
+const dotF = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 // ================= A MÃO QUE FECHA =================
 /** dedo por dedo: mindinho, médio, indicador, polegar. `u` pode vir reto (0..1 no tempo); cada dedo tem a sua janela */
 export const dedoADedo = (u: number, abre: PoseMao = MAO.aberta, fecha: PoseMao = MAO.punho): PoseMao => {
   const w = (a: number, b: number) => { const x = cl((u - a) / (b - a)); return x + 0.1 * Math.sin(PI * x) * x; }, k = [w(0.26, 0.72), w(0.13, 0.6), w(0, 0.48)], th = w(0.5, 0.95), pal = cl(u / 0.9);
   return { d: abre.d.map((d, i) => d.map((v, j) => mix(v, fecha.d[i][j], j === 3 ? cl(k[i] * 1.6) : k[i])) ) as PoseMao["d"], a: mix3(abre.a, fecha.a, th), b: mix3(abre.b, fecha.b, th), concha: mix(abre.concha, fecha.concha, pal) + 0.25 * Math.sin(PI * pal) };
 };
+/** o tempo da assinatura: a mão termina de fechar ≈ 0,16 s depois de `em` (o começo da palavra «mão»), estala e fica parada. Use `u` e `estala={est}` */
+export const fecha = (tt: number, em: number) => ({ u: cl((tt - em + 0.14) / 0.3), est: cl((tt - em - 0.17) / 0.22) });
 const mangaG = () => superficie("tp11-manga", (u, v) => { const a = -2 * PI * u, y = -0.36 - 3.4 * v, dob = 0.035 * Math.sin(y * 7.5 + 1.3 * Math.sin(a)) * Math.exp(-v * 2.4) + 0.02 * Math.sin(y * 13 + 2 * Math.cos(a + 0.6)) * Math.exp(-v * 4), r = 0.47 + 0.12 * sm(0, 0.12, v) + 0.1 * v + dob; return [r * Math.cos(a), y, r * 0.86 * Math.sin(a)]; }, 64, 70);
 const punhoG = () => superficie("tp11-punho", (u, v) => { const a = -2 * PI * u, w = Math.sin(PI * Math.min(1, v * 1.02)), rib = 0.012 * Math.cos(a * 30) * w, r = 0.405 + 0.062 * Math.sqrt(Math.max(0, w)) + 0.02 * v + rib - (v < 0.02 ? 0.06 : 0); return [r * Math.cos(a), 0.12 - 0.52 * v, r * 0.86 * Math.sin(a)]; }, 240, 26);
-export type MaoFechaP = { u: number; p?: V3; q?: THREE.Quaternion; r?: V3; s?: number; /** −1 = a mão DIREITA dele */ lado?: 1 | -1; /** risquinhos do estalo, 0..1 */ estala?: number; braco?: V3; abre?: PoseMao; h?: number; children?: React.ReactNode };
-export const MaoFecha: React.FC<MaoFechaP> = ({ u, p, q, r, s = 0.112, lado = -1, estala = 0, braco = [0, 0, 0], abre, h = 0.036, children }) => {
-  const aperta = estala > 0 ? 0.05 * Math.sin(PI * cl(estala)) : 0;
-  return (<group position={p} quaternion={q ?? new THREE.Quaternion().setFromEuler(new THREE.Euler(...(r ?? [0, 0, 0])))} scale={[s * (1 + aperta), s * (1 - aperta), s * (1 + aperta)]}>
-    <MaoGigante pose={dedoADedo(u, abre)} lado={lado} h={h} semManga ol={0.8} />
+export type MaoFechaP = { u: number; p?: V3; q?: THREE.Quaternion; r?: V3; s?: number; /** 1 = a mão DIREITA dele (conferido na anatomia: palma para a câmera, polegar do lado do rosto dele); −1 = a esquerda */ lado?: 1 | -1; /** risquinhos do estalo, 0..1 */ estala?: number; braco?: V3; abre?: PoseMao; /** grossura do contorno (1 = a do elenco em close) */ ol?: number; /** sem os risquinhos do estalo */ semRisco?: boolean; children?: React.ReactNode };
+// osso de cada dedo (os mesmos números da mão de close do motor, mao-gigante.tsx): 3 dedos e o polegar, sem dedo novo
+const BASE: [number, number][] = [[-0.29, 0.78], [0.0, 0.84], [0.29, 0.76]], RAIO = [0.142, 0.148, 0.132], FAL: V3[] = [[0.36, 0.28, 0.18], [0.39, 0.3, 0.19], [0.3, 0.24, 0.16]];
+type Dedo = { pts: Gota[]; ponta: V3; dir: V3; n: V3; r: number };
+const dedos = (po: PoseMao, s: number): Dedo[] => { const out: Dedo[] = []; po.d.forEach(([c1, c2, c3, ab], i) => { let q: V3 = [BASE[i][0] * s, BASE[i][1] - 0.06, -po.concha * 0.1 * (i === 1 ? 0 : 1)], th = 0; const sx = Math.sin(ab) * s, cx = Math.cos(ab), pts: Gota[] = [[q[0], q[1] - 0.05, q[2], RAIO[i] * 0.96]]; let dir: V3 = [0, 1, 0]; [c1, c2, c3].forEach((c, j) => { const th0 = th; th += c; const L = FAL[i][j] + (j === 0 ? 0.04 : 0), n = 7; for (let k = 1; k <= n; k++) { const f = k / n, a = mix(th0, th, sm(0, 0.4, f)); dir = [Math.cos(a) * sx, Math.cos(a) * cx, -Math.sin(a)]; q = add3(q, dir, L / n); pts.push([q[0], q[1], q[2], RAIO[i] * (1 - 0.045 * (j + f) + 0.03 * (j === 2 ? Math.sin(PI * f) : 0) - 0.02 * Math.sin(PI * f) * (j < 2 ? 1 : 0))]); } }); out.push({ pts, ponta: q, dir, n: [Math.sin(th) * sx, Math.sin(th) * cx, Math.cos(th)], r: RAIO[i] * 0.87 }); });
+  const T = (v: V3) => nrm3([-v[0] * s, v[1], v[2]]), a = T(po.a), b = T(po.b); let q: V3 = [-0.25 * s, 0.22, -0.05 - po.concha * 0.06]; const pts: Gota[] = [[q[0], q[1], q[2], 0.18]]; for (let k = 1; k <= 14; k++) { const f = k / 14, d = nrm3(mix3(a, b, sm(0.45, 0.72, f))); q = add3(q, d, 0.75 / 14); pts.push([q[0], q[1], q[2], mix(0.18, 0.142, f)]); } const n0: V3 = [-0.55 * s, 0.1, 0.85], n = nrm3(add3(n0, b, -dotF(n0, b))); out.push({ pts, ponta: q, dir: b, n, r: 0.142 }); return out; };
+/** palma: um travesseirinho com a almofada do polegar e o monte dos dedos */
+const palmaG = (s: number, co: number) => { const L: Gota[] = []; for (const [x, y, z, r] of [[-0.24, 0.62, 0, 0.18], [0, 0.66, 0.015, 0.18], [0.24, 0.6, 0, 0.17], [-0.2, 0.4, 0, 0.19], [0.02, 0.42, 0.02, 0.18], [0.23, 0.4, 0, 0.175], [-0.13, 0.2, 0, 0.19], [0.11, 0.2, 0, 0.185], [0, 0.05, 0, 0.2], [0, 0.72, 0, 0.17], [-0.27, 0.3, -0.05, 0.17], [0.26, 0.28, -0.05, 0.14], [-0.14, 0.72, 0, 0.165], [0.14, 0.7, 0, 0.165]]) L.push([x * s, y, z - co * 0.12 * (Math.abs(x) > 0.1 ? 1 : 0), r]); return L; };
+const usaMalha = (L: Gota[], h: number, k: number) => { const ch = L.map((b) => b.map((x) => x.toFixed(3)).join()).join("|"), g = React.useMemo(() => derrete(L, h, k), [ch, h, k]); React.useEffect(() => () => g.dispose(), [g]); return g; };
+const Carne: React.FC<{ L: Gota[]; h: number; k: number; w: number }> = ({ L, h, k, w }) => { const g = usaMalha(L, h, k); return <><mesh geometry={g} material={toonM("#ffffff", "skin")} castShadow receiveShadow /><mesh geometry={g} material={inkM(w)} /></>; };
+export const MaoFecha: React.FC<MaoFechaP> = ({ u, p = [0, 0, 0], q, r, s = 0.112, lado = 1, estala = 0, braco = [0, 0, 0], abre, ol = 1, semRisco, children }) => {
+  const ap = estala > 0 ? 0.05 * Math.sin(PI * cl(estala)) : 0, D = dedos(dedoADedo(u, abre), lado), w = 0.0021 * ol * (s / 0.112), QU = (d: V3, n: V3) => { const y = new THREE.Vector3(...d), z = new THREE.Vector3(...n), x = new THREE.Vector3().crossVectors(y, z); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
+  return (<group position={p} quaternion={q ?? new THREE.Quaternion().setFromEuler(new THREE.Euler(...(r ?? [0, 0, 0])))} scale={[s * (1 + ap), s * (1 - ap), s * (1 + ap)]}>
+    <Carne L={palmaG(lado, dedoADedo(u, abre).concha)} h={0.045} k={0.055} w={w} />
+    {D.map((d, i) => <React.Fragment key={i}><Carne L={d.pts} h={0.036} k={0.03} w={w} /><mesh geometry={GEO.sph} position={add3(add3(d.ponta, d.dir, 0.02), d.n, d.r * 0.86)} quaternion={QU(d.dir, d.n)} scale={[d.r * 1.25, d.r * 1.35, d.r * 0.34]} material={toonM("#ffd0d6", "skin")} /></React.Fragment>)}
     <group rotation={braco}><P geo={punhoG()} m={MOLETOM.punho!() as any} /><P geo={mangaG()} m={MOLETOM.manga!(0) as any} /></group>
-    {estala > 0 && estala < 1 ? Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 2 * PI + 0.35, d = 0.98 + 0.5 * ease("out", estala), L = 0.3 * (1 - estala) * (i % 2 ? 0.7 : 1); return <mesh key={i} geometry={GEO.capo} position={[d * Math.cos(a) * 0.86, 0.62 + d * Math.sin(a), 0]} rotation={[0, 0, a - PI / 2]} scale={[0.035, L, 0.035]}><meshBasicMaterial color={i % 3 ? "#fff4c8" : "#ffc531"} toneMapped={false} /></mesh>; }) : null}
+    {!semRisco && estala > 0 && estala < 1 ? Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 2 * PI + 0.35, d = 0.98 + 0.5 * ease("out", estala), L = 0.3 * (1 - estala) * (i % 2 ? 0.7 : 1); return <mesh key={i} geometry={GEO.capo} position={[d * Math.cos(a) * 0.86, 0.62 + d * Math.sin(a), 0]} rotation={[0, 0, a - PI / 2]} scale={[0.035, L, 0.035]}><meshBasicMaterial color={i % 3 ? "#fff4c8" : "#ffc531"} toneMapped={false} /></mesh>; }) : null}
     {children}
   </group>);
 };
+/** varinha reta entre dois pontos que se mexem (lápis, canudo): não cria geometria por quadro */
+export const Vara: React.FC<{ a: V3; b: V3; d: number; c: string; m?: "plasticoBrilho" | "madeiraPintada" | "madeiraCrua"; ponta?: string }> = ({ a, b, d, c, m = "plasticoBrilho", ponta }) => { const v = sub3(b, a), L = Math.hypot(...v), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...nrm3(v))), at = (k: number) => add3(a, v, k); return <><P geo={GEO.cyl} m={m} c={c} p={at(0.5)} q={q} s={[d, L, d]} />{ponta ? <P geo={GEO.cone} m="madeiraCrua" c={ponta} p={add3(b, nrm3(v), d * 0.7)} q={q} s={[d, d * 1.6, d]} /> : null}</>; };
 
 // ================= O LÍQUIDO =================
 export type Gota = [number, number, number, number];
@@ -53,19 +68,20 @@ const derrete = (L: Gota[], h: number, k: number): THREE.BufferGeometry => {
   g.setAttribute("position", new THREE.Float32BufferAttribute(Pv, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(Nv, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((Pv.length / 3) * 2), 2)); g.setIndex(I); return g;
 };
 export type Liq = "leite" | "suco";
-const LM: Record<Liq, () => THREE.Material> = { leite: () => mat("plasticoBrilho", "#fffdf4", { gasto: 0, varia: 0, mancha: 0, cf: 0, nf: 0, r: [0.12, 0.2], vz: [1, 0.05], em: "#ffeedd", ei: 0.12 }), suco: () => mat("plasticoBrilho", "#ff8a12", { gasto: 0, varia: 0, mancha: 0, cf: 0, nf: 0, r: [0.1, 0.18], vz: [1, 0.05], em: "#ff7a00", ei: 0.28 }) };
-export const Liquido: React.FC<{ L: Gota[]; c: Liq; h?: number; k?: number }> = ({ L, c, h = 0.0085, k = 0.011 }) => { const V = L.filter((b) => b[3] > 0.0018), ch = V.map((b) => b.map((x) => x.toFixed(3)).join()).join("|"), g = React.useMemo(() => derrete(V, h, k), [ch, h, k]); React.useEffect(() => () => g.dispose(), [g]); return V.length ? <mesh geometry={g} material={LM[c]()} castShadow receiveShadow frustumCulled={false} /> : null; };
+const LM: Record<Liq, () => THREE.Material> = { leite: () => mat("plasticoBrilho", "#ffffff", { gasto: 0, varia: 0, mancha: 0, cf: 0, nf: 0, r: [0.12, 0.2], vz: [1, 0.05], em: "#eef4ff", ei: 0.22 }), suco: () => mat("plasticoBrilho", "#ff8a12", { gasto: 0, varia: 0, mancha: 0, cf: 0, nf: 0, r: [0.1, 0.18], vz: [1, 0.05], em: "#ff7a00", ei: 0.28 }) };
+export const Liquido: React.FC<{ L: Gota[]; c: Liq; h?: number; k?: number }> = ({ L, c, h = 0.0075, k = 0.0075 }) => { const V = L.filter((b) => b[3] > 0.0018), ch = V.map((b) => b.map((x) => x.toFixed(3)).join()).join("|"), g = React.useMemo(() => derrete(V, h, k), [ch, h, k]); React.useEffect(() => () => g.dispose(), [g]); return V.length ? <mesh geometry={g} material={LM[c]()} castShadow receiveShadow frustumCulled={false} /> : null; };
 /** a língua: sai de `de`, sobe `alto`, cai em `ate`; `r` = grossura da cabeça, `larg` = meia largura da língua; `sai` = fração do tempo em que ainda sai líquido da boca; `sem` = semente */
 export type Jorro = { de: V3; ate: V3; alto: number; r: number; larg: number; sai?: number; n?: number; sem?: number; /** normal do lugar onde cai */ chao?: V3 };
 /** quando a cabeça da língua toca o colo (em `u`) */
 export const TOCA = 0.56;
 export const jorro = (J: Jorro, u: number): Gota[] => {
-  const { de, ate, alto, r, larg, sai = 0.38, n = 34, sem = 0 } = J, out: Gota[] = [], eixo = nrm3([ate[0] - de[0], 0, ate[2] - de[2]]), lado = cross3([0, 1, 0], eixo), onde = (a: number, dx: number, i: number): V3 => { const q = add3(mix3(de, ate, a), lado, dx * (0.25 + 0.75 * sm(0, 0.6, a))); q[1] += 4 * alto * a * (1 - a) + 0.014 * ns(i * 0.31 + u * 4, sem) * sm(0, 0.3, a); return q; };
-  for (let i = 0; i < n; i++) { const f = i / (n - 1), a = (u - sai * f) / TOCA; if (a <= 0 || a >= 1.12) continue; const ra = r * (0.36 + 0.64 * Math.pow(1 - f, 0.8)) * (1 - 0.35 * Math.sin(PI * cl(a)) * f) * (a > 1 ? cl((1.12 - a) / 0.12) : 1) * (0.86 + 0.28 * rnd(i * 5 + sem)), w = larg * (1 - 0.62 * f) * (1 + 0.25 * ns(i * 0.7 + u * 3, sem + 4)); for (const s of w > 0.012 ? [-1, -0.33, 0.33, 1] : [0]) { const q = onde(cl(a) - 0.03 * s * s, s * w, i + s); out.push([q[0], q[1] - 0.012 * s * s, q[2], ra * (1 - 0.34 * s * s)]); } }
-  // gotas soltas que vão na frente e dos lados
-  for (let i = 0; i < 9; i++) { const f = -0.07 + 0.34 * rnd(i * 3 + sem), a = (u - f) / TOCA; if (a <= 0.12 || a >= 1) continue; const q = onde(a, (rnd(i * 7 + sem) - 0.5) * 4.4 * larg, i * 3); out.push([q[0], q[1] + 0.09 * (rnd(i * 11 + sem) - 0.35) * Math.sin(PI * a), q[2], r * (0.16 + 0.2 * rnd(i * 13 + sem)) * sm(0.1, 0.25, a)]); }
+  const { de, ate, alto, r, larg, sai = 0.38, n = 30, sem = 0 } = J, out: Gota[] = [], eixo = nrm3([ate[0] - de[0], 0, ate[2] - de[2]]), lado = cross3([0, 1, 0], eixo), onde = (a: number, dx: number, i: number): V3 => { const q = add3(mix3(de, ate, a), lado, dx * (0.2 + 0.8 * sm(0, 0.55, a))); q[1] += 4 * alto * a * (1 - a) + 0.02 * ns(i * 0.31 + u * 4, sem) * sm(0, 0.3, a); return q; };
+  // cinco fios lado a lado: cada um corre na frente ou atrás do vizinho, engrossa e afina em contas, e o meio é um lençol
+  for (let f0 = 0; f0 < 5; f0++) { const s = f0 / 2 - 1, atr = [0.05, 0.0, 0.035, 0.012, 0.075][(f0 + sem) % 5], fim = [0.62, 1, 0.86, 1, 0.7][(f0 + sem) % 5], fino = [0.62, 0.95, 0.85, 1, 0.6][(f0 + sem) % 5]; for (let i = 0; i < n; i++) { const f = i / (n - 1); if (f > fim) break; const a = (u - atr - sai * f) / TOCA; if (a <= 0 || a >= 1.12) continue; const conta = 1 + (0.16 + 0.34 * f) * Math.sin(f * 24 + f0 * 1.9 + sem - u * 5), ponta = i === 0 ? 1.28 : i === 1 ? 1.05 : i === 2 ? 0.86 : 0.8, ra = r * fino * ponta * (0.3 + 0.7 * Math.pow(1 - f / fim, 0.65)) * conta * (0.55 + 0.45 * sm(0, 0.16, a)) * (a > 1 ? cl((1.12 - a) / 0.12) : 1), w = larg * 2.1 * s * (1 - 0.7 * f) * (1 + 0.22 * ns(f * 9 + u * 3, sem + f0)); const q = onde(cl(a), w, i + f0 * 9); out.push([q[0], q[1] - 0.016 * s * s * (1 - f), q[2], ra]); } }
+  // gotas soltas que vão na frente, em cima e dos lados
+  for (let i = 0; i < 18; i++) { const f = -0.075 + 0.4 * rnd(i * 3 + sem), a = (u - f) / TOCA; if (a <= 0.1 || a >= 1) continue; const q = onde(a, (rnd(i * 7 + sem) - 0.5) * 6.2 * larg, i * 3); out.push([q[0], q[1] + 0.16 * (rnd(i * 11 + sem) - 0.3) * Math.sin(PI * a), q[2], r * (0.12 + 0.26 * rnd(i * 13 + sem) ** 2) * sm(0.08, 0.25, a)]); }
   // a coroa que espirra quando bate
-  const c = J.chao ?? [0, 1, 0]; for (let i = 0; i < 16; i++) { const t0 = TOCA * (0.98 + 0.4 * rnd(i * 3 + 1 + sem)), a = (u - t0) / 0.32; if (a <= 0 || a >= 1) continue; const an = i * 2.4 + sem, v = 0.06 + 0.12 * rnd(i * 5 + sem), q = add3(ate, c, 0.6 * v * 4 * a * (1 - a)); out.push([q[0] + v * a * Math.cos(an), q[1], q[2] + v * a * Math.sin(an), r * (0.13 + 0.2 * rnd(i * 9 + sem)) * (1 - 0.6 * a)]); }
+  const c = J.chao ?? [0, 1, 0]; for (let i = 0; i < 26; i++) { const t0 = TOCA * (0.98 + 0.42 * rnd(i * 3 + 1 + sem)), a = (u - t0) / 0.32; if (a <= 0 || a >= 1) continue; const an = i * 2.4 + sem, v = 0.08 + 0.16 * rnd(i * 5 + sem), q = add3(ate, c, 0.8 * v * 4 * a * (1 - a)); out.push([q[0] + v * a * Math.cos(an), q[1], q[2] + v * a * Math.sin(an), r * (0.12 + 0.26 * rnd(i * 9 + sem)) * (1 - 0.6 * a)]); }
   return out;
 };
 
@@ -79,7 +95,6 @@ export const coloDe = (p: PoseP & any, w: World): Colo => { const j = solve(AVO,
   const S = (x: number, v: number): V3 => { const c = cl((v - 1) / 0.5) * PI * 0.5, z = v <= 1 ? v * L : L + R * Math.sin(c), d = v <= 1 ? 0 : R * (1 - Math.cos(c)) + 0.3 * Math.max(0, v - 1.5), abre = 1 - 0.1 * sm(1, 2, v), y = y0 - d - 0.05 * Math.abs(x) ** 3 - 0.016 * Math.exp(-((x / 0.24) ** 2)) * (v < 1.4 ? 1 : 0.4) + 0.004 * Math.sin(x * 9 + v * 5) + 0.012 * Math.sin(PI * cl(v)), q = add3(add3(a, fr, z + (v > 1.2 ? 0.012 * Math.sin(x * 7 + 1) * cl(v - 1.2) : 0)), la, x * 0.255 * abre); return [q[0], y, q[2]]; };
   const N = (x: number, v: number): V3 => { const e = 0.03, A = sub3(S(x + e, v), S(x - e, v)), B = sub3(S(x, v + e), S(x, v - e)), n = nrm3(cross3(A, B)); return n[1] + dotF(n, fr) < 0 ? mul3(n, -1) : n; };
   return { S, N, maos: [mundo(j as any, 0), mundo(j as any, 1)], fr }; };
-const dotF = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const useSup = (f: (u: number, v: number) => V3, nu: number, nv: number) => { const g = React.useMemo(() => { const g = new THREE.BufferGeometry(), uv = new Float32Array((nu + 1) * (nv + 1) * 2), ix: number[] = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = j * (nu + 1) + i; uv[q * 2] = i / nu; uv[q * 2 + 1] = 1 - j / nv; if (i < nu && j < nv) ix.push(q, q + nu + 1, q + 1, q + 1, q + nu + 1, q + nu + 2); } g.setAttribute("position", new THREE.BufferAttribute(new Float32Array((nu + 1) * (nv + 1) * 3), 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g.setIndex(ix); return g; }, [nu, nv]), a = g.attributes.position; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) a.setXYZ(j * (nu + 1) + i, ...f(i / nu, j / nv)); a.needsUpdate = true; g.computeVertexNormals(); return g; };
 /** o tricô: nasce nas agulhas, cai no colo, dobra no joelho e pende */
 const PanoTrico: React.FC<{ C: Colo }> = ({ C }) => { const [A, B] = C.maos, m = mix3(A, B, 0.5), g = useSup((u, v) => { const x = (u - 0.5) * 2, topo = add3(add3(m, sub3(B, A), x * 0.42), [0, 0.035 - 0.02 * x * x, 0]), w = sm(0, 0.26, v), S = C.S(x, mix(0.5, 2, cl((v - 0.14) / 0.86))), q = mix3(topo, S, w); q[1] += 0.004 * Math.sin(u * 22 + v * 6) * w; return q; }, 40, 70); return <mesh geometry={g} material={mat("moletom", "#ffffff", { map: tricoT(), lado: THREE.DoubleSide, cf: 0.4, nf: 0.7, m: 0.12, gasto: 0 })} castShadow receiveShadow />; };
