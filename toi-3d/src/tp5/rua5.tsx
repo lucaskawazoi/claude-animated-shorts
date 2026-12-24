@@ -22,7 +22,7 @@ import type { Def5 } from "./gente5";
 
 export const RUA5 = ancora([-172, 0, -57.6], 0), CAL5 = 0.14; // a calçada nova
 /** altura do chão na rua de casa (zero da RUA5): cruzamento 0,15, asfalto 0,02, calçada 0,14, terra 0 (medido por ferramentas/pes.tsx) */
-export const piso5 = (x: number, z: number) => (Math.abs(z) > 5.1 ? 0.01 : x < 1.9 ? (Math.abs(z) < 2.6 ? 0.15 : 0.14) : Math.abs(z) < 1.95 ? 0.02 : 0.14);
+export const piso5 = (x: number, z: number) => (Math.abs(z) > 5.1 ? (z > 0 && x > -1.7 && x < 0.7 ? 0.14 : 0.01) : Math.abs(z) > 2.3 ? 0.15 : mix(0.15, 0.02, cl((x - 1.1) / 0.45)));
 type At = (t: number) => { p: Pose; w: World };
 
 // ---------------------------------------------------------------- lampiões aos centos

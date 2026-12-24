@@ -16,6 +16,7 @@ import { W, mundo } from "../v4/util-l2";
 import type { World } from "../v4/atuar";
 import { AvoE } from "../elenco/objetos-adultos";
 import { AVO, At, Eu, HEROI, LIA, NaCabeca, mancha } from "./gente5";
+import { Pele5 } from "./luz5";
 import { LAMP5, Luz5, MARCA, POLT, SZ, Sala5, Sala5P } from "./lugar-sala5";
 import type { Cara } from "./saco";
 import { RuaNoiteNova } from "./rua-noite";
@@ -73,7 +74,7 @@ export const RuaNoite: React.FC<{ cam: V3; t: number; semFundo?: boolean }> = (p
 const RuaNoiteVelha: React.FC<{ cam: V3; t: number; semFundo?: boolean }> = ({ cam, t, semFundo }) => (<><mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.012, SZ + 0.14 + 4]} receiveShadow material={toonM("#ffffff", "soft", asfT())}><planeGeometry args={[17, 8, 6, 4]} /></mesh>{semFundo ? null : ([[0, SZ + 7.6, PI], [8, SZ - 0.4, -PI / 2], [-8, SZ - 0.4, PI / 2]] as const).map(([x, z, ry]) => <mesh key={x} position={[x, 3.4, z]} rotation={[0, ry, 0]}><planeGeometry args={[16, 7]} /><meshBasicMaterial map={facT()} toneMapped={false} /></mesh>)}
   {[-2.6, 3.4].map((x, i) => <group key={x} position={[x, 0, SZ + 5.6]}><Seg a={[0, 0, 0]} b={[0, 2.5, 0]} r={0.05} c="#2f2a6e" /><TM geo={GEO.sph} c="#ffe9a0" mat={toonM("#fff0b8", "skin", undefined, { em: "#ffc860", ei: 0.8 })} p={[0, 2.62, 0]} s={0.3} /><Placa t={HALO()} p={[0, 2.62, 0]} s={2.6} cam={[cam[0] - x, cam[1], cam[2] - SZ - 5.6]} op={0.6 + 0.03 * Math.sin(t * 9 + i)} o={3} /></group>)}</>);
 /** luz para quem está na rua, de cara para a porta acesa */
-export const LuzRua5: React.FC<{ alvo: V3; r?: number; k?: number; porta?: number; dir?: V3 }> = ({ alvo, r = 2.6, k = 1, porta = 1, dir = [0.25, 0.75, -1] }) => (<>{arte2() ? <Ambiente a="noite" i={0.5 * k} /> : null}<hemisphereLight args={["#b9b4ff", arte2() ? "#8a6ab8" : "#7a5ac8", (arte2() ? 0.72 : 1.35) * k]} /><Dir dir={dir} alvo={alvo} c="#ffca86" i={mix(0.4, 1.55, porta) * k} r={r} far={18} sombra /><pointLight position={LAMP5} color="#ffb35c" intensity={1.4} distance={3.4} decay={1.25} /></>);
+export const LuzRua5: React.FC<{ alvo: V3; r?: number; k?: number; porta?: number; dir?: V3 }> = ({ alvo, r = 2.6, k = 1, porta = 1, dir = [0.25, 0.75, -1] }) => (<>{/* a frente do rosto fica contra a luz da porta: sem esta volta a pele sai marrom */}<Pele5 e={1.3} volta={0.75} quente={0.3} />{arte2() ? <Ambiente a="noite" i={0.5 * k} /> : null}<hemisphereLight args={["#b9b4ff", arte2() ? "#8a6ab8" : "#7a5ac8", (arte2() ? 0.72 : 1.35) * k]} /><Dir dir={dir} alvo={alvo} c="#ffca86" i={mix(0.4, 1.55, porta) * k} r={r} far={18} sombra /><pointLight position={LAMP5} color="#ffb35c" intensity={1.4} distance={3.4} decay={1.25} /></>);
 /** lugar do n-ésimo da fila: sai da porta, dobra à esquerda de quem olha de dentro e some */
 export const lugarFila = (n: number): [number, number, number] => { const s = n * 0.5, z0 = SZ + 0.86; if (s < 1.6) return [0.95 + 0.1 * Math.sin(n * 2.3), z0 + s, PI + 0.1 * Math.sin(n * 1.7)]; const a = Math.min(PI / 2, (s - 1.6) / 1.3), R = 1.3, x = 0.95 - R * (1 - Math.cos(a)), z = z0 + 1.6 + R * Math.sin(a), e = Math.max(0, s - 1.6 - (PI / 2) * 1.3); return [x - e, z + 0.16 * Math.sin(e * 1.3), PI - a * 0.95]; };
 void ns; void MARCA;
