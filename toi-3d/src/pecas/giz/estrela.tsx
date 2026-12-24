@@ -3,7 +3,7 @@
 import React from "react";
 import * as THREE from "three";
 import { G } from "../../paint";
-import { PI, V3, cl, mix, rnd, sm } from "../../v4/num";
+import { PI, V3, cl, mix, rnd } from "../../v4/num";
 import { desenho } from "../../v4/malha";
 import { P } from "../formas";
 import { mat } from "../materia";
@@ -27,5 +27,4 @@ const estT = () => desenho("giz-estrela", 2.2, 2.2, 480, (g: G) => { const x = g
   const pap = document.createElement("canvas"); pap.width = pap.height = fora.width; const z = pap.getContext("2d")!; z.drawImage(fora, 0, 0); z.globalCompositeOperation = "source-in"; z.fillStyle = "#fff4d8"; z.fillRect(0, 0, 4096, 4096); x.globalAlpha = 0.9; x.drawImage(pap, -1.1, -1.1, 2.2, 2.2);
   x.lineCap = "round"; x.strokeStyle = "#e23b3b"; x.lineWidth = 0.05; x.globalAlpha = 0.85; x.beginPath(); x.moveTo(-0.72, 0.38); x.quadraticCurveTo(-0.46, 0.44, -0.18, 0.62); x.stroke(); for (let i = 0; i < 40; i++) { x.globalAlpha = 0.35 * rnd(i); x.strokeStyle = "#fff3b0"; x.lineWidth = 0.006; const a = 6 * rnd(i * 3), r = 0.8 * rnd(i * 5); x.beginPath(); x.moveTo(r * C(a), r * S(a)); x.lineTo(r * C(a) + 0.3 * (rnd(i) - 0.5), r * S(a) + 0.3 * (rnd(i + 1) - 0.5)); x.stroke(); }
   x.globalCompositeOperation = "destination-out"; x.globalAlpha = 0.5; x.drawImage(fora, -1.1, -1.1, 2.2, 2.2); x.globalCompositeOperation = "source-over"; x.globalAlpha = 1; });
-void sm;
-export const EstrelaNova: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 0.02 }) => <group position={p} rotation={r} scale={s}><P geo={folha("frente", 0)} m={veste(mat("ouro", "#ffffff", { map: estT(), sem: 0.9133, m: 0.05, gasto: 0, mancha: 0.3, cf: 0.1, nf: 0.12, r: [0.2, 0.34], vz: [0.4, 0.12], em: "#ff9d12", ei: 0.2 }), { alfa: 0.85 })} /><P geo={folha("verso", -0.045)} m={mat("papel", "#fff6e2", { lado: THREE.BackSide, m: 0.05, sem: 0.17 })} sh={false} /><P geo={beira()} m={mat("papel", "#fffaf0", { lado: THREE.DoubleSide, m: 0.05, sem: 0.18 })} sh={false} /></group>;
+export const EstrelaNova: React.FC<{ p: V3; r?: V3; s?: number; /** 0 a 4: qual ponta descolou (numa fileira, passe o índice para não saírem iguais) */ i?: number }> = ({ p, r = [0, 0, 0], s = 0.02, i = 0 }) => <group position={p} rotation={r} scale={s}><group rotation={[0, 0, ((i % 5) * 2 * PI) / 5]}><P geo={folha("frente", 0)} m={veste(mat("ouro", "#ffffff", { map: estT(), sem: 0.9133, m: 0.05, gasto: 0, mancha: 0.3, cf: 0.1, nf: 0.12, r: [0.2, 0.34], vz: [0.4, 0.12], em: "#ff9d12", ei: 0.32 }), { alfa: 0.85 })} /><P geo={folha("verso", -0.045)} m={mat("papel", "#fff6e2", { lado: THREE.BackSide, m: 0.05, sem: 0.17 })} sh={false} /><P geo={beira()} m={mat("papel", "#fffaf0", { lado: THREE.DoubleSide, m: 0.05, sem: 0.18 })} sh={false} /></group></group>;

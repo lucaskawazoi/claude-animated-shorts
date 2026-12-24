@@ -14,7 +14,7 @@ const PI = Math.PI, VERDE = "#1fb0a0", CREME = "#fff3dc", ROSA = "#e0447f", AMAR
 const casca = cabeca({ l: 1, cima: 1, baixo: 0.945, z: 0.985, fino: 0.02, de: 0.4, quina: 0.62, boch: [0.036, -0.56, 0.5], queixo: [0.026, -0.74, 0.26], papo: 0.04, abre: 0.06 });
 /** sino: justa onde o cabelo mora, e vai alargando da maçã até o maxilar */
 const forma: Forma = (x, y, z, p, o) => { casca(x, y, z, p, o); const el = Math.asin(cl(y, -1, 1)); o[0] *= 1 + 0.045 * sm(0.55, -0.1, el) + 0.045 * gau(el + 0.6, 0.3); if (y < -0.82) { const u = [0, 0, 0], zf = Math.sqrt(1 - Math.min(1, y * y)) + 1e-6; casca(0, y, zf, p, u); o[1] = mix(o[1], u[1] + cl(p.mo) * 0.06 * (cl(zf + 0.4) - cl(z + 0.4)), sm(-0.82, -0.995, y)); } /* embaixo do queixo todas as voltas chegam na mesma altura: sem furo no polo */ };
-export const ROSTO: Rosto = {
+export const ROSTO: Rosto = { cabe: 1.1,
   olho: { th: 0.314, y: 0.006, w: 0.08, h: 0.087, ci: 0.012, co: 0.012, pico: 0.0, cheio: 1, fundo: 0.86, fcheio: 0.9, irx: 0.06, iry: 0.08, ix: 0, cor: "#a5673a", lc: 0.022, lb: 0.007, sombra: ["#5aa7ea", 0.03], cil: [[0.62, 0.036, 1.0], [0.92, 0.04, 0.55]], feliz: [0.8, 0.1] },
   sobr: { l: 0.165, g: [0.013, 0.026, 0.01], arco: 0.048, pico: 0.5, y: -0.198, x: 0.012, cai: 0.06, cor: "#574d85", mov: 0.55, d: { y: -0.203 } },
   boca: { w: 1.36, lw: 0.018, afina: 0.55, arco: 0.013, y: 0.012, batom: ["#e85f50", 0.017, 0.022], dente: { h: 1, n: 9 } },

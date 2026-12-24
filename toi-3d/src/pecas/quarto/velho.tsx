@@ -131,6 +131,6 @@ export const Quarto6: React.FC<Quarto6P> = ({ t, hora = "noite", ano = 1, sem = 
   {sem.includes("esq") ? null : <><group position={[-w / 2, 0, 0]} rotation={[0, PI / 2, 0]}><ParedeVao x0={-d / 2 - 1.4} x1={d / 2} h={h} z={0} vao={[-PT.z, PT.h / 2 + 0.001, PT.w, PT.h]} c={a.tinta} /></group><Porta6 hora={hora} {...porta} /></>}
   {sem.includes("dir") ? null : <><Parede w={d + 1.4} h={h} p={[w / 2, h / 2, 0.7]} ry={-PI / 2} c={a.tinta} /><Guarda {...guarda} /></>}
   {sem.includes("teto") ? null : <Parede w={w + 0.4} h={d + 1.6} p={[0, h, 0.7]} rx={PI / 2} tipo="liso" c={hora === "noite" ? "#8f8cf0" : hora === "madruga" ? "#cbbcf5" : "#fff4dc"} semSombra />}{frente ? <Frente hora={hora} /> : null}
-  <Tapete6 enruga={enruga} />{cama === null ? null : <CamaEle {...cama} />}{camaLia === undefined ? <CamaLia /> : camaLia}<MesaVaso {...mesa} />{vaso === null ? null : <Vaso6 p={[MV[0], MV[1] + 0.005, MV[2]]} {...vaso} />}
+  {sem.includes("tapete") ? null : <Tapete6 enruga={enruga} />}{cama === null ? null : <CamaEle {...cama} />}{camaLia === undefined ? <CamaLia /> : camaLia}<MesaVaso {...mesa} />{vaso === null ? null : <Vaso6 p={[MV[0], MV[1] + 0.005, MV[2]]} {...vaso} />}
   {lustre === null ? null : <Lustre {...lustre} />}<Miudezas ano={ano} semChao={semChao} /><Luar6 hora={hora} k={luar} />{ciscos ? <Ciscos p={[0.5, 1.1, -0.2]} s={[2.4, 2, 2.2]} t={t} n={Math.round(40 * ciscos)} k={0.018} c={a.ar} op={0.7} /> : null}</Traco.Provider>); };
 void Tubo;
