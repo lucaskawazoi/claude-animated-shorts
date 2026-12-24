@@ -71,7 +71,7 @@ const molaG = () => geo("colchao-mola", () => { const L: V3[] = []; for (let i =
 const fiapoG = (i: number) => geo(`colchao-fiapo${i}`, () => { const L: V3[] = [[0, 0, 0]]; let a = rnd(i * 3) * 0.6; for (let j = 1; j < 6; j++) { a += (rnd(i * 11 + j) - 0.35) * 1.1; const q = L[j - 1]; L.push([q[0] + 0.012 * Math.cos(a) , q[1] - 0.004 * j + 0.004 * rnd(i + j), q[2] + 0.012 * Math.sin(a)]); } return tuboG(L, 0.0026, 14, 4); });
 
 // ---------------- o pano: riscado de algodão grosso, fio a fio ----------------
-const CREME = "#f8ecce", AZUL = "#3559c8", AZ2 = "#6c97ea", MARINHO = "#263f93";
+const CREME = "#fcedc6", AZUL = "#2a50d2", AZ2 = "#5588f2", MARINHO = "#1f388f";
 /** a cor do urdume em x (m): faixas largas, duplas finas e um fio sozinho, nenhuma igual à outra */
 const RISCO: [number, number, string][] = [[-0.6, 0.034, AZUL], [-0.545, 0.0075, AZ2], [-0.527, 0.0075, AZ2], [-0.452, 0.0075, AZ2], [-0.434, 0.0075, AZ2], [-0.378, 0.038, AZUL], [-0.318, 0.0075, AZ2], [-0.3, 0.0075, AZ2], [-0.262, 0.011, MARINHO], [-0.222, 0.0075, AZ2], [-0.204, 0.0075, AZ2], [-0.146, 0.034, AZUL], [-0.09, 0.0075, AZ2], [-0.072, 0.0075, AZ2], [0.006, 0.0075, AZ2], [0.024, 0.0075, AZ2], [0.08, 0.04, AZUL], [0.142, 0.0075, AZ2], [0.16, 0.0075, AZ2], [0.198, 0.012, MARINHO], [0.236, 0.0075, AZ2], [0.254, 0.0075, AZ2], [0.31, 0.034, AZUL], [0.366, 0.0075, AZ2], [0.384, 0.0075, AZ2], [0.46, 0.0075, AZ2], [0.478, 0.0075, AZ2], [0.534, 0.037, AZUL], [0.59, 0.0075, AZ2], [0.608, 0.0075, AZ2]];
 const fios = (g: G, x0: number, x1: number, y0: number, y1: number) => { g.fillStyle = CREME; g.fillRect(x0, y0, x1 - x0, y1 - y0); for (const [x, w, c] of RISCO) { g.fillStyle = c; g.fillRect(x - w / 2, y0, w, y1 - y0); }
@@ -104,7 +104,7 @@ const faixaT = () => desenho("colchao-faixa2", PER, Y1 - Y0, 720, (g: G) => { co
   g.lineWidth = 0.0034; for (let i = 0; i < 60; i++) { const u = 1 + (i / 60) * (F.length - 3), j = Math.floor(u), x = c + mix(F[j][0], F[j + 1][0], u - j), y = mix(F[j][1], F[j + 1][1], u - j); g.strokeStyle = i % 3 ? "#fff3d6" : AZ2; g.beginPath(); g.moveTo(x, y + 0.006); g.lineTo(x + 0.01 * (rnd(i * 3) - 0.5), y - 0.01 - 0.02 * rnd(i * 7)); g.stroke(); } }, 4600);
 
 // ---------------- o que vai costurado ----------------
-const VERDE = "#17a38f", FIO = "#fff1cc", LAR = "#ff8436";
+const VERDE = "#0fa08a", FIO = "#fff1cc", LAR = "#ff7520";
 /** botão forrado: barriga de pano puxada para trás, com a preguinha em volta */
 const botaoG = () => geo("colchao-botao", () => grade(30, 9, (u, v) => { const a = u * 2 * PI, r = v < 0.75 ? (v / 0.75) * 0.0225 : 0.0225 - 0.004 * ((v - 0.75) / 0.25), y = v < 0.75 ? 0.0125 * Math.sqrt(1 - (v / 0.76) ** 2.6) : -0.004 * ((v - 0.75) / 0.25), k = 1 + 0.04 * Math.cos(a * 9) * sm(0.4, 0.9, v); return [r * k * Math.cos(a), y, r * k * Math.sin(a)]; }));
 const pontoG = () => geo("colchao-ponto", () => { const g = new THREE.CapsuleGeometry(0.0021, 0.013, 3, 6); g.rotateZ(PI / 2); g.scale(1, 0.8, 1); return g; });
@@ -138,15 +138,17 @@ const lista = (() => { let L: { bot: Um[]; laco: Um[]; ponto: Um[]; verde: Um[];
   const migalha: Um[] = Array.from({ length: 9 }, (_, i) => [[-0.6 - 0.05 * rnd(i * 3), 0.05 + 0.11 * rnd(i * 5), 0.9 + 0.09 * rnd(i * 7)], [i, i * 2, i], 0.006 + 0.006 * rnd(i * 9)]); return (L = { bot, laco, ponto, verde, x, ilhos, furo, capim, torrao, felpa, migalha, cordao }); }; })();
 const fiapos: [Um, number, string][] = RASGO.slice(1, 12).map(([x, z], i) => [[[x + 0.004, 0, z - 0.004], [0, -2.4 + 1.2 * (rnd(i * 3) - 0.5), 0], 1.1 + 0.9 * rnd(i * 5)], i % 5, i % 3 ? "#fff0cc" : AZ2]);
 
+/** menos penugem clara: a cor do moletom dele não desbota contra o sol */
+const felpudo = (m: THREE.MeshPhysicalMaterial) => { m.sheen = 0.25; return m; };
 /** o colchão: 1,3 (x) × 2,0 (z) × 0,26 (y). `funda` = [x, z, quanto 0..1, raio] de quem está em cima; `dobra` −1..1 curva no comprimento; `onda` = segundos desde a pancada */
 export const ColchaoListrado: React.FC<{ p?: V3; r?: V3; s?: number; funda?: Funda; dobra?: number; onda?: number }> = ({ p = [0, 0, 0], r = [0, 0, 0], s = 1, funda = [], dobra = 0, onda = -1 }) => { const k = `${funda.map((f) => f.map((x) => x?.toFixed(4)))}|${dobra.toFixed(4)}|${onda < 0 ? -1 : onda.toFixed(4)}`, D = jeito(funda, dobra, onda), L = lista(), dk = { D, k };
-  const pano = (o: OpM) => { const m = mat("algodao", "#ffffff", { cf: 0.5, nf: 0.9, m: 0.11, gasto: 0.05, ...o, lado: THREE.DoubleSide }); m.alphaTest = 0.5; return m; };
+  const pano = (o: OpM) => { const m = mat("algodao", "#ffffff", { cf: 0.5, nf: 0.9, m: 0.11, gasto: 0.05, ...o, lado: THREE.DoubleSide }); m.alphaTest = 0.5; m.sheen = 0.12; return m; };
   return (<group position={p} rotation={[r[0], r[1], r[2], "YXZ"]} scale={s}>
     <Pano g={tampoG()} {...dk} m={pano({ map: tampoT(), sem: 0.31 })} /><Pano g={faixaG()} {...dk} m={pano({ map: faixaT(), sem: 0.72 })} /><Pano g={fundoG()} {...dk} m={mat("algodao", "#d9c49c", { m: 0.2, varia: 0.3 })} />
     <Pano g={vivoCimaG()} {...dk} m={mat("algodao", "#2f56cf", { m: 0.09, nf: 1, gasto: 0.5, sob: "#a9c2ff" })} /><Pano g={vivoBaixoG()} {...dk} m={mat("algodao", "#2c4fbe", { m: 0.09, nf: 1, gasto: 0.6, sob: "#c9d4ec", poeira: 0.5 })} /><Presas g={lacoG()} {...dk} ms={L.laco} m="algodao" c={FIO} sh={false} />
     <Pano g={espumaG()} {...dk} m={mat("cortica", "#ffdf8a", { m: 0.16, cf: 0.22, nf: 1.3, varia: 0.12, lado: THREE.DoubleSide })} /><Presas g={GEO.sphL} {...dk} ms={L.migalha} m="cortica" c="#ffe29a" o={{ m: 0.1, cf: 0.2 }} />
     <Presas g={molaG()} {...dk} ms={MOLA} m="aluminio" c="#cfd3dc" o={{ gasto: 0.2 }} />{[0, 1, 2, 3, 4].map((i) => <Presas key={i} g={fiapoG(i)} {...dk} ms={fiaposDe(i)} m="algodao" sh={false} />)}
-    <Presas g={botaoG()} {...dk} ms={L.bot} m="brim" o={{ m: 0.1, cf: 0.5, gasto: 0.25, sob: "#ffd9b8" }} /><Pano g={remendoG()} {...dk} m={mat("moletom", VERDE, { m: 0.13, nf: 1.1, varia: 0.12 })} /><Presas g={pontoG()} {...dk} ms={L.ponto} m="algodao" c={FIO} />
+    <Presas g={botaoG()} {...dk} ms={L.bot} m="brim" o={{ m: 0.1, cf: 0.5, gasto: 0.25, sob: "#ffd9b8" }} /><Pano g={remendoG()} {...dk} m={felpudo(mat("moletom", VERDE, { m: 0.13, nf: 1.1, varia: 0.12, sem: 0.44 }))} /><Presas g={pontoG()} {...dk} ms={L.ponto} m="algodao" c={FIO} />
     {ALCA.map((_, i) => <Pano key={i} g={alcaG(i)} {...dk} m={mat("algodao", "#ffffff", { map: fitaT(i), m: 0.08, nf: 0.8 })} />)}<Presas g={pontoG()} {...dk} ms={L.x} m="algodao" c={FIO} sh={false} /><Presas g={pontoG()} {...dk} ms={L.verde} m="algodao" c={VERDE} sh={false} /><Presas g={pontoG()} {...dk} ms={L.felpa} m="algodao" sh={false} />
     <Presas g={ilhosG()} {...dk} ms={L.ilhos} m="latao" c="#e2b24a" /><Presas g={GEO.sphL} {...dk} ms={L.furo} m="borracha" c="#2a2338" sh={false} /><Presas g={GEO.capo} {...dk} ms={CORDAO()} m="corda" c="#ddc496" o={{ m: 0.05, eixo: 1, cf: 0.7, poeira: 0.6 }} />
     <Presas g={torraoG()} {...dk} ms={L.torrao} m="terra" o={{ m: 0.2, lado: THREE.DoubleSide }} /><Presas g={capimG()} {...dk} ms={L.capim} m="folha" o={{ m: 0.06, lado: THREE.DoubleSide }} />
