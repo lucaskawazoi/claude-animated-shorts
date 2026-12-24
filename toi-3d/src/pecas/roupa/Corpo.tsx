@@ -50,7 +50,7 @@ export const CorpoVestido: React.FC<{ d: Def; p: Pose; j: J; X?: Pessoa; lod: nu
     {calcado ? [0, 1].map((i) => <TM key={`p${i}`} geo={pe[i].g} c={d.legs} mat={mp(i)} rs pz={ATRAS} />) : null}
     <TM geo={tr.g} c={d.top} mat={mb} rs pz={ATRAS} />
     {temBarra ? <TM geo={ba.g} c={d.topD} mat={R2.barra?.() ?? mb} rs pz={ATRAS} /> : null}
-    <mesh geometry={DISCO} material={toonM(escuro(d.topD, 0.36))} position={curva(0.03)} quaternion={j.qp} scale={[1.8 * r0, 1, 1.8 * r0 * d.depth]} />
+    <mesh geometry={DISCO} material={toonM(escuro(d.legs, 0.5))} position={curva(0.045)} quaternion={j.qp} scale={[1.8 * r0, 1, 1.8 * r0 * d.depth]} />
     {curta ? [0, 1].map((i) => <TM key={`n${i}`} geo={nus[i].g} c={d.skin} mk="skin" pz={ATRAS} />) : null}
     {[0, 1].map((i) => <React.Fragment key={`m${i}`}><TM geo={mg[i].g} c={d.top} mat={mm(i)} rs pz={ATRAS} />{temPunho && longa >= 0.99 ? <TM geo={pu[i].g} c={d.topD} mat={mpu} rs pz={ATRAS} /> : null}</React.Fragment>)}
     {S ? <S tronco={tr} mangas={mg} pernas={pe} d={d} p={p} j={j} sx={sx} sz={sz} t={t} lod={lod} /> : null}
