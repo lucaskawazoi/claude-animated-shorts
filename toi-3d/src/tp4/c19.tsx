@@ -16,14 +16,14 @@ import { Def, F, M, PoseP, World, seq, soma } from "../v4/atuar";
 import { TAB } from "../v4/lugar-sala";
 import { GEO, Seg, TM, Traco } from "../v4/malha";
 import { Cx } from "../v4/mundo";
-import { PI, V3, cl, kick, mix, rnd, sm } from "../v4/num";
+import { PI, V3, cl, kick, mix, rnd, sm, win } from "../v4/num";
 import { Cam, Ctx } from "../v4/palco";
 import type { Plano4, Saida4 } from "./Ep";
 import { Bicho, CAPIVARA, COELHO, GATO, OVELHA, VACA } from "./bichos";
 import { Bolhas, COR, falaBolhas } from "./bolha";
 import { LE, O } from "./c01";
 import { PORTAO, QX, QZ, Y, rua } from "./c02f";
-import { AC, Eu as Eu4, HX, HZ, LE as LE4, NAMESA, Turma4, W5, boca, sala } from "./c04";
+import { AC, Eu as Eu4, HX, HZ, LE as LE4, DudaLugar, NAMESA, Turma4, W5, boca, dudaViraEm, sala } from "./c04";
 import { Balsa, VIRALATA } from "./c16";
 import { S_REAL } from "./corre";
 import { cabB } from "./duplas";
@@ -33,7 +33,7 @@ import { Pombo } from "./pombos";
 import { SENTADO } from "./quarto4";
 import { Quase, olhoQ, topoQ } from "./quase";
 import { T, Tf, blas } from "./tempo";
-import { BALSA, CidadeQuieta, L, LuzCara, S, ZA, chaoAv, naCara, naRua, pl } from "./util4";
+import { BALSA, CidadeQuieta, L, LuzCara, S, ZA, chaoAv, naCara, Papel, naRua, pl } from "./util4";
 
 // ---------------- 19.1 a 19.5 · a sala
 const G19: V3 = [-0.45, TAB, -2.95], SEMF = [2, 7];
@@ -86,12 +86,11 @@ const Ceu19: React.FC<{ c: Ctx; cam: V3; k?: number }> = ({ c, cam, k = 1 }) => 
 
 // 19.5b · «portão», rápido e seco: o bairro inteiro sentado, esperando você
 const P5: { d: Def; x: number; z: number; ry: number; o: PoseP; seed: number }[] = [{ d: LIA, x: -1.12, z: 0.1, ry: 0.16, o: { m1: M.altoV, h1: "aberta" }, seed: 2 }, { d: TEO, x: 0.05, z: -0.34, ry: 0, o: { m0: [-0.2, -0.45, 0.6], m1: [-0.2, -0.45, 0.6] }, seed: 3 }, { d: DUDA, x: 0.72, z: 0.02, ry: -0.12, o: { ...F.tedio, mc: 0.35, m0: [-0.2, -0.45, 0.6], m1: [-0.2, -0.45, 0.6] }, seed: 4 }];
-const s5b = (c: Ctx) => { const v = sm(0.12, 0.3, c.tt), QP: V3 = [QX, Y, QZ + 0.62], tp = topoQ(QP, 0.08, S_REAL.quase, [0, 0, 0], "senta"), VX: V3 = [QX + 1.95, Y, QZ + 0.0]; return rua({ ...PORTAO, p: [PORTAO.p[0] - 0.5, 0.95, PORTAO.p[2] + 0.2], fov: 35 }, <>
-  <CadeiraPraia p={[QX - 1.85, Y, QZ + 0.12]} ry={0.25} i={0} /><AvoE at={() => ({ p: seq(1, [[0, [F.sorriso, DESCANSO, { np: 0.02 }]]]), w: (() => { const w = naPraia(AVO, -110, 0, 0, c.t); const s: World = { ...w, pos: [QX - 1.85, Y + 0.34 - AVO.k * (AVO.foot + AVO.leg * 0.985), QZ + 0.12], ry: 0.25, wf0: [[QX - 1.85 - 0.02, Y + 0.1, QZ + 0.52], 1], wf1: [[QX - 1.85 + 0.2, Y + 0.1, QZ + 0.48], 1] }; return s; })() })} t={c.t} cam={PORTAO.p} />
-  {P5.map((g) => <Alguem key={g.seed} d={g.d} at={() => ({ p: seq(1, [[0, [F.alegre, SENTADO, { m0: [-0.12, -0.35, 0.66], m1: [-0.12, -0.35, 0.66], h0: "solta", h1: "solta", ny: 0.55 * (1 - v) * (g.seed % 2 ? 1 : -1), np: 0.05 }, g.o]]]), w: { pos: [QX + g.x, Y - 0.03, QZ + g.z], ry: g.ry } })} t={c.t} cam={PORTAO.p} seed={g.seed} q={900} />)}
-  <Quase t={c.t} s={S_REAL.quase} p={QP} ry={0.08} rabo={1} cab={[-0.05, 0.5 * (1 - v), 0.06]} f={{ sorri: 0.9, abre: 0.3 * v }} /><Pombo i={1} p={[tp[0], tp[1] - 0.05, tp[2]]} ry={0.2} t={c.t} s={0.25} cab={[0, 0.6 * (1 - v), 0]} />
-  <Bicho e={GATO} p={[QX - 0.62, Y, QZ + 0.72]} ry={0.2} s={0.42} t={c.t} cab={[0, -0.7 * (1 - v), 0]} f={{ sorri: 0.5 }} rabo={0.6} /><Bicho e={CAPIVARA} p={[QX - 1.45, Y, QZ + 1.0]} ry={0.3} s={0.5} t={c.t} f={{ palp: 0.4, sorri: 0.6 }} /><Bicho e={VACA} p={VX} ry={-0.3} s={0.98} t={c.t} cab={[0.05, -0.5 * (1 - v), 0]} f={{ sorri: 0.6, gx: -0.2 }} rabo={0.6} /><Bicho e={COELHO} p={[QX + 0.62, Y, QZ + 0.86]} ry={-0.2} s={0.36} t={c.t} cab={[0, 0.7 * (1 - v), 0]} f={{ sorri: 0.6 }} /></>, c, { alvo: [QX, 0.8, QZ + 0.3], de: [QX + 3, 3, -56], r: 5, k: 0.6, foco: [QX, 0.8, QZ + 0.4], faixa: 2.4, boke: 1.4, hora: 17.1 }); };
-
+// 19.5b · a Duda vira para trás; 19.5c · «Pru»; 19.5d · essa, também: você responde de bochecha cheia
+const viraD = dudaViraEm(() => T("19.5n1", "vira") - 0.1, gil());
+const PRUD: PoseP = { m0: M.barriga, m1: M.barriga };
+const pruDuda = (c: Ctx) => { const p = T("19.5n1", "pru") - (c.t - c.tt), g = DudaLugar(), cam: Cam = { p: [g[0] + 0.42, 1.12, g[2] + 1.3 - 0.06 * c.tt], l: [g[0] + 0.02, 1.04, g[2]], fov: 33 }; return sala(c, cam, <><Turma4 c={c} cam={cam} sem={[3, 4, 9]} q={700} duda={(t) => { const u = t - (c.t - c.tt); return { p: seq(u, [[0, [F.sagaz, PRUD, { ny: -0.25, gx: -0.2, sh: 0.1 }]], [p - 0.12, [F.determinado, PRUD, { ny: -0.25, puff: 1, mr: 1, mw: 0.16, mo: 0.05, o0: 1.1, o1: 1.1, cp: 0.1 }], 0.08], [p + 0.1, [F.determinado, PRUD, { ny: -0.25, np: -0.04, puff: 0.7, mr: 1, mw: 0.2, mo: 0.24, cp: 0.14 }], 0.08], [p + 0.72, [F.sagaz, PRUD, { ny: -0.2, gx: -0.2, blush: 0.5, mc: 0.8 }], 0.16]]), w: { pos: g, ry: 0.55 } } as S; }} qt={300} /></>, { alvo: g, foco: [g[0], 1.05, g[2] + 0.2], faixa: 0.6, boke: 2.2, cara: [[g[0] + 1, 2, g[2] + 2], [g[0], 1.05, g[2]], 0.8] }); };
+const tambem = (c: Ctx) => { const cam: Cam = { p: [HX + 0.55, 1.22, HZ - 1.6 + 0.05 * c.tt], l: [HX - 0.02, 1.05, HZ], fov: 36 }; return sala(c, cam, <><Turma4 c={c} cam={cam} sem={[0, 1, 2, 3, 4]} /><Eu4 c={c} cam={cam} seed={3} q={1900} f={(u) => ({ p: seq(u, [[0, [F.espanto, NAMESA, { ny: -0.1, mo: 0.08, blush: 0.3 }]], [0.28, [F.determinado, NAMESA, { ny: -0.1, puff: 1, mr: 1, mw: 0.18, mo: 0.06, blush: 0.4, np: 0.05 }], 0.1], [0.62, [F.determinado, NAMESA, { ny: -0.1, puff: 0.6, mr: 1, mw: 0.22, mo: 0.24, blush: 0.4, np: -0.04 }], 0.08], [0.95, [F.sagaz, NAMESA, { ny: 0, blush: 0.5, mc: 0.9 }], 0.14]]), w: W5({}, u) })} /></>, { foco: [HX, 1.05, HZ], faixa: 0.7, boke: 2, cara: [[HX + 0.6, 2, HZ - 2], [HX, 1, HZ], 0.6] }); };
 // ---------------- 19.6 e 19.7b · a avenida, um ano depois: quem está em volta da vaca
 const XV = -104, SV = 0.92;
 const Vizinhos: React.FC<{ c: Ctx; cam: Cam; olha?: number }> = ({ c, cam, olha = 0 }) => { const y = chaoAv(XV), t = c.t, ceu: PoseP = { np: -0.1 - 0.22 * olha, gy: 0.8 * olha, mo: 0.12 + 0.3 * olha, o0: 1 + 0.15 * olha, o1: 1 + 0.15 * olha }, VP: V3 = [XV - 0.05, y + 0.3, ZA], h = cabB(VACA);
@@ -124,6 +123,10 @@ const s8 = (c: Ctx) => { const u = sm(0, c.d, c.tt), enc = sm(1.9, 2.7, c.tt), q
     <Quase t={c.t} s={S_REAL.quase} p={QF} ry={LE} rabo={0.85 * (1 - 0.55 * enc)} cab={[-0.22, 0.06, 0.26 * enc]} cabP={[0.16 * enc, -0.02 * enc, 0]} f={{ sorri: 0.8 }} />
     <Povo t={c.t} cam={cam.p} x0={XF + 3.1} filas={20} semente={3} /></>, { foco: 2.6, faixa: 60, boke: 0.8, rua: { sombra: { p: [XF + 3, 0.4, ZA], r: 7 } } }); };
 
-export const C19: Plano4[] = [pl("19.1", T("19.1") - 0.14, s1), pl("19.2", T("19.2") - 0.12, s2), pl("19.3", T("19.3") - 0.1, s3), pl("19.4", T("19.4") - 0.12, s4), pl("19.5", T("19.5") - 0.12, s5), pl("19.5b", Tf("19.5") + 0.14, s5b),
-  pl("19.6", T("19.6") - 0.1, s6), pl("19.7", SOBE - 0.35, s7), pl("19.7b", ABRE + 0.5, s7b), pl("19.7c", LUZ - 1.35, s7c), pl("19.8", LUZ - 0.12, s8)];
+// 19.6b · dizem que a ideia foi sua; 19.6c · você jura que foi do Quase. Mão aberta para ele, que nem estava prestando atenção
+const DIZEM = [[TURMA[0], -0.75, -1.05, -0.5], [LIA, -0.62, 0.98, 0.7], [TURMA[4], -1.35, -0.25, 0], [TURMA[6], -1.5, 1.6, 0.55], [TURMA[7], -1.7, -1.75, -0.5]] as [Def, number, number, number][];
+const Roda19: React.FC<{ c: Ctx; cam: Cam; k: number }> = ({ c, cam, k }) => <>{DIZEM.map(([d, dx, dz, r], i) => { const p: V3 = [EUF[0] + dx, chaoAv(EUF[0] + dx), ZA + dz]; return <Alguem key={i} d={d} at={() => ({ p: soma(seq(1, [[0, [[F.alegre, F.sorriso, F.esperanca][i % 3], { m0: [0.1, -0.25, 0.7], m1: [0.1, -0.25, 0.7], h0: "aberta", h1: "aberta", np: 0.14, ny: -0.3 * k * Math.sign(dz) }]]]), { np: 0.05 * Math.sin(c.t * 6 + i), y: 0.02 * Math.abs(Math.sin(c.t * 5 + i * 2)) }), w: { pos: p, ry: LE + r } })} t={c.t} cam={cam.p} seed={i + 2} q={900} />; })}</>;
+const ideia = (c: Ctx, jura: boolean): Saida4 => { const u = c.tt, cam: Cam = jura ? { p: [EUF[0] + 2.0 - 0.06 * u, YF + 0.92, ZA + 0.7], l: [EUF[0], YF + 0.66, ZA + 0.12], fov: 36 } : { p: [EUF[0] + 2.75 - 0.08 * u, YF + 1.15, ZA + 0.55], l: [EUF[0] - 0.3, YF + 0.72, ZA + 0.05], fov: 38 }, q = sm(0.75, 1.0, u), f = (x: number): S => ({ p: jura ? seq(x, [[0, [F.prosa, SENTADO, { m0: M.peito, h0: "aberta", m1: [0.2, -0.45, 0.4], h1: "aberta", mo: 0.1 }]], [0.35, [F.sagaz, SENTADO, { ny: -0.5, gx: -0.6, m0: M.peito, h0: "aberta", m1: [0.3, -0.1, 0.62], h1: "aberta", mo: 0.12 }], 0.2], [1.0, [F.alegre, SENTADO, { ny: -0.55, gx: -0.7, m0: M.peito, h0: "aberta", m1: [0.3, -0.1, 0.62], h1: "aberta" }], 0.2]]) : seq(x, [[0, [F.espanto, SENTADO, { ny: 0.5, gx: 0.6, m0: M.barriga, m1: M.barriga }]], [0.5, [F.vergonha, SENTADO, { ny: -0.45, gx: -0.6, blush: 0.5, m0: M.barriga, m1: M.barriga }], 0.2], [1.05, [F.nervoso, SENTADO, { ny: 0, gx: 0, blush: 0.6, sh: 0.5, m0: M.barriga, m1: M.barriga }], 0.2]]), w: { pos: EUF, ry: LE } }); return naRua(cam, <><CidadeQuieta cam={cam.p} t={c.t} /><LuzCara de={[EUF[0] + 4, 4, ZA + 2]} a={[EUF[0], YF + 0.8, ZA]} k={1.05} c="#ffe2bd" /><Roda19 c={c} cam={cam} k={jura ? q : 0} /><Alguem d={HEROI} at={L(c, f)} t={c.t} cam={cam.p} seed={7} q={1900} /><Quase t={c.t} s={S_REAL.quase} p={QF} ry={LE} rabo={0.5} cab={jura ? [-0.05, mix(0.85, -0.25, q), 0.2 * q] : [0.02, 0.75, 0.05]} f={jura ? { arreg: 0.8 * q, sb: q, gx: 0.5 - 0.4 * q, sorri: 0.3, abre: 0.2 * win(u, 0.95, 1.4) } : { palp: 0.35, gx: 0.5, sorri: 0.4 }} /><Papel c={[EUF[0] - 0.5, YF + 2, ZA]} s={[5, 3, 5]} t={c.t * 0.5} n={26} k={0.035} /></>, { foco: [EUF[0], YF + 0.75, ZA], faixa: 1.6, boke: 1.6, rua: { sombra: { p: [EUF[0], YF + 0.5, ZA], r: 4 } } }); };
+export const C19: Plano4[] = [pl("19.1", T("19.1") - 0.14, s1), pl("19.2", T("19.2") - 0.12, s2), pl("19.3", T("19.3") - 0.1, s3), pl("19.4", T("19.4") - 0.12, s4), pl("19.5", T("19.5") - 0.12, s5), pl("19.5b", T("19.5n1") - 0.14, viraD), pl("19.5c", T("19.5n1", "pru") - 0.32, pruDuda), pl("19.5d", T("19.5n1", "essa") - 0.12, tambem),
+  pl("19.6", T("19.6") - 0.1, s6), pl("19.6b", T("19.6n1") - 0.12, (c) => ideia(c, false)), pl("19.6c", T("19.6n1", "voce") - 0.12, (c) => ideia(c, true)), pl("19.7", SOBE - 0.35, s7), pl("19.7b", ABRE + 0.5, s7b), pl("19.7c", LUZ - 1.35, s7c), pl("19.8", LUZ - 0.12, s8)];
 void O; void salva; void cl; void Traco; void SEMF; void ((_: Saida4) => _);
