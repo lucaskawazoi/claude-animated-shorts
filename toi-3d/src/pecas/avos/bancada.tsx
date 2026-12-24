@@ -1,4 +1,5 @@
 import React from "react";
+import { CaixaCurativos, Curativo, Lanche } from "./lanche";
 import type { Peca } from "../Bancada";
 import { CadeiraBalanco } from "./cadeira";
 import { Varanda } from "./varanda";
@@ -25,4 +26,9 @@ export const PECAS: Peca[] = [
   { nome: "avo-mangueira", cx: [5.6, 6.4, 3.4], ry: 0.35, alto: 0.02, luz: "rua", nova: ({ t }) => <Mangueira t={t} /> },
   { nome: "avo-tronco", cx: [1.6, 1.9, 1.2], c: [0, 0.9, 0], ry: 0.35, alto: 0.05, luz: "rua", nova: ({ t }) => <Mangueira t={t} /> },
   { nome: "avo-muda", cx: [0.7, 1.15, 0.6], ry: 0.4, alto: 0.25, luz: "rua", nova: ({ t }) => <Muda t={t} /> },
+  { nome: "avo-lanche", cx: [0.62, 0.34, 0.3], ry: 0.4, alto: 0.4, nova: () => <><Lanche p={[-0.15, 0, 0]} /><Lanche p={[0.15, 0, 0.02]} outro /></> },
+  { nome: "avo-lanche-a", cx: [0.62, 0.3, 0.3], ry: 0.4, alto: 0.6, nova: () => <><Lanche p={[-0.15, 0, 0]} aberto={1} /><Lanche p={[0.15, 0, 0.02]} outro azul={0.8} /></> },
+  { nome: "avo-caixa", cx: [0.42, 0.3, 0.3], ry: 0.5, alto: 0.5, nova: () => <CaixaCurativos velha={1} tesoura /> },
+  { nome: "avo-caixa-a", cx: [0.42, 0.36, 0.34], ry: 0.5, alto: 0.6, nova: () => <CaixaCurativos abre={1} sobra={16} tesoura /> },
+  { nome: "avo-curativo", cx: [0.16, 0.08, 0.05], c: [0, 0.05, 0], ry: 0.3, parede: true, nova: () => <Curativo p={[0, 0, 0.01]} /> },
 ];
