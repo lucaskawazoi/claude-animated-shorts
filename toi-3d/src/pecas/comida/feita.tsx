@@ -1,4 +1,9 @@
 // COMIDA NO PRATO: pudim (inteiro, com fatias tiradas, o prato que sobrou e a forma), prato feito, pernil da ceia, coxinha e macarrão. Origem no fundo, y = 0 é o tampo (ou o prato, com `prato={false}`).
+// ENCAIXES (m, na escala 1, com a peça em p = 0 e sem giro):
+//   pudim: alto da calda y 0,071 · centro do 1º corte (0,029 · 0,045 · 0,041), a colher entra por ali · fatia no pratinho: alto y 0,068, ponta para −x
+//   prato feito: gema (−0,027 · 0,031 · 0,001) · arroz (−0,02 · 0,022 · 0,02), o garfo entra pela frente · feijão (0,038 · 0,016 · 0,01) · farofa (−0,004 · 0,016 · 0,052)
+//   pernil: ponta do osso (0,223 · 0,164 · 0), onde a mão pega · face do corte x = −0,152 + 0,02 × cortado, centro y ≈ 0,085 · pedaço de pururuca roubado (−0,028 · 0,17 · 0,045)
+//   coxinha: bico (0,008 · 0,118 · 0,003) · boca da mordida y ≈ 0,065, catupiry escorre para (0,02 · 0,06 · 0,025) · macarrão: alto do monte y 0,038 com 120 fios
 import React from "react";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
