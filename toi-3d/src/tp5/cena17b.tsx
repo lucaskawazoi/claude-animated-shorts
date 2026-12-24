@@ -12,7 +12,7 @@ import { S, dia } from "../v4/l1-util";
 import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
 import { Casa, Cx } from "../v4/mundo";
 import { Gato } from "../v4/coisas";
-import { LuzCozinha } from "../v4/lugar-cozinha";
+import { LuzCozinha } from "./cozinha5";
 import { comum } from "../v4/gente-fila";
 import { Mae } from "../elenco/objetos-adultos";
 import { HEROI, MAE } from "./gente5";

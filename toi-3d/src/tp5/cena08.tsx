@@ -12,7 +12,7 @@ import { W, both, mundo } from "../v4/util-l2";
 import { Poeira, tremor } from "../v4/efeitos";
 import { comum } from "../v4/gente-fila";
 import { PomboVoa } from "../v4/lugar-rua";
-import { Cozinha, LuzCozinha, MESA } from "../v4/lugar-cozinha";
+import { Cozinha, LuzCozinha, MESA } from "./cozinha5";
 import { Tigela } from "../v4/coisas-l2";
 import { Entrada } from "../tp2b/lugar-entrada";
 import { Mae } from "../elenco/objetos-adultos";

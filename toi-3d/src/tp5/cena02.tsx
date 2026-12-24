@@ -1,5 +1,6 @@
 // TP5 · cena 02 (casa, antes do vento). A linha n desta cena é `em(2, n)`; direção em `topete-ep2/linha/tp5/direcao.md`. Todo instante sai da fala.
 import React from "react";
+import { arte2 } from "../pecas/arte";
 import { AbsoluteFill } from "remotion";
 import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
 import { Def, F, Pose, PoseP, World, blend, seq, solve } from "../v4/cena-util";
@@ -11,7 +12,7 @@ import { Arbusto, Arvore, Casa, Cx } from "../v4/mundo";
 import { Gato, Toldo } from "../v4/coisas";
 import { NaLente, Poeira, tremor } from "../v4/efeitos";
 import { Criado, LuzQuarto, Poster, Quarto } from "../v4/quarto";
-import { BAT, Cadeira, Cozinha, LuzCozinha, MESA, Mesa } from "../v4/lugar-cozinha";
+import { BAT, Cadeira, Cozinha, LuzCozinha, MESA, Mesa } from "./cozinha5";
 import { Carteira, LUGAR, Sala, senta } from "../v4/lugar-sala";
 import { GuardaChuva, Veu, comum } from "../v4/gente-fila";
 import { PADEIRO, Peixe, Touca } from "../v4/coisas-l5";
@@ -274,7 +275,7 @@ const LuzColher: React.FC<{ alvo: V3; r?: number }> = ({ alvo, r = 1 }) => <LuzC
 const COL: V3 = [0.02, MESA + 0.03, 0.02];
 // Ele está DE COSTAS para nós o tempo todo, sem saco: o rosto não aparece em nenhum quadro. O saco fica na mesa, ao lado do prato, olhando para nós com os furos escuros.
 /** o avental da avó pendurado no batente: cobre os números da régua de altura */
-const PanoBatente: React.FC<{ t: number }> = ({ t }) => <><TM geo={GEO.sph} c="#c98a44" p={[BAT.x, 1.56, BAT.z + 0.05]} s={0.06} /><Pano p={[BAT.x, 0.7, BAT.z - 0.03]} W={0.4} H={0.84} t={t} est={3} vento={0.06} /></>;
+const PanoBatente: React.FC<{ t: number }> = ({ t }) => { const X = arte2() ? 1.3 : BAT.x; return <><TM geo={GEO.sph} c="#c98a44" p={[X, 1.56, BAT.z + 0.05]} s={0.06} /><Pano p={[X, 0.7, BAT.z - 0.03]} W={0.4} H={0.84} t={t} est={3} vento={0.06} /></>; };
 const EUM: V3 = [-0.42, 0, 0.64], SACOM: V3 = [0.66, MESA + 0.335, 0.05], PRATOM: V3 = [0.2, MESA, -0.1], GIRO = 0.3;
 /** a cozinha vista de trás dele: a cadeira, o gato, o prato */
 const CozinhaDeTras: React.FC<{ c: Ctx; cam: Cam; gato?: boolean; onda?: number }> = ({ c, cam, gato, onda = 0 }) => <><Cozinha t={c.t} hora="noite" cam={cam.p} mesa={false} lustre={{ bal: 0.05 * Math.sin(c.t * 1.5) }} /><PanoBatente t={c.t} /><Mesa toalha /><Cadeira p={[EUM[0], 0, 0.8]} ry={PI + GIRO} /><Gato p={[0.02, MESA, -0.36]} ry={0.12} s={0.85} t={c.t} dorme={gato} /><Sopa p={PRATOM} t={c.t} onda={onda} /><Vapor p={[PRATOM[0], MESA + 0.09, PRATOM[2]]} t={c.t} n={5} h={0.34} /></>;

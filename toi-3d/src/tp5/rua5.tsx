@@ -2,6 +2,7 @@
 // `RUA5`: zero no meio da pista, em frente à janela dela; x = leste, +z = sul. Casa deles: parede em z −8,4, janela em x 0, porta em x 2,15. Calçada norte z −4,4 a −2,4; calçada sul 2,3 a 4,5 (a cadeira). Plano de voo: sem `lugar`, coordenada do mundo.
 import { arte2 } from "../pecas/arte";
 import { FilaDeLampioes } from "../pecas/parque/lampiao";
+import { CadeiraEm } from "./cozinha5";
 import React from "react";
 import * as THREE from "three";
 import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
@@ -48,7 +49,11 @@ export const PocaDeLuz: React.FC<{ p: V3; s?: [number, number]; op?: number }> =
 
 // ---------------------------------------------------------------- a cadeira de cozinha
 /** assento em y 0,46; olha para +z. `tomba` 0..1 = cai para trás */
-export const Cadeira5: React.FC<{ p: V3; ry?: number; tomba?: number }> = ({ p, ry = 0, tomba = 0 }) => <group position={p} rotation={[0, ry, 0]}><group position={[0, 0, -0.2]} rotation={[-tomba * (PI / 2), 0, 0]}><group position={[0, 0, 0.2]}><Cx s={[0.46, 0.05, 0.44]} p={[0, 0.46, 0]} c="#ffd23f" rd={0.03} />{[[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]].map(([x, z], i) => <Seg key={i} a={[x, 0.45, z]} b={[x * 1.08, 0, z * 1.1]} r={0.022} c="#e8785a" />)}{[-0.19, 0.19].map((x) => <Seg key={x} a={[x, 0.45, -0.19]} b={[x, 1.0, -0.25]} r={0.022} c="#e8785a" />)}{[0.66, 0.8, 0.95].map((y) => <Cx key={y} s={[0.4, 0.07, 0.03]} p={[0, y, -0.2 - 0.05 * ((y - 0.45) / 0.55)]} c="#ffd23f" rd={0.012} />)}</group></group></group>;
+type Cad5 = { p: V3; ry?: number; tomba?: number };
+/** arte 2: é a cadeira dele, da cozinha da casa (a de fórmica), a mesma peça */
+const CadeiraNova5: React.FC<Cad5> = ({ p, ry = 0, tomba = 0 }) => <group position={p} rotation={[0, ry, 0]}><group position={[0, 0, -0.2]} rotation={[-tomba * (PI / 2), 0, 0]}><group position={[0, 0, 0.2]} scale={[1.2, 0.46 / 0.3425, 1.2]}><CadeiraEm p={[0, 0, 0]} /></group></group></group>;
+export const Cadeira5: React.FC<Cad5> = (p) => (arte2() ? <CadeiraNova5 {...p} /> : <CadeiraVelha5 {...p} />);
+const CadeiraVelha5: React.FC<Cad5> = ({ p, ry = 0, tomba = 0 }) => <group position={p} rotation={[0, ry, 0]}><group position={[0, 0, -0.2]} rotation={[-tomba * (PI / 2), 0, 0]}><group position={[0, 0, 0.2]}><Cx s={[0.46, 0.05, 0.44]} p={[0, 0.46, 0]} c="#ffd23f" rd={0.03} />{[[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]].map(([x, z], i) => <Seg key={i} a={[x, 0.45, z]} b={[x * 1.08, 0, z * 1.1]} r={0.022} c="#e8785a" />)}{[-0.19, 0.19].map((x) => <Seg key={x} a={[x, 0.45, -0.19]} b={[x, 1.0, -0.25]} r={0.022} c="#e8785a" />)}{[0.66, 0.8, 0.95].map((y) => <Cx key={y} s={[0.4, 0.07, 0.03]} p={[0, y, -0.2 - 0.05 * ((y - 0.45) / 0.55)]} c="#ffd23f" rd={0.012} />)}</group></group></group>;
 
 // ---------------------------------------------------------------- as janelas que gritam
 const GRITA = (u: number, i: number): PoseP => ({ ...F.grito, mo: 0.55 + 0.25 * Math.sin(u * 9 + i), m0: [-0.1 + 0.08 * Math.sin(u * 7 + i), 0.12, 0.72], m1: [-0.1 + 0.08 * Math.sin(u * 6 + i * 2), 0.16, 0.72], h0: "aberta", h1: "aberta", ag: 0.1, pit: 0.55, np: -0.08, sweat: 0 });

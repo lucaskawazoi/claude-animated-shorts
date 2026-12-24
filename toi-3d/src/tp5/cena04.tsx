@@ -7,7 +7,7 @@ import { F, M, P, PoseP, seq, soma } from "../v4/cena-util";
 import { W, both, loc, mundo, olha } from "../v4/util-l2";
 import { solve } from "../v4/cena-util";
 import { tremor } from "../v4/efeitos";
-import { Cozinha, LuzCozinha, MESA } from "../v4/lugar-cozinha";
+import { Cozinha, LuzCozinha, MESA } from "./cozinha5";
 import { IRMA } from "../elenco/lia";
 import type { Plano5 } from "./ep5";
 import { em, ln, palavra } from "./tempo";

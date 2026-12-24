@@ -1,0 +1,37 @@
+// TP5 · a rua de noite vista da porta (cena 6), arte 2: as peças da casa por fora (TP3) viram as vizinhas da frente, com cor, telhado e janela diferentes. Zero no centro da sala; z cresce para longe da porta.
+import React from "react";
+import { G, ell } from "../paint";
+import { PI, V3, mix, rnd, sm } from "../v4/num";
+import { Placa, desenho } from "../v4/malha";
+import { Caixa, Copias, P, superficie } from "../pecas/formas";
+import { mat } from "../pecas/materia";
+import { ParedeFora, PortaFora, VAO_JANELA, VAO_PORTA } from "../pecas/fora/parede";
+import { JanelaFora } from "../pecas/fora/janela";
+import { TelhadoFora } from "../pecas/fora/telhado";
+import { VasoFora } from "../pecas/fora/plantas";
+import { PosteLago } from "../pecas/lojas/poste";
+
+const Z0 = 1.84, GUIA1 = Z0 + 1.2, GUIA2 = Z0 + 6.4, CASAS = Z0 + 8.1;
+const ceuT = () => desenho("tp5-ceu-noite", 30, 12, 90, (g: G) => { const c = g.createLinearGradient(0, -6, 0, 6); c.addColorStop(0, "#141252"); c.addColorStop(0.5, "#33308f"); c.addColorStop(0.85, "#6a4fb8"); c.addColorStop(1, "#a06ac0"); g.fillStyle = c; g.fillRect(-15, -6, 30, 12);
+  for (let i = 0; i < 260; i++) { const r = 0.012 + 0.022 * rnd(i) ** 3; g.fillStyle = `rgba(255,248,222,${0.35 + 0.65 * rnd(i * 3)})`; g.beginPath(); ell(g, (rnd(i * 5) - 0.5) * 30, -6 + 9 * rnd(i * 7) ** 1.4, r, r); g.fill(); }
+  const h = g.createRadialGradient(-6.2, -2.9, 0.4, -6.2, -2.9, 2.6); h.addColorStop(0, "rgba(255,244,206,.5)"); h.addColorStop(1, "rgba(255,244,206,0)"); g.fillStyle = h; g.fillRect(-15, -6, 30, 12); g.fillStyle = "#fff3cf"; g.beginPath(); ell(g, -6.2, -2.9, 0.62, 0.62); g.fill(); g.fillStyle = "rgba(226,206,168,.6)"; for (const [x, y, r] of [[-6.35, -3.0, 0.12], [-6.05, -2.75, 0.09], [-6.0, -3.1, 0.07], [-6.3, -2.6, 0.06]]) { g.beginPath(); ell(g, x, y, r, r); g.fill(); }
+  g.fillStyle = "rgba(196,176,236,.22)"; for (const [x, y, w] of [[-3, -1.2, 2.4], [5, -2.4, 3], [9, 0.4, 2.2], [-10, 0.6, 2.6]]) for (let i = 0; i < 5; i++) { g.beginPath(); ell(g, x + (i - 2) * w * 0.24, y + 0.1 * Math.sin(i * 2), w * 0.2, 0.18 + 0.1 * rnd(i + x)); g.fill(); } });
+const halo = () => desenho("tp5-halo2", 1, 1, 200, (g: G) => { const r = g.createRadialGradient(0, 0, 0, 0, 0, 0.5); r.addColorStop(0, "rgba(255,240,180,0.8)"); r.addColorStop(0.25, "rgba(255,196,96,0.34)"); r.addColorStop(1, "rgba(255,160,70,0)"); g.fillStyle = r; g.fillRect(-0.5, -0.5, 1, 1); });
+/** água parada no asfalto: beira torta, chapa lisa que devolve os postes */
+const pocaG = (k: number) => superficie(`tp5-poca${k}`, (u, v) => { const a = u * 2 * PI, r = v * (1 + 0.16 * Math.sin(a * 2 + k) + 0.09 * Math.sin(a * 5 + k * 2)); return [Math.cos(a) * r, 0, Math.sin(a) * r]; }, 40, 4);
+const lajeG = (w: number, d: number) => superficie(`tp5-laje${w}|${d}`, (u, v) => { const e = 0.012, q = (t: number, s: number) => mix(-s / 2, s / 2, t), bx = Math.min(u, 1 - u) * w, bz = Math.min(v, 1 - v) * d, b = sm(0, e, Math.min(bx, bz)); return [q(u, w), -0.014 * (1 - b), q(v, d)]; }, 12, 12);
+const calcada = (z0: number, fundo: number, sem: number) => { const w = 0.62, m = Math.round(fundo / 0.55), d = fundo / m, ms: any[] = []; for (let i = 0; i < 28; i++) for (let j = 0; j < m; j++) { const k = i * 7 + j * 131 + sem; ms.push([[-8.6 + i * w + (j % 2) * w * 0.5, 0.004 * (rnd(k) - 0.5), z0 + d * (j + 0.5)], [0.012 * (rnd(k * 3) - 0.5), rnd(k * 5) > 0.5 ? PI : 0, 0.012 * (rnd(k * 7) - 0.5)], 1, ["#c9b8c4", "#bcaab9", "#d6c5c9", "#b3a2b6"][Math.floor(4 * rnd(k * 11))]]); } return { g: lajeG(w - 0.012, d - 0.012), ms }; };
+type Viz = { x: number; c: string; tel: string; luz: number; ab: number; porta: number; flor: string; vira?: boolean; sem: number };
+const VIZ: Viz[] = [{ x: -7.3, c: "#6fb6d6", tel: "#b0506a", luz: 1, ab: 1, porta: 0, flor: "#ffd23f", sem: 11 }, { x: 0.35, c: "#f2a0a8", tel: "#4f8f8a", luz: 1, ab: 0.75, porta: 0, flor: "#ffffff", vira: true, sem: 23 }, { x: 7.6, c: "#9fce9a", tel: "#d9774a", luz: 0, ab: 0.12, porta: 0, flor: "#ff7fae", sem: 37 }];
+const Vizinha: React.FC<Viz & { t: number }> = ({ x, c, tel, luz, ab, porta, flor, vira, sem, t }) => (<group position={[x, 0.02, CASAS]} rotation={[0, PI, 0]} scale={[vira ? -1 : 1, 1, 1]}>
+  <ParedeFora x0={-3.4} x1={3.0} h={2.8} vaos={[VAO_JANELA, VAO_PORTA]} c={c} marcas={false} lateral={0.6} /><Caixa s={[6.3, 2.7, 0.04]} p={[-0.2, 1.37, -0.62]} m="parede" c="#5a3f7a" sh={false} /><JanelaFora t={t} aberta={ab} luz={luz} /><group position={[VAO_PORTA[0], 0, 0]}><PortaFora porta={porta} dentro="#ffd58a" /></group><TelhadoFora c={tel} sem={sem} uso={false} oitao={c} /><VasoFora p={[1.36, 0, 0.42]} s={0.55} t={t} flor={flor} sem={sem} /></group>);
+
+export const RuaNoiteNova: React.FC<{ cam: V3; t: number; semFundo?: boolean }> = ({ cam, t, semFundo }) => { const [A, B] = React.useMemo(() => [calcada(Z0, GUIA1 - Z0 - 0.14, 3), calcada(GUIA2 + 0.14, CASAS - GUIA2 - 0.1, 57)], []);
+  return (<>
+    {/* calçadas de laje, guia de pedra, asfalto molhado */}{[A, B].map((q, i) => <React.Fragment key={i}><Copias geo={q.g} ms={q.ms} m="concreto" o={{ r: [0.45, 0.8], mancha: 1.2 }} sh={false} /><P geo={superficie(`tp5-cama${i}`, (u, v) => [mix(-8.8, 8.8, u), -0.02, i ? mix(GUIA2, CASAS + 0.3, v) : mix(Z0 - 0.1, GUIA1, v)], 2, 2)} m="terra" c="#4a3a5a" sh={false} /></React.Fragment>)}
+    <Copias geo={superficie("tp5-guia", (u, v) => { const L = 0.98, q = v * 4, y = q < 1 ? mix(-0.13, -0.012, q) : 0, z = q < 1 ? -0.07 + 0.012 * q : mix(-0.045, 0.07, Math.min(1, (q - 1) / 3)); return [(u - 0.5) * L, y, z]; }, 6, 8)} m="pedra" ms={[GUIA1 - 0.07, GUIA2 + 0.07].flatMap((z, k) => Array.from({ length: 18 }, (_, i): any => [[-8.6 + i, 0.002 + 0.006 * (rnd(i + k * 40) - 0.5), z], [0, k ? 0 : PI, 0], 1, ["#d8ccd6", "#c9bccb", "#e2d6da"][i % 3]]))} />
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.1, (GUIA1 + GUIA2) / 2]} receiveShadow material={mat("asfalto", "#6a6590", { r: [0.28, 0.75], mancha: 1.4 })}><planeGeometry args={[18, GUIA2 - GUIA1 + 0.1, 24, 8]} /></mesh>
+    {([[-2.3, 3.7, 0.9, 0.34, 1], [2.9, 5.0, 1.15, 0.42, 2], [0.4, 6.6, 0.7, 0.24, 3], [-5.2, 6.0, 0.9, 0.4, 4]] as const).map(([x, z, a, b, k]) => <P key={k} geo={pocaG(k)} p={[x, -0.094, z]} s={[a, 1, b]} m="esmalte" c="#3b3a78" o={{ r: [0.03, 0.08], gasto: 0, lasca: 0, mancha: 0, poeira: 0 }} sh={false} />)}
+    <Copias geo={superficie("tp5-faixa", (u, v) => [(u - 0.5) * 1.1, 0.0015, (v - 0.5) * 0.11], 8, 2)} m="gesso" ms={Array.from({ length: 7 }, (_, i): any => [[-7.6 + i * 2.5, -0.098, (GUIA1 + GUIA2) / 2], [0, 0.01 * (rnd(i) - 0.5), 0], 1, "#d9d2e6"])} o={{ gasto: 1, mancha: 1.5 }} sh={false} />
+    {semFundo ? null : <><mesh position={[0, 5.2, CASAS + 5]} rotation={[0, PI, 0]}><planeGeometry args={[42, 16]} /><meshBasicMaterial map={ceuT()} toneMapped={false} fog={false} /></mesh>{[-1, 1].map((k) => <mesh key={k} position={[k * 14, 5.2, 6]} rotation={[0, -k * PI / 2, 0]}><planeGeometry args={[24, 16]} /><meshBasicMaterial map={ceuT()} toneMapped={false} fog={false} /></mesh>)}{VIZ.map((v) => <Vizinha key={v.x} {...v} t={t} />)}
+      {[-3.6, 4.2].map((x, i) => <group key={x}><PosteLago p={[x, 0.01, GUIA2 + 0.42]} ry={PI} aceso={1} sem={i + 1} t={t} mato={false} /><Placa t={halo()} p={[x, 2.72, GUIA2 + 0.42]} s={2.6} cam={cam} op={0.6 + 0.03 * Math.sin(t * 9 + i)} o={3} /><pointLight position={[x, 2.6, GUIA2 + 0.2]} color="#ffc070" intensity={5} distance={6} decay={1.5} /></group>)}</>}</>); };

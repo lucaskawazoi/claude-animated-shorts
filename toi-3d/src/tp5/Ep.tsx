@@ -12,7 +12,9 @@ const L: Plano5[][] = [C01, C02, C03, C04, C05, C06, C07, C08.filter((p) => p.id
 /** começo da cena: um respiro antes da primeira linha */
 export const INI = L.map((_, i) => (i ? Math.max(0, LINHAS.find((l) => l.c === String(i + 1).padStart(2, "0"))!.a - 0.3) : 0));
 const cartao = (n: number): Plano5 => ({ id: `vazia-${n}`, t0: INI[n], f: () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#2f86e6", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#fff", fontWeight: 800 }}>{n + 1}</AbsoluteFill> }) });
-export const TODOS5: Plano5[] = L.flatMap((l, i) => (l.length ? l : [cartao(i)])).sort((a, b) => a.t0 - b.t0);
+/** o acabamento comum da arte 2 (palco) soma saturação e contraste pensados para a cozinha clara; aqui há noite e cor forte: tira de volta quase tudo */
+const olho5 = (p: Plano5): Plano5 => ({ ...p, f: (c: any) => { const s = p.f(c); return { ...s, sat: (s.sat ?? 0.08) - 0.12, contraste: (s.contraste ?? 0.03) - 0.07 }; } });
+export const TODOS5: Plano5[] = L.flatMap((l, i) => (l.length ? l : [cartao(i)])).sort((a, b) => a.t0 - b.t0).map(olho5);
 { const ids = new Set<string>(); for (const p of TODOS5) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
 /** plano de cidade (`cidade: true`) é filmado por `FilmeCidade`, com a cidade em volta; os outros, por `Filme`. Os dois recebem a lista inteira: a duração de cada plano é a mesma nos dois */
 export const Ep5: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { fonteVoz.v = VOZ5 as number[]; const fr = useCurrentFrame(), { fps } = useVideoConfig(), t = lista ? lista[Math.min(fr, lista.length - 1)] : fr / fps; let i = TODOS5.length - 1; while (i > 0 && t < TODOS5[i].t0 - 1e-6) i--;
