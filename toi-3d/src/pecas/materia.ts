@@ -98,7 +98,7 @@ vec2 vog(int i, float n, float a) { float r = sqrt((float(i) + .5) / n), t = flo
 float getShadow(sampler2D sm, vec2 sz, float si, float bias, float rad, vec4 c) {
   c.xyz /= c.w; c.z += bias; if (c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1. || c.z > 1.) return 1.;
   vec3 dx = dFdx(c.xyz), dy = dFdy(c.xyz); float det = dx.x * dy.y - dx.y * dy.x; vec2 gz = abs(det) < 1e-12 ? vec2(0.) : clamp(vec2(dy.y * dx.z - dx.y * dy.z, dx.x * dy.z - dy.x * dx.z) / det, -3., 3.);
-  const int NB = ${RAPIDO ? 8 : 18}, NL = ${RAPIDO ? 14 : 36};
+  const int NB = ${RAPIDO ? 5 : 18}, NL = ${RAPIDO ? 9 : 36};
   float a = ignS(gl_FragCoord.xy) * 6.2831853, px = 1.5 / sz.x, busca = clamp(rad * .16, px * 2., .045), s = 0., n = 0.;
   for (int i = 0; i < NB; i++) { vec2 o = vog(i, float(NB), a) * busca; float d = unpackRGBAToDepth(texture2D(sm, c.xy + o)); if (d < c.z + dot(gz, o) - .0006) { s += d; n += 1.; } }
   if (n < .5) return 1.; float pen = clamp((c.z - s / n) * rad, px, .055), l = 0.;

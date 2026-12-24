@@ -15,7 +15,8 @@ const Jogos: React.FC = () => <>{(["eu", "vo", "avo", "lia", "mae"] as Quem[]).m
 export const PECAS: Peca[] = [
   { nome: "mesajantar", cx: [2.16, 0.9, 1.7], c: [0, 0.45, 0], ry: 0.35, alto: 0.42, luz: "noite", nova: ({ t }) => <MesaCozinha t={t} /> },
   { nome: "mesanua", cx: [2.16, 0.53, 1.1], ry: 0.35, alto: 0.5, nova: () => <MesaNua /> },
-  { nome: "mesagaveta", cx: [0.5, 0.5, 1.0], c: [-1.0, 0.36, 0.05], ry: -1.05, alto: 0.12, nova: () => <MesaNua /> },
+  { nome: "mesagaveta", cx: [0.3, 0.3, 0.42], c: [-1.0, 0.42, 0.03], ry: -1.0, alto: 0.16, nova: () => <MesaNua /> },
+  { nome: "mesaposta", cx: [0.62, 0.3, 0.4], c: [0.02, 0.56, 0.12], ry: 0.3, alto: 0.6, luz: "noite", nova: ({ t }) => <MesaCozinha t={t} semCadeira={["mae"]} /> },
   { nome: "mesaraio", cx: [0.34, 0.26, 0.2], c: [-0.42, 0.42, 0.5], ry: -0.25, alto: 0.02, nova: () => <group rotation={[0, Math.PI, 0]}><MesaNua /></group> },
   cad("eu", "cadeiraeu", 0.55), cad("vo", "cadeiravo", 0.55), cad("avo", "cadeiraavo", -0.5), cad("lia", "cadeiralia", 0.55, true), cad("mae", "cadeiramae", 0.5),
   { nome: "cadeiramaecostas", cx: [0.46, 0.74, 0.5], c: [0, 0.52, 0.05], ry: 0.4, nova: () => <group rotation={[0, Math.PI, 0]}><Aqui q="mae"><CadeiraCozinha q="mae" /></Aqui></group>, hoje: () => <group rotation={[0, Math.PI, 0]}><Velha q="mae" /></group> },
