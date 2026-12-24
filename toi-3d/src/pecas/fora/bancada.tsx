@@ -14,6 +14,7 @@ import { B as pe } from "./pe";
 export const PECAS: Peca[] = [
   { nome: "parede", ...parede.parede },
   { nome: "portafora", ...parede.portafora },
+  { nome: "porta2", ...parede.porta2 },
   { nome: "janelafora", ...janela.janelafora },
   { nome: "telhado", ...telhado.telhado },
   { nome: "chamine", ...telhado.chamine },
