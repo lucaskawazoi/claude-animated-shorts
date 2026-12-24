@@ -96,7 +96,8 @@ const p1h = (c: C6): Saida => { const { tt, t } = c, n = 0.42, v = ease("io", cl
   return cena(cam, (<><Quarto6 t={para(t, c.t - tt + n, 9)} hora="noite" vento={0} abreCort={0.3} fora={<><Noitinha /><NaJanela t={0} k={30} d={6} dx={-9} dy={3} cara={{ ...CARA.dorme }} /></>} camaLia={<LiaCama t={t} cam={cam.p} q={1536} vira={mix(0.0, 1, v)} pula={0.05 * Math.sin(v * PI)} dx={-0.02 * v} />} luar={0.7} />{v > 0.98 ? <Brilhinhos p={[1.98, 1.2, S6.z + 0.03]} dx={0.055} s={0.02} op={sm(1.1, 1.3, tt)} /> : null}</>), { foco: cabLia, faixa: 0.9, boke: 1.3, alvo: [1.7, 0.8, -1.2], r: 1.5, olho: 0.1, tremor: tremor(tt, [[n, 0.012]]) }); };
 
 // ---------------- 1i · congelados · 1j · um, dois, três ----------------
-const LING: V3[] = [[1.3, 0.75, -3.2], [1.3, 1.22, -2.35], [1.3, 1.3, -1.92], [1.29, 1.22, -1.62], [1.27, 1.04, -1.42]];
+/** nasce na boca dele (≈ 3 m para lá do parapeito), passa por cima do parapeito e pende sobre a Lia */
+const LING: V3[] = [[1.3, 0.72, -5.1], [1.3, 1.22, -2.35], [1.3, 1.3, -1.92], [1.29, 1.22, -1.62], [1.27, 1.04, -1.42]];
 const vesgo = (o: Cara = {}): Cara => ({ o0: 1.2, o1: 1.2, gx: 0, gy: -0.35, pu: 0.62, b: 0.75, a: 0.5, mo: 0.35, mw: 0.5, te: 0.5, lingua: 0, ...o });
 /** a cara dele inteira na janela, vesgo, com a língua no peitoril */
 const Vesgo: React.FC<{ t: number; gx?: number; gy?: number; o?: number }> = ({ t, gx, gy, o = 1.2 }) => (<><Noitinha /><NaJanela olho={0 as any} t={t} k={7} d={3} dy={0.42} cara={{ ...vesgo({ o0: o, o1: o }), gx: gx ?? 0, gy: gy ?? -0.35, cv: gx ? 0.35 : 0.95 }} /></>);
@@ -112,7 +113,7 @@ const p1j3 = (c: C6): Saida => { const { tt } = c, v = ease("out", cl((tt - 0.1)
 
 // ---------------- 1k · ela suspira; os dois soltam o ar ----------------
 const p1k = (c: C6): Saida => { const { tt, t } = c, su = Math.sin(cl(tt / 0.55) * PI), solta = sm(0.4, 0.62, tt), sl = ease("back", cl((tt - 0.5) / 0.2)), cam: Cam = { p: [2.62, 1.02, 0.75], l: [0.86, 0.82, -0.8], fov: 42 };
-  const L = LING.map((p, i) => mix3(p, [1.3, 1.0, -3.2 - 0.2 * (4 - i)], sl)) as V3[];
+  const L = LING.map((p, i) => mix3(p, [1.3, 0.8, -4.3 - 0.2 * (4 - i)], sl)) as V3[];
   return cena(cam, (<><Quarto6 t={t} hora="noite" sem={["dir"]} vaso={null} janela={1} abreCort={0.24} fora={<Vesgo t={t} gy={-0.3} o={mix(1.2, 0.55, solta)} />} camaLia={<LiaCama t={t} cam={cam.p} q={768} pula={0.025 * su} />} /><Lingua6 P={L} w={0.36} gota={sl > 0.2 ? 0 : 0.085} cai={0.025} /><Vaso6 p={[HP[0], 1.455 - 0.03 * solta, HP[2]]} r={[0, 0.6, 0]} petalas={8} /><Ele at={(v) => ({ p: seq(v, [[0, [PONTA(0)]], [0.36, [F.alegre, { o0: 0, o1: 0, mo: 0.3, mr: 0.8, sh: -0.6, y: 1.12, f0: [0.0, -0.06, 0.05], f1: [0.0, -0.06, 0.05] }], 0.4]], PONTA(0)), w: { pos: HP, ry: PI + 0.5 } })} c={c} cam={cam} q={1024} vida={0.4} /></>), { foco: [1.6, 0.9, -1.2], faixa: 3, boke: 0.8, alvo: [0.8, 0.8, -0.6], r: 2.6, olho: 0.45 }); };
 
 /** a língua volta para dentro e a gota sobra para ele. É o único nojo do filme: ninguém pode gritar */
