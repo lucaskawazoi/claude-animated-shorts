@@ -7,6 +7,8 @@ import { G, ell } from "../paint";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { Def, Pose, World, solve } from "../v4/atuar";
 import { Mao as MaoComum, Nuca, Raio, domo } from "../v4/ator";
+import { fioLiso } from "../v4/malha";
+import { arte2 } from "../pecas/arte";
 import { Vivo } from "../v4/palco";
 import { GEO, TM, desenho, toonM, useTubo } from "../v4/malha";
 import { Confeito } from "../v4/coisas-l5";
@@ -33,7 +35,7 @@ const tinta = (larg: number, base: string, ate: number, chave: string) => () => 
   for (let i = 0; i < n; i++) { const x = -larg / 2 + ((i + 0.3) / n) * larg, y = L(i); g.strokeStyle = AZ_C; g.lineWidth = 0.014; g.lineCap = "round"; g.beginPath(); g.moveTo(x, ate - 0.2); g.lineTo(x, y - 0.07); g.stroke(); } for (let i = 0; i < 9 * larg; i++) { g.fillStyle = i % 4 ? AZ : AZ_E; const r = 0.01 + 0.022 * rnd(i * 5); g.beginPath(); ell(g, (rnd(i * 3) - 0.5) * larg, ate + 0.1 + 0.4 * rnd(i * 11), r, r * 1.3); g.fill(); } });
 const blusaAz = tinta(2, "#17a38f", 0.0, "blusa"), mangaAz = tinta(1, "#17a38f", -0.08, "manga");
 /** o cabelo dele em outra cor (o azul da sexta; o grisalho do ônibus da 19) */
-const cabelo7 = (AZ: string, AZ_C: string): NonNullable<NonNullable<Def["pessoa"]>["Cabelo"]> => ({ sx, sz, tu, lod, gira = 0 }) => (<><TM geo={domo(1.16)} c={AZ} r={[-0.2, 0, 0]} /><Nuca c={AZ} sx={sx} sz={sz} lod={lod} />{[-0.25, -0.085, 0.085, 0.25].map((x, i) => { const P: V3 = [x, 0.275 - Math.abs(x) * 0.13, Math.sqrt(0.2 - x * x) + 0.012]; return <React.Fragment key={i}><TM geo={GEO.sphM} c={AZ} p={P} r={[-0.5, x * 1.2, (i % 2 ? -1 : 1) * 0.3]} s={[0.215, 0.165, 0.115]} ol={0.9} pz={1.7} /><mesh geometry={GEO.sphL} material={toonM(AZ_C)} position={[P[0] - 0.035, P[1] + 0.046, P[2] + 0.041]} rotation={[-0.7, 0, 0.5]} scale={[0.06, 0.02, 0.012]} /></React.Fragment>; })}<group rotation={[0, gira, 0]}><Raio p={[0.02, 0.485, -0.01]} r={[sz * 0.6, 0, -0.14 - sx * 0.7]} c={AZ} b={0.25 + sx * 1.5 + tu} /></group></>);
+const cabelo7 = (AZ: string, AZ_C: string): NonNullable<NonNullable<Def["pessoa"]>["Cabelo"]> => ({ sx, sz, tu, lod, gira = 0 }) => (<><TM geo={domo(1.16)} c={AZ} mat={arte2() ? fioLiso(AZ) : undefined} r={[-0.2, 0, 0]} /><Nuca c={AZ} sx={sx} sz={sz} lod={lod} />{[-0.25, -0.085, 0.085, 0.25].map((x, i) => { const P: V3 = [x, 0.275 - Math.abs(x) * 0.13, Math.sqrt(0.2 - x * x) + 0.012]; return <React.Fragment key={i}><TM geo={GEO.sphM} c={AZ} p={P} r={[-0.5, x * 1.2, (i % 2 ? -1 : 1) * 0.3]} s={[0.215, 0.165, 0.115]} ol={0.9} pz={1.7} /><mesh geometry={GEO.sphL} material={toonM(AZ_C)} position={[P[0] - 0.035, P[1] + 0.046, P[2] + 0.041]} rotation={[-0.7, 0, 0.5]} scale={[0.06, 0.02, 0.012]} /></React.Fragment>; })}<group rotation={[0, gira, 0]}><Raio p={[0.02, 0.485, -0.01]} r={[sz * 0.6, 0, -0.14 - sx * 0.7]} c={AZ} b={0.25 + sx * 1.5 + tu} /></group></>);
 const CabeloAz = cabelo7(AZ, AZ_C);
 /** você no meio do caminho, quarenta e poucos: o mesmo moletom, maior; o topete grisalho (só a janela do ônibus, 19b) */
 export const EUMEIO: Def = { ...HEROI, id: "heroi-meio", k: 0.6, leg: 0.68, hairC: "#7d86ad", hairD: "#4c5480", face: { ...HEROI.face, plaster: false, bags: 0.16 }, pessoa: { ...HEROI.pessoa, Cabelo: cabelo7("#7d86ad", "#c3cae6") } };
