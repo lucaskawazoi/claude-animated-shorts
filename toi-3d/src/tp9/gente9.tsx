@@ -13,6 +13,7 @@ import { DONA_GATO, MAE_TEO, MAGICO, MOTORISTA, PADEIRO, PASSANTES, PREFEITO, VE
 import { comMedidorNovo } from "../pecas/comida/vestir";
 import { Chapeu, QualChapeu } from "../pecas/comida/chapeus";
 import { BoloNaCabeca } from "../pecas/comida/bolo";
+import { casacao } from "../pecas/roupa/casacos";
 import { EM_PE } from "./atua9";
 
 const m = comMedidorNovo;
@@ -20,8 +21,13 @@ const m = comMedidorNovo;
 export const EU = m(HEROI, { k: 0.08, dono: "ele" }), LIA9 = m(LIA, { k: 0.62, dono: "lia", adesivo: true }), TEO9 = m(TEO, { k: 0.3 }), DUDA9 = m(DUDA, { k: 0.34 }), BENTO: Def = m({ ...TURMA[6], id: "bento9", k: 0.4, top: "#ffc42e", topD: "#e08a1a" } as Def, { k: 0.2 });
 const MAE_ = m(MAE, { k: 0.12, dono: "mae" }), AVO_ = m(AVO, { k: 0.3, dono: "vo" }), GIL_ = m(GIL, { k: 0.5 }), NORA_ = m(NORA, { k: 0.4 });
 export const Mae9: React.FC<any> = (p) => <Mae {...p} d={MAE_} />, Avo9: React.FC<any> = (p) => <AvoE {...p} d={AVO_} />, Gil9: React.FC<any> = (p) => <GilE {...p} d={GIL_} />, Nora9: React.FC<any> = (p) => <NoraE {...p} d={NORA_} />;
+/** depois da 14 ninguém usa medidor: `EU0`, `LIA0`… são os mesmos, de peito livre. `MAE_CASACO` = ela com o casaco de volta (15 e 16) */
+const solto = (d: Def): Def => ({ ...d, id: `${d.id}-livre` });
+export const EU0 = solto(HEROI), LIA0 = solto(LIA), TEO0 = solto(TEO), DUDA0 = solto(DUDA), AVO0 = solto(AVO), MAE0 = solto(MAE), GIL0 = solto(GIL), BRENO0 = solto(BRENO_E), TURMA0 = TURMA.map(solto), BENTO0: Def = solto({ ...TURMA[6], top: "#ffc42e", topD: "#e08a1a" } as Def);
+export const MAE_CASACO: Def = { ...MAE, id: "mae-casaco9", hood: false, cord: undefined, segredos: false, nos: false, pessoa: { ...MAE.pessoa!, Peito: undefined, Barra: undefined, roupa2: casacao({ c: "#93508f", forro: "#e8b4e2", aberto: 0.4, por: MAE.pessoa!.roupa2 }) } as Def["pessoa"] };
 /** o cobrador, dono da companhia: comprido, gravata, bigode bem penteado. Ponteiro no zero, teia de aranha, a chave no pescoço */
 export const COB: Def = { ...MAGICO, id: "cobrador9", pessoa: corpoTurma("cobrador9"), k: 0.6, girth: 0.86, leg: 0.98, torso: 1, kind: "jacket", top: "#6a4a8c", topD: "#e2b04a", legs: "#4a3566", shoe: "#2a1c3a", hair: "topo", hairC: "#d8dbe8", hairD: "#a2a7bd", glasses: undefined, face: { ...MAGICO.face, stache: "#c6cadb" } as Def["face"] } as Def;
+export const COB0: Def = { ...COB, id: "cobrador9-livre" };
 export const COBRADOR = m(COB, { k: 0, teia: true, chave: 1 });
 /** ele quarenta anos atrás, sem medidor */
 export const COBRADOR_MOCO: Def = { ...COB, id: "cobrador-moco9", top: "#d8763a", legs: "#3b5a8c", hairC: "#4a2a1a", hairD: "#2f1a10", face: { ...COB.face, stache: "#4a2a1a" } as Def["face"] } as Def;

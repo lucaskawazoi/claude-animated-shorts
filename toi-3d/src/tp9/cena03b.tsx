@@ -26,7 +26,7 @@ export const dorme9 = (o: PoseP = {}, v = 1.7) => (u: number): Pose => soma(seq(
 export const Lia3 = (at: (u: number) => Pose = dorme9({ ny: 0.8, mo: 0.25, mr: 0.5 }, 2.3)) => ({ d: LIA9, p: LL, ry: -H, at, q: 900 });
 export const Ele3 = (at: (u: number) => Pose, o: object = {}) => ({ d: EU, p: LE, ry: H, at, q: 1600, ...o });
 export const CAMAS = { cama: { cs: [[0, 0.1, -0.07, 0.42, 0.07, 0.13], [0, 0.1, 0.07, 0.42, 0.07, 0.13], [0, 0, 0, 0.12, 0.14, 0.17]] as any, dobra: 0.42 } };
-const cam9 = (p: V3, l: V3, fov: number, o: object = {}) => ({ p, l, fov, ...o });
+export const cam9 = (p: V3, l: V3, fov: number, o: object = {}) => ({ p, l, fov, ...o });
 /** um clarão de lua que bate no vidro do medidor a cada «tic» */
 const Tique: React.FC<{ p: V3; k: number }> = ({ p, k }) => <pointLight position={p} color="#ffe6a8" intensity={0.5 + 1.6 * k} distance={1.1} />;
 
@@ -69,11 +69,11 @@ const x103 = ano((cam, nos) => naCozinha(cam, nos, { boke: 1.4, faixa: 0.8, semC
 // ---------------- a corrida que ele imagina ----------------
 // 03y · «Quando o tênis encher, você vai correr.» · deitado, o tênis no peito: o ouro das moedas dança no teto, e ele olha para cima como quem vê um filme.
 const y03 = (c: Ctx): Saida => { const { t, tt, d } = c, cam = cam9([mix(-2.02, -1.96, tt / d), mix(1.72, 1.82, tt / d), mix(-0.62, -0.7, tt / d)], [-2.02, 0.84, -1.26], 38); return noQuarto(cam, <><Ouro p={[-1.76, 1.36, -1.14]} k={1.3 + 0.35 * Math.sin(t * 5)} /><TenisVelho p={[-1.72, 0.98, -1.2]} r={[0.1, 1.2, 0.06]} s={1.1} cheio={0.94} /><Gente c={c} cam={cam} G={[Ele3((u) => soma(seq(u, [[0, [SERIO, DEITA, { ny: -0.2, np: 0.1, gy: 0.3 }]], [0.5, [SERIO, DEITA, { ny: -0.12, np: 0.0, gy: 0.7, o0: 1.08, o1: 1.08, b0: 0.25, b1: 0.25 }], 0.5]]), { cp: 0.03 * Math.sin(u * 1.7) }), { w: () => ({ w1: [[-1.72, 1.0, -1.1], 1], w0: [[-1.62, 1.0, -1.32], 1] }) })]} /></>, { quarto: { ...CAMAS, sem: ["teto"] }, faixa: 0.7, boke: 1 }); };
-const Z = -2.6, X0 = -128, V = 6.4, CORRE = 13.5;
+export const Z = -2.6; const X0 = -128, V = 6.4, CORRE = 13.5;
 /** o segundo do FILME em que o sonho começa: os três planos são a mesma corrida */
 const SONHO = palavra(3, 13, "Da") - 0.12;
 const xis = (t: number) => X0 + V * (t - SONHO);
-const corre9 = (o: PoseP = {}) => (u: number): Pose => ({ ...seq(0, [[0, [SERIO, corre(u * CORRE, 1.05), { mc: -0.42, ms: -0.2, o0: 0.95, o1: 0.95, b0: -0.15, b1: -0.15, tu: 1.2, h0: "punho", h1: "punho" }, o]]]) });
+export const corre9 = (o: PoseP = {}) => (u: number): Pose => ({ ...seq(0, [[0, [SERIO, corre(u * CORRE, 1.05), { mc: -0.42, ms: -0.2, o0: 0.95, o1: 0.95, b0: -0.15, b1: -0.15, tu: 1.2, h0: "punho", h1: "punho" }, o]]]) });
 export const Sonho = { cidade: true as const, hora: 17.3, sem: ["transito", "passeio", "avenida"] };
 const Torcida: React.FC<{ c: Ctx; cam: Saida["cam"]; de: number; ate: number }> = ({ c, cam, de, ate }) => <Plateia t={c.t} cam={cam.p} rua="Avenida" de={de} ate={ate} passa={(t) => xis(t)} filas={3} cheia={1} faisca={0.2} />;
 // 03z · «Da padaria até a ponte.» · ele correndo DE VERDADE, na nossa cara, o topete deitado de vento, a calçada lotada dos dois lados. É sonho: tudo dourado.
