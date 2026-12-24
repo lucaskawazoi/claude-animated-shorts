@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { PI, V3, cl, mix, rnd } from "../v4/num";
 import { Ciscos } from "../v4/efeitos";
 import type { Hora } from "../v4/quarto";
-import { Caixa, Cano, Chapa, P, Parafuso } from "../pecas/formas";
+import { Caixa, Cano, Chapa, P, Parafuso, superficie } from "../pecas/formas";
 import { mat } from "../pecas/materia";
 import { CE, CLI, HoraQ, JN, S6 } from "../pecas/quarto/medidas";
 import { Assoalho, LuzDaJanela, ParedeQ, TINTA, Teto } from "../pecas/quarto/sala";
@@ -75,3 +75,6 @@ export const Manta2: React.FC<{ p: V3; ry?: number; s?: number; sobe?: number; t
   React.useEffect(() => () => { g.dispose(); gb.forEach((x) => x.dispose()); }, [g, gb]);
   const mapa = retalhosT(); mapa.wrapS = mapa.wrapT = THREE.RepeatWrapping;
   return (<group position={p} rotation={[0, ry, 0]} scale={s}><P geo={g} m={mat("algodao", "#ffffff", { map: mapa, uv: [2, 1.1], varia: 0.1, gasto: 0.1, lado: THREE.DoubleSide })} />{gb.map((x, i) => <P key={i} geo={x} m="algodao" c="#ffd23f" o={{ m: 0.1, gasto: 0.35 }} />)}</group>); };
+
+/** a manta de retalhos esticada debaixo do caderno (as folhas da lista, de perto): 2 × 1,4 m, com gomo e dobra */
+export const PanoMesa: React.FC = () => { const mapa = retalhosT(); mapa.wrapS = mapa.wrapT = THREE.RepeatWrapping; return <P p={[0, -0.03, 0]} r={[0, 0.2, 0]} geo={superficie("tp8-pano-mesa", (u, v) => { const x = (u - 0.5) * 2, z = (0.5 - v) * 1.4, m = Math.exp(-((x * x) / 0.12 + (z * z) / 0.05)); return [x, 0.009 * Math.min(1, (Math.abs(Math.sin((x * PI) / 0.17)) * Math.abs(Math.sin((z * PI) / 0.17))) ** 0.4) * (1 - 0.8 * m) + (1 - m) * (0.012 * Math.sin(x * 7 + 2 * Math.sin(z * 5)) + 0.006 * Math.sin(z * 19 + x * 6)), z]; }, 160, 110)} m={mat("algodao", "#ffffff", { map: mapa, uv: [2 / 1.36, 1.4 / 1.53], varia: 0.1, gasto: 0.1, lado: THREE.DoubleSide })} />; };

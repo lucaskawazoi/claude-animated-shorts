@@ -3,7 +3,9 @@ import React from "react";
 import * as THREE from "three";
 import { G } from "../paint";
 import { PI, V3, mix, rnd, sm } from "../v4/num";
-import { GEO, desenho } from "../v4/malha";
+import { GEO, TM, desenho } from "../v4/malha";
+import { arte2 } from "../pecas/arte";
+import { Nuvem8 } from "./nuvem-arte";
 import { Caixa, Cano, Copias, P, geo, superficie } from "../pecas/formas";
 import { mat } from "../pecas/materia";
 import { Pelo } from "../pecas/bichos/pelo";
@@ -45,3 +47,13 @@ export const DegrauArte: React.FC = () => <group position={[0, 0, -6.75]}>{([[0.
 // ---------------- 13.15: a janela dele, de dentro, com o patinho no peitoril. Origem no meio do vão
 export const JanelaPato: React.FC<{ t: number }> = ({ t }) => <group><JanelaQ p={[0, 0, 0]} w={1.62} h={1.02} hora="noite" t={t} aberta={0.55} cortina={0} vazada /><group position={[0.5, -0.578, 0.1]} rotation={[0, -0.6, 0]}><PatoBanho s={1.55} /></group></group>;
 void CortinaQ; void VaraoQ;
+
+// ---------------- o que voa e o que se solta
+const folhaG8 = () => superficie("tp8-folha-solta", (u, v) => { const w = Math.sin(PI * (0.06 + 0.94 * v)) ** 0.8, x = (u - 0.5) * w; return [x, 0.16 * Math.sin(v * 3) + 0.5 * Math.abs(x) - 0.12 * v, v - 0.5]; }, 10, 14);
+const nervuraT = (c: string) => desenho(`tp8-folha${c}`, 1, 1, 256, (g: G) => { g.fillStyle = c; g.fillRect(-0.5, -0.5, 1, 1); g.strokeStyle = "rgba(255,240,190,0.65)"; g.lineWidth = 0.035; g.beginPath(); g.moveTo(0, -0.5); g.lineTo(0, 0.46); g.stroke(); g.lineWidth = 0.016; for (let i = 0; i < 6; i++) for (const k of [-1, 1]) { g.beginPath(); g.moveTo(0, -0.4 + i * 0.13); g.lineTo(k * 0.4, -0.18 + i * 0.13); g.stroke(); } g.fillStyle = "rgba(110,60,20,0.4)"; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(rnd(i * 3) - 0.5, rnd(i * 7) - 0.5, 0.02 + 0.05 * rnd(i), 0, PI * 2); g.fill(); } });
+/** folha de árvore no vento: `s` é o comprimento */
+export const Folha8: React.FC<{ p: V3; r: V3; s: number; c: string }> = ({ p, r, s, c }) => arte2() ? <group position={p} rotation={r} scale={s}><P geo={folhaG8()} s={[0.62, 0.62, 1]} m="folha" o={{ map: nervuraT(c), lado: THREE.DoubleSide }} /><Cano pts={[[0, 0, -0.44], [0.02, 0.03, -0.6], [0, 0.02, -0.72]]} d={0.03} m="casca" c="#8a5a34" /></group> : <TM geo={GEO.sph} c={c} p={p} r={r} s={[s, 0.15 * s, 0.6 * s]} ol={0.6} />;
+/** baforada: bolinha na arte velha, um tufo de nuvem na nova. `s` é o diâmetro */
+export const Puf8: React.FC<{ p: V3; s: V3 | number; i?: number; c?: string; ol?: number; noite?: boolean }> = ({ p, s, i = 0, c = "#ffffff", ol = 0.6, noite = true }) => { const e: V3 = typeof s === "number" ? [s, s, s] : s; return arte2() ? <group position={p} rotation={[0, i * 1.3, 0.3 * (i % 3) - 0.3]} scale={[0.3 * e[0], 0.52 * e[1], 0.42 * e[2]]}><Nuvem8 p={[0, 0, 0]} s={1} n={i % 4} longe tom={noite ? { luz: "#f3f1ff", som: "#7f86d8", base: "#6a70c4", longe: [400, 900] } : { longe: [400, 900] }} /></group> : <TM geo={GEO.sphL} c={c} mk="skin" p={p} s={s} ol={ol} />; };
+const pipocaG = () => geo("tp8-pipoca", () => { const g = new THREE.IcosahedronGeometry(0.5, 3), a = g.attributes.position, v = new THREE.Vector3(), B = [[0.6, 0.5, 0.2], [-0.6, 0.4, 0.3], [0.1, -0.2, 0.9], [0, 0.8, -0.5], [-0.3, -0.6, -0.6], [0.7, -0.5, -0.2]].map((q) => new THREE.Vector3(...(q as V3)).normalize()); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).normalize(); const m = Math.max(...B.map((b) => b.dot(v))); v.multiplyScalar(0.24 + 0.34 * sm(0.55, 0.95, m)); a.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; });
+export const Pipoca8: React.FC<{ p: V3; s: number; i: number }> = ({ p, s, i }) => arte2() ? <P geo={pipocaG()} p={p} r={[i, i * 1.7, 0]} s={1.15 * s} m="papel" c={i % 3 ? "#fff3d2" : "#ffe08a"} /> : <TM geo={GEO.sphL} c={i % 3 ? "#fff6dc" : "#ffe59a"} p={p} s={s} ol={0.5} />;
