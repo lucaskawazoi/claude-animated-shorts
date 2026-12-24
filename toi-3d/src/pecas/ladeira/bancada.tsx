@@ -13,7 +13,7 @@ export const PECAS: Peca[] = [
   { nome: "lad-tuba", cx: [0.5, 0.86, 0.3], c: [-0.08, 0.6, 0], ry: 0.3, alto: 0.2, luz: "rua", nova: () => <TubaNova p={[0, 0.425, 0]} /> },
   { nome: "lad-tuba-costas", cx: [0.5, 0.86, 0.3], c: [0.08, 0.6, 0], ry: 0.1, alto: 0.3, luz: "rua", nova: () => <TubaNova p={[0, 0.425, 0]} r={[0, PI - 0.5, 0]} sopra={1} /> },
   { nome: "lad-trombone", cx: [0.36, 0.3, 0.38], c: [0, 0.31, 0.22], ry: 0.95, alto: 0.24, luz: "rua", nova: () => <TromboneNovo p={[0, 0.25, 0]} vara={0.35} /> },
-  { nome: "lad-bumbo", cx: [0.6, 0.7, 0.68], c: [0, 0.45, 0.06], ry: 0.75, alto: 0.2, luz: "rua", nova: () => <><BumboNovo p={[0, 0.455, 0]} bate={[0, 0.4]} /><Baqueta a={[0.42, 0.03, 0.34]} b={[0.3, 0.075, 0.5]} /><Baqueta i={1} a={[-0.1, 0.03, 0.72]} b={[0.1, 0.075, 0.6]} /></> },
+  { nome: "lad-bumbo", cx: [0.6, 0.76, 0.68], c: [0, 0.41, 0.06], ry: 0.75, alto: 0.2, luz: "rua", nova: () => <><BumboNovo p={[0, 0.455, 0]} bate={[0, 0.4]} /><Baqueta a={[0.42, 0.03, 0.34]} b={[0.3, 0.075, 0.5]} /><Baqueta i={1} a={[-0.1, 0.03, 0.72]} b={[0.1, 0.075, 0.6]} /></> },
   { nome: "lad-bumbo-barriga", cx: [0.6, 0.7, 0.68], c: [0, 0.45, 0], ry: 0.7, alto: 0.3, luz: "rua", nova: () => <BumboNovo p={[0, 0.455, 0]} r={[0, PI, 0]} bate={1} /> },
   { nome: "lad-prato", cx: [0.33, 0.34, 0.3], c: [0, 0.25, 0], ry: 0.5, alto: 0.12, luz: "rua", nova: () => <><PratoNovo p={[0.2, 0.25, 0]} r={[0, -0.7, 0]} /><PratoNovo lado={-1} p={[-0.2, 0.25, 0]} r={[0, -1.35, 0]} /></> },
   { nome: "lad-flautim", cx: [0.245, 0.14, 0.12], c: [-0.13, 0.04, 0.07], ry: 0.15, alto: 0.5, luz: "rua", nova: () => <><Flautim p={[0, 0.05, 0]} r={[0.45, 0, 0]} /><Batuta a={[-0.3, 0.02, 0.13]} b={[0.02, 0.012, 0.16]} /></> },
