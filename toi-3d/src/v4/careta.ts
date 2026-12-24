@@ -10,7 +10,7 @@ export type Careta = {
   /** a cabeça toda, com cabelo, orelha e curativo: lugar, giro, tamanho e o quanto o que está embaixo escorrega de lado `cis` */ grupo?: (k: number, t: number) => { p?: V3; r?: V3; s?: V3; cis?: number };
   /** desenho que acompanha a pele (raio 0,5; y para BAIXO) */ pele: (g: G, d: FaceDef, k: number, t: number, f: Face) => void;
   /** desenho na frente do rosto: pode sair da cabeça até 1,3 para cada lado */ casca?: (g: G, d: FaceDef, k: number, t: number, f: Face) => void;
-  /** o desenho já traz o nariz */ semNariz?: boolean; /** sem o curativo e as sardas */ limpa?: boolean };
+  /** o desenho já traz o nariz */ semNariz?: boolean; /** o desenho já traz tudo o que é em volume no rosto: óculos, bigode, orelha */ semExtras?: boolean; /** sem o curativo e as sardas */ limpa?: boolean; /** o que o topete faz, 0..1: fica em pé, murcha, vai no vento (hoje só o herói A) */ cabelo?: { pe?: number; murcha?: number; vento?: number } };
 export const CARETAS: Record<string, Careta> = {};
 export const careta = (f: { ct?: string; cf?: number }): Careta | undefined => (f.ct && (f.cf ?? 0) > 0.02 ? CARETAS[f.ct] : undefined);
 /** a careta já desenha o nariz: o de volume sai (`elenco/rosto/volume.tsx`) */

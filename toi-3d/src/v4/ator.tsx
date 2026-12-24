@@ -241,7 +241,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
             <TM geo={cab ? cab.pele : GEO.esf} c={d.skin} mk="skin" />
             <mesh geometry={cab ? cab.folha : shell} material={face.mat} renderOrder={5} />
             {/* forro: entre um triângulo e outro da pele escapa um pixel; por trás dele tem pele, não a tinta do contorno */}{arte2() ? <mesh geometry={cab && lod < 1 ? cab.pele : GEO.sphL} material={toonM(d.skin, "skin")} scale={cab && lod < 1 ? 0.985 : 0.84} /> : null}
-            {X?.Extras ? <SemNariz.Provider value={!!CT?.semNariz}><X.Extras d={d} p={p} lod={lod} sx={sec[0]} sz={sec[1]} t={t} az={Math.atan2(camH.x, camH.z)} /></SemNariz.Provider> : null}
+            {X?.Extras && !CT?.semExtras ? <SemNariz.Provider value={!!CT?.semNariz}><X.Extras d={d} p={p} lod={lod} sx={sec[0]} sz={sec[1]} t={t} az={Math.atan2(camH.x, camH.z)} /></SemNariz.Provider> : null}
             <Fio.Provider value={d.hairC}>{X?.Cabelo ? <X.Cabelo sx={sec[0]} sz={sec[1]} tu={p.tu} lod={lod} p={p} gira={gira} semBone={semBone} inc={bone} rx={raiox} /> : <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />}</Fio.Provider>
             <Oculos d={d} k={oculos} />
             {cabeca}
