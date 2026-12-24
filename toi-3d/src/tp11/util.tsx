@@ -1,11 +1,14 @@
 // O que as cenas do TP11 têm em comum: tempos tirados da voz (`tempos.json`, montado por linha/tp11/voz/montar.py), atalhos de lugar e a assinatura do filme (a mão que fecha).
 import React from "react";
 import type { Cam, Ctx, Saida } from "../v4/palco";
+import { voz } from "../v4/palco";
+import { fala } from "../v4/atuar";
 import type { SaidaC } from "../cidade/cena";
 import { ancora } from "../cidade/mapa";
 import { LuzQuarto } from "../v4/quarto";
 import { Dir } from "../v4/luz";
 import { V3 } from "../v4/num";
+import { F } from "../v4/cena-util";
 import { Ambiente } from "../pecas/luz";
 import { Cozinha } from "../pecas/cozinha/sala";
 import TEMPOS from "./tempos.json";
@@ -33,3 +36,5 @@ type O = Partial<Saida> & { alvo?: V3; r?: number };
 /** a cozinha (planta em pecas/cozinha/planta.ts); `dia` 1 = manhã, 0 = noite */
 export const naCozinha = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { coz?: Partial<React.ComponentProps<typeof Cozinha>>; dia?: number } = {}): Saida => { const { coz, dia = 1, alvo, r = 2.8, ...s } = o; return { arte: 2, vin: 0.25, ao: 0.25, cam, luz: <><hemisphereLight args={["#fff0dc", "#d8906c", 1.25]} /><Dir dir={[-0.35, 0.9, 0.7]} alvo={alvo ?? cam.l} c="#ffe9c4" i={1.7} r={r} far={16} sombra mole={0.3} /><Ambiente a={dia ? "manha" : "neutro"} i={0.4} /></>, nos: <><Cozinha t={c.t} dia={dia} hora={7} semVapor {...coz} />{nos}</>, ...s }; };
 void LuzQuarto;
+/** a boca dela (ou de quem não é `Vivo`) segue a voz do filme entre `de` e `ate`; no `Vivo` é só `diz={[de, ate]}` */
+export const comFala = <T extends { p: any }>(at: (u: number) => T, de: number, ate: number) => (u: number): T => { const s = at(u); return u >= de && u <= ate ? { ...s, p: fala({ ...F.neutro, ...s.p }, voz(u), u * 21) } : s; };

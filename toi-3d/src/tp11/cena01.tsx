@@ -20,7 +20,7 @@ import { SacoPipoca } from "../pecas/servico/miudezas";
 import { CaminhaoBombeiro } from "../pecas/lojas/bombeiro";
 import { qMao } from "../v4/mao-gigante";
 import { MaoFecha, fecha } from "./coisas-02";
-import { A, NA_TORRE, REL, RR, W, Z, cena } from "./util";
+import { A, NA_TORRE, REL, RR, W, Z, cena, comFala } from "./util";
 
 const seco: PoseP = { sweat: 0, tears: 0, shk: 0 };
 // ---------------- o relógio da cena
@@ -36,13 +36,13 @@ const fr = (s: number) => mix(0.6, 0.81, ease("in", cl((s - 60.72) / 0.5)));
 export const G = (s: number): V3 => { const p = pega(RR, 15 + tic(s), fr(s)); return [REL[0] + p[0], REL[1] + p[1] + 0.03, REL[2] + p[2] + 0.05]; };
 const KM = MAE.k ?? 0.58;
 export const balanca = (t: number, s: number) => 0.045 * Math.sin(t * 1.55) + (s > 60 ? 0.05 * ring(s - 60, 8, 1.4) + 0.16 * (s > 61.22 ? Math.exp(-(s - 61.22) * 1.1) * Math.sin((s - 61.22) * 6.5) : 0) : 0);
-type M1 = { t: number; cam: V3; q?: number; /** poses por cima da cara de tédio, no relógio do filme */ k?: [number, PoseP | PoseP[], number?, Ease?][]; livre?: PoseP; /** o relógio da cena (as cenas 13 a 15 têm o seu) */ Sf?: (t: number) => number; /** [segundo em que ela pula do andaime, de onde] */ salta?: [number, V3]; ganha?: number; /** onde a mão dela segura, em vez do ponteiro (cena 15: a mão dele) */ em?: (t: number) => V3; /** 1 = balança solta, sem o susto do TIC */ calma?: boolean };
+type M1 = { t: number; cam: V3; q?: number; /** poses por cima da cara de tédio, no relógio do filme */ k?: [number, PoseP | PoseP[], number?, Ease?][]; livre?: PoseP; /** o relógio da cena (as cenas 13 a 15 têm o seu) */ Sf?: (t: number) => number; /** [segundo em que ela pula do andaime, de onde] */ salta?: [number, V3]; ganha?: number; /** onde a mão dela segura, em vez do ponteiro (cena 15: a mão dele) */ em?: (t: number) => V3; /** 1 = balança solta, sem o susto do TIC */ /** a boca segue a voz do filme */ diz?: [number, number]; calma?: boolean };
 export const PENDE: PoseP = { ...F.tedio, ...seco, bags: 0.5, o0: 0.55, o1: 0.62, b0: -0.12, b1: 0.45, gx: -0.7, gy: -0.1, ny: -0.3, nr: 0.12, np: 0.02, m1: [0.12, 0.99, 0.1], h1: "punho", m0: [0.5, -0.42, 0.32], h0: "aberta", cr: 0.16, sh: 0.25, rol: 0.07, f0: [0.1, 0.06, 0.16], f1: [-0.04, 0.02, -0.08], p0: 0.7, p1: 0.9 };
 /** ela, pendurada por uma mão, com cara de quem já esteve ali */
-export const Pendura: React.FC<M1> = ({ t, cam, q = 1024, k = [], livre = {}, Sf = S, salta, em, calma }) => {
+export const Pendura: React.FC<M1> = ({ t, cam, q = 1024, k = [], livre = {}, Sf = S, salta, em, calma, diz }) => {
   const at = (u: number) => { const s = calma ? Math.min(59, Sf(u)) : Sf(u), g = em ? em(u) : G(s), a = balanca(u, s), cai = cl((s - 60.72) / 0.25) * Math.exp(-Math.max(0, s - 61.3) * 0.55), L: V3 = [-0.6 * KM, -2.6 * KM, 0], c = Math.cos(a), se = Math.sin(a), pe = (f: number) => cai * Math.sin(u * 15 + f);
     const p = seq(u, [[-9, [PENDE, livre]], ...(k as any)]), pula = (x: V3): V3 => { if (!salta) return x; const j = cl((u - salta[0]) / 0.34), m = mix3(salta[1], x, j); return [m[0], m[1] + 0.5 * Math.sin(PI * j), m[2]]; }; return { p: { ...p, rol: p.rol - a * 0.4, f0: [p.f0[0], p.f0[1] + 0.16 * cl(pe(0)), p.f0[2] + 0.26 * pe(0)] as V3, f1: [p.f1[0], p.f1[1] + 0.16 * cl(pe(PI)), p.f1[2] + 0.26 * pe(PI)] as V3 }, w: { pos: pula([g[0] + L[0] * c - L[1] * se, g[1] + L[0] * se + L[1] * c, g[2] + 0.17]), ry: -0.12, k: KM, w1: [g, salta ? cl((u - salta[0] - 0.16) / 0.12) : 1] as [V3, number] } }; };
-  const s = Sf(t); return <Mae at={at} t={t} t0={0} cam={cam} q={q} seed={2} vida={0.5} a={() => ({ vida: 0.5, chave: false, solta: 0.45 })} ol={s > 1 ? 1 : 1} />; };
+  const s = Sf(t); return <Mae at={diz ? comFala(at, diz[0], diz[1]) : at} t={t} t0={0} cam={cam} q={q} seed={2} vida={0.5} a={() => ({ vida: 0.5, chave: false, solta: 0.45 })} ol={s > 1 ? 1 : 1} />; };
 /** o que cai do cinto dela até a praça: a chave inglesa */
 export const CHAVE_CAI = 61.32;
 export const Chave: React.FC<{ s: number }> = ({ s }) => { if (s < CHAVE_CAI) return null; const u = s - CHAVE_CAI, y = Math.max(0.05, 8.35 - 4.9 * u * u), noChao = y <= 0.05, g = noChao ? 1.35 : u; return <ChaveInglesa p={[0.95 + 0.28 * g, y, 0.75 + 0.62 * g]} r={noChao ? [PI / 2, 0.4, 0] : [g * 5.2, 0.4 + g * 1.3, g * 3.1]} s={1.15} />; };
@@ -124,7 +124,7 @@ const n = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.12, 1.12, 9.35], [
 export const OLHA: PoseP = { gx: -0.15, gy: -0.75, ny: -0.1, np: 0.24, nr: 0.05, o0: 0.68, o1: 0.7 };
 const o = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.3, 1.6, 7.6], [0.2, 5.2, 0], 44], [1.05, [1.0, 8.5, 2.6], [0.72, 9.05, 0.5], 32, "io"], [1.7, [1.0, 8.55, 2.5], [0.72, 9.07, 0.5], 31, "out"]]); return quadro(c, cam, null, { semLargo: true, foco: [0.8, 8.7, 0.6], faixa: 2, rastro: 0.7, mae: { q: 2048, livre: OLHA }, sombra: { p: [0.8, 8.5, 0.4], r: 4 } }); };
 /** «Os patos!»: a mão livre mostra o tamanho do absurdo */
-const p = (c: Ctx): SaidaC => { const t1 = A("1.12"), cam = via(c.tt, [[0, [1.35, 8.75, 3.2], [0.52, 8.98, 0.5], 33], [2.1, [1.25, 8.8, 2.95], [0.52, 8.98, 0.5], 32, "io"]]); return quadro(c, cam, null, { semLargo: true, foco: [0.8, 8.6, 0.6], faixa: 2, mae: { q: 2048, livre: OLHA, k: [[t1 + 0.05, [F.grito, seco, { np: 0.16, gy: -0.7, gx: -0.15, m0: [0.95, 0.35, 0.3], h0: "aberta", sh: 0.5 }], 0.13], [t1 + 0.72, [F.bravo, seco, { np: 0.2, gy: -0.7, m0: [0.7, -0.05, 0.55], h0: "aberta", mo: 0.1 }], 0.2], [t1 + 1.35, [F.tedio, seco, { np: 0.22, gy: -0.7, nr: 0.16, m0: [0.55, -0.35, 0.4], h0: "aberta" }], 0.25]] }, sombra: { p: [0.8, 8.5, 0.4], r: 4 } }); };
+const p = (c: Ctx): SaidaC => { const t1 = A("1.12"), cam = via(c.tt, [[0, [1.35, 8.75, 3.2], [0.52, 8.98, 0.5], 33], [2.1, [1.25, 8.8, 2.95], [0.52, 8.98, 0.5], 32, "io"]]); return quadro(c, cam, null, { semLargo: true, foco: [0.8, 8.6, 0.6], faixa: 2, mae: { q: 2048, diz: [t1 - 0.05, W("1.12", "ela") - 0.1], livre: OLHA, k: [[t1 + 0.05, [F.grito, seco, { np: 0.16, gy: -0.7, gx: -0.15, m0: [0.95, 0.35, 0.3], h0: "aberta", sh: 0.5 }], 0.13], [t1 + 0.72, [F.bravo, seco, { np: 0.2, gy: -0.7, m0: [0.7, -0.05, 0.55], h0: "aberta", mo: 0.1 }], 0.2], [t1 + 1.35, [F.tedio, seco, { np: 0.22, gy: -0.7, nr: 0.16, m0: [0.55, -0.35, 0.4], h0: "aberta" }], 0.25]] }, sombra: { p: [0.8, 8.5, 0.4], r: 4 } }); };
 /** atrás dele, na avenida: sete patos em fila, e o caminhão esperando */
 const AV = 30.7, FURO: [number, number, number] = [0.5, 7.6, -0.24];
 const q = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.5, 1.2, 7.6], [-1.52, 1.02, 16], 18.5], [2.3, [0.42, 1.2, 7.9], [-1.52, 1.02, 16], 17.5, "io"]]), t1 = A("1.12") + 3.35;
