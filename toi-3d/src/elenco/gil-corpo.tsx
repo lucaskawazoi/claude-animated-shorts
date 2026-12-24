@@ -5,6 +5,7 @@
 // o segundo botão e o cadarço de um pé são linha laranja da própria gravata.
 import React from "react";
 import * as THREE from "three";
+import { arte2 } from "../pecas/arte";
 import { G, ell, rrect } from "../paint";
 import { V3, cl, mix, rnd, sm } from "../v4/num";
 import type { Def, Pessoa, Pose } from "../v4/atuar";
@@ -12,6 +13,7 @@ import { GIL8 } from "../v4/coisas-l1";
 import type { AdGil } from "./gil";
 import { C_ORELHA, DOBRA_ORELHA, canela, gau, tecido, varia } from "./panos";
 import { GEO, INK, TM, toonM, useTubo } from "../v4/malha";
+import { GIL_ROUPA } from "../pecas/roupa/gil";
 
 const PI = Math.PI, TW = "#3f8f57", TW_F = "#2f7848", TW_C = "#62ad76", TW_E = "#286640", LAR = "#f0862a", LAR_E = "#c2561a", CREME = "#fff3dc", CAB = "#c6ccdf", CAB_E = "#8b93b0", CAB_C = "#eef1fa", ARO = "#4a3a6a", LILAS = "#8f7ab8", COURO = "#8a5630", OURO = "#f0b93a", CALCA = "#4b5b4a", TINTA = "#33409a";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z], Y1 = V(0, 1, 0);
@@ -160,7 +162,7 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az, sx }) => { const x 
   return (<>{nz ?? <><TM geo={narizG} c="#ffffff" mk="skin" ol={mix(0.62, 0.9, sm(0.2, 0.8, aa))} />{lod < 2 ? [-1, 1].map((s) => <mesh key={s} geometry={GEO.sphL} material={toonM("#5a4a86")} position={[s * 0.026, -0.1765, 0.548]} rotation={[0, 0, s * 0.3]} scale={[0.026, 0.009, 0.034]} />) : null}</>}
     {/* testa de quem corrige prova há quarenta anos: duas rugas que sobem com a sobrancelha */}
     {lod < 2 ? ru.map((t, k) => <mesh key={k} geometry={t.set(Array.from({ length: 12 }, (_, n) => { const q = n / 11 - 0.5; return pele(ds * 0.8 + q * (0.86 - 0.2 * k), 0.56 + 0.13 * k + 0.05 * (q < 0 ? p.b0 : p.b1) + 0.03 * Math.cos(q * 7), 0.0015, p); }), (u) => [0.0042 * Math.sin(PI * cl(u, 0.06, 0.94)) + 0.001, 0.0035], V(0, 0, 1))} material={toonM("#b7a6da")} />) : null}
-    {x.semOculos ? null : <>{ol.map(({ s, C, q, e }, k) => { const H = pto(k, s * 0.126, 0.03); return <React.Fragment key={s}><group position={v3(C)} quaternion={q} visible={e > 0.02} scale={Math.max(0.01, e)}><TM geo={aroT} c={ARO} ol={0.45} /><mesh geometry={vidro} material={toonM("#cfe4ff", "skin", undefined, { op: 0.12, side: THREE.DoubleSide })} renderOrder={6} /><mesh position={[-0.048, 0.03, 0.012]} rotation={[0, 0, 0.5]} material={toonM("#ffffff", "skin", undefined, { op: 0.4 })} renderOrder={7}><planeGeometry args={[0.026, 0.12]} /></mesh></group>
+    {x.semOculos ? null : <>{ol.map(({ s, C, q, e }, k) => { const H = pto(k, s * 0.126, 0.03); return <React.Fragment key={s}><group position={v3(C)} quaternion={q} visible={e > 0.02} scale={Math.max(0.01, e)}><TM geo={aroT} c={ARO} ol={0.45} /><mesh geometry={vidro} material={toonM("#cfe4ff", "skin", undefined, { op: arte2() ? 0.05 : 0.12, side: THREE.DoubleSide })} renderOrder={6} /><mesh position={[-0.048, 0.03, 0.012]} rotation={[0, 0, 0.5]} material={toonM("#ffffff", "skin", undefined, { op: arte2() ? 0.22 : 0.4 })} renderOrder={7}><planeGeometry args={[0.026, 0.12]} /></mesh></group>
       <TM geo={ha[k].set(Array.from({ length: 10 }, (_, n) => { const u = n / 9, ai = Math.atan2(H.x, H.z), e2 = mix(Math.asin(cl(H.y / H.length(), -1, 1)), 0.17, u); return n ? pele(mix(ai, s * 1.6, u), e2, mix(H.length() - 0.5, 0.034, sm(0, 0.3, u)), p) : H; }), () => [0.0105, 0.013], Y1)} c={ARO} ol={0.45} /></React.Fragment>; })}
       <TM geo={pt.set(Array.from({ length: 9 }, (_, n) => { const u = n / 8, m = 1 - u; return V(0, 0, 0).addScaledVector(A, m * m).addScaledVector(topo.clone().multiplyScalar(2).addScaledVector(A, -0.5).addScaledVector(B, -0.5), 2 * u * m).addScaledVector(B, u * u); }), () => [0.0115, 0.0115], Y1)} c={ARO} ol={0.45} /></>}
     {/* orelha grande, de abano */}
@@ -217,7 +219,7 @@ const Pe: NonNullable<Pessoa["Pe"]> = ({ lod, i }) => { const s = i ? 1 : -1, ca
   {lod < 2 ? <>{[0.42, 0.5, 0.58, 0.66].map((v, k) => { const P = cabedal(0, v, s, 0.004); return <TM key={v} geo={GEO.capo} c={cad} p={P} r={[0.5, 0, PI / 2 + (k % 2 ? 0.16 : -0.16)]} s={[0.013, 0.036, 0.013]} ol={0.35} />; })}
     {(() => { const P = cabedal(0, 0.72, s, 0.012); return <group position={P} rotation={[0.55, 0, 0]}>{[-1, 1].map((q) => <React.Fragment key={q}><TM geo={GEO.torF} c={cad} p={[q * 0.04, 0.0, 0.01]} r={[1.2, 0, q * 0.4]} s={[0.07, 0.044, 0.24]} ol={0.4} /><TM geo={GEO.capo} c={cad} p={[q * 0.026, -0.01, 0.036]} r={[1.25, 0, -q * 0.6]} s={[0.011, 0.03, 0.011]} ol={0.35} /></React.Fragment>)}<TM geo={GEO.sphL} c={cad} s={[0.026, 0.02, 0.026]} ol={0.4} /></group>; })()}</> : null}</group>); };
 
-export const CORPO: Pessoa = { forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: coleteM, manga: mangaM, punho: punhoM, perna: pernaM, prof: PROF,
+export const CORPO: Pessoa = { roupa2: { ...GIL_ROUPA, deBlusa: coleteM, dePerna: pernaM }, forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: coleteM, manga: mangaM, punho: punhoM, perna: pernaM, prof: PROF,
   /** perna de compasso: reta até a barra; dali para baixo é meia */ perfilPerna: (u) => mix(1 - 0.03 * u, 0.64, sm(0.76, 0.87, u)),
   /** ombreira no alto, tubo reto; duas dobras duras no cotovelo quando fecha */ ruga: (u, dobra) => 1.02 + 0.1 * gau(u - 0.03, 0.07) + 0.05 * u + 0.17 * dobra * Math.sin((u - 0.5) * 46) * gau(u - 0.5, 0.1) };
 export const NOVO: Partial<Def> = { glasses: undefined, girth: CINT, neck: 0.172, hand: 1.05, aR: 0.09, lR: 0.095, face: { ...GIL8.face, nose: 0, brow: "rgba(0,0,0,0)", bw: 0.001, pesada: 0.9, rx: 0.067, ry: 0.1, my: 0.268, bags: 0.4 } };
