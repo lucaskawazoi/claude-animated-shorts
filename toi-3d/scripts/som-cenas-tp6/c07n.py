@@ -11,4 +11,4 @@ for k in range(9): poe(q("7o3", 0.05 + 0.33 * k), tum(105, 0.16, 0.04, 0.3), -14
 for a, f in ((0.05, 392), (0.38, 523), (0.71, 659), (1.04, 784), (1.7, 659), (2.03, 784)): poe(q("7o3", a), acorde([(0, f), (0, f * 1.26)], 0.3), -17, pan=0.3, nome="corneta")
 poe(W("7.13b", "medalha"), sininho(1760, 1.0), -11, nome="a medalha, no peito errado", heroi=True); poe(q("7o5", 0.08), apito(300, 210, 0.9, vib=0.03), -15, nome="bocejo dele")
 for k in range(6): poe(q("7o5", 0.1 + 0.2 * k), estalo(0.06, 900, 5200, 0.01), -20, pan=-0.6 + 0.25 * k, nome="palmas do povo")
-poe(W("7.13c", "bateu") + 0.12, estalo(0.14, 400, 5600, 0.02) + tum(70, 0.3, 0.1, 0.4), -3, nome="a palma dele estoura", heroi=True); poe(W("7.13c", "bateu") + 0.18, vento(0.7, 250, 3800, 0.9), -9, nome="o vento da palma leva os chapéus")
+poe(W("7.13c", "bateu") + 0.12, estalo(0.14, 400, 5600, 0.02), -4, nome="a palma dele estoura", heroi=True); poe(W("7.13c", "bateu") + 0.12, tum(70, 0.3, 0.1, 0.4), -6); poe(W("7.13c", "bateu") + 0.18, vento(0.7, 250, 3800, 0.9), -9, nome="o vento da palma leva os chapéus")
