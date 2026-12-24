@@ -12,7 +12,7 @@ import { mat } from "../materia";
 import { Pano, camposTronco, canelado, gs, pesosTronco } from "./pano";
 import type { Roupa2, SobreP } from "./Corpo";
 import { linha, mancha } from "./moletom";
-import { BotaoFuros, Em, Folha, Ponto, Pontos, Preso, costura, disco, dupla, eixoDoTronco, fita, naCoxa, quat, relevo } from "./folha";
+import { BotaoFuros, Em, Folha, Ponto, Pontos, Preso, costura, disco, dupla, eixoDoTronco, fita, naCoxa, quat, relevo, semZero } from "./folha";
 
 const ROXO = "#8a55dd", VERDE = "#1fb0a0", VERDE_E = "#158a7d", CREME = "#fff3dc", AMAR = "#ffc93a", PAU = "#d9a05c", MOLHO = "#e8702a";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), Z = V(0, 0, 1), VT = 2 * PI;
@@ -80,7 +80,7 @@ const liso = (c: string, m = 0.05) => mat("algodao", c, { m, gasto: 0 });
 /** guardanapo de xadrezinho em volta da casquinha tostada */
 const xadrez = () => mat("algodao", "#ffffff", { map: dupla("nora-guard", 1, 1, 256, (rel) => (g) => { g.fillStyle = rel ? "#808080" : "#fffdf8"; g.fillRect(-0.5, -0.5, 1, 1); if (!rel) { g.fillStyle = "rgba(224,60,84,0.5)"; for (let i = 0; i < 6; i++) { g.fillRect(-0.5 + i / 6, -0.5, 0.075, 1); g.fillRect(-0.5, -0.5 + i / 6, 1, 0.075); } } }).map, uv: [0.14, 0.1], m: 0.05, gasto: 0, cf: 0.4 });
 const guardG = (() => { let g: THREE.BufferGeometry | null = null; return () => (g ??= new Folha(44, 14).set((u, v) => { const a = (u - 0.5) * 3.5, t = 1 - v, bico = 0.5 + 0.5 * Math.cos(a * 3.4), r = 0.062 + 0.034 * t + 0.012 * Math.sin(a * 6.8 + 1) * t, y = -0.075 + (0.09 + 0.062 * bico) * t; return { p: V(Math.sin(a) * r * 1.25, y, Math.cos(a) * r * 0.42 + 0.006 * Math.sin(y * 60)), fora: V(Math.sin(a), 0.1, Math.cos(a)).normalize() }; }, 0.005).clone()); })();
-const cascaG = (() => { let g: THREE.BufferGeometry | null = null; return () => { if (g) return g; g = new THREE.SphereGeometry(0.5, 48, 32); const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.05 * Math.sin(x * 14 + y * 9) * Math.sin(y * 17 + z * 8) - 0.07 * gs(x + 0.2 * y, 0.05) * (z > 0 ? 1 : 0); p.setXYZ(i, x * k * (1 - 0.18 * y), y * k, z * k); } g.computeVertexNormals(); return g; }; })();
+const cascaG = (() => { let g: THREE.BufferGeometry | null = null; return () => { if (g) return g; g = new THREE.SphereGeometry(0.5, 48, 32); const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.05 * Math.sin(x * 14 + y * 9) * Math.sin(y * 17 + z * 8) - 0.07 * gs(x + 0.2 * y, 0.05) * (z > 0 ? 1 : 0); p.setXYZ(i, x * k * (1 - 0.18 * y), y * k, z * k); } g.computeVertexNormals(); return semZero(g); }; })();
 const Casquinha: React.FC = () => <group><group position={[0.006, 0.055, 0.0]} rotation={[0, 0, 0.3]}><TM geo={cascaG()} c="#c98238" mat={mat("pao", "#d58c3f", { m: 0.1, sob: "#7a3c18", gasto: 0.5 })} s={[0.16, 0.19, 0.07]} ol={0.5} /><mesh geometry={cascaG()} material={mat("pao", "#3a1f12", { m: 0.08, gasto: 0 })} position={[0.024, 0.044, 0.001]} rotation={[0, 0, -0.5]} scale={[0.106, 0.098, 0.0725]} castShadow /></group><TM geo={guardG()} c="#ffffff" mat={xadrez()} ol={0.45} pz={-0.6} /></group>;
 /** novelo com a agulha de crochê espetada */
 const laAmar = () => mat("corda", AMAR, { m: 0.05, nf: 1.2 }), Volta = new THREE.TorusGeometry(0.5, 0.05, 8, 40);
