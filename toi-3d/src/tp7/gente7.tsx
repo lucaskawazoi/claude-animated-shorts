@@ -17,6 +17,7 @@ import { ARTE7 } from "./arte7";
 import { AVO_HEROI_ROUPA, PROF_AVO } from "../pecas/roupa/avo-heroi";
 import { emEstado, tinta as tinta2 } from "../pecas/roupa/estado";
 import { MOLETOM } from "../pecas/roupa/moletom";
+import { mat } from "../pecas/materia";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 export { DUDA, TEO, TURMA };
 
@@ -62,7 +63,9 @@ export const TEM = { comeco: { testa: 1, queixo: 1, mao: 1 } as Tem, /** cenas 2
 const VO7: Def = { ...VELHO, id: "velho7", face: { ...VELHO.face, plaster: false }, ...(ARTE7 === 2 ? { pessoa: { ...VELHO.pessoa, prof: PROF_AVO, roupa2: AVO_HEROI_ROUPA } } : {}) }, VOMANGA: Def = { ...VO7, id: "velho7m", manga: 0.5 };
 /** pijama listrado de manga curta: as noites (4, 8, 12) */
 const pijT = (w: number) => desenho(`pijama7-${w}`, w, 1, 400, (g: G) => { g.fillStyle = "#fff3dc"; g.fillRect(-w / 2, -0.5, w, 1); for (let x = -w / 2; x < w / 2; x += 0.1) { g.fillStyle = "#17a38f"; g.fillRect(x, -0.5, 0.032, 1); g.fillStyle = "#e8812c"; g.fillRect(x + 0.05, -0.5, 0.01, 1); } if (w > 1.5) { g.fillStyle = "#ffffff"; g.fillRect(-0.03, -0.5, 0.06, 1); for (let y = -0.4; y < 0.5; y += 0.2) { g.fillStyle = "#e8812c"; g.beginPath(); ell(g, 0, y, 0.015, 0.015); g.fill(); } } });
-const VOPIJ: Def = { ...VO7, id: "velho7p", manga: 0.4, legs: "#f4e6c8", pessoa: { ...VELHO.pessoa, Gola: ({ lod }) => <TM geo={GEO.tor} c="#fff3dc" p={[0, 0.0, 0]} r={[PI / 2 - 0.12, 0, 0]} s={[0.36, 0.34, 0.8]} ol={lod < 2 ? 0.8 : 0.5} />, blusa: () => toonM("#ffffff", "body", pijT(2)), manga: () => toonM("#ffffff", "body", pijT(1)), punho: () => toonM("#17a38f", "body"), perna: () => toonM("#ffffff", "body", pijT(1)) } };
+/** arte 2: flanela de verdade, com a listra no fio */
+const pijM = (w: number) => (ARTE7 === 2 ? mat("algodao", "#ffffff", { map: pijT(w), m: 0.1, gasto: 0.3 }) : toonM("#ffffff", "body", pijT(w)));
+const VOPIJ: Def = { ...VO7, id: "velho7p", manga: 0.4, legs: "#f4e6c8", pessoa: { ...VELHO.pessoa, Gola: ({ lod }) => <TM geo={GEO.tor} c="#fff3dc" p={[0, 0.0, 0]} r={[PI / 2 - 0.12, 0, 0]} s={[0.36, 0.34, 0.8]} ol={lod < 2 ? 0.8 : 0.5} />, blusa: () => pijM(2), manga: () => pijM(1), punho: () => (ARTE7 === 2 ? mat("algodao", "#17a38f", { m: 0.1 }) : toonM("#17a38f", "body")), perna: () => pijM(1) } };
 export const VOS = { dia: VO7, manga: VOMANGA, pijama: VOPIJ };
 /** ele, com as cicatrizes daquele momento. `roupa`: "dia" · "manga" (arregaçada: quando o braço conta) · "pijama" · `hora` do relógio (4h12 até a 16l; depois [4, 13]) */
 export const Vo: React.FC<Omit<React.ComponentProps<typeof Vivo>, "d"> & { tem: Tem; roupa?: keyof typeof VOS; hora?: [number, number] }> = ({ tem, roupa = "dia", hora = [4, 12], ...r }) => (<Hora.Provider value={hora}><Marcas.Provider value={{ rosto: [tem.testa ?? 0, tem.queixo ?? 0, tem.bochecha ?? 0], mao: tem.mao ?? 0 }}><Vivo {...(r as any)} d={VOS[roupa]} /></Marcas.Provider></Hora.Provider>);
