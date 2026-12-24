@@ -3,6 +3,7 @@
 // Coordenadas da calçada (`AV`): x = leste, z = sul; a pista vai de z −1,1 a −11. O vento sopra para leste (+x).
 import { Seg, TM, Cx } from "./prim5";
 import React from "react";
+import * as THREE from "three";
 import { Cam, Ctx, Vivo } from "../v4/palco";
 import type { SaidaC } from "../cidade/cena";
 import { F, Pose, PoseP, World, corre, seq, soma, solve } from "../v4/cena-util";
@@ -31,11 +32,13 @@ export const sopra = (t: number): PoseP => ({ tu: 0.35 + 0.2 * Math.sin(t * 13) 
 export const Ele: React.FC<{ c: Ctx; cam: Cam; at: At; q?: number; children?: React.ReactNode } & Record<string, any>> = ({ c, cam, at, q = 700, children, ...r }) => <Vivo d={HEROI} at={at} t={c.t} t0={c.t - c.tt - 1} cam={cam.p} q={q} seed={1} {...r} />;
 export const ENCOLHE: PoseP = { sh: 1, ag: 0.22, cp: 0.24, np: 0.3 };
 
+/** vira o saco de frente para a lente, com um balanço por cima: a cara pintada tem de se ler desde o primeiro quadro do filme */
+const praLente = (p: V3, olho: V3, bal: V3): V3 => { const e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(...olho), new THREE.Vector3(...p), new THREE.Vector3(0, 0, 1)).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...bal)))); return [e.x, e.y, e.z]; };
 // 01a · «O vento acabou de levar o seu rosto.» · de cima, bem perto: o saco sobe girando na nossa direção, com aquele sorriso torto; embaixo dele, uma mão esticada que quase pega. O saco tapa o rosto o tempo todo; no fim o sorriso enche a tela e vira céu.
 const p01a: P5 = (c) => { const { t, tt } = c, u = tt / c.d, cam: Cam = { p: [0.55, 3.55 + 0.25 * u, -1.35], l: [0.02, 0.7, 0.02], fov: 48 - 6 * u, roll: 0.08 * Math.sin(tt * 1.6) }, k = 0.12 + 0.12 * tt + 0.72 * ease("in", cl((tt - 0.25) / (c.d - 0.2)));
   const at: At = (q) => { const v = q - t + tt, b = 0.05 * Math.sin(v * 11); return { p: { ...seq(v, [[-0.3, [F.susto, { m1: [0.2, 1.0, 0.1], m0: [0.5, 0.2, 0.4], h0: "aberta", h1: "aberta", np: -0.35, nk: 0.12, p0: 0.6, p1: 0.6, sweat: 0, sq: 0.08 }]], [0.75, [{ m1: [0.05, 0.75, 0.2], m0: [0.1, 0.95, 0.25], y: 0.02 }], 0.16], [1.15, [{ m1: [0.15, 1.05, 0.1], m0: [-0.05, 0.6, 0.45], y: 0.16, sq: 0.14 }], 0.14, "back"], [1.7, [{ y: 0, sq: -0.05, m0: [0.0, 0.85, 0.35], m1: [-0.05, 0.95, 0.3], ag: 0.12 }], 0.16]]), ...sopra(q) }, w: { pos: [0 + b * 0.3, 0, 0], ry: NORTE - 0.35 } }; };
   const cab: V3 = [0.01, 1.02, -0.02], p = mix3(cab, cam.p, k), g = add3(p, [0.05 * Math.sin(tt * 5) * (1 - u), 0, 0]);
-  return { cam, foco: g, faixa: 1.2, boke: 1.2, nos: <><Ele c={c} cam={cam} at={at} /><SacoVoa p={g} r={[-0.95 + 0.12 * Math.sin(tt * 3), 0.15 + 2.6 - 2.6 * 1, 0.35 * Math.sin(tt * 2.4) + 0.1]} t={t} ppu={620} /><Vento c={[0, 1.6, -0.3]} t={t} n={20} s={[7, 2.8, 3]} /><Banca p={[2.4, 0, 1.0]} t={t} /></> }; };
+  return { cam, foco: g, faixa: 1.2, boke: 1.2, nos: <><Ele c={c} cam={cam} at={at} /><SacoVoa p={g} r={praLente(g, cam.p, [-0.32 * Math.exp(-tt * 1.8) + 0.12 * Math.sin(tt * 3), 0.22 * Math.sin(tt * 3.7), 0.1 + 0.42 * Math.exp(-tt * 1.3) * Math.cos(tt * 6.5)])} t={t} ppu={620} /><Vento c={[0, 1.6, -0.3]} t={t} n={20} s={[7, 2.8, 3]} /><Banca p={[2.4, 0, 1.0]} t={t} /></> }; };
 // 01b · «Ele está voando por cima da avenida, com um sorriso torto.» · o saco se afasta da lente e a cidade inteira aparece embaixo dele: carros, varais, gente do tamanho de um dedo. Um pombo voa junto, de olho, e tenta entrar.
 const rotaB = (u: number): V3 => [mix(-7, 12, u) , 9.6 + 1.6 * Math.sin(u * 5.2), -6.4 + 1.1 * Math.sin(u * 7.5)];
 const p01b: P5 = (c) => { const { t, tt } = c, u = tt / c.d, s = rotaB(u), d = mix(0.62, 2.7, ease("out", cl(tt / 1.1))), cam: Cam = { p: add3(s, [d, 0.14 * d, 0.42 * d]), l: add3(s, [-3 * sm(0, 1.2, tt), -0.9 * sm(0, 1.2, tt), 0]), fov: 50, roll: 0.1 * Math.sin(tt * 1.5) }, ent = sm(1.5, 2.3, tt) - sm(2.9, 3.1, tt), pb: V3 = add3(s, mix3([-0.9, 0.55 + 0.1 * Math.sin(tt * 9), 0.75], [-0.02, -0.52, 0.1], ent));
