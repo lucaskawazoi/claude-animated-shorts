@@ -18,8 +18,8 @@ const p = (c: Ctx): SaidaC => { const cam = { p: [X, 1.06, Z + 2.75] as V3, l: [
   const n = { t: c.t, t0: 0, cam: cam.p, vida: 0, semMola: true } as const;
   return { cam, foco: [X, 1.2, Z + 0.2], faixa: 3, boke: 0.7, nos: <>
     <Vivo d={HEROI as Def} at={A([X - 0.5, 0.2, Z + 0.3], 0.42, { ...F.espanto, gx: 0.75, gy: 0.05, ny: 0.3, nr: 0.06, mo: 0.5, m0: [0.42, 0.2, 0.5], h0: "aberta", m1: [0.5, 0.16, 0.55], h1: "aberta" })} {...n} q={2048} seed={1} />
-    <Vivo d={AVO_CAPA} at={A([X + 0.5, 0.06, Z + 0.12], -0.3, { ...F.sagaz, o0: 1, o1: 1, gx: -0.1, gy: 0.02, ny: 0.24, nr: -0.1, mc: 0.9, mw: 0.62, b1: 0.45, m0: [0.16, 0.5, 0.62], h0: "aberta", m1: [0.2, -0.5, 0.4], h1: "solta" })} {...n} q={2048} seed={2} />
-    <AvoE at={A([X + 0.0, 0.3, Z - 2.3], 0.05, { ...F.susto, ...both([0.4, 0.5, 0.4], "aberta") })} {...n} q={1024} seed={3} />
-    <Vivo d={TEO} at={A([X - 1.72, 0.12, Z - 2.0], 0.5, { ...F.espanto, gx: 0.6, ...both([-0.1, -0.1, 0.4], "punho") })} {...n} q={1024} seed={4} />
+    <Vivo d={AVO_CAPA} at={A([X + 0.5, 0.06, Z + 0.12], -0.3, { ...F.sagaz, o0: 1, o1: 1, gx: -0.1, gy: 0.02, ny: 0.24, nr: -0.1, mc: 0.9, mw: 0.62, b1: 0.45, m0: [0.1, 0.4, 0.68], h0: "aberta", m1: [0.2, -0.5, 0.4], h1: "solta" })} {...n} q={2048} seed={2} />
+    <AvoE at={A([X - 0.08, 0.3, Z - 2.3], 0.05, { ...F.susto, ...both([0.4, 0.5, 0.4], "aberta") })} {...n} q={1024} seed={3} />
+    <Vivo d={TEO} at={A([X - 1.72, 0.0, Z - 2.0], 0.5, { ...F.espanto, gx: 0.6, ...both([-0.1, -0.1, 0.4], "punho") })} {...n} q={1024} seed={4} />
     <Vivo d={DUDA} at={A([X + 1.85, 0.16, Z - 2.0], -0.5, { ...F.espanto, gx: -0.6 })} {...n} q={1024} seed={5} /></> }; };
 export const CAPA7 = { id: "capa7", t0: 0, cidade: true, hora: 8.6, semGente: ["casa"], sem: ["transito", "passeio"], f: p } as unknown as Plano7;
