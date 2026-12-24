@@ -79,4 +79,4 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const w = pe
   <Nariz lod={lod} az={az} ri={0.3 * cl(p.mc)} fun={0.5 * w.ra} n={{ y: -0.1, p: [0.056, 0.2, 0.08], osso: [[0.1, 0.007, 0], [0.06, 0.013, 0.022], [0.02, 0.018, 0.045], [-0.016, 0.024, 0.068], [-0.036, 0.024, 0.062], [-0.05, 0.018, 0.03], [-0.05, 0.01, 0]], aresta: 0.9, ol: [0, 0.88], risco: [0.022, 0.0075] }} />
   <Orelhas lod={lod} o={{ x: 0.476, y: -0.062, s: [0.062, 0.17, 0.13], abano: 0.3 }} /></>); };
 const vestido = { pessoa: { forma } } as unknown as Def;
-export const vestir = (d: Def): Def => ({ ...d, hairC: CINZA, hairD: CINZA_E, pessoa: { ...d.pessoa!, forma, Extras, Cabelo }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, nose: 0, blush: 0, brow: "#4a3f3a", proprio: { jeito, olhos, boca: P0.boca } } });
+export const vestir = (d: Def): Def => ({ ...d, hairC: CINZA, hairD: CINZA_E, pessoa: { ...d.pessoa!, forma, Extras, Cabelo }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, nose: 0, blush: 0, brow: "#4a3f3a", proprio: { cores: P0.cores, jeito, olhos, boca: P0.boca } } });

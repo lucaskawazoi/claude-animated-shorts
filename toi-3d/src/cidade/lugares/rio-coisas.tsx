@@ -11,6 +11,7 @@ import { M, Obra, Op, guarda, mescla, rnd } from "../obra";
 import { UC, cidadeM } from "../materia";
 import { arte2 } from "../../pecas/arte";
 import { cidade2M } from "../../pecas/rua/materia-rua";
+import { familias } from "../../pecas/rua/familias";
 import { carroAvenida, guinchoL, onibusFora } from "../../pecas/rua/veiculo";
 import { barcoL, rebocadorL } from "../../pecas/rua/barco";
 import { troca } from "../../pecas/rua/bichos-cidade";
@@ -19,7 +20,7 @@ import { caudaSalta2, peixeSalta2 } from "../../pecas/rua/bichos-mais";
 /** a matéria da cidade com luz rebatida: brinquedo em contraluz continua colorido (amarelo na sombra virava marrom) */
 const CH = new Map<number, THREE.Material>(), cheiaM = (luz: number) => arte2() ? CH.get(-luz) ?? (() => { const m = cidade2M({ luz }); CH.set(-luz, m); return m; })() : CH.get(luz) ?? (() => { const m = cidadeM(), f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("outgoingLight += gEmi;", `outgoingLight += gEmi + diffuseColor.rgb * ${luz.toFixed(3)} * (1. - .68 * uNoite);`); }; const k = m.customProgramCacheKey(); m.customProgramCacheKey = () => `${k}|cheia${luz}`; CH.set(luz, m); return m; })();
 const LA = 60, moldes = new Map<string, THREE.Group>();
-const molde = (nome: string, f: (o: Obra) => void, luz = 0.25) => { const k = arte2() ? `${nome}|2` : nome; let g = moldes.get(k); if (!g) { g = obra(`p-${nome}`, (o) => void o.em([LA, 0, LA], 0, () => f(o)), 1e6, 1e9, 1e9).G; for (const m of g.children as THREE.Mesh[]) { m.position.set(-LA, 0, -LA); m.visible = true; if (m.castShadow) m.material = cheiaM(luz); } moldes.set(k, g); } return g; };
+const molde = (nome: string, f: (o: Obra) => void, luz = 0.25) => { const k = arte2() ? `${nome}|2` : nome; let g = moldes.get(k); if (!g) { g = obra(`p-${nome}`, (o) => void o.em([LA, 0, LA], 0, () => f(o)), 1e6, 1e9, 1e9, true).G; for (const m of g.children as THREE.Mesh[]) { m.position.set(-LA, 0, -LA); m.visible = true; if (m.castShadow) m.material = cheiaM(luz); } familias(g); moldes.set(k, g); } return g; };
 /** objeto desenhado em `Obra` e movido inteiro. O nome é a chave: a mesma peça pode aparecer muitas vezes */
 export const Peca: React.FC<{ nome: string; f: (o: Obra) => void; p?: V3; r?: V3; s?: number | V3; /** luz rebatida 0..1: quanto a peça brilha na própria sombra */ luz?: number; children?: React.ReactNode }> = ({ nome, f, p = [0, 0, 0], r = [0, 0, 0], s = 1, luz, children }) => { const a2 = arte2(), g = React.useMemo(() => molde(nome, f, luz).clone(), [nome, a2]); return <group name={`P ${nome}`} position={p} rotation={r} scale={s as V3}><primitive object={g} dispose={null} />{children}</group>; };
 /** caixa de canto redondo, de brinquedo */
