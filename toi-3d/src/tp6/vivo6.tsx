@@ -14,4 +14,6 @@ export const macio = <S extends { p: Pose }>(at: (u: number) => S, t: number, t0
   return { ...s, p }; };
 /** só o rosto e a cabeça de uma sequência: para o plano que monta o corpo por fora e só escolhe a cara */
 export const caraEm = (u: number, keys: Key[]): PoseP => { const q: any = macio((v) => ({ p: seq(v, keys) }), u, 0)(u).p; return Object.fromEntries([...Object.keys(FACE0), "ny", "np", "nr"].map((k) => [k, q[k]])) as PoseP; };
-export const Vivo: typeof VivoB = (q) => <VivoB {...q} at={macio(q.at, q.t, q.t0)} />;
+/** quem fala com cara de boca estreita (`fofo`) abria um risco preto do nariz ao queixo: enquanto a voz toca a boca tem pelo menos meia largura (entra e sai em 0,12 s) */
+const LARGA = 0.5; export const larga = <S extends { p: Pose }>(at: (u: number) => S, diz?: [number, number]) => (u: number): S => { const s = at(u); if (!diz || s.p.mw >= LARGA) return s; const k = Math.min(1, Math.max(0, (u - diz[0] + 0.12) / 0.12)) * Math.min(1, Math.max(0, (diz[1] + 0.12 - u) / 0.12)); return k <= 0 ? s : { ...s, p: { ...s.p, mw: s.p.mw + (LARGA - s.p.mw) * k } }; };
+export const Vivo: typeof VivoB = (q) => <VivoB {...q} at={larga(macio(q.at, q.t, q.t0), q.diz)} />;
