@@ -7,8 +7,15 @@ import { PECAS as mae } from "./bancada-mae";
 import { Boneco, DOBRA, Dobras, Fila } from "./boneco";
 import { HEROI_PIJAMA } from "./pijama";
 import { PoteNovo } from "./Pote";
+import { MOLETOM } from "./moletom";
+import { MOLETOM_AVESSO } from "./avesso";
+import { BARRO, MOLHADO, desbotado, emEstado, tinta } from "./estado";
+import type { Roupa2 } from "./Corpo";
 import { PECAS as lia } from "./bancada-lia";
 import { PECAS as teo } from "./bancada-teo";
+/** o herói com outra roupa: é assim que um filme troca (o id muda junto) */
+const eu = (k: string, roupa2: Roupa2): Def => ({ ...HEROI, id: `heroi-${k}`, pessoa: { ...HEROI.pessoa, roupa2: { ...HEROI.pessoa!.roupa2, ...roupa2 } } });
+const ESTADOS = [eu("molhado", emEstado(MOLETOM, MOLHADO)), eu("tinta", emEstado(MOLETOM, tinta("#2f6fe0", 0.55))), eu("barro", emEstado(MOLETOM, BARRO)), eu("desbotado", emEstado(MOLETOM, desbotado(0.6)))], AVESSO = eu("avesso", MOLETOM_AVESSO);
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 export const PECAS: Peca[] = [
   { nome: "pote", cx: [0.27, 0.34, 0.27], nova: () => <PoteNovo p={[0, 0, 0]} /> },
@@ -21,6 +28,8 @@ export const PECAS: Peca[] = [
   { nome: "turma-2", cx: [1.9, 1.1, 0.6], c: [0, 0.62, 0], ry: 0.12, alto: 0.08, nova: ({ t }) => <Fila ds={TURMA.slice(6)} t={t} />, hoje: ({ t }) => <Fila ds={TURMA.slice(6)} t={t} /> },
   ...([["moradores-1", [M.PADEIRO, M.MOTORISTA, M.MAQUINISTA, M.PREFEITO, M.BOMBEIROS[0]]], ["moradores-2", [M.PINTOR, M.PIPOQUEIRO, M.MAGICO, M.CARTEIRO, M.VELHINHO]], ["moradores-3", [M.DORRY, M.BROGY, M.DONA_GATO, M.MAE_TEO, M.DONA_PEDALINHO]], ["moradores-4", [M.GOLEIRO, M.CORREDORA, M.VARAL_ELA, M.VARAL_ELE, M.MAE_BEBE]]] as [string, Def[]][]).map(([nome, ds]): Peca => ({ nome, cx: [1.9, 1.3, 0.6], c: [0, 0.78, 0], ry: 0.12, alto: 0.08, nova: ({ t }) => <Fila ds={ds} t={t} passo={0.7} />, hoje: ({ t }) => <Fila ds={ds} t={t} passo={0.7} /> })),
   ...([["passantes-1", M.PASSANTES.slice(0, 4), 0.1], ["passantes-2", M.PASSANTES.slice(4), 0.1], ["passantes-costas", M.PASSANTES, 3.0]] as [string, Def[], number][]).map(([nome, ds, ry]): Peca => ({ nome, cx: [ds.length > 4 ? 3 : 1.7, 1.3, 0.6], c: [0, 0.78, 0], ry: 0.12, alto: 0.08, nova: ({ t }) => <Fila ds={ds} t={t} passo={0.74} ry={ry} />, hoje: ({ t }) => <Fila ds={ds} t={t} passo={0.74} ry={ry} /> })),
+  { nome: "moletom-estados", cx: [1.7, 1.2, 0.6], c: [0, 0.64, 0], ry: 0.12, alto: 0.08, nova: ({ t }) => <Fila ds={ESTADOS} t={t} /> },
+  { nome: "moletom-avesso", cx: [1.1, 0.7, 0.6], c: [0, 0.52, 0], ry: 0.1, alto: 0.1, nova: ({ t }) => <><Boneco d={AVESSO} x={-0.34} t={t} /><Boneco d={{ ...AVESSO, id: "heroi-avesso2" }} x={0.34} ry={2.8} t={t} /></> },
   { nome: "moletom-costas", cx: [0.62, 0.6, 0.5], c: [0, 0.52, 0], ry: 0.3, alto: 0.2, nova: ({ t }) => <Boneco d={HEROI} ry={2.9} t={t} />, hoje: ({ t }) => <Boneco d={HEROI} ry={2.9} t={t} /> },
   ...lia,
   ...mae,
