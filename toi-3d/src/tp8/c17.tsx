@@ -2,7 +2,8 @@
 // O segredo que ninguém comenta: a lâmpada está acesa dentro do casaco; o botão dorme no ombro; onde ficava a montanha nasceu mato.
 import React from "react";
 import { seq, soma, solve } from "../v4/atuar";
-import { F, M } from "../v4/cena-util";
+import { M } from "../v4/cena-util";
+import { F } from "./caras8";
 import { Halo } from "../v4/coisas";
 import { PI, V3, cl, kf, kick, mix, mix3, sm, win } from "../v4/num";
 import { P0, both } from "../v4/util-l2";

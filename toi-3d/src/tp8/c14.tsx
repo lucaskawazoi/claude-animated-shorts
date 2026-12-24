@@ -3,7 +3,7 @@ import { Puf8 } from "./soltas-arte";
 import React from "react";
 import { NINGUEM, SaidaC } from "../cidade/cena";
 import { Pose, corre, seq, soma } from "../v4/atuar";
-import { F } from "../v4/cena-util";
+import { F } from "./caras8";
 import { Gato } from "./troca";
 import { Estrelas, Poeira, tremor } from "../v4/efeitos";
 import { GEO, TM, Traco } from "../v4/malha";

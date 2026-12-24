@@ -6,7 +6,7 @@ import { NINGUEM, SaidaC } from "../cidade/cena";
 import { LIA } from "../elenco/gente";
 import { CopoAgua } from "../v4/noite-l2";
 import { Pose, corre, seq, soma, solve } from "../v4/atuar";
-import { F } from "../v4/cena-util";
+import { F } from "./caras8";
 import { Poeira, tremor } from "../v4/efeitos";
 import { GEO, TM, Traco } from "../v4/malha";
 import { Cx } from "../v4/mundo";

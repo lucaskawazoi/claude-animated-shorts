@@ -3,7 +3,8 @@
 import { SemChinelo } from "./medos-arte3";
 import React from "react";
 import { seq, soma } from "../v4/atuar";
-import { F, M } from "../v4/cena-util";
+import { M } from "../v4/cena-util";
+import { F } from "./caras8";
 import { PI, V3, cl, kf, mix, mix3, sm, win } from "../v4/num";
 import { P0 } from "../v4/util-l2";
 import { MAE } from "../elenco/adultos";

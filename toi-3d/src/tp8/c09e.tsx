@@ -2,7 +2,7 @@
 import React from "react";
 import { REST, anda, seq, soma } from "../v4/atuar";
 import type { Def } from "../v4/atuar";
-import { F } from "../v4/cena-util";
+import { F } from "./caras8";
 import { PI, V3, cl, mix, mix3, rnd, sm } from "../v4/num";
 import { P0, both } from "../v4/util-l2";
 import { NORA } from "../elenco/adultos";

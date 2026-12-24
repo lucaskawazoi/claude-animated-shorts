@@ -6,7 +6,7 @@ import { NINGUEM, SaidaC } from "../cidade/cena";
 import { AVO, MAE } from "../elenco/adultos";
 import { AvoE, Mae } from "../elenco/objetos-adultos";
 import { Pose, corre, seq, solve } from "../v4/atuar";
-import { F } from "../v4/cena-util";
+import { F } from "./caras8";
 import { CapaceteObra } from "../v4/gente-fila";
 import { GEO, TM, Traco } from "../v4/malha";
 import { Cx } from "../v4/mundo";

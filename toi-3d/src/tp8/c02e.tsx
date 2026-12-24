@@ -1,7 +1,8 @@
 // CENA 2, bloco A (24/12) · «Na escola, ninguém sabe o seu nome. Você é "o irmão da Lia".» A escola inteira acena; ele acena de volta; era para ela, atrás dele. Mesma porta de escola em A1 e A2.
 import React from "react";
 import { P, seq, soma } from "../v4/atuar";
-import { F, REST } from "../v4/cena-util";
+import { REST } from "../v4/cena-util";
+import { F } from "./caras8";
 import { PI, V3, cl, kick, mix, rnd, sm } from "../v4/num";
 import { P0, both } from "../v4/util-l2";
 import { Ceu7, Luz7 } from "../v4/lugar-rua";

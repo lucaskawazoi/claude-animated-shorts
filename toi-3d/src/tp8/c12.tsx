@@ -11,7 +11,7 @@ import { SaidaC } from "../cidade/cena";
 import { Preso } from "../elenco/objetos-adultos";
 import { correEle } from "./c02";
 import { Pose, seq } from "../v4/atuar";
-import { F } from "../v4/cena-util";
+import { F } from "./caras8";
 import { Poeira, tremor } from "../v4/efeitos";
 import { GEO, Seg, TM, Traco } from "../v4/malha";
 import { PI, V3, cl, kick, mix, mix3, rnd, sm } from "../v4/num";

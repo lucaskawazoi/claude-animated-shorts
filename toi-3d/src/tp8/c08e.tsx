@@ -1,7 +1,7 @@
 // CENA 8, bloco F (24/12) · a piscina inteira bate palma em pé. «Quem é aquele?» «O meu melhor amigo.» E ele: «Foi ela que desceu.»
 import React from "react";
 import { seq, soma } from "../v4/atuar";
-import { F } from "../v4/cena-util";
+import { F } from "./caras8";
 import { V3, mix, rnd, sm } from "../v4/num";
 import { P0, both } from "../v4/util-l2";
 import { TEO } from "../elenco/gente";

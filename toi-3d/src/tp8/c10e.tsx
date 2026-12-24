@@ -3,7 +3,7 @@
 import React from "react";
 import { seq, solve } from "../v4/atuar";
 import type { Def } from "../v4/atuar";
-import { F } from "../v4/cena-util";
+import { F } from "./caras8";
 import { PI, V3, cl, kf, mix, rnd, sm } from "../v4/num";
 import { P0 } from "../v4/util-l2";
 import { GEO } from "../v4/malha";

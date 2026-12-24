@@ -2,7 +2,8 @@
 // O segredo do corredor: é a mesma câmera das outras noites, e desta vez ela não dá boa-noite ao cabide. Não tem ninguém lá.
 import React from "react";
 import { seq, soma } from "../v4/atuar";
-import { F, M } from "../v4/cena-util";
+import { M } from "../v4/cena-util";
+import { F } from "./caras8";
 import { Halo } from "../v4/coisas";
 import { tremor } from "../v4/efeitos";
 import { PI, V3, cl, kf, kick, mix, mix3, sm, win } from "../v4/num";

@@ -2,7 +2,8 @@
 // O segredo do corredor: as tábuas acendem atrás de você, uma por passo, mas a décima primeira fica apagada (a música também volta sem a última nota).
 import React from "react";
 import { soma, seq } from "../v4/atuar";
-import { F, M } from "../v4/cena-util";
+import { M } from "../v4/cena-util";
+import { F } from "./caras8";
 import { tremor } from "../v4/efeitos";
 import { PI, V3, cl, kf, kick, mix, mix3, sm, win } from "../v4/num";
 import { P0, both } from "../v4/util-l2";

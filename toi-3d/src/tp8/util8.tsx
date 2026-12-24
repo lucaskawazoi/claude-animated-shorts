@@ -2,7 +2,8 @@
 import React from "react";
 import * as THREE from "three";
 import { Cam, Ctx, Vivo } from "../v4/palco";
-import { Def, F, Pose, World, seq, solve } from "../v4/atuar";
+import { Def, Pose, World, seq, solve } from "../v4/atuar";
+import { F } from "./caras8";
 import { PI, V3, mix, mix3, sm } from "../v4/num";
 import { GEO, TM } from "../v4/malha";
 import { mundo } from "../v4/util-l2";

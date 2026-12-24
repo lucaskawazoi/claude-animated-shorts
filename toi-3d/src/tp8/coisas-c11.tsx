@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { alto } from "../cidade/terreno";
 import { Pose, seq } from "../v4/atuar";
 import type { Def } from "../v4/atuar";
-import { F } from "../v4/cena-util";
+import { F } from "./caras8";
 import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
 import { colchaT } from "../v4/lugar-lia";
 import { Cx } from "../v4/mundo";
