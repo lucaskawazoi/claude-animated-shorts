@@ -13,6 +13,7 @@ import { Vivo } from "../v4/palco";
 import { GEO, TM, desenho, toonM, useTubo } from "../v4/malha";
 import { Confeito } from "../v4/coisas-l5";
 import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
+import { morador } from "../elenco/rosto/povo";
 import { VELHO, Cicatriz, Hora, Marcas, Relogio } from "./velho-corpo";
 import { Tira7 } from "./coisas7";
 import { ARTE7 } from "./arte7";
@@ -64,7 +65,7 @@ export type Tem = { testa?: number; queixo?: number; bochecha?: number; mao?: nu
 /** o que ele tem no rosto e na mão em cada parte da história. No braço: `<Braco7 cic={BRACO.…} />` */
 export const TEM = { comeco: { testa: 1, queixo: 1, mao: 1 } as Tem, /** cenas 2 a 5g */ n9: { queixo: 1, mao: 1 } as Tem, /** 5h a 7e */ n10: { queixo: 1, bochecha: 1, mao: 1 } as Tem, /** 7f a 9i */ n6: { queixo: 1, bochecha: 1, mao: 0 } as Tem, /** 9k a 10b */ n5: { bochecha: 1, mao: 0 } as Tem, /** 10e a 14k */ n1: { bochecha: 1, mao: 0 } as Tem, /** 14l em diante (o queixo voltou) */ sexta: { queixo: 1, bochecha: 1, mao: 1 } as Tem };
 /** o cardigã de verdade (peça de `pecas/roupa`), feito nas medidas dele */
-const VO7: Def = { ...VELHO, id: "velho7", face: { ...VELHO.face, plaster: false }, ...(ARTE7 === 2 ? { pessoa: { ...VELHO.pessoa, prof: PROF_AVO, roupa2: AVO_HEROI_ROUPA } } : {}) }, VOMANGA: Def = { ...VO7, id: "velho7m", manga: 0.5 };
+const VO7: Def = morador("velho", { ...VELHO, id: "velho7", face: { ...VELHO.face, plaster: false }, ...(ARTE7 === 2 ? { pessoa: { ...VELHO.pessoa, prof: PROF_AVO, roupa2: AVO_HEROI_ROUPA } } : {}) } as Def), VOMANGA: Def = { ...VO7, id: "velho7m", manga: 0.5 };
 /** pijama listrado de manga curta: as noites (4, 8, 12) */
 const pijT = (w: number) => desenho(`pijama7-${w}`, w, 1, 400, (g: G) => { g.fillStyle = "#fff3dc"; g.fillRect(-w / 2, -0.5, w, 1); for (let x = -w / 2; x < w / 2; x += 0.1) { g.fillStyle = "#17a38f"; g.fillRect(x, -0.5, 0.032, 1); g.fillStyle = "#e8812c"; g.fillRect(x + 0.05, -0.5, 0.01, 1); } if (w > 1.5) { g.fillStyle = "#ffffff"; g.fillRect(-0.03, -0.5, 0.06, 1); for (let y = -0.4; y < 0.5; y += 0.2) { g.fillStyle = "#e8812c"; g.beginPath(); ell(g, 0, y, 0.015, 0.015); g.fill(); } } });
 /** arte 2: flanela de verdade, com a listra no fio */
