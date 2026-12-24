@@ -8,14 +8,14 @@ import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { Bloom, DepthOfField, EffectComposer, N8AO } from "@react-three/postprocessing";
-import { Effect, EffectAttribute } from "postprocessing";
+import { BlendFunction, Effect, EffectAttribute } from "postprocessing";
 import { V3, dist3 } from "../v4/num";
 import { PlanoId } from "../v4/palco";
 import { CEU_GLSL, UC, ceuM, poeHora } from "./materia";
 import { type Hora, hora } from "./horas";
 import { ARTE, poeArte } from "../pecas/arte";
 import { ceu2M } from "../pecas/rua/ceu";
-import { pesa } from "./ferramentas/peso";
+import { audita, cacaPreto, pesa } from "./ferramentas/peso";
 
 export type Olho = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
 const monta = (c: Olho, asp: number, q = new THREE.PerspectiveCamera()) => { q.fov = c.fov; q.aspect = asp; q.near = c.near ?? 0.08; q.far = c.far ?? 2600; q.up.set(0, 1, 0); q.position.set(...c.p); q.lookAt(...c.l); if (c.roll) q.rotateZ(c.roll); q.updateProjectionMatrix(); q.updateMatrixWorld(); return q; };
@@ -30,12 +30,12 @@ void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out ve
   vec3 h = ceuLiso(normalize(vec3(d.x, .05, d.z))); vec3 fc = mix(uNev, h, .5) + uHalo * .30 * pow(s, 5.) * (1. - uNoite);
   vec3 c = mix(cor.rgb, h, min(longe, .92)); c = mix(c, fc, min(f, teto) * (ceuzao ? .75 : 1.)); if (ceuzao) c = mix(c, vec3(1.35, 1.2, .85), .95 * (1. - uNoite) * smoothstep(.99925, .99960, dot(d, uSolD)));
   if (ceuzao && uNoite > .01) { float q = dot(d, uSolD); vec3 m = d - uSolD * q; c += vec3(.26, .32, .56) * uNoite * (.75 * pow(max(q, 0.), 130.) + .25 * pow(max(q, 0.), 24.)); c = mix(c, vec3(1.16, 1.09, .92) * (.8 + .24 * smoothstep(.3, .62, vn(m.xy * 46. + 7.))), uNoite * smoothstep(.99826, .99837, q)); } /* a lua: 6,6 graus de largura, onde a luz da noite nasce */
-  sai = vec4(c, cor.a); if (ruimL(sai)) sai = acusa > .5 ? vec4(0., 9., 9., 1.) : vec4(cor.rgb, 1.); }`, { attributes: EffectAttribute.DEPTH, uniforms: new Map<string, THREE.Uniform>([["acusa", new THREE.Uniform(0)], ...Object.entries(UC).filter(([k]) => !["uJan", "uAcesa", "uMolha", "uTin"].includes(k)) as unknown as [string, THREE.Uniform][], ["invVP", new THREE.Uniform(new THREE.Matrix4())], ["camP", new THREE.Uniform(new THREE.Vector3())], ["base", new THREE.Uniform(0)], ["teto", new THREE.Uniform(0.94)]]) }); } }
+  sai = vec4(c, cor.a); if (ruimL(sai)) sai = acusa > .5 ? vec4(0., 9., 9., 1.) : vec4(cor.rgb, 1.); }`, { blendFunction: BlendFunction.SET, attributes: EffectAttribute.DEPTH, uniforms: new Map<string, THREE.Uniform>([["acusa", new THREE.Uniform(0)], ...Object.entries(UC).filter(([k]) => !["uJan", "uAcesa", "uMolha", "uTin"].includes(k)) as unknown as [string, THREE.Uniform][], ["invVP", new THREE.Uniform(new THREE.Matrix4())], ["camP", new THREE.Uniform(new THREE.Vector3())], ["base", new THREE.Uniform(0)], ["teto", new THREE.Uniform(0.94)]]) }); } }
 /** ponto sem número (NaN) numa peça vira bloco preto no quadro inteiro quando o brilho espalha: troca pelo vizinho antes de tudo. `ACUSA.v = 1` pinta de magenta (a vista aceita como 11º número) */
 export const ACUSA = { v: 0 };
 class LimpaFx extends Effect { constructor() { super("LimpaFx", /* glsl */ `
 uniform float acusa; ${RUIM}
-void mainImage(const in vec4 cor, const in vec2 uv, out vec4 sai) { vec3 c = cor.rgb; bool mau = ruimL(cor); if (mau) { if (acusa > .5) c = acusa < 1.5 ? vec3(9., 0., 9.) : vec3(9., 9., 0.); else { c = vec3(0.); for (int i = 1; i < 7; i++) { vec2 d = vec2(i % 2 == 0 ? 1. : -1., i % 3 == 0 ? 1. : -1.) * float(i); vec4 v = texture2D(inputBuffer, uv + d * texelSize); if (!ruimL(v)) { c = v.rgb; break; } } } } sai = vec4(clamp(c, 0., 200.), mau ? 1. : cor.a); /* o alfa também: um alfa sem número apagava a tela toda */ }`, { attributes: EffectAttribute.CONVOLUTION, uniforms: new Map<string, THREE.Uniform>([["acusa", new THREE.Uniform(0)]]) }); } }
+void mainImage(const in vec4 cor, const in vec2 uv, out vec4 sai) { vec3 c = cor.rgb; bool mau = ruimL(cor); if (mau) { if (acusa > .5) c = acusa < 1.5 ? vec3(9., 0., 9.) : vec3(9., 9., 0.); else { c = vec3(0.); for (int i = 1; i < 7; i++) { vec2 d = vec2(i % 2 == 0 ? 1. : -1., i % 3 == 0 ? 1. : -1.) * float(i); vec4 v = texture2D(inputBuffer, uv + d * texelSize); if (!ruimL(v)) { c = v.rgb; break; } } } } sai = vec4(clamp(c, 0., 200.), mau ? 1. : cor.a); /* o alfa também: um alfa sem número apagava a tela toda */ }`, { blendFunction: BlendFunction.SET /* o NORMAL faz mix(velho, novo, 1): sem número × 0 = sem número, e a limpeza não limpava */, attributes: EffectAttribute.CONVOLUTION, uniforms: new Map<string, THREE.Uniform>([["acusa", new THREE.Uniform(0)]]) }); } }
 const Limpa: React.FC<{ n?: number }> = ({ n = 1 }) => { const e = React.useMemo(() => new LimpaFx(), []); e.uniforms.get("acusa")!.value = ACUSA.v === 1 ? n : 0; return <primitive object={e} dispose={null} />; };
 class BorraFx extends Effect { constructor() { super("BorraFx", REC + /* glsl */ `
 uniform mat4 VPa; uniform float forca, asp;
@@ -50,10 +50,10 @@ const Fx: React.FC<{ cam: Olho; antes?: Olho; asp: number; H: Hora; borra: numbe
   const [a, b, c] = React.useMemo(() => [new ArFx(), new BorraFx(), new CorFx()] as const, []), q = monta(cam, asp), VP = q.projectionMatrix.clone().multiply(q.matrixWorldInverse), inv = VP.clone().invert(), u = (e: Effect, k: string) => e.uniforms.get(k)!;
   for (const e of [a, b]) { u(e, "invVP").value.copy(inv); u(e, "camP").value.set(...cam.p); } const r = antes ? monta(antes, asp) : q; u(b, "VPa").value.copy(r.projectionMatrix.clone().multiply(r.matrixWorldInverse)); u(b, "forca").value = antes ? borra : 0; u(b, "asp").value = asp; u(a, "acusa").value = ACUSA.v === 1 ? 1 : 0;
   const s = new THREE.Vector3(...cam.p).addScaledVector(new THREE.Vector3(...H.dir), 900).project(q), f = new THREE.Vector3(...cam.l).sub(new THREE.Vector3(...cam.p)).normalize().dot(new THREE.Vector3(...H.dir)); u(c, "solUV").value.set(s.x * 0.5 + 0.5, s.y * 0.5 + 0.5); u(c, "solV").value = f > 0 ? Math.max(0, 1 - Math.max(0, Math.hypot(s.x, s.y) - 0.9) * 1.4) * Math.min(1, H.si / 2.4) * (1 - H.noite) : 0; u(c, "solC").value.set(H.halo); Object.entries({ sat, con, vin, exp0 }).forEach(([k, v]) => (u(c, k).value = v));
-  return <><primitive object={a} dispose={null} /><primitive object={b} dispose={null} /><Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.25} intensity={0.35 + 0.75 * H.jan} radius={0.72} /><primitive object={c} dispose={null} /></>; };
+  return <>{ACUSA.v === 10 ? <></> : <primitive object={a} dispose={null} />}{ACUSA.v === 9 ? <></> : <primitive object={b} dispose={null} />}{ACUSA.v === 7 ? <></> : <Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.25} intensity={0.35 + 0.75 * H.jan} radius={0.72} />}<primitive object={c} dispose={null} /></>; };
 const Lente: React.FC<{ c: Olho; asp: number }> = ({ c, asp }) => { const { camera, scene, gl } = useThree(); React.useMemo(() => { if (ACUSA.v === 2) return; const g = gl.getContext(), e = g.getExtension("WEBGL_debug_renderer_info"); console.log(">> placa: " + (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "?")); }, [gl]); monta(c, asp, camera as THREE.PerspectiveCamera); scene.fog = null; return null; };
 /** a 1ª foto de cada aba saía vazia (o Remotion fotografava antes de a tela pintar): segura até a cena montada ter sido desenhada duas vezes */
-const Pintou: React.FC<{ h: number }> = ({ h }) => { const advance = useThree((s) => s.advance), gl = useThree((s) => s.gl), cena = useThree((s) => s.scene), cam = useThree((s) => s.camera); React.useEffect(() => { advance(performance.now()); const r = requestAnimationFrame(() => { gl.info.autoReset = false; gl.info.reset(); advance(performance.now()); if (ACUSA.v === 2) pesa(cena, cam); console.log(`>> peso: ${(gl.info.render.triangles / 1e6).toFixed(1)} mi de triângulos em ${gl.info.render.calls} chamadas (sombra e tela juntas)`); gl.info.autoReset = true; (window as any).pintando = false; continueRender(h); }); return () => { cancelAnimationFrame(r); continueRender(h); }; }, [h, advance, gl, cena, cam]); return null; };
+const Pintou: React.FC<{ h: number }> = ({ h }) => { const advance = useThree((s) => s.advance), gl = useThree((s) => s.gl), cena = useThree((s) => s.scene), cam = useThree((s) => s.camera); React.useEffect(() => { advance(performance.now()); const r = requestAnimationFrame(() => { if (ACUSA.v >= 2) audita(cena, ACUSA.v); gl.info.autoReset = false; gl.info.reset(); advance(performance.now()); if (ACUSA.v === 2) pesa(cena, cam); if (ACUSA.v === 6) cacaPreto(gl, cena, cam); console.log(`>> peso: ${(gl.info.render.triangles / 1e6).toFixed(1)} mi de triângulos em ${gl.info.render.calls} chamadas (sombra e tela juntas)`); gl.info.autoReset = true; (window as any).pintando = false; continueRender(h); }); return () => { cancelAnimationFrame(r); continueRender(h); }; }, [h, advance, gl, cena, cam]); return null; };
 /** céu inteiro, sempre atrás de tudo */
 export const CeuCidade: React.FC = () => { const a2 = ARTE.v === 2, m = React.useMemo(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), a2 ? ceu2M() : ceuM()); q.frustumCulled = false; q.renderOrder = -30; return q; }, [a2]); return <primitive object={m} />; };
 /** sol (ou lua) da hora, com a sombra presa em volta de `alvo` */
@@ -72,7 +72,7 @@ export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: num
     {a2 ? <><Ambiente a={reflexo(Math.round(q.hora * 2) / 2)} />{(globalThis as any).__gordo ? null : <Magro />}</> : null}<Pintou h={seg} />
     {leve ? <EffectComposer multisampling={0}>{a2 ? <Limpa /> : <></>}<Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} /></EffectComposer> : <EffectComposer multisampling={4}>
       {a2 ? <Limpa /> : <></>}
-      <N8AO aoRadius={q.ao ?? 1.6} distanceFalloff={0.6} intensity={a2 ? 1.9 : 1.5} color={a2 ? "#241a30" : "#2c2466"} halfRes />
+      {ACUSA.v === 8 ? <></> : <N8AO aoRadius={q.ao ?? 1.6} distanceFalloff={0.6} intensity={a2 ? 1.9 : 1.5} color={a2 ? "#241a30" : "#2c2466"} halfRes />}
       {a2 ? <Limpa n={2} /> : <></>}
       {q.foco ? <DepthOfField worldFocusDistance={q.foco} worldFocusRange={q.faixa ?? q.foco * 0.9} bokehScale={(q.boke ?? 1.4) * (h / 1080)} /> : <></>}
       <Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} />
