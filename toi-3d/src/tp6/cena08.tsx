@@ -18,7 +18,9 @@ import { PROFESSOR } from "../elenco/gil";
 import { GilE } from "../elenco/objetos-adultos";
 import type { SaidaC } from "../cidade/cena";
 import { A, C6, PAL, Plano6, Z, pc, pl } from "./t6";
-import { COR } from "./bicho";
+import { COR, Pele } from "./bicho";
+import { arte2 } from "../pecas/arte";
+import { GloboQ } from "../pecas/quarto/monstro";
 import { Dedao } from "./coisas6";
 import { Chinelo } from "./coisas";
 import { EU, EUDIA } from "./gente6";
@@ -32,8 +34,8 @@ import { Chapeu9, Gomo, PGOM, PREL, Relogio6 } from "./cena09";
 const AMA = new THREE.MeshBasicMaterial({ color: COR.olho ?? "#ffe45e", toneMapped: false }), PUP = new THREE.MeshBasicMaterial({ color: "#1a1530" }), BRA = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
 /** um olho que enche a fresta. `cima`/`baixo` = pálpebras 0 aberta · 1 fechada; `gx`, `gy` para onde olha; `pu` pupila */
 export const OlhoVao: React.FC<{ p: V3; r?: number; cima?: number; baixo?: number; gx?: number; gy?: number; pu?: number }> = ({ p, r = 0.55, cima = 0.15, baixo = 0, gx = 0, gy = 0, pu = 1 }) => { const pele = toonM(COR.pelo, "body", undefined, { side: THREE.DoubleSide }), ax = gx * 0.42, ay = gy * 0.2, P = (a: number, b: number, k: number): V3 => [Math.sin(a) * Math.cos(b) * r * k, Math.sin(b) * r * k, Math.cos(a) * Math.cos(b) * r * k];
-  return (<group position={p}><Traco.Provider value={0.012}><mesh geometry={GEO.sph} material={AMA} scale={r * 2} /><mesh geometry={GEO.sph} material={PUP} position={P(ax, ay, 0.93)} rotation={[-ay, ax, 0]} scale={[r * 0.44 * pu, r * 0.5 * pu, r * 0.18]} /><mesh geometry={GEO.sphL} material={BRA} position={P(ax - 0.12, ay + 0.1, 1.02)} scale={r * 0.13} /><mesh geometry={GEO.sphL} material={BRA} position={P(ax + 0.13, ay - 0.1, 1.02)} scale={r * 0.06} />
-    <group rotation={[mix(-1.2, 0.02, cima), 0, 0]}><TM geo={GEO.hemi} c={COR.pelo} mat={pele} s={[r * 2.12, r * 2.12, r * 2.12]} />{Array.from({ length: 13 }, (_, i) => { const a = -1.2 + (i / 12) * 2.4; return <TM key={i} geo={GEO.mecha} c={i % 2 ? COR.pelo : COR.ponta} p={[Math.sin(a) * r * 1.07, 0.01, Math.cos(a) * r * 1.07]} r={[PI - 0.5, a, 0]} s={[0.05, 0.075 + 0.03 * rnd(i), 0.03]} ol={0.6} />; })}</group><group rotation={[PI + mix(1.2, -0.02, baixo), 0, 0]}><TM geo={GEO.hemi} c="#7a68dc" mat={toonM("#7a68dc", "body", undefined, { side: THREE.DoubleSide })} s={[r * 2.1, r * 2.1, r * 2.1]} /></group></Traco.Provider></group>); };
+  return (<group position={p}><Traco.Provider value={0.012}>{arte2() ? <GloboQ r={r} gx={gx} gy={gy * 0.6} pu={pu} /> : <><mesh geometry={GEO.sph} material={AMA} scale={r * 2} /><mesh geometry={GEO.sph} material={PUP} position={P(ax, ay, 0.93)} rotation={[-ay, ax, 0]} scale={[r * 0.44 * pu, r * 0.5 * pu, r * 0.18]} /><mesh geometry={GEO.sphL} material={BRA} position={P(ax - 0.12, ay + 0.1, 1.02)} scale={r * 0.13} /><mesh geometry={GEO.sphL} material={BRA} position={P(ax + 0.13, ay - 0.1, 1.02)} scale={r * 0.06} /></>}
+    <group rotation={[mix(-1.2, 0.02, cima), 0, 0]}><Pele k={r * 9.6} geo={GEO.hemi} mat={pele} s={[r * 2.12, r * 2.12, r * 2.12]} />{Array.from({ length: arte2() ? 0 : 13 }, (_, i) => { const a = -1.2 + (i / 12) * 2.4; return <TM key={i} geo={GEO.mecha} c={i % 2 ? COR.pelo : COR.ponta} p={[Math.sin(a) * r * 1.07, 0.01, Math.cos(a) * r * 1.07]} r={[PI - 0.5, a, 0]} s={[0.05, 0.075 + 0.03 * rnd(i), 0.03]} ol={0.6} />; })}</group><group rotation={[PI + mix(1.2, -0.02, baixo), 0, 0]}><Pele k={r * 9.6} geo={GEO.hemi} c="#7a68dc" mat={toonM("#7a68dc", "body", undefined, { side: THREE.DoubleSide })} s={[r * 2.1, r * 2.1, r * 2.1]} /></group></Traco.Provider></group>); };
 
 // ---------------- a tangerina ----------------
 /** metade: cinco gomos em leque. 1 = diâmetro. Cheia para +z */

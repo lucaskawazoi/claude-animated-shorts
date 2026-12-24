@@ -5,7 +5,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { G } from "../paint";
 import { arte2 } from "../pecas/arte";
-import { MeiaQ, MonstroQ } from "../pecas/quarto/monstro";
+import { MeiaQ, MonstroQ, MaoQ, PedacoQ } from "../pecas/quarto/monstro";
+import { troca } from "./arte/troca";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { GEO, INK, TM, Traco, Tubo, desenho, dobra, inkM, toonM } from "../v4/malha";
 
@@ -109,13 +110,16 @@ const Olho: React.FC<{ s: -1 | 1; r: number; o: number; c: Cara }> = ({ s, r, o,
 // ---------------- braço, mão, orelha ----------------
 export type MaoB = "aberta" | "punho" | "gancho" | "pinca";
 const DEDOS: Record<MaoB, V3[]> = { punho: [[-0.34, 0.34, 0.22], [0, 0.4, 0.24], [0.34, 0.34, 0.22]], gancho: [[-0.4, 0.62, 0.36], [0, 0.72, 0.4], [0.4, 0.62, 0.36]], pinca: [[-0.36, 0.5, 0.42], [0.02, 0.62, 0.34], [0.4, 0.62, 0.05]], aberta: [[-0.5, 0.74, 0.06], [0, 0.9, 0], [0.5, 0.74, 0.06]] };
-export const MaoBicho: React.FC<{ h: MaoB; lado: -1 | 1; s: number }> = ({ h, lado, s }) => (<group scale={s}><TM geo={GEO.sph} c={COR.pelo} p={[0, 0.12, 0]} s={[1.0, 0.92, 0.72]} />{DEDOS[h].map(([x, y, z], i) => { const d = V(x * 0.62, y, z), L = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.clone().normalize()), o = V(x * 0.55, 0.22, z * 0.2), m = d.clone().multiplyScalar(0.5).add(o), e = d.clone().add(o); return <React.Fragment key={i}><TM geo={GEO.capo} c={COR.pelo} p={[m.x, m.y, m.z]} q={q} s={[0.36, L * 0.62, 0.36]} /><TM geo={GEO.mecha} c={COR.unha} p={[e.x, e.y + 0.02, e.z + 0.06]} q={q} s={[0.2, 0.26, 0.18]} ol={0.7} /></React.Fragment>; })}
+const MaoBichoV: React.FC<{ h: MaoB; lado: -1 | 1; s: number }> = ({ h, lado, s }) => (<group scale={s}><TM geo={GEO.sph} c={COR.pelo} p={[0, 0.12, 0]} s={[1.0, 0.92, 0.72]} />{DEDOS[h].map(([x, y, z], i) => { const d = V(x * 0.62, y, z), L = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.clone().normalize()), o = V(x * 0.55, 0.22, z * 0.2), m = d.clone().multiplyScalar(0.5).add(o), e = d.clone().add(o); return <React.Fragment key={i}><TM geo={GEO.capo} c={COR.pelo} p={[m.x, m.y, m.z]} q={q} s={[0.36, L * 0.62, 0.36]} /><TM geo={GEO.mecha} c={COR.unha} p={[e.x, e.y + 0.02, e.z + 0.06]} q={q} s={[0.2, 0.26, 0.18]} ol={0.7} /></React.Fragment>; })}
   <TM geo={GEO.capo} c={COR.pelo} p={[-lado * 0.52, 0.2, 0.14]} r={[0.2, 0, lado * 0.95]} s={[0.32, 0.36, 0.32]} /></group>);
+/** mão fora do corpo: o fio tem o tamanho que teria no monstro dono dela */
+const MaoSolta: React.FC<{ h: MaoB; lado: -1 | 1; s: number }> = (p) => <Traco.Provider value={(0.017 * p.s) / 0.115}><MaoQ {...p} /></Traco.Provider>;
+export const MaoBicho = troca(MaoBichoV, MaoSolta);
 const Tufos: React.FC<{ p: V3; q: THREE.Quaternion; r: number }> = ({ p, q, r }) => <group position={p} quaternion={q}>{Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * 2 * PI; return <TM key={i} geo={GEO.mecha} c={i % 2 ? COR.pelo : COR.ponta} p={[Math.cos(a) * r * 0.86, -r * 0.35, Math.sin(a) * r * 0.86]} r={[PI + 0.5 * Math.sin(a), 0, -0.5 * Math.cos(a)]} s={[r * 0.95, r * 1.7, r * 0.6]} ol={0.8} />; })}</group>;
 const Braco: React.FC<{ lado: -1 | 1; m: V3; h: MaoB; vira?: V3; cot?: V3; rm: number }> = ({ lado, m, h, vira, cot = [0, 0, 0], rm }) => {
   const t = React.useMemo(() => new Tubo(16, 14), []), A = V(lado * 0.31, 0.52, 0.02), C = V(...m), d = C.distanceTo(A), Lb = 0.66, f = Math.sqrt(Math.max(0.0009, (Lb / 2) ** 2 - (d / 2) ** 2)), pol = V(lado * 0.9 + cot[0], -0.5 + cot[1], -0.25 + cot[2]).normalize(), eixo = C.clone().sub(A).normalize(), pp = pol.sub(eixo.clone().multiplyScalar(pol.dot(eixo))).normalize(), B = A.clone().lerp(C, 0.5).addScaledVector(pp, f);
   const g = t.set(dobra(A, B, C, 16), (u) => { const r = mix(0.098, 0.074, u) + 0.014 * sm(0.75, 1, u); return [r, r]; }, V(0, 0, 1)), ante = C.clone().sub(B).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), vira ? V(...vira).normalize() : ante), q2 = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), ante);
-  return (<><TM geo={g} c={COR.pelo} /><Tufos p={[C.x, C.y, C.z]} q={q2} r={0.088} /><group position={m} quaternion={q}><MaoBicho h={h} lado={lado} s={rm} /></group></>);
+  return (<><TM geo={g} c={COR.pelo} /><Tufos p={[C.x, C.y, C.z]} q={q2} r={0.088} /><group position={m} quaternion={q}><MaoBichoV h={h} lado={lado} s={rm} /></group></>);
 };
 /** `sobe` 0 = caída, 1 = em pé; `bal` = atraso */
 const Orelha: React.FC<{ lado: -1 | 1; sobe: number; bal: number; meia?: number }> = ({ lado, sobe, bal, meia }) => {
@@ -138,3 +142,5 @@ const BichoV: React.FC<BichoP> = ({ p = [0, 0, 0], ry = 0, k, cara = CARA.mau, m
 // com `arte: 2`, as peças de `src/pecas/quarto/monstro.tsx`: mesma escultura, mesmas caras, pelo de verdade
 export const Meia: React.FC<React.ComponentProps<typeof MeiaV>> = (p) => (arte2() ? <MeiaQ {...p} /> : <MeiaV {...p} />);
 export const Bicho: React.FC<BichoP> = (p) => (arte2() ? <MonstroQ {...p} /> : <BichoV {...p} />);
+/** pedaço solto dele (braço, orelha, pálpebra): `k` = altura que ele teria, `tubo` = [raio, comprimento] se dobra. No desenho antigo é a forma lisa de sempre */
+export const Pele: React.FC<{ geo: THREE.BufferGeometry; k: number; tubo?: [number, number]; c?: string; p?: V3; r?: V3; s?: V3 | number; q?: THREE.Quaternion; mat?: THREE.Material; ol?: number }> = ({ geo, k, tubo, c = COR.pelo, p, r, s, q, mat, ol }) => (arte2() ? <PedacoQ geo={geo} k={k} tubo={tubo} p={p} r={r} s={s} q={q} {...(c === COR.ponta ? { c: "#9184dc" } : {})} /> : <TM geo={geo} c={c} p={p} r={r} s={s} q={q} mat={mat} ol={ol} />);

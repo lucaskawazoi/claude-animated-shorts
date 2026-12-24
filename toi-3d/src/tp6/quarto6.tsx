@@ -18,15 +18,16 @@ import { GuardaQ } from "../pecas/quarto/guarda";
 import { PortaQ } from "../pecas/quarto/porta";
 import { TapeteQ } from "../pecas/quarto/chao";
 import { LID, Pantufa } from "./gente6";
+import { troca } from "./arte/troca";
 export * from "../pecas/quarto/velho";
 
 /** com a arte nova, a peça nova; as duas têm as mesmas medidas e props */
-const troca = <P extends object>(A: React.FC<P>, N: React.FC<any>): React.FC<P> => (p) => (arte2() ? <N {...p} /> : <A {...p} />);
 const { CLI } = V;
 export const CamaEle = troca(V.CamaEle, CamaDele), CamaLia = troca(V.CamaLia, CamaDaLia), Berco = troca(V.Berco, BercoQ), Cortina6 = troca(V.Cortina6, CortinaQ), MesaVaso = troca(V.MesaVaso, Mesinha), Vaso6 = troca(V.Vaso6, VasoAvo), Petala = troca(V.Petala, PetalaQ), Lustre = troca(V.Lustre, LustreQ), Guarda = troca(V.Guarda, GuardaQ), Porta6 = troca(V.Porta6, PortaQ), Tapete6 = troca(V.Tapete6, TapeteQ), Rabisco = troca(V.Rabisco, RabiscoQ);
 const Sala = troca(V.Quarto6, Quarto);
 /** o quarto inteiro, com as pantufas da Lia no chão */
-export const Quarto6: React.FC<V.Quarto6P> = (q) => <><Sala {...q} />{(q.ano ?? 1) && !q.semChao ? PANT : null}</>;
+export type Quarto6P = V.Quarto6P & { /** quanto do luar entra (arte nova) */ luar?: number };
+export const Quarto6: React.FC<Quarto6P> = (q) => <><Sala {...q} />{(q.ano ?? 1) && !q.semChao ? PANT : null}</>;
 const PANT = <><Pantufa p={[0.72, 0.048, -0.62]} r={[0, 2.4, 0]} k={0.46} /><Pantufa p={[0.93, 0.048, -0.7]} r={[0, 2.9, 0]} k={0.46} /></>;
 
 /** a Lia na cama dela. `vira` 0 = de barriga para cima · 1 = virada para a janela (de costas para o quarto) */

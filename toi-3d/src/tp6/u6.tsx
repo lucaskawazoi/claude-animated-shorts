@@ -1,4 +1,6 @@
 // TP6 · peças de todo plano: quem está em cena com o chinelo colado na mão, a língua do monstro, e contas de lugar.
+import { troca } from "./arte/troca";
+import { GotaQ, LinguaQ } from "../pecas/quarto/monstro-perto";
 import React from "react";
 import * as THREE from "three";
 import { G } from "../paint";
@@ -27,9 +29,11 @@ export const leva = (u: number, a: Cam, b: Cam): Cam => { const e = sm(0, 1, u),
 
 const linguaT = () => desenho("lingua6", 1, 1, 256, (g: G) => { g.fillStyle = "#ff7d9c"; g.fillRect(-0.5, -0.5, 1, 1); for (let i = 0; i < 220; i++) { g.fillStyle = i % 2 ? "rgba(255,190,205,0.6)" : "rgba(210,70,110,0.28)"; g.beginPath(); g.arc(((i * 0.618) % 1) - 0.5, ((i * 0.377) % 1) - 0.5, 0.012, 0, 7); g.fill(); } });
 /** a língua jogada por cima do peitoril. `P` = eixo; `w` = meia largura; a gota pendurada na ponta tem tamanho `gota` (m) */
-export const Lingua6: React.FC<{ P: V3[]; w?: number; gota?: number; cai?: number }> = ({ P, w = 0.4, gota = 0, cai = 0 }) => { const tb = useTubo(26, 26), C = new THREE.CatmullRomCurve3(P.map((p) => new THREE.Vector3(...p))), pts = C.getPoints(25), e = pts[25]; tb.set(pts, (u) => { const f = u > 0.8 ? Math.sqrt(Math.max(0.02, 1 - ((u - 0.8) / 0.2) ** 2)) : 1; return [w * f, w * 0.2 * (0.55 + 0.45 * f)]; }, new THREE.Vector3(0, 1, 0)); const sulco = useTubo(18, 8); sulco.set(C.getPoints(25).slice(4, 22).map((p, i, a) => { const n = a[Math.min(17, i + 1)].clone().sub(a[Math.max(0, i - 1)]).normalize(), up = new THREE.Vector3(1, 0, 0).cross(n).negate(); return p.clone().addScaledVector(up, w * 0.19); }), (u) => [w * 0.05 * Math.sin(u * PI), w * 0.03], new THREE.Vector3(0, 1, 0));
+const Lingua6V: React.FC<{ P: V3[]; w?: number; gota?: number; cai?: number }> = ({ P, w = 0.4, gota = 0, cai = 0 }) => { const tb = useTubo(26, 26), C = new THREE.CatmullRomCurve3(P.map((p) => new THREE.Vector3(...p))), pts = C.getPoints(25), e = pts[25]; tb.set(pts, (u) => { const f = u > 0.8 ? Math.sqrt(Math.max(0.02, 1 - ((u - 0.8) / 0.2) ** 2)) : 1; return [w * f, w * 0.2 * (0.55 + 0.45 * f)]; }, new THREE.Vector3(0, 1, 0)); const sulco = useTubo(18, 8); sulco.set(C.getPoints(25).slice(4, 22).map((p, i, a) => { const n = a[Math.min(17, i + 1)].clone().sub(a[Math.max(0, i - 1)]).normalize(), up = new THREE.Vector3(1, 0, 0).cross(n).negate(); return p.clone().addScaledVector(up, w * 0.19); }), (u) => [w * 0.05 * Math.sin(u * PI), w * 0.03], new THREE.Vector3(0, 1, 0));
   return (<Traco.Provider value={0.014}><TM geo={tb.g} c="#ff7d9c" mk="skin" mat={toonM("#ffffff", "skin", linguaT())} /><mesh geometry={sulco.g} material={toonM("#d9577d", "skin")} />{gota > 0.003 ? <Gota p={[e.x, e.y - w * 0.16 - gota * 0.5 - cai, e.z]} s={gota} /> : null}</Traco.Provider>); };
-export const Gota: React.FC<{ p: V3; s: number }> = ({ p, s }) => <group position={p}><TM geo={GEO.sphM} c="#8fe0ff" s={[s, s * 1.12, s]} mat={toonM("#a8e8ff", "skin", undefined, { em: "#5fb8ff", ei: 0.35 })} /><TM geo={GEO.mecha} c="#8fe0ff" p={[0, s * 0.62, 0]} s={[s * 0.62, s * 0.8, s * 0.62]} mat={toonM("#a8e8ff", "skin", undefined, { em: "#5fb8ff", ei: 0.35 })} noOl /><mesh geometry={GEO.sphL} material={toonM("#ffffff")} position={[-s * 0.2, s * 0.15, s * 0.4]} scale={[s * 0.2, s * 0.3, s * 0.1]} /></group>;
+export const Lingua6 = troca(Lingua6V, LinguaQ);
+const GotaV: React.FC<{ p: V3; s: number }> = ({ p, s }) => <group position={p}><TM geo={GEO.sphM} c="#8fe0ff" s={[s, s * 1.12, s]} mat={toonM("#a8e8ff", "skin", undefined, { em: "#5fb8ff", ei: 0.35 })} /><TM geo={GEO.mecha} c="#8fe0ff" p={[0, s * 0.62, 0]} s={[s * 0.62, s * 0.8, s * 0.62]} mat={toonM("#a8e8ff", "skin", undefined, { em: "#5fb8ff", ei: 0.35 })} noOl /><mesh geometry={GEO.sphL} material={toonM("#ffffff")} position={[-s * 0.2, s * 0.15, s * 0.4]} scale={[s * 0.2, s * 0.3, s * 0.1]} /></group>;
+export const Gota = troca(GotaV, GotaQ, true);
 /** tremidinha de esforço */
 export const treme = (u: number, k = 1): V3 => [0.006 * k * Math.sin(u * 61), 0.005 * k * Math.sin(u * 73 + 1), 0.005 * k * Math.sin(u * 53 + 2)];
 export const entre = (u: number, a: number, b: number) => cl((u - a) / (b - a));

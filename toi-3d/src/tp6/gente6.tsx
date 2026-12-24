@@ -1,5 +1,8 @@
 // TP6 · quem dorme naquele quarto: ele de pijama (onze e três anos) e a Lia (oito anos, dois anos, recém-chegada).
 // O corpo, a cara e o cabelo são os do elenco; aqui só muda a roupa de dormir.
+import { CapuzUrsoN, ROUPA_URSO } from "./arte/urso";
+import { PeMeiaQ } from "../pecas/quarto/miudezas";
+import { troca } from "./arte/troca";
 import { arte2 } from "../pecas/arte";
 import { PIJAMA } from "../pecas/roupa/pijama";
 import { PIJAMA_LIA, Pantufa as PantufaQ } from "../pecas/roupa/lia-pijama";
@@ -38,10 +41,11 @@ const abaG = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCu
 const golaPJ = (c: string, e: string, deb: string): NonNullable<Pessoa["Gola"]> => ({ p }) => (<group position={[0, 0.0 + 0.03 * p.sh, 0]}><TM geo={GEO.tor} c={e} r={[PI / 2 - 0.12, 0, 0]} s={[0.29, 0.27, 0.62]} /><TM geo={GEO.torF} c={deb} p={[0, 0.026, 0.004]} r={[PI / 2 - 0.12, 0, 0]} s={[0.292, 0.274, 0.4]} ol={0.4} />
   {[-1, 1].map((s) => <group key={s} position={[s * 0.012, -0.022, 0.212]} rotation={[-0.42, s * 0.5, 0]} scale={[s, 1, 1]}><mesh geometry={abaG} material={toonM(c, "body", undefined, { side: THREE.DoubleSide })} castShadow /><mesh geometry={abaG} material={toonM(deb, "body", undefined, { side: THREE.DoubleSide })} position={[-0.004, -0.007, -0.012]} scale={[1.06, 1.08, 0.7]} /></group>)}</group>);
 /** a meia listrada; a direita tem um furo e o dedão sai por ele (é ele que ganha a meia de bebê no fim) */
-export const PeMeia: React.FC<{ furo?: boolean; c?: string; k?: number; nu?: boolean }> = ({ furo, c = LAR, k = 1, nu }) => { const m = nu ? undefined : tecido(`meia-${c}`, 1, 1, 400, (g) => { g.fillStyle = CREME; g.fillRect(-0.5, -0.5, 1, 1); g.fillStyle = c; for (let y = -0.5; y < 0.5; y += 0.17) g.fillRect(-0.5, y, 1, 0.085); }, (g) => canela(g, 1, -0.5, 0.5, 30, "", "", true), 0.9); return (<group scale={k}>
+const PeMeiaV: React.FC<{ furo?: boolean; c?: string; k?: number; nu?: boolean }> = ({ furo, c = LAR, k = 1, nu }) => { const m = nu ? undefined : tecido(`meia-${c}`, 1, 1, 400, (g) => { g.fillStyle = CREME; g.fillRect(-0.5, -0.5, 1, 1); g.fillStyle = c; for (let y = -0.5; y < 0.5; y += 0.17) g.fillRect(-0.5, y, 1, 0.085); }, (g) => canela(g, 1, -0.5, 0.5, 30, "", "", true), 0.9); return (<group scale={k}>
   <TM geo={GEO.sph} c={nu ? "#ffffff" : CREME} mk={nu ? "skin" : "body"} mat={m} p={[0, -0.05, 0.065]} s={[0.19, 0.145, 0.34]} />{nu ? null : <><TM geo={GEO.tor} c={c} p={[0, 0.055, -0.004]} r={[PI / 2, 0, 0]} s={[0.2, 0.2, 0.42]} ol={0.7} /><TM geo={GEO.sph} c={c} p={[0, -0.052, 0.17]} s={[0.176, 0.125, 0.125]} ol={0.7} /></>}
   {nu ? [-0.062, -0.022, 0.018, 0.054].map((x, i) => <TM key={i} geo={GEO.sphM} c="#ffffff" mk="skin" p={[x, -0.066, 0.215 - 0.013 * i]} s={[0.054 - 0.005 * i, 0.058, 0.08]} ol={0.6} />) : null}
   {furo ? <><TM geo={GEO.torF} c={CREME} p={[-0.045, -0.035, 0.222]} r={[0.1, -0.2, 0]} s={[0.085, 0.08, 0.2]} ol={0.6} /><TM geo={GEO.sphM} c="#ffffff" mk="skin" p={[-0.047, -0.032, 0.235]} s={[0.07, 0.07, 0.085]} ol={0.8} /></> : null}</group>); };
+export const PeMeia = troca(PeMeiaV, PeMeiaQ);
 const PeEu: NonNullable<Pessoa["Pe"]> = ({ d, i }) => <PeMeia furo={i === 1} k={d.lR / 0.095} />;
 const HP = HEROI.pessoa!, LP = LIA.pessoa!;
 /** ele hoje: onze anos. A manga ficou curta */
@@ -52,14 +56,14 @@ const URSO = "#b9763a", URSO_E = "#8a5226", BARR = "#ffe2b0";
 const pelucia = (k: string, c: string, W = 1, H = 1, extra?: (g: G) => void) => tecido(`urso-${k}`, W, H, 700, (g) => { g.fillStyle = c; g.fillRect(-W / 2, -H / 2, W, H); g.lineCap = "round"; for (let i = 0; i < 2600 * W * H; i++) { const x = (rnd(i * 3) - 0.5) * W, y = (rnd(i * 7) - 0.5) * H, a = rnd(i * 5) * 6.28; g.strokeStyle = rnd(i) > 0.5 ? "rgba(255,226,176,0.32)" : "rgba(80,38,10,0.3)"; g.lineWidth = 0.008; g.beginPath(); g.arc(x, y, 0.012, a, a + 3.6); g.stroke(); } extra?.(g); }, (g) => { g.fillStyle = "#808080"; g.fillRect(-W / 2, -H / 2, W, H); for (let i = 0; i < 2600 * W * H; i++) { const b = Math.round(60 + 190 * rnd(i)); g.fillStyle = `rgb(${b},${b},${b})`; g.beginPath(); ell(g, (rnd(i * 3) - 0.5) * W, (rnd(i * 7) - 0.5) * H, 0.013, 0.011); g.fill(); } }, 1.6);
 const ursoBlusa = () => pelucia("corpo", URSO, 2, 1, (g) => { g.fillStyle = BARR; g.beginPath(); ell(g, 0, 0.12, 0.27, 0.33); g.fill(); g.strokeStyle = "rgba(138,82,38,0.9)"; g.lineWidth = 0.012; g.setLineDash([0.03, 0.02]); g.beginPath(); ell(g, 0, 0.12, 0.285, 0.345); g.stroke(); g.setLineDash([]); g.strokeStyle = "rgba(200,140,80,0.8)"; g.lineWidth = 0.008; g.beginPath(); ell(g, 0, 0.22, 0.02, 0.026); g.stroke(); });
 /** capuz: casca aberta na cara, com orelhas de urso; o topete escapa por baixo da aba */
-const casca = (() => { const P: THREE.Vector2[] = []; for (let i = 0; i <= 30; i++) { const a = 0.888 + (PI - 0.888) * (i / 30); P.push(new THREE.Vector2(0.6 * Math.sin(a), 0.6 * Math.cos(a))); } const g = new THREE.LatheGeometry(P, 72); g.rotateX(PI / 2); g.computeVertexNormals(); return g; })();
+const casca = (() => { const P: THREE.Vector2[] = []; for (let i = 0; i <= 30; i++) { const a = PI - (PI - 0.888) * (i / 30); P.push(new THREE.Vector2(0.6 * Math.sin(a), 0.6 * Math.cos(a))); } const g = new THREE.LatheGeometry(P, 72); g.rotateX(PI / 2); g.computeVertexNormals(); return g; })();
 const orlaG = new THREE.TorusGeometry(0.466, 0.047, 14, 72);
 const CapuzUrso: NonNullable<Pessoa["Cabelo"]> = ({ sx, sz, tu, gira = 0 }) => (<><TM geo={casca} c="#ffffff" mat={pelucia("capuz", URSO, 2, 1)} p={[0, 0.02, -0.085]} /><mesh geometry={casca} material={toonM(URSO_E, "body", undefined, { side: THREE.BackSide })} position={[0, 0.02, -0.087]} scale={0.985} /><TM geo={orlaG} c={URSO_E} p={[0, 0.02, 0.3]} />
   {[-1, 1].map((s) => <group key={s} position={[s * 0.36, 0.46, 0.03]} rotation={[0.1 + 0.25 * sz, 0, -s * 0.5 - sx * 0.3]}><TM geo={GEO.sphM} c="#ffffff" mat={pelucia("capuz", URSO, 2, 1)} s={[0.29, 0.29, 0.15]} /><mesh geometry={GEO.sphM} material={toonM("#ffb3a0")} position={[0, -0.01, 0.045]} scale={[0.17, 0.17, 0.09]} /></group>)}
   <group rotation={[0, gira * 0.5, 0]}><Raio p={[0.03, 0.32, 0.395]} r={[0.35 + sz * 0.5, 0, -0.18 - sx * 0.6]} s={0.62} c="#2b2764" b={0.35 + sx + tu} /></group></>);
 const golaUrso: NonNullable<Pessoa["Gola"]> = () => <TM geo={GEO.tor} c={URSO_E} r={[PI / 2 - 0.12, 0, 0]} s={[0.34, 0.31, 1.1]} />;
 export const EU3: Def = { ...HEROI, id: "eu6b", k: 0.415, headK: 1.12, leg: 0.34, torso: 0.56, sh: 0.235, hip: 0.13, arm: 0.54, aR: 0.088, lR: 0.1, girth: 0.82, depth: 0.88, hand: 0.86, maoMin: 0.3, hood: false, cord: undefined, segredos: false, nos: false, top: URSO, topD: URSO_E, legs: URSO, face: { ...HEROI.face, rx: (HEROI.face.rx ?? 0.08) * 1.12, ry: (HEROI.face.ry ?? 0.13) * 1.06, blush: 0.45, plaster: false },
-  pessoa: { ...HP, Cabelo: CapuzUrso, Extras: undefined, Gola: golaUrso, Pe: ({ i }) => <PeMeia nu={i === 0} c="#4f9df0" k={1.02} />, blusa: ursoBlusa, manga: () => pelucia("manga", URSO), punho: () => pelucia("punho", URSO_E, 1, 0.25), perna: () => pelucia("perna", URSO), Barra: undefined } };
+  pessoa: { ...HP, Cabelo: (p) => (arte2() ? <CapuzUrsoN {...p} /> : <CapuzUrso {...p} />), roupa2: ROUPA_URSO, Extras: undefined, Gola: golaUrso, Pe: ({ i }) => <PeMeia nu={i === 0} c="#4f9df0" k={1.02} />, blusa: ursoBlusa, manga: () => pelucia("manga", URSO), punho: () => pelucia("punho", URSO_E, 1, 0.25), perna: () => pelucia("perna", URSO), Barra: undefined } };
 
 // ---------------- a Lia: pijama de nuvem azul com debrum rosa, pantufa de pato ----------------
 const CEU = "#8fd0ff";
