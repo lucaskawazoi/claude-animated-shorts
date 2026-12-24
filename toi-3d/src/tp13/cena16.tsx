@@ -29,8 +29,8 @@ type QF = Partial<Fig> & { v?: number; z0?: number };
 const eu = (x: number, ks: any[], { v = 0, z0 = 0, ...o }: QF = {}): Fig => ({ d: HEROI, p: (u: number) => no(x, z0 + v * u), ry: 0, ks: (u: number) => ({ ...seq(u, ks), ...(v ? pernas(VOCE, z0 + v * u) : {}) }), q: 1300, seed: 1, ...o });
 const duda = (x: number, ks: any[], { v = 0, z0 = 0, ...o }: QF = {}): Fig => ({ d: DUDA, p: (u: number) => no(x, z0 + v * u), ry: 0, ks: (u: number) => ({ ...seq(u, ks), ...(v ? pernas(FILA as any, z0 + v * u + 0.2) : {}) }), q: 1200, seed: 2, ...o });
 /** o saco no colo, do jeito do colo: um braço embaixo, o outro atrás, a boca do saco no ombro */
-const NO_COLO: PoseP = { m0: [-0.3, -0.5, 0.52], m1: [-0.26, -0.08, 0.6], h0: "aberta", h1: "aberta", cp: -0.05 }, SM = 0.86, SS = 0.86, /** altura do fundo do saco: a boca dele fica abaixo do queixo */ SY = 0.23;
-const maosSaco = (p: V3, ry: number, k = 1) => ({ w0: [loc(p[0], p[2], ry, [-0.04, p[1] + SY - 0.03, 0.33]), k] as [V3, number], w1: [loc(p[0], p[2], ry, [-0.06, p[1] + SY + 0.3, 0.4]), k] as [V3, number] });
+const NO_COLO: PoseP = { m0: [-0.3, -0.5, 0.52], m1: [-0.26, -0.08, 0.6], h0: "aberta", h1: "aberta", cp: -0.05 }, SM = 0.86, SS = 0.8, /** altura do fundo do saco: a boca dele fica abaixo do queixo */ SY = 0.15;
+const maosSaco = (p: V3, ry: number, k = 1) => ({ w0: [loc(p[0], p[2], ry, [0.08, p[1] + SY + 0.04, 0.44]), k] as [V3, number], w1: [loc(p[0], p[2], ry, [-0.06, p[1] + SY + 0.44, 0.33]), k] as [V3, number] });
 const SacoColo: React.FC<{ p: V3; ry?: number; r?: number }> = ({ p, ry = 0, r = 0 }) => { const q = loc(p[0], p[2], ry, [0.02, p[1] + SY, 0.25]); return <Saco p={q} r={[-0.1, ry, 0.14 + r]} s={SS} murcho={SM} />; };
 
 // ---------------- 16a · os braços vazios ----------------

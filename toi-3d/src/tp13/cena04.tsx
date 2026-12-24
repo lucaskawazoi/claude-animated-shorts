@@ -154,7 +154,7 @@ const p04g5 = (c: Ctx): SaidaC => ({ arte: 2, ...adulto5(MOTORISTA, [-150.4, 0, 
 
 // ---------------- 04h · madrugada ----------------
 /** ele na frente, com o passo de sempre; atrás, um cachorro do tamanho de uma casa. Só ele não olha para cima */
-const p04h = (c: Ctx): SaidaC => { const { tt } = c, v = 0.95, x = -137 + v * tt, S4 = 3.1, m = v * tt, cao: V3 = [x - 6.1, 0, -2.9], fase = m * 1.55, cam: Cam = { p: [-129.9 + 0.35 * tt, 0.62, 2.6], l: [-138.4 + 0.7 * tt, 1.95, -2.9], fov: 42 }, P = cam.p, mao: V3 = [x - 0.24, 0.92, -2.7], pesc: V3 = [cao[0] + 0.66 * S4, 0.78 * S4, cao[2] + 0.1];
+const p04h = (c: Ctx): SaidaC => { const { tt } = c, v = 0.95, x = -137 + v * tt, S4 = 3.1, m = v * tt, cao: V3 = [x - 7.4, 0, -3.1], fase = m * 1.55, cam: Cam = { p: [-129.9 + 0.35 * tt, 0.62, 3.3], l: [-138.4 + 0.7 * tt, 1.95, -2.9], fov: 42 }, P = cam.p, mao: V3 = [x - 0.24, 0.92, -2.7], pesc: V3 = [cao[0] + 0.66 * S4, 0.78 * S4, cao[2] + 0.1];
   return { arte: 2, cam, foco: [x, 1.2, -2.8], faixa: 6, acesa: 0.25, exp: 1.15, molha: 0.5, nos: <><Gente t={tt} cam={P} L={[{ d: GilE, p: [x, 0, -2.8], ry: PI / 2 - 0.12, q: 1300, a: () => ({}), w: { w0: [mao, 1] }, ks: [[0, [PROFESSOR.anda(m * PROFESSOR.passo), F.tedio, { gy: -0.05, np: 0.02, h0: "punho" }]]] }]} />
     {/* a escala fica no grupo: o pelo é contado como o de um cachorro comum (com s 3,1 a foto passava do limite) */}<group position={cao} scale={S4}><Cao ry={PI / 2 - 0.06} t={c.t} raca={RC.sao} pose="quatro" passo={[fase, 0.55]} cab={[0.35, 0.05, 0.04 * Math.sin(fase)]} f={{ gy: -0.5, palp: 0.25, sorri: 0.2 }} rabo={0.25} /></group><GuiaNova a={mao} b={pesc} folga={0.16} d={0.05} /></> } as SaidaC; };
 
