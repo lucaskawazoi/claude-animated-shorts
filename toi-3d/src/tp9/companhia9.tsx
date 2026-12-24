@@ -2,13 +2,13 @@
 import React from "react";
 import type { Cam, Ctx } from "../v4/palco";
 import { V3, mix } from "../v4/num";
-import { F, Pose, PoseP, seq, soma } from "../v4/atuar";
+import { Def, F, Pose, PoseP, seq, soma } from "../v4/atuar";
 import { Caixa } from "../pecas/formas";
 import { ESPERA } from "../pecas/comida/ar-planta";
 import { Caneta } from "../pecas/comida/ar-sala";
 import { P } from "../pecas/formas";
 import { BoxGeometry } from "three";
-import { Alguem, COBRADOR, EU, Gente, LIA9, NOIVO9, POVO, SALA_POVO, SOLUCO, chapeu, senta } from "./gente9";
+import { Alguem, COBRADOR, EU, Gente, LIA9, NOIVO9, PADEIRO9, POVO, PREFEITO9, SALA_POVO, SOLUCO, VIZINHO, chapeu, senta } from "./gente9";
 import { SERIO, serioPovo } from "./atua9";
 import type { QualChapeu } from "../pecas/comida/chapeus";
 /** a Lia em cima do degrau e do caixote, ombro na altura do tampo (0,98), virada um quarto para a sala */
@@ -24,7 +24,9 @@ export const Caixote: React.FC<{ papel?: boolean }> = ({ papel = true }) => <><g
 export const CanetaNoPapel: React.FC<{ t: V3 }> = ({ t }) => <Caneta p={t} r={[0.62, 0, -0.16]} s={2} />;
 /** quem espera, sério, de senha na mão: seis sentados de frente para o balcão, quatro de costas para ele, cinco em pé. `at(i)` = o que cada um faz */
 export const EM_PE_AR: [V3, number][] = [[[-1.55, 0, -0.75], 2.3], [[-2.35, 0, -0.35], 2.2], [[-3.0, 0, -1.05], 1.9], [[1.75, 0, -0.55], -2.4], [[2.55, 0, -1.15], -1.9]];
-export const Espera9: React.FC<{ c: Ctx; cam: Cam; at?: (i: number) => (u: number) => Pose; q?: number; sem?: number[]; ry?: (i: number) => ((u: number) => number) | undefined }> = ({ c, cam, at = (i) => serioPovo(i), q = 600, sem = [], ry }) => <Gente c={c} cam={cam} q={q} G={[...SALA_POVO.map((d, i): Alguem | null => (sem.includes(i) ? null : { d, ...senta(d, [ESPERA[i][0], 0.46, ESPERA[i][1]], ESPERA[i][2], at(i)) })), ...EM_PE_AR.map(([p, r], j): Alguem | null => { const i = 10 + j; return sem.includes(i) ? null : { d: POVO[(j * 2 + 1) % POVO.length], p, ry: ry?.(i) ?? r, at: at(i) }; })]} />;
+/** quem espera de pé: ninguém repete quem está sentado (`SALA_POVO` já usa POVO 0 a 8) */
+export const EM_PE_POVO: Def[] = [POVO[9], VIZINHO, POVO[10], PADEIRO9, PREFEITO9];
+export const Espera9: React.FC<{ c: Ctx; cam: Cam; at?: (i: number) => (u: number) => Pose; q?: number; sem?: number[]; ry?: (i: number) => ((u: number) => number) | undefined }> = ({ c, cam, at = (i) => serioPovo(i), q = 600, sem = [], ry }) => <Gente c={c} cam={cam} q={q} G={[...SALA_POVO.map((d, i): Alguem | null => (sem.includes(i) ? null : { d, ...senta(d, [ESPERA[i][0], 0.46, ESPERA[i][1]], ESPERA[i][2], at(i)) })), ...EM_PE_AR.map(([p, r], j): Alguem | null => { const i = 10 + j; return sem.includes(i) ? null : { d: EM_PE_POVO[j], p, ry: ry?.(i) ?? r, at: at(i) }; })]} />;
 /** a Lia no balcão, com a caneta */
 export const liaAr = (at: (u: number) => Pose, o: Partial<Alguem> = {}): Alguem => ({ d: LIA9, p: LIA_P, ry: LIA_RY, at, q: 1600, s: 2, ...o });
 /** ele, de bolo na cabeça ou não */
