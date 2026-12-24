@@ -10,8 +10,8 @@ export const VOO2: Folha = { nome: "voo2", dur: J.fim, base: 60, desloca: { "pas
 /** a lanterna de uma pessoa vira a cidade acesa: a mãe procura, a Duda vê, o menino duvida, e a câmera se afasta enquanto as janelas acendem (`acesa`). Para em 20,4 h: às 20h30 troca o trânsito. */
 export const VOO3: Folha = { nome: "voo3", dur: 28.4, base: BASE3, molha: 0.3, /* a lua desce até atrás do topete */ sol: [[19.7, -124, 40], [23, -88.4, 9.6], [99, -88.4, 9.6]], horas: [[0, 16.6], [2.2, 17.6], [5, 18.6], [9, 19.3], [13, 19.8], [18, 20.1], [28.4, 20.4]], acesa: [[0, 0.3], [6, 0.5], [19, 0.6], [25, 0.95]], exp: [[0, 1], [4, 1.15], [28.4, 1.25]], mao: [[0, 0.3], [28.4, 0.3]],
   rota: [
-    { t: 0, em: [27.55, 11.35, -2.31], olha: [26.63, 10.95, 0], fov: 50, nota: "ele olha para onde o parafuso caiu" },
-    { t: 1.4, em: [27.9, 11.2, -2.8], olha: [26.5, 10.7, 0], fov: 48 },
+    { t: 0, em: [27.55, 11.27, -2.67], olha: [26.63, 10.87, -0.36], fov: 50, nota: "ele olha para onde o parafuso caiu" },
+    { t: 1.4, em: [27.9, 11.13, -3.1], olha: [26.5, 10.63, -0.36], fov: 48 },
     { t: 2.4, em: [25, 6, -9], olha: [10, 1, -4], fov: 58, nota: "cai atrás do parafuso; acendem as lâmpadas" },
     { t: 3.6, em: [2, -1.2, -10], olha: [-12, 4.5, -3], fov: 58 },
     { t: 4.3, em: [-12.5, 0.9, -9.6], olha: [-14.4, 5, -2.2], fov: 52, nota: "passa por baixo dela" },
