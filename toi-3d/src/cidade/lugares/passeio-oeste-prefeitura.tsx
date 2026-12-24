@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { Def, F, M as MAO, seq, soma } from "../../v4/atuar";
 import { Pombo } from "../../v4/coisas-l1";
 import { TURMA } from "../../v4/elenco";
-import { Poeira } from "../../v4/efeitos";
+import { Poeira } from "../poeira";
 import { desenho, toonM } from "../../v4/malha";
 import { PI, V3, cl, ease, mix, sm } from "../../v4/num";
 import { Alguem, At, noLugar } from "../gente";

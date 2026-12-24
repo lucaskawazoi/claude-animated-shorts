@@ -6,7 +6,6 @@ import { GEO, INK, Seg, TM, Traco } from "../../v4/malha";
 import { B, F, M as MAO, P, World, anda, redemoinho, seq, soma } from "../../v4/cena-util";
 import { TEO } from "../../elenco/gente";
 import { AvoE } from "../../elenco/objetos-adultos";
-import { Caramelo, PomboVoa } from "../../v4/lugar-rua";
 import { Jornal } from "../../v4/coisas-l2";
 import { arte2 } from "../../pecas/arte";
 import { Peca } from "./rio-coisas";
@@ -17,8 +16,7 @@ import { pena2, toupeira2 } from "../../pecas/rua/galinha2";
 import { Conversivel } from "../../v4/coisas-l4b";
 import { Filhote, Onibus, Pata, RelogioRua } from "../../v4/coisas-l3";
 import { Bola, Cx } from "../../v4/mundo";
-import { Gato } from "../../v4/coisas";
-import { Estrelas, Poeira } from "../../v4/efeitos";
+import { Estrelas } from "../../v4/efeitos"; import { Poeira } from "../poeira";
 import { Alguem, At, Some, Vazio, noLugar } from "../gente";
 import type { LugarDef, PV } from "../lugar";
 import { ENCAIXE, ancora } from "../mapa";
@@ -32,6 +30,7 @@ import { casaDele2 } from "../../pecas/rua/casas";
 import { bueiro2, carrinho, chinelo, coluna2, gizCheio, listra, mastro, mochila, ponto2, skate } from "../../pecas/rua/esquina";
 import { casaCao2, casaTeo2, frenteCao, patas } from "../../pecas/rua/vizinhos";
 import { cesto, corda2, esteio, jardim2, muroDaCozinha, quintal2, sacoLixo, tufos2, uso2 } from "../../pecas/rua/quintal";
+import { GatoB as Gato, CarameloB as Caramelo, PomboVoaB as PomboVoa } from "../../pecas/rua/bichos-cidade";
 
 const A = ENCAIXE.rua, TELHA = "#d9623f";
 /** janela da cozinha: vão no lado leste da casa (coordenadas do lugar) */

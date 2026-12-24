@@ -5,7 +5,8 @@ import { FACE0 } from "../../../v4/rosto";
 import type { PoseP } from "../../../v4/atuar";
 import { AZUL, BOCA, IRIS, LINGUA, P2, banho, bola, brilho, cl, curva, dentes, dentro, forma, gota, lingua, mix, olhoBola, passa, risco, sm, sobr, treme } from "./pena";
 
-import "./nanquim";
+import "./nanquim"; // de lá valem só `nojo` e `semGraca`
+import "./bonitas"; // as outras: bonitas (Lucas, 24/12 04h02)
 const seno = Math.sin;
 // ---------------- com o corpo ----------------
 const c = (ct: string, o: PoseP): PoseP => ({ ...FACE0, ct, cf: 1, ...o });

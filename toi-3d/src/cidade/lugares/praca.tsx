@@ -1,7 +1,6 @@
 // A praça da roda-gigante (25 m, de lado para a ponte e para o campo), a prefeitura da calculadora e o quartel dos bombeiros que não têm o que fazer.
 import React from "react";
 import { F, M as MAO, P, seq, soma } from "../../v4/atuar";
-import { Gato } from "../../v4/coisas";
 import { PI, V3, cl, mix, sm } from "../../v4/num";
 import { Vazio, Alguem, At, Multidao, Passo } from "../gente";
 import type { LugarDef, PV } from "../lugar";
@@ -14,6 +13,7 @@ import { bombeiroL } from "../../pecas/rua/veiculo";
 import { Flamulas, Peca, busto, disco, rb, roda } from "./rio-coisas";
 import { bilheteria2, pipoca2, pipocaG, posteFesta } from "../../pecas/rua/roda-praca";
 import { prefeitura2, quartel2 } from "../../pecas/rua/publicos";
+import { GatoB as Gato } from "../../pecas/rua/bichos-cidade";
 
 const RO = casaDe("roda"), PF = casaDe("prefeitura"), BO = casaDe("bombeiros"), NC = 14, HUB = 13.7, RC = 10.9, RY = 1.862, CAL = ["#e8453b", "#ffc42e", "#2f9df0", "#38c06a", "#ff7ab8", "#8a5bea", "#ff8a1f"], CLA = "#fff1d8";
 const EIXO = ancora([RO.p[0], 0, RO.p[2] - 3], RY);

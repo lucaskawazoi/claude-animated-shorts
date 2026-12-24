@@ -1,14 +1,15 @@
 // ESTRAGOS (arte 2): joelho rasgado e curativo na roupa. É a semana ruim do TP7, e serve a qualquer pessoa.
 //   roupa2: emEstado(MOLETOM, junta(tinta("#2f6fe0", 0.55), rasgado(1), curativos(9)))
 import React from "react";
-import { PI, rnd } from "../../v4/num";
+import { PI, cl, rnd, sm } from "../../v4/num";
 import type { G } from "../../paint";
 import { ell } from "../../paint";
 import { GEO, TM } from "../../v4/malha";
+import { Aba, gs } from "./pano";
 import { mat } from "../materia";
 import { Caixa } from "../formas";
 import { Q } from "./costurados";
-import type { Estado } from "./estado";
+import { type Estado, tinta } from "./estado";
 import type { Pano } from "./pano";
 import type { SobreP } from "./Corpo";
 import { veste } from "./tecidos";
@@ -28,3 +29,13 @@ export const Curativo: React.FC<{ c?: string; s?: number; solta?: number }> = ({
 const LUGAR: ["t" | "m" | "p", number, number, number, number][] = [["m", 0, 0.42, -0.36, 0.5], ["t", 0, 0.44, 0.09, -0.4], ["p", 0, 0.42, 0.44, 0.3], ["m", 1, 0.62, 0.36, -0.6], ["t", 0, 0.6, -0.15, 0.7], ["p", 1, 0.2, 0.42, -0.3], ["m", 1, 0.3, 0.4, 0.2], ["p", 0, 0.6, -0.42, 0.9], ["m", 0, 0.68, -0.42, -0.5], ["t", 0, 0.3, -0.2, -0.1]];
 /** `n` curativos espalhados pela roupa (até 10), de um em um, na ordem em que a semana foi piorando */
 export const curativos = (n = 6): Estado => ({ k: `cur${n}`, Mais: ({ tronco, mangas, pernas, lod }: SobreP) => (lod > 1 ? null : <>{LUGAR.slice(0, n).map(([o, i, u, x, r], k) => { const q = o === "t" ? tronco : o === "m" ? mangas[i] : pernas[i]; if (!q) return null; const e = q.em(u, x, 0.012); return <group key={k} position={e.p} quaternion={Q(e)}><group rotation={[0, 0, r]}><Curativo c={k % 4 === 2 ? "#ffb3c8" : "#ffd9a0"} s={1.15} solta={k % 3 === 1 ? 0.5 : 0} /></group></group>; })}</>) });
+
+// ---------------- glacê (TP9): o bolo de casamento caiu em cima dele ----------------
+const CONFEITO = ["#ff7fa8", "#ffd23f", "#7fd0ff", "#8fdc8a", "#c9a6ff"];
+/** manto de glacê num pano qualquer: grosso em cima, escorre em línguas que engordam na ponta e andam devagar com `t`. `u0` = onde começa, `dir` = para que lado do eixo é «baixo» */
+const Manto: React.FC<{ q: Pano; t: number; c: string; ate: number; u0: number; dir: 1 | -1; n: number; s: number; escala?: number; confeito: number }> = ({ q, t, c, ate, u0, dir, n, s, escala = 1, confeito }) => { const A = React.useMemo(() => new Aba(n * 9, 46), [n]), M = mat("cera", c, { m: 0.4, gasto: 0, varia: 0.02, uv: [1.2, 0.4] }), W = 1 / n, L = Array.from({ length: n }, (_, i) => ({ x: (i + 0.5 + 0.5 * (rnd(i * 3 + s) - 0.5)) / n - 0.5, l: (0.55 + 0.45 * rnd(i * 7 + 1 + s)) * ate * (0.8 + 0.2 * sm(0, 6, t + rnd(i + s) * 3)), w: W * (0.34 + 0.18 * rnd(i * 5 + s)) })), dist = (x: number, g: { x: number }) => Math.abs(((x - g.x + 1.5) % 1) - 0.5);
+  const desce = (x: number) => { let y = 0.42 * ate; for (const g of L) { const d = dist(x, g); y = Math.max(y, g.l * Math.exp(-((d / g.w) ** 4)), g.l * 0.5 * gs(d, g.w * 1.5)); } return y; }, gota = (x: number, y: number) => { let k = 0; for (const g of L) k = Math.max(k, gs(dist(x, g), g.w * 0.62) * gs(y - (g.l - 0.03), 0.028)); return k; };
+  A.set(q, (a, b) => { const x = (dir < 0 ? 1 - a : a) - 0.5; return [x * 0.999 + 1, u0 + dir * desce(x) * b]; }, (a, b) => { const x = (dir < 0 ? 1 - a : a) - 0.5, y = desce(x) * b; return escala * (0.05 * sm(0, 0.05, b) * (1 - 0.35 * b) + 0.004 * Math.sin(a * 90 + b * 7) * (1 - b) + 0.038 * gota(x, y) * sm(0.05, 0.2, b) + 0.006); });
+  return <><TM geo={A.g} c={c} mat={M} ol={0.5} pz={-1.2} rs />{Array.from({ length: confeito }, (_, i) => { const x = rnd(i * 3.7 + s) - 0.5, e = q.em(u0 + dir * desce(x) * (0.06 + 0.6 * rnd(i * 9.1 + s)), x, 0.05 * escala), k = CONFEITO[i % 5]; return <group key={i} position={e.p} quaternion={Q(e)}><mesh geometry={GEO.capo} material={mat("cera", k, { m: 0.05 })} rotation={[0, 0, rnd(i * 5.3) * 3]} scale={[0.0095, 0.026, 0.0095]} castShadow /></group>; })}</>; };
+/** glacê de bolo por cima da roupa. `ate` = até onde escorreu (0..1); cresce com o tempo do plano */
+export const glace = (ate = 0.55, c = "#fff6ee"): Estado => ({ k: `glace${ate}${c}`, cor: (g, w, h, p, q) => { if (p !== "bolso") { g.save(); tinta(c, 1 - ate * 0.5).cor!(g, w, h, p, q); g.restore(); } for (let i = 0; i < 46; i++) { const r = (0.004 + 0.02 * rnd(i * 3) ** 3) * (p === "corpo" ? 1 : 0.8), x = (rnd(i * 7 + 2) - 0.5) * w, y = (rnd(i * 11 + 1) - 0.5) * h; g.fillStyle = i % 6 ? c : "#ffc2d4"; g.beginPath(); ell(g, x, y, r, r * (1 + 0.5 * rnd(i))); g.fill(); } }, Mais: (s) => (s.lod > 1 ? null : <><Manto q={s.tronco} t={s.t} c={c} ate={cl(ate * 1.2)} u0={0.965} dir={-1} n={14} s={0} confeito={80} />{s.mangas.map((q, i) => <Manto key={i} q={q} t={s.t} c={c} ate={cl(ate) * 0.75} u0={0.0} dir={1} n={6} s={20 + i * 9} escala={0.75} confeito={14} />)}</>) });
