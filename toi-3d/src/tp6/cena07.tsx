@@ -9,7 +9,7 @@ import { At, J, P0, both } from "../v4/util-l2";
 import { GEO, INK, Seg, TM, Traco, desenho, dobra, toonM, useTubo } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { Clarao, Estalo, Impacto, Poeira, Riscos, tremor } from "../v4/efeitos";
-import { Gato } from "../v4/coisas";
+import { Gato6 as Gato } from "./arte/gato";
 import { arte2 } from "../pecas/arte";
 import { Ave, POMBO } from "../pecas/bichos/bichos";
 import { LanternaNova } from "../pecas/oficio/lanterna";

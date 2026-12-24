@@ -1,4 +1,6 @@
 // TP6 · cena 17: a última noite. O mesmo quadro da primeira, com uma luzinha; e o pé, pela primeira vez, do lado de fora do cobertor.
+import { troca } from "./arte/troca";
+import { PezaoN } from "./arte/miudos6";
 import React from "react";
 import * as THREE from "three";
 import { Def, F, PoseP, naCabeca, seq, solve } from "../v4/cena-util";
@@ -28,11 +30,12 @@ const RISC: [number, 0 | 1][] = [[0.62, 0], [0.66, 0], [0.7, 0], [0.72, 1], [0.7
 
 // ---------------- o pé, a meia e o dedo ----------------
 /** pé descalço dele, deitado: origem no tornozelo, dedos em +z do objeto. `mex` = dedão (rad); `meia` = 0..1 vestida (undefined = sem) */
-const Pezao: React.FC<{ p: V3; r?: V3; s?: number; mex?: number; meia?: boolean; enc?: number }> = ({ p, r = [-PI / 2 + 0.3, 0, 0.28], s = 0.2, mex = 0, meia, enc = 0 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.03 * s}>
+const PezaoV: React.FC<{ p: V3; r?: V3; s?: number; mex?: number; meia?: boolean; enc?: number }> = ({ p, r = [-PI / 2 + 0.3, 0, 0.28], s = 0.2, mex = 0, meia, enc = 0 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.03 * s}>
   <TM geo={GEO.capo} c="#1a8f86" p={[0, 0.72, -0.16]} r={[0.1, 0, 0]} s={[0.86, 0.6, 0.86]} /><TM geo={GEO.tor} c="#0d6a68" p={[0, 0.44, -0.12]} r={[PI / 2 + 0.1, 0, 0]} s={[0.8, 0.8, 1.6]} />
   <TM geo={GEO.capo} c="#fff3e6" mk="skin" p={[0, 0.28, -0.1]} r={[0.2, 0, 0]} s={[0.46, 0.5, 0.46]} /><TM geo={GEO.sph} c="#fff3e6" mk="skin" p={[0, 0, 0.2]} s={[0.5, 0.34, 0.9]} />
   {[-0.07, 0.02, 0.1, 0.17].map((x, i) => <TM key={x} geo={GEO.sphM} c="#ffe3d2" mk="skin" p={[x, 0.05 + 0.03 * enc, 0.62 - i * 0.045 - 0.05 * enc]} s={0.125} ol={0.8} />)}
   <group position={[-0.17, 0.03, 0.46]} rotation={[-mex, 0.06, 0]}><TM geo={GEO.sphM} c="#ffe3d2" mk="skin" p={[0, 0.02, 0.15]} s={[0.17, 0.17, 0.26]} ol={0.8} /><mesh geometry={GEO.sphM} material={toonM("#ffffff", "skin")} position={[0, 0.09, 0.22]} scale={[0.09, 0.05, 0.09]} />{meia ? <group position={[0, 0.02, 0.1]} rotation={[PI / 2, PI, 0]}><Meia s={0.5} /></group> : null}</group></Traco.Provider></group>);
+const Pezao = troca(PezaoV, PezaoN, true);
 /** onde o pé fica quando sai: metros do quarto, com a cama levantada em `s` */
 const PE = (s = 0, k = 1): V3 => [-1.0, CE.y + 0.1 + s, mix(-1.0, -0.71, k)];
 const cobre = (t: number, k = 0): any[] => [[0, -0.3, 0, 0.0, 0.2, 0.32 + 0.008 * Math.sin(t * 1.9)], [0.07, 0.05, 0.08, 0.36, 0.12, 0.19], [-0.07, 0.05, mix(-0.08, -0.36, k), mix(0.36, 0.46, k), 0.12, 0.2]];

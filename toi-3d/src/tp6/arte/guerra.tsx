@@ -6,7 +6,7 @@ import { desenho } from "../../v4/malha";
 import { PI, V3, mix, rnd, sm } from "../../v4/num";
 import { Caixa, Cano, Copias, P, Parafuso, Torno, geo, superficie } from "../../pecas/formas";
 import { mat } from "../../pecas/materia";
-import { penaM, penaVoo, pluma } from "../../pecas/bichos/pena";
+import { penaVoo, pluma } from "../../pecas/bichos/pena";
 import { Bule2, Toalhinha } from "../../pecas/casa/sala-moveis";
 import { QuadroFamilia } from "../../pecas/casa/corredor";
 import { Pena as PenaV } from "../../v4/coisas-l1";
@@ -16,8 +16,10 @@ import { troca } from "./troca";
 const TAU = 2 * PI;
 
 // ---------------- pena de travesseiro ----------------
+const penaBT = (c: string) => desenho(`t6-penab-${c}`, 1, 1, 420, (g: G) => { g.fillStyle = c; g.fillRect(-0.5, -0.5, 1, 1); for (let i = 0; i < 110; i++) for (const k of [-1, 1]) { const y = -0.52 + i / 105; g.strokeStyle = i % 3 ? "rgba(150,130,190,0.13)" : "rgba(255,255,255,0.6)"; g.lineWidth = 0.004; g.beginPath(); g.moveTo(0, y + 0.06); g.quadraticCurveTo(k * 0.25, y + 0.03, k * 0.5, y - 0.05); g.stroke(); } const q = g.createLinearGradient(0, 0.5, 0, 0.1); q.addColorStop(0, "rgba(255,214,150,0.5)"); q.addColorStop(1, "rgba(255,214,150,0)"); g.fillStyle = q; g.fillRect(-0.5, -0.5, 1, 1); g.strokeStyle = "#f3dcb4"; g.lineWidth = 0.034; g.beginPath(); g.moveTo(0, 0.5); g.lineTo(0, -0.44); g.stroke(); });
+const penaBM = (c: string) => mat("pele", "#ffffff", { map: penaBT(c), cf: 0.05, nf: 0.05, varia: 0.05, r: [0.6, 0.8], em: c, ei: 0.16, lado: THREE.DoubleSide });
 /** comprimento ≈ `s`, meio na origem, ponta em +y (como a `Pena` de antes) */
-export const PenaN: React.FC<{ p: V3; r?: V3; s?: number; c?: string }> = ({ p, r, s = 0.2, c = "#fffaf0" }) => { const fofa = c !== "#e9e4ff"; return (<group position={p} rotation={r} scale={s}><mesh geometry={fofa ? pluma() : penaVoo(1, 1)} material={penaM("voo")} position={[0, -0.46, 0.06]} scale={[fofa ? 0.46 : 0.36, 0.98, 1]} castShadow receiveShadow /><P geo={geo("t6-calamo", () => new THREE.CylinderGeometry(0.018, 0.007, 0.24, 7))} p={[0, -0.55, 0.055]} r={[-0.12, 0, 0]} m="casca" c="#fff2d8" sh={false} /></group>); };
+export const PenaN: React.FC<{ p: V3; r?: V3; s?: number; c?: string }> = ({ p, r, s = 0.2, c = "#fffaf0" }) => { const fofa = c !== "#e9e4ff"; return (<group position={p} rotation={r} scale={s}><mesh geometry={fofa ? pluma() : penaVoo(1, 1)} material={penaBM(fofa ? "#fffaf0" : "#ece6ff")} position={[0, -0.46, 0.06]} scale={[fofa ? 0.46 : 0.36, 0.98, 1]} castShadow receiveShadow /><P geo={geo("t6-calamo", () => new THREE.CylinderGeometry(0.018, 0.007, 0.24, 7))} p={[0, -0.55, 0.055]} r={[-0.12, 0, 0]} m="casca" c="#fff2d8" sh={false} /></group>); };
 
 export const Pena6 = troca(PenaV, PenaN);
 

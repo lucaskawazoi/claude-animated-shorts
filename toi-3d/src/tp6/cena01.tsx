@@ -10,7 +10,7 @@ import { At, P0, W, both } from "../v4/util-l2";
 import { GEO, Seg, TM } from "../v4/malha";
 import { Ciscos, Clarao, Estalo, Impacto, Poeira, Riscos, tremor } from "../v4/efeitos";
 import { Pena6 as Pena } from "./arte/guerra";
-import { Gato } from "../v4/coisas";
+import { Gato6 as Gato } from "./arte/gato";
 import { NINGUEM, SaidaC, voa } from "../cidade/cena"; import { ancora } from "../cidade/mapa";
 import { teto } from "../cidade/alturas";
 import { A, C6, PAL, Plano6, Z, para, pc, pl } from "./t6";
