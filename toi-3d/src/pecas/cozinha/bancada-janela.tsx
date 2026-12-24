@@ -11,7 +11,7 @@ import { JanelaCozinha } from "./janela";
 /** a parede da bancada tapa o quintal: some com ela (só aqui) */
 export const SemFundo: React.FC = () => { const { scene } = useThree(); React.useLayoutEffect(() => { scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || (m.material as THREE.Material).type === "ShaderMaterial") return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!; if (b.max.x - b.min.x > 24) m.visible = false; }); }); return null; };
 /** parede azul da cozinha com o vão da janela, para a foto */
-export const ParedeFoto: React.FC<{ p?: V3; baixo?: number }> = ({ p = [0, 0, 0], baixo = -0.95 }) => <group position={p}>{([[0, 0.93, 7, 0.8], [0, (baixo - 0.53) / 2, 7, -baixo - 0.53 || 0.01], [-2.175, 0, 2.65, 1.06], [2.175, 0, 2.65, 1.06]] as number[][]).map(([x, y, w, h], i) => <Caixa key={i} s={[w, Math.abs(h), 0.14]} p={[x, y, -0.07]} rd={0.002} m="parede" c="#5f68b8" />)}</group>;
+export const ParedeFoto: React.FC<{ p?: V3; baixo?: number }> = ({ p = [0, 0, 0], baixo = -0.95 }) => <group position={p}>{([[0, 0.93, 7, 0.8], [0, (baixo - 0.53) / 2, 7, -baixo - 0.53 || 0.01], [-2.175, 0, 2.65, 1.06], [2.175, 0, 2.65, 1.06]] as number[][]).map(([x, y, w, h], i) => <Caixa key={i} s={[w, Math.abs(h), 0.14]} p={[x, y, -0.07]} rd={0.0002} m="parede" c="#5f68b8" />)}</group>;
 const J: React.FC<{ t: number; dia?: number; chuva?: number; tt?: number }> = ({ t, tt, ...r }) => <><SemFundo /><ParedeFoto /><JanelaCozinha t={tt ?? t} {...r} /></>;
 export const PECAS: Peca[] = [
   { nome: "janela", cx: [2.0, 1.45, 0.4], c: [0, 0.02, 0.1], parede: true, ry: 0.12, alto: -0.04, luz: "noite", nova: ({ t }) => <J t={t} /> },
