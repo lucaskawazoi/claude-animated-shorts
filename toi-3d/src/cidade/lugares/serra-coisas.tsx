@@ -11,7 +11,7 @@ import { arte2 } from "../../pecas/arte";
 import { locoL, vagaoL } from "../../pecas/rua/trem";
 import { TL } from "../mapa";
 import { M, Obra, cor3, fecha, guarda, rnd } from "../obra";
-import { alto, noTrilho } from "../terreno";
+import { CHEGADA, alto, noTrilho } from "../terreno";
 
 // ---------------- ferramentas ----------------
 const moveis = new Map<string, ReturnType<typeof fecha>>();
@@ -37,8 +37,9 @@ const arcoG = () => guarda("arco-viaduto", () => { const s = new THREE.Shape(); 
 const aduelaG = () => guarda("aduela-viaduto", () => { const s = new THREE.Shape(); s.absarc(0, 0, RA + 0.55, PI, 0, true); s.absarc(0, 0, RA - 0.02, 0, PI, false); const g = new THREE.ExtrudeGeometry(s, { depth: 3.0, bevelEnabled: false, curveSegments: 18 }); g.translate(0, 0, -1.5); return g; });
 const giro = (d: V3): [number, number] => [Math.atan2(-d[2], d[0]), Math.asin(cl(d[1], -1, 1))];
 export const trilho = (o: Obra) => {
-  for (let s = 1; s < TL - 1; s += 0.85) { const q = noTrilho(s), [ry, rz] = giro(q.d); o.em(q.p, ry, () => o.cx([0, -0.2, 0], [0.3, 0.16, 2.5], ["#6b4a34", "#7a5640", "#5f4230"][Math.floor(rnd(s) * 3)], { m: M.madeira, r: [0, 0, rz], ol: 0, perto: true })); }
-  for (let s = 0; s < TL - 3; s += 3) { const a = noTrilho(s), b = noTrilho(s + 3), l = (q: { p: V3; d: V3 }, k: number, y = 0): V3 => { const n = Math.hypot(q.d[0], q.d[2]); return [q.p[0] - (q.d[2] / n) * k, q.p[1] + y, q.p[2] + (q.d[0] / n) * k]; }; for (const k of [-0.78, 0.78]) o.barra(l(a, k, -0.06), l(b, k, -0.06), 0.065, "#b9c0d8", { m: M.metal, ol: 0.02 }, 6); if (!vaos.some(([x, y]) => s > x - 2 && s < y - 2)) o.quad(l(a, 1.9, -0.34), l(b, 1.9, -0.34), l(b, -1.9, -0.34), l(a, -1.9, -0.34), "#8d8494", { m: M.rocha, ol: 0 }); }
+  const FIM = TL - CHEGADA.reto; /* dali em diante o trilho é da plataforma da Estação; `n` anda igual para nenhuma pedra da serra mudar de mancha */
+  for (let s = 1; s < TL - 1; s += 0.85) { if (s > FIM) { o["n"]++; continue; } const q = noTrilho(s), [ry, rz] = giro(q.d); o.em(q.p, ry, () => o.cx([0, -0.2, 0], [0.3, 0.16, 2.5], ["#6b4a34", "#7a5640", "#5f4230"][Math.floor(rnd(s) * 3)], { m: M.madeira, r: [0, 0, rz], ol: 0, perto: true })); }
+  for (let s = 0; s < TL - 3; s += 3) { if (s > FIM) { o["n"] += 3; continue; } const a = noTrilho(s), b = noTrilho(Math.min(s + 3, FIM)), l = (q: { p: V3; d: V3 }, k: number, y = 0): V3 => { const n = Math.hypot(q.d[0], q.d[2]); return [q.p[0] - (q.d[2] / n) * k, q.p[1] + y, q.p[2] + (q.d[0] / n) * k]; }; for (const k of [-0.78, 0.78]) o.barra(l(a, k, -0.06), l(b, k, -0.06), 0.065, "#b9c0d8", { m: M.metal, ol: 0.02 }, 6); if (!vaos.some(([x, y]) => s > x - 2 && s < y - 2)) o.quad(l(a, 1.9, -0.34), l(b, 1.9, -0.34), l(b, -1.9, -0.34), l(a, -1.9, -0.34), "#8d8494", { m: M.rocha, ol: 0 }); }
   for (const [a, b] of vaos) { const n = Math.max(1, Math.round((b - a) / VAO)), L = (b - a) / n; for (let i = 0; i < n; i++) { const m = noTrilho(a + (i + 0.5) * L), [ry, rz] = giro(m.d), P = "#c9b7b4"; o.em(m.p, ry, () => { o.geo(arcoG(), [0, -0.75, 0], [L / VAO + 0.02, 1, 1], P, { m: M.pedra, r: [0, 0, rz], ol: 0.05 }); o.geo(aduelaG(), [5.4 * Math.sin(rz), -0.75 - 5.4 * Math.cos(rz), 0], [L / VAO, 1, 1], "#e4d3c4", { m: M.pedra, r: [0, 0, rz], ol: 0.03 }); o.cx([0, -0.55, 0], [L + 0.3, 0.42, 3.5], "#e4d3c4", { m: M.pedra, r: [0, 0, rz], ol: 0.05 });
         for (const z of [-1.68, 1.68]) { o.cx([0, 0.28, z], [L + 0.1, 0.07, 0.07], "#8a55dd", { m: M.metal, r: [0, 0, rz], ol: 0.02 }); for (let k = 0; k < 5; k++) { const x = (k / 5 - 0.5) * L + L / 10; o.cx([x, Math.tan(rz) * x - 0.02, z], [0.08, 0.6, 0.08], "#8a55dd", { m: M.metal, ol: 0.02, perto: true }); } } }); }
     for (let i = 0; i <= n; i++) { const m = noTrilho(a + i * L), [ry] = giro(m.d), y1 = m.p[1] - 6.4, y0 = alto(m.p[0], m.p[2]) - 2; if (y1 > y0) o.em([m.p[0], 0, m.p[2]], ry, () => { const h = y1 - y0; o.cx([0, y0 + h / 2, 0], [2.5, h, 2.6], "#c9b7b4", { m: M.pedra, ol: 0.05 }); o.cx([0, y1 - 0.1, 0], [3.0, 0.4, 3.1], "#e4d3c4", { m: M.pedra, ol: 0.04 }); if (h > 9) o.cx([0, y0 + 3.4, 0], [3.4, 3.4, 3.5], "#b7a4a6", { m: M.pedra, ol: 0.05 }); }); } } };
