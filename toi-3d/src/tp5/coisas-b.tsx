@@ -76,3 +76,6 @@ export const LuzRua5: React.FC<{ alvo: V3; r?: number; k?: number; porta?: numbe
 /** lugar do n-ésimo da fila: sai da porta, dobra à esquerda de quem olha de dentro e some */
 export const lugarFila = (n: number): [number, number, number] => { const s = n * 0.5, z0 = SZ + 0.86; if (s < 1.6) return [0.95 + 0.1 * Math.sin(n * 2.3), z0 + s, PI + 0.1 * Math.sin(n * 1.7)]; const a = Math.min(PI / 2, (s - 1.6) / 1.3), R = 1.3, x = 0.95 - R * (1 - Math.cos(a)), z = z0 + 1.6 + R * Math.sin(a), e = Math.max(0, s - 1.6 - (PI / 2) * 1.3); return [x - e, z + 0.16 * Math.sin(e * 1.3), PI - a * 0.95]; };
 void ns; void MARCA;
+
+/** as duas mãos na barra do saco, uma de cada lado, por fora do papel: `p`, `r`, `s` são os do grupo do saco; `k` = peso */
+export const pegaSaco = (p: V3, r: V3, s: number, k = 1): { w0: [V3, number]; w1: [V3, number] } => { const M = new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(s, s, s)), g = (x: number): V3 => new THREE.Vector3(x, -0.52, 0.12).applyMatrix4(M).toArray() as V3; return { w0: [g(-0.68), k], w1: [g(0.68), k] }; };
