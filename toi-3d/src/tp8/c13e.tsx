@@ -21,7 +21,7 @@ import { Gente, pc } from "./util8";
 const X = [-2.75, 0, 2.75], YJ = [1.5, 4.25], JW = 1.12, JH = 1.22;
 /** quem mora em cada janela: [quem, dx, de quanto o chão sobe, touca]. Embaixo e em cima, da esquerda para a direita */
 const CASAS: [Def, number, number, boolean?][][] = [
-  [[vestePijama(VELHINHO, "avo"), 0.02, 0, true]], [[vestePijama(PADEIRO, "azul"), 0.17, 0], [vestePijama(TURMA[1], "pato"), -0.2, 0.3]], [[vestePijama(DUDA, "canudo"), 0, 0.12]],
+  [[vestePijama(VELHINHO, "avo"), 0.02, 0, true]], [[vestePijama(PADEIRO, "azul"), 0.24, 0], [vestePijama(TURMA[1], "pato"), -0.29, 0.16]], [[vestePijama(DUDA, "canudo"), 0, 0.12]],
   [[vestePijama(DONA_GATO, "bola"), 0.05, 0, true]], [[vestePijama(TEO, "xadrez"), -0.02, 0.1]], [[vestePijama(PREFEITO, "prefeito"), 0.06, 0, true]]];
 /** `so` = só a gente dessa janela (6 = só o gato): serve para achar quem estoura o quadro */
 export const a = (c: Ctx, so = -1): SaidaC => { const u = c.tt, k = sm(0.35, c.d - 0.5, u), cam: Cam = { p: mix3([-0.25, 2.55, 2.5], [0.5, 5.1, 8.2], k), l: mix3([-0.02, 1.62, -0.2], [0, 2.85, 0], k), fov: mix(36, 42, k) };

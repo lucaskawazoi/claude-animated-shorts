@@ -19,7 +19,7 @@ import { T } from "./tempo";
 import { Eu, Gente, S, pc } from "./util8";
 
 /** quem está na entrada: [quem da turma, x, z]. A escada tem três degraus (o de cima em y 0,51) */
-const PORTA: [number, number, number][] = [[1, -0.95, 3.25], [0, 0.95, 3.0], [5, -1.75, 2.45], [6, 0.12, 2.5], [3, 1.75, 2.3], [7, -0.7, 1.3], [4, 0.75, 1.25], [9, 0.05, 0.75], [8, -2.4, 3.35], [2, 2.5, 3.3]];
+const PORTA: [number, number, number][] = [[1, -0.95, 3.25], [0, 0.95, 3.0], [5, -1.75, 2.45], [6, 0.12, 2.5], [3, 1.75, 2.3], [7, -0.7, 1.3], [4, 0.75, 1.25], [9, 0.05, 0.75], [8, -2.4, 3.35]]; // sem o 2 da turma: é a Duda, que está na frente
 const chao = (z: number) => (z < 0.95 ? 0.51 : z < 1.45 ? 0.34 : 0.03);
 /** acena com o braço todo, cada um no seu tempo; quem está mais alegre pula */
 const acena = (i: number, t: number) => { const w = 7.5 + 2.4 * rnd(i * 3), f = rnd(i * 7) * 6, pu = Math.max(0, Math.sin(t * (5.2 + rnd(i)) + f)) * (i % 3 === 0 ? 0.1 : 0.025), l = i % 2, b: V3 = [0.42 + 0.26 * Math.sin(t * w + f), 0.86, 0.16]; return { p: { ...P0(i % 4 === 1 ? F.gargalha : F.alegre), m0: (l ? b : [0.2, -0.6, 0.35]) as V3, m1: (l ? [0.2, -0.6, 0.35] : i % 3 === 0 ? [0.5 - 0.24 * Math.sin(t * w + f), 0.84, 0.14] : [0.16, -0.9, 0.1]) as V3, ...(i % 3 === 0 ? { m0: b } : {}), h0: "aberta" as const, h1: "aberta" as const, nr: 0.08 * Math.sin(t * 4 + f), y: pu, ag: 0.08 * (1 - pu * 10) }, pu }; };
