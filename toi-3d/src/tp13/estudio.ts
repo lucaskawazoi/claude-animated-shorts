@@ -1,0 +1,1 @@
+export { estudio } from "./capa";

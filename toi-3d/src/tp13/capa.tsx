@@ -13,10 +13,15 @@ import { GEO, TM, Traco, desenho } from "../v4/malha";
 import { Ceu7, Luz7, Predio } from "../v4/lugar-rua";
 import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import { GilE } from "../elenco/objetos-adultos";
-import { MEL, NEVE, Quase, QuaseP } from "../tp4/quase";
+import { MEL, NEVE, Quase as Velho, QuaseP } from "../tp4/quase";
 import { Membro, Pata } from "../tp4/bichos";
+import { arte2 } from "../pecas/arte";
+import { Membro as MembroN, PataQ, QUASE, Quase as Novo, pernaT } from "../pecas/cachorro/quase";
+import { Escala } from "../pecas/cachorro/pelo";
 import { Rotulo } from "../v4/capa";
 
+/** o Quase da arte nova, com a cara e as poses do de sempre */
+const Quase: React.FC<QuaseP> = (p) => (arte2() ? <Novo {...p} /> : <Velho {...p} />);
 type Quem = [React.FC<any> | Def, V3, number, PoseP, any?];
 const Povo: React.FC<{ G: Quem[]; cam: V3; t: number }> = ({ G, cam, t }) => <>{G.map(([d, p, ry, ex, w], i) => { const q = { p: P0(ex), w: { pos: p, ry, ...w } }, C = typeof d === "function" ? d : null; return C ? <C key={i} at={() => q} t={t} t0={0} cam={cam} q={1400} seed={i} vida={0} /> : <Vivo key={i} d={d as Def} at={() => q} t={t} t0={0} cam={cam} q={1800} seed={i} semMola vida={0} />; })}</>;
 const Rua: React.FC = () => (<><Ceu7 hora="manha" t={2} nuvens={false} /><NuvemFofa p={[-14, 13, -40]} s={3.4} n={2} /><NuvemFofa p={[15, 12, -44]} s={3.6} n={4} />
@@ -30,7 +35,7 @@ const eul = (q: THREE.Quaternion): V3 => { const e = new THREE.Euler().setFromQu
 const Gigante: React.FC<{ corpo: THREE.Quaternion; cara: THREE.Quaternion; lingua?: number; q: Omit<QuaseP, "r" | "cab">; p: V3; s: number }> = ({ corpo, cara, lingua = 1, q, p, s }) => {
   const cab = eul(corpo.clone().invert().multiply(cara)), cP = q.cabP ?? [0, 0, 0], hp: V3 = q.pose === "senta" ? [cP[0], 1.24 + cP[1], 0.13 + cP[2]] : q.pose === "deita" ? [cP[0], 0.5 + cP[1], 0.8 + cP[2]] : [cP[0], 1.08 + cP[1], 0.66 + cP[2]];
   return (<><Quase {...q} p={p} s={s} r={eul(corpo)} cab={cab} />
-    {lingua ? <Traco.Provider value={0.013 * s}><group position={p} quaternion={corpo} scale={s}><group position={hp} rotation={cab}><group position={[0.04, -0.33, 0.485]} rotation={[0.18, 0, 0.12]}><TM geo={GEO.sphM} c="#ff7f93" p={[0, -0.13 * lingua, 0]} s={[0.17, 0.36 * lingua, 0.07]} ol={0.9} /><mesh geometry={GEO.sphM} position={[0, -0.12 * lingua, 0.034]} scale={[0.018, 0.22 * lingua, 0.012]}><meshToonMaterial color="#d9506e" /></mesh></group></group></group></Traco.Provider> : null}</>);
+    {lingua && !arte2() ? <Traco.Provider value={0.013 * s}><group position={p} quaternion={corpo} scale={s}><group position={hp} rotation={cab}><group position={[0.04, -0.33, 0.485]} rotation={[0.18, 0, 0.12]}><TM geo={GEO.sphM} c="#ff7f93" p={[0, -0.13 * lingua, 0]} s={[0.17, 0.36 * lingua, 0.07]} ol={0.9} /><mesh geometry={GEO.sphM} position={[0, -0.12 * lingua, 0.034]} scale={[0.018, 0.22 * lingua, 0.012]}><meshToonMaterial color="#d9506e" /></mesh></group></group></group></Traco.Provider> : null}</>);
 };
 const feliz: QuaseP["f"] = { abre: 0.75, sorri: 1, sb: 0.6, si: -0.2, baixo: 0.35, gx: -0.1, iris: 1 };
 const forca: PoseP = { ...F.forca, ...seco, sweat: 0.7 };
@@ -39,7 +44,7 @@ const cena = (cam: Cam, G: Quem[], bicho: React.ReactNode, alvo: V3, r = 6, dom:
 const S = 3.7, P: V3 = [-1.45, 3.36, -1.0];
 const Bebe: React.FC<{ alto: V3; z?: number }> = ({ alto, z = 0.12 }) => { const corpo = base([1, 0.1, 0.08], alto), q0 = new THREE.Vector3(-0.12, 0.3, -0.62).multiplyScalar(S).applyQuaternion(corpo), a: V3 = [q0.x + P[0], q0.y + P[1], q0.z + P[2]]; return (<>
   <Gigante p={P} s={S} corpo={corpo} cara={base([-0.16, -0.06, 1], [0.34, 0.94, 0])} q={{ t: 1.3, pose: "deita", idade: 0, f: feliz, maos: [[-0.3, -0.5, 0.3], [0.28, -0.46, 0.42]], rabo: 0.5, topete: 0.5, cabP: [0, 0.06, z] }} />
-  <Traco.Provider value={0.017 * S}><Membro a={a} b={[a[0] - 1.15, 0.35, a[2] + 0.2]} polo={[-0.05, 0.35, 0.1]} r={0.12 * S} r2={0.09 * S} c={MEL} /><Pata p={[a[0] - 1.15, 0.3, a[2] + 0.3]} s={0.27 * S} c={NEVE} r={[0.75, 0, 0]} /></Traco.Provider></>); };
+  {arte2() ? <Escala.Provider value={S}><group scale={S}><MembroN a={[a[0] / S, a[1] / S, a[2] / S]} b={[(a[0] - 1.15) / S, 0.35 / S, (a[2] + 0.2) / S]} polo={[-0.02, 0.1, 0.03]} raio={(u) => 0.14 - 0.05 * u} map={pernaT(QUASE)} L={0.05} tufo={11} cai={[0, -0.9, 0]} /><PataQ p={[(a[0] - 1.15) / S, 0.3 / S, (a[2] + 0.3) / S]} s={0.28} c={QUASE.neve} r={[0.5, 0, 0]} gasta={1} /></group></Escala.Provider> : <Traco.Provider value={0.017 * S}><Membro a={a} b={[a[0] - 1.15, 0.35, a[2] + 0.2]} polo={[-0.05, 0.35, 0.1]} r={0.12 * S} r2={0.09 * S} c={MEL} /><Pata p={[a[0] - 1.15, 0.3, a[2] + 0.3]} s={0.27 * S} c={NEVE} r={[0.75, 0, 0]} /></Traco.Provider>}</>); };
 /** o asfalto: faixa de pedestre gasta, o chão rachado debaixo do pé dele e a sombra do gigante */
 const Asfalto: React.FC = () => { const tx = desenho("tp13-chao", 16, 8, 130, (g) => { g.fillStyle = "rgba(24,26,92,0.42)"; g.beginPath(); ell(g, 0, 0.1, 5.6, 1.5); g.fill();
   g.fillStyle = "rgba(255,255,255,0.85)"; for (let i = -4; i <= 4; i++) g.fillRect(i * 1.75 - 0.5, -2.0, 1.0, 1.9);
@@ -55,8 +60,10 @@ const colo = (alto: V3, z: number, dom: React.ReactNode) => cena({ p: [0, 1.55, 
 const kg = <Rotulo x={60} y={215} num="1000" un="kg" tom="verm" s={0.78} rot={-5} />;
 const CAPAS = [colo([0, 0.5, -0.87], 0.16, kg), colo([0, 0.62, -0.78], 0.2, null)];
 export const N_CAPAS13 = CAPAS.length;
+/** estúdio de fotos: 0 com o rótulo, 1 sem */
+export const estudio = (ids: string[], o: { arte?: 1 | 2; hoje?: number }) => ids.flatMap((id) => (o.hoje ? [1, 2] : [o.arte ?? 2]).map((v) => ({ id: `capa${id}-a${v}`, s: (): Saida => ({ ...CAPAS[Number(id)]({ t: 3, tt: 3, d: 6, f: 75 }), arte: v as 1 | 2 }) })));
 export const Capas13: React.FC = () => {
   const fr = useCurrentFrame(), { width, height } = useVideoConfig(), [h] = useState(() => delayRender("fonte da capa")), [ok, poe] = useState(false);
   useEffect(() => { const f = new FontFace("Mont9", `url(${staticFile("fonts/Montserrat.ttf")})`, { weight: "100 900" }), b = new FontFace("Baloo", `url(${staticFile("fonts/Baloo2-800.ttf")})`); Promise.all([f.load(), b.load()]).then((L) => { L.forEach((x) => document.fonts.add(x)); poe(true); continueRender(h); }); }, [h]);
-  const i = Math.min(fr, CAPAS.length - 1); return ok ? <Tela key={i} s={CAPAS[i]({ t: 3, tt: 3, d: 6, f: 75 })} chave={`tp13${i}`} w={width} h={height} /> : <AbsoluteFill />;
+  const i = Math.min(fr, CAPAS.length - 1); return ok ? <Tela key={i} s={{ ...CAPAS[i]({ t: 3, tt: 3, d: 6, f: 75 }), arte: 2 }} chave={`tp13${i}`} w={width} h={height} /> : <AbsoluteFill />;
 };
