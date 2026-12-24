@@ -6,7 +6,7 @@ import { F, M, PoseP, corre, seq, soma } from "../v4/atuar";
 import { PI, V3, cl, ease, mix, sm } from "../v4/num";
 import { GEO } from "../v4/malha";
 import { tremor } from "../v4/efeitos";
-import { Bici } from "../v4/lugar-rua";
+import { Bicicleta } from "../pecas/dobro/bicicleta";
 import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import { AvoE, GilE, NoraE } from "../elenco/objetos-adultos";
 import { VELHO } from "../tp7/velho-corpo";
@@ -42,7 +42,7 @@ const a408 = (c: Ctx): SaidaC => { const { tt } = c, R = aqui(c, ln(8, 5).a), ca
 const vo8 = (c: Ctx, p: (u: number) => ReturnType<typeof seq>, w?: (u: number) => any): Quem10 => [VELHO, V8, RV, (u) => senta10(VELHO, V8, RV, p(u)).p, (u) => ({ ...senta10(VELHO, V8, RV, p(u), { t: 0, pe: 0.42, chao: 0 }).w, ...(w?.(u) ?? {}) })];
 const ARFA = (u: number, k = 1): PoseP => ({ cp: 0.16 + 0.05 * k * Math.sin(u * 7.5), sh: 0.35 + 0.3 * k * Math.sin(u * 7.5), np: 0.12 - 0.05 * k * Math.sin(u * 7.5), y: 0 });
 const PEITO: PoseP = { m1: M.peito, h1: "aberta", m0: [-0.02, -0.42, 0.5], h0: "solta" };
-const Tombada: React.FC = () => <Bici p={[2.6, 0.06, -1.7]} r={[1.35, 0.5, 0]} s={1.45} c="#38a05a" giro={0} />;
+const Tombada: React.FC = () => <Bicicleta p={[2.6, 0.1, -1.7]} r={[1.35, 0.5 + Math.PI / 2, 0]} dirige={0.5} />;
 // 08b · «O seu avô está sentado na calçada, do lado da bicicleta, puxando o ar.» · primeiro as costas de quem correu, em meia-lua; elas se abrem, e no meio está ele, pequeno. Uma mão no peito, a outra na roda. Ele tenta rir, e o ar não vem.
 const meia = (olha: (i: number) => PoseP): Quem10[] => POVO.map(([e], i): Quem10 => { const a = -0.55 + (PI + 0.5) * (i / 9), R = 1.75 + 0.35 * (i % 2), x = V8[0] - R * Math.cos(a), z = V8[2] + 0.2 + R * Math.max(0.12, Math.sin(a)); return [e, [x, 0, z], Math.atan2(V8[0] - x, V8[2] - z), () => seq(0, [[0, [F.espanto, { bags: 0.5, gy: -0.3, np: 0.1, mo: 0.08, m0: M.baixo, m1: M.peito, h1: "aberta" }, olha(i)]]])]; });
 const b08 = (c: Ctx): SaidaC => { const { tt, d } = c, k = ease("io", tt / (d * 0.7)), cam = { p: [mix(0.2, 0.75, k), mix(1.55, 1.0, k), mix(1.35, -0.35, k)] as V3, l: [1.3, mix(0.85, 0.78, k), -2.1] as V3, fov: 40 }; return rua8(c, cam, <><Tombada /><Gente10 c={c} cam={cam} q={1500} G={[vo8(c, (u) => soma(seq(u, [[0, [F.dor, { o0: 0.1, o1: 0.1, fe: 0, mo: 0.35, te: 0, bags: 0.6, blush: 0.6 }, PEITO]], [2.0, [F.sorriso, { o0: 0.7, o1: 0.7, mo: 0.25, a0: 0.5, a1: 0.5, bags: 0.6, blush: 0.6, gx: -0.2, gy: 0.3 }, PEITO], 0.35]]), ARFA(u)))]} />{tt < d * 0.45 ? <Gente10 c={c} cam={cam} q={700} G={meia(() => ({})).filter((_, i) => i > 2 && i < 7).map(([e, p, r, f], i): Quem10 => [e, [p[0] + (i < 2 ? -1 : 1) * 1.1 * k, 0, p[2]], r, f])} /> : null}</>, { foco: mix(3.4, 1.9, k), faixa: 1.2, boke: 1.2 }); };

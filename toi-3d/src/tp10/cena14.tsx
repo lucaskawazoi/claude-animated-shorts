@@ -3,7 +3,7 @@ import React from "react";
 import type { Ctx, Saida } from "../v4/palco";
 import { F, M, PoseP, seq, soma } from "../v4/atuar";
 import { V3, cl, ease, mix, sm } from "../v4/num";
-import { Bici } from "../v4/lugar-rua";
+import { BiciParada } from "./bicivo";
 import { HEROI } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";
 import type { Plano10 } from "./ep10";
@@ -16,7 +16,7 @@ const JOGO: V3 = [0.0, TAMPO + 0.014, 1.42], LANT: V3 = [-1.32, 1.02, 0.98], BX 
 /** instante do filme → segundo do plano */
 const aqui = (c: Ctx, s: number) => s - (c.t - c.tt);
 /** tudo o que fica: bicicleta com a lanterna, cartas no banco. `ac` = lanterna acesa · `mesa` = quantas cartas já jogadas */
-const Fica: React.FC<{ ac?: number; mesa?: number }> = ({ ac = 1, mesa = 3 }) => (<><Bici p={[BX, altoMargem(BX, BZ), BZ]} r={[0, 1.75, 0.06]} s={1.3} c="#38a05a" /><Lanterna10 p={LANT} aceso={ac} />{Array.from({ length: mesa }, (_, i) => <Carta10 key={i} p={[JOGO[0] + 0.05 * Math.sin(i * 2.4), JOGO[1] + 0.004 * i, JOGO[2] + 0.04 * Math.cos(i * 3.1)]} r={[-Math.PI / 2, 0, i * 0.7]} vira k={i} />)}</>);
+const Fica: React.FC<{ ac?: number; mesa?: number }> = ({ ac = 1, mesa = 3 }) => (<><BiciParada x={BX} z={BZ} ry={1.75 + Math.PI / 2} /><Lanterna10 p={LANT} aceso={ac} />{Array.from({ length: mesa }, (_, i) => <Carta10 key={i} p={[JOGO[0] + 0.05 * Math.sin(i * 2.4), JOGO[1] + 0.004 * i, JOGO[2] + 0.04 * Math.cos(i * 3.1)]} r={[-Math.PI / 2, 0, i * 0.7]} vira k={i} />)}</>);
 /** o leque preso na mão 0 de quem segura */
 const NaMao: React.FC<{ d: typeof HEROI; s: ReturnType<At10>; i?: 0 | 1; n?: number; abre?: number }> = ({ d, s, i = 1, n = 5, abre = 1 }) => { const p = maoDe(d, s, i); return <Leque10 p={[p[0], p[1] + 0.06, p[2]]} ry={(s.w.ry ?? 0)} n={n} abre={abre} />; };
 const quadro = (c: Ctx, q: Q10): Saida => naBeira(c, { hora: "noite", k: 0.55, luz: <pointLight position={[LANT[0] + 0.25, LANT[1] + 0.15, LANT[2] - 0.5]} color="#ffb765" intensity={2.6} distance={5} decay={1.4} />, ...q, beira: { acesas: 0, poste: 0, estrelas: 1, ...q.beira } });

@@ -5,7 +5,7 @@ import type { Ctx, Saida } from "../v4/palco";
 import { Vivo } from "../v4/palco";
 import { Def, F, M, PoseP, seq, soma } from "../v4/atuar";
 import { V3, cl, ease, kick, mix, sm } from "../v4/num";
-import { Bici } from "../v4/lugar-rua";
+import { BiciParada } from "./bicivo";
 import { LIA } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";
 import type { Plano10 } from "./ep10";
@@ -26,7 +26,7 @@ const MOCO: Def = { ...VELHO, id: "velho-moco", hairC: "#5a4030", hairD: "#3f2b2
 const tarde = (c: Ctx, q: Q10): Saida => naBeira(c, { hora: "tarde", ...q, beira: { acesas: 1, poste: 0, ...q.beira } });
 const memoria = (c: Ctx, q: Q10): Saida => naBeira(c, { hora: "noite", sat: -0.08, vin: 0.2, ...q, beira: { acesas: 0, estrelas: 1, poste: 0, ...q.beira } });
 const BZ = 1.42, BX = -1.36, JOGO: V3 = [-0.06, TAMPO + 0.012, 1.56], BALDE: V3 = [0.98, altoMargem(0.98, 1.1), 1.12];
-const Tralha: React.FC<{ t: number; mesa?: number; balde?: boolean }> = ({ t, mesa = 2, balde = true }) => (<><Bici p={[BX, altoMargem(BX, BZ), BZ]} r={[0, 1.75, 0.06]} s={1.3} c="#38a05a" />{balde ? <Balde10 p={BALDE} t={t} /> : null}{Array.from({ length: mesa }, (_, i) => <Carta10 key={i} p={[JOGO[0] + 0.05 * Math.sin(i * 2.4), JOGO[1] + 0.004 * i, JOGO[2] + 0.04 * Math.cos(i * 3.1)]} r={[-Math.PI / 2, 0, i * 0.7]} vira k={i} />)}</>);
+const Tralha: React.FC<{ t: number; mesa?: number; balde?: boolean }> = ({ t, mesa = 2, balde = true }) => (<><BiciParada x={BX} z={BZ} ry={1.75 + Math.PI / 2} />{balde ? <Balde10 p={BALDE} t={t} /> : null}{Array.from({ length: mesa }, (_, i) => <Carta10 key={i} p={[JOGO[0] + 0.05 * Math.sin(i * 2.4), JOGO[1] + 0.004 * i, JOGO[2] + 0.04 * Math.cos(i * 3.1)]} r={[-Math.PI / 2, 0, i * 0.7]} vira k={i} />)}</>);
 const NaMao: React.FC<{ d: Def; s: S10; i?: 0 | 1; n?: number; abre?: number }> = ({ d, s, i = 1, n = 5, abre = 1 }) => { const p = maoDe(d, s, i); return <Leque10 p={[p[0], p[1] + 0.06, p[2]]} ry={s.w.ry ?? 0} n={n} abre={abre} />; };
 const Caneca: React.FC<{ p: V3 }> = ({ p }) => <Cx s={[0.09, 0.1, 0.09]} p={[p[0], p[1] + 0.05, p[2]]} c="#e2583c" rd={0.03} />;
 const EU: At10 = no("neto", (u) => soma(seq(u, [[0, [F.sorriso, SEG, { gy: -0.4, ny: 0.2, gx: 0.3 }]]]), { np: 0.03 * Math.sin(u * 1.4) }));
