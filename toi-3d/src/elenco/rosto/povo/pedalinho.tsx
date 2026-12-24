@@ -7,7 +7,7 @@ import { ell } from "../../../paint";
 import { cl, mix, sm } from "../../../v4/num";
 import { TAPA } from "../../turma-corpo";
 import { Forma, Nariz, Orelhas, cabeca } from "../volume";
-import { Cara, Rosto, cara, pesos, proprio, vai } from "../traco";
+import { Cara, Rosto, cara, pesos, proprio, sardas, vai } from "../traco";
 
 export const ROSTO: Rosto = {
   olho: { th: 0.35, y: -0.002, w: 0.102, h: 0.122, ci: 0.012, co: 0.012, pico: 0, cheio: 1, fundo: 0.86, fcheio: 1, irx: 0.076, iry: 0.095, ix: -0.04, cor: "#3fb4e0", lc: 0.021, lb: 0.008, feliz: [1.1, 0.1], d: { h: 0.126 } },
@@ -36,7 +36,7 @@ export const ROSTO: Rosto = {
 const jeito = cara(ROSTO), base = proprio(ROSTO);
 /** sarda de adulto: muita, miúda, atravessa o nariz; na mentira o queixo treme de frio */
 const SARDA: [number, number, number][] = [[-0.5, 0.14, 0.0095], [-0.64, 0.122, 0.011], [-0.78, 0.146, 0.0095], [-0.9, 0.12, 0.0085], [-0.58, 0.178, 0.0115], [-0.72, 0.192, 0.0095], [-0.86, 0.186, 0.011], [-0.46, 0.2, 0.0085], [0.48, 0.15, 0.011], [0.62, 0.128, 0.0095], [0.75, 0.15, 0.0115], [0.9, 0.132, 0.0095], [0.56, 0.188, 0.0095], [0.7, 0.186, 0.0105], [0.84, 0.196, 0.0085], [0.44, 0.212, 0.0085], [-0.3, 0.125, 0.0085], [0.3, 0.13, 0.0085], [-0.12, -0.02, 0.0075], [0.1, -0.05, 0.007]];
-const meu: Proprio = { ...base,
+const meu: Proprio = { ...base, marcas: (g, d, f, t, S) => { base.marcas!(g, d, f, t, S); sardas(g, SARDA, "rgba(190,96,50,0.85)", S); },
   olhos: (g, d, f, t, S) => { base.olhos(g, d, f, t, S); g.fillStyle = "rgba(190,96,50,0.85)"; for (const [a, y, r] of SARDA) { const q = S(a, y); g.beginPath(); ell(g, q.x + f.gx * 0.02, y - 0.02 * (f as Cara).boch, r * q.c + 0.002, r * 0.86); g.fill(); } },
   boca: (g, d, f, t, S) => { const b = (f as any).bate ?? 0; g.save(); g.translate(0.004 * b * Math.sin(t * 95), 0.005 * b * Math.sin(t * 61)); base.boca(g, d, f, t, S); g.restore(); } };
 const casca = cabeca({ l: 1.035, cima: 0.98, baixo: 0.98, z: 1, boch: [0.044, -0.5, 0.56], queixo: [0.012, -1.0, 0.4], papo: 0.01, abre: 0.05 });

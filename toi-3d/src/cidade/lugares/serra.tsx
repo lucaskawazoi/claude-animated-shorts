@@ -31,7 +31,7 @@ import { ABERTO, QUEM_S, VidaSerra, fixoSerra } from "./serra-vida";
 // ---------------- lugares ----------------
 const DEG = topete(0.572, -0.42);
 /** o ninho, no degrau de grama do pico; e o bico, onde o gavião vigia */
-export const NINHO: V3 = [DEG[0] - 0.3, DEG[1] + 0.75, DEG[2] - 0.3], PONTA = topete(1, 0);
+export const NINHO: V3 = [DEG[0] - 0.3, DEG[1] + 0.75, DEG[2] - 0.3], PONTA: V3 = (() => { const a = topete(1, 0), b = topete(1, Math.PI); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]]; })();
 /** a garganta por onde a câmera desce: o riacho corre no meio dela */
 export const GARG: V3[] = [[-168, 33.2, -396], [-184, 28, -368], [-203, 18, -326], [-209, 9, -270], [-207, 0.5, -212], [-203, -0.35, -196], [-198, -0.7, -186]];
 const curvaG = new THREE.CatmullRomCurve3(GARG.map((p) => new THREE.Vector3(...p)), false, "centripetal");
