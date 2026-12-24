@@ -38,6 +38,7 @@ Herói: o A, com o topete em três pontas (`rosto/heroi.tsx`). O topete reage à
 - **De qualquer um** (`rosto/caretas/index.ts`, `POSES`, já com o corpo): `choque` `feliz` `convencido` `raiva` `choro` `mentindo` `babando` `tramando` `zoeira` `alma` `semGraca` `nojo`. No `choque`, `a0` e `a1` mudam o tamanho de cada olho e `mc` a boca: numa mesa cheia, dê uma medida a cada um.
 - **De uma pessoa só** (`rosto/caretas/turma.ts`, `POSES_TURMA.<quem>`, duas de cada): `lia-motor` `lia-mentira` · `duda-vi` `duda-riso` · `teo-narrador` `teo-ficha` · `mae-dormindo` `mae-chave` · `avo-inocente` `avo-fareja` · `vo-siesta` `vo-menino` · `gil-errada` `gil-conta` · `nora-zero` `nora-vende` · `caio-orelhas` `caio-sorriso` · `breno-desmonta` `breno-bigode` · `tadeu-olho` `tadeu-gota` · `iris-fogo` `iris-bufa`. Nenhum usa a do outro.
 - **De lado:** acima de uns 12° da câmera a cabeça vira sozinha para o público enquanto a careta dura (conferido de 0 a 60°). De costas, não há careta.
+- **Pose pronta é incompleta:** `POSES.feliz` vai sempre dentro de `P0(…)` ou de `seq(…)`; solta em `p`, ela trava o render. Conferência em segundos: `EP=tpN apoio bun scripts/maos.tsx`.
 - **De noite** (`rosto/caretas/sono.ts`, `POSES_SONO`, qualquer pessoa): `bocejo` `engole` `cochila`.
 - **Os rivais** vêm de `src/elenco/rivais.ts` (`CAIO`, `BRENO`, `TADEU`, `IRIS`), nunca de `gente`: dá volta de importação e a página não abre.
 - Ver: `QUEM=caretas` ou `QUEM=careta-de:gil,nora` no estúdio de fotos.
