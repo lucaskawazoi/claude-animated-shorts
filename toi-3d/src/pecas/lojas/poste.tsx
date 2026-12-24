@@ -1,5 +1,223 @@
-// O POSTE DO LAGO: zero no pé. aceso 0..1; luz de verdade só com luz.
+// O POSTE DO LAGO: zero no pé, 3,4 m, frente (portinhola) em +z. aceso 0..1; luz de verdade só com `luz`.
+// Era lampião de gás e virou elétrico: ficaram o braço da escada do acendedor e a alavanca das correntinhas.
+//   <PosteLago aceso={0.3} />            um poste por vez: `sem` muda o vizinho (torto para outro lado, outro vidro trocado, sem fita, sem mariposa)
+//   <LanternaPier aceso={1} luz />       a irmã baixa (1,1 m), para o tablado
 import React from "react";
-import type { V3 } from "../../v4/num";
-import { Caixa } from "../formas";
-export const PosteLago: React.FC<{ p?: V3; ry?: number; aceso?: number; luz?: boolean }> = ({ p = [0, 0, 0], ry = 0 }) => <group position={p} rotation={[0, ry, 0]}><Caixa s={[0.3, 3.4, 0.3]} p={[0, [0.3, 3.4, 0.3][1] / 2, 0]} m="madeira" c="#c8794a" /></group>;
+import * as THREE from "three";
+import { V3, PI, cl, mix, rnd, sm } from "../../v4/num";
+import { GEO, desenho } from "../../v4/malha";
+import { Caixa, Cano, Chapa, Copias, P, Parafuso, type Torno, geo, macio, superficie } from "../formas";
+import { mat } from "../materia";
+
+const V = "#1c8a78", V2 = "#166c60", MOS = "#efb23c", COB = "#c4713f", CREME = "#f6ead0", BAIXO = "#d8694a", FERRO = "#8f8792";
+const pintado = { sob: BAIXO, gasto: 0.75, lasca: 0.22 };
+
+// ---------------- forma torneada com planta própria (canelada, chanfrada, sextavada) ----------------
+type PL = [number, number][];
+/** o `Torno` das formas, com menos voltas: o poste tem trinta peças torneadas */
+const Tn: typeof Torno = ({ pts, rd = 0.004, seg = 36, ...x }) => <P geo={geo(`pl-tn${pts}|${rd}|${seg}`, () => new THREE.LatheGeometry(macio(pts, rd, 2).map(([a, b]) => new THREE.Vector2(Math.max(a, 1e-5), b)), seg))} {...x} />;
+/** perfil [raio, altura][] de baixo para cima; `m(volta, y)` multiplica o raio. volta 0 = +z, PI/2 = +x. UV = volta × altura */
+const girar = (k: string, pf: PL, ths: number[], m: (a: number, y: number) => number, rd = 0.006) => geo(`plg-${k}`, () => {
+  const q = macio(pf, rd, 2), n = ths.length, y0 = q[0][1], y1 = q[q.length - 1][1], pos: number[] = [], uv: number[] = [], ix: number[] = [];
+  for (const [r, y] of q) for (let i = 0; i <= n; i++) { const a = ths[i % n], R = r * m(a, y); pos.push(R * Math.sin(a), y, R * Math.cos(a)); uv.push(i === n ? 1 : a / (2 * PI), (y - y0) / (y1 - y0 || 1)); }
+  for (let j = 0; j < q.length - 1; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; ix.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
+  const N = g.attributes.normal, v = new THREE.Vector3(); for (let j = 0; j < q.length; j++) { const a = j * (n + 1), b = a + n; v.set(N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)).normalize(); N.setXYZ(a, v.x, v.y, v.z); N.setXYZ(b, v.x, v.y, v.z); } return g; });
+/** planta de polígono: faces [ângulo, distância][], quina arredondada pela potência */
+const planta = (fs: [number, number][], p = 44) => (a: number) => { let s = 0; for (const [f, d] of fs) { const c = Math.cos(a - f) / d; if (c > 0) s += c ** p; } return s ** (-1 / p); };
+/** ângulos apertados nas quinas, folgados nas faces */
+const volta = (qs: number[], ab = 0.13, n = 3) => { const L: number[] = [], C = qs.map((q) => ((q % (2 * PI)) + 2 * PI) % (2 * PI)).sort((a, b) => a - b); C.forEach((c, i) => { for (let j = -n; j <= n; j++) L.push(c + Math.sign(j) * ab * (Math.abs(j) / n) ** 1.4); const d = C[(i + 1) % C.length] + (i === C.length - 1 ? 2 * PI : 0) - c; if (d > 2.6 * ab) for (const u of [0.35, 0.5, 0.65]) L.push(c + d * u); }); return L.map((a) => ((a % (2 * PI)) + 2 * PI) % (2 * PI)).sort((a, b) => a - b); };
+const redondo = (n: number) => Array.from({ length: n }, (_, i) => (i / n) * 2 * PI);
+// pé: quadrado de canto chanfrado · lanterna: sextavada, face em +z
+const pQuad = planta(Array.from({ length: 8 }, (_, i) => [(i * PI) / 4, i % 2 ? 1.2 : 1] as [number, number])), vQuad = volta(Array.from({ length: 4 }, (_, i) => [(i * PI) / 2 - 0.609, (i * PI) / 2 + 0.609]).flat());
+const pHex = planta(Array.from({ length: 6 }, (_, i) => [(i * PI) / 3, 1] as [number, number]), 60), vHex = volta(Array.from({ length: 6 }, (_, i) => (i * PI) / 3 + PI / 6));
+const NC = 12, canela = (y0: number, y1: number, f = 0.17) => (a: number, y: number) => 1 - f * Math.max(0, 0.5 + 0.5 * Math.cos(NC * a)) ** 0.75 * sm(y0, y0 + 0.05, y) * (1 - sm(y1 - 0.055, y1, y));
+/** um lado do polígono: dentro dele, z = para fora */
+const Lado: React.FC<{ a: number; children: React.ReactNode }> = ({ a, children }) => <group rotation={[0, a, 0]}>{children}</group>;
+
+// ---------------- pinturas ----------------
+type G = CanvasRenderingContext2D;
+const elip = (g: G, x: number, y: number, a: number, b: number, c: string, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 2 * PI); g.fill(); };
+/** ferrugem que escorre de (x, y) para baixo */
+const escorre = (g: G, x: number, y: number, l: number, w: number, c = "150,78,44", f = 0.5) => { const q = g.createLinearGradient(0, y, 0, y + l); q.addColorStop(0, `rgba(${c},${f})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x + w / 2, y); g.lineTo(x + w * 0.16, y + l); g.lineTo(x - w * 0.16, y + l); g.closePath(); g.fill(); };
+/** fuste: a crista das caneluras gasta até o ferro na altura da mão, mais do lado do caminho (`lado`, em volta) */
+const pintaFuste = (k: string, h: number, mao: [number, number], lado: number, sem: number) => desenho(`poste-fuste-${k}`, 0.42, h, 1100, (g) => { const w = 0.42, X = (a: number) => (((a / (2 * PI)) % 1) + 1) % 1 * w - w / 2, Y = (y: number) => h / 2 - y; g.fillStyle = V; g.fillRect(-w / 2, -h / 2, w, h);
+  for (let i = 0; i < NC; i++) { const x = X((i / NC) * 2 * PI), q = g.createLinearGradient(x - 0.012, 0, x + 0.012, 0); q.addColorStop(0, "rgba(9,58,54,0)"); q.addColorStop(0.5, "rgba(9,58,54,.5)"); q.addColorStop(1, "rgba(9,58,54,0)"); for (const d of [-w, 0, w]) { g.save(); g.translate(d, 0); g.fillStyle = q; g.fillRect(x - 0.012, -h / 2, 0.024, h); g.restore(); } }
+  for (let i = 0; i < NC; i++) escorre(g, X(((i + 0.5) / NC) * 2 * PI) + 0.004 * (rnd(i + sem) - 0.5), Y(h - 0.02), 0.06 + 0.22 * rnd(i * 3 + sem), 0.012, "140,72,42", 0.34);
+  const manchas = (cor: string, inc: number) => { for (let i = 0; i < NC; i++) { const a = ((i + 0.5) / NC) * 2 * PI, d = Math.atan2(Math.sin(a - lado), Math.cos(a - lado)), f = 0.22 + 0.78 * Math.exp(-((d / 1.15) ** 2)), x = X(a), n = 7; for (let j = 0; j < n; j++) { const s = i * 31 + j * 7 + sem, u = (j + 0.5) / n + 0.12 * (rnd(s) - 0.5), m = Math.sin(PI * cl(u)) ** 0.6 * f; if (m < 0.16) continue; elip(g, x + 0.003 * (rnd(s + 1) - 0.5), Y(mix(mao[0], mao[1], u)), (0.0032 + 0.0065 * m * (0.7 + 0.5 * rnd(s + 2))) * inc, ((mao[1] - mao[0]) / n) * (0.45 + 0.5 * m) * (0.8 + 0.4 * rnd(s + 3)) + 0.004 * (inc - 1), cor); } } };
+  manchas(BAIXO, 1.42); manchas("#a79fa6", 1);
+  for (let i = 0; i < 46; i++) { const x = (rnd(i * 5 + sem) - 0.5) * w, y = (rnd(i * 9 + sem + 2) - 0.5) * h, r = 0.0016 + 0.0036 * rnd(i + 40) ** 2; elip(g, x, y, r * 1.35, r * 1.7, "#0f5b51", i); elip(g, x, y, r, r * 1.3, i % 3 ? BAIXO : FERRO, i); } });
+/** pé: barro no rodapé, ferrugem embaixo da dobradiça e do fecho, marca de bola e de sapato */
+const pintaPe = () => desenho("poste-pe", 1, 0.71, 1000, (g) => { const h = 0.71, Y = (y: number) => h / 2 - (y + 0.02), X = (a: number) => (((a / (2 * PI)) % 1) + 1) % 1 - 0.5; g.fillStyle = V; g.fillRect(-0.5, -h / 2, 1, h);
+  const q = g.createLinearGradient(0, Y(0.26), 0, Y(0)); q.addColorStop(0, "rgba(116,92,72,0)"); q.addColorStop(1, "rgba(116,92,72,.62)"); g.fillStyle = q; g.fillRect(-0.5, Y(0.26), 1, 0.3); for (let i = 0; i < 60; i++) elip(g, rnd(i) - 0.5, Y(0.02 + 0.16 * rnd(i + 7) ** 2), 0.004 + 0.012 * rnd(i + 3), 0.003 + 0.007 * rnd(i + 5), `rgba(128,100,74,${0.25 + 0.4 * rnd(i + 9)})`);
+  for (let i = 0; i < 26; i++) escorre(g, rnd(i * 3) - 0.5, Y(0.6), 0.05 + 0.2 * rnd(i * 7), 0.008 + 0.01 * rnd(i), "12,66,60", 0.4);
+  for (const [a, y, l, w] of [[-0.42, 0.44, 0.13, 0.014], [-0.42, 0.29, 0.12, 0.016], [0.3, 0.37, 0.15, 0.012], [PI / 2 + 0.3, 0.6, 0.22, 0.014], [PI + 0.2, 0.6, 0.26, 0.02], [-PI / 2, 0.6, 0.16, 0.012]]) for (const d of [-1, 0, 1]) escorre(g, X(a) + d, Y(y), l, w, "158,80,44", 0.6);
+  for (let i = 0; i < 5; i++) { g.strokeStyle = `rgba(244,226,196,${0.5 - 0.07 * i})`; g.lineWidth = 0.003; g.beginPath(); g.arc(X(PI / 2 - 0.12) + 0.004 * i, Y(0.33), 0.05 - 0.006 * i, 0.5 + 0.3 * rnd(i), 2.1 + 0.6 * rnd(i + 2)); g.stroke(); }
+  for (let i = 0; i < 34; i++) { const x = rnd(i * 11 + 4) - 0.5, y = Y(0.05 + 0.5 * rnd(i * 13 + 1)), r = 0.002 + 0.005 * rnd(i + 60) ** 2; elip(g, x, y, r * 1.3, r * 1.3, "#0f5b51"); elip(g, x, y, r, r * 0.9, i % 4 ? BAIXO : FERRO); } });
+/** telhadinho de cobre: castanho com o verde do tempo escorrendo das emendas. `pinga` = lembrança de passarinho */
+const pintaTelha = (sem: number, pinga: boolean) => desenho(`poste-telha-${sem}-${pinga}`, 1, 0.5, 900, (g) => { g.fillStyle = COB; g.fillRect(-0.5, -0.25, 1, 0.5);
+  for (let i = 0; i < 40; i++) elip(g, rnd(i + sem) - 0.5, (rnd(i * 3 + sem) - 0.5) * 0.5, 0.02 + 0.05 * rnd(i * 5), 0.02 + 0.05 * rnd(i * 7), i % 2 ? "rgba(120,58,40,.28)" : "rgba(236,150,92,.25)");
+  for (let i = 0; i < 6; i++) for (const d of [-1, 0, 1]) { const x = (i + 0.5) / 6 - 0.5 + d; escorre(g, x, -0.25, 0.34 + 0.12 * rnd(i + sem), 0.05, "104,196,164", 0.85); for (let j = 0; j < 4; j++) escorre(g, x + 0.09 * (rnd(i * 9 + j + sem) - 0.5), -0.25 + 0.05 * rnd(j + i), 0.16 + 0.3 * rnd(i * 5 + j + sem), 0.014, "122,210,178", 0.6); }
+  for (let i = 0; i < 60; i++) elip(g, rnd(i * 17 + sem) - 0.5, 0.25 - 0.05 * rnd(i * 19) ** 2, 0.012 + 0.016 * rnd(i), 0.006 + 0.012 * rnd(i + 2), "rgba(116,204,172,.6)");
+  if (pinga) { elip(g, 0.08, 0.02, 0.022, 0.03, "#f7f3e6"); elip(g, 0.083, 0.075, 0.009, 0.05, "#f7f3e6"); elip(g, 0.105, 0.04, 0.007, 0.022, "#f7f3e6"); elip(g, 0.079, 0.012, 0.009, 0.008, "#7d7a66"); } });
+/** vidro: escuro no meio, poeira juntada na beira e fuligem do tempo do gás em cima */
+const pintaVidro = (cor: string, sem: number) => desenho(`poste-vidro-${cor}-${sem}`, 0.24, 0.39, 1100, (g) => { g.clearRect(-0.12, -0.195, 0.24, 0.39); g.fillStyle = `rgba(${cor},.62)`; g.fillRect(-0.12, -0.195, 0.24, 0.39); const q = g.createLinearGradient(0, -0.195, 0, -0.05); q.addColorStop(0, "rgba(20,16,24,.55)"); q.addColorStop(1, "rgba(20,16,24,0)"); g.fillStyle = q; g.fillRect(-0.12, -0.195, 0.24, 0.15);
+  // o céu refletido, em diagonal
+  g.save(); g.beginPath(); g.rect(-0.12, -0.195, 0.24, 0.39); g.clip(); g.rotate(-0.62); for (const [x, w, f] of [[-0.045 + 0.02 * sem, 0.05, 0.34], [0.012 + 0.02 * sem, 0.014, 0.26], [0.13, 0.03, 0.14]]) { const c = g.createLinearGradient(x, 0, x + w, 0); c.addColorStop(0, `rgba(188,216,250,${f})`); c.addColorStop(1, `rgba(188,216,250,${f * 0.25})`); g.fillStyle = c; g.fillRect(x, -0.3, w, 0.6); } g.restore();
+  for (let i = 0; i < 90; i++) { const l = i % 3, u = rnd(i * 3 + sem) - 0.5, d = 0.012 * rnd(i * 7 + sem) ** 2; elip(g, l === 0 ? u * 0.24 : (l === 1 ? -1 : 1) * (0.113 - d), l === 0 ? 0.19 - d * 1.6 : u * 0.39, 0.004 + 0.01 * rnd(i), 0.004 + 0.008 * rnd(i + 5), `rgba(186,178,164,${0.1 + 0.2 * rnd(i + 8)})`); }
+  for (let i = 0; i < 7; i++) escorre(g, 0.2 * (rnd(i * 23 + sem) - 0.5), -0.15 + 0.1 * rnd(i), 0.1 + 0.16 * rnd(i + 3), 0.006, "196,190,176", 0.2); });
+
+// ---------------- a luz ----------------
+const TOM = ["#ff3c0c", "#ff7a22", "#ffb255", "#ffd898"].map((c) => new THREE.Color(c)), tomDe = (a: number) => { const x = cl(a) * 3, i = Math.min(2, Math.floor(x)); return TOM[i].clone().lerp(TOM[i + 1], x - i); };
+const brilhoDe = (a: number) => cl(a) ** 1.3, passo = (a: number) => Math.round(cl(a) * 20) / 20;
+/** luz por cima, em mistura de tela: soma sem nunca estourar */
+const TELA = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneMinusDstColorFactor, blendDst: THREE.OneFactor, side: THREE.DoubleSide } as const;
+const FIM = "\n#include <colorspace_fragment>\n}";
+const novoVidroAceso = () => new THREE.ShaderMaterial({ ...TELA, uniforms: { uC: { value: new THREE.Color() }, uT: { value: new THREE.Color() }, uB: { value: 0 }, uQ: { value: new THREE.Vector3(1, 1, 1) }, uL: { value: new THREE.Vector3() } }, vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+  fragmentShader: `uniform vec3 uC, uT, uQ, uL; uniform float uB; varying vec3 vP; float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 4375.5); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1.,0.)), f.x), mix(h(i+vec2(0.,1.)), h(i+vec2(1.,1.)), f.x), f.y); }
+  void main(){ float hw = mix(uQ.x, uQ.y, vP.y / uQ.z + .5), bd = min(hw - abs(vP.x), uQ.z * .5 - abs(vP.y)), d = length(vP - uL), g = 1. / (1. + pow(d / .115, 2.)), po = smoothstep(.04, 0., bd) * (.5 + n(vP.xy * 90.)), fu = smoothstep(.02, .2, vP.y) * .3, k = uB * (.16 + .62 * g + .16 * po + .1 * (n(vP.xy * vec2(60., 14.)) - .5)) * (1. - fu); gl_FragColor = vec4(uC * uT * k, 1.);${FIM}` });
+const novoHalo = () => new THREE.ShaderMaterial({ ...TELA, uniforms: { uC: { value: new THREE.Color() }, uB: { value: 0 }, uS: { value: 1 } }, vertexShader: "uniform float uS; varying vec2 vU; void main(){ vU = position.xy * 2.; vec4 c = modelViewMatrix * vec4(0., 0., 0., 1.); c.xyz -= normalize(c.xyz) * min(.32, -c.z * .4); c.xy += position.xy * uS; gl_Position = projectionMatrix * c; }",
+  fragmentShader: `uniform vec3 uC; uniform float uB; varying vec2 vU; void main(){ float r = length(vU), f = max(0., 1. - r); gl_FragColor = vec4(uC * uB * (.30 * exp(-r * r * 22.) + .24 * f * f * f), 1.);${FIM}` });
+const novoBulbo = () => new THREE.ShaderMaterial({ ...TELA, uniforms: { uC: { value: new THREE.Color() }, uB: { value: 0 } }, vertexShader: "varying vec3 vN, vV; void main(){ vec4 c = modelViewMatrix * vec4(position, 1.); vN = normalMatrix * normal; vV = -c.xyz; gl_Position = projectionMatrix * c; }",
+  fragmentShader: `uniform vec3 uC; uniform float uB; varying vec3 vN, vV; void main(){ float c = abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uC * uB * (.25 + .55 * c * c), 1.);${FIM}` });
+const PLANO = new THREE.PlaneGeometry(1, 1);
+
+// ---------------- a lanterna (zero na base dela; 0,875 m de altura) ----------------
+const Y0 = 0.128, Y1 = 0.515, AB = 0.136, AT = 0.204, HV = Y1 - Y0, INC = Math.atan((AT - AB) / HV), LV = HV / Math.cos(INC), T30 = Math.tan(PI / 6), C30 = Math.cos(PI / 6), LAMP: V3 = [0, 0.315, 0];
+const WB = AB * T30 - 0.004, WT = AT * T30 - 0.004;
+/** o vidro de uma face; `canto` = sem a pontinha de cima, que trincou e caiu */
+const vidroGeo = (canto: boolean) => geo(`pl-vidro${canto}`, () => { const h = LV / 2, L: [number, number][] = canto ? [[-WB, -h], [WB, -h], [WT, h], [-WT + 0.052, h], [-WT + 0.04, h - 0.017], [-WT + 0.021, h - 0.022], [-WT + 0.012, h - 0.045], [-WT - 0.0098 + 0.001, h - 0.062]] : [[-WB, -h], [WB, -h], [WT, h], [-WT, h]], g = new THREE.ShapeGeometry(new THREE.Shape(L.map(([x, y]) => new THREE.Vector2(x, y)))), a = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < a.count; i++) u.setXY(i, a.getX(i) / 0.24 + 0.5, a.getY(i) / 0.39 + 0.5); return g; });
+/** a mariposa pousada, cabeça para cima, asas em telhado: 7 cm */
+const asa = (k: string, a: V3, b: V3, c: V3, bojo: number) => superficie(`pl-asa${k}`, (u, v) => { const e = u * (1 + 0.1 * Math.sin(PI * v)), q = [0, 1, 2].map((i) => a[i] + e * ((1 - v) * (b[i] - a[i]) + v * (c[i] - a[i]))); return [q[0], q[1], q[2] + bojo * Math.sin(PI * v) * u]; }, 12, 10);
+const pintaAsa = () => desenho("poste-mariposa", 1, 1, 256, (g) => { g.fillStyle = "#e9d2a4"; g.fillRect(-0.5, -0.5, 1, 1); for (const [x, w, c] of [[-0.34, 0.1, "#a8713f"], [-0.05, 0.045, "#8a5534"], [0.2, 0.05, "#a8713f"], [0.45, 0.1, "#7a4a35"]] as [number, number, string][]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 14; i++) { const y = i / 14 - 0.5; g.lineTo(x + 0.03 * Math.sin(i * 1.9), y); } g.stroke(); } elip(g, 0.08, -0.08, 0.085, 0.1, "#5a3430"); elip(g, 0.08, -0.08, 0.05, 0.062, "#f2a95c"); elip(g, 0.09, -0.09, 0.02, 0.026, "#2a1c2a"); });
+const Mariposa: React.FC<{ p: V3; r: number }> = ({ p, r }) => <group position={p} rotation={[0, 0, r]}>
+  {[-1, 1].map((k) => <group key={k} scale={[k, 1, 1]}><P geo={asa("t", [0.002, 0.006, 0.0015], [0.027, -0.03, 0.001], [0.001, -0.036, 0.002], 0.003)} m="veludo" c="#f0a04e" o={{ lado: THREE.DoubleSide }} /><P geo={asa("f", [0.002, 0.016, 0.004], [0.042, -0.012, 0.0015], [0.003, -0.026, 0.007], 0.004)} m="veludo" c="#ffffff" o={{ map: pintaAsa(), lado: THREE.DoubleSide }} /><Cano pts={[[0.001, 0.021, 0.005], [0.007, 0.029, 0.006], [0.015, 0.031, 0.004]]} d={0.0016} seg={8} m="veludo" c="#8a5534" /></group>)}
+  <P geo={GEO.capo} p={[0, -0.004, 0.006]} s={[0.0095, 0.019, 0.0085]} m="veludo" c="#d9b27c" /><P geo={GEO.sphL} p={[0, 0.0175, 0.006]} s={0.0095} m="veludo" c="#c9955c" />{[-1, 1].map((k) => <P key={k} geo={GEO.sphL} p={[k * 0.0036, 0.02, 0.0085]} s={0.0034} m="plasticoBrilho" c="#2a1c2a" />)}</group>;
+
+const FACES = [0, 1, 2, 3, 4, 5], ESPIRAL: V3[] = Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * 1.9 * PI + 0.3, r = 0.021; return [r * Math.cos(a), i === 0 || i === 12 ? 0.268 : i % 2 ? 0.352 : 0.284, r * Math.sin(a)]; });
+/** a cabeça do lampião, avulsa. `trocado` = face do vidro trocado, `bicho` = face da mariposa, `falta` = bolinha que caiu (-1 = nenhuma) */
+export const LanternaLago: React.FC<{ p?: V3; r?: V3; s?: number; aceso?: number; luz?: boolean; trocado?: number; bicho?: number; falta?: number; pinga?: boolean; sem?: number }> = ({ p = [0, 0, 0], r, s = 1, aceso = 0, luz, trocado = 1, bicho = 0, falta = 2, pinga = false, sem = 0 }) => {
+  const a = cl(aceso), b = brilhoDe(a), q = passo(a), tom = tomDe(a), U = React.useMemo(() => ({ v: FACES.map(novoVidroAceso), h: novoHalo(), b: novoBulbo(), f: new THREE.MeshBasicMaterial() }), []);
+  U.h.uniforms.uC.value.copy(tom); U.h.uniforms.uB.value = b; U.h.uniforms.uS.value = s * mix(1.3, 2.7, a); U.b.uniforms.uC.value.copy(tom); U.b.uniforms.uB.value = b; U.f.color.set("#4a4450").lerp(tom.clone().lerp(new THREE.Color("#fff6dc"), sm(0.55, 1, a) * 0.75), sm(0, 0.1, a));
+  U.v.forEach((m, i) => { const u = m.uniforms; u.uC.value.copy(tom); u.uB.value = b * (0.94 + 0.12 * rnd(i + sem)); u.uT.value.set(i === trocado ? "#a8ffc0" : "#ffffff"); u.uQ.value.set(WB, WT, LV); u.uL.value.set(0, LAMP[1] - (Y0 + Y1) / 2, -(AB + AT) / 2); });
+  const vid = (i: number) => { const m = mat("vidro", "#ffffff", { map: pintaVidro(i === trocado ? "74,150,128" : "30,44,74", i === trocado ? 9 : (i + sem) % 3), op: Math.round((1 - 0.72 * q) * 20) / 20, lado: THREE.DoubleSide, sem: rnd(i + sem) }); m.ior = 2.1; return m; };
+  return <group position={p} rotation={r} scale={s}>
+    {/* prato, seis braços e caixilho de baixo */}
+    <Tn pts={[[0.044, -0.004], [0.07, 0], [0.074, 0.012], [0.066, 0.024], [0.04, 0.03], [0.03, 0.05], [0.022, 0.07], [0.022, 0.1]]} m="metalPintado" c={MOS} o={{ sob: FERRO, sem: 0.3 }} />
+    <Copias geo={BRACO()} ms={FACES.map((i) => [[0, 0, 0], [0, (i * PI) / 3 + PI / 6, 0], [1, 1, 1 + 0.02 * (rnd(i + sem) - 0.5)]])} m="metalPintado" c={V} o={pintado} /><Copias geo={PORCA()} ms={FACES.map((i) => [[0.135 * Math.sin((i * PI) / 3 + PI / 6), 0.076, 0.135 * Math.cos((i * PI) / 3 + PI / 6)], [0, i + sem, 0], 0.62])} m="ferro" c="#7d7683" />
+    <P geo={girar("caixilhoB", [[0.02, 0.098], [0.14, 0.098], [0.151, 0.104], [0.153, 0.118], [0.147, 0.13], [0.02, 0.132]], vHex, pHex, 0.003)} m="metalPintado" c={V2} o={pintado} />
+    <Tn pts={[[0.001, 0.131], [0.118, 0.131], [0.12, 0.136], [0.001, 0.137]]} m="latao" c="#d9a441" o={{ em: "#ff9a3c", ei: 0.35 * q }} />
+    {/* cantoneiras, caixilho de cima, seis bolinhas (uma caiu e ficou o pino) */}
+    {FACES.map((i) => <Lado key={i} a={(i * PI) / 3 + PI / 6}><Caixa s={[0.021, HV / Math.cos(Math.atan((AT - AB) / C30 / HV)) + 0.012, 0.017]} rd={0.005} torta={0.12} p={[0, (Y0 + Y1) / 2, (AB + AT) / 2 / C30 + 0.001]} r={[Math.atan((AT - AB) / C30 / HV), 0, 0]} m="metalPintado" c={V} o={{ ...pintado, sem: rnd(i * 3 + sem) }} />
+      {i === falta ? <P geo={GEO.cyl} p={[0, 0.583, 0.258]} s={[0.006, 0.02, 0.006]} r={[0.2, 0, 0.12]} m="ferrugem" c="#b5653c" /> : <Tn pts={[[0.011, 0], [0.007, 0.008], [0.009, 0.014], [0.0165, 0.024], [0.0165, 0.034], [0.008, 0.045], [0.0005, 0.049]]} seg={20} p={[0, 0.566, 0.258]} r={[0.12, 0, 0]} m="metalPintado" c={MOS} o={{ sob: FERRO, sem: rnd(i + sem) }} />}</Lado>)}
+    <P geo={girar("caixilhoT", [[0.13, 0.5], [0.206, 0.5], [0.219, 0.507], [0.222, 0.524], [0.234, 0.536], [0.246, 0.541], [0.246, 0.551], [0.236, 0.556], [0.1, 0.556]], vHex, pHex, 0.004)} m="metalPintado" c={V2} o={pintado} />
+    <Tn pts={[[0.17, 0.503], [0.14, 0.52], [0.07, 0.532], [0.001, 0.535]]} m="louca" c="#fff4dd" o={{ lado: THREE.DoubleSide, em: "#ffb765", ei: 0.85 * q }} sh={false} />
+    {/* telhadinho de cobre, respiro, chapéu e ponta */}
+    <P geo={girar("telha", [[0.243, 0.552], [0.246, 0.558], [0.222, 0.572], [0.178, 0.59], [0.135, 0.614], [0.102, 0.64], [0.084, 0.662], [0.078, 0.672]], vHex, pHex, 0.01)} m="cobre" c="#ffffff" o={{ map: pintaTelha(sem % 3, pinga), sob: "#ffb98a", gasto: 0.4 }} />
+    <Copias geo={EMENDA()} ms={FACES.map((i) => [[0, 0, 0], [0, (i * PI) / 3 + PI / 6, 0]])} m="cobre" c="#a85c36" />
+    <P geo={girar("respiro", [[0.079, 0.664], [0.084, 0.67], [0.084, 0.677], [0.066, 0.682], [0.064, 0.704], [0.069, 0.707], [0.069, 0.713], [0.062, 0.716], [0.061, 0.738], [0.066, 0.741], [0.066, 0.747], [0.06, 0.75], [0.059, 0.766], [0.074, 0.784]], redondo(48), () => 1, 0.0025)} m="cobre" c="#b0633a" />
+    <Copias geo={FENDA()} ms={Array.from({ length: 10 }, (_, i) => [[0.0595 * Math.sin((i * PI) / 5), 0.727, 0.0595 * Math.cos((i * PI) / 5)], [0, (i * PI) / 5, 0]])} m="borracha" c="#2a2030" />
+    <group position={[0.003, 0.775, 0]} rotation={[0.03, 0, -0.045]}><P geo={girar("chapeu", [[0.08, 0.004], [0.099, 0], [0.101, 0.005], [0.084, 0.018], [0.056, 0.036], [0.028, 0.048], [0.014, 0.053]], redondo(84), (a, y) => 1 + 0.028 * Math.cos(14 * a) * (1 - sm(0.004, 0.02, y)), 0.004)} m="cobre" c="#ffffff" o={{ map: pintaTelha((sem + 1) % 3, false), gasto: 0.5, lado: THREE.DoubleSide }} />
+      <Tn pts={[[0.013, 0.046], [0.021, 0.053], [0.022, 0.063], [0.013, 0.072], [0.0075, 0.08], [0.0058, 0.09], [0.0005, 0.101]]} seg={28} m="metalPintado" c={MOS} o={{ sob: FERRO }} /></group>
+    {/* soquete de louça e lâmpada de filamento */}
+    <Tn pts={[[0.04, 0.136], [0.042, 0.146], [0.032, 0.156], [0.029, 0.186], [0.032, 0.192], [0.03, 0.2], [0.02, 0.202]]} m="louca" c="#f4ead8" o={{ em: "#ff9a4a", ei: 0.35 * q }} />
+    <Tn pts={[[0.019, 0.2], [0.0205, 0.205], [0.019, 0.21], [0.0205, 0.215], [0.019, 0.22], [0.0205, 0.226], [0.018, 0.232]]} rd={0.002} m="latao" c="#e0ad48" />
+    <Tn pts={[[0.0175, 0.232], [0.021, 0.246], [0.037, 0.278], [0.05, 0.31], [0.051, 0.334], [0.043, 0.362], [0.026, 0.382], [0.009, 0.392], [0.004, 0.4], [0.0005, 0.405]]} rd={0.012} seg={30} m="vidro" c="#cfd8e6" o={{ op: 0.2 }} sh={false} ordem={2} />
+    <Tn pts={[[0.009, 0.23], [0.007, 0.25], [0.0045, 0.268], [0.004, 0.276], [0.0005, 0.28]]} seg={18} m="louca" c="#cdd6df" sh={false} />
+    {[-1, 1].map((k) => <Cano key={k} pts={[[k * 0.004, 0.25, 0], [k * 0.012, 0.262, 0.004 * k], ESPIRAL[k < 0 ? 12 : 0]]} d={0.002} seg={8} m="aluminio" c="#b9b4bc" sh={false} />)}
+    <mesh geometry={FIO()} material={U.f} /><mesh geometry={BULBO()} material={U.b} renderOrder={3} visible={b > 0.004} />
+    {/* as seis faces */}
+    {FACES.map((i) => <Lado key={i} a={(i * PI) / 3}><group position={[0, (Y0 + Y1) / 2, (AB + AT) / 2]} rotation={[INC, 0, 0]}><mesh geometry={vidroGeo(i === trocado)} material={vid(i)} renderOrder={4} /><mesh geometry={vidroGeo(i === trocado)} material={U.v[i]} position={[0, 0, -0.002]} renderOrder={3} visible={b > 0.004} />
+      {i === trocado ? <Remendo sem={sem} /> : <Copias geo={FRISO()} ms={[-1, 1].map((k) => [[0, k * (LV / 2 - 0.007), 0.002], [0, 0, 0], [k > 0 ? 1 : WB / WT, 1, 1]])} m="metalPintado" c={V} o={pintado} />}
+      {i === bicho ? <Mariposa p={[-0.03, 0.085, 0.002]} r={0.35} /> : null}
+      {i === (trocado + 4) % 6 ? <><Caixa s={[0.012, 0.034, 0.009]} rd={0.003} p={[0.098, -0.02, 0.007]} r={[0, 0, -0.17]} m="latao" c="#e0ad48" /><Tn pts={[[0.003, 0], [0.003, 0.008], [0.007, 0.012], [0.007, 0.018], [0.0005, 0.021]]} seg={18} p={[0.088, -0.02, 0.007]} r={[PI / 2, 0, 0]} m="latao" c="#e0ad48" />{[-0.12, 0.12].map((y) => <P key={y} geo={GEO.cyl} p={[mix(-WB, -WT, y / LV + 0.5) - 0.004, y, 0.007]} s={[0.011, 0.03, 0.011]} r={[0, 0, 0.17]} m="latao" c="#c9973c" />)}</> : null}</group></Lado>)}
+    <mesh geometry={PLANO} material={U.h} position={LAMP} renderOrder={9} frustumCulled={false} visible={b > 0.004} />
+    {luz ? <pointLight position={LAMP} color={tom} intensity={7.5 * s * b} distance={6.5} decay={1.35} /> : null}</group>; };
+const CB = new THREE.CatmullRomCurve3(([[0, 0, 0.046], [0, 0.026, 0.05], [0, 0.043, 0.076], [0, 0.044, 0.118], [0, 0.046, 0.156], [0, 0.064, 0.18], [0, 0.085, 0.172], [0, 0.095, 0.146], [0, 0.096, 0.118]] as V3[]).map((v) => new THREE.Vector3(...v)));
+const BRACO = () => superficie("pl-braco", (u, v) => { const q = CB.getPoint(v); return [(u - 0.5) * 0.021, q.y, q.z]; }, 3, 40, 0.0075);
+const EMENDA = () => geo("pl-emenda", () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(([[0.246, 0.558], [0.222, 0.573], [0.178, 0.591], [0.135, 0.615], [0.102, 0.641], [0.082, 0.668]] as PL).map(([r, y]) => new THREE.Vector3(0, y, (r / C30) * 0.985))), 20, 0.0065, 8));
+const FENDA = () => geo("pl-fenda", () => new THREE.CapsuleGeometry(0.0058, 0.012, 2, 8));
+const FRISO = () => geo("pl-friso", () => new THREE.CapsuleGeometry(0.0045, WT * 2 - 0.008, 2, 8).rotateZ(PI / 2) as THREE.BufferGeometry);
+const FIO = () => geo("pl-fio", () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ESPIRAL.map((v) => new THREE.Vector3(...v)), false, "centripetal"), 84, 0.0021, 6));
+const BULBO = () => geo("pl-bulbo", () => new THREE.LatheGeometry(macio([[0.017, 0.236], [0.0205, 0.248], [0.036, 0.279], [0.049, 0.31], [0.05, 0.334], [0.042, 0.361], [0.025, 0.381], [0.0005, 0.391]], 0.012, 2).map(([a, b]) => new THREE.Vector2(a, b)), 28));
+/** o vidro trocado: massa creme mal passada na volta, canto que caiu e três trincas saindo dele */
+const Remendo: React.FC<{ sem: number }> = ({ sem }) => { const h = LV / 2, bd = (n: number, a: [number, number], b: [number, number]): V3[] => Array.from({ length: n }, (_, i) => { const u = i / (n - 1), k = rnd(i * 3 + n + a[0] * 90 + sem) - 0.5; return [mix(a[0], b[0], u) + 0.003 * k, mix(a[1], b[1], u) + 0.003 * k, 0.004 + 0.002 * k]; }), T: V3[][] = [[[-WT + 0.04, h - 0.017, 0], [-WT + 0.062, h - 0.05, 0], [-WT + 0.07, h - 0.092, 0], [-WT + 0.098, h - 0.128, 0]], [[-WT + 0.021, h - 0.022, 0], [-WT + 0.034, h - 0.066, 0], [-WT + 0.03, h - 0.1, 0], [-WT + 0.043, h - 0.142, 0]], [[-WT + 0.052, h - 0.004, 0], [-WT + 0.088, h - 0.022, 0], [-WT + 0.118, h - 0.02, 0]], [[-WT + 0.062, h - 0.05, 0], [-WT + 0.088, h - 0.06, 0]]];
+  return <>{([[[-WB + 0.004, -h + 0.007], [WB - 0.004, -h + 0.007]], [[WB - 0.0115, -h + 0.01], [WT - 0.0115, h - 0.01]], [[-WB + 0.0115, -h + 0.01], [-WT + 0.0115, h - 0.07]], [[WT - 0.006, h - 0.007], [-WT + 0.06, h - 0.007]]] as [[number, number], [number, number]][]).map(([a, b], i) => <Cano key={i} pts={bd(9, a, b)} d={0.0105} seg={18} m="gesso" c="#efdcb4" />)}{T.map((t, i) => <Cano key={i} pts={t} d={0.0024} reto seg={12} m="louca" c="#f2fff6" sh={false} />)}</>; };
+
+// ---------------- o que é só do poste ----------------
+const PE: PL = [[0.182, -0.02], [0.182, 0.082], [0.176, 0.098], [0.166, 0.112], [0.164, 0.14], [0.153, 0.172], [0.15, 0.19], [0.138, 0.6], [0.142, 0.612], [0.158, 0.63], [0.16, 0.654], [0.15, 0.668], [0.118, 0.69], [0.05, 0.69]];
+const FUSTE: PL = [[0.078, 0.93], [0.078, 0.958], [0.074, 0.985], [0.0735, 1.02], [0.071, 1.3], [0.067, 1.6], [0.0625, 1.85], [0.0595, 2.03], [0.058, 2.08], [0.0585, 2.115], [0.061, 2.142], [0.061, 2.165]];
+const raioF = (y: number) => { for (let i = 1; i < FUSTE.length; i++) if (y <= FUSTE[i][1]) return mix(FUSTE[i - 1][0], FUSTE[i][0], (y - FUSTE[i - 1][1]) / (FUSTE[i][1] - FUSTE[i - 1][1])); return 0.06; };
+const arco = (w: number, h: number): PL => [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2 - w * 0.34], ...Array.from({ length: 7 }, (_, i) => { const a = ((i + 1) / 8) * PI; return [(w / 2) * Math.cos(a), h / 2 - w * 0.34 + w * 0.34 * Math.sin(a)] as [number, number]; }), [-w / 2, h / 2 - w * 0.34]];
+const ret = (w: number, h: number): PL => [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
+/** folha de ferro que abraça o pé do fuste, com nervura e ponta virada */
+const folha = () => superficie("pl-folhaferro", (u, v) => { const a = (u - 0.5) * 2, w = 0.041 * Math.sin(PI * (0.2 + 0.79 * v)) ** 0.8 * (1 + 0.1 * Math.cos(v * 23)); return [a * w, 0.732 + 0.178 * v - 0.02 * v ** 7, mix(0.108, 0.079, v ** 0.7) + 0.05 * v ** 6 - 0.012 * a * a + 0.005 * Math.exp(-((a / 0.16) ** 2))]; }, 12, 13, 0.006);
+const Cisne: React.FC = () => <group>
+  <P geo={GEO.sphL} p={[-0.008, -0.028, 0]} s={[0.088, 0.05, 0.026]} m="metalPintado" c={CREME} o={{ sob: V, gasto: 0.8 }} /><P geo={GEO.mecha} p={[-0.05, -0.012, 0]} r={[0, 0, 0.95]} s={[0.03, 0.046, 0.02]} m="metalPintado" c={CREME} o={{ sob: V }} /><P geo={GEO.sphL} p={[-0.014, -0.02, 0.009]} r={[0, 0, 0.32]} s={[0.058, 0.032, 0.018]} m="metalPintado" c="#fff8e8" o={{ sob: V }} />
+  <Cano pts={[[0.026, -0.026, 0], [0.04, -0.006, 0.002], [0.034, 0.018, 0.003], [0.02, 0.036, 0.003], [0.022, 0.056, 0.003], [0.036, 0.061, 0.003]]} d={0.0135} seg={26} m="metalPintado" c={CREME} o={{ sob: V }} /><P geo={GEO.sphL} p={[0.038, 0.06, 0.003]} s={[0.022, 0.018, 0.016]} m="metalPintado" c={CREME} o={{ sob: V }} /><P geo={GEO.mecha} p={[0.054, 0.056, 0.003]} r={[0, 0, -1.8]} s={[0.011, 0.018, 0.01]} m="metalPintado" c={MOS} />
+  {[0, 1].map((i) => <Cano key={i} pts={Array.from({ length: 7 }, (_, j) => [-0.055 + 0.018 * j + 0.012 * i, -0.062 - 0.016 * i + (j % 2 ? 0.0035 : -0.0035), -0.003] as V3)} d={0.006} seg={20} m="metalPintado" c={MOS} o={{ sob: V }} />)}</group>;
+/** portinhola com moldura, dobradiças de pino, fecho de latão e uma frestinha: nunca mais fechou direito */
+const Portinhola: React.FC = () => <group position={[0, 0.385, 0.1445]} rotation={[-0.029, 0, 0]}>
+  <Chapa pts={arco(0.154, 0.3)} e={0.02} rd={0.004} furos={[arco(0.128, 0.272)]} m="metalPintado" c={V2} o={pintado} /><Chapa pts={arco(0.13, 0.275)} e={0.004} ch={0} m="borracha" c="#1c1a26" />
+  <group position={[-0.061, 0, 0.008]} rotation={[0, -0.085, 0.008]}><group position={[0.061, 0, 0]}><Chapa pts={arco(0.121, 0.264)} e={0.012} rd={0.004} m="metalPintado" c="#229a86" o={{ ...pintado, sem: 0.4 }} /><Chapa pts={arco(0.094, 0.232)} e={0.007} furos={[arco(0.08, 0.216)]} p={[0, 0, 0.007]} m="metalPintado" c="#229a86" o={{ ...pintado, sem: 0.7 }} />
+    <Tn pts={[[0.019, 0], [0.019, 0.004], [0.012, 0.007], [0.0105, 0.013], [0.0005, 0.015]]} seg={28} p={[0.036, 0.004, 0.006]} r={[PI / 2, 0, 0]} m="latao" c="#dba544" /><Caixa s={[0.013, 0.052, 0.008]} rd={0.004} p={[0.031, -0.01, 0.022]} r={[0, 0, -0.34]} m="latao" c="#e8b552" /></group></group>
+  {[-0.09, 0.078].map((y, i) => <group key={y} position={[-0.066, y, 0.014]}><P geo={GEO.cyl} s={[0.015, 0.036, 0.015]} m="ferro" c="#6b7f7a" /><P geo={GEO.sphL} p={[0, 0.02, 0]} s={0.0125} m="ferro" c="#6b7f7a" /><Caixa s={[0.034, 0.024, 0.005]} rd={0.002} p={[0.02, 0, 0.002]} m="metalPintado" c="#229a86" o={pintado} /><Parafuso p={[0.027, 0, 0.004]} d={0.009} m={i ? "ferrugem" : "latao"} c={i ? "#b5653c" : "#d9a441"} giro={i + 0.4} /></group>)}</group>;
+/** a fita de um aniversário, desbotada, com o barbante e o que sobrou do balão */
+const FitaBalao: React.FC<{ t: number }> = ({ t }) => { const y = 1.68, r = raioF(y) + 0.003, C = "#f29aa6", C2 = "#e88796", o = { lado: THREE.DoubleSide, sob: "#ffe3dc", gasto: 0.3, varia: 0.2 }, v = 0.05 * Math.sin(t * 1.3) + 0.03 * Math.sin(t * 2.9 + 1);
+  const laco = (k: number, L: number, H: number, w: number, cai: number) => superficie(`pl-laco${k}${L}`, (u, q) => { const s = Math.sin(PI * u); const lg = Math.sin(PI * Math.min(1, u * 1.04)); return [k * L * s ** 0.75, (q - 0.5) * w * (0.3 + 0.7 * lg) + 0.02 * s - cai * s ** 3 + 0.003 * Math.sin(7 * u + q * 3), H * Math.sin(2 * PI * u) + 0.012 + 0.012 * s]; }, 30, 6, 0.0012);
+  const ponta = (k: number, L: number) => superficie(`pl-ponta${k}${L}`, (u, q) => { const a = (q - 0.5) * 2; return [k * (0.004 + 0.036 * u ** 0.8) + a * 0.0115 * (0.5 + 0.5 * sm(0, 0.25, u)) + 0.006 * Math.sin(u * 6 + k), -L * u * (1 - 0.1 * (1 - Math.abs(a)) * sm(0.8, 1, u)), 0.006 + 0.01 * Math.sin(u * 7 + k * 1.4) * u + 0.004 * a * Math.sin(u * 5)]; }, 8, 26, 0.0012);
+  return <group rotation={[0, 0.62, 0]}>{[0, 1].map((i) => <P key={i} geo={superficie(`pl-volta${i}`, (u, q) => { const a = u * 2 * PI; return [(r + 0.0012 * i) * Math.sin(a), y + (q - 0.5) * 0.021 + (i ? -0.013 : 0.009) * Math.cos(a - 0.4) - 0.004 * i, (r + 0.0012 * i) * Math.cos(a)]; }, 40, 2, 0.0014)} m="algodao" c={i ? C2 : C} o={o} />)}
+    <group position={[0, y, r]}><P geo={GEO.sphL} p={[0, 0, 0.016]} s={[0.028, 0.03, 0.024]} m="algodao" c={C2} o={o} /><P geo={laco(-1, 0.092, 0.019, 0.05, 0.012)} r={[-0.25, 0, -0.16]} m="algodao" c="#f7aeb6" o={o} /><P geo={laco(1, 0.08, 0.018, 0.046, 0.034)} r={[-0.25, 0, -0.1]} m="algodao" c="#f7aeb6" o={o} />
+      <group rotation={[0, 0, v * 0.6]}><P geo={ponta(-1, 0.15)} m="algodao" c={C} o={o} /><P geo={ponta(1, 0.2)} m="algodao" c={C2} o={o} /></group>
+      <group rotation={[0, 0, -0.05 + v]}><Cano pts={[[0.004, -0.004, 0.012], [0.016, -0.05, 0.016], [0.006, -0.11, 0.014], [0.02, -0.17, 0.018], [0.01, -0.235, 0.016], [0.016, -0.28, 0.016]]} d={0.0042} m="corda" c="#f3e4c4" />
+        <group position={[0.016, -0.29, 0.016]} rotation={[0.1, 0.4, 0.2]}><Tn pts={[[0.003, 0.012], [0.0085, 0.008], [0.0085, 0.003], [0.0045, 0], [0.006, -0.006]].map(([a, b]) => [a, -b + 0.012] as [number, number])} seg={18} m="borracha" c="#e8483f" o={{ lado: THREE.DoubleSide }} />{[0, 1, 2].map((i) => <P key={i} geo={superficie(`pl-balao${i}`, (u, q) => { const a = (q - 0.5) * (1.5 - 0.3 * i), R = 0.005 + 0.017 * Math.sin(u * 2.2), L = 0.04 + 0.018 * rnd(i + 3) + 0.01 * Math.sin(q * 9 + i); return [R * Math.sin(a) + 0.006 * u * (i - 1), -L * u, R * Math.cos(a) + 0.005 * Math.sin(u * 6 + i * 2)]; }, 10, 14, 0.001)} r={[0, i * 2.1, 0]} m="borracha" c={i ? "#e8483f" : "#f2645a"} o={{ lado: THREE.DoubleSide, sob: "#f7a79c" }} />)}</group></group></group></group>; };
+/** alavanca do tempo do gás: duas correntinhas com argola (uma abre, outra fecha) */
+const Correntes: React.FC<{ y: number; t: number }> = ({ y, t }) => <group position={[0, y, 0]} rotation={[0, -0.5236, 0]}><Cano pts={[[-0.11, 0.012, 0], [0, 0, 0], [0.11, -0.012, 0]]} d={0.011} m="ferro" c="#6d6876" />{([[-0.105, 0.012, 0.15], [0.105, -0.012, 0.21]] as V3[]).map(([x, q, L], i) => { const n = Math.round(L / 0.0135); return <group key={i} position={[x, q, 0]} rotation={[0.04 * Math.sin(t * 1.7 + i * 2), 0, 0.05 * Math.sin(t * 1.4 + i)]}><Copias geo={ELO()} ms={Array.from({ length: n }, (_, j) => [[0, -0.008 - j * 0.0135, 0], [0, j % 2 ? PI / 2 : 0, 0]])} m="latao" c="#c99a44" /><P geo={GEO.torF} p={[0, -0.022 - n * 0.0135, 0]} r={[0, 0.5 + i, 0]} s={[0.034, 0.034, 0.05]} m="latao" c="#e0ad48" /></group>; })}</group>;
+const ELO = () => geo("pl-elo", () => new THREE.TorusGeometry(0.0062, 0.0017, 5, 11).scale(0.72, 1.35, 1) as THREE.BufferGeometry);
+const PORCA = () => girar("porca", [[0.0002, 0], [0.0135, 0], [0.0135, 0.0125], [0.0115, 0.0145], [0.0002, 0.0145]], volta(FACES.map((i) => (i * PI) / 3 + PI / 6), 0.07, 1), pHex, 0.001);
+const PINO = () => geo("pl-pino", () => new THREE.CapsuleGeometry(0.0062, 0.014, 2, 8));
+const CAPIM = () => superficie("pl-capim", (u, v) => [(u - 0.5) * 0.011 * (1 - v) ** 0.7, v, 0.32 * v * v], 2, 7);
+/** meio braço da escada: torneado, com a ponta em bola */
+const MEIO: PL = [[0.016, 0.05], [0.013, 0.058], [0.0108, 0.066], [0.0112, 0.14], [0.0108, 0.2], [0.013, 0.207], [0.0155, 0.212], [0.013, 0.218], [0.016, 0.224], [0.0205, 0.236], [0.0195, 0.249], [0.011, 0.258], [0.0005, 0.26]];
+
+/** o poste. `t` só balança fita e correntes; `fita`, `bicho` ligam ou tiram as marcas (padrão: só no poste de `sem` 0) */
+export const PosteLago: React.FC<{ p?: V3; ry?: number; aceso?: number; luz?: boolean; sem?: number; t?: number; fita?: boolean; bicho?: boolean; mato?: boolean }> = ({ p = [0, 0, 0], ry = 0, aceso = 0, luz, sem = 0, t = 0, fita = sem === 0, bicho = sem === 0, mato = true }) => {
+  const k = (n: number) => rnd(sem * 13.7 + n) - 0.5, torto: V3 = sem ? [0.05 * k(1), 0, 0.05 * k(2)] : [0.009, 0, -0.0245];
+  return <group position={p} rotation={[0, ry, 0]}><group rotation={torto}>
+    {/* sapata de ferro com chumbadores: três porcas velhas e uma nova, posta por outra pessoa */}
+    <Caixa s={[0.41, 0.06, 0.41]} rd={0.012} torta={0.15} p={[0, 0.006, 0]} m="metalPintado" c={V2} o={{ ...pintado, poeira: 1 }} />
+    <Copias geo={PINO()} ms={[0, 1, 2, 3].map((i) => [[0.172 * (i % 2 ? 1 : -1), 0.053 - 0.004 * rnd(i + sem), 0.172 * (i > 1 ? 1 : -1)], [0.06 * k(i), 0, 0.08 * k(i + 4)]])} m="ferro" c="#77717d" /><Copias geo={PORCA()} ms={[0, 1, 2].map((i) => [[0.172 * (i % 2 ? 1 : -1), 0.036, 0.172 * (i > 1 ? 1 : -1)], [0, rnd(i + sem) * 2, 0]])} m="ferrugem" c="#b5653c" /><P geo={PORCA()} p={[0.172, 0.036, 0.172]} r={[0, 0.3, 0]} s={[1.12, 1.1, 1.12]} m="aluminio" c="#d6dbe2" />
+    <P geo={girar("pe", PE, vQuad, pQuad, 0.007)} m="metalPintado" c="#ffffff" o={{ map: pintaPe(), sob: BAIXO, gasto: 0.75, lasca: 0.08, poeira: 0.7 }} />
+    <Portinhola />
+    {[1, 2, 3].map((i) => <Lado key={i} a={(i * PI) / 2}><group position={[0, 0.385, 0.1445]} rotation={[-0.029, 0, 0]}><Chapa pts={ret(0.158, 0.31)} e={0.014} rd={0.012} furos={[ret(0.136, 0.288)]} m="metalPintado" c={V2} o={{ ...pintado, sem: rnd(i) }} /><group position={[0, 0.012, 0.004]} scale={[i === 3 ? -1.12 : 1.12, 1.12, 1]}><Cisne /></group></group></Lado>)}
+    {/* anel, sino e as oito folhas */}
+    <Tn pts={[[0.09, 0.684], [0.124, 0.688], [0.13, 0.704], [0.124, 0.722], [0.112, 0.731], [0.09, 0.735]]} rd={0.006} m="metalPintado" c={MOS} o={{ sob: FERRO, gasto: 0.8 }} />
+    <Tn pts={[[0.1, 0.73], [0.09, 0.755], [0.077, 0.82], [0.075, 0.87], [0.083, 0.9]]} rd={0.02} m="metalPintado" c={V2} o={pintado} /><Copias geo={folha()} ms={Array.from({ length: 8 }, (_, i) => [[0, 0.004 * (rnd(i + sem) - 0.5), 0], [0.012 * (rnd(i * 3 + sem) - 0.5), (i * PI) / 4 + 0.39 + 0.05 * (rnd(i + 9 + sem) - 0.5), 0], [1, 1, 1]])} m="metalPintado" c="#27a38c" o={{ ...pintado, sob: MOS, gasto: 1 }} />
+    <Tn pts={[[0.07, 0.896], [0.092, 0.899], [0.099, 0.912], [0.099, 0.924], [0.09, 0.936], [0.07, 0.939]]} rd={0.005} m="metalPintado" c={MOS} o={{ sob: FERRO, sem: 0.2, gasto: 0.8 }} />
+    {/* fuste canelado, com a faixa gasta de mão */}
+    <P geo={girar("fuste", FUSTE, redondo(NC * 8), canela(0.965, 2.115), 0.006)} m="metalPintado" c="#ffffff" o={{ map: pintaFuste(`lago${sem % 4}`, 1.235, [0.06, 0.45], sem ? 6 * rnd(sem + 5) : 0.55, sem % 4), sob: BAIXO, gasto: 0.45, lasca: 0.05 }} />
+    {fita ? <FitaBalao t={t} /> : null}
+    {/* anel de cima, pescoço, braço da escada (uma ponta amassada), vaso */}
+    <group position={[0, -0.12, 0]}><Tn pts={[[0.055, 2.278], [0.072, 2.281], [0.0775, 2.294], [0.0775, 2.303], [0.07, 2.316], [0.048, 2.321]]} rd={0.005} m="metalPintado" c={MOS} o={{ sob: FERRO, sem: 0.6, gasto: 0.8 }} />
+    <Tn pts={[[0.05, 2.318], [0.045, 2.34], [0.044, 2.378], [0.054, 2.39], [0.068, 2.415], [0.071, 2.438], [0.067, 2.462], [0.053, 2.486], [0.044, 2.496], [0.0415, 2.525], [0.046, 2.555], [0.062, 2.594], [0.068, 2.615], [0.06, 2.632], [0.046, 2.645]]} rd={0.012} m="metalPintado" c={V} o={{ ...pintado, sem: 0.5 }} />
+    <group position={[0, 2.438, 0]} rotation={[0, 0.16, 0]}>{[-1, 1].map((q) => <group key={q} rotation={[0, 0, q > 0 ? -0.085 : 0.012]}><Tn pts={MEIO} rd={0.004} seg={26} r={[0, 0, -q * (PI / 2)]} m="metalPintado" c={q > 0 ? V : V2} o={{ sob: "#a79fa6", gasto: 1, lasca: 0.5, sem: q }} /></group>)}<Tn pts={[[0.03, 0.04], [0.031, 0.062], [0.024, 0.07], [0.01, 0.072]]} seg={28} r={[0, 0, PI / 2]} m="metalPintado" c={MOS} /><Tn pts={[[0.03, 0.04], [0.031, 0.062], [0.024, 0.07], [0.01, 0.072]]} seg={28} r={[0, 0, -PI / 2]} m="metalPintado" c={MOS} /></group>
+    <Correntes y={2.668} t={t} />
+    <LanternaLago p={[0, 2.645, 0]} r={[0, 0.05 + (sem ? 0.2 * k(6) : 0), 0]} aceso={aceso} luz={luz} trocado={sem ? Math.floor(rnd(sem + 2) * 9) - 1 : 1} bicho={bicho ? 0 : -1} falta={sem ? Math.floor(rnd(sem + 8) * 12) : 2} sem={sem} /></group></group>
+    {/* mato no pé, onde a foice não chega */}
+    {mato ? <Copias geo={CAPIM()} ms={Array.from({ length: 34 }, (_, i) => { const g = [0.25, 0.8, 2.3, 3.4, 4.9][i % 5] + 0.34 * (rnd(i * 3 + sem) - 0.5), d = planta([[0, 1], [PI / 2, 1], [PI, 1], [-PI / 2, 1]], 30)(g) * 0.208 + 0.012 * rnd(i + sem); return [[d * Math.sin(g), -0.004, d * Math.cos(g)], [0, g + 1.6 * (rnd(i * 7 + sem) - 0.5), 0], [1 + rnd(i), 0.035 + 0.075 * rnd(i * 5 + sem), 0.06 + 0.06 * rnd(i + 3)], ["#7cc65a", "#5fae4e", "#a4d86a"][i % 3]] as [V3, V3, V3, string]; })} m="folha" c="#ffffff" o={{ lado: THREE.DoubleSide }} /> : null}</group>; };
+
+// ---------------- a irmã baixa, para o tablado ----------------
+const PEB: PL = [[0.05, 0.02], [0.098, 0.022], [0.104, 0.032], [0.096, 0.05], [0.076, 0.066], [0.066, 0.092], [0.062, 0.112]], FUB: PL = [[0.06, 0.122], [0.06, 0.142], [0.0575, 0.165], [0.054, 0.3], [0.049, 0.45], [0.0465, 0.505], [0.05, 0.525], [0.05, 0.54]];
+/** lampião baixo, aparafusado na tábua: zero no pé, 1,1 m. Alguém prende o pedalinho nele, e o cabo já comeu a tinta */
+export const LanternaPier: React.FC<{ p?: V3; ry?: number; aceso?: number; luz?: boolean; sem?: number; corda?: boolean }> = ({ p = [0, 0, 0], ry = 0, aceso = 0, luz, sem = 0, corda = sem % 2 === 0 }) => { const k = (n: number) => rnd(sem * 9.1 + n) - 0.5, falta = sem % 4; return <group position={p} rotation={[0, ry, 0]}><group rotation={sem ? [0.05 * k(1), 0, 0.05 * k(2)] : [-0.012, 0, 0.026]}>
+  <P geo={girar("sapata", [[0.03, -0.006], [0.128, -0.006], [0.133, 0.004], [0.133, 0.014], [0.126, 0.022], [0.03, 0.024]], vQuad, pQuad, 0.004)} m="metalPintado" c={V2} o={{ ...pintado, sem: 0.8 }} />
+  {[0, 1, 2, 3].map((i) => { const x = 0.105 * (i % 2 ? 1 : -1), z = 0.105 * (i > 1 ? 1 : -1); return i === falta ? <P key={i} geo={GEO.cyl} p={[x, 0.0225, z]} s={[0.013, 0.002, 0.013]} m="borracha" c="#231c26" /> : <Parafuso key={i} p={[x, 0.023, z]} r={[-PI / 2, 0, 0]} d={0.021} m={i === 3 ? "aluminio" : "ferrugem"} c={i === 3 ? "#d6dbe2" : "#b5653c"} giro={i * 1.1 + sem} />; })}
+  <Tn pts={PEB} rd={0.007} m="metalPintado" c={V} o={{ ...pintado, sem: 0.1 }} /><Tn pts={[[0.05, 0.106], [0.072, 0.108], [0.0765, 0.119], [0.07, 0.131], [0.05, 0.133]]} rd={0.004} m="metalPintado" c={MOS} o={{ sob: FERRO }} />
+  <P geo={girar("fusteB", FUB, redondo(NC * 8), canela(0.146, 0.52), 0.005)} m="metalPintado" c="#ffffff" o={{ map: pintaFuste(`pier${sem % 3}`, 0.418, [0.06, 0.2], 0.4 + sem, 5 + (sem % 3)), sob: BAIXO, gasto: 0.45, lasca: 0.05 }} />
+  {corda ? <Cabo /> : null}
+  <Tn pts={[[0.04, 0.534], [0.06, 0.536], [0.0645, 0.547], [0.06, 0.558], [0.045, 0.566], [0.04, 0.578], [0.046, 0.596], [0.045, 0.606]]} rd={0.004} m="metalPintado" c={MOS} o={{ sob: FERRO, sem: 0.4 }} />
+  <LanternaLago p={[0, 0.605, 0]} r={[0, -0.08 + 0.3 * k(3), 0]} s={0.57} aceso={aceso} luz={luz} trocado={sem ? Math.floor(rnd(sem + 3) * 8) - 1 : -1} bicho={-1} falta={sem ? Math.floor(rnd(sem + 6) * 12) : 5} pinga={sem % 3 === 0} sem={sem + 1} /></group></group>; };
+/** três voltas do cabo do pedalinho, com nó e a ponta desfiada caída no tablado */
+const Cabo: React.FC = () => { const R = 0.071, vs: V3[] = Array.from({ length: 58 }, (_, i) => { const a = (i / 57) * 6.3 * PI + 0.5, u = i / 57; return [R * Math.sin(a) * (1 + 0.03 * Math.sin(i * 1.7)), 0.16 + 0.055 * u + 0.004 * Math.sin(a * 0.7), R * Math.cos(a) * (1 + 0.03 * Math.cos(i * 2.1))]; }), f = vs[57], i0 = vs[0]; return <group>
+  <Cano pts={vs} d={0.0165} seg={150} m="corda" c="#f0d9a6" /><Cano pts={[f, [0.052, 0.226, 0.066], [0.075, 0.2, 0.072], [0.066, 0.165, 0.088], [0.046, 0.172, 0.094], [0.052, 0.2, 0.09]]} d={0.0165} seg={40} m="corda" c="#f0d9a6" />
+  <Cano pts={[i0, [0.06, 0.15, 0.082], [0.084, 0.11, 0.094], [0.1, 0.06, 0.112], [0.118, 0.034, 0.142], [0.142, 0.012, 0.166], [0.186, 0.009, 0.152], [0.21, 0.009, 0.112]]} d={0.0165} seg={70} m="corda" c="#ecd29a" />{[0, 1, 2, 3, 4].map((i) => <Cano key={i} pts={[[0.21, 0.009, 0.112], [0.215 + 0.004 * i, 0.007, 0.096 - 0.003 * i], [0.205 + 0.011 * i, 0.004, 0.078 + 0.004 * (i % 2)]]} d={0.0042} seg={8} m="corda" c="#f6e4ba" />)}</group>; };
