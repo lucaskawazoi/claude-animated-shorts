@@ -11,7 +11,7 @@ import { V3, cl, mix, rnd, sm } from "../v4/num";
 import type { Def, Pessoa, Pose } from "../v4/atuar";
 import { GIL8 } from "../v4/coisas-l1";
 import type { AdGil } from "./gil";
-import { C_ORELHA, DOBRA_ORELHA, canela, gau, tecido, varia } from "./panos";
+import { C_ORELHA, ContornoOrelha, DOBRA_ORELHA, canela, gau, tecido, varia } from "./panos";
 import { GEO, INK, TM, toonM, useTubo } from "../v4/malha";
 import { SemNariz, careta } from "../v4/careta";
 import { GIL_ROUPA } from "../pecas/roupa/gil";
@@ -167,7 +167,7 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az, sx }) => { const se
       <TM geo={ha[k].set(Array.from({ length: 10 }, (_, n) => { const u = n / 9, ai = Math.atan2(H.x, H.z), e2 = mix(Math.asin(cl(H.y / H.length(), -1, 1)), 0.17, u); return n ? pele(mix(ai, s * 1.6, u), e2, mix(H.length() - 0.5, 0.034, sm(0, 0.3, u)), p) : H; }), () => [0.0105, 0.013], Y1)} c={ARO} ol={0.45} /></React.Fragment>; })}
       <TM geo={pt.set(Array.from({ length: 9 }, (_, n) => { const u = n / 8, m = 1 - u; return V(0, 0, 0).addScaledVector(A, m * m).addScaledVector(topo.clone().multiplyScalar(2).addScaledVector(A, -0.5).addScaledVector(B, -0.5), 2 * u * m).addScaledVector(B, u * u); }), () => [0.0115, 0.0115], Y1)} c={ARO} ol={0.45} /></>}
     {/* orelha grande, de abano */}
-    {[-1, 1].map((s) => <group key={s} position={[s * 0.494, -0.055, -0.045]} rotation={[0.1, -s * 0.52, -s * 0.12]}><TM geo={GEO.sphM} c="#ffffff" mk="skin" s={[0.088, 0.3, 0.215]} ol={0.9} /><TM geo={GEO.sphM} c="#ffffff" mk="skin" p={[-s * 0.004, -0.135, 0.028]} s={[0.078, 0.115, 0.1]} ol={0.9} /><mesh geometry={GEO.sphM} material={toonM("#ffffff", "skin")} position={[s * 0.004, -0.105, 0.022]} scale={[0.084, 0.13, 0.11]} />
+    {[-1, 1].map((s) => <group key={s} position={[s * 0.494, -0.055, -0.045]} rotation={[0.1, -s * 0.52, -s * 0.12]}><TM geo={GEO.sphM} c="#ffffff" mk="skin" s={[0.088, 0.3, 0.215]} ol={0.9} />{lod < 2 ? <ContornoOrelha s={[0.088, 0.3, 0.215]} /> : null}<TM geo={GEO.sphM} c="#ffffff" mk="skin" p={[-s * 0.004, -0.135, 0.028]} s={[0.078, 0.115, 0.1]} ol={0.9} /><mesh geometry={GEO.sphM} material={toonM("#ffffff", "skin")} position={[s * 0.004, -0.105, 0.022]} scale={[0.084, 0.13, 0.11]} />
       {lod < 2 ? <><mesh geometry={DOBRA_ORELHA} material={toonM(LILAS)} position={[s * 0.043, 0.02, 0.006]} rotation={C_ORELHA} scale={[0.17, 0.12, 0.3]} /></> : null}</group>)}
     {/* sobrancelha de vassoura: sobe e tomba com `b` e `a` */}
     {/* na careta de qualquer um ela já vem desenhada */}{(ct ? [] : [-1, 1]).map((s) => { const b = s < 0 ? p.b0 : p.b1, a = s < 0 ? p.a0 : p.a1, yc = 0.138 + 0.13 * b + 0.03 * p.gy; if (aa > 1.1 && aa < 2.2 && s !== Math.sign(az)) return null; return <React.Fragment key={s}>{Array.from({ length: 5 }, (_, j) => { const x0 = -0.088 + 0.034 * j, P = Array.from({ length: N }, (_, n) => { const q = n / (N - 1), X = x0 + (0.088 - 0.004 * j) * q, h = 0.03 * (1 - ((x0 + 0.02) / 0.13) ** 2) + 0.03 * Math.sin(q * 1.9) * (1 - 0.1 * j) - 0.012 * j * q, yy = yc + h - Math.tan(a * 0.55) * X; return pele(s * (0.33 + X / 0.46) + ox * 1.6 + ds, yy / 0.5, 0.02 + 0.03 * Math.sin(q * PI * 0.6) + 0.004 * (j % 2), p); }); return <Fio key={j} pts={P} w={0.05} th={0.04} up={dirc(s * 0.33 + ds, 0.3)} mat={sobM()} ol={0.42} pico={0.35} pz={0} />; })}</React.Fragment>; })}

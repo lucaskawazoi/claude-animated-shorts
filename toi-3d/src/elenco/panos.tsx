@@ -1,10 +1,11 @@
 // PANOS do elenco: cor + relevo desenhados (tricô, canelado, jeans, feltro). O relevo quebra os tons da luz em pontos, e o olho lê lã, brim, borracha.
+import React from "react";
 import { arte2 } from "../pecas/arte";
 import { cabelo2 } from "../pecas/cabelo";
 import * as THREE from "three";
 import { G, ell } from "../paint";
 import { rnd } from "../v4/num";
-import { INK, desenho } from "../v4/malha";
+import { INK, desenho, toonM } from "../v4/malha";
 import type { Materia } from "../pecas/materia";
 import { veste } from "../pecas/roupa/tecidos";
 const OSSO = "#fff3dc";
@@ -36,3 +37,6 @@ export const jeansM = (i: number) => { const f = (rel: boolean) => (g: G) => { g
 export const feltroM = (c: string, e: string) => tecido(`feltro-${c}`, 1, 1, 400, (g) => { g.fillStyle = c; g.fillRect(-0.5, -0.5, 1, 1); for (let i = 0; i < 420; i++) { g.strokeStyle = rnd(i) > 0.5 ? "rgba(255,255,255,0.35)" : e + "66"; g.lineWidth = 0.004; const x = rnd(i * 3) - 0.5, y = rnd(i * 7) - 0.5, a = rnd(i * 5) * 6.28; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.03 * Math.cos(a), y + 0.03 * Math.sin(a)); g.stroke(); } }, (g) => { g.fillStyle = "#808080"; g.fillRect(-0.5, -0.5, 1, 1); for (let i = 0; i < 700; i++) { const b = Math.round(60 + 180 * rnd(i)); g.strokeStyle = `rgb(${b},${b},${b})`; g.lineWidth = 0.006; const x = rnd(i * 3) - 0.5, y = rnd(i * 7) - 0.5, a = rnd(i * 5) * 6.28; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.03 * Math.cos(a), y + 0.03 * Math.sin(a)); g.stroke(); } }, 0.8);
 /** a dobra de dentro da orelha: um «C» aberto para a frente (anel fechado parece botão). Use com rotation={C_ORELHA} */
 export const DOBRA_ORELHA = new THREE.TorusGeometry(0.5, 0.05, 8, 40, 4.1), C_ORELHA: [number, number, number] = [0, Math.PI / 2, -1.7];
+/** o contorno de tinta da orelha, aberto para o rosto. De perfil ela é branca sobre a cabeça branca: só com a dobra, dois leitores leram «um olho vazio, sem pupila» (TP4, 24/12). `s` = o tamanho da orelha */
+const CONTORNO = new THREE.TorusGeometry(0.5, 0.05, 8, 48, 4.35).rotateZ(-1.75).rotateY(Math.PI / 2);
+export const ContornoOrelha: React.FC<{ s: readonly number[] }> = ({ s }) => (arte2() ? <mesh geometry={CONTORNO} material={toonM(INK)} scale={[0.2, s[1], s[2]]} /> : null);
