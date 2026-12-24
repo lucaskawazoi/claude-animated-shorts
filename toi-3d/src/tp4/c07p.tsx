@@ -12,7 +12,7 @@ import { FILMA } from "../elenco/teo";
 import { CarrinhoDeMao } from "../pecas/dobro/carrinho";
 import { Confete } from "../pecas/festa/festa";
 import { ChapeuPalha } from "../tp2/velhos";
-import { F, M, Pose, PoseP, World, anda, corre, seq, solve, soma } from "../v4/atuar";
+import { F, M, Pose, PoseP, REST, World, anda, corre, seq, solve, soma } from "../v4/atuar";
 import { Poeira, tremor } from "../v4/efeitos";
 import { Seg } from "../v4/malha";
 import { PI, V3, cl, kf, kick, mix, rnd, sm } from "../v4/num";
