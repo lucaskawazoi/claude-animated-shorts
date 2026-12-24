@@ -15,10 +15,13 @@ const O3: V3 = [0, 0, 0], guarda = new Map<string, THREE.BufferGeometry>();
 export const geo = (k: string, f: () => THREE.BufferGeometry) => { let g = guarda.get(k); if (!g) { g = f(); g.computeBoundingBox(); guarda.set(k, g); } return g; };
 export type PP = { p?: V3; r?: V3; s?: V3 | number; q?: THREE.Quaternion; m?: Materia | THREE.Material; c?: string; o?: OpM; /** contorno: só no que a mão segura (ou use <NaMao>) */ traco?: boolean | number; sh?: boolean; rs?: boolean; ordem?: number };
 const eixoDe = (g: THREE.BufferGeometry, s: V3 | number): 0 | 1 | 2 => { if (!g.boundingBox) g.computeBoundingBox(); const d = g.boundingBox!.getSize(new THREE.Vector3()), e = typeof s === "number" ? [s, s, s] : s, x = d.x * Math.abs(e[0]), y = d.y * Math.abs(e[1]), z = d.z * Math.abs(e[2]); return x > y && x >= z ? 0 : z > y && z > x ? 2 : 1; };
+/** casca de tinta da chapa recortada: a extrusão tem vértice solto em cada quina e o contorno saía tracejado; aqui os vértices são soldados e a normal é macia (só na tinta) */
+const tintas = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+const deTinta = (g: THREE.BufferGeometry) => { if (g.type !== "ExtrudeGeometry") return g; let t = tintas.get(g); if (!t) { const so = new THREE.BufferGeometry(); so.setAttribute("position", g.attributes.position.clone()); t = mergeVertices(so, 1e-5); t.computeVertexNormals(); tintas.set(g, t); } return t; };
 /** a malha com matéria. `m` = nome da matéria (ou material pronto) */
 export const P: React.FC<PP & { geo: THREE.BufferGeometry }> = ({ geo: g, p, r, s = 1, q, m = "liso", c = "#ffffff", o, traco, sh = true, rs = true, ordem }) => {
   const mao = React.useContext(Gente), w = React.useContext(Traco), M = typeof m === "string" ? mat(m, c, { eixo: eixoDe(g, s), ...o }) : m, t = traco ?? mao;
-  return <group position={p ?? O3} scale={s as any} {...(q ? { quaternion: q } : { rotation: r ?? O3 })}><mesh geometry={g} material={M} castShadow={sh} receiveShadow={rs} renderOrder={ordem} />{t ? <mesh geometry={g} material={inkM(w * (typeof t === "number" ? t : 0.8))} renderOrder={ordem} /> : null}</group>; };
+  return <group position={p ?? O3} scale={s as any} {...(q ? { quaternion: q } : { rotation: r ?? O3 })}><mesh geometry={g} material={M} castShadow={sh} receiveShadow={rs} renderOrder={ordem} />{t ? <mesh geometry={deTinta(g)} material={inkM(w * (typeof t === "number" ? t : 0.8))} renderOrder={ordem} /> : null}</group>; };
 
 /** caixa de quina chanfrada; `rd` = raio da quina (m). `torta` = empena um pouco, como coisa usada (0..1) */
 export const Caixa: React.FC<Omit<PP, "s"> & { s: V3; rd?: number; torta?: number }> = ({ s, rd = 0.008, torta = 0, o, ...x }) => { const k = Math.min(rd, ...s.map((v) => v / 2 - 1e-4));

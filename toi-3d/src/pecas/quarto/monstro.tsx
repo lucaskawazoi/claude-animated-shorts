@@ -39,6 +39,8 @@ const peleT = () => desenho("q2-pele-monstro", 1, 1, 1024, (g: G) => { const Y =
 const mioloG = () => geo("q2miolo-monstro", () => { const g = new THREE.LatheGeometry([new THREE.Vector2(0.001, 0.045), ...Array.from({ length: 45 }, (_, i) => { const y = 0.05 + (0.95 * i) / 44; return new THREE.Vector2(raioM(y) * 0.965, y); })], 96); g.scale(1, 1, PZ); return g; });
 const curto = (az: number, el: number) => { const f = az + PI / 2, y = 0.05 + (0.95 * ((el / PI + 0.5) * 45 - 1)) / 44, x = raioM(cl(y, 0.05, 1)) * Math.sin(f); if (Math.cos(f) < 0) return 1; const boca = Math.hypot(x / 0.235, (y - 0.605) / 0.115), rosto = Math.hypot(x / 0.27, (y - 0.72) / 0.24); return Math.min(mix(0.05, 1, sm(0.8, 1.35, boca)), mix(0.17, 1, sm(0.8, 1.35, rosto))); };
 const F: React.FC<Omit<PeloP, "map">> = (p) => <Pelo c={CORM.pelo} L={0.03} n={13} d={150} tufo={15} junta={0.6} pe={0.5} cai={0.25} raiz="#6b5aa8" halo={0.6} ponta={0.32} {...p} />;
+/** pedaço solto dele (braço, orelha, pálpebra) com o mesmo pelo do corpo. Medidas em metros da cena; `k` = altura que ele teria; `tubo` = [raio, comprimento] se o pedaço dobra */
+export const PedacoQ: React.FC<Omit<PeloP, "map"> & { k: number }> = ({ k, ...p }) => <Traco.Provider value={0.017 * k}><F d={150 / k} tufo={15 / k} {...p} /></Traco.Provider>;
 
 // ================= MEIA =================
 /** listra, canelado, calcanhar e ponta remendados pela avó, um nome que não se lê mais: só o bordado de uma pata */

@@ -9,7 +9,7 @@ import { Rosto, cara, pesos, proprio, vai } from "./traco";
 
 const forma = cabeca({ l: 0.97, cima: 1.02, baixo: 1.03, z: 0.98, fino: 0.02, de: 0.3, quina: 0.92, abre: 0.05 });
 export const ROSTO: Rosto = {
-  olho: { th: 0.365, w: 0.106, h: 0.142, ci: 0.014, co: 0.012, pico: 0.02, cheio: 1, fundo: 0.8, fcheio: 0.95, irx: 0.084, iry: 0.126, ix: -0.04, iy: 0.002, cor: "#a4562a", lc: 0.029, lb: 0, rabo: [0.012, 0.006], feliz: [1.05, 0.12] },
+  olho: { limpo: true, th: 0.365, w: 0.106, h: 0.142, ci: 0.014, co: 0.012, pico: 0.02, cheio: 1, fundo: 0.8, fcheio: 0.95, irx: 0.084, iry: 0.126, ix: -0.04, iy: 0.002, cor: "#a4562a", lc: 0.029, lb: 0, rabo: [0.012, 0.006], feliz: [1.05, 0.12] },
   sobr: { l: 0.15, g: [0.036, 0.05, 0.024], arco: 0.024, pico: 0.5, y: -0.202, x: 0.0, cai: 0.05, cor: "#1f1830", mov: 0.6, e: { y: -0.212 }, d: { y: -0.196, cai: 0.08 } },
   boca: { w: 1.12, lw: 0.029, afina: 0.45, y: 0.01, labio: [0.05, 0.034, 0.009], canto: [0.042, 0], dente: { h: 1.15, n: 6, vao: 0.026 }, gengiva: 0.7 },
   linhas: [{ w: 0.0095, p: [[0.0, 0.402], [0.006, 0.42], [0.0, 0.44]], q: (f) => 1 - cl(f.mo * 2) }], // o furo do queixo
