@@ -20,7 +20,7 @@ import { SalaAr } from "../pecas/comida/ar-sala";
 import { LuzAr } from "../pecas/comida/lugar";
 import { PredioAr } from "../pecas/comida/ar-predio";
 import { P } from "../pecas/formas";
-import { BoxGeometry } from "three";
+import { BoxGeometry, type Group } from "three";
 
 type Cam = Saida["cam"]; type Mais<T> = Partial<Saida> & T;
 const base = (cam: Cam, nos: React.ReactNode, luz: React.ReactNode, o: Partial<Saida>): Saida => ({ arte: 2, foco: cam.l, faixa: 2.6, boke: 0.8, ao: 0.3, luz, ...o, cam: { near: 0.03, ...cam }, nos });
@@ -42,8 +42,10 @@ export const naEscada = (cam: Cam, nos: React.ReactNode, o: Mais<{ k?: number; s
 export { degrau };
 /** A COZINHA: mesa em [0, 0, 0,03] (tampo 0,52), janela atrás em −z, cadeiras na planta `LUGAR` (eu, vo, avo, lia, mae). `semCadeira` = as que o cobrador já levou (a dele, desde a 4) */
 export const naCozinha = (cam: Cam, nos: React.ReactNode, o: Mais<{ dia?: number; hora?: number; semCadeira?: QuemC[]; semPao?: boolean; t?: number }> = {}): Saida => { const { dia = 1, hora = 8, semCadeira = ["eu"], semPao, t = 0, ...r } = o; return base(cam, <><Cozinha t={t} dia={dia} hora={hora} semFrente={cam.p[2] > 4} luz={dia ? 0.2 : 1} /><MesaCozinha t={t} quem={["eu", "vo", "lia", "mae"]} semCadeira={semCadeira} semPao={semPao} />{nos}</>, <LuzCozinha alvo={cam.l} dia={dia} />, r); };
+/** o que se vê do quarto pela porta do corredor: chão, parede do fundo e as duas do lado. Sem isto o vão mostra o azul vazio. Não faz sombra: de noite a lua do corredor atravessa este espaço */
+const EspiaQuarto: React.FC = () => { const g = React.useRef<Group>(null); React.useLayoutEffect(() => { g.current?.traverse((o) => { o.castShadow = false; }); }); return <group ref={g}><group position={[0, 0, -5.52]}><Tabuas2 /></group><group position={[5.0, 0, 1.0]} rotation={[0, -Math.PI / 2, 0]}><ParedeCorredor k={-1} /></group><group position={[-0.7, 0, -5.52]}><ParedeCorredor k={-1} /></group><group position={[0.7, 0, -5.52]}><ParedeCorredor k={1} /></group></group>; };
 /** O CORREDOR do andar de cima (a mãe escuta): x ±0,95, z de 2,26 (porta do quarto) a 7,76. Câmera em z 7 olhando para −z */
-export const noCorredor = (cam: Cam, nos: React.ReactNode, o: Mais<{ dia?: boolean; porta?: number; t?: number }> = {}): Saida => { const { dia, porta = 0.35, t = 0, ...r } = o; return base(cam, <><Corredor t={t} tom={dia ? "#ffffff" : "#a5a6ff"} porta={porta} sem={cam.p[2] > 7.6 ? "fundo" : ""} />{nos}</>, null, r); };
+export const noCorredor = (cam: Cam, nos: React.ReactNode, o: Mais<{ dia?: boolean; porta?: number; t?: number }> = {}): Saida => { const { dia, porta = 0.35, t = 0, ...r } = o; return base(cam, <><Corredor t={t} tom={dia ? "#ffffff" : "#a5a6ff"} porta={porta} sem={cam.p[2] > 7.6 ? "fundo" : ""} /><EspiaQuarto />{nos}</>, null, r); };
 
 // ---------------- a cidade ----------------
 /** plano ao ar livre: a luz é a da hora. `...NA_RUA` no plano, `naRua(cam, nos)` na função */
