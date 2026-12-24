@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
-import { EffectComposer, DepthOfField, HueSaturation, Vignette, N8AO, BrightnessContrast } from "@react-three/postprocessing";
+import { EffectComposer, DepthOfField, HueSaturation, Vignette, N8AO, BrightnessContrast, Bloom } from "@react-three/postprocessing";
 import { useFonts } from "../Beats";
 import { MotionBlur } from "../fx";
 import { Ator, AtorP, segue } from "./ator";
@@ -40,16 +40,18 @@ const Lente: React.FC<{ c: Cam; tr?: [number, number, number]; nevoa?: Saida["ne
 /** `leve` = prévia: sem oclusão nem desfoque. `fixa` = a mesma tela para todos os planos (o navegador não recompila tudo a cada corte): só para conferência */
 export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: boolean; w: number; h: number }> = ({ s, chave, leve, fixa, w, h }) => {
   const temTx = useTexturas(s.arte === 2); poeArte(s.arte ?? 1); const a2 = s.arte === 2; chave = `${chave}|${ARTE.v}`;
+  const L2 = { ao: 2.1, aoc: "#1c1020", bl: 0.9, sat: 0.1, con: 0.07, ...((globalThis as any).__luz ?? {}) };
   const foco = s.foco === undefined ? dist3(s.cam.p, s.cam.l) : typeof s.foco === "number" ? s.foco : dist3(s.cam.p, s.foco);
   if (!temTx) return <AbsoluteFill />;
   return (<AbsoluteFill style={{ background: "#2f86e6", overflow: "hidden" }}>
     <div style={{ position: "absolute", inset: 0, filter: s.filtro }}><ThreeCanvas key={fixa ? "fixa" : chave} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
       <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} /><PlanoId.Provider key={chave} value={chave.split("|")[0]}>{a2 ? <Ambiente /> : null}{s.luz}{s.nos}</PlanoId.Provider>
       {leve ? null : <EffectComposer multisampling={(globalThis as any).__rapido ? 0 : 4}>
-        <N8AO aoRadius={(s.ao ?? foco * 0.12) * (a2 ? 0.9 : 0.62)} distanceFalloff={0.8} intensity={a2 ? 1.7 : 0.95} color={a2 ? "#3a2440" : "#4a3a86"} halfRes={!a2 || !!(globalThis as any).__rapido} />
+        <N8AO aoRadius={(s.ao ?? foco * 0.12) * (a2 ? 0.9 : 0.62)} distanceFalloff={0.8} intensity={a2 ? L2.ao : 0.95} color={a2 ? L2.aoc : "#4a3a86"} halfRes={!a2 || !!(globalThis as any).__rapido} />
         <DepthOfField worldFocusDistance={foco} worldFocusRange={s.faixa ?? foco * 0.7} bokehScale={(s.boke ?? 1.6) * (h / 1080)} />
         <MotionBlur ca={s.ca ?? 0} dir={s.borra?.dir} zoom={s.borra?.zoom} />
-        <HueSaturation saturation={s.sat ?? 0.08} /><BrightnessContrast brightness={0} contrast={s.contraste ?? 0.03} /><Vignette offset={0.36} darkness={s.vin ?? 0.32} />
+        {a2 ? <Bloom mipmapBlur luminanceThreshold={1.05} luminanceSmoothing={0.1} intensity={L2.bl} radius={0.72} /> : <></>}
+        <HueSaturation saturation={(s.sat ?? 0.08) + (a2 ? L2.sat : 0)} /><BrightnessContrast brightness={0} contrast={(s.contraste ?? 0.03) + (a2 ? L2.con : 0)} /><Vignette offset={0.36} darkness={s.vin ?? 0.32} />
       </EffectComposer>}
     </ThreeCanvas></div>
     {s.dom ? <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${w / 1920})`, transformOrigin: "0 0" }}>{s.dom}</div> : null}
