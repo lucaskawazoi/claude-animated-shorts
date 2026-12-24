@@ -125,7 +125,7 @@ const p16g3 = (c: Ctx): SaidaC => { const u = c.tt, k = ease("io", cl(u / 1.4)),
   return naSerra(cam, <><Turma16 t={c.t} cam={cam.p} ore={1.1} np={0.05} vira={1} rabo={sm(0.4, 0.8, u)} /><Bronca u={u} cam={cam.p} q={700} ry={vira(u)} ks={(v: number) => seq(v, [[0, [F.espanto, NO_COLO, { np: -0.2 }]], [1.7, [F.panico, NO_COLO, { cp: -0.1 }], 0.3]])} /></>, { foco: [0, ch(0, 0) + 4, -4], faixa: 60, boke: 0.5, ar: 0.3, sombra: { p: [0, 0, 0], r: 24 } }); };
 
 /** ele entende; atrás dele, cinco focinhos que já sabem o caminho */
-const p16g4 = (c: Ctx): SaidaC => { const u = c.tt, cam: Cam = { p: [0.55, PH[1] + 0.5, PH[2] + 3.9 - 0.2 * u], l: [0.25, PH[1] + 1.75, PH[2] - 2], fov: 46 };
+const p16g4 = (c: Ctx): SaidaC => { const u = c.tt, cam: Cam = { p: [0.55, PH[1] + 0.5, PH[2] + 3.9 - 0.2 * u], l: [0.25, PH[1] + 2.7, PH[2] - 2], fov: 50 };
   return naSerra(cam, <><Turma16 t={c.t} cam={cam.p} ore={1.1} np={0.05} vira={1} rabo={1} /><Bronca u={u} cam={cam.p} q={1500} ry={0} ks={(v: number) => seq(v, [[0, [F.espanto, NO_COLO, { ny: 0.1 }]], [0.5, [F.nervoso, seco, NO_COLO, { sh: 0.5, ny: -0.35, gx: -0.7, gy: 0.3 }], 0.2]])} /></>, { foco: [0, PH[1] + 1, PH[2]], faixa: 5, boke: 0.9, sombra: { p: PH, r: 9 } }); };
 
 const O = NA_SERRA, f16 = fala("16f", 1), JA = dito("16f", "já") - 0.12;
