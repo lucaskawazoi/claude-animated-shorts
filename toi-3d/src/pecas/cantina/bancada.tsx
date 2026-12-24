@@ -1,6 +1,7 @@
 import React from "react";
 import type { Peca } from "../Bancada";
 import { Balcao, Bandeja, EspadaPedra, Frente, MesaC, MesaGilC, Pedra, Planta, Prateleiras, RelogioC, Varal } from "../../tp2b/lugar-cantina";
+import { Armario } from "../../tp2b/lugar-banheiro";
 import { TetoCantina } from "./teto";
 /** uma linha por peça. `hoje` e `nova` chamam a MESMA casca: ela escolhe pela arte do plano. Centradas na origem */
 const nos = (f: (t: number) => React.ReactNode) => ({ nova: ({ t }: { t: number }) => <>{f(t)}</>, hoje: ({ t }: { t: number }) => <>{f(t)}</> });
@@ -17,4 +18,6 @@ export const PECAS: Peca[] = [
   { nome: "plantacantina", cx: [0.9, 2.0, 0.9], alto: 0.12, ...nos((t) => <Planta p={[0, 0, 0]} t={t} />) },
   { nome: "espadapedra", cx: [0.5, 0.75, 0.5], alto: 0.2, ...nos(() => <EspadaPedra p={[0, 0, 0]} />) },
   { nome: "pedradopote", cx: [0.9, 1.0, 0.9], alto: 0.25, ry: 0.25, ...nos((t) => <Pedra t={t} />) },
+  { nome: "armarios", cx: [1.7, 1.85, 0.3], c: [0, 0.95, 0.12], alto: 0.06, ry: 0.35, ...nos((t) => <>{[0, 1, 2, 3].map((k) => <Armario key={k} x={-0.63 + 0.42 * k} i={k} t={t} cam={[0, 1, 4]} />)}</>) },
+  { nome: "armarioaberto", cx: [1.3, 1.85, 0.6], c: [0, 0.95, 0.12], alto: 0.06, ry: 0.2, ...nos((t) => <>{[4, 5, 6].map((k) => <Armario key={k} x={-0.42 + 0.42 * (k - 4)} i={k} aberto={k === 5} t={t} cam={[0, 1, 4]} />)}</>) },
 ];

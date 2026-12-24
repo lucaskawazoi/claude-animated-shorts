@@ -11,6 +11,8 @@ import { Despertador, emis } from "../v4/coisas";
 import { Bandeirolas } from "../v4/festa-l2";
 import { World } from "../v4/cena-util";
 import { G } from "../paint";
+import { arte2 } from "../pecas/arte";
+import { ArmarioNovo } from "../pecas/cantina/armario";
 import { BanheiroVivo, CorredorVivo, CorredorVivoP } from "./banheiro-vivo";
 
 /** porta: largura, altura do batente, vão embaixo, espessura */
@@ -86,10 +88,12 @@ const Divisa: React.FC = () => { const w = PORTA_B.w / 2 + 0.04, h = PORTA_B.h +
 // ---------------- armários e mural ----------------
 export const CA = ["#ff7fa3", "#ffc42e", "#4fc0ae", "#ff9a3c", "#a77bff", "#4fb4ff", "#7ad66b"];
 const AL = 0.42, AH = 1.62, AP = 0.24;
-const Armario: React.FC<{ x: number; i: number; aberto?: boolean; semFolha?: boolean; t: number; cam: V3 }> = ({ x, i, aberto, semFolha, t, cam }) => { const c = CA[((i % 7) + 7) % 7]; if (!aberto) return (<group position={[x, 0, 0.02]}><Cx s={[AL - 0.012, AH, AP]} p={[0, 0.08 + AH / 2, AP / 2]} c={c} rd={0.018} /><Cx s={[AL - 0.08, AH - 0.1, 0.02]} p={[0, 0.08 + AH / 2, AP + 0.004]} c={c} rd={0.008} ol={0.6} />{[0, 1, 2].map((k) => <Cx key={k} s={[0.19, 0.016, 0.012]} p={[0, 1.5 - k * 0.055, AP + 0.016]} c="#4a3a78" rd={0.004} noOl />)}<Cx s={[0.034, 0.13, 0.034]} p={[0.12, 0.92, AP + 0.026]} c="#fff6df" rd={0.012} ol={0.6} /></group>);
+const ArmarioVelho: React.FC<{ x: number; i: number; aberto?: boolean; semFolha?: boolean; t: number; cam: V3 }> = ({ x, i, aberto, semFolha, t, cam }) => { const c = CA[((i % 7) + 7) % 7]; if (!aberto) return (<group position={[x, 0, 0.02]}><Cx s={[AL - 0.012, AH, AP]} p={[0, 0.08 + AH / 2, AP / 2]} c={c} rd={0.018} /><Cx s={[AL - 0.08, AH - 0.1, 0.02]} p={[0, 0.08 + AH / 2, AP + 0.004]} c={c} rd={0.008} ol={0.6} />{[0, 1, 2].map((k) => <Cx key={k} s={[0.19, 0.016, 0.012]} p={[0, 1.5 - k * 0.055, AP + 0.016]} c="#4a3a78" rd={0.004} noOl />)}<Cx s={[0.034, 0.13, 0.034]} p={[0.12, 0.92, AP + 0.026]} c="#fff6df" rd={0.012} ol={0.6} /></group>);
   return (<group position={[x, 0, 0.02]}>{[-1, 1].map((s) => <Cx key={s} s={[0.022, AH, AP]} p={[s * (AL / 2 - 0.015), 0.08 + AH / 2, AP / 2]} c={c} rd={0.006} />)}<Cx s={[AL - 0.02, 0.03, AP]} p={[0, 0.08 + AH, AP / 2]} c={c} rd={0.008} /><mesh position={[0, 0.08 + AH / 2, 0.012]} material={toonM("#5a4590", "soft")} receiveShadow><planeGeometry args={[AL - 0.03, AH]} /></mesh>{[0.09, 0.62, 1.08].map((y) => <Cx key={y} s={[AL - 0.05, 0.024, AP - 0.02]} p={[0, y, AP / 2]} c={c} rd={0.006} />)}
     <Despertador p={[0, 1.095 + 0.12, 0.13]} s={0.12} t={t} cam={cam} /><TM geo={GEO.sph} c="#ff8a1f" p={[-0.03, 0.09 + 0.11, 0.12]} s={0.2} /><Cx s={[0.24, 0.05, 0.16]} p={[0, 0.66, 0.12]} c="#4fb4ff" rd={0.01} /><Cx s={[0.22, 0.045, 0.15]} p={[0.01, 0.708, 0.12]} r={[0, 0.12, 0]} c="#ff7fa3" rd={0.01} />
     {semFolha ? null : <group position={[-AL / 2 + 0.01, 0.08 + AH / 2, AP]} rotation={[0, -2.0, 0]}><Cx s={[AL - 0.02, AH - 0.02, 0.022]} p={[AL / 2, 0, 0]} c={c} rd={0.008} /></group>}</group>); };
+/** na arte 2, a peça vem de `src/pecas/cantina/armario.tsx` */
+export const Armario: React.FC<React.ComponentProps<typeof ArmarioVelho>> = (p) => (arte2() ? <ArmarioNovo {...p} c={CA[((p.i % 7) + 7) % 7]} /> : <ArmarioVelho {...p} />);
 /** muitos armários entre x0 e x1; `ab` = índice do aberto */
 const Fila: React.FC<{ x0: number; n: number; i0?: number; ab?: number; semFolha?: boolean; t: number; cam: V3 }> = ({ x0, n, i0 = 0, ab = -1, semFolha, t, cam }) => <>{Array.from({ length: n }, (_, i) => <Armario key={i} x={x0 + i * AL} i={i + i0} aberto={i === ab} semFolha={semFolha} t={t} cam={cam} />)}</>;
 export const Mural: React.FC<{ p?: V3 }> = ({ p = [1.72, 1.32, 0.02] }) => (<group position={p}><Cx s={[2.0, 1.15, 0.05]} c="#b5651d" rd={0.02} /><mesh position={[0, 0, 0.028]} material={chaoM("#ffffff", muralT())} receiveShadow><planeGeometry args={[1.9, 1.05]} /></mesh></group>);
