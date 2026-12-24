@@ -1,9 +1,6 @@
 # Cenas 5 e 5c (187,98–264,66 s, no tempo do filme): a festa que o cheiro desliga, a aliança, o lugar vazio; em casa, a faca, a noite no hall e os dois nós.
 # A ideia do trecho: os «dois nós» têm duas notas (sol, dó) e uma corda que aperta. Voltam iguais no cabo da ponte, na bota do campeão e na bota de bronze.
 CRU[0] = 2
-def beijo(t, db=-11, pan=0.0): poe(t, np.concatenate([apito(1500, 2700, 0.06), estalo(0.04, 1200, 7000, 0.006)]), db, pan=pan, nome="beijo")
-def no(t, n, db=-9): poe(t - 0.22, borracha(230, 420, 0.22), db - 5, nome="o cadarço corre"); B(t, "809518eb48", db - 6, corta=0.4, some=0.15, tom=1.3); poe(t, xilo(NOTA(n), 0.8), db, heroi=True, nome="um nó")
-def dois_nos(t1, t2, db=-9): no(t1, 7, db); no(t2, 12, db)
 # 5 · o gol
 B(187.98, "c08544fdb3", -9, corta=2.6, some=0.5); B(188.1, "cefcc30a87", -10, corta=1.9, some=0.4, pan=-0.3); poe(188.1, ohh(1.5, 260, 420, 400, 12), -9, heroi=True, nome="gol")
 cama("0a17feefc2", 188.0, 193.1, -19, 160, 7000, ent=0.02, sai=0.01); trilha("d2bae705d0", 188.0, 193.1, 32.0, M + 9, 0.03, 0.01)
