@@ -14,12 +14,12 @@ import type { SaidaC } from "../cidade/cena";
 import { voa } from "../cidade/cena";
 import { P } from "../pecas/formas";
 import type { Plano10 } from "./ep10";
-import { corta } from "./ep10";
+import { aoAr, corta } from "./ep10";
 import { em, ln, palavra } from "./tempo";
 import { Gente10, Quem10 } from "./gente10";
 import { Batente10, Lapis10 } from "./coisas10";
 import { Chapeu, Sala, luz } from "./cena10";
-import { NA_AV, avenida1 } from "./cena01";
+import { NA_AV, NO_CORREDOR, avenida1 } from "./cena01";
 import { maoDe } from "./lago10";
 import * as THREE from "three";
 
@@ -62,11 +62,11 @@ const e202 = (c: Ctx): Saida => { const { tt, d } = c, ab = ease("out", tt / 0.7
   <Gente10 c={c} cam={cam} q={1800} G={[[LIA, [-0.16, 0.16, 1.35], PI - 0.1, (u) => seq(u, [[0, [F.fofo, { gx: -0.5, gy: -0.3, es: 1.1, bags: 0.4 }]], [d * 0.5, [F.determinado, { gx: -0.3, gy: -0.1, m1: [0.0, 0.62, 0.35], h1: "aberta", bags: 0.4 }], 0.25]]), undefined, <Chapeu key="h" />]]} /></> }; };
 // 02f · «E a Duda, da sua sala, está com o seu lápis.» / «Amanhã eu devolvo», ela diz. / «Todo dia.» · o mesmo quadro, três vezes; a cada corte o lápis atrás da orelha está menor, e você, mais cansado.
 const ORE: V3 = [0.36, 0.16, 0.16];
-const f02 = (toco: number, dia: number) => (c: Ctx): Saida => { const { tt, d } = c, L = ln(2, dia === 0 ? 9 : 10), cam = { p: [mix(0.12, 0.08, tt / d), 1.0, mix(2.2, 2.0, tt / d)] as V3, l: [0.02, 0.84, 0] as V3, fov: 36 }, diz = dia === 1 && tt > aqui(c, L.a) && tt < aqui(c, palavra(2, 10, "ela")), co = ["#ffb27a", "#8fd0ff", "#c9a6ff"][dia]; return { arte: 2, cam: { near: 0.05, far: 500, ...cam }, foco: 2.1, faixa: 0.8, boke: 1.4, luz: luz(["#ffe0b0", "#fff3dc", "#ffcf9a"][dia]), nos: <><Sala chao="#b9d0e8" parede={co} z={-1.8} />{[-1.6, -0.8, 0, 0.8, 1.6].map((x, i) => <Cx key={x} s={[0.7, 1.7, 0.3]} p={[x, 0.85, -1.6]} c={["#3f7fe0", "#e8604c"][i % 2]} rd={0.02} />)}<Gente10 c={c} cam={cam} q={1500} G={[
+const f02 = (toco: number, dia: number) => (c: Ctx): SaidaC => { const { tt, d } = c, L = ln(2, dia === 0 ? 9 : 10), cam = { p: [mix(0.12, 0.08, tt / d), 1.0, mix(2.2, 2.0, tt / d)] as V3, l: [0.02, 0.84, 0] as V3, fov: 36 }, diz = dia === 1 && tt > aqui(c, L.a) && tt < aqui(c, palavra(2, 10, "ela")); return aoAr({ arte: 2, cam: { near: 0.05, ...cam }, foco: 2.1, faixa: 0.8, boke: 1.4, nos: <><Gente10 c={c} cam={cam} q={1500} G={[
   [HEROI, [-0.52, 0, 0], 0.75, (u) => seq(u, [[0, [F.neutro, { bags: 0.45 + 0.15 * dia, o0: 0.8 - 0.1 * dia, o1: 0.8 - 0.1 * dia, gx: 0.6, m0: [0, -0.3, 0.7], h0: "aberta" }]], [0.7, [F.murcha, { tears: 0, bags: 0.45 + 0.15 * dia, gx: 0.6, m0: [0, -0.45, 0.6], h0: "aberta" }], 0.4]])],
-  [DUDA, [0.52, 0, 0], -0.7, (u) => soma(seq(u, [[0, [F.sagaz, { bags: 0.3 + 0.15 * dia, gx: -0.6, m0: M.quadril, m1: dia === 0 ? [0.1, 0.4, 0.3] : M.quadril, h1: dia === 0 ? "pinca" : "punho" }]], [0.9, [F.sorriso, { bags: 0.3 + 0.15 * dia, gx: -0.6, m0: M.quadril, m1: M.quadril, h1: "punho" }], 0.3]]), { mo: diz ? 0.12 + 0.12 * Math.abs(Math.sin(u * 9.5)) : 0 }), undefined, <Lapis10 key="l" p={[ORE[0], ORE[1], ORE[2]]} r={[0.3, 1.5, 0.25]} s={2.2} toco={toco} />]]} /></> }; };
+  [DUDA, [0.52, 0, 0], -0.7, (u) => soma(seq(u, [[0, [F.sagaz, { bags: 0.3 + 0.15 * dia, gx: -0.6, m0: M.quadril, m1: dia === 0 ? [0.1, 0.4, 0.3] : M.quadril, h1: dia === 0 ? "pinca" : "punho" }]], [0.9, [F.sorriso, { bags: 0.3 + 0.15 * dia, gx: -0.6, m0: M.quadril, m1: M.quadril, h1: "punho" }], 0.3]]), { mo: diz ? 0.12 + 0.12 * Math.abs(Math.sin(u * 9.5)) : 0 }), undefined, <Lapis10 key="l" p={[ORE[0], ORE[1], ORE[2]]} r={[0.3, 1.5, 0.25]} s={2.2} toco={toco} />]]} /></> }, { exp: 1.3 }); };
 export const C02: Plano10[] = [
   { id: "02a", t0: em(2, 1, 0, -0.3), ...NA_AV, f: a02 }, { id: "02a2", t0: em(2, 2, 0, -0.15), cidade: true, hora: (tt: number) => mix(21.2, 22.8, tt / 3.4), sem: ["transito"], f: a202 }, { id: "02b", t0: em(2, 3, 0, -0.15), f: b02 }, { id: "02b2", t0: em(2, 4, 0, -0.1), f: b202 },
   { id: "02c", t0: em(2, 5, 0, -0.2), cidade: true, hora: HC, sem: ["transito", "passeio"], f: c02 }, { id: "02d", t0: em(2, 6, 0, -0.2), cidade: true, hora: 16.4, sem: ["transito"], semGente: ["casa"], f: d02 }, { id: "02d2", t0: em(2, 7, 0, -0.1), cidade: true, hora: 16.4, sem: ["transito"], semGente: ["casa"], f: d202 },
-  ...corta({ id: "02e", t0: em(2, 8, 0, -0.2), f: e02 }, palavra(2, 8, "pudim") - 0.35, [[palavra(2, 8, "Ela") - 0.15, { k: 0.7, l: [0, 0.22, 0], g: 0.35 }]]), { id: "02e2", t0: palavra(2, 8, "pudim") - 0.35, f: e202 }, { id: "02f", t0: em(2, 9, 0, -0.1), f: f02(1, 0) }, { id: "02f2", t0: em(2, 10, 0, -0.12), f: f02(0.62, 1) }, { id: "02f3", t0: em(2, 11, 0, -0.12), f: f02(0.3, 2) } ];
+  ...corta({ id: "02e", t0: em(2, 8, 0, -0.2), f: e02 }, palavra(2, 8, "pudim") - 0.35, [[palavra(2, 8, "Ela") - 0.15, { k: 0.7, l: [0, 0.22, 0], g: 0.35 }]]), { id: "02e2", t0: palavra(2, 8, "pudim") - 0.35, f: e202 }, { id: "02f", t0: em(2, 9, 0, -0.1), ...NO_CORREDOR, hora: 8.2, f: f02(1, 0) }, { id: "02f2", t0: em(2, 10, 0, -0.12), ...NO_CORREDOR, hora: 12.5, f: f02(0.62, 1) }, { id: "02f3", t0: em(2, 11, 0, -0.12), ...NO_CORREDOR, hora: 17.2, f: f02(0.3, 2) } ];
 void cl; void maoDe;

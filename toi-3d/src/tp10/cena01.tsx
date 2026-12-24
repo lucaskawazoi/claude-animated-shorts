@@ -30,6 +30,9 @@ const frase = (F1: ReturnType<typeof berra>, quando: number, dep: PoseP) => (u: 
 export const AV1 = ancora([-124.2, 0.03, -2.6], PI / 2);
 export const NA_AV = { cidade: true, hora: 22.6, sem: ["transito", "passeio", "avenida"], lugar: AV1 };
 export const avenida1 = (cam: Saida["cam"], nos: React.ReactNode, o: Partial<SaidaC> & { vira?: boolean; lum?: number } = {}): SaidaC => ({ arte: 2, acesa: 1, ar: 0.6, foco: 3.8, faixa: 6, boke: 0.9, ao: 0.16, luz: <><pointLight position={[-0.9, 2.6, o.vira ? -0.4 : 3.8]} color="#ffe0c0" intensity={5 * (o.lum ?? 1)} distance={9} /><pointLight position={[2.6, 3.2, o.vira ? 4.6 : -1.6]} color="#ffc98a" intensity={5 * (o.lum ?? 1)} distance={9} /></>, ...o, cam: { near: 0.04, ...cam }, nos });
+/** outros cantos de verdade, do mesmo jeito (+z = lado da câmera): a rua de casa e o corredor da escola */
+export const NA_RUA = { cidade: true, hora: 16.4, sem: ["transito"], semGente: ["casa"], lugar: ancora([-148.5, 0.02, -56.5], -0.84) };
+export const NO_CORREDOR = { cidade: true, hora: 9.5, sem: ["transito", "passeio"], semGente: ["escola"], lugar: ancora([143.4, 0, -41.8], 1.14) };
 /** a mesma noite sem a cidade, para o plano que traz o próprio fundo (torre, sino) */
 export const noTorreao = (cam: Saida["cam"], nos: React.ReactNode, o: Partial<Saida> & { lum?: number } = {}): Saida => ({ arte: 2, foco: 3.8, faixa: 6, boke: 0.9, ao: 0.16, vin: 0.08, nevoa: ["#3b3fb0", 12, 60], luz: <><Luz7 hora="madruga" alvo={[0, 1.2, 0.4]} r={4} k={0.92 * (o.lum ?? 1)} dir={[-0.4, 0.8, 1]} /><pointLight position={[0.2, 1.9, 3.6]} color="#ffe3d0" intensity={2.2} distance={6} /></>, ...o, cam: { near: 0.04, far: 300, ...cam }, nos });
 /** ele, dormindo em pé: a respiração balança o corpo inteiro */
