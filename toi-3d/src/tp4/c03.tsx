@@ -36,6 +36,7 @@ import { cidade2M } from "../pecas/rua/materia-rua";
 import { Obra, umaSo } from "../cidade/obra";
 import { Prox, T, Tf, fala } from "./tempo";
 import { L, S, pl } from "./util4";
+import { POSES } from "../elenco/rosto/caretas";
 
 const Eu: React.FC<{ c: Ctx; cam: Cam; f: (u: number) => S; q?: number; diz?: [number, number]; seed?: number; soCabeca?: boolean }> = ({ c, cam, f, q = 1200, diz, seed = 1 }) => <Vivo d={HEROI} at={L(c, f)} t={c.t} t0={c.t - c.tt} cam={cam.p} q={q} seed={seed} diz={diz} />;
 /** a rua vista pela janela do quarto, de manhã (z negativo = lá fora) */
