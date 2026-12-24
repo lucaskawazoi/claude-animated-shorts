@@ -1,5 +1,6 @@
 // O trânsito da cidade e as vagas, por hora do dia. Um lugar só, que se desliga com `sem={["transito"]}`.
 // A conta (quem anda, quem para, quem dá a vez) está em `transito-conta.tsx`; os carros e os donos em `transito-frota.tsx`; quem vai a pé para a escola em `transito-gente.tsx`.
+import { freioL } from "../../pecas/rua/veiculo";
 import React from "react";
 import * as THREE from "three";
 import { PI, V3, cl, mix, sm } from "../../v4/num";
@@ -45,7 +46,7 @@ const Vivo: React.FC<PV> = ({ t, cam, hora, noite }) => { const T = turno(hora),
   return <>
     {NOMES.map((nome) => { const m = MOLDES[nome], A = por(nome); if (!A.length) return null; if (!m.poses) return <Repete key={nome} nome={`tr-${nome}`} f={m.desenha} n={A.length} onde={(i) => corpo(A[i])} />; return Array.from({ length: m.poses }, (_, p) => <Repete key={`${nome}${p}`} nome={`tr-${nome}-${p}`} f={(o) => m.pose!(o, p)} n={A.length} onde={(i) => (((Math.floor(A[i].q.S * (nome === "sorvete" ? 3.6 : 3.2)) % 4) + 4) % 4 === p ? corpo(A[i]) : null)} />); })}
     <Repete nome="tr-roda" f={roda0} n={Math.max(1, RC.length)} onde={(i) => (RC[i] ? roda(RC[i]) : null)} /><Repete nome="tr-aro" f={aro0} n={Math.max(1, RA.length)} onde={(i) => (RA[i] ? roda(RA[i]) : null)} />
-    <Repete nome="tr-freio" sombra={false} f={(o: Obra) => { for (const s of [-1, 1]) o.esf([0, 0, s * 0.46], [0.13, 0.22, 0.24], "#ff3a2a", { m: M.luz, k: [0, 1.25], ol: 0 }); }} n={Math.max(1, carros.length)} onde={(i) => { const c = carros[i]; return !c || c.longe || !c.q.freia || c.q.v < 0 ? null : { p: em(c.q, -MOLDES[c.nome].f.L / 2 - 0.0, MOLDES[c.nome].f.L > 3.6 ? 0.72 : 0.64, 0), ry: c.q.ry }; }} />
+    <Repete nome="tr-freio" sombra={false} f={(o: Obra) => { if (o.v2) return void freioL(o); for (const s of [-1, 1]) o.esf([0, 0, s * 0.46], [0.13, 0.22, 0.24], "#ff3a2a", { m: M.luz, k: [0, 1.25], ol: 0 }); }} n={Math.max(1, carros.length)} onde={(i) => { const c = carros[i]; return !c || c.longe || !c.q.freia || c.q.v < 0 ? null : { p: em(c.q, -MOLDES[c.nome].f.L / 2 - 0.0, MOLDES[c.nome].f.L > 3.6 ? 0.72 : 0.64, 0), ry: c.q.ry }; }} />
     <Repete nome="tr-seta" sombra={false} f={(o: Obra) => o.esf([0, 0, 0], [0.17, 0.16, 0.16], "#ffa21f", { m: M.luz, k: [0, 1.5], ol: 0.012 })} n={Math.max(1, carros.length * 2)} onde={(i) => { const c = carros[i >> 1]; if (!c || c.longe || !c.q.seta || (pisca ? c.i % 2 : 1 - (c.i % 2))) return null; return { p: em(c.q, (i % 2 ? 1 : -1) * (MOLDES[c.nome].f.L / 2 - 0.1), 0.66, c.q.seta * 0.6), ry: c.q.ry }; }} />
     <Farois n={L.length + AV_N} noite={cl(noite * 1.3)} Q={[...L.map((c): Facho => { const x = MOLDES[c.nome].farol; return c.longe || c.q.v < 0 || x < 0 ? null : { p: [c.q.x + x * Math.cos(c.q.ry), 0.185, c.q.z - x * Math.sin(c.q.ry)], ry: c.q.ry, rz: 0 }; }), ...(noite < 0.05 ? [] : daAvenida(cam, t))]} />
     <GenteDaRua t={t} cam={cam} T={T} /></>; };

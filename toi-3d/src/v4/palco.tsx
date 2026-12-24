@@ -45,14 +45,16 @@ const Curva: React.FC<{ a: number }> = ({ a }) => { const fx = React.useMemo(() 
 /** arte 2: no claro a luz rebate, então a sombra de contato pesa menos no branco (rosto e prato não ganham mancha de carvão) e segue funda na madeira. Oclusão com rebatida (Jimenez 2016), trocada dentro do N8AO */
 const rebate = (p: any) => { if (!p || p.comRebate) return; p.comRebate = true; const faz = p.configureEffectCompositer.bind(p), troca = () => { const m = p.effectCompositerQuad.material; m.fragmentShader = m.fragmentShader.replace("void main() {", "vec3 rebate(float a, vec3 c) { c = clamp(c * 1.3, 0., 1.); return max(vec3(a), ((a * (2.0404 * c - .3324) - 4.7951 * c + .6417) * a + 2.7552 * c + .6903) * a); }\n    void main() {").replace(/mix\(sceneTexel\.rgb, aoApplied, 1\.0 - finalAo\)/g, "mix(aoApplied, sceneTexel.rgb, rebate(finalAo, sceneTexel.rgb))"); m.needsUpdate = true; };
   p.configureEffectCompositer = (...a: any[]) => { faz(...a); troca(); }; troca(); };
+/** começa cada plano sem luz própria de rosto. Só ao montar: a luz do lugar pode ser constante (`const luz = <LuzX />`) e o React não a refaz; zerar a cada quadro apagava o tom do rosto do 2º quadro em diante */
+const Zera: React.FC = () => { React.useMemo(() => { PELE.value.set(1, 0, 0); LUME.value.w = 0; }, []); return null; };
 /** `leve` = prévia: sem oclusão nem desfoque. `fixa` = a mesma tela para todos os planos (o navegador não recompila tudo a cada corte): só para conferência */
 export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: boolean; w: number; h: number }> = ({ s, chave, leve, fixa, w, h }) => {
-  const temTx = useTexturas(s.arte === 2); poeArte(s.arte ?? 1); PELE.value.set(1, 0, 0); LUME.value.w = 0; const a2 = s.arte === 2; TETO.value = a2 ? 1 : 0; chave = `${chave}|${ARTE.v}`;
+  const temTx = useTexturas(s.arte === 2); poeArte(s.arte ?? 1); const a2 = s.arte === 2; TETO.value = a2 ? 1 : 0; chave = `${chave}|${ARTE.v}`;
   const foco = s.foco === undefined ? dist3(s.cam.p, s.cam.l) : typeof s.foco === "number" ? s.foco : dist3(s.cam.p, s.foco);
   if (!temTx) return <AbsoluteFill />;
   return (<AbsoluteFill style={{ background: "#2f86e6", overflow: "hidden" }}>
-    <div style={{ position: "absolute", inset: 0, filter: s.filtro }}><ThreeCanvas key={fixa ? "fixa" : chave} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
-      <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} /><PlanoId.Provider key={chave} value={chave.split("|")[0]}>{a2 ? <><Ambiente />{(globalThis as any).__gordo ? null : <Magro />}</> : null}{s.luz}{s.nos}</PlanoId.Provider>
+    <div style={{ position: "absolute", inset: 0, filter: s.filtro }}><ThreeCanvas key={fixa ? "fixa" : chave} frameloop={(globalThis as any).__umaVez ? "demand" : undefined} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
+      <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} /><PlanoId.Provider key={chave} value={chave.split("|")[0]}><Zera />{a2 ? <><Ambiente />{(globalThis as any).__gordo ? null : <Magro />}</> : null}{s.luz}{s.nos}</PlanoId.Provider>
       {leve ? null : <EffectComposer multisampling={(globalThis as any).__ms ?? ((globalThis as any).__rapido ? 0 : 4)}>
         <N8AO key={a2 ? "a2" : "a1"} ref={a2 ? rebate : undefined} denoiseSamples={a2 ? 8 : 4} aoRadius={(s.ao ?? foco * 0.12) * (a2 ? 0.5 : 0.62)} distanceFalloff={0.8} intensity={a2 ? 2.2 : 0.95} color={a2 ? "#4a1f1c" : "#4a3a86"} halfRes={!a2 || !!(globalThis as any).__rapido} />
         <DepthOfField worldFocusDistance={foco} worldFocusRange={s.faixa ?? foco * 0.7} bokehScale={(s.boke ?? 1.6) * (h / 1080)} />
