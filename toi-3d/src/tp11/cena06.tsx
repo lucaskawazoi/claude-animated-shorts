@@ -33,9 +33,9 @@ const quadro = (cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> = {}): SaidaC
 type Linha = [string, number, (c: Ctx) => SaidaC, Partial<Plano11>?];
 
 // ================================================================ A PRAÇA ================================================================
-const NA_PRACA: Partial<Plano11> = { cidade: true, hora: 8.2, lugar: ancora([74, 0.12, 18], -1.04), semGente: ["teatro", "praca", "avenida"], sem: ["transito", "passeio", "lago", "casa", "casa-dele", "mercado", "ponte", "escola", "passeio-leste", "estacao-plataforma", "passeio-oeste", "vida"] };
+const NA_PRACA: Partial<Plano11> = { cidade: true, hora: 9.6, lugar: ancora([74, 0.12, 18], -1.04), semGente: ["teatro", "praca", "avenida"], sem: ["transito", "passeio", "lago", "casa", "casa-dele", "mercado", "ponte", "escola", "passeio-leste", "estacao-plataforma", "passeio-oeste", "vida"] };
 const prac = (id: string, t0: number, f: (c: Ctx) => SaidaC): Linha => [id, t0, f, NA_PRACA];
-const XE = -0.72, XV = 0.78, LUZ_P = <LuzCara de={[-0.6, 2.4, 4]} a={[0, 0.9, 0]} k={0.75} />, SOMBRA = { p: [0, 0.6, 0] as V3, r: 2.6 };
+const XE = -0.72, XV = 0.78, LUZ_P = <LuzCara de={[-0.6, 2.4, 4]} a={[0, 0.9, 0]} k={1.3} />, SOMBRA = { p: [0, 0.6, 0] as V3, r: 2.6 };
 const MESINHA: PoseP = { m0: [-0.05, -0.42, 0.6], m1: [-0.05, -0.42, 0.6], h0: "solta", h1: "solta" };
 const eleSenta = (u: number, ks: any[]): S => sentaEm(HEROI, XE, 0, PI / 2, seq(u, ks));
 const doSenta = (d: Def, u: number, ks: any[]): S => sentaEm(d, XV, 0, -PI / 2, seq(u, ks));

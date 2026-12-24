@@ -26,7 +26,7 @@ export type At7 = (u: number) => { p: any; w: World };
 
 // ---------------- ela, com a bochecha
 /** inchada de dentista: um volume só, da maçã do rosto ao queixo, com o quentinho por cima */
-const Inchaco: React.FC<{ k: number }> = ({ k }) => <><TM geo={GEO.sph} c={MAE.skin} mk="skin" p={[-0.2 - 0.03 * (k - 1), -0.19, 0.12]} s={[0.68 * k, 0.56 * k, 0.66 * k]} ol={0.7} sh={false} /></>;
+const Inchaco: React.FC<{ k: number }> = ({ k }) => <><TM geo={GEO.sph} c="#fff4ec" mk="skin" p={[-0.25 - 0.03 * (k - 1), -0.2, 0.08]} s={[0.6 * k, 0.52 * k, 0.58 * k]} ol={0.7} sh={false} /></>;
 /** a mãe; `inch` = quanto a bochecha está inchada (1 = na saída do dentista; 0 = três anos antes); do lado direito dela */
 export const Ela7: React.FC<{ c: Ctx; cam: V3; at: At7; q?: number; inch?: number | ((t: number) => number); diz?: [number, number]; solta?: number }> = ({ c, cam, at, q = 1600, inch = 1, diz, solta = 0.45 }) => { const f = diz ? comFala(at, diz[0], diz[1]) : at, k = typeof inch === "number" ? inch : inch(c.t); return <><Mae at={f as any} t={c.t} t0={0} cam={cam} q={q} seed={2} vida={0.6} a={() => ({ vida: 0.6, solta })} />
   {k > 0.05 ? <Preso d={MAE} at={f as any} t={c.t} seed={2} vida={0.6}>{(j: any) => <group position={j.head} quaternion={j.qh} scale={MAE.headK}><Inchaco k={k} /></group>}</Preso> : null}</>; };

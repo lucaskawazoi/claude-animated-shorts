@@ -76,9 +76,9 @@ const BOL: V3 = [0.32, 0.46, ZC + 0.01];
 /** a macro: a mão dele a um dedo da dela; vira; entra no bolso. A dela fica */
 const p7d = (c: Ctx): SaidaC => { const t1 = W("7.4", "põe") - 0.02, t2 = W("7.4", "bolso") + 0.06, chega = ease("out", cl(c.tt / 0.3)), v = ease("io", cl((c.t - t1) / 0.26)), e = ease("io", cl((c.t - t1 - 0.12) / (t2 - t1 - 0.12))), O: V3 = [0.02, 0.63, ZC + 0.42], cam = via(c.tt, [[0, [0.06, 0.7, 26.95], [0.1, 0.62, ZC + 0.35], 29], [1.35, [0.1, 0.68, 27.0], [0.12, 0.6, ZC + 0.35], 29, "io"]]);
   const perto: V3 = add3(O, [0.155 + 0.07 * (1 - chega), 0.055 + 0.05 * (1 - chega), 0.02]), p = mix3(perto, BOL, e), dir = mix3([-0.42, -0.88, 0.15], [0.5, -0.74, -0.48], v), cos = mix3([-0.25, 0.25, 0.95], [0.1, 0.15, 1], v);
-  return rua(cam, <><Ela7 c={c} cam={cam.p} q={700} at={elaBeira([[-8, { m1: [0.1, -0.45, -0.5] }, 0.1]])} /><Ele7 c={c} cam={cam.p} q={700} at={eleBeira([[-8, { m0: [-0.35, -0.4, -0.5], m1: [0.14, -0.9, 0.12] }, 0.1]])} />
+  return rua(cam, <><Ela7 c={c} cam={cam.p} q={700} at={elaBeira([[-8, { m1: [0.1, -0.45, -0.5] }, 0.1]])} /><Ele7 c={c} cam={cam.p} q={700} at={eleBeira([[-8, { m0: [-0.35, -0.4, -0.5], m1: [0.14, -0.9, 0.12] }, 0.1], [t1 + 0.1, { m0: [0.12, -0.42, 0.62], h0: "aberta" }, 0.05], [t1 + 0.2, { m0: [-0.06, -0.56, 0.3], h0: "punho" }, 0.22]])} />
     <MaoFecha mae u={0.06} abre={MAO.aberta} semRisco p={add3(O, [-0.13, 0.05 + 0.004 * Math.sin(c.t * 2.4), 0])} q={qMao([0.86, -0.42, 0.18], [-0.2, -0.75, -0.62])} s={0.112} lado={-1}><GraxaUnha u={0.06} lado={-1} /></MaoFecha>
-    <MaoFecha u={0.5 * v} abre={mixMao(MAO.aberta, MAO.solta, 0.3 + 0.7 * v)} semRisco p={p} q={qMao(dir, cos)} s={0.095} lado={1} />
+    {/* na volta, a mão grande dá lugar ao braço dele de verdade: a manga solta parecia braço de outro */}{c.t < t1 + 0.12 ? <MaoFecha u={0.5 * v} abre={mixMao(MAO.aberta, MAO.solta, 0.3 + 0.7 * v)} semRisco p={p} q={qMao(dir, cos)} s={0.095} lado={1} /> : null}
     </>, { foco: O, faixa: 0.45, boke: 1.5, luz: <LuzCara de={[0.5, 2.4, 29]} a={O} k={0.5} />, sombra: { p: O, r: 1.2 } }); };
 /** a dela fica ali um segundo, no ar; e coça a própria orelha, como se fosse para isso */
 const p7d2 = (c: Ctx): SaidaC => { const T = T7d2, cam = via(c.tt, [[0, [0.55, 1.28, 28.35], [-0.12, 1.2, ZC], 36], [1.1, [0.45, 1.3, 28.1], [-0.16, 1.22, ZC], 35, "io"]]);

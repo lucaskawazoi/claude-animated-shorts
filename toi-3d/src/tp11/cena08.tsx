@@ -48,7 +48,7 @@ const p8b = (c: Ctx): Saida => { const cam = via(c.tt, [[0, [0.95, 1.02, 2.5], [
 
 /** ela desce o corredor de lado, no passo de fim de turno, cumprimentando com o queixo */
 const zC = (u: number) => 3.1 - 1.15 * u;
-const p8c = (c: Ctx): Saida => { const z = zC(c.tt), cam: Cam = { p: [3.8, 1.42, z - 2.05], l: [3.12, 1.17, z], fov: 44 }, f = (u: number): S => ({ p: { ...seq(u, [[0, [F.sorriso, { bags: 0.6, o0: 0.62, o1: 0.62 }]], [0.55, [{ ny: 0.42, gx: 0.6, np: 0.12, mc: 0.95 }], 0.22], [1.05, [{ ny: -0.05, gx: 0, np: 0 }], 0.24]]), ...corpo(TURNO.anda((3.1 - zC(u)) * TURNO.passo)) }, w: { pos: [3.32, 0, zC(u)], ry: PI } });
+const p8c = (c: Ctx): Saida => { const z = zC(c.tt), cam: Cam = { p: [3.62, 1.95, z - 2.2], l: [3.3, 1.12, z], fov: 40 }, f = (u: number): S => ({ p: { ...seq(u, [[0, [F.sorriso, { bags: 0.6, o0: 0.62, o1: 0.62 }]], [0.55, [{ ny: 0.42, gx: 0.6, np: 0.12, mc: 0.95 }], 0.22], [1.05, [{ ny: -0.05, gx: 0, np: 0 }], 0.24]]), ...corpo(TURNO.anda((3.1 - zC(u)) * TURNO.passo)) }, w: { pos: [3.32, 0, zC(u)], ry: PI } });
   return q8(c, cam, <><MaeFesta c={c} cam={cam.p} f={f} q={1600} /><Pl c={c} cam={cam} mae={null} max={5} q={600} alvo={() => [3.3, 1.35, z]} banco={false} /></>, { sala: { abre: [0.2 * kick(c.tt + 0.6, 5, 1.4), 0.24 * kick(c.tt + 0.5, 5, 1.4)] }, alvo: [3.3, 1.25, z], lado: -1, r: 2.2, faixa: 0.9, boke: 1.4, rosto: [[2.2, 2, z - 3], [3.3, 1.3, z], 0.55] }); };
 /** do andar só interessa o corpo: a cara é da cena */
 function corpo(p: PoseP): PoseP { const { f0, f1, p0, p1, hx, pr, cr, pit, cp, nr, sq, sh, m0, m1, h0, h1, ag } = p as any; return Object.fromEntries(Object.entries({ f0, f1, p0, p1, hx, pr, cr, pit, cp, nr, sq, sh, m0, m1, h0, h1, ag }).filter(([, v]) => v !== undefined)) as PoseP; }
