@@ -34,7 +34,7 @@ export const Vizinhos: React.FC<{ t: number; cam: V3; t0: number; calada?: boole
 const PES = (abreD = 0.6) => [<PeNu key={0} d={HEROI} i={0} enc={0.5} />, <PeNu key={1} d={HEROI} i={1} abre={abreD} />];
 const Ele: React.FC<{ t: number; cam: V3; t0: number; desce: (t: number) => number; cara: (t: number) => PoseP; q?: number }> = ({ t, cam, t0, desce, cara, q }) => <Bon d={HEROI} at={(x) => naEscada(x, desce(x), cara(x))} t={t} cam={cam} t0={t0} seed={1} q={q ?? 1600} pes={PES(0.4 + 0.6 * desce(t))} />;
 /** Lia sentada na cama, de pijama, ainda sem entender o escândalo */
-const liaNaCama = (t: number) => ({ p: seq(1, [[0, [F.tedio, { f0: [0.05, 0.42, 0.62], f1: [0.05, 0.42, 0.62], m0: [0.25, -0.6, 0.4], m1: [0.25, -0.6, 0.4], np: -0.12 + 0.05 * Math.sin(t * 1.7), nr: 0.12 * Math.sin(t * 0.9), gy: 0.5, o0: 0.6, o1: 0.5, mo: 0.1 }]]]), w: { pos: [CAMA3[0] - 0.1, CAMA3[1] + 0.3, CAMA3[2] + 0.1] as V3, ry: -0.5 } });
+const liaNaCama = (t: number) => ({ p: seq(1, [[0, [F.tedio, { f0: [0.05, 0.42, 0.62], f1: [0.05, 0.42, 0.62], m0: [0.02, -0.4, 0.6], m1: [0.02, -0.4, 0.6], h0: "aberta", h1: "aberta", np: -0.12 + 0.05 * Math.sin(t * 1.7), nr: 0.12 * Math.sin(t * 0.9), gy: 0.5, o0: 0.6, o1: 0.5, mo: 0.1 }]]]), w: { pos: [CAMA3[0] - 0.1, CAMA3[1] + 0.3, CAMA3[2] + 0.1] as V3, ry: -0.5 } });
 const DOM: Partial<S3> = { hora: HORA, exp0: 1.1, sat: 0.3, cidade: { mato: { em: [X, Z], clareira: [...CLAR1, [CAMA3[0], CAMA3[2], 1.0]] } } };
 
 // 01a · o dedão a um palmo da grama; uma borboleta pousa na ponta, sente o tremor e vai embora
