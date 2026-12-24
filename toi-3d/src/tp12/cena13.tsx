@@ -1,6 +1,7 @@
 // 13 · A descrição (552,46 a 637,14): a cena forte. O cachorro se monta com palavras, no silêncio. ESBOÇO
 // Os dois de perfil: ele (cachorro) vem da esquerda, do rabo para o focinho; o menino sentado à direita, de frente para o lugar vazio.
 import React from "react";
+import { naCama } from "./cena05";
 import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
 import { B, F, M, seq } from "../v4/cena-util";
 import { PI, V3, cl, ease, mix, sm } from "../v4/num";
@@ -45,8 +46,10 @@ const p13j = plano((c) => ({ p: [1.05, 0.86, mix(1.5, 1.25, cl(c.tt / 2.6))], l:
 const p13k = plano(() => caoP, [[0, [F.triste, { m0: [-0.05, -0.12, 0.95], h0: "aberta", tears: 0.5 }]]], () => ({ rabo: 0.2 }), { foco: [0.4, 0.72, 0] });
 const p13l = plano((c) => ({ ...caoP, p: [1.0 - 0.02 * c.tt, 0.98, 0.66 - 0.02 * c.tt] }), [[0, [F.neutro]], [1.3, [F.nervoso, { mo: 0.2 }], 0.2]], () => ({ rabo: 0.1 }), { diz: [595.7, 597.2], foco: [0.35, 0.78, 0] });
 /** o que o Quase viu em sete anos: as costas dele */
-const costas = (k: 0 | 1 | 2) => (c: Ctx): Saida => { const cam: Cam = k === 0 ? { p: [0.9, 0.36, 1.5], l: [0.4, 0.7, -0.6], fov: 40 } : k === 1 ? { p: [0.4, 0.36, 1.0], l: [-2.0, 0.75, 0.78], fov: 38 } : { p: [-0.2, 0.62, 0.35], l: [-1.5, 0.8, -1.3], fov: 38 }; const w = k === 0 ? { pos: [0.4, 0, -0.75] as V3, ry: PI } : k === 1 ? { pos: [-2.05, 0, 0.78] as V3, ry: -PI / 2 } : { pos: [-1.5, 0.5, -1.05] as V3, ry: PI - 0.4 };
-  return noQuarto(c, cam, <Vivo d={AVESSO} at={() => ({ p: P0(k === 2 ? F.dormindo : F.neutro, k === 0 ? { m1: M.boca, h1: "punho" } : B.murcho), w })} t={c.tt} t0={0} cam={cam.p} q={512} seed={1} />, { hora: k === 2 ? "noite" : "manha", foco: w.pos, faixa: 1.4, boke: 2 }); };
+const costas = (k: 0 | 1) => (c: Ctx): Saida => { const cam: Cam = k === 0 ? { p: [0.9, 0.36, 1.5], l: [0.4, 0.7, -0.6], fov: 40 } : { p: [0.4, 0.36, 1.0], l: [-2.0, 0.75, 0.78], fov: 38 }; const w = k === 0 ? { pos: [0.4, 0, -0.75] as V3, ry: PI } : { pos: [-2.05, 0, 0.78] as V3, ry: -PI / 2 };
+  return noQuarto(c, cam, <Vivo d={AVESSO} at={() => ({ p: P0(F.neutro, k === 0 ? { m1: M.boca, h1: "punho" } : B.murcho), w })} t={c.tt} t0={0} cam={cam.p} q={512} seed={1} />, { hora: "manha", foco: w.pos, faixa: 1.4, boke: 2 }); };
+/** no escuro: do tapete, a cama e ele dormindo */
+const p13m3 = (c: Ctx): Saida => { const cam: Cam = { p: [-0.55 - 0.03 * c.tt, 0.62, 0.75], l: [-1.5, 0.62, -1.2], fov: 38 }; return noQuarto(c, cam, naCama(c, cam), { hora: "noite", dorme: true, foco: [-1.5, 0.6, -1.2], faixa: 1.4, boke: 2 }); };
 const p13n = plano((c) => ({ ...deleP, p: [0.3, 0.76, 0.5 - 0.02 * c.tt] }), [[0, [F.nervoso]], [0.8, [F.triste, { np: 0.2, tears: 0.8 }], 0.5]], undefined, { foco: [1.25, 0.75, 0] });
 const p13o = plano(() => caoP, [[0, F.panico]], () => ({ rabo: 0 }), { foco: [0.4, 0.72, 0] });
 const p13p = plano(() => ({ ...deleP, p: [0.28, 0.76, 0.5] }), [[0, [F.triste, { tears: 1 }]], [0.7, [F.desconfia, { tears: 1, nr: 0.12 }], 0.2]], undefined, { foco: [1.25, 0.75, 0] });
@@ -55,5 +58,5 @@ const p13t = plano(() => dois(0.8), [[0, [F.esperanca, { tears: 0.5 }]]], () => 
 /** o maior plano do filme: o olho do risco verde abre */
 const p13u = (c: Ctx): Saida => { const { t, tt } = c, a = sm(0.35, 0.8, tt), L = new Array(3), cam: Cam = { p: [0.36, 0.93, 0.98 - 0.02 * tt], l: [0.135, 0.85, 0.72], fov: 24, near: 0.01 }; void L; return noBranco(cam, <Quase p={[0, 0, 0]} s={SQ} t={t} pose="quatro" rabo={0} f={{ palp: 1 - a, sorri: 0.2 + 0.4 * sm(1.6, 2.4, tt), gx: 0.3 }} />, { foco: [0.14, 0.86, 0.72], faixa: 0.3, boke: 1.2, r: 1.4, alvo: [0.1, 0.8, 0.6], sat: 0.1 }); };
 const p13v = plano((c) => dois(0.9 - 0.05 * c.tt), [[0, [F.esperanca, { tears: 0.7 }]], [0.8, [F.alegre, { tears: 0.7, cp: 0.35, m0: [0.0, -0.05, 0.95], m1: [0.0, -0.05, 0.95], h0: "aberta", h1: "aberta" }], 0.3]], (c) => ({ rabo: 1.6, f: { sorri: 1, abre: 0.4 }, cab: [0, 0, 0.06 * Math.sin(c.t * 9)], ore: [0.3, -0.5] }), { o: { sat: 0.14 } });
-export const CENA13 = cena([["13a", 552.46, p13a], ["13b", 557.36, p13b], ["13c", 562.37, p13c], ["13d", 563.66, p13d], ["13e", 567.49, p13e], ["13f", 572.59, p13f], ["13g", 578.4, p13g], ["13h", 581.19, p13h], ["13i", 585.37, p13i, { cidade: true, lugar: "rua", hora: 17.3, semGente: ["casa", "transito", "passeio"] }], ["13i2", 588.61, p13i2], ["13j", 590.3, p13j], ["13k", 593.07, p13k], ["13l", 594.53, p13l], ["13m1", 599.13, costas(0)], ["13m2", 601.0, costas(1)], ["13m3", 602.75, costas(2)], ["13n", 604.28, p13n], ["13o", 607.24, p13o], ["13p", 609.62, p13p], ["13s", 623.57, p13s], ["13t", 627.93, p13t], ["13u", 628.92, p13u], ["13v", 631.77, p13v]]);
+export const CENA13 = cena([["13a", 552.46, p13a], ["13b", 557.36, p13b], ["13c", 562.37, p13c], ["13d", 563.66, p13d], ["13e", 567.49, p13e], ["13f", 572.59, p13f], ["13g", 578.4, p13g], ["13h", 581.19, p13h], ["13i", 585.37, p13i, { cidade: true, lugar: "rua", hora: 17.3, semGente: ["casa", "transito", "passeio"] }], ["13i2", 588.61, p13i2], ["13j", 590.3, p13j], ["13k", 593.07, p13k], ["13l", 594.53, p13l], ["13m1", 599.13, costas(0)], ["13m2", 601.0, costas(1)], ["13m3", 602.75, p13m3], ["13n", 604.28, p13n], ["13o", 607.24, p13o], ["13p", 609.62, p13p], ["13s", 623.57, p13s], ["13t", 627.93, p13t], ["13u", 628.92, p13u], ["13v", 631.77, p13v]]);
 void both; void doisP;
