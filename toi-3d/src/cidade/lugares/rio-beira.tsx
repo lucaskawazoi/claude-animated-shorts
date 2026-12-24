@@ -14,6 +14,7 @@ import { Gaviao } from "./serra-coisas";
 import { casaBarcoL, esquifeL, jangadaL, remoL } from "../../pecas/rua/barco";
 import { CORC, Folha, Peca, balde, barco, disco, rb, topeteF } from "./rio-coisas";
 import { Cao, Figuras, Pano, Pessoa, Roupa, emFig, gatinho, maoFig, passo } from "./rio-gente";
+import { PecaB, poeB, pombo2, troca } from "../../pecas/rua/bichos-cidade";
 
 const AG = -3, XM = 30.86;
 /** desenho plano no muro: polígono em (ao longo, altura), 1 cm para fora */
@@ -89,7 +90,7 @@ export const BeiraVivo: React.FC<PV> = ({ t, cam, desde }) => { const uA = desde
     <Peca nome="cavalete" f={(o) => { if (o.v2) return cavaleteL(o, () => { o.geo(poli("pico-q", [[-0.5, -0.36], [-0.3, 0], [-0.12, -0.05], [0.02, 0.36], [0.2, 0.12], [0.12, 0.02], [0.32, 0.02], [0.5, -0.36]]), [0, 1.12, -0.08], 1, "#8a6fc0", { ol: 0 }); }); for (const [x, z] of [[-0.4, 0], [0.4, 0], [0, 0.6]]) o.barra([x, 0, z], [0, 1.9, 0.05], 0.035, "#c98a4a", { ol: 0.012 }); o.cx([0, 1.15, -0.02], [1.15, 0.85, 0.05], "#fffaf0", { ol: 0.02 }); o.cx([0, 1.32, -0.052], [1.08, 0.44, 0.01], "#8fd0f4", { ol: 0 }); o.geo(poli("pico-q", [[-0.5, -0.36], [-0.3, 0], [-0.12, -0.05], [0.02, 0.36], [0.2, 0.12], [0.12, 0.02], [0.32, 0.02], [0.5, -0.36]]), [0, 1.12, -0.08], 1, "#8a6fc0", { ol: 0 }); o.esf([0.36, 1.42, -0.06], [0.14, 0.14, 0.02], "#ffc42e", { ol: 0 }); }} p={[33.1, 0.13, 21.1]} r={[0, 2.5, 0]} /><Peca nome="pincel" f={(o) => { o.barra([0, -0.12, 0], [0, 0.24, 0], 0.02, "#c98a4a", { ol: 0.008 }); o.esf([0, 0.3, 0], [0.07, 0.14, 0.07], "#e8453b", { ol: 0.008 }); }} p={mP} r={[0.6, 0, 0]} />
     <Pano nome="mapa-b" c={["#fff6e0", "#bfe6c0", "#fff6e0", "#bfe0f4"]} faixas={6} em="u" nu={6} nv={3} f={(u, v) => { const q = f(7), a = maoFig(q, 0), b = maoFig(q, 1); return [mix(a[0], b[0], u) - 0.1, mix(a[1], b[1], u) - 0.3 + 0.75 * v, mix(a[2], b[2], u) * 1 + (u - 0.5) * 0.5]; }} /><Repete nome="migalha" n={12} sombra={false} f={(o) => o.cx([0, 0, 0], [0.11, 0.09, 0.1], "#e8b070", { ol: 0.006 })} onde={(i) => { const c = (((t * 0.72 + i * 0.05) % 1) + 1) % 1; return { p: [31.2 - 3.4 * c, 1.0 + 1.4 * c - 5.4 * c * c, 48.4 + 0.9 * (rnd(i) - 0.5)], rx: t * 8 + i, k: c < 0.86 ? 1 : 0 }; }} />
     {/* pombo que dorme em cima de quem dorme; pingos dos canos */}
-    <Peca nome="pombo-careca" f={(o) => { o.esf([0, 0.14, 0], [0.36, 0.26, 0.24], "#b4bcd8", { ol: 0.016 }); o.esf([0.12, 0.24, 0], 0.17, "#7f8ab8", { ol: 0.012 }); o.esf([0.21, 0.22, 0], [0.1, 0.05, 0.05], "#ff9a3c", { ol: 0 }); }} p={emFig(f(10), [0, 1.52, 0.2])} r={[0, 0.4 * Math.sin(t * 0.8), 0]} />
+    <PecaB nome="pombo-careca" f={troca((o) => { o.esf([0, 0.14, 0], [0.36, 0.26, 0.24], "#b4bcd8", { ol: 0.016 }); o.esf([0.12, 0.24, 0], 0.17, "#7f8ab8", { ol: 0.012 }); o.esf([0.21, 0.22, 0], [0.1, 0.05, 0.05], "#ff9a3c", { ol: 0 }); }, poeB(pombo2(0), 0.72))} p={emFig(f(10), [0, 1.52, 0.2])} r={[0, 0.4 * Math.sin(t * 0.8), 0]} />
     <Repete nome="pingo" n={9} sombra={false} f={(o) => o.esf([0, 0, 0], [0.12, 0.2, 0.12], "#dff4ff", { ol: 0 })} onde={(i) => { const c = (((t * 1.4 + i / 3 + i * 0.13) % 1) + 1) % 1; return { p: [30.32, -1.4 - 1.6 * c * c, [12, 21.4, 50.4][Math.floor(i / 3)]] }; }} /></>); };
 void cl; void mescla;
 
