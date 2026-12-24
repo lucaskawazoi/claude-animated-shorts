@@ -95,7 +95,7 @@ export const CabineNova: React.FC<{ t?: number; aberta?: number; molhado?: numbe
 
 // ---------------- alambrado ----------------
 const DM = 0.06, HT = 0.98;
-const telaT = () => rep(tela("losango", 1, 1, 256, (x) => { x.lineCap = "butt"; for (const [c, w, o] of [["#8d97a6", 0.02, 0.003], ["#f2f5fa", 0.011, -0.003]] as [string, number, number][]) { x.strokeStyle = c; x.lineWidth = w; for (let k = -5; k < 9; k++) for (const s of [-1, 1]) { x.beginPath(); x.moveTo(-0.6, s * (-0.6 + k * 0.25) + o - 0.125 * 0); x.lineTo(0.6, s * (0.6 + k * 0.25) + o); x.stroke(); } } }));
+const telaT = () => rep(tela("losango", 1, 1, 256, (x) => { x.lineCap = "butt"; for (const [c, w, o] of [["#a3acba", 0.03, 0.004], ["#f6f8fc", 0.021, -0.003]] as [string, number, number][]) { x.strokeStyle = c; x.lineWidth = w; for (let k = -5; k < 9; k++) for (const s of [-1, 1]) { x.beginPath(); x.moveTo(-0.6, s * (-0.6 + k * 0.25) + o - 0.125 * 0); x.lineTo(0.6, s * (0.6 + k * 0.25) + o); x.stroke(); } } }));
 const barr = (u: number, v: number) => 0.045 * Math.sin(PI * u) ** 0.8 * Math.sin(PI * Math.min(1, v * 1.15)) + 0.012 * Math.sin(u * 9 + v * 4);
 const painelG = (w: number, h: number) => geo(`cp-painel${w}|${h}`, () => { const g = folhaG(`painel${w}|${h}`, w, h, barr, 6, 3).clone(), a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, (a.getX(i) * w) / (DM * 4), (a.getY(i) * h) / (DM * 4)); return g; });
 /** tela de verdade: cada arame desce em ziguezague e engancha no vizinho (só perto da câmera) */
