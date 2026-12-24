@@ -30,7 +30,7 @@ poe(52.06, sopro(0.14), -18, nome="todos soltam o ar")
 B(52.18, "080a6b033b", -27, corta=3.0, some=0.05, tom=1.1)
 for k in range(11):
     a = 52.2 + 0.27 * k; sob = 1 + 0.035 * k
-    poe(a, faixa(borracha(620 * sob, 980 * sob, 0.17), 400, 5200), -14 - 0.2 * k, pan=0.15, nome="a rosca gira"); poe(a + 0.01, catraca(3, 0.16, 2100), -19, pan=0.15, nome="a rosca gira"); poe(a + 0.18, toc(1050, 0.03, 0.4), -23, pan=0.15, nome="a mão volta")
+    poe(a, faixa(borracha(620 * sob, 980 * sob, 0.17), 400, 5200), -15 - 0.35 * k, pan=0.15, nome="a rosca gira"); poe(a + 0.01, catraca(3, 0.16, 2100), -19, pan=0.15, nome="a rosca gira"); poe(a + 0.18, toc(1050, 0.03, 0.4), -23, pan=0.15, nome="a mão volta")
 for k, n in enumerate((12, 16, 14, 19, 17, 16, 21, 19)): poe(52.36 + 0.33 * k, apito(NOTA(n), NOTA(n) * 1.01, 0.2, vib=0.02), -26, pan=0.2, nome="a Lia cantarola")
 # b2n.5 a porta: ele patina; a pequena empurra com uma mão
 cama("6ff992b2cc", 55.2, 57.6, -27, 300, 9000, ent=0.03, sai=0.03)
