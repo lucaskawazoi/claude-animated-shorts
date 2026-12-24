@@ -54,17 +54,17 @@ type Telha = { r: number; i: number; x: number; y: number; z: number; rz: number
 type Obra = { T: Telha[]; lisas: Mc[][]; gastas: Mc[][]; topo: Mc[]; e: number; inc: number };
 const obras = new Map<string, Obra>();
 /** as fornadas: para onde cada uma puxa a cor do barro, e quanto */
-const FORNO: [string, number][] = [["#ffffff", 0], ["#ffffff", 0], ["#ffa868", 0.2], ["#a8432f", 0.16], ["#f28a3f", 0.28], ["#b0412c", 0.3], ["#ffb685", 0.2], ["#8f3c2a", 0.36], ["#e07036", 0.5]];
+const FORNO: [string, number][] = [["#ffffff", 0], ["#ffffff", 0], ["#f7ae7c", 0.22], ["#a8483a", 0.18], ["#ea9158", 0.26], ["#ad4a3a", 0.3], ["#f5b892", 0.22], ["#8c4336", 0.36], ["#d9774f", 0.45]];
 /** o caminho gasto: x dele em cada altura da ladeira */
 const caminho = (y: number, x0: number) => x0 + 0.1 * Math.sin(y * 2.1 + 0.6) - 0.1 * y;
 const obra = (w: number, d: number, c: string, sem: number, trilha: number | null): Obra => { const ch = [w, d, c, sem, trilha].join("|"), ja = obras.get(ch); if (ja) return ja;
   const R = Math.max(2, Math.round(d / 0.268)), e = d / R, N = Math.max(3, Math.round(w / 0.257)), px = w / N, inc = (TT * 1.02) / e, T: Telha[] = [], lisas: Mc[][] = VAR.map(() => []), gastas: Mc[][] = VARG.map(() => []), topo: Mc[] = [];
-  const troca: Record<string, string> = {}; [[0.16, 0.62, "#f59a4e"], [0.4, 0.3, "#8e3f3a"], [0.585, 0.75, "#eda271"], [0.9, 0.42, "#4b9d97"]].forEach(([u, v, k]) => (troca[`${Math.round((v as number) * (R - 1))}-${Math.round((u as number) * (N - 1))}`] = k as string));
+  const troca: Record<string, string> = {}; [[0.16, 0.62, "#eb9a60"], [0.4, 0.3, "#8e3f3a"], [0.585, 0.75, "#eda271"], [0.9, 0.42, "#4b9d97"]].forEach(([u, v, k]) => (troca[`${Math.round((v as number) * (R - 1))}-${Math.round((u as number) * (N - 1))}`] = k as string));
   for (let r = -1; r < R; r++) { const par = (r + 10) % 2, n = par ? N + 1 : N; for (let i = 0; i < n; i++) { const s = r * 71.3 + i * 13.7 + sem * 5.1, q = (k: number) => rnd(s + k * 3.7) - 0.5, meia = par && (i === 0 || i === N);
       const x = -w / 2 + px * (par ? i : i + 0.5) + (meia ? (i ? -px / 4 : px / 4) : 0) + 0.003 * q(1), solta = r > 0 && rnd(s * 1.9 + 4) > 0.986, y = -d / 2 - 0.02 + Math.max(0, r) * e + 0.011 * q(2) - (solta ? 0.026 : 0), z = (r < 0 ? 0.0025 : 0.0192) + 0.005 * q(3), rz = 0.03 * q(4) + (solta ? 0.11 * Math.sign(q(5)) : 0);
       const g = trilha === null ? 0 : Math.exp(-(((x - caminho(y + 0.13, trilha)) / 0.23) ** 2)), sobe = (y + d / 2) / d;
       // cada telha saiu de um forno: tom, sol, limo perto da calha, pé de oitenta anos no caminho
-      const [pu, qt] = FORNO[Math.floor(rnd(s * 2.3) * FORNO.length)]; let k = tom(misto(c, pu, qt * (0.8 + 0.4 * rnd(s * 1.1))), 0.006 * q(6), 0.04 * q(7), 0.02 * q(8)); k = misto(k, "#c93d18", 0.24 * (1 - g)); k = misto(k, "#8f4230", 0.3 * (1 - sm(0, 0.4, sobe)) * rnd(s * 1.3) * (1 - g)); k = misto(k, "#efa179", 0.52 * g * (0.75 + 0.5 * rnd(s * 4.3))); const t = r >= 0 ? troca[`${r}-${i}`] : undefined; if (t) k = t;
+      const [pu, qt] = FORNO[Math.floor(rnd(s * 2.3) * FORNO.length)]; let k = tom(misto(c, pu, qt * (0.8 + 0.4 * rnd(s * 1.1))), 0.006 * q(6), 0.04 * q(7), 0.02 * q(8)); k = misto(k, "#b5513c", 0.3 * (1 - g)); k = misto(k, "#8f4230", 0.3 * (1 - sm(0, 0.4, sobe)) * rnd(s * 1.3) * (1 - g)); k = misto(k, "#efa179", 0.52 * g * (0.75 + 0.5 * rnd(s * 4.3))); const t = r >= 0 ? troca[`${r}-${i}`] : undefined; if (t) k = t;
       const esc: V3 = [((px - 0.0045 - 0.003 * rnd(s * 7.7)) / (2 * WT)) * (meia ? 0.5 : 1), 1, 1], m: Mc = [[x, y, z], [-inc - 0.008 * rnd(s * 5.3), 0.012 * q(9), rz], esc, k]; if (r >= 0 && !meia) T.push({ r, i, x, y, z, rz, g, inc });
       if (r === R - 1) topo.push(m); else if (g > 0.42 && r >= 0) gastas[Math.min(2, Math.floor(rnd(s * 6.1) * 2.6))].push(m); else { const v = rnd(s * 8.9); lisas[r < 0 || v < 0.6 ? 0 : v < 0.76 ? 1 : v < 0.93 ? 2 : 3].push(m); } } }
   const o = { T, lisas, gastas, topo, e, inc }; obras.set(ch, o); return o; };
