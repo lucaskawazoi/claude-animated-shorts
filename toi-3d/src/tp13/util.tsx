@@ -23,6 +23,9 @@ export const frases = (id: string): [number, number][] => (FR[id] ?? []).map(([a
 /** começo da frase `i` do plano, em segundos do plano */
 export const fala = (id: string, i = 0) => frases(id)[i][0];
 
+/** começo da palavra, em segundos do plano: `dito("03d", "pedra")`; a segunda vez que ela aparece, `dito("03d", "pedra", 1)` */
+export const dito = (id: string, palavra: string, n = 0) => { const L = (TEMPOS.p as unknown as Record<string, [number, string][]>)[id].filter(([, w]) => w === palavra.toLowerCase()); if (!L[n]) throw new Error(`«${palavra}» não está em ${id}`); return L[n][0] - T0[id]; };
+
 /** o tamanho dele: `s` do `<Quase>` para cada dia. 1 kg cabe no bolso; no dia mil a cabeça é maior que você */
 export const TAM = (dia: number) => { const P: [number, number][] = [[1, 0.17], [60, 0.36], [100, 0.48], [200, 0.72], [300, 1.15], [500, 2.15], [900, 5], [1000, 5.4]]; for (let i = 1; i < P.length; i++) if (dia <= P[i][0]) return mix(P[i - 1][1], P[i][1], (dia - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return 5.4; };
 /** você com 8 anos (dia 1) e com 11 (dia 1000): `w.k` */
