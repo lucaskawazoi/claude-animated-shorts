@@ -10,6 +10,7 @@ import { PomboVoa } from "../../v4/lugar-rua";
 import { Alguem, At } from "../gente";
 import { M, Obra, guarda, mescla, rnd } from "../obra";
 import { ABERTO, bol, cone, mira } from "./casa-coisas";
+import { barraca2 } from "../../pecas/rua/feira";
 
 // ---------------------------------------------------------------- panos
 type Mol = (u: number, v: number) => V3;
@@ -67,7 +68,7 @@ export const gigante = (o: Obra, k: Tipo, y = 0) => { const v = "#4fae52", G = (
   else { G([0, 0.78, 0], 1.5, "#ff9a2e"); G([0.4, 1.66, 0], [0.8, 0.12, 0.42], v, { r: [0, 0, 0.4] }); bar([0, 1.5, 0], [0.05, 1.74, 0], 0.06, "#8a5a34"); } };
 /** o que se vende: caixotes inclinados com a miudeza da loja */
 const COR: Record<Tipo, string[]> = { peixe: ["#8fc7f0", "#ffb0a0", "#b9d8ea"], cenoura: ["#ff8a3c", "#7fcf6a", "#e8453b"], queijo: ["#ffd23f", "#fff1d0", "#f0a83a"], morango: ["#f03a4a", "#8a3fc6", "#ff7f9a"], uva: ["#8a4fd6", "#8fcf5a", "#5a3a9a"], abacaxi: ["#f5b52e", "#7fcf6a", "#ff9a5a"], melancia: ["#3fae52", "#ff4f5e", "#9ad86a"], cogumelo: ["#e8c9a0", "#c98a5a", "#e8453b"], banana: ["#ffd83a", "#8fcf5a", "#ffb52e"], flor: ["#ff8fc0", "#ffd23f", "#b06be0"], pimenta: ["#e8302a", "#4fae52", "#ffb52e"], ovo: ["#fff6e6", "#e8b98a", "#ffffff"], chaleira: ["#38a0a8", "#e8744a", "#4f7df0"], bota: ["#c9553c", "#5a3018", "#4f7df0"], laranja: LARANJA, abobora: ["#ff9a2e", "#7fcf6a", "#f5d23a"] };
-export const barraca = (o: Obra, x: number, z: number, ry: number, k: Tipo, c: string, i = 0, simples = false) => o.em([x, 0.03, z], ry, () => { const W = 3.0, mad = ["#e0862c", "#38a0a8", "#c76a18", "#8a5fd0"][i % 4]; o.solido([0, 1.3, 0], [3.2, 2.6, 1.4]);
+export const barraca = (o: Obra, x: number, z: number, ry: number, k: Tipo, c: string, i = 0, simples = false) => o.v2 ? barraca2(o, x, z, ry, k, c, i, simples, COR, (y) => gigante(o, k, y)) : o.em([x, 0.03, z], ry, () => { const W = 3.0, mad = ["#e0862c", "#38a0a8", "#c76a18", "#8a5fd0"][i % 4]; o.solido([0, 1.3, 0], [3.2, 2.6, 1.4]);
   for (const a of [-1.5, 1.5]) { o.barra([a, 0, 0.75], [a, 2.3, 0.75], 0.05, "#fff1d8", { m: M.madeira, ol: 0.016 }); o.barra([a, 0, -0.75], [a, 2.95, -0.75], 0.05, "#fff1d8", { m: M.madeira, ol: 0.016 }); }
   o.cx([0, 0.42, 0.15], [W, 0.78, 0.9], mad, { m: M.madeira, ol: 0.026 }); o.cx([0, 0.84, 0.15], [W + 0.14, 0.07, 1.04], "#ffe0b0", { m: M.madeira, ol: 0.02 });
   // toldo com barra recortada, visto por cima e por baixo
