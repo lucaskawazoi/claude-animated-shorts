@@ -13,13 +13,13 @@ import { GEO, Seg, TM, Traco } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { Ciscos, Poeira, tremor } from "../v4/efeitos";
 import type { SaidaC } from "../cidade/cena";
-import { A, C6, DIZ, PAL, Plano6, pc, pl } from "./t6";
+import { A, C6, DIZ, PAL, Plano6, Z, pc, pl } from "./t6";
 import { Bicho, BichoP, CARA, Cara, MaoBicho, Meia } from "./bicho";
 import { Dedao, Luz6, NaJanela, Noitinha, PeloPlano } from "./coisas6";
 import { Chinelo } from "./coisas";
 import { EU, EU3, LID } from "./gente6";
 import { BY, Berco, CLI, JN, Quarto6, S6 } from "./quarto6";
-import { Ele, leva } from "./u6";
+import { Ele, cortes, leva } from "./u6";
 import { Pelo } from "./cena01";
 import { MY, PeBebe, Q3, marcha, micro } from "./cena02";
 import { NaTesta, senta } from "./cena11";
@@ -140,7 +140,7 @@ const p14i1 = (c: C6): Saida => { const cam: Cam = { p: [0.35, 1.1, 2.7], l: [-0
 const p14i2 = (c: C6): Saida => { const { tt, t } = c, fa = 0.5 + 0.5 * Math.sin(tt * 19), cam: Cam = leva(cl(tt / c.d), { p: [1.0, 2.0, 0.55], l: [1.2, 0.68, -0.95], fov: 44 }, { p: [1.08, 1.98, 0.42], l: [1.22, 0.7, -0.97], fov: 42 }), at: At = (u) => ({ p: soma(P0(F.dormindo, SENTA, { mo: 0.2, m0: [0.1, -0.7, 0.3], m1: [0.1, -0.7, 0.3], nr: 0.3 }), { np: 0.05 * Math.sin(u * 2) }), w: { ...senta(EU3, 0.02, 0.72, -0.62, 0.6), k: EU3.k } });
   return dentro(cam, <><Quarto6 t={t} hora="noite" luar={0.4} ano={0} frente camaLia={<Berco bal={0.006 * Math.sin(tt * 9)}>{arte2() ? <BebeAcordada p={[0.02, BY + 0.45 + 0.012 * fa, 0.02]} r={[-0.42, -0.2 + 0.12 * Math.sin(tt * 5), 0.08 * Math.sin(tt * 6)]} s={0.33} gx={-0.2} cam={cam.p} cara={{ ...F.sorriso, mo: 0.25 + 0.55 * fa, mc: 1, mw: 0.8, te: 0, blush: 0.7 }} bate={tt * 11} /> : <><TM geo={GEO.capo} c="#ff9ab8" p={[0.02, BY + 0.12, 0.02]} s={[0.24, 0.2, 0.22]} /><BebeAcordada p={[0.02, BY + 0.42 + 0.012 * fa, 0.05]} r={[0.05, -0.2 + 0.12 * Math.sin(tt * 5), 0.08 * Math.sin(tt * 6)]} s={0.33} gx={-0.3} /><mesh geometry={GEO.sphL} position={[0.02, BY + 0.36, 0.2]} scale={[0.05, 0.012 + 0.03 * fa, 0.03]}><meshBasicMaterial color="#8e1f4c" /></mesh>{[-1, 1].map((k) => <React.Fragment key={k}><Seg a={[0.02 + k * 0.1, BY + 0.24, 0.05]} b={[0.02 + k * (0.2 + 0.04 * Math.sin(tt * 11 + k)), BY + 0.36 + 0.09 * Math.sin(tt * 11 + k * 1.5), 0.16]} r={0.035} c="#ff9ab8" /><TM geo={GEO.sph} c="#fff3e6" mk="skin" p={[0.02 + k * (0.21 + 0.04 * Math.sin(tt * 11 + k)), BY + 0.39 + 0.09 * Math.sin(tt * 11 + k * 1.5), 0.17]} s={0.075} /></React.Fragment>)}</>}</Berco>} /><Ele d={EU3} at={at} c={c} cam={cam} q={900} /></>, { hora: "noite", dir: [-0.3, 0.9, 0.9], foco: [1.44, 0.9, -1.2], faixa: 1, alvo: [1.3, 0.7, -1], r: 1.6, k: 1 }); };
 const p14i3 = (c: C6): Saida => { const cam: Cam = { p: [0.25, 1.1, 2.4], l: [-0.6, 1.05, 0.85], fov: 32 }; return dentro(cam, <Dois c={c} cam={cam} q={1400} dizEle={DIZ("14.24")} dele={[[0, [F.neutro, { ny: 0.45, gx: 0.6, gy: 0.4, b0: 0.4, b1: 0.4 }]]]} dela={[[0, [F.neutro, { ny: -0.3, gx: -0.4 }]]]} />, { foco: [-0.6, 1.05, 0.9], faixa: 0.8, boke: 1.2, alvo: [-0.5, 0.8, 0.8], r: 1.6 }); };
-const p14i4 = (c: C6): Saida => { const { x } = c, bx = x(PAL("14.25", "toda")), cam: Cam = leva(cl(c.tt / c.d), { p: [-0.7, 1.42, 1.9], l: [0.02, 1.4, 0.1], fov: 34 }, { p: [-0.55, 1.42, 1.7], l: [0.02, 1.4, 0.1], fov: 33 }); return dentro(cam, <Dois c={c} cam={cam} q={1536} dizEla={[A("14.25"), PAL("14.25", "montanha") + 0.7]} dele={[[0, [F.neutro, { ny: 0.5 }]]]} dela={[[0, [F.neutro, { ny: -0.35, gx: -0.5, gy: -0.2 }]], [bx, [F.sorriso, { ms: 0.4, mw: 0.35, ny: -0.1, gx: 0.2, gy: 0.1 }], 0.4]]} />, { foco: [0.02, 1.4, 0.1], faixa: 0.7, boke: 1.2, alvo: [0, 1.3, 0.2], r: 1.4 }); };
+const p14i4 = (c: C6): Saida => { const { x } = c, bx = x(PAL("14.25", "toda")), cam: Cam = leva(cl(c.tt / c.d), { p: [-0.7, 1.42, 1.9], l: [0.02, 1.4, 0.1], fov: 34 }, { p: [-0.55, 1.42, 1.7], l: [0.02, 1.4, 0.1], fov: 33 }); return dentro(cam, <Dois c={c} cam={cam} q={1536} dizEla={[A("14.25"), PAL("14.25", "montanha") + 0.7]} dele={[[0, [F.neutro, { ny: 0.5 }]], [x(Z("14.25")) + 1.3, [F.fofo, { ny: 0.42 }], 0.4]]} dela={[[0, [F.neutro, { ny: -0.35, gx: -0.5, gy: -0.2 }]], [bx, [F.sorriso, { ms: 0.4, mw: 0.35, ny: -0.1, gx: 0.2, gy: 0.1 }], 0.4]]} />, { foco: [0.02, 1.4, 0.1], faixa: 0.7, boke: 1.2, alvo: [0, 1.3, 0.2], r: 1.4 }); };
 
 void THREE; void B; void Traco; void Poeira; void rnd; void tremor; void JN;
 const L = (id: string, d = 0) => A(id) + d;
@@ -148,5 +148,7 @@ export const C14: Plano6[] = [
   pc("14a1", L("14.1", -0.12), MANHA, p14a1), pc("14a2", L("14.2", -0.15), MANHA, p14a2), pc("14a3", L("14.3", -0.1), MANHA, p14a3), pc("14b1", L("14.4", -0.15), MANHA, p14b1), pc("14b2", L("14.5", -0.1), MANHA, p14b2),
   pl("14c1", L("14.6", -0.12), p14c1), pl("14c2", L("14.7", -0.12), p14c2), pl("14c3", L("14.8", -0.12), p14c3), pl("14c3a", PAL("14.8", "tentando") - 0.45, p14c3a), pl("14c3b", PAL("14.8", "tentando") + 0.25, p14c3b), pl("14c3c", PAL("14.8", "ha") - 0.12, p14c3c), pl("14c4", L("14.9", -0.12), p14c4), pl("14c5", L("14.9", 1.05), p14c5), pc("14c6", L("14.9", 1.85), MANHA, p14c6),
   pl("14d1", L("14.10", -0.12), p14d1), pl("14d2", L("14.11", -0.15), p14d2), pl("14e1", L("14.12", -0.15), p14e1), pl("14e2", L("14.13", -0.25), p14e2), pl("14f1", L("14.14", -0.15), p14f1), pl("14f2", L("14.15", -0.15), p14f2), pl("14f3", L("14.16", -0.15), p14f3),
-  pl("14g1", L("14.17", -0.1), p14g1), pl("14g2", L("14.19", -0.12), p14g2), pl("14h1", L("14.20", -0.12), p14h1), pl("14h2", L("14.21", -0.1), p14h2), pl("14h3", PAL("14.21", "os") - 0.08, p14h3), pl("14i1", L("14.22", -0.12), p14i1), pl("14i2", L("14.23", -0.12), p14i2), pl("14i3", L("14.24", -0.15), p14i3), pl("14i4", L("14.25", -0.08), p14i4),
+  pl("14g1", L("14.17", -0.1), p14g1), pl("14g2", L("14.19", -0.12), p14g2), pl("14h1", L("14.20", -0.12), p14h1), pl("14h2", L("14.21", -0.1), p14h2), pl("14h3", PAL("14.21", "os") - 0.08, p14h3), pl("14i1", L("14.22", -0.12), p14i1), pl("14i2", L("14.23", -0.12), p14i2), pl("14i3", L("14.24", -0.15), p14i3), ...cortes(pl("14i4", L("14.25", -0.08), p14i4), L("14.25", -0.08) + 8.19,
+    { s: PAL("14.25", "Para") - L("14.25", -0.08), cam: (_t, u) => leva(u, { p: [2.0, 1.75, 3.0], l: [-0.25, 1.15, 0.3], fov: 38 }, { p: [1.8, 1.7, 2.85], l: [-0.25, 1.17, 0.3], fov: 38 }), o: { foco: [-0.2, 1.2, 0.3], faixa: 1.6 } },
+    { s: Z("14.25") + 0.7 - L("14.25", -0.08), cam: (_t, u) => leva(u, { p: [0.42, 1.2, 2.25], l: [-0.6, 1.06, 0.45], fov: 31 }, { p: [0.36, 1.18, 2.1], l: [-0.6, 1.06, 0.45], fov: 30 }), o: { foco: [-0.6, 1.05, 0.5], faixa: 0.8 } }),
 ];
