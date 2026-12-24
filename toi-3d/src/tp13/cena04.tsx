@@ -68,11 +68,11 @@ const NFILA = 25, PM = (FILA_L - 0.6) / NFILA, ordem = ["caramelo", "pingo", "sa
 /** a fila inteira; `anda` = metros que ela já andou. Um sim, um não, com o cachorro no colo ou no chão */
 const Fila: React.FC<{ t: number; T: number; cam: V3; anda?: number; de?: number; ate?: number; sem?: number[]; q?: number; cara?: (i: number) => PoseP }> = ({ t, T, cam, anda: an = 0, de = 0, ate = NFILA, sem = [], q = 300, cara }) => <>{Array.from({ length: ate - de }, (_, j) => { const i = de + j; if (sem.includes(i)) return null; const u = naFila(i * PM - an), d = figura(i + 3), s = 0.24 + 0.24 * rnd(i * 3 + 1), noColo = i % 3 !== 1, raca = (RC as any)[ordem[(i * 4) % 9]], cr = cara?.(i) ?? (i % 4 ? F.neutro : F.tedio);
   return noColo ? <ComCao key={i} f={{ d, p: u.p, ry: u.ry + 0.3 * Math.sin(i * 2.3 + t * 0.4), q, seed: i + 2, lod: 1, ks: [[0, [LEVA, cr, { rol: 0.05 * Math.sin(t * 1.4 + i) }]]] } as Fig} s={s} t={t} T={T} cam={cam} raca={raca} lado={i % 2 ? 1 : -1} /> : <React.Fragment key={i}><Gente t={t} cam={cam} L={[{ d, p: u.p, ry: u.ry, q, seed: i + 2, lod: 1, ks: [[0, [cr, { np: 0.2, gy: -0.5 }]]] }]} /><Cao p={[u.p[0] + 0.42 * Math.cos(u.ry), 0, u.p[2] - 0.42 * Math.sin(u.ry)]} ry={u.ry + 0.4} s={s + 0.14} t={T} raca={raca} pose="senta" f={FELIZ} rabo={0.5} /></React.Fragment>; })}</>;
-const p04c = (c: Ctx): SaidaC => { const { tt } = c, an = 0.45 * sm(0.4, 1.3, tt), n = 14, a = naFila(n * PM - an), b = naFila((n + 1) * PM - an), u = ease("sm", cl((tt - 1.0) / 1.0)), cam: Cam = { p: [mix(9.6, 8.4, tt / 3.3), mix(9.4, 8.6, tt / 3.3), mix(12.2, 11.2, tt / 3.3)], l: [0.6, 0, 0.6], fov: 42 }, P = cam.p;
+const p04c = (c: Ctx): SaidaC => { const { tt } = c, an = 0.45 * sm(0.4, 1.3, tt), n = 20, a = naFila(n * PM - an), b = naFila((n + 1) * PM - an), u = ease("sm", cl((tt - 1.0) / 1.0)), cam: Cam = { p: [mix(9.6, 8.8, tt / 3.3), mix(9.0, 8.4, tt / 3.3), mix(-7.2, -6.6, tt / 3.3)], l: [0.9, 0, 1.2], fov: 44 }, P = cam.p;
   const volta: V3 = [0.75 * Math.sin(u * PI) * Math.cos(a.ry), 0, -0.75 * Math.sin(u * PI) * Math.sin(a.ry)], pb: V3 = [mix(b.p[0], a.p[0], u) + volta[0], 0, mix(b.p[2], a.p[2], u) + volta[2]], pa: V3 = [mix(a.p[0], b.p[0], u) - 0.5 * volta[0], 0, mix(a.p[2], b.p[2], u) - 0.5 * volta[2]];
   return noLargo(cam, <><Fila t={tt} T={c.t} cam={P} anda={an} sem={[n, n + 1]} /><Gente t={tt} cam={P} L={[{ d: GilE, p: GILP, ry: -PI / 2 + 0.3, q: 500, ks: (x) => PROFESSOR.espera(x), a: () => ({ caderno: 1, caneta: true }) }]} />
     <ComCao f={{ d: NOIVO4, p: pa, ry: a.ry + PI * 0.55 * sm(0.5, 0.8, tt), q: 700, ks: [[0, [LEVA, F.sorriso]], [0.7, [F.sorriso, { pit: 0.28, np: 0.15 }], 0.25], [2.1, [{ pit: 0, np: 0 }], 0.3]] }} s={0.4} t={tt} T={c.t} cam={P} raca={RC.pirata} />
-    <ComCao f={{ d: NOIVA, p: pb, ry: a.ry, q: 700, ks: [[0, [LEVA, F.neutro]], [1.0, [passo(1.2 * u), LEVA, F.alegre], 0.2]] }} s={0.34} t={tt} T={c.t} cam={P} raca={RC.poodle} /></>, { foco: [2, 0.5, 3], faixa: 14, sombra: { p: [1, 0, 1], r: 13 } }); };
+    <ComCao f={{ d: NOIVA, p: pb, ry: a.ry, q: 700, ks: [[0, [LEVA, F.neutro]], [1.0, [passo(1.2 * u), LEVA, F.alegre], 0.2]] }} s={0.34} t={tt} T={c.t} cam={P} raca={RC.poodle} /></>, { foco: [4, 0.5, 0], faixa: 14, sombra: { p: [1, 0, 1], r: 13 } }); };
 
 // ---------------- 04d · três cortes no ritmo do lápis ----------------
 const DONA = PASSANTES[0], SDONA = 0.42, GIL_A = () => ({ caderno: 1, caneta: true });
@@ -115,7 +115,7 @@ const p04e3 = (c: Ctx): Saida => cozMae(c, { p: [-0.12, 0.86, 3.25], l: [0.44, 1
 
 // ---------------- 04f · o padeiro ----------------
 /** o zero é a marca dele na calçada da padaria; a loja fica para +x */
-const PAD = ancora([-95.6, 0.09, 20.6], 0), NA_PAD = { cidade: true, hora: 8.3, lugar: PAD, semGente: ["padaria"], sem: ["transito", "passeio"] };
+const PAD = ancora([-95.6, 0.09, 20.6], 0), NA_PAD = { cidade: true, hora: 8.3, lugar: PAD, semGente: ["mercado"], sem: ["transito", "passeio"] };
 const RP = -2.25, BANDEJA: V3 = [-0.24, 0.8, -0.2];
 const oPadeiro = (tt: number, T: number, cam: V3, ks: any, menino: any, q = 1400) => <><Gente t={tt} cam={cam} L={[{ d: PADEIRO, p: [0, 0, 0], ry: RP, q, ks }]} /><ColeiraNova cor="#7a86c9" p={[-0.33, 0.52, -0.12]} r={[PI / 2 - 0.35, 0.2, 0.25]} raio={0.075} larg={0.03} />
   <ComCao f={{ d: HEROI, p: [-0.85, 0, -0.75], ry: 0.55, k: KE, q: 1200, ks: menino }} s={TAM(30)} t={tt} T={T} cam={cam} lado={-1} cao={(u) => ({ idade: 0, cab: [-0.2, 0.3 * Math.sin(u), 0.05], f: { ...FELIZ, abre: 0.3, gy: 0.4 } })} /></>;
