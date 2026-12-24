@@ -1,7 +1,7 @@
 // CENA 5 · os vizinhos. Bicho não é sábio, é vizinho: cada um tem ocupação e só para o que faz para falar. A ideia: do meio para o fim, a sua vida vira transmissão de campeonato.
 import { arte2 } from "../pecas/arte";
 import { P } from "../pecas/formas";
-import { folhaLarga } from "../pecas/micro/micro";
+import { Farelo, folhaLarga } from "../pecas/micro/micro";
 import React from "react";
 import { F, M, Pose, PoseP, World, blend, seq, soma } from "../v4/atuar";
 import { REST, anda as anda0 } from "../v4/atuar";
@@ -143,7 +143,7 @@ const paga = (c: Ctx) => { const g = em(c, T("5.8", "paga")) - 0.04, b = sm(g, g
     {([[0, k3(-0.3, YC, 1.8), 0.3], [1, k3(-0.72, YC, 1.4), 0.45], [2, k3(-1.05, YC, 0.9), 0.55]] as [number, V3, number][]).map(([i, p, ry]) => <Bicho key={i} e={GATOS[i]} s={0.32} p={p} ry={ry} t={tq} cab={[0.05 + 0.55 * b, 0.1, 0]} f={{ palp: 0.1 + 0.85 * b, si: -0.6 }} ore={-0.5 * b} />)}<Ratos p={k3(0.34, YC, 1.66)} ry={LE - 0.5} t={tq} calado={1} reza={b} /><Ave e={FOFOQUEIRA} p={k3(-0.35, 1.1, 0)} ry={0.2} s={0.27} t={tq} cab={[0.62 * b, 0.1, 0]} f={{ palp: 0.95 * b }} /><Ave e={PARDAL} p={k3(-0.82, 1.1, 0)} ry={0.2} s={0.22} t={tq} cab={[0.62 * b, 0, 0]} f={{ palp: 0.95 * b }} /><Bicho e={SAPO_P} s={0.3} p={k3(1.05, YC, 2.05)} ry={-0.35} t={tq} cab={[0.05 + 0.45 * b, 0, 0]} maos={[null, b > 0.1 ? [mix(0.4, 0.12, b), mix(0.3, 0.6, b), 0.55] : null]} f={{ palp: 0.3 + 0.65 * b }} /></>, c, { alvo: k3(0.3, 0.9, 1.2), de: k3(0.6, 3.4, 5), r: 5, faixa: 2.6, boke: 1.6 }); };
 
 // 5.9 · na altura da formiga
-const FP: V3 = [0.1, 0.1, 0], mast = (t: number) => 0.12 + 0.34 * Math.abs(Math.sin(t * 9.5)), Migalha: React.FC<{ p: V3; s?: number }> = ({ p, s = 0.25 }) => <TM geo={GEO.sphM} c="#e0a45a" p={p} s={[s, s * 0.8, s * 0.85]} />;
+const FP: V3 = [0.1, 0.1, 0], mast = (t: number) => 0.12 + 0.34 * Math.abs(Math.sin(t * 9.5)), Migalha: React.FC<{ p: V3; s?: number }> = ({ p, s = 0.25 }) => arte2() ? <Farelo p={p} s={[s, s * 0.8, s * 0.85]} /> : <TM geo={GEO.sphM} c="#e0a45a" p={p} s={[s, s * 0.8, s * 0.85]} />;
 const MAO: [V3, V3] = [[-0.16, 0.69, 0.66], [0.16, 0.69, 0.66]];
 const Almoco: React.FC<{ t: number; come?: number; f?: Record<string, number>; cab?: V3; espera?: number; ry?: number }> = ({ t, come = 1, f = {}, cab = [0, 0, 0], espera = 0, ry = 0.32 }) => { const m = mast(t) * come, sobe = 0.05 * Math.sin(t * 9.5) * come; return <><Formiga p={FP} ry={ry} s={1} t={t} senta={1} marmita cab={[0.04 + 0.06 * m + cab[0], cab[1], cab[2]]} f={{ palp: 0.42, abre: m, sorri: 0.15, sb: 0.1, gx: 0.05, gy: -0.35, ...f }} maos={[[MAO[0][0], MAO[0][1] + sobe, MAO[0][2]], mix3([MAO[1][0], MAO[1][1] + sobe, MAO[1][2]], [0.84, 1.2, 0.5], espera)]} /><Migalha p={noB(FP, ry, 1, [0.04, 0.74 + sobe, 0.72])} /></>; };
 const G9 = (x: number, z: number, ry: number, cara: (u: number) => PoseP) => ({ x, z, ry, f: (u: number): Pose => ({ ...REST, tu: 0.25, ...F.esperanca, ...cara(u) } as Pose) });
