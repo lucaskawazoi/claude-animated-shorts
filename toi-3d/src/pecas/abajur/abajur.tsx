@@ -27,8 +27,8 @@ const POMPOM: [V3, V3?, (V3 | number)?, string?][] = Array.from({ length: 30 }, 
 
 /** `on` 0..1 aceso; `puxa` 0..1 a mão na cordinha; `parede` = distância da cúpula à parede */
 export const AbajurNovo: React.FC<{ p?: V3; on: number; t: number; puxa?: number; parede?: number }> = ({ p, on, t, puxa = 0, parede = 0.24 }) => {
-  const M = cupM(), w = 0.012 * Math.sin(t * 2), y0 = -0.05, ph = -0.33 - 0.05 * puxa; M.emissiveIntensity = 1.05 * on;
-  HM ??= new THREE.MeshBasicMaterial({ map: haloT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }); HM.opacity = 0.55 * on;
+  const M = cupM(), w = 0.012 * Math.sin(t * 2), y0 = -0.05, ph = -0.33 - 0.05 * puxa; M.emissiveIntensity = 0.62 * on;
+  HM ??= new THREE.MeshBasicMaterial({ map: haloT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }); HM.opacity = 0.4 * on;
   LM ??= new THREE.MeshStandardMaterial({ color: "#fff4e0", emissive: "#ffd48a", roughness: 0.25 }); LM.emissiveIntensity = 2.2 * on;
   return (<group position={p}>
     {on > 0.01 ? <mesh position={[0, 0.05, -parede + 0.06]} renderOrder={3} material={HM}><planeGeometry args={[1.5, 1.5]} /></mesh> : null}
