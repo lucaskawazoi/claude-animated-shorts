@@ -178,14 +178,16 @@ const REF = /* glsl */ `
   outgoingLight = min(max(outgoingLight, 0.), 40.); // a placa apaga o isnan(); max(NaN, 0) dá 0. O que escapar, LimpaFx (ar.tsx) troca pelo vizinho
 #include <opaque_fragment>`;
 
-export const cidade2M = (o: { balanca?: number; luz?: number } = {}) => { const [A, B] = arranjo(), agua = AGUA; const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, fog: true }), U = { ...UC, ...LAMP, tA: { value: A }, tB: { value: B } };
+/** `fam` = programa de uma matéria só (ver familias.ts) */
+export const cidade2M = (o: { balanca?: number; luz?: number; fam?: number } = {}) => { const [A, B] = arranjo(), agua = AGUA; const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, fog: true }), U = { ...UC, ...LAMP, tA: { value: A }, tB: { value: B } };
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U);
     s.vertexShader = `attribute vec2 aU; attribute vec4 aK; varying vec2 vU; varying vec4 vK; varying vec3 vW, vNW, vL, vNL; uniform float uT;\n` + s.vertexShader.replace("#include <project_vertex>", VERT(o.balanca));
     s.fragmentShader = CEU_GLSL + FRAG + JOELHO + V2 + "\n" + s.fragmentShader.replace("#include <shadowmap_pars_fragment>", SOMBRA.replace("NB = 18, NL = 36", "NB = 28, NL = 64")).replace("#include <alphatest_fragment>", "#include <alphatest_fragment>").replace("#include <color_fragment>", `if (vK.x > 20.5 && vK.x < 21.5 && folhas(vU, vK.y).x > fwidth(vU.x) * .8) discard;\n` + COR)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(gRug, .04, 1.);").replace("#include <metalnessmap_fragment>", "float metalnessFactor = gMet;")
       .replace("#include <normal_fragment_maps>", "normal = normalize((viewMatrix * vec4(gN + gNo, 0.)).xyz); if (gAlt != 0.) normal = relevo(normal, -vViewPosition, gAlt);")
-      .replace("#include <lights_fragment_begin>", THREE.ShaderChunk.lights_fragment_begin.replace("i < NUM_DIR_LIGHTS", "i < 1") /* só o sol (ou a lua): a luz de rosto é da gente */).replace("#include <lights_fragment_maps>", "").replace("#include <aomap_fragment>", FIM).replace("#include <opaque_fragment>", REF.replace("AGUA2_", AGUA2).replace("AGUA_", agua).replace("outgoingLight += gEmi;", `outgoingLight += gEmi${o.luz ? ` + diffuseColor.rgb * ${o.luz.toFixed(3)} * (1. - .68 * uNoite)` : ""};`)); };
-  m.customProgramCacheKey = () => `rua3|${o.balanca ?? 0}|${o.luz ?? 0}`; return m; };
+      .replace("#include <lights_fragment_begin>", THREE.ShaderChunk.lights_fragment_begin.replace("i < NUM_DIR_LIGHTS", "i < 1") /* só o sol (ou a lua): a luz de rosto é da gente */).replace("#include <lights_fragment_maps>", "").replace("#include <aomap_fragment>", FIM).replace("#include <opaque_fragment>", REF.replace("AGUA2_", AGUA2).replace("AGUA_", agua).replace("outgoingLight += gEmi;", `outgoingLight += gEmi${o.luz ? ` + diffuseColor.rgb * ${o.luz.toFixed(3)} * (1. - .68 * uNoite)` : ""};`));
+    if (o.fam !== undefined) { if (o.fam !== 21) s.fragmentShader = s.fragmentShader.replace(/if \(vK\.x > 20\.5[^\n]*discard;/, ""); s.fragmentShader = s.fragmentShader.replace(/int id = int\(vK\.x \+ \.5\)/g, `const int id = ${o.fam}`).replace(/\bvK\.x\b/g, o.fam.toFixed(1)); } };
+  if (o.fam === undefined) m.userData.rua = { balanca: o.balanca, luz: o.luz }; m.customProgramCacheKey = () => `rua3|${o.balanca ?? 0}|${o.luz ?? 0}|${o.fam ?? ""}`; return m; };
 const VERT = (balanca?: number) => `
   vU = aU; vK = aK; vL = transformed; vNL = objectNormal; vec4 wP = vec4(transformed, 1.0); vec3 wN = objectNormal;
   #ifdef USE_INSTANCING
