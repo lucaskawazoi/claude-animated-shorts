@@ -1,4 +1,5 @@
 // Estúdio de fotos do TP3: ALVO=src/tp3/estudio.tsx LEVE=1 src/pecas/estudio/ver.sh 580.5,581.6 folha.jpg   (ids = segundos do filme, ou `09b2@0.5`)
+// a boca segue a voz do TP3 porque o Filme3 liga `fonteVoz.v = VOZ` (o filme.sh procura esta linha antes de desenhar)
 import React from "react";
 import { FIM3, TODOS3 } from "./Ep3";
 import { Filme3, emCena } from "./palco3";

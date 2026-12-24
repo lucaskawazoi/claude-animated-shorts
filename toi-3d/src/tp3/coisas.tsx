@@ -30,7 +30,7 @@ const ChineloV: React.FC<{ p?: V3; r?: V3; s?: number; c?: string; flor?: string
   {flor ? <group position={[0, 0.118, 0.1]} rotation={[-0.9, 0, 0]}>{[0, 1, 2, 3, 4].map((i) => <TM key={i} geo={GEO.sph} c={flor} p={[0.032 * Math.cos(i * 1.257), 0.032 * Math.sin(i * 1.257), 0]} s={[0.036, 0.036, 0.018]} ol={0.4} />)}<TM geo={GEO.sph} c="#ff7a4d" s={[0.032, 0.032, 0.03]} noOl /></group> : null}</group>);
 
 /** os pés do Teo no filme inteiro: `<Bon d={TEO} pes={PES_TEO} … />` = tênis num, chinelo azul no outro (o outro tênis «está descansando»). `chinelo: false` = pé descalço (quando ele esconde o chinelo) */
-export const pesTeo = (o: { chinelo?: boolean; sola?: number; enc?: number } = {}): React.ReactNode[] => { const { chinelo = true, sola = 0, enc = 0 } = o, k = TEO.lR / 0.095; return [undefined, <React.Fragment key={1}><PeNu d={TEO} i={1} sola={sola} enc={enc} />{chinelo ? <Chinelo p={[0, -0.075 * k, 0.09 * k]} s={k * 0.98} c="#2f7df0" flor={null} /> : null}</React.Fragment>]; };
+export const pesTeo = (o: { chinelo?: boolean; sola?: number; enc?: number } = {}): React.ReactNode[] => { const { chinelo = true, sola = 0, enc = 0 } = o, k = TEO.lR / 0.095; return [undefined, <React.Fragment key={1}><PeNu d={TEO} i={1} sola={sola} enc={enc} />{chinelo ? <Chinelo p={[0, -0.072 * k, 0.09 * k]} s={k * (arte2() ? 1.16 : 0.98)} c="#2f7df0" flor={null} folga={1.55} /> : null}</React.Fragment>]; };
 export const PES_TEO = pesTeo();
 
 /** a mochila dele (entra em `costas` do Bon): laranja, um bolso, uma alça de pano remendada. Mesma peça no filme inteiro */
@@ -89,7 +89,7 @@ export const SinoMeia: React.FC<{ p: V3; a?: number; s?: number; veste?: boolean
 export const MeiaSolta: React.FC<{ p: V3; q?: V3; s?: number; f?: number; mole?: number; cor?: [string, string]; mapa?: THREE.Texture }> = ({ p, q = [0, 0, 0], s = 1, f = 0, mole = 1, cor = ["#ffffff", "#ff4f7b"], mapa }) => { const tb = useTubo(14, 14); tb.c0 = 0; const P = Array.from({ length: 14 }, (_, i) => { const u = i / 13, w = mole * 0.09 * u * Math.sin(f - u * 4.2), c = Math.max(0, (u - 0.6) / 0.4); return new THREE.Vector3(w, -0.34 * Math.min(u, 0.72) / 0.72 - 0.03 * c, 0.2 * c * c + 0.5 * w); }); return (<group position={p} rotation={q} scale={s}><TM geo={tb.set(P, (u) => { const k = u < 0.08 ? 1.12 : u > 0.62 ? 1.12 - 0.2 * Math.max(0, u - 0.85) / 0.15 : 0.95; return [0.066 * k, 0.05 * k]; }, new THREE.Vector3(0, 0, 1))} c={cor[0]} mat={pano(mapa ?? listraT(cor[0], cor[1], 7))} ol={0.8} /></group>); };
 
 // ---------------- de que cada coisa é feita (arte 2) ----------------
-export function Chinelo(q: React.ComponentProps<typeof ChineloV>) { return arte2() ? <ChineloN {...q} /> : <Feito.Provider value="veludo"><ChineloV {...q} /></Feito.Provider>; }
+export function Chinelo(q: React.ComponentProps<typeof ChineloN>) { return arte2() ? <ChineloN {...q} /> : <Feito.Provider value="veludo"><ChineloV {...q} /></Feito.Provider>; }
 export const MochilaDele = feito("algodao", MochilaDeleV, { "#7a3b12": "couro" });
 /** declarada como função porque `PES_TEO` nasce no carregamento do arquivo, antes desta linha */
 function TenisPerto(q: React.ComponentProps<typeof TenisPertoV>) { return <Feito.Provider value="algodao"><TenisPertoV {...q} /></Feito.Provider>; }
