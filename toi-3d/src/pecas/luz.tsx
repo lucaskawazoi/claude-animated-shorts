@@ -10,7 +10,7 @@ export type Amb = { ceu: string; meio: string; chao: string; luzes: Janelinha[];
 export const AMB: Record<string, Amb> = {
   neutro: { ceu: "#c9cfe4", meio: "#b9b0bd", chao: "#7d6a70", luzes: [[[-0.6, 0.7, 0.5], [0.7, 0.9], "#fff4e2", 5], [[0.9, 0.3, 0.2], [0.4, 0.9], "#cfdcff", 2]] },
   /** cozinha ou sala com o lustre aceso: calor de cima, janela fria atrás */
-  noite: { ceu: "#6d5a72", meio: "#75587a", chao: "#6b4436", luzes: [[[0.05, 1, 0.1], [0.42, 0.42], "#ffd8a0", 14], [[0, 0.25, -1], [0.85, 0.55], "#7a86e8", 1.6], [[-0.9, 0.1, 0.4], [0.3, 0.9], "#ff9a5a", 0.8]] },
+  noite: { ceu: "#54432f", meio: "#3a4560", chao: "#8a5230", luzes: [[[0.05, 1, 0.1], [0.16, 0.16], "#ffdca8", 16], [[0, 0.25, -1], [0.8, 0.5], "#6f86ff", 1.8], [[-0.9, 0.1, 0.4], [0.3, 0.9], "#ff9a5a", 0.8]] },
   /** só o abajur */
   abajur: { ceu: "#2a2a52", meio: "#3a315c", chao: "#33263c", luzes: [[[0.8, 0.1, 0.3], [0.35, 0.35], "#ffc27a", 9], [[-0.2, 0.4, -1], [0.7, 0.6], "#6c7be0", 1.3]] },
   /** sol pela janela */

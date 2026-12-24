@@ -9,6 +9,8 @@ import { GEO, INK, Seg, TM, Traco, desenho, dobra, toonM, useTubo } from "./malh
 import { Cx } from "./mundo";
 import { emis } from "./coisas";
 import { PI, V3, add3, cl, mix, nrm3, rnd, sm, sub3 } from "./num";
+import { arte2 } from "../pecas/arte";
+import { ColherNova } from "../pecas/comida/talher";
 
 /** as formas de paint não abrem caminho; estas abrem (uma forma por vez) */
 export const ell = (g: G, ...a: [number, number, number, number, number?]) => { g.beginPath(); ell0(g, ...a); };
@@ -143,9 +145,11 @@ export const CoroaLeite: React.FC<{ p: V3; u: number; s?: number }> = ({ p, u, s
 export const liso = (pts: [number, number][], m = 5) => new THREE.CatmullRomCurve3(pts.map(([x, y]) => V(x, y, 0)), false, "centripetal").getPoints(pts.length * m).map((q) => [Math.max(0.001, q.x), q.y] as [number, number]);
 const COL_C = lathe(liso([[0.001, -0.5], [0.2, -0.47], [0.36, -0.36], [0.46, -0.18], [0.5, 0], [0.475, 0.02], [0.44, -0.14], [0.33, -0.3], [0.18, -0.4], [0.001, -0.43]]), 96);
 /** colher: a concha centrada na origem (Ø 3,6 × 5 cm, borda em y = 0), cabo indo para −x. `leite` 0..1 enche a concha */
-export const Colher: React.FC<{ p?: V3; r?: V3; s?: number; leite?: number; cabo?: number; c?: string }> = ({ p, r, s = 1, leite = 0, cabo = 0.13, c = "#cdd8ee" }) => { const tb = useTubo(9, 12); tb.c0 = 0.4;
+const ColherV: React.FC<{ p?: V3; r?: V3; s?: number; leite?: number; cabo?: number; c?: string }> = ({ p, r, s = 1, leite = 0, cabo = 0.13, c = "#cdd8ee" }) => { const tb = useTubo(9, 12); tb.c0 = 0.4;
   const g = tb.set(Array.from({ length: 9 }, (_, i) => { const u = i / 8; return V(-0.023 - cabo * u, 0.0005 + 0.018 * Math.sin(Math.min(1, u * 1.5) * PI * 0.5) - 0.008 * u * u, 0); }), (u) => [mix(0.0048, 0.0072, u * u), 0.0021], V(0, 1, 0));
   return (<Fino v={0.0026 * s}><group position={p} rotation={r} scale={s}><TM geo={COL_C} c={c} s={[0.052, 0.022, 0.037]} mk="body" rs /><TM geo={g} c={c} />{leite > 0 ? <mesh geometry={DISCO} rotation={[-PI / 2, 0, 0]} position={[0, mix(-0.006, -0.0006, leite), 0]} scale={[mix(0.018, 0.0245, leite), mix(0.012, 0.0173, leite), 1]} material={toonM("#ffffff", "skin")} receiveShadow /> : null}</group></Fino>); };
+/** arte 2: `src/pecas/comida/talher.tsx` */
+export const Colher: typeof ColherV = (x) => (arte2() ? <ColherNova p={x.p} r={x.r} s={x.s} leite={x.leite} cabo={x.cabo} /> : <ColherV {...x} />);
 const paoT = desenho("pao", 1, 1, 400, (g) => { g.fillStyle = "#f6c878"; g.fillRect(-0.5, -0.5, 1, 1); g.fillStyle = "rgba(200,130,50,.4)"; for (let i = 0; i < 60; i++) { ell(g, rnd(i) - 0.5, rnd(i + 60) - 0.5, 0.008 + 0.018 * rnd(i + 7), 0.008 + 0.012 * rnd(i + 9)); g.fill(); } g.fillStyle = "#ffe08a"; g.beginPath(); g.ellipse(0.02, 0.0, 0.27, 0.22, 0.3, 0, 7); g.fill(); });
 /** torrada 10 cm; `mord` = mordidas no canto */
 export const Torrada: React.FC<{ p?: V3; r?: V3; s?: number; mord?: number }> = ({ p, r, s = 1, mord = 0 }) => (<Fino v={0.0028 * s}><group position={p} rotation={r} scale={s}><Cx s={[0.1, 0.1, 0.015]} c="#b8692a" rd={0.007} /><mesh position={[0, 0, 0.0078]}><planeGeometry args={[0.086, 0.086]} /><meshToonMaterial map={paoT} gradientMap={toonM("#ffffff", "soft").gradientMap} /></mesh>{[0, 1, 2].slice(0, mord).map((i) => <TM key={i} geo={GEO.sphM} c="#fff3da" p={[0.03 + i * 0.016 - (i === 2 ? 0.03 : 0), 0.05 - i * 0.012, 0]} s={[0.03, 0.03, 0.017]} noOl />)}</group></Fino>);

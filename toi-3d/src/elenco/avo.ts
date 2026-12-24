@@ -3,7 +3,7 @@
 import { F, M, PoseP, seq, soma } from "../v4/atuar";
 import { AVO } from "./adultos";
 import { PI, V3, cl, mix, sm } from "../v4/num";
-import { Gesto, Jeito, dois, pulso, volta } from "./jeito";
+import { mentindo, Gesto, Jeito, dois, pulso, volta } from "./jeito";
 /** tampo da mesinha dela (m), na altura em que as mãos de `ouve`, `mente`, `vergonha` e `orgulho` trabalham */
 export const TAMPO_AVO = 0.43;
 const desliza = (p: number) => { const q = ((p % (2 * PI)) + 2 * PI) % (2 * PI); return q < PI * 1.15 ? mix(0.42, -0.42, q / (PI * 1.15)) : mix(-0.42, 0.42, sm(PI * 1.15, 2 * PI, q)); };
@@ -34,7 +34,7 @@ const mede: Gesto = (u) => { const T = volta(u, 2.8); return seq(T, [[0, [F.neut
 const prova: Gesto = (u) => { const T = volta(u, 3.2), A: V3 = [-0.02, -0.3, 0.62], B: V3 = [-0.24, 0.32, 0.7], masca = (T > 0.85 && T < 1.4) || (T > 2.05 && T < 2.7) ? 1 : 0; return soma(seq(T, [[0, [F.neutro, COL, { m1: A, h1: "punho", m0: M.quadril, h0: "punho", gy: -0.5 }]], [0.2, [{ m1: B, mo: 0.42, mr: 0.7, o0: 0.7, o1: 0.7, np: 0.02 }], 0.26], [0.72, [F.prosa, { m1: [-0.02, 0.0, 0.66], mo: 0, gx: 0, gy: 0.7, np: -0.08, nr: 0.12 }], 0.16], [1.42, [{ m1: B, mo: 0.42, mr: 0.7, np: 0.02, gy: 0, nr: 0 }], 0.22], [1.92, [F.alegre, { mo: 0, mc: 1, mw: 0.56, m1: [-0.02, 0.0, 0.66], np: -0.1 }], 0.16], [2.75, [F.neutro, COL, { m1: A, gy: -0.5 }], 0.3]]), { mw: masca * 0.07 * Math.sin(T * 26), my: masca * 0.25 * Math.sin(T * 26) }); };
 /** tampa os olhos com o avental, mas deixa uma fresta */
 const fresta: Gesto = (u) => { const T = volta(u, 3.4), tr = 0.012 * Math.sin(u * 41); return soma(seq(T, [[0, [F.nervoso, COL, { sweat: 0.6, ...dois([-0.1, -0.3, 0.6], "punho") }]], [0.14, [F.susto, { shk: 0, ...dois([0.0, 0.8, 0.74], "punho"), sh: 0.8, cp: 0.08, np: 0.1, ag: 0.12 }], 0.18], [1.05, [F.nervoso, { m1: [0.06, 0.46, 0.76], o0: 1.1, o1: 1.2, gx: 0.3, nr: 0.16, sweat: 0.6 }], 0.22], [1.95, [F.susto, { shk: 0, m1: [0.0, 0.8, 0.74], nr: 0 }], 0.1], [2.5, [F.nervoso, { m1: [0.06, 0.46, 0.76], nr: 0.16, o0: 1.1, o1: 1.2, gx: 0.3 }], 0.2], [3.1, [F.nervoso, { ...dois([-0.1, -0.3, 0.6], "punho"), sh: 0, nr: 0, ag: 0.05, np: 0.02 }], 0.24]]), { x: tr, m0: [tr, 0, 0], m1: [-tr, 0, 0] }); };
-export const VO: Jeito = { d: AVO, passo: 37, anda: passo, espera, ouve, ri, mente, vergonha, orgulho, mania: { mede, prova, fresta } };
+export const VO: Jeito = { d: AVO, passo: 37, anda: passo, espera, ouve, ri, mente: mentindo(mente), vergonha, orgulho, mania: { mede, prova, fresta } };
 /** `faca` na mão (ou para onde a ponta olha), `rolo` = fita enrolada entre as mãos, `puxa` = a ponta da fita vai com a mão, `avental` = pano erguido, `colher`, `pedaco` = carne na pinça; `mesa` = o que está no tampo: carne que falta cortar (1..0), pedaços no prato, empurrão do prato */
 export type AdAvo = { vida?: number; faca?: boolean | V3; rolo?: number; puxa?: number; avental?: number; colher?: boolean; pedaco?: boolean; mesa?: { tabua?: number; prato?: number; x?: number } };
 export const AD_AVO: Record<string, (u: number) => AdAvo> = {
