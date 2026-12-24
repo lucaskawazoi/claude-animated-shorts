@@ -12,6 +12,7 @@ import { PI, V3, cl, mix, sm } from "../v4/num";
 import { lathe } from "./bichos";
 import { Quase, QuaseP } from "./quase";
 import { arte2 } from "../pecas/arte";
+import { Ambiente } from "../pecas/luz";
 import { AbajurNovo } from "../pecas/abajur/abajur";
 import { CopoNovo } from "../pecas/comida/louca";
 import { Quarto as QuartoNovo, QuartoP } from "../pecas/quarto/quarto";
@@ -41,7 +42,7 @@ export const DORME_CS: [number, number, number, number, number, number][] = [[0,
 /** junta sala e cena: na arte 2 a sala fica parada e a cena inteira (câmera, foco, luz, gente) anda `d` */
 export const noQuarto = (s: Saida4, sala: React.ReactNode, d: V3 = DQ): Saida4 => arte2() ? { ...s, cam: { ...s.cam, p: mais(s.cam.p, d), l: mais(s.cam.l, d) }, foco: Array.isArray(s.foco) ? mais(s.foco, d) : s.foco, luz: <group position={d}>{s.luz}</group>, nos: <>{sala}<group position={d}>{s.nos}</group></> } : { ...s, nos: <>{sala}{s.nos}</> };
 /** o quarto novo, com o abajur na parede e o copo ao lado do vaso */
-const Quarto4N: React.FC<{ t: number; on: number; janela: number; bate: number; puxa: number; semAbajur?: boolean; sala?: Partial<QuartoP> }> = ({ t, on, janela, bate, puxa, semAbajur, sala }) => <><QuartoNovo t={t} hora="noite" janela={janela} {...sala} />{semAbajur ? null : <AbajurNovo p={[LAMP[0] + DQ[0], LAMP[1] + DQ[1], S_PAREDE + 0.24]} on={on} t={t} puxa={puxa} />}
+const Quarto4N: React.FC<{ t: number; on: number; janela: number; bate: number; puxa: number; semAbajur?: boolean; sala?: Partial<QuartoP> }> = ({ t, on, janela, bate, puxa, semAbajur, sala }) => <><Ambiente a="abajur" i={0.18 + 0.26 * on} /><QuartoNovo t={t} hora="noite" janela={janela} {...sala} />{semAbajur ? null : <AbajurNovo p={[LAMP[0] + DQ[0], LAMP[1] + DQ[1], S_PAREDE + 0.24]} on={on} t={t} puxa={puxa} />}
   <group position={[-0.075, 0.624 + 0.008 * bate * Math.abs(Math.sin(t * 34)), -1.42]} rotation={[0, 0, 0.03 * bate * Math.sin(t * 41)]}><CopoNovo s={1.35} liq="agua" cheio={0.72} ondas={bate > 0.004 ? [-Math.log(bate) / 7] : []} dono="ele" incl={[0, 0.05 * bate * Math.sin(t * 41)]} /></group></>;
 const S_PAREDE = -1.9;
 
