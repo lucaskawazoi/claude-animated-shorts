@@ -10,6 +10,7 @@ import { P0, mundo } from "../v4/util-l2";
 import { Poeira } from "../v4/efeitos";
 import { GEO, Seg, TM, toonM } from "../v4/malha";
 import { VOCE } from "../elenco/heroi";
+import { S16 } from "./subida15";
 import type { Plano7 } from "./ep7";
 import { em, ln, palavra } from "./tempo";
 import { BRACO, Braco7, CurativosCorpo, DUDA, EUAZUL, JoelhoRalado, Ralado, LIA2, Sexta, TEM, TEO, Tem, VOS, VOZINHA7, Vo } from "./gente7";
@@ -184,7 +185,7 @@ const p16y = (c: Ctx): SaidaC => { const { t, tt, d } = c, V0 = aqui(c, palavra(
   void t; return { cam, foco: bl(0, 1.15, 0.2), faixa: 1.4, boke: 1.2, exp: 1.06, luz: <><Rebate p={bl(0.1, 1.5, 2.2)} i={2.6} d={5} /><pointLight position={bl(0.1, 1.5, 0.9)} color="#ffd27a" intensity={1.4 * k} distance={2.6} decay={1.4} /></>, nos: <><Resto c={c} cam={cam.p} min={13.2} tl={(u) => [{ ...F.alegre, y: 0.05 * Math.abs(Math.sin(u * 9)) * k }, { ...F.alegre, m1: M.alto, h1: "aberta", y: 0.07 * Math.abs(Math.sin(u * 10)) * k }]} /><Coisas16 /><AvoN c={c} cam={cam.p} at={av} q={1700} hora={[4, 13]} sobe={1} risca={1} diz={E} /><Eu banco c={c} cam={cam.p} at={eu} q={1700} />{tt > J + 0.3 && tt < J + 1.2 ? <Poeira p={bl(0, 0.6, 0.3)} t={tt - J - 0.3} s={0.16} n={6} dur={0.8} c="#8fc0ff" /> : null}</> }; };
 
 const est: Pick<Plano7, "cidade" | "hora" | "sem" | "semGente"> = { cidade: true, hora: 16.7, sem: ["transito"], semGente: ["soltos", "passeio-oeste"] };
-export const C16: Plano7[] = [
+export const C16: Plano7[] = [...S16, 
   { ...est, id: "16a", t0: em(16, 1, 0, -0.3), f: p16a }, { ...est, id: "16b", t0: em(16, 2, 0, -0.14), f: p16b }, { ...est, id: "16c1", t0: em(16, 3, 0, -0.1), f: p16c1 }, { ...est, id: "16c2", t0: palavra(16, 3, "Azul") - 0.1, f: p16c2 }, { ...est, id: "16d", t0: em(16, 4, 0, -0.1), f: p16d }, { ...est, id: "16e1", t0: em(16, 5, 0, -0.1), f: p16e1 }, { ...est, id: "16e2", t0: em(16, 5, 0.5), f: p16e2 }, { ...est, id: "16f", t0: em(16, 6, 0, -0.12), f: p16f },
   { ...est, id: "16g", t0: em(16, 7, 0, -0.1), f: p16g }, { ...est, id: "16h", t0: em(16, 9, 0, -0.35), f: p16h }, { ...est, id: "16i", t0: em(16, 10, 0, -0.12), f: p16i }, { ...est, id: "16j", t0: em(16, 11, 0, -0.1), f: p16j }, { ...est, id: "16k", t0: em(16, 12, 0, -0.06), f: p16k }, { ...est, id: "16l", t0: em(16, 13, 0, -0.1), f: p16l }, { ...est, id: "16m", t0: em(16, 14, 0, -0.1), f: p16m },
   { ...est, id: "16n", t0: em(16, 15, 0, -0.12), f: p16n }, { ...est, id: "16o", t0: em(16, 16, 0, -0.06), f: p16o }, { ...est, id: "16p1", t0: em(16, 17, 0, -0.1), f: p16p1 }, { ...est, id: "16p2", t0: palavra(16, 18, "sopra") - 0.35, f: p16p2 }, { ...est, id: "16q", t0: em(16, 19, 0, -0.15), f: p16q }, { ...est, id: "16r", t0: em(16, 20, 0, -0.08), f: p16r }, { ...est, id: "16s", t0: em(16, 21, 0, -0.1), f: p16s },

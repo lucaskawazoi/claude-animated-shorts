@@ -9,6 +9,7 @@ import { PI, V3, add3, cl, ease, mix, mix3, rnd, sm } from "../v4/num";
 import { P0, loc } from "../v4/util-l2";
 import { GEO, TM } from "../v4/malha";
 import { Rosquinha } from "./rosca7";
+import { S17 } from "./subida15";
 import type { Plano7 } from "./ep7";
 import { em, palavra } from "./tempo";
 import { CurativosCorpo, DUDA, EUAZUL, LIA2, Sexta, TEM, TEO, VOS, VOZINHA7, Vo } from "./gente7";
@@ -110,7 +111,7 @@ const p17d3 = (c: Ctx): SaidaC => { const { t, tt, d } = c, V = W(7, "Você") - 
   return { cam, luz: LUZ, foco: bb(-0.15, 1.0, 0.25), faixa: 0.8, boke: 1.3, ...MEL, nos: <><Volta c={c} cam={cam.p} /><Vo17 c={c} cam={cam.p} at={a} q={1900} diz={[7, 0, 0.68, 1]} /><Eu17 c={c} cam={cam.p} at={e} q={1900} /><Pao d={VOS.dia} s={a(tt)} i={1} m={1} k={0.6} /><Vivo d={LIA2} at={(u) => lia(T(u), { ...F.alegre, ...mast(u, 2), ny: 0.3, gx: 0.6 })} t={tt} t0={0} cam={cam.p} q={1000} seed={5} /><Vivo d={TEO} at={(u) => teo(T(u), { ...F.fofo, ...mast(u), ny: -0.35, gx: -0.7 })} t={tt} t0={0} cam={cam.p} q={1000} seed={2} /></> }; };
 
 const est: Pick<Plano7, "cidade" | "hora" | "sem" | "semGente"> = { cidade: true, hora: 16.95, sem: ["transito"], semGente: ["soltos", "passeio-oeste"] };
-export const C17: Plano7[] = [
+export const C17: Plano7[] = [...S17, 
   { ...est, id: "17a1", t0: em(17, 1, 0, -0.3), f: p17a1 }, { ...est, id: "17a2", t0: W(1, "Dois") - 0.08, f: p17a2 }, { ...est, id: "17a3", t0: em(17, 2, 0, -0.1), f: p17a3 },
   { ...est, id: "17b1", t0: em(17, 3, 0, -0.18), f: p17b1 }, { ...est, id: "17b2", t0: W(3, "Quer") - 0.16, f: p17b2 }, { ...est, id: "17b3", t0: em(17, 4, 0, -0.1), f: p17b3 },
   { ...est, id: "17c1", t0: em(17, 5, 0, -0.06), f: p17c1 }, { ...est, id: "17c2", t0: W(5, "você") - 0.1, f: p17c2 }, { ...est, id: "17c3", t0: em(17, 5, 1, 0.12), f: p17c3 },

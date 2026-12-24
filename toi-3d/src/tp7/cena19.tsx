@@ -19,6 +19,7 @@ import { Cobertor } from "../v4/cobertor";
 import { Onibus } from "../v4/coisas-l3";
 import { ancora, pisoAv } from "../cidade/mapa";
 import { VOCE } from "../elenco/heroi";
+import { S19 } from "./subida15";
 import type { Plano7 } from "./ep7";
 import { em, ln, palavra } from "./tempo";
 import { EU2, EUMEIO, TEM, TEO, VOS, Vo } from "./gente7";
@@ -172,7 +173,7 @@ const p19i4 = (c: Ctx): SaidaC => { const { t, tt, d } = c, e = ease("io", (tt -
     <Chove7 c={add3(C, [0, 0, -0.6]) as V3} t={t} k={1} r={6.5} h={6.2} n={520} fora={(x, z) => foraG(MUDA[0] + 0.1, MUDA[2], 0.74)(x, z) || Math.hypot(x - cam.p[0], z - cam.p[2]) < 1.2} /></> }; };
 
 const I0 = em(19, 10, 1, 0.16);
-export const C19: Plano7[] = [
+export const C19: Plano7[] = [...S19, 
   { id: "19a", cidade: true, hora: 16.2, semGente: ["casa"], sem: ["transito"], t0: em(19, 1, 0, -0.2), f: p19a }, { id: "19b", cidade: true, hora: 11, sem: ["transito", "passeio"], t0: em(19, 2, 0, -0.16), f: p19b },
   { ...porta, id: "19c1", t0: em(19, 3, 0, -0.12), f: p19c1 }, { ...porta, id: "19c2", t0: em(19, 4, 0, -0.14), f: p19c2 }, { ...porta, id: "19d1", t0: em(19, 5, 0, -0.18), f: p19d1 }, { ...porta, id: "19d2", t0: palavra(19, 5, "no") - 0.3, f: p19d2 }, { ...porta, id: "19e", t0: em(19, 6, 0, -0.16), f: p19e }, { ...porta, id: "19f1", t0: em(19, 7, 0, -0.12), f: p19f1 }, { ...porta, id: "19f2", t0: em(19, 8, 0, -0.14), f: p19f2 },
   { id: "19g1", t0: em(19, 8, 1, 0.6), f: p19g1 }, { id: "19g2", t0: em(19, 8, 1, 2.0), f: p19g2 }, { id: "19h1", t0: em(19, 9, 0, -0.15), f: p19h1 }, { id: "19h2", t0: em(19, 10, 0, -0.14), f: p19h2 },
