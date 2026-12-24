@@ -1,5 +1,7 @@
 // O QUASE: quase labrador, quase grande, quase obediente. Mora na casa do TOPETE em todos os filmes; este arquivo é o desenho único dele.
 // O que só quem revê acha: a ponta da orelha esquerda dele é chamuscada, a medalha tem o sinal de «quase igual» (≈), e ele tem um topete que quase para em pé.
+import { arte2 } from "../pecas/arte";
+import { Quase as QuaseNovo } from "../pecas/cachorro/quase";
 import React from "react";
 import * as THREE from "three";
 import { PI, V3, mix } from "../v4/num";
@@ -28,7 +30,7 @@ const tagT = desenho("tag-quase", 1, 1, 300, (g) => { g.fillStyle = "#ffcf3a"; g
 const tagG = (() => { const g = new THREE.SphereGeometry(0.5, 36, 24), p = g.attributes.position, u = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) + 0.5, p.getY(i) + 0.5); return g; })();
 
 export type QuaseP = { p?: V3; ry?: number; r?: V3; s?: number; t: number; f?: Cara; cab?: V3; /** −1 para trás .. 1 em pé; [esquerda da tela quando de frente, direita] */ ore?: [number, number]; pose?: "senta" | "quatro" | "deita"; /** fase do passo e amplitude */ passo?: [number, number]; rabo?: number; maos?: [V3 | null, V3 | null]; topete?: number; seed?: number; cabP?: V3; balanco?: number; /** 0 novo, 1 meia-idade, 2 hoje */ idade?: 0 | 1 | 2; /** a ponta da orelha só queimou há dois anos */ inteira?: boolean; /** sentado: rabo estendido no chão atrás; 0 = encostado, 1 = erguido para bater */ raboBate?: number };
-export const Quase: React.FC<QuaseP> = ({ p = [0, 0, 0], ry = 0, r, s = 1, t, f = {}, cab = [0, 0, 0], ore = [0, 0], pose = "senta", passo = [0, 0], rabo = 0, maos = [null, null], topete = 0, seed = 0, cabP = [0, 0, 0], balanco = 0, idade = 2, inteira, raboBate }) => {
+const QuaseVelho: React.FC<QuaseP> = ({ p = [0, 0, 0], ry = 0, r, s = 1, t, f = {}, cab = [0, 0, 0], ore = [0, 0], pose = "senta", passo = [0, 0], rabo = 0, maos = [null, null], topete = 0, seed = 0, cabP = [0, 0, 0], balanco = 0, idade = 2, inteira, raboBate }) => {
   const C = cabeca(CAB), sen = pose === "senta", dei = pose === "deita", B = cabeca(sen ? SENTA : DEITA), resp = 0.012 * Math.sin(t * 1.7 + seed), g4 = Math.sin(passo[0]) * passo[1];
   const by = sen ? 0.5 : dei ? 0.33 : 0.66, hp: V3 = sen ? [cabP[0], 1.24 + resp + cabP[1], 0.13 + cabP[2]] : dei ? [cabP[0], 0.5 + resp + cabP[1], 0.8 + cabP[2]] : [cabP[0], 1.08 + resp + 0.03 * Math.abs(g4) + cabP[1], 0.66 + cabP[2]];
   const pes = (i: number, tr: boolean): V3 => { const k = i ? 1 : -1, fa = passo[0] + (i ? PI : 0) + (tr ? PI * 0.9 : 0), sw = Math.sin(fa) * passo[1], up = Math.max(0, Math.cos(fa)) * passo[1]; return dei ? [k * 0.24, 0.08, tr ? -0.32 : 0.86] : [k * 0.21, 0.09 + 0.26 * up, (tr ? -0.42 : 0.42) + 0.34 * sw]; };
@@ -50,6 +52,8 @@ export const Quase: React.FC<QuaseP> = ({ p = [0, 0, 0], ry = 0, r, s = 1, t, f 
     </group>
   </group></Traco.Provider>);
 };
+/** arte 2: o cachorro da peça (src/pecas/cachorro), mesmas poses e medidas */
+export const Quase: React.FC<QuaseP> = (q) => (arte2() ? <QuaseNovo {...q} /> : <QuaseVelho {...q} />);
 /** topo da cabeça no mundo (pose «quatro» ou «senta»): onde o pombo pousa */
 export const topoQ = (p: V3, ry: number, s: number, cabP: V3 = [0, 0, 0], pose: "quatro" | "senta" = "quatro"): V3 => { const y = (pose === "senta" ? 1.24 : 1.08) + cabP[1] + 0.4, z = (pose === "senta" ? 0.13 : 0.66) + cabP[2]; return [p[0] + Math.sin(ry) * z * s, p[1] + y * s, p[2] + Math.cos(ry) * z * s]; };
 void INK; void Tubo; void dobra;
