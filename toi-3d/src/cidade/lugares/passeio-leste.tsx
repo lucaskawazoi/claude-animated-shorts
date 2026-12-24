@@ -4,4 +4,4 @@ import type { LugarDef, PV } from "../lugar";
 import type { Obra } from "../obra";
 const fixo = (_o: Obra) => {};
 const Vivo: React.FC<PV> = () => null;
-export const LUGAR: LugarDef = { nome: "passeio-leste", centro: [0, 0, 0], raio: 600, fixo, Vivo, quem: {} };
+export const LUGAR: LugarDef = { nome: "passeio-leste", dorme: [23.5, 5], centro: [0, 0, 0], raio: 600, fixo, Vivo, quem: {} };
