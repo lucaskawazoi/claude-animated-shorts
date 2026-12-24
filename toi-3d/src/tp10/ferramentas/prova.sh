@@ -1,0 +1,3 @@
+#!/bin/bash
+# prova.sh [plano…]: monta cada plano na arte 2 sem placa de vídeo; acusa peça que quebra antes de gastar a fila do estúdio
+cd "$(dirname "$(realpath "$0")")/../../.." && S="$PWD/.prova.cjs" && node_modules/.bin/esbuild src/tp10/ferramentas/prova.tsx --bundle --platform=node --format=cjs --jsx=automatic "--alias:@react-three/fiber=./src/tp10/ferramentas/r3f-falso.ts" '--define:process.env.NODE_ENV="development"' --resolve-extensions=.ts,.tsx,.mjs,.js,.json --loader:.png=dataurl --loader:.svg=dataurl --log-level=error --outfile="$S" && sed -i "s/if (!pronta) throw espera/if (0) throw espera/" "$S" && apoio node --max-old-space-size=6000 "$S" "$@"; r=$?; [ -n "$FICA" ] || rm -f "$S"; exit $r
