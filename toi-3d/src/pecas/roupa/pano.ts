@@ -7,19 +7,21 @@ import { cl, rnd, sm } from "../../v4/num";
 
 const TAU = Math.PI * 2;
 export const gs = (x: number, s: number) => Math.exp(-(x * x) / (2 * s * s));
+/** a ponta arredondada (cabeça do ombro) repete o desenho de volta: sem isto a trama some ali e vira um boné liso */
+const TAMPA = [0.11, 0.05];
 /** superfície em volta de um eixo: n anéis × m gomos. x = volta (−0,5..0,5, com 0 no lado oposto à `frente` do começo), u = 0..1 ao longo */
 export class Pano {
   g = new THREE.BufferGeometry(); P: Float32Array; N: Float32Array; /** centro, normal e lado de cada anel */ C: Float32Array; A: Float32Array; B: Float32Array; T: Float32Array;
   constructor(public n: number, public m: number, v0 = 0, v1 = 1, /** barra virada para dentro nas pontas: [começo, fim]; falso = fecha arredondado */ public oca: [boolean, boolean] = [true, false]) {
     const L = (n + 4) * (m + 1); this.P = new Float32Array(L * 3); this.N = new Float32Array(L * 3); [this.C, this.A, this.B, this.T] = [0, 0, 0, 0].map(() => new Float32Array(n * 3)) as any; const uv = new Float32Array(L * 2), ix: number[] = [];
-    for (let i = 0; i < n + 4; i++) for (let j = 0; j <= m; j++) { const k = i * (m + 1) + j; uv[k * 2] = j / m; uv[k * 2 + 1] = v0 + (v1 - v0) * cl((i - 2) / (n - 1)); if (i < n + 3 && j < m) { const b = k + m + 1; ix.push(k, k + 1, b, b, k + 1, b + 1); } }
+    for (let i = 0; i < n + 4; i++) for (let j = 0; j <= m; j++) { const k = i * (m + 1) + j; uv[k * 2] = j / m; uv[k * 2 + 1] = v0 + (v1 - v0) * (i < 2 && !oca[0] ? TAMPA[i] : i > n + 1 && !oca[1] ? 1 - TAMPA[n + 3 - i] : cl((i - 2) / (n - 1))); if (i < n + 3 && j < m) { const b = k + m + 1; ix.push(k, k + 1, b, b, k + 1, b + 1); } }
     this.g.setAttribute("position", new THREE.BufferAttribute(this.P, 3)); this.g.setAttribute("normal", new THREE.BufferAttribute(this.N, 3)); this.g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); this.g.setIndex(ix); this.g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
   }
   /** só o eixo e as direções de cada anel (a dobra precisa delas para saber qual é o lado de dentro) */
   eixo(pts: THREE.Vector3[], frente: THREE.Vector3) { const { n, C, A, B, T } = this, t = new THREE.Vector3(), N = frente.clone(), b = new THREE.Vector3();
     for (let i = 0; i < n; i++) { t.copy(pts[Math.min(n - 1, i + 1)]).sub(pts[Math.max(0, i - 1)]); if (t.lengthSq() < 1e-12) t.set(0, 1, 0); t.normalize(); N.addScaledVector(t, -N.dot(t)); if (N.lengthSq() < 1e-8) N.set(t.y, -t.x, 0.01).addScaledVector(t, -(t.y * t.y - t.x * t.x)); N.normalize(); b.crossVectors(t, N); pts[i].toArray(C, i * 3); N.toArray(A, i * 3); b.toArray(B, i * 3); t.toArray(T, i * 3); } return this; }
   /** ângulo (rad) em que a direção `d` aparece no anel `i` */
-  lado(d: THREE.Vector3, i: number) { const k = i * 3; return Math.atan2(d.x * this.B[k] + d.y * this.B[k + 1] + d.z * this.B[k + 2], d.x * this.A[k] + d.y * this.A[k + 1] + d.z * this.A[k + 2]); }
+  lado(d: THREE.Vector3, i: number) { const k = Math.max(0, Math.min(this.n - 1, Math.round(i))) * 3; return Math.atan2(d.x * this.B[k] + d.y * this.B[k + 1] + d.z * this.B[k + 2], d.x * this.A[k] + d.y * this.A[k + 1] + d.z * this.A[k + 2]); }
   /** veste: raio [largura, fundo] por anel e dobra por ponto (para fora, em unidades) */
   pele(rad: (u: number, i: number) => [number, number], dobra: (i: number, j: number, u: number, a: number) => number, grossa = 0.03) { const { n, m, P, C, A, B, T, oca } = this, w = m + 1;
     const anel = (lin: number, i: number, kr: number, dt: number, com: number) => { const [r, rz] = rad(i / (n - 1), i), c = i * 3; let k = lin * w * 3; for (let j = 0; j <= m; j++) { const a = ((j % m) / m) * TAU, s = Math.sin(a), q = Math.cos(a), h = com ? dobra(i, j % m, i / (n - 1), a) * com : 0, x = (r * kr + h) * s, z = (rz * kr + h) * q; for (let e = 0; e < 3; e++) P[k++] = C[c + e] + B[c + e] * x + A[c + e] * z + T[c + e] * dt; } };
