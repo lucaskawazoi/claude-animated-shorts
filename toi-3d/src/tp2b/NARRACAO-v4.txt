@@ -1,0 +1,572 @@
+   0.00–   3.59  c01  E se você ficasse mais forte a cada pessoa que acredita em você?
+   4.04–   6.27  c01  Com uma, você carrega uma mochila.
+   6.46–   9.08  c01  Com um milhão, você segura uma ponte.
+   9.37–  11.56  c01  De cada pessoa, sai um fio de luz.
+  11.81–  13.82  c01  Em cima da ponte, tem um ônibus.
+  14.06–  15.76  c01  Na última janela, a sua irmã.
+  16.05–  17.83  c01  Ela é a única que não está com medo.
+  18.05–  20.55  c01  Ela está desenhando o seu topete no vidro.
+  20.84–  23.88  c01  Só que, lá embaixo, as pessoas estão parando de acreditar.
+  24.22–  25.32  c01  Um fio arrebenta.
+  25.51–  26.45  c01  Depois, dez.
+  26.60–  27.35  c01  Depois, mil.
+  28.20–  29.38  c01  Essa ponte vai cair.
+  29.67–  32.96  c01  E, para salvar a sua irmã, vai faltar uma pessoa acreditar.
+  33.18–  33.78  c01  Só uma.
+  34.50–  37.70  c01  Um mês antes, você não abria nem um pote de azeitona.
+  38.20–  39.54  c02  “Tentativa quarenta.”
+  39.94–  42.55  c02  O pote da cantina está fechado há doze anos.
+  42.84–  46.43  c02  A professora de ginástica tentou, e agora dá aula de xadrez.
+  46.87–  50.25  c02  Um campeão de levantamento de peso tentou, e foi vaiado.
+  50.71–  52.06  c02  Naquela escola, nada abre.
+  52.45–  54.98  c02  Até a saída de emergência do ônibus é de rosca.
+  55.47–  57.44  c02  E você é o mais fraco de todos.
+  57.78–  60.31  c02  Na chamada, o professor Gil pula o seu nome.
+  60.60–  62.12  c02  Você responde assim mesmo.
+  62.62–  64.60  c02  Mas você tenta o pote todo dia.
+  65.06–  67.70  c02  Você só queria abrir uma vez, com todo mundo olhando.
+  67.94–  70.40  c02  Em casa, você treina no tubo da pasta de dente.
+  70.74–  72.35  c02  Por enquanto, o tubo está ganhando.
+  72.57–  74.95  c02  O Teo, o seu melhor amigo, filma.
+  75.17–  76.29  c02  A tampa não mexe.
+  76.63–  80.25  c02  Você vira para a Duda, que está sempre atrás de você na fila, e diz:
+  80.28–  80.96  c02  “Quase.”
+  81.55–  83.05  c02  E a Duda ri pelo nariz.
+  83.79–  85.38  c02  É a melhor parte do seu dia.
+  85.67–  87.92  c02  Depois, você entra no banheiro e abre a torneira.
+  88.17–  89.33  c02  Para ninguém ouvir.
+  90.92–  93.02  c03  Do lado de fora da porta, alguém bate.
+  93.23–  95.60  c03  “Ele está lavando a mão”, diz a sua irmã.
+  96.06–  99.38  c03  A Lia tem oito anos, e dá essa desculpa por você todo dia.
+  99.83– 101.54  c03  “Quem?”, pergunta um menino.
+ 101.83– 103.07  c03  “O fraquinho do pote?”
+ 103.25– 105.98  c03  “Ele é o mais forte do mundo”, diz a Lia.
+ 106.20– 107.68  c03  Ela não está sendo boazinha.
+ 107.90– 108.92  c03  Ela tem certeza.
+ 109.14– 111.32  c03  E aí acontece uma coisa que só você vê.
+ 111.89– 114.52  c03  Do peito dela sai um fio de luz, cor-de-rosa.
+ 114.70– 116.19  c03  Ele passa por baixo da porta.
+ 117.08– 120.00  c03  E o seu topete, que vive caído, levanta a ponta.
+ 120.68– 123.18  c03  No seu peito também tem um fiozinho, verde.
+ 123.33– 124.34  c03  Mas esse é da blusa.
+ 124.52– 125.78  c03  Você fecha a torneira.
+ 126.07– 128.32  c03  E a torneira sai inteira na sua mão.
+ 131.65– 132.66  c03  É assim que funciona:
+ 132.81– 135.43  c03  quem acredita em alguém empresta a força que tem.
+ 135.76– 137.65  c03  Com a Lia, você tem a força da Lia.
+ 137.87– 139.85  c03  E a Lia já quebrou quatro torneiras.
+ 140.45– 142.53  c04  Faltam vinte e nove dias para a ponte.
+ 142.68– 144.13  c04  Só você ainda tenta o pote.
+ 144.32– 145.48  c04  E a Duda, atrás.
+ 145.70– 148.11  c04  O professor Gil anota tudo num caderno.
+ 148.33– 151.48  c04  Ele vai escrever “quarenta e uma”, e a caneta para no ar.
+ 152.12– 153.29  c04  Ele volta uma página.
+ 153.48– 154.27  c04  Volta outra.
+ 154.60– 157.15  c04  Naquela escola, todo mundo tentou uma vez.
+ 157.44– 159.33  c04  Só um nome está em todas as páginas.
+ 159.52– 162.14  c04  O professor Gil não acredita em ninguém há vinte anos.
+ 162.33– 164.37  c04  “Um dia abre”, ele diz.
+ 164.81– 166.56  c04  E os vinte anos saem de uma vez.
+ 167.25– 169.71  c04  Um fio dourado, da grossura de um braço.
+ 170.65– 172.17  c04  As colheres começam a tremer.
+ 172.39– 173.77  c04  O seu tênis risca o chão.
+ 174.61– 175.64  c04  A tampa não mexe.
+ 175.98– 177.00  c04  A tampa não mexe.
+ 177.67– 178.55  c04  A tampa mexe.
+ 179.55– 179.96  c04  Clic.
+ 181.97– 182.80  c04  Duas pessoas.
+ 183.37– 187.38  c04  Faltam só novecentas e noventa e nove mil, novecentas e noventa e oito.
+ 188.05– 189.74  c05  E o recreio inteiro grita gol.
+ 191.89– 195.03  c05  O cheiro de doze anos derruba o Teo, que não para de filmar.
+ 195.32– 197.77  c05  Lá dentro, tem onze azeitonas e uma aliança.
+ 197.99– 200.99  c05  A dona Nora, da cantina, procura essa aliança há doze anos.
+ 201.14– 201.82  c05  “Achei.
+ 201.86– 202.49  c05  Achei.”
+ 202.78– 204.18  c05  Ela fala tudo duas vezes.
+ 204.59– 207.61  c05  Há doze anos, ela diz que quem perdeu foi o marido.
+ 207.90– 210.33  c05  Naquele dia, ele volta a ganhar sobremesa.
+ 210.73– 212.89  c05  “Estava frouxo”, diz o Teo, do chão.
+ 213.13– 215.23  c05  Você vira para trás, para falar com a Duda.
+ 215.42– 217.90  c05  Só que, dessa vez, não tem nenhum “quase” para dizer.
+ 218.09– 220.16  c05  E o lugar dela na fila está vazio.
+ 220.48– 222.14  c05  Ela mesma nunca tentou o pote.
+ 222.43– 224.61  c05  Você não faz ideia do que ela faz naquela fila.
+ 225.30– 226.78  c5c  Em casa, nada mudou.
+ 227.15– 231.35  c5c  A sua avó te ama mais do que tudo, e ainda corta a sua carne.
+ 231.80– 233.25  c5c  “Você acredita em mim, vó?”
+ 233.59– 235.27  c5c  “Claro que acredito, meu filho.”
+ 235.56– 237.03  c5c  E corta a batata também.
+ 237.48– 243.33  c5c  A sua mãe sai para trabalhar quando você vai dormir, e volta quando você acorda, com as mãos pretas de graxa.
+ 243.57– 245.90  c5c  Faz anos que você quer perguntar o que ela faz.
+ 246.14– 250.55  c5c  Toda manhã, morta de sono, ela se abaixa e amarra o seu tênis.
+ 250.89– 251.92  c5c  Com dois nós.
+ 252.26– 253.87  c5c  “Você acredita em mim, mãe?”
+ 254.16– 255.30  c5c  Ela puxa o laço.
+ 255.52– 257.33  c5c  “Eu acredito em nó bem dado.”
+ 257.77– 260.06  c5c  Agora, quem leva a mochila da Lia é você.
+ 260.55– 263.85  c5c  E é uma mochila pesada, porque a Lia coleciona pedras.
+ 264.66– 267.47  c06  Na manhã seguinte, a turma toda acredita em você.
+ 267.91– 270.59  c06  Na chamada, o professor Gil começa por você.
+ 270.98– 272.14  c06  Você conta os fios:
+ 272.25– 273.14  c06  vinte e nove.
+ 273.43– 274.58  c06  A turma tem trinta.
+ 274.69– 275.62  c06  Falta a Duda.
+ 275.86– 278.15  c06  Você empurra a porta da escola, para ela ver.
+ 278.59– 281.95  c06  Até ontem, você esperava alguém passar, e entrava atrás.
+ 282.27– 283.13  c06  A porta abre.
+ 283.32– 284.93  c06  E sai inteira na sua mão.
+ 285.27– 286.79  c06  A Duda passa pelo buraco.
+ 286.94– 287.95  c06  “Obrigada.”
+ 288.10– 288.64  c06  E só.
+ 289.07– 292.60  c06  Naquela escola, bola que cai do lado da oitava série não volta.
+ 292.89– 295.54  c06  São seis anos de bola, numa sala trancada.
+ 295.93– 298.46  c06  Quem tem a chave é o Caio, o maior da escola.
+ 298.70– 300.95  c06  Você vai pedir a do Teo, com educação.
+ 301.24– 304.17  c06  O Caio se tranca lá dentro, com mais sete segurando a porta.
+ 304.46– 306.08  c06  Dessa vez, você só bate.
+ 306.32– 306.81  c06  Toc.
+ 307.80– 308.75  c06  A porta cai.
+ 309.75– 310.69  c06  E sai tudo:
+ 310.82– 314.35  c06  trezentas e doze bolas, com a oitava série em cima.
+ 316.39– 318.92  c06  “Estava frouxa”, você diz.
+ 319.26– 320.79  c06  O Caio olha para a porta.
+ 321.08– 322.48  c06  Olha para a própria mão.
+ 322.73– 323.99  c06  E te entrega a chave.
+ 324.44– 327.44  c06  No recreio, a bola vai parar embaixo do carro do professor Gil.
+ 327.73– 328.84  c06  Você levanta o carro.
+ 329.06– 331.33  c06  O professor Gil está dentro, corrigindo prova.
+ 331.62– 332.93  c06  Ele nem levanta os olhos.
+ 333.08– 334.08  c06  “Na mesma vaga.”
+ 334.23– 335.32  c06  O Teo larga o celular.
+ 335.43– 336.46  c06  “Não acredito!”
+ 336.80– 339.51  c06  O fio dele apaga, e o carro desce até o seu joelho.
+ 339.76– 340.92  c06  “É modo de falar!”
+ 341.21– 342.01  c06  O fio volta.
+ 342.23– 344.30  c06  E é assim que você aprende a última regra:
+ 344.54– 346.81  c06  quem para de acreditar tira a força na hora.
+ 347.14– 351.07  c06  Você dá a volta no pátio com o carro na cabeça, e a turma inteira atrás.
+ 351.36– 353.91  c06  O professor Gil corrige mais quatro provas.
+ 354.20– 356.31  c06  Você passa na frente da Duda duas vezes.
+ 356.54– 358.00  c06  Ela olha, e não ri.
+ 358.55– 360.71  c07  No sábado, já é a escola inteira:
+ 360.93– 362.10  c07  quatrocentos fios.
+ 362.39– 364.87  c07  E, de dentro da sua casa, só o da Lia.
+ 365.17– 367.44  c07  A cozinha da sua avó nunca pegou sol.
+ 367.73– 369.09  c07  A janela dá para um muro.
+ 369.27– 372.04  c07  Você se abaixa, segura a casa por baixo, e gira.
+ 372.33– 375.66  c07  A sua avó olha pela janela, como quem muda um sofá de lugar.
+ 375.81– 376.94  c07  “Mais para a esquerda.”
+ 376.97– 377.61  c07  “Mais.”
+ 377.76– 378.38  c07  “Passou.”
+ 378.77– 381.87  c07  O sol entra na cozinha pela primeira vez em quarenta anos.
+ 382.12– 384.86  c07  Ela põe a mão na luz, e fica um tempo assim.
+ 385.14– 387.47  c07  No almoço, a sua carne vem inteira.
+ 387.69– 388.87  c07  E a faca vem junto.
+ 389.06– 390.88  c07  E, do avental dela, sai um fio.
+ 391.03– 395.29  c07  Só que, do outro lado da casa, o sol agora bate na cama da sua mãe.
+ 395.75– 396.91  c07  Ela trabalha de noite.
+ 397.13– 398.24  c07  Ela dorme de dia.
+ 398.46– 399.08  c07  Dormia.
+ 399.26– 402.03  c07  Ela pendura um cobertor na janela, e não diz nada.
+ 402.27– 404.44  c07  Você procura um fio saindo do peito dela.
+ 404.63– 405.09  c07  Nada.
+ 405.24– 407.40  c07  Todo mundo que você conhece acredita em você.
+ 407.69– 409.03  c07  Menos duas pessoas.
+ 409.58– 411.74  c08  Toda noite, a Lia ensaia no banheiro.
+ 412.07– 416.76  c08  Daqui a duas semanas, ela vai cantar sozinha no teatro novo, do outro lado do rio.
+ 417.06– 418.71  c08  Ela nunca cantou para ninguém.
+ 418.94– 419.88  c08  Só para você.
+ 420.88– 424.19  c08  “E se eu errar na frente de todo mundo?”, ela pergunta.
+ 424.30– 426.32  c08  “Você não erra”, você diz.
+ 426.95– 430.27  c08  Com você ali, sentado no chão, a voz dela enche a casa.
+ 430.72– 432.54  c08  Até as marias-chiquinhas levantam.
+ 432.76– 434.20  c08  A música tem sete notas.
+ 439.99– 443.99  c08  Mas sempre aparece alguém te chamando, e você sai antes da última nota.
+ 444.38– 446.63  c08  “Faltou uma”, ela diz para a porta.
+ 446.86– 449.68  c08  De tanto sair antes, você acha que ela nunca chega na última.
+ 449.97– 451.48  c08  Hoje, quem te chama é o Teo.
+ 451.72– 455.10  c08  Em seis anos de futebol, ele sempre foi o último a ser escolhido.
+ 455.39– 456.68  c08  Agora, ele é capitão.
+ 457.01– 458.66  c08  “Eu te escolho”, ele diz.
+ 458.85– 461.07  c08  “A final é na sexta, um dia antes da Lia.”
+ 461.46– 462.80  c08  “Eu vou”, você diz.
+ 462.84– 463.45  c08  “Prometo.”
+ 463.84– 465.59  c08  O cachorro do vizinho traz a bola.
+ 465.73– 466.38  c08  Você joga.
+ 466.57– 467.53  c08  Ele olha para cima.
+ 467.82– 469.09  c08  E senta para esperar.
+ 469.41– 473.69  c08  Naquela semana, as meninas da escola inventam de fazer pulseira de linha.
+ 474.09– 474.82  c08  Para você.
+ 475.11– 477.05  c08  Na quarta, não dá mais para ver o seu braço.
+ 477.50– 480.38  c08  Você agradece uma por uma, com a orelha pegando fogo.
+ 480.91– 483.52  c08  A Duda olha para o seu braço, e torce a manga.
+ 484.43– 489.89  c09  Na quinta-feira, o piano do teatro novo sobe pela janela do quinto andar, pendurado num guindaste.
+ 490.28– 493.07  c09  Embaixo, na calçada, o coral espera para ensaiar.
+ 493.61– 496.55  c09  Doze crianças, o professor Gil, e a Lia.
+ 497.18– 500.27  c09  Do outro lado da cidade, o fio cor-de-rosa dá um tranco.
+ 500.61– 501.43  c09  Você corre.
+ 501.65– 502.63  c09  Por cima do muro.
+ 502.77– 503.86  c09  Por cima do mercado.
+ 503.92– 505.17  c09  Por cima dos telhados.
+ 505.32– 507.15  c09  Você cruza a ponte em três passos.
+ 507.44– 509.31  c09  No terceiro, um parafuso pula.
+ 509.46– 511.38  c09  De noite, alguém vai pôr ele de volta.
+ 511.60– 512.99  c09  Você nunca pensou em quem.
+ 513.28– 515.21  c09  O cabo do guindaste arrebenta.
+ 515.36– 517.43  c09  O piano vira no ar, de boca aberta.
+ 517.58– 522.64  c09  Você pula do poste para o toldo, do toldo para a parede, e da parede para o nada.
+ 523.04– 525.39  c09  E, no meio do nada, você abraça um piano.
+ 526.88– 527.58  c09  Quarto andar.
+ 527.72– 528.28  c09  Terceiro.
+ 528.43– 529.08  c09  Segundo.
+ 529.71– 532.15  c09  Os seus pés abrem dois buracos na calçada.
+ 532.29– 533.62  c09  O piano faz plim.
+ 534.94– 537.25  c09  “Desafinou”, diz o professor Gil.
+ 537.40– 539.28  c09  E a rua inteira canta parabéns.
+ 539.57– 541.20  c09  Ninguém ali faz aniversário.
+ 541.59– 546.20  c09  O campeão de levantamento de peso, aquele que foi vaiado, chega perto do buraco.
+ 546.60– 548.88  c09  “Como é que o senhor segura peso grande?”
+ 549.22– 550.17  c09  “Com o joelho.”
+ 550.46– 552.75  c09  E, dessa vez, a rua aplaude ele.
+ 554.41– 556.07  c09  Agora são cinco mil fios:
+ 556.31– 557.22  c09  o bairro todo.
+ 557.37– 558.86  c09  E você procurando dois.
+ 559.41– 562.22  c10  Na segunda-feira, um trem desce a serra sem freio.
+ 562.51– 566.17  c10  São nove vagões, e a linha acaba numa estação cheia.
+ 566.70– 568.38  c10  Todo mundo corre para um lado.
+ 568.56– 569.91  c10  Você corre para o outro.
+ 570.25– 572.79  c10  Com cinco mil fios, ninguém para um trem.
+ 572.94– 575.02  c10  Você põe as mãos na frente assim mesmo.
+ 575.45– 576.54  c10  E dobra o joelho.
+ 576.96– 577.92  c10  O ferro grita.
+ 578.57– 582.40  c10  Ele te empurra cem metros, duzentos, e o seu tênis pega fogo.
+ 582.74– 583.82  c10  Mas não sai do pé:
+ 584.11– 585.19  c10  são dois nós.
+ 585.48– 589.42  c10  No primeiro vagão, uma mulher abraça um bebê, e olha para você pelo vidro.
+ 589.67– 591.30  c10  Ela nunca te viu na vida.
+ 591.49– 592.85  c10  Ela só pode acreditar.
+ 593.14– 594.62  c10  Depois dela, o vagão.
+ 594.78– 595.91  c10  Depois, a estação.
+ 596.13– 597.10  c10  Depois, a cidade.
+ 597.28– 598.53  c10  Sessenta mil fios.
+ 598.86– 601.24  c10  O trem para com o farol encostado no seu nariz.
+ 601.49– 602.38  c10  Ninguém respira.
+ 603.67– 605.26  c10  O maquinista abre a janelinha.
+ 605.45– 606.72  c10  “Estação Central.
+ 606.88– 608.43  c10  Desembarque pelo lado esquerdo.”
+ 608.89– 611.11  c10  “Eu acho que foi o freio”, você diz.
+ 611.45– 612.99  c10  O maquinista te mostra o freio.
+ 613.28– 614.25  c10  Está na mão dele.
+ 614.68– 616.04  c10  E o bebê bate palma.
+ 616.88– 618.51  c10  Ele nunca tinha batido palma.
+ 619.06– 622.54  c11  Agora, o seu topete não passa mais na porta de casa.
+ 623.00– 626.50  c11  Na sua calçada, tem uma fila de gente com pote na mão.
+ 626.90– 629.14  c11  Ninguém na cidade abre mais nada sozinho.
+ 629.47– 631.06  c11  E o prefeito faz uma conta.
+ 631.35– 633.77  c11  “Para que bombeiro, se a gente tem esse menino?”
+ 634.16– 636.03  c11  Ele manda embora os bombeiros.
+ 636.32– 637.55  c11  Manda embora o guincho.
+ 637.74– 640.09  c11  Manda embora um monte de gente que você nunca viu.
+ 640.62– 644.10  c11  Naquela semana, a sua mãe janta em casa, pela primeira vez em anos.
+ 644.25– 646.03  c11  “Folga?”, você pergunta.
+ 646.56– 647.99  c11  Ela olha para a sua avó.
+ 648.39– 649.19  c11  “Folga.”
+ 649.81– 651.01  c11  Você acha ótimo.
+ 651.56– 653.34  c12  O Teo vira seu secretário.
+ 653.63– 654.88  c12  “Gato na árvore.”
+ 655.03– 656.97  c12  “Quantas pessoas vão estar olhando?”
+ 657.12– 658.34  c12  “A dona do gato.”
+ 658.48– 659.29  c12  “Próximo.”
+ 659.67– 660.69  c12  Não é para aparecer.
+ 660.91– 663.63  c12  É que, com mais gente olhando, você aguenta mais peso.
+ 663.92– 665.61  c12  É o que você diz para você mesmo.
+ 665.95– 668.62  c12  “A dona Nora precisa mudar um armário de lugar.”
+ 668.81– 669.75  c12  “Quantas?”
+ 669.93– 671.74  c12  A dona Nora está ali do lado.
+ 671.79– 672.92  c12  “Não precisa.
+ 673.06– 674.17  c12  Não precisa.”
+ 674.41– 676.62  c12  “E sexta, às quatro, a final.”
+ 676.84– 680.50  c12  “Sexta, às quatro, eu vou levantar a roda-gigante, na televisão.”
+ 680.79– 683.02  c12  O Teo olha para a prancheta por um tempo.
+ 683.24– 684.28  c12  E risca a final.
+ 684.62– 688.80  c12  Na sexta, às quatro, o país inteiro vê você levantar a roda-gigante.
+ 689.09– 692.30  c12  Na sexta, às quatro, o Teo entra em campo com um a menos.
+ 692.60– 695.40  c12  No banco, tem uma camisa com o seu número, passada a ferro.
+ 695.65– 696.46  c12  Nove a zero.
+ 696.91– 698.89  c12  Naquela noite, um dos seus fios apaga.
+ 699.07– 700.63  c12  Você tem tantos que nem repara.
+ 700.78– 701.99  c12  O Teo abre o celular.
+ 702.38– 704.79  c12  Quarenta vídeos seus, perdendo para um pote.
+ 704.89– 705.83  c12  Ele posta o pior.
+ 706.05– 708.56  c12  Três minutos depois, ele se arrepende, e apaga.
+ 708.85– 710.15  c12  Mas alguém já copiou.
+ 710.70– 713.59  c13  E a mochila da Lia voltou para as costas da Lia.
+ 714.04– 715.24  c13  Pesa demais para ela.
+ 715.53– 720.24  c13  Então, toda manhã, ela tira uma pedra da coleção, e deixa na calçada.
+ 720.78– 723.53  c13  Uma pedra em cada esquina, de casa até a escola.
+ 723.87– 725.77  c13  Você passa por cima, e nem vê.
+ 726.30– 729.41  c13  Naquela noite, ela entra no seu quarto com um papel dobrado.
+ 729.71– 730.62  c13  É um desenho:
+ 731.02– 733.38  c13  uma cadeira na primeira fila, com um topete.
+ 733.57– 735.20  c13  “É amanhã, às oito.
+ 735.65– 736.98  c13  Eu vou cantar sozinha.”
+ 737.44– 739.64  c13  Você está na janela, contando fios.
+ 739.93– 741.67  c13  “Quantas pessoas vão estar olhando?”
+ 741.97– 743.09  c13  Ela pensa um pouco.
+ 743.38– 744.37  c13  “Você.”
+ 745.07– 748.17  c14  No sábado, você sai de casa cedo, de cabelo penteado.
+ 748.39– 750.74  c14  O fiozinho verde da blusa está mais solto.
+ 751.07– 752.96  c14  O teatro fica do outro lado do rio.
+ 753.25– 754.75  c14  É só atravessar a ponte.
+ 755.00– 756.75  c14  No meio da ponte, tem uma festa.
+ 756.90– 757.76  c14  É para você.
+ 757.91– 761.11  c14  Três mil pessoas ali, e o país inteiro pela televisão.
+ 761.40– 762.50  c14  Um milhão de fios.
+ 762.89– 764.47  c14  Tem até uma faixa com o seu nome.
+ 764.62– 766.02  c14  O prefeito escreveu errado.
+ 766.52– 768.55  c14  E você só pensa nos que faltam.
+ 769.00– 770.21  c14  A sua mãe não veio.
+ 770.43– 771.56  c14  A Duda não veio.
+ 772.01– 775.32  c14  E, no lugar onde o Teo sempre fica, filmando, não tem ninguém.
+ 775.65– 778.50  c14  Se eles vão acreditar um dia, é hoje.
+ 778.72– 780.52  c14  Faltam cinco minutos para as oito.
+ 780.62– 782.88  c14  “Só cinco minutos”, você pensa.
+ 783.33– 785.43  c14  “A Lia nunca chega na última mesmo.”
+ 785.62– 786.25  c14  E fica.
+ 786.71– 788.39  c14  No teatro, a cortina abre.
+ 788.58– 790.83  c14  Na primeira fila, tem uma cadeira vazia.
+ 791.16– 794.26  c14  Na segunda fila do coral, tem uma menina que você conhece.
+ 794.56– 796.32  c14  A Duda canta ali há dois anos.
+ 796.72– 797.77  c14  Você nunca perguntou.
+ 798.11– 801.18  c14  A Lia procura a cadeira, e canta assim mesmo.
+ 808.88– 809.72  c14  Seis notas.
+ 809.96– 810.61  c14  E para.
+ 810.90– 813.56  c14  A plateia acha que acabou, e aplaude de pé.
+ 814.75– 817.01  c14  Só o professor Gil sabe que faltou uma.
+ 817.41– 820.43  c14  Na ponte, no meio da festa, você sente um puxão.
+ 821.36– 822.52  c14  Um fio arrebentou.
+ 822.77– 824.96  c14  Você olha para cima, e conta os seus.
+ 825.10– 825.75  c14  Um milhão.
+ 826.00– 827.07  c14  Não falta nenhum.
+ 828.33– 830.38  c15  Os cinco minutos viram uma hora.
+ 830.60– 834.56  c15  Às nove, três mil pessoas pulam em cima da ponte, no mesmo ritmo.
+ 835.01– 840.79  c15  O ônibus do coral, com o professor Gil no volante, tenta voltar para casa, e para no meio da festa.
+ 841.04– 842.38  c15  Um parafuso se solta.
+ 842.57– 843.34  c15  Depois, outro.
+ 843.52– 845.36  c15  Faz cinco noites que ninguém aperta.
+ 845.58– 846.44  c15  A ponte dobra.
+ 847.49– 849.04  c15  Todo mundo corre para a margem.
+ 849.33– 850.32  c15  Bombeiro, não tem.
+ 850.72– 852.05  c15  O prefeito mandou embora.
+ 852.34– 853.58  c15  E o ônibus não sai:
+ 853.83– 854.89  c15  a porta entortou.
+ 855.23– 857.03  c15  Você pula para baixo da ponte.
+ 857.37– 859.17  c15  Um cabo de aço vem chicoteando.
+ 859.53– 860.40  c15  Você abaixa.
+ 860.54– 861.08  c15  Vem outro.
+ 861.11– 862.34  c15  Você corre por cima dele.
+ 862.49– 865.29  c15  Você cai em pé no pilar, abre os braços, e segura.
+ 865.58– 866.98  c15  E, do país inteiro, eles chegam.
+ 867.16– 870.39  c15  Um milhão de fios, por cima das casas, por cima dos morros.
+ 870.53– 872.04  c15  Para você, a noite vira dia.
+ 872.28– 875.16  c15  E, nessa luz, você vê que tem mais alguém ali embaixo.
+ 875.45– 877.92  c15  Pendurada numa corda, com uma chave inglesa.
+ 878.26– 879.66  c15  Com as mãos pretas de graxa.
+ 879.96– 880.58  c15  “Mãe?”
+ 881.27– 882.67  c15  “Levanta mais um palmo.”
+ 882.96– 884.81  c15  É isso que a sua mãe faz de noite.
+ 885.10– 889.83  c15  Há quinze anos, ela aperta os parafusos da ponte, um por um, para a cidade passar em cima.
+ 890.16– 891.87  c15  Mandaram ela embora por sua causa.
+ 892.09– 893.27  c15  Ela veio assim mesmo.
+ 893.46– 894.21  c15  Você segura.
+ 894.40– 895.21  c15  Ela aperta.
+ 895.40– 896.54  c15  Um parafuso escapa.
+ 896.72– 897.94  c15  Você chuta de volta.
+ 898.18– 899.02  c15  Ela nem olha:
+ 899.31– 900.29  c15  a mão já está lá.
+ 900.51– 902.60  c15  Um cabo passa por cima da sua cabeça.
+ 902.89– 904.58  c15  Ela pega no ar, e dá dois nós.
+ 904.87– 905.87  c15  A ponte sobe.
+ 906.12– 907.95  c15  Na margem, três mil pessoas gritam.
+ 908.97– 910.99  c15  Por um minuto, vocês dois estão ganhando.
+ 911.33– 913.61  c15  Ela olha para você, e quase sorri.
+ 914.01– 915.66  c15  “Só falta um parafuso.”
+ 916.21– 919.33  c16  Longe dali, um menino deitado na cama vê dois vídeos.
+ 919.62– 921.43  c16  Num, você segura uma ponte.
+ 921.72– 924.15  c16  No outro, você perde para um pote de azeitona.
+ 924.44– 926.06  c16  Ele escreve três palavras.
+ 926.21– 927.32  c16  “Isso é IA.”
+ 927.61– 928.63  c16  Um fio arrebenta.
+ 929.31– 930.23  c16  Depois, dez.
+ 930.42– 931.35  c16  Depois, mil.
+ 932.43– 933.40  c16  “É mentira.”
+ 933.53– 934.64  c16  “Eu já sabia.”
+ 934.82– 936.04  c16  “Conta os dedos dele.”
+ 936.23– 937.81  c16  Você olha para a sua mão.
+ 938.43– 939.28  c16  Quatro dedos.
+ 939.39– 940.46  c16  Sempre foram quatro.
+ 940.75– 943.96  c16  Na margem, três mil pessoas estão te vendo com os próprios olhos.
+ 944.21– 945.52  c16  Elas olham para você.
+ 945.74– 947.93  c16  E olham para o celular, para ter certeza.
+ 948.07– 950.22  c16  “Desce devagar!”, grita a sua mãe.
+ 950.61– 952.54  c16  “Na água, o ônibus boia!”
+ 953.26– 956.89  c16  Você vai baixando a ponte até o rio, como quem põe um bebê no berço.
+ 957.52– 958.36  c16  Falta bem pouco.
+ 958.54– 959.87  c16  E a ponte está por um fio.
+ 960.11– 961.19  c16  É o da sua avó.
+ 961.82– 965.15  c16  Lá da margem, ela vê os seus braços tremendo, e tampa os olhos.
+ 965.22– 966.40  c16  “Cuidado, meu filho!”
+ 966.62– 967.95  c16  Ela nunca te amou tanto.
+ 968.48– 970.49  c16  Mas, por um segundo, ela não acredita.
+ 971.99– 975.97  c16  A ponte entra na água, com o ônibus em cima, e puxa os postes junto.
+ 976.30– 978.10  c16  A cidade inteira fica sem luz.
+ 980.10– 981.90  c17  O seu topete cai no olho.
+ 982.44– 985.24  c17  Um milhão de pessoas decidiu que você era mentira.
+ 985.46– 987.38  c17  Você olha para cima, e conta.
+ 987.67– 988.29  c17  Zero.
+ 991.93– 992.89  c17  O rio te puxa.
+ 993.26– 995.16  c17  E leva as pulseiras, uma por uma.
+ 995.97– 997.39  c17  E alguma coisa não deixa.
+ 997.63–1000.52  c17  No seu pé, tem uma corda, amarrada no tênis.
+1000.57–1001.48  c17  Com dois nós.
+1001.73–1003.82  c17  Ela amarrou enquanto você contava.
+1004.06–1007.50  c17  Lá em cima, no escuro, a sua mãe segura a outra ponta.
+1007.89–1010.31  c17  Um mês inteiro, você procurou o fio dela no alto.
+1010.76–1012.42  c17  Estava no seu pé, toda manhã.
+1012.76–1014.52  c17  “Vai”, ela diz.
+1014.86–1016.33  c17  “Eu seguro as pontas.”
+1016.55–1019.31  c17  E aí você vê que, atrás de você, tem uma luz.
+1019.46–1020.19  c17  Fraquinha.
+1020.34–1021.14  c17  Cor-de-rosa.
+1021.36–1022.16  c17  Não era zero.
+1022.45–1023.07  c17  Era um.
+1023.90–1025.94  c17  Você tenta lembrar quando foi que ele chegou.
+1026.23–1027.40  c17  Ele estava na ponte.
+1027.59–1028.48  c17  Estava no trem.
+1028.58–1029.22  c17  Na casa.
+1029.33–1029.78  c17  No carro.
+1029.84–1030.65  c17  No pote.
+1031.45–1033.77  c18  Você pega o fio com a mão, e ele treme.
+1034.06–1034.84  c18  É música.
+1040.23–1042.13  c18  No escuro, não dá para ver o ônibus.
+1042.32–1044.22  c18  Mas o fio sabe onde ela está.
+1044.51–1049.50  c18  Você vai, uma mão depois da outra, com a água na cintura, depois no peito.
+1049.75–1051.90  c18  Lá dentro, a água já cobriu os bancos.
+1052.15–1054.46  c18  Doze crianças cantam, em pé no encosto.
+1054.68–1056.81  c18  A Duda segura os dois menores no colo.
+1057.14–1059.99  c18  O professor Gil rege, de paletó molhado.
+1060.14–1060.96  c18  “De novo.
+1061.07–1061.83  c18  Do começo.”
+1062.02–1065.80  c18  A sua mão bate no teto do ônibus, e acha a saída de emergência.
+1066.09–1067.93  c18  É uma tampa redonda, de rosca.
+1068.17–1069.37  c18  Você conhece essa tampa.
+1069.47–1070.16  c18  Você gira.
+1071.15–1071.64  c18  Nada.
+1071.83–1073.52  c18  Com a Lia, você tem a força da Lia.
+1073.74–1074.87  c18  Falta uma pessoa.
+1075.42–1076.86  c19  Você olha para a margem.
+1077.25–1078.54  c19  Está tudo apagado.
+1078.69–1079.86  c19  Ninguém está olhando.
+1080.86–1082.21  c19  Você tenta de novo.
+1082.84–1083.32  c19  Nada.
+1084.64–1086.35  c19  Você encosta a testa na tampa.
+1086.54–1089.97  c19  E aí você vê, no meio do seu peito, uma ponta solta.
+1090.26–1091.31  c19  Um fiozinho verde.
+1091.46–1092.43  c19  Não era da blusa.
+1092.62–1094.23  c19  Foi esse que arrebentou às oito.
+1094.45–1096.52  c19  Todos os outros fios vinham para você.
+1096.86–1098.41  c19  Esse ia de você para a Lia.
+1099.04–1103.88  c19  Do outro lado da tampa, ela sobe nos ombros do professor Gil, e põe as duas mãos.
+1104.07–1106.03  c19  Ela carregou aquela mochila sozinha.
+1106.32–1108.21  c19  Ela cantou para uma cadeira vazia.
+1108.45–1110.10  c19  Faltava uma pessoa acreditar.
+1110.50–1111.04  c19  Você.
+1111.73–1112.21  c19  Nela.
+1113.56–1115.20  c19  O fio verde atravessa a tampa.
+1115.38–1118.15  c19  Lá dentro, no escuro, as marias-chiquinhas levantam.
+1118.39–1119.54  c19  A tampa não mexe.
+1119.76–1120.93  c19  A tampa não mexe.
+1121.65–1122.10  c19  Clic.
+1123.59–1124.63  c19  Quem abriu foi ela.
+1124.92–1126.21  c19  “Estava frouxa.”
+1126.76–1130.22  c20  São catorze pessoas em cima de um teto, e a margem está longe.
+1130.67–1132.02  c20  E começa a chover bola.
+1133.26–1136.79  c20  É o Caio, na margem, com a oitava série inteira.
+1137.04–1138.59  c20  Dá vinte e duas para cada um.
+1139.01–1141.66  c20  Aí, no escuro, vem vindo um cisne.
+1141.81–1143.07  c20  Atrás dele, outro.
+1143.60–1144.31  c20  E outro.
+1144.49–1147.38  c20  São os pedalinhos do parque, amarrados em fila.
+1147.57–1149.49  c20  Quem pedala, sozinho, é o Teo.
+1149.64–1151.62  c20  “Eu ainda estou bravo”, ele diz.
+1151.84–1152.56  c20  “Sobe.”
+1153.02–1154.54  c20  Do peito dele não sai fio nenhum.
+1154.65–1155.76  c20  Ele veio assim mesmo.
+1156.15–1157.98  c20  “Quanto foi o jogo?”, você pergunta.
+1158.07–1158.96  c20  “Nove a zero.”
+1159.30–1161.41  c20  “Eu devia estar lá”, você diz.
+1161.75–1162.49  c20  “Devia.”
+1163.12–1165.63  c20  Ele chega para o lado, e deixa um pedal para você.
+1165.97–1167.71  c20  Vocês dois olham para a água.
+1167.87–1170.00  c20  “O vídeo do pote fui eu”, ele diz.
+1170.34–1170.99  c20  “Eu sei.”
+1171.84–1175.04  c20  No segundo cisne, com um menor em cada joelho, está a Duda.
+1175.12–1176.77  c20  “Você nunca acreditou em mim, né?”
+1176.91–1177.65  c20  “No pote?
+1177.84–1178.37  c20  Nunca.”
+1178.56–1180.39  c20  “Então o que você fazia naquela fila?”
+1180.79–1182.13  c20  Ela torce a manga da blusa.
+1182.32–1184.34  c20  “Eu gostava do quase”, ela diz.
+1184.37–1185.65  c20  “Aí você parou de falar.”
+1185.89–1188.07  c20  O Teo finge que está amarrando um cisne.
+1188.31–1191.77  c20  O professor Gil sobe por último, olhando o relógio cheio de água.
+1191.91–1192.87  c20  “Atrasado.”
+1193.16–1195.88  c20  E do paletó dele sai, de novo, um fio dourado.
+1196.17–1197.20  c20  A Lia não subiu.
+1197.35–1198.47  c20  “Você não estava lá.”
+1198.61–1199.11  c20  “Não.”
+1199.26–1200.26  c20  “Faltou uma nota.”
+1200.44–1201.10  c20  “Eu sei.
+1201.39–1202.65  c20  Eu sempre saía antes.”
+1202.98–1203.95  c20  Ela respira fundo.
+1204.24–1205.26  c20  “Essa, eu guardei.”
+1205.50–1206.32  c20  E canta.
+1219.72–1223.79  c21  Na margem, a sua mãe enrola a corda, e tira do bolso o parafuso que faltava.
+1224.22–1226.37  c21  O campeão puxa os cisnes para a terra.
+1226.62–1228.24  c21  “Joelho!”, ele grita.
+1228.64–1230.64  c21  Você se abaixa, e amarra a bota dela.
+1230.83–1231.73  c21  Com dois nós.
+1232.02–1234.74  c21  No dia seguinte, a televisão quer saber quem abriu a tampa.
+1234.89–1236.42  c21  “Fui eu”, diz a Lia.
+1236.67–1237.64  c21  Ninguém acredita.
+1237.86–1238.82  c21  Você acredita.
+1239.28–1243.45  c21  O prefeito chama de volta todo mundo que mandou embora, e quer fazer uma estátua sua.
+1243.74–1246.76  c21  Hoje, na entrada da ponte, tem uma bota de bronze.
+1246.80–1247.67  c21  Com dois nós.
+1248.10–1251.02  c21  Na sexta, você joga com o Teo, e vocês perdem de oito.
+1251.26–1252.94  c21  Você olha para a arquibancada.
+1253.06–1253.77  c21  “Quase.”
+1254.06–1255.54  c21  E a Duda ri pelo nariz.
+1255.96–1258.95  c21  Aí ela puxa um fio da própria manga, e amarra no seu pulso.
+1259.35–1260.14  c21  Não é de luz.
+1260.28–1260.90  c21  É de lã.
+1261.27–1266.42  c21  E, toda manhã, em cada esquina, você se abaixa, e uma pedra volta para a mochila da Lia.
+1266.76–1268.35  c21  A mochila nunca pesou tanto.
+1268.53–1270.02  c21  Você põe nas costas.
+1270.57–1273.92  c22  Na segunda-feira, a escola tem uma porta nova, e um menino novo.
+1274.06–1274.97  c22  Pequenininho.
+1275.42–1277.92  c22  Na chamada, o professor Gil pula o nome dele.
+1278.07–1279.67  c22  “Faltou um”, você diz.
+1279.86–1281.18  c22  Na saída, tem a porta.
+1282.15–1284.31  c22  Ele empurra, e ela nem mexe.
+1284.76–1287.61  c22  Então ele encosta na parede, e espera alguém passar.
+1287.90–1289.42  c22  Você estica o braço para abrir.
+1289.49–1290.17  c22  E para.
+1290.62–1291.65  c22  “Um dia abre.”
+1292.18–1293.33  c22  Ele olha para você.
+1293.67–1294.75  c22  Olha para a porta.
+1295.28–1297.17  c22  Um fio de cabelo dele fica em pé.
+1298.07–1301.17  c23  O cachorro do vizinho ainda está sentado, olhando para cima.
+1301.42–1302.16  c23  A bola cai.
+1302.98–1304.08  c23  Ele nem se espanta.
+1304.27–1305.64  c23  Ele sempre acreditou.
