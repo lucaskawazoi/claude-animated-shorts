@@ -1,4 +1,4 @@
-// CARETAS do TP8 · onde a cara esperta salta e volta. A regra (salto de 2 quadros, segura 12 a 20, volta em 4; nunca duas da mesma pessoa em 30 s; nunca em cima de medo, choro ou despedida de verdade): `arte-primeiro/heroi/CARETAS-QUANDO.md`.
+// CARETAS do TP8 · onde a cara esperta salta e volta. A regra (entra em 5 quadros e volta em 5: Lucas, 24/12, no TP3, «às vezes parece que a cara da pessoa muda do nada»; segura 12 a 20; nunca duas da mesma pessoa em 30 s; nunca em cima de medo, choro ou despedida de verdade): `arte-primeiro/heroi/CARETAS-QUANDO.md`.
 // O motivo que se repete: quem não quer ver olha para o teto e assobia (`mentindo`): ele no corredor, ele na sala de aula e, no fim, o próprio escuro. Da cena 13 à 17, nenhuma careta: ali a cara é de verdade.
 import { POSES } from "../elenco/rosto/caretas";
 import { POSES_TURMA } from "../elenco/rosto/caretas/turma";
@@ -10,7 +10,7 @@ import { T, Tf } from "./tempo";
 const TODAS: Record<string, PoseP> = { ...POSES, ...Object.fromEntries(Object.values(POSES_TURMA).flat().map((q) => [(q as PoseP & { ct: string }).ct, q])) };
 /** a pose `p` saltando para a careta `ct` em `t0`; `presas` = a mão que está segurando algo não larga */
 export const salto = (p: Pose, u: number, t0: number, ct: string, segura = 0.62, presas: [boolean, boolean] = [false, false]): Pose => {
-  const k = sm(t0, t0 + 0.08, u) * (1 - sm(t0 + 0.08 + segura, t0 + 0.24 + segura, u)); if (k <= 0) return p; if (!TODAS[ct]) throw new Error(`careta que não existe: ${ct}`);
+  const k = sm(t0 - 0.06, t0 + 0.14, u) * (1 - sm(t0 + 0.1 + segura, t0 + 0.3 + segura, u)); if (k <= 0) return p; if (!TODAS[ct]) throw new Error(`careta que não existe: ${ct}`);
   const { ct: _c, cf: _f, ...corpo } = TODAS[ct] as PoseP & Record<string, unknown>; void _c; void _f;
   for (const i of [0, 1] as const) if (presas[i]) for (const q of ["m", "h", "e"]) delete (corpo as Record<string, unknown>)[q + i];
   return { ...blend(p, corpo, k), ct, cf: k } as Pose; };
@@ -39,4 +39,4 @@ export const SALTOS: Salto[] = [
 ];
 { const ult: Record<string, number> = {}; for (const [q, t] of [...SALTOS].sort((a, b) => a[1] - b[1])) { if (t - (ult[q] ?? -99) < 28) throw new Error(`caretas de ${q} perto demais: ${t}`); ult[q] = t; } }
 /** a careta que vale para esta pessoa neste segundo do filme */
-export const comSalto = (id: string, t: number, p: Pose, presas?: [boolean, boolean]): Pose => { for (const [q, t0, ct, s] of SALTOS) if (id.startsWith(q) && t > t0 - 0.01 && t < t0 + 0.3 + (s ?? 0.62)) return salto(p, t, t0, ct, s, presas); return p; };
+export const comSalto = (id: string, t: number, p: Pose, presas?: [boolean, boolean]): Pose => { for (const [q, t0, ct, s] of SALTOS) if (id.startsWith(q) && t > t0 - 0.07 && t < t0 + 0.32 + (s ?? 0.62)) return salto(p, t, t0, ct, s, presas); return p; };
