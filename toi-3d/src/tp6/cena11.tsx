@@ -37,7 +37,7 @@ import { ForaVoo, MonstroCasa, Nuvem6, Onde6, SC, corre6, naCasa, noBicho } from
 void SC;
 const ponto = (g: G, x: number, y: number, r: number, c: string) => { g.fillStyle = c; g.beginPath(); ell(g, x, y, r, r); g.fill(); };
 
-const dentro = (cam: Cam, nos: React.ReactNode, o: Partial<Saida> & { alvo?: V3; r?: number; k?: number; hora?: "noite" | "madruga"; dir?: V3; ambar?: number; porta?: number } = {}): Saida => { const { alvo = [cam.l[0], 0.8, cam.l[2]], r = 2.4, k, hora = "madruga", dir, ambar, porta = 0.3, ...s } = o; return { cam, nos, luz: <Luz6 hora={hora} alvo={alvo} r={r} k={k} dir={dir} ambar={ambar} porta={porta} />, faixa: 2.2, boke: 1.1, ao: 0.16, sat: 0.14, vin: 0.32, ...s }; };
+const dentro = (cam: Cam, nos: React.ReactNode, o: Partial<Saida> & { alvo?: V3; r?: number; k?: number; hora?: "noite" | "madruga"; dir?: V3; ambar?: number; porta?: number } = {}): Saida => { const { alvo = [cam.l[0], 0.8, cam.l[2]], r = 2.4, k, hora = "madruga", dir, ambar, porta = 0.3, ...s } = o; return { cam, nos, luz: <Luz6 hora={hora} alvo={alvo} r={r} k={k} dir={dir} ambar={ambar} porta={porta} pele={hora === "noite" ? [1.4, 0.4, 0] : undefined} />, faixa: 2.2, boke: 1.1, ao: 0.16, sat: 0.14, vin: 0.32, ...s }; };
 /** o balanço da casa em cima de quem corre: quarto inteiro cede no mesmo passo */
 const PASSO = 2.1; export const bamba = (t: number, a = 1) => a * 0.05 * Math.sin(t * PI * PASSO);
 
