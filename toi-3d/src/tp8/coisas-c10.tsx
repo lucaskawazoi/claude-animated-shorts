@@ -5,6 +5,8 @@ import { PI, V3, mix3, rnd } from "../v4/num";
 import { GEO, Seg, TM, Traco } from "../v4/malha";
 import { Def, solve } from "../v4/atuar";
 import { Cx } from "../v4/mundo";
+import { arte2 } from "../pecas/arte";
+import { FundoEspelhado } from "../pecas/casa/banheiro";
 import { Chinelo, Corredor8 } from "./lugar-casa";
 import { S, mao, naCara } from "./util8";
 
@@ -15,7 +17,7 @@ const XV = -1.24, pintado = new WeakMap<THREE.Material, THREE.Material>();
 const jaPinta = (m: THREE.Material) => { let q = pintado.get(m); if (!q) { q = m.clone(); q.transparent = false; q.blending = THREE.CustomBlending; q.blendSrc = THREE.SrcAlphaFactor; q.blendDst = THREE.OneMinusSrcAlphaFactor; q.depthWrite = false; pintado.set(m, q); } return q; };
 const tras = (g: THREE.Group | null) => { g?.traverse((o) => { const e = o as THREE.Mesh; if (o.renderOrder > -50) o.renderOrder -= 100; const m = e.material as THREE.Material | undefined; if (m && !Array.isArray(m) && m.transparent) { e.material = jaPinta(m); o.renderOrder += 20; } }); };
 let carimbo: THREE.MeshBasicMaterial | null = null;
-export const Espelho: React.FC<{ t: number; children?: React.ReactNode }> = ({ t, children }) => { carimbo ??= new THREE.MeshBasicMaterial({ colorWrite: false }); return <><group ref={tras} position={[2 * XV, 0, 0]} scale={[-1, 1, 1]}><Corredor8 t={t} vazio portaB={null as any} sem="lampada" /><Cx s={[0.04, 2.45, 2.5]} p={[1.02, 1.22, 9.07]} c="#6fd2e0" rd={0.005} noOl /><Cx s={[2.3, 2.45, 0.04]} p={[-0.05, 1.22, 10.32]} c="#7fdbe8" rd={0.005} noOl /><Cx s={[2.2, 0.02, 2.5]} p={[-0.05, -0.012, 9.07]} c="#ffd3e0" rd={0.005} noOl /><Cx s={[2.2, 0.02, 2.5]} p={[-0.05, 2.46, 9.07]} c="#e9f6ff" rd={0.005} noOl />{children}</group>
+export const Espelho: React.FC<{ t: number; children?: React.ReactNode }> = ({ t, children }) => { carimbo ??= new THREE.MeshBasicMaterial({ colorWrite: false }); return <><group ref={tras} position={[2 * XV, 0, 0]} scale={[-1, 1, 1]}><Corredor8 t={t} vazio portaB={null as any} sem="lampada" />{arte2() ? <FundoEspelhado /> : <><Cx s={[0.04, 2.45, 2.5]} p={[1.02, 1.22, 9.07]} c="#6fd2e0" rd={0.005} noOl /><Cx s={[2.3, 2.45, 0.04]} p={[-0.05, 1.22, 10.32]} c="#7fdbe8" rd={0.005} noOl /><Cx s={[2.2, 0.02, 2.5]} p={[-0.05, -0.012, 9.07]} c="#ffd3e0" rd={0.005} noOl /><Cx s={[2.2, 0.02, 2.5]} p={[-0.05, 2.46, 9.07]} c="#e9f6ff" rd={0.005} noOl /></>}{children}</group>
   <mesh position={[XV, 1.42, 8.55]} rotation={[0, PI / 2, 0]} material={carimbo} renderOrder={-40}><planeGeometry args={[0.55, 0.7]} /></mesh></>; };
 
 /** escova na mão 1; a ponta vai à boca (`k` 1) ou fica no ar (`k` 0) */

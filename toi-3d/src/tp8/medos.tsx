@@ -7,6 +7,11 @@ import { PI, V3, cl, mix, rnd } from "../v4/num";
 import { GEO, INK, Seg, TM, Traco, desenho, dobra, toonM, useTubo } from "../v4/malha";
 import { Mao, Raio } from "../v4/ator";
 import { Cx } from "../v4/mundo";
+import { arte2 } from "../pecas/arte";
+import { CabideVazio } from "../pecas/casa/corredor";
+import { Escuro2, RoupaNoCabide } from "./medos-arte";
+import { Elevador2, Ralo2, Trovao2 } from "./medos-arte2";
+import { Aranha2, Olhos2 } from "./medos-arte3";
 
 export type MedoP = { p?: V3; ry?: number; r?: V3; s?: number; t?: number; ol?: [number, number]; ab?: number; br?: number; bo?: number; m0?: V3; m1?: V3; h0?: any; h1?: any; /** tamanho de cada mão, em fração do normal */ km?: [number, number]; treme?: number };
 const V = (a: V3) => new THREE.Vector3(...a);
@@ -52,7 +57,7 @@ const Rolo: React.FC<{ r: number; y: number; n?: number; k?: number; c?: string;
 /** as cores com que a avó emenda a manga, uma por dia */
 export const LAS = ["#ff8fc0", "#ff9f43", "#38c0a8", "#ffd23f", "#8f82e0", "#ff5f6d"];
 /** `enc` 0..1 = encolhido (cabe no corredor); `manga` = quantos palmos de tricô a manga já ganhou (0 a 6); `cab` = [de lado, para cima, para a frente] */
-export const Escuro: React.FC<MedoP & { cab?: V3; semCasaco?: boolean; enc?: number; manga?: number }> = (q) => {
+const EscuroV: React.FC<MedoP & { cab?: V3; semCasaco?: boolean; enc?: number; manga?: number }> = (q) => {
   const { t = 0, ol = [0, 0], ab = 1, br = 0.25, m0 = [-0.95, 1.05, 0.35], m1 = [0.95, 1.05, 0.35], h0 = "solta", h1 = "solta", cab = [0, 0, 0], enc = 0, manga = 0 } = q, resp = 0.012 * Math.sin(t * 1.5), ky = 1 - 0.34 * enc, larga = 1 + 0.12 * enc;
   const mn = toonM("#ffffff", "body", noiteT(), { em: "#20146a", ei: 0.35 }), mc = toonM("#ffffff", "body", casacoT(), { side: THREE.DoubleSide }), ombro = (k: number): V3 => [k * 0.45 * larga, 2.03 * ky + resp, 0.02];
   return (<Base {...q} traco={0.022}><TM geo={barraG} c={NOITE} mat={mn} s={[larga, ky, larga]} />
@@ -64,10 +69,11 @@ export const Escuro: React.FC<MedoP & { cab?: V3; semCasaco?: boolean; enc?: num
       <TM geo={GEO.sphM} c={CASACO} p={[0.03, 0.66, -0.13]} s={0.28} />{Array.from({ length: 9 }, (_, i) => <TM key={i} geo={GEO.sphL} c={CASACO} p={[0.03 + 0.12 * Math.cos(i * 2.4), 0.66 + 0.1 * Math.sin(i * 1.7), -0.13 + 0.12 * Math.sin(i * 2.4)]} s={0.12} ol={0.7} />)}</group>
     <group position={[0, resp - 2.36 * (1 - ky), 0.12 * enc]}><Rolo r={0.4} y={2.27} n={17} k={0.26} vao={0.12} /></group></Base>);
 };
+export const Escuro: typeof EscuroV = (q) => arte2() ? <Escuro2 {...q} /> : <EscuroV {...q} />;
 /** o cabide do corredor: de dia é só isto. `vazio` = o casaco saiu; `perto` = o quanto «ele» já se mexeu (gira devagar) */
 export const Cabide: React.FC<{ p?: V3; ry?: number; s?: number; t?: number; vazio?: boolean; balanca?: number }> = ({ p = [0, 0, 0], ry = 0, s = 1, t = 0, vazio, balanca = 0 }) => { const mc = toonM("#ffffff", "body", casacoT(), { side: THREE.DoubleSide }), b = 0.12 * balanca * Math.sin(t * 5);
-  return (<Base p={p} ry={ry} s={s} traco={0.02}><Seg a={[0, 0, -0.05]} b={[0, 2.95, -0.05]} r={0.05} c="#a8622c" />{[0, 1, 2].map((i) => <Seg key={i} a={[0, 0.16, -0.05]} b={[0.42 * Math.sin(i * 2.09 + 0.5), 0.03, -0.05 + 0.42 * Math.cos(i * 2.09 + 0.5)]} r={0.045} c="#8a4a20" />)}{[-1, 1].map((k) => <React.Fragment key={k}><Seg a={[0, 2.55, -0.05]} b={[k * 0.3, 2.66, 0.05]} r={0.035} c="#8a4a20" /><TM geo={GEO.sph} c="#ffd04a" p={[k * 0.32, 2.7, 0.06]} s={0.1} /></React.Fragment>)}
-    {vazio ? <TM geo={GEO.sph} c="#a8622c" p={[0, 3.0, -0.05]} s={0.16} /> : <group rotation={[0, 0, 0.02]}><TM geo={casacoG} c={CASACO} mat={mc} s={[0.8, 1.02, 0.62]} /><group scale={[0.8, 1.02, 0.62]}><Rolo r={0.72} y={0.88} n={23} k={0.17} vao={0.32} />{[1.18, 1.5, 1.82].map((y) => <TM key={y} geo={GEO.cyl} c="#ffd04a" p={[0.27, y, 0.555]} r={[PI / 2, 0, -0.35]} s={[0.13, 0.05, 0.13]} />)}</group>
+  return (<Base p={p} ry={ry} s={s} traco={0.02}>{arte2() ? <CabideVazio s={1} /> : <><Seg a={[0, 0, -0.05]} b={[0, 2.95, -0.05]} r={0.05} c="#a8622c" />{[0, 1, 2].map((i) => <Seg key={i} a={[0, 0.16, -0.05]} b={[0.42 * Math.sin(i * 2.09 + 0.5), 0.03, -0.05 + 0.42 * Math.cos(i * 2.09 + 0.5)]} r={0.045} c="#8a4a20" />)}{[-1, 1].map((k) => <React.Fragment key={k}><Seg a={[0, 2.55, -0.05]} b={[k * 0.3, 2.66, 0.05]} r={0.035} c="#8a4a20" /><TM geo={GEO.sph} c="#ffd04a" p={[k * 0.32, 2.7, 0.06]} s={0.1} /></React.Fragment>)}</>}
+    {vazio ? (arte2() ? null : <TM geo={GEO.sph} c="#a8622c" p={[0, 3.0, -0.05]} s={0.16} />) : arte2() ? <RoupaNoCabide t={t} b={b} /> : <group rotation={[0, 0, 0.02]}><TM geo={casacoG} c={CASACO} mat={mc} s={[0.8, 1.02, 0.62]} /><group scale={[0.8, 1.02, 0.62]}><Rolo r={0.72} y={0.88} n={23} k={0.17} vao={0.32} />{[1.18, 1.5, 1.82].map((y) => <TM key={y} geo={GEO.cyl} c="#ffd04a" p={[0.27, y, 0.555]} r={[PI / 2, 0, -0.35]} s={[0.13, 0.05, 0.13]} />)}</group>
       {([-1, 1] as const).map((k) => <Braco key={k} a={[k * 0.4, 2.05, 0.02]} c={[k * 0.62 + b, 0.98, 0.1 + b]} lado={k} cor={CASACO} mat={mc} r={[0.2, 0.17]} abre={0.1} desce={0} semMao />)}{([-1, 1] as const).map((k) => <TM key={`p${k}`} geo={GEO.sphM} c={LA} p={[k * 0.62 + b, 0.96, 0.1 + b]} s={[0.4, 0.2, 0.38]} />)}
       <group scale={[0.86, 1, 0.8]}><Rolo r={0.4} y={2.3} n={17} k={0.26} vao={0.12} /></group><group position={[0, 2.72, 0]} scale={0.86}><TM geo={GEO.hemi} c={LA} mat={toonM("#ffffff", "body", gorroT())} r={[-0.1, 0, 0]} s={[1.0, 1.0, 0.94]} /><TM geo={GEO.tor} c="#ffe2b0" p={[0, 0.02, 0]} r={[PI / 2 - 0.1, 0, 0]} s={[0.96, 0.88, 1.35]} /><TM geo={GEO.sphM} c={CASACO} p={[0.02, 0.56, -0.08]} s={0.3} /></group></group>}</Base>); };
 
@@ -75,7 +81,7 @@ export const Cabide: React.FC<{ p?: V3; ry?: number; s?: number; t?: number; vaz
 const AZ = "#2f5ff0", NUV = "#eef1ff", TEMP = "#7466c9", TEMP2 = "#8f82e0";
 const couroT = () => desenho("tp8-couro", 1, 1, 512, (g) => { g.fillStyle = "#fff1cf"; g.fillRect(-0.5, -0.5, 1, 1); risca(g, 240, (i) => { g.strokeStyle = rnd(i) > 0.5 ? "rgba(214,160,96,0.28)" : "rgba(255,255,255,0.5)"; g.lineWidth = 0.004; const a = rnd(i * 3) * 6.28; g.arc(0, 0, 0.48 * Math.sqrt(rnd(i * 5)), a, a + 0.3); }); g.strokeStyle = "rgba(196,120,60,0.5)"; g.lineWidth = 0.012; g.beginPath(); ell(g, 0, 0, 0.455, 0.455); g.stroke(); });
 /** `luz` 0..1 = a juba acende por dentro (o clarão do latido) */
-export const Trovao: React.FC<MedoP & { pula?: number; luz?: number }> = (q) => {
+const TrovaoV: React.FC<MedoP & { pula?: number; luz?: number }> = (q) => {
   const { t = 0, ol = [0, 0], ab = 1, br = -0.6, bo = 0.8, pula = 0, luz = 0 } = q, lz = Math.round(luz * 8) / 8, ov = 0.03 * Math.sin(t * 13) * bo, B = (a: number, z: number): V3 => [Math.cos(a) * 0.49, Math.sin(a) * 0.49, z];
   return (<Base {...q} traco={0.017}><group position={[0, 0.02 + pula, 0]}>
     {([[-0.26, 0.26], [0.26, 0.26], [-0.24, -0.34], [0.24, -0.34]] as const).map(([x, z], i) => <group key={i} position={[x, 0, z]}><TM geo={GEO.capo} c={AZ} p={[0, 0.2, 0]} s={[0.15, 0.16, 0.15]} /><TM geo={GEO.sphM} c={NUV} p={[0, 0.09, 0.03]} s={[0.25, 0.18, 0.29]} /></group>)}
@@ -95,7 +101,7 @@ export const Trovao: React.FC<MedoP & { pula?: number; luz?: number }> = (q) => 
 const AGUA = "#27c4e8", AGUA2 = "#9cecff", CROMO = "#d7e0f2";
 const rodaG = deforma(torno([[0.02, 0], [0.12, 0.05], [0.2, 0.25], [0.3, 0.5], [0.44, 0.75], [0.52, 0.95], [0.46, 1.1], [0.001, 1.14]], 60, 96), (x, y, z, a) => { const k = 1 + 0.12 * Math.sin(a * 3 + y * 11); return [x * k + 0.06 * Math.sin(y * 6), y, z * k]; });
 const aguaT = () => desenho("tp8-agua", 1, 1, 512, (g) => { g.fillStyle = AGUA; g.fillRect(-0.5, -0.5, 1, 1); risca(g, 26, (i) => { const y = -0.5 + rnd(i), x = rnd(i * 3) - 0.5; g.strokeStyle = i % 3 ? "rgba(214,250,255,0.75)" : "rgba(10,110,176,0.5)"; g.lineWidth = 0.008 + 0.012 * rnd(i * 5); g.moveTo(x, y); g.quadraticCurveTo(x + 0.16, y - 0.05, x + 0.34, y - 0.16); }); });
-export const Ralo: React.FC<MedoP> = (q) => {
+const RaloV: React.FC<MedoP> = (q) => {
   const { t = 0, ol = [0, 0], ab = 1, br = -0.5, m0 = [-0.85, 1.2, 0.4], m1 = [0.85, 1.5, 0.4], h0 = "punho", h1 = "punho" } = q, corda = (x: number) => Math.sqrt(0.5 ** 2 - x * x);
   return (<Base {...q} traco={0.018}><group rotation={[0, t * 5, 0]}><TM geo={rodaG} c={AGUA} mat={toonM("#ffffff", "body", aguaT())} /></group>
     {([[m0, h0, -1], [m1, h1, 1]] as const).map(([m, h, k]) => <Braco key={k} a={[k * 0.42, 1.25, 0]} c={m} lado={k} cor={AGUA2} pele={AGUA2} h={h} k={1.7} r={[0.11, 0.085]} />)}
@@ -110,7 +116,7 @@ export const Ralo: React.FC<MedoP> = (q) => {
 const LAR = "#ff6a35", METAL = "#dfe6f5";
 const chapaT = () => desenho("tp8-chapa", 1.6, 2.7, 300, (g) => { g.fillStyle = LAR; g.fillRect(-0.8, -1.35, 1.6, 2.7); g.fillStyle = "rgba(255,190,120,0.5)"; g.fillRect(-0.76, -1.31, 1.52, 0.06); g.strokeStyle = "rgba(150,36,10,0.5)"; g.lineWidth = 0.02; g.strokeRect(-0.7, -1.26, 1.4, 2.5);
   risca(g, 24, (i) => { g.strokeStyle = "rgba(255,220,170,0.4)"; g.lineWidth = 0.007; const x = rnd(i) * 1.5 - 0.75, y = rnd(i * 3) * 2.6 - 1.3; g.moveTo(x, y); g.lineTo(x + 0.1 * rnd(i * 5), y + 0.14); }); });
-export const Elevador: React.FC<MedoP> = (q) => {
+const ElevadorV: React.FC<MedoP> = (q) => {
   const { ol = [0, 0], ab = 1, br = -0.4, bo = 0.7, m0 = [-1.25, 1.2, 0.4], m1 = [1.25, 1.2, 0.4], h0 = "punho", h1 = "punho" } = q, v = 0.04 + 0.4 * bo, y0 = 1.02, H = 1.5, w = 0.56 - v * 0.62;
   const dente = (x: number, y: number, k: number) => <TM geo={GEO.cone} c="#fffbe8" mk="skin" p={[x, y, 0.62]} r={[k > 0 ? 0 : PI, 0, 0]} s={[0.2, 0.24, 0.1]} ol={0.6} />;
   return (<Base {...q} traco={0.021}><TM geo={GEO.cyl} c="#7d6bd0" p={[0, 2.98, 0]} r={[0, 0, PI / 2]} s={[0.4, 0.16, 0.4]} /><Seg a={[0.0, 3.1, 0]} b={[0.05, 5.2, -0.1]} r={0.035} c="#56508a" />
@@ -126,7 +132,7 @@ export const Elevador: React.FC<MedoP> = (q) => {
 
 // ---------------- 5 · OS TRINTA OLHOS: a turma inteira virando a cabeça quando o professor chama o seu nome ----------------
 const PINK = "#ef4a9f", PINK2 = "#c92f80", PINK3 = "#ff86c4";
-export const Olhos: React.FC<MedoP> = (q) => {
+const OlhosV: React.FC<MedoP> = (q) => {
   const { t = 0, ol = [0, 0], ab = 1, br = 0, bo = 0.3, m0 = [-1.05, 0.9, 0.5], m1 = [1.05, 0.9, 0.5], h0 = "aberta", h1 = "aberta" } = q, N = 30;
   return (<Base {...q} traco={0.02}><group position={[0, 1.2 + 0.05 * Math.sin(t * 1.8), 0]}><TM geo={GEO.esf} c={PINK} s={[1.75, 1.6, 1.6]} />
     {Array.from({ length: N }, (_, i) => { const y = 0.98 - (i / (N - 1)) * 1.12, rr = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996 + 0.4, d = new THREE.Vector3(Math.sin(a) * rr, y, Math.cos(a) * rr); if (d.z < -0.15) d.z = Math.abs(d.z) * 0.9; if (Math.abs(d.x) < 0.42 && d.y < 0.05 && d.z > 0.6) return null; d.normalize();
@@ -140,10 +146,17 @@ export const Olhos: React.FC<MedoP> = (q) => {
 const CHIN = ["#ff5f7d", "#ffd04a", "#3d6cf5", "#ff8f3d", "#38c0a8", "#c76bff", "#ffffff", "#e2352f"];
 const Pata: React.FC<{ a: V3; c: V3; k: number; cor: string; alt?: number }> = ({ a, c, k, cor, alt = 0.75 }) => { const tb = useTubo(16, 12), A = V(a), C = V(c), M = A.clone().lerp(C, 0.52).add(new THREE.Vector3(k * 0.12, alt, 0)); tb.set(dobra(A, M, C, 16, 0.36), (u) => [mix(0.075, 0.045, u), mix(0.075, 0.045, u)], new THREE.Vector3(0, 0, 1));
   return <><TM geo={tb.g} c="#5f9b12" /><group position={c} rotation={[0, k * 0.5, 0]}><TM geo={GEO.capo} c={cor} p={[0, -0.02, 0.07]} r={[PI / 2, 0, 0]} s={[0.17, 0.13, 0.05]} />{[-1, 1].map((i) => <Seg key={i} a={[i * 0.06, 0, 0.05]} b={[0, 0.06, 0.13]} r={0.014} c={INK} noOl />)}</group></>; };
-export const Aranha: React.FC<MedoP> = (q) => {
+const AranhaV: React.FC<MedoP> = (q) => {
   const { t = 0, ol = [0, 0], ab = 1, br = -0.3, bo = 0.4 } = q, y = 0.85 + 0.03 * Math.sin(t * 5);
   return (<Base {...q} traco={0.017}><TM geo={GEO.sph} c="#7cbf1c" p={[0, y + 0.22, -0.55]} s={[1.0, 0.95, 1.05]} /><TM geo={GEO.sph} c="#a5e22e" p={[0, y, 0.05]} s={[0.92, 0.8, 0.82]} />
     {[-1, 1].flatMap((k) => [0, 1, 2, 3].map((i) => <Pata key={`${k}${i}`} a={[k * 0.36, y - 0.04, 0.2 - 0.16 * i]} c={[k * (0.8 + 0.16 * Math.sin(i * 1.4 + 0.5)), 0.06 + 0.07 * Math.max(0, Math.sin(t * 7 + i * 1.9 + k)), 0.72 - 0.42 * i]} k={k} cor={CHIN[i + (k > 0 ? 4 : 0)]} />))}
     {([[-0.17, 0.08, 0.17], [0.17, 0.08, 0.17], [-0.37, 0.2, 0.095], [0.37, 0.2, 0.095]] as const).map(([x, dy, r], i) => <Olho key={i} p={[x, y + dy, 0.05 + 0.41 * Math.sqrt(1 - (x / 0.5) ** 2)]} r={r} g={ol} ab={ab} br={br} lado={x > 0 ? -1 : 1} pele="#cdf56a" rot={[0, x * 1.4, 0]} />)}
     <Boca p={[0, y - 0.18, 0.41]} w={0.34} h={0.08 + 0.2 * bo} dentes={2} z={0.1} rot={[0.3, 0, 0]} /></Base>);
 };
+
+// ---------------- as cascas: com a chave da arte 2, o mesmo medo feito de matéria (`medos-arte*.tsx`) ----------------
+export const Trovao: typeof TrovaoV = (q) => (arte2() ? <Trovao2 {...q} /> : <TrovaoV {...q} />);
+export const Ralo: typeof RaloV = (q) => (arte2() ? <Ralo2 {...q} /> : <RaloV {...q} />);
+export const Elevador: typeof ElevadorV = (q) => (arte2() ? <Elevador2 {...q} /> : <ElevadorV {...q} />);
+export const Olhos: typeof OlhosV = (q) => (arte2() ? <Olhos2 {...q} /> : <OlhosV {...q} />);
+export const Aranha: typeof AranhaV = (q) => (arte2() ? <Aranha2 {...q} /> : <AranhaV {...q} />);
