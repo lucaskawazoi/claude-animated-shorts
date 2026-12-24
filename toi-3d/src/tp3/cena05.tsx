@@ -5,7 +5,7 @@ import { DUDA, HEROI, NORA, TEO, TURMA } from "../elenco/gente";
 import { AMIGO } from "../elenco/teo";
 import { GilE, NoraE } from "../elenco/objetos-adultos";
 import { Cantina, LuzCantina } from "../tp2b/lugar-cantina";
-import { Def, F, PoseP, World, seq } from "../v4/atuar";
+import { Def, F, PoseP, World, seq, soma } from "../v4/atuar";
 import { Carteira, LUGAR, MESA, Sala, TAB, senta } from "../v4/lugar-sala";
 import { Sol } from "../v4/luz";
 import { GEO, Traco } from "../v4/malha";
@@ -13,7 +13,7 @@ import { Saida } from "../v4/palco";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { PES_TEO, pesTeo } from "./coisas";
 import { Poeira, maoDe } from "./coisas-04";
-import { Bon, C3, Plano3, S3, entre, mao, rota } from "./palco3";
+import { Bon, C3, Plano3, S3, entre, faz, mao, rota } from "./palco3";
 import { CAD_W, Caderno, CordaPula, DEQUE, De, Deque, FLD, FLOR_P, FRESTA, ForaSala, Joaninha, LavaPapel, MANCHA, Pinca, anguloCorda } from "./coisas-05";
 import { Petalas } from "./rua3";
 import { Borboletas, Povo } from "./vida3";
@@ -64,7 +64,7 @@ const gil = (x: number) => { const u = x - T.gil, so = sm(0.12, 0.34, u) * (1 - 
 const Lousa3: Record<string, never> = {};
 const Velho: React.FC<{ t: number; abre: number; po?: number }> = ({ t, abre, po = 0 }) => <Caderno p={CP} ry={PI} s={1.12} abre={abre} po={po} mancha={1} />;
 const e1 = (c: C3): Saida => { const { t } = c, g = gil(t), le = t >= T.regra - 0.05, cam = mao(entre({ p: [0.82, 1.82, 0.3], l: [1.9, 1.47, -3.1], fov: 30 }, { p: [1.0, 1.84, -0.7], l: [2.0, 1.45, -3.1], fov: 37 }, ease("io", c.u)), t, 0.006); void le;
-  return { cam, luz: LuzSala([1.9, 1.1, -2.6]), foco: 3.3, faixa: 1.5, boke: 1.6, nos: <><Sala t={t} e={Lousa3} semFundo semOsso fora={<ForaSala t={t} />} /><Colegas t={t} cam={cam.p} t0={T.gil} sem={[3, 8, 9, 10, 12]} pose={(i, x) => ({ ny: vira(i, 2, -3, 0.7), np: -0.12, ...(x - T.gil > 0.45 && x - T.gil < 1.3 && i === 3 ? { ...F.dor, te: 0, np: 0.2 * Math.max(0, Math.sin((x - T.gil) * 13)) } : {}) })} /><Velho t={t} abre={g.ab} po={1 - sm(0.2, 0.55, t - T.gil)} /><Bon d={GilE} at={(x) => { const q = gil(x); return { p: q.p, w: q.w }; }} a={(x: number) => ({ vida: 0.4, bigode: [0.5 * gil(x).so, 0.5 * gil(x).so], tufos: [0.2 + 0.8 * gil(x).so, 0.2 + 0.8 * gil(x).so] })} t={t} cam={cam.p} t0={T.gil} seed={5} q={1400} />
+  return { cam, luz: LuzSala([1.9, 1.1, -2.6]), foco: 3.3, faixa: 1.5, boke: 1.6, nos: <><Sala t={t} e={Lousa3} semFundo semOsso fora={<ForaSala t={t} />} /><Colegas t={t} cam={cam.p} t0={T.gil} sem={[3, 8, 9, 10, 12]} pose={(i, x) => ({ ny: vira(i, 2, -3, 0.7), np: -0.12, ...(x - T.gil > 0.45 && x - T.gil < 1.3 && i === 3 ? { ...F.dor, te: 0, np: 0.2 * Math.max(0, Math.sin((x - T.gil) * 13)) } : {}) })} /><Velho t={t} abre={g.ab} po={1 - sm(0.2, 0.55, t - T.gil)} /><Bon d={GilE} at={(x) => { const q = gil(x); return { p: soma(q.p, faz(x, T.gil + 1.8, 0.75, "gil-errada")), w: q.w }; }} a={(x: number) => ({ vida: 0.4, bigode: [0.5 * gil(x).so, 0.5 * gil(x).so], tufos: [0.2 + 0.8 * gil(x).so, 0.2 + 0.8 * gil(x).so] })} t={t} cam={cam.p} t0={T.gil} seed={5} q={1400} />
     <Poeira t={t} t0={T.gil + 0.24} p={[CP[0], CP[1] + 0.08, CP[2] + 0.12]} dir={[-0.35, 0.42, 0.95]} n={34} d={1.25} s={0.2} /></> }; };
 const e2 = (c: C3): Saida => { const { t, tt } = c, cam = mao({ p: [1.5, 1.72, -1.05 - 0.12 * tt], l: [2.02, 1.52, -3.3], fov: 40 }, t, 0.005); return { cam, luz: LuzSala([2, 1.2, -3]), foco: 2.2, faixa: 0.9, boke: 1.6, nos: <><Sala t={t} e={Lousa3} semFundo semOsso /><Velho t={t} abre={1} /><Bon d={GilE} at={(x) => { const q = gil(x), u = x - T.regra; return { p: { ...q.p, mo: 0, np: 0.24 - 0.14 * sm(1.0, 1.25, u), gy: -0.8 + 0.7 * sm(1.0, 1.2, u), b0: 0.45 * sm(0.9, 1.1, u), b1: 0.45 * sm(0.9, 1.1, u), nr: 0.04 * Math.sin(u * 3) }, w: { ...q.w, w1: undefined } }; }} a={(x: number) => ({ vida: 0.4, bigode: [0.3 * Math.abs(Math.sin(x * 9)) * (x < T.regra1 ? 1 : 0), 0.3 * Math.abs(Math.cos(x * 8)) * (x < T.regra1 ? 1 : 0)] })} t={t} cam={cam.p} t0={T.regra} seed={5} q={1800} diz={[T.regra, T.regra1]} />
     {Array.from({ length: 16 }, (_, i) => { const y = ((rnd(i) + 0.05 * t * (0.6 + rnd(i * 3))) % 1) * 1.1; return <mesh key={i} position={[1.4 + 1.3 * rnd(i * 5) + 0.04 * Math.sin(t + i), 1.0 + y, -2.9 + 0.9 * rnd(i * 7)]}><sphereGeometry args={[0.0045 + 0.004 * rnd(i), 6, 5]} /><meshBasicMaterial color="#fff3cf" transparent opacity={0.75} /></mesh>; })}</> }; };
