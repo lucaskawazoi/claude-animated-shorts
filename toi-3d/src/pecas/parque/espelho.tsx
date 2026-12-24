@@ -26,9 +26,9 @@ void main() {
   vec2 g = p * vec2(3.1, 2.7) + seed, ig = floor(g), id = vec2(0.); float m1 = 9., m2 = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 c = ig + vec2(float(x), float(y)); float d = length(c + h2(c) - g); if (d < m1) { m2 = m1; m1 = d; id = c; } else if (d < m2) m2 = d; }
   float vem = smoothstep(0., .25, racha * 1.5 - length(p - vec2(.1 * W, .55 * H)) / H); vec2 torce = (h2(id + 7.) - .5) * .24 * vem;
   // vidro soprado: ondula de leve; na beira, o bisotê entorta de verdade
-  vec2 onda = (vec2(vn(p * 3.1 + seed), vn(p * 2.7 + seed + 9.)) - .5) * .022, desvio = onda - gb * bis * .17;
+  vec2 onda = (vec2(vn(p * 3.1 + seed), vn(p * 2.7 + seed + 9.)) - .5) * .011, desvio = onda - gb * bis * .17;
   vec3 nn = normalize(vN + vT * (desvio.x + torce.x * .5) + vB * (desvio.y + torce.y * .5)), rr = reflect(normalize(vW - cameraPosition), nn);
-  vec3 cor = tem > .5 ? sala(vW, rr) * vec3(.80, .88, .95) : mix(fundo, longe, smoothstep(0., 1., p.y / H)); float ac = 0.; vec3 soma = vec3(0.);
+  vec3 cor = tem > .5 ? mix(sala(vW, rr) * vec3(.74, .82, .95), longe * .55, .10) : mix(fundo, longe, smoothstep(0., 1., p.y / H)); float ac = 0.; vec3 soma = vec3(0.);
   for (int k = 0; k < 7; k++) { float fk = float(k); if (fk >= n) break; float z = d0 + passo * fk; vec2 q = p + (dir.xy * iz + torce + desvio * 1.6) * z; q.x -= em.x + curva * fk; float ar = 1. - exp(-fk * .42);
     vec2 uv = vec2((vira > .5 ? -q.x : q.x) / ${IW.toFixed(2)} + .5, (q.y - em.y + ${BASE.toFixed(2)}) / ${IH.toFixed(2)}); vec4 c = vec4(0.);
     if (uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1.) c = mod(fk, 2.) < .5 ? texture2D(A, uv) : texture2D(B, vec2(1. - uv.x, uv.y));
