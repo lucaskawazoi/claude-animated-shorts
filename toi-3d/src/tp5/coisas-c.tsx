@@ -2,14 +2,14 @@
 import { Seg, TM, Cx } from "./prim5";
 import React from "react";
 import { Capa5, Coxinha5 } from "./miudo5";
-import { arte2 } from "../pecas/arte";
+import { arte2 } from "../pecas/arte"; import { vestePijama } from "../pecas/roupa/pijamas"; import { P, superficie } from "../pecas/formas";
 import * as M5 from "../pecas/parque/multidao";
 import { BASE_Y, Moldura as MolduraP } from "../pecas/parque/moldura";
 import * as THREE from "three";
 import { createPortal, useFrame } from "@react-three/fiber";
 import { ell as ell0 } from "../paint";
 import { Cam, Ctx, Vivo } from "../v4/palco";
-import { Def, Pose, PoseP, World, solve, viva } from "../v4/atuar";
+import { Def, Pose, PoseP, W3, World, solve, viva } from "../v4/atuar";
 import { F, anda } from "../v4/cena-util";
 import { P0 } from "../v4/util-l2";
 import { GEO, desenho, toonM } from "../v4/malha";
@@ -44,7 +44,8 @@ export const SenhaBoca: React.FC<{ n: string; t: number; k?: number }> = ({ n, t
 
 // ---------- quem é quem ----------
 /** o prefeito como saiu da cama: pijama listrado, careca embaixo da peruca */
-export const PREF: Def = { ...PREFEITO, id: "prefeito5", kind: "pj", paint: "listras", top: "#9fc4ff", topD: "#5f86d8", legs: "#9fc4ff", hair: "nenhum", hood: false, cord: undefined };
+/** saiu da cama com a cartola e a faixa: pijama listrado (o de costura, da arte 2) e a careca que a peruca tapa */
+export const PREF: Def = { ...vestePijama(PREFEITO, "prefeito"), id: "prefeito5", hair: "nenhum" };
 export const GUARDA: Def = { ...MOTORISTA, id: "guarda5", top: "#f2f4ff", topD: "#2f6fd6", legs: "#2f4a8f", capC: "#ffffff", capD: "#2f6fd6", girth: 0.96, face: { ...MOTORISTA.face, stache: undefined, blush: 0.4 } as any };
 export type Quem = { d: Def; n: string; topo?: React.ReactNode; faixa?: boolean; capa?: boolean };
 export const QUEM = {
@@ -55,7 +56,11 @@ export type Nome = keyof typeof QUEM;
 export const quem = (w: Nome | number): Quem => (typeof w === "number" ? { d: comum(w), n: String(51 + ((w * 7) % 48)) } : QUEM[w]);
 /** preso no peito: faixa de prefeito (atravessada) */
 const NoPeito: React.FC<{ d: Def; at: (t: number) => { p: Pose; w: World }; t: number; seed: number; vida: number; children: React.ReactNode }> = ({ d, at, t, seed, vida, children }) => { const s = at(t), j = solve(d, viva(s.p, t, seed, vida), s.w), m = j.pel.clone().lerp(j.neck, 0.52); return <group matrixAutoUpdate={false} matrix={j.root.clone().multiply(new THREE.Matrix4().compose(m, j.qc, new THREE.Vector3(1, 1, 1)))}>{children}</group>; };
-const Faixa: React.FC<{ d: Def }> = ({ d }) => { const R = d.girth * 0.425; return <group rotation={[0, 0, -0.72]}><TM geo={GEO.tor} c="#ffd23f" r={[PI / 2, 0, 0]} s={[2.16 * R, 2.16 * R * d.depth, 1.5]} /><TM geo={GEO.torF} c="#38a84f" r={[PI / 2, 0, 0]} p={[0, 0.045, 0]} s={[2.22 * R, 2.22 * R * d.depth, 0.9]} noOl /><TM geo={GEO.sphM} c="#e8453b" p={[0, 0, R * d.depth * 1.13]} s={[0.17, 0.17, 0.07]} /></group>; };
+const faixaG = (d: Def) => { const R = d.girth * 0.459; return superficie(`tp5-faixa-pref|${R.toFixed(3)}|${d.depth}`, (u, v) => { const a = u * 2 * PI, k = v * 2 * PI, c = Math.cos(k), s = Math.sin(k), e = 0.009 * Math.sign(c) * Math.abs(c) ** 0.4, y = 0.068 * Math.sign(s) * Math.abs(s) ** 0.35, o = 0.005 * Math.sin(a * 9) + 0.004 * Math.sin(a * 5 + y * 30); return [(R + e + o) * Math.sin(a), y, (R * d.depth + e + o) * Math.cos(a)]; }, 96, 24); };
+const faixaT = () => desenho("tp5-faixa-pref", 1, 1, 256, (g: any) => { g.fillStyle = "#ffcf33"; g.fillRect(-0.5, -0.5, 1, 1); g.fillStyle = "#2fa04c"; for (const y of [-0.5, -0.1, 0.38]) g.fillRect(-0.5, y, 1, y === -0.1 ? 0.2 : 0.12); }, 256);
+const rosetaG = (k: number) => superficie(`tp5-roseta${k}`, (u, v) => { const a = u * 2 * PI, q = v * (0.1 - 0.028 * k) * (1 + 0.07 * v * Math.sin(a * 13)); return [q * Math.sin(a), q * Math.cos(a), 0.014 * v * Math.sin(a * 13 + 0.6) + 0.016 * (1 - v)]; }, 156, 6);
+/** a faixa de prefeito, de pano, atravessada, com a roseta */
+export const Faixa: React.FC<{ d: Def }> = ({ d }) => <group rotation={[0, 0, -0.72]}><P geo={faixaG(d)} m="algodao" o={{ map: faixaT(), lado: THREE.DoubleSide }} traco={0.7} /><group position={[0, 0, d.girth * 0.459 * d.depth + 0.018]}><P geo={rosetaG(0)} m="algodao" c="#e8453b" o={{ lado: THREE.DoubleSide }} traco={0.5} /><P geo={rosetaG(1)} p={[0, 0, 0.016]} m="algodao" c="#fff3dc" o={{ lado: THREE.DoubleSide }} /><P geo={GEO.sphM} p={[0, 0, 0.034]} s={[0.05, 0.05, 0.026]} m="latao" c="#f0b83a" /></group></group>;
 type CapaPr = { t: number; v?: number };
 const Capa: React.FC<CapaPr> = (p) => (arte2() ? <Capa5 {...(p as any)} /> : <CapaAntigo {...p} />);
 const CapaAntigo: React.FC<CapaPr> = ({ t, v = 1 }) => (<group>{[0, 1, 2, 3, 4].map((i) => <TM key={i} geo={GEO.capo} c={i % 2 ? "#c22d45" : "#d93a52"} p={[(i - 2) * 0.15, -0.36, -0.07 - 0.03 * v * Math.sin(t * 5 + i) - 0.04 * (2 - Math.abs(i - 2))]} r={[0.13 + 0.05 * v * Math.sin(t * 5 + i), 0, (i - 2) * 0.05]} s={[0.2, 0.52, 0.08]} />)}<TM geo={GEO.torF} c="#ffd23f" p={[0, 0.16, 0.06]} r={[PI / 2, 0, 0]} s={[0.5, 0.42, 1]} /></group>);
@@ -87,19 +92,19 @@ const Retrato: React.FC<{ r: Ret; rt: THREE.WebGLRenderTarget; quente: number }>
   useFrame(({ gl }) => { const c0 = new THREE.Color(), a0 = gl.getClearAlpha(), t0 = gl.getRenderTarget(); gl.getClearColor(c0); gl.setRenderTarget(rt); gl.setClearColor("#1a1530", 0); gl.clear(); gl.render(cena, cam); gl.setRenderTarget(t0); gl.setClearColor(c0, a0); }, -5);
   return createPortal(<><hemisphereLight args={["#cfd9ff", "#7a6ac0", 1.7]} /><directionalLight position={[Math.sin(r.az) * 5 - 2, 6, Math.cos(r.az) * 5]} intensity={1.35} /><directionalLight position={[4, 3, -2]} color="#ffb25a" intensity={1.5 * quente} />{r.no}</>, cena) as any; };
 const MV = "attribute float aH; attribute float aL; varying vec2 vU; varying float vH; varying float vL; varying float vZ; void main() { vU = uv; vH = aH; vL = aL; vec4 m = modelViewMatrix * instanceMatrix * vec4(position, 1.0); vZ = -m.z; gl_Position = projectionMatrix * m; }";
-const MF = `uniform sampler2D A; uniform vec3 nev; uniform float n0, n1; varying vec2 vU; varying float vH; varying float vL; varying float vZ;
+const MF = `uniform sampler2D A; uniform vec3 nev; uniform float n0, n1, pesc; varying vec2 vU; varying float vH; varying float vL; varying float vZ;
 void main() { vec4 c = texture2D(A, vU); if (c.a < 0.5) discard; vec3 k = c.rgb; float hi = max(k.r, max(k.g, k.b)), lo = min(k.r, min(k.g, k.b)), s = (hi - lo) / max(hi, 0.02);
-  // a pele branca e o traço ficam; só a roupa gira de cor
-  vec3 e = vec3(0.57735); float C = cos(vH), S = sin(vH); vec3 g = k * C + cross(e, k) * S + e * dot(e, k) * (1.0 - C); k = mix(k, max(g, vec3(0.0)), smoothstep(0.38, 0.6, s)); k *= vL;
+  // a pele branca, o traço e o cabelo ficam; só a roupa, do pescoço para baixo, gira de cor
+  vec3 e = vec3(0.57735); float C = cos(vH), S = sin(vH); vec3 g = k * C + cross(e, k) * S + e * dot(e, k) * (1.0 - C); k = mix(k, max(g, vec3(0.0)), smoothstep(0.38, 0.6, s) * smoothstep(pesc + 0.012, pesc - 0.004, vU.y)); k *= vL;
   gl_FragColor = vec4(mix(k, nev, smoothstep(n0, n1, vZ) * 0.72), 1.0);
   #include <colorspace_fragment>
 }`;
 const MAX = 240;
 type Inst = { m: THREE.Matrix4; h: number; l: number };
-const Leva: React.FC<{ tex: THREE.Texture; l: Inst[]; nev: [string, number, number] }> = ({ tex, l, nev }) => {
-  const im = React.useMemo(() => { const g = new THREE.PlaneGeometry(RW, RH), m = new THREE.ShaderMaterial({ vertexShader: MV, fragmentShader: MF, uniforms: { A: { value: null }, nev: { value: new THREE.Color() }, n0: { value: 8 }, n1: { value: 26 } }, side: THREE.DoubleSide }); g.setAttribute("aH", new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1)); g.setAttribute("aL", new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1)); const q = new THREE.InstancedMesh(g, m, MAX); q.frustumCulled = false; return q; }, []);
+const Leva: React.FC<{ tex: THREE.Texture; l: Inst[]; nev: [string, number, number]; pesc: number }> = ({ tex, l, nev, pesc }) => {
+  const im = React.useMemo(() => { const g = new THREE.PlaneGeometry(RW, RH), m = new THREE.ShaderMaterial({ vertexShader: MV, fragmentShader: MF, uniforms: { A: { value: null }, nev: { value: new THREE.Color() }, n0: { value: 8 }, n1: { value: 26 }, pesc: { value: 1 } }, side: THREE.DoubleSide }); g.setAttribute("aH", new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1)); g.setAttribute("aL", new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1)); const q = new THREE.InstancedMesh(g, m, MAX); q.frustumCulled = false; return q; }, []);
   React.useEffect(() => () => { im.geometry.dispose(); (im.material as THREE.Material).dispose(); im.dispose(); }, [im]);
-  const u = (im.material as THREE.ShaderMaterial).uniforms, H = im.geometry.getAttribute("aH") as THREE.InstancedBufferAttribute, L = im.geometry.getAttribute("aL") as THREE.InstancedBufferAttribute; u.A.value = tex; u.nev.value.set(nev[0]); u.n0.value = nev[1]; u.n1.value = nev[2];
+  const u = (im.material as THREE.ShaderMaterial).uniforms, H = im.geometry.getAttribute("aH") as THREE.InstancedBufferAttribute, L = im.geometry.getAttribute("aL") as THREE.InstancedBufferAttribute; u.A.value = tex; u.nev.value.set(nev[0]); u.n0.value = nev[1]; u.n1.value = nev[2]; u.pesc.value = pesc;
   im.count = Math.min(MAX, l.length); for (let i = 0; i < im.count; i++) { im.setMatrixAt(i, l[i].m); H.setX(i, l[i].h); L.setX(i, l[i].l); } im.instanceMatrix.needsUpdate = true; H.needsUpdate = true; L.needsUpdate = true;
   return <primitive object={im} />; };
 const sombraT = () => desenho("sombra-pe", 1, 1, 128, (g) => { const r = g.createRadialGradient(0, 0, 0, 0, 0, 0.5); r.addColorStop(0, "rgba(22,14,52,0.75)"); r.addColorStop(0.55, "rgba(22,14,52,0.4)"); r.addColorStop(1, "rgba(22,14,52,0)"); g.fillStyle = r; g.fillRect(-0.5, -0.5, 1, 1); });
@@ -109,12 +114,12 @@ export type Um = { p: V3; ry: number; q?: number; s?: number; h?: number; l?: nu
 const MODELOS: (Nome | number)[] = [3, "padeiro", 6, "motor", 10, "moca", 13, "guarda", 17, "marido", 20, "senhora"];
 /** centenas de pessoas: `gente` diz onde cada uma está; `pose(i, t)` é o que o boneco i faz (todos os que repetem fazem junto). `azs` = lados desenhados (a imagem espelhada vale para o outro lado) */
 export const Multidao: React.FC<{ t: number; cam: Cam; gente: Um[]; pose: (i: number, d: Def) => PoseP; n?: number; azs?: number[]; el?: number; quente?: number; senha?: boolean; nev?: [string, number, number]; res?: number; sombra?: boolean }> = ({ t, cam, gente, pose, n = 4, azs = [0], el = 0, quente = 0.4, senha, nev = ["#6a76c0", 9, 30], res = 440, sombra }) => {
-  const l: Ret[] = []; for (let i = 0; i < n; i++) { const Q = quem(MODELOS[i % MODELOS.length]), p = P0(pose(i, Q.d)); azs.forEach((az, k) => l.push({ k: `${i}-${k}`, az, el, no: <Vivo d={Q.d} at={() => ({ p, w: { pos: [0, 0, 0] as V3, ry: 0 } })} t={t} t0={t} cam={[Math.sin(az) * 8, RC + 8 * Math.sin(el), Math.cos(az) * 8]} q={260} lod={1} seed={i + 2} vida={0.5} semMola cabeca={<>{mancha(Q.d.id, i)}{Q.topo}{senha ? <SenhaBoca n={Q.n} t={t + i} /> : null}</>} /> })); }
+  const l: Ret[] = [], pesc: number[] = []; for (let i = 0; i < n; i++) { const Q = quem(MODELOS[i % MODELOS.length]), p = P0(pose(i, Q.d)), j0 = solve(Q.d, p, { pos: [0, 0, 0] as V3, ry: 0 }), nk = 0.5 + (W3(j0, j0.neck)[1] - RC) / RH; azs.forEach(() => pesc.push(nk)); azs.forEach((az, k) => l.push({ k: `${i}-${k}`, az, el, no: <Vivo d={Q.d} at={() => ({ p, w: { pos: [0, 0, 0] as V3, ry: 0 } })} t={t} t0={t} cam={[Math.sin(az) * 8, RC + 8 * Math.sin(el), Math.cos(az) * 8]} q={260} lod={1} seed={i + 2} vida={0.5} semMola cabeca={<>{mancha(Q.d.id, i)}{Q.topo}{senha ? <SenhaBoca n={Q.n} t={t + i} /> : null}</>} /> })); }
   const ch = l.map((r) => r.k).join("|"), rts = React.useMemo(() => l.map(() => new THREE.WebGLRenderTarget(Math.round((res * RW) / RH) * 1, res, { samples: 4, type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter })), [ch, res]); React.useEffect(() => () => rts.forEach((r) => r.dispose()), [rts]);
   const por: Inst[][] = l.map(() => []), C = new THREE.Vector3(...cam.p), up = new THREE.Vector3(0, 1, 0);
   gente.forEach((g, i) => { const s = g.s ?? 0.9 + 0.2 * rnd(i * 3 + 1), P = new THREE.Vector3(g.p[0], g.p[1] + RC * s, g.p[2]), dx = C.x - P.x, dz = C.z - P.z, ca = Math.atan2(dx, dz); let rel = ca - g.ry; rel = Math.atan2(Math.sin(rel), Math.cos(rel)); let bk = 0, bd = 9, bf = 1; azs.forEach((az, k) => { for (const f of [1, -1]) { const d = Math.abs(Math.atan2(Math.sin(rel - az * f), Math.cos(rel - az * f))); if (d < bd - 1e-4) { bd = d; bk = k; bf = f; } } });
     const q = new THREE.Quaternion().setFromAxisAngle(up, ca); if (el > 0.02) q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.atan2(C.y - P.y, Math.hypot(dx, dz)))); const w = g.q ?? Math.floor(rnd(i * 7 + 3) * n); por[(w % n) * azs.length + bk].push({ m: new THREE.Matrix4().compose(P, q, new THREE.Vector3(s * bf * (azs.length === 1 && rnd(i * 11) > 0.5 ? -1 : 1), s, s)), h: g.h ?? rnd(i * 13 + 2) * 6.283, l: g.l ?? 0.86 + 0.2 * rnd(i * 17) }); });
-  return <>{l.map((r, i) => <Retrato key={r.k} r={r} rt={rts[i]} quente={quente} />)}{l.map((r, i) => <Leva key={r.k} tex={rts[i].texture} l={por[i]} nev={nev} />)}{sombra ? <Sombras l={gente.map((g) => g.p)} /> : null}</>; };
+  return <>{l.map((r, i) => <Retrato key={r.k} r={r} rt={rts[i]} quente={quente} />)}{l.map((r, i) => <Leva key={r.k} tex={rts[i].texture} l={por[i]} nev={nev} pesc={pesc[i]} />)}{sombra ? <Sombras l={gente.map((g) => g.p)} /> : null}</>; };
 
 // ---------- a porta ----------
 export const PZ = 7.4, VAO = 1.4, ALT = 2.95;

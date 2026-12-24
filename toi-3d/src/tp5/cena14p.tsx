@@ -14,6 +14,7 @@ import { LIA, MOCA } from "./gente5";
 import { Alguem5, At, Ele, sopra } from "./cena01";
 import { PRACA, PoDeVidro } from "./cena15";
 import { CasaFora } from "./lugar-fora5";
+import { Cid, marcha } from "./coisas-c";
 import { em, palavra } from "./tempo";
 import type { Plano5 } from "./ep5";
 
@@ -36,4 +37,8 @@ const p2 = (c: Ctx): SaidaC => { const { t, tt } = c, C = cam5([1.5 - 0.1 * tt, 
     {Array.from({ length: 26 }, (_, i) => { const L = rnd(i * 3) * 9 - 4.5, z = mix(-0.5, 5.6 + 0.6 * rnd(i), cl(on * 1.25 - 0.3 * rnd(i * 7))); return <Poeira key={i} p={[L, 0.35 + 1.1 * rnd(i * 5), z]} t={0.55 + 0.35 * tt} s={1.5 + 0.7 * rnd(i)} n={9} c={i % 3 ? "#f3d2b0" : "#ffdfae"} dur={2.4} abre={0.6} />; })}
     {Array.from({ length: CACO }, (_, i) => { const v = tt - 0.05 * i, y = Math.max(0.03, 0.9 * Math.abs(Math.cos(v * (4 + rnd(i)))) * Math.exp(-v * 1.5)); return <mesh key={i} position={[-1.5 + 3.4 * rnd(i * 3), y, 4.4 + 1.2 * rnd(i * 5)]} rotation={[-PI / 2 + 2.5 * y, v * 5 * Math.exp(-v), i]} material={toonM("#e6f5ff", "skin", undefined, { em: "#fff1c8", ei: 0.35 + 0.5 * Math.max(0, Math.sin(v * 9 + i)) })}><circleGeometry args={[0.05 + 0.05 * rnd(i), 3]} /></mesh>; })}<Resto c={c} cam={C} n={60} /><PoDeVidro p={[0.3, 1.2, 4]} t={t} n={70} s={[5, 2.4, 3]} /></> }; };
 void IRMA;
-export const P14P: Plano5[] = [{ id: "14p", t0: T0, f: p1, ...PRACA, hora: 5.75 }, { id: "14p2", t0: em(14, 19, 1, 0.3), f: p2, ...PRACA, hora: 5.95 }];
+// 14o · «Sai o último.» De fora, na boca da casa: sai o mágico. E sai o mágico de novo. (Mora aqui, e não na 14, porque é a fachada de verdade: a sala por dentro tem pano em volta.)
+const QUIETO: PoseP = { ...F.neutro, o0: 0, o1: 0, fe: -1, mc: 0.9, ms: 0.6, mw: 0.42, b0: 0.15, b1: 0.15, nr: 0.1 };
+const po = (c: Ctx): SaidaC => { const { t, tt } = c, V = 2.5, C = cam5([1.5, 1.1, 3.75], [-0.12, 1.32, 0], 47), y = (z: number) => 0.15 * (1 - sm(0.45, 0.95, z)), sai = (d: number) => (q: number) => { const v = q - t + tt - d, s = V * v, x = s < 1 ? 0 : -0.62 * (s - 1), z = -0.8 + Math.min(s, 1 + (s - 1) * 0.78); return { p: { ...QUIETO, ...marcha(MAGICO, s, 1.35), m1: [0.3, 0.5 * sm(0.5, 0.8, v) - 0.7, 0.4] as V3, h1: "aberta" as const }, w: { pos: [x, y(z), z] as V3, ry: s < 1 ? 0 : -0.62 * cl((s - 1) * 3) } }; };
+  return { cam: C, foco: [0, 1.1, 0.7], faixa: 2.4, boke: 0.8, nos: <><CasaFora t={t} pano={null} treme={0.35} dentro={0.9} />{[0, 0.46].map((d) => <Cid key={d} w="magico" c={c} cam={C} q={900} seed={3} at={sai(d) as any} mola />)}<Poeira p={[0, 0.3, 0.1]} t={(tt * 0.9) % 0.9} s={0.55} c="#c5cbf5" dur={0.9} /></> }; };
+export const P14P: Plano5[] = [{ id: "14o", t0: em(14, 18, 0, -0.2), f: po, ...PRACA, hora: 5.7 }, { id: "14p", t0: T0, f: p1, ...PRACA, hora: 5.75 }, { id: "14p2", t0: em(14, 19, 1, 0.3), f: p2, ...PRACA, hora: 5.95 }];
