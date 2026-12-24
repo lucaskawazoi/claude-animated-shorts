@@ -81,23 +81,29 @@ const carrega = async () => { const L = new THREE.TextureLoader(), um = async (k
   await Promise.all([um("marcas", "tx/marcas.png", () => chapa(60, 0, 128)), ...NOMES.flatMap((n) => [um(n + "_c", `tx/${n}_c.jpg`, () => chapa(128, 128, 128)), um(n + "_n", `tx/${n}_n.jpg`, () => chapa(128, 128, 255)), um(n + "_m", `tx/${n}_m.jpg`, () => chapa(128, 255, 128))])]); pronta = true; };
 /** segura o quadro até o acervo de texturas chegar (o Remotion espera: é o Suspense do ThreeCanvas) */
 export const comTexturas = () => { if (!pronta) throw (espera ??= carrega()); };
+/** para o estúdio: carrega e conta o que falta */
+export const carregaTexturas = () => (espera ??= carrega());
+export const PEND = { n: 0 };
+export const pecasPendentes = () => PEND.n;
 /** o mesmo, para a `Tela`: falso enquanto carrega (sem isto a primeira foto de uma leva saía vazia) */
 export const useTexturas = (quer: boolean) => { const [ok, set] = React.useState(pronta); React.useEffect(() => { if (!quer || pronta) return; const h = delayRender("texturas das peças", { timeoutInMilliseconds: 120000 }); (espera ??= carrega()).then(() => { set(true); continueRender(h); }); }, [quer]); return !quer || ok || pronta; };
 export const tx = (n: string) => TX.get(n)!;
 
 // ---------------- sombra que amolece com a distância ----------------
 /** troca a sombra dura do three por uma que é nítida no contato e larga longe. `light.shadow.radius` = quanto abre (o `Dir` calcula) */
+const RAPIDO = !!(globalThis as any).__rapido;
 export const SOMBRA = THREE.ShaderChunk.shadowmap_pars_fragment.replace("float getShadow(", "float getShadowDura(").replace(/#endif\s*$/, /* glsl */ `
 float ignS(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 vec2 vog(int i, float n, float a) { float r = sqrt((float(i) + .5) / n), t = float(i) * 2.39996323 + a; return r * vec2(cos(t), sin(t)); }
 float getShadow(sampler2D sm, vec2 sz, float si, float bias, float rad, vec4 c) {
   c.xyz /= c.w; c.z += bias; if (c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1. || c.z > 1.) return 1.;
   vec3 dx = dFdx(c.xyz), dy = dFdy(c.xyz); float det = dx.x * dy.y - dx.y * dy.x; vec2 gz = abs(det) < 1e-12 ? vec2(0.) : clamp(vec2(dy.y * dx.z - dx.y * dy.z, dx.x * dy.z - dy.x * dx.z) / det, -3., 3.);
+  const int NB = ${RAPIDO ? 8 : 18}, NL = ${RAPIDO ? 14 : 36};
   float a = ignS(gl_FragCoord.xy) * 6.2831853, px = 1.5 / sz.x, busca = clamp(rad * .16, px * 2., .045), s = 0., n = 0.;
-  for (int i = 0; i < 18; i++) { vec2 o = vog(i, 18., a) * busca; float d = unpackRGBAToDepth(texture2D(sm, c.xy + o)); if (d < c.z + dot(gz, o) - .0006) { s += d; n += 1.; } }
+  for (int i = 0; i < NB; i++) { vec2 o = vog(i, float(NB), a) * busca; float d = unpackRGBAToDepth(texture2D(sm, c.xy + o)); if (d < c.z + dot(gz, o) - .0006) { s += d; n += 1.; } }
   if (n < .5) return 1.; float pen = clamp((c.z - s / n) * rad, px, .055), l = 0.;
-  for (int i = 0; i < 36; i++) { vec2 o = vog(i, 36., a + 1.7) * pen; l += step(c.z + dot(gz, o) - .0004, unpackRGBAToDepth(texture2D(sm, c.xy + o))); }
-  return mix(1., l / 36., si); }
+  for (int i = 0; i < NL; i++) { vec2 o = vog(i, float(NL), a + 1.7) * pen; l += step(c.z + dot(gz, o) - .0004, unpackRGBAToDepth(texture2D(sm, c.xy + o))); }
+  return mix(1., l / float(NL), si); }
 #endif`);
 /** joelho: clareado forte assenta em vez de estourar */
 export const JOELHO = /* glsl */ `vec3 joelho(vec3 x) { vec3 a = vec3(.72); return mix(x, a + (1. - a) * (1. - exp(-(x - a) / (1. - a) * .82)), step(a, x)); }`;
