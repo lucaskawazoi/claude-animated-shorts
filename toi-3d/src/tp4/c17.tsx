@@ -1,5 +1,7 @@
 // CENA 17 · a troca. Fumaça, poste, papel caindo. Os bichos calam para você ouvir o Teo; as vozes de gente voltam uma por uma.
 import React from "react";
+import { P } from "../pecas/formas";
+import { arte2 } from "../pecas/arte";
 import { Alguem } from "../cidade/gente";
 import { DONA_GATO, PASSANTES } from "../cidade/moradores";
 import { ancora } from "../cidade/mapa";
@@ -49,7 +51,7 @@ const QJ: V3 = [XH + 0.12, Y0, ZA + 0.95];
 const Dog: React.FC<{ c: Ctx; p?: V3; ry?: number } & Partial<React.ComponentProps<typeof Quase>>> = ({ c, p = QJ, ry = LE, ...o }) => <Quase t={c.t} s={S_REAL.quase} p={p} ry={ry} cab={[-0.12, 0.1 * Math.sin(c.t * 0.8), 0.06]} f={{ sorri: 0.6, palp: 0.12, sb: 0.2 }} rabo={0.35} {...o} />;
 /** o Teo sem celular. `cabeca` = o chapéu está na cabeça; senão, os dois na mão */
 const Teo17: React.FC<{ c: Ctx; cam: V3; at: (T: number) => S; chapeu?: boolean; dois?: boolean; q?: number; diz?: [number, number] }> = ({ c, cam, at, chapeu, dois = true, q = 1500, diz }) => <><Alguem d={TEO} at={at} t={c.t} cam={cam} seed={3} q={q} diz={diz} cabeca={chapeu ? <Chapeu p={[0.0, 0.5, -0.06]} r={[-0.14, 0, 0.1]} s={0.52} cor={0} /> : undefined} /><NaMao d={TEO} s={at(c.t)} i={0} t={c.t} seed={3} dy={-0.05} r={[2.6, 0.2, 0.2]}><Chapeu s={0.3} cor={1} /></NaMao>{!chapeu && dois ? <NaMao d={TEO} s={at(c.t)} i={1} t={c.t} seed={3} dy={-0.05} r={[2.5, -0.2, -0.25]}><Chapeu s={0.3} cor={0} /></NaMao> : null}</>;
-const PEDRA: React.FC<{ p: V3; g?: number }> = ({ p, g = 0 }) => <Traco.Provider value={0.006}><TM geo={GEO.sphL} c="#b3abc9" p={p} r={[g, g * 0.7, 0]} s={[0.07, 0.05, 0.06]} /></Traco.Provider>;
+const PEDRA: React.FC<{ p: V3; g?: number }> = ({ p, g = 0 }) => arte2() ? <P geo={GEO.sphL} m="pedra" c="#b3abc9" p={p} r={[g, g * 0.7, 0]} s={[0.07, 0.05, 0.06]} /> : <Traco.Provider value={0.006}><TM geo={GEO.sphL} c="#b3abc9" p={p} r={[g, g * 0.7, 0]} s={[0.07, 0.05, 0.06]} /></Traco.Provider>;
 
 // ---------------- a pergunta
 // 17.1 · o céu apaga; o Teo olha para o tênis

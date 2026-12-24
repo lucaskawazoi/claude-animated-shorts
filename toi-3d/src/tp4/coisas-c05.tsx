@@ -5,6 +5,7 @@ import { Chafariz as ChafarizNovo } from "../pecas/praca/chafariz";
 export { Queijo, Sardinha, Novelo, Botao } from "../pecas/miudos/miudos";
 import { Queijo } from "../pecas/miudos/miudos";
 import React from "react";
+import { mat } from "../pecas/materia";
 import * as THREE from "three";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
@@ -59,7 +60,7 @@ export const Canto: React.FC<{ cam: V3; t: number; porta?: number; sopro?: numbe
 export const noB = (p: V3, ry: number, s: number, v: V3): V3 => { const c = Math.cos(ry), k = Math.sin(ry); return [p[0] + s * (v[0] * c + v[2] * k), p[1] + s * v[1], p[2] + s * (-v[0] * k + v[2] * c)]; };
 export const doB = (p: V3, ry: number, s: number, w: V3): V3 => { const x = (w[0] - p[0]) / s, y = (w[1] - p[1]) / s, z = (w[2] - p[2]) / s, c = Math.cos(ry), k = Math.sin(ry); return [x * c - z * k, y, x * k + z * c]; };
 /** a gravata-borboleta do Barão é pelo, não pano: mancha escura colada no peito */
-const Gravata: React.FC = () => { const c = cabeca(GATO.corpo), M = toonM("#2f2650"); return <group position={[0, 0.47 * GATO.corpo.s[1], 0]}>{([[0.32, 0.62, 0.3, 0.12, 0.42], [0.32, 0.4, 0.3, 0.12, -0.42], [0.36, 0.5, 0.2, 0.2, 0], [-0.32, 0.62, 0.3, 0.12, -0.42], [-0.32, 0.4, 0.3, 0.12, 0.42], [-0.36, 0.5, 0.2, 0.2, 0], [0, 0.5, 0.14, 0.14, 0]] as number[][]).map(([a, e, w, h, r], i) => { const u = c.sup(a, e, 0.004); return <group key={i} position={u.p} quaternion={u.q}><mesh geometry={GEO.sphM} material={M} rotation={[0, 0, r]} scale={[w, h, 0.05]} /></group>; })}</group>; };
+const Gravata: React.FC = () => { const c = cabeca(GATO.corpo), M = arte2() ? mat("veludo", "#3a2f6a", { m: 0.1 }) : toonM("#2f2650"); return <group position={[0, 0.47 * GATO.corpo.s[1], 0]}>{([[0.32, 0.62, 0.3, 0.12, 0.42], [0.32, 0.4, 0.3, 0.12, -0.42], [0.36, 0.5, 0.2, 0.2, 0], [-0.32, 0.62, 0.3, 0.12, -0.42], [-0.32, 0.4, 0.3, 0.12, 0.42], [-0.36, 0.5, 0.2, 0.2, 0], [0, 0.5, 0.14, 0.14, 0]] as number[][]).map(([a, e, w, h, r], i) => { const u = c.sup(a, e, 0.004); return <group key={i} position={u.p} quaternion={u.q}><mesh geometry={GEO.sphM} material={M} rotation={[0, 0, r]} scale={[w, h, 0.05]} /></group>; })}</group>; };
 export const BARAO: Especie = { ...GATO, costas: <Gravata /> };
 const gatoDe = (id: string, cor: string, corE: string, bar: string, iris: [string, string]): Especie => ({ ...GATO, tex: `gato-${id}`, cor, corE, barriga: bar, pata: bar, olho: { ...GATO.olho, iris }, ore: { ...GATO.ore, c: cor }, sob: { ...GATO.sob!, c: corE }, rabo: { ...GATO.rabo!, c: cor }, pinta: ({ mancha, pelo }) => { mancha(0, -0.5, 0.42, 0.32, bar); for (const a of [-0.24, 0, 0.24]) mancha(a, 0.86, 0.045, 0.16, corE); for (const k of [-1, 1]) for (const e of [0.05, -0.18]) mancha(k * 1.3, e, 0.2, 0.035, corE); pelo(700, "rgba(255,255,255,0.2)", 0.045, 0.004); pelo(500, "rgba(60,20,60,0.14)", 0.045, 0.004); } });
 export const GATOS: Especie[] = [gatoDe("laranja", "#ff9d3f", "#d9641a", "#fff1d8", ["#2f7d4f", "#8fe06a"]), gatoDe("preto", "#4a4170", "#2f2650", "#ffffff", ["#a86a00", "#ffd84a"]), gatoDe("creme", "#ffe6c4", "#d99a5a", "#ffffff", ["#26408f", "#7fb0ff"])];

@@ -2,6 +2,8 @@
 // A dor é a 10.17: o vidro de trás vira espelho, o ônibus acelera, e o reflexo do seu rosto escorrega para fora do quadro. Ele, na janela da frente, nem olha.
 // O segredo que só quem revê acha: em nenhum quadro o Quase reage a som (o grito, a batida, o tombo do cone); ele vira só com luz e com o que vê. O letreiro do ônibus é um relógio.
 import React from "react";
+import { CasaFora } from "../pecas/fora/casa";
+import { arte2 } from "../pecas/arte";
 import { AVO } from "../elenco/adultos";
 import { VO } from "../elenco/avo";
 import { DUDA } from "../elenco/gente";
@@ -32,7 +34,7 @@ import { CidadeQuieta, L, LuzCara, S, chaoAv, naRua, pl } from "./util4";
 const GY = 0.14, SQ = S_REAL.quase, LE = PI / 2, CR = ENCAIXE.rua.p, PX = CR[0] + 2.15;
 const rua = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<Saida4> & { alvo: V3; de?: V3; r?: number; k?: number; cor?: string }): Saida4 => { const { alvo, de, r = 6, k = 0.85, cor, ...x } = o; return naRua(cam, <><CidadeQuieta cam={cam.p} t={c.t} /><LuzCara de={de ?? [cam.p[0], cam.p[1] + 1.4, cam.p[2]]} a={alvo} k={k} c={cor} />{nos}</>, { foco: alvo, faixa: 1.8, boke: 1.5, ...x, rua: { sombra: { p: alvo, r }, borra: 0.12 } }); };
 /** a casa, com a porta e a janela que mexem; a luz de dentro */
-const Casa: React.FC<{ t: number; porta?: number; aberta?: number }> = ({ t, porta = 0, aberta = 1 }) => <><group position={CR}><CasaDeles t={t} porta={porta} aberta={aberta} semCorreio /><mesh position={[0, 1.5, -0.46]} material={emis("#ffcf80")}><planeGeometry args={[1.3, 1.4]} /></mesh></group>{porta > 0.05 ? <pointLight position={[PX, 1.3, CR[2] + 0.7]} color="#ffcb80" intensity={5 * porta} distance={6} decay={1.4} /> : null}</>;
+const Casa: React.FC<{ t: number; porta?: number; aberta?: number }> = ({ t, porta = 0, aberta = 1 }) => <><group position={CR}>{arte2() ? <CasaFora t={t} porta={porta} aberta={aberta} luz={1} semCorreio /> : <CasaDeles t={t} porta={porta} aberta={aberta} semCorreio />}<mesh position={[0, 1.5, -0.46]} material={emis("#ffcf80")}><planeGeometry args={[1.3, 1.4]} /></mesh></group>{porta > 0.05 ? <pointLight position={[PX, 1.3, CR[2] + 0.7]} color="#ffcb80" intensity={5 * porta} distance={6} decay={1.4} /> : null}</>;
 const Eu: React.FC<{ c: Ctx; cam: Cam; f: (u: number) => S; q?: number; diz?: [number, number] }> = ({ c, cam, f, q = 1200, diz }) => <Vivo d={HEROI_PJ} at={L(c, f)} t={c.t} t0={c.t - c.tt} cam={cam.p} q={q} seed={2} diz={diz} />;
 /** galope: a fase sai da distância andada */
 const galopa = (d: number, A = 1): Passada => ({ fa: d * 2.1, A, gal: 1, freia: 0 });
