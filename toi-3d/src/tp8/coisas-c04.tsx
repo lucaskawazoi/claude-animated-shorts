@@ -1,4 +1,5 @@
 // CENA 4 · objetos: o tênis que abre na ponta (com o dedão dentro), a faixa na mão da Lia, a noite puxada feito cortina, os olhos no escuro, o caderno do Gil com um peixe na capa, a tela preta do Teo, a janela e a cidade.
+import { FaixaArte, FuroArte } from "./miudos-arte3";
 import { Estojo2 } from "./miudos-arte2";
 import React from "react";
 import * as THREE from "three";
@@ -20,7 +21,7 @@ import { HEROI, S } from "./util8";
 // ---------------- o furo: a biqueira descola feito boca de jacaré e o dedão põe a cara. No espaço do pé (escala × d.lR/0,095)
 /** `abre` 0..1 = quanto a ponta descolou; `t` = relógio do dedão */
 export const FuroT = React.createContext<{ abre: number; t: number }>({ abre: 1, t: 0 });
-const Furo: React.FC = () => { const { abre: a, t } = React.useContext(FuroT), w = 0.5 * Math.sin(t * 9), sobe = 0.028 * a; return a < 0.02 ? null : <group position={[0, -0.036, 0.186]}>
+const Furo: React.FC = () => { const { abre: a, t } = React.useContext(FuroT), w = 0.5 * Math.sin(t * 9), sobe = 0.028 * a; return arte2() ? <FuroArte a={a} t={t} pele={HEROI.skin} /> : a < 0.02 ? null : <group position={[0, -0.036, 0.186]}>
   <TM geo={GEO.sphM} c="#3a1030" p={[0, -0.006, 0.03]} s={[0.176, 0.03 + 0.062 * a, 0.142]} ol={0.6} />
   {/* a biqueira levantada: lábio de cima */}<group position={[0, 0.02, -0.03]} rotation={[-0.62 * a, 0, 0]}><TM geo={GEO.hemi} c="#fff3dc" mat={toonM("#fff3dc", "body", undefined, { side: THREE.DoubleSide })} p={[0, 0.002, 0.036]} s={[0.206, 0.1, 0.182]} ol={0.7} /></group>
   {/* a sola pendurada: lábio de baixo */}<group position={[0, -0.034, -0.02]} rotation={[0.34 * a, 0, 0]}><TM geo={GEO.sph} c="#ff9f43" p={[0, -0.006, 0.05]} s={[0.2, 0.026, 0.19]} ol={0.7} /></group>
@@ -31,7 +32,7 @@ export const EU_FURO: Def = (() => { const Pe0 = HEROI.pessoa!.Pe!; return { ...
 /** a ponta do tênis `i` no mundo */
 export const pontaPe = (d: Def, s: S, i: 0 | 1 = 0, o: V3 = [0, -0.03, 0.27]): V3 => { const j = solve(d, s.p, s.w), k = (s.w.k ?? d.k) * (d.lR / 0.095), a = j.ank[i].clone().applyMatrix4(j.root), v = new THREE.Vector3(...o).multiplyScalar(k).applyEuler(new THREE.Euler(i ? s.p.p1 : s.p.p0, 0, 0)).applyAxisAngle(new THREE.Vector3(0, 1, 0), s.w.ry ?? 0).add(a); return [v.x, v.y, v.z]; };
 /** o curativo esticado entre duas mãos, antes de colar */
-export const FaixaNaMao: React.FC<{ a: V3; b: V3 }> = ({ a, b }) => { const m: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.006, (a[2] + b[2]) / 2]; return <><Seg a={a} b={b} r={0.017} c="#ffd79a" ol={0.5} /><TM geo={GEO.capo} c="#ffe9c4" p={m} r={[0, 0, PI / 2]} s={[0.044, 0.026, 0.03]} ol={0.5} /></>; };
+export const FaixaNaMao: React.FC<{ a: V3; b: V3 }> = ({ a, b }) => { if (arte2()) return <FaixaArte a={a} b={b} />; const m: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.006, (a[2] + b[2]) / 2]; return <><Seg a={a} b={b} r={0.017} c="#ffd79a" ol={0.5} /><TM geo={GEO.capo} c="#ffe9c4" p={m} r={[0, 0, PI / 2]} s={[0.044, 0.026, 0.03]} ol={0.5} /></>; };
 
 // ---------------- a noite puxada pela janela
 /** pano de céu escuro de z = −4,5 até `z`, a barra levantada na mão. Cobre a parede das janelas e vai entrando na sala (`entra` 0..1) */

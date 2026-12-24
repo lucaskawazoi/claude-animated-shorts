@@ -59,10 +59,10 @@ const b5 = (c: Ctx): SaidaC => { const a = T("6.3") - (c.t - c.tt), u = c.tt - a
 // ---------------- 6.4 a 6.6 · o quarto
 /** a mesma câmera da cabana da cena 2 (`d26`) */
 const PORTA_CAB = (tt = 3): Cam => ({ p: [mix(1.0, 0.72, sm(0, 3, tt)), 1.12, 3.3 - 0.12 * tt], l: [0.08, 0.62, -0.2], fov: 36 });
-const Tenda: React.FC<{ c: Ctx; cam: Cam; on?: number; am?: [number, number]; tr?: V3; lan?: V3; children?: React.ReactNode }> = ({ c, cam, on = 1, am = [0, 0], tr = [0, 0, 0], lan = [0.02, 0.02, 0.0], children }) => <Cabana p={CAB8} t={c.t} cam={cam.p} luz={on}><Travesseiro8 p={[-0.36 + tr[0], 0.1 + tr[1], -0.5]} r={[0.1, 0.25, tr[2]]} s={1.15} amassa={am[0]} /><Travesseiro8 p={[0.36, 0.1, -0.5]} r={[0.1, -0.25, 0]} s={1.15} c="#ffe2f0" amassa={am[1]} /><Lanterna8 p={lan} s={1.1} />{children}</Cabana>;
+const Tenda: React.FC<{ c: Ctx; cam: Cam; on?: number; am?: [number, number]; tr?: V3; lan?: V3; children?: React.ReactNode }> = ({ c, cam, on = 1, am = [0, 0], tr = [0, 0, 0], lan = [-0.34, 0.02, -0.02], children }) => <Cabana p={CAB8} t={c.t} cam={cam.p} luz={on}><Travesseiro8 p={[-0.36 + tr[0], 0.1 + tr[1], -0.5]} r={[0.1, 0.25, tr[2]]} s={1.15} amassa={am[0]} /><Travesseiro8 p={[0.36, 0.1, -0.5]} r={[0.1, -0.25, 0]} s={1.15} c="#ffe2f0" amassa={am[1]} /><Lanterna8 p={lan} s={1.1} />{children}</Cabana>;
 const NAJAN: V3 = [1.12, 0.36, -1.3];
 const SENT = { ag: 1.0, f0: [0.1, 0.1, 0.55] as V3, f1: [0.1, 0.1, 0.55] as V3 };
-const LIA_CAB = { pos: [CAB8[0] + 0.34, 0.06, CAB8[2] - 0.2] as V3, ry: -0.3, k: 0.46 };
+const LIA_CAB = { pos: [CAB8[0] + 0.1, 0.06, CAB8[2] - 0.2] as V3, ry: -0.2, k: 0.46 };
 const dentroNoite = (cam: Cam, c: Ctx, nos: React.ReactNode, lz: number, o: any = {}): SaidaC => deNoite(cam, <><pointLight position={[0.6, 1.7, -1.3]} color="#dfe6ff" intensity={9 * lz} distance={8} />{nos}</>, { alvo: [0.1, 0.5, 0], r: 2.4, foco: [0.1, 0.6, 0], faixa: 2, lua: 0.75, frente: 0.55, de: [1.4, 3.2, -3], ...o });
 // a mão dela bate duas vezes no travesseiro dele
 const bate = (u: number, a: number): V3 => { const h = 0.09 * (Math.max(0, Math.sin((u - a) * 13)) * (u > a && u < a + 0.5 ? 1 : 0)); return [CAB8[0] - 0.22, 0.27 + h, CAB8[2] - 0.26]; };

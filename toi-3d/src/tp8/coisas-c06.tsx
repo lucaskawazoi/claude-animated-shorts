@@ -1,4 +1,7 @@
 // CENA 6 · objetos: a chuva, o temporal que chega como cortina, o trovão que se mexe inteiro (perna que estica, baqueta-orelha, rabo de raio, peito que incha), a maré de escuro e o casaco aberto, o canteiro da avó, as três noites.
+import { IdadeArte, Nuvem6Arte } from "./idades-arte";
+import { arte2 } from "../pecas/arte";
+import { Trovao6N } from "./medos-pose";
 import React from "react";
 import * as THREE from "three";
 import { G, ell } from "../paint";
@@ -41,7 +44,8 @@ const PATAS: V3[] = [[-0.26, 0.09, 0.3], [0.26, 0.09, 0.3], [-0.24, 0.09, -0.3],
 export const SENTA6: Partial<T6> = { pitch: -0.42, y: 0.66, patas: [[-0.2, 0.09, 0.56], [0.2, 0.09, 0.56], [-0.46, 0.09, 0.16], [0.46, 0.09, 0.16]] };
 /** caiu sentado: as quatro patas para a frente */
 export const CAIU6: Partial<T6> = { pitch: -0.3, y: 0.58, patas: [[-0.62, 0.62, 0.42], [0.62, 0.66, 0.42], [-0.36, 0.13, 0.82], [0.36, 0.13, 0.82]] };
-export const Trovao6: React.FC<T6> = (q) => {
+export const Trovao6: React.FC<T6> = (q) => (arte2() ? <Trovao6N {...q} /> : <Trovao6V {...q} />);
+const Trovao6V: React.FC<T6> = (q) => {
   const { p = [0, 0, 0], ry = 0, r, s = 1, t = 0, treme = 0, ol = [0, 0], ab = 1, br = -0.6, bo = 0.8, luz = 0, infla = 0, pitch = 0, rola = 0, y = 0.68, patas = [], ore = [0.36, 0.36], rabo, sy = 1, pu = 1, tremeB = 0 } = q;
   const lz = Math.round(luz * 8) / 8, ov = 0.03 * Math.sin(t * 13) * bo + 0.02 * tremeB * Math.sin(t * 60), B = (a: number, z: number): V3 => [Math.cos(a) * 0.49, Math.sin(a) * 0.49, z], E = new THREE.Euler(pitch, 0, rola), K: V3 = [1 + 0.2 * infla, 1 + 0.16 * infla, 1 + 0.3 * infla];
   const quadril = (i: number): V3 => { const h = PATAS[i], v = new THREE.Vector3(h[0] * 0.86 * K[0], -0.36 * K[1], h[2] * 0.82).applyEuler(E); return [v.x, v.y + y, v.z]; };
@@ -113,12 +117,14 @@ export const Manta6: React.FC<{ p: V3; t: number; c?: string }> = ({ p, t, c = "
 const ceuT = (a: string, b: string, c: string) => desenho(`tp8-c06-ceu-${a}${b}${c}`, 1, 1, 256, (g) => { const q = g.createLinearGradient(0, -0.5, 0, 0.5); q.addColorStop(0, a); q.addColorStop(0.5, b); q.addColorStop(0.62, c); q.addColorStop(1, c); g.fillStyle = q; g.fillRect(-0.5, -0.5, 1, 1); });
 export const Ceu6: React.FC<{ a: string; b: string; c: string }> = ({ a, b, c }) => <mesh scale={80} renderOrder={-60} frustumCulled={false}><sphereGeometry args={[1, 24, 24]} /><meshBasicMaterial map={ceuT(a, b, c)} side={THREE.BackSide} depthWrite={false} fog={false} /></mesh>;
 /** nuvem de sentar: tufos com contorno, topo em y ≈ 0 */
-export const Nuvem6: React.FC<{ p: V3; s?: number; c?: string; c2?: string; t?: number; lz?: number }> = ({ p, s = 1, c = "#8f82e0", c2 = "#7466c9", t = 0, lz = 0 }) => { const l = Math.round(lz * 8) / 8; return <group position={p} scale={s}>{([[0, -0.5, 0, 1.6], [-1.0, -0.55, 0.1, 1.2], [1.05, -0.52, 0.05, 1.25], [-1.75, -0.66, 0, 0.85], [1.85, -0.64, 0, 0.9], [-0.5, -0.62, 0.5, 1.1], [0.6, -0.64, 0.5, 1.1]] as const).map(([x, y, z, k], i) => <TM key={i} geo={GEO.sph} c={i % 2 ? c : c2} mat={l > 0 ? toonM(i % 2 ? c : c2, "body", undefined, { em: "#fff0a0", ei: 0.7 * l }) : undefined} p={[x + 0.03 * Math.sin(t * 1.4 + i), y, z]} s={[k * 1.15, k * 0.86, k]} ol={0.9} />)}</group>; };
+export const Nuvem6: React.FC<{ p: V3; s?: number; c?: string; c2?: string; t?: number; lz?: number }> = (q) => (arte2() ? <Nuvem6Arte {...q} /> : <Nuvem6V {...q} />);
+const Nuvem6V: React.FC<{ p: V3; s?: number; c?: string; c2?: string; t?: number; lz?: number }> = ({ p, s = 1, c = "#8f82e0", c2 = "#7466c9", t = 0, lz = 0 }) => { const l = Math.round(lz * 8) / 8; return <group position={p} scale={s}>{([[0, -0.5, 0, 1.6], [-1.0, -0.55, 0.1, 1.2], [1.05, -0.52, 0.05, 1.25], [-1.75, -0.66, 0, 0.85], [1.85, -0.64, 0, 0.9], [-0.5, -0.62, 0.5, 1.1], [0.6, -0.64, 0.5, 1.1]] as const).map(([x, y, z, k], i) => <TM key={i} geo={GEO.sph} c={i % 2 ? c : c2} mat={l > 0 ? toonM(i % 2 ? c : c2, "body", undefined, { em: "#fff0a0", ei: 0.7 * l }) : undefined} p={[x + 0.03 * Math.sin(t * 1.4 + i), y, z]} s={[k * 1.15, k * 0.86, k]} ol={0.9} />)}</group>; };
 const Lua6: React.FC<{ p: V3; r: number; c?: string }> = ({ p, r, c = "#fff3c0" }) => <mesh position={p} renderOrder={-40}><circleGeometry args={[r, 48]} /><meshBasicMaterial color={c} fog={false} depthWrite={false} /></mesh>;
 /** janela acesa que se apaga */
 const Jan: React.FC<{ p: V3; w?: number; h?: number; on: boolean }> = ({ p, w = 0.16, h = 0.24, on }) => <mesh position={p}><planeGeometry args={[w, h]} /><meshBasicMaterial color={on ? "#ffd86a" : "#2a2460"} toneMapped={false} /></mesh>;
 /** o mundo lá embaixo, em três idades. `u` = segundos desde o grito: em cada uma, alguém se recolhe */
-export const Idade: React.FC<{ k: 0 | 1 | 2; u: number; t: number }> = ({ k, u, t }) => { const b = sm(0.12, 0.42, u); if (k === 0) return <><Ceu6 a="#0d2a52" b="#1c6a86" c="#ff8a5c" /><Lua6 p={[-7.2, 6.0, -20]} r={1.5} />
+export const Idade: React.FC<{ k: 0 | 1 | 2; u: number; t: number }> = (q) => (arte2() ? <IdadeArte {...q} /> : <IdadeV {...q} />);
+const IdadeV: React.FC<{ k: 0 | 1 | 2; u: number; t: number }> = ({ k, u, t }) => { const b = sm(0.12, 0.42, u); if (k === 0) return <><Ceu6 a="#0d2a52" b="#1c6a86" c="#ff8a5c" /><Lua6 p={[-7.2, 6.0, -20]} r={1.5} />
     <TM geo={GEO.cone} c="#6a4a8c" p={[-7.5, -1.7, -13]} s={[8.5, 5.6, 7]} mk="soft" /><TM geo={GEO.sph} c="#ff6a35" mat={toonM("#ff6a35", "body", undefined, { em: "#ff6a35", ei: 0.8 })} p={[-7.5, 0.95, -13]} s={[1.3, 0.6, 1.2]} />{[0, 1, 2, 3].map((i) => { const v = mod(t * 0.35 + i / 4, 1); return <TM key={i} geo={GEO.sphM} c="#d98f9c" mk="soft" p={[-7.5 + 1.3 * v + 0.3 * Math.sin(i * 4 + t), 1.3 + 3.6 * v, -13]} s={(0.5 + 1.6 * v) * (1 - 0.5 * v)} ol={0.6} />; })}
     <mesh position={[0, -3.35, -6]} rotation={[-PI / 2, 0, 0]} material={toonM("#2f7f6a", "soft")}><planeGeometry args={[60, 26]} /></mesh>
     <group position={[-4.3, -2.7, -4.2]} rotation={[0, 0.35, 0]}><TM geo={GEO.sph} c="#57c08a" p={[0, 0.55, 0]} s={[2.1, 1.25, 1.2]} />{[-0.55, 0.5].map((x) => <TM key={x} geo={GEO.capo} c="#4aae7a" p={[x, -0.15, 0.2]} s={[0.34, 0.4, 0.34]} />)}<Seg a={[-0.9, 0.5, 0]} b={[-2.0, 0.0, 0]} r={0.26} r2={0.06} c="#57c08a" />{(() => { const h: V3 = [mix(1.55, 1.75, b), mix(2.9, 0.55, b), 0.25], m: V3 = [1.35, mix(1.9, 1.0, b), 0.1]; return <><Seg a={[0.75, 0.75, 0]} b={m} r={0.27} r2={0.2} c="#57c08a" /><Seg a={m} b={h} r={0.2} r2={0.16} c="#57c08a" /><TM geo={GEO.sphM} c="#57c08a" p={m} s={0.42} noOl /><TM geo={GEO.sph} c="#6bd39c" p={[h[0] + 0.18, h[1] + 0.05, h[2]]} s={[0.75, 0.46, 0.5]} />{b < 0.5 ? <Olho p={[h[0] + 0.12, h[1] + 0.18, h[2] + 0.2]} r={0.12} g={[0.4, 0.6]} ab={1.1} pele="#6bd39c" /> : <Seg a={[h[0] + 0.02, h[1] + 0.14, h[2] + 0.27]} b={[h[0] + 0.24, h[1] + 0.12, h[2] + 0.27]} r={0.025} c={INK} noOl />}</>; })()}{[-0.6, -0.2, 0.2, 0.6].map((x) => <TM key={x} geo={GEO.cone} c="#ffb04a" p={[x, 1.2 - 0.3 * x * x, 0]} s={[0.34, 0.4, 0.14]} ol={0.7} />)}</group>

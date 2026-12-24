@@ -1,4 +1,6 @@
 // CENA 1 · avenida, três da manhã · a montanha fica em pé; do seu lado, todos os medos que você já teve. O escuro é o único que olha para trás.
+import { arte2 } from "../pecas/arte";
+import { EstanteXic, XicaraArte } from "./miudos-arte3";
 import { hora } from "../cidade/horas";
 import React from "react";
 import * as THREE from "three";
@@ -73,12 +75,12 @@ const a4 = (c: Ctx): SaidaC => { const x = 24 + 13 * c.tt, G: V3 = [EM[0] - x, 0
 
 // 1.3 · três pulos. O armário de alguém: seis xícaras no ar, o pires que gira
 const XIC = ["#ff6f5e", "#ffd23f", "#5fb8e8", "#ff9fc0", "#8fd06a", "#ffffff"];
-const Xicara: React.FC<{ p: V3; r?: V3; c: string }> = ({ p, r, c }) => <group position={p} rotation={r}><TM geo={GEO.cyl} c="#ffffff" p={[0, 0.008, 0]} s={[0.17, 0.014, 0.17]} ol={0.7} /><TM geo={GEO.cyl} c={c} p={[0, 0.065, 0]} s={[0.105, 0.1, 0.105]} ol={0.8} /><mesh position={[0, 0.116, 0]} rotation={[-PI / 2, 0, 0]}><circleGeometry args={[0.044, 24]} /><meshBasicMaterial color="#6a3a52" /></mesh><TM geo={GEO.tor} c={c} p={[0.064, 0.065, 0]} s={[0.06, 0.065, 0.06]} ol={0.7} /></group>;
+const Xicara: React.FC<{ p: V3; r?: V3; c: string }> = ({ p, r, c }) => arte2() ? <XicaraArte p={p} r={r} c={c} /> : <group position={p} rotation={r}><TM geo={GEO.cyl} c="#ffffff" p={[0, 0.008, 0]} s={[0.17, 0.014, 0.17]} ol={0.7} /><TM geo={GEO.cyl} c={c} p={[0, 0.065, 0]} s={[0.105, 0.1, 0.105]} ol={0.8} /><mesh position={[0, 0.116, 0]} rotation={[-PI / 2, 0, 0]}><circleGeometry args={[0.044, 24]} /><meshBasicMaterial color="#6a3a52" /></mesh><TM geo={GEO.tor} c={c} p={[0.064, 0.065, 0]} s={[0.06, 0.065, 0.06]} ol={0.7} /></group>;
 const BAQUE = 0.34;
 const a5 = (c: Ctx): SaidaC => { const u = c.tt - BAQUE, cam: Cam = { p: [0.16, 1.62, 1.34], l: [0, 1.52, 0], fov: 34 }, alto = (i: number) => (u < 0 ? 0 : Math.max(0, 1.25 * (u - 0.012 * i) - 4.2 * (u - 0.012 * i) ** 2) * (0.75 + 0.5 * rnd(i * 3))); return deNoite(cam, <>
-  <Cx s={[2.4, 2.2, 0.06]} p={[0, 1.5, -0.24]} c="#4fb8a4" rd={0.01} />{[1.28, 1.8].map((y) => <Cx key={y} s={[1.5, 0.045, 0.34]} p={[0, y, -0.06]} c="#e0a05a" rd={0.012} />)}{[-0.76, 0.76].map((x) => <Cx key={x} s={[0.05, 1.0, 0.34]} p={[x, 1.6, -0.06]} c="#c97f3c" rd={0.012} />)}
+  {arte2() ? <EstanteXic pula={alto(8)} /> : <><Cx s={[2.4, 2.2, 0.06]} p={[0, 1.5, -0.24]} c="#4fb8a4" rd={0.01} />{[1.28, 1.8].map((y) => <Cx key={y} s={[1.5, 0.045, 0.34]} p={[0, y, -0.06]} c="#e0a05a" rd={0.012} />)}{[-0.76, 0.76].map((x) => <Cx key={x} s={[0.05, 1.0, 0.34]} p={[x, 1.6, -0.06]} c="#c97f3c" rd={0.012} />)}</>}
   {XIC.map((k, i) => <Xicara key={i} c={k} p={[-0.55 + (i % 4) * 0.36 + (i > 3 ? 0.2 : 0), (i > 3 ? 1.825 : 1.303) + alto(i), 0]} r={[0.5 * Math.sin(u * 7 + i) * cl(alto(i) * 8), i, 0.5 * Math.cos(u * 6 + i) * cl(alto(i) * 8)]} />)}
-  <Cx s={[0.2, 0.26, 0.12]} p={[-0.52, 1.955 + alto(8) * 0.6, -0.04]} r={[0, 0.2, 0.15 * cl(alto(8) * 6)]} c="#ff9f43" rd={0.02} /></>, { alvo: [0, 1.5, 0], r: 1.4, foco: 1.35, faixa: 0.9, tremor: tremor(c.tt, [[BAQUE, 0.07]]), frente: 1.5 }); };
+  {arte2() ? null : <Cx s={[0.2, 0.26, 0.12]} p={[-0.52, 1.955 + alto(8) * 0.6, -0.04]} r={[0, 0.2, 0.15 * cl(alto(8) * 6)]} c="#ff9f43" rd={0.02} />}</>, { alvo: [0, 1.5, 0], r: 1.4, foco: 1.35, faixa: 0.9, tremor: tremor(c.tt, [[BAQUE, 0.07]]), frente: 1.5 }); };
 // o gato, dormindo no teto do carro: as quatro patas no ar
 const CAR: V3 = [-196.4, 0.03, -6.9];
 const a6 = (c: Ctx): SaidaC => { const u = c.tt - BAQUE, h = u < 0 ? 0 : Math.max(0, 3.4 * u - 5.4 * u * u), cam: Cam = { p: [-200.6, 1.35, -3.6], l: [-196.6, 1.62, -6.8], fov: 34 }; return { cam, foco: 5.2, faixa: 3, acesa: ESCURA + 0.15, exp: 1.15, sombra: { p: CAR, r: 6 }, tremor: tremor(c.tt, [[BAQUE, 0.06]]),
