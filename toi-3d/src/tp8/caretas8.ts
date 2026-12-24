@@ -27,7 +27,6 @@ export const SALTOS: Salto[] = [
   ["lia", T("2.35") + 0.02, "lia-mentira", 0.9],
   ["heroi", T("3.24", "assustador"), "tramando", 0.8],
   ["heroi", Tf("4.10") - 0.72, "mentindo", 0.6],
-  ["heroi", T("5.6"), "feliz", 1.0],
   ["heroi", T("6.10", "grita"), "raiva", 0.75],
   ["heroi", Tf("7.2") - 0.55, "zoeira", 0.7],
   ["heroi", T("8.10", "azulejo"), "alma", 0.8],
