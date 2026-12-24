@@ -10,6 +10,8 @@ import { emis } from "../v4/coisas";
 import { Predio } from "../v4/lugar-rua";
 import { Sol } from "../v4/luz";
 import { Fita, Halo } from "./fios";
+import { arte2 } from "../pecas/arte";
+import { PilarNovo, PonteNova } from "../pecas/ferro/ponte";
 
 export const PISO = 8.03, VIGA = 9.2, PISTA = 9.96, ZF = -0.36, ZT = -5.2;
 export const rnd = (n: number) => { const x = Math.sin(n * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
@@ -30,12 +32,15 @@ export const Rio: React.FC<{ t: number }> = ({ t }) => { AG ??= (() => { const c
 const Trelica: React.FC<{ z: number; fina?: boolean }> = ({ z, fina }) => (<>
   <Cx s={[62, 0.44, 0.3]} p={[0, VIGA + 0.22, z]} c="#8d3f8f" rd={0.03} /><Cx s={[62, 0.14, 0.5]} p={[0, VIGA + 0.5, z]} c="#c25fb0" rd={0.03} /><Cx s={[62, 0.26, 0.3]} p={[0, 13.2, z]} c="#c25fb0" rd={0.04} />
   {Array.from({ length: 20 }, (_, i) => { const x = -30 + i * 3; return <React.Fragment key={i}><Seg a={[x, VIGA + 0.5, z]} b={[x + 1.5, 13.1, z]} r={0.11} c="#a64ea0" /><Seg a={[x + 1.5, 13.1, z]} b={[x + 3, VIGA + 0.5, z]} r={0.11} c="#a64ea0" />{fina ? null : <><TM geo={GEO.sphL} c="#ffd9a0" p={[x, VIGA + 0.22, z + 0.17]} s={0.13} /><TM geo={GEO.sphL} c="#ffd9a0" p={[x + 1.5, VIGA + 0.22, z + 0.17]} s={0.13} /></>}<mesh geometry={GEO.sphL} material={emis("#fff3b0")} position={[x + 1.5, 13.42, z]} scale={0.2} /></React.Fragment>; })}</>);
-export const Pilar: React.FC<{ racha?: number }> = ({ racha = 0 }) => (<group><Cx s={[5.2, PISO + 2, 6.6]} p={[0, (PISO - 2) / 2, -2.2]} c="#8f88c0" rd={0.12} /><Cx s={[5.8, 0.42, 7.2]} p={[0, PISO - 0.21, -2.2]} c="#b9b2e0" rd={0.1} /><Cx s={[1.7, VIGA - PISO, 1.0]} p={[-1.75, (VIGA + PISO) / 2 - 0.1, -3.4]} c="#a59dd4" rd={0.08} /><Cx s={[1.7, VIGA - PISO, 1.0]} p={[1.75, (VIGA + PISO) / 2 - 0.1, -3.4]} c="#a59dd4" rd={0.08} />
+const PilarVelho: React.FC<{ racha?: number }> = ({ racha = 0 }) => (<group><Cx s={[5.2, PISO + 2, 6.6]} p={[0, (PISO - 2) / 2, -2.2]} c="#8f88c0" rd={0.12} /><Cx s={[5.8, 0.42, 7.2]} p={[0, PISO - 0.21, -2.2]} c="#b9b2e0" rd={0.1} /><Cx s={[1.7, VIGA - PISO, 1.0]} p={[-1.75, (VIGA + PISO) / 2 - 0.1, -3.4]} c="#a59dd4" rd={0.08} /><Cx s={[1.7, VIGA - PISO, 1.0]} p={[1.75, (VIGA + PISO) / 2 - 0.1, -3.4]} c="#a59dd4" rd={0.08} />
   {racha > 0.02 ? [[-0.5, 0.9, -0.24, 0.5], [-0.24, 0.5, -0.42, 0.1], [0.4, 0.95, 0.62, 0.45], [0.62, 0.45, 0.4, 0.05], [0.62, 0.45, 0.95, 0.2]].map(([a, b, c, d], i) => <Seg key={i} a={[a * 1.6 * racha, PISO + 0.002, b]} b={[c * 1.6 * racha, PISO + 0.002, d]} r={0.013} c="#4a3f86" noOl />) : null}</group>);
 /** a ponte inteira. `cai` = metros que o vão desceu; `semFrente` tira a treliça da frente (câmera na janela do ônibus) */
-export const Ponte: React.FC<{ cai?: number; semFrente?: boolean; rol?: number; children?: React.ReactNode }> = ({ cai = 0, semFrente, rol = 0, children }) => (<Traco.Provider value={0.03}><group position={[0, -cai, 0]} rotation={[0, 0, rol]}>
+const PonteVelho: React.FC<{ cai?: number; semFrente?: boolean; rol?: number; children?: React.ReactNode }> = ({ cai = 0, semFrente, rol = 0, children }) => (<Traco.Provider value={0.03}><group position={[0, -cai, 0]} rotation={[0, 0, rol]}>
   {semFrente ? null : <Trelica z={ZF} />}<Trelica z={ZT} fina /><Cx s={[62, 0.3, 4.9]} p={[0, PISTA - 0.15, (ZF + ZT) / 2]} c="#5f5aa0" rd={0.03} />{Array.from({ length: 15 }, (_, i) => <Cx key={i} s={[1.5, 0.02, 0.14]} p={[-28 + i * 4, PISTA + 0.012, (ZF + ZT) / 2]} c="#ffe9a8" rd={0.005} noOl />)}
   {[-3, -1, 1, 3].map((i) => <Seg key={i} a={[i * 7.5, 13.2, ZF]} b={[i * 7.5, 13.2, ZT]} r={0.1} c="#a64ea0" />)}{children}</group></Traco.Provider>);
+// na arte 2, a ponte e o pilar vêm de `src/pecas/ferro/ponte.tsx`
+export const Pilar: React.FC<React.ComponentProps<typeof PilarNovo>> = (p) => (arte2() ? <PilarNovo {...p} /> : <PilarVelho {...p} />);
+export const Ponte: React.FC<React.ComponentProps<typeof PonteNova>> = (p) => (arte2() ? <PonteNova {...p} /> : <PonteVelho {...p} />);
 export const Cidade: React.FC<{ t: number; luz?: number; semRio?: boolean }> = ({ t, luz = 1, semRio }) => (<><Ceu alto="#171056" baixo="#5a3fb0" nuvens={false} t={t} />
   {Array.from({ length: 70 }, (_, i) => <mesh key={i} geometry={GEO.sphL} material={emis("#dfe3ff")} position={[(rnd(i) - 0.5) * 420, 70 + 120 * rnd(i * 3), -210 + 30 * rnd(i * 5)]} scale={0.5 + 0.7 * rnd(i * 7)} />)}
   {[[-120, -150, 90], [-30, -190, 120], [80, -170, 100], [150, -120, 80]].map(([x, z, w], i) => <mesh key={i} geometry={GEO.sph} material={toonM(["#2d2478", "#251d68", "#2f267c", "#2a2172"][i], "soft")} position={[x, 0, z]} scale={[w * 1.6, w * 0.42, 50]} />)}
