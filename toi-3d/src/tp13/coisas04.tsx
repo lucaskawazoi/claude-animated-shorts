@@ -59,7 +59,7 @@ export { Cao };
 // ---------------- lugares ----------------
 /** o largo da prefeitura: zero ao lado da roda de pedra, +z avenida, −z prefeitura. Livre de x −5,8 a 7 */
 export const LARGO = ancora([-52, 0.09, -20], 0);
-export const NO_LARGO = { cidade: true, hora: 9.2, lugar: LARGO, sem: ["transito", "passeio"], semGente: ["oeste"] } as const;
+export const NO_LARGO = { cidade: true, hora: 9.2, lugar: LARGO, sem: ["transito", "passeio"], semGente: ["passeio-oeste"] } as const;
 export const noLargo = (cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> = {}): SaidaC => ({ arte: 2, cam, foco: cam.l, sombra: { p: cam.l, r: 7 }, nos, ...o });
 /** a fila, da frente (o professor Gil) para trás: atravessa a frente da prefeitura, desce o passeio e dá a volta na roda de pedra */
 export const GILP: V3 = [-2.2, 0, -4.2], VEZ: V3 = [-3.55, 0, -4.15], EU: V3 = [-4.85, 0, -4.05], ATRAS: V3 = [-5.95, 0, -3.95];
