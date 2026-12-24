@@ -13,6 +13,7 @@ import { Balcao, BancoEspera, Guiche, NoBalcao } from "./ar-sala";
 import { BALCAO } from "./ar-planta";
 import { Chapeu, QualChapeu } from "./chapeus";
 import { MesinhaAr, PredioAr } from "./ar-predio";
+import { Chapeleira, Redoma, TabelaPreco, TiraSenha } from "./ar-vida";
 import { ColherNova, FacaNova, GarfoNovo } from "./talher";
 import { BoloAniversario, BoloCasamento, BoloNaCabeca, FatiaNova, NoivoAcucar } from "./bolo";
 import { BoloCaido, BoloPiquenique } from "./feio";
@@ -31,7 +32,7 @@ export const PECAS: Peca[] = [
   { nome: "medidor", cx: [0.52, 0.3, 0.08], c: [0, 0, 0.03], parede: true, ry: 0.3, alto: 0.1, nova: () => <><MedidorNovo p={[-0.135, 0, 0]} k={0.12} dono="ele" /><MedidorNovo p={[0.135, 0, 0]} k={0.93} dono="lia" adesivo fenda={1} moeda={0.45} sem={2} /></> },
   { nome: "guiche", cx: [1.3, 1.5, 0.6], c: [0, 1.5, 0], ry: 0.35, alto: 0.12, nova: () => <><Guiche aberto={1} /><group position={[0, 0, 2.6]}><Balcao /><NoBalcao p={[0, BALCAO.y, BALCAO.z + 0.04]} moedas={9} /></group></> },
   { nome: "bancoespera", cx: [1.9, 0.92, 1], alto: 0.3, ry: 0.6, nova: () => <BancoEspera /> },
-  { nome: "chapeus", cx: [2.7, 1.3, 0.7], c: [0, 0.78, 0], alto: 0.16, ry: 0.12, nova: () => <>{(["cobrador", "carregador", "porteiro", "guiche", "gerente", "dono"] as QualChapeu[]).map((q, i) => <group key={q} position={[(i % 3 - 1) * 0.95, i < 3 ? 0.98 : 0.28, i < 3 ? -0.3 : 0.3]}><P geo={geo("cabecach", () => new THREE.SphereGeometry(0.3, 40, 28))} m="liso" c="#fff6ea" /><Chapeu q={q} /></group>)}</> },
+  { nome: "chapeusar", cx: [2.7, 1.3, 0.7], c: [0, 0.78, 0], alto: 0.16, ry: 0.12, nova: () => <>{(["cobrador", "carregador", "porteiro", "guiche", "gerente", "dono"] as QualChapeu[]).map((q, i) => <group key={q} position={[(i % 3 - 1) * 0.95, i < 3 ? 0.98 : 0.28, i < 3 ? -0.3 : 0.3]}><P geo={geo("cabecach", () => new THREE.SphereGeometry(0.3, 40, 28))} m="liso" c="#fff6ea" /><Chapeu q={q} /></group>)}</> },
   { nome: "predioar", cx: [9.6, 11, 7], c: [0, 5.1, -2.6], alto: 0.1, ry: 0.42, luz: "rua", nova: ({ t }) => <PredioAr t={t + 3} sopro="bolha" /> },
   { nome: "mesinha", cx: [0.75, 0.85, 0.4], alto: 0.35, ry: 0.4, nova: () => <MesinhaAr moeda={2} /> },
   { nome: "bolocasamento", cx: [0.44, 0.54, 0.44], alto: 0.24, ry: 0.35, nova: () => <BoloCasamento /> },
@@ -39,6 +40,10 @@ export const PECAS: Peca[] = [
   { nome: "noivo", cx: [0.05, 0.11, 0.05], alto: 0.12, ry: 0.3, nova: () => <NoivoAcucar /> },
   { nome: "bolonacabeca", cx: [0.44, 0.52, 0.44], c: [0, 0.42, 0], alto: 0.16, ry: 0.3, nova: () => <><P geo={GEO.esf} p={[0, 0.17, 0]} s={0.34} m="pele" c="#ffffff" />{[-1, 1].map((k) => <P key={k} geo={GEO.sph} p={[k * 0.052, 0.184, 0.158]} s={[0.05, 0.08, 0.02]} m="plasticoBrilho" c="#17122b" />)}<BoloNaCabeca p={[0, 0.34, 0]} /></> },
   { nome: "bolocabecatras", cx: [0.44, 0.52, 0.44], c: [0, 0.42, 0], alto: 0.16, ry: 0.3, nova: () => <group rotation={[0, Math.PI, 0]}><P geo={GEO.esf} p={[0, 0.17, 0]} s={0.34} m="pele" c="#ffffff" />{[-1, 1].map((k) => <P key={k} geo={GEO.sph} p={[k * 0.052, 0.184, 0.158]} s={[0.05, 0.08, 0.02]} m="plasticoBrilho" c="#17122b" />)}<BoloNaCabeca p={[0, 0.34, 0]} /></group> },
+  { nome: "tabelaar", cx: [0.94, 1.1, 0.05], c: [0, 0, 0.02], parede: true, ry: 0.25, alto: 0.05, nova: () => <TabelaPreco /> },
+  { nome: "chapeleira", cx: [2.4, 1.5, 0.6], c: [0, 0, 0.25], parede: true, ry: 0.25, alto: 0.1, nova: () => <Chapeleira /> },
+  { nome: "redomaar", cx: [0.6, 1.64, 0.6], alto: 0.18, ry: 0.2, nova: () => <Redoma /> },
+  { nome: "senhaar", cx: [0.3, 1.24, 0.3], alto: 0.2, ry: 0.5, nova: () => <TiraSenha /> },
   { nome: "bolopiquenique", cx: [0.36, 0.21, 0.36], alto: 0.42, ry: 0.3, nova: () => <BoloPiquenique p={[0, 0, 0]} s={1.35} /> },
   { nome: "bolofeio", cx: [0.37, 0.18, 0.37], alto: 0.42, ry: 0.35, nova: ({ t }) => <BoloCaido t={t} /> },
   { nome: "bolofeiovela", cx: [0.37, 0.3, 0.37], alto: 0.3, ry: -0.35, nova: ({ t }) => <BoloCaido t={t} vela={1} f={1} /> },
