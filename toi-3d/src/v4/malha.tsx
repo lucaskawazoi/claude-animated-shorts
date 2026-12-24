@@ -4,17 +4,26 @@ import React from "react";
 import * as THREE from "three";
 import { canvasTex, G } from "../paint";
 import { V3 } from "./num";
+import { ARTE, Gente } from "../pecas/arte";
+import { amacia, mat as matP } from "../pecas/materia";
+import { vestePele } from "../pecas/pele";
+import { Fio, cabeloM } from "../pecas/cabelo";
 
 export const INK = "#1a1530";
 const ramp = (a: number[]) => { const t = new THREE.DataTexture(new Uint8Array(a), a.length, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
+/** arte 2: a mesma cor em passagem macia (o boneco continua desenho, sem degrau duro) */
+const rampM = (a: number[]) => { const t = ramp(a); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
+const M_BODY = rampM([78, 92, 120, 168, 214, 244, 255]), M_SKIN = rampM([150, 158, 178, 208, 236, 252, 255]);
 const R_BODY = ramp([96, 96, 176, 255]), R_SKIN = ramp([150, 150, 205, 255]), R_SOFT = ramp([120, 170, 215, 255]);
 const tc = new Map<string, THREE.MeshToonMaterial>();
 /** cor toon: corpo (3 tons marcados), pele (sombra lilás clara), mole (cenário) */
 export const toonM = (c: string, k: "body" | "skin" | "soft" = "body", map?: THREE.Texture, extra?: { side?: THREE.Side; op?: number; em?: string; ei?: number }) => {
-  const key = `${c}|${k}|${map?.uuid ?? ""}|${extra?.side ?? ""}|${extra?.op ?? ""}|${extra?.em ?? ""}|${extra?.ei ?? ""}`; let m = tc.get(key);
-  if (!m) { m = new THREE.MeshToonMaterial({ color: c, gradientMap: k === "skin" ? R_SKIN : k === "soft" ? R_SOFT : R_BODY, map: map ?? null, side: extra?.side ?? THREE.FrontSide }); if (extra?.op !== undefined) { m.transparent = true; m.opacity = extra.op; } if (extra?.em) { m.emissive.set(extra.em); m.emissiveIntensity = extra.ei ?? 1; } tc.set(key, m); }
+  const v2 = ARTE.v === 2, key = `${v2 ? 2 : 1}|${c}|${k}|${map?.uuid ?? ""}|${extra?.side ?? ""}|${extra?.op ?? ""}|${extra?.em ?? ""}|${extra?.ei ?? ""}`; let m = tc.get(key);
+  if (!m) { m = new THREE.MeshToonMaterial({ color: c, gradientMap: v2 ? (k === "skin" ? M_SKIN : M_BODY) : k === "skin" ? R_SKIN : k === "soft" ? R_SOFT : R_BODY, map: map ?? null, side: extra?.side ?? THREE.FrontSide }); if (extra?.op !== undefined) { m.transparent = true; m.opacity = extra.op; } if (extra?.em) { m.emissive.set(extra.em); m.emissiveIntensity = extra.ei ?? 1; } if (v2) { if (k === "skin") vestePele(m); amacia(m, "toon2"); } tc.set(key, m); }
   return m;
 };
+/** cabelo de cor lisa: na arte 2 ganha fio e brilho; antes dela, o toon de sempre */
+export const fioLiso = (c: string): THREE.Material => (ARTE.v === 2 ? cabeloM(c, () => { const m = new THREE.MeshToonMaterial({ color: c, gradientMap: M_BODY }); return amacia(m, "toon2"); }) : toonM(c));
 const oc = new Map<string, THREE.MeshBasicMaterial>();
 /** contorno: `w` = espessura no mundo (m); mínimo `px` pixels numa tela de 1080 de altura */
 export const inkM = (w: number, px = 2.3, c = INK, pz = 0) => {
@@ -25,8 +34,8 @@ export const inkM = (w: number, px = 2.3, c = INK, pz = 0) => {
   vec3 oN = normalize(normalMatrix * normal); vec2 oD = (projectionMatrix * vec4(oN, 0.0)).xy; float oL = length(oD);
   float oF = max(olp / 540.0 * gl_Position.w, olw * projectionMatrix[1][1]); // finito também para vértice atrás da câmera (senão a casca cobre a tela)
   if (oL > 1e-5) { oD /= oL; float asp = projectionMatrix[1][1] / projectionMatrix[0][0]; gl_Position.xy += vec2(oD.x / asp, oD.y) * oF; }
-  if (olz > 0.0 && -mvPosition.z > olz * 3.0) { vec4 oQ = projectionMatrix * vec4(mvPosition.xyz + vec3(0.0, 0.0, olz), 1.0); gl_Position.z = oQ.z / oQ.w * gl_Position.w; } // traço puxado para a câmera: mecha encostada na cabeça não perde a linha`); };
-    m.customProgramCacheKey = () => "ink-v4c"; oc.set(key, m);
+  if (olz != 0.0 && -mvPosition.z > abs(olz) * 3.0) { vec4 oQ = projectionMatrix * vec4(mvPosition.xyz + vec3(0.0, 0.0, olz), 1.0); gl_Position.z = oQ.z / oQ.w * gl_Position.w; } // traço puxado para a câmera: mecha encostada na cabeça não perde a linha; negativo = empurrado para trás: dobra de pano não ganha risco no meio`); };
+    m.customProgramCacheKey = () => "ink-v4d"; oc.set(key, m);
   }
   return m;
 };
@@ -34,10 +43,10 @@ export const inkM = (w: number, px = 2.3, c = INK, pz = 0) => {
 export const Traco = React.createContext(0.011);
 const O3: V3 = [0, 0, 0];
 export const TM: React.FC<{ geo: THREE.BufferGeometry; c: string; p?: V3; r?: V3; s?: V3 | number; q?: THREE.Quaternion; mk?: "body" | "skin" | "soft"; map?: THREE.Texture; ol?: number; noOl?: boolean; sh?: boolean; rs?: boolean; mat?: THREE.Material; o?: number; /** puxa o traço para a câmera, em espessuras */ pz?: number }> = ({ geo, c, p, r, s, q, mk, map, ol = 1, noOl, sh = true, rs, mat, o, pz }) => {
-  const w = React.useContext(Traco);
+  const w = React.useContext(Traco), gente = React.useContext(Gente), nova = ARTE.v === 2 && !gente, fio = React.useContext(Fio); // arte 2: cenário sem contorno, com matéria (o que não tem peça nova ainda ganha pintura fosca com quina gasta)
   return (<group position={p ?? O3} scale={(s ?? 1) as any} {...(q ? { quaternion: q } : { rotation: r ?? O3 })}>
-    <mesh geometry={geo} material={mat ?? toonM(c, mk, map)} castShadow={sh} receiveShadow={rs} renderOrder={o} />
-    {noOl ? null : <mesh geometry={geo} material={inkM(w * ol, undefined, undefined, pz)} renderOrder={o} />}
+    <mesh geometry={geo} material={mat ?? (nova ? matP(mk === "skin" ? "pele" : mk === "body" ? "plastico" : "liso", c, map ? { map } : undefined) : fio === c && !map && ARTE.v === 2 ? fioLiso(c) : toonM(c, mk, map))} castShadow={sh} receiveShadow={rs || nova} renderOrder={o} />
+    {noOl || nova ? null : <mesh geometry={geo} material={inkM(w * ol, undefined, undefined, pz)} renderOrder={o} />}
   </group>);
 };
 const sphereCap = (r: number, th: number) => new THREE.SphereGeometry(r, 48, 24, 0, Math.PI * 2, 0, th);

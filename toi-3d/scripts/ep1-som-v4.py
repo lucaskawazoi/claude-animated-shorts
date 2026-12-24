@@ -125,6 +125,8 @@ REF = np.percentile(rms50(narr), 90)  # a voz forte = 0 dB
 if "semvoz" in OPT: REF = 0.1  # cena sem fala: a referência é fixa (o volume final é acertado em -15 LUFS)
 if "narr" in OPT:  # dublagem: outra narração no mesmo nível da original; trilha e efeitos abaixam para ela, não para o português
     y = ler(OPT["narr"])[int(DE * SR) :][:N]; narr = np.zeros(N); narr[: len(y)] = y * REF / np.percentile(rms50(y), 90)
+DESL = [float(x) for x in OPT["desl"].split(":")] if "desl" in OPT else None; CRU = [False]  # --desl=125.65:4.24 = um plano novo entrou no filme aí: tudo que vem depois anda (a cena escreve no tempo antigo; com CRU[0] = True escreve no tempo final)
+def anda_t(t): return t + DESL[1] if DESL and not CRU[0] and t >= DESL[0] else t
 fx = np.zeros((N + SR * 4, 2)); fxh = np.zeros((N + SR * 4, 2)); LOG = []
 _cache = {}
 def bib(i):
@@ -132,6 +134,7 @@ def bib(i):
     return _cache[i].copy()
 def poe(t, y, db, pan=0.0, pico_em=None, tom=1.0, corta=None, de=0.0, some=0.06, nome="", heroi=False):
     """t = instante do filme em que o som BATE; pico_em = onde, no clipe, está a batida (s; None = no começo do ataque)"""
+    t = anda_t(t)
     if t > ATE + 0.5 or t < DE - 8: return
     t -= DE; y = np.asarray(y, float)
     if de: y = y[int(de * SR) :]
@@ -145,6 +148,7 @@ mus = np.zeros((N, 2)); M = -25.5  # M = nível padrão da trilha
 # ------------------------------------------------------------------ trilha: baixa, calada nos silêncios escritos
 def trilha(i, a, b, de, db, ent=0.25, sai=0.35):
     """música i do acervo, do segundo a ao b do filme, a partir do segundo `de` da música"""
+    a, b = anda_t(a), anda_t(b)
     if b < DE or a > ATE: return
     y = ler(CAT[i], 2)[int(de * SR) : int((de + b - a) * SR)]; r = np.sqrt((faixa(y.mean(1), 300, 4000) ** 2).mean()) + 1e-9; y = np.stack([faixa(y[:, c], 110, 9000) for c in (0, 1)], 1) / r * REF * 10 ** (db / 20); n = len(y); e = np.ones(n); k, j = int(ent * SR), int(sai * SR); e[:k] = np.linspace(0, 1, k); e[n - j :] *= np.linspace(1, 0, j); soma(mus, int((a - DE) * SR), y * e[:, None])
 for arq in sorted((Path(__file__).parent / PASTA).glob("c*.py")): exec(compile(arq.read_text(), str(arq), "exec"), globals())
