@@ -11,6 +11,8 @@ import { Folhinha, tremor, Poeira } from "../v4/efeitos";
 import { Raio } from "../v4/ator";
 import { GEO, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
+import { arte2 } from "../pecas/arte";
+import { PoteNovo } from "../pecas/noite/coisas";
 import { Gato, emis } from "../v4/coisas";
 import { Cobertor } from "../v4/cobertor";
 import { Onibus } from "../v4/coisas-l3";
@@ -37,7 +39,7 @@ const p19a = (c: Ctx): SaidaC => { const { t, tt, d } = c, D = DEGRAU7, cam = { 
   const eu = (u: number): S => ({ p: soma(seq(u, [[0, [F.shh, { mo: 0.16, mr: 1, mw: 0.3, o0: 0.55, o1: 0.55, gy: -0.9, np: 0.34, cp: 0.42, m0: [-0.1, -0.35, 0.72], m1: [-0.1, -0.35, 0.72], h0: "aberta", h1: "aberta" }]], [0.8, [F.espanto, { mo: 0.06, np: 0.2, gy: -0.8, cp: 0.34, m1: [-0.12, -0.42, 0.72], h1: "punho" }], 0.16], [1.35, [F.sorriso, { ms: 0.8, mc: 1, mw: 0.6, np: -0.04, gy: 0.1, gx: -0.7, ny: 0.45, cp: 0.1, m0: [0.05, -0.6, 0.5], m1: [0.05, -0.6, 0.5] }], 0.2]]), { tu: 0.3 * Math.exp(-Math.max(0, u - 1.35) * 5) * Math.sin(u * 20) }), w: { pos: add3(D, [0, 0.19 - 0.314, -0.1]), ry: PI, wf0: [add3(D, [0.13, 0.02, -0.62]), 1], wf1: [add3(D, [-0.13, 0.14, -0.52]), 1] } });
   const te = (u: number): S => ({ p: seq(u, [[0, [F.shh, { mo: 0.2, mr: 1, mw: 0.34, puff: 0.6, gy: -0.9, np: 0.3, cp: 0.36, m0: [-0.1, -0.35, 0.7], m1: [-0.1, -0.35, 0.7], h0: "aberta", h1: "aberta" } as PoseP]], [1.5, [F.sorriso, { gx: 0.7, ny: -0.4, gy: -0.1, mc: 1, cp: 0.1, np: 0 }], 0.22]]), w: { pos: add3(D, [0.78, 0.2 - 0.565 * 1.0 + 0.04, -0.08]), ry: PI, wf0: [add3(D, [0.96, 0.02, -0.72]), 1], wf1: [add3(D, [0.66, 0.1, -0.66]), 1] } });
   return { cam, foco: add3(D, [0.2, 0.55, -0.1]), faixa: 1.4, boke: 1.2, nos: <><Vivo d={EU2} at={eu} t={tt} t0={0} cam={cam.p} q={1500} seed={4} costas={null} /><Risco d={EU2} s={eu(tt)} cam={cam.p} i={1} /><Vivo d={TEO} at={te} t={tt} t0={0} cam={cam.p} q={1200} seed={2} costas={null} /><Risco d={TEO} s={te(tt)} cam={cam.p} i={1} />
-    {[0, 1, 2, 3, 4].map((i) => { const u = (tt * 1.5 + i / 5) % 1; return tt < 0.8 ? <TM key={i} geo={GEO.sphL} c="#ffffff" p={add3(D, [-0.06 - 0.05 * rnd(i), 0.52 - 0.12 * u, -0.42 - 0.24 * u])} s={0.03 * (1 - u)} noOl /> : null; })}<group position={add3(D, [-1.1, -0.17, -0.6]) as V3}><TM geo={GEO.cyl} c="#ff6f5e" p={[0, 0.06, 0]} s={[0.36, 0.12, 0.36]} /><TM geo={GEO.cyl} c="#bfe6ff" p={[0, 0.115, 0]} s={[0.28, 0.02, 0.28]} noOl /></group></> }; void t; };
+    {[0, 1, 2, 3, 4].map((i) => { const u = (tt * 1.5 + i / 5) % 1; return tt < 0.8 ? <TM key={i} geo={GEO.sphL} c="#ffffff" p={add3(D, [-0.06 - 0.05 * rnd(i), 0.52 - 0.12 * u, -0.42 - 0.24 * u])} s={0.03 * (1 - u)} noOl /> : null; })}{arte2() ? <PoteNovo p={add3(D, [-1.1, -0.17, -0.6]) as V3} t={t} /> : <group position={add3(D, [-1.1, -0.17, -0.6]) as V3}><TM geo={GEO.cyl} c="#ff6f5e" p={[0, 0.06, 0]} s={[0.36, 0.12, 0.36]} /><TM geo={GEO.cyl} c="#bfe6ff" p={[0, 0.115, 0]} s={[0.28, 0.02, 0.28]} noOl /></group>}</> }; void t; };
 
 // ================= 19b · a janela do ônibus: a mesma pose, três idades, dois ônibus =================
 const X19 = (tt: number) => -22 + 9.2 * tt, ZB = -2.0;

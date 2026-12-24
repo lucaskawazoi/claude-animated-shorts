@@ -9,6 +9,7 @@ import { P0, mundo } from "../v4/util-l2";
 import { Folhinha, tremor, Poeira } from "../v4/efeitos";
 import { GEO, Seg, TM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
+import { arte2 } from "../pecas/arte";
 import { AvoE, Mae } from "../elenco/objetos-adultos";
 import { AD_AVO, VO } from "../elenco/avo";
 import { VOCE } from "../elenco/heroi";
@@ -86,7 +87,7 @@ const p01h = (c: Ctx): SaidaC => { const { t, tt } = c, cam = { p: add3(C, [0.12
 // 01i · a volta no tempo, num pano só: ele puxa o colchão por cima do canteiro com a Lia de carona, de costas, comendo manga; o rastro na grama vem da casa. Você, no degrau, calça o tênis e olha para a árvore: não vê nada passar.
 const XI = (u: number) => mix(-5.6, 0.2, ease("lin", u)), ZI = 4.1;
 const puxa = (tt: number, d: number) => { const u = cl(tt / d), x = XI(u); return { x, u }; };
-const p01i = (c: Ctx): SaidaC => { const { t, tt, d } = c, { x } = puxa(tt, d), P: V3 = q(x, 0, ZI), sob = (i: number) => sm(0.2, 0.9, x - 1.6 - (-5.0 + 0.213 * i)), ph = x * 9, cam = { p: q(mix(-4.4, -1.25, ease("io", tt / d)), 1.05, mix(-0.75, -0.35, ease("io", tt / d))) as V3, l: q(mix(-4.3, -0.05, ease("io", tt / d)), 0.72, 4) as V3, fov: mix(42, 47, tt / d) };
+const p01i = (c: Ctx): SaidaC => { const { t, tt, d } = c, { x } = puxa(tt, d), P: V3 = q(x, 0, ZI), /* arte 2: a moita deita quando a frente do colchão chega nela, e não atravessa o pano */ sob = (i: number) => arte2() ? sm(-0.3, 0.1, x - (-5.0 + 0.213 * i)) : sm(0.2, 0.9, x - 1.6 - (-5.0 + 0.213 * i)), ph = x * 9, cam = { p: q(mix(-4.4, -1.25, ease("io", tt / d)), 1.05, mix(-0.75, -0.35, ease("io", tt / d))) as V3, l: q(mix(-4.3, -0.05, ease("io", tt / d)), 0.72, 4) as V3, fov: mix(42, 47, tt / d) };
   const at = (u: number) => { const X = puxa(tt + u - tt, d).x; return { p: soma(seq(0, [[0, [F.determinado, AVO7.anda(X * 8.6, { pressa: 1 }), { pit: 0.34, cp: 0.24, mo: 0.2, m0: [0.12, -0.55, -0.72], m1: [0.12, -0.55, -0.72], h0: "punho", h1: "punho", gx: 0.4 }]]]), { sq: 0.03 * Math.sin(X * 17) }), w: { pos: q(X + 0.95, 0, ZI), ry: PI / 2 + 0.12 } as World }; }, sv = at(tt), m = naMao(VOS.dia, sv, 1, 0.02);
   const D = q(0.95, 0.4, 1.75), eu = (u: number) => ({ p: soma(seq(u, [[0, [F.sagaz, { ag: 0, f0: [0.1, 0.3, 0.55], f1: [0.05, 0.62, 0.35], m0: [-0.15, -0.72, 0.62], m1: [-0.2, -0.66, 0.66], h0: "pinca", h1: "pinca", cp: 0.35, np: -0.35, gy: 0.9, gx: 0.6, ny: 0.35 }]], [1.7, [F.determinado, { gy: 0.95, np: -0.42 }], 0.2]]), { m1: [0, 0.04 * Math.sin(u * 9), 0] }), w: { pos: [D[0], D[1] - KC + 0.02, D[2]] as V3, ry: PI + 0.35 } as World });
   return { cam, foco: q(x + 0.4, 0.7, ZI), faixa: 2.4, boke: 1.2, nos: <><Quintal7 t={t} pisado={sob} />{/* rastro: grama deitada */}<mesh position={q((x - 14) / 2 - 0.6, 0.012, ZI)} rotation={[-PI / 2, 0, 0]}><planeGeometry args={[x + 12.8, 1.15]} /><meshBasicMaterial color="#3f8f3e" transparent opacity={0.45} depthWrite={false} /></mesh>
