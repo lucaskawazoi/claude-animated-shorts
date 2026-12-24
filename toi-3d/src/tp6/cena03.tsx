@@ -1,6 +1,6 @@
 // TP6 · cena 3: o primeiro ano. O monstro cresce de 5 a 96 cm diante da mesma câmera, e os dois inventam as regras da casa.
 import { PuxadorSolto } from "../pecas/cozinha/geladeira";
-import { AmarraN, FitaN, LousaN, MolduraN, Pudim6N, VentiladorN } from "./arte/miudos6";
+import { AmarraN, FitaN, LousaN, MolduraN, PezinhoN, Pudim6N, VentiladorN } from "./arte/miudos6";
 import { NaMao, arte2 } from "../pecas/arte";
 import { troca } from "./arte/troca";
 import { BanquinhoN, BuleN, CorredorN, LacoN, RiscoN, TravN } from "./arte/guerra";
@@ -78,7 +78,9 @@ export const ChinEm: React.FC<{ p: V3; dir: V3; n: V3; s?: number }> = ({ p, dir
 /** ele deitado na cama dele, cabeça no travesseiro (−x). `pos` ajusta o quadril */
 export const EleCama: React.FC<{ d?: Def; t: number; cam: V3; pose: PoseP; dx?: number; dz?: number; dy?: number; q?: number; vida?: number; wf0?: [V3, number]; wf1?: [V3, number]; w0?: [V3, number]; w1?: [V3, number] }> = ({ d = EU3, t, cam, pose, dx = 0, dz = 0, dy = 0, q = 1000, vida = 0.5, ...m }) => <Vivo d={d} at={() => ({ p: P0(F.dormindo, { fx: -PI / 2, np: 0.24, m0: [0.02, -0.8, -0.2], m1: [0.02, -0.8, -0.2] }, pose), w: { pos: [CE.p[0] - 0.2 + dx, CE.y + 0.1 + dy - (d.foot + d.leg) * d.k, CE.p[2] + 0.02 + dz], ry: PI / 2, ...m } })} t={t} t0={0} cam={cam} q={q} semMola vida={vida} />;
 /** pezinho descalço solto. Origem no tornozelo, dedos em +z */
-export const Pezinho: React.FC<{ p: V3; r?: V3; s?: number; enrola?: number }> = ({ p, r, s = 0.12, enrola = 0 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.0075}><TM geo={GEO.sph} c="#f3f4fb" mk="skin" p={[0, 0, 0.18]} s={[0.46, 0.36, 0.9]} />{[-0.17, -0.08, 0, 0.08, 0.16].map((x, i) => <TM key={x} geo={GEO.sphM} c="#f3f4fb" mk="skin" p={[x, 0.05 - 0.1 * enrola, 0.62 - i * 0.03 - 0.06 * enrola]} s={i ? 0.13 : 0.19} ol={0.8} />)}</Traco.Provider></group>);
+const PezinhoV: React.FC<{ p: V3; r?: V3; s?: number; enrola?: number }> = ({ p, r, s = 0.12, enrola = 0 }) => (<group position={p} rotation={r} scale={s}><Traco.Provider value={0.0075}><TM geo={GEO.sph} c="#f3f4fb" mk="skin" p={[0, 0, 0.18]} s={[0.46, 0.36, 0.9]} />{[-0.17, -0.08, 0, 0.08, 0.16].map((x, i) => <TM key={x} geo={GEO.sphM} c="#f3f4fb" mk="skin" p={[x, 0.05 - 0.1 * enrola, 0.62 - i * 0.03 - 0.06 * enrola]} s={i ? 0.13 : 0.19} ol={0.8} />)}</Traco.Provider></group>);
+
+export const Pezinho = troca(PezinhoV, PezinhoN);
 
 // ---------------- cozinha: a geladeira que abre, o fogão, o canto ----------------
 const pisoT = () => { const t = desenho("piso6", 2, 2, 200, (g: G) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? "#ffe9c4" : "#7fcdb8"; g.fillRect(-1 + i * 0.5, -1 + j * 0.5, 0.5, 0.5); g.strokeStyle = "rgba(60,60,90,0.25)"; g.lineWidth = 0.014; g.strokeRect(-1 + i * 0.5, -1 + j * 0.5, 0.5, 0.5); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t; }, azulT = () => { const t = desenho("azulejo6", 1, 1, 256, (g: G) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const x = -0.5 + i * 0.25, y = -0.5 + j * 0.25; g.fillStyle = "#fffaf0"; g.fillRect(x, y, 0.25, 0.25); if ((i + j) % 2) { g.fillStyle = "#6fb8e8"; for (let q = 0; q < 4; q++) { g.beginPath(); ell(g, x + 0.125 + 0.045 * Math.cos(q * PI / 2), y + 0.125 + 0.045 * Math.sin(q * PI / 2), 0.032, 0.032); g.fill(); } g.fillStyle = "#ffb52e"; g.beginPath(); ell(g, x + 0.125, y + 0.125, 0.02, 0.02); g.fill(); } g.strokeStyle = "rgba(90,110,160,0.35)"; g.lineWidth = 0.008; g.strokeRect(x, y, 0.25, 0.25); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 2); return t; };

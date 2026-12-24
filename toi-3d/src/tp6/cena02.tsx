@@ -155,7 +155,7 @@ const p2n2 = (c: C6): Saida => { const { tt, t, x } = c, mira = x(PAL("2.16", "m
 
 // ---------------- 2o · nhec: um pezinho ----------------
 const p2o = (c: C6): Saida => { const { tt, t } = c, n = 0.35, q = cl((tt - n) / 0.22), chuta = ring(tt - n - 0.24, 17, 3.2) * (tt > n + 0.24 ? 1 : 0), ex = ease("back", q), cam: Cam = { p: [1.05, 0.66, -0.12], l: [1.38, 0.6, -0.95], fov: 30 };
-  return cena(cam, (<><Q3 t={para(t, c.t - tt + n, 9)} bal={0.014 * ring(tt - n, 22, 4) * (tt > n ? 1 : 0)} berco={<>{dormeNela}<PeBebe p={[-0.06, BY + 0.12, mix(0.16, 0.38, ex)]} r={[-0.35 - 0.5 * chuta, -0.1, 0.1]} />{arte2() ? <MantaN p={[-0.06, BY + 0.06, 0.16]} s={[0.26, 0.22, 0.28]} /> : <TM geo={GEO.sph} c="#ffd6e6" p={[-0.06, BY + 0.06, 0.16]} s={[0.24, 0.2, 0.26]} />}</>} /></>), { foco: [1.36, 0.6, -0.92], faixa: 0.35, boke: 1.4, alvo: [1.35, 0.55, -1.0], r: 0.9, tremor: tremor(tt, [[n, 0.008]]) }); };
+  return cena(cam, (<><Q3 t={para(t, c.t - tt + n, 9)} bal={0.014 * ring(tt - n, 22, 4) * (tt > n ? 1 : 0)} berco={<>{dormeNela}<PeBebe p={[-0.06, BY + 0.12, mix(0.16, 0.38, ex)]} r={arte2() ? [-1.28 - 0.3 * chuta, -0.1, 0.12 + 0.12 * chuta] : [-0.35 - 0.5 * chuta, -0.1, 0.1]} />{arte2() ? <MantaN p={[-0.06, BY + 0.06, 0.16]} s={[0.26, 0.22, 0.28]} /> : <TM geo={GEO.sph} c="#ffd6e6" p={[-0.06, BY + 0.06, 0.16]} s={[0.24, 0.2, 0.26]} />}</>} /></>), { foco: [1.36, 0.6, -0.92], faixa: 0.35, boke: 1.4, alvo: [1.35, 0.55, -1.0], r: 0.9, tremor: tremor(tt, [[n, 0.008]]) }); };
 
 // ---------------- 2p · por um centímetro ----------------
 const PC: V3 = [PM[0], MY, PM[2]], BATE = 0.34;

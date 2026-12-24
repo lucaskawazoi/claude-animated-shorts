@@ -1,5 +1,6 @@
 # Cena 17 · a última noite. A caixinha inteira, do começo ao fim; quem dorme respira.
-trilha("c27f926899", q("17a1", 1.0), q("17e1", 0.25), 0.0, M + 3, 1.2, 0.05); trilha("c27f926899", q("17f1", 0.6), 857.0, 36.0, M + 3.5, 0.9, 1.4); noite(812.9, q("17e1", 0.3), -36); noite(q("17f1", 0.2), 857.0, -34)
+FIM6 = json.load(open(Path(sys.argv[0]).resolve().parent.parent / "src/tp6/tempos.json"))["fim"]
+trilha("c27f926899", q("17a1", 1.0), q("17e1", 0.25), 0.0, M + 3, 1.2, 0.05); trilha("c27f926899", q("17f1", 0.6), FIM6, 36.0, M + 3.5, 0.9, 1.4); noite(q("17a1"), q("17e1", 0.3), -36); noite(q("17f1", 0.2), FIM6, -34)
 poe(q("17a1", 0.98), clique(), -13, nome="tomada"); poe(q("17a1", 1.05), acorde([(0, 784), (0.12, 1046), (0.24, 1318)], 1.6), -12, nome="a luzinha acende", heroi=True); poe(q("17a2", 0.1), tum(110, 0.25, 0.07), -13, nome="senta"); poe(q("17a2", 1.05), toc(520, 0.07), -17, nome="urso no lugar"); poe(q("17a4", 0.05), esfrega(0.2, 5, (700, 3800)), -22); poe(q("17a5", 0.05), nhec(1.3, 0.25), -18); poe(fim("17.4") + 0.16, toc(1500, 0.04, 0.3), -17, nome="fecha o olho")
 poe(q("17b1", 0.16), mola(240, 0.4), -10, nome="deita"); poe(q("17b1", 0.4), esfrega(0.35, 4, (600, 3800)), -16, nome="cobertor"); poe(q("17b2", 0.4), apito(700, 480, 0.25), -20); poe(W("17.7", "poe") + 0.2, esfrega(0.5, 6, (700, 4200)), -17); poe(W("17.7", "poe") + 1.15, mola(700, 0.25), -11, nome="o pé sai", heroi=True)
 for k in range(3): poe(W("17.7", "poe") + 1.7 + 0.24 * k, toc(1250 - 120 * (k % 2), 0.05), -16, nome="dedão mexe")
