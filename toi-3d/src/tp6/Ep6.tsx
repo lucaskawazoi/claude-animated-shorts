@@ -32,9 +32,10 @@ import { C15 } from "./cena15";
 import { C16 } from "./cena16";
 import { C16N } from "./cena16n";
 import { C17 } from "./cena17";
+import { respira } from "./u6";
 const T = TEMPOS.cenas as Record<string, number>, L: Record<number, Plano6[]> = { 1: C01, 2: C02, 3: [...C03, ...C03N].sort((a, b) => a.t0 - b.t0), 4: [...C04N, ...C04], 5: [...C05, ...C05N], 6: [...C06, ...C06N], 7: [...C07, ...C07N], 8: [...C08, ...C08N], 9: C09, 10: [...C10, ...C10N], 11: C11, 12: C12, 13: [...C13, ...C13N], 14: C14, 15: C15, 16: [...C16, ...C16N], 17: C17 };
 const cartao = (n: number): Plano6 => ({ id: `vazia-${n}`, t0: T[n], f: () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#2f86e6", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#fff", fontWeight: 800 }}>{n}</AbsoluteFill> }) });
-export const TODOS6: Plano6[] = Object.keys(T).map(Number).flatMap((n) => (L[n]?.length ? L[n] : [cartao(n)])).sort((a, b) => a.t0 - b.t0);
+export const TODOS6: Plano6[] = Object.keys(T).map(Number).flatMap((n) => (L[n]?.length ? L[n] : [cartao(n)])).sort((a, b) => a.t0 - b.t0).map((p) => (p.t0 < 133.4 ? p : respira(p))); // a abertura aprovada fica como está
 { const ids = new Set<string>(); for (const p of TODOS6) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
 /** plano de cidade é filmado por `FilmeCidade`; os outros, por `Filme`. Os dois recebem a lista inteira, então a duração de cada plano é a mesma */
 export const Ep6: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { fonteVoz.v = VOZ6 as number[]; const fr = useCurrentFrame(), { fps } = useVideoConfig(), t = lista ? lista[Math.min(fr, lista.length - 1)] : fr / fps; let i = TODOS6.length - 1; while (i > 0 && t < TODOS6[i].t0 - 1e-6) i--;
