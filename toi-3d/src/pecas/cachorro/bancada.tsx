@@ -19,6 +19,7 @@ export const PECAS: Peca[] = [
   { nome: "quase-cara", cx: [1, 1, 0.8], c: [0, 1.22, 0.25], ry: 0.12, alto: 0.05, nova: ({ t }) => G(<Quase t={t} f={{ sorri: 0.9, abre: 0.5 }} />), hoje: ({ t }) => G(<Velho t={t} f={{ sorri: 0.9, abre: 0.5 }} />) },
   { nome: "quase-pata", cx: [0.4, 0.3, 0.3], c: [0.28, 0.12, 0.42], ry: 0.2, alto: 0.25, nova: ({ t }) => G(<Quase t={t} />), hoje: ({ t }) => G(<Velho t={t} />) },
   { nome: "quase-gigante", cx: [8, 11, 9], ry: 0.4, alto: -0.02, nova: ({ t }) => G(<><Quase t={t} s={6} f={{ sorri: 0.9, abre: 0.5 }} gasta={1} /><Regua /></>), hoje: ({ t }) => G(<><Velho t={t} s={6} f={{ sorri: 0.9, abre: 0.5 }} /><Regua /></>) },
+  { nome: "escuros", cx: [1.1, 1.1, 0.8], c: [0, 1.15, 0.2], ry: 0.1, alto: 0.05, nova: ({ t }) => G(<><Quase p={[0, 0, 0]} t={t} raca={RACAS.preto} f={{ sorri: 0.8 }} /></>) },
   { nome: "matilha-a", cx: [3.4, 2, 2], c: [0, 0.85, 0], ry: 0.02, alto: 0.12, nova: ({ t }) => G(<Matilha t={t} de={0} />) },
   { nome: "matilha-b", cx: [3.4, 2, 2], c: [0, 0.85, 0], ry: 0.02, alto: 0.12, nova: ({ t }) => G(<Matilha t={t} de={5} />) },
   { nome: "morro", cx: [17, 9, 15], ry: 0.5, alto: 0.12, nova: ({ t }) => G(<><CaoMorro t={t} /><Regua /></>) },
