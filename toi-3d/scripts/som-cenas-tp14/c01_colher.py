@@ -7,6 +7,7 @@ poe(SAI + 0.12, vento(TEC1 - SAI - 0.1, 260, 3600, 0.86, 1.2), -7, nome="o voo")
 for k in range(16): u = k / 15; poe(SAI + 0.2 + (TEC1 - SAI - 0.3) * u ** 0.8, vento(0.09, 900, 3000), -14 + 5 * u, pan=0.7 * (-1) ** k * (1 - u), nome="a colher gira")
 poe(1.15, vento(0.3, 400, 2600), -12, pan=-0.7, nome="passa a dona Nora"); poe(1.5, vento(0.3, 400, 2600), -12, pan=0.7, nome="passa o Teo")
 tec(TEC1, -1); chacoalha(TEC1 + 0.03, 0.7, 11, -13)
+for k, (t, db, f) in enumerate(((Q("1.1", "colheres"), -7, 1.18), (Q("1.1", "grudadas") + 0.14, -6, 1.32), (Q("1.1", "costas"), -4, 0.86))): poe(t - 0.24, vento(0.24, 900, 4200, 0.8), -19, pan=0.5 * (-1) ** k, nome="chega mais uma"); tec(t, db, f, 0.15 * (-1) ** k); chacoalha(t + 0.03, 0.35, 5, -17)
 trilha(TANGO, TEC1 + 0.35, Q("1.3") - 0.25, 0.0, M + 9, 0.1, 0.12)
 # olhando para o teto: cada um com um pretexto
 a = Q("1.2", "teto"); assobia(Q("1.2") + 1.35, [(0, 0, 0.16), (0.2, 4, 0.12), (0.36, 2, 0.3)], -17, -0.4); assobia(a + 0.02, [(0, 7, 0.14), (0.16, 5, 0.1), (0.3, 4, 0.2)], -19, 0.4)
