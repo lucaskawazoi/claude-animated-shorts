@@ -1,6 +1,7 @@
 // O PONTO (arte 2): tricô e cotelê com relevo de verdade. A altura do fio é calculada ponto a ponto e vira NORMAL (a luz entra no vale do «V» igual de perto e de longe; o `bump` some no close).
 //   tece("lia-corpo", { w: 2048, h: 1024, nx: 56, ny: 24, ra: 0.8, cor, fundo }, { uv: [1.27, 0.5], forca: 0.02 })
 // u = volta (0..1), v = 0 embaixo e 1 em cima. `cano` = canelado: cada coluna cai em cima de uma crista do `ribs` (centro em u = k/nx).
+import { comEstado, sufixo } from "./estado";
 import * as THREE from "three";
 import { G } from "../../paint";
 import { cl, rnd, sm } from "../../v4/num";
@@ -31,7 +32,7 @@ const texCor = (img: ImageData, pinta?: (g: G) => void, tam: [number, number] = 
 export type AcabP = OpM & { nome?: Materia; forca: number; /** cor da penugem na contraluz */ penugem?: string; /** a textura cobre só v = 0..rep do pano (a barra vai de 0 a 0,09) */ rep?: number };
 const pronto = new Map<string, { map: THREE.Texture; nor: THREE.Texture; sem: number }>();
 /** material com a cor e o relevo dados. `faz` só roda na primeira vez */
-export const comRelevo = (k: string, faz: () => { img: ImageData; H: Float32Array; pinta?: (g: G) => void; tam?: [number, number] }, a: AcabP) => { const { nome = "moletom", forca, penugem, rep, ...o } = a; let p = pronto.get(k); if (!p) { const f = faz(), map = texCor(f.img, f.pinta, f.tam), nor = normalDe({ w: f.img.width, h: f.img.height, H: f.H }, forca); if (rep) for (const t of [map, nor]) t.repeat.set(1, 1 / rep); pronto.set(k, (p = { map, nor, sem: 0.37 + pronto.size * 0.618 })); }
+export const comRelevo = (k: string, faz: () => { img: ImageData; H: Float32Array; pinta?: (g: G) => void; tam?: [number, number] }, a: AcabP) => { const { nome = "moletom", forca, penugem, rep, ...o } = a, base = k; k += sufixo(); let p = pronto.get(k); if (!p) { const f = faz(), [W = 1, A = 1] = f.tam ?? [], map = comEstado(base, W, A, f.pinta ?? (() => {}), (_z, d) => texCor(f.img, d, f.tam)), nor = pronto.get(base)?.nor ?? normalDe({ w: f.img.width, h: f.img.height, H: f.H }, forca); if (rep) for (const t of [map, nor]) t.repeat.set(1, 1 / rep); pronto.set(k, (p = { map, nor, sem: 0.37 + pronto.size * 0.618 })); }
   const m = mat(nome, "#ffffff", { gasto: 0, cf: 0.3, nf: 0.55, m: 0.09, varia: 0.05, sem: p.sem, ...o, map: p.map }); if (m.normalMap !== p.nor) { m.normalMap = p.nor; if (penugem) m.sheenColor.set(penugem); m.needsUpdate = true; } return m; };
 export const tece = (k: string, o: Ponto, a: AcabP) => comRelevo(k, () => ({ ...teceDados(o), pinta: o.pinta, tam: o.tam }), a);
 /** cotelê: canaleta gorda ao comprido, com o pelinho deitado. `careca` 0..1 = onde o pelo acabou e a trama aparece */
