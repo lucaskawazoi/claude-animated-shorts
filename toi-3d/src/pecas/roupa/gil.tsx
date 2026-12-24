@@ -156,5 +156,5 @@ const PERNA = (i: number) => (rel: boolean) => (g: G) => { g.fillStyle = rel ? "
 const pernaM = (i: number) => relevo(mat("algodao", "#ffffff", { ...dupla(`gil-perna2${i}`, 1, 1, 1000, PERNA(i)), uv: [0.38, 0.56], sem: i, m: 0.08, cf: 0.3, nf: 0.5, gasto: 0 }), 0.0035, [0.25, "#a9b79a"]);
 const barraM = () => relevo(mat("algodao", "#ffffff", { ...dupla("gil-barra2", 1, 0.17, 1000, (rel) => (g) => { g.fillStyle = rel ? "#404040" : "#54674f"; g.fillRect(-0.5, -0.1, 1, 0.2); let k = 0; for (let y = -0.1; y < 0.1; y += 0.0085) for (let x = -0.5; x < 0.5; x += 0.05) { k++; const X = x + 0.025 * (Math.round(y / 0.0085) % 2); linha(g, [[X, y], [X + 0.036, y + 0.0062]], rel ? "#c0c0c0" : rnd(k) > 0.92 ? "#b4c2a4" : rnd(k) > 0.5 ? "#62785f" : "#4d614d", 0.0058); } costuraT(g, [[-0.5, 0.058], [0.5, 0.058]], rel, 0.005, "#a9bd9f"); if (!rel) mancha(g, 0.2, -0.06, 0.12, "190,170,130", 0.35); }), uv: [0.44, 0.08], m: 0.08, cf: 0.3, nf: 0.5, gasto: 0 }), 0.0035, [0.25, "#a9b79a"]);
 
-export const GIL_ROUPA: Roupa2 = { blusa: coleteM, manga: mangaM, perna: pernaM, ribs: [0, 0], dobra: [0.3, 0.85, 0.75], g: 0.9, folga: [1.12, 1.14], Sobre, semCordao: true, Gola };
+export const GIL_ROUPA: Roupa2 = { blusa: coleteM, manga: mangaM, perna: pernaM, ribs: [0, 0], dobra: [0.21, 0.85, 0.75], g: 0.9, folga: [1.12, 1.14], Sobre, semCordao: true, Gola };
 void FUNDO;

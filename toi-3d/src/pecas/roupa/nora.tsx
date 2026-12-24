@@ -154,5 +154,5 @@ const PERNA = (i: number) => (rel: boolean) => (g: G) => { const n = 26, d = 1 /
   if (i) for (const x of [-0.5, 0.5]) { g.save(); g.translate(x + 0.06, 0.03); g.rotate(0.12); for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const v = (a + b) % 2 !== 0; gomo(g, a * 0.022, b * 0.0165, v ? 0.0095 : 0.0165, v ? 0.0125 : 0.0072, 0, rel, v ? "#1fa797" : "#5fd0c0"); } g.restore(); } };
 const pernaM = (i: number) => la(`nora-perna2${i}`, 1, 1, 900, [0.34, 0.3], 0.005, "#6844a8", PERNA(i));
 
-export const NORA_ROUPA: Roupa2 = { blusa: () => cardigaM(), manga: () => mangaM(), perna: pernaM, ribs: [0, 0], dobra: [0.55, 0.95, 0.6], g: 1.1, folga: [1.2, 1.12], Sobre, semCordao: true, Gola };
+export const NORA_ROUPA: Roupa2 = { blusa: () => cardigaM(), manga: () => mangaM(), perna: pernaM, ribs: [0, 0], dobra: [0.4, 0.95, 0.6], g: 1.1, folga: [1.2, 1.12], Sobre, semCordao: true, Gola };
 void toonM; void Preso; void yI; export type { Def };
