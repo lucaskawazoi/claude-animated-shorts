@@ -17,7 +17,7 @@ import { PES_TEO } from "./coisas";
 import { PREF_PIJ } from "./rua3";
 import { Ponte, naPonte, pontes } from "./suspensa";
 import { PassarelaFora } from "../pecas/fora/passarela";
-import { arte2 } from "./novo";
+import { TABUA_ALTA, arte2 } from "./novo";
 import { Pombos, Povo } from "./vida3";
 import { ate, em, fimDa } from "./tempo";
 
@@ -80,8 +80,8 @@ export const LADO2 = 2.35, PINGUELA = 9.3;
 /** ponto nas duas pontes vizinhas: `s` metros da ponta oeste, `m` metros para o sul (0 = a sua, LADO2 = a outra) */
 export const noLado = (s: number, m = 0, y = 0): V3 => { const p = noChaoA(s, m / (ponteA().l / 2)); return [p[0], p[1] + y, p[2]]; };
 /** a ponte da escola e a gêmea dela, abertas no lado de dentro, com a pinguela no meio. Na cena: `cidade: { pula: 1 }` (tira a original) */
-export const DuasPontes: React.FC<{ t: number }> = ({ t }) => { if (!arte2()) return null; const q = ponteA(), d = noChaoA(8, LADO2 / (q.l / 2)), o = noChaoA(8), z = d[2] - o[2], x = d[0] - o[0], A = noLado(PINGUELA, 0.5, 0.03), B = noLado(PINGUELA, LADO2 - 0.45, 0.03); return <><PassarelaFora a={q.a} b={q.b} largura={q.l} sem={q.s} t={t} lados={[1]} /><PassarelaFora a={[q.a[0] + x, q.a[1], q.a[2] + z]} b={[q.b[0] + x, q.b[1], q.b[2] + z]} largura={1.35} sem={q.s + 5} t={t} lados={[-1]} />
-  <Traco.Provider value={0.012}>{[-0.21, 0.02, 0.24].map((k, i) => <Cx key={k} s={[0.2, 0.055, Math.abs(B[2] - A[2]) + 0.35]} p={[(A[0] + B[0]) / 2 + k, (A[1] + B[1]) / 2 + 0.012 * i, (A[2] + B[2]) / 2]} r={[0, 0.02 * (i - 1), 0]} c={["#c98d56", "#e8b04a", "#b97a45"][i]} rd={0.012} mk="body" />)}</Traco.Provider></>; };
+export const DuasPontes: React.FC<{ t: number }> = ({ t }) => { if (!arte2()) return null; const q = ponteA(), d = noChaoA(8, LADO2 / (q.l / 2)), o = noChaoA(8), z = d[2] - o[2], x = d[0] - o[0], A = noLado(PINGUELA, 0.5, 0.03), B = noLado(PINGUELA, LADO2 - 0.45, 0.03); return <group position={[0, -TABUA_ALTA, 0]}><PassarelaFora a={q.a} b={q.b} largura={q.l} sem={q.s} t={t} lados={[1]} /><PassarelaFora a={[q.a[0] + x, q.a[1], q.a[2] + z]} b={[q.b[0] + x, q.b[1], q.b[2] + z]} largura={1.35} sem={q.s + 5} t={t} lados={[-1]} />
+  <Traco.Provider value={0.012}>{[-0.21, 0.02, 0.24].map((k, i) => <Cx key={k} s={[0.2, 0.055, Math.abs(B[2] - A[2]) + 0.35]} p={[(A[0] + B[0]) / 2 + k, (A[1] + B[1]) / 2 + 0.012 * i, (A[2] + B[2]) / 2]} r={[0, 0.02 * (i - 1), 0]} c={["#c98d56", "#e8b04a", "#b97a45"][i]} rd={0.012} mk="body" />)}</Traco.Provider></group>; };
 /** quem vem do leste, chega na pinguela em `x0`, atravessa e segue na outra ponte. Devolve lugar, para onde olha e se está em cima da pinguela */
 export const troca = (x: number, x0: number, v = 1.5, dt = 0.72): { p: V3; ry: number; ph: number; k: number } => { const u = x - x0, k = ease("io", cl(u / dt)), s = PINGUELA - v * (u < 0 ? u : Math.max(0, u - dt)); return { p: noLado(s, LADO2 * k, 0.05 * (k > 0.12 && k < 0.88 ? 1 : 0)), ry: -PI / 2 + PI / 2 * (sm(0, 0.12, u) - sm(dt - 0.1, dt + 0.12, u)), ph: (s - LADO2 * k) * 6.2, k }; };
 const andaG = (ph: number): PoseP => ({ f0: [0.02, 0.11 * Math.max(0, Math.sin(ph)), 0.3 * Math.cos(ph)], f1: [0.02, 0.11 * Math.max(0, -Math.sin(ph)), -0.3 * Math.cos(ph)], bob: 0.015 * Math.abs(Math.sin(ph)) });
