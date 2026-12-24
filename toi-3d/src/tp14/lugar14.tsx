@@ -27,7 +27,7 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), v3 = 
 
 // ================= O TOMBO NO TEMPO =================
 /** a freada · o braço começa a ir para o rio · ele já segura · o tênis escorrega · o pé bate · o professor Gil encosta · a roda encosta (*toc*) */
-export const FREIA = T("14.2", "freia") - 0.02, VIRA = T("14.3", "guindaste") - 0.1, SEG = T("14.5") - 0.12, RISCA = T("14.11") - 0.1, VOA = T("14.12", "voa") - 0.12, SOBE = T("14.14", "começa") - 0.12, POUSA = T("14.16", "chão") - 0.14, ENCOSTA = Tf("14.19") + 0.3, TOC = Tf("14.19") + 1.06;
+export const FREIA = T("14.2", "freia") - 0.02, VIRA = T("14.3", "guindaste") - 0.1, SEG = T("14.5") - 0.12, RISCA = T("14.11") - 0.1, VOA = T("14.12", "voa") - 0.12, SOBE = T("14.14", "começa") - 0.12, POUSA = T("14.16", "chão") - 0.14, ENCOSTA = Tf("14.19") + 0.16, TOC = Tf("14.19") + 1.06;
 const PARA = 3.7, FIMX = 4.2;
 /** quanto o caminhão já escorregou para o rio (0..1): anda quando o tênis risca, volta quando as duas cidades puxam */
 export const escorrega = (t: number) => kf(t, [[RISCA + 0.12, 0], [RISCA + 0.5, 0.36, "out"], [RISCA + 0.72, 0.4], [RISCA + 1.35, 1, "out"], [T("14.17", "duda"), 1], [TOC - 0.3, 0]]);
@@ -104,7 +104,7 @@ export const vooPar = (k: number, a: V3 = costas14(VOA), b: V3 = RIO14, h = 5.2)
 // ================= O PLANO =================
 type O14 = NonNullable<Parameters<typeof naPonteDia>[3]> & { sofa?: boolean; riscos?: number; quente?: number; carro?: false; t?: number };
 /** a ponte de domingo de manhã, com o guindaste do instante, o para-choque, o sofá e o que já ficou no asfalto. O sol sobe um pouco durante a cena */
-export const na14 = (c: Ctx, cam: Cam, nos: React.ReactNode, { sofa = true, riscos, quente = 0, carro, g, e: e0, ...o }: O14 = {}): Saida14 => { const e = e0 ?? est14(c.t), k = riscos ?? (c.t < RISCA ? 0 : escorrega(Math.min(c.t, RISCA + 1.4))); return naPonteDia(c, cam, <>{carro === false ? null : <ParaChoque14 e={e} t={c.t < SEG ? undefined : c.t} />}{sofa ? <Sofa12 p={SOFA15} r={[0, -PI / 2, 0]} t={0} /> : null}{k > 0.02 ? <Riscos14 k={k} quente={quente} /> : null}{c.t > POUSA ? <PeNoAsfalto t={c.t} /> : null}{nos}</>, { hora: mix(6.65, 7.15, sm(T("14.1"), T("14.24"), c.t)), e: carro === false ? null : e, treme: null, boke: 1.4, ...o, g: { ...g, ima: g?.ima === false ? false : { sem: ["ele", "pombo", "sofa"], balanca: 0.6, porta: 0.3, ...(g?.ima as object) } } }); };
+export const na14 = (c: Ctx, cam: Cam, nos: React.ReactNode, { sofa = true, riscos, quente = 0, carro, g, e: e0, ...o }: O14 = {}): Saida14 => { const e = e0 ?? est14(c.t), k = riscos ?? (c.t < RISCA ? 0 : escorrega(Math.min(c.t, RISCA + 1.4))); return naPonteDia(c, cam, <>{carro === false ? null : <ParaChoque14 e={e} t={c.t < SEG ? undefined : c.t} />}{sofa ? <Sofa12 p={SOFA15} r={[0, -PI / 2, 0]} t={0} /> : null}{k > 0.02 ? <Riscos14 k={k} quente={quente} /> : null}{c.t > POUSA ? <PeNoAsfalto t={c.t} /> : null}{nos}</>, { hora: mix(6.65, 7.15, sm(T("14.1"), T("14.24"), c.t)), e: carro === false ? null : e, treme: null, boke: 1.4, ...o, g: { ...g, /* as trinta geladeiras pesam: só entram no plano que as mostra */ ima: g?.ima ? { sem: ["ele", "pombo", "sofa"], ...g.ima } : false } }); };
 
 // ================= A CIDADE =================
 type Quem = { id: string; em: [number, number]; ry?: number };

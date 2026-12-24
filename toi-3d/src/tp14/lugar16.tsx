@@ -2,7 +2,7 @@
 import React from "react";
 import * as THREE from "three";
 import { type Ctx, voz } from "../v4/palco";
-import { Def, F, J, Pose, PoseP, World, fala as mexeBoca, solve, viva } from "../v4/atuar";
+import { Def, F, J, Pose, PoseP, World, fala as mexeBoca, seq, solve, viva } from "../v4/atuar";
 import { PI, V3, cl, mix, rnd } from "../v4/num";
 import { GEO, Seg, Traco, desenho } from "../v4/malha";
 import type { G } from "../paint";
@@ -134,7 +134,7 @@ export const FilhoteNoCabelo: React.FC<{ c: Ctx; d: Def; seed: number; f: (u: nu
 
 // ---------------- a janela: o bebê diz a palavra, e ninguém corre ----------------
 /** a mãe dele e o bebê, sentado no peitoril de dentro. `diz` 0..1 = boca aberta, os dois braços para cima */
-export const BebeNaJanela: React.FC<{ c: Ctx; cam: V3; x?: number; diz?: number; q?: number }> = ({ c, cam, x = 3.0, diz = 0, q = 900 }) => { const B: V3 = [x, 1.0, -4.44], b = Math.abs(Math.sin(c.t * 9)) * diz; return <><Gente c={c} cam={cam} d={MAE_BEBE} q={q} seed={44} lod={1} f={(u) => ({ p: P0(diz > 0.3 ? F.alegre : F.sorriso, { ny: 0.15, gx: 0.7, np: -0.04, mo: 0.25 * diz, nr: 0.05 * Math.sin(u * 3), cp: 0.05 }), w: { ...W(x - 0.62, -4.06, 0.12), w1: [[B[0] - 0.1, B[1] + 0.2, B[2] + 0.2], 1] } })} />
+export const BebeNaJanela: React.FC<{ c: Ctx; cam: V3; x?: number; diz?: number; q?: number }> = ({ c, cam, x = 3.0, diz = 0, q = 900 }) => { const B: V3 = [x, 1.0, -4.44], b = Math.abs(Math.sin(c.t * 9)) * diz; return <><Gente c={c} cam={cam} d={MAE_BEBE} q={q} seed={44} lod={1} f={(u) => ({ p: P0(seq(diz, [[0, F.sorriso], [0.2, F.alegre, 0.6]]), { ny: 0.15, gx: 0.7, np: -0.04, mo: 0.25 * diz, nr: 0.05 * Math.sin(u * 3), cp: 0.05 }), w: { ...W(x - 0.62, -4.06, 0.12), w1: [[B[0] - 0.1, B[1] + 0.2, B[2] + 0.2], 1] } })} />
   <BebeSentado p={B} ry={-0.12} cara={{ olho: 1.15, ri: 0.5 + 0.5 * b, gx: -0.2 }} pose={{ mo: 0.2 + 0.6 * b, h0: "aberta", h1: "aberta" }} maos={[[B[0] - 0.24, B[1] + mix(0.16, 0.5, diz) + 0.05 * b, B[2] + 0.16], [B[0] + 0.24, B[1] + mix(0.16, 0.5, diz) + 0.05 * b, B[2] + 0.16]]} t={c.t} cam={cam} q={q} seed={9} /></>; };
 
 // ---------------- a sopa da Lia ----------------

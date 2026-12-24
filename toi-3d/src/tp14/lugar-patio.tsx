@@ -48,7 +48,7 @@ const ripaG = () => geo("tp14-ripa", () => { const f = new THREE.Shape([[-0.045,
 const CercaPatio: React.FC = () => <group position={[8.1, 0, 0]} rotation={[0, -PI / 2, 0]}><Copias geo={ripaG()} ms={Array.from({ length: 104 }, (_, i) => [[-7.9 + i * 0.152, 0.02 + 0.02 * rnd(i), 0], [0, 0, 0.05 * (rnd(i * 3) - 0.5)], [1, 0.96 + 0.08 * rnd(i * 5), 1]] as [V3, V3, V3])} m="madeiraPintada" c="#fff6e8" o={{ gasto: 1, lasca: 0.6, varia: 1 }} />{[0.2, 0.52].map((y) => <Caixa key={y} s={[15.9, 0.07, 0.03]} p={[0, y, -0.03]} rd={0.008} m="madeiraPintada" c="#f4e6d2" o={{ gasto: 1 }} />)}</group>;
 /** o que é só deste filme no pátio da escola: as linhas da quadra e a mesa de pedra. A escola, a rua e o céu são da cidade (`noPatio`). `mesa` = estado da mesa de pedra; null = sem mesa */
 export const Patio14: React.FC<{ t: number; mesa?: { racha?: number; abre?: number } | null }> = ({ t, mesa = {} }) => (<>
-  <mesh position={[QUADRA[0] + 0.1, 0.034, QUADRA[2] - 0.1]} rotation={[-PI / 2, 0, 0]} material={linhaM()} renderOrder={2} receiveShadow><planeGeometry args={[5.6, 4.6]} /></mesh>
+  <mesh position={[QUADRA[0] + 0.1, 0.016, QUADRA[2] - 0.1]} rotation={[-PI / 2, 0, 0]} material={linhaM()} renderOrder={2} receiveShadow><planeGeometry args={[5.6, 4.6]} /></mesh>
   {mesa ? <MesaRacha {...mesa} t={t} /> : null}</>);
 /** plano no pátio, em metros da porta da escola */
 export const noPatio = (c: Ctx, cam: Cam, alvo: V3, r: number, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => emCidade(ESCOLA14, c, cam, nos, { em: alvo, r, hora: 8, ...(o as any) });

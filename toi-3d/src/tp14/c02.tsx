@@ -89,7 +89,7 @@ const p3b = (c: Ctx): Saida => { const cam: Cam = { p: [-2.12, 1.26, -3.86], l: 
 // 2.3c · a sala inteira ri mais alto; e param todos no mesmo quadro
 const p3c = (c: Ctx): Saida => { const cam: Cam = { p: [-2.2, 1.92, -4.05], l: [-1.32, 0.72, -1.2], fov: 58 }, parou = c.t >= PARA; return { cam, luz: cant([-1.4, 0.8, -1.2], 4.5), foco: 3.0, faixa: 3.6, boke: 1.1, ...cheio, tremor: parou ? undefined : [0, 0.004 * Math.sin(c.t * 60), 0],
   nos: <>{balcao(c, cam, { q: 512, gente: (i, u, t) => { const [x, z, ry] = lugar(i); return racha(i, t, x, z, ry); } })}<LuzCara de={[-1, 3, -6]} a={[-1.4, 0.9, -1.4]} k={0.6} /><Panelinha p={PAN} /><Pe c={c} cam={cam.p} q={900} at={(k, u, x, z, ry) => racha(k, u + c.t - c.tt, x, z, ry)} />
-    <Eu2 c={c} cam={cam.p} f={(u) => parou ? { p: P0(F.sorriso, BASE, { ny: 0.3, gx: 0.8, mo: 0.02, mc: 0.6, o0: 1.2, o1: 1.2, b0: 0.7, b1: 0.7 }), w: W(HB[0], HB[2], PI + 0.06) } : { ...riAlto(u + 0.5), w: W(HB[0], HB[2], PI + 0.06) }} nas={false} q={1500} /></> }; };
+    <Eu2 c={c} cam={cam.p} f={(u) => u + c.t - c.tt >= PARA ? { p: P0(F.sorriso, BASE, { ny: 0.3, gx: 0.8, mo: 0.02, mc: 0.6, o0: 1.2, o1: 1.2, b0: 0.7, b1: 0.7 }), w: W(HB[0], HB[2], PI + 0.06) } : { ...riAlto(u + 0.5), w: W(HB[0], HB[2], PI + 0.06) }} nas={false} q={1500} /></> }; };
 
 // ================= NINGUÉM DEIXA =================
 const t4 = T("2.4") - 0.08, t5 = T("2.5") - 0.14, CG: V3 = [0, 0, 0.35];
