@@ -10,6 +10,7 @@ import { banco, canteiro } from "../miudeza";
 import { CampoGol, GOL, naRede } from "./campo-gol";
 import { estacaoF, plataformaF } from "./passeio-oeste-estacao";
 import { casaDuda, casaGil, casaLonge } from "./passeio-leste-casas";
+import { caixaDagua } from "../../pecas/rua/caixa-dagua";
 import { SombrasDoRefletor, campoFixo } from "./passeio-leste-gente";
 const CLA = "#fbf3e4", FER = "#46416a";
 const trave = (o: Obra) => { for (const z of [-2.2, 2.2]) o.barra([0, 0, z], [0, 2.3, z], 0.07, "#f7f5ff", { ol: 0.02 }); o.barra([0, 2.3, -2.2], [0, 2.3, 2.2], 0.07, "#f7f5ff", { ol: 0.02 }); for (let i = 0; i <= 11; i++) o.barra([0, 2.3, -2.2 + i * 0.4], [1.2, 0, -2.2 + i * 0.4], 0.012, "#e6e2f2", { ol: 0, perto: true }, 4); for (let i = 1; i < 6; i++) o.barra([i * 0.2, 2.3 - i * 0.383, -2.2], [i * 0.2, 2.3 - i * 0.383, 2.2], 0.012, "#e6e2f2", { ol: 0, perto: true }, 4); };
@@ -23,7 +24,7 @@ const estacao = estacaoF; // desenho e gente em `passeio-oeste-estacao.tsx`
 const fixo = (o: Obra) => { const em = (n: Parameters<typeof casaDe>[0], f: () => void) => { const a = casaDe(n); o.em(a.p, a.ry, f); };
   em("campo", () => campo(o)); em("estacao", () => estacao(o));
   em("duda", () => casaDuda(o)); em("gil", () => casaGil(o)); em("longe", () => casaLonge(o));
-  em("caixa", () => { for (const [x, z] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) o.barra([x * 1.25, 0, z * 1.25], [x, 11, z], 0.14, "#e63b4e", { m: M.metal, ol: 0.03 }); for (let i = 0; i < 4; i++) { const y = 2 + i * 2.6, k = 2 - y * 0.036; o.barra([-k, y, k], [k, y + 2.4, k], 0.05, "#e63b4e", { ol: 0.014 }); o.barra([-k, y, -k], [k, y + 2.4, -k], 0.05, "#e63b4e", { ol: 0.014 }); } o.cil([0, 11, 0], 2.7, 2.7, 3.6, "#2f7df0", { m: M.metal, ol: 0.06 }, 24); o.cil([0, 14.6, 0], 3.0, 0.2, 1.6, "#1c4fa8", { ol: 0.06 }, 24); });
+  em("caixa", () => { if (o.v2) return caixaDagua(o); for (const [x, z] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) o.barra([x * 1.25, 0, z * 1.25], [x, 11, z], 0.14, "#e63b4e", { m: M.metal, ol: 0.03 }); for (let i = 0; i < 4; i++) { const y = 2 + i * 2.6, k = 2 - y * 0.036; o.barra([-k, y, k], [k, y + 2.4, k], 0.05, "#e63b4e", { ol: 0.014 }); o.barra([-k, y, -k], [k, y + 2.4, -k], 0.05, "#e63b4e", { ol: 0.014 }); } o.cil([0, 11, 0], 2.7, 2.7, 3.6, "#2f7df0", { m: M.metal, ol: 0.06 }, 24); o.cil([0, 14.6, 0], 3.0, 0.2, 1.6, "#1c4fa8", { ol: 0.06 }, 24); });
   em("banco", () => { banco(o); o.cil([1.4, 0, 0.3], 0.08, 0.08, 0.68, FER, { ol: 0.014 }); o.cx([1.4, 0.72, 0.3], [0.7, 0.06, 0.7], CLA, { ol: 0.014 }); for (let i = 0; i < 32; i++) if ((i + Math.floor(i / 4)) % 2 === 0) o.cx([1.4 - 0.29 + (i % 8) * 0.083, 0.755, 0.3 - 0.29 + Math.floor(i / 8) * 0.166], [0.08, 0.01, 0.08], "#e8453b", { ol: 0, perto: true }); });
   void rnd; };
 const a = casaDe("estacao"), b = casaDe("campo"), d = casaDe("duda"), l = casaDe("longe"), P = (q: ReturnType<typeof casaDe>, p: V3) => () => q.em(p);

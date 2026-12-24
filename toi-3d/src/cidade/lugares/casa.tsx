@@ -23,6 +23,7 @@ import { M, Obra, mescla, rnd } from "../obra";
 import { CORREDORA, MAE_TEO, MOTORISTA, PASSANTES, VELHINHO } from "../moradores";
 import { ABERTO, Bandeiras, Fumaca, Linha, Morador, Ondas, Roupa, Um, VaralR, arbusto, arvore, bancoP, bici, bol, canteiro, cerca, cone, correio, fios, galinha, giz, hera, hidrante, lixeira, mira, pegadinha, roda, sacada, sebe, vaso } from "./casa-coisas";
 import { casaDele2 } from "../../pecas/rua/casas";
+import { casaCao2, casaTeo2, frenteCao, patas } from "../../pecas/rua/vizinhos";
 import { cesto, corda2, esteio, jardim2, muroDaCozinha, quintal2, sacoLixo, tufos2, uso2 } from "../../pecas/rua/quintal";
 
 const A = ENCAIXE.rua, TELHA = "#d9623f";
@@ -89,7 +90,7 @@ const muro = (o: Obra) => { if (o.v2) return muroDaCozinha(o); o.solido([-164.3,
 
 /** altura do telhado do Hajrudin do lado das bolas */
 const HX = -156, telH = (x: number) => 2.9 + 2.3 * (1 - Math.abs(x - HX) / 4);
-const casaCao = (o: Obra) => { const C = "#a9dcc3", CL = "#fffaf0"; o.em([HX, 0, -69.5], 0, () => { o.solido([0, 1.9, 0], [8, 3.8, 7]); o.cx([0, 1.45, 0], [7.94, 2.9, 6.94], C, { m: M.madeira, ol: 0.045 }); o.cx([0, 0.2, 0], [8.14, 0.4, 7.14], "#9a8fb0", { m: M.pedra, ol: 0.025 }); o.em([0, 0, 0], PI / 2, () => o.aguas([0, 2.9, 0], 7, 8, 2.3, "#b84a34", { ol: 0.05 }, 0.45, C));
+const casaCao = (o: Obra) => { const C = "#a9dcc3", CL = "#fffaf0"; if (o.v2) { o.em([HX, 0, -69.5], 0, () => casaCao2(o)); frenteCao(o); arvore(o, -151.2, -65.2, 0.9, 3, "#5fbd55"); correio(o, -153.2, -61.9, "#ffb52e", 0.2); sebe(o, [-151.6, -73.2], [-151.6, -67.2], 0.8, "#ffffff"); return; } o.em([HX, 0, -69.5], 0, () => { o.solido([0, 1.9, 0], [8, 3.8, 7]); o.cx([0, 1.45, 0], [7.94, 2.9, 6.94], C, { m: M.madeira, ol: 0.045 }); o.cx([0, 0.2, 0], [8.14, 0.4, 7.14], "#9a8fb0", { m: M.pedra, ol: 0.025 }); o.em([0, 0, 0], PI / 2, () => o.aguas([0, 2.9, 0], 7, 8, 2.3, "#b84a34", { ol: 0.05 }, 0.45, C));
     for (const [x, z] of [[-4, 3.5], [4, 3.5], [-4, -3.5], [4, -3.5]]) o.cx([x, 1.45, z], [0.22, 2.9, 0.22], CL, { ol: 0 });
     o.barra([-4.5, 2.64, -4.0], [-4.5, 2.64, 4.0], 0.1, CL, { ol: 0.02 }); o.barra([4.5, 2.64, -4.0], [4.5, 2.64, 4.0], 0.1, CL, { ol: 0.02 }); o.barra([-4.42, 0, 3.7], [-4.42, 2.6, 3.7], 0.06, CL, { ol: 0.014 });
     // porta de gente com a portinhola que ele alargou
@@ -105,7 +106,7 @@ const casaCao = (o: Obra) => { const C = "#a9dcc3", CL = "#fffaf0"; o.em([HX, 0,
 
 /** o batente da porta do Teo: mais baixo que ele */
 const T0: V3 = [-139, 0, -69.5], PT = { x: -1.9, w: 1.1, h: 1.44, z: 4 };
-const casaTeo = (o: Obra) => o.em(T0, 0, () => { const C = "#bfe3ff", CL = "#fffaf0", md = { m: M.madeira }; o.solido([0, 2.8, 0], [8, 5.6, 7.9]);
+const casaTeo = (o: Obra) => o.em(T0, 0, () => { if (o.v2) return casaTeo2(o, PT); const C = "#bfe3ff", CL = "#fffaf0", md = { m: M.madeira }; o.solido([0, 2.8, 0], [8, 5.6, 7.9]);
   // térreo em pedaços: vão da porta e vão da prateleira de troféus
   const y1 = 2.9; o.cx([-3.23, y1 / 2, 3.9], [1.54, y1, 0.2], C, { ...md, ol: 0 }); o.cx([PT.x, (PT.h + y1) / 2, 3.9], [PT.w, y1 - PT.h, 0.2], C, { ...md, ol: 0 }); o.cx([-0.32, y1 / 2, 3.9], [2.06, y1, 0.2], C, { ...md, ol: 0 }); o.cx([3.4, y1 / 2, 3.9], [1.2, y1, 0.2], C, { ...md, ol: 0 }); o.cx([1.75, 0.45, 3.9], [2.1, 0.9, 0.2], C, { ...md, ol: 0 }); o.cx([1.75, 2.62, 3.9], [2.1, 0.56, 0.2], C, { ...md, ol: 0 });
   o.cx([0, y1 / 2, -0.4], [7.9, y1, 7.2], C, { ...md, ol: 0.04 }); o.cx([PT.x, 0.8, 3.24], [1.5, 1.8, 0.05], "#ffb45e", { m: M.luz, k: [0, 0.8], ol: 0 }); o.cx([1.75, 1.6, 3.24], [2.2, 1.5, 0.05], "#ffcf8a", { m: M.luz, k: [0, 0.7], ol: 0 });
@@ -148,7 +149,7 @@ const uso = (o: Obra) => { // mangueira laranja serpenteando, com um nó inchado
   // toca da toupeira; varal entre as casas; casinha de cachorro para um cachorro que cresceu, com as marcas de altura dele na parede
   o.esf([TOCA[0], 0.02, TOCA[2]], [0.95, 0.24, 0.85], "#8a5a3a", { m: M.terra, ol: 0.016 }); o.esf([TOCA[0], 0.12, TOCA[2]], [0.42, 0.08, 0.38], "#3a2216", { ol: 0 }); for (const x of [-163.9, -160.25]) o.barra([x, 0, -75.0], [x, 2.45, -75.0], 0.05, "#8a5a34", { m: M.madeira, ol: 0.014 }); o.barra([-163.9, 2.38, -75.0], [-160.25, 2.38, -75.0], 0.01, "#fff6df", { ol: 0 }, 4);
   o.em([-158.4, 0, -75.6], 2.75, () => { o.cx([0, 0.42, 0], [0.95, 0.84, 1.0], "#e8453b", { m: M.madeira, ol: 0.022 }); o.aguas([0, 0.84, 0], 1.0, 1.0, 0.45, "#4f7df0", { ol: 0.02 }, 0.16, "#e8453b"); o.cx([0, 0.34, 0.51], [0.44, 0.6, 0.03], "#3a2216", { ol: 0 }); o.barra([-0.18, 0.96, 0.56], [0.18, 0.96, 0.56], 0.05, "#fff6e0", { ol: 0.012 }); for (const a of [-1, 1]) for (const b of [-1, 1]) o.esf([a * 0.2, 0.96 + b * 0.05, 0.56], 0.13, "#fff6e0", { ol: 0.012 }); }); }
-  [0.3, 0.52, 0.86, 1.32, 1.86, 2.3].forEach((y, i) => { const x = HX - 3.4; o.cx([x, y, -73.03], [0.5, 0.05, 0.03], "#2b2440", { ol: 0 }); const c = ["#e8453b", "#2f7df0", "#ffd23f", "#8a55dd", "#ff8a3c", "#38c06a"][i]; o.esf([x + 0.5, y, -73.02], [0.18, 0.15, 0.03], c, { ol: 0.008 }); for (let k = 0; k < 3; k++) o.esf([x + 0.41 + 0.09 * k, y + 0.12, -73.02], [0.07, 0.08, 0.03], c, { ol: 0.006 }); });
+  if (o.v2) o.em([HX - 3.4, 0, -73.035], PI, () => patas(o, [0.3, 0.52, 0.86, 1.32, 1.86, 2.3].map((y, i) => [y, ["#e8453b", "#2f7df0", "#ffd23f", "#8a55dd", "#ff8a3c", "#38c06a"][i]]))); else [0.3, 0.52, 0.86, 1.32, 1.86, 2.3].forEach((y, i) => { const x = HX - 3.4; o.cx([x, y, -73.03], [0.5, 0.05, 0.03], "#2b2440", { ol: 0 }); const c = ["#e8453b", "#2f7df0", "#ffd23f", "#8a55dd", "#ff8a3c", "#38c06a"][i]; o.esf([x + 0.5, y, -73.02], [0.18, 0.15, 0.03], c, { ol: 0.008 }); for (let k = 0; k < 3; k++) o.esf([x + 0.41 + 0.09 * k, y + 0.12, -73.02], [0.07, 0.08, 0.03], c, { ol: 0.006 }); });
   // a casa de vocês: batente com riscos de altura, telhado remendado com lona, tábua e telha de outra cor, chinelo e pato esquecidos lá em cima
 };
 /** o uso da casa dele, no mesmo zero de `casaCorpo` */
