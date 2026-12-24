@@ -1,0 +1,16 @@
+// Fotos do TP5 no estúdio: os planos do filme e, com nome `sala-…`, câmeras de prova da sala sem gente.
+import React from "react";
+import { Cam, Plano, Saida, fonteVoz } from "../v4/palco";
+import { LuzSalaDia } from "../pecas/casa/sala";
+import { V3 } from "../v4/num";
+import { dePlanos } from "../pecas/estudio/planos";
+import VOZ from "./voz.json";
+import { TODOS5 } from "./Ep";
+import { Luz5, MESTRE, Sala5, Sala5P } from "./lugar-sala5";
+const q = (id: string, cam: Cam, alvo: V3, s: Partial<Sala5P> = {}, dia = false, mais: Partial<Saida> = {}) => ({ id: `sala-${id}`, t0: 1e5, f: (c: { t: number }) => ({ cam, faixa: 2.4, boke: 1.1, ao: 0.2, luz: dia ? <LuzSalaDia alvo={alvo} /> : <Luz5 alvo={alvo} />, nos: <Sala5 t={c.t} cam={cam.p} {...((dia ? { dia } : {}) as any)} {...s} />, ...mais }) });
+const PROVA = [
+  q("mestre", MESTRE, [0, 0.6, -1.2], { sem: "S" }), q("dia", MESTRE, [0, 0.6, -1.2], { sem: "S" }, true), q("dia-sul", { p: [0.9, 1.25, -1.5], l: [-0.6, 0.85, 1.7], fov: 46 }, [0, 0.6, 1.0], { sem: "N", semPolt: true, semAbajur: true, semMesinha: true, cort: false }, true),
+  q("oeste", { p: [1.9, 1.15, 0.2], l: [-2.4, 0.85, -0.15], fov: 40 }, [-1.6, 0.6, 0], { sem: "L" }), q("leste", { p: [-1.9, 1.2, 0.35], l: [2.4, 0.9, -0.1], fov: 38 }, [1.6, 0.6, 0], { sem: "O", tv: true } as any), q("sul", { p: [0, 1.15, -2.6], l: [-0.1, 1.0, 1.7], fov: 38 }, [0, 0.6, 1.1], { sem: "N", semPolt: true, semAbajur: true, semMesinha: true, cort: false }),
+  q("marca", { p: [-1.35, 0.95, -0.55], l: [-1.42, 0.9, -1.7], fov: 42 }, [-1.4, 0.6, -1.5]), q("batente", { p: [-1.35, 0.85, 0.1], l: [-2.4, 0.78, -0.02], fov: 40 }, [-2.0, 0.6, 0.1]), q("mesa", { p: [-0.55, 0.85, -0.45], l: [-0.68, 0.46, -1.32], fov: 34 }, [-0.7, 0.4, -1.2]), q("espelho", { p: [0.9, 1.2, 0.5], l: [2.4, 0.95, -0.1], fov: 44 }, [2.0, 0.6, 0], { sem: "O" }), q("vao", { p: [1.45, 1.1, 0.0], l: [1.45, 1.05, -2.2], fov: 44 }, [1.45, 0.6, -1.7], { cort: { abre: 1 } }), q("polt", { p: [0.75, 0.95, 0.35], l: [0.2, 0.55, -1.1], fov: 34 }, [0.2, 0.5, -1]), q("chao", { p: [0.5, 1.7, 2.0], l: [-0.2, 0, -0.2], fov: 44 }, [0, 0, 0], { sem: "S" }),
+] as unknown as Plano[];
+export const estudio = dePlanos([...(TODOS5 as any), ...PROVA], () => { fonteVoz.v = VOZ as number[]; });
