@@ -9,7 +9,7 @@ export const pista = (x: number, z = -2.8): V3 => [x, pisoAv(x), z], calcS = (x:
 export const BARRACA_L: V3 = [35, pisoAv(35), 0.9], BARRACA_O: V3 = [-35, pisoAv(35), -6.4];
 export const COLCHAO2: V3 = [43, pisoAv(43) + 0.25, 2.7];
 /** pé da ladeira: a poça na pista, junto da calçada sul; o banco do avô na calçada norte, de frente para ela */
-export const POCA: V3 = [94.5, 0.02, 0.3], BANCO9: V3 = [94, 0.25, -8.5];
+export const POCA: V3 = [94.5, 0.02, 0.3], BANCO9: V3 = [94, 0.14, -8.5];
 export const CHAFARIZ: V3 = [84.5, 0.1, 8.6], PORTAO: V3 = [150, 0, -34];
 /** ponto onde não passa mais ônibus: beira da rua t-oeste-1, virado para o leste */
 export const PONTOV: V3 = [-180.6, 0, 40];
