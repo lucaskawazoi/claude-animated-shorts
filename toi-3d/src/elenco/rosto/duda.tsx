@@ -5,7 +5,7 @@ import type { Proprio } from "../../v4/rosto";
 import { cl, mix, sm } from "../../v4/num";
 import { G, ell, rrect } from "../../paint";
 import { GEO, TM, desenho as textura, toonM } from "../../v4/malha";
-import { C_ORELHA, DOBRA_ORELHA, gau } from "../panos";
+import { C_ORELHA, ContornoOrelha, DOBRA_ORELHA, gau } from "../panos";
 import { CORPO_DUDA as CORPO } from "../duda-corpo";
 import { Forma, Nariz } from "./volume";
 import { Cara, LILAS, Olho, Rosto, cara, pesos, proprio, vai } from "./traco";
@@ -63,6 +63,6 @@ const forma: Forma = (x, y, z, p0, o) => { const p = de(p0); antes(x, y, z, p, o
 const canudoT = textura("canudo-duda", 0.4, 1, 260, (g) => { g.fillStyle = "#ffffff"; g.fillRect(-0.2, -0.5, 0.4, 1); g.strokeStyle = "#38b45a"; g.lineWidth = 0.07; for (let i = -4; i < 8; i++) { g.beginPath(); g.moveTo(-0.24, i * 0.16 - 0.5); g.lineTo(0.24, i * 0.16 - 0.34); g.stroke(); } });
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, sx, az }) => { const c = jeito(p), w = pesos(p); return (<>
   <Nariz lod={lod} az={az} z={0.408} ri={c.boch} fun={0.6 * w.ra} n={{ y: -0.112, p: [0.094, 0.08, 0.165], sobe: 0.34, ol: [0, 0.85], risco: [0.03, 0.006], torto: 0.003 }} />
-  <group position={[-0.512, -0.06, -0.01]} rotation={[0.05, -0.36, -0.12]}><TM geo={GEO.sphM} c="#ffffff" mk="skin" s={[0.07, 0.2, 0.145]} ol={0.85} />{lod < 2 ? <mesh geometry={DOBRA_ORELHA} material={toonM(LILAS)} position={[-0.034, 0.008, 0.004]} rotation={C_ORELHA} scale={[0.075, 0.11, 0.12]} /> : null}</group>
+  <group position={[-0.512, -0.06, -0.01]} rotation={[0.05, -0.36, -0.12]}><TM geo={GEO.sphM} c="#ffffff" mk="skin" s={[0.07, 0.2, 0.145]} ol={0.85} />{lod < 2 ? <ContornoOrelha s={[0.07, 0.2, 0.145]} /> : null}{lod < 2 ? <mesh geometry={DOBRA_ORELHA} material={toonM(LILAS)} position={[-0.034, 0.008, 0.004]} rotation={C_ORELHA} scale={[0.075, 0.11, 0.12]} /> : null}</group>
   {lod < 2 ? <group position={[-0.545, 0.075, 0.0]} rotation={[1.18 + 0.1 * sx, 0.1, 0.02]}><TM geo={GEO.cyl} c="#ffffff" mat={toonM("#ffffff", "body", canudoT)} s={[0.036, 0.42, 0.036]} ol={0.55} /><group position={[0, 0.235, -0.006]} rotation={[0.5, 0, 0]}><TM geo={GEO.sphL} c="#e9f7ea" s={[0.058, 0.075, 0.016]} ol={0.5} />{[-0.012, 0.014].map((y) => <mesh key={y} geometry={GEO.capo} material={toonM("#7aa886")} position={[0, y, 0.007]} rotation={[0, 0, Math.PI / 2 + y * 9]} scale={[0.007, 0.022, 0.006]} />)}</group></group> : null}</>); };
 export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, blush: 0, bags: 0, pesada: undefined, wr: false, lashes: false, amendoa: false, proprio: desenho } });
