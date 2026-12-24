@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { Def, F, P, PoseP, World, anda, corre, crianca, seq, soma, viva } from "../../v4/cena-util";
 import type { Key } from "../../v4/cena-util";
 import { Bola, Cx, Mochila } from "../../v4/mundo";
-import { Cao } from "../../v4/coisas-l2";
+import { CaoB as Cao } from "../../pecas/rua/bichos-mais";
 import { Poeira } from "../poeira";
 import { Facho } from "../../v4/cabine";
 import { Rosquinha } from "../../v4/coisas-l5";
