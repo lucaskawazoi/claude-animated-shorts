@@ -1,4 +1,4 @@
-// Folha do quartel no estúdio: ALVO=src/pecas/lojas/prova-quartel.tsx src/pecas/estudio/ver.sh lugar1,lugar2,lugar3 folha.jpg
+// Folha do quartel no estúdio (lugar1..3 = altura de olho de criança; gente = bonecos de medida nos lugares): CHEIO=1 ALVO=src/pecas/lojas/prova-quartel.tsx src/pecas/estudio/ver.sh lugar1,lugar2,lugar3 folha.jpg
 import React from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
@@ -11,6 +11,9 @@ import * as Q from "./quartel";
 type F = { p: V3; l: V3; fov: number; q: React.ReactNode; faixa?: number; lugar?: boolean };
 const chao = <><Caixa s={[40, 0.1, 40]} p={[0, -0.05, 0]} m="concreto" c="#c9b8a6" /><Caixa s={[40, 20, 0.1]} p={[0, 9.9, -3]} m="parede" c="#ecd3a4" /></>;
 const par = <><Caixa s={[40, 0.1, 40]} p={[0, -0.05, 0]} m="concreto" c="#c9b8a6" /><Caixa s={[40, 20, 0.1]} p={[0, 9.9, -0.05]} m="parede" c="#f3e0b8" /></>;
+const PI = Math.PI, L = Q.LUGARES_QUARTEL;
+/** boneco de medida: corpo e cabeça do tamanho de um adulto da cidade (1,74 m) */
+const Bon: React.FC<{ p: V3; ry: number; sentado?: boolean; c: string }> = ({ p, ry, sentado, c }) => <group position={p} rotation={[0, ry, 0]}><mesh position={[0, sentado ? 0.28 : 0.72, 0]}><capsuleGeometry args={[0.17, sentado ? 0.26 : 0.6, 6, 16]} /><meshStandardMaterial color={c} /></mesh><mesh position={[0, sentado ? 0.82 : 1.45, 0]}><sphereGeometry args={[0.27, 24, 18]} /><meshStandardMaterial color="#ffcf9e" /></mesh><mesh position={[0, sentado ? 0.8 : 1.43, 0.27]}><sphereGeometry args={[0.045, 12, 10]} /><meshStandardMaterial color="#ff9a70" /></mesh></group>;
 const Fs: Record<string, () => F> = {
   pe: () => ({ p: [0.75, 0.85, 1.5], l: [0, 0.14, 0], fov: 38, q: <>{chao}<Q.PosteDescer /></> }),
   furo: () => ({ p: [0.9, 1.1, 2.4], l: [0, 3.9, 0], fov: 46, q: <>{chao}<Q.PosteDescer /></> }),
@@ -23,9 +26,11 @@ const Fs: Record<string, () => F> = {
   sino: () => ({ p: [0.55, 1.75, 1.15], l: [-0.05, 1.86, 0.12], fov: 36, q: <>{par}<Q.SinoAlarme p={[0, 2, 0]} bate={0.35} /></> }),
   lugar1: () => ({ p: [-3.45, 1.1, 2.85], l: [0.35, 1.32, -2.4], fov: 52, faixa: 9, lugar: true, q: <Q.Quartel t={0.4} portao={1} /> }),
   lugar2: () => ({ p: [1.0, 1.1, 2.75], l: [-2.5, 1.32, -1.2], fov: 54, faixa: 9, lugar: true, q: <Q.Quartel t={0.4} portao={1} /> }),
-  lugar3: () => ({ p: [-1.15, 1.1, -2.9], l: [1.6, 1.5, 2.6], fov: 58, faixa: 9, lugar: true, q: <Q.Quartel t={0.4} portao={0.3} toca={1} /> }),
+  lugar3: () => ({ p: [0.95, 1.1, -2.5], l: [-1.35, 1.28, 2.2], fov: 58, faixa: 9, lugar: true, q: <Q.Quartel t={0.4} portao={1} toca={1} /> }),
   teto: () => ({ p: [0.9, 1.1, 0.7], l: [-0.5, 3.4, -1.15], fov: 56, faixa: 9, lugar: true, q: <Q.Quartel t={0.4} portao={1} /> }),
   direita: () => ({ p: [-1.6, 1.1, 2.6], l: [4.0, 1.5, -1.2], fov: 54, faixa: 9, lugar: true, q: <Q.Quartel t={0.4} portao={1} /> }),
+  gente: () => ({ p: [1.9, 1.75, 2.9], l: [-1.3, 1.35, -0.5], fov: 62, faixa: 12, lugar: true, q: <><Q.Quartel t={0.4} portao={1} sem={["frente"]} mesa={{ canecas: [], fora: true }} />{L.cadeiras.map((c, i) => <Bon key={i} p={c.p} ry={c.ry} sentado c={["#d5342b", "#2f7fb8", "#ffc531", "#c2446b"][i]} />)}{L.cabide.map((c, i) => <Bon key={i} p={c.p} ry={c.ry} c="#ffffff" />)}<Bon p={[L.corda.p[0], 0, L.corda.p[2]]} ry={PI} c="#38b06a" />{[0.1, 1.9, 3.6].map((y, i) => <Bon key={y} p={[L.poste.pe[0] + 0.26, y, L.poste.pe[2]]} ry={-PI / 2} c={["#d5342b", "#ffc531", "#2f7fb8"][i]} />)}{[L.corda.mao, L.telefone.fone, ...L.canecas].map((m, i) => <mesh key={i} position={m}><sphereGeometry args={[0.03, 12, 10]} /><meshBasicMaterial color="#00e5ff" /></mesh>)}<mesh position={[Q.VAGA.p[0], 1.25, Q.VAGA.p[2]]}><boxGeometry args={[2.05, 2.5, 5.4]} /><meshStandardMaterial color="#ff5a4a" transparent opacity={0.35} /></mesh></> }),
+  maos: () => ({ p: [0.25, 1.35, 0.55], l: [-0.02, 1.5, 0], fov: 40, q: <>{chao}<Q.PosteDescer /></> }),
   cao: () => ({ p: [-1.6, 1.1, -0.7], l: [-2.7, 0.5, -2.7], fov: 50, faixa: 5, lugar: true, q: <Q.Quartel t={0.4} portao={1} /> }),
   bule: () => ({ p: [0.66, 0.9, 0.72], l: [0.34, 0.64, 0.05], fov: 36, q: <>{chao}<Q.MesaTelefone t={0.4} /></> }) };
 /** conta os triângulos da cena (sai no recibo do estúdio) */
