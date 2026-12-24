@@ -5,14 +5,13 @@ import * as THREE from "three";
 import { G, ell } from "../../paint";
 import { PI, V3, cl, mix, rnd } from "../../v4/num";
 import { GEO, desenho } from "../../v4/malha";
-import { Dir } from "../../v4/luz";
 import { mat } from "../materia";
 import { Caixa, Cano, Chapa, Copias, P, Parafuso, Torno, geo, superficie } from "../formas";
 import { HoraQ, JN, PT, S6 } from "./medidas";
 
 type P2 = [number, number];
 /** cor que a hora do dia joga em parede, chão e teto (metade do que era: a luz do filme faz o resto) */
-export const TINTA: Record<HoraQ, { par: string; chao: string; teto: string }> = { noite: { par: "#b4b2ff", chao: "#cfc6ff", teto: "#d9cfe8" }, madruga: { par: "#dccfff", chao: "#dccdf8", teto: "#e6dcf4" }, manha: { par: "#ffffff", chao: "#ffffff", teto: "#fffaf0" }, tarde: { par: "#fff4e8", chao: "#ffeedd", teto: "#fff2e0" } };
+export const TINTA: Record<HoraQ, { par: string; chao: string; teto: string }> = { noite: { par: "#c4c6ff", chao: "#dcd2ff", teto: "#e4dcf2" }, madruga: { par: "#dccfff", chao: "#dccdf8", teto: "#e6dcf4" }, manha: { par: "#ffffff", chao: "#ffffff", teto: "#fffaf0" }, tarde: { par: "#fff4e8", chao: "#ffeedd", teto: "#fff2e0" } };
 const rep = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 const estrela = (g: G, x: number, y: number, R: number, r: number, a = 0, n = 5) => { g.beginPath(); for (let i = 0; i < n * 2; i++) { const b = -PI / 2 + a + (i / (n * 2)) * PI * 2, q = i % 2 ? r : R; g.lineTo(x + Math.cos(b) * q, y + Math.sin(b) * q); } g.closePath(); };
 
@@ -54,7 +53,7 @@ const adesivo = (nome: string, map: THREE.Texture, c = "#ffffff") => mat("papel"
 const Plano: React.FC<{ w: number; h: number; p: V3; r?: V3; m: THREE.Material; ordem?: number }> = ({ w, h, p, r, m, ordem = 1 }) => <mesh position={p} rotation={r} material={m} receiveShadow renderOrder={ordem}><planeGeometry args={[w, h]} /></mesh>;
 /** uma parede inteira: papel, friso, sanca e rodapé. `rod` = trechos com rodapé; `vao` = [centro x, centro y, largura, altura] */
 export const ParedeQ: React.FC<{ x0: number; x1: number; vao?: [number, number, number, number]; rod?: P2[]; hora: HoraQ; semSanca?: boolean }> = ({ x0, x1, vao, rod = [[x0, x1]], hora, semSanca }) => { const c = TINTA[hora].par, L = x1 - x0, fr = rep(frisoT(false)), B = branco(c); return (<group>
-  <mesh geometry={paredeG(x0, x1, vao)} material={papelM(c)} receiveShadow castShadow />
+  <mesh geometry={paredeG(x0, x1, vao)} material={papelM(c)} receiveShadow />
   <mesh position={[0, 0, 0.0008]} geometry={geo(`q2fr${x0}|${x1}`, () => { const g = new THREE.PlaneGeometry(L, 0.13); g.translate((x0 + x1) / 2, 2.555, 0); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, (x0 + L * u.getX(i)) / 1.2); return g; })} material={mat("papel", c, { map: fr, bump: rep(frisoT(true)), gasto: 0, mancha: 0.4 })} receiveShadow />
   {semSanca ? null : <Perfil k="sanca" pts={SANCA} x0={x0} x1={x1} m={mat("gesso", c, { gasto: 0.2 })} p={[0, S6.h - 0.076, 0]} />}
   {rod.map(([a, b], i) => <React.Fragment key={i}><Perfil k="rodape" pts={RODAPE} x0={a} x1={b} m={B} />{b - a > 1 ? <Plano w={Math.min(2.6, b - a)} h={0.09} p={[(a + b) / 2, 0.05, 0.0192]} m={adesivo("risca", riscaT(), c)} /> : null}</React.Fragment>)}</group>); };
@@ -103,7 +102,7 @@ const LT = 0.142, tabuaG = () => geo("q2tab", () => new THREE.BoxGeometry(LT - 0
 type Tb = { x: number; z: number; l: number; dy: number; c: string };
 /** caminho gasto: da porta até a cama dele e o tapete */
 const trilha = (x: number, z: number) => { const s = (ax: number, az: number, bx: number, bz: number) => { const dx = bx - ax, dz = bz - az, u = cl(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)); return Math.hypot(x - ax - u * dx, z - az - u * dz); }; return cl(1 - Math.min(s(-2.7, 0.78, -1.1, 0.1), s(-1.1, 0.1, -1.1, -0.6), s(-1.1, 0.2, 0.9, 0)) / 0.42); };
-const TABUAS: Tb[] = (() => { const L: Tb[] = [], x0 = -4.2, n = Math.ceil(8.4 / LT); for (let i = 0; i < n; i++) { let z = -2.9 - 1.4 * rnd(i * 13 + 5), k = 0; const x = x0 + (i + 0.5) * LT; while (z < 4.9) { const l = 0.85 + 1.35 * rnd(i * 31 + k * 7 + 2), s = i * 101 + k * 17, m = z + l / 2, w = trilha(x, m), nova = i === 21 && k === 2; const cor = new THREE.Color(["#e2954e", "#d88a44", "#e9a05a", "#cf8240", "#dd9250"][Math.floor(rnd(s) * 5)]).multiplyScalar(0.9 + 0.16 * rnd(s + 3)).lerp(new THREE.Color("#f6c287"), 0.5 * w); L.push({ x, z: m, l, dy: -0.0012 * rnd(s + 1), c: nova ? "#ffd59a" : `#${cor.getHexString()}` }); z += l; k++; } } return L; })();
+const TABUAS: Tb[] = (() => { const L: Tb[] = [], x0 = -4.2, n = Math.ceil(8.4 / LT); for (let i = 0; i < n; i++) { let z = -2.9 - 1.4 * rnd(i * 13 + 5), k = 0; const x = x0 + (i + 0.5) * LT; while (z < 4.9) { const l = 0.85 + 1.35 * rnd(i * 31 + k * 7 + 2), s = i * 101 + k * 17, m = z + l / 2, w = trilha(x, m), nova = i === 21 && k === 2; const cor = new THREE.Color(["#e2954e", "#d88a44", "#e9a05a", "#cf8240", "#dd9250"][Math.floor(rnd(s) * 5)]).multiplyScalar(0.9 + 0.16 * rnd(s + 3)).lerp(new THREE.Color("#f6c287"), 0.5 * w); L.push({ x, z: m, l, dy: -0.0012 * rnd(s + 1), c: nova ? "#f2b678" : `#${cor.getHexString()}` }); z += l; k++; } } return L; })();
 const dentro = (t: Tb) => Math.abs(t.x) < 2.75 && t.z + t.l / 2 > -1.95 && t.z - t.l / 2 < 2.6;
 const PREGOS: [V3, V3][] = TABUAS.filter(dentro).flatMap((t, i) => [-1, 1].flatMap((k) => [-1, 1].map((j) => [[t.x + j * 0.046 + 0.004 * (rnd(i * 7 + k) - 0.5), t.dy + 0.0003, t.z + k * (t.l / 2 - 0.028 - 0.008 * rnd(i * 3 + j))], [-PI / 2, 0, 6 * rnd(i + j + k)]] as [V3, V3])));
 /** arranhões: o guarda-roupa arrastado, a cama dele empurrada quatro vezes, a cadeira */
@@ -134,7 +133,13 @@ export const Teto: React.FC<{ hora: HoraQ }> = ({ hora }) => { const { w, d, h }
 
 // ================= A LUZ QUE ENTRA PELA JANELA =================
 const LUAR: Record<HoraQ, [string, number, number]> = { noite: ["#b9c6ff", 1.5, 0.1], madruga: ["#ffc2b4", 1.1, 0.16], manha: ["#ffe9ae", 2.6, 0.07], tarde: ["#ffb066", 2.6, 0.08] };
+/** o clarão que a janela espalha em volta dela */
+const RESTO: Record<HoraQ, [string, number]> = { noite: ["#93a8ff", 1.5], madruga: ["#ffb7b0", 1.0], manha: ["#fff0cc", 0.9], tarde: ["#ffc48c", 1.0] };
 const CEGA = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
+/** só existe para a luz da janela: nas sombras das outras luzes, sai de cena */
+const soJanela = (_r: any, o: any, _c: any, sc: any) => { if (sc.name !== "janela") o.modelViewMatrix.makeTranslation(0, 0, 1e6); };
 /** luar (ou sol) de verdade: a folha, a cortina e quem estiver na frente desenham a sombra no chão. A caixa cega segura a luz que passaria por cima quando a cena esconde parede ou teto */
-export const LuzDaJanela: React.FC<{ hora: HoraQ; k?: number }> = ({ hora, k = 1 }) => { const [c, i, mole] = LUAR[hora], { w, h, z } = S6; if (k <= 0.01) return null; return (<><Dir dir={[0.62, 1, -1.12]} alvo={[JN.x - 0.9, 0, -0.4]} c={c} i={i * k} r={4.4} far={20} map={2048} sombra mole={mole} />
-  <mesh geometry={paredeG(-w / 2 - 0.3, w / 2 + 3, [JN.x, JN.y, JN.w, JN.h])} position={[0, 0, z - 0.02]} material={CEGA} castShadow /><mesh position={[0, h + 0.02, 2.4]} rotation={[PI / 2, 0, 0]} material={CEGA} castShadow><planeGeometry args={[12, 9]} /></mesh><mesh position={[w / 2 + 0.02, h / 2, 2]} rotation={[0, PI / 2, 0]} material={CEGA} castShadow><planeGeometry args={[8, h]} /></mesh></>); };
+export const LuzDaJanela: React.FC<{ hora: HoraQ; k?: number }> = ({ hora, k = 1 }) => { const [c, i, mole] = LUAR[hora], { w, h, z } = S6, R = 6.6, FAR = 26, L = React.useMemo(() => { const l = new THREE.DirectionalLight(); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.012; const s = l.shadow.camera; s.name = "janela"; s.left = -R; s.right = R; s.top = R; s.bottom = -R; s.near = 0.4; s.far = FAR; s.updateProjectionMatrix(); return l; }, []);
+  const A: V3 = [JN.x - 0.9, 0, -0.4], n = Math.hypot(0.62, 1, 1.12), D = 11 / n; L.color.set(c); L.intensity = i * k; L.shadow.radius = (mole * FAR) / (2 * R); L.position.set(A[0] + 0.62 * D, D, A[2] - 1.12 * D); L.target.position.set(...A); L.target.updateMatrixWorld(); if (k <= 0.01) return null;
+  return (<><pointLight position={[JN.x - 0.25, 1.75, z + 0.6]} color={RESTO[hora][0]} intensity={RESTO[hora][1] * k} distance={6.5} decay={1.1} /><primitive object={L} /><primitive object={L.target} />
+    <mesh geometry={paredeG(-w / 2 - 0.3, w / 2 + 3, [JN.x, JN.y, JN.w, JN.h])} position={[0, 0, z - 0.02]} material={CEGA} castShadow onBeforeShadow={soJanela} /><mesh position={[0, h + 0.02, 2.4]} rotation={[PI / 2, 0, 0]} material={CEGA} castShadow onBeforeShadow={soJanela}><planeGeometry args={[12, 9]} /></mesh><mesh position={[w / 2 + 0.02, h / 2, 2]} rotation={[0, PI / 2, 0]} material={CEGA} castShadow onBeforeShadow={soJanela}><planeGeometry args={[8, h]} /></mesh></>); };

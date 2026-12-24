@@ -1,7 +1,7 @@
-// PROVA da mesinha, do vaso e do chinelo: closes de 12 a 60 cm. ENTRADA=src/pecas/quarto/prova-mesinha.tsx, composição MESINHA, um segundo por tomada (+40 = hoje)
+// PROVA da mesinha, do vaso e do chinelo: closes de 12 a 60 cm. ALVO=src/pecas/quarto/prova-mesinha.tsx src/pecas/estudio/ver.sh curativo,flor <folha.jpg>
 import React from "react";
-import { Composition, registerRoot } from "remotion";
-import { Filme, Plano, Saida } from "../../v4/palco";
+import type { Plano, Saida } from "../../v4/palco";
+import { dePlanos } from "../estudio/planos";
 import { Dir } from "../../v4/luz";
 import { LuzQuarto } from "../../v4/quarto";
 import { V3 } from "../../v4/num";
@@ -36,6 +36,5 @@ const TAKES: T[] = [
 ];
 const faz = ([, p, l, fov, nos, filme]: T, v: 1 | 2, i: number): Saida => ({ arte: v, cam: { p, l, fov, near: 0.004 }, luz: filme ? <><LuzQuarto hora="noite" alvo={l} r={1.4} /><Ambiente a="abajur" /></> : <><hemisphereLight args={["#cdd6ff", "#c08a70", 1.05]} /><Dir dir={[-0.7, 0.9, 0.75]} alvo={l} c="#ffe6c4" i={2.2} r={0.7} far={5} sombra mole={0.28} /><Dir dir={[0.9, 0.3, -0.5]} alvo={l} c="#8fa2ff" i={0.7} /><Ambiente a="noite" /></>,
   nos: <><Caixa s={[8, 0.1, 8]} p={[0, -0.05, 0]} m="taco" c="#c89058" /><Caixa s={[12, 6, 0.1]} p={[0, 3, -1.4]} m="parede" c={filme ? "#8f86d8" : "#dcb98f"} />{v === 2 || i > 9 ? nos : velho}</> });
-export const PLANOS: Plano[] = [2, 1].flatMap((v) => TAKES.map((q, i) => ({ id: `${q[0]}-${v}`, t0: (v === 2 ? 0 : 40) + i, f: () => faz(q, v as 1 | 2, i) })));
-const Ep: React.FC<{ lista?: number[] }> = ({ lista }) => <Filme planos={PLANOS} fim={80} lista={lista} />, conta = ({ props }: { props: any }) => ({ durationInFrames: Math.max(1, props.lista?.length ?? 1) });
-registerRoot(() => <><Composition id="MESINHA" component={Ep as any} durationInFrames={2000} fps={25} width={1920} height={1080} /><Composition id="MESINHAlista" component={Ep as any} calculateMetadata={conta} durationInFrames={1} fps={25} width={1920} height={1080} /></>);
+export const PLANOS: Plano[] = TAKES.map((q, i) => ({ id: q[0], t0: i, f: () => faz(q, 2, i) }));
+export const estudio = dePlanos(PLANOS);
