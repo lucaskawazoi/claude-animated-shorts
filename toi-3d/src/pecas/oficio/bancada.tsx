@@ -20,5 +20,6 @@ export const PECAS: Peca[] = [
   { nome: "ferramenta", cx: [0.5, 0.34, 0.26], nova: () => <CaixaFerramenta p={[0, 0, 0]} abre={0.8} /> },
   { nome: "martelo", cx: [0.14, 0.34, 0.05], nova: () => <MarteloNovo p={[0, 0, 0]} />, hoje: () => <Martelo p={[0, 0, 0]} s={0.25} /> },
   { nome: "lanterna", cx: [0.3, 0.13, 0.13], nova: () => <LanternaNova a={[-0.02, 0.062, 0]} b={[1, 0.062, 0.2]} />, hoje: () => <><Seg a={[-0.14, 0.062, -0.02]} b={[0.06, 0.062, 0.016]} r={0.034} c="#e8453b" /><Seg a={[0.05, 0.062, 0.014]} b={[0.11, 0.062, 0.026]} r={0.036} r2={0.062} c="#ffc42e" /></> },
-  { nome: "gigante", cx: [6, 5.6, 3.4], c: [0, 2.7, 0.2], ry: 0.15, alto: 0.1, nova: () => <GiganteNovo /> },
+  { nome: "gigante", cx: [6, 5.6, 3.4], c: [0, 2.7, 0.2], ry: 0.15, alto: 0.1, nova: () => <GiganteNovo><ColeiraNova p={[0, 2.78, 0.1]} r={[0.12, 0, 0]} raio={1.02} larg={0.42} cai={0.12} /></GiganteNovo> },
+  { nome: "coleira-costas", cx: [0.075, 0.05, 0.075], c: [0.1, 0.03, -0.09], ry: 2.3, nova: () => <ColeiraNova p={[0, 0.03, 0]} /> },
 ];
