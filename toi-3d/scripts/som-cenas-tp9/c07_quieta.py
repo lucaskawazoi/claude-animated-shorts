@@ -11,7 +11,7 @@ def violao(notas, d=1.4, rasga=0.022, seco=False):
     return y
 def canta(s, d=1.15, n=7, erra=0.0):
     """a rua cantando «ó» numa nota (semitons a partir do dó 3), cada um na sua afinação"""
-    f = 130.81 * 2 ** (s / 12); return ohh(d, f * (0.94 + erra), f * 1.035, f * (0.985 + erra), n)
+    f = 130.81 * 2 ** (s / 12); return ohh(d, f * (0.965 + erra), f * 1.012, f * (0.99 + erra), n)
 # 7.D1 a notícia anda de cabeça em cabeça, e todo mundo tira o chapéu
 A7 = em(7, "D1", -0.3)
 for i in range(4): poe(A7 + 0.3 + 0.36 * i, faixa(ruido(0.24), 1800, 6500) * np.hanning(int(0.24 * SR)) * (0.6 + 0.4 * np.sin(T(0.24) * 75)), -15, pan=-0.6 + 0.4 * i, nome="psst"); poe(A7 + 0.5 + 0.36 * i, vento(0.18, 300, 1800), -20, pan=-0.6 + 0.4 * i, nome="a cabeça vira")

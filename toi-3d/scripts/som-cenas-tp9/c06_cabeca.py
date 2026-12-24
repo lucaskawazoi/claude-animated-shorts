@@ -17,10 +17,10 @@ def emenda(ps, k=0.1):
 def nivela(y, k=0.7, j=0.8):
     """segura o volume no lugar: o que sobe demais desce, o que some volta (só `k` do caminho)"""
     m = y if y.ndim == 1 else np.sqrt((y ** 2).mean(1)); w = np.hanning(int(j * SR)); w /= w.sum(); e = np.sqrt(np.fft.irfft(np.fft.rfft(m ** 2, 2 ** 22) * np.fft.rfft(w, 2 ** 22), 2 ** 22)[len(w) // 2 : len(w) // 2 + len(m)].clip(0) + 1e-14); e = np.maximum(e, 0.03 * e.max()); g = e ** -k; return y * (g if y.ndim == 1 else g[:, None])
-def cama(i, a, b, de=0.0, db=-18.5, ent=0.25, sai=0.35, k=0.7):
-    """trilha nivelada: `db` no respiro; a mistura tira mais 5 dela debaixo da voz (≈ −24 sob fala, pico abaixo de −22)"""
+def cama(i, a, b, de=0.0, db=-21.5, ent=0.25, sai=0.35, k=0.7):
+    """trilha nivelada: `db` no respiro (número, ou curva [(segundo do filme, db)…]); a mistura tira mais 5 dela debaixo da voz (≈ −26 sob fala)"""
     if b < DE or a > ATE: return
-    y = ler(CAT[i], 2)[int(de * SR) : int((de + b - a) * SR)]; y = nivela(np.stack([faixa(y[:, c], 110, 9000) for c in (0, 1)], 1), k, 1.2); n = len(y); m = int(0.4 * SR); r = np.sqrt((y[: n // m * m] ** 2).mean(1).reshape(-1, m).mean(1)); y = y / (np.percentile(r, 95) + 1e-9) * REF * 10 ** (db / 20)
+    y = ler(CAT[i], 2)[int(de * SR) : int((de + b - a) * SR)]; y = nivela(np.stack([faixa(y[:, c], 110, 9000) for c in (0, 1)], 1), k, 1.2); n = len(y); m = int(0.4 * SR); r = np.sqrt((y[: n // m * m] ** 2).mean(1).reshape(-1, m).mean(1)); y = y / (np.percentile(r, 95) + 1e-9) * REF * 10 ** ((db if np.isscalar(db) else np.interp(a + np.arange(n) / SR, *zip(*db))[:, None]) / 20)
     e = np.ones(n); p, q = int(ent * SR), int(sai * SR); e[:p] = np.linspace(0, 1, p); e[n - q :] *= np.linspace(1, 0, q); soma(mus, int((a - DE) * SR), y * e[:, None])
 def ri_lia(d, j=0):
     """a Lia rindo de verdade, `d` segundos sem repetir o começo (`j` = por onde entra)"""
@@ -45,7 +45,7 @@ moe(em(6, 1, 0.45), -11, 0.1); poe(em(6, 1, 0.5), esfrega(0.5, 9, (2500, 8000)),
 plim9(pal(6, 1, "Plim") + 0.02, -10); moe(pal(6, 1, "Plim") + 0.36, -15)
 poe(em(6, 2, -0.08), vento(0.45, 250, 3000, 0.7), -14, pico_em=0.3, nome="ergue"); poe(em(6, 2, 0.3), acorde([(0, NOTA(12)), (0.09, NOTA(16)), (0.18, NOTA(19)), (0.27, NOTA(24))], 1.3), -15, nome="troféu")
 for i in range(3): moe(em(6, 2, 0.9) + 0.22 * i, -17, -0.3 + 0.3 * i, 1.0 + 0.08 * i)
-C6 = em(6, 5, -0.12); cama("6bf2554c6e", em(6, 2, -0.1), C6, 0.0, -17.5, 0.12, 0.03)
+C6 = em(6, 5, -0.12); cama("6bf2554c6e", em(6, 2, -0.1), C6, 0.0, -21, 0.12, 0.03)
 # 6.3 abraça, dispara, desce
 D = pal(6, 3, "desce") - 0.12; pano(pal(6, 3, "abraça"), 0.35, -14); moedas(pal(6, 3, "abraça") + 0.08, 0.5, -17); poe(D - 0.42, vento(0.45, 300, 3800, 0.6), -12, pan=-0.4, nome="disparou")
 for i in range(5): poe(D + 0.12 + 0.34 * i, toc(300 - 14 * i, 0.12, 1.1), -11, pan=0.12 * (-1) ** i, nome="degrau"); moe(D + 0.16 + 0.34 * i, -15, 0.3, 1.0 + 0.06 * i)
@@ -86,7 +86,7 @@ B(em(6, 14, 0.1), "89e82501f1", -14, corta=0.8, some=0.2, de=0.05); poe(pal(6, 1
 for i in range(4): poe(pal(6, 14, "manga") + 0.05 + 0.11 * i, estalo(0.04, 500, 2600, 0.008), -19, nome="ombro sacode")
 poe(pal(6, 14, "Olha") + 0.05, apito(500, 900, 0.35), -17, nome="olha para o teto"); B(fim(6, 14, 0.0), "89e82501f1", -12, corta=0.4, some=0.1, de=1.45)
 # 6.15 a caixinha: ele paga
-FIM6 = em(6, 19, 0.22); cama("c27f926899", em(6, 15, 0.2), FIM6 + 0.05, 12.0, -18.5, 0.8, 0.04)
+FIM6 = em(6, 19, 0.22); cama("c27f926899", em(6, 15, 0.2), FIM6 + 0.05, 12.0, -21.5, 0.8, 0.04)
 poe(pal(6, 15, "ajoelha"), tum(100, 0.25, 0.06, 0.4), -13, nome="o joelho"); poe(pal(6, 15, "cata") - 0.03, esfrega(0.4, 7, (2500, 8000)), -17, nome="a mão no ouro"); poe(pal(6, 15, "cata") + 0.62, GRAO[1], -13, nome="pega uma")
 for i, t in enumerate([pal(6, 15, "e") - 0.08 + q for q in (0.62, 1.25)] + [pal(6, 15, "Uma") - 0.08 + q for q in (0.2, 0.52, 0.84)]): moe(t, -12, -0.15, 1.0 + 0.05 * i); tic(t + 0.07, -13, -0.15); cobre(t + 0.12, ri_lia(0.5 if i < 4 else 1.2, i + (i > 2)), -10, 6, pan=-0.25, nome="cada moeda, ela ri")
 # 6.16–6.17 quanto mais sério, mais ela ri
