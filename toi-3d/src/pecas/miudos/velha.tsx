@@ -1,6 +1,7 @@
 // OS MIÚDOS VELHOS (arte 1), copiados do TP4 sem mudar nada: ninho, coisas, coisas-c05, coisas-c06 e coisas-c10. A casca está em `miudos.tsx` e `ninho.tsx`.
 import React from "react";
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { ell } from "../../paint";
 import { PI, V3, rnd } from "../../v4/num";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "../../v4/malha";
@@ -25,3 +26,5 @@ export const Cone: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0]
 export const Bilhete: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <group position={p} rotation={r} scale={s}><Cx s={[0.3, 0.17, 0.014]} c="#ff9a3a" rd={0.02} mk="body" /><Cx s={[0.2, 0.09, 0.02]} c="#fff4d6" rd={0.01} noOl /><TM geo={GEO.sphL} c="#e8453b" p={[0.05, 0, 0.012]} s={[0.05, 0.05, 0.01]} noOl /></group>;
 export const Flor: React.FC<{ p: V3; ry?: number; r?: V3; s?: number; c?: string; cabo?: number }> = ({ p, ry = 0, r, s = 0.2, c = "#ffffff", cabo = 0 }) => <group position={p} rotation={r ?? [0, ry, 0]} scale={s}>{Array.from({ length: 8 }, (_, i) => { const a = (i * PI) / 4; return <TM key={i} geo={GEO.sphL} c={c} p={[0.3 * Math.cos(a), 0.3 * Math.sin(a), 0]} r={[0, 0, a]} s={[0.42, 0.24, 0.12]} ol={0.7} />; })}<TM geo={GEO.sphM} c="#ffb52e" s={[0.34, 0.34, 0.24]} ol={0.7} />{cabo ? <Seg a={[0, -0.1, -0.05]} b={[0.05, -cabo, -0.1]} r={0.04} c="#4fae52" /> : null}</group>;
 export const ChapeuFlor: React.FC<{ n?: number }> = ({ n = 5 }) => <group position={[0, 0.3, -0.04]} rotation={[-0.12, 0, 0.05]}><TM geo={GEO.cyl} c="#f3cf7a" s={[1.36, 0.045, 1.36]} /><TM geo={GEO.sphM} c="#f3cf7a" p={[0, 0.1, 0]} s={[0.86, 0.56, 0.86]} /><TM geo={GEO.cyl} c="#e0447f" p={[0, 0.07, 0]} s={[0.88, 0.09, 0.88]} />{Array.from({ length: n }, (_, i) => { const a = 0.5 + i * 0.62; return <Flor key={i} p={[0.47 * Math.cos(a), 0.12 + 0.03 * (i % 2), 0.47 * Math.sin(a)]} ry={PI / 2 - a} s={0.3} c={["#ffffff", "#ffd23f", "#ff9ac6"][i % 3]} />; })}</group>;
+const almG = new RoundedBoxGeometry(1, 0.72, 0.34, 5, 0.16);
+export const Almofada: React.FC<{ p: V3; r?: V3; s?: number | V3; c?: string; aperta?: number }> = ({ p, r = [0, 0, 0], s = 0.4, c = "#fff1d8", aperta = 0 }) => <group position={p} rotation={r} scale={s as V3}><TM geo={almG} c={c} s={[1 - 0.12 * aperta, 1 + 0.06 * aperta, 1 + 0.2 * aperta]} />{[[-0.5, 0.35], [0.5, 0.35], [-0.5, -0.35], [0.5, -0.35]].map(([x, y], i) => <TM key={i} geo={GEO.sphL} c="#e8703a" p={[x * (1 - 0.12 * aperta), y, 0]} s={0.09} ol={0.7} />)}</group>;
