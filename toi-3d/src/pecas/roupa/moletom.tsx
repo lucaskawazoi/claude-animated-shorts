@@ -7,7 +7,7 @@ import { V3, cl, rnd, sm } from "../../v4/num";
 import type { Pessoa } from "../../v4/atuar";
 import { GEO, INK, TM, desenho, toonM, useTubo } from "../../v4/malha";
 import { mat } from "../materia";
-import { estado, parte } from "./estado";
+import { comEstado } from "./estado";
 import { jersey, mescla, sarja, veste } from "./tecidos";
 import { Aba, Pano, gs } from "./pano";
 import type { Roupa2, SobreP } from "./Corpo";
@@ -43,7 +43,7 @@ const BOLSO = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : "#14
   const boca = (s: number, r: number): [number, number][] => [[s * (0.5 - r), 0.12], [s * (0.5 - r), -0.12], [s * (0.5 - r), -0.5]]; for (const s of [-1, 1]) { linha(g, boca(s, 0.115), rel ? "#303030" : "rgba(5,62,58,0.5)", 0.012); pesponto(g, boca(s, 0.09), rel, 0.012); pesponto(g, boca(s, 0.045), rel, 0.012); }
   pesponto(g, [[-0.5, -0.455], [0.5, -0.455]], rel, 0.012); pesponto(g, [[-0.5, 0.46], [0.5, 0.46]], rel, 0.012); pesponto(g, [[0, 0.46], [0, -0.455]], rel, 0.009);
   for (const s of [-1, 1]) for (const y of [-0.44, 0.12]) for (let i = 0; i < 5; i++) linha(g, [[s * 0.44 + (i - 2) * 0.014, y - 0.035], [s * 0.44 + (i - 2) * 0.014 + 0.005, y + 0.035]], rel ? "#ffffff" : LAR, 0.011); bolinha(g, 60, 0.9, -0.4, 0.4, rel, 33); };
-export const par = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void) => { const e = estado(), a = desenho(`mol2-${k}${e ? `|${e.k}` : ""}`, w, h, ppu, (g) => { f(false)(g); if (e?.cor) { g.setLineDash([]); e.cor(g, w, h, parte(k), k); } }), b = desenho(`mol2r-${k}`, w, h, ppu, f(true)); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };
+export const par = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void) => { const a = comEstado(k, w, h, f(false), (z, d) => desenho(`mol2-${k}${z}`, w, h, ppu, d)), b = desenho(`mol2r-${k}`, w, h, ppu, f(true)); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };
 const FELPA = { gasto: 0, m: 0.2, nf: 0.9 };
 const corpoM = () => veste("moletom", "#ffffff", { ...par("corpo", 2, 1, 1024, CORPO), uv: [1.27, 0.5], ...FELPA }), mangaM = (i: number) => veste("moletom", "#ffffff", { ...par("manga", 1, 1, 900, MANGA), uv: [0.3, 0.43], sem: 1 + i, ...FELPA }), bolsoM = () => veste("moletom", "#ffffff", { ...par("bolso", 1, 1, 768, BOLSO), uv: [0.35, 0.2], sem: 4, ...FELPA });
 export const caneladoM = (c = "#0f8273") => veste("moletom", c, { uv: [1.27, 0.06], sem: 6, gasto: 0, m: 0.12, nf: 0.5 });

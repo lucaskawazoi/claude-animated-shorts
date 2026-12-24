@@ -18,7 +18,7 @@ import { Conversivel } from "../../v4/coisas-l4b";
 import { Filhote, Onibus, Pata, RelogioRua } from "../../v4/coisas-l3";
 import { Bola, Cx } from "../../v4/mundo";
 import { Gato } from "../../v4/coisas";
-import { Estrelas, Poeira } from "../../v4/efeitos";
+import { Estrelas } from "../../v4/efeitos"; import { Poeira } from "../poeira";
 import { Alguem, At, Some, Vazio, noLugar } from "../gente";
 import type { LugarDef, PV } from "../lugar";
 import { ENCAIXE, ancora } from "../mapa";
