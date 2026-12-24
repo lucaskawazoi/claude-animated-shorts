@@ -7,7 +7,7 @@ import { BancoLago } from "./banco";
 import { PosteLago } from "./poste";
 import { AguaLago } from "./agua";
 import { PierLago } from "./pier";
-import { MargemLago } from "./margem";
+import { ChoraoLago, MargemLago } from "./margem";
 import { BalcaoPadaria, CestoPao, FornoLenha } from "./padaria";
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 export const PECAS: Peca[] = [
@@ -16,6 +16,7 @@ export const PECAS: Peca[] = [
   { nome: "agua-lago", cx: [6, 0.4, 5], alto: 0.24, luz: "rua", nova: ({ t }) => <AguaLago t={t + 3} x={[-3, 3]} z={[-2.5, 2.5]} p={[0, 0.2, 0]} />, hoje: ({ t }) => <AguaDia y={0.2} x={[-3, 3]} z={[-2.5, 2.5]} t={t + 3} /> },
   { nome: "pier-lago", cx: [2.6, 1.8, 6], c: [0, 0.3, -3], alto: 0.4, luz: "rua", nova: ({ t }) => <><PierLago p={[0, 0.555, 0]} comp={6} /><AguaLago t={t + 3} x={[-7, 7]} z={[-9, 1]} beira={null} p={[0, 0.1, 0]} /></> },
   { nome: "margem-lago", cx: [6, 1.4, 4], c: [0, 0.3, 0.4], alto: 0.4, luz: "rua", nova: () => <MargemLago w={6} /> },
+  { nome: "chorao-lago", cx: [4.6, 5, 4], luz: "rua", nova: ({ t }) => <ChoraoLago t={t} /> },
   { nome: "balcao-padaria", cx: [2.3, 1.4, 0.9], nova: () => <BalcaoPadaria /> },
   { nome: "forno-lenha", cx: [2.1, 2.2, 1.8], nova: ({ t }) => <FornoLenha abre={1} fogo={1} t={t} /> },
   { nome: "cesto-pao", cx: [0.65, 0.5, 0.45], nova: () => <CestoPao /> },
