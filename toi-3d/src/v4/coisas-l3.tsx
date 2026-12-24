@@ -6,6 +6,8 @@ import { PI, V3, add3, cl, mix, mix3, rnd } from "./num";
 import { GEO, INK, Seg, TM, Traco, desenho, dobra, toonM, useTubo } from "./malha";
 import { emis } from "./coisas";
 import { Cx } from "./mundo";
+import { arte2 } from "../pecas/arte";
+import { FatiaPao } from "../pecas/comida/pao";
 
 // ------------------------------------------------------------------ patos
 const LAR = "#ff9a2e", LARE = "#f07f14", ARCO_O = new THREE.TorusGeometry(0.5, 0.12, 8, 24, PI);
@@ -69,4 +71,6 @@ export const Rede: React.FC<{ w: number; h: number; n?: number; r?: number; c?: 
 const PAO = (() => { const forma = (m: boolean) => { const f = new THREE.Shape(); f.moveTo(-0.38, -0.44); f.lineTo(0.38, -0.44); f.lineTo(0.4, 0.06); if (m) { f.absarc(0.44, 0.17, 0.12, -PI * 0.62, PI * 0.72, true); f.absarc(0.27, 0.3, 0.12, -PI * 0.32, PI * 0.78, true); f.absarc(0.09, 0.4, 0.11, -PI * 0.2, PI * 0.95, true); } else { f.bezierCurveTo(0.54, 0.3, 0.32, 0.47, 0.12, 0.41); f.quadraticCurveTo(0, 0.45, -0.12, 0.41); } if (m) f.lineTo(-0.14, 0.42); f.bezierCurveTo(-0.32, 0.47, -0.54, 0.3, -0.4, 0.06); f.closePath(); return f; };
   const mk = (m: boolean, d: number, k: number) => { const g = new THREE.ExtrudeGeometry(forma(m), { depth: d, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3, curveSegments: 16 }); g.translate(0, 0, -d / 2); g.scale(k, k, 1); g.computeVertexNormals(); return g; }; return { casca: [mk(false, 0.12, 1), mk(true, 0.12, 1)], miolo: [mk(false, 0.135, 0.9), mk(true, 0.135, 0.9)] }; })();
 const FURO = Array.from({ length: 12 }, (_, i) => [(rnd(i) - 0.5) * 0.62, (rnd(i * 3) - 0.6) * 0.56, 0.02 + 0.02 * rnd(i * 7)] as V3);
-export const Pao: React.FC<{ p?: V3; r?: V3; s?: number; mordida?: boolean }> = ({ p, r, s = 0.13, mordida }) => { const m = mordida ? 1 : 0; return (<group position={p} rotation={r} scale={s}><TM geo={PAO.casca[m]} c="#d3934a" /><mesh geometry={PAO.miolo[m]} material={toonM("#fff0c9", "soft")} castShadow receiveShadow />{[-1, 1].map((k) => FURO.map(([x, y, q], i) => <mesh key={`${k}${i}`} geometry={GEO.sphL} material={toonM("#efd39a", "soft")} position={[x, y, k * 0.088]} scale={[q * 1.4, q, 0.008]} />))}</group>); };
+const PaoV: React.FC<{ p?: V3; r?: V3; s?: number; mordida?: boolean }> = ({ p, r, s = 0.13, mordida }) => { const m = mordida ? 1 : 0; return (<group position={p} rotation={r} scale={s}><TM geo={PAO.casca[m]} c="#d3934a" /><mesh geometry={PAO.miolo[m]} material={toonM("#fff0c9", "soft")} castShadow receiveShadow />{[-1, 1].map((k) => FURO.map(([x, y, q], i) => <mesh key={`${k}${i}`} geometry={GEO.sphL} material={toonM("#efd39a", "soft")} position={[x, y, k * 0.088]} scale={[q * 1.4, q, 0.008]} />))}</group>); };
+/** arte 2: `src/pecas/comida/pao.tsx` */
+export const Pao: typeof PaoV = (x) => (arte2() ? <FatiaPao {...x} /> : <PaoV {...x} />);
