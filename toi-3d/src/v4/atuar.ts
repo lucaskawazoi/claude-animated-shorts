@@ -122,6 +122,8 @@ export const viva = (p: Pose, t: number, seed = 0, a = 1): Pose => {
     if (b > 0) { const c = 1 - Math.min(1, b * 1.6); o.o0 *= c; o.o1 *= c; }
     const st = Math.floor(t * 1.4 + s); o.gx += 0.12 * a * (Math.abs(Math.sin(st * 12.9 + s)) - 0.5); o.gy += 0.08 * a * (Math.abs(Math.sin(st * 7.1 + s)) - 0.5);
   }
+  // boca aberta segurada nunca vira foto (TP2: 69 delas): quem ri dá risada em pulsos de 0,35 s, quem grita treme de leve
+  if (o.mo > 0.4) o.mo *= o.mc > 0.3 ? 1 - 0.28 * Math.abs(Math.sin(t * 9 + s)) * (0.7 + 0.3 * Math.sin(t * 1.9 + s)) : 1 - 0.2 * (0.5 + 0.5 * Math.sin(t * 7 + s));
   return o;
 };
 /** fala: a boca abre pela energia da voz (0..1), por cima da cara */
