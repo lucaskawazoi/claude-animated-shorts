@@ -1,5 +1,10 @@
 import React from "react";
 import type { Peca } from "../Bancada";
+import type { Saida } from "../../v4/palco";
+import { Dir } from "../../v4/luz";
+import { V3 } from "../../v4/num";
+import { Caixa } from "../formas";
+import { Ambiente } from "../luz";
 import { Bilheteria, CarrinhoPipoca, VaralLuz, Gondola, Gondolas, RODA_M, Roda, RodaAro, RodaPe } from "./roda";
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 export const RODA: Peca[] = [
@@ -24,4 +29,8 @@ export const RODA: Peca[] = [
   { nome: "carrinho-vidro", cx: [1.5, 1.2, 0.9], c: [0.05, 1.8, 0.2], ry: 0.4, alto: 0.15, nova: ({ t }) => <CarrinhoPipoca t={t} />, luz: "noite" },
   { nome: "carrinho-saco", cx: [2.4, 5.2, 2.2], c: [0, 2.6, 0], ry: 0.45, alto: 0.1, nova: ({ t }) => <CarrinhoPipoca t={t} saco />, luz: "noite" },
 ];
-void React;
+// Estúdio só da roda (não compila as outras famílias): ALVO=src/pecas/parque/bancada-roda.tsx src/pecas/estudio/ver.sh gondola@12,roda-cubo@1 folha.jpg · o enquadramento é o de `Bancada.tsx`
+const plano = (q: Peca, k: number, v: 1 | 2): Saida => { const [w, h, d] = q.cx, c = q.c ?? [0, h / 2, 0], R = Math.max(w, h, d) * 0.62 + 0.02, ry = (q.ry ?? 0.5) + [0, 0, 0.35][k], el = q.alto ?? 0.32, fov = 30, D = (R / Math.tan((fov * Math.PI) / 360)) * [2.6, 1.25, 0.42][k], al: V3 = k === 2 ? [c[0] + 0.18 * w, c[1] + 0.2 * h, c[2] + 0.3 * d] : c, p: V3 = [al[0] + D * Math.sin(ry) * Math.cos(el), al[1] + D * Math.sin(el), al[2] + D * Math.cos(ry) * Math.cos(el)], N = v === 2 ? q.nova : q.hoje ?? (() => null);
+  return { arte: v, cam: { p, l: al, fov, near: 0.004 }, foco: al, faixa: R * 2.2, boke: 0.8, ao: R * 0.5, luz: <><hemisphereLight args={["#cdd6ff", "#c08a70", 1.05]} /><Dir dir={[-0.7, 0.9, 0.75]} alvo={c} c="#ffe6c4" i={2.2} r={R * 1.6} far={R * 9} sombra mole={0.28} /><Dir dir={[0.9, 0.3, -0.5]} alvo={c} c="#8fa2ff" i={0.7} />{v === 2 ? <Ambiente a={q.luz ?? "neutro"} /> : null}</>,
+    nos: <>{q.parede ? <Caixa s={[R * 40, R * 40, 0.1]} p={[c[0], c[1], c[2] - d / 2 - 0.05]} m="parede" c="#e9cfa8" rs /> : <><Caixa s={[R * 40, 0.1, R * 40]} p={[0, -0.05, 0]} m="taco" c="#c89058" /><Caixa s={[R * 60, R * 30, 0.1]} p={[0, R * 15 - 0.05, -R * 3.6]} m="parede" c="#dcb98f" /></>}<N t={0.4} /></> }; };
+export const estudio = (ids: string[]) => ids.flatMap((x) => { const [nome, ks] = x.split("@"), q = RODA.find((p) => p.nome === nome); if (!q) throw new Error("não achei " + nome); return (ks ? ks.split("").map(Number) : [0, 1, 2]).map((k) => ({ id: `${nome}-${k}`, s: () => plano(q, k, 2) })); });

@@ -10,6 +10,8 @@ export const VITRINE: Peca[] = [
   { nome: "vitrine-sapataria", cx: [3.2, 3.0, 1.0], nova: L("sapataria", 3.1, -1, 2), luz: "rua", alto: 0.1, ry: -0.35 },
   { nome: "vitrine-antiquario", cx: [2.7, 3.0, 1.0], nova: L("antiquario", 2.6, 0, 3, 1), luz: "rua", alto: 0.1, ry: 0.35 },
   { nome: "vitrine-dentro", cx: [2.0, 1.5, 0.6], c: [-0.53, 1.2, -0.1], nova: L("chapelaria", 3.5, 1, 1), luz: "rua", alto: 0.0, ry: 0.22 },
+  { nome: "vitrine-rente", cx: [0.95, 0.8, 0.5], c: [-1.02, 1.2, -0.25], nova: L("chapelaria", 3.5, 1, 1), luz: "rua", alto: 0.02, ry: 0.55 },
+  { nome: "vitrine-baixo", cx: [2.0, 0.9, 0.9], c: [-0.53, 2.2, 0.4], nova: L("chapelaria", 3.5, 1, 1), luz: "rua", alto: -0.42, ry: 0.4 },
   { nome: "vitrine-porta", cx: [1.1, 1.3, 0.8], c: [1.0, 0.62, 0.2], nova: L("chapelaria", 3.5, 1, 1), luz: "rua", alto: 0.3, ry: 0.35 },
   { nome: "sapataria-dentro", cx: [1.8, 1.4, 0.6], c: [0.45, 1.15, -0.1], nova: L("sapataria", 3.1, -1, 2), luz: "rua", alto: 0.0, ry: -0.22 },
   { nome: "antiquario-dentro", cx: [2.1, 1.4, 0.6], c: [0, 1.15, -0.1], nova: L("antiquario", 2.6, 0, 3, 1), luz: "rua", alto: 0.0, ry: 0.22 },
