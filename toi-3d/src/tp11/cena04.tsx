@@ -18,13 +18,13 @@ import { BolaNova } from "../pecas/oficio/bola";
 import { Lixeira } from "../pecas/aula/detalhes";
 import { Caixa } from "../pecas/formas";
 import { A, Plano11, W, Z, cena } from "./util";
-import { BANCO, BRENO_B, BRENO_TOCA, BancoComprido, Banana, BolaQ, Bolas, Bochecha, BracoSai, BrenoB, CanudoBoca, Casaco, Gente, HJ, LIXO, LuzCara, Mosca, N_BOLAS, Nota, Pentinho, RB, S, SALA, T_BOLA, Violao, YG, YQ, bola, bolaMonte, ginga, lanca, leva, mao, naCara, noChao, senta } from "./coisas-04";
+import { BANCO, BRENO_B, BRENO_TOCA, BancoComprido, Banana, BolaQ, Bolas, Bochecha, BracoSai, BrenoB, CanudoBoca, Casaco, Gente, HJ, LIXO, LuzCara, Mosca, PatioSolto, SOLTO, luzPatio, N_BOLAS, Nota, Pentinho, RB, S, SALA, T_BOLA, Violao, YG, YQ, bola, bolaMonte, ginga, lanca, leva, mao, naCara, noChao, senta } from "./coisas-04";
 
 const [, DAVI, , , CORA, LEO, MEL, GUI, YUKI, BETO] = TURMA;
-/** o pátio da cidade às dez, vazio de quem mora nele e sem os bairros que daqui não se veem */
-const NO_PATIO: Partial<Plano11> = { cidade: true, hora: 10, lugar: "patio", semGente: ["escola", "passeio-leste"], sem: ["transito", "passeio", "avenida", "lago", "casa", "casa-dele", "mercado", "ponte", "teatro", "praca", "soltos", "estacao-plataforma", "passeio-oeste", "vida"] };
+/** o pátio da cidade às dez, vazio de quem mora nele e sem os bairros que daqui não se veem (só com `SOLTO` desligado) */
+const NO_PATIO: Partial<Plano11> = SOLTO ? {} : { cidade: true, hora: 10, lugar: "patio", semGente: ["escola", "passeio-leste"], sem: ["transito", "passeio", "avenida", "lago", "casa", "casa-dele", "mercado", "ponte", "teatro", "praca", "soltos", "estacao-plataforma", "passeio-oeste", "vida"] };
 const quadro = (cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> = {}): SaidaC => ({ arte: 2, vin: 0.25, ao: 0.2, cam, nos, ...o });
-const pat = (id: string, t0: number, f: (c: Ctx) => SaidaC, o: Partial<Plano11> = {}): [string, number, (c: Ctx) => SaidaC, Partial<Plano11>] => [id, t0, f, { ...NO_PATIO, ...o }];
+const pat = (id: string, t0: number, f: (c: Ctx) => SaidaC, r = 4.5): [string, number, (c: Ctx) => SaidaC, Partial<Plano11>] => [id, t0, SOLTO ? (c) => { const s = f(c), q = Array.isArray(s.foco) ? s.foco : s.cam.l, a: V3 = [q[0], 0.5, q[2]]; return { ...s, luz: <>{luzPatio(a, r)}{s.luz}</>, nos: <><PatioSolto t={c.t} />{s.nos}</>, nevoa: ["#cfe8ff", 34, 260] }; } : f, NO_PATIO];
 const COLO: PoseP = { m0: [-0.14, -0.52, 0.56], m1: [-0.14, -0.52, 0.56], h0: "solta", h1: "solta" };
 const dq = (u: number, a: number, w = 24, d = 8) => kick(u - a, w, d);
 
@@ -138,7 +138,7 @@ const T4f = A("4.6") - 0.06, espera = (d: number) => (u: number) => -2.6 - d + u
 const p4f = (c: Ctx): SaidaC => { const cam: Cam = { p: [-4.95 + 0.1 * c.tt, 0.62, 3.75], l: [-1.05, 1.12, -0.85], fov: 42 }; const v = 0.55 * c.tt; return quadro(cam, <><Sala c={c} cam={cam.p} s={espera(0)} q={480} /><Bolas s={espera(0)(c.tt)} /><Gente c={c} cam={cam.p} d={HEROI} f={(u) => { const s = pronto(u); return { ...s, p: soma({ ...s.p, tu: 0.35 }, { tu: 0.2 * Math.sin(u * 5), ny: 0.12 }) }; }} seed={29} q={1100} /><Teo4 c={c} cam={cam.p} /><BancoLonge c={c} cam={cam.p} /><Folhinha p={[-3.6 + 1.7 * v, 0.55 + 0.2 * Math.sin(v * 5), 1.4]} t={c.tt} s={0.1} /><Folhinha p={[-3.2 + 2.1 * v, 0.25 + 0.1 * Math.sin(v * 7 + 1), -0.4]} t={c.tt + 2} s={0.09} c="#ffc42e" /></>, { foco: [-3, 1, 0], faixa: 5, boke: 1.1, luz: LUZ_Q }); };
 // 4f.2 · por trás dele, baixo: a mão solta perto do bolso, e catorze do outro lado
 const T4f2 = W("4.6", "queimada") - 0.1;
-const p4f2 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-5.75, 0.5, 0.62], l: [1.2, 0.98, -0.12], fov: 39 - 1.4 * c.tt }; return quadro(cam, <><Sala c={c} cam={cam.p} s={(u) => (u < 1.35 ? -2.2 : -2.2 + (u - 1.35))} q={560} /><Bolas s={-2.2} /><Gente c={c} cam={cam.p} d={HEROI} f={(u) => { const s = pronto(u), t = 0.05 * Math.sin(u * 16) * (Math.sin(u * 3.1) > 0.2 ? 1 : 0); return { ...s, p: soma({ ...s.p, m1: [0.5, -0.62, 0.05], h1: "aberta", m0: [0.5, -0.62, 0.05], h0: "aberta", tu: 0.3 }, { m1: [t, 0, 0], tu: 0.25 * dq(u, 0.5, 9, 2) }) }; }} seed={29} q={900} /><Folhinha p={[-3.3 + 0.9 * c.tt, 0.35 + 0.16 * Math.sin(c.tt * 5), -1.6 + 1.7 * c.tt]} t={c.tt} s={0.1} /></>, { foco: [2.4, 1, 0], faixa: 5, boke: 1.5, luz: LUZ_Q }); };
+const p4f2 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-5.7, 0.5, 1.0], l: [1.2, 0.98, -0.3], fov: 39 - 1.4 * c.tt }; return quadro(cam, <><Sala c={c} cam={cam.p} s={(u) => (u < 1.35 ? -2.2 : -2.2 + (u - 1.35))} q={560} /><Bolas s={-2.2} /><Gente c={c} cam={cam.p} d={HEROI} f={(u) => { const s = pronto(u), t = 0.05 * Math.sin(u * 16) * (Math.sin(u * 3.1) > 0.2 ? 1 : 0); return { ...s, p: soma({ ...s.p, m1: [0.5, -0.62, 0.05], h1: "aberta", m0: [0.5, -0.62, 0.05], h0: "aberta", tu: 0.3 }, { m1: [t, 0, 0], tu: 0.25 * dq(u, 0.5, 9, 2) }) }; }} seed={29} q={900} /><Folhinha p={[-3.3 + 0.9 * c.tt, 0.35 + 0.16 * Math.sin(c.tt * 5), -1.6 + 1.7 * c.tt]} t={c.tt} s={0.1} /></>, { foco: [2.4, 1, 0], faixa: 5, boke: 1.5, luz: LUZ_Q }); };
 
 // 4g · todos no mesmo quadro: catorze bolas sobem, e o tempo engasga com elas no ar
 const T4g = A("4.7") - 0.06, S4g = (u: number) => (u < 0.52 ? u - 0.52 : 0.3 * (u - 0.52));
@@ -227,9 +227,9 @@ const p4q = (c: Ctx): SaidaC => { const u = c.tt, z = 13.6, cam: Cam = { p: [2.0
 export const CENA04: Plano11[] = cena([
   pat("4a", T4, p4a), pat("4b", A("4.2") - 0.04, p4b), pat("4b.2", T4b2, p4b2), pat("4b.3", T4b3, p4b3), pat("4b.4", T4b4, p4b4),
   pat("4c", T4c, p4c), pat("4c.2", T4c2, p4c2), pat("4d", T4d, p4d), pat("4e", T4e, p4e), pat("4e.2", T4e2, p4e2),
-  pat("4f", T4f, p4f), pat("4f.2", T4f2, p4f2), pat("4g", T4g, p4g), pat("4h", T4h, p4h), pat("4h.2", T4h2, p4h2), pat("4i", T4i, p4i), pat("4j", T4j, p4j),
+  pat("4f", T4f, p4f, 8.5), pat("4f.2", T4f2, p4f2, 8.5), pat("4g", T4g, p4g, 8.5), pat("4h", T4h, p4h), pat("4h.2", T4h2, p4h2), pat("4i", T4i, p4i), pat("4j", T4j, p4j, 8.5),
   pat("4k", T4k, p4k), pat("4k.2", T4k2, p4k2), pat("4l", T4l, p4l), pat("4l.2", T4l2, p4l2), pat("4m", T4m, p4m), pat("4n", T4n, p4n), pat("4n.2", T4n2, p4n2), pat("4n.3", T4n3, p4n3),
-  pat("4o", T4o, p4o), pat("4o.2", T4o2, p4o2), ["4p", T4p, p4p, NA_PADARIA], ["4q", T4q, p4q, NA_PADARIA],
+  pat("4o", T4o, p4o, 6), pat("4o.2", T4o2, p4o2), ["4p", T4p, p4p, NA_PADARIA], ["4q", T4q, p4q, NA_PADARIA],
 ]);
 void Wr; void Estalo; void bola; void PONTA_BAN; void rnd;
 export type { Saida };

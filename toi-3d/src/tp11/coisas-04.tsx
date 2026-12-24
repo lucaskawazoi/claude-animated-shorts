@@ -9,11 +9,20 @@ import { PI, V3, add3, cl, kf, kick, len3, mix, mix3, rnd, sm, sub3 } from "../v
 import { GEO, Placa, TM, desenho } from "../v4/malha";
 import { P0, mundo, qY } from "../v4/util-l2";
 import { DUDA, HEROI, TURMA } from "../elenco/gente";
+import { Gol, Patio } from "../v4/mundo";
+import { Sol } from "../v4/luz";
+import { Ambiente } from "../pecas/luz";
 import { Caixa, Cano, Chapa, Copias, P, Torno, geo, superficie } from "../pecas/formas";
 
 export type S = { p: Pose; w: World };
 /** chão da quadra e da grama */
-export const YQ = 0.072, YG = 0.045;
+/** SOLTO = o `Patio` da v4 com a arte nova (sol, escola, cerca, morro) no lugar da cidade, que passa de 200 s por foto. `false` volta para `lugar: "patio"`, nas mesmas coordenadas */
+export const SOLTO = true;
+export const YQ = 0.072, YG = SOLTO ? YQ : 0.045;
+
+/** o pátio solto: a mesma quadra, com o banco encostado na abertura da cerca e a escola atrás */
+export const PatioSolto: React.FC<{ t: number }> = ({ t }) => <group position={[0, YQ, -1.3]}><Patio t={t} semBanco gol={<Gol s={1} />} /></group>;
+export const luzPatio = (alvo: V3, r: number) => <><Sol alvo={alvo} r={r} dir={[0.42, 1, 0.8]} far={60} /><Ambiente a="manha" /></>;
 
 // ================================================================ gente ================================================================
 /** o olho chega 3 quadros antes da cabeça e a sobrancelha 1,5 */
