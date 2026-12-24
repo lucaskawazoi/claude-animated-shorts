@@ -1,19 +1,22 @@
 // Quem anda pela cidade sem ter nome: a calçada de cada rua tem passante, dos dois lados, a passo diferente. Todos percebem a câmera (`Multidao`).
 // De 5h30 às 9h30 é a cidade inteira indo para algum lugar. Depois a hora manda: menos gente ao meio-dia, sacola à tarde, casal e cachorro à noite, quase ninguém às 3h.
 import React from "react";
-import { V3 } from "../../v4/num";
+import { V3, sm } from "../../v4/num";
 import { Multidao, Passo } from "../gente";
 import type { LugarDef, PV } from "../lugar";
 import { Repete } from "../malhas";
 import { LUG, RUAS } from "../mapa";
 import { M, Obra, rnd } from "../obra";
+import { arte2 } from "../../pecas/arte";
 import { papel2 } from "../../pecas/rua/leste-soltos";
 import { caoPasseio, troca } from "../../pecas/rua/bichos-cidade";
 /** ruas com calçada livre: a avenida tem dono (`avenida.tsx`) */
 const S = RUAS.filter((r) => Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]) > 30 && !/avenida/i.test(r.nome)), dist = S.map((r) => Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1])), tot = dist.reduce((a, b) => a + b, 0);
 export const N = 170; const P = Array.from({ length: N }, (_, i) => { let u = ((i + 0.5) / N) * tot, k = 0; while (u > dist[k]) u -= dist[k++]; return { k, u, lado: rnd(i * 2.3) > 0.5 ? 1 : -1, v: (0.9 + 0.8 * rnd(i * 4.1)) * (rnd(i * 5.7) > 0.5 ? 1 : -1), f: 0.25 * (rnd(i * 6.1) - 0.5) }; });
 /** 5, 7 e 16 cruzavam a um palmo da lente no voo 1 */
-const anda: Passo = (i, t) => { if ([5, 7, 16].includes(i)) return null; const q = P[i], r = S[q.k], L = dist[q.k], u = (((q.u + q.v * t) % L) + L) % L, dx = (r.b[0] - r.a[0]) / L, dz = (r.b[1] - r.a[1]) / L, w = r.w / 2 + 1.25 + q.f, x = r.a[0] + dx * u - dz * w * q.lado, z = r.a[1] + dz * u + dx * w * q.lado; for (const l of [LUG.mercado]) if (Math.abs(x - l.x) < l.w / 2 + 1 && Math.abs(z - l.z) < l.d / 2 + 1) return null; return { p: [x, 0.12, z] as V3, ry: Math.atan2(dx * q.v, dz * q.v), fase: (q.u + q.v * t) * 6.4 * Math.sign(q.v), anda: 1 }; };
+/** o que está no meio da calçada: duas bancas de jornal e uma caixa de correio; quem passa desvia para o lado das casas */
+const DESVIA: [number, number][] = [[-91.2, -38.5], [119.2, -13.2], [-162.1, -61.1]], desvio = (x: number, z: number) => DESVIA.reduce((m, [a, b]) => Math.max(m, 1 - sm(1.4, 2.7, Math.hypot(x - a, z - b))), 0);
+const anda: Passo = (i, t) => { if ([5, 7, 16].includes(i)) return null; const q = P[i], r = S[q.k], L = dist[q.k], u = (((q.u + q.v * t) % L) + L) % L, dx = (r.b[0] - r.a[0]) / L, dz = (r.b[1] - r.a[1]) / L, w0 = r.w / 2 + 1.25 + q.f, w = w0 + 0.7 * desvio(r.a[0] + dx * u - dz * w0 * q.lado, r.a[1] + dz * u + dx * w0 * q.lado), x = r.a[0] + dx * u - dz * w * q.lado, z = r.a[1] + dz * u + dx * w * q.lado; if (x > 28 && x < 92 && Math.abs(z) < 9.4) return null; /* ali a rua entra por baixo da rampa da ponte */ for (const l of [LUG.mercado]) if (Math.abs(x - l.x) < l.w / 2 + 1 && Math.abs(z - l.z) < l.d / 2 + 1) return null; return { p: [x, arte2() ? 0.14 : 0.12, z] as V3, ry: Math.atan2(dx * q.v, dz * q.v), fase: (q.u + q.v * t) * 6.4 * Math.sign(q.v), anda: 1 }; };
 /** o passante i no segundo t; `parte` = que fração da cidade está na rua (o trânsito usa a mesma conta para dar a vez) */
 export const passante = (i: number, t: number, parte = 1) => (rnd(i * 8.31 + 2) > parte ? null : anda(i, t));
 const CHEIO: [number, number][] = [[0, 0.08], [2, 0.03], [4.5, 0.05], [5.5, 0.6], [9.5, 0.85], [12, 0.5], [14, 0.55], [16, 0.85], [17.2, 1], [18.9, 1], [20.5, 0.56], [22, 0.36], [23.5, 0.12], [24, 0.08]];
