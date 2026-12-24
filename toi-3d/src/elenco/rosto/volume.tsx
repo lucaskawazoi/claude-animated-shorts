@@ -7,7 +7,7 @@ import type { Pessoa, Pose } from "../../v4/atuar";
 import { GEO, TM, toonM } from "../../v4/malha";
 import { C_ORELHA, ContornoOrelha, Dobra, gau } from "../panos";
 import { LILAS } from "./traco";
-import { SemNariz } from "../../v4/careta";
+import { SemNariz, aFrente } from "../../v4/careta";
 
 export type Forma = NonNullable<Pessoa["forma"]>;
 export type Cabeca = { /** largura, altura de cima e de baixo, fundura (1 = bola) */ l?: number; cima?: number; baixo?: number; z?: number; /** quanto o lado afina até o queixo (0 reto … 0,45 fino) e de que altura (0 olho … 1 queixo) */ fino?: number; de?: number;
@@ -28,7 +28,7 @@ export const peleDe = (forma: Forma) => (az: number, el: number, f: number, p: P
 export const desvio = (az: number, perfil = 0.42) => Math.sign(az) * perfil * sm(0.55, 1.35, Math.abs(az));
 
 /** na boca aberta demais (nojo, bocejo) o bigode e a barbicha passam para a frente dela: quem tem bigode nunca o perde na careta */
-export const Frente: React.FC<{ p: Pose; /** quanto sobe junto com o lábio */ y?: number; /** bigode fino some também na boca grande do riso */ fino?: boolean; children?: React.ReactNode }> = ({ p, y = 0.04, fino, children }) => { const k = p.ct && ["nojo", "bocejo", ...(fino ? ["feliz", "babando"] : [])].includes(p.ct) ? cl(p.cf ?? 1) : 0; return <group position={[0, y * k, 0.075 * k]}>{children}</group>; };
+export const Frente: React.FC<{ p: Pose; /** quanto sobe junto com o lábio */ y?: number; /** bigode fino some também na boca grande do riso */ fino?: boolean; children?: React.ReactNode }> = ({ p, y = 0.04, fino, children }) => { const k = p.ct && ["nojo", "bocejo", ...(fino ? ["feliz", "babando"] : [])].includes(p.ct) ? cl(p.cf ?? 1) : 0; return <group position={[0, y * k, aFrente(p) || 0.075 * k]}>{children}</group>; };
 
 export type NarizP = { /** altura do pé do nariz (− = abaixo do centro da cabeça) */ y: number; /** ponta: largura, altura, quanto sai */ p: V3; /** ponta para cima (+) ou caída (−) */ sobe?: number; /** asas: largura de cada, para fora, altura */ asa?: [number, number, number]; /** nariz de osso, por perfil: [altura, meia largura, quanto sai], da testa à base. No lugar da ponta redonda */ osso?: V3[]; /** aresta: 1 redonda … 0.5 viva */ aresta?: number; /** furos à mostra 0..1 */ furos?: number; /** traço de tinta: de frente e de perfil */ ol?: [number, number]; /** risco embaixo da ponta [largura, grossura]: o nariz que se lê de frente mesmo branco no branco */ risco?: [number, number]; torto?: number };
 const RISCO = new Map<string, THREE.BufferGeometry>();

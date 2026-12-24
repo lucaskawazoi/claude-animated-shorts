@@ -35,7 +35,7 @@ export type FaceDef = { rx: number; ry: number; th: number; ey: number; my: numb
 /** altura e ângulo do rosto → lugar na tela da textura */
 export type NaEsfera = (th: number, y: number) => { x: number; c: number };
 /** rosto próprio: `jeito` traduz a cara pedida (`F.sorriso`, `F.susto`…) para o jeito da pessoa; `olhos` e `boca` desenham no lugar do desenho comum. As marcas (rubor, lágrima, veia, curativo) seguem as de todos */
-export type Proprio = { /** a ficha: as caretas desenham com ela (`rosto/caretas/dele.ts`) */ rosto?: Rosto; /** o que fica na pele durante a careta: bochecha, sardas, linhas da idade */ marcas?: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; /** cor da íris e da sobrancelha, para as caretas */ cores?: [string, string]; /** `false` = usa o desenho comum (o herói e a sua chave) */ vale?: () => boolean; jeito: (f: Face) => Face; olhos: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; boca: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void };
+export type Proprio = { /** a ficha: as caretas desenham com ela (`rosto/caretas/dele.ts`) */ rosto?: Rosto; /** o que fica na pele durante a careta: bochecha, sardas, linhas da idade */ marcas?: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; /** cor da íris e da sobrancelha, para as caretas */ cores?: [string, string | undefined]; /** `false` = usa o desenho comum (o herói e a sua chave) */ vale?: () => boolean; jeito: (f: Face) => Face; olhos: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; boca: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void };
 
 const cl01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerpC = (a: number, b: number, u: number) => a + (b - a) * u;

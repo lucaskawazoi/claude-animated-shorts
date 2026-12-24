@@ -116,7 +116,7 @@ const boca = (R: Rosto) => (g: G, d: FaceDef, f0: Face, t: number, S: NaEsfera) 
 /** COMÉDIA: no susto grande (`shk` cheio) e na gargalhada a cara passa do tamanho dela. A boca continua sendo a de cada um: quem abre, abre muito mais; quem trava de boca fechada continua travado, com o olho enorme. `cabe` = até onde o olho pode crescer (óculos) */
 const comedia = (c: Cara, f: Face, cabe: number) => { const g = sm(0.5, 0.95, f.shk) * (1 - sm(0.4, 0.8, f.te)); if (g > 0.01) { c.shk = mix(c.shk, Math.max(c.shk, 0.9), g); c.es *= mix(1, cabe, g); c.o0 *= 1 + 0.12 * g; c.o1 *= 1 + 0.12 * g; c.b0 += 0.4 * g; c.b1 += 0.4 * g; if (c.mo > 0.1) { c.mo = mix(c.mo, Math.min(1.1, c.mo * 1.9), g); c.mw *= 1 + 0.14 * g; c.my += 0.35 * g; } } };
 export const cara = (R: Rosto) => (f: Face): Cara => { const c: Cara = { ...f, boch: 0, aperta: 0, mostra: 0, beico: 0 }, w = pesos(f); c.boch = w.ri; R.jeito(c, w); c.te = Math.min(c.te, mix(1, 0.3, w.su)); /* susto nunca em grade de dente: só uma faixa (24/12) */ comedia(c, f, R.cabe ?? 1.24); return c; };
-export const proprio = (R: Rosto): Proprio => ({ rosto: R, cores: [R.olho.cor, R.sobr.cor], marcas: marcas(R), jeito: cara(R), olhos: olhos(R), boca: boca(R) });
+export const proprio = (R: Rosto): Proprio => ({ rosto: R, cores: [R.olho.cor, R.sobr.cor === "ficha" ? undefined : R.sobr.cor], marcas: marcas(R), jeito: cara(R), olhos: olhos(R), boca: boca(R) });
 /** mistura para um valor, com peso */
 export const vai = (c: Cara, k: keyof Cara, v: number, w: number) => { (c as any)[k] = mix((c as any)[k], v, cl(w)); };
 /** no susto o olho perde o desenho e fica redondo */
