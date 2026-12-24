@@ -22,7 +22,7 @@ import { Ele, leva, rumo } from "./u6";
 /** quem parou no meio do que fazia, e o disfarce que cada um arranja. `d2`: 0 assobia para o céu · 1 mãos para trás · 2 olha o próprio tênis · 3 coça a cabeça · 4 Caio · 5 Teo */
 const REC: { d: Def; p: V3; d2: number }[] = [
   { d: CAIO, p: [4.35, 0, -5.55], d2: 4 }, { d: TEO, p: [3.2, 0, -6.55], d2: 5 }, { d: TURMA[8], p: [4.75, 0, -4.35], d2: 0 }, { d: TURMA[1], p: [3.3, 0, -4.75], d2: 1 }, { d: TURMA[4], p: [2.2, 0, -5.6], d2: 0 },
-  { d: TURMA[3], p: [2.3, 0, -3.9], d2: 3 }, { d: TURMA[7], p: [3.75, 0, -3.2], d2: 2 }, { d: TURMA[6], p: [1.0, 0, -4.7], d2: 1 }, { d: TURMA[9], p: [1.1, 0, -6.6], d2: 0 }, { d: TURMA[0], p: [0.4, 0, -3.4], d2: 3 }];
+  { d: TURMA[3], p: [2.3, 0, -3.9], d2: 3 }, { d: TURMA[7], p: [3.0, 0, -7.45], d2: 2 }, { d: TURMA[6], p: [1.0, 0, -4.7], d2: 1 }, { d: TURMA[9], p: [1.1, 0, -6.6], d2: 0 }, { d: TURMA[0], p: [0.4, 0, -3.4], d2: 3 }];
 const PARADO: PoseP[] = [{ m0: [0.16, -0.9, 0.2], m1: [0.16, -0.9, 0.2] }, { m0: [0.7, 0.1, 0.5], h0: "aberta", f1: [0, 0.3, -0.35] }, { m0: [0.1, 0.2, 0.6], m1: [0.1, 0.2, 0.6], h0: "aberta", h1: "aberta" }, { m1: [0.4, 0.8, 0.2], h1: "aberta", f0: [0, 0.16, 0.3] }];
 /** parado, de olho nos dois */
 const olha = (i: number): PoseP[] => [F.espanto, PARADO[i % 4], { mo: 0.35, o0: 1.2, o1: 1.2, np: 0.04 }];

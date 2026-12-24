@@ -348,7 +348,7 @@ export const C07: Plano6[] = [
   pc("7e1", L("7.6", -0.12), NOITE7, p7e1), pc("7e2", SIL(0.02), NOITE7, p7e2), pc("7e3", SIL(0.1), NOITE7, p7e3), pc("7e4", SIL(0.205), NOITE7, p7e4), pc("7e5", SIL(0.28), NOITE7, p7e5), pc("7e6", SIL(0.38), NOITE7, p7e6),
   pc("7e7", SIL(0.525), NOITE7, p7e7), pc("7e8", SIL(0.62), NOITE7, p7e8), pc("7e9", SIL(0.7), NOITE7, p7e9), pc("7e10", SIL(0.805), NOITE7, p7e10), pc("7e11", SIL(0.905), NOITE7, p7e11),
   pc("7f", L("7.7", -0.14), NOITE7, p7f), pc("7g1", L("7.8", -0.14), NOITE7, p7g1), pc("7g2", PAL("7.8", "costas") - 0.05, NOITE7, p7g2), pc("7h", L("7.9", -0.2), NOITE7, p7h), pc("7h2", PAL("7.9", "a") - 0.1, NOITE7, p7h2),
-  pc("7i1", L("7.10", -0.14), NOITE7, p7i1), pc("7i2", PAL("7.10", "acha") - 0.12, NOITE7, p7i2), pc("7i3", mix(Z("7.10"), A("7.11"), 0.2) - 0.1, NOITE7, p7i3),
+  pc("7i1", L("7.10", -0.14), NOITE7, p7i1), pc("7i2", PAL("7.10", "acha") - 0.12, NOITE7, p7i2), pc("7i3", Z("7.10") + 0.02, NOITE7, p7i3),
   pc("7j1", L("7.11", -0.14), MANHA7, p7j1), pc("7j2", PAL("7.11", "quase") - 0.14, MANHA7, p7j2), pc("7k", L("7.12", -0.14), { hora: 9 }, p7k), pc("7l", L("7.13", -0.2), { hora: 16.4 }, p7l),
   ...[0, 1, 2, 3].map((i) => pl(`7m${i + 1}`, QN(i), p7m(i))),
 ];
