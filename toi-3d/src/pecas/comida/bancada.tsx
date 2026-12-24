@@ -24,7 +24,7 @@ export const PECAS: Peca[] = [
   { nome: "pratocomido", cx: [0.62, 0.04, 0.2], alto: 0.7, ry: 0.1, nova: () => <><PratoFeito p={[-0.21, 0, 0]} cheio={0.72} c="#e0463c" dono="lia" /><PratoFeito cheio={0.42} c="#2f9e86" /><PratoFeito p={[0.21, 0, 0]} cheio={0} c="#f0a020" /></> },
   { nome: "pernil", cx: [0.47, 0.22, 0.34], alto: 0.42, nova: () => <PernilNovo /> },
   { nome: "pernilcorte", cx: [0.5, 0.22, 0.34], alto: 0.42, ry: -0.5, nova: () => <PernilNovo cortado={3} /> },
-  { nome: "coxinha", cx: [0.24, 0.12, 0.12], alto: 0.34, ry: 0.35, nova: () => <><CoxinhaNova p={[-0.062, 0, -0.01]} farelo /><CoxinhaNova p={[0.052, 0, 0.012]} mordida sem={2} farelo /></> },
+  { nome: "coxinha", cx: [0.24, 0.12, 0.12], alto: 0.34, ry: 0.35, nova: () => <><CoxinhaNova p={[-0.066, 0, -0.01]} farelo guardanapo /><CoxinhaNova p={[0.056, 0, 0.012]} mordida sem={2} farelo /></> },
   { nome: "macarrao", cx: [0.2, 0.06, 0.2], alto: 0.55, nova: () => <Macarrao dono="lia" /> },
   { nome: "macarrao1", cx: [0.42, 0.06, 0.2], alto: 0.5, ry: 0.2, nova: () => <><Macarrao p={[-0.11, 0, 0]} n={26} sem={2} /><FioMacarrao pts={[[0.06, 0.1, 0], [0.066, 0.07, 0.004], [0.06, 0.045, 0.002], [0.068, 0.022, 0]]} /><FioMacarrao pts={[[0.1, 0.002, 0.03], [0.12, 0.002, 0.05], [0.15, 0.002, 0.03], [0.135, 0.004, 0.012], [0.12, 0.005, 0.034], [0.16, 0.002, 0.06]]} gota={0} /></> },
 ];
