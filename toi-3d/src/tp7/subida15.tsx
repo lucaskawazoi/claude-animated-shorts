@@ -236,7 +236,7 @@ const p17r8 = (c: Ctx): SaidaC => { const { t, tt, d } = c, cam = { p: bb(mix(-0
 export const S17: Plano7[] = ([["17r1", D1, p17r1], ["17r2", D2, p17r2], ["17r3", D3, p17r3], ["17r4", D4, p17r4], ["17r5", D5, p17r5], ["17r6", D6, p17r6], ["17r7", D7, p17r7], ["17r8", D8, p17r8]] as [string, number, (c: Ctx) => SaidaC][]).map(([id, t0, f]) => ({ id, t0, ...EST, f }));
 
 // ================= 19 · segunda-feira, a escolha do time =================
-const PATIO = { cidade: true, hora: 12, lugar: ancora([149.9, 0, -62], 0), semGente: ["escola"] };
+const PATIO = { cidade: true, hora: 12, lugar: ancora([149.9, 0.076, -62], 0), semGente: ["escola"] };
 /** o que sempre sobra: o mesmo menino do primeiro ano da bolada (`PEQ`, subida07). Hoje ele está no ponto exato onde você estava na 02r4 */
 export const PEQUENO: Def = { ...crianca(TURMA[7], 0.8), id: "gui-6" };
 const PEQ: V3 = [-0.22, 0, -0.35], EU19: V3 = [1.62, 0, 0.3], IR19: V3 = [-1.18, 0, 0.62], F1 = em(19, 1.01, 0, -0.12), F2 = W(19, 1.01, "você") - 0.14, CHAMA = F2 + 0.95, para = (a: V3, b: V3) => Math.atan2(b[0] - a[0], b[2] - a[2]);
