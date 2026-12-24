@@ -18,12 +18,12 @@ export type Plano3 = { id: string; t0: number; f: (c: C3) => S3; v4?: undefined 
 const ctx = (p: Plano3, t: number, t1: number): C3 => ({ t, tt: t - p.t0, d: t1 - p.t0, u: cl((t - p.t0) / (t1 - p.t0)) });
 export const emCena = (ps: Plano3[], t: number, fim = FIM3): [Plano3, number] => { let i = ps.length - 1; while (i > 0 && t < ps[i].t0 - 1e-6) i--; return [ps[i], ps[i + 1]?.t0 ?? fim]; };
 /** `lista` = segundos avulsos (fotos) */
-export const Filme3: React.FC<{ planos: Plano3[]; de?: number; leve?: boolean; lista?: number[] }> = ({ planos, de = 0, leve, lista }) => {
+export const Filme3: React.FC<{ planos: Plano3[]; de?: number; leve?: boolean; lista?: number[]; /** 2 = peças novas (src/pecas) */ arte?: 1 | 2 }> = ({ planos, de = 0, leve, lista, arte = 1 }) => {
   fonteVoz.v = VOZ as number[]; const fr = useCurrentFrame(), { fps, width: w, height: h } = useVideoConfig(), ok = useFonts(), t = lista ? lista[Math.min(fr, lista.length - 1)] : de + fr / fps, [p, t1] = emCena(planos, t), c = ctx(p, t, t1);
   if (!ok) return <AbsoluteFill />;
-  if (p.v4) return <Tela s={p.v4(c)} chave={p.id} leve={leve} w={w} h={h} />;
+  if (p.v4) return <Tela s={{ arte, ...p.v4(c) }} chave={p.id} leve={leve} w={w} h={h} />;
   const s = p.f!(c), a = t - 0.018 >= p.t0 ? p.f!(ctx(p, t - 0.018, t1)).cam : undefined, H = s.hora ?? 7, { cidade, ...q } = s;
-  return <TelaCidade w={w} h={h} leve={leve} chave={p.id} q={{ foco: dist3(s.cam.p, s.cam.l), ...q, hora: H, t, antes: a, nos: <>{cidade === null ? null : <Suspensa cam={s.cam.p} t={t} hora={H} noite={poe(H).noite} {...cidade} />}<React.Fragment key={p.id}>{s.nos}</React.Fragment></> }} />;
+  return <TelaCidade w={w} h={h} leve={leve} chave={p.id} q={{ arte, foco: dist3(s.cam.p, s.cam.l), ...q, hora: H, t, antes: a, nos: <>{cidade === null ? null : <Suspensa cam={s.cam.p} t={t} hora={H} noite={poe(H).noite} {...cidade} />}<React.Fragment key={p.id}>{s.nos}</React.Fragment></> }} />;
 };
 /** câmera entre dois olhos, com curva suave; `u` 0..1 */
 export const entre = (a: Olho, b: Olho, u: number): Olho => ({ ...a, p: lerp3(a.p, b.p, u), l: lerp3(a.l, b.l, u), fov: mix(a.fov, b.fov, u), roll: mix(a.roll ?? 0, b.roll ?? 0, u) });
