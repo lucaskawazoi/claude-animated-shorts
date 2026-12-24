@@ -8,32 +8,32 @@ import { Forma, Nariz, Orelhas, cabeca } from "./volume";
 import { Cara, Rosto, cara, proprio, vai } from "./traco";
 
 export const ROSTO: Rosto = {
-  olho: { th: 0.33, w: 0.078, h: 0.158, ci: 0.044, co: 0.03, pico: 0.05, cheio: 0.95, fundo: 0.6, fcheio: 0.88, irx: 0.071, iry: 0.134, ix: -0.02, iy: -0.004, cor: "#e0982e", lc: 0.027, lb: 0, rabo: [0.003, 0.03], cil: [[0.3, 0.036, 1.35], [0.62, 0.05, 0.95], [0.92, 0.058, 0.5]], feliz: [0.8, 0.05] },
-  sobr: { l: 0.145, g: [0.018, 0.036, 0.014], arco: 0.034, pico: 0.6, y: -0.166, x: 0.03, cai: -0.04, cor: "#6d3616", tipo: "lisa", mov: 0.75, e: { y: -0.158 }, d: { y: -0.16 } },
-  boca: { w: 0.62, lw: 0.014, afina: 0.4, arco: 0.008, y: 0.006, canto: [0.014, 0], batom: ["#ff9dbb", 0.027, 0.032], dente: { h: 1.5, n: 7 } },
+  olho: { th: 0.33, w: 0.078, h: 0.158, ci: 0.044, co: 0.03, pico: 0.05, cheio: 0.95, fundo: 0.6, fcheio: 0.88, irx: 0.071, iry: 0.134, ix: -0.02, iy: -0.004, cor: "#e0982e", lc: 0.02, lb: 0, rabo: [0.003, 0.03], cil: [[0.6, 0.032, 1.0], [0.9, 0.036, 0.55]], feliz: [0.8, 0.05] },
+  sobr: { l: 0.145, g: [0.022, 0.035, 0.018], arco: 0.038, pico: 0.52, y: -0.166, x: 0.03, cai: 0.07, cor: "#6d3616", tipo: "lisa", mov: 0.75, e: { y: -0.156, cai: 0.11 }, d: { y: -0.16 } },
+  boca: { w: 0.6, lw: 0.023, afina: 0.4, arco: 0.0065, y: 0.004, canto: [0.026, 0], labio: [0.034, 0.02, 0.0085], dente: { h: 1.5, n: 7 } },
   rubor: [0.7, 0.2, 0.1, 0.07, 0.45],
-  jeito: (c, w) => { const calma = (1 - w.ri) * (1 - w.su) * (1 - w.ra) * (1 - w.me) * (1 - w.ve) * (1 - w.tr) * (1 - w.te);
+  jeito: (c, w) => { const fch = 1 - sm(0.1, 0.3, c.mo), te = w.te * sm(-0.02, -0.1, c.mc), ra = w.ra * (1 - cl(1.5 * c.mc)), calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - te) * (1 - sm(0.1, 0.45, -c.mc)) * (1 - sm(0.1, 0.5, c.mv)) * (1 - cl(-2 * c.fe));
     // parada não existe: é pose
-    c.mc += 0.4 * calma; c.b1 += 0.22 * calma; c.o0 *= 1 + 0.02 * calma;
+    c.mc += 0.62 * calma; c.ms += 0.22 * calma; c.b1 += 0.3 * calma; c.mw *= 1 - 0.04 * calma; c.o0 *= 1 + 0.02 * calma;
     // sorriso treinado: dente certinho e uma piscadela
     const ab = w.ri * (c.o1 > 0.2 ? 1 : 0); c.mo = Math.max(c.mo, 0.26 * w.ri); vai(c, "mc", 0.82, w.ri); c.mw *= mix(1, 1.45, w.ri * (1 - 0.7 * w.gar)); c.te = Math.max(c.te, 0.7 * w.ri); vai(c, "o1", 0.84, ab); vai(c, "lb", 0.3, ab); c.b1 -= 0.1 * ab; c.b0 += 0.5 * w.ri; c.boch = 0.85 * w.ri;
     // susto de novela: «ó»
-    vai(c, "shk", 0.25, w.su); vai(c, "o0", 1.16, w.su); vai(c, "o1", 1.16, w.su); vai(c, "mo", 0.32, w.su); vai(c, "mr", 0.72, w.su); vai(c, "mw", 0.74, w.su); vai(c, "b0", 1.05, w.su); vai(c, "b1", 1.05, w.su); vai(c, "a0", 0.3, w.su); vai(c, "a1", 0.3, w.su);
+    vai(c, "shk", 0.25, w.su); vai(c, "o0", 1.16, w.su); vai(c, "o1", 1.16, w.su); vai(c, "mo", 0.38, w.su); vai(c, "mr", 0.3, w.su); vai(c, "mw", 0.54, w.su); vai(c, "mc", 0, w.su); vai(c, "b0", 1.05, w.su); vai(c, "b1", 1.05, w.su); vai(c, "a0", 0.3, w.su); vai(c, "a1", 0.3, w.su);
     // raiva: biquinho, e o olho para cima (alguém viu isso?)
-    vai(c, "mw", 0.56, w.ra); vai(c, "b0", -0.4, w.ra); vai(c, "b1", -0.4, w.ra); vai(c, "mc", -0.8, w.ra); c.beico = w.ra; vai(c, "gy", 0.5, w.ra); vai(c, "gx", 0.35, w.ra); vai(c, "o0", 0.8, w.ra); vai(c, "o1", 0.8, w.ra); vai(c, "la", 0.6, w.ra); vai(c, "a0", -1, w.ra); vai(c, "a1", -1, w.ra);
+    vai(c, "mw", 0.56, ra); vai(c, "b0", -0.4, ra); vai(c, "b1", -0.4, ra); vai(c, "mc", -0.8, ra); c.beico = ra; vai(c, "gy", 0.5, ra); vai(c, "gx", 0.35, ra); vai(c, "o0", 0.8, ra); vai(c, "o1", 0.8, ra); vai(c, "la", 0.78, ra); vai(c, "a0", -1, ra); vai(c, "a1", -1, ra);
     // mentira: o sorriso perfeito demais
-    c.mostra = 0.95 * w.me; vai(c, "mc", 1, w.me); vai(c, "ms", 0, w.me); vai(c, "mw", 0.98, w.me); vai(c, "gx", 0, w.me); vai(c, "o0", 1.12, w.me); vai(c, "o1", 1.12, w.me); vai(c, "b0", 0.9, w.me); vai(c, "b1", 0.9, w.me); vai(c, "a0", 0.1, w.me); vai(c, "a1", 0.1, w.me);
+    c.mostra = 0.95 * w.me * fch; vai(c, "mc", 1, w.me); vai(c, "ms", 0, w.me); vai(c, "mw", 0.98, w.me); vai(c, "gx", 0, w.me); vai(c, "o0", 1.12, w.me); vai(c, "o1", 1.12, w.me); vai(c, "b0", 0.9, w.me); vai(c, "b1", 0.9, w.me); vai(c, "a0", 0.1, w.me); vai(c, "a1", 0.1, w.me);
     // vergonha: a primeira vez sem pose
     vai(c, "mv", 0, w.ve); vai(c, "mc", 0.2, w.ve); vai(c, "ms", 1, w.ve); vai(c, "mw", 0.8, w.ve); c.mx += 0.08 * w.ve; vai(c, "gx", -0.6, w.ve); vai(c, "gy", -0.7, w.ve); vai(c, "a0", 1, w.ve); vai(c, "a1", 1, w.ve); vai(c, "b0", 0.1, w.ve); vai(c, "b1", 0.1, w.ve); vai(c, "o0", 0.78, w.ve); vai(c, "o1", 0.78, w.ve);
     // tédio: ninguém está olhando
-    vai(c, "mc", -0.35, w.te); vai(c, "gx", 0.6, w.te); c.beico = Math.max(c.beico, 0.5 * w.te); },
+    vai(c, "mc", -0.35, te); vai(c, "gx", 0.6, te); c.beico = Math.max(c.beico, 0.5 * te); },
 };
 const jeito = cara(ROSTO), base = proprio(ROSTO);
-const molde = cabeca({ l: 1.0, cima: 0.995, baixo: 1.0, fino: 0.22, de: 0.62, boch: [0.034, -0.46, 0.5], queixo: [0.018, -1.12, 0.22], abre: 0.05 });
+const molde = cabeca({ l: 1.0, cima: 0.995, baixo: 1.0, fino: 0.17, de: 0.5, boch: [0.034, -0.46, 0.5], queixo: [0.024, -1.1, 0.24], abre: 0.05 });
 let ult: Pose | null = null, chave = 0, viva: Pose;
 const forma: Forma = (x, y, z, p, o) => { const k = p.mo * 7 + p.mc * 13 + p.la * 31 + p.blush * 57 + p.me * 101 + p.shk * 211 + p.o0 * 3; if (p !== ult || k !== chave) { ult = p; chave = k; viva = { ...p, ...jeito(p) } as Pose; } molde(x, y, z, viva, o); };
 /** o brilho no dente: «tlim» */
-const meu: typeof base = { ...base, boca: (g, d, f0, t, S) => { const f = f0 as Cara, ab = sm(0.05, 0.12, f.mo) + f.mostra, fino = mix(1, 0.28, cl(ab)), bt = ROSTO.boca.batom!; proprio({ ...ROSTO, boca: { ...ROSTO.boca, batom: [bt[0], bt[1] * fino, bt[2] * fino], arco: ROSTO.boca.arco! * mix(1, 0.5, cl(ab)) } }).boca(g, d, f, t, S); if (ab < 0.5 && f.mc > -0.2) { const Q = S(f.mx * 0.5, d.my); g.fillStyle = `rgba(255,255,255,${0.85 * (1 - 2 * ab)})`; g.beginPath(); g.ellipse(Q.x + f.gx * 0.0425 - 0.016, d.my + 0.006 + f.mc * 0.022 + 0.021 - f.gy * 0.012 - 0.012 * f.boch, 0.011, 0.0045, 0.15, 0, 7); g.fill(); } const me = sm(0.6, 1, f.mostra); if (me < 0.05) return; const M = S(f.mx * 0.5, d.my), x = M.x + 0.128, y = d.my - 0.03, r = 0.06 * me * (0.86 + 0.14 * Math.sin(t * 9 + 1.5)); g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 - Math.PI / 2, q = i % 2 ? r * 0.26 : r; i ? g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : g.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fillStyle = "#fff"; g.strokeStyle = d.ink; g.lineWidth = 0.02; g.stroke(); g.fill(); } };
+const meu: typeof base = { ...base, boca: (g, d, f0, t, S) => { const f = f0 as Cara, ab = cl(sm(0.05, 0.14, f.mo) + f.mostra); (ab > 0.01 ? proprio({ ...ROSTO, boca: { ...ROSTO.boca, arco: mix(ROSTO.boca.arco!, 0.012, ab) } }) : base).boca(g, d, f, t, S); const me = sm(0.6, 1, f.mostra); if (me < 0.05) return; const M = S(f.mx * 0.5, d.my), x = M.x + 0.142, y = d.my - 0.052, r = 0.06 * me * (0.86 + 0.14 * Math.sin(t * 9 + 1.5)); g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 - Math.PI / 2, q = i % 2 ? r * 0.26 : r; i ? g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : g.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fillStyle = "#fff"; g.strokeStyle = d.ink; g.lineWidth = 0.02; g.stroke(); g.fill(); } };
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = jeito(p); return (<>
   <Nariz lod={lod} az={az} ri={0.5 * c.boch} n={{ y: -0.108, p: [0.074, 0.06, 0.085], sobe: 0.5, ol: [0.5, 0.85], risco: [0.02, 0.0058] }} />
   <Orelhas lod={lod} o={{ x: 0.515, y: -0.07, s: [0.07, 0.175, 0.14], abano: 0.35 }} />

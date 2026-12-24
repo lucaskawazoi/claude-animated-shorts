@@ -16,19 +16,22 @@ export const ROSTO: Rosto = {
   olho: { th: 0.35, w: 0.088, h: 0.122, ci: 0, co: 0, pico: 0, cheio: 0.873, fundo: 1, fcheio: 1, irx: 0.096, iry: 0.13, cor: "#7a4526", lc: 0.03, lb: 0, feliz: [1.0, 0.06], d: { h: 0.125 } },
   sobr: { l: 0.15, g: [0.036, 0.05, 0.016], arco: 0.03, pico: 0.42, y: -0.184, x: 0.02, cor: "#5c2a10", e: { y: -0.178, l: 0.156 }, d: { arco: 0.025 } },
   boca: { w: 1.12, lw: 0.03, afina: 0.3, x: 0.02, canto: [0.034, 0], labio: [0.05, 0.03, 0.009], dente: { h: 0.9, vao: 0.016, coelho: 0.2 }, gengiva: 0.7 },
-  jeito: (c, w) => { const calma = (1 - w.ri) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * (1 - w.te);
+  jeito: (c, w) => { const cru = c.mc, mo0 = c.mo, medo = w.su * sm(-0.25, -0.5, cru), su = w.su - medo, grande = su * sm(0.4, 0.9, c.shk), bravo = w.ra * (1 - sm(0.1, 0.45, cru)), beico = bravo * (1 - sm(0.05, 0.25, mo0)); // pânico não é susto; determinado não é bravo; quem fala com raiva mexe a boca
+    const calma = (1 - w.ri) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * (1 - w.te) * sm(0.2, 0.5, Math.max(c.o0, c.o1)) * (1 - sm(0.2, 0.6, c.mr)) * (1 - sm(0.15, 0.5, c.mv));
     // parada: já decidiu. Boca firme, cantos para cima
     c.mc += 0.46 * calma; c.a0 -= 0.12 * calma; c.a1 -= 0.06 * calma; c.b1 += 0.1 * calma;
     // sorriso com o rosto inteiro: a bochecha fecha o olho e a boca abre com dente, vão e gengiva
-    const tudo = sm(0.62, 0.86, w.ri) * (1 - sm(1.08, 1.2, c.o0)); vai(c, "o0", 0, tudo); vai(c, "o1", 0, tudo); vai(c, "fe", 1, sm(0.3, 0.8, tudo)); c.mo = Math.max(c.mo, 0.5 * tudo); c.te = Math.max(Math.min(c.te, 0.7), 0.6 * tudo); c.mw *= 1 + 0.3 * tudo * (1 - 0.6 * w.gar); c.my += 0.2 * w.gar; c.b0 += 0.2 * tudo; c.b1 += 0.2 * tudo;
+    const tudo = sm(0.62, 0.86, w.ri) * (1 - sm(1.08, 1.2, c.o0)); vai(c, "o0", 0, tudo); vai(c, "o1", 0, tudo); vai(c, "fe", 1, sm(0.3, 0.8, tudo)); c.mo += 0.5 * tudo * (1 - c.mo) ** 1.5; c.te = Math.max(c.te, 0.6 * tudo); c.mw *= 1 + 0.3 * tudo * (1 - 1.1 * w.gar); c.my += 0.2 * w.gar; c.b0 += 0.2 * tudo; c.b1 += 0.2 * tudo;
     // susto: a boca maior do mundo, e adorando
-    vai(c, "shk", 0.3, w.su); vai(c, "o0", 1.22, w.su); vai(c, "o1", 1.22, w.su); vai(c, "mo", 0.82, w.su); vai(c, "mr", 0.35, w.su); vai(c, "mc", 0.7, w.su); vai(c, "mw", 0.86, w.su); vai(c, "te", 0.35, w.su); vai(c, "my", 0.42, w.su); vai(c, "b0", 0.6, w.su); vai(c, "b1", 0.6, w.su); vai(c, "a0", 0.1, w.su); vai(c, "a1", 0.1, w.su);
+    vai(c, "shk", 0.3 + 0.12 * medo, w.su); vai(c, "o0", 1.22, w.su); vai(c, "o1", 1.22, w.su); vai(c, "mo", 0.82, grande); vai(c, "mr", 0.35, su); vai(c, "mc", 0.7, su); vai(c, "mw", 0.86, su); vai(c, "te", 0.35, su); vai(c, "my", 0.42, grande); vai(c, "b0", 0.6, w.su); vai(c, "b1", 0.6, w.su); vai(c, "a0", 0.1, su); vai(c, "a1", 0.1, su);
     // raiva: beiço para fora e bochecha cheia
-    c.beico = w.ra; vai(c, "mo", 0, w.ra); vai(c, "te", 0, w.ra); vai(c, "mc", -0.8, w.ra); vai(c, "mw", 0.46, w.ra); vai(c, "o0", 0.86, w.ra); vai(c, "o1", 0.86, w.ra); vai(c, "la", 0.75, w.ra); c.puff = Math.max(c.puff, 0.8 * w.ra);
+    c.beico = beico; vai(c, "mc", -0.8, beico); vai(c, "mw", 0.46, beico); vai(c, "o0", 0.86, bravo); vai(c, "o1", 0.86, bravo); vai(c, "la", 0.75, bravo); c.puff = Math.max(c.puff, 0.8 * beico);
     // mentira, muito mal: não pisca, não desvia, aperta a boca e levanta o queixo
     vai(c, "o0", 1.2, w.me); vai(c, "o1", 1.2, w.me); vai(c, "gx", 0, w.me); vai(c, "gy", -0.35, w.me); vai(c, "b0", 0.4, w.me); vai(c, "b1", 0.5, w.me); c.puff = Math.max(c.puff, 0.55 * w.me); vai(c, "a0", 0.1, w.me); vai(c, "a1", 0.1, w.me); vai(c, "mc", 0.1, w.me); vai(c, "mw", 0.3, w.me); vai(c, "mv", 0.3, w.me); vai(c, "my", -0.12, w.me);
     // vergonha: bochecha acesa, olho no chão, sorriso preso
-    vai(c, "gx", -0.3, w.ve); vai(c, "gy", -1, w.ve); vai(c, "o0", 0.7, w.ve); vai(c, "o1", 0.7, w.ve); vai(c, "la", -0.4, w.ve); vai(c, "a0", 0.75, w.ve); vai(c, "a1", 0.75, w.ve); vai(c, "b0", 0.05, w.ve); vai(c, "b1", 0.05, w.ve); vai(c, "mv", 0.34, w.ve); vai(c, "mc", 0.5, w.ve); vai(c, "mw", 0.38, w.ve); },
+    vai(c, "gx", -0.3, w.ve); vai(c, "gy", -1, w.ve); vai(c, "o0", 0.7, w.ve); vai(c, "o1", 0.7, w.ve); vai(c, "la", -0.4, w.ve); vai(c, "a0", 0.75, w.ve); vai(c, "a1", 0.75, w.ve); vai(c, "b0", 0.05, w.ve); vai(c, "b1", 0.05, w.ve); vai(c, "mv", 0.34, w.ve); vai(c, "mc", 0.5, w.ve); vai(c, "mw", 0.38, w.ve);
+    // dente cerrado (pânico, dor, fúria): a boca não vira grade
+    const cerra = sm(0.72, 0.9, c.te) * sm(0.2, 0.4, c.mo) * sm(0.1, -0.2, c.mc); vai(c, "mc", -0.16, cerra); c.mo *= 1 - 0.3 * cerra; c.mw *= 1 - 0.1 * cerra; },
 };
 const jeito = cara(ROSTO), B = ROSTO.boca, O = ROSTO.olho;
 /** o que muda de número com a cara: o branco do olho aparece quando ela olha para um lado, a pálpebra só ganha traço quando desce, a covinha só vem com o riso, o beiço sai na raiva */

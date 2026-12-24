@@ -12,27 +12,30 @@ import { Cara, LILAS, Olho, Rosto, cara, pesos, proprio, vai } from "./traco";
 
 const antes = CORPO.forma as Forma;
 export const ROSTO: Rosto = {
-  // a amêndoa âmbar de antes: canto de fora mais alto, um cílio só, a pálpebra que nunca abre toda
-  olho: { th: 0.345, w: 0.093, h: 0.11, ci: 0.019, co: -0.024, pico: -0.02, cheio: 0.8, fundo: 1.08, fcheio: 0.72, irx: 0.108, iry: 0.13, cor: "#ffae38", lc: 0.025, lb: 0, rabo: [0.032, -0.03], vinco: [0.01, 0.006], feliz: [0.8, -0.1], e: { h: 0.106 } },
+  // o âmbar de antes num olho de criança: redondo, aberto, traço fino, um cílio curto e o canto de fora só um fio mais alto
+  olho: { th: 0.345, w: 0.092, h: 0.121, ci: 0.007, co: -0.008, pico: 0, cheio: 0.86, fundo: 1.0, fcheio: 0.95, irx: 0.108, iry: 0.13, cor: "#ffae38", lc: 0.026, lb: 0, cil: [[0.93, 0.03, 0.6]], feliz: [0.8, -0.1], e: { h: 0.118 } },
   sobr: { l: 0.152, g: [0.032, 0.045, 0.015], arco: 0.03, pico: 0.56, y: -0.19, x: 0.02, cor: "#8a5414", e: { y: -0.184 }, d: { arco: 0.036 } },
-  boca: { w: 0.98, lw: 0.028, afina: 0.45, x: -0.12, min: 0.045, canto: [0.034, 0], labio: [0.052, 0.034, 0.009], dente: { h: 0.9 } },
-  jeito: (c, w) => { const calma = (1 - w.ri) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * (1 - w.te);
-    // parada: um canto da boca preso, quase rindo
-    c.ms += 0.52 * calma; c.mc += 0.36 * calma; c.b1 += 0.12 * calma; c.a0 += 0.08 * calma; c.a1 += 0.05 * calma;
+  boca: { w: 0.96, lw: 0.028, afina: 0.45, x: -0.12, min: 0.045, canto: [0.034, 0], labio: [0.052, 0.034, 0.009], dente: { h: 0.9 } },
+  jeito: (c, w) => { const cru = c.mc, mo0 = c.mo, medo = w.su * sm(-0.25, -0.5, cru), su = w.su - medo, grande = su * sm(0.4, 0.9, c.shk), bravo = w.ra * (1 - sm(0.1, 0.45, cru)), beico = bravo * (1 - sm(0.05, 0.25, mo0)); // pânico não é susto; determinado não é bravo; quem fala com raiva mexe a boca
+    const calma = (1 - w.ri) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * (1 - w.te) * sm(0.2, 0.5, Math.max(c.o0, c.o1)) * (1 - sm(0.2, 0.6, c.mr)) * (1 - sm(0.15, 0.5, c.mv));
+    // parada: segura uma gargalhada. A bochecha sobe e empurra o olho por baixo; a boca é curta, com um canto preso
+    c.boch = Math.max(c.boch, 0.62 * calma); c.lb = Math.max(c.lb, 0.1 * calma); c.ms += 0.24 * calma; c.mc += 0.62 * calma; c.mw *= 1 - 0.3 * calma; c.b0 += 0.14 * calma; c.b1 += 0.2 * calma; c.a0 += 0.16 * calma; c.a1 += 0.12 * calma;
     // sorriso pelo nariz: a boca não abre, ondula; quem ri é o olho. Só na gargalhada escapa um pouco
-    vai(c, "mo", 0.42 * sm(0.75, 1, w.gar), sm(0.1, 0.45, w.gar)); c.mv = Math.max(c.mv, 0.34 * w.ri * (1 - sm(0.75, 1, w.gar))); c.ms += 0.4 * w.ri * (1 - w.gar); c.mc *= 1 - 0.12 * w.ri; c.puff = Math.max(c.puff, 0.6 * sm(0.2, 0.6, w.gar) * (1 - sm(0.8, 1, w.gar))); c.mw *= 1 - 0.25 * w.gar; if (Math.min(c.o0, c.o1) > 0.1) { vai(c, "lb", 0.34, w.ri); c.o0 *= 1 - 0.1 * w.ri; c.o1 *= 1 - 0.1 * w.ri; } c.a0 += 0.25 * w.ri; c.a1 += 0.25 * w.ri;
+    const riso = w.gar * sm(0.3, 0.1, Math.min(c.o0, c.o1)); vai(c, "mo", 0.42 * sm(0.75, 1, riso), sm(0.1, 0.45, riso)); c.mv = Math.max(c.mv, 0.34 * w.ri * (1 - sm(0.75, 1, w.gar))); c.ms += 0.4 * w.ri * (1 - w.gar); c.mc *= 1 - 0.12 * w.ri; c.puff = Math.max(c.puff, 0.6 * sm(0.2, 0.6, riso) * (1 - sm(0.8, 1, riso))); c.mw *= 1 - 0.25 * riso; if (Math.min(c.o0, c.o1) > 0.1) { vai(c, "lb", 0.34, w.ri); c.o0 *= 1 - 0.1 * w.ri; c.o1 *= 1 - 0.1 * w.ri; } c.a0 += 0.25 * w.ri; c.a1 += 0.25 * w.ri;
     // susto: só o olho
-    vai(c, "shk", 0.36, w.su); vai(c, "o0", 1.28, w.su); vai(c, "o1", 1.28, w.su); vai(c, "mo", 0.17, w.su); vai(c, "mr", 1, w.su); vai(c, "mw", 0.36, w.su); vai(c, "mc", 0, w.su); vai(c, "b0", 0.8, w.su); vai(c, "b1", 0.95, w.su);
+    vai(c, "shk", 0.36 + 0.08 * medo, w.su); vai(c, "o0", 1.28, w.su); vai(c, "o1", 1.28, w.su); vai(c, "mo", 0.17, su); vai(c, "mr", 1, su); vai(c, "mw", 0.36, su); vai(c, "mc", 0, su); vai(c, "b0", 0.8, w.su); vai(c, "b1", 0.95, w.su);
     // raiva: não discute; olha de lado, por baixo da sobrancelha
-    vai(c, "gx", 0.95, w.ra); vai(c, "o0", 0.72, w.ra); vai(c, "o1", 0.72, w.ra); vai(c, "la", 0.6, w.ra); vai(c, "b0", -0.75, w.ra); vai(c, "b1", -0.75, w.ra); vai(c, "a0", -0.6, w.ra); vai(c, "a1", -0.6, w.ra); vai(c, "mo", 0, w.ra); vai(c, "te", 0, w.ra); vai(c, "mc", -0.4, w.ra); vai(c, "ms", -0.35, w.ra); vai(c, "mw", 0.5, w.ra);
+    vai(c, "gx", 0.95, bravo); vai(c, "o0", 0.72, bravo); vai(c, "o1", 0.72, bravo); vai(c, "la", 0.6, bravo); vai(c, "b0", -0.75, bravo); vai(c, "b1", -0.75, bravo); vai(c, "a0", -0.6, bravo); vai(c, "a1", -0.6, bravo); vai(c, "mc", -0.4, beico); vai(c, "ms", -0.35, beico); vai(c, "mw", 0.5, beico);
     // mentira: dá de ombros com a boca
-    c.beico = w.me; vai(c, "mc", -0.55, w.me); vai(c, "mw", 0.78, w.me); vai(c, "ms", 0.12, w.me); vai(c, "mo", 0, w.me); vai(c, "gx", 1, w.me); vai(c, "gy", 0.5, w.me); vai(c, "o0", 0.86, w.me); vai(c, "o1", 0.86, w.me); vai(c, "b0", 0.5, w.me); vai(c, "b1", 0.6, w.me); vai(c, "a0", 0, w.me); vai(c, "a1", 0, w.me);
+    c.beico = w.me; vai(c, "mc", -0.55, w.me); vai(c, "mw", 0.78, w.me); vai(c, "ms", 0.12, w.me); vai(c, "gx", 1, w.me); vai(c, "gy", 0.5, w.me); vai(c, "o0", 0.86, w.me); vai(c, "o1", 0.86, w.me); vai(c, "b0", 0.5, w.me); vai(c, "b1", 0.6, w.me); vai(c, "a0", 0, w.me); vai(c, "a1", 0, w.me);
     // vergonha: olho no chão e morde o lábio
-    (c as any).morde = w.ve; vai(c, "mv", 0, w.ve); vai(c, "mc", 0.12, w.ve); vai(c, "ms", 0.3, w.ve); vai(c, "mw", 0.5, w.ve); vai(c, "gx", -0.35, w.ve); vai(c, "gy", -1, w.ve); vai(c, "o0", 0.74, w.ve); vai(c, "o1", 0.74, w.ve); vai(c, "la", -0.22, w.ve); vai(c, "b0", 0.1, w.ve); vai(c, "b1", 0.1, w.ve); },
+    (c as any).morde = w.ve; vai(c, "mv", 0, w.ve); vai(c, "mc", 0.12, w.ve); vai(c, "ms", 0.3, w.ve); vai(c, "mw", 0.5, w.ve); vai(c, "gx", -0.35, w.ve); vai(c, "gy", -1, w.ve); vai(c, "o0", 0.74, w.ve); vai(c, "o1", 0.74, w.ve); vai(c, "la", -0.22, w.ve); vai(c, "b0", 0.1, w.ve); vai(c, "b1", 0.1, w.ve);
+    // dente cerrado (pânico, dor, fúria): a boca não vira grade
+    const cerra = sm(0.72, 0.9, c.te) * sm(0.2, 0.4, c.mo) * sm(0.1, -0.2, c.mc); vai(c, "mc", -0.16, cerra); c.mo *= 1 - 0.3 * cerra; c.mw *= 1 - 0.1 * cerra; },
 };
 const jeito = cara(ROSTO), B = ROSTO.boca, O = ROSTO.olho;
-/** a covinha só vem com o canto que sobe; o beiço, com o dar de ombros */
-const agora = (f: Cara): Rosto => { const cov = 0.034 * sm(0.1, 0.3, f.mc) * (1 - sm(0.4, 0.8, f.mv)); return { ...ROSTO, boca: { ...B, canto: cov > 0.004 ? [cov, 0] : undefined, labio: [mix(0.052, 0.08, f.beico), 0.034, 0.009] } }; };
+/** o traço de cima só engrossa quando a pálpebra desce; a covinha só vem com o canto que sobe; o beiço, com o dar de ombros */
+const agora = (f: Cara): Rosto => { const cov = 0.034 * sm(0.1, 0.3, f.mc) * (1 - sm(0.4, 0.8, f.mv)); return { ...ROSTO, olho: { ...O, lc: mix(0.011, O.lc, Math.max(sm(0.9, 0.7, Math.min(f.o0, f.o1)), sm(0.1, 0.45, Math.abs(f.la)))) }, boca: { ...B, canto: cov > 0.004 ? [cov, 0] : undefined, labio: [mix(0.052, 0.08, f.beico), 0.034, 0.009] } }; };
 const morro = (u: number, pico: number, cheio: number) => { const v = cl(u < pico ? (u + 1) / (pico + 1.0001) : (1 - u) / (1.0001 - pico)); return Math.pow(cl(1 - (1 - v) ** 2), mix(1.05, 0.42, cheio)); };
 /** a íris de âmbar dela, com a pupila à mostra (o olho de todos é escuro inteiro) */
 const ambar = (g: G, o: Olho, s: number, f: Cara, x: number, y: number, c: number, a: number) => { const w = o.w * f.es * (1 + 0.14 * f.shk), h = o.h * f.es * (1 + 0.75 * Math.max(0, a - 1)) * (1 + 0.16 * f.shk), A = Math.min(1, a), L = (u: number) => mix(o.ci, o.co, (u + 1) / 2), bot = (u: number) => L(u) + h * o.fundo * Math.pow(Math.max(0, 1 - u * u), mix(1, 0.5, o.fcheio ?? 0.5)) * (1 - 1.65 * f.lb) - h * 0.12 * f.lb * (1 - u * u), alto = (u: number) => L(u) - h * morro(u, o.pico, o.cheio), top = (u: number) => Math.min(bot(u), bot(u) + (alto(u) - bot(u)) * A - f.la * u * h * 0.5 * A);

@@ -13,13 +13,13 @@ import { Cara, LILAS, Rosto, cara, pesos, proprio, vai } from "./traco";
 
 const PI = Math.PI, casca = cabeca({ l: 0.975, cima: 1, baixo: 1.09, z: 0.985, fino: 0.25, de: 0, quina: 1, maca: [0.022, -0.12], cova: [0.016, -0.46], queixo: [0.03, -0.84, 0.36], abre: 0.09 });
 /** o maxilar: reto da maçã até a quina, e a quina aparece */
-const forma: Forma = (x, y, z, p, o) => { casca(x, y, z, p, o); const el = Math.asin(cl(y, -1, 1)); o[0] *= 1 - 0.022 * gau(el + 0.52, 0.17) + 0.032 * gau(el + 0.93, 0.13); };
+const forma: Forma = (x, y, z, p, o) => { casca(x, y, z, p, o); const el = Math.asin(cl(y, -1, 1)); o[0] *= 1 - 0.022 * gau(el + 0.52, 0.17) + 0.032 * gau(el + 0.93, 0.13); if (y < -0.82) { const u = [0, 0, 0], zf = Math.sqrt(1 - Math.min(1, y * y)) + 1e-6; casca(0, y, zf, p, u); o[1] = mix(o[1], u[1] + cl(p.mo) * 0.09 * (cl(zf + 0.4) - cl(z + 0.4)), sm(-0.82, -0.995, y)); } /* embaixo do queixo todas as voltas chegam na mesma altura: sem furo no polo */ };
 /** a cara dela tem um número a mais: morder o lábio */
 type CaraMae = Cara & { morde?: number };
 export const ROSTO: Rosto = {
   olho: { th: 0.318, y: 0.002, w: 0.096, h: 0.104, ci: 0.02, co: -0.006, pico: 0.08, cheio: 0.74, fundo: 0.5, fcheio: 0.6, irx: 0.068, iry: 0.094, ix: 0, cor: "#5f78b0", lc: 0.03, lb: 0.006, rabo: [0.022, -0.012], capuz: 0.14, vinco: [0.016, 0.009], cil: [[0.9, 0.05, 0.5]], saco: [0.028, 0.0085, 0.55], feliz: [0.6, 0.12], d: { capuz: 0.2 } },
   sobr: { l: 0.172, g: [0.044, 0.047, 0.018], arco: 0.01, pico: 0.68, y: -0.144, x: 0.004, cai: -0.05, cor: "#2b2764", mov: 0.95, d: { y: -0.149, cai: -0.08 } },
-  boca: { w: 1.12, lw: 0.027, afina: 0.4, arco: 0.0045, labio: [0.044, 0.05, 0.0095], dente: { h: 0.95, n: 8 } },
+  boca: { w: 1.12, lw: 0.027, afina: 0.4, arco: 0.002, labio: [0.044, 0.05, 0.0095], dente: { h: 0.95, n: 8 } },
   linhas: [
     { w: 0.009, p: [[0.4, 0.15], [0.46, 0.205], [0.45, 0.265]], q: (f, w) => 0.25 + w.ri }, // a prega do riso, do lado que sobe
     { par: true, w: 0.0085, p: [[0.86, 0.2], [0.8, 0.27], [0.7, 0.315]], q: (f, w) => 1.1 * w.ra + 0.7 * w.su }, // o maxilar que aperta
@@ -38,7 +38,7 @@ export const ROSTO: Rosto = {
     // mentira («é parafuso, meu filho»): o sorriso sai certinho dos dois lados, e o olho vai embora
     vai(c, "mc", 1, w.me); vai(c, "ms", 0, w.me); vai(c, "mw", 0.7, w.me); vai(c, "o0", 1.08, w.me); vai(c, "o1", 1.08, w.me); vai(c, "gx", 0.95, w.me); vai(c, "gy", 0.2, w.me); vai(c, "b0", 0.6, w.me); vai(c, "b1", 0.6, w.me); vai(c, "a0", 0.25, w.me); vai(c, "a1", 0.25, w.me);
     // vergonha: olha para baixo e morde o lábio de um lado
-    vai(c, "gx", -0.2, w.ve); vai(c, "gy", -0.95, w.ve); vai(c, "o0", 0.5, w.ve); vai(c, "o1", 0.5, w.ve); vai(c, "la", -0.8, w.ve); vai(c, "mv", 0, w.ve); vai(c, "mc", 0.1, w.ve); vai(c, "ms", 0.45, w.ve); vai(c, "mw", 0.6, w.ve); vai(c, "a0", 0.8, w.ve); vai(c, "a1", 0.8, w.ve); c.morde = w.ve; c.blush *= 1 - 0.3 * w.ve; },
+    vai(c, "gx", -0.75, w.ve); vai(c, "gy", -0.95, w.ve); vai(c, "o0", 0.6, w.ve); vai(c, "o1", 0.6, w.ve); vai(c, "la", -0.8, w.ve); vai(c, "mv", 0, w.ve); vai(c, "mc", 0.1, w.ve); vai(c, "ms", 0.45, w.ve); vai(c, "mw", 0.6, w.ve); vai(c, "a0", 0.8, w.ve); vai(c, "a1", 0.8, w.ve); c.morde = w.ve; c.blush *= 1 - 0.3 * w.ve; },
 };
 const base = proprio(ROSTO);
 /** dois dentes prendendo o lábio de baixo, só de um lado */
