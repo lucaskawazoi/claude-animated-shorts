@@ -11,7 +11,7 @@ import { PrateleirasNora } from "./prateleira";
 
 type P2 = [number, number];
 type C3 = [number, number, number];
-const ROSA = "#ff6fa3", CANO = "#fff1dc", TAMPO = "#f3e2c4", TY = 0.79;
+const ROSA = "#ff6fa3", CANO = "#fff1dc", TAMPO = "#ecd8b3", TY = 0.79;
 const Q = (h: string): C3 => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mc = (a: C3, b: C3, u: number): C3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 const TAB = Float32Array.from({ length: 4096 }, (_, i) => rnd(i + 3));
@@ -69,9 +69,9 @@ const tampoG = () => geo("bn-tampo", () => { const hx = 2.125, hz = 0.32, hy = 0
   return superficie("bn-tampo", (u, v) => { const i = Math.round(u * (X.length - 1)), j = Math.round(v * (laco.length - 1)), [x, d] = X[i], [z, y] = laco[j], fim = i === 0 || i === X.length - 1; let Z = Math.sign(z) * Math.max(0, Math.abs(z) - d), Yy = fim ? 0 : Math.sign(y) * Math.max(0, Math.abs(y) - d);
     if (z > hz - R - 0.06 && y > -0.004) for (const [cx, w, f, s] of LASCAS) { const q = (x - cx - 3.25) / w, boca = 1 - q * q * (1 + 0.25 * Math.sin(q * 7 + s * 2)); if (boca <= 0) continue; const e = Math.sqrt(boca), prof = f * e, plano = (Z - (hz - R)) * 0.62 + (Yy - (hy - R)) * 0.78 - (R - prof); if (plano > 0) { Z -= plano * 0.62; Yy -= plano * 0.78; } } return [x, Yy, Z]; }, X.length - 1, laco.length - 1); });
 /** onde o pano da Nora passa há doze anos: meia-lua, com o rastro dos arcos */
-const luaT = () => desenho("bn-lua", 1.04, 0.52, 700, (g) => { g.translate(-0.02, -0.27); const d = g.createRadialGradient(0, 0, 0.05, 0, 0, 0.5); d.addColorStop(0, "rgba(255,255,255,1)"); d.addColorStop(0.7, "rgba(255,255,255,0.95)"); d.addColorStop(0.86, "rgba(255,252,246,0.55)"); d.addColorStop(0.93, "rgba(214,186,142,0.3)"); d.addColorStop(1, "rgba(214,186,142,0)"); g.fillStyle = d; g.fillRect(-0.6, 0, 1.2, 0.6); for (let i = 0; i < 26; i++) { g.strokeStyle = i % 3 ? "rgba(255,255,255,0.35)" : "rgba(232,218,196,0.4)"; g.lineWidth = 0.002 + 0.004 * rnd(i + 5); const r = 0.12 + 0.37 * rnd(i + 11), a = 0.25 + 0.5 * rnd(i + 23); g.beginPath(); g.arc(0.03 * (rnd(i + 31) - 0.5), 0, r, a, a + 0.9 + 1.1 * rnd(i + 37)); g.stroke(); } });
+const luaT = () => desenho("bn-lua", 1.04, 0.52, 700, (g) => { g.translate(-0.02, -0.27); const d = g.createRadialGradient(0, 0, 0.05, 0, 0, 0.5); d.addColorStop(0, "rgba(255,255,255,1)"); d.addColorStop(0.74, "rgba(255,255,255,0.96)"); d.addColorStop(0.9, "rgba(255,250,240,0.5)"); d.addColorStop(1, "rgba(255,246,230,0)"); g.fillStyle = d; g.fillRect(-0.6, 0, 1.2, 0.6); for (let i = 0; i < 26; i++) { g.strokeStyle = i % 3 ? "rgba(255,255,255,0.35)" : "rgba(232,218,196,0.4)"; g.lineWidth = 0.002 + 0.004 * rnd(i + 5); const r = 0.12 + 0.37 * rnd(i + 11), a = 0.25 + 0.5 * rnd(i + 23); g.beginPath(); g.arc(0.03 * (rnd(i + 31) - 0.5), 0, r, a, a + 0.9 + 1.1 * rnd(i + 37)); g.stroke(); } });
 const luaG = () => geo("bn-lua", () => superficie("bn-lua", (u, v) => [1.6 - 0.52 + 1.04 * u, 0.0353, 0.235 - 0.52 * v], 4, 2));
-const Tampo: React.FC = () => (<group position={[-3.25, 0.755, -3.3]}><P geo={tampoG()} m="granilite" c={TAMPO} o={{ eixo: 0, m: 0.4, cf: 0.8, gasto: 0.05, mancha: 1, varia: 0.12, r: [0.42, 0.65], vz: [0.05, 0.5] }} /><P geo={luaG()} m="granilite" c="#fff1d8" o={{ eixo: 0, m: 0.4, cf: 0.8, map: luaT(), op: 1, r: [0.05, 0.12], vz: [0.8, 0.04], mancha: 0, varia: 0, gasto: 0 }} sh={false} /></group>);
+const Tampo: React.FC = () => (<group position={[-3.25, 0.755, -3.3]}><P geo={tampoG()} m="granilite" c={TAMPO} o={{ eixo: 0, m: 0.4, cf: 0.8, gasto: 0.05, mancha: 1, varia: 0.12, r: [0.42, 0.65], vz: [0.05, 0.5] }} /><P geo={luaG()} m="granilite" c="#fff9ee" o={{ eixo: 0, m: 0.4, cf: 0.8, map: luaT(), op: 1, r: [0.05, 0.12], vz: [0.8, 0.04], mancha: 0, varia: 0, gasto: 0 }} sh={false} /></group>);
 
 // ---------------- trilho de bandeja, pano de prato, caixote ----------------
 const TR = [-2.945, -2.865, -2.785], TRY = 0.7;

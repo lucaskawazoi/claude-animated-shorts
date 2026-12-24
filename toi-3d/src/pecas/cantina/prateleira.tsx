@@ -224,7 +224,7 @@ export const PrateleirasNora: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) =>
   <Pote n={1} x={-4.245} z={-0.06} d={0.156} h={0.21} tipo="preto" cheio={0.8} tampa="#e8453b" etq="feijao" giro={0.1} />
   <Pote n={1} x={-4.105} z={0.066} d={0.15} h={0.168} tipo="pimenta" cheio={0.92} tampa="#d8dde6" pano="#3f7fe0" laco={0.1} />
   <Em n={1} x={-3.55}><PratoFlor /></Em><Em n={1} x={-3.33} z={0.026} giro={0.1}><LataCostura /></Em>
-  <Pote n={1} x={-2.87} z={-0.04} d={0.15} h={0.235} tipo="milho" cheio={0.74} tampa="#35b8a6" etq="milho" giro={-0.1} /><Pote n={1} x={-2.755} z={0.082} d={0.092} h={0.14} tipo="carioca" cheio={0.6} tampa="#ffffff" />
+  <Pote n={1} x={-2.87} z={-0.04} d={0.15} h={0.235} tipo="milho" cheio={0.74} tampa="#35b8a6" etq="milho" giro={-0.1} /><Pote n={1} x={-2.735} z={0.07} d={0.092} h={0.14} tipo="carioca" cheio={0.6} tampa="#ff7f9f" />
   <Em n={1} x={-2.18} z={0.05} giro={0.13}><Rolo /></Em><Em n={1} x={-2.3}><TabuaCarne /></Em>
   <Pote n={1} x={-1.62} z={-0.01} d={0.18} h={0.215} tipo="suspiro" cheio={0.94} tampa="#d8dde6" pano="#ff5f9c" laco={-0.15} />
 

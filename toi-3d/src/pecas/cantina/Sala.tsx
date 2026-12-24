@@ -18,7 +18,7 @@ const CAMS: Q[] = [
 ];
 const plano = (q: Q, v: 1 | 2, c: Ctx): Saida => ({ arte: v, cam: q.cam, foco: q.alvo, faixa: q.faixa, boke: 1.6, luz: <LuzCantina alvo={q.alvo} r={q.r} hora={q.hora} facho={0} />, nos: <Cantina c={c} cam={q.cam} hora={q.hora} q={512} /> });
 /** segundo k = câmera k hoje; 100 + k = nova */
-const PLANOS: Plano[] = [1, 2].flatMap((v) => CAMS.map((q, k) => ({ id: `cam${k}-${v}`, t0: (v - 1) * 100 + k, f: (c: Ctx) => plano(q, v as 1 | 2, { ...c, tt: 1.3 }) })));
+export const PLANOS: Plano[] = [1, 2].flatMap((v) => CAMS.map((q, k) => ({ id: `cam${k}-${v}`, t0: (v - 1) * 100 + k, f: (c: Ctx) => plano(q, v as 1 | 2, { ...c, tt: 1.3 }) })));
 const Ep: React.FC<{ lista?: number[] }> = ({ lista }) => <Filme planos={PLANOS} fim={200} lista={lista} />;
 const conta = ({ props }: { props: any }) => ({ durationInFrames: Math.max(1, props.lista?.length ?? 6) });
 export const RaizSala = () => <><Composition id="SALA" component={Ep as any} durationInFrames={5000} fps={25} width={1920} height={1080} /><Composition id="SALAlista" component={Ep as any} calculateMetadata={conta} durationInFrames={6} fps={25} width={1920} height={1080} /></>;
