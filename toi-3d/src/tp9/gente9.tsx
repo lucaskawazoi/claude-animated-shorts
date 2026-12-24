@@ -6,6 +6,7 @@ import { Def, F, Pose, PoseP, World, seq, soma } from "../v4/atuar";
 import { V3, mix, sm } from "../v4/num";
 import { NOIVA as NOIVA_V } from "../v4/gente-fila";
 import { AVO, DUDA, GIL, HEROI, LIA, MAE, NORA, TEO, TURMA } from "../elenco/gente";
+import { BRENO as BRENO_E } from "../elenco/rivais";
 import { AvoE, GilE, Mae, NoraE } from "../elenco/objetos-adultos";
 import { corpoTurma } from "../elenco/turma-corpo";
 import { DONA_GATO, MAE_TEO, MAGICO, MOTORISTA, PADEIRO, PASSANTES, PREFEITO, VELHINHO } from "../cidade/moradores";
@@ -25,8 +26,8 @@ export const COBRADOR = m(COB, { k: 0, teia: true, chave: 1 });
 /** ele quarenta anos atrás, sem medidor */
 export const COBRADOR_MOCO: Def = { ...COB, id: "cobrador-moco9", top: "#d8763a", legs: "#3b5a8c", hairC: "#4a2a1a", hairD: "#2f1a10", face: { ...COB.face, stache: "#4a2a1a" } as Def["face"] } as Def;
 export const chapeu = (q: QualChapeu, o: { p?: V3; r?: V3 } = {}) => <Chapeu key={q} q={q} s={0.52} p={o.p ?? [0, 0.02, 0]} r={o.r} />;
-/** o Breno, da oitava: comprido, inclinado, franja que ele sopra, violão nas costas (falta a peça) */
-export const BRENO: Def = m({ ...PASSANTES[1], id: "breno9", pessoa: corpoTurma("breno9"), k: 0.56, girth: 0.74, leg: 1.0, torso: 0.9, top: "#17707c", topD: "#ffffff", legs: "#24324a", shoe: "#ffffff", hair: "mechao", hairC: "#4a2c1c", hairD: "#2e1a10", hood: false, cord: undefined } as Def, { k: 0.66 });
+/** o Breno, da oitava: comprido, inclinado, franja que ele sopra. Corpo, roupa e rosto do elenco; `POSTURA_RIVAL.breno` é o jeito de ficar em pé; caretas `breno-desmonta` e `breno-bigode` (`POSES_TURMA.breno`) */
+export const BRENO: Def = m(BRENO_E, { k: 0.66 });
 export const NOIVA9: Def = m(NOIVA_V, { k: 0.5 }), NOIVO9: Def = m({ ...PASSANTES[3], id: "noivo9", k: 0.6, kind: "jacket", top: "#2b2840", topD: "#ffffff", legs: "#2b2840", shoe: "#15121f", hood: false, cord: undefined } as Def, { k: 0.4 });
 export const SOLUCO: Def = m({ ...DONA_GATO, id: "soluco9", top: "#c96a8a", topD: "#8f3f5c" } as Def, { k: 0.5 }), VIZINHO: Def = m({ ...MOTORISTA, id: "vizinho9" } as Def, { k: 0.4 }), PADEIRO9: Def = m(PADEIRO, { k: 0.4 }), PREFEITO9: Def = m(PREFEITO, { k: 0.3 });
 export const TURMA9: Def[] = TURMA.map((d, i) => m(d, { k: 0.2 + 0.05 * i })), POVO: Def[] = [...PASSANTES, MAE_TEO, VELHINHO, MOTORISTA].map((d, i) => m(d, { k: 0.2 + 0.05 * (i % 9) }));
