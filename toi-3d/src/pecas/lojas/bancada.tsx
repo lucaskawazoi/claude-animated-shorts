@@ -16,6 +16,7 @@ import { Caixa } from "../formas";
 const Mesinha: React.FC<{ w?: number; d?: number }> = ({ w = 0.52, d = 0.36 }) => <group position={[0, 0.2, 0]}>{[-1, 0, 1].map((k) => <Caixa key={k} s={[w, 0.022, d / 3 - 0.003]} rd={0.004} torta={0.1} p={[0.003 * k, -0.011, (k * d) / 3]} m="madeira" c={["#b9713f", "#c57c46", "#b06a3a"][k + 1]} o={{ sem: 0.3 * k + 0.4 }} />)}{[-1, 1].map((k) => <Caixa key={k} s={[0.03, 0.18, d - 0.04]} rd={0.004} p={[k * (w / 2 - 0.05), -0.112, 0]} m="madeira" c="#9c5c34" />)}</group>;
 import { Estetoscopio, MaletaMedico, MesinhaMedico, PlantaVizinha } from "./medico";
 import { Torno } from "../formas";
+import { BolaCaida, Casquinha, VitrineSorvete } from "./sorveteria";
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 const PI2 = Math.PI / 2;
 export const PECAS: Peca[] = [
@@ -38,5 +39,8 @@ export const PECAS: Peca[] = [
   { nome: "estetoscopio", cx: [0.52, 0.42, 0.4], c: [0.03, 0.15, 0], nova: () => <><Estetoscopio modo="solto" p={[0.15, 0, 0.17]} /><group position={[-0.1, 0.375, -0.2]}><Torno pts={[[0, -0.17], [0.12, -0.15], [0.112, -0.05], [0.105, 0], [0.105, 0.05], [0, 0.06]]} rd={0.02} p={[0, 0, 0.11]} m="algodao" c="#e9dcc6" /><Torno pts={[[0, -0.375], [0.106, -0.375], [0.112, -0.2], [0.105, -0.1], [0.075, -0.058], [0, -0.04]]} rd={0.03} s={[1.75, 1, 1]} p={[0, 0, 0.11]} m="algodao" c="#f3ece0" /><Estetoscopio modo="colar" /></group></> },
   { nome: "planta-vizinha", cx: [0.95, 1.36, 0.9], nova: ({ t }) => <PlantaVizinha t={t} /> },
   { nome: "mesinha-medico", cx: [0.46, 0.66, 0.46], c: [0, 0.38, 0], nova: ({ t }) => <MesinhaMedico t={t} /> },
+  { nome: "casquinha", cx: [0.3, 0.27, 0.1], nova: () => <><Casquinha p={[-0.11, 0, 0]} /><Casquinha p={[0, 0, 0]} sabores={["chocolate", "creme"]} derrete={0.75} r={[0, 1.2, 0]} /><Casquinha p={[0.1, 0, 0.01]} sabores={["morango"]} semBola r={[0, 0, -0.06]} /></> },
+  { nome: "bola-caida", cx: [0.72, 0.13, 0.26], nova: () => <><BolaCaida p={[-0.24, 0, 0]} u={0} /><BolaCaida u={0.45} p={[0.02, 0, 0]} /><BolaCaida u={1} p={[0.3, 0, 0]} sabor="morango" /></> },
+  { nome: "vitrine-sorvete", cx: [2.2, 1.35, 0.85], nova: () => <VitrineSorvete /> },
 ];
 void React;
