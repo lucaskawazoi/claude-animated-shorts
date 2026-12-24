@@ -11,6 +11,9 @@ import { PI, V3, cl, mix, rnd, sm } from "./num";
 import { CabeloLia, Fino, Gente, GenteP, Saia, V, ell, lathe, liso, once } from "./coisas-l2";
 import { J } from "./util-l2";
 import { MESA } from "./lugar-cozinha";
+import { arte2 } from "../pecas/arte";
+import { CopoNovo, PratoNovo } from "../pecas/comida/louca";
+import { GarfoNovo } from "../pecas/comida/talher";
 
 const Z1 = V(0, 0, 1), Y1 = V(0, 1, 0), COR5 = ["#ff5f7e", "#ffd23f", "#35c4b0", "#5aa2ff", "#ff9a3c"];
 const vidro = (op = 0.3) => toonM("#bfe6ff", "skin", undefined, { op, em: "#cfeeff", ei: 0.55 });
@@ -51,13 +54,17 @@ export const AMIGOS: Def[] = [0, 5, 6, 8].map((i) => crianca(TURMA[i], 0.8));
 // ---------------- em cima da mesa ----------------
 const PRATO = lathe(liso([[0.001, 0.002], [0.058, 0.002], [0.066, 0.003], [0.086, 0.0105], [0.1, 0.0165], [0.1005, 0.0185], [0.098, 0.0186], [0.084, 0.0135], [0.066, 0.0062], [0.06, 0.0052], [0.001, 0.0052]], 4), 72);
 /** prato de festa (Ø 20 cm; fundo em y = 0,0055) */
-export const Prato: React.FC<{ p: V3; c?: string; s?: number }> = ({ p, c = "#ff7f9f", s = 1 }) => (<Fino v={0.0026 * s}><group position={p} scale={s}><TM geo={PRATO} c="#ffffff" rs /><mesh geometry={GEO.torF} rotation={[PI / 2, 0, 0]} position={[0, 0.0152, 0]} scale={[0.183, 0.183, 0.035]} material={toonM(c)} />{Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * PI * 2; return <mesh key={i} geometry={GEO.sphL} position={[Math.sin(a) * 0.0755, 0.0092, Math.cos(a) * 0.0755]} scale={[0.0066, 0.0026, 0.0066]} material={toonM(COR5[i % 5])} />; })}</group></Fino>);
+const PratoV: React.FC<{ p: V3; c?: string; s?: number }> = ({ p, c = "#ff7f9f", s = 1 }) => (<Fino v={0.0026 * s}><group position={p} scale={s}><TM geo={PRATO} c="#ffffff" rs /><mesh geometry={GEO.torF} rotation={[PI / 2, 0, 0]} position={[0, 0.0152, 0]} scale={[0.183, 0.183, 0.035]} material={toonM(c)} />{Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * PI * 2; return <mesh key={i} geometry={GEO.sphL} position={[Math.sin(a) * 0.0755, 0.0092, Math.cos(a) * 0.0755]} scale={[0.0066, 0.0026, 0.0066]} material={toonM(COR5[i % 5])} />; })}</group></Fino>);
+/** arte 2: `src/pecas/comida/louca.tsx` */
+export const Prato: typeof PratoV = (x) => (arte2() ? <PratoNovo p={x.p} s={x.s} c={x.c} des="bolinha" sem={1 + ((x.c ?? "").charCodeAt(2) || 0) % 5} /> : <PratoV {...x} />);
 const COPO_P = lathe([[0.001, 0], [0.026, 0], [0.0275, 0.002], [0.0355, 0.082], [0.0375, 0.083], [0.0375, 0.0855], [0.035, 0.0855], [0.0268, 0.004], [0.001, 0.004]], 56);
 /** copinho de papel com suco */
 export const CopoPapel: React.FC<{ p: V3; c?: string; suco?: string; r?: V3 }> = ({ p, c = "#ffd23f", suco = "#ff9a3c", r }) => (<Fino v={0.0026}><group position={p} rotation={r}><TM geo={COPO_P} c={c} />{[0.026, 0.05].map((y) => <mesh key={y} geometry={GEO.torF} rotation={[PI / 2, 0, 0]} position={[0, y, 0]} scale={[0.0545 + y * 0.2, 0.0545 + y * 0.2, 0.09]} material={toonM("#ffffff")} />)}<mesh geometry={GEO.cyl} position={[0, 0.06, 0]} scale={[0.066, 0.022, 0.066]} material={toonM(suco, "skin")} /></group></Fino>);
 /** garfo de 17 cm deitado: dentes para +x, cabo para −x; y = 0 é o tampo. DENTE(i) = ponta de cada dente */
 export const DENTE = (i: number): V3 => [0.084, 0.0075, (i - 1.5) * 0.0058];
-export const Garfo: React.FC<{ p: V3; r?: V3; s?: number; c?: string }> = ({ p, r, s = 1, c = "#d3dcf0" }) => (<Fino v={0.0011 * s}><group position={p} rotation={r} scale={s}>{[0, 1, 2, 3].map((i) => <React.Fragment key={i}><Seg a={DENTE(i)} b={[0.045, 0.0035, (i - 1.5) * 0.0056]} r={0.0013} r2={0.0019} c={c} /></React.Fragment>)}<TM geo={GEO.sph} c={c} p={[0.036, 0.0038, 0]} s={[0.032, 0.0046, 0.0235]} /><Seg a={[0.026, 0.004, 0]} b={[-0.03, 0.0062, 0]} r={0.0024} r2={0.002} c={c} /><Seg a={[-0.03, 0.0062, 0]} b={[-0.07, 0.003, 0]} r={0.002} r2={0.0034} c={c} /><TM geo={GEO.sph} c={c} p={[-0.074, 0.003, 0]} s={[0.026, 0.0055, 0.0125]} /></group></Fino>);
+const GarfoV: React.FC<{ p: V3; r?: V3; s?: number; c?: string }> = ({ p, r, s = 1, c = "#d3dcf0" }) => (<Fino v={0.0011 * s}><group position={p} rotation={r} scale={s}>{[0, 1, 2, 3].map((i) => <React.Fragment key={i}><Seg a={DENTE(i)} b={[0.045, 0.0035, (i - 1.5) * 0.0056]} r={0.0013} r2={0.0019} c={c} /></React.Fragment>)}<TM geo={GEO.sph} c={c} p={[0.036, 0.0038, 0]} s={[0.032, 0.0046, 0.0235]} /><Seg a={[0.026, 0.004, 0]} b={[-0.03, 0.0062, 0]} r={0.0024} r2={0.002} c={c} /><Seg a={[-0.03, 0.0062, 0]} b={[-0.07, 0.003, 0]} r={0.002} r2={0.0034} c={c} /><TM geo={GEO.sph} c={c} p={[-0.074, 0.003, 0]} s={[0.026, 0.0055, 0.0125]} /></group></Fino>);
+/** arte 2: `src/pecas/comida/talher.tsx` */
+export const Garfo: typeof GarfoV = (x) => (arte2() ? <GarfoNovo p={x.p} r={x.r} s={x.s} /> : <GarfoV {...x} />);
 /** bala embrulhada (4 cm de ponta a ponta) */
 export const Bala: React.FC<{ p: V3; r?: V3; c?: string; s?: number }> = ({ p, r, c = "#ff5f7e", s = 1 }) => (<Fino v={0.0012 * s}><group position={p} rotation={r} scale={s}>{[-1, 1].map((k) => <React.Fragment key={k}><TM geo={GEO.cone} c={c} p={[k * 0.0135, 0, 0]} r={[0, 0, k * PI / 2]} s={[0.018, 0.012, 0.007]} /></React.Fragment>)}<TM geo={GEO.sph} c={c} s={[0.02, 0.0165, 0.0165]} />{[-0.004, 0.004].map((x) => <mesh key={x} geometry={GEO.torF} position={[x, 0, 0]} rotation={[0, PI / 2, 0]} scale={[0.0154, 0.0154, 0.012]} material={toonM("#ffffff")} />)}</group></Fino>);
 /** confetes no pano: moedinhas de papel de 7 mm */
@@ -109,9 +116,11 @@ export const COPO_V = lathe(liso([[0.001, 0], [0.027, 0], [0.0305, 0.003], [0.03
 const DENTRO_V = lathe([[0.0333, 0.087], [0.0346, 0.1022]], 56);
 export const YLEITE = 0.0885, RCOPO = 0.0332;
 /** copo de leite (Ø 7 cm, 10 cm). `ondas` = segundos desde cada pancada; `sobe` levanta o leite no meio */
-export const CopoLeite: React.FC<{ p: V3; ondas?: number[]; s?: number }> = ({ p, ondas = [], s = 1 }) => (<Fino v={0.0024 * s}><group position={p} scale={s}><mesh geometry={DENTRO_V} material={toonM("#e3f3ff", "skin", undefined, { side: THREE.BackSide })} /><TM geo={LEITE_V} c="#ffffff" mk="skin" noOl /><group position={[0, YLEITE, 0]}><mesh geometry={DISCO_F} rotation={[-PI / 2, 0, 0]} scale={RCOPO} material={toonM("#ffffff", "skin")} receiveShadow /><mesh geometry={GEO.torF} rotation={[PI / 2, 0, 0]} scale={[RCOPO * 1.94, RCOPO * 1.94, 0.012]} material={toonM("#cfe2fb", "skin")} />
+const CopoLeiteV: React.FC<{ p: V3; ondas?: number[]; s?: number }> = ({ p, ondas = [], s = 1 }) => (<Fino v={0.0024 * s}><group position={p} scale={s}><mesh geometry={DENTRO_V} material={toonM("#e3f3ff", "skin", undefined, { side: THREE.BackSide })} /><TM geo={LEITE_V} c="#ffffff" mk="skin" noOl /><group position={[0, YLEITE, 0]}><mesh geometry={DISCO_F} rotation={[-PI / 2, 0, 0]} scale={RCOPO} material={toonM("#ffffff", "skin")} receiveShadow /><mesh geometry={GEO.torF} rotation={[PI / 2, 0, 0]} scale={[RCOPO * 1.94, RCOPO * 1.94, 0.012]} material={toonM("#cfe2fb", "skin")} />
   {ondas.map((u, i) => (u > 0 && u < 0.8 ? <mesh key={i} geometry={GEO.torF} rotation={[PI / 2, 0, 0]} scale={[RCOPO * 2 * cl(0.1 + u * 1.3, 0, 0.96), RCOPO * 2 * cl(0.1 + u * 1.3, 0, 0.96), 0.05 * (1 - u / 0.8)]} material={toonM("#bcd6f8", "skin")} /> : null))}</group>
   <TM geo={COPO_V} c="#e4f6ff" mat={vidro(0.24)} o={4} ol={0.9} /><mesh geometry={GEO.torF} position={[0, 0.102, 0]} rotation={[PI / 2, 0, 0]} scale={[0.0705, 0.0705, 0.018]} material={toonM("#eefaff", "skin")} /></group></Fino>);
+/** arte 2: `src/pecas/comida/louca.tsx` */
+export const CopoLeite: typeof CopoLeiteV = (x) => (arte2() ? <CopoNovo p={x.p} s={x.s} ondas={x.ondas} liq="leite" cheio={1} /> : <CopoLeiteV {...x} />);
 export const facetas = (pts: [number, number][], n = 8) => { const g = lathe(pts, n).toNonIndexed(); g.computeVertexNormals(); return g; };
 const PF_A: [number, number][] = [[0.042, 0], [0.056, 0.012], [0.062, 0.045], [0.058, 0.078], [0.052, 0.085]], PF_T: [number, number][] = [[0.056, 0], [0.056, 0.006], [0.04, 0.02], [0.012, 0.027], [0.001, 0.028]];
 const ACU = facetas([[0.001, 0], ...PF_A]), ACU_T = facetas(PF_T), ACU_S = facetas([[0.001, 0], [0.039, 0.0015], [0.0525, 0.013], [0.0572, 0.034]]);

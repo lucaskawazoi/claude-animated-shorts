@@ -10,6 +10,8 @@ import { Cam, Ctx } from "./palco";
 import { Fino, Gente, GenteP, V, ell, lathe } from "./coisas-l2";
 import { ACU_TP, BORDA_A, Bandeirolas, CADF, COPO_V, ChapeuFesta, Confetes, CopoPapel, CoroaPapel, FIO_A, FatiaBolo, Linha, Monte, PACU, PC, Prato, YCOROA, facetas, vidroP } from "./festa-l2";
 import { Cozinha, Hora, MESA, Perto } from "./lugar-cozinha";
+import { arte2 } from "../pecas/arte";
+import { CopoNovo } from "../pecas/comida/louca";
 
 /** instante do «puf» no filme: a neve, os cacos e o herói grande contam daqui */
 export const T0 = 716.5;
@@ -88,8 +90,10 @@ export const PES: [React.ReactNode, React.ReactNode] = [PE, PE];
 const AGUA = lathe([[0.001, 0.0045], [0.0284, 0.0045], [0.0308, 0.03], [0.0324, 0.07]], 48), DISCO = new THREE.CircleGeometry(1, 56);
 const AGUAM = (() => { const m = toonM("#58b0ff", "skin", undefined, { op: 0.78, em: "#5fb4ff", ei: 0.5 }).clone(); m.depthWrite = false; return m; })(), TOPOM = (() => { const m = toonM("#dff4ff", "skin", undefined, { op: 0.95, em: "#dff4ff", ei: 0.6 }).clone(); m.depthWrite = false; m.side = THREE.DoubleSide; return m; })();
 /** copo de vidro com água; `r` = grossura do traço (0,0011 de perto; 0,002 a 1 m); `incl` = inclinação da superfície (x, z em rad), que balança e assenta */
-export const CopoAgua: React.FC<{ p: V3; cam: V3; incl?: [number, number]; s?: number; r?: number }> = ({ p, cam, incl = [0, 0], s = 1, r = 0.0011 }) => { const dx = cam[0] - p[0], dz = cam[2] - p[2], L = Math.hypot(dx, dz) || 1, [ax, az] = [dz / L, -dx / L], P = (l: number, r: number, y: number): V3 => [ax * l * r, y, az * l * r]; return (<group position={p} scale={s}>
+const CopoAguaV: React.FC<{ p: V3; cam: V3; incl?: [number, number]; s?: number; r?: number }> = ({ p, cam, incl = [0, 0], s = 1, r = 0.0011 }) => { const dx = cam[0] - p[0], dz = cam[2] - p[2], L = Math.hypot(dx, dz) || 1, [ax, az] = [dz / L, -dx / L], P = (l: number, r: number, y: number): V3 => [ax * l * r, y, az * l * r]; return (<group position={p} scale={s}>
   <mesh geometry={AGUA} material={AGUAM} renderOrder={4} /><mesh geometry={DISCO} material={TOPOM} renderOrder={5} position={[0, 0.07, 0]} rotation={[-PI / 2 + incl[0], incl[1], 0]} scale={0.0322} />
   <mesh geometry={COPO_V} material={vidroP(0.24)} renderOrder={6} />{[-1, 1].map((l) => <React.Fragment key={l}><Linha a={P(l, 0.0298, 0.001)} b={P(l, 0.0325, 0.03)} r={r} c={INK} /><Linha a={P(l, 0.0325, 0.03)} b={P(l, 0.0353, 0.101)} r={r} c={INK} /></React.Fragment>)}
   <mesh geometry={BORDA_A} position={[0, 0.1022, 0]} rotation={[PI / 2, 0, 0]} scale={0.0705} material={toonM("#eefaff", "skin")} /><mesh geometry={FIO_A} position={[0, 0.1006, 0]} rotation={[PI / 2, 0, 0]} scale={0.0726} material={toonM(INK, "skin")} /><mesh geometry={FIO_A} position={[0, 0.0008, 0]} rotation={[PI / 2, 0, 0]} scale={0.0605} material={toonM(INK, "skin")} />
   <mesh geometry={GEO.sphL} position={[ax * -0.02 + (dx / L) * 0.027, 0.055, az * -0.02 + (dz / L) * 0.027]} rotation={[0, Math.atan2(dx, dz), 0]} scale={[0.0055, 0.05, 0.003]} material={toonM("#ffffff", "skin", undefined, { op: 0.8 })} renderOrder={7} /></group>); };
+/** arte 2: `src/pecas/comida/louca.tsx` */
+export const CopoAgua: typeof CopoAguaV = (x) => (arte2() ? <CopoNovo p={x.p} s={x.s} incl={x.incl} liq="agua" cheio={0.76} /> : <CopoAguaV {...x} />);
