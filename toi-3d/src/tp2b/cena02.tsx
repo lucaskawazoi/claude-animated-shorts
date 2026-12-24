@@ -6,7 +6,7 @@ import { Cam, Ctx, Plano } from "../v4/palco";
 import { Def, F, M, P, Pose, World, naCabeca, seq, solve } from "../v4/cena-util";
 import { PI, V3, cl, ease, kf, kick, mix, mix3, ns, rnd, sm, win } from "../v4/num";
 import { S, V, W, both } from "../v4/l1-util";
-import { GEO, TM, desenho, toonM } from "../v4/malha";
+import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { senta } from "../v4/lugar-sala";
 import { Ciscos, Poeira, Estalo, tremor } from "../v4/efeitos";
@@ -16,6 +16,7 @@ import { Facho } from "../v4/cabine";
 import { COLEGAS, DUDA, HEROI, NORA, NORA0, PROFA, TEO } from "./gente";
 import { Halo } from "./fios";
 import { Pote } from "./coisas";
+import { Aranha4 } from "./coisas-c04";
 import { NoraJovem } from "../elenco/nora-corpo";
 import { Cantina, FILA, GilC, LuzCantina, NoraC, PE, POTE_P, Pedra } from "./lugar-cantina";
 import { Banheiro, CHAO_B, LuzBanheiro, PIA_Y, TORN_P } from "./lugar-banheiro";
@@ -50,7 +51,7 @@ const p3 = (c: Ctx) => { const { tt } = c, n = cl(Math.floor((tt - ANO0) / DT) +
   const cam: Cam = { p: [0.12, 0.92, 2.5 - 0.1 * tt], l: [-0.24, 0.76, -0.8], fov: 34 }, g = mix(0, 1, cl((n - 1) / 11));
   const nd = { ...NORA, top: ["#ff7f6e", "#ffc42e", "#4fb4f5", "#8a55dd"][fim ? 3 : n % 4], face: { ...NORA.face, bags: 0.25 * g } } as Def, tinta = fim ? "" : `#${new THREE.Color("#a8653c").lerp(new THREE.Color("#ffffff"), g).getHexString()}`, ps = fim ? [F.murcha, both([0.16, -0.9, 0.2], "solta")] : POSE_N[n % 8];
   const lz = fim ? 1 : [1, 0.62, 1.05, 0.72][n % 4], az = fim ? -0.55 : -1.1 + 2.0 * ((n * 0.37) % 1);
-  return S(cam, <><Cantina c={c} cam={cam} semGil semNora semPedra cor={fim ? 0 : (n * 5 + 1) % 6} planta={0.03 + 0.97 * u} relogio={[(tt * 14) % 12, (tt * 700) % 60]} sem={fim ? [] : [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => rnd(i * 7 + n * 13) > 0.62)} q={256} />
+  return S(cam, <><Cantina c={c} cam={cam} vida={fim ? {} : null} semGil semNora semPedra cor={fim ? 0 : (n * 5 + 1) % 6} planta={0.03 + 0.97 * u} relogio={[(tt * 14) % 12, (tt * 700) % 60]} sem={fim ? [] : [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => rnd(i * 7 + n * 13) > 0.62)} q={256} />
     <Pedra t={c.t} teia={sm(0.25, 1, u)} />
     <NoraJovem.Provider value={tinta}><V c={c} d={nd} cam={cam.p} q={900} seed={8} vida={fim ? 1 : 0} at={() => ({ p: seq(1, [[0, P(...ps, { np: 0.05, ny: 0.35, sq: pulo * 1.4, y: 0 })]]), w: { ...W(-1.02, -0.95, 0.35), ...ABERTO } })} /></NoraJovem.Provider></>,
     { luz: <LuzCantina alvo={[-0.3, 0.7, -0.4]} r={2.6} k={lz} dir={[az, 1, 0.75]} facho={fim ? 0.5 : 0.25} />, foco: [0, 0.6, 0.1], faixa: 2.2, boke: 1.5, ao: 0.2 }); };
@@ -96,7 +97,7 @@ const camS: Cam = { p: [0.1, 1.16, 3.9], l: [0.05, 1.12, -0.6], fov: 36 };
 const RODA: [number, number, number, number][] = [[0, -0.62, -0.3, 0.45], [1, 0.62, -0.28, -0.45], [2, -0.28, -0.74, 0.1], [6, 0.34, -0.76, -0.1], [3, -0.98, -1.05, 0.35], [4, 1.0, -1.08, -0.35]];
 const p8 = (c: Ctx) => { const { tt } = c, cam = { ...camS, p: [0.1, 1.16, 3.9 - 0.25 * tt] as V3 }, pul = (k = 0) => Math.abs(Math.sin((tt + 0.06 * k) * 8.5)), y = 0.66 + 0.09 * pul(), ent = ease("out", tt / 0.3);
   const at = (u: number) => ({ p: seq(u, [[0, [F.gargalha, { m0: [0.42, 0.8, 0.12], m1: [0.5, 0.78, 0.12], h0: "aberta", h1: "pinca", f0: [0.12, 0.42, 0.72], f1: [0.12, 0.42, 0.72], cp: -0.12, blush: 0.7, tu: 0.4 }]], [0.6, [F.alegre, { nr: 0.12 }], 0.16], [0.95, [F.gargalha, { nr: -0.1 }], 0.16]]), w: { pos: [0, y - 0.05 * (1 - ent), -0.22] as V3, ry: 0 } }), s = at(tt), H1 = solve(HEROI, s.p, s.w), mt = H1.wri[1].clone().addScaledVector(H1.wri[1].clone().sub(H1.elb[1]).normalize(), 0.2).applyMatrix4(H1.root);
-  return S(cam, <><Cantina c={c} cam={cam} semGil semPedra cheia={0} semNora colherNaMesa treme={0.25} />
+  return S(cam, <><Cantina c={c} cam={cam} vida={null} semGil semPedra cheia={0} semNora colherNaMesa treme={0.25} />
     <Pedra t={c.t} teia={0} pote={null} /><group position={[0, 0, 0.0]}><Pote p={[0, 0.42, 0.0]} sobe={3} /></group>
     <Eu c={c} cam={cam.p} q={1400} seed={2} semFio at={at} /><group position={[mt.x, mt.y, mt.z + 0.02]} rotation={[1.2, 0, 0.3 * Math.sin(tt * 9)]}><TM geo={GEO.cyl} c="#ffd23f" s={[0.265, 0.07, 0.265]} /></group>
     {RODA.map(([d, x, z, ry], i) => <V key={i} c={c} d={COLEGAS[d]} cam={cam.p} q={640} lod={1} seed={i * 2 + 1} at={(u) => ({ p: seq((u + i * 0.13) % 0.9, [[0, P(F.gargalha, both(i < 4 ? [0.05, 0.98, 0.16] : M.altoV), { y: 0.16 * pul(i), cp: -0.08, np: -0.24, ny: -Math.sign(x) * 0.3, tears: 0 })], [0.45, P(F.alegre), 0.1]]), w: W(x, z, ry) })} />)}
@@ -172,7 +173,9 @@ const p21 = (c: Ctx) => { const { tt } = c, ab = kf(tt, [[0, 1.45], [0.42, 1.45]
 const p22 = (c: Ctx) => { const { tt } = c, g = kf(tt, [[0.14, 0], [0.5, 2.1, "io"]]), ag = sm(0.3, 0.5, tt), V0: V3 = [TORN_P[0], TORN_P[1] + 0.255, TORN_P[2]], larga = sm(0.62, 0.95, tt), cam: Cam = { p: [0.78, 1.1, -4.04 + 0.05 * tt], l: [0.0, 0.94, -2.75], fov: 41, near: 0.02 };
   return S(cam, <><Banheiro t={c.t} cam={cam.p} agua={ag} gira={g} pes={null} semCabine semFundo /><Eu c={c} cam={cam.p} q={1500} seed={3} at={(u) => ({ p: seq(u, [[0, [F.murcha, { np: 0.2, cp: 0.2, gy: -0.7, gx: 0.2, h1: "aberta", h0: "solta" }]], [0.52, [F.triste, { tears: 0.2, np: 0.26, gy: -0.8, gx: 0.2, mc: -0.6, nr: 0.06, h1: "solta" }], 0.3, "io"]]), w: { pos: [0.06, 0, -2.58], ry: PI - 0.12, w0: [[0.27, PIA_Y + 0.05, -2.84], 1], w1: [mix3([V0[0] - 0.03 - 0.02 * Math.cos(g), V0[1] + 0.02, V0[2] + 0.03], [-0.3, PIA_Y + 0.07, -2.86], larga), 1], ...ABERTO } })} /></>, { luz: <LuzBanheiro alvo={[0, 0.8, -2.8]} r={1.2} k={1.05} dir={[0.5, 0.9, -0.7]} />, foco: tt < 0.55 ? [0, PIA_Y + 0.24, -3.17] : [0.06, 1.0, -2.8], faixa: 0.5, boke: 1.8, ao: 0.07 }); };
 const p23 = (c: Ctx) => { const { tt } = c, k = ease("sm", tt / c.d), cam: Cam = { p: [mix(1.66, 1.54, k), mix(0.8, 0.74, k), mix(-0.84, -0.94, k)], l: [0.0, 0.57, -1.74], fov: 41 };
-  return S(cam, <><Banheiro t={c.t} cam={cam.p} agua={1} gira={2.1} pes={null} semCabine /><Eu c={c} cam={cam.p} q={1000} seed={5} vida={0.35} at={(u) => { const s = win(u, 1.12, 1.62, 0.22); return { p: P0s(F.murcha, { ag: 1.05, f0: [0.04, 0, 0.62], f1: [0.04, 0, 0.62], m0: [-0.3, -0.42, 0.72], m1: [-0.3, -0.48, 0.72], h0: "solta", h1: "solta", cp: 0.34 - 0.09 * s, np: 0.44 + 0.16 * s, o0: 0.12, o1: 0.12, sh: -0.25 + 1.75 * s, bob: 0.022 * s, tu: 1.2 }), w: { ...CHAO_B, ...ABERTO } }; }} /></>, { luz: <LuzBanheiro alvo={[0, 0.5, -1.7]} r={1.8} k={0.86} />, foco: [0.08, 0.65, -1.5], faixa: 1.0, boke: 1.8, ao: 0.16, vin: 0.5 }); };
+  // a aranha do banheiro desce pelo fio, espia, leva um susto com o soluço e oferece um lencinho. Ele não vê
+  const sus = win(tt, 1.14, 1.42, 0.08), ay = kf(tt, [[0.1, 1.9], [0.62, 1.02, "out"], [0.8, 1.07, "io"], [1.0, 1.05]]) + 0.13 * sus + 0.008 * Math.sin(tt * 4), of = ease("back", cl((tt - 1.72) / 0.34)), A: V3 = [0.2 - 0.06 * of, ay - 0.05 * of, -2.4 + 0.1 * of];
+  return S(cam, <><Seg a={[0.2, 2.9, -2.4]} b={A} r={0.0035} c="#eef4ff" noOl /><group position={A} rotation={[0, 0.5 - 0.25 * of, 0.12 * Math.sin(tt * 3.1)]}><Aranha4 p={[0, 0, 0]} s={5.2} olho={1.05 + 0.5 * sus} gy={-0.8} />{of > 0.02 ? <group position={[-0.1 * of - 0.02, -0.03, 0.05]} rotation={[0, 0, 0.18 * Math.sin(tt * 13)]} scale={of}><Cx s={[0.085, 0.075, 0.005]} c="#ffffff" rd={0.002} ol={0.8} /><Cx s={[0.085, 0.008, 0.007]} p={[0, -0.024, 0.001]} c="#ff9cc4" rd={0.001} noOl /></group> : null}</group><Banheiro t={c.t} cam={cam.p} agua={1} gira={2.1} pes={null} semCabine /><Eu c={c} cam={cam.p} q={1000} seed={5} vida={0.35} at={(u) => { const s = win(u, 1.12, 1.62, 0.22); return { p: P0s(F.murcha, { ag: 1.05, f0: [0.04, 0, 0.62], f1: [0.04, 0, 0.62], m0: [-0.3, -0.42, 0.72], m1: [-0.3, -0.48, 0.72], h0: "solta", h1: "solta", cp: 0.34 - 0.09 * s, np: 0.44 + 0.16 * s, o0: 0.12, o1: 0.12, sh: -0.25 + 1.75 * s, bob: 0.022 * s, tu: 1.2 }), w: { ...CHAO_B, ...ABERTO } }; }} /></>, { luz: <LuzBanheiro alvo={[0, 0.5, -1.7]} r={1.8} k={0.86} />, foco: [0.08, 0.65, -1.5], faixa: 1.0, boke: 1.8, ao: 0.16, vin: 0.5 }); };
 void kick; void ns; void rnd;
 
 export const C02: Plano[] = [
