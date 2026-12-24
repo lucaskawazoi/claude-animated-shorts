@@ -31,6 +31,7 @@ export const PECAS: Peca[] = [
   { nome: "escadavo", ...escada.escadavo },
   { nome: "degrauvo", ...escada.degrauvo },
   { nome: "casafora", ...casa.casafora },
+  { nome: "casaterraco", ...casa.casaterraco },
   { nome: "penu", ...pe.penu },
 ];
 void React;
