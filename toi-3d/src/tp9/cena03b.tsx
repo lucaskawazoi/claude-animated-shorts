@@ -8,23 +8,24 @@ import { TURNO } from "../elenco/mae";
 import { Confete } from "../v4/praca-l1";
 import { Plateia } from "../cidade/lugares/transito-plateia";
 import type { SaidaC } from "../cidade/cena";
+import { pisoAv } from "../cidade/mapa";
 import { CHAO, SECO, SERIO, engole, serio, serioPovo } from "./atua9";
 import { FitaChegada, TenisVelho } from "./coisas9";
 import { Plano9, aqui } from "./ep9";
 import { EU, Gente, LIA9, Mae9, POVO } from "./gente9";
-import { NA_PONTE, NA_RUA, degrau, naCozinha, naEscada, naRua, naSala, noCorredor, noQuarto } from "./lugar9";
+import { NA_RUA, degrau, naCozinha, naEscada, naRua, naSala, noCorredor, noQuarto } from "./lugar9";
 import { em, ln, palavra } from "./tempo";
 
 const PI = Math.PI, H = PI / 2;
 // ---------------- deitados ----------------
 /** ele na cama dele, cabeça em −x, de costas no colchão; ela na dela, cabeça em +x. Rosto para o teto; `ny` −1 vira para a câmera */
-const LE: V3 = [-1.42, 0.56, -1.26], LL: V3 = [1.46, 0.46, -1.28];
-const DEITA: PoseP = { fx: -H, tu: 2.1, np: 0.2, ny: -0.7, m0: [0.5, -0.7, 0.2], m1: [0.5, -0.7, 0.2], h0: "solta", h1: "solta", f0: [0.14, 0, 0.05], f1: [0.14, 0, 0.0], p0: 0.4, p1: 0.4 };
+export const LE: V3 = [-1.42, 0.56, -1.26], LL: V3 = [1.46, 0.46, -1.28];
+export const DEITA: PoseP = { fx: -H, tu: 2.1, np: 0.2, ny: -0.7, m0: [0.5, -0.7, 0.2], m1: [0.5, -0.7, 0.2], h0: "solta", h1: "solta", f0: [0.14, 0, 0.05], f1: [0.14, 0, 0.0], p0: 0.4, p1: 0.4 };
 /** respirando devagar: o peito sobe e desce, e o medidor com ele */
-const dorme9 = (o: PoseP = {}, v = 1.7) => (u: number): Pose => soma(seq(0, [[0, [F.dormindo, SECO, DEITA, { mo: 0.1, mc: 0.1 }, o]]]), { cp: 0.03 * Math.sin(u * v), sh: 0.05 * Math.sin(u * v) });
-const Lia3 = (at: (u: number) => Pose = dorme9({ ny: 0.8, mo: 0.25, mr: 0.5 }, 2.3)) => ({ d: LIA9, p: LL, ry: -H, at, q: 900 });
-const Ele3 = (at: (u: number) => Pose, o: object = {}) => ({ d: EU, p: LE, ry: H, at, q: 1600, ...o });
-const CAMAS = { cama: { cs: [[0, 0.1, -0.07, 0.42, 0.07, 0.13], [0, 0.1, 0.07, 0.42, 0.07, 0.13], [0, 0, 0, 0.12, 0.14, 0.17]] as any, dobra: 0.42 } };
+export const dorme9 = (o: PoseP = {}, v = 1.7) => (u: number): Pose => soma(seq(0, [[0, [F.dormindo, SECO, DEITA, { mo: 0.1, mc: 0.1 }, o]]]), { cp: 0.03 * Math.sin(u * v), sh: 0.05 * Math.sin(u * v) });
+export const Lia3 = (at: (u: number) => Pose = dorme9({ ny: 0.8, mo: 0.25, mr: 0.5 }, 2.3)) => ({ d: LIA9, p: LL, ry: -H, at, q: 900 });
+export const Ele3 = (at: (u: number) => Pose, o: object = {}) => ({ d: EU, p: LE, ry: H, at, q: 1600, ...o });
+export const CAMAS = { cama: { cs: [[0, 0.1, -0.07, 0.42, 0.07, 0.13], [0, 0.1, 0.07, 0.42, 0.07, 0.13], [0, 0, 0, 0.12, 0.14, 0.17]] as any, dobra: 0.42 } };
 const cam9 = (p: V3, l: V3, fov: number, o: object = {}) => ({ p, l, fov, ...o });
 /** um clarão de lua que bate no vidro do medidor a cada «tic» */
 const Tique: React.FC<{ p: V3; k: number }> = ({ p, k }) => <pointLight position={p} color="#ffe6a8" intensity={0.5 + 1.6 * k} distance={1.1} />;
@@ -32,13 +33,13 @@ const Tique: React.FC<{ p: V3; k: number }> = ({ p, k }) => <pointLight position
 // 03n · «Só que você tem um segredo.» · o rosto dele no travesseiro, azul de lua. Abre um olho só. Confere a porta. Fecha.
 const n03 = (c: Ctx): Saida => { const { tt, d } = c, cam = cam9([mix(-1.62, -1.72, tt / d), 1.34, mix(-0.42, -0.5, tt / d)], [-2.1, 0.86, -1.24], 33); return noQuarto(cam, <Gente c={c} cam={cam} G={[Ele3((u) => soma(seq(u, [[0, [dorme9()(0)]], [0.55, [SERIO, DEITA, { o0: 0, o1: 0.95, b1: 0.35, gx: -0.7, ny: -0.75 }], 0.16], [1.75, [SERIO, DEITA, { o0: 0, o1: 0.4, gx: 0.2, ny: -0.75 }], 0.2]]), { cp: 0.03 * Math.sin(u * 1.7) }), { vida: 0 }), Lia3()]} />, { quarto: CAMAS, faixa: 0.7, boke: 1.2, k: 1.15 }); };
 // 03o · «Toda noite, antes de sair para o trabalho, a sua mãe» · o corredor inteiro: ela vem na ponta do pé, de braço de fora.
-const PM: V3 = [0.22, 0, 2.86];
-const luzPorta = <><pointLight position={[0.1, 1.5, 3.7]} color="#cdd3ff" intensity={1.5} distance={4} /><pointLight position={[-0.1, 1.2, 2.5]} color="#ffd9a0" intensity={1.1} distance={1.8} /></>;
+export const PM: V3 = [0.22, 0, 2.86];
+export const luzPorta = <><pointLight position={[0.1, 1.5, 3.7]} color="#cdd3ff" intensity={1.5} distance={4} /><pointLight position={[-0.1, 1.2, 2.5]} color="#ffd9a0" intensity={1.1} distance={1.8} /></>;
 const o03 = (c: Ctx): Saida => { const { tt, d } = c, cam = cam9([-0.36, 1.34, mix(5.9, 5.4, tt / d)], [0.12, 1.04, 2.9], 43), Z = (u: number) => mix(5.0, PM[2] + 0.02, ease("sm", cl(u / (d - 0.25)))); return noCorredor(cam, <>{luzPorta}<Gente c={c} cam={cam} q={1300} G={[{ d: Mae9, p: (u) => [mix(0.3, PM[0], cl(u / d)), 0, Z(u)], ry: (u) => PI + 0.12 * Math.sin(u * 2), at: (u) => soma(seq(0, [[0, [F.neutro, TURNO.anda(Z(u) * -TURNO.passo * 1.3), { cp: 0.1, bags: 0.45 }]]]), { y: 0.02 }) }]} /></>, { faixa: 2.4 }); };
 // 03p · «para na porta do quarto,» · de lado: a mão espalmada na madeira, sem fazer barulho; ela segura a porta para não ranger.
 const p03 = (c: Ctx): Saida => { const { tt, d } = c, cam = cam9([mix(-0.72, -0.68, tt / d), 1.4, 3.86], [0.16, 1.24, 2.74], 40); return noCorredor(cam, <>{luzPorta}<Gente c={c} cam={cam} q={1500} G={[{ d: Mae9, p: PM, ry: PI + 0.55, at: (u) => seq(u, [[0, [F.neutro, { bags: 0.45, m0: M.baixo, m1: M.baixo }]], [0.2, [F.neutro, { bags: 0.45, ny: 0.2, np: 0.05, cp: 0.12, b0: 0.3, b1: 0.3, m0: [0.1, 0.35, 0.62], h0: "aberta", m1: M.barriga }], 0.35]]) }]} /></>, { faixa: 1.2 }); };
 /** o ouvido na porta, de olho fechado */
-const ouvido = (k: number, o: PoseP = {}): PoseP => ({ bags: 0.45, o0: 0, o1: 0, fe: -1, b0: 0.35, b1: 0.35, mw: 0.36, mc: 0.1 + 0.75 * k, nr: 0.22, cp: 0.14, m0: [0.1, 0.4, 0.62], h0: "aberta", m1: M.barriga, h1: "solta", ...o });
+export const ouvido = (k: number, o: PoseP = {}): PoseP => ({ bags: 0.45, o0: 0, o1: 0, fe: -1, b0: 0.35, b1: 0.35, mw: 0.36, mc: 0.1 + 0.75 * k, nr: 0.22, cp: 0.14, m0: [0.1, 0.4, 0.62], h0: "aberta", m1: M.barriga, h1: "solta", ...o });
 // 03q · «e escuta.» · em cheio: o olho fecha para ouvir melhor.
 const q03 = (c: Ctx): Saida => { const { tt, d } = c, cam = cam9([-0.5, 1.46, mix(3.5, 3.4, tt / d)], [0.17, 1.4, 2.78], 32); return noCorredor(cam, <>{luzPorta}<Gente c={c} cam={cam} q={2000} G={[{ d: Mae9, p: PM, ry: PI + 0.62, at: (u) => seq(u, [[0, [F.neutro, ouvido(0, { o0: 0.8, o1: 0.8, nr: 0.05 })]], [0.18, [F.neutro, ouvido(0)], 0.24]]), vida: 0 }]} /></>, { faixa: 0.8 }); };
 // 03r · «Tic.» · dentro: o medidor dele, em cima do cobertor, brilha uma vez. 03r2 · «Tic.» · e o dela.
@@ -73,7 +74,7 @@ const Z = -2.6, X0 = -128, V = 6.4, CORRE = 13.5;
 const SONHO = palavra(3, 13, "Da") - 0.12;
 const xis = (t: number) => X0 + V * (t - SONHO);
 const corre9 = (o: PoseP = {}) => (u: number): Pose => ({ ...seq(0, [[0, [SERIO, corre(u * CORRE, 1.05), { mc: -0.42, ms: -0.2, o0: 0.95, o1: 0.95, b0: -0.15, b1: -0.15, tu: 1.2, h0: "punho", h1: "punho" }, o]]]) });
-const Sonho = { cidade: true as const, hora: 17.3, sem: ["transito", "passeio", "avenida"] };
+export const Sonho = { cidade: true as const, hora: 17.3, sem: ["transito", "passeio", "avenida"] };
 const Torcida: React.FC<{ c: Ctx; cam: Saida["cam"]; de: number; ate: number }> = ({ c, cam, de, ate }) => <Plateia t={c.t} cam={cam.p} rua="Avenida" de={de} ate={ate} passa={(t) => xis(t)} filas={3} cheia={1} faisca={0.2} />;
 // 03z · «Da padaria até a ponte.» · ele correndo DE VERDADE, na nossa cara, o topete deitado de vento, a calçada lotada dos dois lados. É sonho: tudo dourado.
 const z03 = (c: Ctx): SaidaC => { const { t, tt, d } = c, x = xis(t), cam = cam9([x + mix(3.2, 2.7, tt / d), 0.86, Z + 0.75], [x, 0.84, Z], 40); return { ...naRua(cam, <><Torcida c={c} cam={cam} de={-150} ate={-95} /><Gente c={c} cam={cam} q={1600} G={[{ d: EU, p: (u) => [xis(u + t - tt), 0.03, Z], ry: H, at: corre9() }]} /><Confete c={[x, 2, Z]} s={[9, 5, 8]} t={t} n={90} k={0.07} /></>, { faixa: 2, boke: 1 }), tremor: [0, 0.006 * Math.sin(t * CORRE * 2), 0] }; };
@@ -81,8 +82,10 @@ const z03 = (c: Ctx): SaidaC => { const { t, tt, d } = c, x = xis(t), cam = cam9
 const aa03 = (c: Ctx): SaidaC => { const { t, tt, d } = c, x = xis(t), k = ease("io", tt / d), cam = cam9([x - mix(3.4, 6.2, k), mix(1.5, 3.9, k), Z + mix(0.8, 0.3, k)], [x + mix(3, 14, k), mix(1.2, 2.0, k), Z], 46); return naRua(cam, <><Torcida c={c} cam={cam} de={-150} ate={-60} /><Gente c={c} cam={cam} q={1300} G={[{ d: EU, p: (u) => [xis(u + t - tt), 0.03, Z], ry: H, at: corre9() }]} /><Confete c={[x + 6, 3.4, Z]} s={[22, 8, 12]} t={t} n={220} k={0.09} /></>, { faixa: 14, boke: 0.5 }); };
 // 03ab · «Todo mundo já viu você cair.» · corte seco para a vida: a calçada de casa, ele sentado no chão, de perna para a frente, arrumando o topete; três vizinhos olham, sem rir, que rir é vinte.
 const ab03 = (c: Ctx): SaidaC => { const { tt, d } = c, cam = cam9([mix(0.5, 0.42, tt / d), 1.06, 3.5], [0.1, 0.8, 0], 40); return naRua(cam, <Gente c={c} cam={cam} q={1300} G={[{ d: EU, p: [0, 0, 0.5], at: (u) => seq(u, [[0, [SERIO, CHAO]], [0.35, [SERIO, CHAO, { m1: [0.12, 0.98, 0.12], np: 0.05 }], 0.2], [0.75, [SERIO, CHAO, { m1: [-0.04, 1, 0.02] }], 0.16], [1.1, [SERIO, CHAO], 0.2]]) }, ...[0, 1, 2].map((i) => ({ d: POVO[[2, 5, 8][i]], p: [[-1.25, 0, -0.35], [0.15, 0, -0.75], [1.4, 0, -0.3]][i] as V3, ry: [0.7, 0, -0.75][i], at: serioPovo(i, { np: 0.24, gy: -0.7 }), q: 900 }))]} />, { faixa: 2.2 }); };
-// 03ac · «Ninguém nunca viu você chegar.» · a ponte, vazia: a fita da chegada esticada, inteira, balançando. Ninguém. Passa um papel.
-const ac03 = (c: Ctx): SaidaC => { const { t, tt, d } = c, cam = cam9([mix(-3.2, -2.7, tt / d), 1.02, mix(3.2, 3.0, tt / d)], [0.4, 1.04, -0.6], 42), k = tt / d; return naRua(cam, <><FitaChegada p={[0, 0, 0]} t={t} /><mesh position={[mix(-1.4, 2.6, k), 0.1 + 0.22 * Math.abs(Math.sin(tt * 2.6)), 1.0]} rotation={[tt * 3, tt * 2, tt]}><planeGeometry args={[0.15, 0.2]} /><meshStandardMaterial color="#fff6de" side={2} roughness={0.9} /></mesh></>, { faixa: 3.4 }); };
+/** a chegada, em cima da ponte: a fita atravessa a avenida em x = 2. A 15 usa a MESMA câmera, com ele passando */
+export const FITA: V3 = [2, pisoAv(2), Z], camFita = (k: number): Saida["cam"] => cam9([FITA[0] + mix(3.3, 2.9, k), FITA[1] + 1.12, Z + 1.15], [FITA[0] - 0.7, FITA[1] + 0.98, Z - 0.05], 42);
+// 03ac · «Ninguém nunca viu você chegar.» · do outro lado da chegada: a fita esticada, inteira, balançando, e, atrás dela, a avenida vazia descendo até a cidade. Ninguém. Passa um papel.
+const ac03 = (c: Ctx): SaidaC => { const { t, tt, d } = c, k = tt / d; return naRua(camFita(k), <><FitaChegada p={FITA} r={[0, H, 0]} t={t} /><mesh position={[FITA[0] - 0.9, FITA[1] + 0.1 + 0.22 * Math.abs(Math.sin(tt * 2.6)), Z + mix(-1.5, 1.4, k)]} rotation={[tt * 3, tt * 2, tt]}><planeGeometry args={[0.15, 0.2]} /><meshStandardMaterial color="#fff6de" side={2} roughness={0.9} /></mesh></>, { faixa: 3.4 }); };
 // 03ad · «Você até treina, deitado. Bem devagar, que sai mais barato.» · parece que ele corre, de frente, em câmera lenta, sobre uma parede de retalhos; a câmera gira e sobe: é a cama.
 const ad03 = (c: Ctx): Saida => { const { tt, d } = c, q = aqui(c, palavra(3, 15, "deitado")) + 0.25, k = ease("io", (tt - q) / 1.0), cam = cam9([mix(-1.62, -0.9, k), mix(2.02, 2.5, k), mix(-1.245, -0.15, k)], [mix(-1.62, -1.1, k), 0.66, mix(-1.26, -1.2, k)], mix(36, 48, k), { roll: mix(H, 0, k) }); return noQuarto(cam, <><pointLight position={[-1.5, 2.1, -0.7]} color="#cfd6ff" intensity={2.2} distance={3} /><Gente c={c} cam={cam} G={[{ d: EU, p: [LE[0], LE[1] + 0.07, LE[2]], ry: H, q: 1700, at: (u) => ({ ...seq(0, [[0, [SERIO, corre(u * 3.1, 0.92), { mc: -0.42, ms: -0.2, h0: "punho", h1: "punho" }]]]), fx: -H, ny: 0, np: 0.1, tu: 1.4 }) }, Lia3()]} /></>, { quarto: { cama: { cs: [], dobra: 0 }, sem: ["teto"] }, faixa: 2 }); };
 // 03ae · «Só tem um problema.» · na frente, borrado, um monte de cobertor tremendo; lá atrás ele para de correr e vira o rosto, devagar, para cá.
@@ -92,7 +95,7 @@ export const C03B: Plano9[] = [
   { id: "03n", t0: em(3, 5, 0, -0.32), f: n03 }, { id: "03o", t0: em(3, 6, 0, -0.1), f: o03 }, { id: "03p", t0: palavra(3, 6, "para", 2) - 0.12, f: p03 }, { id: "03q", t0: palavra(3, 6, "e", 1) - 0.06, f: q03 }, { id: "03r", t0: em(3, 7, 0, -0.1), f: r03 }, { id: "03r2", t0: palavra(3, 7, "Tic", 2) - 0.1, f: r203 },
   { id: "03s", t0: em(3, 8, 0, -0.14), f: s03 }, { id: "03t", t0: palavra(3, 8, "O", 2) - 0.12, f: t03 }, { id: "03u", t0: em(3, 9, 0, -0.1), ...NA_RUA, hora: 22.2, f: u03 }, { id: "03v", t0: em(3, 10, 0, -0.16), f: v03 }, { id: "03w", t0: em(3, 11, 0, -0.1), f: w03 },
   { id: "03x1", t0: em(3, 12, 0, -0.08), f: x103 }, { id: "03x2", t0: palavra(3, 12, "que") - 0.04, f: x203 }, { id: "03x3", t0: palavra(3, 12, "Plim") - 0.5, f: x303 }, { id: "03x4", t0: palavra(3, 12, "Plim", 2) - 0.5, f: x403 },
-  { id: "03y", t0: em(3, 13, 0, -0.1), f: y03 }, { id: "03z", t0: SONHO, ...Sonho, f: z03 }, { id: "03aa", t0: palavra(3, 13, "Uma") - 0.08, ...Sonho, f: aa03 }, { id: "03ab", t0: em(3, 14, 0, -0.1), ...NA_RUA, f: ab03 }, { id: "03ac", t0: palavra(3, 14, "Ninguém") - 0.12, ...NA_PONTE, f: ac03 },
+  { id: "03y", t0: em(3, 13, 0, -0.1), f: y03 }, { id: "03z", t0: SONHO, ...Sonho, f: z03 }, { id: "03aa", t0: palavra(3, 13, "Uma") - 0.08, ...Sonho, f: aa03 }, { id: "03ab", t0: em(3, 14, 0, -0.1), ...NA_RUA, f: ab03 }, { id: "03ac", t0: palavra(3, 14, "Ninguém") - 0.12, ...Sonho, hora: 16.8, f: ac03 },
   { id: "03ad", t0: em(3, 15, 0, -0.14), f: ad03 }, { id: "03ae", t0: em(3, 16, 0, -0.1), f: ae03 },
 ];
 void ln; void rnd; void serio;
