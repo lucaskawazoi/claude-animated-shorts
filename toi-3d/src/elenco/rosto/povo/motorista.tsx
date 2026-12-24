@@ -24,7 +24,7 @@ export const ROSTO: Rosto = {
     // sorriso: bom dia para quem sobe
     const abre = w.ri * (1 - w.gar); c.mo = Math.max(c.mo, 0.24 * abre); c.te = Math.max(c.te, 0.7 * w.ri * (c.te > 0.74 ? 0 : 1)); vai(c, "mw", 0.76, abre); vai(c, "lb", 0.38, w.ri * sm(0.1, 0.4, c.o0)); vai(c, "o0", 0.84, w.ri * sm(0.1, 0.4, c.o0)); vai(c, "o1", 0.8, w.ri * sm(0.1, 0.4, c.o1)); c.b0 += 0.15 * w.ri; c.b1 += 0.35 * w.ri; c.mo *= 1 - 0.25 * w.gar;
     // susto: freada
-    vai(c, "shk", 0.35, w.su); vai(c, "o0", 1.32, w.su); vai(c, "o1", 1.32, w.su); vai(c, "mo", 0.34, w.su); vai(c, "te", 1, w.su * 0.95); vai(c, "mr", 0, w.su); vai(c, "mw", 0.86, w.su); vai(c, "mc", -0.35, w.su);
+    vai(c, "shk", 0.35, w.su); vai(c, "o0", 1.32, w.su); vai(c, "o1", 1.32, w.su); vai(c, "mo", 0.34, w.su); vai(c, "mr", 0.8, w.su); vai(c, "mw", 0.56, w.su); vai(c, "mc", -0.2, w.su);
     // raiva: respira fundo e não buzina
     vai(c, "mc", -0.5, ra); vai(c, "mw", 0.66, ra); vai(c, "o0", 0.66, ra); vai(c, "o1", 0.66, ra); vai(c, "la", 0.75, ra); vai(c, "a0", -0.85, ra); vai(c, "a1", -0.85, ra); vai(c, "b0", -0.5, ra); vai(c, "b1", -0.5, ra);
     // mentira («já estou chegando»): confere o espelho
