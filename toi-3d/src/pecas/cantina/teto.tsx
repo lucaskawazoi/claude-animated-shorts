@@ -28,6 +28,9 @@ const prontos = new WeakSet<THREE.Material>();
 const M = (n: Materia, c: string, o: OpM = {}, fino = false) => { const m = mat(n, c, { ...o, sem: (o.sem ?? 0) + (fino ? 97.3 : 41.7) }); if (prontos.has(m)) return m; prontos.add(m); const antes = m.onBeforeCompile, k0 = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (s, r) => { antes.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("#include <lights_fragment_end>", fino ? "#include <lights_fragment_end>" + ATRAVES : REBATE); }; m.customProgramCacheKey = () => `${k0()}|teto${fino ? "f" : ""}`; return m; };
 
+/** cabeça de parafuso: 6 lados, 2 anéis (18 triângulos) */
+const cabeca = () => geo("cant-cabeca", () => new THREE.SphereGeometry(0.5, 6, 2, 0, PI * 2, 0, PI / 2));
+
 // ---------------- medidas ----------------
 const X = 5.6, Z0 = -4.6, Z1 = 5.0, ZC = (Z0 + Z1) / 2, Y = 4.5, NR = 100, LR = (2 * X) / NR, VIGAS = [-3.3, 0.1, 3.3], VAOS: [number, number][] = [[Z0, VIGAS[0]], [VIGAS[0], VIGAS[1]], [VIGAS[1], VIGAS[2]], [VIGAS[2], Z1]];
 const xr = (i: number) => -X + LR * (i + 0.5), col = (x: number) => Math.floor((x + X) / LR);
@@ -80,7 +83,7 @@ const Forro: React.FC = () => { const map = forroT(); return (<group position={[
   {[0, 1, 2, 3, 4].map((g) => <P key={g} geo={ripas(g)} m={M("madeiraPintada", "#ffffff", { map, eixo: 2, sem: g * 1.37, gasto: 0.3, lasca: 0, mancha: 0.15, cf: 0.3, nf: 0.6, sob: "#d9b27c" })} sh={false} />)}
   {/* a ripa que a Nora mandou trocar: pinho novo, sem tinta, quatro pregos */}
   <P geo={geo("cant-ripa-nova", () => ripa(xr(NOVA), VAOS[1][0], VAOS[1][1], 5.5))} p={[0, -0.002, 0]} m={M("madeiraCrua", "#f6bd72", { eixo: 2, m: 0.7, gasto: 0.2 })} sh={false} />
-  <Copias geo={GEO.hemi} ms={[-0.026, 0.026].flatMap((d) => [-3.1, -2.05, -0.95, -0.16].map((z, i): [V3, V3, V3] => [[xr(NOVA) + d + 0.006 * (rnd(i + d * 90) - 0.5), -0.0125, z + d * 0.4], [PI, 0, 0], [0.011, 0.005, 0.011]]))} m={M("aluminio", "#aeb6c2")} sh={false} />
+  <Copias geo={cabeca()} ms={[-0.026, 0.026].flatMap((d) => [-3.1, -2.05, -0.95, -0.16].map((z, i): [V3, V3, V3] => [[xr(NOVA) + d + 0.006 * (rnd(i + d * 90) - 0.5), -0.0125, z + d * 0.4], [PI, 0, 0], [0.011, 0.005, 0.011]]))} m={M("aluminio", "#aeb6c2")} sh={false} />
   </group>); };
 
 // ---------------- meia-cana, vigas, mãos-francesas ----------------
@@ -95,7 +98,7 @@ const vigaT = () => desenho("viga-cantina", 11.2, 0.62, 365, (g) => { g.fillStyl
 const SEC: [number, number][] = [[-0.085, 0.01], [-0.085, -0.07], [-0.085, -0.15], [-0.084, -0.188], [-0.076, -0.202], [-0.06, -0.213], [-0.03, -0.216], [0, -0.217], [0.03, -0.216], [0.06, -0.213], [0.076, -0.202], [0.084, -0.188], [0.085, -0.15], [0.085, -0.07], [0.085, 0.01]];
 const vigaG = (k: number) => superficie(`cant-viga${k}`, (u, v) => { const [z, y] = SEC[Math.round(v * (SEC.length - 1))], x = mix(-X, X, u); return [x, y + 0.005 * Math.sin(x * 2.3 + k * 2) + 0.0035 * Math.sin(x * 7.1 + z * 30 + k), z + 0.006 * Math.sin(x * 1.7 + k * 3) + 0.003 * Math.sin(x * 9.3 + y * 25)]; }, 110, SEC.length - 1);
 const Vigas: React.FC = () => (<>{VIGAS.map((z, k) => { const t = vigaT(), madeira = M("madeira", "#ffffff", { map: t, eixo: 0, m: 0.9, sem: k * 2.3, cf: 0.7, gasto: 0.5 }); return (<group key={k} position={[0, Y, z]}><P geo={vigaG(k)} s={[k === 1 ? -1 : 1, 1, k === 1 ? -1 : 1]} m={madeira} sh={false} />
-  {[-1, 1].map((s) => <group key={s} position={[s * X, -0.21, 0]} rotation={[0, s > 0 ? PI : 0, 0]}><Chapa pts={[[0, 0], [0.34, 0], [0.335, -0.04], [0.27, -0.055], [0.2, -0.085], [0.135, -0.15], [0.1, -0.225], [0.06, -0.25], [0, -0.255]]} e={0.11} ch={0.008} rd={0.03} m={M("madeira", "#b56f36", { sem: k + s, gasto: 0.8 })} sh={false} />{[-0.09, -0.19].map((y, i) => <P key={y} geo={GEO.hemi} p={[0.05, y, 0]} m={M("ferro", "#6a6f7c")} s={[0.02, 0.02, 0.02]} r={[0, 0, i]} sh={false} />)}</group>)}</group>); })}</>);
+  {[-1, 1].map((s) => <group key={s} position={[s * X, -0.21, 0]} rotation={[0, s > 0 ? PI : 0, 0]}><Chapa pts={[[0, 0], [0.34, 0], [0.335, -0.04], [0.27, -0.055], [0.2, -0.085], [0.135, -0.15], [0.1, -0.225], [0.06, -0.25], [0, -0.255]]} e={0.11} ch={0.008} rd={0.03} m={M("madeira", "#b56f36", { sem: k + s, gasto: 0.8 })} sh={false} />{[-0.09, -0.19].map((y, i) => <P key={y} geo={cabeca()} p={[0.05, y, 0]} m={M("ferro", "#6a6f7c")} s={[0.02, 0.02, 0.02]} r={[0, 0, i]} sh={false} />)}</group>)}</group>); })}</>);
 const GANCHO: V3[] = [[0, 0.02, 0], [0, -0.018, 0], [0.012, -0.034, 0], [0.004, -0.052, 0], [-0.012, -0.044, 0]];
 const fio = (pts: V3[], d: number, seg: number, rad = 7, k = "") => geo(`cant-fio${k}${pts}|${d}`, () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), false, "centripetal"), seg, d / 2, rad));
 const NO = geo("cant-no", () => new THREE.TorusKnotGeometry(0.0105, 0.0046, 52, 7, 2, 3));
@@ -133,7 +136,7 @@ const Ventilador: React.FC<{ p: V3; t: number; k: number; bambo: number }> = ({ 
         {[0, 1, 2, 3].map((i) => { const troca = k === 1 && i === 2; return (<group key={i} rotation={[0, (i * PI) / 2, 0]}><group position={[0.095, -0.521, 0]} rotation={[0.2 + 0.03 * (rnd(i + k * 4) - 0.5), 0, -0.035 - 0.02 * rnd(i * 3 + k)]}>
           <Chapa pts={[[0, -0.017], [0.05, -0.012], [0.09, -0.016], [0.122, -0.04], [0.19, -0.043], [0.196, -0.03], [0.165, -0.018], [0.215, -0.008], [0.215, 0.008], [0.165, 0.018], [0.196, 0.03], [0.19, 0.043], [0.122, 0.04], [0.09, 0.016], [0.05, 0.012], [0, 0.017]]} e={0.005} ch={0.0012} rd={0.008} r={[-PI / 2, 0, 0]} p={[0, -0.0085, 0]} m={M(troca ? "ferro" : "latao", troca ? "#7a8290" : "#e0aa42", { sem: i })} sh={false} />
           <Chapa pts={paG(i + k)} e={0.011} ch={0.003} rd={0.012} r={[-PI / 2, 0, 0]} p={[0.115, 0, 0]} m={M("madeira", "#ffffff", { map: paT(troca ? 4 : i), eixo: 0, sem: i + k * 5, cf: 0.6, gasto: 1, sob: "#f3cd98" })} sh={false} />
-          {[[0.172, -0.032], [0.172, 0.032], [0.2, 0]].map(([x, z], q) => <P key={q} geo={GEO.hemi} p={[x, -0.0105, z]} r={[PI, 0, 0]} s={[0.0125, 0.007, 0.0125]} m={M("aluminio", "#dfe4ec")} sh={false} />)}</group></group>); })}</group>
+          {[[0.172, -0.032], [0.172, 0.032], [0.2, 0]].map(([x, z], q) => <P key={q} geo={cabeca()} p={[x, -0.0105, z]} r={[PI, 0, 0]} s={[0.0125, 0.007, 0.0125]} m={M("aluminio", "#dfe4ec")} sh={false} />)}</group></group>); })}</group>
       {/* copinho da chave e a correntinha */}<Torno pts={[[0, -0.574], [0.026, -0.574], [0.034, -0.566], [0.036, -0.545], [0.036, -0.53]]} rd={0.005} seg={32} m={lat} sh={false} />
       <group position={[0.022, -0.57, 0.014]} rotation={[bal * Math.sin(t * 2.6 + k * 2), 0, bal * 0.8 * Math.sin(t * 2.25 + k)]}><P geo={correnteG(k ? 0.2 : 0.255)} m={lat} sh={false} />{k ? <Pregador p={[0, -0.232, 0]} s={1.15} c="#ff8a4c" /> : <><Torno pts={[[0, -0.322], [0.009, -0.32], [0.0165, -0.308], [0.0155, -0.292], [0.0085, -0.279], [0.0105, -0.27], [0.0085, -0.262], [0.004, -0.257], [0, -0.256]]} rd={0.003} seg={24} m={M("madeira", "#e4603f", { gasto: 1, m: 0.2 })} sh={false} /></>}</group>
     </group></group></group>); };

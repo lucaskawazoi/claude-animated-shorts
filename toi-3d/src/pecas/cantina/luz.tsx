@@ -13,7 +13,7 @@ const nada = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false,
 const Vidraca: React.FC<{ alvo: V3; dir: V3; meia: number; baixo: number; alto: number; vao?: number }> = ({ alvo, dir, meia, baixo, alto, vao = 1.5 }) => { const n = new THREE.Vector3(...dir).normalize(), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(n, new THREE.Vector3(), new THREE.Vector3(0, 1, 0))), p = new THREE.Vector3(...alvo).addScaledVector(n, 9), L: [number, number, number, number][] = [[0, alto + 9, 60, 18], [0, -baixo - 9, 60, 18], [-meia - 15, 0, 30, 60], [meia + 15, 0, 30, 60], [0, alto * 0.42, 2 * meia, 0.07]]; for (let k = 0; (k + 0.5) * vao < meia; k++) for (const s of [-1, 1]) L.push([s * (k + 0.5) * vao, 0, k % 2 ? 0.15 : 0.08, 30]);
   return <group position={p} quaternion={q}>{L.map(([x, y, w, h], i) => <mesh key={i} geometry={caixa} material={nada} position={[x, y, 0]} scale={[w, h, 0.05]} castShadow frustumCulled={false} />)}</group>; };
 export const LuzNova: React.FC<LuzP> = ({ alvo, r = 3.4, hora = "manha", k = 1, dir = [-0.55, 1, 0.75] }) => { const tarde = hora === "recreio", R = Math.max(r, 2.2); return (<>
-  <hemisphereLight args={[tarde ? "#ffe6cc" : "#e2e6ff", "#d99a78", 0.84 * mix(1, k, 0.6)]} />
-  <Dir dir={dir} alvo={alvo} c={tarde ? "#ffcf8c" : "#ffe9c4"} i={3.3 * k} r={r} far={60} sombra mole={0.075} />
+  <hemisphereLight args={[tarde ? "#ffe6cc" : "#e2e6ff", "#d99a78", 0.92 * mix(1, k, 0.6)]} />
+  <Dir dir={dir} alvo={alvo} c={tarde ? "#ffcf8c" : "#ffe9c4"} i={3.3 * k} r={r < 2 ? r : r * 1.5} far={60} sombra mole={0.075} />
   {/* céu do janelão do fundo: frio, sem sombra, recorta quem está de costas para ele */}<Dir dir={[0.55, 0.5, -0.9]} alvo={alvo} c="#a9c4ff" i={0.42 * mix(1, k, 0.5)} />
   <Vidraca alvo={alvo} dir={dir} meia={R * 1.3 + 0.9} baixo={R * 0.9 + 0.6} alto={R * 0.7 + 1.3} /><Ambiente a={SALA} /></>); };
