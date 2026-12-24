@@ -11,6 +11,8 @@ import { Mecha, Raio } from "../v4/ator";
 import * as E from "../v4/elenco";
 import { gau, tecido, DOBRA_ORELHA, C_ORELHA } from "./panos";
 import { GEO, INK, TM, Tubo, desenho, toonM, useTubo } from "../v4/malha";
+import { arte2 } from "../pecas/arte";
+import { MACACAO } from "../pecas/roupa/mae";
 
 const PI = Math.PI, LAR = "#ff8a1f", LAR_E = "#c75f0c", LAR_EE = "#8a3c06", GRAF = "#3b3560", GRAF_E = "#241f40", GRAF_C = "#5a5288", REFL = "#fff0c4", LINHA = "#ffe0a0", CAB = "#2b2764", CAB_L = "#6a61d2", ACO = "#b3bdd8", ACO_E = "#8f9abb", CORDA = "#edca86", LILAS = "#b3a2d6", PONTE = "#c25fb0", GRAXA = "#4a4560";
 /** superfície por função: `u` dá a volta, `v` sobe; `volta` = as duas beiradas de `u` se encontram */
@@ -209,7 +211,7 @@ const papelT = desenho("mae-papel", 1, 1.2, 420, (g) => { g.fillStyle = "#ffffff
   cabeca(0, -0.2, 0.15, "#ff8a1f"); g.strokeStyle = "#3b33b0"; g.lineWidth = 0.05; g.beginPath(); g.moveTo(-0.1, -0.35); g.lineTo(0.0, -0.4); g.lineTo(0.09, -0.35); g.moveTo(0, -0.39); g.lineTo(0.05, -0.47); g.stroke(); cabeca(-0.31, 0.06, 0.1, "#17a38f"); g.strokeStyle = "#3b33b0"; g.lineWidth = 0.034; g.beginPath(); g.moveTo(-0.34, -0.03); g.lineTo(-0.28, -0.12); g.lineTo(-0.32, -0.12); g.lineTo(-0.25, -0.22); g.stroke(); cabeca(0.31, 0.08, 0.09, "#ff5f9f"); g.strokeStyle = "#8a431d"; g.lineWidth = 0.045; g.beginPath(); g.moveTo(0.2, 0.05); g.lineTo(0.16, 0.13); g.moveTo(0.42, 0.05); g.lineTo(0.455, 0.12); g.stroke(); g.lineWidth = 0.05; g.strokeStyle = "#ff8a1f"; g.beginPath(); g.moveTo(0, -0.04); g.lineTo(0, 0.4); g.stroke(); g.restore(); g.strokeStyle = INK; g.lineWidth = 0.075; g.strokeRect(-0.5, -0.6, 1, 1.2); });
 const Barra: NonNullable<Pessoa["Barra"]> = ({ r, i }) => <><TM geo={barraG} c={LAR} mat={tecido("mae-barra", 2, 0.5, 420, barraT(false), barraT(true), 1)} s={[r, 1, r]} ol={0.85} />{i === 0 ? <><TM geo={papelG} c="#ffffff" mat={toonM("#ffffff", "soft", papelT, { side: THREE.DoubleSide })} ol={0.5} /><TM geo={bolsoPG} c={LAR} mat={tecido("mae-bolso-perna", 1, 1, 420, bolsoPT(false), bolsoPT(true), 0.8)} ol={0.75} /></> : null}</>;
 
-export const CORPO: Pessoa = { forma, Cabelo, Extras, Gola, Peito, Mao, Pe, Barra, perfil: 0.4, blusa: blusaM, manga: mangaM, perna: pernaM,
+export const CORPO: Pessoa = { roupa2: { ...MACACAO, deBlusa: blusaM, dePerna: pernaM }, forma, Cabelo, Extras, Gola, Peito: (q) => (arte2() ? null : <Peito {...q} />), Mao, Pe, Barra, perfil: 0.4, blusa: blusaM, manga: mangaM, perna: pernaM,
   /** o pano estufa em cima do cinto; o ombro é o ponto mais largo depois do quadril */
   prof: PROF,
   /** quadril de macacão: a perna nasce larga e assenta reta até a bota */
