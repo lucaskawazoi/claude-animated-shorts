@@ -14,6 +14,7 @@ import { cidade2M } from "../../pecas/rua/materia-rua";
 import { familias } from "../../pecas/rua/familias";
 import { carroAvenida, guinchoL, onibusFora } from "../../pecas/rua/veiculo";
 import { barcoL, rebocadorL } from "../../pecas/rua/barco";
+import { lataTinta } from "../../pecas/rua/teatro-sala";
 import { troca } from "../../pecas/rua/bichos-cidade";
 import { caudaSalta2, peixeSalta2 } from "../../pecas/rua/bichos-mais";
 
@@ -103,7 +104,7 @@ export const barco = (c: string) => (o: Obra) => { if (o.v2) return barcoL(o, c)
 export const rebocador = (o: Obra) => { if (o.v2) return rebocadorL(o); rb(o, [0, 0.35, 0], [6.4, 1.3, 2.4], "#e8453b", 0.5); rb(o, [0, 1.0, 0], [6.6, 0.22, 2.6], "#fff4de", 0.1); for (let k = 0; k < 6; k++) for (const s of [-1, 1]) disco(o, [-2.4 + k * 0.95, 0.55, s * 1.24], 0.3, 0.16, "#2a2440", "z", { ol: 0.02 }); rb(o, [0.3, 1.75, 0], [2.3, 1.3, 1.7], "#fff4de", 0.12); for (const s of [-1, 1]) for (const x of [-0.3, 0.5, 1.0]) disco(o, [x, 1.86, s * 0.86], 0.2, 0.04, "#ffe08a", "z", { m: M.luz, k: [1, 1.2], ol: 0.02, semente: 0.05 }); rb(o, [0.3, 2.46, 0], [2.6, 0.14, 2.0], "#2f7df0", 0.05); o.cil([-0.3, 2.5, 0], 0.34, 0.3, 1.1, "#2f7df0", { ol: 0.03 }); o.cil([-0.3, 3.2, 0], 0.33, 0.33, 0.22, "#ffd23f", { ol: 0.02 }); o.barra([2.6, 1.1, 0], [2.6, 3.0, 0], 0.04, "#8a5a34", { ol: 0.012 }); o.esf([2.6, 3.05, 0], 0.2, "#fff3c4", { m: M.luz, k: [0, 1], ol: 0.015 }); };
 /** nota musical de 0,9 m (só o ícone) */
 export const nota = (c: string, dupla: boolean) => (o: Obra) => { const e = (x: number, y: number) => o.esf([x, y, 0], [0.4, 0.29, 0.16], c, { r: [0, 0, 0.4], ol: 0.03 }, true), h = (x: number, y: number) => rb(o, [x + 0.16, y + 0.4, 0], [0.075, 0.82, 0.09], c, 0.03, { ol: 0.026, m: M.liso }); e(-0.28, -0.3); h(-0.28, -0.3); if (dupla) { e(0.32, -0.2); h(0.32, -0.2); rb(o, [0.18, 0.55, 0], [0.7, 0.18, 0.09], c, 0.03, { r: [0, 0, 0.165], ol: 0.026, m: M.liso }); } else rb(o, [0.04, 0.36, 0], [0.36, 0.13, 0.09], c, 0.05, { r: [0, 0, -0.75], ol: 0.026, m: M.liso }); };
-export const balde = (c: string) => (o: Obra) => { o.cil([0, 0, 0], 0.15, 0.2, 0.34, "#e6ecff", { m: M.metal, ol: 0.022 }, 20); o.cil([0, 0.31, 0], 0.18, 0.18, 0.025, c, { ol: 0 }, 20); o.esf([0.17, 0.2, 0.05], [0.07, 0.3, 0.1], c, { ol: 0.012 }); o.esf([0.1, 0.1, 0.15], [0.09, 0.22, 0.06], c, { ol: 0.012 }); };
+export const balde = (c: string) => (o: Obra) => { if (o.v2) return lataTinta(c)(o); o.cil([0, 0, 0], 0.15, 0.2, 0.34, "#e6ecff", { m: M.metal, ol: 0.022 }, 20); o.cil([0, 0.31, 0], 0.18, 0.18, 0.025, c, { ol: 0 }, 20); o.esf([0.17, 0.2, 0.05], [0.07, 0.3, 0.1], c, { ol: 0.012 }); o.esf([0.1, 0.1, 0.15], [0.09, 0.22, 0.06], c, { ol: 0.012 }); };
 /** estrela gorda de cinco pontas, raio 1, de pé no plano xy */
 export const estrelaG = () => guarda("estrela", () => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = PI / 2 + (i * PI) / 5, r = i % 2 ? 0.5 : 1; if (i) s.lineTo(r * Math.cos(a), r * Math.sin(a)); else s.moveTo(r * Math.cos(a), r * Math.sin(a)); } s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: true, bevelSize: 0.09, bevelThickness: 0.09, bevelSegments: 3 }); g.translate(0, 0, -0.11); return g; });
 // ------------------------------------------------------------------ bandeirinhas de lado a lado
