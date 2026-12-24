@@ -23,6 +23,8 @@ export const Vazio = React.createContext(false);
 /** principais que este plano traz por conta própria: ["nora", "lia"] some só com a que a cidade tem (começo do `id` da ficha) */
 export const Some = React.createContext<string[]>([]);
 export const Alguem: React.FC<Omit<VP, "t0" | "at"> & { at: At; t0?: number; ate?: number }> = ({ at, cam, t, d, ate = 120, q, lod, corpo, t0, ...r }) => { const vazio = React.useContext(Vazio), some = React.useContext(Some).includes(d.id.split("-")[0]), w = at(t).w.pos as V3, D = Math.hypot(w[0] - cam[0], w[1] + 0.8 - cam[1], w[2] - cam[2]); if (vazio || some || D > ate) return null; const P = { ...r, d, at, cam, t, t0: t0 ?? Math.max(0, t - 0.7), lod: lod ?? (D > 26 ? 2 : D > 8 ? 1 : 0), q: q ?? (D > 26 ? 160 : D > 12 ? 320 : D > 5 ? 640 : 1024) }; return <group name={`gente lod${P.lod}`}>{corpo ? <Gente {...P} corpo={corpo} /> : <Vivo {...P} />}</group>; };
+/** duas poses inteiras misturadas por `w` 0..1 que NÃO depende só de `tt` (distância da câmera, fase da cena): o motor não vê esse salto, então quem escolhe a cara por ele mistura aqui */
+export const funde = (a: any, b: any, w: number): any => { const r: any = { ...(w > 0.5 ? b : a) }; for (const k in r) { const x = a[k], y = b[k]; if (typeof x === "number" && typeof y === "number") r[k] = x + (y - x) * w; else if (Array.isArray(x) && Array.isArray(y)) r[k] = x.map((q, i) => q + (y[i] - q) * w); } return r; };
 /** quem está num lugar com giro: escreve `at` em coordenadas do lugar, a cidade recebe no mundo */
 export const noLugar = (a: { em: (p: V3) => V3; ry: number }, f: At): At => (t) => { const s = f(t); return { p: s.p, w: { ...s.w, pos: a.em(s.w.pos as V3), ry: (s.w.ry ?? 0) + a.ry } }; };
 export { Traco };
