@@ -152,7 +152,8 @@ const Portico: React.FC<{ w: number; alto: number; z: number }> = ({ w, alto, z 
     {[-1, 1].map((s) => <group key={s} position={[s * w * 0.105, Y + 0.262, z + 0.03]}><P geo={petalas(5, 0.045, 0.07, 0.052, 0.022, 12, 3)} r={[0, 0, s]} m="madeiraPintada" c="#fff0d2" o={{ gasto: 0.8 }} /><P geo={bola(11, 6)} s={[0.05, 0.05, 0.036]} p={[0, 0, 0.005]} m="madeiraPintada" c={TEAL} /></group>)}
   </>; };
 
-const Cortina: React.FC<{ w: number; alto: number; z: number; abre: number }> = ({ w, alto, z, abre }) => { const xo = w / 2 - 0.16, velu = mat("veludo", VINHO, { lado: THREE.DoubleSide, varia: 0.16, m: 0.4, gasto: 0 }), ouro = mat("algodao", OURO, { lado: THREE.DoubleSide, m: 0.07, varia: 0.16 }), galao = mat("algodao", "#f7cf62", { lado: THREE.DoubleSide, m: 0.05 }), k0 = abre.toFixed(4) + w, L = [-1, 1].map((s) => ({ s, ...metade(s, xo, abre) })), dir = L[1], xc = dir.anel(2), aro = geo("pal-aro", () => new THREE.TorusGeometry(0.026, 0.0038, 3, 13));
+const Cortina: React.FC<{ w: number; alto: number; z: number; abre: number }> = ({ w, alto, z, abre }) => { const xo = w / 2 - 0.16, velu = mat("veludo", VINHO, { lado: THREE.DoubleSide, varia: 0.16, m: 0.4, gasto: 0, sem: 41 }), ouro = mat("algodao", OURO, { lado: THREE.DoubleSide, m: 0.07, varia: 0.16 }), galao = mat("algodao", "#f7cf62", { lado: THREE.DoubleSide, m: 0.05 }), k0 = abre.toFixed(4) + w, L = [-1, 1].map((s) => ({ s, ...metade(s, xo, abre) })), dir = L[1], xc = dir.anel(2), aro = geo("pal-aro", () => new THREE.TorusGeometry(0.026, 0.0038, 3, 13));
+  velu.sheen = 0.22; velu.sheenRoughness = 0.85; /* na prega quase de perfil a penugem forte acendia em manchas claras */
   return <group position={[0, alto, z]}>
     {L.map(({ s, f, pele }) => <React.Fragment key={s}>
       <Pano U={COL} V={LIN} chave={`c${k0}`} f={(u, v) => f(s < 0 ? 1 - u : u, v)} m={velu} />
