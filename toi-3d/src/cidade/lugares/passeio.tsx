@@ -7,6 +7,7 @@ import type { LugarDef, PV } from "../lugar";
 import { Repete } from "../malhas";
 import { LUG, RUAS } from "../mapa";
 import { M, Obra, rnd } from "../obra";
+import { caoPasseio, troca } from "../../pecas/rua/bichos-cidade";
 /** ruas com calçada livre: a avenida tem dono (`avenida.tsx`) */
 const S = RUAS.filter((r) => Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]) > 30 && !/avenida/i.test(r.nome)), dist = S.map((r) => Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1])), tot = dist.reduce((a, b) => a + b, 0);
 export const N = 170; const P = Array.from({ length: N }, (_, i) => { let u = ((i + 0.5) / N) * tot, k = 0; while (u > dist[k]) u -= dist[k++]; return { k, u, lado: rnd(i * 2.3) > 0.5 ? 1 : -1, v: (0.9 + 0.8 * rnd(i * 4.1)) * (rnd(i * 5.7) > 0.5 ? 1 : -1), f: 0.25 * (rnd(i * 6.1) - 0.5) }; });
@@ -31,6 +32,6 @@ const DaHora: React.FC<{ t: number; cam: V3; hora: number }> = ({ t, cam, hora }
   const par: Passo = (j, tt) => { const w = passante(PAR[j], tt, p); return w ? { ...w, p: noCorpo(w, 0.52, 0, -0.06), fase: w.fase + 0.7 } : null; };
   return <>{noite ? <Multidao n={PAR.length} t={t} cam={cam} anda={par} ate={110} semente={700} /> : null}
     {tarde ? ["#d9a05a", "#ffffff", "#ff7ab8"].map((c, k) => { const L = SACOLA.filter((_, j) => j % 3 === k); return <Repete key={c} nome={`ps-sacola-${k}`} f={papel(c, k)} n={L.length} onde={(j) => { const w = q(L[j]); if (!w || !perto(w.p)) return null; const s = altura(L[j]), b = -0.6 * Math.sin(w.fase); return { p: noCorpo(w, 0.31 * s, (0.92 - 0.4 * Math.cos(b) * 0.96) * s, -0.4 * Math.sin(b) * s), ry: w.ry - Math.PI / 2, rx: 0, rz: 0.25 * Math.sin(w.fase + 0.6), k: s }; }} />; }) : null}
-    {noite ? ["#e0a05a", "#8a5a3c", "#f3e2c0"].map((c, k) => { const L = CAO.filter((_, j) => j % 3 === k); return <Repete key={c} nome={`ps-cao-${k}`} f={cao(c, k)} n={Math.max(1, L.length)} onde={(j) => { const w = L[j] === undefined ? null : q(L[j]); if (!w || !perto(w.p)) return null; const s = altura(L[j]); return { p: noCorpo(w, 0.1, 0.05 * Math.abs(Math.sin(w.fase * 1.3)), 1.15), ry: w.ry - Math.PI / 2 + 0.16 * Math.sin(t * 1.7 + j), rz: 0.07 * Math.sin(w.fase * 1.3), k: Math.max(0.8, s * 0.95) }; }} />; }) : null}</>; };
+    {noite ? ["#e0a05a", "#8a5a3c", "#f3e2c0"].map((c, k) => { const L = CAO.filter((_, j) => j % 3 === k); return <Repete key={c} nome={`ps-cao-${k}`} f={troca(cao(c, k), caoPasseio(c, k))} n={Math.max(1, L.length)} onde={(j) => { const w = L[j] === undefined ? null : q(L[j]); if (!w || !perto(w.p)) return null; const s = altura(L[j]); return { p: noCorpo(w, 0.1, 0.05 * Math.abs(Math.sin(w.fase * 1.3)), 1.15), ry: w.ry - Math.PI / 2 + 0.16 * Math.sin(t * 1.7 + j), rz: 0.07 * Math.sin(w.fase * 1.3), k: Math.max(0.8, s * 0.95) }; }} />; }) : null}</>; };
 const Vivo: React.FC<PV> = ({ t, cam, hora }) => { const h = ((hora % 24) + 24) % 24, todos = h >= 5.5 && h <= 9.5, p = naRua(h); return <><Multidao n={N} t={t} cam={cam} anda={todos ? anda : (i, tt) => passante(i, tt, p)} ate={120} />{todos ? null : <DaHora t={t} cam={cam} hora={h} />}</>; };
 export const LUGAR: LugarDef = { nome: "passeio", centro: [0, 0, 0], raio: 420, Vivo, quem: {} };

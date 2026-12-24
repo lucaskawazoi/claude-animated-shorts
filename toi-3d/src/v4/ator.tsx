@@ -197,6 +197,8 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
   const face = React.useMemo(() => { const f = new FaceTex(q); FT.set(key, f); return f; }, [key, q]);
   React.useEffect(() => () => { face.tex.dispose(); face.mat.dispose(); FT.delete(key); }, [face, key]);
   const CT = careta(p), j = solve(d, p, w), k = w.k ?? d.k, X = d.pessoa, fino = !!X && lod < 2; face.draw(d.face, p, t, tint);
+  // careta de lado racha (olho partido, símbolo cortado): passou de 0,22 rad da câmera, a cabeça vira para o público na mesma rampa da careta
+  if (CT) { const v = new THREE.Vector3(...cam).applyMatrix4(j.root.clone().invert()).sub(j.head).applyQuaternion(j.qh.clone().invert()), az = Math.atan2(v.x, v.z), falta = Math.min(1.2, Math.max(0, Math.abs(az) - 0.22)); if (falta) j.qh.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.sign(az) * falta * cl(p.cf ?? 1))); }
   const cab = React.useMemo(() => (X?.forma ? new Cabeca(X.forma) : null), [X]), na = fino ? 34 : 11;
   const tor = useTubo(13, lod > 1 ? 14 : 26); tor.c0 = 0.12; const ar = [useTubo(na, fino ? 18 : 12), useTubo(na, fino ? 18 : 12)], an = [useTubo(5, 12), useTubo(5, 12)], mg = d.pessoa?.mangaDe?.() ?? d.manga ?? 1, le = [useTubo(9, 12), useTubo(9, 12)];
   const Z = new THREE.Vector3(0, 0, 1), up = new THREE.Vector3(0, 1, 0), bk = new THREE.Vector3(0, 0, -1).applyQuaternion(j.qp);

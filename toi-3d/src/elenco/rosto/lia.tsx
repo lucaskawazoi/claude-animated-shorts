@@ -21,7 +21,7 @@ export const ROSTO: Rosto = {
     // parada: já decidiu. Boca firme, cantos para cima
     c.mc += 0.46 * calma; c.ms += 0.18 * calma; c.a0 -= 0.24 * calma; c.a1 -= 0.14 * calma; c.b0 -= 0.12 * calma; c.b1 += 0.1 * calma; c.gy += 0.12 * calma; c.la += 0.02 * calma;
     // sorriso com o rosto inteiro: a bochecha fecha o olho e a boca abre com dente, vão e gengiva
-    const tudo = sm(0.62, 0.86, w.ri) * (1 - sm(1.08, 1.2, c.o0)); vai(c, "o0", 0, tudo); vai(c, "o1", 0, tudo); vai(c, "fe", 1, sm(0.3, 0.8, tudo)); c.mo += 0.5 * tudo * (1 - c.mo) ** 1.5; c.te = Math.max(c.te, 0.6 * tudo); c.mw *= 1 + 0.3 * tudo * (1 - 1.1 * w.gar); c.my += 0.2 * w.gar; c.b0 += 0.2 * tudo; c.b1 += 0.2 * tudo;
+    const tudo = sm(0.62, 0.86, w.ri) * (1 - sm(1.08, 1.2, c.o0)); vai(c, "o0", 0, tudo); vai(c, "o1", 0, tudo); vai(c, "fe", 1, sm(0.3, 0.8, tudo)); c.mo += 0.5 * tudo * Math.max(0, 1 - c.mo) ** 1.5; c.te = Math.max(c.te, 0.6 * tudo); c.mw *= 1 + 0.3 * tudo * (1 - 1.1 * w.gar); c.my += 0.2 * w.gar; c.b0 += 0.2 * tudo; c.b1 += 0.2 * tudo;
     // susto: a boca maior do mundo, e adorando
     vai(c, "shk", 0.3 + 0.12 * medo, w.su); vai(c, "o0", 1.22, w.su); vai(c, "o1", 1.22, w.su); vai(c, "mo", 0.82, grande); vai(c, "mr", 0.35, su); vai(c, "mc", 0.7, su); vai(c, "mw", 0.86, su); vai(c, "te", 0.35, su); vai(c, "my", 0.42, grande); vai(c, "b0", 0.6, w.su); vai(c, "b1", 0.6, w.su); vai(c, "a0", 0.1, su); vai(c, "a1", 0.1, su);
     // raiva: beiço para fora e bochecha cheia
@@ -36,7 +36,7 @@ export const ROSTO: Rosto = {
 const jeito = cara(ROSTO), B = ROSTO.boca, O = ROSTO.olho;
 /** o que muda de número com a cara: o branco do olho aparece quando ela olha para um lado, a pálpebra só ganha traço quando desce, a covinha só vem com o riso, o beiço sai na raiva */
 const agora = (f: Cara): Rosto => arregala(agora0(f))(f), agora0 = (f: Cara): Rosto => { const cov = 0.034 * sm(0.15, 0.4, f.mc) * (1 - sm(0.05, 0.25, f.mv)), olha = sm(0.3, 0.9, Math.hypot(f.gx, f.gy)); return { ...ROSTO, olho: { ...O, irx: O.irx * (1 - 0.22 * olha), iry: O.iry * (1 - 0.14 * olha), lc: O.lc }, boca: { ...B, canto: cov > 0.004 ? [cov, 0] : undefined, labio: [mix(0.05, 0.082, f.beico), mix(0.03, 0.036, f.beico), 0.009], dente: { ...B.dente, coelho: 0.2 * (1 - 0.65 * sm(0.55, 0.85, f.mo)) } } }; };
-const desenho: Proprio = { jeito, boca: (g, d, f, t, S) => proprio(agora(f as Cara)).boca(g, d, f, t, S), olhos: (g, d, f, t, S) => { const boch = (f as Cara).boch, R = agora(f as Cara), o = R.olho;
+const desenho: Proprio = { cores: [ROSTO.olho.cor, ROSTO.sobr.cor], jeito, boca: (g, d, f, t, S) => proprio(agora(f as Cara)).boca(g, d, f, t, S), olhos: (g, d, f, t, S) => { const boch = (f as Cara).boch, R = agora(f as Cara), o = R.olho;
   g.save(); g.globalCompositeOperation = "destination-over"; // rosado macio, por trás do curativo
   for (const s of [-1, 1]) { const y = 0.212 - 0.03 * boch, q = S(s * 0.6, y), k = 0.5 * (1 + 0.35 * boch + 0.7 * f.blush) * (1 - 0.6 * f.gloom); g.save(); g.translate(q.x + f.gx * 0.02, y); g.scale(q.c * 0.13 * (1 + 0.12 * boch), 0.078); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, `rgba(255,118,142,${k})`); r.addColorStop(0.45, `rgba(255,128,150,${k * 0.72})`); r.addColorStop(1, "rgba(255,140,160,0)"); g.fillStyle = r; g.beginPath(); ell(g, 0, 0, 1, 1); g.fill(); g.restore(); }
   g.restore(); proprio(R).olhos(g, d, f, t, S);
