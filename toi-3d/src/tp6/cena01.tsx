@@ -132,7 +132,7 @@ const p1m = (c: C6): Saida => { const { tt, t } = c, k = 29.99, B0: V3 = [-172, 
 
 // ---------------- 1n · os riscos no prédio · 1o · a fita · 1p · o chapeuzinho ----------------
 /** noite inteira por trás de quem está a trinta metros do chão */
-export const Ceuzao: React.FC<{ y?: number; hora?: "noite" | "madruga" }> = ({ y = 0, hora }) => <group position={[-10, y - 30, 20]} scale={9}><Noitinha hora={hora} /></group>;
+export const Ceuzao: React.FC<{ y?: number; hora?: "noite" | "madruga" | "manha" }> = ({ y = 0, hora }) => <group position={[-10, y - 30, 20]} scale={9}><Noitinha hora={hora} /></group>;
 const p1n = (c: C6): Saida => { const { tt, t } = c, u = ease("io", cl(tt / c.d)), k = 29.98, y = mix(5, 28.4, u), cam: Cam = { p: [3.4 + 3 * u, y - 1.4 + 2.4 * u, 6 + 17 * u], l: [0.6 - 4.4 * u, y + 0.4 - 1.4 * u, 0], fov: 46 };
   return { cam, luz: <><Luz6 alvo={[0, y, 1]} r={14} porta={0} dir={[0.5, 0.8, 0.9]} /></>, foco: [0, y, 0.2], faixa: 30, boke: 0.4, sat: 0.14, nos: (<><Ceuzao /><Predio t={t} riscos={2999} /><Bicho k={k} p={[-14.5, 0, -2]} ry={0.25} t={t} ol={0.5} cara={{ ...CARA.mau, mo: 0.1, mc: 0.9, a: -0.2, gx: 0.8, gy: 0.9, o0: 0.8, o1: 0.8 }} orelha={[0.2, 0.1]} m0={[-0.45, 0.25, 0.2]} m1={[0.45 + 0.012 * Math.sin(tt * 9), 1.0, 0.2]} h1="pinca" v1={[0.4, 0.5, 0.3]} cot1={[0.6, 0.4, 0.3]} /><Seg a={[0.05 + 0.3 * Math.sin(tt * 9), 30.02, 0.6]} b={[-0.6 + 0.3 * Math.sin(tt * 9), 30.9, 2.0]} r={0.12} c="#ffb52e" /></>) }; };
 /** parede do prédio com milhares de risquinhos, um por centímetro, do chão ao alto */
