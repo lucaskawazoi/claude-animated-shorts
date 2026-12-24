@@ -1,6 +1,6 @@
 // OS LUGARES DO TP9: onde é, que luz tem, para onde a câmera olha. Dentro de casa e na companhia: `naSala(cam, nos)` devolve a `Saida` inteira. Na cidade: espalhe `...NA_RUA` no plano e devolva `naRua(cam, nos)`.
 import React from "react";
-import { PELE } from "../pecas/materia";
+import { PELE, PELE_K } from "../pecas/materia";
 import type { Saida } from "../v4/palco";
 import type { SaidaC } from "../cidade/cena";
 import { LuzQuarto } from "../v4/quarto";
@@ -30,6 +30,8 @@ const BX = new BoxGeometry(1, 1, 1);
 export const naAr = (cam: Cam, nos: React.ReactNode, o: Mais<{ sala?: React.ComponentProps<typeof SalaAr> }> = {}): Saida => { const { sala, ...r } = o; return base(cam, <><SalaAr frente={cam.p[2] < 2.55} {...sala} />{nos}</>, <LuzAr />, { faixa: 3.2, ...r }); };
 /** O QUARTO dos dois: cama dele em x −1,5 (colchão 0,66), cama da Lia em x 1,42 (0,52, embaixo da janela), porta na parede esquerda (z 0,78). Câmera em +z */
 /** de tarde o sol laranja puro pintava o rosto de amarelo: a luz anda 60% para a do dia (a janela e a parede guardam a tarde) */
+// a pele guarda metade da própria cor sob luz colorida: tarde no quarto lia limão, contra a janela lia parda
+PELE_K.value = 0.5;
 const TomTarde: React.FC = () => { PELE.value.set(0.82, 0.7, 0); return null; };
 export const noQuarto = (cam: Cam, nos: React.ReactNode, o: Mais<{ hora?: HoraQ; quarto?: Partial<QuartoP>; k?: number }> = {}): Saida => { const { hora = "noite", quarto, k = 1, ...r } = o, t = quarto?.t ?? 0, L = hora === "madruga" ? "noite" : hora; return base(cam, <><Quarto t={t} hora={hora} {...quarto} />{nos}</>, <><LuzQuarto hora={L as "noite"} alvo={cam.l} r={2.4} k={L === "tarde" ? 0.86 * k : k} {...(L === "tarde" ? { para: "dia" as const, q: 0.8 } : {})} />{L === "tarde" ? <TomTarde /> : null}<Ambiente a={L} /></>, r); };
 /** A SALA de casa: x ±2,4, z ±1,7. Porta da rua em x 0,95 na parede sul (z 1,7); passagem da cozinha em x −2,4. O sofá (`sofa`) fica encostado na cortina, no meio; sem ele, sobra a marca dele no chão. `sem` tira paredes: câmera em +z pede `sem: "S"` */
