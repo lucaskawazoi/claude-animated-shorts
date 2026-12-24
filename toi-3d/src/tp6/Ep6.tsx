@@ -10,6 +10,8 @@ import { C01 } from "./cena01";
 import { C02 } from "./cena02";
 import { C03 } from "./cena03";
 import { C04 } from "./cena04";
+import { C05 } from "./cena05";
+import { C06 } from "./cena06";
 import { C07 } from "./cena07";
 import { C08 } from "./cena08";
 import { C09 } from "./cena09";
@@ -20,7 +22,7 @@ import { C13 } from "./cena13";
 import { C14 } from "./cena14";
 import { C15 } from "./cena15";
 import { C17 } from "./cena17";
-const T = TEMPOS.cenas as Record<string, number>, L: Record<number, Plano6[]> = { 1: C01, 2: C02, 3: C03, 4: C04, 7: C07, 8: C08, 9: C09, 10: C10, 11: C11, 12: C12, 13: C13, 14: C14, 15: C15, 17: C17 };
+const T = TEMPOS.cenas as Record<string, number>, L: Record<number, Plano6[]> = { 1: C01, 2: C02, 3: C03, 4: C04, 5: C05, 6: C06, 7: C07, 8: C08, 9: C09, 10: C10, 11: C11, 12: C12, 13: C13, 14: C14, 15: C15, 17: C17 };
 const cartao = (n: number): Plano6 => ({ id: `vazia-${n}`, t0: T[n], f: () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#2f86e6", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#fff", fontWeight: 800 }}>{n}</AbsoluteFill> }) });
 export const TODOS6: Plano6[] = Object.keys(T).map(Number).flatMap((n) => (L[n]?.length ? L[n] : [cartao(n)])).sort((a, b) => a.t0 - b.t0);
 { const ids = new Set<string>(); for (const p of TODOS6) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
