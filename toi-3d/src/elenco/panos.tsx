@@ -7,6 +7,7 @@ import { G, ell } from "../paint";
 import { rnd } from "../v4/num";
 import { INK, desenho, toonM } from "../v4/malha";
 import type { Materia } from "../pecas/materia";
+import { AzCabeca } from "../v4/careta";
 import { veste } from "../pecas/roupa/tecidos";
 const OSSO = "#fff3dc";
 export const gau = (x: number, s: number) => Math.exp(-(x * x) / (2 * s * s));
@@ -38,5 +39,8 @@ export const feltroM = (c: string, e: string) => tecido(`feltro-${c}`, 1, 1, 400
 /** a dobra de dentro da orelha: um «C» aberto para a frente (anel fechado parece botão). Use com rotation={C_ORELHA} */
 export const DOBRA_ORELHA = new THREE.TorusGeometry(0.5, 0.05, 8, 40, 4.1), C_ORELHA: [number, number, number] = [0, Math.PI / 2, -1.7];
 /** o contorno de tinta da orelha, aberto para o rosto. De perfil ela é branca sobre a cabeça branca: só com a dobra, dois leitores leram «um olho vazio, sem pupila» (TP4, 24/12). `s` = o tamanho da orelha */
-const CONTORNO = new THREE.TorusGeometry(0.5, 0.05, 8, 48, 4.35).rotateZ(-1.75).rotateY(Math.PI / 2);
-export const ContornoOrelha: React.FC<{ s: readonly number[] }> = ({ s }) => (arte2() ? <mesh geometry={CONTORNO} material={toonM(INK)} scale={[0.2, s[1], s[2]]} /> : null);
+const CONTORNO = new THREE.TorusGeometry(0.5, 0.05, 8, 48, 4.35).rotateZ(-1.75).rotateY(Math.PI / 2), CONTORNO_T = new THREE.TorusGeometry(0.5, 0.05, 8, 32, 2.7).rotateZ(-1.35).rotateY(Math.PI / 2);
+/** por trás, a dobra some e fica só o arco de fora: o anel fechado com o «C» dentro lia como olho na nuca (24/12) */
+const useTras = () => Math.abs(React.useContext(AzCabeca)) > 1.85 && arte2();
+export const Dobra: React.FC<any> = (p) => (useTras() ? null : <mesh geometry={DOBRA_ORELHA} {...p} />);
+export const ContornoOrelha: React.FC<{ s: readonly number[] }> = ({ s }) => { const tras = useTras(); return (arte2() ? <mesh geometry={tras ? CONTORNO_T : CONTORNO} material={toonM(INK)} scale={[0.2, s[1], s[2]]} /> : null); };
