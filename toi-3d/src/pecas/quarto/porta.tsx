@@ -54,7 +54,7 @@ export const camadas = (nome: Materia, cor: string, o: OpM, k: { mk: THREE.Textu
   float bo = s1 * (1. - smoothstep(0., .035, d)); diffuseColor.rgb = mix(diffuseColor.rgb, v1, s1); diffuseColor.rgb = mix(diffuseColor.rgb, v2, s2); diffuseColor.rgb *= 1. - .28 * bo;
   float su = clamp(mk.g * (.45 + 1.0 * kA.b * kB.b * 1.6), 0., 1.); diffuseColor.rgb *= mix(vec3(1.), vec3(.46, .36, .36), su); float sp = smoothstep(.25, .6, mk.b * (.55 + .9 * kC.b)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.028, .022, .034), sp * .72 * (1. - .6 * s2));
   gR_ = mix(gR_, .72, s1); gR_ = mix(gR_, .92, s2); gR_ = mix(gR_, .5, su * .5); hK_ = -(s1 + s2) * eK; }
-  float roughnessFactor = gR_;`).replace("#include <clearcoat_normal_fragment_begin>", /* glsl */ `{ vec3 pK = -vViewPosition, dx = dFdx(pK), dy = dFdy(pK), r1 = cross(dy, normal), r2 = cross(normal, dx); float dt = dot(dx, r1); normal = normalize(abs(dt) * normal - sign(dt) * (dFdx(hK_) * r1 + dFdy(hK_) * r2)); }\n#include <clearcoat_normal_fragment_begin>`); };
+  float roughnessFactor = gR_;`).replace("#include <clearcoat_normal_fragment_begin>", /* glsl */ `{ vec3 pK = -vViewPosition, dx = dFdx(pK), dy = dFdy(pK), r1 = cross(dy, normal), r2 = cross(normal, dx); float dt = dot(dx, r1); vec3 nB = abs(dt) * normal - sign(dt) * (dFdx(hK_) * r1 + dFdy(hK_) * r2); float lB = dot(nB, nB); if (lB > 1e-24) normal = nB * inversesqrt(lB); }\n#include <clearcoat_normal_fragment_begin>`); };
   m.customProgramCacheKey = () => `camadas|${kk()}`; return m; };
 /** mancha, dedo, giz: desenho com transparência que mora em cima da tinta */
 export const marca = (map: THREE.Texture, o: OpM = {}, nome: Materia = "liso") => mat(nome, "#ffffff", { map, op: 1, gasto: 0, mancha: 0, varia: 0, cf: 0, ...o });

@@ -16,12 +16,14 @@ export const ROSTO: Rosto = {
   olho: { th: 0.345, w: 0.092, h: 0.121, ci: 0.007, co: -0.008, pico: 0, cheio: 0.86, fundo: 1.0, fcheio: 0.95, irx: 0.108, iry: 0.13, cor: "#ffae38", lc: 0.026, lb: 0, cil: [[0.93, 0.03, 0.6]], feliz: [0.8, -0.1], e: { h: 0.118 } },
   sobr: { l: 0.152, g: [0.032, 0.045, 0.015], arco: 0.03, pico: 0.56, y: -0.19, x: 0.02, cor: "#8a5414", e: { y: -0.184 }, d: { arco: 0.036 } },
   boca: { w: 0.96, lw: 0.028, afina: 0.45, x: -0.12, min: 0.045, canto: [0.034, 0], labio: [0.052, 0.034, 0.009], dente: { h: 0.9 } },
-  jeito: (c, w) => { const cru = c.mc, mo0 = c.mo, medo = w.su * sm(-0.25, -0.5, cru), su = w.su - medo, grande = su * sm(0.4, 0.9, c.shk), bravo = w.ra * (1 - sm(0.1, 0.45, cru)), beico = bravo * (1 - sm(0.05, 0.25, mo0)); // pânico não é susto; determinado não é bravo; quem fala com raiva mexe a boca
+  jeito: (c, w) => { const cru = c.mc, mo0 = c.mo, medo = w.su * sm(-0.25, -0.5, cru), su = w.su - medo, grande = su * sm(0.4, 0.9, c.shk), bravo = w.ra * (1 - sm(0, 0.22, cru)), beico = bravo * (1 - sm(0.05, 0.25, mo0)); // pânico não é susto; determinado não é bravo; quem fala com raiva mexe a boca
     const calma = (1 - w.ri) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * (1 - w.te) * sm(0.2, 0.5, Math.max(c.o0, c.o1)) * (1 - sm(0.2, 0.6, c.mr)) * (1 - sm(0.15, 0.5, c.mv));
     // parada: segura uma gargalhada. A bochecha sobe e empurra o olho por baixo; a boca é curta, com um canto preso
-    c.boch = Math.max(c.boch, 0.62 * calma); c.lb = Math.max(c.lb, 0.1 * calma); c.ms += 0.24 * calma; c.mc += 0.62 * calma; c.mw *= 1 - 0.3 * calma; c.b0 += 0.14 * calma; c.b1 += 0.2 * calma; c.a0 += 0.16 * calma; c.a1 += 0.12 * calma;
+    c.boch = Math.max(c.boch, 0.62 * calma); c.lb = Math.max(c.lb, 0.3 * calma); c.ms += 0.34 * calma; c.mc += 0.62 * calma; c.mw *= 1 - 0.42 * calma; c.puff = Math.max(c.puff, 0.45 * calma); if (Math.abs(c.gx) < 0.2) c.gx += 0.75 * calma; c.b0 += 0.14 * calma; c.b1 += 0.2 * calma; c.a0 += 0.16 * calma; c.a1 += 0.12 * calma;
     // sorriso pelo nariz: a boca não abre, ondula; quem ri é o olho. Só na gargalhada escapa um pouco
     const riso = w.gar * sm(0.3, 0.1, Math.min(c.o0, c.o1)); vai(c, "mo", 0.42 * sm(0.75, 1, riso), sm(0.1, 0.45, riso)); c.mv = Math.max(c.mv, 0.34 * w.ri * (1 - sm(0.75, 1, w.gar))); c.ms += 0.4 * w.ri * (1 - w.gar); c.mc *= 1 - 0.12 * w.ri; c.puff = Math.max(c.puff, 0.6 * sm(0.2, 0.6, riso) * (1 - sm(0.8, 1, riso))); c.mw *= 1 - 0.25 * riso; if (Math.min(c.o0, c.o1) > 0.1) { vai(c, "lb", 0.34, w.ri); c.o0 *= 1 - 0.1 * w.ri; c.o1 *= 1 - 0.1 * w.ri; } c.a0 += 0.25 * w.ri; c.a1 += 0.25 * w.ri;
+    // tédio: a pálpebra cai para fora, não para dentro: ela está longe, não brava
+    const te = w.te * (1 - w.me) * (1 - w.ve) * (1 - w.ri) * (1 - sm(0.1, 0.4, Math.abs(c.la))); vai(c, "la", -0.34, te); c.a0 += 0.3 * te; c.a1 += 0.3 * te; c.b0 += 0.12 * te; c.b1 += 0.12 * te;
     // susto: só o olho
     vai(c, "shk", 0.36 + 0.08 * medo, w.su); vai(c, "o0", 1.28, w.su); vai(c, "o1", 1.28, w.su); vai(c, "mo", 0.17, su); vai(c, "mr", 1, su); vai(c, "mw", 0.36, su); vai(c, "mc", 0, su); vai(c, "b0", 0.8, w.su); vai(c, "b1", 0.95, w.su);
     // raiva: não discute; olha de lado, por baixo da sobrancelha
