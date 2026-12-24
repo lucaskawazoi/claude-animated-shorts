@@ -7,12 +7,15 @@ import { V3, cl, rnd, sm } from "../../v4/num";
 import type { Pessoa } from "../../v4/atuar";
 import { GEO, INK, TM, desenho, toonM, useTubo } from "../../v4/malha";
 import { mat } from "../materia";
-import { veste } from "./tecidos";
+import { estado, parte } from "./estado";
+import { jersey, mescla, sarja, veste } from "./tecidos";
 import { Aba, Pano, gs } from "./pano";
 import type { Roupa2, SobreP } from "./Corpo";
 
 export const VERDE = "#17a38f", FUNDO = "#0d7466", LAR = "#f5892a", LINHA = "#4fc4ae";
-const O3: V3 = [0, 0, 0];
+const O3: V3 = [0, 0, 0], CLARO = "150,236,218", ESCURO = "4,66,60";
+/** o pano do moletom: coluna de 8 mm de boneco, igual no corpo, na manga, no bolso e no capuz. `m` = tamanho real [volta, altura] do desenho de `w` por `h` */
+const malhinha = (g: G, rel: boolean, w: number, h: number, m: [number, number]) => { if (!rel) mescla(g, w, h, Math.round(5200 * m[0] * m[1]), 0.03 / m[1] * h, CLARO, ESCURO, 0.16); jersey(g, w, h, (0.0085 * w) / m[0], (0.0075 * h) / m[1], CLARO, ESCURO, rel, rel ? 0.8 : 0.66); };
 // ---------------- desenho do pano: só o que é história e costura; fio, felpa e dobra são da matéria e da forma ----------------
 export const linha = (g: G, pts: [number, number][], c: string, w: number, d?: [number, number]) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = d ? "butt" : "round"; if (d) g.setLineDash(d); g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.setLineDash([]); };
 /** pesponto: no desenho, a linha; no relevo, o ponto alto em cima do sulco */
@@ -22,7 +25,7 @@ export const mancha = (g: G, x: number, y: number, r: number, c: string, a: numb
 const CORPO = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : VERDE; g.fillRect(-1, -0.5, 2, 1);
   if (!rel) { // desbotou no ombro e na barriga, onde o sol e o tanque pegam; guardou a cor embaixo do braço
     for (const [x, y, r, c, a] of [[0, -0.12, 0.42, "120,226,204", 0.2], [-0.3, -0.3, 0.3, "120,226,204", 0.16], [0.95, -0.2, 0.45, "120,226,204", 0.18], [-0.95, -0.2, 0.45, "120,226,204", 0.18], [0.5, -0.1, 0.24, "6,84,78", 0.4], [-0.5, -0.1, 0.24, "6,84,78", 0.4], [0, 0.42, 0.5, "6,84,78", 0.2]] as [number, number, number, string, number][]) mancha(g, x, y, r, c, a);
-    mancha(g, 0, 0.17, 0.3, "4,60,56", 0.55); }
+    mancha(g, 0, 0.17, 0.3, "4,60,56", 0.55); } malhinha(g, rel, 2, 1, [1.27, 0.5]);
   for (const s of [-1, 1]) { linha(g, [[s * 0.5, -0.5], [s * 0.5, 0.5]], rel ? "#000000" : "rgba(5,62,58,0.75)", 0.009); pesponto(g, [[s * 0.475, -0.5], [s * 0.475, 0.5]], rel, 0.005); }
   // a barra é outra peça: vinco escuro e pesponto duplo em cima dela
   linha(g, [[-1, 0.4], [1, 0.4]], rel ? "#202020" : "rgba(5,62,58,0.5)", 0.012); pesponto(g, [[-1, 0.382], [1, 0.382]], rel, 0.005);
@@ -32,17 +35,17 @@ const CORPO = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : VERD
     g.fillStyle = "rgba(226,250,246,0.3)"; g.beginPath(); g.moveTo(-0.33, -0.05); g.bezierCurveTo(-0.27, -0.08, -0.19, -0.07, -0.15, -0.04); g.bezierCurveTo(-0.19, -0.018, -0.27, -0.01, -0.33, -0.05); g.fill(); }
   g.fillStyle = rel ? "#e8e8e8" : "rgba(242,255,252,0.9)"; g.beginPath(); ell(g, -0.312, -0.046, 0.018, 0.013); g.fill(); g.beginPath(); ell(g, -0.335, -0.018, 0.007, 0.006); g.fill();
   bolinha(g, 130, 1.96, -0.34, 0.36, rel); };
-const MANGA = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : VERDE; g.fillRect(-0.5, -0.5, 1, 1); if (!rel) { mancha(g, 0, 0, 0.26, "160,238,220", 0.5); mancha(g, 0.02, 0.32, 0.2, "150,232,214", 0.25); mancha(g, -0.5, -0.36, 0.25, "6,84,78", 0.4); mancha(g, 0.5, -0.36, 0.25, "6,84,78", 0.4); }
+const MANGA = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : VERDE; g.fillRect(-0.5, -0.5, 1, 1); if (!rel) { mancha(g, 0, 0, 0.26, "160,238,220", 0.5); mancha(g, 0.02, 0.32, 0.2, "150,232,214", 0.25); mancha(g, -0.5, -0.36, 0.25, "6,84,78", 0.4); mancha(g, 0.5, -0.36, 0.25, "6,84,78", 0.4); } malhinha(g, rel, 1, 1, [0.3, 0.43]);
   for (const s of [-1, 1]) linha(g, [[s * 0.5, -0.5], [s * 0.5, 0.5]], rel ? "#000000" : "rgba(5,62,58,0.7)", 0.02);
   linha(g, [[-0.5, 0.36], [0.5, 0.36]], rel ? "#202020" : "rgba(5,62,58,0.4)", 0.012); pesponto(g, [[-0.5, 0.34], [0.5, 0.34]], rel, 0.006); bolinha(g, 70, 0.7, -0.2, 0.2, rel, 7); };
-const BOLSO = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : "#149383"; g.fillRect(-0.5, -0.5, 1, 1); if (!rel) { for (const s of [-1, 1]) mancha(g, s * 0.5, 0.02, 0.34, "176,246,230", 0.75); mancha(g, 0, 0.5, 0.5, "4,66,62", 0.45); mancha(g, 0.16, 0.1, 0.16, "60,60,52", 0.16); }
+const BOLSO = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : "#149383"; g.fillRect(-0.5, -0.5, 1, 1); if (!rel) { for (const s of [-1, 1]) mancha(g, s * 0.5, 0.02, 0.34, "176,246,230", 0.75); mancha(g, 0, 0.5, 0.5, "4,66,62", 0.45); mancha(g, 0.16, 0.1, 0.16, "60,60,52", 0.16); } malhinha(g, rel, 1, 1, [0.35, 0.2]);
   // boca do bolso: viés dobrado com dois pespontos; os quatro reforços laranja
   const boca = (s: number, r: number): [number, number][] => [[s * (0.5 - r), 0.12], [s * (0.5 - r), -0.12], [s * (0.5 - r), -0.5]]; for (const s of [-1, 1]) { linha(g, boca(s, 0.115), rel ? "#303030" : "rgba(5,62,58,0.5)", 0.012); pesponto(g, boca(s, 0.09), rel, 0.012); pesponto(g, boca(s, 0.045), rel, 0.012); }
   pesponto(g, [[-0.5, -0.455], [0.5, -0.455]], rel, 0.012); pesponto(g, [[-0.5, 0.46], [0.5, 0.46]], rel, 0.012); pesponto(g, [[0, 0.46], [0, -0.455]], rel, 0.009);
   for (const s of [-1, 1]) for (const y of [-0.44, 0.12]) for (let i = 0; i < 5; i++) linha(g, [[s * 0.44 + (i - 2) * 0.014, y - 0.035], [s * 0.44 + (i - 2) * 0.014 + 0.005, y + 0.035]], rel ? "#ffffff" : LAR, 0.011); bolinha(g, 60, 0.9, -0.4, 0.4, rel, 33); };
-export const par = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void) => { const a = desenho(`mol2-${k}`, w, h, ppu, f(false)), b = desenho(`mol2r-${k}`, w, h, ppu, f(true)); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };
+export const par = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void) => { const e = estado(), a = desenho(`mol2-${k}${e ? `|${e.k}` : ""}`, w, h, ppu, (g) => { f(false)(g); if (e?.cor) { g.setLineDash([]); e.cor(g, w, h, parte(k)); } }), b = desenho(`mol2r-${k}`, w, h, ppu, f(true)); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };
 const FELPA = { gasto: 0, m: 0.2, nf: 0.9 };
-const corpoM = () => veste("moletom", "#ffffff", { ...par("corpo", 2, 1, 1024, CORPO), uv: [1.27, 0.5], ...FELPA }), mangaM = (i: number) => veste("moletom", "#ffffff", { ...par("manga", 1, 1, 640, MANGA), uv: [0.3, 0.43], sem: 1 + i, ...FELPA }), bolsoM = () => veste("moletom", "#ffffff", { ...par("bolso", 1, 1, 768, BOLSO), uv: [0.35, 0.2], sem: 4, ...FELPA });
+const corpoM = () => veste("moletom", "#ffffff", { ...par("corpo", 2, 1, 1024, CORPO), uv: [1.27, 0.5], ...FELPA }), mangaM = (i: number) => veste("moletom", "#ffffff", { ...par("manga", 1, 1, 900, MANGA), uv: [0.3, 0.43], sem: 1 + i, ...FELPA }), bolsoM = () => veste("moletom", "#ffffff", { ...par("bolso", 1, 1, 768, BOLSO), uv: [0.35, 0.2], sem: 4, ...FELPA });
 export const caneladoM = (c = "#0f8273") => veste("moletom", c, { uv: [1.27, 0.06], sem: 6, gasto: 0, m: 0.12, nf: 0.5 });
 
 // ---------------- o que vai costurado por cima ----------------
@@ -89,12 +92,13 @@ const giro = (k: string, P: [number, number][], f: (a: number, v: number) => [nu
 const prega = (a: number, v: number) => { let s = 0; for (let i = 0; i < 9; i++) { const c = [-2.7, -2.15, -1.55, -1.1, -0.72, 0.8, 1.25, 1.8, 2.5][i], w = 0.07 + 0.05 * rnd(i * 3), d = a - c - (v - 0.4) * 0.35 * (rnd(i * 7) - 0.5); s += (0.026 + 0.022 * rnd(i)) * (Math.exp(-((d / w) ** 2)) - 0.7 * Math.exp(-(((d - 1.5 * w) / w) ** 2))); } return s * Math.sin(Math.PI * cl(v * 1.15)); };
 export const abaG = giro("aba", [[0.262, -0.142], [0.298, -0.118], [0.324, -0.06], [0.326, 0.0], [0.308, 0.048], [0.276, 0.068], [0.244, 0.054], [0.228, 0.0], [0.226, -0.05]], (a, v) => [1 + prega(a, v) - 0.03 * gs(a, 0.16), -0.062 * gs(a, 0.4) + 0.028 * (1 - Math.cos(a)) * 0.5 - 0.024 * gs(a, 0.09), 0.014 * gs(a, 0.5)]);
 export const sacoG = giro("saco", [[0.004, -0.235], [0.11, -0.225], [0.2, -0.165], [0.232, -0.07], [0.216, 0.015], [0.16, 0.066], [0.08, 0.076], [0.004, 0.058]], (a, v) => { const tr = Math.abs(Math.abs(a) - Math.PI); return [1 - 0.11 * gs(tr, 0.045) + 0.05 * gs(tr - 0.12, 0.06) + 0.05 * Math.sin(a * 3 + 1 + v * 4) * Math.sin(Math.PI * v) + 0.055 * Math.sin(a * 6 + v * 9) * gs(v - 0.55, 0.2), -0.03 * gs(tr, 0.5) + 0.012 * Math.sin(a * 4), 0]; });
-const CAPUZ = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : VERDE; g.fillRect(-1, -0.25, 2, 0.5); if (!rel) { for (const x of [-0.6, 0.55, 0.9]) mancha(g, x, -0.05, 0.3, "130,230,208", 0.22); g.fillStyle = "#0b6a5e"; g.fillRect(-1, -0.25, 2, 0.13); } pesponto(g, [[-1, -0.045], [1, -0.045]], rel, 0.007); pesponto(g, [[-1, -0.07], [1, -0.07]], rel, 0.007); linha(g, [[-1, -0.12], [1, -0.12]], rel ? "#101010" : "rgba(5,62,58,0.7)", 0.008); linha(g, [[-1, -0.2], [-1, 0.25]], rel ? "#000000" : "rgba(5,62,58,0.7)", 0.012); linha(g, [[1, -0.2], [1, 0.25]], rel ? "#000000" : "rgba(5,62,58,0.7)", 0.012); };
+const CAPUZ = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : VERDE; g.fillRect(-1, -0.25, 2, 0.5); if (!rel) { for (const x of [-0.6, 0.55, 0.9]) mancha(g, x, -0.05, 0.3, "130,230,208", 0.22); g.fillStyle = "#0b6a5e"; g.fillRect(-1, -0.25, 2, 0.13); } malhinha(g, rel, 2, 0.5, [1.1, 0.16]); pesponto(g, [[-1, -0.045], [1, -0.045]], rel, 0.007); pesponto(g, [[-1, -0.07], [1, -0.07]], rel, 0.007); linha(g, [[-1, -0.12], [1, -0.12]], rel ? "#101010" : "rgba(5,62,58,0.7)", 0.008); linha(g, [[-1, -0.2], [-1, 0.25]], rel ? "#000000" : "rgba(5,62,58,0.7)", 0.012); linha(g, [[1, -0.2], [1, 0.25]], rel ? "#000000" : "rgba(5,62,58,0.7)", 0.012); };
+const SACO = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : "#128c7c"; g.fillRect(-1, -0.5, 2, 1); if (!rel) { mancha(g, 0, 0.1, 0.4, "4,60,56", 0.4); for (const s of [-1, 1]) mancha(g, s * 0.8, -0.05, 0.4, "130,230,208", 0.2); } malhinha(g, rel, 2, 1, [1.15, 0.34]); for (const s of [-1, 1]) { linha(g, [[s, -0.5], [s, 0.5]], rel ? "#000000" : "rgba(5,62,58,0.7)", 0.012); pesponto(g, [[s * 0.972, -0.5], [s * 0.972, 0.5]], rel, 0.006); } };
 /** cordão torcido: pende do ilhós, balança com o cabelo; a ponta esquerda tem nó, a direita ele mordeu */
 const Cordao: React.FC<{ s: number; sx: number; sz: number; lod: number }> = ({ s, sx, sz, lod }) => { const tb = useTubo(16, 10), Lc = s < 0 ? 0.2 : 0.235; tb.c0 = 0.4; const pt = (u: number) => new THREE.Vector3(s * 0.004 - sx * 0.16 * u * u + s * 0.012 * Math.sin(u * 3.1), -Lc * u, 0.02 * Math.sin(Math.min(1, u * 5) * 1.57) + sz * 0.12 * u * u + 0.012 * u); tb.set(Array.from({ length: 16 }, (_, i) => pt(i / 15)), () => [0.0112, 0.0112], new THREE.Vector3(0, 0, 1)); const M = mat("corda", LAR, { uv: [0.024, 0.13], m: 0.045, nf: 1.6 }), f = pt(1);
   return <group position={[s * 0.0755, -0.13, 0.292]}><TM geo={tb.g} c={LAR} mat={M} ol={0.5} />{s < 0 ? <TM geo={NO} c={LAR} mat={mat("corda", LAR, { m: 0.05, nf: 1.4 })} p={[f.x, f.y, f.z]} r={[0.3, 0.2, 0.4]} s={0.027} ol={0.5} pz={-0.6} /> : null}{lod < 2 ? Array.from({ length: s < 0 ? 5 : 9 }, (_, i) => <mesh key={i} geometry={GEO.capo} material={veste("algodao", i % 3 ? LAR : "#ffc07a", { m: 0.04, gasto: 0 })} position={[f.x + (rnd(i) - 0.5) * 0.02, f.y - (s < 0 ? 0.036 : 0.014) - 0.005 * rnd(i * 3), f.z + (rnd(i * 5) - 0.5) * 0.02]} rotation={[(rnd(i * 5) - 0.5) * 0.9, 0, (rnd(i) - 0.5) * -1.2]} scale={[0.0045, 0.013, 0.0045]} />) : null}</group>; };
 const NO = new THREE.TorusKnotGeometry(0.42, 0.26, 72, 12, 2, 3);
-const Gola: NonNullable<Pessoa["Gola"]> = ({ p, lod, sx, sz }) => { const e = cl(p.sh), M = veste("moletom", "#ffffff", { ...par("capuz", 2, 0.5, 700, CAPUZ), uv: [1.1, 0.16], sem: 2, ...FELPA }), I = veste("moletom", "#0f7e70", { uv: [0.8, 0.24], sem: 3, ...FELPA }); return (<group position={[0, 0.012 + 0.03 * e, -0.012]}>
+const Gola: NonNullable<Pessoa["Gola"]> = ({ p, lod, sx, sz }) => { const e = cl(p.sh), M = veste("moletom", "#ffffff", { ...par("capuz", 2, 0.5, 1024, CAPUZ), uv: [1.1, 0.16], sem: 2, ...FELPA }), I = veste("moletom", "#ffffff", { ...par("saco", 2, 1, 640, SACO), uv: [1.15, 0.34], sem: 3, ...FELPA }); return (<group position={[0, 0.012 + 0.03 * e, -0.012]}>
   <TM geo={abaG()} c={VERDE} mat={M} s={[0.95, 1.02 + 0.2 * e, 0.95]} rs pz={-1.6} />
   <mesh geometry={GEO.cyl} material={toonM("#07504a")} position={[0, -0.03, 0]} scale={[0.43, 0.02, 0.41]} />
   <group position={[0, -0.055, -0.245]} rotation={[0.32 + 0.25 * sz, 0, 0.12 * sx]}><TM geo={sacoG()} c={FUNDO} mat={I} s={[1.04, 1, 0.66]} rs pz={-1.6} /></group>
@@ -102,12 +106,12 @@ const Gola: NonNullable<Pessoa["Gola"]> = ({ p, lod, sx, sz }) => { const e = cl
 </group>); };
 
 // ---------------- calça: brim azul-noite, joelho com pó, a barra que a mãe desceu uma vez ----------------
-const CALCA = (i: number) => (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : "#3b4a8c"; g.fillRect(-0.5, -0.5, 1, 1);
-  if (!rel) for (const x of [-0.5, 0.5]) { mancha(g, x, 0.03, 0.24, i ? "226,206,170" : "176,192,238", i ? 0.62 : 0.6); mancha(g, x, 0.36, 0.2, "150,168,226", 0.3); if (i) { g.fillStyle = "rgba(240,220,180,0.5)"; for (let n = 0; n < 26; n++) { g.beginPath(); ell(g, x + 0.3 * (rnd(n * 3) - 0.5), 0.03 + 0.24 * (rnd(n * 5) - 0.5), 0.004 + 0.01 * rnd(n), 0.005); g.fill(); } } }
+const CALCA = (i: number) => (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : "#3b4a8c"; g.fillRect(-0.5, -0.5, 1, 1); sarja(g, 1, 1, 0.0145, "170,188,246", "14,18,58", rel, 2.6);
+  if (!rel) for (const x of [-0.5, 0.5]) { mancha(g, x, 0.03, 0.24, i ? "226,206,170" : "176,192,238", i ? 0.5 : 0.5); mancha(g, x, 0.36, 0.2, "150,168,226", 0.3); if (i) { g.fillStyle = "rgba(240,220,180,0.5)"; for (let n = 0; n < 26; n++) { g.beginPath(); ell(g, x + 0.3 * (rnd(n * 3) - 0.5), 0.03 + 0.24 * (rnd(n * 5) - 0.5), 0.004 + 0.01 * rnd(n), 0.005); g.fill(); } } }
   for (const x of [-0.25, 0.25]) { linha(g, [[x, -0.5], [x, 0.5]], rel ? "#000000" : "rgba(16,20,60,0.8)", 0.012); pesponto(g, [[x + 0.026, -0.5], [x + 0.026, 0.5]], rel, 0.0085, "#e8a45a"); }
   // a dobra antiga: friso claro com os furinhos da costura que saiu; embaixo, o pano que o sol não viu
   if (!rel) { g.fillStyle = "#4a5cab"; g.fillRect(-0.5, -0.5, 1, 0.16); g.fillStyle = "rgba(186,202,248,0.75)"; g.fillRect(-0.5, -0.345, 1, 0.012); } g.fillStyle = rel ? "#000000" : "rgba(14,18,54,0.9)"; for (let x = -0.5; x < 0.5; x += 0.03) g.fillRect(x, -0.336, 0.007, 0.006); pesponto(g, [[-0.5, -0.45], [0.5, -0.45]], rel, 0.011, LAR); };
-const calcaM = (i: number) => veste("brim", "#ffffff", { ...par(`calca${i}`, 1, 1, 640, CALCA(i)), uv: [0.36, 0.3], sem: 10 + i, gasto: 0, m: 0.16, nf: 0.9 });
+const calcaM = (i: number) => veste("brim", "#ffffff", { ...par(`calca${i}`, 1, 1, 1024, CALCA(i)), uv: [0.36, 0.3], sem: 10 + i, gasto: 0, m: 0.16, nf: 0.9 });
 
 export const MOLETOM: Roupa2 = { blusa: corpoM, manga: mangaM, perna: calcaM, punho: () => caneladoM(), barra: () => caneladoM(), ribs: [54, 20], dobra: [1, 1, 1], g: 1, folga: [1.12, 1.12], Sobre, semCordao: true, Gola };
 void INK; void O3;

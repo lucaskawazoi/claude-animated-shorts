@@ -1,4 +1,4 @@
-// O BETO · reclama de tudo e vai assim mesmo. Selton Mello (o olho que cai por fora), Adoniran Barbosa (o queixo comprido e a tristeza que faz rir), Zeca Pagodinho (o beiço de quem duvida).
+// O BETO · reclama de tudo e vai assim mesmo. Selton Mello (o olho que cai por fora), Adoniran Barbosa (o queixo comprido e a tristeza que faz rir), Ary Fontoura (o beiço de quem duvida).
 // Nenhum é ele. A cabeça é uma banana e o beiço de baixo chega antes: ele já sabia que ia dar errado, e veio.
 import React from "react";
 import type { Def, Pessoa } from "../../v4/atuar";
