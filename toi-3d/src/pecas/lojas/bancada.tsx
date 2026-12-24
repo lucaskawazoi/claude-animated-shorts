@@ -9,6 +9,7 @@ import { AguaLago } from "./agua";
 import { PierLago } from "./pier";
 import { ChoraoLago, MargemLago } from "./margem";
 import { CaminhaoBombeiro } from "./bombeiro";
+import { CabideBombeiro, CanecaBombeiro, MesaTelefone, PosteDescer, Quartel, SinoAlarme } from "./quartel";
 import { BalcaoPadaria, CestoPao, FornoLenha } from "./padaria";
 import { ApitoVigia, BaldeVigia, BaralhoCaixa, BilheteVigia, CartaVigia, ChapeuFesta, CornetaVigia, LanternaBici, LequeVigia, MonteVigia, PlacarPedras } from "./vigia";
 import { Caixa } from "../formas";
@@ -42,5 +43,11 @@ export const PECAS: Peca[] = [
   { nome: "casquinha", cx: [0.3, 0.27, 0.1], nova: () => <><Casquinha p={[-0.11, 0, 0]} /><Casquinha p={[0, 0, 0]} sabores={["chocolate", "creme"]} derrete={0.75} r={[0, 1.2, 0]} /><Casquinha p={[0.1, 0, 0.01]} sabores={["morango"]} semBola r={[0, 0, -0.06]} /></> },
   { nome: "bola-caida", cx: [0.72, 0.13, 0.26], nova: () => <><BolaCaida p={[-0.24, 0, 0]} u={0} /><BolaCaida u={0.45} p={[0.02, 0, 0]} /><BolaCaida u={1} p={[0.3, 0, 0]} sabor="morango" /></> },
   { nome: "vitrine-sorvete", cx: [2.2, 1.35, 0.85], nova: () => <VitrineSorvete /> },
+  { nome: "poste-descer", cx: [2, 5.8, 2], c: [0, 2.6, 0], alto: 0.1, nova: () => <PosteDescer /> },
+  { nome: "mesa-telefone", cx: [1.3, 0.85, 1.3], alto: 0.55, nova: ({ t }) => <MesaTelefone t={t} toca={0} /> },
+  { nome: "caneca-bombeiro", cx: [0.18, 0.11, 0.12], nova: () => <CanecaBombeiro r={[0, -0.7, 0]} /> },
+  { nome: "cabide-bombeiro", cx: [2.5, 2.1, 0.8], c: [0, 1.05, 0.4], ry: 0.3, alto: 0.12, parede: true, nova: () => <CabideBombeiro /> },
+  { nome: "sino-alarme", cx: [0.7, 1.3, 0.4], c: [-0.05, -0.4, 0.2], ry: 0.6, alto: 0.05, parede: true, nova: ({ t }) => <SinoAlarme t={t} bate={0.4} /> },
+  { nome: "quartel", cx: [9, 4.8, 7], ry: -0.5, alto: 0.28, nova: ({ t }) => <Quartel t={t} sem={["frente", "esq", "teto", "fora"]} /> },
 ];
 void React;
