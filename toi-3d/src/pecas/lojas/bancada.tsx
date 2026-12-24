@@ -17,6 +17,7 @@ import { Caixa } from "../formas";
 const Mesinha: React.FC<{ w?: number; d?: number }> = ({ w = 0.52, d = 0.36 }) => <group position={[0, 0.2, 0]}>{[-1, 0, 1].map((k) => <Caixa key={k} s={[w, 0.022, d / 3 - 0.003]} rd={0.004} torta={0.1} p={[0.003 * k, -0.011, (k * d) / 3]} m="madeira" c={["#b9713f", "#c57c46", "#b06a3a"][k + 1]} o={{ sem: 0.3 * k + 0.4 }} />)}{[-1, 1].map((k) => <Caixa key={k} s={[0.03, 0.18, d - 0.04]} rd={0.004} p={[k * (w / 2 - 0.05), -0.112, 0]} m="madeira" c="#9c5c34" />)}</group>;
 import { Estetoscopio, MaletaMedico, MesinhaMedico, PlantaVizinha } from "./medico";
 import { Torno } from "../formas";
+import { BatenteCozinha, RISCO } from "./batente";
 import { BolaCaida, Casquinha, VitrineSorvete } from "./sorveteria";
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 const PI2 = Math.PI / 2;
@@ -48,6 +49,8 @@ export const PECAS: Peca[] = [
   { nome: "caneca-bombeiro", cx: [0.18, 0.11, 0.12], nova: () => <CanecaBombeiro r={[0, -0.7, 0]} /> },
   { nome: "cabide-bombeiro", cx: [2.5, 2.1, 0.8], c: [0, 1.05, 0.4], ry: 0.3, alto: 0.12, parede: true, nova: () => <CabideBombeiro /> },
   { nome: "sino-alarme", cx: [0.7, 1.3, 0.4], c: [-0.05, -0.4, 0.2], ry: 0.6, alto: 0.05, parede: true, nova: ({ t }) => <SinoAlarme t={t} bate={0.4} /> },
+  { nome: "batente-cozinha", cx: [1.5, 2.3, 0.3], c: [0, 1.15, 0], ry: 0.35, alto: 0.05, nova: () => <BatenteCozinha parede={[1.1, 1.1]} /> },
+  { nome: "batente-risco", cx: [0.3, 0.34, 0.1], c: [RISCO[0] - 0.02, RISCO[1] + 0.05, RISCO[2]], ry: -0.2, alto: 0.03, nova: () => <BatenteCozinha parede={[1.1, 1.1]} novo={1} /> },
   { nome: "quartel", cx: [9, 4.8, 7], ry: -0.5, alto: 0.28, nova: ({ t }) => <Quartel t={t} sem={["frente", "esq", "teto", "fora"]} /> },
 ];
 void React;
