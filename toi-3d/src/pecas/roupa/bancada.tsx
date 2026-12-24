@@ -16,6 +16,7 @@ import { PECAS as teo } from "./bancada-teo";
 /** o herói com outra roupa: é assim que um filme troca (o id muda junto) */
 const eu = (k: string, roupa2: Roupa2): Def => ({ ...HEROI, id: `heroi-${k}`, pessoa: { ...HEROI.pessoa, roupa2: { ...HEROI.pessoa!.roupa2, ...roupa2 } } });
 const ESTADOS = [eu("molhado", emEstado(MOLETOM, MOLHADO)), eu("tinta", emEstado(MOLETOM, tinta("#2f6fe0", 0.55))), eu("barro", emEstado(MOLETOM, BARRO)), eu("desbotado", emEstado(MOLETOM, desbotado(0.6)))], AVESSO = eu("avesso", MOLETOM_AVESSO);
+import { PECAS as nora } from "./bancada-nora";
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 export const PECAS: Peca[] = [
   { nome: "pote", cx: [0.27, 0.34, 0.27], nova: () => <PoteNovo p={[0, 0, 0]} /> },
@@ -33,4 +34,5 @@ export const PECAS: Peca[] = [
   { nome: "moletom-costas", cx: [0.62, 0.6, 0.5], c: [0, 0.52, 0], ry: 0.3, alto: 0.2, nova: ({ t }) => <Boneco d={HEROI} ry={2.9} t={t} />, hoje: ({ t }) => <Boneco d={HEROI} ry={2.9} t={t} /> },
   ...lia,
   ...mae,
+  ...nora,
 ];

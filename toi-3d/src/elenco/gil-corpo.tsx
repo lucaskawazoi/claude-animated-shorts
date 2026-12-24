@@ -12,6 +12,7 @@ import { GIL8 } from "../v4/coisas-l1";
 import type { AdGil } from "./gil";
 import { C_ORELHA, DOBRA_ORELHA, canela, gau, tecido, varia } from "./panos";
 import { GEO, INK, TM, toonM, useTubo } from "../v4/malha";
+import { GIL_ROUPA } from "../pecas/roupa/gil";
 
 const PI = Math.PI, TW = "#3f8f57", TW_F = "#2f7848", TW_C = "#62ad76", TW_E = "#286640", LAR = "#f0862a", LAR_E = "#c2561a", CREME = "#fff3dc", CAB = "#c6ccdf", CAB_E = "#8b93b0", CAB_C = "#eef1fa", ARO = "#4a3a6a", LILAS = "#8f7ab8", COURO = "#8a5630", OURO = "#f0b93a", CALCA = "#4b5b4a", TINTA = "#33409a";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z], Y1 = V(0, 1, 0);
@@ -217,7 +218,7 @@ const Pe: NonNullable<Pessoa["Pe"]> = ({ lod, i }) => { const s = i ? 1 : -1, ca
   {lod < 2 ? <>{[0.42, 0.5, 0.58, 0.66].map((v, k) => { const P = cabedal(0, v, s, 0.004); return <TM key={v} geo={GEO.capo} c={cad} p={P} r={[0.5, 0, PI / 2 + (k % 2 ? 0.16 : -0.16)]} s={[0.013, 0.036, 0.013]} ol={0.35} />; })}
     {(() => { const P = cabedal(0, 0.72, s, 0.012); return <group position={P} rotation={[0.55, 0, 0]}>{[-1, 1].map((q) => <React.Fragment key={q}><TM geo={GEO.torF} c={cad} p={[q * 0.04, 0.0, 0.01]} r={[1.2, 0, q * 0.4]} s={[0.07, 0.044, 0.24]} ol={0.4} /><TM geo={GEO.capo} c={cad} p={[q * 0.026, -0.01, 0.036]} r={[1.25, 0, -q * 0.6]} s={[0.011, 0.03, 0.011]} ol={0.35} /></React.Fragment>)}<TM geo={GEO.sphL} c={cad} s={[0.026, 0.02, 0.026]} ol={0.4} /></group>; })()}</> : null}</group>); };
 
-export const CORPO: Pessoa = { forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: coleteM, manga: mangaM, punho: punhoM, perna: pernaM, prof: PROF,
+export const CORPO: Pessoa = { roupa2: { ...GIL_ROUPA, deBlusa: coleteM, dePerna: pernaM }, forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: coleteM, manga: mangaM, punho: punhoM, perna: pernaM, prof: PROF,
   /** perna de compasso: reta até a barra; dali para baixo é meia */ perfilPerna: (u) => mix(1 - 0.03 * u, 0.64, sm(0.76, 0.87, u)),
   /** ombreira no alto, tubo reto; duas dobras duras no cotovelo quando fecha */ ruga: (u, dobra) => 1.02 + 0.1 * gau(u - 0.03, 0.07) + 0.05 * u + 0.17 * dobra * Math.sin((u - 0.5) * 46) * gau(u - 0.5, 0.1) };
 export const NOVO: Partial<Def> = { glasses: undefined, girth: CINT, neck: 0.172, hand: 1.05, aR: 0.09, lR: 0.095, face: { ...GIL8.face, nose: 0, brow: "rgba(0,0,0,0)", bw: 0.001, pesada: 0.9, rx: 0.067, ry: 0.1, my: 0.268, bags: 0.4 } };
