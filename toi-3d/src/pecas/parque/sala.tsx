@@ -8,7 +8,7 @@ import { PI, V3, mix, rnd } from "../../v4/num";
 import { Caixa, Cano, Copias, P, Torno, geo, superficie } from "../formas";
 import { Amb, Ambiente } from "../luz";
 import { mat } from "../materia";
-import { Lampadas } from "./moldura";
+import { Dir } from "../../v4/luz";
 
 const RS = 10.4, HP = 5.0, HT = 7.4, NP = 14;
 const tela = (w: number, h: number, f: (g: CanvasRenderingContext2D) => void) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d")!); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -24,9 +24,9 @@ const estrelaT = uma(() => tela(1024, 1024, (g) => { g.translate(512, 512); cons
 const estrelaM = uma(() => new THREE.MeshStandardMaterial({ map: estrelaT(), transparent: true, depthWrite: false, roughness: 0.62, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
 const Assoalho: React.FC = () => (<>
   <Copias geo={geo("tab-u", () => new RoundedBoxGeometry(1, 1, 1, 1, 0.03))} ms={tabuas() as any} m="tabua" c="#ffffff" o={{ eixo: 2, cf: 0.8, gasto: 0.35, mancha: 1, varia: 0.2, vz: [0.35, 0.28], r: [0.34, 0.74], sob: "#c79a74" }} sh={false} />
-  <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.045, 0]}><circleGeometry args={[RS + 0.4, 48]} /><meshBasicMaterial color="#120b16" /></mesh>
+  <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.06, 0]}><ringGeometry args={[0.01, RS + 0.4, 48, 14]} /><meshBasicMaterial color="#120b16" /></mesh>
   <Copias geo={GEO.sphL} ms={pregos() as any} m="ferro" c="#5a5360" o={{ m: 0.1 }} sh={false} />
-  <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.0045, 0]} material={estrelaM()} receiveShadow><planeGeometry args={[4.4, 4.4]} /></mesh></>);
+  <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.0045, 0]} material={estrelaM()} receiveShadow><planeGeometry args={[4.4, 4.4, 14, 14]} /></mesh></>);
 
 // ---------- lona ----------
 const LISTRA: [string, string] = ["#3a3f7c", "#7a3350"];
@@ -79,4 +79,5 @@ export const SalaParque: React.FC<{ t: number; acende?: number; longe?: boolean 
 /** o que o vidro, o ouro e o verniz refletem lá dentro: anel de lâmpada morna, fresta fria no alto */
 export const AMB_ESPELHOS: Amb = { ceu: "#454b86", meio: "#5d4a78", chao: "#4a3038", i: 0.62, luzes: [...Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 2 * PI; return [[Math.sin(a), 0.16 + 0.1 * (i % 2), Math.cos(a)], [0.16, 0.5], "#ffc27a", 9] as [V3, [number, number], string, number]; }), [[-0.35, 1, 0.3], [0.5, 0.9], "#cfdcff", 9], [[0.5, 0.9, -0.5], [0.25, 0.7], "#b8c8ff", 6]] };
 export const AmbienteEspelhos: React.FC = () => <Ambiente a={AMB_ESPELHOS} />;
-void Lampadas; void mat;
+/** a luz da sala: fria do respiro do teto, morna do varal. Serve à sala, ao cubo dos vidros e ao filme */
+export const LuzSala: React.FC<{ fria?: number; morna?: number; sombra?: boolean }> = ({ fria = 1, morna = 1, sombra = true }) => (<><hemisphereLight args={["#b9b4e8", "#7a4a48", 0.9]} />{sombra ? <Dir dir={[-0.35, 1, 0.45]} alvo={[0, 0.8, 0]} c="#dfe6ff" i={1.5 * fria} r={7} far={40} sombra mole={0.35} /> : <directionalLight position={[-3.5, 10, 4.5]} intensity={1.5 * fria} color="#dfe6ff" />}<pointLight position={[0, 4.6, 0]} color="#ffbe78" intensity={26 * morna} distance={14} decay={1.6} /></>);
