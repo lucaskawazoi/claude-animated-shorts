@@ -7,7 +7,7 @@ import { bocaB, corado, cores, gotaB, olhoB, sobrB, vapor } from "./bonitas";
 const S = Math.sin;
 
 /** bocejo: a boca toma a cara, o olho vira risco com água no canto, o topete se espreguiça. `cf` de 0 a 1 em 12 quadros, segura, volta em 6 */
-CARETAS.bocejo = { cabelo: { murcha: 0.35, vento: 0.2 },
+CARETAS.bocejo = { semNariz: true, cabelo: { murcha: 0.35, vento: 0.2 },
   grupo: (k, t) => ({ p: [0, 0.03 * k + 0.008 * k * S(t * 5), 0], r: [-0.16 * k, 0, 0.05 * k], s: [1 - 0.02 * k, 1 + 0.06 * k, 1] }),
   pele: (g, d, k) => { for (const s of [-1, 1]) corado(g, s * 0.35, 0.08, 0.12, 0.8 * cl(k), false); },
   casca: (g, d, k, t) => { const { I, p } = cores(d), q = cl(k); for (const s of [-1, 1]) { risco(g, [[s * 0.085, -0.075], [s * 0.15, -0.035], [s * 0.225, -0.035], [s * 0.305, -0.095]], 0.05, I, 0.3, 0.3); risco(g, [[s * 0.075, -0.115], [s * 0.1, -0.09]], 0.02, I, 0.4, 0.4); gotaB(g, s * 0.355, -0.035 + 0.01 * S(t * 6 + s), 0.036, I, s * -0.45); }
