@@ -2,6 +2,8 @@
 // As duas cores dele são as do menino, trocadas: cardigã laranja, camisa verde-água. A cotoveleira é um pedaço do moletom velho, com o raio ainda bordado.
 // Tênis branco igual ao dele, já creme, com dois nós. No pulso, o relógio parado às 4h12.
 // Nome no motor: VELHO (a avó já é `AVO`). Quem desenha é o TP7; os outros filmes só importam.
+import { arte2 } from "../pecas/arte";
+import { RelogioPulso } from "../pecas/avos/pulso";
 import React from "react";
 import * as THREE from "three";
 import { G, ell } from "../paint";
@@ -96,7 +98,7 @@ const mostT = (h: number, m: number) => desenho(`mostrador-${h}-${m}`, 0.2, 0.2,
   const am = (m / 60) * 2 * PI, ah = ((h % 12) / 12 + m / 720) * 2 * PI; g.lineWidth = 0.016; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.sin(ah) * 0.043, -Math.cos(ah) * 0.043); g.stroke(); g.strokeStyle = "#e23b46"; g.lineWidth = 0.011; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.sin(am) * 0.066, -Math.cos(am) * 0.066); g.stroke(); g.fillStyle = INK; g.beginPath(); ell(g, 0, 0, 0.009, 0.009); g.fill(); g.strokeStyle = "rgba(120,140,190,0.55)"; g.lineWidth = 0.004; g.beginPath(); g.moveTo(-0.05, -0.055); g.lineTo(-0.012, 0.004); g.lineTo(0.004, 0.05); g.stroke(); });
 /** hora no mostrador: 4h12 até o minuto em que ele anda */
 export const Hora = React.createContext<[number, number]>([4, 12]);
-export const Relogio: React.FC<{ s?: number }> = ({ s = 1 }) => { const [h, m] = React.useContext(Hora); return (<group scale={s}><TM geo={GEO.cyl} c={VERDE} s={[0.2, 0.062, 0.2]} ol={0.7} /><group position={[0, 0, 0.1]}><TM geo={GEO.cyl} c="#f0b93a" r={[PI / 2, 0, 0]} s={[0.205, 0.045, 0.205]} ol={0.8} /><mesh position={[0, 0, 0.0245]} material={toonM("#ffffff", "soft", mostT(h, m))}><circleGeometry args={[0.093, 40]} /></mesh><TM geo={GEO.sphL} c="#f0b93a" p={[0.112, 0, 0]} s={0.034} ol={0.6} /></group></group>); };
+const RelogioHoje: React.FC<{ s?: number }> = ({ s = 1 }) => { const [h, m] = React.useContext(Hora); return (<group scale={s}><TM geo={GEO.cyl} c={VERDE} s={[0.2, 0.062, 0.2]} ol={0.7} /><group position={[0, 0, 0.1]}><TM geo={GEO.cyl} c="#f0b93a" r={[PI / 2, 0, 0]} s={[0.205, 0.045, 0.205]} ol={0.8} /><mesh position={[0, 0, 0.0245]} material={toonM("#ffffff", "soft", mostT(h, m))}><circleGeometry args={[0.093, 40]} /></mesh><TM geo={GEO.sphL} c="#f0b93a" p={[0.112, 0, 0]} s={0.034} ol={0.6} /></group></group>); };
 const Mao: NonNullable<Pessoa["Mao"]> = ({ h, s, k = 1, lod }) => { const cic = React.useContext(Marcas).mao ?? 1; return (<><MaoComum h={h} s={s} c="#ffffff" k={k} lod={lod} />{lod < 2 ? <>{s > 0 ? <group position={[0, -0.075, 0]}><Relogio /></group> : null}<group position={[s * 0.03, 0.09 * k, (h === "aberta" || h === "solta" ? 0.069 : 0.086) * k]} rotation={[0, 0, 0.5]}><Cicatriz p={[0, 0, 0]} s={0.42} k={cic} /></group></> : null}</>); };
 
 export const CORPO: Pessoa = { forma, perfil: 0.4, Cabelo, Extras, Gola, Mao, blusa: blusaM, manga: mangaM, punho: punhoM, perna: pernaM,
@@ -104,3 +106,4 @@ export const CORPO: Pessoa = { forma, perfil: 0.4, Cabelo, Extras, Gola, Mao, bl
 /** a ficha dele nasce da do herói: mesmo rosto, mesma pele, mesma tinta */
 export const VELHO: Def = { ...E8.HEROI, id: "velho", pessoa: CORPO, k: 0.6, leg: 0.7, torso: 0.9, sh: 0.32, arm: 0.92, aR: 0.092, lR: 0.094, girth: 0.92, depth: 0.86, hand: 1.08, manga: 0.88, hood: false, cord: undefined, kind: "sweater", nos: true, segredos: false, semRaio: false,
   top: LAR, topD: LAR_E, legs: "#5d5a92", shoe: "#fbeecb", shoeD: "#f5892a", hair: "nenhum" as any, hairC: CAB, hairD: CAB_E, paint: "liso", face: { ...E8.HEROI.face, rx: 0.069, ry: 0.112, my: 0.275, bags: 0.22, brow: "rgba(0,0,0,0)", bw: 0.001, blush: 0.25, plaster: true } };
+export const Relogio: React.FC<{ s?: number }> = ({ s = 1 }) => { const [h, m] = React.useContext(Hora); return arte2() ? <RelogioPulso s={s} h={h} m={m} /> : <RelogioHoje s={s} />; };
