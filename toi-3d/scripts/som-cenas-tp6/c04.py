@@ -1,5 +1,21 @@
 # Cena 4 · a briga silenciosa. O relógio é o ronco da avó, de quatro em quatro segundos, contado da palavra «Agora»: só dentro dele alguma coisa faz barulho. Fora dele, pelo, pena e respiração presa.
 _rk = lambda n: W("4.6", "agora") + 4.0 * n
+# 4n: a porta da escolinha. A trilha corre com o puxa-puxa e cala quando ele sai do batente; quem fala, fala no silêncio
+trilha("7079b8db22", q("4n1", 0.05), q("4n2", 0.0), 24.0, M + 1.5, 0.08, 0.05); trilha("7079b8db22", q("4n3", 0.0), fim("4.0b") + 0.02, 40.0, M + 3, 0.05, 0.03)
+for _k in range(3): poe(q("4n1", 0.1 + 0.766 * _k), toc(210, 0.16), -9, nome="a porta treme"); poe(q("4n1", 0.16 + 0.766 * _k), toc(320, 0.1), -13); poe(q("4n1", 0.2 + 0.766 * _k), nhec(1.5, 0.35), -17, nome="maçaneta geme")
+for _k in range(3): poe(q("4n2", 0.12 + 0.766 * _k), tum(120, 0.3, 0.08), -11, nome="por dentro, abafado")
+poe(q("4n2", 0.05), bafo(1.8, 1.6), -27, nome="o Teo respira"); poe(q("4n2", 1.2), apito(760, 620, 0.22), -22, nome="soluço")
+for _k in range(2): poe(q("4n3", 0.15 + 0.85 * _k), borracha(95, 190, 0.6), -12, nome="todo mundo puxa")
+poe(fim("4.0b") + 0.02, estalo(0.2, 500, 6500, 0.02), -5, nome="escapou", heroi=True)
+for _k in range(5): poe(fim("4.0b") + 0.28 + 0.045 * _k, tum(70 + 14 * _k, 0.3, 0.08, 0.4), -9 - _k, nome="caem um a um")
+for _k in range(3): poe(q("4n4", 0.08 + 0.2 * _k), esfrega(0.12, 3, (400, 2600)), -18, nome="passo dormindo")
+poe(q("4n4", 0.76), estalo(0.3, 180, 5200, 0.05), -2, nome="a porta sai da parede", heroi=True); poe(q("4n4", 0.78), tum(42, 0.8, 0.25, 0.4), -4); poe(q("4n4", 0.86), rola(0.6), -10, nome="arrasta"); poe(q("4n4", 1.32), toc(150, 0.2), -8, nome="encosta a porta")
+for _k in range(5): poe(q("4n4", 0.95 + 0.11 * _k), toc(1500 - 170 * (_k % 3), 0.03), -21, nome="migalha de parede")
+for _k in range(3): poe(W("4.0c", "abria") + 0.1 + 0.13 * _k, toc(520 - 90 * _k, 0.09), -10, nome="queixo cai", heroi=True)
+poe(q("4n6", 0.72), acorde([(0, 784), (0.1, 988), (0.22, 1318)], 1.6), -13, nome="o Teo vê", heroi=True)
+trilha("c27f926899", q("4n6", 0.7), q("4a1", 0.0), 6.0, M + 2, 0.5, 0.3)
+for _k in range(8): poe(q("4n7", 0.05 + 0.33 * _k), toc(300 if _k % 2 else 260, 0.06), -20, nome="passos dos dois")
+poe(q("4n7", 0.55), apito(500, 760, 0.16), -17, nome="opa"); poe(q("4n7", 0.78), mola(420, 0.25), -14, nome="segura")
 trilha("7079b8db22", q("4a1", 0.15), W("4.1", "bate") - 0.1, 8.0, M + 1.5, 0.3, 0.05); trilha("7079b8db22", q("4b1", 0.2), W("4.3", "lado") - 0.2, 16.0, M + 1, 0.4, 0.3)
 trilha("7079b8db22", q("4e1", 0.0), W("4.5", "espera") - 0.1, 30.0, M + 1, 0.2, 0.06)
 trilha("7079b8db22", q("4f1", 0.0), W("4.7", "travesseirada") - 0.55, 40.0, M + 3, 0.05, 0.05); trilha("7079b8db22", W("4.10", "correm") - 0.1, _rk(3) - 0.3, 48.0, M + 3.5, 0.08, 0.06); trilha("7079b8db22", q("4i1", 0.25), W("4.12", "levanta") - 0.05, 60.0, M + 1.5, 0.4, 0.12)

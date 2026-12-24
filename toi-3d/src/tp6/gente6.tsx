@@ -6,6 +6,7 @@ import { troca } from "./arte/troca";
 import { arte2 } from "../pecas/arte";
 import { PIJAMA } from "../pecas/roupa/pijama";
 import { PIJAMA_LIA, Pantufa as PantufaQ } from "../pecas/roupa/lia-pijama";
+import { vesteUrso } from "../pecas/roupa/urso";
 import React from "react";
 import * as THREE from "three";
 import { G, ell } from "../paint";
@@ -62,8 +63,10 @@ const CapuzUrso: NonNullable<Pessoa["Cabelo"]> = ({ sx, sz, tu, gira = 0 }) => (
   {[-1, 1].map((s) => <group key={s} position={[s * 0.36, 0.46, 0.03]} rotation={[0.1 + 0.25 * sz, 0, -s * 0.5 - sx * 0.3]}><TM geo={GEO.sphM} c="#ffffff" mat={pelucia("capuz", URSO, 2, 1)} s={[0.29, 0.29, 0.15]} /><mesh geometry={GEO.sphM} material={toonM("#ffb3a0")} position={[0, -0.01, 0.045]} scale={[0.17, 0.17, 0.09]} /></group>)}
   <group rotation={[0, gira * 0.5, 0]}><Raio p={[0.03, 0.32, 0.395]} r={[0.35 + sz * 0.5, 0, -0.18 - sx * 0.6]} s={0.62} c="#2b2764" b={0.35 + sx + tu} /></group></>);
 const golaUrso: NonNullable<Pessoa["Gola"]> = () => <TM geo={GEO.tor} c={URSO_E} r={[PI / 2 - 0.12, 0, 0]} s={[0.34, 0.31, 1.1]} />;
-export const EU3: Def = { ...HEROI, id: "eu6b", k: 0.415, headK: 1.12, leg: 0.34, torso: 0.56, sh: 0.235, hip: 0.13, arm: 0.54, aR: 0.088, lR: 0.1, girth: 0.82, depth: 0.88, hand: 0.86, maoMin: 0.3, hood: false, cord: undefined, segredos: false, nos: false, top: URSO, topD: URSO_E, legs: URSO, face: { ...HEROI.face, rx: (HEROI.face.rx ?? 0.08) * 1.12, ry: (HEROI.face.ry ?? 0.13) * 1.06, blush: 0.45, plaster: false },
+/** o pijama de urso é o da diretora do elenco (`src/pecas/roupa/urso.tsx`); o de antes ficou aqui embaixo só para o desenho antigo */
+const EU3V: Def = { ...HEROI, id: "eu6b", k: 0.415, headK: 1.12, leg: 0.34, torso: 0.56, sh: 0.235, hip: 0.13, arm: 0.54, aR: 0.088, lR: 0.1, girth: 0.82, depth: 0.88, hand: 0.86, maoMin: 0.3, hood: false, cord: undefined, segredos: false, nos: false, top: URSO, topD: URSO_E, legs: URSO, face: { ...HEROI.face, rx: (HEROI.face.rx ?? 0.08) * 1.12, ry: (HEROI.face.ry ?? 0.13) * 1.06, blush: 0.45, plaster: false },
   pessoa: { ...HP, Cabelo: (p) => (arte2() ? <CapuzUrsoN {...p} /> : <CapuzUrso {...p} />), roupa2: ROUPA_URSO, Extras: undefined, Gola: golaUrso, Pe: ({ i }) => <PeMeia nu={i === 0} c="#4f9df0" k={1.02} />, blusa: ursoBlusa, manga: () => pelucia("manga", URSO), punho: () => pelucia("punho", URSO_E, 1, 0.25), perna: () => pelucia("perna", URSO), Barra: undefined } };
+export const EU3: Def = { ...vesteUrso(EU3V), id: "eu6u" };
 
 // ---------------- a Lia: pijama de nuvem azul com debrum rosa, pantufa de pato ----------------
 const CEU = "#8fd0ff";
