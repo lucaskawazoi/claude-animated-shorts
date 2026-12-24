@@ -36,7 +36,8 @@ export const Rua: React.FC<{ hora: Hora7; apagada?: boolean }> = ({ hora, apagad
   <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[80, 60, 16, 12]} /><meshToonMaterial color={n ? "#8c8ad2" : "#8fb4f2"} /></mesh>
   <Predio p={[-8.6, -1, -10]} n={4} w={7} d={6} c="#ff9f7a" luz={L} /><Predio p={[9.0, -1, -10]} n={4} w={7} d={6} c="#ffd27a" luz={L} /><Predio p={[-4.4, -5.4, -19]} n={3} w={7} d={6} c="#c9a6ff" luz={L} /><Predio p={[3.0, -6.6, -20]} n={3} w={7} d={6} c="#ff9fc0" luz={L} />
   {n && !apagada ? <><pointLight position={[-6.5, 4.5, -4.5]} color="#ffcf7d" intensity={26} distance={12} /><pointLight position={[7, 4.5, -4.5]} color="#ffcf7d" intensity={26} distance={12} /><pointLight position={[-0.5, 3.5, -13]} color="#ffcf7d" intensity={30} distance={14} /></> : null}</>); };
-const emPe = (hora: Hora7) => (c: Ctx): Saida => { const n = hora === "madruga", cam: Cam = { p: [0, 1.34, 4.5], l: [0, 1.42, 0], fov: 36 };
+/** a gente da capa, sem o lugar: os sete gritando, o avô com o sino em cima e ele dormindo no meio */
+export const GenteCapa: React.FC<{ c: Ctx; cam: Cam }> = ({ c, cam }) => {
   const h = { p: P0({ ...F.dormindo, ...seco, nr: 0.2, np: 0.1, ny: 0.05, mo: 0.24, mc: 0.35, m0: [0.12, -0.96, 0.12], m1: [0.12, -0.96, 0.12], h0: "solta", h1: "solta", cr: 0.05, sh: -0.2, tu: 0.62, blush: 0.35 }), w: { pos: [0, 0, 0.75] as V3, ry: 0.06, k: 1.0 } };
   const MAO: V3 = [-0.78, 2.26, 0.8];
   const v = { p: P0(berra(0.6, { m1: [0.42, 0.98, 0.35], h1: "punho", m0: [0.2, -0.8, 0.1], h0: "aberta", nr: -0.12, ny: 0.05 })), w: { pos: [-1.3, -0.04, 0.35] as V3, ry: 0.55, k: 0.88, w1: [MAO, 1] as [V3, number] } }, sv = mundo(solve(VELHO, v.p, v.w), 1, 0.02);
@@ -47,9 +48,10 @@ const emPe = (hora: Hora7) => (c: Ctx): Saida => { const n = hora === "madruga",
     [DUDA, [1.86, 0, 0.55], -0.65, berra(-0.6, both([0.42, 0.02, 0.55], "aberta")), { k: 0.8 }],
     [GilE, [0.52, 0.42, -0.9], -0.25, berra(-0.3, { np: 0.1, gy: -0.2 }), {}],
     [AvoE, [-1.72, 0.05, 1.0], 0.6, berra(0.6, { gy: 0.2 }), { k: 0.58 }]];
-  return { cam, luz: <><Luz7 hora={hora} alvo={[0, 1.4, 0.4]} r={4} k={n ? 1.9 : 1} dir={[-0.4, 0.8, 1]} />{n ? <pointLight position={[0.2, 1.9, 3.6]} color="#ffe3d0" intensity={6} distance={6} /> : null}</>, foco: 3.8, faixa: 6, boke: 0.8, ao: 0.16, sat: 0.2, contraste: 0.1, vin: 0.06, nevoa: n ? ["#3b3fb0", 12, 60] : ["#bfe6ff", 14, 60],
-    nos: (<><Rua hora={hora} /><Povo G={G} cam={cam.p} t={c.t} /><Vivo d={VELHO} at={() => v} t={c.t} t0={0} cam={cam.p} q={1800} seed={3} semMola vida={0} /><Traco.Provider value={0.012}><SinoMao p={sv} r={[0.35, 0, 0.75]} s={0.86} /></Traco.Provider>
-      <Vivo d={HEROI} at={() => h} t={c.t} t0={0} cam={cam.p} q={2048} seed={1} semMola vida={0} ol={0.95} /><Bolha p={[0.2, 1.42, 1.5]} s={0.34} /></>), dom: null }; };
+  return <><Povo G={G} cam={cam.p} t={c.t} /><Vivo d={VELHO} at={() => v} t={c.t} t0={0} cam={cam.p} q={1800} seed={3} semMola vida={0} /><Traco.Provider value={0.012}><SinoMao p={sv} r={[0.35, 0, 0.75]} s={0.86} /></Traco.Provider>
+      <Vivo d={HEROI} at={() => h} t={c.t} t0={0} cam={cam.p} q={2048} seed={1} semMola vida={0} ol={0.95} /><Bolha p={[0.2, 1.42, 1.5]} s={0.34} /></>; };
+const emPe = (hora: Hora7) => (c: Ctx): Saida => { const n = hora === "madruga", cam: Cam = { p: [0, 1.34, 4.5], l: [0, 1.42, 0], fov: 36 };
+  return { cam, luz: <><Luz7 hora={hora} alvo={[0, 1.4, 0.4]} r={4} k={n ? 1.9 : 1} dir={[-0.4, 0.8, 1]} />{n ? <pointLight position={[0.2, 1.9, 3.6]} color="#ffe3d0" intensity={6} distance={6} /> : null}</>, foco: 3.8, faixa: 6, boke: 0.8, ao: 0.16, sat: 0.2, contraste: 0.1, vin: 0.06, nevoa: n ? ["#3b3fb0", 12, 60] : ["#bfe6ff", 14, 60], nos: <><Rua hora={hora} /><GenteCapa c={c} cam={cam} /></>, dom: null }; };
 const CAPAS = [emPe("madruga"), emPe("manha")];
 export const N_CAPAS10 = CAPAS.length;
 export const Capas10: React.FC = () => { const fr = useCurrentFrame(), { width, height } = useVideoConfig(), [h] = useState(() => delayRender("fonte da capa")), [ok, poe] = useState(false);
