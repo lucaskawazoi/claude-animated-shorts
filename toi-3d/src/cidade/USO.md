@@ -23,6 +23,8 @@ Imports (caminhos de quem está em `exemplos/`; de `src/tp5/` são `../cidade/ce
 | **quem mora ali agir** | `deixas: { "noraFeira.conta": 1.2 }` = aos 1,2 s deste plano; vale para os planos seguintes; `99` = aqui ela ainda não agiu. Lista abaixo |
 | **rua vazia, ou cheia** | `semGente: NINGUEM`, ou `sem: ["transito", "passeio"]`; ver «Rua cheia, rua vazia» |
 | **um lugar vazio, de pé** | `semGente: ["escola"]`: some quem mora ali. Na escola ficam os móveis (carteira, mesa, pote), e das 18h42 às 6h18 ela já se esvazia sozinha; nos outros lugares fica só o que não se mexe. `sem: ["escola"]` tira o lugar inteiro (a cena traz o seu) |
+| **a casa dele fora do chão** | `sem: ["casa-dele"]` tira só ela (o jardim, a cerca e a rua ficam) e `<TerrenoDaCasa />` põe terra, cano pingando, capacho e a chave de luz em pé no lugar. `<CasaSolta t={c.t} p={…} r={…} />` é a casa inteira, com raízes e torrões por baixo, onde você quiser: zero no chão, no meio da frente, que olha para +z. Os dois de `../lugares/casa-dele`; exemplo em `exemplos/provas.tsx` |
+| **o sol onde eu preciso** | `sol: [90, 4]` no que o plano devolve: graus do leste para o sul (0 leste, 90 sul e mar, 180 oeste) e altura. Baixo, ele faz um caminho de luz na água. `ar: 0.4` afina a névoa para a cidade inteira ficar nítida de longe |
 | **chão molhado** | `molha: 1` no que o plano devolve (0 a 1). Chuva caindo não existe: só o asfalto brilha |
 | **dentro de casa** | `exp: 1.2` a `1.5` (a pupila abre). `luz: <pointLight … />` é luz A MAIS, de lâmpada |
 | **cidade sem luz** | `acesa: 0` apaga as janelas; 0,6 é uma noite normal |
@@ -38,7 +40,8 @@ Imports (caminhos de quem está em `exemplos/`; de `src/tp5/` são `../cidade/ce
 
 ## Rua cheia, rua vazia
 O trânsito já vem ligado e muda com a hora: 109 carros às 7h, 56 ao meio-dia, 112 às 18h, 35 às 21h, 7 às 3h. **Os carros trocam às 5h, 10h, 15h, 20h30 e 23h30: nenhum plano atravessa uma dessas horas.**
-- **A cidade inteira sem ninguém:** `semGente: NINGUEM` (de `../cena`). Ficam ruas, casas, barracas e árvores; some tudo o que se mexe. Sobram os pássaros altos no céu e uns rostos pintados atrás das janelas: olhe o seu quadro.
+- **A cidade inteira sem ninguém:** `semGente: NINGUEM` (de `../cena`). Ficam ruas, casas, barracas, árvores, a cachoeira, a roda-gigante girando e os cisnes; somem as pessoas, os carros e os rostos pintados atrás das janelas.
+- **Ela já se esvazia sozinha:** depois das 20h30 ninguém brinca na rua de casa; das 23h30 às 5h não há ninguém no mercado, nas praças, no lago nem no teatro; a escola fica vazia das 18h42 às 6h18. A casa dele acende às 18h e apaga às 23h20; a luz da cozinha fica acesa a noite toda, para a mãe, que chega às 7h15.
 - **Só mais vazia:** `sem: ["transito", "passeio"]` tira os carros e quem anda na calçada. Na avenida ainda ficam ônibus e pedestres: some `"avenida"`. Na rua de casa e na esquina dos patos a gente é da cena `casa`: `semGente: ["casa"]`. De noite, sem trânsito, o facho dos carros da avenida volta com `<FaroisDaAvenida t={c.t} cam={cam.p} noite={1} />` (de `../lugares/transito`).
 - **Cheia, para ver passar** (desfile, corrida, fogos): gente em pé na calçada, que segue com a cabeça quem passa.
 ```tsx
@@ -46,6 +49,7 @@ O trânsito já vem ligado e muda com a hora: 109 carros às 7h, 56 ao meio-dia,
 <Plateia t={c.t} cam={cam.p} rua="Avenida" de={-232} ate={-95} olha="ceu" branco={0.75} faisca={0.3} />   // ano-novo; `filas={3}` pede sem: ["passeio"]
 ```
 - **De noite:** a feira acende os varais de lâmpada; na avenida, poste, vitrine, roda-gigante e uns 4 em cada 10 apartamentos acendem sozinhos; `acesa: 0.9` acende quase todos.
+- **De perto:** quem anda na rua a menos de 10 m da câmera já vira boneco inteiro sozinho (rosto, mão, roupa). Personagem com fala continua sendo seu, por cima.
 - **Gente do trânsito que aceita câmera** (`olha:` do `voa`): `professora` `avo-dirigido` `irmao-puxado` `chuta-lata` `fiscal-da-rua` `sonambulo` (3h) `noiva-tarde` `pata-manha`.
 
 **Relógio da torre à meia-noite.** Os ponteiros marcam a `hora` do plano; de noite o mostrador é escuro. Acenda com uma lâmpada (plano sem `lugar`; 14 de perto, 40 de longe):
@@ -73,7 +77,7 @@ Laje de prédio é plana (10,29 · 13,39 · 16,49…, um andar = 3,1). **7,99 e 
 
 ## Não faça
 - `Sol`, `LuzQuarto`, céu ou névoa da v4 dentro do plano: já existe um sol, e viram dois. Hook dentro da função do plano.
-- Pôr o herói onde ele já está: a cidade tem **Lia** no ônibus da avenida, **Teo** na porta de casa, **dona Nora** no mercado, a **mãe** embaixo da ponte, **Duda, Gil e o herói na carteira** da escola. Filmando a escola, `semGente: ["escola"]` e traga a sua turma.
+- Pôr alguém do elenco onde a cidade já o tem: a cidade tem **Lia** no ônibus da avenida, **Teo** na porta de casa, **dona Nora** no mercado, a **mãe** embaixo da ponte, **Duda, Gil e o herói na carteira** da escola. Sua cena traz a Nora na feira? `some: ["nora"]` no plano tira só a da cidade (vale para `lia` `teo` `avo` `mae` `duda` `gil`). Filmando a escola por dentro, `semGente: ["escola"]` e traga a sua turma.
 - Letra na imagem · mão com um dedo só esticado (`h: "aberta"`; nunca `aponta` nem `joia`) · boneco sem `foco` em close · pé longe do chão (use `teto`) · câmera dentro de barraca, árvore ou poste (veja antes com `ver.sh`).
 - Mudar `t0` sem mexer no resto: o tempo da rua corre com o do filme. Para outra gente passando na mesma cena, `base={120}` no `FilmeCidade`.
 - `rm -rf` em script: a sessão trava pedindo licença. Nome novo a cada prova.
