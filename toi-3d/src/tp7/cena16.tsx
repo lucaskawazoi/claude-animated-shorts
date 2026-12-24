@@ -18,7 +18,7 @@ import { AVO7 } from "./velho";
 import { Chuva7, Mala7 } from "./coisas7";
 import { Mochila7 } from "./ladeira7";
 import { AltoFalante7, Relogio7, Trem7, Vapor7, sai } from "./plataforma7";
-import { Rosquinha } from "../v4/coisas-l5";
+import { Rosquinha } from "./rosca7";
 import { PISO_P as Y } from "./lugares7";
 import { Formiga } from "./cena01";
 type S = { p: Pose; w: World };

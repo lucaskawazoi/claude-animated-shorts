@@ -10,7 +10,10 @@ import { Def, F, M, P, Pose, PoseP, W3, World, anda, blend, corre, seq, soma } f
 import { Vivo } from "../v4/palco";
 import { Poeira } from "../v4/efeitos";
 import { Pombo } from "../v4/coisas-l1";
-import { Confeito, PADEIRO, Padaria, Rosquinha, Touca } from "../v4/coisas-l5";
+import { Confeito, PADEIRO, Padaria, Touca } from "../v4/coisas-l5";
+import { Rosquinha } from "./rosca7";
+import { arte2 } from "../pecas/arte";
+import { Barraca } from "../pecas/avos/barraca";
 import { CORREDORA, PASSANTES, PINTOR } from "../cidade/moradores";
 import { pisoAv } from "../cidade/mapa";
 import { Nuca, Raio, domo } from "../v4/ator";
@@ -71,7 +74,7 @@ const lousaT = (n: number) => desenho(`lousa7-${n}`, 0.7, 0.5, 500, (g: G) => { 
 const toldoT = () => desenho("toldo7", 4.6, 0.8, 300, (g: G) => { for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? "#fff6e4" : "#ff9cc2"; g.fillRect(-2.3 + (i * 4.6) / 12, -0.4, 4.6 / 12 + 0.01, 0.8); } g.fillStyle = "rgba(90,50,120,0.14)"; g.fillRect(-2.3, 0.2, 4.6, 0.2); });
 /** `<Barraca7 lado="L" t={c.t} nos={1} fios={0} />` = segunda (só o gancho). `fios` 1 ou 2 barbantes amarrados; `nos` = tamanho do nó e riscos na lousa (quantas vezes ela já fugiu); `solto` 0..1 abre o gancho;
  *  `arrebenta` = segundos desde o plim de cada fio (negativo ou ausente = inteiro); `rosca` = desenha a rosquinha pendurada (tire quando ela já caiu); `puxa` 0..1 estica o fio */
-export const Barraca7: React.FC<{ lado?: "L" | "O"; t: number; nos?: number; fios?: number; solto?: number; arrebenta?: (number | undefined)[]; rosca?: boolean; puxa?: number }> = ({ lado = "L", t, nos = 1, fios = 0, solto = 0, arrebenta = [], rosca = true, puxa = 0 }) => { const b = BASE[lado], bal = 0.05 * Math.sin(t * 2.1), pend = 0.06 * Math.sin(t * 1.7), yt = PENDE[1] + RR; return (<><group position={b.p} rotation={[0, b.ry, 0]}>
+const Barraca7Hoje: React.FC<{ lado?: "L" | "O"; t: number; nos?: number; fios?: number; solto?: number; arrebenta?: (number | undefined)[]; rosca?: boolean; puxa?: number }> = ({ lado = "L", t, nos = 1, fios = 0, solto = 0, arrebenta = [], rosca = true, puxa = 0 }) => { const b = BASE[lado], bal = 0.05 * Math.sin(t * 2.1), pend = 0.06 * Math.sin(t * 1.7), yt = PENDE[1] + RR; return (<><group position={b.p} rotation={[0, b.ry, 0]}>
   <Cx s={[4.9, 1.5, 2.3]} p={[0, -0.76, -0.12]} c="#a8703f" rd={0.03} />{[-1.6, -0.8, 0, 0.8, 1.6].map((x) => <Cx key={x} s={[0.76, 0.05, 2.36]} p={[x * 1.22, 0.0, -0.12]} c={x ? "#d9a05c" : "#c98d49"} rd={0.015} ol={0.6} />)}<group scale={FB}><Padaria t={t} solto={solto} /></group>
   {/* toldo curto de pano, com a barra em onda; a lousa das fugas; a caneca do padeiro e o gato que mora no pão */}<group position={[0, 5.72, -0.02]} rotation={[-0.95 + 0.03 * Math.sin(t * 1.9), 0, 0]}><mesh position={[0, 0, -0.42]} rotation={[PI / 2, 0, 0]} material={toonM("#ffffff", "soft", toldoT(), { side: THREE.DoubleSide })} castShadow><planeGeometry args={[4.6, 0.8]} /></mesh></group>
   <group position={[-1.72, 1.36, 0.62]} rotation={[-0.16, 0.22, 0]}><Cx s={[0.78, 0.58, 0.05]} c="#8a5a34" rd={0.02} /><mesh position={[0, 0, 0.028]} material={toonM("#ffffff", "soft", lousaT(nos + 2))}><planeGeometry args={[0.7, 0.5]} /></mesh></group>
@@ -213,3 +216,6 @@ export const Avesso7: React.FC<{ u: number; s?: number; t?: number }> = ({ u, s 
 export const colchaoQ = (n: V3, gira = 0): THREE.Quaternion => { const b = V(...n).normalize(), up = Math.abs(b.y) > 0.97 ? V(1, 0, 0) : V(0, 1, 0), c = up.clone().addScaledVector(b, -up.dot(b)).normalize(), a = b.clone().cross(c); return new THREE.Quaternion().setFromAxisAngle(b, gira).multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a, b, c))); };
 /** pegadas que secam: `R` = rota, de `a` até `min(t, b)`; `c` = cor. Um pé de cada lado, cada vez mais fraca */
 export const Pegadas7: React.FC<{ R: (t: number) => { p: V3; ry: number; m: number }; t: number; a: number; b: number; c?: string; passo?: number }> = ({ R, t, a, b, c = AZ, passo = 0.36 }) => { const out: React.ReactNode[] = [], m0 = R(a).m; let k = 0; for (let q = a; q < Math.min(t, b); q += 0.03) { const r = R(q); if (r.m - m0 < k * passo) continue; const s = k % 2 ? 1 : -1, x = r.p[0] + s * 0.11 * Math.cos(r.ry), z = r.p[2] - s * 0.11 * Math.sin(r.ry), f = 1 - 0.55 * cl((q - a) / (b - a)); out.push(<mesh key={k} geometry={GEO.sphL} material={toonM(c, "soft")} position={[x, chao7(x, z) + 0.006, z]} rotation={[0, r.ry + s * 0.2, 0]} scale={[0.13 * f, 0.012, 0.27 * f]} />); k++; } return <>{out}</>; };
+/** arte 2: a barraca de verdade, com a mesma rosquinha pendurada no mesmo gancho */
+export const Barraca7: typeof Barraca7Hoje = (x) => { if (!arte2()) return <Barraca7Hoje {...x} />; const { lado = "L", rosca = true, ...o } = x, b = BASE[lado], pend = 0.06 * Math.sin(o.t * 1.7), bal = 0.05 * Math.sin(o.t * 2.1);
+  return (<><group position={b.p} rotation={[0, b.ry, 0]}><Barraca {...o} /></group>{rosca ? <group position={daBarraca(lado, PENDE)} rotation={[pend * (lado === "L" ? -1 : 1), lado === "L" ? PI : 0, 0]}><Rosquinha s={RS} giro={0.35 + bal * 0.6} /></group> : null}</>); };

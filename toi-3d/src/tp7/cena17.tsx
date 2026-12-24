@@ -8,7 +8,7 @@ import { PI, V3, add3, cl, ease, mix, mix3, rnd, sm } from "../v4/num";
 import { P0, loc } from "../v4/util-l2";
 import { GEO, TM } from "../v4/malha";
 import { Pombo } from "../v4/coisas-l1";
-import { Rosquinha } from "../v4/coisas-l5";
+import { Rosquinha } from "./rosca7";
 import type { Plano7 } from "./ep7";
 import { em, palavra } from "./tempo";
 import { CurativosCorpo, DUDA, EUAZUL, LIA2, Sexta, TEM, TEO, VOS, VOZINHA7, Vo } from "./gente7";

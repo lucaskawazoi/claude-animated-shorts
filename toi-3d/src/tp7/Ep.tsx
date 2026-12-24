@@ -16,8 +16,9 @@ const L: Plano7[][] = [C01, C02, C03, C04, C05, C06, C07, C08, C09, C10, C11, C1
 export const INI = L.map((_, i) => (i ? Math.max(0, LINHAS.find((l) => l.c === String(i + 1).padStart(2, "0"))!.a - 0.3) : 0));
 const cartao = (n: number): Plano7 => ({ id: `vazia-${n}`, t0: INI[n], f: () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#2f86e6", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#fff", fontWeight: 800 }}>{n + 1}</AbsoluteFill> }) });
 /** plano na plataforma = o que esvazia «soltos» e tem a cena 13 em diante: leva o banco junto; na arte 2, troca a plataforma da cidade pela nova */
-const naEstacao = (p: Plano7) => !!p.cidade && Number(p.id.slice(0, 2)) >= 13 && !!p.semGente?.includes("soltos");
-const veste = (p: Plano7): Plano7 => ({ ...p, sem: naEstacao(p) && ARTE7 === 2 ? [...(p.sem ?? []), "estacao-plataforma"] : p.sem, f: (c: any) => { const s = p.f(c); return { arte: ARTE7, ...s, nos: naEstacao(p) ? <>{s.nos}<Banco7 />{ARTE7 === 2 ? <group position={MUNDO}><Plataforma t={c.t} /></group> : null}</> : s.nos }; } });
+export const naEstacao = (p: Plano7) => !!p.cidade && Number(p.id.slice(0, 2)) >= 13 && !!p.semGente?.includes("soltos");
+export const Estacao7: React.FC<{ t: number }> = ({ t }) => <group position={MUNDO}><Plataforma t={t} /></group>;
+const veste = (p: Plano7): Plano7 => ({ ...p, sem: naEstacao(p) && ARTE7 === 2 ? [...(p.sem ?? []), "estacao-plataforma"] : p.sem, f: (c: any) => { const s = p.f(c); return { arte: ARTE7, ...s, nos: naEstacao(p) ? <>{s.nos}<Banco7 />{ARTE7 === 2 ? <Estacao7 t={c.t} /> : null}</> : s.nos }; } });
 export const TODOS7: Plano7[] = L.flatMap((l, i) => (l.length ? l.map(veste) : [cartao(i)])).sort((a, b) => a.t0 - b.t0);
 { const ids = new Set<string>(); for (const p of TODOS7) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
 /** plano de cidade (`cidade: true`) é filmado por `FilmeCidade`, com a cidade em volta; os outros, por `Filme`. Os dois recebem a lista inteira: a duração de cada plano é a mesma nos dois */
