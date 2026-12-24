@@ -23,7 +23,7 @@ import { PORTA7 } from "../v4/lugar-rua";
 import { MAE } from "../elenco/adultos";
 import { A, C6, DIZ, PAL, Plano6, Z, pc, pl } from "./t6";
 import { Bicho, CARA, COR, Pele, SegPele } from "./bicho";
-import { Dedao, Luz6 } from "./coisas6";
+import { Dedao, Luz6, MaoMae } from "./coisas6";
 import { EU, LIADIA, LID } from "./gente6";
 import { VO6, vo6 } from "./avo6";
 import { CE, CLI, Quarto6 } from "./quarto6";
@@ -67,9 +67,11 @@ const FechaduraV: React.FC<{ dx?: number; gira?: number }> = ({ dx = 0, gira = 0
 const Fechadura = troca(FechaduraV, FechaduraN);
 const macroCh = (cam: Cam, nos: React.ReactNode, o: Partial<Saida> = {}): Saida => ({ cam, nos, luz: <Luz6 hora="manha" alvo={LARGO} r={0.6} dir={[0.5, 0.8, 0.9]} k={1} porta={0} />, faixa: 0.12, boke: 1.3, ao: 0.16, sat: 0.14, vin: 0.3, foco: [0, -0.05, 0.03], ...o });
 /** a mão da mãe com a chave. `z` = quanto falta para o buraco */
-const MaoChave: React.FC<{ c: C6; cam: Cam; q: V3; giro?: number; bal?: number }> = ({ c, cam, q, giro = 0, bal = 0 }) => (<><Chave p={q} r={[0, 0, giro]} s={0.1} bal={bal} {...({ pende: giro } as object)} /><Ele d={MAE} at={() => ({ p: soma(seq(0, [[0, [F.neutro, { m1: [0.1, 0.0, 0.8], h1: "pinca" }]]]), {}), w: { pos: [q[0] + 0.34, q[1] - 1.12, q[2] + 0.68], ry: PI + 0.35, w1: [[q[0] + 0.005, q[1], q[2] + 0.045], 1] } })} c={c} cam={cam} q={1200} vida={0} semMola /></>);
+const KCH = 0.15;
+/** a mão da mãe com a chave do pato: dedos à vista na cabeça da chave, os dois elásticos da Lia no pulso e a manga arregaçada; `q[2]` conta a profundidade da ponta como antes */
+const MaoChave: React.FC<{ q: V3; giro?: number; bal?: number }> = ({ q, giro = 0, bal = 0 }) => { const z = q[2] + 0.62 * (KCH - 0.1), e = 2.75 + 0.75 * giro; return (<><Chave p={[q[0], q[1], z]} r={[0, 0, giro]} s={KCH} bal={bal} {...({ pende: giro } as object)} /><MaoMae em={[q[0], q[1], z + 0.36 * KCH]} vai={[-0.42, 0.3, -0.86]} eixo={[Math.cos(e), Math.sin(e), 0.12]} D={0.34} /></>); };
 const p15a4 = (c: C6): Saida => { const { tt, x } = c, e = ease("io", cl((tt - 0.05) / (x(PAL("15.3", "porta")) - 0.05))), g = 1.4 * ease("io", cl((tt - x(PAL("15.3", "porta"))) / 0.3)), cam: Cam = { p: [-0.34, 0.12, 0.62], l: [0.02, -0.03, 0.02], fov: 30 };
-  return macroCh(cam, <><Fechadura gira={g} /><MaoChave c={c} cam={cam} q={[0, -0.05, mix(0.3, 0.06, e)]} giro={g} bal={Math.sin(tt * 9)} /></>, { filtro: "saturate(0.92) brightness(1.06)" }); };
+  return macroCh(cam, <><Fechadura gira={g} /><MaoChave q={[0, -0.041, mix(0.3, 0.06, e)]} giro={g} bal={Math.sin(tt * 9)} /></>, { filtro: "saturate(0.92) brightness(1.06)" }); };
 const LOTE = { sem: ["transito", "passeio", "casa-dele"], semGente: ["casa"], hora: 5.92, lugar: ancora(RUA0) };
 const p15a5 = (c: C6): SaidaC => { const { tt, t } = c, cam: Cam = leva(cl(tt / c.d), { p: [3.9, 1.35, 5.4], l: [1.4, 0.55, -0.6], fov: 42 }, { p: [3.6, 1.25, 4.7], l: [1.4, 0.55, -0.6], fov: 42 }); void t; return { cam, nos: <TerrenoDaCasa p={LARGO} />, foco: [1.6, 0.6, -0.2], faixa: 4, boke: 0.9, exp: 1.3 } as SaidaC; };
 
@@ -124,7 +126,7 @@ const p15d1 = (c: C6): SaidaC => { const { tt } = c, cam: Cam = leva(cl(tt / c.d
   return { cam, nos: <NaPorta c={c} cam={cam} dx={0.05} at={at} />, foco: [2.3, 1.2, 0.6], faixa: 2, boke: 1.1, exp: 1.2 } as SaidaC; };
 /** bate do lado do buraco. De novo. Um centímetro */
 const p15d2 = (c: C6): Saida => { const { tt } = c, z = 0.075 + 0.05 * Math.max(0, Math.cos(tt * 11)) * (tt < 0.9 ? 1 : 0.3), cam: Cam = { p: [-0.4, 0.06, 0.3], l: [0.03, -0.045, 0.055], fov: 30 };
-  return macroCh(cam, <><Fechadura dx={0.038} /><MaoChave c={c} cam={cam} q={[-0.004, -0.05, z]} bal={Math.sin(tt * 11)} /></>, { tremor: tremor(tt, [[0.14, 0.003], [0.71, 0.003]]) }); };
+  return macroCh(cam, <><Fechadura dx={0.038} /><MaoChave q={[-0.004, -0.041, z]} bal={Math.sin(tt * 11)} /></>, { tremor: tremor(tt, [[0.14, 0.003], [0.71, 0.003]]) }); };
 const p15d3 = (c: C6): SaidaC => { const { tt } = c, cam: Cam = leva(ease("io", cl(tt / c.d)), { p: [3.9, 1.75, 2.0], l: [2.35, 1.3, 0.4], fov: 38 }, { p: [3.7, 1.55, 1.8], l: [2.35, 1.22, 0.4], fov: 36 });
   const at: At = (u) => ({ p: soma(seq(u, [[0, [F.desconfia, { np: 0.2, gy: -0.6, m1: [0.05, 0.1, 0.62], h1: "pinca", m0: [0.2, -0.7, 0.3] }]], [0.45, [F.desconfia, { np: 0.1, nr: 0.18, gy: -0.3 }], 0.2], [1.2, [F.desconfia, { np: 0.05, nr: -0.14, ny: 0.3, gx: 0.6, gy: 0 }], 0.2]]), { m1: [0, 0, 0.0] }), w: { pos: MP, ry: 0.65 + PI / 2 } });
   return { cam, nos: <><NaPorta c={c} cam={cam} dx={0.05} at={at} q={1500} /></>, foco: [2.3, 1.3, 0.8], faixa: 1.4, boke: 1.2, exp: 1.2 } as SaidaC; };
@@ -137,7 +139,7 @@ const p15e1 = (c: C6): SaidaC => { const { tt } = c, s = ease("io", cl(tt / 0.62
   const Junta: React.FC<{ p: V3 }> = ({ p }) => <Pele k={3.6} geo={GEO.sph} p={p} s={[0.72, 0.72, 0.72]} />;
   return { cam, nos: <NaPorta c={c} cam={cam} dx={dx} at={at} q={800}><SegPele a={J0} b={J1} r={0.32} mk="soft" />{s > 0.25 ? <><Junta p={J1} /><SegPele a={J1} b={J2} r={0.33} mk="soft" /></> : null}{s > 0.5 ? <><Junta p={J2} /><Dedao de={J2} ate={T} r={0.34} ol={1.6} unha={[-0.5, 0.6, 0.6]} /></> : null}{Array.from({ length: arte2() ? 0 : 9 }, (_, i) => { const u = (i + 0.5) / 9, q = mix3(J0, J1, u); return <TM key={i} geo={GEO.mecha} c={i % 2 ? COR.ponta : COR.pelo} p={[q[0], q[1] + 0.26 * Math.cos(i * 2), q[2] + 0.26 * Math.abs(Math.sin(i * 2))]} r={[0.6, 0, 1.9]} s={[0.26, 0.44, 0.16]} ol={0.8} />; })}</NaPorta>, foco: [-2, 1.4, 0.4], faixa: 7, boke: 0.6, exp: 1.2, tremor: tremor(tt, [[emp + 0.2, 0.01]]) } as SaidaC; };
 const p15e2 = (c: C6): Saida => { const { tt } = c, k = ease("io", cl((tt - 0.12) / 0.2)), en = ease("out", cl((tt - 0.36) / 0.14)), g = 1.4 * ease("io", cl((tt - 0.55) / 0.15)), cam: Cam = { p: [-0.3, 0.1, 0.5], l: [0.02, -0.04, 0.02], fov: 28 };
-  return macroCh(cam, <><Fechadura dx={mix(0.038, -0.004, k)} gira={g} /><MaoChave c={c} cam={cam} q={[-0.004, -0.05, mix(0.076, 0.045, en)]} giro={g} bal={0.4 * Math.sin(tt * 9)} /></>, { tremor: tremor(tt, [[0.42, 0.004]]) }); };
+  return macroCh(cam, <><Fechadura dx={mix(0.038, -0.004, k)} gira={g} /><MaoChave q={[-0.004, -0.041, mix(0.076, 0.045, en)]} giro={g} bal={0.4 * Math.sin(tt * 9)} /></>, { tremor: tremor(tt, [[0.42, 0.004]]) }); };
 
 // ---------------- 15f · em pé, no tapete, de pijama, com uma folha na cabeça ----------------
 const EP: V3 = [PX - 0.02, 0.14, -0.02], TOPO: V3 = [PX + 0.05, 1.42, -0.02];

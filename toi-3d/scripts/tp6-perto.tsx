@@ -1,0 +1,10 @@
+// Planos de detalhe: câmera a menos de X m do assunto (padrão 1,1), para olhar mão de perto. Uso: apoio bun scripts/tp6-perto.tsx [de] [X]
+const px: any = new Proxy({}, { get: (_t, k) => (k === "canvas" ? cv : k === "measureText" ? () => ({ width: 10 }) : k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop() {} }) : k === "getImageData" ? (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }) : () => {}), set: () => true });
+const falso = (base: any): any => new Proxy(base, { get: (t, k) => (k in t ? t[k] : k === "getContext" ? () => px : typeof k === "symbol" ? undefined : () => cv), has: () => true, set: (t, k, v) => { t[k] = v; return true; } });
+const cv: any = falso({ width: 1, height: 1, style: {}, nodeType: 1, ownerDocument: null, toDataURL: () => "" });
+(globalThis as any).document ??= falso({ nodeType: 9, documentElement: cv, head: cv, body: cv, fonts: { add() {}, load: async () => [] }, addEventListener() {}, removeEventListener() {}, createElement: () => cv, createElementNS: () => cv, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] });
+(globalThis as any).window ??= globalThis; (globalThis as any).FontFace ??= class { load() { return Promise.resolve(this); } };
+const { poeArte } = await import("../src/pecas/arte"), { TODOS6 } = (await import("../src/tp6/Ep6")) as any, { FIM6 } = (await import("../src/tp6/t6")) as any; poeArte(2);
+const de = Number(process.argv[2] ?? 0), X = Number(process.argv[3] ?? 1.1), L: string[] = [];
+for (let i = 0; i < TODOS6.length; i++) { const p = TODOS6[i], d = (TODOS6[i + 1]?.t0 ?? FIM6) - p.t0; if (p.t0 < de) continue; const D = [0.15, 0.5, 0.85].map((u) => { try { const c = p.f({ t: p.t0 + d * u, tt: d * u, d, f: Math.round((p.t0 + d * u) * 25) }).cam; return Math.hypot(...c.l.map((v: number, j: number) => v - c.p[j])) * Math.tan((c.fov * Math.PI) / 360); } catch { return 99; } }); const m = Math.min(...D); if (m < X * 0.36) L.push(`${p.id}@${[0.15, 0.5, 0.85][D.indexOf(m)]}`); }
+console.log(L.length, L.join(","));

@@ -1,6 +1,7 @@
 import { NaMao, arte2 } from "../pecas/arte";
 // TP6 · cena 5: seis da manhã. A chave é o gongo; os inimigos viram faxineiros; e a mãe agradece por uma coisa que não é verdade.
 import { ChaveN, FechaduraN } from "./arte/chave";
+import { MaoMae } from "./coisas6";
 import { FronhaN } from "./arte/miudos6";
 import React from "react";
 import * as THREE from "three";
@@ -52,7 +53,7 @@ const p5a2 = (c: C6): Saida => { const { tt, t, x } = c, EN = x(PAL("5.1", "entr
   const at: At = () => ({ p: P0(F.neutro, { m0: [0.1, -0.95, 0.1], h1: "pinca", h0: "solta", w1: 0.9 * gi }), w: { pos: [-0.72 + 0.4 * X, 0, -0.18], ry: PI / 2 - 0.2, w1: [[M[0] - 0.045, M[1] + 0.0, 0.015], 1] } });
   return { cam, nos: (<Traco.Provider value={0.0035}><mesh position={[1.35, 1.25, -5.2]} material={CEU5()}><planeGeometry args={[14.4, 9]} /></mesh>
     {arte2() ? <><group position={[0.058, 1.05, 0]} rotation={[0, -PI / 2, 0]}><FechaduraN gira={-1.45 * gi} /></group><NaMao><group position={[X + 0.012, M[1], 0]} rotation={[1.45 * gi, 0, 0]}><ChaveN p={[-0.124, 0, 0]} r={[0, -PI / 2, 0]} s={0.2} pende={-1.45 * gi} bal={0.5 * Math.sin(tt * 7) * (1 - 0.5 * ent) + 0.5 * ring(tt - EN - 0.1, 15, 4)} /></group></NaMao></> : <>{/* a porta da rua: tábua, espelho de latão e o cilindro */}<Cx s={[0.07, 2.1, 1.0]} p={[0.1, 1.05, -0.36]} c="#17a38f" rd={0.012} mk="body" /><Cx s={[0.012, 0.8, 0.72]} p={[0.064, 1.62, -0.4]} c="#2bbfa9" rd={0.01} ol={0.6} /><Cx s={[0.012, 0.62, 0.72]} p={[0.064, 0.52, -0.4]} c="#2bbfa9" rd={0.01} ol={0.6} /><Cx s={[0.018, 0.3, 0.1]} p={[0.058, 1.03, 0]} c="#ffc23f" rd={0.02} mk="body" />{[0.915, 1.145].map((y) => <TM key={y} geo={GEO.sph} c="#c98a1c" p={[0.047, y, 0]} s={[0.014, 0.022, 0.022]} ol={0.5} />)}<TM geo={GEO.cyl} c="#e8a72e" p={[0.04, 1.0, 0]} r={[0, 0, PI / 2]} s={[0.062, 0.03, 0.062]} /><mesh position={[0.0235, 1.0, 0]} rotation={[0, -PI / 2, 0]} material={FURO5}><circleGeometry args={[0.012, 20]} /></mesh><TM geo={GEO.sph} c="#ffd23f" p={[0.02, 1.16, 0.0]} s={[0.06, 0.06, 0.06]} noOl sh={false} o={-1} />
-    <Chave5 p={[X, M[1], 0]} gira={1.45 * gi} bal={0.5 * Math.sin(tt * 7) * (1 - 0.5 * ent) + 0.5 * ring(tt - EN - 0.1, 15, 4)} /></>}<Mae5 at={at} c={c} cam={cam} vida={0} /><Estalo p={[0.02, 1.0, 0.06]} t={tt - GI - 0.12} s={0.06} cam={cam.p} c="#fff6c0" /></Traco.Provider>),
+    <Chave5 p={[X, M[1], 0]} gira={1.45 * gi} bal={0.5 * Math.sin(tt * 7) * (1 - 0.5 * ent) + 0.5 * ring(tt - EN - 0.1, 15, 4)} /></>}{arte2() ? <MaoMae k={1.3} em={[X - 0.184, M[1], 0]} vai={[0.95, 0.2, -0.24]} eixo={[0.1, 0.35 - 0.5 * gi, 0.94]} D={0.34} /> : <Mae5 at={at} c={c} cam={cam} vida={0} />}<Estalo p={[0.02, 1.0, 0.06]} t={tt - GI - 0.12} s={0.06} cam={cam.p} c="#fff6c0" /></Traco.Provider>),
     luz: (<><hemisphereLight args={["#ffe9c4", "#c98a6a", 1.35]} /><directionalLight position={[-2.6, 2.2, -2.4]} color="#ffd98a" intensity={2.6} /><directionalLight position={[-1.2, 2.0, 2.2]} color="#ffd0b0" intensity={0.9} /></>), foco: [-0.03, 1.0, 0.02], faixa: 0.16, boke: 1.4, ao: 0.1, sat: 0.12, vin: 0.28 }; };
 let CE5: THREE.MeshBasicMaterial | null = null; const CEU5 = () => (CE5 ??= new THREE.MeshBasicMaterial({ map: ceuT(), toneMapped: false })), FURO5 = new THREE.MeshBasicMaterial({ color: "#2a1a10" });
 /** «É o gongo»: saltam, batem as mãos sem querer; o som vira anel; e olham para as mãos */

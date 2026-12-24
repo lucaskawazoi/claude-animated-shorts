@@ -3,12 +3,15 @@ import { troca } from "./arte/troca";
 import { DedaoQ, PeloMorroQ, PeloPlanoQ, periodoPeloQ } from "../pecas/quarto/monstro-perto";
 import { BrilhinhosQ, EmbrulhoQ, FeijaoQ, FitaMetricaQ, LuazinhaQ, PoeirinhaQ, UrsinhoQ } from "../pecas/quarto/miudezas";
 import { Chapeu as ChapeuFesta } from "../pecas/festa/festa";
-import { arte2 } from "../pecas/arte";
+import { NaMao, arte2 } from "../pecas/arte";
 import { Ambiente } from "../pecas/luz";
-import { PELE, amacia } from "../pecas/materia";
+import { PELE, amacia, mat } from "../pecas/materia";
+import { P, geo, superficie } from "../pecas/formas";
+import { MACACAO } from "../pecas/roupa/mae";
+import { MAE } from "../elenco/adultos";
 import { CABELO } from "../pecas/cabelo";
 import { vestePele } from "../pecas/pele";
-import { MaoGigante, type MaoP } from "../v4/mao-gigante";
+import { MAO, MaoGigante, type MaoP, type PoseMao, mixMao, pontaMao } from "../v4/mao-gigante";
 import React from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -122,3 +125,12 @@ export { Meia };
 const vestidas = new Map<THREE.Material, THREE.Material>(), vestida = (m: THREE.Material): THREE.Material => { let v = vestidas.get(m); if (!v) { v = m.clone(); v.onBeforeCompile = m.onBeforeCompile; v.customProgramCacheKey = m.customProgramCacheKey; amacia(vestePele(v), "toon2"); vestidas.set(m, v); } return v; };
 /** `MaoGigante` com a mesma pele do rosto (exposição e volta da luz): a dela perde a roupa nova no clone e estoura no sol */
 export const MaoMacia: React.FC<MaoP> = (p) => { const r = React.useRef<THREE.Group>(null); React.useLayoutEffect(() => { r.current?.traverse((o) => { const q = o as THREE.Mesh, m = q.material as THREE.Material | undefined; if (m?.customProgramCacheKey?.() === "mao-vinco") q.material = vestida(m); }); }); return <group ref={r}><MaoGigante {...p} /></group>; };
+/** abertura da pinça para a distância pedida entre as pontas (unidades da mão); `dobra` 0..1 fecha os outros dedos em degrau, como quem segura chave */
+const pinca = (D: number, dobra = 0) => { const f = (p: PoseMao): PoseMao => ({ ...p, d: [p.d[0], ...([[1.0, 1.15, 0.7, 0.02], [1.2, 1.3, 0.8, 0.08]] as const).map((q, i) => q.map((v, j) => mix(p.d[i + 1][j], v, dobra)))] as PoseMao["d"] }); let a = 0, b = 1; for (let i = 0; i < 12; i++) { const m = (a + b) / 2, p = mixMao(MAO.pinca, MAO.aberta, m), i0 = pontaMao(p, 1, 0), i3 = pontaMao(p, 1, 3); if (Math.hypot(i3[0] - i0[0], i3[1] - i0[1], i3[2] - i0[2]) < D) a = m; else b = m; } return f(mixMao(MAO.pinca, MAO.aberta, (a + b) / 2)); };
+const base3 = (f: THREE.Vector3, l: THREE.Vector3) => { const x = f.clone().normalize(), y = l.clone().addScaledVector(x, -l.dot(x)).normalize(); return new THREE.Matrix4().makeBasis(x, y, new THREE.Vector3().crossVectors(x, y)); };
+/** a mão de close pinçando um ponto: `vai` = para onde o braço aponta, `eixo` = do indicador para o polegar, `D` = abertura, `s` = tamanho; os filhos (manga) vão no espaço da mão, em metros */
+export const MaoPinca: React.FC<{ em: V3; vai: V3; eixo: V3; D: number; dobra?: number; s: number; pele: string; children?: React.ReactNode }> = ({ em, vai, eixo, D, dobra = 0, s, pele, children }) => { const po = pinca(D, dobra), a = new THREE.Vector3(...pontaMao(po, 1, 0)), b = new THREE.Vector3(...pontaMao(po, 1, 3)), m = a.clone().add(b).multiplyScalar(0.5), E = base3(m.clone().sub(new THREE.Vector3(0, 0.1, 0)), b.clone().sub(a)), W = base3(new THREE.Vector3(...vai), new THREE.Vector3(...eixo)), q = new THREE.Quaternion().setFromRotationMatrix(W.multiply(E.transpose())), v = m.multiplyScalar(s).applyQuaternion(q), p: V3 = [em[0] - v.x, em[1] - v.y, em[2] - v.z];
+  return <><MaoMacia pose={po} lado={1} s={s} p={p} q={q} pele={pele} semManga unhaL={0.7} h={0.03} /><Traco.Provider value={0.02 * s}><NaMao><group position={p} quaternion={q}>{children}</group></NaMao></Traco.Provider></>; };
+const TAU = 2 * PI, SMAE = 0.105, dobraMae = () => superficie("t6-dobram", (u, v) => { const a = u * TAU, g = v * PI, r = (0.4 + 0.12 * Math.sin(g) + 0.03 * Math.sin(v * TAU * 1.5) + 0.012 * Math.sin(a * 3 + v * 4)) * SMAE; return [r * Math.cos(a), (-0.02 - 0.5 * v) * SMAE, 0.84 * r * Math.sin(a)]; }, 96, 40), mangaMae = () => superficie("t6-mangam", (u, v) => { const a = u * TAU, r = (0.4 + 0.26 * v + 0.018 * Math.sin(a * 4 + v * 22)) * SMAE; return [r * Math.cos(a), (-0.4 - 5 * v) * SMAE, 0.86 * r * Math.sin(a)]; }, 96, 60), elasM = geo("t6-elas", () => new THREE.TorusGeometry(0.33 * SMAE, 0.026 * SMAE, 14, 56));
+/** a mão da mãe em close: os dois elásticos da Lia no pulso e a manga arregaçada; `k` = tamanho (1 = chave de 15 cm) */
+export const MaoMae: React.FC<{ em: V3; vai: V3; eixo: V3; D: number; k?: number }> = ({ k = 1, ...o }) => <MaoPinca {...o} dobra={0.85} s={SMAE * k} pele={MAE.skin}><group scale={k}><P geo={dobraMae()} m={mat("brim", "#ffb366", { uv: [0.5, 0.09], m: 0.24 })} /><P geo={mangaMae()} m={MACACAO.manga!(0)} />{[["#ffd23f", 0.06, 0.1], ["#4fd0ff", 0.135, -0.07]].map(([k, y, r]) => <P key={k} geo={elasM} p={[0, (y as number) * SMAE, 0]} r={[PI / 2 + (r as number), 0, 0]} s={[1, 0.8, 1]} m="borracha" c={k as string} />)}</group></MaoPinca>;
