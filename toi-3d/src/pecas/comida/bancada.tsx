@@ -16,7 +16,7 @@ import { MesinhaAr, PredioAr } from "./ar-predio";
 import { ColherNova, FacaNova, GarfoNovo } from "./talher";
 import { BoloAniversario, BoloCasamento, BoloNaCabeca, FatiaNova, NoivoAcucar } from "./bolo";
 import { GEO } from "../../v4/malha";
-import { BuleNovo, CanecaNova, CopoTermica, GarrafaTermica, JarraNova, TigelaNova, Xicara } from "./servir";
+import { BandejaAluminio, BuleNovo, CanecaNova, CopoTermica, GarrafaTermica, JarraNova, TigelaNova, TravessaAgata, Xicara } from "./servir";
 import { BuleVelho } from "./servir-velho";
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 export const PECAS: Peca[] = [
@@ -52,10 +52,12 @@ export const PECAS: Peca[] = [
   { nome: "macarrao1", cx: [0.42, 0.06, 0.2], alto: 0.5, ry: 0.2, nova: () => <><Macarrao p={[-0.11, 0, 0]} n={26} sem={2} /><FioMacarrao pts={[[0.06, 0.1, 0], [0.066, 0.07, 0.004], [0.06, 0.045, 0.002], [0.068, 0.022, 0]]} /><FioMacarrao pts={[[0.1, 0.002, 0.03], [0.12, 0.002, 0.05], [0.15, 0.002, 0.03], [0.135, 0.004, 0.012], [0.12, 0.005, 0.034], [0.16, 0.002, 0.06]]} gota={0} /></> },
   { nome: "bule", cx: [0.4, 0.245, 0.25], alto: 0.3, ry: 0.25, nova: () => <BuleNovo />, hoje: () => <BuleVelho p={[0, 0, 0]} /> },
   { nome: "bule-aberto", cx: [0.4, 0.27, 0.25], alto: 0.62, ry: -0.5, nova: () => <BuleNovo tampa={[0.07, 0.03, -0.75]} />, hoje: () => <BuleVelho p={[0, 0, 0]} tampa={[0.07, 0.03, -0.75]} /> },
-  { nome: "caneca", cx: [0.26, 0.1, 0.1], alto: 0.42, nova: ({ t }) => <><CanecaNova p={[-0.075, 0, 0]} ry={0.78} dono="ele" fumaca t={t} /><CanecaNova p={[0.065, 0, 0.01]} ry={0.1} c="#e2503f" f="#ffc531" des="bolinha" liq="leite" dono="lia" sem={2} /></> },
+  { nome: "caneca", cx: [0.26, 0.1, 0.1], alto: 0.42, nova: ({ t }) => <><CanecaNova p={[-0.075, 0, 0]} ry={0.78} dono="ele" fumaca t={t} /><CanecaNova p={[0.065, 0, 0.01]} ry={0.1} c="#e2503f" f="#ffc531" des="bolinha" liq="leite" dono="mae" sem={2} /></> },
   { nome: "xicara", cx: [0.3, 0.09, 0.14], alto: 0.42, nova: ({ t }) => <><Xicara p={[-0.08, 0, 0]} ry={-0.35} fumaca t={t} /><Xicara p={[0.08, 0, 0.01]} c="#2f6fc9" ry={0.5} cheia={false} /></> },
   { nome: "termica", cx: [0.44, 0.29, 0.14], c: [0.02, 0.145, 0], alto: 0.24, ry: 0.3, nova: () => <><GarrafaTermica p={[-0.05, 0, 0]} /><GarrafaTermica p={[0.17, 0, -0.03]} c="#e2503f" tampa="#6fc3f0" semCopo ry={0.3} /><CopoTermica p={[0.09, 0, 0.09]} c="#6fc3f0" cheio={0.7} r={[0, 0.6, 0]} /></> },
   { nome: "jarra", cx: [0.3, 0.165, 0.12], alto: 0.24, ry: 0.3, nova: () => <><JarraNova p={[-0.075, 0, 0]} /><JarraNova p={[0.085, 0, 0.01]} liq="suco" nivel={0.105} pintura={false} sem={2} r={[0, -0.5, 0]} /></>, hoje: () => <Jarra p={[-0.075, 0, 0]} /> },
   { nome: "tigela", cx: [0.33, 0.075, 0.17], alto: 0.55, ry: 0.2, nova: ({ t }) => <><TigelaNova p={[-0.085, 0, 0]} c="#1fb7a4" leite={0.05} aneis={14} seed={5} t={t} dono="lia" /><TigelaNova p={[0.085, 0, 0]} c="#ffc83a" leite={0.05} aneis={9} seed={3} t={t} ondas={[0.35]} semAneis={[1, 4]} /></>, hoje: () => <><Tigela p={[-0.085, 0, 0]} c="#1fb7a4" leite={0.05} aneis={14} seed={5} t={0.4} /><Tigela p={[0.085, 0, 0]} c="#ffc83a" leite={0.05} aneis={9} seed={3} t={0.4} ondas={[0.35]} semAneis={[1, 4]} /></> },
+  { nome: "travessa", cx: [0.52, 0.045, 0.42], alto: 0.6, ry: 0.15, nova: () => <><TravessaAgata p={[-0.02, 0, -0.12]} ry={0.12} /><TravessaAgata p={[0.03, 0, 0.12]} ry={-0.1} molho={1} /></> },
+  { nome: "bandeja", cx: [0.36, 0.02, 0.36], alto: 0.55, nova: () => <BandejaAluminio /> },
 ];
 void Pires;
