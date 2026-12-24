@@ -11,6 +11,7 @@ import { Saida, Tela, Vivo, fonteVoz } from "../v4/palco";
 import { Suspensa, SuspensaP } from "./suspensa";
 import { FIM3 } from "./tempo";
 import VOZ from "./voz.json";
+import { poeArte } from "../pecas/arte";
 
 export type C3 = { t: number; /** segundos desde o corte */ tt: number; /** duração */ d: number; /** 0..1 no plano */ u: number };
 export type S3 = Partial<Omit<Quadro, "cam" | "nos" | "antes" | "t">> & { cam: Olho; nos: React.ReactNode; /** ajustes da cidade em volta; null = sem cidade */ cidade?: Partial<SuspensaP> | null };
@@ -19,7 +20,7 @@ const ctx = (p: Plano3, t: number, t1: number): C3 => ({ t, tt: t - p.t0, d: t1 
 export const emCena = (ps: Plano3[], t: number, fim = FIM3): [Plano3, number] => { let i = ps.length - 1; while (i > 0 && t < ps[i].t0 - 1e-6) i--; return [ps[i], ps[i + 1]?.t0 ?? fim]; };
 /** `lista` = segundos avulsos (fotos) */
 export const Filme3: React.FC<{ planos: Plano3[]; de?: number; leve?: boolean; lista?: number[]; /** 2 = peças novas (src/pecas) */ arte?: 1 | 2 }> = ({ planos, de = 0, leve, lista, arte = 1 }) => {
-  fonteVoz.v = VOZ as number[]; const fr = useCurrentFrame(), { fps, width: w, height: h } = useVideoConfig(), ok = useFonts(), t = lista ? lista[Math.min(fr, lista.length - 1)] : de + fr / fps, [p, t1] = emCena(planos, t), c = ctx(p, t, t1);
+  poeArte(arte); fonteVoz.v = VOZ as number[]; const fr = useCurrentFrame(), { fps, width: w, height: h } = useVideoConfig(), ok = useFonts(), t = lista ? lista[Math.min(fr, lista.length - 1)] : de + fr / fps, [p, t1] = emCena(planos, t), c = ctx(p, t, t1);
   if (!ok) return <AbsoluteFill />;
   if (p.v4) return <Tela s={{ arte, ...p.v4(c) }} chave={p.id} leve={leve} w={w} h={h} />;
   const s = p.f!(c), a = t - 0.018 >= p.t0 ? p.f!(ctx(p, t - 0.018, t1)).cam : undefined, H = s.hora ?? 7, { cidade, ...q } = s;

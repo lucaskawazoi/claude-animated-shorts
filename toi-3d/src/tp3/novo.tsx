@@ -3,7 +3,7 @@ import React from "react";
 import { V3, mix, rnd } from "../v4/num";
 import { CasaFora } from "../pecas/fora/casa";
 import { EscadaVoFora } from "../pecas/fora/escada";
-import { CaboAco, PassarelaFora, PassarelasLonge, PosteFora } from "../pecas/fora/passarela";
+import { CaboAco, PassarelaFora, PassarelasLonge, PosteFora, pontoPassarela } from "../pecas/fora/passarela";
 import { RoupaFora, VaralFora } from "../pecas/fora/varal";
 export { EscadaCordaFora } from "../pecas/fora/varal";
 export { PeNuFora } from "../pecas/fora/pe";
@@ -19,7 +19,9 @@ export const PostesN: React.FC<{ ps: V3[] }> = ({ ps }) => <>{ps.map((p, k) => <
 /** as pontes da cidade: as duas mais perto da câmera inteiras, o resto na versão de horizonte. `perto2` diz quais são; `pula` = quantas das mais próximas somem (as que cruzariam a frente do plano) */
 type Q = { a: V3; b: V3; l: number; s: number };
 export const perto2 = (qs: Q[], cam: V3, pula = 0, perto = 13) => { const D = qs.map((q, i) => { const x = q.b[0] - q.a[0], y = q.b[1] - q.a[1], z = q.b[2] - q.a[2], u = Math.max(0, Math.min(1, ((cam[0] - q.a[0]) * x + (cam[1] - q.a[1]) * y + (cam[2] - q.a[2]) * z) / (x * x + y * y + z * z))); return { q, i, d: Math.hypot(q.a[0] + u * x - cam[0], q.a[1] + u * y - cam[1], q.a[2] + u * z - cam[2]) }; }).sort((a, b) => a.d - b.d).slice(pula), P = D.slice(0, 2).filter((v) => v.d < perto); return { P: P.map((v) => v.q), L: D.slice(P.length).filter((v) => v.d < 170).sort((a, b) => a.i - b.i).map((v) => v.q) }; };
-export const PontesN: React.FC<{ P: Q[]; L: Q[]; t: number }> = ({ P, L, t }) => { const pq = (q: Q) => ({ a: q.a, b: q.b, largura: q.l, sem: q.s }); return <>{P.map((q) => <PassarelaFora key={q.s} {...pq(q)} t={t} />)}<PassarelasLonge qs={L.map(pq)} /></>; };
+/** o lado da ponte virado para a câmera (a corda dele risca o rosto de quem está em cima) */
+const ladoDaCam = (q: Q, cam: V3): number => { const g = { a: q.a, b: q.b, largura: q.l }, m = pontoPassarela(g, 0.5, 0, 0, 0), z = pontoPassarela(g, 0.5, 1, 0, 0); return (z[0] - m[0]) * (cam[0] - m[0]) + (z[2] - m[2]) * (cam[2] - m[2]) > 0 ? 1 : -1; };
+export const PontesN: React.FC<{ P: Q[]; L: Q[]; t: number; /** câmera: tira a corda da ponte mais próxima do lado dela */ semCorda?: V3 }> = ({ P, L, t, semCorda }) => { const pq = (q: Q) => ({ a: q.a, b: q.b, largura: q.l, sem: q.s }); return <>{P.map((q, i) => <PassarelaFora key={q.s} {...pq(q)} t={t} lados={semCorda && i === 0 ? [-ladoDaCam(q, semCorda)] : undefined} />)}<PassarelasLonge qs={L.map(pq)} /></>; };
 /** roupa pendurada num fio qualquer: `no(u)` = o ponto do fio; peças entre `de` e `ate` */
 const K: RoupaFora["k"][] = ["camisa", "calca", "lencol", "meia", "avental", "pijama", "toalha"];
 export const VaralN: React.FC<{ no: (u: number) => V3; de: number; ate: number; n: number; t: number; sacode: number; cores: string[]; corda?: boolean }> = ({ no, de, ate, n, t, sacode, cores, corda = false }) => { const a = no(de), b = no(ate), L = Math.hypot(b[0] - a[0], b[2] - a[2]); return <VaralFora a={a} b={b} corda={corda} t={t} sopro={Math.min(1, sacode)} pecas={Array.from({ length: n }, (_, i) => ({ k: K[(i * 3) % 7], c: cores[i % cores.length], z: mix(0, L, (i + 0.5) / n) + 0.1 * (rnd(i) - 0.5) }))} />; };
