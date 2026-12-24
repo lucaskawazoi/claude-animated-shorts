@@ -9,6 +9,7 @@ import { GuardaChuvaDele } from "../pecas/avos/guardachuva";
 import { Mala } from "../pecas/avos/mala";
 import React from "react";
 import { Poca } from "../pecas/ladeira/poca";
+import { Cano, P } from "../pecas/formas";
 import { Respingo } from "../pecas/ladeira/tinta";
 import * as THREE from "three";
 import { G, ell } from "../paint";
@@ -132,3 +133,12 @@ export const Caixa7: typeof Caixa7Hoje = (x) => (arte2() ? <CaixaCurativos {...x
 export const Tira7: React.FC<React.ComponentProps<typeof Tira7Hoje> & { sem?: number }> = ({ sem, ...x }) => (arte2() ? <Curativo sem={sem} {...x} /> : <Tira7Hoje {...x} />);
 export const Tesourinha: typeof TesourinhaHoje = (x) => (arte2() ? <TesourinhaRosa {...x} /> : <TesourinhaHoje {...x} />);
 export const PontoVelho: typeof PontoVelhoHoje = (x) => (arte2() ? <PontoNovo {...x} /> : <PontoVelhoHoje {...x} />);
+
+/** uma flor só, de verdade: cabo com folhas, sete pétalas com cova, miolo de grãos. Zero na flor, cabo desce 0,42 */
+const PET7 = (() => { const g = new THREE.SphereGeometry(0.5, 20, 14), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i), u = x + 0.5; a.setXYZ(i, u, a.getY(i) * 0.16 + 0.34 * u * u - 0.16 * Math.cos(z * 5) * u, z * (0.45 + 0.75 * u - 0.35 * u * u * u)); } g.computeVertexNormals(); return g; })();
+export const Flor7: React.FC<{ c?: string }> = ({ c = "#ff6fa8" }) => (<><Cano pts={[[0, 0, 0], [0.012, -0.14, 0.006], [-0.008, -0.28, 0], [0.004, -0.42, 0.004]]} d={0.02} m="folha" c="#4aa04a" />{[-1, 1].map((k) => <P key={k} geo={PET7} m="folha" c={k > 0 ? "#5cbf5a" : "#4fae52"} p={[0, -0.2 - 0.05 * k, 0]} r={[0, k > 0 ? 0.3 : PI + 0.4, 0]} s={[0.15, 0.09, 0.075]} />)}
+  {Array.from({ length: 12 }, (_, i) => { const b = i > 6, a = b ? (i - 7) * 1.257 + 0.4 : i * 0.898; return <P key={i} geo={PET7} m="cera" c={b ? "#ff9cc4" : c} o={{ m: 0.2 }} p={[0, b ? 0.012 : 0, 0]} r={[0.06 * Math.sin(i * 5), -a, 0]} s={b ? [0.075, 0.075, 0.055] : [0.125, 0.09, 0.085]} />; })}
+  <P geo={GEO.sph} m="cera" c="#ffb52e" p={[0, 0.026, 0]} s={[0.055, 0.035, 0.055]} />{Array.from({ length: 16 }, (_, i) => { const a = i * 2.4, r = 0.006 * Math.sqrt(i) + 0.002; return <P key={`m${i}`} geo={GEO.sph} m="cera" c={i % 3 ? "#ffd05a" : "#e0861e"} p={[r * Math.cos(a), 0.043 - 0.3 * r, r * Math.sin(a)]} s={0.011} sh={false} />; })}</>);
+/** caco de vaso de barro: um pedaço da parede curva, com a grossura à vista */
+const cacos7 = [0, 1, 2, 3].map((k) => { const n = 6, R = 0.24, p: number[] = [], ix: number[] = [], h = (i: number, j: number) => (j ? 0.15 + 0.05 * Math.sin(i * 2.3 + k * 1.7) : 0.02 * Math.sin(i * 3.1 + k)); for (const r of [R, R - 0.024]) for (let i = 0; i <= n; i++) for (let j = 0; j < 2; j++) { const a = (i / n - 0.5) * (0.6 + 0.12 * k); p.push(r * Math.sin(a), r * Math.cos(a) - R, h(i, j) - 0.09); } const W = (n + 1) * 2, q = (a: number, b: number, c: number, d: number) => ix.push(a, b, c, a, c, d); for (let i = 0; i < n; i++) { const a = i * 2; q(a, a + 1, a + 3, a + 2); q(W + a, W + a + 2, W + a + 3, W + a + 1); q(a, a + 2, W + a + 2, W + a); q(a + 1, W + a + 1, W + a + 3, a + 3); } q(0, W, W + 1, 1); q(n * 2, n * 2 + 1, W + n * 2 + 1, W + n * 2); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(p), 3)); g.setIndex(ix); const f = g.toNonIndexed(); f.computeVertexNormals(); f.setAttribute("uv", new THREE.BufferAttribute(new Float32Array((f.attributes.position.count) * 2), 2)); return f; });
+export const Caco7: React.FC<{ i: number; p: V3; r?: V3; s?: number }> = ({ i, p, r, s = 1 }) => <P geo={cacos7[i % 4]} m="barro" c={i % 3 ? "#e8744a" : "#d9693f"} p={p} r={r} s={s * (0.75 + 0.1 * (i % 5))} />;
