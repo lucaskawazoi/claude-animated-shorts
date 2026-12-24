@@ -1,7 +1,7 @@
 // CENA 11 · a torre do relógio, meia-noite. O Quase encosta a barriga no sino. «Ele é surdo.»
 // Coordenadas de dentro da torre (ver `lugar-torre.tsx`): +z = o relógio, −z = de onde você sobe, −x = a cidade.
 import React from "react";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { AvoE } from "../elenco/objetos-adultos";
 import { AVO } from "../elenco/adultos";
 import { HEROI } from "../elenco/gente";

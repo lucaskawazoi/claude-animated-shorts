@@ -3,7 +3,7 @@ import React from "react";
 import { P } from "../pecas/formas";
 import { arte2 } from "../pecas/arte";
 import * as THREE from "three";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { AvoE } from "../elenco/objetos-adultos";
 import { HEROI } from "../elenco/gente";
 import { VOCE } from "../elenco/heroi";

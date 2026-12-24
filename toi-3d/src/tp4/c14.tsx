@@ -6,7 +6,7 @@ import React from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { comTexturas, mat } from "../pecas/materia";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { Peca, carro } from "../cidade/lugares/rio-coisas";
 import { B, F, M, REST, corre, soma, seq } from "../v4/atuar";
 import { PASSANTES } from "../cidade/moradores";

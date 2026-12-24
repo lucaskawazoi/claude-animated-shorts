@@ -4,7 +4,7 @@ import { arte2 } from "../pecas/arte";
 import { amacia } from "../pecas/materia";
 import { CachecolNovo, CadeiraPraiaNova, PastaNova } from "../pecas/noite/coisas";
 import * as THREE from "three";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { Figuras, Pessoa } from "../cidade/lugares/rio-gente";
 import { Repete } from "../cidade/malhas";
 import type { Obra } from "../cidade/obra";
@@ -34,7 +34,7 @@ import { Pombo } from "./pombos";
 import { SENTADO } from "./quarto4";
 import { Quase, olhoQ, topoQ } from "./quase";
 import { T, Tf, blas } from "./tempo";
-import { BALSA, CidadeQuieta, L, LuzCara, S, ZA, chaoAv, naCara, Papel, naRua, pl } from "./util4";
+import { BALSA, bocaViva, CidadeQuieta, L, LuzCara, S, ZA, chaoAv, naCara, Papel, naRua, pl } from "./util4";
 
 // ---------------- 19.1 a 19.5 · a sala
 const G19: V3 = [-0.45, TAB, -2.95], SEMF = [2, 7];
@@ -61,7 +61,7 @@ export const CadeiraPraia: React.FC<{ p: V3; ry?: number; s?: number; i?: number
 const naPraia = (d: Def, x: number, z: number, ry = LE, t = 0, i = 0): World => { const y0 = chaoAv(x), s = Math.sin(ry), c = Math.cos(ry), f = d.k * d.leg * 0.8, pe = (k: number): V3 => [x + c * k * 0.1 + s * f, y0 + 0.1 + 0.02 * Math.max(0, Math.sin(t * 2.4 + i + k * 1.5)), z - s * k * 0.1 + c * f]; return { pos: [x, y0 + 0.34 - d.k * (d.foot + d.leg * 0.985), z], ry, wf0: [pe(-1), 1], wf1: [pe(1), 1] }; };
 const DESCANSO: PoseP = { m0: [-0.05, -0.55, 0.5], m1: [-0.05, -0.55, 0.5], h0: "solta", h1: "solta", cp: -0.16, np: -0.1 };
 type Quem = { d: Def; x: number; z: number; i: number; ry?: number; pose: (t: number) => PoseP; E?: React.FC<any>; a?: any; q?: number };
-const Sentado: React.FC<{ g: Quem; c: Ctx; cam: Cam; children?: (s: S) => React.ReactNode }> = ({ g, c, cam, children }) => { const at = (t: number): S => ({ p: soma(seq(1, [[0, [F.alegre, DESCANSO, g.pose(t)]]]), { nr: 0.04 * Math.sin(t * 1.3 + g.i), sh: 0.03 * Math.sin(t * 2 + g.i) }), w: naPraia(g.d, g.x, g.z, g.ry ?? LE, t, g.i) }), E = g.E; return <><CadeiraPraia p={[g.x, chaoAv(g.x), g.z]} ry={g.ry ?? LE} i={g.i} />{E ? <E at={at} t={c.t} t0={c.t - c.tt} cam={cam.p} q={g.q ?? 900} a={g.a} /> : <Alguem d={g.d} at={at} t={c.t} cam={cam.p} seed={g.i + 2} q={g.q ?? 900} />}{children?.(at(c.t))}</>; };
+const Sentado: React.FC<{ g: Quem; c: Ctx; cam: Cam; children?: (s: S) => React.ReactNode }> = ({ g, c, cam, children }) => { const at = (t: number): S => ({ p: soma(seq(1, [[0, [F.alegre, DESCANSO, g.pose(t)]]]), { nr: 0.04 * Math.sin(t * 1.3 + g.i), sh: 0.03 * Math.sin(t * 2 + g.i) }), w: naPraia(g.d, g.x, g.z, g.ry ?? LE, t, g.i) }), E = g.E; return <><CadeiraPraia p={[g.x, chaoAv(g.x), g.z]} ry={g.ry ?? LE} i={g.i} />{E ? <E at={(t: number) => { const s = at(t); return { ...s, p: bocaViva(s.p, t, g.i) }; }} t={c.t} t0={c.t - c.tt} cam={cam.p} q={g.q ?? 900} a={g.a} /> : <Alguem d={g.d} at={at} t={c.t} cam={cam.p} seed={g.i + 2} q={g.q ?? 900} />}{children?.(at(c.t))}</>; };
 /** cachecol da vaca */
 const Cachecol1: React.FC<{ p: V3; ry: number; s: number; t: number }> = ({ p, ry, s, t }) => <group position={p} rotation={[0, ry, 0]} scale={s}><TM geo={GEO.tor} c="#e8453b" p={[0, 0.97, 0.03]} r={[PI / 2, 0, 0]} s={[0.94, 0.94, 2.1]} /><TM geo={GEO.tor} c="#ffc42e" p={[0, 1.05, 0.03]} r={[PI / 2, 0, 0]} s={[0.86, 0.86, 1.3]} /><group position={[0.24, 0.95, 0.42]} rotation={[-0.12, 0, 0.12 + 0.08 * Math.sin(t * 2.2)]}>{[0, 1, 2, 3].map((k) => <Cx key={k} s={[0.22, 0.13, 0.06]} p={[0, -0.08 - 0.125 * k, 0]} c={k % 2 ? "#ffc42e" : "#e8453b"} rd={0.03} />)}</group></group>;
 const Cachecol: React.FC<{ p: V3; ry: number; s: number; t: number }> = (p) => arte2() ? <CachecolNovo {...p} /> : <Cachecol1 {...p} />;

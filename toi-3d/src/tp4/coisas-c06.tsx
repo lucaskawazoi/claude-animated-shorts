@@ -10,7 +10,7 @@ import { arte2 } from "../pecas/arte";
 import { BancaNova, Caixote } from "../pecas/feira/banca";
 import { Abacaxi, Alface, Fruta, Melancia as MelanciaN, Pilha, Tomate as TomateN } from "../pecas/feira/fruta";
 import * as THREE from "three";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { Multidao, Passo } from "../cidade/gente";
 import { Fumaca, Linha } from "../cidade/lugares/casa-coisas";
 import { Baloes, Bandeiras, PanoVento } from "../pecas/festa/festa";

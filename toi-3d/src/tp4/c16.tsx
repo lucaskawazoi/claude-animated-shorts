@@ -4,7 +4,7 @@ import { arte2 } from "../pecas/arte";
 import { Caixote } from "../pecas/feira/banca";
 import { BalsaNova } from "../pecas/noite/balsa";
 import * as THREE from "three";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { AvoE } from "../elenco/objetos-adultos";
 import { AVO } from "../elenco/adultos";
 import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";

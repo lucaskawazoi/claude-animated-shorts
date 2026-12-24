@@ -5,7 +5,7 @@ import { Enfeites } from "../pecas/festa/festa";
 import { CopoNovo, PratoNovo } from "../pecas/comida/louca";
 import { CoxinhaNova, PernilNovo, PratoFeito } from "../pecas/comida/feita";
 import { ColherPauNova, TenisNovo } from "../pecas/noite/coisas";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { PASSANTES, VELHINHO } from "../cidade/moradores";
 import { AVO } from "../elenco/adultos";
 import { VO } from "../elenco/avo";

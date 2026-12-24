@@ -2,7 +2,7 @@
 // O voo não tem corte à vista: em cada troca, quem entrega passa rente à lente.
 import React from "react";
 import * as THREE from "three";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { Cidade } from "../cidade/Cidade";
 import { HEROI } from "../elenco/gente";
 import { VOCE } from "../elenco/heroi";

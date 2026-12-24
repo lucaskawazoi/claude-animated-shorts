@@ -1,7 +1,7 @@
 // CENA 15 · duas patas. O rojão torto vem cair do seu lado; o Quase pula e tapa os seus ouvidos. Cinco segundos de silêncio total.
 import React from "react";
 import * as THREE from "three";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { B, F, M, soma, seq } from "../v4/atuar";
 import { Clarao, Poeira, tremor } from "../v4/efeitos";
 import { GEO, TM } from "../v4/malha";

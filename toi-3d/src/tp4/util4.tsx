@@ -5,6 +5,7 @@ import { Ctx, Cam } from "../v4/palco";
 import { Def, Pose, World, solve } from "../v4/atuar";
 import { V3, cl, mix, rnd, sm } from "../v4/num";
 import { Base } from "../cidade/Cidade";
+import { Alguem as AlguemC } from "../cidade/gente";
 import { Fixo } from "../cidade/malhas";
 import { LuzDeRua } from "../cidade/noite";
 import { LUGARES } from "../cidade/lugares/indice";
@@ -56,4 +57,7 @@ export const Poca: React.FC<{ p: V3; s?: number | [number, number]; ry?: number;
 
 /** papel picado caindo numa caixa que anda com a câmera */
 export const Papel: React.FC<{ c: V3; s: V3; t: number; n?: number; k?: number; /** brasa: luz que cai devagar */ brasa?: boolean; /** câmera: o papel a menos de 2 m dela some, para não tapar rosto */ cam?: V3 }> = ({ c, s, t, n = 60, k = 0.055, brasa, cam }) => { const COR = brasa ? ["#ffd98a", "#ffb347", "#ff8a3d", "#fff2c8", "#ffc93c", "#ff6a3d"] : ["#ff4d6a", "#ffc93c", "#4dd6ff", "#7dff8a", "#ffffff", "#c77dff"], m = React.useMemo(() => { const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 0.62), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 200), x = new THREE.Color(); for (let i = 0; i < 200; i++) q.setColorAt(i, x.set(COR[i % 6]).multiplyScalar(brasa ? 1.6 : 0.8)); q.frustumCulled = false; return q; }, []); const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(); for (let i = 0; i < n; i++) { const f = 0.5 + 0.7 * rnd(i * 3), y = ((rnd(i) * s[1] - t * f) % s[1] + s[1]) % s[1]; const P = new THREE.Vector3(c[0] - s[0] / 2 + s[0] * rnd(i * 7 + 1) + 0.25 * Math.sin(t * 1.7 + i), c[1] - s[1] / 2 + y, c[2] - s[2] / 2 + s[2] * rnd(i * 5 + 2) + 0.2 * Math.cos(t * 1.3 + i * 2)), g = cam && Math.hypot(P.x - cam[0], P.y - cam[1], P.z - cam[2]) < 2 ? 0 : k; M.compose(P, Q.setFromEuler(E.set(t * (2 + rnd(i)) + i, t * (3 + rnd(i * 2)), i)), new THREE.Vector3(g, g, g)); m.setMatrixAt(i, M); } m.count = n; m.instanceMatrix.needsUpdate = true; return <primitive object={m} dispose={null} />; };
+/** boca aberta presa mais de 1 s lê como foto (`estudio/boca.tsx`): a de quem grita, ri ou se espanta respira, cada um no seu compasso; quem fala continua com a boca da fala */
+export const bocaViva = (p: Pose, t: number, i = 0): Pose => ((p.mo ?? 0) > 0.4 ? { ...p, mo: p.mo * (0.83 + 0.17 * Math.sin(t * (6.5 + (i % 4) * 0.9) + i * 2.1)) } : p);
+export const Alguem: typeof AlguemC = function AlguemV({ at, ...r }: React.ComponentProps<typeof AlguemC>) { return <AlguemC {...r} at={(t) => { const s = at(t); return { ...s, p: bocaViva(s.p, t, r.seed) }; }} />; };
 void cl; void mix; void sm; void desenho;

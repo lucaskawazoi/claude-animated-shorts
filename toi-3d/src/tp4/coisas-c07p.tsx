@@ -10,7 +10,7 @@ import { Def, Pose, solve, soma } from "../v4/atuar";
 import { GEO, Seg, TM } from "../v4/malha";
 import { PI, V3, cl, kick, mix, rnd, sm } from "../v4/num";
 import { mundo } from "../v4/util-l2";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { Especie, OVELHA } from "./bichos";
 import { CAVALO, Quatro, S_REAL } from "./corre";
 import { Cabeca, cabeca } from "./cabeca";

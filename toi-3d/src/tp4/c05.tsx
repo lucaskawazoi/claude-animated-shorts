@@ -13,7 +13,7 @@ import { HEROI, TEO } from "../elenco/gente";
 import { VOCE } from "../elenco/heroi";
 import { AMIGO, FILMA } from "../elenco/teo";
 import { Fone } from "../elenco/objetos";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { CARTEIRO, CORREDORA, DONA_GATO, PADEIRO, PASSANTES, VELHINHO } from "../cidade/moradores";
 import { LUGARES } from "../cidade/lugares/indice";
 import type { Plano4, Saida4 } from "./Ep";

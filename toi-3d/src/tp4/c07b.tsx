@@ -6,7 +6,7 @@ import { VOCE } from "../elenco/heroi";
 import { FILMA } from "../elenco/teo";
 import { Fone } from "../elenco/objetos";
 import { IRIS } from "../elenco/rivais";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { mat } from "../pecas/materia";
 import { P, Cano } from "../pecas/formas";
 import { CorredorBanho, LuzCorredor } from "../tp2b/lugar-banheiro";

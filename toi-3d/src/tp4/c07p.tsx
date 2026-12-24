@@ -3,7 +3,7 @@
 import { GUARDA } from "./guarda";
 import React from "react";
 import { PASSANTES, VELHINHO } from "../cidade/moradores";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { RioNorte, RioSul } from "../cidade/lugares/rio-beira";
 import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { Fone, MochilaLia, SucoNaMao } from "../elenco/objetos";

@@ -9,7 +9,7 @@ import { VO } from "../elenco/avo";
 import { DUDA } from "../elenco/gente";
 import { Suco } from "../elenco/objetos";
 import { ENCAIXE, ancora, pisoAv } from "../cidade/mapa";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { CARTEIRO, MOTORISTA, PASSANTES, PIPOQUEIRO, VELHINHO } from "../cidade/moradores";
 import { F, M, Pose, PoseP, REST, World, anda, corre, seq, solve, soma } from "../v4/atuar";
 import { emis } from "../v4/coisas";

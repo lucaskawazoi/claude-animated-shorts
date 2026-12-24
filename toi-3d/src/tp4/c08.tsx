@@ -3,7 +3,7 @@ import React from "react";
 import { arte2 } from "../pecas/arte";
 import { PlacaNova } from "../pecas/noite/coisas";
 import * as THREE from "three";
-import { Alguem } from "../cidade/gente";
+import { Alguem } from "./util4";
 import { Fixo } from "../cidade/malhas";
 import { PASSANTES } from "../cidade/moradores";
 import { M as MT, Obra } from "../cidade/obra";
