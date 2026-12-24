@@ -7,18 +7,18 @@ import { Coisa } from "../turma-corpo";
 import { Nariz, cabeca } from "./volume";
 import { Rosto, cara, pesos, proprio, vai } from "./traco";
 
-const forma = cabeca({ l: 0.97, cima: 1.02, baixo: 1.06, z: 0.98, fino: 0.02, de: 0.3, quina: 0.92, abre: 0.05 });
+const forma = cabeca({ l: 0.97, cima: 1.02, baixo: 1.03, z: 0.98, fino: 0.02, de: 0.3, quina: 0.92, abre: 0.05 });
 export const ROSTO: Rosto = {
-  olho: { th: 0.365, w: 0.1, h: 0.124, ci: 0.014, co: 0.012, pico: 0.02, cheio: 1, fundo: 0.8, fcheio: 0.95, irx: 0.079, iry: 0.112, ix: -0.04, iy: 0.002, cor: "#a4562a", lc: 0.029, lb: 0, rabo: [0.012, 0.006], feliz: [1.05, 0.12] },
+  olho: { th: 0.365, w: 0.106, h: 0.142, ci: 0.014, co: 0.012, pico: 0.02, cheio: 1, fundo: 0.8, fcheio: 0.95, irx: 0.084, iry: 0.126, ix: -0.04, iy: 0.002, cor: "#a4562a", lc: 0.029, lb: 0, rabo: [0.012, 0.006], feliz: [1.05, 0.12] },
   sobr: { l: 0.15, g: [0.036, 0.05, 0.024], arco: 0.024, pico: 0.5, y: -0.202, x: 0.0, cai: 0.05, cor: "#1f1830", mov: 0.6, e: { y: -0.212 }, d: { y: -0.196, cai: 0.08 } },
   boca: { w: 1.12, lw: 0.029, afina: 0.45, y: 0.01, labio: [0.05, 0.034, 0.009], canto: [0.042, 0], dente: { h: 1.15, n: 6, vao: 0.026 }, gengiva: 0.7 },
   linhas: [{ w: 0.0095, p: [[0.0, 0.402], [0.006, 0.42], [0.0, 0.44]], q: (f) => 1 - cl(f.mo * 2) }], // o furo do queixo
   jeito: (c, w) => { const calma = (1 - w.ri) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * cl(1 + 2 * Math.min(0, c.mc)), aberto = sm(0.1, 0.4, Math.min(c.o0, c.o1)), p0 = sm(0.04, 0.34, c.o0), p1 = sm(0.04, 0.34, c.o1); // p0, p1: a piscada passa por cima de qualquer cara
     const cala = 1 - sm(0.08, 0.3, c.mo), bico = w.ra * cala * (1 - cl(c.mc * 1.6)); // falando (a boca abre pela voz) ou bravo sorrindo, a boca é a da cena
     // parado: segurando a risada, um canto já foi
-    c.mc += 0.62 * calma; c.ms += 0.16 * calma; c.b0 += 0.12 * calma; vai(c, "lb", 0.14, calma * aberto);
+    c.mc += 0.8 * calma; c.ms += 0.12 * calma; c.b0 += 0.3 * calma; c.b1 += 0.2 * calma; c.mo = Math.max(c.mo, 0.3 * calma); c.te = Math.max(c.te, 0.62 * calma); vai(c, "lb", 0.34, calma * aberto); c.boch = 0.7 * calma; c.mw *= 1 + 0.3 * calma;
     // sorriso: o maior da turma
-    c.mo = Math.max(c.mo, 0.5 * w.ri); vai(c, "te", 0.62, w.ri * (1 - w.gar)); vai(c, "mw", 0.98, w.ri); vai(c, "mc", 1, w.ri); c.b0 += 0.4 * w.ri * (1 - w.gar); c.b1 += 0.3 * w.ri * (1 - w.gar); vai(c, "lb", 0.42, w.ri * aberto); c.boch = w.ri;
+    c.mo = Math.max(c.mo, 0.5 * w.ri); vai(c, "te", 0.62, w.ri * (1 - w.gar)); vai(c, "mw", 0.98, w.ri); vai(c, "mc", 1, w.ri); c.b0 += 0.4 * w.ri * (1 - w.gar); c.b1 += 0.3 * w.ri * (1 - w.gar); vai(c, "lb", 0.42, w.ri * aberto); c.boch = Math.max(c.boch, w.ri);
     // susto: ri junto
     vai(c, "shk", 0.36, w.su); vai(c, "mo", 0.68, w.su); vai(c, "mr", 0.12, w.su); vai(c, "mc", 0.72, w.su); vai(c, "te", 0.5, w.su); vai(c, "mw", 0.72, w.su);
     // raiva: não combina com ele. Franze, a boca vira bico e o olho enche de água

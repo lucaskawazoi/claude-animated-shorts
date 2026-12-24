@@ -1,3 +1,65 @@
-import type React from "react";
+// COQUE (dona do gato, a do varal, a zeladora e quem mais usa «coque»): tudo repuxado da raiz da testa até o rolo; o que muda é o rolo, onde ele mora e o que escapou. A oficina das mechas mora em `./liso`.
+import React from "react";
+import * as THREE from "three";
 import type { CabP } from "../../v4/estilos";
-export const Coque: React.FC<CabP> | undefined = undefined;
+import { V3, cl, mix, rnd, sm } from "../../v4/num";
+import { GEO, TM, toonM } from "../../v4/malha";
+import { Base, Monte, Op, P3, Peruca, amacia, calota, chaves, dir, passoIgual, naRisca, quemE, semente, trilha } from "./liso";
+
+const PI = Math.PI;
+type F = { /** onde mora o rolo: [az, el], distância do centro, tamanho */ onde: [number, number]; longe: number; r: number; rolo: "bola" | "frouxo" | "firme"; /** onde reparte na frente (az) */ risca: number; /** quanto a testa sobe */ testa: number; /** volume do repuxado */ fofo: number; /** o que escapou: 0..1 */ solto: number; tufos?: boolean; cacho?: number; lapis?: string; brinco?: string; /** onde o lóbulo está */ lobo?: V3; esc: V3 };
+const QUEM: Record<string, F> = {
+  "dona-gato": { onde: [PI, 1.42], longe: 0.595, r: 0.168, rolo: "bola", risca: 0.0, testa: 0.7, fofo: 0.05, solto: 0.35, tufos: true, brinco: "#ffd23f", lobo: [0.535, -0.13, 0.01], esc: [1, 1, 1] },
+  "varal-ela": { onde: [2.6, 1.22], longe: 0.6, r: 0.175, rolo: "frouxo", risca: 0.24, testa: 0.66, fofo: 0.044, solto: 1, lapis: "#ff5f8f", brinco: "#ffd23f", lobo: [0.515, -0.175, 0.01], esc: [1, 1, 1] },
+  zeladora: { onde: [PI, -0.1], longe: 0.585, r: 0.15, rolo: "firme", risca: -0.3, testa: 0.66, fofo: 0.026, solto: 0.15, cacho: 1, brinco: "#ffd23f", lobo: [0.56, -0.2, 0.02], esc: [1, 1, 1] },
+};
+const padrao = (id: string): F => { const s = semente(id), k = rnd(s); return { onde: [PI + 0.5 * (rnd(s + 1) - 0.5), 1.15 + 0.3 * rnd(s + 2)], longe: 0.6, r: 0.155 + 0.035 * rnd(s + 3), rolo: k < 0.4 ? "bola" : k < 0.75 ? "frouxo" : "firme", risca: 0.6 * (rnd(s + 4) - 0.5), testa: 0.62 + 0.1 * rnd(s + 5), fofo: 0.028 + 0.024 * rnd(s + 6), solto: rnd(s + 7), brinco: "#ffd23f", esc: [1, 1, 1] }; };
+/** raiz em volta da cabeça: testa, têmpora, por cima da orelha, nuca */
+const raizEm = (testa: number) => (az: number) => chaves(Math.abs(az), [[0, testa], [0.45, testa - 0.02], [0.86, testa - 0.18], [1.14, 0.3], [1.5, 0.2], [1.74, 0.06], [2.05, -0.22], [2.5, -0.5], [3.15, -0.64]]);
+
+const monta = (id: string, longe: boolean): { cabeca: Base[]; rolo: Base[]; P: THREE.Vector3 } => { const q = QUEM[id] ?? padrao(id), M = new Monte(longe, q.esc), sd = semente(id), raiz0 = raizEm(q.testa), raiz = (az: number) => raiz0(az) + 0.016 * Math.sin(az * 11 + sd) + 0.01 * Math.sin(az * 23 + 2 * sd), [oa, oe] = q.onde, E = dir(oa, oe), P = E.clone().multiplyScalar(q.longe), baixo = oe < 0.6;
+  /** volume: rente na raiz e na nuca, cheio no alto */
+  const vol = (az: number, el: number) => sm(-0.25, 1.0, el) * sm(0, 0.4, el - raiz(az)); calota(M, raiz, 0.014, 0, (az, el) => 0.82 * q.fofo * vol(az, el));
+  // repuxado: cada mecha nasce na raiz, incha e some embaixo do rolo
+  const sl = (X: THREE.Vector3, Y: THREE.Vector3, t: number) => { const g = Math.acos(cl(X.dot(Y), -1, 1)) || 1e-4; return X.clone().multiplyScalar(Math.sin((1 - t) * g) / Math.sin(g)).addScaledVector(Y, Math.sin(t * g) / Math.sin(g)).normalize(); };
+  const dentro = (p: THREE.Vector3) => Math.asin(cl(p.y / (p.length() || 1), -1, 1)) >= raiz(Math.atan2(p.x, p.z));
+  /** de A até o rolo, passando por C: começa bem antes da raiz e a linha do cabelo corta a mecha no lugar certo */
+  const puxa = (A: THREE.Vector3, C: THREE.Vector3 | null, w: number, tom: number, h: number, j: number, o: Partial<Op> = {}, antes = 0.34) => { const T = C ?? E, an = Math.acos(cl(A.dot(E), -1, 1)), fim = 1 - 0.1 / Math.max(0.3, an), n = 34, pts: THREE.Vector3[] = [], g0 = Math.acos(cl(A.dot(T), -1, 1)) || 1e-3; if (antes) for (let i = 6; i > 0; i--) pts.push(sl(A, T, (-antes * i) / 6 / g0).multiplyScalar(0.5));
+    for (let i = 0; i < n; i++) { const u = i / (n - 1); pts.push(C ? sl(sl(A, C, u), sl(C, E, u * fim), u) : sl(A, E, u * fim)); }
+    pts.forEach((d, i) => { if (antes && i < 6) return; const el = Math.asin(cl(d.y, -1, 1)); d.multiplyScalar(0.503 + 0.012 * sm(0, 0.12, el - raiz(Math.atan2(d.x, d.z))) + h * vol(Math.atan2(d.x, d.z), el) * sm(1, 0.72, (i - 6) / (n - 1))); });
+    M.mecha(passoIgual(amacia(pts, 2), 44), { w, th: 0.036, tom, raiz: 1, abre: 0.25, rente: 0.12, ponta: 0.62, de: 0.55, serra: 0, nerv: 3, peso: 0, dentro: antes ? dentro : undefined, s: sd + j, fora: (p) => p.clone().normalize(), ...o }); };
+  const N = longe ? 11 : 19, W = longe ? 1.6 : 1; for (let i = 0; i < N; i++) { const az = -PI + ((i + 0.5) / N) * 2 * PI + 0.05 * (rnd(sd + i) - 0.5), a = Math.abs(az); if (a < (baixo ? 1.3 : 0.95)) continue; puxa(dir(az, raiz(az)), null, (a > 2.4 ? 0.2 : 0.23) * W, i % 3 === 1 ? 2 : 1, q.fofo + 0.01 * (i % 2), i, { incl: i % 2 ? 0.35 : -0.35 }); }
+  // a frente: da risca para os dois lados, passando pela têmpora
+  for (const s of [-1, 1]) { const x = q.risca, H = q.fofo + 0.012;
+    if (!baixo) [[0.0, 0.3, 0.22, 1, 0.0], [0.2, 0.5, 0.22, 2, 0.006], [0.44, 0.74, 0.22, 1, 0.012], [0.72, 1.0, 0.22, 1, 0.004]].forEach(([a, b, w, tom, k], i) => { const az = x * (1 - a) + s * (a + 0.05); puxa(dir(az, raiz(az)), dir(s * (b + 0.35), 1.02 - 0.05 * i), w * W, tom, H + k, 100 + i + 10 * s, { incl: 0.35 * s }); });
+    else { // coque baixo: reparte até o alto e tudo desce rente, por cima da orelha, até a nuca
+      const rx = Math.sin(x) * 0.72; [[0.86, 0.6, 0.68, 1.18, 0.38], [0.72, 0.8, 0.74, 1.45, 0.42], [0.52, 1.0, 0.88, 1.75, 0.52], [0.3, 1.2, 1.02, 2.05, 0.62], [0.06, 1.5, 1.16, 2.35, 0.72], [-0.2, 2.0, 1.22, 2.7, 0.8]].forEach(([f, a, e, a2, e2], i) => { const [ra, re] = naRisca(rx + s * 0.012, f), Q = trilha([[ra, re, 0.014], [s * a, e, H], [s * a2, e2, H], [oa * s, oe + 0.14, 0.012]], true, 44, 14); M.mecha(Q, { w: 0.19 * W, th: 0.036, tom: i % 3 === 1 ? 2 : 1, raiz: 0.7, abre: 0.25, rente: 0.4, ponta: 0.6, de: 0.6, serra: 0, nerv: 3, peso: 0, incl: 0.4 * s, s: sd + 110 + i + 10 * s, fora: (p) => p.clone().normalize() }); }); } }
+  if (baixo) M.mecha(trilha([[...naRisca(Math.sin(q.risca) * 0.72, -0.1).slice(0, 2), 0.01] as P3, [PI + 0.35 * Math.sign(q.risca), 1.0, q.fofo], [PI, 0.4, q.fofo], [oa, oe + 0.14, 0.01]], true, 44, 14), { w: 0.2 * W, th: 0.036, tom: 1, raiz: 0.5, abre: 0.25, ponta: 0.5, de: 0.6, serra: 0, nerv: 4, peso: 0, s: sd + 140, fora: (p) => p.clone().normalize() });
+  // o que escapou
+  const L = (Q: P3[], o: Op, esf = true) => M.mecha(trilha(Q, esf, 40, 26), { raiz: 0.6, abre: 0.25, ponta: 1, de: 0.35, serra: 0, nerv: 2, ...o }), k = q.solto;
+  if (!longe) { const fio = (Q: P3[], w: number, j: number) => L(Q, { w, th: 0.01, de: 0.1, raiz: 0.5, nerv: 0, tom: 3, s: sd + j });
+    if (k > 0.2) { fio([[2.5, -0.5, 0.01], [2.45, -0.66, 0.03], [2.3, -0.82, 0.05]], 0.016, 1); fio([[-2.6, -0.52, 0.01], [-2.62, -0.7, 0.03], [-2.8, -0.86, 0.05]], 0.016, 2); }
+    if (k > 0.6) { // coque de quem está com as mãos ocupadas
+      L([[0.92, 0.66, -0.01], [1.1, 0.28, 0.045], [1.1, -0.12, 0.045], [1.22, -0.42, 0.06], [1.1, -0.62, 0.075]], { w: 0.075, th: 0.03, tom: 1, s: sd + 11 }); L([[1.0, 0.62, -0.01], [1.2, 0.14, 0.06], [1.24, -0.2, 0.066], [1.4, -0.4, 0.09]], { w: 0.04, th: 0.02, tom: 2, s: sd + 12 });
+      L([[-0.92, 0.66, -0.01], [-1.1, 0.28, 0.045], [-1.14, 0.0, 0.05], [-1.04, -0.24, 0.066]], { w: 0.055, th: 0.026, tom: 2, s: sd + 13 }); L([[2.7, -0.5, 0.01], [2.66, -0.72, 0.03], [2.86, -0.92, 0.06]], { w: 0.07, th: 0.022, tom: 1, s: sd + 14 }); L([[-2.4, -0.42, 0.01], [-2.34, -0.64, 0.03], [-2.16, -0.8, 0.06]], { w: 0.06, th: 0.022, tom: 1, s: sd + 15 }); }
+    if (q.cacho) { const s = q.cacho, n = 40, pts = Array.from({ length: n }, (_, i) => { const u = i / (n - 1), g = u * 16 + 0.6, a = 0.036 * sm(0.1, 0.3, u) * (1 - 0.3 * u), b = dir(s * mix(1.02, 1.16, u), mix(0.46, -0.3, u)).multiplyScalar(0.53 + 0.055 * sm(0, 0.3, u)); return b.add(new THREE.Vector3(Math.cos(g) * a * 1.15, 0, Math.sin(g) * a)); }); M.mecha(passoIgual(pts, 60), { w: 0.062, th: 0.026, tom: 1, raiz: 0.8, abre: 0.15, ponta: 1, de: 0.6, cheia: true, serra: 0, nerv: 0, peso: 1, s: sd + 21, fora: (p) => p.clone().normalize() }); } // um cacho só, solto na têmpora
+    if (q.tufos) for (const s of [-1, 1]) { // dois tufos que não assentam: um em pé, o outro caído para fora
+      const b = new THREE.Vector3(s * 0.3, 0.36, 0.08), alto = s < 0 ? 0.215 : 0.17, cai = s < 0 ? 0.04 : 0.12; ([[0, 0, 1, 0.2, 1, 0], [0.05, -0.01, 0.66, 0.1, 2, 0.05]] as const).forEach(([dx, dy, k, w, tom, z], i) => { const p0 = b.clone().add(new THREE.Vector3(s * dx, dy - 0.05, z)), C = new THREE.QuadraticBezierCurve3(p0, p0.clone().add(new THREE.Vector3(s * 0.0, alto * 0.7 * k, 0)), b.clone().add(new THREE.Vector3(s * (cai + dx * 0.4), alto * k, z * 0.4 - 0.03))); M.mecha(C.getSpacedPoints(30), { w, th: 0.05, tom, raiz: 1, abre: 0.05, ponta: 1, de: 0.05, serra: 0, nerv: i ? 0 : 2, peso: 0.35, cheia: true, rente: 1, curva: 9, fora: () => new THREE.Vector3(s * 0.3, 0.1, 1).normalize(), s: sd + 30 + i + 5 * s }); }); } }
+  // ---- o rolo, no seu próprio lugar (z = para fora da cabeça)
+  const R = new Monte(longe), r = q.r, faixa = (f: (u: number) => THREE.Vector3, o: Op) => R.mecha(passoIgual(Array.from({ length: 50 }, (_, i) => f(i / 49)), 44), { raiz: 0.35, abre: 0.25, ponta: 0.8, de: 0.6, serra: 0, nerv: 3, peso: 0.12, curva: r * 0.95, fora: (p) => p.clone().normalize(), ...o });
+  const esfera = (a: number, t: number, h = 0) => new THREE.Vector3(Math.sin(t) * Math.cos(a), Math.sin(t) * Math.sin(a), Math.cos(t)).multiplyScalar(r + h);
+  R.casca(24, 14, (u, v) => esfera(u * 2 * PI, 0.02 + v * 2.7, 0.012), (u, v) => esfera(u * 2 * PI, 0.02 + v * 2.7, -0.05), { tom: 1, volta: true, longa: false });
+  if (q.rolo === "bola") { const n = longe ? 6 : 11; for (let i = 0; i < n; i++) { const a0 = (i / n) * 2 * PI; faixa((u) => esfera(a0 + 1.5 * u + 0.5 * u * u, mix(2.5, 0.12, u), 0.006 + 0.016 * Math.sin(PI * u)), { w: (longe ? 0.19 : 0.135), th: 0.034, tom: i % 3 === 1 ? 2 : 1, incl: 0.45, s: sd + 40 + i }); } }
+  else if (q.rolo === "firme") { const n = longe ? 2 : 3; for (let i = 0; i < n; i++) { const a0 = (i / n) * 2 * PI; faixa((u) => { const a = a0 + (longe ? 3.4 : 4.6) * u, t = mix(1.75, 0.08, u ** 0.9); return esfera(a, t, 0.004).multiply(new THREE.Vector3(1, 1, 0.8)); }, { w: longe ? 0.14 : 0.092, th: 0.05, tom: i === 1 ? 2 : 1, raiz: 0.8, ponta: 0.7, de: 0.55, incl: 0.2, s: sd + 40 + i }); } }
+  else { // frouxo: três voltas que não fecham e as pontas que sobraram
+    const giro = (inc: number, az: number, h: number, w: number, tom: number, j: number, a0: number, L0 = 5.6) => { const Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(inc, az, 0)); faixa((u) => new THREE.Vector3(Math.cos(a0 + L0 * u), Math.sin(a0 + L0 * u), 0.1 + 0.25 * Math.sin(u * 5 + j)).normalize().multiplyScalar(r + h + 0.02 * Math.sin(u * 7 + j)).applyQuaternion(Q), { w, th: 0.055, tom, raiz: 0.6, ponta: 0.8, de: 0.7, incl: 0.3, s: sd + 50 + j }); };
+    giro(0.1, 0.15, 0.012, 0.15, 1, 0, 0.4); giro(1.1, 0.3, 0.012, 0.14, 2, 1, 1.8); giro(-0.7, -0.7, 0.014, 0.13, 1, 2, 3.4); giro(0.5, 1.2, 0.018, 0.12, 1, 3, 5.0); if (!longe) giro(-1.3, 0.4, 0.024, 0.08, 2, 4, 0.9, 3.8);
+    if (!longe) for (const [a, t, h, w, tom] of [[0.5, 1.0, 0.13, 0.06, 1], [1.5, 0.8, 0.15, 0.05, 2], [2.6, 1.1, 0.12, 0.06, 1], [4.4, 1.3, 0.1, 0.05, 1]]) faixa((u) => esfera(a + 0.5 * u * u, t - 0.35 * u, -0.01 + h * u), { w, th: 0.026, tom, raiz: 0.9, ponta: 1, de: 0.2, nerv: 2, peso: 0.5, s: sd + 60 + Math.round(a * 10) }); }
+  return { cabeca: M.fim(), rolo: R.fim(), P: P.multiply(new THREE.Vector3(...q.esc)) }; };
+const CAIXA = new Map<string, ReturnType<typeof monta>>();
+export const Coque: React.FC<CabP> = ({ d, sx, sz, tu, lod }) => { const id = quemE(d.id), longe = lod > 1, k = `${id}|${longe}`; let m = CAIXA.get(k); if (!m) CAIXA.set(k, (m = monta(id, longe))); const q = QUEM[id] ?? padrao(id), eixo = React.useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir(...q.onde)), [q]), lb = q.lobo ?? [0.525, -0.165, 0.01], mola = q.rolo === "firme" ? 0.12 : q.rolo === "bola" ? 0.4 : 0.6;
+  return (<><Peruca b={m.cabeca} c={d.hairC} sx={sx} sz={sz} tu={tu} bal={0.34} />
+    {/* o rolo balança inteiro, preso embaixo */}
+    <group rotation={[sz * mola, 0, -sx * mola]}><group position={[m.P.x, m.P.y + 0.03 * cl(tu, 0, 1), m.P.z]}><group quaternion={eixo}><Peruca b={m.rolo} c={d.hairC} sx={sx} sz={sz} tu={0} bal={0.3} /></group>
+      {q.lapis ? <group position={[0.0, 0.01, 0.02]} rotation={[0.25, 0.35, 1.0]}><TM geo={GEO.cyl} c={q.lapis} s={[0.044, 0.56, 0.044]} ol={0.7} /><TM geo={GEO.cone} c="#f7dcb0" p={[0, 0.315, 0]} s={[0.044, 0.075, 0.044]} ol={0.6} /><mesh geometry={GEO.sphL} material={toonM("#2a2140")} position={[0, 0.342, 0]} scale={[0.018, 0.026, 0.018]} /><TM geo={GEO.cyl} c="#dfe3f2" p={[0, -0.295, 0]} s={[0.048, 0.04, 0.048]} ol={0.6} /><TM geo={GEO.capo} c="#ffb3cf" p={[0, -0.33, 0]} s={[0.044, 0.026, 0.044]} ol={0.6} /></group> : null}</group></group>
+    {q.brinco ? [-1, 1].map((s) => <TM key={s} geo={GEO.sphM} c={q.brinco!} p={[s * lb[0], lb[1] + 0.01 * Math.abs(sx), lb[2] + sz * 0.05]} s={0.072} ol={0.9} pz={1.7} />) : null}</>); };
