@@ -154,12 +154,12 @@ const p01y: P5 = (c) => { const { t, tt } = c, abre = kf(tt, [[0.1, 0], [0.55, 1
     <Seg a={[0, 1.25, 0.06]} b={[-0.14, 1.36, 0.4]} r={0.007} c="#f2bf4a" /><Seg a={[0, 1.25, 0.06]} b={[0.14, 1.36, 0.4]} r={0.007} c="#f2bf4a" /><Vento c={[0, 1.25, 0.9]} t={t + (tt > c.d - 1 ? 0 : 0)} n={9} s={[4, 1.4, 1.2]} f={tt > c.d - 1 ? 1.5 : 0.8} hat={false} /></> }; };
 void DUDA; void TEO; void Estalo; void ln; void SOBE; void FREIA; void VENTO;
 
-const CID = { cidade: true, lugar: AV, hora: 8.2 } as const, SEM_CARRO = { ...CID, sem: ["transito"] };
+const CID = { cidade: true, lugar: AV, hora: 8.2 } as const, SEM_CARRO = { ...CID, sem: ["transito"] }, SEM_FAIXA = { ...SEM_CARRO, semGente: ["avenida"] }; // SEM_FAIXA: a lente está na pista; sem isto um carro passa por dentro dela
 /** a calçada passa por dentro do menino: sem atraso, um pedestre atravessava a dona Nora e o medalhão */
 const AT = (atraso: number) => ({ atraso });
 // SEM_CARRO: a câmera destes fica na pista: o carro passava colado na lente e tapava o quadro
 export const C01: Plano5[] = [
   { id: "01a", t0: 0, f: p01a, ...CID }, { id: "01b", t0: T(2, -0.12), f: p01b, ...CID }, { id: "01c", t0: T(3, -0.1), f: p01c, ...CID }, { id: "01d", t0: T(4, -0.12), f: p01d }, { id: "01e", t0: T(5, -0.12), f: p01e, ...CID }, { id: "01f", t0: T(6, -0.15), f: p01f, ...SEM_CARRO },
-  { id: "01g", t0: T(7, -0.05), f: p01g, ...SEM_CARRO }, { id: "01h", t0: T(8, -0.1), f: p01h, ...CID }, { id: "01i", t0: T(9, -0.1), f: p01i, ...SEM_CARRO }, { id: "01j", t0: T(10, -0.1), f: p01j, ...SEM_CARRO }, { id: "01k", t0: T(11, -0.1), f: p01k, ...SEM_CARRO, ...AT(35.5) }, { id: "01l", t0: T(12, 0.05), f: p01l, ...SEM_CARRO, ...AT(34.5) },
+  { id: "01g", t0: T(7, -0.05), f: p01g, ...SEM_FAIXA }, { id: "01h", t0: T(8, -0.1), f: p01h, ...CID }, { id: "01i", t0: T(9, -0.1), f: p01i, ...SEM_FAIXA }, { id: "01j", t0: T(10, -0.1), f: p01j, ...SEM_FAIXA }, { id: "01k", t0: T(11, -0.1), f: p01k, ...SEM_CARRO, ...AT(35.5) }, { id: "01l", t0: T(12, 0.05), f: p01l, ...SEM_FAIXA, ...AT(34.5) },
   { id: "01m", t0: DESCE, f: p01m, ...CID, ...AT(46.5) }, { id: "01n", t0: PASSA - 0.12, f: p01n, ...CID, ...AT(25.5) }, { id: "01o", t0: SOBE - 0.1, f: p01o, ...CID, ...AT(24) }, { id: "01p", t0: FREIA, f: p01p, ...CID, ...AT(7.5) }, { id: "01q", t0: palavra(1, 14, "bem na") - 0.1, f: p01q, ...CID, ...AT(24.5) }, { id: "01r", t0: T(15, -0.12), f: p01r, ...CID, ...AT(3) },
   { id: "01s", t0: T(16, -0.1), f: p01s, ...CID, ...AT(2) }, { id: "01t", t0: T(17, -0.12), f: p01t, ...CID }, { id: "01u", t0: ABR - 0.1, f: p01u, ...CID, ...AT(19.5) }, { id: "01v", t0: PES, f: p01v, ...CID, ...AT(8.5) }, { id: "01w", t0: T(18, -0.1), f: p01w, ...CID, ...AT(25.5) }, { id: "01x", t0: T(19, -0.08), f: p01x, ...CID, ...AT(12.5) }, { id: "01y", t0: T(20, -0.1), f: p01y, ...CID, ...AT(8.5) }];

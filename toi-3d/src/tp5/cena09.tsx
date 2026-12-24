@@ -20,7 +20,7 @@ import { Cid } from "./coisas-c";
 import { Chapeu, Lampiao } from "./coisas-b";
 import { Escada } from "./cena15";
 import { Ele, Nora, P5 } from "./cena01";
-import { CAL5, Cadeira5, JanelaLia, Lampioes, Lumes, LuzLume, PocaDeLuz, RUA5, caminho5 } from "./rua5";
+import { CAL5, Cadeira5, JanelaLia, Lampioes, Lumes, LuzLume, PocaDeLuz, RUA5, caminho5, piso5 } from "./rua5";
 import { Al, CAB7, CAD7, Jan7, L5, S, Sentado, em7, fila7, janela, vv } from "./cena07";
 import { em, palavra } from "./tempo";
 import type { Plano5 } from "./ep5";
@@ -30,7 +30,7 @@ const both = (m: V3, h: any = "aberta"): PoseP => ({ m0: m, m1: m, h0: h, h1: h 
 /** segundos do plano em que a palavra é dita */
 const dita = (c: Ctx, n: number, p: string) => palavra(9, n, p) - (c.t - c.tt);
 /** o fim da fila, que chegou pelo outro lado: vem do oeste, olhando para a nuca de quem está na frente */
-const fim9: Passo = (i, t) => { const f = Math.floor(i / 2), x = -1.35 - 0.62 * f - 0.14 * rnd(i * 3); return { p: [x, 0, 1.35 - 0.4 * Math.sin(x * 0.3) + (i % 2 ? 0.26 : -0.28)], ry: LESTE + 0.3 * (rnd(i * 5) - 0.5), fase: t * 1.2 + i, anda: 0.05 }; };
+const fim9: Passo = (i, t) => { const f = Math.floor(i / 2), x = -1.35 - 0.62 * f - 0.14 * rnd(i * 3); return { p: [x, piso5(x, 1.35), 1.35 - 0.4 * Math.sin(x * 0.3) + (i % 2 ? 0.26 : -0.28)], ry: LESTE + 0.3 * (rnd(i * 5) - 0.5), fase: t * 1.2 + i, anda: 0.05 }; };
 export const Rua9: React.FC<{ c: Ctx; cam: Cam; n?: number; q?: number; semJan?: boolean; t?: number; k?: number }> = ({ c, cam, n = 60, q = 420, semJan, t = c.t, k = 1 }) => <>{semJan ? null : <Jan7 c={c} cam={cam} q={q} tri={1} />}<PocaDeLuz p={[0, 0.03, -3.4]} s={[4, 7]} op={0.5} /><Lampioes n={n} t={t} cam={cam.p} anda={fila7} /><Lampioes n={Math.round(n * 0.8)} t={t} cam={cam.p} anda={fim9} semente={300} /><LuzLume t={t} p={[[-0.7, 1.55, 3.3], [1.9, 1.5, 3.1]]} k={2.2 * k} d={5} /></>;
 
 // 09a · «Em um mês, a fila dá a volta na cidade,» · do alto: os lampiões acendem um atrás do outro, saindo da porta dele, dobrando na rua do Lago, voltando pela avenida: um colar.
@@ -87,7 +87,7 @@ const CAI = PAROU - 0.42;
 const EmPe: React.FC<{ c: Ctx; cam: Cam; q?: number }> = ({ c, cam, q = 1200 }) => <Ele c={c} cam={cam} q={q} at={(k) => ({ p: { ...seq(k, [[T(12) - 9, [F.neutro, { ...both([0.14, -0.85, 0.1], "solta") }]], [T(12), [F.determinado, { ...both([0.16, -0.8, 0.12], "punho"), np: -0.06, cp: -0.06 }], 0.2], [PAROU + 0.05, [F.susto, { ...both([0.3, -0.62, 0.22], "aberta"), sh: 0.7, sweat: 0 }], 0.12]]), tu: k < PAROU ? 0.35 + 0.2 * Math.sin(k * 13) : 0.2 }, w: { pos: [CAD7[0], CAL5, 2.6], ry: NORTE } })} />;
 const cadCai = (t: number) => { const v = cl((t - CAI) / 0.42); return v * v + (t > PAROU ? 0.05 * Math.exp(-(t - PAROU) * 9) * -Math.abs(Math.sin((t - PAROU) * 26)) : 0); };
 /** todo mundo em volta, de lampião: até `PAROU` olham cada um para um lado; depois, de dentro para fora, olham para você */
-const mil = (n0: number, r0: number, r1: number): Passo => (i, t) => { const a = mix(-1.45, 1.45, rnd(i * 3.1 + n0)), r = mix(r0, r1, Math.sqrt(rnd(i * 7.3 + n0))), x = 0.5 + r * Math.sin(a) * 1.5, z = 2.3 - r * Math.cos(a), k = sm(0, 0.3, t - PAROU - 0.35 - 0.045 * r), al = Math.atan2(CAD7[0] - x, 2.6 - z); /* quem está perto vira boneco inteiro, e a cara dele é `i % 6`: aqui ninguém ri */ return z < -7.2 || (z > -3.4 && [0, 1, 3].includes(i % 6)) ? null : { p: [x, z < -2.4 || z > 2.3 ? CAL5 : 0, z], ry: al + (1 - k) * 2.2 * (rnd(i * 5) - 0.5), fase: i, anda: 0 }; };
+const mil = (n0: number, r0: number, r1: number): Passo => (i, t) => { const a = mix(-1.45, 1.45, rnd(i * 3.1 + n0)), r = mix(r0, r1, Math.sqrt(rnd(i * 7.3 + n0))), x = 0.5 + r * Math.sin(a) * 1.5, z = 2.3 - r * Math.cos(a), k = sm(0, 0.3, t - PAROU - 0.35 - 0.045 * r), al = Math.atan2(CAD7[0] - x, 2.6 - z); /* quem está perto vira boneco inteiro, e a cara dele é `i % 6`: aqui ninguém ri */ return z < -7.2 || (z > -3.4 && [0, 1, 3].includes(i % 6)) ? null : { p: [x, piso5(x, z), z], ry: al + (1 - k) * 2.2 * (rnd(i * 5) - 0.5), fase: i, anda: 0 }; };
 const T9K = T(12, -0.1);
 /** o fim da cena inteiro (09k e 09m são um plano só para o olho: mesma gente, mesma cadeira, mesma câmera no corte) */
 const Final9: React.FC<{ c: Ctx; cam: Cam }> = ({ c, cam }) => { const { t, tt } = c, tl = Math.min(t, PAROU), k9 = (x: number) => T9K + x - (t - tt), pa = PAROU - (t - tt); return <><Jan7 c={c} cam={cam} q={420} tri={1} /><PocaDeLuz p={[0, 0.03, -3.4]} s={[4, 7]} op={0.5} /><Lampioes n={330} t={tl} cam={cam.p} anda={(i) => mil(0, 1.5, 9)(i, t)} halo={1.4} />
