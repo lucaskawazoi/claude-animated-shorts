@@ -27,7 +27,7 @@ import { PosteLago } from "../pecas/lojas/poste";
 import { CaoNovo } from "./caes7";
 import { CestaPao } from "../pecas/cozinha/mesa";
 
-const T0 = { c: em(3, 1, 0, -0.3) }, lembra = { filtro: LEMBRA.filtro, vin: 0.12 };
+const T0 = { c: em(3, 1, 0, -0.3) }, lembra = { filtro: LEMBRA.filtro, vin: 0.12, exp: 0.88 };
 const guardanapo = <group rotation={[0.3, 0, 0]}><P geo={GEO.sphM} m="algodao" c="#ffffff" o={{ m: 0.1 }} p={[0, 0.03, 0.02]} s={[0.16, 0.13, 0.06]} /><P geo={GEO.mecha} m="algodao" c="#fff0e0" o={{ m: 0.1 }} p={[0.03, -0.05, 0.02]} r={[0, 0, 2.8]} s={[0.12, 0.16, 0.04]} /></group>;
 
 // 03a · «Ninguém sabe direito de onde veio esse avô.» · mesa de cima, como um mapa: cinco pratos, cinco pares de mãos. As duas mãos dele e as duas suas vão ao mesmo pão no mesmo gesto, partem igual, molham igual. A Lia rouba um pão sem ninguém ver; a avó já corta; a mão da mãe põe o quinto copo. A câmera desce girando, como lustre.
