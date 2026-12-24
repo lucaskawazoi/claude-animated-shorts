@@ -118,7 +118,7 @@ export const Linguona: React.FC<{ pts: V3[]; w: number; alto?: V3; n?: number }>
 
 // ---------------- o casamento
 /** quanto o tablado sobe acima do zero do cachorro: deitado (morro) e em pé (galope), por unidade de tamanho */
-export const YM = 0.95, YQ = 1.02, TW = 5.0, TD = 6.4;
+export const YM = 0.95, YQ = 1.09, TW = 5.0, TD = 6.4;
 const ripaT = () => desenho("tp13-tablado", TW, TD, 150, (g) => { for (let i = 0; i < 20; i++) { g.fillStyle = ["#e8b06a", "#dda259", "#f0bd7a", "#d79a52"][Math.floor(rnd(i * 3) * 4)]; g.fillRect(-TW / 2 + i * 0.25, -TD / 2, 0.25, TD); g.fillStyle = "rgba(92,46,18,0.55)"; g.fillRect(-TW / 2 + i * 0.25, -TD / 2, 0.016, TD); for (let k = 0; k < 5; k++) { g.fillStyle = "rgba(110,60,24,0.5)"; g.fillRect(-TW / 2 + i * 0.25 + 0.1, -TD / 2 + 1.6 * k + 0.5 * rnd(i + k), 0.03, 0.03); } } g.fillStyle = "#d8344a"; g.fillRect(-0.55, -TD / 2, 1.1, TD); g.fillStyle = "#ffd23f"; g.fillRect(-0.55, -TD / 2, 0.05, TD); g.fillRect(0.5, -TD / 2, 0.05, TD); });
 export const Tablado: React.FC = () => { const tx = ripaT(), m = React.useMemo(() => new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 }), [tx]); return <><Cx s={[TW, 0.2, TD]} p={[0, -0.11, 0]} c="#b5763a" rd={0.05} mk="body" /><mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.002, 0]} material={m} receiveShadow><planeGeometry args={[TW, TD]} /></mesh></>; };
 /** mesa redonda de festa com toalha até o chão */
