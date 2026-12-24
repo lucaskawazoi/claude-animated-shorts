@@ -21,11 +21,11 @@ export const ROSTO: Rosto = {
     // parada: um sorriso pequeno de quem já está pondo o prato
     const calma = (1 - feliz) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve); c.mc += 0.34 * calma; c.a0 += 0.16 * calma; c.a1 += 0.16 * calma;
     // o riso não sai pela boca: a maçã sobe até fechar o olho e o lábio fica colado
-    c.boch = feliz; const some = sm(0.7, 0.88, feliz) * (1 - w.su); vai(c, "lb", 0.5, feliz * (c.o0 > 0.2 ? 1 : 0)); c.o0 *= 1 - 0.2 * feliz; c.o1 *= 1 - 0.2 * feliz; vai(c, "o0", 0, some); vai(c, "o1", 0, some); vai(c, "fe", 1, sm(0.4, 0.8, some)); c.mw *= 1 + 0.12 * feliz; c.mo *= 1 - 0.5 * w.gar; c.aperta = 0.12 * feliz;
+    c.boch = feliz; const some = sm(0.7, 0.88, feliz) * (1 - w.su); vai(c, "lb", 0.5, feliz * (c.o0 > 0.2 ? 1 : 0)); c.o0 *= 1 - 0.2 * feliz; c.o1 *= 1 - 0.2 * feliz; vai(c, "o0", 0, some); vai(c, "o1", 0, some); vai(c, "fe", 1, sm(0.4, 0.8, some)); c.mw *= 1 + 0.12 * feliz; c.mo *= 1 - 0.08 * w.gar; c.aperta = 0.12 * feliz;
     // susto: é a única hora em que o olho dela é redondo
     vai(c, "mo", 0.3, w.su); vai(c, "mr", 1, w.su); vai(c, "mw", 0.42, w.su); c.b0 += 0.35 * w.su; c.b1 += 0.35 * w.su; c.shk *= 0.35;
     // raiva de avó: não grita, engole o lábio e olha por cima
-    c.aperta = Math.max(c.aperta, 0.95 * w.ra); vai(c, "mo", 0, w.ra); vai(c, "te", 0, w.ra); vai(c, "mw", 0.86, w.ra); vai(c, "mc", -0.5, w.ra); vai(c, "ms", -0.16, w.ra); vai(c, "b1", 0.35, w.ra); vai(c, "a1", -0.1, w.ra); vai(c, "gy", 0.35, w.ra * 0.8); c.vein *= 1 - w.ra;
+    c.aperta = Math.max(c.aperta, 0.95 * w.ra); vai(c, "mo", 0, w.ra); vai(c, "te", 0, w.ra); vai(c, "mw", 0.86, w.ra); vai(c, "mc", -0.5, w.ra); vai(c, "ms", -0.16, w.ra); vai(c, "b0", -0.3, w.ra); vai(c, "b1", 0.12, w.ra); vai(c, "a0", -0.75, w.ra); vai(c, "a1", -0.5, w.ra); vai(c, "gy", 0.35, w.ra * 0.8); c.vein *= 1 - w.ra;
     // mentira: «claro que acredito, meu filho». O sorriso estica demais e o olho não vem junto
     vai(c, "mo", 0, w.me); vai(c, "te", 0, w.me); vai(c, "mc", 1, w.me); vai(c, "ms", 0, w.me); vai(c, "mw", 0.92, w.me); vai(c, "o0", 1.1, w.me); vai(c, "o1", 1.1, w.me); vai(c, "b0", 0.75, w.me); vai(c, "b1", 0.75, w.me); vai(c, "a0", 0.55, w.me); vai(c, "a1", 0.55, w.me);
     // vergonha: o olho desce para o que está arrumado e a boca some

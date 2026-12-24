@@ -9,7 +9,7 @@ import { Rosto, cara, pesos, proprio, vai } from "./traco";
 
 const forma = cabeca({ l: 1.0, cima: 1, baixo: 1.065, z: 0.98, fino: 0.275, de: 0.26, quina: 0.32, maca: [0.014, -0.25], boch: [0.012, -0.4, 0.4], queixo: [0.012, -1.0, 0.5], abre: 0.045 });
 export const ROSTO: Rosto = {
-  olho: { th: 0.325, y: 0.0, w: 0.104, h: 0.115, ci: 0.014, co: -0.002, pico: 0.08, cheio: 0.94, fundo: 0.97, fcheio: 0.94, irx: 0.084, iry: 0.115, ix: -0.02, iy: 0.0, cor: "#b8701f", lc: 0.021, lb: 0, rabo: [0.024, -0.011], feliz: [0.95, -0.04], d: { h: 0.118 } },
+  olho: { limpo: true, th: 0.325, y: 0.0, w: 0.104, h: 0.115, ci: 0.014, co: -0.002, pico: 0.08, cheio: 0.94, fundo: 0.97, fcheio: 0.94, irx: 0.084, iry: 0.115, ix: -0.02, iy: 0.0, cor: "#b8701f", lc: 0.021, lb: 0, rabo: [0.024, -0.011], feliz: [0.95, -0.04], d: { h: 0.118 } },
   sobr: { l: 0.18, g: [0.03, 0.038, 0.014], arco: 0.01, pico: 0.6, y: -0.134, x: 0.0, cai: 0.06, cor: "#1e1b2e", mov: 0.5, d: { y: -0.16, cai: -0.05, arco: 0.02 } },
   boca: { w: 0.72, lw: 0.026, afina: 0.45, arco: 0.002, x: 0.06, y: 0.018, labio: [0.04, 0.026, 0.0085], canto: [0.026, 0], dente: { h: 0.95, n: 6 } },
   rubor: [0.74, 0.19, 0.1, 0.055, 0.26],
