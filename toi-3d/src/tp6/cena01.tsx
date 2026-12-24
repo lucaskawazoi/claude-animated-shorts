@@ -22,7 +22,7 @@ import { ChinNaMao, Ele, Gota, Lingua6, diante, leva, palma6, rumo, treme } from
 type Mu = Partial<Record<keyof Pose, any>>;
 const JV: V3 = [JN.x, 0, S6.z], cabLia: V3 = [2.0, 0.86, -1.32];
 /** luz e desfoque que toda foto noturna do quarto repete */
-const cena = (cam: Cam, nos: React.ReactNode, o: Partial<Saida> & { alvo?: V3; r?: number; olho?: number; pOlho?: V3; dir?: V3; k?: number } = {}): Saida => { const { alvo = [cam.l[0], 0.8, cam.l[2]], r = 2.6, olho = 0, pOlho, dir, k, ...s } = o; return { cam, nos, luz: <Luz6 alvo={alvo} r={r} olho={olho} pOlho={pOlho} dir={dir} k={k} />, faixa: 2.4, boke: 1.1, ao: 0.16, sat: 0.14, vin: 0.36, ...s }; };
+export const cena = (cam: Cam, nos: React.ReactNode, o: Partial<Saida> & { alvo?: V3; r?: number; olho?: number; pOlho?: V3; dir?: V3; k?: number } = {}): Saida => { const { alvo = [cam.l[0], 0.8, cam.l[2]], r = 2.6, olho = 0, pOlho, dir, k, ...s } = o; return { cam, nos, luz: <Luz6 alvo={alvo} r={r} olho={olho} pOlho={pOlho} dir={dir} k={k} />, faixa: 2.4, boke: 1.1, ao: 0.16, sat: 0.14, vin: 0.36, ...s }; };
 
 // ---------------- 1a · o olho ----------------
 const H0: V3 = [0.3, 0, 0.5], R0 = rumo(H0, JV);
@@ -44,17 +44,17 @@ const p1c = (c: C6): Saida => { const { tt, t } = c, u = cl(tt / 1.0), ba = sm(0
     {[0, 1, 2, 3].map((i) => <Pena key={i} p={[1.2 + 0.5 * i * ba, 1.35 + 0.1 * Math.sin(t * 5 + i), -1.2 + 0.7 * ba + 0.2 * i]} s={0.001} />)}</>), { olho: 0.3, foco: cabLia, faixa: 0.9, boke: 1.4, alvo: [1.6, 0.8, -1.0], r: 2 }); };
 
 // ---------------- 1d · o dedo ----------------
-const H1: V3 = [-0.05, 0, 0.25], R1 = rumo(H1, [1.4, 0, -1.9]), FD: V3 = [Math.sin(R1), 0, Math.cos(R1)];
+export const H1: V3 = [-0.05, 0, 0.25], R1 = rumo(H1, [1.4, 0, -1.9]), FD: V3 = [Math.sin(R1), 0, Math.cos(R1)];
 /** dedo entrando pela janela até a ponta em `ate` */
-const dedoEm = (ate: V3, r = 0.45, o: Partial<React.ComponentProps<typeof Dedao>> = {}) => { const j: V3 = [1.42, 1.7, -1.92], d = [ate[0] - j[0], ate[1] - j[1], ate[2] - j[2]], L = Math.hypot(...d), de: V3 = [j[0] - (d[0] / L) * 1.5, j[1] - (d[1] / L) * 1.5, j[2] - (d[2] / L) * 1.5]; return <Dedao de={de} ate={ate} r={r} ol={0.8} unha={[0.75, 1, 0.55]} {...o} />; };
-const foraPelo = (t: number) => <><Noitinha /><NaJanela t={t} k={30} d={6} dx={-9} dy={1.5} cara={CARA.mau} /></>;
+export const dedoEm = (ate: V3, r = 0.45, o: Partial<React.ComponentProps<typeof Dedao>> = {}) => { const j: V3 = [1.42, 1.7, -1.92], d = [ate[0] - j[0], ate[1] - j[1], ate[2] - j[2]], L = Math.hypot(...d), de: V3 = [j[0] - (d[0] / L) * 1.5, j[1] - (d[1] / L) * 1.5, j[2] - (d[2] / L) * 1.5]; return <Dedao de={de} ate={ate} r={r} ol={0.8} unha={[0.75, 1, 0.55]} {...o} />; };
+export const foraPelo = (t: number) => <><Noitinha /><NaJanela t={t} k={30} d={6} dx={-9} dy={1.5} cara={CARA.mau} /></>;
 const p1d = (c: C6): Saida => { const { tt, t, x } = c, para1 = x(PAL("1.4", "janela")) + 0.1, mede = x(PAL("1.4", "o", 1)), ent = ease("io", cl((tt - 0.05) / (para1 - 0.05))), cam: Cam = { p: [3.1, 1.28, 1.52], l: [0.52, 0.98, -0.8], fov: mix(37, 34, sm(0, 3.6, tt)) };
   const nariz = diante(H1, R1, 0.29, 1.0), tip = mix3([1.42, 1.72, -1.85], [nariz[0] + FD[0] * 0.17, 0.98, nariz[2] + FD[2] * 0.17], ent), bal = ring(tt - para1, 20, 8) * 0.04; tip[1] += bal;
   const at: At = (u) => ({ p: seq(u, [[0, [F.determinado, { m1: [0.4, 0.3, 0.3], h1: "punho", m0: [0.4, -0.3, 0.3], ag: 0.12 }]], [para1 - 0.3, [F.espanto, { cv: 0, cp: -0.16, np: -0.16, ag: 0.05, sh: 0.7, m0: [0.5, 0, 0.3], h0: "aberta" }], 0.14], [para1 + 0.12, [F.vesgo, { np: -0.05 }], 0.1], [mede, [F.desconfia, { cp: 0, np: 0.04, m1: [-0.05, 0.12, 0.86], ny: 0.12, sh: 0.2, ag: 0.05 }], 0.2], [mede + 0.75, [F.prosa, { np: -0.34, gy: 0.8, nr: 0.1 }], 0.22], [mede + 1.3, [F.murcha, { np: 0.12, gy: -0.5, sh: -0.2, cp: 0.1 }], 0.25]]), w: { pos: H1, ry: R1 } });
   return cena(cam, (<><Quarto6 t={t} hora="noite" sem={["dir"]} vento={0.2 + 0.8 * Math.sin(ent * PI)} abreCort={0.34} janela={1} fora={foraPelo(t)} camaLia={<LiaCama t={t} cam={cam.p} q={512} />} />{dedoEm(tip)}<Ele at={at} c={c} cam={cam} q={900} chin={{ i: 1, para: tt > mede - 0.1 ? [0, 1, 0] : undefined }} /></>), { foco: [0, 1, 0.1], faixa: 2.6, boke: 0.9, alvo: [0.3, 0.8, -0.3], r: 2.8, olho: 0.25, tremor: tremor(tt, [[para1, 0.02]]) }); };
 
 // ---------------- 1e · empurra, empurra de volta ----------------
-const p1e = (c: C6): Saida => { const { tt, t, x } = c, v0 = x(PAL("1.5", "voce")), s = kf(tt, [[0, 0], [0.1, 0.0], [0.75, 1.2, "out"], [v0, 1.22], [c.d - 0.1, 0.3, "io"]]), H: V3 = [H1[0] - FD[0] * s, 0, H1[2] - FD[2] * s], trava = tt > 0.7, forca = trava ? 1 : 0.3, tr = treme(tt, forca * 1.6);
+export const p1e = (c: C6): Saida => { const { tt, t, x } = c, v0 = x(PAL("1.5", "voce")), s = kf(tt, [[0, 0], [0.1, 0.0], [0.75, 1.2, "out"], [v0, 1.22], [c.d - 0.1, 0.3, "io"]]), H: V3 = [H1[0] - FD[0] * s, 0, H1[2] - FD[2] * s], trava = tt > 0.7, forca = trava ? 1 : 0.3, tr = treme(tt, forca * 1.6);
   const tip: V3 = [H[0] + FD[0] * 0.6 + tr[0], 0.9 + tr[1], H[2] + FD[2] * 0.6], mao = (l: number, y: number): V3 => { const q = diante(H, R1, 0.575, y, l); return [q[0] + tr[0], q[1] + tr[1], q[2]]; };
   const at: At = (u) => ({ p: soma(seq(u, [[0, [F.susto, { pit: 0.16, f0: [0.06, 0, 0.3], f1: [0.1, 0, 0.1], p0: -0.5, p1: -0.5, ag: 0.16, sh: 0.6 }]], [0.6, [F.dor, { pit: 0.48, ag: 0.2, f0: [0.06, 0, -0.1], f1: [0.08, 0, -0.74], p0: 0, p1: 0.4 }], 0.14, "out"], [v0, [F.forca, { pit: 0.56, sweat: 1 }], 0.14], [v0 + 0.9, [F.forcaUm, { pit: 0.62, blush: 0.8 }], 0.2]]), { tu: 0.35 + 0.1 * Math.sin(u * 40) * forca, nr: 0.02 * Math.sin(u * 37) * forca, ...(u > v0 ? { f0: [0, 0.12 * Math.max(0, Math.sin((u - v0) * 7)), 0.24 * Math.cos((u - v0) * 7)], f1: [0, 0.12 * Math.max(0, -Math.sin((u - v0) * 7)), -0.24 * Math.cos((u - v0) * 7)] } : {}) } as Mu), w: { pos: H, ry: R1, w0: [mao(-0.2, 0.98), 1], w1: [mao(0.2, 0.94), 1] } });
   const cam: Cam = { p: [H1[0] - FD[0] * s * 0.7 + 2.15, 0.82, H1[2] - FD[2] * s * 0.7 + 1.5], l: [H1[0] - FD[0] * (s * 0.8 - 0.35), 0.72, H1[2] - FD[2] * (s * 0.8 - 0.35)], fov: 36 };
