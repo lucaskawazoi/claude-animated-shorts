@@ -8,7 +8,6 @@ import { Def, F, M as MAO, P, PoseP, seq, soma } from "../../v4/atuar";
 import { Pombo } from "../../v4/coisas-l1";
 import { TURMA } from "../../v4/elenco";
 import { Poeira } from "../poeira";
-import { Caramelo } from "../../v4/lugar-rua";
 import { GEO, TM } from "../../v4/malha";
 import { PI, V3, cl, ease, mix, sm } from "../../v4/num";
 import { Alguem, At, Multidao, Passo, noLugar } from "../gente";
@@ -29,6 +28,7 @@ import { comMateria } from "../../pecas/rua/fachada";
 import { alaEst2, arcoEst2, marquise2, relogioDentro2, torreEst2 } from "../../pecas/rua/publicos";
 import { malaGigante } from "../../pecas/rua/mala";
 import { florSolta } from "../../pecas/rua/mobilia";
+import { CarameloB as Caramelo } from "../../pecas/rua/bichos-cidade";
 const FER = "#1f9e8f", OURO = "#ffd23f", CLA = "#fbf3e4", PL = 1.1, A = casaDe("estacao"), K = { m: M.metal };
 // ---------------- o trilho de dentro: plano, em 0,75, de z −20 a +9; o da serra (`noTrilho`) já chega nessa altura ----------------
 const Z0 = -12, YP = CHEGADA.y, ZI = Z0 - CHEGADA.reto, NARIZ = 8.1;

@@ -14,6 +14,7 @@ import { roupa } from "./elenco";
 import { CorpoVestido, roupaDe } from "../pecas/roupa/Corpo";
 import { TenisNovo } from "../pecas/oficio/tenis";
 import { GEO, INK, Placa, TM, Traco, Tubo, desenho, dobra, fioLiso, inkM, toonM, useTubo } from "./malha";
+import { Funde } from "./funde";
 
 const v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
 const shell = (() => { const g = new THREE.SphereGeometry(0.507, 72, 56, 0, Math.PI), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.3 + 0.5, p.getY(i) / 1.3 + 0.5); uv.needsUpdate = true; return g; })();
@@ -189,6 +190,8 @@ const Casca: React.FC<{ C: Careta; d: Def["face"]; p: Pose; t: number; q: number
   return <mesh geometry={cascaG()} material={m.mat} renderOrder={7} />; };
 const FT = new Map<string, FaceTex>();
 let uid = 0;
+/** de 8 m para lá, o boneco vira poucas malhas (funde.tsx); só na arte 2, para o que já saiu não mudar */
+const Junto: React.FC<React.PropsWithChildren<{ lod: number }>> = ({ lod, children }) => (lod > 0 && arte2() ? <Funde key={Math.min(2, lod)} lod={lod}>{children}</Funde> : <>{children}</>);
 export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, bone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, costas, soCabeca, ol = 1, pes, raiox = 0 }) => {
   const key = React.useMemo(() => `${d.id}#${uid++}`, [d.id]);
   const face = React.useMemo(() => { const f = new FaceTex(q); FT.set(key, f); return f; }, [key, q]);
@@ -219,7 +222,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
   const novo = arte2() && lod < 2 && !soCabeca, R2 = novo ? roupaDe(X, d) : undefined, Gola = R2?.Gola ?? X?.Gola; // arte 2: o pano dobra (pecas/roupa/Corpo.tsx)
   const headW = v3(j.head.clone().applyMatrix4(j.root)), f2 = Math.floor(t * 12.5) % 2;
   return (
-    <Gente.Provider value={true}><Traco.Provider value={0.0195 * k * ol}>
+    <Gente.Provider value={true}><Traco.Provider value={0.0195 * k * ol}><Junto lod={lod}>
       <group matrixAutoUpdate={false} matrix={j.root}>
         {soCabeca ? null : <>
           {[0, 1].map((i) => <React.Fragment key={`l${i}`}>{novo && !d.shorts ? null : <TM geo={le[i].g} c={d.legs} mat={legM(i)} />}{fino && X?.Barra && !R2?.perna ? <group position={tornozelo(i).p} quaternion={tornozelo(i).q}><X.Barra r={d.lR} i={i} /></group> : null}<group position={v3(j.ank[i])} quaternion={limbs[i].qf}>{pes?.[i] ?? (X?.Pe ? <X.Pe d={d} lod={lod} i={i} /> : <Tenis d={d} lod={lod} pe={i ? 1 : -1} />)}</group></React.Fragment>)}
@@ -247,7 +250,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
             {cabeca}
           </group></group></group>
         </group></group>
-      </group>
+      </group></Junto>
       <Marcas p={p} d={d} at={headW} k={k * d.headK} cam={cam} t={t} au={au} ch={ch} bolha={bolha} f2={f2} />
     </Traco.Provider></Gente.Provider>
   );

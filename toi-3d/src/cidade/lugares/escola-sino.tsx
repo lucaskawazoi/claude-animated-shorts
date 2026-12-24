@@ -2,10 +2,10 @@
 import React from "react";
 import * as THREE from "three";
 import { Pombo } from "../../v4/coisas-l1";
-import { PomboVoa } from "../../v4/lugar-rua";
 import { PI, V3, cl, sm } from "../../v4/num";
 import { M, Obra, guarda } from "../obra";
 import { Peca } from "./rio-coisas";
+import { PomboVoaB as PomboVoa } from "../../pecas/rua/bichos-cidade";
 export const SINO: V3 = [150, 13.35, -35.1];
 const T = 1.15, W = 0.62;
 /** segundos depois da deixa em que o badalo bate (duas por balanço) */

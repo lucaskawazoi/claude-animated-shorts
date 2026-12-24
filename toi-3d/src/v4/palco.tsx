@@ -53,7 +53,7 @@ export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: bo
   const foco = s.foco === undefined ? dist3(s.cam.p, s.cam.l) : typeof s.foco === "number" ? s.foco : dist3(s.cam.p, s.foco);
   if (!temTx) return <AbsoluteFill />;
   return (<AbsoluteFill style={{ background: "#2f86e6", overflow: "hidden" }}>
-    <div style={{ position: "absolute", inset: 0, filter: s.filtro }}><ThreeCanvas key={fixa ? "fixa" : chave} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
+    <div style={{ position: "absolute", inset: 0, filter: s.filtro }}><ThreeCanvas key={fixa ? "fixa" : chave} frameloop={(globalThis as any).__umaVez ? "demand" : undefined} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
       <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} /><PlanoId.Provider key={chave} value={chave.split("|")[0]}><Zera />{a2 ? <><Ambiente />{(globalThis as any).__gordo ? null : <Magro />}</> : null}{s.luz}{s.nos}</PlanoId.Provider>
       {leve ? null : <EffectComposer multisampling={(globalThis as any).__ms ?? ((globalThis as any).__rapido ? 0 : 4)}>
         <N8AO key={a2 ? "a2" : "a1"} ref={a2 ? rebate : undefined} denoiseSamples={a2 ? 8 : 4} aoRadius={(s.ao ?? foco * 0.12) * (a2 ? 0.5 : 0.62)} distanceFalloff={0.8} intensity={a2 ? 2.2 : 0.95} color={a2 ? "#4a1f1c" : "#4a3a86"} halfRes={!a2 || !!(globalThis as any).__rapido} />

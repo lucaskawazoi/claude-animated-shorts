@@ -2,12 +2,12 @@
 import React from "react";
 import { Def, P, Pose, PoseP, anda, corre, seq } from "../../v4/atuar";
 import { Pombo } from "../../v4/coisas-l1";
-import { PomboVoa } from "../../v4/lugar-rua";
 import { PI, V3, cl, mix, sm } from "../../v4/num";
 import { Alguem, At } from "../gente";
 import { M, Obra, rnd } from "../obra";
 import { LAMPADAS } from "../quarteirao";
 import { Peca, disco } from "./rio-coisas";
+import { PomboVoaB as PomboVoa } from "../../pecas/rua/bichos-cidade";
 
 /** segundos da deixa; quem não foi chamado (−99) repete a cena sozinho a cada `T` s, começando `ini` s antes do gesto */
 export const laco = (u: number, t: number, T: number, ini = -1.2, fase = 0) => (u < -98.5 ? ((((t + fase) % T) + T) % T) + ini : u);

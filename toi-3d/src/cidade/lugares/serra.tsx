@@ -1,6 +1,8 @@
 // A SERRA: o pico em topete com o ninho no degrau, a cachoeira por baixo do viaduto, o trem que desce para a cidade e a garganta de pinheiros até o lago.
 // Quem age: gaviao.desvia · gaviao-queda.acompanha · gaviao-guia.guia · trem.apita · leitor-trem.acorda · crianca-trem.careta · bebe-trem.encara · maquinista.apita · passaros.voam · pescador-lago.roda · barraca.abre
 import React from "react";
+import { florSolta } from "../../pecas/rua/mobilia";
+import { coguMiudo } from "../../pecas/rua/serra-coisas2";
 import * as THREE from "three";
 import type { G } from "../../paint";
 import { Def, F, M as MAO, World, seq } from "../../v4/atuar";
@@ -37,8 +39,8 @@ const noCorredor = (z: number): V3 => { for (let i = 1; i < CORREDOR.length; i++
 const TRONCO = { a: [-221, 16.6, -289] as V3, b: [-196, 16.5, -284.5] as V3 }, PESCA: V3 = [-212.3, 9.2, -266.5], BARR: V3 = [-204.0, 4.2, -233.5], LADO: V3 = [-201.5, 25.5, -338];
 const FLOR = ["#ffd23f", "#ff7fae", "#ffffff", "#b99be0", "#ff7a4d"];
 
-const tufo = (o: Obra, p: V3, s: number, k: number, flor?: string) => { if (o.v2) touceira(o, p[0], p[1], p[2], s * 0.95, k); else for (let i = 0; i < 6; i++) { const a = rnd(k + i) * 6.28, l = s * (0.6 + 0.6 * rnd(k * 3 + i)); o.barra(p, [p[0] + Math.cos(a) * l * 0.45, p[1] + l, p[2] + Math.sin(a) * l * 0.45], 0.05 * s, ["#4f9a4a", "#6bb556", "#3d8448"][i % 3], { m: M.folha, ol: 0.01, perto: true }, 4); } if (flor) o.esf([p[0], p[1] + s * 0.95, p[2]], 0.24 * s, flor, { ol: 0.012, perto: true }); };
-const cogumelo = (o: Obra, p: V3, s: number) => { o.cil(p, 0.13 * s, 0.1 * s, 0.4 * s, "#fff2dc", { ol: 0.015 }); o.esf([p[0], p[1] + 0.42 * s, p[2]], [0.62 * s, 0.42 * s, 0.62 * s], "#e8453b", { ol: 0.02 }); for (let i = 0; i < 5; i++) o.esf([p[0] + 0.25 * s * Math.cos(i * 1.3), p[1] + 0.54 * s - 0.05 * s * (i % 2), p[2] + 0.25 * s * Math.sin(i * 1.3)], 0.1 * s, "#ffffff", { ol: 0 }); };
+const tufo = (o: Obra, p: V3, s: number, k: number, flor?: string) => { if (o.v2) touceira(o, p[0], p[1], p[2], s * 0.95, k); else for (let i = 0; i < 6; i++) { const a = rnd(k + i) * 6.28, l = s * (0.6 + 0.6 * rnd(k * 3 + i)); o.barra(p, [p[0] + Math.cos(a) * l * 0.45, p[1] + l, p[2] + Math.sin(a) * l * 0.45], 0.05 * s, ["#4f9a4a", "#6bb556", "#3d8448"][i % 3], { m: M.folha, ol: 0.01, perto: true }, 4); } if (flor && o.v2) return florSolta(o, [p[0], p[1] + s * 0.95, p[2]], 0.3 * s, flor, { perto: true }); if (flor) o.esf([p[0], p[1] + s * 0.95, p[2]], 0.24 * s, flor, { ol: 0.012, perto: true }); };
+const cogumelo = (o: Obra, p: V3, s: number) => { if (o.v2) return coguMiudo(o, p, s); o.cil(p, 0.13 * s, 0.1 * s, 0.4 * s, "#fff2dc", { ol: 0.015 }); o.esf([p[0], p[1] + 0.42 * s, p[2]], [0.62 * s, 0.42 * s, 0.62 * s], "#e8453b", { ol: 0.02 }); for (let i = 0; i < 5; i++) o.esf([p[0] + 0.25 * s * Math.cos(i * 1.3), p[1] + 0.54 * s - 0.05 * s * (i % 2), p[2] + 0.25 * s * Math.sin(i * 1.3)], 0.1 * s, "#ffffff", { ol: 0 }); };
 const fixo0 = (o: Obra) => {
   trilho(o);
   // o degrau do pico: laje, pinheiro que o vento entortou, mato, pedra solta. Subindo pela lâmina, tufos e flores que marcam a curva
@@ -57,7 +59,7 @@ const fixo0 = (o: Obra) => {
   for (let i = 0; i < 150; i++) { const u = 0.03 + 0.95 * rnd(i * 1.9), p = noGarg(u), a = rnd(i * 2.1) * 6.28, w = 3 + 4.5 * rnd(i * 3.3), x = p[0] + Math.cos(a) * w, z = p[2] + Math.sin(a) * w; if (dGarg(x, z) < 2.3 || (z > -224 && (Math.abs(x - mix(-207.8, -200.8, sm(-214, -186, z))) < 2.6 || (z > -196 && x < -203)))) continue; tufo(o, [x, alto(x, z) - 0.05, z], 0.7 + 0.8 * rnd(i * 5), i + 200, i % 4 ? undefined : FLOR[i % 5]); if (i % 13 === 0) cogumelo(o, [x + 0.6, alto(x + 0.6, z), z], 1 + rnd(i)); }
   o.barra(TRONCO.a, TRONCO.b, 0.75, "#7a5640", { m: M.madeira, ol: 0.05 }, 16); for (const k of [0.14, 0.38, 0.62, 0.8]) { const p = mix3(TRONCO.a, TRONCO.b, k); o.barra([p[0], p[1] + 0.4, p[2]], [p[0] + 0.9 * (k - 0.5), p[1] + 1.5 + k, p[2] - 0.5], 0.13, "#6b4a34", { m: M.madeira, ol: 0.03 }, 7); o.esf([p[0], p[1] + 0.66, p[2]], [1.8, 0.4, 1.3], "#6bb556", { m: M.folha, ol: 0.03 }); cogumelo(o, [p[0] + 1.0, p[1] + 0.72, p[2] + 0.1], 0.8); }
   // a encosta debaixo do viaduto, que a câmera raspa na subida até o trem
-  for (let i = 0; i < 46; i++) { const x = -12 - 15 * rnd(i * 1.7 + 3), z = -468 + 22 * rnd(i * 2.3 + 1), y = alto(x, z), s = 0.4 + 0.9 * rnd(i * 5) ** 2; if (i % 3 === 0) o.esf([x, y + 0.1, z], [s * 1.6, s, s * 1.2], ["#aab0c6", "#8f86a4", "#c3b6bd"][i % 3], { m: M.rocha, k: [0, 0.5], r: [0, i, 0], ol: 0.03 }); else tufo(o, [x, y - 0.1, z], 0.8 + 0.7 * rnd(i * 3), i + 700, FLOR[i % 5]); }
+  for (let i = 0; i < 46; i++) { const x = -12 - 15 * rnd(i * 1.7 + 3), z = -468 + 22 * rnd(i * 2.3 + 1), y = alto(x, z), s = 0.4 + 0.9 * rnd(i * 5) ** 2; if (i % 3 === 0 && o.v2) seixo(o, [x, y + 0.02, z], [s * 1.6, s, s * 1.2], ["#aab0c6", "#8f86a4", "#c3b6bd"][i % 3], i * 1.9); else if (i % 3 === 0) o.esf([x, y + 0.1, z], [s * 1.6, s, s * 1.2], ["#aab0c6", "#8f86a4", "#c3b6bd"][i % 3], { m: M.rocha, k: [0, 0.5], r: [0, i, 0], ol: 0.03 }); else tufo(o, [x, y - 0.1, z], 0.8 + 0.7 * rnd(i * 3), i + 700, FLOR[i % 5]); }
   // o acampamento: fogueira, banquinho, varal com meia
   o.em(BARR, 0, () => { for (let i = 0; i < 9; i++) o.esf([-2.6 + 0.55 * Math.cos(i * 0.7), 0.08, 1.3 + 0.55 * Math.sin(i * 0.7)], 0.26, "#9aa1bd", { m: M.rocha, ol: 0.02 }); for (const r of [0, 1, 2]) o.barra([-2.6 + 0.4 * Math.cos(r * 1.05), 0.12, 1.3 + 0.4 * Math.sin(r * 1.05)], [-2.6 - 0.4 * Math.cos(r * 1.05), 0.2, 1.3 - 0.4 * Math.sin(r * 1.05)], 0.07, "#6b4a34", { m: M.madeira, ol: 0.015 }); o.esf([-2.6, 0.24, 1.3], 0.34, "#ff8a3c", { m: M.luz, k: [0, 1.2], ol: 0 }); }); };
 /** dos pinheiros da garganta, uns viram bétula amarela e bordo vermelho (só os que têm folga para a copa) */
