@@ -37,3 +37,5 @@ export const TODOSB: PlanoR[] = LISTAS.flatMap(([n, l]) => (l.length ? l : [vazi
 { const ids = new Set<string>(); for (const p of TODOSB) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
 export const EpB: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { const fr = useCurrentFrame(), { fps, width, height } = useVideoConfig(), ok = useFonts(), t = lista ? lista[Math.min(fr, lista.length - 1)] : fr / fps, [p, c] = planoEm(TODOSB as Plano[], t, FIMB); c.f = Math.round(t * 25);
   return ok ? <TelaR p={p as PlanoR} c={c} leve={leve} fixa={leve || !!lista} w={width} h={height} /> : <AbsoluteFill />; };
+/** nomes que os conferidores da oficina procuram (`EP=tp2b … ferramentas/pes.tsx`) */
+export const TODOS2 = TODOSB, FIM2 = FIMB;

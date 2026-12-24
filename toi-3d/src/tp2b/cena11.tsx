@@ -11,8 +11,9 @@ import { Poeira, tremor } from "../v4/efeitos";
 import { GEO, TM } from "../v4/malha";
 import { VOCE } from "../elenco/heroi";
 import { TURNO } from "../elenco/mae";
-import { AvoE, ChaveInglesa, Graxa, Mae } from "../elenco/objetos-adultos";
+import { AvoE, ChaveInglesa, Mae } from "../elenco/objetos-adultos";
 import { AVO, COLEGAS, HEROI, LIA, MAE } from "./gente";
+import { MAE_PRETA } from "./mae-graxa";
 import { BOMBEIROS, BROGY, CARTEIRO, CORREDORA, DORRY, GOLEIRO, MAE_BEBE, MAE_TEO, MOTORISTA, PADEIRO, PASSANTES, PINTOR, PIPOQUEIRO, PREFEITO, VARAL_ELA, VARAL_ELE, VELHINHO } from "../cidade/moradores";
 import { Cidade } from "../cidade/Cidade";
 import { Caramelo2 } from "../pecas/rua/bichos-cidade";
@@ -39,13 +40,12 @@ const CUR = <Curativo />;
 const rosto = (d: Def, s: St, yaw: number, dist: number, o: { x?: number; y?: number; sobe?: number; fov?: number; near?: number } = {}): Cam => { const h = naCabeca(d, solve(d, s.p, s.w), [0, 0, 0]), sx = Math.sin(yaw), cz = Math.cos(yaw), x = o.x ?? 0, l: V3 = [h[0] + cz * x, h[1] + (o.y ?? 0.05), h[2] - sx * x]; return { p: [l[0] + sx * dist, l[1] + (o.sobe ?? 0.04), l[2] + cz * dist], l, fov: o.fov ?? 38, near: o.near ?? 0.05 }; };
 /** a mãe em casa: as mãos lavadas (a mão dela traz a graxa pintada; a do filho é a mesma mão, limpa) */
 const MAE_LIMPA: Def = { ...MAE, pessoa: { ...MAE.pessoa!, Mao: HEROI.pessoa!.Mao } };
-const MaoMae = MAE.pessoa!.Mao as React.FC<any>, MAE_GRAXA: Def = { ...MAE, pessoa: { ...MAE.pessoa!, Mao: (p: any) => <><MaoMae {...p} /><Graxa h={p.h} s={p.s} /></> } };
 
 // ================= 1 · A PORTA =================
 const K1 = 1.12, AVO_P: V3 = [1.42, 0, 0.72];
 /** a avó no tricô; a mão 0 fica na cordinha. Ela nunca olha */
 const Tric: React.FC<{ c: Ctx; cam: Cam; mao: V3; puxa?: number }> = ({ c, cam, mao, puxa = 0 }) => <AvoE at={(u) => est(u, [[0, [F.sorriso, { gy: -0.8, np: 0.24, ny: 0.25, o0: 0.6, o1: 0.6, cp: 0.05, m1: [-0.24, -0.3 + 0.02 * Math.sin(u * 14), 0.6], h1: "punho", h0: "punho", hip: 0.02 }]], [0.3, [{ cr: -0.06 * puxa }], 0.2]], { ...W(AVO_P[0], AVO_P[2], -0.35), w0: [[mao[0], mao[1], mao[2]], 1] })} t={c.tt} t0={0} cam={cam.p} q={1000} seed={3} vida={0.8} a={() => ({})} />;
-const Tricota: React.FC<{ c: Ctx }> = ({ c }) => <group position={[AVO_P[0] - 0.02, 0.78, AVO_P[2] + 0.34]}><NaMao><Caixa s={[0.2, 0.2, 0.03]} rd={0.012} p={[0, -0.1, 0]} m="malha" c="#ee8240" /><Haste a={[-0.13, 0.03, 0.02]} b={[0.12, 0.0, 0.03 + 0.01 * Math.sin(c.t * 14)]} d={0.01} m="inox" c="#dfe5ee" /><Haste a={[0.13, 0.05 + 0.01 * Math.sin(c.t * 14), 0.03]} b={[-0.1, -0.01, 0.02]} d={0.01} m="inox" c="#dfe5ee" /></NaMao></group>;
+const Tricota: React.FC<{ c: Ctx }> = ({ c }) => <group position={[AVO_P[0] - 0.04, 0.66, AVO_P[2] + 0.36]} rotation={[-0.25, -0.2, 0]}><NaMao>{["#ee8240", "#f6c64a", "#ee8240", "#e4574f", "#ee8240", "#7fc7a6"].map((cor, i) => <Caixa key={i} s={[0.19 + 0.008 * i, 0.042, 0.034]} rd={0.016} p={[0.004 * Math.sin(i * 2 + c.t * 14), -0.02 - 0.034 * i, 0.012 * i]} m="malha" c={cor} />)}<Haste a={[-0.12, 0.03, 0.02]} b={[0.1, 0.0, 0.03 + 0.01 * Math.sin(c.t * 14)]} d={0.008} m="inox" c="#dfe5ee" /><Haste a={[0.12, 0.05 + 0.01 * Math.sin(c.t * 14), 0.03]} b={[-0.09, -0.01, 0.02]} d={0.008} m="inox" c="#dfe5ee" /></NaMao></group>;
 /** quatro tentativas no mesmo quadro: de frente, de lado, de costas, agachado. A Lia já está com o rodo na mão: é assim todo dia */
 const T1 = [0, 0.56, 1.06, 1.56];
 const p1 = (c: Ctx): Saida => { const { tt } = c, i = T1.filter((x) => tt >= x).length - 1, u = tt - T1[i], hit = u > 0.24 ? Math.exp(-(u - 0.24) * 7) : 0, vai = ease("in", cl(u / 0.24)), cam: Cam = { p: [-0.42, 1.36, 4.55 - 0.08 * tt], l: [-0.62, 1.23, 0], fov: 41 };
@@ -126,7 +126,7 @@ const p11 = (c: Ctx): Saida => { const { tt } = c, on = apaga(tt, 0.86), cam: Ca
 /** gente que você nunca viu: sem rosto. A mão preta de graxa tira a chave inglesa e fecha a porta */
 const p12 = (c: Ctx): Saida => { const { tt } = c, FECHA = 1.25, on = apaga(tt, 2.0), abre = 1 - ease("in", cl((tt - FECHA) / 0.3)), cam: Cam = { p: [-0.16 + 0.02 * tt, 1.02, 1.14], l: [-0.02, 0.95, -0.1], fov: 47, near: 0.04 }, ho = ease("io", cl((tt - 0.42) / 0.55)), mao: V3 = mix3([0.03, 0.98, 0.0], [0.14, 0.86, 0.42], ho), m2: V3 = tt < FECHA - 0.15 ? [0.5, 0.72, 0.55] : mix3([0.12, 1.02, 0.62], [0.2, 1.02, 0.24], ease("in", cl((tt - FECHA) / 0.3)));
   const at = (u: number): St => est(u, [[0, [F.neutro, { cp: 0.06, h0: "punho", h1: "punho" }]], [FECHA - 0.1, [F.neutro, { cp: 0.02, h0: "aberta", h1: "punho" }], 0.1]], { ...W(0.62, 0.66, PI - 0.35), w1: [mao, 1], w0: [m2, 1] } as any), s = at(tt);
-  return S(cam, <><Armarios11 t={c.t} cam={cam.p} abre={abre} /><Pendente p={[0.05, 1.92, 0.55]} on={on} c="#5f6a94" bal={0.03 * Math.sin(c.t * 2)} /><Mae d={MAE_GRAXA} at={at} t={tt} t0={0} cam={cam.p} q={1900} seed={2} vida={0.5} a={() => ({ solta: 0.2 })} /><NaPalma d={MAE_GRAXA} s={s} i={1} t={tt} seed={2} vida={0.5} dy={0.05} r={[0.1, 0.4, 0.25]}><ChaveInglesa {...({ s: 0.85 } as any)} /></NaPalma></>, { luz: <Resto on={on} alvo={[0.1, 1, 0.2]} dir={[-0.9, 0.7, 0.9]} />, foco: [0.15, 1, 0.3], faixa: 0.7, boke: 1.1, ao: 0.16, vin: 0.38, sat: -0.02 }); };
+  return S(cam, <><Armarios11 t={c.t} cam={cam.p} abre={abre} /><Pendente p={[0.05, 1.92, 0.55]} on={on} c="#5f6a94" bal={0.03 * Math.sin(c.t * 2)} /><Mae d={MAE_PRETA} at={at} t={tt} t0={0} cam={cam.p} q={1900} seed={2} vida={0.5} a={() => ({ solta: 0.2 })} /><NaPalma d={MAE_PRETA} s={s} i={1} t={tt} seed={2} vida={0.5} dy={0.05} r={[0.1, 0.4, 0.25]}><ChaveInglesa {...({ s: 0.85 } as any)} /></NaPalma></>, { luz: <Resto on={on} alvo={[0.1, 1, 0.2]} dir={[-0.9, 0.7, 0.9]} />, foco: [0.15, 1, 0.3], faixa: 0.7, boke: 1.1, ao: 0.16, vin: 0.38, sat: -0.02 }); };
 
 // ================= 5 · O JANTAR DE QUATRO PRATOS =================
 const NA_MESA: any = { ...SENTA, m0: [0.02, -0.42, 0.74], m1: [0.02, -0.42, 0.74], h0: "punho", h1: "punho", cp: 0.05 };
