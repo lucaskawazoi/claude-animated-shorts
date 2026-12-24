@@ -3,7 +3,7 @@
 // Só existe das 8h em diante: antes disso os dois ainda vêm andando pela beira do lago (`lago.tsx`).
 import React from "react";
 import { F, M as MAO, seq, soma } from "../../v4/atuar";
-import { Pombo } from "../../v4/coisas-l1";
+import { PomboB as Pombo } from "../../pecas/rua/bichos-mais";
 import { PataB as Pata, caracol2 } from "../../pecas/rua/bichos-mais";
 import { PecaB, troca } from "../../pecas/rua/bichos-cidade";
 import { Poeira } from "../poeira";

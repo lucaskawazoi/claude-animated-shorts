@@ -7,7 +7,7 @@ import { Halo } from "../../v4/coisas";
 import { GEO, Seg, TM, Traco } from "../../v4/malha";
 import { PI, V3, cl, kick, mix, sm } from "../../v4/num";
 import { MAE } from "../../tp2b/gente";
-import { Pombo } from "../../v4/coisas-l1";
+import { PomboB as Pombo } from "../../pecas/rua/bichos-mais";
 import { Alguem, At } from "../gente";
 import { arte2 } from "../../pecas/arte";
 import { Repete } from "../malhas";
