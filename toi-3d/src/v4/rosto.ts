@@ -3,6 +3,7 @@
 // grossa. As pálpebras são RECORTE do olho (não tinta cor de pele): a sombra toon da cabeça aparece inteira por baixo.
 // Unidades: raio da cabeça 0,5; canvas 1,3 × 1,3; y para BAIXO no canvas. Lado −1 = esquerda da tela.
 import { arte2 } from "../pecas/arte";
+import { careta } from "./careta";
 import { dente2, fios2, garganta2, iris2, lingua2 } from "../pecas/olho";
 import * as THREE from "three";
 import { G, ell, rrect } from "../paint";
@@ -22,9 +23,10 @@ export type Face = {
   /** dentes 0..1 (≥ 0,75 = dentes cerrados com riscos), língua, onda, canino */ te: number; li: number; mv: number; fg: number;
   /** marcas 0..1 */ blush: number; gloom: number; bags: number; tears: number; vein: number; fire: number; sweat: number; puff: number; line: number;
   /** mentira 0..1: só muda quem tem rosto próprio (`FaceDef.proprio`) */ me: number;
+  /** careta: o nome (`v4/careta.ts`) e a força 0..1 */ ct: string; cf: number;
 };
 export const FACE0: Face = { o0: 1, o1: 1, la: 0, lb: 0, gx: 0, gy: 0, cv: 0, shk: 0, fe: 0, ap: 0, es: 1, b0: 0, b1: 0, a0: 0, a1: 0, bc: 0, mw: 0.55, mo: 0, mc: 0, ms: 0, mr: 0, mx: 0, my: 0,
-  te: 0, li: 0.6, mv: 0, fg: 0, blush: 0, gloom: 0, bags: 0, tears: 0, vein: 0, fire: 0, sweat: 0, puff: 0, line: 0, me: 0 };
+  te: 0, li: 0.6, mv: 0, fg: 0, blush: 0, gloom: 0, bags: 0, tears: 0, vein: 0, fire: 0, sweat: 0, puff: 0, line: 0, me: 0, ct: "", cf: 0 };
 
 /** desenho do rosto de cada pessoa */
 export type FaceDef = { rx: number; ry: number; th: number; ey: number; my: number; bw: number; bl: number; ink: string; mouth: string;
@@ -38,7 +40,7 @@ const cl01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerpC = (a: number, b: number, u: number) => a + (b - a) * u;
 
 export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
-  if (d.antes && !arte2()) d = { ...d, ...d.antes }; const ink = d.ink, R = d.proprio?.vale?.() === false ? undefined : d.proprio; if (R) f = R.jeito(f); g.lineCap = "round"; g.lineJoin = "round";
+  if (d.antes && !arte2()) d = { ...d, ...d.antes }; const CT = careta(f); if (CT?.limpa) { CT.pele(g, d, f.cf, t, f); return; } const ink = d.ink, R = d.proprio?.vale?.() === false ? undefined : d.proprio; if (R) f = R.jeito(f); g.lineCap = "round"; g.lineJoin = "round";
   // onde um traço no ângulo th (rad) e altura y cai na esfera vista de frente
   const S = (th: number, y: number) => ({ x: Math.sqrt(Math.max(0.01, 0.25 - y * y)) * 0.98 * Math.sin(th), c: Math.max(0.2, Math.cos(th)) });
   const eyeY = d.ey - f.gy * 0.03, ox = f.gx * 0.05;
@@ -55,6 +57,7 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
   if (d.plaster) { const by = d.ey + 0.17, b = S(-0.66, by); g.save(); g.translate(b.x, by); g.scale(b.c, 1); g.rotate(-0.55); const band = () => { g.beginPath(); rrect(g, -0.078, -0.027, 0.156, 0.054, 0.025); };
     band(); g.fillStyle = "#f4cf9a"; g.fill(); g.lineWidth = 0.013; g.strokeStyle = ink; g.stroke(); g.fillStyle = "#fbe5c2"; g.beginPath(); rrect(g, -0.027, -0.022, 0.054, 0.044, 0.008); g.fill(); g.lineWidth = 0.008; g.stroke();
     g.fillStyle = ink; for (const xx of [-0.055, 0.055]) { g.beginPath(); ell(g, xx, 0, 0.006, 0.006); g.fill(); } g.restore(); }
+  if (CT) { CT.pele(g, d, f.cf, t, f); return; }
   // ---------------- olhos ----------------
   if (R) R.olhos(g, d, f, t, S); else for (const s of [-1, 1]) {
     const op0 = s < 0 ? f.o0 : f.o1, op = d.pesada && op0 > 0.1 ? op0 * lerpC(d.pesada, 1, cl01((op0 - 1.0) / 0.15)) : op0, E = S(s * d.th, eyeY), x = E.x + ox - s * f.cv * 0.052, c = Math.max(0.25, E.c * (1 - 0.14 * f.gx * s)), big = f.es * (op > 1 ? 1 + (op - 1) * 0.55 : 1);

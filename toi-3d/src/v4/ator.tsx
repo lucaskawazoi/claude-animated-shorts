@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { ell, rrect } from "../paint";
 import { V3, add3, cl, rnd, sm } from "./num";
 import { Gente, arte2 } from "../pecas/arte";
+import { Careta, careta } from "./careta";
 import { Fio } from "../pecas/cabelo";
 import { Def, J, Pessoa, Pose, World, solve, Hand } from "./atuar";
 import { FaceTex } from "./rosto";
@@ -176,16 +177,23 @@ const FioSolto: React.FC<{ sx: number; t: number }> = ({ sx, t }) => { const tb 
 /** a cabeça de quem tem forma própria: pele e folha do rosto deformadas juntas, a cada quadro */
 class Cabeca { pele = new THREE.SphereGeometry(0.5, 88, 60); folha = new THREE.SphereGeometry(0.5, 88, 60, -0.55, Math.PI + 1.1); a: Float32Array; b: Float32Array;
   constructor(public f: NonNullable<Pessoa["forma"]>) { this.a = (this.pele.attributes.position.array as Float32Array).slice(); this.b = (this.folha.attributes.position.array as Float32Array).slice(); }
-  set(p: Pose, desvio: number) { const o = [0, 0, 0], cd = Math.cos(desvio), sd = Math.sin(desvio); for (const [g, src, k] of [[this.pele, this.a, 1], [this.folha, this.b, 1.013]] as const) { const P = g.attributes.position as THREE.BufferAttribute, U = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < P.count; i++) { const x = src[i * 3] * 2, y = src[i * 3 + 1] * 2, z = src[i * 3 + 2] * 2; this.f(x, y, z, p, o); P.setXYZ(i, o[0] * k, o[1] * k, o[2] * k); if (k > 1) { const xx = x * cd - z * sd, zz = z * cd + x * sd; U.setXY(i, ((zz < 0 ? Math.sign(xx || 1) * (Math.hypot(xx, zz) - zz * 0.6) : xx) * 0.507) / 1.3 + 0.5, (y * 0.507) / 1.3 + 0.5); } } P.needsUpdate = true; U.needsUpdate = true; g.computeVertexNormals(); this.costura(g, 88, 60); } }
+  set(p: Pose, desvio: number, C?: Careta, t = 0) { const o = [0, 0, 0], cd = Math.cos(desvio), sd = Math.sin(desvio); for (const [g, src, k] of [[this.pele, this.a, 1], [this.folha, this.b, 1.013]] as const) { const P = g.attributes.position as THREE.BufferAttribute, U = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < P.count; i++) { const x = src[i * 3] * 2, y = src[i * 3 + 1] * 2, z = src[i * 3 + 2] * 2; this.f(x, y, z, p, o); if (C?.forma) C.forma(o, x, y, z, p.cf, t); P.setXYZ(i, o[0] * k, o[1] * k, o[2] * k); if (k > 1) { const xx = x * cd - z * sd, zz = z * cd + x * sd; U.setXY(i, ((zz < 0 ? Math.sign(xx || 1) * (Math.hypot(xx, zz) - zz * 0.6) : xx) * 0.507) / 1.3 + 0.5, (y * 0.507) / 1.3 + 0.5); } } P.needsUpdate = true; U.needsUpdate = true; g.computeVertexNormals(); this.costura(g, 88, 60); } }
   /** a emenda da esfera (primeira e última coluna) recebe a mesma normal, senão vira um risco na nuca */
   costura(g: THREE.BufferGeometry, w: number, h: number) { if (g !== this.pele) return; const N = g.attributes.normal as THREE.BufferAttribute; for (let i = 0; i <= h; i++) { const a = i * (w + 1), b = a + w, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l); } } }
+// ---------------- careta: a cabeça que escorrega e o desenho que sai dela (`careta.ts`) ----------------
+const matrizDe = (C: Careta | undefined, k: number, t: number) => { const m = new THREE.Matrix4(), g = C?.grupo?.(k, t); if (!g) return m; const cis = new THREE.Matrix4(); cis.elements[4] = -(g.cis ?? 0); // y para baixo puxa para +x
+  return m.compose(new THREE.Vector3(...(g.p ?? [0, 0, 0])), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(g.r ?? [0, 0, 0]))), new THREE.Vector3(...(g.s ?? [1, 1, 1]))).multiply(cis); };
+const LADO = 2.6, cascaG = (() => { let g: THREE.PlaneGeometry | undefined; return () => { if (!g) { g = new THREE.PlaneGeometry(LADO, LADO, 48, 48); const a = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) a.setZ(i, 0.56 * Math.cos(Math.min(1.1, Math.abs(a.getX(i)) / 0.6)) * Math.cos(Math.min(0.55, Math.abs(a.getY(i)) / 0.8))); g.computeVertexNormals(); } return g; }; })();
+const Casca: React.FC<{ C: Careta; d: Def["face"]; p: Pose; t: number; q: number; tint: string }> = ({ C, d, p, t, q, tint }) => { const Q = Math.min(2048, Math.round(q * 1.9)), m = React.useMemo(() => { const c = document.createElement("canvas"); c.width = c.height = Q; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return { g: c.getContext("2d")!, tex, mat: new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaTest: 0.01 }) }; }, [Q]);
+  React.useEffect(() => () => { m.tex.dispose(); m.mat.dispose(); }, [m]); m.g.setTransform(1, 0, 0, 1, 0, 0); m.g.clearRect(0, 0, Q, Q); const s = Q / LADO; m.g.setTransform(s, 0, 0, s, Q / 2, Q / 2); m.g.lineCap = "round"; m.g.lineJoin = "round"; C.casca!(m.g, d, p.cf, t, p); m.tex.needsUpdate = true; m.mat.color.set(tint);
+  return <mesh geometry={cascaG()} material={m.mat} renderOrder={7} />; };
 const FT = new Map<string, FaceTex>();
 let uid = 0;
 export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, bone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, costas, soCabeca, ol = 1, pes, raiox = 0 }) => {
   const key = React.useMemo(() => `${d.id}#${uid++}`, [d.id]);
   const face = React.useMemo(() => { const f = new FaceTex(q); FT.set(key, f); return f; }, [key, q]);
   React.useEffect(() => () => { face.tex.dispose(); face.mat.dispose(); FT.delete(key); }, [face, key]);
-  const j = solve(d, p, w), k = w.k ?? d.k, X = d.pessoa, fino = !!X && lod < 2; face.draw(d.face, p, t, tint);
+  const CT = careta(p), j = solve(d, p, w), k = w.k ?? d.k, X = d.pessoa, fino = !!X && lod < 2; face.draw(d.face, p, t, tint);
   const cab = React.useMemo(() => (X?.forma ? new Cabeca(X.forma) : null), [X]), na = fino ? 34 : 11;
   const tor = useTubo(13, lod > 1 ? 14 : 26); tor.c0 = 0.12; const ar = [useTubo(na, fino ? 18 : 12), useTubo(na, fino ? 18 : 12)], an = [useTubo(5, 12), useTubo(5, 12)], mg = d.pessoa?.mangaDe?.() ?? d.manga ?? 1, le = [useTubo(9, 12), useTubo(9, 12)];
   const Z = new THREE.Vector3(0, 0, 1), up = new THREE.Vector3(0, 1, 0), bk = new THREE.Vector3(0, 0, -1).applyQuaternion(j.qp);
@@ -206,7 +214,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
   const hj = p.hs; // achata/estica a cabeça a partir do pescoço
   const cordQ = (s: number) => new THREE.Quaternion().copy(j.qc).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.32 + sec[1] * 0.8, 0, -sec[0] * 0.9 + s * 0.03)));
   const chestAt = (x: number, y: number, z: number) => v3(new THREE.Vector3(x, y, z).applyQuaternion(j.qc).add(j.neck));
-  if (cab) { const az = Math.atan2(camH.x, camH.z); cab.set(p, X!.perfil ? Math.sign(az) * X!.perfil * sm(0.55, 1.35, Math.abs(az)) : 0); }
+  if (cab) { const az = Math.atan2(camH.x, camH.z); cab.set(p, X!.perfil ? Math.sign(az) * X!.perfil * sm(0.55, 1.35, Math.abs(az)) : 0, CT, t); }
   const legM = (i: number) => (fino && X?.perna ? X.perna(i, d) : lod > 1 || d.shorts ? undefined : calcaM(d.legs, escuro(d.legs, 0.62))), tornozelo = (i: number) => { const a = j.kne[i], b = j.ank[i], u = b.clone().sub(a).normalize(); return { p: v3(b.clone().addScaledVector(u, -0.115)), q: new THREE.Quaternion().setFromUnitVectors(up, u.negate()) }; };
   const novo = arte2() && lod < 2 && !soCabeca, R2 = novo ? roupaDe(X, d) : undefined, Gola = R2?.Gola ?? X?.Gola; // arte 2: o pano dobra (pecas/roupa/Corpo.tsx)
   const headW = v3(j.head.clone().applyMatrix4(j.root)), f2 = Math.floor(t * 12.5) % 2;
@@ -229,7 +237,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
             <group position={v3(j.wri[i])} quaternion={qm}>{pu || novo ? null : mg > 1.01 ? <><TM geo={mangona()} c={d.top} mat={fino && X?.manga ? X.manga(true, d) : mangaM(d.top, d.topD)} p={[0, X ? 0.23 * (mg - 1) - 0.0075 : 0.02, 0]} s={[d.aR * 1.12, X ? 0.46 * (mg - 1) + 0.105 : 0.46 * (mg - 1) + 0.05, d.aR * 1.12]} /><TM geo={GEO.cyl} c={d.topD} mat={fino && X?.punho ? X.punho(d) : punhoM(d.topD)} p={[0, 0.045 + 0.46 * (mg - 1), 0]} s={X ? [d.aR * 2.28, 0.075, d.aR * 2.28] : [d.aR * 2.5, 0.05, d.aR * 2.5]} /></> : <TM geo={GEO.cyl} c={d.kind === "jacket" ? "#f7f5ff" : d.topD} mat={fino && X?.punho ? X.punho(d) : d.kind === "jacket" || lod > 1 ? undefined : punhoM(d.topD)} p={[0, -0.02, 0]} s={[d.aR * 2.12, 0.075, d.aR * 2.12]} />}<group position={[0, mg > 1.01 ? 0.07 : 0, 0]}>{X?.Mao ? <X.Mao h={i ? p.h1 : p.h0} s={s} k={d.hand ?? 1} lod={lod} /> : <Mao h={i ? p.h1 : p.h0} s={s} c={d.skin} k={d.hand ?? 1} lod={lod} />}</group>{i ? mao1 : mao0}</group></React.Fragment>)}
         </>}
         <group position={v3(j.head)} quaternion={j.qh}><group scale={d.headK}>
-          <group position={[0, -0.47, 0]} scale={[1 - 0.45 * hj, 1 + hj, 1 - 0.3 * hj]}><group position={[0, 0.47, 0]}>
+          <group position={[0, -0.47, 0]} scale={[1 - 0.45 * hj, 1 + hj, 1 - 0.3 * hj]}><group position={[0, 0.47, 0]}><group matrixAutoUpdate={false} matrix={matrizDe(CT, p.cf, t)}>{CT?.casca ? <Casca C={CT} d={d.face} p={p} t={t} q={q} tint={tint} /> : null}
             <TM geo={cab ? cab.pele : GEO.esf} c={d.skin} mk="skin" />
             <mesh geometry={cab ? cab.folha : shell} material={face.mat} renderOrder={5} />
             {/* forro: entre um triângulo e outro da pele escapa um pixel; por trás dele tem pele, não a tinta do contorno */}{arte2() ? <mesh geometry={cab && lod < 1 ? cab.pele : GEO.sphL} material={toonM(d.skin, "skin")} scale={cab && lod < 1 ? 0.985 : 0.84} /> : null}
@@ -237,7 +245,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
             <Fio.Provider value={d.hairC}>{X?.Cabelo ? <X.Cabelo sx={sec[0]} sz={sec[1]} tu={p.tu} lod={lod} p={p} gira={gira} semBone={semBone} inc={bone} rx={raiox} /> : <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />}</Fio.Provider>
             <Oculos d={d} k={oculos} />
             {cabeca}
-          </group></group>
+          </group></group></group>
         </group></group>
       </group>
       <Marcas p={p} d={d} at={headW} k={k * d.headK} cam={cam} t={t} au={au} ch={ch} bolha={bolha} f2={f2} />
