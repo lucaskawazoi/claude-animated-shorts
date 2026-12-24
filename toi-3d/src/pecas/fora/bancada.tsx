@@ -9,6 +9,7 @@ import { B as plantas } from "./plantas";
 import { B as flores } from "./flores";
 import { B as escada } from "./escada";
 import { B as casa } from "./casa";
+import { B as pe } from "./pe";
 /** uma linha por peça; medidas, `nova` e `hoje` moram no arquivo da peça */
 export const PECAS: Peca[] = [
   { nome: "parede", ...parede.parede },
@@ -29,5 +30,6 @@ export const PECAS: Peca[] = [
   { nome: "escadavo", ...escada.escadavo },
   { nome: "degrauvo", ...escada.degrauvo },
   { nome: "casafora", ...casa.casafora },
+  { nome: "penu", ...pe.penu },
 ];
 void React;
