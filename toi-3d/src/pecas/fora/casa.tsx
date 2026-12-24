@@ -15,10 +15,10 @@ import { CasaDeles, EscadaVoHoje } from "./hoje";
 import * as THREE from "three";
 
 const lajeG = () => geo("laje-caminho", () => { const g = new THREE.CylinderGeometry(0.5, 0.52, 1, 40, 1), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const t = Math.atan2(a.getZ(i), a.getX(i)), k = 1 + 0.07 * Math.sin(t * 3 + 1) + 0.04 * Math.sin(t * 7); a.setX(i, a.getX(i) * k); a.setZ(i, a.getZ(i) * k); } g.computeVertexNormals(); return g; });
-export const CasaFora: React.FC<{ t?: number; porta?: number; aberta?: number; dentro?: string; luz?: number; hera?: boolean; semCorreio?: boolean; semVasos?: boolean; /** só o que se vê de longe */ longe?: boolean }> = ({ t = 0, porta = 0, aberta = 0, dentro = "#ffd58a", luz = 0, hera, semCorreio, semVasos, longe }) => <>
+export const CasaFora: React.FC<{ t?: number; porta?: number; aberta?: number; dentro?: string; luz?: number; hera?: boolean; semCorreio?: boolean; semVasos?: boolean; /** só o que se vê de longe */ longe?: boolean }> = ({ t = 0, porta = 0, aberta = 1, dentro = "#ffd58a", luz = 0, hera, semCorreio, semVasos, longe }) => <>
   <ParedeFora x0={-3.4} x1={3.0} h={2.8} vaos={[VAO_JANELA, VAO_PORTA]} lateral={4} />
   <Caixa s={[6.3, 2.7, 0.04]} p={[-0.2, 1.37, -0.62]} m="parede" c="#5a3f7a" sh={false} />
-  <JanelaFora t={t} aberta={aberta} luz={luz} />
+  <JanelaFora p={[VAO_JANELA[0], VAO_JANELA[1], 0]} t={t} aberta={aberta} luz={luz} />
   <group position={[VAO_PORTA[0], 0, 0]}><PortaFora porta={porta} dentro={dentro} /></group>
   <TelhadoFora atras />{longe ? null : <ChamineFora />}
   {semVasos ? null : <><VasoFora p={[1.36, 0, 0.42]} s={0.55} t={t} sem={2} /><VasoFora p={[2.95, 0, 0.42]} s={0.55} t={t} flor="#ffd23f" sem={3} /></>}
