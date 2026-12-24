@@ -29,7 +29,7 @@ import { Ceuzao } from "./cena01";
 import { NaTesta, SERRA } from "./cena11";
 import { ForaVoo, MonstroCasa, Onde6 } from "./casa6";
 
-const dentro = (cam: Cam, nos: React.ReactNode, o: Partial<Saida> & { alvo?: V3; r?: number; k?: number; hora?: "noite" | "madruga"; dir?: V3; olho?: number; porta?: number } = {}): Saida => { const { alvo = [cam.l[0], 0.8, cam.l[2]], r = 2.4, k, hora = "madruga", dir, olho, porta = 0.3, ...s } = o; return { cam, nos, luz: <Luz6 hora={hora} alvo={alvo} r={r} k={k} dir={dir} olho={olho} porta={porta} />, faixa: 2.2, boke: 1.1, ao: 0.16, sat: 0.14, vin: 0.36, ...s }; };
+const dentro = (cam: Cam, nos: React.ReactNode, o: Partial<Saida> & { alvo?: V3; r?: number; k?: number; hora?: "noite" | "madruga"; dir?: V3; olho?: number; porta?: number } = {}): Saida => { const { alvo = [cam.l[0], 0.8, cam.l[2]], r = 2.4, k, hora = "madruga", dir, olho, porta = 0.3, ...s } = o; return { cam, nos, luz: <Luz6 hora={hora} alvo={alvo} r={r} k={k} dir={dir} olho={olho} porta={porta} pele={[1, 1, 0]} />, faixa: 2.2, boke: 1.1, ao: 0.16, sat: 0.14, vin: 0.36, ...s }; };
 /** o instante em que o mundo parou */
 export const T0 = () => A("11.28") + 2.4;
 /** ele num pé só na ponta do topete de pedra, a casa torta, os braços abertos */

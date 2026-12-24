@@ -26,7 +26,7 @@ import { ChinNaMao, Ele, Gota, Lingua6, cortes, diante, leva, palma6, rumo, trem
 type Mu = Partial<Record<keyof Pose, any>>;
 const JV: V3 = [JN.x, 0, S6.z], cabLia: V3 = [2.0, 0.86, -1.32];
 /** luz e desfoque que toda foto noturna do quarto repete */
-export const cena = (cam: Cam, nos: React.ReactNode, o: Partial<Saida> & { alvo?: V3; r?: number; olho?: number; pOlho?: V3; dir?: V3; k?: number } = {}): Saida => { const { alvo = [cam.l[0], 0.8, cam.l[2]], r = 2.6, olho = 0, pOlho, dir, k, ...s } = o; return { cam, nos, luz: <Luz6 alvo={alvo} r={r} olho={olho} pOlho={pOlho} dir={dir} k={k} />, faixa: 2.4, boke: 1.1, ao: 0.16, sat: 0.14, vin: 0.36, ...s }; };
+export const cena = (cam: Cam, nos: React.ReactNode, o: Partial<Saida> & { alvo?: V3; r?: number; olho?: number; pOlho?: V3; dir?: V3; k?: number } = {}): Saida => { const { alvo = [cam.l[0], 0.8, cam.l[2]], r = 2.6, olho = 0, pOlho, dir, k, ...s } = o; return { cam, nos, luz: <Luz6 alvo={alvo} r={r} olho={olho} pOlho={pOlho} dir={dir} k={k} pele={[0.85, 1, 0]} />, faixa: 2.4, boke: 1.1, ao: 0.16, sat: 0.14, vin: 0.36, ...s }; };
 
 // ---------------- 1a · o olho ----------------
 const H0: V3 = [0.3, 0, 0.5], R0 = rumo(H0, JV);
@@ -168,7 +168,7 @@ const L = (id: string, d = 0) => A(id) + d;
 void Clarao; void Riscos; void Ciscos; void Gota; void teto; void ChinNaMao; void W; void both; void CLI; void RUA0;
 export const C01: Plano6[] = [
   ...cortes(pl("1a", 0, p1a), L("1.2", -0.18),
-    { s: 1.16, cam: (_t, u) => leva(u, { p: [1.24, 0.62, -0.74], l: [0.26, 0.98, 0.5], fov: 38 }, { p: [1.08, 0.66, -0.52], l: [0.26, 0.98, 0.5], fov: 37 }), quarto: { frente: true, sem: ["fundo"] }, o: { luz: <Luz6 alvo={[0.3, 0.9, 0.5]} r={1.7} olho={1} pOlho={[1.2, 1.5, -1.2]} dir={[0.45, 0.9, -0.95]} k={0.9} />, foco: [0.36, 1, 0.3], faixa: 1, boke: 1.4 } },
+    { s: 1.16, cam: (_t, u) => leva(u, { p: [1.24, 0.62, -0.74], l: [0.26, 0.98, 0.5], fov: 38 }, { p: [1.08, 0.66, -0.52], l: [0.26, 0.98, 0.5], fov: 37 }), quarto: { frente: true, sem: ["fundo"] }, o: { luz: <Luz6 alvo={[0.3, 0.9, 0.5]} r={1.7} olho={1} pOlho={[1.2, 1.5, -1.2]} dir={[0.45, 0.9, -0.95]} k={0.9} pele={[0.85, 1, 0]} />, foco: [0.36, 1, 0.3], faixa: 1, boke: 1.4 } },
     { s: 2.02, cam: (_t, u) => leva(u, { p: [0.5, 1.0, -0.05], l: [1.0, 1.42, -1.9], fov: 35 }, { p: [0.62, 1.08, -0.4], l: [1.02, 1.44, -1.9], fov: 33 }) }), pl("1b", L("1.2", -0.18), p1b), pl("1c", L("1.3", -0.12), p1c), ...cortes(pl("1d", L("1.4", -0.2), p1d), L("1.5", -0.1), { s: PAL("1.4", "o", 1) - 0.04 - L("1.4", -0.2), cam: (_t, u) => leva(u, { p: [1.95, 1.12, 1.05], l: [0.14, 0.98, 0.02], fov: 32 }, { p: [1.82, 1.08, 0.96], l: [0.12, 0.98, 0.04], fov: 30 }), o: { foco: [0, 1, 0.2], faixa: 1.4 } }),
   ...cortes(pl("1e", L("1.5", -0.1), p1e), L("1.6", -0.25), { s: PAL("1.5", "voce") + 0.04 - L("1.5", -0.1), cam: (tt, u) => { const v0 = PAL("1.5", "voce") - L("1.5", -0.1), s = recuo(tt, v0, L("1.6", -0.25) - L("1.5", -0.1)), h: V3 = [H1[0] - FD[0] * s, 0, H1[2] - FD[2] * s]; return { p: [h[0] + 1.0 - 0.1 * u, 0.2, h[2] + 0.95], l: [h[0] - FD[0] * 0.05, 0.17, h[2] - FD[2] * 0.05], fov: 36, roll: 0.05 }; } } /* os pés de meia escorregando */), pl("1f", L("1.6", -0.25), p1f),
   pl("1g", PAL("1.6", "vaso") + 0.62, p1g), pl("1g2", L("1.7", 1.35), p1g2), pl("1h", Z("1.7") + 1.05, p1h), ...cortes(pl("1i", L("1.9", -0.12), p1i), UM() - 0.06,
