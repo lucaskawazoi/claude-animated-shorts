@@ -18,6 +18,7 @@ import { Broche7 } from "./plataforma7";
 import { AVO7 } from "./velho";
 import { Chuva7, PontoVelho } from "./coisas7";
 import { Barraca7, Matilha7, Mochila7, Padeiro7 } from "./ladeira7";
+import { S10 } from "./subida10";
 import { BAL, CINZA, Casca7, Chuva, Goteja7, Guardas7, Mato7, Molhados7, Nublado7, Passa7, Pingos7, RUA, S, boca, mao7, molhado, naCab7, senta7 } from "./rua7";
 import { desenho, toonM } from "../v4/malha";
 
@@ -161,6 +162,7 @@ void kf3; void Cx;
 export const C10: Plano7[] = [
   { id: "10a1", t0: em(10, 1, 0, -0.3), ...manha, f: p10a1 }, { id: "10a2", t0: em(10, 1, 0.42), ...manha, f: p10a2 }, { id: "10a3", t0: em(10, 1, 0.74), ...manha, f: p10a3 },
   { id: "10b", t0: em(10, 2, 0, -0.1), ...RUA, hora: 17.3, f: p10b },
+  ...S10,
   { id: "10c1", t0: em(10, 3, 0, -0.12), ...chuva, f: p10c1 }, { id: "10c2", t0: BATE, ...chuva, f: p10c2 }, { id: "10c3", t0: em(10, 4, 0.42), ...chuva, f: p10c3 },
   { id: "10d1", t0: em(10, 5, 0, -0.25), ...chuva, f: p10d1 }, { id: "10d2", t0: em(10, 5, 0.66), ...chuva, f: p10d2 }, { id: "10d3", t0: em(10, 6, 0, -0.08), ...chuva, f: p10d3 },
   { id: "10e1", t0: em(10, 7, 0, -0.12), ...chuva, f: p10e1 }, { id: "10e2", t0: em(10, 7, 0.34), ...sol, f: p10e2 }, { id: "10e3", t0: em(10, 8, 0, -0.1), ...sol, f: p10e3 },

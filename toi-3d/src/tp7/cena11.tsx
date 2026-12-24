@@ -21,6 +21,7 @@ import { EU2, TEM, VOS, Vo } from "./gente7";
 import { AVO7 } from "./velho";
 import { Chuva7, Colchao7, Respingo7 } from "./coisas7";
 import { CHAFARIZ, COLCHAO2 } from "./lugares7";
+import { S11 } from "./subida10";
 import { Banda7, Barraca7, Lencol7, Padeiro7, Pintor7, PINT7, Pombos7, RR, RS, Rosca, Rosca7, Soltos7, Tuba7, Varal7, chao7, colchaoQ, percorre, rola, rotaF, trilha7, troca7 } from "./ladeira7";
 type S = { p: Pose; w: World };
 const W = (n: number, p: string) => palavra(11, n, p), H = 16.7, INC = Math.atan(0.116), ALT = pisoAv(32.6) + 0.05;
@@ -187,6 +188,7 @@ export const C11: Plano7[] = [
   { id: "11g3", t0: CURVA - 0.9, ...RUA, f: p11g3 },
   { id: "11h", t0: em(11, 13, 0, -0.02), ...RUA, semGente: ["avenida", "praca", "vida", "passeio", "passeio-leste", "teatro"], f: p11h },
   { id: "11i", t0: em(11, 14, 0, -0.55), ...RUA, f: p11i },
+  ...S11,
   { id: "11j", t0: em(11, 15, 0, -0.35), ...RUA, hora: 18.25, f: p11j },
   { id: "11k", t0: em(11, 16, 0, -0.3), ...RUA, hora: 18.3, f: p11k },
 ];
