@@ -1,10 +1,11 @@
-// Quem mora na cidade e não é um dos oito principais (esses são da diretora: `v4/elenco`, `tp2b/gente` e, quando chegar, `src/elenco`). Silhueta e duas cores de cada um; a mania de cada um está no lugar onde ele vive.
+// Quem mora na cidade e não é um dos oito principais (esses são da diretora: `src/elenco/gente`). O corpo (orelha, nariz, tricô, sarja) vem de `corpoTurma`. Silhueta e duas cores de cada um; a mania de cada um está no lugar onde ele vive.
 // Cabelos do motor: liso bob afro cachos rabo topo gorro coque maluco chiquinhas bone raio. Roupas: liso faixa listras bolinhas estrela coracao goleiro nora gil teo.
 import type { Def } from "../v4/atuar";
 import { GIL, NORA, TEO, TURMA } from "../v4/elenco";
+import { corpoTurma } from "../elenco/turma-corpo";
 type O = Omit<Partial<Def>, "face"> & { face?: Partial<Def["face"]> };
 const [BIA, DAVI, NINA, RAVI, CORA, LEO, MEL, GUI, YUKI, BETO] = TURMA;
-const de = (b: Def, id: string, o: O): Def => ({ ...b, id: `m-${id}`, ...o, face: { ...b.face, ...(o.face ?? {}) } });
+const de = (b: Def, id: string, o: O): Def => ({ ...b, id: `m-${id}`, pessoa: corpoTurma(id), ...o, face: { ...b.face, ...(o.face ?? {}) } });
 /** adulto: perna e tronco compridos, cabeça do mesmo tamanho das crianças */
 const adulto = (b: Def, id: string, o: O): Def => de(b, id, { k: 0.58, leg: 0.92, torso: 0.98, sh: 0.33, arm: 0.98, aR: 0.086, lR: 0.1, girth: 0.92, neck: 0.04, ...o });
 export const PADEIRO = adulto(GUI, "padeiro", { girth: 1.28, depth: 0.95, leg: 0.7, top: "#ffffff", topD: "#ff7fae", legs: "#d9e4ff", shoe: "#ff7fae", hair: "gorro", hairC: "#ffffff", band: "#ffffff", hairD: "#5a3018", kind: "shirt", paint: "faixa", face: { stache: "#5a3018", blush: 0.5 } });

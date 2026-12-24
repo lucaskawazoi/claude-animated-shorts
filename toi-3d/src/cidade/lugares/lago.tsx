@@ -16,7 +16,7 @@ import type { LugarDef, PV } from "../lugar";
 import { Fixo } from "../malhas";
 import { LUG, ancora } from "../mapa";
 import { BROGY, DONA_PEDALINHO, DORRY } from "../moradores";
-import { TURMA } from "../../v4/elenco";
+import { TURMA } from "../../elenco/gente";
 import { M, Obra, guarda, rnd } from "../obra";
 import { Agua, aguaFixa } from "./lago-agua";
 import { Mangueira } from "./lago-espia";

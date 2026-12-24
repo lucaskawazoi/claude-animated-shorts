@@ -4,15 +4,16 @@ import React from "react";
 import { PI, V3, cl, ease, kf, kick, mix, sm } from "../../v4/num";
 import { GEO, INK, Seg, TM, Traco } from "../../v4/malha";
 import { B, F, M as MAO, P, World, anda, redemoinho, seq, soma } from "../../v4/cena-util";
-import { TEO } from "../../v4/elenco";
+import { TEO } from "../../elenco/gente";
+import { AvoE } from "../../elenco/objetos-adultos";
 import { Caramelo, CasaDeles, PomboVoa } from "../../v4/lugar-rua";
-import { Avo, Jornal } from "../../v4/coisas-l2";
+import { Jornal } from "../../v4/coisas-l2";
 import { Conversivel } from "../../v4/coisas-l4b";
 import { Filhote, Onibus, Pata, RelogioRua } from "../../v4/coisas-l3";
 import { Bola, Cx } from "../../v4/mundo";
 import { Gato } from "../../v4/coisas";
 import { Estrelas, Poeira } from "../../v4/efeitos";
-import { Alguem, At, noLugar } from "../gente";
+import { Alguem, At, Some, noLugar } from "../gente";
 import type { LugarDef, PV } from "../lugar";
 import { ENCAIXE, ancora } from "../mapa";
 import { Repete } from "../malhas";
@@ -162,7 +163,7 @@ const Cozinha: React.FC<PV> = ({ t, cam, desde }) => { const u0 = desde("avo", "
   const ciclo = (tt: number) => Math.floor((tt * CORTE) / (2 * PI)), n = Math.max(2, 5 - (ciclo(t - uu) - ciclo(Math.min(t, t - uu)))), fr = (t * CORTE) / (2 * PI) - ciclo(t), g = uu - GATO_U, pega = 0.22, leva = pega + 0.05, foge = ACUSA - GATO_U - 0.06, preso = g > leva + 0.16 && g < foge;
   const gz = kf(g, [[0, -7.3], [0.15, -6.42, "out"], [pega, -6.22], [leva, -6.24], [leva + 0.16, -6.5, "io"], [foge, -6.5], [foge + 0.22, -7.9, "in"]]), giro = kf(g, [[0, 0], [0.12, -0.3], [pega, -0.55], [leva, -0.45], [leva + 0.16, 1.15, "io"], [foge, 1.15], [foge + 0.08, PI, "io"]]), curva = kf(g, [[0.1, 0], [pega, 0.5], [leva + 0.05, -0.16], [leva + 0.16, 0]]);
   const fatia = (k: number, p: V3, r: V3, s = 1) => <group key={k} position={p} rotation={r} scale={s}><TM geo={GEO.cyl} c="#9a4f2a" r={[PI / 2, 0, 0]} s={[0.27, 0.036, 0.23]} /><TM geo={GEO.cyl} c="#ff9f8a" r={[PI / 2, 0, 0]} s={[0.225, 0.043, 0.186]} noOl /><TM geo={GEO.cyl} c="#fff1dc" p={[0.045, 0.02, 0]} r={[PI / 2, 0, 0]} s={[0.07, 0.048, 0.06]} noOl /></group>;
-  return (<><Avo at={at} t={t} t0={Math.max(0, t - 0.7)} cam={cam} q={1024} lod={0} seed={5} oculos={sm(0.02, 0.16, uu) * (1 - sm(3.4, 3.7, uu))} />
+  return (<>{React.useContext(Some).includes("avo") ? null : <AvoE at={at} t={t} t0={Math.max(0, t - 0.7)} cam={cam} q={1024} seed={5} />}
     <group position={A.p}><Traco.Provider value={0.009}><Cx s={[0.5, 0.04, 1.3]} p={[3.02, 0.96, -5.3]} c="#f0c080" rd={0.015} />
       {/* a faca: deitada sobre o assado enquanto corta, em pé quando ela nota */}<group position={fq} rotation={[0, mix(0, 0.75 + 0.4 * ac, kp), mix(0.1 * golpe(t), 1.25 - 0.3 * ac, kp)]}><Cx s={[0.24, 0.07, 0.07]} p={[-0.02, 0, 0]} c="#8a4a2a" rd={0.02} /><Cx s={[0.46, 0.17, 0.024]} p={[0.33, -0.035, 0]} c="#e6ecf6" rd={0.01} /></group>
       {/* o assado amarrado, com a face cortada virada para as fatias */}<group position={[3.02, 1.09, -4.96]}><TM geo={GEO.capo} c="#b0582f" r={[PI / 2, 0, 0]} s={[0.26, 0.28, 0.22]} />{[-0.02, 0.1, 0.22].map((z) => <TM key={z} geo={GEO.cyl} c="#ffe2a8" p={[0, 0.0, z]} r={[PI / 2, 0, 0]} s={[0.272, 0.016, 0.232]} noOl />)}<TM geo={GEO.cyl} c="#9a4f2a" p={[0, 0, -0.22]} r={[PI / 2, 0, 0]} s={[0.27, 0.14, 0.23]} /><TM geo={GEO.cyl} c="#ff9f8a" p={[0, 0, -0.285]} r={[PI / 2, 0, 0]} s={[0.225, 0.02, 0.186]} noOl /></group>

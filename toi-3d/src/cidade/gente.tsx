@@ -15,7 +15,9 @@ type VP = React.ComponentProps<typeof Gente>;
 /** `at(t)` devolve pose e lugar (w.pos no mundo). `ate` = distância em que deixa de existir */
 /** true = lugar sem ninguém (escola à noite): `Alguem` e `Multidao` somem, os móveis ficam */
 export const Vazio = React.createContext(false);
-export const Alguem: React.FC<Omit<VP, "t0" | "at"> & { at: At; t0?: number; ate?: number }> = ({ at, cam, t, d, ate = 120, q, lod, corpo, t0, ...r }) => { const vazio = React.useContext(Vazio), w = at(t).w.pos as V3, D = Math.hypot(w[0] - cam[0], w[1] + 0.8 - cam[1], w[2] - cam[2]); if (vazio || D > ate) return null; const P = { ...r, d, at, cam, t, t0: t0 ?? Math.max(0, t - 0.7), lod: lod ?? (D > 26 ? 2 : D > 8 ? 1 : 0), q: q ?? (D > 26 ? 160 : D > 12 ? 320 : D > 5 ? 640 : 1024) }; return corpo ? <Gente {...P} corpo={corpo} /> : <Vivo {...P} />; };
+/** principais que este plano traz por conta própria: ["nora", "lia"] some só com a que a cidade tem (começo do `id` da ficha) */
+export const Some = React.createContext<string[]>([]);
+export const Alguem: React.FC<Omit<VP, "t0" | "at"> & { at: At; t0?: number; ate?: number }> = ({ at, cam, t, d, ate = 120, q, lod, corpo, t0, ...r }) => { const vazio = React.useContext(Vazio), some = React.useContext(Some).includes(d.id.split("-")[0]), w = at(t).w.pos as V3, D = Math.hypot(w[0] - cam[0], w[1] + 0.8 - cam[1], w[2] - cam[2]); if (vazio || some || D > ate) return null; const P = { ...r, d, at, cam, t, t0: t0 ?? Math.max(0, t - 0.7), lod: lod ?? (D > 26 ? 2 : D > 8 ? 1 : 0), q: q ?? (D > 26 ? 160 : D > 12 ? 320 : D > 5 ? 640 : 1024) }; return corpo ? <Gente {...P} corpo={corpo} /> : <Vivo {...P} />; };
 /** quem está num lugar com giro: escreve `at` em coordenadas do lugar, a cidade recebe no mundo */
 export const noLugar = (a: { em: (p: V3) => V3; ry: number }, f: At): At => (t) => { const s = f(t); return { p: s.p, w: { ...s.w, pos: a.em(s.w.pos as V3), ry: (s.w.ry ?? 0) + a.ry } }; };
 export { Traco };
