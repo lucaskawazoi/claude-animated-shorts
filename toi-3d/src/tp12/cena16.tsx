@@ -20,7 +20,7 @@ import { retalhosT } from "../pecas/quarto/cama-dele";
 import { mat } from "../pecas/materia";
 import { TampaPote } from "./coisas12";
 import { RUA4 } from "./cena04";
-import { Digno, GRAMA, p02i2, p02i3 } from "./cena02";
+import { Digno, LuzDigno, GRAMA, p02i2, p02i3 } from "./cena02";
 import { Buraco, Pe, volta } from "./cena05";
 import { PAPEL } from "./papel";
 import { AVESSO, CHAO_Y, NOCHAO, cena, noQuarto, salta, CARA_TURMA } from "./util";
@@ -45,8 +45,8 @@ export const CENA16 = cena([["16a1", 740.4, p16a, { cidade: true, hora: 7 }], ["
 // ------------------------------------------------ 13q, 13r · a hora do cocô, vista do lado de cá
 const Gr = { cidade: true, lugar: "rua" as any, hora: 16, semGente: ["casa", "transito", "passeio"] };
 /** de trás dele: o menino de costas, a rua, tudo que ele não está olhando */
-const p13q1 = (c: Ctx): SaidaC => { const cam: Cam = { p: [8.5, 1.12, -6.0 + 0.05 * c.tt], l: [7.2, 0.7, -2.2], fov: 44 }; return { arte: 2, cam, foco: [7.4, 0.8, -3], faixa: 3, nos: <><Digno t={c.t} ry={-0.15} /><Vivo d={AVESSO} at={() => ({ p: P0(F.neutro, { np: -0.45, m0: M.lado }), w: { pos: [7.0, 0, -2.0], ry: 0.4 } })} t={c.tt} t0={0} cam={cam.p} q={768} seed={1} /></> }; };
-const p13q2 = (c: Ctx): SaidaC => { const cam: Cam = { p: [7.2, 0.42, -2.35 - 0.04 * c.tt], l: [7.62, 0.66, -4.2], fov: 46 }; return { arte: 2, cam, foco: GRAMA, faixa: 2, nos: <Digno t={c.t} ry={-0.2} cab={[-0.16, -0.05, 0]} /> }; };
+const p13q1 = (c: Ctx): SaidaC => { const cam: Cam = { p: [7.7, 1.2, -3.3 + 0.05 * c.tt], l: [6.6, 0.74, -0.2], fov: 48 }; return { arte: 2, cam, foco: [6.6, 0.8, -0.3], faixa: 3, nos: <><Digno t={c.t} p={[7.05, 0, -0.3]} ry={-0.15} cab={[-0.1, -0.35, 0]} /><Vivo d={AVESSO} at={() => ({ p: P0(F.neutro, { np: -0.45, m0: M.lado }), w: { pos: [5.95, 0, -0.35], ry: 0.35 } })} t={c.tt} t0={0} cam={cam.p} q={768} seed={1} /></> }; };
+const p13q2 = (c: Ctx): SaidaC => { const cam: Cam = { p: [7.2, 0.5, -2.1 - 0.04 * c.tt], l: [7.6, 0.8, -4.2], fov: 46 }; return { arte: 2, cam, foco: GRAMA, faixa: 2, luz: <LuzDigno />, nos: <Digno t={c.t} ry={-0.2} cab={[-0.16, -0.05, 0]} /> }; };
 const p13r1 = (c: Ctx): SaidaC => p02i3(c, [[0, [F.neutro, { np: -0.45, ny: 0.35, m0: M.queixo, h0: "punho" }]], [1.9, [F.neutro, { np: -0.05, ny: 0.75, gy: -0.6, gx: 0.6, m0: M.queixo, h0: "punho" }], 0.18]]);
 export const CENA13B = cena([["13q1", 612, p13q1, Gr], ["13q2", 615.6, p13q2, Gr], ["13r1", 619.17, p13r1, Gr], ["13r2", 621.75, p02i2, Gr]]);
 
