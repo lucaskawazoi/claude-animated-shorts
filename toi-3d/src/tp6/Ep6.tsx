@@ -1,0 +1,16 @@
+// TP6 · o filme na linha do tempo da voz. Cada cena mora no seu `cenaNN.tsx`; cena sem desenho vira um cartão azul com o número.
+import React from "react";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { Filme, Plano, fonteVoz } from "../v4/palco";
+import { FilmeCidade, PlanoC } from "../cidade/cena";
+import { FIM6, Plano6 } from "./t6";
+import TEMPOS from "./tempos.json";
+import VOZ6 from "./voz.json";
+import { C01 } from "./cena01";
+const T = TEMPOS.cenas as Record<string, number>, L: Record<number, Plano6[]> = { 1: C01 };
+const cartao = (n: number): Plano6 => ({ id: `vazia-${n}`, t0: T[n], f: () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#2f86e6", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#fff", fontWeight: 800 }}>{n}</AbsoluteFill> }) });
+export const TODOS6: Plano6[] = Object.keys(T).map(Number).flatMap((n) => (L[n]?.length ? L[n] : [cartao(n)])).sort((a, b) => a.t0 - b.t0);
+{ const ids = new Set<string>(); for (const p of TODOS6) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
+/** plano de cidade é filmado por `FilmeCidade`; os outros, por `Filme`. Os dois recebem a lista inteira, então a duração de cada plano é a mesma */
+export const Ep6: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { fonteVoz.v = VOZ6 as number[]; const fr = useCurrentFrame(), { fps } = useVideoConfig(), t = lista ? lista[Math.min(fr, lista.length - 1)] : fr / fps; let i = TODOS6.length - 1; while (i > 0 && t < TODOS6[i].t0 - 1e-6) i--;
+  return TODOS6[i].cidade ? <FilmeCidade planos={TODOS6 as unknown as PlanoC[]} fim={FIM6} leve={leve} lista={lista} hora={2.9} /> : <Filme planos={TODOS6 as Plano[]} fim={FIM6} leve={leve} lista={lista} />; };
