@@ -23,6 +23,8 @@ export const LuzCara: React.FC<{ de: V3; a: V3; c?: string; k?: number }> = ({ d
 /** ponto preso à cabeça (raio 0,5, frente +z) no mundo */
 export const naCara = (d: Def, s: S, o: V3): V3 => { const j = solve(d, s.p, s.w), v = new THREE.Vector3(...o).multiplyScalar(d.headK).applyQuaternion(j.qh).add(j.head).applyMatrix4(j.root); return [v.x, v.y, v.z]; };
 export const mao = (d: Def, s: S, i: 0 | 1, dy = 0): V3 => mundo(solve(d, s.p, s.w), i, dy);
+/** leva o MEIO da mão (e não o pulso) até o ponto; `k` = quanto obedece */
+export const leva = (d: Def, s: S, i: 0 | 1, alvo: V3, k = 1, pl?: V3): S => { let t = alvo; const com = (q: V3, m: number): S => ({ p: s.p, w: { ...s.w, [i ? "w1" : "w0"]: [q, m], ...(pl ? { [i ? "pl1" : "pl0"]: pl } : {}) } }); for (let n = 0; n < 3; n++) { const h = mao(d, com(t, 1), i, 0); t = [t[0] + alvo[0] - h[0], t[1] + alvo[1] - h[1], t[2] + alvo[2] - h[2]]; } return com(t, k); };
 
 const [, DAVI, , RAVI, CORA, LEO, MEL, GUI, YUKI, BETO] = TURMA;
 // ---------------- BRENO (o do time: rosto dele em `elenco/rosto/breno`, corpo e roupa em `pecas/roupa/rivais`)
