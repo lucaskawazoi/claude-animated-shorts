@@ -11,7 +11,7 @@ import { PortaNaBancada } from "./porta";
 import { GuardaQ } from "./guarda";
 import { BrinquedosQ, TapeteQ } from "./chao";
 import { LustreQ, PrateleiraQ, RabiscoQ } from "./prateleira";
-import { AlmofadaPeloQ, Conta, DedaoQ, GotaQ, LinguaQ, PeGrandeQ, PeloMorroQ, PeloPlanoQ } from "./monstro-perto";
+import { AlmofadaPeloQ, DedaoQ, GotaQ, LinguaQ, PeGrandeQ, PeloMorroQ, PeloPlanoQ } from "./monstro-perto";
 import { BrilhinhosQ, EmbrulhoQ, FeijaoQ, FitaMetricaQ, LuazinhaQ, PeDeProva, PoeirinhaQ, RostoDeProva, UrsinhoQ, VassouraQ } from "./miudezas";
 
 const neg = (p: [number, number, number]) => [-p[0], -p[1], -p[2]] as [number, number, number];
@@ -55,14 +55,14 @@ export const PECAS: Peca[] = [
   { nome: "mq-palha", cx: [0.34, 0.42, 0.1], c: [0, 0.22, 0.04], ry: 0.35, alto: 0.1, nova: () => <VassouraQ a={[0, 1.24, 0]} b={[0, 0.0, 0.04]} /> },
   { nome: "mq-meia", cx: [0.36, 0.12, 0.2], c: [-0.05, 0.035, 0.02], ry: -0.45, alto: 0.4, nova: () => <>{[0, 1, 2].map((i) => <group key={i} position={[(i - 1) * 0.15, 0.0695, 0]} rotation={[0, [0.15, 0, -0.1][i], 0]}><PeDeProva furo={i === 0} nu={i === 2} c={i === 1 ? "#4f9df0" : undefined} k={0.56} /></group>)}</> },
   { nome: "mq-brilhinhos", cx: [0.3, 0.12, 0.05], c: [0, 0, 0], parede: true, nova: () => <BrilhinhosQ p={[0, 0, 0.02]} dx={0.055} s={0.02} /> },
-  { nome: "pelo-plano", cx: [2, 1.5, 0.3], c: [0, 0, 0], parede: true, ry: 0.15, alto: 0.05, luz: "noite", nova: ({ t }) => <Conta n="pelo-plano"><PeloPlanoQ t={t} w={7} h={5} vento={0.8} /></Conta> },
-  { nome: "pelo-plano-rola", cx: [2, 1.5, 0.3], c: [0, 0, 0], parede: true, ry: 0.15, alto: 0.05, luz: "noite", nova: ({ t }) => <Conta n="pelo-plano-rola"><PeloPlanoQ t={t} w={7} h={9} vento={1.2} /></Conta> },
-  { nome: "pelo-morro", cx: [2.6, 1, 2.6], c: [0, 3.3, 0.1], ry: -0.4, alto: 0.24, luz: "noite", nova: ({ t }) => <Conta n="pelo-morro"><group position={[0, 3.2, 0]}><PeloMorroQ t={t} w={9} R={6.5} vento={0.6} /></group></Conta> },
-  { nome: "dedao", cx: [1.1, 1.2, 0.6], c: [0, 0.62, 0], ry: 0.25, alto: 0.12, luz: "noite", nova: () => <><Conta n="dedao"><DedaoQ de={[-0.32, 0, 0]} ate={[-0.3, 1.1, 0]} r={0.17} curva={0.35} unha={[-0.25, 0.2, 1]} /></Conta><DedaoQ de={[0.32, 0, 0]} ate={[0.3, 1.1, 0]} r={0.17} curva={0.35} unha={[-0.2, 0, -1]} /></> },
-  { nome: "lingua", cx: [0.9, 0.8, 1.2], c: [0, 1.15, 0.1], ry: 0.55, alto: 0.3, luz: "noite", nova: ({ t }) => <Conta n="lingua"><LinguaQ P={[[0, 0.75, -1.28], [0, 1.22, -0.43], [0, 1.3, 0], [-0.01, 1.22, 0.3], [-0.03, 1.04, 0.5]]} w={0.36} gota={0.085} cai={0.02} t={t} /></Conta> },
-  { nome: "gota", cx: [0.5, 0.4, 0.2], c: [0, 0.2, 0], ry: 0.2, alto: 0.1, luz: "noite", nova: () => <><Conta n="gota"><GotaQ p={[-0.08, 0.17, 0]} s={0.24} /></Conta><GotaQ p={[0.16, 0.12, 0.02]} s={0.085} /><GotaQ p={[0.23, 0.2, 0.05]} s={0.03} /></> },
-  { nome: "pe-grande", cx: [3, 3.2, 4], c: [0, 1.4, 0], ry: 0.5, alto: 0.16, luz: "noite", nova: () => <Conta n="pe-grande"><PeGrandeQ p={[0, 0, 0]} ponta={0.16} /></Conta> },
+  { nome: "pelo-plano", cx: [2, 1.5, 0.3], c: [0, 0, 0], parede: true, ry: 0.15, alto: 0.05, luz: "noite", nova: ({ t }) => <PeloPlanoQ t={t} w={7} h={5} vento={0.8} /> },
+  { nome: "pelo-plano-rola", cx: [2, 1.5, 0.3], c: [0, 0, 0], parede: true, ry: 0.15, alto: 0.05, luz: "noite", nova: ({ t }) => <PeloPlanoQ t={t} w={7} h={9} vento={1.2} /> },
+  { nome: "pelo-morro", cx: [2.6, 1, 2.6], c: [0, 3.3, 0.1], ry: -0.4, alto: 0.24, luz: "noite", nova: ({ t }) => <group position={[0, 3.2, 0]}><PeloMorroQ t={t} w={9} R={6.5} vento={0.6} /></group> },
+  { nome: "dedao", cx: [1.1, 1.2, 0.6], c: [0, 0.62, 0], ry: 0.25, alto: 0.12, luz: "noite", nova: () => <><DedaoQ de={[-0.32, 0, 0]} ate={[-0.3, 1.1, 0]} r={0.17} curva={0.35} unha={[-0.25, 0.2, 1]} /><DedaoQ de={[0.32, 0, 0]} ate={[0.3, 1.1, 0]} r={0.17} curva={0.35} unha={[-0.2, 0, -1]} /></> },
+  { nome: "lingua", cx: [0.9, 0.8, 1.2], c: [0, 1.15, 0.1], ry: 0.55, alto: 0.3, luz: "noite", nova: ({ t }) => <LinguaQ P={[[0, 0.75, -1.28], [0, 1.22, -0.43], [0, 1.3, 0], [-0.01, 1.22, 0.3], [-0.03, 1.04, 0.5]]} w={0.36} gota={0.085} cai={0.02} t={t} /> },
+  { nome: "gota", cx: [0.5, 0.4, 0.2], c: [0, 0.2, 0], ry: 0.2, alto: 0.1, luz: "noite", nova: () => <><GotaQ p={[-0.08, 0.17, 0]} s={0.24} /><GotaQ p={[0.16, 0.12, 0.02]} s={0.085} /><GotaQ p={[0.23, 0.2, 0.05]} s={0.03} /></> },
+  { nome: "pe-grande", cx: [3, 3.2, 4], c: [0, 1.4, 0], ry: 0.5, alto: 0.16, luz: "noite", nova: () => <PeGrandeQ p={[0, 0, 0]} ponta={0.16} /> },
   { nome: "pe-grande-sola", cx: [3, 2.4, 3], c: [0, 0.9, 0.2], ry: 2.3, alto: 0.02, luz: "noite", nova: () => <PeGrandeQ p={[0, 0, 0]} ponta={0.42} /> },
-  { nome: "almofada-pelo", cx: [1.9, 1, 1.5], ry: 0.5, alto: 0.25, luz: "noite", nova: () => <Conta n="almofada-pelo"><AlmofadaPeloQ p={[0, 0.47, 0]} s={[1.9, 0.95, 1.5]} n={110} /></Conta> },
+  { nome: "almofada-pelo", cx: [1.9, 1, 1.5], ry: 0.5, alto: 0.25, luz: "noite", nova: () => <AlmofadaPeloQ p={[0, 0.47, 0]} s={[1.9, 0.95, 1.5]} n={110} /> },
 ];
 void React;
