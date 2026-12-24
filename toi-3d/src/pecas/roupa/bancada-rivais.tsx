@@ -7,7 +7,7 @@ import type { Peca } from "../Bancada";
 import { Boneco, Dobras } from "./boneco";
 import * as R from "./rivais";
 
-const L: { d: Def; n: string; h: number; w: number }[] = [{ d: R.CAIO, n: "caio", h: 1.72, w: 1.0 }];
+const L: { d: Def; n: string; h: number; w: number }[] = [{ d: R.CAIO, n: "caio", h: 1.72, w: 1.0 }, { d: R.BRENO, n: "breno", h: 1.76, w: 0.9 }, { d: R.TADEU, n: "tadeu", h: 1.66, w: 0.8 }, { d: R.IRIS, n: "iris", h: 1.44, w: 0.9 }];
 const pose = (n: string): PoseP[] => [(R.POSTURA as Record<string, PoseP>)[n] ?? {}];
 const um = (nome: string, d: Def, n: string, cx: V3, c: V3, ry?: number, cam = 0.22): Peca => ({ nome, cx, c, ry: cam, alto: 0.1, nova: ({ t }) => <Boneco d={d} t={t} p={pose(n)} {...(ry === undefined ? {} : { ry })} /> });
 export const PECAS: Peca[] = [
