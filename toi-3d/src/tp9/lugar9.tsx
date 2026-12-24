@@ -61,8 +61,8 @@ export const sobe = (x: number) => pisoAv(75 - x), RAMPA = Math.atan2(6.96, 60);
 /** O ALTO: a frente da companhia do ar. Zero no meio do último degrau da escada dela, +z = quem chega. Ponha `<PredioNoAlto t={c.t} />` nos `nos` */
 export const NO_ALTO = { ...C, hora: 16.8, sem: ["transito", "passeio"], lugar: ancora([42.5, pisoAv(42.5), 9.4], Math.PI) };
 export const PredioNoAlto: React.FC<Partial<React.ComponentProps<typeof PredioAr>>> = (p) => <><PredioAr p={[0, 0, -1.2]} {...p} /><P geo={BX} m="pedra" c="#d9c39c" p={[0, -3.02, -1.5]} s={[13, 6, 11]} /></>;
-/** o largo da igreja (10, 11, 13): o do teatro, com o arco de esboço */
-export const NA_IGREJA = { ...C, hora: 16.8, sem: ["transito", "passeio"], lugar: ancora([84, 0.02, 12], 0) };
+/** a frente da igreja (10): o mosaico de estrela do largo do teatro, sem a gente do largo. A igreja dá as costas para +z do mundo */
+export const NA_IGREJA = { ...C, hora: 16.8, sem: ["transito", "passeio"], semGente: ["teatro", "praca", "soltos", "vida"], lugar: ancora([94, 0.13, 17.6], Math.PI) };
 /** em cima da ponte, na calçada (9: para onde ele devia correr; 15: a chegada) */
 export const NA_PONTE = { ...C, hora: 16.8, sem: ["transito"], lugar: ancora([2, 6.98, 0.6], 0) };
 /** o pátio da escola (4, 8) e o corredor dela */

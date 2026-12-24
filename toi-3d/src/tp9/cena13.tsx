@@ -15,7 +15,7 @@ import { Almofada, Caderno, CofreDuda, MoedaVoa, MonteMoeda, paginaT } from "./c
 import { Caixote, Espera9 } from "./companhia9";
 import { ESPERA } from "../pecas/comida/ar-planta";
 import { Plano9, aqui } from "./ep9";
-import { Alguem, Avo9, BOLO, DUDA9, EU, Gente, LIA9, NOIVA9, NOIVO9, Nora9, PADEIRO9, POVO, SOLUCO, TEO9, TURMA9, VIZINHO, fichaDe } from "./gente9";
+import { Alguem, Avo9, BOLO, DUDA9, EU, Gente, LIA9, NOIVA9, NOIVO9, Nora9, PADEIRO9, POVO, PREFEITO9, SOLUCO, TEO9, TURMA9, VIZINHO, fichaDe } from "./gente9";
 import { NA_CANTINA, NO_PATIO, naAr, naRua, naSala } from "./lugar9";
 import { em, ln, palavra } from "./tempo";
 
@@ -36,7 +36,7 @@ const c13 = (c: Ctx): Saida => { const { tt, d } = c, q = aqui(c, palavra(13, 2,
 
 // ---------------- VOO 3 ----------------
 /** quem sobe a ladeira, sério: [quem, x, z]. A câmera desce de frente para eles; cada um dobra quando ela chega a 5 m */
-const SOBEM: [Def, number, number][] = [[POVO[2], 47.5, -1.4], [VIZINHO, 48.6, 1.6], [POVO[6], 51.2, 0.5], [PADEIRO9, 52.4, -2.7], [NOIVO9, 57.2, -1.0], [NOIVA9, 61.4, 0.35], [POVO[9], 63.6, -2.6], [TURMA9[4], 65.2, 1.9], [POVO[0], 67.2, -0.7], [TURMA9[5], 69.0, 0.9], [POVO[4], 71.0, -2.0], [POVO[7], 73.2, 0.4], [TURMA9[7], 74.8, -1.0], [POVO[11], 77.0, 1.4]];
+const SOBEM: [Def, number, number][] = [[POVO[2], 47.5, -2.2], [VIZINHO, 48.8, -0.7], [POVO[6], 51.2, -1.4], [PADEIRO9, 52.8, -2.9], [NOIVO9, 57.2, -1.0], [NOIVA9, 61.4, 0.35], [POVO[9], 63.6, -2.6], [TURMA9[4], 65.2, 2.7], [POVO[0], 67.2, -0.7], [TURMA9[5], 69.0, 0.9], [POVO[4], 71.0, -2.0], [POVO[7], 73.2, 0.4], [TURMA9[7], 74.8, -1.0], [PREFEITO9, 77.0, 1.4]];
 const yA = (x: number) => pisoAv(x) + 0.03, T1 = 0.95, T2 = 2.3, DV = 3.55;
 const VOO3 = voa([{ t: 0, em: [42.6, yA(42.6) + 1.9, 7.6], olha: [44.5, yA(44) + 1.1, 1.5], fov: 54 }, { t: 0.45, em: [44.6, yA(44.6) + 1.7, 2.4], olha: [52, yA(52) + 1.0, -0.4], fov: 54 }, { t: T1, em: [53.2, yA(53.2) + 1.5, 0.2], olha: [57.6, yA(57.6) + 1.15, -0.8], fov: 48 }, { t: 1.55, em: [55.6, yA(55.6) + 1.5, 0.75], olha: [60.6, yA(60.6) + 1.05, -0.1], fov: 48 }, { t: T2, em: [59.2, yA(59.2) + 1.35, 1.1], olha: [61.8, yA(61.8) + 1.05, 0.2], fov: 48 }, { t: DV, em: [67.4, yA(67.4) + 2.6, 1.0], olha: [78, yA(78) + 0.6, -0.6], fov: 56 }] as Parameters<typeof voa>[0]);
 const xCam = (u: number) => (VOO3(u) as Saida["cam"]).p[0], chega = SOBEM.map(([, x]) => { for (let u = 0; u < DV + 0.5; u += 0.04) if (xCam(u) > x - 4.6) return u; return DV + 1; });

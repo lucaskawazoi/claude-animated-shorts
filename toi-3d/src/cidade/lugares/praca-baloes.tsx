@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { PI, V3, cl, kick, mix, sm } from "../../v4/num";
 import { Repete } from "../malhas";
 import { pisoAv } from "../mapa";
+import { Vazio } from "../gente";
 import type { PV } from "../lugar";
 import { M, Obra, guarda, mescla, rnd } from "../obra";
 import { Gaviao } from "./serra-coisas";
@@ -127,7 +128,7 @@ const PRACA = (uP: number): Pessoa[] => [
   { r: G("#ff8a1f", { cabelo: "#25213b", est: "bone", chapeu: "#ff8a1f", bigode: "#25213b" }), at: (t) => ({ p: [87.2 + 0.4 * Math.sin(t * 0.8), Y, 5.2], ry: 0.6 + 0.4 * Math.sin(t * 3), b: [[0.9, -0.2], [1.3, -0.3]], tomba: [0.12, 0], ve: false }) },
 ];
 const MILHO: V3 = [81.4, Y, 18.6];
-export const PracaVivo: React.FC<PV> = ({ t, cam, desde }) => { const uP = desde("pombos-praca", "levantam"), P = PRACA(uP), f = (i: number) => P[i].at(t); if (Math.hypot(cam[0] - 86, cam[2] - 14) > 75) return <Peca nome="praca-chao" f={chao} luz={0.3} />;
+export const PracaVivo: React.FC<PV> = ({ t, cam, desde }) => { const vazio = React.useContext(Vazio), uP = desde("pombos-praca", "levantam"), P = PRACA(uP), f = (i: number) => P[i].at(t); if (vazio || Math.hypot(cam[0] - 86, cam[2] - 14) > 75) return <Peca nome="praca-chao" f={chao} luz={0.3} />;
   const voa = (i: number): { p: V3; k: number; ry: number } => { const a = i * 2.4, r = 0.35 + 0.42 * Math.sqrt(i), u = uP > 40 || uP < 0 ? 0 : Math.max(0, uP - 0.012 * i), b: V3 = [MILHO[0] + r * Math.cos(a), Y, MILHO[2] + r * Math.sin(a) * 0.9]; if (u <= 0) return { p: [b[0] + 0.12 * Math.sin(t * 0.9 + i), Y, b[2]], k: 0, ry: a + Math.floor(t * 0.7 + i * 0.37) * 1.9 }; const s = u * (1.3 + 0.5 * rnd(i)); return { p: [b[0] + (Math.cos(a) * 1.6 + 4.6) * s, Y + 5.6 * s + 0.25 * Math.sin(u * 9 + i), b[2] + (Math.sin(a) * 1.8 + 1.2) * s], k: 1, ry: -Math.atan2(Math.sin(a) * 1.8 + 1.2, Math.cos(a) * 1.6 + 4.6) }; };
   const nv = noivos(t, 0), pj = noivos(t, 0.3), ft = f(18), xs = xSk(t), ys = pisoAv(xs) + 1.25, pipa: V3 = [109.6 + 1.2 * Math.sin(t * 0.9), 9.6 + 0.7 * Math.sin(t * 1.7), 2.6 + 1.0 * Math.cos(t * 0.7)], mPipa = maoFig(P[P.length - 3].at(t), 0), gr = f(P.length - 4);
   return (<><Peca nome="praca-chao" f={chao} luz={0.3} /><Peca nome="praca-grama" f={grama} luz={0.22} /><Peca nome="estatua-topete" f={estatua} luz={0.3} p={[97.8, 0.1, 8.4]} r={[0, -1.2, 0]} /><Figuras nome="praca-gente" gente={P} t={t} cam={cam} />
