@@ -35,13 +35,13 @@ import { EU_PISCINA, LIA_PISCINA, praia } from "./roupas";
 import { T, Tf, fala } from "./tempo";
 import { Eu, Gente, HEROI, LIA, S, de, deDia, mao, pc, pl } from "./util8";
 
-const MAIO = EU_PISCINA, LIAC = LIA_PISCINA;
+export const MAIO = EU_PISCINA, LIAC = LIA_PISCINA;
 /** segundos desde o corte em que cai a palavra */
 const em = (c: Ctx, id: string, pal?: string, n = 0) => T(id, pal, n) - (c.t - c.tt);
-const PRAIA = ([[0, "#ffd23f", "#2f63d8", "#2f63d8"], [1, "#8f82e0", "#ffd23f", "#ff9f43"], [2, "#e2352f", "#ffd98a", "#4a69b4"], [3, "#7ccf6a", "#ffffff", "#ff6f5e"], [4, "#ff6f5e", "#ffd23f", "#38c0a8"], [5, "#38c0a8", "#ffffff", "#8f82e0"], [6, "#5fb8e8", "#ff9f43", "#ff9f43"], [7, "#ff9fc0", "#8f82e0", "#5fb8e8"]] as const).map(([i, cam, faixa, short]) => praia(TURMA[i], { cam, faixa, short, k: `t${i}` }));
+export const PRAIA = ([[0, "#ffd23f", "#2f63d8", "#2f63d8"], [1, "#8f82e0", "#ffd23f", "#ff9f43"], [2, "#e2352f", "#ffd98a", "#4a69b4"], [3, "#7ccf6a", "#ffffff", "#ff6f5e"], [4, "#ff6f5e", "#ffd23f", "#38c0a8"], [5, "#38c0a8", "#ffffff", "#8f82e0"], [6, "#5fb8e8", "#ff9f43", "#ff9f43"], [7, "#ff9fc0", "#8f82e0", "#5fb8e8"]] as const).map(([i, cam, faixa, short]) => praia(TURMA[i], { cam, faixa, short, k: `t${i}` }));
 type Ban = [quem: number, x: number, z: number, ry: number, y?: number, boia?: boolean];
 /** gente do clube, cada um com o seu assunto; `olha(u,i)` = 0..1 quanto já olha para cima */
-const Banhistas: React.FC<{ c: Ctx; cam: Cam; q: Ban[]; olha?: (u: number, i: number) => number; lod?: 0 | 1 }> = ({ c, cam, q, olha = () => 0, lod = 1 }) => <>{q.map(([d, x, z, ry, y = 0, boia], i) => <React.Fragment key={i}><Gente d={PRAIA[d]} c={c} cam={cam} q={600} lod={lod} seed={i + 3} cabeca={i % 3 === 1 ? <OculosNat alto={1} c="#ff6f5e" /> : undefined} f={(u) => { const o = olha(u, i); return { p: soma({ ...P0(o > 0.5 ? F.espanto : i % 2 ? F.sorriso : F.alegre, y < -0.3 ? both([0.75, 0.05, 0.3], "aberta") : both([0.2, -0.85, 0.12])), np: -0.42 * o, gy: 0.8 * o, mo: o > 0.5 ? 0.2 : i % 2 ? 0 : 0.4 }, { nr: 0.06 * Math.sin(u * 2 + i), y: y < -0.3 ? 0.02 * Math.sin(u * 3 + i) : 0 }), w: { pos: [x, y, z], ry } }; }} />{boia ? <Boia8 p={[x, AGUA8 + 0.08, z]} t={c.t} k={i} s={1.15} /> : null}</React.Fragment>)}</>;
+export const Banhistas: React.FC<{ c: Ctx; cam: Cam; q: Ban[]; olha?: (u: number, i: number) => number; lod?: 0 | 1 }> = ({ c, cam, q, olha = () => 0, lod = 1 }) => <>{q.map(([d, x, z, ry, y = 0, boia], i) => <React.Fragment key={i}><Gente d={PRAIA[d]} c={c} cam={cam} q={600} lod={lod} seed={i + 3} cabeca={i % 3 === 1 ? <OculosNat alto={1} c="#ff6f5e" /> : undefined} f={(u) => { const o = olha(u, i); return { p: soma({ ...P0(o > 0.5 ? F.espanto : i % 2 ? F.sorriso : F.alegre, y < -0.3 ? both([0.75, 0.05, 0.3], "aberta") : both([0.2, -0.85, 0.12])), np: -0.42 * o, gy: 0.8 * o, mo: o > 0.5 ? 0.2 : i % 2 ? 0 : 0.4 }, { nr: 0.06 * Math.sin(u * 2 + i), y: y < -0.3 ? 0.02 * Math.sin(u * 3 + i) : 0 }), w: { pos: [x, y, z], ry } }; }} />{boia ? <Boia8 p={[x, AGUA8 + 0.08, z]} t={c.t} k={i} s={1.15} /> : null}</React.Fragment>)}</>;
 const GENTE_N: Ban[] = [[3, -2.3, -7.5, 0.5], [6, 2.2, -7.7, -0.5], [1, -2.4, -2.8, 0.5, -0.86, true], [0, 2.5, -3.7, -0.4, -0.86, true], [7, 3.4, -7.0, -0.7]];
 
 const HP = 2.05;

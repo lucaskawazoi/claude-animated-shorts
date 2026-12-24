@@ -27,13 +27,13 @@ const r = (c: Ctx, t: number) => t - (c.t - c.tt);
 const MANGA = 5;
 /** o banheiro aceso, a porta aberta e o corredor azul. O cabide está vazio desde a cena 3 */
 const Casa10: React.FC<{ c: Ctx; cam: Cam; quarto?: boolean; sem?: string; luz?: number; brilho?: (i: number) => number; vidro?: boolean }> = ({ c, cam, quarto, sem = "lampada", luz = 1, brilho, vidro }) => <><Corredor8 t={c.t} vazio porta={2.95} portaB={null as any} sem={sem} brilho={brilho} /><Banho8 t={c.t} luz={luz} cam={cam.p} vidro={vidro} />{quarto ? <Quarto8 t={c.t} /> : null}</>;
-const banheiro = (cam: Cam, nos: React.ReactNode, o: any = {}): SaidaC => deNoite(cam, nos, { alvo: [-0.2, 0.6, 8.5], r: 1.6, banho: 1, foco: 1.2, faixa: 1, boke: 1.6, frente: 1.5, vin: 0.36, ...o });
+export const banheiro = (cam: Cam, nos: React.ReactNode, o: any = {}): SaidaC => deNoite(cam, nos, { alvo: [-0.2, 0.6, 8.5], r: 1.6, banho: 1, foco: 1.2, faixa: 1, boke: 1.6, frente: 1.5, vin: 0.36, ...o });
 
 // ================= 10.1 a 10.4 · o último =================
 /** ele, sentado no chão do banheiro, com o caderno em cima do banquinho */
-const CHAO: V3 = [0.02, -0.02, 8.42], FOLHA: V3 = [-0.43, 0.262, 8.44];
+export const CHAO: V3 = [0.02, -0.02, 8.42], FOLHA: V3 = [-0.43, 0.262, 8.44];
 const noChao = (p: any, w: any = {}): S => ({ p: { ...p, ag: 1.0, f0: [0.2, 0.02, 0.34], f1: [0.2, 0.02, 0.34], k0: 0.9, k1: 0.9 }, w: { pos: CHAO, ry: -PI / 2, ...w } });
-const Cad: React.FC<{ c: Ctx }> = ({ c }) => <group position={[-0.43, 0.252, 8.55]} rotation={[0, PI / 2, 0]}><Caderno8 p={[0, 0, 0]} r={[-PI / 2, 0, 0]} t={c.t} esq="lista" dir="rabisco" /></group>;
+export const Cad: React.FC<{ c: Ctx }> = ({ c }) => <group position={[-0.43, 0.252, 8.55]} rotation={[0, PI / 2, 0]}><Caderno8 p={[0, 0, 0]} r={[-PI / 2, 0, 0]} t={c.t} esq="lista" dir="rabisco" /></group>;
 /** o giz na mão: chega perto da folha, para, não sabe */
 const giz = (u: number): V3 => { const h = 0.03 * Math.abs(Math.sin(u * 5)) * win(u, 0.5, 1.5, 0.2); return [mix(-0.2, FOLHA[0] + 0.05, sm(0.1, 0.55, u)) + 0.02 * Math.sin(u * 4), mix(0.46, 0.345, sm(0.1, 0.55, u)) + h, FOLHA[2] + 0.03 + 0.03 * Math.cos(u * 4)]; };
 const h1 = (c: Ctx): SaidaC => { const u = c.tt, cam: Cam = { p: [-0.6, 0.78 - 0.02 * u, 8.98], l: [-0.41, 0.26, 8.41], fov: 31 }, G = giz(u), s = (v: number): S => { const g = giz(v); return noChao(P0(F.desconfia, { cp: 0.5, np: 0.2 }), { w0: [[g[0] + 0.05, g[1] + 0.035, g[2]], 1] }); }; return banheiro(cam, <><Casa10 c={c} cam={cam} /><Cad c={c} /><Eu c={c} cam={cam} d={EU_CASA} q={600} f={s} /><GizCera p={[G[0] - 0.035, G[1] - 0.075, G[2] + 0.02]} r={[0.25, 0, -0.55]} c="#e2352f" s={2.1} /></>, { alvo: [-0.4, 0.3, 8.5], r: 1, foco: [-0.42, 0.27, 8.46], faixa: 0.4, boke: 2 }); };

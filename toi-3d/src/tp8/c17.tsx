@@ -82,7 +82,7 @@ const k10c = (c: Ctx): SaidaC => { const u = c.tt, z = 5.72 + 0.4 * u, sb = sm(0
 const Corte: React.FC<{ c: Ctx; cam: Cam; portaB?: number; esc?: boolean; dorme?: number; children?: React.ReactNode }> = ({ c, cam, portaB = 0, esc = true, dorme = 0, children }) => <><Corredor8 t={c.t} corte vazio portaB={portaB} sem="lampada" portas={PORTAS_FIM} /><Banho8 t={c.t} corte luz={1} cam={cam.p} />{esc ? <EscuroF p={[-0.5, 0, 6.86]} ry={0.85} s={0.52} t={c.t} enc={0.62} manga={MANGA} ol={[0.35, -0.35]} ab={mix(0.95, 0.4, dorme)} br={0.85} m0={[-0.6, 0.34, 0.7]} m1={[0.62, 0.34, 0.85]} h0="aberta" h1="aberta" /> : null}{children}</>;
 const naCorte = (cam: Cam, nos: React.ReactNode, o: any = {}): SaidaC => deNoite(cam, nos, { alvo: [0, 0.8, 7.9], r: 2.8, banho: 1, foco: 9.3, faixa: 5, boke: 0.7, frente: 1.5, de: [3.2, 3.6, -1.4], vin: 0.36, ...o });
 /** ele, no chão também, do outro lado da mesma madeira: o espelho exato dela */
-const CHAO_EU: V3 = [0.1, -0.02, 8.15], RE = 0.75;
+const CHAO_EU: V3 = [0.1, -0.02, 8.24], RE = 0.75;
 const euChao = (p: any): S => ({ p, w: { pos: CHAO_EU, ry: RE } });
 const liaChao = (p: any): S => ({ p, w: { pos: CHAO_LIA, ry: PI - RE } });
 // 17.11 · a câmera da 2.13. Ele entra, a porta fecha; ela senta, ele também
