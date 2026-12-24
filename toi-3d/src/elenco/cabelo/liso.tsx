@@ -4,7 +4,7 @@ import React from "react";
 import * as THREE from "three";
 import type { CabP } from "../../v4/estilos";
 import { V3, cl, mix, rnd, sm } from "../../v4/num";
-import { GEO, TM, fioLiso, toonM } from "../../v4/malha";
+import { GEO, INK, TM, fioLiso, toonM } from "../../v4/malha";
 
 // ---------------- oficina ----------------
 /** de quem é a cabeça (cópia da linha de `./index`, para a importação não dar volta) */
@@ -25,7 +25,7 @@ export const trilha = (P: P3[], esfera = false, n = 40): THREE.Vector3[] => { le
   return passoIgual(amacia(q, 7), n); };
 export const amacia = (q: THREE.Vector3[], v: number) => { for (let s = 0; s < v; s++) q = q.map((p, i) => (i && i < q.length - 1 ? p.clone().multiplyScalar(2).add(q[i - 1]).add(q[i + 1]).multiplyScalar(0.25) : p)); return q; };
 export const passoIgual = (q: THREE.Vector3[], n: number) => { const L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + q[i].distanceTo(q[i - 1])); const T = L[L.length - 1] || 1, out: THREE.Vector3[] = []; let k = 1; for (let i = 0; i < n; i++) { const s = (i / (n - 1)) * T; while (k < q.length - 1 && L[k] < s) k++; out.push(q[k - 1].clone().lerp(q[k], cl((s - L[k - 1]) / (L[k] - L[k - 1] || 1)))); } return out; };
-export type Op = { w: number; th?: number; /** 0 escuro · 1 cor · 2 claro · 3 fio solto (a cor, com traço fino) */ tom?: number; /** largura na raiz (0..1) e onde ela abre toda */ raiz?: number; abre?: number; /** 0 = corte reto de tesoura · 1 = ponta fina */ ponta?: number; /** onde começa a afinar */ de?: number; /** pontinhas desiguais no fim: fundo do dente (0..0,4) e quantos */ serra?: number; dentes?: number; /** corte enviesado */ vies?: number; /** sulcos ao comprido */ nerv?: number; /** uma beirada mais alta que a outra: telha sobre telha */ incl?: number; /** raio da curva de través */ curva?: number; peso?: number; s?: number; /** para fora: padrão = do centro da cabeça */ fora?: (p: THREE.Vector3) => THREE.Vector3 };
+export type Op = { w: number; th?: number; /** 0 escuro · 1 cor · 2 claro · 3 fio solto: um risco de tinta que afina, sem contorno */ tom?: number; /** largura na raiz (0..1) e onde ela abre toda */ raiz?: number; abre?: number; /** 0 = corte reto de tesoura · 1 = ponta fina */ ponta?: number; /** onde começa a afinar */ de?: number; /** pontinhas desiguais no fim: fundo do dente (0..0,4) e quantos */ serra?: number; dentes?: number; /** corte enviesado */ vies?: number; /** sulcos ao comprido */ nerv?: number; /** uma beirada mais alta que a outra: telha sobre telha */ incl?: number; /** raio da curva de través */ curva?: number; peso?: number; s?: number; /** para fora: padrão = do centro da cabeça */ fora?: (p: THREE.Vector3) => THREE.Vector3 };
 type Balde = { pos: number[]; uv: number[]; idx: number[]; peso: number[]; sobe: number[] };
 export type Base = { tom: number; pos: Float32Array; peso: Float32Array; sobe: Float32Array; nor: THREE.BufferAttribute; uv: THREE.BufferAttribute; idx: THREE.BufferAttribute };
 const deFora = (p: THREE.Vector3) => new THREE.Vector3(p.x, Math.max(0, p.y), p.z).normalize();
@@ -62,19 +62,19 @@ const PRONTO = new Map<string, Base[]>();
 export const guarda = (k: string, f: () => Base[]) => { let b = PRONTO.get(k); if (!b) PRONTO.set(k, (b = f())); return b; };
 const TONS = new Map<string, string[]>();
 /** escuro (embaixo), a cor da pessoa, e a mecha que pegou luz */
-export const tons = (c: string): string[] => { let t = TONS.get(c); if (!t) { const k = new THREE.Color(c), h = { h: 0, s: 0, l: 0 }; k.getHSL(h, THREE.SRGBColorSpace); const v = (dl: number, ds = 1) => `#${new THREE.Color().setHSL(h.h, cl(h.s * ds), cl(h.l + dl), THREE.SRGBColorSpace).getHexString()}`; TONS.set(c, (t = [v(-0.12 * (0.25 + h.l)), c, v(h.l < 0.25 ? 0.05 : h.l > 0.7 ? 0.05 : 0.055, h.l < 0.25 ? 0.72 : 1), c])); } return t; };
+export const tons = (c: string): string[] => { let t = TONS.get(c); if (!t) { const k = new THREE.Color(c), h = { h: 0, s: 0, l: 0 }; k.getHSL(h, THREE.SRGBColorSpace); const v = (dl: number, ds = 1) => `#${new THREE.Color().setHSL(h.h, cl(h.s * ds), cl(h.l + dl), THREE.SRGBColorSpace).getHexString()}`; TONS.set(c, (t = [v(-0.12 * (0.25 + h.l)), c, v(h.l < 0.25 ? 0.065 : h.l > 0.7 ? 0.05 : 0.055, h.l < 0.25 ? 0.72 : 1), `#${new THREE.Color(c).lerp(new THREE.Color(INK), 0.72).getHexString()}`])); } return t; };
 /** põe a cabeleira na cabeça: só a ponta anda (`sx`, `sz`) e sobe no susto (`tu`) */
 export const Peruca: React.FC<{ b: Base[]; c: string; sx: number; sz: number; tu: number; bal?: number; ol?: number; pz?: number }> = ({ b, c, sx, sz, tu, bal = 0.3, ol = 0.8, pz = 1.1 }) => { const T = tons(c);
   const G = React.useMemo(() => b.map((x) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(x.pos.slice(), 3)); g.setAttribute("normal", x.nor); g.setAttribute("uv", x.uv); g.setIndex(x.idx); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.6); return g; }), [b]), X = sx * bal, Z = sz * bal * 0.8, U = cl(tu, -0.4, 1.3), ant = React.useRef("");
   const k = `${X}|${Z}|${U}`; if (ant.current !== k || G.length === 0) { ant.current = k; G.forEach((g, i) => { const { pos, peso, sobe } = b[i], a = g.attributes.position as THREE.BufferAttribute, v = a.array as Float32Array; for (let j = 0, q = 0; j < peso.length; j++, q += 3) { const w = peso[j]; v[q] = pos[q] + X * w + U * sobe[q]; v[q + 1] = pos[q + 1] + U * sobe[q + 1]; v[q + 2] = pos[q + 2] + Z * w + U * sobe[q + 2]; } a.needsUpdate = true; }); }
-  return <>{G.map((g, i) => <TM key={b[i].tom} geo={g} c={T[b[i].tom]} mat={fioLiso(T[b[i].tom])} ol={b[i].tom === 3 ? ol * 0.5 : ol} pz={pz} />)}</>; };
+  return <>{G.map((g, i) => <TM key={b[i].tom} geo={g} c={T[b[i].tom]} mat={fioLiso(T[b[i].tom])} ol={ol} noOl={b[i].tom === 3} pz={pz} />)}</>; };
 /** calota: couro do cabelo até a linha da raiz (`lin(az)` = ângulo, 0 = frente, pode ser diferente de cada lado) */
 export const calota = (M: Monte, lin: (az: number) => number, o = 0.016, tom = 0) => { const V = (u: number, v: number, h: number) => { const az = -Math.PI + u * 2 * Math.PI, e = mix(Math.PI / 2 - 0.001, lin(az), v); return dir(az, e).multiplyScalar(R + h); }; return M.casca(72, 16, (u, v) => V(u, v, o * (v > 0.99 ? 0.55 : 1)), (u, v) => V(u, v, -0.02), { tom, volta: true, longa: false }); };
 
 // ---------------- quem é quem ----------------
 type F = { /** onde o cabelo reparte (x, na tela) */ risca: number; /** barra atrás e na frente */ tras: number; frente: number; franja: "reta" | "lado" | "aberta"; /** 1 = mechas grossas, menos = finas */ cheio: number; /** lado preso atrás da orelha (−1, 1; 0 = nenhum) */ orelha: number; /** o quanto a barra vira para dentro */ vira: number; fio?: number };
 const QUEM: Record<string, F> = {
-  bia: { risca: 0.17, tras: -0.64, frente: -0.575, franja: "reta", cheio: 1, orelha: 0, vira: 0.035 },
+  bia: { risca: 0.17, tras: -0.64, frente: -0.575, franja: "reta", cheio: 1, orelha: 0, vira: 0.055 },
   "mae-bebe": { risca: -0.13, tras: -0.66, frente: -0.56, franja: "lado", cheio: 0.9, orelha: -1, vira: 0.04, fio: 1 },
 };
 const padrao = (id: string): F => { const s = semente(id), l = rnd(s) > 0.5 ? 1 : -1; return { risca: l * (0.05 + 0.14 * rnd(s + 1)), tras: -0.52 - 0.14 * rnd(s + 2), frente: -0.46 - 0.12 * rnd(s + 3), franja: (["reta", "lado", "aberta"] as const)[Math.floor(rnd(s + 4) * 2.99)], cheio: 0.85 + 0.2 * rnd(s + 5), orelha: rnd(s + 6) > 0.7 ? -l : 0, vira: 0.05 * rnd(s + 7) }; };
@@ -90,25 +90,26 @@ const montaLiso = (id: string, longe: boolean): Base[] => { const q = QUEM[id] ?
   // de lado e atrás: da risca até a barra, mecha sobre mecha
   const fundo = (a: number) => mix(q.frente, q.tras, sm(1.1, 2.2, a));
   const lado = (s: number) => { const preso = q.orelha === s, A = preso ? [1.98, 2.24, 2.52, 2.82] : [1.52, 1.84, 2.16, 2.48, 2.82], K = A.length;
-    const desce = (a: number, i: number, t: number, w: number, h: number, tom: number, o: Partial<Op> = {}) => { const j = sd + i * 5 + (s > 0 ? 50 : 0), y = fundo(a) + 0.034 * (rnd(j) - 0.5), P: P3[] = [naRisca(x0 + s * 0.02, mix(0.4, -0.62, t), 0.02 + 0.3 * h), [s * a, 0.42, h * 0.9], [s * a, -0.1, h], [s * (a + 0.05 * (rnd(j + 2) - 0.5)), y, h - q.vira]]; if (preso && t < 0.5) P.splice(1, 0, [s * (1.2 + 0.5 * t), 0.5, 0.03]);
-      L(P, { w: w * q.cheio, th: 0.04, tom, raiz: 0.3, abre: 0.42, serra: 0.014, dentes: 2, vies: 0.03 * (rnd(j + 4) - 0.5), nerv: 2 + (i % 3), incl: i % 2 ? 0.4 : -0.4, s: j, ...o }); };
+    const desce = (a: number, i: number, t: number, w: number, h: number, tom: number, o: Partial<Op> = {}) => { const j = sd + i * 5 + (s > 0 ? 50 : 0), y = fundo(a) + 0.026 * (rnd(j) - 0.5), P: P3[] = [naRisca(x0 + s * 0.02, mix(0.4, -0.62, t), 0.02 + 0.3 * h), [s * a, 0.42, h * 0.9], [s * a, -0.1, h], [s * (a + 0.05 * (rnd(j + 2) - 0.5)), y, h - q.vira]]; if (preso && t < 0.5) P.splice(1, 0, [s * (1.2 + 0.5 * t), 0.5, 0.03]);
+      L(P, { w: w * q.cheio, th: 0.04, tom, raiz: 0.3, abre: 0.42, serra: 0.006, dentes: 2, vies: 0.03 * (rnd(j + 4) - 0.5), nerv: 2 + (i % 3), incl: i % 2 ? 0.4 : -0.4, s: j, ...o }); };
     A.forEach((a, i) => desce(a, i, preso ? 0.3 + (0.7 * i) / (K - 1) : 0.2 + (0.8 * i) / (K - 1), 0.25, 0.022, 1));
     (preso ? [[2.1, 0.13], [2.4, 0.09], [2.66, 0.15], [2.98, 0.1]] : [[1.66, 0.15], [1.98, 0.1], [2.3, 0.16], [2.62, 0.09], [2.98, 0.14]]).forEach(([a, w], i) => desce(a, 10 + i, (preso ? 0.4 : 0.28) + 0.15 * i, w, 0.036, i % 2 ? 1 : 2, { nerv: 2 }));
     // a mecha que emoldura o rosto: desce por cima da têmpora e chega um pouco para a frente na ponta
-    if (!preso) { const y = q.frente; L([naRisca(x0 + s * 0.02, 0.5, 0.02), [s * 1.12, 0.52, 0.026], [s * 1.36, 0.1, 0.034], [s * 1.36, -0.2, 0.036], [s * 1.26, y, 0.03]], { w: 0.2 * q.cheio, th: 0.045, raiz: 0.32, abre: 0.4, serra: 0.014, dentes: 2, vies: s * 0.03, nerv: 3, s: sd + 70 + s });
+    if (!preso) { const y = q.frente; L([naRisca(x0 + s * 0.02, 0.5, 0.02), [s * 1.12, 0.52, 0.026], [s * 1.36, 0.1, 0.034], [s * 1.36, -0.2, 0.036], [s * 1.26, y, 0.03]], { w: 0.2 * q.cheio, th: 0.045, raiz: 0.32, abre: 0.4, serra: 0.006, dentes: 2, vies: s * 0.03, nerv: 3, s: sd + 70 + s });
       L([naRisca(x0 + s * 0.02, 0.36, 0.024), [s * 1.3, 0.5, 0.034], [s * 1.5, 0.06, 0.044], [s * 1.48, -0.2, 0.046], [s * 1.42, y + 0.02, 0.036]], { w: 0.11, th: 0.034, tom: 2, raiz: 0.32, abre: 0.4, serra: 0.03, dentes: 2, nerv: 2, s: sd + 80 + s }); } };
-  lado(-1); lado(1); L([naRisca(x0, -0.72, 0.024), [Math.PI, 0.4, 0.034], [Math.PI, -0.1, 0.038], [Math.PI, q.tras - 0.012, 0.036 - q.vira]], { w: 0.2 * q.cheio, th: 0.04, tom: 1, raiz: 0.3, abre: 0.4, serra: 0.014, dentes: 2, nerv: 3, s: sd + 91 });
+  lado(-1); lado(1); L([naRisca(x0, -0.7, -0.004), [Math.PI, 0.5, 0.03], [Math.PI, -0.1, 0.038], [Math.PI, q.tras - 0.012, 0.036 - q.vira]], { w: 0.2 * q.cheio, th: 0.04, tom: 1, raiz: 0.3, abre: 0.4, serra: 0.006, dentes: 2, nerv: 3, s: sd + 91 });
   // franja
   const fr = (a0: number, az: number, el: number, w: number, o: Partial<Op> & { h?: number } = {}) => { const { h = 0.05, ...r } = o; L([[mix(a0, az, 0.2), 1.22, 0.016], [mix(a0, az, 0.8), 0.82, h + 0.008], [az, el, h - 0.008]], { w, th: 0.036, raiz: 0.5, abre: 0.5, serra: 0.035, dentes: 2, nerv: 2, peso: 0.3, s: sd + Math.round(az * 40) + 300, ...r }); };
   const ax = Math.asin(x0) * 1.6;
   if (q.franja === "reta") { // ela mesma cortou: quase reto, uma falha e um degrau
-    fr(ax, -0.84, 0.44, 0.17, { h: 0.024, vies: 0.05 }); fr(ax, 0.92, 0.4, 0.18, { h: 0.03, vies: -0.05 }); fr(ax, 0.68, 0.44, 0.15, { h: 0.044, tom: 2 }); fr(ax, 0.23, 0.74, 0.12, { h: 0.034, serra: 0.12 });
+    fr(ax, -0.92, 0.35, 0.2, { h: 0.02, vies: 0.05 }); fr(ax, 0.97, 0.34, 0.2, { h: 0.026, vies: -0.05 }); fr(ax, -0.76, 0.43, 0.14, { h: 0.032, tom: 2 }); fr(ax, 0.68, 0.44, 0.15, { h: 0.044, tom: 2 }); fr(ax, 0.23, 0.74, 0.12, { h: 0.034, serra: 0.12 });
     fr(ax, -0.58, 0.42, 0.18, { h: 0.042 }); fr(ax, 0.45, 0.41, 0.15, { h: 0.052, vies: 0.05 }); fr(ax, -0.05, 0.43, 0.17, { h: 0.05 }); fr(ax, -0.31, 0.405, 0.19, { h: 0.058, vies: -0.03 }); fr(ax, -0.44, 0.44, 0.05, { h: 0.066, tom: 2, nerv: 0 }); fr(ax, 0.06, 0.46, 0.045, { h: 0.06, tom: 2, nerv: 0 }); }
   else if (q.franja === "lado") { const s = x0 > 0 ? -1 : 1; fr(ax, s * 0.98, 0.26, 0.2, { h: 0.034, ponta: 0.7 }); fr(ax, s * 0.72, 0.36, 0.2, { h: 0.046, ponta: 0.75, tom: 2 }); fr(ax, s * 0.42, 0.46, 0.17, { h: 0.055, ponta: 0.8 }); fr(ax, s * 0.12, 0.6, 0.1, { h: 0.055, ponta: 0.9, tom: 2 }); fr(ax, -s * 0.72, 0.42, 0.2, { h: 0.04, ponta: 0.7 }); fr(ax, -s * 0.96, 0.3, 0.16, { h: 0.03, ponta: 0.7, tom: 2 }); }
   else for (const s of [-1, 1]) { fr(ax, s * 1.0, 0.2, 0.2, { h: 0.034, ponta: 0.7 }); fr(ax, s * 0.76, 0.4, 0.2, { h: 0.046, ponta: 0.7, tom: 2 }); fr(ax, s * 0.46, 0.6, 0.14, { h: 0.052, ponta: 0.85 }); }
   if (!longe) { // o que não obedece
-    const fio = (P: P3[], w = 0.022, k = 1) => L(P, { w, th: 0.012, ponta: 1, de: 0.3, raiz: 0.6, serra: 0, nerv: 0, tom: 3, s: sd + k });
-    fio([[-2.0, 1.1, 0.03], [-2.3, 0.7, 0.05], [-2.5, 0.35, 0.1]], 0.02, 1); fio([[1.5, 0.9, 0.04], [1.75, 0.4, 0.055], [1.9, -0.1, 0.09]], 0.018, 2); fio([[1.24, 0.1, 0.03], [1.12, -0.25, 0.04], [1.02, -0.5, 0.06]], 0.02, 3); fio([[-2.7, 0.2, 0.05], [-2.72, -0.3, 0.055], [-2.6, q.tras - 0.05, 0.06]], 0.024, 4); }
+    const fio = (P: P3[], w = 0.016, k = 1) => L(P, { w, th: 0.008, ponta: 1, de: 0.15, raiz: 0.5, serra: 0, nerv: 0, tom: 3, s: sd + k }), t = q.tras;
+    fio([[-2.0, 1.2, 0.05], [-1.9, 0.95, 0.075], [-1.75, 0.72, 0.125]], 0.014, 1); fio([[1.9, 1.1, 0.055], [1.8, 0.86, 0.075], [1.62, 0.62, 0.115]], 0.013, 2); if (q.orelha <= 0) fio([[1.24, 0.12, 0.05], [1.14, -0.22, 0.05], [1.0, -0.46, 0.055]], 0.015, 3); if (q.orelha >= 0) fio([[-1.24, 0.3, 0.05], [-1.16, -0.05, 0.05], [-1.06, -0.3, 0.05]], 0.012, 5);
+    fio([[-2.9, 0.4, 0.075], [-2.8, -0.2, 0.08], [-2.6, t - 0.06, 0.09]], 0.014, 4); fio([[2.5, 0.5, 0.07], [2.45, -0.1, 0.082], [2.6, t + 0.1, 0.075]], 0.012, 6); fio([[-2.2, 0.6, 0.07], [-2.05, 0.1, 0.08], [-2.0, -0.35, 0.085]], 0.012, 7); }
   return M.fim(); };
 export const Liso: React.FC<CabP> = ({ d, sx, sz, tu, lod }) => { const id = quemE(d.id), longe = lod > 1, b = guarda(`liso|${id}|${longe}`, () => montaLiso(id, longe)); return <Peruca b={b} c={d.hairC} sx={sx} sz={sz} tu={tu} bal={0.42} />; };
 void GEO; void toonM;
