@@ -31,9 +31,9 @@ const GILP: V3 = [1.5, 0, 2.5];
 /** as duas patas de trás no chão (contas do `Colo` com s = MIL) */
 export const PES: V3 = [-6.7, 0.3, -1.9];
 const Gil: React.FC<{ t: number; cam: V3; keys: any[]; w?: any; q?: number }> = ({ t, cam, keys, w = {}, q = 1400 }) => <GilE at={(u: number) => ({ p: seq(u, keys as any), w: { pos: GILP, ry: PI + 0.45, ...w } })} t={t} t0={0} cam={cam} q={q} seed={4} />;
-const ESCREVE = { m0: [0.02, -0.28, 0.6] as V3, h0: "aberta" as const, m1: [-0.02, -0.18, 0.62] as V3, h1: "pinca" as const, np: 0.25, gy: -0.6 };
+export const ESCREVE = { m0: [0.02, -0.28, 0.6] as V3, h0: "aberta" as const, m1: [-0.02, -0.18, 0.62] as V3, h1: "pinca" as const, np: 0.25, gy: -0.6 };
 /** o lápis no papel, em cheio: folha deitada na prancheta */
-const papel = (c: Ctx, risca: number, alto: number, nos?: React.ReactNode, quebra = 0): Saida => { const q = pontaRisco(risca), cam: Cam = { p: [q[0] + 0.03, 0.17, q[2] + 0.2], l: [q[0] - 0.005, 0.012, q[2] - 0.005], fov: 26 };
+export const papel = (c: Ctx, risca: number, alto: number, nos?: React.ReactNode, quebra = 0): Saida => { const q = pontaRisco(risca), cam: Cam = { p: [q[0] + 0.03, 0.17, q[2] + 0.2], l: [q[0] - 0.005, 0.012, q[2] - 0.005], fov: 26 };
   return { arte: 2, vin: 0.35, ao: 0.3, cam, foco: [q[0], 0.01, q[2]], faixa: 0.05, boke: 1.4, fundo: "#f4d9a8", luz: <><hemisphereLight args={["#fff2dc", "#d8a06c", 1.3]} /><Dir dir={[-0.5, 0.75, 0.3]} alvo={[0, 0, 0]} c="#ffe9c4" i={2.2} r={0.4} far={4} sombra mole={0.3} /><Ambiente a="manha" i={0.4} /></>, nos: <><Pagina risca={risca} /><LapisP p={[q[0], q[1] + alto, q[2]]} r={[-0.5 + 0.05 * Math.sin(c.t * 31) * (risca > 0 ? 0 : 1), 0, -0.45]} />{quebra ? <P geo={GEO.sphL} p={[q[0] + 0.012 * quebra, 0.012 + 0.03 * quebra - 0.03 * quebra * quebra, q[2] - 0.02 * quebra]} s={[0.004, 0.003, 0.003]} m="borracha" c="#2b2a38" /> : null}{nos}</> } as Saida; };
 const cima = { ...F.espanto, ...seco, np: -0.35, gy: 0.75 };
 
