@@ -7,7 +7,7 @@ import { B, F, M as MAO, P, seq, soma } from "../../v4/atuar";
 import { CapaceteObra } from "../../v4/gente-fila";
 import { Seg, Traco } from "../../v4/malha";
 import { PI, V3, cl, kick, mix, sm } from "../../v4/num";
-import { COLEGAS, DUDA } from "../../tp2b/gente";
+import { COLEGAS } from "../../tp2b/gente";
 import { Vazio, Alguem, At, Multidao, Passo, noLugar } from "../gente";
 import type { LugarDef, PV } from "../lugar";
 import { casaDe } from "../mapa";
@@ -69,7 +69,7 @@ const fixo = (o: Obra) => { o.em(A.p, A.ry, () => { const W = 11, D = 13, K = { 
 /** torre do guindaste no mundo e o ponto do gancho */
 const GR: V3 = [70.2, 0, 30.2], gancho = (t: number): V3 => { const a = 2.62 + 0.05 * Math.sin(t * 0.5), r = 7.6; return [GR[0] + r * Math.cos(a), 24.6, GR[2] - r * Math.sin(a)]; };
 const REGENTE = { ...MAGICO, id: "m-regente", top: "#2b2550", topD: "#15121f", hair: "maluco", hairC: "#eceefa", hairD: "#b4bad6", face: { ...MAGICO.face, stache: "#eceefa" } }, OPERARIO = { ...PASSANTES[5], id: "m-operario", top: "#ff8a1f", topD: "#ffd23f", paint: "faixa", legs: "#27509a", hair: "topo" }, BALOEIRO = { ...PIPOQUEIRO, id: "m-baloeiro", top: "#8a5bea", topD: "#ffd23f", paint: "bolinhas", girth: 1.2, hair: "bone", capC: "#ffd23f", capD: "#d69c1c", band: undefined };
-const CORO = [COLEGAS[0], DUDA, COLEGAS[3], COLEGAS[1], COLEGAS[6], COLEGAS[2]], CP: V3[] = [[-8.2, Y5 + 0.39, 5.5], [-6.1, Y5 + 0.39, 5.7], [-4.0, Y5 + 0.39, 5.5], [-7.5, Y5 + 0.81, 4.2], [-5.4, Y5 + 0.81, 4.2], [-3.5, Y5 + 0.81, 4.2]];
+const CORO = [COLEGAS[0], COLEGAS[4], COLEGAS[3], COLEGAS[1], COLEGAS[6], COLEGAS[2]], CP: V3[] = [[-8.2, Y5 + 0.39, 5.5], [-6.1, Y5 + 0.39, 5.7], [-4.0, Y5 + 0.39, 5.5], [-7.5, Y5 + 0.81, 4.2], [-5.4, Y5 + 0.81, 4.2], [-3.5, Y5 + 0.81, 4.2]];
 const PINP: V3 = [-1.3, 11.65, 14.1], ZB = 24, zc = (i: number) => 31 + ((i * 7.1) % ZB);
 /** calçada do teatro: quem passa faz a curva em volta da mancha de tinta, sem olhar */
 const passos: Passo = (i, t) => { const s = i % 2 ? 1 : -1, v = 1.15 + 0.4 * rnd(i * 3), z = 31 + (((zc(i) - 31 + s * v * (t - 20.8)) % ZB) + ZB) % ZB, d = z - 42.4, bojo = 1.55 * Math.exp(-((d / 1.9) ** 2)), der = (-2 * d / 3.61) * bojo * s; return { p: [44.1 + 0.3 * (rnd(i * 5) - 0.5) - bojo, 0.14, z], ry: (s > 0 ? 0 : PI) + Math.atan(-der) * 0.9 * s, fase: z * 6.4 * s, anda: 1 }; };
