@@ -1,4 +1,6 @@
 // TP6 · luz do quarto, o dedo que entra pela janela, o monstro do lado de fora e os objetos das duas primeiras cenas.
+import { arte2 } from "../pecas/arte";
+import { Ambiente } from "../pecas/luz";
 import React from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -12,8 +14,9 @@ import { H6, JN, S6 } from "./quarto6";
 // ---------------- luz ----------------
 /** a luz do quarto por hora, mais o amarelo do olho na janela (`olho`), o laranja da porta e o âmbar de baixo da cama */
 export const Luz6: React.FC<{ hora?: H6; alvo: V3; r?: number; k?: number; olho?: number; pOlho?: V3; porta?: number; ambar?: number; dir?: V3 }> = ({ hora = "noite", alvo, r = 2.4, k = 1, olho = 0, pOlho = [JN.x - 0.1, 1.62, S6.z + 0.35], porta = 0.6, ambar = 0, dir }) => (<>
-  <LuzQuarto hora={hora === "madruga" ? "aurora" : hora === "manha" ? "manha" : hora} alvo={alvo} r={r} k={k} dir={dir} />
-  {olho > 0.01 ? <pointLight position={pOlho} color="#ffd23f" intensity={5.5 * olho} distance={7} decay={1.25} /> : null}
+  {/* arte nova: de noite o que reflete é o abajur e o luar, não o céu neutro do palco; e a luz pontual pega mais forte na matéria que no desenho */}{arte2() ? <Ambiente a={hora === "noite" || hora === "madruga" ? "abajur" : "manha"} /> : null}
+  <LuzQuarto hora={hora === "madruga" ? "aurora" : hora === "manha" ? "manha" : hora} alvo={alvo} r={r} k={k * (arte2() && hora === "noite" ? 0.86 : 1)} dir={dir} />
+  {olho > 0.01 ? <pointLight position={pOlho} color="#ffd23f" intensity={(arte2() ? 2.3 : 5.5) * olho} distance={7} decay={1.25} /> : null}
   {porta > 0.01 ? <pointLight position={[-2.3, 0.12, 0.78]} color="#ff8f45" intensity={0.55 * porta} distance={2.2} decay={1.6} /> : null}
   {ambar > 0.01 ? <pointLight position={[-1.3, 0.2, -0.55]} color="#ffb347" intensity={2.4 * ambar} distance={4} decay={1.5} /> : null}</>);
 

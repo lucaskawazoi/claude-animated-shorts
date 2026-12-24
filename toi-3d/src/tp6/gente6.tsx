@@ -1,5 +1,8 @@
 // TP6 · quem dorme naquele quarto: ele de pijama (onze e três anos) e a Lia (oito anos, dois anos, recém-chegada).
 // O corpo, a cara e o cabelo são os do elenco; aqui só muda a roupa de dormir.
+import { arte2 } from "../pecas/arte";
+import { PIJAMA } from "../pecas/roupa/pijama";
+import { PIJAMA_LIA, Pantufa as PantufaQ } from "../pecas/roupa/lia-pijama";
 import React from "react";
 import * as THREE from "three";
 import { G, ell } from "../paint";
@@ -42,7 +45,7 @@ export const PeMeia: React.FC<{ furo?: boolean; c?: string; k?: number; nu?: boo
 const PeEu: NonNullable<Pessoa["Pe"]> = ({ d, i }) => <PeMeia furo={i === 1} k={d.lR / 0.095} />;
 const HP = HEROI.pessoa!, LP = LIA.pessoa!;
 /** ele hoje: onze anos. A manga ficou curta */
-export const EU: Def = { ...HEROI, id: "eu6", hood: false, cord: undefined, segredos: false, nos: false, top: VE, topD: VE_E, legs: VE, manga: 0.86, pessoa: { ...HP, Gola: golaPJ(VE, VE_E, LAR), Extras: HP.Extras, Pe: PeEu, blusa: euBlusa, manga: euManga, punho: euPunho, perna: euPerna, Barra: undefined } };
+export const EU: Def = { ...HEROI, id: "eu6", hood: false, cord: undefined, segredos: false, nos: false, top: VE, topD: VE_E, legs: VE, manga: 0.86, pessoa: { ...HP, Gola: golaPJ(VE, VE_E, LAR), Extras: HP.Extras, Pe: PeEu, blusa: euBlusa, manga: euManga, punho: euPunho, perna: euPerna, Barra: undefined, roupa2: PIJAMA } };
 
 // ---------------- ele, três anos: o pijama de urso com capuz ----------------
 const URSO = "#b9763a", URSO_E = "#8a5226", BARR = "#ffe2b0";
@@ -64,8 +67,9 @@ const nuvens = (g: G, W: number, H: number) => { g.fillStyle = CEU; g.fillRect(-
 const liaBlusa = () => tecido("lia6-blusa", 2, 1, 900, (g) => { nuvens(g, 2, 1); g.fillStyle = "#ff8fc0"; g.fillRect(-0.016, -0.5, 0.032, 0.95); g.fillRect(-1, 0.42, 2, 0.02); [-0.24, -0.06, 0.12].forEach((y) => { ponto(g, 0, y, 0.032, INK); ponto(g, 0, y, 0.026, "#ffd23f"); }); }, FELPA_R(2, 1), 0.7);
 const liaPano = (k: string) => () => tecido(`lia6-${k}`, 1, 1, 700, (g) => nuvens(g, 1, 1), FELPA_R(1, 1), 0.7);
 /** pantufa de pato: 1 = o tamanho do pé dela */
-export const Pantufa: React.FC<{ k?: number; p?: V3; r?: V3 }> = ({ k = 1, p, r }) => (<group position={p} rotation={r} scale={k}><TM geo={GEO.sph} c="#ffd23f" p={[0, -0.03, 0.06]} s={[0.24, 0.17, 0.38]} /><TM geo={GEO.sph} c="#fff6e6" p={[0, -0.095, 0.06]} s={[0.25, 0.06, 0.4]} ol={0.8} /><TM geo={GEO.sph} c="#ffd23f" p={[0, 0.055, 0.17]} s={[0.17, 0.16, 0.16]} /><TM geo={GEO.sph} c="#ff8a2a" p={[0, 0.035, 0.265]} s={[0.12, 0.045, 0.11]} ol={0.7} />{[-1, 1].map((s) => <React.Fragment key={s}><mesh geometry={GEO.sphL} material={toonM(INK)} position={[s * 0.042, 0.082, 0.236]} scale={[0.026, 0.034, 0.02]} /><TM geo={GEO.sph} c="#ffbe2e" p={[s * 0.115, -0.01, 0.02]} r={[0, 0, s * 0.3]} s={[0.05, 0.09, 0.17]} ol={0.7} /></React.Fragment>)}<TM geo={GEO.tor} c="#fff6e6" p={[0, 0.04, -0.03]} r={[PI / 2, 0, 0]} s={[0.21, 0.2, 0.42]} ol={0.7} /></group>);
-const PJL: Partial<Pessoa> = { Gola: golaPJ(CEU, "#5fb0ea", "#ff8fc0"), Peito: undefined, blusa: liaBlusa, manga: liaPano("manga"), perna: liaPano("perna"), punho: () => tecido("lia6-punho", 1, 0.2, 500, (g) => { g.fillStyle = "#ff8fc0"; g.fillRect(-0.5, -0.1, 1, 0.2); }, FELPA_R(1, 0.2), 0.4), Barra: undefined };
+const PantufaV: React.FC<{ k?: number; p?: V3; r?: V3 }> = ({ k = 1, p, r }) => (<group position={p} rotation={r} scale={k}><TM geo={GEO.sph} c="#ffd23f" p={[0, -0.03, 0.06]} s={[0.24, 0.17, 0.38]} /><TM geo={GEO.sph} c="#fff6e6" p={[0, -0.095, 0.06]} s={[0.25, 0.06, 0.4]} ol={0.8} /><TM geo={GEO.sph} c="#ffd23f" p={[0, 0.055, 0.17]} s={[0.17, 0.16, 0.16]} /><TM geo={GEO.sph} c="#ff8a2a" p={[0, 0.035, 0.265]} s={[0.12, 0.045, 0.11]} ol={0.7} />{[-1, 1].map((s) => <React.Fragment key={s}><mesh geometry={GEO.sphL} material={toonM(INK)} position={[s * 0.042, 0.082, 0.236]} scale={[0.026, 0.034, 0.02]} /><TM geo={GEO.sph} c="#ffbe2e" p={[s * 0.115, -0.01, 0.02]} r={[0, 0, s * 0.3]} s={[0.05, 0.09, 0.17]} ol={0.7} /></React.Fragment>)}<TM geo={GEO.tor} c="#fff6e6" p={[0, 0.04, -0.03]} r={[PI / 2, 0, 0]} s={[0.21, 0.2, 0.42]} ol={0.7} /></group>);
+export const Pantufa: React.FC<React.ComponentProps<typeof PantufaV>> = (p) => (arte2() ? <PantufaQ {...p} /> : <PantufaV {...p} />);
+const PJL: Partial<Pessoa> = { Gola: golaPJ(CEU, "#5fb0ea", "#ff8fc0"), Peito: undefined, blusa: liaBlusa, manga: liaPano("manga"), perna: liaPano("perna"), punho: () => tecido("lia6-punho", 1, 0.2, 500, (g) => { g.fillStyle = "#ff8fc0"; g.fillRect(-0.5, -0.1, 1, 0.2); }, FELPA_R(1, 0.2), 0.4), Barra: undefined, roupa2: PIJAMA_LIA };
 const LBASE: Def = { ...LIA, top: CEU, topD: "#5fb0ea", legs: CEU, face: { ...LIA.face, plaster: false } };
 /** hoje, oito anos, de pantufa */
 export const LI: Def = { ...LBASE, id: "lia6", pessoa: { ...LP, ...PJL, Pe: ({ d }) => <Pantufa k={d.lR / 0.088} /> } };
