@@ -1,5 +1,6 @@
 // TP5 · a rua de noite vista da porta (cena 6), arte 2: as peças da casa por fora (TP3) viram as vizinhas da frente, com cor, telhado e janela diferentes. Zero no centro da sala; z cresce para longe da porta.
 import React from "react";
+import * as THREE from "three";
 import { G, ell } from "../paint";
 import { PI, V3, mix, rnd, sm } from "../v4/num";
 import { Placa, desenho } from "../v4/malha";
@@ -8,7 +9,7 @@ import { mat } from "../pecas/materia";
 import { ParedeFora, PortaFora, VAO_JANELA, VAO_PORTA } from "../pecas/fora/parede";
 import { JanelaFora } from "../pecas/fora/janela";
 import { TelhadoFora } from "../pecas/fora/telhado";
-import { VasoFora } from "../pecas/fora/plantas";
+import { HeraFora, VasoFora } from "../pecas/fora/plantas";
 import { PosteLago } from "../pecas/lojas/poste";
 
 const Z0 = 1.84, GUIA1 = Z0 + 1.2, GUIA2 = Z0 + 6.4, CASAS = Z0 + 8.1;
@@ -23,7 +24,7 @@ const lajeG = (w: number, d: number) => superficie(`tp5-laje${w}|${d}`, (u, v) =
 const calcada = (z0: number, fundo: number, sem: number) => { const w = 0.62, m = Math.round(fundo / 0.55), d = fundo / m, ms: any[] = []; for (let i = 0; i < 28; i++) for (let j = 0; j < m; j++) { const k = i * 7 + j * 131 + sem; ms.push([[-8.6 + i * w + (j % 2) * w * 0.5, 0.004 * (rnd(k) - 0.5), z0 + d * (j + 0.5)], [0.012 * (rnd(k * 3) - 0.5), rnd(k * 5) > 0.5 ? PI : 0, 0.012 * (rnd(k * 7) - 0.5)], 1, ["#c9b8c4", "#bcaab9", "#d6c5c9", "#b3a2b6"][Math.floor(4 * rnd(k * 11))]]); } return { g: lajeG(w - 0.012, d - 0.012), ms }; };
 type Viz = { x: number; c: string; tel: string; luz: number; ab: number; porta: number; flor: string; vira?: boolean; sem: number };
 const VIZ: Viz[] = [{ x: -7.3, c: "#6fb6d6", tel: "#b0506a", luz: 1, ab: 1, porta: 0, flor: "#ffd23f", sem: 11 }, { x: 0.35, c: "#f2a0a8", tel: "#4f8f8a", luz: 1, ab: 0.75, porta: 0, flor: "#ffffff", vira: true, sem: 23 }, { x: 7.6, c: "#9fce9a", tel: "#d9774a", luz: 0, ab: 0.12, porta: 0, flor: "#ff7fae", sem: 37 }];
-const Vizinha: React.FC<Viz & { t: number }> = ({ x, c, tel, luz, ab, porta, flor, vira, sem, t }) => (<group position={[x, 0.02, CASAS]} rotation={[0, PI, 0]} scale={[vira ? -1 : 1, 1, 1]}>
+const Vizinha: React.FC<Viz & { t: number; z?: number; ry?: number }> = ({ z = CASAS, ry = PI, x, c, tel, luz, ab, porta, flor, vira, sem, t }) => (<group position={[x, 0.02, z]} rotation={[0, ry, 0]} scale={[vira ? -1 : 1, 1, 1]}>
   <ParedeFora x0={-3.4} x1={3.0} h={2.8} vaos={[VAO_JANELA, VAO_PORTA]} c={c} marcas={false} lateral={0.6} /><Caixa s={[6.3, 2.7, 0.04]} p={[-0.2, 1.37, -0.62]} m="parede" c="#5a3f7a" sh={false} /><JanelaFora t={t} aberta={ab} luz={luz} /><group position={[VAO_PORTA[0], 0, 0]}><PortaFora porta={porta} dentro="#ffd58a" /></group><TelhadoFora c={tel} sem={sem} uso={false} oitao={c} /><VasoFora p={[1.36, 0, 0.42]} s={0.55} t={t} flor={flor} sem={sem} /></group>);
 
 export const RuaNoiteNova: React.FC<{ cam: V3; t: number; semFundo?: boolean }> = ({ cam, t, semFundo }) => { const [A, B] = React.useMemo(() => [calcada(Z0, GUIA1 - Z0 - 0.14, 3), calcada(GUIA2 + 0.14, CASAS - GUIA2 - 0.1, 57)], []);
@@ -35,3 +36,20 @@ export const RuaNoiteNova: React.FC<{ cam: V3; t: number; semFundo?: boolean }> 
     <Copias geo={superficie("tp5-faixa", (u, v) => [(u - 0.5) * 1.1, 0.0015, (v - 0.5) * 0.11], 8, 2)} m="gesso" ms={Array.from({ length: 7 }, (_, i): any => [[-7.6 + i * 2.5, -0.098, (GUIA1 + GUIA2) / 2], [0, 0.01 * (rnd(i) - 0.5), 0], 1, "#d9d2e6"])} o={{ gasto: 1, mancha: 1.5 }} sh={false} />
     {semFundo ? null : <><mesh position={[0, 5.2, CASAS + 5]} rotation={[0, PI, 0]}><planeGeometry args={[42, 16]} /><meshBasicMaterial map={ceuT()} toneMapped={false} fog={false} /></mesh>{[-1, 1].map((k) => <mesh key={k} position={[k * 14, 5.2, 6]} rotation={[0, -k * PI / 2, 0]}><planeGeometry args={[24, 16]} /><meshBasicMaterial map={ceuT()} toneMapped={false} fog={false} /></mesh>)}{VIZ.map((v) => <Vizinha key={v.x} {...v} t={t} />)}
       {[-3.6, 4.2].map((x, i) => <group key={x}><PosteLago p={[x, 0.01, GUIA2 + 0.42]} ry={PI} aceso={1} sem={i + 1} t={t} mato={false} /><Placa t={halo()} p={[x, 2.72, GUIA2 + 0.42]} s={2.6} cam={cam} op={0.6 + 0.03 * Math.sin(t * 9 + i)} o={3} /><pointLight position={[x, 2.6, GUIA2 + 0.2]} color="#ffc070" intensity={5} distance={6} decay={1.5} /></group>)}</>}</>); };
+
+// ---------------- o mesmo bairro de dia (cena 2) ----------------
+const ceuDia = () => desenho("tp5-ceu-dia", 60, 20, 60, (g: G) => { const c = g.createLinearGradient(0, -10, 0, 7); c.addColorStop(0, "#2f8fe8"); c.addColorStop(0.6, "#8fd0ff"); c.addColorStop(1, "#eaf6ff"); g.fillStyle = c; g.fillRect(-30, -10, 60, 20);
+  for (const [x, y, w, k] of [[-14, -3.4, 5, 1], [-2, -5, 6.4, 2], [11, -2.8, 4.6, 3], [22, -5.4, 6, 4], [-25, -5.2, 5, 5]]) for (let i = 0; i < 26; i++) { const u = (i / 25 - 0.5) * 2, r = (0.34 + 0.6 * rnd(i * 3 + k * 40)) * (1 - 0.55 * u * u), yy = y + 0.25 * rnd(i * 5 + k) - r * 0.5; const q = g.createRadialGradient(x + u * w * 0.5, yy - r * 0.3, r * 0.1, x + u * w * 0.5, yy, r); q.addColorStop(0, "rgba(255,255,255,.95)"); q.addColorStop(0.65, "rgba(255,255,255,.62)"); q.addColorStop(1, "rgba(226,240,255,0)"); g.fillStyle = q; g.beginPath(); ell(g, x + u * w * 0.5, yy, r * 1.25, r); g.fill(); }
+  for (const [y, cor, a, f] of [[3.6, "#9cc6d8", 1.6, 0.21], [5.0, "#7fb79a", 1.2, 0.34]] as const) { g.fillStyle = cor; g.beginPath(); g.moveTo(-30, 10); for (let i = 0; i <= 120; i++) { const x = -30 + i * 0.5; g.lineTo(x, y - a * (0.5 + 0.5 * Math.sin(x * f + a * 3)) - 0.16 * Math.sin(x * f * 5.3)); } g.lineTo(30, 10); g.fill(); } });
+const troncoG = () => superficie("tp5-tronco", (u, v) => { const a = u * 2 * PI, y = v * 2.2, r = 0.17 * (1 - 0.36 * v) + 0.12 * Math.exp(-v * 14) * (1 + 0.5 * Math.sin(a * 4)) + 0.012 * Math.sin(a * 7 + y * 3); return [Math.cos(a) * r + 0.06 * Math.sin(y * 1.4), y, Math.sin(a) * r]; }, 26, 22);
+/** árvore de calçada: tronco de casca e copa de folhas de verdade */
+const Arvore5: React.FC<{ p: V3; s?: number; k?: number; t: number }> = ({ p, s = 1, k = 0, t }) => <group position={p} scale={s} rotation={[0, k * 2.1, 0]}><P geo={troncoG()} m="casca" c="#8a6a50" /><HeraFora t={t} ramos={0} folhas={56} longe bolas={[[0, 2.75, 0, 1.9, 1.3, 1.7], [-0.7, 2.45, 0.25, 1.1, 0.9, 1.1], [0.75, 2.5, 0.2, 1.15, 0.95, 1.1], [0.1, 3.35, -0.05, 1.2, 0.9, 1.1]].map(([x, y, z, a, b, c]) => ({ x, y, z, s: [a, b, c] as V3 }))} foge={[]} /></group>;
+const VIZ_DIA = ["#ffb7a0", "#ffe08a", "#a8dcff", "#ffc3dc", "#bfe8b0"], TEL_DIA = ["#c9503a", "#4f8f8a", "#3f8fb0", "#d9742e", "#b0506a"];
+export const BairroNovo: React.FC<{ t: number; seed?: number; chuva?: boolean; semCasas?: boolean; dz?: number }> = ({ t, seed = 0, chuva, semCasas, dz = 0 }) => { const A = React.useMemo(() => calcada(-1.2, 3.2, seed + 5), [seed]);
+  return (<><mesh position={[0, 5, -20 + dz]}><planeGeometry args={[70, 24]} /><meshBasicMaterial map={ceuDia()} color={chuva ? "#8f9cba" : "#ffffff"} toneMapped={false} fog={false} /></mesh>
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.06, -6]} receiveShadow material={mat("grama", "#7cc35a", { mancha: 1.2 })}><planeGeometry args={[60, 40, 20, 12]} /></mesh>
+    <Copias geo={A.g} ms={A.ms.map(([p, r, s, c]: any) => [p, r, s, new THREE.Color(c).lerp(new THREE.Color("#ffe9cf"), 0.5).getStyle()])} m="concreto" o={{ mancha: 1.2 }} sh={false} />
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.03, -2.9 + dz]} receiveShadow material={mat("asfalto", chuva ? "#6f7590" : "#8a859c", { r: chuva ? [0.25, 0.6] : [0.7, 0.95], mancha: 1.4 })}><planeGeometry args={[60, 3, 30, 4]} /></mesh>
+    <Copias geo={superficie("tp5-faixa", (u, v) => [(u - 0.5) * 1.1, 0.0015, (v - 0.5) * 0.11], 8, 2)} m="gesso" ms={Array.from({ length: 9 }, (_, i): any => [[-9.6 + i * 2.4, -0.026, -2.9 + dz], [0, 0.01 * (rnd(i) - 0.5), 0], 1, "#fff3c4"])} o={{ gasto: 1, mancha: 1.5 }} sh={false} />
+    {semCasas ? null : <>{[-1, 0, 1].map((i) => <Vizinha key={i} x={i * 7 + 0.8 * (rnd(seed + i + 3) - 0.5)} z={-7.2 + dz} ry={0} c={VIZ_DIA[(i + 2 + seed) % 5]} tel={TEL_DIA[(i + 4 + seed) % 5]} luz={0} ab={0.4 + 0.6 * rnd(seed + i * 3 + 9)} porta={0} flor={["#ff7fae", "#ffd23f", "#ffffff"][(i + 1 + seed) % 3]} vira={(i + seed) % 2 !== 0} sem={11 + seed * 7 + i} t={t} />)}
+      {[-1, 0, 1].map((i) => <Arvore5 key={i} p={[i * 7 + 3.6, 0, -5.6 + dz]} s={0.9 + 0.25 * rnd(seed + i * 7 + 20)} k={i + seed} t={t} />)}</>}</>); };
