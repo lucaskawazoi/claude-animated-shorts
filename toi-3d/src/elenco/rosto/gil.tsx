@@ -14,6 +14,7 @@ const forma: Forma = (x, y, z, p, o) => { antes(x, y, z, p, o); const t = cl(-y)
 export const ROSTO: Rosto = { cabe: 1.1,
   olho: { th: 0.318, w: 0.096, h: 0.108, ci: 0.012, co: 0.02, pico: 0.05, cheio: 0.8, fundo: 0.6, fcheio: 0.75, irx: 0.072, iry: 0.094, ix: 0, cor: "#4fae7c", lc: 0.026, lb: 0.007, capuz: 0.2, vinco: [0.018, 0.0085], saco: [0.026, 0.008, 0.35], feliz: [0.55, 0.3] },
   sobr: { l: 0, g: [0, 0, 0], arco: 0, pico: 0.5, y: 0, cor: "#a5adc7" }, // a dele é de fios, em `gil-corpo`
+  fio: { l: 0.165, g: [0.05, 0.056, 0.026], arco: 0.036, pico: 0.4, y: -0.17, x: 0.012, cai: 0.06, cor: "#aca5bb", tipo: "tufo", d: { y: -0.184 } },
   boca: { w: 0.62, lw: 0.02, afina: 0.5, x: 0.06, y: 0.074, min: 0.05, dente: { h: 0.7, n: 8 } },
   linhas: [
     // sem os sulcos do nariz ao queixo: liam como boneco de ventríloquo
