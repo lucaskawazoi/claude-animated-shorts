@@ -6,7 +6,7 @@ import { Cam, Ctx, Vivo } from "../v4/palco";
 import { Def, F, M, PoseP, seq } from "../v4/cena-util";
 import { PI, V3, cl, ease, kick, mix, rnd, sm } from "../v4/num";
 import { At, P0, both } from "../v4/util-l2";
-import { GEO, Seg, TM, Traco, desenho } from "../v4/malha";
+import { GEO, Seg, TM, Traco, desenho, useTubo } from "../v4/malha";
 import { CordaF } from "../v4/coisas-l6";
 import { CASA, Dama, Tabuleiro } from "../v4/coisas-10";
 import { Poeira } from "../v4/efeitos";
@@ -111,6 +111,10 @@ export const Moitas: React.FC<{ s: number; x?: number }> = ({ s, x = -0.66 }) =>
 /** o plano de quintal: hora, sombra e foco de sempre */
 export const quintal = (cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> = {}): SaidaC => ({ arte: 2, cam, faixa: 12, boke: 0.9, sombra: { p: [0, 1, 6], r: 10 }, ar: 0.6, nos, ...o });
 export const rua7 = (cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> = {}): SaidaC => ({ arte: 2, cam, faixa: 10, boke: 0.9, ar: 0.7, nos, ...o });
+
+/** a língua do tamanho de um tapete: `pts` = por onde ela passa, da boca à ponta; `w` = meia largura; `alto` = para que lado fica a parte de cima */
+export const Linguona: React.FC<{ pts: V3[]; w: number; alto?: V3; n?: number }> = ({ pts, w, alto = [0, 1, 0.2], n = 48 }) => { const a = useTubo(n, 22), b = useTubo(n, 8), up = new THREE.Vector3(...alto).normalize(), cv = new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), false, "centripetal"), P = Array.from({ length: n }, (_, i) => cv.getPointAt(i / (n - 1))), larg = (u: number) => w * (0.86 + 0.22 * Math.sin(u * PI * 0.9)) * Math.sqrt(Math.max(0.02, 1 - Math.max(0, (u - 0.82) / 0.185) ** 2)); a.set(P, (u) => [larg(u), w * 0.17], up.clone());
+  const N = up.clone(); b.set(P.map((q, i) => { const T = P[Math.min(n - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize(); N.sub(T.clone().multiplyScalar(N.dot(T))).normalize(); return q.clone().addScaledVector(N, w * 0.15); }), (u) => [w * 0.07 * (u > 0.86 ? Math.max(0.05, 1 - (u - 0.86) / 0.1) : 1), w * 0.045], up.clone()); return <Traco.Provider value={0.014}><TM geo={a.g} c="#ff7f93" /><TM geo={b.g} c="#d9506e" noOl /></Traco.Provider>; };
 
 // ---------------- o casamento
 /** quanto o tablado sobe acima do zero do cachorro: deitado (morro) e em pé (galope), por unidade de tamanho */
