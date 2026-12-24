@@ -14,6 +14,8 @@ import { ApitoVigia, BaldeVigia, BaralhoCaixa, BilheteVigia, CartaVigia, ChapeuF
 import { Caixa } from "../formas";
 /** mesinha baixa do vigia, só para a foto: tampo em y = 0,2 */
 const Mesinha: React.FC<{ w?: number; d?: number }> = ({ w = 0.52, d = 0.36 }) => <group position={[0, 0.2, 0]}>{[-1, 0, 1].map((k) => <Caixa key={k} s={[w, 0.022, d / 3 - 0.003]} rd={0.004} torta={0.1} p={[0.003 * k, -0.011, (k * d) / 3]} m="madeira" c={["#b9713f", "#c57c46", "#b06a3a"][k + 1]} o={{ sem: 0.3 * k + 0.4 }} />)}{[-1, 1].map((k) => <Caixa key={k} s={[0.03, 0.18, d - 0.04]} rd={0.004} p={[k * (w / 2 - 0.05), -0.112, 0]} m="madeira" c="#9c5c34" />)}</group>;
+import { Estetoscopio, MaletaMedico, MesinhaMedico, PlantaVizinha } from "./medico";
+import { Torno } from "../formas";
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 const PI2 = Math.PI / 2;
 export const PECAS: Peca[] = [
@@ -32,5 +34,9 @@ export const PECAS: Peca[] = [
   { nome: "balde-vigia", cx: [0.42, 0.1, 0.1], c: [0.05, 0.22, 0], ry: 0.35, alto: 0.6, nova: ({ t }) => <><BaldeVigia t={t + 2} p={[-0.08, 0, 0.04]} r={[0, 0.42, 0]} /><BaldeVigia t={t} alca={0} p={[0.3, 0, -0.16]} r={[0, -1.5, 0]} /></> },
   { nome: "chao-vigia", cx: [0.4, 0.06, 0.1], c: [-0.01, 0.02, 0], alto: 0.6, ry: 0.25, nova: () => <PlacarPedras /> },
   { nome: "metal-vigia", cx: [0.36, 0.1, 0.1], c: [0, 0.23, 0], alto: 0.5, nova: () => <><Mesinha w={0.62} d={0.42} /><group position={[0, 0.2, 0]}><group position={[-0.1, 0, -0.04]} rotation={[0, PI2 * 2 - 0.45, 0]}><CornetaVigia mesa p={[0, 0.045, 0]} r={[0.154, 0, PI2]} /></group><LanternaBici aceso={1} p={[0.21, 0.0835, -0.06]} r={[0, PI2 * 2 - 0.3, 0]} /><ApitoVigia p={[0.12, 0.0125, 0.085]} r={[0, 0.25, 0]} /></group></> },
+  { nome: "maleta-medico", cx: [0.42, 0.32, 0.26], nova: () => <MaletaMedico abre={0.8} /> },
+  { nome: "estetoscopio", cx: [0.52, 0.42, 0.4], c: [0.03, 0.15, 0], nova: () => <><Estetoscopio modo="solto" p={[0.15, 0, 0.17]} /><group position={[-0.1, 0.375, -0.2]}><Torno pts={[[0, -0.17], [0.12, -0.15], [0.112, -0.05], [0.105, 0], [0.105, 0.05], [0, 0.06]]} rd={0.02} p={[0, 0, 0.11]} m="algodao" c="#e9dcc6" /><Torno pts={[[0, -0.375], [0.106, -0.375], [0.112, -0.2], [0.105, -0.1], [0.075, -0.058], [0, -0.04]]} rd={0.03} s={[1.75, 1, 1]} p={[0, 0, 0.11]} m="algodao" c="#f3ece0" /><Estetoscopio modo="colar" /></group></> },
+  { nome: "planta-vizinha", cx: [0.95, 1.36, 0.9], nova: ({ t }) => <PlantaVizinha t={t} /> },
+  { nome: "mesinha-medico", cx: [0.46, 0.66, 0.46], c: [0, 0.38, 0], nova: ({ t }) => <MesinhaMedico t={t} /> },
 ];
 void React;
