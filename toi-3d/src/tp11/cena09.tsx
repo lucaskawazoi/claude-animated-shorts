@@ -18,7 +18,7 @@ import { via } from "./cena01";
 import { MaoFecha, fecha } from "./coisas-02";
 import { A, W, Z, cena, comFala } from "./util";
 
-const seco: PoseP = { sweat: 0, tears: 0, shk: 0 }, KM = MAE.k ?? 0.58, Y = 0.14, ZM = 3.62, ZE = 4.62, V = 0.75, X0 = -124.2, T9 = A("9.1") - 0.1, OESTE = -PI / 2;
+const seco: PoseP = { sweat: 0, tears: 0, shk: 0 }, KM = MAE.k ?? 0.58, Y = 0.14, DZ = -0.22, ZM = 3.62 + DZ, ZE = 4.62 + DZ, V = 0.75, X0 = -124.2, T9 = A("9.1") - 0.1, OESTE = -PI / 2;
 // ---------------- o relógio dos passos: andam, ela para, ele dá três passos e para; a mão fecha e tudo volta até a pergunta
 const PM9 = A("9.6") + 0.28, PE9 = A("9.6") + 1.12, FE9 = W("9.8", "fecha") - 0.05, VT: [number, number] = [A("9.9") - 0.1, A("9.9") + 1.05], ANT = A("9.2") - 0.1, DEPOIS = A("9.10") - 0.1;
 /** segundos da caminhada em que a cena está: na volta, corre para trás até ANT */
@@ -42,7 +42,7 @@ void Caixa; void rnd;
 type O9 = Partial<SaidaC>;
 const rua = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O9 = {}): SaidaC => { const x = xM(Q(c.t)); return { arte: 2, vin: 0.2, ao: 0.2, cam, sol: [186, 11], exp: 1.05, foco: [x, 1, (ZM + ZE) / 2], faixa: 2.2, boke: 1, sombra: { p: [x, 0.7, 4.1], r: 4 }, nos, ...o }; };
 /** câmera presa ao passo deles: x some da conta */
-const segue = (c: Ctx, L: Parameters<typeof via>[1], quem: (q: number) => number = xM): Cam => { const v = via(c.tt, L), x = quem(Q(c.t)); return { ...v, p: [v.p[0] + x, v.p[1], v.p[2]], l: [v.l[0] + x, v.l[1], v.l[2]] }; };
+const segue = (c: Ctx, L: Parameters<typeof via>[1], quem: (q: number) => number = xM): Cam => { const v = via(c.tt, L), x = quem(Q(c.t)); return { ...v, p: [v.p[0] + x, v.p[1], v.p[2] + DZ], l: [v.l[0] + x, v.l[1], v.l[2] + DZ] }; };
 
 // ---------------- os planos
 /** de trás, longe: um metro de vão entre eles; no chão, as sombras se encostam */
@@ -52,7 +52,7 @@ const pergunta = (c: Ctx, id: string, atraso: number): SaidaC => { const t0 = A(
   return rua(c, cam, <><Ela9 c={c} cam={cam.p} q={1800} diz={[A(id), W(id, "ela") - 0.05]} k={k} /><FlorDela c={c} /><Ele9 c={c} cam={cam.p} q={900} /></>, { foco: [xM(Q(c.t)), 1.2, ZM], faixa: 1.1, boke: 1.3 }); };
 const b = (c: Ctx): SaidaC => pergunta(c, "9.2", 0), j = (c: Ctx): SaidaC => pergunta(c, "9.10", 0.55);
 /** a mão dela entra no vão, com graxa, e fica ali, no balanço do passo */
-const cc = (c: Ctx): SaidaC => { const m = ease("back", cl((c.t - W("9.3", "estende") + 0.1) / 0.45)), cam = segue(c, [[0, [-1.75, 0.92, 4.75], [-0.05, 0.72, 4.1], 32], [1.6, [-1.55, 0.88, 4.7], [-0.05, 0.72, 4.12], 30, "io"]]); return rua(c, cam, <><Ela9 c={c} cam={cam.p} q={1200} mao={m} k={[[-8, { m1: [0.4, -0.5, 0.3], h1: "aberta" }, 0.1]]} /><Ele9 c={c} cam={cam.p} q={900} /></>, { foco: [xM(Q(c.t)) - 0.05, 0.74, ZM + 0.5], faixa: 0.8, boke: 1.5 }); };
+const cc = (c: Ctx): SaidaC => { const m = ease("back", cl((c.t - W("9.3", "estende") + 0.1) / 0.45)), cam = segue(c, [[0, [-2.05, 0.98, 4.8], [-0.05, 0.82, 4.14], 35], [1.6, [-1.9, 0.95, 4.75], [-0.05, 0.82, 4.16], 33, "io"]]); return rua(c, cam, <><Ela9 c={c} cam={cam.p} q={1200} mao={m} k={[[-8, { m1: [0.4, -0.5, 0.3], h1: "aberta" }, 0.1]]} /><Ele9 c={c} cam={cam.p} q={900} /></>, { foco: [xM(Q(c.t)) - 0.05, 0.74, ZM + 0.5], faixa: 0.8, boke: 1.5 }); };
 /** ele olha a mão, a bochecha queima, o maxilar fecha */
 const d = (c: Ctx): SaidaC => { const t1 = A("9.4"), cam = segue(c, [[0, [-1.75, 0.72, 5.05], [0, 0.98, 4.6], 33], [2.8, [-1.5, 0.74, 4.95], [0, 1.0, 4.6], 31, "io"]], xE); return rua(c, cam, <><Ela9 c={c} cam={cam.p} q={900} mao={1} /><Ele9 c={c} cam={cam.p} q={2048} k={[[-8, [F.neutro, seco, { gx: 0, gy: -0.1 }], 0.1], [t1 + 0.15, { gx: 0.8, gy: -0.75, ny: -0.12 }, 0.14], [t1 + 0.75, [F.vergonha, seco, { gx: 0.75, gy: -0.7, ny: 0.12, np: 0.08, mv: 0 }], 0.3], [t1 + 1.7, [F.bravo, seco, { gx: -0.05, gy: 0.0, ny: 0.1, np: 0.05, blush: 0.75, line: 0, mc: -0.35, la: 0.5 }], 0.25]]} /></>, { foco: [xE(Q(c.t)), 1, ZE], faixa: 0.8, boke: 1.4 }); };
 /** a frase, dita para a frente; e o silêncio dela, dois passos */
