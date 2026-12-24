@@ -12,9 +12,9 @@ import { Corta } from "./papel";
 import { cena, noBranco } from "./util";
 
 /** o que já voltou dele: nada a não ser o rabo */
-export const SO_RABO = { corpo: 0, "pata-0": 0, "pata-1": 0, "pata-2": 0, "pata-3": 0, cabeca: 0, "orelha-0": 0, "orelha-1": 0, "olho-0": 0, "olho-1": 0, focinho: 0 };
+export const SO_RABO = { corpo: 0, "pata-0": 0, "pata-1": 0, "pata-2": 0, "pata-3": 0, cabeca: 0, "orelha-0": 0, "orelha-1": 0, "olho-0": 0, "olho-1": 0, focinho: 0, coleira: 0 };
 /** o cachorro a 0,9: o rabo fica a ≈ 0,7 do chão; de lado para a câmera ou de costas para ela conforme `ry` */
-export const Parte: React.FC<{ partes: Record<string, number>; p?: V3; ry?: number; s?: number; t: number; q?: Partial<React.ComponentProps<typeof Quase>> }> = ({ partes, p = [0, 0, 0], ry = 0, s = 0.72, t, q }) => <group position={p} rotation={[0, ry, 0]}><Corta partes={partes} dir={[0, 0.2, 1]} jag={0.04} passo={0.14} filete={0.01}><Quase t={t} s={s} pose="quatro" {...q} /></Corta></group>;
+export const Parte: React.FC<{ partes: Record<string, number>; p?: V3; ry?: number; s?: number; t: number; q?: Partial<React.ComponentProps<typeof Quase>> }> = ({ partes, p = [0, 0, 0], ry = 0, s = 0.72, t, q }) => <group position={p} rotation={[0, ry, 0]}><Corta partes={partes} dir={[0, 0.2, 1]} de={-3} ate={3} jag={0.04} passo={0.14} filete={0.01}><Quase t={t} s={s} pose="quatro" {...q} /></Corta></group>;
 const asf = new THREE.BoxGeometry(3.2, 0.06, 40);
 const p12a = (c: Ctx): Saida => { const { tt } = c, x = 3.2 * tt, cam: Cam = { p: [2.6, 1.35, 3.4 - x + 1.2], l: [0, 0.55, -0.6 - x], fov: 38 };
   return noBranco(cam, <><Corta u={1 - cl(0.52 + 0.03 * tt)} dir={[0, 0, -1]} de={-20} ate={20} jag={0.35} passo={0.6} filete={0.05}><P geo={asf} p={[0, -0.02, 0]} m="asfalto" c="#8b8fa6" /></Corta><Vivo d={HEROI} at={(u) => ({ p: seq(u, [[0, corre(3.2 * u * 7, 1)], [2.0, [B.murcho, F.nervoso], 0.3]]), w: { pos: [0, 0.01, -3.2 * Math.min(u, 2.2)], ry: PI } })} t={tt} t0={0} cam={cam.p} q={768} seed={1} /></>, { alvo: [0, 0.5, -x], r: 5, chao: { margem: -3 } }); };
