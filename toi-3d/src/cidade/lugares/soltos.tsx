@@ -8,7 +8,7 @@ import { casaDe } from "../mapa";
 import { M, Obra, rnd } from "../obra";
 import { banco, canteiro } from "../miudeza";
 import { CampoGol, GOL, naRede } from "./campo-gol";
-import { estacaoF } from "./passeio-oeste-estacao";
+import { estacaoF, plataformaF } from "./passeio-oeste-estacao";
 import { casaDuda, casaGil, casaLonge } from "./passeio-leste-casas";
 import { SombrasDoRefletor, campoFixo } from "./passeio-leste-gente";
 const CLA = "#fbf3e4", FER = "#46416a";
@@ -37,3 +37,5 @@ const VivoSoltos: React.FC<PV> = (pv) => { const { t, cam, desde } = pv; const D
     <Repete nome="cao-campo" f={(o) => { o.esf([0, 0.42, 0], [0.34, 0.34, 0.72], "#c98a4b", { ol: 0.02 }); o.esf([0, 0.66, 0.4], [0.32, 0.3, 0.34], "#c98a4b", { ol: 0.02 }); o.esf([0, 0.6, 0.58], [0.15, 0.13, 0.16], "#fff3df", { ol: 0.012 }); for (const e of [-1, 1]) { o.esf([e * 0.16, 0.72, 0.34], [0.09, 0.26, 0.14], "#7a4524", { ol: 0.012 }); for (const z of [-0.24, 0.24]) o.barra([e * 0.11, 0, z], [e * 0.11, 0.36, z], 0.045, "#a96f38", { ol: 0.012 }, 6); } o.barra([0, 0.5, -0.32], [0, 0.82, -0.52], 0.035, "#c98a4b", { ol: 0.012 }, 6); }} n={1} onde={() => { const q = bola(t - 0.8), r = bola(t - 0.6), x = q[0] * 0.8, z = Math.min(14, q[2] + 2); return { p: b.em([x, 0.1 + 0.2 * Math.abs(Math.sin(t * 9)), z]), ry: b.ry + Math.atan2(r[0] - q[0], r[2] - q[2]) }; }} /></>}
   </>; };
 export const LUGAR: LugarDef = { nome: "soltos", centro: [0, 0, 0], raio: 600, dorme: [23, 6], fixo, Vivo: VivoSoltos, quem: { goleiro: () => GOL, torcida: P(b, [9, 1.6, -17]), "estacao": P(a, [0, 4, 15]), "campo": P(b, [0, 1, 0]), "janela-da-duda": P(d, [-2.6, 11.4, 5.8]), "janela-do-menino": P(l, [0.1, 26.55, 6.6]) } };
+/** a plataforma da Estação, com nome próprio: `sem: ["estacao-plataforma"]`. O que se mexe nela é `PLATAFORMA_VIVA`, de `passeio-oeste.tsx`, com o mesmo nome */
+export const PLATAFORMA: LugarDef = { nome: "estacao-plataforma", segue: "soltos", centro: a.p, raio: 0, fixo: (o) => void o.em(a.p, a.ry, () => plataformaF(o)), quem: {} };

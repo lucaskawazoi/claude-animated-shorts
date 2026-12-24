@@ -1,4 +1,4 @@
-// O TEO · vê a vida pela tela e narra tudo como final de campeonato. Gustavo Kuerten (o sorriso torto e o rosto comprido), Garrincha (o riso sem maldade), Galvão Bueno (a sobrancelha que narra sozinha). Nenhum é ele: é o amigo alto, de 10 anos, com dentes grandes demais para a boca.
+// O TEO · vê a vida pela tela e narra tudo como final de campeonato. Gustavo Kuerten (o sorriso torto e o rosto comprido), Mazzaropi (o riso sem maldade), Galvão Bueno (a sobrancelha que narra sozinha). Nenhum é ele: é o amigo alto, de 10 anos, com dentes grandes demais para a boca.
 import React from "react";
 import * as THREE from "three";
 import type { Def, Pessoa, Pose } from "../../v4/atuar";
@@ -18,7 +18,7 @@ export const ROSTO: Rosto = {
   // sobrancelha de narrador: grossa, e a da direita vive um andar acima
   sobr: { l: 0.162, g: [0.04, 0.062, 0.022], arco: 0.034, pico: 0.52, cai: 0.1, y: -0.17, x: 0.02, cor: "#4a2611", e: { arco: 0.026, y: -0.165 }, d: { y: -0.179, l: 0.168 } },
   boca: { w: 1.08, lw: 0.03, afina: 0.35, x: 0.03, canto: [0.034, 0], labio: [0.056, 0.04, 0.009], dente: { h: 1.0, n: 5, coelho: 0.24, vao: 0.004 } },
-  jeito: (c, w) => { const cru = c.mc, mo0 = c.mo, medo = w.su * sm(-0.25, -0.5, cru), su = w.su - medo, grande = su * sm(0.4, 0.9, c.shk), bravo = w.ra * (1 - sm(0.1, 0.45, cru)), beico = bravo * (1 - sm(0.05, 0.25, mo0)); // pânico não é susto; determinado não é bravo; quem fala com raiva mexe a boca
+  jeito: (c, w) => { const cru = c.mc, mo0 = c.mo, medo = w.su * sm(-0.25, -0.5, cru), su = w.su - medo, grande = su * sm(0.4, 0.9, c.shk), bravo = w.ra * (1 - sm(0, 0.22, cru)), beico = bravo * (1 - sm(0.05, 0.25, mo0)); // pânico não é susto; determinado não é bravo; quem fala com raiva mexe a boca
     const calma = (1 - w.ri) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * (1 - w.te) * sm(0.2, 0.5, Math.max(c.o0, c.o1)) * (1 - sm(0.2, 0.6, c.mr)) * (1 - sm(0.15, 0.5, c.mv));
     // parado: a boca fica aberta num canto, pronta para narrar
     const reto = calma * (1 - sm(0.1, 0.35, Math.abs(c.ms))); c.ms += 0.58 * reto; c.mc += 0.42 * reto; c.b1 += 0.06 * calma; c.a1 += 0.06 * calma; (c as any).fresta = reto * (1 - sm(0.02, 0.07, mo0));

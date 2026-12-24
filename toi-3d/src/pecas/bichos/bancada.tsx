@@ -1,5 +1,6 @@
 import React from "react";
 import type { Peca } from "../Bancada";
+import { PECAS_AVES } from "./bancada-aves";
 import { Bicho, CAPIVARA, COELHO, GATO, MICO, OVELHA, RATO, SAPO, VACA, Especie } from "./bichos";
 import { Manada } from "./manada";
 import { Borboleta, CAVALO, Formiga, Quatro, S_REAL } from "./corre";
@@ -12,4 +13,5 @@ const miudos: Peca[] = [{ nome: "borboleta", cx: [1.7, 1.2, 1], c: [0, 1, 0], ry
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 export const PECAS: Peca[] = [
   senta("gato", GATO), pe("gato-anda", GATO, S_REAL.gato), pe("vaca", VACA, S_REAL.vaca), senta("capivara", CAPIVARA), pe("ovelha", OVELHA, S_REAL.ovelha), senta("coelho", COELHO), pe("cavalo", CAVALO, S_REAL.cavalo), senta("mico", MICO), senta("rato", RATO), senta("sapo", SAPO), manada, ...miudos,
+  ...PECAS_AVES,
 ];

@@ -18,4 +18,4 @@ export const DOBRA: PoseP[][] = [
 /** a mesma pessoa nas quatro poses */
 export const Dobras: React.FC<{ d: Def; t: number }> = ({ d, t }) => <>{DOBRA.map((p, i) => <Boneco key={i} d={d} x={-1.2 + i * 0.8} ry={0.15} p={p} t={t} />)}</>;
 /** várias pessoas lado a lado */
-export const Fila: React.FC<{ ds: Def[]; t: number }> = ({ ds, t }) => <>{ds.map((d, i) => <Boneco key={d.id} d={d} x={(i - (ds.length - 1) / 2) * 0.62} ry={0.1} t={t} />)}</>;
+export const Fila: React.FC<{ ds: Def[]; t: number; passo?: number; ry?: number }> = ({ ds, t, passo = 0.62, ry = 0.1 }) => <>{ds.map((d, i) => <Boneco key={d.id} d={d} x={(i - (ds.length - 1) / 2) * passo} ry={ry} t={t} />)}</>;
