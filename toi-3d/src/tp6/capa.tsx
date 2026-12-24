@@ -13,6 +13,7 @@ import { GEO, TM, toonM } from "../v4/malha";
 import { Ceu } from "../v4/mundo";
 import { HEROI } from "../elenco/gente";
 import { POSES } from "../elenco/rosto/caretas";
+import { CARETAS } from "../v4/careta";
 import { CLI, LiaCama, Quarto6 } from "./quarto6";
 import { Noitinha } from "./coisas6";
 import { Bicho, CARA, MaoBicho } from "./bicho";
@@ -33,8 +34,10 @@ const quarto = ({ rot, k = 7.6, bx = 0.22, by = -1.42, bz = -5.45, pose }: Op) =
       <Vivo d={HEROI} at={() => h} t={c.t} t0={0} cam={cam.p} q={2048} seed={1} semMola vida={0} ol={0.9} /><Chinelo p={[mao[0] + 0.02, mao[1] + 0.18, mao[2] + 0.05]} r={[0.05, 0.3, 0.16]} s={0.54} /></>), dom: rot };
 };
 const BRACO: PoseP = { m0: [0.6, 0.72, 0.3], h0: "punho", m1: [0.36, 0.06, 0.8], h1: "aberta", ny: 0.12, nr: -0.08, np: -0.02, sh: 0.5 }, UM = <Rotulo x={1300} y={262} num="+1" un="cm" tom="verm" s={0.93} rot={-4} />;
+/** o susto sem os tracinhos de impacto, que na capa caem em cima do chinelo e da boca do monstro */
+CARETAS.sustoCapa = { ...CARETAS.choque, casca: (g, ...r) => { g.save(); g.beginPath(); g.rect(-0.57, -2, 1.14, 4); g.clip(); CARETAS.choque.casca!(g, ...r); g.restore(); } };
 /** A: o silêncio nervoso (a aprovada) · B: olhos esbugalhados, boca em O · C: esperto, de quem já fez isso três mil vezes */
-export const CAPAS = [quarto({ rot: UM, pose: { ...F.nervoso, gx: 0.75, gy: 0.35, sweat: 1, tu: 0.1, ...BRACO } }), quarto({ rot: UM, pose: { ...POSES.choque, ...BRACO } }), quarto({ rot: UM, pose: { ...F.sagaz, gx: 0.5, gy: 0.3, ...BRACO } })];
+export const CAPAS = [quarto({ rot: UM, pose: { ...F.nervoso, gx: 0.75, gy: 0.35, sweat: 1, tu: 0.1, ...BRACO } }), quarto({ rot: UM, pose: { ...POSES.choque, ct: "sustoCapa", ...BRACO } }), quarto({ rot: UM, pose: { ...F.sagaz, gx: 0.5, gy: 0.3, ...BRACO } })];
 export const N_CAPAS6 = CAPAS.length;
 /** as capas como planos, para a prévia sem luz (`MOD=capa`) */
 export const PLANOS_CAPA = CAPAS.map((f, i) => ({ id: `capa${i}`, t0: i * 6, f }));
