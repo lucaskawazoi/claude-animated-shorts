@@ -189,7 +189,7 @@ const p15 = (c: Ctx): Saida => { const X3 = [2, 6]; const u = c.tt, FIM = 0.86, 
 // 6.8b · «Joga no meu time», pelos olhos do Bento
 const B8: [number, number] = [-0.36, -0.95], PB: V3 = [B8[0], 0.64, -1.34];
 const leBento = (u: number, ks: any[]): S => ({ p: seg(u, [[0, [F.neutro, { np: 0.3, gy: -0.8, mw: 0.34, h0: "pinca", h1: "pinca" }]], ...ks]), w: em(B8[0], B8[1], PI, 0, { w0: [[PB[0] + 0.19, PB[1] - 0.03, PB[2] + 0.06], 1], w1: [[PB[0] - 0.19, PB[1] - 0.03, PB[2] + 0.06], 1] }) });
-const p16 = (c: Ctx): Saida => { const u = c.tt, cam: Cam = { p: [B8[0], 1.13 - 0.03 * u, -1.16 - 0.02 * u], l: [B8[0], 0.64, -1.35], fov: 41, near: 0.02 }, d = 1 - sm(-0.02, 0.2, u); return { cam, luz: luzSala([B8[0], 0.6, -1.3], 1.4, "turma"), foco: PB, faixa: 0.3, boke: 1.6, ao: 0.1,
+const p16 = (c: Ctx): Saida => { const u = c.tt, cam: Cam = { p: [B8[0], 1.4 - 0.05 * u, -1.37], l: [B8[0], 0.6, -1.41], fov: 34 }, d = 1 - sm(-0.02, 0.2, u); return { cam, luz: luzSala([B8[0], 0.6, -1.3], 1.4, "turma"), foco: PB, faixa: 0.3, boke: 1.6, ao: 0.1,
   nos: <><Aula c={c} cam={cam.p} q={300} sem={[0, 1, 2, 3, 4, 5, 6]} teo={null} duda={null} /><Bento c={c} cam={cam.p} q={500} f={(v) => leBento(v, [])} /><Convite p={PB} r={[0.38, 0.02 * Math.sin(u * 5), 0]} s={1.62} dobra={cl(d)} />{daFrente([B8[0], 2, -0.6], PB, 0.4)}</> }; };
 
 // 6.8c · e a mochila escorrega do ombro
