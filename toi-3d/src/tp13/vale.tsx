@@ -132,9 +132,9 @@ export const Vale: React.FC<ValeP> = ({ t, cam, mira, autoPerto, clareira, hora 
   return (<><Ceu h={hora} cam={cam} /><mesh geometry={terra()} material={terraM()} receiveShadow frustumCulled={false} /><Mata /><Verde clareira={clareira} foco={foco} raio={raio} /><Bando t={t} />
     <Matilha L={longe} t={t} cam={cam} /><Bosque L={arv} t={t} cam={cam} /><Capricho.Provider value={0.6}>{de}{semCanudo ? null : canudo ?? <Canudo espinha={espinhaCanudo(() => 0)} t={t} cam={cam} f={{ palp: 1 }} manto={manto} />}{semPingo ? null : <Pingo t={t} olho={olhoPingo} cam={cam} />}</Capricho.Provider>
     {semNevoa ? null : <Nevoa t={t} cam={cam} c={q.mist} k={q.md} />}</>); };
-/** a luz do vale: o sol baixo por trás, a sombra comprida na direção de quem olha, e um claro de frente no rosto */
 /** de barriga no chão, a partir da ponta da cabeça `pts[0]`; `cab` = onde fica o MEIO da cabeça (o focinho sai ≈ 1,1 × 8,5 m para a frente), para ele baixar a cara até alguém */
 export const deitaCanudo = (pts: V3[], cab?: V3): V3[] => { const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, "centripetal"), S = CANUDO_S; return Array.from({ length: 25 }, (_, i) => { const u = i / 24, q = c.getPoint(u), y = chaoVale(q.x, q.z) - 0.13 * S; return [q.x, cab ? mix(cab[1] - (ALTO_C + 0.56) * S, y, sm(0, 0.16, u)) : y, q.z] as V3; }); };
+/** a luz do vale: o sol baixo por trás, a sombra comprida na direção de quem olha, e um claro de frente no rosto */
 export const LuzVale: React.FC<{ hora?: number; alvo: V3; r?: number; frente?: V3; sol?: Partial<React.ComponentProps<typeof Sol>> }> = ({ hora = 6.3, alvo, r = 26, frente, sol }) => { const q = horaVale(hora), d = dirSol(Math.max(q.el + 0.16, 0.24)); return <Sol alvo={alvo} r={r} far={Math.max(90, r * 5)} dir={d} cor={q.luz} i={q.li} amb={q.amb} ceu={q.ceu} chao={q.chao} frente={frente} {...sol} />; };
 type NoValeO = Partial<Saida> & { hora?: number; alvo?: V3; /** meio quadro de sombra, em metros */ r?: number; vale?: Partial<ValeP>; /** claro a mais no rosto */ sol?: Partial<React.ComponentProps<typeof Sol>> };
 /** o plano no vale: câmera, gente, hora e o que os cachorros fazem */
