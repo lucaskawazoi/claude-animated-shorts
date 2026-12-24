@@ -120,5 +120,7 @@ export const bandeirinhaG = () => { const n = 6, P: number[] = [], N: number[] =
 // ---------------------------------------------------------------- água que se mexe
 /** fio de água: gota comprida, deitada em z, mais grossa na frente; quem chama vira para onde ela vai */
 export const fioDagua = (o: Obra) => poe(o, new Massa().torno([[0, -0.2], [0.008, -0.12], [0.014, 0], [0.021, 0.07], [0.017, 0.1], [0, 0.115]], 7, [0, 0, 0], [PI / 2, 0, 0]), "#cfeeff", { m: M.verniz });
+/** ondinha que abre onde o fio cai: anel fino, torto, rente à água (raio 0,2 na escala 1) */
+export const ondinha = (o: Obra) => poe(o, new Massa().malha(28, 3, (i, j) => { const a = (TAU * (i % 28)) / 28, b = [0, 0.35, 0.65, 1][j], r = 0.2 * (1 + 0.03 * sen(3 * a) + 0.02 * sen(7 * a + 1)) - 0.018 * b; return { p: [cos(a) * r, 0.007 * sen(PI * b), -sen(a) * r] }; }, true), "#c4ebff", { m: M.verniz });
 /** onde está e para onde vai a gota `c` (0..1) de um jato que sobe `h` acima de `y0`, cai até `y1` e alcança `R`, no rumo `a` */
 export const noJato = (c: number, a: number, R: number, y0: number, h: number, y1: number): { p: V3; ry: number; rx: number } => { const q = Math.sqrt(h) + Math.sqrt(h + y0 - y1), z = Math.sqrt(h) / q, d = (c - z) * q, r = R * c; return { p: [r * cos(a), y0 + h - d * d, r * sen(a)], ry: Math.atan2(cos(a), sen(a)), rx: Math.atan2(2 * d * q, R) }; };
