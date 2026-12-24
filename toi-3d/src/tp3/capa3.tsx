@@ -25,7 +25,7 @@ const pe = (o: { px: number; py: number; pz: number; fk: number; cam: V3; l: V3;
     {G.map(([d, x, cara], i) => <Bon key={i} d={d} at={noFio(d, X + x, o.cy, Z + o.cz, cara, i)} t={2} cam={cam.p} t0={0} seed={i + 3} q={1500} vida={0} semMola />)}
     <Bon d={HEROI} at={ele} t={2} cam={cam.p} t0={0} seed={1} q={2048} vida={0} semMola pes={[<PeNu key={0} d={HEROI} i={0} enc={0.5} />, <group key={1} scale={o.fk}><PeNu d={HEROI} i={1} abre={0.9} /></group>]} />
     <Traco.Provider value={0.009}><TenisCasa d={{ ...TEO, id: "tenis-capa" }} p={[X - 0.85, 0.14, Z + 0.95]} ry={0.9} s={1.5} ovos={0} /><Bola p={[X + 2.35, 0.27, Z + 0.35]} r={0.27} giro={[0.4, 0.6, 0.2]} /><Carta p={[X + 1.45, 0.19, Z + 0.95]} r={[-0.45, -0.3, 0.14]} s={0.95} /><GuardaChuva p={[X - 1.75, 0.42, Z + 0.1]} r={[1.0, 0.2, 0.5]} k={3} s={0.85} /></Traco.Provider></> }; };
-const Q = [pe({ px: 0.4, py: 0.56, pz: 1.15, fk: 2.2, cam: [0.8, 0.62, 3.25], l: [0.8, 1.3, -0.4], fov: 47, cy: 2.5, cz: -0.6 }), pe({ px: 0.42, py: 0.8, pz: 1.2, fk: 2.2, cam: [0.7, 0.34, 2.9], l: [0.8, 1.34, -0.4], fov: 52, cy: 2.55, cz: -0.5 })];
+const Q = [pe({ px: 0.4, py: 0.56, pz: 1.15, fk: 2.2, cam: [0.8, 0.62, 3.25], l: [0.8, 1.3, -0.4], fov: 47, cy: 2.5, cz: -0.6 }), pe({ px: 0.42, py: 0.8, pz: 1.2, fk: 2.2, cam: [0.72, 0.36, 3.25], l: [0.82, 1.5, -0.4], fov: 53, cy: 2.55, cz: -0.5 })];
 export const N_CAPA3 = Q.length;
 const PL: Plano3[] = Q.map((f, i) => ({ id: `capa${i}`, t0: i, f: f as (c: C3) => S3 }));
 /** o quadro `i` é a ideia `i` */
