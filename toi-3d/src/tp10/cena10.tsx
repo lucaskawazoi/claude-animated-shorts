@@ -2,15 +2,15 @@
 import React from "react";
 import type { Ctx, Saida } from "../v4/palco";
 import { Vivo } from "../v4/palco";
-import { Def, F, M, PoseP, seq, soma } from "../v4/atuar";
+import { Def, F, M, PoseP, anda, seq, soma } from "../v4/atuar";
 import { V3, ease, kick, mix, sm } from "../v4/num";
 import { Cx } from "../v4/mundo";
 import { GEO, TM } from "../v4/malha";
 import { Bici } from "../v4/lugar-rua";
 import { LuzCozinha } from "../pecas/cozinha/luz";
-import { HEROI, LIA } from "../elenco/gente";
+import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";
-import { BOMBEIROS, PADEIRO, PASSANTES } from "../cidade/moradores";
+import { BOMBEIROS, CARTEIRO, PADEIRO, PASSANTES, VARAL_ELA } from "../cidade/moradores";
 import { P } from "../pecas/formas";
 import { Ambiente } from "../pecas/luz";
 import { BalcaoPadaria, FornoLenha } from "../pecas/lojas/padaria";
@@ -23,6 +23,7 @@ import { em, ln, palavra } from "./tempo";
 import { At10, Carta10, Dupla, Leque10, Q10, S10, TAMPO, maoDe, naBeira, no } from "./lago10";
 import { Corneta10, Coz10 } from "./coisas10";
 import { altoMargem } from "../pecas/lojas/margem";
+import { GUARDA as SEU_GUARDA, Gente10, QUEPE, Quem10 } from "./gente10";
 import * as THREE from "three";
 
 const BX = new THREE.BoxGeometry(1, 1, 1);
@@ -40,6 +41,19 @@ const salta = (pos: V3, ry: number, k: number | undefined, bate: number, o: { ca
 // 10a · «Agora, o acordador é você.» · em cheio, você de frente, o capuz no lugar do capacete: enche o peito e leva a corneta à boca. O olho por cima dela tem a mesma olheira dos acordadores. Atrás, a rua acesa demais.
 const a10 = (c: Ctx): SaidaC => { const { tt, d } = c, cam = { p: [mix(0.06, 0.02, tt / d), 0.98, mix(1.85, 1.6, tt / d)] as V3, l: [0, 0.94, 0] as V3, fov: 34 }, at = (u: number): S10 => ({ p: seq(u, [[0, [F.determinado, { bags: 0.6, mc: 0, m0: [-0.1, -0.5, 0.5], m1: [-0.1, -0.5, 0.5], h0: "punho", h1: "punho", br: 0 }]], [0.7, [F.determinado, { bags: 0.6, br: 0.6, sh: 0.5, np: -0.06, mo: 0.1, mr: 1, mw: 0.34, m0: [-0.24, 0.02, 0.6], m1: [-0.24, 0.02, 0.6] }], 0.35]]), w: { pos: [0, 0, 0], ry: 0.18 } }), s = at(tt), a = maoDe(HEROI, s, 0), b = maoDe(HEROI, s, 1);
   return aoAr({ arte: 2, cam: { near: 0.05, far: 500, ...cam }, foco: [0, 0.98, 0.2], faixa: 0.7, boke: 2, nevoa: ["#ffcf8a", 6, 20], luz: luz("#ffd9a0"), nos: <><Vivo d={HEROI} at={at} t={tt} t0={0} cam={cam.p} q={1900} seed={1} /><Corneta10 p={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.05, (a[2] + b[2]) / 2 - 0.12]} r={[0.05, 0.18 + Math.PI, 0]} s={1.05} /></> }); };
+// 10a2 · «E, quando você chega, todo mundo endireita» · a rua em fila, cada um dormindo do seu jeito: queixo no peito, boca para o céu, um escorado no outro. Você passa na frente deles com a corneta pendurada na mão, sem tocar, e cada um estala reto quando você cruza: tec, tec, tec, como tecla de piano. A câmera anda no seu passo, para a tecla cair sempre no meio do quadro.
+const FILA10: [Def, number, React.ReactNode?][] = [[PADEIRO, 0], [BOMBEIROS[0], 1], [DUDA, 2], [SEU_GUARDA, 3, QUEPE], [TEO, 1], [VARAL_ELA, 0], [CARTEIRO, 2], [BOMBEIROS[2], 3]];
+const MOLE: PoseP[] = [{ np: 0.5, cp: 0.34, nr: 0.1, ag: 0.16 }, { np: -0.42, cp: -0.06, mo: 0.4, mr: 0.6, cr: 0.1, ag: 0.14 }, { np: 0.2, nr: 0.42, cr: 0.24, cp: 0.16, ag: 0.12 }, { np: 0.26, nr: -0.4, cr: -0.24, cp: 0.2, ag: 0.12 }];
+const RETO: PoseP = { ...F.determinado, la: 0, a0: 0, a1: 0, mc: 0, mw: 0.4, ms: 0, bags: 0.7, o0: 1.1, o1: 1.1, gx: 0, gy: 0.1, np: -0.1, nr: 0, cp: -0.16, cr: 0, ag: 0, sh: 0.2, sq: 0.03, m0: [0.08, -0.98, 0.02], m1: [0.08, -0.98, 0.02], h0: "aberta", h1: "aberta", t0: 0.3, t1: 0.3 };
+const X10 = (i: number) => -1.9 + 0.68 * i + (i === 7 ? 0.3 : 0);
+const a210 = (c: Ctx): SaidaC => { const { tt, d } = c, V = 2.1, X = (u: number) => -2.35 + V * u, passou = (i: number) => (X10(i) + 2.35 - 0.12) / V, cam = { p: [mix(-0.95, 0.75, tt / d), 1.06, 3.55] as V3, l: [mix(-0.75, 0.95, tt / d), 1.0, 0] as V3, fov: 36 };
+  const eu = (u: number): S10 => ({ p: soma(seq(0, [[0, [F.neutro, { bags: 0.75, o0: 0.7, o1: 0.7, mc: -0.1, tu: 0.35, np: 0.05 }, anda(u * 9.5, 0.75), { h0: "punho", h1: "solta" }]]]), {}), w: { pos: [X(u), 0, 0.72], ry: Math.PI / 2 - 0.2 } }), s = eu(tt), m = maoDe(HEROI, s, 0);
+  return aoAr({ arte: 2, cam: { near: 0.05, far: 500, ...cam }, foco: [cam.l[0], 1, 0.3], faixa: 1.4, boke: 1.2, nos: <><Gente10 c={c} cam={cam} q={850} G={FILA10.map(([q, j, ch], i): Quem10 => { const T = passou(i); return [q, [X10(i), 0, -0.12 * (i % 2)], 0.06 * (i % 2 ? 1 : -1), (u) => soma(seq(u, [[0, [F.dormindo, { bags: 0.7, mo: 0.1 }, MOLE[j]]], [T, [RETO], 0.09]]), { y: 0.09 * kick(u - T, 13, 8), nr: u < T ? 0.04 * Math.sin(u * 2.2 + i) : 0, tu: 0.3 * kick(u - T, 18, 6) }), undefined, ch]; })} />
+    <Vivo d={HEROI} at={eu} t={tt} t0={0} cam={cam.p} q={1400} seed={1} /><Corneta10 p={[m[0] + 0.02, m[1] - 0.06, m[2] + 0.02]} r={[-1.15, Math.PI / 2 + Math.PI, 0]} s={0.95} /></> }); };
+// 10a3 · «o corpo.» · você em cheio, de frente; atrás, as duas filas esticadas, olho no horizonte, parecendo soldado. Você olha por cima de um ombro, depois do outro, e não gosta: o ombro encolhe e a corneta some atrás das costas. O último da fila ainda endireita o último pedaço.
+const a310 = (c: Ctx): SaidaC => { const { tt, d } = c, cam = { p: [mix(0.12, 0.04, tt / d), 1.04, mix(2.3, 2.15, tt / d)] as V3, l: [0, 0.94, 0.4] as V3, fov: 39 }, eu = (u: number): S10 => ({ p: seq(u, [[0, [F.neutro, { bags: 0.75, o0: 0.85, o1: 0.85, ny: -0.85, gx: -0.9, tu: 0.3, m0: [-0.05, -0.16, 0.66], m1: M.baixo, h0: "punho", sh: 0.1 }]], [0.42, [{ ny: 0.8, gx: 0.9, b0: 0.4, b1: 0.4, a0: 0.4, a1: 0.4 }], 0.16], [0.8, [F.vergonha, { blush: 0, mv: 0, mc: -0.4, bags: 0.75, ny: 0.05, gx: 0, gy: -0.45, np: 0.12, sh: 0.85, cp: 0.12, m0: [-0.25, -0.7, -0.42], m1: [-0.25, -0.7, -0.42], h1: "punho", tu: 0.6 }], 0.2]]), w: { pos: [0, 0, 0.5], ry: 0.08 } }), s = eu(tt), m = maoDe(HEROI, s, 0), at = sm(0.8, 0.98, tt);
+  return aoAr({ arte: 2, cam: { near: 0.05, far: 500, ...cam }, foco: [0, 1, 0.6], faixa: 0.9, boke: 1.3, nos: <><Gente10 c={c} cam={cam} q={700} G={FILA10.map(([q, , ch], i): Quem10 => { const l = i % 2 ? 1 : -1, n = Math.floor(i / 2), T = i === 7 ? 0.3 : -1; return [q, [l * (0.72 + 0.5 * n), 0, -0.55 - 0.62 * n], -l * 0.16, (u) => soma(seq(u, [[-0.5, [F.dormindo, MOLE[1]]], [T, [RETO], 0.09]]), { y: T > 0 ? 0.09 * kick(u - T, 13, 8) : 0 }), undefined, ch]; })} />
+    <Vivo d={HEROI} at={eu} t={tt} t0={0} cam={cam.p} q={1800} seed={1} /><Corneta10 p={[m[0], m[1] - 0.05, m[2] + mix(0.06, -0.08, at)]} r={[mix(-0.45, -1.5, at), Math.PI + 0.6, 0]} s={0.95} /></> }); };
 // 10b · «Você toca corneta para o padeiro.» · padaria: ele dorme de pé, com a testa num pão; pula; o pão fica grudado na testa. Ele agradece com a cabeça. Você já está saindo do quadro com o olho.
 const b10 = (c: Ctx): Saida => { const { tt, d } = c, bt = aqui(c, palavra(10, 2, "corneta")), cam = { p: [mix(-0.1, 0.0, tt / d), 1.2, mix(3.1, 2.95, tt / d)] as V3, l: [0.05, 0.98, 0] as V3, fov: 38 }, p = salta([0.72, 0, -0.5], -0.5, undefined, bt);
   return { arte: 2, cam: { near: 0.05, far: 500, ...cam }, foco: [0, 1, 0.1], faixa: 1.2, boke: 1.2, tremor: tt > bt && tt < bt + 0.3 ? [0.006, 0.006, 30] : undefined, luz: luz(), nos: <><Sala chao="#c98f62" parede="#ffe2ad" z={-1.9} /><FornoLenha p={[-1.05, 0, -1.25]} abre={0.6} fogo={1} t={c.t} /><BalcaoPadaria p={[1.05, 0, 0.12]} /><Vivo d={PADEIRO} at={p} t={tt} t0={0} cam={cam.p} q={1100} seed={5} /><Toco c={c} cam={cam.p} bate={bt} n={0} x={-0.75} z={0.75} /></> }; };
@@ -80,5 +94,5 @@ const k10 = (c: Ctx): Saida => { const { tt, d } = c, cam = { p: [mix(2.02, 1.96
   return { arte: 2, cam: { near: 0.05, far: 500, ...cam }, foco: [HX + 0.2, 1.0, HZ], faixa: 0.6, boke: 1.6, vin: 0.12, luz: <LuzCozinha alvo={[HX, 0.8, HZ]} k={0.9} dir={[0.8, 0.9, 0.4]} />, nos: <><Coz10 t={c.t} hora={1} min={25} quem={["vo", "avo"]} /><Vivo d={HEROI} at={at} t={tt} t0={0} cam={cam.p} q={1800} seed={1} /><Corneta10 p={[(a[0] + b[0]) / 2 - 0.1 * Math.sin(ry), (a[1] + b[1]) / 2 + 0.04, (a[2] + b[2]) / 2 - 0.1 * Math.cos(ry)]} r={[-0.5, ry + Math.PI, 0]} s={1.05} /></> }; };
 const T4 = em(10, 4, 0, -0.15), U4 = ln(10, 4).b + 0.1;
 export const C10: Plano10[] = [
-  { id: "10a", t0: em(10, 1, 0, -0.35), ...NA_AV, hora: 7.2, f: a10 }, { id: "10b", t0: em(10, 2, 0, -0.1), f: b10 }, { id: "10b2", t0: palavra(10, 2, "bombeiros") - 0.35, f: b210 }, { id: "10b3", t0: palavra(10, 2, "banda") - 0.45, ...NA_AV, hora: 17, f: b310 }, { id: "10c", t0: em(10, 3, 0, -0.05), f: c10 },
+  { id: "10a", t0: em(10, 1, 0, -0.35), ...NA_AV, hora: 7.2, f: a10 }, { id: "10a2", t0: em(10, 1.01, 0, -0.12), ...NA_AV, hora: 7.2, f: a210 }, { id: "10a3", t0: palavra(10, 1.01, "corpo") - 0.22, ...NA_AV, hora: 7.2, f: a310 }, { id: "10b", t0: em(10, 2, 0, -0.1), f: b10 }, { id: "10b2", t0: palavra(10, 2, "bombeiros") - 0.35, f: b210 }, { id: "10b3", t0: palavra(10, 2, "banda") - 0.45, ...NA_AV, hora: 17, f: b310 }, { id: "10c", t0: em(10, 3, 0, -0.05), f: c10 },
   { id: "10d1", t0: T4, f: d10(0) }, { id: "10d2", t0: T4 + (U4 - T4) * 0.42, f: d10(1) }, { id: "10d3", t0: T4 + (U4 - T4) * 0.72, f: d10(2) }, { id: "10e", t0: em(10, 5, 0, -0.1), f: ef10 }, { id: "10g", t0: em(10, 7, 0, -0.25), f: g10 }, { id: "10h", t0: em(10, 8, 0, -0.12), f: h10 }, { id: "10j", t0: em(10, 10, 0, -0.2), f: j10 }, { id: "10k", t0: ln(10, 10).b + 0.08, f: k10 } ];
