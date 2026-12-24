@@ -5,26 +5,28 @@
 import React from "react";
 import * as THREE from "three";
 import { V3, PI, mix, rnd, sm } from "../../v4/num";
-import { GEO, Traco, desenho, inkM, useTubo } from "../../v4/malha";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { Traco, desenho, inkM, useTubo } from "../../v4/malha";
 import { Copias, P, PP, geo, macio, superficie } from "../formas";
 import { Gente } from "../arte";
 import { mat } from "../materia";
+import { chanfro } from "../casa/leves";
 
 // As mesmas formas de `formas.tsx`, com menos malha (aqui são muitas e pequenas): mesma assinatura.
-/** torneado leve */
-export const Torno: React.FC<PP & { pts: [number, number][]; rd?: number; seg?: number }> = ({ pts, rd = 0.003, seg = 40, ...x }) => <P geo={geo(`tl${pts}|${rd}|${seg}`, () => new THREE.LatheGeometry((rd ? macio(pts, rd, 2) : pts).map(([a, b]) => new THREE.Vector2(Math.max(a, 1e-5), b)), seg))} {...x} />;
+/** torneado leve: `seg` lados, `n` passos em cada quina */
+export const Torno: React.FC<PP & { pts: [number, number][]; rd?: number; seg?: number; n?: number }> = ({ pts, rd = 0.003, seg = 28, n = 1, ...x }) => <P geo={geo(`tl${pts}|${rd}|${seg}|${n}`, () => new THREE.LatheGeometry((rd ? macio(pts, rd, n) : pts).map(([a, b]) => new THREE.Vector2(Math.max(a, 1e-5), b)), seg))} {...x} />;
 /** recorte com espessura, de normal limpa: ponta repetida ou alinhada no contorno dava triângulo sem área, e o acabamento da cena o transformava em quadradinho branco */
 export const recorte = (f: THREE.Shape, depth: number, ch: number, n = 1, off = -ch) => { const g = new THREE.ExtrudeGeometry(f, { depth, bevelEnabled: ch > 0, bevelSize: ch, bevelThickness: ch, bevelOffset: off, bevelSegments: n }), N = g.attributes.normal, Z = g.attributes.position, tampa = g.groups[0]; for (let i = 0; i < N.count; i++) { if (tampa && i < tampa.start + tampa.count) N.setXYZ(i, 0, 0, Z.getZ(i) > depth / 2 ? 1 : -1); else if (N.getX(i) ** 2 + N.getY(i) ** 2 + N.getZ(i) ** 2 < 0.5) N.setXYZ(i, 0, 1, 0); } g.clearGroups(); return g; };
 /** chapa recortada leve: um chanfro só */
 export const Chapa: React.FC<PP & { pts: [number, number][]; e: number; ch?: number; rd?: number; furos?: [number, number][][] }> = ({ pts, e, ch = 0.003, rd = 0.006, furos = [], ...x }) => <P geo={geo(`cl${pts}|${e}|${ch}|${rd}|${furos.join("/")}`, () => { const f = new THREE.Shape(); (rd ? macio(pts, rd, 1, true) : pts).forEach(([a, b], i) => (i ? f.lineTo(a, b) : f.moveTo(a, b))); f.closePath(); furos.forEach((q) => f.holes.push(new THREE.Path(q.map(([a, b]) => new THREE.Vector2(a, b))))); const g = recorte(f, Math.max(1e-4, e - 2 * ch), ch); g.translate(0, 0, -(e - 2 * ch) / 2); return g; })} {...x} />;
 /** fio, barbante, gancho: tubo de sete lados */
 export const Fio: React.FC<PP & { pts: V3[]; d: number; seg?: number; m2?: number }> = ({ pts, d, seg = 32, m2 = 7, ...x }) => <P geo={geo(`fl${pts}|${d}|${seg}|${m2}`, () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), false, "centripetal"), seg, d / 2, m2))} {...x} />;
-/** bolinha leve (miolo, nó, cabeça de prego) */
-export const bola = () => geo("tl-bola", () => new THREE.SphereGeometry(0.5, 14, 9));
-const Parafuso: React.FC<{ p: V3; r?: V3; d: number; m?: "aluminio" | "ferro"; c?: string; giro: number }> = ({ p, r, d, m = "aluminio", c = "#c9ced6", giro }) => <group position={p} rotation={r}><P geo={bola()} s={[d, d, d * 0.5]} m={m} c={c} o={{ m: 0.1 }} traco={false} /><mesh position={[0, 0, d * 0.24]} rotation={[0, 0, giro]}><boxGeometry args={[d * 0.8, d * 0.14, d * 0.06]} /><meshBasicMaterial color="#241f33" /></mesh></group>;
+/** bolinha leve (miolo, nó, cabeça de prego): `n` lados, `m` anéis */
+export const bola = (n = 14, m = 9) => geo(`tl-bola${n}|${m}`, () => new THREE.SphereGeometry(0.5, n, m));
+/** pino de `n` lados */
+const cil = (n: number) => geo(`mic-cil${n}`, () => new THREE.CylinderGeometry(0.5, 0.5, 1, n));
+const Parafuso: React.FC<{ p: V3; r?: V3; d: number; m?: "aluminio" | "ferro"; c?: string; giro: number }> = ({ p, r, d, m = "aluminio", c = "#c9ced6", giro }) => <group position={p} rotation={r}><P geo={bola(10, 5)} s={[d, d, d * 0.5]} m={m} c={c} o={{ m: 0.1 }} traco={false} /><mesh position={[0, 0, d * 0.24]} rotation={[0, 0, giro]}><boxGeometry args={[d * 0.8, d * 0.14, d * 0.06]} /><meshBasicMaterial color="#241f33" /></mesh></group>;
 /** caixinha chanfrada leve (as daqui têm milímetros) */
-const Caixa: React.FC<Omit<PP, "s"> & { s: V3; rd?: number }> = ({ s, rd = 0.002, ...x }) => <P geo={geo(`mic-cx${s.map((v) => v.toFixed(4))}|${rd}`, () => new RoundedBoxGeometry(s[0], s[1], s[2], Math.max(...s) > 0.015 && rd > 0.0015 ? 2 : 1, Math.min(rd, ...s.map((v) => v / 2 - 1e-5))))} {...x} />;
+const Caixa: React.FC<Omit<PP, "s"> & { s: V3; rd?: number }> = ({ s, rd = 0.002, ...x }) => <P geo={geo(`mic-cx${s.map((v) => v.toFixed(4))}|${rd}`, () => chanfro(s, Math.min(rd, ...s.map((v) => v / 2 - 1e-5))))} {...x} />;
 const nrm = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** muitos araminhos numa geometria só: cada caminho é uma lista de [ponto, para fora] */
@@ -73,52 +75,52 @@ const PRETO = "#2c2a3c", CROMO = "#dfe3ee", FI_CH = 1.38;
 const Silhueta: React.FC = () => { const mao = React.useContext(Gente), w = React.useContext(Traco); return mao ? <mesh geometry={geo("mic-silh", () => new THREE.LatheGeometry(([[0.0262, 0.074], [0.029, 0.08], [0.0325, 0.093], [0.0375, 0.104], [0.04, 0.115], [0.0382, 0.13], [0.031, 0.144], [0.018, 0.1535], [0.0001, 0.157]] as [number, number][]).map(([a, b]) => new THREE.Vector2(a, b)), 40))} material={inkM(w * 0.8)} /> : null; };
 /** só a cabeça: corpo, aro, globo de tela, chave, adesivo e a saída do fio */
 export const CabecaMic: React.FC<{ fio?: boolean }> = ({ fio = true }) => (<>
-  <Silhueta /><Torno pts={CORPO} rd={0.0022} seg={44} m="metalPintado" c={PRETO} o={{ sob: "#b7bccb", gasto: 1.4, lasca: 0.6, sem: 0.62, r: [0.38, 0.66], vz: [0.14, 0.4] }} />
+  <Silhueta /><Torno pts={CORPO} rd={0.0022} seg={30} m="metalPintado" c={PRETO} o={{ sob: "#b7bccb", gasto: 1.4, lasca: 0.6, sem: 0.62, r: [0.38, 0.66], vz: [0.14, 0.4] }} />
   {/* anel de cor: a escola marca o que é dela */}
-  <Torno pts={[[0.0205, 0.0425], [0.023, 0.0425], [0.0241, 0.0495], [0.0205, 0.0495]]} rd={0.0009} seg={48} m="plastico" c="#ff5f5a" o={{ sem: 0.3 }} traco={false} />
+  <Torno pts={[[0.0205, 0.0425], [0.023, 0.0425], [0.0241, 0.0495], [0.0205, 0.0495]]} rd={0.0009} seg={30} m="plastico" c="#ff5f5a" o={{ sem: 0.3 }} traco={false} />
   {/* aro cromado de rosca, com o recartilhado */}
-  <Torno pts={[[0.02, 0.0725], [0.0292, 0.0725], [0.0306, 0.0745], [0.0306, 0.0805], [0.0285, 0.0845], [0.02, 0.0845]]} rd={0.0009} seg={44} m="inox" c={CROMO} traco={false} />
+  <Torno pts={[[0.02, 0.0725], [0.0292, 0.0725], [0.0306, 0.0745], [0.0306, 0.0805], [0.0285, 0.0845], [0.02, 0.0845]]} rd={0.0009} seg={33} m="inox" c={CROMO} traco={false} />
   <Copias geo={GEO_DENTE()} m="inox" c={CROMO} ms={Array.from({ length: 44 }, (_, i) => { const a = (i / 44) * 2 * PI; return [[0.0306 * Math.sin(a), 0.0775, 0.0306 * Math.cos(a)], [0, a, 0]] as [V3, V3]; })} />
   {/* espuma por trás da tela, tela trançada, cinta do meio */}
-  <P geo={tornoCaido("esp", [[0.0255, 0.083], [0.031, 0.092], [0.0356, 0.103], [0.0372, 0.1155], [0.0352, 0.13], [0.0275, 0.1435], [0.016, 0.151], [0.0001, 0.1535]], 64, 0.0262)} m="moletom" c="#373349" o={{ m: 0.05 }} traco={false} />
+  <P geo={tornoCaido("esp", [[0.0255, 0.083], [0.031, 0.092], [0.0356, 0.103], [0.0372, 0.1155], [0.0352, 0.13], [0.0275, 0.1435], [0.016, 0.151], [0.0001, 0.1535]], 28, 0.0262)} m="moletom" c="#373349" o={{ m: 0.05 }} traco={false} />
   <P geo={geo("mic-tela", () => arames(pedacos(0), 0.00104, 3))} m="aluminio" c="#c6cad8" o={{ gasto: 0.7, m: 0.05 }} traco={false} />
   <P geo={geo("mic-bat1", () => arames(pedacos(1), 0.0013, 3))} m="cera" c="#d2456a" o={{ m: 0.03, varia: 0.3 }} traco={false} />
   <P geo={geo("mic-bat2", () => arames(pedacos(2), 0.00122, 3))} m="cera" c="#ff7350" o={{ m: 0.03, varia: 0.3 }} traco={false} />
-  <P geo={tornoCaido("cinta", [[0.0392, 0.1122], [0.0408, 0.1124], [0.0414, 0.1132], [0.0414, 0.1168], [0.0408, 0.1176], [0.0392, 0.1178]], 56)} m="inox" c={CROMO} traco={false} />
+  <P geo={tornoCaido("cinta", [[0.0392, 0.1122], [0.0408, 0.1124], [0.0414, 0.1132], [0.0414, 0.1168], [0.0408, 0.1176], [0.0392, 0.1178]], 44)} m="inox" c={CROMO} traco={false} />
   {/* chave liga-desliga: espelho, rasgo, botão com ranhura, um pingo verde e um vermelho */}
-  <P geo={colado("esp", FI_CH, 0.012, 0.0135, 0.036, 0.0002, 0.0009, 0.55)} m="aluminio" c="#cfd3de" o={{ gasto: 0.8 }} traco={false} />
-  <P geo={colado("ras", FI_CH, 0.012, 0.0058, 0.0185, 0.0004, 0, 0.3)} m="liso" c="#1b1826" traco={false} />
+  <P geo={colado("esp", FI_CH, 0.012, 0.0135, 0.036, 0.0002, 0.0009, 0.55, undefined, 6)} m="aluminio" c="#cfd3de" o={{ gasto: 0.8 }} traco={false} />
+  <P geo={colado("ras", FI_CH, 0.012, 0.0058, 0.0185, 0.0004, 0, 0.3, undefined, 6)} m="liso" c="#1b1826" traco={false} />
   <group rotation={[0, FI_CH, 0]}><group position={[0, 0.0155, raioC(0.0155) + 0.0016]} rotation={[-0.06, 0, 0]}><Caixa s={[0.0078, 0.0105, 0.0052]} rd={0.0014} m="plastico" c="#f4efe4" o={{ mancha: 1 }} traco={false} />{[-1, 0, 1].map((i) => <Caixa key={i} s={[0.0074, 0.0011, 0.0014]} rd={0.0004} p={[0, i * 0.0026, 0.0027]} m="plastico" c="#d9d2c6" traco={false} />)}</group>
-    {([[0.0265, "#3ecf7a"], [-0.0025, "#f04848"]] as [number, string][]).map(([y, c]) => <P key={y} geo={GEO.sphL} s={[0.0034, 0.0034, 0.0012]} p={[0, y, raioC(y) + 0.0007]} m="esmalte" c={c} traco={false} />)}
+    {([[0.0265, "#3ecf7a"], [-0.0025, "#f04848"]] as [number, string][]).map(([y, c]) => <P key={y} geo={bola(10, 5)} s={[0.0034, 0.0034, 0.0012]} p={[0, y, raioC(y) + 0.0007]} m="esmalte" c={c} traco={false} />)}
     {[-0.0036, 0.0276].map((y) => <Parafuso key={y} p={[y > 0 ? 0.0036 : -0.0036, y + (y > 0 ? 0 : 0.0005), raioC(y) + 0.0006]} d={0.0028} giro={y * 90} />)}</group>
   {/* a estrela que alguém começou a arrancar */}
-  <P geo={colado("cola", 0.12, 0.0135, 0.037, 0.037, 0.00025)} m={decalque("papel", cola())} sh={false} traco={false} />
-  <P geo={colado("est", 0.12, 0.0135, 0.037, 0.037, 0.0005, 0, 0, (x, y) => { const b = 0.04 + 0.24 * (0.5 - y * 0.5), d = Math.max(0, x * 0.5 - b + 0.24); return d * d * 0.085; }, 15)} m={decalque("papel", adesivo(), { lado: THREE.DoubleSide, r: [0.4, 0.6], vz: [0.4, 0.25] })} traco={false} />
+  <P geo={colado("cola", 0.12, 0.0135, 0.037, 0.037, 0.00025, 0, 0, undefined, 6)} m={decalque("papel", cola())} sh={false} traco={false} />
+  <P geo={colado("est", 0.12, 0.0135, 0.037, 0.037, 0.0005, 0, 0, (x, y) => { const b = 0.04 + 0.24 * (0.5 - y * 0.5), d = Math.max(0, x * 0.5 - b + 0.24); return d * d * 0.085; }, 10)} m={decalque("papel", adesivo(), { lado: THREE.DoubleSide, r: [0.4, 0.6], vz: [0.4, 0.25] })} traco={false} />
   {/* conector e a capinha que protege o fio */}
-  {fio ? <><Torno pts={[[0, -0.0975], [0.0128, -0.0975], [0.0136, -0.0955], [0.0136, -0.0905], [0, -0.0905]]} rd={0.001} seg={32} m="inox" c={CROMO} traco={false} /><Torno pts={[[0, -0.121], [0.0052, -0.121], ...[0, 1, 2, 3].flatMap((i) => [[0.0056 + i * 0.0009, -0.1195 + i * 0.0055], [0.0066 + i * 0.0009, -0.1185 + i * 0.0055], [0.0066 + i * 0.0009, -0.1155 + i * 0.0055], [0.0058 + i * 0.0009, -0.1145 + i * 0.0055]] as [number, number][]), [0.0098, -0.0972], [0, -0.0972]]} rd={0} seg={18} m="borracha" c="#35324a" traco={false} /></> : null}
+  {fio ? <><Torno pts={[[0, -0.0975], [0.0128, -0.0975], [0.0136, -0.0955], [0.0136, -0.0905], [0, -0.0905]]} rd={0.001} seg={20} m="inox" c={CROMO} traco={false} /><Torno pts={[[0, -0.121], [0.0052, -0.121], ...[0, 1, 2, 3].flatMap((i) => [[0.0056 + i * 0.0009, -0.1195 + i * 0.0055], [0.0066 + i * 0.0009, -0.1185 + i * 0.0055], [0.0066 + i * 0.0009, -0.1155 + i * 0.0055], [0.0058 + i * 0.0009, -0.1145 + i * 0.0055]] as [number, number][]), [0.0098, -0.0972], [0, -0.0972]]} rd={0} seg={13} m="borracha" c="#35324a" traco={false} /></> : null}
 </>);
-function GEO_DENTE() { return geo("mic-dente", () => new THREE.CylinderGeometry(0.0007, 0.0007, 0.0052, 5)); }
+function GEO_DENTE() { return geo("mic-dente", () => new THREE.CylinderGeometry(0.0007, 0.0007, 0.0052, 4, 1, true)); }
 
 // ---------------- o pé ----------------
-const NFIO = 290, R1 = 0.0125, R2 = 0.0088, GO = 1.53, HJ: V3 = [0, -0.04, -0.036];
+const NFIO = 210, R1 = 0.0125, R2 = 0.0088, GO = 1.53, HJ: V3 = [0, -0.04, -0.036];
 /** borracha da base, comida de um lado */
-const borrachaGasta = () => superficie("mic-borr", (u, v) => { const a = 0.95 + u * (2 * PI - 0.42), k = sm(0, 0.012, u) * sm(0, 0.012, 1 - u), S: [number, number][] = [[0.117, 0.0005], [0.134, 0], [0.1385, 0.003], [0.1392, 0.008], [0.136, 0.0135], [0.117, 0.0145], [0.117, 0.0005]], f = v * 6, i = Math.min(5, Math.floor(f)), w = f - i, ga = 0.0042 * Math.max(0, Math.sin(a * 3 + 1)) * rnd(Math.floor(u * 38)) , r = mix(S[i][0], S[i + 1][0], w) - (i > 0 && i < 5 ? ga : 0), y = mix(S[i][1], S[i + 1][1], w), rr = mix(0.127, r, 0.35 + 0.65 * k), yy = mix(0.007, y, 0.35 + 0.65 * k); return [rr * Math.sin(a), yy, rr * Math.cos(a)]; }, 84, 12);
+const borrachaGasta = () => superficie("mic-borr", (u, v) => { const a = 0.95 + u * (2 * PI - 0.42), k = sm(0, 0.012, u) * sm(0, 0.012, 1 - u), S: [number, number][] = [[0.117, 0.0005], [0.134, 0], [0.1385, 0.003], [0.1392, 0.008], [0.136, 0.0135], [0.117, 0.0145], [0.117, 0.0005]], f = v * 6, i = Math.min(5, Math.floor(f)), w = f - i, ga = 0.0042 * Math.max(0, Math.sin(a * 3 + 1)) * rnd(Math.floor(u * 38)) , r = mix(S[i][0], S[i + 1][0], w) - (i > 0 && i < 5 ? ga : 0), y = mix(S[i][1], S[i + 1][1], w), rr = mix(0.127, r, 0.35 + 0.65 * k), yy = mix(0.007, y, 0.35 + 0.65 * k); return [rr * Math.sin(a), yy, rr * Math.cos(a)]; }, 66, 12);
 /** bico flexível: anelado, com a curva de quem já foi muito torcido */
-const bico = (L: number) => geo(`mic-bico${L.toFixed(3)}`, () => { const n = Math.round(L / 0.0042), pts: THREE.Vector2[] = []; for (let i = 0; i < n; i++) { const y = (i / n) * L, k = L / n; pts.push(new THREE.Vector2(0.0066, y), new THREE.Vector2(0.0082, y + k * 0.32), new THREE.Vector2(0.0082, y + k * 0.62)); } pts.push(new THREE.Vector2(0.0066, L)); const g = new THREE.LatheGeometry(pts, 14), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const s = a.getY(i) / L; a.setX(i, a.getX(i) + 0.0075 * Math.sin(2 * PI * s)); a.setZ(i, a.getZ(i) - 0.011 * Math.sin(PI * s)); } g.computeVertexNormals(); return g; });
-const punho = () => geo("mic-punho", () => { const p: [number, number][] = [[0.0126, 0], [0.018, 0.0005], [0.0205, 0.004], [0.0212, 0.012], [0.0208, 0.03], [0.0196, 0.044], [0.0165, 0.05], [0.0092, 0.052]], g = new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), 80), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i), y = a.getY(i), k = 1 - 0.13 * Math.pow(Math.abs(Math.sin(Math.atan2(x, z) * 5)), 6) * sm(0.002, 0.009, y) * sm(0.05, 0.043, y); a.setXYZ(i, x * k, y, z * k); } g.computeVertexNormals(); return g; });
+const bico = (L: number) => geo(`mic-bico${L.toFixed(3)}`, () => { const n = Math.round(L / 0.0042), pts: THREE.Vector2[] = []; for (let i = 0; i < n; i++) { const y = (i / n) * L, k = L / n; pts.push(new THREE.Vector2(0.0066, y), new THREE.Vector2(0.0082, y + k * 0.32), new THREE.Vector2(0.0082, y + k * 0.62)); } pts.push(new THREE.Vector2(0.0066, L)); const g = new THREE.LatheGeometry(pts, 12), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const s = a.getY(i) / L; a.setX(i, a.getX(i) + 0.0075 * Math.sin(2 * PI * s)); a.setZ(i, a.getZ(i) - 0.011 * Math.sin(PI * s)); } g.computeVertexNormals(); return g; });
+const punho = () => geo("mic-punho", () => { const p: [number, number][] = [[0.0126, 0], [0.018, 0.0005], [0.0205, 0.004], [0.0212, 0.012], [0.0208, 0.03], [0.0196, 0.044], [0.0165, 0.05], [0.0092, 0.052]], g = new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), 60), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i), y = a.getY(i), k = 1 - 0.13 * Math.pow(Math.abs(Math.sin(Math.atan2(x, z) * 5)), 6) * sm(0.002, 0.009, y) * sm(0.05, 0.043, y); a.setXYZ(i, x * k, y, z * k); } g.computeVertexNormals(); return g; });
 /** cromado de verdade é faixa clara e faixa escura em pé; perto da base (alto = 1) a ferrugem começou a sardar */
 const cromado = (sarda: number) => desenho(`mic-cromo${sarda}`, 1, 1, 512, (g) => { const F: [number, string][] = [[0, "#ffffff"], [0.09, "#ffffff"], [0.13, "#a3abc4"], [0.2, "#828bab"], [0.25, "#dfe5f2"], [0.4, "#ffffff"], [0.46, "#b9c0d4"], [0.52, "#e9edf6"], [0.62, "#ffffff"], [0.68, "#8f98b5"], [0.76, "#a9b1c8"], [0.8, "#f4f6fb"], [1, "#ffffff"]], q = g.createLinearGradient(-0.5, 0, 0.5, 0); F.forEach(([a, c]) => q.addColorStop(a, c)); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); if (!sarda) return; for (let i = 0; i < 260; i++) { const y = 0.5 - 0.42 * Math.pow(rnd(i * 3.7), 2.6); g.globalAlpha = 0.35 + 0.5 * rnd(i); g.fillStyle = i % 3 ? "#a8562a" : "#6e3a28"; g.beginPath(); g.ellipse(rnd(i * 1.9) - 0.5, y, 0.004 + 0.009 * rnd(i * 5), 0.0012 + 0.003 * rnd(i * 7), 0, 0, 7); g.fill(); } });
 /** garra em C (contorno visto de cima do cabo) */
 const garra = (): [number, number][] => { const ri = 0.0178, re = 0.0228, ab = 0.92, n = 18, o: [number, number][] = []; for (let i = 0; i <= n; i++) { const a = PI / 2 + ab + ((2 * PI - 2 * ab) * i) / n; o.push([re * Math.cos(a), re * Math.sin(a)]); } o.push([0.0238, 0.0192], [0.0208, 0.0212]); for (let i = n; i >= 0; i--) { const a = PI / 2 + ab + ((2 * PI - 2 * ab) * i) / n; o.push([ri * Math.cos(a), ri * Math.sin(a)]); } o.push([-0.0208, 0.0212], [-0.0238, 0.0192]); return o; };
 /** xuxinha de cabelo: rosca de pano franzida */
-const xuxinha = () => superficie("mic-xux", (u, v) => { const a = u * 2 * PI, b = v * 2 * PI, on = Math.sin(a * 8 + 0.7 * Math.sin(a * 3)), r = 0.0118 + 0.0018 * Math.sin(a * 13 + 1), R = 0.0265 + 0.0015 * Math.sin(a * 3), f = sm(-0.6, 1, Math.cos(b)), q = R + r * Math.cos(b) * (1 + 0.16 * on); return [q * Math.sin(a), r * 0.62 * Math.sin(b) + 0.0072 * on * f + 0.0025 * Math.sin(a * 2 + 1), q * Math.cos(a) + 0.006]; }, 96, 10);
+const xuxinha = () => superficie("mic-xux", (u, v) => { const a = u * 2 * PI, b = v * 2 * PI, on = Math.sin(a * 8 + 0.7 * Math.sin(a * 3)), r = 0.0118 + 0.0018 * Math.sin(a * 13 + 1), R = 0.0265 + 0.0015 * Math.sin(a * 3), f = sm(-0.6, 1, Math.cos(b)), q = R + r * Math.cos(b) * (1 + 0.16 * on); return [q * Math.sin(a), r * 0.62 * Math.sin(b) + 0.0072 * on * f + 0.0025 * Math.sin(a * 2 + 1), q * Math.cos(a) + 0.006]; }, 80, 7);
 const bolinhas = () => desenho("mic-xux", 1, 0.5, 512, (g) => { g.fillStyle = "#ff78a6"; g.fillRect(-1, -1, 2, 2); g.fillStyle = "#fff3e2"; for (let i = 0; i < 18; i++) for (let j = 0; j < 5; j++) { g.beginPath(); g.ellipse(-0.5 + (i + 0.5 * (j % 2)) / 18, -0.25 + j / 10, 0.011, 0.018, 0, 0, 7); g.fill(); } });
 /** risquinhos de esmalte: uma cor por turma, na altura da boca de cada uma */
 const TURMAS: [number, number, number, number, string][] = [[0.1, 0.35, 1.5, 0.04, "#ffd23f"], [0.21, 0.1, 1.15, -0.05, "#ff6f91"], [0.24, 0.75, 0.8, 0.02, "#ff6f91"], [0.38, 0.3, 1.7, 0.03, "#35c28d"], [0.53, 0.05, 1.3, -0.07, "#9b6bff"], [0.66, 0.5, 1.35, 0.05, "#ff8b3d"], [0.7, 0.2, 0.7, 0, "#ff8b3d"], [0.85, 0.35, 1.6, -0.03, "#36b6e8"]];
 
 export type PMic = { p?: V3; /** só com `semPe`: giro livre da cabeça */ r?: V3; ry?: number; h?: number; incl?: number; semPe?: boolean; fio?: boolean; treme?: number };
 const Pe: React.FC<{ h: number; incl: number; fio: boolean; treme: number }> = ({ h, incl, fio, treme }) => {
-  const yH = h - 0.155 * Math.cos(incl) - 0.036 * Math.sin(incl), yT = yH - 0.021, LB = Math.min(0.12, (yT - 0.1) * 0.25), y2 = yT - LB, yM = mix(0.07, y2, 0.55), fg = y2 - yM - 0.052, bal = treme * 0.14, tubo = useTubo(NFIO, 7);
+  const yH = h - 0.155 * Math.cos(incl) - 0.036 * Math.sin(incl), yT = yH - 0.021, LB = Math.min(0.12, (yT - 0.1) * 0.25), y2 = yT - LB, yM = mix(0.07, y2, 0.55), fg = y2 - yM - 0.052, bal = treme * 0.14, tubo = useTubo(NFIO, 6);
   // o fio: sai do rabo do microfone, faz a barriga, dá quatro voltas e meia na haste, passa por cima da base e serpenteia até o plugue
   const linha = React.useMemo(() => { const rab = (y: number, z: number): V3 => { const c = Math.cos(incl), s = Math.sin(incl), Y = y - HJ[1], Z = z - HJ[2]; return [0, yH + Y * c + Z * s, -Y * s + Z * c]; }, a = rab(-0.112, 0), b = rab(-0.15, 0.002), yA = yM + fg * 0.74, yE = 0.092, pts: V3[] = [a, rab(-0.13, 0), [0.004, b[1] - 0.012, b[2] + 0.008], [0.016, b[1] - 0.05, b[2] + 0.006], [0.028, mix(b[1], yA, 0.62), b[2] * 0.62 + 0.012]];
     const voltas = 4.5, n = Math.round(voltas * 9), raio = (y: number) => mix(mix(mix(R1, 0.0188, sm(yM - 0.012, yM + 0.002, y)), 0.0108, sm(yM + 0.046, yM + 0.062, y)), R2, sm(yM + 0.112, yM + 0.13, y)); for (let i = 0; i <= n; i++) { const u = i / n, k = u + 0.047 * Math.sin(u * 13), y = mix(yA, yE, k), f = 0.95 - u * voltas * 2 * PI, r = raio(y) * GO + 0.0048 + 0.0075 * Math.max(0, Math.sin(u * 17 + 0.6)) * sm(0, 0.08, u) * sm(0, 0.08, 1 - u); pts.push([r * Math.sin(f), y, r * Math.cos(f)]); }
@@ -128,43 +130,43 @@ const Pe: React.FC<{ h: number; incl: number; fio: boolean; treme: number }> = (
   const pl: V3 = [-0.182, 0.0084, 0.19];
   return <>
     {/* base: ferro fundido pintado, borracha comida, e o papel dobrado que calça o lado que balança */}
-    <Torno pts={[[0, 0.0125], [0.13, 0.0125], [0.1335, 0.0165], [0.132, 0.022], [0.112, 0.0265], [0.108, 0.0245], [0.104, 0.0275], [0.07, 0.0345], [0.044, 0.041], [0.0335, 0.048], [0.0265, 0.06], [0.0235, 0.074], [0.021, 0.077], [0, 0.077]]} rd={0.0035} seg={60} m="metalPintado" c="#2a8f8d" o={{ sob: "#5f4a48", gasto: 1.2, lasca: 0.62, nf: 0.6, mancha: 1, poeira: 0.4 }} />
+    <Torno pts={[[0.13, 0.0125], [0.1335, 0.0165], [0.132, 0.022], [0.112, 0.0265], [0.108, 0.0245], [0.104, 0.0275], [0.07, 0.0345], [0.044, 0.041], [0.0335, 0.048], [0.0265, 0.06], [0.0235, 0.074], [0.021, 0.077], [0, 0.077]]} rd={0.0035} seg={40} n={2} m="metalPintado" c="#2a8f8d" o={{ sob: "#5f4a48", gasto: 1.2, lasca: 0.62, nf: 0.6, mancha: 1, poeira: 0.4 }} />
     <P geo={borrachaGasta()} m="borracha" c="#3b384a" o={{ gasto: 0.9, poeira: 0.8, lado: THREE.DoubleSide }} />
     <group position={[0.085, 0, 0.112]} rotation={[0, 0.72, 0]}>{[0, 1, 2, 3].map((i) => <Caixa key={i} s={[0.034 - i * 0.002, 0.0024, 0.046]} rd={0.0011} p={[0.002 * (i % 2), 0.0016 + i * 0.0029, 0.004 + 0.002 * i]} r={[0.03 * (i - 1), 0.09 * (rnd(i * 3.1) - 0.5), 0]} m="papel" c={i % 2 ? "#fff3d9" : "#ffe7ad"} />)}</group>
     <Parafuso p={[0.0165, 0.066, 0.0183]} r={[0, 0.74, 0]} d={0.0085} m="ferro" giro={0.9} />
     <group rotation={[0, 0, bal]} position={[0.06 * Math.sin(bal), 0, 0]}>
       <group scale={[GO, 1, GO]}>
       {/* haste: tubo de baixo, punho de rosca, tubo de cima, luva de latão, bico flexível */}
-      <P geo={GEO.cyl} p={[0, mix(0.07, yM, 0.5), 0]} s={[R1 * 2, yM - 0.07, R1 * 2]} m="inox" c="#eef1f8" o={{ mancha: 1, varia: 0.12, r: [0.08, 0.3], map: cromado(1) }} />
-      <P geo={GEO.cyl} p={[0, mix(yM, y2, 0.5), 0]} s={[R2 * 2, y2 - yM, R2 * 2]} m="inox" c="#f6f8fc" o={{ mancha: 1, varia: 0.1, r: [0.06, 0.26], map: cromado(0) }} />
-      <Torno pts={[[0, 0], [0.0155, 0], [0.0165, 0.0015], [0.0165, 0.008], [0.0145, 0.0095], [0, 0.0095]]} rd={0.0009} p={[0, yM - 0.0095, 0]} seg={28} m="inox" c={CROMO} />
+      <P geo={cil(18)} p={[0, mix(0.07, yM, 0.5), 0]} s={[R1 * 2, yM - 0.07, R1 * 2]} m="inox" c="#eef1f8" o={{ mancha: 1, varia: 0.12, r: [0.08, 0.3], map: cromado(1) }} />
+      <P geo={cil(18)} p={[0, mix(yM, y2, 0.5), 0]} s={[R2 * 2, y2 - yM, R2 * 2]} m="inox" c="#f6f8fc" o={{ mancha: 1, varia: 0.1, r: [0.06, 0.26], map: cromado(0) }} />
+      <Torno pts={[[0, 0], [0.0155, 0], [0.0165, 0.0015], [0.0165, 0.008], [0.0145, 0.0095], [0, 0.0095]]} rd={0.0009} p={[0, yM - 0.0095, 0]} seg={18} m="inox" c={CROMO} />
       <P geo={punho()} s={[0.88, 1, 0.88]} p={[0, yM, 0]} m="plastico" c="#3a4272" o={{ gasto: 0.12, mancha: 1 }} />
-      <Torno pts={[[0, 0], [0.0108, 0], [0.012, 0.0015], [0.012, 0.0095], [0.0098, 0.0125], [0.0098, 0.018], [0, 0.018]]} rd={0.0008} p={[0, y2 - 0.01, 0]} seg={28} m="latao" c="#e4b450" />
+      <Torno pts={[[0, 0], [0.0108, 0], [0.012, 0.0015], [0.012, 0.0095], [0.0098, 0.0125], [0.0098, 0.018], [0, 0.018]]} rd={0.0008} p={[0, y2 - 0.01, 0]} seg={18} m="latao" c="#e4b450" />
       <P geo={bico(LB)} p={[0, y2, 0]} m="inox" c="#c3c9d8" o={{ r: [0.24, 0.5] }} />
       <P geo={geo("mic-porca", () => new THREE.CylinderGeometry(0.0118, 0.0118, 0.0095, 6))} p={[0, yT - 0.006, 0]} m="latao" c="#e4b450" />
       {/* fita isolante: a rosca espanou, a professora passou fita na altura de criança */}
-      <Copias geo={geo("mic-fita", () => new THREE.LatheGeometry([[0.0085, -0.0092], [0.0098, -0.0094], [0.01, -0.0088], [0.0101, 0.0088], [0.0098, 0.0094], [0.0085, 0.0092]].map(([a, b]) => new THREE.Vector2(a, b)), 26))} m="plasticoBrilho" c="#e3322e" ms={Array.from({ length: 8 }, (_, i) => [[0, yM + 0.052 + i * 0.0088, 0], [0.09 * (rnd(i * 2.7) - 0.5) + 0.05, i * 1.3, 0.11 * (rnd(i * 5.1) - 0.5)], [1 + 0.035 * rnd(i * 3.9) + (i === 0 ? 0.55 : i === 1 ? 0.16 : 0), 1, 1 + 0.035 * rnd(i * 3.9) + (i === 0 ? 0.55 : i === 1 ? 0.16 : 0)]] as [V3, V3, V3])} />
-      <P geo={superficie("mic-ponta", (u, v) => { const a = 0.35 + u * 0.75, r = 0.0104 + u * u * 0.0062 * (1 + 0.5 * v); return [r * Math.sin(a), (v - 0.5) * 0.0175 * (1 - 0.12 * u) - u * u * 0.007, r * Math.cos(a)]; }, 12, 4, 0.0005)} p={[0, yM + 0.101, 0]} m="plasticoBrilho" c="#e3322e" />
-      {TURMAS.map(([k, a, L, t, c], i) => <P key={i} geo={geo(`mic-risco${i}`, () => new THREE.CylinderGeometry(R2 + 0.0004, R2 + 0.0004, 0.0048 + 0.0022 * rnd(i * 4.4), 14, 1, true, a - 0.45, L))} p={[0, yM + 0.135 + k * (y2 - yM - 0.16), 0]} r={[0, 0, t]} m="esmalte" c={c} o={{ gasto: 0.2, lasca: 0.1, lado: THREE.DoubleSide }} traco={false} sh={false} />)}
+      <Copias geo={geo("mic-fita", () => new THREE.LatheGeometry([[0.0088, -0.0094], [0.01, -0.0088], [0.0101, 0.0088], [0.0088, 0.0094]].map(([a, b]) => new THREE.Vector2(a, b)), 16))} m="plasticoBrilho" c="#e3322e" ms={Array.from({ length: 8 }, (_, i) => [[0, yM + 0.052 + i * 0.0088, 0], [0.09 * (rnd(i * 2.7) - 0.5) + 0.05, i * 1.3, 0.11 * (rnd(i * 5.1) - 0.5)], [1 + 0.035 * rnd(i * 3.9) + (i === 0 ? 0.55 : i === 1 ? 0.16 : 0), 1, 1 + 0.035 * rnd(i * 3.9) + (i === 0 ? 0.55 : i === 1 ? 0.16 : 0)]] as [V3, V3, V3])} />
+      <P geo={superficie("mic-ponta", (u, v) => { const a = 0.35 + u * 0.75, r = 0.0104 + u * u * 0.0062 * (1 + 0.5 * v); return [r * Math.sin(a), (v - 0.5) * 0.0175 * (1 - 0.12 * u) - u * u * 0.007, r * Math.cos(a)]; }, 8, 1, 0.0005)} p={[0, yM + 0.101, 0]} m="plasticoBrilho" c="#e3322e" />
+      {TURMAS.map(([k, a, L, t, c], i) => <P key={i} geo={geo(`mic-risco${i}`, () => new THREE.CylinderGeometry(R2 + 0.0004, R2 + 0.0004, 0.0048 + 0.0022 * rnd(i * 4.4), 8, 1, true, a - 0.45, L))} p={[0, yM + 0.135 + k * (y2 - yM - 0.16), 0]} r={[0, 0, t]} m="esmalte" c={c} o={{ gasto: 0.2, lasca: 0.1, lado: THREE.DoubleSide }} traco={false} sh={false} />)}
       </group>
       {fio ? <P geo={xuxinha()} p={[0.002, mix(0.092, yM, 0.63), 0]} m="algodao" c="#ffffff" o={{ map: bolinhas(), m: 0.08 }} /> : null}
       {/* orelhas da dobradiça, parafuso com borboleta */}
       {[-1, 1].map((s) => <Chapa key={s} pts={[[-0.0085, -0.0235], [0.0085, -0.0235], [0.0085, 0.002], [0.0055, 0.0088], [-0.0055, 0.0088], [-0.0085, 0.002]]} e={0.0042} ch={0.0009} rd={0.004} p={[s * 0.0092, yH, 0]} r={[0, PI / 2, 0]} m="plastico" c="#3d3a50" />)}
-      <P geo={GEO.cyl} p={[0.003, yH, 0]} r={[0, 0, PI / 2]} s={[0.0052, 0.036, 0.0052]} m="aluminio" c="#cfd3de" />
+      <P geo={cil(9)} p={[0.003, yH, 0]} r={[0, 0, PI / 2]} s={[0.0052, 0.036, 0.0052]} m="aluminio" c="#cfd3de" />
       <P geo={geo("mic-porca2", () => new THREE.CylinderGeometry(0.0062, 0.0062, 0.0045, 6))} p={[-0.0135, yH, 0]} r={[0, 0, PI / 2]} m="aluminio" c="#cfd3de" />
-      <group position={[0.0195, yH, 0]} rotation={[0.5, 0, 0]}><Caixa s={[0.0042, 0.026, 0.0072]} rd={0.002} m="aluminio" c="#d7dae4" /><P geo={GEO.cyl} r={[0, 0, PI / 2]} p={[-0.002, 0, 0]} s={[0.011, 0.007, 0.011]} m="aluminio" c="#d7dae4" /></group>
+      <group position={[0.0195, yH, 0]} rotation={[0.5, 0, 0]}><Caixa s={[0.0042, 0.026, 0.0072]} rd={0.002} m="aluminio" c="#d7dae4" /><P geo={cil(13)} r={[0, 0, PI / 2]} p={[-0.002, 0, 0]} s={[0.011, 0.007, 0.011]} m="aluminio" c="#d7dae4" /></group>
       <group position={[0, yH, 0]} rotation={[-incl + treme * 0.25, 0, treme * 0.5]}>
         {/* língua da garra e a garra de borracha */}
-        <P geo={GEO.cyl} r={[0, 0, PI / 2]} s={[0.0155, 0.0136, 0.0155]} m="plastico" c="#3d3a50" /><Caixa s={[0.0132, 0.021, 0.021]} rd={0.0025} p={[0, 0, 0.0095]} m="plastico" c="#3d3a50" />
-        <group position={[0, -HJ[1], -HJ[2]]}><Chapa pts={garra()} e={0.046} ch={0.0011} rd={0.0009} p={[0, -0.04, 0]} r={[PI / 2, 0, PI]} m="borracha" c="#4a4760" o={{ gasto: 0.8 }} /><CabecaMic fio={fio} /></group>
+        <P geo={cil(16)} r={[0, 0, PI / 2]} s={[0.0155, 0.0136, 0.0155]} m="plastico" c="#3d3a50" /><Caixa s={[0.0132, 0.021, 0.021]} rd={0.0025} p={[0, 0, 0.0095]} m="plastico" c="#3d3a50" />
+        <group position={[0, -HJ[1], -HJ[2]]}><Chapa pts={garra()} e={0.046} ch={0.0011} rd={0} p={[0, -0.04, 0]} r={[PI / 2, 0, PI]} m="borracha" c="#4a4760" o={{ gasto: 0.8 }} /><CabecaMic fio={fio} /></group>
       </group>
     </group>
     {fio ? <><P geo={tubo.g} m="borracha" c="#3d385c" o={{ eixo: 1, gasto: 0.15 }} />
       {/* o plugue, fora da tomada */}
       <group position={pl} rotation={[0, -2.42, 0]}><group rotation={[PI / 2, 0, 0]}>
-        <Torno pts={[[0, -0.014], [0.0046, -0.014], [0.0054, -0.012], [0.0058, -0.002], [0, -0.002]]} seg={18} m="borracha" c="#35324a" />
-        <Torno pts={[[0, -0.003], [0.0076, -0.003], [0.0084, 0], [0.0084, 0.018], [0.0076, 0.021], [0.0084, 0.024], [0.0084, 0.034], [0.007, 0.037], [0, 0.037]]} seg={24} m="plasticoBrilho" c="#ffc533" o={{ gasto: 0.7, sob: "#fff0b8" }} />
-        <Torno pts={[[0, 0.037], [0.0058, 0.037], [0.0058, 0.041], [0.0034, 0.0415], [0.0034, 0.0585], [0, 0.0585]]} rd={0.0005} seg={16} m="latao" c="#ecc566" /><Torno pts={[[0, 0.0585], [0.0033, 0.0585], [0.0033, 0.0602], [0, 0.0602]]} rd={0.0002} seg={16} m="plastico" c="#23202e" /><Torno pts={[[0, 0.0602], [0.0034, 0.0602], [0.0034, 0.0632], [0.0021, 0.0652], [0.0033, 0.0676], [0.0018, 0.071], [0, 0.0716]]} rd={0.0005} seg={16} m="latao" c="#ecc566" />
+        <Torno pts={[[0, -0.014], [0.0046, -0.014], [0.0054, -0.012], [0.0058, -0.002], [0, -0.002]]} seg={12} m="borracha" c="#35324a" />
+        <Torno pts={[[0, -0.003], [0.0076, -0.003], [0.0084, 0], [0.0084, 0.018], [0.0076, 0.021], [0.0084, 0.024], [0.0084, 0.034], [0.007, 0.037], [0, 0.037]]} seg={16} m="plasticoBrilho" c="#ffc533" o={{ gasto: 0.7, sob: "#fff0b8" }} />
+        <Torno pts={[[0, 0.037], [0.0058, 0.037], [0.0058, 0.041], [0.0034, 0.0415], [0.0034, 0.0585], [0, 0.0585]]} rd={0.0005} seg={12} m="latao" c="#ecc566" /><Torno pts={[[0, 0.0585], [0.0033, 0.0585], [0.0033, 0.0602], [0, 0.0602]]} rd={0} seg={9} m="plastico" c="#23202e" /><Torno pts={[[0, 0.0602], [0.0034, 0.0602], [0.0034, 0.0632], [0.0021, 0.0652], [0.0033, 0.0676], [0.0018, 0.071], [0, 0.0716]]} rd={0} seg={10} m="latao" c="#ecc566" />
       </group></group></> : null}
   </>; };
 export const Microfone: React.FC<PMic> = ({ p = [0, 0, 0], r, ry = 0, h = 1.1, incl, semPe = false, fio = true, treme = 0 }) => semPe

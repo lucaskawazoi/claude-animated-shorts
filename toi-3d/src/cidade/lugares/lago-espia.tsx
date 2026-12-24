@@ -7,7 +7,10 @@ import { GEO, Seg, TM, Traco, toonM } from "../../v4/malha";
 import { PI, V3, cl, ease, mix } from "../../v4/num";
 import { Alguem, At } from "../gente";
 import { PASSANTES } from "../moradores";
-import { rnd } from "../obra";
+import { M, rnd } from "../obra";
+import { arte2 } from "../../pecas/arte";
+import { nata } from "../../pecas/rua/agua";
+import { Peca } from "./rio-coisas";
 import { MANG, PISA } from "./lago-quintais";
 
 const HOMEM = { ...PASSANTES[5], id: "homem-mangueira", top: "#ffd23f", topD: "#d9a820", legs: "#3b6fb0", shoe: "#38c06a", paint: "liso", hair: "cachos", hairC: "#5a3018", hairD: "#3a1c0c", capC: undefined, hood: false, cord: undefined, leg: 0.8, girth: 1.12, face: { ...PASSANTES[5].face, stache: "#5a3018", blush: 0.4 } }, GURI = { ...TURMA[3], id: "guri-mangueira", top: "#e8453b", topD: "#a8231b" };
@@ -34,5 +37,5 @@ export const Mangueira: React.FC<{ t: number; cam: V3; u: number }> = ({ t, cam,
     {jato > 0 ? <Traco.Provider value={0.011}><Seg a={bico} b={mel(bico, bate, jato)} r={0.05} r2={0.085} c="#bfeaff" />{/* a água abre em línguas em volta do rosto, nunca em cima dele */}
       {[["#3f7fa8", 1.0, 0.045], ["#bfeaff", 1.0, 0], ["#f2fbff", 0.62, -0.01]].map(([c, k, f], i) => <mesh key={i} geometry={respingo(Math.floor(t * 12.5) % 3, f as number > 0 ? 0.035 : 0)} material={agua(c as string)} position={[bate[0] + dir[0] * (0.13 + i * 0.012), bate[1], bate[2] + dir[2] * (0.13 + i * 0.012)]} rotation={[0, ry, 0]} scale={jato * (k as number)} />)}
       {Array.from({ length: 14 }, (_, i) => { const v = (u * 2.4 + rnd(i * 3.1)) % 1, a = LINGUA[i % LINGUA.length] + 0.3 * (rnd(i * 5.1) - 0.5), k = 0.45 + 0.6 * rnd(i * 7), x = Math.cos(a) * k * (0.5 + v), y = Math.sin(a) * k * (0.5 + v) + 0.25 * v - 1.5 * v * v; return <TM key={i} geo={GEO.sphL} c={i % 3 ? "#dff6ff" : "#8fd8f5"} p={no(x, y)} s={[0.05 * (1.2 - v), 0.08 * (1.2 - v), 0.05 * (1.2 - v)]} />; })}</Traco.Provider> : null}
-    {u > 0.3 ? <mesh geometry={GEO.cyl} material={toonM("#8fd4ee", "soft")} position={[MANG[0] + dir[0] * 0.3, 0.05, MANG[2] + dir[2] * 0.3]} scale={[1.9 * ease("out", (u - 0.3) / 0.8), 0.02, 1.3 * ease("out", (u - 0.3) / 0.8)]} /> : null}
+    {u > 0.3 && arte2() ? <Peca nome="poca-mangueira" f={(o) => { nata(o, 0, 0, 0, 0.62, 3.1, "#6b5136", { m: M.terra }, 1.2, 0.3); nata(o, 0, 0.014, 0, 0.5, 3.1, "#86a19a", { m: M.agua }, 1.25, 0.3); }} p={[MANG[0] + dir[0] * 0.3, 0.05, MANG[2] + dir[2] * 0.3]} s={[1.9 * ease("out", (u - 0.3) / 0.8), 1, 1.5 * ease("out", (u - 0.3) / 0.8)]} /> : u > 0.3 ? <mesh geometry={GEO.cyl} material={toonM("#8fd4ee", "soft")} position={[MANG[0] + dir[0] * 0.3, 0.05, MANG[2] + dir[2] * 0.3]} scale={[1.9 * ease("out", (u - 0.3) / 0.8), 0.02, 1.3 * ease("out", (u - 0.3) / 0.8)]} /> : null}
   </>); };
