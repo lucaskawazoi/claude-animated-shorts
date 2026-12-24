@@ -3,7 +3,11 @@ import React from "react";
 import { Cam, Ctx, Plano, Saida, Tela, fonteVoz } from "../v4/palco";
 import { Quadro, TelaCidade } from "../cidade/ar";
 import { poeArte } from "../pecas/arte";
+import { PELE, PELE_K } from "../pecas/materia";
+PELE_K.value = 0.7; // rosto branco em qualquer hora: o sol das 16h30 deixava laranja, a noite roxo (medido em 24/12)
 import VOZB from "./voz.json";
+/** depois da `LuzQuarto` de noite, na `luz` da cena: o rosto dela sai cinza com a pele guardando o branco */
+export const Claro: React.FC<{ x?: number }> = ({ x = 0.72 }) => { PELE.value.x = x; return null; };
 export type Rua = Omit<Quadro, "t" | "nos" | "cam">;
 export type SaidaR = Saida & { /** existe = desenha na tela da cidade (céu, sol, névoa), à hora dita */ rua?: Rua; semBorrao?: boolean };
 export type PlanoR = { id: string; t0: number; f: (c: Ctx) => SaidaR };

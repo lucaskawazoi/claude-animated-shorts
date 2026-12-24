@@ -35,7 +35,7 @@ import { Caneta } from "./coisas";
 import { Fita, Fitas, Halo, OURO, Pulsos, leque } from "./fios";
 import { ABERTO, Camisa7, Carcaca, CelMao, Espelhinho, EuG, Garrafinha, Mini, MolduraEspelho, PIJAMA_G, PlacarPlacas, Prancheta, St, pontaG, pontaRisco } from "./coisas-11";
 import { CAMA_T, LuzTeo, MURO, Muro11, QuartoTeo11 } from "./lugar-11";
-import { PlanoR, SaidaR, naRua } from "./tela";
+import { Claro, PlanoR, SaidaR, naRua } from "./tela";
 
 const est = (u: number, ks: any[], w: Partial<World>): St => ({ p: seq(u, ks as any), w: { ...ABERTO, ...w } as World });
 const CUR = <Curativo />, add3 = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -184,10 +184,10 @@ const FioGrosso: React.FC<{ t: number; cam: V3; b: V3 }> = ({ t, cam, b }) => { 
 const QuartoN: React.FC<{ c: Ctx }> = ({ c }) => <Quarto t={c.t} hora="noite" />;
 const EleP: React.FC<{ c: Ctx; cam: Cam; q?: number; at?: (u: number) => St }> = ({ c, cam, q = 1500, at = escovaAt }) => { const s = at(c.tt); return <><EuG d={PIJAMA_G} c={c} cam={cam.p} q={q} seed={1} vida={0.6} at={at} top={{ k: 0.9 }} mao1={CUR} /><NaPalma d={PIJAMA_G} s={s} i={1} t={c.t} seed={1} vida={0.6} dy={0.02} r={[0.2, 0.3, 1.35]}><Escova s={1.1} /></NaPalma></>; };
 const p24 = (c: Ctx): Saida => { const { tt } = c, s = escovaAt(tt), al = pontaG(s, 0.9), cam: Cam = { p: [1.35 - 0.12 * tt, 1.12, 1.82], l: [0.1, 1.72, -0.35], fov: 58, near: 0.05 }, L = fiosQ(al);
-  return S(cam, <><QuartoN c={c} /><Fitas L={L} cam={cam.p} c={OURO} op={0.62} afina={0.5} /><Pulsos L={L} t={c.t} n={160} k={0.05} op={0.9} v={0.5} /><FioGrosso t={c.t} cam={cam.p} b={al} /><EleP c={c} cam={cam} /></>, { luz: <><LuzQuarto hora="noite" alvo={[0, 1.2, 0]} /><pointLight position={[0, 2.2, 0]} color="#ffc766" intensity={1.5} distance={4.5} decay={1.4} /></>, foco: [0.3, 2.1, 0], faixa: 2.4, boke: 0.6, ao: 0.12, vin: 0.36 }); };
+  return S(cam, <><QuartoN c={c} /><Fitas L={L} cam={cam.p} c={OURO} op={0.62} afina={0.5} /><Pulsos L={L} t={c.t} n={160} k={0.05} op={0.9} v={0.5} /><FioGrosso t={c.t} cam={cam.p} b={al} /><EleP c={c} cam={cam} /></>, { luz: <><LuzQuarto hora="noite" alvo={[0, 1.2, 0]} /><Claro x={1} /><pointLight position={[0, 2.2, 0]} color="#ffc766" intensity={1.5} distance={4.5} decay={1.4} /></>, foco: [0.3, 2.1, 0], faixa: 2.4, boke: 0.6, ao: 0.12, vin: 0.36 }); };
 /** nem repara */
 const p25 = (c: Ctx): Saida => { const { tt } = c, at = (u: number) => escovaAt(u + 1.1), s = at(tt), al = pontaG(s, 0.9), cam: Cam = { p: [0.42 - 0.05 * tt, 1.36, 2.95], l: [-0.28, 1.4, 0.5], fov: 45, near: 0.05 }, L = fiosQ(al).slice(0, 260), q = cl((tt - 0.15) / 1.1), pend: Fita[] = [{ a: [0.62, 2.55, 0.35], m: [0.55 + 0.05 * Math.sin(tt * 4), mix(2.2, 1.75, q), 0.42], b: [0.42 + 0.07 * Math.sin(tt * 4), mix(2.0, 0.95, q * q), 0.45], w: 0.03 }];
-  return S(cam, <><QuartoN c={c} /><Fitas L={L} cam={cam.p} c={OURO} op={0.55} afina={0.5} /><Fitas L={pend} cam={cam.p} c="#6b5a48" op={0.9} o={11} /><EleP c={c} cam={cam} q={2048} at={at} /></>, { luz: <><LuzQuarto hora="noite" alvo={[-0.3, 1.2, 0.5]} /><pointLight position={[-0.2, 2.2, 0.9]} color="#ffc766" intensity={1.3} distance={4} decay={1.4} /></>, foco: [-0.45, 1.2, 0.8], faixa: 0.9, boke: 1, ao: 0.12, vin: 0.34 }); };
+  return S(cam, <><QuartoN c={c} /><Fitas L={L} cam={cam.p} c={OURO} op={0.55} afina={0.5} /><Fitas L={pend} cam={cam.p} c="#6b5a48" op={0.9} o={11} /><EleP c={c} cam={cam} q={2048} at={at} /></>, { luz: <><LuzQuarto hora="noite" alvo={[-0.3, 1.2, 0.5]} /><Claro x={1} /><pointLight position={[-0.2, 2.2, 0.9]} color="#ffc766" intensity={1.3} distance={4} decay={1.4} /></>, foco: [-0.45, 1.2, 0.8], faixa: 0.9, boke: 1, ao: 0.12, vin: 0.34 }); };
 
 // ================= 12 · O CELULAR DO TEO =================
 const TT0: World = { ...ABERTO, pos: [0.12, CAMA_T.y + 0.09 - (TEO.foot + TEO.leg) * TEO.k * 0.93, CAMA_T.z + 0.16], ry: 0 } as World, CEL: V3 = [0.02, 0.86, 0.28], MEIA_P: V3 = [0.5, 0.62, 0.18];
