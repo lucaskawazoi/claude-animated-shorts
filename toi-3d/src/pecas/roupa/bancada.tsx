@@ -3,6 +3,7 @@ import type { Peca } from "../Bancada";
 import type { Def } from "../../v4/atuar";
 import { HEROI, TURMA } from "../../elenco/gente";
 import * as M from "../../cidade/moradores";
+import { PECAS as mae } from "./bancada-mae";
 import { Boneco, DOBRA, Dobras, Fila } from "./boneco";
 import { HEROI_PIJAMA } from "./pijama";
 import { PoteNovo } from "./Pote";
@@ -21,4 +22,5 @@ export const PECAS: Peca[] = [
   ...([["moradores-1", [M.PADEIRO, M.MOTORISTA, M.MAQUINISTA, M.PREFEITO, M.BOMBEIROS[0]]], ["moradores-2", [M.PINTOR, M.PIPOQUEIRO, M.MAGICO, M.CARTEIRO, M.VELHINHO]], ["moradores-3", [M.DORRY, M.BROGY, M.DONA_GATO, M.MAE_TEO, M.DONA_PEDALINHO]], ["moradores-4", [M.GOLEIRO, M.CORREDORA, M.VARAL_ELA, M.VARAL_ELE, M.MAE_BEBE]]] as [string, Def[]][]).map(([nome, ds]): Peca => ({ nome, cx: [1.9, 1.3, 0.6], c: [0, 0.78, 0], ry: 0.12, alto: 0.08, nova: ({ t }) => <Fila ds={ds} t={t} passo={0.7} />, hoje: ({ t }) => <Fila ds={ds} t={t} passo={0.7} /> })),
   { nome: "moletom-costas", cx: [0.62, 0.6, 0.5], c: [0, 0.52, 0], ry: 0.3, alto: 0.2, nova: ({ t }) => <Boneco d={HEROI} ry={2.9} t={t} />, hoje: ({ t }) => <Boneco d={HEROI} ry={2.9} t={t} /> },
   ...lia,
+  ...mae,
 ];
