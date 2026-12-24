@@ -1,4 +1,5 @@
 // A MANADA: centenas de bichos correndo, uma malha repetida por espécie (corpo com cabeça) e outra para as pernas. Quem passa perto da lente é o `Quatro` inteiro, à parte.
+import { SOMBRA_LEVE } from "./pelo";
 import React from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -51,7 +52,8 @@ const peloM = (L: number, la: boolean) => { const m = new THREE.MeshStandardMate
     if (vF > .5) { vec3 q = vPp * ${la ? "vec3(26.)" : "vec3(62., 62., 17.)"} + ${la ? "2.2 * sin(vPp.yzx * 21.)" : "vec3(0.)"}, r = h33(floor(q)); float w = fwidth(q.x) + fwidth(q.y), lg = smoothstep(.8, 2.4, w), tu = h33(floor(vPp * 6.) + 5.).x; if (vH > 0. && (r.x * .9 + .25 < vH || length(fract(q) - .5) > mix(.68, .26, vH))) discard;
       diffuseColor.rgb *= mix(mix(.62, 1.12, vH), 1., lg * .6) * (.9 + .22 * mix(r.y, .5, lg) + .1 * (tu - .5)); }`)
     .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(.18, .95, vF);")
-    .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n if (vF > .5) normal = normalize(normal + .4 * (h33(floor(vPp * 15.) + 1.7) - .5));")
+    .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n if (vF > .5) normal = normalize(normal + .2 * sin(vPp.yzx * 27. + 1.9 * sin(vPp.zxy * 19. + vPp.yzx * 11.)));")
+    .replace("#include <shadowmap_pars_fragment>", SOMBRA_LEVE)
     .replace("#include <opaque_fragment>", "{ float bo = pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 2.4); outgoingLight += diffuseColor.rgb * bo * .4 * vF; }\n#include <opaque_fragment>"); }; m.customProgramCacheKey = () => `manada${L}${la}`; return amacia(m, "manada"); };
 let RAMP: THREE.Texture | undefined; const rampa = () => (RAMP ??= (() => { const t = new THREE.DataTexture(new Uint8Array([110, 165, 215, 255]), 4, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })());
 /** contorno: a mesma malha, inchada pela normal */
