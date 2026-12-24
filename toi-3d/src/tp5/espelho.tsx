@@ -7,6 +7,7 @@ import { G, canvasTex } from "../paint";
 import { arte2 } from "../pecas/arte";
 import { mat } from "../pecas/materia";
 import { EspelhoParque } from "../pecas/parque/espelho";
+import type { Modelo } from "../pecas/parque/moldura";
 import { GEO, TM, toonM } from "../v4/malha";
 import { PI, V3, cl, ease, mix, ns, rnd, sm } from "../v4/num";
 
@@ -66,7 +67,7 @@ const formaG = (W: number, H: number, forma: number) => { const P: THREE.Vector3
 const cacheG = new Map<string, any>(), memo = <T,>(k: string, f: () => T): T => { if (!cacheG.has(k)) cacheG.set(k, f()); return cacheG.get(k); };
 const PINTURA: [string, string, string][] = [["#a8505a", "#e8c987", "#7a3644"], ["#4f8f94", "#eedba8", "#35686f"], ["#6f5fae", "#e8c987", "#4c4080"], ["#b9895a", "#f4e6c2", "#8a6240"], ["#c08aa8", "#f0dcae", "#92637e"]];
 /** o espelho de parque: vidro, moldura pintada com friso, lâmpadas e pé. Origem no chão, no meio; o vidro olha para +z. `cai` = 0..1 tomba para a frente (sinal troca o lado) */
-type PE = { p: V3; ry?: number; W?: number; H?: number; forma?: 0 | 1 | 2; seed?: number; t: number; v?: Vidro; cai?: number; rz?: number; /** pendurado: inclina para baixo (rad), sem pé */ inc?: number; cor?: number; lampadas?: boolean; lod?: number; /** só a moldura: quem está atrás aparece pelo vão (cena 17) */ semVidro?: boolean };
+type PE = { modelo?: Modelo; p: V3; ry?: number; W?: number; H?: number; forma?: 0 | 1 | 2; seed?: number; t: number; v?: Vidro; cai?: number; rz?: number; /** pendurado: inclina para baixo (rad), sem pé */ inc?: number; cor?: number; lampadas?: boolean; lod?: number; /** só a moldura: quem está atrás aparece pelo vão (cena 17) */ semVidro?: boolean };
 export const Espelho: React.FC<PE> = (o) => arte2() ? <Novo {...o} /> : <Velho {...o} />;
 /** arte 2: a moldura e o vidro da oficina, com os bonecos do filme em camadas por cima da sala de verdade */
 const Novo: React.FC<PE> = ({ v = {}, lampadas = true, lod = 0, ...o }) => { const f = React.useContext(Ctx); return <EspelhoParque W={1} H={2.1} {...o} acende={lampadas ? 1 : 0} longe={lod > 1} v={{ ...v, A: v.k ? f[v.k] : null, B: v.kb ? f[v.kb] : null }} />; };

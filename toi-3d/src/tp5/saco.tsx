@@ -1,5 +1,7 @@
 // O saco de papel do TP5: geometria amassada em volta da cabeça (raio 0,5), boca em zigue-zague, topete por um furo, e a cara do dia
 // desenhada a giz de cera. Entra em `cabeca` do Ator, com o cabelo do herói desligado (`SACO`). A cara é função pura de `Traço` + tempo.
+import { arte2 } from "../pecas/arte";
+import { Saco as SacoNovo } from "../pecas/parque/saco";
 import React from "react";
 import * as THREE from "three";
 import type { G } from "../paint";
@@ -77,7 +79,9 @@ const tampa = (seed: number, sopro: number) => { const n = N, g = new THREE.Buff
   for (let i = 0; i < n; i++) I.push(0, 1 + i, 1 + ((i + 1) % n)); for (let r = 1; r < 4; r++) for (let i = 0; i < n; i++) { const a = 1 + (r - 1) * n + i, b = 1 + (r - 1) * n + ((i + 1) % n), c = a + n, d = b + n; I.push(a, c, b, b, c, d); } g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(U), 2)); g.setIndex(I); g.computeVertexNormals(); return g; };
 const tampaT = () => desenho("saco-tampa", 1, 1, 512, (g) => { papel(g, 1, 1); g.strokeStyle = "rgba(110,62,24,0.55)"; g.lineWidth = 0.009; for (const [a, b, c, d] of [[-0.46, -0.3, 0.46, -0.3], [-0.46, 0.3, 0.46, 0.3], [-0.46, -0.3, -0.2, 0], [-0.46, 0.3, -0.2, 0], [0.46, -0.3, 0.2, 0], [0.46, 0.3, 0.2, 0]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); } g.fillStyle = "#3a2210"; g.beginPath(); ell(g, 0.02, 0.0, 0.09, 0.075); g.fill(); });
 /** o saco. `sobe` levanta, `tomba` inclina (rad, [frente, lado]) como quem espia por baixo; `solto` = sem topete (saco voando) */
-export const Saco: React.FC<{ cara: Cara; t: number; seed?: number; sopro?: number; sobe?: number; tomba?: [number, number]; sx?: number; sz?: number; tu?: number; solto?: boolean; risco?: [number, number][]; ppu?: number; ol?: number; raio?: number }> = ({ raio = 1.12, cara, t, seed = 1, sopro = 0, sobe = 0, tomba = [0, 0], sx = 0, sz = 0, tu = 0, solto, risco, ppu = 420, ol = 1 }) => {
+type PS = { cara: Cara; t: number; seed?: number; sopro?: number; sobe?: number; tomba?: [number, number]; sx?: number; sz?: number; tu?: number; solto?: boolean; risco?: [number, number][]; ppu?: number; ol?: number; raio?: number; modelo?: number; gola?: number };
+export const Saco: React.FC<PS> = (o) => arte2() ? <SacoNovo {...o} /> : <SacoVelho {...o} />;
+const SacoVelho: React.FC<PS> = ({ raio = 1.12, cara, t, seed = 1, sopro = 0, sobe = 0, tomba = [0, 0], sx = 0, sz = 0, tu = 0, solto, risco, ppu = 420, ol = 1 }) => {
   const pele = React.useMemo(() => new Pele(ppu), [ppu]), S = Math.round(sopro * 10) / 10, gc = React.useMemo(() => corpo(seed, S), [seed, S]), gt = React.useMemo(() => tampa(seed, S), [seed, S]); pele.pinta(cara, Math.floor(t * 8) % 4, risco);
   return (<><group position={[0, sobe, 0]} rotation={[tomba[0], 0, tomba[1]]}><TM geo={gc} c="#ffffff" mat={pele.mat} ol={ol} /><TM geo={gt} c="#ffffff" mat={toonM("#ffffff", "body", tampaT())} ol={ol} />
     {solto ? null : <Raio p={[0.02, Y1 - 0.02, 0]} r={[sz * 0.6, 0, -0.14 - sx * 0.7]} s={raio} c={HEROI.hairC} b={0.25 + sx * 1.5 + tu} />}</group></>); };
