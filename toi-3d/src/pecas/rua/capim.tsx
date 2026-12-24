@@ -11,23 +11,16 @@ import { M, Obra, cor3, rnd } from "../../cidade/obra";
 import { UC } from "../../cidade/materia";
 import { bairro, ruas } from "../../cidade/quarteirao";
 import { miudeza } from "../../cidade/miudeza";
-import { alto } from "../../cidade/terreno";
 import { LUGARES } from "../../cidade/lugares/indice";
 import { RESERVA, RUAS } from "../../cidade/mapa";
 import { FRESTAS, eixo, naRua, trechos, vert } from "./chao";
+import { chaoEm } from "./serra";
 
 export const SEM_CAPIM: [number, number, number, number][] = [];
 const LADO = 6, ALCANCE = 28, PES = 21, uCap = { value: new THREE.Vector3() };
 /** parte dos pés que aparece a `d` metros */
 const dens = (d: number) => (d >= ALCANCE ? 0 : Math.min(1, (3.4 / Math.max(d, 0.1)) ** 1.35) * cl((ALCANCE - d) / 7));
 const DENS = /* glsl */ `float dens(float d) { return d >= ${ALCANCE}. ? 0. : min(1., pow(3.4 / max(d, .1), 1.35)) * clamp((${ALCANCE}. - d) / 7., 0., 1.); }`;
-
-// ---------------- a altura do chão desenhado (a malha, não a conta) ----------------
-const faixa = (a: number, b: number, f: (x: number) => number) => { const L = [a]; while (L[L.length - 1] < b) L.push(Math.min(b, L[L.length - 1] + f(L[L.length - 1]))); return L; };
-const GX = faixa(-820, 820, (x) => (Math.abs(x) < 60 ? 4 : x > -226 && x < -100 ? 2.6 : Math.abs(x) < 330 ? 7 : 22)), GZ = faixa(-980, 330, (z) => (z < -640 ? 24 : z < -204 ? 6 : z < -126 ? 2.4 : z < 130 ? 10 : 9)), HM = new Map<number, number>();
-const acha = (L: number[], v: number) => { let a = 0, b = L.length - 2; while (a < b) { const m = (a + b + 1) >> 1; if (L[m] <= v) a = m; else b = m - 1; } return a; }, H = (i: number, j: number) => { const k = i * 4096 + j; let h = HM.get(k); if (h === undefined) { h = alto(GX[i], GZ[j]); HM.set(k, h); } return h; };
-/** [altura, inclinação para cima da normal, altura do meio do quadrado (é ela que escolhe a matéria)] */
-export const chaoEm = (x: number, z: number): [number, number, number] => { const i = acha(GX, x), j = acha(GZ, z), dx = GX[i + 1] - GX[i], dz = GZ[j + 1] - GZ[j], u = (x - GX[i]) / dx, v = (z - GZ[j]) / dz, A = H(i, j), B = H(i, j + 1), C = H(i + 1, j + 1), D = H(i + 1, j), sx = v >= u ? C - B : D - A, sz = v >= u ? B - A : C - D; return [A + u * sx + v * sz, 1 / Math.hypot(sx / dx, 1, sz / dz), (A + B + C + D) / 4]; };
 
 // ---------------- o que já está no chão ----------------
 /** por quadradinho: `oc` 1 = tem coisa pousada, 2 = laje; `ya` = altura da laje ou do gramado que um lugar desenhou; `co` = cor desse gramado (< 0 = não há) */

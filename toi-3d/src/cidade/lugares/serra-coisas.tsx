@@ -8,6 +8,7 @@ import { GEO, Seg, TM, Traco, desenho, toonM } from "../../v4/malha";
 import { At, Multidao, Passo } from "../gente";
 import { matCidade, matTraco } from "../malhas";
 import { arte2 } from "../../pecas/arte";
+import { locoL, vagaoL } from "../../pecas/rua/trem";
 import { TL } from "../mapa";
 import { M, Obra, cor3, fecha, guarda, rnd } from "../obra";
 import { alto, noTrilho } from "../terreno";
@@ -64,7 +65,7 @@ const PISO = 0.86, J0 = 1.52, J1 = 2.82, TETO = 3.1, W = 2.5, JX = [-2.02, 0, 2.
 const COR: [string, string][] = [["#ff7fae", "#ffd23f"], ["#ffc42e", "#e8453b"], ["#17a38f", "#fff2d0"], ["#8a55dd", "#ffb52e"], ["#ff7a4d", "#fff2d0"], ["#2f7df0", "#ffd23f"], ["#38c06a", "#ff7fae"], ["#e8453b", "#fff2d0"], ["#4f60dd", "#ff8a1f"]];
 const tetoG = () => guarda("teto-vagao", () => { const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 20, 1, false, 0, PI); g.rotateZ(PI / 2); g.rotateX(-PI / 2); return g; });
 const roda = (o: Obra, x: number, z: number, r: number, c = "#ffd23f") => { const e: V3 = [PI / 2, 0, 0]; o.geo(guarda("roda", () => new THREE.CylinderGeometry(0.5, 0.5, 1, 20)), [x, r, z], [2 * r, 0.14, 2 * r], "#4a4470", { m: M.metal, r: e, ol: 0.03 }); o.geo(guarda("roda", () => new THREE.CylinderGeometry(0.5, 0.5, 1, 20)), [x, r, z + Math.sign(z) * 0.06], [1.35 * r, 0.1, 1.35 * r], c, { r: e, ol: 0.02 }); };
-export const vagao = (i: number) => (o: Obra) => { const [c, c2] = COR[i - 1], hx = LV / 2, quente = { m: M.luz, k: [0, 0.62] as [number, number], ol: 0 };
+export const vagao = (i: number) => (o: Obra) => { if (o.v2) return vagaoL(o, i, COR[i - 1], { LV, PISO, J0, J1, TETO, W, JX, JL }); const [c, c2] = COR[i - 1], hx = LV / 2, quente = { m: M.luz, k: [0, 0.62] as [number, number], ol: 0 };
   o.cx([0, 0.66, 0], [LV - 0.2, 0.24, 1.9], "#3b3560", { m: M.metal }); o.cx([0, PISO - 0.06, 0], [LV, 0.12, W], "#b9825a", { m: M.madeira }); o.cx([hx + 0.25, 0.7, 0], [0.5, 0.14, 0.2], "#3b3560", { m: M.metal }); for (const x of [-2.1, -1.3, 1.3, 2.1]) for (const z of [-0.8, 0.8]) roda(o, x, z, 0.4, c2);
   for (const z of [-1, 1]) { const Z = z * (W / 2 - 0.05); o.cx([0, (PISO + J0) / 2 - 0.08, Z], [LV, J0 - PISO + 0.16, 0.12], c, { m: M.madeira, uv: 1.2 }); o.cx([0, J0 - 0.03, Z + z * 0.05], [LV + 0.04, 0.09, 0.13], c2, { ol: 0.02 }); o.cx([0, PISO + 0.1, Z + z * 0.045], [LV + 0.02, 0.07, 0.07], c2, { ol: 0.015 }); o.cx([0, (J1 + TETO) / 2, Z], [LV, TETO - J1, 0.12], c, { m: M.liso });
     for (const [a, b] of [[-hx, JX[0] - JL / 2], [JX[0] + JL / 2, JX[1] - JL / 2], [JX[1] + JL / 2, JX[2] - JL / 2], [JX[2] + JL / 2, hx]]) o.cx([(a + b) / 2, (J0 + J1) / 2, Z], [b - a, J1 - J0, 0.13], c);
@@ -78,7 +79,7 @@ export const vagao = (i: number) => (o: Obra) => { const [c, c2] = COR[i - 1], h
   for (const z of [-1, 1]) { o.barra([-hx + 0.2, 2.86, z * 0.78], [hx - 0.2, 2.86, z * 0.78], 0.02, "#ffd23f", { m: M.metal, ol: 0.008 }, 6); for (let k = 0; k < 3; k++) if (rnd(i * 5 + k + z) > 0.35 && !(i === 1)) o.cx([-2 + 2 * k + 0.3 * rnd(i + k), 2.93, z * 0.93], [0.7, 0.24, 0.34], ["#a8623c", "#ff7fae", "#3d7be0", "#38c06a"][Math.floor(rnd(i * 3 + k) * 4)], { ol: 0.015 }); }
   if (i === 9) { o.cx([-hx - 0.45, PISO - 0.05, 0], [0.9, 0.12, W - 0.2], "#b9825a", { m: M.madeira }); for (const z of [-1.1, 0, 1.1]) o.barra([-hx - 0.85, PISO, z], [-hx - 0.85, PISO + 0.85, z], 0.035, "#ffd23f", { m: M.metal, ol: 0.012 }); o.barra([-hx - 0.85, PISO + 0.85, -1.1], [-hx - 0.85, PISO + 0.85, 1.1], 0.04, "#ffd23f", { m: M.metal, ol: 0.012 }); o.esf([-hx - 0.2, 2.9, 0.9], 0.26, "#ff5a4a", { m: M.luz, k: [0, 1.4], ol: 0.015 }); } };
 const cilX = () => guarda("cil-x", () => { const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 28); g.rotateZ(PI / 2); return g; });
-export const locomotiva = (o: Obra) => { const V = "#e8453b", V2 = "#17a38f", Y = "#ffd23f", P = "#2b2a4a", ouro = { m: M.metal, ol: 0.02 };
+export const locomotiva = (o: Obra) => { if (o.v2) return locoL(o); const V = "#e8453b", V2 = "#17a38f", Y = "#ffd23f", P = "#2b2a4a", ouro = { m: M.metal, ol: 0.02 };
   o.cx([0, 0.72, 0], [6.6, 0.26, 1.8], P, { m: M.metal }); o.geo(cilX(), [0.75, 1.85, 0], [3.9, 1.75, 1.75], V, { ol: 0.045 }); for (const x of [-0.7, 0.55, 1.8]) o.geo(cilX(), [x, 1.85, 0], [0.13, 1.82, 1.82], Y, ouro); o.geo(cilX(), [2.95, 1.85, 0], [0.75, 1.62, 1.62], P, { m: M.metal, ol: 0.045 }); o.geo(cilX(), [3.36, 1.85, 0], [0.1, 1.2, 1.2], Y, ouro); o.geo(cilX(), [3.44, 1.85, 0], [0.1, 0.96, 0.96], P, { ol: 0.02 });
   o.cil([2.6, 2.55, 0], 0.2, 0.26, 0.75, P, { m: M.metal, ol: 0.035 }, 18); o.cil([2.6, 3.25, 0], 0.27, 0.5, 0.42, V2, { ol: 0.035 }, 20); o.cil([2.6, 3.66, 0], 0.5, 0.5, 0.09, Y, ouro, 20); o.esf([1.2, 2.72, 0], [0.75, 0.72, 0.75], Y, { m: M.metal, ol: 0.03 }); o.cil([0.1, 2.6, 0], 0.09, 0.09, 0.5, Y, ouro); o.cil([0.1, 3.08, 0], 0.14, 0.05, 0.2, Y, ouro);
   o.cil([3.1, 2.65, 0], 0.05, 0.05, 0.16, P, { ol: 0.015 }); o.esf([3.3, 2.92, 0], 0.46, Y, { m: M.metal, ol: 0.03 }); o.geo(cilX(), [3.5, 2.92, 0], [0.1, 0.36, 0.36], "#fff6cf", { m: M.luz, k: [0, 1.5], ol: 0 });
