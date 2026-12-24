@@ -8,6 +8,7 @@ import { P0 } from "../v4/util-l2";
 import { Sol } from "../v4/luz";
 import * as G from "./gente";
 import * as A from "./adultos";
+import * as RV from "./rivais";
 import { PROFA } from "../tp2b/gente";
 import { corpoTurma } from "./turma-corpo";
 import * as M from "../cidade/moradores";
@@ -27,6 +28,7 @@ export const folha = (cels: Cel[], cols: number, fundo = "#8fd3c8", passo = 1.32
   return { arte: ARTE.v, cam, luz: <Sol alvo={[0, 0, 0]} r={Math.max(W, H) * 0.62} />, faixa: 60, boke: 0, ao: 0.1, vin: 0, nos: (<><mesh position={[0, 0, -4]}><planeGeometry args={[60, 40]} /><meshBasicMaterial color={fundo} /></mesh>{cels.map(({ d, p, ry = 0, corpo }, i) => { const x = (i % cols - (cols - 1) / 2) * passo, y = ((lins - 1) / 2 - Math.floor(i / cols)) * alt - 0.06 - (alt - 1.36) / 2 + (corpo ? 0.73 : 0); return <Vivo key={i} soCabeca={!corpo} d={{ ...d, id: `${d.id}~${i}` }} at={() => ({ p: P0(p ?? F.neutro), w: { pos: [x, y - (d.foot + d.leg * 0.95 + d.torso + 0.48 * d.headK + d.neck), 0] as V3, ry, k: 1 } })} t={0} t0={0} cam={cam.p} q={900} seed={1} vida={0} />; })}</>) }; };
 const T = (i: number): [Def, Def] => [{ ...G.TURMA_ANTES[i], id: `${G.TURMA_ANTES[i].id}-antes` }, G.TURMA[i]];
 export const PARES: Record<string, [Def, Def]> = { heroi: [{ ...G.HEROI, id: "heroi-antes" }, G.HEROI], avo: [A.AVO_ANTES, A.AVO], gil: [A.GIL_ANTES, A.GIL], mae: [A.MAE_ANTES, A.MAE], nora: [A.NORA_ANTES, A.NORA], lia: [G.LIA_ANTES, G.LIA], teo: [G.TEO_ANTES, G.TEO], duda: [G.DUDA_ANTES, G.DUDA],
+  caio: [RV.RIVAIS_ANTES.caio, RV.CAIO], breno: [RV.RIVAIS_ANTES.breno, RV.BRENO], tadeu: [RV.RIVAIS_ANTES.tadeu, RV.TADEU], iris: [RV.RIVAIS_ANTES.iris, RV.IRIS],
   bia: T(0), davi: T(1), ravi: T(3), cora: T(4), leo: T(5), mel: T(6), gui: T(7), yuki: T(8), beto: T(9), profa: [{ ...PROFA, id: "profa-antes", pessoa: corpoTurma("profa"), face: { ...PROFA.face, proprio: undefined } }, PROFA] };
 const Z: Def = morador("zeladora", { ...PROFA, id: "zeladora", top: "#38a06a", topD: "#237048", legs: "#4b5b8a", hair: "coque", hairC: "#5a3018", hairD: "#3b1d0d", band: "#ffd23f" });
 const sem = (d: Def): [Def, Def] => [{ ...d, id: `${d.id}-antes`, pessoa: corpoTurma(d.id.replace(/^m-/, "")), face: { ...d.face, ...(d.face.antes ?? {}), antes: undefined, proprio: undefined } }, d];
