@@ -21,6 +21,6 @@ const teo = (u: number): S => ({ p: u < 3 ? AMIGO.espera(u) : seq(u - 3, [[0, [F
 const duda = (u: number): S => ({ p: u < 3.2 ? FILA.espera(u) : FILA.ri(u - 3.2), w: { pos: [1.35, 0, 0.1], ry: -0.35 } });
 const f = (c: Ctx): Saida => { const cam: Cam = { p: [-0.2, 0.95, 5.4], l: [-0.2, 0.72, 0], fov: 26 }, k = { t: c.tt, t0: 0, cam: cam.p, q: 1200 }; return { cam, foco: [0, 0.8, 0], faixa: 3, boke: 1, ao: 0.16, luz: <Sol alvo={[0, 0.7, 0]} r={3} />, nos: (<>{CHAO}
   <Vivo d={HEROI} at={voce} {...k} seed={1} /><Vivo d={LIA} at={lia} {...k} seed={2} costas={<MochilaLia />} /><Vivo d={TEO} at={teo} {...k} seed={3} /><Fone d={TEO} s={teo(c.tt)} /><Vivo d={DUDA} at={duda} {...k} seed={4} /><SucoNaMao d={DUDA} s={duda(c.tt)} /></>) }; };
-const PL: Plano[] = [{ id: "ex-1", t0: 0, f }];
+export const PL: Plano[] = [{ id: "ex-1", t0: 0, f }];
 export const FIMEX = 6;
 export const ElencoEx: React.FC<{ leve?: boolean; lista?: number[] }> = (p) => <Filme planos={PL} fim={FIMEX} {...p} />;

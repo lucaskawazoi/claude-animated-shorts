@@ -12,6 +12,7 @@ import { Sol } from "../v4/luz";
 import { Fita, Halo } from "./fios";
 import { arte2 } from "../pecas/arte";
 import { PilarNovo, PonteNova } from "../pecas/ferro/ponte";
+import { RioNovo } from "../pecas/ferro/rio";
 
 export const PISO = 8.03, VIGA = 9.2, PISTA = 9.96, ZF = -0.36, ZT = -5.2;
 export const rnd = (n: number) => { const x = Math.sin(n * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
@@ -26,7 +27,7 @@ export const fiosCidade = (n: number, T: V3, w: [number, number] = [0.02, 0.09],
 
 const aguaT = () => { const t = desenho("tp2b-agua", 16, 16, 64, (g: G) => { g.fillStyle = "#1c2f8e"; g.fillRect(-8, -8, 16, 16); for (let i = 0; i < 260; i++) { g.fillStyle = ["rgba(120,150,255,0.35)", "rgba(255,214,120,0.34)", "rgba(20,24,90,0.5)"][i % 3]; const x = (rnd(i) - 0.5) * 16, y = (rnd(i * 3) - 0.5) * 16, w = 0.3 + 1.1 * rnd(i * 5); g.beginPath(); g.ellipse(x, y, w, 0.035 + 0.05 * rnd(i * 7), 0, 0, PI * 2); g.fill(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 let AG: THREE.Texture | null = null;
-export const Rio: React.FC<{ t: number }> = ({ t }) => { AG ??= (() => { const c = aguaT().clone(); c.repeat.set(5, 14); c.needsUpdate = true; return c; })(); AG.offset.set(0.004 * Math.sin(t), t * 0.012); return <mesh rotation={[-PI / 2, 0, 0]} receiveShadow><planeGeometry args={[70, 260, 14, 40]} /><primitive object={toonM("#ffffff", "soft", AG)} attach="material" /></mesh>; };
+export const Rio: React.FC<{ t: number }> = ({ t }) => { if (arte2()) return <RioNovo t={t} noite={1} />; AG ??= (() => { const c = aguaT().clone(); c.repeat.set(5, 14); c.needsUpdate = true; return c; })(); AG.offset.set(0.004 * Math.sin(t), t * 0.012); return <mesh rotation={[-PI / 2, 0, 0]} receiveShadow><planeGeometry args={[70, 260, 14, 40]} /><primitive object={toonM("#ffffff", "soft", AG)} attach="material" /></mesh>; };
 
 /** treliça de um lado, em z */
 const Trelica: React.FC<{ z: number; fina?: boolean }> = ({ z, fina }) => (<>
@@ -44,7 +45,7 @@ export const Ponte: React.FC<React.ComponentProps<typeof PonteNova>> = (p) => (a
 export const Cidade: React.FC<{ t: number; luz?: number; semRio?: boolean }> = ({ t, luz = 1, semRio }) => (<><Ceu alto="#171056" baixo="#5a3fb0" nuvens={false} t={t} />
   {Array.from({ length: 70 }, (_, i) => <mesh key={i} geometry={GEO.sphL} material={emis("#dfe3ff")} position={[(rnd(i) - 0.5) * 420, 70 + 120 * rnd(i * 3), -210 + 30 * rnd(i * 5)]} scale={0.5 + 0.7 * rnd(i * 7)} />)}
   {[[-120, -150, 90], [-30, -190, 120], [80, -170, 100], [150, -120, 80]].map(([x, z, w], i) => <mesh key={i} geometry={GEO.sph} material={toonM(["#2d2478", "#251d68", "#2f267c", "#2a2172"][i], "soft")} position={[x, 0, z]} scale={[w * 1.6, w * 0.42, 50]} />)}
-  {semRio ? null : <Rio t={t} />}{[-1, 1].map((s) => <React.Fragment key={s}><mesh position={[s * 91, 1.5, -40]} receiveShadow><boxGeometry args={[120, 3, 240]} /><primitive object={toonM("#4a4296", "soft")} attach="material" /></mesh><Cx s={[0.8, 1, 240]} p={[s * 31.2, 3.1, -40]} c="#7a70c4" rd={0.05} /></React.Fragment>)}
+  {semRio ? null : <Rio t={t} />}{[-1, 1].map((s) => <React.Fragment key={s}><mesh position={[s * 91, 1.5, -40]} receiveShadow><boxGeometry args={[120, 3, 240]} /><primitive object={toonM("#4a4296", "soft")} attach="material" /></mesh>{arte2() ? null : <Cx s={[0.8, 1, 240]} p={[s * 31.2, 3.1, -40]} c="#7a70c4" rd={0.05} />}</React.Fragment>)}
   {PREDIOS.map((q, i) => <Predio key={i} p={q.p} n={q.n} w={q.w} d={q.d} c={q.c} luz={luz} />)}</>);
 export const LuzPonte: React.FC<{ alvo: V3; r?: number; k?: number; T?: V3; brilho?: number }> = ({ alvo, r = 3, k = 1, T, brilho = 1 }) => (<><Sol alvo={alvo} r={r} far={90} dir={[-0.4, 0.75, 0.9]} cor="#c9ccff" i={1.7 * k} amb={1.45 * k} ceu="#a9b0ff" chao="#7a66e0" />{T ? <pointLight position={[T[0], T[1] + 0.35, T[2] + 0.75]} color="#ffc94a" intensity={3.4 * brilho} distance={5} /> : null}</>);
 export { Halo };
