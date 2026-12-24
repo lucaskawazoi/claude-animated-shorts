@@ -4,7 +4,7 @@ import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
 import { Def, F, Pose, PoseP, corre, seq } from "../v4/cena-util";
 import { P0 } from "../v4/util-l2";
 import { PI, V3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
-import { Ciscos, Estalo, Estrelas, Poeira, tremor } from "../v4/efeitos";
+import { Ciscos, Estalo, Estrelas, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { GEO, TM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { BIGODE_A, BIGODE_B, GIL_MENINO, HEROI, LIA, MARIDO_MOCO, OSVALDO, PIPOCA, Pipoca, VOZINHA, visto } from "./gente5";

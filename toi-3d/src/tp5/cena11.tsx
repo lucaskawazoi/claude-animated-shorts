@@ -3,7 +3,7 @@ import React from "react";
 import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
 import { F, Pose, PoseP, seq } from "../v4/cena-util";
 import { PI, V3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
-import { Ciscos, Poeira } from "../v4/efeitos";
+import { Ciscos } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { HEROI, LIA } from "./gente5";
 import { Pano } from "./espelho";
 import { PAINEIS, Painel, lugarDe } from "./lugar-espelhos";

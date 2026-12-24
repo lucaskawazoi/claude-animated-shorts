@@ -12,7 +12,7 @@ import { W3, fala } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
 import { Cx, Banco as BancoV, Vaso } from "../v4/mundo";
-import { Poeira } from "../v4/efeitos";
+import { Poeira } from "./poeira5";
 import { Sol } from "./luz5";
 import { ParedeVao } from "../v4/quarto";
 import { comum } from "../v4/gente-fila";

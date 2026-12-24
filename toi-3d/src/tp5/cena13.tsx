@@ -8,7 +8,7 @@ import { F, Pose, PoseP, World, seq, soma, solve } from "../v4/cena-util";
 import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, mix, mix3, ns, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
-import { Ciscos, Estalo, Poeira, tremor } from "../v4/efeitos";
+import { Ciscos, Estalo, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { DUDA } from "../elenco/gente";
 import { IRMA } from "../elenco/lia";
 import { comum } from "../v4/gente-fila";

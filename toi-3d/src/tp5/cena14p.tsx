@@ -7,7 +7,7 @@ import { F, PoseP, seq } from "../v4/cena-util";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { Vivo } from "../v4/palco";
 import { toonM } from "../v4/malha";
-import { Poeira, tremor } from "../v4/efeitos";
+import { tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { IRMA } from "../elenco/lia";
 import { BROGY, CARTEIRO, DORRY, MAE_BEBE, MAGICO, PADEIRO, PIPOQUEIRO } from "../cidade/moradores";
 import { LIA, MOCA } from "./gente5";

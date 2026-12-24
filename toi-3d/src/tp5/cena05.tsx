@@ -9,7 +9,7 @@ import { W3, viva } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
-import { Estalo, Poeira } from "../v4/efeitos";
+import { Estalo } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { SENTA } from "../v4/util-l2";
 import { VOCE } from "../elenco/heroi";
 import { PROFESSOR, AD_GIL } from "../elenco/gil";

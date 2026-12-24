@@ -3,7 +3,9 @@ import React from "react";
 import { Vivo } from "../v4/palco";
 import * as THREE from "three";
 import { Def, Pose, World, solve, viva } from "../v4/atuar";
-import { GEO, TM, toonM } from "../v4/malha";
+import { GEO, TM, desenho, toonM } from "../v4/malha";
+import { P, superficie } from "../pecas/formas";
+import { arte2 } from "../pecas/arte";
 import { V3, cl, ns } from "../v4/num";
 import { AVO, DUDA, GIL, HEROI, LIA, MAE, NORA, TEO, TURMA } from "../elenco/gente";
 import { CARAS, Cara, Saco } from "./saco";
@@ -43,7 +45,11 @@ export const Pipoca: React.FC<{ t: number; ofega?: number }> = ({ t, ofega = 1 }
   <TM geo={GEO.sph} c="#fff1dc" mk="skin" p={[0, -0.2, 0.42]} s={[0.46, 0.34, 0.36]} /><TM geo={GEO.sphM} c="#2a1a24" p={[0, -0.1, 0.6]} s={[0.17, 0.12, 0.1]} /><TM geo={GEO.sph} c="#ff7f8f" p={[0.05, -0.36 - 0.03 * h, 0.5]} r={[0.5, 0, 0.1]} s={[0.15, 0.22 + 0.05 * h, 0.05]} ol={0.8} />
   <TM geo={GEO.sph} c="#c9822f" p={[0.22, 0.13, 0.36]} s={[0.26, 0.28, 0.12]} noOl /></>); };
 /** a pasta de dente que ninguém sabe que tem: onde, no rosto (graus de azimute, altura) */
-export const PastaQueixo: React.FC<{ az?: number; y?: number; s?: number; r?: number }> = ({ az = 12, y = -0.34, s = 1, r = 0.3 }) => { const a = (az * Math.PI) / 180, k = Math.sqrt(Math.max(0.02, 0.262 - y * y)), P = (dx: number, dy: number, q: number): [V3, V3] => [[Math.sin(a + dx) * k * 1.0, y + dy, Math.cos(a + dx) * k * 1.0], [0.1 * q * s, 0.075 * q * s, 0.045 * s]];
+const listrasT = () => desenho("tp5-pasta-dente", 1, 1, 256, (g: any) => { g.fillStyle = "#ffffff"; g.fillRect(-0.5, -0.5, 1, 1); for (const [y, c] of [[-0.34, "#35c4b4"], [-0.02, "#ff6f7f"], [0.3, "#35c4b4"]] as [number, string][]) { g.fillStyle = c; g.fillRect(-0.5, y - 0.07, 1, 0.14); } }, 512);
+/** a pasta de dente na arte 2: um fio listrado, espremido, que acompanha a curva do queixo */
+const pastaG = () => superficie("tp5-pasta-fio", (u, v) => { const x = (v - 0.5) * 0.3, e = Math.sqrt(Math.max(0, 1 - Math.abs(2 * v - 1) ** 3.2)), a = u * 2 * Math.PI, yc = 0.034 * Math.sin(v * 9.4 + 0.6) - 0.01, th = x / 0.5; return [0.5 * Math.sin(th) + 0, yc + 0.034 * e * (1 + 0.12 * Math.sin(v * 26)) * Math.sin(a), 0.5 * Math.cos(th) - 0.5 + 0.012 + 0.026 * e * Math.cos(a)]; }, 28, 60);
+export const PastaQueixo: React.FC<{ az?: number; y?: number; s?: number; r?: number }> = (o) => { if (!arte2()) return <PastaQueixoV {...o} />; const { az = 12, y = -0.34, s = 1, r = 0.3 } = o, a = (az * Math.PI) / 180, Y = y + 0.05, k = Math.sqrt(Math.max(0.02, 0.245 - Y * Y)); return <group position={[Math.sin(a) * k, Y, Math.cos(a) * k]} rotation={[0, a, 0]}><group rotation={[Math.asin(Math.max(-1, Y / 0.5)) * -1, 0, r]} scale={s * 0.9}><P geo={pastaG()} m="cera" o={{ map: listrasT(), uv: [1, 1], r: [0.1, 0.25] }} traco={0.35} /></group></group>; };
+const PastaQueixoV: React.FC<{ az?: number; y?: number; s?: number; r?: number }> = ({ az = 12, y = -0.34, s = 1, r = 0.3 }) => { const a = (az * Math.PI) / 180, k = Math.sqrt(Math.max(0.02, 0.262 - y * y)), P = (dx: number, dy: number, q: number): [V3, V3] => [[Math.sin(a + dx) * k * 1.0, y + dy, Math.cos(a + dx) * k * 1.0], [0.1 * q * s, 0.075 * q * s, 0.045 * s]];
   return <>{[[0, 0, 1], [0.17, 0.035, 0.7], [-0.12, -0.045, 0.6]].map(([x, h, q], i) => { const [p, sc] = P(x, h, q); return <mesh key={i} geometry={GEO.sphL} material={toonM(i ? "#eafaff" : "#ffffff", "skin", undefined, { em: "#cfeeff", ei: 0.25 })} position={p} rotation={[0, a, r]} scale={sc} />; })}<TM geo={GEO.sphL} c="#dff5ff" p={P(0, 0, 1)[0]} s={[0.115 * s, 0.09 * s, 0.03]} r={[0, a, r]} ol={0.5} /></>; };
 /** prende qualquer coisa na cabeça de quem não aceita `cabeca` (mãe, avó, Gil, dona Nora): mesmos `d`, `at`, `t`, `seed`, `vida` do boneco. Unidades da cabeça (raio 0,5) */
 export const NaCabeca: React.FC<{ d: Def; at: At; t: number; seed?: number; vida?: number; children: React.ReactNode }> = ({ d, at, t, seed = 0, vida = 1, children }) => { const s = at(t), p = viva(s.p, t, seed, vida), j = solve(d, p, s.w); return <group matrixAutoUpdate={false} matrix={j.root.clone().multiply(new THREE.Matrix4().compose(j.head, j.qh, new THREE.Vector3(d.headK, d.headK, d.headK)))}>{children}</group>; };

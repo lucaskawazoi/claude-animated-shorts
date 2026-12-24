@@ -13,7 +13,7 @@ import { Sol } from "./luz5";
 import type { Cam, Ctx, Saida } from "../v4/palco";
 import { Def, F, M, P, PoseP, corre, seq, solve, soma } from "../v4/cena-util";
 import { W, both, mundo } from "../v4/util-l2";
-import { Poeira, tremor } from "../v4/efeitos";
+import { tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { comum } from "../v4/gente-fila";
 import { PomboVoa } from "../v4/lugar-rua";
 import { Cozinha, LuzCozinha, MESA } from "./cozinha5";

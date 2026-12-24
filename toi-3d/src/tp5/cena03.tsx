@@ -9,7 +9,7 @@ import { dia } from "./luz5";
 import { GEO, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
 import { Cx, Mochila } from "../v4/mundo";
 import { Pao } from "../v4/coisas-l3";
-import { Ciscos, Poeira, tremor } from "../v4/efeitos";
+import { Ciscos, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { Facho } from "../v4/cabine";
 import { NaMao } from "../tp2b/coisas-c02";
 import { TURMA } from "../elenco/gente";

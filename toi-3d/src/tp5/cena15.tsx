@@ -11,7 +11,7 @@ import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
-import { Ciscos, Poeira } from "../v4/efeitos";
+import { Ciscos } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { AvoE, GilE } from "../elenco/objetos-adultos";
 import { IRMA } from "../elenco/lia";
 import { BROGY, CARTEIRO, DONA_GATO, DORRY, MAE_BEBE, MAGICO, MOTORISTA, PADEIRO, PASSANTES, PIPOQUEIRO, PREFEITO } from "../cidade/moradores";

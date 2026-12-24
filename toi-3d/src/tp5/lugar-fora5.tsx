@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
-import { Poeira } from "../v4/efeitos";
+import { Poeira } from "./poeira5";
 import { ancora } from "../cidade/mapa";
 import { Espelho, Pano, Vidro } from "./espelho";
 

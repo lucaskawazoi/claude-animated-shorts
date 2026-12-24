@@ -11,7 +11,7 @@ import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
-import { Estalo, Poeira, tremor } from "../v4/efeitos";
+import { Estalo, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { Ampulheta, Gato } from "../v4/coisas";
 import { BolhaL } from "../v4/lugar-banco";
 import { comum } from "../v4/gente-fila";

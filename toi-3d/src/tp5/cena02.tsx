@@ -1,4 +1,6 @@
 // TP5 · cena 02 (casa, antes do vento). A linha n desta cena é `em(2, n)`; direção em `topete-ep2/linha/tp5/direcao.md`. Todo instante sai da fala.
+import { Pele5 } from "./luz5";
+import { Quepe5N } from "./cenas2";
 import { Borracha5, Cama02k, Caneca5, FANTASIAS, Lapis02, Lugar02b2, Lugar02f, Muro5, PanoColher5, Parada5, Pente5, Pingo5, Prova5, Tampos02c2, Ursinho5 } from "./cenas2";
 import { Caixa } from "../pecas/formas";
 import { Bolsa } from "../pecas/parque/multidao";
@@ -20,7 +22,7 @@ import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { ArbustoA as Arbusto, ArvoreA as Arvore, CasaA as Casa } from "./rua-noite";
 import { Gato, Toldo } from "../v4/coisas";
-import { NaLente, Poeira, tremor } from "../v4/efeitos";
+import { NaLente, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { Criado, Poster } from "../v4/quarto";
 import { CabinePano, CercaMolhada, ChafarizPano, LojaPano, PadariaPano, chaoMolhado } from "./cidade-panos";
 import { Copo5, MesaDesenho5, Novelo5 } from "./mesa5";
@@ -122,7 +124,7 @@ const QuintalPeixe: React.FC<{ t: number; perto?: boolean }> = ({ t, perto }) =>
   {perto ? null : <><mesh position={[-1.35, 0.012, 0.75]} rotation={[-PI / 2, 0, 0]} scale={[1.4, 0.6, 1]} material={toonM("#a9c6e6", "soft")}><circleGeometry args={[0.3, 32]} /></mesh><mesh position={[-1.27, 0.02, 0.76]} rotation={[-PI / 2, 0, 0.5]} material={toonM("#ffffff", "soft", rep(xadT("#ff7fae"), 2))} receiveShadow><planeGeometry args={[0.5, 0.3]} /></mesh><group position={[-1.4, 0.06, 0.72]}><TM geo={GEO.sph} c="#ffd23f" p={[0, 0, 0]} s={[0.15, 0.1, 0.1]} /><TM geo={GEO.sph} c="#ffd23f" p={[0.06, 0.07, 0]} s={0.08} /><TM geo={GEO.cone} c="#ff8a3c" p={[0.115, 0.07, 0]} r={[0, 0, -PI / 2]} s={[0.03, 0.04, 0.03]} /></group></>}
   {/* covinha, montinho e a plaquinha de palito com um peixe riscado */}<TM geo={GEO.sph} c="#7a4a30" p={[CX[0] + 0.34, 0.02, CX[2] - 0.06]} s={[0.34, 0.2, 0.26]} /><mesh position={[CX[0], 0.013, CX[2]]} rotation={[-PI / 2, 0, 0]} scale={[1.3, 0.8, 1]} material={toonM("#4a2a20", "soft")}><circleGeometry args={[0.14, 32]} /></mesh><group position={[CX[0] - 0.3, 0, CX[2] - 0.12]} rotation={[-0.1, 0.1, 0.07]}><Seg a={[0, 0, 0]} b={[0, 0.3, 0]} r={0.014} c="#e8c48a" /><Cx s={[0.24, 0.13, 0.018]} p={[0, 0.29, 0.012]} c="#f3d9a8" rd={0.02} /><mesh position={[-0.02, 0.29, 0.023]} material={AZ}><circleGeometry args={[0.035, 20]} /></mesh><mesh position={[0.035, 0.29, 0.023]} rotation={[0, 0, PI / 2]} material={AZ}><circleGeometry args={[0.03, 3]} /></mesh></group></Traco.Provider>);
 const AZ = toonM("#ff8a3c", "soft");
-const LuzChuva: React.FC<{ alvo: V3; r?: number }> = ({ alvo, r = 2 }) => <>{dia(alvo, r, { i: 1.35, amb: 1.72, cor: "#dfe6ff", ceu: "#d5defa", chao: "#b9c4d6", dir: [-0.4, 1.1, 0.8] })}</>;
+const LuzChuva: React.FC<{ alvo: V3; r?: number }> = ({ alvo, r = 2 }) => <>{dia(alvo, r, { i: 1.35, amb: 1.72, cor: "#dfe6ff", ceu: "#d5defa", chao: "#b9c4d6", dir: [-0.4, 1.1, 0.8] })}<Pele5 e={0.84} volta={0.95} quente={0.9} /></>;
 /** o véu de guardanapo da Lia */
 const Guardanapo: React.FC = (p) => (arte2() ? <Guardanapo5 {...(p as any)} /> : <GuardanapoAntigo {...p} />);
 const GuardanapoAntigo: React.FC = () => <><mesh geometry={GEO.hemi} material={toonM("#ffffff", "soft", rep(xadT("#ff9ac0"), 3))} position={[0, 0.08, -0.03]} rotation={[-0.18, 0, 0]} scale={[1.3, 1.12, 1.32]} castShadow />{Array.from({ length: 15 }, (_, i) => { const a = -PI * 0.12 - (i / 14) * PI * 0.76 - PI * 0.0, x = Math.cos(a), z = Math.sin(a); return <TM key={i} geo={GEO.sph} c="#ffffff" p={[x * 0.65, 0.06, z * 0.65 - 0.03]} s={[0.17, 0.1, 0.08]} ol={0.6} />; })}<Cx s={[0.12, 0.06, 0.05]} p={[0.34, 0.42, 0.2]} c="#ffd23f" rd={0.02} /></>;
@@ -190,7 +192,8 @@ const p02g2 = (c: Ctx): Saida => { const { tt } = c, cam: Cam = { p: [0.2, 1.46,
     <Vivo d={MOTORISTA} at={at} {...k0(c, cam, 7, 1100)} cabeca={<><Quepe5 />{mancha("motorista", 2)}</>} /></>, [0.1, 1.45, 0]); };
 const listraT = (a: string, b: string) => desenho(`listra5-${a}`, 1, 1, 128, (g) => { g.fillStyle = b; g.fillRect(-0.5, -0.5, 1, 1); g.fillStyle = a; for (let i = 0; i < 4; i++) g.fillRect(-0.5, -0.5 + i * 0.25, 1, 0.125); });
 const MOTORISTA: Def = { ...comum(11), id: "motorista", k: 0.62, top: "#5f7fd8", topD: "#3a57a8", hood: false, kind: "shirt", hair: "topo", hairC: "#6a4a34", hairD: "#432c1c" };
-const Quepe5: React.FC = () => <><TM geo={GEO.cyl} c="#33407a" p={[0, 0.42, -0.02]} s={[0.96, 0.16, 0.94]} /><TM geo={GEO.sph} c="#3f57a8" p={[0, 0.53, -0.02]} r={[0.08, 0, 0]} s={[1.12, 0.26, 1.08]} /><TM geo={GEO.sph} c="#1f2750" p={[0, 0.35, 0.42]} r={[0.35, 0, 0]} s={[0.72, 0.07, 0.4]} /><TM geo={GEO.sph} c="#ffd23f" p={[0, 0.45, 0.47]} s={[0.12, 0.12, 0.05]} /></>;
+const Quepe5: React.FC = () => (arte2() ? <Quepe5N /> : <Quepe5V />);
+const Quepe5V: React.FC = () => <><TM geo={GEO.cyl} c="#33407a" p={[0, 0.42, -0.02]} s={[0.96, 0.16, 0.94]} /><TM geo={GEO.sph} c="#3f57a8" p={[0, 0.53, -0.02]} r={[0.08, 0, 0]} s={[1.12, 0.26, 1.08]} /><TM geo={GEO.sph} c="#1f2750" p={[0, 0.35, 0.42]} r={[0.35, 0, 0]} s={[0.72, 0.07, 0.4]} /><TM geo={GEO.sph} c="#ffd23f" p={[0, 0.45, 0.47]} s={[0.12, 0.12, 0.05]} /></>;
 // g3 a colher gigante da padaria, embrulhada em pano de prato com laço; o padeiro lustra por cima do pano
 const p02g3 = (c: Ctx): Saida => { const { tt } = c, bal = 0.05 * Math.sin(tt * 5) , cam: Cam = { p: [0.35, 1.3 + 0.05 * tt, 3.5], l: [0.14, 1.42, 0], fov: 39 };
   const at = (u: number): A => ({ p: seq(u, [[0, [F.alegre, { np: -0.22, ny: 0.4, gx: 0.6, gy: 0.5 }]], [0.8, [F.sagaz, { np: -0.25 }], 0.2]]), w: { pos: [-0.62, 0.3, 0.34], ry: 0.5, w1: [[-0.02 + 0.09 * Math.cos(u * 13), 1.12 + 0.08 * Math.sin(u * 13), 0.34], 1], w0: [[-0.75, 1.0, 0.62], 1] } });

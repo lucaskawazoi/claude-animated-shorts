@@ -10,7 +10,7 @@ import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { GuardaChuva, comum } from "../v4/gente-fila";
-import { Estalo, Poeira, tremor } from "../v4/efeitos";
+import { Estalo, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { VOCE } from "../elenco/heroi";
 import { NoraE } from "../elenco/objetos-adultos";
 import { CARTEIRO, CORREDORA, DORRY, MAE_BEBE, PADEIRO, PASSANTES } from "../cidade/moradores";

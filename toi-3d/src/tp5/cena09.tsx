@@ -9,7 +9,7 @@ import { W3 } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, mix, mix3, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM } from "../v4/malha";
 import { CadeiraPraia, Cx } from "../v4/mundo";
-import { Estalo, Poeira, tremor } from "../v4/efeitos";
+import { Estalo, tremor } from "../v4/efeitos"; import { Poeira } from "./poeira5";
 import { Onibus } from "../v4/coisas-l3";
 import { comum } from "../v4/gente-fila";
 import { CARTEIRO, DONA_GATO, DORRY, MAGICO, MOTORISTA, PADEIRO, PASSANTES, VELHINHO } from "../cidade/moradores";
