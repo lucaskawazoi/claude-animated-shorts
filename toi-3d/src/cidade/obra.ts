@@ -29,7 +29,7 @@ export type Caixa = { p: V3; s: V3; ry: number; nome: string };
 
 export class Obra {
   cel = new Map<string, { b: Pilha; d: Pilha }>(); paredes: Parede[] = []; caixas: Caixa[] = []; mt = new THREE.Matrix4(); private pilhaM: THREE.Matrix4[] = []; private ry = 0; private n = 0;
-  constructor(public nome: string, public lado = 72, /** arte 2: quina com chanfro, folha de verdade, sem contorno */ public v2 = false) {}
+  constructor(public nome: string, /** tamanho do bloco (m): cada bloco vira uma malha, e a câmera e a sombra só desenham os blocos que veem */ public lado = 0, /** arte 2: quina com chanfro, folha de verdade, sem contorno */ public v2 = false) { this.lado ||= v2 ? 24 : 72; }
   /** desenha em coordenadas de um lugar: origem, giro em y */
   em(p: V3, ry: number, f: () => void) { this.pilhaM.push(this.mt.clone()); const r = this.ry; this.mt.multiply(new THREE.Matrix4().compose(v0.set(...p), q0.setFromEuler(e0.set(0, ry, 0)), UM)); this.ry += ry; f(); this.mt = this.pilhaM.pop()!; this.ry = r; return this; }
   /** ponto do lugar → mundo */
@@ -100,8 +100,9 @@ export const umaSo = (o: Obra) => { const c = [...o.cel.values()].flatMap((q) =>
 const geoDe = (p: Pilha) => { if (!p.I.length) return null; for (let i = 0; i < p.N.length; i += 3) if (!(Math.hypot(p.N[i], p.N[i + 1], p.N[i + 2]) > 0.5)) { p.N[i] = p.N[i + 2] = 0; p.N[i + 1] = 1; } /* triângulo sem área: normal zero vira NaN na luz e o brilho espalha um bloco preto (visto pelo TP3 no lago) */ const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p.P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(p.N, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(p.C, 3)); g.setAttribute("aU", new THREE.Float32BufferAttribute(p.U, 2)); g.setAttribute("aK", new THREE.Float32BufferAttribute(p.K, 4)); g.setIndex(p.I); g.computeBoundingSphere(); return g; };
 const tracoDe = (p: Pilha) => { if (!p.tI.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p.tP, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(p.tN, 3)); g.setAttribute("aW", new THREE.Float32BufferAttribute(p.tW, 1)); g.setIndex(p.tI); g.computeBoundingSphere(); return g; };
 /** fecha a obra: um grupo do three com uma malha por quadra (longe e perto) e a casca do contorno. `ve(cam)` liga só o que se vê */
-export const fecha = (o: Obra, mat: THREE.Material, traco: THREE.Material, LP = 95, LT = 130, som?: THREE.Material) => {
+export const fecha = (o: Obra, mat: THREE.Material, traco: THREE.Material, LP = o.v2 ? 60 : 95, LT = 130, som?: THREE.Material) => {
   const G = new THREE.Group(), L: { m: THREE.Mesh; r: number }[] = []; G.name = o.nome;
   for (const c of o.cel.values()) for (const [p, perto] of [[c.b, false], [c.d, true]] as [Pilha, boolean][]) { const a = geoDe(p), t = tracoDe(p); if (a) { const m = new THREE.Mesh(a, mat); m.castShadow = m.receiveShadow = true; if (som) m.customDepthMaterial = som; G.add(m); L.push({ m, r: perto ? LP : 1e9 }); } if (t) { const m = new THREE.Mesh(t, traco); m.renderOrder = -1; G.add(m); L.push({ m, r: perto ? LP * 0.8 : LT }); } }
-  const ve = (c: V3) => { for (const { m, r } of L) { const s = m.geometry.boundingSphere!; m.visible = Math.hypot(s.center.x - c[0], s.center.y - c[1], s.center.z - c[2]) - s.radius < r; } };
+  /** o miúdo (`perto`) some a mais de LP metros e, na arte 2, só faz sombra até 36 m: além disso ele é menor que um ponto da tela */
+  const ve = (c: V3) => { for (const { m, r } of L) { const s = m.geometry.boundingSphere!, d = Math.hypot(s.center.x - c[0], s.center.y - c[1], s.center.z - c[2]) - s.radius; m.visible = d < r; if (o.v2 && r < 1e8) m.castShadow = d < 36; } };
   o.cel.clear(); return { G, ve, paredes: o.paredes, caixas: o.caixas }; };
