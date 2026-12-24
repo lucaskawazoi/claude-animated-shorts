@@ -6,7 +6,7 @@ import { Raiz7 } from "./tp7/Root";
 import { EpB, FIMB } from "./tp2b/Ep";
 import { FIMV, VooPonte } from "./tp2b/voo";
 import { Mochila, QM } from "./tp2b/mochila";
-import { ClipeDuda, FIMC } from "./elenco/Duda";
+import { ClipeDuda, FIMC } from "./elenco/ClipeDuda";
 import { BANCAS, Bancada, FIMD } from "./elenco/Bancada";
 import { ClipeTL, FIMTL } from "./elenco/TeoLia";
 import { ElencoEx, FIMEX } from "./elenco/exemplo";
