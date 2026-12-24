@@ -1,5 +1,7 @@
 // TP5 · cena 18 · o dia seguinte: a cidade tira os panos. Linhas 1 a 20 aqui; a noite (21 a 25) é `cena18b.tsx`. Agora o rosto dele aparece, e é só ele.
 import React from "react";
+import { arte2 } from "../pecas/arte";
+import { PortaCasa5, Banco5 } from "./porta5";
 import * as THREE from "three";
 import { Cam, Ctx, Saida, Vivo } from "../v4/palco";
 import type { SaidaC } from "../cidade/cena";
@@ -9,7 +11,7 @@ import { F, PoseP, seq, soma, solve } from "../v4/cena-util";
 import { W3, fala } from "../v4/atuar";
 import { PI, V3, add3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
-import { Cx, Banco, Vaso } from "../v4/mundo";
+import { Cx, Banco as BancoV, Vaso } from "../v4/mundo";
 import { Poeira } from "../v4/efeitos";
 import { Sol } from "./luz5";
 import { ParedeVao } from "../v4/quarto";
@@ -52,7 +54,10 @@ const p18b2: P5 = (c) => { const { t, tt } = c, u = ease("out", cl(tt / c.d)), C
 const p18c: P5 = (c) => { const { t, tt } = c, C = cam5([1.55 - 0.1 * tt, 0.95, 5.5 - 0.2 * tt], [0.45, 0.62, 2.7], 40); return { cam: C, foco: [0.55, 0.6, 3.1], faixa: 1.4, boke: 1, nos: <><Cadeira5 p={[0.55, CAL5, 3.15]} ry={0.35} /><Pombo p={[0.55, CAL5 + 0.49, 3.15]} ry={0.5} s={1.35} t={t} cab={[0.5 * Math.sin(tt * 2.2), 0.4 * Math.sin(tt * 5), 0]} seed={2} /><TM geo={GEO.cyl} c="#fff6dc" p={[-0.1, CAL5 + 0.12, 3.5]} r={[0, 0, PI / 2]} s={[0.24, 0.16, 0.24]} />{Array.from({ length: 15 }, (_, i) => { const x = -0.1 - 0.17 * i, y = CAL5 + 0.03 + 0.05 * i * 0.4 * (0.5 + 0.5 * Math.sin(tt * 4 - i * 0.6)); return <mesh key={i} position={[x, y, 3.5 + 0.05 * Math.sin(tt * 3 - i * 0.5)]} rotation={[-PI / 2 + 0.15 * Math.sin(tt * 4 - i), 0.35 * Math.cos(tt * 4 - i * 0.6), 0]} material={toonM(i % 2 ? "#fff6dc" : "#ffd9d2", "soft", undefined, { side: THREE.DoubleSide })}><planeGeometry args={[0.17, 0.15]} /></mesh>; })}</> }; };
 
 // ---------- «Cada um foi bater na porta de quem estava faltando.» Três portas
-const Porta18: React.FC<{ cor: string; porta: string; ab: number; children?: React.ReactNode }> = ({ cor, porta, ab, children }) => (<><ParedeVao x0={-4} x1={4} h={4} z={0} vao={[0, 1.08, 1.06, 2.16]} tipo="ripa" c={cor} /><mesh position={[0, 1.1, -1.4]}><planeGeometry args={[3, 3]} /><meshBasicMaterial color="#ffd9a0" toneMapped={false} /></mesh><mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.0, 1.8]} receiveShadow material={toonM("#f3e0cf", "soft")}><planeGeometry args={[9, 4.4]} /></mesh><Cx s={[1.5, 0.1, 0.6]} p={[0, 0.05, 0.3]} c="#fff0dc" rd={0.02} />{[-0.6, 0.6].map((x) => <Cx key={x} s={[0.12, 2.24, 0.2]} p={[x, 1.12, 0.03]} c="#ffffff" rd={0.02} />)}<Cx s={[1.4, 0.13, 0.22]} p={[0, 2.26, 0.04]} c="#ffffff" rd={0.02} /><group position={[-0.53, 0.02, 0]} rotation={[0, 1.7 * ab, 0]}><Cx s={[1.05, 2.13, 0.07]} p={[0.525, 1.07, 0]} c={porta} rd={0.02} /><Cx s={[0.62, 0.62, 0.03]} p={[0.525, 1.5, 0.035]} c="#ffe9b8" rd={0.04} /><TM geo={GEO.sph} c="#ffd23f" p={[0.93, 1.02, 0.08]} s={0.09} /></group><Vaso p={[-1.15, 0, 0.55]} s={0.8} /><Vaso p={[1.2, 0, 0.5]} s={0.7} flor="#ffd23f" />{children}</>);
+type Porta18Pr = { cor: string; porta: string; ab: number; children?: React.ReactNode };
+const Banco: typeof BancoV = (o) => (arte2() ? <Banco5 {...o} /> : <BancoV {...o} />);
+const Porta18: React.FC<Porta18Pr> = (p) => (arte2() ? <PortaCasa5 {...(p as any)} /> : <Porta18Antigo {...p} />);
+const Porta18Antigo: React.FC<Porta18Pr> = ({ cor, porta, ab, children }) => (<><ParedeVao x0={-4} x1={4} h={4} z={0} vao={[0, 1.08, 1.06, 2.16]} tipo="ripa" c={cor} /><mesh position={[0, 1.1, -1.4]}><planeGeometry args={[3, 3]} /><meshBasicMaterial color="#ffd9a0" toneMapped={false} /></mesh><mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.0, 1.8]} receiveShadow material={toonM("#f3e0cf", "soft")}><planeGeometry args={[9, 4.4]} /></mesh><Cx s={[1.5, 0.1, 0.6]} p={[0, 0.05, 0.3]} c="#fff0dc" rd={0.02} />{[-0.6, 0.6].map((x) => <Cx key={x} s={[0.12, 2.24, 0.2]} p={[x, 1.12, 0.03]} c="#ffffff" rd={0.02} />)}<Cx s={[1.4, 0.13, 0.22]} p={[0, 2.26, 0.04]} c="#ffffff" rd={0.02} /><group position={[-0.53, 0.02, 0]} rotation={[0, 1.7 * ab, 0]}><Cx s={[1.05, 2.13, 0.07]} p={[0.525, 1.07, 0]} c={porta} rd={0.02} /><Cx s={[0.62, 0.62, 0.03]} p={[0.525, 1.5, 0.035]} c="#ffe9b8" rd={0.04} /><TM geo={GEO.sph} c="#ffd23f" p={[0.93, 1.02, 0.08]} s={0.09} /></group><Vaso p={[-1.15, 0, 0.55]} s={0.8} /><Vaso p={[1.2, 0, 0.5]} s={0.7} flor="#ffd23f" />{children}</>);
 type Bate = { a: any; b: any; cor: string; porta: string; cam: Cam; extra?: (c: Ctx, u: number) => React.ReactNode; pa?: PoseP; i: number; cabA?: React.ReactNode };
 /** quem chega (`a`, de perfil para nós) bate; a porta abre; quem abre (`b`) leva o abraço */
 const bate = (o: Bate) => (c: Ctx): Saida => { const { t, tt } = c, ab = ease("back", cl((tt - 0.3) / 0.28)), k = sm(0.58, 0.86, tt); const at0: At = (q) => { const v = q - t + tt; return { p: seq(v, [[0, [F.nervoso, { sweat: 0, np: 0.05, m0: [0.0, 0.4 + 0.12 * Math.abs(Math.sin(v * 16)), 0.62], h0: "punho" }, o.pa ?? {}]], [0.36, [F.esperanca, { tears: 0.5, m0: [0.3, 0.05, 0.5], ...ABERTA }], 0.14], [0.6, [F.alegre, { o0: 0, o1: 0, fe: 1, tears: 1, m0: [-0.24, 0.0, 0.68], m1: [-0.24, 0.1, 0.68] }], 0.18]]), w: { pos: [mix(0.42, 0.2, k), 0.05, mix(0.95, 0.5, k)], ry: mix(PI + 0.55, PI + 0.4, k) } }; }, at1: At = (q) => { const v = q - t + tt; return { p: seq(v, [[0, [F.neutro]], [0.42, [F.espanto, { tears: 0.4, m0: [0.3, 0.2, 0.4], m1: [0.3, 0.2, 0.4], ...ABERTA }], 0.12], [0.66, [F.alegre, { o0: 0, o1: 0, fe: 1, tears: 1, nr: -0.2, m0: [-0.26, 0.05, 0.66], m1: [-0.2, -0.02, 0.66] }], 0.16]]), w: { pos: [mix(-0.12, -0.08, k), 0.05, mix(-0.35, 0.12, k)], ry: 0.35 } }; };
