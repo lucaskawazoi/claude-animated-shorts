@@ -1,5 +1,7 @@
 // CENA 2, do lado de fora: o nome dele em quatro quadros, a esquina e o portão. O pombo está em todos; ninguém comenta.
 import React from "react";
+import { arte2 } from "../pecas/arte";
+import { Frente } from "../cidade/lugares/casa-dele";
 import { B, F, M, Pose, World, solve, soma, seq } from "../v4/atuar";
 import { Vivo, Ctx, Cam } from "../v4/palco";
 import { PI, V3, cl, kick, mix, sm } from "../v4/num";
@@ -25,7 +27,7 @@ import { T, Tf } from "./tempo";
 import { CidadeQuieta, L, LuzCara, S, naRua, pl } from "./util4";
 
 /** o que a rua de casa tem de vivo na frente (a cidade parada não traz) */
-export const CasaFrente: React.FC<{ t: number; porta?: number }> = ({ t, porta }) => <><Traco.Provider value={0.014}><group position={ENCAIXE.rua.p}><CasaDeles t={t} aberta={1} porta={porta} /></group></Traco.Provider><Fumaca p={[ENCAIXE.rua.p[0] - 1.1, 5.0, ENCAIXE.rua.p[2] - 5.9]} t={t} s={1} /></>;
+export const CasaFrente: React.FC<{ t: number; porta?: number }> = ({ t, porta }) => <><Traco.Provider value={0.014}><group position={ENCAIXE.rua.p}>{arte2() ? <Frente t={t} aberta={1} porta={porta} acesa={1} /> : <CasaDeles t={t} aberta={1} porta={porta} />}</group></Traco.Provider><Fumaca p={[ENCAIXE.rua.p[0] - 1.1, 5.0, ENCAIXE.rua.p[2] - 5.9]} t={t} s={1} /></>;
 export const LE = PI / 2, Y = 0.14, QX = -169.8, QZ = -61.9, HORA = 16.7;
 /** «portão»: da rua, na altura do cachorro (volta em 12 e 19) */
 export const PORTAO: Cam = { p: [QX + 0.9, 0.72, -57.6], l: [QX + 0.1, 0.82, -62.3], fov: 33 };
