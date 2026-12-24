@@ -22,7 +22,9 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 export { DUDA, TEO, TURMA };
 
 // ---------------- você e a Lia ----------------
-export const EU: Def = { ...HEROI, id: "heroi-liso", face: { ...HEROI.face, plaster: false } }, EU2: Def = HEROI;
+/** o susto dele nunca vira pontinho no olho: a íris fica, e a cara continua bonita (Lucas, 24/12 04h02: só o nojo é feio) */
+const PR = HEROI.face.proprio, ELE: Def = PR ? { ...HEROI, face: { ...HEROI.face, proprio: { ...PR, jeito: (f) => PR.jeito({ ...f, shk: Math.min(f.shk, 0.4) }) } } } : HEROI;
+export const EU: Def = { ...ELE, id: "heroi-liso", face: { ...ELE.face, plaster: false } }, EU2: Def = ELE;
 export const LIA1: Def = { ...LIA, id: "lia-lisa", face: { ...LIA.face, plaster: false } }, LIA2: Def = LIA;
 /** o risquinho na bochecha (5b a 5e), no lugar exato onde depois vai o curativo: use em `cabeca` */
 export const Risquinho: React.FC<{ k?: number }> = ({ k = 1 }) => { const a = -0.66, e = -0.42, d = V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); return <Cicatriz p={[d.x * 0.511, d.y * 0.511, d.z * 0.511]} q={new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), d).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), 0.55))} s={0.4} k={k} />; };
@@ -37,8 +39,8 @@ const blusaAz = tinta(2, "#17a38f", 0.0, "blusa"), mangaAz = tinta(1, "#17a38f",
 const cabelo7 = (AZ: string, AZ_C: string): NonNullable<NonNullable<Def["pessoa"]>["Cabelo"]> => ({ sx, sz, tu, lod, gira = 0 }) => (<><TM geo={domo(1.16)} c={AZ} r={[-0.2, 0, 0]} /><Nuca c={AZ} sx={sx} sz={sz} lod={lod} />{[-0.25, -0.085, 0.085, 0.25].map((x, i) => { const P: V3 = [x, 0.275 - Math.abs(x) * 0.13, Math.sqrt(0.2 - x * x) + 0.012]; return <React.Fragment key={i}><TM geo={GEO.sphM} c={AZ} p={P} r={[-0.5, x * 1.2, (i % 2 ? -1 : 1) * 0.3]} s={[0.215, 0.165, 0.115]} ol={0.9} pz={1.7} /><mesh geometry={GEO.sphL} material={toonM(AZ_C)} position={[P[0] - 0.035, P[1] + 0.046, P[2] + 0.041]} rotation={[-0.7, 0, 0.5]} scale={[0.06, 0.02, 0.012]} /></React.Fragment>; })}<group rotation={[0, gira, 0]}><Raio p={[0.02, 0.485, -0.01]} r={[sz * 0.6, 0, -0.14 - sx * 0.7]} c={AZ} b={0.25 + sx * 1.5 + tu} /></group></>);
 const CabeloAz = cabelo7(AZ, AZ_C);
 /** você no meio do caminho, quarenta e poucos: o mesmo moletom, maior; o topete grisalho (só a janela do ônibus, 19b) */
-export const EUMEIO: Def = { ...HEROI, id: "heroi-meio", k: 0.6, leg: 0.68, hairC: "#7d86ad", hairD: "#4c5480", face: { ...HEROI.face, plaster: false, bags: 0.16 }, pessoa: ARTE7 === 2 ? HEROI.pessoa : { ...HEROI.pessoa, Cabelo: cabelo7("#7d86ad", "#c3cae6") } };
-export const EUAZUL: Def = { ...HEROI, id: "heroi-azul", top: AZ, topD: AZ_E, cord: AZ_C, /* na arte 2 é o topete dele, tingido */ ...(ARTE7 === 2 ? { hairC: AZ, hairD: AZ_E } : {}), pessoa: ARTE7 === 2 ? { ...HEROI.pessoa, roupa2: emEstado(MOLETOM, tinta2("#2f6fe0", 0.55)) } : { ...HEROI.pessoa, Cabelo: CabeloAz, blusa: () => toonM("#ffffff", "body", blusaAz()), manga: () => toonM("#ffffff", "body", mangaAz()) } };
+export const EUMEIO: Def = { ...ELE, id: "heroi-meio", k: 0.6, leg: 0.68, hairC: "#7d86ad", hairD: "#4c5480", face: { ...ELE.face, plaster: false, bags: 0.16 }, pessoa: ARTE7 === 2 ? HEROI.pessoa : { ...HEROI.pessoa, Cabelo: cabelo7("#7d86ad", "#c3cae6") } };
+export const EUAZUL: Def = { ...ELE, id: "heroi-azul", top: AZ, topD: AZ_E, cord: AZ_C, /* na arte 2 é o topete dele, tingido */ ...(ARTE7 === 2 ? { hairC: AZ, hairD: AZ_E } : {}), pessoa: ARTE7 === 2 ? { ...HEROI.pessoa, roupa2: emEstado(MOLETOM, tinta2("#2f6fe0", 0.55)) } : { ...HEROI.pessoa, Cabelo: CabeloAz, blusa: () => toonM("#ffffff", "body", blusaAz()), manga: () => toonM("#ffffff", "body", mangaAz()) } };
 /** ponto da cabeça lisa dele (esfera de raio 0,5): azimute, altura, folga */
 const cab = (az: number, el: number, f = 0): THREE.Vector3 => V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(0.5 + f);
 const naCab = (az: number, el: number, giro: number, f = 0.012) => { const d = cab(az, el).normalize(), p = cab(az, el, f); return { p: [p.x, p.y, p.z] as V3, q: new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), d).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), giro)) }; };
