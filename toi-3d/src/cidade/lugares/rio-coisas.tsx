@@ -11,6 +11,7 @@ import { M, Obra, Op, guarda, mescla, rnd } from "../obra";
 import { UC, cidadeM } from "../materia";
 import { arte2 } from "../../pecas/arte";
 import { cidade2M } from "../../pecas/rua/materia-rua";
+import { carroAvenida } from "../../pecas/rua/veiculo";
 
 /** a matéria da cidade com luz rebatida: brinquedo em contraluz continua colorido (amarelo na sombra virava marrom) */
 const CH = new Map<number, THREE.Material>(), cheiaM = (luz: number) => arte2() ? CH.get(-luz) ?? (() => { const m = cidade2M({ luz }); CH.set(-luz, m); return m; })() : CH.get(luz) ?? (() => { const m = cidadeM(), f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("outgoingLight += gEmi;", `outgoingLight += gEmi + diffuseColor.rgb * ${luz.toFixed(3)} * (1. - .68 * uNoite);`); }; const k = m.customProgramCacheKey(); m.customProgramCacheKey = () => `${k}|cheia${luz}`; CH.set(luz, m); return m; })();
@@ -28,7 +29,8 @@ export const busto = (o: Obra, [x, y, z]: V3, cab: string, roupa: string, k = 1)
 export const CORC = ["#e8453b", "#ffc42e", "#2f9df0", "#38c06a", "#ff7ab8", "#8a5bea", "#ff8a1f", "#19b5a5"];
 const CAB = ["#25213b", "#7a4524", "#ffcf4a", "#f0762a", "#c6ccdf"];
 /** carrinho de 2,9 m. tipo 0 cupê · 1 perua · 2 sem capota · 3 picape com fruta gigante · 4 caminhãozinho-baú */
-export const carro = (o: Obra, i: number) => { const c = CORC[i % 8], tipo = i % 5, cl = "#fff4de", V = "#2f3d6e", e = mescla(c, "#2a1840", 0.35), L = tipo === 4 ? 3.5 : 2.9, X = L / 2;
+export const carro = (o: Obra, i: number) => { if (o.v2) return carroAvenida(o, i, { gente: () => { busto(o, [-0.35, 0.74, 0.28], CAB[i % 5], CORC[(i + 3) % 8]); if (i % 2) busto(o, [-0.35, 0.74, -0.28], CAB[(i + 2) % 5], CORC[(i + 5) % 8], 0.86); }, rosto: (s) => { disco(o, [-0.62, 1.42, s * 0.71], 0.52, 0.04, CORC[i % 8], "z", { ol: 0 }); o.esf([-0.8, 1.52, s * 0.73], [0.1, 0.16, 0.04], "#1a1530", { ol: 0 }); o.esf([-0.44, 1.52, s * 0.73], [0.1, 0.16, 0.04], "#1a1530", { ol: 0 }); o.esf([-0.62, 1.22, s * 0.73], [0.42, 0.12, 0.04], "#1a1530", { ol: 0 }); } });
+  const c = CORC[i % 8], tipo = i % 5, cl = "#fff4de", V = "#2f3d6e", e = mescla(c, "#2a1840", 0.35), L = tipo === 4 ? 3.5 : 2.9, X = L / 2;
   for (const x of [-X + 0.55, X - 0.55]) for (const s of [-1, 1]) { roda(o, x, s * 0.62); o.esf([x, 0.42, s * 0.6], [0.92, 0.72, 0.36], e, { ol: 0.02 }, true); }
   rb(o, [0, 0.58, 0], [L, 0.5, 1.36], c, 0.2); rb(o, [X - 0.02, 0.42, 0], [0.16, 0.16, 1.42], cl, 0.06, { ol: 0.018 }); rb(o, [-X + 0.02, 0.42, 0], [0.16, 0.16, 1.42], cl, 0.06, { ol: 0.018 }); o.cx([0, 0.5, 0.69], [L - 0.5, 0.05, 0.02], cl, { ol: 0 }); o.cx([0, 0.5, -0.69], [L - 0.5, 0.05, 0.02], cl, { ol: 0 });
   for (const s of [-1, 1]) { o.esf([X - 0.02, 0.68, s * 0.44], [0.16, 0.28, 0.28], "#fff3c4", { m: M.luz, k: [0, 0.75], ol: 0.02 }); o.esf([-X + 0.01, 0.66, s * 0.5], [0.1, 0.2, 0.16], "#ff4a3a", { m: M.luz, k: [0, 0.6], ol: 0.014 }); }
