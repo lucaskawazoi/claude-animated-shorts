@@ -21,13 +21,13 @@ import { Escala } from "../pecas/cachorro/pelo";
 import { Rotulo } from "../v4/capa";
 
 /** o Quase da arte nova, com a cara e as poses do de sempre */
-const Quase: React.FC<QuaseP> = (p) => (arte2() ? <Novo {...p} /> : <Velho {...p} />);
-type Quem = [React.FC<any> | Def, V3, number, PoseP, any?];
-const Povo: React.FC<{ G: Quem[]; cam: V3; t: number }> = ({ G, cam, t }) => <>{G.map(([d, p, ry, ex, w], i) => { const q = { p: P0(ex), w: { pos: p, ry, ...w } }, C = typeof d === "function" ? d : null; return C ? <C key={i} at={() => q} t={t} t0={0} cam={cam} q={1400} seed={i} vida={0} /> : <Vivo key={i} d={d as Def} at={() => q} t={t} t0={0} cam={cam} q={1800} seed={i} semMola vida={0} />; })}</>;
-const Rua: React.FC = () => (<><Ceu7 hora="manha" t={2} nuvens={false} /><NuvemFofa p={[-14, 13, -40]} s={3.4} n={2} /><NuvemFofa p={[15, 12, -44]} s={3.6} n={4} />
+export const Quase: React.FC<QuaseP> = (p) => (arte2() ? <Novo {...p} /> : <Velho {...p} />);
+export type Quem = [React.FC<any> | Def, V3, number, PoseP, any?];
+export const Povo: React.FC<{ G: Quem[]; cam: V3; t: number }> = ({ G, cam, t }) => <>{G.map(([d, p, ry, ex, w], i) => { const q = { p: P0(ex), w: { pos: p, ry, ...w } }, C = typeof d === "function" ? d : null; return C ? <C key={i} at={() => q} t={t} t0={0} cam={cam} q={1400} seed={i} vida={0} /> : <Vivo key={i} d={d as Def} at={() => q} t={t} t0={0} cam={cam} q={1800} seed={i} semMola vida={0} />; })}</>;
+export const Rua: React.FC = () => (<><Ceu7 hora="manha" t={2} nuvens={false} /><NuvemFofa p={[-14, 13, -40]} s={3.4} n={2} /><NuvemFofa p={[15, 12, -44]} s={3.6} n={4} />
   <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[120, 90, 16, 12]} /><meshToonMaterial color="#8fb4f2" /></mesh>
   <Predio p={[-13, -3, -16]} n={3} w={7} d={6} c="#8fd3ff" /><Predio p={[-5, -4.5, -20]} n={3} w={7} d={6} c="#c9a6ff" /><Predio p={[4, -5, -20]} n={3} w={7} d={6} c="#8be0b4" /><Predio p={[13, -3, -16]} n={3} w={7} d={6} c="#ff9fc0" /></>);
-const seco: PoseP = { sweat: 0, tears: 0, shk: 0 };
+export const seco: PoseP = { sweat: 0, tears: 0, shk: 0 };
 /** base de um boneco com a frente (+z dele) apontando para `f` e o alto (+y dele) o mais perto possível de `u` */
 const base = (f: V3, u: V3) => { const z = new THREE.Vector3(...f).normalize(), x = new THREE.Vector3(...u).cross(z).normalize(), y = z.clone().cross(x); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
 const eul = (q: THREE.Quaternion): V3 => { const e = new THREE.Euler().setFromQuaternion(q); return [e.x, e.y, e.z]; };
@@ -37,9 +37,9 @@ const Gigante: React.FC<{ corpo: THREE.Quaternion; cara: THREE.Quaternion; lingu
   return (<><Quase {...q} p={p} s={s} r={eul(corpo)} cab={cab} />
     {lingua && !arte2() ? <Traco.Provider value={0.013 * s}><group position={p} quaternion={corpo} scale={s}><group position={hp} rotation={cab}><group position={[0.04, -0.33, 0.485]} rotation={[0.18, 0, 0.12]}><TM geo={GEO.sphM} c="#ff7f93" p={[0, -0.13 * lingua, 0]} s={[0.17, 0.36 * lingua, 0.07]} ol={0.9} /><mesh geometry={GEO.sphM} position={[0, -0.12 * lingua, 0.034]} scale={[0.018, 0.22 * lingua, 0.012]}><meshToonMaterial color="#d9506e" /></mesh></group></group></group></Traco.Provider> : null}</>);
 };
-const feliz: QuaseP["f"] = { abre: 0.75, sorri: 1, sb: 0.6, si: -0.2, baixo: 0.35, gx: -0.1, iris: 1 };
+export const feliz: QuaseP["f"] = { abre: 0.75, sorri: 1, sb: 0.6, si: -0.2, baixo: 0.35, gx: -0.1, iris: 1 };
 const forca: PoseP = { ...F.forca, ...seco, sweat: 0.7 };
-const cena = (cam: Cam, G: Quem[], bicho: React.ReactNode, alvo: V3, r = 6, dom: React.ReactNode = null) => (c: Ctx): Saida => ({ cam, luz: <Luz7 hora="manha" alvo={alvo} r={r} k={1} dir={[-0.4, 0.8, 1]} />, foco: [0, 2, 0.6], faixa: 9, boke: 0.7, ao: 0.14, sat: 0.2, contraste: 0.1, vin: 0.08, nevoa: ["#bfe6ff", 22, 90], nos: <><Rua />{bicho}<Povo G={G} cam={cam.p} t={c.t} /></>, dom });
+export const cena = (cam: Cam, G: Quem[], bicho: React.ReactNode, alvo: V3, r = 6, dom: React.ReactNode = null) => (c: Ctx): Saida => ({ cam, luz: <Luz7 hora="manha" alvo={alvo} r={r} k={1} dir={[-0.4, 0.8, 1]} />, foco: [0, 2, 0.6], faixa: 9, boke: 0.7, ao: 0.14, sat: 0.2, contraste: 0.1, vin: 0.08, nevoa: ["#bfe6ff", 22, 90], nos: <><Rua />{bicho}<Povo G={G} cam={cam.p} t={c.t} /></>, dom });
 // de barriga para cima, atravessado nos braços, como um bebê. A pata de trás desce e some atrás da plateia: quem viu o filme sabe onde ela está pisando
 const S = 3.7, P: V3 = [-1.45, 3.36, -1.0];
 const Bebe: React.FC<{ alto: V3; z?: number }> = ({ alto, z = 0.12 }) => { const corpo = base([1, 0.1, 0.08], alto), q0 = new THREE.Vector3(-0.12, 0.3, -0.62).multiplyScalar(S).applyQuaternion(corpo), a: V3 = [q0.x + P[0], q0.y + P[1], q0.z + P[2]]; return (<>
