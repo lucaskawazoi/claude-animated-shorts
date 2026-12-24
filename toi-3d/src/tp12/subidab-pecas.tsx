@@ -94,3 +94,5 @@ export const Portao: React.FC<{ p: V3; ry?: number; c?: string }> = ({ p, ry = 0
   <group position={[0.64, 0, -0.45]} rotation={[0, 1.15, 0]}>{[0, 1, 2, 3, 4].map((i) => <Caixa key={i} s={[0.11, 0.78 + 0.08 * Math.sin((i / 4) * PI), 0.03]} p={[-0.13 - i * 0.24, 0.5, 0]} rd={0.012} m="madeiraPintada" c={c} />)}{[0.3, 0.68].map((y) => <Caixa key={y} s={[1.2, 0.07, 0.035]} p={[-0.6, y, -0.03]} rd={0.01} m="madeiraPintada" c={c} />)}</group></group>;
 /** brilho rápido do brinco: quatro pontas de luz, `k` 0..1 */
 export const Brilho: React.FC<{ p: V3; k: number }> = ({ p, k }) => (k <= 0.01 ? null : <group position={p}>{[0, 1, 2].map((i) => <mesh key={i} geometry={GEO.mecha} rotation={[i === 2 ? PI / 2 : 0, 0, i === 1 ? PI / 2 : 0]} scale={[0.03 * k, 0.42 * k, 0.03 * k]}><meshBasicMaterial color="#fffbe0" toneMapped={false} /></mesh>)}</group>);
+/** a Duda foi a primeira a vir de blusa do avesso, já na sexta de manhã (18d, 18x1, 18x2) */
+export const DUDA_AV = doAvesso(DUDA, { c: "#ffb9a3", fio: "#fff6e2" });

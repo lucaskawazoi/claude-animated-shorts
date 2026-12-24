@@ -32,7 +32,7 @@ import { Carrinho, empurra } from "./coisas12";
 import { Branco, Corta } from "./papel";
 import { BoneDoTeo, Brinco, LuvaGoleiro, REGUA, ZELADOR } from "./patio6";
 import { Escondido, Poste, camPoste } from "./subida";
-import { Brilho, Gente, JD, JanelaDuda, Portao, QuaseCom, TapeteErguido, VAO, Via, arco, beira, doAvesso } from "./subidab-pecas";
+import { Brilho, DUDA_AV, Gente, JD, JanelaDuda, Portao, QuaseCom, TapeteErguido, VAO, Via, arco, beira, doAvesso } from "./subidab-pecas";
 import { AR_BRANCO, AVESSO, cena, noBranco, noQuarto, salta, CARA_TURMA } from "./util";
 
 type R = keyof typeof RACAS;
@@ -148,7 +148,7 @@ const p16x4 = (c: Ctx): SaidaC => { const { tt, t } = c, cam: Cam = { p: [-168.7
 
 // ================================================ 18
 const AV = (i: number) => doAvesso(TURMA[i]);
-const DUDA_AV = doAvesso(DUDA, { c: "#ffb9a3", fio: "#fff6e2" }), TEO_AV = doAvesso(TEO, { c: "#ffe2a6", fio: "#e8453b" }), GIL_AV = doAvesso(GIL, { c: "#9a4a68", miolo: "#ef8a3c" }), ZEL_AV = doAvesso(ZELADOR, { c: "#bfe6c6", fio: "#ff8a1f" });
+const TEO_AV = doAvesso(TEO, { c: "#ffe2a6", fio: "#e8453b" }), GIL_AV = doAvesso(GIL, { c: "#9a4a68", miolo: "#ef8a3c" }), ZEL_AV = doAvesso(ZELADOR, { c: "#bfe6c6", fio: "#ff8a1f" });
 const NaCarteira: React.FC<{ c: Ctx; cam: Cam; i: number; d: typeof DUDA; L: any[]; q?: number }> = ({ c, cam, i, d, L, q = 512 }) => { const [x, z] = LUGAR(i); return <><Carteira p={[x, 0, z]} i={i} /><Gente d={d} c={c} cam={cam} q={q} seed={i * 1.7 + 1} pos={V0} w={() => senta(x, z, PI, { t: c.t, i, y: i === 13 ? -0.03 : 0.14 })} L={L} /></>; };
 /** quem senta em cada lugar, agora do avesso */
 const daCarteira = (i: number) => (i === 13 ? TEO_AV : i === 7 ? DUDA_AV : AV((i * 3 + 1) % 10));

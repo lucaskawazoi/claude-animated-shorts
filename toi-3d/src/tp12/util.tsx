@@ -12,12 +12,14 @@ import type { Def } from "../v4/atuar";
 import { MOLETOM_AVESSO } from "../pecas/roupa/avesso";
 import { Branco, PAPEL } from "./papel";
 import { POSES as CARA } from "../elenco/rosto/caretas";
+import { PELE, PELE_K } from "../pecas/materia";
 import { POSES_TURMA } from "../elenco/rosto/caretas/turma";
 import type { PoseP } from "../v4/atuar";
+PELE_K.value = 0.6; // no branco e de noite o rosto dele ficava lilás (11q, 15e; 24/12)
 
 export const AR_BRANCO: Partial<Saida> = { arte: 2, nevoa: [PAPEL, 60, 400], vin: 0.2, sat: 0.12, contraste: 0.04, ao: 0.3 };
 /** luz do branco: vem de todo lado, com um pouco mais de cima; a sombra é lilás e macia */
-export const LuzBranco: React.FC<{ alvo?: V3; r?: number; k?: number }> = ({ alvo = [0, 0.5, 0], r = 3, k = 1 }) => (<><hemisphereLight args={["#fffaf0", "#d9cfe6", 1.5 * k]} /><Dir dir={[-0.4, 1, 0.55]} alvo={alvo} c="#fff3df" i={1.5 * k} r={r} far={Math.max(14, r * 6)} sombra mole={0.35} /><Ambiente a="neutro" /></>);
+export const LuzBranco: React.FC<{ alvo?: V3; r?: number; k?: number }> = ({ alvo = [0, 0.5, 0], r = 3, k = 1 }) => { PELE.value.x = 1.3; return (<><hemisphereLight args={["#fffaf0", "#d9cfe6", 1.5 * k]} /><Dir dir={[-0.4, 1, 0.55]} alvo={alvo} c="#fff3df" i={1.5 * k} r={r} far={Math.max(14, r * 6)} sombra mole={0.35} /><Ambiente a="neutro" /></>); };
 /** plano no mundo em branco */
 export const noBranco = (cam: Cam, nos: React.ReactNode, o: Partial<Saida> & { alvo?: V3; r?: number; chao?: React.ComponentProps<typeof Branco> } = {}): Saida => { const { alvo, r, chao, ...s } = o; return { ...AR_BRANCO, cam, luz: <LuzBranco alvo={alvo ?? cam.l} r={r ?? 3} />, nos: <><Branco {...chao} />{nos}</>, ...s }; };
 /** a colcha com ele embaixo (eixo da cama: +z = pés) */
