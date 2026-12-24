@@ -52,7 +52,7 @@ export const PratoN: React.FC<{ p: V3; ovo?: boolean; r?: V3 }> = ({ p, ovo = tr
 export const CozinhaN: React.FC<{ t: number; sol?: number; pia?: number; dx?: number; children?: React.ReactNode }> = ({ t, pia, dx = 0, children }) => (<><group position={[dx, 0, 0.9]}><SalaCozinha semTeto /><JanelaCozinha t={t} dia={1} p={[0, 1.7, -1.9]} /></group>{pia === undefined ? <group position={[0.16, 0, -0.78]} rotation={[0, 0.12, 0]} scale={1.15}><FiltroDeBarro t={t} /></group> : <Pia t={t} p={[pia, 0, -1]} />}{children}</>);
 export const FogaoN: React.FC<{ p?: V3; ry?: number; t: number; vapor?: number }> = ({ p, ry = 0, t, vapor = 1 }) => (<><Fogao p={p} ry={ry} t={t} semVapor={!vapor} semBotijao /><group position={p} rotation={[0, ry, 0]}><Prateleira t={t} p={[0, 1.86, -0.18]} /></group></>);
 /** `pux` falso = o puxador está na mão de alguém; `torto` = pendurado por um parafuso */
-export const GeladeiraN: React.FC<{ p?: V3; ry?: number; abre?: number; pux?: boolean; torto?: number; pudim?: boolean }> = ({ p, ry, abre = 0, pux = true, torto = 0, pudim = true }) => <Geladeira p={p} ry={ry} abre={abre} semPudim={!pudim} {...({ pux: pux ? torto : null } as object)} />;
+export const GeladeiraN: React.FC<{ p?: V3; ry?: number; abre?: number; pux?: boolean; torto?: number; pudim?: boolean }> = ({ p, ry, abre = 0, pux = true, torto = 0, pudim = true }) => <Geladeira p={p} ry={ry} abre={abre} semPudim={!pudim} pux={pux ? torto : null} />;
 /** a mesa da casa, na altura em que os quatro ovos são servidos (tampo em 0,667) */
 export const MesaN: React.FC = () => <group position={[0.1, 0, 0.42]} scale={[1.06, 1.282, 0.78]}><MesaNua /></group>;
 

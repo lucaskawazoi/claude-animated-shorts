@@ -1,6 +1,7 @@
 // TP6 · cena 3: o primeiro ano. O monstro cresce de 5 a 96 cm diante da mesma câmera, e os dois inventam as regras da casa.
+import { PuxadorSolto } from "../pecas/cozinha/geladeira";
 import { AmarraN, FitaN, LousaN, MolduraN, Pudim6N, VentiladorN } from "./arte/miudos6";
-import { arte2 } from "../pecas/arte";
+import { NaMao, arte2 } from "../pecas/arte";
 import { troca } from "./arte/troca";
 import { BanquinhoN, BuleN, CorredorN, LacoN, RiscoN, TravN } from "./arte/guerra";
 import { GotaQ } from "../pecas/quarto/monstro-perto";
@@ -87,7 +88,7 @@ const Pudim6V: React.FC<{ p: V3; s?: number; treme?: number; t?: number }> = ({ 
 export const Pudim6 = troca(Pudim6V, Pudim6N);
 const PUD = new THREE.LatheGeometry([[0.001, 0], [0.105, 0], [0.11, 0.012], [0.078, 0.088], [0.07, 0.096], [0.001, 0.096]].map(([x, y]) => new THREE.Vector2(x, y)), 40);
 /** o puxador cromado, solto. Origem no meio */
-export const Puxador6: React.FC<{ p: V3; r?: V3; q?: THREE.Quaternion }> = ({ p, r, q }) => <group position={p} {...(q ? { quaternion: q } : { rotation: r })}><TM geo={GEO.capo} c="#dfe6f5" s={[0.04, 0.2, 0.04]} />{[-1, 1].map((k) => <React.Fragment key={k}><Seg a={[0, k * 0.15, 0]} b={[0, k * 0.15, -0.05]} r={0.012} c="#aab4cc" ol={0.7} /><TM geo={GEO.sph} c="#ffc23f" p={[0, k * 0.2, 0]} s={0.045} ol={0.7} /></React.Fragment>)}</group>;
+export const Puxador6: React.FC<{ p: V3; r?: V3; q?: THREE.Quaternion }> = ({ p, r, q }) => arte2() ? <group position={p} {...(q ? { quaternion: q } : { rotation: r })}><NaMao><PuxadorSolto s={1.15} /></NaMao></group> : <group position={p} {...(q ? { quaternion: q } : { rotation: r })}><TM geo={GEO.capo} c="#dfe6f5" s={[0.04, 0.2, 0.04]} />{[-1, 1].map((k) => <React.Fragment key={k}><Seg a={[0, k * 0.15, 0]} b={[0, k * 0.15, -0.05]} r={0.012} c="#aab4cc" ol={0.7} /><TM geo={GEO.sph} c="#ffc23f" p={[0, k * 0.2, 0]} s={0.045} ol={0.7} /></React.Fragment>)}</group>;
 /** geladeira verde-água, porta para a esquerda. Frente em +z, origem no chão. `pux` null = alguém está com o puxador; `torto` = pendurado (rad) */
 const Geladeira6V: React.FC<{ p?: V3; ry?: number; abre?: number; pux?: boolean; torto?: number; pudim?: boolean }> = ({ p, ry = 0, abre = 0, pux = true, torto = 0, pudim = true }) => { const w = 0.78, h = 1.62, d = 0.6; return (<group position={p} rotation={[0, ry, 0]}>
   <Cx s={[w, h, 0.05]} p={[0, h / 2 + 0.06, -d / 2]} c="#7fd8c4" rd={0.02} mk="body" />{[-1, 1].map((k) => <Cx key={k} s={[0.06, h, d]} p={[k * (w / 2 - 0.03), h / 2 + 0.06, 0]} c="#7fd8c4" rd={0.02} mk="body" />)}<Cx s={[w + 0.02, 0.09, d + 0.02]} p={[0, h + 0.05, 0]} c="#7fd8c4" rd={0.04} mk="body" /><Cx s={[w, 0.1, d]} p={[0, 0.1, 0]} c="#5fbfac" rd={0.02} mk="body" />{[-0.3, 0.3].map((x) => <TM key={x} geo={GEO.cyl} c="#3b3560" p={[x, 0.03, 0.2]} s={[0.07, 0.06, 0.07]} />)}

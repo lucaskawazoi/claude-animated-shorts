@@ -2,7 +2,7 @@
 import React from "react";
 import * as THREE from "three";
 import { G, ell } from "../../paint";
-import { desenho } from "../../v4/malha";
+import { Traco, desenho } from "../../v4/malha";
 import { PI, V3, cl, mix, rnd, sm } from "../../v4/num";
 import { NaMao } from "../../pecas/arte";
 import { Caixa, Cano, Chapa, Copias, P, Parafuso, Torno, geo, superficie } from "../../pecas/formas";
@@ -23,8 +23,8 @@ const barraT = (rel: boolean) => { const t = desenho(`t6-barra${rel ? "r" : ""}`
 /** boca da calça: pregueia onde encosta no pé; v 0 = alto, 1 = barra */
 const barraG = () => superficie("t6-barra", (u, v) => { const a = u * TAU, r = mix(0.4, 0.47, v) * (1 + 0.05 * Math.sin(a * 3 + v * 9) * sm(0.2, 0.7, v) + 0.028 * Math.sin(a * 7 + v * 4) * v) + 0.03 * Math.sin(v * 15 + a) * sm(0.35, 0.8, v) * (1 - sm(0.9, 1, v)), y = mix(1.35, 0.34, v) - 0.05 * Math.cos(a) * v + 0.025 * Math.sin(a * 5) * v; return [r * Math.sin(a), y, -0.12 + r * 1.02 * Math.cos(a)]; }, 72, 40, 0.03);
 /** o pé direito dele, dedos em +z, na escala do de antes: `s` 0,2 = 14 cm de pé. `mex` = o dedão sobe; `enc` = os outros se encolhem; `meia` = a meinha dela veste o dedão */
-export const PezaoN: React.FC<{ p: V3; r?: V3; s?: number; mex?: number; meia?: boolean; enc?: number }> = ({ p, r = [-PI / 2 + 0.3, 0, 0.28], s = 0.2, mex = 0, meia, enc = 0 }) => (<group position={p} rotation={r} scale={s}><P geo={barraG()} m="algodao" c="#ffffff" o={{ map: barraT(false), bump: barraT(true), gasto: 0.1, lado: THREE.DoubleSide, nf: 0.8 }} traco={0.5} />
-  <group position={[-0.035, 0.225, 0]} scale={2.5}><PeMeiaQ nu mex={mex} enc={enc} noDedao={meia ? <group position={[0, 0.002, -0.006]} rotation={[PI / 2, PI, 0]}><Meia s={0.2} /></group> : null} /></group></group>);
+export const PezaoN: React.FC<{ p: V3; r?: V3; s?: number; mex?: number; meia?: boolean; enc?: number }> = ({ p, r = [-PI / 2 + 0.3, 0, 0.28], s = 0.2, mex = 0, meia, enc = 0 }) => (<Traco.Provider value={0.026 * s}><group position={p} rotation={r} scale={s}><P geo={barraG()} m="algodao" c="#ffffff" o={{ map: barraT(false), bump: barraT(true), gasto: 0.1, lado: THREE.DoubleSide, nf: 0.8 }} traco={0.5} />
+  <group position={[-0.035, 0.225, 0]} scale={2.5}><PeMeiaQ nu mex={mex} enc={enc} noDedao={meia ? <group position={[0, 0.002, -0.006]} rotation={[PI / 2, PI, 0]}><Meia s={0.2} /></group> : null} /></group></group></Traco.Provider>);
 
 // ---------------- fronha que come pena ----------------
 const rosaT = () => desenho("t6-fronha", 1, 1, 1100, (g: G) => { g.fillStyle = "#ffc3d8"; g.fillRect(-0.5, -0.5, 1, 1); for (let i = 0; i < 12; i++) { g.fillStyle = "#fff4e6"; g.fillRect(-0.5, -0.5 + i / 12, 1, 0.028); g.fillStyle = "#ff8fb4"; g.fillRect(-0.5, -0.468 + i / 12, 1, 0.005); } g.lineWidth = 0.0012; for (let i = 0; i < 300; i++) { g.strokeStyle = i % 2 ? "rgba(255,255,255,0.2)" : "rgba(150,40,90,0.08)"; g.beginPath(); g.moveTo(-0.5 + i / 300, -0.5); g.lineTo(-0.5 + i / 300, 0.5); g.stroke(); } g.fillStyle = "#fff4e6"; g.fillRect(-0.5, 0.41, 1, 0.09); g.strokeStyle = "#e8609a"; g.lineWidth = 0.004; g.setLineDash([0.014, 0.008]); for (const y of [0.42, 0.485]) { g.beginPath(); g.moveTo(-0.5, y); g.lineTo(0.5, y); g.stroke(); } g.setLineDash([]); });
