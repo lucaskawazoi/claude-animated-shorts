@@ -14,6 +14,8 @@ import { BanheiroCasa, CORDA, COPO8, EscovaD, Respinga, Sabonete, SeisBanheiros,
 import { MeiaPe, MeiaSolta } from "./coisas";
 import { PeNu } from "./pe";
 import { ate, em } from "./tempo";
+import { LuzBanhoN } from "./banho3";
+import { arte2 } from "./novo";
 
 const C = "08";
 const T = { tira: em(C, "De noite"), meia: em(C, "tira a meia"), sola: em(C, "A sola do seu"), verde: em(C, "verde"), sab: em(C, "Você esfrega"), esc: em(C, "Com escova"), lia: em(C, "Com a escova"), daLia: em(C, "da Lia"), cont: em(C, "Continua"), menta: em(C, "E com cheiro"), cidade: em(C, "Nesta cidade"), falta: em(C, "É falta"), bem: em(C, "Ainda bem"), poe: em(C, "Você põe"), mais: em(C, "E mais uma"), que: em(C, "O que você"), queF: ate(C, "está fazendo"), nada: em(C, "Nada"), nadaF: ate(C, "Nada"), minha: em(C, "Com a minha"), minhaF: ate(C, "minha escova") };
@@ -34,7 +36,7 @@ type At = (t: number) => ReturnType<typeof banho>;
 const naMao = (at: At, t: number, i: 0 | 1, dy = 0.02): V3 => { const s = at(t); return mundo(solve(HEROI, s.p, s.w), i, dy); };
 const Ele: React.FC<{ at: At; t: number; cam: V3; t0: number; pes: React.ReactNode[]; diz?: [number, number]; q?: number }> = ({ at, t, cam, t0, pes, diz, q = 1800 }) => <Bon d={HEROI} at={at} t={t} cam={cam} t0={t0} seed={1} q={q} pes={pes} diz={diz} vida={0.6} />;
 /** `verde` = quanto a sola acende o queixo dele */
-const Luz: React.FC<{ verde?: number; k?: number; em?: V3 }> = ({ verde = 0, k = 0.82, em: p = B(0.02, 0.98, 0.42) }) => <><LuzBanheiro alvo={[-1.0, 0.8, -1.7]} r={1.9} k={k} dir={[0.55, 0.9, 0.42]} /><pointLight position={[-0.55, 2.2, -1.55]} color="#ffd79a" intensity={1.5} distance={3.6} decay={1.4} />{verde > 0.02 ? <pointLight position={p} color="#4dff6e" intensity={0.34 * verde} distance={1.0} decay={1.5} /> : null}</>;
+const Luz: React.FC<{ verde?: number; k?: number; em?: V3 }> = ({ verde = 0, k = 0.82, em: p = B(0.02, 0.98, 0.42) }) => <>{arte2() ? <LuzBanhoN k={k} /> : <><LuzBanheiro alvo={[-1.0, 0.8, -1.7]} r={1.9} k={k} dir={[0.55, 0.9, 0.42]} /><pointLight position={[-0.55, 2.2, -1.55]} color="#ffd79a" intensity={1.5} distance={3.6} decay={1.4} /></>}{verde > 0.02 ? <pointLight position={p} color="#4dff6e" intensity={0.34 * verde} distance={1.0} decay={1.5} /> : null}</>;
 const olho = (p: V3, l: V3, fov: number) => ({ p, l, fov, near: 0.02 });
 
 // 08a1 · tira a meia, olhando a porta; ela estica, estica, e sai com um estalo
