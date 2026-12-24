@@ -38,8 +38,8 @@ const PezaoV: React.FC<{ p: V3; r?: V3; s?: number; mex?: number; meia?: boolean
 const Pezao = troca(PezaoV, PezaoN, true);
 /** onde o pé fica quando sai: metros do quarto, com a cama levantada em `s` */
 const PE = (s = 0, k = 1): V3 => [-1.0, CE.y + 0.1 + s, mix(-1.0, -0.71, k)];
-const cobre = (t: number, k = 0): any[] => [[0, -0.3, 0, 0.0, 0.2, 0.32 + 0.008 * Math.sin(t * 1.9)], [0.07, 0.05, 0.08, 0.36, 0.12, 0.19], [-0.07, 0.05, mix(-0.08, -0.36, k), mix(0.36, 0.46, k), 0.12, 0.2]];
-const NAC = (at: At, s = 0): At => (u) => { const q = at(u); return { ...q, w: { ...q.w, pos: [NACAMA[0], NACAMA[1] + s, NACAMA[2]] as V3 } }; };
+const cobre = (t: number, k = 0): any[] => [[-0.02, -0.33, 0, 0.0, 0.195, 0.355 + 0.008 * Math.sin(t * 1.9)], [0.1, 0.05, 0.1, 0.42, 0.11, 0.29], [-0.1, 0.05, -0.1, 0.42, 0.11, 0.29], [-0.07, 0.05, mix(-0.08, -0.36, k), mix(0.36, 0.46, k), 0.12, 0.2]];
+const NAC = (at: At, s = 0): At => (u) => { const q = at(u); return { ...q, p: { ...q.p, p0: 1.35, p1: 1.35 }, w: { ...q.w, pos: [NACAMA[0], NACAMA[1] + s, NACAMA[2]] as V3 } }; };
 /** o dedo que sai de baixo da cama: `k` 0 = ponta no vão · 1 = para fora, maior que a cama. `ate` = onde a unha está */
 const Vem: React.FC<{ k: number; ate: V3; curva?: number; unha?: V3; r?: number }> = ({ k, ate, curva = 0, unha = [0, 0.4, 1], r = 0.5 }) => { const R = mix(0.15, r, k), N: V3 = [-0.62 + 0.1 * k, mix(0.17, 0.34, k), mix(-0.6, 0.2, k)]; return (<>{k > 0.02 ? <><Dedao de={[-1.25, 0.17 + 0.1 * k, -2.2]} ate={[N[0] - 0.03, N[1], N[2] + 0.05]} r={R * 0.92} ol={0.6} unha={[0, -1, 0]} /><Pele k={R * 9} geo={GEO.sph} p={N} s={[R * 2.12, R * 2.02, R * 2.12]} /></> : null}<Dedao de={k > 0.02 ? N : [-1.25, 0.17, -2.0]} ate={ate} r={R} ol={0.7} curva={curva} unha={unha} /></>); };
 
