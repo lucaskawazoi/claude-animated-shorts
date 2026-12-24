@@ -62,7 +62,7 @@ export const NA_IGREJA = { ...C, hora: 16.8, sem: ["transito", "passeio"], lugar
 /** em cima da ponte, na calçada (9: para onde ele devia correr; 15: a chegada) */
 export const NA_PONTE = { ...C, hora: 16.8, sem: ["transito"], lugar: ancora([2, 6.98, 0.6], 0) };
 /** o pátio da escola (4, 8) e o corredor dela */
-export const NO_PATIO = { ...C, hora: 10, sem: ["transito", "passeio"], semGente: ["escola"], lugar: ancora([148.4, 0, -65.4], -0.82) };
+export const NO_PATIO = { ...C, hora: 10, sem: ["transito", "passeio"], semGente: ["escola"], lugar: ancora([148.4, 0.06, -65.4], -0.82) };
 export const NA_CANTINA = { ...C, hora: 12, sem: ["transito", "passeio"], semGente: ["escola"], lugar: ancora([161.6, 0, -41.4], 0) };
 /** o campo de futebol (2, 13), zero no meio do gramado */
-export const NO_CAMPO = { ...C, hora: 16, sem: ["transito"], semGente: ["soltos", "passeio-leste"], lugar: ancora([96, 0, 108], 0) };
+export const NO_CAMPO = { ...C, hora: 16, sem: ["transito"], semGente: ["soltos", "passeio-leste"], lugar: ancora([96, 0.05, 108], 0) };
