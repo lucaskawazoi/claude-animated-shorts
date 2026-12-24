@@ -10,6 +10,7 @@ import type { Def, Pessoa, Pose } from "../v4/atuar";
 import * as E from "../v4/elenco";
 import { canela, gau, tecido, varia } from "./panos";
 import { GEO, INK, TM, Tubo, toonM, useTubo } from "../v4/malha";
+import { NORA_ROUPA } from "../pecas/roupa/nora";
 
 const PI = Math.PI, ROXO = "#8a55dd", ROXO_E = "#6337ae", ROXO_F = "#6d3fc0", ROXO_P = "#3f2370", VERDE = "#1fb0a0", VERDE_E = "#158a7d", CREME = "#fff3dc", ROSA = "#e0447f", AMAR = "#ffd23f", CAB = "#b7aed6", CAB_E = "#8279a8", CAB_C = "#d9d2ee", LILAS = "#8f7ab8", PAU = "#d9a05c", PAU_E = "#a86c34";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
@@ -217,7 +218,8 @@ const Pe: NonNullable<Pessoa["Pe"]> = ({ lod, i }) => { const s = i ? 1 : -1; re
 const OUTRA: Record<string, string> = { "#ff7f6e": "hue-rotate(104deg) brightness(1.45)", "#ffc42e": "hue-rotate(150deg) brightness(1.9) saturate(1.5)", "#4fb4f5": "hue-rotate(-62deg) brightness(1.45)" };
 /** o mesmo tricô em outra cor: gira a cor do desenho pronto, sem refazer a malha */
 const muda = (m: THREE.MeshToonMaterial, k: string, w: number, h: number, d?: Def) => { const f = d && OUTRA[d.top]; if (!f) return m; const im = m.map!.image as HTMLCanvasElement; const r = tecido(`nora-${k}-${d!.top}`, w, h, im.width / w, (g) => { g.save(); g.filter = f; g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); }, () => {}, m.bumpScale); r.bumpMap = m.bumpMap; return r; };
-export const CORPO: Pessoa = { folga: (u) => 0.08 + 0.16 * Math.max(0, 1 - u / 0.6), forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: (d) => muda(corpoM(), "blusa", 2, 1, d), manga: (_p, d) => muda(mangaM(), "manga", 1, 1, d), punho: (d) => muda(punhoM(), "punho", 1, 0.25, d), perna: pernaM, prof: PROF,
+const BLUSA: NonNullable<Pessoa["blusa"]> = (d) => muda(corpoM(), "blusa", 2, 1, d);
+export const CORPO: Pessoa = { roupa2: { ...NORA_ROUPA, deBlusa: BLUSA, dePerna: pernaM }, folga: (u) => 0.08 + 0.16 * Math.max(0, 1 - u / 0.6), forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: BLUSA, manga: (_p, d) => muda(mangaM(), "manga", 1, 1, d), punho: (d) => muda(punhoM(), "punho", 1, 0.25, d), perna: pernaM, prof: PROF,
   /** barriga da perna e tornozelo inchado de quem passa o dia em pé */ perfilPerna: (u) => 0.98 + 0.12 * gau(u - 0.62, 0.14) + 0.06 * sm(0.8, 1, u),
   /** manga empurrada para cima: fofa no alto, sanfona antes do punho; dobra no cotovelo quando ele fecha */ ruga: (u, dobra) => 1.03 + 0.05 * gau(u - 0.2, 0.16) + 0.075 * Math.sin((u - 0.72) * 46) * sm(0.62, 0.78, u) + 0.12 * sm(0.55, 0.9, u) + 0.15 * dobra * Math.sin((u - 0.6) * 58) * gau(u - 0.58, 0.11) };
 export const NOVO: Partial<Def> = { glasses: undefined, manga: 0.84, hand: 1.08, aR: 0.094, lR: 0.094, face: { ...E.NORA.face, lashes: false, pesada: 0.9, rx: 0.069, ry: 0.102, bags: 0.16, blush: 0.5, bw: 0.046, bl: 0.15, my: 0.258 } };

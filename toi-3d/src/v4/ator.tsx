@@ -11,6 +11,7 @@ import { Def, J, Pessoa, Pose, World, solve, Hand } from "./atuar";
 import { FaceTex } from "./rosto";
 import { roupa } from "./elenco";
 import { CorpoVestido, roupaDe } from "../pecas/roupa/Corpo";
+import { TenisNovo } from "../pecas/oficio/tenis";
 import { GEO, INK, Placa, TM, Traco, Tubo, desenho, dobra, fioLiso, inkM, toonM, useTubo } from "./malha";
 
 const v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
@@ -52,7 +53,9 @@ export const Mao: React.FC<{ h: Hand; s: number; c: string; k?: number; lod: num
   </group>);
 };
 // ---------------- tênis ----------------
-export const Tenis: React.FC<{ d: Def; lod: number }> = ({ d, lod }) => { const k = d.lR / 0.095; return (<group scale={k}>
+/** casca: na arte 2 entra o tênis de lona (src/pecas/oficio/tenis.tsx); `pe` −1 esquerdo, +1 direito */
+export const Tenis: React.FC<{ d: Def; lod: number; pe?: 1 | -1 }> = (x) => (arte2() ? <TenisNovo {...x} /> : <TenisVelho {...x} />);
+const TenisVelho: React.FC<{ d: Def; lod: number }> = ({ d, lod }) => { const k = d.lR / 0.095; return (<group scale={k}>
   <TM geo={GEO.sph} c={d.shoe} p={[0, -0.015, 0.075]} s={[0.21, 0.17, 0.36]} />
   <TM geo={GEO.sph} c={d.shoeD} p={[0, -0.075, 0.08]} s={[0.235, 0.075, 0.4]} ol={0.8} />
   <TM geo={GEO.sph} c="#26305e" p={[0, -0.1, 0.08]} s={[0.2, 0.045, 0.36]} noOl />
@@ -211,7 +214,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
     <Gente.Provider value={true}><Traco.Provider value={0.0195 * k * ol}>
       <group matrixAutoUpdate={false} matrix={j.root}>
         {soCabeca ? null : <>
-          {[0, 1].map((i) => <React.Fragment key={`l${i}`}>{novo && !d.shorts ? null : <TM geo={le[i].g} c={d.legs} mat={legM(i)} />}{fino && X?.Barra && !R2?.perna ? <group position={tornozelo(i).p} quaternion={tornozelo(i).q}><X.Barra r={d.lR} i={i} /></group> : null}<group position={v3(j.ank[i])} quaternion={limbs[i].qf}>{pes?.[i] ?? (X?.Pe ? <X.Pe d={d} lod={lod} i={i} /> : <Tenis d={d} lod={lod} />)}</group></React.Fragment>)}
+          {[0, 1].map((i) => <React.Fragment key={`l${i}`}>{novo && !d.shorts ? null : <TM geo={le[i].g} c={d.legs} mat={legM(i)} />}{fino && X?.Barra && !R2?.perna ? <group position={tornozelo(i).p} quaternion={tornozelo(i).q}><X.Barra r={d.lR} i={i} /></group> : null}<group position={v3(j.ank[i])} quaternion={limbs[i].qf}>{pes?.[i] ?? (X?.Pe ? <X.Pe d={d} lod={lod} i={i} /> : <Tenis d={d} lod={lod} pe={i ? 1 : -1} />)}</group></React.Fragment>)}
           {novo ? <CorpoVestido d={d} p={p} j={j} X={X} lod={lod} t={t} sx={sec[0]} sz={sec[1]} base={a} topo={b} upP={upP} upC={upC} prof={prof} g0={g0} costas={bk} mapa={tex} calca={legM} /> : <TM geo={tor.g} c="#ffffff" mat={fino && X?.blusa ? X.blusa(d) : toonM("#ffffff", "body", tex)} />}
           {lod > 1 || novo ? null : <mesh geometry={GEO.cyl} material={toonM(escuro(d.topD, 0.42))} position={v3(pts[0].clone().addScaledVector(upP, -0.06 * prof[0] * g0))} quaternion={j.qp} scale={[1.83 * prof[0] * g0, 0.006, 1.83 * prof[0] * g0 * d.depth]} />}
           {Gola ? <group position={chestAt(0, -0.02, 0)} quaternion={j.qc}><Gola p={p} lod={lod} sx={sec[0]} sz={sec[1]} /></group> : d.hood ? <group position={chestAt(0, -0.045, -0.045)} quaternion={j.qc}><TM geo={GEO.tor} c={d.top} r={[Math.PI / 2 - 0.3, 0, 0]} s={[0.47 * (0.45 + 0.55 * d.girth / 0.84), 0.44 * (0.45 + 0.55 * d.girth / 0.84), 1.35]} />{lod < 2 ? <TM geo={GEO.sph} c={d.topD} p={[0, -0.06, -0.24]} s={[0.4, 0.26, 0.2]} ol={0.9} /> : null}</group> : d.kind === "jacket" ? null : <group position={chestAt(0, -0.02, 0)} quaternion={j.qc}><TM geo={GEO.tor} c={d.topD} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.29 * d.girth / 0.84, 0.27, 0.62]} /><TM geo={GEO.tor} c={d.top} p={[0, -0.034, 0.004]} r={[Math.PI / 2 - 0.12, 0, 0]} s={[0.292 * d.girth / 0.84, 0.274, 0.62]} noOl /></group>}
