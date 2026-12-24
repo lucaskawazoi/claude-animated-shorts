@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { HEROI } from "../elenco/gente";
 import { NaMao } from "../tp2b/coisas-c02";
 import { F, M, Pose, soma, seq } from "../v4/atuar";
-import { GEO, Seg, TM, Traco } from "../v4/malha";
+import { GEO, Seg, TM, Traco, desenho } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { PI, V3, cl, kick, mix, rnd, sm } from "../v4/num";
 import { Cam, Ctx, Vivo } from "../v4/palco";
@@ -18,6 +18,7 @@ import { Borboleta } from "./corre";
 import { Pombo } from "./pombos";
 import { Quase } from "./quase";
 import { arte2 } from "../pecas/arte";
+import { Copias, geo } from "../pecas/formas";
 import { CHAO4, DORME_CS, DQ, noQuarto, CAMA, Colo, DEITADO, DEITADO_W, Edre, LAMP, LuzNoite, Ouvinte, QB, Quarto4, SENTADO, conta, euW } from "./quarto4";
 import { T, Tf } from "./tempo";
 import { L, S, pl } from "./util4";
@@ -67,8 +68,12 @@ const a7b = (c: Ctx) => { const o = c.t - c.tt, n = T("9.7", "lugar") - o, w = {
 // 9.8 · a marca dele no tapete, ainda funda, com pelo; a sua mão mede o calor
 const MK: V3 = [0.5, 0.012, 0.35], TAP9: V3 = [-0.3, 0.012, 0.2];
 const Pelo: React.FC = () => <>{Array.from({ length: 15 }, (_, i) => { const a = rnd(i) * 6.28, r = 0.27 * Math.sqrt(rnd(i * 3)), p: V3 = [MK[0] + r * 1.3 * Math.cos(a), 0.03, MK[2] + r * Math.sin(a)], q = rnd(i * 7) * 6.28; return <Seg key={i} a={p} b={[p[0] + 0.05 * Math.cos(q), 0.034, p[2] + 0.05 * Math.sin(q)]} r={0.0028} c={i % 3 ? "#eeb04e" : "#fff4e0"} noOl />; })}</>;
+/** arte 2: o tapete afundado (sombra do lado da luz, brilho do outro, trança amassada no meio) e o tufo que ficou */
+const marcaT = desenho("tp4-marca", 2, 2, 256, (g) => { const el = (x: number, y: number, r: number, c: string, q: number) => { const d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, c); d.addColorStop(q, c); d.addColorStop(1, c.replace(/[\d.]+\)$/, "0)")); g.fillStyle = d; g.fillRect(-1, -1, 2, 2); }; el(0, 0, 0.92, "rgba(38,18,52,0.34)", 0.45); g.save(); g.beginPath(); g.arc(0, 0, 0.86, 0, 7); g.arc(-0.13, 0.1, 0.8, 0, 7, true); g.closePath(); g.filter = "blur(9px)"; g.fillStyle = "rgba(28,10,44,0.62)"; g.fill(); g.restore(); g.save(); g.beginPath(); g.arc(-0.05, 0.05, 0.93, 0, 7); g.arc(0.1, -0.08, 0.86, 0, 7, true); g.closePath(); g.filter = "blur(8px)"; g.fillStyle = "rgba(255,226,190,0.5)"; g.fill(); g.restore(); });
+const peloM = () => geo("tp4-pelo", () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [0.5, 0.18, 0.1], [1, 0, 0.45]].map((q) => new THREE.Vector3(...(q as V3)))), 6, 0.022, 4));
+const Marca: React.FC = () => <><mesh position={[MK[0], 0.03, MK[2]]} rotation={[-PI / 2, 0, 0.12]} scale={[0.6, 0.44, 1]} renderOrder={2}><planeGeometry args={[2, 2]} /><meshBasicMaterial map={marcaT} transparent depthWrite={false} toneMapped={false} polygonOffset polygonOffsetFactor={-4} /></mesh><Copias geo={peloM()} ms={Array.from({ length: 70 }, (_, i) => { const tufo = i > 44, a = rnd(i + 90) * 6.28, r = (tufo ? 0.07 : 0.4) * Math.sqrt(rnd(i * 3 + 7)); return [[MK[0] + (tufo ? 0.24 : 0) + r * 1.25 * Math.cos(a), 0.034 + (tufo ? 0.02 * rnd(i) : 0), MK[2] + (tufo ? 0.12 : 0) + r * 0.85 * Math.sin(a)], [0, tufo ? 0.6 + 1.1 * (rnd(i * 7) - 0.5) : rnd(i * 7) * 6.28, 0], 0.05 + 0.03 * rnd(i * 5), i % 4 === 0 ? "#fff1d8" : i % 3 ? "#d98f3e" : "#8a4a22"] as [V3, V3, number, string]; })} m="liso" sh={false} /></>;
 const a8 = (c: Ctx) => { const h = sm(0.7, 1.5, c.tt), cam: Cam = { p: [mix(1.25, 1.12, sm(0, 2.4, c.tt)), mix(0.98, 0.8, sm(0, 2.4, c.tt)), 1.32], l: [0.42, 0.06, 0.3], fov: 34 }, hx = mix(-0.02, 0.36, h), w = { pos: [-0.22, -0.02, 0.2] as V3, ry: PI / 2 - 0.05, w1: [[hx + 0.02, 0.05 + 0.05 * (1 - h), 0.4] as V3, sm(0.5, 0.9, c.tt)] } as any; return dorm(c, cam, <>
-  <mesh position={MK} rotation={[-PI / 2, 0, 0.12]} scale={[0.47, 0.34, 1]}><circleGeometry args={[1, 48]} /><meshBasicMaterial color="#3a2a5a" transparent opacity={0.42} depthWrite={false} polygonOffset polygonOffsetFactor={-3} /></mesh><mesh position={[MK[0], 0.016, MK[2]]} rotation={[-PI / 2, 0, 0.12]} scale={[0.36, 0.24, 1]}><circleGeometry args={[1, 48]} /><meshBasicMaterial color="#3a2a5a" transparent opacity={0.3} depthWrite={false} polygonOffset polygonOffsetFactor={-4} /></mesh><group position={[MK[0], 0.02, MK[2]]} rotation={[-PI / 2, 0, 0.12]} scale={[1.02, 0.76, 0.5]}><TM geo={GEO.torF} c="#d9ccf0" s={0.98} ol={0.4} /></group><Pelo />
+  {arte2() ? <Marca /> : <><mesh position={MK} rotation={[-PI / 2, 0, 0.12]} scale={[0.47, 0.34, 1]}><circleGeometry args={[1, 48]} /><meshBasicMaterial color="#3a2a5a" transparent opacity={0.42} depthWrite={false} polygonOffset polygonOffsetFactor={-3} /></mesh><mesh position={[MK[0], 0.016, MK[2]]} rotation={[-PI / 2, 0, 0.12]} scale={[0.36, 0.24, 1]}><circleGeometry args={[1, 48]} /><meshBasicMaterial color="#3a2a5a" transparent opacity={0.3} depthWrite={false} polygonOffset polygonOffsetFactor={-4} /></mesh><group position={[MK[0], 0.02, MK[2]]} rotation={[-PI / 2, 0, 0.12]} scale={[1.02, 0.76, 0.5]}><TM geo={GEO.torF} c="#d9ccf0" s={0.98} ol={0.4} /></group></>}<Pelo />
   <Eu c={c} cam={cam} q={700} f={() => ({ p: seq(1, [[0, [F.triste, { ag: 0.95, cp: 0.5, np: 0.3, h1: "aberta", m0: [0.2, -0.7, 0.3], h0: "aberta" }]]]), w })} /></>, { porta: 0.9, foco: [0.42, 0.05, 0.35], faixa: 0.7, boke: 2, d: TAP9 }); };
 const a8b = (c: Ctx) => { const o = c.t - c.tt, d = T("9.8", "despedir") - o, w = { pos: [-0.2, -0.02, 0.2] as V3, ry: 0.75 }, cam: Cam = { p: [0.62, 0.78, 1.42 - 0.05 * c.tt], l: [-0.16, 0.72, 0.28], fov: 31 }; return dorm(c, cam, <Eu c={c} cam={cam} q={2000} f={(u) => ({ p: seq(u, [[0, [F.triste, { ag: 0.95, cp: 0.3, np: 0.35, gy: -0.7, m0: [0.2, -0.7, 0.4], m1: [0.1, -0.5, 0.6], h0: "aberta", h1: "aberta" }]], [d - 0.35, [F.espanto, { np: 0.02, cp: 0.12, gy: 0.05, gx: 0.2, mo: 0.12, o0: 1.15, o1: 1.15, tears: 0.3 }], 0.35], [d + 0.4, [F.nervoso, { np: 0.0, tears: 0.6, gx: 0.45, sh: 0.35 }], 0.3]]), w })} />, { porta: 0.9, foco: [-0.1, 0.8, 0.35], faixa: 0.5, boke: 2.2, d: TAP9 }); };
 // 9.9 e 9.10 · você olha para os pombos. «Três pombos», sem se mexer

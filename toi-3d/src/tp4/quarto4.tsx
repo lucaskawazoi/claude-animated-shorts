@@ -37,7 +37,7 @@ export const DQ: V3 = [-0.45, 0.14, -0.16];
 export const CHAO4 = () => (arte2() ? -DQ[1] : 0);
 const mais = (a: V3, d: V3): V3 => [a[0] + d[0], a[1] + d[1], a[2] + d[2]];
 /** quem dorme embaixo da colcha, no plano da cama [atravessado, comprido]: tronco e duas pernas; o pé fica de fora */
-export const DORME_CS: [number, number, number, number, number, number][] = [[0, -0.35, -0.02, 0.1, 0.17, 0.2], [0.08, 0.1, 0.1, 0.42, 0.09, 0.14], [-0.1, 0.1, -0.2, 0.42, 0.09, 0.14]];
+export const DORME_CS: [number, number, number, number, number, number][] = [[0, -0.35, -0.02, 0.1, 0.17, 0.2], [0.08, 0.1, 0.1, 0.4, 0.12, 0.25], [-0.1, 0.1, -0.2, 0.4, 0.12, 0.25]];
 /** junta sala e cena: na arte 2 a sala fica parada e a cena inteira (câmera, foco, luz, gente) anda `d` */
 export const noQuarto = (s: Saida4, sala: React.ReactNode, d: V3 = DQ): Saida4 => arte2() ? { ...s, cam: { ...s.cam, p: mais(s.cam.p, d), l: mais(s.cam.l, d) }, foco: Array.isArray(s.foco) ? mais(s.foco, d) : s.foco, luz: <group position={d}>{s.luz}</group>, nos: <>{sala}<group position={d}>{s.nos}</group></> } : { ...s, nos: <>{sala}{s.nos}</> };
 /** o quarto novo, com o abajur na parede e o copo ao lado do vaso */
