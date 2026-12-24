@@ -1,5 +1,6 @@
 // TP7 · cena 09 · terça, 7h20, o pé da ladeira. A dor do meio: ele acerta o amor e erra a promessa. A linha n desta cena é `em(9, n)`; direção em `topete-ep2/linha/tp7/direcao.md`.
-import { BarcoFolha } from "./miudos7";
+import { P } from "../pecas/formas";
+import { BarcoFolha, PlumaNova } from "./miudos7";
 import React from "react";
 import { arte2 } from "../pecas/arte";
 import { Peixinho } from "../pecas/ladeira/poca";
@@ -88,7 +89,7 @@ const p09e1 = (c: Ctx): SaidaC => { const { t, tt } = c, cam = { p: [112, 2.35, 
 // 09e2 · ele sai da multidão. Sozinho, chutando uma pedrinha para ter com quem brincar; dois meninos passam abraçados, ele olha. A mão coça a nuca.
 const p09e2 = (c: Ctx): SaidaC => { const { t, tt } = c, X = tx(t), cam = { p: [X + 1.55, 1.12, TZ + 2.5] as V3, l: [X + 0.1, 1.22, TZ] as V3, fov: 34 }, chute = X + 0.55 + 0.5 * ease("out", cl((tt - 0.35) / 0.5)) - 0.35 * sm(0.9, 1.5, tt);
   return { cam, foco: [X, 1.4, TZ], faixa: 1.4, boke: 1.6, rastro: 0.4, nos: <><Rua c={c} cam={cam.p} pombos={false} /><Vivo d={TEO} at={(u) => { const x = tx(t - tt + u), p = teoAnda(x); return { p: soma(seq(u, [[0, [F.neutro, p, { gy: -0.7, np: 0.2 }]], [0.55, [F.murcha, { gx: 0.8, ny: 0.4, gy: 0, np: 0, mc: 0.1 }], 0.16], [1.15, [F.tedio, { gy: -0.7, gx: 0, ny: 0, np: 0.18, m1: [0.18, 0.72, -0.2], h1: "aberta" }], 0.25]]), {}), w: { pos: [x, 0.25, TZ], ry: PI / 2 } }; }} t={tt} t0={0} cam={cam.p} q={1200} seed={2} />
-    <TM geo={GEO.sphL} c="#c9b8d6" p={[chute, 0.29 + 0.06 * Math.abs(Math.sin(tt * 16)) * (1 - sm(0.8, 1, tt)), TZ + 0.1]} r={[0, 0, tt * 9]} s={[0.09, 0.075, 0.08]} ol={0.7} />
+    {arte2() ? <P geo={GEO.sphL} m="pedra" c="#b7a9bd" p={[chute, 0.29 + 0.06 * Math.abs(Math.sin(tt * 16)) * (1 - sm(0.8, 1, tt)), TZ + 0.1]} r={[0, 0, tt * 9]} s={[0.09, 0.075, 0.08]} /> : <TM geo={GEO.sphL} c="#c9b8d6" p={[chute, 0.29 + 0.06 * Math.abs(Math.sin(tt * 16)) * (1 - sm(0.8, 1, tt)), TZ + 0.1]} r={[0, 0, tt * 9]} s={[0.09, 0.075, 0.08]} ol={0.7} />}
     {[0, 1].map((k) => <Vivo key={k} d={TURMA[k ? 3 : 1]} at={(u) => { const x = X + 1.5 - 2.6 * u; return { p: soma(P0(F.alegre, anda(x * 6, 0.9), k ? { m0: [0.75, 0.05, 0.1], h0: "aberta" } : { m1: [0.75, 0.05, 0.1], h1: "aberta" }), { ny: k ? -0.5 : 0.5 }), w: { pos: [x, 0.25, TZ - 0.55 - 0.42 * k], ry: -PI / 2 } }; }} t={tt} t0={0} cam={cam.p} q={600} seed={5 + k} />)}</> }; };
 
 // ---------------- o pior ator do mundo ----------------
@@ -190,7 +191,7 @@ const p09m2 = (c: Ctx): SaidaC => { const { t, tt, d } = c, e = ease("out", tt /
 const vFica = (T0: number) => (u: number): S => { const v = T0 + u - GRITO; return { p: seq(v, [[-1, [F.espanto, { m0: [0.12, -0.16, 0.72], h0: "aberta", m1: M.baixo, cp: 0.12, mo: 0.1, sq: 0 }]], [2.0, [F.neutro, { o0: 0, o1: 0, fe: 0, mw: 0.36, sh: -0.2, sq: -0.05 }], 0.07], [2.12, [F.murcha, { o0: 1.0, o1: 1.0, gy: 0.05, mc: -0.15, mw: 0.34, tears: 0.35, sh: -0.45, cp: 0.24, np: 0.02 }], 0.14], [2.24, [{ m0: [0.16, -0.92, 0.12], h0: "solta" }], 0.75, "io"]]), w: { pos: VB, ry: PI / 2, k: KV } }; };
 // 09m3 · ele. A mão ainda no ar, no caminho do seu capuz. Pisca. Fica menor. Baixa a mão devagar, como quem devolve uma coisa que não era dele. A pena de um pombo desce entre os dois.
 const p09m3 = (c: Ctx): SaidaC => { const { t, tt, d } = c, cam = { p: [96.75, mix(1.4, 1.48, tt / d), -0.05] as V3, l: [95.32, mix(1.08, 1.0, tt / d), -0.86] as V3, fov: 37 };
-  return { cam, foco: [95.35, 1.25, -0.85], faixa: 1, boke: 1.5, nos: <><Coisas c={c} cam={cam.p} pombos={false} /><VoCam tem={TEM.n5} at={vFica(t - tt)} t={tt} t0={0} cam={cam.p} q={1900} seed={3} vida={0.4} /><group position={[95.08 + 0.09 * Math.sin(tt * 3.4), 1.7 - 0.5 * tt, -0.36]} rotation={[0.4 * Math.cos(tt * 3.4), tt, 1.1 + 0.5 * Math.sin(tt * 3.4)]}><TM geo={GEO.mecha} c="#d6dcf0" s={[0.05, 0.17, 0.012]} ol={0.5} /></group></> }; };
+  return { cam, foco: [95.35, 1.25, -0.85], faixa: 1, boke: 1.5, nos: <><Coisas c={c} cam={cam.p} pombos={false} /><VoCam tem={TEM.n5} at={vFica(t - tt)} t={tt} t0={0} cam={cam.p} q={1900} seed={3} vida={0.4} /><group position={[95.08 + 0.09 * Math.sin(tt * 3.4), 1.7 - 0.5 * tt, -0.36]} rotation={[0.4 * Math.cos(tt * 3.4), tt, 1.1 + 0.5 * Math.sin(tt * 3.4)]}><PlumaNova /></group></> }; };
 
 // 09n · a MESMA mesa da cantina onde ele senta sozinho (cena 2): o pano verde e o vermelho fechados, com o nó da avó. O banquinho da frente vazio; o seu também, puxado para fora. Quase todo mundo já foi. A luz esfria. Um pombo entra, olha um pano, olha o outro, olha o banco vazio, e também não come.
 const p09n = (c: Ctx): SaidaC => { const { t, tt, d } = c, e = ease("io", tt / d), cam = { p: [mix(3.0, 3.35, e), mix(1.12, 1.24, e), mix(1.15, 1.25, e)] as V3, l: [1.2, 0.68, 0.74] as V3, fov: 38 }, pu = cl((tt - 0.45) / 0.6), PP = kf3(pu, [[0, [0.2, 2.0, -0.6]], [1, [0.86, TAMPO_C + 0.01, 0.62]]]) as V3, pousou = pu >= 1;

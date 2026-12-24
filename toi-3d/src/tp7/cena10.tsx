@@ -1,6 +1,8 @@
 // TP7 · cena 10 · o silêncio de dois dias, a primeira chuva da vida e o ponto onde não passa mais ônibus. A linha n desta cena é `em(10, n)`; direção em `topete-ep2/linha/tp7/direcao.md`.
 import { arte2 } from "../pecas/arte";
-import { CaracolNovo, GotaNova, RamoNovo } from "./miudos7";
+import * as THREE from "three";
+import { P as Pe } from "../pecas/formas";
+import { CaracolNovo, GotaNova, RamoNovo, folhaG7 } from "./miudos7";
 import React from "react";
 import { Pombo } from "./bichos7";
 import type { SaidaC } from "../cidade/cena";
@@ -20,6 +22,7 @@ import { Broche7 } from "./plataforma7";
 import { AVO7 } from "./velho";
 import { Chuva7, PontoVelho } from "./coisas7";
 import { Barraca7, Matilha7, Mochila7, Padeiro7 } from "./ladeira7";
+import { S10 } from "./subida10";
 import { BAL, CINZA, Casca7, Chuva, Goteja7, Guardas7, Mato7, Molhados7, Nublado7, Passa7, Pingos7, RUA, S, boca, mao7, molhado, naCab7, senta7 } from "./rua7";
 import { desenho, toonM } from "../v4/malha";
 
@@ -58,7 +61,7 @@ const p10b = (c: Ctx): SaidaC => { const { t, tt } = c, apaga = [0.42, 0.88, 1.3
   return { cam, foco: [bx(tt), yB(B0) + 1, -2.8], faixa: 3, boke: 1.2, exp: 0.92, contraste: 0.08, vin: 0.35, nos: <><mesh position={SOL} rotation={[0, PI / 2, 0]}><circleGeometry args={[4.6, 60]} /><meshBasicMaterial color="#fff3c8" fog={false} /></mesh>{[6.4, 9.2, 13].map((r, i) => <mesh key={r} position={[SOL[0] - 0.3 - i * 0.2, SOL[1], SOL[2]]} rotation={[0, PI / 2, 0]}><circleGeometry args={[r, 60]} /><meshBasicMaterial color="#ffd38a" transparent opacity={[0.36, 0.24, 0.15][i]} depthWrite={false} fog={false} /></mesh>)}
     <Vo tem={{ ...TEM.n5, bochecha: 1 }} at={at} t={tt} t0={0} cam={cam.p} q={1000} seed={3} /><Amarelo p={add3(m, [0.02, 0, 0])} r={[0.1, 0, -0.28]} />
     {P.map((p, i) => { const v = tt - apaga[i]; return v < 0 ? <Placa key={i} t={BRILHO()} p={p} s={0.16 * (0.85 + 0.15 * Math.sin(tt * 9 + i * 2))} cam={cam.p} rot={0.3 * Math.sin(tt * 3 + i)} /> : v < 0.75 ? <React.Fragment key={i}><Placa t={BRILHO()} p={p} s={0.34 * (1 - sm(0, 0.2, v))} cam={cam.p} op={1 - sm(0, 0.2, v)} />{Array.from({ length: 6 }, (_, k) => <TM key={k} geo={GEO.sphL} c="#ffffff" p={[p[0], p[1] - 0.35 * v * v - 0.04 * k * v + 0.05 * Math.sin(k * 2), p[2] + 0.11 * Math.cos(k * 1.9) * (0.4 + v)]} s={0.018 * (1 - sm(0.3, 0.75, v))} noOl />)}</React.Fragment> : null; })}<Barraca7 lado="L" t={t} nos={3} /><Passa7 t={tt} cam={cam.p} quem={[{ i: 1, x: 40, z: -8.0, v: 0.6, y: yB(41) + 0.25 }]} /></> }; };
-const BRILHO = () => desenho("brilho7", 0.5, 0.5, 300, (g) => { g.clearRect(-0.25, -0.25, 0.5, 0.5); const r = g.createRadialGradient(0, 0, 0, 0, 0, 0.24); r.addColorStop(0, "rgba(255,250,235,1)"); r.addColorStop(0.25, "rgba(255,226,236,0.55)"); r.addColorStop(1, "rgba(223,241,255,0)"); g.fillStyle = r; g.fillRect(-0.25, -0.25, 0.5, 0.5); g.fillStyle = "#ffffff"; g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * PI, q = i % 2 ? 0.035 : 0.2; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); });
+export const BRILHO = () => desenho("brilho7", 0.5, 0.5, 300, (g) => { g.clearRect(-0.25, -0.25, 0.5, 0.5); const r = g.createRadialGradient(0, 0, 0, 0, 0, 0.24); r.addColorStop(0, "rgba(255,250,235,1)"); r.addColorStop(0.25, "rgba(255,226,236,0.55)"); r.addColorStop(1, "rgba(223,241,255,0)"); g.fillStyle = r; g.fillRect(-0.25, -0.25, 0.5, 0.5); g.fillStyle = "#ffffff"; g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * PI, q = i % 2 ? 0.035 : 0.2; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); });
 
 // ---------------- chove em você ----------------
 /** meio da rua, onde ele fica parado; ao lado, a leste, o lugar vazio do tamanho do avô */
@@ -127,7 +130,7 @@ const p10f1 = (c: Ctx): SaidaC => { const { t, tt } = c, cam = { p: pv([-1.5, 1.
 const p10f2 = (c: Ctx): SaidaC => { const { t, tt, d } = c, e = ease("io", tt / d), cam = { p: pv([mix(-0.42, -0.3, e), mix(1.3, 1.22, e), mix(1.4, 1.25, e)]), l: pv([mix(0.2, 0.12, e), mix(0.5, 0.56, e), 0.04]), fov: 36 };
   const at = (u: number): S => { const s = noPonto(u + 7, {}, 0.3), k = sm(0.15, 0.5, u), a = 0.09 * Math.sin((u - 0.5) * 6) * sm(0.5, 0.7, u); return { ...s, p: soma(seq(u, [[0, [s.p as PoseP, F.neutro, { gx: 0.4, ny: 0.4, gy: -0.7, np: 0.2, h0: "aberta", h1: "aberta" }]], [1.0, [F.murcha, { mc: 0.1, gx: 0.3, gy: -0.4 }], 0.3]]), {}), w: { ...s.w, pos: pv([XV - 0.1, (s.w.pos as V3)[1], 0.02]), w1: [pv([XE - 0.06 + a, SEG + 0.045, 0.06]), k] } }; };
   const folha = pv([XE + 0.12 + 0.35 * sm(0.72, 1.3, tt), SEG + 0.03 + 0.12 * Math.sin(cl((tt - 0.72) / 0.6) * PI) - 0.4 * sm(1.1, 1.5, tt), 0.05 + 0.25 * sm(0.72, 1.3, tt)]);
-  return { cam, foco: pv([XE - 0.1, 0.5, 0.1]), faixa: 0.7, boke: 1.6, molha: 0.5, nos: <><Ponto10 t={t} /><Vo tem={TEM.n1} {...boca(at, c, 10, 9, 0.52, 1)} cam={cam.p} q={1300} seed={3} /><Amarelo p={pv([XV + 0.02, 1.02, 0.12])} r={[0.05, PI / 2, -0.32]} s={1.12} /><group position={folha} rotation={[0.2, 1 + tt, 0.1]}><TM geo={GEO.sphL} c="#5cc665" s={[0.13, 0.015, 0.07]} ol={0.6} /></group><Eu10 c={c} cam={cam.p} at={(u) => VH(u)} q={500} /></> }; };
+  return { cam, foco: pv([XE - 0.1, 0.5, 0.1]), faixa: 0.7, boke: 1.6, molha: 0.5, nos: <><Ponto10 t={t} /><Vo tem={TEM.n1} {...boca(at, c, 10, 9, 0.52, 1)} cam={cam.p} q={1300} seed={3} /><Amarelo p={pv([XV + 0.02, 1.02, 0.12])} r={[0.05, PI / 2, -0.32]} s={1.12} /><group position={folha} rotation={[0.2, 1 + tt, 0.1]}>{arte2() ? <Pe geo={folhaG7()} p={[0, 0, -0.08]} r={[PI / 2, 0, 0]} s={[0.2, 0.17, 0.12]} m="folha" c="#5cc665" o={{ lado: THREE.DoubleSide }} /> : <TM geo={GEO.sphL} c="#5cc665" s={[0.13, 0.015, 0.07]} ol={0.6} />}</group><Eu10 c={c} cam={cam.p} at={(u) => VH(u)} q={500} /></> }; };
 // 10g1 · você, pingando na frente dele, de pé no sol. A água faz um círculo no chão. Os ombros sobem e descem; o olho não sai dele. Uma gota pendurada na ponta do nariz.
 const p10g1 = (c: Ctx): SaidaC => { const { t, tt } = c, cam = { p: pv([-0.42, 1.12, -0.02]), l: pv([0.74, 0.86, 1.15]), fov: 38 };
   return { cam, foco: pv([0.72, 0.95, 1.1]), faixa: 1, boke: 1.4, molha: 0.5, nos: <><Ponto10 t={t} /><Eu10 c={c} cam={cam.p} at={(u) => ({ ...VH(u), p: soma(seq(u, [[0, [VH(u).p as PoseP]], [0.6, [F.nervoso, { gy: 0.4, sweat: 0, gx: 0, mv: 0.5 }], 0.25], [1.1, [{ gy: -0.3, np: 0.12 }], 0.25]]), {}) })} q={1800} /><Goteja7 de={add3(pv([0.62, 0.9, 1.02]), [0, 0, 0])} y={0.03} t={tt} per={0.8} s={1.3} /></> }; };
@@ -157,12 +160,13 @@ const p10h3 = (c: Ctx): SaidaC => { const { t, tt } = c, fecha = palavra(10, 13,
 // 10h4 · de longe: dois sentados no ponto onde não passa ônibus, o guarda-chuva fechado entre os dois, quatro pés balançando no mesmo tempo. O arco-íris. O filhote da placa põe a cabeça para fora do ninho. Uma folha seca faz de ônibus e passa.
 const p10h4 = (c: Ctx): SaidaC => { const { t, tt, d } = c, cam = { p: pv([0.1, 1.05, mix(4.6, 5.3, ease("io", tt / d))]), l: pv([0.05, 1.18, 0]), fov: 33 }, th = (u: number) => BAL(u + 0.3, 0.55);
   return { cam, foco: pv([0, 1, 0.1]), faixa: 4, boke: 0.8, molha: 0.35, nos: <><Iris op={1} /><Ponto10 t={t} /><Vo tem={TEM.n1} at={(u) => { const s = senta7(VOS.dia, KV, SEG, th(u), th(u), 0.5); return { p: P0(F.sorriso, s.p, { mc: 0.9, gx: 0.2, m0: [0, -0.66, 0.46], m1: [0.02, -0.66, 0.46], h0: "solta", h1: "solta", nr: 0.12, cp: 0.08, ny: 0.1 }), w: { pos: pv([XV + 0.1, s.y, 0.02]), ry: PI / 2, k: KV } }; }} t={tt} t0={0} cam={cam.p} q={900} seed={3} />
-    <Vivo d={MOL} at={(u) => { const s = senta7(EU2, K, SEG, th(u), th(u), 0.5); return { p: P0(F.murcha, s.p, { mc: 0.1, gy: -0.3, m0: [0, -0.6, 0.5], m1: [0, -0.6, 0.5], h0: "solta", h1: "solta", cr: -0.16, nr: -0.28, np: 0.08, tu: 0.6 }), w: { pos: pv([XE - 0.16, s.y, 0.05]), ry: PI / 2, k: K } }; }} t={tt} t0={0} cam={cam.p} q={900} seed={4} costas={null} /><group position={pv([0.75, 0.24, 0.35])} rotation={[0, PI / 2, 0]}><Mochila7 aberta={false} /></group><Amarelo p={pv([1.05, 0.52, 0.2])} r={[0, PI / 2, 0.35]} abre={0} /><group position={pv([mix(3.2, -2.6, tt / d), 0.12 + 0.07 * Math.abs(Math.sin(tt * 6)), 1.7])} rotation={[0.2, tt * 2, tt * 4]}><TM geo={GEO.sphL} c="#e0863a" s={[0.2, 0.03, 0.12]} ol={0.6} /></group></> }; };
+    <Vivo d={MOL} at={(u) => { const s = senta7(EU2, K, SEG, th(u), th(u), 0.5); return { p: P0(F.murcha, s.p, { mc: 0.1, gy: -0.3, m0: [0, -0.6, 0.5], m1: [0, -0.6, 0.5], h0: "solta", h1: "solta", cr: -0.16, nr: -0.28, np: 0.08, tu: 0.6 }), w: { pos: pv([XE - 0.16, s.y, 0.05]), ry: PI / 2, k: K } }; }} t={tt} t0={0} cam={cam.p} q={900} seed={4} costas={null} /><group position={pv([0.75, 0.24, 0.35])} rotation={[0, PI / 2, 0]}><Mochila7 aberta={false} /></group><Amarelo p={pv([1.05, 0.52, 0.2])} r={[0, PI / 2, 0.35]} abre={0} /><group position={pv([mix(3.2, -2.6, tt / d), 0.12 + 0.07 * Math.abs(Math.sin(tt * 6)), 1.7])} rotation={[0.2, tt * 2, tt * 4]}>{arte2() ? <Pe geo={folhaG7()} p={[0, 0, -0.13]} r={[PI / 2, 0, 0]} s={[0.3, 0.26, 0.2]} m="folha" c="#e0863a" o={{ lado: THREE.DoubleSide }} /> : <TM geo={GEO.sphL} c="#e0863a" s={[0.2, 0.03, 0.12]} ol={0.6} />}</group></> }; };
 void kf3; void Cx;
 
 export const C10: Plano7[] = [
   { id: "10a1", t0: em(10, 1, 0, -0.3), ...manha, f: p10a1 }, { id: "10a2", t0: em(10, 1, 0.42), ...manha, f: p10a2 }, { id: "10a3", t0: em(10, 1, 0.74), ...manha, f: p10a3 },
   { id: "10b", t0: em(10, 2, 0, -0.1), ...RUA, hora: 17.3, f: p10b },
+  ...S10,
   { id: "10c1", t0: em(10, 3, 0, -0.12), ...chuva, f: p10c1 }, { id: "10c2", t0: BATE, ...chuva, f: p10c2 }, { id: "10c3", t0: em(10, 4, 0.42), ...chuva, f: p10c3 },
   { id: "10d1", t0: em(10, 5, 0, -0.25), ...chuva, f: p10d1 }, { id: "10d2", t0: em(10, 5, 0.66), ...chuva, f: p10d2 }, { id: "10d3", t0: em(10, 6, 0, -0.08), ...chuva, f: p10d3 },
   { id: "10e1", t0: em(10, 7, 0, -0.12), ...chuva, f: p10e1 }, { id: "10e2", t0: em(10, 7, 0.34), ...sol, f: p10e2 }, { id: "10e3", t0: em(10, 8, 0, -0.1), ...sol, f: p10e3 },

@@ -9,6 +9,7 @@ import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, ring, rnd, sm, win } from "
 import { P0, fala, mundo } from "../v4/util-l2";
 import { tremor, Poeira } from "../v4/efeitos";
 import { GEO, Seg, TM, toonM } from "../v4/malha";
+import { FlorNova } from "./miudos7";
 import { Confeito, NotaM, PADEIRO, Touca } from "../v4/coisas-l5";
 import { VOCE } from "../elenco/heroi";
 import { IRMA } from "../elenco/lia";
@@ -21,6 +22,7 @@ import { Braco7, BRACO, EU2, LIA2, TEM, VOS, Vo } from "./gente7";
 import { AVO7 } from "./velho";
 import { Chuva7, Colchao7, Respingo7 } from "./coisas7";
 import { COLCHAO2, PORTAO } from "./lugares7";
+import { S07 } from "./subida07";
 import { Cozinha7, LuzCoz, MesaJantar, sentado } from "./casa7";
 import { Abelha7, Avesso7, BALDE7, Balde7, Barraca7, Cao7, Fone7, Freada7, GANCHO7, Matilha7, Mochila7, Onda7, PINT7, Padeiro7, Pegadas7, Pintor7, Pombos7, RACAS, RF, RR, Rosca7, Soltos7, VOAZ7, VoAzul7, chao7, colchaoQ, peito7, percorre, rola, rota7, rotaF, trilha7, troca7 } from "./ladeira7";
 type S = { p: Pose; w: World };
@@ -148,7 +150,7 @@ const p07c = (c: Ctx): SaidaC => { const { t } = c, cam = camV1(t), w = tm(t), e
     nos: <><Barraca7 lado="L" t={t} nos={1} solto={sm(GANCHO - 0.1, GANCHO + 0.45, t)} rosca={t < GANCHO} />{t >= GANCHO ? <Rosca7 r={r} /> : null}<Soltos7 f={roscaW} u={w} a={TB} b={tm(PARA) + 0.05} n={40} />
       {/* você */}<Vivo d={EU2} at={euAt} t={t} t0={c.t - c.tt} cam={cam.p} q={1500} seed={4} cabeca={<Fone7 pulsa={puls(t)} />} costas={<Mochila7 pula={0.5 * Math.abs(Math.sin(EUR(t).m * VOCE.passo))} amassa={sm(-0.02, 0.06, kc)} />} />{[0, 1, 2].map((i) => { const T = 1.7, u = (((t + i * 0.57) % T) + T) % T, k = Math.floor((t + i * 0.57) / T); return <NotaM key={i} p={add3(e.w.pos, [0.02 - 0.12 * u, 1.18 + 0.42 * u, (k % 2 ? 1 : -1) * (0.36 + 0.12 * u)])} s={0.26 * sm(0, 0.15, u) * sm(T, T - 0.4, u)} c={["#ff5f8f", "#4fb4ff", "#ff8a3c"][(k + i) % 3]} dupla={k % 2 === 0} r={0.4 * Math.sin(u * 6 + i)} />; })}
       {/* o avô */}{azul ? <VoAzul7 tem={TEM.n10} acucar={sm(GUARDA, PARA, t)} at={avAt} t={t} t0={c.t - c.tt} cam={cam.p} q={1300} seed={3} costas={cs} /> : <Vo tem={TEM.n10} at={avAt} t={t} t0={c.t - c.tt} cam={cam.p} q={1300} seed={3} costas={cs} />}{cao ? <Cao7 k={3} p={add3(peito7(j, 0.6, 0.3), [0, -0.1, 0])} ry={(a.w.ry ?? 0) - 0.5} t={t} bolso olha={[0.3 * Math.sin(t * 2), 0.15]} lingua={t < GANCHO ? 1 : 0} susto={t > GANCHO + 0.4 ? 1 : 0} /> : null}
-      {/* abelha e flor */}{t > ABE - 0.1 && t < FLOR + 1.2 ? <Abelha7 p={ab} t={t} ry={t < LIC ? PI / 2 + t * 5 : 1.2} s={1.25} pousa={t > LIC + 0.55 && t < FLOR + 0.2} brava={sm(FLOR + 0.1, FLOR + 0.25, t)} /> : null}{t > em(7, 4) && t < FLOR + 0.5 ? <group position={m0} rotation={[0, 0, 0.1]}><Seg a={[0, -0.1, 0]} b={[0, 0.1, 0]} r={0.01} c="#3da84a" ol={0.6} />{[0, 1, 2, 3, 4].map((i) => <TM key={i} geo={GEO.sphL} c="#ff86bb" p={[0.05 * Math.cos(i * 1.256), 0.12, 0.05 * Math.sin(i * 1.256)]} s={[0.07, 0.03, 0.07]} ol={0.6} />)}</group> : null}
+      {/* abelha e flor */}{t > ABE - 0.1 && t < FLOR + 1.2 ? <Abelha7 p={ab} t={t} ry={t < LIC ? PI / 2 + t * 5 : 1.2} s={1.25} pousa={t > LIC + 0.55 && t < FLOR + 0.2} brava={sm(FLOR + 0.1, FLOR + 0.25, t)} /> : null}{t > em(7, 4) && t < FLOR + 0.5 ? <group position={m0} rotation={[0, 0, 0.1]}><FlorNova /></group> : null}
       {/* pintor, balde, onda */}{t > PERDE - 4.5 && t < CAES + 1.5 || t > VAI ? <Pintor7 t={t} cam={cam.p} cai={t - PERDE + 0.02} q={420} /> : null}{t > PERDE - 1.2 && t < GUIA + 0.2 && t >= PERDE - 0.35 ? <Balde7 {...balde} /> : null}<Onda7 a={add3(m0, [0.25, 0.1, 0.05])} b={add3(a.w.pos, [-0.1, 1.15, 0])} u={t - PEGA - 0.18} dur={NAO - PEGA - 0.18} alto={0.9} larg={0.34} /><Respingo7 p={add3(a.w.pos, [-0.1, 1.15, 0])} u={t - NAO} c="#2f7df0" n={26} v={3.0} s={1.7} /><Respingo7 p={add3(a.w.pos, [0.1, 0.9, -0.1])} u={t - NAO - 0.04} c="#7fb6ff" n={14} v={2.2} s={1.2} seed={5} />
       {azul ? <Pocas t={t} /> : null}<Pegadas7 R={(q) => (q < SAIU ? AV1(q) : AV2(q))} t={Math.min(t, GUIA)} a={NAO + 0.15} b={GUIA} /><Pegadas7 R={AV2} t={t} a={VOLTA} b={SET + 0.6} c="#7fb0f6" />
       {/* a matilha */}{t > CAES - 0.45 && t < SAIU + 1.4 ? <Matilha7 p={[mt.x, chao7(mt.x, mt.z), mt.z]} ry={mt.ry + PI / 2} t={t} m={mCao(t)} v={1.55} cam={cam.p} q={512} /> : null}
@@ -206,4 +208,5 @@ export const C07: Plano7[] = [
   { id: "07e3", t0: em(7, 16, 0, -0.1), ...ESC, f: p07e3 },
   { id: "07f", t0: em(7, 17, 0, -0.35), ...ESC, f: p07f },
   { id: "07g", t0: em(7, 18, 0, -0.2), ...RUA, f: p07g },
+  ...S07,
 ];
