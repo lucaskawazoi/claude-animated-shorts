@@ -9,6 +9,8 @@ import { Cx } from "../v4/mundo";
 import { Gato } from "./bichos7";
 import { Borboleta } from "../v4/lugar-parque";
 import { ENCAIXE } from "../cidade/mapa";
+import { Dentro } from "../pecas/rua/dentro";
+import { cozinhaAvo, luzAvo } from "../pecas/rua/cozinha-avo";
 import { MANG } from "./lugares7";
 import { Mangueira7, Manga } from "./coisas7";
 import { Copias, P, geo, superficie } from "../pecas/formas";
@@ -52,6 +54,9 @@ const CAPIM7 = Array.from({ length: 34 }, (_, i) => ({ e: "capim" as const, x: -
 const MANGAS7: V3[] = [[-0.26, 0.3, -0.13], [0, 0.29, -0.14], [0.26, 0.3, -0.12], [-0.25, 0.3, 0.13], [0.02, 0.3, 0.14], [0.26, 0.29, 0.13], [-0.13, 0.42, 0.02], [0.27, 0.43, -0.02], [-0.3, 0.42, 0.1]];
 const Voa7: React.FC<{ p: V3; ry: number; t: number; c: string }> = ({ p, ry, t, c }) => arte2() ? <BorboletaNova p={p} ry={ry} s={0.12} t={t} c={c} d="#fff1c9" /> : <Borboleta p={p} s={0.13} ry={ry} t={t} c={c} />;
 /** o quintal inteiro. `semMeio` tira o que atrapalha a corrida do colchão · `gato` = susto 0..1 */
+/** a cozinha da avó por dentro, para quem espia da janela (a da cidade some quando a cena tira a gente da casa) */
+const LUZ_COZ7 = luzAvo();
+export const Atras7: React.FC = () => arte2() ? <group position={A}><Dentro nome="cozinha-avo" f={cozinhaAvo} k={LUZ_COZ7} /></group> : null;
 export const Quintal7: React.FC<{ t: number; quebra?: number; treme?: number; semGalho?: boolean; gato?: number; pisado?: (i: number) => number; semMangueira?: boolean; inteira?: boolean }> = ({ t, quebra = 0, treme = 0, semGalho, gato = 0, pisado, semMangueira, inteira }) => (<>
   {semMangueira ? null : <><Mangueira7 p={MANG} t={t} quebra={arte2() && semGalho && !inteira ? 1 : quebra} treme={treme} semGalho={semGalho && (!arte2() || !!inteira)} />{/* na arte 2 o galho fica pendurado pela lasca, como na cena 5 */}{semGalho && !inteira && !arte2() ? <group position={q(3.9, 0.12, -1.35)} rotation={[0, 0.5, 0.05]}><Seg a={[-1.1, 0.02, 0]} b={[0.7, 0.05, 0.1]} r={0.1} r2={0.05} c="#8a5a3a" /><TM geo={GEO.cone} c="#f4d6a4" p={[-1.18, 0.02, 0]} r={[0, 0, 1.6]} s={[0.17, 0.2, 0.17]} ol={0.7} />{[[0.6, 0.12, 0.1, 0.62], [0.95, 0.2, -0.15, 0.5], [0.5, 0.16, -0.3, 0.44]].map(([x, y, z, k], i) => <TM key={i} geo={GEO.sph} c={["#4da84d", "#6fbf5a", "#3f9a45"][i]} p={[x, y, z]} s={[k, k * 0.62, k * 0.9]} />)}</group> : null}{arte2() ? null : [0.55, 1.05, 1.9].map((y, i) => <Cx key={y} s={[0.46, 0.09, 0.09]} p={q(0.02 - 0.08 * i, y, 0.42)} r={[0, 0, 0.12 - 0.12 * i]} c="#e0a24e" rd={0.02} ol={0.7} />)}</>}
   <Canteiro7 t={t} pisado={pisado} /><Varal7 a={q(-6.2, 2.15, 6.6)} b={q(1.2, 2.15, 8.0)} t={t} />
