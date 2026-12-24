@@ -1,0 +1,15 @@
+// A roupa da mãe e da avó na bancada: de frente, de costas, e as duas nas poses que fazem o pano dobrar.
+import React from "react";
+import type { Peca } from "../Bancada";
+import { AVO, MAE } from "../../elenco/adultos";
+import { Boneco, DOBRA } from "./boneco";
+
+/** as duas nas quatro poses: a mãe atrás, a avó na frente e entre elas */
+const Duas: React.FC<{ t: number }> = ({ t }) => <>{DOBRA.map((p, i) => <React.Fragment key={i}><Boneco d={MAE} x={-1.45 + i * 0.96} z={-0.42} ry={0.15} p={p} t={t} /><Boneco d={AVO} x={-1.05 + i * 0.96} z={0.42} ry={0.05} p={p} t={t} /></React.Fragment>)}</>;
+export const PECAS: Peca[] = [
+  { nome: "mae-roupa", cx: [0.62, 0.8, 0.5], c: [0, 0.6, 0], ry: 0.3, alto: 0.1, nova: ({ t }) => <Boneco d={MAE} t={t} />, hoje: ({ t }) => <Boneco d={MAE} t={t} /> },
+  { nome: "mae-costas", cx: [0.62, 0.8, 0.5], c: [0, 0.6, 0], ry: 0.3, alto: 0.1, nova: ({ t }) => <Boneco d={MAE} ry={3.5} t={t} />, hoje: ({ t }) => <Boneco d={MAE} ry={3.5} t={t} /> },
+  { nome: "avo-roupa", cx: [0.62, 0.55, 0.5], c: [0, 0.4, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={AVO} t={t} />, hoje: ({ t }) => <Boneco d={AVO} t={t} /> },
+  { nome: "avo-costas", cx: [0.62, 0.55, 0.5], c: [0, 0.4, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={AVO} ry={3.5} t={t} />, hoje: ({ t }) => <Boneco d={AVO} ry={3.5} t={t} /> },
+  { nome: "mae-avo-dobra", cx: [3.9, 1.3, 1.4], c: [0, 0.62, 0], ry: 0.1, alto: 0.16, nova: ({ t }) => <Duas t={t} />, hoje: ({ t }) => <Duas t={t} /> },
+];

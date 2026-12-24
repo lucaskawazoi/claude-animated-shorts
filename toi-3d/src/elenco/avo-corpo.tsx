@@ -12,6 +12,7 @@ import { Def, J, Pessoa, Pose, solve } from "../v4/atuar";
 import { AVO as A8 } from "../v4/coisas-l2";
 import { canela, feltroM, gau, tecido, varia } from "./panos";
 import { GEO, INK, TM, desenho, toonM, useTubo } from "../v4/malha";
+import { ROUPA_AVO } from "../pecas/roupa/avo";
 
 const PI = Math.PI, VINHO = "#c8434f", VINHO_E = "#8f2438", VINHO_F = "#842238", CREME = "#fff3dc", CAB = "#fff6e8", CAB_E = "#e2cda9", AZUL = "#6fa3f0", AZUL_E = "#3d6cc4", AMAR = "#ffd23f", LILAS = "#8f7ab8", AGUA = "#33c39a", TINTA = "#3a2550";
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
@@ -241,6 +242,6 @@ const Pe: NonNullable<Pessoa["Pe"]> = ({ lod, i }) => { const s = i ? 1 : -1, L 
   <TM geo={solaG[i]} c="#d8a877" /><mesh geometry={palmG[i]} material={toonM("#f7e6cc")} /><TM geo={gaspG[i]} c={AZUL} mat={L ? undefined : chineloM(i)} />
   {L ? null : <><TM geo={GEO.sphM} c={i ? AGUA : "#ffffff"} mat={feltroM(i ? "#49d3ab" : "#ffffff", i ? "#1b8f6d" : "#b9bfd6")} p={[-s * 0.004, i ? 0.074 : 0.08, 0.185]} s={i ? 0.1 : [0.135, 0.12, 0.13]} ol={0.8} /></>}</group>); };
 
-export const CORPO: Pessoa = { folga: (u) => 0.12 + 0.24 * Math.max(0, 1 - u / 0.6), forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: blusaM, manga: mangaM, punho: punhoM, perna: pernaM, prof: PROF,
+export const CORPO: Pessoa = { roupa2: { ...ROUPA_AVO(MaosVo), deBlusa: blusaM, dePerna: pernaM }, folga: (u) => 0.12 + 0.24 * Math.max(0, 1 - u / 0.6), forma, Cabelo, Extras, Gola, Mao, Pe, Barra, perfil: 0.42, blusa: blusaM, manga: mangaM, punho: punhoM, perna: pernaM, prof: PROF,
   perfilPerna: (u) => 1 + 0.06 * Math.sin(u * 40) * sm(0.4, 0.7, u),
   /** ombro fofo, crochê que embola no cotovelo quando ele fecha */ ruga: (u, dobra) => 1.02 + 0.07 * gau(u - 0.16, 0.13) + 0.16 * sm(0.5, 0.95, u) + 0.018 * Math.sin(u * 62) + 0.13 * dobra * Math.sin((u - 0.6) * 56) * gau(u - 0.6, 0.12) };
