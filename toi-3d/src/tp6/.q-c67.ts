@@ -1,0 +1,10 @@
+import "../cidade/ferramentas/dom";
+const m = await import("./cena06") as any, { solve, F } = await import("../v4/cena-util") as any, { DUDA } = await import("../elenco/gente") as any, { EUDIA } = await import("./gente6") as any, C = await import("./cena07") as any, C16 = await import("./cena16") as any;
+const { sentaEm, YB, BZ, pes, OUVIDO, QUADRIL, PM } = m;
+const r = (v: any) => (Array.isArray(v) ? v : v?.toArray?.() ?? [v]).map((x: number) => +(+x).toFixed(3));
+console.log("OUVIDO", r(OUVIDO), "QUADRIL", r(QUADRIL), "PM", r(PM), "YB", YB, "BZ", BZ);
+const { P0 } = await import("../v4/util-l2") as any; const cab = (d: any, p: any, w: any) => { const j = solve(d, P0(p), w); return r(j.head.clone().applyMatrix4(j.root)); };
+console.log("heroi", cab(EUDIA, { ...F.espanto, ...pes(EUDIA, YB, 0.8) }, sentaEm(EUDIA, 7.2, YB, BZ + 0.1, 0.12)));
+for (const [x, cr, cp, nr] of [[7.58, -0.5, 0.14, -0.62], [7.72, -0.6, 0.2, -0.6], [7.8, -0.7, 0.2, -0.5], [7.85, -0.8, 0.25, -0.5], [7.85, -0.9, 0.3, -0.4], [7.8, -0.9, 0.4, -0.3]]) console.log(x, cr, cp, nr, cab(DUDA, { ...F.dormindo, ...pes(DUDA, YB, 0.72), cr, cp, ny: -0.25, nr, np: 0.16 }, sentaEm(DUDA, x, YB, BZ + 0.1, -0.05)));
+for (const [n, L] of [["07", C.C07], ["16", C16.C16], ["06", m.C06]]) console.log(n, L.map((p: any) => p.id + ":" + p.t0.toFixed(2)).join(" "));
+process.exit(0);

@@ -21,11 +21,11 @@ poe(W("10.2", "tapete") + 0.1, esfrega(0.25, 6, (300, 1800)), -14, nome="o pé n
 poe(W("10.3", "so") - 0.1, vento(3.6, 60, 900, 0.62), -13, nome="a câmera sobe"); poe(W("10.3", "quadra"), acorde([(0, 392), (0.1, 523), (0.2, 659), (0.3, 784), (0.42, 1046)], 2.4), -10, nome="ele é um grão", heroi=True); poe(q("10b2", 7.3), toc(2400, 0.03, 0.3), -22, nome="grão")
 # olha para trás
 for a in (0.45, 0.75, 1.05): poe(q("10c1", a), passo(1.2), -20, nome="gira em cima do tapete")
-AR(q("10c1", 0.6), q("10e3"), -21); poe(q("10c2", 0.4), vento(1.7, 50, 480, 0.7), -13, nome="sobe, sobe, sobe"); poe(W("10.5", "dele") - 0.1, bafo(2.0, 0.5), -10, nome="tem alguém", heroi=True); poe(W("10.5", "dele"), tum(34, 1.1, 0.4, 0.1), -10)
+AR(q("10c1", 0.6), q("10e3"), -21); poe(q("10c2", 0.4), vento(1.7, 50, 480, 0.7), -13, nome="a câmera recua para baixo da cama"); poe(W("10.5", "dele") - 0.1, bafo(2.0, 0.5), -10, nome="tem alguém", heroi=True); poe(W("10.5", "dele"), tum(34, 1.1, 0.4, 0.1), -10)
 # o desenho
-poe(W("10.6", "tem") - 0.1, apito(320, 640, 0.45), -17, nome="levanta a cabeça"); poe(W("10.6", "lapis"), esfrega(0.5, 11, (1600, 6500)), -17, nome="lápis de cera")
+poe(W("10.6", "tem") - 0.05, esfrega(0.25, 5, (900, 3800)), -20, nome="vigia para o outro lado"); poe(W("10.6", "tem") + 0.9, toc(1050, 0.06), -13, nome="congela: tem alguém atrás"); poe(W("10.6", "tem") + 1.5, borracha(360, 560, 0.35), -17, nome="a cabeça vira"); poe(W("10.6", "lapis"), esfrega(0.5, 11, (1600, 6500)), -17, nome="lápis de cera")
 poe(W("10.7", "horrivel") - 0.05, rosna(0.7, 170, 120, 1.7), -11, nome="bicho horrível"); poe(W("10.7", "pequeno") - 0.02, apito(900, 1900, 0.22), -13, nome="pequeno"); poe(W("10.7", "raio"), estalo(0.1, 1500, 9000, 0.016) + 0.5 * apito(2600, 800, 0.1), -9, nome="raio", heroi=True); chinelo(W("10.7", "chinelo") + 0.02, -8, 0.7); poe(W("10.7", "maior"), apito(500, 210, 0.4), -16, nome="maior que ele")
-poe(q("10d3", 0.22), borracha(420, 520, 0.4), -17, nome="a cabeça tomba igual ao desenho"); poe(W("10.9", "topete") - 0.14, toc(720, 0.07), -13, nome="a mão chega"); poe(W("10.9", "topete") + 0.02, mola(840, 0.4), -9, nome="o topete", heroi=True)
+poe(q("10d3", 0.2), vento(0.24, 400, 2200, 0.6), -17, nome="volta para cá"); poe(q("10d3", 0.5), borracha(420, 520, 0.3), -15, nome="a cabeça tomba igual ao desenho"); poe(W("10.9", "topete") - 0.14, toc(720, 0.07), -13, nome="a mão chega"); poe(W("10.9", "topete") + 0.02, mola(840, 0.4), -9, nome="o topete", heroi=True)
 # a montanha de pano
 for k in range(3): poe(q("10e1", 0.02 + 0.14 * k), esfrega(0.12, 9, (500, 3200)), -14, nome="escala o cobertor")
 poe(q("10e1", 0.4), borracha(300, 520, 0.25), -14, nome="puxa"); poe(q("10e1", 0.95), tum(110, 0.2, 0.06, 0.4), -13, nome="chega em cima"); poe(q("10e1", 1.02), sopro(0.2), -17)
