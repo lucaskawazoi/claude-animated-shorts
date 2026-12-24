@@ -1,5 +1,6 @@
 // O que só a CENA 5 tem: o canto do Barão (muro, trono, casa da dona), os bichos com ocupação, o chafariz da capivara, o mundo no tamanho da formiga e a transmissão do Teo.
 import { arte2 } from "../pecas/arte";
+import { Laranja as LaranjaN } from "../pecas/feira/fruta";
 import { Chafariz as ChafarizNovo } from "../pecas/praca/chafariz";
 import React from "react";
 import * as THREE from "three";
@@ -99,7 +100,7 @@ export const Chafariz: React.FC<{ cam: V3; t: number }> = ({ cam, t }) => { cons
   {Array.from({ length: 7 }, (_, j) => { const a = (j / 7) * PI * 2 + 0.2, u = ((t * 1.15 + j * 0.31) % 1 + 1) % 1; return <mesh key={j} geometry={GEO.torF} material={gotaM()} position={[x + 1.42 * Math.sin(a), y + AGUA + 0.012, z + 1.42 * Math.cos(a)]} rotation={[PI / 2, 0, 0]} scale={[0.16 + 0.5 * u, 0.16 + 0.5 * u, 0.12 * (1 - u)]} />; })}</>; };
 /** a capivara sem a laranja da ficha: a laranja aqui é objeto e muda de lugar */
 export const CAPI_SEM: Especie = { ...CAPIVARA, extra: ({ c }) => <>{([-1, 1] as const).map((k) => { const n = c.sup(k * 0.2, -0.06, 0.002); return <group key={k} position={n.p} quaternion={n.q}><mesh geometry={GEO.sphM} material={toonM("#3a1f1a")} rotation={[0, 0, k * 0.5]} scale={[0.07, 0.12, 0.03]} /></group>; })}</> };
-export const Laranja: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = SC }) => <group position={p} rotation={r} scale={s}><TM geo={GEO.sphM} c="#ff9a1f" s={[0.34, 0.31, 0.34]} /><TM geo={GEO.sphM} c="#ffd9a0" p={[-0.07, 0.07, 0.12]} s={[0.07, 0.05, 0.03]} noOl /><TM geo={GEO.sphM} c="#4fb548" p={[0.07, 0.18, 0]} r={[0, 0, -0.5]} s={[0.17, 0.05, 0.1]} ol={0.8} /></group>;
+export const Laranja: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = SC }) => arte2() ? <LaranjaN p={p} r={r} s={1.62 * s} sem={0} /> : <group position={p} rotation={r} scale={s}><TM geo={GEO.sphM} c="#ff9a1f" s={[0.34, 0.31, 0.34]} /><TM geo={GEO.sphM} c="#ffd9a0" p={[-0.07, 0.07, 0.12]} s={[0.07, 0.05, 0.03]} noOl /><TM geo={GEO.sphM} c="#4fb548" p={[0.07, 0.18, 0]} r={[0, 0, -0.5]} s={[0.17, 0.05, 0.1]} ol={0.8} /></group>;
 /** topo da cabeça dela no mundo, com a cabeça virada por `cab` */
 export const topoCapi = (cab: V3 = [0, 0, 0], p = CAPI_P, ry = CAPI_RY): V3 => { const v = new THREE.Vector3(0, 0.63, -0.02).applyEuler(new THREE.Euler(...cab)); return noB(p, ry, SC, [v.x, v.y + 0.36 + 0.95 * 0.62 + 0.34, v.z + 1.65 / 2 + 0.24]); };
 
