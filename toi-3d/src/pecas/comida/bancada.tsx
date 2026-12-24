@@ -17,7 +17,7 @@ export const PECAS: Peca[] = [
   { nome: "fatia", cx: [0.13, 0.13, 0.04], alto: 0.16, ry: 0.35, nova: () => <><FatiaPao p={[0, 0.063, 0]} mordida /><Migalhas p={[0.02, 0, 0.04]} /></>, hoje: () => <Pao p={[0, 0.063, 0]} mordida /> },
   { nome: "talher", cx: [0.2, 0.02, 0.12], alto: 0.75, ry: 0.2, nova: () => <><GarfoNovo p={[0, 0, -0.035]} /><ColherNova p={[0.05, 0.0105, 0.005]} /><FacaNova p={[0, 0, 0.042]} /></>, hoje: () => <><Garfo p={[0, 0, -0.035]} /><Colher p={[0.05, 0.0105, 0.005]} /></> },
   { nome: "pudiminteiro", cx: [0.26, 0.075, 0.26], alto: 0.5, nova: () => <PudimNovo /> },
-  { nome: "pudimfatia", cx: [0.4, 0.075, 0.26], c: [0.07, 0.037, 0], alto: 0.5, nova: () => <><PudimNovo fatias={2} /><PratoNovo p={[0.225, 0, 0.05]} s={0.75} sem={4} c="#e0463c" dono="lia" /><FatiaPudim p={[0.215, 0.0042, 0.05]} r={[0, 0.7, 0]} /></> },
+  { nome: "pudimfatia", cx: [0.4, 0.075, 0.26], c: [0.07, 0.037, 0], alto: 0.5, nova: () => <><PudimNovo fatias={2} /><FatiaPudim p={[0.225, 0, 0.05]} r={[0, 0.7, 0]} prato="#e0463c" dono="lia" /></> },
   { nome: "pudimvazio", cx: [0.3, 0.05, 0.26], alto: 0.75, nova: () => <PudimVazio /> },
   { nome: "forma", cx: [0.2, 0.08, 0.2], alto: 0.55, nova: () => <FormaPudim /> },
   { nome: "pratofeito", cx: [0.2, 0.045, 0.2], alto: 0.62, nova: () => <PratoFeito dono="ele" /> },
