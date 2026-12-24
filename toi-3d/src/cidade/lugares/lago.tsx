@@ -26,7 +26,7 @@ import { Mangueira } from "./lago-espia";
 import { MANG, QUEM_Q, Quintais, quintais } from "./lago-quintais";
 import { ESPIA_BEBE } from "./serra-coisas";
 import { alto, noRiacho } from "../terreno";
-import { cipo, margemLago, regia, seixo, taboal, trilhaTerra } from "../../pecas/rua/agua";
+import { comoro, cipo, margemLago, regia, seixo, taboal, trilhaTerra } from "../../pecas/rua/agua";
 import { florSolta } from "../../pecas/rua/mobilia";
 
 /** nível da água do lago */
@@ -66,7 +66,7 @@ const fixo = (o: Obra) => {
   for (let i = 0; i < 30; i++) { const g = Math.floor(i / 5), c = [[-195, -160], [-188, -188], [-150, -182], [-140, -150], [-176, -142.5], [-133, -168]][g]; vitoria(o, c[0] + 4.6 * (rnd(i) - 0.5) * 1.6, c[1] + 4.2 * (rnd(i * 3) - 0.5), 0.45 + 0.5 * rnd(i * 5), i, i % 4 === 1 ? ["#ff9ec4", "#ffffff"][i % 2] : undefined); }
   chorao(o, [-187.5, 0, -132.5], 1.15, 5); chorao(o, [-151, 0, -132.6], 1.05, 90); chorao(o, [-201, 0.3, -199], 1.2, 170); chorao(o, [-172, 0.3, -201], 1.3, 260);
   // a boca de baixo do túnel: muro de pedra redonda com mato por cima, poste com a boia
-  o.em([BOCA[0], 0, BOCA[2]], BR - PI / 2, () => { const bx = 0, bz = 0; for (let i = 0; i < 26; i++) { const a = -0.35 + (i / 25) * (PI + 0.7), r = 1.15 + 0.22 * rnd(i); if (o.v2) seixo(o, [bx - 0.35 - 0.5 * rnd(i * 3), BOCA[1] + r * Math.sin(a), bz + r * Math.cos(a)], [0.8, 0.56 + 0.2 * rnd(i * 5), 0.6], ["#aab0c6", "#9aa1bd", "#c3b6bd"][i % 3], i * 1.3); else o.esf([bx - 0.35 - 0.5 * rnd(i * 3), BOCA[1] + r * Math.sin(a), bz + r * Math.cos(a)], [0.75, 0.5 + 0.2 * rnd(i * 5), 0.55], ["#aab0c6", "#9aa1bd", "#c3b6bd"][i % 3], { m: M.rocha, k: [0, 0.3], ol: 0.03 }); } for (const [dx, dy, dz, sx, sy, sz] of [[-4.4, 0.1, 0, 8, 4.8, 8.4], [-3.6, -0.3, 4.2, 6.5, 3.6, 5], [-3.8, -0.3, -4.2, 6.6, 3.8, 5.2]]) o.esf([bx + dx, BOCA[1] + dy, bz + dz], [sx, sy, sz], "#6fb85a", { m: M.grama, ol: 0.05 }, true); for (let i = 0; i < 16; i++) { const z = bz - 3.6 + 7.2 * rnd(i); if (Math.abs(z - bz) > 2.7) junco(o, [bx + 0.9 + rnd(i * 3), NIVEL, z], 4, i * 31); } o.barra([bx + 1.7, -1.5, bz + 2.2], [bx + 1.7, 1.9, bz + 2.2], 0.09, "#e8453b", { m: M.madeira, ol: 0.03 }); o.esf([bx + 1.7, 1.95, bz + 2.2], 0.24, "#fff2d0", { ol: 0.02 }); });
+  o.em([BOCA[0], 0, BOCA[2]], BR - PI / 2, () => { const bx = 0, bz = 0; for (let i = 0; i < 26; i++) { const a = -0.35 + (i / 25) * (PI + 0.7), r = 1.15 + 0.22 * rnd(i); if (o.v2) seixo(o, [bx - 0.35 - 0.5 * rnd(i * 3), BOCA[1] + r * Math.sin(a), bz + r * Math.cos(a)], [0.8, 0.56 + 0.2 * rnd(i * 5), 0.6], ["#aab0c6", "#9aa1bd", "#c3b6bd"][i % 3], i * 1.3); else o.esf([bx - 0.35 - 0.5 * rnd(i * 3), BOCA[1] + r * Math.sin(a), bz + r * Math.cos(a)], [0.75, 0.5 + 0.2 * rnd(i * 5), 0.55], ["#aab0c6", "#9aa1bd", "#c3b6bd"][i % 3], { m: M.rocha, k: [0, 0.3], ol: 0.03 }); } for (const [dx, dy, dz, sx, sy, sz] of [[-4.4, 0.1, 0, 8, 4.8, 8.4], [-3.6, -0.3, 4.2, 6.5, 3.6, 5], [-3.8, -0.3, -4.2, 6.6, 3.8, 5.2]]) if (o.v2) comoro(o, [bx + dx, BOCA[1] + dy, bz + dz], [sx, sy, sz], sx); else o.esf([bx + dx, BOCA[1] + dy, bz + dz], [sx, sy, sz], "#6fb85a", { m: M.grama, ol: 0.05 }, true); for (let i = 0; i < 16; i++) { const z = bz - 3.6 + 7.2 * rnd(i); if (Math.abs(z - bz) > 2.7) junco(o, [bx + 0.9 + rnd(i * 3), NIVEL, z], 4, i * 31); } o.barra([bx + 1.7, -1.5, bz + 2.2], [bx + 1.7, 1.9, bz + 2.2], 0.09, "#e8453b", { m: M.madeira, ol: 0.03 }); o.esf([bx + 1.7, 1.95, bz + 2.2], 0.24, "#fff2d0", { ol: 0.02 }); });
   arredor(o); quintais(o); aguaFixa(o); };
 
 // ---------------- a pegada ----------------
