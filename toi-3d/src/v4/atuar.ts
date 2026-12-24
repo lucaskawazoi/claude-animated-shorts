@@ -110,6 +110,10 @@ export const blend = (a: Pose, b: PoseP, w: number): Pose => { const o: any = { 
 /** soma pequenos deslocamentos numéricos (tranco, tremor) */
 export const soma = (a: Pose, b: PoseP): Pose => { const o: any = { ...a }; for (const [k, v] of Object.entries(b)) o[k] = typeof v === "number" ? (a as any)[k] + v : Array.isArray(v) ? (a as any)[k].map((x: number, i: number) => x + (v as number[])[i]) : v; return o; };
 
+/** nenhuma cara muda seca, nem quando a pose troca fora do `seq`: olho, sobrancelha, olhar, sorriso e cabeça são a média dos últimos 5 quadros. Boca aberta (`mo`) fica de fora: é a fala */
+const MACIO = ["o0", "o1", "b0", "b1", "a0", "a1", "gx", "gy", "mc", "mw", "ny", "np", "nr", "blush"] as (keyof Pose)[];
+export const macio = (p: Pose, at: (t: number) => { p: Pose }, t: number, t0: number): Pose => { const o: any = { ...p }, A = [0.04, 0.08, 0.12, 0.16].map((d) => at(Math.max(t0, t - d)).p); for (const k of MACIO) if (typeof o[k] === "number") { let v = o[k]; for (const a of A) v += (a[k] as number) ?? o[k]; o[k] = v / 5; } return o; };
+
 /** vida: respira, muda o peso, pisca, o olho pula de ponto em ponto. `a` = quanto (0 = estátua) */
 export const viva = (p: Pose, t: number, seed = 0, a = 1): Pose => {
   if (a <= 0) return p;
