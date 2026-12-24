@@ -4,7 +4,8 @@ import { G, ell } from "../paint";
 import { rnd } from "../v4/num";
 import { INK, desenho } from "../v4/malha";
 import { arte2 } from "../pecas/arte";
-import { Materia, mat } from "../pecas/materia";
+import type { Materia } from "../pecas/materia";
+import { veste } from "../pecas/roupa/tecidos";
 const OSSO = "#fff3dc";
 export const gau = (x: number, s: number) => Math.exp(-(x * x) / (2 * s * s));
 
@@ -13,7 +14,7 @@ const mats = new Map<string, THREE.MeshToonMaterial>();
 const rampa = (() => { const t = new THREE.DataTexture(new Uint8Array([88, 118, 176, 226, 255]), 5, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 /** arte 2: que pano é cada desenho, pela chave dele (o que é cabelo, giz, caixa e ferro continua desenho) */
 const PANOS: [RegExp, Materia, number][] = [[/cab|cacho|mecha|juba|pelo|coque|bobe|fio-|giz|caixa|prata|dedal|colher|seixo|puxado|coroa|bolinha|velcro/, "liso", 0], [/jeans|calca|cotele|mae-perna|gil-perna|nora-perna|turma-c|mae-tronco|mae-dobra|mae-barra|mae-bolso/, "brim", 0.17], [/sapato|sola|couro|teo-pe|chinelo/, "couro", 0.2], [/lona|mochila|curativo|cadarco|bolso|guardanapo|camisa|avo-saia|remendo|fita/, "algodao", 0.1], [/feltro|gil-colete|gil-lapela|gil-manga|gil-gravata|gil-colar|aba$/, "veludo", 0.3], [/moletom|capuz|teo-|turma-b|turma-m/, "moletom", 0.2], [/blusa|manga|punho|gola|barra|meia|cardiga|croche|turma-p|avo-perna/, "malha", 0.14]];
-const panoDe = (k: string, w: number, h: number, map: THREE.Texture, bump: THREE.Texture) => { const q = PANOS.find(([r]) => r.test(k)); return !q || !q[2] ? null : mat(q[1], "#ffffff", { map, bump, uv: w >= 2 ? [0.62 * w, 0.5 * h] : [0.32 * w, 0.42 * h], m: q[2], gasto: 0, cf: 0.45 }); };
+const panoDe = (k: string, w: number, h: number, map: THREE.Texture, bump: THREE.Texture) => { const q = PANOS.find(([r]) => r.test(k)); return !q || !q[2] ? null : veste(q[1], "#ffffff", { map, bump, uv: w >= 2 ? [0.62 * w, 0.5 * h] : [0.32 * w, 0.42 * h], m: q[2], gasto: 0, cf: 0.45 }); };
 export const tecido = (k: string, w: number, h: number, ppu: number, cor: (g: G) => void, rel: (g: G) => void, forca = 1) => { let m = mats.get(k); if (!m) { const map = desenho(`tec-${k}`, w, h, ppu, cor), bump = desenho(`tecr-${k}`, w, h, ppu, rel); bump.colorSpace = THREE.NoColorSpace; for (const t of [map, bump]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } m = new THREE.MeshToonMaterial({ color: "#ffffff", map, bumpMap: bump, bumpScale: forca, gradientMap: rampa }); mats.set(k, m); } return ((arte2() && panoDe(k, w, h, m.map!, m.bumpMap!)) || m) as THREE.Material as THREE.MeshToonMaterial; };
 /** malha de tricô: fileiras de «V». `cor(x, y)` = cor do ponto naquele lugar; cinza = relevo */
 export const trico = (g: G, W: number, H: number, sx: number, sy: number, cor: (x: number, y: number, i: number) => string, rel: boolean, y0 = -H / 2, y1 = H / 2) => { const nx = Math.round(W / sx), dx = W / nx; let i = 0; g.lineCap = "round";
