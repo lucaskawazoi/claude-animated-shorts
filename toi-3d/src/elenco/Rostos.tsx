@@ -10,7 +10,7 @@ import * as G from "./gente";
 import * as A from "./adultos";
 import { PROFA } from "../tp2b/gente";
 import { corpoTurma } from "./turma-corpo";
-import { poeArte } from "../pecas/arte";
+import { ARTE, poeArte } from "../pecas/arte";
 /** as seis caras de cada pessoa */
 export const SEIS: [string, PoseP][] = [["neutro", F.neutro], ["sorriso", F.sorriso], ["susto", { ...F.susto, sweat: 0 }], ["raiva", F.bravo], ["mentira", F.mentira], ["vergonha", F.vergonha]];
 export type Cel = { d: Def; p?: PoseP; ry?: number; nu?: boolean };
@@ -18,7 +18,7 @@ const Nada = () => null;
 /** sem cabelo, sem óculos, sem nada na cabeça */
 export const nu = (d: Def): Def => ({ ...d, id: `${d.id}-nu`, hair: "nenhum" as any, glasses: undefined, remendo: false, pessoa: d.pessoa ? { ...d.pessoa, Cabelo: Nada } : undefined });
 export const folha = (cels: Cel[], cols: number, fundo = "#8fd3c8", passo = 1.32, asp = 16 / 9) => (c: Ctx): Saida => { const lins = Math.ceil(cels.length / cols), H = lins * 1.36, W = cols * passo, fov = 9, D = Math.max(H, W / asp) / 2 / Math.tan((fov * Math.PI) / 360), cam: Cam = { p: [0, 0, D], l: [0, 0, 0], fov };
-  return { cam, luz: <Sol alvo={[0, 0, 0]} r={Math.max(W, H) * 0.62} />, faixa: 60, boke: 0, ao: 0.1, vin: 0, nos: (<><mesh position={[0, 0, -4]}><planeGeometry args={[60, 40]} /><meshBasicMaterial color={fundo} /></mesh>{cels.map(({ d, p, ry = 0 }, i) => { const x = (i % cols - (cols - 1) / 2) * passo, y = ((lins - 1) / 2 - Math.floor(i / cols)) * 1.36 - 0.06; return <Vivo key={i} soCabeca d={{ ...d, id: `${d.id}~${i}` }} at={() => ({ p: P0(p ?? F.neutro), w: { pos: [x, y - (d.foot + d.leg * 0.95 + d.torso + 0.48 * d.headK + d.neck), 0] as V3, ry, k: 1 } })} t={0} t0={0} cam={cam.p} q={900} seed={1} vida={0} />; })}</>) }; };
+  return { arte: ARTE.v, cam, luz: <Sol alvo={[0, 0, 0]} r={Math.max(W, H) * 0.62} />, faixa: 60, boke: 0, ao: 0.1, vin: 0, nos: (<><mesh position={[0, 0, -4]}><planeGeometry args={[60, 40]} /><meshBasicMaterial color={fundo} /></mesh>{cels.map(({ d, p, ry = 0 }, i) => { const x = (i % cols - (cols - 1) / 2) * passo, y = ((lins - 1) / 2 - Math.floor(i / cols)) * 1.36 - 0.06; return <Vivo key={i} soCabeca d={{ ...d, id: `${d.id}~${i}` }} at={() => ({ p: P0(p ?? F.neutro), w: { pos: [x, y - (d.foot + d.leg * 0.95 + d.torso + 0.48 * d.headK + d.neck), 0] as V3, ry, k: 1 } })} t={0} t0={0} cam={cam.p} q={900} seed={1} vida={0} />; })}</>) }; };
 const T = (i: number): [Def, Def] => [{ ...G.TURMA_ANTES[i], id: `${G.TURMA_ANTES[i].id}-antes` }, G.TURMA[i]];
 export const PARES: Record<string, [Def, Def]> = { heroi: [{ ...G.HEROI, id: "heroi-antes" }, G.HEROI], avo: [A.AVO_ANTES, A.AVO], gil: [A.GIL_ANTES, A.GIL], mae: [A.MAE_ANTES, A.MAE], nora: [A.NORA_ANTES, A.NORA], lia: [G.LIA_ANTES, G.LIA], teo: [G.TEO_ANTES, G.TEO], duda: [G.DUDA_ANTES, G.DUDA],
   bia: T(0), davi: T(1), ravi: T(3), cora: T(4), leo: T(5), mel: T(6), gui: T(7), yuki: T(8), beto: T(9), profa: [{ ...PROFA, id: "profa-antes", pessoa: corpoTurma("profa"), face: { ...PROFA.face, proprio: undefined } }, PROFA] };
