@@ -26,7 +26,7 @@ const forma: Forma = (x, y, z, p, o) => { base(x, y, z, p, o); if (z > 0) { cons
 export const ROSTO: Rosto = {
   olho: { th: 0.325, y: 0.0, w: 0.084, h: 0.098, ci: 0.006, co: -0.006, pico: 0.15, cheio: 0.85, fundo: 0.78, fcheio: 0.8, irx: 0.066, iry: 0.092, ix: 0, cor: "#8a6a34", lc: 0.026, lb: 0.008, saco: [0.026, 0.009, 0.7], feliz: [1.05, 0.2], d: { h: 0.094 } },
   sobr: { l: 0, g: [0, 0, 0], arco: 0, pico: 0.5, y: 0, cor: "#fff" }, // a dele é um espanador de verdade, embaixo
-  fio: { l: 0.21, g: [0.05, 0.062, 0.03], arco: 0.024, pico: 0.45, y: -0.176, x: 0.01, cai: 0.02, cor: "#d6d2e2", tipo: "tufo" },
+  aba: -0.185, fio: { l: 0.21, g: [0.05, 0.062, 0.03], arco: 0.024, pico: 0.45, y: -0.176, x: 0.01, cai: 0.02, cor: "#d6d2e2", tipo: "tufo" },
   boca: { w: 1.42, lw: 0.027, afina: 0.45, y: 0.05, canto: [0.034, 0], dente: { h: 0.9, n: 7, vao: 0.018, falha: 0.03 } },
   linhas: [
     { par: true, w: 0.0095, p: [[0.42, 0.14], [0.56, 0.2], [0.6, 0.29], [0.55, 0.36]], q: (f) => 0.7 + 0.3 * f.boch }, // a bochecha pousa na gaveta

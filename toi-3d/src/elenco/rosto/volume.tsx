@@ -27,6 +27,9 @@ export const peleDe = (forma: Forma) => (az: number, el: number, f: number, p: P
 /** quanto o rosto escorrega para a câmera (o mesmo de `Cabeca.set` no ator) */
 export const desvio = (az: number, perfil = 0.42) => Math.sign(az) * perfil * sm(0.55, 1.35, Math.abs(az));
 
+/** na boca aberta demais (nojo, bocejo) o bigode e a barbicha passam para a frente dela: quem tem bigode nunca o perde na careta */
+export const Frente: React.FC<{ p: Pose; /** quanto sobe junto com o lábio */ y?: number; children?: React.ReactNode }> = ({ p, y = 0.04, children }) => { const k = p.ct === "nojo" || p.ct === "bocejo" ? cl(p.cf ?? 1) : 0; return <group position={[0, y * k, 0.075 * k]}>{children}</group>; };
+
 export type NarizP = { /** altura do pé do nariz (− = abaixo do centro da cabeça) */ y: number; /** ponta: largura, altura, quanto sai */ p: V3; /** ponta para cima (+) ou caída (−) */ sobe?: number; /** asas: largura de cada, para fora, altura */ asa?: [number, number, number]; /** nariz de osso, por perfil: [altura, meia largura, quanto sai], da testa à base. No lugar da ponta redonda */ osso?: V3[]; /** aresta: 1 redonda … 0.5 viva */ aresta?: number; /** furos à mostra 0..1 */ furos?: number; /** traço de tinta: de frente e de perfil */ ol?: [number, number]; /** risco embaixo da ponta [largura, grossura]: o nariz que se lê de frente mesmo branco no branco */ risco?: [number, number]; torto?: number };
 const RISCO = new Map<string, THREE.BufferGeometry>();
 const riscoG = (w: number, e: number) => { const k = `${w}|${e}`; let g = RISCO.get(k); if (!g) { g = new THREE.TorusGeometry(w, e, 8, 28, Math.PI * 0.72); RISCO.set(k, g); } return g; };
