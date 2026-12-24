@@ -1,4 +1,6 @@
 import React from "react";
+import * as THREE from "three";
+import { P, geo } from "../formas";
 import type { Peca } from "../Bancada";
 import { Garfo, Prato } from "../../v4/festa-l2";
 import { Colher } from "../../v4/coisas-l2";
@@ -9,6 +11,7 @@ import { FatiaPao, Migalhas, PaoFrances } from "./pao";
 import { MedidorNovo, Moeda, MonteMoeda } from "./ar";
 import { Balcao, BancoEspera, Guiche, NoBalcao } from "./ar-sala";
 import { BALCAO } from "./ar-planta";
+import { Chapeu, QualChapeu } from "./chapeus";
 import { ColherNova, FacaNova, GarfoNovo } from "./talher";
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 export const PECAS: Peca[] = [
@@ -22,5 +25,6 @@ export const PECAS: Peca[] = [
   { nome: "medidor", cx: [0.52, 0.3, 0.08], c: [0, 0, 0.03], parede: true, ry: 0.3, alto: 0.1, nova: () => <><MedidorNovo p={[-0.135, 0, 0]} k={0.12} dono="ele" /><MedidorNovo p={[0.135, 0, 0]} k={0.93} dono="lia" adesivo fenda={1} moeda={0.45} sem={2} /></> },
   { nome: "guiche", cx: [1.3, 1.5, 0.6], c: [0, 1.5, 0], ry: 0.35, alto: 0.12, nova: () => <><Guiche aberto={1} /><group position={[0, 0, 2.6]}><Balcao /><NoBalcao p={[0, BALCAO.y, BALCAO.z + 0.04]} moedas={9} /></group></> },
   { nome: "bancoespera", cx: [1.9, 0.92, 1], alto: 0.3, ry: 0.6, nova: () => <BancoEspera /> },
+  { nome: "chapeus", cx: [2.7, 1.3, 0.7], c: [0, 0.78, 0], alto: 0.16, ry: 0.12, nova: () => <>{(["cobrador", "carregador", "porteiro", "guiche", "gerente", "dono"] as QualChapeu[]).map((q, i) => <group key={q} position={[(i % 3 - 1) * 0.95, i < 3 ? 0.98 : 0.28, i < 3 ? -0.3 : 0.3]}><P geo={geo("cabecach", () => new THREE.SphereGeometry(0.3, 40, 28))} m="liso" c="#fff6ea" /><Chapeu q={q} /></group>)}</> },
 ];
 void Pires;
