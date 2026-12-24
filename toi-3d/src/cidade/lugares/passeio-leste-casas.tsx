@@ -177,7 +177,7 @@ export const MeninoDaJanela: React.FC<PV> = ({ t, cam, desde, hora }) => { const
 
 // ================= A LUZ DE DENTRO =================
 // Uma luz só, sempre montada (trocar o número de luzes recompila a cidade inteira): à noite ela mora no lugar mais perto da câmera. Longe de todos, fica no alto do campo: é o refletor que a roda-gigante vê.
-const CA = casaDe("campo"), SALAS: { p: V3; c: string; i: number; r: number; ate: number }[] = [{ p: GF.em([-1.35, 2.35, -0.1]), c: "#ffcf8a", i: 2.6, r: 9, ate: 50 }, { p: DF.em([-2.9, 11.9, -0.75]), c: "#ffd9b0", i: 2.4, r: 8, ate: 50 }, { p: LF.em([0.2, 26.75, -1.15]), c: "#8fc0ff", i: 1.15, r: 7, ate: 60 }];
+const CA = casaDe("campo"), SALAS: { p: V3; c: string; i: number; r: number; ate: number }[] = [{ p: GF.em([-1.35, 2.35, -0.1]), c: "#ffcf8a", i: 2.6, r: 9, ate: 50 }, { p: DF.em([-2.9, 11.9, -0.75]), c: "#ffd9b0", i: 2.4, r: 8, ate: 50 }, { p: LF.em([0.2, 26.75, -1.15]), c: "#8fc0ff", i: 1.15, r: 7, ate: 60 }, /* o ensaio, no 5º andar do teatro */ { p: [54.6, 18.6, 36.2], c: "#ffd9a0", i: 22, r: 18, ate: 26 }];
 export const LuzDeDentro: React.FC<PV> = ({ cam, noite, t }) => { const s = SALAS.map((q) => ({ q, d: Math.hypot(cam[0] - q.p[0], cam[1] - q.p[1], cam[2] - q.p[2]) })).filter((x) => x.d < x.q.ate).sort((a, b) => a.d - b.d)[0]?.q ?? { p: CA.em([0, 25, 2]), c: "#fff2d0", i: 1500, r: 60, ate: 0 }, pisca = s === SALAS[2] ? 1 + 0.18 * Math.sin(t * 3.1) + 0.1 * Math.sin(t * 7.7) : 1; return <pointLight position={s.p} color={s.c} intensity={s.i * noite * pisca} distance={s.r} decay={2} />; };
 export const QUEM_CASAS = { "casa-do-gil": () => GF.em([-0.3, 1.9, -0.7]), "gato-do-gil": () => GF.em([0.86, 0.8, 1.72]), "menino-dos-avioes": () => GF.em([3.35, 1.0, 3.1]) };
 void MAO; void mescla;

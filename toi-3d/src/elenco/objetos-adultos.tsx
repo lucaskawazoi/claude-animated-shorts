@@ -14,6 +14,8 @@ import { RelogioGil } from "../v4/coisas-l1";
 import { Caneta } from "../tp2b/coisas";
 import { CoqueC } from "../tp2b/lugar-cantina";
 import { AVO, NORA } from "./adultos";
+import { arte2 } from "../pecas/arte";
+import { ChaveNova, PorcaNova } from "../pecas/ferro/chave";
 import { AdMae, AZUL, AZUL_C, GRAFITE, MAE, PIVO } from "./mae";
 import { SoltaMae } from "./mae-corpo";
 import { MaosVo } from "./avo-corpo";
@@ -61,11 +63,11 @@ export const CabecaMae: React.FC<{ sx?: number; sz?: number; solta?: number }> =
     <Raio p={[0.07, 0.24, 0.0]} r={[0.1 + sz * 0.5, 0, -0.5 + 0.42 * solta - sx * 0.8]} s={mix(0.55, 0.92, solta)} c={AZUL} b={mix(1.1, 0.1, solta) + sx * 1.3} /></group></>);
 const HEX = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
 /** chave inglesa: origem no meio, boca para +y. 0,62 de comprimento */
-export const ChaveInglesa: React.FC<{ p?: V3; q?: Q; r?: V3; s?: number }> = ({ p, q, r, s = 1 }) => (<group position={p} {...(q ? { quaternion: q } : { rotation: r })} scale={s}>
+const ChaveInglesaVelha: React.FC<{ p?: V3; q?: Q; r?: V3; s?: number }> = ({ p, q, r, s = 1 }) => (<group position={p} {...(q ? { quaternion: q } : { rotation: r })} scale={s}>
   <Cx s={[0.075, 0.42, 0.045]} p={[0, -0.05, 0]} c="#b3bdd8" rd={0.02} mk="body" ol={0.8} /><Cx s={[0.098, 0.22, 0.066]} p={[0, -0.19, 0]} c="#ff8a1f" rd={0.03} mk="body" ol={0.8} /><Cx s={[0.21, 0.13, 0.066]} p={[0.012, 0.17, 0]} r={[0, 0, 0.16]} c="#b3bdd8" rd={0.03} mk="body" ol={0.8} />
   <Cx s={[0.075, 0.2, 0.066]} p={[-0.07, 0.262, 0]} r={[0, 0, 0.1]} c="#b3bdd8" rd={0.026} mk="body" ol={0.8} /><Cx s={[0.064, 0.14, 0.056]} p={[0.082, 0.255, 0]} r={[0, 0, 0.1]} c="#96a2c2" rd={0.02} mk="body" ol={0.8} /><TM geo={GEO.cyl} c="#ffd23f" p={[0.07, 0.155, 0]} r={[0, 0, PI / 2]} s={[0.052, 0.075, 0.084]} ol={0.6} /></group>);
 /** parafuso grande com porca: `gira` = porca (rad). Origem no meio, porca em cima */
-export const Porca: React.FC<{ p?: V3; q?: Q; gira?: number; s?: number }> = ({ p, q, gira = 0, s = 1 }) => (<group position={p} quaternion={q} scale={s}><TM geo={GEO.cyl} c="#b3bdd8" s={[0.075, 0.36, 0.075]} ol={0.7} />{[0, 1, 2, 3].map((i) => <TM key={i} geo={GEO.torF} c="#8f9abb" p={[0, 0.02 + 0.045 * i, 0]} r={[PI / 2 + 0.1, 0, 0]} s={[0.08, 0.08, 0.2]} noOl />)}<TM geo={HEX} c="#8f9abb" p={[0, -0.17, 0]} s={[0.17, 0.07, 0.17]} ol={0.8} /><group position={[0, 0.1, 0]} rotation={[0, gira, 0]}><TM geo={HEX} c="#ffd23f" s={[0.2, 0.085, 0.2]} ol={0.8} /></group></group>);
+const PorcaVelha: React.FC<{ p?: V3; q?: Q; gira?: number; s?: number }> = ({ p, q, gira = 0, s = 1 }) => (<group position={p} quaternion={q} scale={s}><TM geo={GEO.cyl} c="#b3bdd8" s={[0.075, 0.36, 0.075]} ol={0.7} />{[0, 1, 2, 3].map((i) => <TM key={i} geo={GEO.torF} c="#8f9abb" p={[0, 0.02 + 0.045 * i, 0]} r={[PI / 2 + 0.1, 0, 0]} s={[0.08, 0.08, 0.2]} noOl />)}<TM geo={HEX} c="#8f9abb" p={[0, -0.17, 0]} s={[0.17, 0.07, 0.17]} ol={0.8} /><group position={[0, 0.1, 0]} rotation={[0, gira, 0]}><TM geo={HEX} c="#ffd23f" s={[0.2, 0.085, 0.2]} ol={0.8} /></group></group>);
 const cordaT = () => desenho("corda-mae", 1, 8, 96, (g) => { g.fillStyle = "#edca86"; g.fillRect(-0.5, -4, 1, 8); g.strokeStyle = "#a9763c"; g.lineWidth = 0.05; for (let y = -4.4; y < 4.4; y += 0.2) { g.beginPath(); g.moveTo(-0.5, y); g.lineTo(0.5, y + 0.2); g.stroke(); } });
 /** a mesma corda, enrolada (o desenho dá a volta no anel) */
 const cordaRolo = () => desenho("corda-rolo", 8, 1, 96, (g) => { g.fillStyle = "#edca86"; g.fillRect(-4, -0.5, 8, 1); g.strokeStyle = "#a9763c"; g.lineWidth = 0.05; for (let x = -4.4; x < 4.4; x += 0.27) { g.beginPath(); g.moveTo(x, -0.5); g.lineTo(x + 0.24, 0.5); g.stroke(); } });
@@ -168,3 +170,6 @@ export const Mesinha: React.FC<{ p: V3; l?: number; y: number; f?: number; c?: s
 /** o balcão da dona Nora, com o ponto mais claro de tanto esfregar em `ponto` (x) */
 export const BalcaoE: React.FC<{ p: V3; l?: number; y: number; ponto?: number; f?: number }> = ({ p, l = 0.8, y, ponto = 0, f = 0.36 }) => (<group position={p}><Cx s={[l, 0.05, f]} p={[0, y - 0.025, 0]} c="#c98a4a" rd={0.014} /><Cx s={[l - 0.06, y - 0.05, f - 0.08]} p={[0, (y - 0.05) / 2, 0]} c="#1fb0a0" rd={0.012} />{Array.from({ length: Math.max(2, Math.round(l / 0.26)) }, (_, i, ) => { const n = Math.max(2, Math.round(l / 0.26)), w = (l - 0.12) / n; return <Cx key={i} s={[w * 0.8, y - 0.17, 0.02]} p={[-l / 2 + 0.06 + w * (i + 0.5), (y - 0.05) / 2, f / 2 - 0.035]} c="#5fd0c0" rd={0.02} ol={0.6} />; })}<mesh position={[ponto, y + 0.0015, 0]} rotation={[-PI / 2, 0, 0]} scale={[1, 0.72, 1]} renderOrder={1}><circleGeometry args={[0.15, 40]} /><meshBasicMaterial color="#fff1cf" transparent opacity={0.85} depthWrite={false} /></mesh></group>);
 void Raio;
+// na arte 2, a peça vem de `src/pecas/ferro/chave.tsx`
+export const ChaveInglesa: React.FC<React.ComponentProps<typeof ChaveNova>> = (p) => (arte2() ? <ChaveNova {...p} /> : <ChaveInglesaVelha {...p} />);
+export const Porca: React.FC<React.ComponentProps<typeof PorcaNova>> = (p) => (arte2() ? <PorcaNova {...p} /> : <PorcaVelha {...p} />);
