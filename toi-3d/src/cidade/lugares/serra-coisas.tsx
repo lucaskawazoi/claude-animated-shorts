@@ -1,5 +1,6 @@
 // Peças da serra: o trem de brinquedo (locomotiva e nove vagões com janela de verdade e gente dentro), o trilho, os viadutos de arcos, a água que despenca e o gavião.
 // O trem é função do tempo: `nariz(t)` = metros do trilho onde está a frente da locomotiva. `noCarro(i, t, p)` = ponto do carro i (0 = locomotiva, 1 a 9 = vagões) no mundo; é com ele que a câmera entra pela janela.
+import { genteDe, genteM } from "../../pecas/rua/gente-leve";
 import React from "react";
 import * as THREE from "three";
 import { G } from "../../paint";
@@ -18,7 +19,7 @@ import { CHEGADA, alto, noTrilho } from "../terreno";
 // ---------------- ferramentas ----------------
 const moveis = new Map<string, ReturnType<typeof fecha>>();
 /** peça grande que anda: construída uma vez com `Obra`, em coordenadas próprias, e desenhada onde o grupo mandar. Um nome = um objeto na cena */
-export const Movel: React.FC<{ nome: string; f: (o: Obra) => void; p: V3; r?: V3; s?: number }> = ({ nome, f, p, r = [0, 0, 0], s = 1 }) => { const a2 = arte2(), k = a2 ? `${nome}|2` : nome; let q = moveis.get(k); if (!q) { const o = new Obra(nome, 400, a2); o.em([200, 0, 200], 0, () => f(o)); q = fecha(o, matCidade(), matTraco(), 1e9, 1e9); moveis.set(k, q); } return <group name={`M ${nome}`} position={p} rotation={[r[0], r[1], r[2], "YZX"]} scale={s}><group position={[-200, 0, -200]}><primitive object={q.G} dispose={null} /></group></group>; };
+export const Movel: React.FC<{ nome: string; f: (o: Obra) => void; p: V3; r?: V3; s?: number }> = ({ nome, f, p, r = [0, 0, 0], s = 1 }) => { const a2 = arte2(), k = a2 ? `${nome}|2` : nome; let q = moveis.get(k); if (!q) { const o = new Obra(nome, 400, a2); o.em([200, 0, 200], 0, () => f(o)); q = fecha(o, matCidade(), matTraco(), 1e9, 1e9); const ge = a2 && genteDe(o); if (ge) q.G.add(fecha(ge, genteM(), matTraco(), 1e9, 1e9).G); moveis.set(k, q); } return <group name={`M ${nome}`} position={p} rotation={[r[0], r[1], r[2], "YZX"]} scale={s}><group position={[-200, 0, -200]}><primitive object={q.G} dispose={null} /></group></group>; };
 /** fita de água que segue uma linha (riacho): `corre` = m/s */
 export const fitaAgua = (P: V3[], larg: (i: number) => number, corre: number, cor: string) => { const g = new THREE.BufferGeometry(), A: number[] = [], N: number[] = [], C: number[] = [], K: number[] = [], U: number[] = [], I: number[] = [], c = cor3(cor); P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, w = larg(i) / 2; for (const k of [-1, 1]) { A.push(p[0] - (dz / l) * w * k, p[1], p[2] + (dx / l) * w * k); N.push(0, 1, 0); C.push(...c); K.push(M.agua, 0.5, corre, 0); U.push(0, 0); } if (i) { const v = i * 2; I.push(v - 2, v - 1, v, v - 1, v + 1, v); } });
   g.setAttribute("position", new THREE.Float32BufferAttribute(A, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); g.setAttribute("aK", new THREE.Float32BufferAttribute(K, 4)); g.setAttribute("aU", new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; };
