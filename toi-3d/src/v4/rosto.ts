@@ -58,6 +58,7 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
   if (d.plaster) { const by = d.ey + 0.17, b = S(-0.66, by); g.save(); g.translate(b.x, by); g.scale(b.c, 1); g.rotate(-0.55); const band = () => { g.beginPath(); rrect(g, -0.078, -0.027, 0.156, 0.054, 0.025); };
     band(); g.fillStyle = "#f4cf9a"; g.fill(); g.lineWidth = 0.013; g.strokeStyle = ink; g.stroke(); g.fillStyle = "#fbe5c2"; g.beginPath(); rrect(g, -0.027, -0.022, 0.054, 0.044, 0.008); g.fill(); g.lineWidth = 0.008; g.stroke();
     g.fillStyle = ink; for (const xx of [-0.055, 0.055]) { g.beginPath(); ell(g, xx, 0, 0.006, 0.006); g.fill(); } g.restore(); }
+  if (d.pinta) { const q = S(d.pinta[0], d.pinta[1]); g.fillStyle = "#5a3018"; g.beginPath(); ell(g, q.x + ox * 0.4, d.pinta[1], 0.0105 * q.c + 0.002, 0.0115); g.fill(); }
   if (CT) { R?.marcas?.(g, d, f, t, S); CT.pele(g, d, f.cf, t, f); return; }
   // ---------------- olhos ----------------
   if (R) R.olhos(g, d, f, t, S); else for (const s of [-1, 1]) {
@@ -129,7 +130,6 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
   if (d.nose) { g.strokeStyle = ink; g.lineWidth = 0.018; g.beginPath(); const nx = ox * 1.3; g.moveTo(nx - 0.012 * d.nose, eyeY + 0.05); g.quadraticCurveTo(nx + 0.06 * d.nose, eyeY + 0.13, nx - 0.018 * d.nose, eyeY + 0.13); g.stroke(); }
   // ---------------- boca ----------------
   if (d.amendoa) { g.strokeStyle = "rgba(96,64,150,0.75)"; g.lineWidth = 0.013; g.beginPath(); g.moveTo(ox * 1.2 - 0.024, eyeY + 0.098); g.quadraticCurveTo(ox * 1.2 + 0.002, eyeY + 0.118, ox * 1.2 + 0.03, eyeY + 0.094); g.stroke(); } // sombra embaixo do nariz
-  if (d.pinta) { const q = S(d.pinta[0], d.pinta[1]); g.fillStyle = "#5a3018"; g.beginPath(); ell(g, q.x + ox * 0.4, d.pinta[1], 0.0105 * q.c + 0.002, 0.0115); g.fill(); }
   const M = S(f.mx * 0.5 + (d.bx ?? 0), d.my), mx = M.x + ox * 0.85, my = d.my + f.my * 0.08 - f.gy * 0.012, w = 0.2 * f.mw * lerpC(1, 0.55, f.mr), h = 0.31 * f.mo * lerpC(1, 1.12, f.mr);
   if (R) R.boca(g, d, f, t, S); else {
   g.save(); g.translate(mx, my + h * (0.3 * Math.max(0, -f.mc) + 0.16 * f.mr * f.mo)); g.scale(M.c, 1);

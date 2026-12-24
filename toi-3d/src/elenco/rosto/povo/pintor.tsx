@@ -2,9 +2,9 @@
 // Nenhum é ele. O que ficou é um pincel: comprido, cabeça nas nuvens, barba de três dias porque esqueceu, e uma gota amarela na bochecha que ele ainda não viu.
 import React from "react";
 import type { Def, Pessoa } from "../../../v4/atuar";
-import type { Proprio } from "../../../v4/rosto";
+import type { NaEsfera, Proprio } from "../../../v4/rosto";
 import { cl, rnd, sm } from "../../../v4/num";
-import { ell } from "../../../paint";
+import { G, ell } from "../../../paint";
 import { Nariz, Orelhas, cabeca } from "../volume";
 import { Cara, Rosto, cara, pesos, proprio, vai } from "../traco";
 
@@ -34,10 +34,11 @@ const P0 = proprio(ROSTO);
 const BARBA: [number, number, number][] = Array.from({ length: 420 }, (_, i): [number, number, number] => [(rnd(i * 3 + 1) * 2 - 1) * 1.25, 0.13 + 0.34 * rnd(i * 7 + 2), 0.6 + 0.6 * rnd(i * 11)]).filter(([a, y], i) => { const x = Math.abs(a), linha = 0.33 - 0.16 * sm(0.5, 1.15, x), boca = ((a + 0.05) / 0.4) ** 2 + ((y - 0.29) / 0.07) ** 2; return boca > 1 && (y > linha || (x < 0.36 && y > 0.2 && y < 0.25 && i % 3 === 0)); });
 /** o respingo: gota de esmalte amarelo, com brilho, e duas filhas */
 const TINTA: [number, number, number, number][] = [[0.64, 0.196, 0.056, 0.04], [0.46, 0.168, 0.015, 0.014], [0.8, 0.132, 0.02, 0.017]];
-const olhos: Proprio["olhos"] = (g, d, f0, t, S) => { const f = f0 as Cara, ox = f.gx * 0.02; g.save(); g.fillStyle = "rgba(94,62,72,0.55)"; for (const [a, y, k] of BARBA) { const q = S(a, y); g.beginPath(); g.ellipse(q.x + ox, y - 0.012 * f.boch, 0.0042 * k * Math.max(0.5, q.c), 0.0062 * k * (1 - 0.35 * sm(0.36, 0.46, y)), 0, 0, 7); g.fill(); } g.restore(); P0.olhos(g, d, f0, t, S);
+const porFazer = (g: G, f: Cara, S: NaEsfera, ox: number) => { g.save(); g.fillStyle = "rgba(94,62,72,0.55)"; for (const [a, y, k] of BARBA) { const q = S(a, y); g.beginPath(); g.ellipse(q.x + ox, y - 0.012 * f.boch, 0.0042 * k * Math.max(0.5, q.c), 0.0062 * k * (1 - 0.35 * sm(0.36, 0.46, y)), 0, 0, 7); g.fill(); } g.restore(); };
+const olhos: Proprio["olhos"] = (g, d, f0, t, S) => { const f = f0 as Cara, ox = f.gx * 0.02; porFazer(g, f, S, ox); P0.olhos(g, d, f0, t, S);
   g.save(); g.lineJoin = "round"; for (const [a, y0, w, h] of TINTA) { const y = y0 - 0.018 * f.boch, q = S(a, y); g.save(); g.translate(q.x + ox, y); g.scale(Math.max(0.45, q.c), 1); g.beginPath(); if (w > 0.03) { for (let i = 0; i <= 40; i++) { const b = (i / 40) * Math.PI * 2, r = 1 + 0.07 * Math.sin(b * 4 + 0.6) + 0.09 * Math.sin(b * 3 + 1), pinga = Math.max(0, Math.cos(b - 1.9)) ** 26 * 1.05 + Math.max(0, Math.cos(b - 1.05)) ** 40 * 0.45; const X = Math.cos(b) * w * r, Y = Math.sin(b) * h * (r + pinga); i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.closePath(); } else ell(g, 0, 0, w, h); g.fillStyle = "#ffc42e"; g.fill(); g.lineWidth = 0.0115; g.strokeStyle = d.ink; g.stroke(); g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); ell(g, -w * 0.32, -h * 0.34, w * 0.26, h * 0.18); g.fill(); g.restore(); } g.restore(); };
 const jeito = cara(ROSTO);
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = jeito(p), w = pesos(p); return (<>
   <Nariz lod={lod} az={az} ri={c.boch} fun={0.6 * w.ra} n={{ y: -0.108, p: [0.08, 0.3, 0.12], osso: [[0.15, 0.01, 0], [0.1, 0.018, 0.026], [0.045, 0.023, 0.058], [-0.004, 0.032, 0.094], [-0.034, 0.041, 0.116], [-0.056, 0.036, 0.1], [-0.066, 0.02, 0.05], [-0.056, 0.012, 0]], aresta: 0.82, asa: [0.04, 0.038, -0.032], ol: [0.42, 0.9], risco: [0.034, 0.006], torto: 0.004 }} />
   <Orelhas lod={lod} o={{ x: 0.48, y: -0.06, s: [0.085, 0.22, 0.16], abano: 0.62 }} /></>); };
-export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, gap: false, blush: 0, proprio: { ...P0, olhos } } });
+export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, gap: false, blush: 0, proprio: { ...P0, olhos, marcas: (g, d, f, t, S) => { P0.marcas!(g, d, f, t, S); porFazer(g, f as Cara, S, 0); } } } });

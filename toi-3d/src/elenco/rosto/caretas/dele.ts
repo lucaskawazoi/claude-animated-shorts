@@ -8,10 +8,10 @@ import { fios2, iris2, mist } from "../../../pecas/olho";
 import { P2, curva, dentro, mix, passa, risco, sm } from "./pena";
 
 const S = Math.sin, PI = Math.PI, HEROI = { th: 0.345, ey: 0.045, w: 0.1, hh: 0.112, my: 0.25 };
-type Quem = { R: Rosto; dy: number; dm: number };
+type Quem = { R: Rosto; dy: number; dm: number; /** a sobrancelha dele já está em volume na cabeça e fica: não se desenha outra */ sobrFica: boolean };
 /** quem está fazendo a careta agora; `cores(d)` troca a cada desenho */
 let ELE: Quem | undefined;
-export const quem = (d: FaceDef) => { const R = d.proprio?.rosto; ELE = R ? { R, dy: d.ey - HEROI.ey, dm: d.my - HEROI.my } : undefined; };
+export const quem = (d: FaceDef) => { const R = d.proprio?.rosto; ELE = R ? { R, dy: d.ey - HEROI.ey, dm: d.my - HEROI.my, sobrFica: !R.fio && !!d.brow?.startsWith("rgba(0,0,0,0") } : undefined; };
 export const ele = () => ELE;
 
 const teto = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -50,11 +50,10 @@ export const arcoDele = (g: G, x: number, y: number, r: number, h: number, s: nu
 export const traco = (g: G, s: number, P: P2[], w: number, I: string, a: number, b: number, cilio = false) => { const q = ELE; if (!q) return risco(g, P, w, I, a, b); const { o, X, W } = lugar(q, s * 0.19, 0, 0.1, 0.1, s); if (cilio && !o.cil) return; risco(g, P.map(([x, y]) => [X + ((x - s * 0.19) * W) / 0.1, y + q.dy + (o.y ?? 0)] as P2), w * teto(o.lc / 0.03, 0.72, 1.15), I, a, b); };
 
 /** a sobrancelha dele: comprimento, grossura, curva, queda e fio da ficha; a careta manda no gesto */
-export const sobrDele = (g: G, P0: P2[], w: number, cor0: string, I: string): boolean => { const q = ELE!, mx = P0.reduce((k, p) => k + p[0], 0) / P0.length, s = mx < 0 ? -1 : 1, B = lado(q.R.fio ?? q.R.sobr, s), cor = q.R.fio?.cor ?? cor0; if (!B.l) return false; const o = lado(q.R.olho, s), P = Math.abs(P0[0][0]) < Math.abs(P0[P0.length - 1][0]) ? P0 : P0.slice().reverse(), my = P.reduce((k, p) => k + p[1], 0) / P.length;
+export const sobrDele = (g: G, P0: P2[], w: number, cor0: string, I: string): boolean => { const q = ELE!; if (q.sobrFica) return true; const mx = P0.reduce((k, p) => k + p[0], 0) / P0.length, s = mx < 0 ? -1 : 1, B = lado(q.R.fio ?? q.R.sobr, s), cor = q.R.fio?.cor ?? cor0; if (!B.l) return false; const o = lado(q.R.olho, s), P = Math.abs(P0[0][0]) < Math.abs(P0[P0.length - 1][0]) ? P0 : P0.slice().reverse(), my = P.reduce((k, p) => k + p[1], 0) / P.length;
   const X = (mx * S(o.th + (B.x ?? 0))) / S(HEROI.th + 0.012), Y = my + q.dy + teto((B.y + 0.175) * 0.6, -0.025, 0.035), sob = q.R.aba === undefined ? 0 : Math.max(0, q.R.aba - Y), L = teto(B.l / 0.17, 0.5, 1.22), an = teto(((B.cai ?? 0) - 0.04) * 0.55, -0.12, 0.16), c = Math.cos(an), n = S(an), K = curva(P, false, 6), N = K.length - 1, arco = teto(B.arco - 0.022, -0.02, 0.035);
   const F = K.map(([x, y], i) => { const dx = s * (x - mx) * L, dy = (y - my) * mix(1, L, 0.5) - arco * S((PI * i) / N); return [X + s * (dx * c - dy * n), Y + sob + (dx * n + dy * c) * (sob ? 0.75 : 1)] as P2; }), gm = teto(B.g[1] / 0.044, 0.5, 1.3), ga = teto(B.g[0] / B.g[1], 0.35, 1), gc = teto(B.g[2] / B.g[1], 0.15, 0.9), E = (u: number) => { const v = (u + 1) / 2; return w * 0.92 * gm * (v < 0.45 ? mix(ga, 1, sm(0, 0.45, v)) : mix(1, gc, sm(0.45, 1, v))); };
-  if (q.R.fio) fita(g, F, (u) => E(u) + 0.024, I); else fita(g, F, (u) => E(u) + 0.011, mist(cor, "#0a0616", 0.55)); fita(g, F, E, cor); const bo = (d: number) => F.map(([x, y], i) => [x, y + (d * E((i / N) * 2 - 1)) / 2] as P2); fios2(g, bo(-1), bo(1), cor, s > 0 ? 9 : 0);
-  if (B.tipo === "tufo" || B.tipo === "fios") { g.strokeStyle = cor; g.lineWidth = 0.013; for (let i = 0; i < 9; i++) { const u = i / 8, [x, y] = F[Math.round(u * N)], e = E(u * 2 - 1), an2 = mix(1.35, 0.25, u); g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * Math.cos(an2) * e * 0.95, y - S(an2) * e * 0.95); g.stroke(); } }
+  const pena = (lw: number, c: string) => { g.strokeStyle = c; g.lineWidth = lw; for (let i = 0; i < 7; i++) { const u = 0.08 + 0.13 * i, [x, y] = F[Math.round(u * N)], e = E(u * 2 - 1), an2 = mix(1.3, 0.3, u); g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * Math.cos(an2) * e * 0.8, y - S(an2) * e * 0.8); g.stroke(); } }, tufo = B.tipo === "tufo"; /* pontas de pelo: primeiro a tinta, depois a cor, para o contorno não picotar */ if (tufo) pena(0.036, I); if (q.R.fio) fita(g, F, (u) => E(u) + 0.024, I); else fita(g, F, (u) => E(u) + 0.011, mist(cor, "#0a0616", 0.55)); fita(g, F, E, cor); if (tufo) pena(0.017, cor); const bo = (d: number) => F.map(([x, y], i) => [x, y + (d * E((i / N) * 2 - 1)) / 2] as P2); fios2(g, bo(-1), bo(1), cor, s > 0 ? 9 : 0);
   const fa = q.R.falhas; if (fa && fa.s === s) { g.save(); g.globalCompositeOperation = "destination-out"; g.lineCap = "butt"; g.lineWidth = fa.w * 1.2; for (const u of fa.u) { const i = Math.round(u * N), [x, y] = F[i], e = E(u * 2 - 1); g.beginPath(); g.moveTo(x + s * 0.007, y - e); g.lineTo(x - s * 0.007, y + e); g.stroke(); } g.restore(); }
   return true; };
 
