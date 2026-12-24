@@ -1,6 +1,8 @@
 // A SERRA: o pico em topete com o ninho no degrau, a cachoeira por baixo do viaduto, o trem que desce para a cidade e a garganta de pinheiros até o lago.
 // Quem age: gaviao.desvia · gaviao-queda.acompanha · gaviao-guia.guia · trem.apita · leitor-trem.acorda · crianca-trem.careta · bebe-trem.encara · maquinista.apita · passaros.voam · pescador-lago.roda · barraca.abre
 import React from "react";
+import { florSolta } from "../../pecas/rua/mobilia";
+import { coguMiudo } from "../../pecas/rua/serra-coisas2";
 import * as THREE from "three";
 import type { G } from "../../paint";
 import { Def, F, M as MAO, World, seq } from "../../v4/atuar";
@@ -37,8 +39,8 @@ const noCorredor = (z: number): V3 => { for (let i = 1; i < CORREDOR.length; i++
 const TRONCO = { a: [-221, 16.6, -289] as V3, b: [-196, 16.5, -284.5] as V3 }, PESCA: V3 = [-212.3, 9.2, -266.5], BARR: V3 = [-204.0, 4.2, -233.5], LADO: V3 = [-201.5, 25.5, -338];
 const FLOR = ["#ffd23f", "#ff7fae", "#ffffff", "#b99be0", "#ff7a4d"];
 
-const tufo = (o: Obra, p: V3, s: number, k: number, flor?: string) => { if (o.v2) touceira(o, p[0], p[1], p[2], s * 0.95, k); else for (let i = 0; i < 6; i++) { const a = rnd(k + i) * 6.28, l = s * (0.6 + 0.6 * rnd(k * 3 + i)); o.barra(p, [p[0] + Math.cos(a) * l * 0.45, p[1] + l, p[2] + Math.sin(a) * l * 0.45], 0.05 * s, ["#4f9a4a", "#6bb556", "#3d8448"][i % 3], { m: M.folha, ol: 0.01, perto: true }, 4); } if (flor) o.esf([p[0], p[1] + s * 0.95, p[2]], 0.24 * s, flor, { ol: 0.012, perto: true }); };
-const cogumelo = (o: Obra, p: V3, s: number) => { o.cil(p, 0.13 * s, 0.1 * s, 0.4 * s, "#fff2dc", { ol: 0.015 }); o.esf([p[0], p[1] + 0.42 * s, p[2]], [0.62 * s, 0.42 * s, 0.62 * s], "#e8453b", { ol: 0.02 }); for (let i = 0; i < 5; i++) o.esf([p[0] + 0.25 * s * Math.cos(i * 1.3), p[1] + 0.54 * s - 0.05 * s * (i % 2), p[2] + 0.25 * s * Math.sin(i * 1.3)], 0.1 * s, "#ffffff", { ol: 0 }); };
+const tufo = (o: Obra, p: V3, s: number, k: number, flor?: string) => { if (o.v2) touceira(o, p[0], p[1], p[2], s * 0.95, k); else for (let i = 0; i < 6; i++) { const a = rnd(k + i) * 6.28, l = s * (0.6 + 0.6 * rnd(k * 3 + i)); o.barra(p, [p[0] + Math.cos(a) * l * 0.45, p[1] + l, p[2] + Math.sin(a) * l * 0.45], 0.05 * s, ["#4f9a4a", "#6bb556", "#3d8448"][i % 3], { m: M.folha, ol: 0.01, perto: true }, 4); } if (flor && o.v2) return florSolta(o, [p[0], p[1] + s * 0.95, p[2]], 0.3 * s, flor, { perto: true }); if (flor) o.esf([p[0], p[1] + s * 0.95, p[2]], 0.24 * s, flor, { ol: 0.012, perto: true }); };
+const cogumelo = (o: Obra, p: V3, s: number) => { if (o.v2) return coguMiudo(o, p, s); o.cil(p, 0.13 * s, 0.1 * s, 0.4 * s, "#fff2dc", { ol: 0.015 }); o.esf([p[0], p[1] + 0.42 * s, p[2]], [0.62 * s, 0.42 * s, 0.62 * s], "#e8453b", { ol: 0.02 }); for (let i = 0; i < 5; i++) o.esf([p[0] + 0.25 * s * Math.cos(i * 1.3), p[1] + 0.54 * s - 0.05 * s * (i % 2), p[2] + 0.25 * s * Math.sin(i * 1.3)], 0.1 * s, "#ffffff", { ol: 0 }); };
 const fixo0 = (o: Obra) => {
   trilho(o);
   // o degrau do pico: laje, pinheiro que o vento entortou, mato, pedra solta. Subindo pela lâmina, tufos e flores que marcam a curva
