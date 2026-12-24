@@ -18,6 +18,7 @@ import { ARTE, poeArte } from "../pecas/arte";
 import { Magro } from "../pecas/magro";
 import { Ambiente } from "../pecas/luz";
 import { LUME, PELE, TETO, useTexturas } from "../pecas/materia";
+import { Limpa } from "../cidade/ar";
 
 export type Cam = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
 export type Ctx = { t: number; /** segundos desde o corte */ tt: number; /** duração do plano */ d: number; f: number };

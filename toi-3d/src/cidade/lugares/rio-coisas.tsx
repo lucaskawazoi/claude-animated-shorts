@@ -123,8 +123,9 @@ varying vec3 vW; uniform float uT, uNoite;
 float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
 void main() { vec3 V = normalize(vW - cameraPosition); vec2 p = vW.xz; float a = vn(vec2(p.x * .8, p.y * .5 - uT * 1.1)) - .5, b = vn(vec2(p.x * 2.3 + 5., p.y * 1.3 - uT * 1.9)) - .5, g = vn(vec2(p.x * 6. - uT * .3, p.y * 3.4 - uT * 2.6)) - .5; vec3 c = vec3(0.);
-  for (int i = 0; i < 9; i++) { float q = (float(i) - 4.) / 4.; vec3 n = normalize(vec3(a * .06 + b * .05 + g * .04, 1., a * .07 + b * .07 + g * .06 + q * .08)), R = reflect(V, n); R.y = abs(R.y) + 1e-3;
-    for (int k = 0; k < 2; k++) { float z = k == 0 ? -.36 : -5.2, d = (z - vW.z) / R.z; if (d > 0. && d < 140.) { vec3 H = vW + R * d; float dentro = 1. - smoothstep(29., 31., abs(H.x)), fx = abs(fract((H.x + 30.) / 3.) - .5) * 3.; c += dentro * vec3(1., .74, .34) * smoothstep(.62, .0, fx) * smoothstep(1.0, .1, abs(H.y - 10.4)) * (1. - abs(q) * .5); c += dentro * vec3(.60, .26, .55) * .016 * smoothstep(3., 6., H.y) * step(H.y, 10.3); } } }
+  vec2 s_ = .55 * vec2(a * .06 + b * .05 + g * .04, a * .11 + b * .10 + g * .08); vec3 n = normalize(vec3(s_.x, 1., s_.y)), R = reflect(V, n); R.y = abs(R.y) + 1e-3; float s2 = 2. * (.00022 + .0005 * (abs(a) + abs(b))); // cada lâmpada vira um rastro: o quanto a inclinação da água está perto da que a devolveria ao olho
+  for (int k = 0; k < 2; k++) { float z = k == 0 ? -.36 : -5.2; for (int j = 0; j < 20; j++) { vec3 h = normalize(vec3(float(j) * 3. - 28.5, 10.4, z) - vW) - V; vec2 e = h.xz / max(h.y, .02) - s_; c += vec3(1., .52, .15) * .44 * exp(-dot(e, e) / s2); }
+    float d = (z - vW.z) / R.z; if (d > 0. && d < 140.) { vec3 H = vW + R * d; c += (1. - smoothstep(29., 31., abs(H.x))) * vec3(.60, .26, .55) * .03 * smoothstep(3., 6., H.y) * smoothstep(10.9, 9.7, H.y); } }
   gl_FragColor = vec4(c * (.35 + .65 * pow(1. - max(-V.y, 0.), 3.)) * uNoite * .5, 1.);
 #include <colorspace_fragment>
 }` })); m.position.set(0, -2.93, 0); m.renderOrder = 3; return m; })(); return <primitive object={RF} dispose={null} />; };
