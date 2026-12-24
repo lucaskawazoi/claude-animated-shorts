@@ -2,6 +2,8 @@
 // dentro do plano em vez de trocar de desenho. Mesmo desenho do V5 aprovado: olho alto preto brilhante, traço escuro, sobrancelha
 // grossa. As pálpebras são RECORTE do olho (não tinta cor de pele): a sombra toon da cabeça aparece inteira por baixo.
 // Unidades: raio da cabeça 0,5; canvas 1,3 × 1,3; y para BAIXO no canvas. Lado −1 = esquerda da tela.
+import { arte2 } from "../pecas/arte";
+import { dente2, fios2, garganta2, iris2, lingua2 } from "../pecas/olho";
 import * as THREE from "three";
 import { G, ell, rrect } from "../paint";
 
@@ -92,10 +94,10 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
         g.fillStyle = gr; g.fillRect(-rx * 2, -ry * 2, rx * 4, ry * 4);
         if (f.fire > 0.05) { const fl = (k: number, c1: string) => { g.fillStyle = c1; const hh = ry * 1.7 * k * (0.92 + 0.08 * Math.sin(t * 23 + s)), ww = rx * 0.85 * k, by = ry * 0.86; g.beginPath(); g.moveTo(0, by - hh); g.bezierCurveTo(ww * 0.3, by - hh * 0.55, ww, by - hh * 0.4, ww * 0.6, by); g.bezierCurveTo(ww * 0.4, by + 0.02, -ww * 0.4, by + 0.02, -ww * 0.6, by); g.bezierCurveTo(-ww, by - hh * 0.35, -ww * 0.35, by - hh * 0.6, 0, by - hh); g.fill(); };
           g.globalAlpha = f.fire; fl(1, "#ff5a14"); fl(0.55, "#ffd83a"); g.globalAlpha = 1; }
-        const hx = f.gx * rx * 0.34, hy = -f.gy * ry * 0.22; g.fillStyle = "#ffffff"; // brilhos: luz sempre de cima-esquerda, andando com o olhar
+        const hx = f.gx * rx * 0.34, hy = -f.gy * ry * 0.22; if (arte2() && f.fire < 0.05) iris2(g, 0, 0, rx, ry, d.iris ?? "#41389a", 1, f.gx * 0.34, -f.gy * 0.22); else { g.fillStyle = "#ffffff"; // brilhos: luz sempre de cima-esquerda, andando com o olhar
         g.beginPath(); ell(g, -rx * 0.26 + hx, -ry * 0.38 + hy, rx * 0.46, ry * 0.3, -0.35); g.fill();
         g.beginPath(); ell(g, rx * 0.36 + hx, ry * 0.2 + hy, rx * 0.17, rx * 0.17); g.fill();
-        g.fillStyle = `rgba(255,255,255,${0.34 * cl01((op - 0.55) / 0.4)})`; g.beginPath(); ell(g, hx * 0.6, ry * 0.66, rx * 0.56, ry * 0.15); g.fill();
+        g.fillStyle = `rgba(255,255,255,${0.34 * cl01((op - 0.55) / 0.4)})`; g.beginPath(); ell(g, hx * 0.6, ry * 0.66, rx * 0.56, ry * 0.15); g.fill(); }
         if (f.tears > 0.05) { g.fillStyle = `rgba(150,215,255,${0.75 * f.tears})`; g.beginPath(); ell(g, 0, ry * 0.95, rx * 1.1, ry * 0.5); g.fill(); g.fillStyle = "rgba(255,255,255,0.95)"; g.beginPath(); ell(g, rx * 0.2, ry * 0.62, rx * 0.2, rx * 0.12); g.fill(); }
       }
       g.restore();
@@ -116,7 +118,7 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
     g.save(); g.translate(B.x + ox * 0.9, by); g.scale(s * B.c, 1); g.rotate(ba * 0.55); // local: +x = fora
     const L = d.bl, W = d.bw, arch = 0.03 + f.bc * 0.03; g.fillStyle = d.brow ?? ink; g.beginPath(); const n = 14, up: [number, number][] = [], dn: [number, number][] = [];
     for (let i = 0; i <= n; i++) { const u = i / n, xx = -L * 0.5 + L * u, yy = -arch * 4 * u * (1 - u), w = W * (1 - 0.55 * u) * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, u * 5 + 0.2) * 0.5)); up.push([xx, yy - w / 2]); dn.push([xx, yy + w / 2]); }
-    const peda = (a: number, b: number) => { g.beginPath(); up.slice(a, b + 1).forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); dn.slice(a, b + 1).reverse().forEach((p) => g.lineTo(...p)); g.closePath(); g.fill(); g.lineWidth = 0.012; g.strokeStyle = d.brow ?? ink; g.stroke(); }; if (d.falha === s) { peda(0, 9); peda(11, n); } else peda(0, n); g.restore();
+    const peda = (a: number, b: number) => { g.beginPath(); up.slice(a, b + 1).forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); dn.slice(a, b + 1).reverse().forEach((p) => g.lineTo(...p)); g.closePath(); g.fill(); g.lineWidth = 0.012; g.strokeStyle = d.brow ?? ink; g.stroke(); }; if (d.falha === s) { peda(0, 9); peda(11, n); } else peda(0, n); if (arte2()) fios2(g, up, dn, d.brow ?? ink, s > 0 ? 9 : 0); g.restore();
   }
   if (f.line > 0.05 && !R) { g.strokeStyle = ink; g.globalAlpha = f.line; g.lineWidth = 0.012; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 0.028 + ox, eyeY - 0.17); g.lineTo(s * 0.016 + ox, eyeY - 0.11); g.stroke(); } g.globalAlpha = 1; } // ruga entre as sobrancelhas
   if (d.wr) { g.strokeStyle = "rgba(70,50,130,0.55)"; g.lineWidth = 0.01; for (const s of [-1, 1]) { const p = S(s * 0.72, eyeY + 0.05); for (const k of [-0.03, 0.01, 0.05]) { g.beginPath(); g.moveTo(p.x, eyeY + 0.03 + k); g.lineTo(p.x + s * 0.045, eyeY + 0.02 + k * 1.6); g.stroke(); } const q = S(s * 0.36, eyeY + 0.2); g.beginPath(); g.moveTo(q.x, eyeY + 0.14); g.quadraticCurveTo(q.x + s * 0.03, eyeY + 0.22, q.x + s * 0.01, eyeY + 0.29); g.stroke(); } }
@@ -139,11 +141,11 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
   } else {
     const yu = -h * (0.5 - 0.42 * f.mc), yd = h * (0.56 + 0.42 * f.mc), k = lerpC(0.55, 0.95, f.mr);
     const path = () => { g.beginPath(); g.moveTo(-w, yl); g.bezierCurveTo(-w * k, yu * 1.32, w * k, yu * 1.32, w, yr); g.bezierCurveTo(w * (0.96 + 0.2 * f.mr), yd * 1.3, -w * (0.96 + 0.2 * f.mr), yd * 1.3, -w, yl); g.closePath(); };
-    path(); g.fillStyle = d.mouth; g.fill(); g.save(); path(); g.clip();
+    path(); g.fillStyle = d.mouth; g.fill(); g.save(); path(); g.clip(); const n2 = arte2(); if (n2) garganta2(g, w, yu, yd, d.mouth);
     if (f.te >= 0.75) { g.fillStyle = "#fff"; g.fillRect(-w * 1.2, -h * 1.6, w * 2.4, h * 3.4); g.strokeStyle = ink; g.lineWidth = 0.013; const ym = (yu + yd) * 0.5; g.beginPath(); g.moveTo(-w, (yl + ym) * 0.5); g.quadraticCurveTo(0, ym + f.mc * 0.03, w, (yr + ym) * 0.5); for (let i = -3; i <= 3; i++) { g.moveTo(i * w * 0.29, -h * 1.6); g.lineTo(i * w * 0.27, h * 1.8); } g.stroke(); }
     else {
-      g.fillStyle = "#ef7f98"; g.beginPath(); ell(g, 0, yd * 1.0 + 0.004, w * 0.66, h * 0.3 * f.li + 0.004); g.fill();
-      if (f.te > 0.05) { g.fillStyle = "#fff"; g.beginPath(); const b = h * (0.12 + 0.24 * f.te); g.moveTo(-w * 1.1, yl - h * 2); g.lineTo(-w * 1.1, yl + b * 0.3); g.lineTo(-w, yl + b * 0.4); g.bezierCurveTo(-w * k, yu * 1.32 + b, w * k, yu * 1.32 + b, w, yr + b * 0.4); g.lineTo(w * 1.1, yr + b * 0.3); g.lineTo(w * 1.1, yr - h * 2); g.closePath(); g.fill(); // faixa de dentes acompanha o lábio de cima (antes virava bico na boca triste)
+      if (n2) lingua2(g, 0, yd * 1.0 + 0.004, w * 0.66, h * 0.3 * f.li + 0.004); else { g.fillStyle = "#ef7f98"; g.beginPath(); ell(g, 0, yd * 1.0 + 0.004, w * 0.66, h * 0.3 * f.li + 0.004); g.fill(); }
+      if (f.te > 0.05) { const b = h * (0.12 + 0.24 * f.te); g.fillStyle = n2 ? dente2(g, yu, yu + b * 1.4) : "#fff"; g.beginPath(); g.moveTo(-w * 1.1, yl - h * 2); g.lineTo(-w * 1.1, yl + b * 0.3); g.lineTo(-w, yl + b * 0.4); g.bezierCurveTo(-w * k, yu * 1.32 + b, w * k, yu * 1.32 + b, w, yr + b * 0.4); g.lineTo(w * 1.1, yr + b * 0.3); g.lineTo(w * 1.1, yr - h * 2); g.closePath(); g.fill(); // faixa de dentes acompanha o lábio de cima (antes virava bico na boca triste)
         if (d.gap) { g.fillStyle = d.mouth; g.fillRect(-0.004, yu * 1.4, 0.034, h * 0.2 + b * 1.1); } }
     }
     g.restore(); path(); g.lineWidth = 0.028; g.strokeStyle = ink; g.stroke();
