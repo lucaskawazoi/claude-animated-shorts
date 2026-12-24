@@ -21,7 +21,7 @@ vec3 ceu(vec3 d) { vec3 c = ceuLiso(d); float s = max(dot(d, uSolD), 0.);
     vec3 nc = mix(mix(uOpo, uZen, .30) * .96, mix(vec3(1.0), uSolC, .62) * mix(1., .42, uNoite) + uHalo * .18 * pow(s, 3.), luz); c = mix(c, nc, a * .86); }
   return c; }
 `;
-const FRAG = /* glsl */ `
+export const FRAG = /* glsl */ `
 varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec3 vNW; uniform float uJan, uAcesa, uMolha, uGente; uniform vec3 uTin;
 vec3 gEmi; float gAlt, gVid, gBri; vec3 gRef;
 float lin(float x, float w, float f) { return 1. - smoothstep(w, w + f, abs(x)); }
