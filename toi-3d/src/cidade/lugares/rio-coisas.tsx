@@ -11,13 +11,16 @@ import { M, Obra, Op, guarda, mescla, rnd } from "../obra";
 import { UC, cidadeM } from "../materia";
 import { arte2 } from "../../pecas/arte";
 import { cidade2M } from "../../pecas/rua/materia-rua";
+import { familias } from "../../pecas/rua/familias";
 import { carroAvenida, guinchoL, onibusFora } from "../../pecas/rua/veiculo";
 import { barcoL, rebocadorL } from "../../pecas/rua/barco";
+import { troca } from "../../pecas/rua/bichos-cidade";
+import { caudaSalta2, peixeSalta2 } from "../../pecas/rua/bichos-mais";
 
 /** a matéria da cidade com luz rebatida: brinquedo em contraluz continua colorido (amarelo na sombra virava marrom) */
 const CH = new Map<number, THREE.Material>(), cheiaM = (luz: number) => arte2() ? CH.get(-luz) ?? (() => { const m = cidade2M({ luz }); CH.set(-luz, m); return m; })() : CH.get(luz) ?? (() => { const m = cidadeM(), f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("outgoingLight += gEmi;", `outgoingLight += gEmi + diffuseColor.rgb * ${luz.toFixed(3)} * (1. - .68 * uNoite);`); }; const k = m.customProgramCacheKey(); m.customProgramCacheKey = () => `${k}|cheia${luz}`; CH.set(luz, m); return m; })();
 const LA = 60, moldes = new Map<string, THREE.Group>();
-const molde = (nome: string, f: (o: Obra) => void, luz = 0.25) => { const k = arte2() ? `${nome}|2` : nome; let g = moldes.get(k); if (!g) { g = obra(`p-${nome}`, (o) => void o.em([LA, 0, LA], 0, () => f(o)), 1e6, 1e9, 1e9).G; for (const m of g.children as THREE.Mesh[]) { m.position.set(-LA, 0, -LA); m.visible = true; if (m.castShadow) m.material = cheiaM(luz); } moldes.set(k, g); } return g; };
+const molde = (nome: string, f: (o: Obra) => void, luz = 0.25) => { const k = arte2() ? `${nome}|2` : nome; let g = moldes.get(k); if (!g) { g = obra(`p-${nome}`, (o) => void o.em([LA, 0, LA], 0, () => f(o)), 1e6, 1e9, 1e9, true).G; for (const m of g.children as THREE.Mesh[]) { m.position.set(-LA, 0, -LA); m.visible = true; if (m.castShadow) m.material = cheiaM(luz); } familias(g); moldes.set(k, g); } return g; };
 /** objeto desenhado em `Obra` e movido inteiro. O nome é a chave: a mesma peça pode aparecer muitas vezes */
 export const Peca: React.FC<{ nome: string; f: (o: Obra) => void; p?: V3; r?: V3; s?: number | V3; /** luz rebatida 0..1: quanto a peça brilha na própria sombra */ luz?: number; children?: React.ReactNode }> = ({ nome, f, p = [0, 0, 0], r = [0, 0, 0], s = 1, luz, children }) => { const a2 = arte2(), g = React.useMemo(() => molde(nome, f, luz).clone(), [nome, a2]); return <group name={`P ${nome}`} position={p} rotation={r} scale={s as V3}><primitive object={g} dispose={null} />{children}</group>; };
 /** caixa de canto redondo, de brinquedo */
@@ -136,5 +139,5 @@ const peixe = (c: string) => (o: Obra) => { const e = mescla(c, "#7a1030", 0.28)
   o.esf([0.46, -0.2, 0], [0.42, 0.36, 0.45], e, { ol: 0.02 }, true); o.esf([0.475, -0.2, 0], [0.37, 0.29, 0.49], "#5a0f24", { ol: 0 }, true); o.esf([0.45, -0.275, 0], [0.24, 0.12, 0.505], "#ff7f9a", { ol: 0 }, true); };
 /** peixe que salta da água em arco, DE LADO para quem vê: `ry` aponta o focinho; `u` = segundos desde o salto; 1,9 m com a cauda (s = 1) */
 export const PeixeSalta: React.FC<{ i: number; p: V3; u: number; ry: number; alto: number; dura?: number; s?: number; av?: number }> = ({ i, p, u, ry, alto, dura = 0.7, s = 1.45, av = 5.4 }) => { if (u < 0 || u > dura + 0.5) return null; const q = u / dura, y = alto * Math.sin(PI * Math.min(1, q)); return <group position={p} rotation={[0, ry, 0]}>
-  {q < 1 ? <group position={[av * (u - dura / 2), y, 0]} rotation={[0, 0, 1.05 * Math.cos(PI * q)]} scale={s}><Peca nome={`peixe${i % 4}`} f={peixe(PEI[i % 4])} luz={0.4} /><group position={[-0.6, 0, 0]} rotation={[0, 0.42 * Math.sin(u * 30), 0]}><Peca nome={`leque${i % 4}`} f={(o) => o.geo(lequeG(), [0, 0, 0], 1, mescla(PEI[i % 4], "#7a1030", 0.28), { ol: 0.035 })} luz={0.4} /></group></group> : null}
+  {q < 1 ? <group position={[av * (u - dura / 2), y, 0]} rotation={[0, 0, 1.05 * Math.cos(PI * q)]} scale={s}><Peca nome={`peixe${i % 4}`} f={troca(peixe(PEI[i % 4]), peixeSalta2(PEI[i % 4]))} luz={0.4} /><group position={[-0.6, 0, 0]} rotation={[0, 0.42 * Math.sin(u * 30), 0]}><Peca nome={`leque${i % 4}`} f={troca((o) => o.geo(lequeG(), [0, 0, 0], 1, mescla(PEI[i % 4], "#7a1030", 0.28), { ol: 0.035 }), caudaSalta2(PEI[i % 4]))} luz={0.4} /></group></group> : null}
   {[0, dura].map((t0, k) => { const v = u - t0, x = (k ? 0.5 : -0.5) * av * dura; return v > 0 && v < 0.5 ? Array.from({ length: 9 }, (_, j) => { const a = j * 0.7 + k, z = 0.42 * (1 - v / 0.5) * (0.6 + rnd(j + i * 9)); return <Peca key={`${k}${j}`} nome="gota" f={(o) => o.esf([0, 0, 0], 1, "#f4fcff", { ol: 0 }, true)} p={[x + (0.4 + 1.9 * v) * Math.cos(a), Math.max(0, (3.4 + 2.2 * rnd(j * 3)) * v - 9 * v * v), (0.4 + 1.9 * v) * Math.sin(a)]} s={z} />; }) : null; })}</group>; };
