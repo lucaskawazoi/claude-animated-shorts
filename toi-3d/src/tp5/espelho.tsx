@@ -4,6 +4,9 @@ import React from "react";
 import * as THREE from "three";
 import { createPortal, useFrame } from "@react-three/fiber";
 import { G, canvasTex } from "../paint";
+import { arte2 } from "../pecas/arte";
+import { mat } from "../pecas/materia";
+import { EspelhoParque } from "../pecas/parque/espelho";
 import { GEO, TM, toonM } from "../v4/malha";
 import { PI, V3, cl, ease, mix, ns, rnd, sm } from "../v4/num";
 
@@ -63,7 +66,11 @@ const formaG = (W: number, H: number, forma: number) => { const P: THREE.Vector3
 const cacheG = new Map<string, any>(), memo = <T,>(k: string, f: () => T): T => { if (!cacheG.has(k)) cacheG.set(k, f()); return cacheG.get(k); };
 const PINTURA: [string, string, string][] = [["#a8505a", "#e8c987", "#7a3644"], ["#4f8f94", "#eedba8", "#35686f"], ["#6f5fae", "#e8c987", "#4c4080"], ["#b9895a", "#f4e6c2", "#8a6240"], ["#c08aa8", "#f0dcae", "#92637e"]];
 /** o espelho de parque: vidro, moldura pintada com friso, lâmpadas e pé. Origem no chão, no meio; o vidro olha para +z. `cai` = 0..1 tomba para a frente (sinal troca o lado) */
-export const Espelho: React.FC<{ p: V3; ry?: number; W?: number; H?: number; forma?: 0 | 1 | 2; seed?: number; t: number; v?: Vidro; cai?: number; rz?: number; /** pendurado: inclina para baixo (rad), sem pé */ inc?: number; cor?: number; lampadas?: boolean; lod?: number; /** só a moldura: quem está atrás aparece pelo vão (cena 17) */ semVidro?: boolean }> = ({ p, ry = 0, W = 1.0, H = 2.1, forma = 0, seed = 1, t, v = {}, cai = 0, rz = 0, inc = 0, cor, lampadas = true, lod = 0, semVidro }) => {
+type PE = { p: V3; ry?: number; W?: number; H?: number; forma?: 0 | 1 | 2; seed?: number; t: number; v?: Vidro; cai?: number; rz?: number; /** pendurado: inclina para baixo (rad), sem pé */ inc?: number; cor?: number; lampadas?: boolean; lod?: number; /** só a moldura: quem está atrás aparece pelo vão (cena 17) */ semVidro?: boolean };
+export const Espelho: React.FC<PE> = (o) => arte2() ? <Novo {...o} /> : <Velho {...o} />;
+/** arte 2: a moldura e o vidro da oficina, com os bonecos do filme em camadas por cima da sala de verdade */
+const Novo: React.FC<PE> = ({ v = {}, lampadas = true, lod = 0, ...o }) => { const f = React.useContext(Ctx); return <EspelhoParque W={1} H={2.1} {...o} acende={lampadas ? 1 : 0} longe={lod > 1} v={{ ...v, A: v.k ? f[v.k] : null, B: v.kb ? f[v.kb] : null }} />; };
+const Velho: React.FC<PE> = ({ p, ry = 0, W = 1.0, H = 2.1, forma = 0, seed = 1, t, v = {}, cai = 0, rz = 0, inc = 0, cor, lampadas = true, lod = 0, semVidro }) => {
   const f = React.useContext(Ctx), c = PINTURA[(cor ?? Math.floor(seed * 7.3)) % PINTURA.length], ch = `${W}|${H}|${forma}`, curva = memo(`c${ch}`, () => formaG(W + 0.13, H + 0.13, forma)), tuboG = memo(`t${ch}`, () => new THREE.TubeGeometry(curva, 120, 0.075, 12, true)), friso = memo(`f${ch}`, () => new THREE.TubeGeometry(formaG(W + 0.015, H + 0.015, forma), 120, 0.022, 8, true)), costas = memo(`k${ch}`, () => new THREE.ShapeGeometry(new THREE.Shape(curva.getPoints(90).map((q) => new THREE.Vector2(q.x, q.y))))), vidro = memo(`v${ch}`, () => { const g = new THREE.PlaneGeometry(W, H); g.translate(0, H / 2, 0); return g; });
   const m = React.useMemo(() => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: Object.fromEntries([["A", NEUTRO], ["B", NEUTRO], ["W", W], ["H", H], ["t", 0], ["racha", 0], ["seed", seed], ["luz", 1], ["n", 5], ["passo", 1.5], ["d0", 0.9], ["forma", forma], ["vira", 0], ["curva", 0.4], ["po", 0], ["em", new THREE.Vector2()], ["fundo", new THREE.Color()], ["longe", new THREE.Color()], ["tinta", new THREE.Color()]].map(([k, x]) => [k as string, { value: x as any }])) }), []), u = m.uniforms;
   u.A.value = (v.k && f[v.k]) || NEUTRO; u.B.value = (v.kb && f[v.kb]) || u.A.value; u.W.value = W; u.H.value = H; u.t.value = t; u.racha.value = v.racha ?? 0; u.po.value = v.po ?? 0; u.luz.value = v.luz ?? 1; u.n.value = v.n ?? 5; u.passo.value = v.passo ?? 1.5; u.d0.value = v.d0 ?? 0.9; u.vira.value = v.vira ? 1 : 0; u.curva.value = v.curva ?? 0.44 * (rnd(seed * 11) > 0.5 ? 1 : -1); u.em.value.set(...(v.em ?? [0, 0.0])); u.fundo.value.set(v.fundo ?? "#33407e"); u.longe.value.set(v.longe ?? "#a9bdf0"); u.tinta.value.set(v.tinta ?? "#dfe9ff");
@@ -92,6 +99,6 @@ export const Pano: React.FC<{ p: V3; ry?: number; W?: number; H?: number; u?: nu
     const mole = ns(x * 4 + seed, v * 3 + seed), yc = 0.03 + 0.16 * (0.5 + 0.5 * Math.sin(x * 9 + v * 13 + seed)) * (1 - 1.4 * Math.abs(x)), Xc = X * 0.72 + puxa[0] * (0.5 + 0.7 * (1 - v)) + 0.1 * mole, zc = 0.2 + puxa[2] * (0.3 + 0.9 * (1 - v)) + 0.1 * Math.sin(x * 8 + v * 9);
     P.setXYZ(j * (A + 1) + i, mix(X, Xc, sm(0.1, 1, e)), Math.max(0.015, mix(y, yc, q)), mix(z, zc, sm(0, 0.9, e)) + 0.35 * Math.sin(e * PI) * (1 - v)); }
   P.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
-  const m = memo(`pm${est}`, () => { const a = toonM("#ffffff", "soft", estampaT(est)).clone(); a.side = THREE.DoubleSide; return a; });
+  const m = arte2() ? mat(est % 5 === 4 ? "brim" : "algodao", "#ffffff", { map: estampaT(est), lado: THREE.DoubleSide, mancha: 1, poeira: 0.6, sem: est }) : memo(`pm${est}`, () => { const a = toonM("#ffffff", "soft", estampaT(est)).clone(); a.side = THREE.DoubleSide; return a; });
   return <group position={p} rotation={[inc, ry, 0, "YXZ"]}><mesh geometry={g} material={m} castShadow receiveShadow /></group>; };
 void canvasTex;

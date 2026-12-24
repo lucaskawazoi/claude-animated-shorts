@@ -5,6 +5,9 @@ import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
 import { PI, V3, cl, mix, rnd } from "../v4/num";
 import { Ciscos } from "../v4/efeitos";
 import { Dir } from "../v4/luz";
+import { arte2 } from "../pecas/arte";
+import { Cordas } from "../pecas/parque/espelho";
+import { AmbienteEspelhos, LuzSala, SalaParque } from "../pecas/parque/sala";
 import { Espelho, Pano, Vidro } from "./espelho";
 
 export type Painel = { a: number; r: number; W: number; H: number; forma: 0 | 1 | 2; s: number; y: number; inc: number };
@@ -18,17 +21,17 @@ const feixeM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, 
 const paredeT = () => desenho("lona-parede", 4, 1, 512, (g) => { for (let i = 0; i < 24; i++) { g.fillStyle = i % 2 ? "#3c3678" : "#5a3f86"; g.fillRect(-2 + i / 6, -0.5, 1 / 6 + 0.002, 1); g.fillStyle = "rgba(20,14,44,0.35)"; g.fillRect(-2 + i / 6, -0.5, 0.02, 1); } g.fillStyle = "rgba(26,20,52,0.45)"; g.fillRect(-2, 0.2, 4, 0.3); });
 /** a sala. `v(p, i)` diz o que cada vidro mostra; `cai(p, i)` e `pano(p, i)` são 0..1; `voltas` limita a quantidade */
 export const SalaEspelhos: React.FC<{ t: number; v: (p: Painel, i: number) => Vidro; cai?: (p: Painel, i: number) => number; pano?: (p: Painel, i: number) => number | null; menos?: (p: Painel, i: number) => boolean; feixes?: number }> = ({ t, v, cai, pano, menos, feixes = 1 }) => (<>
-  <mesh rotation={[-PI / 2, 0, 0]} receiveShadow><circleGeometry args={[11, 64]} /><primitive object={memoChao()} attach="material" /></mesh>
+  {arte2() ? <SalaParque t={t} /> : <><mesh rotation={[-PI / 2, 0, 0]} receiveShadow><circleGeometry args={[11, 64]} /><primitive object={memoChao()} attach="material" /></mesh>
   <mesh position={[0, 3.4, 0]} material={toonM("#ffffff", "soft", paredeT(), { side: THREE.BackSide })}><cylinderGeometry args={[10.6, 10.6, 7, 48, 1, true]} /></mesh>
   <mesh rotation={[PI / 2, 0, 0]} position={[0, 6.9, 0]} material={toonM("#2a2458", "soft")}><circleGeometry args={[11, 40]} /></mesh>
-  {Array.from({ length: 9 }, (_, i) => <mesh key={i} position={[-8 + i * 2, 6.2, 0]} material={toonM("#3a2f66", "soft")}><boxGeometry args={[0.24, 0.4, 20]} /></mesh>)}
+  {Array.from({ length: 9 }, (_, i) => <mesh key={i} position={[-8 + i * 2, 6.2, 0]} material={toonM("#3a2f66", "soft")}><boxGeometry args={[0.24, 0.4, 20]} /></mesh>)}</>}
   {Array.from({ length: 6 }, (_, i) => { const a = i * 1.13 + 0.4, r = 1.2 + 4.6 * rnd(i + 2); feixeM.uniforms.op.value = 0.16 * feixes; return <group key={i}><mesh position={[Math.sin(a) * r + 0.7, 3.4, -Math.cos(a) * r]} rotation={[0, 0.5 * i, -0.2]} material={feixeM} renderOrder={9}><planeGeometry args={[0.9 + 0.6 * rnd(i), 7]} /></mesh><mesh position={[Math.sin(a) * r, 0.012, -Math.cos(a) * r]} rotation={[-PI / 2, 0, i]} material={memoPoca()}><planeGeometry args={[2.6, 1.7]} /></mesh></group>; })}
   <Ciscos p={[0, 2.2, -1]} s={[11, 4.4, 10]} t={t} n={90} k={0.022} c="#e8eeff" op={0.75} />
-  {PAINEIS.map((p, i) => { if (menos?.(p, i)) return null; const [q, ry] = lugarDe(p), u = pano?.(p, i); return <React.Fragment key={i}><Espelho p={q} ry={ry} W={p.W} H={p.H} forma={p.forma} seed={p.s} t={t} v={v(p, i)} cai={cl(cai?.(p, i) ?? 0)} inc={p.inc} lod={p.r > 5.4 ? 2 : 0} />{p.inc ? <><Seg a={[q[0] * 0.98, q[1] + p.H + 0.1, q[2] * 0.98]} b={[q[0] * 0.9, 6.2, q[2] * 0.9]} r={0.018} c="#c99a4a" /></> : null}{u === null || u === undefined || u >= 1.4 || (p.inc && u > 0.02) ? null : <Pano p={q} ry={ry} inc={p.inc} W={p.W + 0.35} H={p.H + 0.32} u={u} t={t} est={p.s % 5} seed={p.s} puxa={[0.6 * (rnd(p.s) - 0.5), 0, 0.7]} />}</React.Fragment>; })}
+  {PAINEIS.map((p, i) => { if (menos?.(p, i)) return null; const [q, ry] = lugarDe(p), u = pano?.(p, i); return <React.Fragment key={i}><Espelho p={q} ry={ry} W={p.W} H={p.H} forma={p.forma} seed={p.s} t={t} v={v(p, i)} cai={cl(cai?.(p, i) ?? 0)} inc={p.inc} lod={p.r > 5.4 ? 2 : 0} />{p.inc ? arte2() ? <Cordas q={p} /> : <><Seg a={[q[0] * 0.98, q[1] + p.H + 0.1, q[2] * 0.98]} b={[q[0] * 0.9, 6.2, q[2] * 0.9]} r={0.018} c="#c99a4a" /></> : null}{u === null || u === undefined || u >= 1.4 || (p.inc && u > 0.02) ? null : <Pano p={q} ry={ry} inc={p.inc} W={p.W + 0.35} H={p.H + 0.32} u={u} t={t} est={p.s % 5} seed={p.s} puxa={[0.6 * (rnd(p.s) - 0.5), 0, 0.7]} />}</React.Fragment>; })}
 </>);
 let cM: THREE.Material | null = null, pM: THREE.Material | null = null;
 const memoChao = () => (cM ??= (() => { const tx = chaoT().clone(); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(7, 7); tx.needsUpdate = true; return toonM("#ffffff", "soft", tx); })());
 const memoPoca = () => (pM ??= new THREE.MeshBasicMaterial({ map: pocaT(), transparent: true, depthWrite: false, opacity: 0.55, blending: THREE.AdditiveBlending }));
 /** luz prata: vem do teto, fria; `quente` 0..1 é o lampião da multidão que entra pela porta (+z) */
-export const LuzEspelhos: React.FC<{ alvo?: V3; r?: number; quente?: number }> = ({ alvo = [0, 0.8, 0], r = 5, quente = 0 }) => (<><hemisphereLight args={["#cfd9ff", "#5a4fa0", 1.55]} /><Dir dir={[-0.35, 1, 0.45]} alvo={alvo} c="#eef3ff" i={1.7} r={r} far={40} sombra />{quente > 0.01 ? <Dir dir={[0.5, 0.35, 1]} alvo={alvo} c="#ffb25a" i={1.6 * quente} /> : null}</>);
+export const LuzEspelhos: React.FC<{ alvo?: V3; r?: number; quente?: number }> = ({ alvo = [0, 0.8, 0], r = 5, quente = 0 }) => arte2() ? (<><LuzSala alvo={alvo} r={Math.max(r, 5)} morna={0.55 + 0.6 * quente} />{quente > 0.01 ? <Dir dir={[0.5, 0.35, 1]} alvo={alvo} c="#ffb25a" i={1.5 * quente} /> : null}<AmbienteEspelhos /></>) : (<><hemisphereLight args={["#cfd9ff", "#5a4fa0", 1.55]} /><Dir dir={[-0.35, 1, 0.45]} alvo={alvo} c="#eef3ff" i={1.7} r={r} far={40} sombra />{quente > 0.01 ? <Dir dir={[0.5, 0.35, 1]} alvo={alvo} c="#ffb25a" i={1.6 * quente} /> : null}</>);
 void GEO; void Seg; void TM;
