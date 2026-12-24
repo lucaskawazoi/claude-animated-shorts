@@ -25,35 +25,35 @@ import { dia } from "./luz5";
 import { LISO, SEM, TADEU, TADEU_RI, TADEU_SEM } from "./tadeu5";
 import { em, ln, palavra } from "./tempo";
 
-type At = (t: number) => { p: Pose; w: World };
-type P5 = (c: Ctx) => SaidaC;
+export type At = (t: number) => { p: Pose; w: World };
+export type P5 = (c: Ctx) => SaidaC;
 const L = (n: number, d = 0) => em(103, n, 0, d), W = (n: number, p: string, d = 0) => palavra(103, n, p) + d, cam5 = (p: V3, l: V3, fov: number, roll = 0): Cam => ({ p, l, fov, roll });
-const LESTE = PI / 2, OESTE = -PI / 2, MY = MESA_PEDRA.y, AB: PoseP = { h0: "aberta", h1: "aberta" };
+export const LESTE = PI / 2, OESTE = -PI / 2, MY = MESA_PEDRA.y, AB: PoseP = { h0: "aberta", h1: "aberta" };
 /** a cara do jogo: tudo reto */
-const SERIO: Cara = { ...C0, sb: 0, sa: 0, bc: 0, ba: 0, bt: 0, bl: 0.62 };
-const SENT: PoseP = { f0: [0.03, 0.44, 0.5], f1: [0.03, 0.44, 0.5] };
+export const SERIO: Cara = { ...C0, sb: 0, sa: 0, bc: 0, ba: 0, bt: 0, bl: 0.62 };
+export const SENT: PoseP = { f0: [0.03, 0.44, 0.5], f1: [0.03, 0.44, 0.5] };
 const QD = new Map<string, number>(), quadril = (d: Def) => { let v = QD.get(d.id); if (v === undefined) QD.set(d.id, (v = (solve(d, seq(0, [[0, [F.neutro]]]), { pos: [0, 0, 0], ry: 0 }) as any).pel.y * d.k)); return v as number; };
-const senta = (d: Def, x: number, z: number, ry: number, alt = MESA_PEDRA.banco): World => ({ pos: [x, alt + 0.045 - quadril(d), z], ry });
+export const senta = (d: Def, x: number, z: number, ry: number, alt = MESA_PEDRA.banco): World => ({ pos: [x, alt + 0.045 - quadril(d), z], ry });
 const diz = (n: number, q: number, p: Pose): Pose => { const l = ln(103, n); return q < l.a || q > l.b ? p : fala(p, voz(q), q * 21); };
 
 // ---------- quem é quem
-const muda = (i: number, id: string, o: any = {}): Def => ({ ...TURMA[i], ...o, id, k: TURMA[i].k * (o.kk ?? 1), face: { ...TURMA[i].face, ...o.face } });
+export const muda = (i: number, id: string, o: any = {}): Def => ({ ...TURMA[i], ...o, id, k: TURMA[i].k * (o.kk ?? 1), face: { ...TURMA[i].face, ...o.face } });
 /** os pequenos, do maior para o menor: o último é o menor da escola */
-const PEQ: Def[] = [muda(3, "peq0", { kk: 0.86 }), muda(4, "peq1", { kk: 0.81 }), muda(0, "peq2", { kk: 0.77 }), muda(8, "peq3", { kk: 0.68 })];
-const CAP = muda(5, "cap-a", { kk: 1.04 }), CAP2 = muda(7, "cap-b", { kk: 1.04 });
+export const PEQ: Def[] = [muda(3, "peq0", { kk: 0.86 }), muda(4, "peq1", { kk: 0.81 }), muda(0, "peq2", { kk: 0.77 }), muda(8, "peq3", { kk: 0.68 })];
+export const CAP = muda(5, "cap-a", { kk: 1.04 }), CAP2 = muda(7, "cap-b", { kk: 1.04 });
 type G = { c: Ctx; cam: Cam; at: At; q?: number; seed?: number; vida?: number; cabeca?: React.ReactNode; lod?: number };
-const Um: React.FC<G & { d: Def }> = ({ c, cam, q = 420, seed = 1, ...r }) => <Vivo t={c.t} t0={c.t - c.tt - 1} cam={cam.p} q={q} seed={seed} {...(r as any)} />;
-const Ele: React.FC<G & { cara?: Cara; sac?: any }> = ({ c, cam, q = 900, ...r }) => <Eu t={c.t} t0={c.t - c.tt - 1} cam={cam.p} q={q} seed={1} cara={SERIO} {...(r as any)} />;
+export const Um: React.FC<G & { d: Def }> = ({ c, cam, q = 420, seed = 1, ...r }) => <Vivo t={c.t} t0={c.t - c.tt - 1} cam={cam.p} q={q} seed={seed} {...(r as any)} />;
+export const Ele: React.FC<G & { cara?: Cara; sac?: any }> = ({ c, cam, q = 900, ...r }) => <Eu t={c.t} t0={c.t - c.tt - 1} cam={cam.p} q={q} seed={1} cara={SERIO} {...(r as any)} />;
 /** segundos do plano dentro de um `at` */
 const v0 = (c: Ctx) => c.t - c.tt;
-const HX = -0.66, TX = 0.66;
+export const HX = -0.66, TX = 0.66;
 /** os dois à mesa: ele à esquerda, o Tadeu à direita, mãos no tampo. `extra` por cima da pose */
 const euMesa = (c: Ctx, f: (v: number) => PoseP = () => ({}), w: (v: number) => Partial<World> = () => ({})): At => (q) => { const v = q - v0(c); return { p: { ...seq(v, [[0, [F.neutro, SENT, { cp: 0.14, ...AB }]]]), ...f(v) }, w: { ...senta(DE_SACO, HX, 0, LESTE), w0: [[HX + 0.33, MY + 0.035, 0.2], 1], w1: [[HX + 0.33, MY + 0.035, -0.2], 1], ...w(v) } }; };
-const taMesa = (c: Ctx, f: (v: number) => PoseP = () => ({}), w: (v: number) => Partial<World> = () => ({})): At => (q) => { const v = q - v0(c); return { p: { ...seq(v, [[0, [F.neutro, SENT, LISO, { cp: 0.1, ...AB }]]]), ...f(v) }, w: { ...senta(TADEU, TX, 0, OESTE), w0: [[TX - 0.32, MY + 0.035, -0.2], 1], w1: [[TX - 0.32, MY + 0.035, 0.2], 1], ...w(v) } }; };
-const Mesa: React.FC<{ t: number; vez?: number; pilha?: boolean; h?: [number, number] }> = ({ t, vez = 0, pilha = true, h = [0.62, 0.35] }) => <><MesaPedra r={[0, PI / 2, 0]} /><RelogioXadrez p={[0, MY + 0.004, 0.02]} s={1.35} vez={vez} t={t} h={h} />{pilha ? <PilhaLancheiras p={[-0.07, MY + 0.002, -0.35]} s={0.74} /> : null}</>;
+export const taMesa = (c: Ctx, f: (v: number) => PoseP = () => ({}), w: (v: number) => Partial<World> = () => ({})): At => (q) => { const v = q - v0(c); return { p: { ...seq(v, [[0, [F.neutro, SENT, LISO, { cp: 0.1, ...AB }]]]), ...f(v) }, w: { ...senta(TADEU, TX, 0, OESTE), w0: [[TX - 0.32, MY + 0.035, -0.2], 1], w1: [[TX - 0.32, MY + 0.035, 0.2], 1], ...w(v) } }; };
+export const Mesa: React.FC<{ t: number; vez?: number; pilha?: boolean; h?: [number, number] }> = ({ t, vez = 0, pilha = true, h = [0.62, 0.35] }) => <><MesaPedra r={[0, PI / 2, 0]} /><RelogioXadrez p={[0, MY + 0.004, 0.02]} s={1.35} vez={vez} t={t} h={h} />{pilha ? <PilhaLancheiras p={[-0.07, MY + 0.002, -0.35]} s={0.74} /> : null}</>;
 /** a sobrancelha dele, em unidades da cabeça */
 const SOBG = () => superficie("tp5-sobrancelha", (u, v) => { const x = 2 * v - 1, e = Math.pow(Math.max(0, 1 - x * x), 0.42), a = u * 2 * PI; return [0.09 * x, 0.01 * (1 - x * x) + 0.024 * e * Math.sin(a), 0.02 * e * Math.cos(a)]; }, 18, 26);
-const SK = TADEU.k * TADEU.headK, Sob: React.FC<{ p: V3; r?: V3 }> = ({ p, r = [0, 0, 0] }) => <TM geo={SOBG()} c="#4a3f3a" m="plastico" p={p} r={r} s={SK} />;
+export const SK = TADEU.k * TADEU.headK, Sob: React.FC<{ p: V3; r?: V3 }> = ({ p, r = [0, 0, 0] }) => <TM geo={SOBG()} c="#4a3f3a" m="plastico" p={p} r={r} s={SK} />;
 const CAIU: V3 = [0.24, MY + 0.013, 0.07], CR: V3 = [-PI / 2, 0, 0.9];
 const Folha: React.FC<{ p: V3; r?: V3 }> = ({ p, r }) => <group position={p} rotation={r}><TM geo={GEO.sph} c="#ef8a2e" m="papel" s={[0.13, 0.012, 0.075]} ol={0.6} /><Seg a={[-0.06, 0.003, 0]} b={[-0.1, 0.012, 0.006]} r={0.004} c="#8a4a1c" ol={0.4} /></group>;
 
@@ -172,7 +172,7 @@ const pS3m2: P5 = (c) => { const { t, tt } = c, C = cam5([0.44, 1.2, 1.45 - 0.06
   const duda: At = (q) => { const v = q - v0(c), p = { ...base(v), blush: 0.9 * cl((v - 1.25) / 0.5) }, j = solve(DUDA, p, W0), M = naCabeca(DUDA, j, [mix(-0.17, 0.2, ease("io", cl((v - 0.2) / 0.55))), -0.48, 0.6]), R: V3 = [DX + 0.2, 0.82, 0.24], s = ease("io", cl((v - 0.85) / 0.3)); return { p, w: { ...W0, w1: [mix3(R, M, ease("io", cl(v / 0.18)) * (1 - s)), 1] } }; };
   return { cam: C, foco: [DX - 0.05, 1.15, 0.25], faixa: 0.6, boke: 1.5, nos: <><Banco5 p={[0, 0, 0]} /><Ele c={c} cam={C} q={1000} at={euBanco(c, (v) => ({ gx: v < 0.9 ? 0.9 : 0, gy: v < 0.9 ? 0.2 : -0.4, ny: v < 0.9 ? 0.25 : 0 }))} /><Um c={c} cam={C} d={DUDA} q={1400} seed={4} vida={0.4} at={duda} cabeca={<Orelha k={ver} />} /><Recreio c={c} cam={C} /></> }; };
 
-const PA = { cidade: true, lugar: PAT, semGente: NINGUEM, hora: 11.4 } as const, PB = { ...PA, hora: 14.6 } as const;
+export const PA = { cidade: true, lugar: PAT, semGente: NINGUEM, hora: 11.4 } as const, PB = { ...PA, hora: 14.6 } as const;
 export const SE: Plano5[] = [
   { id: "S3a", t0: L(1, -0.1), f: pS3a, ...PA }, { id: "S3b", t0: L(2, -0.1), f: pS3b, ...PA }, { id: "S3c", t0: L(3, -0.1), f: pS3c, ...PA }, { id: "S3c2", t0: W(3, "sério", -0.5), f: pS3c2, ...PA }, { id: "S3d", t0: L(4, -0.1), f: pS3d, ...PA },
   { id: "S3e", t0: L(5, -0.1), f: pS3e }, { id: "S3f", t0: L(6, -0.1), f: pS3f, ...PA }, { id: "S3g", t0: L(7, -0.1), f: pS3g, ...PA }, { id: "S3h", t0: L(8, -0.1), f: pS3h, ...PA, hora: (tt: number) => 8.6 + 4.2 * Math.min(1.6, tt) }, { id: "S3h2", t0: W(8, "inteiro", 0.22), f: pS3h2, ...PB },
