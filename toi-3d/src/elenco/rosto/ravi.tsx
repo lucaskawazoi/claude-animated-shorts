@@ -22,7 +22,7 @@ export const ROSTO: Rosto = { cabe: 1.1,
     // sorriso: fecha a boca para esconder o aparelho. Não consegue
     const preso = w.ri * (1 - sm(0.1, 0.24, c.mo)); c.mostra = 0.6 * preso; c.mo = Math.max(c.mo, 0.24 * preso); vai(c, "mw", 1.4, w.ri); vai(c, "mc", 0.72, w.ri); vai(c, "ms", 0.22, w.ri); vai(c, "lb", 0.3, w.ri * aberto); c.b0 += 0.2 * w.ri; c.b1 += 0.3 * w.ri; vai(c, "mw", 1.45, w.gar); c.mo *= 1 - 0.2 * w.gar; c.boch = w.ri;
     // susto: o olho enche a lente, a boca some
-    vai(c, "shk", 0.5, w.su); vai(c, "o0", 1.3, w.su); vai(c, "o1", 1.3, w.su); vai(c, "es", 1.1, w.su); vai(c, "mo", 0, w.su); vai(c, "mr", 0, w.su); vai(c, "mw", 0.24, w.su); vai(c, "mc", -0.05, w.su); vai(c, "b0", 0.7, w.su); vai(c, "b1", 0.7, w.su);
+    vai(c, "shk", 0.34, w.su); vai(c, "o0", 1.3, w.su); vai(c, "o1", 1.3, w.su); vai(c, "es", 1.1, w.su); vai(c, "mo", 0, w.su); vai(c, "mr", 0, w.su); vai(c, "mw", 0.24, w.su); vai(c, "mc", -0.05, w.su); vai(c, "b0", 0.7, w.su); vai(c, "b1", 0.7, w.su);
     // raiva: fica toda na sobrancelha, e ela treme
     vai(c, "o0", 0.8, w.ra); vai(c, "o1", 0.8, w.ra); vai(c, "la", 0.3, w.ra); vai(c, "a0", -1.35, w.ra); vai(c, "a1", -1.25, w.ra); vai(c, "b0", -0.05, w.ra); vai(c, "b1", -0.1, w.ra); vai(c, "mw", 0.7, bico); vai(c, "mc", -0.55, bico); vai(c, "mv", 0.5, bico); c.vein *= 1 - w.ra;
     // mentira: olha para cima e conta
