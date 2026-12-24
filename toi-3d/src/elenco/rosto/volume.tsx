@@ -7,6 +7,7 @@ import type { Pessoa, Pose } from "../../v4/atuar";
 import { GEO, TM, toonM } from "../../v4/malha";
 import { C_ORELHA, DOBRA_ORELHA, gau } from "../panos";
 import { LILAS } from "./traco";
+import { SemNariz } from "../../v4/careta";
 
 export type Forma = NonNullable<Pessoa["forma"]>;
 export type Cabeca = { /** largura, altura de cima e de baixo, fundura (1 = bola) */ l?: number; cima?: number; baixo?: number; z?: number; /** quanto o lado afina até o queixo (0 reto … 0,45 fino) e de que altura (0 olho … 1 queixo) */ fino?: number; de?: number;
@@ -37,6 +38,7 @@ const ossoG = (E: V3[], ar: number) => { const k = E.join("|") + ar; let g = OSS
   g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); OSSO.set(k, g); } return g; };
 /** o nariz de cada um: ponta redonda (`p`) ou de osso (`osso`), com asas. `ri` = quanto ela sorri (o nariz abre e sobe), `fun` = narina que abre de raiva */
 export const Nariz: React.FC<{ n: NarizP; az: number; ri?: number; fun?: number; lod: number; z?: number; cor?: string }> = ({ n, az, ri = 0, fun = 0, lod, z = 0.488, cor = "#ffffff" }) => { const aa = Math.abs(az), ds = desvio(az) * 0.16, per = sm(0.5, 1.1, aa), ol = n.ol ? mix(n.ol[0], n.ol[1], per) : 0.8 * per, [pw, ph, pz] = n.p, k = 1 + 0.1 * ri + 0.1 * fun, sobe = (n.sobe ?? 0);
+  if (React.useContext(SemNariz)) return null;
   return (<group rotation={[0, ds, 0]}><group position={[n.torto ?? 0, n.y + 0.012 * ri, z]} rotation={[0, 0, (n.torto ?? 0) * 2]}>
     {n.osso ? <TM geo={ossoG(n.osso, n.aresta ?? 0.8)} c={cor} mk="skin" s={[k, 1, 1 + 0.04 * ri]} ol={ol} noOl={ol < 0.05} /> : <TM geo={GEO.sphM} c={cor} mk="skin" p={[0, 0, pz * 0.38]} r={[-sobe, 0, 0]} s={[pw * k, ph, pz * 1.12]} ol={ol} noOl={ol < 0.05} />}
     {n.asa ? [-1, 1].map((s) => <TM key={s} geo={GEO.sphL} c={cor} mk="skin" p={[s * n.asa![1] * k, n.asa![2], pz * 0.12]} s={[n.asa![0] * k, n.asa![0] * 0.95, n.asa![0] * 1.35]} ol={ol} noOl={ol < 0.05} />) : null}
