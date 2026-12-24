@@ -46,7 +46,7 @@ const segue = (c: Ctx, L: Parameters<typeof via>[1], quem: (q: number) => number
 
 // ---------------- os planos
 /** de trás, longe: um metro de vão entre eles; no chão, as sombras se encostam */
-const a = (c: Ctx): SaidaC => { const cam = segue(c, [[0, [6.4, 1.9, 5.2], [-0.4, 0.62, 4.1], 33], [2.3, [5.9, 1.75, 5.1], [-0.4, 0.66, 4.1], 33, "io"]]); return rua(c, cam, <><Ela9 c={c} cam={cam.p} q={900} /><Ele9 c={c} cam={cam.p} q={900} /></>, { faixa: 6, sombra: { p: [xM(Q(c.t)) + 1.5, 0.6, 4.1], r: 6 } }); };
+const a = (c: Ctx): SaidaC => { const cam = segue(c, [[0, [5.7, 1.35, 3.3], [-0.4, 0.72, 4.0], 32], [2.3, [5.2, 1.25, 3.4], [-0.4, 0.76, 4.0], 32, "io"]]); return rua(c, cam, <><Ela9 c={c} cam={cam.p} q={900} /><Ele9 c={c} cam={cam.p} q={900} /></>, { faixa: 2.6, boke: 1.4, sombra: { p: [xM(Q(c.t)) + 1.5, 0.6, 4.1], r: 6 } }); };
 /** «eu bati palma na hora errada, né?». `atraso` = na segunda vez, o sorriso chega um tempo depois */
 const pergunta = (c: Ctx, id: string, atraso: number): SaidaC => { const t0 = A(id) - 0.1, cam = segue(c, [[0, [-2.55, 1.32, 4.25], [0, 1.18, 3.78], 31], [2.8, [-2.3, 1.32, 4.2], [0, 1.2, 3.76], 30, "io"]]), k: any[] = atraso ? [[-8, [F.neutro, seco, { bags: 0.5, o0: 0.72, o1: 0.72, mc: 0, gx: 0.05, gy: -0.25, ny: 0.05 }], 0.1], [t0 + 1.72 + atraso, [F.sorriso, seco, { bags: 0.5, o0: 0.75, o1: 0.75, mc: 0.35, ms: 0.3, b0: 0.2, b1: 0.35, gx: 0.35, ny: 0.3, gy: -0.1 }], 0.3]] : [[t0 + 1.55, { mc: 0.55, ny: 0.42, gx: 0.5, nr: 0.08 }, 0.25]];
   return rua(c, cam, <><Ela9 c={c} cam={cam.p} q={1800} diz={[A(id), W(id, "ela") - 0.05]} k={k} /><FlorDela c={c} /><Ele9 c={c} cam={cam.p} q={900} /></>, { foco: [xM(Q(c.t)), 1.2, ZM], faixa: 1.1, boke: 1.3 }); };
