@@ -16,6 +16,8 @@ import { M, Obra, guarda, rnd } from "../obra";
 import { CACHOEIRA, Pe, alto, pinhoG, topete } from "../terreno";
 import { Bolas, CordaApito, FitaAgua, Gaviao, Movel, OvoCurativo, Queda, Trem, eixo, fitaAgua, ninho, noCarro, noTrem, trilho } from "./serra-coisas";
 
+import { Borrifo } from "../../pecas/rua/queda";
+import { arte2 } from "../../pecas/arte";
 import { margemRio, paredao, seixo, touceira } from "../../pecas/rua/agua";
 import { ABERTO, QUEM_S, VidaSerra, fixoSerra } from "./serra-vida";
 
@@ -133,7 +135,7 @@ const Vivo: React.FC<PV> = (p) => { const vazio = React.useContext(Vazio), { t, 
   return (<>
     <Plantacao nome="pinhos-garganta" pes={PINHO_G} g={pinhoG} cor={(r) => VP[Math.floor(r * 4.99)]} cam={cam} longe={300} /><FitaAgua g={rioAlto} /><FitaAgua g={rioG} />
     <Queda x={0} w0={21} w1={27} t={t} perfil={[[CACHOEIRA.z + 3, 49.25], [-436.4, 48.9], [-434.2, 46.4], [-432.6, 40], [-431.4, 28], [-430.6, 13], [-430, -3.2]]} /><Queda x={0} w0={9} w1={17} t={t} perfil={[[-503, 87], [-500, 86], [-496.5, 78], [-493, 66], [-489, 54], [-486, 48.8]]} />
-    <Bolas n={70} t={t} c="#eef6ff" em={0.4} f={(i, tt) => { const u = (tt * (0.4 + 0.3 * rnd(i)) + rnd(i * 3)) % 1, a = rnd(i * 5) * PI; return [[Math.cos(a) * (8 + 8 * u + 3 * rnd(i)), -2.6 + 5.5 * Math.sin(u * PI) * rnd(i * 7), -429 + Math.sin(a) * (1 + 6 * u)], (1 + 3.4 * rnd(i * 9)) * Math.sin(PI * u)]; }} />
+    {arte2() ? <Borrifo c={[0, -3, -430]} rx={13.5} t={t} cam={cam} noite={p.noite} /> : <Bolas n={70} t={t} c="#eef6ff" em={0.4} f={(i, tt) => { const u = (tt * (0.4 + 0.3 * rnd(i)) + rnd(i * 3)) % 1, a = rnd(i * 5) * PI; return [[Math.cos(a) * (8 + 8 * u + 3 * rnd(i)), -2.6 + 5.5 * Math.sin(u * PI) * rnd(i * 7), -429 + Math.sin(a) * (1 + 6 * u)], (1 + 3.4 * rnd(i * 9)) * Math.sin(PI * u)]; }} />}
     <VidaSerra {...p} arv={TROCA()} />{/* perto da Estação Central quem está no trilho é o trem dela, parado na plataforma */}{Math.hypot(cam[0] + 72, cam[2] + 122) > 80 ? <Trem t={t} cam={cam} apita={apita} /> : null}{pertoT && !vazio ? <Passageiros {...p} apita={apita} /> : null}
     {ugu > 0 && ugu < 1.36 ? (() => { const a = guiaG(ugu), b = guiaG(ugu + 0.04), d = ave(a, b); return <Gaviao p={a} s={1.15} ry={d.ry} rx={d.rx} rz={0.45 * Math.sin(ugu * 6.5)} abre={mix(0.55, 1, sm(0.2, 0.4, ugu))} bate={ugu > 0.9 ? 1.6 + 1.2 * Math.sin((ugu - 0.9) * 22) : 0.5 + 0.35 * Math.sin(ugu * 14)} bico={ugu < 0.4 ? 1 : 0} />; })() : null}
     {D(PONTA) < 300 ? <><Gaviao p={g.p} s={1.55} ry={dir.ry} rx={dir.rx} rz={cai ? 0.5 * Math.sin(uq * 5) : ug > 0.44 ? -0.8 * sm(0.44, 0.6, ug) : 0} abre={g.abre} bate={g.bate} bico={(ug > 0.26 && ug < 0.75) || (cai && uq > 0.15 && uq < 0.6) ? 1 : 0} cab={ug < 0 ? [0.1, 0.4 * Math.sin(t * 1.3), 0] : [0, 0, 0]} /><OvoCurativo p={add3(NINHO, [0.34, 0.5 + 0.03 * Math.abs(Math.sin(t * 9)), -0.34])} ry={2.5} treme={Math.sin(t * 21) * (Math.sin(t * 5.1) > 0 ? 1 : 0.2)} /></> : null}
