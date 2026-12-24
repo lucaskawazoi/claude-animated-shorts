@@ -1,6 +1,7 @@
 // CENA 1 · avenida, três da manhã · a montanha fica em pé; do seu lado, todos os medos que você já teve. O escuro é o único que olha para trás.
 import React from "react";
 import * as THREE from "three";
+import { alto } from "../cidade/terreno";
 import { Peca, carro } from "../cidade/lugares/rio-coisas";
 import { NINGUEM, SaidaC } from "../cidade/cena";
 import { REST, anda, soma, seq } from "../v4/atuar";
@@ -20,7 +21,7 @@ import { Quarto8 } from "./lugar-casa";
 import { Cabide, Escuro, Trovao } from "./medos";
 import { FILA, Fila, Medinho, NaFila, Pao, Um, largura } from "./medos2";
 import { T, Tf } from "./tempo";
-import { Eu, HEROI, S, de, deNoite, mao, pc, pl } from "./util8";
+import { EuCasa, EuRua as Eu, HEROI, S, de, deNoite, mao, pc, pl } from "./util8";
 void Cabide; void Pao; void B;
 
 export const O = -PI / 2, L0 = PI / 2, Y = 0.02;
@@ -39,11 +40,13 @@ const AZ = PI + 0.09;
 
 // ---------------- o gigante
 const DOR = { ...F.triste, tears: 0 }, EM: V3 = [-322, -2, -13];
+/** os pés dele seguem o morro */
+const CHAO_G = (x: number, z = EM[2]) => alto(x, z) - 1.5;
 /** `u` = segundos desde o primeiro estalo: levanta em dois tempos (o joelho, a coluna) */
-const levanta = (u: number): S => ({ p: seq(u, [[0, ENCOLHIDO()], [0.3, [DOR, { np: 0.1, cp: 0.5, ag: 1.02 }], 0.35, "out"], [0.85, [DOR, { ag: 0.62, cp: 0.72, np: 0.3, f0: [0.1, 0, 0.3], f1: [0.1, 0, 0.3], ...both([0.1, -0.75, 0.35], "aberta") }], 0.75, "io"], [1.75, [DOR, { ag: 0.05, cp: 0.12, np: 0.22, sh: -0.15, f0: [0.06, 0, 0.0], f1: [0.06, 0, 0.0], ...both([0.14, -0.94, 0.1], "solta") }], 1.15, "io"]]), w: { pos: EM, ry: O, k: KGIG } });
+const levanta = (u: number): S => ({ p: seq(u, [[0, ENCOLHIDO()], [0.3, [DOR, { np: 0.1, cp: 0.5, ag: 1.02 }], 0.35, "out"], [0.85, [DOR, { ag: 0.62, cp: 0.72, np: 0.3, f0: [0.1, 0, 0.3], f1: [0.1, 0, 0.3], ...both([0.1, -0.75, 0.35], "aberta") }], 0.75, "io"], [1.75, [DOR, { ag: 0.05, cp: 0.12, np: 0.22, sh: -0.15, f0: [0.06, 0, 0.0], f1: [0.06, 0, 0.0], ...both([0.14, -0.94, 0.1], "solta") }], 1.15, "io"]]), w: { pos: [EM[0], mix(EM[1], CHAO_G(EM[0]), sm(0.85, 2.6, u)), EM[2]], ry: O, k: KGIG } });
 /** passo de gigante: `x` = quantos metros já andou (um passo ≈ 20 m) */
 export const PASSO_G = PI / 20;
-export const caminha = (x: number, em: V3 = EM): S => ({ p: soma({ ...REST, ...DOR, ...anda(x * PASSO_G, 0.72) }, { np: 0.24, cp: 0.1, sh: -0.2, tu: 0.25 }), w: { pos: [em[0] - x, em[1], em[2]], ry: O, k: KGIG } });
+export const caminha = (x: number, em: V3 = EM): S => ({ p: soma({ ...REST, ...DOR, ...anda(x * PASSO_G, 0.72) }, { np: 0.24, cp: 0.1, sh: -0.2, tu: 0.25 }), w: { pos: [em[0] - x, CHAO_G(em[0] - x, em[2]), em[2]], ry: O, k: KGIG } });
 const Go: React.FC<{ c: Ctx; cam: Cam; f: (u: number) => S; cai?: number; casas?: number; mato?: number }> = ({ c, cam, f, ...r }) => <Gigante c={c} cam={cam.p} at={(T) => f(T - (c.t - c.tt))} {...r} />;
 
 // ---------------- a fila: sai de trás de você pela avenida e dobra a esquina para o sul (todos de frente para quem filma do sudoeste)
@@ -55,15 +58,15 @@ const naFila = (t: number, vira: (i: number) => number = () => 0, quica: (i: num
 
 // 1.1 · do chão da avenida: você, pequeno; a silhueta estala o joelho, levanta e tapa a lua
 const a1 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-198.9, 0.42, -1.05], l: [-240, 11.4, -5.2], fov: 44 }, g = (u: number): S => ({ p: seq(u, [[0, [F.espanto, { np: -0.22, ...both([0.12, -0.92, 0.06], "aberta") }]], [0.95, { np: -0.34, sh: 0.4, ag: 0.05, ...both([0.24, -0.84, 0.0], "aberta") }, 0.4]]), w: { pos: EU1, ry: O } }); return { cam, foco: 7.4, faixa: 400, boke: 0, acesa: ESCURA, exp: 1.12, sombra: { p: EU1, r: 9 }, tremor: tremor(c.tt, [[0.3, 0.03], [0.85, 0.045]]),
-  nos: <><Lua8 cam={cam.p} az={AZ} el={0.335} /><Go c={c} cam={cam} f={levanta} cai={c.tt - 0.7} /><Eu c={c} cam={cam} f={g} /></> }; };
+  nos: <><Lua8 cam={cam.p} az={AZ} el={0.39} /><Go c={c} cam={cam} f={levanta} cai={c.tt - 0.7} /><Eu c={c} cam={cam} f={g} /></> }; };
 // 1.1b · da serra oposta: a cidade inteira e ele, em pé
-const a2 = (c: Ctx): SaidaC => { const u0 = T("1.1", "montanha") - T("1.1"), cam: Cam = { p: [-128 + 2.2 * c.tt, 33 + 0.8 * c.tt, 47], l: [-318, 42, -22], fov: 38 }; return { cam, faixa: 900, boke: 0, acesa: ESCURA, exp: 1.12, tremor: tremor(c.tt, [[2.7 - u0, 0.03]]),
-  nos: <><Lua8 cam={cam.p} az={PI + 0.27} el={0.24} r={0.15} /><Go c={c} cam={cam} f={(u) => levanta(u + u0)} cai={c.tt + u0 - 0.7} /></> }; };
+const a2 = (c: Ctx): SaidaC => { const u0 = T("1.1", "montanha") - T("1.1"), cam: Cam = { p: [-128 + 2.2 * c.tt, 33 + 0.8 * c.tt, 47], l: [-318, 48, -22], fov: 40 }; return { cam, faixa: 900, boke: 0, acesa: 0.24, exp: 1.42, tremor: tremor(c.tt, [[2.7 - u0, 0.03]]),
+  nos: <><Lua8 cam={cam.p} az={PI + 0.27} el={0.29} r={0.15} /><Go c={c} cam={cam} f={(u) => levanta(u + u0)} cai={c.tt + u0 - 0.7} /></> }; };
 // 1.2 · «indo embora, de costas para você»: o primeiro passo, visto por cima do seu ombro
-const a3 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-202.6, 1.35, -1.6], l: [-240, 12.6, -6.4], fov: 40 }, g = (u: number): S => ({ p: seq(u, [[0, [F.espanto, { np: -0.3, ...both([0.12, -0.92, 0.06], "aberta") }]], [0.5, { m1: [0.34, 0.0, 0.7], np: -0.34 }, 0.5]]), w: { pos: [EU1[0], Y, -3.5], ry: O - 0.12 } }); return { cam, foco: 3.8, faixa: 400, boke: 0, acesa: ESCURA, exp: 1.12, sombra: { p: EU1, r: 7 }, tremor: tremor(c.tt, [[0.85, 0.05]]),
-  nos: <><Lua8 cam={cam.p} az={AZ + 0.12} el={0.36} r={0.15} /><Go c={c} cam={cam} f={(u) => caminha(4 + 13 * u)} mato={0.35} casas={7} /><Eu c={c} cam={cam} f={g} q={700} /></> }; };
+const a3 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-202.9, 0.72, -1.9], l: [-240, 14.2, -7.0], fov: 44 }, g = (u: number): S => ({ p: seq(u, [[0, [F.espanto, { np: -0.3, ...both([0.12, -0.92, 0.06], "aberta") }]], [0.5, { m1: [0.34, 0.0, 0.7], np: -0.34 }, 0.5]]), w: { pos: [EU1[0], Y, -3.5], ry: O - 0.12 } }); return { cam, foco: 3.8, faixa: 400, boke: 0, acesa: ESCURA, exp: 1.12, sombra: { p: EU1, r: 7 }, tremor: tremor(c.tt, [[0.85, 0.05]]),
+  nos: <><Lua8 cam={cam.p} az={AZ + 0.12} el={0.42} r={0.15} /><Go c={c} cam={cam} f={(u) => caminha(4 + 13 * u)} mato={0.35} casas={7} /><Eu c={c} cam={cam} f={g} q={700} /></> }; };
 // 1.2b · na barra do moletom ainda há casinhas de luz acesa
-const a4 = (c: Ctx): SaidaC => { const x = 24 + 13 * c.tt, G: V3 = [EM[0] - x, 0, EM[2]], cam: Cam = { p: [G[0] + 47, 27, G[2] + 30], l: [G[0] + 2, 31, G[2] - 1], fov: 38 }; return { cam, faixa: 900, boke: 0, acesa: ESCURA, exp: 1.12, nos: <><Lua8 cam={cam.p} az={PI + 0.66} el={0.24} r={0.2} /><Go c={c} cam={cam} f={(u) => caminha(24 + 13 * u)} mato={0.5} casas={9} /></> }; };
+const a4 = (c: Ctx): SaidaC => { const x = 24 + 13 * c.tt, G: V3 = [EM[0] - x, 0, EM[2]], cam: Cam = { p: [G[0] + 50, CHAO_G(G[0]) + 21, G[2] + 26], l: [G[0] + 2, CHAO_G(G[0]) + 25, G[2] - 1], fov: 42 }; return { cam, faixa: 900, boke: 0, acesa: ESCURA, exp: 1.12, nos: <><Lua8 cam={cam.p} az={PI + 0.66} el={0.3} r={0.2} /><Go c={c} cam={cam} f={(u) => caminha(24 + 13 * u)} mato={0.5} casas={9} /></> }; };
 
 // 1.3 · três pulos. O armário de alguém: seis xícaras no ar, o pires que gira
 const XIC = ["#ff6f5e", "#ffd23f", "#5fb8e8", "#ff9fc0", "#8fd06a", "#ffffff"];
@@ -78,8 +81,8 @@ const CAR: V3 = [-196.4, 0.03, -6.9];
 const a6 = (c: Ctx): SaidaC => { const u = c.tt - BAQUE, h = u < 0 ? 0 : Math.max(0, 3.4 * u - 5.4 * u * u), cam: Cam = { p: [-200.6, 1.35, -3.6], l: [-196.6, 1.62, -6.8], fov: 34 }; return { cam, foco: 5.2, faixa: 3, acesa: ESCURA + 0.15, exp: 1.15, sombra: { p: CAR, r: 6 }, tremor: tremor(c.tt, [[BAQUE, 0.06]]),
   nos: <><group position={[0, 0.09 * Math.max(0, kick(u, 14, 5)), 0]}><Peca nome="carro6" f={(o) => carro(o, 6)} p={CAR} r={[0, PI, 0.03 * kick(u, 18, 6)]} /></group><Gato p={[CAR[0] - 0.05, CAR[1] + 1.5 + h, CAR[2] + 0.1]} ry={-0.7} s={1.15} t={c.t} sus={u > 0 ? 1 : 0} dorme={u < 0} r={[0, -0.7, 0.35 * cl(h * 3)]} />{[0, 1, 2].map((i) => <Poeira key={i} p={[CAR[0] - 1 + i, 0.05, CAR[2] + 0.8]} t={u} s={0.25} />)}</> }; };
 // a cidade inteira, de cima, dá um pulo; as janelas começam a acender
-const a7 = (c: Ctx): SaidaC => { const u = c.tt - BAQUE, x = 60 + 13 * c.tt, h = u < 0 ? 0 : Math.max(0, 9 * u - 22 * u * u), cam: Cam = { p: [-92, 74 - h, 66], l: [-232, 8 - h, -24], fov: 42 }; return { cam, faixa: 900, boke: 0, acesa: mix(ESCURA, 0.42, sm(0.5, 1.4, u)), exp: 1.12, tremor: tremor(c.tt, [[BAQUE + 0.42, 0.06]]),
-  nos: <><Lua8 cam={cam.p} az={PI + 0.5} el={0.14} r={0.13} /><Go c={c} cam={cam} f={() => caminha(x)} mato={0.3} casas={5} /></> }; };
+const a7 = (c: Ctx): SaidaC => { const u = c.tt - BAQUE, x = 60 + 13 * c.tt, h = u < 0 ? 0 : Math.max(0, 9 * u - 22 * u * u), cam: Cam = { p: [-104, 62 - h, 60], l: [-280, 32 - h, -18], fov: 46 }; return { cam, faixa: 900, boke: 0, acesa: mix(0.22, 0.6, sm(0.5, 1.4, u)), exp: 1.45, tremor: tremor(c.tt, [[BAQUE + 0.42, 0.06]]),
+  nos: <><Lua8 cam={cam.p} az={PI + 0.5} el={0.3} r={0.13} /><Go c={c} cam={cam} f={() => caminha(x)} mato={0.3} casas={5} /></> }; };
 
 // 1.4 · a mão enorme do escuro fecha ao lado da sua orelha
 const RE = O + 0.12;
@@ -91,12 +94,12 @@ const a8 = (c: Ctx): SaidaC => { const f = sm(0.35, 0.85, c.tt), cam: Cam = { p:
 const a9 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-209.1, 1.75 + 0.05 * c.tt, -3.7], l: [-205.1, 2.56, -4.7], fov: 27 }, z = sm(0.55, 0.8, c.tt); return { cam, foco: 3.9, faixa: 1.4, acesa: ESCURA, exp: 1.18, sombra: { p: ESC1, r: 5 }, nos: <><pointLight position={[-209, 3.4, -2.4]} color="#dfe4ff" intensity={9} distance={7} /><Escuro p={ESC1} ry={RE + 0.12} t={c.t} manga={6} br={0.85} ab={0.95} ol={[mix(0, 0.75, z), mix(0.35, -0.5, z)]} cab={[0.05 * z, 0, 0.35 * z]} m1={de(punho(c.tt + 1.2), ESC1, RE + 0.12)} h1="punho" m0={[-0.62, 1.35, 0.55]} h0="punho" treme={0.3} /></> }; };
 // 1.5 · o trovão late; a juba acende a rua; ele mesmo se assusta
 const a10 = (c: Ctx): SaidaC => { const b = T("1.5", "late") - (c.t - c.tt), u = c.tt - b, lz = u < 0 ? 0 : Math.exp(-u * 3.4) * (0.75 + 0.25 * Math.cos(u * 38)), s = sm(0.42, 0.52, u), cam: Cam = { p: [-209.2, 0.95, -0.35], l: [-205.4, 0.98, -1.35], fov: 32 }; return { cam, foco: 3.8, faixa: 2.4, acesa: ESCURA, exp: 1.15, sombra: { p: TRO1, r: 5 }, tremor: tremor(c.tt, [[b, 0.07]]),
-  nos: <><pointLight position={[-206.6, 1.8, -0.6]} color="#ffe89a" intensity={1.5 + 40 * lz} distance={14} /><Trovao p={[TRO1[0] - 0.12 * cl(u * 9) * (1 - s), Y + 0.32 * Math.max(0, kick(u, 13, 6)), TRO1[2]]} ry={O + 0.32} t={c.t} luz={lz} bo={u < -0.12 ? 0.25 : u < 0 ? 0.05 : mix(1, 0.12, s)} br={mix(-0.7, 0.8, s)} ab={mix(0.9, 1.2, s)} ol={[mix(-0.1, 0.5 * Math.sin(u * 16), s), mix(0.3, 0, s)]} />
+  nos: <><pointLight position={[-206.6, 1.8, -0.6]} color="#ffe89a" intensity={1.5 + 24 * lz} distance={14} /><Trovao p={[TRO1[0] - 0.12 * cl(u * 9) * (1 - s), Y + 0.32 * Math.max(0, kick(u, 13, 6)), TRO1[2]]} ry={O + 0.32} t={c.t} luz={lz} bo={u < -0.12 ? 0.25 : u < 0 ? 0.05 : mix(1, 0.12, s)} br={mix(-0.7, 0.8, s)} ab={mix(0.9, 1.2, s)} ol={[mix(-0.1, 0.5 * Math.sin(u * 16), s), mix(0.3, 0, s)]} />
     <Eu c={c} cam={cam} q={700} f={(q) => ({ p: seq(q, [[0, [F.determinado, both([0.16, -0.86, 0.1], "punho")]], [b, [F.susto, { np: -0.1, y: 0.05, sh: 0.7, ...both([0.4, -0.5, 0.3], "aberta") }], 0.07, "out"], [b + 0.6, [F.sorriso, { gx: 0.7, ny: 0.35, y: 0, sh: 0, ...both([0.16, -0.86, 0.1], "punho") }], 0.2]]), w: { pos: [EU1[0] + 0.5, Y, -2.95], ry: O + 0.1 } })} /></> }; };
 // 1.6 · de mão em mão, rente à fila
 const a11 = (c: Ctx): SaidaC => { const x = mix(-200.6, -188.2, sm(-0.25, c.d + 0.3, c.tt)), cam: Cam = { p: [x - 1.3, 0.98, 2.1], l: [x + 0.7, 0.92, -2.8], fov: 40 }; return { cam, foco: 5.0, faixa: 3.4, acesa: ESCURA + 0.1, exp: 1.2, sombra: { p: [x, 0, -2.8], r: 9 }, nos: <><pointLight position={[x - 2, 3.6, 2.4]} color="#e6e2ff" intensity={14} distance={11} /><Fila t={c.t} onde={naFila(c.t)} some={(i) => Math.abs(rota(POS[i]).p[0] - x) > 7} ol={(i) => [0.5 * Math.sin(c.t * 0.9 + i * 1.9) - 0.3, 0.1]} bo={(i) => 0.2 + 0.5 * rnd(i)} /></> }; };
 // …que dobra a esquina
-const a12 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-193.5 + 0.8 * c.tt, 6.8 + 0.5 * c.tt, 14.2], l: [-178.5, 0.6, 2.2], fov: 44 }; return { cam, faixa: 80, boke: 0, acesa: ESCURA + 0.12, exp: 1.2, sombra: { p: [-181, 0, 3], r: 18 }, nos: <><pointLight position={[-186, 7, 7]} color="#cfd4ff" intensity={60} distance={30} /><Fila t={c.t} onde={naFila(c.t)} some={(i) => rota(POS[i]).p[0] < -199} ol={(i) => [0.5 * Math.sin(c.t * 0.9 + i * 1.9), 0.1]} bo={(i) => 0.2 + 0.5 * rnd(i)} /></> }; };
+const a12 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-188.4 + 0.6 * c.tt, 7.4 + 0.4 * c.tt, -1.6], l: [-177.6, 0.3, 1.9], fov: 46 }; return { cam, faixa: 80, boke: 0, acesa: ESCURA + 0.12, exp: 1.2, sombra: { p: [-181, 0, 3], r: 18 }, nos: <><pointLight position={[-184, 7, 1]} color="#cfd4ff" intensity={60} distance={30} /><Fila t={c.t} onde={naFila(c.t)} some={(i) => rota(POS[i]).p[0] < -199} ol={(i) => [0.5 * Math.sin(c.t * 0.9 + i * 1.9), 0.1]} bo={(i) => 0.2 + 0.5 * rnd(i)} /></> }; };
 // …e o último, o pãozinho, correndo para alcançar a meia
 const FIM_F = rota(POS[POS.length - 1]).p;
 const a13 = (c: Ctx): SaidaC => { const u = sm(0.0, 0.95, c.tt), z = mix(FIM_F[2] + 3.1, FIM_F[2] + 0.72, u), y = 0.07 * Math.abs(Math.sin(c.tt * 17)) * (1 - 0.7 * u), n = FILA.length - 1, cam: Cam = { p: [ESQ - 2.5, 0.46, FIM_F[2] + 1.75], l: [ESQ, 0.34, FIM_F[2] + 0.75], fov: 38 }, mm: V3 = [ESQ - 0.05, 0.27, FIM_F[2] + 0.42], pr = u > 0.9; return { cam, foco: 2.6, faixa: 1.2, acesa: ESCURA + 0.1, exp: 1.2, sombra: { p: FIM_F, r: 4 }, nos: <><pointLight position={[ESQ - 2.6, 1.8, FIM_F[2] + 2.4]} color="#ffe9cf" intensity={5} distance={6} />
@@ -116,15 +119,15 @@ const a15 = (c: Ctx): SaidaC => { const b = T("1.8", "lutam") - (c.t - c.tt), u 
   <Eu c={c} cam={cam} q={1400} f={(q) => ({ p: seq(q, [[0, [F.sagaz, both([0.3, -0.62, 0.14], "punho")]], [b, [F.fogo, { ...both([0.3, -0.62, 0.14], "punho"), ag: 0.12, cp: 0.08, tu: -0.1 }], 0.1, "out"]]), w: { pos: EU1, ry: O } })} />{[0, 1, 2, 3, 4].map((i) => <Poeira key={i} p={[-206.6 + 0.4 * (i % 2), 0.05, -5.6 + i * 1.4]} t={u} s={0.45} />)}</> }; };
 
 // 1.9 · o campeão, de cara cheia
-export const CARA: Cam = { p: [-207.85, 1.06, -2.5], l: [-206, 1.0, -2.88], fov: 31 };
+export const CARA: Cam = { p: [-208.0, 0.7, -2.48], l: [-206, 1.2, -2.9], fov: 37 };
 const campeao = (u: number): S => ({ p: seq(u, [[0, [F.sagaz, B.quadril, { np: -0.06, tu: 0.1 }]], [0.55, [F.alegre, B.quadril, { o0: 0.7, o1: 0.7, fe: 0.4, mc: 1, mw: 0.95, np: -0.16, cp: -0.16, tu: -0.12, nr: 0.05 }], 0.2], [1.5, { nr: -0.05, b0: 0.7, b1: 0.2 }, 0.2]]), w: { pos: EU1, ry: O + 0.1 } });
-const a16 = (c: Ctx): SaidaC => ({ cam: CARA, foco: 1.75, faixa: 0.9, boke: 2.2, acesa: ESCURA + 0.1, exp: 1.2, sombra: { p: EU1, r: 5 }, nos: <><pointLight position={[-208.4, 1.9, -1.4]} color="#ffe9cf" intensity={3.4} distance={5} /><Eu c={c} cam={CARA} f={campeao} q={2000} /><Escuro p={[ESC1[0] + 1.5, Y, ESC1[2] - 0.15]} ry={O + 0.1} t={c.t} manga={6} ol={[0, 0.3]} br={0.5} /><Um f={{ q: "aranha", s: 0.9 }} p={[-203.2, Y, -0.7]} ry={O} t={c.t} /></> });
+const a16 = (c: Ctx): SaidaC => ({ cam: CARA, foco: 1.75, faixa: 0.9, boke: 2.2, acesa: ESCURA + 0.1, exp: 1.2, sombra: { p: EU1, r: 5 }, nos: <><pointLight position={[-208.4, 1.9, -1.4]} color="#ffe9cf" intensity={3.4} distance={5} /><Eu c={c} cam={CARA} f={campeao} q={2000} /><Escuro p={[ESC1[0] + 1.3, Y, ESC1[2] - 0.05]} ry={O + 0.1} t={c.t} manga={6} ol={[0, 0.3]} br={0.5} /><Um f={{ q: "aranha", s: 0.9 }} p={[-203.2, Y, -0.7]} ry={O} t={c.t} /></> });
 // 1.10 · o mesmo quadro; o foco vai para o escuro, que olha para o lado errado: a rua de trás, vazia
-const a17 = (c: Ctx): SaidaC => { const f = sm(0.25, 0.6, c.tt), v = sm(0.05, 0.4, c.tt), n = c.tt + T("1.10") - T("1.9"); return { cam: CARA, foco: mix(1.75, 4.6, f), faixa: mix(0.9, 1.6, f), boke: 2.4, acesa: ESCURA + 0.1, exp: 1.2, sombra: { p: EU1, r: 5 }, nos: <><pointLight position={[-208.4, 1.9, -1.4]} color="#ffe9cf" intensity={3.4} distance={5} /><pointLight position={[-206.2, 3.6, -3.2]} color="#dfe4ff" intensity={6} distance={6} /><Eu c={c} cam={CARA} f={(u) => campeao(u + n - c.tt)} q={2000} /><Escuro p={[ESC1[0] + 1.5, Y, ESC1[2] - 0.15]} ry={mix(O + 0.1, O + 1.75, v)} t={c.t} manga={6} ol={[mix(0, 0.75, v), 0.05]} br={0.95} ab={1.05} cab={[0.06 * v, 0, 0]} /><Um f={{ q: "aranha", s: 0.9 }} p={[-203.2, Y, -0.7]} ry={O} t={c.t} /></> }; };
+const a17 = (c: Ctx): SaidaC => { const f = sm(0.25, 0.6, c.tt), v = sm(0.05, 0.4, c.tt), n = c.tt + T("1.10") - T("1.9"); return { cam: CARA, foco: mix(1.75, 4.6, f), faixa: mix(0.9, 1.6, f), boke: 2.4, acesa: ESCURA + 0.1, exp: 1.2, sombra: { p: EU1, r: 5 }, nos: <><pointLight position={[-208.4, 1.9, -1.4]} color="#ffe9cf" intensity={3.4} distance={5} /><pointLight position={[-206.2, 3.6, -3.2]} color="#dfe4ff" intensity={6} distance={6} /><Eu c={c} cam={CARA} f={(u) => campeao(u + n - c.tt)} q={2000} /><Escuro p={[ESC1[0] + 1.3, Y, ESC1[2] - 0.05]} ry={mix(O + 0.1, O + 1.75, v)} t={c.t} manga={6} ol={[mix(0, 0.75, v), 0.05]} br={0.95} ab={1.05} cab={[0.06 * v, 0, 0]} /><Um f={{ q: "aranha", s: 0.9 }} p={[-203.2, Y, -0.7]} ry={O} t={c.t} /></> }; };
 
 // 1.11 · um mês antes: a mesma cara, embaixo do cobertor
 const CB: V3 = [-1.42, 0.5, -1.0], wB = { pos: CB, ry: 0.42, k: 0.56 };
-const noCobertor = (perto: boolean) => (c: Ctx) => { const cam: Cam = perto ? { p: [-0.72, 1.06, 0.62], l: [-1.42, 1.0, -1.0], fov: 31 } : { p: [1.5, 1.35, 1.95], l: [-0.55, 0.85, -0.7], fov: 44 }, p0 = perto ? 0 : 1.9, tr = 0.012 * Math.sin(c.t * 57); return deNoite(cam, <><Quarto8 t={c.t} corpo={1} semEdre /><Manta p={[CB[0] + tr, 0.52, CB[2]]} ry={0.42} s={0.92} mapa={edreT()} sobe={1} t={c.t} /><Eu c={c} cam={cam} q={perto ? 2000 : 900} f={(u) => ({ p: seq(u + p0, [[0, [F.nervoso, { ag: 0.96, f0: [0.12, 0.3, 0.6], f1: [0.12, 0.3, 0.6], m0: [-0.3, 0.02, 0.5], m1: [-0.3, 0.02, 0.5], h0: "punho", h1: "punho", sh: 0.9, tu: 0.75, gx: 0, gy: 0.05, np: 0.06 }]], [0.75, { gx: 0.85, ny: 0.1 }, 0.12], [1.5, { gx: -0.8, ny: -0.12 }, 0.12], [2.3, { gx: 0.9, gy: -0.1, ny: 0.35 }, 0.2]]), w: { ...wB, pos: [CB[0] + tr, CB[1], CB[2]] } })} /></>, { alvo: [-1.3, 0.7, -0.9], r: 2.2, foco: perto ? 1.75 : 3.6, faixa: perto ? 0.8 : 3, frente: 1.5 }); };
+const noCobertor = (perto: boolean) => (c: Ctx) => { const cam: Cam = perto ? { p: [-0.72, 1.06, 0.62], l: [-1.4, 1.13, -1.0], fov: 35 } : { p: [1.5, 1.35, 1.95], l: [-0.55, 0.85, -0.7], fov: 44 }, p0 = perto ? 0 : 1.9, tr = 0.012 * Math.sin(c.t * 57); return deNoite(cam, <><Quarto8 t={c.t} corpo={1} semEdre /><Manta p={[CB[0] + tr, 0.52, CB[2]]} ry={0.42} s={0.92} mapa={edreT()} sobe={1} t={c.t} /><EuCasa c={c} cam={cam} q={perto ? 2000 : 900} f={(u) => ({ p: seq(u + p0, [[0, [F.nervoso, { ag: 0.96, f0: [0.12, 0.3, 0.6], f1: [0.12, 0.3, 0.6], m0: [-0.3, 0.02, 0.5], m1: [-0.3, 0.02, 0.5], h0: "punho", h1: "punho", sh: 0.9, tu: 0.75, gx: 0, gy: 0.05, np: 0.06 }]], [0.75, { gx: 0.85, ny: 0.1 }, 0.12], [1.5, { gx: -0.8, ny: -0.12 }, 0.12], [2.3, { gx: 0.9, gy: -0.1, ny: 0.35 }, 0.2]]), w: { ...wB, pos: [CB[0] + tr, CB[1], CB[2]] } })} /></>, { alvo: [-1.3, 0.7, -0.9], r: 2.2, foco: perto ? 1.75 : 3.6, faixa: perto ? 0.8 : 3, frente: 1.5 }); };
 
 export const C01: Plano8[] = [
   pl("1.1", 0, a1, noite), pl("1.1b", T("1.1", "montanha"), a2, noite), pl("1.2", T("1.2") - 0.14, a3, noite), pl("1.2b", T("1.2", "costas") - 0.35, a4, noite),
