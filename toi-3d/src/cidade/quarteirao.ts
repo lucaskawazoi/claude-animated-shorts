@@ -3,13 +3,17 @@
 import { V3, mix } from "../v4/num";
 import { DEPOIS, LUG, RAMPAS, RESERVA, RIO, RUAS, livre, pisoAv } from "./mapa";
 import { M, Obra, mescla, rnd } from "./obra";
+import { posteNovo } from "../pecas/rua/mobilia";
 import type { Pe } from "./terreno";
+import { ruas2 } from "../pecas/rua/chao";
+import { casinha2, predio2 } from "../pecas/rua/fachada";
 
 export const PAREDE = ["#f2b04a", "#e87f5c", "#79b4d6", "#f3d7a0", "#8fc98a", "#e58ca4", "#b99be0", "#f7eedd", "#56b3a6", "#d96f63"], TELHA = ["#c9583a", "#b84a34", "#d06a44", "#a8483e"], TOLDO = ["#e63b4e", "#1f9e8f", "#ffb52e", "#3d7be0", "#8a55dd", "#ff7a4d"];
 /** quem aparece na sacada (x, y, z, giro) e onde há roupa no arame (x, y, z, giro, semente): `lugares/vida.tsx` põe gente e vento. `CHAMINE`: de onde sai fumaça. `BEIRAL`: canto de telhado onde bicho senta */
 export const SACADAS: [number, number, number, number][] = [], ROUPA: [number, number, number, number, number][] = [], CHAMINE: V3[] = [], BEIRAL: [number, number, number, number][] = [];
 /** prédio: frente em +z, base no chão. n = andares (com a loja). Chame dentro de `o.em(...)` */
 export const predio = (o: Obra, w: number, d: number, n: number, cor: string, s: number, k: { loja?: boolean; estilo?: number; semCaixa?: boolean; topo?: number } = {}) => {
+  if (o.v2) return predio2(o, w, d, n, cor, s, k);
   const A = 3.1, b = k.loja === false ? 0.7 : 3.7, h = b + (n - 1) * A, W = w / 2, D = d / 2, est = k.estilo ?? Math.floor(rnd(s * 3) * 5), nw = Math.max(2, Math.round(w / 2.7)), nd = Math.max(2, Math.round(d / 2.9)), esc = mescla(cor, "#3a2560", 0.28), cla = mescla(cor, "#ffffff", 0.45), lado = rnd(s * 7) > 0.6 ? mescla(cor, "#b5654a", 0.5) : cor;
   o.solido([0, h / 2, 0], [w, h, d]);
   o.janelas([-W, b, D], [W, b, D], h - b, nw, n - 1, cor, est, 0.9, rnd(s * 11)); o.janelas([W, b, -D], [-W, b, -D], h - b, nw, n - 1, lado, est, 0.9, rnd(s * 17));
@@ -39,7 +43,7 @@ export const predio = (o: Obra, w: number, d: number, n: number, cor: string, s:
     else if (r2 < 0.84) { const vx = sx * w * 0.27, vz = sz * d * 0.22, c = ["#e8453b", "#2f7df0", "#38c06a"][Math.floor(r2 * 97) % 3]; o.barra([vx, y - 0.1, vz], [vx + 0.2, y + 2.1, vz], 0.04, "#f7f5ff", { ol: 0.012 }, 6); o.cil([vx + 0.2, y + 1.85, vz], 1.25, 0.05, 0.5, c, { ol: 0.03 }, 10); o.cx([vx - 0.2, y + 0.28, vz + 0.9], [0.7, 0.08, 1.5], c, { m: M.listra, ol: 0.02 }); o.cx([vx - 0.2, y + 0.62, vz + 0.1], [0.7, 0.75, 0.08], c, { m: M.listra, r: [-0.5, 0, 0], ol: 0.02 }); o.cx([vx + 0.7, y + 0.16, vz + 1.2], [0.5, 0.36, 0.4], "#79d4f0", { ol: 0.018 }); gente(vx + 0.9, vz - 0.9, vx + 5, vz + 3); } }
 };
 /** casa de rua: um ou dois andares, telha, varandinha, cerca */
-export const casinha = (o: Obra, w: number, d: number, n: number, cor: string, s: number) => { const A = 2.9, h = n * A + 0.2, W = w / 2, D = d / 2, est = [0, 1, 4][Math.floor(rnd(s * 3) * 3)], T = TELHA[Math.floor(rnd(s * 5) * 4)], esc = mescla(cor, "#3a2560", 0.3), cla = "#fbf3e4", nw = Math.max(2, Math.round(w / 2.7)), nd = Math.max(2, Math.round(d / 2.9)), gira = rnd(s * 59) > 0.55; o.solido([0, h / 2 + 0.8, 0], [w, h + 1.6, d]);
+export const casinha = (o: Obra, w: number, d: number, n: number, cor: string, s: number) => { if (o.v2) return casinha2(o, w, d, n, cor, s); const A = 2.9, h = n * A + 0.2, W = w / 2, D = d / 2, est = [0, 1, 4][Math.floor(rnd(s * 3) * 3)], T = TELHA[Math.floor(rnd(s * 5) * 4)], esc = mescla(cor, "#3a2560", 0.3), cla = "#fbf3e4", nw = Math.max(2, Math.round(w / 2.7)), nd = Math.max(2, Math.round(d / 2.9)), gira = rnd(s * 59) > 0.55; o.solido([0, h / 2 + 0.8, 0], [w, h + 1.6, d]);
   o.janelas([-W, 0.2, D], [W, 0.2, D], h - 0.2, nw, n, cor, est, 0.9, rnd(s * 11)); o.janelas([W, 0.2, D], [W, 0.2, -D], h - 0.2, nd, n, cor, est, 0.9, rnd(s * 13)); o.janelas([W, 0.2, -D], [-W, 0.2, -D], h - 0.2, nw, n, cor, est, 0.9, rnd(s * 17)); o.janelas([-W, 0.2, -D], [-W, 0.2, D], h - 0.2, nd, n, cor, est, 0.9, rnd(s * 19));
   o.cx([0, h / 2, 0], [w - 0.06, h - 0.06, d - 0.06], esc, { ol: 0.055 }); o.cx([0, 0.22, 0], [w + 0.16, 0.44, d + 0.16], mescla(cor, "#6f6788", 0.6), { m: M.pedra, ol: 0.03 }); for (const [x, z] of [[-W, D], [W, D], [W, -D], [-W, -D]]) o.cx([x, h / 2, z], [0.24, h, 0.24], cla, { m: M.madeira, ol: 0 });
   const rh = 0.36 * (gira ? w : d) + 0.4; if (gira) o.em([0, 0, 0], Math.PI / 2, () => o.aguas([0, h, 0], d, w, rh, T, { ol: 0.05 }, 0.5, cla)); else o.aguas([0, h, 0], w, d, rh, T, { ol: 0.05 }, 0.5, cla);
@@ -55,7 +59,7 @@ export const LAMPADAS: [number, number, number, number?][] = [];
 /** frente de loja: à noite derrama luz na calçada (arte 2) */
 export const VITRINES: [number, number, number][] = [];
 /** poste com luminária que acende à noite, e o próximo ponto da fiação */
-export const poste = (o: Obra, x: number, z: number, y = 0, ry = 0) => o.em([x, y, z], ry, () => { LAMPADAS.push(o.mundo([0, 5.5, 1.35])); o.cil([0, 0, 0], 0.13, 0.08, 5.6, "#5b5680", { m: M.metal, ol: 0.022 }, 8); o.cil([0, 0, 0], 0.24, 0.18, 0.5, "#46416a", { m: M.metal, ol: 0.02 }, 8); o.barra([0, 5.4, 0], [0, 5.75, 1.3], 0.05, "#5b5680", { ol: 0.018 }, 6); o.esf([0, 5.66, 1.35], [0.5, 0.26, 0.5], "#46416a", { ol: 0.02 }); o.esf([0, 5.56, 1.35], [0.4, 0.24, 0.4], "#ffe6a8", { m: M.luz, k: [1, 1.5], ol: 0, semente: 0.05 }); });
+export const poste = (o: Obra, x: number, z: number, y = 0, ry = 0) => o.em([x, y, z], ry, () => { LAMPADAS.push(o.mundo([0, 5.5, 1.35])); if (o.v2) return void posteNovo(o); o.cil([0, 0, 0], 0.13, 0.08, 5.6, "#5b5680", { m: M.metal, ol: 0.022 }, 8); o.cil([0, 0, 0], 0.24, 0.18, 0.5, "#46416a", { m: M.metal, ol: 0.02 }, 8); o.barra([0, 5.4, 0], [0, 5.75, 1.3], 0.05, "#5b5680", { ol: 0.018 }, 6); o.esf([0, 5.66, 1.35], [0.5, 0.26, 0.5], "#46416a", { ol: 0.02 }); o.esf([0, 5.56, 1.35], [0.4, 0.24, 0.4], "#ffe6a8", { m: M.luz, k: [1, 1.5], ol: 0, semente: 0.05 }); });
 
 export const ARV: Pe[] = [];
 type Lote = { x: number; z: number; w: number; d: number; ry: number; s: number; rua: string };
@@ -72,7 +76,7 @@ export const LOTES: Lote[] = (() => { const L: Lote[] = [], cabe = (r: [number, 
 /** tudo o que é lote: prédio ou casinha */
 export const bairro = (o: Obra) => { for (const l of LOTES) { const r = rnd(l.s * 2.3), n = andares(l.x, l.z, r), cor = PAREDE[Math.floor(rnd(l.s * 4.1) * PAREDE.length)]; if (n > 2) o.em([l.x, 0, l.z], l.ry, () => o.cx([0, 0.05, 0.6], [l.w + 1.6, 0.13, l.d + 4], "#d8cbd2", { m: M.calcada, ol: 0 })); o.em([l.x, 0, l.z], l.ry, () => (n <= 2 ? casinha(o, l.w - 0.8, Math.min(l.d, 9) - 0.6, n, cor, l.s) : predio(o, l.w, l.d, n, cor, l.s, { loja: l.rua !== "miolo" }))); if (n > 2 && l.rua !== "miolo") { const c = Math.cos(l.ry), s = Math.sin(l.ry), q = l.d / 2 + 0.7; for (const e of [-0.25, 0.25]) VITRINES.push([l.x + s * q + c * l.w * e, 1.7, l.z + c * q - s * l.w * e]); } if (l.rua === "miolo" || rnd(l.s * 6.1) > 0.6) { const c = Math.cos(l.ry), s = Math.sin(l.ry), q = l.d / 2 + 2.8, x = l.x - s * q + c * l.w * 0.3, z = l.z - c * q - s * l.w * 0.3; if (livre([x - 1, z - 1, x + 1, z + 1]) && !LOTES.some((m) => Math.abs(m.x - x) < 6.5 && Math.abs(m.z - z) < 6.5)) ARV.push([x, 0, z, 0.8 + 0.5 * rnd(l.s), rnd(l.s * 3)]); } } };
 /** ruas, calçadas, faixas, rampas com muro de arrimo e guarda-corpo, cais do rio, postes e fios */
-export const ruas = (o: Obra) => { const AS = "#5d5a80", CA = "#d8cbd2", GU = "#efe6e8";
+export const ruas = (o: Obra) => { if (o.v2) return ruas2(o); const AS = "#5d5a80", CA = "#d8cbd2", GU = "#efe6e8";
   for (const r of RUAS) { const vert = r.a[0] === r.b[0], x = (r.a[0] + r.b[0]) / 2, z = (r.a[1] + r.b[1]) / 2, L = Math.abs(vert ? r.b[1] - r.a[1] : r.b[0] - r.a[0]); if (L < 2) continue; o.em([x, 0, z], vert ? Math.PI / 2 : 0, () => { for (let i = 0; i < Math.ceil(L / 24); i++) { const n = Math.ceil(L / 24), l = L / n, c = -L / 2 + (i + 0.5) * l; o.quad([c - l / 2, 0.02, r.w / 2], [c + l / 2, 0.02, r.w / 2], [c + l / 2, 0.02, -r.w / 2], [c - l / 2, 0.02, -r.w / 2], AS, { m: M.asfalto }); for (const s of [-1, 1]) o.cx([c, 0.06, s * (r.w / 2 + 1.15)], [l, 0.16, 2.3], CA, { m: M.calcada, ol: 0 }), o.cx([c, 0.07, s * (r.w / 2 + 0.08)], [l, 0.18, 0.2], GU, { m: M.pedra, ol: 0 }); }
       for (let c = -L / 2 + 3; c < L / 2 - 2; c += 4.4) o.quad([c, 0.035, 0.07], [c + 2, 0.035, 0.07], [c + 2, 0.035, -0.07], [c, 0.035, -0.07], r.w > 8 ? "#ffd23f" : "#f3eee6", { m: M.liso });
       for (let c = -L / 2 + 6, i = 0; c < L / 2 - 4; c += 17, i++) { const s = i % 2 ? 1 : -1, l = s * (r.w / 2 + 0.7), px = vert ? x + l : x + c, pz = vert ? z - c : z + l; if (!RUAS.some((q) => q !== r && px > Math.min(q.a[0], q.b[0]) - (q.a[0] === q.b[0] ? q.w / 2 + 0.3 : 0) && px < Math.max(q.a[0], q.b[0]) + (q.a[0] === q.b[0] ? q.w / 2 + 0.3 : 0) && pz > Math.min(q.a[1], q.b[1]) - (q.a[1] === q.b[1] ? q.w / 2 + 0.3 : 0) && pz < Math.max(q.a[1], q.b[1]) + (q.a[1] === q.b[1] ? q.w / 2 + 0.3 : 0))) poste(o, c, l, 0.1, s > 0 ? Math.PI : 0); // nunca no asfalto da rua que cruza
