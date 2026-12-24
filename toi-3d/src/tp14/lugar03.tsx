@@ -12,16 +12,19 @@ import { Carteira } from "../pecas/dobro/carteira";
 import { Ave, AveDef } from "../pecas/bichos/aves";
 import type { Cara } from "../pecas/bichos/rosto-bicho";
 import { Xicara } from "../pecas/comida/servir";
-import { Caixa, Cano, Copias, geo } from "../pecas/formas";
+import { Caixa, Cano, Copias, Torno, geo } from "../pecas/formas";
+import { PortinhaNova } from "../pecas/ferro/robo";
 import { DUDA, HEROI, TEO } from "../elenco/gente";
 import { GilE, mira, palma, rumo } from "../elenco/objetos-adultos";
-import { Adulto, Gente, NaNuca, NasCostas, S } from "./util14";
+import { Adulto, Gente, NasCostas, S } from "./util14";
 import { COLEGAS } from "./salao";
 
 // ---------------- quem senta onde (a turma olha para −z; janelas em x −5: a Duda está do lado da parede, o mais longe possível delas) ----------------
-export const ELE: [number, number] = [1.9, 0.75], DUD: [number, number] = [2.56, 0.75], MESA_D: [number, number] = [2.72, 0.75], TEO_L: [number, number] = [1.5, 1.88], VAZIA: [number, number] = [-3.75, 0.15];
-const COL: [number, number][] = [[-2.95, -0.95], [-0.25, -0.9], [3.75, -0.95], [-1.5, 0.78], [0.3, 0.78], [-2.75, 2.45], [-1.2, 2.45], [0.2, 2.5], [2.95, 2.4]];
-export const N_COL = COL.length, colega = (i: number): Def => COLEGAS[i], onde = (i: number) => COL[i];
+export const ELE: [number, number] = [1.9, 0.75], DUD: [number, number] = [2.56, 0.75], MESA_D: [number, number] = [2.72, 0.75], TEO_L: [number, number] = [1.22, 1.88], VAZIA: [number, number] = [-3.75, 0.15];
+/** quem senta em cada lugar da turma (o Léo fica de fora: a blusa dele tem um número) */
+const QUEM = [1, 3, 2, 5, 6, 7, 8];
+const COL: [number, number][] = [[-1.5, 0.78], [0.3, 0.78], [-3.95, 2.35], [-2.65, 2.5], [-1.3, 2.4], [0.0, 2.55], [2.95, 2.4]];
+export const N_COL = COL.length, colega = (i: number): Def => COLEGAS[QUEM[i]], onde = (i: number) => COL[i];
 export const TOPO = 0.6775;
 /** o professor, em pé no tablado, e a xícara dele: fica parada no ar do mundo, faça ele o que fizer */
 export const GIL_P: V3 = [0.6, TAB, -3.15], GIL_R = 0.3;
@@ -36,7 +39,7 @@ export const mira3 = (l: [number, number], alvo: V3, f = 1, y = 1.15) => olha(l[
 // ---------------- o lápis ----------------
 /** +y do lápis = a ponta. `k` 0 escrevendo … 1 no ar, deitado para fora, bom de pousar; `cede` = quanto a ponta de fora baixa (rad) */
 const rumoLapis = (k: number, cede = 0) => new THREE.Vector3(-0.18, -0.8, 0.42).lerp(new THREE.Vector3(0.93, 0.3 - cede, 0.12), k).normalize();
-const FORA = 0.2; // metros da mão até o poleiro
+const FORA = 0.235; // metros da mão até o poleiro
 /** onde o passarinho põe o pé: em cima do lápis, no mundo. Só vale com ele parado (`vida` 0) */
 export const poleiro = (s: S, cede = 0): V3 => { const j = solve(HEROI, s.p, s.w), d = rumoLapis(1, cede), v = palma(j, 1, 0.03).addScaledVector(d, FORA / HEROI.k).applyMatrix4(j.root); return [v.x, v.y + 0.018, v.z]; };
 
@@ -54,17 +57,18 @@ export const DIR_CLIPE: V3 = [-0.2, -0.36, -0.9];
 export const pontoClipe = (s: S): V3 => { const j = solve(HEROI, s.p, s.w), v = naNuca(HEROI, j, DIR_CLIPE, 0.6).p.applyMatrix4(j.root); return [v.x, v.y, v.z]; };
 
 /** ele, na carteira: o lápis, a portinha, e o que grudou desde ontem */
-export const Ele: React.FC<{ c: Ctx; cam: V3; f: (u: number) => S; vida?: number; k?: number; cede?: number; q?: number; diz?: [number, number]; clipe?: boolean; ziper?: boolean; lapis?: boolean; porta?: number; giro?: number; luz?: number; bate?: number }> = ({ c, cam, f, vida = 1, k = 0, cede = 0, q = 1200, diz, clipe, ziper = true, lapis = true, porta = 0.24, giro = 0, luz = 0.9, bate = 0 }) => (<>
+export const Ele: React.FC<{ c: Ctx; cam: V3; f: (u: number) => S; vida?: number; k?: number; cede?: number; q?: number; diz?: [number, number]; clipe?: boolean; ziper?: boolean; lapis?: boolean; porta?: number; giro?: number; luz?: number; bate?: number }> = ({ c, cam, f, vida = 1, k = 0, cede = 0, q = 1200, diz, clipe, ziper = true, lapis = true, porta = 0.1, giro = 0, luz = 0.9, bate = 0 }) => (<>
   <Gente c={c} cam={cam} d={HEROI} f={f} seed={1} vida={vida} q={q} diz={diz} />
   <NasCostas c={c} f={f} n={0} vida={vida} filhos={(j) => (<>
     {clipe ? (() => { const g = naNuca(HEROI, j, DIR_CLIPE); return <group position={g.p} quaternion={g.q}><Clipe s={3.4} r={[0, 0, 0.7]} c="#4fc3f7" /></group>; })() : null}
-    {ziper ? (() => { const g = naNuca(HEROI, j, [0.36, -0.12, -0.9], 0.545); return <group position={g.p} quaternion={g.q}><Ziper s={1.9} bal={0.35 + 0.05 * Math.sin(c.t * 3)} /></group>; })() : null}
+    {ziper ? (() => { const g = naNuca(HEROI, j, [0.36, -0.12, -0.9], 0.545); return <group position={g.p} quaternion={g.q}><Ziper s={2.5} bal={0.35 + 0.05 * Math.sin(c.t * 3)} /></group>; })() : null}
+    {(() => { const g = naNuca(HEROI, j, [-0.42, -0.02, -0.9], 0.64); return <group position={g.p} quaternion={g.q} scale={[1, 1, 0.5]}><PortinhaNova s={0.19} abre={porta} giro={giro} luz={luz} bate={bate} /><Torno pts={[[0.98, 0.02], [1.06, -0.08], [1.16, -1.1]]} rd={0.03} r={[PI / 2, 0, 0]} s={0.19} m="ferro" c="#3a3170" o={{ m: 1.4, lado: THREE.DoubleSide }} sh={false} /></group>; })() /* rasa e um dedo para fora: na altura do couro cabeludo o cabelo entrava pela porta e tapava a luz de dentro */}
     {lapis ? (() => { const p = palma(j, 1, 0.03), d = rumoLapis(k, cede); return <group position={p.addScaledVector(d, 0.05 + 0.1 * k)} quaternion={rumo(d)}><Lapis p={[0, 0, 0]} s={2.5} /></group>; })() : null}</>)} />
-  <NaNuca c={c} f={f} vida={vida} abre={porta} giro={giro} luz={luz} bate={bate} s={0.19} /></>);
+  </>);
 
 // ---------------- os passarinhos ----------------
 export const AZULAO: AveDef = { id: "tp14-azul", c: "#4fa8ee", d: "#2466b0", barriga: "#ffd75e", asa: "#2f7fd0", bico: ["#5a4238", 0.13, 0.15], iris: ["#1d1420", "#6a4a3a"], crista: "#7cc6ff", gordo: 1.14 };
-export const VERDINHO: AveDef = { id: "tp14-verde", c: "#8ed15a", d: "#4f9a34", barriga: "#fff0b0", asa: "#5fb04a", bico: ["#ff9a2e", 0.13, 0.15], iris: ["#1d1420", "#6a4a3a"], crista: "#c8ee8a", gordo: 1.14 };
+export const CANARIO: AveDef = { id: "tp14-canario", c: "#ffcf4a", d: "#e0962a", barriga: "#fff3c4", asa: "#f2a93c", bico: ["#ff7a3a", 0.13, 0.15], iris: ["#1d1420", "#6a4a3a"], crista: "#ffe68a", gordo: 1.14 };
 /** `voa` 1 no ar … 0 pousado; no pouso a cauda baixa e as asas fecham */
 export const Passaro: React.FC<{ e?: AveDef; p: V3; ry?: number; s?: number; t: number; voa?: number; cab?: V3; f?: Cara; pula?: number; bico?: number }> = ({ e = AZULAO, p, ry = 0, s = 0.088, t, voa = 0, cab = [0, 0, 0], f = {}, pula = 0 }) => { const v = cl(voa), inc = 0.1 + 0.45 * v; return <group position={[p[0], p[1] + 0.1 * s * Math.sin(t * 24) * v + pula * s * 0.6, p[2]]} rotation={[0, ry, 0]}><group rotation={[inc, 0, 0]}><Ave e={e} s={s} t={t} f={{ sorri: 0.15, ...f }} cab={[cab[0] - inc * 0.8, cab[1], cab[2]]} asas={[0.72 * v, 0.72 * v]} bate={1.6 * v} /></group></group>; };
 /** voo de `de` até `a`: desce, freia, pousa em u = 1 */
@@ -81,12 +85,14 @@ export const aula = (i: number, t: number): PoseP => { const e = Math.sin(t * (7
 export type AulaP = { c: Ctx; cam: V3; q?: number; /** `null` = não está no plano */ gil?: ((u: number) => S) | null; teo?: ((u: number) => S) | null; duda?: ((u: number) => S) | null; turma?: (i: number, u: number) => PoseP | PoseP[]; mundo?: (i: number, u: number) => Partial<S["w"]>; sem?: number[]; cad?: number[]; sala?: Partial<SalaP>; dizGil?: [number, number]; dizTeo?: [number, number]; dizDuda?: [number, number]; qGil?: number; qTeo?: number; qDuda?: number; vidaTeo?: number; mesaD?: boolean; cadD?: number; clipeD?: boolean; clipes?: number; children?: React.ReactNode };
 export const gilOlha = (x: PoseP[] = []) => (_u: number): S => ({ p: seq(1, [[0, [F.sorriso, { m1: [0.14, -0.86, 0.12], h1: "solta", ...olha(GIL_P[0], GIL_P[2], GIL_R, 1.8, [ELE[0], 1.15, ELE[1]]), o0: 0.95, o1: 0.95 }, ...x]]]), w: wGil() });
 export const wGil = (y = 0): S["w"] => ({ pos: [GIL_P[0], GIL_P[1] + y, GIL_P[2]], ry: GIL_R, w0: [XIC_M, 1] });
+/** ele dá a volta na xícara, que fica onde está: `q` 0 = de frente para a turma … 1 = do outro lado dela, de frente para a lousa */
+export const wGilVolta = (q: number, y = 0): S["w"] => { const a = PI * q, em = (p: V3): V3 => { const x = p[0] - XIC[0], z = p[2] - XIC[2]; return [XIC[0] + x * Math.cos(a) + z * Math.sin(a), p[1], XIC[2] - x * Math.sin(a) + z * Math.cos(a)]; }, o = em(GIL_P); return { pos: [o[0], o[1] + y, o[2]], ry: GIL_R + a, w0: [em(XIC_M), 1] }; };
 export const teoOuve = (u: number): S => ({ p: seq(1, [[0, [F.neutro, NA_MESA, { np: 0.05, gx: -0.15, nr: 0.06 * Math.sin(u * 1.3) }]]]), w: senta3(TEO_L, u, 4, -0.03) });
 export const dudaOuve = (u: number): S => ({ p: seq(1, [[0, [F.neutro, NA_MESA, { np: 0.04, gx: 0.1, sh: 0.2 }]]]), w: senta3(DUD, u, 7) });
 /** as carteiras, os cadernos e quem senta nelas. A cadeira da Duda não fica no lugar da mesa dela: está encostada na dele */
 export const Aula: React.FC<AulaP> = ({ c, cam, q = 420, gil, teo = teoOuve, duda = dudaOuve, turma, mundo, sem = [], cad = [], sala, dizGil, dizTeo, dizDuda, qGil = 900, qTeo = 900, qDuda = 1000, vidaTeo = 1, cadD = 0, clipeD, clipes = 4, children }) => (<Sala t={c.t} e={MAPA} fora={<Fora />} {...sala}>
   {COL.map(([x, z], i) => { if (sem.includes(i)) return null; return <group key={i}>{cad.includes(i) ? null : <Carteira p={[x, 0, z]} ry={PI} i={1 + (i % 3)} />}<Traco.Provider value={0.009}><group position={[x, 0, z]} rotation={[0, PI, 0]}><Caderno p={[0.03, TOPO, 0.45]} r={[0, 0.2 * (rnd(i) - 0.5), 0]} aberto={i % 3 > 0} c={["#ff8a5c", "#5cc48a", "#6fa8ff", "#ffd23c"][i % 4]} /></group></Traco.Provider>
-    <Gente c={c} cam={cam} d={COLEGAS[i]} q={q} lod={1} seed={i * 1.9 + 3} f={(u) => { const p = turma?.(i, u) ?? aula(i, u + c.t - c.tt); return { p: seq(1, [[0, Array.isArray(p) ? p : [p]]]), w: { ...senta3(COL[i], c.t, i), ...mundo?.(i, u) } }; }} /></group>; })}
+    <Gente c={c} cam={cam} d={colega(i)} q={q} lod={1} seed={i * 1.9 + 3} f={(u) => { const p = turma?.(i, u) ?? aula(i, u + c.t - c.tt); return { p: seq(1, [[0, Array.isArray(p) ? p : [p]]]), w: { ...senta3(COL[i], c.t, i), ...mundo?.(i, u) } }; }} /></group>; })}
   <Carteira p={[VAZIA[0], 0, VAZIA[1]]} ry={PI + 0.06} i={2} />
   <Carteira p={[ELE[0], 0, ELE[1]]} ry={PI} i={0} /><Carteira p={[MESA_D[0], 0, MESA_D[1]]} ry={PI} i={1} semCadeira /><Carteira p={[DUD[0] + cadD, 0, DUD[1]]} ry={PI} i={1} semMesa />
   <Traco.Provider value={0.009}><Caderno p={[ELE[0] - 0.02, TOPO, ELE[1] - 0.44]} r={[0, PI + 0.06, 0]} aberto /><Caderno p={[MESA_D[0] - 0.1, TOPO, MESA_D[1] - 0.44]} r={[0, PI - 0.05, 0]} aberto /><CopinhoClipes p={[MESA_D[0] + 0.2, TOPO, MESA_D[1] - 0.52]} n={clipes} /></Traco.Provider>
