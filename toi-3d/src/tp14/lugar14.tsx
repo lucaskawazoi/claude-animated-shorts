@@ -13,7 +13,7 @@ import * as R from "../cidade/moradores";
 import { naRoupa } from "../elenco/objetos-adultos";
 import { ParafusoCostas } from "../pecas/ferro/robo";
 import { BebeSentado, type CaraBebe } from "../pecas/servico/bebe-gente";
-import { Caixa, Cano, Copias, Torno, superficie, P } from "../pecas/formas";
+import { Caixa, Cano, Copias, Torno, geo, superficie, P } from "../pecas/formas";
 import type { Saida14 } from "./Ep";
 import { VIZINHO14 } from "./lugar04";
 import { EU8 } from "./lugar08";
@@ -41,7 +41,7 @@ export const est14 = (t: number): Est12 => {
   return { px, pz: ZM + 0.36 * k, tomba: Math.max(0, to + h * (0.011 * Math.sin(t * 2.3) + 0.006 * Math.sin(t * 5.3 + 1))) + quique, giro: PI + 1.08 * bo, bal: [f, l], treme: u < 0 ? 0.2 : 0.35 * h };
 };
 /** 0..1 · o pé que sobe sozinho; em `POUSA` ele bate e afunda no asfalto */
-export const kPe = (t: number) => (t > POUSA ? 0 : sm(SOBE, SOBE + 1.5, t) * (0.95 + 0.05 * Math.sin(t * 5)) * (1 - 0.0 * t) * (t > POUSA - 0.11 ? 1 - ((t - POUSA + 0.11) / 0.11) ** 2 : 1));
+export const kPe = (t: number) => (t > POUSA ? 0 : sm(SOBE, SOBE + 1.5, t) * (0.95 + 0.05 * Math.sin(t * 5)) * (t > POUSA - 0.11 ? 1 - ((t - POUSA + 0.11) / 0.11) ** 2 : 1));
 export const afunda = (t: number) => sm(POUSA - 0.02, POUSA + 0.05, t);
 
 // ================= O PARA-CHOQUE DE TRÁS =================
@@ -79,7 +79,8 @@ export const Riscos14: React.FC<{ k?: number; quente?: number }> = ({ k = 1, que
   [[A, B], [A1, B1]].forEach(([a, b], f) => { const ry = -Math.atan2(b[2] - a[2], b[0] - a[0]), L = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = -(b[2] - a[2]) / L, nz = (b[0] - a[0]) / L; for (let i = 0; i < N; i++) { const u = (i + 0.5) / N; if (u > k) break; const w = 0.02 * Math.sin(u * 9 + f) + 0.008 * (rnd(i + f * 40) - 0.5), q: V3 = [mix(a[0], b[0], u) + nx * w, PISTA + 0.004, mix(a[2], b[2], u) + nz * w], l = (L / N) * 1.25;
     ms.push([q, [0, ry + 0.12 * (rnd(i * 3 + f) - 0.5), 0], [l, 0.005, 0.062 + 0.02 * rnd(i * 7 + f)], rnd(i * 5 + f) < 0.25 ? "#3f3856" : "#2b2540"]); ms.push([[q[0] + nx * 0.052, PISTA + 0.003, q[2] + nz * 0.052], [0, ry, 0], [l, 0.004, 0.018], "#a79fc0"], [[q[0] - nx * 0.052, PISTA + 0.003, q[2] - nz * 0.052], [0, ry, 0], [l, 0.004, 0.013], "#b8b0cf"]);
     const h = quente * sm(k - 0.34, k, u); if (h > 0.05) br.push([[q[0], PISTA + 0.008, q[2]], [0, ry, 0], [l, 0.004, 0.05 * h]]); } });
-  return <><Copias geo={GEO.box} m="borracha" ms={ms} sh={false} />{br.length ? <Copias geo={GEO.box} m={BRASA()} ms={br} sh={false} rs={false} /> : null}</>; };
+  return <><Copias geo={CUBO()} m="borracha" ms={ms} sh={false} />{br.length ? <Copias geo={CUBO()} m={BRASA()} ms={br} sh={false} rs={false} /> : null}</>; };
+const CUBO = () => geo("c14-cubo", () => new THREE.BoxGeometry(1, 1, 1));
 let br_: THREE.MeshBasicMaterial | undefined; const BRASA = () => (br_ ??= new THREE.MeshBasicMaterial({ color: "#ffb13d", toneMapped: false }));
 /** faísca de tênis no asfalto, contínua enquanto `liga(t)` > 0. `p(t)` = onde o pé está; `dir` = para onde ela sai */
 export const Faiscas14: React.FC<{ p: (t: number) => V3; t: number; dir: V3; liga: (t: number) => number; n?: number; s?: number; sem?: number }> = ({ p, t, dir, liga, n = 60, s = 1, sem = 0 }) => { const dt = 1 / n, L: [V3, V3, V3, string][] = []; for (let i = Math.ceil((t - 0.42) / dt); i * dt < t; i++) { const t0 = i * dt, k = liga(t0); if (rnd(i + sem) > k) continue; const a = t - t0, vi = 0.22 + 0.2 * rnd(i * 3 + sem); if (a > vi) continue; const o = p(t0), v = (1.5 + 2.4 * rnd(i * 5 + sem)) * s, ab = 0.9 * (rnd(i * 7 + sem) - 0.5), d: V3 = [dir[0] * Math.cos(ab) - dir[2] * Math.sin(ab), 0.25 + 0.75 * rnd(i * 11 + sem), dir[0] * Math.sin(ab) + dir[2] * Math.cos(ab)], q: V3 = [o[0] + d[0] * v * a, Math.max(PISTA + 0.01, o[1] + 0.02 + d[1] * v * a - 4.9 * a * a), o[2] + d[2] * v * a], vy = d[1] * v - 9.8 * a, hz = Math.hypot(d[0] * v, d[2] * v), f = 1 - a / vi; L.push([q, [0, -Math.atan2(d[2], d[0]), Math.atan2(vy, hz)], [0.085 * s * f + 0.012, 0.012 * s * f + 0.004, 0.012 * s * f + 0.004], f > 0.6 ? "#fff6cf" : f > 0.3 ? "#ffd04a" : "#ff8a2b"]); }
@@ -87,8 +88,8 @@ export const Faiscas14: React.FC<{ p: (t: number) => V3; t: number; dir: V3; lig
 /** o asfalto cedeu: placas levantadas em volta do tênis e rachas. `u` = segundos desde a pisada */
 export const Afundado14: React.FC<{ p: V3; u: number; s?: number }> = ({ p, u, s = 1 }) => { if (u < 0) return null; const k = 1 - Math.exp(-u * 26); return <group position={[p[0], PISTA, p[2]]} scale={s}>
   <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.004, 0]} scale={[1, 1.25, 1]}><circleGeometry args={[0.17 * k + 0.01, 24]} /><meshBasicMaterial color="#1c1730" /></mesh>
-  <Copias geo={GEO.box} m="pedra" ms={Array.from({ length: 13 }, (_, i) => { const a = (i / 13) * 2 * PI + 0.3 * (rnd(i) - 0.5), r = (0.2 + 0.05 * rnd(i * 3)) * (0.5 + 0.5 * k), h = 0.3 + 0.35 * rnd(i * 5); return [[Math.sin(a) * r, 0.02 * k + 0.012 * rnd(i), Math.cos(a) * r * 1.2], [h * k * Math.cos(a), a, -h * k * 0.2, ], [0.1 + 0.05 * rnd(i * 7), 0.035, 0.085 + 0.04 * rnd(i * 9)], ["#8d86a6", "#7d7698", "#a098b8"][i % 3]] as [V3, V3, V3, string]; })} />
-  {Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 2 * PI + 0.5 * rnd(i * 2), L = (0.4 + 0.55 * rnd(i * 3)) * k; let x = Math.sin(a) * 0.2, z = Math.cos(a) * 0.24; const seg: [V3, V3, V3][] = []; for (let j = 0; j < 4; j++) { const b = a + 0.9 * (rnd(i * 7 + j) - 0.5), l = L / 4, x1 = x + Math.sin(b) * l, z1 = z + Math.cos(b) * l; seg.push([[(x + x1) / 2, 0.004, (z + z1) / 2], [0, b, 0], [0.02 * (1 - j / 4.6), 0.005, l * 1.1]]); x = x1; z = z1; } return <Copias key={i} geo={GEO.box} m={RACHA()} ms={seg} sh={false} />; })}</group>; };
+  <Copias geo={CUBO()} m="pedra" ms={Array.from({ length: 13 }, (_, i) => { const a = (i / 13) * 2 * PI + 0.3 * (rnd(i) - 0.5), r = (0.2 + 0.05 * rnd(i * 3)) * (0.5 + 0.5 * k), h = 0.3 + 0.35 * rnd(i * 5); return [[Math.sin(a) * r, 0.02 * k + 0.012 * rnd(i), Math.cos(a) * r * 1.2], [h * k * Math.cos(a), a, -h * k * 0.2, ], [0.1 + 0.05 * rnd(i * 7), 0.035, 0.085 + 0.04 * rnd(i * 9)], ["#8d86a6", "#7d7698", "#a098b8"][i % 3]] as [V3, V3, V3, string]; })} />
+  {Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 2 * PI + 0.5 * rnd(i * 2), L = (0.4 + 0.55 * rnd(i * 3)) * k; let x = Math.sin(a) * 0.2, z = Math.cos(a) * 0.24; const seg: [V3, V3, V3][] = []; for (let j = 0; j < 4; j++) { const b = a + 0.9 * (rnd(i * 7 + j) - 0.5), l = L / 4, x1 = x + Math.sin(b) * l, z1 = z + Math.cos(b) * l; seg.push([[(x + x1) / 2, 0.004, (z + z1) / 2], [0, b, 0], [0.02 * (1 - j / 4.6), 0.005, l * 1.1]]); x = x1; z = z1; } return <Copias key={i} geo={CUBO()} m={RACHA()} ms={seg} sh={false} />; })}</group>; };
 let ra_: THREE.MeshBasicMaterial | undefined; const RACHA = () => (ra_ ??= new THREE.MeshBasicMaterial({ color: "#2a2342" }));
 /** o pé que afundou, no lugar certo da ponte */
 export const PeNoAsfalto: React.FC<{ t: number }> = ({ t }) => <Afundado14 p={pe14(POUSA, 1)} u={t - POUSA} />;

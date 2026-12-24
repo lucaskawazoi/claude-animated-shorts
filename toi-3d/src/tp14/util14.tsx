@@ -10,12 +10,13 @@ import { arte2 } from "../pecas/arte";
 import { Digital, ParafusoCostas, PortinhaNova } from "../pecas/ferro/robo";
 import { Preso, mira, naRoupa } from "../elenco/objetos-adultos";
 import { HEROI } from "../elenco/gente";
+import { liso } from "./liso";
 import type { Plano14, Rua, Saida14 } from "./Ep";
 
 export type S = { p: Pose; w: World };
 export type At = (T: number) => S;
 /** escreve a atuação em segundos desde o corte; o olho chega 3 quadros antes da cabeça e a sobrancelha 1,5 */
-export const L = (c: Ctx, f: (u: number) => S): At => (T) => { const u = T - (c.t - c.tt), s = f(u), o = f(u + 0.12).p, b = f(u + 0.06).p; return { ...s, p: { ...s.p, gx: o.gx, gy: o.gy, b0: b.b0, b1: b.b1 } }; };
+export const L = (c: Ctx, f: (u: number) => S): At => (T) => { const u = T - (c.t - c.tt), s = liso(f, u), o = liso(f, u + 0.12).p, b = liso(f, u + 0.06).p; return { ...s, p: { ...s.p, gx: o.gx, gy: o.gy, b0: b.b0, b1: b.b1 } }; };
 export const pl = (id: string, t0: number, f: Plano14["f"]): Plano14 => ({ id: `q${id}`, t0, f });
 type GP = Omit<React.ComponentProps<typeof Vivo>, "at" | "t" | "t0" | "cam"> & { c: Ctx; cam: V3; f: (u: number) => S };
 /** gente em cena: `f` em segundos desde o corte. Adulto com corpo próprio: `<Adulto de={NoraE} …>` */

@@ -39,3 +39,7 @@ def assobia(t, notas, db=-15, pan=0.0):
     for a, s, d in notas: poe(t + a, apito(NOTA(s) * 2, NOTA(s) * 2.02, d, vib=0.012), db, pan=pan, nome="assobio")
 def passaro(t, db=-18, pan=0.4, n=3):
     for k in range(n): poe(t + 0.13 * k, apito(3300 + 240 * k, 4300 - 160 * k, 0.09, vib=0.03), db - (k % 2), pan=pan, nome="passarinho")
+def rinariz(t, db=-8):
+    """a risada dela: escapa pelo nariz e sacode; a mesma na 11 e na 13"""
+    poe(t, faixa(ruido(0.17) * np.hanning(int(0.17 * SR)), 900, 6500), db, nome="ri pelo nariz", heroi=True)
+    for k, (d13, f13) in enumerate(((0.22, 1.0), (0.4, 0.94), (0.58, 0.9), (0.78, 0.84))): poe(t + d13, 0.8 * faixa(ruido(0.11) * np.hanning(int(0.11 * SR)), 700 * f13, 4200 * f13), db - 2 - 1.5 * k, nome="ri pelo nariz")

@@ -2,10 +2,6 @@
 def alto13(a, b, db=-25): poe(a, borda(faixa(ruido(b - a), 180, 1500) * (0.75 + 0.25 * np.sin(2 * np.pi * 0.21 * T(b - a))), 0.15, 0.15), db, nome="vento no alto"); poe(a, borda(np.sin(2 * np.pi * 100 * T(b - a)) + 0.5 * np.sin(2 * np.pi * 200 * T(b - a)), 0.15, 0.15), db - 9, nome="o ímã zumbe")
 def range13(t, d=0.7, db=-15, f0=230, f1=180, pan=0.0): poe(t, faixa(borracha(f0, f1, d), 90, 1900), db, pan=pan, nome="corrente range")
 def porta13(t, db=-14, pan=0.4): poe(t, faixa(borracha(520, 610, 0.32), 250, 3200), db - 3, pan=pan, nome="porta de geladeira"); poe(t + 0.5, toc(180, 0.16, 1.4), db, pan=pan, nome="porta de geladeira")
-def rinariz(t, db=-8):
-    """a risada dela: escapa pelo nariz e sacode; a mesma na 11 e na 13"""
-    poe(t, faixa(ruido(0.17) * np.hanning(int(0.17 * SR)), 900, 6500), db, nome="ri pelo nariz", heroi=True)
-    for k, (d13, f13) in enumerate(((0.22, 1.0), (0.4, 0.94), (0.58, 0.9), (0.78, 0.84))): poe(t + d13, 0.8 * faixa(ruido(0.11) * np.hanning(int(0.11 * SR)), 700 * f13, 4200 * f13), db - 2 - 1.5 * k, nome="ri pelo nariz")
 alto13(P("13.1a"), P("13.8")); alto13(P("13.10"), P("13.15b")); alto13(P("13.15b"), P("13.19a"), -27)
 for t13, p13 in ((P("13.1a", 0.1), -0.3), (P("13.1b", 0.9), 0.4), (P("13.3b", 0.7), -0.4), (P("13.5", 0.2), 0.3), (P("13.7b", 1.6), -0.3), (P("13.11", 0.8), 0.4)): range13(t13, db=-19, pan=p13)
 # «Acorda!» e nada
