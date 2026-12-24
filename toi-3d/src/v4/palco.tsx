@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
-import { EffectComposer, DepthOfField, HueSaturation, Vignette, N8AO, BrightnessContrast, Bloom } from "@react-three/postprocessing";
+import { SMAA, EffectComposer, DepthOfField, HueSaturation, Vignette, N8AO, BrightnessContrast, Bloom } from "@react-three/postprocessing";
 import { Effect } from "postprocessing";
 import { useFonts } from "../Beats";
 import { MotionBlur } from "../fx";
@@ -60,7 +60,7 @@ export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: bo
         <DepthOfField worldFocusDistance={foco} worldFocusRange={s.faixa ?? foco * 0.7} bokehScale={(s.boke ?? 1.6) * (h / 1080)} />
         <MotionBlur ca={s.ca ?? 0} dir={s.borra?.dir} zoom={s.borra?.zoom} />
         {a2 ? <Bloom mipmapBlur luminanceThreshold={1.15} luminanceSmoothing={0.05} intensity={1.3} radius={0.72} /> : <></>}
-        <HueSaturation saturation={(s.sat ?? 0.08) + (a2 ? 0.1 : 0)} /><BrightnessContrast brightness={0} contrast={s.contraste ?? 0.03} />{a2 ? <Curva a={0.35} /> : <></>}<Vignette offset={0.36} darkness={s.vin ?? 0.32} />
+        <HueSaturation saturation={(s.sat ?? 0.08) + (a2 ? 0.1 : 0)} /><BrightnessContrast brightness={0} contrast={s.contraste ?? 0.03} />{a2 ? <Curva a={0.35} /> : <></>}<Vignette offset={0.36} darkness={s.vin ?? 0.32} />{(globalThis as any).__aa === 2 ? <SMAA /> : <></>}
       </EffectComposer>}
     </ThreeCanvas></div>
     {s.dom ? <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${w / 1920})`, transformOrigin: "0 0" }}>{s.dom}</div> : null}
