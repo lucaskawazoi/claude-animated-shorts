@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { V3, mix } from "../../v4/num";
 import { M, Obra, Op, cor3, guarda, mescla, rnd } from "../../cidade/obra";
+import { RUAS } from "../../cidade/mapa";
 import { BEIRAL, CHAMINE, LOTES, ROUPA, SACADAS, TELHA, TOLDO } from "../../cidade/quarteirao";
 
 const PI = Math.PI, sen = Math.sin, cos = Math.cos, T1 = new THREE.Vector3(), T2 = new THREE.Vector3(), T3 = new THREE.Vector3();
@@ -147,6 +148,8 @@ const pinta2 = (o: Obra, cor: string, est: number): [string, boolean] => { const
 const semente = (r: number, tipo: number) => (Math.floor(r * 7.99) + (tipo + 0.25 + 0.5 * rnd(r * 91)) / 4) / 8, VENDE = (ic: number) => (ic === 0 || ic === 12 ? 0 : ic === 6 || ic === 8 || ic === 9 || ic === 11 ? 1 : 2);
 
 /** há outro lote encostado neste ponto do mundo? */
+/** está na pista ou na calçada (2,2 m de cada lado)? */
+const naCalcada = ([x, , z]: V3) => RUAS.some((r) => { const v = r.a[0] === r.b[0], c = v ? x - r.a[0] : z - r.a[1], l = v ? z : x, i = v ? 1 : 0; return Math.abs(c) < r.w / 2 + 2.15 && l > Math.min(r.a[i], r.b[i]) - 2 && l < Math.max(r.a[i], r.b[i]) + 2; });
 const ocupado = (p: V3) => LOTES.some((l) => { const g = Math.abs(sen(l.ry)) > 0.7, w = (g ? l.d : l.w) / 2, d = (g ? l.w : l.d) / 2; return Math.abs(l.x - p[0]) < w && Math.abs(l.z - p[2]) < d; });
 
 /** a parede do térreo atrás e dos lados da loja: reboco da cor do prédio ou tijolo pintado */
@@ -319,7 +322,7 @@ export const casinha2 = (o: Obra, w: number, d: number, n: number, cor0: string,
   for (let i = 0; i < 2; i++) { const X = px + (i ? -1 : 1) * 0.66, Z = D + (i ? 0.85 : 0.36), R = 0.13 + 0.03 * rnd(s + i), H = R * 1.8; if (i && rnd(s * 15.1) > 0.5) continue; em(o, [X, 0.32, Z])(new Massa().torno([[R * 0.66, 0], [R * 0.94, H * 0.78], [R * 1.14, H * 0.8], [R * 1.14, H], [R * 0.95, H], [0, H * 0.9]], 9), de(["#c9683c", "#2f7da8", "#e2a83c"], rnd(s * 17 + i)), PT); o.folhagem([X, 0.32 + H + 0.2, Z], [0.46, 0.55, 0.46], de(["#4fae52", "#e86f8f", "#6fbf4a"], rnd(s * 19 + i)), { ...PT, c: 0.2, n: 14, miolo: false }); }
   if (rnd(s * 71) > 0.4) { CHAMINE.push(o.mundo([-px, h + rh * 1.2, -D * 0.4])); const P: V3 = [-px, h + rh * 0.62, -D * 0.4], c = em(o, [-px, h + rh * 1.1, -D * 0.4]), fu: Tinta = (_, y) => 1 - 0.5 * Math.max(0, Math.min(1, (y + 0.35) / 0.4)); o.cx(P, [0.7, rh * 0.95, 0.7], "#b5654a", { m: M.tijolo }); c(new Massa().anel(0.35, 0.35, [[0, -0.12], [0.05, -0.1], [0.05, -0.04], [0.09, -0.02], [0.09, 0.06], [0.02, 0.1], [-0.33, 0.1]]), mescla(cla, "#8a7a80", 0.35), { m: M.reboco }); if (rnd(s * 21.7) > 0.5) { c(new Massa().torno([[0.14, 0.09], [0.16, 0.12], [0.11, 0.16], [0.095, 0.44], [0.12, 0.47], [0.12, 0.52], [0.085, 0.52], [0.075, 0.3]], 9), "#c9683c", { m: M.reboco }, fu); } else { const m = new Massa(); for (const x of [-0.24, 0.24]) for (const z of [-0.24, 0.24]) m.cano([[x, 0.09, z], [x, 0.36, z]], 0.02, 4); c(m, FERRO, { m: M.metal, ...PT }); const t = new Massa(); t.q([-0.36, 0.34, 0.34], [0.36, 0.34, 0.34], [0.36, 0.55, 0], [-0.36, 0.55, 0]).q([0.36, 0.34, -0.34], [-0.36, 0.34, -0.34], [-0.36, 0.55, 0], [0.36, 0.55, 0]).q([0.36, 0.34, 0.34], [-0.36, 0.34, 0.34], [-0.36, 0.53, 0], [0.36, 0.53, 0]).q([-0.36, 0.34, -0.34], [0.36, 0.34, -0.34], [0.36, 0.53, 0], [-0.36, 0.53, 0]); c(t, "#5b5680", { m: M.metal }, () => 0.8); } }
   { const e = rnd(s * 23.3) > 0.5 ? 1 : -1; o.em([e * W, 0, D * 0.35], (e * PI) / 2, () => { if (rnd(s * 25.1) > 0.35) torneira(o, 0, s); if (rnd(s * 27.7) > 0.5) caixaDeLuz(o, -e * 1.3, 1.5, h - 0.25, s); }); }
-  if (rnd(s * 73) > 0.3) { cerca(o, W, px, D + 2.1, cla, s); if (rnd(s * 29.9) > 0.35) correio(o, [px + la * 1.12, 0, D + 2.26], s); for (let i = 0; i < 7; i++) { const x = mix(-W, W, rnd(s * 79 + i)); if (Math.abs(x - px) > 0.9) o.esf([x, 0.36, D + 0.5 + 0.7 * rnd(s + i * 3)], 0.6 + 0.35 * rnd(s * 83 + i), ["#4fae52", "#5fbd55", "#3f9c5a", "#e86f8f"][Math.floor(rnd(s * 89 + i) * 4)], { m: M.folha, ...PT }); } } };
+  if (rnd(s * 73) > 0.3 && ![-W, 0, W].some((x) => naCalcada(o.mundo([x, 0, D + 2.1])))) { cerca(o, W, px, D + 2.1, cla, s); if (rnd(s * 29.9) > 0.35) correio(o, [px + la * 1.12, 0, D + 2.26], s); for (let i = 0; i < 7; i++) { const x = mix(-W, W, rnd(s * 79 + i)); if (Math.abs(x - px) > 0.9) o.esf([x, 0.36, D + 0.5 + 0.7 * rnd(s + i * 3)], 0.6 + 0.35 * rnd(s * 83 + i), ["#4fae52", "#5fbd55", "#3f9c5a", "#e86f8f"][Math.floor(rnd(s * 89 + i) * 4)], { m: M.folha, ...PT }); } } };
 /** para conferir no bun: cor e matéria de cada lote */
 export const CONFERE = { corDoLote, tipoDe, comMateria };
 export { BOLA, BOLINHA, aguas2, beira, EXTR, FERRO, LATAO, PEDRA, PT, TORO, arandela, caixaDeLuz, comMateria, enrolar, escorrido, gradeada, poe, porta, soleira, toldo, torneira, vitrine };

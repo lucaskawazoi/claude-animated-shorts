@@ -201,6 +201,15 @@ export const matMato = (parte: Parte, { k = 0.12, U = VENTO }: { k?: number; U?:
   #else
   #include <project_vertex>
   #endif`); if (parte === "gota") return;
+    // pétala é folha fina de dois lados: a sombra nela mesma virava pontilhado. Lê a sombra 2 cm mais perto do sol.
+    s.vertexShader = s.vertexShader.replace("#include <shadowmap_vertex>", `#include <shadowmap_vertex>
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+  #pragma unroll_loop_start
+  for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
+    vDirectionalShadowCoord[ i ].z -= .02 * length( vec3( directionalShadowMatrix[ i ][0][2], directionalShadowMatrix[ i ][1][2], directionalShadowMatrix[ i ][2][2] ) );
+  }
+  #pragma unroll_loop_end
+  #endif`);
     if (tudo) s.vertexShader = ("attribute float aParte; attribute float aK; varying float vPa;\n" + s.vertexShader).replace("#include <color_vertex>", "#include <color_vertex>\n  vPa = aParte; if (aParte < 0.5) vColor.rgb = color * (0.88 + 0.16 * fract(instanceMatrix[3].x * 7.31 + instanceMatrix[3].z * 3.7)); else if (aParte > 1.5) vColor.rgb = color;").replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>\n  if (aParte > 0.5) objectNormal *= ${ESC};`).replace("#include <begin_vertex>", CABECA);
     if (tudo || parte === "verde") s.vertexShader = s.vertexShader.replace("#include <beginnormal_vertex>", `${tudo ? "if (aParte < .5) " : ""}vColor.rgb *= mix(.5, 1., smoothstep(0., .55, position.y)); // o pé do mato fica na sombra dos vizinhos
   #include <beginnormal_vertex>`);

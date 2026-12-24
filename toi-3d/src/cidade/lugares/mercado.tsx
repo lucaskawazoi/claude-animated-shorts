@@ -12,10 +12,11 @@ import { Moeda, Velharias } from "../../v4/coisas";
 import { Peca } from "./rio-coisas";
 import { arte2 } from "../../pecas/arte";
 import { almofada2, bolaTenis, cartola2, escadaFesta, estrelaFesta, pernaPau, roloTinta, sapatao } from "../../pecas/rua/feira-viva";
-import { bancaNora } from "../../pecas/rua/feira";
+import { bancaNora, luzDaNora, luzNoCorredor } from "../../pecas/rua/feira";
+import { LAMPADAS } from "../quarteirao";
 import { escadaRosca, padaria2, roscaPadaria } from "../../pecas/rua/padaria-rosca";
 import { bancaTinta, escadaPoda, mastro2, mosaico, portal2, sujeira2, pisada } from "../../pecas/rua/feira-chao";
-import { Confeito, PEIXEIRO, Peixe, Rosquinha, SUQUEIRA, SacoPao, Touca } from "../../v4/coisas-l5";
+import { Confeito, PEIXEIRO, Rosquinha, SUQUEIRA, SacoPao, Touca } from "../../v4/coisas-l5";
 import { Cx } from "../../v4/mundo";
 import { Estrelas } from "../../v4/efeitos";
 import { Poeira } from "../poeira";
@@ -23,14 +24,13 @@ import { Vazio, Alguem, At, Multidao, Passo } from "../gente";
 import type { LugarDef, PV } from "../lugar";
 import { ancora, casaDe, pisoAv } from "../mapa";
 import { Repete } from "../malhas";
-import { Caramelo } from "../../v4/lugar-rua";
-import { Gato } from "../../v4/coisas";
 import { crianca } from "../../v4/cena-util";
 import { Gaviao } from "./serra-coisas";
 import { M, Obra, mescla, rnd } from "../obra";
 import { CORREDORA, PADEIRO, PASSANTES, VARAL_ELA, VARAL_ELE } from "../moradores";
 import { ABERTO, Bandeiras, Fumaca, Linha, Morador, Um, sacada, vao, arbusto, arvore, bancoP, bici, bol, canteiro, cerca, cone, fios, hidrante, lampadas, lixeira, mira, roda, sebe, vaso } from "./casa-coisas";
 import { Comprador, Corda, Feirante, LaranjasFogem, Lencol, PanoDanca, PanoVento, Revoada, Tipo, ToldoRipas, alface, barraca, caixaAmassada, capa, carrinho, gigante, laranja, patinete, quadroVirado, raquete, rodaSolta, tapete, vasinho } from "./mercado-coisas";
+import { GatoB as Gato, PeixeB as Peixe, CarameloB as Caramelo } from "../../pecas/rua/bichos-cidade";
 
 /** varal da entrada */
 const VZ = 16.5, VY = 3.02, LX = -118.2;
@@ -94,7 +94,7 @@ const sujeira = (o: Obra) => { ([[-122.7, 21.8, 1, 0.3], [-119.4, 25.2, 1.2, 1.1
 const LINHAS: Linha[] = [{ a: [-121.9, 3.9, VZ], b: [-114.5, 3.9, VZ], n: 14, barriga: 0.5 }, { a: [-125, 5.2, 16.8], b: [-120.6, 4.6, 27.6], n: 18, barriga: 0.8 }, { a: [-111.4, 5.2, 16.8], b: [-120.6, 4.6, 27.6], n: 18, barriga: 0.8 }, { a: [-120.6, 4.6, 27.6], b: [-105.4, 4.8, 34.4], n: 24, barriga: 0.9 }, { a: [-105.4, 4.8, 34.4], b: [-93.4, 5.6, 27.6], n: 22, barriga: 0.9 }, { a: [-120.6, 4.6, 27.6], b: [-129, 4.4, 36.6], n: 20, barriga: 0.8 }, { a: [-107.4, 4.5, 23], b: [-93.4, 5.8, 22.6], n: 22, barriga: 0.9 }];
 /** à noite a feira acende: as bandeirinhas têm lâmpada, e mais quatro varais por cima das barracas do fundo, de mastro em mastro */
 const MASTROS: V3[] = [[-131, 4.7, 19], [-131, 4.7, 37], [-117, 4.9, 47], [-102, 4.7, 40], [-95.6, 4.7, 31.4]], VARAIS: Linha[] = MASTROS.slice(1).map((b, i) => ({ a: MASTROS[i], b, n: 14, barriga: 0.7 }));
-const fixo = (o: Obra) => { fios(o, VARAIS); lampadas(o, LINHAS.slice(1)); lampadas(o, VARAIS); for (const [x, y, z] of MASTROS) { if (o.v2) { mastro2(o, [x, y, z], 0.07, "#e8744a", "#38a0a8", x); continue; } o.barra([x, 0, z], [x, y + 0.1, z], 0.07, "#e8744a", { m: M.madeira, ol: 0.014 }); o.cil([x, 0.03, z], 0.34, 0.28, 0.3, "#38a0a8", { m: M.pedra, ol: 0.016 }, 12); } piso(o); portal(o); BAR.forEach((b, i) => barraca(o, b[0], b[1], b[2], b[3], b[4], i, i > 13)); padaria(o); ladeira(o); sujeira(o); fios(o, LINHAS); if (o.v2) mastro2(o, [-120.6, 4.7, 27.6], 0.08, "#38a0a8", "#e8744a", 2, true); else { o.barra([-120.6, 0, 27.6], [-120.6, 4.7, 27.6], 0.08, "#38a0a8", { m: M.madeira }); o.cil([-120.6, 0.03, 27.6], 0.5, 0.42, 0.4, "#e8744a", { m: M.pedra, ol: 0.02 }, 16); bol(o, [-120.6, 4.8, 27.6], 0.36, "#ffd23f", { perto: false }); }
+const fixo = (o: Obra) => { fios(o, VARAIS); const nl = LAMPADAS.length; lampadas(o, LINHAS.slice(1)); lampadas(o, VARAIS); if (o.v2) { luzNoCorredor(o, [...LINHAS.slice(1), ...VARAIS], nl, [...BAR.map((b) => [b[0], b[1], b[2]] as const), ...[NB, LB, TB].map((b) => [b.p[0], b.p[2], b.ry] as const)]); luzDaNora(o, NB.p, NB.ry); } for (const [x, y, z] of MASTROS) { if (o.v2) { mastro2(o, [x, y, z], 0.07, "#e8744a", "#38a0a8", x); continue; } o.barra([x, 0, z], [x, y + 0.1, z], 0.07, "#e8744a", { m: M.madeira, ol: 0.014 }); o.cil([x, 0.03, z], 0.34, 0.28, 0.3, "#38a0a8", { m: M.pedra, ol: 0.016 }, 12); } piso(o); portal(o); BAR.forEach((b, i) => barraca(o, b[0], b[1], b[2], b[3], b[4], i, i > 13)); padaria(o); ladeira(o); sujeira(o); fios(o, LINHAS); if (o.v2) mastro2(o, [-120.6, 4.7, 27.6], 0.08, "#38a0a8", "#e8744a", 2, true); else { o.barra([-120.6, 0, 27.6], [-120.6, 4.7, 27.6], 0.08, "#38a0a8", { m: M.madeira }); o.cil([-120.6, 0.03, 27.6], 0.5, 0.42, 0.4, "#e8744a", { m: M.pedra, ol: 0.02 }, 16); bol(o, [-120.6, 4.8, 27.6], 0.36, "#ffd23f", { perto: false }); }
   barraca(o, LB.p[0], LB.p[2], LB.ry, "laranja", "#ff8a3c", 2); o.em(TB.p, TB.ry, () => { if (o.v2) return void bancaTinta(o); o.solido([0, 1.3, 0], [3.2, 2.6, 1.2]); o.cx([0, 0.42, 0.1], [2.9, 0.78, 0.8], "#8a5fd0", { m: M.madeira, ol: 0.026 }); o.cx([0, 0.84, 0.1], [3.1, 0.07, 0.94], "#ffe0b0", { m: M.madeira, ol: 0.02 }); for (const x of [-1.55, 1.55]) for (const [z, h] of [[0.9, 2.45], [-0.8, 2.98]]) o.barra([x, 0, z], [x, h, z], 0.05, "#fff1d8", { m: M.madeira, ol: 0.016 }); for (let i = 0; i < 5; i++) { const x = -1.15 + i * 0.57; o.cil([x, 0.88, 0.1], 0.16, 0.2, 0.34, ["#ff8fb0", "#4fb4ff", "#ffd23f", "#5fd06a", "#ff8a3c"][i], { ol: 0.016 }, 16); o.cil([x, 1.22, 0.1], 0.21, 0.21, 0.05, "#ffffff", { ol: 0.012 }, 16); for (let k = 0; k < 4; k++) o.barra([x, 1.2, 0.1], [x + 0.14 * Math.cos(k * 1.6), 1.6, 0.1 + 0.14 * Math.sin(k * 1.6)], 0.014, "#8a5a34", { ol: 0.004, perto: true }); } }); };
 
 // ---------------------------------------------------------------- a dança do lençol
@@ -215,7 +215,7 @@ const Ladeira: React.FC<PV> = (p) => (<><Atrasado {...p} /><PombosRua {...p} /><
 /** na feira: o gato da sardinha e a dona da sardinha, o barbeiro do abacaxi, o gato que lambe o peixe da placa, dois vizinhos sacudindo lençol lá no fundo */
 const CG = (u: number): V3 => { const s = 5.6 * u; return [-121.0 + 0.74 * s, 0.03, 27.0 + 0.62 * s]; };
 const FeiraVida: React.FC<PV> = (p) => { const { t, cam } = p, u = cl(de(p, "gato-feira", "rouba", -0.2), -0.25, 2.4), g = CG(u), ry = Math.atan2(0.74, 0.62), pd = de(p, "poda-feira", "corta"), ab = 0.12 + 0.28 * Math.abs(Math.sin(t * 8)); return (<>
-  <group position={[g[0], g[1] + 0.12 * Math.abs(Math.sin(t * 15)), g[2]]} rotation={[0.16 * Math.sin(t * 15), ry, 0]}><Gato p={[0, 0, 0]} s={1.5} t={t} c="#4a4468" /><Peixe p={[0, 0.4, 0.32]} r={[0, 0, 0.12 * Math.sin(t * 20)]} s={1.15} /></group>
+  <group position={[g[0], g[1] + 0.12 * Math.abs(Math.sin(t * 15)), g[2]]} rotation={[0.16 * Math.sin(t * 15), ry, 0]}><Gato p={[0, 0, 0]} s={1.5} t={t} c="#4a4468" corre={1} /><Peixe p={[0, 0.4, 0.32]} r={[0, 0, 0.12 * Math.sin(t * 20)]} s={1.15} /></group>
   <Morador d={PASSANTES[6]} p={(q) => { const c = CG(q - 0.36); return [c[0], 0.03, c[2]]; }} ry={ry} t={t} cam={cam} u={u} seed={121} faz={(tt) => ({ ...P(anda(tt * 13, 1.1)), ...F.furia, pit: 0.16, m0: [0.3, 0.75 + 0.12 * Math.sin(tt * 13), 0.4], m1: [0.3, 0.85 - 0.12 * Math.sin(tt * 13), 0.4], h0: "punho", h1: "punho" } as any)} mao1={<Traco.Provider value={0.012}><Seg a={[0, -0.3, 0]} b={[0, 0.85, 0.1]} r={0.028} c="#c98a4a" /><TM geo={GEO.sph} c="#ffd23f" p={[0, 1.0, 0.12]} s={[0.42, 0.42, 0.2]} /></Traco.Provider>} />{[0, 1, 2].map((i) => { const c = CG(u - 0.45 - 0.1 * i); return <Poeira key={i} p={[c[0], 0.05, c[2]]} t={((t * 4 + i * 0.33) % 1) * 0.4} s={0.16} n={5} dur={0.4} />; })}
   <group position={[-124.75, 4.06, 24.4]} rotation={[0.32 * Math.max(0, Math.sin(t * 5)), 0.5, 0]}><Gato p={[0, 0, 0]} s={1.6} t={t} c="#ff9a3c" /></group>
   <Morador d={PASSANTES[2]} p={[-115.05, 2.66, 37.0]} ry={-PI / 2} t={t} cam={cam} u={pd} seed={123} faz={(tt) => ({ ...F.sagaz, np: -0.1, cr: 0.1 * Math.sin(tt * 2), m0: [-0.05, 0.35, 0.85], m1: [-0.05, 0.35, 0.85], h0: "punho", h1: "punho" } as any)} reage={(tt, m) => ({ ...F.espanto, ny: m.ny, np: 0.2, m0: [-0.05, 0.35, 0.85], m1: [-0.05, 0.35, 0.85], h0: "punho", h1: "punho" } as any)} /><Traco.Provider value={0.012}>{[-1, 1].map((k) => <React.Fragment key={k}><Seg a={[-115.75, 3.72 - 0.16 * k * ab * 2, 37.0 + 0.1 * k]} b={[-116.35, 3.95, 37.0]} r={0.035} c="#e8453b" /><Seg a={[-116.35, 3.95, 37.0]} b={[-117.0, 4.16 + 0.55 * k * ab, 37.0]} r={0.035} r2={0.012} c="#dfe6f6" /></React.Fragment>)}</Traco.Provider><Repete nome="folha-abacaxi" n={9} f={(o) => { o.esf([0, 0, 0], [0.4, 0.05, 0.14], "#4fae52", { ol: 0.01 }); }} onde={(i) => { const v = (((t * 0.9 + i / 9) % 1) + 1) % 1; return { p: [-117.1 + 0.8 * (rnd(i) - 0.3), 4.4 - 4.3 * v * v, 36.5 - 0.9 * rnd(i * 3) - 0.6 * v], ry: i + 4 * v, rx: 3 * v, k: 1.1 }; }} />

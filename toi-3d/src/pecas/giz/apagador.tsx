@@ -3,7 +3,7 @@
 import React from "react";
 import * as THREE from "three";
 import { G } from "../../paint";
-import { PI, V3, cl, mix, rnd, sm } from "../../v4/num";
+import { PI, V3, cl, rnd, sm } from "../../v4/num";
 import { desenho } from "../../v4/malha";
 import { Cano, Copias, P, geo, superficie } from "../formas";
 import { mat } from "../materia";
@@ -30,7 +30,7 @@ const uvDisco = (g: THREE.BufferGeometry, r: number) => { if (g.userData.uv) ret
 
 export const ApagadorNovo: React.FC<{ p: V3; ry?: number }> = ({ p, ry = 0 }) => { const chao = p[1] < 0.02;
   /** bolinha de feltro: a lã que soltou e enrolou */
-  const bolinhas = React.useMemo(() => Array.from({ length: 74 }, (_, i) => { const f = i % 6, q = rnd(i * 5 + 0.2), y = 0.05 + 0.18 * rnd(i * 7 + 0.3), s = 0.009 + 0.017 * rnd(i * 11 + 0.5) ** 2, c = y < 0.1 ? "#d9d5cc" : ["#8d92b4", "#5b608a", "#a4a8c2"][i % 3]; return [f < 4 ? [-0.6 + 1.2 * q, y, 0.33] : [f === 4 ? 0.634 : -0.634, y, -0.28 + 0.56 * q], [i, i * 2, i * 3], [s * 1.5, s, s], c] as [V3, V3, V3, string]; }), []);
+  const bolinhas = React.useMemo(() => Array.from({ length: 54 }, (_, i) => { const f = i % 6, q = rnd(i * 5 + 0.2), y = 0.05 + 0.18 * rnd(i * 7 + 0.3), s = 0.005 + 0.009 * rnd(i * 11 + 0.5) ** 2, c = y < 0.1 ? "#d9d5cc" : ["#8a8fae", "#666b8e", "#9da1ba"][i % 3]; return [f < 4 ? [-0.6 + 1.2 * q, y, 0.33] : [f === 4 ? 0.634 : -0.634, y, -0.28 + 0.56 * q], [i, i * 2, i * 3], [s * 1.5, s, s], c] as [V3, V3, V3, string]; }), []);
   const ms = React.useMemo(() => Array.from({ length: 60 }, (_, i) => { const a = 2 * PI * rnd(i * 3 + 0.4), k = 1.04 + 0.35 * rnd(i * 5 + 0.2) ** 2; return [0.63 * k * Math.max(-1, Math.min(1, 1.3 * C(a))), 0, 0.33 * k * Math.max(-1, Math.min(1, 1.3 * S(a))), 0.006 + 0.026 * rnd(i * 7) ** 3, [PO.branco, PO.branco, PO.azul, PO.rosa, PO.amarelo][i % 5]] as [number, number, number, number, string]; }), []);
   return <group position={p} rotation={[0, ry, 0]}>
     <P geo={madeiraG()} p={[0, 0.375, 0]} m={veste(mat("madeiraPintada", "#ffffff", { sem: 0.2293, eixo: 0, m: 1.3, cf: 0.45, nf: 0.9, gasto: 0.8, lasca: 0, mancha: 0.9, sob: "#dba869", vz: [0.3, 0.3] }), { cor: true })} />
@@ -38,5 +38,4 @@ export const ApagadorNovo: React.FC<{ p: V3; ry?: number }> = ({ p, ry = 0 }) =>
     {/* linha de costura entre os gomos */}{[-1, 1].map((s) => <React.Fragment key={s}>{Array.from({ length: 22 }, (_, i) => <P key={i} geo={bloco("apaga-ponto", [0.034, 0.011, 0.012], 0.005, [7, 7, 7])} p={[-0.59 + i * 0.0562, 0.2 + 0.004 * S(i * 3), s * (0.329 + 0.004 * S(i * 7))]} r={[0, 0, 0.12 * S(i * 2.1)]} m="algodao" c="#f2dfb4" />)}</React.Fragment>)}<Cano d={0.009} pts={[[0.6, 0.2, 0.33], [0.65, 0.17, 0.36], [0.66, 0.08, 0.38], [0.62, 0.02, 0.43], [0.7, 0.012, 0.47]]} m="algodao" c="#f2dfb4" />
     <Copias geo={pedrinha(1)} ms={bolinhas} m="toalha" o={{ m: 0.06 }} sh={false} />
     <group position={[-0.13, 0.372, 0.31]} rotation={[0, 0, 0.1]}><P geo={uvDisco(colaG(), 0.138)} m="papel" o={{ map: morangoT(), r: [0.3, 0.5], vz: [0.5, 0.2], cf: 0.2, varia: 0.05, mancha: 0.6, lado: THREE.DoubleSide }} /></group>
-    {chao ? <><P geo={pele("apaga-po", (u, v) => { const x = (u - 0.5) * 1.9, z = (0.5 - v) * 1.25, d = Math.hypot(Math.max(0, Math.abs(x) - 0.6), Math.max(0, Math.abs(z) - 0.29)), n = rui(x * 6 + 9, z * 6 + 9, 5), n2 = rui(x * 25, z * 25, 3); return [[x, 0.004 + 0.035 * n * gs(d, 0.06), z], [...vez(mist(tinta("#eee7d9"), tinta([PO.azul, PO.rosa, PO.amarelo][Math.floor(3 * rui(x * 2, z * 2, 8)) % 3]), 0.35 * n2) as C3, 0.88 + 0.2 * rnd(u * 971 + v * 77)), cl((0.3 + 1.2 * n) * gs(d, 0.17) * (0.6 + 0.8 * n2) * 1.2 - 0.08)] as C4]; }, 140, 96)} m={poM(0.5)} sh={false} /><Migalhas ms={ms} k={1} /></> : null}</group>; };
-void mix;
+    {chao ? <><P geo={pele("apaga-po", (u, v) => { const x = (u - 0.5) * 1.9, z = (0.5 - v) * 1.25, d = Math.hypot(Math.max(0, Math.abs(x) - 0.6), Math.max(0, Math.abs(z) - 0.29)), n = rui(x * 6 + 9, z * 6 + 9, 5), n2 = rui(x * 25, z * 25, 3); return [[x, 0.004 + 0.035 * n * gs(d, 0.06), z], [...vez(mist(tinta("#eee7d9"), tinta([PO.azul, PO.rosa, PO.amarelo][Math.floor(3 * rui(x * 2, z * 2, 8)) % 3]), 0.35 * n2) as C3, 0.88 + 0.2 * rnd(u * 971 + v * 77)), cl((0.3 + 1.2 * n) * gs(d, 0.17) * (0.6 + 0.8 * n2) * 1.2 - 0.08)] as C4]; }, 140, 96)} m={poM(0.5)} sh={false} ordem={3} /><Migalhas ms={ms} k={1} /></> : null}</group>; };
