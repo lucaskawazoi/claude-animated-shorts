@@ -25,5 +25,6 @@ import { C15 } from "./c15";
 import { C16 } from "./c16";
 import { C16E } from "./c16e";
 import { C17 } from "./c17";
-export const CENAS8: Plano8[] = [...C01, ...C02A, ...C02B, ...C02E, ...C03, ...C04, ...C05, ...C06, ...C06E, ...C07, ...C08, ...C08E, ...C09, ...C09E, ...C10, ...C10E, ...C11, ...C12, ...C13, ...C13E, ...C14, ...C15, ...C16, ...C16E, ...C17];
+import { CNB, CND, CNE, CNK } from "./cnovas-escola";
+export const CENAS8: Plano8[] = [...C01, ...C02A, ...C02B, ...C02E, ...C03, ...C04, ...C05, ...C06, ...C06E, ...C07, ...C08, ...C08E, ...C09, ...C09E, ...C10, ...C10E, ...C11, ...C12, ...C13, ...C13E, ...C14, ...C15, ...C16, ...C16E, ...C17, ...CNB, ...CND, ...CNE, ...CNK];
 lembrar(CENAS8);
