@@ -23,6 +23,7 @@ import { forro2 } from "../../pecas/rua/oeste-miudo";
 import { arte2 } from "../../pecas/arte";
 import { Dentro } from "../../pecas/rua/dentro";
 import { LUZ_DUDA, gotaSuco, peitorilDuda, quartoDuda, sucoEscorrido } from "../../pecas/rua/quarto-duda";
+import { LUZ_MENINO, quartoMenino, vasoSeco } from "../../pecas/rua/quarto-menino";
 const PI = Math.PI, CLA = "#fbf3e4";
 /** acende à noite, sempre (semente baixa); de dia é matéria comum */
 const lz = (k: number, o: Op = {}): Op => ({ m: M.luz, k: [1, k], semente: 0.03, ol: 0, ...o });
@@ -154,7 +155,7 @@ export const DudaEmCasa: React.FC<PV> = ({ t, cam, desde, hora, noite }) => { co
 const LA = casaDe("longe"), LQ: Comodo = { a: [0, 0, 6.5], ry: 0, w: 13, d: 13, B: [13, 13], nu: 5, cel: [2, 3], andar: 7, A: 3.1, yb: 3.7, x: [-2.7, 2.7], y: [25.42, 28.46], f: 3.7, v: [-1.12, 26.02, 1.12, 28.1] };
 export const LF = naFace(LA, LQ); const PL = "#79b4d6", CAMA: V3 = [0.2, 25.98, -1.75];
 export const casaLonge = (o: Obra) => oco(o, LQ, PL, () => predio(o, 13, 13, 9, PL, 77.7, { estilo: 3 }), () => {
-  forro(o, LQ, ["#4a63b8", "#40539c", "#5a4a7c", "#54689e"], [0.42, 0.34, 0.2, 0.3]);
+  forro(o, LQ, ["#4a63b8", "#40539c", "#5a4a7c", "#54689e"], [0.42, 0.34, 0.2, 0.3], o.v2); if (o.v2) return vasoSeco(o);
   // o clarão da tela na parede, em três degraus, e a sombra das prateleiras
   o.cx([1.5, 27.35, -3.64], [1.15, 0.86, 0.03], "#25306a", lz(0.4, { ol: 0.014, r: [0, 0, -0.05] })); { const e: [number, number][] = [[1.1, 27.15], [1.3, 27.4], [1.52, 27.32], [1.72, 27.55], [1.9, 27.45]]; e.forEach(([x, y], i) => { o.esf([x, y, -3.61], [0.07, 0.07, 0.02], "#ffe08a", lz(0.9)); if (i) o.barra([e[i - 1][0], e[i - 1][1], -3.615], [x, y, -3.615], 0.008, "#8fb4ff", lz(0.6), 4); }); } for (const [x, y, c] of [[1.02, 27.72, "#e8453b"], [2.0, 27.72, "#ffd23f"], [1.0, 26.98, "#38c06a"]] as const) o.esf([x, y, -3.6], 0.05, c, lz(0.6));
   // adesivos que brilham no escuro: quem ligar os pontos acha um topete
@@ -183,7 +184,7 @@ export const MeninoDaJanela: React.FC<PV> = ({ t, cam, desde, hora }) => { const
 // Uma luz só, sempre montada (trocar o número de luzes recompila a cidade inteira): à noite ela mora no lugar mais perto da câmera. Longe de todos, fica no alto do campo: é o refletor que a roda-gigante vê.
 const CA = casaDe("campo"), SALAS: { p: V3; c: string; i: number; r: number; ate: number }[] = [{ p: GF.em([-1.35, 2.35, -0.1]), c: "#ffcf8a", i: 2.6, r: 9, ate: 50 }, { p: DF.em([-2.9, 11.9, -0.75]), c: "#ffd9b0", i: 2.4, r: 8, ate: 50 }, { p: LF.em([0.2, 26.75, -1.15]), c: "#8fc0ff", i: 1.15, r: 7, ate: 60 }, /* o ensaio, no 5º andar do teatro */ { p: [54.6, 18.6, 36.2], c: "#ffd9a0", i: 22, r: 18, ate: 26 }];
 /** arte 2: os cômodos por dentro, com a própria lâmpada. Ficam mesmo sem ninguém em casa */
-const COMODOS = [{ F: DF, meio: [-2.6, 11.4, 0] as V3, nome: "quarto-duda", f: quartoDuda, k: LUZ_DUDA }];
+const COMODOS = [{ F: DF, meio: [-2.6, 11.4, 0] as V3, nome: "quarto-duda", f: quartoDuda, k: LUZ_DUDA }, { F: LF, meio: [0, 27, 0] as V3, nome: "quarto-menino", f: quartoMenino, k: LUZ_MENINO }];
 const Comodos: React.FC<{ cam: V3 }> = ({ cam }) => (arte2() ? <>{COMODOS.map(({ F: q, meio, nome, f, k }) => { const p = q.em(meio); return Math.hypot(cam[0] - p[0], cam[1] - p[1], cam[2] - p[2]) < 80 ? <Dentro key={nome} nome={nome} f={f} k={k} p={q.em([0, 0, 0])} r={[0, q.ry, 0]} /> : null; })}</> : null);
 export const LuzDeDentro: React.FC<PV> = ({ cam, noite, t }) => { const s = SALAS.map((q) => ({ q, d: Math.hypot(cam[0] - q.p[0], cam[1] - q.p[1], cam[2] - q.p[2]) })).filter((x) => x.d < x.q.ate).sort((a, b) => a.d - b.d)[0]?.q ?? { p: CA.em([0, 25, 2]), c: "#fff2d0", i: 1500, r: 60, ate: 0 }, pisca = s === SALAS[2] ? 1 + 0.18 * Math.sin(t * 3.1) + 0.1 * Math.sin(t * 7.7) : 1; return <><pointLight position={s.p} color={s.c} intensity={s.i * noite * pisca} distance={s.r} decay={2} /><Comodos cam={cam} /></>; };
 export const QUEM_CASAS = { "casa-do-gil": () => GF.em([-0.3, 1.9, -0.7]), "gato-do-gil": () => GF.em([0.86, 0.8, 1.72]), "menino-dos-avioes": () => GF.em([3.35, 1.0, 3.1]) };
