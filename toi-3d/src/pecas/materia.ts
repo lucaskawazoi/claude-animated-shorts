@@ -113,7 +113,7 @@ export const LUZ_FRENTE = THREE.ShaderChunk.lights_fragment_begin.replaceAll("di
 { const C = THREE.ShaderChunk as any, troca = (k: string, a: string, n: string) => { if (C[k].includes(n)) return; if (!C[k].includes(a)) throw new Error(`three mudou: ${k}`); C[k] = C[k].replace(a, n); };
   troca("lights_physical_pars_fragment", "vec3 irradiance = dotNL * directLight.color;", "vec3 irradiance = dotNL * directLight.color; if (irradiance.r + irradiance.g + irradiance.b < 1e-4) return;");
   // acima de 0,62 de aspereza o reflexo do ambiente é a própria luz difusa: uma leitura no lugar de três
-  troca("lights_fragment_maps", "radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );", "float foscoLuz_ = smoothstep(.5, .62, material.roughness); if (foscoLuz_ < 1.) radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * (1. - foscoLuz_); radiance += iblIrradiance * RECIPROCAL_PI * fosco;"); }
+  troca("lights_fragment_maps", "radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );", "float fosco = smoothstep(.5, .62, material.roughness); if (fosco < 1.) radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * (1. - fosco); radiance += iblIrradiance * RECIPROCAL_PI * fosco;"); }
 /** joelho: clareado forte assenta em vez de estourar */
 export const JOELHO = /* glsl */ `vec3 joelho(vec3 x) { if (!(x.r + x.g + x.b < 1e4)) x = vec3(.5); vec3 a = vec3(.72); return mix(x, a + (1. - a) * (1. - exp(-(x - a) / (1. - a) * .82)), step(a, x)); }`;
 
