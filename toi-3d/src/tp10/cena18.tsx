@@ -15,6 +15,7 @@ import { Quarto } from "../pecas/quarto/quarto";
 import { Cx } from "../v4/mundo";
 import type { SaidaC } from "../cidade/cena";
 import type { Plano10 } from "./ep10";
+import { corta } from "./ep10";
 import { em, ln, palavra } from "./tempo";
 import { A10, Ator, senta10 } from "./gente10";
 import { Apito10 } from "./coisas10";
@@ -87,5 +88,5 @@ const q18 = (c: Ctx): Saida => { const { tt, d } = c, L = ln(18, 18), fe = sm(aq
 const z18 = (c: Ctx): SaidaC => { const { tt } = c, x = mix(-5.2, 5.2, (tt - 0.9) / 6.6), cam: Saida["cam"] = { p: [0, 1.34, 4.5], l: [0, 1.42, 0], fov: 36 }; return { arte: 2, cam, acesa: 0, ar: 0.4, foco: 4.2, faixa: 7, boke: 0.6, ao: 0.16, luz: <pointLight position={[x + 0.6, 1.6, 2.4]} color="#ffdca8" intensity={2} distance={5} />, nos: <Vem c={c} cam={cam.p} p={[x, 0, 0.6]} ry={PI / 2} s={x} lanterna={1} q={1200} cara={(u) => (u > 3.4 && u < 3.9 ? { ...F.shh, mo: 0.1 } : F.sorriso)} /> }; };
 export const C18: Plano10[] = [
   { id: "18a", t0: em(18, 1, 0, -0.45), f: a18 }, { id: "18b", t0: em(18, 2, 0, -0.1), f: b18 }, { id: "18c", t0: em(18, 3, 0, -0.45), f: c18 }, { id: "18d", t0: em(18, 4, 0, -0.35), f: d18 }, { id: "18d2", t0: palavra(18, 4, "vai") - 0.35, f: d218 }, { id: "18d3", t0: palavra(18, 4, "Não") - 0.12, f: d18 }, { id: "18e", t0: em(18, 5, 0, -0.1), f: e18 },
-  { id: "18f", t0: em(18, 6, 0, -0.15), f: f18 }, { id: "18f2", t0: palavra(18, 6, "Cuidado") + 0.42, f: f218 }, { id: "18g", t0: em(18, 7, 0, -0.1), f: g18 }, { id: "18h", t0: em(18, 8, 0, -0.12), f: h18 }, { id: "18h2", t0: palavra(18, 8, "Toda") - 0.12, f: h218 }, { id: "18i", t0: em(18, 9, 0, -0.5), f: i18 }, { id: "18j", t0: em(18, 10, 0, -0.05), f: j18 }, { id: "18k", t0: em(18, 11, 0, -0.05), f: k18 }, { id: "18l", t0: em(18, 12, 0, -0.25), f: l18 }, { id: "18m", t0: em(18, 13, 0, -0.35), f: m18 }, { id: "18n", t0: em(18, 14, 0, -0.2), f: n18 },
+  { id: "18f", t0: em(18, 6, 0, -0.15), f: f18 }, { id: "18f2", t0: palavra(18, 6, "Cuidado") + 0.42, f: f218 }, { id: "18g", t0: em(18, 7, 0, -0.1), f: g18 }, ...corta({ id: "18h", t0: em(18, 8, 0, -0.12), f: h18 }, palavra(18, 8, "Toda") - 0.12, [[palavra(18, 8, "homem") - 0.3, { k: 0.66, g: -0.3, l: [0.1, 0.12, 0.1] }]]), { id: "18h2", t0: palavra(18, 8, "Toda") - 0.12, f: h218 }, { id: "18i", t0: em(18, 9, 0, -0.5), f: i18 }, { id: "18j", t0: em(18, 10, 0, -0.05), f: j18 }, { id: "18k", t0: em(18, 11, 0, -0.05), f: k18 }, { id: "18l", t0: em(18, 12, 0, -0.25), f: l18 }, { id: "18m", t0: em(18, 13, 0, -0.35), f: m18 }, ...corta({ id: "18n", t0: em(18, 14, 0, -0.2), f: n18 }, em(18, 16, 0, -0.45), [[ln(18, 15).a - 0.1, { k: 0.75, g: 0.2 }]]),
   { id: "18o", t0: em(18, 16, 0, -0.45), f: o18 }, { id: "18p", t0: em(18, 17, 0, -0.1), f: p18 }, { id: "18q", t0: em(18, 18, 0, -0.45), f: q18 }, { id: "18z", t0: em(18, 18, 1, 1.5), ...NA_AV, hora: 2.4, f: z18 } ];

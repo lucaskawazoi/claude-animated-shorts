@@ -15,6 +15,7 @@ import { EstrelasCidade, OutraMargem } from "../pecas/lojas/outra-margem";
 import { CeuLago } from "../pecas/lojas/agua";
 import { Batente10 } from "./coisas10";
 import type { Plano10 } from "./ep10";
+import { corta } from "./ep10";
 import { em, ln, palavra } from "./tempo";
 import { A10, ASSENTO_SOFA, Ator, MEDICO, Maleta10, Sala10, senta10 } from "./gente10";
 
@@ -96,8 +97,8 @@ const o09 = (c: Ctx): Saida => { const { tt, d } = c, L = ln(9, 24), a = aqui(c,
 // 09p · «E, pela primeira vez em um ano, o seu sono passa.» · em cheio, quadro parado: a olheira some; o olho abre, inteiro, redondo, de um jeito que o filme ainda não mostrou. Dentro dele, a cidade acesa. O topete levanta.
 const p09 = (c: Ctx): Saida => { const { tt, d } = c, ab = aqui(c, palavra(9, 25, "sono")) - 0.2, cam = { p: [mix(0.06, 0.08, tt / d), 1.0, mix(0.22, 0.02, ease("io", tt / d))] as V3, l: [EX - 0.02, 0.98, SZ] as V3, fov: 30 }; return mesa(c, cam, { q: [400, 2048], foco: [EX, 1, -0.55], faixa: 0.35, boke: 2.2, eu: eu((v) => seq(v, [[0, [F.dormindo, REPOUSA, { mo: 0, mc: 0.1, mw: 0.36, bags: 0.6, tu: 0.5, ny: 0.1 }]], [ab, [F.esperanca, { o0: 1.2, o1: 1.2, es: 1.06, bags: 0, tu: 0, mc: 0, mw: 0.36, ny: 0.1, gy: 0.15, a0: 0.2, a1: 0.2 }], 0.5]])) }); };
 export const C09: Plano10[] = [
-  { id: "09a", t0: em(9, 1, 0, -0.35), f: a09 }, { id: "09a2", t0: em(9, 3, 0, -0.2), f: a209 }, { id: "09b", t0: em(9, 4, 0, -0.2), f: b09 }, { id: "09b2", t0: em(9, 5, 0, -0.08), f: b209 }, { id: "09c", t0: em(9, 6, 0, -0.3), f: c09 }, { id: "09d", t0: em(9, 7, 0, -0.3), f: d09 },
+  { id: "09a", t0: em(9, 1, 0, -0.35), f: a09 }, { id: "09a2", t0: em(9, 3, 0, -0.2), f: a209 }, ...corta({ id: "09b", t0: em(9, 4, 0, -0.2), f: b09 }, em(9, 5, 0, -0.08), [[palavra(9, 4, "Eu") - 0.12, { k: 1.25, g: 0.55, l: [0.3, 0, 0] }]]), { id: "09b2", t0: em(9, 5, 0, -0.08), f: b209 }, ...corta({ id: "09c", t0: em(9, 6, 0, -0.3), f: c09 }, em(9, 7, 0, -0.3), [[palavra(9, 6, "Quando") - 0.1, { k: 0.62, g: 0.15 }]]), { id: "09d", t0: em(9, 7, 0, -0.3), f: d09 },
   { id: "09e", t0: em(9, 8, 0, -0.35), f: e09 }, { id: "09e2", t0: em(9, 9, 0, -0.2), f: e209 }, { id: "09f", t0: em(9, 10, 0, -0.35), f: f09 }, { id: "09f2", t0: em(9, 11, 0, -0.15), f: f209 }, { id: "09f3", t0: em(9, 12, 0, -0.15), f: f309 }, { id: "09g", t0: em(9, 13, 0, -0.3), f: g09 },
-  { id: "09h", t0: em(9, 14, 0, -0.2), f: h09 }, { id: "09i", t0: em(9, 16, 0, -0.15), f: i09 }, { id: "09j", t0: em(9, 17, 0, -0.2), f: j09 }, { id: "09k", t0: em(9, 19, 0, -0.35), f: k09 }, { id: "09l", t0: em(9, 21, 0, -0.2), f: l09 }, { id: "09m", t0: em(9, 22, 0, -0.35), f: m09 }, { id: "09n", t0: em(9, 23, 0, -0.08), f: n09 },
-  { id: "09o", t0: em(9, 24, 0, -0.5), f: o09 }, { id: "09p", t0: em(9, 25, 0, -0.3), f: p09 } ];
+  { id: "09h", t0: em(9, 14, 0, -0.2), f: h09 }, { id: "09i", t0: em(9, 16, 0, -0.15), f: i09 }, { id: "09j", t0: em(9, 17, 0, -0.2), f: j09 }, { id: "09k", t0: em(9, 19, 0, -0.35), f: k09 }, { id: "09l", t0: em(9, 21, 0, -0.2), f: l09 }, { id: "09m", t0: em(9, 22, 0, -0.35), f: m09 }, ...corta({ id: "09n", t0: em(9, 23, 0, -0.08), f: n09 }, em(9, 24, 0, -0.5), [[palavra(9, 23, "gente") - 0.25, { k: 1.3, g: 0.6, l: [0.32, 0, 0] }]]),
+  ...corta({ id: "09o", t0: em(9, 24, 0, -0.5), f: o09 }, em(9, 25, 0, -0.3), [[palavra(9, 24, "Desculpa") - 0.15, { k: 0.8, g: 0.4 }]]), { id: "09p", t0: em(9, 25, 0, -0.3), f: p09 } ];
 

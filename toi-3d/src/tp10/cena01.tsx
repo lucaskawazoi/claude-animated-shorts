@@ -16,6 +16,7 @@ import { voa } from "../cidade/cena";
 import { ancora } from "../cidade/mapa";
 import { PaoFrances } from "../pecas/lojas/padaria";
 import type { Plano10 } from "./ep10";
+import { corta } from "./ep10";
 import { em, ln, palavra } from "./tempo";
 import { Gente10, Quem10, SINEIRO } from "./gente10";
 import { Bolha, SinoMao } from "./capa";
@@ -82,5 +83,5 @@ const k01 = (c: Ctx): Saida => { const { tt, d } = c, L = ln(1, 12), T = [aqui(c
 const j01 = (c: Ctx): Saida => { const { tt, d } = c, cam = { p: [0, 1.5, mix(3.9, 3.4, tt / d)] as V3, l: [0, 1.25, 0] as V3, fov: 38 }; return avenida1(cam, <><Fundo c={c} cam={cam} /><Gente10 c={c} cam={cam} q={1000} G={roda((i, gx) => (u) => soma(seq(0, [[0, [F.sorriso, { o0: 1.3, o1: 1.3, mw: 0.95, mc: 1, te: 1, bags: 0.8, gx: gx * 0.9, gy: -0.05, m1: M.segura, h1: "punho", m0: M.baixo }]]]), { o0: i === 3 ? -0.5 * Math.max(0, Math.sin(u * 21)) : 0, np: i === 5 ? 0.25 * Math.max(0, Math.sin(u * 3)) : 0 }))} /><Ele c={c} cam={cam} b={0} p={(u) => soma(seq(0, [[0, [F.tedio, { bags: 0.85, o0: 0.42, o1: 0.42, np: 0.1, cp: 0.12, tu: 0.75, m0: M.baixo, m1: M.baixo }]]]), { cr: 0.03 * Math.sin(u * 2) })} /></>, { foco: 2.7, faixa: 1.6, boke: 1.1 }); };
 export const C01: Plano10[] = [
   { id: "01a", t0: 0, ...NA_AV, f: a01 }, { id: "01b", t0: em(1, 2, 0, -0.08), ...NA_AV, f: b01 }, { id: "01c", t0: em(1, 3, 0, -0.12), ...NA_AV, f: c01 }, { id: "01d", t0: em(1, 4, 0, -0.06), ...NA_AV, f: um(0) }, { id: "01d2", t0: palavra(1, 4, "padeiro") - 0.2, ...NA_AV, f: um(1) }, { id: "01d3", t0: palavra(1, 4, "avó") - 0.35, ...NA_AV, f: um(2) }, { id: "01e", t0: em(1, 5, 0, -0.1), ...NA_AV, f: e01 }, { id: "01e2", t0: em(1, 6, 0, -0.15), f: (c) => sineiro(c, 1) }, { id: "01f", t0: em(1, 7, 0, -0.1), ...NA_AV, f: f01 }, { id: "01f2", t0: em(1, 8, 0, -0.05), ...NA_AV, f: f201 },
-  { id: "01g", t0: em(1, 9, 0, -0.1), cidade: true, hora: 22.6, f: g01 }, { id: "01h", t0: em(1, 10, 0, -0.1), f: h01 }, { id: "01i", t0: em(1, 11, 0, -0.1), ...NA_AV, f: i01 }, { id: "01k", t0: em(1, 12, 0, -0.1), ...NA_AV, lugar: CALCADA, f: k01 }, { id: "01j", t0: em(1, 13, 0, -0.15), ...NA_AV, f: j01 } ];
+  { id: "01g", t0: em(1, 9, 0, -0.1), cidade: true, hora: 22.6, f: g01 }, { id: "01h", t0: em(1, 10, 0, -0.1), f: h01 }, { id: "01i", t0: em(1, 11, 0, -0.1), ...NA_AV, f: i01 }, ...corta({ id: "01k", t0: em(1, 12, 0, -0.1), ...NA_AV, lugar: CALCADA, f: k01 }, em(1, 13, 0, -0.15), [[palavra(1, 12, "cidade") - 0.05, () => ({ p: [1.75, 1.62, 1.9], l: [2.42, 1.5, -0.1], fov: 38, near: 0.04 })]]), { id: "01j", t0: em(1, 13, 0, -0.15), ...NA_AV, f: j01 } ];
 void cl;

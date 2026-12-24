@@ -17,6 +17,7 @@ import { Casquinha } from "../pecas/lojas/sorveteria";
 import { Chafariz } from "../pecas/praca/chafariz";
 import { Onibus10 } from "../pecas/parque/onibus";
 import type { Plano10 } from "./ep10";
+import { corta } from "./ep10";
 import { em, ln, palavra } from "./tempo";
 import { GUARDA, Gente10, QUEPE, Quem10 } from "./gente10";
 import { Voltas10 } from "./lago10";
@@ -89,5 +90,5 @@ const e506 = (c: Ctx): Saida => { const { tt, d } = c, k = ease("io", tt / d), c
 export const C06: Plano10[] = [
   { id: "06a", t0: em(6, 1, 0, -0.35), cidade: true, hora: DIA, sem: SEM, f: a06 }, { id: "06a2", t0: em(6, 2, 0, -0.1), cidade: true, hora: DIA, sem: SEM, f: a206 }, { id: "06b", t0: em(6, 3, 0, -0.2), cidade: true, hora: 13, sem: SEM, f: b06 },
   { id: "06c", t0: em(6, 4, 0, -0.25), cidade: true, hora: DIA, semGente: NINGUEM, f: c06 }, { id: "06c2", t0: em(6, 6, 0, -0.15), cidade: true, hora: DIA, semGente: NINGUEM, f: c206 }, { id: "06c3", t0: palavra(6, 6, "ônibus") - 0.3, cidade: true, hora: DIA, semGente: NINGUEM, f: c306 }, { id: "06c4", t0: palavra(6, 6, "fonte") - 0.25, cidade: true, hora: DIA, semGente: NINGUEM, f: c406 }, { id: "06d", t0: em(6, 7, 0, -0.1), cidade: true, hora: DIA, semGente: NINGUEM, f: d06 }, { id: "06d2", t0: em(6, 8, 0, -0.15), cidade: true, hora: DIA, semGente: NINGUEM, f: d206 },
-  { id: "06e", t0: em(6, 9, 0, -0.2), f: e06 }, { id: "06e2", t0: em(6, 10, 0, -0.15), f: e206 }, { id: "06e3", t0: em(6, 11, 0, -0.1), f: e306 }, { id: "06e4", t0: em(6, 13, 0, -0.12), f: e406 }, { id: "06e5", t0: em(6, 15, 0, -0.45), f: e506 } ];
+  { id: "06e", t0: em(6, 9, 0, -0.2), f: e06 }, ...corta({ id: "06e2", t0: em(6, 10, 0, -0.15), f: e206 }, em(6, 11, 0, -0.1), [[palavra(6, 10, "senhor") - 0.35, { k: 0.72, l: [0.05, 0.06, 0], g: -0.4 }]]), { id: "06e3", t0: em(6, 11, 0, -0.1), f: e306 }, { id: "06e4", t0: em(6, 13, 0, -0.12), f: e406 }, { id: "06e5", t0: em(6, 15, 0, -0.45), f: e506 } ];
 // FALTA (peça boa): saco de pipoca aberto · cobertor nos ombros do menino em 06e · maço de cartas do carteiro.

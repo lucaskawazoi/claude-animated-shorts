@@ -13,6 +13,7 @@ import { VELHO } from "../tp7/velho-corpo";
 import { CARTEIRO, MAE_TEO } from "../cidade/moradores";
 import { PaoFrances } from "../pecas/lojas/padaria";
 import type { Plano10 } from "./ep10";
+import { corta } from "./ep10";
 import { em, ln, palavra } from "./tempo";
 import { A10, Ator, MEDICO, senta10 } from "./gente10";
 import { Batente10 } from "./coisas10";
@@ -61,5 +62,5 @@ const k16 = (c: Ctx): Saida => { const { tt, d } = c, ve = 0.95, cam = { p: [mix
   return manha(c, cam, { mesa: false, prato: 0, foco: [-0.75, 1.4, -2.2], faixa: 1, boke: 1.2, nos: <><Ator d={CARTEIRO} at={(u) => at(0, -1.28)(u + c.t - c.tt)} c={c} cam={cam} q={1000} seed={4} /><Ator d={MAE_TEO} at={(u) => at(1, -0.76)(u + c.t - c.tt)} c={c} cam={cam} q={1000} seed={5} /><NoraE at={at(2, -0.24)} t={c.t} t0={c.t - c.tt} cam={cam.p} q={1000} seed={8} /></> }); };
 void AVO; void cl;
 export const C16: Plano10[] = [
-  { id: "16a", t0: em(16, 1, 0, -0.45), f: a16 }, { id: "16b", t0: em(16, 2, 0, -0.15), f: b16 }, { id: "16c", t0: em(16, 3, 0, -0.25), f: c16 }, { id: "16d", t0: em(16, 4, 0, -0.18), f: d16 }, { id: "16e", t0: palavra(16, 4, "Esperei") - 0.12, f: e16 }, { id: "16d2", t0: palavra(16, 4, "Assim") - 0.12, f: d16 },
+  { id: "16a", t0: em(16, 1, 0, -0.45), f: a16 }, ...corta({ id: "16b", t0: em(16, 2, 0, -0.15), f: b16 }, em(16, 3, 0, -0.25), [[palavra(16, 2, "olha") - 0.2, { k: 0.6, l: [-0.1, 0.2, 0.2] }], [palavra(16, 2, "médico") - 0.35, { k: 0.95, g: -0.35 }]]), { id: "16c", t0: em(16, 3, 0, -0.25), f: c16 }, { id: "16d", t0: em(16, 4, 0, -0.18), f: d16 }, { id: "16e", t0: palavra(16, 4, "Esperei") - 0.12, f: e16 }, { id: "16d2", t0: palavra(16, 4, "Assim") - 0.12, f: d16 },
   { id: "16f", t0: em(16, 5, 0, -0.45), f: f16 }, { id: "16g", t0: em(16, 6, 0, -0.2), f: g16 }, { id: "16h", t0: em(16, 7, 0, -0.25), f: h16 }, { id: "16i", t0: em(16, 8, 0, -0.45), f: i16 }, { id: "16j", t0: em(16, 9, 0, -0.15), f: j16 }, { id: "16k", t0: em(16, 10, 0, -0.3), f: k16 } ];

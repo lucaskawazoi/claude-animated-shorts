@@ -17,6 +17,7 @@ import { CestoPao } from "../pecas/lojas/padaria";
 import { PosteLago } from "../pecas/lojas/poste";
 import { LUGAR, Onibus } from "../pecas/parque/onibus";
 import type { Plano10 } from "./ep10";
+import { corta } from "./ep10";
 import { em, ln, palavra } from "./tempo";
 import { GUARDA, Gente10, QUEPE, Quem10, SINEIRO, senta10 } from "./gente10";
 import { Corneta10, Janela10 } from "./coisas10";
@@ -114,7 +115,7 @@ void P; void BX;
 const cid = (hora = NOITE) => ({ cidade: true, hora, sem: VAZIA }), rua = { cidade: true, hora: NOITE, sem: VAZIA, lugar: RB };
 export const C07: Plano10[] = [
   { id: "07a", t0: em(7, 1, 0, -0.3), f: a07 }, { id: "07a2", t0: em(7, 2, 0, -0.15), ...cid(), f: a207 }, { id: "07b", t0: em(7, 3, 0, -0.1), ...cid(), f: b07 }, { id: "07c", t0: em(7, 6, 0, -0.25), ...cid(), f: c07 }, { id: "07d", t0: em(7, 7, 0, -0.3), ...cid(), f: d07 }, { id: "07d2", t0: palavra(7, 7, "ônibus") - 0.35, f: d207 },
-  { id: "07e", t0: em(7, 8, 0, -0.25), f: e07 }, { id: "07f", t0: em(7, 9, 0, -0.35), ...cid(), f: f07 }, { id: "07g", t0: em(7, 10, 0, -0.15), ...cid(), f: g07 }, { id: "07g2", t0: em(7, 11, 0, -0.25), ...cid(), f: g207 }, { id: "07h", t0: em(7, 12, 0, -0.3), ...cid(), f: h07 }, { id: "07h2", t0: em(7, 14, 0, -0.1), ...cid(), f: h207 }, { id: "07h3", t0: em(7, 15, 0, -0.1), ...cid(), f: h307 }, { id: "07i", t0: em(7, 16, 0, -0.1), ...cid(), f: i07 },
+  { id: "07e", t0: em(7, 8, 0, -0.25), f: e07 }, { id: "07f", t0: em(7, 9, 0, -0.35), ...cid(), f: f07 }, { id: "07g", t0: em(7, 10, 0, -0.15), ...cid(), f: g07 }, ...corta({ id: "07g2", t0: em(7, 11, 0, -0.25), ...cid(), f: g207 }, em(7, 12, 0, -0.3), [[palavra(7, 11, "dormir") - 0.4, { k: 0.6, l: [0, 0.3, -0.35] }]]), { id: "07h", t0: em(7, 12, 0, -0.3), ...cid(), f: h07 }, { id: "07h2", t0: em(7, 14, 0, -0.1), ...cid(), f: h207 }, { id: "07h3", t0: em(7, 15, 0, -0.1), ...cid(), f: h307 }, { id: "07i", t0: em(7, 16, 0, -0.1), ...cid(), f: i07 },
   { id: "07j", t0: em(7, 18, 0, -0.35), ...cid(), f: j07 }, { id: "07j2", t0: em(7, 19, 0, -0.12), ...cid(), f: j207 }, { id: "07k", t0: em(7, 20, 0, -0.12), ...cid(), f: k07 }, { id: "07k2", t0: palavra(7, 20, "Dente") - 0.3, f: k207 }, { id: "07k3", t0: em(7, 21, 0, -0.15), ...cid(), f: k307 },
   { id: "07l", t0: em(7, 22, 0, -0.1), ...rua, f: l07 }, { id: "07m", t0: em(7, 23, 0, -0.15), ...rua, f: m07 }, { id: "07m2", t0: palavra(7, 23, "encara") - 0.35, ...rua, f: m207 }, { id: "07m3", t0: em(7, 24, 0, -0.35), ...rua, f: m307 }, { id: "07m4", t0: em(7, 25, 0, -0.35), ...rua, f: m407 }, { id: "07n", t0: em(7, 27, 0, -0.3), ...rua, f: n07 }, { id: "07n2", t0: em(7, 28, 0, -0.2), ...rua, f: n207 }, { id: "07n3", t0: em(7, 28, 1, 0.3), ...cid(), f: n307 } ];
 // FALTA (peça boa): a cama da vitrine · o bebê (hoje, o corpo do bebê do TP2 com outro cabelo) · a casa do bebê.

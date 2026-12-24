@@ -9,6 +9,7 @@ import { Bici } from "../v4/lugar-rua";
 import { LIA } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";
 import type { Plano10 } from "./ep10";
+import { corta } from "./ep10";
 import { em, ln, palavra } from "./tempo";
 import { At10, Carta10, Dupla, Leque10, Q10, S10, TAMPO, Vem, X_NETO, maoDe, naBeira, no } from "./lago10";
 import { Apito10, Balde10, Bebe10, Janela10, Placar10 } from "./coisas10";
@@ -77,6 +78,6 @@ const k04 = (c: Ctx): Saida => { const { tt, d } = c, sabe = aqui(c, palavra(4, 
 const PLACAR: V3 = [-0.05, altoMargem(-0.05, 0.78) + 0.01, 0.78];
 const l04 = (c: Ctx): Saida => { const { tt } = c, uma = aqui(c, ln(4, 17).b) - 0.75, k = ease("io", (tt - 0.7) / Math.max(0.5, uma - 0.7)), cam = { p: [mix(-0.2, 0.3, k), PLACAR[1] + 0.3, PLACAR[2] - 0.95] as V3, l: [mix(-0.26, 0.2, k), PLACAR[1] + 0.12, PLACAR[2]] as V3, fov: 34 }, fx = mix(0.08, 0.38, cl((tt - uma) / 1.4)); return tarde(c, { cam, foco: [mix(-0.26, 0.2, k), PLACAR[1] + 0.06, PLACAR[2]], faixa: 0.25, boke: 1.8, nos: <><Tralha t={c.t} mesa={2} /><Placar10 p={PLACAR} /><mesh position={[PLACAR[0] + fx, PLACAR[1] + 0.014, PLACAR[2] - 0.02 + 0.01 * Math.sin(tt * 9)]}><sphereGeometry args={[0.007, 10, 8]} /><meshBasicMaterial color="#3a2030" /></mesh><Dupla c={c} cam={cam} eu={EU} vo={VO} q={[400, 400]} /></> }); };
 export const C04: Plano10[] = [
-  { id: "04a", t0: em(4, 1, 0, -0.35), f: a04 }, { id: "04b", t0: em(4, 2, 0, -0.08), f: b04 }, { id: "04b2", t0: em(4, 3, 0, -0.1), f: b204 }, { id: "04c", t0: em(4, 4, 0, -0.12), f: c04 }, { id: "04d", t0: em(4, 6, 0, -0.12), f: d04 }, { id: "04d2", t0: palavra(4, 6, "Dente") - 0.3, f: d204 },
+  { id: "04a", t0: em(4, 1, 0, -0.35), f: a04 }, { id: "04b", t0: em(4, 2, 0, -0.08), f: b04 }, { id: "04b2", t0: em(4, 3, 0, -0.1), f: b204 }, ...corta({ id: "04c", t0: em(4, 4, 0, -0.12), f: c04 }, em(4, 6, 0, -0.12), [[em(4, 5, 0, -0.1), { k: 1.35, l: [0, -0.12, 0] }]]), { id: "04d", t0: em(4, 6, 0, -0.12), f: d04 }, { id: "04d2", t0: palavra(4, 6, "Dente") - 0.3, f: d204 },
   { id: "04e", t0: em(4, 7, 0, -0.18), f: e04 }, { id: "04e2", t0: em(4, 8, 0, -0.12), f: e204 }, { id: "04e3", t0: palavra(4, 8, "É") - 0.14, f: e304 }, { id: "04f", t0: em(4, 9, 0, -0.3), f: f04 }, { id: "04g", t0: em(4, 10, 0, -0.12), f: g04 }, { id: "04g2", t0: em(4, 11, 0, -0.12), f: g204 },
-  { id: "04h", t0: em(4, 12, 0, -0.14), f: h04 }, { id: "04i", t0: em(4, 13, 0, -0.28), f: i04 }, { id: "04j", t0: em(4, 15, 0, -0.2), f: j04 }, { id: "04k", t0: em(4, 16, 0, -0.12), f: k04 }, { id: "04l", t0: em(4, 17, 0, -0.16), f: l04 } ];
+  { id: "04h", t0: em(4, 12, 0, -0.14), f: h04 }, ...corta({ id: "04i", t0: em(4, 13, 0, -0.28), f: i04 }, em(4, 15, 0, -0.2), [[palavra(4, 14, "sempre") - 0.4, { k: 0.62, l: [-0.34, 0.12, 0], g: -0.25 }]]), { id: "04j", t0: em(4, 15, 0, -0.2), f: j04 }, { id: "04k", t0: em(4, 16, 0, -0.12), f: k04 }, { id: "04l", t0: em(4, 17, 0, -0.16), f: l04 } ];

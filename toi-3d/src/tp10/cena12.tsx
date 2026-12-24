@@ -8,6 +8,7 @@ import { Cozinha, LuzCozinha } from "../v4/lugar-cozinha";
 import { HEROI } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";
 import type { Plano10 } from "./ep10";
+import { corta } from "./ep10";
 import { em, ln, palavra } from "./tempo";
 import { A10, Ator, senta10 } from "./gente10";
 import { Apito10, BATENTE, Batente10, Lapis10 } from "./coisas10";
@@ -73,6 +74,6 @@ const g12 = (c: Ctx): Saida => { const { tt, d } = c, ab = ease("out", tt / 0.45
 
 export const C12: Plano10[] = [
   { id: "12a", t0: em(12, 1, 0, -0.35), f: a12 }, { id: "12a2", t0: em(12, 2, 0, -0.15), f: a212 }, { id: "12a3", t0: em(12, 3, 0, -0.12), f: a312 }, { id: "12b", t0: em(12, 4, 0, -0.18), f: b12 }, { id: "12b1", t0: em(12, 5, 0, -0.35), f: b112 }, { id: "12b2", t0: em(12, 6, 0, -0.14), f: b212 },
-  { id: "12c", t0: em(12, 7, 0, -0.2), f: c12 }, { id: "12c2", t0: em(12, 8, 0, -0.3), f: c212 }, { id: "12d", t0: em(12, 10, 0, -0.55), f: d12 }, { id: "12d2", t0: em(12, 11, 0, -0.2), f: d212 }, { id: "12d3", t0: em(12, 12, 0, -0.35), f: d312 }, { id: "12e", t0: em(12, 14, 0, -0.35), f: e12 },
-  { id: "12e2", t0: em(12, 15, 0, -0.4), f: e212 }, { id: "12e3", t0: palavra(12, 16, "Dormir") - 0.12, f: e312 }, { id: "12f", t0: palavra(12, 16, "sono") - 0.3, f: f12 }, { id: "12g", t0: em(12, 19, 0, -0.4), f: g12 } ];
+  { id: "12c", t0: em(12, 7, 0, -0.2), f: c12 }, { id: "12c2", t0: em(12, 8, 0, -0.3), f: c212 }, { id: "12d", t0: em(12, 10, 0, -0.55), f: d12 }, ...corta({ id: "12d2", t0: em(12, 11, 0, -0.2), f: d212 }, em(12, 12, 0, -0.35), [[palavra(12, 11, "passei") - 0.3, { k: 0.78, g: -0.3 }]]), { id: "12d3", t0: em(12, 12, 0, -0.35), f: d312 }, { id: "12e", t0: em(12, 14, 0, -0.35), f: e12 },
+  ...corta({ id: "12e2", t0: em(12, 15, 0, -0.4), f: e212 }, palavra(12, 16, "Dormir") - 0.12, [[palavra(12, 16, "embora") + 0.45, { k: 0.72, g: -0.55, l: [0.24, 0.08, -0.05] }]]), { id: "12e3", t0: palavra(12, 16, "Dormir") - 0.12, f: e312 }, { id: "12f", t0: palavra(12, 16, "sono") - 0.3, f: f12 }, { id: "12g", t0: em(12, 19, 0, -0.4), f: g12 } ];
 

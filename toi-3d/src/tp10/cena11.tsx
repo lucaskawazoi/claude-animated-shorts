@@ -13,6 +13,7 @@ import { PADEIRO, VARAL_ELA } from "../cidade/moradores";
 import type { SaidaC } from "../cidade/cena";
 import { altoMargem } from "../pecas/lojas/margem";
 import type { Plano10 } from "./ep10";
+import { corta } from "./ep10";
 import { em, ln, palavra } from "./tempo";
 import { GUARDA, Gente10, QUEPE, Quem10, SINEIRO } from "./gente10";
 import { Bolha } from "./capa";
@@ -70,4 +71,4 @@ const h411 = (c: Ctx): Saida => { const { tt, d } = c, N = aqui(c, palavra(11, 1
 const cid = { cidade: true, hora: 22.6, sem: ["transito", "passeio", "avenida"] };
 export const C11: Plano10[] = [
   { id: "11a", t0: em(11, 1, 0, -0.3), ...cid, f: a11 }, { id: "11a2", t0: em(11, 2, 0.6), ...NA_AV, f: a211 }, { id: "11b", t0: em(11, 4, 0, -0.1), f: b11 }, { id: "11b2", t0: em(11, 5, 0, -0.2), f: b211 }, { id: "11c", t0: em(11, 6, 0, -0.35), ...cid, f: c11 }, { id: "11d", t0: em(11, 7, 0, -0.25), f: d11 }, { id: "11d2", t0: palavra(11, 7, "baixo") - 0.35, f: g11 }, { id: "11d3", t0: palavra(11, 7, "Pelo") - 0.12, f: h11 }, { id: "11d4", t0: em(11, 8, 0, -0.1), ...cid, f: k11 },
-  { id: "11e", t0: em(11, 9, 0, -0.15), f: olho(0.4, 0.24) }, { id: "11e2", t0: em(11, 10, 0, -0.12), f: olho(0.24, 0.08) }, { id: "11f", t0: em(11, 11, 0, -0.25), f: f11 }, { id: "11g", t0: em(11, 12, 0, -0.35), f: g211 }, { id: "11h", t0: em(11, 14, 0, -0.3), f: h211 }, { id: "11h2", t0: em(11, 16, 0, -0.25), ...NA_AV, f: h311 }, { id: "11h3", t0: em(11, 17, 0, -0.3), f: h411 } ];
+  { id: "11e", t0: em(11, 9, 0, -0.15), f: olho(0.4, 0.24) }, { id: "11e2", t0: em(11, 10, 0, -0.12), f: olho(0.24, 0.08) }, ...corta({ id: "11f", t0: em(11, 11, 0, -0.25), f: f11 }, em(11, 12, 0, -0.35), [[palavra(11, 11, "vô") - 0.62, { k: 0.72, g: 0.5 }]]), { id: "11g", t0: em(11, 12, 0, -0.35), f: g211 }, { id: "11h", t0: em(11, 14, 0, -0.3), f: h211 }, { id: "11h2", t0: em(11, 16, 0, -0.25), ...NA_AV, f: h311 }, { id: "11h3", t0: em(11, 17, 0, -0.3), f: h411 } ];
