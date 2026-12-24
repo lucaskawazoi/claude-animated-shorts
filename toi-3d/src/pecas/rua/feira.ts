@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { V3, mix } from "../../v4/num";
 import { M, Obra, Op, mescla, rnd } from "../../cidade/obra";
 import type { Tipo } from "../../cidade/lugares/mercado-coisas";
+import { lampada2 } from "./esquina";
 import { Massa } from "./fachada";
 import { FOLHINHA, GELO, P2, PC, PI, Peca, TAU, Tinta, bota, cos, dupla, grao, inc, poe, rala, ralo, ru, sen } from "./fruta";
 
@@ -84,7 +85,7 @@ export const sacola = (o: Obra, p: V3, ry: number, w: number, h: number, cor: st
 /** rede de fruta: cinco fios que se cruzam, nó em cima */
 const rede = (o: Obra, p: V3, L: Peca, cor: string, r: number, n: number, s: number) => { const R = r * 1.72, H = n * r * 0.62; for (let i = 0; i < n; i++) { const a = i * 2.15 + s, t = i / n; bota(o, L, [p[0] + cos(a) * r * 0.82, p[1] - 0.16 - H + H * t * 0.95, p[2] + sen(a) * r * 0.82], 2 * r, vario(cor, i + s * 7), { ...VZ, r: [a, i, 0.6] }); } const m = new Massa(); for (const g of [1, -1]) for (let k = 0; k < 5; k++) m.cano(Array.from({ length: 9 }, (_, i) => { const t = i / 8, a = (k * TAU) / 5 + g * t * 2.2, q = R * Math.pow(Math.max(0, sen(PI * (0.04 + 0.92 * t))), 0.5); return [p[0] + cos(a) * q, p[1] - 0.05 - (H + r * 1.9) * t, p[2] + sen(a) * q] as V3; }), 0.0045, 3); poe(o, m, "#ff7a2a", PANOP); corda(o, [[p[0], p[1] + 0.02, p[2]], [p[0] + 0.004, p[1] - 0.08, p[2]]], 0.014, "#ff7a2a"); };
 /** lâmpada pendurada no fio, acende à noite */
-export const bulbo = (o: Obra, a: V3, y: number) => { corda(o, [a, [a[0] + 0.01, (a[1] + y) / 2, a[2]], [a[0], y + 0.07, a[2]]], 0.006, "#3a3550", FOSCO); poe(o, new Massa().torno([[0.026, 0], [0.028, 0.05], [0.014, 0.075]], 8, [a[0], y, a[2]]), "#3a3550", { m: M.metal, perto: true }); poe(o, new Massa().torno([[0, -0.115], [0.036, -0.1], [0.05, -0.065], [0.036, -0.02], [0.022, 0.002]], 10, [a[0], y, a[2]]), "#ffe6a8", { m: M.luz, k: [1, 1.7], semente: 0.05, perto: true }); };
+export const bulbo = (o: Obra, a: V3, y: number) => { corda(o, [a, [a[0] + 0.01, (a[1] + y) / 2, a[2]], [a[0], y + 0.12, a[2]]], 0.006, "#3a3550", FOSCO); lampada2(o, [a[0], y + 0.13, a[2]], "#ffe6a8"); };
 /** gancho em S */
 const gancho = (o: Obra, p: V3, h = 0.09) => corda(o, [[p[0] - 0.012, p[1] + 0.0, p[2]], [p[0], p[1] + 0.02, p[2]], [p[0] + 0.012, p[1], p[2]], [p[0], p[1] - h * 0.5, p[2]], [p[0] - 0.012, p[1] - h, p[2]], [p[0], p[1] - h - 0.018, p[2]], [p[0] + 0.014, p[1] - h, p[2]]], 0.0045, ACO, { m: M.metal, perto: true });
 
