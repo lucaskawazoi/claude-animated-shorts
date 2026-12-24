@@ -1,7 +1,7 @@
 // O ar da cidade: céu, sol com sombra, névoa que mora no vale, borrão de verdade quando a câmera corre (medido na profundidade, não na tela inteira) e a tela que junta tudo.
 import React from "react";
 import * as THREE from "three";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { Bloom, DepthOfField, EffectComposer, N8AO } from "@react-three/postprocessing";
@@ -13,6 +13,7 @@ import type { Hora } from "./horas";
 import { ARTE, poeArte } from "../pecas/arte";
 import { useTexturas } from "../pecas/materia";
 import { ceu2M } from "../pecas/rua/ceu";
+import { pesa } from "./ferramentas/peso";
 
 export type Olho = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
 const monta = (c: Olho, asp: number, q = new THREE.PerspectiveCamera()) => { q.fov = c.fov; q.aspect = asp; q.near = c.near ?? 0.08; q.far = c.far ?? 2600; q.up.set(0, 1, 0); q.position.set(...c.p); q.lookAt(...c.l); if (c.roll) q.rotateZ(c.roll); q.updateProjectionMatrix(); q.updateMatrixWorld(); return q; };
@@ -27,6 +28,12 @@ void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out ve
   vec3 c = mix(cor.rgb, h, min(longe, .92)); c = mix(c, fc, min(f, teto) * (ceuzao ? .75 : 1.)); if (ceuzao) c = mix(c, vec3(1.35, 1.2, .85), .95 * (1. - uNoite) * smoothstep(.99925, .99960, dot(d, uSolD)));
   if (ceuzao && uNoite > .01) { float q = dot(d, uSolD); vec3 m = d - uSolD * q; c += vec3(.26, .32, .56) * uNoite * (.75 * pow(max(q, 0.), 130.) + .25 * pow(max(q, 0.), 24.)); c = mix(c, vec3(1.16, 1.09, .92) * (.8 + .24 * smoothstep(.3, .62, vn(m.xy * 46. + 7.))), uNoite * smoothstep(.99826, .99837, q)); } /* a lua: 6,6 graus de largura, onde a luz da noite nasce */
   sai = vec4(c, cor.a); }`, { attributes: EffectAttribute.DEPTH, uniforms: new Map<string, THREE.Uniform>([...Object.entries(UC).filter(([k]) => !["uJan", "uAcesa", "uMolha", "uTin"].includes(k)) as unknown as [string, THREE.Uniform][], ["invVP", new THREE.Uniform(new THREE.Matrix4())], ["camP", new THREE.Uniform(new THREE.Vector3())], ["base", new THREE.Uniform(0)], ["teto", new THREE.Uniform(0.94)]]) }); } }
+/** ponto sem número (NaN) numa peça vira bloco preto no quadro inteiro quando o brilho espalha: troca pelo vizinho antes de tudo. `ACUSA.v = 1` pinta de magenta (a vista aceita como 11º número) */
+export const ACUSA = { v: 0 };
+class LimpaFx extends Effect { constructor() { super("LimpaFx", /* glsl */ `
+uniform float acusa; bool ruimL(vec3 c) { uvec3 b = floatBitsToUint(c) & 0x7f800000u; return b.r == 0x7f800000u || b.g == 0x7f800000u || b.b == 0x7f800000u; }
+void mainImage(const in vec4 cor, const in vec2 uv, out vec4 sai) { vec3 c = cor.rgb; if (ruimL(c)) { if (acusa > .5) c = vec3(9., 0., 9.); else { c = vec3(0.); for (int i = 1; i < 7; i++) { vec2 d = vec2(i % 2 == 0 ? 1. : -1., i % 3 == 0 ? 1. : -1.) * float(i); vec3 v = texture2D(inputBuffer, uv + d * texelSize).rgb; if (!ruimL(v)) { c = v; break; } } } } sai = vec4(clamp(c, 0., 200.), cor.a); }`, { attributes: EffectAttribute.CONVOLUTION, uniforms: new Map<string, THREE.Uniform>([["acusa", new THREE.Uniform(0)]]) }); } }
+const Limpa: React.FC = () => { const e = React.useMemo(() => new LimpaFx(), []); e.uniforms.get("acusa")!.value = ACUSA.v === 1 ? 1 : 0; return <primitive object={e} dispose={null} />; };
 class BorraFx extends Effect { constructor() { super("BorraFx", REC + /* glsl */ `
 uniform mat4 VPa; uniform float forca, asp;
 void mainImage(const in vec4 cor, const in vec2 uv, const in float depth, out vec4 sai) {
@@ -41,7 +48,9 @@ const Fx: React.FC<{ cam: Olho; antes?: Olho; asp: number; H: Hora; borra: numbe
   for (const e of [a, b]) { u(e, "invVP").value.copy(inv); u(e, "camP").value.set(...cam.p); } const r = antes ? monta(antes, asp) : q; u(b, "VPa").value.copy(r.projectionMatrix.clone().multiply(r.matrixWorldInverse)); u(b, "forca").value = antes ? borra : 0; u(b, "asp").value = asp;
   const s = new THREE.Vector3(...cam.p).addScaledVector(new THREE.Vector3(...H.dir), 900).project(q), f = new THREE.Vector3(...cam.l).sub(new THREE.Vector3(...cam.p)).normalize().dot(new THREE.Vector3(...H.dir)); u(c, "solUV").value.set(s.x * 0.5 + 0.5, s.y * 0.5 + 0.5); u(c, "solV").value = f > 0 ? Math.max(0, 1 - Math.max(0, Math.hypot(s.x, s.y) - 0.9) * 1.4) * Math.min(1, H.si / 2.4) * (1 - H.noite) : 0; u(c, "solC").value.set(H.halo); Object.entries({ sat, con, vin, exp0 }).forEach(([k, v]) => (u(c, k).value = v));
   return <><primitive object={a} dispose={null} /><primitive object={b} dispose={null} /><Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.25} intensity={0.35 + 0.75 * H.jan} radius={0.72} /><primitive object={c} dispose={null} /></>; };
-const Lente: React.FC<{ c: Olho; asp: number }> = ({ c, asp }) => { const { camera, scene, gl } = useThree(); React.useMemo(() => { const g = gl.getContext(), e = g.getExtension("WEBGL_debug_renderer_info"); console.log(">> placa: " + (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "?")); }, [gl]); monta(c, asp, camera as THREE.PerspectiveCamera); scene.fog = null; return null; };
+const Lente: React.FC<{ c: Olho; asp: number }> = ({ c, asp }) => { const { camera, scene, gl } = useThree(); React.useMemo(() => { if (ACUSA.v === 2) return; const g = gl.getContext(), e = g.getExtension("WEBGL_debug_renderer_info"); console.log(">> placa: " + (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "?")); }, [gl]); monta(c, asp, camera as THREE.PerspectiveCamera); scene.fog = null; return null; };
+/** a 1ª foto de cada aba saía vazia (o Remotion fotografava antes de a tela pintar): segura até a cena montada ter sido desenhada duas vezes */
+const Pintou: React.FC<{ h: number }> = ({ h }) => { const advance = useThree((s) => s.advance), gl = useThree((s) => s.gl), cena = useThree((s) => s.scene), cam = useThree((s) => s.camera); React.useEffect(() => { advance(performance.now()); const r = requestAnimationFrame(() => { gl.info.autoReset = false; gl.info.reset(); advance(performance.now()); if (ACUSA.v === 2) pesa(cena, cam); console.log(`>> peso: ${(gl.info.render.triangles / 1e6).toFixed(1)} mi de triângulos em ${gl.info.render.calls} chamadas (sombra e tela juntas)`); gl.info.autoReset = true; continueRender(h); }); return () => { cancelAnimationFrame(r); continueRender(h); }; }, [h, advance, gl, cena, cam]); return null; };
 /** céu inteiro, sempre atrás de tudo */
 export const CeuCidade: React.FC = () => { const a2 = ARTE.v === 2, m = React.useMemo(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), a2 ? ceu2M() : ceuM()); q.frustumCulled = false; q.renderOrder = -30; return q; }, [a2]); return <primitive object={m} />; };
 /** sol (ou lua) da hora, com a sombra presa em volta de `alvo` */
@@ -51,11 +60,13 @@ export const LuzCidade: React.FC<{ H: Hora; alvo: V3; r: number; k?: number; map
   return <><hemisphereLight args={[H.hs, H.hc, H.hi * k]} /><primitive object={L} /><primitive object={L.target} />{frente ? <directionalLight position={frente} intensity={0.35} /> : null}</>; };
 export type Quadro = { /** 2 = arte nova (matéria, janela funda, folha, sem contorno no cenário) */ arte?: 1 | 2; /** outro lugar para o sol, em graus: [do leste para o sul, altura] */ sol?: [number, number]; /** multiplica a névoa da hora */ nevoa?: number; cam: Olho; /** a câmera meio obturador antes: dá o borrão */ antes?: Olho; hora: number; t: number; nos: React.ReactNode; sombra?: { p: V3; r: number }; foco?: number; faixa?: number; boke?: number; borra?: number; ao?: number; sat?: number; con?: number; vin?: number; exp0?: number; acesa?: number; molha?: number; nuvens?: number; dom?: React.ReactNode };
 /** a tela da cidade: `leve` = sem oclusão, desfoque nem brilho (conferência rápida) */
-export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: number; chave?: string }> = ({ q, leve, w, h, chave = "cidade" }) => { const temTx = useTexturas(q.arte === 2); poeArte(q.arte ?? 1); const a2 = q.arte === 2, H = poeHora(q.hora, q.t, { acesa: q.acesa, molha: q.molha, nuvens: q.nuvens, sol: q.sol, nevoa: (q.nevoa ?? 1) * (a2 ? 0.6 : 1) }), s = q.sombra ?? { p: q.cam.l, r: Math.max(14, dist3(q.cam.p, q.cam.l) * 1.3) };
+export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: number; chave?: string }> = ({ q, leve, w, h, chave = "cidade" }) => { const temTx = useTexturas(q.arte === 2), seg = React.useMemo(() => delayRender("primeiro desenho da cidade", { timeoutInMilliseconds: 270000 }), [q.arte === 2]); poeArte(q.arte ?? 1); const a2 = q.arte === 2, H = poeHora(q.hora, q.t, { acesa: q.acesa, molha: q.molha, nuvens: q.nuvens, sol: q.sol, nevoa: (q.nevoa ?? 1) * (a2 ? 0.6 : 1) }), s = q.sombra ?? { p: q.cam.l, r: Math.max(14, dist3(q.cam.p, q.cam.l) * 1.3) };
   if (!temTx) return <AbsoluteFill />;
   return (<AbsoluteFill style={{ background: H.hor, overflow: "hidden" }}><ThreeCanvas key={ARTE.v} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }} camera={{ fov: q.cam.fov, position: q.cam.p, near: 0.08, far: 2600 }}>
     <Lente c={q.cam} asp={w / h} /><CeuCidade /><LuzCidade H={H} alvo={s.p} r={s.r} map={leve ? 2048 : 4096} /><PlanoId.Provider value={chave}>{q.nos}</PlanoId.Provider>
-    {leve ? <EffectComposer multisampling={0}><Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} /></EffectComposer> : <EffectComposer multisampling={4}>
+    <Pintou h={seg} />
+    {leve ? <EffectComposer multisampling={0}>{a2 ? <Limpa /> : <></>}<Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} /></EffectComposer> : <EffectComposer multisampling={4}>
+      {a2 ? <Limpa /> : <></>}
       <N8AO aoRadius={q.ao ?? 1.6} distanceFalloff={0.6} intensity={a2 ? 1.9 : 1.5} color={a2 ? "#241a30" : "#2c2466"} halfRes />
       {q.foco ? <DepthOfField worldFocusDistance={q.foco} worldFocusRange={q.faixa ?? q.foco * 0.9} bokehScale={(q.boke ?? 1.4) * (h / 1080)} /> : <></>}
       <Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} />

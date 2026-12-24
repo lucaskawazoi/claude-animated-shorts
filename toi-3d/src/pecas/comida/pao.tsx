@@ -5,6 +5,7 @@ import { G } from "../../paint";
 import { desenho } from "../../v4/malha";
 import { PI, V3 } from "../../v4/num";
 import { Copias, P, superficie } from "../formas";
+import { OpM } from "../materia";
 import { Assento, cl, grumo, mix, nuvem, rnd, uvReto } from "./base";
 
 const LP = 0.142, RL = 0.0355;
@@ -48,7 +49,11 @@ export const Migalhas: React.FC<{ p?: V3; n?: number; R?: number; sem?: number }
 // ---------------- fatia de forma ----------------
 const contorno = (n: number, mord: boolean, k = 1): [number, number][] => Array.from({ length: n }, (_, i) => { const a = (i / n) * PI * 2, c = Math.cos(a), s = Math.sin(a), q = 0.5 * (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** (-1 / 5); let x = c * q * 0.94, y = s * q * 0.92; if (y > 0.2) { x *= 1 + 0.13 * cl((y - 0.2) / 0.16) * (1 - cl((y - 0.4) / 0.1) * 0.5); y += 0.035 * (1 - (x / 0.5) ** 2); } if (mord) { const R0 = Math.hypot(x, y), dx = x / R0, dy = y / R0; let t = R0; for (const [bx, by, br] of [[0.47, 0.45, 0.2], [0.25, 0.54, 0.155], [0.57, 0.2, 0.155]]) { const pr = dx * bx + dy * by, d2 = bx * bx + by * by - pr * pr; if (pr > 0 && d2 < br * br) t = Math.min(t, pr - Math.sqrt(br * br - d2)); } x = dx * t; y = dy * t; } return [x * k, y * k]; });
 /** FATIA DE PÃO de forma, em pé (z = espessura), 13 cm; `mordida` tira o canto. O mesmo lugar do `Pao` velho: s = tamanho */
-export const FatiaPao: React.FC<{ p?: V3; r?: V3; s?: number; mordida?: boolean; torrada?: number }> = ({ p, r, s = 0.13, mordida, torrada = 0 }) => { const C = contorno(160, !!mordida), face = (z: number, k: number) => superficie(`fp${mordida}${z}`, (u, v) => { const i = Math.round((u % 1) * 160) % 160, [x, y] = C[i], q = v * k; return [x * q, y * q, z + Math.sign(z) * 0.012 * (1 - v ** 8) + 0.004 * nuvem(x * q * 16, y * q * 16, z)]; }, 160, 24);
+export const FatiaPao: React.FC<{ p?: V3; r?: V3; s?: number; mordida?: boolean; torrada?: number }> = ({ p, r, s = 0.13, mordida, torrada = 0 }) => { const C = contorno(160, !!mordida), face = (z: number, k: number) => superficie(`fp${mordida}${z}`, (u, v) => { const i = Math.round((u % 1) * 160) % 160, [x, y] = C[i], q = v * k; return [x * q, y * q, z + Math.sign(z) * 0.012 * (1 - v ** 8) + 0.0012 * nuvem(x * q * 9, y * q * 9, z)]; }, 160, 24);
   const g1 = React.useMemo(() => { const a = face(0.062, 0.965), b = face(-0.062, 0.965); for (const g of [a, b]) { const P0 = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P0.count; i++) U.setXY(i, P0.getX(i) + 0.5, P0.getY(i) + 0.5); } return [a, b]; }, [mordida]);
-  const cor = new THREE.Color("#ffffff").lerp(new THREE.Color("#d98f45"), torrada).getStyle();
-  return <group position={p} rotation={r} scale={s}><P geo={superficie(`fc${mordida}`, (u, v) => { const [x, y] = C[Math.round((u % 1) * 160) % 160], t = v * 2 - 1, b = Math.sqrt(1 - t * t * 0.35); return [x * (0.955 + 0.045 * b), y * (0.955 + 0.045 * b), t * 0.066]; }, 160, 8)} m="pao" c={mordida ? "#cf8a45" : "#c47a35"} o={{ lado: THREE.DoubleSide, gasto: 0.2, sob: "#e8b878", m: 0.12 }} />{g1.map((g, i) => <P key={i} geo={g} m="pao" c={cor} o={{ map: mioloT(i + 2), lado: THREE.DoubleSide, gasto: 0, cf: 0.2, nf: 0.6, r: [0.85, 1], m: 0.1, em: "#f0b878", ei: 0.16 }} />)}</group>; };
+  const cor = new THREE.Color("#f7e6cf").lerp(new THREE.Color("#d98f45"), torrada).getStyle();
+  // a parede da fatia: casca em volta, miolo à mostra onde levou a mordida
+  const L = contorno(160, false), bi = C.map((q, i) => i).filter((i) => Math.hypot(...C[i]) < Math.hypot(...L[i]) - 0.004), i0 = mordida ? bi[0] - 1 : 0, i1 = mordida ? bi[bi.length - 1] + 1 : 0;
+  const parede = (k: string, de: number, ate: number) => superficie(`fc${mordida}${k}`, (u, v) => { const [x, y] = C[(Math.round(mix(de, ate, u)) + 160) % 160], t = v * 2 - 1, b = Math.sqrt(1 - t * t * 0.35); return [x * (0.955 + 0.045 * b), y * (0.955 + 0.045 * b), t * 0.066]; }, ate - de, 8);
+  const MI: OpM = { lado: THREE.DoubleSide, gasto: 0, mancha: 0, varia: 0.03, cf: 0.07, nf: 0.25, r: [0.9, 1], em: "#ffc9a0", ei: 0.13 };
+  return <group position={p} rotation={r} scale={s}><P geo={parede("c", i1, i0 + 160)} m="pao" c="#c47a35" o={{ lado: THREE.DoubleSide, gasto: 0.2, sob: "#e8b878", m: 0.12 }} />{mordida ? <P geo={parede("m", i0, i1)} m="pao" c="#f8dcab" o={{ ...MI, ei: 0.32 }} sh={false} rs={false} /> : null}{g1.map((g, i) => <P key={i} geo={g} m="pao" c={cor} o={{ ...MI, map: mioloT(i + 2) }} sh={false} rs={false} />)}</group>; };

@@ -8,6 +8,8 @@ import { Def, Hand, Pessoa, Pose } from "../v4/atuar";
 import { Mecha } from "../v4/ator";
 import { canela, feltroM, gau, jeansM, tecido, trico, varia, DOBRA_ORELHA, C_ORELHA } from "./panos";
 import { GEO, INK, TM, desenho, toonM } from "../v4/malha";
+import { DUDA as ROUPA_DUDA } from "../pecas/roupa/duda";
+import { peitoAntigo } from "../pecas/roupa/costura";
 
 const LA = "#e2352f", LA_E = "#8f1a20", LA_C = "#ff6a58", AMAR = "#ffc93a", AMAR_E = "#d9961a", OSSO = "#fff3dc";
 const F2 = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#303030" : LA_E; g.fillRect(-1, -0.5, 2, 1); // o corpo da blusa
@@ -94,7 +96,7 @@ const Pe: NonNullable<Pessoa["Pe"]> = ({ d, lod, i }) => { const k = d.lR / 0.07
 /** a barra dobrada do jeans: pano do avesso, mais claro */
 const Barra: NonNullable<Pessoa["Barra"]> = ({ r }) => <><TM geo={GEO.cyl} c="#b9cdf2" s={[r * 2.62, 0.075, r * 2.62]} /><mesh geometry={GEO.cyl} material={toonM("#ffab4a")} position={[0, -0.022, 0]} scale={[r * 2.64, 0.007, r * 2.64]} /></>;
 
-export const CORPO_DUDA: Pessoa = { forma, Cabelo, Extras, Gola, Peito, Mao, Pe, Barra, perfil: 0.42, blusa: blusaM, manga: mangaM, punho: punhoM, perna: jeansM,
+export const CORPO_DUDA: Pessoa = { roupa2: { ...ROUPA_DUDA, deBlusa: blusaM, dePerna: jeansM }, forma, Cabelo, Extras, Gola, Peito: peitoAntigo(Peito), Mao, Pe, Barra, perfil: 0.42, blusa: blusaM, manga: mangaM, punho: punhoM, perna: jeansM,
   prof: [0.425, 0.478, 0.482, 0.468, 0.448, 0.428, 0.408, 0.384, 0.352, 0.314, 0.268, 0.205, 0.13],
   /** manga: sanfona no punho (ela é comprida demais) e dobra no cotovelo que aparece quando ele fecha */
   ruga: (u, dobra) => 1 + 0.15 * Math.sin((u - 0.6) * 74) * sm(0.6, 0.74, u) + 0.16 * dobra * Math.sin((u - 0.5) * 62) * gau(u - 0.5, 0.1) + 0.06 * sm(0.55, 0.95, u) };

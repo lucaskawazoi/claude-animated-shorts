@@ -15,7 +15,7 @@ const ToaV = () => <><Seg a={[-0.3, 0, 0]} b={[0.3, 0, 0]} r={0.014} c="#d7e0f2"
 export const PECAS: Peca[] = [
   { nome: "banheira", cx: [1.6, 0.95, 0.8], ry: 0.75, alto: 0.5, nova: ({ t }) => <BanheiraPe t={t} />, hoje: () => <Banheira p={[0, 0, 0]} s={0.86} leite={0} /> },
   { nome: "banheira-cheia", cx: [1.6, 0.95, 0.8], ry: -0.5, alto: 0.7, nova: ({ t }) => <BanheiraPe t={t} cheia={0.8} />, hoje: () => <Banheira p={[0, 0, 0]} s={0.86} leite={0.8} /> },
-  { nome: "pia", cx: [0.62, 0.98, 0.62], ry: 0.9, alto: 0.45, nova: ({ t }) => <PiaColuna t={t} />, hoje: PiaV },
+  { nome: "pia-banho", cx: [0.62, 0.98, 0.62], ry: 0.9, alto: 0.45, nova: ({ t }) => <PiaColuna t={t} />, hoje: PiaV },
   { nome: "espelho", cx: [0.68, 1.08, 0.1], c: [0, 0.1, 0.02], ry: 0.35, alto: 0.05, parede: true, nova: () => <EspelhoBanho luz={0.5} />, hoje: EspV },
   { nome: "banquinho", cx: [0.46, 0.26, 0.34], ry: 0.6, alto: 0.6, nova: () => <BanquinhoLia />, hoje: () => <Cx s={[0.44, 0.24, 0.32]} p={[0, 0.12, 0]} c="#ffd23f" rd={0.04} /> },
   { nome: "toalheiro", cx: [0.72, 0.72, 0.14], c: [0, -0.28, 0.01], ry: 0.4, alto: 0.1, parede: true, nova: () => <Toalheiro />, hoje: ToaV },

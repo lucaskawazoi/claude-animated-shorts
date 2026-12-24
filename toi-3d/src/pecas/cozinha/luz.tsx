@@ -3,9 +3,8 @@
 import React from "react";
 import * as THREE from "three";
 import { V3, mix } from "../../v4/num";
-import { Dir } from "../../v4/luz";
 import { Ambiente } from "../luz";
-import { PELE } from "../materia";
+import { LUME, PELE } from "../materia";
 
 const RAPIDO = !!(globalThis as any).__rapido, G = Math.PI / 180, liso = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 /** desenho que um foco projeta: `f(x, y)` de −1 a 1 no quadro do foco, devolve quanta luz passa (pode ser mais que 1) */
@@ -25,15 +24,19 @@ export const Foco: React.FC<FocoP> = ({ p, alvo, c, i, ang = 1.2, pen = 0.6, dec
   if (sombra) { L.shadow.focus = foca; L.shadow.camera.near = perto; L.shadow.camera.far = longe; L.shadow.radius = tam / (2 * Math.tan(ang * foca) * ((longe * perto) / (longe - perto))); }
   return <><primitive object={L} /><primitive object={L.target} /></>; };
 
-const N = { hc: "#6f9cd1", hg: "#ffdaad", hi: 0.7, lc: "#ffe0b0", li: 1.75, lp: [0, 1.88, -0.1] as V3, ang: 1.42, pen: 0.35, dec: 0.6, tam: 0.16, foca: 0.87, mio: [2.6, 28, 40] as [number, number, number], fc: "#ffe9cc", fi: 1.0, fr: 2.1, di: 0.2, cc: "#8fb4ff", ci: 1.0, mc: "#6f8dff", mi: 12, ei: 0.5, pe: 0.8, pf: 1,
-  dhi: 1.05, ddi: 0.45, dfi: 0.45, dci: 0.5, sm: 5.4, sp: 3.2, dei: 0.4, dpe: 1.1 };
-/** luz do jantar (arte 2). Mesma assinatura da `LuzCoz`: `alvo`/`r` = onde está a ação · `k` = força do lustre · `frio` = força da janela · `dir` = de onde vem a luz do rosto · `dia` = 1 é manhã de sol */
-export const LuzCozinha: React.FC<{ alvo?: V3; r?: number; k?: number; frio?: number; dir?: V3; dia?: number }> = ({ alvo = [0, 0.8, -0.5], r = 1.9, k = 1, frio = 1, dir = [0.32, 1, 0.75], dia: dia0 = 0 }) => { const q = { ...N, ...((globalThis as any).__luz ?? {}) } as typeof N, dia = (q as any).dia ?? dia0, D = 4, d: V3 = [dir[0] * 1.2, dir[1] * 0.55, dir[2] * 1.3], n = Math.hypot(...d) / D, ka = 0.6 + 0.4 * k, sol = dia > 0.5;
-  PELE.value.set(mix(q.pe, q.dpe, dia), q.pf);
-  return (<><hemisphereLight args={[sol ? "#e4edff" : q.hc, sol ? "#e6c49c" : q.hg, mix(q.hi * ka, q.dhi, dia)]} />
-    {/* a primeira direcional diz à pele de onde vem a luz: do lado e de cima, para a cabeça virar bola */}<Dir dir={[dir[0] * 2.2, dir[1] * 0.8, dir[2] * 0.6]} alvo={alvo} c={sol ? "#fff6e8" : q.fc} i={mix(q.di * ka, q.ddi, dia)} r={r} far={12} />
-    {/* banho de frente, em poça: claro na ação, some nos cantos */}<Foco p={[alvo[0] + d[0] / n, alvo[1] + d[1] / n, alvo[2] + d[2] / n]} alvo={alvo} c={sol ? "#fff6e8" : q.fc} i={mix(q.fi * (0.4 + 0.6 * k), q.dfi, dia)} ang={Math.atan(q.fr / D)} pen={1} dec={0} sombra={false} />
-    {/* a lâmpada */}<Foco p={q.lp} alvo={[q.lp[0], 0, q.lp[2]]} c={q.lc} i={q.li * k * (1 - 0.92 * dia)} ang={q.ang} pen={q.pen} dec={q.dec} tam={q.tam} foca={q.foca} tela={palco(...q.mio, q.ang * q.foca)} sombra={!sol} />
-    {/* o azul que sobra no alto das paredes */}<pointLight position={[0, 2.45, 0.2]} color={sol ? "#fff4e0" : q.cc} intensity={mix(q.ci, q.dci, dia) * ka} decay={1} />
-    {sol ? <><Foco p={[-2.89, 3.47, -1.09]} alvo={[0.25, 0.52, 0.2]} c="#ffe2ae" i={q.sm * frio} ang={0.16} pen={0.05} dec={0} tam={0.1} perto={2} longe={8} tela={vidraca(0.55, 0.62, 0.035)} /><Foco p={[-1.6, 3.4, 3.6]} alvo={[1.28, 1.72, -1.9]} c="#ffe2ae" i={q.sp * frio} ang={0.085} pen={0.05} dec={0} tela={vidraca(0.55, 0.62, 0.05)} sombra={false} /></>
-      : /* o luar: parapeito, pia e azulejo; morre antes da mesa */ <Foco p={[1, 3.4, -2.75]} alvo={[0.1, 0.85, -1.6]} c={q.mc} i={q.mi * frio} ang={0.38} pen={0.7} dec={0} ate={3.7} sombra={false} />}<Ambiente a={sol ? "manha" : "noite"} i={sol ? q.dei : q.ei} /></>); };
+/** onde a lâmpada está e de onde vem a luz do rosto de manhã; a cor do sol */
+const LAMPADA: V3 = [0, 1.88, -0.1], CLARAO: V3 = [-0.6, 2.6, 2.2], SOL = "#ffe2ae", MEIA = 1.42;
+/** as duas receitas: ambiente (céu, chão, força), banho de frente, azul do alto da parede, reflexo, exposição da pele */
+const NOITE = { ceu: "#6f9cd1", chao: "#ffdaad", amb: 0.7, frente: "#ffe9cc", banho: 1.2, alto: "#8fb4ff", altoI: 1, refl: 0.5, pele: 0.88 };
+const MANHA: typeof NOITE = { ceu: "#e4edff", chao: "#e6c49c", amb: 1.15, frente: "#fff6e8", banho: 0.9, alto: "#fff4e0", altoI: 0.5, refl: 0.4, pele: 1.15 };
+const cor = (a: string, b: string, k: number) => k <= 0 ? a : k >= 1 ? b : `#${new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString()}`;
+/** luz do jantar (arte 2). Mesma assinatura da `LuzCoz`: `alvo` = onde está a ação (`r` fica na assinatura, sem uso) · `k` = força do lustre · `frio` = força da janela (luar, ou sol se `dia`) · `dir` = de onde vem a luz do rosto · `dia` = 1 é manhã de sol, com a janela desenhada na mesa e na parede */
+export const LuzCozinha: React.FC<{ alvo?: V3; r?: number; k?: number; frio?: number; dir?: V3; dia?: number }> = ({ alvo = [0, 0.8, -0.5], k = 1, frio = 1, dir = [0.32, 1, 0.75], dia = 0 }) => { const N = NOITE, M = MANHA, D = 4, d: V3 = [dir[0] * 1.2, dir[1] * 0.55, dir[2] * 1.3], n = Math.hypot(...d) / D, ka = 0.6 + 0.4 * k, frente = cor(N.frente, M.frente, dia);
+  PELE.value.set(mix(N.pele, M.pele, dia), 1, 1 - dia); LUME.value.set(mix(LAMPADA[0], CLARAO[0], dia), mix(LAMPADA[1], CLARAO[1], dia), mix(LAMPADA[2], CLARAO[2], dia), 1);
+  return (<><hemisphereLight args={[cor(N.ceu, M.ceu, dia), cor(N.chao, M.chao, dia), mix(N.amb * ka, M.amb, dia)]} />
+    {/* banho de frente, em poça: claro na ação, some nos cantos (de dia a poça é larga). Sem direcional: ela vinha do mesmo lado */}<Foco p={[alvo[0] + d[0] / n, alvo[1] + d[1] / n, alvo[2] + d[2] / n]} alvo={alvo} c={frente} i={mix(N.banho * (0.4 + 0.6 * k), M.banho, dia)} ang={Math.atan(mix(2.1, 3.6, dia) / D)} pen={1} dec={0} sombra={false} />
+    {/* a lâmpada: cone largo que a aba do lustre corta na parede, com o miolo 2,6 vezes mais forte em cima da mesa (acaba antes dos rostos). De dia está apagada */}{dia < 1 ? <Foco p={LAMPADA} alvo={[LAMPADA[0], 0, LAMPADA[2]]} c="#ffe0b0" i={1.75 * k * (1 - dia)} ang={MEIA} pen={0.35} dec={0.6} foca={0.87} tela={palco(2.6, 28, 40, MEIA * 0.87)} /> : null}
+    {/* o que sobra no alto das paredes */}<pointLight position={[0, 2.45, 0.2]} color={cor(N.alto, M.alto, dia)} intensity={mix(N.altoI, M.altoI, dia) * ka} decay={1} />
+    {/* o luar: parapeito, pia e azulejo; morre antes da mesa */}{dia < 1 ? <Foco p={[1, 3.4, -2.75]} alvo={[0.1, 0.85, -1.6]} c="#6f8dff" i={12 * frio * (1 - dia)} ang={0.38} pen={0.7} dec={0} ate={3.7} sombra={false} /> : null}
+    {/* o sol: a janela na mesa (com sombra) e na parede ao lado; nenhum dos dois passa pela cabeça de quem está sentado */}{dia > 0 ? <><Foco p={[-2.89, 3.47, -1.09]} alvo={[0.25, 0.52, 0.2]} c={SOL} i={5.4 * frio * dia} ang={0.16} pen={0.05} dec={0} tam={0.1} perto={2} longe={8} tela={vidraca(0.55, 0.62, 0.035)} /><Foco p={[-1.6, 3.4, 3.6]} alvo={[1.28, 1.72, -1.9]} c={SOL} i={4.2 * frio * dia} ang={0.085} pen={0.05} dec={0} tela={vidraca(0.55, 0.62, 0.05)} sombra={false} /></> : null}
+    <Ambiente a={dia > 0.5 ? "manha" : "noite"} i={mix(N.refl, M.refl, dia)} /></>); };

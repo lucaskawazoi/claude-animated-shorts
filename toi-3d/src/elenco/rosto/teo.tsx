@@ -1,4 +1,4 @@
-// O TEO · vê a vida pela tela e narra tudo como final de campeonato. Gustavo Kuerten (o sorriso torto e o rosto comprido), Garrincha (o riso sem maldade), Galvão Bueno (a sobrancelha que narra sozinha). Nenhum é ele: é o amigo alto, de 10 anos, com dentes grandes demais para a boca.
+// O TEO · vê a vida pela tela e narra tudo como final de campeonato. Gustavo Kuerten (o sorriso torto e o rosto comprido), Mazzaropi (o riso sem maldade), Galvão Bueno (a sobrancelha que narra sozinha). Nenhum é ele: é o amigo alto, de 10 anos, com dentes grandes demais para a boca.
 import React from "react";
 import * as THREE from "three";
 import type { Def, Pessoa, Pose } from "../../v4/atuar";
