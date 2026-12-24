@@ -40,10 +40,10 @@ const jeitoDe = (o: { ms: number; mc: number; mw: number; o: number; sorri: numb
   vai(c, "mo", 0.45, w.su * sm(0.5, 0.95, c.shk) * sm(0.45, 0.7, c.mo)); vai(c, "my", -0.2, w.su); const mole = Math.max(w.ve, w.tr); c.a0 += 0.4 * mole; c.a1 += 0.4 * mole; c.b0 += 0.2 * mole; c.b1 += 0.2 * mole;
   // mentira: olha para o lado e uma sobrancelha entrega
   vai(c, "gx", -0.8, w.me); vai(c, "ms", 0.8, w.me); vai(c, "mc", 0.45, w.me); vai(c, "b0", -0.2, w.me); vai(c, "b1", 0.7, w.me); vai(c, "o0", 0.72, w.me); vai(c, "o1", 0.85, w.me); };
-const RUBOR: Rosto["rubor"] = [0.62, 0.17, 0.1, 0.058, 0.26];
+const RUBOR: Rosto["rubor"] = [0.62, 0.17, 0.1, 0.058, 0.2];
 export const ROSTOS: Record<V, Rosto> = {
   // olho de gato, uma sobrancelha acima da outra, meio sorriso
-  A: { rubor: RUBOR, olho: { th: 0.315, y: 0.022, w: 0.106, h: 0.05, ci: -0.042, co: -0.08, pico: 0.1, cheio: 0.75, fundo: 3.05, fcheio: 0.85, irx: 0.08, iry: 0.12, iy: 0.016, cor: IRIS, lc: 0.04, lb: 0.012, reta: 1, limpo: true, feliz: [2.3, 0] },
+  A: { rubor: RUBOR, olho: { th: 0.315, y: 0.022, w: 0.106, h: 0.05, ci: -0.042, co: -0.08, pico: 0.1, cheio: 0.75, fundo: 3.05, fcheio: 0.85, irx: 0.08, iry: 0.12, iy: 0.016, cor: IRIS, lc: 0.036, lb: 0.012, reta: 1, limpo: true, feliz: [2.3, 0] },
     sobr: { l: 0.175, g: [0.046, 0.052, 0.022], arco: 0.018, pico: 0.6, y: -0.176, x: 0.012, cai: -0.07, mov: 0.45, cor: PRETO, d: { y: -0.206, arco: 0.036, cai: -0.05 } },
     boca: { w: 0.98, lw: 0.03, afina: 0.45, canto: [0.022, 0], dente: { h: 1, n: 5 } }, jeito: jeitoDe({ ms: 0.5, mc: 0.48, mw: 0.94, o: 0.92, sorri: 0.52 }) },
   // olho grande, traço reto, sobrancelha baixa, canino
