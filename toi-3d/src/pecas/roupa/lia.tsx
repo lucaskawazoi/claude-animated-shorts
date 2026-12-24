@@ -132,7 +132,7 @@ const Pato: React.FC<{ sx: number; sz: number; t: number }> = ({ sx, sz, t }) =>
     <mesh geometry={GEO.sphM} material={fe("#7a4a10")} position={[-0.075, 0.018, -0.004]} rotation={[0, 0, -0.12]} scale={[0.19, 0.06, 0.03]} receiveShadow />
     <group position={[-0.024, 0.07, -0.006]} rotation={[0, 0, -0.5]}><TM geo={SEIXO()} c="#b98f6a" mat={mat("pedra", "#c49a74", { m: 0.1, cf: 0.6 })} s={[0.058, 0.066, 0.05]} noOl /></group>
     <group position={[-0.094, 0.06, -0.008]} rotation={[0, -0.2, 0.3]}><TM geo={SEIXO()} c={PEDRA} mat={mat("pedra", "#ffffff", { map: RAIO_T(), m: 0.14, cf: 0.35, nf: 0.7 })} s={[0.128, 0.142, 0.068]} ol={0.35} pz={0} /></group>
-    <TM geo={g} c={AMAR} mat={pl(AMAR)} ol={0.42} pz={0} rs />
+    <TM geo={g} c={AMAR} mat={pl(AMAR)} ol={0.42} pz={-1.9} rs />
     <TM geo={vies.g} c={AMAR_E} mat={li("#efb02a")} noOl rs />
     {/* ponto de caseado, na linha creme, em volta dele todo (menos na boca do bolso) */}
     {pontos.map(({ x, y, a, i }) => <mesh key={i} geometry={GEO.capo} material={li("#fff3d0")} position={[x + 0.004 * Math.sin(a), y - 0.004 * Math.cos(a), 0.008 + curvo(x)]} rotation={[0, 0, a + 0.25 * (rnd(i) - 0.5)]} scale={[0.0055, 0.0105 + 0.004 * rnd(i * 3), 0.0055]} castShadow />)}
