@@ -4,10 +4,11 @@ import { RUAS, dRiacho, livre } from "./mapa";
 import { M, Obra, mescla, rnd } from "./obra";
 import { ARV, LOTES } from "./quarteirao";
 import { alto } from "./terreno";
+import { carroParado } from "../pecas/rua/veiculo";
 
 export const CARRO = ["#e8453b", "#2f7df0", "#ffc42e", "#38c06a", "#8a55dd", "#ff7a4d", "#f7f5ff", "#1f9e8f", "#e58ca4"];
 /** carrinho de brinquedo, frente em +x, 3,1 m */
-export const carro = (o: Obra, cor: string, s = 0) => { const alto = rnd(s * 3) > 0.7, esc = mescla(cor, "#2a1a50", 0.35), cla = mescla(cor, "#ffffff", 0.35);
+export const carro = (o: Obra, cor: string, s = 0) => { if (o.v2) return carroParado(o, cor, s); const alto = rnd(s * 3) > 0.7, esc = mescla(cor, "#2a1a50", 0.35), cla = mescla(cor, "#ffffff", 0.35);
   o.cx([0, 0.52, 0], [3.1, 0.52, 1.5], cor, { ol: 0.035, topo: [cla, 0] }); o.cx([1.42, 0.4, 0], [0.5, 0.34, 1.6], esc, { ol: 0.02 }); o.cx([-1.42, 0.4, 0], [0.5, 0.34, 1.6], esc, { ol: 0.02 });
   o.cx([-0.15, alto ? 1.2 : 1.08, 0], [alto ? 2.1 : 1.6, alto ? 0.95 : 0.68, 1.34], cor, { ol: 0.035, topo: [cla, 0] }); const h = alto ? 0.52 : 0.4, y = alto ? 1.22 : 1.1, l = alto ? 2.1 : 1.6;
   o.cx([-0.15, y, 0], [l * 0.86, h, 1.38], "#2c3563", { m: M.vidro, ol: 0 }); o.cx([-0.15, y, 0], [l + 0.03, h, 1.1], "#2c3563", { m: M.vidro, ol: 0 }); for (const x of [-0.15, l * 0.44 - 0.15, -l * 0.44 - 0.15]) o.cx([x, y, 0], [0.1, h + 0.04, 1.4], cor, { ol: 0 });
