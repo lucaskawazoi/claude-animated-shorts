@@ -3,7 +3,7 @@
 import React from "react";
 import type { Def, Pessoa } from "../../../v4/atuar";
 import { V3, cl, rnd, sm } from "../../../v4/num";
-import { Nariz, Orelhas, cabeca } from "../volume";
+import { Frente, Nariz, Orelhas, cabeca } from "../volume";
 import { Rosto, cara, pesos, proprio, vai } from "../traco";
 import { Pelos } from "./dorry";
 
@@ -33,5 +33,5 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ d, p, lod, az, sx }) => { const
   return (<><Nariz lod={lod} az={az} ri={c.boch} fun={0.7 * w.ra} n={{ y: -0.112, p: [0.112, 0.098, 0.128], asa: [0.05, 0.05, -0.014], sobe: 0.16, ol: [0.5, 0.88], risco: [0.034, 0.006] }} />
     <Orelhas lod={lod} o={{ x: 0.5, y: -0.07, s: [0.085, 0.24, 0.17], abano: 0.5, lobo: 0.09 }} />
     {/* bigode de escova, curto e um pouco torto de tanto rir */}
-    {bg ? <Pelos forma={forma} p={p} az={az} lod={lod} cor={bg} sx={sx} ol={0.4} fios={(s) => [0, 1].flatMap((k) => Array.from({ length: 5 }, (_, j) => { const u = j / 4, a0 = 0.02 + 0.05 * j + 0.022 * k, topo = -0.36 - 0.05 * u + 0.012 * k, fio = -0.49 - 0.055 * u * u + 0.02 * k + 0.014 * (rnd(j * 7 + k * 11 + s) - 0.5) + lev * u; return { cor: bg, w: 0.064, th: 0.046, ini: 0.8, pico: 0.35, fim: 0.25, cam: (q) => [a0 + (0.02 + 0.11 * u) * q, topo + (fio - topo) * q ** 0.9 + lev * u * 0.5, 0.024 + 0.014 * k + 0.024 * Math.sin(q * 2.2) - 0.008 * u] as V3 }; }))} /> : null}</>); };
+    {bg ? <Frente p={p}><Pelos forma={forma} p={p} az={az} lod={lod} cor={bg} sx={sx} ol={0.4} fios={(s) => [0, 1].flatMap((k) => Array.from({ length: 5 }, (_, j) => { const u = j / 4, a0 = 0.02 + 0.05 * j + 0.022 * k, topo = -0.36 - 0.05 * u + 0.012 * k, fio = -0.49 - 0.055 * u * u + 0.02 * k + 0.014 * (rnd(j * 7 + k * 11 + s) - 0.5) + lev * u; return { cor: bg, w: 0.064, th: 0.046, ini: 0.8, pico: 0.35, fim: 0.25, cam: (q) => [a0 + (0.02 + 0.11 * u) * q, topo + (fio - topo) * q ** 0.9 + lev * u * 0.5, 0.024 + 0.014 * k + 0.024 * Math.sin(q * 2.2) - 0.008 * u] as V3 }; }))} /></Frente> : null}</>); };
 export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, nose: undefined, freckles: undefined, blush: 0, proprio: proprio(ROSTO) } });

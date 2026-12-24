@@ -13,6 +13,7 @@ import { Cara, LILAS, Rosto, cara, pesos, proprio, vai } from "./traco";
 
 const antes = CORPO.forma as Forma;
 export const ROSTO: Rosto = {
+  aba: -0.2,
   // o olho de antes: oval escuro, castanho no fundo; o da direita um fio maior
   olho: { th: 0.335, w: 0.078, h: 0.062, ci: -0.046, co: -0.04, pico: 0, cheio: 0.95, fundo: 2.55, fcheio: 1, irx: 0.078, iry: 0.12, iy: 0.004, cor: "#8a4a1a", lc: 0.028, lb: 0, limpo: true, feliz: [1.7, 0.18], d: { h: 0.066 } },
   // sobrancelha de narrador: grossa, e a da direita vive um andar acima
@@ -40,7 +41,7 @@ export const ROSTO: Rosto = {
 const jeito = cara(ROSTO), B = ROSTO.boca, O = ROSTO.olho;
 /** o que muda de número com a cara: o branco do olho aparece quando ele olha para um lado, a pálpebra só ganha traço quando desce, a covinha vem com o riso, o beiço sai na raiva */
 const agora = (f: Cara): Rosto => { const cov = 0.034 * sm(0.15, 0.4, f.mc) * (1 - sm(0.05, 0.25, f.mv)), olha = sm(0.3, 0.9, Math.hypot(f.gx, f.gy)); return { ...ROSTO, olho: { ...O, irx: O.irx * (1 - 0.22 * olha), iry: O.iry * (1 - 0.14 * olha), lc: mix(0.02, O.lc, Math.max(sm(0.97, 0.82, Math.min(f.o0, f.o1)), sm(0.05, 0.4, Math.abs(f.la)), 0.35 * olha)) }, boca: { ...B, canto: cov > 0.004 ? [cov, 0] : undefined, labio: ((f as any).fresta ?? 0) > 0.85 ? undefined : [mix(0.056, 0.084, f.beico), mix(0.034, 0.042, f.beico), 0.009 * (1 - ((f as any).fresta ?? 0))], dente: { ...B.dente, coelho: 0.24 * (1 - 0.6 * sm(0.55, 0.85, f.mo)) } } }; };
-const desenho: Proprio = { cores: [ROSTO.olho.cor, ROSTO.sobr.cor], jeito,
+const desenho: Proprio = { ...proprio(ROSTO), jeito,
   boca: (g, d, f0, t, S) => { const f = f0 as Cara, k = (f as any).fresta ?? 0; proprio(agora(f)).boca(g, d, f, t, S); if (k < 0.05 || f.mo >= 0.07 || f.mostra >= 0.1) return;
     // a boca parada dele abre só no canto que sobe: dois dentões à mostra
     const M = S(f.mx * 0.5 + (B.x ?? 0), d.my), w = 0.2 * f.mw * B.w, cE = -f.mc * 0.055 + f.ms * 0.045, cD = -f.mc * 0.055 - f.ms * 0.06, y = (u: number) => (u < 0 ? cE : cD) * Math.abs(u) ** 1.7 + f.mc * 0.022 * (1 - u * u) * (1 - Math.abs(f.ms) * 0.5), N = 16, U = (i: number) => mix(-0.8, 0.98, i / N), fundo = (i: number) => y(U(i)) + 0.052 * k * sm(0, 12, i) * Math.min(1, (N - i) / 4) ** 0.55;
