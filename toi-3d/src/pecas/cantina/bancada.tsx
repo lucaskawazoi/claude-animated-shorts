@@ -1,6 +1,20 @@
 import React from "react";
 import type { Peca } from "../Bancada";
-/** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
+import { Balcao, Bandeja, EspadaPedra, Frente, MesaC, MesaGilC, Pedra, Planta, Prateleiras, RelogioC, Varal } from "../../tp2b/lugar-cantina";
+import { TetoCantina } from "./teto";
+/** uma linha por peça. `hoje` e `nova` chamam a MESMA casca: ela escolhe pela arte do plano. Centradas na origem */
+const nos = (f: (t: number) => React.ReactNode) => ({ nova: ({ t }: { t: number }) => <>{f(t)}</>, hoje: ({ t }: { t: number }) => <>{f(t)}</> });
 export const PECAS: Peca[] = [
+  { nome: "mesacomprida", cx: [2.55, 0.7, 1.5], ...nos(() => <MesaC p={[0, 0]} />) },
+  { nome: "balcaonora", cx: [4.3, 2.8, 1.2], alto: 0.2, ry: 0.35, ...nos((t) => <group position={[3.25, 0, 3.1]}><Balcao t={t} cam={[0, 1, 5]} /></group>) },
+  { nome: "prateleiranora", cx: [4.0, 1.0, 0.4], c: [0, 1.75, 0], parede: true, alto: 0.06, ry: 0.3, ...nos((t) => <group position={[3.1, 0, 4.44]}><Prateleiras t={t} cam={[0, 1, 5]} /></group>) },
+  { nome: "relogiotalher", cx: [0.92, 0.92, 0.12], c: [0, 0, 0], parede: true, alto: 0.05, ry: 0.25, ...nos(() => <RelogioC p={[0, 0, 0]} />) },
+  { nome: "portavaivem", cx: [4.4, 2.3, 0.3], alto: 0.08, ry: 0.3, ...nos(() => <group position={[0, 0, 4.95]} rotation={[0, Math.PI, 0]}><Frente /></group>) },
+  { nome: "tetocantina", cx: [5, 0.6, 5], c: [0, 4.3, 0], alto: -0.6, parede: true, nova: ({ t }) => <TetoCantina t={t} liga={1} /> },
+  { nome: "bandeirinhas", cx: [3.4, 0.7, 0.2], c: [0, 1.6, 0], alto: 0.02, ry: 0.2, ...nos((t) => <Varal a={[-1.7, 1.95, 0]} b={[1.7, 1.95, 0]} n={8} t={t} />) },
+  { nome: "bandejaalmoco", cx: [1.3, 0.12, 0.3], c: [0, 0.03, 0], alto: 0.7, ry: 0.15, ...nos((t) => <>{[0, 1, 2].map((i) => <Bandeja key={i} p={[-0.44 + 0.44 * i, 0, 0]} i={i} t={t} />)}</>) },
+  { nome: "mesinhagil", cx: [0.95, 0.85, 1.2], c: [0, 0.4, -0.15], ry: 0.9, ...nos(() => <group position={[-1.42, 0, -0.18]}><MesaGilC /></group>) },
+  { nome: "plantacantina", cx: [0.9, 2.0, 0.9], alto: 0.12, ...nos((t) => <Planta p={[0, 0, 0]} t={t} />) },
+  { nome: "espadapedra", cx: [0.5, 0.75, 0.5], alto: 0.2, ...nos(() => <EspadaPedra p={[0, 0, 0]} />) },
+  { nome: "pedradopote", cx: [0.9, 1.0, 0.9], alto: 0.25, ry: 0.25, ...nos((t) => <Pedra t={t} />) },
 ];
-void React;
