@@ -31,8 +31,8 @@ export const inkM = (w: number, px = 2.3, c = INK, pz = 0) => {
   vec3 oN = normalize(normalMatrix * normal); vec2 oD = (projectionMatrix * vec4(oN, 0.0)).xy; float oL = length(oD);
   float oF = max(olp / 540.0 * gl_Position.w, olw * projectionMatrix[1][1]); // finito também para vértice atrás da câmera (senão a casca cobre a tela)
   if (oL > 1e-5) { oD /= oL; float asp = projectionMatrix[1][1] / projectionMatrix[0][0]; gl_Position.xy += vec2(oD.x / asp, oD.y) * oF; }
-  if (olz > 0.0 && -mvPosition.z > olz * 3.0) { vec4 oQ = projectionMatrix * vec4(mvPosition.xyz + vec3(0.0, 0.0, olz), 1.0); gl_Position.z = oQ.z / oQ.w * gl_Position.w; } // traço puxado para a câmera: mecha encostada na cabeça não perde a linha`); };
-    m.customProgramCacheKey = () => "ink-v4c"; oc.set(key, m);
+  if (olz != 0.0 && -mvPosition.z > abs(olz) * 3.0) { vec4 oQ = projectionMatrix * vec4(mvPosition.xyz + vec3(0.0, 0.0, olz), 1.0); gl_Position.z = oQ.z / oQ.w * gl_Position.w; } // traço puxado para a câmera: mecha encostada na cabeça não perde a linha; negativo = empurrado para trás: dobra de pano não ganha risco no meio`); };
+    m.customProgramCacheKey = () => "ink-v4d"; oc.set(key, m);
   }
   return m;
 };

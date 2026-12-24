@@ -9,6 +9,8 @@ import { Vivo } from "../../v4/palco";
 import { V3 } from "../../v4/num";
 import { HEROI } from "../../elenco/gente";
 
+import { HEROI_PIJAMA } from "./pijama";
+
 const CAM: V3 = [1.5, 1.0, 2.8];
 /** uma pessoa parada numa pose, no lugar `x` */
 const Boneco: React.FC<{ d: Def; x?: number; z?: number; ry?: number; p?: PoseP[]; t: number }> = ({ d, x = 0, z = 0, ry = 0.25, p = [], t }) => <Vivo d={d} at={() => ({ p: P0(F.sorriso, { m0: M.baixo, m1: M.baixo, h0: "solta", h1: "solta" }, ...p), w: { pos: [x, 0, z], ry } })} t={t} t0={0} cam={CAM} q={1024} semMola vida={0} />;
@@ -24,4 +26,5 @@ export const PECAS: Peca[] = [
   { nome: "pote", cx: [0.27, 0.34, 0.27], nova: () => <PoteNovo p={[0, 0, 0]} />, hoje: () => <Pote p={[0, 0, 0]} /> },
   { nome: "moletom", cx: [0.62, 0.6, 0.5], c: [0, 0.52, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={HEROI} t={t} />, hoje: ({ t }) => <Boneco d={HEROI} t={t} /> },
   { nome: "moletom-dobra", cx: [3.0, 1.3, 0.6], c: [0, 0.68, 0], ry: 0.12, alto: 0.1, nova: Dobras, hoje: Dobras },
+  { nome: "pijama", cx: [0.62, 0.6, 0.5], c: [0, 0.46, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={HEROI_PIJAMA} t={t} />, hoje: ({ t }) => <Boneco d={HEROI} t={t} /> },
 ];

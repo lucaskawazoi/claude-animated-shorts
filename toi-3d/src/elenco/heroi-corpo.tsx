@@ -108,7 +108,7 @@ const Pe: NonNullable<Pessoa["Pe"]> = ({ d, lod, i }) => { const k = d.lR / 0.09
       : [0, 1].map((n) => <group key={n} position={[0, 0.076 + 0.022 * n, 0.114 - 0.01 * n]} rotation={[0.5, n * 0.5, 0]} scale={1.2}>{[-1, 1].map((q) => <React.Fragment key={q}><TM geo={GEO.torF} c={LAR} p={[q * 0.052, 0.006, 0]} r={[1.25, 0, q * 0.35]} s={[0.088, 0.056, 0.2]} ol={0.45} /><TM geo={GEO.capo} c={LAR} p={[q * 0.038, -0.008, 0.045]} r={[1.2, 0, q * -0.7]} s={[0.016, 0.04, 0.016]} ol={0.4} /></React.Fragment>)}<TM geo={GEO.sphL} c={LAR} s={[0.034, 0.026, 0.034]} ol={0.45} /></group>)}</> : null}
 </group>); };
 
-export const CORPO: Pessoa = { roupa2: MOLETOM, forma, perfil: 0.4, Cabelo, Extras, Gola, Mao, Pe, blusa: blusaM, manga: mangaM, punho: punhoM, perna: calcaM,
+export const CORPO: Pessoa = { roupa2: { ...MOLETOM, deBlusa: blusaM, dePerna: calcaM }, forma, perfil: 0.4, Cabelo, Extras, Gola, Mao, Pe, blusa: blusaM, manga: mangaM, punho: punhoM, perna: calcaM,
   /** o pano junta no punho e quebra no cotovelo quando ele fecha o braço */
   ruga: (u, dobra) => 1 + 0.05 * Math.sin((u - 0.72) * 60) * sm(0.7, 0.86, u) + 0.13 * dobra * Math.sin((u - 0.5) * 58) * gau(u - 0.5, 0.11) + 0.03 * sm(0.7, 0.95, u) };
 /** o que muda na ficha do boneco: nada no rosto nem nas medidas */

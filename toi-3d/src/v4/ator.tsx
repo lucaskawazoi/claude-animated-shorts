@@ -9,7 +9,7 @@ import { Def, J, Pessoa, Pose, World, solve, Hand } from "./atuar";
 import { FaceTex } from "./rosto";
 import { roupa } from "./elenco";
 import { arte2 } from "../pecas/arte";
-import { CorpoVestido } from "../pecas/roupa/Corpo";
+import { CorpoVestido, roupaDe } from "../pecas/roupa/Corpo";
 import { GEO, INK, Placa, TM, Traco, Tubo, desenho, dobra, inkM, toonM, useTubo } from "./malha";
 
 const v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
@@ -198,7 +198,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
   const chestAt = (x: number, y: number, z: number) => v3(new THREE.Vector3(x, y, z).applyQuaternion(j.qc).add(j.neck));
   if (cab) { const az = Math.atan2(camH.x, camH.z); cab.set(p, X!.perfil ? Math.sign(az) * X!.perfil * sm(0.55, 1.35, Math.abs(az)) : 0); }
   const legM = (i: number) => (fino && X?.perna ? X.perna(i, d) : lod > 1 || d.shorts ? undefined : calcaM(d.legs, escuro(d.legs, 0.62))), tornozelo = (i: number) => { const a = j.kne[i], b = j.ank[i], u = b.clone().sub(a).normalize(); return { p: v3(b.clone().addScaledVector(u, -0.115)), q: new THREE.Quaternion().setFromUnitVectors(up, u.negate()) }; };
-  const novo = arte2() && lod < 2 && !soCabeca, R2 = novo ? X?.roupa2 : undefined, Gola = R2?.Gola ?? X?.Gola; // arte 2: o pano dobra (pecas/roupa/Corpo.tsx)
+  const novo = arte2() && lod < 2 && !soCabeca, R2 = novo ? roupaDe(X) : undefined, Gola = R2?.Gola ?? X?.Gola; // arte 2: o pano dobra (pecas/roupa/Corpo.tsx)
   const headW = v3(j.head.clone().applyMatrix4(j.root)), f2 = Math.floor(t * 12.5) % 2;
   return (
     <Gente.Provider value={true}><Traco.Provider value={0.0195 * k * ol}>
