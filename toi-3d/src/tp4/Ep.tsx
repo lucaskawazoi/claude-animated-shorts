@@ -15,7 +15,7 @@ export { FIM4 };
 export const TODOS4: Plano4[] = [...CENAS4].sort((a, b) => a.t0 - b.t0);
 { const ids = new Set<string>(); for (const p of TODOS4) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
 /** arte do filme inteiro: 1 = a do episódio 1; 2 = as peças novas (vira quando a gestora liberar) */
-export const ARTE4: { v: 1 | 2 } = { v: 1 };
+export const ARTE4: { v: 1 | 2 } = { v: 2 };
 export const Quadro4: React.FC<{ t: number; leve?: boolean; fixa?: boolean; w: number; h: number }> = ({ t, leve, fixa, w, h }) => { fonteVoz.v = VOZ as number[]; poeArte(ARTE4.v);
   const [p, c] = planoEm(TODOS4 as Plano[], t, FIM4); c.f = Math.round(t * 25); const s: Saida4 = { ...p.f(c), arte: ARTE4.v }; if (!s.rua) return <Tela s={s} chave={p.id} leve={leve} fixa={fixa} w={w} h={h} />;
   const d = 0.5 / 25, a = s.semBorrao || c.tt < d ? undefined : (p.f({ ...c, t: c.t - d, tt: c.tt - d }) as Saida4).cam, tr = s.tremor ?? [0, 0, 0], D = Math.hypot(...([0, 1, 2].map((i) => s.cam.l[i] - s.cam.p[i]))) * Math.tan((s.cam.fov * Math.PI) / 360), treme = (q: Saida["cam"]) => ({ ...q, p: [q.p[0] + tr[0] * D, q.p[1] + tr[1] * D, q.p[2]] as [number, number, number], l: [q.l[0] + tr[0] * D, q.l[1] + tr[1] * D, q.l[2]] as [number, number, number], roll: (q.roll ?? 0) + tr[2] * 0.25 });
