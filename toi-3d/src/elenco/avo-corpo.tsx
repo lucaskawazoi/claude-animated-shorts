@@ -3,6 +3,7 @@
 // Escondido no corpo (ninguém fala): os quatro botões forrados são retalho de quatro roupas de criança, uma por risco da faquinha · na lapela, a agulha com a linha verde do fio solto do moletom dele ·
 // a mecha espetada no alto da cabeça é o raio do topete dele, em cabelo · os óculos azuis que ela vive procurando estão no bolso do avental · duas gotas de colorau no peito, porque ela prova duas vezes ·
 // um pompom do chinelo caiu e ela refez com a lã dele · a fita métrica está apagada nos centímetros em que ela mede criança.
+import { arte2 } from "../pecas/arte";
 import React from "react";
 import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -180,12 +181,12 @@ const Redemoinho: React.FC = () => { const L = [useTubo(9, 6), useTubo(9, 6), us
 /** fio solto que escapou do bobe */
 const Fiapo: React.FC<{ P: [number, number][]; w: number; bal: V3 }> = ({ P, w, bal }) => { const tb = useTubo(12, 10), c = React.useMemo(() => new THREE.CatmullRomCurve3(P.map(([a, e]) => dirc(a, e))), []), pts = Array.from({ length: 12 }, (_, i) => { const u = i / 11, d = c.getPoint(u).normalize(); return V(d.x * LX, d.y * LY, d.z).multiplyScalar(0.53 + 0.05 * Math.sin(u * 2.4)).add(V(...bal).multiplyScalar(u * u)); }); return <TM geo={tb.set(pts, (u) => [Math.max(0.004, w * Math.sin(PI * (0.2 + 0.78 * u)) ** 0.8), 0.018 * (1.1 - u)], pts[0].clone().normalize())} c={CAB} ol={0.6} pz={1.2} />; };
 const Cabelo: NonNullable<Pessoa["Cabelo"]> = ({ sx, sz, tu, lod, gira = 0 }) => (<><TM geo={couroG} c="#f0dfc2" ol={0.9} />
-  <group rotation={[sz * 0.035, 0, -sx * 0.035]}><TM geo={GT} c={CAB} mat={cabM()} ol={0.85} /></group><group rotation={[sz * 0.06, 0, -sx * 0.06]}><TM geo={GC} c={CAB} mat={cabM()} ol={0.85} /></group><group rotation={[sz * 0.05, 0, -sx * 0.05]}><TM geo={GF} c={CAB} mat={cabM()} ol={0.85} /></group>
+  <group rotation={[sz * 0.035, 0, -sx * 0.035]}><TM geo={GT} c={CAB} mat={cabM()} ol={0.85} /></group><group rotation={[sz * 0.06, 0, -sx * 0.06]}><TM geo={GC} c={CAB} mat={cabM()} ol={0.85} pz={arte2() ? 1.8 : undefined} /></group><group rotation={[sz * 0.05, 0, -sx * 0.05]}><TM geo={GF} c={CAB} mat={cabM()} ol={0.85} pz={arte2() ? 1.8 : undefined} /></group>
   {/* o redemoinho que nenhum bobe segura: o raio do neto */}
   <group rotation={[0, gira, 0]}><group position={[0.02, 0.575, 0.06]} rotation={[-0.08 + sz * 0.6, 0, -0.16 - sx * 0.8 - 0.9 * tu]} scale={0.88}><Redemoinho /></group></group>
   <Bobe az={2.62} el={0.52} g={0.25} /><Bobe az={-2.72} el={0.02} g={-0.35} />
   {lod < 2 ? <><Fiapo P={[[2.3, -0.56], [2.42, -0.78], [2.3, -0.92]]} w={0.03} bal={[sx * 0.3, 0, sz * 0.3]} /><Fiapo P={[[-2.84, -0.6], [-2.74, -0.82], [-2.92, -0.94]]} w={0.028} bal={[sx * 0.3, 0, sz * 0.3]} />
-    {/* o grampo da têmpora, à vista */}<group position={v3(naCab(0.7, 0.68, 0.168))} quaternion={new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), dirc(0.7, 0.68))}><group rotation={[0, 0, 0.9]}>{[-1, 1].map((s) => <TM key={s} geo={GEO.capo} c="#6d6390" p={[s * 0.012, 0, 0]} s={[0.012, 0.085, 0.012]} ol={0.25} />)}</group></group></> : null}</>);
+    {/* o grampo da têmpora, à vista */}<group position={v3(naCab(0.7, 0.68, arte2() ? 0.2 : 0.168))} quaternion={new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), dirc(0.7, 0.68))}><group rotation={[0, 0, 0.9]}>{[-1, 1].map((s) => <TM key={s} geo={GEO.capo} c="#6d6390" p={[s * 0.012, 0, 0]} s={[0.012, 0.085, 0.012]} ol={0.25} />)}</group></group></> : null}</>);
 
 // ---------------- rosto: maçã que sobe, nariz de batata, pálpebra que cai, orelha de lóbulo comprido ----------------
 /** a maçã por cima do rosto: some nas beiradas; quando ela sorri (`duro`), a beirada de cima fica firme e tapa o olho por baixo */
