@@ -5,6 +5,7 @@ import { FACE0 } from "../../../v4/rosto";
 import type { PoseP } from "../../../v4/atuar";
 import type { G } from "../../../paint";
 import { P2, bola, brilho, cl, curva, dentro, forma, mix, passa, pastel, risco, sm } from "./pena";
+import { naBoca } from "./dele";
 import { arcoB, bocaB, corado, cores, estrela, faisca, gotaB, impacto, olhoB, raioB, sobrB, vapor } from "./bonitas";
 const S = Math.sin, C = Math.cos, PI = Math.PI, PELE = "#f3ece6", BRANCO = "#fbf6ee", CINZA = "#cdd3e4";
 
@@ -59,14 +60,13 @@ CARETAS["duda-riso"] = {
     { const b = 0.004 * S(t * 44); risco(g, [[-0.165, 0.185], [-0.115, 0.232 + b], [-0.07, 0.226], [-0.025, 0.254 - b], [0.025, 0.234 + b], [0.07, 0.25], [0.115, 0.228 - b], [0.165, 0.185]], 0.036, I, 0.4, 0.4); } for (const s of [-1, 1]) risco(g, [[s * 0.148, 0.155], [s * 0.19, 0.17], [s * 0.202, 0.212]], 0.022, I, 0.25, 0.25); const u = (t * 1.5 + 0.5) % 1; g.globalAlpha = 1 - sm(0.7, 1, u); vapor(g, 0.62 + 0.16 * u, 0.22 - 0.06 * u, 0.06 + 0.05 * u, 1, I); g.globalAlpha = 1; } };
 
 // ================ TEO ================
-/** narrador possuído: a boca do tamanho do celular e, na tela, o olho dele maior que a tela */
+/** narrador possuído: a boca toma o rosto, a sobrancelha da direita sobe outro andar e a voz sai em ondas. Sem celular na frente do olho: de longe a moldura lia óculos, e ele, outra pessoa (24/12, TP3 1:49) */
 CARETAS["teo-narrador"] = {
   grupo: (k, t) => ({ p: [0, 0.02 * k + 0.02 * k * Math.abs(S(t * 21)), 0.1 * k], r: [-0.08 * k + 0.03 * k * S(t * 21), 0, -0.05 * k] }),
-  pele: (g, d, k) => { for (const s of [-1, 1]) corado(g, s * 0.36, 0.09, 0.13, cl(k)); },
-  casca: (g, d, k, t) => { const { I, IR, p } = cores(d), a = 0.82 + 0.18 * S(t * 21), y1 = 0.27 + 0.17 * a; olhoB(g, -0.2, -0.075, 0.125, 0.14, -1, I, { cor: IR, ir: 0.86, px: 0.1, py: 0, t, treme: 1 }); sobrB(g, [[-0.33, -0.235], [-0.2, -0.275], [-0.08, -0.215]], 0.052, 0.2, 0.8, p, I);
-    bocaB(g, [[-0.25, 0.135], [-0.12, 0.125], [0.02, 0.13], [0.16, 0.12], [0.275, 0.14], [0.29, 0.26], [0.2, y1 - 0.02], [0.01, y1 + 0.02], [-0.18, y1 - 0.02], [-0.27, 0.25]], I, { lingua: [[-0.17, y1 + 0.1], [-0.13, y1 - 0.09], [-0.05, y1 - 0.125], [0.01, y1 - 0.105], [0.07, y1 - 0.125], [0.15, y1 - 0.09], [0.19, y1 + 0.1]], dente: [[[-0.25, 0.14], [-0.12, 0.13], [0.02, 0.135], [0.16, 0.125], [0.275, 0.145]], 0.066] });
-    g.save(); g.translate(0.255, -0.13); g.rotate(-0.09); const caixa = (w: number, h: number, r: number) => { g.beginPath(); g.moveTo(-w + r, -h); g.lineTo(w - r, -h); g.quadraticCurveTo(w, -h, w, -h + r); g.lineTo(w, h - r); g.quadraticCurveTo(w, h, w - r, h); g.lineTo(-w + r, h); g.quadraticCurveTo(-w, h, -w, h - r); g.lineTo(-w, -h + r); g.quadraticCurveTo(-w, -h, -w + r, -h); g.closePath(); }; caixa(0.27, 0.205, 0.05); g.fillStyle = "#ff5a3c"; g.fill(); g.strokeStyle = I; g.lineWidth = 0.03; g.stroke(); caixa(0.232, 0.168, 0.03); g.fillStyle = "#ffeade"; g.fill(); g.save(); caixa(0.232, 0.168, 0.03); g.clip(); olhoB(g, 0.0, 0.01, 0.17, 0.185, 1, I, { cor: IR, ir: 0.84, px: -0.05 + 0.03 * S(t * 23), py: 0, t, treme: 1 }); g.fillStyle = "rgba(150,226,255,0.14)"; g.fillRect(-0.4, -0.3, 0.8, 0.6); if (Math.floor(t * 4) % 2 === 0) bola(g, 0.185, -0.125, 0.022, 0.022, "#ff3b3b"); g.restore(); g.strokeStyle = I; g.lineWidth = 0.016; caixa(0.232, 0.168, 0.03); g.stroke(); g.restore();
-    for (let i = 0; i < 3; i++) { const u = (t * 0.8 + i / 3) % 1; g.globalAlpha = sm(0, 0.12, u) * (1 - sm(0.8, 1, u)); coracao(g, 0.74 + 0.07 * S(u * 8 + i), mix(0.2, -0.78, u), 0.055 + 0.02 * (i % 2), I, 0.2 * S(u * 9)); g.globalAlpha = 1; } } };
+  pele: (g, d, k) => { for (const s of [-1, 1]) corado(g, s * 0.36, 0.09, 0.12, 0.8 * cl(k), false); },
+  casca: (g, d, k, t) => { const { I, IR, p } = cores(d), a = 0.82 + 0.18 * S(t * 21), y1 = 0.27 + 0.17 * a; for (const s of [-1, 1]) olhoB(g, s * 0.19, -0.075, 0.125, 0.14, s, I, { cor: IR, ir: 0.86, px: 0.06, py: 0.02, t, treme: 1 }); sobrB(g, [[-0.33, -0.205], [-0.2, -0.245], [-0.08, -0.215]], 0.05, 0.2, 0.8, p, I); sobrB(g, [[0.085, -0.275], [0.2, -0.34 - 0.012 * a], [0.335, -0.275]], 0.052, 0.8, 0.2, p, I);
+    naBoca(g, () => bocaB(g, [[-0.22, 0.17], [-0.1, 0.135], [0.02, 0.13], [0.16, 0.112], [0.275, 0.11], [0.29, 0.25], [0.2, y1 - 0.02], [0.03, y1 + 0.02], [-0.14, y1 - 0.02], [-0.225, 0.27]], I, { lingua: [[-0.15, y1 + 0.1], [-0.11, y1 - 0.08], [-0.03, y1 - 0.115], [0.03, y1 - 0.095], [0.09, y1 - 0.115], [0.17, y1 - 0.08], [0.2, y1 + 0.1]], dente: [[[-0.22, 0.175], [-0.1, 0.14], [0.02, 0.135], [0.16, 0.117], [0.275, 0.115]], 0.058] }));
+    for (let i = 0; i < 3; i++) { const u = (t * 1.7 + i / 3) % 1, r = 0.12 + 0.24 * u, e = sm(0, 0.15, u) * (1 - sm(0.7, 1, u)); if (e < 0.05) continue; const P: P2[] = [-0.62, -0.31, 0, 0.31, 0.62].map((v) => [0.44 + r * C(v), 0.2 + r * S(v) * 1.1] as P2); risco(g, P, 0.052 * e, I, 0.3, 0.3, false); risco(g, P, 0.026 * e, "#ffd23f", 0.2, 0.2, false); } } };
 /** caiu a ficha: a ficha cai mesmo, na cabeça dele. O corpo já está indo embora */
 CARETAS["teo-ficha"] = {
   grupo: (k, t) => ({ p: [0, -0.03 * k, 0], r: [-0.05 * k, 0, 0.01 * k * S(t * 40)], s: [1 + 0.05 * k, 1 - 0.05 * k, 1] }),

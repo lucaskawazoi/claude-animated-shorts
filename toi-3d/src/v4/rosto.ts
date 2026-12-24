@@ -4,6 +4,7 @@
 // Unidades: raio da cabeça 0,5; canvas 1,3 × 1,3; y para BAIXO no canvas. Lado −1 = esquerda da tela.
 import { arte2 } from "../pecas/arte";
 import { careta } from "./careta";
+import type { Rosto } from "../elenco/rosto/traco";
 import { dente2, fios2, garganta2, iris2, lingua2 } from "../pecas/olho";
 import * as THREE from "three";
 import { G, ell, rrect } from "../paint";
@@ -34,7 +35,7 @@ export type FaceDef = { rx: number; ry: number; th: number; ey: number; my: numb
 /** altura e ângulo do rosto → lugar na tela da textura */
 export type NaEsfera = (th: number, y: number) => { x: number; c: number };
 /** rosto próprio: `jeito` traduz a cara pedida (`F.sorriso`, `F.susto`…) para o jeito da pessoa; `olhos` e `boca` desenham no lugar do desenho comum. As marcas (rubor, lágrima, veia, curativo) seguem as de todos */
-export type Proprio = { /** cor da íris e da sobrancelha, para as caretas */ cores?: [string, string]; /** `false` = usa o desenho comum (o herói e a sua chave) */ vale?: () => boolean; jeito: (f: Face) => Face; olhos: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; boca: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void };
+export type Proprio = { /** a ficha: as caretas desenham com ela (`rosto/caretas/dele.ts`) */ rosto?: Rosto; /** o que fica na pele durante a careta: bochecha, sardas, linhas da idade */ marcas?: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; /** cor da íris e da sobrancelha, para as caretas */ cores?: [string, string]; /** `false` = usa o desenho comum (o herói e a sua chave) */ vale?: () => boolean; jeito: (f: Face) => Face; olhos: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; boca: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void };
 
 const cl01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerpC = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -57,7 +58,7 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
   if (d.plaster) { const by = d.ey + 0.17, b = S(-0.66, by); g.save(); g.translate(b.x, by); g.scale(b.c, 1); g.rotate(-0.55); const band = () => { g.beginPath(); rrect(g, -0.078, -0.027, 0.156, 0.054, 0.025); };
     band(); g.fillStyle = "#f4cf9a"; g.fill(); g.lineWidth = 0.013; g.strokeStyle = ink; g.stroke(); g.fillStyle = "#fbe5c2"; g.beginPath(); rrect(g, -0.027, -0.022, 0.054, 0.044, 0.008); g.fill(); g.lineWidth = 0.008; g.stroke();
     g.fillStyle = ink; for (const xx of [-0.055, 0.055]) { g.beginPath(); ell(g, xx, 0, 0.006, 0.006); g.fill(); } g.restore(); }
-  if (CT) { CT.pele(g, d, f.cf, t, f); return; }
+  if (CT) { R?.marcas?.(g, d, f, t, S); CT.pele(g, d, f.cf, t, f); return; }
   // ---------------- olhos ----------------
   if (R) R.olhos(g, d, f, t, S); else for (const s of [-1, 1]) {
     const op0 = s < 0 ? f.o0 : f.o1, op = d.pesada && op0 > 0.1 ? op0 * lerpC(d.pesada, 1, cl01((op0 - 1.0) / 0.15)) : op0, E = S(s * d.th, eyeY), x = E.x + ox - s * f.cv * 0.052, c = Math.max(0.25, E.c * (1 - 0.14 * f.gx * s)), big = f.es * (op > 1 ? 1 + (op - 1) * 0.55 : 1);
