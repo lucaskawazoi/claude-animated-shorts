@@ -1,5 +1,6 @@
 // CENA 2 · três semanas antes: por que você gosta dele. As sete noites, o biscoito, a história do rojão e a pergunta.
 import React from "react";
+import { arte2 } from "../pecas/arte";
 import * as THREE from "three";
 import { B, F, M, P, Pose, World, soma, seq } from "../v4/atuar";
 import { Vivo, Ctx, Cam } from "../v4/palco";
@@ -16,7 +17,7 @@ import { T, Tf, fala } from "./tempo";
 import { L, S, naCara, pl } from "./util4";
 
 const Eu: React.FC<{ c: Ctx; cam: Cam; f: (u: number) => S; d?: Def; q?: number; diz?: [number, number]; seed?: number }> = ({ c, cam, f, d = HEROI, q = 1200, diz, seed = 1 }) => <Vivo d={d} at={L(c, f)} t={c.t} t0={c.t - c.tt} cam={cam.p} q={q} seed={seed} diz={diz} />;
-export const noite = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<Saida4> & { on?: number; bate?: number; puxa?: number; p?: V3; alvo?: V3; lua?: number; ang?: number; deita?: boolean } = {}): Saida4 => { const { on = 1, bate, puxa, p, alvo, lua, ang, deita, ...r } = o; return noQuarto({ cam, luz: <LuzNoite on={on} p={p} alvo={alvo} lua={lua} ang={ang} />, nos, vin: 0.42, ao: 0.16, boke: 1.8, faixa: 0.9, ...r }, <Quarto4 t={c.t} on={on} bate={bate} puxa={puxa} semAbajur={!!p} sala={deita ? { cama: { cs: DORME_CS } } : undefined} />); };
+export const noite = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<Saida4> & { on?: number; bate?: number; puxa?: number; p?: V3; alvo?: V3; lua?: number; ang?: number; deita?: boolean } = {}): Saida4 => { const { on = 1, bate, puxa, p, alvo, lua, ang, deita, ...r } = o; return noQuarto({ cam, luz: <LuzNoite on={on} p={p} alvo={alvo} lua={lua} ang={ang} />, nos, vin: 0.42, ao: 0.16, boke: 1.8, faixa: 0.9, ...r }, <Quarto4 t={c.t} on={on} bate={bate} puxa={puxa} semAbajur={!!p} sala={deita ? { cama: { cs: DORME_CS, pe: 0.4 } } : undefined} />); };
 
 // 2.6 · sete noites, a mesma câmera, você crescendo
 const ANOS: { k: number; f: Pose | any; q: 0 | 1 | 2; gx: number }[] = [
@@ -53,7 +54,7 @@ const win2 = (x: number, a: number, b: number) => (x > a && x < b ? 1 : 0);
 // 2.3 · em cima do pé esquerdo; o direito, de meia furada, treme
 const Cama3: React.FC<{ c: Ctx; cam: Cam }> = ({ c, cam }) => { const r = Math.sin(c.t * 1.9), tr = 0.05 * Math.sin(c.t * 62) * (0.35 + 0.65 * Math.max(0, Math.sin(c.t * 2.4))); return <><Edre r={r} />
   <Eu c={c} cam={cam} q={900} f={() => ({ p: DEITADO(r), w: DEITADO_W })} />
-  <PeMeia p={[-0.36, 0.65, -0.88]} r={[0.0, PI / 2 + 1.6 * tr, 0.1 + tr]} s={0.17} furo dedo={Math.sin(c.t * 5) > 0.2 ? 1 : 0} lado={1} /><Quase t={c.t} s={QB} pose="deita" p={[-0.72, CAMA.y + 0.1, -1.24]} ry={PI / 2 - 0.28} f={{ palp: 1, sorri: 0.6 }} cab={[0.24 + 0.02 * r, -0.1, 0.16]} cabP={[0, -0.13, -0.05]} ore={[0.05, 0.05]} /></>; };
+  <PeMeia p={[-0.36, 0.65, arte2() ? -0.78 : -0.88]} r={[0.0, PI / 2 + 1.6 * tr, 0.1 + tr]} s={0.17} furo dedo={Math.sin(c.t * 5) > 0.2 ? 1 : 0} lado={1} /><Quase t={c.t} s={QB} pose="deita" p={[-0.72, CAMA.y + 0.1, -1.24]} ry={PI / 2 - 0.28} f={{ palp: 1, sorri: 0.6 }} cab={[0.24 + 0.02 * r, -0.1, 0.16]} cabP={[0, -0.13, -0.05]} ore={[0.05, 0.05]} /></>; };
 const dorme = (c: Ctx) => { const cam: Cam = { p: [1.25, 1.55 - 0.03 * c.tt, 0.7], l: [-0.95, 0.66, -1.12], fov: 32 }; return noite(c, cam, <Cama3 c={c} cam={cam} />, { on: 0, deita: true, foco: [-0.6, 0.7, -1.05], faixa: 1.6 }); };
 const pes = (c: Ctx) => { const cam: Cam = { p: [0.62 - 0.03 * c.tt, 1.0, -0.62], l: [-0.42, 0.7, -1.04], fov: 30 }; return noite(c, cam, <Cama3 c={c} cam={cam} />, { on: 0, deita: true, foco: [-0.32, 0.72, -0.9], faixa: 0.5, boke: 2 }); };
 
