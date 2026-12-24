@@ -1,4 +1,7 @@
 // CENA 5 · os vizinhos. Bicho não é sábio, é vizinho: cada um tem ocupação e só para o que faz para falar. A ideia: do meio para o fim, a sua vida vira transmissão de campeonato.
+import { arte2 } from "../pecas/arte";
+import { P } from "../pecas/formas";
+import { folhaLarga } from "../pecas/micro/micro";
 import React from "react";
 import { F, M, Pose, PoseP, World, blend, seq, soma } from "../v4/atuar";
 import { REST, anda as anda0 } from "../v4/atuar";
@@ -154,7 +157,7 @@ const pergunta = (c: Ctx): Saida4 => { const q = em(c, T("5.10", "quase")) + 0.1
   return { cam, luz: <LuzMicro hora="sol" />, nos: <><Micro t={c.t} hora="sol" /><Gigante t={c.t} t0={c.t - c.tt} cam={cam.p} {...g} /><Formiga p={FP} ry={0.32} s={1} t={tm} senta={1} marmita cab={[0.06 - 0.1 * k, -0.35 * k, 0]} f={{ palp: mix(0.42, 0, k), arreg: 0.9 * k, abre: p < 0.5 ? mast(tm) : v > 0.5 ? mast(tm) : 0.1, gx: -0.7 * k, gy: -0.35 * (1 - k), sb: 0.9 * k, sorri: 0.15 }} maos={MAO} /><Migalha p={noB(FP, 0.32, 1, [0.04, 0.74, 0.72])} /><Planeta p={[-13 - c.tt, 10.5, -24]} r={3.1} t={c.t} /></>, foco: [0.1, 1, 0.3], faixa: 3.4, boke: 1.7 }; };
 // três dias, a mesma mastigada
 const dia = (hora: Tempo5) => (c: Ctx): Saida4 => { const cam: Cam = { p: [0.0, 0.78, 4.1], l: [0.0, 1.18, 0], fov: 36 }, g = hora === "sol" ? G9(-3.95, -8.4, 0.4, (u) => ({ ...F.tedio, gx: 0.7, gy: -0.5, nr: 0.08, o0: 0.55, o1: 0.55, mo: 0.02, np: 0.05 + 0.04 * Math.sin(u * 3) })) : G9(-3.95, -8.4, 0.4, (u) => ({ ...F.tedio, gx: 0.6, gy: -0.45, nr: -0.06, tu: 1.1, o0: 0.5, o1: 0.5, np: 0.06 + 0.02 * Math.sin(u * 20) }));
-  return { cam, luz: <LuzMicro hora={hora} />, nos: <><Micro t={c.t} hora={hora} folha={hora === "chuva"} />{hora === "lua" ? <Planeta p={[-7.6 + 0.5 * c.tt, 8.9, -26]} r={2.3} t={c.t} luz={0.85} /> : <Gigante t={c.t} t0={c.t - c.tt} cam={cam.p} {...g} filhos={(q) => hora === "chuva" ? <TM geo={GEO.sphM} c="#58b84a" p={[q[0] + 0.2, q[1] + 0.15, q[2]]} r={[0.1, 0.3, -0.16]} s={[5.4, 0.5, 3.6]} /> : null} />}<Almoco t={100 + c.tt} /></>, foco: [0.1, 1, 0.3], faixa: 3.2, boke: 1.6 }; };
+  return { cam, luz: <LuzMicro hora={hora} />, nos: <><Micro t={c.t} hora={hora} folha={hora === "chuva"} />{hora === "lua" ? <Planeta p={[-7.6 + 0.5 * c.tt, 8.9, -26]} r={2.3} t={c.t} luz={0.85} /> : <Gigante t={c.t} t0={c.t - c.tt} cam={cam.p} {...g} filhos={(q) => hora === "chuva" ? (arte2() ? <P geo={folhaLarga()} m="folha" c="#52b549" o={{ m: 1.6, lado: 2, r: [0.1, 0.35], vz: [0.6, 0.1] }} p={[q[0] + 0.2, q[1] + 0.05, q[2]]} r={[0.1, 0.3, -0.16]} s={[2.8, 1.9, 2.3]} /> : <TM geo={GEO.sphM} c="#58b84a" p={[q[0] + 0.2, q[1] + 0.15, q[2]]} r={[0.1, 0.3, -0.16]} s={[5.4, 0.5, 3.6]} />) : null} />}<Almoco t={100 + c.tt} /></>, foco: [0.1, 1, 0.3], faixa: 3.2, boke: 1.6 }; };
 
 // 5.11 · a capivara da praça
 const Capi: React.FC<{ t: number; cab?: V3; maos?: [V3 | null, V3 | null]; laranja?: V3 | null; giro?: number; p?: V3; ry?: number }> = ({ t, cab = [0, 0, 0], maos = [null, null], laranja, giro = 0, p = CAPI_P, ry = CAPI_RY }) => <><Quatro e={CAPI_SEM} s={SC} p={p} ry={ry} t={t} cab={cab} maos={maos} rabo={0} f={{ palp: 0.48, sorri: 0.05, gx: 0 }} />{laranja === null ? null : <Laranja p={laranja ?? topoCapi(cab, p, ry)} r={[giro, 0, 0.05 * Math.sin(t * 2)]} />}</>;
