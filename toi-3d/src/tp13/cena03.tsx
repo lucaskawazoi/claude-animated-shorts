@@ -13,31 +13,36 @@ import { HEROI_PIJAMA as HP } from "../pecas/roupa/pijama";
 import { MesaCozinha } from "../pecas/cozinha/mesa";
 import { P, superficie } from "../pecas/formas";
 import { comum } from "../v4/gente-fila";
-import { Quase as Cao, QuaseP } from "../pecas/cachorro/quase";
+import { Membro, Quase as Cao, QuaseP } from "../pecas/cachorro/quase";
+import { Escala } from "../pecas/cachorro/pelo";
 import { RACAS } from "../pecas/cachorro/racas";
 import { Quase } from "./capa";
 import { K } from "./cena02";
 import { GEO } from "../v4/malha";
-import { Plano13, TAM, cena, dito, fala, naCozinha } from "./util";
+import { Contato, Plano13, TAM, cena, dito, fala, naCozinha } from "./util";
 
 const S = TAM(1), CH = -0.263 * (K / 0.56);
 /** sentado no chão de pernas cruzadas */
 export const NOCHAO = { f0: [0.1, 1.02, 0.9] as V3, f1: [0.1, 1.02, 0.9] as V3, p0: -0.4, p1: -0.4 };
 const EU: V3 = [0, CH, 1.86], COLO: V3 = [0, 0.17, 2.08], QM: V3 = [0.6, 0, 1.72], QL: V3 = [-0.62, 0, 1.98], QV: V3 = [-1.12, 0, 1.42];
 const feliz: QuaseP["f"] = { abre: 0.35, sorri: 1, baixo: 0.2 };
-const Eu: React.FC<{ t: number; cam: V3; keys: any[]; q?: number; w?: any }> = ({ t, cam, keys, q = 1200, w = {} }) => <Vivo d={HP} at={(u) => ({ p: seq(u, keys as any), w: { pos: EU, ry: 0, k: K, ...w } })} t={t} t0={0} cam={cam} q={q} seed={1} />;
+const Eu: React.FC<{ t: number; cam: V3; keys: any[]; q?: number; w?: any }> = ({ t, cam, keys, q = 1200, w = {} }) => <><Vivo d={HP} at={(u) => ({ p: seq(u, keys as any), w: { pos: EU, ry: 0, k: K, ...w } })} t={t} t0={0} cam={cam} q={q} seed={1} /><Contato p={[(w.pos ?? EU)[0], (w.pos ?? EU)[2]]} r={0.42} k={0.7} /></>;
 const segura = { ...NOCHAO, m0: [0.02, -0.62, 0.5] as V3, m1: [0.02, -0.62, 0.5] as V3, h0: "aberta" as const, h1: "aberta" as const, np: 0.3, gy: -0.7 };
-const Lia: React.FC<{ t: number; cam: V3; keys: any[]; q?: number; w?: any }> = ({ t, cam, keys, q = 1000, w = {} }) => <Vivo d={LIA} at={(u) => ({ p: seq(u, keys as any), w: { pos: QL, ry: 0.75, k: 0.37, ...w } })} t={t} t0={0} cam={cam} q={q} seed={3} />;
-const Ela: React.FC<{ t: number; cam: V3; keys: any[]; q?: number; w?: any }> = ({ t, cam, keys, q = 1000, w = {} }) => <Mae at={(u) => ({ p: seq(u, keys as any), w: { pos: QM, ry: -0.85, ...w } })} t={t} t0={0} cam={cam} q={q} seed={2} />;
-const Vo: React.FC<{ t: number; cam: V3; keys: any[]; q?: number; w?: any }> = ({ t, cam, keys, q = 900, w = {} }) => <AvoE at={(u) => ({ p: seq(u, keys as any), w: { pos: QV, ry: 0.6, ...w } })} t={t} t0={0} cam={cam} q={q} seed={4} />;
-const coz = (c: Ctx, cam: Cam, nos: React.ReactNode, o: any = {}): Saida => naCozinha(c, cam, <><MesaCozinha t={c.t} />{nos}</>, { dia: 0.8, ...o, coz: { semFrente: true, luz: 0.7, ...(o.coz ?? {}) } });
+const Lia: React.FC<{ t: number; cam: V3; keys: any[]; q?: number; w?: any }> = ({ t, cam, keys, q = 1000, w = {} }) => <><Vivo d={LIA} at={(u) => ({ p: seq(u, keys as any), w: { pos: QL, ry: 0.75, k: 0.37, ...w } })} t={t} t0={0} cam={cam} q={q} seed={3} /><Contato p={[(w.pos ?? QL)[0], (w.pos ?? QL)[2]]} r={0.2} k={0.8} /></>;
+const Ela: React.FC<{ t: number; cam: V3; keys: any[]; q?: number; w?: any }> = ({ t, cam, keys, q = 1000, w = {} }) => <><Mae at={(u) => ({ p: seq(u, keys as any), w: { pos: QM, ry: -0.85, ...w } })} t={t} t0={0} cam={cam} q={q} seed={2} /><Contato p={[(w.pos ?? QM)[0], (w.pos ?? QM)[2]]} r={0.3} k={0.8} /></>;
+const Vo: React.FC<{ t: number; cam: V3; keys: any[]; q?: number; w?: any }> = ({ t, cam, keys, q = 900, w = {} }) => <><AvoE at={(u) => ({ p: seq(u, keys as any), w: { pos: QV, ry: 0.6, ...w } })} t={t} t0={0} cam={cam} q={q} seed={4} /><Contato p={[(w.pos ?? QV)[0], (w.pos ?? QV)[2]]} r={0.33} k={0.8} /></>;
+const coz = (c: Ctx, cam: Cam, nos: React.ReactNode, o: any = {}): Saida => naCozinha(c, cam, <><MesaCozinha t={c.t} />{nos}</>, { dia: 0.55, ...o, coz: { semFrente: true, luz: 0.55, ...(o.coz ?? {}) } });
 /** a pedra da coleção: volta na 10 e na 18 */
 export const Pedra: React.FC<{ p: V3; s?: number; r?: V3 }> = ({ p, s = 0.09, r = [0.2, 0.4, 0] }) => <P geo={superficie("tp13-pedra", (u, v) => { const a = u * 2 * PI, b = (v - 0.5) * PI, k = 0.5 * (1 + 0.12 * Math.sin(a * 2 + 1) * Math.cos(b) + 0.08 * Math.sin(a * 3 + b * 4)); return [1.25 * k * Math.cos(b) * Math.cos(a), 0.8 * k * Math.sin(b), k * Math.cos(b) * Math.sin(a)]; }, 32, 20)} p={p} s={[s, s, s]} r={r} m="pedra" c="#8f94b8" />;
 
+/** o casaco dela com alguém dentro: a mesma lona, o zíper esticado e o topete dele saindo por cima */
+const ZIPER = () => superficie("tp13-ziper", (u, v) => { const a = (v - 0.5) * 2.3; return [(u - 0.5) * 0.13, 0.507 * Math.sin(a), 0.507 * Math.cos(a)]; }, 4, 30, 0.01);
+const Barriga: React.FC<{ p: V3; t: number }> = ({ p, t }) => <group position={p} rotation={[0, -0.75, 0.12 * Math.sin(t * 7)]}><group scale={[0.34, 0.33 + 0.025 * Math.sin(t * 9), 0.29]}><P geo={GEO.sphM} p={[0, 0, 0]} m="brim" c="#ff8a1f" o={{ gasto: 0, m: 0.24, nf: 1.5, cf: 0.75, varia: 0.05 }} /><P geo={ZIPER()} p={[0, 0, 0]} m="aluminio" c="#b3bdd6" /></group>
+  {/* o topete dele, saindo por cima do zíper */}<group position={[0.01, 0.13, 0.07]} rotation={[0.15, 0, 0.16 * Math.sin(t * 11)]}><Escala.Provider value={0.4}>{[-1, 0, 1].map((i) => <Membro key={i} a={[0.012 * i, 0, 0]} b={[0.045 * i, 0.12 - 0.025 * Math.abs(i), 0.015]} polo={[0.008 * i, 0.01, 0.01]} raio={(u) => 0.018 * (1 - u) + 0.004} c="#e39a3c" L={0.028} tufo={14} n={16} />)}</Escala.Provider></group></group>;
 /** o casaco tem uma barriga que se mexe; ninguém percebe, só a colher da Lia para no ar */
 const p03a = (c: Ctx): Saida => { const { tt } = c, u = cl(tt / 2.4), x = mix(2.1, 0.75, ease("out", u)), mexe = 0.02 * Math.sin(tt * 9) * (tt > 0.8 ? 1 : 0), cam: Cam = { p: [-0.35, 1.18, 4.25], l: [0.05, 0.86, 1.3], fov: 40 }, fase = x * TURNO.passo;
   return coz(c, cam, <><Ela t={tt} cam={cam.p} q={1100} w={{ pos: [x, 0, 1.75], ry: -0.75 }} keys={[[0, [P0({ ...TURNO.anda(-fase), bags: 0.6 }), { m1: [-0.12, -0.3, 0.42], h1: "aberta", m0: [0.12, -0.5, 0.4], h0: "aberta" }]], [2.2, [F.sorriso, { bags: 0.5, gx: -0.5, gy: -0.3, ...both([0, 0, 0]), m1: [-0.12, -0.3, 0.42], m0: [-0.05, -0.38, 0.45] }], 0.3]]} />
-    <P geo={GEO.sphM} p={[x - 0.19 + mexe, 0.73 + 0.012 * Math.abs(Math.sin(fase)), 1.94]} r={[0, -0.75, 0.2 * Math.sin(tt * 7)]} s={[0.3, 0.27 + 0.03 * Math.sin(tt * 9), 0.22]} m="brim" c="#e2762a" />
+    <Barriga p={[x - 0.17 + mexe, 0.74 + 0.012 * Math.abs(Math.sin(fase)), 1.9]} t={tt} />
     <Eu t={tt} cam={cam.p} keys={[[0, [F.tedio, NOCHAO, { ...both([0.1, -0.62, 0.45], "punho"), np: 0.2 }]], [1.5, [F.espanto, { mo: 0.05, np: -0.15, gx: 0.7, gy: 0.5, ny: 0.4 }], 0.2]]} />
     <Lia t={tt} cam={cam.p} keys={[[0, [F.neutro, { m1: [0.1, 0.1, 0.62], h1: "pinca", gx: 0.2 }]], [1.1, [F.desconfia, { ny: 0.55, gx: 0.7 }], 0.2]]} /><Vo t={tt} cam={cam.p} keys={[[0, [F.neutro, { np: 0.2, gy: -0.6, ...both([0, -0.3, 0.6], "punho") }]]]} /></>, { foco: [0.4, 0.8, 1.8], faixa: 2.4 }); };
 /** as duas mãos dela descem no quadro; ele abre um bocejo maior que a cabeça */
@@ -45,7 +50,7 @@ const p03b = (c: Ctx, corte = 0): Saida => { const { tt } = c, f = fala("03b", 1
   return coz(c, cam, <><Quase p={[COLO[0], y, COLO[2]]} ry={0.1} s={S} t={c.t} pose="senta" idade={0} f={{ palp: 0.9 * boc, abre: 1.0 * boc, sorri: 0.4, gy: 0.4 }} cab={[-0.35 * boc, 0, 0.1]} rabo={0.3} topete={0.5} />
     <Eu t={tt} cam={cam.p} q={1500} keys={[[0, [F.espanto, segura, { mo: 0.05, gy: -0.4, m0: [0.3, -0.5, 0.45], m1: [0.3, -0.5, 0.45] }]], [0.8, [F.espanto, segura, { mo: 0.2 }], 0.2], [f + 0.8, [F.sorriso, segura], 0.3]]} />
     <Ela t={tt} cam={cam.p} w={{ ...(corte ? { pos: [1.05, 0, 1.5] } : {}), w0: [[0.12, y + 0.08, 2.04], 1 - sm(1.2, 1.7, tt)], w1: [[-0.12, y + 0.08, 2.04], 1 - sm(1.2, 1.7, tt)] }} keys={[[0, [F.sorriso, { ag: 0.6, pit: 0.35, np: 0.2, gy: -0.6 }]]]} /></>, { foco: [0, 0.4, 2.05], faixa: 0.8, boke: 1.6 }); };
-const p03c = (c: Ctx): Saida => { const { tt } = c, f = fala("03c") + 1.7, cam: Cam = { p: [-0.62, 1.02, 3.35], l: [0.32, 0.92, 1.72], fov: 33 };
+const p03c = (c: Ctx): Saida => { const { tt } = c, f = fala("03c") + 1.7, cam: Cam = { p: [-0.95, 1.2, 3.3], l: [0.3, 0.93, 1.72], fov: 35 };
   return coz(c, cam, <><Quase p={COLO} ry={0.2} s={S} t={c.t} pose="senta" idade={0} f={feliz} rabo={0.4} topete={0.5} /><Eu t={tt} cam={cam.p} q={700} keys={[[0, [F.sorriso, segura]], [f + 0.4, [F.neutro, { np: -0.1, ny: 0.5, gx: 0.6, gy: 0.4 }], 0.25]]} />
     <Ela t={tt} cam={cam.p} q={1700} keys={[[0, [F.sorriso, { ag: 0.62, pit: 0.2, np: 0.15, gy: -0.5, bags: 0.5, ...both([0.1, -0.6, 0.35], "aberta") }]], [f - 0.3, [F.sorriso, { gx: -0.35, gy: -0.1, np: 0.05, a0: 0.45, a1: 0.45, o0: 0.75, o1: 0.75 }], 0.4]]} /></>, { foco: [0.5, 0.9, 1.75], faixa: 0.7, boke: 1.7 }); };
 /** a pedra é maior */

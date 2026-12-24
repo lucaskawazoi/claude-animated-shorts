@@ -1,11 +1,13 @@
 // O que as cenas do TP13 têm em comum: tempos tirados da voz, atalhos de lugar e o tamanho do Quase por dia.
 import React from "react";
+import * as THREE from "three";
 import type { Cam, Ctx, Saida } from "../v4/palco";
 import type { SaidaC } from "../cidade/cena";
 import { ancora } from "../cidade/mapa";
 import { LuzQuarto } from "../v4/quarto";
 import { Dir } from "../v4/luz";
 import { V3, mix } from "../v4/num";
+import { desenho } from "../v4/malha";
 import { Ambiente } from "../pecas/luz";
 import { LUME, PELE } from "../pecas/materia";
 import { Quarto, QuartoP } from "../pecas/quarto/quarto";
@@ -43,6 +45,9 @@ export const Pele: React.FC<{ x: number; q?: number; de: V3 }> = ({ x, q = 1, de
 /** a sala deles (planta em pecas/casa/planta-sala.ts); `ab` = abajur 0..1; `dia` = manhã */
 export const naSala = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { sala?: Partial<SalaP>; dia?: boolean; ab?: number } = {}): Saida => { const { sala, dia, ab = 1, alvo, r = 2.6, ...s } = o, L = dia ? LuzSalaDia : LuzSala; return { arte: 2, vin: 0.3, ao: 0.25, cam, luz: <L alvo={alvo ?? cam.l} r={r} {...(dia ? {} : { ab })} />, nos: <><Sala t={c.t} cam={cam.p} dia={dia} ab={dia ? 0 : ab} chuva={0} semPolt semCesta semCao {...sala} />{nos}</>, ...s } as Saida; };
 /** a cozinha; planta em pecas/cozinha/planta.ts */
-export const naCozinha = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { coz?: Partial<React.ComponentProps<typeof Cozinha>>; dia?: number } = {}): Saida => { const { coz, dia = 1, alvo, r = 2.8, ...s } = o; return { arte: 2, vin: 0.25, ao: 0.25, cam, luz: <><Pele x={1} q={0.1} de={[-0.6, 2.6, 4.5]} /><hemisphereLight args={["#fff6f0", "#d8a08c", 0.98]} /><Dir dir={[-0.35, 0.9, 0.7]} alvo={alvo ?? cam.l} c="#ffeed4" i={1.3} r={r} far={16} sombra mole={0.3} /><Ambiente a={dia ? "manha" : "neutro"} i={0.4} /></>, nos: <><Cozinha t={c.t} dia={dia} hora={6} semVapor {...coz} />{nos}</>, ...s }; };
+export const naCozinha = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { coz?: Partial<React.ComponentProps<typeof Cozinha>>; dia?: number } = {}): Saida => { const { coz, dia = 1, alvo, r = 2.8, ...s } = o; return { arte: 2, vin: 0.25, ao: 0.25, cam, luz: <><Pele x={1} q={0.1} de={[-0.6, 2.6, 4.5]} /><hemisphereLight args={["#fff6f0", "#d8a08c", 0.98]} /><Dir dir={[-0.35, 0.9, 0.7]} alvo={alvo ?? cam.l} c="#ffeed4" i={1.05} r={r} far={16} sombra mole={0.3} /><Ambiente a={dia ? "manha" : "neutro"} i={0.4} /></>, nos: <><Cozinha t={c.t} dia={dia} hora={6} semVapor {...coz} />{nos}</>, ...s }; };
+/** a sombra de quem encosta no chão: o piso claro da cozinha engole a sombra da luz, e o pé boiava. `p` = [x, z] */
+let contatoM: THREE.MeshBasicMaterial | undefined; const CONTATO = new THREE.PlaneGeometry(1, 1);
+export const Contato: React.FC<{ p: [number, number]; r?: number; k?: number }> = ({ p, r = 0.3, k = 1 }) => { contatoM ??= new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, map: desenho("tp13-contato", 1, 1, 256, (g) => { const d = g.createRadialGradient(0, 0, 0.02, 0, 0, 0.5); d.addColorStop(0, "rgba(84,34,24,0.62)"); d.addColorStop(0.45, "rgba(84,34,24,0.34)"); d.addColorStop(1, "rgba(84,34,24,0)"); g.fillStyle = d; g.fillRect(-0.5, -0.5, 1, 1); }) }); return <mesh geometry={CONTATO} material={contatoM} position={[p[0], 0.006, p[1]]} rotation={[-Math.PI / 2, 0, 0]} scale={[2 * r, 2 * r * k, 1]} renderOrder={2} />; };
 /** o quarto dos dois; medidas em pecas/quarto/medidas.ts */
 export const noQuarto = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { q?: Partial<QuartoP>; hora?: "manha" | "noite" } = {}): Saida => { const { q, hora = "noite", alvo, r = 2.6, ...s } = o; return { arte: 2, vin: 0.3, ao: 0.3, cam, luz: <>{hora === "noite" ? <><Pele x={0.95} q={0.5} de={[-2.6, 1.9, 1.6]} /><hemisphereLight args={["#8f98ee", "#8a6496", 0.8]} /><Dir dir={[-0.35, 0.9, 0.95]} alvo={alvo ?? cam.l} c="#ffd6ac" i={1.0} r={r} far={16} sombra mole={0.3} /></> : <LuzQuarto hora={hora} alvo={alvo ?? cam.l} r={r} />}<Ambiente a={hora === "manha" ? "neutro" : "noite"} /></>, nos: <><Quarto t={c.t} hora={hora} {...q} />{nos}</>, ...s }; };
