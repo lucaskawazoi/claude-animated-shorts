@@ -27,16 +27,16 @@ void Cabide; void Pao; void B;
 export const O = -PI / 2, L0 = PI / 2, Y = 0.02;
 /** você, no meio da avenida, olhando para o oeste */
 export const EU1: V3 = [-206, Y, -2.8], ESC1: V3 = [-205.0, Y, -4.75], TRO1: V3 = [-205.7, Y, -1.15];
-const noite = { hora: 3, semGente: NINGUEM };
+export const noite = { hora: 3, semGente: NINGUEM };
 /** a rua dorme: só poste; uma janela aqui e ali */
-const ESCURA = 0.12;
+export const ESCURA = 0.12;
 
 // ---------------- a lua grande atrás dele (a da cidade fica fora do quadro, ao norte)
 const luaT = () => desenho("tp8-lua", 2, 2, 256, (g) => { const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, "#fffbe6"); q.addColorStop(0.62, "#fff0bd"); q.addColorStop(0.66, "rgba(255,240,189,0.55)"); q.addColorStop(0.72, "rgba(190,200,255,0.26)"); q.addColorStop(1, "rgba(150,165,255,0)"); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.fillStyle = "rgba(226,200,140,0.5)"; for (const [x, y, r] of [[-0.2, 0.16, 0.13], [0.18, -0.12, 0.17], [0.26, 0.24, 0.07], [-0.3, -0.22, 0.08], [0.02, 0.4, 0.06], [-0.05, -0.4, 0.09]]) { g.beginPath(); g.ellipse(x, y, r, r * 0.92, 0, 0, PI * 2); g.fill(); } });
 /** `p` = ponto do céu (longe), `r` = raio do disco com halo. Desenhada junto do céu: tudo passa na frente dela e a névoa não a apaga */
 export const Lua8: React.FC<{ cam: V3; az: number; el: number; r?: number }> = ({ cam, az, el, r = 0.17 }) => { const m = React.useMemo(() => { const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: luaT(), transparent: true, depthWrite: false, toneMapped: false, fog: false })); q.renderOrder = -20; q.frustumCulled = false; return q; }, []), D = 1500, d: V3 = [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)]; m.position.set(cam[0] + D * d[0], cam[1] + D * d[1], cam[2] + D * d[2]); m.lookAt(...cam); m.scale.setScalar(D * Math.tan(r) / 0.64); return <primitive object={m} />; };
 /** para onde a lua fica (azimute a partir do leste, +sul): logo atrás da cabeça do gigante visto da avenida */
-const AZ = PI + 0.09;
+export const AZ = PI + 0.09;
 
 // ---------------- o gigante
 const DOR = { ...F.triste, tears: 0 }, EM: V3 = [-322, -2, -13];
@@ -47,13 +47,13 @@ const levanta = (u: number): S => ({ p: seq(u, [[0, ENCOLHIDO()], [0.3, [DOR, { 
 /** passo de gigante: `x` = quantos metros já andou (um passo ≈ 20 m) */
 export const PASSO_G = PI / 20;
 export const caminha = (x: number, em: V3 = EM): S => ({ p: soma({ ...REST, ...DOR, ...anda(x * PASSO_G, 0.72) }, { np: 0.24, cp: 0.1, sh: -0.2, tu: 0.25 }), w: { pos: [em[0] - x, CHAO_G(em[0] - x, em[2]), em[2]], ry: O, k: KGIG } });
-const Go: React.FC<{ c: Ctx; cam: Cam; f: (u: number) => S; cai?: number; casas?: number; mato?: number }> = ({ c, cam, f, ...r }) => <Gigante c={c} cam={cam.p} at={(T) => f(T - (c.t - c.tt))} {...r} />;
+export const Go: React.FC<{ c: Ctx; cam: Cam; f: (u: number) => S; cai?: number; casas?: number; mato?: number }> = ({ c, cam, f, ...r }) => <Gigante c={c} cam={cam.p} at={(T) => f(T - (c.t - c.tt))} {...r} />;
 
 // ---------------- a fila: sai de trás de você pela avenida e dobra a esquina para o sul (todos de frente para quem filma do sudoeste)
 const ESQ = -176, POS = (() => { let s = 0; return FILA.map((f, i) => { const l = largura(f) * 0.94, c = s + l / 2; s += l; void i; return c; }); })();
 /** ponto da fila a `s` metros do começo; `vira` 0..1 = o corpo se virando para o oeste */
 const rota = (s: number, vira = 0): { p: V3; ry: number } => { const a = ESQ + 201.6, R = 1.6; if (s < a - R) return { p: [-201.6 + s, Y, -2.8], ry: -0.95 * vira }; if (s < a + R * 0.571) { const q = (s - (a - R)) / R; return { p: [ESQ - R + R * Math.sin(q), Y, -2.8 + R * (1 - Math.cos(q))], ry: -q - 0.0 * vira }; } return { p: [ESQ, Y, -2.8 + R + (s - (a + R * 0.571))], ry: -PI / 2 }; };
-const tique = (i: number, t: number) => 0.05 * Math.abs(Math.sin(t * (3.2 + 1.7 * rnd(i)) + i * 2.1));
+export const tique = (i: number, t: number) => 0.05 * Math.abs(Math.sin(t * (3.2 + 1.7 * rnd(i)) + i * 2.1));
 const naFila = (t: number, vira: (i: number) => number = () => 0, quica: (i: number) => number = () => 0) => (i: number) => { const q = rota(POS[i], vira(i)); return { p: [q.p[0], q.p[1] + tique(i, t) + quica(i), q.p[2]] as V3, ry: q.ry }; };
 
 // 1.1 · do chão da avenida: você, pequeno; a silhueta estala o joelho, levanta e tapa a lua
@@ -109,8 +109,8 @@ const a13 = (c: Ctx): SaidaC => { const u = sm(0.0, 0.95, c.tt), z = mix(FIM_F[2
 const retrato = (q: string, k = 0) => (c: Ctx) => { const i = FILA.findIndex((f, n) => n > 3 && f.q === q && rota(POS[n]).p[0] < ESQ - 3), P = rota(POS[i]).p, h = q === "telefone" ? 0.56 : 0.62, cam: Cam = { p: [P[0] - 0.35 + 0.1 * c.tt, h + 0.16, P[2] + 2.05 - 0.12 * c.tt], l: [P[0] + 0.03, h + 0.02, P[2]], fov: 36 }; return { cam, foco: 2.0, faixa: 1.0, boke: 2, acesa: ESCURA + 0.1, exp: 1.22, sombra: { p: P, r: 4 }, nos: <><pointLight position={[P[0] - 1.6, 1.9, P[2] + 2.2]} color="#fff0dc" intensity={6} distance={6} /><Fila t={c.t} onde={(n) => { const w = naFila(c.t)(n); return n === i ? { p: [w.p[0], Y + (k ? 0.05 * Math.abs(Math.sin(c.tt * 26)) : 0), w.p[2]], ry: 0.05 } : w; }} some={(n) => Math.abs(n - i) > 3} ol={(n) => (n === i ? [0.7 * Math.sin(c.tt * 5), 0] : [n < i ? 0.8 : -0.8, -0.1])} bo={(n) => (n === i ? 0.4 + 0.5 * Math.abs(Math.sin(c.tt * 9)) : 0.15)} br={0.25} /></> }; };
 
 // 1.8 · «muda de lado»: um a um, eles se viram para o gigante
-const TROPA: { q: NaFila; p: [number, number] }[] = [{ q: { q: "ralo", s: 0.95 }, p: [2.2, -7.6] }, { q: { q: "elevador", s: 0.9 }, p: [2.6, 2.4] }, { q: { q: "olhos", s: 0.95 }, p: [3.6, 5.3] }, { q: { q: "aranha", s: 1.0 }, p: [1.2, 4.1] }, ...Array.from({ length: 26 }, (_, i) => ({ q: { q: FILA[4 + i].q, s: FILA[4 + i].s } as NaFila, p: [5.4 + Math.floor(i / 7) * 2.0 + 0.5 * rnd(i), -7.6 + (i % 7) * 1.75 + (Math.floor(i / 7) % 2) * 0.8 - 0.2] as [number, number] }))];
-const Tropa: React.FC<{ c: Ctx; vira: (i: number) => number; pula?: (i: number) => number; ol?: [number, number]; bravo?: number }> = ({ c, vira, pula = () => 0, ol = [0, 0.1], bravo = 0 }) => <>{TROPA.map(({ q, p }, i) => { const v = vira(i); return <Um key={i} f={q} p={[EU1[0] + p[0], Y + tique(i, c.t) + pula(i), EU1[2] + p[1]]} ry={mix(O + (i % 2 ? 1.9 : -1.9), O, v)} t={c.t + i * 0.37} ol={v > 0.6 ? ol : [i % 2 ? -0.9 : 0.9, -0.1]} br={-0.6 * bravo} bo={0.2 + 0.7 * bravo} />; })}</>;
+export const TROPA: { q: NaFila; p: [number, number] }[] = [{ q: { q: "ralo", s: 0.95 }, p: [2.2, -7.6] }, { q: { q: "elevador", s: 0.9 }, p: [2.6, 2.4] }, { q: { q: "olhos", s: 0.95 }, p: [3.6, 5.3] }, { q: { q: "aranha", s: 1.0 }, p: [1.2, 4.1] }, ...Array.from({ length: 26 }, (_, i) => ({ q: { q: FILA[4 + i].q, s: FILA[4 + i].s } as NaFila, p: [5.4 + Math.floor(i / 7) * 2.0 + 0.5 * rnd(i), -7.6 + (i % 7) * 1.75 + (Math.floor(i / 7) % 2) * 0.8 - 0.2] as [number, number] }))];
+export const Tropa: React.FC<{ c: Ctx; vira: (i: number) => number; pula?: (i: number) => number; ol?: [number, number]; bravo?: number }> = ({ c, vira, pula = () => 0, ol = [0, 0.1], bravo = 0 }) => <>{TROPA.map(({ q, p }, i) => { const v = vira(i); return <Um key={i} f={q} p={[EU1[0] + p[0], Y + tique(i, c.t) + pula(i), EU1[2] + p[1]]} ry={mix(O + (i % 2 ? 1.9 : -1.9), O, v)} t={c.t + i * 0.37} ol={v > 0.6 ? ol : [i % 2 ? -0.9 : 0.9, -0.1]} br={-0.6 * bravo} bo={0.2 + 0.7 * bravo} />; })}</>;
 const a14 = (c: Ctx): SaidaC => { const v0 = T("1.8", "muda") - (c.t - c.tt), vv = (d: number) => sm(v0 + d, v0 + d + 0.24, c.tt), cam: Cam = { p: [-212.6 + 0.25 * c.tt, 2.35, -1.2], l: [-204.5, 1.15, -2.9], fov: 40 }; return { cam, foco: 8.5, faixa: 9, boke: 0.6, acesa: ESCURA + 0.1, exp: 1.2, sombra: { p: [-203, 0, -2.8], r: 11 }, nos: <><pointLight position={[-211, 5, 0]} color="#dfe2ff" intensity={46} distance={24} /><Tropa c={c} vira={(i) => vv(0.12 + i * 0.045)} ol={[0, 0.5]} />
   <Escuro p={ESC1} ry={mix(O + 1.2, O, vv(0))} t={c.t} manga={6} ol={[0, 0.4]} br={0.5} /><Trovao p={TRO1} ry={mix(O - 1.4, O, vv(0.06))} t={c.t} ol={[0, 0.5]} bo={0.3} /><Eu c={c} cam={cam} f={(u) => ({ p: P0(F.sorriso, { np: -0.12, gy: 0.4, ...both([0.3, -0.62, 0.14], "punho") }), w: { pos: EU1, ry: O + 0.02 * Math.sin(u) } })} q={1000} /></> }; };
 // «eles lutam por você»: o exército avança para a câmera, um pisão só

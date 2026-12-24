@@ -4,12 +4,13 @@ import * as THREE from "three";
 import { Cam, Ctx, Vivo } from "../v4/palco";
 import { Def, F, Pose, World, seq, solve } from "../v4/atuar";
 import { PI, V3, mix, mix3, sm } from "../v4/num";
+import { GEO, TM } from "../v4/malha";
 import { mundo } from "../v4/util-l2";
 import { DUDA, HEROI, LIA, TEO } from "../elenco/gente";
 import type { SaidaC } from "../cidade/cena";
 import type { Plano8 } from "./Ep";
 import { Chinelo, LuzCasa } from "./lugar-casa";
-import { EU_CASA, EU_RUA, LIA_PJ } from "./roupas";
+import { EU_CASA, EU_CUR, EU_RUA_CUR, LIA_PJ } from "./roupas";
 
 export type S = { p: Pose; w: World };
 export type At = (T: number) => S;
@@ -23,8 +24,10 @@ export const Gente: React.FC<{ d: Def; c: Ctx; cam: Cam; f: (u: number) => S } &
 export const Eu: React.FC<Omit<React.ComponentProps<typeof Gente>, "d"> & { d?: Def }> = ({ d = HEROI, ...r }) => <Gente d={d} seed={1} {...r} />;
 /** você em casa, de noite: moletom, calça de pijama e meia */
 export const EuCasa: typeof Eu = (r) => <Eu {...r} d={r.d ?? EU_CASA} />;
-/** você na rua às três da manhã: calça de pijama e tênis */
-export const EuRua: typeof Eu = (r) => <Eu {...r} d={r.d ?? EU_RUA} />;
+/** você na rua às três da manhã: calça de pijama e tênis (com o curativo) */
+export const EuRua: typeof Eu = (r) => <Eu {...r} d={r.d ?? EU_RUA_CUR} />;
+/** você de dia, da cena 4 (depois do conserto) em diante: o tênis direito tem o curativo na ponta */
+export const EuCur: typeof Eu = (r) => <Eu {...r} d={r.d ?? EU_CUR} />;
 export const Lia: React.FC<Omit<React.ComponentProps<typeof Gente>, "d"> & { d?: Def }> = ({ d = LIAP, ...r }) => <Gente d={d} seed={4} {...r} />;
 /** plano de rua (cidade inteira em volta). `o`: hora, lugar, deixas, sem, semGente… (`src/cidade/USO.md`) */
 export const pl = (id: string, t0: number, f: (c: Ctx) => SaidaC, o: Partial<Omit<Plano8, "id" | "t0" | "f">> = {}): Plano8 => ({ id: `m${id}`, t0, f, ...o });
@@ -49,7 +52,7 @@ export const SENTADA = (y = 0.42): Partial<Pose> => ({ ag: 0.9, f0: [0.06, y * 0
 /** a Lia de meia branca (o chinelo é objeto: `NosPes`) */
 export const LIAM: Def = LIA_PJ;
 /** calça os chinelos nos pés de alguém. `c` = cor de cada pé (0 = direito dela, −x); `null` = pé sem chinelo */
-export const NosPes: React.FC<{ d: Def; s: S; c?: [string | null, string | null] }> = ({ d, s, c = ["#ff8fc0", "#ff8fc0"] }) => { const j = solve(d, s.p, s.w), k = (s.w.k ?? d.k) * (d.lR / 0.095), ry = s.w.ry ?? 0; return <>{([0, 1] as const).map((i) => { if (!c[i]) return null; const a = j.ank[i].clone().applyMatrix4(j.root), pt = i ? s.p.p1 : s.p.p0; return <group key={i} position={[a.x, a.y - 0.085 * k, a.z]} rotation={[0, ry, 0]}><group rotation={[pt, 0, 0]}><Chinelo p={[0, -0.02 * k, 0.085 * k]} c={c[i]!} s={k * 1.75} /></group></group>; })}</>; };
+export const NosPes: React.FC<{ d: Def; s: S; c?: [string | null, string | null] }> = ({ d, s, c = ["#ff8fc0", "#ff8fc0"] }) => { const j = solve(d, s.p, s.w), k = (s.w.k ?? d.k) * (d.lR / 0.095), ry = s.w.ry ?? 0; return <>{([0, 1] as const).map((i) => { if (!c[i]) return null; const a = j.ank[i].clone().applyMatrix4(j.root), pt = i ? s.p.p1 : s.p.p0; return <group key={i} position={[a.x, a.y - 0.085 * k, a.z]} rotation={[0, ry, 0]}><group rotation={[pt, 0, 0]}><Chinelo p={[0, -0.03 * k, 0.07 * k]} c={c[i]!} s={k * 2.05} /><TM geo={GEO.sph} c={c[i]!} p={[0, 0.06 * k, 0.085 * k]} s={[0.21 * k, 0.17 * k, 0.12 * k]} ol={0.7} /><TM geo={GEO.sphM} c="#ffffff" p={[0, 0.145 * k, 0.1 * k]} s={0.055 * k} ol={0.6} /></group></group>; })}</>; };
 /** Lia de meia e chinelo, tudo junto */
 export const LiaCh: React.FC<Omit<React.ComponentProps<typeof Gente>, "d"> & { pes?: [string | null, string | null] }> = ({ pes, ...r }) => <><Gente d={LIAM} seed={4} {...r} /><NosPes d={LIAM} s={r.f(r.c.tt)} c={pes} /></>;
 /** deitado de costas, cabeça para trás do lado para onde aponta −(frente); rosto virado para a direita dele */

@@ -1,0 +1,54 @@
+// A corrente de monstros (cena 14 e 15): cada um segura o pé do outro, do seu pé até o bico do ganso. E o telhado onde ela escorrega.
+import React from "react";
+import * as THREE from "three";
+import { PI, V3, cl, mix, rnd } from "../v4/num";
+import { Seg, Traco, toonM } from "../v4/malha";
+import { Cx } from "../v4/mundo";
+import { solve } from "../v4/atuar";
+import { F } from "../v4/cena-util";
+import { P0 } from "../v4/util-l2";
+import { LIA } from "../elenco/gente";
+import { O } from "./c01";
+import { FILA, NaFila, Um } from "./medos2";
+import { Escuro } from "./medos";
+import { EU_RUA_CUR } from "./roupas";
+import { LIAP, S, naCara } from "./util8";
+
+type Elo = { f: NaFila; L: number };
+const m13 = (f: NaFila): Elo => ({ f, L: 1.32 * f.s });
+/** do seu pé para cima. `L` = quantos metros cada um ocupa, do pé dele à mão que segura o de cima */
+export const ELOS: Elo[] = [{ f: { q: "escuro", s: 0.85 }, L: 2.35 }, { f: { q: "trovao", s: 0.95 }, L: 1.3 }, { f: { q: "ralo", s: 0.8 }, L: 1.6 }, { f: { q: "elevador", s: 0.6 }, L: 2.0 }, { f: { q: "olhos", s: 0.72 }, L: 1.4 }, { f: { q: "aranha", s: 0.8 }, L: 1.2 }, ...FILA.slice(4, 32).map(m13), m13({ q: "meia", s: 0.8 })];
+const BASE = (() => { let s = 0; return ELOS.map((e) => { const a = s; s += e.L; return a; }); })();
+export const COMPR = BASE[BASE.length - 1] + ELOS[ELOS.length - 1].L;
+/** `curva(s)` = ponto do mundo a `s` metros do seu pé. `gira` = para onde a barriga deles olha (giro em volta da corrente). `de`/`ate` = quais elos desenhar */
+export const Corrente: React.FC<{ curva: (s: number) => V3; t: number; frente?: V3; de?: number; ate?: number; cara?: (i: number) => { ol?: [number, number]; br?: number; bo?: number; ab?: number }; balanca?: number }> = ({ curva, t, frente = [-1, 0, 0], de = 0, ate = ELOS.length, cara = () => ({}), balanca = 0.05 }) => <>{ELOS.map(({ f, L }, i) => { if (i < de || i >= ate) return null; const a = curva(BASE[i]), b = curva(BASE[i] + L), A = new THREE.Vector3(...a), up = new THREE.Vector3(...b).sub(A), len = up.length(); up.normalize(); const Z = new THREE.Vector3(...frente); Z.addScaledVector(up, -Z.dot(up)).normalize(); const X = new THREE.Vector3().crossVectors(up, Z), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, up, Z)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), balanca * 6 * Math.sin(t * 1.7 + i * 1.3))), e = new THREE.Euler().setFromQuaternion(q), H = len / f.s + 0.06;
+  return <Um key={i} f={f} p={a} r={[e.x, e.y, e.z]} t={t + i * 0.37} m0={[-0.13, H, 0.1]} m1={[0.13, H, 0.1]} h0="punho" h1="punho" br={0.8} bo={0.5} ab={1.15} ol={[0.5 * Math.sin(t * 2 + i), -0.6]} {...(f.q === "escuro" ? { manga: 6 } : {})} {...cara(i)} />; })}</>;
+void Escuro;
+
+// ---------------- o último telhado da cidade: casa do lado sul da avenida, em frente de onde estava o tênis
+/** beirada (calha) e cumeeira; `x0` = onde a corrente passa */
+export const CASA = { x0: -200.55, w: 9.9, yB: 6.35, zB: 3.95, yC: 10.9, zC: 10.6 };
+/** ponto da telha: `v` 0 = calha, 1 = cumeeira; `n` = quanto acima dela */
+export const noTelhado = (x: number, v: number, n = 0): V3 => { const dy = CASA.yC - CASA.yB, dz = CASA.zC - CASA.zB, L = Math.hypot(dy, dz); return [x, mix(CASA.yB, CASA.yC, v) + (n * dz) / L, mix(CASA.zB, CASA.zC, v) - (n * dy) / L]; };
+export const INCL = Math.atan2(CASA.yC - CASA.yB, CASA.zC - CASA.zB);
+const telhaG = (() => { const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 10, 1, false, -PI / 2, PI); g.rotateX(PI / 2); return g; })();
+const CT = ["#e8694a", "#d95a3e", "#f07c58", "#c94f38"];
+/** telhas em fileiras, a calha e a cumeeira. `solta(i, j)` 0..1 = a telha pulou */
+export const Telhado: React.FC<{ solta?: (x: number, v: number) => number }> = ({ solta = () => 0 }) => { const NX = 24, NV = 15, m = React.useMemo(() => { const q = new THREE.InstancedMesh(telhaG, toonM("#ffffff", "body"), NX * NV); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; const c = new THREE.Color(); for (let i = 0; i < NX * NV; i++) q.setColorAt(i, c.set(CT[Math.floor(rnd(i * 3.1) * 4)])); return q; }, []);
+  const o = React.useMemo(() => { const q = new THREE.InstancedMesh(telhaG, new THREE.MeshBasicMaterial({ color: "#2a1b3d", side: THREE.BackSide }), NX * NV); q.frustumCulled = false; return q; }, []), M = new THREE.Matrix4(), Qd = new THREE.Quaternion(), P = new THREE.Vector3(), S3 = new THREE.Vector3(), lt = CASA.w / NX, lv = Math.hypot(CASA.yC - CASA.yB, CASA.zC - CASA.zB) / NV;
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NV; j++) { const x = CASA.x0 + 0.35 + (i - NX / 2 + 0.5) * lt, v = (j + 0.5) / NV, k = solta(x, v), p = noTelhado(x, v, 0.02 + 0.5 * k); P.set(...p); Qd.setFromEuler(new THREE.Euler(-INCL + 0.06 - 1.2 * k, 0.5 * k * (rnd(i + j) - 0.5), 1.4 * k * (rnd(i * 3 + j) - 0.5), "YXZ")); m.setMatrixAt(i * NV + j, M.compose(P, Qd, S3.set(lt * 1.12, 0.17, lv * 1.18))); o.setMatrixAt(i * NV + j, M.compose(P, Qd, S3.set(lt * 1.22, 0.215, lv * 1.24))); } m.instanceMatrix.needsUpdate = o.instanceMatrix.needsUpdate = true;
+  const xa = CASA.x0 + 0.35 - CASA.w / 2, xb = CASA.x0 + 0.35 + CASA.w / 2; return <><primitive object={m} dispose={null} /><primitive object={o} dispose={null} /><mesh position={noTelhado((xa + xb) / 2, 0.5, -0.1)} rotation={[-INCL + PI / 2, 0, 0]} receiveShadow><planeGeometry args={[CASA.w, 8.1]} /><meshToonMaterial color="#a8432f" side={THREE.DoubleSide} /></mesh>
+    <Traco.Provider value={0.025}><Seg a={[xa, CASA.yB - 0.12, CASA.zB - 0.12]} b={[xb, CASA.yB - 0.12, CASA.zB - 0.12]} r={0.1} c="#fff4e2" /><Seg a={[xa, CASA.yC + 0.05, CASA.zC]} b={[xb, CASA.yC + 0.05, CASA.zC]} r={0.17} c="#c94f38" />{[-1, 1].map((k) => <Seg key={k} a={[k < 0 ? xa : xb, CASA.yB - 0.1, CASA.zB]} b={[k < 0 ? xa : xb, CASA.yC, CASA.zC]} r={0.1} c="#fff4e2" />)}</Traco.Provider></>; };
+export const Chamine: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => <Traco.Provider value={0.03}><group position={p} scale={s}><Cx s={[0.8, 1.8, 0.8]} p={[0, 0.7, 0]} c="#b5654a" rd={0.05} mk="body" /><Cx s={[1.0, 0.18, 1.0]} p={[0, 1.62, 0]} c="#fff4e2" rd={0.05} mk="body" /></group></Traco.Provider>;
+/** a corrente pendurada na calha: sobe reta do seu pé até a beirada e segue deitada pela telha até o ganso */
+export const pelaCalha = (pe: V3) => (s: number): V3 => { const y0 = pe[1], topo = CASA.yB + 0.32, h = topo - y0; if (s < h) { const u = s / h; return [mix(pe[0], CASA.x0, u), y0 + s, mix(pe[2], CASA.zB - 0.42, Math.min(1, u * 1.4))]; } const v = (s - h) / Math.hypot(CASA.yC - CASA.yB, CASA.zC - CASA.zB); return noTelhado(CASA.x0, v, 0.32); };
+
+// ---------------- você de cabeça para baixo, nariz com nariz
+export const LIA15: V3 = [-201.2, 0.15, 3.42], CHAO15 = 0.15;
+const cabY = (d: typeof LIA, s: S) => naCara(d, s, [0, 0, 0])[1];
+const LIA_Y = cabY(LIAP, { p: P0(F.neutro, {}), w: { pos: LIA15, ry: PI / 2 } });
+/** `dy` = quanto acima do ponto de parada; a cabeça para na altura da dela */
+export const aoContrario = (p: any, dy = 0, dx = 0, ry = O): S => { const pose = P0(F.neutro, { fz: PI, f0: [0.0, 0.0, 0.0], f1: [0.16, 0.24, 0.34], p1: 0.5, m0: [0.28, 0.86, 0.1], m1: [0.28, 0.86, 0.1], h0: "solta", h1: "solta", tu: 0.1, ...p }), s0: S = { p: { ...P0(F.neutro, { fz: PI }) }, w: { pos: [CASA.x0 + dx, 0, 3.42], ry } }, y = cabY(EU_RUA_CUR, s0); return { p: pose, w: { pos: [CASA.x0 + dx, LIA_Y - y + dy, 3.42], ry } }; };
+/** tornozelo que o escuro segura */
+export const peDele = (s: S): V3 => { const j = solve(EU_RUA_CUR, s.p, s.w), v = j.ank[0].clone().applyMatrix4(j.root); return [v.x, v.y, v.z]; };
+void cl;

@@ -1,6 +1,7 @@
 // TP8 · guarda-roupa: de noite (você: moletom, calça de pijama e meia; a Lia: pijama de patinho) e de piscina (camisa de lycra, bermuda e pé descalço).
 // Só troca as peças de `pessoa`: esqueleto, rosto e cabelo continuam os do elenco.
 import React from "react";
+import * as THREE from "three";
 import type { Def, Pessoa } from "../v4/atuar";
 import { GEO, TM } from "../v4/malha";
 import { PI, rnd } from "../v4/num";
@@ -35,4 +36,20 @@ export const praia = (d: Def, o: { cam: string; faixa: string; short: string; k?
   pessoa: { ...d.pessoa!, blusa: m(`lycra-${k}`, 2, liso(o.cam, 2, [o.faixa, -0.08, 0.16])), manga: m(`lycram-${k}`, 1, liso(o.cam)), punho: m(`lycrap-${k}`, 1, liso(o.faixa)), perna: m(`berm-${k}`, 1, bermuda(o.short, d.skin)), Barra: undefined, Peito: undefined, Gola: gola(o.cam, o.faixa), Pe: PeNu, folga: undefined } }; };
 export const EU_PISCINA = praia(HEROI, { cam: "#1fb59c", faixa: "#ff9f43", short: "#ff6f5e", k: "eu" });
 export const LIA_PISCINA = praia(LIA, { cam: "#ff8fc0", faixa: "#ffffff", short: "#8f82e0", k: "lia" });
-void React;
+
+// ---------------- o curativo na ponta do tênis (a Lia põe na cena 4; dali em diante ele nunca mais sai, e o gigante também tem)
+/** faixa curva colada na biqueira: elipsoide do bico (centro 0, −0,036, 0,186) um pouco maior, com espessura */
+const faixaG = (() => { const N = 20, M = 6, R = [0.106, 0.061, 0.092], pt = (u: number, v: number, f: number): [number, number, number] => { const a = u * 1.02, b = 0.62 + 0.42 * u * 0.55 + v * (0.3 - 0.07 * Math.max(0, Math.abs(u) - 0.8) * 5), c = Math.cos(b); return [Math.sin(a) * c * R[0] * f, Math.sin(b) * R[1] * f, Math.cos(a) * c * R[2] * f]; }, P: number[] = [], UV: number[] = [], I: number[] = [];
+  for (const f of [1.05, 0.99]) for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) { P.push(...pt((i / N) * 2 - 1, (j / M) * 2 - 1, f)); UV.push(i / N, j / M); } const W = M + 1, S = (N + 1) * W, q = (a: number, b: number, c: number, d: number) => I.push(a, b, c, a, c, d);
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * W + j; q(a, a + W, a + W + 1, a + 1); q(S + a, S + a + 1, S + a + W + 1, S + a + W); } for (let i = 0; i < N; i++) { const a = i * W, b = a + M; q(S + a, S + a + W, a + W, a); q(b, b + W, S + b + W, S + b); } for (let j = 0; j < M; j++) { const b = N * W + j; q(S + j, j, j + 1, S + j + 1); q(b, S + b, S + b + 1, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals(); return g; })();
+/** curativo cor de creme com um coração torto de giz de cera: foi ela que desenhou */
+const faixaT = () => tecido("tp8-faixa", 2, 1, 512, (g) => { g.fillStyle = "#ffd79a"; g.fillRect(-1, -0.5, 2, 1); g.fillStyle = "#ffe9c4"; g.fillRect(-0.36, -0.5, 0.72, 1); g.fillStyle = "#c98a4a"; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { g.beginPath(); g.arc(s * (0.48 + i * 0.12), -0.32 + j * 0.16, 0.024, 0, PI * 2); g.fill(); } g.strokeStyle = "#ff4f6d"; g.lineCap = "round"; for (let k = 0; k < 3; k++) { g.lineWidth = 0.05; g.beginPath(); for (let a = 0; a <= 1.02; a += 0.03) { const t = a * PI * 2, x = 0.017 * (13 * Math.sin(t) - 0) * Math.abs(Math.sin(t)) ** 1.2 * (1 - 0.18 * k) + 0.02, y = -0.0185 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * (1 - 0.16 * k); g.lineTo(x + 0.008 * Math.sin(a * 40 + k), y); } g.stroke(); } }, lona, 0.4);
+/** o curativo no espaço do pé (multiplique por `d.lR / 0,095`) */
+export const CurativoTenis: React.FC<{ s?: number }> = ({ s = 1 }) => <group position={[0, -0.036, 0.186]} scale={s}><TM geo={faixaG} c="#ffffff" mat={faixaT()} ol={0.45} /></group>;
+/** o pé que tem o curativo: 0 = o direito dele (−x) */
+export const PE_CUR = 0;
+/** a mesma pessoa, com o curativo na ponta do tênis direito */
+export const comCurativo = (d: Def): Def => { const Pe0 = d.pessoa!.Pe!; return { ...d, id: `${d.id}-cur`, pessoa: { ...d.pessoa!, Pe: (q) => <><Pe0 {...q} />{q.i === PE_CUR ? <group scale={q.d.lR / 0.095}><CurativoTenis /></group> : null}</> } }; };
+/** você de dia, da cena 4 em diante; e na rua de madrugada (cenas 1, 11 a 15) */
+export const EU_CUR = comCurativo(HEROI), EU_RUA_CUR = comCurativo(EU_RUA);

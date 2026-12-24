@@ -11,7 +11,7 @@ import { Aranha, Boca, Braco, Elevador, Escuro, MedoP, Olho, Olhos, Ralo, Trovao
 
 const Base: React.FC<MedoP & { traco: number; children: React.ReactNode }> = ({ p = [0, 0, 0], ry = 0, r, s = 1, t = 0, treme = 0, traco, children }) => (<group position={[p[0] + 0.02 * treme * Math.sin(t * 61), p[1], p[2]]} rotation={r ?? [0, ry, 0]} scale={s}><Traco.Provider value={traco * s}>{children}</Traco.Provider></group>);
 const V = (a: V3) => new THREE.Vector3(...a);
-const Tb: React.FC<{ a: V3; b: V3; m: V3; r: [number, number]; c: string; mat?: THREE.Material }> = ({ a, b, m, r, c, mat }) => { const tb = useTubo(20, 14); tb.set(dobra(V(a), V(m), V(b), 20, 0.7), (u) => { const q = mix(r[0], r[1], u); return [q, q]; }, new THREE.Vector3(0, 0, 1)); return <TM geo={tb.g} c={c} mat={mat} />; };
+export const Tb: React.FC<{ a: V3; b: V3; m: V3; r: [number, number]; c: string; mat?: THREE.Material }> = ({ a, b, m, r, c, mat }) => { const tb = useTubo(20, 14); tb.set(dobra(V(a), V(m), V(b), 20, 0.7), (u) => { const q = mix(r[0], r[1], u); return [q, q]; }, new THREE.Vector3(0, 0, 1)); return <TM geo={tb.g} c={c} mat={mat} />; };
 
 // ---------------- 7 · A ALTURA: mora na ponta do trampolim. Duas pernas de escada sem fim, corpo de boia, touca de natação e os olhos bem fechados ----------------
 const DEG = new THREE.CapsuleGeometry(0.5, 1, 4, 10), ALT_C = "#ff5f7d", ALT_2 = "#ffd23f";

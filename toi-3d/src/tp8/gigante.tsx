@@ -8,11 +8,12 @@ import { PI, V3, cl, rnd, sm } from "../v4/num";
 import { GEO, TM, Traco, toonM } from "../v4/malha";
 import { copaG } from "../cidade/arvore";
 import { HEROI } from "../elenco/gente";
+import { comCurativo } from "./roupas";
 import type { At, S } from "./util8";
 
 export const ESC = 60, KGIG = HEROI.k * ESC;
 /** as cores dele, puxadas para mato: de longe, colina de outono; de perto, o seu moletom */
-export const GIG: Def = { ...HEROI, id: "gigante", top: "#2f9c82", topD: "#237a66", legs: "#4b6a5a", hairC: "#e08a2e", hairD: "#b8651c" };
+export const GIG: Def = comCurativo({ ...HEROI, id: "gigante", top: "#2f9c82", topD: "#237a66", legs: "#4b6a5a", hairC: "#e08a2e", hairD: "#b8651c" });
 export const SENTADO_EM: V3 = [-318, -2, -14];
 /** de costas para a cidade (que fica a leste): ele olha para o oeste */
 export const RY_COSTAS = -PI / 2;
@@ -33,7 +34,7 @@ const Mato: React.FC<{ d: Def; s: S; cai: number; quantas?: number }> = ({ d, s,
 const Casinhas: React.FC<{ d: Def; s: S; n?: number }> = ({ d, s, n = 7 }) => { const j = solve(d, s.p, s.w), k = s.w.k ?? d.k, e = 0.055 * k; return <Traco.Provider value={0.0022 * k}>{Array.from({ length: n }, (_, i) => { const a = PI + (i / (n - 1) - 0.5) * 2.1, r = d.girth * 0.455, v = new THREE.Vector3(Math.sin(a) * r, 0.02 + 0.03 * rnd(i), Math.cos(a) * r).applyQuaternion(j.qp).add(j.pel).applyMatrix4(j.root); return <group key={i} position={[v.x, v.y, v.z]} rotation={[0, i * 1.3, 0]} scale={e}><TM geo={CASA} c={["#ffe2ad", "#ffc4a8", "#d8f0ff"][i % 3]} p={[0, 0.3, 0]} s={[0.7, 0.6, 0.6]} /><TM geo={GEO.cone} c="#e8694a" p={[0, 0.8, 0]} s={[1.1, 0.5, 1.0]} />{[-0.18, 0.18].map((x) => [1, -1].map((z) => <mesh key={`${x}${z}`} position={[x, 0.32, z * 0.305]} rotation={[0, z < 0 ? PI : 0, 0]}><planeGeometry args={[0.18, 0.22]} /><meshBasicMaterial color="#ffd86a" toneMapped={false} /></mesh>))}</group>; })}</Traco.Provider>; };
 const CASA = new THREE.BoxGeometry(1, 1, 1);
 /** o gigante. `at` = pose e lugar no relógio do filme; `cai` = segundos desde que se levantou (árvores caindo); `mato` 0 tira tudo */
-export const Gigante: React.FC<{ c: Ctx; cam: V3; at: At; d?: Def; cai?: number; mato?: number; casas?: number; q?: number; lod?: 0 | 1 | 2 }> = ({ c, cam, at, d = GIG, cai = -1, mato = 1, casas = 7, q = 1600, lod = 0 }) => { const s = at(c.t); return <><Vivo d={d} at={at} t={c.t} t0={c.t - c.tt} cam={cam} q={q} seed={9} lod={lod} semMola ol={0.6} />{mato > 0 ? <Mato d={d} s={s} cai={cai} quantas={Math.round(N_ARV * cl(mato))} /> : null}{casas > 0 && cai < 2.5 ? <Casinhas d={d} s={s} n={casas} /> : null}</>; };
+export const Gigante: React.FC<{ c: Ctx; cam: V3; at: At; d?: Def; cai?: number; mato?: number; casas?: number; q?: number; lod?: 0 | 1 | 2; /** 0 = sem respirar nem piscar sozinho (há alguém preso nele) */ vida?: number }> = ({ c, cam, at, d = GIG, cai = -1, mato = 1, casas = 7, q = 1600, lod = 0, vida = 1 }) => { const s = at(c.t); return <><Vivo d={d} at={at} t={c.t} t0={c.t - c.tt} cam={cam} q={q} seed={9} lod={lod} semMola ol={0.6} vida={vida} />{mato > 0 ? <Mato d={d} s={s} cai={cai} quantas={Math.round(N_ARV * cl(mato))} /> : null}{casas > 0 && cai < 2.5 ? <Casinhas d={d} s={s} n={casas} /> : null}</>; };
 /** o morro parado, para aparecer no fundo de qualquer plano da cidade */
 export const Morro8: React.FC<{ c: Ctx; cam: V3; cres: number; em?: V3 }> = ({ c, cam, cres, em }) => <Gigante c={c} cam={cam} at={() => ({ p: ENCOLHIDO({ br: 0.05 * Math.sin(c.t * 0.8) }), w: morroW(cres, em) })} q={400} lod={1} casas={cres > 0.4 ? 7 : 0} mato={cres > 0.15 ? 1 : 0.4} />;
 void sm;
