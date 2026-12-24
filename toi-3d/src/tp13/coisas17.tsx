@@ -9,6 +9,7 @@ import type { Def } from "../v4/cena-util";
 import type { SaidaC } from "../cidade/cena";
 import { ancora } from "../cidade/mapa";
 import { alto } from "../cidade/terreno";
+import { chaoEm } from "../pecas/rua/serra";
 import { arbusto } from "../cidade/lugares/casa-coisas";
 import { Peca } from "../cidade/lugares/rio-coisas";
 import { P, superficie } from "../pecas/formas";
@@ -20,7 +21,8 @@ import type { Plano13 } from "./util";
 /** uma clareira na serra, com a cidade inteira lá embaixo: +z desce para a cidade, −z sobe. O zero é o chão do meio */
 const X0 = 224, Z0 = -364, G = -0.6, Y0 = alto(X0, Z0), C = Math.cos(G), S = Math.sin(G);
 export const SERRA = ancora([X0, Y0, Z0], G), NA_SERRA: Partial<Plano13> = { cidade: true, hora: 7.5, lugar: SERRA, sem: ["transito", "passeio"] };
-export const ch = (x: number, z: number) => alto(X0 + x * C + z * S, Z0 - x * S + z * C) - Y0;
+/** a altura do chão DESENHADO (a malha tem célula de 7 m): pela conta, o pé entrava até 0,31 na grama */
+export const ch = (x: number, z: number) => chaoEm(X0 + x * C + z * S, Z0 - x * S + z * C)[0] - Y0;
 export const no = (x: number, z: number, dy = 0): V3 => [x, ch(x, z) + dy, z];
 /** quanto o chão desce para a frente (rad): quem anda ladeira abaixo pende para trás */
 export const LADEIRA = Math.atan(-(ch(0, 6) - ch(0, -6)) / 12);
