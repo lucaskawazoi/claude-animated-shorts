@@ -5,6 +5,7 @@ import { Colher } from "../../v4/coisas-l2";
 import { Pao } from "../../v4/coisas-l3";
 import { CopoLeite } from "../../v4/festa-l2";
 import { CopoNovo, Pires, PratoNovo } from "./louca";
+import { FatiaPudim, FormaPudim, PudimNovo, PudimVazio } from "./feita";
 import { FatiaPao, Migalhas, PaoFrances } from "./pao";
 import { ColherNova, FacaNova, GarfoNovo } from "./talher";
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
@@ -15,5 +16,9 @@ export const PECAS: Peca[] = [
   { nome: "pao", cx: [0.22, 0.06, 0.16], alto: 0.42, nova: () => <><PaoFrances p={[-0.03, 0, -0.035]} r={[0, 0.35, 0]} /><PaoFrances p={[0.045, 0, 0.05]} r={[0, -0.2, 0]} ate={0.62} sem={2} migalha /></>, hoje: () => <Pao p={[0, 0.06, 0]} /> },
   { nome: "fatia", cx: [0.13, 0.13, 0.04], alto: 0.16, ry: 0.35, nova: () => <><FatiaPao p={[0, 0.063, 0]} mordida /><Migalhas p={[0.02, 0, 0.04]} /></>, hoje: () => <Pao p={[0, 0.063, 0]} mordida /> },
   { nome: "talher", cx: [0.2, 0.02, 0.12], alto: 0.75, ry: 0.2, nova: () => <><GarfoNovo p={[0, 0, -0.035]} /><ColherNova p={[0.05, 0.0105, 0.005]} /><FacaNova p={[0, 0, 0.042]} /></>, hoje: () => <><Garfo p={[0, 0, -0.035]} /><Colher p={[0.05, 0.0105, 0.005]} /></> },
+  { nome: "pudim", cx: [0.26, 0.075, 0.26], alto: 0.5, nova: () => <PudimNovo /> },
+  { nome: "pudimfatia", cx: [0.4, 0.075, 0.26], c: [0.07, 0.037, 0], alto: 0.5, nova: () => <><PudimNovo fatias={2} /><PratoNovo p={[0.225, 0, 0.05]} s={0.75} sem={4} c="#e0463c" dono="lia" /><FatiaPudim p={[0.215, 0.0042, 0.05]} r={[0, 0.7, 0]} /></> },
+  { nome: "pudimvazio", cx: [0.3, 0.05, 0.26], alto: 0.75, nova: () => <PudimVazio /> },
+  { nome: "forma", cx: [0.2, 0.08, 0.2], alto: 0.55, nova: () => <FormaPudim /> },
 ];
 void Pires;
