@@ -21,7 +21,7 @@ export const EU = m(HEROI, { k: 0.08, dono: "ele" }), LIA9 = m(LIA, { k: 0.62, d
 const MAE_ = m(MAE, { k: 0.12, dono: "mae" }), AVO_ = m(AVO, { k: 0.3, dono: "vo" }), GIL_ = m(GIL, { k: 0.5 }), NORA_ = m(NORA, { k: 0.4 });
 export const Mae9: React.FC<any> = (p) => <Mae {...p} d={MAE_} />, Avo9: React.FC<any> = (p) => <AvoE {...p} d={AVO_} />, Gil9: React.FC<any> = (p) => <GilE {...p} d={GIL_} />, Nora9: React.FC<any> = (p) => <NoraE {...p} d={NORA_} />;
 /** o cobrador, dono da companhia: comprido, gravata, bigode bem penteado. Ponteiro no zero, teia de aranha, a chave no pescoço */
-const COB: Def = { ...MAGICO, id: "cobrador9", pessoa: corpoTurma("cobrador9"), k: 0.6, girth: 0.86, leg: 0.98, torso: 1, kind: "jacket", top: "#6a4a8c", topD: "#e2b04a", legs: "#4a3566", shoe: "#2a1c3a", hair: "topo", hairC: "#d8dbe8", hairD: "#a2a7bd", glasses: undefined, face: { ...MAGICO.face, stache: "#c6cadb" } as Def["face"] } as Def;
+export const COB: Def = { ...MAGICO, id: "cobrador9", pessoa: corpoTurma("cobrador9"), k: 0.6, girth: 0.86, leg: 0.98, torso: 1, kind: "jacket", top: "#6a4a8c", topD: "#e2b04a", legs: "#4a3566", shoe: "#2a1c3a", hair: "topo", hairC: "#d8dbe8", hairD: "#a2a7bd", glasses: undefined, face: { ...MAGICO.face, stache: "#c6cadb" } as Def["face"] } as Def;
 export const COBRADOR = m(COB, { k: 0, teia: true, chave: 1 });
 /** ele quarenta anos atrás, sem medidor */
 export const COBRADOR_MOCO: Def = { ...COB, id: "cobrador-moco9", top: "#d8763a", legs: "#3b5a8c", hairC: "#4a2a1a", hairD: "#2f1a10", face: { ...COB.face, stache: "#4a2a1a" } as Def["face"] } as Def;
