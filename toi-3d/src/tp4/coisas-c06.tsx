@@ -1,5 +1,7 @@
 // A FEIRA da cena 6: a mesma feira da cidade, com a banca de tomate da dona Nora, um corredor de barracas cujo toldo levanta como saia, a pirâmide que treme e a gente que pula.
 // Tudo é função do tempo `t` e do instante do susto `u` (segundos desde que a vaca entrou; negativo = feira normal). Congelar a cena = passar `t` e `u` parados.
+export { ChapeuFlor } from "../pecas/miudos/miudos";
+import { ChapeuFlor } from "../pecas/miudos/miudos";
 import React from "react";
 import { arte2 } from "../pecas/arte";
 import { BancaNova, Caixote } from "../pecas/feira/banca";
@@ -88,7 +90,6 @@ export const Pedras: React.FC<{ n: number; onde: (i: number) => { p: V3; h: numb
 const melG = (o: Obra) => { o.esf([0, 0, 0], [0.62, 0.44, 0.46], "#6fcf5a", { ol: 0.018 }, true); for (let i = 0; i < 7; i++) { const a = (i * 2 * PI) / 7; o.esf([0, 0.198 * Math.cos(a), 0.206 * Math.sin(a)], [0.55, 0.058, 0.058], "#1f6a35", { ol: 0 }); } o.barra([0.3, 0.02, 0], [0.38, 0.07, 0], 0.018, "#8a5a34", { ol: 0.006 }, 6); };
 export const Melancia: React.FC<{ p: V3; ry?: number; rz?: number; rx?: number; k?: number }> = ({ p, ry = 0, rz = 0, rx = 0, k = 1 }) => arte2() ? <MelanciaN p={p} r={[rx, ry, rz]} s={k} sem={0} /> : <Repete nome="melancia-c6" f={melG} n={1} onde={() => ({ p, ry, rz, rx, k })} />;
 /** chapéu de palha com margaridas: `n` = quantas flores sobraram. Origem no centro da cabeça (raio 0,5) */
-export const ChapeuFlor: React.FC<{ n?: number }> = ({ n = 5 }) => <group position={[0, 0.3, -0.04]} rotation={[-0.12, 0, 0.05]}><TM geo={GEO.cyl} c="#f3cf7a" s={[1.36, 0.045, 1.36]} /><TM geo={GEO.sphM} c="#f3cf7a" p={[0, 0.1, 0]} s={[0.86, 0.56, 0.86]} /><TM geo={GEO.cyl} c="#e0447f" p={[0, 0.07, 0]} s={[0.88, 0.09, 0.88]} />{Array.from({ length: n }, (_, i) => { const a = 0.5 + i * 0.62; return <Flor key={i} p={[0.47 * Math.cos(a), 0.12 + 0.03 * (i % 2), 0.47 * Math.sin(a)]} ry={PI / 2 - a} s={0.3} c={["#ffffff", "#ffd23f", "#ff9ac6"][i % 3]} />; })}</group>;
 export const Flor: React.FC<{ p: V3; ry?: number; r?: V3; s?: number; c?: string; cabo?: number }> = ({ p, ry = 0, r, s = 0.2, c = "#ffffff", cabo = 0 }) => <group position={p} rotation={r ?? [0, ry, 0]} scale={s}>{Array.from({ length: 8 }, (_, i) => { const a = (i * PI) / 4; return <TM key={i} geo={GEO.sphL} c={c} p={[0.3 * Math.cos(a), 0.3 * Math.sin(a), 0]} r={[0, 0, a]} s={[0.42, 0.24, 0.12]} ol={0.7} />; })}<TM geo={GEO.sphM} c="#ffb52e" s={[0.34, 0.34, 0.24]} ol={0.7} />{cabo ? <Seg a={[0, -0.1, -0.05]} b={[0.05, -cabo, -0.1]} r={0.04} c="#4fae52" /> : null}</group>;
 
 // ---------------------------------------------------------------- quem faz a feira

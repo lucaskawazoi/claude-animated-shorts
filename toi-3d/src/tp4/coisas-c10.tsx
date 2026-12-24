@@ -2,9 +2,10 @@
 import { arte2 } from "../pecas/arte";
 import { Ambiente } from "../pecas/luz";
 import { BancaNova } from "../pecas/feira/banca";
-import { CasacoNovo, ConeNovo, PosteNovo, ToucaNova } from "../pecas/noite/noite";
+import { CasacoNovo, PosteNovo, ToucaNova } from "../pecas/noite/noite";
 import { EscadaNova } from "../pecas/sino/escada";
 import { LUGAR, Onibus10 as OnibusN, paraTP4 } from "../pecas/parque/onibus";
+export { Bilhete, Cone } from "../pecas/miudos/miudos";
 import React from "react";
 import * as THREE from "three";
 import { AVO } from "../elenco/adultos";
@@ -113,13 +114,10 @@ const MOT_N = paraTP4(LUGAR.motorista), MOT_D: V3 = [MOT_N[0] - 2.42, MOT_N[1] -
 /** arte 2: o ônibus da peça (src/pecas/parque), com a mesma régua de janelas, porta e piso; o motorista continua sendo daqui */
 export const Onibus10: React.FC<On10> = (q) => { if (!arte2()) return <Onibus10V {...q} />; const { p, ry = 0, t, t0, cam, motor, semMotorista, lod, children } = q, lc = ancora(p, ry).de(cam);
   return <OnibusN {...q}>{semMotorista ? null : <group position={MOT_D}><Vivo d={MOTORISTA} at={motor ?? ((T: number): S => ({ p: { ...REST, ...F.tedio, ag: 0.62, m0: [0.02, -0.18, 0.72], m1: [0.02, -0.18, 0.72], h0: "punho", h1: "punho", f0: [0.1, 0, 0.5], f1: [0.1, 0, 0.5], nr: 0.03 * Math.sin(T * 2) } as Pose, w: { pos: [2.42, PISO + 0.02, -0.46], ry: PI / 2 } }))} t={t} t0={t0} cam={lc} q={500} seed={5} lod={lod} cabeca={<Quepe c="#26306e" d="#ffd23f" />} /></group>}{children}</OnibusN>; };
-export const Bilhete: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <group position={p} rotation={r} scale={s}><Cx s={[0.3, 0.17, 0.014]} c="#ff9a3a" rd={0.02} mk="body" /><Cx s={[0.2, 0.09, 0.02]} c="#fff4d6" rd={0.01} noOl /><TM geo={GEO.sphL} c="#e8453b" p={[0.05, 0, 0.012]} s={[0.05, 0.05, 0.01]} noOl /></group>;
 
 // ---------------------------------------------------------------- o poste fino demais, o cone, a banca fechada
 const PosteFino1: React.FC<{ p: V3; t: number }> = ({ p, t }) => <group position={p}><Traco.Provider value={0.014}><TM geo={GEO.cyl} c="#46416a" p={[0, 0.1, 0]} s={[0.34, 0.2, 0.34]} /><Seg a={[0, 0.1, 0]} b={[0, 3.15, 0]} r={0.055} c="#5b5680" /><TM geo={GEO.cone} c="#46416a" p={[0, 3.34, 0]} s={[0.56, 0.26, 0.56]} /><TM geo={GEO.sphM} c="#fff0b8" mat={emis("#ffe9a0")} p={[0, 3.18, 0]} s={[0.3, 0.26, 0.3]} /><Facho p={[0, 3.2, 0]} r={[PI / 2, 0, 0]} L={3.1} w={1.5} k={0.3 + 0.03 * Math.sin(t * 23)} /></Traco.Provider><pointLight position={[0, 2.95, -0.1]} color="#ffd890" intensity={5} distance={5} decay={1.4} /></group>;
 export const PosteFino: React.FC<{ p: V3; t: number }> = (p) => arte2() ? <><PosteNovo {...p} /><group position={p.p}><Facho p={[0, 3.2, 0]} r={[PI / 2, 0, 0]} L={3.1} w={1.5} k={0.3 + 0.03 * Math.sin(p.t * 23)} /><pointLight position={[0, 2.95, -0.1]} color="#ffd890" intensity={5} distance={5} decay={1.4} /></group></> : <PosteFino1 {...p} />;
-const Cone1: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 0.55 }) => <group position={p} rotation={r} scale={s}><Cx s={[0.72, 0.07, 0.72]} p={[0, 0.035, 0]} c="#ff7a2a" rd={0.03} mk="body" /><TM geo={GEO.cone} c="#ff7a2a" p={[0, 0.55, 0]} s={[0.56, 1.0, 0.56]} /><TM geo={GEO.cyl} c="#ffffff" p={[0, 0.5, 0]} s={[0.33, 0.14, 0.33]} ol={0.6} /></group>;
-export const Cone: React.FC<{ p: V3; r?: V3; s?: number }> = (p) => arte2() ? <ConeNovo {...p} /> : <Cone1 {...p} />;
 /** banca de madeira coberta para a noite: balcão, dois paus, caixotes */
 const Banca1: React.FC<{ p: V3; ry?: number; c?: string }> = ({ p, ry = 0, c = "#38a0a8" }) => <group position={p} rotation={[0, ry, 0]}><Traco.Provider value={0.014}><Cx s={[2.2, 0.78, 0.8]} p={[0, 0.41, 0]} c={c} rd={0.04} /><Cx s={[2.36, 0.08, 0.96]} p={[0, 0.84, 0]} c="#ffe0b0" rd={0.02} />{[-1.05, 1.05].map((x) => <React.Fragment key={x}><Seg a={[x, 0, 0.4]} b={[x, 2.35, 0.4]} r={0.045} c="#c98a4a" /><Seg a={[x, 0, -0.4]} b={[x, 2.6, -0.4]} r={0.045} c="#c98a4a" /></React.Fragment>)}<Seg a={[-1.15, 2.6, -0.4]} b={[1.15, 2.6, -0.4]} r={0.04} c="#c98a4a" /><Cx s={[0.7, 0.34, 0.5]} p={[0.6, 1.05, 0]} c="#e0a24e" rd={0.03} /><Cx s={[0.5, 0.44, 0.5]} p={[-1.45, 0.22, 0.4]} r={[0, 0.3, 0]} c="#e0a24e" rd={0.03} /></Traco.Provider></group>;
 export const Banca: React.FC<{ p: V3; ry?: number; c?: string }> = (p) => arte2() ? <BancaNova p={p.p} ry={p.ry} saia={p.c ?? "#38a0a8"} sem={2} toldo={false} papel={false} balanca={false} /> : <Banca1 {...p} />;

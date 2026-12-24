@@ -2,6 +2,8 @@
 import { arte2 } from "../pecas/arte";
 import { Laranja as LaranjaN } from "../pecas/feira/fruta";
 import { Chafariz as ChafarizNovo } from "../pecas/praca/chafariz";
+export { Queijo, Sardinha, Novelo, Botao } from "../pecas/miudos/miudos";
+import { Queijo } from "../pecas/miudos/miudos";
 import React from "react";
 import * as THREE from "three";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
@@ -68,7 +70,6 @@ export const SAPO_P: Especie = { ...SAPO, extra: ({ c }) => { const u = c.sup(0,
 export const FOFOQUEIRA: AveDef = { ...POMBO, id: "fofoca", c: "#8fc6b8", d: "#5a9a8c", barriga: "#dcf3ea", asa: "#6fb0a2", crista: "#ff7fae", pescoco: "#ffb3cf", gordo: 1.12 };
 export const PARDAL: AveDef = { id: "pardal", c: "#c58a55", d: "#8a5630", barriga: "#f8e4c8", asa: "#9a6238", bico: ["#5a4636", 0.15, 0.17], iris: ["#3a1f10", "#b9743a"], gordo: 1.12, crista: "#8a5630" };
 const queijoG = (() => { const f = new THREE.Shape(); f.moveTo(-0.5, -0.32); f.lineTo(0.5, -0.32); f.lineTo(-0.5, 0.36); f.closePath(); const g = new THREE.ExtrudeGeometry(f, { depth: 0.46, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 3 }); g.translate(0, 0, -0.23); return g; })();
-export const Queijo: React.FC<{ p?: V3; r?: V3; s?: number }> = ({ p = [0, 0, 0], r = [0, 0, 0], s = 0.3 }) => <group position={p} rotation={r} scale={s}><TM geo={queijoG} c="#ffcf3a" />{([[-0.28, -0.05, 0.27, 0.16], [0.02, -0.16, 0.27, 0.12], [-0.1, 0.08, 0.27, 0.08], [-0.3, -0.05, -0.27, 0.15], [0.05, -0.15, -0.27, 0.12]] as number[][]).map(([x, y, z, d], i) => <mesh key={i} geometry={GEO.sphM} material={toonM("#e09a1a")} position={[x, y, z]} scale={[d, d, 0.03]} />)}</group>;
 /** os dois ratos do queijo, em fila, discutindo. `p` = meio dos dois; `anda` = [fase, força] */
 export const SR = 0.24;
 export const Ratos: React.FC<{ p: V3; ry: number; t: number; passo?: [number, number]; briga?: number; alto?: number; calado?: number; f?: Cara; reza?: number }> = ({ p, ry, t, passo = [0, 0], briga = 1, alto = 0, calado = 0, f = {}, reza = 0 }) => { const b = briga * (1 - calado), v = t * 1.4, a = Math.sin(v * 5) > 0 ? 1 : 0, m = (q: number) => b * q * (0.25 + 0.7 * Math.abs(Math.sin(t * 19))); return <group position={p} rotation={[0, ry, 0]}>
@@ -77,9 +78,6 @@ export const Ratos: React.FC<{ p: V3; ry: number; t: number; passo?: [number, nu
   <Queijo p={[0, 0.27 + alto + 0.008 * Math.sin(t * 14) * passo[1], -0.03]} r={[0.05 * Math.sin(t * 9) * b, -PI / 2, 0.04 * Math.sin(t * 7) * b]} s={0.36} /></group>; };
 
 // ---------------- aluguel
-export const Sardinha: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 0.24 }) => <group position={p} rotation={r} scale={s}><TM geo={GEO.sphM} c="#7fb8e8" s={[1, 0.42, 0.26]} /><TM geo={GEO.sphM} c="#e6f4ff" p={[0.02, -0.08, 0]} s={[0.84, 0.26, 0.28]} noOl /><TM geo={GEO.mecha} c="#4d8fd0" p={[-0.56, 0, 0]} r={[0, 0, PI / 2]} s={[0.4, 0.3, 0.08]} />{[-1, 1].map((k) => <React.Fragment key={k}><mesh geometry={GEO.sphL} material={toonM("#ffffff")} position={[0.3, 0.05, k * 0.1]} scale={[0.13, 0.13, 0.06]} /><mesh geometry={GEO.sphL} material={toonM(INK)} position={[0.32, 0.05, k * 0.125]} scale={[0.07, 0.07, 0.03]} /></React.Fragment>)}</group>;
-export const Novelo: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 0.17 }) => <group position={p} rotation={r} scale={s}><TM geo={GEO.sphM} c="#ff5f8f" />{[[0.3, 0, 0], [1.2, 0.5, 0], [0.8, 1.4, 0], [2.0, 0.9, 0.5], [0.1, 0.8, 1]].map((q, i) => <TM key={i} geo={GEO.torF} c={i % 2 ? "#ff8fb4" : "#e23a72"} r={q as V3} s={[0.94, 0.94, 0.5]} noOl />)}</group>;
-export const Botao: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [PI / 2, 0, 0], s = 0.15 }) => <group position={p} rotation={r} scale={s}><TM geo={GEO.cyl} c="#ffc42e" s={[1, 0.18, 1]} /><TM geo={GEO.cyl} c="#e89a14" p={[0, 0.07, 0]} s={[0.72, 0.1, 0.72]} noOl />{[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b], i) => <mesh key={i} geometry={GEO.sphL} material={toonM(INK)} position={[a * 0.13, 0.13, b * 0.13]} scale={[0.13, 0.04, 0.13]} />)}</group>;
 const unhaG = lathe([[0.001, 1], [0.16, 0.55], [0.26, 0], [0.001, 0]], 14);
 /** as garras de uma pata: `n` unhas em leque na direção `r`; `s` = tamanho da pata */
 export const Unhas: React.FC<{ p: V3; r?: V3; s?: number; k?: number }> = ({ p, r = [0, 0, 0], s = 0.083, k = 1 }) => k < 0.02 ? null : <group position={p} rotation={r} scale={s}>{[-0.26, 0, 0.26].map((x) => <TM key={x} geo={unhaG} c="#fffbe8" p={[x * 0.85, -0.12, 0.25]} r={[2.2, 0, -x * 0.5]} s={[0.34, 0.62 * k, 0.34]} ol={0.6} />)}</group>;
