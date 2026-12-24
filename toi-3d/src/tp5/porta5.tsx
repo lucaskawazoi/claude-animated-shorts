@@ -7,7 +7,7 @@ import { VasoFora } from "../pecas/fora/plantas";
 import { Calcada5 } from "./rua-noite";
 import { PI, V3, rnd } from "../v4/num";
 
-const almofada = (w: number, h: number) => geo(`tp5-almofada-${w}|${h}`, () => { const s = new THREE.Shape(); s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 0.006, bevelEnabled: true, bevelSize: 0.022, bevelThickness: 0.012, bevelSegments: 3 }); });
+export const almofada = (w: number, h: number) => geo(`tp5-almofada-${w}|${h}`, () => { const s = new THREE.Shape(); s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 0.006, bevelEnabled: true, bevelSize: 0.022, bevelThickness: 0.012, bevelSegments: 3 }); });
 const vidroRedondo = () => geo("tp5-vidro-porta", () => new THREE.CylinderGeometry(0.2, 0.2, 0.012, 40));
 /** `ab` 0..1 = quanto a porta abriu; `sem` muda vaso, gasto e quadro de dentro */
 export const PortaCasa5: React.FC<{ cor: string; porta: string; ab: number; children?: React.ReactNode }> = ({ cor, porta, ab, children }) => { const sem = cor.charCodeAt(2) + porta.charCodeAt(3); return (<>
