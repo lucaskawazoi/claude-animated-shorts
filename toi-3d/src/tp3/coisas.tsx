@@ -1,6 +1,6 @@
 // Os objetos do TP3: o que a cidade deixou cair, o que ela veste no pé e o que ela pendura. Tudo função pura do tempo; metros.
 import React from "react";
-import { Cx, Seg, TM, feito, pano } from "./t3";
+import { Cx, Feito, Seg, TM, feito, pano } from "./t3";
 import { EscadaCordaFora, arte2 } from "./novo";
 import { SinoN } from "./sino3";
 import { Galinha as GalinhaN } from "../pecas/bichos/galinha";
@@ -56,10 +56,12 @@ const GalinhaV: typeof Galinha = ({ p, ry = 0, s = 1, t, passo = 0, anda = 0, ca
 // ---------------- o que caiu ----------------
 const OvoV: React.FC<{ p: V3; r?: V3; s?: number; c?: string }> = ({ p, r = [0, 0, 0], s = 1, c = "#fff1d6" }) => <TM geo={GEO.sph} c={c} mk="skin" p={p} r={r} s={[0.085 * s, 0.11 * s, 0.085 * s]} ol={0.8} />;
 /** tênis de lona visto de perto (sem marca): biqueira e sola de borracha, cadarço com laço, listra; mesma medida do `Tenis` do motor */
+/** cadarço chato de `a` até `b`, deitado no peito do pé */
+const Fita: React.FC<{ a: V3; b: V3; w?: number }> = ({ a, b, w = 0.019 }) => { const A = v(a), Y = v(b).sub(A), L = Y.length(), m = A.addScaledVector(Y, 0.5), X = new THREE.Vector3().crossVectors(Y.normalize(), new THREE.Vector3(0, 1, 0.45)).normalize(), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, new THREE.Vector3().crossVectors(X, Y))); return <TM geo={GEO.cyl} c="#ffffff" p={[m.x, m.y, m.z]} q={q} s={[w, L, 0.0075]} ol={0.5} />; };
 const TenisPertoV: React.FC<{ k: number; c?: string; cE?: string }> = ({ k, c = "#ff6f52", cE = "#c9452e" }) => { const bor = "#fff3dc"; return (<group scale={k}><TM geo={GEO.sph} c={bor} p={[0, -0.08, 0.078]} s={[0.262, 0.1, 0.43]} /><TM geo={GEO.torF} c={cE} p={[0, -0.072, 0.078]} r={[PI / 2, 0, 0]} s={[0.262, 0.43, 0.09]} noOl /><TM geo={GEO.sph} c={c} p={[0, 0.0, -0.028]} s={[0.215, 0.215, 0.215]} /><TM geo={GEO.sph} c={c} p={[0, -0.022, 0.085]} r={[0.16, 0, 0]} s={[0.21, 0.17, 0.33]} /><TM geo={GEO.sph} c={bor} p={[0, -0.046, 0.212]} s={[0.204, 0.108, 0.15]} />{[-0.045, 0, 0.045].map((x) => <TM key={x} geo={GEO.sphL} c="#d9c39a" p={[x, 0.004 - Math.abs(x) * 0.25, 0.235]} s={0.011} noOl />)}
   <TM geo={GEO.sph} c={bor} p={[0, 0.068, 0.092]} r={[-0.42, 0, 0]} s={[0.108, 0.15, 0.035]} ol={0.8} /><TM geo={GEO.tor} c={cE} p={[0, 0.082, -0.022]} r={[PI / 2 + 0.16, 0, 0]} s={[0.2, 0.215, 0.32]} ol={0.8} /><TM geo={GEO.sph} c="#5a2a20" p={[0, 0.075, -0.02]} s={[0.17, 0.02, 0.18]} noOl /><TM geo={GEO.sph} c={cE} p={[0, 0.085, -0.13]} s={[0.05, 0.085, 0.026]} ol={0.7} />
-  {[0, 1, 2].map((i) => { const z = 0.085 + 0.042 * i, y = 0.072 - 0.022 * i, w = 0.062 - 0.004 * i; return <React.Fragment key={i}><Seg a={[-w, y - 0.006, z]} b={[w, y + 0.004, z + 0.026]} r={0.0105} c="#ffffff" ol={0.5} /><Seg a={[w, y - 0.006, z]} b={[-w, y + 0.004, z + 0.026]} r={0.0105} c="#ffffff" ol={0.5} />{[-1, 1].map((q) => <TM key={q} geo={GEO.tor} c="#ffd98a" p={[q * (w + 0.008), y - 0.008, z]} r={[0.6, q * 0.9, 0]} s={[0.026, 0.026, 0.03]} noOl />)}</React.Fragment>; })}
-  {[-1, 1].map((q) => <React.Fragment key={q}><TM geo={GEO.torF} c="#ffffff" p={[q * 0.056, 0.098, 0.082]} r={[1.15, 0, q * 0.4]} s={[0.1, 0.062, 0.2]} ol={0.5} /><Seg a={[q * 0.012, 0.092, 0.09]} b={[q * 0.085, 0.04, 0.15]} r={0.0095} c="#ffffff" ol={0.5} />{[0, 1].map((i) => <Seg key={i} a={[q * 0.108, 0.036, 0.0 + 0.052 * i]} b={[q * 0.11, -0.042, 0.032 + 0.052 * i]} r={0.013} c="#ffd23f" noOl />)}</React.Fragment>)}<TM geo={GEO.sphL} c="#ffffff" p={[0, 0.098, 0.086]} s={0.03} ol={0.5} /></group>); };
+  {[0, 1, 2].map((i) => { const z = 0.085 + 0.042 * i, y = 0.072 - 0.022 * i, w = 0.062 - 0.004 * i; return <React.Fragment key={i}><Fita a={[-w, y - 0.006, z]} b={[w, y + 0.004, z + 0.026]} /><Fita a={[w, y - 0.006, z]} b={[-w, y + 0.004, z + 0.026]} />{[-1, 1].map((q) => <TM key={q} geo={GEO.tor} c="#ffd98a" p={[q * (w + 0.008), y - 0.008, z]} r={[0.6, q * 0.9, 0]} s={[0.026, 0.026, 0.03]} noOl />)}</React.Fragment>; })}
+  {[-1, 1].map((q) => <React.Fragment key={q}><TM geo={GEO.torF} c="#ffffff" p={[q * 0.056, 0.098, 0.082]} r={[1.15, 0, q * 0.4]} s={[0.1, 0.062, 0.11]} ol={0.5} /><Fita a={[q * 0.012, 0.092, 0.09]} b={[q * 0.085, 0.04, 0.15]} w={0.016} />{[0, 1].map((i) => <Seg key={i} a={[q * 0.108, 0.036, 0.0 + 0.052 * i]} b={[q * 0.11, -0.042, 0.032 + 0.052 * i]} r={0.013} c="#ffd23f" noOl />)}</React.Fragment>)}<TM geo={GEO.sphL} c="#ffffff" p={[0, 0.098, 0.086]} s={[0.026, 0.02, 0.024]} ol={0.5} /></group>); };
 /** o tênis do Teo depois de quatro anos no mato: desbotado, com musgo, palha e três ovos. `d` = quem calçava (aos seis anos) */
 const TenisCasaV: React.FC<{ d: Def; p: V3; ry?: number; s?: number; ovos?: number }> = ({ d, p, ry = 0, s = 1, ovos = 3 }) => (<group position={p} rotation={[0, ry, 0]} scale={s}><TenisPerto k={d.lR / 0.095} />{Array.from({ length: 16 }, (_, i) => { const a = i * 0.4, r = 0.055 + 0.03 * rnd(i); return <Seg key={i} a={[r * Math.cos(a), 0.05, r * Math.sin(a) * 1.2]} b={[(r + 0.05) * Math.cos(a + 0.9), 0.075 + 0.03 * rnd(i * 3), (r + 0.04) * Math.sin(a + 0.9) * 1.2]} r={0.006} c={["#e8c24a", "#d9a93a", "#f3d777"][i % 3]} ol={0.4} />; })}
   {Array.from({ length: ovos }, (_, i) => <Ovo key={i} p={[[-0.035, 0.088, 0.012], [0.04, 0.09, 0.0], [0.002, 0.095, -0.055]][i] as V3} r={[0.3, 0, (i - 1) * 0.5]} s={0.8} />)}{[[0.1, -0.05, 0.12], [-0.09, -0.06, 0.2], [0.06, -0.05, -0.08]].map((q, i) => <TM key={i} geo={GEO.sph} c="#6fae4a" p={q as V3} s={[0.07, 0.035, 0.09]} ol={0.5} />)}</group>);
@@ -87,7 +89,8 @@ export const MeiaSolta: React.FC<{ p: V3; q?: V3; s?: number; f?: number; mole?:
 // ---------------- de que cada coisa é feita (arte 2) ----------------
 export const Chinelo = feito("veludo", ChineloV);
 export const MochilaDele = feito("algodao", MochilaDeleV);
-const TenisPerto = feito("algodao", TenisPertoV);
+/** declarada como função porque `PES_TEO` nasce no carregamento do arquivo, antes desta linha */
+function TenisPerto(q: React.ComponentProps<typeof TenisPertoV>) { return <Feito.Provider value="algodao"><TenisPertoV {...q} /></Feito.Provider>; }
 export const TenisCasa = feito("algodao", TenisCasaV);
 export const Carta = feito("papel", CartaV);
 export const Dentadura = feito("louca", DentaduraV);
