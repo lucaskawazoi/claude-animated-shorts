@@ -1,6 +1,6 @@
 // Cena 15 · o último degrau (domingo). A fileira de pés verdes acaba num chinelo; ele balança, cai, e a sola dela é branca.
 import React from "react";
-import { HEROI } from "../elenco/gente";
+import { AVO, HEROI } from "../elenco/gente";
 import { AvoE } from "../elenco/objetos-adultos";
 import { F, PoseP, World, seq } from "../v4/atuar";
 import { GEO, Seg, TM } from "../v4/malha";
@@ -54,7 +54,8 @@ export const voSola = (g: number, ex: PoseP = {}) => { const s = voQuieta(g); re
 const SOLP: V3 = [D[0] + 0.11, 0.6, D[2] + 0.3];
 const Raios: React.FC<{ t: number; p: V3 }> = ({ t, p }) => <>{[0, 1, 2, 3, 4].map((i) => { const a = -0.9 + i * 0.42 + 0.03 * Math.sin(t * 0.9 + i); return <mesh key={i} position={[p[0] + 0.55 * Math.sin(a), p[1] + 0.55 * Math.cos(a), p[2] - 0.12]} rotation={[0, 0, -a]}><planeGeometry args={[0.05 + 0.02 * (i % 2), 1.1]} /><meshBasicMaterial color="#fff2c4" transparent opacity={0.16} depthWrite={false} /></mesh>; })}</>;
 // 15f · em cheio. Nenhuma marca, nenhum calo
-const f1 = (c: C3): S3 => { const { t, tt } = c, cam = mao(entre({ p: [SOLP[0] + 0.12, SOLP[1] - 0.2, SOLP[2] + 1.05], l: [SOLP[0], SOLP[1] + 0.06, SOLP[2]], fov: 36, near: 0.02 }, { p: [SOLP[0] + 0.05, SOLP[1] - 0.14, SOLP[2] + 0.74], l: [SOLP[0], SOLP[1] + 0.04, SOLP[2]], fov: 34, near: 0.02 }, ease("io", cl(tt / c.d))), t, 0.003); return { ...DOM, cam, exp0: 1.2, foco: 0.8, faixa: 0.4, boke: 1.8, sombra: { p: SOLP, r: 2.5 }, cidade: { mato: { em: [D[0], D[2] + 1], clareira: [...CLV, [SOLP[0], SOLP[2] + 0.8, 0.5]] } }, nos: <><Calada t={t} cam={cam.p} t0={T.sola} cama={false} /><Vo t={t} cam={cam.p} t0={T.sola} at={voSola} nu q={1200} /><Raios t={t} p={SOLP} /></> }; };
+const PEG15: V3 = [D[0] + 0.1, 0.62, D[2] + 0.42];
+const f1 = (c: C3): S3 => { const { t, tt } = c, cam = mao(entre({ p: [PEG15[0] - 0.42, 0.72, PEG15[2] + 1.75], l: [PEG15[0], 0.92, PEG15[2]], fov: 40, near: 0.02 }, { p: [PEG15[0] - 0.24, 0.7, PEG15[2] + 1.3], l: [PEG15[0], 0.84, PEG15[2]], fov: 38, near: 0.02 }, ease("io", cl(tt / c.d))), t, 0.003), mexe = 0.5 + 0.35 * Math.sin((t - T.sola) * 4); return { ...DOM, cam, exp0: 1.2, foco: 1.4, faixa: 0.6, boke: 1.6, sombra: { p: PEG15, r: 2.5 }, cidade: { mato: { em: [D[0], D[2] + 1], clareira: [...CLV, [PEG15[0], PEG15[2] + 0.8, 0.6], [cam.p[0], cam.p[2], 0.5]] } }, nos: <><Calada t={t} cam={cam.p} t0={T.sola} cama={false} /><Vo t={t} cam={cam.p} t0={T.sola} at={(g) => voSola(g, { m0: [0.7, -0.72, 0.1], m1: [0.7, -0.72, 0.1], h0: "aberta", h1: "aberta", np: 0.5, gy: -1 })} nu q={1200} />{/* o pé dela em cheio, maior que a vida: a sola inteira, os cinco dedos abertos */}<group position={PEG15} rotation={[-1.42 + 0.04 * Math.sin(t * 1.7), 0, 0.06]} scale={2.1}><PeNu d={AVO} i={1} abre={mexe} /></group><Raios t={t} p={PEG15} /></> }; };
 // ---------- ele chega perto ----------
 const EP: V3 = [D[0] + 0.95, 0.04, D[2] + 1.35], RY = Math.atan2(D[0] - EP[0], D[2] - EP[2]);
 const Ele: React.FC<{ t: number; cam: V3; t0: number; at: (g: number) => { p: ReturnType<typeof seq>; w: World }; diz?: [number, number] }> = ({ t, cam, t0, at, diz }) => <Bon d={HEROI} at={at} t={t} cam={cam} t0={t0} seed={1} q={1800} diz={diz} pes={[<PeNu key={0} d={HEROI} i={0} sola={1} />, <PeNu key={1} d={HEROI} i={1} sola={1} />]} />;
