@@ -20,6 +20,7 @@ import { corta } from "./ep10";
 import { em, ln, palavra } from "./tempo";
 import { Gente10, Quem10, SINEIRO } from "./gente10";
 import { Torre as TorreReal } from "../pecas/sino/torre";
+import { CeuLago } from "../pecas/lojas/agua";
 import { OutraMargem } from "../pecas/lojas/outra-margem";
 import { Ambiente } from "../pecas/luz";
 import { Caixa, Cano } from "../pecas/formas";
@@ -72,7 +73,7 @@ const um = (qual: 0 | 1 | 2) => (c: Ctx): Saida => { const { tt, d } = c, k = 1 
 const e01 = (c: Ctx): Saida => { const { tt, d } = c, s = mix(0.4, 0.52, ease("out", tt / d)) + 0.008 * Math.sin(tt * 40), cam = { p: [0.34, 1.36, mix(2.5, 2.42, tt / d)] as V3, l: [0.12, 1.36, 0.8] as V3, fov: 30 }; return avenida1(cam, <><Gente10 c={c} cam={cam} q={600} G={roda((i, gx, o) => (u) => seq(0, [[0, [F.espanto, SECO, { gx, gy: 0.3, mo: 0.1, m0: M.boca, m1: M.boca, h0: "aberta", h1: "aberta", ...o }]]]) && berra(gx, i, { ...o, mo: 0.2 })(u * 0.2))} /><Ele c={c} cam={cam} b={s} /></>, { foco: 1.0, faixa: 0.35, boke: 1.9 }); };
 export const Sino: React.FC<{ p: V3; r?: number; s?: number; bad?: number }> = ({ p, r = 0, s = 1, bad = 0 }) => (<group position={p} rotation={[0, 0, r]} scale={s}><SinoMao p={[0, 0, 0]} /><Caixa s={[0.9, 0.13, 0.13]} p={[0, 0.19, 0]} rd={0.02} torta={0.4} m="madeira" c="#8a5a34" o={{ eixo: 0, gasto: 1 }} />{[-0.09, 0.09].map((x) => <Caixa key={x} s={[0.035, 0.2, 0.15]} p={[x, 0.17, 0]} rd={0.006} m="ferro" c="#6a6272" />)}{void bad}</group>);
 /** a torre de verdade, à noite, sem a parede do relógio (é de lá que a câmera olha); a cidade acesa lá embaixo, pelo arco. `p` = onde fica o meio dela */
-export const NaTorre: React.FC<{ t: number; p: V3; bat?: number[] }> = ({ t, p, bat }) => <group position={p}><TorreReal t={t} bat={bat} sem="s" facho={0.2} /><OutraMargem p={[0, -13, -44]} acesas={1} noite={1} t={t} torre={false} /></group>;
+export const NaTorre: React.FC<{ t: number; p: V3; bat?: number[] }> = ({ t, p, bat }) => <group position={p}><TorreReal t={t} bat={bat} sem="s" facho={0.2} /><CeuLago t={t} p={[0, -13, 0]} hora="noite" longe={-66} mata={5} estrelas={0.55} /><OutraMargem p={[0, -13, -44]} acesas={1} noite={1} t={t} torre={false} /></group>;
 const luzTorre = <><hemisphereLight args={["#8f9cf5", "#6a4a5a", 1.05]} /><Dir dir={[0.15, 0.7, 1]} alvo={[0, 1.1, 0]} c="#ffd9a0" i={2.3} r={3.4} sombra mole={0.12} /><pointLight position={[-1.6, 2.6, 1.2]} color="#ffb870" intensity={4} distance={6} decay={1.6} /><Ambiente a="abajur" /></>;
 export const sineiro = (c: Ctx, k: number): Saida => { const { tt, d } = c, cam = { p: [0.78, 1.34, mix(1.75, 1.6, tt / d)] as V3, l: [0.08, 1.2, -0.1] as V3, fov: 40 }, C: V3 = [0.41, 1.5, -0.2]; return noTorreao(cam, <><NaTorre t={c.t} p={[-1.95, 0, 0.4]} /><Gente10 c={c} cam={cam} q={1500} G={[[SINEIRO, [0, 0, 0], 0.5, (u) => seq(u, [[0, [F.espanto, SECO, { bags: 0.5, gx: -0.5, gy: -0.4, np: 0.1, mo: 0.1, nr: -0.08 }]], [d * 0.55, [F.determinado, { bags: 0.5, gx: -0.5, gy: -0.4, np: 0.1 }], 0.15]]), (u) => ({ w0: [[C[0] - 0.02, C[1] - 0.12 - 0.05 * sm(0.4, 0.7, u) * k, C[2] + 0.03], sm(0, 0.25, u)], w1: [[C[0] - 0.02, C[1] + 0.04, C[2] + 0.03], 1] })]]} /></>, { foco: 1.6, faixa: 0.8, boke: 1.2, luz: luzTorre }); };
 // 01f · «Ufa.» · a bolha estoura; um olho abre; depois o outro. Volta para onde estava, educado: «hã?».
