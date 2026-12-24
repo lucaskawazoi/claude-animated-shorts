@@ -7,6 +7,7 @@ import { G, ell, rrect } from "../paint";
 import { PI, V3, cl, mix, rnd } from "./num";
 import { arte2 } from "../pecas/arte";
 import { mat as matP } from "../pecas/materia";
+import { ArbustoNovo, ArvoreNova } from "../pecas/fora/verde";
 import { BaldeNovo } from "../pecas/oficio/balde";
 import { BolaNova } from "../pecas/oficio/bola";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "./malha";
@@ -34,11 +35,15 @@ export const Nuvem: React.FC<{ p: V3; s: number; n?: number }> = ({ p, s, n = 0 
 // ---------------- verde ----------------
 /** marcas de folha feitas à mão (vírgulas em leque) sobre a copa: multiplica a cor, então serve para qualquer verde */
 const folhaT = () => desenho("folhagem2", 2, 1, 900, (g) => { g.fillStyle = "#ffffff"; g.fillRect(-1, -0.5, 2, 1); for (let i = 0; i < 92; i++) { const x = -1 + 2 * rnd(i * 3 + 1), y = -0.42 + 0.84 * rnd(i * 7 + 2), k = 0.032 + 0.022 * rnd(i * 5), a = (rnd(i * 11) - 0.5) * 1.2, claro = i % 3 === 0; g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = claro ? "rgba(255,255,214,0.9)" : "rgba(70,120,96,0.34)"; g.lineWidth = 0.008; for (const d of [-0.7, 0, 0.7]) { g.beginPath(); g.moveTo(Math.sin(d) * k * 0.35, 0); g.quadraticCurveTo(Math.sin(d) * k * 1.1, k * 0.25, Math.sin(d) * k * 1.5, k); g.stroke(); } g.restore(); } g.fillStyle = "rgba(60,96,120,0.13)"; for (let i = 0; i < 9; i++) { g.beginPath(); ell(g, -1 + 2 * rnd(i * 13), 0.18 + 0.3 * rnd(i * 17), 0.16 + 0.12 * rnd(i), 0.09); g.fill(); } });
-export const Arvore: React.FC<{ p: V3; s?: number; c?: string; n?: number; t?: number }> = ({ p, s = 1, c = "#3da84a", n = 0, t = 0 }) => (<group position={p} scale={s} rotation={[0, n * 1.7, 0.012 * Math.sin(t * 1.3 + n)]}>
+type ArvoreP = { p: V3; s?: number; c?: string; n?: number; t?: number };
+export const Arvore: React.FC<ArvoreP> = (o) => (arte2() ? <ArvoreNova p={o.p} s={o.s} k={o.n} t={o.t} c={o.c} /> : <ArvoreVelha {...o} />);
+const ArvoreVelha: React.FC<ArvoreP> = ({ p, s = 1, c = "#3da84a", n = 0, t = 0 }) => (<group position={p} scale={s} rotation={[0, n * 1.7, 0.012 * Math.sin(t * 1.3 + n)]}>
   <TM geo={GEO.cyl} c="#8a5a34" p={[0, 0.95, 0]} s={[0.34, 1.9, 0.34]} /><Seg a={[0.05, 1.25, 0.1]} b={[0.62, 1.95, 0.3]} r={0.07} c="#8a5a34" ol={0.8} />{[0.4, 2.5, 4.4].map((a) => <Seg key={a} a={[0, 0.24, 0]} b={[0.34 * Math.cos(a), 0, 0.34 * Math.sin(a)]} r={0.075} c="#8a5a34" ol={0.7} />)}
   {[[0, 2.65, 0, 2.2], [0.85, 2.25, 0.25, 1.55], [-0.85, 2.3, -0.1, 1.6], [0.25, 3.35, -0.15, 1.6], [-0.35, 2.2, 0.75, 1.45]].map(([x, y, z, k], i) => <TM key={i} geo={GEO.sph} map={folhaT()} c={i % 2 ? c : "#4dbb58"} p={[x, y, z]} r={[0, i * 1.3, 0.2 * (i % 2)]} s={[k, k * 0.88, k]} />)}
 </group>);
-export const Arbusto: React.FC<{ p: V3; s?: number; c?: string; flor?: string }> = ({ p, s = 1, c = "#46b153", flor }) => (<group position={p} scale={s}>{[[0, 0.3, 0, 0.9], [0.5, 0.22, 0.1, 0.65], [-0.5, 0.24, 0.05, 0.7]].map(([x, y, z, k], i) => <TM key={i} geo={GEO.sph} map={folhaT()} c={c} p={[x, y, z]} r={[0, i * 1.7, 0]} s={[k, k * 0.8, k * 0.8]} />)}{flor ? [[-0.55, 0.42, 0.32], [-0.2, 0.52, 0.36], [0.12, 0.34, 0.42], [0.42, 0.44, 0.34], [0.66, 0.26, 0.36]].map(([x, y, z], i) => <TM key={`f${i}`} geo={GEO.sphL} c={i % 3 === 2 ? "#ffffff" : flor} p={[x, y, z]} s={0.12} ol={0.6} />) : null}</group>);
+type ArbustoP = { p: V3; s?: number; c?: string; flor?: string };
+export const Arbusto: React.FC<ArbustoP> = (o) => (arte2() ? <ArbustoNovo {...o} /> : <ArbustoVelho {...o} />);
+const ArbustoVelho: React.FC<ArbustoP> = ({ p, s = 1, c = "#46b153", flor }) => (<group position={p} scale={s}>{[[0, 0.3, 0, 0.9], [0.5, 0.22, 0.1, 0.65], [-0.5, 0.24, 0.05, 0.7]].map(([x, y, z, k], i) => <TM key={i} geo={GEO.sph} map={folhaT()} c={c} p={[x, y, z]} r={[0, i * 1.7, 0]} s={[k, k * 0.8, k * 0.8]} />)}{flor ? [[-0.55, 0.42, 0.32], [-0.2, 0.52, 0.36], [0.12, 0.34, 0.42], [0.42, 0.44, 0.34], [0.66, 0.26, 0.36]].map(([x, y, z], i) => <TM key={`f${i}`} geo={GEO.sphL} c={i % 3 === 2 ? "#ffffff" : flor} p={[x, y, z]} s={0.12} ol={0.6} />) : null}</group>);
 /** vaso de barro com planta */
 export const Vaso: React.FC<{ p: V3; s?: number; flor?: string }> = ({ p, s = 1, flor = "#ff7fae" }) => (<group position={p} scale={s}><TM geo={vasoG()} c="#e8744a" p={[0, 0.26, 0]} /><TM geo={GEO.cyl} c="#f08a5c" p={[0, 0.5, 0]} s={[0.6, 0.1, 0.6]} /><Arbusto p={[0, 0.42, 0]} s={0.62} flor={flor} /></group>);
 const vasoG = () => { let g = bc.get("vaso"); if (!g) { g = new THREE.CylinderGeometry(0.27, 0.19, 0.5, 28); bc.set("vaso", g); } return g; };

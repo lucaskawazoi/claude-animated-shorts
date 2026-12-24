@@ -1,4 +1,4 @@
-// VITRINE: o busto de uma ou mais pessoas passando pelas seis caras, 1,5 s cada, com a cabeça e o ombro que acompanham. `v` 0 = como era, 1 = como ficou. Para mostrar ao dono: dois filmes lado a lado (era com arte 1, ficou com arte 2).
+// VITRINE: o busto de uma ou mais pessoas passando pelas seis caras, 1,5 s cada, com a cabeça e o ombro que acompanham. `v` 0 = como era, 1 = como ficou. Para mostrar ao dono: dois filmes lado a lado (os dois com a mesma pele e a mesma luz: com a arte antiga de um lado, a pele nova parecia encardida).
 import React from "react";
 import { useVideoConfig } from "remotion";
 import { Cam, Ctx, Filme, Plano, Saida, Vivo } from "../v4/palco";
@@ -14,7 +14,7 @@ export const DUR = 9;
 /** fundo fundo: a pele da arte 2 pára em 90% de claro, e em fundo claro lia como cinza */
 const FUNDO = ["#3f51b5", "#2f7f8c", "#7a4fb0", "#a8475e", "#2f6fb5", "#8a5a2c"];
 const busto = (quem: string[], v: 0 | 1, asp: number) => (c: Ctx): Saida => { const n = quem.length, H = 1.42, tot = n * H, fov = 9, D = tot / 2 / Math.tan((fov * Math.PI) / 360), cam: Cam = { p: [0, 0, D], l: [0, 0, 0], fov }, W = tot * asp;
-  return { arte: ARTE.v, cam, luz: <Sol alvo={[0, 0, 0]} r={Math.max(W, tot) * 0.62} {...(v ? ROSADA : {})} />, faixa: 60, boke: 0, ao: 0.1, vin: 0, nos: (<>{quem.map((q, i) => { const d: Def = PARES[q][v], y = ((n - 1) / 2 - i) * H, ch = d.foot + d.leg * 0.95 + d.torso + 0.42 * d.headK + d.neck; return (<React.Fragment key={q}>
+  return { arte: ARTE.v, cam, luz: <Sol alvo={[0, 0, 0]} r={Math.max(W, tot) * 0.62} {...(ARTE.v === 2 ? ROSADA : {})} />, faixa: 60, boke: 0, ao: 0.1, vin: 0, nos: (<>{quem.map((q, i) => { const d: Def = PARES[q][v], y = ((n - 1) / 2 - i) * H, ch = d.foot + d.leg * 0.95 + d.torso + 0.42 * d.headK + d.neck; return (<React.Fragment key={q}>
     <mesh position={[0, y, -3 + 0.01 * i]}><planeGeometry args={[W * 2, n > 1 ? H : H * 2]} /><meshBasicMaterial color={FUNDO[i % FUNDO.length]} /></mesh><Vivo d={{ ...d, id: `${d.id}~v${i}` }} at={(u) => ({ p: seq(u, CARAS), w: { pos: [0, y - ch + 0.12, 0] as V3, ry: 0, k: 1 } })} t={c.t} t0={0} cam={cam.p} q={1100} seed={i + 2} vida={0.7} /></React.Fragment>); })}</>) }; };
 /** um instante só, para o estúdio de fotos */
 export const instante = (quem: string, v: number, t: number, asp: number): Saida => busto(quem.split("+"), v ? 1 : 0, asp)({ t, tt: t, d: DUR, f: 0 });
