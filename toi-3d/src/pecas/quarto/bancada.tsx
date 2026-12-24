@@ -39,6 +39,7 @@ export const PECAS: Peca[] = [
   { nome: "guarda-cima", cx: [0.6, 0.4, 0.5], c: [0.1, 2.25, 0.1], ry: 0.4, alto: 0.5, luz: "noite", nova: () => <group rotation={[0, Math.PI / 2, 0]}><group position={[-2.39, 0, -0.62]}><GuardaQ /></group></group> },
   { nome: "guarda-baixo", cx: [0.9, 0.6, 0.3], c: [0.15, 0.4, 0.32], ry: 0.25, alto: 0.15, luz: "noite", nova: () => <group rotation={[0, Math.PI / 2, 0]}><group position={[-2.39, 0, -0.62]}><GuardaQ /></group></group> },
   { nome: "guarda-lado", cx: [0.1, 1.2, 0.6], c: [0.63, 0.6, 0], ry: 1.2, alto: 0.1, luz: "noite", nova: () => <group rotation={[0, Math.PI / 2, 0]}><group position={[-2.39, 0, -0.62]}><GuardaQ /></group></group> },
+  { nome: "guarda-giz", cx: [0.1, 0.62, 0.45], c: [0.63, 0.6, 0], ry: 1.35, alto: 0.1, luz: "noite", nova: () => <group rotation={[0, Math.PI / 2, 0]}><group position={[-2.39, 0, -0.62]}><GuardaQ /></group></group> },
   { nome: "guarda-chave", cx: [0.4, 0.4, 0.1], c: [0, 0.95, 0.33], ry: -0.2, alto: 0.05, luz: "noite", nova: () => <group rotation={[0, Math.PI / 2, 0]}><group position={[-2.39, 0, -0.62]}><GuardaQ /></group></group> },
 ];
 void React;
