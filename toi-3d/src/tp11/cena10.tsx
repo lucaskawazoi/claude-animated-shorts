@@ -3,7 +3,6 @@ import React from "react";
 import type { Cam, Ctx } from "../v4/palco";
 import { F, seq } from "../v4/cena-util";
 import type { PoseP } from "../v4/cena-util";
-import { MAO, qMao } from "../v4/mao-gigante";
 import { PI, V3, cl, ease, kick, mix, rnd, sm } from "../v4/num";
 import { Passarinho } from "../v4/coisas";
 import type { SaidaC } from "../cidade/cena";
@@ -19,7 +18,6 @@ import { RelogioGrande } from "../pecas/torre/relogio";
 import { via } from "./cena01";
 import { EleSenta, MANHA, NOITE, Puxa, SM, degrau, mundoM } from "./cena03";
 import { DOIS, Dele, Ela, FE, FN, NELA, NELE, PARA_ELA, PARA_ELE, SE } from "./cena18";
-import { MaoFecha, fecha } from "./coisas-02";
 import { NA_PADARIA } from "./cena04";
 import { NA_SUBIDA } from "./cena05";
 import { dentista10, festa10, ladeira10, pao10 } from "./coisas-10";
@@ -49,7 +47,7 @@ const e = (c: Ctx): SaidaC => { const cam = NELE(c), t1 = A("10.5"); return deg(
 const f = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [-0.05, 0.92, 1.95], [0.25, 0.9, 0.42], 27], [5.7, [0.16, 0.93, 1.42], [0.3, 0.93, 0.5], 22, "io"]]), t1 = A("10.6"); return deg(c, cam, <Dele c={c} cam={cam.p} k={[[-8, [F.neutro, seco, { ...PARA_ELA, ny: -0.3, b0: 0.3, b1: 0.3, a0: 0.3, a1: 0.3, mc: -0.2 }], 0.1], [W("10.6", "Quem"), [F.espanto, seco, { ny: 0, np: 0.02, gx: 0.05, gy: 0.05, mo: 0.06, o0: 1.05, o1: 1.05 }], 0.18], [A("10.7") + 1.4, [F.triste, seco, { ny: 0, np: 0.08, gx: 0, gy: -0.25, tears: 0.15 }], 0.6]]} />, { ...FE, foco: [0.27, 0.92, 0.62], faixa: 0.5 }); void t1; };
 /** a mão que apagou */
 const PALMA: V3 = [0.16, 0.56, 0.84];
-const g = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.42, 1.08, 1.6], PALMA, 27], [2.7, [0.36, 1.02, 1.42], PALMA, 25, "io"]]), u = 0.95 * sm(W("10.8", "desfez") - 0.25, W("10.8", "desfez") + 0.05, c.t) * (1 - sm(W("10.8", "Ninguém") - 0.1, W("10.8", "Ninguém") + 0.6, c.t)); return deg(c, cam, <><EleSenta t={c.t} cam={cam.p} q={900} livre={{ m0: [0.02, -0.7, -0.6], np: 0.3, gy: -0.8 }} /><MaoFecha u={u} abre={MAO.solta} semRisco p={PALMA} q={qMao([0.12, 0.9, 0.35], [0, 0.35, -1])} s={0.1} /></>, { sol: [62, 34], foco: PALMA, faixa: 0.35, boke: 1.7, sombra: { p: PALMA, r: 1.2 } }); };
+const g = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.42, 1.08, 1.6], PALMA, 27], [2.7, [0.36, 1.02, 1.42], PALMA, 25, "io"]]); return deg(c, cam, <><EleSenta t={c.t} cam={cam.p} q={2048} livre={{ np: 0.3, gy: -0.8, h0: "aberta" }} k={[[W("10.8", "desfez") - 0.2, { h0: "punho" }, 0.22], [W("10.8", "Ninguém") - 0.05, { h0: "aberta" }, 0.45]]} w={{ w0: [PALMA, 1] as [V3, number] }} /></>, { sol: [62, 34], foco: PALMA, faixa: 0.35, boke: 1.7, sombra: { p: PALMA, r: 1.2 } }); };
 /** «a senhora lembra?»: por cima do ombro dela, quase sem mexer a boca */
 const h = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [-0.72, 1.2, 1.55], [0.22, 0.92, 0.42], 30], [4.1, [-0.6, 1.14, 1.4], [0.24, 0.93, 0.44], 26, "io"]]), t1 = A("10.9"), t2 = W("10.9", "A"); return deg(c, cam, <><Ela c={c} cam={cam.p} q={1400} k={[[-8, [F.neutro, seco, PES, NA_BOTA], 0.1]]} /><Dele c={c} cam={cam.p} diz={c.t < t1 + 1.2 ? [t1, t1 + 0.6] : [t2, Z("10.9")]} k={[[-8, [F.neutro, seco, { gx: -0.1, gy: -0.6, np: 0.18, a0: 0.4, a1: 0.4, b0: 0.2, b1: 0.2 }], 0.1], [t1 - 0.05, { ...PARA_ELA, gx: -0.55 }, 0.3], [t2 - 0.1, [F.nervoso, seco, { ...PARA_ELA, mv: 0.3, gx: -0.6, gy: 0.4 }], 0.25]]} /></>, FE); };
 /** «de qual?»: ela responde sem pensar; meio segundo depois, a mão para */
@@ -84,7 +82,7 @@ const uv = (c: Ctx): SaidaC => { const t1 = A("10.24"), t2 = A("10.25"), cam = v
 const w1 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-0.02, 0.92, 1.62 - 0.03 * c.tt], l: [0.26, 0.92, 0.44], fov: 27 }; return deg(c, cam, <Dele c={c} cam={cam.p} k={[[-8, [F.espanto, seco, { ...PARA_ELA, mo: 0.08, gx: -0.45, gy: 0.3, a0: 0.5, a1: 0.5 }], 0.1]]} />, FE); };
 /** os dois pequenos, de dentro da casa, a bota no meio; a rua clareia */
 const x1 = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.0, 1.3, -1.0], [0, 0.95, 4], 46], [2.8, [0.0, 1.42, -1.5], [0, 0.95, 4], 46, "io"]]), k = cl(c.tt / 2.8); return deg(c, cam, <><Ela c={c} cam={cam.p} q={1400} k={[[-8, [F.triste, seco, SM, { ny: -0.35, tears: 0, np: 0.15 }], 0.1]]} /><EleSenta t={c.t} cam={cam.p} q={1400} livre={{ np: 0.3, gy: -0.7, ny: 0.2, cp: 0.2 }} /></>, { sol: [mix(80, 74, k), mix(5, 10, k)], porta: 1, vista: 1, foco: [0, 0.8, 1], faixa: 6, exp: 1.05 }); };
-void fecha; void kick; void rnd; void ancora; void NOITE;
+void kick; void rnd; void ancora; void NOITE;
 
 const CEDO: any = { ...MANHA, hora: 6.05 };
 export const CENA10 = cena([["10a", A("10.1") - 0.1, a, { ...NA_TORRE, hora: 6.2 }], ["10a.2", W("10.1", "E") - 0.12, a2, CEDO], ["10b", A("10.2") - 0.1, b, CEDO], ["10c", A("10.3") - 0.1, cc, CEDO], ["10d", A("10.4") - 0.12, d, CEDO], ["10e", A("10.5") - 0.12, e, CEDO], ["10f", A("10.6") - 0.1, f, CEDO], ["10g", A("10.8") - 0.1, g, CEDO], ["10h", A("10.9") - 0.12, h, CEDO], ["10i", A("10.10") - 0.12, i1, CEDO], ["10j", A("10.11") - 0.08, pao10, NA_PADARIA], ["10k", A("10.12") - 0.08, ladeira10, NA_SUBIDA], ["10l", A("10.13") - 0.06, dentista10 as any], ["10l.2", A("10.14") - 0.08, l2, CEDO], ["10m", A("10.15") - 0.08, m, CEDO], ["10n", A("10.16") - 0.08, n, CEDO], ["10o", A("10.17") - 0.08, o1, { ...NOITE, hora: 4.5 }], ["10p", A("10.18") - 0.08, festa10 as any], ["10q", A("10.19") - 0.1, q, CEDO], ["10r", A("10.20") - 0.1, r1, CEDO], ["10s", A("10.21") - 0.1, s1, CEDO], ["10t", A("10.23") - 0.12, t, CEDO], ["10u", A("10.24") - 0.16, uv, CEDO], ["10w", A("10.26") - 0.08, w1, CEDO], ["10x", A("10.27") - 0.08, x1, CEDO]]);
