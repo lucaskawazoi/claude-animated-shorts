@@ -34,4 +34,11 @@ export const Apito10: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0,
 /** corneta: zero no bocal, boca para −z (0,42) */
 const SINO_C = new THREE.LatheGeometry([[0.012, 0], [0.012, 0.2], [0.018, 0.28], [0.036, 0.35], [0.075, 0.41], [0.082, 0.42]].map(([x, y]) => new THREE.Vector2(x, y)), 32);
 export const Corneta10: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={SINO_C} c="#ffc53a" r={[-Math.PI / 2, 0, 0]} /><TM geo={GEO.torF} c="#ffc53a" p={[0, -0.05, -0.16]} r={[0, Math.PI / 2, 0]} s={[0.17, 0.11, 0.17]} /><TM geo={GEO.torF} c="#e08a12" p={[0, 0, -0.42]} s={[0.165, 0.165, 0.1]} /></group>);
+/** o batente do TP10 por cima do de sempre: madeira lisa e um risco só, grosso, preto, de um ano no mesmo lugar. `novo` 0..1 = o risco fino da quarta-feira, um dedo acima */
+export const BATENTE: V3 = [0.85, 1.235, -1.876];
+export const Batente10: React.FC<{ novo?: number }> = ({ novo = 0 }) => (<group position={[BATENTE[0], 0, BATENTE[2]]}><Cx s={[0.35, 1.985, 0.03]} p={[0, 0.992, 0]} c="#fbe7c0" rd={0.008} />{[-0.12, -0.05, 0.03, 0.1].map((x, i) => <Cx key={i} s={[0.003, 1.9, 0.002]} p={[x, 0.99, 0.0152]} c="#e6cb98" rd={0.0005} />)}
+  <Cx s={[0.27, 0.021, 0.006]} p={[0, BATENTE[1], 0.0145]} r={[0, 0, 0.008]} c="#1d1626" rd={0.003} />{[0, 1, 2, 3, 4].map((i) => <Cx key={i} s={[0.2 + 0.03 * (i % 3), 0.004, 0.003]} p={[0.02 * Math.sin(i * 5), BATENTE[1] + 0.012 * Math.cos(i * 2.6), 0.0155]} r={[0, 0, 0.03 * Math.sin(i * 7)]} c="#2b2236" rd={0.001} />)}
+  {novo > 0 ? <Cx s={[0.24 * novo, 0.005, 0.003]} p={[-0.12 * (1 - novo), BATENTE[1] + 0.052, 0.0155]} c="#2b2236" rd={0.001} /> : null}</group>);
+/** lápis de carpinteiro, ponta em −x */
+export const Lapis10: React.FC<{ p: V3; r?: V3; s?: number; toco?: number }> = ({ p, r = [0, 0, 0], s = 1, toco = 1 }) => (<group position={p} rotation={r} scale={s}><Cx s={[0.13 * toco, 0.014, 0.014]} p={[0.02 + 0.065 * toco, 0, 0]} c="#e8453b" rd={0.004} /><TM geo={GEO.cone} c="#f2d2a0" p={[0.01, 0, 0]} r={[0, 0, Math.PI / 2]} s={[0.014, 0.022, 0.014]} /></group>);
 void mix; void sm;
