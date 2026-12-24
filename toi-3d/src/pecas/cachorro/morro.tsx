@@ -6,7 +6,8 @@ import { GEO, useTubo } from "../../v4/malha";
 import { Gente } from "../arte";
 import { Forma, cabeca } from "./velho/cabeca";
 import type { Cara } from "./velho/rosto-bicho";
-import { CabecaCao, Coleira, Membro, PataQ, QUASE, Raca, corpoT, pernaT, raboT } from "./quase";
+import { ColeiraNova } from "../oficio/coleira";
+import { CabecaCao, Membro, PataQ, QUASE, Raca, corpoT, pernaT, raboT } from "./quase";
 import { Escala, Pelo } from "./pelo";
 const LOMBO: Forma = { id: "q2-lombo", s: [2.5, 1.62, 2.05], b: [[0.9, 0.5, 0.1, 0.6], [-1.6, 0.35, 0.14, 0.55], [2.6, 0.2, 0.08, 0.7], [0, 1.4, -0.05, 0.6]] };
 /** `acorda` 0 = é um morro (cara escondida, olho fechado) · 0.5 = abriu um olho · 1 = cabeça erguida. `children` fica no alto do lombo (a árvore, a toalha), em metros */
@@ -30,7 +31,7 @@ export const Comprido: React.FC<{ espinha: V3[]; t: number; s?: number; raca: Ra
   const ponta = (u: number, fr: boolean) => { const q = cv.getPointAt(u), d = cv.getTangentAt(u); return { p: [q.x, q.y, q.z] as V3, ry: Math.atan2(-d.x, -d.z) + (fr ? 0 : 0) }; }, A = ponta(0, true), B = ponta(1, false), perna = (k: number, tr: boolean) => { const fa = t * 12 * (passo ? 1 : 0) + (k > 0 ? PI : 0) + (tr ? 1.7 : 0), sw = Math.sin(fa) * 0.22 * passo, up = Math.max(0, Math.cos(fa)) * 0.16 * passo, b: V3 = [k * 0.21, 0.09 + up, (tr ? 0.02 : -0.05) + sw]; return <React.Fragment key={`${k}${tr}`}><Membro a={[k * 0.2, alto - 0.06, 0]} b={b} polo={[k * 0.03, 0, tr ? -0.06 : 0.04]} raio={(u) => mix(0.15, 0.09, u)} map={pernaT(R)} L={0.035 * R.pelo} n={14} cai={[0, -0.9, 0]} /><PataQ p={[b[0], b[1], b[2] + 0.05]} s={0.27} c={R.neve} r={[0.15, 0, 0]} /></React.Fragment>; };
   return (<Gente.Provider value={false}><Escala.Provider value={s}><group scale={s}>
     <Pelo geo={tu.g} c={R.mel} tubo={[0.33, W]} L={0.05 * R.pelo} tufo={10} junta={0.5} cai={[0, 0, 0.4]} raiz={R.raiz} />
-    <group position={A.p} rotation={[0, A.ry, 0]}>{[-1, 1].map((k) => perna(k, false))}<Pelo geo={GEO.esf} map={corpoT(R, "pescoco", 0)} p={[0, alto + 0.16, 0.1]} r={[0.55, 0, 0]} s={[0.6, 0.8, 0.62]} L={0.06 * R.pelo} tufo={9} junta={0.55} cai={[0, -1, 0.1]} />{R.coleira ? <Coleira c={R.coleira} p={[0, alto + 0.2, 0.2]} r={[0.95, 0, 0]} s={[0.72, 0.7, 0.95]} /> : null}
+    <group position={A.p} rotation={[0, A.ry, 0]}>{[-1, 1].map((k) => perna(k, false))}<Pelo geo={GEO.esf} map={corpoT(R, "pescoco", 0)} p={[0, alto + 0.16, 0.1]} r={[0.55, 0, 0]} s={[0.6, 0.8, 0.62]} L={0.06 * R.pelo} tufo={9} junta={0.55} cai={[0, -1, 0.1]} />{R.coleira ? <ColeiraNova cor={R.coleira} p={[0, alto + 0.2, 0.2]} r={[0.62, 0, 0]} raio={0.365} larg={0.13} cai={0} fivela={2.7} /> : null}
       <group position={[0, alto + 0.56 + 0.03 * Math.sin(t * 12) * passo, 0.42]} rotation={[0, olha, 0]}><CabecaCao R={R} f={f} t={t} balanco={passo * 0.4 * Math.sin(t * 12)} /></group></group>
     <group position={B.p} rotation={[0, B.ry, 0]}>{[-1, 1].map((k) => perna(k, true))}<Pelo geo={GEO.sphM} c={R.mel} p={[0, alto + 0.02, -0.04]} s={[0.72, 0.66, 0.66]} L={0.05 * R.pelo} tufo={10} cai={[0, -0.5, -0.5]} /><group position={[0, alto + 0.12, -0.24]} rotation={[-0.75, 0, 0]}><group rotation={[0, 0, 0.8 * Math.sin(t * 15) * rabo]}><Membro a={[0, 0, 0]} b={[0, 0.8, 0.12]} polo={[0, 0, -0.14]} raio={(u) => 0.075 * (1 - 0.6 * u)} map={raboT(R)} L={0.05 * R.pelo} n={14} cai={[0, 0.9, 0.2]} /></group></group></group>
   </group></Escala.Provider></Gente.Provider>); };
