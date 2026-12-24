@@ -19,7 +19,7 @@ export const quat = (e: { lado: THREE.Vector3; cima: THREE.Vector3; fora: THREE.
 const pronto = new WeakSet<THREE.Material>(), CHAO = THREE.ShaderChunk.bumpmap_pars_fragment.replace("normalize( dFdx( surf_pos.xyz ) )", "dFdx( surf_pos.xyz )").replace("normalize( dFdy( surf_pos.xyz ) )", "dFdy( surf_pos.xyz )");
 /** `alto` = quanto o branco do desenho de relevo fica acima do preto, em metros do filme; `pelo` = [força, cor] da penugem (o padrão é branco, e lava a cor) */
 export const relevo = (m: THREE.MeshPhysicalMaterial, alto: number, pelo?: [number, string]) => { if (pronto.has(m)) return m; pronto.add(m); m.bumpScale = alto; if (pelo) { m.sheen = pelo[0]; m.sheenColor.set(pelo[1]); m.sheenRoughness = 0.55; m.specularIntensity = 0.3; } // pano não brilha
-  const a = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (s, r) => { a.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("#include <bumpmap_pars_fragment>", CHAO); }; m.customProgramCacheKey = () => `${k()}|rl`; return m; };
+  const a = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (s, r) => { a.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("#include <bumpmap_pars_fragment>", CHAO).replace("#include <lights_physical_fragment>", "if (!(dot(normal, normal) > 0.25)) normal = vec3(0.0, 0.0, 1.0);\n#include <lights_physical_fragment>"); }; m.customProgramCacheKey = () => `${k()}|rl2`; return m; };
 /** cor e relevo do mesmo desenho; `max` = maior lado em pontos */
 export const dupla = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void, max = 2048) => { const a = desenho(`fl-${k}`, w, h, ppu, f(false), max), b = desenho(`flr-${k}`, w, h, ppu, f(true), max); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };
 
@@ -37,7 +37,10 @@ export class Folha { g = new THREE.BufferGeometry(); P: Float32Array; private a:
       if (r) { out.set(0, 0, 0); if (j0 !== j) out.add(t.copy(p).sub(a[i * w + (j ? j - 1 : 1)]).normalize()); if (i0 !== i) out.add(t.copy(p).sub(a[(i ? i - 1 : 1) * w + j]).normalize()); if (out.lengthSq() > 1e-9) out.normalize(); if (r === 3) { p = a[Math.min(nv - Math.min(2, nv >> 1), Math.max(Math.min(2, nv >> 1), i)) * w + Math.min(nu - Math.min(2, nu >> 1), Math.max(Math.min(2, nu >> 1), j))]; px = p.x; py = p.y; pz = p.z; } const o = [0, 0.32, 0, 0][r] * grossa, d = [0, 0.45, 1, 1.05][r] * grossa; px += out.x * o - N.x * d; py += out.y * o - N.y * d; pz += out.z * o - N.z * d; }
       P[k++] = px; P[k++] = py; P[k++] = pz; }
     if (!this.vira) { const m = (nv >> 1) * w + (nu >> 1), e1 = a[m + 1].clone().sub(a[m]), e2 = a[m + w].clone().sub(a[m]); this.vira = e1.cross(e2).dot(n[m]) >= 0 ? 1 : -1; const I = this.ix; if (this.vira < 0) for (let q = 0; q < I.length; q += 3) { const s = I[q + 1]; I[q + 1] = I[q + 2]; I[q + 2] = s; } this.g.setIndex(I); }
-    this.g.attributes.position.needsUpdate = true; this.g.computeVertexNormals(); return this.g; }
+    this.g.attributes.position.needsUpdate = true; this.g.computeVertexNormals();
+    // o bico dos quatro cantos fecha num ponto e ficava sem normal: um pixel ali é número inválido, e o brilho pinta o quadro inteiro de branco
+    const O = this.g.attributes.normal.array as Float32Array; for (let q = 0; q < O.length; q += 3) if (!(O[q] * O[q] + O[q + 1] * O[q + 1] + O[q + 2] * O[q + 2] > 0.25)) { const e = q / 3, y = Math.floor(e / W), x = e - y * W, N = n[cl(y - R, 0, nv) * w + cl(x - R, 0, nu)]; O[q] = N.x; O[q + 1] = N.y; O[q + 2] = N.z; }
+    return this.g; }
   /** em cima de um Pano: `f(u, v)` → [x da volta, u do eixo, quanto sai] */
   naPele(q: Pano, f: (u: number, v: number) => [number, number, number], grossa = 0.012, mexe?: (p: THREE.Vector3) => void) { return this.set((u, v) => { const [x, y, o] = f(u, v), e = q.em(y, x, o); mexe?.(e.p); return e; }, grossa); } }
 /** quadrado → disco: a grade da folha vira um círculo de borda lisa */
