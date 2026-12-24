@@ -18,6 +18,9 @@ import { HEROI_PIJAMA as HP } from "../pecas/roupa/pijama";
 import { Corredor, LuzCorredor } from "../pecas/casa/corredor";
 import { Caixa, P, superficie } from "../pecas/formas";
 import { CE } from "../pecas/quarto/medidas";
+import { retalhosT } from "../pecas/quarto/cama-dele";
+import { mat } from "../pecas/materia";
+import * as THREE from "three";
 import { Sofa } from "../v4/gente-fila";
 import { Lancheira } from "../pecas/parque/serio";
 import { Dir } from "../v4/luz";
@@ -80,7 +83,7 @@ const p02g = (c: Ctx): Saida => { const z = 3.5 + 0.55 * c.tt, fase = z * VOCE.p
 const CAMA: V3 = [CE.p[0] - 0.12, CE.y + 0.14, CE.p[2] + 0.08];
 /** altura da coberta por cima dele: sobe no peito e nas pernas, assenta depois do pé */
 const altoCob = (x: number) => 0.3 * sm(-0.42, -0.3, x) * (1 + 0.12 * sm(0, 0.15, x)) * (1 - 0.85 * sm(0.24, 0.46, x)) + 0.02;
-const Coberta: React.FC = () => <P geo={superficie("tp13-cob2", (u, v) => { const x = -0.36 + 1.26 * v, a = (u - 0.5) * 2, corpo = Math.exp(-Math.pow(Math.abs(a) / 0.5, 3)) * altoCob(x); return [x, 0.03 + corpo + 0.012 * Math.sin(v * 19 + a * 5) * (0.4 + v) - 0.42 * Math.pow(Math.max(0, Math.abs(a) - 0.72) / 0.28, 1.4), a * 0.62]; }, 56, 72, 0.014)} p={[CE.p[0], CE.y, CE.p[2] + 0.04]} m="algodao" c="#6f8fe0" />;
+const Coberta: React.FC = () => <P geo={superficie("tp13-cob2", (u, v) => { const x = -0.36 + 1.26 * v, a = (u - 0.5) * 2, corpo = Math.exp(-Math.pow(Math.abs(a) / 0.5, 3)) * altoCob(x); return [x, 0.03 + corpo + 0.012 * Math.sin(v * 19 + a * 5) * (0.4 + v) - 0.42 * Math.pow(Math.max(0, Math.abs(a) - 0.72) / 0.28, 1.4), a * 0.62]; }, 56, 72, 0.014)} p={[CE.p[0], CE.y, CE.p[2] + 0.04]} m={mat("algodao", "#ffffff", { map: retalhosT(), uv: [1.24, 1.26], varia: 0.08, gasto: 0.06, lado: THREE.DoubleSide })} />;
 const Q = { cama: { semCob: true }, abreCort: 0.5, luar: 0.35 } as any, PORTA: V3 = [-2.28, 0, 0.72];
 const Dele: React.FC<{ t: number; cam: V3; at: (u: number) => any; q?: number }> = (a) => <><Deitado p={CAMA} {...a} /><Coberta /></>;
 const p02h = (c: Ctx, k = 0): Saida => { const { tt } = c, f = fala("02h", 1), cam: Cam = k ? { p: [0.55, 1.2, 1.2], l: [-1.75, 0.92, -0.2], fov: 38 } : { p: [-1.02, 1.2 - 0.02 * tt, 0.02], l: [-1.98, 0.95, -1.18], fov: 34 };
