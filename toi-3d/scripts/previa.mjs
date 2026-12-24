@@ -6,13 +6,13 @@ const { bundle } = await import("@remotion/bundler"); const { renderMedia, rende
 const browserExecutable = process.env.CHROME || "/usr/bin/google-chrome", chromiumOptions = { gl: process.env.GL || "swangle" };
 const t0 = Date.now(), serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public"), enableCaching: true });
 process.on("exit", () => { fs.rmSync(serveUrl, { recursive: true, force: true }); fs.rmSync(T, { recursive: true, force: true }); });
-const composition = await selectComposition({ serveUrl, id: comp, browserExecutable, chromiumOptions }); console.log("pacote", ((Date.now() - t0) / 1000).toFixed(0) + "s");
+const composition = await selectComposition({ serveUrl, id: comp, browserExecutable, chromiumOptions, timeoutInMilliseconds: 280000 }); console.log("pacote", ((Date.now() - t0) / 1000).toFixed(0) + "s");
 const erro = (l) => { if (l.type === "error" && !/WebGL|swiftshader/i.test(l.text)) console.log("[erro]", l.text.slice(0, 400)); };
 if (process.env.QUADROS) {
   fs.mkdirSync(out, { recursive: true }); const qs = process.env.QUADROS.split(",").map(Number), esc = Number(process.env.ESCALA || 1);
   const LISTA = { CNV1ep: "CNV1lista", TP2: "TP2lista", TP2B: "TP2Blista", ELENCO: "ELENCOlista", PORTA: "PORTAlista", TP2V: "TP2Vlista", TP2M: "TP2Mlista", ADULTOS: "ADULTOSlista", DUDAantes: "DUDAanteslista", DUDAdepois: "DUDAdepoislista", TLantes: "TLanteslista", ELENCOEX: "ELENCOEXlista", TP5T: "TP5Tlista", TP5G: "TP5Glista", TP5: "TP5lista", TLdepois: "TLdepoislista", ...Object.fromEntries(["DUDA", "TEO", "LIA", "HEROI", "GIL", "NORA", "MAE", "AVO"].map((n) => [n, `${n}lista`])) }[comp];
   if (LISTA) { // fotos em blocos na mesma aba: o sombreador compila uma vez por navegador, não uma por foto
-    const { renderFrames } = await import("@remotion/renderer"), inputProps = { lista: qs.map((q) => q / 25), ...(process.env.LEVE ? { leve: true } : {}) }, cl = await selectComposition({ serveUrl, id: LISTA, inputProps, browserExecutable, chromiumOptions }); if (process.env.LEVE) { cl.width = 640; cl.height = 360; }
+    const { renderFrames } = await import("@remotion/renderer"), inputProps = { lista: qs.map((q) => q / 25), ...(process.env.LEVE ? { leve: true } : {}) }, cl = await selectComposition({ serveUrl, id: LISTA, inputProps, browserExecutable, chromiumOptions, timeoutInMilliseconds: 280000 }); if (process.env.LEVE) { cl.width = 640; cl.height = 360; }
     const N = Math.min(Number(conc), Math.ceil(qs.length / 4)), bloco = Math.max(4, Math.ceil(qs.length / (N * 2))), fila = []; for (let i = 0; i < qs.length; i += bloco) fila.push([i, Math.min(qs.length, i + bloco) - 1]); let feitas = 0;
     await Promise.all(Array.from({ length: N }, async () => { const br = await openBrowser("chrome", { browserExecutable, chromiumOptions });
       for (let f; (f = fila.shift());) { const dir = path.join(T, `q${f[0]}`); fs.mkdirSync(dir, { recursive: true });
