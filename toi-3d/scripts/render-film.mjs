@@ -16,7 +16,7 @@ const inputProps = process.env.COMP === "CNV1lista" ? { lista: JSON.parse(fs.rea
 const composition = await selectComposition({ serveUrl, id: process.env.COMP || "ToiFilm", inputProps, browserExecutable, chromiumOptions });
 const t0 = Date.now(); let last = 0;
 await renderMedia({ composition, serveUrl, inputProps, codec: "h264", crf: Number(process.env.CRF || 16), pixelFormat: "yuv420p", outputLocation: out, frameRange: [Number(a), Number(b)],
-  imageFormat: "jpeg", jpegQuality: Number(process.env.JPG || 95), concurrency: Number(process.env.CONC || 4), browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000,
+  imageFormat: "jpeg", jpegQuality: Number(process.env.JPG || 95), concurrency: Number(process.env.CONC || 4), browserExecutable, chromiumOptions, timeoutInMilliseconds: Number(process.env.TEMPO || 900000),
   onProgress: ({ renderedFrames }) => { if (renderedFrames - last >= 10) { last = renderedFrames; console.log(`${a}-${b}: ${renderedFrames} quadros, ${((Date.now() - t0) / 1000).toFixed(0)} s`); } } });
 console.log("ok", out, ((Date.now() - t0) / 1000).toFixed(0) + "s");
 try { fs.rmSync(T, { recursive: true, force: true }); } catch { /* o Chrome ainda escrevendo no perfil: a pasta temporária fica, o filme já está pronto */ }
