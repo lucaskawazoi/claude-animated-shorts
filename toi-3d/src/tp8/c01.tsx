@@ -13,12 +13,10 @@ import { GEO, TM, desenho } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { PI, V3, cl, kf, kick, mix, rnd, sm } from "../v4/num";
 import { P0, both } from "../v4/util-l2";
-import { Manta } from "../v4/cobertor";
-import { edreT } from "../v4/quarto";
 import type { Cam, Ctx } from "../v4/palco";
 import type { Plano8 } from "./Ep";
 import { ENCOLHIDO, Gigante, KGIG } from "./gigante";
-import { Quarto8 } from "./lugar-casa";
+import { Quarto8, Manta8 } from "./lugar-casa";
 import { Cabide, Escuro, Trovao } from "./medos";
 import { FILA, Fila, Medinho, NaFila, Pao, Um, largura } from "./medos2";
 import { T, Tf } from "./tempo";
@@ -132,7 +130,7 @@ const a17 = (c: Ctx): SaidaC => { const f = sm(0.25, 0.6, c.tt), v = sm(0.05, 0.
 
 // 1.11 · um mês antes: a mesma cara, embaixo do cobertor
 const CB: V3 = [-1.42, 0.5, -1.0], wB = { pos: CB, ry: 0.42, k: 0.56 };
-const noCobertor = (perto: boolean) => (c: Ctx) => { const cam: Cam = perto ? { p: [-0.72, 1.06, 0.62], l: [-1.4, 1.13, -1.0], fov: 35 } : { p: [1.5, 1.35, 1.95], l: [-0.55, 0.85, -0.7], fov: 44 }, p0 = perto ? 0 : 1.9, tr = 0.012 * Math.sin(c.t * 57); return deNoite(cam, <><Quarto8 t={c.t} corpo={1} semEdre /><Manta p={[CB[0] + tr, 0.52, CB[2]]} ry={0.42} s={0.92} mapa={edreT()} sobe={1} t={c.t} /><EuCasa c={c} cam={cam} q={perto ? 2000 : 900} f={(u) => ({ p: seq(u + p0, [[0, [F.nervoso, { ag: 0.96, f0: [0.12, 0.3, 0.6], f1: [0.12, 0.3, 0.6], m0: [-0.3, 0.02, 0.5], m1: [-0.3, 0.02, 0.5], h0: "punho", h1: "punho", sh: 0.9, tu: 0.75, gx: 0, gy: 0.05, np: 0.06 }]], [0.75, { gx: 0.85, ny: 0.1 }, 0.12], [1.5, { gx: -0.8, ny: -0.12 }, 0.12], [2.3, { gx: 0.9, gy: -0.1, ny: 0.35 }, 0.2]]), w: { ...wB, pos: [CB[0] + tr, CB[1], CB[2]] } })} /></>, { alvo: [-1.3, 0.7, -0.9], r: 2.2, foco: perto ? 1.75 : 3.6, faixa: perto ? 0.8 : 3, frente: 1.5 }); };
+const noCobertor = (perto: boolean) => (c: Ctx) => { const cam: Cam = perto ? { p: [-0.72, 1.06, 0.62], l: [-1.4, 1.13, -1.0], fov: 35 } : { p: [1.5, 1.35, 1.95], l: [-0.55, 0.85, -0.7], fov: 44 }, p0 = perto ? 0 : 1.9, tr = 0.012 * Math.sin(c.t * 57); return deNoite(cam, <><Quarto8 t={c.t} corpo={1} semEdre /><Manta8 p={[CB[0] + tr, 0.52, CB[2]]} ry={0.42} s={0.92} sobe={1} t={c.t} /><EuCasa c={c} cam={cam} q={perto ? 2000 : 900} f={(u) => ({ p: seq(u + p0, [[0, [F.nervoso, { ag: 0.96, f0: [0.12, 0.3, 0.6], f1: [0.12, 0.3, 0.6], m0: [-0.3, 0.02, 0.5], m1: [-0.3, 0.02, 0.5], h0: "punho", h1: "punho", sh: 0.9, tu: 0.75, gx: 0, gy: 0.05, np: 0.06 }]], [0.75, { gx: 0.85, ny: 0.1 }, 0.12], [1.5, { gx: -0.8, ny: -0.12 }, 0.12], [2.3, { gx: 0.9, gy: -0.1, ny: 0.35 }, 0.2]]), w: { ...wB, pos: [CB[0] + tr, CB[1], CB[2]] } })} /></>, { alvo: [-1.3, 0.7, -0.9], r: 2.2, foco: perto ? 1.75 : 3.6, faixa: perto ? 0.8 : 3, frente: 1.5 }); };
 
 export const C01: Plano8[] = [
   pl("1.1", 0, a1, noite), pl("1.1b", T("1.1", "montanha"), a2, noite), pl("1.2", T("1.2") - 0.14, a3, noite), pl("1.2b", T("1.2", "costas") - 0.35, a4, noite),

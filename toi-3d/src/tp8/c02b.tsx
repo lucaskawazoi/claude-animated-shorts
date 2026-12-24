@@ -4,13 +4,13 @@ import { soma, seq } from "../v4/atuar";
 import { F, M, REST } from "../v4/cena-util";
 import { Poeira, tremor } from "../v4/efeitos";
 import { GEO, Seg, TM, Traco, toonM } from "../v4/malha";
-import { Manta } from "../v4/cobertor";
 import { edreT } from "../v4/quarto";
 import { PI, V3, cl, kick, mix, rnd, sm, win } from "../v4/num";
 import { P0, both } from "../v4/util-l2";
 import { CopoAgua } from "../v4/noite-l2";
 import { NA_MESA, Turma, luzSala } from "../v4/cena09";
-import { LUGAR, PORTA_Z, Sala, TAB } from "../v4/lugar-sala";
+import { LUGAR, PORTA_Z, TAB } from "../v4/lugar-sala";
+import { Sala } from "./troca";
 import { TURMA } from "../elenco/gente";
 import { VOCE } from "../elenco/heroi";
 import type { SaidaC } from "../cidade/cena";
@@ -18,7 +18,7 @@ import type { Cam, Ctx } from "../v4/palco";
 import type { Plano8 } from "./Ep";
 import { Caderno8, Des, GizCera } from "./caderno8";
 import { Cabana, Lanterna8, OculosNat, ToalhaAberta, ToalhaEnrolada, Travesseiro8 } from "./coisas8";
-import { BANH, Banho8, PIA, Quarto8, TampaRalo } from "./lugar-casa";
+import { BANH, Banho8, PIA, Quarto8, TampaRalo, Manta8 } from "./lugar-casa";
 import { AGUA8, Boia8, LIA8, PR, Trampolim8, degrau, noClube } from "./lugar-piscina";
 import { Braco } from "./medos";
 import { EU_PISCINA, LIA_PISCINA, praia } from "./roupas";
@@ -28,7 +28,7 @@ import { DUDA, Eu, EuCasa, Gente, HEROI, LIA, LIAP, Lia, S, deNoite, mao, pc } f
 // ---------------- 2.21 a 2.25 · a lista
 const EUB = { pos: [-1.36, 0.5, -0.98] as V3, ry: 0.42, k: 0.56 };
 // embaixo do cobertor, com a lanterna: a luz sobe do caderno
-const d21 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-0.6, 1.22, 0.86], l: [-1.32, 1.07, -0.9], fov: 40 }, tr = 0.008 * Math.sin(c.t * 57), s: S = { p: P0(F.nervoso, { ag: 0.96, f0: [0.2, 0.26, 0.62], f1: [0.2, 0.26, 0.62], np: 0.2, gy: -0.6, gx: 0, sh: 0.5, tu: 0.3, m0: [-0.14, -0.3, 0.72], h0: "punho", m1: [-0.14, -0.3, 0.72], h1: "punho" }), w: { ...EUB, pos: [EUB.pos[0] + tr, EUB.pos[1], EUB.pos[2]] } }; return deNoite(cam, <><Quarto8 t={c.t} corpo={1} semEdre /><Manta p={[EUB.pos[0], 0.52, EUB.pos[2]]} ry={0.42} s={0.92} mapa={edreT()} sobe={0.25} t={c.t} />
+const d21 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-0.6, 1.22, 0.86], l: [-1.32, 1.07, -0.9], fov: 40 }, tr = 0.008 * Math.sin(c.t * 57), s: S = { p: P0(F.nervoso, { ag: 0.96, f0: [0.2, 0.26, 0.62], f1: [0.2, 0.26, 0.62], np: 0.2, gy: -0.6, gx: 0, sh: 0.5, tu: 0.3, m0: [-0.14, -0.3, 0.72], h0: "punho", m1: [-0.14, -0.3, 0.72], h1: "punho" }), w: { ...EUB, pos: [EUB.pos[0] + tr, EUB.pos[1], EUB.pos[2]] } }; return deNoite(cam, <><Quarto8 t={c.t} corpo={1} semEdre /><Manta8 p={[EUB.pos[0], 0.52, EUB.pos[2]]} ry={0.42} s={0.92} sobe={0.25} t={c.t} />
   <EuCasa c={c} cam={cam} q={2000} f={(u) => ({ ...s, p: soma(s.p, { np: 0.05 * sm(0.5, 0.8, u) }) })} /><Caderno8 p={[-1.14, 0.83, -0.52]} r={[-0.95, 0.42, 0]} s={1.25} t={c.t} esq="lista" dir="elevador" /><Lanterna8 p={[-1.4, 0.92, -0.42]} r={[0.8, 0.4, 0.5]} s={0.9} /><pointLight position={[-1.12, 0.95, -0.36]} color="#ffdf9a" intensity={0.3} distance={1.6} /></>, { alvo: [-1.3, 0.8, -0.8], r: 1.4, foco: [-1.32, 1, -0.85], faixa: 0.7, lua: 0.5, frente: 0.6, boke: 2 }); };
 /** a folha de perto, no colo: `k` = o desenho; `vira` = folheando */
 const MES8: V3 = [0, 0, 0];

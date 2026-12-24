@@ -7,7 +7,9 @@ import { G, ell } from "../paint";
 import { PI, V3, cl, mix, rnd } from "../v4/num";
 import { GEO, INK, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
 import { Cx, chaoM } from "../v4/mundo";
-import { Edredom, Hora, Parede, Poster, Quarto, Tapete } from "../v4/quarto";
+import { Cama, Criado, Edredom, Hora, Parede, Poster, Quarto, Tapete, edreT } from "../v4/quarto";
+import { Manta } from "../v4/cobertor";
+import { Mesinha } from "../pecas/quarto/mesinha";
 import { CamaLia, CLX, CLY } from "../v4/lugar-lia";
 import { Banheira } from "../v4/coisas-l4";
 import { arte2 } from "../pecas/arte";
@@ -18,6 +20,7 @@ import { Cabide } from "./medos";
 import { Corredor, CorredorP, Lampada2 } from "../pecas/casa/corredor";
 import { ALT, BANH, CABIDE, LARG, PIA, TAMPA, Z, tabua } from "../pecas/casa/planta";
 import { ParedePorta2, Porta } from "../pecas/casa/porta";
+import { Cama2, Edredom2, Manta2, Quarto2, Quarto8P } from "./quarto-arte";
 export { ALT, BANH, CABIDE, LARG, PIA, TAMPA, Z, tabua };
 
 /** centro da tábua i (1 a 11); o corredor tem onze passos */
@@ -90,9 +93,17 @@ const TampaRaloV: React.FC<PTampa> = ({ a = [BANH[0] + 0.6, 0.78, BANH[2]], b, s
 
 // ---------------- o quarto com as duas camas
 /** `corpo` 0 = colcha jogada (ela não está), 1 = ela embaixo; `lia` = cama desenhada */
-export const Quarto8: React.FC<{ t: number; hora?: Hora; corpo?: number; colcha?: boolean; fora?: React.ReactNode; amassa?: number; cortina?: number; janela?: number; semLia?: boolean; /** a sua cama sem o edredom (a cena traz o dela) */ semEdre?: boolean }> = ({ t, hora = "noite", corpo = 0, colcha = true, fora, amassa, cortina, janela = 0, semLia, semEdre }) => <>{semEdre ? null : <Edredom p={[-0.62, 0.575, -1.12]} w={1.35} h={0.17} d={0.98} />}<Quarto t={t} hora={hora} limpo fora={fora} amassa={amassa} cortina={cortina} janela={janela} />{semLia ? null : <group position={[CAMA_L[0] - CLX, 0, CAMA_L[2] + 0.75]}><CamaLia corpo={corpo} colcha={colcha} /></group>}<Poster p={[2.18, 1.55, 0.85]} k={1} s={0.5} ry={-PI / 2} /><Tapete p={[0.35, 0.006, 0.9]} s={0.8} /></>;
+export const Quarto8: React.FC<Quarto8P> = (p) => (arte2() ? <Quarto2 {...p} /> : <QuartoV {...p} />);
+const QuartoV: React.FC<{ t: number; hora?: Hora; corpo?: number; colcha?: boolean; fora?: React.ReactNode; amassa?: number; cortina?: number; janela?: number; semLia?: boolean; /** a sua cama sem o edredom (a cena traz o dela) */ semEdre?: boolean }> = ({ t, hora = "noite", corpo = 0, colcha = true, fora, amassa, cortina, janela = 0, semLia, semEdre }) => <>{semEdre ? null : <Edredom p={[-0.62, 0.575, -1.12]} w={1.35} h={0.17} d={0.98} />}<Quarto t={t} hora={hora} limpo fora={fora} amassa={amassa} cortina={cortina} janela={janela} />{semLia ? null : <group position={[CAMA_L[0] - CLX, 0, CAMA_L[2] + 0.75]}><CamaLia corpo={corpo} colcha={colcha} /></group>}<Poster p={[2.18, 1.55, 0.85]} k={1} s={0.5} ry={-PI / 2} /><Tapete p={[0.35, 0.006, 0.9]} s={0.8} /></>;
 /** poeira na luz */
 export const Po: React.FC<{ t: number; z?: number }> = ({ t, z = 5 }) => <Ciscos p={[0, 1.2, z]} s={[1.7, 2, 4.6]} t={t} n={40} k={0.014} c="#cfd8ff" op={0.6} />;
 /** os dois chinelos dela. `p` = meio do par; `vai` 0..1 = um passo à frente do outro; `k` cores */
 export const Chinelos: React.FC<{ p: V3; ry?: number; c?: [string, string]; so?: 0 | 1 | 2; s?: number; abre?: number }> = ({ p, ry = 0, c = ["#ff8fc0", "#ff8fc0"], so = 2, s = 1, abre = 0.07 }) => <group position={p} rotation={[0, ry, 0]} scale={s}>{[0, 1].map((i) => so !== 2 && so !== i ? null : <Chinelo key={i} p={[(i ? 1 : -1) * abre, 0, 0]} c={c[i]} />)}</group>;
 export const Chinelo: React.FC<{ p: V3; r?: V3; c?: string; s?: number }> = ({ p, r, c = "#ff8fc0", s = 1 }) => <group position={p} rotation={r} scale={s}><TM geo={GEO.capo} c={c} p={[0, 0.012, 0]} r={[PI / 2, 0, 0]} s={[0.1, 0.1, 0.024]} ol={0.7} />{[-1, 1].map((k) => <Seg key={k} a={[k * 0.042, 0.018, 0.0]} b={[0, 0.045, 0.055]} r={0.011} c="#ffffff" ol={0.6} />)}</group>;
+/** o edredom, o cobertor em volta dele, a cama solta e o criado-mudo: casca do desenho velho e do novo */
+export const Edredom8: typeof Edredom = (p) => (arte2() ? <Edredom2 {...p} /> : <Edredom {...p} />);
+export const Manta8: React.FC<{ p: V3; ry?: number; s?: number; sobe?: number; t?: number }> = (p) => (arte2() ? <Manta2 {...p} /> : <Manta {...p} mapa={edreT()} />);
+export const Cama8: React.FC = () => (arte2() ? <Cama2 /> : <Cama p={[0, 0, 0]} />);
+export const Criado8: React.FC<{ p: V3 }> = ({ p }) => (arte2() ? <Mesinha p={[p[0], p[1] - 0.065, p[2]]} /> : <Criado p={p} />);
+/** o quarto sem a cama dele nem o criado: a cena faz os dois pularem */
+export const QuartoPulo: React.FC<{ t: number }> = ({ t }) => (arte2() ? <Quarto2 t={t} corpo={0} semCama semMesa semLia /> : <Quarto t={t} hora="noite" limpo semCama criado={false} />);

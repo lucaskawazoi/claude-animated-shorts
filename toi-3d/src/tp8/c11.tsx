@@ -14,7 +14,7 @@ import { GEO, Seg, TM } from "../v4/malha";
 import { CopoAgua } from "../v4/noite-l2";
 import { PI, V3, cl, kf, kick, mix, mix3, rnd, sm, win } from "../v4/num";
 import type { Cam, Ctx } from "../v4/palco";
-import { Cama, Criado, Edredom, Quarto } from "../v4/quarto";
+
 import { P0, both } from "../v4/util-l2";
 import type { Plano8 } from "./Ep";
 import { ESCURA, Lua8, O, noite } from "./c01";
@@ -24,7 +24,7 @@ import { EscuroTenis } from "./coisas-c03";
 import { Saguao7 } from "./coisas-c07";
 import { Passarinho8 } from "./coisas-c08";
 import { A2, C2, CobertaJogada, CopoCanudo, DUDA_PJ, Go11 as Go, JD, Janela11, JanelaDuda, Marca, ZF, levanta11, noSalto, telha } from "./coisas-c11";
-import { CAMA_L, Corredor8, Po, Quarto8 } from "./lugar-casa";
+import { CAMA_L, Corredor8, Po, Quarto8, Edredom8, Cama8, Criado8, QuartoPulo } from "./lugar-casa";
 import { Elevador, Trovao } from "./medos";
 import { FILA, Fila, NaFila, Pao, Um, largura } from "./medos2";
 import { T, Tf } from "./tempo";
@@ -43,12 +43,12 @@ const passo = (x: number, k = 2.9, a = 1.1) => corre(-x * k, a);
 const D1: S = { p: DEITADO8({ mc: 0.6, m0: [0.12, -0.85, 0.2] }), w: CAMA_EU };
 /** 11.1a · o copo treme no criado-mudo; atrás, ele dorme sorrindo */
 const a1 = (c: Ctx): SaidaC => { const u = c.tt, tr = kf(u, [[0.25, 0], [1.9, 1]]), v = 0.006 * tr * Math.sin(u * 70), cam: Cam = { p: [0.68, 0.9, -0.2 - 0.05 * u], l: [-0.42, 0.66, -1.24], fov: 39 }, CP: V3 = [0.3 + v, 0.557 + Math.abs(v), -1.2];
-  return deNoite(cam, <><Quarto8 t={c.t} corpo={0} semEdre /><Edredom p={[-0.78, 0.56, -1.1]} w={1.12} h={0.52} d={0.94} /><Po t={c.t} z={0} /><CopoAgua p={CP} cam={cam.p} s={2.3} incl={[0.12 * tr * Math.sin(u * 34), 0.08 * tr * Math.cos(u * 41)]} /><Gato p={[-0.2, 0.52, -1.16]} ry={0.55} s={0.85} t={c.t} dorme={u < 1.25} sus={u < 1.25 ? 0 : 0.6} />
+  return deNoite(cam, <><Quarto8 t={c.t} corpo={0} semEdre /><Edredom8 p={[-0.78, 0.56, -1.1]} w={1.12} h={0.52} d={0.94} /><Po t={c.t} z={0} /><CopoAgua p={CP} cam={cam.p} s={2.3} incl={[0.12 * tr * Math.sin(u * 34), 0.08 * tr * Math.cos(u * 41)]} /><Gato p={[-0.2, 0.52, -1.16]} ry={0.55} s={0.85} t={c.t} dorme={u < 1.25} sus={u < 1.25 ? 0 : 0.6} />
     <Eu c={c} cam={cam} q={1400} f={(q) => ({ p: { ...D1.p, br: 0.06 * Math.sin(q * 2.2) }, w: D1.w })} /></>, { alvo: [-0.3, 0.7, -1], r: 1.8, foco: [0.3, 0.66, -1.2], faixa: 1.4, boke: 1, frente: 1.5, de: [1.4, 3, 1.6], tremor: tremor(u, [[1.2, 0.012], [1.6, 0.018]]) }); };
 /** 11.1b · o pulo: ele, o copo e o gato no ar */
 const a1b = (c: Ctx): SaidaC => { const u = c.tt, b = em(c, "11.1", "dá", 1) + 0.06, v = u - b, q = cl(v / 0.62), alto = v > 0 ? 4 * q * (1 - q) : 0, HB = 0.26 * alto, q2 = cl(v / 0.78), he = v > 0 ? 4 * q2 * (1 - q2) : 0, q3 = cl(v / 0.95), hg = v > 0 ? 4 * q3 * (1 - q3) : 0, cam: Cam = { p: [0.5, 1.02, 2.0 - 0.08 * u], l: [-0.42, 1.08, -1.15], fov: 49 }, treme = v < 0 ? 0.008 * Math.sin(u * 80) * sm(0, b, u) : 0;
   const CP: V3 = [0.3 + 0.1 * q2, 0.557 + 0.7 * he, -1.2 + 0.1 * q2], G: V3 = [-0.36 + 0.34 * q3, 0.66 + 0.8 * hg, -0.96 + 0.14 * q3];
-  return deNoite(cam, <><Quarto t={c.t} hora="noite" limpo semCama criado={false} /><Criado p={[0.32, 0.3 * alto * 0.4, -1.4]} /><group position={[0, HB + treme, 0]} rotation={[0, 0, 0]}><group position={[-1.05, 0, -1.12]} rotation={[0.05 * Math.sin(q * PI * 2), 0, 0.13 * alto]}><Cama p={[0, 0, 0]} /></group></group><Edredom p={[-0.62 + 0.2 * he, 0.575 + 0.55 * he + treme, -1.02]} w={1.35} h={0.17 + 0.12 * he} d={0.98} ry={0.25 * he} />
+  return deNoite(cam, <><QuartoPulo t={c.t} /><Criado8 p={[0.32, 0.3 * alto * 0.4, -1.4]} /><group position={[0, HB + treme, 0]} rotation={[0, 0, 0]}><group position={[-1.05, 0, -1.12]} rotation={[0.05 * Math.sin(q * PI * 2), 0, 0.13 * alto]}><Cama8 /></group></group><Edredom8 p={[-0.62 + 0.2 * he, 0.575 + 0.55 * he + treme, -1.02]} w={1.35} h={0.17 + 0.12 * he} d={0.98} ry={0.25 * he} />
     <CopoAgua p={CP} cam={cam.p} s={2.3} incl={[0.75 * Math.sin(q2 * PI), 0.35 * Math.sin(q2 * PI)]} />{v > 0.05 && v < 1 ? [0, 1, 2, 3, 4].map((i) => <TM key={i} geo={GEO.sphL} c="#bff0ff" p={[CP[0] + (0.12 + 0.05 * i) * v * (i % 2 ? 1 : -1.2), CP[1] + 0.2 + 0.1 * i * Math.min(1, v * 4) - 0.5 * v * v * (1 + 0.3 * i), CP[2] + 0.1 * v * i]} s={0.05 - 0.005 * i} ol={0.5} />) : null}
     <Gato p={G} ry={0.55} s={1.15} t={c.t} sus={v > 0 ? 1 : 0} dorme={v <= 0} r={v > 0 && q3 < 1 ? [0.35 * Math.sin(q3 * PI), 0.55, 0.5 * Math.sin(q3 * PI * 1.5)] : undefined} />
     <Eu c={c} cam={cam} q={1500} f={(w) => { const z = w - b, g = cl(z / 0.78), h = z > 0 ? 4 * g * (1 - g) : 0, no = z > 0.02, fim = sm(0.62, 0.8, z); return { p: no ? seq(w, [[b, D1.p], [b + 0.03, [F.espanto, { fx: -0.75, tu: 1.2, f0: [0.22, 0.28, 0.42], f1: [0.26, 0.2, -0.05], ...both([0.95, 0.5, 0.25], "aberta"), ny: 0.45, np: 0.1, sh: 0.5 }], 0.1, "out"], [b + 0.4, [F.espanto, { fx: -0.35, f0: [0.12, 0.34, 0.5], f1: [0.2, 0.3, 0.36], ny: 0.4, tu: 1.5 }], 0.2], [b + 0.72, [F.espanto, { fx: 0, ag: 0.86, f0: [0.1, 0.12, 0.68], f1: [0.12, 0.1, 0.66], ...both([0.5, -0.6, 0.25], "aberta"), ny: 0.3, tu: 0.2, sq: 0.14 }], 0.1]]) as Pose : D1.p, w: { pos: [mix(CAMA_EU.pos[0], -0.72, fim), mix(0.34, 0.5, sm(0, 0.2, z)) + 0.62 * h + treme, mix(CAMA_EU.pos[2], -0.86, sm(0, 0.5, z))], ry: mix(PI / 2, 0.45, sm(0.05, 0.6, z)), k: CAMA_EU.k } }; }} /></>, { alvo: [-0.5, 0.8, -0.9], r: 2.0, foco: [-0.4, 1, -1], faixa: 2.4, boke: 1, frente: 1.7, de: [1.4, 3, 2.2], tremor: tremor(u, [[b - 0.02, 0.05], [b + 0.62, 0.05]]) }); };

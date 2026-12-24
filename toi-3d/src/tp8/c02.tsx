@@ -9,7 +9,7 @@ import { Cx } from "../v4/mundo";
 import { arte2 } from "../pecas/arte";
 import { PI, V3, cl, kf, kick, mix, sm, win } from "../v4/num";
 import { P0, both } from "../v4/util-l2";
-import { Edredom, Parede } from "../v4/quarto";
+import { Parede } from "../v4/quarto";
 import { CapaceteObra } from "../v4/gente-fila";
 import { VOCE } from "../elenco/heroi";
 import { IRMA } from "../elenco/lia";
@@ -20,7 +20,7 @@ import type { Cam, Ctx } from "../v4/palco";
 import type { Plano8 } from "./Ep";
 import { NaCabeca, ReguaAltura, Sono } from "./coisas8";
 import { Gato } from "../v4/coisas";
-import { BEIRA, Banho8, CABIDE, CAMA_L, Chinelos, Corredor8, Lampada, Po, Quarto8, Z, tabua } from "./lugar-casa";
+import { BEIRA, Banho8, CABIDE, CAMA_L, Chinelos, Corredor8, Lampada, Po, Quarto8, Z, tabua, Edredom8 } from "./lugar-casa";
 import { Cabide, Escuro } from "./medos";
 import { T, Tf, fala } from "./tempo";
 import { CAMA_EU, CAMA_LIA, DEITADO8, EuCasa as Eu, HEROI, L, LIAP, Lia, LiaCh, S, deDia, deNoite, mao, pc } from "./util8";
@@ -117,7 +117,7 @@ const b19b = (c: Ctx): SaidaC => { const z = 6.9 - 4.4 * c.tt, h = (k: number) =
 export const LADO: Cam = { p: [6.2, 0.95, 4.9], l: [0, 0.86, 4.9], fov: 26 };
 const b19c = (c: Ctx): SaidaC => { const z = 6.6 - 4.6 * c.tt, cam: Cam = { ...LADO, p: [LADO.p[0], LADO.p[1], z - 0.35], l: [0, 0.86, z - 0.35] }; return deNoite(cam, <><Corredor8 t={c.t} vazio corte sem="lampada" /><Eu c={c} cam={cam} q={1100} f={(u) => ({ ...DISPARA(z, u, { ny: 0 }) })} /></>, { alvo: [0, 0.7, z], r: 2, foco: 6.1, faixa: 1.6, frente: 1.6, de: [2.4, 3, -1.6] }); };
 // o mergulho na cama; o cobertor cai por cima, com um segundo de atraso
-const b19d = (c: Ctx): SaidaC => { const u = c.tt, v = cl(u / 0.42), vo = Math.sin(PI * v), cam: Cam = { p: [0.95, 1.2, 1.35], l: [-0.95, 0.72, -0.95], fov: 40 }, x = mix(0.55, -0.92, v), z = mix(0.6, -1.1, v), dep = sm(0.42, 0.55, u), cob = kf(u, [[0, 1.5], [0.35, 1.45], [0.72, 0, "cai"], [0.8, 0.09, "out"], [0.9, 0, "cai"]]); return deNoite(cam, <><Quarto8 t={c.t} corpo={0} semEdre /><Eu c={c} cam={cam} q={1200} f={() => (v < 1 ? { p: P0(F.panico, { fx: mix(0.2, 1.1, v), ...both([0.3, 0.7, 0.4], "aberta"), f0: [0.05, 0.1, -0.5], f1: [0.05, 0.25, -0.6], tu: -0.3 }), w: { pos: [x, mix(0, 0.42, v) + 0.5 * vo, z], ry: mix(PI + 0.7, -PI / 2, v), k: 0.56 } } : { p: { ...DEITADO8({ ...F.nervoso, ny: -0.75, tu: 1.2, sh: 0.8, m0: [-0.2, 0.05, 0.4], m1: [-0.2, 0.05, 0.4], h0: "punho", h1: "punho" } as any) }, w: { ...CAMA_EU, pos: [-0.92, 0.34 + 0.05 * Math.max(0, kick(u - 0.42, 20, 7)), -1.1] } })} /><Edredom p={[-0.84, 0.65 + cob, -1.12]} w={1.2} h={0.38} d={0.98} /></>, { alvo: [-0.7, 0.7, -0.9], r: 2, foco: [-0.9, 0.7, -1], faixa: 2, frente: 1.6, tremor: tremor(u, [[0.42, 0.04], [0.72, 0.02]]), de: [2.2, 3, 2.4] }); void dep; };
+const b19d = (c: Ctx): SaidaC => { const u = c.tt, v = cl(u / 0.42), vo = Math.sin(PI * v), cam: Cam = { p: [0.95, 1.2, 1.35], l: [-0.95, 0.72, -0.95], fov: 40 }, x = mix(0.55, -0.92, v), z = mix(0.6, -1.1, v), dep = sm(0.42, 0.55, u), cob = kf(u, [[0, 1.5], [0.35, 1.45], [0.72, 0, "cai"], [0.8, 0.09, "out"], [0.9, 0, "cai"]]); return deNoite(cam, <><Quarto8 t={c.t} corpo={0} semEdre /><Eu c={c} cam={cam} q={1200} f={() => (v < 1 ? { p: P0(F.panico, { fx: mix(0.2, 1.1, v), ...both([0.3, 0.7, 0.4], "aberta"), f0: [0.05, 0.1, -0.5], f1: [0.05, 0.25, -0.6], tu: -0.3 }), w: { pos: [x, mix(0, 0.42, v) + 0.5 * vo, z], ry: mix(PI + 0.7, -PI / 2, v), k: 0.56 } } : { p: { ...DEITADO8({ ...F.nervoso, ny: -0.75, tu: 1.2, sh: 0.8, m0: [-0.2, 0.05, 0.4], m1: [-0.2, 0.05, 0.4], h0: "punho", h1: "punho" } as any) }, w: { ...CAMA_EU, pos: [-0.92, 0.34 + 0.05 * Math.max(0, kick(u - 0.42, 20, 7)), -1.1] } })} /><Edredom8 p={[-0.84, 0.65 + cob, -1.12]} w={1.2} h={0.38} d={0.98} /></>, { alvo: [-0.7, 0.7, -0.9], r: 2, foco: [-0.9, 0.7, -1], faixa: 2, frente: 1.6, tremor: tremor(u, [[0.42, 0.04], [0.72, 0.02]]), de: [2.2, 3, 2.4] }); void dep; };
 
 // 2.20 · a Lia vem andando; e alguém chega em segundo lugar no pega-pega
 const b20 = (c: Ctx): SaidaC => { const z = 5.5 - 0.42 * c.tt, ez = mix(7.6, 6.5, sm(0.35, 0.95, c.tt)), arr = Math.max(0, Math.sin(c.tt * 9)), cam: Cam = { p: [0.02, 0.78, 2.75], l: [0.1, 0.82, 6.0], fov: 38 }; return deNoite(cam, <><Corredor8 t={c.t} vazio portaB={1.55} sem="frente" /><Banho8 t={c.t} luz={0} tom="#4f54b4" cam={cam.p} />

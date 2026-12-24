@@ -7,7 +7,7 @@ import { tremor } from "../v4/efeitos";
 import { PI, V3, cl, kf, kick, mix, mix3, sm, win } from "../v4/num";
 import { P0, both } from "../v4/util-l2";
 import { CopoAgua } from "../v4/noite-l2";
-import { Edredom } from "../v4/quarto";
+
 import { MAO, mixMao } from "../v4/mao-gigante";
 import { VOCE } from "../elenco/heroi";
 import type { SaidaC } from "../cidade/cena";
@@ -15,7 +15,7 @@ import type { Cam, Ctx } from "../v4/palco";
 import type { Plano8 } from "./Ep";
 import { CORREDOR } from "./c02";
 import { EscuroTenis, Fiapos, LiaMao, MorroJanela } from "./coisas-c03";
-import { BEIRA, Banho8, Corredor8, Po, Quarto8, Z, tabua } from "./lugar-casa";
+import { BEIRA, Banho8, Corredor8, Po, Quarto8, Z, tabua, Edredom8 } from "./lugar-casa";
 import { T, Tf, fala } from "./tempo";
 import { EuCasa as Eu, LiaCh, S, deNoite, pc } from "./util8";
 
@@ -36,7 +36,7 @@ const marcha = (z: number, o: any = {}) => ({ ...P0(F.sorriso), ...VOCE.anda(z *
 
 // 5.1 · ele acorda sorrindo; o escuro já está de tênis, aquecendo no lugar
 const p1 = (c: Ctx): SaidaC => { const v = T("5.1", "levanta") - (c.t - c.tt), sal = v - 0.12, q = cl((c.tt - sal) / 0.34), alto = Math.sin(PI * q), cam: Cam = { p: [0.16, 0.92, 2.24 - 0.05 * c.tt], l: [-0.26, 0.76, -1.0], fov: 41 }, SEN: V3 = [-0.72, 0.5, -0.78], PE: V3 = [-0.52, 0, -0.18], pos: V3 = [mix(SEN[0], PE[0], q), mix(SEN[1], 0, q) + 0.26 * alto, mix(SEN[2], PE[2], q)], no = c.tt > sal, ch = c.tt - sal - 0.34;
-  return { ...deNoite(cam, <><Casa5 c={c} corredor={false} semEdre /><Edredom p={[-1.28, 0.62, -1.18]} w={0.9} h={0.34} d={0.9} ry={0.5} /><Po t={c.t} z={0} />
+  return { ...deNoite(cam, <><Casa5 c={c} corredor={false} semEdre /><Edredom8 p={[-1.28, 0.62, -1.18]} w={0.9} h={0.34} d={0.9} ry={0.5} /><Po t={c.t} z={0} />
     <Eu c={c} cam={cam} q={1400} f={(u) => ({ p: soma(no ? seq(u, [[0, [F.esperanca, { tu: 0 }]], [sal, [F.alegre, { ...both([0.6, 0.5, 0.1], "aberta"), np: -0.1, f0: [0.1, 0.1, 0.2], f1: [0.1, 0.05, -0.1] }], 0.08, "out"], [sal + 0.34, [F.determinado, { ag: 0.34, cp: 0.12, ...both([0.5, -0.5, 0.2], "punho"), f0: [0.08, 0, 0], f1: [0.08, 0, 0] }], 0.06, "out"], [sal + 0.5, [F.sagaz, { ag: 0, cp: -0.26, np: -0.18, ...both(M.quadril, "punho"), sq: 0.03, br: 0.1, tu: -0.1 }], 0.16]]) : seq(u, [[0, [F.dormindo, { ag: 0.9, mc: 0.8, mo: 0, mw: 0.5, np: 0.08, f0: [0.06, 0.1, 0.66], f1: [0.06, 0.1, 0.66], ...both([0.2, -0.62, 0.2], "punho"), tu: 0.8 }]], [0.42, [F.esperanca, { np: -0.05, tu: -0.1 }], 0.1, "out"], [0.95, [F.sagaz, { ny: 0.55, gx: 0.7, np: 0 }], 0.18], [1.5, [F.determinado, { ny: 0.1, gx: 0, cp: 0.24, ag: 0.98, ...both([0.3, -0.5, -0.2], "punho") }], 0.2]]), {}), w: { pos, ry: 0.3 } })} />
     <EscuroTenis p={[0.5, 0, -0.74]} ry={-0.36} s={0.5} t={c.t} enc={0.46} manga={MANGA} trote={1} fe={0.6} ol={[-0.5 + 0.3 * sm(0.9, 1.1, c.tt), -0.15]} ab={0.95} br={0.15} m0={[-0.62, 1.35 + 0.16 * Math.sin(c.t * 15), 0.7]} m1={[0.62, 1.35 - 0.16 * Math.sin(c.t * 15), 0.7]} h0="punho" h1="punho" cab={[0, 0.02 * Math.sin(c.t * 30), 0]} /><Fiapos p={[0.5, 0.7, -0.5]} t={c.t} n={9} s={0.9} r={0.4} /></>, { alvo: [0.1, 0.7, -0.6], r: 2.2, foco: [-0.5, 0.9, -0.5], faixa: 2.6, frente: 1.7, de: [1.5, 3, 2.4] }), tremor: tremor(ch, [[0, 0.02]]) }; };
 // 5.1b · «sozinho»: atrás de você, dois olhos amarelos copiam a sua pose
