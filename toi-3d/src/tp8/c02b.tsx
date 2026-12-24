@@ -22,7 +22,8 @@ import type { Cam, Ctx } from "../v4/palco";
 import type { Plano8 } from "./Ep";
 import { Caderno8, Des, GizCera } from "./caderno8";
 import { Cabana, Lanterna8, OculosNat, ToalhaAberta, ToalhaEnrolada, Travesseiro8 } from "./coisas8";
-import { BANH, Banho8, PIA, Quarto8, TampaRalo, Manta8 } from "./lugar-casa";
+import { BANH, Banho8, Quarto8, TampaRalo, Manta8 } from "./lugar-casa";
+import { BANCO } from "../pecas/casa/planta";
 import { AGUA8, Boia8, LIA8, PR, Trampolim8, degrau, noClube } from "./lugar-piscina";
 import { Braco } from "./medos";
 import { EU_PISCINA, LIA_PISCINA, praia } from "./roupas";
@@ -57,11 +58,11 @@ const raio = (u: number, a: number) => (u < a ? 0 : Math.exp(-(u - a) * 5) * (0.
   <EuCasa c={c} cam={cam} q={1300} f={(u) => ({ p: seq(u, [[0, [F.nervoso, { ag: 1.0, f0: [0.1, 0.1, 0.55], f1: [0.1, 0.1, 0.55], m0: M.barriga, m1: M.barriga, h0: "punho", h1: "punho", tu: 0.9, gy: 0.4 }]], [a + 0.03, [F.susto, { sh: 1, np: 0.12, m0: [-0.2, 0.55, 0.5], m1: [-0.2, 0.55, 0.5], h0: "aberta", h1: "aberta", nk: -0.05 }], 0.07, "out"], [a + 0.75, [F.sorriso, { ny: 0.5, gx: 0.8, sh: 0.2, m0: M.barriga, m1: M.barriga }], 0.22], [a + 1.6, [F.alegre, { ny: 0.35, nr: 0.08 }], 0.2]]), w: { pos: [CAB8[0] - 0.35, 0.03, CAB8[2] + 0.74], ry: 0.22, k: 0.5 } })} />
   <Lia c={c} cam={cam} q={1300} f={(u) => ({ p: seq(u, [[0, [F.sorriso, { ag: 1.0, f0: [0.1, 0.1, 0.55], f1: [0.1, 0.1, 0.55], m0: M.barriga, m1: M.barriga, h0: "punho", h1: "punho", ny: -0.4, gx: -0.7 }]], [a + 0.12, [F.gargalha, { np: -0.12, ny: -0.2, m1: [0.5, 0.7, 0.2], h1: "aberta" }], 0.12], [a + 1.0, [F.alegre, { ny: -0.45, nr: -0.1, m1: M.barriga }], 0.2]]), w: { pos: [CAB8[0] + 0.36, 0.03, CAB8[2] + 0.76], ry: -0.22, k: 0.46 } })} /></>, { alvo: [0.1, 0.5, 0], r: 2.4, foco: [0.1, 0.6, 1], faixa: 2, lua: 0.75, frente: 0.55, de: [1.4, 3.2, -3] }), tremor: [0, 0.01 * s * (1 - v) * Math.sin(c.tt * 60), 0] }; };
 
-// ---------------- 2.27 · ela puxa a tampa como quem desarma uma bomba; ele, em cima da pia
+// ---------------- 2.27 · ela puxa a tampa como quem desarma uma bomba; ele, no banquinho dela (em cima da pia não: criança imita)
 const PUXA = 1.75;
 const d27 = (c: Ctx): SaidaC => { const cam: Cam = { p: [0.36, 1.08, 10.22 - 0.03 * c.tt], l: [-0.2, 0.9, 8.75], fov: 60 }, up = sm(PUXA, PUXA + 0.14, c.tt), tp: V3 = [mix(0.34, 0.06, up), mix(0.5, 0.92, up) + 0.02 * Math.sin(c.tt * 9) * up, 9.42]; return deNoite(cam, <><Banho8 t={c.t} cam={cam.p} cheia={mix(0.8, 0.62, sm(PUXA + 0.2, 4, c.tt))} calor={0.5} /><TampaRalo a={[tp[0] + 0.08, tp[1] + 0.04, tp[2]]} b={[0.34, mix(0.42, 0.7, up), 9.55]} />
   <Lia c={c} cam={cam} q={1500} d={{ ...LIAP, id: "lia-banho", manga: 0.35 } as any} cabeca={<OculosNat alto={1} />} f={(u) => ({ p: seq(u, [[0, [F.determinado, { ag: 0.72, cp: 0.3, np: 0.18, mc: 0.1 }]], [0.8, [F.shh, { np: 0.24, nr: 0.14 }], 0.2], [PUXA - 0.2, [F.forca, { sh: 0.5 }], 0.12], [PUXA + 0.1, [F.alegre, { ag: 0.35, cp: -0.05, np: -0.14, nr: 0 }], 0.14]]), w: { pos: [0.42, 0, 9.08], ry: -0.35, k: 0.5, w0: [[tp[0] - 0.02, tp[1] + 0.03, tp[2] - 0.02], 1], w1: [[0.66, 0.66, 9.38], 1] } })} />
-  <EuCasa c={c} cam={cam} q={1300} f={(u) => ({ p: soma(seq(u, [[0, [F.panico, { ag: 0.66, cp: 0.1, np: 0.1, gx: 0.7, gy: -0.4, ny: 0.35, sh: 0.9, m0: [0.3, 0.1, 0.1], m1: [-0.2, -0.1, 0.5], h0: "aberta", h1: "punho", tu: 0.2 }]], [PUXA + 0.06, [F.susto, { nk: 0.05, sh: 1, y: 0.03 }], 0.08, "out"], [PUXA + 0.8, [F.nervoso, { gx: 0.8, nk: 0, y: 0 }], 0.2]]), { x: 0.006 * Math.sin(u * 50) }), w: { pos: [PIA[0] + 0.0, 0.79, PIA[2] + 0.0], ry: 0.85 } })} /></>, { alvo: [-0.2, 0.8, 8.9], r: 1.8, banho: 0.5, lua: 0, foco: [0.3, 0.9, 9], faixa: 1.8, frente: 2.4, de: [0.6, 1.6, 2.4], cor: "#fff0d0" } as any); };
+  <EuCasa c={c} cam={cam} q={1300} f={(u) => ({ p: soma(seq(u, [[0, [F.panico, { ag: 0.66, cp: 0.1, np: 0.1, gx: 0.7, gy: -0.4, ny: 0.35, sh: 0.9, m0: [0.3, 0.1, 0.1], m1: [-0.2, -0.1, 0.5], h0: "aberta", h1: "punho", tu: 0.2 }]], [PUXA + 0.06, [F.susto, { nk: 0.05, sh: 1, y: 0.03 }], 0.08, "out"], [PUXA + 0.8, [F.nervoso, { gx: 0.8, nk: 0, y: 0 }], 0.2]]), { x: 0.006 * Math.sin(u * 50) }), w: { pos: [BANCO[0] - 0.07, 0.245, BANCO[2]], ry: 0.85 } })} /></>, { alvo: [-0.2, 0.8, 8.9], r: 1.8, banho: 0.5, lua: 0, foco: [0.3, 0.9, 9], faixa: 1.8, frente: 2.4, de: [0.6, 1.6, 2.4], cor: "#fff0d0" } as any); };
 
 // ---------------- 2.28 · na frente da sala: trinta olhos; e ela na porta, com o copo na boca
 const EU_SALA: V3 = [0.15, TAB, -2.75], PORTA_S: V3 = [4.52, 0, PORTA_Z - 0.05];

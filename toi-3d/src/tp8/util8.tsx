@@ -38,12 +38,18 @@ export const EuCur: typeof Eu = (r) => <Eu {...r} d={r.d ?? EU_CUR} />;
 export const Lia: React.FC<Omit<React.ComponentProps<typeof Gente>, "d"> & { d?: Def }> = ({ d = LIAP, ...r }) => <Gente d={d} seed={4} {...r} />;
 /** na rua o rosto também é redondo: claro para o lado da lua ou do sol, lavanda do outro. A `TelaCidade` zera isto a cada quadro; por isso aqui também é a cada quadro */
 const RostoRua8: React.FC = () => { PELE.value.y = 0.8; return null; };
+/** deriva: câmera parada ganha um arco lento em volta do alvo (2% da altura do quadro por segundo) e um avanço de 1,5% por segundo, zero no MEIO do plano, que é o quadro aprovado. Câmera que já anda fica como está. `FIXA` = plano que não pode mexer (11.8: bloco preto quando ela anda) */
+const FIXA = new Set(["11.8"]), QUIETA = new Map<string, number>();
+const deriva = (id: string, c: Ctx, f: (c: Ctx) => SaidaC, s: SaidaC): SaidaC => { if (FIXA.has(id)) return s; let k = QUIETA.get(id);
+  if (k === undefined) { const q = [0.05, 0.35, 0.65, 0.95].map((u) => { const tt = c.d * u, t = c.t - c.tt + tt; return f({ ...c, t, tt, f: Math.round(t * 25) }).cam; }); let m = 0; for (let i = 1; i < q.length; i++) { const D = [q[i - 1], q[i]].map((x) => new THREE.Vector3(...x.l).sub(new THREE.Vector3(...x.p))); m += D[0].angleTo(D[1]) + new THREE.Vector3(...q[i].p).distanceTo(new THREE.Vector3(...q[i - 1].p)) / D[0].length() + Math.abs(q[i].fov / q[i - 1].fov - 1); } k = Math.max(0, 1 - m / (0.9 * c.d) / 0.016); QUIETA.set(id, k); }
+  if (k <= 0) return s; const u = c.tt - c.d / 2, lado = Math.sin([...id].reduce((n, x) => n * 31 + x.charCodeAt(0), 7) % 1000) > 0 ? 1 : -1, g = Math.max(-0.055, Math.min(0.055, lado * k * u * 0.02 * s.cam.fov * Math.PI / 180)), z = 1 - Math.max(-0.05, Math.min(0.05, 0.015 * k * u)), { p, l } = s.cam, x = p[0] - l[0], w = p[2] - l[2], C = Math.cos(g), S = Math.sin(g);
+  return { ...s, cam: { ...s.cam, p: [l[0] + (x * C + w * S) * z, l[1] + (p[1] - l[1]) * z, l[2] + (w * C - x * S) * z] } }; };
 /** plano de rua (cidade inteira em volta). `o`: hora, lugar, deixas, sem, semGente… (`src/cidade/USO.md`) */
-export const pl = (id: string, t0: number, f: (c: Ctx) => SaidaC, o: Partial<Omit<Plano8, "id" | "t0" | "f">> = {}): Plano8 => ({ id: `m${id}`, t0, f: (c) => { const s = f(c); return { ...s, nos: <><RostoRua8 />{s.nos}</> }; }, ...o });
+export const pl = (id: string, t0: number, f: (c: Ctx) => SaidaC, o: Partial<Omit<Plano8, "id" | "t0" | "f">> = {}): Plano8 => ({ id: `m${id}`, t0, f: (c) => { const s = deriva(id, c, f, f(c)); return { ...s, nos: <><RostoRua8 />{s.nos}</> }; }, ...o });
 /** rosto redondo por padrão (claro de um lado, sombra lavanda do outro). Só ao montar, como o `Zera` do palco: a luz do lugar, que vem depois, pode trazer a sua */
 const Rosto8: React.FC = () => { React.useMemo(() => { PELE.value.set(0.96, 1, 0.4); LUME.value.w = 0; }, []); return null; };
 /** plano de interior: palco da v4, com a luz que o plano trouxer */
-export const pc = (id: string, t0: number, f: (c: Ctx) => SaidaC): Plano8 => ({ id: `m${id}`, t0, casa: true, f: (c) => { const s = f(c); return { ...s, luz: <><Rosto8 />{s.luz}</> }; } });
+export const pc = (id: string, t0: number, f: (c: Ctx) => SaidaC): Plano8 => ({ id: `m${id}`, t0, casa: true, f: (c) => { const s = deriva(id, c, f, f(c)); return { ...s, luz: <><Rosto8 />{s.luz}</> }; } });
 /** interior da casa de noite. `banho` 0..1 a luz âmbar; `alvo`/`r` = onde a sombra é nítida */
 /** o que se vê onde a casa cortada acaba (em vez do azul do palco) */
 const Fora8: React.FC<{ c: string }> = ({ c }) => <mesh scale={60} renderOrder={-60} frustumCulled={false}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color={c} side={THREE.BackSide} depthWrite={false} fog={false} /></mesh>;
