@@ -56,7 +56,8 @@ export const Pombos: React.FC<{ s: number; t: number; so?: boolean; /** sem o do
   const d: V3 = [(x * 9 - 2) * u, 2.6 * Math.sin(u * 1.9) + 1.2 * u, 9 * u + 2 * u * u]; return <Voa key={i} i={(i % 3) as 0} p={[base[0] + d[0], base[1] + d[1], base[2] + d[2]]} ry={Math.atan2(x * 9 - 2, 9)} t={t} s={0.3} incl={0.5} />; })}</>);
 
 // ---------------- a praça: quem tem nome na frente, a cidade atrás. O zero é o pé da torre; todos olham para −z
-export const ELE: V3 = [0, 0, 11];
+/** altura da pedra da praça (pes.tsx): abaixo disso o tênis some */
+export const PEDRA = 0.055, ELE: V3 = [0, PEDRA, 11];
 type Um = { id: string; d?: any; C?: React.FC<any>; p: V3; ry?: number; f: (s: number, t: number) => PoseP; a?: any; extra?: (t: number, s: number) => React.ReactNode };
 const cima: PoseP = { np: -0.42, gy: 0.75 }, susto = (s: number, i: number) => sm(60.1 + 0.06 * i, 60.35 + 0.06 * i, s);
 const pasmo = (i: number, base: PoseP): Um["f"] => (s) => { const k = susto(s, i); return k > 0.5 ? { ...F.susto, ...seco, ...cima, m0: [0.3, -0.05, 0.6], m1: [0.3, -0.05, 0.6], h0: "aberta", h1: "aberta", sh: 0.4 } : { ...F.neutro, ...seco, ...cima, ...base }; };
@@ -76,11 +77,11 @@ const OLHAM: PoseP[] = [{ ...F.neutro, mo: 0.08, b0: 0.35, b1: 0.35 }, { ...F.es
 const NM = 120;
 /** a cidade: meia-lua funda, com corredor livre em volta dele e da câmera */
 const lugarDe = (i: number): [V3, number] => { const f = Math.floor(i / 15), c = (i % 15) - 7, x = c * 1.22 + 0.55 * (rnd(i * 3) - 0.5) + (f % 2) * 0.6, z = 14.2 + f * 1.15 + 0.5 * (rnd(i * 7) - 0.5); return [[x, 0, z], PI + Math.atan2(x, z) + 0.25 * (rnd(i * 5) - 0.5)]; };
-export const Largo: React.FC<{ t: number; s: number; cam: V3; sem?: string[]; q?: number; livre?: number; /** até quantos metros a multidão é boneco inteiro */ perto?: number; /** corredor sem ninguém, de [x, z] na inclinação dada (o que a câmera precisa ver ao fundo) */ furo?: [number, number, number]; k?: Record<string, PoseP>; /** o alvo da câmera: quem ficou fora do quadro não entra (de perto, cada um é boneco inteiro, e cem deles travam a foto) */ l?: V3 }> = ({ t, s, cam, sem = [], q = 768, livre = 1.6, perto = 8.2, furo, k = {}, l }) => (<>
+export const Largo: React.FC<{ t: number; s: number; cam: V3; sem?: string[]; q?: number; livre?: number; /** até quantos metros a multidão é boneco inteiro */ perto?: number; /** corredor sem ninguém, de [x, z] na inclinação dada (o que a câmera precisa ver ao fundo) */ furo?: [number, number, number]; k?: Record<string, PoseP>; /** o alvo da câmera: quem ficou fora do quadro não entra (de perto, cada um é boneco inteiro, e cem deles travam a foto) */ l?: V3 }> = ({ t, s, cam, sem = [], q = 768, livre = 1.6, perto = 8.2, furo, k = {}, l }) => (<group position={[0, PEDRA, 0]}>
   {GENTE.map((g, i) => { const D = Math.hypot(g.p[0] - cam[0], g.p[2] - cam[2]); if (sem.includes(g.id) || (D < livre && cam[1] < 3)) return null; const at = () => ({ p: P0({ ...g.f(s, t), ...(k[g.id] ?? {}) }), w: { pos: g.p, ry: g.ry ?? PI } }), o = { at, t, t0: 0, cam, q: cam[1] > 5 ? 512 : q, seed: i + 3, vida: 0.7 };
     return <React.Fragment key={g.id}>{g.C ? <g.C {...o} a={g.a ? (u: number) => g.a(u) : undefined} /> : <Vivo d={g.d} {...o} semMola />}{g.extra?.(t, s)}</React.Fragment>; })}
   <Multidao n={NM} t={t} cam={cam} caras={OLHAM} v={0.01} perto={cam[1] < 3 ? perto : 0} semente={11} anda={(i) => { const [p, ry] = lugarDe(i); if (l && cam[1] < 3) { const u = [p[0] - cam[0], p[2] - cam[2]], v = [l[0] - cam[0], l[2] - cam[2]]; if ((u[0] * v[0] + u[1] * v[1]) / (Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1]) + 1e-6) < 0.62) return null; } return (cam[1] < 3 && Math.hypot(p[0] - cam[0], p[2] - cam[2]) < livre + 0.6) || (furo && Math.abs((p[0] - furo[0]) / (p[2] - furo[1]) - furo[2] + 0.13) < 0.2) ? null : { p: [p[0], 0.015 * Math.abs(Math.sin(t * 2 + i)), p[2]], ry: ry + 0.1 * ns(t * 0.6, i), fase: 0, anda: 0 }; }} />
-</>);
+</group>);
 /** ele: olho lá em cima, a mão direita pronta na frente do peito */
 export const PRONTO: PoseP = { ...F.determinado, ...seco, mc: 0.1, ms: 0.2, np: -0.44, gy: 0.9, m0: [0.02, 0.02, 0.66], h0: "aberta", m1: [0.24, -0.72, 0.2], h1: "solta", sh: 0.2, cp: 0.04 };
 export const Ele: React.FC<{ t: number; cam: V3; q?: number; k?: any[]; ry?: number }> = ({ t, cam, q = 1400, k = [], ry = PI }) => <Vivo d={HEROI} at={(u) => ({ p: seq(u, [[-9, [PRONTO]], ...k]), w: { pos: ELE, ry } })} t={t} t0={0} cam={cam} q={q} seed={1} />;
