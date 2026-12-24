@@ -6,6 +6,10 @@ import { P, superficie } from "../pecas/formas";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { desenho } from "../v4/malha";
 import type { PoseP } from "../v4/cena-util";
+import { Cinturao } from "./cena07";
+
+/** o cinturão do campeão na cintura do herói, em pé em `p` e virado para `ry` (o mesmo da cena 15) */
+export const Cinto: React.FC<{ p: V3; ry: number; k?: number; r?: V3 }> = ({ p, ry, k = 1, r }) => <group position={p} rotation={r ?? [0, ry, 0]} scale={k}><Cinturao c={[0, 0.38, 0]} r={0.21} voltas={2} placa={0.85} /></group>;
 
 /** ponto do mundo num bicho em `p`, virado para `ry`, de tamanho `s`; `o` em unidades dele (a cabeça tem raio 0,5) */
 export const nele = (p: V3, ry: number, s: number, o: V3): V3 => { const c = Math.cos(ry), n = Math.sin(ry); return [p[0] + (o[0] * c + o[2] * n) * s, p[1] + o[1] * s, p[2] + (-o[0] * n + o[2] * c) * s]; };
