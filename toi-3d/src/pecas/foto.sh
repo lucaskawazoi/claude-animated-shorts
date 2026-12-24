@@ -1,0 +1,8 @@
+#!/bin/bash
+# foto.sh <peça[,peça…]> <saida.jpg>: folha de cada peça, hoje em cima e nova embaixo, em três distâncias. LUGAR=estudio (padrão: estudio/ver.sh, 20 a 60 s, máquinas de apoio) | placa (fila do notebook, só para a folha final) · ESC=0.5 · CHEIO=1
+export PATH="$HOME/.local/bin:$PATH"; D="$(dirname "$(realpath "$0")")"
+[ "${LUGAR:-estudio}" != placa ] && exec env HOJE=1 COLS=3 W="${W:-768}" H="${H:-432}" LARG="${LARG:-640}" "$D/estudio/ver.sh" "$@"
+cd "$D/../.." || exit 1; mkdir -p /tmp/claude-1500; T=$(mktemp -d /tmp/claude-1500/peca.XXXX)
+S=$(node -e 'const fs=require("fs"),p=require("path");const L=fs.readFileSync("src/pecas/todas.ts","utf8").match(/PECAS: Peca\[\] = \[([^\]]+)\]/)[1].split(",").map(x=>x.replace(/\.\.\./g,"").trim()).filter(Boolean);const F=Object.fromEntries([...fs.readFileSync("src/pecas/todas.ts","utf8").matchAll(/PECAS as (\w+) \} from "\.\/([^"]+)"/g)].map(m=>[m[1],m[2]]));const N=[];for(const l of L){const b="src/pecas/"+F[l];const f=[".tsx",".ts"].map(e=>b+e).find(x=>fs.existsSync(x));const tx=fs.readFileSync(f,"utf8").replace(/import .* from "\.\/(bancada-\w+)";/g,(_,x)=>fs.readFileSync(b.replace(/bancada$/,x)+".tsx","utf8"));for(const m of tx.matchAll(/nome: "([^"]+)"/g))N.push(m[1])}const q=process.argv[1].split(","),o=[];for(const x of q){const i=N.indexOf(x);if(i<0){console.error("não achei a peça "+x+" em: "+N.join(" "));process.exit(1)}for(let k=0;k<6;k++)o.push(i*6+k)}console.log(o.join(","))' "$1") || exit 1
+ESC=${ESC:-0.5} src/pecas/placa.sh fotos PECA "$S" "$T/f" || exit $?
+/home/lucaskawazoi/.local/share/my-hub/thumb-venv/bin/python /home/lucaskawazoi/.local/share/my-hub/topete-ep2/grade.py "$T/f" "$2" 3 ${LARG:-640}; rm -rf "$T"; echo "$2"

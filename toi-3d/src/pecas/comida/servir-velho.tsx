@@ -1,0 +1,8 @@
+// O bule antigo da sala do TP5 (cópia de src/tp5/lugar-sala5.tsx, que não existe neste ramo): só para a coluna «hoje» da bancada.
+import React from "react";
+import { GEO, Seg, TM } from "../../v4/malha";
+import { Cx } from "../../v4/mundo";
+import { PI, V3 } from "../../v4/num";
+export const BuleVelho: React.FC<{ p: V3; ry?: number; r?: V3; s?: number; tampa?: [number, number, number]; semTampa?: boolean }> = ({ p, ry = 0, r, s = 1, tampa = [0, 0, 0], semTampa }) => (<group position={p} rotation={r ?? [0, ry, 0]} scale={s}><TM geo={GEO.sph} c="#f4f0ff" mk="body" p={[0, 0.1, 0]} s={[0.24, 0.2, 0.24]} /><TM geo={GEO.cyl} c="#e2503f" p={[0, 0.012, 0]} s={[0.15, 0.024, 0.15]} ol={0.7} /><TM geo={GEO.cyl} c="#1b1330" p={[0, 0.187, 0]} s={[0.125, 0.012, 0.125]} noOl /><TM geo={GEO.tor} c="#e2503f" p={[0, 0.19, 0]} r={[PI / 2, 0, 0]} s={[0.13, 0.13, 0.13]} ol={0.6} />
+  <Seg a={[0.1, 0.07, 0]} b={[0.19, 0.17, 0]} r={0.026} r2={0.015} c="#f4f0ff" mk="body" /><TM geo={GEO.tor} c="#e2503f" p={[-0.135, 0.11, 0]} s={[0.12, 0.14, 0.24]} ol={0.7} />{[0, 1, 2, 3].map((i) => <TM key={i} geo={GEO.sphL} c={["#ffb02e", "#4fb6ff"][i % 2]} p={[Math.sin(i * 0.8 - 1.2) * 0.117, 0.105, Math.cos(i * 0.8 - 1.2) * 0.117]} s={[0.034, 0.034, 0.012]} r={[0, i * 0.8 - 1.2, 0]} noOl />)}
+  <group position={[0.03, 0.06, 0.107]} rotation={[0.35, 0.25, 0.5]}><Cx s={[0.07, 0.022, 0.006]} c="#ffc79a" rd={0.003} ol={0.5} /></group>{semTampa ? null : <group position={[tampa[1], 0.196 + tampa[0], 0]} rotation={[0, 0, tampa[2]]}><TM geo={GEO.hemi} c="#e2503f" s={[0.13, 0.075, 0.13]} ol={0.7} /><TM geo={GEO.sphL} c="#ffd23f" p={[0, 0.046, 0]} s={0.034} ol={0.6} /></group>}</group>);
