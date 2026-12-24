@@ -81,23 +81,29 @@ const carrega = async () => { const L = new THREE.TextureLoader(), um = async (k
   await Promise.all([um("marcas", "tx/marcas.png", () => chapa(60, 0, 128)), ...NOMES.flatMap((n) => [um(n + "_c", `tx/${n}_c.jpg`, () => chapa(128, 128, 128)), um(n + "_n", `tx/${n}_n.jpg`, () => chapa(128, 128, 255)), um(n + "_m", `tx/${n}_m.jpg`, () => chapa(128, 255, 128))])]); pronta = true; };
 /** segura o quadro até o acervo de texturas chegar (o Remotion espera: é o Suspense do ThreeCanvas) */
 export const comTexturas = () => { if (!pronta) throw (espera ??= carrega()); };
+/** para o estúdio: carrega e conta o que falta */
+export const carregaTexturas = () => (espera ??= carrega());
+export const PEND = { n: 0 };
+export const pecasPendentes = () => PEND.n;
 /** o mesmo, para a `Tela`: falso enquanto carrega (sem isto a primeira foto de uma leva saía vazia) */
 export const useTexturas = (quer: boolean) => { const [ok, set] = React.useState(pronta); React.useEffect(() => { if (!quer || pronta) return; const h = delayRender("texturas das peças", { timeoutInMilliseconds: 120000 }); (espera ??= carrega()).then(() => { set(true); continueRender(h); }); }, [quer]); return !quer || ok || pronta; };
 export const tx = (n: string) => TX.get(n)!;
 
 // ---------------- sombra que amolece com a distância ----------------
 /** troca a sombra dura do three por uma que é nítida no contato e larga longe. `light.shadow.radius` = quanto abre (o `Dir` calcula) */
+const RAPIDO = !!(globalThis as any).__rapido;
 export const SOMBRA = THREE.ShaderChunk.shadowmap_pars_fragment.replace("float getShadow(", "float getShadowDura(").replace(/#endif\s*$/, /* glsl */ `
 float ignS(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 vec2 vog(int i, float n, float a) { float r = sqrt((float(i) + .5) / n), t = float(i) * 2.39996323 + a; return r * vec2(cos(t), sin(t)); }
 float getShadow(sampler2D sm, vec2 sz, float si, float bias, float rad, vec4 c) {
   c.xyz /= c.w; c.z += bias; if (c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1. || c.z > 1.) return 1.;
   vec3 dx = dFdx(c.xyz), dy = dFdy(c.xyz); float det = dx.x * dy.y - dx.y * dy.x; vec2 gz = abs(det) < 1e-12 ? vec2(0.) : clamp(vec2(dy.y * dx.z - dx.y * dy.z, dx.x * dy.z - dy.x * dx.z) / det, -3., 3.);
+  const int NB = ${RAPIDO ? 8 : 18}, NL = ${RAPIDO ? 14 : 36};
   float a = ignS(gl_FragCoord.xy) * 6.2831853, px = 1.5 / sz.x, busca = clamp(rad * .16, px * 2., .045), s = 0., n = 0.;
-  for (int i = 0; i < 18; i++) { vec2 o = vog(i, 18., a) * busca; float d = unpackRGBAToDepth(texture2D(sm, c.xy + o)); if (d < c.z + dot(gz, o) - .0006) { s += d; n += 1.; } }
+  for (int i = 0; i < NB; i++) { vec2 o = vog(i, float(NB), a) * busca; float d = unpackRGBAToDepth(texture2D(sm, c.xy + o)); if (d < c.z + dot(gz, o) - .0006) { s += d; n += 1.; } }
   if (n < .5) return 1.; float pen = clamp((c.z - s / n) * rad, px, .055), l = 0.;
-  for (int i = 0; i < 36; i++) { vec2 o = vog(i, 36., a + 1.7) * pen; l += step(c.z + dot(gz, o) - .0004, unpackRGBAToDepth(texture2D(sm, c.xy + o))); }
-  return mix(1., l / 36., si); }
+  for (int i = 0; i < NL; i++) { vec2 o = vog(i, float(NL), a + 1.7) * pen; l += step(c.z + dot(gz, o) - .0004, unpackRGBAToDepth(texture2D(sm, c.xy + o))); }
+  return mix(1., l / float(NL), si); }
 #endif`);
 /** joelho: clareado forte assenta em vez de estourar */
 export const JOELHO = /* glsl */ `vec3 joelho(vec3 x) { vec3 a = vec3(.72); return mix(x, a + (1. - a) * (1. - exp(-(x - a) / (1. - a) * .82)), step(a, x)); }`;
@@ -117,13 +123,13 @@ float gR_, gMe_, gAO_; vec3 gNo_;`;
 // por eixo do fio: base (T, B) de cada um dos três lados
 const EIXO: Record<number, [string, string][]> = { 1: [["0,0,1", "0,1,0"], ["1,0,0", "0,0,1"], ["1,0,0", "0,1,0"]], 0: [["0,0,1", "0,1,0"], ["0,0,1", "1,0,0"], ["0,1,0", "1,0,0"]], 2: [["0,1,0", "0,0,1"], ["1,0,0", "0,0,1"], ["1,0,0", "0,1,0"]] };
 const FS = (e: number, porUV: boolean) => /* glsl */ `#include <color_fragment>
-  { float se = sE + vSe; vec3 nO = normalize(vON), b = pow(abs(nO), vec3(5.)); b /= dot(b, vec3(1.)); vec3 q = vOP / mM; vec3 off = vec3(fract(se * 7.13), fract(se * 3.71), fract(se * 5.37));
+  { float se = sE + vSe; vec3 nO = normalize(vON), b = pow(abs(nO), vec3(5.)); b /= dot(b, vec3(1.)); vec3 bk = b, q = vOP / mM; vec3 off = vec3(fract(se * 7.13), fract(se * 3.71), fract(se * 5.37));
   ${porUV ? "vec2 u0 = vUvP * uVm / mM + off.xy, u1 = u0, u2 = u0; b = vec3(1., 0., 0.);" : EIXO[e].map(([t, bb], i) => `vec2 u${i} = vec2(dot(q, vec3(${t})), dot(q, vec3(${bb}))) + off.${["xy", "yz", "zx"][i]};`).join(" ")}
   vec3 c = texture2D(tC, u0).rgb * b.x + texture2D(tC, u1).rgb * b.y + texture2D(tC, u2).rgb * b.z, m = texture2D(tM, u0).rgb * b.x + texture2D(tM, u1).rgb * b.y + texture2D(tM, u2).rgb * b.z;
   vec2 n0 = texture2D(tN, u0).xy * 2. - 1., n1 = texture2D(tN, u1).xy * 2. - 1., n2 = texture2D(tN, u2).xy * 2. - 1.;
   ${porUV ? "gNo_ = vec3(n0, 0.) * nF;" : `gNo_ = ((vec3(${EIXO[e][0][0]}) * n0.x + vec3(${EIXO[e][0][1]}) * n0.y) * b.x + (vec3(${EIXO[e][1][0]}) * n1.x + vec3(${EIXO[e][1][1]}) * n1.y) * b.y + (vec3(${EIXO[e][2][0]}) * n2.x + vec3(${EIXO[e][2][1]}) * n2.y) * b.z) * nF;`}
   // marcas de uso: mancha de mão, risco, nuvem — em outra escala, para não repetir com a textura
-  vec3 qk = vOP / .47 + off.zxy; vec3 k = texture2D(tK, qk.zy).rgb * b.x + texture2D(tK, qk.xz).rgb * b.y + texture2D(tK, qk.xy).rgb * b.z; float nu = texture2D(tK, qk.xy * .31 + qk.z * .23).b;
+  vec3 qk = vOP / .47 + off.zxy; vec3 k = texture2D(tK, qk.zy).rgb * bk.x + texture2D(tK, qk.xz).rgb * bk.y + texture2D(tK, qk.xy).rgb * bk.z; float nu = texture2D(tK, qk.xy * .31 + qk.z * .23).b;
   // curvatura: quina para fora gasta e clareia, canto para dentro junta sombra
   vec3 nG = normalize(vNormal), pV = -vViewPosition, dx = dFdx(pV), dy = dFdy(pV); float px = max(length(dx), length(dy)), cv = (dot(dFdx(nG), dx) + dot(dFdy(nG), dy)) / (dot(dx, dx) + dot(dy, dy) + 1e-9); float perto = 1. - smoothstep(.003, .011, px), qu = smoothstep(18., 95., cv) * perto, ca = smoothstep(-14., -90., cv) * perto;
   diffuseColor.rgb *= pow(clamp(c * 2., .02, 3.), vec3(2.2 * cF)); diffuseColor.rgb *= 1. + gV * ((nu - .5) * 1.5 + (k.b - .5) * .5); diffuseColor.rgb *= 1. + .10 * qu * min(gG * 2., 1.) - .38 * ca;
