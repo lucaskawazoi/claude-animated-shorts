@@ -19,7 +19,7 @@ const CHUNK = THREE.ShaderChunk.bumpmap_pars_fragment.replace("normalize( dFdx( 
 const FEITO = new WeakSet<THREE.Material>();
 export const relevo = (m: THREE.MeshPhysicalMaterial, alto: number) => { if (FEITO.has(m)) return m; FEITO.add(m); m.bumpScale = alto; const antes = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (s, r) => { antes.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("#include <bumpmap_pars_fragment>", CHUNK); }; m.customProgramCacheKey = () => `${k()}|alt`; return m; };
 /** pano com desenho e relevo próprios: `f(false)` = cor, `f(true)` = altura */
-export const pano = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void, nome: Materia, alto: number, o: OpM) => relevo(mat(nome, "#ffffff", { ...par(k, w, h, ppu, f), gasto: 0, ...o }), alto);
+export const pano = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void, nome: Materia, alto: number, o: OpM, /** penugem que acende na beirada: lã e pelúcia pedem pouco, senão o ponto ganha risco claro */ penugem?: number) => { const m = relevo(mat(nome, "#ffffff", { ...par(k, w, h, ppu, f), gasto: 0, ...o }), alto); if (penugem !== undefined) m.sheen = penugem; return m; };
 
 // ---------------- prender coisa no pano ----------------
 type Onde = { p: THREE.Vector3; lado: THREE.Vector3; cima: THREE.Vector3; fora: THREE.Vector3 };
@@ -65,5 +65,7 @@ export const corta = (A: THREE.Vector3[], u0: number, u1: number, n: number) => 
 /** refaz a perna de pano para acabar em `fim` (0 quadril, 1 tornozelo) e devolve o caminho da canela dali para baixo. `r(u)` = raio em unidades, u ao longo da calça */
 export const encurta = (P: Pano, j: J, d: Def, i: number, fim: number, r: (u: number) => number, sobra: number, fina = 1.25) => { const todo = dobra(j.hipJ[i], j.kne[i], j.ank[i], 80, 0.42), b = cl((1 - j.hipJ[i].distanceTo(j.ank[i]) / (d.leg * 1.02)) * 2.1), dD = j.hipJ[i].clone().add(j.ank[i]).multiplyScalar(0.5).sub(j.kne[i]), T = j.ank[i].clone().sub(j.kne[i]).normalize(), ju = 0.5 / fim; P.eixo(corta(todo, 0, fim, P.n), V(0, 0, 1)); const meio = Math.round((P.n - 1) * ju);
   P.pele((u) => { const q = r(u); return [q, q]; }, dobraMembro({ b, dentro: P.lado(dD.lengthSq() > 1e-6 ? dD : V(0, 0, -1), meio), cai: P.lado(V(0, -1, 0), meio), deita: Math.abs(T.z) * 0.6, sobra, r: d.lR, sem: 31 + i * 7 + d.id.length, de: Math.min(0.85, 0.7 / fim), ju, fina }), 0.022); return corta(todo, fim - 0.05, 1, 16); };
+/** o tronco que tem barra de malha termina numa cúpula que aparecia por baixo da barra: aqui ela vira tampa, dentro da barra */
+export const tampa = (q: Pano) => { const w = q.m + 1, n = [q.C[0], q.C[1], q.C[2]], t = [q.T[0], q.T[1], q.T[2]]; for (let i = 0; i < 2; i++) for (let k = 0; k < w; k++) { const a = (i * w + k) * 3, b = (2 * w + k) * 3, f = i ? 0.96 : 0.1; for (let e = 0; e < 3; e++) q.P[a + e] = n[e] + (q.P[b + e] - n[e]) * f + t[e] * (i ? 0.004 : 0.03); } q.normais(); };
 /** a direção e o lugar da ponta de um membro: Y sai pela ponta */
 export const ponta = (P: Pano, i = P.n - 1) => { const k = i * 3, v = (A: Float32Array) => new THREE.Vector3(A[k], A[k + 1], A[k + 2]); return { p: v(P.C), q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v(P.B), v(P.T), v(P.A))) }; };
