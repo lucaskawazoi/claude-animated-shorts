@@ -2,6 +2,7 @@
 import React from "react";
 import { Cx, Feito, Seg, TM, feito, pano } from "./t3";
 import { EscadaCordaFora, arte2 } from "./novo";
+import { ChineloN } from "./quarto3";
 import { SinoN } from "./sino3";
 import { TenisNovo } from "../pecas/oficio/tenis";
 import { Galinha as GalinhaN } from "../pecas/bichos/galinha";
@@ -88,7 +89,7 @@ export const SinoMeia: React.FC<{ p: V3; a?: number; s?: number; veste?: boolean
 export const MeiaSolta: React.FC<{ p: V3; q?: V3; s?: number; f?: number; mole?: number; cor?: [string, string]; mapa?: THREE.Texture }> = ({ p, q = [0, 0, 0], s = 1, f = 0, mole = 1, cor = ["#ffffff", "#ff4f7b"], mapa }) => { const tb = useTubo(14, 14); tb.c0 = 0; const P = Array.from({ length: 14 }, (_, i) => { const u = i / 13, w = mole * 0.09 * u * Math.sin(f - u * 4.2), c = Math.max(0, (u - 0.6) / 0.4); return new THREE.Vector3(w, -0.34 * Math.min(u, 0.72) / 0.72 - 0.03 * c, 0.2 * c * c + 0.5 * w); }); return (<group position={p} rotation={q} scale={s}><TM geo={tb.set(P, (u) => { const k = u < 0.08 ? 1.12 : u > 0.62 ? 1.12 - 0.2 * Math.max(0, u - 0.85) / 0.15 : 0.95; return [0.066 * k, 0.05 * k]; }, new THREE.Vector3(0, 0, 1))} c={cor[0]} mat={pano(mapa ?? listraT(cor[0], cor[1], 7))} ol={0.8} /></group>); };
 
 // ---------------- de que cada coisa é feita (arte 2) ----------------
-export function Chinelo(q: React.ComponentProps<typeof ChineloV>) { return <Feito.Provider value="veludo"><ChineloV {...q} /></Feito.Provider>; }
+export function Chinelo(q: React.ComponentProps<typeof ChineloV>) { return arte2() ? <ChineloN {...q} /> : <Feito.Provider value="veludo"><ChineloV {...q} /></Feito.Provider>; }
 export const MochilaDele = feito("algodao", MochilaDeleV, { "#7a3b12": "couro" });
 /** declarada como função porque `PES_TEO` nasce no carregamento do arquivo, antes desta linha */
 function TenisPerto(q: React.ComponentProps<typeof TenisPertoV>) { return <Feito.Provider value="algodao"><TenisPertoV {...q} /></Feito.Provider>; }

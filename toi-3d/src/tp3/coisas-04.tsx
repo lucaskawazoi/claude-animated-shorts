@@ -15,11 +15,12 @@ import { PaoFrances } from "../pecas/comida/pao";
 import { CordaN, TorreN } from "./sino3";
 import { PomboDorme as PomboNovo } from "../pecas/bichos/aves";
 import { At3, Bon } from "./palco3";
+import { QuartoN, Tufo3 } from "./quarto3";
 type Ctx2 = CanvasRenderingContext2D;
 /** onde está a palma da mão `i` de quem está na pose `s`, no mundo */
 export const maoDe = (d: Def, s: { p: Pose; w: World }, i: 0 | 1, dy = 0): V3 => { const j = solve(d, s.p, s.w), v = palma(j, i, dy).applyMatrix4(j.root); return [v.x, v.y, v.z]; };
 /** nuvem de poeira que nasce em `t0`, corre para `dir` e some. `n` bolinhas */
-export const Poeira: React.FC<{ t: number; t0: number; p: V3; dir?: V3; n?: number; d?: number; s?: number; c?: string[] }> = ({ t, t0, p, dir = [0.4, 0.25, 0.1], n = 14, d = 0.9, s = 0.13, c = ["#e9dcc4", "#d8c6a8", "#f6ecd8"] }) => { const u = t - t0; if (u < 0 || u > d * 1.3) return null; return <>{Array.from({ length: n }, (_, i) => { const v = cl(u / (d * (0.65 + 0.6 * rnd(i)))), k = Math.sin(PI * Math.min(1, v * 0.92 + 0.08)), e = 1 - (1 - v) ** 2.4, a = rnd(i * 3) * 6.28; if (v >= 1) return null; return <mesh key={i} geometry={GEO.sphM} position={[p[0] + dir[0] * e * (0.5 + rnd(i * 5)) + 0.14 * e * Math.cos(a), p[1] + dir[1] * e * (0.4 + rnd(i * 7)) + 0.12 * e * Math.sin(a), p[2] + dir[2] * e * (0.5 + rnd(i * 11)) + 0.1 * e * Math.sin(a * 2)]} scale={[s * k * (0.7 + 0.9 * rnd(i * 13)), s * k * (0.5 + 0.6 * rnd(i * 13)), s * k * (0.5 + 0.6 * rnd(i * 17))]} renderOrder={6 + i}><meshBasicMaterial color={c[i % c.length]} transparent opacity={0.62 * (1 - v * v)} depthWrite={false} toneMapped={false} /></mesh>; })}</>; };
+export const Poeira: React.FC<{ t: number; t0: number; p: V3; dir?: V3; n?: number; d?: number; s?: number; c?: string[] }> = ({ t, t0, p, dir = [0.4, 0.25, 0.1], n = 14, d = 0.9, s = 0.13, c = ["#e9dcc4", "#d8c6a8", "#f6ecd8"] }) => { const u = t - t0; if (u < 0 || u > d * 1.3) return null; return <>{Array.from({ length: n }, (_, i) => { const v = cl(u / (d * (0.65 + 0.6 * rnd(i)))), k = Math.sin(PI * Math.min(1, v * 0.92 + 0.08)), e = 1 - (1 - v) ** 2.4, a = rnd(i * 3) * 6.28; if (v >= 1) return null; const q: V3 = [p[0] + dir[0] * e * (0.5 + rnd(i * 5)) + 0.14 * e * Math.cos(a), p[1] + dir[1] * e * (0.4 + rnd(i * 7)) + 0.12 * e * Math.sin(a), p[2] + dir[2] * e * (0.5 + rnd(i * 11)) + 0.1 * e * Math.sin(a * 2)]; if (arte2()) return <Tufo3 key={i} p={q} s={s * 2.6 * (0.45 + 0.55 * k + 0.5 * v) * (0.7 + 0.8 * rnd(i * 13))} op={0.8 * (1 - v * v)} c={c[i % c.length]} k={i} />; return <mesh key={i} geometry={GEO.sphM} position={q} scale={[s * k * (0.7 + 0.9 * rnd(i * 13)), s * k * (0.5 + 0.6 * rnd(i * 13)), s * k * (0.5 + 0.6 * rnd(i * 17))]} renderOrder={6 + i}><meshBasicMaterial color={c[i % c.length]} transparent opacity={0.62 * (1 - v * v)} depthWrite={false} toneMapped={false} /></mesh>; })}</>; };
 
 // ---------------- o banco da tinta fresca ----------------
 /** o guarda do banco: bigode, quepe, trinta anos de pé */
@@ -124,4 +125,5 @@ export const MeioPao: typeof MeioPaoV = (z) => (arte2() ? <group position={z.p} 
 export const Baile = feito("papel", BaileV);
 export const Taca = feito("ouro", TacaV);
 export const Rolo = feito("algodao", RoloV);
-export const QuartoCorte = feito("madeiraPintada", QuartoCorteV);
+const QuartoCorteVelho = feito("madeiraPintada", QuartoCorteV);
+export const QuartoCorte: typeof QuartoCorteV = (z) => (arte2() ? <QuartoN {...z} /> : <QuartoCorteVelho {...z} />);
