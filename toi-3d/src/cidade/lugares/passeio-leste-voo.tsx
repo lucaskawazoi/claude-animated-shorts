@@ -2,7 +2,7 @@
 import React from "react";
 import { F, seq } from "../../v4/atuar";
 import { Passarinho } from "../../v4/coisas";
-import { Estrelas, Poeira } from "../../v4/efeitos";
+import { Estrelas } from "../../v4/efeitos"; import { Poeira } from "../poeira";
 import { TURMA, crianca } from "../../v4/elenco";
 import { V3, cl, mix, sm } from "../../v4/num";
 import { P0, SENTA } from "../../v4/util-l2";
