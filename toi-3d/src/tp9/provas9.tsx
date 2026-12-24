@@ -9,9 +9,11 @@ import { ArcoIgreja, CarrinhoCob, CofreDuda, MesaBolo, Palanque, Placar, Sofa, T
 import { NA_AVENIDA, NA_CANTINA, NA_IGREJA, NA_PADARIA, NA_PONTE, NA_RUA, NA_SUBIDA, NO_ALTO, NO_CAMPO, NO_PATIO, PredioNoAlto, SENTA_SOFA, degrau, naAr, naCozinha, naEscada, naRua, naSala, noCorredor, noQuarto, sobe } from "./lugar9";
 import { ESPERA } from "../pecas/comida/ar-planta";
 import { seq } from "../v4/atuar";
+import { capa9 } from "./capa9";
 const cam = (p: V3, l: V3, fov = 38) => ({ p, l, fov });
 const POVO_SENTADO: Alguem[] = SALA_POVO.map((d, i) => ({ d, ...senta(d, [ESPERA[i][0], 0.46, ESPERA[i][1]], ESPERA[i][2], serioPovo(i)), q: 500 }));
 const L: [string, Partial<Plano9>, Plano9["f"]][] = [
+  ["capa", { ...NA_RUA, hora: 10 }, capa9(false)], ["capab", { ...NA_AVENIDA, hora: 10 }, capa9(true)],
   ["elenco", {}, (c) => { const k = cam([0, 1.1, 5.2], [0, 0.85, 0], 36); return naAr(k, <Gente c={c} cam={k} q={900} G={[{ d: EU, p: [-1.9, 0, 0], at: serio() }, { d: LIA9, p: [-1.25, 0, 0], at: riLia() }, { d: BRENO, p: [-0.55, 0, 0], costas: <Violao p={[0, 0, -0.3]} r={[0, Math.PI, 0.5]} s={2} /> }, { d: COBRADOR, p: [0.2, 0, 0], cab: chapeu("cobrador") }, { d: BENTO, p: [0.8, 0, 0] }, { d: DUDA9, p: [1.35, 0, 0] }, { d: NOIVA9, p: [2.0, 0, 0] }]} />, { sala: { frente: false } }); }],
   ["elenco2", {}, (c) => { const k = cam([0, 1.1, 5.2], [0, 0.85, 0], 36); return naAr(k, <Gente c={c} cam={k} q={900} G={[{ d: TEO9, p: [-1.9, 0, 0] }, { d: Mae9, p: [-1.25, 0, 0] }, { d: Avo9, p: [-0.6, 0, 0] }, { d: Gil9, p: [0.1, 0, 0] }, { d: Nora9, p: [0.75, 0, 0] }, { d: NOIVO9, p: [1.35, 0, 0] }, { d: SOLUCO, p: [2.0, 0, 0] }]} />, { sala: { frente: false } }); }],
   ["gestos", {}, (c) => { const k = cam([0, 1.0, 3.6], [0, 0.8, 0], 38); return naAr(k, <Gente c={c} cam={k} q={1200} G={[{ d: EU, p: [-1.5, 0, 0], at: () => pergunta(1)(0.32) }, { d: EU, p: [-0.75, 0, 0], at: () => engole(0)(0.25) }, { d: EU, p: [0, 0, 0], at: () => pfff(0, SERIO)(0.15), cab: BOLO() }, { d: EU, p: [0.75, 0, 0], at: () => riEu(1)(0.6) }, { d: EU, p: [1.5, 0.0, 0], at: () => seq(0, [[0, [SERIO, CHAO]]]) }]} />, { sala: { frente: false, esconde: ["bancos"] } }); }],
