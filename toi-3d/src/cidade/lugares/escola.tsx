@@ -9,14 +9,14 @@ import { RelogioBolso } from "../../v4/coisas";
 import { Ciscos } from "../../v4/efeitos";
 import { Facho } from "../../v4/cabine";
 import { Bandeirolas } from "../../v4/festa-l2";
-import { GIL } from "../../v4/elenco";
 import { Portao, RelogioTorre, Pedra as PedraGil } from "../../v4/lugar-escola";
 import { Carteira, MAPA, Sala, Caderno, Lapis, senta } from "../../v4/lugar-sala";
 import { Seg, Traco } from "../../v4/malha";
 import { Ceu, Cx, Mochila, NuvemFofa } from "../../v4/mundo";
 import { PI, V3, cl, kf, kick, mix, ring, sm, win } from "../../v4/num";
 import { CelTeo } from "../../tp2b/coisas-c02";
-import { COLEGAS, DUDA, HEROI, MAE, PROFA, TEO, TURMA } from "../../tp2b/gente";
+import { COLEGAS, DUDA, GIL, HEROI, PROFA, TEO, TURMA } from "../../tp2b/gente";
+import { MAE_BEBE } from "../moradores";
 import { Mural, PortaB } from "../../tp2b/lugar-banheiro";
 import { Cantina, LUGAR_C, NoraC } from "../../tp2b/lugar-cantina";
 import { Alguem, At, Multidao, Passo, Vazio } from "../gente";
@@ -27,7 +27,8 @@ import { CartoesSemNumero, PortaUso, UsoCantina, UsoCorredor, UsoFora, UsoSala, 
 import { Sino, sinoFixo } from "./escola-sino";
 import { CantinaViva, Chegada, CorredorVivo, SalaCoisas, SalaViva, semNumero } from "./escola-vida";
 
-const GUI = crianca(TURMA[7], 0.76), BETO = TURMA[9], ZELADORA: Def = { ...PROFA, id: "zeladora", top: "#38a06a", topD: "#237048", legs: "#4b5b8a", hair: MAE.hair, hairC: "#5a3018", hairD: "#3b1d0d", band: "#ffd23f" };
+const GUI = crianca(TURMA[7], 0.76), BETO = TURMA[9], ZELADORA: Def = { ...PROFA, id: "zeladora", top: "#38a06a", topD: "#237048", legs: "#4b5b8a", hair: "coque", hairC: "#5a3018", hairD: "#3b1d0d", band: "#ffd23f" };
+const MAE_GOLA: Def = { ...MAE_BEBE, id: "mae-gola", top: "#8a55dd", topD: "#6337ae", hair: "coque", hairC: "#2b2140", hairD: "#4a3c66" };
 const SEDENTO: Def = { ...COLEGAS[5], id: "sedento", top: "#ff9f43", topD: "#c9701c" };
 const MESA: PoseP = { m0: [0, -0.34, 0.62], m1: [0, -0.34, 0.62] }, SOLTA: PoseP = { h0: "aberta", h1: "aberta" };
 const T0 = 23;
@@ -50,7 +51,7 @@ const chega: Passo = (i, t) => { const g = GEN[i], d = cl((t - T0 + 1) * g.v, 0,
 const Fora: React.FC<PV> = ({ t, cam, desde }) => { const uM = desde("mae-portao", "segura"), uB = desde("bici", "tomba"), uV = desde("varre", "vento"), uF = desde("bandeira", "bate"), uP = desde("pombos-patio", "voa"), g = { t, cam };
   const mz: V3 = [143.9, YL, -29.2], fz: V3 = [144.0, YL, -28.45];
   return (<Traco.Provider value={0.012}>
-    {/* a mãe que arruma a gola do filho */}<Alguem {...g} d={MAE} seed={3} at={(q) => { const u = q - t + uM; return { p: seq(u, [[0, [P(F.sorriso), { ag: 0.55, pit: 0.12, np: 0.2, m0: [-0.1, -0.2, 0.75], m1: [-0.1, -0.2, 0.75] }]], [0.1, [{ ag: 0.7, sh: 0.5, m0: [-0.3, -0.1, 0.7] }], 0.1], [0.26, [F.alegre, { ag: 0.1, m1: [0.5, 0.75, 0.2], cp: -0.12, ...mira(cam, mz[0], 1, mz[2], 0) }, SOLTA], 0.2]]), w: { pos: mz, ry: 0 } }; }} />
+    {/* a mãe que arruma a gola do filho */}<Alguem {...g} d={MAE_GOLA} seed={3} at={(q) => { const u = q - t + uM; return { p: seq(u, [[0, [P(F.sorriso), { ag: 0.55, pit: 0.12, np: 0.2, m0: [-0.1, -0.2, 0.75], m1: [-0.1, -0.2, 0.75] }]], [0.1, [{ ag: 0.7, sh: 0.5, m0: [-0.3, -0.1, 0.7] }], 0.1], [0.26, [F.alegre, { ag: 0.1, m1: [0.5, 0.75, 0.2], cp: -0.12, ...mira(cam, mz[0], 1, mz[2], 0) }, SOLTA], 0.2]]), w: { pos: mz, ry: 0 } }; }} />
     <Alguem {...g} d={crianca(COLEGAS[4])} seed={7} corpo={(j) => <Mochila p={[0, j.neck.y - 0.5, -0.42]} c="#4d8df0" ry={PI} />} at={(q) => { const u = q - t + uM; return { p: seq(u, [[0, [P(F.vergonha), { np: -0.2 }]], [0.08, [F.espanto, { ag: 0.35, sh: 0.6, m0: [0.3, 0.75, 0.1], m1: [0.3, 0.75, 0.1] }, SOLTA], 0.1], [0.5, [F.alegre, { ag: 0, y: 0.12, m0: [0.6, 0.7, 0.1], m1: [0.6, 0.7, 0.1], ...mira(cam, fz[0], 0.7, fz[2], PI) }], 0.18]]), w: { pos: fz, ry: PI } }; }} />
     {/* bicicletas em dominó e quem tenta segurar a última */}{Array.from({ length: 6 }, (_, i) => { const a = 0.42 * sm(0.05 + i * 0.09, 0.2 + i * 0.09, uB) + 0.03 * ring(uB - 0.2 - i * 0.09, 20, 6); return <group key={i} position={[136.75 + i * 0.62, YL, -28.2]} rotation={[0, 0, -a]} scale={[1, 0.72, 1.16, 0.86, 1.08, 0.66][i]}><Bicicleta p={[0, 0, 0]} c={["#ff6f5e", "#4d9fe0", "#ffc93c", "#38b089", "#ff8fb4", "#8f6fe0"][i]} /></group>; })}
     <Alguem {...g} d={COLEGAS[3]} seed={5} at={(q) => { const u = q - t + uB, k = sm(0.55, 0.68, u); return { p: seq(u, [[0, [P(F.sorriso), { m0: [0.2, -0.4, 0.6], ny: -0.4 }]], [0.12, [F.espanto, { ny: -0.9, m0: [0.7, 0.3, 0.4], m1: [0.7, 0.3, 0.4] }, SOLTA], 0.1], [0.5, [F.forca, { pit: -0.16, ag: 0.3, ny: -0.5, f1: [0.3, 0, -0.35], m0: [0, -0.2, 0.9], m1: [0, -0.2, 0.9] }], 0.14], [1.1, [F.alegre, { pit: -0.05, ag: 0.1, ...mira(cam, 141.1, 1, -28.2, -PI / 2) }], 0.2]]), w: { pos: [141.15, YL, -28.2], ry: -PI / 2, w0: [[140.55, 0.78, -28.05], k], w1: [[140.6, 0.72, -28.4], k] } }; }} />
@@ -106,7 +107,7 @@ const Vivo: React.FC<PV> = (p) => { const vazia = React.useContext(Vazio), [x, y
     {perto && !(dentro && (x > 157 || x < 147)) ? <>{vazia ? null : <Fora {...p} />}<UsoFora /></> : null}{!vazia && (perto && !(dentro && x > 157)) || !vazia && Math.hypot(x - 145, z + 45) < 180 && !dentro ? <Chegada {...p} /> : null}{perto && z > -44 && (z > -36.6 || x > 146) ? <Porta {...p} /> : null}{perto && y < 9 ? <><Corredor {...p} />{vazia ? null : <CorredorVivo {...p} />}</> : null}{dentro && x > 148.5 ? <><Refeitorio {...p} />{vazia ? null : <CantinaViva {...p} />}</> : null}{dentro && x < 147 ? <Classe {...p} /> : null}</Traco.Provider>); };
 
 const fixoEm = (p: V3) => () => p;
-export const LUGAR: LugarDef = { nome: "escola", centro: [150, 2, -42], raio: 175, fixo: (o) => { fixo(o); largado(o); sinoFixo(o); }, Vivo,
+export const LUGAR: LugarDef = { nome: "escola", oco: true, dorme: [18.7, 6.3], centro: [150, 2, -42], raio: 175, fixo: (o) => { fixo(o); largado(o); sinoFixo(o); }, Vivo,
   quem: { torre: fixoEm([150, 9, -34]), sino: fixoEm([150, 12.9, -35.1]), porta: fixoEm([150, 1.2, -35.6]), portao: fixoEm([150, 1, -33.6]), pote: fixoEm([162, 1.05, -42.4]), "van-escola": fixoEm([139, 1.2, -6.2]), "bola-escola": fixoEm([124, 1, -22]), "aviao-escola": fixoEm([141.4, 4.8, -39.3]), "skate-escola": fixoEm([149, 1, -31.2]), "guardanapo-escola": fixoEm([162, 1.5, -43.8]), "meia-escola": fixoEm([138, 1, -40.5]), "hamster-escola": fixoEm([134.2, 1.4, -45]), "aviao-sala": fixoEm([138.4, 1.8, -48.9]), "mae-portao": fixoEm([143.9, 1, -29.2]), bici: fixoEm([141.1, 1, -28.2]), varre: fixoEm([155.5, 1.2, -26.4]), bandeira: fixoEm([159.6, 6.8, -27]), "pombos-patio": fixoEm([150, 11.5, -34.6]), beto: (t) => { void t; return [150.8, 0.9, -35.2]; }, pequeno: fixoEm([149.9, 0.7, -35]), pe: fixoEm([153.7, 0.3, -42.4]), nora: fixoEm([160.15, 1.1, -45.9]), mesa: fixoEm([159.2, 1.05, -43.3]), mesa2: fixoEm([165, 1.05, -43.7]), duda: (t) => [dudaX(t), 1, DZ], gil: fixoEm([GP[0], 1.2, GP[2]]), bebe: fixoEm([BEBE[0], 1.05, -42]), teo: fixoEm([TP[0], 1.1, TP[1]]), heroi: fixoEm([HX + 0.45, 1.0, HZ]), topete: fixoEm([HX + 0.5, 1.3, HZ]), ...Object.fromEntries(CAD.map((c) => [`aluno${c.i}`, fixoEm([c.x, 1.05, c.z])])) } };
 void anda;
 /** cabeça de cada um no instante t: serve para conferir, sem desenhar, se a câmera passa por dentro de alguém */
