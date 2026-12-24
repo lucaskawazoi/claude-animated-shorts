@@ -4,10 +4,14 @@ import { Plataforma } from "./plataforma";
 import { BancoEstacao } from "./banco";
 import { RelogioColuna } from "./relogio";
 import { Locomotiva, Vagao, VarandaVagao } from "./trem";
+import { FumacaTrem, PoeiraNova, VaporChao } from "./vapor";
+import { Poeira } from "../../v4/efeitos";
 import { Um } from "../../cidade/lugares/casa-coisas";
 import { locomotiva, vagao } from "../../cidade/lugares/serra-coisas";
 import * as H from "./velho";
 export const PECAS: Peca[] = [
+  { nome: "est-vapor", cx: [5.4, 2.6, 1.5], c: [0, 1.5, 0], ry: 0, alto: 0.1, luz: "rua", nova: () => <><FumacaTrem p={[-2.2, 0.6, 0]} t={7.3} /><VaporChao u={1.0} p={[1.8, 0, 0.4]} r={2} n={26} /></>, hoje: () => <><Poeira p={[-2.2, 0.6, 0]} t={0.25} s={1.2} /><Poeira p={[1.8, 0, 0.4]} t={0.25} s={1.2} /></> },
+  { nome: "est-poeira", cx: [1.1, 0.4, 0.4], c: [0, 0.16, 0], ry: 0, alto: 0.12, luz: "rua", nova: () => <><PoeiraNova p={[-0.4, 0, 0]} t={0.12} s={0.2} /><PoeiraNova p={[0.4, 0, 0]} t={0.32} s={0.2} /></>, hoje: () => <><Poeira p={[-0.4, 0, 0]} t={0.12} s={0.2} /><Poeira p={[0.4, 0, 0]} t={0.32} s={0.2} /></> },
   { nome: "est-relogio", cx: [1.05, 3.85, 0.5], ry: 0.35, alto: 0.05, luz: "rua", nova: () => <RelogioColuna min={11.4} />, hoje: () => <H.Relogio7 min={11.4} /> },
   { nome: "est-banco", cx: [1.6, 0.95, 0.6], ry: 0.55, luz: "rua", nova: () => <BancoEstacao />, hoje: () => <H.BancoVelho /> },
   { nome: "est-piso", cx: [4.6, 1.2, 4.6], c: [1.6, 0.4, 0], ry: 0.5, alto: 0.42, luz: "rua", nova: ({ t }) => <group position={[8, 0, 13]}><Plataforma t={t} /></group>, hoje: () => <group position={[8, 0, 13]}><H.PlataformaVelha /></group> },
