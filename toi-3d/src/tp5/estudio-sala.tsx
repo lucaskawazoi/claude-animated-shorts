@@ -5,7 +5,7 @@ import { LuzSalaDia } from "../pecas/casa/sala";
 import { V3 } from "../v4/num";
 import { dePlanos } from "../pecas/estudio/planos";
 import { Caixa } from "../pecas/formas";
-import { Sol } from "../v4/luz";
+import { Sol } from "./luz5";
 import { Alface5, BancaFeira5, PeixeCara5 } from "./feira5";
 import VOZ from "./voz.json";
 import { TODOS5 } from "./Ep";

@@ -8,7 +8,7 @@ import { ell } from "../paint";
 import { PI, V3, cl, kf, mix, rnd, sm } from "../v4/num";
 import { GEO, INK, Seg, TM, desenho, toonM } from "../v4/malha";
 import { Arbusto, Arvore, Cx } from "../v4/mundo";
-import { Sol } from "../v4/luz";
+import { Sol } from "./luz5";
 import type { Cam, Ctx, Saida } from "../v4/palco";
 import { Def, F, M, P, PoseP, corre, seq, solve, soma } from "../v4/cena-util";
 import { W, both, mundo } from "../v4/util-l2";
@@ -17,7 +17,7 @@ import { comum } from "../v4/gente-fila";
 import { PomboVoa } from "../v4/lugar-rua";
 import { Cozinha, LuzCozinha, MESA } from "./cozinha5";
 import { Tigela } from "../v4/coisas-l2";
-import { Entrada } from "../tp2b/lugar-entrada";
+import { Entrada, LuzEntrada, PX as PXE } from "./entrada5";
 import { Mae } from "../elenco/objetos-adultos";
 import { IRMA } from "../elenco/lia";
 import { VOCE } from "../elenco/heroi";
@@ -83,9 +83,9 @@ const p08c3 = (c: Ctx): Saida => { const u = c.tt, suga = Math.max(0, Math.sin(u
 // 08c4 · «e outro.» Em cheio: bochecha cheia, o número sai de boca cheia; a avó, sem parar, limpa o queixo dela com a ponta do avental e abre a própria boca junto, como fazem todas as avós.
 const p08c4 = (c: Ctx): Saida => { const cam: Cam = { p: [-0.02, 0.98, 0.98], l: [0.12, 0.91, -0.45], fov: 37 }; return jantar(c, cam, <Jantar c={c} cam={cam} ql={1900} qa={1500} />, { foco: [-0.1, 0.85, -0.35], faixa: 0.7 }); };
 // ---------------- escola ----------------
-const PROFA: Def = { ...MOCA, id: "profa", hair: "coque" as any, hairC: "#c9662e", hairD: "#8a3f18", top: "#ffd23f", topD: "#d69c1c", glasses: "redondo" as any, k: 0.62 }, LuzE: React.FC<{ alvo: V3; r?: number }> = ({ alvo, r = 1.8 }) => <Sol alvo={alvo} r={r} dir={[0.35, 0.9, -0.75]} i={1.9} amb={1.75} cor="#fff0cf" ceu="#e2ebff" chao="#e8c0b0" />;
+const PROFA: Def = { ...MOCA, id: "profa", hair: "coque" as any, hairC: "#c9662e", hairD: "#8a3f18", top: "#ffd23f", topD: "#d69c1c", glasses: "redondo" as any, k: 0.62 }, LuzE: React.FC<{ alvo: V3; r?: number }> = (p) => (arte2() ? <LuzEntrada {...p} /> : <LuzEVelha {...p} />), LuzEVelha: React.FC<{ alvo: V3; r?: number }> = ({ alvo, r = 1.8 }) => <Sol alvo={alvo} r={r} dir={[0.35, 0.9, -0.75]} i={1.9} amb={1.75} cor="#fff0cf" ceu="#e2ebff" chao="#e8c0b0" />;
 /** o relógio da escola, parado e com teia: ninguém mais precisa dele */
-const RelEsc: React.FC<{ t: number }> = ({ t }) => (<group position={[-1.06, 1.62, -2.3]} rotation={[0, PI / 2, 0]}><TM geo={GEO.cyl} c="#3a6ad0" r={[PI / 2, 0, 0]} s={[0.46, 0.08, 0.46]} /><TM geo={GEO.cyl} c="#fff8e6" p={[0, 0, 0.03]} r={[PI / 2, 0, 0]} s={[0.38, 0.06, 0.38]} noOl />{Array.from({ length: 12 }, (_, i) => <Cx key={i} s={[0.012, 0.03, 0.006]} p={[Math.sin(i * PI / 6) * 0.155, Math.cos(i * PI / 6) * 0.155, 0.063]} r={[0, 0, -i * PI / 6]} c={INK} rd={0.002} noOl />)}<Cx s={[0.018, 0.1, 0.006]} p={[0.03, 0.03, 0.064]} r={[0, 0, -0.8]} c={INK} rd={0.002} noOl /><Cx s={[0.013, 0.14, 0.006]} p={[-0.02, -0.06, 0.066]} r={[0, 0, 0.3]} c="#d4342a" rd={0.002} noOl /><Seg a={[0.1, -0.2, 0.06]} b={[0.1, -0.42 + 0.03 * Math.sin(t * 2), 0.06]} r={0.004} c="#ffffff" noOl /><TM geo={GEO.sphL} c="#4a2f6a" p={[0.1, -0.44 + 0.03 * Math.sin(t * 2), 0.06]} s={0.045} ol={0.6} /></group>);
+const RelEsc: React.FC<{ t: number }> = ({ t }) => (<group position={[arte2() ? PXE[0] + 0.05 : -1.06, arte2() ? 2.32 : 1.62, arte2() ? -1.9 : -2.3]} rotation={[0, PI / 2, 0]} scale={arte2() ? 1.25 : 1}><TM geo={GEO.cyl} c="#3a6ad0" r={[PI / 2, 0, 0]} s={[0.46, 0.08, 0.46]} /><TM geo={GEO.cyl} c="#fff8e6" p={[0, 0, 0.03]} r={[PI / 2, 0, 0]} s={[0.38, 0.06, 0.38]} noOl />{Array.from({ length: 12 }, (_, i) => <Cx key={i} s={[0.012, 0.03, 0.006]} p={[Math.sin(i * PI / 6) * 0.155, Math.cos(i * PI / 6) * 0.155, 0.063]} r={[0, 0, -i * PI / 6]} c={INK} rd={0.002} noOl />)}<Cx s={[0.018, 0.1, 0.006]} p={[0.03, 0.03, 0.064]} r={[0, 0, -0.8]} c={INK} rd={0.002} noOl /><Cx s={[0.013, 0.14, 0.006]} p={[-0.02, -0.06, 0.066]} r={[0, 0, 0.3]} c="#d4342a" rd={0.002} noOl /><Seg a={[0.1, -0.2, 0.06]} b={[0.1, -0.42 + 0.03 * Math.sin(t * 2), 0.06]} r={0.004} c="#ffffff" noOl /><TM geo={GEO.sphL} c="#4a2f6a" p={[0.1, -0.44 + 0.03 * Math.sin(t * 2), 0.06]} s={0.045} ol={0.6} /></group>);
 // 08c5 · «Conta na escola, e a professora» A professora segura a mão da Lia; olha o relógio da parede (tem aranha), desiste, e olha para a boca da Lia, que mexe. Faz que sim, impressionada.
 const p08c5 = (c: Ctx): Saida => { const cam: Cam = { p: [0.55, 1.05, -4.7], l: [-0.35, 0.86, -2.2], fov: 38 }, mao: V3 = [-0.2, 0.46, -2.55]; return { cam, luz: <LuzE alvo={[-0.2, 0.7, -2.4]} r={1.6} />, foco: [-0.2, 0.9, -2.55], faixa: 1, boke: 1.3, nos: <Entrada t={c.t} abre={1.35}><RelEsc t={c.t} /><Lia5 c={c} cam={cam} q={1300} at={(v) => ({ p: seq(1, [[0, [F.neutro, FECHA, { fe: 0, ...conta(v, 1.5), np: -0.05, h0: "punho" }]]]), w: { ...W(0.12, -2.5, PI - 0.1), w1: [mao, 1] } })} /><Fulano c={c} cam={cam} f={{ d: PROFA, i: 3, x: -0.52, z: -2.4, ry: PI + 0.1 }} q={1200} lod={0} pose={(v) => seq(v, [[0, [F.neutro, { ny: 0.75, gx: 0.8, gy: 0.7, np: -0.18 }]], [0.6, [F.tedio, { ny: 0.6, gx: 0.8, gy: 0.4 }], 0.2], [0.95, [F.neutro, { ny: -0.55, gx: -0.8, gy: -0.7, np: 0.16, b0: 0.7, b1: 0.7, mc: 0.6 }], 0.25], [1.38, [{ np: 0.28 }], 0.12], [1.54, [{ np: 0.14 }], 0.12]])} />{[0, 1, 2].map((i) => <Fulano key={i} c={c} cam={cam} f={{ d: TURMA[[4, 6, 8][i]], i: 40 + i, x: [0.75, -0.95, 0.85][i], z: [-1.4, -1.2, -0.9][i], ry: PI + [-0.4, 0.6, 0.3][i] }} q={450} pose={() => ({ ...F.tedio })} />)}</Entrada> }; };
 // 08c6 · «já usa a Lia de relógio.» No número certo, a professora toca a sineta: a turma inteira estoura para o recreio, dos dois lados delas, como água em volta de pedra. A Lia nem pisca: os olhos já estavam fechados.

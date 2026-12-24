@@ -11,7 +11,7 @@ import { PI, V3, add3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM, desenho, toonM } from "../v4/malha";
 import { Cx, Banco, Vaso } from "../v4/mundo";
 import { Poeira } from "../v4/efeitos";
-import { Sol } from "../v4/luz";
+import { Sol } from "./luz5";
 import { ParedeVao } from "../v4/quarto";
 import { comum } from "../v4/gente-fila";
 import { Caramelo } from "../v4/lugar-rua";
