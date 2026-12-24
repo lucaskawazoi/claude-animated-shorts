@@ -27,6 +27,9 @@ import { BOMBEIROS, CARTEIRO, PADEIRO, VARAL_ELA } from "../cidade/moradores";
 import { CasaBebe, RB } from "./rua10";
 import { BATENTE, Lapis10, LuzVao, NoBatente } from "./coisas10";
 import { maoDe } from "./lago10";
+import { BolinhoChuva } from "./miudos10";
+import { PratoNovo } from "../pecas/comida/louca";
+import { Chama } from "../pecas/parque/lampiao";
 
 const aqui = (c: Ctx, s: number) => s - (c.t - c.tt), PI = Math.PI;
 type FP = { nos?: React.ReactNode; foco?: V3; faixa?: number; boke?: number; mesa?: boolean; novo?: number };
@@ -37,8 +40,8 @@ const porta17 = (c: Ctx, cam: Saida["cam"], o: FP): Saida => ({ ...festa(c, cam,
 export const Chapeu17: React.FC<{ c?: string; voa?: number; lado?: number }> = ({ voa = 0, lado = 1 }) => (<group position={[lado * 1.1 * voa, 0.48 + 2.6 * voa - 2.4 * voa * voa, -1.7 * voa]} rotation={[-5 * voa, 0, lado * (0.12 + 4 * voa)]}><ChapeuFesta p={[0, 0, 0]} s={3.3} /></group>);
 /** o último bolinho, com a vela */
 const BOLO: V3 = [0.06, MESA, 0.1];
-const Bolinho: React.FC<{ t: number; aceso: number; p?: V3 }> = ({ t, aceso, p = BOLO }) => { const f = 1 + 0.12 * Math.sin(t * 23) + 0.08 * Math.sin(t * 37); return (<group position={p}><TM geo={GEO.cyl} c="#ffffff" p={[0, 0.008, 0]} s={[0.26, 0.014, 0.26]} /><TM geo={GEO.sph} c="#e2a24e" p={[0, 0.05, 0]} s={[0.15, 0.1, 0.15]} />{Array.from({ length: 16 }, (_, i) => <TM key={i} geo={GEO.sph} c="#fff3dc" noOl p={[0.055 * Math.cos(i * 2.4) * Math.sqrt(i / 16), 0.096 - 0.018 * (i / 16), 0.055 * Math.sin(i * 2.4) * Math.sqrt(i / 16)]} s={0.008} />)}
-  <TM geo={GEO.cyl} c="#ff7fae" p={[0, 0.145, 0]} s={[0.016, 0.1, 0.016]} /><TM geo={GEO.cyl} c="#4a3426" noOl p={[0, 0.2, 0]} s={[0.004, 0.014, 0.004]} />{aceso > 0.02 ? <><mesh geometry={GEO.sph} position={[0, 0.222, 0]} scale={[0.02 * aceso, 0.042 * f * aceso, 0.02 * aceso]}><meshBasicMaterial color="#fff0a0" /></mesh><mesh geometry={GEO.sph} position={[0, 0.226, 0]} scale={[0.034 * aceso, 0.066 * f * aceso, 0.034 * aceso]}><meshBasicMaterial color="#ffa53a" transparent opacity={0.5} depthWrite={false} /></mesh><pointLight position={[0, 0.26, 0.04]} color="#ffb45a" intensity={0.7 * aceso * f} distance={2} decay={1.6} /></> : null}</group>); };
+const Bolinho: React.FC<{ t: number; aceso: number; p?: V3 }> = ({ t, aceso, p = BOLO }) => { const f = 1 + 0.12 * Math.sin(t * 23) + 0.08 * Math.sin(t * 37); return (<group position={p}><PratoNovo c="#e8483f" s={1.05} /><BolinhoChuva p={[0, 0.062, 0]} d={0.15} n={5} />
+  <TM geo={GEO.cyl} c="#ff7fae" p={[0, 0.145, 0]} s={[0.016, 0.1, 0.016]} /><TM geo={GEO.cyl} c="#4a3426" noOl p={[0, 0.2, 0]} s={[0.004, 0.014, 0.004]} />{aceso > 0.02 ? <><Chama p={[0, 0.2, 0]} t={t} h={0.05 * aceso} seed={3} /><pointLight position={[0, 0.26, 0.04]} color="#ffb45a" intensity={0.7 * aceso * f} distance={2} decay={1.6} /></> : null}</group>); };
 const LP: V3 = [0.06, 0, -0.52];
 const atras = (i: number, sopro: number) => (u: number): A10 => { const q = cl((u - sopro) / 0.3), X = [-0.72, 0.78, 1.25][i]; return { p: soma(seq(u, [[0, [F.sorriso, { ny: -0.2 * Math.sign(X), gx: -0.4 * Math.sign(X), gy: -0.4 }]], [sopro + 0.05, [F.susto, { sweat: 0, shk: 0, np: -0.2, mo: 0.4, sh: 0.4 }], 0.08], [sopro + 0.5, [F.alegre, { np: -0.05 }], 0.25]]), { np: -0.18 * q * (1 - cl((u - sopro - 0.4) / 0.4)) }), w: { pos: [X, 0, [-1.0, -0.95, -1.35][i]], ry: -0.35 * Math.sign(X) } }; };
 const Povo17: React.FC<{ c: Ctx; cam: Saida["cam"]; sopro: number }> = ({ c, cam, sopro }) => { const v = Math.max(0, c.tt - sopro - 0.04) * 0.9; return <><Ator d={VELHO} at={atras(0, sopro)} c={c} cam={cam} q={900} seed={3} cabeca={<Chapeu17 c="#2f8fe0" voa={v} lado={-1} />} /><Ator d={MEDICO} at={atras(1, sopro)} c={c} cam={cam} q={900} seed={7} cabeca={<Chapeu17 c="#ffc52e" voa={v * 0.9} />} /><Ator d={TEO} at={(u) => { const a = atras(2, sopro)(u); return { ...a, w: { ...a.w, pos: [1.35, 0, -0.35], ry: -0.9 } }; }} c={c} cam={cam} q={900} seed={4} cabeca={<Chapeu17 c="#38a05a" voa={v * 1.1} lado={-1} />} /></>; };
