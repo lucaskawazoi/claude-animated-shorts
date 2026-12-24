@@ -7,6 +7,7 @@ import { V3, cl, mix, sm } from "../../../v4/num";
 import { TM, fioLiso, useTubo } from "../../../v4/malha";
 import { Forma, Nariz, Orelhas, cabeca, desvio, dirc, peleDe } from "../volume";
 import { CabeloHeroi } from "../heroi";
+import { careta } from "../../../v4/careta";
 import { Cara, Rosto, arregala, cara, pesos, proprio, vai } from "../traco";
 
 // ---------------- pelo em volume: um fio grosso que assenta na pele, no mesmo lugar em que o desenho do rosto cairia ----------------
@@ -16,8 +17,8 @@ const  el = (y: number) => Math.asin(cl(-y / 0.507, -1, 1));
 const Fio: React.FC<{ m: FioP; pele: ReturnType<typeof peleDe>; p: Pose; cor: string; ol: number; anda: (a: number) => number }> = ({ m, pele, p, cor, ol, anda }) => { const NF = m.n ?? 16, tb = useTubo(NF, 14), pico = m.pico ?? 0.4, ini = m.ini ?? 0.6, fim = m.fim ?? 0, a0 = m.cam(0);
   return <TM geo={tb.set(Array.from({ length: NF }, (_, i) => { const [a, y, f] = m.cam(i / (NF - 1)); return pele(anda(a), el(y), f, p); }), (u) => { const f = u < pico ? mix(ini, 1, Math.sin(((u / pico) * Math.PI) / 2)) : mix(fim, 1, Math.max(0, Math.cos((((u - pico) / (1 - pico)) * Math.PI) / 2)) ** 0.8); return [Math.max(0.003, m.w * 0.5 * f), Math.max(0.003, m.th * 0.5 * (0.35 + 0.65 * f))]; }, dirc(anda(a0[0]), el(a0[1])))} c={m.cor ?? cor} mat={fioLiso(m.cor ?? cor)} ol={ol} pz={0} />; };
 /** os fios de cada lado, espelhados: `fios(lado)`, −1 = esquerda da tela. `anda` = quanto acompanham o rosto quando ele vira (1 = como o olho); `some` = o do lado de lá sai de cena no perfil */
-export const Fios: React.FC<{ forma: Forma; p: Pose; az: number; cor: string; ol?: number; perfil?: number; anda?: number; some?: boolean; fios: (lado: number) => FioP[] }> = ({ forma, p, az, cor, ol = 0.55, perfil = 0.38, anda = 0.55, some, fios }) => { const pele = peleDe(forma), ds = desvio(az, perfil), aa = Math.abs(az), ca = Math.sign(az);
-  return (<>{[-1, 1].map((s) => (some && aa > 1.1 && aa < 2.2 && s !== ca ? null : <React.Fragment key={s}>{fios(s).map((m, j) => <Fio key={j} m={m} pele={pele} p={p} cor={cor} ol={ol} anda={(a) => s * a + ds * (some || s === ca ? anda : anda * 0.3)} />)}</React.Fragment>))}</>); };
+export const Fios: React.FC<{ forma: Forma; p: Pose; az: number; cor: string; ol?: number; perfil?: number; anda?: number; some?: boolean; fios: (lado: number) => FioP[] }> = ({ forma, p, az, cor, ol = 0.55, perfil = 0.38, anda = 0.55, some, fios }) => { const pele = peleDe(forma), ds = desvio(az, perfil), aa = Math.abs(az), ca = Math.sign(az), sai = some && !!careta(p); /* na careta a sobrancelha vem desenhada */
+  return (<>{[-1, 1].map((s) => (sai || (some && aa > 1.1 && aa < 2.2 && s !== ca) ? null : <React.Fragment key={s}>{fios(s).map((m, j) => <Fio key={j} m={m} pele={pele} p={p} cor={cor} ol={ol} anda={(a) => s * a + ds * (some || s === ca ? anda : anda * 0.3)} />)}</React.Fragment>))}</>); };
 
 /** embaixo do queixo todas as voltas chegam na mesma altura: sem furo no polo */
 export const polo = (f: Forma): Forma => (x, y, z, p, o) => { f(x, y, z, p, o); if (y < -0.985) { const u = [0, 0, 0]; f(0, -1, 1e-6, p, u); o[1] = mix(o[1], u[1], sm(-0.985, -0.9995, y)); } };
@@ -28,6 +29,7 @@ export const ROSTO: Rosto = {
   // o olho do herói A (`rosto/heroi.tsx`), número por número, com a pele do tempo caída por cima
   olho: { th: 0.315, y: 0.02, w: 0.104, h: 0.046, ci: -0.04, co: -0.066, pico: 0.1, cheio: 0.75, fundo: 3.1, fcheio: 0.85, irx: 0.08, iry: 0.118, iy: 0.018, cor: "#1f9c8c", lc: 0.034, lb: 0.011, reta: 1, limpo: true, capuz: 0.3, vinco: [0.03, 0.0095], saco: [0.03, 0.0085, 0.6], feliz: [2.3, 0] },
   sobr: { l: 0, g: [0, 0, 0], arco: 0, pico: 0.5, y: 0, cor: "#fff" },
+  fio: { l: 0.18, g: [0.044, 0.05, 0.02], arco: 0.03, pico: 0.4, y: -0.176, x: 0.006, cai: -0.02, cor: "#e6deea", tipo: "fios", d: { y: -0.2, arco: 0.042 } },
   boca: { w: 1, lw: 0.03, afina: 0.3, canto: [0.034, 0], labio: [0.056, 0.036, 0.0085], dente: { h: 0.95, n: 8 } },
   linhas: [
     { par: true, w: 0.0085, p: [[0.25, 0.185], [0.37, 0.21], [0.43, 0.275], [0.4, 0.345]], q: (f) => 0.6 + 0.4 * f.boch }, // do nariz à boca
@@ -64,7 +66,7 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = je
   <Orelhas lod={lod} o={{ x: 0.512, y: -0.075, s: [0.085, 0.265, 0.185], abano: 0.42, lobo: 0.1 }} />
   <Fios forma={forma} p={p} az={az} cor="#e9edfa" perfil={0.4} anda={1} some ol={0.72} fios={(s) => [sobrancelha(c, s, s > 0 ? SBD : SB)]} /></>); };
 /** quem já traz corpo de velho pronto (`hair: "nenhum"`, o avô do TP7) fica com a cabeça, o cabelo, o bigode, as rugas e as cicatrizes dele: daqui só vêm o olho com pálpebra pesada e a boca. Sem curativo: ele entregaria a virada */
-const SO = proprio({ ...ROSTO, linhas: undefined, rubor: undefined });
+const SO = proprio({ ...ROSTO, fio: undefined, linhas: undefined, rubor: undefined });
 /** o topete ao vento do menino, branco: a mesma silhueta de longe */
 export const vestir = (d: Def): Def => (d.hair as string) === "nenhum" ? { ...d, face: { ...d.face, plaster: false, lashes: false, bags: 0, pesada: undefined, proprio: { ...SO, olhos } } }
   : { ...d, pessoa: { ...d.pessoa!, Cabelo: (p: any) => <CabeloHeroi {...p} v="A" d={d} />, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: { ...P0, olhos } } };
