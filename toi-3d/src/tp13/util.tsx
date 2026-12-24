@@ -1,0 +1,39 @@
+// O que as cenas do TP13 têm em comum: tempos tirados da voz, atalhos de lugar e o tamanho do Quase por dia.
+import React from "react";
+import type { Cam, Ctx, Saida } from "../v4/palco";
+import type { SaidaC } from "../cidade/cena";
+import { ancora } from "../cidade/mapa";
+import { LuzQuarto } from "../v4/quarto";
+import { Dir } from "../v4/luz";
+import { V3, mix } from "../v4/num";
+import { Ambiente } from "../pecas/luz";
+import { Quarto, QuartoP } from "../pecas/quarto/quarto";
+import { LuzSala, LuzSalaDia, Sala, SalaP } from "../pecas/casa/sala";
+import { Cozinha } from "../pecas/cozinha/sala";
+import TEMPOS from "./tempos.json";
+
+const T0 = TEMPOS.t0 as Record<string, number>, FR = TEMPOS.f as unknown as Record<string, [number, number, string][]>;
+export const FIM13 = TEMPOS.fim;
+/** plano do filme: o de sempre ou, com `cidade`, o da cidade (hora, lugar, sem, semGente, some, deixas: `src/cidade/USO.md`) */
+export type Plano13 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; some?: string[]; deixas?: Record<string, number>; marcas?: string[]; fr: [number, number][] };
+/** `[id, f, opções]`: o começo do plano vem da voz (`tempos.json`, gerado por linha/tp13/tempos-planos.py). Um id com ponto (`06d.2`) é um corte a mais dentro do plano: diga `em` = segundos depois do começo dele */
+export const cena = (L: [string, (c: Ctx) => SaidaC, (Partial<Plano13> & { em?: number })?][]): Plano13[] => L.map(([id, f, o = {}]) => { const { em = 0, ...r } = o, b = id.split(".")[0]; if (T0[b] === undefined) throw new Error("plano sem tempo: " + id); return { id, t0: T0[b] + em, f, fr: frases(b), ...r }; });
+/** as frases do plano, em segundos desde o começo dele: `frases("02i")[1][0]` = quando a segunda frase começa */
+export const frases = (id: string): [number, number][] => (FR[id] ?? []).map(([a, b]) => [a - T0[id], b - T0[id]]);
+/** começo da frase `i` do plano, em segundos do plano */
+export const fala = (id: string, i = 0) => frases(id)[i][0];
+
+/** o tamanho dele: `s` do `<Quase>` para cada dia. 1 kg cabe no bolso; no dia mil a cabeça é maior que você */
+export const TAM = (dia: number) => { const P: [number, number][] = [[1, 0.17], [60, 0.36], [100, 0.48], [200, 0.72], [300, 1.15], [500, 2.15], [900, 5], [1000, 5.4]]; for (let i = 1; i < P.length; i++) if (dia <= P[i][0]) return mix(P[i - 1][1], P[i][1], (dia - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return 5.4; };
+/** você com 8 anos (dia 1) e com 11 (dia 1000): `w.k` */
+export const K8 = 0.86, K11 = 1;
+/** a praça da prefeitura: o zero é onde ele segura o Quase; +z é a avenida, −z a prefeitura */
+export const PRACA = ancora([-58, 0, -24], 0);
+
+type O = Partial<Saida> & { alvo?: V3; r?: number };
+/** a sala deles (planta em pecas/casa/planta-sala.ts); `ab` = abajur 0..1; `dia` = manhã */
+export const naSala = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { sala?: Partial<SalaP>; dia?: boolean; ab?: number } = {}): Saida => { const { sala, dia, ab = 1, alvo, r = 2.6, ...s } = o, L = dia ? LuzSalaDia : LuzSala; return { arte: 2, vin: 0.3, ao: 0.25, cam, luz: <L alvo={alvo ?? cam.l} r={r} {...(dia ? {} : { ab })} />, nos: <><Sala t={c.t} cam={cam.p} dia={dia} ab={dia ? 0 : ab} chuva={0} semPolt semCesta semCao {...sala} />{nos}</>, ...s } as Saida; };
+/** a cozinha; planta em pecas/cozinha/planta.ts */
+export const naCozinha = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { coz?: Partial<React.ComponentProps<typeof Cozinha>>; dia?: number } = {}): Saida => { const { coz, dia = 1, alvo, r = 2.8, ...s } = o; return { arte: 2, vin: 0.25, ao: 0.25, cam, luz: <><hemisphereLight args={["#fff0dc", "#d8906c", 1.25]} /><Dir dir={[-0.35, 0.9, 0.7]} alvo={alvo ?? cam.l} c="#ffe9c4" i={1.7} r={r} far={16} sombra mole={0.3} /><Ambiente a={dia ? "manha" : "neutro"} i={0.4} /></>, nos: <><Cozinha t={c.t} dia={dia} hora={6} semVapor {...coz} />{nos}</>, ...s }; };
+/** o quarto dos dois; medidas em pecas/quarto/medidas.ts */
+export const noQuarto = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { q?: Partial<QuartoP>; hora?: "manha" | "noite" } = {}): Saida => { const { q, hora = "noite", alvo, r = 2.6, ...s } = o; return { arte: 2, vin: 0.3, ao: 0.3, cam, luz: <><LuzQuarto hora={hora} alvo={alvo ?? cam.l} r={r} /><Ambiente a={hora === "manha" ? "neutro" : "noite"} /></>, nos: <><Quarto t={c.t} hora={hora} {...q} />{nos}</>, ...s }; };
