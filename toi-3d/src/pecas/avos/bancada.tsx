@@ -1,5 +1,6 @@
 import React from "react";
 import type { Peca } from "../Bancada";
+import { PontoVelho } from "./ponto";
 import { CadeiraBalanco } from "./cadeira";
 import { Varanda } from "./varanda";
 import { RelogioPulso } from "./pulso";
@@ -27,4 +28,5 @@ export const PECAS: Peca[] = [
   { nome: "avo-mangueira", cx: [5.6, 6.4, 3.4], ry: 0.35, alto: 0.02, luz: "rua", nova: ({ t }) => <Mangueira t={t} /> },
   { nome: "avo-tronco", cx: [1.6, 1.9, 1.2], c: [0, 0.9, 0], ry: 0.35, alto: 0.05, luz: "rua", nova: ({ t }) => <Mangueira t={t} /> },
   { nome: "avo-muda", cx: [0.7, 1.15, 0.6], ry: 0.4, alto: 0.25, luz: "rua", nova: ({ t }) => <Muda t={t} /> },
+  { nome: "avo-ponto", cx: [3.2, 2.7, 1.5], ry: 0.4, alto: 0.05, luz: "rua", nova: ({ t }) => <PontoVelho t={t} /> },
 ];
