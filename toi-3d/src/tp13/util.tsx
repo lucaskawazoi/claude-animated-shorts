@@ -17,7 +17,7 @@ const T0 = TEMPOS.t0 as Record<string, number>, FR = TEMPOS.f as unknown as Reco
 /** 4 s depois da última palavra: ela dá mais uma volta e o Quase fecha o olho */
 export const FIM13 = TEMPOS.fim + 4;
 /** plano do filme: o de sempre ou, com `cidade`, o da cidade (hora, lugar, sem, semGente, some, deixas: `src/cidade/USO.md`) */
-export type Plano13 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; some?: string[]; deixas?: Record<string, number>; marcas?: string[]; fr: [number, number][] };
+export type Plano13 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; some?: string[]; deixas?: Record<string, number>; marcas?: string[]; atraso?: number; fr: [number, number][] };
 /** `[id, f, opções]`: o começo do plano vem da voz (`tempos.json`, gerado por linha/tp13/tempos-planos.py). Um id com ponto (`06d.2`) é um corte a mais dentro do plano: diga `em` = segundos depois do começo dele */
 export const cena = (L: [string, (c: Ctx) => SaidaC, (Partial<Plano13> & { em?: number })?][]): Plano13[] => L.map(([id, f, o = {}]) => { const { em = 0, ...r } = o, b = id.split(".")[0]; if (T0[b] === undefined) throw new Error("plano sem tempo: " + id); if (r.sem?.includes("passeio")) r.semGente = [...(r.semGente ?? []), "passeio-leste", "passeio-oeste"]; /* gente solta que a cidade ganhou depois: passava colada na câmera */ return { id, t0: T0[b] + em, f, fr: frases(b), ...r }; });
 /** as frases do plano, em segundos desde o começo dele: `frases("02i")[1][0]` = quando a segunda frase começa */
