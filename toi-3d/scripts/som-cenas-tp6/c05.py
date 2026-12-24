@@ -1,6 +1,6 @@
 # Cena 5 · seis da manhã. Silêncio de braço de ferro, a chave da mãe vira gongo, a faxina corre com a trilha; quando a porta abre tudo cala. A mãe tem a música mais quente do filme, e a verdade que ele engole é um respiro sem música.
 trilha("47fa77b715", q("5a3", 0.5), W("5.3", "abre") - 0.04, 40.0, M + 3.5, 0.1, 0.03)
-trilha("e91ac3544e", q("5d", 0.3), q("5f3", 0.0), 0.0, M + 3, 0.9, 0.12); trilha("e91ac3544e", W("5.6", "sim") + 0.15, q("5g5", 0.5), 12.0, M + 3.5, 0.3, 0.3)
+trilha("e91ac3544e", q("5d", 0.3), q("5f3", 0.0), 0.0, M + 3, 0.9, 0.12); trilha("e91ac3544e", W("5.6", "sim") + 0.15, q("5g4", 0.5), 12.0, M + 3.5, 0.3, 0.3)
 noite(q("5a1"), q("5a2", 0.5), -35, 0.5)
 # 5a: a chave
 for _k in range(4): poe(q("5a1", 0.08 + 0.3 * _k), borracha(150 + 14 * _k, 190 + 14 * _k, 0.24), -15, pan=0.3 if _k % 2 else -0.3, nome="braço de ferro"); poe(q("5a1", 0.2 + 0.3 * _k), nhec(1.6, 0.13), -20)
@@ -33,5 +33,5 @@ poe(q("5e", 0.15), esfrega(0.3, 5, (700, 3600)), -19, nome="ela se abaixa"); poe
 poe(q("5f1", 0.14), sopro(0.32), -15, nome="enche o peito para contar"); poe(W("5.6", "grande") - 0.1, acorde([(0, 1046), (0.07, 1318), (0.14, 1568), (0.21, 2093)], 1.1), -12, nome="o sorriso dela", heroi=True)
 poe(q("5f3", 0.16), tum(190, 0.09, 0.022, 0.2), -13, nome="engole a verdade")
 for _k in range(2): poe(W("5.6", "sim") + 0.03 + 0.24 * _k, xilo(784 - 125 * _k, 0.3), -14, nome="faz que sim")
-for _k, _p in enumerate(("5g1", "5g2", "5g3", "5g4", "5g5")): quadro(q(_p, 0.0), -19); poe(q(_p, 0.12), xilo(784 * 2 ** (-2 * _k / 12), 0.35), -12, nome="sim, um tom mais baixo", heroi=True)
-poe(q("5g5", 0.5), nhec(2.2, 0.16), -22, nome="os olhos fecham")
+for _k, _p in enumerate(("5g1", "5g2", "5g3", "5g4")): quadro(q(_p, 0.0), -19); poe(q(_p, 0.12), xilo(784 * 2 ** (-2 * _k / 12), 0.35), -12, nome="sim, um tom mais baixo", heroi=True)
+poe(q("5g4", 0.4), nhec(2.2, 0.16), -22, nome="os olhos fecham")
