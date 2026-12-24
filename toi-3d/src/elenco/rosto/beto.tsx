@@ -22,7 +22,7 @@ export const ROSTO: Rosto = {
     // parado: já está duvidando
     c.mc -= 0.4 * calma; c.ms += 0.34 * calma; c.mw *= 1 + 0.08 * calma; c.b1 += 0.18 * calma; c.gx += 0.42 * calma; c.gy += 0.12 * calma;
     // sorriso: escapou, e ele não gostou
-    vai(c, "ms", 0.8, w.ri * (1 - w.gar)); c.mw *= 1 + 0.12 * w.ri; vai(c, "a0", -0.85, w.ri * (1 - 0.8 * w.gar)); vai(c, "a1", -0.7, w.ri * (1 - 0.8 * w.gar)); vai(c, "b0", -0.3, w.ri * (1 - w.gar)); vai(c, "b1", -0.1, w.ri * (1 - w.gar)); vai(c, "lb", 0.28, w.ri * (c.o0 > 0.2 ? 1 : 0)); vai(c, "gx", -0.45, w.ri * (1 - w.gar) * 0.8);
+    vai(c, "ms", 0.8, w.ri * (1 - w.gar)); c.mw *= 1 + 0.12 * w.ri; vai(c, "a0", -0.85, w.ri * (1 - 0.8 * w.gar)); vai(c, "a1", -0.7, w.ri * (1 - 0.8 * w.gar)); vai(c, "b0", -0.3, w.ri * (1 - w.gar)); vai(c, "b1", -0.1, w.ri * (1 - w.gar)); vai(c, "lb", 0.28, w.ri * sm(0.1, 0.55, c.o0)); vai(c, "gx", -0.45, w.ri * (1 - w.gar) * 0.8);
     // susto: eu sabia
     c.shk *= 0.4; vai(c, "mo", 0.42, w.su); vai(c, "mr", 0.35, w.su); vai(c, "mc", -0.7, w.su); vai(c, "mw", 0.6, w.su); vai(c, "a0", 0.5, w.su); vai(c, "a1", 0.5, w.su);
     // raiva: resmunga

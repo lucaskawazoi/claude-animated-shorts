@@ -11,7 +11,7 @@ export const ROSTO: Rosto = {
   sobr: { l: 0.22, g: [0.042, 0.05, 0.034], arco: 0.008, pico: 0.6, y: -0.092, x: -0.022, cai: 0.04, cor: "#2b2840", tipo: "lisa", mov: 0.7, e: { y: -0.088, cai: 0.09 }, d: { y: -0.096 } },
   boca: { w: 0.8, lw: 0.031, afina: 0.25, y: 0.0, x: -0.02, canto: [0.024, 0], labio: [0.04, 0.028, 0.008], dente: { h: 2.1, n: 6 } },
   linhas: [{ w: 0.014, cor: "#4a3f78", p: [[-0.05, -0.012], [-0.088, 0.026], [-0.052, 0.062]] }], // a ponte que a bola entortou
-  jeito: (c, w) => { const fch = 1 - sm(0.1, 0.3, c.mo), te = w.te * sm(-0.02, -0.1, c.mc), ra = w.ra * (1 - cl(1.5 * c.mc)), calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - te) * (1 - sm(0.1, 0.45, -c.mc)) * (1 - sm(0.1, 0.5, c.mv)) * (1 - cl(-2 * c.fe));
+  jeito: (c, w) => { const fch = 1 - sm(0.1, 0.3, c.mo), te = w.te * sm(-0.02, -0.1, c.mc) * (1 - sm(0.15, 0.4, (c.a0 + c.a1) / 2)), ra = w.ra * (1 - cl(1.5 * c.mc)), calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - te) * (1 - sm(0.02, 0.22, -c.mc)) * (1 - sm(0.1, 0.5, c.mv)) * (1 - cl(-2 * c.fe));
     // parado: medindo a distância até você
     c.ms += 0.13 * calma; c.mc += 0.07 * calma; c.mw *= 1 - 0.14 * calma; c.o0 *= 1 - 0.07 * calma; c.b1 += 0.12 * calma;
     // sorriso: raro. Só os cantos sobem, e o dente lascado escapa

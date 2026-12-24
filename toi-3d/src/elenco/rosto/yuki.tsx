@@ -20,7 +20,7 @@ export const ROSTO: Rosto = {
   jeito: (c, w) => { const ra = w.ra * (1 - cl(c.mc * 1.5)); // só é raiva se a boca não está sorrindo (o `determinado` e o `fogo` continuam os dela)
     const calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - w.tr); c.o0 *= 1 - 0.06 * calma; c.o1 *= 1 - 0.06 * calma; c.mc += 0.3 * calma; c.boch *= 0.8;
     // sorriso: um milímetro, e a pálpebra de baixo entrega
-    const quieto = w.ri * (1 - w.gar); vai(c, "mw", 0.6, quieto); vai(c, "mc", 0.95, quieto); vai(c, "lb", 0.3, quieto * (c.o0 > 0.2 ? 1 : 0)); c.b0 *= 1 - 0.6 * quieto; c.b1 *= 1 - 0.6 * quieto;
+    const quieto = w.ri * (1 - w.gar); vai(c, "mw", 0.6, quieto); vai(c, "mc", 0.95, quieto); vai(c, "lb", 0.3, quieto * sm(0.1, 0.55, c.o0)); c.b0 *= 1 - 0.6 * quieto; c.b1 *= 1 - 0.6 * quieto;
     // gargalhada: abre inteira, de surpresa
     c.mw *= 1 + 0.75 * w.gar; c.mo *= 1 + 0.25 * w.gar; c.te = Math.max(c.te, 0.5 * w.gar);
     // susto: só a sobrancelha soube

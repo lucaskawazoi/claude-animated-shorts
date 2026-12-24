@@ -12,7 +12,7 @@ export const ROSTO: Rosto = {
   sobr: { l: 0.145, g: [0.022, 0.035, 0.018], arco: 0.038, pico: 0.52, y: -0.166, x: 0.03, cai: 0.07, cor: "#6d3616", tipo: "lisa", mov: 0.75, e: { y: -0.156, cai: 0.11 }, d: { y: -0.16 } },
   boca: { w: 0.6, lw: 0.023, afina: 0.4, arco: 0.0065, y: 0.004, canto: [0.026, 0], labio: [0.034, 0.02, 0.0085], dente: { h: 1.5, n: 7 } },
   rubor: [0.7, 0.2, 0.1, 0.07, 0.45],
-  jeito: (c, w) => { const fch = 1 - sm(0.1, 0.3, c.mo), te = w.te * sm(-0.02, -0.1, c.mc), ra = w.ra * (1 - cl(1.5 * c.mc)), calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - te) * (1 - sm(0.1, 0.45, -c.mc)) * (1 - sm(0.1, 0.5, c.mv)) * (1 - cl(-2 * c.fe));
+  jeito: (c, w) => { const fch = 1 - sm(0.1, 0.3, c.mo), te = w.te * sm(-0.02, -0.1, c.mc) * (1 - sm(0.15, 0.4, (c.a0 + c.a1) / 2)), ra = w.ra * (1 - cl(1.5 * c.mc)), calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - te) * (1 - sm(0.02, 0.22, -c.mc)) * (1 - sm(0.1, 0.5, c.mv)) * (1 - cl(-2 * c.fe));
     // parada não existe: é pose
     c.mc += 0.62 * calma; c.ms += 0.22 * calma; c.b1 += 0.3 * calma; c.mw *= 1 - 0.04 * calma; c.o0 *= 1 + 0.02 * calma;
     // sorriso treinado: dente certinho e uma piscadela

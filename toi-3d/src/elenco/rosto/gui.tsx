@@ -24,7 +24,7 @@ export const ROSTO: Rosto = {
     // parado: já está quase rindo
     c.mc += 0.5 * calma; c.ms += 0.16 * calma; c.lb = Math.max(c.lb, 0.1 * calma); c.b1 += 0.1 * calma;
     // sorriso: o olho some e os dentes chegam primeiro
-    const some = sm(0.6, 0.85, w.ri) * (1 - w.su) * (1 - w.ve); vai(c, "lb", 0.5, w.ri * (c.o0 > 0.2 ? 1 : 0)); vai(c, "o0", 0, some); vai(c, "o1", 0, some); vai(c, "fe", 1, sm(0.3, 0.7, some)); c.mw *= 1 + 0.3 * w.ri * (1 - w.gar); c.mo = Math.max(c.mo, 0.34 * sm(0.55, 0.85, w.ri) * (1 - w.ve)); c.te = Math.max(c.te, 0.4 * w.ri); c.b0 += 0.25 * w.ri; c.b1 += 0.35 * w.ri;
+    const some = sm(0.6, 0.85, w.ri) * (1 - w.su) * (1 - w.ve); vai(c, "lb", 0.5, w.ri * sm(0.1, 0.55, c.o0)); vai(c, "o0", 0, some); vai(c, "o1", 0, some); vai(c, "fe", 1, sm(0.3, 0.7, some)); c.mw *= 1 + 0.3 * w.ri * (1 - w.gar); c.mo = Math.max(c.mo, 0.34 * sm(0.55, 0.85, w.ri) * (1 - w.ve)); c.te = Math.max(c.te, 0.4 * w.ri); c.b0 += 0.25 * w.ri; c.b1 += 0.35 * w.ri;
     // susto: enche a bochecha e segura o ar
     c.shk *= 0.4; vai(c, "mo", 0.24, w.su); vai(c, "mr", 0.8, w.su); vai(c, "mw", 0.62, w.su); vai(c, "te", 0.4, w.su); vai(c, "es", 1.08, w.su); c.b0 -= 0.35 * w.su; c.b1 -= 0.2 * w.su; c.puff = Math.max(c.puff, 0.8 * w.su);
     // raiva: não consegue. A sobrancelha tenta, a boca entorta de fome

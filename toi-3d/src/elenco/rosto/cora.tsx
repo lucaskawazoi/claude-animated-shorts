@@ -7,14 +7,14 @@ import { ell } from "../../paint";
 import { Coisa } from "../turma-corpo";
 import { gau } from "../panos";
 import { Forma, Nariz, cabeca } from "./volume";
-import { Cara, Rosto, cara, pesos, proprio, vai } from "./traco";
+import { Cara, Rosto, cara, proprio, vai } from "./traco";
 
 export const ROSTO: Rosto = {
   olho: { th: 0.352, w: 0.103, h: 0.134, ci: 0.034, co: 0.028, pico: 0.02, cheio: 1, fundo: 0.68, fcheio: 0.95, irx: 0.09, iry: 0.119, ix: -0.05, iy: -0.004, cor: "#35b765", lc: 0.021, lb: 0, rabo: [0.003, 0.03], cil: [[0.74, 0.036, 0.8]], feliz: [1.15, 0.05], d: { h: 0.139 } },
   sobr: { l: 0.13, g: [0.036, 0.05, 0.03], arco: 0.026, pico: 0.5, y: -0.176, x: 0.0, cai: -0.05, cor: "#a8481a", tipo: "lisa", mov: 1.15, d: { y: -0.188, cai: 0.06 } },
   boca: { w: 1, lw: 0.023, afina: 0.5, y: -0.004, x: 0.02, canto: [0.032, 0], dente: { h: 1.5, vao: 0.034, falha: 0.056, n: 7 }, gengiva: 1 },
   rubor: [0.74, 0.2, 0.12, 0.078, 0.5],
-  jeito: (c, w) => { const fch = 1 - sm(0.1, 0.3, c.mo), te = w.te * sm(-0.02, -0.1, c.mc), ra = w.ra * (1 - cl(1.5 * c.mc)), calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - te) * (1 - sm(0.1, 0.45, -c.mc)) * (1 - sm(0.1, 0.5, c.mv)) * (1 - cl(-2 * c.fe));
+  jeito: (c, w) => { const fch = 1 - sm(0.1, 0.3, c.mo), te = w.te * sm(-0.02, -0.1, c.mc) * (1 - sm(0.15, 0.4, (c.a0 + c.a1) / 2)), ra = w.ra * (1 - cl(1.5 * c.mc)), calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - te) * (1 - sm(0.02, 0.22, -c.mc)) * (1 - sm(0.1, 0.5, c.mv)) * (1 - cl(-2 * c.fe));
     // parada: a boca já está aberta, só falta alguém olhar
     c.mo = Math.max(c.mo, 0.2 * calma); vai(c, "mc", 0.72, calma * 0.95); c.te = Math.max(c.te, 0.6 * calma); c.ms += 0.18 * calma; c.b1 += 0.22 * calma; c.o0 *= 1 + 0.03 * calma; c.mw *= 1 + 0.02 * calma;
     // sorriso dela é gargalhada: gengiva, bochecha empurrando o olho, e o olho um tico vesgo de animação
