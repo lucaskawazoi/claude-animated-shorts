@@ -20,12 +20,12 @@ import { CAVALO, Quatro, QuatroP, S_REAL } from "./corre";
 import { Fogo, Fogos, LuzFogo, clarao } from "./fogos";
 import { Manada } from "./manada";
 import { Quase } from "./quase";
-import { T, Tf, blas } from "./tempo";
+import { T, Tf, blas, inicioCena } from "./tempo";
 import { CidadeQuieta, L, LuzCara, Papel, Poca, S, ZA, ceu, chaoAv, desce, naCara, naRua, pl } from "./util4";
 
 export const O = -PI / 2, LE = PI / 2; // para o oeste (a manada) e para o leste (o Quase)
 /** os estouros da cena inteira, no relógio do filme: a rua pisca junto de um plano para o outro */
-const FG: Fogo[] = [{ t0: -1.16, de: [0, -2, -30], em: [-34, 41, -4], cor: "#ff4d6a", cor2: "#ffc93c", r: 24, tipo: "dupla", seed: 5, n: 220 }, ...ceu(0.7, 31.6, 0.46, 3)];
+const FG: Fogo[] = [{ t0: -1.16, de: [0, -2, -30], em: [-34, 41, -4], cor: "#ff4d6a", cor2: "#ffc93c", r: 24, tipo: "dupla", seed: 5, n: 220 }, ...ceu(0.7, inicioCena(2) + 0.4, 0.46, 3)];
 export const Noite: React.FC<{ c: Ctx; cam: V3; k?: number; fs?: Fogo[] }> = ({ c, cam, k = 1, fs = FG }) => <><CidadeQuieta cam={cam} t={c.t} /><Fogos fs={fs} t={c.t} /><LuzFogo fs={fs} t={c.t} k={k} /></>;
 export const medo = { arreg: 0.9, iris: 0.72, sb: 1, si: -0.7, abre: 0.55 };
 /** um bicho da frente, perto da lente: corre para o oeste */

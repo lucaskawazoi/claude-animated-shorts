@@ -53,3 +53,5 @@ export const Quase: React.FC<QuaseP> = ({ p = [0, 0, 0], ry = 0, r, s = 1, t, f 
 /** topo da cabeça no mundo (pose «quatro» ou «senta»): onde o pombo pousa */
 export const topoQ = (p: V3, ry: number, s: number, cabP: V3 = [0, 0, 0], pose: "quatro" | "senta" = "quatro"): V3 => { const y = (pose === "senta" ? 1.24 : 1.08) + cabP[1] + 0.4, z = (pose === "senta" ? 0.13 : 0.66) + cabP[2]; return [p[0] + Math.sin(ry) * z * s, p[1] + y * s, p[2] + Math.cos(ry) * z * s]; };
 void INK; void Tubo; void dobra;
+/** a íris do olho `k` no mundo e para onde ela aponta (pose «senta», cabeça sem giro) */
+export const olhoQ = (p: V3, ry: number, s: number, k: 1 | -1 = 1, cabP: V3 = [0, 0, 0]): { p: V3; n: V3 } => { const u = cabeca(CAB).sup(k * 0.44, 0.17, 0), n = new THREE.Vector3(0, 0, 1).applyQuaternion(u.q.clone().slerp(new THREE.Quaternion(), 0.45)), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(cabP[0] + u.p[0], 1.24 + cabP[1] + u.p[1], 0.13 + cabP[2] + u.p[2]).addScaledVector(n, 0.084).multiplyScalar(s).applyAxisAngle(Y, ry); n.applyAxisAngle(Y, ry); return { p: [p[0] + v.x, p[1] + v.y, p[2] + v.z], n: [n.x, n.y, n.z] }; };
