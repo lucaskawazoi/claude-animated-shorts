@@ -20,14 +20,14 @@ import { altoMargem } from "../pecas/lojas/margem";
 import { Caixa, Cano } from "../pecas/formas";
 import type { Plano10 } from "./ep10";
 import { aoAr, corta } from "./ep10";
-import { em, ln, palavra } from "./tempo";
+import { boca, em, ln, palavra } from "./tempo";
 import { GUARDA, Gente10, QUEPE, Quem10, SINEIRO } from "./gente10";
 import { Bolha } from "./capa";
 import { EU, NA_AV, Sino, avenida1 } from "./cena01";
 import { Corr, Lencol, VIZ, est5 } from "./cena05";
 import { Dupla, Leque10, maoDe, naBeira, no } from "./lago10";
 const aqui = (c: Ctx, s: number) => s - (c.t - c.tt);
-const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { mo: 0.12 + 0.13 * Math.abs(Math.sin(u * 9.2)) * (0.6 + 0.4 * Math.sin(u * 3.1)) } : { mo: 0 }; };
+const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { ...boca(u) } : { mo: 0 }; };
 /** a rodela da luneta colada na lente: preto em volta, um aro de latão */
 const RODA = new THREE.RingGeometry(0.052, 0.6, 72), ARO = new THREE.TorusGeometry(0.0525, 0.0016, 10, 90);
 const Rodela: React.FC<{ cam: Saida["cam"]; treme?: number; t: number }> = ({ cam, treme = 1, t }) => { const p = new THREE.Vector3(...cam.p), l = new THREE.Vector3(...cam.l), dir = l.clone().sub(p).normalize(), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(p, l, new THREE.Vector3(0, 1, 0))), e = 0.13 / Math.tan((cam.fov / 2) * (PI / 180)) * 0.45, o = p.clone().add(dir.multiplyScalar(Math.max(0.07, e))); return <group position={[o.x + 0.0012 * treme * Math.sin(t * 3), o.y + 0.001 * treme * Math.sin(t * 4.3), o.z]} quaternion={q}><mesh geometry={RODA} renderOrder={90}><meshBasicMaterial color="#0d0b1e" side={THREE.DoubleSide} depthTest={false} transparent toneMapped={false} fog={false} /></mesh><mesh geometry={ARO} renderOrder={91}><meshBasicMaterial color="#d99a3c" depthTest={false} transparent fog={false} /></mesh></group>; };

@@ -16,14 +16,14 @@ import { PaoFrances } from "../pecas/lojas/padaria";
 import { Cx, TM } from "./pecas10";
 import type { Plano10 } from "./ep10";
 import { corta } from "./ep10";
-import { em, ln, palavra } from "./tempo";
+import { boca, em, ln, palavra } from "./tempo";
 import { A10, Ator, MEDICO, senta10 } from "./gente10";
 import { Coz10, GEL10, dentroGel } from "./coisas10";
 import { Bilhete10 } from "./cena09";
 import { Voltas10, maoDe } from "./lago10";
 
 const aqui = (c: Ctx, s: number) => s - (c.t - c.tt);
-const fala = (u: number, a: number, b: number): PoseP => (u > a && u < b ? { mo: 0.12 + 0.14 * Math.abs(Math.sin(u * 9.2)) * (0.6 + 0.4 * Math.sin(u * 3.1)) } : { mo: 0 });
+const fala = (u: number, a: number, b: number): PoseP => (u > a && u < b ? { ...boca(u) } : { mo: 0 });
 const MX = 0.1, MZ = -0.74;
 /** saco de pão embaixo do braço */
 const Saco: React.FC<{ p: V3; ry?: number }> = ({ p, ry = 0 }) => (<group position={p} rotation={[0, ry, 0.12]}><Cx s={[0.17, 0.3, 0.12]} c="#e2b57c" rd={0.03} />{[-0.045, 0.02, 0.06].map((x, i) => <PaoFrances key={i} p={[x, 0.17 + 0.03 * i, 0]} r={[0, 0, 1.4 + 0.2 * i]} s={0.9} sem={i + 1} />)}</group>);

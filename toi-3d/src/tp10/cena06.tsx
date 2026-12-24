@@ -19,14 +19,14 @@ import { Chafariz } from "../pecas/praca/chafariz";
 import { Onibus10 } from "../pecas/parque/onibus";
 import type { Plano10 } from "./ep10";
 import { corta } from "./ep10";
-import { em, ln, palavra } from "./tempo";
+import { boca, em, ln, palavra } from "./tempo";
 import { GUARDA, Gente10, QUEPE, Quem10 } from "./gente10";
 import { Voltas10 } from "./lago10";
 import { luz } from "./cena10";
 
 const aqui = (c: Ctx, s: number) => s - (c.t - c.tt), DIA = 16.4, SEM = ["transito"], BX = new THREE.BoxGeometry(1, 1, 1);
 const CANSA: PoseP = { bags: 0.6, o0: 0.7, o1: 0.7 };
-const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { mo: 0.12 + 0.13 * Math.abs(Math.sin(u * 9.2)) * (0.6 + 0.4 * Math.sin(u * 3.1)) } : { mo: 0 }; };
+const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { ...boca(u) } : { mo: 0 }; };
 // ---------------- o abraço ----------------
 const AV: V3 = [-147.4, 0.02, -57.0], RA = -0.785, FR: V3 = [Math.sin(RA), 0, Math.cos(RA)], CA: V3 = [AV[0] + 0.44 * FR[0], 0.02, AV[2] + 0.44 * FR[2]];
 /** as mãos de quem abraça, nas costas do abraçado */

@@ -25,7 +25,7 @@ import { RadioCaixa } from "./miudos10";
 import { Cx, TM, MatK } from "./pecas10";
 import type { Plano10 } from "./ep10";
 import { corta } from "./ep10";
-import { em, ln, palavra } from "./tempo";
+import { boca, em, ln, palavra } from "./tempo";
 import { A10, ASSENTO_SOFA, Ator, MEDICO, Maleta10, Sala10, senta10 } from "./gente10";
 
 
@@ -43,7 +43,7 @@ const avo = (pose: (u: number) => ReturnType<typeof seq>, w?: (u: number) => Par
 const eu = (pose: (u: number) => ReturnType<typeof seq>, w?: (u: number) => Partial<A10["w"]>) => (u: number) => senta10(HEROI, [EX, 0.4, SZ], RE, pose(u), { t: u, w: w?.(u) });
 const OLHA_NETO: PoseP = { ny: 0.42, gx: 0.6, gy: 0.05 }, OLHA_VO: PoseP = { ny: -0.42, gx: -0.6, gy: 0.05 };
 /** boca de quem conta uma coisa difícil, do jeito do boneco */
-const fala = (u: number, a: number, b: number) => (u > a && u < b ? { mo: 0.12 + 0.13 * Math.abs(Math.sin(u * 9.2)) * (0.6 + 0.4 * Math.sin(u * 3.1)) } : { mo: 0 });
+const fala = (u: number, a: number, b: number) => (u > a && u < b ? { ...boca(u) } : { mo: 0 });
 
 // 09a · «Em casa, a sua avó traz um bolinho.» «Você não abre a boca.» · os dois no balcão de luz da mesa: a mão dela vem com o bolinho, do jeito de sempre, já fazendo «aaa». Ele olha para o bolinho, olha para ela, e a boca continua fechada. O bolinho para no ar, a um palmo. É a primeira vez no filme que não entra.
 const a09 = (c: Ctx): Saida => { const { tt, d } = c, nao = aqui(c, ln(9, 2).a), k = ease("io", (tt - 0.35) / 0.9), cam = { p: [mix(0.12, 0.05, tt / d), 1.14, mix(1.55, 1.3, tt / d)] as V3, l: [0.02, 0.9, -0.6] as V3, fov: 34 }, desce = sm(nao + 1.0, nao + 1.6, tt), alvo: V3 = [mix(-0.12, 0.17, k), mix(0.72, 0.98, k) - 0.3 * desce, mix(-0.32, -0.44, k)];

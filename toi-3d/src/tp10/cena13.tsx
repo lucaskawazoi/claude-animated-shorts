@@ -17,7 +17,7 @@ import { ApitoVigia, BilheteVigia } from "../pecas/lojas/vigia";
 import { PoltronaVo } from "../pecas/casa/sala";
 import { MaletaMedico } from "../pecas/lojas/medico";
 import type { Plano10 } from "./ep10";
-import { em, ln, palavra } from "./tempo";
+import { boca, em, ln, palavra } from "./tempo";
 import { ASSENTO_SOFA, Gente10, MEDICO, Quem10, Sala10, senta10 } from "./gente10";
 import { Onde10, Par10 } from "./bici10";
 import { CobertorOmbros } from "../pecas/servico/miudezas";
@@ -27,7 +27,7 @@ import { naBeira } from "./lago10";
 import { Lapis10 } from "./coisas10";
 import * as THREE from "three";
 const aqui = (c: Ctx, s: number) => s - (c.t - c.tt), BX = new THREE.BoxGeometry(1, 1, 1);
-const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { mo: 0.12 + 0.13 * Math.abs(Math.sin(u * 9.2)) * (0.6 + 0.4 * Math.sin(u * 3.1)) } : { mo: 0 }; };
+const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { ...boca(u) } : { mo: 0 }; };
 const NOITE = 22.6, VAZIA = ["transito", "passeio", "avenida"], VIGIA: PoseP = { bags: 0.35, o0: 0.85, o1: 0.85 };
 // 13a (cidade) · «Um apito. Curto.» · a rua de casa; ele no selim, você na garupa, os dois parados embaixo do poste. O apito sobe à boca, brilha, e uma bochecha cheia: pi. Só um. Atrás dele, em todas as janelas da rua, alguém vira a cabeça.
 const RC: V3 = [-150, 0.03, -57.4];

@@ -14,7 +14,7 @@ import { BOMBEIROS, CARTEIRO, PADEIRO, PASSANTES, VARAL_ELA } from "../cidade/mo
 import type { SaidaC } from "../cidade/cena";
 import type { Plano10 } from "./ep10";
 import { corta } from "./ep10";
-import { em, ln, palavra } from "./tempo";
+import { boca, em, ln, palavra } from "./tempo";
 import { Gente10, Quem10, senta10 } from "./gente10";
 import { EU, NA_AV, VO1, avenida1, berra, caras, dorme } from "./cena01";
 import { SinoMao } from "./capa";
@@ -22,7 +22,7 @@ import { CasaBebe, RB } from "./rua10";
 import { F as _F } from "../v4/atuar";
 void _F;
 const aqui = (c: Ctx, s: number) => s - (c.t - c.tt);
-const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { mo: 0.12 + 0.13 * Math.abs(Math.sin(u * 9.2)) * (0.6 + 0.4 * Math.sin(u * 3.1)) } : { mo: 0 }; };
+const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { ...boca(u) } : { mo: 0 }; };
 /** a rua toda acesa outra vez; o bebê, satisfeito, lá em cima */
 const rua8 = (c: Ctx, cam: Saida["cam"], nos: React.ReactNode, o: Partial<SaidaC> = {}): SaidaC => ({ arte: 2, cam, foco: 3.5, faixa: 2, boke: 1, acesa: 1, luz: <><pointLight position={[0.8, 3.0, 0.8]} color="#ffd9a8" intensity={6} distance={9} /><pointLight position={[-4, 3.2, -0.6]} color="#ffc98a" intensity={5} distance={9} /></>, ...o, nos: <>{nos}<CasaBebe c={c} cam={cam} q={500} bebe={() => ({ ri: 0.7, gy: -0.4 })} mae={() => seq(0, [[0, [F.espanto, { bags: 0.6 }]]])} /></> });
 const E8: V3 = [-1.6, 0, -0.5], V8: V3 = [1.3, 0.16, -2.1], RV = 0.35;

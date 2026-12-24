@@ -26,7 +26,7 @@ import { MochilaPendurada } from "../pecas/aula/detalhes";
 import { Mosca } from "../tp2/coisas-c01";
 import { berra } from "./cena01";
 import type { Plano10 } from "./ep10";
-import { em, ln, palavra } from "./tempo";
+import { boca, em, ln, palavra } from "./tempo";
 import type { Quem10 } from "./gente10";
 import { Lapis10 } from "./coisas10";
 
@@ -51,7 +51,7 @@ const patio = (c: Ctx, cam: Cam, nos: React.ReactNode, { abre, sol = [-0.7, 0.8,
 /** como o `Gente10`, com a vida na mão: 0 = ninguém pisca por acaso (é um duelo de piscar); `para` = congela tudo no segundo dado */
 const Firme: React.FC<{ G: Quem10[]; c: Ctx; cam: Cam; q?: number; vida?: number; para?: number; s0?: number }> = ({ G, c, cam, q = 700, vida = 1, para, s0 = 0 }) => { const T = c.t - c.tt, t = para === undefined ? c.t : T + para; return <>{G.map(([d, pos, ry, pose, w, cabeca], i) => <Vivo key={(d as Def).id + i} d={d as Def} at={(x) => ({ p: pose(x - T), w: { pos, ry, ...w?.(x - T) } })} t={t} t0={T} cam={cam.p} q={q} seed={i + s0} vida={vida} cabeca={cabeca} />)}</>; };
 /** a boca de quem fala entre `a` e `b` (segundos do plano) */
-const fala = (u: number, a: number, b: number, k = 1): PoseP => (u > a && u < b ? { mo: k * (0.12 + 0.13 * Math.abs(Math.sin(u * 9.2)) * (0.6 + 0.4 * Math.sin(u * 3.1))) } : { mo: 0 });
+const fala = (u: number, a: number, b: number, k = 1): PoseP => (u > a && u < b ? { ...boca(u, k) } : { mo: 0 });
 const vira = (a: number, b: number, q: number, d = 0.2) => (u: number) => ({ ry: mix(a, b, ease("io", (u - q) / d)) });
 const SONO: PoseP = { bags: 0.55, o0: 0.56, o1: 0.56 };
 const PE: PoseP = { p0: 0.62, p1: 0.62, y: 0.1 };
@@ -141,7 +141,7 @@ const h402 = (c: Ctx): Saida => { const { tt, d } = c, q = aqui(c, palavra(2, 11
 // 02i · «Ele nunca perdeu.» · do olho do herói: a cara do Tadeu enorme e, atrás dele, em diagonal, três mais velhos que ele já venceu. De pé, queixo alto, com dignidade. E, um depois do outro, os três piscam. O Tadeu, não.
 // Em quadro: Tadeu à esquerda, dobrado, olho de peixe · três de mochila e cachecol, sérios. Ninguém ri deles.
 // Câmera: o foco sai do Tadeu e vai para os três no meio do plano. Ao fundo mexe: o dominó de piscadas; o último endireita a gola.
-const i02 = (c: Ctx): Saida => { const { tt, d } = c, cam: Cam = { p: [mix(-0.72, -0.66, tt / d), 1.22, 4.62], l: [0.9, 1.17, 4.5], fov: 38 }, k = ease("io", (tt - 0.35) / 0.3), pisca = (q: number) => (u: number) => { const b = Math.max(0, 1 - Math.abs(u - q) / 0.075); return { o0: -1.1 * b, o1: -1.1 * b, np: 0.05 * b }; }, V: [Def, V3, number][] = [[PASSANTES[1], [2.3, 0, 4.72], 0.66], [PASSANTES[6], [2.62, 0, 5.38], 0.88], [PASSANTES[5], [2.95, 0, 6.08], 1.1]]; return patio(c, cam, <>
+const i02 = (c: Ctx): Saida => { const { tt, d } = c, cam: Cam = { p: [mix(-0.72, -0.66, tt / d), 1.24, 4.62], l: [0.9, 1.31, 4.55], fov: 31 }, k = ease("io", (tt - 0.35) / 0.3), pisca = (q: number) => (u: number) => { const b = Math.max(0, 1 - Math.abs(u - q) / 0.075); return { o0: -1.1 * b, o1: -1.1 * b, np: 0.05 * b }; }, V: [Def, V3, number][] = [[PASSANTES[1], [2.3, 0, 4.72], 0.66], [PASSANTES[6], [2.62, 0, 5.38], 0.88], [PASSANTES[5], [2.95, 0, 6.08], 1.1]]; return patio(c, cam, <>
   <Firme c={c} cam={cam} q={1800} vida={0} G={[[TADEU, TP, -PI / 2, (u) => seq(0, [[0, TD({ o0: 1 + 0.03 * u, o1: 1 + 0.03 * u, gx: 0 })]])]]} />
   <Firme c={c} cam={cam} q={1100} vida={0} G={V.map(([e, p, q], i): Quem10 => [e, p, -PI / 2 - 0.05 * i, (u) => soma(seq(u, [[0, [F.neutro, { np: -0.14, cp: -0.08, mc: -0.12, b0: 0.05, b1: 0.05, o0: 0.95, o1: 0.95, m0: M.tras, m1: M.tras, h0: "punho", h1: "punho" }]], ...(i === 2 ? [[1.22, { m1: [-0.12, -0.02, 0.4] as V3, h1: "pinca" as const }, 0.2] as [number, PoseP, number]] : [])]), { ...pisca(q)(u), cp: 0.01 * Math.sin(u * 2 + i) })])} /></>, { foco: [mix(0.62, 2.5, k), 1.2, mix(4.3, 5.2, k)], faixa: mix(0.4, 1.4, k), boke: 1.3, alvo: [1.4, 0.8, 4.6], r: 3, sol: [-0.85, 0.8, 0.35] }); };
 // 02i2 · «Só que você tem…» · o contracampo: ele, de frente, com a pálpebra pesada de sempre. Atrás, a irmã abraça a mochila e o Teo filma. Ninguém aposta nele.
@@ -188,7 +188,7 @@ const Voam: React.FC<{ u: number; z: number; x?: number }> = ({ u, z, x = 0 }) =
 // Em quadro: ele no centro · Teo, Duda, Bia, Beto, Lia e o menorzinho, nos lugares da capa · mais cinco na escada · o avô, na porta, de mão para trás.
 // Câmera: o mesmo tranco para trás da 01b. Ao fundo mexe: todo mundo pula, mochilas no ar.
 const l02 = (c: Ctx): Saida => { const { tt, d } = c, q = 0.4, k = ease("out", tt / 0.24), cam: Cam = { p: [0, 0.03 + 1.34 * 0.72, 3.2 + 0.72 * (mix(2.8, 4.6, k) - 0.12 * (tt / d))], l: [0, 0.03 + 0.72 * 1.48, 3.2], fov: 37 }; return patio(c, cam, <>
-  <Firme c={c} cam={cam} q={2200} vida={0.5} G={[[HEROI, no(0, 0.03, 0.75), 0.04, (u) => seq(u, [[0, [F.neutro, { bags: 0.45, o0: 0.85, o1: 0.85, tears: 0.3, m0: M.baixo, m1: M.baixo }]], [q, [F.neutro, { bags: 0.4, ct: "choque", cf: 1, tears: 0, m0: [0.62, 0, 0.4], m1: [0.62, 0, 0.4], h0: "aberta", h1: "aberta", cp: -0.16, sh: 0.7, b0: 1, b1: 1, a0: 0.2, a1: 0.2, tu: 1 } as PoseP], 0.08], [q + 0.72, [F.desconfia, { bags: 0.45, ct: "choque", cf: 0, gx: 0.4, m0: M.baixo, m1: M.baixo, h0: "solta", h1: "solta", tu: 0.1 } as PoseP], 0.16]]), () => ({ k: 0.66 })]]} />
+  <Firme c={c} cam={cam} q={2200} vida={0.5} G={[[HEROI, no(0, 0.03, 0.75), 0.04, (u) => seq(u, [[0, [F.neutro, { bags: 0.45, o0: 0.85, o1: 0.85, tears: 0.3, m0: M.baixo, m1: M.baixo }]], [q, [F.susto, { bags: 0.3, sweat: 0, tears: 0, m0: [0.62, 0, 0.4], m1: [0.62, 0, 0.4], h0: "aberta", h1: "aberta", cp: -0.16, sh: 0.7, tu: 1 }], 0.08], [q + 0.72, [F.desconfia, { bags: 0.45, gx: 0.4, m0: M.baixo, m1: M.baixo, h0: "solta", h1: "solta", tu: 0.1 }], 0.16]]), () => ({ k: 0.66 })]]} />
   <Firme c={c} cam={cam} q={1050} s0={2} G={[[TEO, no(1.28, 0.03, 0.1), -0.5, festeja(-0.6, 1)], [LIA, no(-1.06, 0.03, 1.5), 0.6, festeja(0.5, 2, { np: -0.2 })], [PEQ, no(1.0, 0.03, 1.35), -0.6, festeja(-0.5, 3, { np: -0.15 })], [DUDA, no(1.95, 0.03, 0.62), -0.65, festeja(-0.6, 4), undefined, Cabelo], [BIA, no(-1.85, 0.03, 0.85), 0.65, festeja(0.6, 5)], [BETO, no(-1.22, 0.03, -0.7), 0.45, festeja(0.5, 6)]]} />
   <Firme c={c} cam={cam} q={600} s0={9} G={[[RAVI, [1.22, 0.51, 0.72], -0.2, festeja(-0.3, 7)], [CORA, [0.46, 0.51, 0.85], -0.1, festeja(-0.2, 8)], [GUI, [1.9, 0, 2.2], -0.5, festeja(-0.5, 9)], [MEL, [-1.95, 0, 2.1], 0.5, festeja(0.5, 10)], [VELHO, [-0.74, 0.51, 0.8], 0.18, avoFica(0.2)]]} /><Voam u={tt - 0.1} z={2.1} /></>, { foco: 2.75, faixa: 1.4, boke: 0.9, alvo: [0, 0.9, 3.5], r: 3, tremor: tremor(tt, [[0.02, 0.05], [q, 0.03], [0.95, 0.02]]) }); };
 // 02l2 · «…na sua cara.» · o contracampo: por cima do ombro dele, a escola inteira pulando na escada, de boca aberta e braço para cima. Olha por cima do topete, como sempre.

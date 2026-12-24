@@ -19,7 +19,7 @@ import { LUGAR, Onibus } from "../pecas/parque/onibus";
 import { Cx, TM, MatK } from "./pecas10";
 import type { Plano10 } from "./ep10";
 import { aoAr, corta } from "./ep10";
-import { em, ln, palavra } from "./tempo";
+import { boca, em, ln, palavra } from "./tempo";
 import { GUARDA, Gente10, QUEPE, Quem10, SINEIRO, senta10 } from "./gente10";
 import { Corneta10, Janela10 } from "./coisas10";
 import { Sala } from "./cena10";
@@ -30,7 +30,7 @@ import { CamaVitrine } from "../pecas/servico/bebe";
 import { BOC, CB, CasaBebe, RB, ZF } from "./rua10";
 
 const aqui = (c: Ctx, s: number) => s - (c.t - c.tt), BX = new THREE.BoxGeometry(1, 1, 1), NOITE = 22.6, VAZIA = ["transito", "passeio", "avenida"];
-const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { mo: 0.12 + 0.13 * Math.abs(Math.sin(u * 9.2)) * (0.6 + 0.4 * Math.sin(u * 3.1)) } : { mo: 0 }; };
+const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { ...boca(u) } : { mo: 0 }; };
 /** cansado há um ano → bocejo em `b` → dormindo, no gesto em que estava (`g`) */
 const pega = (b: number, g: PoseP = {}, antes: PoseP = F.nervoso) => (u: number) => seq(u, [[0, [antes, { bags: 0.7, sweat: 0, o0: 0.7, o1: 0.7 }, g]], [b, [F.dormindo, { ct: "bocejo", cf: 1, np: -0.16, sh: 0.5 }, g], 0.16], [b + 0.55, [F.dormindo, { ct: "cochila", cf: 1, np: 0.18, nr: 0.08, sh: -0.3 }, g], 0.35]]);
 // 07a · «Faz um ano que você engole os seus bocejos.» · três vezes o mesmo aperto, na escola, na rua de casa, na avenida: a bochecha incha, o olho molha, engole. Atrás, em cada uma, alguém confere.

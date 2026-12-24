@@ -20,7 +20,7 @@ import { Cx, TM, MatK } from "./pecas10";
 import type { Plano10 } from "./ep10";
 import { aoAr, corta } from "./ep10";
 import { NA_AV, NO_TELHADO } from "./cena01";
-import { em, ln, palavra } from "./tempo";
+import { boca, em, ln, palavra } from "./tempo";
 import { Gente10, Quem10 } from "./gente10";
 import { Corneta10 } from "./coisas10";
 import { CANECAS_Q, CanecaBombeiro, LuzQuartel, Quartel } from "../pecas/lojas/quartel";
@@ -34,7 +34,7 @@ import { Bicicleta } from "../pecas/dobro/bicicleta";
 import { Carta10, Dupla, TAMPO, maoDe, naBeira, no } from "./lago10";
 
 const aqui = (c: Ctx, s: number) => s - (c.t - c.tt), DIA = 16.4, SEM = ["transito"];
-const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { mo: 0.12 + 0.13 * Math.abs(Math.sin(u * 9.2)) * (0.6 + 0.4 * Math.sin(u * 3.1)) } : { mo: 0 }; };
+const fala = (c: Ctx, u: number, a: number, b: number): PoseP => { const x = aqui(c, a), y = aqui(c, b); return u > x && u < y ? { ...boca(u) } : { mo: 0 }; };
 export const est5 = (cam: Saida["cam"], nos: React.ReactNode, o: Partial<Saida> = {}): Saida => ({ arte: 2, foco: 3, faixa: 1.8, boke: 1, luz: luz("#ffe0b0", 0.95), ...o, cam: { near: 0.04, far: 500, ...cam }, nos });
 const CONTA = (c: Ctx, cena: number, n: number) => ["Um.", "Dois.", "Três."].map((p) => aqui(c, palavra(cena, n, p)));
 
