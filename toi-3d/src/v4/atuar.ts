@@ -93,7 +93,11 @@ export const seq = (t: number, keys: Key[], base: PoseP = {}): Pose => {
   for (const k of ks) {
     const tt = t - LAG(k as string); let i = 0; while (i + 1 < keys.length && tt >= keys[i + 1][0]) i++;
     if (i === 0) { out[k] = full[0][k]; continue; }
-    const [at, , dur = 0.22, e = "back"] = keys[i], u = (tt - at) / dur, w = ease(e, u);
+    // nenhuma cara muda seca: rosto em 3 quadros no mínimo; careta (`ct`, `cf`) em 5
+    const [at, , dur0 = 0.22, e0 = "back"] = keys[i], cara = k === "ct" || k === "cf", dur = cara && full[i].ct !== full[i - 1].ct ? Math.max(dur0, 0.2) : FACE_K.has(k as string) ? Math.max(dur0, 0.12) : dur0, e = cara ? "io" : e0, u = (tt - at) / dur, w = ease(e as Ease, u);
+    const troca = cara && !!full[i].ct && !!full[i - 1].ct && full[i].ct !== full[i - 1].ct; // de uma careta para outra: fecha a 1ª e abre a 2ª
+    if (k === "ct") { out[k] = troca ? (w < 0.5 ? full[i - 1].ct : full[i].ct) : w < 1 && !full[i].ct ? full[i - 1].ct : full[i].ct; continue; } // entra já no 1º quadro e só sai no último: quem anda é `cf`
+    if (troca) { out[k] = Math.abs(1 - 2 * cl(w)); continue; }
     // de onde parte: o valor que a passagem anterior tinha neste instante (não pula se a pose foi interrompida)
     let from: any = full[i - 1][k];
     if (i >= 2) { const [a2, , d2 = 0.22, e2 = "back"] = keys[i - 1]; const w2 = ease(e2, (at - a2) / d2); from = lerpK(full[i - 2][k], full[i - 1][k], w2); }

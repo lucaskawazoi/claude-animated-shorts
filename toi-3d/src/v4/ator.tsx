@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { ell, rrect } from "../paint";
 import { V3, add3, cl, rnd, sm } from "./num";
 import { Gente, arte2 } from "../pecas/arte";
-import { Careta, SemNariz, careta } from "./careta";
+import { AzCabeca, Careta, SemNariz, careta, entra } from "./careta";
 import { Fio } from "../pecas/cabelo";
 import { Def, J, Pessoa, Pose, World, solve, Hand } from "./atuar";
 import { FaceTex } from "./rosto";
@@ -192,7 +192,7 @@ const FT = new Map<string, FaceTex>();
 let uid = 0;
 /** de 8 m para lá, o boneco vira poucas malhas (funde.tsx); só na arte 2, para o que já saiu não mudar */
 const Junto: React.FC<React.PropsWithChildren<{ lod: number }>> = ({ lod, children }) => (lod > 0 && arte2() ? <Funde key={Math.min(2, lod)} lod={lod}>{children}</Funde> : <>{children}</>);
-export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, bone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, costas, soCabeca, ol = 1, pes, raiox = 0 }) => {
+export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint = "#ffffff", sec = [0, 0], semBone, bone, oculos, aura: au = 0, choque: ch = 0, bolha = 0, cabeca, mao0, mao1, costas, soCabeca, ol = 1, pes, raiox = 0 }) => { p = entra(p);
   const key = React.useMemo(() => `${d.id}#${uid++}`, [d.id]);
   const face = React.useMemo(() => { const f = new FaceTex(q); FT.set(key, f); return f; }, [key, q]);
   React.useEffect(() => () => { face.tex.dispose(); face.mat.dispose(); FT.delete(key); }, [face, key]);
@@ -246,7 +246,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
             <TM geo={cab ? cab.pele : GEO.esf} c={d.skin} mk="skin" />
             <mesh geometry={cab ? cab.folha : shell} material={face.mat} renderOrder={5} />
             {/* forro: entre um triângulo e outro da pele escapa um pixel; por trás dele tem pele, não a tinta do contorno */}{arte2() ? <mesh geometry={cab && lod < 1 ? cab.pele : GEO.sphL} material={toonM(d.skin, "skin")} scale={cab && lod < 1 ? 0.985 : 0.84} /> : null}
-            {X?.Extras && !CT?.semExtras ? <SemNariz.Provider value={!!CT?.semNariz}><X.Extras d={d} p={p} lod={lod} sx={sec[0]} sz={sec[1]} t={t} az={Math.atan2(camH.x, camH.z)} /></SemNariz.Provider> : null}
+            {X?.Extras && !CT?.semExtras ? <SemNariz.Provider value={!!CT?.semNariz}><AzCabeca.Provider value={Math.atan2(camH.x, camH.z)}><X.Extras d={d} p={p} lod={lod} sx={sec[0]} sz={sec[1]} t={t} az={Math.atan2(camH.x, camH.z)} /></AzCabeca.Provider></SemNariz.Provider> : null}
             <Fio.Provider value={d.hairC}>{X?.Cabelo ? <X.Cabelo sx={sec[0]} sz={sec[1]} tu={p.tu} lod={lod} p={p} gira={gira} semBone={semBone} inc={bone} rx={raiox} /> : <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />}</Fio.Provider>
             <Oculos d={d} k={oculos} />
             {cabeca}

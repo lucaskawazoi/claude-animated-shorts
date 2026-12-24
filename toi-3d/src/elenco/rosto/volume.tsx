@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { V3, cl, mix, sm } from "../../v4/num";
 import type { Pessoa, Pose } from "../../v4/atuar";
 import { GEO, TM, toonM } from "../../v4/malha";
-import { C_ORELHA, ContornoOrelha, DOBRA_ORELHA, gau } from "../panos";
+import { C_ORELHA, ContornoOrelha, Dobra, gau } from "../panos";
 import { LILAS } from "./traco";
 import { SemNariz } from "../../v4/careta";
 
@@ -49,4 +49,4 @@ export const Nariz: React.FC<{ n: NarizP; az: number; ri?: number; fun?: number;
 
 export type OrelhaP = { y?: number; /** largura, altura, fundura */ s: V3; abano?: number; lobo?: number; x?: number };
 export const Orelhas: React.FC<{ o: OrelhaP; lod: number; cor?: string }> = ({ o, lod, cor = "#ffffff" }) => (<>{[-1, 1].map((s) => <group key={s} position={[s * (o.x ?? 0.505), o.y ?? -0.06, -0.025]} rotation={[0.08, -s * (o.abano ?? 0.35), -s * 0.1]}><TM geo={GEO.sphM} c={cor} mk="skin" s={o.s} ol={0.85} />{lod < 2 ? <ContornoOrelha s={o.s} /> : null}{o.lobo ? <TM geo={GEO.sphM} c={cor} mk="skin" p={[0, -o.s[1] * 0.42, 0.022]} s={[o.s[0] * 0.84, o.lobo, o.lobo * 0.95]} ol={0.8} /> : null}{o.lobo ? <mesh geometry={GEO.sphM} material={toonM(cor, "skin")} position={[s * 0.003, -o.s[1] * 0.3, 0.012]} scale={[o.s[0] * 0.95, o.s[1] * 0.5, o.s[2] * 0.6]} /> : null}
-  {lod < 2 ? <mesh geometry={DOBRA_ORELHA} material={toonM(LILAS)} position={[s * o.s[0] * 0.48, 0.012, 0.004]} rotation={C_ORELHA} scale={[o.s[2] * 0.62, o.s[1] * 0.5, 0.2]} /> : null}</group>)}</>);
+  {lod < 2 ? <Dobra material={toonM(LILAS)} position={[s * o.s[0] * 0.48, 0.012, 0.004]} rotation={C_ORELHA} scale={[o.s[2] * 0.62, o.s[1] * 0.5, 0.2]} /> : null}</group>)}</>);
