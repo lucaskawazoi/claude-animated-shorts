@@ -1,4 +1,5 @@
 // O elenco do TOPETE com os detalhes de cada ficha (`videos/cnv-ep2-acredita/elenco/fichas.md`, no my-hub). Quem usa: todo episódio.
+import "./cabelo";
 import { Def } from "../v4/atuar";
 import * as V from "../v4/elenco";
 import { CORPO_DUDA } from "./duda-corpo";
