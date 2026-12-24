@@ -1,6 +1,18 @@
 # Cena 4 (123,30–172,32 s): a cantina morna; o caderno é o som mais perto do ouvido. Vinte anos saem do peito dele, a tampa não mexe, não mexe, mexe; e o CLIC cai num silêncio de verdade.
 CANT = "8d734490b0"
-cama("7448021410", 123.3, 125.7, -22, ent=0.1, sai=0.05); B(123.3, "b6394e3a85", -26, corta=1.5, some=0.4); poe(124.2, vento(0.8, 200, 1200, 0.6), -15, nome="recua até o pote"); poe(125.0, mola(420, 0.35), -10, nome="ele surge"); poe(125.02, toc(500, 0.08), -10, nome="ele surge")
+if DESL is None:  # sem o voo: a ponte pequena e o recuo até o pote
+    cama("7448021410", 123.3, 125.7, -22, ent=0.1, sai=0.05); B(123.3, "b6394e3a85", -26, corta=1.5, some=0.4); poe(124.2, vento(0.8, 200, 1200, 0.6), -15, nome="recua até o pote"); poe(125.0, mola(420, 0.35), -10, nome="ele surge"); poe(125.02, toc(500, 0.08), -10, nome="ele surge")
+else:  # o voo da ponte à cantina (123,32–129,92 s do filme final; V0 = primeiro quadro dele)
+    CRU[0] = True; V0 = 123.32
+    cama("7448021410", V0, V0 + 3.5, -23, ent=0.05, sai=0.5); B(V0 + 0.1, "834c0fc76a", -19, corta=1.7, some=0.5); trilha("b8ff9a6852", V0 + 0.9, V0 + 6.55, 0.0, M + 9, 0.35, 0.12)
+    B(V0 + 0.5, "b6394e3a85", -22, de=0.8, corta=1.8, some=0.6, pan=0.3)
+    poe(V0 + 1.2, vento(1.5, 180, 2200, 0.55), -9, nome="mergulha por cima da viga"); poe(V0 + 2.1, vento(0.4, 500, 3600), -13, pan=-0.6, nome="passa um cabo"); poe(V0 + 2.35, vento(0.4, 500, 3600), -13, pan=0.6, nome="passa um cabo")
+    poe(V0 + 2.6, vento(1.0, 240, 2600, 0.5), -10, nome="a avenida"); cama("8248dd5bed", V0 + 3.1, V0 + 5.3, -22, ent=0.3, sai=0.4); B(V0 + 3.2, "131742e4ab", -13, corta=1.0, some=0.3, pan=-0.3)
+    for k in range(3): poe(V0 + 3.95 + 0.34 * k, tum(130, 0.18, 0.05), -7 + k, nome="o ombro na porta"); poe(V0 + 3.96 + 0.34 * k, toc(290, 0.12, 1.5), -9 + k, nome="o ombro na porta")
+    range_(V0 + 4.75, 0.55, -7, "b5fa40a917", 1.25, 0.6); poe(V0 + 5.05, vento(0.55, 300, 2800, 0.6), -11, nome="pela fresta")
+    cama("0a17feefc2", V0 + 5.35, V0 + 6.0, -23, 160, 5200, ent=0.05, sai=0.1); poe(V0 + 5.6, passo(1.2), -14, pan=0.5, nome="corredor"); poe(V0 + 5.85, faixa(estalo(0.08, 900, 6000, 0.02), 900, 6000), -13, pan=-0.4, nome="a página vira")
+    cama("8d734490b0", V0 + 5.9, V0 + 6.6, -26, ent=0.2, sai=0.02); poe(V0 + 5.75, vento(0.85, 1600, 160, 0.4), -10, nome="freia no pote"); poe(V0 + 6.3, borracha(170, 300, 0.35), -14, nome="força")
+    CRU[0] = False
 cama(CANT, 125.7, 147.8, -28, ent=0.1, sai=0.2); poe(125.8, borracha(180, 330, 0.5), -17, nome="força"); poe(126.35, esfrega(0.22, 5, (900, 5200)), -10, nome="o pé escorrega"); poe(126.55, faixa(tum(120, 0.2), 60, 900), -13, nome="a canela na pedra")
 B(127.95, "95ef254644", -10, corta=0.6); poe(127.5, apito(700, 900, 0.1), -20, nome="o olho foge")
 def escreve(t, d, db=-9): B(t, "e7d9064f95", db, corta=d, some=0.05)
