@@ -6,6 +6,7 @@ import type { Def, J, Pessoa, Pose } from "../../v4/atuar";
 import { cl, sm } from "../../v4/num";
 import { TM, Tubo, dobra, toonM } from "../../v4/malha";
 import { Materia, OpM, mat } from "../materia";
+import { veste } from "./tecidos";
 import { roupaComum } from "./guarda";
 import { Pano, camposTronco, canelado, dobraMembro, gs, pesosTronco } from "./pano";
 
@@ -19,7 +20,7 @@ export type Roupa2 = { deBlusa?: Pessoa["blusa"]; dePerna?: Pessoa["perna"]; blu
 const PANO: Record<Def["kind"], [Materia, number, [number, number], [number, number, number]]> = { hoodie: ["moletom", 1, [1, 1], [1, 1, 1]], sweater: ["malha", 0.95, [1, 1], [0.8, 0.8, 1]], jacket: ["veludo", 0.9, [0, 0], [0.75, 0.8, 1]], shirt: ["algodao", 0.6, [0, 0], [0.9, 0.9, 1]], dress: ["algodao", 0.7, [0, 1], [0.6, 0.9, 0.5]], pj: ["algodao", 0.7, [0, 0], [1, 1, 1]] };
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 /** pano sem peça própria: a cor do desenho antigo, na matéria certa */
-export const doMapa = (nome: Materia, map: THREE.Texture | null, cor: string, uv: [number, number], o: OpM = {}) => mat(nome, map ? "#ffffff" : cor, { ...(map ? { map } : {}), uv, ...o });
+export const doMapa = (nome: Materia, map: THREE.Texture | null, cor: string, uv: [number, number], o: OpM = {}) => veste(nome, map ? "#ffffff" : cor, { ...(map ? { map } : {}), uv, ...o });
 
 export const CorpoVestido: React.FC<{ d: Def; p: Pose; j: J; X?: Pessoa; lod: number; t: number; sx: number; sz: number; base: THREE.Vector3; topo: THREE.Vector3; upP: THREE.Vector3; upC: THREE.Vector3; prof: number[]; g0: number; costas: THREE.Vector3; mapa: THREE.Texture; calca?: (i: number) => THREE.Material | undefined }> = ({ d, p, j, X, lod, t, sx, sz, base, topo, upP, upC, prof, g0, costas, mapa, calca }) => {
   const R2 = roupaDe(X, d) ?? {}, [nome, g_, rb, fo] = PANO[d.kind], g = R2.g ?? g_, F = R2.dobra ?? fo, ribs = R2.ribs ?? [0, 0], temBarra = !!(R2.ribs ? ribs[0] : rb[0]), temPunho = !!(R2.ribs ? ribs[1] : rb[1]), fino = lod < 1, id = d.id;
