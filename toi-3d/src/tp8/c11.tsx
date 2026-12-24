@@ -121,10 +121,10 @@ const VEL = 8.0, X0 = -125.2, QUEM: NaFila[] = [...FILA.slice(0, 4), ...FILA.sli
 const LUG = (() => { let s = 0; return QUEM.map((f) => { const l = largura(f) * 1.02, m = s + l / 2; s += l; return m; }); })();
 const LEVA: Record<number, number> = { [QUEM.length - 3]: 0.35, [QUEM.length - 2]: 1.1, [QUEM.length - 1]: 2.0 };
 /** meio alisado da escada, para a câmera descer sem tropeço */
-/** a câmera freia aqui e a fila sai pela esquerda. A inclinação dela é fixa de propósito: quando a borda de cima passava de 9,3° e mostrava o céu na crista do morro, o quadro saía com um bloco preto de ponta a ponta */
+/** a câmera freia aqui e a fila sai pela esquerda; de 5,1 s em diante ela fica parada (os últimos 5 quadros saíam com um bloco preto no render por programa). A inclinação dela é fixa de propósito: quando a borda de cima passava de 9,3° e mostrava o céu na crista do morro, o quadro saía com um bloco preto de ponta a ponta */
 const PARA = -143;
 const chao = (x: number) => { let s = 0; for (let i = -6; i <= 6; i++) s += telha(x + i * 1.1); return s / 13; };
-const a8 = (c: Ctx): SaidaC => { const u = c.tt, xl = (q: number) => X0 - VEL * q, X = xl(u), fim = LUG[LUG.length - 1] + 3.4, off = kf(u, [[0, 1.0], [1.0, 2.6, "sm"], [4.5, fim - 2.6, "sm"], [5.4, fim - 1.6, "sm"]]), cx = PARA + 0.8 * Math.log(1 + Math.exp((X + off - PARA) / 0.8)), solta = sm(4.2, 5.3, u), Yc = chao(cx), cam: Cam = { p: [cx - 1.5, Yc + 3.0, -3.2], l: [cx - 0.2, Yc + 1.05, ZF], fov: 41 };
+const a8 = (c: Ctx): SaidaC => { const u = c.tt, xl = (q: number) => X0 - VEL * q, X = xl(u), fim = LUG[LUG.length - 1] + 3.4, uc = Math.min(u, 5.1), off = kf(uc, [[0, 1.0], [1.0, 2.6, "sm"], [4.5, fim - 2.6, "sm"], [5.4, fim - 1.6, "sm"]]), cx = PARA + 0.8 * Math.log(1 + Math.exp((xl(uc) + off - PARA) / 0.8)), solta = sm(4.2, 5.3, u), Yc = chao(cx), cam: Cam = { p: [cx - 1.5, Yc + 3.0, -3.2], l: [cx - 0.2, Yc + 1.05, ZF], fov: 41 };
   const xe = X + 1.75, ye = telha(xe), H: V3 = [X + 0.78, mix(telha(X), ye, 0.5) + 0.78, ZF + 0.18], H2: V3 = [X + 2.95, telha(X + 2.95) + 1.05, ZF + 0.1], trov = X - 2.5, tq = noSalto(trov);
   return { cam, foco: 9, faixa: 40, boke: 0.2, acesa: ESCURA + 0.1, exp: 1.4, rastro: 0.35, sombra: { p: [cx, Yc, ZF], r: 9 }, tremor: tremor(u, [[1.3, 0.015], [2.6, 0.015], [4.2, 0.015]]),
     nos: <><Lz p={[cx - 3.5, Yc + 5.2, -5.5]} d={8.5} k={0.95} c="#ffe9cf" /><Lz p={[cx + 5, Yc + 4.5, -6]} d={8} k={0.7} />
