@@ -22,7 +22,7 @@ export const ROSTO: Rosto = {
   jeito: (c, w) => { const ra = w.ra * (1 - cl(c.mc * 1.5)); // só é raiva se a boca não está sorrindo (o `determinado` e o `fogo` continuam os dele)
     const outro = Math.max(w.su, ra, w.me, w.ve, w.tr, w.te * 0.7), calma = (1 - w.ri) * (1 - outro);
     // parado: já está quase rindo
-    c.mc += 0.5 * calma; c.ms += 0.16 * calma; c.lb = Math.max(c.lb, 0.1 * calma); c.b1 += 0.1 * calma;
+    c.mc += 0.5 * calma; c.ms += 0.16 * calma; c.lb = Math.max(c.lb, 0.16 * calma); /* o olho de quem apronta: um lado aperta, o outro vigia */ c.o0 *= 1 - 0.26 * calma; c.o1 *= 1 - 0.1 * calma; c.gx += 0.5 * calma; c.b0 -= 0.3 * calma; c.b1 += 0.4 * calma; c.a0 -= 0.6 * calma;
     // sorriso: o olho some e os dentes chegam primeiro
     const some = sm(0.6, 0.85, w.ri) * (1 - w.su) * (1 - w.ve); vai(c, "lb", 0.5, w.ri * sm(0.1, 0.55, c.o0)); vai(c, "o0", 0, some); vai(c, "o1", 0, some); vai(c, "fe", 1, sm(0.3, 0.7, some)); c.mw *= 1 + 0.3 * w.ri * (1 - w.gar); c.mo = Math.max(c.mo, 0.34 * sm(0.55, 0.85, w.ri) * (1 - w.ve)); c.te = Math.max(c.te, 0.4 * w.ri); c.b0 += 0.25 * w.ri; c.b1 += 0.35 * w.ri;
     // susto: enche a bochecha e segura o ar

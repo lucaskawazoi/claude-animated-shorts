@@ -26,7 +26,7 @@ export const ROSTO: Rosto = { cabe: 1.1,
   rubor: [0.78, 0.175, 0.12, 0.066, 0.42],
   jeito: (c, w) => { const feliz = w.ri * (1 - w.ve), calma = (1 - feliz) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve);
     // parada: a boca já está reclamando, o olho não
-    c.mc -= 0.3 * calma; c.b1 += 0.3 * calma; c.boch = feliz;
+    c.mc -= 0.1 * calma; c.ms += 0.34 * calma; /* de lado: ela já sabe quem foi */ c.b1 += 0.42 * calma; c.boch = feliz;
     // o sorriso escapa e ela tenta segurar
     const segura = feliz * (1 - w.gar); vai(c, "ms", 0.55, segura); vai(c, "mc", 0.85, segura); c.aperta = 0.18 * segura; c.mw *= 1 - 0.06 * segura; vai(c, "lb", 0.4, feliz * sm(0.1, 0.4, c.o0)); c.b1 += 0.4 * segura; c.b0 -= 0.1 * segura;
     // susto: a sobrancelha passa dos óculos e quase entra no cabelo
