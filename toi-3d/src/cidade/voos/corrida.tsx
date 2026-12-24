@@ -14,11 +14,11 @@ import { Cidade } from "../Cidade";
 import { Alguem } from "../gente";
 import { hora } from "../horas";
 import { Pancadas, Riscos3, camera, percurso, relogio } from "../luta";
-const CABECA = new THREE.CylinderGeometry(0.22, 0.22, 0.16, 6), ROSCA = new THREE.CylinderGeometry(0.09, 0.09, 0.5, 14), PI = Math.PI, TR = 10.45;
+const CABECA = new THREE.CylinderGeometry(0.22, 0.22, 0.16, 6), ROSCA = new THREE.CylinderGeometry(0.09, 0.09, 0.5, 14), PI = Math.PI, TR = 10.375, ZV = -0.36;
 /** segundos do MUNDO */
 export const C = percurso([
-  { t: -0.7, p: [-162, 0.14, 21.6] }, { t: 0.5, p: [-146.4, 0.14, 22], salta: 0.7 }, { t: 0.84, p: [-142.4, 2.2, 22], salta: 1.0 }, { t: 1.28, p: [-133, 4.42, 22], salta: 0.8 }, { t: 1.72, p: [-124.8, 4.1, 20.2], salta: 2.2 }, { t: 2.36, p: [-107.4, 4.36, 23.4], salta: 2.6 }, { t: 3.0, p: [-91, 7.15, 22.4] },
-  { t: 3.36, p: [-85.7, 9.8, 22.4], salta: 1.6 }, { t: 4.06, p: [-72.4, 16.6, 27.6] }, { t: 4.36, p: [-67.4, 16.6, 25.6], salta: 4.6, gira: 1 }, { t: 5.3, p: [-60, 25.85, 14] }, { t: 5.62, p: [-54.2, 26.4, 7.4], salta: 1.6 }, { t: 6.74, p: [-26.5, TR, 0], salta: 1.5 }, { t: 7.22, p: [0, TR, 0], salta: 1.5 }, { t: 7.7, p: [26.5, TR, 0], para: true }, { t: 9.6, p: [26.8, TR, 0] }], F.determinado); // sem dente cerrado: só o nojo pode ser feio
+  { t: -0.7, p: [-162, 0.14, 21.6] }, { t: 0.5, p: [-146.4, 0.14, 22], salta: 0.7 }, { t: 0.84, p: [-142.4, 2.2, 22], salta: 1.0 }, { t: 1.28, p: [-133, 4.36, 22], salta: 0.8 }, { t: 1.72, p: [-124.8, 4.1, 20.2], salta: 2.2 }, { t: 2.36, p: [-107.4, 4.41, 23.4], salta: 2.6 }, { t: 3.0, p: [-91, 7.08, 22.4] },
+  { t: 3.36, p: [-85.7, 9.67, 22.4], salta: 1.6 }, { t: 4.06, p: [-72.4, 16.6, 27.6] }, { t: 4.36, p: [-67.4, 16.6, 25.6], salta: 4.6, gira: 1 }, { t: 5.3, p: [-60, 25.8, 14] }, { t: 5.62, p: [-54.2, 26.46, 6.42], salta: 1.6 }, { t: 6.74, p: [-26.5, TR, ZV], salta: 1.5 }, { t: 7.22, p: [0, TR, ZV], salta: 1.5 }, { t: 7.7, p: [26.5, TR, ZV], para: true }, { t: 9.6, p: [26.8, TR, ZV] }], F.determinado); // sem dente cerrado: só o nojo pode ser feio
 /** segundos do FILME */
 export const RELOGIO = relogio([[4.78, 5.34, 0.2], [8.2, 8.62, 0.12]]), DUR = 9.4;
 /** segundo do MUNDO em que a corrida começa: logo depois do voo 2 (`voo2.ts`); o voo 3 começa onde ela para */
@@ -30,7 +30,7 @@ export const Muro: React.FC = () => (<group position={[-142.4, 0, 22]}>{Array.fr
 /** ele e o que é da corrida, para os dois voos vizinhos emendarem: `t` = segundo do mundo da corrida (negativo = antes de ela começar) */
 export const Ele: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => (<><Muro />{t > -0.7 && <Alguem d={HEROI} at={C.at} t={t} cam={cam} seed={1} lod={0} q={1024} />}<Parafuso u={t - 7.72} /></>);
 /** o parafuso que pula no terceiro passo */
-const B0: V3 = [26.3, TR + 0.16, -0.5], Parafuso: React.FC<{ u: number }> = ({ u }) => { if (u < 0) return null; const p: V3 = [B0[0] + 0.5 * u, B0[1] + 4.6 * u - 4.2 * u * u, B0[2] - 1.9 * u]; return (<group position={p} rotation={[u * 9, 0.4, u * 13]} scale={0.62}><TM geo={CABECA} p={[0, 0.2, 0]} c="#ffcf4a" /><TM geo={ROSCA} p={[0, -0.12, 0]} c="#d8dcea" /></group>); };
+const B0: V3 = [26.3, TR + 0.1, ZV - 0.12], Parafuso: React.FC<{ u: number }> = ({ u }) => { if (u < 0) return null; const p: V3 = [B0[0] + 0.5 * u, B0[1] + 4.6 * u - 4.2 * u * u, B0[2] - 1.9 * u]; return (<group position={p} rotation={[u * 9, 0.4, u * 13]} scale={0.62}><TM geo={CABECA} p={[0, 0.2, 0]} c="#ffcf4a" /><TM geo={ROSCA} p={[0, -0.12, 0]} c="#d8dcea" /></group>); };
 export const CorridaFilme: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { const q = useCurrentFrame(), { width: w, height: h, fps } = useVideoConfig(), f = lista ? lista[Math.min(q, lista.length - 1)] : q / fps, t = RELOGIO(f), v = Math.hypot(...C.vel(t)), hh = 16.6;
   const treme = tremor(t, C.batidas.map((b) => [b.t, 0.05 + 0.09 * b.f] as [number, number])), ver = (x: number) => olho(RELOGIO(x), Math.max(0, x)), cam0 = ver(f), cam = { ...cam0, p: add3(cam0.p, [treme[0], treme[1], 0]), roll: (cam0.roll ?? 0) + treme[2], near: 0.06 }, antes = { ...ver(f - 0.018), near: 0.06 };
   const risco = sm(15, 24, v) * (C.pos(t)[1] > 4 ? 1 : 0.5), ub = t - 7.72, flash = Math.exp(-Math.max(0, f - 8.18) * 26) * (f >= 8.18 ? 0.5 : 0);
