@@ -20,3 +20,5 @@
 - **Peças soltas de vestir** (prendem no tronco, dentro de um `Sobre`): `costurados.tsx` (lapela, gravata, faixa, avental, bolsa, suspensório, lenço) e `rua.tsx` (acolchoado, refletivo, cachecol, mochila, pochete, jardineira, cardigã, colar, sacola).
 - **Tecidos para pintar:** `jersey` (moletom, camiseta), `sarja` (jeans, lona), `mescla` (fibra solta) em `tecidos.ts`; `tece` e `cotele` (relevo que não some no close) em `ponto.ts`.
 - Letra, nunca; número pode.
+- **Pijama de urso (ele aos três anos):** `vesteUrso({ ...ficha })` troca capuz, gola, pés, corpo e manga; só o capuz: `Cabelo: CapuzUrso` (`urso.tsx`).
+- **Vestido de cantar da Lia:** `d={LIA_VESTIDO}` no lugar de `d={LIA}` (`lia-vestido.tsx`).
