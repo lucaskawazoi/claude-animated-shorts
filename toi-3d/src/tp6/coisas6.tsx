@@ -6,6 +6,7 @@ import { Chapeu as ChapeuFesta } from "../pecas/festa/festa";
 import { arte2 } from "../pecas/arte";
 import { Ambiente } from "../pecas/luz";
 import { PELE, amacia } from "../pecas/materia";
+import { CABELO } from "../pecas/cabelo";
 import { vestePele } from "../pecas/pele";
 import { MaoGigante, type MaoP } from "../v4/mao-gigante";
 import React from "react";
@@ -19,10 +20,11 @@ import { Bicho, BichoP, CARA, COR, Cara, Meia } from "./bicho";
 import { H6, JN, S6 } from "./quarto6";
 
 // ---------------- luz ----------------
+const PoePele: React.FC<{ v: V3 }> = ({ v }) => { PELE.value.set(...v); CABELO.value.set(1, 0); return null; };
 /** a luz do quarto por hora, mais o amarelo do olho na janela (`olho`), o laranja da porta e o âmbar de baixo da cama */
-export const Luz6: React.FC<{ hora?: H6; alvo: V3; r?: number; k?: number; olho?: number; pOlho?: V3; porta?: number; ambar?: number; dir?: V3; /** [exposição, volta da luz, calor do branco] do rosto: sem isto a pele passa do teto e vira chapa branca */ pele?: V3 }> = ({ hora = "noite", alvo, r = 2.4, k = 1, olho = 0, pOlho = [JN.x - 0.1, 1.62, S6.z + 0.35], porta = 0.6, ambar = 0, dir, pele }) => { if (arte2()) PELE.value.set(...(pele ?? (hora === "noite" ? [0.46 / Math.sqrt(k), 1, 0] : hora === "madruga" ? [1, 1, 0] : hora === "tarde" ? [1.9, 0.4, 0] : [1, 0.7, 0]) as V3)); return (<>
+export const Luz6: React.FC<{ hora?: H6; alvo: V3; r?: number; k?: number; olho?: number; pOlho?: V3; porta?: number; ambar?: number; dir?: V3; /** [exposição, volta da luz, calor do branco] do rosto: sem isto a pele passa do teto e vira chapa branca */ pele?: V3 }> = ({ hora = "noite", alvo, r = 2.4, k = 1, olho = 0, pOlho = [JN.x - 0.1, 1.62, S6.z + 0.35], porta = 0.6, ambar = 0, dir, pele }) => { return (<>
   {/* arte nova: de noite o que reflete é o abajur e o luar, não o céu neutro do palco; e a luz pontual pega mais forte na matéria que no desenho */}{arte2() ? <Ambiente a={hora === "noite" || hora === "madruga" ? "abajur" : "manha"} /> : null}
-  <LuzQuarto hora={hora === "madruga" ? "aurora" : hora === "manha" ? "manha" : hora} alvo={alvo} r={r} k={k * (arte2() && hora === "noite" ? 0.86 : 1)} dir={dir} />
+  <LuzQuarto hora={hora === "madruga" ? "aurora" : hora === "manha" ? "manha" : hora} alvo={alvo} r={r} k={k * (arte2() && hora === "noite" ? 0.86 : 1)} dir={dir} />{/* depois da luz do quarto, que também mexe na pele e no cabelo: a daqui manda, igual à abertura que o Lucas aprovou */}{arte2() ? <PoePele v={pele ?? (hora === "noite" ? [0.46 / Math.sqrt(k), 1, 0] : hora === "madruga" ? [1, 1, 0] : hora === "tarde" ? [1.9, 0.4, 0] : [1, 0.7, 0])} /> : null}
   {olho > 0.01 ? <pointLight position={pOlho} color="#ffd23f" intensity={(arte2() ? 2.3 : 5.5) * olho} distance={7} decay={1.25} /> : null}
   {porta > 0.01 ? <pointLight position={[-2.3, 0.12, 0.78]} color="#ff8f45" intensity={0.55 * porta} distance={2.2} decay={1.6} /> : null}
   {ambar > 0.01 ? <pointLight position={[-1.3, 0.2, -0.55]} color="#ffb347" intensity={2.4 * ambar} distance={4} decay={1.5} /> : null}</>); };
