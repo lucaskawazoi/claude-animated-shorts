@@ -64,6 +64,7 @@ export const F: Record<string, PoseP> = {
   tonto: { ...FACE0, cv: 0.5, o0: 0.9, o1: 0.55, mv: 0.9, mw: 0.6, a0: 0.5, a1: 0.3, b0: 0.4, b1: -0.1, gx: -0.6, gy: 0.4 },
   dor: { ...FACE0, o0: 0, o1: 0, fe: 0, la: 0.9, mo: 0.6, te: 1, mc: -0.5, mw: 0.9, a0: 0.4, a1: 0.4, b0: -0.35, b1: -0.35, tears: 0, line: 1 },
   vesgo: { ...FACE0, cv: 1, o0: 1.1, o1: 1.1, mo: 0.18, mr: 0.7, mw: 0.42, a0: 0.4, a1: 0.4, b0: 0.6, b1: 0.6 },
+  mentira: { ...FACE0, me: 1, mc: 0.6, mw: 0.6, gx: 0.45, b0: 0.45, b1: 0.45, a0: 0.15, a1: 0.15 },
   shh: { ...FACE0, o0: 0.55, o1: 0.62, la: 0.1, mo: 0.13, mr: 1, mw: 0.4, b0: 0.1, b1: 0.6 },
   fofo: { ...FACE0, o0: 1.25, o1: 1.25, es: 1.16, mc: 0.5, mw: 0.32, a0: 0.55, a1: 0.55, b0: 0.4, b1: 0.4, blush: 0.35, tears: 0.3 },
 };
