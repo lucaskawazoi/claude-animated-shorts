@@ -5,7 +5,7 @@ import React from "react";
 import * as THREE from "three";
 import { BEBE } from "../../tp2/gente";
 import { Def, F, M as MAO, P, PoseP, seq, soma } from "../../v4/atuar";
-import { Pombo } from "../../v4/coisas-l1";
+import { PomboB as Pombo } from "../../pecas/rua/bichos-mais";
 import { TURMA } from "../../v4/elenco";
 import { Poeira } from "../poeira";
 import { GEO, TM } from "../../v4/malha";

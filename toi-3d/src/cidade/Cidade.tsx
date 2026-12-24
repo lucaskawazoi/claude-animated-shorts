@@ -3,6 +3,7 @@ import React from "react";
 import * as THREE from "three";
 import { V3 } from "../v4/num";
 import { Fixo, Plantacao, matCidade } from "./malhas";
+import { familias } from "../pecas/rua/familias";
 import { M, Obra, cor3 } from "./obra";
 import { AGUA, CANAL, LAGO, RUAS } from "./mapa";
 import { chao, mato, pico, pinheiros, pinhoG } from "./terreno";
@@ -19,7 +20,7 @@ import { Capim } from "../pecas/rua/capim";
 
 /** espelho d'água: um plano com a matéria «água»; `corre` = m/s para o sul */
 export const aguaG = (w: number, h: number, corre: number, cor: string) => { const g = new THREE.PlaneGeometry(w, h, Math.ceil(w / 20), Math.ceil(h / 20)); g.rotateX(-Math.PI / 2); const n = g.attributes.position.count, C: number[] = [], K: number[] = [], U: number[] = [], c = cor3(cor); for (let i = 0; i < n; i++) { C.push(...c); K.push(M.agua, 0.5, corre, 0); U.push(0, 0); } g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); g.setAttribute("aK", new THREE.Float32BufferAttribute(K, 4)); g.setAttribute("aU", new THREE.Float32BufferAttribute(U, 2)); return g; };
-export const Agua: React.FC = () => { const G = React.useMemo(() => { const q = new THREE.Group(), p = (g: THREE.BufferGeometry, x: number, y: number, z: number) => { const m = new THREE.Mesh(g, matCidade()); m.position.set(x, y, z); m.receiveShadow = true; q.add(m); }; p(aguaG(78, 580, 1.6, "#2f78a8"), 0, AGUA, -152); p(aguaG(3400, 2400, 0.3, "#2f78a8"), 0, AGUA - 0.02, 1338); p(aguaG(LAGO.rx * 2.3, LAGO.rz * 2.3, 0.12, "#2f8fa0"), LAGO.x, -0.55, LAGO.z); p(aguaG(100, 14, 0.5, "#2f8fa0"), (CANAL[0][0] + CANAL[1][0]) / 2, -1.7, -164); return q; }, [arte2()]); return <primitive object={G} dispose={null} />; };
+export const Agua: React.FC = () => { const G = React.useMemo(() => { const q = new THREE.Group(), p = (g: THREE.BufferGeometry, x: number, y: number, z: number) => { const m = new THREE.Mesh(g, matCidade()); m.position.set(x, y, z); m.receiveShadow = true; q.add(familias(m)); }; p(aguaG(78, 580, 1.6, "#2f78a8"), 0, AGUA, -152); p(aguaG(3400, 2400, 0.3, "#2f78a8"), 0, AGUA - 0.02, 1338); p(aguaG(LAGO.rx * 2.3, LAGO.rz * 2.3, 0.12, "#2f8fa0"), LAGO.x, -0.55, LAGO.z); p(aguaG(100, 14, 0.5, "#2f8fa0"), (CANAL[0][0] + CANAL[1][0]) / 2, -1.7, -164); return q; }, [arte2()]); return <primitive object={G} dispose={null} />; };
 const VP = ["#2f7d4f", "#3a8a4c", "#256b52", "#4c9a50", "#1f5f4c"], VC = ["#4fae52", "#62bd4e", "#3f9c5a", "#7cc24e", "#58b06a", "#e58fa6"];
 /** a esta hora não há ninguém neste lugar */
 const dorme = (l: LugarDef, h: number) => !!l.dorme && (l.dorme[0] > l.dorme[1] ? h >= l.dorme[0] || h < l.dorme[1] : h >= l.dorme[0] && h < l.dorme[1]);
