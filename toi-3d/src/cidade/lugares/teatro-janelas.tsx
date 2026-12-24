@@ -77,7 +77,7 @@ const PONTOG = (uR: number): Pessoa[] => [{ r: G("#8a86a8", { cabelo: "#d6daea",
 /** sala viva: some quando a câmera está longe. `uR` = segundos desde o susto do regente */
 export const SalaViva: React.FC<{ t: number; cam: V3; uR: number }> = ({ t, cam, uR }) => { const c = dentroCam(cam), g = PONTOG(uR), v = uR > 0 && uR < 3 ? uR : 0;
   return (<><Peca nome="sala-coral" f={sala} luz={0.5} /><Figuras nome="ponto" gente={g} t={t} cam={c} /><PecaB nome="gato-piano" f={gatinho("#ff9a4a", true)} p={[-0.85, y0 + 1.53, 8.5]} s={[1.5, 1.5 + 0.08 * Math.sin(t * 2), 1.5]} r={[0, 2.4, 0]} luz={0.5} />
-    <Halo p={[-6.2, y0 + 1.5, 4.9]} s={9} c="#ffe2a0" op={0.3} cam={c} /><Halo p={[-3.5, y0 + 0.5, 8.4]} s={2.6} c="#fff0c0" op={0.5} cam={c} />
+    <Halo p={[-6.2, y0 + 1.5, 4.9]} s={9} c="#ffe2a0" op={arte2() ? 0.09 : 0.3} cam={c} /><Halo p={[-3.5, y0 + 0.5, 8.4]} s={2.6} c="#fff0c0" op={arte2() ? 0.3 : 0.5} cam={c} />
     {/* as partituras levantam com o vento de quem entra */}
     {v ? Array.from({ length: 8 }, (_, i) => { const u = Math.max(0, v - 0.03 * i), a = i * 0.9; return <Folha key={i} i={i} p={[-6.4 + 1.6 * Math.cos(a) - 1.2 * u, y0 + 0.2 + 3.2 * u - 1.7 * u * u + 0.2 * Math.sin(u * 7 + i), 8.6 + 1.5 * Math.sin(a) - 2.0 * u]} r={[u * 6 + i, u * 5 + i * 2, u * 3]} />; }) : null}</>); };
 void cl; void kick;

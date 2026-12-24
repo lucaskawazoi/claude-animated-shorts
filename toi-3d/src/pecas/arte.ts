@@ -1,5 +1,6 @@
 // A CHAVE da arte nova. Sem ela, tudo fica como antes. Um plano liga com `arte: 2` na `Saida`; um filme inteiro, com `comArte(PLANOS)`.
 // Quem desenha uma peça pergunta `arte2()` durante o render. A `Tela` (palco) acerta o valor antes de desenhar o quadro.
+import "./guarda";
 import React from "react";
 /** nasce em 2: o 1º plano de cada aba pergunta `arte2()` antes de a `Tela` acertar a chave, e o 1º quadro de cada faixa saía com o desenho antigo (achado do TP5). Filme velho: `poeArte(1)` no alto do componente */
 export const ARTE = { v: 2 as 1 | 2 };
