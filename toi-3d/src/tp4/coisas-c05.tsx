@@ -1,4 +1,6 @@
 // O que só a CENA 5 tem: o canto do Barão (muro, trono, casa da dona), os bichos com ocupação, o chafariz da capivara, o mundo no tamanho da formiga e a transmissão do Teo.
+import { arte2 } from "../pecas/arte";
+import { Chafariz as ChafarizNovo } from "../pecas/praca/chafariz";
 import React from "react";
 import * as THREE from "three";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
@@ -87,12 +89,12 @@ export const PataAberta: React.FC<{ p: V3; r?: V3; s?: number; abre: number; u: 
 export const CF: V3 = [-66, 0.11, 61.6], AGUA = 0.36, CAPI_P: V3 = [-66.42, 0.2, 62.5], CAPI_RY = 0.42, SC = S_REAL.capi;
 const chafariz = (o: Obra) => { const [x, y, z] = CF, P = "#f1e4ee", n = 26, R = 2.2; o.cil([x, y - 0.03, z], R + 0.42, R + 0.42, 0.1, "#ffd9a8", { m: MT.pedra, ol: 0.02 }, 40); o.cil([x, y, z], R - 0.05, R - 0.05, AGUA, "#4fc3ea", { m: MT.agua, ol: 0 }, 40);
   for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2, w = (2 * PI * R) / n + 0.03; o.cx([x + R * Math.sin(a), y + 0.24, z + R * Math.cos(a)], [w, 0.48, 0.24], P, { m: MT.pedra, r: [0, a, 0], ol: 0.014 }); o.cx([x + R * Math.sin(a), y + 0.51, z + R * Math.cos(a)], [w + 0.04, 0.09, 0.36], i % 2 ? "#ff9f7c" : "#ffc93c", { r: [0, a, 0], ol: 0.012 }); }
-  o.cil([x, y, z], 0.34, 0.2, 1.0, P, { m: MT.pedra, ol: 0.02 }, 18); o.cil([x, y + 0.95, z], 0.24, 0.82, 0.24, "#ffd9a8", { ol: 0.022 }, 28); o.cil([x, y + 1.17, z], 0.78, 0.78, 0.04, "#7fdcf5", { m: MT.agua, ol: 0 }, 28); o.cil([x, y + 1.15, z], 0.12, 0.08, 0.42, P, { ol: 0.016 }, 14); o.esf([x, y + 1.62, z], 0.24, "#ffc93c", { ol: 0.018 });
-  // três degraus para o Quase velho descer (5.12)
+  o.cil([x, y, z], 0.34, 0.2, 1.0, P, { m: MT.pedra, ol: 0.02 }, 18); o.cil([x, y + 0.95, z], 0.24, 0.82, 0.24, "#ffd9a8", { ol: 0.022 }, 28); o.cil([x, y + 1.17, z], 0.78, 0.78, 0.04, "#7fdcf5", { m: MT.agua, ol: 0 }, 28); o.cil([x, y + 1.15, z], 0.12, 0.08, 0.42, P, { ol: 0.016 }, 14); o.esf([x, y + 1.62, z], 0.24, "#ffc93c", { ol: 0.018 }); };
+const degraus = (o: Obra) => { /* três degraus para o Quase velho descer (5.12) */
   o.em(DEG, DEG_RY, () => { for (let i = 0; i < 3; i++) o.cx([0, 0.08 + i * 0.16, -0.36 * i - 0.6], [1.7, 0.16, 1.2], ["#efe0ea", "#e6d3e2", "#dcc6da"][i], { m: MT.pedra, ol: 0.014 }); for (const s of [-1, 1]) { o.cx([s * 1.02, 0.34, -0.7], [0.3, 0.68, 1.5], "#ffb48f", { m: MT.tijolo, ol: 0.016 }); o.cx([s * 1.02, 0.71, -0.7], [0.4, 0.08, 1.58], "#fffaf0", { ol: 0.014 }); vaso(o, s * 1.02, 0.75, -0.25, 0.62, s > 0 ? "#ff5f8f" : "#ffd23f"); } }); };
 export const DEG: V3 = [-71.1, 0.11, 61.95], DEG_RY = 0.766;
 const gotaM = () => toonM("#7fd3f7");
-export const Chafariz: React.FC<{ cam: V3; t: number }> = ({ cam, t }) => { const [x, y, z] = CF; return <><Fixo nome="tp4-c05-praca" f={chafariz} cam={cam} />
+export const Chafariz: React.FC<{ cam: V3; t: number }> = ({ cam, t }) => { const [x, y, z] = CF; if (arte2()) return <><Fixo nome="tp4-c05-degraus" f={degraus} cam={cam} /><ChafarizNovo p={[x, y - 0.02, z]} t={t} senta={[-0.42]} /></>; return <><Fixo nome="tp4-c05-praca" f={chafariz} cam={cam} /><Fixo nome="tp4-c05-degraus" f={degraus} cam={cam} />
   {Array.from({ length: 7 }, (_, j) => { const a = (j / 7) * PI * 2 + 0.2; return Array.from({ length: 13 }, (_, i) => { const u = ((i / 13 + t * 1.15) % 1 + 1) % 1, r = 0.78 + 0.62 * u, h = 1.24 + 0.42 * u - 1.32 * u * u, s = 0.05 + 0.022 * rnd(i + j * 9); return <mesh key={`${j}${i}`} geometry={GEO.sphL} material={gotaM()} position={[x + r * Math.sin(a), y + h, z + r * Math.cos(a)]} scale={[s * 0.8, s * 1.9, s * 0.8]} />; }); })}
   {Array.from({ length: 7 }, (_, j) => { const a = (j / 7) * PI * 2 + 0.2, u = ((t * 1.15 + j * 0.31) % 1 + 1) % 1; return <mesh key={j} geometry={GEO.torF} material={gotaM()} position={[x + 1.42 * Math.sin(a), y + AGUA + 0.012, z + 1.42 * Math.cos(a)]} rotation={[PI / 2, 0, 0]} scale={[0.16 + 0.5 * u, 0.16 + 0.5 * u, 0.12 * (1 - u)]} />; })}</>; };
 /** a capivara sem a laranja da ficha: a laranja aqui é objeto e muda de lugar */
