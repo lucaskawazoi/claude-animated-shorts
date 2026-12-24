@@ -19,19 +19,24 @@ export type Face = {
   mw: number; mo: number; mc: number; ms: number; mr: number; mx: number; my: number;
   /** dentes 0..1 (≥ 0,75 = dentes cerrados com riscos), língua, onda, canino */ te: number; li: number; mv: number; fg: number;
   /** marcas 0..1 */ blush: number; gloom: number; bags: number; tears: number; vein: number; fire: number; sweat: number; puff: number; line: number;
+  /** mentira 0..1: só muda quem tem rosto próprio (`FaceDef.proprio`) */ me: number;
 };
 export const FACE0: Face = { o0: 1, o1: 1, la: 0, lb: 0, gx: 0, gy: 0, cv: 0, shk: 0, fe: 0, ap: 0, es: 1, b0: 0, b1: 0, a0: 0, a1: 0, bc: 0, mw: 0.55, mo: 0, mc: 0, ms: 0, mr: 0, mx: 0, my: 0,
-  te: 0, li: 0.6, mv: 0, fg: 0, blush: 0, gloom: 0, bags: 0, tears: 0, vein: 0, fire: 0, sweat: 0, puff: 0, line: 0 };
+  te: 0, li: 0.6, mv: 0, fg: 0, blush: 0, gloom: 0, bags: 0, tears: 0, vein: 0, fire: 0, sweat: 0, puff: 0, line: 0, me: 0 };
 
 /** desenho do rosto de cada pessoa */
 export type FaceDef = { rx: number; ry: number; th: number; ey: number; my: number; bw: number; bl: number; ink: string; mouth: string;
-  /** onde pula a veia da raiva [ângulo, altura]; use quando franja ou aba tapa o lugar de sempre */ veia?: [number, number]; lashes?: boolean; bags?: number; gap?: boolean; freckles?: boolean; plaster?: boolean; wr?: boolean; nose?: number; stache?: string; brow?: string; iris?: string; blush?: number; /** olho em amêndoa: íris de cor, pálpebra pesada, um cílio só no canto */ amendoa?: boolean; /** pálpebra que nunca abre toda, salvo no susto (0,85) */ pesada?: number; /** falha na sobrancelha (lado −1 esquerda da tela, 1 direita) */ falha?: number; /** pinta: [ângulo, altura] */ pinta?: [number, number]; /** a boca mora fora do centro */ bx?: number; covinha?: boolean };
+  /** onde pula a veia da raiva [ângulo, altura]; use quando franja ou aba tapa o lugar de sempre */ veia?: [number, number]; lashes?: boolean; bags?: number; gap?: boolean; freckles?: boolean; plaster?: boolean; wr?: boolean; nose?: number; stache?: string; brow?: string; iris?: string; blush?: number; /** olho em amêndoa: íris de cor, pálpebra pesada, um cílio só no canto */ amendoa?: boolean; /** pálpebra que nunca abre toda, salvo no susto (0,85) */ pesada?: number; /** falha na sobrancelha (lado −1 esquerda da tela, 1 direita) */ falha?: number; /** pinta: [ângulo, altura] */ pinta?: [number, number]; /** a boca mora fora do centro */ bx?: number; covinha?: boolean; /** o rosto só dela (`elenco/rosto/`): sem este campo, tudo continua o desenho de sempre */ proprio?: Proprio };
+/** altura e ângulo do rosto → lugar na tela da textura */
+export type NaEsfera = (th: number, y: number) => { x: number; c: number };
+/** rosto próprio: `jeito` traduz a cara pedida (`F.sorriso`, `F.susto`…) para o jeito da pessoa; `olhos` e `boca` desenham no lugar do desenho comum. As marcas (rubor, lágrima, veia, curativo) seguem as de todos */
+export type Proprio = { jeito: (f: Face) => Face; olhos: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; boca: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void };
 
 const cl01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerpC = (a: number, b: number, u: number) => a + (b - a) * u;
 
 export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
-  const ink = d.ink; g.lineCap = "round"; g.lineJoin = "round";
+  const ink = d.ink, R = d.proprio; if (R) f = R.jeito(f); g.lineCap = "round"; g.lineJoin = "round";
   // onde um traço no ângulo th (rad) e altura y cai na esfera vista de frente
   const S = (th: number, y: number) => ({ x: Math.sqrt(Math.max(0.01, 0.25 - y * y)) * 0.98 * Math.sin(th), c: Math.max(0.2, Math.cos(th)) });
   const eyeY = d.ey - f.gy * 0.03, ox = f.gx * 0.05;
@@ -49,7 +54,7 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
     band(); g.fillStyle = "#f4cf9a"; g.fill(); g.lineWidth = 0.013; g.strokeStyle = ink; g.stroke(); g.fillStyle = "#fbe5c2"; g.beginPath(); rrect(g, -0.027, -0.022, 0.054, 0.044, 0.008); g.fill(); g.lineWidth = 0.008; g.stroke();
     g.fillStyle = ink; for (const xx of [-0.055, 0.055]) { g.beginPath(); ell(g, xx, 0, 0.006, 0.006); g.fill(); } g.restore(); }
   // ---------------- olhos ----------------
-  for (const s of [-1, 1]) {
+  if (R) R.olhos(g, d, f, t, S); else for (const s of [-1, 1]) {
     const op0 = s < 0 ? f.o0 : f.o1, op = d.pesada && op0 > 0.1 ? op0 * lerpC(d.pesada, 1, cl01((op0 - 1.0) / 0.15)) : op0, E = S(s * d.th, eyeY), x = E.x + ox - s * f.cv * 0.052, c = Math.max(0.25, E.c * (1 - 0.14 * f.gx * s)), big = f.es * (op > 1 ? 1 + (op - 1) * 0.55 : 1);
     const rx = d.rx * big * lerpC(1, 1.32, f.shk), ry = d.ry * big * lerpC(1, 1.2, f.shk);
     g.save(); g.translate(x, eyeY); g.scale(c, 1); // +x = direita da tela; o canto de FORA é s*x > 0
@@ -113,13 +118,14 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
     for (let i = 0; i <= n; i++) { const u = i / n, xx = -L * 0.5 + L * u, yy = -arch * 4 * u * (1 - u), w = W * (1 - 0.55 * u) * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, u * 5 + 0.2) * 0.5)); up.push([xx, yy - w / 2]); dn.push([xx, yy + w / 2]); }
     const peda = (a: number, b: number) => { g.beginPath(); up.slice(a, b + 1).forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); dn.slice(a, b + 1).reverse().forEach((p) => g.lineTo(...p)); g.closePath(); g.fill(); g.lineWidth = 0.012; g.strokeStyle = d.brow ?? ink; g.stroke(); }; if (d.falha === s) { peda(0, 9); peda(11, n); } else peda(0, n); g.restore();
   }
-  if (f.line > 0.05) { g.strokeStyle = ink; g.globalAlpha = f.line; g.lineWidth = 0.012; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 0.028 + ox, eyeY - 0.17); g.lineTo(s * 0.016 + ox, eyeY - 0.11); g.stroke(); } g.globalAlpha = 1; } // ruga entre as sobrancelhas
+  if (f.line > 0.05 && !R) { g.strokeStyle = ink; g.globalAlpha = f.line; g.lineWidth = 0.012; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 0.028 + ox, eyeY - 0.17); g.lineTo(s * 0.016 + ox, eyeY - 0.11); g.stroke(); } g.globalAlpha = 1; } // ruga entre as sobrancelhas
   if (d.wr) { g.strokeStyle = "rgba(70,50,130,0.55)"; g.lineWidth = 0.01; for (const s of [-1, 1]) { const p = S(s * 0.72, eyeY + 0.05); for (const k of [-0.03, 0.01, 0.05]) { g.beginPath(); g.moveTo(p.x, eyeY + 0.03 + k); g.lineTo(p.x + s * 0.045, eyeY + 0.02 + k * 1.6); g.stroke(); } const q = S(s * 0.36, eyeY + 0.2); g.beginPath(); g.moveTo(q.x, eyeY + 0.14); g.quadraticCurveTo(q.x + s * 0.03, eyeY + 0.22, q.x + s * 0.01, eyeY + 0.29); g.stroke(); } }
   if (d.nose) { g.strokeStyle = ink; g.lineWidth = 0.018; g.beginPath(); const nx = ox * 1.3; g.moveTo(nx - 0.012 * d.nose, eyeY + 0.05); g.quadraticCurveTo(nx + 0.06 * d.nose, eyeY + 0.13, nx - 0.018 * d.nose, eyeY + 0.13); g.stroke(); }
   // ---------------- boca ----------------
   if (d.amendoa) { g.strokeStyle = "rgba(96,64,150,0.75)"; g.lineWidth = 0.013; g.beginPath(); g.moveTo(ox * 1.2 - 0.024, eyeY + 0.098); g.quadraticCurveTo(ox * 1.2 + 0.002, eyeY + 0.118, ox * 1.2 + 0.03, eyeY + 0.094); g.stroke(); } // sombra embaixo do nariz
   if (d.pinta) { const q = S(d.pinta[0], d.pinta[1]); g.fillStyle = "#5a3018"; g.beginPath(); ell(g, q.x + ox * 0.4, d.pinta[1], 0.0105 * q.c + 0.002, 0.0115); g.fill(); }
   const M = S(f.mx * 0.5 + (d.bx ?? 0), d.my), mx = M.x + ox * 0.85, my = d.my + f.my * 0.08 - f.gy * 0.012, w = 0.2 * f.mw * lerpC(1, 0.55, f.mr), h = 0.31 * f.mo * lerpC(1, 1.12, f.mr);
+  if (R) R.boca(g, d, f, t, S); else {
   g.save(); g.translate(mx, my + h * (0.3 * Math.max(0, -f.mc) + 0.16 * f.mr * f.mo)); g.scale(M.c, 1);
   const yl = -f.mc * 0.055 - f.ms * -0.045 * 1 - h * 0.12 * f.mc, yr = -f.mc * 0.055 - f.ms * 0.06 - h * 0.12 * f.mc; // cantos
   if (f.mo < 0.07) {
@@ -142,7 +148,7 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
     }
     g.restore(); path(); g.lineWidth = 0.028; g.strokeStyle = ink; g.stroke();
   }
-  g.restore();
+  g.restore(); }
   if (d.stache) { g.fillStyle = d.stache; g.strokeStyle = ink; g.lineWidth = 0.016; const y0 = d.my - 0.055; g.beginPath(); g.moveTo(mx, y0 - 0.035); g.bezierCurveTo(mx + 0.09, y0 - 0.075, mx + 0.19, y0 - 0.02, mx + 0.2, y0 + 0.05); g.bezierCurveTo(mx + 0.12, y0 + 0.028, mx + 0.06, y0 + 0.05, mx, y0 + 0.018); g.bezierCurveTo(mx - 0.06, y0 + 0.05, mx - 0.12, y0 + 0.028, mx - 0.2, y0 + 0.05); g.bezierCurveTo(mx - 0.19, y0 - 0.02, mx - 0.09, y0 - 0.075, mx, y0 - 0.035); g.closePath(); g.fill(); g.stroke(); }
   if (f.puff > 0.05) { g.strokeStyle = ink; g.lineWidth = 0.014; g.globalAlpha = f.puff; for (const s of [-1, 1]) { const p = S(s * 0.62, d.my - 0.03); g.beginPath(); g.arc(p.x + ox, d.my - 0.02, 0.07, s > 0 ? -1.1 : Math.PI - 0.9, s > 0 ? 0.9 : Math.PI + 1.1); g.stroke(); } g.globalAlpha = 1; }
   if (f.vein > 0.05) { const [va, vy] = d.veia ?? [0.66, -0.25], v = S(va, vy); g.save(); g.translate(v.x, vy); g.scale(f.vein, f.vein); const dr = () => { for (let i = 0; i < 4; i++) { g.save(); g.rotate((i * Math.PI) / 2); g.beginPath(); g.moveTo(0.024, -0.082); g.quadraticCurveTo(0.026, -0.026, 0.082, -0.024); g.stroke(); g.restore(); } }; g.strokeStyle = "#7a1426"; g.lineWidth = 0.04; dr(); g.strokeStyle = "#f0384c"; g.lineWidth = 0.022; dr(); g.restore(); }
