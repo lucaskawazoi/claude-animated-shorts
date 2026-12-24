@@ -8,12 +8,15 @@ import { rnd } from "../../v4/num";
 type V3 = [number, number, number];
 const TAU = Math.PI * 2, N = 15, DIA = new THREE.Color(), NOITE = new THREE.Color("#3a4270");
 /** três tufos de couve-flor: barriga lilás embaixo, clara em cima à esquerda, franja rala em volta */
-const tufoT = (k: number) => desenho(`cs-tufo${k}`, 1, 1, 220, (g) => {
+export const tufoT = (k: number) => desenho(`cs-tufo${k}`, 1, 1, 220, (g) => {
   const bola = (x: number, y: number, r: number, c: string, a: number) => { const q = g.createRadialGradient(x, y, r * 0.15, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(0.55, `rgba(${c},${a * 0.62})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const L = Array.from({ length: 15 }, (_, i) => { const a = rnd(k * 31 + i * 3.1) * TAU, d = 0.25 * rnd(k * 17 + i * 5.3) ** 0.6; return [d * Math.cos(a), d * Math.sin(a), 0.09 + 0.09 * rnd(k * 7 + i * 7.7)]; });
   for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU + k, d = 0.29 + 0.07 * rnd(k + i * 2.7); bola(d * Math.cos(a), d * Math.sin(a), 0.05 + 0.07 * rnd(i * 3 + k), "214,202,222", 0.34); }
   for (const [x, y, r] of L) bola(x + 0.02, y + 0.035, r * 1.15, "186,172,204", 0.6); for (const [x, y, r] of L) bola(x - 0.018, y - 0.03, r * 0.82, "255,255,255", 0.62);
 });
+
+/** muitos tufos num desenho só, sempre de frente para a câmera; cada um com o seu giro. Quem manda no lugar e no tamanho é a matriz da cópia (fumaça do trem, vapor do apito) */
+export const nuvemTufo = (n: number, c: string) => { const m = new THREE.MeshBasicMaterial({ map: tufoT(1), transparent: true, depthWrite: false, opacity: 0.93, color: c }); m.onBeforeCompile = (s) => { s.uniforms.uNoite = UC.uNoite; s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "float gi = float(gl_InstanceID) * 2.399, cg = cos(gi), sg = sin(gi); vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(0., 0., 0., 1.); mvPosition.xy += mat2(cg, sg, -sg, cg) * position.xy * length(instanceMatrix[0].xyz) * 1.9; gl_Position = projectionMatrix * mvPosition;"); s.fragmentShader = "uniform float uNoite;\n" + s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.10, .13, .27), .86 * uNoite);"); }; m.customProgramCacheKey = () => "tufos"; const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), m, n); q.frustumCulled = false; q.renderOrder = 5; return q; };
 
 export const FumacaTufo: React.FC<{ p: V3; t: number; c?: string; s?: number; vento?: [number, number] }> = ({ p, t, c = "#fff4ee", s = 1, vento = [-0.5, 0.1] }) => {
   const m = React.useMemo(() => Array.from({ length: N }, (_, i) => new THREE.SpriteMaterial({ map: tufoT(i % 3), transparent: true, depthWrite: false })), []);
