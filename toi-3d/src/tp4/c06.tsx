@@ -5,6 +5,7 @@ import { Alguem } from "../cidade/gente";
 import { ABERTO } from "../cidade/lugares/casa-coisas";
 import { ancora } from "../cidade/mapa";
 import { CARTEIRO, MAE_BEBE, PASSANTES } from "../cidade/moradores";
+import { GUARDA } from "./guarda";
 import { HEROI } from "../elenco/gente";
 import { VOCE } from "../elenco/heroi";
 import { NoraE } from "../elenco/objetos-adultos";
@@ -25,7 +26,7 @@ import { Borboleta, Quatro, QuatroP, S_REAL } from "./corre";
 import { Pombo, Voa, bico } from "./pombos";
 import { Quase } from "./quase";
 import type { Cara } from "./rosto-bicho";
-import { Prox, T, Tf, blas } from "./tempo";
+import { Prox, T, Tf, blas, fala } from "./tempo";
 import { L, LuzCara, Papel, S, naCara, naRua, pl } from "./util4";
 
 type Anc = ReturnType<typeof ancora>;
@@ -130,6 +131,16 @@ const RE = 0.62, pes = -0.34 * 1.95 * VS, deVaca = (y: number, z: number): [numb
 const d2 = (c: Ctx) => { const u = c.tt, cede = sm(0.1, 1.1, u), cam = camA(E, [0.2, 0.95, 5.2], [0.68, 1.68, 0], 43), oY = 1.13 - 0.2 * cede, X = 1.55, dz = 0.98, [my, mz] = deVaca(oY, dz + pes), leva = (q: number): S => { const k = sm(0.1, 1.1, q); return { p: soma(seq(q, [[0, [F.susto, { shk: 0.4, m0: [0.5, 0.35, 0.1], m1: [0.5, 0.35, 0.1], h0: "aberta", h1: "aberta" }]], [0.34, [F.forca, { sweat: 1, blush: 0.6, m0: [0.42, 0.3, 0.1], m1: [0.42, 0.3, 0.1] }], 0.14], [0.9, [F.dor, { sweat: 1, blush: 0.9 }], 0.14]]), { ag: 0.75 * k, k0: 0.6 * k, k1: 0.6 * k, x: 0.012 * Math.sin(q * 52) * (0.4 + k), f0: [0.16 * k, 0, 0], f1: [0.16 * k, 0, 0] }), w: { pos: [X, 0, 0.35], ry: -0.05 } }; }; return feira(c, cam, <><Andor c={c} cam={cam} x={-0.75} z={-0.5} />{boneco(PASSANTES[1], leva, c, cam, 73, { q: 900 })}
   <group position={E.em([X, -0.1 * cede, 0.35 - dz])} rotation={[0, E.ry, 0]}><group rotation={[-RE - 0.03 * Math.sin(u * 9), 0, 0]}><Quatro e={VACA} s={VS} p={[0, 0, -pes]} ry={0} t={c.t} maos={[[-0.2, my, mz], [0.2, my, mz]]} cab={[0.42, -0.12, 0.1 * Math.sin(u * 5)]} f={{ sorri: 1, palp: sm(0.35, 0.5, u), sb: 0.7, gx: -0.4 }} ore={0.4} rabo={1.4} /></group></group><Papel c={E.em([0.6, 1.9, 0])} s={PETALA} t={c.t} n={46} k={0.06} /></>, { alvo: E.em([1.3, 1.5, 0.2]), foco: 4.8, faixa: 2.4, k: 0.6, r: 7, f: { modo: "festa", muda: noE({ mae: [-2.25, 0, -1.0], velhinho: [0.35, 0, -1.7], corredora: [-1.4, 0, -2.0], pintor: [3.0, 0, -0.9], chapeu: [2.75, 0, 0.3] }), sem: ["carteiro", "banana"] } }); };
 
+// 6.8c · quem te levanta é o guarda: a câmera desce do seu punho no alto até o bigode dele
+const GDA: V3 = [0.1, 0, 0], pulaG = (u: number) => 0.06 * Math.abs(Math.sin(u * 6.6)), noOmbro = (u: number, f: PoseP): S => ({ p: soma({ ...REST, ...f, f0: [0.42, 0.42, 0.62], f1: [0.42, 0.42, 0.62], k0: 0.5, k1: 0.5 }, { cr: 0.05 * Math.sin(u * 6.6) }), w: { pos: [GDA[0], 1.06 + 1.3 * pulaG(u), GDA[2] - 0.2], ry: 0 } });
+const guarda = (u: number, f: PoseP): S => ({ p: soma({ ...REST, ...f, m0: [0.02, 0.36, 0.5], m1: [0.02, 0.36, 0.5], h0: "punho", h1: "punho" }, { y: pulaG(u), ag: 0.08 * Math.abs(Math.cos(u * 6.6)) }), w: { pos: GDA, ry: 0 } });
+const festao = noE({ mae: [-1.35, 0, -0.7], velhinho: [-2.2, 0, -1.3], corredora: [1.35, 0, -0.75], pintor: [2.5, 0, -1.0], chapeu: [-0.75, 0, -1.7] });
+const d2c = (c: Ctx) => { const g = T("6.8n1", "guarda") - (c.t - c.tt), e = sm(0.25, g + 0.05, c.tt), cam = camA(E, [mix(0.3, 0.16, e), mix(2.0, 1.3, e), mix(3.3, 3.5, e)], [0.1, mix(2.2, 1.5, e), 0], 36); return feira(c, cam, <>{boneco(GUARDA, (u) => guarda(u, seq(u, [[0, [F.sorriso, { np: -0.1 }]], [g, [F.gargalha, { np: -0.12, tears: 0.6, blush: 0.5 }], 0.14]])), c, cam, 74, { q: 1300 })}<Eu c={c} cam={cam} f={(u) => na(E, noOmbro(u, seq(u, [[0, [F.gargalha, { m0: M.altoV, m1: M.altoV, h0: "punho", h1: "punho", np: -0.1 }]], [g - 0.2, [F.espanto, { np: 0.42, m0: [0.5, 0.2, 0.3], m1: [0.5, 0.2, 0.3], h0: "aberta", h1: "aberta" }], 0.18]])))} q={1300} seed={6} /><Papel c={E.em([0.1, 1.9, 0])} s={PETALA} t={c.t} n={46} k={0.06} /></>, { alvo: E.em([0.1, 1.4, 0]), foco: 2.9, faixa: 1.6, k: 0.6, r: 6, f: { modo: "festa", muda: festao } }); };
+// 6.8d · «eu só perguntei»
+const d2d = (c: Ctx) => { const p = T("6.8n2", "perguntei") - (c.t - c.tt), cam = camA(E, [0.45 - 0.05 * c.tt, 1.82, 3.1 - 0.08 * c.tt], [0.14, 1.84, -0.1], 34); return feira(c, cam, <>{boneco(GUARDA, (u) => guarda(u * 0.5, { ...F.gargalha, np: -0.3, nr: 0.16, gx: 0.2, gy: 0.9 }), c, cam, 74, { q: 1300 })}<Eu c={c} cam={cam} f={(u) => na(E, noOmbro(u * 0.5, seq(u, [[0, [F.prosa, { tu: 0.5, m0: M.peito, m1: [0.5, -0.1, 0.4], h0: "aberta", h1: "aberta", ny: -0.2 }]], [p, [F.nervoso, { m0: M.peito, m1: [0.62, 0.1, 0.35], h0: "aberta", h1: "aberta", ny: 0.25, nr: 0.1 }], 0.16]])))} q={1500} seed={6} diz={fala("6.8n2")} /><Papel c={E.em([0.1, 1.9, -0.4])} s={PETALA} t={c.t} n={26} k={0.045} /></>, { alvo: E.em([0.14, 1.6, 0]), foco: 2.7, faixa: 1.0, boke: 1.8, k: 0.62, r: 5, f: { modo: "festa", muda: festao } }); };
+// 6.8e · ninguém acredita: a mesma sobrancelha em quatro caras, e uma é da vaca
+const d2e = (c: Ctx) => { const u = c.tt, nao = 0.3 * Math.sin(u * 11) * Math.exp(-u * 0.8), cam = camA(E, [0.0, 1.16, 3.1 - 0.15 * u], [0.0, 1.06, 0], 34), cara = (x: number, z: number, ry: number, k: number) => (q: number): S => ({ p: { ...REST, ...F.sagaz, ny: 0.3 * Math.sin(q * 11 + k) * Math.exp(-q * 0.8), np: -0.05, o0: 0.35, o1: 0.7, b1: 0.9, b0: -0.2, m0: M.cruz, m1: M.cruzB, gy: 0.4 } as Pose, w: { pos: [x, 0, z], ry } }); return feira(c, cam, <>{boneco(GUARDA, cara(-0.42, 0.1, 0.12, 0), c, cam, 74, { q: 1300 })}{boneco(PASSANTES[5], cara(-1.15, -0.25, 0.25, 0.3), c, cam, 82)}{boneco(CARTEIRO, cara(0.42, -0.2, -0.1, 0.5), c, cam, 72)}<Vaca p={E.em([2.2, 0, -2.2])} ry={E.ry - 0.3} t={c.t} cab={[0.05, nao, 0.05]} f={{ palp: 0.45, sb: 0.9, si: 0.4, sorri: 0.5, gy: 0.4 }} ore={0.3} rabo={0.5} /></>, { alvo: E.em([0, 1.1, 0]), foco: 3.0, faixa: 1.6, k: 0.6, r: 5, f: { modo: "olha", alvo: E.em([0, 1.6, 3]), muda: noE({ mae: [-2.0, 0, -1.4], velhinho: [-0.7, 0, -1.6], corredora: [0.3, 0, -1.9], pintor: [2.7, 0, -1.4], chapeu: [-2.7, 0, -0.9] }), sem: ["carteiro"] } }); };
+
 // 6.9 · a dona Nora abre caminho, um para cada lado
 const fNora = (f: (u: number) => S) => (u: number) => na(E, f(u));
 const NoraS: React.FC<{ c: Ctx; cam: Cam; f: (u: number) => S; q?: number }> = ({ c, cam, f, q = 1300 }) => <NoraE at={L(c, fNora(f))} t={c.t} t0={c.t - c.tt} cam={cam.p} q={q} />;
@@ -204,7 +215,7 @@ export const C06: Plano4[] = [
   pl("6.4", antes("6.4"), a8), pl("6.4b", T("6.4", "vaca") + 0.14, a9),
   pl("6.5", antes("6.5"), b1), pl("6.5b", T("6.5", "quatro") - 0.06, b2), pl("6.5c", T("6.5", "para") - 0.14, b3),
   pl("6.6", antes("6.6"), b4), pl("6.6b", T("6.6", "de") + 0.12, b5), pl("6.7", antes("6.7"), b6),
-  pl("6.8", antes("6.8"), d1), pl("6.8b", T("6.8", "carrega") - 0.05, d2),
+  pl("6.8", antes("6.8"), d1), pl("6.8b", T("6.8", "carrega") - 0.05, d2), pl("6.8c", T("6.8n1") - 0.12, d2c), pl("6.8d", T("6.8n2") - 0.12, d2d), pl("6.8e", T("6.8n3") - 0.12, d2e),
   pl("6.9", antes("6.9"), d3), pl("6.9b", T("6.9", "fala") + 0.02, d4), pl("6.9c", T("6.9", "agradecer") - 0.1, d5), pl("6.10", antes("6.10"), d6),
   pl("6.11", antes("6.11"), e1), pl("6.12", antes("6.12"), e2), pl("6.13", antes("6.13"), e3), pl("6.13b", T("6.13", "faz") - 0.2, e4),
   pl("6.15", antes("6.15", 0.03), g1), pl("6.16", antes("6.16"), g2), pl("6.17", antes("6.17"), g3), pl("6.18", antes("6.18"), g4),
