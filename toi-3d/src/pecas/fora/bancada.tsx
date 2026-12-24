@@ -10,9 +10,11 @@ import { B as flores } from "./flores";
 import { B as escada } from "./escada";
 import { B as casa } from "./casa";
 import { B as pe } from "./pe";
+import { B as alcapao } from "./alcapao";
 /** uma linha por peça; medidas, `nova` e `hoje` moram no arquivo da peça */
 export const PECAS: Peca[] = [
   { nome: "parede", ...parede.parede },
+  { nome: "alcapao", ...alcapao.alcapao },
   { nome: "portafora", ...parede.portafora },
   { nome: "porta2", ...parede.porta2 },
   { nome: "janelafora", ...janela.janelafora },
