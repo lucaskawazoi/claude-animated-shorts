@@ -35,6 +35,6 @@ export const PECAS: Peca[] = [
   { nome: "sofavelho", cx: [1.95, 0.9, 0.9], alto: 0.24, ry: 0.4, nova: ({ t }) => <SofaVelho t={t} /> },
   { nome: "ferrovelhomiudo", cx: [3.6, 1.2, 0.9], alto: 0.2, ry: 0.1, nova: ({ t }) => <><FogaoVelho p={[-1.35, 0, 0]} r={[0, 0.3, 0]} abre={0.25} /><BicicletaTorta p={[-0.2, 0, 0]} t={t} /><Placa p={[0.95, 0.55, -0.2]} r={[-0.1, -0.1, 1.1]} /><Bacia p={[0.95, 0, 0.35]} /><Panela p={[1.45, 0, 0.3]} /><Tampa p={[1.62, 0.13, 0.02]} r={[1.2, 0, -0.2]} /></> },
   { nome: "sucata", cx: [4.7, 3.4, 4.7], c: [0, 3.3, 0], alto: -0.08, ry: 0.2, nova: ({ t }) => <group position={[0, 4.6, 0]}><ImaNovo t={t} /><Sucata t={t} /></group> },
-  { nome: "sucataatras", cx: [4.7, 3.4, 4.7], c: [0, 3.3, 0], alto: -0.3, ry: 2.6, nova: ({ t }) => <group position={[0, 4.6, 0]}><ImaNovo t={t} /><Sucata t={t} /></group> },
+  { nome: "sucataatras", cx: [4.7, 3.4, 4.7], c: [0, 3.3, 0], alto: -0.08, ry: 0.2, nova: ({ t }) => <group position={[0, 4.6, 0]} rotation={[0, 2.6, 0]}><ImaNovo t={t} /><Sucata t={t} /></group> },
   { nome: "sucatavao", cx: [2.6, 1.7, 1], c: [0, 3.75, 0.6], alto: 0.02, ry: 0.0, nova: ({ t }) => <group position={[0, 4.6, 0]}><ImaNovo t={t} /><Sucata t={t} /></group> },
 ];
