@@ -11,6 +11,10 @@ import { GIL, TURMA } from "./elenco";
 import { Cx, Mochila, chaoM } from "./mundo";
 import { espalha, noMundo, useTela } from "./coisas-l1";
 import { Cam } from "./palco";
+import { arte2 } from "../pecas/arte";
+import { LousaNova } from "../pecas/aula/lousa";
+import { MesaGilNova } from "../pecas/aula/mesa";
+import { SalaNova } from "../pecas/aula/sala";
 
 export const SALA = { X: 5, Z: 4.5, H: 3.4 };
 /** centros das três janelas (z), largura, peitoril e verga */
@@ -88,7 +92,7 @@ export const pintaLousa = (g: G, e: EstLousa, t: number, extra?: (g: G) => void)
   extra?.(g); };
 const fundoL = () => desenho("lousa-fundo", LW, LH, 300, (g) => { const x = g as unknown as CanvasRenderingContext2D; x.fillStyle = "#256b57"; x.fillRect(-3, -1, 6, 2); for (let i = 0; i < 26; i++) { x.globalAlpha = 0.05 + 0.05 * rnd(i); x.strokeStyle = i % 3 ? "#cfeadd" : "#123f34"; x.lineWidth = 0.1 + 0.16 * rnd(i + 5); x.beginPath(); const a = -2.6 + 5.2 * rnd(i * 2 + 1), b = -0.8 + 1.6 * rnd(i * 7 + 2); x.moveTo(a - 0.7, b); x.quadraticCurveTo(a, b + 0.3 * (rnd(i) - 0.5), a + 0.7, b + 0.1); x.stroke(); } x.globalAlpha = 1; });
 /** a lousa na parede da frente. `e` = estado do desenho; `extra(g)` pinta por cima (metros, y para baixo, origem no meio) */
-export const Lousa: React.FC<{ e?: Partial<EstLousa>; t: number; extra?: (g: G) => void; children?: React.ReactNode }> = ({ e, t, extra, children }) => { const W = 2600, H = 850, k = W / LW, tex = useTela(W, H, (g) => { const x = g as unknown as CanvasRenderingContext2D, f = fundoL().image as HTMLCanvasElement; x.drawImage(f, 0, 0, W, H); x.setTransform(k, 0, 0, k, W / 2, H / 2); pintaLousa(g, { ...L0, ...e }, t, extra); });
+const LousaVelha: React.FC<{ e?: Partial<EstLousa>; t: number; extra?: (g: G) => void; children?: React.ReactNode }> = ({ e, t, extra, children }) => { const W = 2600, H = 850, k = W / LW, tex = useTela(W, H, (g) => { const x = g as unknown as CanvasRenderingContext2D, f = fundoL().image as HTMLCanvasElement; x.drawImage(f, 0, 0, W, H); x.setTransform(k, 0, 0, k, W / 2, H / 2); pintaLousa(g, { ...L0, ...e }, t, extra); });
   return (<group position={LOUSA}><mesh material={React.useMemo(() => new THREE.MeshBasicMaterial({ map: tex }), [tex])}><planeGeometry args={[LW, LH]} /></mesh>
     {[[0, LH / 2 + 0.06, LW + 0.24, 0.12], [0, -LH / 2 - 0.06, LW + 0.24, 0.12]].map(([a, b, c, d], i) => <Cx key={i} s={[c, d, 0.09]} p={[a, b, 0]} c="#c98a4c" rd={0.03} />)}{[-1, 1].map((s) => <Cx key={s} s={[0.12, LH, 0.09]} p={[s * (LW / 2 + 0.06), 0, 0]} c="#c98a4c" rd={0.03} />)}
     <Cx s={[LW * 0.96, 0.05, 0.14]} p={[0, -LH / 2 - 0.13, 0.06]} c="#a86c36" rd={0.02} />{[[-1.9, "#ffffff"], [-1.72, GIZ.azul], [-1.5, GIZ.amarelo], [1.3, GIZ.rosa], [1.5, GIZ.verde], [2.1, "#ffffff"]].map(([a, c], i) => <TM key={i} geo={GEO.capo} c={c as string} p={[a as number, -LH / 2 - 0.085, 0.08]} r={[0, 0.2 * i, PI / 2]} s={[0.035, 0.06, 0.035]} ol={0.7} />)}<Cx s={[0.24, 0.07, 0.09]} p={[0.7, -LH / 2 - 0.07, 0.07]} c="#e2574c" rd={0.02} /><Cx s={[0.24, 0.03, 0.09]} p={[0.7, -LH / 2 - 0.105, 0.07]} c="#5b5f7a" rd={0.01} />{children}</group>); };
@@ -166,7 +170,7 @@ export type SalaP = { t: number; e?: Partial<EstLousa>; extra?: (g: G) => void; 
 /** o canto do esqueleto de ciências */
 export const OSSO_P: V3 = [-4.2, 0, 3.75], PARADO: Pose = seq(1, [[0, {}]]);
 /** a sala vazia, com tudo o que é dela. `e`/`extra` = lousa; `treme` 0..1 vidros; `fora` = o que se vê pelas janelas (mundo); `sol` 0..1 = manchas de sol no chão; `porta` rad aberta */
-export const Sala: React.FC<SalaP> = ({ t, e, extra, treme = 0, fora, sol = 1, semFrente, semFundo, semDir, semEsq, semTeto, semMesa, semOsso, porta = 0, cortina = 0, children }) => { const PL = (w: number, k: string, p: V3, ry: number, ex?: (g: G) => void) => <mesh position={p} rotation={[0, ry, 0]} material={toonM("#ffffff", "soft", papel(k, w, ex))} receiveShadow><planeGeometry args={[w, 3.4]} /></mesh>;
+const SalaVelha: React.FC<SalaP> = ({ t, e, extra, treme = 0, fora, sol = 1, semFrente, semFundo, semDir, semEsq, semTeto, semMesa, semOsso, porta = 0, cortina = 0, children }) => { const PL = (w: number, k: string, p: V3, ry: number, ex?: (g: G) => void) => <mesh position={p} rotation={[0, ry, 0]} material={toonM("#ffffff", "soft", papel(k, w, ex))} receiveShadow><planeGeometry args={[w, 3.4]} /></mesh>;
   return (<><mesh rotation={[-PI / 2, 0, 0]} receiveShadow material={chaoM("#ffffff", chaoT())}><planeGeometry args={[10, 9]} /></mesh>
     {sol > 0.01 ? JAN.map((z) => <mesh key={z} position={[-3.3, 0.006, z + 0.45]} rotation={[-PI / 2, 0, 0]} renderOrder={1}><planeGeometry args={[2.1, 1.75]} /><meshBasicMaterial map={manchaT()} transparent opacity={0.5 * sol} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>) : null}
     {semFrente ? null : <>{PL(10, "frente", [0, 1.7, -4.5], 0)}<Cx s={[7.4, TAB, 2.35]} p={[0.3, TAB / 2, -3.33]} c="#c98a4c" rd={0.03} /><Cx s={[7.42, 0.05, 0.05]} p={[0.3, TAB - 0.02, -2.16]} c="#ffd76a" rd={0.02} ol={0.7} /><Lousa e={e} t={t} extra={extra} /><Relogio2 p={[3.35, 2.75, -4.42]} t={t} />{espalha(10, (i) => <group key={i} position={[-3.95 + i * 0.4, 3.17, -4.46]}><Cx s={[0.34, 0.26, 0.03]} c={["#ff8a5c", "#5cc48a", "#6fa8ff", "#ffd23c", "#e79cff"][i % 5]} rd={0.03} ol={0.7} /><mesh position={[0, 0, 0.018]}><planeGeometry args={[0.24, 0.22]} /><meshBasicMaterial map={numT(i + 1)} transparent /></mesh></group>)}</>}
@@ -178,7 +182,7 @@ export const Sala: React.FC<SalaP> = ({ t, e, extra, treme = 0, fora, sol = 1, s
     {semMesa ? null : <MesaGil />}{children}</>); };
 export const TAB = 0.18, MESA: V3 = [2.05, TAB, -2.75];
 /** a mesa do professor: tampo em y 0,8; ele fica atrás (z − 0,62), olhando para +z */
-export const MesaGil: React.FC<{ children?: React.ReactNode }> = ({ children }) => (<group position={MESA}><Cx s={[1.7, 0.07, 0.78]} p={[0, 0.8, 0]} c="#c57f42" rd={0.03} /><Cx s={[1.56, 0.66, 0.06]} p={[0, 0.44, 0.32]} c="#e3a052" rd={0.03} />{[-0.52, 0, 0.52].map((x) => <Cx key={x} s={[0.42, 0.46, 0.03]} p={[x, 0.45, 0.355]} c="#efb468" rd={0.04} ol={0.7} />)}{[-1, 1].map((s) => <Cx key={s} s={[0.08, 0.78, 0.66]} p={[s * 0.76, 0.39, 0]} c="#b56f36" rd={0.02} />)}
+const MesaGilVelha: React.FC<{ children?: React.ReactNode }> = ({ children }) => (<group position={MESA}><Cx s={[1.7, 0.07, 0.78]} p={[0, 0.8, 0]} c="#c57f42" rd={0.03} /><Cx s={[1.56, 0.66, 0.06]} p={[0, 0.44, 0.32]} c="#e3a052" rd={0.03} />{[-0.52, 0, 0.52].map((x) => <Cx key={x} s={[0.42, 0.46, 0.03]} p={[x, 0.45, 0.355]} c="#efb468" rd={0.04} ol={0.7} />)}{[-1, 1].map((s) => <Cx key={s} s={[0.08, 0.78, 0.66]} p={[s * 0.76, 0.39, 0]} c="#b56f36" rd={0.02} />)}
   <TM geo={GEO.sph} c="#ff5d55" p={[-0.68, 0.895, 0.12]} s={0.13} /><Seg a={[-0.68, 0.95, 0.12]} b={[-0.66, 1.0, 0.12]} r={0.008} c="#8a5636" /><TM geo={GEO.sph} c="#5cc46a" p={[-0.635, 0.985, 0.12]} r={[0, 0, 0.5]} s={[0.06, 0.02, 0.03]} ol={0.6} /><TM geo={GEO.cyl} c="#4d8df0" p={[0.7, 0.89, -0.12]} s={[0.12, 0.13, 0.12]} />{[-0.03, 0.02, 0.04].map((x, i) => <Lapis key={i} p={[0.7 + x, 1.0, -0.12 + 0.02 * i]} r={[0.1 * i, 0, -0.16 + 0.16 * i]} c={["#ff7d6e", "#ffc93c", "#5cc48a"][i]} />)}{children}</group>);
 const manchaT = () => desenho("mancha-sol", 2.1, 1.75, 120, (g) => { const x = g as unknown as CanvasRenderingContext2D; x.fillStyle = "rgba(255,214,120,0.55)"; x.beginPath(); x.moveTo(-1.0, -0.8); x.lineTo(0.62, -0.8); x.lineTo(1.0, 0.8); x.lineTo(-0.62, 0.8); x.closePath(); x.fill(); });
 const numT = (n: number) => desenho(`num-${n}`, 0.24, 0.22, 500, (g) => { const x = g as unknown as CanvasRenderingContext2D; x.save(); x.scale(0.01, 0.01); x.font = "800 19px Baloo"; x.textAlign = "center"; x.fillStyle = "#ffffff"; x.strokeStyle = INK; x.lineWidth = 2.6; x.lineJoin = "round"; x.strokeText(String(n), 0, 6.5); x.fillText(String(n), 0, 6.5); x.restore(); });
@@ -195,3 +199,8 @@ const COR = ["#ff9f6e", "#6fc4ff", "#ffd86b", "#8fdc9a", "#c9a4ff"], CAB = ["#5a
 /** aluno i: os dez da TURMA e, a partir daí, os mesmos com outra roupa e outro cabelo (Ravi derivado sai sem óculos) */
 export const aluno = (i: number): Def => { const b = TURMA[(i * 3 + 1) % 10]; return i < 10 ? b : ({ ...b, id: `${b.id}-b`, top: COR[i % 5], hairC: CAB[(i * 2) % 5], hairD: "#2a2036", band: COR[(i + 2) % 5], glasses: undefined } as Def); };
 export const CARA_DE_AULA = (i: number) => [F.neutro, F.sorriso, F.tedio, F.alegre, F.sagaz][i % 5];
+
+// ---------------- a chave da arte nova (peças em src/pecas/aula) ----------------
+export const Lousa: React.FC<{ e?: Partial<EstLousa>; t: number; extra?: (g: G) => void; children?: React.ReactNode }> = (p) => (arte2() ? <LousaNova {...p} /> : <LousaVelha {...p} />);
+export const Sala: React.FC<SalaP> = (p) => (arte2() ? <SalaNova {...p} /> : <SalaVelha {...p} />);
+export const MesaGil: React.FC<{ children?: React.ReactNode }> = (p) => (arte2() ? <MesaGilNova {...p} /> : <MesaGilVelha {...p} />);

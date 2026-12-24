@@ -14,7 +14,7 @@ const forma: Forma = (x, y, z, p, o) => { antes(x, y, z, p, o); const t = cl(-y)
 export const ROSTO: Rosto = {
   olho: { th: 0.318, w: 0.09, h: 0.1, ci: 0.012, co: 0.02, pico: 0.05, cheio: 0.8, fundo: 0.6, fcheio: 0.75, irx: 0.064, iry: 0.086, ix: 0, cor: "#4fae7c", lc: 0.026, lb: 0.007, capuz: 0.2, vinco: [0.018, 0.0085], saco: [0.028, 0.0095, 0.85], feliz: [0.55, 0.3] },
   sobr: { l: 0, g: [0, 0, 0], arco: 0, pico: 0.5, y: 0, cor: "#000" }, // a dele é de fios, em `gil-corpo`
-  boca: { w: 0.62, lw: 0.02, afina: 0.5, x: 0.09, y: 0.024, min: 0.05, canto: [0.034, 0], dente: { h: 0.7, n: 8 } },
+  boca: { w: 0.62, lw: 0.02, afina: 0.5, x: 0.06, y: 0.084, min: 0.05, canto: [0.034, 0], dente: { h: 0.7, n: 8 } },
   linhas: [
     { par: true, w: 0.0095, p: [[0.2, 0.13], [0.36, 0.19], [0.43, 0.28], [0.41, 0.36]], q: (f, w, s) => 0.7 + 0.3 * f.boch * (s > 0 ? 1 : 0) }, // sulco do nariz ao queixo
     { w: 0.0085, p: [[0.52, 0.16], [0.57, 0.23], [0.55, 0.31]], q: (f, w) => w.ri * 1.2 }, // a prega do riso: só do lado que sabe
@@ -27,15 +27,15 @@ export const ROSTO: Rosto = {
     // uma sobrancelha sempre um andar acima
     c.b1 += 0.34 * par; c.b0 -= 0.12 * par; c.a1 += 0.05 * par; if (viu < 0.5 && Math.abs(c.gy) < 0.05) c.gy -= 0.28 * (1 - viu * 2) * (1 - w.me);
     // ri com um canto só, e quase nada
-    c.ms = mix(c.ms, 1.25, 0.95 * w.ri); c.mc *= 1 - 0.45 * w.ri; c.mx += 0.22 * w.ri * (1 - w.gar); c.mw *= 1 + 0.35 * w.ri; vai(c, "o1", 0.42, w.ri * (c.o1 > 0.1 ? 0.7 : 0)); vai(c, "lb", 0.35, w.ri * 0.7); c.mo *= 1 - 0.55 * w.gar; c.boch = w.ri;
+    c.ms = mix(c.ms, 1.25, 0.95 * w.ri); c.mc *= 1 - 0.45 * w.ri; c.mx += 0.22 * w.ri * (1 - w.gar); c.mw *= 1 + 0.35 * w.ri; vai(c, "o1", 0.6, w.ri * (c.o1 > 0.1 ? 0.7 : 0)); vai(c, "lb", 0.2, w.ri * 0.7); c.mo *= 1 - 0.55 * w.gar; c.boch = w.ri;
     // susto: a persiana sobe inteira
     vai(c, "shk", 0.3, w.su); vai(c, "o0", 1.3, w.su); vai(c, "o1", 1.3, w.su); vai(c, "mo", 0.3, w.su); vai(c, "mw", 0.5, w.su); vai(c, "mr", 0.9, w.su);
     // raiva: não abre a boca; a linha dela fica mais curta e mais reta
     vai(c, "mw", 0.42, w.ra); vai(c, "mc", -0.25, w.ra); vai(c, "te", 0, w.ra * 0.0); vai(c, "o0", 0.5, w.ra); vai(c, "o1", 0.5, w.ra);
     // mentira: confere a hora
-    vai(c, "gx", -0.95, w.me); vai(c, "gy", -0.95, w.me); vai(c, "o0", 0.55, w.me); vai(c, "o1", 0.62, w.me); vai(c, "mc", 0, w.me); vai(c, "ms", 0, w.me); vai(c, "mw", 0.3, w.me); vai(c, "b0", 0.5, w.me); vai(c, "b1", 0.5, w.me); c.aperta = 0.55 * w.me;
+    vai(c, "gx", -0.9, w.me); vai(c, "gy", -0.45, w.me); vai(c, "o0", 0.78, w.me); vai(c, "o1", 0.84, w.me); vai(c, "mc", 0, w.me); vai(c, "ms", 0, w.me); vai(c, "mw", 0.3, w.me); vai(c, "b0", 0.5, w.me); vai(c, "b1", 0.5, w.me); c.aperta = 0.55 * w.me;
     // vergonha: a persiana desce toda e a boca treme de um lado
-    vai(c, "o0", 0.28, w.ve); vai(c, "o1", 0.28, w.ve); vai(c, "gy", -0.9, w.ve); vai(c, "mv", 0.45, w.ve); c.blush *= 1 - 0.3 * w.ve; },
+    vai(c, "o0", 0.46, w.ve); vai(c, "o1", 0.46, w.ve); vai(c, "gy", -0.65, w.ve); vai(c, "mv", 0.45, w.ve); c.blush *= 1 - 0.3 * w.ve; },
 };
 const jeito = cara(ROSTO), Velho = CORPO.Extras!;
 const Extras: NonNullable<Pessoa["Extras"]> = (r) => { const x = React.useContext(AdGilCtx), c = jeito(r.p), w = pesos(r.p), p = { ...r.p, ...c } as Pose, bg = x.bigode ?? [0, 0];

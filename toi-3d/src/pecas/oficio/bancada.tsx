@@ -13,6 +13,7 @@ import { CaixaFerramenta, MarteloNovo } from "./ferramenta";
 import { LanternaNova } from "./lanterna";
 import { GiganteNovo } from "./gigante";
 import { BaldeNovo, RegadorNovo } from "./balde";
+import { DespertadorNovo } from "./despertador";
 import { CornetaNova, TamborNovo } from "./banda";
 /** cada peça mora no seu arquivo; aqui só a linha dela */
 export const PECAS: Peca[] = [
@@ -28,4 +29,6 @@ export const PECAS: Peca[] = [
   { nome: "regador", cx: [0.56, 0.42, 0.26], c: [0.1, 0.2, 0], nova: () => <RegadorNovo p={[0, 0.38, 0]} /> },
   { nome: "corneta", cx: [0.8, 0.26, 0.22], c: [-0.07, 0.14, 0], ry: -0.5, nova: () => <CornetaNova /> },
   { nome: "tambor", cx: [0.3, 0.17, 0.3], nova: () => <TamborNovo /> },
+  { nome: "despertador", cx: [0.16, 0.21, 0.09], ry: 0.3, nova: () => <DespertadorNovo h={6} m={0} t={1.2} /> },
+  { nome: "despertador-costas", cx: [0.16, 0.21, 0.09], ry: 3.5, nova: () => <DespertadorNovo h={6} m={0} t={1.2} toca={1} /> },
 ];
