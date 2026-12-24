@@ -117,13 +117,13 @@ float gR_, gMe_, gAO_; vec3 gNo_;`;
 // por eixo do fio: base (T, B) de cada um dos três lados
 const EIXO: Record<number, [string, string][]> = { 1: [["0,0,1", "0,1,0"], ["1,0,0", "0,0,1"], ["1,0,0", "0,1,0"]], 0: [["0,0,1", "0,1,0"], ["0,0,1", "1,0,0"], ["0,1,0", "1,0,0"]], 2: [["0,1,0", "0,0,1"], ["1,0,0", "0,0,1"], ["1,0,0", "0,1,0"]] };
 const FS = (e: number, porUV: boolean) => /* glsl */ `#include <color_fragment>
-  { float se = sE + vSe; vec3 nO = normalize(vON), b = pow(abs(nO), vec3(5.)); b /= dot(b, vec3(1.)); vec3 q = vOP / mM; vec3 off = vec3(fract(se * 7.13), fract(se * 3.71), fract(se * 5.37));
+  { float se = sE + vSe; vec3 nO = normalize(vON), b = pow(abs(nO), vec3(5.)); b /= dot(b, vec3(1.)); vec3 bk = b, q = vOP / mM; vec3 off = vec3(fract(se * 7.13), fract(se * 3.71), fract(se * 5.37));
   ${porUV ? "vec2 u0 = vUvP * uVm / mM + off.xy, u1 = u0, u2 = u0; b = vec3(1., 0., 0.);" : EIXO[e].map(([t, bb], i) => `vec2 u${i} = vec2(dot(q, vec3(${t})), dot(q, vec3(${bb}))) + off.${["xy", "yz", "zx"][i]};`).join(" ")}
   vec3 c = texture2D(tC, u0).rgb * b.x + texture2D(tC, u1).rgb * b.y + texture2D(tC, u2).rgb * b.z, m = texture2D(tM, u0).rgb * b.x + texture2D(tM, u1).rgb * b.y + texture2D(tM, u2).rgb * b.z;
   vec2 n0 = texture2D(tN, u0).xy * 2. - 1., n1 = texture2D(tN, u1).xy * 2. - 1., n2 = texture2D(tN, u2).xy * 2. - 1.;
   ${porUV ? "gNo_ = vec3(n0, 0.) * nF;" : `gNo_ = ((vec3(${EIXO[e][0][0]}) * n0.x + vec3(${EIXO[e][0][1]}) * n0.y) * b.x + (vec3(${EIXO[e][1][0]}) * n1.x + vec3(${EIXO[e][1][1]}) * n1.y) * b.y + (vec3(${EIXO[e][2][0]}) * n2.x + vec3(${EIXO[e][2][1]}) * n2.y) * b.z) * nF;`}
   // marcas de uso: mancha de mão, risco, nuvem — em outra escala, para não repetir com a textura
-  vec3 qk = vOP / .47 + off.zxy; vec3 k = texture2D(tK, qk.zy).rgb * b.x + texture2D(tK, qk.xz).rgb * b.y + texture2D(tK, qk.xy).rgb * b.z; float nu = texture2D(tK, qk.xy * .31 + qk.z * .23).b;
+  vec3 qk = vOP / .47 + off.zxy; vec3 k = texture2D(tK, qk.zy).rgb * bk.x + texture2D(tK, qk.xz).rgb * bk.y + texture2D(tK, qk.xy).rgb * bk.z; float nu = texture2D(tK, qk.xy * .31 + qk.z * .23).b;
   // curvatura: quina para fora gasta e clareia, canto para dentro junta sombra
   vec3 nG = normalize(vNormal), pV = -vViewPosition, dx = dFdx(pV), dy = dFdy(pV); float px = max(length(dx), length(dy)), cv = (dot(dFdx(nG), dx) + dot(dFdy(nG), dy)) / (dot(dx, dx) + dot(dy, dy) + 1e-9); float perto = 1. - smoothstep(.003, .011, px), qu = smoothstep(18., 95., cv) * perto, ca = smoothstep(-14., -90., cv) * perto;
   diffuseColor.rgb *= pow(clamp(c * 2., .02, 3.), vec3(2.2 * cF)); diffuseColor.rgb *= 1. + gV * ((nu - .5) * 1.5 + (k.b - .5) * .5); diffuseColor.rgb *= 1. + .10 * qu * min(gG * 2., 1.) - .38 * ca;
