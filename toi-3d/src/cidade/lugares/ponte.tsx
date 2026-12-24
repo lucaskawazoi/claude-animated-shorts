@@ -9,6 +9,7 @@ import { MAE } from "../../tp2b/gente";
 import { Pombo } from "../../v4/coisas-l1";
 import { PomboVoa } from "../../v4/lugar-rua";
 import { Alguem, At } from "../gente";
+import { arte2 } from "../../pecas/arte";
 import { Repete } from "../malhas";
 import type { LugarDef, PV } from "../lugar";
 import { PASSANTES } from "../moradores";
@@ -106,6 +107,6 @@ const lanterna = (on: boolean) => (o: Obra) => { o.cil([0, -0.16, 0], 0.09, 0.09
 const manchaT = (() => { let m: THREE.DataTexture | undefined; return () => (m ??= (() => { const n = 64, d = new Uint8Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const r = Math.min(1, Math.hypot(i / 31.5 - 1, j / 31.5 - 1)), q = Math.round(255 * (0.5 + 0.5 * Math.cos(PI * r)) ** 1.6); d.set([q, q, q, 255], (j * n + i) * 4); } const t = new THREE.DataTexture(d, n, n); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })()); })();
 let MANCHA: THREE.MeshBasicMaterial | undefined; const LuzDaAgua: React.FC<{ t: number }> = ({ t }) => <>{([[-19.5, -3.6, 6.5], [-15.6, -1.4, 5], [-11.2, -4.0, 6], [-7.4, -1.8, 5.4], [-23.4, -1.6, 5]] as const).map(([x, z, r], i) => <mesh key={i} material={(MANCHA ??= new THREE.MeshBasicMaterial({ map: manchaT(), color: "#ffe2ae", transparent: true, opacity: 0.17, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))} position={[x + 0.5 * Math.sin(t * 0.7 + i * 2), VIGA - 0.035 - 0.003 * i, z + 0.25 * Math.sin(t * 0.9 + i)]} rotation={[PI / 2, 0, 0]} scale={[r * (1 + 0.1 * Math.sin(t * 1.1 + i * 1.7)), 3.0, 1]} renderOrder={3}><planeGeometry args={[1, 1]} /></mesh>)}</>;
 /** fumacinha em bolas que cresce e some */
-const Fumo: React.FC<{ p: V3; t: number }> = ({ p, t }) => <>{[0, 1, 2, 3, 4].map((i) => { const u = (((t * 0.35 + i / 5) % 1) + 1) % 1, s = (0.4 + 1.5 * u) * (1 - u ** 4); return <Peca key={i} nome="fumo" f={(o) => o.esf([0, 0, 0], 1, "#ffffff", { ol: 0.02 }, true)} p={[p[0] + 0.5 * Math.sin(i * 3 + u * 3), p[1] + 0.4 + 4.4 * u, p[2] - 2.4 * u]} s={s} />; })}</>;
+const Fumo: React.FC<{ p: V3; t: number }> = ({ p, t }) => arte2() ? <Repete nome="fumo-ponte" tufo="#ffffff" n={9} sombra={false} f={(o) => o.esf([0, 0, 0], 1, "#ffffff", {})} onde={(i) => { const u = (((t * 0.35 + i / 9) % 1) + 1) % 1; return { p: [p[0] + 0.5 * Math.sin(i * 3 + u * 3), p[1] + 0.4 + 4.4 * u, p[2] - 2.4 * u], k: (0.4 + 1.5 * u) * (1 - u ** 4) }; }} /> : <>{[0, 1, 2, 3, 4].map((i) => { const u = (((t * 0.35 + i / 5) % 1) + 1) % 1, s = (0.4 + 1.5 * u) * (1 - u ** 4); return <Peca key={i} nome="fumo" f={(o) => o.esf([0, 0, 0], 1, "#ffffff", { ol: 0.02 }, true)} p={[p[0] + 0.5 * Math.sin(i * 3 + u * 3), p[1] + 0.4 + 4.4 * u, p[2] - 2.4 * u]} s={s} />; })}</>;
 void mix; void cl; void mescla; void soma;
 export const LUGAR: LugarDef = { nome: "ponte", centro: [0, 4, 0], raio: 420, fixo, Vivo, quem: { gaivotas: () => GV, mae: () => [MAE_P[0], MAE_P[1] + 0.7, MAE_P[2]], "gaivota-mae": () => LADRA(0), barqueiro: () => [4.2, -2.0, 15.4], peixes: () => [14, 0.5, 20], "avo-ponte": (t) => [33.4, 1.4, avoZ(t)], pilar: () => [0, PISO + 1, 0] } };
