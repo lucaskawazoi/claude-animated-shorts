@@ -6,7 +6,7 @@ import type { Key } from "../../v4/cena-util";
 import { Bola, Cx, Mochila } from "../../v4/mundo";
 import { Cao } from "../../v4/coisas-l2";
 import { Gato, Passarinho } from "../../v4/coisas";
-import { Poeira } from "../../v4/efeitos";
+import { Poeira } from "../poeira";
 import { Facho } from "../../v4/cabine";
 import { Rosquinha } from "../../v4/coisas-l5";
 import { GEO, Seg, TM, Traco, desenho } from "../../v4/malha";

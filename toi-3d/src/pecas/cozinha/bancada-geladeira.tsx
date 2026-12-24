@@ -5,7 +5,7 @@ import { V3 } from "../../v4/num";
 import { Cx } from "../../v4/mundo";
 import { GEO, Seg, TM } from "../../v4/malha";
 import { Caixa } from "../formas";
-import { Geladeira, Pinguim, Pudim } from "./geladeira";
+import { Geladeira, Pinguim, Pudim, PuxadorSolto } from "./geladeira";
 import { LuzCozinha } from "./luz";
 
 /** o desenho velho (tp7/casa7.tsx, `Cozinha7`), na origem da peça */
@@ -15,6 +15,9 @@ export const PECAS: Peca[] = [
   { nome: "geladeira", cx: [0.78, 1.95, 0.62], c: [0, 0.98, 0], ry: -0.42, alto: 0.14, nova: N(), hoje: Velha },
   { nome: "geladeira-aberta", cx: [1.1, 1.9, 0.9], c: [0.08, 0.92, 0.1], ry: -0.3, alto: 0.12, nova: N({ abre: 0.8, abreCong: 0.62 }), hoje: Velha },
   { nome: "gel-puxador", cx: [0.24, 0.42, 0.1], c: [-0.24, 1.06, 0.32], ry: -0.35, alto: 0.1, nova: N() },
+  { nome: "gel-torto", cx: [0.24, 0.42, 0.1], c: [-0.24, 1.06, 0.32], ry: -0.35, alto: 0.1, nova: N({ pux: 0.6 }) },
+  { nome: "gel-sem", cx: [0.24, 0.42, 0.1], c: [-0.24, 1.06, 0.32], ry: -0.35, alto: 0.1, nova: N({ pux: null }) },
+  { nome: "puxador", cx: [0.08, 0.34, 0.06], nova: () => <PuxadorSolto p={[0, 0.17, 0]} /> },
   { nome: "gel-pe", cx: [0.4, 0.3, 0.2], c: [-0.26, 0.13, 0.24], ry: -0.55, alto: 0.12, nova: N() },
   { nome: "gel-topo", cx: [0.6, 0.42, 0.4], c: [-0.02, 1.78, 0.1], ry: -0.3, alto: 0.12, nova: N() },
   { nome: "gel-papel", cx: [0.6, 0.5, 0.2], c: [0.1, 0.98, 0.32], ry: 0.3, alto: 0.05, nova: N() },

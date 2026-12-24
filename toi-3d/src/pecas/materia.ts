@@ -171,7 +171,7 @@ export const mat = (nome: Materia, cor = "#ffffff", o: OpM = {}): THREE.MeshPhys
   if (!o.sob && b.sob === "#ffffff") u.cS.value.set(cor).lerp(new THREE.Color("#ffffff"), b.met ? 0.6 : 0.42);
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); const uv = !!o.uv;
     s.vertexShader = VS_P + (uv ? "varying vec2 vUvP;\n" : "") + s.vertexShader.replace("#include <project_vertex>", VS + (uv ? "\n vUvP = uv;" : ""));
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${JOELHO}\n${FS_P}${uv ? "varying vec2 vUvP; uniform vec2 uVm;" : ""}`).replace("#include <shadowmap_pars_fragment>", SOMBRA).replace("#include <lights_fragment_begin>", LUZ_FRENTE).replace("#include <color_fragment>", FS(e, uv))
+    s.fragmentShader = s.fragmentShader.replace("#include <alphatest_fragment>", "").replace("#include <opaque_fragment>", "#include <alphatest_fragment>\n#include <opaque_fragment>").replace("#include <common>", `#include <common>\n${JOELHO}\n${FS_P}${uv ? "varying vec2 vUvP; uniform vec2 uVm;" : ""}`).replace("#include <shadowmap_pars_fragment>", SOMBRA).replace("#include <lights_fragment_begin>", LUZ_FRENTE).replace("#include <color_fragment>", FS(e, uv))
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = gR_;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = gMe_;")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n normal = normalize(normal + ${uv ? "gNo_" : "vNM * gNo_"} * (gl_FrontFacing ? 1. : -1.));`)
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= gAO_; reflectedLight.indirectSpecular *= gAO_;")

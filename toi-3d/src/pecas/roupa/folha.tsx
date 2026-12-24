@@ -3,9 +3,10 @@
 //  · `Folha` = retalho com direito, avesso e beirada arredondada (espessura de verdade). `naPele` põe a folha em cima de um Pano.
 //  · `relevo` = relevo em METROS: o do three se mede por ponto da tela e some quando a câmera chega perto; este não.
 import React from "react";
+import { comEstado } from "./estado";
 import * as THREE from "three";
 import { G } from "../../paint";
-import { cl, rnd } from "../../v4/num";
+import { sm, cl, rnd } from "../../v4/num";
 import type { J } from "../../v4/atuar";
 import { GEO, TM, desenho } from "../../v4/malha";
 import { mat } from "../materia";
@@ -21,7 +22,7 @@ const pronto = new WeakSet<THREE.Material>(), CHAO = THREE.ShaderChunk.bumpmap_p
 export const relevo = (m: THREE.MeshPhysicalMaterial, alto: number, pelo?: [number, string]) => { if (pronto.has(m)) return m; pronto.add(m); m.bumpScale = alto; if (pelo) { m.sheen = pelo[0]; m.sheenColor.set(pelo[1]); m.sheenRoughness = 0.55; m.specularIntensity = 0.3; } // pano não brilha
   const a = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (s, r) => { a.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("#include <bumpmap_pars_fragment>", CHAO).replace("#include <lights_physical_fragment>", "if (!(dot(normal, normal) > 0.25)) normal = vec3(0.0, 0.0, 1.0);\n#include <lights_physical_fragment>"); }; m.customProgramCacheKey = () => `${k()}|rl2`; return m; };
 /** cor e relevo do mesmo desenho; `max` = maior lado em pontos */
-export const dupla = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void, max = 2048) => { const a = desenho(`fl-${k}`, w, h, ppu, f(false), max), b = desenho(`flr-${k}`, w, h, ppu, f(true), max); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };
+export const dupla = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void, max = 2048) => { const a = comEstado(k, w, h, f(false), (z, d) => desenho(`fl-${k}${z}`, w, h, ppu, d, max)), b = desenho(`flr-${k}`, w, h, ppu, f(true), max); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };
 
 // ---------------- folha com espessura ----------------
 const R = 3;
@@ -36,7 +37,7 @@ export class Folha { g = new THREE.BufferGeometry(); P: Float32Array; private a:
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i0 = y - R, j0 = x - R, i = Math.min(nv, Math.max(0, i0)), j = Math.min(nu, Math.max(0, j0)), r = Math.max(Math.abs(i0 - i), Math.abs(j0 - j)), q = i * w + j; let p = a[q]; const N = n[q]; let px = p.x, py = p.y, pz = p.z;
       if (r) { out.set(0, 0, 0); if (j0 !== j) out.add(t.copy(p).sub(a[i * w + (j ? j - 1 : 1)]).normalize()); if (i0 !== i) out.add(t.copy(p).sub(a[(i ? i - 1 : 1) * w + j]).normalize()); if (out.lengthSq() > 1e-9) out.normalize(); if (r === 3) { p = a[Math.min(nv - Math.min(2, nv >> 1), Math.max(Math.min(2, nv >> 1), i)) * w + Math.min(nu - Math.min(2, nu >> 1), Math.max(Math.min(2, nu >> 1), j))]; px = p.x; py = p.y; pz = p.z; } const o = [0, 0.32, 0, 0][r] * grossa, d = [0, 0.45, 1, 1.05][r] * grossa; px += out.x * o - N.x * d; py += out.y * o - N.y * d; pz += out.z * o - N.z * d; }
       P[k++] = px; P[k++] = py; P[k++] = pz; }
-    if (!this.vira) { const m = (nv >> 1) * w + (nu >> 1), e1 = a[m + 1].clone().sub(a[m]), e2 = a[m + w].clone().sub(a[m]); this.vira = e1.cross(e2).dot(n[m]) >= 0 ? 1 : -1; const I = this.ix; if (this.vira < 0) for (let q = 0; q < I.length; q += 3) { const s = I[q + 1]; I[q + 1] = I[q + 2]; I[q + 2] = s; } this.g.setIndex(I); }
+    if (!this.vira) { /* o lado do direito sai da folha INTEIRA: uma casa só, no meio de uma dobra funda, virava o bolso do avesso na pose sentada */ let S = 0; const e2 = V(0, 0, 0); for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) { const m = i * w + j; S += t.copy(a[m + 1]).sub(a[m]).cross(e2.copy(a[m + w]).sub(a[m])).dot(n[m]); } this.vira = S >= 0 ? 1 : -1; const I = this.ix; if (this.vira < 0) for (let q = 0; q < I.length; q += 3) { const s = I[q + 1]; I[q + 1] = I[q + 2]; I[q + 2] = s; } this.g.setIndex(I); }
     this.g.attributes.position.needsUpdate = true; this.g.computeVertexNormals();
     // o bico dos quatro cantos fecha num ponto e ficava sem normal: um pixel ali é número inválido, e o brilho pinta o quadro inteiro de branco
     const O = this.g.attributes.normal.array as Float32Array; for (let q = 0; q < O.length; q += 3) if (!(O[q] * O[q] + O[q + 1] * O[q + 1] + O[q + 2] * O[q + 2] > 0.25)) { const e = q / 3, y = Math.floor(e / W), x = e - y * W, N = n[cl(y - R, 0, nv) * w + cl(x - R, 0, nu)]; O[q] = N.x; O[q + 1] = N.y; O[q + 2] = N.z; }
@@ -51,7 +52,10 @@ export const disco = (u: number, v: number): [number, number] => { const x = u *
 export const eixoDoTronco = (q: Pano, tr: Pano, desce: number) => { const nT = tr.n, C = (i: number) => V(tr.C[i * 3], tr.C[i * 3 + 1], tr.C[i * 3 + 2]), P = Array.from({ length: nT }, (_, i) => C(i)); let L = 0; for (let i = 1; i < nT; i++) L += P[i].distanceTo(P[i - 1]); const T0 = P[1].clone().sub(P[0]).normalize();
   return q.eixo(Array.from({ length: q.n }, (_, k) => { const s = -desce + (1 + desce) * (k / (q.n - 1)); if (s < 0) return P[0].clone().addScaledVector(T0, s * L); const x = s * (nT - 1), i = Math.min(nT - 2, Math.floor(x)); return P[i].clone().lerp(P[i + 1], x - i); }), V(tr.A[0], tr.A[1], tr.A[2])); };
 /** a saia da peça assenta em cima da coxa quando a pessoa senta ou levanta o joelho */
-export const naCoxa = (j: J, r: number) => { const S = [0, 1].map((i) => { const a = j.hipJ[i], d = j.kne[i].clone().sub(a), l = d.length() || 1; return { a, d: d.divideScalar(l), l }; }), c = V(0, 0, 0); return (p: THREE.Vector3) => { for (const s of S) { const t = cl(c.copy(p).sub(s.a).dot(s.d), 0, s.l); c.copy(s.a).addScaledVector(s.d, t); const D = p.distanceTo(c); if (D < r && D > 1e-4) p.sub(c).multiplyScalar(r / D).add(c); } }; };
+export const naCoxa = (j: J, r: number, cima?: THREE.Vector3) => foraDe(j.hipJ, j.kne, r, cima);
+/** empurra o ponto para fora de dois membros (de `A[i]` até `B[i]`, raio `r`); `mais` = quanto acima da pele deles.
+ *  Com `cima`, o que ficaria embaixo do membro deitado (coxa de quem senta) cai no lado dele: sem isso o pano rasga ao meio, metade para cima e metade para baixo */
+export const foraDe = (A: THREE.Vector3[], B: THREE.Vector3[], r: number, cima?: THREE.Vector3) => { const S = [0, 1].map((i) => { const a = A[i], d = B[i].clone().sub(a), l = d.length() || 1; return { a, d: d.divideScalar(l), l }; }), c = V(0, 0, 0), h = V(0, 0, 0); return (p: THREE.Vector3, mais = 0) => { const R = r + mais; for (const s of S) { const t = cl(c.copy(p).sub(s.a).dot(s.d), 0, s.l); c.copy(s.a).addScaledVector(s.d, t); let D = p.distanceTo(c); if (cima && D < R) { h.copy(cima).addScaledVector(s.d, -cima.dot(s.d)); const L = h.length(), k = sm(0.3, 0.8, L) * sm(0, s.l * 0.45, t); if (k > 0) { h.divideScalar(L); const y = p.dot(h) - c.dot(h); if (y < 0) { p.addScaledVector(h, -y * k * 0.72); D = p.distanceTo(c); } } } if (D < R && D > 1e-4) p.sub(c).multiplyScalar(R / D).add(c); } }; };
 
 // ---------------- o que vai costurado ----------------
 /** um grupo preso num ponto do Pano (+z para fora, +y para cima) */

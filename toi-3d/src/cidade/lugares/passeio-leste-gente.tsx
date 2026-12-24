@@ -4,7 +4,7 @@ import React from "react";
 import * as THREE from "three";
 import { F, Pose, seq, soma } from "../../v4/atuar";
 import { Passarinho } from "../../v4/coisas";
-import { Estalo, Estrelas, Poeira } from "../../v4/efeitos";
+import { Estalo, Estrelas } from "../../v4/efeitos"; import { Poeira } from "../poeira";
 import { TURMA, crianca } from "../../v4/elenco";
 import { V3, cl, mix, sm } from "../../v4/num";
 import { P0, SENTA } from "../../v4/util-l2";

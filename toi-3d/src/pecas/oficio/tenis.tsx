@@ -47,7 +47,7 @@ export const TenisNovo: React.FC<{ d: Def; lod: number; /** −1 esquerdo, +1 di
     <P geo={saia("lado", [[-0.007, Y0], [-0.001, Y0 + 0.0015], [0.003, Y0 + 0.008], [0.0035, -0.092], [0.0025, -0.076], [-0.0015, -0.069], [-0.01, -0.067]])} m="borracha" c="#fff1da" o={{ poeira: 1, gasto: 0.8, sob: "#d9c3a2", lado: THREE.DoubleSide }} />
     <P geo={tampa("baixo", Y0, -0.007, true)} m="borracha" c="#c98a4a" traco={false} o={{ poeira: 1, lado: THREE.DoubleSide }} />
     <P geo={saia("friso", [[0.0028, -0.111], [0.0064, -0.109], [0.0068, -0.1], [0.0062, -0.09], [0.0028, -0.088]])} m="borracha" c={d.shoeD} traco={false} o={{ gasto: 1, sob: "#fff1da", lado: THREE.DoubleSide }} />
-    <P geo={saia("bico", [[0.003, -0.119], [0.0085, -0.116], [0.0095, -0.095], [0.008, -0.078], [0.003, -0.074]], -0.15, 0.15, perto ? 0.0014 : 0, 96)} m="borracha" c={d.shoeD} traco={false} o={{ poeira: 1, gasto: 1, sob: "#fff1da", lado: THREE.DoubleSide }} />
+    <P geo={saia("bico", [[0.003, -0.119], [0.0085, -0.116], [0.0095, -0.095], [0.008, -0.078], [0.003, -0.074]], -0.15, 0.15, perto ? 0.0014 : 0, 96)} m="borracha" c={d.shoeD} traco={false} o={{ poeira: 1, gasto: 0.3, sob: "#fff1da", lado: THREE.DoubleSide }} />
     {perto ? <Copias geo={geo("tenis-trava", () => new THREE.BoxGeometry(0.026, 0.006, 0.012))} m="borracha" c="#b5763a" ms={Array.from({ length: 44 }, (_, i) => { const z = -0.095 + (i >> 2) * 0.0345, w = z < 0.02 ? 0.062 : 0.078, x = ((i % 4) - 1.5) * w * 0.5; return [[x, Y0 - 0.001, z + (i % 2 ? 0.008 : 0)], [0, (i % 2 ? 1 : -1) * 0.5, 0]] as [V3, V3]; }).filter(([q]) => q[2] < 0.262)} /> : null}
     {/* lona, biqueira, abas do cadarço, reforço do calcanhar */}
     <P geo={pano("lona", () => -0.5, () => 0.5, 0, 1, 0, 128, 34)} m="algodao" c={d.shoe} o={{ ...L2, mancha: 0.8, varia: 0.16, m: 0.11, nf: 1.1 }} />
@@ -72,3 +72,5 @@ export const TenisNovo: React.FC<{ d: Def; lod: number; /** −1 esquerdo, +1 di
     {heroi && perto ? pe > 0 ? <>{RAIO.map((c, i) => <Cano key={i} pts={c} reto d={i ? 0.0013 : 0.0021} seg={i ? 6 : 48} m="plasticoBrilho" c="#2f5bd8" traco={false} sh={false} />)}</>
       : <>{[0, 1, 2, 3, 4, 5].map((i) => { const p = U(0.44 - 0.013 * i, 0.72 + 0.05 * Math.sin((i / 5) * PI), 0.0008); return <P key={i} geo={GEO.sphL} p={a3(p)} s={[0.0075, 0.0095 - 0.001 * (i % 2), 0.0075]} m="algodao" c="#5a3a4a" traco={false} sh={false} />; })}</> : null}
   </group>); };
+/** um ponto na pele do tênis (a = volta do pé, 0 na ponta; t = da sola à boca; e = quanto sai dela): para colar coisa nele */
+export const naPele = (a: number, t: number, e = 0): V3 => a3(U(a, t, e));
