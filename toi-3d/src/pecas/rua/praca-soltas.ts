@@ -8,10 +8,10 @@ import { PANO, corda, no, pano } from "./feira";
 import { borrao } from "./feira-chao";
 
 const PAU: Op = { m: M.madeira, k: [1, 0] }, VZ: Op = { m: M.verniz }, FOSCO: Op = { m: M.borracha }, LATA: Op = { m: M.metal }, CROMO: Op = { m: M.cromo }, ACO = "#c9d2e2", OURO = "#ffc93a", O3: V3 = [0, 0, 0];
-const tubo = (o: Obra, P: V3[], r: number | ((k: number) => number), cor: string, op: Op = VZ, n = 7, curva = 0) => poe(o, new Massa().cano(P, r, n, curva), cor, op);
-const disc = (o: Obra, p: V3, perfil: P2[], cor: string, op: Op = VZ, r: V3 = O3, n = 14, t?: Tinta) => poe(o, new Massa().torno(perfil, n, O3, r), cor, op, p, t);
+export const tubo = (o: Obra, P: V3[], r: number | ((k: number) => number), cor: string, op: Op = VZ, n = 7, curva = 0) => poe(o, new Massa().cano(P, r, n, curva), cor, op);
+export const disc = (o: Obra, p: V3, perfil: P2[], cor: string, op: Op = VZ, r: V3 = O3, n = 14, t?: Tinta) => poe(o, new Massa().torno(perfil, n, O3, r), cor, op, p, t);
 /** fator que leva a cor `de` até a cor `a` (a tinta multiplica): lasca que mostra a madeira, ferrugem, barro */
-const vira = (de: string, a: string): V3 => { const D = cor3(de), A = cor3(a); return [0, 1, 2].map((e) => A[e] / Math.max(0.004, D[e])) as V3; };
+export const vira = (de: string, a: string): V3 => { const D = cor3(de), A = cor3(a); return [0, 1, 2].map((e) => A[e] / Math.max(0.004, D[e])) as V3; };
 const lerp3 = (a: V3, b: V3, k: number): V3 => [0, 1, 2].map((e) => mix(a[e], b[e], Math.min(1, Math.max(0, k)))) as V3, U3: V3 = [1, 1, 1];
 /** fora de uma roda: o giro que leva +z para (cos a, 0, −sen a) */
 const paraFora = (a: number) => Math.atan2(cos(a), -sen(a));
