@@ -13,11 +13,13 @@ import { arte2 } from "../../pecas/arte";
 import { cidade2M } from "../../pecas/rua/materia-rua";
 import { familias } from "../../pecas/rua/familias";
 import { ladosOnibus } from "../../pecas/rua/onibus-tras";
+import { ladoBau } from "../../pecas/rua/bau-lado";
 import { carroAvenida, guinchoL, onibusFora } from "../../pecas/rua/veiculo";
 import { barcoL, rebocadorL } from "../../pecas/rua/barco";
 import { lataTinta } from "../../pecas/rua/teatro-sala";
 import { troca } from "../../pecas/rua/bichos-cidade";
 import { caudaSalta2, peixeSalta2 } from "../../pecas/rua/bichos-mais";
+import { giroP, voa } from "../../pecas/rua/voa";
 import { busto2, jornal2, nota2 } from "../../pecas/rua/rio-miudo";
 
 /** a matéria da cidade com luz rebatida: brinquedo em contraluz continua colorido (amarelo na sombra virava marrom) */
@@ -36,7 +38,7 @@ export const busto = (o: Obra, [x, y, z]: V3, cab: string, roupa: string, k = 1)
 export const CORC = ["#e8453b", "#ffc42e", "#2f9df0", "#38c06a", "#ff7ab8", "#8a5bea", "#ff8a1f", "#19b5a5"];
 const CAB = ["#25213b", "#7a4524", "#ffcf4a", "#f0762a", "#c6ccdf"];
 /** carrinho de 2,9 m. tipo 0 cupê · 1 perua · 2 sem capota · 3 picape com fruta gigante · 4 caminhãozinho-baú */
-export const carro = (o: Obra, i: number) => { if (o.v2) return carroAvenida(o, i, { gente: () => { busto(o, [-0.35, 0.74, 0.28], CAB[i % 5], CORC[(i + 3) % 8]); if (i % 2) busto(o, [-0.35, 0.74, -0.28], CAB[(i + 2) % 5], CORC[(i + 5) % 8], 0.86); }, rosto: (s) => { disco(o, [-0.62, 1.42, s * 0.71], 0.52, 0.04, CORC[i % 8], "z", { ol: 0 }, 40); o.esf([-0.8, 1.52, s * 0.73], [0.1, 0.16, 0.04], "#1a1530", { ol: 0 }); o.esf([-0.44, 1.52, s * 0.73], [0.1, 0.16, 0.04], "#1a1530", { ol: 0 }); o.esf([-0.62, 1.22, s * 0.73], [0.42, 0.12, 0.04], "#1a1530", { ol: 0 }); } });
+export const carro = (o: Obra, i: number) => { if (o.v2) return carroAvenida(o, i, { gente: () => { busto(o, [-0.35, 0.74, 0.28], CAB[i % 5], CORC[(i + 3) % 8]); if (i % 2) busto(o, [-0.35, 0.74, -0.28], CAB[(i + 2) % 5], CORC[(i + 5) % 8], 0.86); }, rosto: (s) => ladoBau(o, s, CORC[i % 8], "#fff4de", i) });
   const c = CORC[i % 8], tipo = i % 5, cl = "#fff4de", V = "#2f3d6e", e = mescla(c, "#2a1840", 0.35), L = tipo === 4 ? 3.5 : 2.9, X = L / 2;
   for (const x of [-X + 0.55, X - 0.55]) for (const s of [-1, 1]) { roda(o, x, s * 0.62); o.esf([x, 0.42, s * 0.6], [0.92, 0.72, 0.36], e, { ol: 0.02 }, true); }
   rb(o, [0, 0.58, 0], [L, 0.5, 1.36], c, 0.2); rb(o, [X - 0.02, 0.42, 0], [0.16, 0.16, 1.42], cl, 0.06, { ol: 0.018 }); rb(o, [-X + 0.02, 0.42, 0], [0.16, 0.16, 1.42], cl, 0.06, { ol: 0.018 }); o.cx([0, 0.5, 0.69], [L - 0.5, 0.05, 0.02], cl, { ol: 0 }); o.cx([0, 0.5, -0.69], [L - 0.5, 0.05, 0.02], cl, { ol: 0 });
@@ -143,4 +145,4 @@ const peixe = (c: string) => (o: Obra) => { const e = mescla(c, "#7a1030", 0.28)
 /** peixe que salta da água em arco, DE LADO para quem vê: `ry` aponta o focinho; `u` = segundos desde o salto; 1,9 m com a cauda (s = 1) */
 export const PeixeSalta: React.FC<{ i: number; p: V3; u: number; ry: number; alto: number; dura?: number; s?: number; av?: number }> = ({ i, p, u, ry, alto, dura = 0.7, s = 1.45, av = 5.4 }) => { if (u < 0 || u > dura + 0.5) return null; const q = u / dura, y = alto * Math.sin(PI * Math.min(1, q)); return <group position={p} rotation={[0, ry, 0]}>
   {q < 1 ? <group position={[av * (u - dura / 2), y, 0]} rotation={[0, 0, 1.05 * Math.cos(PI * q)]} scale={s}><Peca nome={`peixe${i % 4}`} f={troca(peixe(PEI[i % 4]), peixeSalta2(PEI[i % 4]))} luz={0.4} /><group position={[-0.6, 0, 0]} rotation={[0, 0.42 * Math.sin(u * 30), 0]}><Peca nome={`leque${i % 4}`} f={troca((o) => o.geo(lequeG(), [0, 0, 0], 1, mescla(PEI[i % 4], "#7a1030", 0.28), { ol: 0.035 }), caudaSalta2(PEI[i % 4]))} luz={0.4} /></group></group> : null}
-  {[0, dura].map((t0, k) => { const v = u - t0, x = (k ? 0.5 : -0.5) * av * dura; return v > 0 && v < 0.5 ? Array.from({ length: 9 }, (_, j) => { const a = j * 0.7 + k, z = 0.42 * (1 - v / 0.5) * (0.6 + rnd(j + i * 9)); return <Peca key={`${k}${j}`} nome="gota" f={(o) => o.esf([0, 0, 0], 1, "#f4fcff", { ol: 0 }, true)} p={[x + (0.4 + 1.9 * v) * Math.cos(a), Math.max(0, (3.4 + 2.2 * rnd(j * 3)) * v - 9 * v * v), (0.4 + 1.9 * v) * Math.sin(a)]} s={z} />; }) : null; })}</group>; };
+  {[0, dura].map((t0, k) => { const v = u - t0, x = (k ? 0.5 : -0.5) * av * dura; return v > 0 && v < 0.5 ? Array.from({ length: 9 }, (_, j) => { const a = j * 0.7 + k, z = 0.42 * (1 - v / 0.5) * (0.6 + rnd(j + i * 9)); const G = (v: number): V3 => [x + (0.4 + 1.9 * v) * Math.cos(a), Math.max(0, (3.4 + 2.2 * rnd(j * 3)) * v - 9 * v * v), (0.4 + 1.9 * v) * Math.sin(a)]; return <Peca key={`${k}${j}`} nome="gota" r={giroP(G(v - 0.01), G(v + 0.01))} f={voa("gota", (o) => o.esf([0, 0, 0], 1, "#f4fcff", { ol: 0 }, true))} p={[x + (0.4 + 1.9 * v) * Math.cos(a), Math.max(0, (3.4 + 2.2 * rnd(j * 3)) * v - 9 * v * v), (0.4 + 1.9 * v) * Math.sin(a)]} s={z} />; }) : null; })}</group>; };

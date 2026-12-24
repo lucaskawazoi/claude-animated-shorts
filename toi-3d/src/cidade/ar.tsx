@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
-import { Bloom, DepthOfField, EffectComposer, FXAA, N8AO, SMAA } from "@react-three/postprocessing";
+import { Bloom, DepthOfField, EffectComposer, N8AO, SMAA } from "@react-three/postprocessing";
 import { BlendFunction, Effect, EffectAttribute } from "postprocessing";
 import { V3, dist3 } from "../v4/num";
 import { PlanoId } from "../v4/palco";
@@ -75,7 +75,6 @@ export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: num
       {ACUSA.v === 8 ? <></> : <N8AO aoRadius={q.ao ?? 1.6} distanceFalloff={0.6} intensity={a2 ? 1.9 : 1.5} color={a2 ? "#241a30" : "#2c2466"} halfRes />}
       {a2 ? <Limpa n={2} /> : <></>}
       {q.foco ? <DepthOfField worldFocusDistance={q.foco} worldFocusRange={q.faixa ?? q.foco * 0.9} bokehScale={(q.boke ?? 1.4) * (h / 1080)} /> : <></>}
-      <Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} />
-      {(globalThis as any).__aa === "fxaa" ? <FXAA /> : (globalThis as any).__aa === "smaa" ? <SMAA /> : <></>}
+      <Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} />{(globalThis as any).__aa === 2 ? <SMAA /> : <></>}
     </EffectComposer>}
   </ThreeCanvas>{q.dom ? <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${w / 1920})`, transformOrigin: "0 0" }}>{q.dom}</div> : null}</AbsoluteFill>); };

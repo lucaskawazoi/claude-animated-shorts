@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { HEROI } from "../../tp2b/gente";
 import { Clarao, Estrelas, Riscos, tremor } from "../../v4/efeitos";
+import { F } from "../../v4/atuar";
 import { TM } from "../../v4/malha";
 import { Cx } from "../../v4/mundo";
 import { V3, add3, sm } from "../../v4/num";
@@ -17,7 +18,7 @@ const CABECA = new THREE.CylinderGeometry(0.22, 0.22, 0.16, 6), ROSCA = new THRE
 /** segundos do MUNDO */
 export const C = percurso([
   { t: -0.7, p: [-162, 0.14, 21.6] }, { t: 0.5, p: [-146.4, 0.14, 22], salta: 0.7 }, { t: 0.84, p: [-142.4, 2.2, 22], salta: 1.0 }, { t: 1.28, p: [-133, 4.42, 22], salta: 0.8 }, { t: 1.72, p: [-124.8, 4.1, 20.2], salta: 2.2 }, { t: 2.36, p: [-107.4, 4.36, 23.4], salta: 2.6 }, { t: 3.0, p: [-91, 7.15, 22.4] },
-  { t: 3.36, p: [-85.7, 9.8, 22.4], salta: 1.6 }, { t: 4.06, p: [-72.4, 16.6, 27.6] }, { t: 4.36, p: [-67.4, 16.6, 25.6], salta: 4.6, gira: 1 }, { t: 5.3, p: [-60, 25.85, 14] }, { t: 5.62, p: [-54.2, 26.4, 7.4], salta: 1.6 }, { t: 6.74, p: [-26.5, TR, 0], salta: 1.5 }, { t: 7.22, p: [0, TR, 0], salta: 1.5 }, { t: 7.7, p: [26.5, TR, 0], para: true }, { t: 9.6, p: [26.8, TR, 0] }]);
+  { t: 3.36, p: [-85.7, 9.8, 22.4], salta: 1.6 }, { t: 4.06, p: [-72.4, 16.6, 27.6] }, { t: 4.36, p: [-67.4, 16.6, 25.6], salta: 4.6, gira: 1 }, { t: 5.3, p: [-60, 25.85, 14] }, { t: 5.62, p: [-54.2, 26.4, 7.4], salta: 1.6 }, { t: 6.74, p: [-26.5, TR, 0], salta: 1.5 }, { t: 7.22, p: [0, TR, 0], salta: 1.5 }, { t: 7.7, p: [26.5, TR, 0], para: true }, { t: 9.6, p: [26.8, TR, 0] }], F.determinado); // sem dente cerrado: só o nojo pode ser feio
 /** segundos do FILME */
 export const RELOGIO = relogio([[4.78, 5.34, 0.2], [8.2, 8.62, 0.12]]), DUR = 9.4;
 /** segundo do MUNDO em que a corrida começa: logo depois do voo 2 (`voo2.ts`); o voo 3 começa onde ela para */

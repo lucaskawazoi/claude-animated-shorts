@@ -79,6 +79,9 @@ Laje de prédio é plana (10,29 · 13,39 · 16,49…, um andar = 3,1). **7,99 e 
 
 **Foto rápida, sem filme:** `W=1280 H=720 src/cidade/ferramentas/ver.sh "x,y,z,ax,ay,az,fov,hora; …" nome` tira a foto no estúdio (máquinas de apoio) com a arte nova; `HOJE=1` põe a velha antes. A pasta é fotografada como está: não peça foto no meio de uma edição.
 **Mais rápida ainda, só o que é fixo:** `apoio node src/cidade/ferramentas/perto.mjs "saida%.jpg" "x,y,z,ax,ay,az,fov,hora; …" "chao,ruas,agua,l-lago"` tira em ≈ 15 s, sem fila e sem placa, um pedaço da cidade ou uma peça solta com a matéria de verdade (sem gente, carro nem capim). Os nomes das partes estão no topo do arquivo.
+**Com gente e o que se mexe:** `apoio node src/cidade/ferramentas/vivo.mjs "saida%.jpg" "x,y,z,ax,ay,az,fov,hora,t; …" "chao,ruas,l-praca,vivo:praca"`: a mesma lista, mais `vivo:<lugar>`; o 9º número é o segundo da cena. `SEGUE=taxi-tarde` põe a câmera em volta de um carro.
+**Na janela, no telhado, na sacada, antes de a cidade nascer:** `paredesDe(nome, f)` (de `../malhas`) devolve as paredes de uma construção sem malha nem matéria: serve no topo do arquivo.
+**O que pesa:** a cidade nova sai em blocos pequenos, e só o bloco que a câmera ou o sol vê é desenhado. Meça o plano mais cheio com `ALVO=src/tpN/estudio.ts src/pecas/estudio/custo.sh <plano>` (até 180 s de processador). Pesou? `sem:` do que não aparece no plano vale mais que qualquer ajuste.
 
 ## Não faça
 - `Sol`, `LuzQuarto`, céu ou névoa da v4 dentro do plano: já existe um sol, e viram dois. Hook dentro da função do plano.
