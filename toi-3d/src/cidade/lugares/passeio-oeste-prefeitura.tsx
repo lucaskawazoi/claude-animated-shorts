@@ -3,7 +3,7 @@
 import React from "react";
 import * as THREE from "three";
 import { Def, F, M as MAO, seq, soma } from "../../v4/atuar";
-import { Pombo } from "../../v4/coisas-l1";
+import { PomboB as Pombo } from "../../pecas/rua/bichos-mais";
 import { TURMA } from "../../v4/elenco";
 import { Poeira } from "../poeira";
 import { desenho, toonM } from "../../v4/malha";

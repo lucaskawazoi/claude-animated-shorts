@@ -30,7 +30,7 @@ import { M, Obra, mescla, rnd } from "../obra";
 import { CORREDORA, PADEIRO, PASSANTES, VARAL_ELA, VARAL_ELE } from "../moradores";
 import { ABERTO, Bandeiras, Fumaca, Linha, Morador, Um, sacada, vao, arbusto, arvore, bancoP, bici, bol, canteiro, cerca, cone, fios, hidrante, lampadas, lixeira, mira, roda, sebe, vaso } from "./casa-coisas";
 import { Comprador, Corda, Feirante, LaranjasFogem, Lencol, PanoDanca, PanoVento, Revoada, Tipo, ToldoRipas, alface, barraca, caixaAmassada, capa, carrinho, gigante, laranja, patinete, quadroVirado, raquete, rodaSolta, tapete, vasinho } from "./mercado-coisas";
-import { GatoB as Gato, PeixeB as Peixe, CarameloB as Caramelo } from "../../pecas/rua/bichos-cidade";
+import { GatoB as Gato, PeixeB as Peixe, CarameloB as Caramelo, Pombos } from "../../pecas/rua/bichos-cidade";
 
 /** varal da entrada */
 const VZ = 16.5, VY = 3.02, LX = -118.2;
@@ -209,6 +209,7 @@ const pomboCorpo = (o: Obra) => { o.esf([0, 0.17, 0], [0.44, 0.25, 0.24], "#c3cd
 /** a asa abre em quatro penas, com a ponta escura */
 const pomboAsa = (o: Obra) => { o.esf([0.02, 0, 0.17], [0.26, 0.05, 0.32], "#dfe5f7", { ol: 0.011 }); for (let k = 0; k < 4; k++) { const a = 0.1 + k * 0.33, L = 0.5 - 0.055 * k, c = Math.cos(a), n = Math.sin(a), em = (d: number): V3 => [0.05 - 0.07 * k - n * d, -0.004 * k, 0.14 + c * d]; o.esf(em(L * 0.55), [0.12, 0.028, L], k % 2 ? "#b4c0e2" : "#c9d3ee", { r: [0, -a, 0], ol: 0.009 }); o.esf(em(L * 0.96), [0.085, 0.034, 0.13], "#4f5c8c", { r: [0, -a, 0], ol: 0 }); } };
 const PombosRua: React.FC<PV> = (p) => { const { t } = p, u = de(p, "pombos-rua", "abrem"), N = 14, onde = (i: number) => { const x0 = -68.5 + 8.5 * rnd(i * 3.3), z0 = -4.6 + 3.4 * rnd(i * 5.1), v = Math.max(0, u - 0.035 * (i % 5)), lado = z0 < -2.9 ? -1 : 1, a = 0.5 * lado + (rnd(i * 7) - 0.5); return { v, x: x0 + 3.2 * v * Math.cos(a), y: pisoAv(x0) + 0.03 + (3.6 + 1.6 * rnd(i)) * v, z: z0 + lado * (1.6 + 2.2 * rnd(i * 9)) * v, ry: v > 0 ? -a : i * 2.1 + 0.4 * Math.sin(t + i), b: Math.max(0, Math.sin(t * 7 + i * 2)) }; };
+  if (arte2()) return <Pombos nome="pombo-rua" n={N} t={t} onde={(i) => { const q = onde(i); return q.v > 2.2 ? null : { p: [q.x, q.y, q.z], ry: q.ry, rz: q.v > 0 ? 0.3 : -0.55 * q.b, k: 1.15, voa: q.v > 0 }; }} />;
   return (<><Repete nome="pombo-rua" n={N} f={pomboCorpo} onde={(i) => { const q = onde(i); return q.v > 2.2 ? null : { p: [q.x, q.y, q.z], ry: q.ry, rz: q.v > 0 ? 0.35 : -0.6 * q.b, k: 1.25 }; }} />{[-1, 1].map((k) => <Repete key={k} nome="pombo-asa" n={N} f={pomboAsa} onde={(i) => { const q = onde(i); if (q.v > 2.2) return null; const abre = q.v > 0 ? 0.9 * Math.sin(t * 38 + i) : 1.35; return { p: [q.x, q.y + 0.24, q.z], ry: q.ry + (k < 0 ? PI : 0), rx: -abre, k: q.v > 0 ? 1.25 : 0.7 }; }} />)}</>); };
 const Ladeira: React.FC<PV> = (p) => (<><Atrasado {...p} /><PombosRua {...p} /><Desce {...p} /><Puxado {...p} /><Tenis {...p} /><Vaso {...p} /><Tapete {...p} /><Pintoras {...p} /><Conserto {...p} /><Ladrao {...p} /></>);
 

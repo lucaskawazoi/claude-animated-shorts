@@ -7,7 +7,7 @@ import { Halo } from "../../v4/coisas";
 import { GEO, Seg, TM, Traco } from "../../v4/malha";
 import { PI, V3, cl, kick, mix, sm } from "../../v4/num";
 import { MAE } from "../../tp2b/gente";
-import { Pombo } from "../../v4/coisas-l1";
+import { PomboB as Pombo } from "../../pecas/rua/bichos-mais";
 import { Alguem, At } from "../gente";
 import { arte2 } from "../../pecas/arte";
 import { Repete } from "../malhas";
@@ -19,7 +19,7 @@ import { Brilhos, PeixeSalta, Peca, ReflexoPonte, barco, disco, rb, rebocador, t
 import * as THREE from "three";
 import { escorrido } from "../../pecas/rua/agua";
 import { cunhal, passarela2, pilar2, pista2, rebiteG, trelica2 } from "../../pecas/rua/ponte2";
-import { GaivotaVoaB, PomboVoaB as PomboVoa } from "../../pecas/rua/bichos-cidade";
+import { GaivotaVoaB, PecaB, PomboVoaB as PomboVoa, asaGaivotaS, gaivotaLanche, troca } from "../../pecas/rua/bichos-cidade";
 import { Dentro } from "../../pecas/rua/dentro";
 import { Corda, LUZ_PONTE, chaveForjada, desenhoFilho, montante, parafusoNovo, sanduiche, sobPonte, tabuaAndaime } from "../../pecas/rua/ponte-espia";
 

@@ -25,7 +25,7 @@ export const ROSTO: Rosto = {
     // quando fala, uma sobrancelha fala junto
     c.b1 += 0.35 * sm(0.1, 0.5, mo0) * (1 - w.su) * (1 - w.ra);
     // sorriso torto, com dente
-    const solta = sm(0.5, 0.86, w.ri); c.ms = mix(c.ms, 0.72 - 0.25 * w.gar, solta); c.my += 0.25 * w.gar; c.mo += 0.42 * solta * (1 - c.mo) ** 1.5; c.te = Math.max(c.te, 0.65 * solta); c.mw *= 1 + 0.22 * solta * (1 - 0.8 * w.gar); if (c.o1 > 0.1) { vai(c, "o1", 0.88, solta); vai(c, "lb", 0.26, solta); } c.b0 -= 0.12 * solta; c.b1 += 0.02 * solta; c.a0 += 0.1 * solta; c.a1 += 0.1 * solta;
+    const solta = sm(0.5, 0.86, w.ri); c.ms = mix(c.ms, 0.72 - 0.25 * w.gar, solta); c.my += 0.25 * w.gar; c.mo += 0.42 * solta * Math.max(0, 1 - c.mo) ** 1.5; c.te = Math.max(c.te, 0.65 * solta); c.mw *= 1 + 0.22 * solta * (1 - 0.8 * w.gar); if (c.o1 > 0.1) { vai(c, "o1", 0.88, solta); vai(c, "lb", 0.26, solta); } c.b0 -= 0.12 * solta; c.b1 += 0.02 * solta; c.a0 += 0.1 * solta; c.a1 += 0.1 * solta;
     // susto: narra. Boca redonda enorme, sobrancelha no boné
     vai(c, "shk", 0.3 + 0.12 * medo, w.su); vai(c, "o0", 1.22, w.su); vai(c, "o1", 1.22, w.su); vai(c, "mo", 0.95, grande); vai(c, "mr", 1, su); vai(c, "mw", 0.98, su); vai(c, "mc", 0.1, su); vai(c, "ms", 0, su); vai(c, "te", 0, su); vai(c, "my", 0.25, grande); vai(c, "b0", 0.7, w.su); vai(c, "b1", 0.85, w.su); vai(c, "a0", 0.3, w.su); vai(c, "a1", 0.3, w.su);
     // raiva: não briga, se ofende. Beiço, e o olho vai embora
@@ -40,7 +40,7 @@ export const ROSTO: Rosto = {
 const jeito = cara(ROSTO), B = ROSTO.boca, O = ROSTO.olho;
 /** o que muda de número com a cara: o branco do olho aparece quando ele olha para um lado, a pálpebra só ganha traço quando desce, a covinha vem com o riso, o beiço sai na raiva */
 const agora = (f: Cara): Rosto => { const cov = 0.034 * sm(0.15, 0.4, f.mc) * (1 - sm(0.05, 0.25, f.mv)), olha = sm(0.3, 0.9, Math.hypot(f.gx, f.gy)); return { ...ROSTO, olho: { ...O, irx: O.irx * (1 - 0.22 * olha), iry: O.iry * (1 - 0.14 * olha), lc: mix(0.02, O.lc, Math.max(sm(0.97, 0.82, Math.min(f.o0, f.o1)), sm(0.05, 0.4, Math.abs(f.la)), 0.35 * olha)) }, boca: { ...B, canto: cov > 0.004 ? [cov, 0] : undefined, labio: ((f as any).fresta ?? 0) > 0.85 ? undefined : [mix(0.056, 0.084, f.beico), mix(0.034, 0.042, f.beico), 0.009 * (1 - ((f as any).fresta ?? 0))], dente: { ...B.dente, coelho: 0.24 * (1 - 0.6 * sm(0.55, 0.85, f.mo)) } } }; };
-const desenho: Proprio = { jeito,
+const desenho: Proprio = { cores: [ROSTO.olho.cor, ROSTO.sobr.cor], jeito,
   boca: (g, d, f0, t, S) => { const f = f0 as Cara, k = (f as any).fresta ?? 0; proprio(agora(f)).boca(g, d, f, t, S); if (k < 0.05 || f.mo >= 0.07 || f.mostra >= 0.1) return;
     // a boca parada dele abre só no canto que sobe: dois dentões à mostra
     const M = S(f.mx * 0.5 + (B.x ?? 0), d.my), w = 0.2 * f.mw * B.w, cE = -f.mc * 0.055 + f.ms * 0.045, cD = -f.mc * 0.055 - f.ms * 0.06, y = (u: number) => (u < 0 ? cE : cD) * Math.abs(u) ** 1.7 + f.mc * 0.022 * (1 - u * u) * (1 - Math.abs(f.ms) * 0.5), N = 16, U = (i: number) => mix(-0.8, 0.98, i / N), fundo = (i: number) => y(U(i)) + 0.052 * k * sm(0, 12, i) * Math.min(1, (N - i) / 4) ** 0.55;
