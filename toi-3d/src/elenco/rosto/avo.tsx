@@ -10,7 +10,7 @@ const forma = cabeca({ l: 1.03, cima: 0.955, baixo: 0.95, z: 0.98, fino: 0.0, de
 export const ROSTO: Rosto = {
   olho: { th: 0.335, y: 0.004, w: 0.074, h: 0.083, ci: 0.012, co: 0.022, pico: -0.12, cheio: 0.9, fundo: 0.6, fcheio: 0.75, irx: 0.054, iry: 0.072, iy: 0.0, ix: -0.06, cor: "#7a4a34", lc: 0.024, lb: 0, rabo: [0.012, 0.012], capuz: 0.42, vinco: [0.012, 0.0085], saco: [0.03, 0.0085, 0.6], feliz: [1.0, 0.42] },
   sobr: { l: 0.12, g: [0.034, 0.028, 0.008], arco: 0.022, pico: 0.5, y: -0.136, x: -0.03, cai: 0.42, cor: "#b8a893", tipo: "lisa", mov: 1.15, d: { y: -0.146, cai: 0.5 } },
-  boca: { w: 0.86, lw: 0.026, afina: 0.62, arco: 0.008, y: 0.002, labio: [0.046, 0.036, 0.009], canto: [0.042, 0], dente: { h: 0.95, n: 8 } },
+  boca: { w: 0.86, lw: 0.026, afina: 0.62, arco: 0.008, y: 0.002, labio: [0.046, 0.036, 0.009], canto: [0.042, 0], dente: { h: 0.95, n: 6 } },
   linhas: [
     { par: true, w: 0.0085, p: [[0.27, 0.165], [0.4, 0.205], [0.445, 0.27], [0.41, 0.325]], q: (f) => 0.75 + 0.25 * f.boch }, // do nariz à boca
     { par: true, w: 0.0075, p: [[0.6, 0.03], [0.66, 0.022], [0.72, 0.004]], q: (f) => 0.5 + 0.5 * f.boch }, { par: true, w: 0.0075, p: [[0.6, 0.058], [0.67, 0.062], [0.73, 0.06]], q: (f) => 0.6 + 0.4 * f.boch }, { par: true, w: 0.0065, p: [[0.59, 0.086], [0.65, 0.103], [0.7, 0.116]], q: (f) => f.boch },
@@ -33,6 +33,6 @@ export const ROSTO: Rosto = {
 };
 const jeito = cara(ROSTO);
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = jeito(p), w = pesos(p); return (<>
-  <Nariz lod={lod} az={az} ri={c.boch} fun={0.6 * w.ra} n={{ y: -0.118, p: [0.142, 0.116, 0.145], asa: [0.07, 0.066, -0.016], sobe: 0.14, ol: [0.42, 0.85], risco: [0.047, 0.0062] }} />
+  <Nariz lod={lod} az={az} ri={c.boch} fun={0.6 * w.ra} n={{ y: -0.118, p: [0.142, 0.116, 0.145], asa: [0.056, 0.054, -0.012], sobe: 0.14, ol: [0.42, 0.85], risco: [0.047, 0.0062] }} />
   <Orelhas lod={lod} o={{ x: 0.558, y: -0.1, s: [0.08, 0.225, 0.165], abano: 0.42, lobo: 0.1 }} /></>); };
 export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, blush: 0, bags: 0, pesada: undefined, wr: false, lashes: false, proprio: proprio(ROSTO) } });

@@ -1,6 +1,7 @@
 // A escola por dentro e por fora: prédio, largo, corredor, sala e pátio em `Obra` (parado), e as peças que se mexem. Tudo em metros do MUNDO.
 // Planta (x leste, z sul): torre 147,2–152,8 com a porta em z −35,6 · corredor x 131,2–156,4 e z −43…−39,9 (janelas para o sul) · cantina a leste (156,4–167,6)
 // · sala ao norte do corredor, girada −90°: lousa a leste, janelas ao norte (a serra), porta em x 135,3 · pátio em z −57…−80.
+import { arvoreEm } from "../../pecas/rua/arvore";
 import React from "react";
 import * as THREE from "three";
 import { GEO, Seg, TM } from "../../v4/malha";
@@ -30,7 +31,7 @@ const caixilho = (o: Obra, [c, w, a, b]: Vao, z: number, d = 0.3, cruz = true) =
 
 const corpoG = (() => { let g: THREE.BufferGeometry[] | undefined; return () => (g ??= [0, 0.26].map((e) => { const v = 1.5 + e * 0.2, w = 2.8 + e, r = 2 + e, y = REL_T[1], s = new THREE.Shape(); s.moveTo(-w, 0); s.lineTo(-w, y - 1.2 + e * 0.6); s.quadraticCurveTo(-r - 0.02, y - 1.05 + e * 0.6, -r, y); s.absarc(0, y, r, PI, 0, true); s.quadraticCurveTo(r + 0.02, y - 1.05 + e * 0.6, w, y - 1.2 + e * 0.6); s.lineTo(w, 0); s.lineTo(v, 0); s.lineTo(v, 2.05); s.absarc(0, 2.05, v, 0, PI, false); s.lineTo(-v, 0); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: e ? 0.5 : 5.95, bevelEnabled: false, curveSegments: 20 }); })); })();
 const arcoG = (r0: number, r1: number, a0: number, a1: number, d: number) => { const s = new THREE.Shape(); s.absarc(0, 0, r1, a0, a1, false); s.absarc(0, 0, r0, a1, a0, true); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 28 }); };
-const arvore = (o: Obra, x: number, z: number, s: number, i: number) => { o.cil([x, 0, z], 0.2 * s, 0.12 * s, 1.9 * s, "#8a5636", { m: M.madeira, ol: 0.025 }, 8); for (const [a, b, c, r] of [[0, 2.7, 0, 2.3], [0.8, 2.3, 0.3, 1.5], [-0.8, 2.35, -0.2, 1.6], [0.1, 3.5, -0.1, 1.5]]) o.esf([x + a * s, b * s, z + c * s], [r * s, r * 0.86 * s, r * s], ["#4fae52", "#62bd4e", "#7cc24e"][i % 3], { m: M.folha, ol: 0.035 }); };
+const arvore = (o: Obra, x: number, z: number, s: number, i: number) => { if (o.v2) return arvoreEm(o, x, z, s, i, ["#4fae52", "#62bd4e", "#7cc24e"][i % 3]); o.cil([x, 0, z], 0.2 * s, 0.12 * s, 1.9 * s, "#8a5636", { m: M.madeira, ol: 0.025 }, 8); for (const [a, b, c, r] of [[0, 2.7, 0, 2.3], [0.8, 2.3, 0.3, 1.5], [-0.8, 2.35, -0.2, 1.6], [0.1, 3.5, -0.1, 1.5]]) o.esf([x + a * s, b * s, z + c * s], [r * s, r * 0.86 * s, r * s], ["#4fae52", "#62bd4e", "#7cc24e"][i % 3], { m: M.folha, ol: 0.035 }); };
 const moita = (o: Obra, x: number, z: number, s: number, f: string) => { for (const [a, r] of [[0, 1], [0.5, 0.72], [-0.5, 0.76]]) o.esf([x + a * s, 0.3 * s, z + 0.1 * a * s], [r * s, r * 0.8 * s, r * 0.85 * s], "#46b153", { m: M.folha, ol: 0.02 }); for (let i = 0; i < 6; i++) o.esf([x + (rnd(i + x) - 0.5) * 1.3 * s, (0.34 + 0.3 * rnd(i * 3 + x)) * s, z + (0.36 + 0.1 * rnd(i)) * s], 0.13 * s, f, { ol: 0.01, perto: true }); };
 
 export const fixo = (o: Obra) => {
