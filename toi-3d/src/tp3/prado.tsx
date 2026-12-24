@@ -5,6 +5,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { INK, Seg, TM, desenho, toonM } from "../v4/malha";
 import { PI, mix, rnd } from "../v4/num";
 import { arte2 } from "../pecas/arte";
+import { mat as matNova } from "../pecas/materia";
 import { FlorSoltaN, plantaN } from "../pecas/fora/mato";
 
 type V3 = [number, number, number];
@@ -85,7 +86,7 @@ const trevoT = () => { const t = desenho("tp3-trevo", 4, 4, 256, (q) => { const 
   for (let i = 0; i < 70; i++) poe(rnd(i) * 4 - 2, rnd(i + 90) * 4 - 2, () => { g.globalAlpha = 0.35; g.fillStyle = ["#2f8440", "#57b550", "#347f3a"][i % 3]; g.beginPath(); g.ellipse(0, 0, 0.18 + 0.3 * rnd(i * 3), 0.12 + 0.2 * rnd(i * 5), rnd(i * 7) * 3, 0, 7); g.fill(); g.globalAlpha = 1; });
   for (let i = 0; i < 420; i++) poe(rnd(i * 1.7) * 4 - 2, rnd(i * 2.3 + 40) * 4 - 2, () => { const r = 0.028 + 0.03 * rnd(i * 3.1); g.rotate(rnd(i) * 6); g.fillStyle = ["#4fae4d", "#65c25a", "#3c8f43", "#79cf66"][i % 4]; for (let k = 0; k < 3; k++) { g.rotate(2.094); g.beginPath(); g.ellipse(0, r, r * 0.78, r * 0.95, 0, 0, 7); g.fill(); } });
   for (let i = 0; i < 60; i++) poe(rnd(i * 4.7 + 3) * 4 - 2, rnd(i * 6.1 + 8) * 4 - 2, () => { g.fillStyle = ["#ffffff", "#ffe27a", "#ffc1dc"][i % 3]; for (let k = 0; k < 5; k++) { g.rotate(1.257); g.beginPath(); g.arc(0, 0.026, 0.017, 0, 7); g.fill(); } g.fillStyle = "#ffb01f"; g.beginPath(); g.arc(0, 0, 0.013, 0, 7); g.fill(); }); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
-export const Tapete: React.FC<{ p: V3; s: [number, number] }> = ({ p, s }) => { const m = React.useMemo(() => { const g = new THREE.PlaneGeometry(s[0], s[1]); g.rotateX(-PI / 2); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (u.getX(i) * s[0]) / 4, (u.getY(i) * s[1]) / 4); return g; }, [s[0], s[1]]); return <mesh geometry={m} position={p} material={toonM("#ffffff", "soft", trevoT())} receiveShadow />; };
+export const Tapete: React.FC<{ p: V3; s: [number, number] }> = ({ p, s }) => { const m = React.useMemo(() => { const g = new THREE.PlaneGeometry(s[0], s[1]); g.rotateX(-PI / 2); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (u.getX(i) * s[0]) / 4, (u.getY(i) * s[1]) / 4); return g; }, [s[0], s[1]]); return <mesh geometry={m} position={p} material={arte2() ? matNova("grama", "#ffffff", { map: trevoT() }) : toonM("#ffffff", "soft", trevoT())} receiveShadow />; };
 /** o prado visto do alto: a mesma manta de trevo com manchas de flor, 24 m por ladrilho */
 export const campoT = () => { const t = desenho("tp3-campo", 24, 24, 85, (q) => { const g = q as unknown as CanvasRenderingContext2D; g.fillStyle = "#4a9f49"; g.fillRect(-12, -12, 24, 24); const poe = (x: number, y: number, m: number, f: () => void) => { for (const a of [-24, 0, 24]) for (const b of [-24, 0, 24]) { if (Math.abs(x + a) > 12 + m || Math.abs(y + b) > 12 + m) continue; g.save(); g.translate(x + a, y + b); f(); g.restore(); } };
   for (let i = 0; i < 90; i++) poe(rnd(i) * 24 - 12, rnd(i + 90) * 24 - 12, 3, () => { g.globalAlpha = 0.3; g.fillStyle = ["#3a8a42", "#66bb52", "#3f9348", "#7cc65a"][i % 4]; g.beginPath(); g.ellipse(0, 0, 0.8 + 1.8 * rnd(i * 3), 0.5 + 1.2 * rnd(i * 5), rnd(i * 7) * 3, 0, 7); g.fill(); g.globalAlpha = 1; });
