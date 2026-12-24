@@ -15,3 +15,5 @@ export const CARETAS: Record<string, Careta> = {};
 export const careta = (f: { ct?: string; cf?: number }): Careta | undefined => (f.ct && (f.cf ?? 0) > 0.02 ? CARETAS[f.ct] : undefined);
 /** a careta já desenha o nariz: o de volume sai (`elenco/rosto/volume.tsx`) */
 export const SemNariz = React.createContext(false);
+/** de que lado a câmera vê a cabeça (0 = de frente, ±π = de costas): a orelha muda de desenho por trás */
+export const AzCabeca = React.createContext(0);
