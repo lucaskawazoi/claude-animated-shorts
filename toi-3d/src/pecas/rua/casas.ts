@@ -25,6 +25,8 @@ export const leque = (m: Massa, L: V3[], n?: V3, uv?: (p: V3) => P2) => { const 
 export const leque2 = (m: Massa, L: V3[], macio = 0) => { for (const f of [1, -1]) { const Q = f > 0 ? L : [...L].reverse(), A = new THREE.Vector3(...Q[0]), q = new THREE.Vector3(...Q[1]).sub(A).cross(new THREE.Vector3(...Q[2]).sub(A)).normalize(); if (macio) { q.y = Math.abs(q.y) + macio; q.normalize(); } leque(m, Q, [q.x, q.y, q.z]); } return m; };
 /** mancha de borda comida num plano: `em(u, v)` devolve o ponto. Serve à tinta que soltou, ao limo, ao remendo */
 export const mancha = (m: Massa, w: number, h: number, s: number, em: (u: number, v: number) => V3, n: V3 = [0, 0, 1], q = 9, bico = 0.5) => leque(m, Array.from({ length: q }, (_, i) => { const a = (i / q) * TAU, r = 1 - bico * rnd(s + i * 2.13); return em((cos(a) * r * w) / 2, (sen(a) * r * h) / 2); }), n);
+/** estrela de cinco pontas, em leque a partir do meio */
+export const estrela = (m: Massa, em: (u: number, v: number) => V3, n: V3, r: number, giro = PI / 2) => leque(m, [em(0, 0), ...Array.from({ length: 11 }, (_, i): V3 => { const a = (i / 10) * TAU + giro, k = i % 2 ? r * 0.45 : r; return em(cos(a) * k, sen(a) * k); })], n);
 /** cabeça de prego: losango, com o choro da ferrugem embaixo */
 export const prego = (m: Massa, x: number, y: number, z: number, choro = 0) => { const r = 0.0075; m.q([x, y - r, z], [x + r, y, z], [x, y + r, z], [x - r, y, z]); if (choro) m.q([x - 0.002, y - r - choro, z], [x + 0.002, y - r - choro, z], [x + 0.006, y - r * 0.5, z], [x - 0.006, y - r * 0.5, z]); };
 
