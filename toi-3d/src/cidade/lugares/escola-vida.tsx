@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { Def, F, P, PoseP, World, anda, corre, crianca, seq, soma, viva } from "../../v4/cena-util";
 import type { Key } from "../../v4/cena-util";
 import { Bola, Cx, Mochila } from "../../v4/mundo";
-import { CaoB as Cao } from "../../pecas/rua/bichos-mais";
+import { CaoB as Cao, hamster2 } from "../../pecas/rua/bichos-mais";
 import { Poeira } from "../poeira";
 import { Facho } from "../../v4/cabine";
 import { Rosquinha } from "../../v4/coisas-l5";
@@ -20,7 +20,8 @@ import type { PV } from "../lugar";
 import { CANT, DELE, Y, YL } from "./escola-coisas";
 import { JB, JC, Pele } from "./escola-uso";
 import { Gaviao, Movel, OvoCurativo } from "./serra-coisas";
-import { GatoB as Gato, PassarinhoB as Passarinho } from "../../pecas/rua/bichos-cidade";
+import { GatoB as Gato, PassarinhoB as Passarinho, PecaB } from "../../pecas/rua/bichos-cidade";
+import { arte2 } from "../../pecas/arte";
 
 type Gp = { t: number; cam: V3 };
 const muda = (d: Def, id: string, o: Partial<Def>): Def => ({ ...d, id: `e-${id}`, ...(d.paint === "goleiro" ? { paint: "listras" } : {}), ...o });
@@ -136,7 +137,7 @@ export const CantinaViva: React.FC<PV> = ({ t, cam, desde }) => { const g = { t,
 
 // ---------------- a sala ----------------
 /** em coordenadas da sala: a gaiola do hamster entre o globo e o aquário, e as bandeirinhas */
-export const SalaCoisas: React.FC<PV> = ({ t, desde }) => { const u = desde("hamster-escola", "corre"), v = 6 + 14 * sm(0, 0.3, u) * sm(1.6, 0.9, u), a = t * v; return (<group position={[2.98, 1.25, 4.18]}><Cx s={[0.52, 0.05, 0.36]} p={[0, 0.025, 0]} c="#ff7a4d" rd={0.02} />{Array.from({ length: 9 }, (_, i) => <Seg key={i} a={[-0.24 + i * 0.06, 0.05, -0.16]} b={[-0.24 + i * 0.06, 0.42, -0.16]} r={0.006} c="#8f9ac0" noOl />)}<Cx s={[0.52, 0.02, 0.36]} p={[0, 0.43, 0]} c="#8f9ac0" rd={0.01} /><group position={[0, 0.23, -0.02]} rotation={[0, 0, a]}><TM geo={GEO.tor} c="#4fb4f5" s={[0.33, 0.33, 0.7]} />{[0, 1, 2, 3].map((i) => <Seg key={i} a={[0.16 * Math.cos(i * 1.57), 0.16 * Math.sin(i * 1.57), 0]} b={[0, 0, 0]} r={0.008} c="#ffffff" noOl />)}</group><group position={[0, 0.13 + 0.008 * Math.sin(a * 3), -0.07]}><TM geo={GEO.sphM} c="#e8a35c" s={[0.17, 0.12, 0.12]} /><TM geo={GEO.sphM} c="#fff3e2" p={[-0.075, 0.015, 0]} s={0.095} /><TM geo={GEO.sphL} c="#1a1530" p={[-0.11, 0.035, -0.03]} s={0.018} noOl /><TM geo={GEO.sphL} c="#e8a35c" p={[-0.05, 0.065, -0.03]} s={0.035} /></group>{Array.from({ length: 12 }, (_, i) => <TM key={i} geo={GEO.sphL} c="#ffe0a0" p={[0.44 * (rnd(i) - 0.5), 0.06, 0.28 * (rnd(i * 3) - 0.5)]} s={[0.05, 0.02, 0.03]} noOl />)}</group>); };
+export const SalaCoisas: React.FC<PV> = ({ t, desde }) => { const u = desde("hamster-escola", "corre"), v = 6 + 14 * sm(0, 0.3, u) * sm(1.6, 0.9, u), a = t * v; return (<group position={[2.98, 1.25, 4.18]}><Cx s={[0.52, 0.05, 0.36]} p={[0, 0.025, 0]} c="#ff7a4d" rd={0.02} />{Array.from({ length: 9 }, (_, i) => <Seg key={i} a={[-0.24 + i * 0.06, 0.05, -0.16]} b={[-0.24 + i * 0.06, 0.42, -0.16]} r={0.006} c="#8f9ac0" noOl />)}<Cx s={[0.52, 0.02, 0.36]} p={[0, 0.43, 0]} c="#8f9ac0" rd={0.01} /><group position={[0, 0.23, -0.02]} rotation={[0, 0, a]}><TM geo={GEO.tor} c="#4fb4f5" s={[0.33, 0.33, 0.7]} />{[0, 1, 2, 3].map((i) => <Seg key={i} a={[0.16 * Math.cos(i * 1.57), 0.16 * Math.sin(i * 1.57), 0]} b={[0, 0, 0]} r={0.008} c="#ffffff" noOl />)}</group><group position={[0, 0.13 + 0.008 * Math.sin(a * 3), -0.07]}>{arte2() ? <PecaB nome="hamster" f={hamster2} perto={6} /> : <><TM geo={GEO.sphM} c="#e8a35c" s={[0.17, 0.12, 0.12]} /><TM geo={GEO.sphM} c="#fff3e2" p={[-0.075, 0.015, 0]} s={0.095} /><TM geo={GEO.sphL} c="#1a1530" p={[-0.11, 0.035, -0.03]} s={0.018} noOl /><TM geo={GEO.sphL} c="#e8a35c" p={[-0.05, 0.065, -0.03]} s={0.035} /></>}</group>{Array.from({ length: 12 }, (_, i) => <TM key={i} geo={GEO.sphL} c="#ffe0a0" p={[0.44 * (rnd(i) - 0.5), 0.06, 0.28 * (rnd(i * 3) - 0.5)]} s={[0.05, 0.02, 0.03]} noOl />)}</group>); };
 const AVS = curva([[134.9, 1.75, -46.6], [136.2, 1.95, -47.9], [138.4, 1.8, -48.9], [140.2, 1.75, -49.7], [142.0, 1.2, -50.0]]);
 /** o mapa do tesouro dele: morro, riacho, lago, o caminho tracejado e, no fim, a rosquinha */
 const mapaT = () => desenho("escola-mapa", 0.5, 0.36, 1100, (gg) => { const x = gg as unknown as CanvasRenderingContext2D; x.fillStyle = "#f3d9a0"; x.fillRect(-0.25, -0.18, 0.5, 0.36); x.fillStyle = "rgba(176,124,60,0.35)"; for (let i = 0; i < 14; i++) { x.beginPath(); x.arc(0.5 * (rnd(i) - 0.5), 0.36 * (rnd(i * 3) - 0.5), 0.02 + 0.03 * rnd(i * 5), 0, 7); x.fill(); } x.lineCap = x.lineJoin = "round"; x.strokeStyle = "#5a3a2a"; x.lineWidth = 0.007; const L = (p: number[][]) => { x.beginPath(); p.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke(); }; L([[-0.21, 0.02], [-0.17, -0.06], [-0.18, -0.09], [-0.13, -0.1], [-0.08, -0.16], [-0.1, -0.09], [-0.06, 0.02]]); x.strokeStyle = "#3f86c8"; x.lineWidth = 0.012; L([[-0.08, 0], [-0.02, 0.03], [-0.04, 0.08], [0.02, 0.12]]); x.fillStyle = "#7fc4ee"; x.beginPath(); x.ellipse(0.06, 0.13, 0.06, 0.028, 0, 0, 7); x.fill(); x.strokeStyle = "#e8453b"; x.lineWidth = 0.009; x.setLineDash([0.018, 0.018]); L([[-0.12, 0.06], [-0.03, -0.04], [0.06, 0.02], [0.15, -0.05]]); x.setLineDash([]); x.strokeStyle = "#ff7fae"; x.lineWidth = 0.022; x.beginPath(); x.arc(0.18, -0.08, 0.026, 0, 7); x.stroke(); x.strokeStyle = "#5a3a2a"; x.lineWidth = 0.005; x.beginPath(); x.arc(0.18, 0.09, 0.03, 0, 7); x.stroke(); L([[0.18, 0.05], [0.18, 0.13]]); L([[0.14, 0.09], [0.22, 0.09]]); });

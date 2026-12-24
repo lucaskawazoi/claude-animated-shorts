@@ -4,7 +4,7 @@ import { boloL, cerejaL } from "../../pecas/rua/avenida-soltos";
 import React from "react";
 import { GEO, Seg, TM, Traco } from "../../v4/malha";
 import { B, F, M as MAO, P, anda, seq, soma } from "../../v4/atuar";
-import { Pombo } from "../../v4/coisas-l1";
+import { PomboB as Pombo } from "../../pecas/rua/bichos-mais";
 import { LIA, TURMA } from "../../elenco/gente";
 import { PI, V3, cl, kick, mix, sm } from "../../v4/num";
 import { ChapeuPalha } from "../../tp2/velhos";
