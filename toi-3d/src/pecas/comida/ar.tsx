@@ -73,7 +73,7 @@ const teiaG = () => geo("teiamed", () => { const pts: number[] = [], raio = (i: 
 const teiaM = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.55 });
 /** MEDIDOR DE AR, 20 cm de latão. Fundo em z = 0 (encosta no peito), centro na origem. `s` = raio (0,1 = tamanho de verdade; o mesmo do velho).
  *  `k` = ponteiro 0..1 · `fenda` 0..1 acende quando cobra · `moeda` 0..1 a moeda descendo na fenda · `chave` = giro da chave na tranca (sem = sem chave) · `dono` = pingo de esmalte · `adesivo`, `teia` · `correia` = raio do corpo, para a tira de couro dar a volta */
-export const MedidorNovo: React.FC<{ p?: V3; r?: V3; k?: number; s?: number; fenda?: number; moeda?: number; chave?: number; dono?: Dono; adesivo?: boolean; teia?: boolean; correia?: number; sem?: number }> = ({ p, r, k = 0.1, s = 0.1, fenda = 0, moeda, chave, dono, adesivo, teia, correia, sem = 1 }) => { const o = { ...OL, sem: sem * 0.41 }, a = angMed(k), f = PI / 2, topo = 0.127;
+export const MedidorNovo: React.FC<{ p?: V3; r?: V3; k?: number; s?: number; fenda?: number; moeda?: number; chave?: number; dono?: Dono; adesivo?: boolean; teia?: boolean; correia?: number; /** só o relógio: sem fenda, gaveta, cornetinha nem argola (o mostrador grande da parede) */ so?: boolean; sem?: number }> = ({ p, r, k = 0.1, s = 0.1, fenda = 0, moeda, chave, dono, adesivo, teia, correia, so, sem = 1 }) => { const o = { ...OL, sem: sem * 0.41 }, a = angMed(k), f = PI / 2, topo = 0.127;
   return <group position={p} rotation={r} scale={s / 0.1}>
     {/* o corpo: panela torneada, com um amassado na barriga */}
     <group rotation={[f, 0, 0]}><P geo={tornoAlto("medcorpo", [[0.0001, 0], [0.086, 0], [0.0925, 0.003], [0.0945, 0.008], [0.0945, 0.02], [0.0905, 0.0235], [0.0905, 0.0325], [0.0965, 0.0365], [0.1015, 0.042], [0.1032, 0.0485], [0.1015, 0.0545], [0.0968, 0.0572], [0.0925, 0.0552], [0.0892, 0.0515], [0.0888, 0.047], [0.0001, 0.047]], 0.104, (R, y, b) => [R - 0.0032 * Math.exp(-((dA(b, 2.3) / 0.16) ** 2)) * cl((R - 0.08) * 90) * cl(y * 60), y], 0.0025, 120)} m="latao" c={LAT} o={o} /></group>
@@ -86,6 +86,7 @@ export const MedidorNovo: React.FC<{ p?: V3; r?: V3; k?: number; s?: number; fen
     <P geo={plano("medvidro", 0.09, 0.0125)} p={[0, 0, 0.0515]} m="vidro" c="#dfeee8" o={{ op: 0.05 }} sh={false} ordem={3} />
     <P geo={plano("medvidro2", 0.09, 0.0128)} p={[0, 0, 0.0518]} m="cera" c="#ffffff" o={{ map: reflexoT(), op: 0.8, mancha: 0, cf: 0, nf: 0 }} sh={false} ordem={4} />
     {Array.from({ length: 6 }, (_, i) => { const b = (i / 6) * PI * 2 + 0.52; return <Parafuso key={i} p={[Math.cos(b) * 0.0975, Math.sin(b) * 0.0975, 0.0568]} d={0.0072} m="latao" c="#c08a34" giro={rnd(i + sem) * 3} />; })}
+    {so ? null : <>
     {/* a fenda: caixa de nariz inclinado, gasta onde a moeda raspa */}
     <Chapa pts={espinha(0.088, topo, 0.004, 0.05)} e={0.078} ch={0.002} rd={0.006} r={[0, -f, 0]} m="latao" c={LAT} o={o} />
     <group position={[0, mix(0.088, topo, 0.71), 0.0388]} rotation={[-0.545, 0, 0]}><Caixa s={[0.056, 0.0175, 0.0026]} rd={0.0012} p={[0, 0, 0.0004]} m="latao" c="#f0cd74" o={{ ...o, r: [0.12, 0.3] }} /><Caixa s={[0.0385, 0.0052, 0.002]} rd={0.0009} p={[0, 0, 0.0014]} m="borracha" c={fenda > 0.02 ? "#ff5a3c" : "#160d14"} o={{ em: fenda > 0.02 ? "#ff4a28" : undefined, ei: 0.4 + 2.2 * Math.round(fenda * 8) / 8, gasto: 0 }} />{[-1, 1].map((i) => <Parafuso key={i} p={[i * 0.0235, 0, 0.0017]} d={0.0046} m="latao" c="#c08a34" giro={i} />)}
@@ -97,6 +98,7 @@ export const MedidorNovo: React.FC<{ p?: V3; r?: V3; k?: number; s?: number; fen
     <group position={[-0.0985, 0.032, 0.026]} rotation={[0.5, 0, 1.12]}><Torno pts={[[0.0052, -0.006], [0.0052, 0.012], [0.0062, 0.02], [0.0095, 0.029], [0.0165, 0.036], [0.0238, 0.0385], [0.0243, 0.0397], [0.0232, 0.0401], [0.0155, 0.0372], [0.0084, 0.0298], [0.0048, 0.02], [0.0042, 0.006], [0.0001, 0.006]]} rd={0.0008} m="latao" c="#e6b552" o={o} /><Torno pts={[[0.0072, 0], [0.0082, 0.0015], [0.0072, 0.003]]} rd={0.0006} p={[0, 0.006, 0]} m="cobre" c="#b8683c" o={{ m: 0.05 }} /></group>
     {/* argolas e correia */}
     {[-1, 1].map((i) => <React.Fragment key={i}><Caixa s={[0.012, 0.034, 0.008]} rd={0.002} p={[i * 0.0965, -0.022, 0.011]} m="latao" c="#c08a34" o={o} /><Cano pts={[[i * 0.1, -0.007, 0.011], [i * 0.1155, -0.007, 0.011], [i * 0.1155, -0.037, 0.011], [i * 0.1, -0.037, 0.011]]} reto d={0.0046} m="inox" c="#c4c9d0" o={{ m: 0.05 }} /></React.Fragment>)}
+    </>}
     {correia ? <Correia R={correia / (s / 0.1)} /> : null}
     {dono ? <P geo={geo("pinomed", () => new THREE.SphereGeometry(1, 28, 16))} p={[0.0735, -0.0742, 0.0535]} s={[0.0062, 0.0056, 0.0022]} m="plasticoBrilho" c={DONO[dono]} o={{ gasto: 0, r: [0.08, 0.2], vz: [1, 0.05] }} /> : null}
     {adesivo ? <Adesivo p={[-0.022, -0.1125, 0.0462]} r={[0, 0, 0.3]} s={0.0145} /> : null}

@@ -7,6 +7,8 @@ import { CopoLeite } from "../../v4/festa-l2";
 import { CopoNovo, Pires, PratoNovo } from "./louca";
 import { FatiaPao, Migalhas, PaoFrances } from "./pao";
 import { MedidorNovo, Moeda, MonteMoeda } from "./ar";
+import { Balcao, BancoEspera, Guiche, NoBalcao } from "./ar-sala";
+import { BALCAO } from "./ar-planta";
 import { ColherNova, FacaNova, GarfoNovo } from "./talher";
 /** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
 export const PECAS: Peca[] = [
@@ -18,5 +20,7 @@ export const PECAS: Peca[] = [
   { nome: "talher", cx: [0.2, 0.02, 0.12], alto: 0.75, ry: 0.2, nova: () => <><GarfoNovo p={[0, 0, -0.035]} /><ColherNova p={[0.05, 0.0105, 0.005]} /><FacaNova p={[0, 0, 0.042]} /></>, hoje: () => <><Garfo p={[0, 0, -0.035]} /><Colher p={[0.05, 0.0105, 0.005]} /></> },
   { nome: "moeda", cx: [0.13, 0.05, 0.11], alto: 0.55, nova: () => <><MonteMoeda p={[-0.02, 0, -0.03]} n={70} R={0.055} H={0.026} /><Moeda p={[0.035, 0, 0.03]} r={[0, 0.4, 0]} /><Moeda p={[0.005, 0, 0.042]} liga={1} sem={1} r={[0, 2, 0]} /><Moeda p={[0.058, 0.0128, 0.012]} r={[1.35, 0, 0.9]} liga={2} sem={2} /></> },
   { nome: "medidor", cx: [0.52, 0.3, 0.08], c: [0, 0, 0.03], parede: true, ry: 0.3, alto: 0.1, nova: () => <><MedidorNovo p={[-0.135, 0, 0]} k={0.12} dono="ele" /><MedidorNovo p={[0.135, 0, 0]} k={0.93} dono="lia" adesivo fenda={1} moeda={0.45} sem={2} /></> },
+  { nome: "guiche", cx: [1.3, 1.5, 0.6], c: [0, 1.5, 0], ry: 0.35, alto: 0.12, nova: () => <><Guiche aberto={1} /><group position={[0, 0, 2.6]}><Balcao /><NoBalcao p={[0, BALCAO.y, BALCAO.z + 0.04]} moedas={9} /></group></> },
+  { nome: "bancoespera", cx: [1.9, 0.92, 1], alto: 0.3, ry: 0.6, nova: () => <BancoEspera /> },
 ];
 void Pires;
