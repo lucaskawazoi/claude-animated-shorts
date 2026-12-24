@@ -4,6 +4,7 @@ import React from "react";
 import * as THREE from "three";
 import { ell, rrect } from "../paint";
 import { V3, add3, cl, rnd, sm } from "./num";
+import { Gente } from "../pecas/arte";
 import { Def, J, Pessoa, Pose, World, solve, Hand } from "./atuar";
 import { FaceTex } from "./rosto";
 import { roupa } from "./elenco";
@@ -197,7 +198,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
   const legM = (i: number) => (fino && X?.perna ? X.perna(i, d) : lod > 1 || d.shorts ? undefined : calcaM(d.legs, escuro(d.legs, 0.62))), tornozelo = (i: number) => { const a = j.kne[i], b = j.ank[i], u = b.clone().sub(a).normalize(); return { p: v3(b.clone().addScaledVector(u, -0.115)), q: new THREE.Quaternion().setFromUnitVectors(up, u.negate()) }; };
   const headW = v3(j.head.clone().applyMatrix4(j.root)), f2 = Math.floor(t * 12.5) % 2;
   return (
-    <Traco.Provider value={0.0195 * k * ol}>
+    <Gente.Provider value={true}><Traco.Provider value={0.0195 * k * ol}>
       <group matrixAutoUpdate={false} matrix={j.root}>
         {soCabeca ? null : <>
           {[0, 1].map((i) => <React.Fragment key={`l${i}`}><TM geo={le[i].g} c={d.legs} mat={legM(i)} />{fino && X?.Barra ? <group position={tornozelo(i).p} quaternion={tornozelo(i).q}><X.Barra r={d.lR} i={i} /></group> : null}<group position={v3(j.ank[i])} quaternion={limbs[i].qf}>{pes?.[i] ?? (X?.Pe ? <X.Pe d={d} lod={lod} i={i} /> : <Tenis d={d} lod={lod} />)}</group></React.Fragment>)}
@@ -226,7 +227,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
         </group></group>
       </group>
       <Marcas p={p} d={d} at={headW} k={k * d.headK} cam={cam} t={t} au={au} ch={ch} bolha={bolha} f2={f2} />
-    </Traco.Provider>
+    </Traco.Provider></Gente.Provider>
   );
 };
 const Marcas: React.FC<{ p: Pose; d: Def; at: V3; k: number; cam: V3; t: number; au: number; ch: number; bolha: number; f2: number }> = ({ p, at, k, cam, t, au, ch, bolha, f2 }) => {
