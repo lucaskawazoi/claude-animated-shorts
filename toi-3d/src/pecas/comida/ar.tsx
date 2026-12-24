@@ -17,12 +17,12 @@ const cunho = (g: G, c: string, L: number) => { g.strokeStyle = c; g.fillStyle =
   g.lineWidth = L * 0.9; g.beginPath(); g.moveTo(-0.33, -0.12); g.quadraticCurveTo(0, -0.02, 0.33, -0.12); g.stroke(); for (let i = -2; i <= 2; i++) { g.beginPath(); g.arc(i * 0.115, -0.255, 0.047, 0, PI); g.stroke(); } g.beginPath(); g.moveTo(-0.29, -0.262); g.lineTo(0.29, -0.262); g.stroke();
   // as três mechas do topete
   for (const [x, h, k] of [[-0.085, 0.21, -0.7], [0.075, 0.2, 1], [-0.005, 0.29, 0.85]] as V3[]) { g.beginPath(); g.moveTo(x - 0.055, -0.06); g.bezierCurveTo(x - 0.075, h * 0.4, x - 0.03 * k, h * 0.8, x + 0.1 * k, h); g.bezierCurveTo(x + 0.055 * k, h * 0.76, x + 0.075, h * 0.35, x + 0.055, -0.06); g.closePath(); g.fill(); } };
-const moedaT = (c: string, s: number) => desenho(`pc-moeda-${c}-${s}`, 1, 1, 640, (g) => { const K = new THREE.Color(c), t = (k: number, b = "#241005") => K.clone().lerp(new THREE.Color(b), k).getStyle(); g.fillStyle = c; g.fillRect(-0.5, -0.5, 1, 1);
+const moedaT = (c: string, s: number) => desenho(`pc-moeda-${c}-${s}`, 1, 1, 640, (g) => { const K = new THREE.Color(c), t = (k: number, b = "#241005") => K.clone().lerp(new THREE.Color(b), k).getStyle(); g.scale(1, -1); g.fillStyle = c; g.fillRect(-0.5, -0.5, 1, 1);
   g.fillStyle = t(0.34); g.beginPath(); g.arc(0, 0, 0.435, 0, 7); g.fill(); // o campo escurece, o que é alto brilha
   for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(${i % 3 ? "60,30,10" : "255,236,180"},${0.05 + 0.07 * rnd(i + s)})`; g.beginPath(); g.ellipse((rnd(i + s) - 0.5) * 0.9, (rnd(i + 70 + s) - 0.5) * 0.9, 0.09 * rnd(i + 5), 0.05 * rnd(i + 9), i, 0, 7); g.fill(); }
   g.save(); g.translate(0.006, -0.008); cunho(g, t(0.62), 0.017); g.restore(); cunho(g, t(0.36, "#fff6d6"), 0.0145);
   for (let i = 0; i < 26; i++) { const x = (rnd(i + s * 3) - 0.5) * 0.8, y = (rnd(i + 40 + s * 3) - 0.5) * 0.8, a = rnd(i + 80) * 6, q = 0.03 + 0.14 * rnd(i + 7) ** 2; g.strokeStyle = "rgba(255,246,214,.4)"; g.lineWidth = 0.0022; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); g.stroke(); } }, 640);
-const moedaB = () => desenho("pc-moeda-b", 1, 1, 640, (g) => { g.fillStyle = "#777"; g.fillRect(-0.5, -0.5, 1, 1); cunho(g, "#fff", 0.0145); }, 640);
+const moedaB = () => desenho("pc-moeda-b", 1, 1, 640, (g) => { g.scale(1, -1); g.fillStyle = "#777"; g.fillRect(-0.5, -0.5, 1, 1); cunho(g, "#fff", 0.0145); }, 640);
 const RM = 0.0135, EM = 0.0021;
 const PM: [number, number][] = [[0.0001, 0.0003], [0.0117, 0.0003], [0.0121, 0], [0.0131, 0], [RM, 0.0003], [RM, EM - 0.0003], [0.0131, EM], [0.0121, EM], [0.0117, EM - 0.0003], [0.0001, EM - 0.0003]];
 /** geometria da moeda, deitada, centro em y = EM/2. `perto` tem a serrilha da borda */
@@ -42,7 +42,7 @@ const A0 = PI * 1.12, AV = PI * 1.24;
 /** ângulo do ponteiro: 0 = verde à esquerda, 1 = vermelho à direita */
 export const angMed = (k: number) => A0 - k * AV;
 /** o mostrador: a tabela de preço que qualquer um lê — pé andando, pé correndo, nota, boca rindo, do barato ao caro */
-const mostradorT = (s: number) => desenho(`pc-medidor-${s}`, 2, 2, 700, (g) => { g.fillStyle = "#fff4d8"; g.fillRect(-1, -1, 2, 2);
+const mostradorT = (s: number) => desenho(`pc-medidor-${s}`, 2, 2, 700, (g) => { g.scale(1, -1); g.fillStyle = "#fff4d8"; g.fillRect(-1, -1, 2, 2);
   const q = g.createRadialGradient(0, 0, 0.3, 0, 0, 1); q.addColorStop(0, "rgba(214,160,90,0)"); q.addColorStop(0.82, "rgba(190,130,70,.12)"); q.addColorStop(1, "rgba(120,70,40,.5)"); g.fillStyle = q; g.fillRect(-1, -1, 2, 2);
   const cor = ["#35b765", "#8cc83e", "#f6c531", "#f2862b", "#dd3528"]; cor.forEach((c, i) => { const a = angMed(i / 5) - 0.012, b = angMed((i + 1) / 5) + 0.012; g.beginPath(); g.arc(0, -0.06, 0.86, a, b, true); g.arc(0, -0.06, 0.67, b, a, false); g.closePath(); g.fillStyle = c; g.fill(); });
   g.strokeStyle = "#3a2430"; for (let i = 0; i <= 30; i++) { const a = angMed(i / 30), m = i % 6 === 0; g.lineWidth = m ? 0.018 : 0.008; g.beginPath(); g.moveTo(Math.cos(a) * 0.885, -0.06 + Math.sin(a) * 0.885); g.lineTo(Math.cos(a) * (m ? 0.81 : 0.845), -0.06 + Math.sin(a) * (m ? 0.81 : 0.845)); g.stroke(); }
@@ -59,7 +59,7 @@ const mostradorT = (s: number) => desenho(`pc-medidor-${s}`, 2, 2, 700, (g) => {
   for (let i = 0; i < 40; i++) { const a = angMed(0.78 + 0.24 * rnd(i + s)), r = 0.55 + 0.25 * rnd(i + 20); g.strokeStyle = "rgba(255,248,230,.35)"; g.lineWidth = 0.004; g.beginPath(); g.arc(0, -0.06, r, a, a + 0.1); g.stroke(); }
   for (const [a, r, z] of [[-1.9, 0.93, 0.05], [0.4 + s, 0.95, 0.036]] as V3[]) { g.fillStyle = "#6b4030"; g.beginPath(); for (let i = 0; i < 16; i++) { const t = (i / 16) * 6.283, d = z * (0.6 + 0.5 * rnd(i + a * 7)); g.lineTo(Math.cos(a) * r + Math.cos(t) * d, Math.sin(a) * r + Math.sin(t) * d); } g.fill(); } }, 1400);
 /** o reflexo da janela no vidro abaulado, e um risco */
-const reflexoT = () => desenho("pc-reflexo", 2, 2, 256, (g) => { const q = g.createLinearGradient(-0.7, 0.8, 0.1, 0); q.addColorStop(0, "rgba(255,255,255,.62)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 0.9, 1.25, 3.0, false); g.arc(0.18, -0.18, 0.83, 2.85, 1.4, true); g.closePath(); g.fill(); g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 0.008; g.beginPath(); g.moveTo(0.2, -0.62); g.lineTo(0.52, -0.38); g.stroke(); g.lineWidth = 0.03; g.strokeStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.arc(0, 0, 0.92, -0.9, -0.2, false); g.stroke(); });
+const reflexoT = () => desenho("pc-reflexo", 2, 2, 256, (g) => { g.scale(1, -1); const q = g.createLinearGradient(-0.7, 0.8, 0.1, 0); q.addColorStop(0, "rgba(255,255,255,.62)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 0.9, 1.25, 3.0, false); g.arc(0.18, -0.18, 0.83, 2.85, 1.4, true); g.closePath(); g.fill(); g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 0.008; g.beginPath(); g.moveTo(0.2, -0.62); g.lineTo(0.52, -0.38); g.stroke(); g.lineWidth = 0.03; g.strokeStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.arc(0, 0, 0.92, -0.9, -0.2, false); g.stroke(); });
 const LAT = "#d9a441", OL: OpM = { m: 0.16, r: [0.2, 0.52], gasto: 0.9, mancha: 1, varia: 0.14, sob: "#ffe9a8" };
 const espinha = (y0: number, y1: number, z0: number, z1: number): [number, number][] => [[z0, y0], [z1, y0], [z1, mix(y0, y1, 0.42)], [mix(z0, z1, 0.5), y1], [z0, y1]];
 /** disco (ou calota de altura h) com o desenho projetado de frente */
