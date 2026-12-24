@@ -11,6 +11,11 @@ import { LIA } from "../elenco/gente";
 import { HEROI_PIJAMA as HP } from "../pecas/roupa/pijama";
 import { TapeteQ } from "../pecas/quarto/chao";
 import { CasaSolta } from "../cidade/lugares/casa-dele";
+import { arvore, cerca } from "../cidade/lugares/casa-coisas";
+import { Peca } from "../cidade/lugares/rio-coisas";
+import { CopoNovo } from "../pecas/comida/louca";
+import { Quase } from "../pecas/cachorro/quase";
+import { RACAS } from "../pecas/cachorro/racas";
 import { CLI, JN, MV, S6, TAP } from "../pecas/quarto/medidas";
 import { Corta } from "./papel";
 import { cena, noBranco, noQuarto } from "./util";
@@ -26,7 +31,7 @@ const Tapete: React.FC<{ u: number }> = ({ u }) => <Corta u={u} dir={[1, 0, -0.4
 const quarto = (c: Ctx, cam: any, nos: React.ReactNode, o: any = {}) => noQuarto(c, cam, nos, { nada: true, ...o, q: { janela: 1, abreCort: 1, luar: 0.4, ...(o.q ?? {}) } });
 
 export const p01a = (c: Ctx): Saida => { const { tt, t } = c, erra = 0.9, acerta = 1.9, x = tt < acerta ? 1 : 0, cam = { p: [0.42, 0.86, -0.55] as V3, l: [0.2, 0.76, -1.5] as V3, fov: 34 }, mao = kf3(tt, [[0, [-0.55, 0.72, -1.15]], [erra - 0.2, [-0.1, 0.95, -1.3]], [erra, [-0.02, 0.66, -1.32], "in"], [1.5, [0.02, 0.98, -1.35]], [acerta, [0.2, 0.86, -1.46], "in"], [3, [0.2, 0.86, -1.46]]]);
-  return noQuarto(c, cam, <><DespertadorNovo p={[0.2, 0.62, -1.46]} t={t} toca={x} aperta={0.9 * Math.exp(-(tt - acerta) * 9) * (tt > acerta ? 1 : 0)} />
+  return noQuarto(c, cam, <><DespertadorNovo p={[0.2, 0.62, -1.46]} t={t} toca={x} aperta={0.9 * Math.exp(-(tt - acerta) * 9) * (tt > acerta ? 1 : 0)} /><group position={[0.345, 0.62, -1.4]}><Corta u={0.52} dir={[1, 0, 0.35]} de={-0.045} ate={0.045} jag={0.006} passo={0.014} filete={0.003}><CopoNovo s={1.3} liq="agua" cheio={0.6} /></Corta></group>
     <Vivo d={HP} at={() => ({ p: P0(F.dormindo, { cp: 0.5, np: 0.3, h1: "aberta" }), w: { pos: [-0.62, 0.34, -1.2], ry: 1.35, w1: [mao, 1] } })} t={t} t0={0} cam={cam.p} q={640} seed={1} /></>, { nada: true, q: { abreCort: 0.12, vaso: null }, foco: [0.2, 0.76, -1.46], faixa: 0.4, boke: 1.8 }); };
 const p01b = (c: Ctx): Saida => { const { tt, t } = c, a = ease("back", cl((tt - 0.35) / 0.5)), cam = { p: [0.55, 1.55, 0.55] as V3, l: [1.2, 1.5, -1.9] as V3, fov: 38 };
   return quarto(c, cam, <><Vivo d={HP} at={(u) => ({ p: seq(u, [[0, [F.dormindo, { m0: M.peito, m1: M.peito, h0: "punho", h1: "punho", sh: 0.3 }]], [0.35, [F.tedio, { m0: M.aviao, m1: M.aviao, cp: -0.2, sh: 0 }], 0.3, "back"]]), w: { pos: NAJ, ry: PI + 0.05 } })} t={tt} t0={0} cam={cam.p} q={640} seed={1} /></>, { q: { abreCort: mix(0.1, 1, a), janela: a }, foco: [1, 1.4, -1.5] }); };
@@ -37,7 +42,10 @@ const apoia = { m0: [0.2, -0.32, 0.55] as V3, m1: [0.2, -0.32, 0.55] as V3, h0: 
 const p01c = naJanela([[0, [F.tedio, apoia, { gy: -0.2 }]], [0.3, [F.neutro, apoia, { gy: -0.8, np: 0.2 }], 0.12], [0.62, [F.desconfia, apoia, { np: 0.35, gy: -1 }], 0.12]]);
 const p01d = (c: Ctx): Saida => { const cam = { p: [0.45, 1.86, 0.35] as V3, l: [1.3, 1.6, -2.4] as V3, fov: 40 }; return quarto(c, cam, <Vivo d={HP} at={(u) => ({ p: seq(u, [[0, [F.desconfia, apoia, { np: 0.1 }]], [0.15, [F.espanto, apoia, { np: -0.45, cp: -0.1 }], 0.2]]), w: { pos: NAJ, ry: PI + 0.1 } })} t={c.tt} t0={0} cam={cam.p} q={512} seed={1} />, { foco: [1.1, 1.5, -1.8], faixa: 6, boke: 0.6 }); };
 /** a casa numa folha sem fim: a câmera foge até ela caber num dado */
-const casaNoPapel = (c: Ctx, cam: any, some = 0) => noBranco(cam, <><CasaSolta t={c.t} acesa={0} /></>, { r: 16, alvo: [0, 1, -3], foco: 30, faixa: 80, boke: 0, chao: { linha: 3.2, margem: -9, longe: 260, sombra: 0.22 } });
+/** o que sobrou do quintal: um pedaço de cerca, meia árvore (`some` leva a outra metade) e, no pé da cerca, o focinho do cachorrão do vizinho */
+const Sobra: React.FC<{ t: number; some: number }> = ({ t, some }) => <><Corta u={0.5} dir={[1, 0, 0]} de={-7.8} ate={-1.2} jag={0.18} passo={0.5} filete={0.06}><Peca nome="tp12-cerca" f={(o) => cerca(o, [-7.6, 1.3], [-1.4, 1.3])} /></Corta>
+  <Quase raca={RACAS.sao} p={[-7.3, 0, 0.55]} ry={0.35} s={1.15} t={t} pose="deita" cab={[0.1, 0, 0]} />{some < 1 ? <Corta u={mix(0.46, 1, some)} dir={[1, 0, 0]} de={3.4} ate={8.6} jag={0.2} passo={0.6} filete={0.07}><Peca nome="tp12-arvore" f={(o) => arvore(o, 6.0, -0.6, 1.25, 1)} /></Corta> : null}</>;
+const casaNoPapel = (c: Ctx, cam: any, some = 0) => noBranco(cam, <><CasaSolta t={c.t} acesa={0} /><Sobra t={c.t} some={some} /></>, { r: 16, alvo: [0, 1, -3], foco: 30, faixa: 80, boke: 0, chao: { linha: 3.2, margem: -9, longe: 260, sombra: 0.22 } });
 export const p01e = (c: Ctx): Saida => { const u = ease("io", cl(c.tt / c.d)), D = mix(9, 74, u * u); return casaNoPapel(c, { p: [0.25 * D, 2.2 + 0.36 * D, D] as V3, l: [0, mix(3, 1.2, u), -2] as V3, fov: 34 }); };
 export const p01f = (c: Ctx): Saida => { const u = cl(c.tt / c.d), cam = { p: [-0.35, mix(2.5, 1.35, u), mix(1.5, 1.35, u)] as V3, l: [0.05, 0, 0.55] as V3, fov: 38, roll: mix(0.12, 0, u) }; return quarto(c, cam, <MarcaDele />, { q: { semChao: true }, foco: [0.1, 0, 0.6], alvo: [0, 0, 0.6] }); };
 /** a câmera também desviou os olhos: vai com ele até a janela e volta */
@@ -46,7 +54,7 @@ const p01g = (c: Ctx): Saida => { const { tt } = c, v = sm(0.55, 0.95, tt) * (1 
 const p01h = (c: Ctx): Saida => { const { tt } = c, cam = { p: [-0.55, 0.42, 1.95 - 0.05 * tt] as V3, l: [0.35, 0.36, 0.1] as V3, fov: 40 }; return quarto(c, cam, <><Tapete u={Math.min(0.42, 0.34 + 0.05 * tt)} /><Vivo d={HP} at={(u) => ({ p: seq(u, [[0, [F.panico, { ag: 0.75, np: 0.35, cp: 0.35, gy: -0.8, ...both([0.3, -0.3, 0.7]) }]], [0.9, [F.determinado, { o0: 1.4, o1: 1.4 }], 0.2]]), w: { pos: [0.75, 0, -0.3], ry: -0.35 } })} t={tt} t0={0} cam={cam.p} q={1024} seed={1} vida={0.3} /></>, { q: { semChao: true, sem: ["tapete"] }, foco: [0.7, 0.7, -0.2], faixa: 1.6 }); };
 /** a pálpebra: enquanto ela está fechada, some mais um pedaço */
 const p01i = (c: Ctx): Saida => { const { tt } = c, f = sm(0.95, 1.08, tt) * (1 - sm(1.3, 1.42, tt)), cam = { p: [0.62, 0.78, 0.62] as V3, l: [0.74, 0.74, -0.2] as V3, fov: 24 }; return quarto(c, cam, <><Tapete u={tt < 1.2 ? 0.42 : 0.56} /><Vivo d={HP} at={() => ({ p: P0(F.determinado, { ag: 0.55, np: 0.2, cp: 0.2, o0: 1.3 * (1 - f), o1: 1.3 * (1 - f), gy: -0.6, gx: -0.3 }), w: { pos: [0.75, 0, -0.3], ry: 0 } })} t={tt} t0={0} cam={cam.p} q={1280} seed={1} vida={0.2} /></>, { q: { semChao: true, sem: ["tapete"] }, foco: [0.75, 0.75, -0.1], faixa: 0.5, boke: 2 }); };
-const p01j = (c: Ctx): Saida => { const u = cl(c.tt / c.d), a = mix(-0.5, 0.55, u); return casaNoPapel(c, { p: [30 * Math.sin(a), 9, 30 * Math.cos(a) - 3] as V3, l: [0, 2, -3] as V3, fov: 36 }); };
+const p01j = (c: Ctx): Saida => { const u = cl(c.tt / c.d), a = mix(-0.5, 0.55, u); return casaNoPapel(c, { p: [30 * Math.sin(a), 9, 30 * Math.cos(a) - 3] as V3, l: [0, 2, -3] as V3, fov: 36 }, sm(2.5, 2.74, c.tt)); };
 const p01k = (c: Ctx): Saida => { const { tt } = c, cam = { p: [0.1, 0.95, 2.5 - 0.06 * tt] as V3, l: [0.1, 0.45, 0.3] as V3, fov: 36 }; return quarto(c, cam, <><Tapete u={0.5} /><Vivo d={HP} at={(u) => ({ p: seq(u, [[0, [F.vergonha, { ag: 0.9, cp: 0.35, np: 0.2, f0: [0.12, 0.1, 0.9], f1: [0.12, 0.1, 0.9], ...both([-0.1, -0.5, 0.75], "punho") }]], [2.2, [F.vergonha, { np: -0.05, gy: 0.2, gx: 0 }], 0.3]]), w: { pos: [-0.32, -0.2, 0.55], ry: 0.2 } })} t={tt} t0={0} cam={cam.p} q={1024} seed={1} /></>, { q: { semChao: true, sem: ["tapete"] }, foco: [-0.3, 0.7, 0.6] }); };
 export const CENA01 = cena([["01a", 0, p01a], ["01b", 2.86, p01b], ["01c", 4.43, p01c], ["01d", 5.33, p01d], ["01e", 6.33, p01e], ["01f", 8.74, p01f], ["01g", 13.89, p01g], ["01h", 16.56, p01h], ["01i", 19.04, p01i], ["01j", 21.91, p01j], ["01k", 25.96, p01k]]);
 void LIA; void JN; void MV; void S6; void TAP; void kf;
