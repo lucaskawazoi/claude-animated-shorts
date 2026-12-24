@@ -5,6 +5,7 @@ import * as THREE from "three";
 import type { Def, Pessoa, Pose } from "../../../v4/atuar";
 import { V3, cl, mix, rnd, sm } from "../../../v4/num";
 import { TM, fioLiso, useTubo } from "../../../v4/malha";
+import { careta } from "../../../v4/careta";
 import { gau } from "../../panos";
 import { Forma, Nariz, Orelhas, V, cabeca, desvio, dirc, peleDe } from "../volume";
 import { Rosto, cara, pesos, proprio, vai } from "../traco";
@@ -25,6 +26,7 @@ const forma: Forma = (x, y, z, p, o) => { base(x, y, z, p, o); if (z > 0) { cons
 export const ROSTO: Rosto = {
   olho: { th: 0.325, y: 0.0, w: 0.084, h: 0.098, ci: 0.006, co: -0.006, pico: 0.15, cheio: 0.85, fundo: 0.78, fcheio: 0.8, irx: 0.066, iry: 0.092, ix: 0, cor: "#8a6a34", lc: 0.026, lb: 0.008, saco: [0.026, 0.009, 0.7], feliz: [1.05, 0.2], d: { h: 0.094 } },
   sobr: { l: 0, g: [0, 0, 0], arco: 0, pico: 0.5, y: 0, cor: "#fff" }, // a dele é um espanador de verdade, embaixo
+  aba: -0.185, fio: { l: 0.21, g: [0.05, 0.062, 0.03], arco: 0.024, pico: 0.45, y: -0.176, x: 0.01, cai: 0.02, cor: "#d6d2e2", tipo: "tufo" },
   boca: { w: 1.42, lw: 0.027, afina: 0.45, y: 0.05, canto: [0.034, 0], dente: { h: 0.9, n: 7, vao: 0.018, falha: 0.03 } },
   linhas: [
     { par: true, w: 0.0095, p: [[0.42, 0.14], [0.56, 0.2], [0.6, 0.29], [0.55, 0.36]], q: (f) => 0.7 + 0.3 * f.boch }, // a bochecha pousa na gaveta
@@ -53,5 +55,5 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ d, p, lod, az, sx }) => { const
     {/* bigode de escova: pelos curtos em duas camadas, cada um de um comprimento, penteados para fora e para baixo */}
     <Pelos forma={forma} p={p} az={az} lod={lod} cor={BR[0]} sx={sx} ol={0.42} fios={(s) => [0, 1].flatMap((k) => Array.from({ length: 7 }, (_, j) => { const u = j / 6, a0 = 0.03 + 0.068 * j + 0.03 * k, L = (k ? 0.13 : 0.2) * (1 - 0.42 * u) * (0.86 + 0.34 * rnd(j * 7 + k * 31 + s)); return { cor: BR[(j + k) % 3 === 0 ? 1 : 0], w: 0.066 - 0.012 * u, th: 0.05, ini: 0.85, pico: 0.3, fim: 0.1, cam: (q) => [a0 * (1 + abre) + (0.02 + 0.17 * u + 0.03 * k) * q, -0.378 - 0.035 * u + 0.03 * k - L * q + (0.1 * w.ri + 0.05 * w.su - 0.05 * w.ra - 0.05 * w.ve) * u, 0.026 + 0.018 * k + 0.03 * Math.sin(q * 2.3) - 0.01 * u] as V3 }; }))} />
     {/* sobrancelha de espanador: penas que varrem para fora, por cima do aro; embaixo de boné ela para na aba */}
-    <Pelos forma={forma} p={p} az={az} lod={lod} cor={BR[0]} sx={sx} ol={0.42} anda={0.42} fios={(s) => { const b = s < 0 ? c.b0 : c.b1, a = s < 0 ? c.a0 : c.a1, teto = d?.hair === "bone" ? 0.03 : 0.2, sobe = 0.17 * b, y0 = 0.2 + (sobe > teto ? teto + 0.1 * Math.tanh((sobe - teto) / 0.1) * (teto > 0.1 ? 1 : 0.2) : sobe) + 0.04 * c.gy; return Array.from({ length: 8 }, (_, j) => { const u = j / 7, a0 = 0.13 + 0.27 * u, ang = mix(1.35, -0.1, u ** 0.7) + 0.25 * (rnd(j * 9 + s) - 0.5), L = 0.13 + 0.09 * u + 0.05 * rnd(j * 5 + s); return { cor: BR[j % 3 === 1 ? 1 : 0], w: 0.058, th: 0.044, ini: 0.8, pico: 0.3, fim: 0.02, cam: (q) => { const da = a0 + Math.cos(ang) * L * q, X = da - 0.33; return [da + s * c.gx * 0.05, y0 - 0.03 * u + Math.sin(ang) * L * 0.62 * q - 0.05 * q * q - Math.tan(cl(a, -1.1, 1.1) * 0.5) * X * 0.9, 0.02 + 0.045 * Math.sin(q * 1.9)] as V3; } }; }); }} /></>); };
+    {careta(p) ? null : <Pelos forma={forma} p={p} az={az} lod={lod} cor={BR[0]} sx={sx} ol={0.42} anda={0.42} fios={(s) => { const b = s < 0 ? c.b0 : c.b1, a = s < 0 ? c.a0 : c.a1, teto = d?.hair === "bone" ? 0.03 : 0.2, sobe = 0.17 * b, y0 = 0.2 + (sobe > teto ? teto + 0.1 * Math.tanh((sobe - teto) / 0.1) * (teto > 0.1 ? 1 : 0.2) : sobe) + 0.04 * c.gy; return Array.from({ length: 8 }, (_, j) => { const u = j / 7, a0 = 0.13 + 0.27 * u, ang = mix(1.35, -0.1, u ** 0.7) + 0.25 * (rnd(j * 9 + s) - 0.5), L = 0.13 + 0.09 * u + 0.05 * rnd(j * 5 + s); return { cor: BR[j % 3 === 1 ? 1 : 0], w: 0.058, th: 0.044, ini: 0.8, pico: 0.3, fim: 0.02, cam: (q) => { const da = a0 + Math.cos(ang) * L * q, X = da - 0.33; return [da + s * c.gx * 0.05, y0 - 0.03 * u + Math.sin(ang) * L * 0.62 * q - 0.05 * q * q - Math.tan(cl(a, -1.1, 1.1) * 0.5) * X * 0.9, 0.02 + 0.045 * Math.sin(q * 1.9)] as V3; } }; }); }} />}</>); };
 export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: proprio(ROSTO) } });

@@ -12,6 +12,7 @@ import { Cara, LILAS, Olho, Rosto, cara, pesos, proprio, vai } from "./traco";
 
 const antes = CORPO.forma as Forma;
 export const ROSTO: Rosto = {
+  falhas: { s: -1, u: [0.7], w: 0.013 },
   // o âmbar de antes num olho de criança: redondo, aberto, traço fino, um cílio curto e o canto de fora só um fio mais alto
   olho: { limpo: true, th: 0.345, w: 0.092, h: 0.121, ci: 0.007, co: -0.008, pico: 0, cheio: 0.86, fundo: 1.0, fcheio: 0.95, irx: 0.108, iry: 0.13, cor: "#ffae38", lc: 0.026, lb: 0, cil: [[0.93, 0.03, 0.6]], feliz: [0.8, -0.1], e: { h: 0.118 } },
   sobr: { l: 0.152, g: [0.032, 0.045, 0.015], arco: 0.03, pico: 0.56, y: -0.19, x: 0.02, cor: "#8a5414", e: { y: -0.184 }, d: { arco: 0.036 } },
@@ -48,7 +49,7 @@ const ambar = (g: G, o: Olho, s: number, f: Cara, x: number, y: number, c: numbe
   g.fillStyle = "#ffffff"; g.beginPath(); ell(g, hx - rx * 0.27, hy - ry * 0.3, rx * 0.38, ry * 0.26, -0.35); g.fill(); g.beginPath(); ell(g, hx + rx * 0.36, hy + ry * 0.24, rx * 0.16, rx * 0.16); g.fill(); g.fillStyle = "rgba(255,240,190,0.5)"; g.beginPath(); ell(g, hx * 0.6, hy + ry * 0.74, rx * 0.46, ry * 0.1); g.fill();
   if (f.tears > 0.05) { g.fillStyle = `rgba(150,215,255,${0.75 * f.tears})`; g.beginPath(); ell(g, 0, bot(0), w * 1.1, h * 0.55); g.fill(); g.fillStyle = "rgba(255,255,255,0.95)"; g.beginPath(); ell(g, w * 0.2, bot(0) - h * 0.2, w * 0.2, w * 0.1); g.fill(); }
   g.restore(); };
-const desenho: Proprio = { cores: [ROSTO.olho.cor, ROSTO.sobr.cor], jeito,
+const desenho: Proprio = { ...proprio(ROSTO), jeito,
   olhos: (g, d, f0, t, S) => { const f = f0 as Cara, boch = f.boch, eyeY = d.ey - f.gy * 0.03, ox = f.gx * 0.05;
     g.save(); g.globalCompositeOperation = "destination-over"; for (const s of [-1, 1]) { const y = 0.19 - 0.025 * boch, q = S(s * 0.6, y), k = 0.38 * (1 + 0.35 * boch + 0.7 * f.blush) * (1 - 0.6 * f.gloom); g.save(); g.translate(q.x + ox * 0.4, y); g.scale(q.c * 0.125 * (1 + 0.12 * boch), 0.072); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, `rgba(255,118,142,${k})`); r.addColorStop(0.45, `rgba(255,128,150,${k * 0.72})`); r.addColorStop(1, "rgba(255,140,160,0)"); g.fillStyle = r; g.beginPath(); ell(g, 0, 0, 1, 1); g.fill(); g.restore(); } g.restore();
     proprio(agora(f)).olhos(g, d, f, t, S);
