@@ -11,9 +11,19 @@ import { Vivo } from "./palco";
 import { Gente, Saia } from "./coisas-l2";
 import { W3 } from "./atuar";
 import { Senha } from "./coisas-l4b";
+import { corpoTurma } from "../elenco/turma-corpo";
+import { vestir as crianca } from "../elenco/rosto/quem";
+import { morador } from "../elenco/rosto/povo";
+import "../elenco/cabelo";
 
 type O = Omit<Partial<Def>, "face"> & { face?: Partial<Def["face"]> };
-const faz = (b: Def, id: string, o: O): Def => ({ ...b, id, ...o, face: { ...b.face, ...(o.face ?? {}) } }) as Def;
+/** rosto novo de cada adulto da fila (na arte 2; `src/elenco/rosto/povo`). `vizinho` e `noiva` tiram a cor da sobrancelha e do bigode da ficha: quem deriva deles muda `face.brow` e `face.stache` */
+const ADULTO: Record<string, string> = { hsofa: "motorista", noiva: "noiva", padre: "velhinho", capitao: "vizinho", vizinho: "vizinho" };
+const GRANDE: Record<string, string[]> = { ela: ["noiva", "varal-ela", "pedalinho"], ele: ["vizinho", "carteiro", "goleiro"] };
+const FEITOS = new Map<string, Def>();
+/** guardado por nome: a fila é montada a cada quadro, e pessoa nova a cada quadro refaz a cabeça inteira */
+const faz = (b: Def, id: string, o: O, chave = id): Def => { let r = FEITOS.get(chave); if (!r) { const d = { ...b, id, pessoa: corpoTurma(b.id), ...o, face: { ...b.face, ...(o.face ?? {}) } } as Def, ela = ["bia", "nina", "cora", "mel", "yuki"].includes(b.id), a = ADULTO[id.replace(/\d+$/, "")] ?? (d.k > 0.57 ? GRANDE[ela ? "ela" : "ele"][Number(chave.match(/\d+/)?.[0] ?? 0) % 3] : undefined);
+  FEITOS.set(chave, (r = a ? morador(a, d) : crianca(b.id === "nina" ? "mel" : b.id, d))); } return r; };
 /** o do sofá: largo, bigode, vermelho de força */
 export const HSOFA = faz(TURMA[1], "hsofa", { k: 0.64, hair: "topo", hairC: "#3a2c24", hairD: "#1f1712", top: "#ffd23f", topD: "#d69c1c", paint: "liso", kind: "shirt", hood: false, cord: undefined, girth: 1.26, legs: "#3b5aa8", face: { stache: "#3a2c24", bw: 0.06, blush: 0.5 } });
 export const NOIVA = faz(TURMA[0], "noiva", { k: 0.6, hair: "coque", hairC: "#7a3f22", hairD: "#4a2412", top: "#ffffff", topD: "#dfe3f2", legs: "#ffffff", paint: "liso", shoe: "#ffffff", shoeD: "#dfe3f2", face: { lashes: true, blush: 0.6 } });
@@ -24,7 +34,7 @@ export const capitao = (n: number) => faz(TURMA[9], `capitao${n}`, { k: 0.63, ha
 export const VIZINHO = faz(TURMA[9], "vizinho", { k: 0.62, hair: "topo", hairC: "#d9dce8", hairD: "#a8aec4", hood: false, cord: undefined, kind: "sweater", top: "#ff8a5f", topD: "#d4602f", legs: "#5a6a8f", paint: "listras", face: { stache: "#d9dce8", wr: true, brow: "#b9bfd2" } });
 const CORES: [string, string][] = [["#ff8a5f", "#d4602f"], ["#4fb4ff", "#2a7fc4"], ["#ffd23f", "#d69c1c"], ["#7fd06a", "#4f9a3f"], ["#ff9ac0", "#d9608f"], ["#9a7bea", "#6b4ebb"], ["#f4eee0", "#cfc3a8"], ["#e8453b", "#a82a22"]];
 /** gente comum da fila: 24 variações da turma, em tamanhos de adulto e de criança */
-export const comum = (i: number): Def => { const b = TURMA[(i * 7 + 3) % TURMA.length], [a, d] = CORES[(i * 5 + 1) % CORES.length]; return faz(b, `fila${i % 24}`, { k: 0.48 + 0.16 * rnd(i % 24 + 5), top: a, topD: d, paint: ["liso", "listras", "faixa", "bolinhas"][i % 4], girth: (b.girth ?? 1) * (0.88 + 0.3 * rnd((i % 24) * 3)) }); };
+export const comum = (i: number): Def => { const b = TURMA[(i * 7 + 3) % TURMA.length], [a, d] = CORES[(i * 5 + 1) % CORES.length]; return faz(b, `fila${i % 24}`, { k: 0.48 + 0.16 * rnd(i % 24 + 5), top: a, topD: d, paint: ["liso", "listras", "faixa", "bolinhas"][i % 4], girth: (b.girth ?? 1) * (0.88 + 0.3 * rnd((i % 24) * 3)) }, `fila-${i % 120}`); };
 
 /** sofá de dois lugares: 1,5 × 0,75 × 0,7 m, origem no chão, no centro */
 export const Sofa: React.FC<{ p: V3; r?: V3; c?: string; d?: string; s?: number }> = ({ p, r, c = "#ff7f8f", d = "#c94a60", s = 1 }) => (<group position={p} rotation={r} scale={s}><Cx s={[1.42, 0.24, 0.66]} p={[0, 0.24, 0]} c={d} rd={0.05} /><Cx s={[1.42, 0.5, 0.2]} p={[0, 0.52, -0.25]} c={c} rd={0.09} />{[-1, 1].map((k) => <React.Fragment key={k}><Cx s={[0.2, 0.36, 0.7]} p={[k * 0.68, 0.4, 0]} c={c} rd={0.09} /><Cx s={[0.56, 0.17, 0.5]} p={[k * 0.29, 0.42, 0.06]} c={c} rd={0.07} />{[-1, 1].map((q) => <TM key={q} geo={GEO.cyl} c="#7a4a20" p={[k * 0.6, 0.06, q * 0.24]} s={[0.07, 0.13, 0.07]} />)}<TM geo={GEO.sphL} c={d} p={[k * 0.29, 0.6, -0.14]} s={0.045} ol={0.5} /></React.Fragment>)}</group>);
