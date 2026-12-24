@@ -16,6 +16,7 @@ import { poeHora } from "../cidade/materia";
 import type { Onde } from "../cidade/malhas";
 import { Corta } from "./papel";
 import { Folha } from "./cena14";
+import { P0 } from "../v4/util-l2";
 import { Carrinho, Pedaco, cai, empurra } from "./coisas12";
 import { AVESSO, NOCHAO, CHAO_Y, cena, noBranco } from "./util";
 import * as THREE from "three";
@@ -62,7 +63,7 @@ const p15o = (c: Ctx): Saida => { const cam: Cam = { p: [0, 0.6, 5.4], l: [mix(-
 const asf = new THREE.BoxGeometry(5, 0.06, 220);
 /** a corrida: mundo parado, o carrinho anda para −z a `V` m/s a partir de `z0` */
 const V = 7.5;
-const Corrida: React.FC<{ c: Ctx; cam: Cam; z: number; caras?: any; cao?: any; x?: number; q?: number }> = ({ c, cam, z, caras = F.determinado, cao, x = 0, q = 768 }) => { const e = empurra(c.t, z, x); return <><P geo={asf} p={[0, -0.028, z - 60]} m="asfalto" c="#8086a0" /><Carrinho p={[x, 0.03 * Math.abs(Math.sin(c.t * 13)), z]} lev={1} anda={-z} /><Quase p={[x, 0.5 + 0.03 * Math.abs(Math.sin(c.t * 13 + 0.5)), z - 0.05]} s={0.72} ry={PI} t={c.t} pose="quatro" rabo={0.8} f={{ sorri: 0.7, abre: 0.5 }} ore={[0.2, -0.9 + 0.25 * Math.sin(c.t * 17)]} {...cao} /><Vivo d={AVESSO} at={() => ({ p: [...e.p, caras] as any, w: e.w })} t={c.tt} t0={0} cam={cam.p} q={q} seed={1} /></>; };
+const Corrida: React.FC<{ c: Ctx; cam: Cam; z: number; caras?: any; cao?: any; x?: number; q?: number }> = ({ c, cam, z, caras = F.determinado, cao, x = 0, q = 768 }) => { const e = empurra(c.t, z, x); return <><P geo={asf} p={[0, -0.028, z - 60]} m="asfalto" c="#8086a0" /><Carrinho p={[x, 0.03 * Math.abs(Math.sin(c.t * 13)), z]} lev={1} anda={-z} /><Quase p={[x, 0.5 + 0.03 * Math.abs(Math.sin(c.t * 13 + 0.5)), z - 0.05]} s={0.72} ry={PI} t={c.t} pose="quatro" rabo={0.8} f={{ sorri: 0.7, abre: 0.5 }} ore={[0.2, -0.9 + 0.25 * Math.sin(c.t * 17)]} {...cao} /><Vivo d={AVESSO} at={() => ({ p: P0(...e.p, caras), w: e.w })} t={c.tt} t0={0} cam={cam.p} q={q} seed={1} /></>; };
 const lados = (t: number, z: number, L: [number, string, number, number, number?][]) => { const g: Record<string, Onde[]> = {}; L.forEach(([t0, k, x, dz, ry]) => (g[k] ??= []).push(cai(t, t0, [x, 0, z + dz], { ry: ry ?? (x > 0 ? -PI / 2 : PI / 2), d: 0.7 }))); return Object.entries(g).map(([k, o]) => <Pedaco key={k} k={k} onde={o} />); };
 /** VOO 3: de ré, na frente da proa */
 const p15p = (c: Ctx): Saida => { const { tt } = c, z = -V * tt, u = cl(tt / 2.7), cam: Cam = { p: [mix(1.6, -1.2, u), mix(0.7, 2.8, u), z - mix(1.9, 5.2, u)], l: [0, mix(0.9, 1.4, u), z + 0.6], fov: mix(46, 60, u), roll: 0.12 * Math.sin(u * PI) }; return largo(cam, <><Corrida c={c} cam={cam} z={z} caras={F.alegre} />{lados(tt, 0, [[-0.5, "casaA", -7.5, 9], [-0.3, "predioA", 8.5, 8], [0.1, "predioB", -8.5, 1], [0.3, "casaB", 7.6, -1], [0.7, "poste", 3.1, -4], [0.9, "poste", -3.1, -6], [0.8, "predioA", -9, -9], [1.2, "banca", 4.2, -9], [1.3, "carro", 4.4, -13, 0], [1.5, "predioB", 8.6, -14]])}<Chuva t={tt} n={4} z={20} livre={12} /></>, { alvo: [0, 1, z], r: 16, foco: [0, 0.9, z], faixa: 8 }); };
