@@ -14,10 +14,10 @@ import { miudeza } from "../../cidade/miudeza";
 import { alto } from "../../cidade/terreno";
 import { LUGARES } from "../../cidade/lugares/indice";
 import { RESERVA, RUAS } from "../../cidade/mapa";
-import { eixo, naRua, trechos, vert } from "./chao";
+import { FRESTAS, eixo, naRua, trechos, vert } from "./chao";
 
 export const SEM_CAPIM: [number, number, number, number][] = [];
-const LADO = 6, ALCANCE = 28, PES = 26, uCap = { value: new THREE.Vector3() };
+const LADO = 6, ALCANCE = 28, PES = 21, uCap = { value: new THREE.Vector3() };
 /** parte dos pés que aparece a `d` metros */
 const dens = (d: number) => (d >= ALCANCE ? 0 : Math.min(1, (3.4 / Math.max(d, 0.1)) ** 1.35) * cl((ALCANCE - d) / 7));
 const DENS = /* glsl */ `float dens(float d) { return d >= ${ALCANCE}. ? 0. : min(1., pow(3.4 / max(d, .1), 1.35)) * clamp((${ALCANCE}. - d) / 7., 0., 1.); }`;
@@ -71,7 +71,8 @@ type Pe = { x: number; y: number; z: number; s: number; h: number; r: number; g:
 const base = cor3("#7abb5e"), FLOR = ["#ffffff", "#ffd84a", "#ff9ac0", "#c9a6f0", "#ffffff"].map(cor3);
 /** mato que nasce fora da grama: pé do meio-fio, junta de trás da calçada */
 let RUA: Map<string, Pe[]> | undefined;
-const daRua = () => (RUA ??= (() => { const K = new Map<string, Pe[]>(); for (const r of RUAS) for (const [t0, t1] of trechos(r)) for (const s of [-1, 1]) { const w = r.w / 2, sem = eixo(r) * 1.7 + s * 5.1; for (let t = t0 + 0.3; t < t1 - 0.3; t += 0.31) { const q = rnd(sem + t * 3.3), ilha = Math.sin(t * 0.7 + sem) + Math.sin(t * 0.23 + sem * 2); if (q > 0.10 + 0.13 * Math.max(0, ilha)) continue; const u = rnd(sem + t * 7.7), [l, y] = u < 0.36 ? [w - 0.035, 0.024] : u < 0.62 ? [w + 0.18, 0.138] : [w + 2.29, 0.12], p = naRua(r, t, s * l), k = `${Math.floor(p[0] / LADO)},${Math.floor(p[2] / LADO)}`; (K.get(k) ?? K.set(k, []).get(k)!).push({ x: p[0], y, z: p[2], s: 0.7 + 0.7 * rnd(t * 9.1 + sem), h: 0.6 + 0.8 * rnd(t * 5.7 + sem), r: rnd(t * 2.9 + sem) * 0.35, g: u * 40, c: [base[0] * 0.9, base[1] * 0.92, base[2] * 0.85] }); } } return K; })());
+const daRua = () => (RUA ??= (() => { const K = new Map<string, Pe[]>(); for (const r of RUAS) for (const [t0, t1] of trechos(r)) for (const s of [-1, 1]) { const w = r.w / 2, sem = eixo(r) * 1.7 + s * 5.1; for (let t = t0 + 0.3; t < t1 - 0.3; t += 0.31) { const q = rnd(sem + t * 3.3), ilha = Math.sin(t * 0.7 + sem) + Math.sin(t * 0.23 + sem * 2); if (q > 0.10 + 0.13 * Math.max(0, ilha)) continue; const u = rnd(sem + t * 7.7), [l, y] = u < 0.36 ? [w - 0.035, 0.024] : u < 0.62 ? [w + 0.18, 0.138] : [w + 2.29, 0.12], p = naRua(r, t, s * l), k = `${Math.floor(p[0] / LADO)},${Math.floor(p[2] / LADO)}`; (K.get(k) ?? K.set(k, []).get(k)!).push({ x: p[0], y, z: p[2], s: 0.7 + 0.7 * rnd(t * 9.1 + sem), h: 0.6 + 0.8 * rnd(t * 5.7 + sem), r: rnd(t * 2.9 + sem) * 0.35, g: u * 40, c: [base[0] * 0.9, base[1] * 0.92, base[2] * 0.85] }); } }
+  FRESTAS.forEach(([x, y, z], i) => { const k = `${Math.floor(x / LADO)},${Math.floor(z / LADO)}`; for (let j = 0; j < 2; j++) (K.get(k) ?? K.set(k, []).get(k)!).push({ x: x + 0.05 * j, y, z: z - 0.04 * j, s: 0.7 + 0.4 * rnd(i + j), h: 0.7 + 0.6 * rnd(i * 3.1 + j), r: 0.2 * rnd(i), g: 40 * rnd(i * 1.7 + j), c: [base[0] * 0.92, base[1] * 0.95, base[2] * 0.85] }); }); return K; })());
 type Tufos = { m: THREE.InstancedMesh; R: Float32Array };
 const CANT = new Map<string, Tufos[]>();
 const canteiro = (ix: number, iz: number): Tufos[] => { const k = `${ix},${iz}`; let L = CANT.get(k); if (L) return L; L = []; CANT.set(k, L); const T: Pe[][] = [[], []], MT: Pe[][] = [[], []], F: Pe[] = [], TR: Pe[] = [], n = PES * LADO * LADO, X0 = ix * LADO, Z0 = iz * LADO, s0 = ix * 131.7 + iz * 57.3;
