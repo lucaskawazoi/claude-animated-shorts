@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { Caixa, Cano, P, Torno, geo } from "../pecas/formas";
 import { ParedeFora } from "../pecas/fora/parede";
 import { VasoFora } from "../pecas/fora/plantas";
-import { Calcada5 } from "./rua-noite";
+import { ArbustoA, ArvoreA, Calcada5, CasaA } from "./rua-noite";
 import { PI, V3, rnd } from "../v4/num";
 
 export const almofada = (w: number, h: number) => geo(`tp5-almofada-${w}|${h}`, () => { const s = new THREE.Shape(); s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 0.006, bevelEnabled: true, bevelSize: 0.022, bevelThickness: 0.012, bevelSegments: 3 }); });
@@ -18,7 +18,8 @@ export const PortaCasa5: React.FC<{ cor: string; porta: string; ab: number; chil
   <group position={[-0.53, 0.02, 0]} rotation={[0, 1.7 * ab, 0]}><Caixa s={[1.05, 2.13, 0.05]} p={[0.525, 1.07, 0]} rd={0.008} m="madeiraPintada" c={porta} o={{ lasca: 0.5, gasto: 1, sob: "#d9b083", eixo: 1, sem }} />{[[0.28, 0.42], [0.77, 0.42]].map(([x, y]) => <P key={x} geo={almofada(0.32, 0.5)} p={[x, y + 0.02, 0.024]} m="madeiraPintada" c={porta} o={{ gasto: 1, sob: "#d9b083" }} />)}{[0.27, 0.78].map((x) => <P key={x} geo={almofada(0.32, 0.16)} p={[x, 0.95, 0.024]} m="madeiraPintada" c={porta} o={{ gasto: 1, sob: "#d9b083" }} />)}
     <P geo={geo("tp5-aro-porta", () => new THREE.TorusGeometry(0.21, 0.022, 14, 60))} p={[0.525, 1.56, 0.026]} m="latao" c="#e6b23e" o={{ gasto: 1 }} /><P geo={vidroRedondo()} p={[0.525, 1.56, 0.022]} r={[PI / 2, 0, 0]} m="vidroFosco" c="#ffe9b8" o={{ em: "#ffcf80", ei: 0.5 } as any} />{[0, PI / 2].map((a) => <Caixa key={a} s={[0.4, 0.018, 0.016]} p={[0.525, 1.56, 0.034]} r={[0, 0, a + PI / 4]} rd={0.004} m="madeiraPintada" c={porta} />)}
     <Torno p={[0.94, 1.03, 0.03]} r={[PI / 2, 0, 0]} pts={[[0, 0.085], [0.028, 0.08], [0.036, 0.062], [0.03, 0.044], [0.012, 0.034], [0.012, 0.008], [0.036, 0.004], [0.036, 0]]} m="latao" c="#ffd257" o={{ gasto: 0.8 }} /><Caixa s={[0.3, 0.05, 0.012]} p={[0.525, 1.14, 0.03]} rd={0.004} m="latao" c="#e6b23e" o={{ gasto: 1 }} />{[0.24, 1.06, 1.88].map((y) => <Cano key={y} pts={[[0.0, y, 0.03], [0.0, y + 0.1, 0.03]]} d={0.022} m="ferro" c="#6a5a70" />)}</group>
-  <VasoFora p={[-1.15, 0, 0.55]} s={0.8} t={0} flor="#ff8fb4" sem={sem} /><VasoFora p={[1.2, 0, 0.5]} s={0.7} t={0} flor="#ffd23f" sem={sem + 4} />{children}</>); };
+  <VasoFora p={[-1.15, 0, 0.55]} s={0.8} t={0} flor="#ff8fb4" sem={sem} /><VasoFora p={[1.2, 0, 0.5]} s={0.7} t={0} flor="#ffd23f" sem={sem + 4} />
+  {/* a rua continua para os lados: casa, árvore e arbusto do vizinho */}<Caixa s={[60, 0.05, 40]} p={[0, -0.05, 4]} m="grama" c="#58b044" sh={false} /><CasaA p={[7.4, 0, -1.6]} c={["#f2a0a8", "#9ccf9a", "#ffcf7a"][sem % 3]} tel={["#c9503a", "#7a5fae", "#3f8a86"][sem % 3]} /><CasaA p={[13.2, 0, -2.4]} c={["#a9c8f0", "#f7b98a", "#c9b3ea"][sem % 3]} /><ArvoreA p={[4.7, 0, -0.3]} s={0.95} /><ArbustoA p={[3.9, 0, 0.5]} s={0.6} flor="#ff8fb4" /><ArbustoA p={[-4.2, 0, 0.4]} s={0.7} />{children}</>); };
 
 /** o banco do recreio: três ripas de assento, duas de encosto, pé de ferro fundido; o meio é o mais gasto */
 const peBanco = () => geo("tp5-pe-banco", () => { const s = new THREE.Shape(); s.moveTo(-0.24, 0); s.lineTo(-0.17, 0); s.quadraticCurveTo(-0.13, 0.24, 0.02, 0.27); s.quadraticCurveTo(0.15, 0.24, 0.18, 0); s.lineTo(0.25, 0); s.quadraticCurveTo(0.21, 0.3, 0.23, 0.45); s.lineTo(-0.2, 0.45); s.lineTo(-0.3, 1.06); s.lineTo(-0.35, 1.05); s.lineTo(-0.26, 0.43); s.quadraticCurveTo(-0.22, 0.24, -0.24, 0); return new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelSize: 0.007, bevelThickness: 0.007, bevelSegments: 3 }); });
