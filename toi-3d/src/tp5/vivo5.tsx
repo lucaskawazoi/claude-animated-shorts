@@ -31,5 +31,6 @@ export const liso = (at: At, t: number, t0: number, t0m = t0): S => {
 };
 /** começo do plano, para a rampa não olhar o que vem antes dele (o filme põe aqui a cada plano) */
 export const comeco = { t0: -1e9 };
-const pele = <T extends { at: At; t: number; t0: number }>(C: React.ComponentType<T>, nome: string): React.FC<T> => { const R: React.FC<T> = (p) => { const t0 = p.t0 ?? 0, l = liso(p.at, p.t, comeco.t0 <= p.t ? Math.max(comeco.t0, t0) : t0, t0); return <C {...p} at={(q: number) => (Math.abs(q - p.t) < 1e-6 ? l : p.at(q))} />; }; R.displayName = nome; return R; };
-export const Vivo = pele(Vivo4 as any, "Vivo5") as unknown as typeof Vivo4, AvoE = pele(Avo4 as any, "AvoE5") as unknown as typeof Avo4, GilE = pele(Gil4 as any, "GilE5") as unknown as typeof Gil4, NoraE = pele(Nora4 as any, "NoraE5") as unknown as typeof Nora4;
+/** a função leva o nome da comum: as conferências (`pes`, `tapa`, `pedestres`) reconhecem o boneco pelo nome */
+const pele = <T extends { at: At; t: number; t0: number }>(C: React.ComponentType<T>, nome: string): React.FC<T> => ({ [nome]: (p: T) => { const t0 = p.t0 ?? 0, l = liso(p.at, p.t, comeco.t0 <= p.t ? Math.max(comeco.t0, t0) : t0, t0); return <C {...p} at={(q: number) => (Math.abs(q - p.t) < 1e-6 ? l : p.at(q))} />; } })[nome];
+export const Vivo = pele(Vivo4 as any, "Vivo") as unknown as typeof Vivo4, AvoE = pele(Avo4 as any, "AvoE") as unknown as typeof Avo4, GilE = pele(Gil4 as any, "GilE") as unknown as typeof Gil4, NoraE = pele(Nora4 as any, "NoraE") as unknown as typeof Nora4;
