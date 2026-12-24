@@ -1,5 +1,6 @@
 // O boneco da v4: um esqueleto só para todo o elenco, no desenho 3D do V5. Coluna, braços e pernas são tubos que dobram; rosto vivo;
 // cabelo, boné, cordões e brincos com atraso próprio (mola calculada desde o começo do plano, quadro a quadro, sem estado).
+import { ESTILO2 } from "./estilos";
 import React from "react";
 import * as THREE from "three";
 import { ell, rrect } from "../paint";
@@ -91,6 +92,7 @@ export const Bone: React.FC<{ d: Def; inc?: number; k?: number; /** raio-x 0..1:
   <TM geo={GEO.sphL} c={dd} p={[0, 0.572 + 0.657 * rx, 0]} s={[0.12, 0.06, 0.12]} ol={0.8} />
 </group>); };
 const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: boolean; inc?: number; lod: number; gira?: number; rx?: number }> = ({ d, sx, sz, tu, semBone, inc, lod, gira = 0, rx = 0 }) => {
+  const E = arte2() ? ESTILO2[d.hair] : undefined; if (E) return <E d={d} sx={sx} sz={sz} tu={tu} semBone={semBone} inc={inc} lod={lod} gira={gira} rx={rx} />; // elenco/cabelo
   const c = d.hairC, N = (n: number, f: (i: number) => React.ReactNode) => Array.from({ length: n }, (_, i) => f(i));
   switch (d.hair) {
     case "raio": return (<><TM geo={domo(1.16)} c={c} mat={fioM(c, d.hairD)} r={[-0.2, 0, 0]} /><Nuca c={c} sx={sx} sz={sz} lod={lod} />

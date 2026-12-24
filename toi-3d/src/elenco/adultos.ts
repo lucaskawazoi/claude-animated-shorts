@@ -1,4 +1,5 @@
 // Os quatro adultos do TOPETE. `X0` = como era até 23/12 (para comparar); `X` = com o corpo de `<x>-corpo.tsx`. Não importe `gente.ts` daqui.
+import "./cabelo";
 import { Def } from "../v4/atuar";
 import { LIA, NORA as N8 } from "../v4/elenco";
 import { AVO as A8 } from "../v4/coisas-l2";
