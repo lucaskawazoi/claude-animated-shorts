@@ -26,6 +26,7 @@ import { rnd } from "../obra";
 import { Dentro } from "../../pecas/rua/dentro";
 import { LUZ_CORREDOR, corredorEscola } from "../../pecas/rua/escola-espia";
 import { arte2 } from "../../pecas/arte";
+import { RelogioGrande } from "../../pecas/torre/relogio";
 import { ArmarioPe, BEBE, Bandeira, Bebedouro, CANT, JCOR, SolNoChao, TintaDoPico, COL, DELE, FILA, Folhona, Furinho, Montinho, PORTA, REL_T, SALA_A, Y, YL, fixo, poda } from "./escola-coisas";
 import { CartoesSemNumero, PortaUso, UsoCantina, UsoCorredor, UsoFora, UsoSala, largado } from "./escola-uso";
 import { Sino, sinoFixo } from "./escola-sino";
@@ -107,7 +108,7 @@ const Classe: React.FC<PV> = ({ t, cam, desde }) => { const vazia = React.useCon
 
 const Vivo: React.FC<PV> = (p) => { const vazia = React.useContext(Vazio), [x, y, z] = p.cam, h = Math.floor(p.hora), m = (p.hora - h) * 60, dentro = z < -36 && z > -56 && y < 5 && x > 131 && x < 169, perto = Math.hypot(x - 150, z + 36) < 70 || (y > 8 && Math.hypot(x - 150, z + 36) < 120), verde = win((p.t * 0.31) % 1, 0.1, 0.45, 0.05);
   const junto = sm(2.8, 1.5, Math.hypot(x - DELE[0], y - 1, z - DELE[1])), luz = sm(-34, -37.5, z) * sm(-56, -52, z) * (y < 5 ? 1 : 0) * sm(130, 132, x) * sm(170, 168, x);
-  return (<Traco.Provider value={0.012}><hemisphereLight args={["#fff0d2", "#ffc890", (x < 145 && z < -43.4 ? 0.26 - 0.14 * junto : 0.45) * luz]} />{/* o rebatido lilás, de baixo: só pega o lado de sombra do rosto dele, e só com a câmera ao lado */}{junto > 0 ? <directionalLight position={[0.35, -0.85, 0.6]} color="#6f78ff" intensity={0.6 * junto} /> : null}<RelogioTorre p={REL_T} h={h} m={m} /><Furinho k={verde} /><Sino t={p.t} u={p.desde("sino", "toca")} /><group position={[150, YL, -33.72]}><Portao fecha={0} /></group><Multidao n={NM} t={p.t} cam={p.cam} anda={chega} v={7} ate={190} semente={31} />
+  return (<Traco.Provider value={0.012}><hemisphereLight args={["#fff0d2", "#ffc890", (x < 145 && z < -43.4 ? 0.26 - 0.14 * junto : 0.45) * luz]} />{/* o rebatido lilás, de baixo: só pega o lado de sombra do rosto dele, e só com a câmera ao lado */}{junto > 0 ? <directionalLight position={[0.35, -0.85, 0.6]} color="#6f78ff" intensity={0.6 * junto} /> : null}{arte2() && Math.hypot(x - 150, y - 9.3, z + 34) < 34 ? <RelogioGrande p={REL_T} h={h} m={m} semAro /> : <RelogioTorre p={REL_T} h={h} m={m} semAro={arte2()} />}<Furinho k={verde} /><Sino t={p.t} u={p.desde("sino", "toca")} /><group position={[150, YL, -33.72]}><Portao fecha={0} /></group><Multidao n={NM} t={p.t} cam={p.cam} anda={chega} v={7} ate={190} semente={31} />
     {perto && !(dentro && (x > 157 || x < 147)) ? <>{vazia ? null : <Fora {...p} />}<UsoFora /></> : null}{!vazia && (perto && !(dentro && x > 157)) || !vazia && Math.hypot(x - 145, z + 45) < 180 && !dentro ? <Chegada {...p} /> : null}{perto && z > -44 && (z > -36.6 || x > 146) ? <Porta {...p} /> : null}{perto && y < 9 ? <><Corredor {...p} />{vazia ? null : <CorredorVivo {...p} />}</> : null}{dentro && x > 148.5 ? <><Refeitorio {...p} />{vazia ? null : <CantinaViva {...p} />}</> : null}{dentro && x < 147 ? <Classe {...p} /> : null}</Traco.Provider>); };
 
 const fixoEm = (p: V3) => () => p;
