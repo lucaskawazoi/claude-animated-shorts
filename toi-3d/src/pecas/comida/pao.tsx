@@ -4,8 +4,8 @@ import * as THREE from "three";
 import { G } from "../../paint";
 import { desenho } from "../../v4/malha";
 import { PI, V3 } from "../../v4/num";
-import { Copias, P, almofada, superficie } from "../formas";
-import { cl, mix, nuvem, rnd } from "./base";
+import { Copias, P, superficie } from "../formas";
+import { Assento, cl, grumo, mix, nuvem, rnd, uvReto } from "./base";
 
 const LP = 0.142, RL = 0.0355;
 /** raio do pão ao longo do comprimento (0..1): pontas de bico, barriga fora do centro */
@@ -19,11 +19,11 @@ const paoP = (u: number, v: number, s: number, dentro = 0): V3 => { const a = -u
   return [(v - 0.5) * LP * (1 + 0.02 * rnd(s + 4)), 0.0225 + 0.031 * r * baixo * Math.sin(th) - 0.0006 * (1 - b), RL * r * Math.cos(th)]; };
 /** a casca aberta como mapa: u = volta, v = comprimento */
 const cascaT = (s: number) => desenho(`pc-pao-${s}`, 1, 1, 1024, (g: G) => {
-  const N = 256, im = g.createImageData(1024, 1024), H = (h: string) => new THREE.Color(h), base = H("#f0cf98").convertLinearToSRGB(), ouro = H("#e2983f").convertLinearToSRGB(), forno = H("#b7622a").convertLinearToSRGB(), tosta = H("#7d3a1c").convertLinearToSRGB(), massa = H("#fbe6bd").convertLinearToSRGB(), c = new THREE.Color(); void N;
+  const N = 256, im = g.createImageData(1024, 1024), H = (h: string) => new THREE.Color(h), base = H("#f0cf98").convertLinearToSRGB(), ouro = H("#d8933e").convertLinearToSRGB(), forno = H("#a9602c").convertLinearToSRGB(), tosta = H("#7a3d1e").convertLinearToSRGB(), massa = H("#f4d69c").convertLinearToSRGB(), c = new THREE.Color(); void N;
   for (let j = 0; j < 1024; j++) for (let i = 0; i < 1024; i++) { const u = (i + 0.5) / 1024, v = 1 - (j + 0.5) / 1024, th = PI * 2 - u * PI * 2, alto = Math.sin(th), D = Math.atan2(Math.sin(th - corte(v, s)), Math.cos(th - corte(v, s))) * RL, abre = cl(Math.sin(cl((v - 0.1) / 0.8) * PI) * 3), n = nuvem(v * 14, th * 3, s), n2 = nuvem(v * 60, th * 13, s + 5);
     c.copy(base).lerp(ouro, cl(0.62 + alto * 1.5 + 0.2 * n)); c.lerp(forno, cl(cl(alto * 1.15 - 0.25 + 0.3 * n) * 0.8 + 0.6 * cl((Math.abs(2 * v - 1) - 0.72) * 3))); if (n2 > 0.35) c.lerp(ouro, (n2 - 0.35) * 0.55); // bolha
     const o = Math.exp(-(((D - 0.0115) / 0.0026) ** 2)) * abre; c.lerp(tosta, cl(o * (0.75 + 0.4 * n2)));
-    const m = Math.exp(-((Math.abs(D + 0.0008) / 0.0078) ** 6)) * abre, fio = nuvem(v * 120, D * 900, s + 9); c.lerp(massa, cl(m * (0.93 + 0.25 * fio))); if (m > 0.4) c.lerp(ouro, cl(0.18 + 0.38 * fio) * 0.8);
+    const m = Math.exp(-((Math.abs(D + 0.0008) / 0.0078) ** 6)) * abre, fio = nuvem(v * 120, D * 900, s + 9); c.lerp(massa, cl(m * (0.93 + 0.25 * fio))); if (m > 0.4) c.lerp(ouro, cl(0.3 + 0.4 * fio));
     const far = cl(-alto * 0.9 + 0.35 * n2 - 0.15) * 0.55 + (rnd(i * 1.7 + j * 917.3) > 0.985 && alto > 0.1 ? 0.35 : 0); c.lerp(H("#fff6e2").convertLinearToSRGB(), cl(far)); // farinha
     const k = (j * 1024 + i) * 4; im.data[k] = cl(c.r) * 255; im.data[k + 1] = cl(c.g) * 255; im.data[k + 2] = cl(c.b) * 255; im.data[k + 3] = 255; }
   g.putImageData(im, 0, 0);
@@ -33,12 +33,14 @@ const cascaT = (s: number) => desenho(`pc-pao-${s}`, 1, 1, 1024, (g: G) => {
 /** miolo: buracos de tamanhos diferentes, mais abertos no meio */
 const mioloT = (s: number) => desenho(`pc-miolo-${s}`, 1, 1, 900, (g: G) => { g.fillStyle = "#fdf0d2"; g.fillRect(-0.5, -0.5, 1, 1); for (let i = 0; i < 420; i++) { const x = rnd(i + s) - 0.5, y = rnd(i + 500 + s) - 0.5, R = (0.004 + 0.03 * rnd(i + 900 + s) ** 4) * (1.3 - Math.hypot(x, y)), a = rnd(i) * 3; g.fillStyle = "#fffaf0"; g.beginPath(); g.ellipse(x + R * 0.15, y - R * 0.2, R * 1.35, R * 0.95, a, 0, 7); g.fill(); g.fillStyle = R > 0.014 ? "#e2bd84" : "#ecd0a0"; g.beginPath(); g.ellipse(x, y, R, R * 0.62, a, 0, 7); g.fill(); if (R > 0.012) { g.fillStyle = "#d2a466"; g.beginPath(); g.ellipse(x - R * 0.1, y - R * 0.12, R * 0.7, R * 0.34, a, 0, 7); g.fill(); } } }, 900);
 /** PÃO FRANCÊS: 14 × 7 cm, deitado ao longo de x, fundo em y = 0. `ate` < 1 = mordido (ou partido) dali para +x. `sem` = outro pão */
-export const PaoFrances: React.FC<{ p?: V3; r?: V3; s?: number; ate?: number; sem?: number; migalha?: boolean }> = ({ p, r, s = 1, ate = 1, sem = 1, migalha }) => { const m = ate < 1, dente = (u: number) => (m ? ate - 0.035 * Math.abs(Math.sin(u * PI * 5 + sem)) - 0.02 * nuvem(u * 20, 1, sem) : 1);
-  return <group position={p} rotation={r} scale={s}><P geo={superficie(`paof${sem}|${ate}`, (u, v) => paoP(u, v * dente(u % 1), sem), 128, 96)} m="pao" c="#ffffff" o={{ map: cascaT(sem), cf: 0.35, nf: 0.55, r: [0.42, 0.8], gasto: 0, varia: 0.04, sem: sem * 0.17 }} />
-    {m ? <P geo={superficie(`paom${sem}|${ate}`, (u, v) => { const [x, y, z] = paoP(u, dente(u % 1) - 0.002, sem, 0.05), q = v, oco = 0.006 * (1 - q * q) + 0.0022 * nuvem(q * 9 * Math.cos(u * 6.28), q * 9 * Math.sin(u * 6.28), sem); return [mix((ate - 0.5) * LP, x, q ** 3) - oco, mix(0.023, y, q), z * q]; }, 64, 26)} m="pao" c="#ffffff" o={{ map: mioloT(sem), lado: THREE.DoubleSide, cf: 0.3, nf: 1, r: [0.85, 1], gasto: 0, vz: [0, 1] }} /> : null}
+export const PaoFrances: React.FC<{ p?: V3; r?: V3; s?: number; ate?: number; sem?: number; migalha?: boolean }> = ({ p, r, s = 1, ate = 1, sem = 1, migalha }) => { const m = ate < 1, dente = (u: number) => (m ? ate - 0.045 * Math.abs(Math.sin(u * PI * 4 + 0.6)) + 0.012 * Math.sin(u * PI * 14) : 1);
+  return <group position={p} rotation={r} scale={s}>
+    <P geo={superficie(`paof${sem}|${ate}`, (u, v) => paoP(u, v * dente(u % 1), sem), 128, 96)} m="pao" c="#ffffff" o={{ map: cascaT(sem), cf: 0.35, nf: 0.55, r: [0.42, 0.8], gasto: 0, varia: 0.04, sem: sem * 0.17 }} />
+    {m ? <P geo={React.useMemo(() => uvReto(superficie(`paom${sem}|${ate}`, (u, v) => { const [x, y, z] = paoP(u, dente(u % 1) - 0.004, sem, 0.03), q = v, Y = 0.0215 + (y - 0.0215) * q, Z = z * q; return [mix((ate - 0.545) * LP, x, q ** 2.4) - 0.0016 * nuvem(Y * 260, Z * 260, sem) * (1 - q ** 6), Y, Z]; }, 96, 40), 0, 0.075, 0, 0.022), [sem, ate])} m="pao" c="#ffffff" o={{ map: mioloT(sem), lado: THREE.DoubleSide, cf: 0.2, nf: 0.7, r: [0.88, 1], gasto: 0, varia: 0.03, vz: [0, 1] }} /> : null}
+    <Assento r={[0.05 * ate, 0.021]} p={[(ate - 1) * 0.5 * LP, 0, 0]} op={0.6} />
     {migalha ? <Migalhas sem={sem} n={16} R={0.07} p={[m ? 0.03 : 0, 0, 0.02]} /> : null}</group>; };
 /** migalhas espalhadas num raio */
-export const Migalhas: React.FC<{ p?: V3; n?: number; R?: number; sem?: number }> = ({ p = [0, 0, 0], n = 20, R = 0.08, sem = 1 }) => <group position={p}><Copias geo={almofada([0.0034, 0.0022, 0.0028], 0.8, 3)} m="pao" o={{ gasto: 0, m: 0.05 }} ms={Array.from({ length: n }, (_, i) => { const a = rnd(i + sem * 9) * 6.28, q = R * Math.sqrt(rnd(i + 30 + sem)), k = 0.35 + 1.3 * rnd(i + 60) ** 2; return [[q * Math.cos(a), 0.0008 * k, q * Math.sin(a) * 0.7], [rnd(i) * 6, rnd(i + 3) * 6, 0], k, ["#fbe6bd", "#e2983f", "#c47a35", "#fff3d6"][i % 4]] as [V3, V3, number, string]; })} /></group>;
+export const Migalhas: React.FC<{ p?: V3; n?: number; R?: number; sem?: number }> = ({ p = [0, 0, 0], n = 20, R = 0.08, sem = 1 }) => <group position={p}><Copias geo={grumo(2)} m="pao" o={{ gasto: 0, m: 0.05 }} ms={Array.from({ length: n }, (_, i) => { const a = rnd(i + sem * 9) * 6.28, q = R * Math.sqrt(rnd(i + 30 + sem)), k = 0.35 + 1.3 * rnd(i + 60) ** 2; return [[q * Math.cos(a), 0.0009 * k, q * Math.sin(a) * 0.7], [rnd(i) * 6, rnd(i + 3) * 6, 0], 0.0032 * k, ["#fbe6bd", "#e2983f", "#c47a35", "#fff3d6"][i % 4]] as [V3, V3, number, string]; })} /></group>;
 
 // ---------------- fatia de forma ----------------
 const contorno = (n: number, mord: boolean, k = 1): [number, number][] => Array.from({ length: n }, (_, i) => { const a = (i / n) * PI * 2, c = Math.cos(a), s = Math.sin(a), q = 0.5 * (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** (-1 / 5); let x = c * q * 0.94, y = s * q * 0.92; if (y > 0.2) { x *= 1 + 0.13 * cl((y - 0.2) / 0.16) * (1 - cl((y - 0.4) / 0.1) * 0.5); y += 0.035 * (1 - (x / 0.5) ** 2); } if (mord) for (const [bx, by, br] of [[0.46, 0.44, 0.2], [0.24, 0.53, 0.15], [0.56, 0.2, 0.15]]) { const d = Math.hypot(x - bx, y - by); if (d < br) { const f = br / (d || 1e-3); x = bx + (x - bx) * f; y = by + (y - by) * f; } } return [x * k, y * k]; });
