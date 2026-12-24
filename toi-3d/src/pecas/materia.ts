@@ -108,6 +108,16 @@ float getShadow(sampler2D sm, vec2 sz, float si, float bias, float rad, vec4 c) 
 /** joelho: clareado forte assenta em vez de estourar */
 export const JOELHO = /* glsl */ `vec3 joelho(vec3 x) { vec3 a = vec3(.72); return mix(x, a + (1. - a) * (1. - exp(-(x - a) / (1. - a) * .82)), step(a, x)); }`;
 
+/** a pele do boneco tem joelho próprio: pára em ~93% na tela, para a cabeça ler como bola e não como chapa. `PELE.value` = [exposição, volta da luz 0..1 (claro, meio, sombra lavanda)] nesta cena; a `Tela` volta a [1, 0] e quem ilumina acerta */
+export const PELE = { value: new THREE.Vector2(1, 0) };
+const JOELHO_PELE = /* glsl */ `uniform vec2 uPele; vec3 joelhoPele(vec3 x) { x *= uPele.x; vec3 a = vec3(.60), w = vec3(.785, .76, .73) - a; return mix(x, a + w * (1. - exp(-(x - a) / w * .92)), step(a, x)); }`;
+const VOLTA_PELE = /* glsl */ `{ vec3 ldF = vec3(-.45, .72, .53);
+    #if NUM_DIR_LIGHTS > 0
+    ldF = directionalLights[0].direction;
+    #endif
+    outgoingLight *= mix(vec3(1.), mix(vec3(.80, .82, 1.), vec3(1.), smoothstep(-.5, .75, dot(normal, ldF))), uPele.y); }
+  outgoingLight = joelhoPele(outgoingLight);`;
+
 const VS_P = /* glsl */ `varying vec3 vOP; varying vec3 vON; varying vec3 vWP; varying mat3 vNM; varying float vSe;\n`;
 const VS = /* glsl */ `#include <project_vertex>
   { mat4 mO = modelMatrix;
@@ -156,4 +166,4 @@ export const mat = (nome: Materia, cor = "#ffffff", o: OpM = {}): THREE.MeshPhys
       .replace("#include <opaque_fragment>", `outgoingLight = joelho(outgoingLight);\n${vidro ? "diffuseColor.a = clamp(diffuseColor.a + max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b) * .55 * pow(1. - abs(dot(normal, normalize(vViewPosition))), 1.5) + .5 * max(0., outgoingLight.g - .75), 0., 1.);" : ""}\n#include <opaque_fragment>`); };
   m.customProgramCacheKey = () => `pc1|${e}|${o.uv ? 1 : 0}|${vidro}`; cache.set(key, m); return m; };
 /** põe sombra macia e joelho num material qualquer (modelo CC0 com textura própria, toon do boneco) */
-export const amacia = <M extends THREE.Material>(m: M, chave = "ama"): M => { const antes = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${JOELHO}`).replace("#include <shadowmap_pars_fragment>", SOMBRA).replace("#include <opaque_fragment>", "outgoingLight = joelho(outgoingLight);\n#include <opaque_fragment>"); }; const k0 = m.customProgramCacheKey?.bind(m); m.customProgramCacheKey = () => `${chave}|${k0 ? k0() : ""}`; return m; };
+export const amacia = <M extends THREE.Material>(m: M, chave = "ama"): M => { const antes = m.onBeforeCompile, k0 = m.customProgramCacheKey?.bind(m), pele = !!k0 && k0().startsWith("pele"); m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); if (pele) s.uniforms.uPele = PELE; s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${pele ? JOELHO_PELE : JOELHO}`).replace("#include <shadowmap_pars_fragment>", SOMBRA).replace("#include <opaque_fragment>", `${pele ? VOLTA_PELE : `outgoingLight = joelho(outgoingLight)${chave === "toon2" ? " * .9" : ""};`}\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => `${chave}|${k0 ? k0() : ""}`; return m; };

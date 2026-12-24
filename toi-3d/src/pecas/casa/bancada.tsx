@@ -1,6 +1,6 @@
-import React from "react";
 import type { Peca } from "../Bancada";
-/** uma linha por peça: { nome, cx: [largura, altura, fundo], nova: () => <Nova />, hoje: () => <Velha /> } */
-export const PECAS: Peca[] = [
-];
-void React;
+import { PECAS as banheiro } from "./bancada-banheiro";
+import { PECAS as corredor } from "./bancada-corredor";
+import { PECAS as porta } from "./bancada-porta";
+/** a casa inteira: uma bancada por lugar */
+export const PECAS: Peca[] = [...banheiro, ...corredor, ...porta];
