@@ -13,7 +13,7 @@ const antes = CORPO.forma as Forma;
 const forma: Forma = (x, y, z, p, o) => { antes(x, y, z, p, o); const t = cl(-y), az = Math.atan2(x, z), el = Math.asin(cl(y, -1, 1)), ri = cl(p.mc * 0.8), cova = gau(el + 0.5, 0.2) * (gau(az - 1.0, 0.4) + gau(az + 1.0, 0.4)); o[0] *= 1 - 0.075 * cova * (1 - 0.4 * ri) - 0.05 * sm(0.45, 0.95, t); o[1] -= 0.02 * sm(0.45, 1, t); o[2] += (0.028 * gau(az, 0.34) * gau(el + 0.98, 0.22) - 0.006 * gau(az, 0.06) * gau(el + 0.98, 0.16)) * cl(z + 0.2); };
 export const ROSTO: Rosto = { cabe: 1.1,
   olho: { th: 0.318, w: 0.096, h: 0.108, ci: 0.012, co: 0.02, pico: 0.05, cheio: 0.8, fundo: 0.6, fcheio: 0.75, irx: 0.072, iry: 0.094, ix: 0, cor: "#4fae7c", lc: 0.026, lb: 0.007, capuz: 0.2, vinco: [0.018, 0.0085], saco: [0.026, 0.008, 0.35], feliz: [0.55, 0.3] },
-  sobr: { l: 0, g: [0, 0, 0], arco: 0, pico: 0.5, y: 0, cor: "#000" }, // a dele é de fios, em `gil-corpo`
+  sobr: { l: 0, g: [0, 0, 0], arco: 0, pico: 0.5, y: 0, cor: "#a5adc7" }, // a dele é de fios, em `gil-corpo`
   boca: { w: 0.62, lw: 0.02, afina: 0.5, x: 0.06, y: 0.074, min: 0.05, dente: { h: 0.7, n: 8 } },
   linhas: [
     // sem os sulcos do nariz ao queixo: liam como boneco de ventríloquo
@@ -29,7 +29,7 @@ export const ROSTO: Rosto = { cabe: 1.1,
     // ri com um canto só, e quase nada
     c.ms = mix(c.ms, 0.95, 0.95 * w.ri); c.mc *= 1 - 0.45 * w.ri; c.mx += 0.22 * w.ri * (1 - w.gar); c.mw *= 1 + 0.35 * w.ri; vai(c, "o1", 0.6, w.ri * (c.o1 > 0.1 ? 0.7 : 0)); vai(c, "lb", 0.2, w.ri * 0.7); c.mo *= 1 - 0.12 * w.gar; c.boch = w.ri;
     // susto: a persiana sobe inteira
-    vai(c, "shk", 0.3, w.su); vai(c, "o0", 1.3, w.su); vai(c, "o1", 1.3, w.su); vai(c, "mo", 0.3, w.su); vai(c, "mw", 0.5, w.su); vai(c, "mr", 0.9, w.su);
+    vai(c, "shk", 0.3, w.su); vai(c, "o0", 1.3, w.su); vai(c, "o1", 1.3, w.su); vai(c, "mo", 0.16, w.su); vai(c, "mw", 1.25, w.su); vai(c, "mr", 0.85, w.su); vai(c, "mc", 0, w.su); c.my -= 0.45 * w.su;
     // raiva: não abre a boca; a linha dela fica mais curta e mais reta
     vai(c, "mw", 0.42, w.ra); vai(c, "mc", -0.25, w.ra); vai(c, "te", 0, w.ra * 0.0); vai(c, "o0", 0.5, w.ra); vai(c, "o1", 0.5, w.ra);
     // mentira: confere a hora
@@ -41,4 +41,4 @@ const jeito = cara(ROSTO), Velho = CORPO.Extras!;
 const Extras: NonNullable<Pessoa["Extras"]> = (r) => { const x = React.useContext(AdGilCtx), c = jeito(r.p), w = pesos(r.p), p = { ...r.p, ...c } as Pose, bg = x.bigode ?? [0, 0];
   return (<NarizGilCtx.Provider value={<Nariz lod={r.lod} az={r.az} ri={0.4 * w.ri} fun={w.ra} z={0.474} n={{ y: -0.152, p: [0.09, 0.1, 0.17], osso: [[0.215, 0.012, 0], [0.16, 0.022, 0.03], [0.1, 0.03, 0.082], [0.045, 0.034, 0.112], [-0.01, 0.042, 0.136], [-0.052, 0.044, 0.152], [-0.066, 0.03, 0.128], [-0.05, 0.02, 0]], aresta: 0.72, asa: [0.044, 0.042, -0.012], ol: [0.62, 0.95], torto: 0.006 }} />}>
     <AdGilCtx.Provider value={{ ...x, bigode: [bg[0] - 0.1 * w.ri - 0.12 * w.ra, bg[1] + 0.62 * w.ri - 0.1 * w.ra + 0.25 * w.su] }}><Velho {...r} p={p} /></AdGilCtx.Provider></NarizGilCtx.Provider>); };
-export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, bags: 0, pesada: undefined, wr: false, proprio: proprio(ROSTO) } });
+export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, brow: "#a5adc7", bags: 0, pesada: undefined, wr: false, proprio: proprio(ROSTO) } });
