@@ -16,7 +16,7 @@ export const ROSTO: Rosto = {
   olho: { th: 0.35, w: 0.088, h: 0.122, ci: 0, co: 0, pico: 0, cheio: 0.873, fundo: 1, fcheio: 1, irx: 0.096, iry: 0.13, cor: "#7a4526", lc: 0.03, lb: 0, feliz: [1.0, 0.06], d: { h: 0.125 } },
   sobr: { l: 0.15, g: [0.036, 0.05, 0.016], arco: 0.03, pico: 0.42, y: -0.184, x: 0.02, cor: "#5c2a10", e: { y: -0.178, l: 0.156 }, d: { arco: 0.025 } },
   boca: { w: 1.12, lw: 0.03, afina: 0.3, x: 0.02, canto: [0.034, 0], labio: [0.05, 0.03, 0.009], dente: { h: 0.9, vao: 0.016, coelho: 0.2 }, gengiva: 0.7 },
-  jeito: (c, w) => { const cru = c.mc, mo0 = c.mo, medo = w.su * sm(-0.25, -0.5, cru), su = w.su - medo, grande = su * sm(0.4, 0.9, c.shk), bravo = w.ra * (1 - sm(0.1, 0.45, cru)), beico = bravo * (1 - sm(0.05, 0.25, mo0)); // pânico não é susto; determinado não é bravo; quem fala com raiva mexe a boca
+  jeito: (c, w) => { const cru = c.mc, mo0 = c.mo, medo = w.su * sm(-0.25, -0.5, cru), su = w.su - medo, grande = su * sm(0.4, 0.9, c.shk), bravo = w.ra * (1 - sm(0, 0.22, cru)), beico = bravo * (1 - sm(0.05, 0.25, mo0)); // pânico não é susto; determinado não é bravo; quem fala com raiva mexe a boca
     const calma = (1 - w.ri) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * (1 - w.te) * sm(0.2, 0.5, Math.max(c.o0, c.o1)) * (1 - sm(0.2, 0.6, c.mr)) * (1 - sm(0.15, 0.5, c.mv));
     // parada: já decidiu. Boca firme, cantos para cima
     c.mc += 0.34 * calma; c.a0 -= 0.5 * calma; c.a1 -= 0.42 * calma; c.b0 -= 0.22 * calma; c.b1 -= 0.12 * calma; c.gy += 0.12 * calma; c.la += 0.12 * calma;
