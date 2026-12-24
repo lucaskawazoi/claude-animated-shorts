@@ -22,6 +22,8 @@ export const JEITOS: Record<string, PoseP> = {
   pensa: { ...FACE0, o0: 0.78, o1: 0.95, b0: -0.25, b1: 0.55, gx: 0.45, gy: 0.6, ms: 0.3, mw: 0.45, tu: -0.35 } as PoseP,
   /** entendeu: olho abre, canto da boca sobe, o raio arma */
   entendeu: { ...FACE0, o0: 1.08, o1: 1.08, b0: 0.2, b1: 0.6, mc: 0.6, ms: 0.75, mw: 0.62, tu: 0.5 } as PoseP,
+  /** deu certo: o riso de dentes, de um lado só (a cara-assinatura dele) */
+  deuCerto: { ...FACE0, o0: 0.86, o1: 0.92, b0: 0.1, b1: 0.55, mc: 0.95, ms: 0.35, mo: 0.3, te: 0.7, mw: 0.78, lb: 0.2, tu: 0.3 } as PoseP,
   /** não acredita: meio olho e uma sobrancelha */
   duvida: { ...FACE0, o0: 0.55, o1: 0.8, b0: -0.35, b1: 0.6, gx: 0.6, ms: 0.35, mw: 0.42 } as PoseP,
 };
@@ -43,9 +45,9 @@ const assusta = (R: Rosto): ((f: Cara) => Rosto) => (f) => { const su = pesos(f)
 const RUBOR: Rosto["rubor"] = [0.62, 0.17, 0.1, 0.058, 0.26];
 export const ROSTOS: Record<V, Rosto> = {
   // olho de gato, uma sobrancelha acima da outra, meio sorriso
-  A: { rubor: RUBOR, olho: { th: 0.315, y: 0.022, w: 0.106, h: 0.05, ci: -0.056, co: -0.074, pico: 0.1, cheio: 0.75, fundo: 3.05, fcheio: 0.85, irx: 0.08, iry: 0.12, iy: 0.016, cor: IRIS, lc: 0.036, lb: 0.012, reta: 1, limpo: true, feliz: [2.3, 0] },
-    sobr: { l: 0.175, g: [0.046, 0.052, 0.022], arco: 0.018, pico: 0.6, y: -0.182, x: 0.012, cai: -0.02, mov: 0.45, cor: PRETO, d: { y: -0.203, arco: 0.034, cai: 0 } },
-    boca: { w: 0.98, lw: 0.03, afina: 0.45, canto: [0.022, 0], dente: { h: 1, n: 5 } }, jeito: jeitoDe({ ms: 0.3, mc: 0.68, mw: 1.02, o: 0.97, sorri: 0.38 }) },
+  A: { rubor: RUBOR, olho: { th: 0.315, y: 0.022, w: 0.106, h: 0.05, ci: -0.042, co: -0.08, pico: 0.1, cheio: 0.75, fundo: 3.05, fcheio: 0.85, irx: 0.08, iry: 0.12, iy: 0.016, cor: IRIS, lc: 0.04, lb: 0.012, reta: 1, limpo: true, feliz: [2.3, 0] },
+    sobr: { l: 0.175, g: [0.046, 0.052, 0.022], arco: 0.018, pico: 0.6, y: -0.176, x: 0.012, cai: -0.07, mov: 0.45, cor: PRETO, d: { y: -0.206, arco: 0.036, cai: -0.05 } },
+    boca: { w: 0.98, lw: 0.03, afina: 0.45, canto: [0.022, 0], dente: { h: 1, n: 5 } }, jeito: jeitoDe({ ms: 0.5, mc: 0.48, mw: 0.94, o: 0.92, sorri: 0.52 }) },
   // olho grande, traço reto, sobrancelha baixa, canino
   B: { rubor: RUBOR, olho: { th: 0.32, y: 0.024, w: 0.104, h: 0.045, ci: -0.07, co: -0.09, pico: 0.1, cheio: 0.9, fundo: 3.9, fcheio: 0.9, irx: 0.079, iry: 0.124, iy: 0.016, cor: IRIS, lc: 0.041, lb: 0.012, reta: 1, limpo: true, feliz: [2.6, 0] },
     sobr: { l: 0.18, g: [0.054, 0.062, 0.028], arco: 0.012, pico: 0.6, y: -0.18, x: 0.01, cai: -0.08, mov: 0.45, cor: PRETO },
@@ -69,7 +71,7 @@ type M = [P: V3[], w: number, o?: { th?: number; n?: V3; cheia?: number; b?: num
 const sai = (az: number, el: number, az2: number, el2: number, h: number, w: number, o: NonNullable<M[2]> = {}): M => { const a = dirc(az, el), b = dirc(az2, el2), m = a.clone().lerp(b, 0.38).normalize(), v = (q: THREE.Vector3, r: number): V3 => [q.x * r, q.y * r, q.z * r]; return [[v(a, 0.47), v(m, 0.53 + h * 0.42), v(b, 0.5 + h)], w, o]; };
 const MASSAS: Record<V, M[]> = {
   // A: três pontas grandes varridas para a direita da tela, em leque; o raio nasce entre elas
-  A: [[[[-0.3, 0.28, 0.25], [-0.21, 0.47, 0.32], [0.05, 0.58, 0.33], [0.32, 0.62, 0.24], [0.56, 0.77, 0.12]], 0.23, { th: 0.2, n: [-0.1, 0.5, 1], cheia: 0.2 }], [[[-0.27, 0.27, 0.3], [-0.14, 0.41, 0.4], [0.1, 0.48, 0.4], [0.32, 0.47, 0.35], [0.54, 0.57, 0.26]], 0.19, { th: 0.15, n: [-0.1, 0.4, 1], cheia: 0.25 }], [[[-0.16, 0.36, 0.1], [0.0, 0.54, 0.12], [0.26, 0.68, 0.06], [0.52, 0.88, -0.04]], 0.3, { th: 0.24, n: [-0.4, 0.6, 0.8], cheia: 0.3 }], [[[-0.22, 0.36, -0.06], [-0.21, 0.58, -0.04], [-0.1, 0.74, -0.08], [0.06, 0.92, -0.16]], 0.32, { th: 0.26, n: [-0.6, 0.2, 0.8], cheia: 0.3 }], [[[0.06, 0.42, -0.22], [0.28, 0.5, -0.28], [0.58, 0.54, -0.34]], 0.3, { th: 0.2, n: [0, 1, 0.3], cheia: 0.3 }],
+  A: [[[[-0.3, 0.27, 0.27], [-0.2, 0.45, 0.35], [0.08, 0.56, 0.35], [0.38, 0.58, 0.26], [0.72, 0.7, 0.12]], 0.31, { th: 0.24, n: [-0.1, 0.5, 1], cheia: 0.2 }], [[[-0.16, 0.36, 0.1], [0.0, 0.56, 0.12], [0.29, 0.68, 0.06], [0.62, 0.84, -0.04]], 0.32, { th: 0.24, n: [-0.4, 0.6, 0.8], cheia: 0.3 }], [[[-0.22, 0.36, -0.06], [-0.2, 0.6, -0.04], [-0.05, 0.77, -0.08], [0.17, 0.94, -0.16]], 0.34, { th: 0.26, n: [-0.6, 0.2, 0.8], cheia: 0.3 }], [[[0.06, 0.42, -0.22], [0.3, 0.52, -0.28], [0.66, 0.55, -0.34]], 0.32, { th: 0.2, n: [0, 1, 0.3], cheia: 0.3 }],
     // o que cai na testa e o que sai do lado
     [[[-0.26, 0.36, 0.28], [-0.37, 0.3, 0.33], [-0.4, 0.11, 0.34]], 0.17, { th: 0.07 }], [[[-0.08, 0.42, 0.32], [-0.2, 0.33, 0.43], [-0.25, 0.14, 0.45]], 0.18, { th: 0.07 }],
     sai(2.3, 0.05, 2.45, -0.38, 0.07, 0.2, { th: 0.1 }), sai(-2.4, 0.05, -2.35, -0.38, 0.07, 0.2, { th: 0.1 }), sai(3.05, 0.1, 3.1, -0.42, 0.08, 0.22, { th: 0.1 })],
@@ -85,7 +87,7 @@ const MASSAS: Record<V, M[]> = {
 const COURO = { A: { polo: [-1.5, 0.9] as [number, number], linha: linhaCurta({ testa: 0.74, costeleta: -0.06, nuca: -0.5 }), n: 22, alto: 0.038, relevo: 0.018, ponta: 0.07, sem: 4 }, B: { polo: [PI2(), 1.1] as [number, number], linha: linhaCurta({ testa: 0.64, costeleta: -0.02, nuca: -0.5 }), n: 20, alto: 0.04, relevo: 0.022, ponta: 0.2, sem: 8 }, C: { polo: [2.6, 1.1] as [number, number], linha: linhaCurta({ testa: 0.7, costeleta: -0.04, nuca: -0.46 }), n: 26, alto: 0.036, relevo: 0.012, ponta: 0.1, sem: 6 } };
 function PI2() { return Math.PI; }
 /** onde o raio nasce em cada um: [lugar, giro, tamanho] */
-const RAIO: Record<V, [V3, V3, number]> = { A: [[0.0, 0.5, 0.3], [-0.1, 0, -0.16], 1.5], B: [[0.06, 0.52, 0.24], [-0.05, 0, -0.06], 1.45], C: [[-0.05, 0.4, 0.05], [-0.22, 0, 0.12], 1.45] };
+const RAIO: Record<V, [V3, V3, number]> = { A: [[0.01, 0.52, 0.3], [-0.1, 0, -0.22], 1.5], B: [[0.06, 0.52, 0.24], [-0.05, 0, -0.06], 1.45], C: [[-0.05, 0.4, 0.05], [-0.22, 0, 0.12], 1.45] };
 const CabeloN: React.FC<any> = ({ v, d, sx, sz, tu, lod, gira = 0 }: { v: V; d: Def; sx: number; sz: number; tu: number; lod: number; gira?: number }) => { const c = React.useContext(Fio) || d.hairC, sus = cl(tu, -0.5, 1.2), [p, r, s] = RAIO[v], L = lod > 1 ? MASSAS[v].filter((_, i) => i < 10) : MASSAS[v];
   return (<><Couro g={cascoG(`heroi${v}`, pele(d), COURO[v])} c={c} lod={lod} />{L.map(([P, w, o = {}], i) => { const b = (o.b ?? 0.5) * (w > 0.2 ? 1 : 0.5); return <Ponta key={i} P={P} w={w} th={o.th} n={o.n} cheia={o.cheia} c={c} lod={lod} bal={[sx * 0.3 * b, 0.12 * sus * b, sz * 0.22 * b]} />; })}
     <group rotation={[0, gira, 0]}><Raio p={p} r={[r[0] + sz * 0.6, r[1], r[2] - sx * 0.7]} s={s} c={c} b={0.25 + sx * 1.5 + tu} /></group></>); };
