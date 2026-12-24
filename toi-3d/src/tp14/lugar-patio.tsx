@@ -4,7 +4,7 @@ import React from "react";
 import * as THREE from "three";
 import { G } from "../paint";
 import { GEO, desenho } from "../v4/malha";
-import { Ceu, NuvemFofa } from "../v4/mundo";
+import { Arbusto, Arvore, Ceu, NuvemFofa } from "../v4/mundo";
 import { Sol } from "../v4/luz";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { EscolaFora } from "../pecas/cantina/escola-fora";
@@ -47,6 +47,7 @@ export const Patio14: React.FC<{ t: number; mesa?: { racha?: number; abre?: numb
   <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow><planeGeometry args={[80, 80, 16, 16]} /><meshLambertMaterial color="#8fcf74" /></mesh>
   <EscolaFora t={t} abre={0.8} />
   <mesh position={[QUADRA[0] + 0.1, 0.014, QUADRA[2] - 0.1]} rotation={[-PI / 2, 0, 0]} material={linhaM()} renderOrder={2} receiveShadow><planeGeometry args={[5.6, 4.6]} /></mesh>
+  {/* o fim do pátio à direita: as árvores e a sebe que fecham o horizonte */}{[[9.6, -1.2, 1.35], [11.4, 1.6, 1.6], [12.6, -4.6, 1.75], [10.4, 4.6, 1.3], [15.2, -0.6, 1.9], [9.2, -6.2, 1.5]].map(([x, z, k], i) => <Arvore key={i} p={[x, -0.1, z]} s={k} n={i + 3} t={t} />)}{[[8.3, 0.4, 1.2], [8.7, 2.6, 1.05], [8.5, -2.6, 1.3], [9.6, 6.2, 1.2], [8.9, -4.4, 1.15], [9.4, 3.6, 0.9]].map(([x, z, k], i) => <Arbusto key={i} p={[x, -0.12, z]} s={k} flor={["#ff8fb4", "#ffd23f", "#ffffff", "#ff8a5c"][i % 4]} />)}
   {mesa ? <MesaRacha {...mesa} t={t} /> : null}</>);
 
 const gomosT = () => desenho("tp14-bola", 1, 0.5, 300, (g: G) => { ["#ff4f3f", "#fff6e6", "#2f7df0", "#ffc42e", "#fff6e6", "#38b86a"].forEach((c, i) => { g.fillStyle = c; g.fillRect(-0.5 + i / 6, -0.25, 1 / 6 + 0.002, 0.5); }); g.fillStyle = "#fff6e6"; g.fillRect(-0.5, -0.25, 1, 0.035); g.fillRect(-0.5, 0.215, 1, 0.035); });
