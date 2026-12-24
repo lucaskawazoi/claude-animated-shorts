@@ -30,6 +30,7 @@ import { Aneis } from "./coisas-c06";
 import { Chapeu } from "./coisas";
 import { FILHOTE, Quatro, S_REAL, cabecaDe } from "./corre";
 import { Manada } from "./manada";
+import { Ninho } from "./ninho";
 import { AMANHA, HOJE, ONTEM, POMBA, Pombo, Voa, bico } from "./pombos";
 import { Quase } from "./quase";
 import { SENTADO } from "./quarto4";
@@ -110,8 +111,6 @@ const a19b = (c: Ctx) => { const cam: Cam = { p: [XH + 1.15, 1.02, ZA + 0.75], l
 
 // 17.20 · o ninho: a asa que cobre, e o silêncio de quem parou de chamar
 const NI: V3 = [-109, 2.6, -8.6];
-/** o ninho: galho, palha, folhas em volta */
-export const Ninho: React.FC<{ p: V3; t: number; s?: number }> = ({ p, t, s = 1 }) => <group position={p} scale={s}><Traco.Provider value={0.008}><Seg a={[-1.4, -0.3, 0.06]} b={[1.4, -0.12, -0.12]} r={0.085} c="#7a4c2a" /><Seg a={[0.2, -0.24, 0]} b={[0.95, 0.42, -0.2]} r={0.05} c="#7a4c2a" /><TM geo={GEO.torF} c="#c99a55" p={[0, 0.0, 0]} r={[PI / 2, 0, 0]} s={[0.74, 0.74, 1.05]} /><TM geo={GEO.sphM} c="#a87838" p={[0, -0.09, 0]} s={[0.7, 0.34, 0.7]} />{Array.from({ length: 26 }, (_, i) => { const a = i * 0.7, r = 0.31 + 0.05 * rnd(i); return <Seg key={i} a={[r * Math.cos(a), -0.12 + 0.2 * rnd(i * 3), r * Math.sin(a)]} b={[(r + 0.04) * Math.cos(a + 0.65), -0.08 + 0.2 * rnd(i * 5), (r + 0.04) * Math.sin(a + 0.65)]} r={0.011} c={["#e2bd7a", "#b98a45", "#d6a860"][i % 3]} ol={0.4} />; })}{Array.from({ length: 22 }, (_, i) => { const a = rnd(i) * 6.28, R = 0.7 + 0.6 * rnd(i * 3), y = 0.55 * (rnd(i * 5) - 0.35); return <TM key={`f${i}`} geo={GEO.mecha} c={["#3f8f4a", "#5fb04a", "#2d6a4a"][i % 3]} p={[R * Math.cos(a), y, -0.25 + 0.5 * Math.sin(a) - 0.2]} r={[0.5 * Math.sin(t * 1.1 + i), a, 1.2 * (rnd(i * 7) - 0.5) + 0.06 * Math.sin(t * 1.7 + i)]} s={[0.15, 0.26, 0.04]} />; })}</Traco.Provider></group>;
 const a20 = (c: Ctx) => { const o = c.t - c.tt, ac = T("17.20", "acha") - o, pa = T("17.20", "para") - o, ch = sm(ac - 0.35, ac + 0.25, c.tt), as = sm(ac + 0.5, ac + 1.0, c.tt), cala = sm(pa - 0.1, pa + 0.3, c.tt), b = (1 - cala) * Math.max(0, Math.sin(c.t * 9)) * (1 - 0.5 * ch), cam: Cam = { p: [NI[0] + 0.15, NI[1] + 0.42, NI[2] + 2.35 - 0.12 * c.tt], l: [NI[0], NI[1] + 0.2, NI[2]], fov: 34 }; return naRua(cam, <><Noite c={c} cam={cam.p} fs={[]} /><LuzCara de={[NI[0] + 1.5, NI[1] + 2, NI[2] + 3]} a={NI} k={0.8} c="#dfe4ff" /><Ninho p={NI} t={c.t} /><Ave e={FILHOTE} p={[NI[0] - 0.05, NI[1] - 0.02, NI[2] + 0.04]} ry={mix(0.1, 0.75, ch)} s={0.22} t={c.t} cab={[-0.45 * (1 - cala) * (1 - 0.5 * ch) - 0.15, 0, 0.18 * cala]} f={{ abre: 0.9 * b, palp: cala, sorri: 0.5 * ch, si: -0.5 * (1 - ch), sb: 0.4 }} asas={[0.25 * b, 0.25 * b]} />{ch < 0.98 ? <Voa e={MAE_P} p={[NI[0] + mix(1.7, 0.24, ch), NI[1] + mix(1.0, 0.03, ch), NI[2] - 0.05]} ry={mix(-1.2, -0.9, ch)} t={c.t} s={0.36} incl={0.4 * (1 - ch)} /> : <Ave e={MAE_P} p={[NI[0] + 0.24, NI[1] + 0.0, NI[2] - 0.05]} ry={-0.55} s={0.36} t={c.t} cab={[0.38 * as, 0.35 * as, 0.12 * as]} asas={[0, 0.62 * as]} f={{ palp: 0.85 * cala, sorri: 0.6, sb: 0.3 }} />}</>, { foco: NI, faixa: 0.8, boke: 2.2, rua: { sombra: { p: NI, r: 2 } } }); };
 const MAE_P: typeof POMBA = { ...FILHOTE, id: "mae-passaro", c: "#e8a23a", d: "#b8721f", barriga: "#ffe9b8", asa: "#c9842a", gordo: 1.05 };
 
@@ -144,7 +143,7 @@ const a27 = (c: Ctx) => { const o = c.t - c.tt, u1 = T("17.27") - o - 0.04, fa =
 const a27b = (c: Ctx) => { const cam = closeE(0.1 + 0.05 * c.tt); return noFio(c, cam, [ES[0], 0.78, KZ], <EuS c={c} cam={cam} q={2200} ry={-0.45} f={(u) => seq(u, [[0, [naSarjeta(F.espanto, { ny: -0.15, gx: -0.2, mo: 0.08, h0: "solta", h1: "solta" })]], [0.55, [F.triste, { np: 0.14, gy: -0.35, tears: 0.55, a0: 0.6, a1: 0.6, mo: 0.02 }], 0.5]] as any)} />, { faixa: 0.6, boke: 2.2 }); };
 // 17.28 · você, naquele muro, fazendo que sim (o plano de 8.18, inteiro)
 const P818 = C08.find((p) => p.id === "q8.18");
-const a28 = (c: Ctx): Saida4 => { if (!P818) return a27b(c); const x = 0.35 + c.tt; return P818.f({ ...c, t: P818.t0 + x, tt: x, d: T("8.19") - P818.t0 }); };
+const a28 = (c: Ctx): Saida4 => { if (!P818) return a27b(c); const x = 1.0 + c.tt; return P818.f({ ...c, t: P818.t0 + x, tt: x, d: T("8.19") - P818.t0 }); };
 // 17.29 · «Fala tudo de novo»
 const a29 = (c: Ctx) => { const o = c.t - c.tt, cam = dupla(1.35); return noFio(c, cam, [KX, 0.7, KZ], <><EuS c={c} cam={cam} q={1700} ry={-0.7} diz={[T("17.29"), Tf("17.29", "novo")]} f={(u) => seq(u, [[0, [naSarjeta(F.determinado, { ny: -0.35, gx: -0.4, tears: 0.4, h0: "solta", h1: "solta", a0: 0.3, a1: 0.3 })]], [0.1, [F.esperanca, { m0: [-0.1, -0.35, 0.6], m1: [-0.1, -0.35, 0.6], cp: 0.14, tears: 0.4, ny: -0.35 }], 0.3], [T("17.29", "voce") - o, [F.sorriso, { tears: 0.35, mc: 0.4, mo: 0.02 }], 0.3]] as any)} /><TeoS c={c} cam={cam} ry={0.4} q={1700} f={(u) => seq(u, [[0, [naSarjeta(F.triste, { np: 0.26, gy: -0.6 })]], [0.75, [F.espanto, { np: 0, ny: 0.4, gx: 0.4, mo: 0.08 }], 0.25], [1.4, [F.sorriso, { ny: 0.4, gx: 0.4, a0: 0.4, a1: 0.4, mc: 0.6 }], 0.35]] as any)} />{FEET(c)}</>, { faixa: 1.2, boke: 1.9 }); };
 // 17.30 · de longe: os dois no meio-fio, os bichos indo para casa em fila. Ele fala; e não filma
