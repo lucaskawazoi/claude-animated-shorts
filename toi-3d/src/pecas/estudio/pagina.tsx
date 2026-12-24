@@ -11,12 +11,13 @@ import { carregaTexturas, pecasPendentes } from "../materia";
 import * as ALVO from "@alvo";
 type Foto = { id: string; s: () => Saida; /** tela própria (a da cidade), no lugar da `Tela` do palco */ tela?: (w: number, h: number, leve: boolean) => React.ReactNode }; let L: Foto[] = [], n = 0; const root = createRoot(document.getElementById("r")!), W = window as any;
 const Cena: React.FC<{ i: number; leve: boolean; w: number; h: number }> = ({ i, leve, w, h }) => L[i].tela ? <>{L[i].tela!(w, h, leve)}</> : <Tela s={L[i].s()} chave={`${n}-${L[i].id}`} leve={leve} fixa={!!W.__fixa} w={w} h={h} />;
-W.__umaVez ??= 1; /* foto parada: desenha uma vez, não em laço (0 = laço) */
+W.__umaVez ??= 1; /* foto parada: desenha uma vez, não em laço (0 = laço) */ W.__fixa ??= 1; /* a mesma tela para todas as fotos do pedido: o material não recompila (0 = tela nova) */
+const quadros = () => { const st = [..._roots.values()].at(-1)?.store.getState() as any; return st ? { gl: st.gl, n: st.gl.info.render.frame as number, falta: st.internal.frames as number } : undefined; };
 W.foto = async (ids: string[], o: any) => { await carregaTexturas(); L = (ALVO as any).estudio(ids, o); return L.map((x) => x.id); };
-W.mostra = async (i: number, leve: boolean, w: number, h: number) => { n++; const q = (ms: number) => new Promise((r) => setTimeout(r, ms));
+W.mostra = async (i: number, leve: boolean, w: number, h: number) => { n++; const antes = quadros(); const q = (ms: number) => new Promise((r) => setTimeout(r, ms));
   flushSync(() => root.render(<Thumbnail key={W.__fixa && !L[i].tela ? "fixa" : n} component={Cena as any} inputProps={{ i, leve, w, h } as any} compositionWidth={w} compositionHeight={h} durationInFrames={1} fps={25} frameToDisplay={0} style={{ width: w, height: h }} />));
   const ate = Date.now() + 210000; for (;;) { if (Date.now() > ate) throw new Error("Timeout 210000ms no desenho: a cena não ficou pronta (não fotografo tela vazia)"); await q(25); const c = document.querySelector("canvas"); if (c && c.clientWidth > 0 && getComputedStyle(c).display !== "none" && pecasPendentes() === 0 && !W.pintando /* a cidade avisa quando a cena já foi desenhada */ && document.fonts.status === "loaded") break; }
-  if (W.__umaVez) for (;;) { if (Date.now() > ate) throw new Error("Timeout 210000ms: a tela não foi desenhada"); const st = [..._roots.values()].at(-1)?.store.getState() as any; if (st && st.gl.info.render.frame > 0 && st.internal.frames === 0) break; await q(25); }
+  if (W.__umaVez) for (;;) { if (Date.now() > ate) throw new Error("Timeout 210000ms: a tela não foi desenhada"); const d = quadros(); if (d && d.falta === 0 && d.n > (d.gl === antes?.gl ? antes!.n : 0)) break; await q(25); }
   for (let k = 0; k < 2; k++) await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30))); return n; };
 W.raizes = _roots; // para o perfil.mjs medir quadro a quadro
 W.pronto = true;
