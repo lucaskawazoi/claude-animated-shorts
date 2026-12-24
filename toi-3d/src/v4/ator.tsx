@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { ell, rrect } from "../paint";
 import { V3, add3, cl, rnd, sm } from "./num";
 import { Gente, arte2 } from "../pecas/arte";
-import { AzCabeca, Careta, SemNariz, careta, entra } from "./careta";
+import { AzCabeca, Careta, SemNariz, careta, entra, aFrente } from "./careta";
 import { Fio } from "../pecas/cabelo";
 import { Def, J, Pessoa, Pose, World, solve, Hand } from "./atuar";
 import { FaceTex } from "./rosto";
@@ -144,10 +144,10 @@ const Cabelo: React.FC<{ d: Def; sx: number; sz: number; tu: number; semBone?: b
   }
   return null;
 };
-export const Oculos: React.FC<{ d: Def; k?: string }> = ({ d, k }) => { const kind = k ?? d.glasses; if (!kind) return null; const y = -d.face.ey, x = 0.5 * Math.sin(d.face.th), z = 0.5 * Math.cos(d.face.th) + 0.035, esc = kind === "escuro"; const R = esc ? 0.25 : 0.255; return (<group>
+export const Oculos: React.FC<{ d: Def; k?: string; /** só o aro: no nojo o vidro taparia o desenho da frente */ soAro?: boolean }> = ({ d, k, soAro }) => { const kind = k ?? d.glasses; if (!kind) return null; const y = -d.face.ey, x = 0.5 * Math.sin(d.face.th), z = 0.5 * Math.cos(d.face.th) + 0.035, esc = kind === "escuro"; const R = esc ? 0.25 : 0.255; return (<group>
   {[-1, 1].map((s) => <group key={s} position={[s * (x + 0.005), y, z]} rotation={[0, s * 0.2, kind === "gatinho" ? s * 0.12 : 0]}><TM geo={GEO.torF} c={esc ? "#1a1530" : kind === "gatinho" ? "#e0447f" : "#4a3a6a"} s={[R, esc ? R * 0.8 : R, 0.42]} noOl={!esc} ol={0.6} />
-    <mesh geometry={GEO.sphL} material={esc ? toonM("#221c3a") : toonM("#cfe4ff", "skin", undefined, { op: 0.09 })} scale={[R * 0.98, (esc ? R * 0.78 : R * 0.98), 0.03]} renderOrder={6} />
-    <mesh position={[-R * 0.2, R * 0.12, 0.022]} rotation={[0, 0, 0.5]} material={toonM("#ffffff", "skin", undefined, { op: esc ? 0.55 : 0.36 })} renderOrder={7}><planeGeometry args={[0.03, 0.13]} /></mesh>
+    <mesh visible={esc || !soAro} geometry={GEO.sphL} material={esc ? toonM("#221c3a") : toonM("#cfe4ff", "skin", undefined, { op: 0.09 })} scale={[R * 0.98, (esc ? R * 0.78 : R * 0.98), 0.03]} renderOrder={6} />
+    <mesh visible={esc || !soAro} position={[-R * 0.2, R * 0.12, 0.022]} rotation={[0, 0, 0.5]} material={toonM("#ffffff", "skin", undefined, { op: esc ? 0.55 : 0.36 })} renderOrder={7}><planeGeometry args={[0.03, 0.13]} /></mesh>
     {kind === "gatinho" ? <TM geo={GEO.cone} c="#e0447f" p={[s * 0.13, 0.1, 0]} r={[0, 0, -s * 0.95]} s={[0.05, 0.11, 0.03]} noOl /> : null}</group>)}
   <mesh geometry={GEO.cyl} material={toonM(esc ? "#1a1530" : kind === "gatinho" ? "#e0447f" : "#4a3a6a")} position={[0, y + 0.015, z + 0.012]} rotation={[0, 0, Math.PI / 2]} scale={[0.02, Math.max(0.03, 2 * x - R + 0.02), 0.02]} />
 </group>); };
@@ -248,7 +248,7 @@ export const Ator: React.FC<AtorP> = ({ d, p, w, t, cam, q = 640, lod = 0, tint 
             {/* forro: entre um triângulo e outro da pele escapa um pixel; por trás dele tem pele, não a tinta do contorno */}{arte2() ? <mesh geometry={cab && lod < 1 ? cab.pele : GEO.sphL} material={toonM(d.skin, "skin")} scale={cab && lod < 1 ? 0.985 : 0.84} /> : null}
             {X?.Extras && !CT?.semExtras ? <SemNariz.Provider value={!!CT?.semNariz}><AzCabeca.Provider value={Math.atan2(camH.x, camH.z)}><X.Extras d={d} p={p} lod={lod} sx={sec[0]} sz={sec[1]} t={t} az={Math.atan2(camH.x, camH.z)} /></AzCabeca.Provider></SemNariz.Provider> : null}
             <Fio.Provider value={d.hairC}>{X?.Cabelo ? <X.Cabelo sx={sec[0]} sz={sec[1]} tu={p.tu} lod={lod} p={p} gira={gira} semBone={semBone} inc={bone} rx={raiox} /> : <Cabelo d={d} sx={sec[0]} sz={sec[1]} tu={p.tu} semBone={semBone} inc={bone} lod={lod} gira={gira} rx={raiox} />}</Fio.Provider>
-            <Oculos d={d} k={oculos} />
+            <group position={[0, 0, aFrente(p)]}><Oculos d={d} k={oculos} soAro={aFrente(p) > 0} /></group>
             {cabeca}
           </group></group></group>
         </group></group>

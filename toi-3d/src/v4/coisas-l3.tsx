@@ -8,6 +8,7 @@ import { PI, V3, add3, cl, mix, mix3, rnd } from "./num";
 import { GEO, INK, Seg, TM, Traco, desenho, dobra, toonM, useTubo } from "./malha";
 import { emis } from "./coisas";
 import { Cx } from "./mundo";
+import { RelogioDaEsquina } from "../pecas/rua/relogio-rua";
 import { FatiaPao } from "../pecas/comida/pao";
 
 // ------------------------------------------------------------------ patos
@@ -65,7 +66,7 @@ const meia = (alto: boolean) => { const g = new THREE.PlaneGeometry(0.34, 0.25),
 const MA = meia(true), MB = meia(false);
 const Folha: React.FC<{ x: number; de: string; para: string; u: number }> = ({ x, de, para, u }) => (<group position={[x, 0, 0.115]}><mesh geometry={MA} position={[0, 0.125, 0]} material={emisT(digT(u > 0 ? para : de))} /><mesh geometry={MB} position={[0, -0.125, 0]} material={emisT(digT(u >= 1 ? para : de))} />{u > 0 && u < 1 ? <group rotation={[(u < 0.5 ? u : u - 1) * PI, 0, 0]}><mesh geometry={u < 0.5 ? MA : MB} position={[0, u < 0.5 ? 0.125 : -0.125, 0.004]} material={emisT(digT(u < 0.5 ? de : para))} /></group> : null}</group>);
 /** `u` 0..1 = o último número vira */
-export const RelogioRua: React.FC<{ p: V3; ry?: number; de?: [string, string, string]; para?: string; u?: number; s?: number }> = ({ p, ry = 0, de = ["6", "5", "1"], para = "2", u = 0, s = 1 }) => (<group position={p} rotation={[0, ry, 0]} scale={s}><Seg a={[0, 0, 0]} b={[0, 2.5, 0]} r={0.055} c="#2f7f6e" /><TM geo={GEO.cyl} c="#2f7f6e" p={[0, 0.1, 0]} s={[0.34, 0.2, 0.34]} /><Cx s={[1.62, 0.78, 0.2]} p={[0, 2.85, 0]} c="#38b4a6" rd={0.09} mk="body" /><group position={[0, 2.85, 0]}><Folha x={-0.52} de={de[0]} para={de[0]} u={0} /><Folha x={0.12} de={de[1]} para={de[1]} u={0} /><Folha x={0.5} de={de[2]} para={para} u={u} />{[0.09, -0.09].map((y) => <mesh key={y} geometry={GEO.sphL} material={emis("#ffe9a8")} position={[-0.2, y, 0.115]} scale={[0.07, 0.07, 0.03]} />)}</group><Cx s={[1.75, 0.1, 0.3]} p={[0, 3.28, 0]} c="#ff6f5e" rd={0.04} /></group>);
+export const RelogioRua: React.FC<{ p: V3; ry?: number; de?: [string, string, string]; para?: string; u?: number; s?: number }> = ({ p, ry = 0, de = ["6", "5", "1"], para = "2", u = 0, s = 1 }) => arte2() ? <RelogioDaEsquina p={p} ry={ry} s={s} u={u} h={+de[0]} m={+(de[1] + de[2])} /> : (<group position={p} rotation={[0, ry, 0]} scale={s}><Seg a={[0, 0, 0]} b={[0, 2.5, 0]} r={0.055} c="#2f7f6e" /><TM geo={GEO.cyl} c="#2f7f6e" p={[0, 0.1, 0]} s={[0.34, 0.2, 0.34]} /><Cx s={[1.62, 0.78, 0.2]} p={[0, 2.85, 0]} c="#38b4a6" rd={0.09} mk="body" /><group position={[0, 2.85, 0]}><Folha x={-0.52} de={de[0]} para={de[0]} u={0} /><Folha x={0.12} de={de[1]} para={de[1]} u={0} /><Folha x={0.5} de={de[2]} para={para} u={u} />{[0.09, -0.09].map((y) => <mesh key={y} geometry={GEO.sphL} material={emis("#ffe9a8")} position={[-0.2, y, 0.115]} scale={[0.07, 0.07, 0.03]} />)}</group><Cx s={[1.75, 0.1, 0.3]} p={[0, 3.28, 0]} c="#ff6f5e" rd={0.04} /></group>);
 
 // ------------------------------------------------------------------ a rede da mochila, vista de dentro da palma: poltrona de avião
 /** rede em losangos num retângulo w × h (centro na origem, plano xy); `barriga` = quanto estufa para +z */

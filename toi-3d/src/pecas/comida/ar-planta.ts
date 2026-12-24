@@ -8,6 +8,6 @@ export const GUICHE = { x: [-2.05, 0, 2.05], vao: 0.92, reto: 1.72, boca: 0.24 }
 export const DEGRAU = { p: [0, 0, -1.93] as V3, y: 0.22 } as const;
 export const PORTA = { p: [3.6, 0, 0.55] as V3, l: 1.16, h: 2.28 } as const;
 /** onde senta quem espera: (x, z, giro) de cada lugar */
-export const ESPERA: [number, number, number][] = [-0.62, 0, 0.62].flatMap((k) => [[-1.75 + k, 0.62, Math.PI], [-1.75 + k, 1.02, 0], [0.75 + k, 0.62, Math.PI], [0.75 + k, 1.02, 0]] as [number, number, number][]);
+export const ESPERA: [number, number, number][] = [-0.62, 0, 0.62].flatMap((k) => [[-1.75 + k, 0.53, Math.PI], [-1.75 + k, 1.11, 0], [0.75 + k, 0.53, Math.PI], [0.75 + k, 1.11, 0]] as [number, number, number][]);
 /** o mostrador da cidade inteira, em cima do guichê do meio */
 export const GRANDE: V3 = [0, 2.78, -2.6];
