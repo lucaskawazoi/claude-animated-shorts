@@ -1,7 +1,11 @@
+import { SERIO } from "./bancada-serio";
+import { PARTO } from "./bancada-parto";
 import React from "react";
 import type { Peca } from "../Bancada";
 import { Forma, Modelo, Moldura } from "./moldura";
 import { VidroProva } from "./vidro";
+import { HISTORIA } from "./bancada-historia";
+import { MULTIDAO } from "./bancada-multidao";
 import { ONIBUS } from "./bancada-onibus";
 import { VITRINE } from "./bancada-vitrine";
 import { RODA } from "./bancada-roda";
@@ -22,4 +26,6 @@ export const PECAS: Peca[] = [
   ...RODA,
   ...LAMPIAO,
   ...FACHADA,
+  ...PARTO, ...HISTORIA,
+  ...MULTIDAO, ...SERIO,
 ];

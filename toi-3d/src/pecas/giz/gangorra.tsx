@@ -8,7 +8,7 @@ import { desenho } from "../../v4/malha";
 import { Copias, P, geo } from "../formas";
 import { mat } from "../materia";
 import { P2, g2, granula, rui } from "../aula/comum";
-import { C3, bloco, gs, mist, pele, tinta, veste, vez } from "./forma";
+import { bloco, gs, mist, pele, tinta, veste, vez } from "./forma";
 import { GX, GY, GZ } from "./velho";
 
 const S = Math.sin, C = Math.cos;
@@ -67,4 +67,3 @@ export const GangorraNova: React.FC<{ a: number }> = ({ a }) => { const CP = ["#
       <group position={[-GX, 0, 0]} rotation={[0, 0.0, 0]}><P geo={garrafaG()} m={veste(mat("esmalte", "#ffffff", { map: tampaT("g"), sem: 0.6121, m: 0.8, gasto: 1, lasca: 0.12, sob: "#c8ced8", mancha: 0.8, lado: THREE.DoubleSide, vz: [0.9, 0.1] }), { alfa: 0.55, cor: true })} /></group>
       <group position={[GX, 0, 0]}><P geo={poteG()} m={veste(mat("plasticoBrilho", "#ffffff", { map: tampaT("p"), sem: 0.7207, m: 0.6, gasto: 0.7, sob: "#ffdcb8", mancha: 0.8, lado: THREE.DoubleSide, vz: [0.7, 0.14] }), { alfa: 0.6 })} /></group>
       {[-1, 1].map((k) => <P key={k} geo={chicleteG(k)} p={[k * (GX - 0.45), 0.034, 0.02 * k]} r={[0, k * 0.5, 0]} m="cera" c={k < 0 ? "#ff86b8" : "#8fe0c0"} o={{ m: 0.4, r: [0.3, 0.45], vz: [0.35, 0.25] }} />)}</group></>; };
-void ((c: C3) => c);
