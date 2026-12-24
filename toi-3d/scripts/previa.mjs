@@ -2,17 +2,20 @@
 import fs from "node:fs"; import path from "node:path";
 const [comp, a, b, out, conc = "8"] = process.argv.slice(2);
 const T = path.join(process.env.HOME, ".cache/previa", String(process.pid)); fs.mkdirSync(T, { recursive: true }); process.env.TMPDIR = process.env.TEMP = process.env.TMP = T;
-const { bundle } = await import("@remotion/bundler"); const { renderMedia, renderStill, selectComposition, openBrowser } = await import("@remotion/renderer");
+const { bundle } = await import("@remotion/bundler"); const { renderMedia, renderStill, selectComposition, openBrowser: abreUma } = await import("@remotion/renderer");
+// máquina cheia: o navegador às vezes não abre em 30 s; insiste até 8 vezes em vez de perder o pacote inteiro
+const openBrowser = async (...a) => { for (let i = 1; ; i++) try { return await abreUma(...a); } catch (e) { if (i > 7) throw e; console.log("navegador não abriu, tentativa", i); await new Promise((r) => setTimeout(r, 4000 * i)); } };
 const browserExecutable = process.env.CHROME || "/usr/bin/google-chrome", chromiumOptions = { gl: process.env.GL || "swangle" };
 const t0 = Date.now(), serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public"), enableCaching: true });
 process.on("exit", () => { fs.rmSync(serveUrl, { recursive: true, force: true }); fs.rmSync(T, { recursive: true, force: true }); });
-const composition = await selectComposition({ serveUrl, id: comp, browserExecutable, chromiumOptions }); console.log("pacote", ((Date.now() - t0) / 1000).toFixed(0) + "s");
+const br0 = await openBrowser("chrome", { browserExecutable, chromiumOptions }), escolhe = async (o) => { for (let i = 1; ; i++) try { return await selectComposition({ ...o, serveUrl, browserExecutable, chromiumOptions, puppeteerInstance: br0, timeoutInMilliseconds: 240000 }); } catch (e) { if (i > 4) throw e; console.log("composição, tentativa", i); } };
+const composition = await escolhe({ id: comp }); console.log("pacote", ((Date.now() - t0) / 1000).toFixed(0) + "s");
 const erro = (l) => { if (l.type === "error" && !/WebGL|swiftshader/i.test(l.text)) console.log("[erro]", l.text.slice(0, 400)); };
 if (process.env.QUADROS) {
   fs.mkdirSync(out, { recursive: true }); const qs = process.env.QUADROS.split(",").map(Number), esc = Number(process.env.ESCALA || 1);
   const LISTA = { TP7: "TP7lista", OBJ7: "OBJ7lista", VELHOG: "VELHOGlista", CNV1ep: "CNV1lista", TP2: "TP2lista", TP2B: "TP2Blista", ELENCO: "ELENCOlista", PORTA: "PORTAlista", TP2V: "TP2Vlista", TP2M: "TP2Mlista", ADULTOS: "ADULTOSlista", DUDAantes: "DUDAanteslista", DUDAdepois: "DUDAdepoislista", TLantes: "TLanteslista", ELENCOEX: "ELENCOEXlista", TLdepois: "TLdepoislista", ...Object.fromEntries(["DUDA", "TEO", "LIA", "HEROI", "GIL", "NORA", "MAE", "AVO"].map((n) => [n, `${n}lista`])) }[comp];
   if (LISTA) { // fotos em blocos na mesma aba: o sombreador compila uma vez por navegador, não uma por foto
-    const { renderFrames } = await import("@remotion/renderer"), inputProps = { lista: qs.map((q) => q / 25), ...(process.env.LEVE ? { leve: true } : {}) }, cl = await selectComposition({ serveUrl, id: LISTA, inputProps, browserExecutable, chromiumOptions }); if (process.env.LEVE) { cl.width = 640; cl.height = 360; }
+    const { renderFrames } = await import("@remotion/renderer"), inputProps = { lista: qs.map((q) => q / 25), ...(process.env.LEVE ? { leve: true } : {}) }, cl = await escolhe({ id: LISTA, inputProps }); await br0.close({ silent: true }); if (process.env.LEVE) { cl.width = 640; cl.height = 360; }
     const N = Math.min(Number(conc), Math.ceil(qs.length / 4)), bloco = Math.max(4, Math.ceil(qs.length / (N * 2))), fila = []; for (let i = 0; i < qs.length; i += bloco) fila.push([i, Math.min(qs.length, i + bloco) - 1]); let feitas = 0;
     await Promise.all(Array.from({ length: N }, async () => { const br = await openBrowser("chrome", { browserExecutable, chromiumOptions });
       for (let f; (f = fila.shift());) { const dir = path.join(T, `q${f[0]}`); fs.mkdirSync(dir, { recursive: true });
