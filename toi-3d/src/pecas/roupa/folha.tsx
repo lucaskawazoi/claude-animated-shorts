@@ -5,7 +5,7 @@
 import React from "react";
 import * as THREE from "three";
 import { G } from "../../paint";
-import { cl, rnd } from "../../v4/num";
+import { sm, cl, rnd } from "../../v4/num";
 import type { J } from "../../v4/atuar";
 import { GEO, TM, desenho } from "../../v4/malha";
 import { mat } from "../materia";
@@ -51,7 +51,10 @@ export const disco = (u: number, v: number): [number, number] => { const x = u *
 export const eixoDoTronco = (q: Pano, tr: Pano, desce: number) => { const nT = tr.n, C = (i: number) => V(tr.C[i * 3], tr.C[i * 3 + 1], tr.C[i * 3 + 2]), P = Array.from({ length: nT }, (_, i) => C(i)); let L = 0; for (let i = 1; i < nT; i++) L += P[i].distanceTo(P[i - 1]); const T0 = P[1].clone().sub(P[0]).normalize();
   return q.eixo(Array.from({ length: q.n }, (_, k) => { const s = -desce + (1 + desce) * (k / (q.n - 1)); if (s < 0) return P[0].clone().addScaledVector(T0, s * L); const x = s * (nT - 1), i = Math.min(nT - 2, Math.floor(x)); return P[i].clone().lerp(P[i + 1], x - i); }), V(tr.A[0], tr.A[1], tr.A[2])); };
 /** a saia da peça assenta em cima da coxa quando a pessoa senta ou levanta o joelho */
-export const naCoxa = (j: J, r: number) => { const S = [0, 1].map((i) => { const a = j.hipJ[i], d = j.kne[i].clone().sub(a), l = d.length() || 1; return { a, d: d.divideScalar(l), l }; }), c = V(0, 0, 0); return (p: THREE.Vector3) => { for (const s of S) { const t = cl(c.copy(p).sub(s.a).dot(s.d), 0, s.l); c.copy(s.a).addScaledVector(s.d, t); const D = p.distanceTo(c); if (D < r && D > 1e-4) p.sub(c).multiplyScalar(r / D).add(c); } }; };
+export const naCoxa = (j: J, r: number, cima?: THREE.Vector3) => foraDe(j.hipJ, j.kne, r, cima);
+/** empurra o ponto para fora de dois membros (de `A[i]` até `B[i]`, raio `r`); `mais` = quanto acima da pele deles.
+ *  Com `cima`, o que ficaria embaixo do membro deitado (coxa de quem senta) cai no lado dele: sem isso o pano rasga ao meio, metade para cima e metade para baixo */
+export const foraDe = (A: THREE.Vector3[], B: THREE.Vector3[], r: number, cima?: THREE.Vector3) => { const S = [0, 1].map((i) => { const a = A[i], d = B[i].clone().sub(a), l = d.length() || 1; return { a, d: d.divideScalar(l), l }; }), c = V(0, 0, 0), h = V(0, 0, 0); return (p: THREE.Vector3, mais = 0) => { const R = r + mais; for (const s of S) { const t = cl(c.copy(p).sub(s.a).dot(s.d), 0, s.l); c.copy(s.a).addScaledVector(s.d, t); let D = p.distanceTo(c); if (cima && D < R) { h.copy(cima).addScaledVector(s.d, -cima.dot(s.d)); const L = h.length(), k = sm(0.3, 0.8, L) * sm(0, s.l * 0.45, t); if (k > 0) { h.divideScalar(L); const y = p.dot(h) - c.dot(h); if (y < 0) { p.addScaledVector(h, -y * k); D = p.distanceTo(c); } } } if (D < R && D > 1e-4) p.sub(c).multiplyScalar(R / D).add(c); } }; };
 
 // ---------------- o que vai costurado ----------------
 /** um grupo preso num ponto do Pano (+z para fora, +y para cima) */
