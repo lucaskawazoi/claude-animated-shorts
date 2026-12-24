@@ -3,6 +3,7 @@ import type { Peca } from "../Bancada";
 import { Balcao, Bandeja, EspadaPedra, Frente, MesaC, MesaGilC, Pedra, Planta, Prateleiras, RelogioC, Varal } from "../../tp2b/lugar-cantina";
 import { Armario, CorredorBanho, Mural, PortaB } from "../../tp2b/lugar-banheiro";
 import { TetoCantina } from "./teto";
+import { EscolaFora, LenteLonge } from "./escola-fora";
 /** uma linha por peça. `hoje` e `nova` chamam a MESMA casca: ela escolhe pela arte do plano. Centradas na origem */
 const nos = (f: (t: number) => React.ReactNode) => ({ nova: ({ t }: { t: number }) => <>{f(t)}</>, hoje: ({ t }: { t: number }) => <>{f(t)}</> });
 export const PECAS: Peca[] = [
@@ -23,4 +24,7 @@ export const PECAS: Peca[] = [
   { nome: "portaescola", cx: [2.7, 2.1, 0.5], alto: 0.06, ry: -0.35, ...nos(() => <><group position={[0.7, 0, 0]}><PortaB /></group><group position={[-0.7, 0, 0]}><PortaB estufa={0.7} /></group></>) },
   { nome: "muralescola", cx: [2.0, 1.15, 0.06], c: [0, 0, 0], parede: true, alto: 0.04, ry: 0.25, ...nos(() => <Mural p={[0, 0, 0]} />) },
   { nome: "corredorescola", cx: [4.6, 2.6, 3.4], c: [0.5, 1.25, 1.5], parede: true, alto: 0.1, ry: 0.3, ...nos((t) => <CorredorBanho t={t} cam={[1, 1, 5]} vivo={{ semTarta: true }} />) },
+  { nome: "escolafora", cx: [9, 7, 9], c: [0, 3.5, 3], alto: 0.12, ry: 0.3, luz: "rua", nova: ({ t }) => <><LenteLonge /><group position={[0, 0.15, 0]}><EscolaFora t={t} abre={0.75} /></group></> },
+  { nome: "escolaporta", cx: [4, 3.4, 1.8], c: [0, 2.15, 0.6], alto: 0.05, ry: 0.28, luz: "rua", nova: ({ t }) => <><LenteLonge /><group position={[0, 0.15, 0]}><EscolaFora t={t} abre={0.75} /></group></> },
+  { nome: "escolaportao", cx: [3.8, 2.6, 1.2], c: [0, 1.5, 7], alto: 0.1, ry: 0.32, luz: "rua", nova: ({ t }) => <><LenteLonge /><group position={[0, 0.15, 0]}><EscolaFora t={t} abre={0.75} /></group></> },
 ];
