@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
-import { Bloom, DepthOfField, EffectComposer, N8AO } from "@react-three/postprocessing";
+import { Bloom, DepthOfField, EffectComposer, N8AO, SMAA } from "@react-three/postprocessing";
 import { BlendFunction, Effect, EffectAttribute } from "postprocessing";
 import { V3, dist3 } from "../v4/num";
 import { PlanoId } from "../v4/palco";
@@ -70,11 +70,11 @@ export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: num
   return (<AbsoluteFill style={{ background: H.hor, overflow: "hidden" }}><ThreeCanvas key={ARTE.v} frameloop={(globalThis as any).__umaVez ? "demand" : undefined} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }} camera={{ fov: q.cam.fov, position: q.cam.p, near: 0.08, far: 2600 }}>
     <Lente c={q.cam} asp={w / h} /><CeuCidade /><LuzCidade H={H} alvo={s.p} r={s.r} map={leve ? 2048 : 4096} rosto={a2 ? [q.cam.p[0] - q.cam.l[0], Math.max(2, q.cam.p[1] - q.cam.l[1]) + 0.5 * dist3(q.cam.p, q.cam.l), q.cam.p[2] - q.cam.l[2]] : undefined} /><PlanoId.Provider value={chave}>{q.nos}</PlanoId.Provider>
     {a2 ? <><Ambiente a={reflexo(Math.round(q.hora * 2) / 2)} />{(globalThis as any).__gordo ? null : <Magro />}</> : null}<Pintou h={seg} />
-    {leve ? <EffectComposer multisampling={0}>{a2 ? <Limpa /> : <></>}<Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} /></EffectComposer> : <EffectComposer multisampling={4}>
+    {leve ? <EffectComposer multisampling={0}>{a2 ? <Limpa /> : <></>}<Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} /></EffectComposer> : <EffectComposer multisampling={(globalThis as any).__ms ?? 4}>
       {a2 ? <Limpa /> : <></>}
       {ACUSA.v === 8 ? <></> : <N8AO aoRadius={q.ao ?? 1.6} distanceFalloff={0.6} intensity={a2 ? 1.9 : 1.5} color={a2 ? "#241a30" : "#2c2466"} halfRes />}
       {a2 ? <Limpa n={2} /> : <></>}
       {q.foco ? <DepthOfField worldFocusDistance={q.foco} worldFocusRange={q.faixa ?? q.foco * 0.9} bokehScale={(q.boke ?? 1.4) * (h / 1080)} /> : <></>}
-      <Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} />
+      <Fx cam={q.cam} antes={q.antes} asp={w / h} H={H} borra={q.borra ?? 1} sat={q.sat ?? (a2 ? 0.3 : 0.24)} con={q.con ?? (a2 ? 0.3 : 0.2)} vin={q.vin ?? 0.24} exp0={q.exp0 ?? 1} />{(globalThis as any).__aa === 2 ? <SMAA /> : <></>}
     </EffectComposer>}
   </ThreeCanvas>{q.dom ? <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${w / 1920})`, transformOrigin: "0 0" }}>{q.dom}</div> : null}</AbsoluteFill>); };
