@@ -20,3 +20,5 @@ export const prego = (o: Obra, p: V3, e: V3 = Z, r = 0.012, cor = "#b9b4c8", op:
 /** volta fechada de pontos: `f(a)` com a de 0 a 2π */
 export const volta = (n: number, f: (a: number) => V3): V3[] => serie(n, (i) => f((i / n) * TAU));
 export const curva = (n: number, f: (u: number) => V3): V3[] => serie(n, (i) => f(i / (n - 1)));
+/** aro no plano xy (cabo de tesoura, alça, argola): raios `Rx`, `Ry`; a barra tem `rr` para fora e `rz` de lado. O `tubo` torce o miolo achatado quando a volta passa pela vertical; este não */
+export const aro = (o: Obra, [cx, cy, cz]: V3, Rx: number, Ry: number, rr: number, rz: number, cor: string, op: Op = LIS, n = 26, m = 10, f: (a: number) => number = () => 1) => poe(o, grade(serie(n + 1, (i): V3[] => { const a = (i / n) * TAU, C = Math.cos(a), S = Math.sin(a), k = f(a); return serie(m, (j): V3 => { const b = (j / m) * TAU, e = rr * Math.cos(b); return [cx + (Rx * k + e) * C, cy + (Ry * k + e) * S, cz + rz * Math.sin(b)]; }); }), { anel: true, c: (i) => { const a = (i / n) * TAU; return [cx + Rx * f(a) * Math.cos(a), cy + Ry * f(a) * Math.sin(a), cz]; } }), cor, op);
