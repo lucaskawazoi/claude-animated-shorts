@@ -87,7 +87,7 @@ const a4 = (c: Ctx) => { const o = c.t - c.tt, pr = T("13.4", "prometeu") - o, v
 // ---------------- 13.5 · a porta: você, o Quase atrás, e a família inteira atrás do Quase
 const PX = -172 + PORTA7.x, ZR = -61.0, V5 = 3.1;
 /** da porta à calçada e pela calçada para o leste, em metros andados */
-const trilha = (m: number): { p: V3; ry: number } => { const R = 1.0, a = -66 + 0.7, reto = ZR - R - a, arco = (R * PI) / 2; if (m < reto) return { p: [PX, Y, a + m], ry: 0 }; if (m < reto + arco) { const g = (m - reto) / R; return { p: [PX + R - R * Math.cos(g), Y, ZR - R + R * Math.sin(g)], ry: g }; } return { p: [PX + R + m - reto - arco, Y, ZR], ry: PI / 2 }; };
+const trilha = (m: number): { p: V3; ry: number } => { const R = 1.0, a = -66 + 0.7, reto = ZR - R - a, arco = (R * PI) / 2; if (m < reto) return { p: [PX, Y * sm(-62.5, -62.1, a + m), a + m], ry: 0 }; if (m < reto + arco) { const g = (m - reto) / R; return { p: [PX + R - R * Math.cos(g), Y, ZR - R + R * Math.sin(g)], ry: g }; } return { p: [PX + R + m - reto - arco, Y, ZR], ry: PI / 2 }; };
 const Sapato1: React.FC = () => <group><Cx s={[0.09, 0.03, 0.2]} p={[0, 0, 0.02]} c="#ffffff" rd={0.012} /><TM geo={GEO.sphM} c="#2f7fd6" p={[0, 0.045, -0.02]} s={[0.1, 0.1, 0.15]} /><TM geo={GEO.sphM} c="#2f7fd6" p={[0, 0.03, 0.08]} s={[0.09, 0.06, 0.1]} /></group>;
 const Sapato: React.FC = (p) => arte2() ? <TenisNovo /> : <Sapato1 {...p} />;
 const ColherPau1: React.FC = () => <group><Seg a={[0, -0.06, 0]} b={[0, 0.24, 0]} r={0.014} c="#c98a4a" ol={0.8} /><TM geo={GEO.sphM} c="#c98a4a" p={[0, 0.29, 0]} s={[0.075, 0.1, 0.03]} /></group>;

@@ -67,7 +67,7 @@ const f6 = (c: Ctx) => { const at = abracado({ ab: 1, gx: 0, gy: -0.3 + 0.3 * sm
 const f7 = (c: Ctx) => { const gx = -0.95 * (sm(0.1, 0.24, c.tt) - sm(0.62, 0.78, c.tt)) + 0.4 * sm(0.62, 0.78, c.tt), at = abracado({ ab: 1.0 + 0.12 * sm(0.75, 0.95, c.tt), gx, gy: -0.1 - 0.35 * sm(0.62, 0.8, c.tt), u: c.tt }), e = naCara(HEROI, at, [0, 0.04, 0.5]), cam = { p: [e[0] - 0.62 + 0.05 * c.tt, e[1] + 0.02, e[2] + 0.05] as V3, l: e, fov: 27 }; return naRua(cam, <>{calmo(cam.p, c)}<Alguem d={HEROI} at={() => at} t={c.t} cam={cam.p} seed={7} q={2048} vida={0.3} /><QuaseTapa d={HEROI} at={at} t={c.t} f={{ palp: 1 }} rabo={0} /></>, { foco: 0.6, faixa: 0.3, boke: 2, rua: { sombra: { p: H15, r: 2 } } }); };
 
 // ---------------- 15.8 · dois anos atrás, no seu quintal
-const EU9 = EUS[5], QT: V3 = [-169.9, 0.14, -64.05];
+const EU9 = EUS[5], QT: V3 = [-169.9, 0.01, -64.05];
 const lem = { filtro: "sepia(0.28) saturate(1.2) brightness(1.05)" };
 void lem;
 const eu9 = (u: number): S => ({ p: seq(u, [[0, [F.sorriso, B.quadril, { np: -0.3, nr: 0.05, cp: -0.14, gy: -0.5 }]], [0.75, [F.espanto, { np: -0.5, m0: [0.4, -0.2, 0.4], m1: [0.4, -0.2, 0.4], h0: "aberta", h1: "aberta" }], 0.18]]), w: { pos: QT, ry: 0, k: 0.53 } });

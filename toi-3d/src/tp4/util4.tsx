@@ -34,9 +34,9 @@ export const LuzCara: React.FC<{ de: V3; a: V3; c?: string; k?: number }> = ({ d
 /** ponto preso à cabeça (espaço da cabeça: raio 0,5, frente +z) no mundo */
 export const naCara = (d: Def, s: S, o: V3 = [0, -0.2, 0.62]): V3 => { const j = solve(d, s.p, s.w), v = new THREE.Vector3(...o).applyEuler(new THREE.Euler(s.p.np, s.p.ny, 0)).add(j.head).applyMatrix4(j.root); return [v.x, v.y, v.z]; };
 
-/** onde o pé pisa na avenida: rampa, asfalto (0,02) e cruzamento (0,155, com beirada de 12 cm) */
+/** onde o pé pisa na avenida: rampa, asfalto (0,02) e cruzamento (0,155, com rampa de 44 cm, medida na cidade nova) */
 const CRUZA = RUAS.filter((r) => r.a[0] === r.b[0] && Math.min(r.a[1], r.b[1]) < 0 && Math.max(r.a[1], r.b[1]) > -6).map((r) => [r.a[0], r.w / 2 + 2.6]);
-export const chaoAv = (x: number) => { let y = pisoAv(x) + 0.02; for (const [c, m] of CRUZA) y = Math.max(y, 0.155 * sm(m + 0.06, m - 0.06, Math.abs(x - c))); return y; };
+export const chaoAv = (x: number) => { let y = pisoAv(x) + 0.02; for (const [c, m] of CRUZA) y = Math.max(y, 0.155 * cl((m + 0.46 - Math.abs(x - c)) / 0.44)); return y; };
 
 // ---------------- a noite da virada
 export const ZA = -2.8, BALSA: V3 = [0, -2, -30];
