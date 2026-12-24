@@ -5,7 +5,9 @@
 //   <ImaCheio c={c} cam={cam} />  sozinho, no zero do ímã (face de baixo em y 0). No nicho, de frente para +z: ele em ELE_IMA, a mãe em MAE_IMA (o lugar marcado), o sofá embaixo dos dois.
 import React from "react";
 import * as THREE from "three";
+import { CeuCidade } from "../cidade/ar";
 import { Cidade } from "../cidade/Cidade";
+import { poeHora } from "../cidade/materia";
 import * as R from "../cidade/moradores";
 import { LUGARES } from "../cidade/lugares/indice";
 import { Some } from "../cidade/gente";
@@ -20,7 +22,7 @@ import { Def, F, PoseP, World, solve, soma } from "../v4/atuar";
 import { Placa, desenho, toonM } from "../v4/malha";
 import { bolhaT } from "../v4/ator";
 import { Dir } from "../v4/luz";
-import { Ceu, NuvemFofa } from "../v4/mundo";
+
 import { Amb, Ambiente } from "../pecas/luz";
 import { LANCES, porDegrau } from "../pecas/campo/planta";
 import { naEscada } from "../pecas/campo/arquibancada";
@@ -122,12 +124,14 @@ export const maeNoIma = (p: PoseP = {}, w: Partial<World> = {}): S => ({ p: P0(p
 
 // ================= O ESTÁDIO ÀS CINCO DA MANHÃ =================
 const AMB_A: Amb = { ceu: "#8ea2f4", meio: "#8793e6", chao: "#5560ac", luzes: [[[0.9, 0.3, 0.3], [0.9, 0.35], "#d3e2ff", 5], [[-0.6, 0.6, -0.5], [0.9, 0.6], "#8ea0ff", 2]], i: 0.42 };
+/** o mesmo céu pintado da cidade, na hora do nascente */
+const CeuAurora: React.FC<{ h: number; t: number }> = ({ h, t }) => { poeHora(h, t, { nuvens: 0.55 }); return <CeuCidade />; };
 /** azul das cinco: claridade fria do nascente, sombra mole; nada quente, para o casaco ser a única cor quente */
 export const luzAurora = (alvo: V3, r = 6, k = 1): React.ReactNode => <><hemisphereLight args={["#86a0ff", "#4450a4", 1.0 * k]} /><Dir dir={[0.55, 0.62, 0.62]} alvo={alvo} c="#b4c8ff" i={1.0 * k} r={r} far={Math.max(50, r * 8)} sombra mole={0.35} /><Dir dir={[-0.4, 0.5, -0.9]} alvo={alvo} c="#8fa4ff" i={1.0} /><Ambiente a={AMB_A} /></>;
 export type AuroraP = Omit<Partial<Saida14>, "cam" | "nos"> & { em?: V3; r?: number; lances?: NomeLance[]; cara?: number; de?: V3; k?: number; /** lances com a cidade dormindo neles */ povo?: NomeLance[]; /** segundos desde que todo mundo abriu o olho (negativo = dormem) */ acorda?: number; /** 0..1 o sol já nasceu (fim da cena) */ sol?: number; tira?: (d: Dorme) => boolean };
 /** o campo às cinco da manhã, com a arquibancada cheia de gente dormindo sentada */
 export const aurora = (c: Ctx, cam: Cam, nos: React.ReactNode, { em = HP, r = 4, lances = ["principal"], povo = lances, acorda = -1, sol = 0, tira, cara = 0.5, de, k = 1, ...o }: AuroraP = {}): Saida14 => ({ cam, luz: <>{luzAurora(em, r, k)}{sol ? <Dir dir={[0.85, 0.32, 0.42]} alvo={em} c="#ffc98a" i={1.7 * sol} r={r} /> : null}<LuzCara de={de ?? [cam.p[0], cam.p[1] + 1.2, cam.p[2]]} a={em} c={sol ? "#ffe6cc" : "#dfe6ff"} k={cara} /></>, boke: 1.8, ao: 0.16, vin: 0.34, sat: sol ? 0 : -0.12, nevoa: [sol ? "#c9b8ea" : "#7488e0", 14, 150], ...o,
-  nos: <><Campo7 t={c.t} mo={0.3} gente={false} placar={[3, 4]} lances={lances} furo grama={cam.p[1] > 2.4 ? undefined : [em[0], em[2]]} /><Ceu alto={sol ? "#4f78dc" : "#1f2e8c"} baixo={sol ? "#ffd2ae" : "#93a6f2"} nuvens={false} />{[[-60, 30, -150, 9, 2], [35, 40, -160, 11, 4], [150, 34, -40, 9, 3]].map(([x, y, z, s, n]) => <NuvemFofa key={n} p={[x + ((0.3 * c.t) % 40), y, z]} s={s} n={n} />)}<Dormidos L={povo.flatMap((n) => noLance(n)).filter((d) => !tira?.(d))} t={c.t} acorda={acorda} />{nos}</> });
+  nos: <><Campo7 t={c.t} mo={0.3} gente={false} placar={[3, 4]} lances={lances} furo grama={cam.p[1] > 2.4 ? undefined : [em[0], em[2]]} /><CeuAurora t={c.t} h={sol ? 6.5 : 5.35} /><Dormidos L={povo.flatMap((n) => noLance(n)).filter((d) => !tira?.(d))} t={c.t} acorda={acorda} />{nos}</> });
 /** a rua que passa no canto do estádio, entre a arquibancada principal e a do gol da direita: é por ela que o guindaste vai embora. Asfalto na altura da grama */
 export const RuaCanto: React.FC = () => <><Caixa s={[52, 0.1, 6.2]} rd={0.02} p={[52, -0.05, -21.5]} m="asfalto" c="#5a5f86" o={{ m: 3 }} />{[-3.2, 3.2].map((z) => <Caixa key={z} s={[52, 0.2, 0.28]} rd={0.03} p={[52, 0, -21.5 + z]} m="concreto" c="#b9c0dc" o={{ m: 1.4 }} />)}<Copias geo={geo("c12-faixa", () => new THREE.BoxGeometry(1.5, 0.012, 0.14))} m="liso" c="#dfe4f6" sh={false} ms={Array.from({ length: 16 }, (_, i) => [[27.5 + i * 3.1, 0.004, -21.5]])} /></>;
 // ---------------- a cidade dormindo sentada ----------------
