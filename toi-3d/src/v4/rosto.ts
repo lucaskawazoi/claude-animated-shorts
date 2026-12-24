@@ -4,6 +4,7 @@
 // Unidades: raio da cabeça 0,5; canvas 1,3 × 1,3; y para BAIXO no canvas. Lado −1 = esquerda da tela.
 import { arte2 } from "../pecas/arte";
 import { careta } from "./careta";
+import type { Rosto } from "../elenco/rosto/traco";
 import { dente2, fios2, garganta2, iris2, lingua2 } from "../pecas/olho";
 import * as THREE from "three";
 import { G, ell, rrect } from "../paint";
@@ -34,7 +35,7 @@ export type FaceDef = { rx: number; ry: number; th: number; ey: number; my: numb
 /** altura e ângulo do rosto → lugar na tela da textura */
 export type NaEsfera = (th: number, y: number) => { x: number; c: number };
 /** rosto próprio: `jeito` traduz a cara pedida (`F.sorriso`, `F.susto`…) para o jeito da pessoa; `olhos` e `boca` desenham no lugar do desenho comum. As marcas (rubor, lágrima, veia, curativo) seguem as de todos */
-export type Proprio = { /** cor da íris e da sobrancelha, para as caretas */ cores?: [string, string]; /** `false` = usa o desenho comum (o herói e a sua chave) */ vale?: () => boolean; jeito: (f: Face) => Face; olhos: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; boca: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void };
+export type Proprio = { /** a ficha: as caretas desenham com ela (`rosto/caretas/dele.ts`) */ rosto?: Rosto; /** o que fica na pele durante a careta: bochecha, sardas, linhas da idade */ marcas?: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; /** cor da íris e da sobrancelha, para as caretas */ cores?: [string, string | undefined]; /** `false` = usa o desenho comum (o herói e a sua chave) */ vale?: () => boolean; jeito: (f: Face) => Face; olhos: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void; boca: (g: G, d: FaceDef, f: Face, t: number, S: NaEsfera) => void };
 
 const cl01 = (x: number) => Math.min(1, Math.max(0, x));
 const lerpC = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -57,7 +58,8 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
   if (d.plaster) { const by = d.ey + 0.17, b = S(-0.66, by); g.save(); g.translate(b.x, by); g.scale(b.c, 1); g.rotate(-0.55); const band = () => { g.beginPath(); rrect(g, -0.078, -0.027, 0.156, 0.054, 0.025); };
     band(); g.fillStyle = "#f4cf9a"; g.fill(); g.lineWidth = 0.013; g.strokeStyle = ink; g.stroke(); g.fillStyle = "#fbe5c2"; g.beginPath(); rrect(g, -0.027, -0.022, 0.054, 0.044, 0.008); g.fill(); g.lineWidth = 0.008; g.stroke();
     g.fillStyle = ink; for (const xx of [-0.055, 0.055]) { g.beginPath(); ell(g, xx, 0, 0.006, 0.006); g.fill(); } g.restore(); }
-  if (CT) { CT.pele(g, d, f.cf, t, f); return; }
+  if (d.pinta) { const q = S(d.pinta[0], d.pinta[1]); g.fillStyle = "#5a3018"; g.beginPath(); ell(g, q.x + ox * 0.4, d.pinta[1], 0.0105 * q.c + 0.002, 0.0115); g.fill(); }
+  if (CT) { R?.marcas?.(g, d, f, t, S); CT.pele(g, d, f.cf, t, f); return; }
   // ---------------- olhos ----------------
   if (R) R.olhos(g, d, f, t, S); else for (const s of [-1, 1]) {
     const op0 = s < 0 ? f.o0 : f.o1, op = d.pesada && op0 > 0.1 ? op0 * lerpC(d.pesada, 1, cl01((op0 - 1.0) / 0.15)) : op0, E = S(s * d.th, eyeY), x = E.x + ox - s * f.cv * 0.052, c = Math.max(0.25, E.c * (1 - 0.14 * f.gx * s)), big = f.es * (op > 1 ? 1 + (op - 1) * 0.55 : 1);
@@ -128,7 +130,6 @@ export function drawFace(g: G, d: FaceDef, f: Face, t: number) {
   if (d.nose) { g.strokeStyle = ink; g.lineWidth = 0.018; g.beginPath(); const nx = ox * 1.3; g.moveTo(nx - 0.012 * d.nose, eyeY + 0.05); g.quadraticCurveTo(nx + 0.06 * d.nose, eyeY + 0.13, nx - 0.018 * d.nose, eyeY + 0.13); g.stroke(); }
   // ---------------- boca ----------------
   if (d.amendoa) { g.strokeStyle = "rgba(96,64,150,0.75)"; g.lineWidth = 0.013; g.beginPath(); g.moveTo(ox * 1.2 - 0.024, eyeY + 0.098); g.quadraticCurveTo(ox * 1.2 + 0.002, eyeY + 0.118, ox * 1.2 + 0.03, eyeY + 0.094); g.stroke(); } // sombra embaixo do nariz
-  if (d.pinta) { const q = S(d.pinta[0], d.pinta[1]); g.fillStyle = "#5a3018"; g.beginPath(); ell(g, q.x + ox * 0.4, d.pinta[1], 0.0105 * q.c + 0.002, 0.0115); g.fill(); }
   const M = S(f.mx * 0.5 + (d.bx ?? 0), d.my), mx = M.x + ox * 0.85, my = d.my + f.my * 0.08 - f.gy * 0.012, w = 0.2 * f.mw * lerpC(1, 0.55, f.mr), h = 0.31 * f.mo * lerpC(1, 1.12, f.mr);
   if (R) R.boca(g, d, f, t, S); else {
   g.save(); g.translate(mx, my + h * (0.3 * Math.max(0, -f.mc) + 0.16 * f.mr * f.mo)); g.scale(M.c, 1);
