@@ -7,6 +7,7 @@ import { Estrela } from "../pecas/giz";
 import React from "react";
 import { Caixa } from "../pecas/formas";
 import { mat } from "../pecas/materia";
+import { poeHora } from "../cidade/materia";
 import { AviaoNovo } from "../pecas/noite/coisas";
 import { PortaAula } from "../pecas/aula/detalhes";
 import { ArmarioNovo } from "../pecas/cantina/armario";
@@ -55,7 +56,7 @@ const pinta = (g: G, apaga: number, certa: number) => { g.fillStyle = "#fffdf4";
     if (i !== 6) for (let k = 0; k < n; k++) lapis(k); else { C.save(); C.beginPath(); C.rect(0.03, y - 0.0165, 0.135 * (1 - apaga), 0.033); C.clip(); for (let k = 0; k < n; k++) lapis(k); C.restore(); if (apaga > 0.02) { C.save(); C.globalAlpha = 0.3; C.strokeStyle = "#b9aebf"; C.lineWidth = 0.006; for (let k = 0; k < 7; k++) { const xx = 0.16 - 0.128 * apaga * (k / 6); C.beginPath(); C.moveTo(xx, y - 0.01); C.lineTo(xx - 0.012, y + 0.01); C.stroke(); } C.restore(); } for (let k = 0; k < 7 * certa; k++) lapis(k); } }); };
 /** a prova deitada (topo para −z). `apaga` 0..1 = a resposta da sete some; `certa` 0..1 = a nova; `estrelas` = quantas já caíram (fração = a que está caindo) */
 export const Prova4: React.FC<{ p: V3; ry?: number; r?: V3; apaga?: number; certa?: number; estrelas?: number; s?: number }> = ({ p, ry = 0, r, apaga = 0, certa = 0, estrelas = 0, s = 1 }) => { const tx = useTela(1020, 1260, (g) => { g.setTransform(3000, 0, 0, 3000, 510, 630); pinta(g, apaga, certa); }), n = arte2(), m = React.useMemo(() => (n ? mat("papel", "#ffffff", { map: tx, gasto: 0.2, lado: THREE.DoubleSide }) : toonM("#ffffff", "soft", tx)), [tx, n]); return (<group position={p} rotation={r ?? [0, ry, 0]} scale={s}>{n ? <Caixa s={[PW, 0.0016, PH]} rd={0.0006} p={[0, 0.0016, 0]} m="papel" c="#fffdf4" /> : <Cx s={[PW, 0.005, PH]} c="#fffdf4" rd={0.002} ol={0.7} />}<mesh position={[0, 0.0032, 0]} rotation={[-PI / 2, 0, 0]} material={m} receiveShadow><planeGeometry args={[PW, PH]} /></mesh>
-  {Array.from({ length: 10 }, (_, i) => { const k = estrelas - i; return k <= 0 ? null : <Estrela key={i} p={[-0.146 + i * 0.0325, 0.0075 + 0.05 * (1 - cl(k * 1.6)) + 0.0004 * i, -0.177 + 0.004 * Math.sin(i * 1.9)]} r={[-PI / 2, 0, 0.16 * Math.sin(i * 2.3)]} s={(i === 9 ? 0.0225 : 0.0185) * mix(1.9, 1, ease("back", cl(k * 1.6)))} />; })}</group>); };
+  {Array.from({ length: 10 }, (_, i) => { const k = estrelas - i; return k <= 0 ? null : <Estrela key={i} i={i} p={[-0.146 + i * 0.0325, 0.0075 + 0.05 * (1 - cl(k * 1.6)) + 0.0004 * i, -0.177 + 0.004 * Math.sin(i * 1.9)]} r={[-PI / 2, 0, 0.16 * Math.sin(i * 2.3)]} s={(i === 9 ? 0.0225 : 0.0185) * mix(1.9, 1, ease("back", cl(k * 1.6)))} />; })}</group>); };
 
 // ================= ESTRELA =================
 const estG = (r: number, h: number) => { const s = new THREE.Shape(); for (let i = 0; i <= 10; i++) { const a = PI / 2 + (i / 10) * 2 * PI, R = i % 2 ? r * 0.52 : r; s[i ? "lineTo" : "moveTo"](R * Math.cos(a), R * Math.sin(a)); } const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 3 }); return g; }, E1 = estG(0.86, 0.12), E2 = estG(1.02, 0.06), E3 = estG(0.46, 0.02), TINTA = new THREE.MeshBasicMaterial({ color: INK });
@@ -115,7 +116,7 @@ const CorredorN: React.FC<{ fecha?: number }> = ({ fecha = 0 }) => <group positi
 export const Corredor4: React.FC<{ fecha?: number }> = (q) => (arte2() ? <CorredorN {...q} /> : <CorredorV {...q} />);
 /** o que se vê pela janela da sala: na arte 2, as árvores de folha da cidade */
 const FORA_A: [number, number, number, number][] = [[-15, -9, 1.5, 1], [-19, 8, 1.8, 2], [-23, -1, 1.7, 0], [-13.5, 3.6, 1.05, 1]]; let forM: THREE.Material | undefined;
-export const Fora: typeof ForaV = (q) => { if (!arte2()) return <ForaV {...q} />; forM ??= cidade2M({ balanca: 0.004 }); return <><Ceu t={q.t} nuvens={false} /><NuvemFofa p={[-60, 17, -16]} s={5} n={1} /><NuvemFofa p={[-70, 13, 22]} s={6} n={2} />{FORA_A.map(([x, z, s, k], i) => <mesh key={i} geometry={arvore2(k)} material={forM} position={[x, -0.3, z]} rotation={[0, i * 1.7, 0.02 * Math.sin(q.t * 0.7 + i)]} scale={s} />)}{q.children}</>; };
+export const Fora: typeof ForaV = (q) => { if (!arte2()) return <ForaV {...q} />; poeHora(9.5, q.t); forM ??= cidade2M({ balanca: 0.004 }); return <><Ceu t={q.t} nuvens={false} /><NuvemFofa p={[-60, 17, -16]} s={5} n={1} /><NuvemFofa p={[-70, 13, 22]} s={6} n={2} />{FORA_A.map(([x, z, s, k], i) => <mesh key={i} geometry={arvore2(k)} material={forM} position={[x, -0.3, z]} rotation={[0, i * 1.7, 0.02 * Math.sin(q.t * 0.7 + i)]} scale={s} />)}{q.children}</>; };
 void sm;
 /** arte 2: a sala de aula das peças, mesmos parâmetros */
 export const Sala: React.FC<SalaV> = (q) => (arte2() ? <SalaNova {...q} /> : <SalaVelha {...q} />);

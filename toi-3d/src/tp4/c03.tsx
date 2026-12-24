@@ -22,12 +22,14 @@ import { Quase, topoQ } from "./quase";
 import { DEITADO, DEITADO_W, DQ, DORME_CS, Edre, noQuarto } from "./quarto4";
 import { Ambiente } from "../pecas/luz";
 import { P } from "../pecas/formas";
+import { poeHora } from "../cidade/materia";
 import { CamaDele } from "../pecas/quarto/cama-dele";
 import { JanelaFora } from "../pecas/fora/janela";
 import { ParedeFora, VAO_JANELA } from "../pecas/fora/parede";
 import { HeraFora } from "../pecas/fora/plantas";
 import { Quarto as QuartoNovo, QuartoP } from "../pecas/quarto/quarto";
 import { Fundo } from "../pecas/quarto/sala";
+import { ParedeCorredor, QuadroFamilia, Tabuas2 } from "../pecas/casa/corredor";
 import { arvoreEm } from "../pecas/rua/arvore";
 import { casinha2 } from "../pecas/rua/fachada";
 import { cidade2M } from "../pecas/rua/materia-rua";
@@ -42,7 +44,7 @@ const Fora: React.FC<{ t: number }> = ({ t }) => <Traco.Provider value={0.016}><
 /** arte 2: as casas da frente e as árvores numa malha só, com a matéria da cidade */
 let RUA_M: { g: THREE.BufferGeometry; m: THREE.Material } | undefined;
 const ruaM = () => { if (!RUA_M) { const o = new Obra("rua-da-janela", 1e6, true); ([[-6.4, "#bfe3ff", 1, 3.1], [1.2, "#ffc7dc", 2, 7.7], [9.2, "#c9f0c4", 1, 12.9], [-14.6, "#ffe98f", 2, 5.3], [17, "#ffd2a8", 1, 9.1]] as const).forEach(([x, k, n, q]) => o.em([x, -0.3, -19], 0, () => casinha2(o, 6, 6, n, k, q))); arvoreEm(o, -2.6, -14.6, 0.85, 1, "#62bd4e"); arvoreEm(o, 5.3, -15, 1, 2, "#57b04a", "#ff8a3c"); arvoreEm(o, 13.4, -14.8, 0.9, 0, "#62bd4e"); RUA_M = { g: umaSo(o).g, m: cidade2M({ balanca: 0.004 }) }; } return RUA_M; };
-const ForaN: React.FC<{ t: number }> = ({ t }) => { const { g, m } = ruaM(); return <><Ceu t={t} alto="#4fb0f5" baixo="#ffeccb" /><mesh geometry={g} material={m} /><P geo={PLANO} s={[140, 60, 1]} p={[0, -0.32, -40]} r={[-PI / 2, 0, 0]} m="grama" c="#8ed860" sh={false} /><P geo={PLANO} s={[140, 5, 1]} p={[0, -0.3, -10]} r={[-PI / 2, 0, 0]} m="pedra" c="#9a9cb8" sh={false} /><P geo={PLANO} s={[140, 1.8, 1]} p={[0, -0.29, -13.4]} r={[-PI / 2, 0, 0]} m="pedra" c="#f0e4d2" sh={false} /></>; };
+const ForaN: React.FC<{ t: number }> = ({ t }) => { poeHora(8.6, t); const { g, m } = ruaM(); return <><Ceu t={t} alto="#4fb0f5" baixo="#ffeccb" /><mesh geometry={g} material={m} /><P geo={PLANO} s={[140, 60, 1]} p={[0, -0.32, -40]} r={[-PI / 2, 0, 0]} m="grama" c="#8ed860" sh={false} /><P geo={PLANO} s={[140, 5, 1]} p={[0, -0.3, -10]} r={[-PI / 2, 0, 0]} m="pedra" c="#9a9cb8" sh={false} /><P geo={PLANO} s={[140, 1.8, 1]} p={[0, -0.29, -13.4]} r={[-PI / 2, 0, 0]} m="pedra" c="#f0e4d2" sh={false} /></>; };
 const PLANO = new THREE.PlaneGeometry(1, 1);
 /** o parapeito velho → o novo; e onde a cena se passa: na janela, na cama ou no tapete */
 const DJ: V3 = [0.2, 0.255, 0]; type Onde = "janela" | "cama" | "chao"; const DE: Record<Onde, V3> = { janela: DJ, cama: DQ, chao: [DQ[0], 0, DQ[2]] };
@@ -90,7 +92,9 @@ const entende = (c: Ctx) => { const v = sm(0.55, 1.05, c.tt), cam: Cam = { p: [0
 const ideia = (c: Ctx) => { const t0 = c.t - c.tt, q = T("3.11", "cachorro") - t0 - 0.1, al = sm(q, q + 0.14, c.tt), cam: Cam = { p: [0.72, 0.92, mix(1.2, 1.08, c.tt / c.d)], l: [0.74, 0.84, -0.6], fov: 34 }; return caiu(c, cam, (u) => ({ p: seq(u, [[0, [F.espanto, SENTC, { o0: 1.2, o1: 1.2, mo: 0.1 }]], [0.5, [F.pensa ?? F.prosa, { m1: [-0.2, 0.05, 0.6], h1: "punho", gx: -0.5, gy: 0.75, nr: 0.12, mo: 0 }], 0.24], [q - 0.45, [F.sagaz, { b1: 1, gx: 0.1, gy: 0.2, nr: -0.06 }], 0.2], [q + 0.02, [F.esperanca, { o0: 1.3, o1: 1.3, m1: [0.3, -0.7, 0.2], mo: 0.5, nk: 0.08, nr: 0, gx: -0.4, np: -0.12 }], 0.12]]), w: { ...CHAO, pos: [0.4, -0.16, -0.3] } }), <Tres c={c} onde="chao" m={(i) => ({ ry: mix(-0.3, [0.9, -0.05, -0.9][i], al), cab: [0.1, 0, 0], asas: al > 0 ? [0.3 * kick(c.tt - q, 14, 5), 0.3 * kick(c.tt - q, 14, 5)] : [0, 0], f: { gx: [0.9, 0, -0.9][i] * al, arreg: 0.9 * al, sb: al, abre: i === 1 ? 0.5 * al : 0 } })} />, { foco: [mix(0.42, JX, al * 0.9), 0.95, mix(-0.1, PZ, al * 0.9)], faixa: 0.8 }); };
 // 3.12 · corredor em disparada de meia; a cozinha; você de joelhos na frente do Quase
 const PG = { sock: true };
-const disp = (c: Ctx) => { const x = -1.4 + 3.5 * c.tt, cam: Cam = { p: [x + 0.55, 0.7, 2.25], l: [x + 0.16, 0.8, 0], fov: 38 }; return { cam, luz: <LuzQuarto hora="manha" alvo={[x, 0.6, 0.2]} r={2.4} />, nos: <><Corredor t={c.t} /><Eu c={c} cam={cam} q={1000} seed={3} f={(u) => ({ p: { ...soma(corre((-1.4 + 3.5 * u) * 6.4, 1), { cp: 0.1 }), ...F.alegre, o0: 1.1, o1: 1.1, fe: 0, tu: 1.3, ny: 0.35, gx: 0.6 } as Pose, w: { pos: [-1.4 + 3.5 * u, 0, 0.2], ry: PI / 2 } })} /><Voa i={0} p={[x - 0.62, 1.32 + 0.05 * Math.sin(c.tt * 8), -0.15]} ry={PI / 2 - 0.3} t={c.t} s={0.24} f={{ arreg: 0.5, sb: 0.8 }} /><Voa i={1} p={[x - 1.0, 1.02, 0.35]} ry={PI / 2 - 0.3} t={c.t + 0.4} s={0.24} /><Poeira p={[-1.0, 0.02, 0.2]} t={c.tt} s={0.2} n={8} /></>, foco: [x, 0.9, 0.2], faixa: 1.4, borra: { dir: [0.005, 0] }, vin: 0.24 } as Saida4; };
+/** arte 2: dois trechos do corredor da casa, em corte, com os quadros da família na parede do fundo */
+const Corredor3: React.FC = () => <><Ambiente a="manha" i={0.42} />{[0.01, 5.51, 11.01].map((x) => <group key={x} position={[x, 0, 0]} rotation={[0, -PI / 2, 0]}><Tabuas2 /><ParedeCorredor k={-1} /></group>)}{([[-2.5, 1.55, 0], [-1.3, 1.62, 1], [0.9, 1.5, 3], [2.6, 1.6, 2]] as const).map(([x, y, n]) => <group key={n} position={[x, 0, -0.95]}><QuadroFamilia n={n} p={[0, y, 0]} rz={0.02 * (n - 1.5)} /></group>)}</>;
+const disp = (c: Ctx) => { const x = -1.4 + 3.5 * c.tt, cam: Cam = { p: [x + 0.55, 0.7, 2.25], l: [x + 0.16, 0.8, 0], fov: 38 }; return { cam, luz: <LuzQuarto hora="manha" alvo={[x, 0.6, 0.2]} r={2.4} />, nos: <>{arte2() ? <Corredor3 /> : <Corredor t={c.t} />}<Eu c={c} cam={cam} q={1000} seed={3} f={(u) => ({ p: { ...soma(corre((-1.4 + 3.5 * u) * 6.4, 1), { cp: 0.1 }), ...F.alegre, o0: 1.1, o1: 1.1, fe: 0, tu: 1.3, ny: 0.35, gx: 0.6 } as Pose, w: { pos: [-1.4 + 3.5 * u, 0, 0.2], ry: PI / 2 } })} /><Voa i={0} p={[x - 0.62, 1.32 + 0.05 * Math.sin(c.tt * 8), -0.15]} ry={PI / 2 - 0.3} t={c.t} s={0.24} f={{ arreg: 0.5, sb: 0.8 }} /><Voa i={1} p={[x - 1.0, 1.02, 0.35]} ry={PI / 2 - 0.3} t={c.t + 0.4} s={0.24} /><Poeira p={[-1.0, 0.02, 0.2]} t={c.tt} s={0.2} n={8} /></>, foco: [x, 0.9, 0.2], faixa: 1.4, borra: { dir: [0.005, 0] }, vin: 0.24 } as Saida4; };
 export const QC: V3 = [0.42, 0, -0.72], QRY = -PI / 2 - 0.35;
 export const coz = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<Saida4> & { alvo?: V3; r?: number } = {}): Saida4 => { const { alvo = [0, 0.5, -0.6], r = 2.2, ...x } = o; return { cam, luz: <LuzCozinha hora="manha" alvo={alvo} r={r} />, nos: <><Cozinha t={c.t} hora="manha" cam={cam.p} mesa={false} relogio={7} /><Pote p={[0.0, 0, -0.62]} t={c.t} />{nos}</>, boke: 1.8, vin: 0.22, ...x }; };
 /** pote de água do Quase: azul, com a pata pintada */
