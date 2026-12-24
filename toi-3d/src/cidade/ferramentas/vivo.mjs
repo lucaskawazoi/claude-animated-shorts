@@ -1,6 +1,7 @@
 // vivo.mjs: irmã de perto.mjs para o que se MEXE: monta o `Vivo` de um lugar (gente, bicho, carro, efeito) num instante `t`, em ≈ 30 s, sem placa e sem fila.
 //   uso: apoio node src/cidade/ferramentas/vivo.mjs "<saida%.jpg>" "x,y,z,ax,ay,az,fov,hora,t; …" "chao,ruas,l-praca,vivo:praca,vivo:transito"
 //   a mesma lista de partes de perto.mjs, mais `vivo:<lugar>`. O carro nº n da frota: SEGUE=<quem> põe a câmera em volta dele (x,y,z e ax,ay,az viram distância dele), ex. SEGUE=taxi-tarde
+//   LETRAS=1 lista tudo o que foi ESCRITO em alguma textura (letra ou número) e por quem; com W=160 H=90 a foto é quase de graça
 //   DESDE="bomba-cais:1.2,camisa-nove:0.3" põe cada deixa N segundos depois de disparar (sem isso, nenhuma disparou)
 import { createRequire } from "node:module"; import fs from "node:fs"; import path from "node:path";
 const R = path.resolve(import.meta.dirname, "../../.."), rq = createRequire(R + "/x.js"), esbuild = createRequire(rq.resolve("esbuild"))("esbuild"), { chromium } = createRequire("/home/lucaskawazoi/.local/lib/node_modules/")("playwright-core");
@@ -25,6 +26,8 @@ window.vai = async (i) => { for (let k = 0; k < 40; k++) try { if (!raiz) monta(
 const br = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox", "--disable-dev-shm-usage"] }), pg = await br.newPage({ viewport: { width: W, height: H } }), E = new Set(); pg.setDefaultTimeout(0);
 pg.on("console", (m) => { if (/rror/i.test(m.text()) && !/ERR_|Failed to load|preload|URL/.test(m.text())) E.add(m.text().slice(0, 900)); }); pg.on("pageerror", (e) => E.add(String(e).slice(0, 600)));
 /* página com endereço de mentira que entrega `public/`: em branco, `staticFile` não acha as texturas CC0 e casca, reboco e madeira saem lisos na foto */ await pg.route("http://peca.local/**", (r) => { const q = decodeURIComponent(new URL(r.request().url()).pathname), a = path.join(R, "public", q); return q === "/" ? r.fulfill({ contentType: "text/html", body: "<body style='margin:0'></body>" }) : fs.existsSync(a) ? r.fulfill({ path: a }) : r.fulfill({ status: 404, body: "" }); });
+if (process.env.LETRAS) await pg.addInitScript(() => { window.__letras = {}; for (const P of [CanvasRenderingContext2D, OffscreenCanvasRenderingContext2D]) for (const f of ["fillText", "strokeText"]) { const v = P.prototype[f]; P.prototype[f] = function (q, ...r) { const k = String(q); (window.__letras[k] ??= new Error().stack.split("\n").slice(2, 7).map((l) => l.trim().split(" ")[1]).join(" < ")); return v.call(this, q, ...r); }; } });
 await pg.goto("http://peca.local/"); await pg.addScriptTag({ content: b.outputFiles[0].text });
 for (let i = 0; i < V.length; i++) { const t = Date.now(), x = await pg.evaluate((k) => window.vai(k), i), f = path.resolve(saida.replace("%", i)); if (x.erro) { E.add(x.erro); break; } fs.writeFileSync(f, Buffer.from(x.d.split(",")[1], "base64")); console.log(f, x.t, "triângulos", ((Date.now() - t) / 1000).toFixed(1), "s"); }
+if (process.env.LETRAS) console.log("escrito:", JSON.stringify(await pg.evaluate(() => window.__letras), null, 1));
 await br.close(); if (E.size) sai([...E].slice(0, 4).join("\n"));
