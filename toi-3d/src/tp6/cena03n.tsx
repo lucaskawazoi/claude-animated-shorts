@@ -6,15 +6,17 @@ import { F, PoseP, seq, solve, soma } from "../v4/cena-util";
 import { PI, V3, cl, ease, kf, mix, mix3, ring, sm } from "../v4/num";
 import { Cam, Saida } from "../v4/palco";
 import { At, J } from "../v4/util-l2";
-import { GEO } from "../v4/malha";
+import { GEO, Traco } from "../v4/malha";
+import { MAO, mixMao, pontaMao } from "../v4/mao-gigante";
 import { Estalo, Poeira, tremor } from "../v4/efeitos";
 import { NaMao } from "../pecas/arte";
 import { P, Torno, geo, superficie } from "../pecas/formas";
 import { MAE } from "../elenco/adultos";
+import { URSO_PIJAMA } from "../pecas/roupa/urso";
 import { A, C6, DIZ, PAL, Plano6, Z, pl } from "./t6";
 import { LiaBerco, QB, Suor, foto6, kEle } from "./cena03";
 import { Mae5 } from "./cena05";
-import { Ursinho } from "./coisas6";
+import { MaoMacia, Ursinho } from "./coisas6";
 import { Ele, leva, palma6, rumo } from "./u6";
 
 const TAU = 2 * PI, L = (id: string, d = -0.12) => A(id) + d;
@@ -54,10 +56,17 @@ const p3b4 = (c: C6): Saida => { const { tt, t } = c, cam: Cam = leva(cl(tt / c.
   return foto6(cam, (<><QB t={t} cam={cam.p} hora="tarde" lia={<LiaBerco t={t} cam={cam.p} vira={-0.9} cara={LIA_VE} />} /><ArruelaN p={PB} /><ParafusoN p={[PB[0], PB[1], PB[2] + 0.002]} gira={0.6} /><Mae5 at={maeSenta} c={c} cam={cam} /><NaMao><FendaN p={[mm.x, mm.y, mm.z]} r={[-PI / 2 + 0.3, 0, 0.3]} tw={0.96} /></NaMao><Ele d={EU3} at={ursoAnda} c={c} cam={cam} q={1200} vida={0.3} /><Ursinho p={[m.x - 0.06, Math.max(0, m.y - 0.27), m.z + 0.02]} ry={0.4} rz={0.35 + 0.2 * Math.sin(tt * 9)} s={0.27} /></>), { hora: "tarde", foco: [mix(0.1, 0.7, cl(tt / 1.1)), 0.5, -0.5], faixa: 1.6, boke: 0.9, alvo: [0.6, 0.5, -0.5], r: 1.8, dir: [-0.6, 0.9, 0.8] }); };
 
 // ---------------- 3b5 · dois dedos ----------------
-const p3b5 = (c: C6): Saida => { const { tt, t, x } = c, G = x(PAL("3.2c", "girou")) - 0.34, vira = ease("io", cl((tt - G) / 0.85)), sai = 0.034 * vira, gir = 0.6 + vira * TAU * 2.5, pz = PB[2] + 0.012 + sai, cam: Cam = leva(cl(tt / c.d), { p: [0.5, 0.5, -0.58], l: [0.79, 0.405, -0.91], fov: 32, roll: 0.03 }, { p: [0.53, 0.485, -0.6], l: [0.79, 0.405, -0.9], fov: 29, roll: -0.01 });
-  const at: At = (u) => ({ p: seq(0, [[0, [F.dormindo, { np: 0.12, m0: [0.14, -0.9, 0], h1: "pinca", cp: 0.12 }]]]), w: { pos: [0.93, 0, -0.6], ry: rumo([0.93, 0, -0.6], PB), k: K3, w1: [[PB[0] + 0.008, PB[1] + 0.006, pz + 0.055], 1] } }), rol = 1.1 * Math.sin(kf(tt, [[G, 0], [G + 0.85, 1]]) * TAU * 1.25 + 0.4);
-  const atg: At = (u) => { const s = at(u); return { ...s, p: { ...s.p, w1: rol } }; };
-  return foto6(cam, (<><QB t={t} cam={cam.p} hora="tarde" /><ArruelaN p={PB} /><ParafusoN p={[PB[0], PB[1], PB[2] + 0.002]} sai={sai} gira={gir} /><Ele d={EU3} at={atg} c={c} cam={cam} q={900} vida={0} ol={0.3} /><Poeira p={[PB[0], PB[1] - 0.02, PB[2] + 0.02]} t={tt - G - 0.08} s={0.02} n={9} dur={0.7} c="#e8c79a" dir={[0, -0.03, 0.03]} /><Estalo p={[PB[0] - 0.012, PB[1] + 0.016, pz + 0.01]} t={tt - G - 0.62} s={0.03} cam={cam.p} c="#fff6c0" /></>), { hora: "tarde", foco: [PB[0], PB[1], pz], faixa: 0.12, boke: 1.3, alvo: PB, r: 0.6, dir: [-0.6, 0.9, 0.9] }); };
+/** manga de urso que chega ao pulso, no espaço da mão de close (metros já na escala `s`): punho canelado e pelúcia */
+const GIRO0 = -3.2, SM = 0.082, punhoUrso = () => superficie("t6-punhou", (u, v) => { const a = u * TAU, g = v * PI, r = (0.345 + 0.085 * Math.sin(g) + 0.012 * Math.cos(a * 26) * Math.sin(g)) * SM; return [r * Math.cos(a), (0.13 - 0.34 * v) * SM, 0.8 * r * Math.sin(a)]; }, 208, 24);
+const mangaUrso = () => superficie("t6-mangau", (u, v) => { const a = u * TAU, y = -0.16 - 4.6 * v, r = (0.37 + 0.12 * sm(0, 0.05, v) + 0.16 * v + 0.012 * Math.sin(a * 5 + v * 30) * sm(0, 0.08, v)) * SM; return [r * Math.cos(a), y * SM, 0.84 * r * Math.sin(a)]; }, 96, 60);
+/** abertura da pinça para a distância pedida entre as pontas (unidades da mão) */
+const pinca = (D: number) => { let a = 0, b = 1; for (let i = 0; i < 12; i++) { const m = (a + b) / 2, p = mixMao(MAO.pinca, MAO.aberta, m), i0 = pontaMao(p, 1, 0), i3 = pontaMao(p, 1, 3); if (Math.hypot(i3[0] - i0[0], i3[1] - i0[1], i3[2] - i0[2]) < D) a = m; else b = m; } return mixMao(MAO.pinca, MAO.aberta, (a + b) / 2); };
+const base3 = (f: THREE.Vector3, l: THREE.Vector3) => { const x = f.clone().normalize(), y = l.clone().addScaledVector(x, -l.dot(x)).normalize(); return new THREE.Matrix4().makeBasis(x, y, new THREE.Vector3().crossVectors(x, y)); };
+/** a mão de close pinçando um ponto: `vai` = para onde o braço aponta, `giro` = ângulo da pinça (indicador para polegar) em volta do eixo z, `D` = abertura */
+const MaoPinca: React.FC<{ em: V3; vai: V3; giro: number; D: number }> = ({ em, vai, giro, D }) => { const po = pinca(D), a = new THREE.Vector3(...pontaMao(po, 1, 0)), b = new THREE.Vector3(...pontaMao(po, 1, 3)), m = a.clone().add(b).multiplyScalar(0.5), E = base3(m.clone().sub(new THREE.Vector3(0, 0.1, 0)), b.clone().sub(a)), W = base3(new THREE.Vector3(...vai), new THREE.Vector3(Math.cos(giro), Math.sin(giro), 0)), q = new THREE.Quaternion().setFromRotationMatrix(W.multiply(E.transpose())), v = m.multiplyScalar(SM).applyQuaternion(q), p: V3 = [em[0] - v.x, em[1] - v.y, em[2] - v.z];
+  return <><MaoMacia pose={po} lado={1} s={SM} p={p} q={q} pele={EU3.skin} semManga unhaL={0.7} h={0.03} /><Traco.Provider value={0.02 * SM}><NaMao><group position={p} quaternion={q}><P geo={punhoUrso()} m={URSO_PIJAMA.punho!()} /><P geo={mangaUrso()} m={URSO_PIJAMA.manga!(0)} /></group></NaMao></Traco.Provider></>; };
+const p3b5 = (c: C6): Saida => { const { tt, t, x } = c, G = x(PAL("3.2c", "girou")) - 0.34, tor = ease("io", cl((tt - G) / 0.24)), vira = ease("out", cl((tt - G - 0.04) / 0.86)), solta = ease("out", cl((tt - G - 0.26) / 0.24)), sai = 0.034 * vira, gir = 0.6 + vira * TAU * 2.5, pz = PB[2] + 0.008 + sai, u = cl(tt / c.d), cam: Cam = leva(u, { p: [PB[0] - 0.15, PB[1] + 0.33, PB[2] + 0.31], l: [PB[0] + 0.012, PB[1] + 0.0, PB[2] + 0.055], fov: 36, roll: 0.04 }, { p: [PB[0] - 0.14, PB[1] + 0.3, PB[2] + 0.3], l: [PB[0] + 0.012, PB[1] + 0.0, PB[2] + 0.06], fov: 33, roll: -0.02 });
+  return foto6(cam, (<><QB t={t} cam={cam.p} hora="tarde" /><ArruelaN p={PB} /><ParafusoN p={[PB[0], PB[1], PB[2] + 0.002]} sai={sai} gira={gir} /><MaoPinca em={[PB[0] + 0.02 * solta, PB[1] + 0.018 * solta, pz + 0.004 + 0.045 * solta]} vai={[-0.34, -0.3, -0.9]} giro={GIRO0 + 0.8 * tor - 0.25 * solta} D={mix(0.8, 1.12, Math.max(solta, 1 - sm(0, 0.16, tt)))} /><Poeira p={[PB[0], PB[1] - 0.02, PB[2] + 0.02]} t={tt - G - 0.08} s={0.02} n={9} dur={0.7} c="#e8c79a" dir={[0, -0.03, 0.03]} /><Estalo p={[PB[0] - 0.052, PB[1] + 0.012, pz + 0.01]} t={tt - G - 0.3} s={0.026} cam={cam.p} c="#fff6c0" /></>), { hora: "tarde", foco: [PB[0], PB[1], pz], faixa: 0.16, boke: 1.2, alvo: PB, r: 0.6, dir: [-0.6, 0.9, 0.9] }); };
 
 // ---------------- 3b6 · «eu sonhei que abria» ----------------
 const E6: V3 = [0.6, 0, -0.42], M6: V3 = [1.34, 0, -0.3];

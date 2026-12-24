@@ -8,10 +8,11 @@ import { At, J } from "../v4/util-l2";
 import { solve } from "../v4/cena-util";
 import { GEO, TM } from "../v4/malha";
 import { Estalo, Poeira, tremor } from "../v4/efeitos";
-import { MAO, MaoGigante, mixMao, qMao } from "../v4/mao-gigante";
+import { MAO, mixMao, qMao } from "../v4/mao-gigante";
 import { Cano, P } from "../pecas/formas";
 import { NaMao } from "../pecas/arte";
 import { MAE } from "../elenco/adultos";
+import { MaoMacia } from "./coisas6";
 import { POSES } from "../elenco/rosto/caretas";
 import { POSES_TURMA } from "../elenco/rosto/caretas/turma";
 import type { SaidaC } from "../cidade/cena";
@@ -46,8 +47,8 @@ const Calos: React.FC<{ k: number; seed: number }> = ({ k, seed }) => (<>{CALO.m
 const p5n2 = (c: C6): Saida => { const { tt, t, x } = c, CA = x(PAL("5.7a", "calo")) - 0.06, IG = x(PAL("5.7a", "igual")) - 0.05, D = new THREE.Vector3(0.42, 0.1, 0.9).normalize(), C: V3 = [-1.7, 1.0, 0.95], R = new THREE.Vector3(0, 1, 0).cross(D).normalize(), em = (r: number, y: number, f = 0): V3 => [C[0] + R.x * r + D.x * f, C[1] + y, C[2] + R.z * r + D.z * f], u = cl(tt / c.d), cam: Cam = { p: em(mix(-0.05, 0.03, u), mix(0.05, 0.02, u), mix(1.32, 1.14, sm(0, 1, u))), l: em(0, 0.02), fov: 23 };
   const junta = ease("back", cl((tt - CA) / 0.2)), ela = ease("out", cl((tt + 0.1) / 0.32)), eu = ease("out", cl((tt - 0.06) / 0.34)), pul = Math.max(0, ring(tt - IG, 9, 3)) * (tt > IG ? 1 : 0), aw: V3 = [-D.x, -D.y, -D.z], dedos = (r: number): V3 => [R.x * r, 1, R.z * r], abre = (i: number) => mixMao(MAO.aberta, MAO.solta, 0.16 + 0.12 * Math.sin(tt * 3.4 + i * 2) + 0.5 * (1 - (i ? eu : ela)));
   return manha(cam, <><Porta5 t={t} cam={cam.p} />
-    <MaoGigante pose={abre(0)} lado={1} s={0.13} p={em(mix(-0.24, -0.118, junta), mix(-0.36, -0.13, ela) + 0.008 * pul)} q={qMao(dedos(mix(-0.25, 0.06, junta)), aw)} pele={MAE.skin} manga={MAE.top} punho={MAE.topD} h={0.034}><Calos k={pul} seed={1} /></MaoGigante>
-    <MaoGigante pose={abre(1)} lado={-1} s={0.108} p={em(mix(0.22, 0.112, junta), mix(-0.36, -0.12, eu) + 0.012 * pul)} q={qMao(dedos(mix(0.25, -0.06, junta)), aw)} pele={EU.skin} manga={EU.top} punho={EU.topD} h={0.034}><Calos k={pul} seed={2} /></MaoGigante>
+    <MaoMacia pose={abre(0)} lado={1} s={0.13} p={em(mix(-0.24, -0.118, junta), mix(-0.36, -0.13, ela) + 0.008 * pul)} q={qMao(dedos(mix(-0.25, 0.06, junta)), aw)} pele={MAE.skin} manga={MAE.top} punho={MAE.topD} h={0.034}><Calos k={pul} seed={1} /></MaoMacia>
+    <MaoMacia pose={abre(1)} lado={-1} s={0.108} p={em(mix(0.22, 0.112, junta), mix(-0.36, -0.12, eu) + 0.012 * pul)} q={qMao(dedos(mix(0.25, -0.06, junta)), aw)} pele={EU.skin} manga={EU.top} punho={EU.topD} h={0.034}><Calos k={pul} seed={2} /></MaoMacia>
     <Estalo p={em(-0.118, -0.04, 0.05)} t={tt - IG} s={0.13} cam={cam.p} c="#fff1b0" dur={0.3} /><Estalo p={em(0.112, -0.045, 0.05)} t={tt - IG - 0.12} s={0.12} cam={cam.p} c="#fff1b0" dur={0.3} /></>, C, { faixa: 0.3, boke: 1.6 }); };
 
 /** «Calo de quê?» Sobrancelha torta; e por meio segundo a mãe-chave */

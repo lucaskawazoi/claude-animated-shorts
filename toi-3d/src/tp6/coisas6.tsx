@@ -5,7 +5,9 @@ import { BrilhinhosQ, EmbrulhoQ, FeijaoQ, FitaMetricaQ, LuazinhaQ, PoeirinhaQ, U
 import { Chapeu as ChapeuFesta } from "../pecas/festa/festa";
 import { arte2 } from "../pecas/arte";
 import { Ambiente } from "../pecas/luz";
-import { PELE } from "../pecas/materia";
+import { PELE, amacia } from "../pecas/materia";
+import { vestePele } from "../pecas/pele";
+import { MaoGigante, type MaoP } from "../v4/mao-gigante";
 import React from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -113,3 +115,8 @@ const LuazinhaV: React.FC<{ p: V3; r?: V3; s?: number; luz?: number }> = ({ p, r
 export const Luazinha = troca(LuazinhaV, LuazinhaQ);
 const haloT = () => desenho("halo-lua6", 1, 1, 256, (g: G) => { g.fillStyle = "#000"; g.fillRect(-0.5, -0.5, 1, 1); const q = g.createRadialGradient(0, 0, 0.02, 0, 0, 0.5); q.addColorStop(0, "rgba(255,200,110,0.9)"); q.addColorStop(0.35, "rgba(255,170,80,0.32)"); q.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = q; g.fillRect(-0.5, -0.5, 1, 1); });
 export { Meia };
+
+// ---------------- a mão de close com a pele da arte nova ----------------
+const vestidas = new Map<THREE.Material, THREE.Material>(), vestida = (m: THREE.Material): THREE.Material => { let v = vestidas.get(m); if (!v) { v = m.clone(); v.onBeforeCompile = m.onBeforeCompile; v.customProgramCacheKey = m.customProgramCacheKey; amacia(vestePele(v), "toon2"); vestidas.set(m, v); } return v; };
+/** `MaoGigante` com a mesma pele do rosto (exposição e volta da luz): a dela perde a roupa nova no clone e estoura no sol */
+export const MaoMacia: React.FC<MaoP> = (p) => { const r = React.useRef<THREE.Group>(null); React.useLayoutEffect(() => { r.current?.traverse((o) => { const q = o as THREE.Mesh, m = q.material as THREE.Material | undefined; if (m?.customProgramCacheKey?.() === "mao-vinco") q.material = vestida(m); }); }); return <group ref={r}><MaoGigante {...p} /></group>; };
