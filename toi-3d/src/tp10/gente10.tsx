@@ -23,8 +23,12 @@ export const senta10 = (d: Def, pos: V3, ry: number, pose: Pose, o: { pe?: numbe
   return { p: { ...pose, f0: [0.02, 0.4, 0.5], f1: [0.02, 0.4, 0.5], pp: pose.pp - 0.06 }, w: { pos: [x, y + 0.085 - q, z], ry, k, wf0: f(-1, 0), wf1: f(1, 1), ...(o.w ?? {}) } }; };
 /** quem fala (`t` e `diz` no relógio do filme): a boca do motor abre alta e estreita, sobe até o nariz e grita numa fala mansa. Aqui a voz abre até a metade, a boca fica mais larga e o canto cai menos. O `Vivo` não recebe `diz` */
 export const largo = (s: A10, t: number, diz?: [number, number]): A10 => { if (!diz || t < diz[0] || t > diz[1]) return s; const p = s.p, k = sm(0, 0.12, t - diz[0]) * sm(0, 0.12, diz[1] - t), v = voz(t); return { ...s, p: falaMotor({ ...p, mw: mix(p.mw, Math.max(p.mw, 0.8), k), mc: mix(p.mc, Math.max(p.mc, -0.3), k), mr: mix(p.mr, Math.min(p.mr, 0) - 0.2, k) }, v < 0.04 ? 0 : 0.05 + 0.42 * Math.min(1, v), t * 21) }; };
+/** Nenhuma cara muda seca (Lucas, 24/12, no TP3): pose trocada por condição de tempo, fora do `seq`, pula de um quadro para o outro. Aqui o pulo vira 3 quadros; o resto passa igual. */
+const SECO10: Partial<Record<keyof Pose, number>> = { o0: 0.5, o1: 0.5, mo: 0.4, mc: 0.7, mw: 0.35, b0: 0.45, b1: 0.45, a0: 0.45, a1: 0.45, ny: 0.35, np: 0.3, nr: 0.3, es: 0.7, bags: 0.6, blush: 0.6, tears: 0.6, sh: 0.6, cp: 0.25, y: 0.12 };
+export const macio = (f: (u: number) => Pose) => (u: number): Pose => { const b: any = f(u), a: any = f(Math.max(0, u - 0.045)), c: any = f(u + 0.045); let o = b; for (const k in SECO10) { const L = (SECO10 as any)[k], x = a[k] ?? 0, y = b[k] ?? 0, z = c[k] ?? 0; if (Math.abs(y - x) > L || Math.abs(z - y) > L) { if (o === b) o = { ...b }; o[k] = (x + y + z) / 3; } } return o; };
+export const macioA = (at: (t: number) => A10) => (t: number): A10 => ({ ...at(t), p: macio((x) => at(x).p)(t) });
 /** mais curto: mesma assinatura do `Vivo`, com o relógio do plano */
-export const Ator: React.FC<{ d: Def; at: (u: number) => A10; c: Ctx; cam: Cam; q?: number; seed?: number; diz?: [number, number]; cabeca?: React.ReactNode }> = ({ d, at, c, cam, q = 1200, seed = 1, diz, cabeca }) => { const T = c.t - c.tt; return <Vivo d={d} at={(t) => largo(at(t - T), t, diz)} t={c.t} t0={T} cam={cam.p} q={q} seed={seed} cabeca={cabeca} />; };
+export const Ator: React.FC<{ d: Def; at: (u: number) => A10; c: Ctx; cam: Cam; q?: number; seed?: number; diz?: [number, number]; cabeca?: React.ReactNode }> = ({ d, at, c, cam, q = 1200, seed = 1, diz, cabeca }) => { const T = c.t - c.tt; return <Vivo d={d} at={(t) => { const s = at(t - T); return largo({ ...s, p: macio((u) => at(u).p)(t - T) }, t, diz); }} t={c.t} t0={T} cam={cam.p} q={q} seed={seed} cabeca={cabeca} />; };
 export { AVO, F, HEROI };
 export type { PoseP };
 
@@ -38,7 +42,7 @@ export { sm };
 // ---------------- gente em roda, para cena de rua ----------------
 /** [quem, onde, giro, pose no segundo u, resto do World] · quem = ficha (`Def`) ou pessoa pronta (`AvoE`, `NoraE`, `GilE`) */
 export type Quem10 = [Def | React.FC<any>, [number, number, number], number, (u: number) => Pose, ((u: number) => Partial<World>)?, React.ReactNode?];
-export const Gente10: React.FC<{ G: Quem10[]; c: Ctx; cam: Cam; q?: number }> = ({ G, c, cam, q = 900 }) => { const T = c.t - c.tt; return <>{G.map(([d, pos, ry, pose, w, cabeca], i) => { const at = (t: number) => ({ p: pose(t - T), w: { pos, ry, ...w?.(t - T) } }); if (typeof d === "function") { const C = d; return <C key={i} at={at} t={c.t} t0={T} cam={cam.p} q={q} seed={i} />; } return <Vivo key={d.id + i} d={d} at={at} t={c.t} t0={T} cam={cam.p} q={q} seed={i} cabeca={cabeca} />; })}</>; };
+export const Gente10: React.FC<{ G: Quem10[]; c: Ctx; cam: Cam; q?: number }> = ({ G, c, cam, q = 900 }) => { const T = c.t - c.tt; return <>{G.map(([d, pos, ry, pose, w, cabeca], i) => { const m = macio(pose), at = (t: number) => ({ p: m(t - T), w: { pos, ry, ...w?.(t - T) } }); if (typeof d === "function") { const C = d; return <C key={i} at={at} t={c.t} t0={T} cam={cam.p} q={q} seed={i} />; } return <Vivo key={d.id + i} d={d} at={at} t={c.t} t0={T} cam={cam.p} q={q} seed={i} cabeca={cabeca} />; })}</>; };
 /** o sineiro da torre: boné de lã, luneta, um olho sempre no alto */
 export const SINEIRO: Def = { ...PADEIRO, id: "sineiro10", pessoa: corpoTurma("sineiro10"), girth: 0.8, leg: 1.0, top: "#3f6fb0", topD: "#294b7c", legs: "#3b3560", band: undefined } as Def;
 /** o guarda da avenida: azul com botão dourado; `QUEPE` vai na cabeça (6º campo de `Quem10`) */

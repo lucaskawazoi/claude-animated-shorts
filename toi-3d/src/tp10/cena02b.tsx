@@ -27,7 +27,7 @@ import { Mosca } from "../tp2/coisas-c01";
 import { berra } from "./cena01";
 import type { Plano10 } from "./ep10";
 import { boca, em, ln, palavra } from "./tempo";
-import type { Quem10 } from "./gente10";
+import { macio, type Quem10 } from "./gente10";
 import { Lapis10 } from "./coisas10";
 
 type Cam = Saida["cam"];
@@ -49,7 +49,7 @@ const patio = (c: Ctx, cam: Cam, nos: React.ReactNode, { abre, sol = [-0.7, 0.8,
 
 // ---------------- gente ----------------
 /** como o `Gente10`, com a vida na mão: 0 = ninguém pisca por acaso (é um duelo de piscar); `para` = congela tudo no segundo dado */
-const Firme: React.FC<{ G: Quem10[]; c: Ctx; cam: Cam; q?: number; vida?: number; para?: number; s0?: number }> = ({ G, c, cam, q = 700, vida = 1, para, s0 = 0 }) => { const T = c.t - c.tt, t = para === undefined ? c.t : T + para; return <>{G.map(([d, pos, ry, pose, w, cabeca], i) => <Vivo key={(d as Def).id + i} d={d as Def} at={(x) => ({ p: pose(x - T), w: { pos, ry, ...w?.(x - T) } })} t={t} t0={T} cam={cam.p} q={q} seed={i + s0} vida={vida} cabeca={cabeca} />)}</>; };
+const Firme: React.FC<{ G: Quem10[]; c: Ctx; cam: Cam; q?: number; vida?: number; para?: number; s0?: number }> = ({ G, c, cam, q = 700, vida = 1, para, s0 = 0 }) => { const T = c.t - c.tt, t = para === undefined ? c.t : T + para; return <>{G.map(([d, pos, ry, pose, w, cabeca], i) => { const m = macio(pose); return <Vivo key={(d as Def).id + i} d={d as Def} at={(x) => ({ p: m(x - T), w: { pos, ry, ...w?.(x - T) } })} t={t} t0={T} cam={cam.p} q={q} seed={i + s0} vida={vida} cabeca={cabeca} />; })}</>; };
 /** a boca de quem fala entre `a` e `b` (segundos do plano) */
 const fala = (u: number, a: number, b: number, k = 1): PoseP => (u > a && u < b ? { ...boca(u, k) } : { mo: 0 });
 const vira = (a: number, b: number, q: number, d = 0.2) => (u: number) => ({ ry: mix(a, b, ease("io", (u - q) / d)) });

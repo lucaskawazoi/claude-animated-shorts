@@ -1,7 +1,7 @@
 // A BEIRA DO LAGO no TP10: os dois no banco. Cenas 4, 10, 11e, 14 e 15 usam daqui.
 //   const eu = no("neto", (u) => seq(u, […])), vo = no("vo", (u) => seq(u, […]));   → `at` já sentado, com o pé no chão (o dele balança)
 //   nos: <><BeiraLago …/><Dupla c={c} cam={cam} eu={eu} vo={vo} /></>
-import { largo } from "./gente10";
+import { largo, macioA } from "./gente10";
 import React from "react";
 import { Cx, TM } from "./pecas10";
 import * as THREE from "three";
@@ -31,7 +31,7 @@ export const no = (quem: "vo" | "neto", pose: (u: number) => Pose, o: { x?: numb
   const pe = (i: 0 | 1): [V3, number] => { const s = i ? 1 : -1; if (quem === "vo") { const q = frente(s, 0.4 + 0.03 * i, 0); return [[q[0], chao(q[2]) + 0.005, q[2]], 1]; } const q = frente(s, 0.36 + bal * Math.sin(u * 2.1 + i * 2.2), 0); return [[q[0], TAMPO - 0.26 + 0.02 * Math.cos(u * 2.1 + i * 2.2), q[2]], 1]; };
   return { p: { ...p, f0: [0.02, 0.4, 0.5], f1: [0.02, 0.4, 0.5], pp: p.pp - 0.06 }, w: { pos: [x, TAMPO + 0.085 - quadril, ZQ], ry, k, wf0: pe(0), wf1: pe(1), ...(o.w?.(u) ?? {}) } }; };
 export const Dupla: React.FC<{ c: Ctx; cam: Cam; eu?: At10; vo?: At10; q?: [number, number]; dizEu?: [number, number]; dizVo?: [number, number]; cabecaEu?: React.ReactNode; /** voltas de cachecol: [dele, sua] */ cach?: [number, number] }> = ({ c, cam, eu, vo, q = [1400, 1400], dizEu, dizVo, cabecaEu, cach = [0, 0] }) => { const T = c.t - c.tt, fx = (a: At10): At10 => (t) => a(t - T); return (<>
-  {vo ? <Vivo d={VELHO} at={(t) => largo(fx(vo)(t), t, dizVo)} t={c.t} t0={T} cam={cam.p} q={q[1]} seed={3} /> : null}{eu ? <Vivo d={HEROI} at={(t) => largo(fx(eu)(t), t, dizEu)} t={c.t} t0={T} cam={cam.p} q={q[0]} seed={1} cabeca={cabecaEu} /> : null}{vo && cach[0] > 0 ? <Voltas10 s={vo(c.tt)} d={VELHO} v={cach[0]} /> : null}{eu && cach[1] > 0 ? <Voltas10 s={eu(c.tt)} v={cach[1]} /> : null}</>); };
+  {vo ? <Vivo d={VELHO} at={(t) => largo(macioA(fx(vo))(t), t, dizVo)} t={c.t} t0={T} cam={cam.p} q={q[1]} seed={3} /> : null}{eu ? <Vivo d={HEROI} at={(t) => largo(macioA(fx(eu))(t), t, dizEu)} t={c.t} t0={T} cam={cam.p} q={q[0]} seed={1} cabeca={cabecaEu} /> : null}{vo && cach[0] > 0 ? <Voltas10 s={vo(c.tt)} d={VELHO} v={cach[0]} /> : null}{eu && cach[1] > 0 ? <Voltas10 s={eu(c.tt)} v={cach[1]} /> : null}</>); };
 /** mão i de quem está em `s`, no mundo */
 export const maoDe = (d: Def, s: S10, i: 0 | 1): V3 => mundo(solve(d, s.p, s.w), i, 0.02);
 
