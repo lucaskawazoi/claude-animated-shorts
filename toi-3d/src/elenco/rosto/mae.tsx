@@ -7,7 +7,7 @@ import type { Def, Pessoa } from "../../v4/atuar";
 import type { Proprio } from "../../v4/rosto";
 import { cl, mix, sm } from "../../v4/num";
 import { GEO, TM, desenho, toonM } from "../../v4/malha";
-import { C_ORELHA, ContornoOrelha, DOBRA_ORELHA, gau } from "../panos";
+import { C_ORELHA, ContornoOrelha, Dobra, gau } from "../panos";
 import { Forma, Nariz, cabeca } from "./volume";
 import { Cara, LILAS, Rosto, cara, pesos, proprio, vai } from "./traco";
 
@@ -60,7 +60,7 @@ const jeito = cara(ROSTO);
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, sx, sz, az }) => { const c = jeito(p), w = pesos(p); return (<><mesh geometry={marcaG} scale={[0.984, 1, 0.99]} material={marcaM()} renderOrder={4} />{lod < 2 ? <mesh geometry={borraoG} material={borraoM()} renderOrder={4} /> : null}
   <Nariz lod={lod} az={az} ri={c.boch} fun={0.9 * w.ra + 0.5 * w.su} z={0.482} n={{ y: -0.098, p: [0.09, 0.36, 0.096], osso: [[0.165, 0.012, 0], [0.12, 0.02, 0.024], [0.07, 0.026, 0.05], [0.02, 0.034, 0.07], [-0.014, 0.043, 0.086], [-0.042, 0.039, 0.081], [-0.055, 0.023, 0.044], [-0.046, 0.012, 0]], aresta: 0.78, asa: [0.041, 0.037, -0.022], ol: [0.28, 0.85], risco: [0.036, 0.0064] }} />
   {[-1, 1].map((s) => <group key={s} position={[s * 0.498, -0.05, -0.02]} rotation={[0.08, -s * 0.36, -s * 0.12]}><TM geo={GEO.sphM} c="#ffffff" mk="skin" s={[0.075, 0.205, 0.15]} ol={0.85} />{lod < 2 ? <><ContornoOrelha s={[0.075, 0.205, 0.15]} />
-    <mesh geometry={DOBRA_ORELHA} material={toonM(s > 0 ? "#6a5f92" : LILAS)} position={[s * 0.036, 0.012, 0.004]} rotation={C_ORELHA} scale={[0.078, 0.118, 0.13]} />
+    <Dobra material={toonM(s > 0 ? "#6a5f92" : LILAS)} position={[s * 0.036, 0.012, 0.004]} rotation={C_ORELHA} scale={[0.078, 0.118, 0.13]} />
     {s > 0 ? <mesh material={borraoM()} position={[0.0392, 0.012, 0.002]} rotation={[0, PI / 2, 0.3]} renderOrder={4}><planeGeometry args={[0.13, 0.17]} /></mesh> : null}
     {s < 0 ? <TM geo={GEO.sphL} c="#ffd23f" p={[-0.022, -0.118, 0.012]} s={0.066} ol={0.7} /> : <group position={[0.024, -0.135 + 0.004 * Math.abs(sx), 0.012]} rotation={[sz * 0.4, 1.0, sx * 0.6 + 0.2]}><TM geo={porcaG} c="#ffd23f" ol={0.6} /></group>}</> : null}</group>)}</>); };
 export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, blush: 0, bags: 0, pesada: undefined, wr: false, lashes: false, proprio: { ...base, boca } } });
