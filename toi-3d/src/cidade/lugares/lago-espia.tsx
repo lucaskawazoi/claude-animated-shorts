@@ -2,7 +2,7 @@
 import React from "react";
 import * as THREE from "three";
 import { F, M as MAO, World, seq } from "../../v4/atuar";
-import { TURMA } from "../../v4/elenco";
+import { TURMA } from "../../elenco/gente";
 import { GEO, Seg, TM, Traco, toonM } from "../../v4/malha";
 import { PI, V3, cl, ease, mix } from "../../v4/num";
 import { Alguem, At } from "../gente";

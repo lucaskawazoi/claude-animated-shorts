@@ -12,11 +12,14 @@ import { Def, Pose, World, fala, viva } from "./atuar";
 import { V3, cl, dist3 } from "./num";
 import { comPolo } from "./cotovelos";
 import VOZ from "./voz.json";
+import { ARTE, poeArte } from "../pecas/arte";
+import { Ambiente } from "../pecas/luz";
+import { useTexturas } from "../pecas/materia";
 
 export type Cam = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
 export type Ctx = { t: number; /** segundos desde o corte */ tt: number; /** duração do plano */ d: number; f: number };
 export type Saida = { cam: Cam; nos: React.ReactNode; luz?: React.ReactNode; /** foco: ponto do mundo ou distância; faixa nítida em metros; tamanho do desfoque */ foco?: V3 | number; faixa?: number; boke?: number; ao?: number;
-  borra?: { dir?: [number, number]; zoom?: number }; ca?: number; dom?: React.ReactNode; sat?: number; contraste?: number; vin?: number; nevoa?: [string, number, number]; tremor?: [number, number, number]; /** filtro CSS sobre a imagem 3D (foto antiga, noite) */ filtro?: string };
+  borra?: { dir?: [number, number]; zoom?: number }; ca?: number; dom?: React.ReactNode; sat?: number; contraste?: number; vin?: number; nevoa?: [string, number, number]; tremor?: [number, number, number]; /** filtro CSS sobre a imagem 3D (foto antiga, noite) */ filtro?: string; /** 2 = arte nova (matéria, sombra macia, cenário sem contorno). Ver src/pecas/LEIA.md */ arte?: 1 | 2 };
 export type Plano = { id: string; t0: number; f: (c: Ctx) => Saida };
 
 /** energia da voz do Johnny no instante t (0..1), para a boca de quem fala */
@@ -36,12 +39,14 @@ const Lente: React.FC<{ c: Cam; tr?: [number, number, number]; nevoa?: Saida["ne
 };
 /** `leve` = prévia: sem oclusão nem desfoque. `fixa` = a mesma tela para todos os planos (o navegador não recompila tudo a cada corte): só para conferência */
 export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: boolean; w: number; h: number }> = ({ s, chave, leve, fixa, w, h }) => {
+  const temTx = useTexturas(s.arte === 2); poeArte(s.arte ?? 1); const a2 = s.arte === 2; chave = `${chave}|${ARTE.v}`;
   const foco = s.foco === undefined ? dist3(s.cam.p, s.cam.l) : typeof s.foco === "number" ? s.foco : dist3(s.cam.p, s.foco);
+  if (!temTx) return <AbsoluteFill />;
   return (<AbsoluteFill style={{ background: "#2f86e6", overflow: "hidden" }}>
     <div style={{ position: "absolute", inset: 0, filter: s.filtro }}><ThreeCanvas key={fixa ? "fixa" : chave} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
-      <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} /><PlanoId.Provider key={chave} value={chave}>{s.luz}{s.nos}</PlanoId.Provider>
+      <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} /><PlanoId.Provider key={chave} value={chave.split("|")[0]}>{a2 ? <Ambiente /> : null}{s.luz}{s.nos}</PlanoId.Provider>
       {leve ? null : <EffectComposer multisampling={4}>
-        <N8AO aoRadius={(s.ao ?? foco * 0.12) * 0.62} distanceFalloff={0.8} intensity={0.95} color="#4a3a86" halfRes />
+        <N8AO aoRadius={(s.ao ?? foco * 0.12) * (a2 ? 0.9 : 0.62)} distanceFalloff={0.8} intensity={a2 ? 1.7 : 0.95} color={a2 ? "#3a2440" : "#4a3a86"} halfRes={!a2} />
         <DepthOfField worldFocusDistance={foco} worldFocusRange={s.faixa ?? foco * 0.7} bokehScale={(s.boke ?? 1.6) * (h / 1080)} />
         <MotionBlur ca={s.ca ?? 0} dir={s.borra?.dir} zoom={s.borra?.zoom} />
         <HueSaturation saturation={s.sat ?? 0.08} /><BrightnessContrast brightness={0} contrast={s.contraste ?? 0.03} /><Vignette offset={0.36} darkness={s.vin ?? 0.32} />
