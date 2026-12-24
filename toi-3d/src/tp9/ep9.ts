@@ -2,7 +2,7 @@
 import type { Ctx, Saida } from "../v4/palco";
 import type { V3 } from "../v4/num";
 import type { SaidaC } from "../cidade/cena";
-export type Plano9 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; deixas?: Record<string, number>; marcas?: string[] };
+export type Plano9 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; atraso?: number; semGente?: string[]; deixas?: Record<string, number>; marcas?: string[] };
 /** outro olho para a mesma ação: anda o ponto olhado (`l`), gira em volta dele (`g`, radianos, + = câmera vai para a direita), chega (`k` < 1) ou afasta, sobe (`y`), troca a lente */
 export type Olhar = { l?: V3; g?: number; k?: number; y?: number; fov?: number };
 type Cam = Saida["cam"];

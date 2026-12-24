@@ -1,5 +1,7 @@
 // CENA 2 · A cidade que não corre. «Que lugar esquisito.» Cada regra é vista antes de ser entendida: a moeda que entra no peito, a que sai, a coisa que vai embora debaixo do braço do homem mais educado do mundo.
 // O tom é a seriedade: ninguém acha graça de nada, e é disso que se ri. Tudo anda a um terço da pressa (gente, carro, bola). Cor quente e cheia; a única noite é a do aniversário.
+import { Repete } from "../cidade/malhas";
+import { GF } from "../cidade/lugares/passeio-leste-casas";
 import React from "react";
 import * as THREE from "three";
 import type { Ctx, Saida } from "../v4/palco";
@@ -220,7 +222,7 @@ const GilF = (k: number): Def => { const q = gilK(k); let d = GILM.get(q); if (!
 export const GilP = (k: number): React.FC<any> => { const q = gilK(k); let C = GILC.get(q); if (!C) GILC.set(q, (C = (p: any) => <GilE {...p} d={GilF(q)} />)); return C; };
 export const JANELA = { cidade: true as const, hora: 17.2, some: ["gil"], semGente: ["passeio-leste", "soltos", "passeio", "transito", "vida"] };
 /** o sol do fim da tarde batendo nele pela janela */
-export const SolGil = <><pointLight position={[180.9, 2.5, -41.6]} color="#ffcf8a" intensity={7} distance={5} /><pointLight position={[183.4, 2.3, -39.4]} color="#ff9a5a" intensity={2.4} distance={3} /></>;
+export const SolGil = <><pointLight position={[180.9, 2.5, -41.6]} color="#ffcf8a" intensity={7} distance={5} /><pointLight position={[183.4, 2.3, -39.4]} color="#ff9a5a" intensity={2.4} distance={3} />{/* os ponteiros moram no Gil da cidade, que aqui saiu */}<Repete nome="ponteiro-gil9" n={2} sombra={false} f={(o) => o.cx([0, 0.12, 0], [0.03, 0.26, 0.012], "#1a1530", { ol: 0 })} onde={(i) => ({ p: GF.em([2.45, 2.22, -3.23 + i * 0.012]), ry: GF.ry, rz: -(i ? 0.2 : 5.2 / 12) * 2 * Math.PI, k: i ? 1 : 0.7 })} /></>;
 export const GP: V3 = [182.32, 0.45, -40.42], GW: World = { pos: GP, ry: -H };
 export const suspira = (q: number) => (u: number): Pose => { const i = sm(q - 0.85, q - 0.05, u), s = sm(q, q + 0.45, u); return soma(seq(u, [[0, [F.neutro, SECO, { gx: -0.5, gy: 0.35, ny: -0.2, mc: 0.1, a0: 0.4, a1: 0.4, m0: M.barriga, m1: [-0.2, -0.5, 0.62], h1: "aberta" }]], [q - 0.7, [F.esperanca, SECO, { gx: -0.3, gy: 0.8, ny: -0.12, mc: 0.3, m0: M.barriga, m1: M.peito, h1: "aberta" }], 0.4], [q, [F.neutro, SECO, { o0: 0.05, o1: 0.05, fe: -1, mo: 0.24, mr: 0.9, mw: 0.34, a0: 0.5, a1: 0.5, b0: 0.4, b1: 0.4, m0: M.barriga, m1: M.peito, h1: "aberta" }], 0.18]]), { sh: 0.8 * i - 1.15 * s, br: 0.08 * i - 0.1 * s, cp: -0.12 * i + 0.2 * s, np: -0.16 * i + 0.22 * s }); };
 // 02l · «Uma vez, o professor Gil suspirou.» · fim de tarde, ele na janela, olhando para onde o sol vai. O peito enche de saudade… e solta. Um suspiro de verdade, desses compridos.
