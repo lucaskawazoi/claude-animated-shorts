@@ -8,14 +8,14 @@ import type { Pe } from "./terreno";
 import { arte2 } from "../pecas/arte";
 import { cidade2M, sombraM } from "../pecas/rua/materia-rua";
 import { arvore2 } from "../pecas/rua/arvore";
-import { ARV, BEIRAL, CHAMINE, LAMPADAS, ROUPA, SACADAS } from "./quarteirao";
+import { ARV, BEIRAL, CHAMINE, LAMPADAS, ROUPA, SACADAS, VITRINES } from "./quarteirao";
 
 let MAT: THREE.Material | undefined, MAT2: THREE.Material | undefined, SOM: THREE.Material | undefined, TRA: THREE.Material | undefined;
 export const matCidade = () => (arte2() ? (MAT2 ??= cidade2M()) : (MAT ??= cidadeM())), matTraco = () => (TRA ??= tracoM());
 const feitas = new Map<string, ReturnType<typeof fecha>>();
 /** constrói na primeira vez que alguém pede (o nome é a chave) */
 /** listas que a construção preenche (lâmpada, sacada, roupa…): na segunda versão do mesmo lugar, voltam ao tamanho de antes para nada nascer dobrado */
-const LISTAS: unknown[][] = [ARV, BEIRAL, CHAMINE, LAMPADAS, ROUPA, SACADAS];
+const LISTAS: unknown[][] = [ARV, BEIRAL, CHAMINE, LAMPADAS, ROUPA, SACADAS, VITRINES];
 export const obra = (nome: string, f: (o: Obra) => void, lado?: number, LP?: number, LT?: number) => { const a2 = arte2(), k = a2 ? `${nome}|2` : nome; let q = feitas.get(k); if (!q) { const ja = feitas.has(a2 ? nome : `${nome}|2`), N = LISTAS.map((l) => l.length), o = new Obra(nome, lado, a2); f(o); if (ja) LISTAS.forEach((l, i) => (l.length = N[i])); q = fecha(o, matCidade(), matTraco(), LP, LT, a2 ? (SOM ??= sombraM()) : undefined); feitas.set(k, q); } return q; };
 export const Fixo: React.FC<{ nome: string; f: (o: Obra) => void; cam: V3; lado?: number; perto?: number; traco?: number }> = ({ nome, f, cam, lado, perto, traco }) => { const q = obra(nome, f, lado, perto, traco); q.ve(cam); return <primitive object={q.G} dispose={null} />; };
 /** plantação: a mesma árvore em muitos pés, partida em canteiros para o recorte funcionar. `cor(semente)` = tom de cada pé */

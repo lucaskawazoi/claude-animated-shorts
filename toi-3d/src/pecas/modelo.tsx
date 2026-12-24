@@ -7,10 +7,10 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { V3 } from "../v4/num";
 import { Traco, inkM } from "../v4/malha";
 import { Gente } from "./arte";
-import { amacia } from "./materia";
+import { PEND, amacia } from "./materia";
 
 const M = new Map<string, THREE.Group>(), E = new Map<string, Promise<void>>();
-const pega = (id: string) => { const m = M.get(id); if (m) return m; let e = E.get(id); if (!e) { e = new GLTFLoader().loadAsync(staticFile(`md/${id}/m.gltf`)).then((g) => { g.scene.updateMatrixWorld(true); M.set(id, g.scene); }); E.set(id, e); } throw e; };
+const pega = (id: string) => { const m = M.get(id); if (m) return m; let e = E.get(id); if (!e) { PEND.n++; e = new GLTFLoader().loadAsync(staticFile(`md/${id}/m.gltf`)).then((g) => { g.scene.updateMatrixWorld(true); M.set(id, g.scene); }).finally(() => { PEND.n--; }); E.set(id, e); } throw e; };
 /** tinge a textura do modelo com a nossa cor, guardando claro e escuro: k 0..1 */
 const tinta = (m: THREE.MeshStandardMaterial, cor: string, k: number, claro: number) => { const n = m.clone(), u = { tCo: { value: new THREE.Color(cor) }, tK: { value: k }, tL: { value: claro } }; n.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.fragmentShader = "uniform vec3 tCo; uniform float tK, tL;\n" + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n { float l = dot(diffuseColor.rgb, vec3(.299, .587, .114)); diffuseColor.rgb = mix(diffuseColor.rgb, tCo * pow(l / tL, .7), tK); }"); }; n.customProgramCacheKey = () => "tinta"; return n; };
 /** `cor` = uma cor para tudo ou por material ({ nome: cor }); `tinge` 0..1; `claro` = luminância média da textura (0.2 escura … 0.6 clara); `sem` = nomes de partes que não aparecem; `troca` = material nosso por nome */
