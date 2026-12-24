@@ -1,2 +1,0 @@
-import { casaDe } from "../../cidade/mapa"; import { noCarro } from "../../cidade/lugares/serra-coisas";
-const c = casaDe("campo"), f = (v: number[]) => v.map((x) => x.toFixed(1)).join(","); console.log("cam", f(c.em([-20, 1.7, 11.5])), "placar", f(c.em([-21.5, 1.0, 18])), "cam2", f(c.em([-19, 2.2, 5])), "gol", f(c.em([-27, 1, 0]))); for (const t of [5, 20, 40, 60]) console.log("trem", t, f(noCarro(2, t, [0, 0, 0])), f(noCarro(0, t, [4, 0, 0])));
