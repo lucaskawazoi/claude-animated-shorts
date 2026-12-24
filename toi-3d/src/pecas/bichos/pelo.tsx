@@ -20,14 +20,14 @@ const comFio = (g: THREE.BufferGeometry, n: number, al?: PeloP["al"], alk = "") 
   if (al && u) for (let j = 0; j < N; j++) { const f = u.getX(j) * 2 * Math.PI; L[j] = al(Math.atan2(-Math.cos(f), Math.sin(f)), Math.PI * (u.getY(j) - 0.5)); }
   i.setAttribute("aL", new THREE.BufferAttribute(L, 1)); if (!g.boundingSphere) g.computeBoundingSphere(); i.boundingSphere = g.boundingSphere; i.instanceCount = n; m.set(k, i); return i; };
 
-const VP = /* glsl */ `attribute float aL; uniform float uL, uN, uPe, uCa; uniform vec3 uE, uPt; uniform vec2 uTb; varying vec3 vPr, vNr; varying float vH, vPx, vAl;\n`;
+const VP = /* glsl */ `attribute float aL; uniform float uL, uN, uPe, uCa; uniform vec3 uE, uPt; uniform vec2 uTb; varying vec3 vPr, vNr; varying float vH, vPx, vAl, vSo;\n`;
 const VC = /* glsl */ `#include <project_vertex>
   { vec3 nW = normalize(inverseTransformDirection(transformedNormal, viewMatrix)); vec4 wP = modelMatrix * vec4(transformed, 1.); float lW = uL * aL, i = float(gl_InstanceID);
     vPx = lW * projectionMatrix[1][1] * 540. / max(.02, -mvPosition.z); float at = vPx < 1. || aL < .02 ? 0. : clamp(ceil(1. + vPx * .5), 1., uN - 1.); vH = at > 0. ? max(0., at - i) / at : 0.; vAl = aL;
     vec3 pW = mat3(modelMatrix) * uPt; pW /= length(pW) + 1e-6; pW -= nW * dot(pW, nW); vec3 gW = vec3(0., -1., 0.); gW -= nW * dot(gW, nW); vec3 b = pW * uPe + gW * uCa; float B = min(1., length(b));
-    wP.xyz += lW * (nW * vH * (1. - .45 * B * vH) + b * vH * vH); mvPosition = viewMatrix * wP; gl_Position = projectionMatrix * mvPosition; float pM = uL * projectionMatrix[1][1] * 540. / max(.02, -mvPosition.z), aM = pM < 1. ? 0. : clamp(ceil(1. + pM * .5), 1., uN - 1.); /* pelo cheio, não o deste vértice: senão a base rasga na beira do pelado */ if (i > aM + 3.5) gl_Position = vec4(2., 2., 2., 1.);
+    wP.xyz += lW * (nW * vH * (1. - .45 * B * vH) + b * vH * vH); mvPosition = viewMatrix * wP; gl_Position = projectionMatrix * mvPosition; float pM = uL * projectionMatrix[1][1] * 540. / max(.02, -mvPosition.z), aM = pM < 1. ? 0. : clamp(ceil(1. + pM * .5), 1., uN - 1.); /* pelo cheio, não o deste vértice: senão a base rasga na beira do pelado */ vSo = i - aM - 3.5; /* camada que sobra some no fragmento: jogar o vértice para longe esticava o triângulo até o canto da tela (risco no cachorro, 24/12) */
     vPr = uTb.y > 0. ? vec3(cos(uv.x * 6.2831853) * uTb.x, uv.y * uTb.y, sin(uv.x * 6.2831853) * uTb.x) : position * uE; vNr = uTb.y > 0. ? vec3(cos(uv.x * 6.2831853), 0., sin(uv.x * 6.2831853)) : normalize(normal / uE); }`;
-const FP = /* glsl */ `varying vec3 vPr, vNr; varying float vH, vPx, vAl; uniform sampler2D tMe; uniform float uD, uTu, uJ, uLa, uHa, uPo; uniform vec3 uR; float gS_;
+const FP = /* glsl */ `varying vec3 vPr, vNr; varying float vH, vPx, vAl, vSo; uniform sampler2D tMe; uniform float uD, uTu, uJ, uLa, uHa, uPo; uniform vec3 uR; float gS_;
 vec3 h33(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }\n`;
 // o desenho do fio, o mapa das mechas e a sombra leve são do TP13 (cachorro/pelo.tsx); aqui a mecha também enrola (lã) e a base fica lisa onde não há fio
 const NC = 16, NT = 512; let mechaT: THREE.DataTexture | null = null;
@@ -40,7 +40,7 @@ float getShadow(sampler2D sm, vec2 sz, float si, float bias, float rad, vec4 c) 
   float a = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.2831853, pen = clamp(rad * .03, 2. / sz.x, .012), l = 0.; for (int i = 0; i < 5; i++) { float t = float(i) * 2.39996 + a; l += step(c.z - .0008, unpackRGBAToDepth(texture2D(sm, c.xy + vec2(cos(t), sin(t)) * sqrt((float(i) + .5) / 5.) * pen))); } return mix(1., l / 5., si); }
 #endif`);
 const FC = /* glsl */ `#include <color_fragment>
-  { float C = clamp(vAl, 0., 1.), fundo = smoothstep(1., 6., vPx); if (vAl < .03 && vH > .01) discard; vec3 n = normalize(vNr), an = abs(n); vec2 P; float ax; if (an.x > an.y && an.x > an.z) { P = vPr.zy; ax = 1.; } else if (an.y > an.z) { P = vPr.xz; ax = 2.; } else { P = vPr.xy; ax = 3.; }
+  { if (vSo > 0.) discard; float C = clamp(vAl, 0., 1.), fundo = smoothstep(1., 6., vPx); if (vAl < .03 && vH > .01) discard; vec3 n = normalize(vNr), an = abs(n); vec2 P; float ax; if (an.x > an.y && an.x > an.z) { P = vPr.zy; ax = 1.; } else if (an.y > an.z) { P = vPr.xz; ax = 2.; } else { P = vPr.xy; ax = 3.; }
     vec2 q2 = P * uTu + ax * 5.37, tc = floor(q2 * ${(NT / NC).toFixed(1)}) + .5; vec4 me = texture2D(tMe, tc / ${NT}.); vec2 v = q2 - tc / ${(NT / NC).toFixed(1)} - me.xy; vec3 hc = vec3(me.zw, fract(me.z * 7.13 + me.w * 3.71));
     float J = uJ * (.55 + .8 * hc.x) * vH, k = J / max(.08, 1. - J), tL = .74 + .34 * hc.y; vec2 p = P + v / uTu * k; if (uLa > 0.) { float g = vH * 7.5 + hc.z * 6.28; p += vec2(cos(g), sin(g)) * uLa / uTu * (.10 + .30 * vH); }
     if (length(v) * (1. + k) > .95 + .25 * hc.z && vH > .25) discard;
@@ -55,7 +55,7 @@ const pelM = (x: { c: string; map?: THREE.Texture; L: number; n: number; d: numb
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = VP + s.vertexShader.replace("#include <project_vertex>", VC); s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${JOELHO}\n${FP}`).replace("#include <shadowmap_pars_fragment>", SOMBRA_LEVE).replace("#include <color_fragment>", FC)
     .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n normal = normalize(normal + .42 * (1. - .4 * vH) * smoothstep(.02, .3, vAl) * (.5 * sin(vPr.yzx * uTu * 4.3 + 1.9 * sin(vPr.zxy * uTu * 3.1 + vPr.yzx * uTu * 1.7))));")
     .replace("#include <opaque_fragment>", "{ float bo = pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 2.2); outgoingLight += diffuseColor.rgb * bo * uHa * (.35 + .65 * vH); outgoingLight *= gS_; outgoingLight = joelho(outgoingLight); }\n#include <opaque_fragment>"); };
-  m.customProgramCacheKey = () => "pelo-b4"; mats.set(k, m); return m; };
+  m.customProgramCacheKey = () => "pelo-b5"; mats.set(k, m); return m; };
 /** só a base faz sombra */
 const SOM = (() => { const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n if (gl_InstanceID > 0) gl_Position = vec4(2., 2., 2., 1.);"); }; m.customProgramCacheKey = () => "pelo-sombra"; return m; })();
 /** o fio usa a transparência só para suavizar a borda; no fim do quadro esta tela põe a opacidade de volta em 1 (senão o fundo da página aparece no pelo) */

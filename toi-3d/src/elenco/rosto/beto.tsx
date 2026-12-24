@@ -13,7 +13,7 @@ const base = cabeca({ l: 0.966, cima: 1.0, baixo: 1.12, z: 0.985, fino: 0.13, de
 /** banana; o beiço de baixo é uma prateleira */
 const forma: Forma = (x, y, z, p, o) => { base(x, y, z, p, o); o[0] += 0.065 * cl(-y) ** 1.5; if (z > 0) { const az = Math.atan2(x, z), el = Math.asin(cl(y, -1, 1)); o[2] += 0.012 * gau(az - 0.06, 0.34) * gau(el + 0.68, 0.11) * (1 - 0.7 * cl(p.mo * 2)); } };
 export const ROSTO: Rosto = {
-  olho: { th: 0.355, y: 0.016, w: 0.092, h: 0.092, ci: -0.014, co: 0.02, pico: -0.12, cheio: 0.92, fundo: 1.0, fcheio: 0.98, irx: 0.08, iry: 0.104, ix: -0.02, iy: 0.002, cor: "#2850a0", lc: 0.03, lb: 0, rabo: [0.014, 0.012], capuz: 0.1, saco: [0.02, 0.007, 0.2], feliz: [1.0, 0.36], d: { h: 0.096 } },
+  olho: { limpo: true, th: 0.355, y: 0.016, w: 0.092, h: 0.092, ci: -0.014, co: 0.02, pico: -0.12, cheio: 0.92, fundo: 1.0, fcheio: 0.98, irx: 0.08, iry: 0.104, ix: -0.02, iy: 0.002, cor: "#2850a0", lc: 0.03, lb: 0, rabo: [0.014, 0.012], capuz: 0.1, saco: [0.02, 0.007, 0.2], feliz: [1.0, 0.36], d: { h: 0.096 } },
   sobr: { l: 0.145, g: [0.038, 0.038, 0.018], arco: 0.014, pico: 0.42, y: -0.1, x: 0.005, cai: 0.1, cor: "#5a2038", tipo: "lisa", mov: 0.4, d: { y: -0.118, cai: 0.27 } },
   boca: { w: 0.9, lw: 0.028, afina: 0.45, x: 0.05, y: 0.004, canto: [0.02, 0], dente: { h: 0.9 } },
   rubor: [0.7, 0.2, 0.095, 0.058, 0.28],
