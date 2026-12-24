@@ -6,6 +6,7 @@ import { Garfo, Prato, CopoLeite, Bolo, FatiaBolo } from "../../v4/festa-l2";
 import { Colher } from "../../v4/coisas-l2";
 import { Pao } from "../../v4/coisas-l3";
 import { CopoNovo, Pires, PratoNovo } from "./louca";
+import { CoxinhaNova, FatiaPudim, FioMacarrao, FormaPudim, Macarrao, PernilNovo, PratoFeito, PudimNovo, PudimVazio } from "./feita";
 import { FatiaPao, Migalhas, PaoFrances } from "./pao";
 import { MedidorNovo, Moeda, MonteMoeda } from "./ar";
 import { Balcao, BancoEspera, Guiche, NoBalcao } from "./ar-sala";
@@ -36,5 +37,16 @@ export const PECAS: Peca[] = [
   { nome: "bolonacabeca", cx: [0.44, 0.52, 0.44], c: [0, 0.42, 0], alto: 0.16, ry: 0.3, nova: () => <><P geo={GEO.esf} p={[0, 0.17, 0]} s={0.34} m="pele" c="#ffffff" />{[-1, 1].map((k) => <P key={k} geo={GEO.sph} p={[k * 0.052, 0.184, 0.158]} s={[0.05, 0.08, 0.02]} m="plasticoBrilho" c="#17122b" />)}<BoloNaCabeca p={[0, 0.34, 0]} /></> },
   { nome: "boloaniversario", cx: [0.34, 0.24, 0.34], alto: 0.42, nova: ({ t }) => <BoloAniversario p={[0, 0, 0]} f={(i) => (i < 5 ? 1 : 0)} t={t} />, hoje: ({ t }) => <Bolo p={[0, 0, 0]} f={(i) => (i < 5 ? 1 : 0)} t={t} /> },
   { nome: "fatiabolo", cx: [0.1, 0.09, 0.12], c: [0, 0.045, -0.05], alto: 0.4, ry: 0.75, nova: ({ t }) => <FatiaNova p={[0, 0, 0]} f={1} t={t} migalha />, hoje: ({ t }) => <FatiaBolo p={[0, 0, 0]} f={1} t={t} /> },
+  { nome: "pudiminteiro", cx: [0.26, 0.075, 0.26], alto: 0.5, nova: () => <PudimNovo /> },
+  { nome: "pudimfatia", cx: [0.4, 0.075, 0.26], c: [0.07, 0.037, 0], alto: 0.5, nova: () => <><PudimNovo fatias={2} /><FatiaPudim p={[0.225, 0, 0.05]} r={[0, 0.7, 0]} prato="#e0463c" dono="lia" /></> },
+  { nome: "pudimvazio", cx: [0.3, 0.05, 0.26], alto: 0.75, nova: () => <PudimVazio /> },
+  { nome: "forma", cx: [0.2, 0.08, 0.2], alto: 0.55, nova: () => <FormaPudim /> },
+  { nome: "pratofeito", cx: [0.2, 0.045, 0.2], alto: 0.62, nova: () => <PratoFeito dono="ele" /> },
+  { nome: "pratocomido", cx: [0.62, 0.04, 0.2], alto: 0.7, ry: 0.1, nova: () => <><PratoFeito p={[-0.21, 0, 0]} cheio={0.72} c="#e0463c" dono="lia" /><PratoFeito cheio={0.42} c="#2f9e86" /><PratoFeito p={[0.21, 0, 0]} cheio={0} c="#f0a020" /></> },
+  { nome: "pernil", cx: [0.47, 0.22, 0.34], alto: 0.42, nova: () => <PernilNovo /> },
+  { nome: "pernilcorte", cx: [0.5, 0.22, 0.34], alto: 0.42, ry: -0.5, nova: () => <PernilNovo cortado={3} /> },
+  { nome: "coxinha", cx: [0.24, 0.12, 0.12], alto: 0.34, ry: 0.35, nova: () => <><CoxinhaNova p={[-0.066, 0, -0.01]} farelo guardanapo /><CoxinhaNova p={[0.056, 0, 0.012]} mordida sem={2} farelo /></> },
+  { nome: "macarrao", cx: [0.2, 0.06, 0.2], alto: 0.55, nova: () => <Macarrao dono="lia" /> },
+  { nome: "macarrao1", cx: [0.42, 0.06, 0.2], alto: 0.5, ry: 0.2, nova: () => <><Macarrao p={[-0.11, 0, 0]} n={26} sem={2} /><FioMacarrao pts={[[0.06, 0.1, 0], [0.066, 0.07, 0.004], [0.06, 0.045, 0.002], [0.068, 0.022, 0]]} /><FioMacarrao pts={[[0.1, 0.002, 0.03], [0.12, 0.002, 0.05], [0.15, 0.002, 0.03], [0.135, 0.004, 0.012], [0.12, 0.005, 0.034], [0.16, 0.002, 0.06]]} gota={0} /></> },
 ];
 void Pires;
