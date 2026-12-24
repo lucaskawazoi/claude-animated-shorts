@@ -7,7 +7,7 @@ import { ell } from "../../paint";
 import { Coisa } from "../turma-corpo";
 import { gau } from "../panos";
 import { Forma, Nariz, cabeca } from "./volume";
-import { Cara, Rosto, cara, proprio, vai } from "./traco";
+import { Cara, Rosto, cara, proprio, sardas, vai } from "./traco";
 
 export const ROSTO: Rosto = {
   olho: { limpo: true, th: 0.352, w: 0.103, h: 0.134, ci: 0.034, co: 0.028, pico: 0.02, cheio: 1, fundo: 0.68, fcheio: 0.95, irx: 0.09, iry: 0.119, ix: -0.05, iy: -0.004, cor: "#35b765", lc: 0.021, lb: 0, rabo: [0.003, 0.03], cil: [[0.74, 0.036, 0.8]], feliz: [1.15, 0.05], d: { h: 0.139 } },
@@ -38,7 +38,7 @@ const forma: Forma = (x, y, z, p, o) => { const k = p.mo * 7 + p.mc * 13 + p.la 
   if (infla > 0.01) { const az = Math.atan2(x, z), e = 1 + 0.075 * infla * gau(Math.asin(cl(y, -1, 1)) + 0.42, 0.3) * (gau(az - 0.9, 0.42) + gau(az + 0.9, 0.42)); o[0] *= e; o[2] *= mix(1, e, 0.7); } };
 /** sarda própria e cílio de baixo; na mentira o olho corre para um lado e para o outro */
 const SARDA: [number, number, number][] = [[-0.74, 0.128, 0.012], [-0.6, 0.158, 0.0105], [-0.86, 0.17, 0.0095], [-0.7, 0.196, 0.0115], [0.62, 0.15, 0.0115], [0.78, 0.132, 0.0105], [0.72, 0.182, 0.0125], [0.88, 0.166, 0.0095], [0.56, 0.19, 0.009], [-0.05, 0.075, 0.0085], [0.1, 0.09, 0.0075]];
-const meu: typeof base = { ...base, olhos: (g, d, f0, t, S) => { const me = cl(f0.me), f = { ...f0, gx: mix(f0.gx, 0.95 * Math.tanh(4 * Math.sin(t * 4.2 + 1.2)), me) } as Cara, ox = f.gx * 0.05; base.olhos(g, d, f, t, S);
+const meu: typeof base = { ...base, marcas: (g, d, f, t, S) => { base.marcas!(g, d, f, t, S); sardas(g, SARDA, "rgba(196,104,60,0.85)", S); }, olhos: (g, d, f0, t, S) => { const me = cl(f0.me), f = { ...f0, gx: mix(f0.gx, 0.95 * Math.tanh(4 * Math.sin(t * 4.2 + 1.2)), me) } as Cara, ox = f.gx * 0.05; base.olhos(g, d, f, t, S);
   g.fillStyle = "rgba(196,104,60,0.85)"; for (const [a, y, r] of SARDA) { const q = S(a, y); g.beginPath(); ell(g, q.x + ox * 0.4, y - 0.02 * f.boch, r * q.c + 0.002, r * 0.86); g.fill(); }
   const O = ROSTO.olho; for (const s of [-1, 1]) { const a = s < 0 ? f.o0 : f.o1, v = sm(0.3, 0.7, a) * (1 - 0.8 * cl(f.lb * 2)) * (1 - f.shk); if (v < 0.05) continue; const E = S(s * O.th, d.ey), c = Math.max(0.25, E.c * (1 - 0.14 * f.gx * s)), w = O.w * f.es; g.save(); g.translate(E.x + ox - s * f.cv * 0.052, d.ey - f.gy * 0.03); g.scale(c * s, 1); g.globalAlpha = v; g.strokeStyle = d.ink; g.lineWidth = 0.0125; for (const [u, l, an] of [[0.72, 0.02, 0.8]]) { const y = mix(O.ci, O.co, (u + 1) / 2) + O.h * O.fundo * f.es * Math.pow(1 - u * u, 0.55); g.beginPath(); g.moveTo(u * w, y); g.lineTo(u * w + Math.cos(an) * l, y + Math.sin(an) * l); g.stroke(); } g.restore(); } } };
 const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = jeito(p); return (<>

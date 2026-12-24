@@ -8,7 +8,7 @@ import { Rosto, cara, pesos, proprio, vai } from "../traco";
 import { MechaP, Pelos } from "./dorry";
 
 const forma = cabeca({ l: 0.985, cima: 1.0, baixo: 1.1, z: 1, fino: 0.03, de: 0.2, quina: 0.8, maca: [0.012, -0.1], queixo: [0.028, -0.95, 0.4], testa: 0.018, abre: 0.06 });
-export const ROSTO: Rosto = {
+export const ROSTO: Rosto = { alto: 0.17,
   olho: { th: 0.325, y: 0.0, w: 0.094, h: 0.108, ci: -0.006, co: 0.01, pico: -0.05, cheio: 0.95, fundo: 1.0, fcheio: 0.95, irx: 0.08, iry: 0.11, ix: 0, cor: "#7ea2d0", lc: 0.029, lb: 0.008, capuz: 0.1, vinco: [0.016, 0.0085], saco: [0.024, 0.0095, 0.8], feliz: [1.05, 0.3] },
   sobr: { l: 0.19, g: [0.034, 0.044, 0.014], arco: 0.03, pico: 0.66, y: -0.146, x: 0.006, cai: -0.02, cor: "#aab2cf", tipo: "lisa", mov: 0.55, d: { y: -0.154, cai: 0.03 } },
   boca: { w: 0.8, lw: 0.028, afina: 0.35, y: 0.066, canto: [0.02, 0], labio: [0.04, 0.034, 0.009], dente: { h: 1, n: 6 } },

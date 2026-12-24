@@ -3,7 +3,7 @@
 import React from "react";
 import type { Def, Pessoa } from "../../../v4/atuar";
 import { V3, cl, rnd, sm } from "../../../v4/num";
-import { Nariz, Orelhas, cabeca } from "../volume";
+import { Frente, Nariz, Orelhas, cabeca } from "../volume";
 import { Rosto, cara, pesos, proprio, vai } from "../traco";
 import { Pelos } from "./dorry";
 
@@ -36,5 +36,5 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az, sx }) => { const c 
   return (<><Nariz lod={lod} az={az} ri={0.4 * c.boch} fun={w.ra} z={0.476} n={{ y: -0.15, p: [0.08, 0.1, 0.15], osso: [[0.2, 0.014, 0], [0.15, 0.022, 0.026], [0.09, 0.027, 0.058], [0.03, 0.03, 0.092], [-0.03, 0.034, 0.122], [-0.064, 0.036, 0.132], [-0.08, 0.026, 0.1], [-0.064, 0.016, 0]], aresta: 0.76, asa: [0.036, 0.034, -0.034], ol: [0.62, 0.95], torto: -0.004 }} />
     <Orelhas lod={lod} o={{ x: 0.478, y: -0.07, s: [0.08, 0.29, 0.17], abano: 0.5, lobo: 0.09 }} />
     {/* bigode de morsa magra: uma cortina de fios finos que tapa a boca e acaba no canto dela, cada fio em ponta */}
-    <Pelos forma={forma} p={p} az={az} lod={lod} cor={CZ[0]} sx={sx} ol={0.42} fios={(s) => Array.from({ length: 7 }, (_, j) => { const u = 1 - j / 6, x0 = 0.02 + 0.05 * u, x1 = 0.045 + 0.4 * u ** 1.1, cai = 0.23 + 0.13 * u ** 1.6 + 0.035 * (rnd(j * 7 + s) - 0.5) + (s > 0 ? 0.015 : 0); return { cor: CZ[j % 2], w: 0.056, th: 0.044, ini: 0.6, pico: 0.32, fim: 0.02, cam: (q) => [x0 + (x1 - x0) * (0.7 * Math.sin(q * Math.PI * 0.5) + 0.3 * q), -0.385 - 0.012 * (1 - u) + 0.03 * u * Math.sin(Math.min(1, q * 1.7) * Math.PI) - cai * sm(0, 1.1, q) * 1.12 + leva * q * q * (0.5 + 0.5 * u), 0.034 + 0.02 * u + 0.018 * Math.sin(q * Math.PI)] as V3 }; })} /></>); };
+    <Frente p={p} y={0.09}><Pelos forma={forma} p={p} az={az} lod={lod} cor={CZ[0]} sx={sx} ol={0.42} fios={(s) => Array.from({ length: 7 }, (_, j) => { const u = 1 - j / 6, x0 = 0.02 + 0.05 * u, x1 = 0.045 + 0.4 * u ** 1.1, cai = 0.23 + 0.13 * u ** 1.6 + 0.035 * (rnd(j * 7 + s) - 0.5) + (s > 0 ? 0.015 : 0); return { cor: CZ[j % 2], w: 0.056, th: 0.044, ini: 0.6, pico: 0.32, fim: 0.02, cam: (q) => [x0 + (x1 - x0) * (0.7 * Math.sin(q * Math.PI * 0.5) + 0.3 * q), -0.385 - 0.012 * (1 - u) + 0.03 * u * Math.sin(Math.min(1, q * 1.7) * Math.PI) - cai * sm(0, 1.1, q) * 1.12 + leva * q * q * (0.5 + 0.5 * u), 0.034 + 0.02 * u + 0.018 * Math.sin(q * Math.PI)] as V3 }; })} /></Frente></>); };
 export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: proprio(ROSTO) } });

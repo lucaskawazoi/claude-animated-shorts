@@ -10,7 +10,7 @@ import { GEO, TM, useTubo } from "../../v4/malha";
 import { Fio } from "../../pecas/cabelo";
 import { Couro, Pele, Tufo, cascoG, fioM, macia, pele } from "../cabelo/topo";
 import { Nariz, Orelhas, cabeca } from "./volume";
-import { Rosto, cara, pesos, proprio, vai } from "./traco";
+import { Rosto, cara, pesos, proprio, sardas, vai } from "./traco";
 
 const LIMAO = "#b6e12c", COBRE = "#6e3420", COBRE_E = "#56281a", SARDA = "#c4703c";
 const forma = cabeca({ l: 1.0, cima: 1.01, baixo: 1.05, z: 0.98, fino: 0.06, de: 0.3, quina: 0.34, maca: [0.014, -0.2], cova: [0.014, -0.52], queixo: [0.03, -1.05, 0.3], furo: 0.009, abre: 0.05 });
@@ -67,4 +67,4 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = je
   <Nariz lod={lod} az={az} ri={0.6 * cl(c.boch)} fun={1.3 * w.ra} n={{ y: -0.118, p: [0.092, 0.2, 0.074], osso: [[0.085, 0.01, 0], [0.05, 0.018, 0.018], [0.018, 0.028, 0.036], [-0.012, 0.042, 0.06], [-0.034, 0.045, 0.058], [-0.052, 0.034, 0.03], [-0.052, 0.018, 0]], aresta: 1, ol: [0, 0.86], risco: [0.031, 0.0078] }} />
   <Orelhas lod={lod} o={{ x: 0.5, y: -0.06, s: [0.07, 0.18, 0.14], abano: 0.3 }} /></>); };
 const vestida = { pessoa: { forma } } as unknown as Def;
-export const vestir = (d: Def): Def => ({ ...d, hairC: COBRE, hairD: COBRE_E, pessoa: { ...d.pessoa!, forma, Extras, Cabelo }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, nose: 0, blush: 0, freckles: undefined, brow: "#4a2014", proprio: { ...P0, olhos } } });
+export const vestir = (d: Def): Def => ({ ...d, hairC: COBRE, hairD: COBRE_E, pessoa: { ...d.pessoa!, forma, Extras, Cabelo }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, nose: 0, blush: 0, freckles: undefined, brow: "#4a2014", proprio: { ...P0, olhos, marcas: (g, d, f, t, S) => { P0.marcas!(g, d, f, t, S); sardas(g, SARDAS, SARDA, S, d.ey); } } } });
