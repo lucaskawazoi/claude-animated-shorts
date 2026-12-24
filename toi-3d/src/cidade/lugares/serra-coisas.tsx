@@ -8,6 +8,7 @@ import { GEO, Seg, TM, Traco, desenho, toonM } from "../../v4/malha";
 import { At, Multidao, Passo } from "../gente";
 import { matCidade, matTraco } from "../malhas";
 import { arte2 } from "../../pecas/arte";
+import { locoL } from "../../pecas/rua/trem";
 import { TL } from "../mapa";
 import { M, Obra, cor3, fecha, guarda, rnd } from "../obra";
 import { alto, noTrilho } from "../terreno";
@@ -78,7 +79,7 @@ export const vagao = (i: number) => (o: Obra) => { const [c, c2] = COR[i - 1], h
   for (const z of [-1, 1]) { o.barra([-hx + 0.2, 2.86, z * 0.78], [hx - 0.2, 2.86, z * 0.78], 0.02, "#ffd23f", { m: M.metal, ol: 0.008 }, 6); for (let k = 0; k < 3; k++) if (rnd(i * 5 + k + z) > 0.35 && !(i === 1)) o.cx([-2 + 2 * k + 0.3 * rnd(i + k), 2.93, z * 0.93], [0.7, 0.24, 0.34], ["#a8623c", "#ff7fae", "#3d7be0", "#38c06a"][Math.floor(rnd(i * 3 + k) * 4)], { ol: 0.015 }); }
   if (i === 9) { o.cx([-hx - 0.45, PISO - 0.05, 0], [0.9, 0.12, W - 0.2], "#b9825a", { m: M.madeira }); for (const z of [-1.1, 0, 1.1]) o.barra([-hx - 0.85, PISO, z], [-hx - 0.85, PISO + 0.85, z], 0.035, "#ffd23f", { m: M.metal, ol: 0.012 }); o.barra([-hx - 0.85, PISO + 0.85, -1.1], [-hx - 0.85, PISO + 0.85, 1.1], 0.04, "#ffd23f", { m: M.metal, ol: 0.012 }); o.esf([-hx - 0.2, 2.9, 0.9], 0.26, "#ff5a4a", { m: M.luz, k: [0, 1.4], ol: 0.015 }); } };
 const cilX = () => guarda("cil-x", () => { const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 28); g.rotateZ(PI / 2); return g; });
-export const locomotiva = (o: Obra) => { const V = "#e8453b", V2 = "#17a38f", Y = "#ffd23f", P = "#2b2a4a", ouro = { m: M.metal, ol: 0.02 };
+export const locomotiva = (o: Obra) => { if (o.v2) return locoL(o); const V = "#e8453b", V2 = "#17a38f", Y = "#ffd23f", P = "#2b2a4a", ouro = { m: M.metal, ol: 0.02 };
   o.cx([0, 0.72, 0], [6.6, 0.26, 1.8], P, { m: M.metal }); o.geo(cilX(), [0.75, 1.85, 0], [3.9, 1.75, 1.75], V, { ol: 0.045 }); for (const x of [-0.7, 0.55, 1.8]) o.geo(cilX(), [x, 1.85, 0], [0.13, 1.82, 1.82], Y, ouro); o.geo(cilX(), [2.95, 1.85, 0], [0.75, 1.62, 1.62], P, { m: M.metal, ol: 0.045 }); o.geo(cilX(), [3.36, 1.85, 0], [0.1, 1.2, 1.2], Y, ouro); o.geo(cilX(), [3.44, 1.85, 0], [0.1, 0.96, 0.96], P, { ol: 0.02 });
   o.cil([2.6, 2.55, 0], 0.2, 0.26, 0.75, P, { m: M.metal, ol: 0.035 }, 18); o.cil([2.6, 3.25, 0], 0.27, 0.5, 0.42, V2, { ol: 0.035 }, 20); o.cil([2.6, 3.66, 0], 0.5, 0.5, 0.09, Y, ouro, 20); o.esf([1.2, 2.72, 0], [0.75, 0.72, 0.75], Y, { m: M.metal, ol: 0.03 }); o.cil([0.1, 2.6, 0], 0.09, 0.09, 0.5, Y, ouro); o.cil([0.1, 3.08, 0], 0.14, 0.05, 0.2, Y, ouro);
   o.cil([3.1, 2.65, 0], 0.05, 0.05, 0.16, P, { ol: 0.015 }); o.esf([3.3, 2.92, 0], 0.46, Y, { m: M.metal, ol: 0.03 }); o.geo(cilX(), [3.5, 2.92, 0], [0.1, 0.36, 0.36], "#fff6cf", { m: M.luz, k: [0, 1.5], ol: 0 });
