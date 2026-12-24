@@ -12,6 +12,8 @@ import { canela, gau, tecido, varia, DOBRA_ORELHA, C_ORELHA } from "./panos";
 import { GEO, INK, TM, desenho, toonM } from "../v4/malha";
 
 import { MOLETOM } from "../pecas/roupa/moletom";
+import { TenisNovo } from "../pecas/oficio/tenis";
+import { arte2 } from "../pecas/arte";
 
 const VERDE = "#17a38f", VERDE_E = "#0d7466", CLARO = "#5fd0bb", LAR = "#f5892a", OSSO = "#fff3dc", CAB = "#2b2764", CAB_L = "#6a61d2", CAB_E = "#1b1848";
 
@@ -95,7 +97,9 @@ const calcaM = (i: number) => { const f = (rel: boolean) => (g: G) => { g.fillSt
 
 // ---------------- tênis branco: biqueira gasta, sola laranja, um nó duplo e um nó que ele finge amarrar ----------------
 const lonaM = () => tecido("lona-heroi", 1, 1, 500, (g) => { g.fillStyle = "#ffffff"; g.fillRect(-0.5, -0.5, 1, 1); g.lineWidth = 0.006; for (let k = -0.5; k < 0.5; k += 0.02) { g.strokeStyle = "rgba(120,120,170,0.16)"; g.beginPath(); g.moveTo(-0.5, k); g.lineTo(0.5, k); g.moveTo(k, -0.5); g.lineTo(k, 0.5); g.stroke(); } for (let i = 0; i < 16; i++) { g.fillStyle = "rgba(150,128,110,0.26)"; g.beginPath(); ell(g, rnd(i) - 0.5, -0.2 + 0.5 * rnd(i * 5), 0.03 + 0.05 * rnd(i * 3), 0.012); g.fill(); } }, (g) => { g.fillStyle = "#606060"; g.fillRect(-0.5, -0.5, 1, 1); for (let a = 0; a < 50; a++) for (let b = 0; b < 50; b++) { g.fillStyle = (a + b) % 2 ? "#e0e0e0" : "#404040"; g.fillRect(-0.5 + a * 0.02, -0.5 + b * 0.02, 0.016, 0.016); } }, 0.5);
-const Pe: NonNullable<Pessoa["Pe"]> = ({ d, lod, i }) => { const k = d.lR / 0.095; return (<group scale={k}>
+/** na arte 2, o tênis de lona de todo mundo (src/pecas/oficio/tenis.tsx) */
+const Pe: NonNullable<Pessoa["Pe"]> = (q) => (arte2() ? <TenisNovo d={q.d} lod={q.lod} pe={q.i ? 1 : -1} /> : <PeV {...q} />);
+const PeV: NonNullable<Pessoa["Pe"]> = ({ d, lod, i }) => { const k = d.lR / 0.095; return (<group scale={k}>
   <TM geo={GEO.sph} c="#ffffff" mat={lod > 1 ? undefined : lonaM()} p={[0, -0.015, 0.075]} s={[0.21, 0.17, 0.36]} />
   <TM geo={GEO.sph} c={LAR} p={[0, -0.075, 0.08]} s={[0.235, 0.075, 0.4]} ol={0.8} />
   <TM geo={GEO.sph} c="#26305e" p={[0, -0.1, 0.08]} s={[0.2, 0.045, 0.36]} noOl />
