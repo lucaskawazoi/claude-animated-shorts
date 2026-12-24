@@ -9,7 +9,7 @@ import { PI, V3, add3, cl, ease, kf, kf3, mix, mix3, rnd, sm } from "../../v4/nu
 import { GEO, Seg, TM, Traco, toonM } from "../../v4/malha";
 import { Moeda } from "../../v4/coisas";
 import { Cx } from "../../v4/mundo";
-import { Estalo, Estrelas, Poeira, tremor } from "../../v4/efeitos";
+import { Estalo, Estrelas, tremor } from "../../v4/efeitos"; import { Poeira } from "../poeira";
 import { FilmeCidade, PlanoC, SaidaC, voa } from "../cena";
 import { ancora } from "../mapa";
 
