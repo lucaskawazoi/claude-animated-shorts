@@ -1,5 +1,6 @@
 // OS LUGARES DO TP9: onde é, que luz tem, para onde a câmera olha. Dentro de casa e na companhia: `naSala(cam, nos)` devolve a `Saida` inteira. Na cidade: espalhe `...NA_RUA` no plano e devolva `naRua(cam, nos)`.
 import React from "react";
+import { PELE } from "../pecas/materia";
 import type { Saida } from "../v4/palco";
 import type { SaidaC } from "../cidade/cena";
 import { LuzQuarto } from "../v4/quarto";
@@ -28,7 +29,9 @@ const BX = new BoxGeometry(1, 1, 1);
 /** A COMPANHIA DO AR por dentro (1, 10, 11, 12, 14). Planta em `src/pecas/comida/ar-planta.ts`: guichês em −z, porta de vidro em +x (z 0,55), degrau da Lia em [0, 0, −1,93]. `sala` = props da `SalaAr` */
 export const naAr = (cam: Cam, nos: React.ReactNode, o: Mais<{ sala?: React.ComponentProps<typeof SalaAr> }> = {}): Saida => { const { sala, ...r } = o; return base(cam, <><SalaAr frente={cam.p[2] < 2.55} {...sala} />{nos}</>, <LuzAr />, { faixa: 3.2, ...r }); };
 /** O QUARTO dos dois: cama dele em x −1,5 (colchão 0,66), cama da Lia em x 1,42 (0,52, embaixo da janela), porta na parede esquerda (z 0,78). Câmera em +z */
-export const noQuarto = (cam: Cam, nos: React.ReactNode, o: Mais<{ hora?: HoraQ; quarto?: Partial<QuartoP>; k?: number }> = {}): Saida => { const { hora = "noite", quarto, k = 1, ...r } = o, t = quarto?.t ?? 0, L = hora === "madruga" ? "noite" : hora; return base(cam, <><Quarto t={t} hora={hora} {...quarto} />{nos}</>, <><LuzQuarto hora={L as "noite"} alvo={cam.l} r={2.4} k={k} /><Ambiente a={L} /></>, r); };
+/** de tarde o sol laranja estourava o rosto para amarelo-esverdeado: menos exposição e a volta da luz */
+const TomTarde: React.FC = () => { PELE.value.set(0.7, 0.7, 0.15); return null; };
+export const noQuarto = (cam: Cam, nos: React.ReactNode, o: Mais<{ hora?: HoraQ; quarto?: Partial<QuartoP>; k?: number }> = {}): Saida => { const { hora = "noite", quarto, k = 1, ...r } = o, t = quarto?.t ?? 0, L = hora === "madruga" ? "noite" : hora; return base(cam, <><Quarto t={t} hora={hora} {...quarto} />{nos}</>, <><LuzQuarto hora={L as "noite"} alvo={cam.l} r={2.4} k={k} />{L === "tarde" ? <TomTarde /> : null}<Ambiente a={L} /></>, r); };
 /** A SALA de casa: x ±2,4, z ±1,7. Porta da rua em x 0,95 na parede sul (z 1,7); passagem da cozinha em x −2,4. O sofá (`sofa`) fica encostado na cortina, no meio; sem ele, sobra a marca dele no chão. `sem` tira paredes: câmera em +z pede `sem: "S"` */
 export const SOFA: V3 = [-0.05, 0, -1.14], SENTA_SOFA = (x: number): V3 => [-0.05 + x, 0.386, -0.95];
 export const naSala = (cam: Cam, nos: React.ReactNode, o: Mais<{ dia?: boolean; sofa?: boolean; tv?: boolean; sala?: Partial<React.ComponentProps<typeof Sala>>; k?: number }> = {}): Saida => { const { dia = true, sofa = true, tv = true, sala, k = 1, ...r } = o; return base(cam, <><Sala t={sala?.t ?? 0} cam={cam.p} sem={cam.p[2] > 1.6 ? "S" : ""} dia={dia} chuva={0} semPolt semMesinha semCao semAbajur={dia} tv={tv} {...sala} />{sofa ? <Sofa p={SOFA} /> : null}{nos}</>, dia ? <LuzSalaDia alvo={cam.l} k={k} /> : <LuzSala alvo={cam.l} k={k} />, r); };
