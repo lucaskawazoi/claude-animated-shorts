@@ -36,7 +36,7 @@ export const ROSTO: Rosto = {
     { par: true, w: 0.009, p: [[0.05, -0.05], [0.04, -0.09], [0.06, -0.125]], q: (f, w) => w.ra },
     { w: 0.0085, p: [[-0.13, 0.424], [0, 0.436], [0.13, 0.424]] },
   ],
-  rubor: [0.7, 0.2, 0.105, 0.06, 0.26],
+  rubor: [0.7, 0.2, 0.1, 0.056, 0.18],
   jeito: (c, w) => { const ra = w.ra * (1 - cl(c.mc * 1.5)), viu = Math.max(w.su, sm(1.04, 1.14, Math.min(c.o0, c.o1))), calma = (1 - w.ri) * (1 - w.su) * (1 - ra) * (1 - w.me) * (1 - w.ve) * (1 - w.tr) * (1 - 0.7 * w.te);
     // a pálpebra pesa; no susto o menino inteiro aparece
     const fecha = (o: number, k: number) => (o < 0.1 ? o : o * (1 - k * sm(0.5, 0.95, o) * (1 - viu))); c.o0 = fecha(c.o0, 0.2); c.o1 = fecha(c.o1, 0.15);
@@ -63,4 +63,5 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = je
   <Nariz lod={lod} az={az} ri={0.6 * c.boch} fun={0.5 * w.ra} n={{ y: -0.114, p: [0.108, 0.094, 0.118], sobe: 0.05, ol: [0.35, 0.85], risco: [0.038, 0.0062] }} />
   <Orelhas lod={lod} o={{ x: 0.512, y: -0.075, s: [0.085, 0.265, 0.185], abano: 0.42, lobo: 0.1 }} />
   <Fios forma={forma} p={p} az={az} cor="#e9edfa" perfil={0.4} anda={1} some ol={0.72} fios={(s) => [sobrancelha(c, s, SB)]} /></>); };
-export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: { ...P0, olhos } } });
+/** o cabelo do corpo do herói é pintado de azul fixo: sai, e entra o mesmo raio na cor da ficha (branco). Quem traz cabelo próprio (`hair: "nenhum"`, o velho do TP7) fica com o dele */
+export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, Cabelo: (d.hair as string) === "nenhum" ? d.pessoa!.Cabelo : undefined, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: { ...P0, olhos } } });

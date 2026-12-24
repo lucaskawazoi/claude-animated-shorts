@@ -4,9 +4,9 @@ import React from "react";
 import * as THREE from "three";
 import type { CabP } from "../../v4/estilos";
 import { PI, V3, cl, mix, rnd, sm } from "../../v4/num";
-import { GEO, INK, TM, Traco, toonM } from "../../v4/malha";
+import { INK, TM, Traco } from "../../v4/malha";
 import { cabelo2 } from "../../pecas/cabelo";
-import { C_ORELHA, DOBRA_ORELHA, gau, tecido } from "../panos";
+import { gau, tecido } from "../panos";
 
 /** de quem é a cabeça (cópia de `./index`) */
 export const quemE = (id: string) => id.replace(/^m-/, "").split(/[~-](?=v?\d|antes|nu)/)[0];
@@ -76,15 +76,13 @@ export const raizG = (linha: (az: number) => number, r = 0.0085, nu = 160): THRE
 export const TINTA = new THREE.MeshBasicMaterial({ color: INK });
 /** cabelo rente com o traço certo: por fora a silhueta, na raiz o fio de tinta */
 export const Rente: React.FC<{ g: THREE.BufferGeometry; raiz: THREE.BufferGeometry; c: string; mat?: THREE.Material }> = ({ g, raiz, c, mat }) => { const w = React.useContext(Traco); return <><TM geo={g} c={c} mat={mat} noOl /><mesh geometry={g} material={silhuetaM(w)} /><mesh geometry={raiz} material={TINTA} /></>; };
-/** a mesma orelha de `turma-corpo`, para o corte que a deixa à vista */
-const Orelhas: React.FC<{ c: string }> = ({ c }) => <>{[-1, 1].map((s) => <group key={s} position={[s * 0.52, -0.07, -0.02]} rotation={[0.08, s * 0.4, s * 0.12]}><TM geo={GEO.sphM} c={c} mk="skin" s={[0.08, 0.21, 0.155]} ol={0.85} /><mesh geometry={DOBRA_ORELHA} material={toonM("#b3a2d6")} position={[s * 0.038, 0.008, 0.004]} rotation={C_ORELHA} scale={[0.078, 0.112, 0.125]} /></group>)}</>;
 
 // ---------------- crespo redondo ----------------
-type Crespo = { /** linha do cabelo [az, el] */ linha: [number, number][]; /** centro e raios do volume */ c: V3; r: V3; /** 2 = ovo; mais que isso, mais cheio nos cantos */ cheio?: number; /** tamanho da mola e quanto cresce para fora */ k: number; alt: number; /** quantas na esfera inteira */ n: number; /** lado amassado: [direção, distância do corte] */ amassa?: [V3, number]; /** pontas que escapam: [az, el, comprimento, tombo] */ soltas?: [number, number, number, number][]; /** lugar de um enfeite: [az, el, fundura] */ cova?: [number, number, number]; orelha?: boolean };
+type Crespo = { /** linha do cabelo [az, el] */ linha: [number, number][]; /** centro e raios do volume */ c: V3; r: V3; /** 2 = ovo; mais que isso, mais cheio nos cantos */ cheio?: number; /** tamanho da mola e quanto cresce para fora */ k: number; alt: number; /** quantas na esfera inteira */ n: number; /** lado amassado: [direção, distância do corte] */ amassa?: [V3, number]; /** pontas que escapam: [az, el, comprimento, tombo] */ soltas?: [number, number, number, number][]; /** lugar de um enfeite: [az, el, fundura] */ cova?: [number, number, number] };
 const CRESPO: Record<string, Crespo> = {
   davi: { linha: [[-PI, -0.6], [-2.5, -0.56], [-2.0, -0.4], [-1.62, -0.3], [-1.36, -0.32], [-1.16, -0.02], [-0.98, 0.36], [-0.72, 0.66], [-0.36, 0.76], [0, 0.74], [0.36, 0.77], [0.72, 0.68], [0.98, 0.38], [1.16, 0], [1.36, -0.34], [1.62, -0.32], [2.0, -0.42], [2.5, -0.56], [PI, -0.6]], c: [0.015, 0.13, -0.09], r: [0.625, 0.565, 0.565], k: 1, alt: 0.95, n: 440, amassa: [[-0.86, 0.42, -0.28], 0.53], cova: [1.41, 0.62, 0.07] },
-  // seu Varal: curto, desenhado na navalha: testa reta, canto vivo, costeleta, contorno da orelha
-  "varal-ele": { linha: [[0, 0.7], [0.5, 0.71], [0.72, 0.66], [0.86, 0.46], [0.98, 0.26], [1.12, 0.2], [1.2, -0.06], [1.34, -0.1], [1.46, 0.1], [1.66, 0.14], [1.84, -0.02], [2.04, -0.34], [2.5, -0.44], [PI, -0.46]], c: [0, 0.07, -0.03], r: [0.535, 0.545, 0.53], cheio: 2.5, k: 0.74, alt: 0.62, n: 640, orelha: true },
+  // seu Varal: curto, desenhado na navalha: testa reta, canto vivo, costeleta, contorno da orelha (a orelha é do rosto dele)
+  "varal-ele": { linha: [[0, 0.7], [0.5, 0.71], [0.72, 0.66], [0.86, 0.46], [0.98, 0.26], [1.12, 0.2], [1.2, -0.06], [1.34, -0.1], [1.46, 0.1], [1.66, 0.14], [1.84, -0.02], [2.04, -0.34], [2.5, -0.44], [PI, -0.46]], c: [0, 0.07, -0.03], r: [0.535, 0.545, 0.53], cheio: 2.5, k: 0.74, alt: 0.62, n: 640 },
 };
 /** os moldes, em três finezas: de perto · a meia distância e silhueta · de perto, para a mola curta */
 const MOLDES = [[12, 7], [7, 4], [9, 5]].map(([g, m]) => ({
@@ -125,15 +123,16 @@ const SOLTO: Record<string, Solto> = {
   cora: { linha: LINHA_CORA, livre: [[-0.41, 0.42, 0.37, 0.16], [-0.56, 0.22, 0.25, 0.14]], alto: 0.06, R: 0.053, r: 0.0265, v: 11.8, ach: 1.12, fios: [
     ...espalha(8, 1.45, PI, -0.02, 0.42, 0.7, 5.5, 11), ...espalha(8, -PI, -1.45, -0.02, 0.42, 0.7, 5.5, 23), [1.27, 0.16, 0.44, 0.5, 6, 0.95], [-1.27, 0.12, 0.42, 0.4, 7, 0.9], // a barra: em volta do rosto e na nuca
     ...espalha(8, 1.3, PI, 0.36, 0.52, 1.0, 5, 37), ...espalha(7, -PI, -1.4, 0.36, 0.52, 1.0, 5, 41), // o meio, que abre
-    ...espalha(8, 0.8, PI, 0.72, 0.52, 0.95, 5.5, 53), ...espalha(6, -PI, -1.25, 0.72, 0.5, 0.95, 5.5, 59), // o alto, que cai por cima
+    ...espalha(8, 1.0, PI, 0.72, 0.52, 0.95, 5.5, 53), ...espalha(6, -PI, -1.25, 0.72, 0.5, 0.95, 5.5, 59), // o alto, que cai por cima
     ...espalha(6, 0.9, 2 * PI - 0.9, 1.12, 0.46, 0.8, 6, 67), [0.75, 1.16, 0.44, 0.95, 6.5, 0.95], [0.1, 1.22, 0.4, 0.85, 7, 0.95], [-0.62, 1.3, 0.4, 0.85, 7, 0.9], [2.4, 1.4, 0.4, 0.8, 7, 1],
     [0.5, 0.92, 0.29, 0.6, 13, 0.84], [0.14, 0.95, 0.25, 0.55, 14, 0.7], [-0.32, 0.93, 0.27, 0.55, 14, 0.78]] }, // três na testa
   // a dona do pedalinho: onda larga e cheia que o vento do lago leva inteira para um lado
-  pedalinho: { linha: LINHA_CORA, alto: 0.12, R: 0.06, r: 0.031, v: 9.4, ach: 1.12, vento: [2.3, 0.6, -0.8], fios: [
+  pedalinho: { linha: LINHA_CORA, alto: 0.08, R: 0.06, r: 0.031, v: 9.4, ach: 1.12, vento: [2.3, 0.6, -0.8], fios: [
     ...espalha(11, 1.4, PI, -0.02, 0.36, 0.8, 1.6, 13, 0.3, 0.2, 0.34), ...espalha(10, -PI, -1.4, -0.02, 0.34, 0.6, 2.6, 27, 0.3, 0.3, 0.34), [1.25, 0.2, 0.4, 0.7, 2, 1, 0.5], [-1.26, 0.14, 0.32, 0.3, 5, 0.85, -0.5],
     ...espalha(11, 1.2, PI, 0.34, 0.42, 0.9, 1.2, 31, 0.3, 0.2, 0.36), ...espalha(10, -PI, -1.15, 0.34, 0.38, 0.7, 1.4, 43, 0.3, 0.3, 0.36),
     ...espalha(10, 0.95, PI, 0.72, 0.44, 0.9, 1, 51, 0.3, 0.2, 0.36), ...espalha(8, -PI, -0.8, 0.72, 0.4, 0.8, 1, 57, 0.3, 0.3, 0.36), ...espalha(8, -PI, PI, 1.12, 0.42, 0.9, 1, 63, 0.3, 0.3, 0.3), [0, 1.5, 0.4, 0.8, 1, 1, 0.5],
-    [0.62, 0.86, 0.34, 0.45, 3, 0.86, 0.9], [0.24, 0.93, 0.36, 0.4, 3, 0.9, 1], [-0.14, 0.95, 0.36, 0.4, 3, 0.9, 1], [-0.52, 0.88, 0.36, 0.42, 3, 0.86, 1]] },
+    [0.62, 0.86, 0.34, 0.45, 3, 0.86, 0.9], [0.24, 0.93, 0.36, 0.4, 3, 0.9, 1], [-0.14, 0.95, 0.36, 0.4, 3, 0.9, 1], [-0.52, 0.88, 0.36, 0.42, 3, 0.86, 1],
+    [-0.8, 0.74, 0.3, 0.55, 2, 0.82, -0.9], [-0.98, 0.52, 0.3, 0.5, 2, 0.8, -0.8], [-1.12, 0.32, 0.28, 0.45, 3, 0.76, -0.7], [0.86, 0.7, 0.32, 0.6, 1.5, 0.86, 0.8], [1.02, 0.46, 0.32, 0.55, 1.5, 0.82, 0.8]] }, // a beirada também encrespa
 };
 const solta = (q: string, nivel: number) => { const C = SOLTO[q] ?? SOLTO.cora, s0 = semente(q), linha = porPontos(C.linha), R = (az: number, el: number) => { const s = cl((el - linha(az)) / 0.3), e = Math.sqrt(1 - (1 - s) ** 2); return 0.505 + C.alto * e + 0.012 * e * Math.abs(Math.sin(az * 9 + s0)); }, g0 = casco(linha, R, [180, 96, 48][nivel], [22, 18, 12][nivel]), vento = C.vento ? new V(...C.vento) : undefined, NG = nivel > 1 ? 1 : 8;
   const monta = (seg: number, m: number, g: number) => { const L: Peca[] = []; C.fios.forEach(([az, el, c, fora, peso, k = 1, lat = 0], i) => { if (i % NG !== g || (nivel > 1 && i % 2 && i < C.fios.length - 3)) return; const kk = nivel > 1 ? k * 1.35 : k, n = dir(az, el), lado = new V().crossVectors(new V(0, 1, 0), n).normalize(), d0 = n.clone().multiplyScalar(fora).addScaledVector(lado, 0.9 * (rnd(i * 3 + s0) - 0.5) + (Math.abs(az) < 1.75 && el < 0.8 ? 0.42 * Math.sign(az) : 0) + lat).add(new V(0, 0.35 * fora - 0.25, 0)), P = caminho(n.clone().multiplyScalar(R(az, el) - 0.02), d0, c, peso, 0.5 + C.R * kk * 1.35, vento); if (C.livre?.some(([x, y, z, l]) => P.some((p) => Math.hypot(p.x - x, p.y - y, p.z - z) < l + C.R * kk * 0.6))) return; const voltas = Math.max(1.4, c * C.v * (0.9 + 0.2 * rnd(i * 5 + s0))) / (nivel > 1 ? 1.4 : 1);
@@ -145,5 +144,5 @@ export const renteM = (cor: string) => { const L = brilhoDe(cor); return cabelo2
 const Molas: React.FC<CabP & { q: string }> = ({ d, q, sx, sz, tu, lod }) => { const n = Math.min(2, lod), S = guarda(soltos, `${q}|${n}`, () => solta(q, n)), c = d.hairC, m = molasM(c), t = cl(tu, -0.3, 1.1);
   return (<><Rente g={S.g0} raiz={S.raiz} c={c} mat={renteM(c)} />{S.G.map(([g, f], i) => { const k = 0.34 + 0.34 * rnd(i * 3 + 1); return <Balanco key={i} x={-sx * k} z={-sz * k * 0.8} y={-0.24 * t * (0.6 + 0.8 * rnd(i + 5))} abre={0.1 * t * rnd(i + 9)} y0={0.3}><Massa g={g} f={f} c={c} mat={m} ol={0.55} /></Balanco>; })}</>); };
 
-export const Afro: React.FC<CabP> | undefined = (p) => { const { d, sx, sz, tu, lod } = p, q = quemE(d.id); if (SOLTO[q] || (!CRESPO[q] && claro(d.hairC) > 0.12)) return <Molas {...p} q={q} />; const C = crespoDe(q), longe = lod > 1, [g0, g1, g2, raiz] = guarda(feitos, `${q}|${Math.min(2, lod)}`, () => cresce(q, Math.min(2, lod))), c = d.hairC;
-  return (<><Balanco x={sx * 0.3} z={sz * 0.24} y={0.07 * cl(tu, -0.3, 1.1)} y0={0.16}><Rente g={g0} raiz={raiz} c={c} mat={fundoM(c)} /><Massa g={g1} f={g2} c={c} mat={molasM(c)} /></Balanco>{C.orelha && !longe ? <Orelhas c={d.skin} /> : null}</>); };
+export const Afro: React.FC<CabP> | undefined = (p) => { const { d, sx, sz, tu, lod } = p, q = quemE(d.id); if (SOLTO[q] || (!CRESPO[q] && claro(d.hairC) > 0.12)) return <Molas {...p} q={q} />; const C = crespoDe(q), [g0, g1, g2, raiz] = guarda(feitos, `${q}|${Math.min(2, lod)}`, () => cresce(q, Math.min(2, lod))), c = d.hairC;
+  return (<><Balanco x={sx * 0.3} z={sz * 0.24} y={0.07 * cl(tu, -0.3, 1.1)} y0={0.16}><Rente g={g0} raiz={raiz} c={c} mat={fundoM(c)} /><Massa g={g1} f={g2} c={c} mat={molasM(c)} /></Balanco></>); };

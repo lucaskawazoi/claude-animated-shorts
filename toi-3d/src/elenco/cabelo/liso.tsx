@@ -119,7 +119,7 @@ const montaLiso = (id: string, longe: boolean): Base[] => { const q = QUEM[id] ?
   if (!longe) { // o que não obedece
     const fio = (P: P3[], w: number, k: number, o: Partial<Op> = {}) => L(P, { w, th: 0.01, ponta: 1, de: 0.1, raiz: 0.5, serra: 0, nerv: 0, tom: 3, s: sd + k, ...o }), s = q.orelha || -1;
     fio([[-s * 1.2, 0.1, 0.055], [-s * 1.1, -0.12, 0.05], [-s * 1.12, -0.3, 0.06], [-s * 0.98, -0.47, 0.05]], 0.017, 3); fio([[2.5, 0.4, 0.074], [2.42, -0.2, 0.082], [2.56, q.tras + 0.06, 0.05]], 0.014, 6);
-    if (q.fio) fio([[ax + 0.02, 0.9, 0.03], [ax + 0.06, 0.74, 0.016], [ax + 0.26, 0.58, 0.009], [ax + 0.3, 0.42, 0.009], [ax + 0.15, 0.27, 0.009], [ax + 0.23, 0.1, 0.009]], 0.036, 9, { th: 0.006, de: 0.45, raiz: 0.8 }); }
+    if (q.fio) M.mecha(trilha([[ax + 0.02, 0.94, 0.03], [ax + 0.2, 0.72, 0.018], [ax + 0.33, 0.46, 0.009], [ax + 0.27, 0.16, 0.009]], false, 40, 40), { w: 0.034, th: 0.006, ponta: 1, de: 0.3, raiz: 0.9, serra: 0, nerv: 0, tom: 3, s: sd + 9 }); /* colado na testa, numa curva só */ }
   return M.fim(); };
 export const Liso: React.FC<CabP> = ({ d, sx, sz, tu, lod }) => { const id = quemE(d.id), longe = lod > 1, b = guarda(`liso|${id}|${longe}`, () => montaLiso(id, longe)), o = (QUEM[id] ?? padrao(id)).orelha; return (<><Peruca b={b} c={d.hairC} sx={sx} sz={sz} tu={tu} bal={0.42} />
   {/* do lado em que o cabelo vai para trás, a orelha aparece */}

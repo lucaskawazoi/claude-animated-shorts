@@ -30,7 +30,7 @@ export const ROSTO: Rosto = {
     // vergonha: o chão nunca foi tão interessante
     vai(c, "gx", 0.25, w.ve); vai(c, "gy", -1, w.ve); vai(c, "o0", 0.5, w.ve); vai(c, "o1", 0.5, w.ve); vai(c, "mv", 0, w.ve); vai(c, "mc", 0.55, w.ve); vai(c, "ms", 0.35, w.ve); vai(c, "mw", 0.44, w.ve); c.aperta = Math.max(c.aperta, 0.4 * w.ve); vai(c, "a0", 0.9, w.ve); vai(c, "a1", 0.9, w.ve); c.blush *= 1 - 0.2 * w.ve; },
 };
-const jeito = cara(ROSTO), COR = "#5c4d77", pele = peleDe(forma), el = (y: number) => Math.asin(cl(-y / 0.507, -1, 1));
+const jeito = cara(ROSTO), pele = peleDe(forma), el = (y: number) => Math.asin(cl(-y / 0.507, -1, 1));
 /** barba curta: uma folha de pelo com espessura, de orelha a orelha por baixo da boca. Redesenhada a cada quadro: abre lugar quando a boca abre */
 const NU = 72, NV = 12;
 class Barba { g = new THREE.BufferGeometry(); P = new Float32Array((NU + 1) * (NV + 1) * 3);
@@ -41,9 +41,10 @@ class Barba { g = new THREE.BufferGeometry(); P = new Float32Array((NU + 1) * (N
       const q = pele(a + ds * cl(1.2 - b * 0.7), mix(topo, fundo, v), f, p); this.P[k++] = q.x; this.P[k++] = q.y; this.P[k++] = q.z; }
     this.g.attributes.position.needsUpdate = true; this.g.computeVertexNormals(); return this.g; } }
 const CORA = ["#ffffff", "#ffeef0", "#ffdde1", "#ffccd3", "#ffbbc5"];
-const Extras: NonNullable<Pessoa["Extras"]> = ({ p, lod, az }) => { const c = jeito(p), w = pesos(p), barba = React.useMemo(() => new Barba(), []), cora = CORA[Math.round(4 * cl(0.25 + 0.4 * w.ri + 0.5 * w.su + 0.5 * w.me + w.ve))]; return (<>
+/** a barba sai do cabelo de quem veste este rosto (passantes também usam), um tom mais clara */
+const extras = (COR: string): NonNullable<Pessoa["Extras"]> => ({ p, lod, az }) => { const c = jeito(p), w = pesos(p), barba = React.useMemo(() => new Barba(), []), cora = CORA[Math.round(4 * cl(0.25 + 0.4 * w.ri + 0.5 * w.su + 0.5 * w.me + w.ve))]; return (<>
   <Nariz lod={lod} az={az} ri={c.boch} fun={0.6 * w.ra} n={{ y: -0.108, p: [0.12, 0.094, 0.112], asa: [0.036, 0.052, -0.02], sobe: 0.1, ol: [0.45, 0.88], risco: [0.036, 0.006] }} />
   <Orelhas lod={lod} cor={cora} o={{ x: 0.515, y: -0.04, s: [0.095, 0.25, 0.19], abano: 0.95 }} />
   <TM geo={barba.set(p, c, az)} c={COR} mat={fioLiso(COR)} ol={0.6} />
   <Fios forma={forma} p={p} az={az} cor={COR} ol={0.5} anda={0.6} fios={() => [{ w: 0.056, th: 0.04, ini: 0.62, pico: 0.36, fim: 0.08, cam: (q) => [0.008 + 0.44 * q * (1 + 0.06 * w.ri), 0.194 + 0.004 * Math.sin(q * 3) + (0.066 - 0.022 * w.ri) * q ** 1.6, 0.01 + 0.012 * Math.sin(q * Math.PI) - 0.006 * q] as V3 }]} /></>); };
-export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: proprio(ROSTO) } });
+export const vestir = (d: Def): Def => ({ ...d, pessoa: { ...d.pessoa!, forma, Extras: extras(`#${new THREE.Color(d.hairC).lerp(new THREE.Color("#a48fd6"), 0.2).getHexString()}`) }, face: { ...d.face, lashes: false, bags: 0, pesada: undefined, wr: false, stache: undefined, nose: undefined, freckles: undefined, blush: 0, proprio: proprio(ROSTO) } });
