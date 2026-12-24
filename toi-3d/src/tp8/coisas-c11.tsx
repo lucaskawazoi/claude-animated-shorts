@@ -11,6 +11,7 @@ import { Cx } from "../v4/mundo";
 import { PI, V3, kf, mix, sm } from "../v4/num";
 import type { Cam, Ctx } from "../v4/palco";
 import { both } from "../v4/util-l2";
+import { sola } from "./miudos-arte";
 import { tecido } from "../elenco/panos";
 import { ENCOLHIDO, GIG, Gigante, KGIG } from "./gigante";
 import { Pano8 } from "./coisas-c08";
@@ -65,5 +66,7 @@ export const JanelaDuda: React.FC<{ luz: number; t: number; perto?: boolean }> =
 /** o copo com canudo. `p` = a mão; `b` = a boca */
 export const CopoCanudo: typeof CopoCanudoV = (p) => (arte2() ? <CopoCanudo2 {...p} /> : <CopoCanudoV {...p} />);
 const CopoCanudoV: React.FC<{ p: V3; b: V3 }> = ({ p, b }) => <Traco.Provider value={0.006}><TM geo={GEO.cyl} c="#dff6ff" p={[p[0], p[1] + 0.03, p[2]]} s={[0.1, 0.17, 0.1]} /><TM geo={GEO.cyl} c="#ff9f43" p={[p[0], p[1], p[2]]} s={[0.104, 0.1, 0.104]} noOl /><Seg a={[p[0], p[1] + 0.04, p[2]]} b={b} r={0.012} c="#38b45a" /></Traco.Provider>;
-/** a marca limpa que dois chinelos deixam no chão */
-export const Marca: React.FC<{ p: V3 }> = ({ p }) => <group position={p} rotation={[0, -PI / 2 + 0.12, 0]}>{[-0.075, 0.075].map((x) => <mesh key={x} position={[x, 0.012, 0]} rotation={[-PI / 2, 0, 0]} scale={[0.06, 0.132, 1]} material={toonM("#ffd9a0", "soft")} receiveShadow><circleGeometry args={[1, 32]} /></mesh>)}</group>;
+/** onde o chinelo ficava: a poeira em volta guardou a forma dos dois (a poeira some para fora; o meio é tábua limpa) */
+const PO_MARCA = (() => { let g: THREE.BufferGeometry | null = null; return () => { if (g) return g; const N = 96, M = 7, p: number[] = [], c: number[] = [], ix: number[] = []; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const a = (i / N) * 2 * PI, [x, z] = sola(a), v = j / M, r = 1 + v * (0.5 + 0.14 * Math.sin(a * 3 + 1) + 0.08 * Math.sin(a * 7)), gr = 0.8 + 0.2 * Math.sin(i * 12.9 + j * 78.2); p.push(x * (1 + (r - 1) * 1.7), 0, z * r); c.push(1, 0.9, 0.78, (j ? (1 - v) ** 1.3 * gr : 0.95) * 0.8); if (i < N && j < M) { const q = j * (N + 1) + i; ix.push(q, q + 1, q + N + 1, q + 1, q + N + 2, q + N + 1); } } g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(c, 4)); g.setIndex(ix); g.computeVertexNormals(); return g; }; })();
+const PO_M = new THREE.MeshStandardMaterial({ color: "#e9d3b4", roughness: 1, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+export const Marca: React.FC<{ p: V3 }> = ({ p }) => <group position={p} rotation={[0, -PI / 2 + 0.12, 0]}>{[-1, 1].map((k) => <mesh key={k} geometry={PO_MARCA()} material={PO_M} position={[k * 0.085, 0.012, k * 0.012]} rotation={[0, -0.06 * k, 0]} scale={[k * 1.3, 1, 1.3]} receiveShadow />)}</group>;
