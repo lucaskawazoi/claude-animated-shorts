@@ -19,6 +19,8 @@ import { P0, both } from "../v4/util-l2";
 import type { Cam, Ctx } from "../v4/palco";
 import type { Plano8 } from "./Ep";
 import { ENCOLHIDO, Gigante, KGIG } from "./gigante";
+import { duroG } from "./gigante-pano";
+import { Lugar, Muitos } from "./gigante-pe";
 import { Quarto8, Manta8 } from "./lugar-casa";
 import { Cabide, Escuro, Trovao } from "./medos";
 import { FILA, Fila, Medinho, NaFila, Pao, Um, largura } from "./medos2";
@@ -62,12 +64,16 @@ const rota = (s: number, vira = 0): { p: V3; ry: number } => { const a = ESQ + 2
 export const tique = (i: number, t: number) => 0.05 * Math.abs(Math.sin(t * (3.2 + 1.7 * rnd(i)) + i * 2.1));
 const naFila = (t: number, vira: (i: number) => number = () => 0, quica: (i: number) => number = () => 0) => (i: number) => { const q = rota(POS[i], vira(i)); return { p: [q.p[0], q.p[1] + tique(i, t) + quica(i), q.p[2]] as V3, ry: q.ry }; };
 
+/** o pó que o pé dele levanta do mato: abre em roda e assenta. `t` = segundos desde a pisada. Dá chão a ele nos planos de longe */
+const GOMO = new THREE.SphereGeometry(0.5, 14, 9);
+const PoGig: React.FC<{ p: V3; t: number; k?: number }> = ({ p, t, k = 1 }) => { if (t < 0 || t > 3.4) return null; const L: Lugar[] = [], ab = 1 - Math.exp(-t * 1.9), some = sm(0, 0.18, t) * sm(3.4, 1.7, t); for (let i = 0; i < 26; i++) { const a = i * 2.39996, R = mix(9, 30, ab) * (0.55 + 0.6 * rnd(i * 3)), e = mix(7, 15, ab) * (0.55 + 0.75 * rnd(i * 7)) * some * k; if (e < 0.05) continue; L.push({ p: new THREE.Vector3(p[0] + R * Math.cos(a), p[1] + 9 + 9 * ab * rnd(i * 5) - 0.25 * R * 0.4, p[2] + R * Math.sin(a)), q: new THREE.Quaternion(), s: [e * 1.3, e * 0.85, e * 1.2], c: ["#aab0dc", "#c3c8ea", "#9298cc"][i % 3] }); } return <Muitos geo={GOMO} mat={duroG("algodao", "#ffffff", { m: 0.9, cf: 0.1, nf: 0.2 })} L={L} max={26} sombra={false} />; };
+
 // 1.1 · do chão da avenida: você, pequeno; a silhueta estala o joelho, levanta e tapa a lua
 const a1 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-198.9, 0.42, -1.05], l: [-240, 11.4, -5.2], fov: 44 }, g = (u: number): S => ({ p: seq(u, [[0, [F.espanto, { np: -0.22, ...both([0.12, -0.92, 0.06], "aberta") }]], [0.95, { np: -0.34, sh: 0.4, ag: 0.05, ...both([0.24, -0.84, 0.0], "aberta") }, 0.4]]), w: { pos: EU1, ry: O } }); return { cam, foco: 7.4, faixa: 400, boke: 0, acesa: ESCURA, exp: 1.12, sombra: { p: EU1, r: 9 }, tremor: tremor(c.tt, [[0.3, 0.03], [0.85, 0.045]]),
   nos: <><Lua8 cam={cam.p} az={AZ} el={0.39} /><Go c={c} cam={cam} f={levanta} cai={c.tt - 0.7} /><Eu c={c} cam={cam} f={g} /></> }; };
 // 1.1b · da serra oposta: a cidade inteira e ele, em pé
 const a2 = (c: Ctx): SaidaC => { const u0 = T("1.1", "montanha") - T("1.1"), cam: Cam = { p: [-128 + 2.2 * c.tt, 33 + 0.8 * c.tt, 47], l: [-318, 48, -22], fov: 40 }; return { cam, faixa: 900, boke: 0, acesa: 0.24, exp: 1.42, tremor: tremor(c.tt, [[2.7 - u0, 0.03]]),
-  nos: <><Lua8 cam={cam.p} az={PI + 0.27} el={0.29} r={0.15} /><Go c={c} cam={cam} f={(u) => levanta(u + u0)} cai={c.tt + u0 - 0.7} /></> }; };
+  nos: <><Lua8 cam={cam.p} az={PI + 0.27} el={0.29} r={0.15} /><Go c={c} cam={cam} f={(u) => levanta(u + u0)} cai={c.tt + u0 - 0.7} /><PoGig p={levanta(3).w.pos} t={c.tt + u0 - 1.0} k={0.8} /></> }; };
 // 1.2 · «indo embora, de costas para você»: o primeiro passo, visto por cima do seu ombro
 const a3 = (c: Ctx): SaidaC => { const cam: Cam = { p: [-202.9, 0.72, -1.9], l: [-240, 14.2, -7.0], fov: 44 }, g = (u: number): S => ({ p: seq(u, [[0, [F.espanto, { np: -0.3, ...both([0.12, -0.92, 0.06], "aberta") }]], [0.5, { m1: [0.34, 0.0, 0.7], np: -0.34 }, 0.5]]), w: { pos: [EU1[0], Y, -3.5], ry: O - 0.12 } }); return { cam, foco: 3.8, faixa: 400, boke: 0, acesa: ESCURA, exp: 1.12, sombra: { p: EU1, r: 7 }, tremor: tremor(c.tt, [[0.85, 0.05]]),
   nos: <><Lua8 cam={cam.p} az={AZ + 0.12} el={0.42} r={0.15} /><Go c={c} cam={cam} f={(u) => caminha(4 + 13 * u)} mato={0.35} casas={7} /><Eu c={c} cam={cam} f={g} q={700} /></> }; };
@@ -87,8 +93,8 @@ const CAR: V3 = [-196.4, 0.03, -6.9];
 const a6 = (c: Ctx): SaidaC => { const u = c.tt - BAQUE, h = u < 0 ? 0 : Math.max(0, 3.4 * u - 5.4 * u * u), cam: Cam = { p: [-200.6, 1.35, -3.6], l: [-196.6, 1.62, -6.8], fov: 34 }; return { cam, foco: 5.2, faixa: 3, acesa: ESCURA + 0.15, exp: 1.15, sombra: { p: CAR, r: 6 }, tremor: tremor(c.tt, [[BAQUE, 0.06]]),
   nos: <><group position={[0, 0.09 * Math.max(0, kick(u, 14, 5)), 0]}><Peca nome="carro6" f={(o) => carro(o, 6)} p={CAR} r={[0, PI, 0.03 * kick(u, 18, 6)]} /></group><Gato p={[CAR[0] - 0.05, CAR[1] + 1.5 + h, CAR[2] + 0.1]} ry={-0.7} s={1.15} t={c.t} sus={u > 0 ? 1 : 0} dorme={u < 0} r={[0, -0.7, 0.35 * cl(h * 3)]} />{[0, 1, 2].map((i) => <Poeira key={i} p={[CAR[0] - 1 + i, 0.05, CAR[2] + 0.8]} t={u} s={0.25} />)}</> }; };
 // a cidade inteira, de cima, dá um pulo; as janelas começam a acender
-const a7 = (c: Ctx): SaidaC => { const u = c.tt - BAQUE, x = 60 + 13 * c.tt, h = u < 0 ? 0 : Math.max(0, 9 * u - 22 * u * u), cam: Cam = { p: [-104, 62 - h, 60], l: [-280, 32 - h, -18], fov: 46 }; return { cam, faixa: 900, boke: 0, acesa: mix(0.22, 0.6, sm(0.5, 1.4, u)), exp: 1.45, tremor: tremor(c.tt, [[BAQUE + 0.42, 0.06]]),
-  nos: <><Lua8 cam={cam.p} az={PI + 0.5} el={0.3} r={0.13} /><Go c={c} cam={cam} f={() => caminha(x)} mato={0.3} casas={5} /></> }; };
+const a7 = (c: Ctx): SaidaC => { const u = c.tt - BAQUE, x = 50 + 13 * c.tt, h = u < 0 ? 0 : Math.max(0, 9 * u - 22 * u * u), cam: Cam = { p: [-104, 62 - h, 60], l: [-280, 35 - h, -18], fov: 41 }; return { cam, faixa: 900, boke: 0, acesa: mix(0.22, 0.6, sm(0.5, 1.4, u)), exp: 1.45, tremor: tremor(c.tt, [[BAQUE + 0.42, 0.06]]),
+  nos: <><Lua8 cam={cam.p} az={PI + 0.5} el={0.3} r={0.13} /><Go c={c} cam={cam} f={() => caminha(x)} mato={0.3} casas={5} /><PoGig p={caminha(50 + 13 * BAQUE).w.pos} t={u} /></> }; };
 
 // 1.4 · a mão enorme do escuro fecha ao lado da sua orelha
 const RE = O + 0.12;
