@@ -5,7 +5,6 @@ import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { GilE, Mae, NoraE } from "../elenco/objetos-adultos";
 import { MochilaLia } from "../elenco/objetos";
 import { CARTEIRO, PADEIRO, PREFEITO, VARAL_ELA } from "../cidade/moradores";
-import { GUARDA } from "../v4/cena11";
 import { GuardaChuva } from "../v4/gente-fila";
 import { Tenis } from "../v4/ator";
 import { Pao } from "../v4/coisas-l3";
@@ -31,7 +30,7 @@ const U0 = 0.075, UF = 0.975;
 const CestoBebe: React.FC<{ u: (t: number) => number; t: number; cam: V3; t0: number; a?: (t: number) => number; ry?: (t: number) => number; pose?: (t: number) => PoseP; q?: number }> = ({ u, t, cam, t0, a = (x) => 0.07 * Math.sin(x * 3.1), ry = () => PI, pose, q }) => <><Cesto p={noVaral(u(t), t)} a={a(t)} /><Bebe3 at={sentaNoCesto((x) => fundo(u(x), x, a(x)), ry, pose)} t={t} cam={cam} t0={t0} q={q} /></>;
 /** quem estende a mão um segundo tarde, na prancha da janela. `passa` = segundo em que o cesto cruza a janela */
 type Janela = { d: Quem; u: number; y: number; passa: number; cara: PoseP };
-const JAN: Janela[] = [{ d: PREFEITO, u: 0.17, y: 8.45, passa: T.sai + 1.0, cara: F.susto }, { d: NoraE, u: 0.4375, y: 5.15, passa: T.dev + 0.6, cara: F.grito }, { d: GUARDA, u: 0.625, y: 3.35, passa: T.and + 0.7, cara: F.susto }];
+const JAN: Janela[] = [{ d: PREFEITO, u: 0.17, y: 8.45, passa: T.sai + 1.0, cara: F.susto }, { d: NoraE, u: 0.4375, y: 5.15, passa: T.dev + 0.6, cara: F.grito }, { d: BANCO, u: 0.625, y: 3.35, passa: T.and + 0.7, cara: F.susto }];
 const Ajuda: React.FC<{ j: Janela; t: number; cam: V3; t0: number }> = ({ j, t, cam, t0 }) => { const v = noVaral(j.u), x = v[0] - 1.05, k = (s: number) => sm(j.passa + 0.18, j.passa + 0.34, s); return <><Prancha x={x} y={j.y} z={v[2]} bal={0.05 * Math.sin((t - j.passa) * 11) * Math.exp(-Math.max(0, t - j.passa) * 2) * k(t)} /><Bon d={j.d} at={(s) => { const c = noVaral(j.u + 0.02, s); return parado([x + 0.02, j.y + 0.01, v[2]], PI / 2, () => ({ ...(k(s) > 0.2 ? j.cara : F.prosa), pp: 0.3 * k(s), cp: 0.35 * k(s), ny: -0.5 + 0.95 * sm(j.passa - 0.2, j.passa + 0.5, s), np: 0.1, m0: k(s) > 0.1 ? [0.05, 0.05, 1] : [-0.3, -0.4, 0.5], m1: [0.6, 0.3 * k(s) - 0.4, 0.2], h0: "aberta", h1: "aberta", ag: 0.2 * k(s) }), () => ({ w0: [[c[0] - 0.42, c[1] - 0.75, c[2]], k(s)] }))(s); }} t={t} cam={cam} t0={t0} seed={j.y} /></>; };
 const RuaBebe: React.FC<{ t: number; cam: V3; roupa?: number; povo?: "anda" | "grita" | "olha"; n?: number }> = ({ t, cam, roupa = 0, povo = "olha", n = 30 }) => <><PredioBebe cam={cam} t={t} /><Varal3 t={t} de={50} ate={50} /><Roupas t={t} sacode={roupa} /><Povo t={t} cam={cam} em={[-118, -31]} n={n} modo={povo} para={[-118, 3, -16]} /></>;
 const Estacionadas: React.FC<{ t: number }> = ({ t }) => <><Cabos f={FIO.lago} t={t} k={0.004} />{[1.35, -1.35].map((l, i) => { const q = noFio(FIO.lago, FIO.lago.L - 0.4, l); return <CarteiraFio key={i} p={q.p} ry={q.ry} i={i ? 0 : 3} bal={[0.04 * Math.sin(t * 2 + i), 0.03 * Math.sin(t * 1.7 + i)]} />; })}</>;
