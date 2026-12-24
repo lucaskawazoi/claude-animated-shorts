@@ -21,7 +21,7 @@ export const ROSTO: Rosto = {
     // parada: já decidiu. Boca firme, cantos para cima
     c.mc += 0.46 * calma; c.ms += 0.18 * calma; c.a0 -= 0.24 * calma; c.a1 -= 0.14 * calma; c.b0 -= 0.12 * calma; c.b1 += 0.1 * calma; c.gy += 0.12 * calma; c.la += 0.02 * calma;
     // sorriso com o rosto inteiro: a bochecha fecha o olho e a boca abre com dente, vão e gengiva
-    const tudo = sm(0.62, 0.86, w.ri) * (1 - sm(1.08, 1.2, c.o0)); vai(c, "o0", 0, tudo); vai(c, "o1", 0, tudo); vai(c, "fe", 1, sm(0.3, 0.8, tudo)); c.mo += 0.5 * tudo * (1 - c.mo) ** 1.5; c.te = Math.max(c.te, 0.6 * tudo); c.mw *= 1 + 0.3 * tudo * (1 - 1.1 * w.gar); c.my += 0.2 * w.gar; c.b0 += 0.2 * tudo; c.b1 += 0.2 * tudo;
+    const tudo = sm(0.62, 0.86, w.ri) * (1 - sm(1.08, 1.2, c.o0)); vai(c, "o0", 0, tudo); vai(c, "o1", 0, tudo); vai(c, "fe", 1, sm(0.3, 0.8, tudo)); c.mo += 0.5 * tudo * Math.max(0, 1 - c.mo) ** 1.5; c.te = Math.max(c.te, 0.6 * tudo); c.mw *= 1 + 0.3 * tudo * (1 - 1.1 * w.gar); c.my += 0.2 * w.gar; c.b0 += 0.2 * tudo; c.b1 += 0.2 * tudo;
     // susto: a boca maior do mundo, e adorando
     vai(c, "shk", 0.3 + 0.12 * medo, w.su); vai(c, "o0", 1.22, w.su); vai(c, "o1", 1.22, w.su); vai(c, "mo", 0.82, grande); vai(c, "mr", 0.35, su); vai(c, "mc", 0.7, su); vai(c, "mw", 0.86, su); vai(c, "te", 0.35, su); vai(c, "my", 0.42, grande); vai(c, "b0", 0.6, w.su); vai(c, "b1", 0.6, w.su); vai(c, "a0", 0.1, su); vai(c, "a1", 0.1, su);
     // raiva: beiço para fora e bochecha cheia
