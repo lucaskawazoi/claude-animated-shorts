@@ -66,8 +66,10 @@ export const topeteG = () => guarda("topete-cheio", () => { const g = new THREE.
 export const topeteF = () => guarda("topete-fino", () => new THREE.ExtrudeGeometry(topeteS(), { depth: 0.006, bevelEnabled: false }));
 /** O DESENHO DELA NO VIDRO EMBAÇADO: dois bonecos de palito de mãos dadas, ela de maria-chiquinha e ele, a quem falta o topete. É o topete que ela risca enquanto a câmera olha. Coordenada: [lado (+ = direita de quem olha de fora), altura] em metros, centro do vidro = 0 */
 type P2 = [number, number]; const TIR: P2 = [0.34, 0.05], TR = 0.13, TK = 0.64, LI: P2 = [0.7, -0.1], LR = 0.105, volta = (x: number, y: number, r: number, a = 0, b = 6.2832, n = 22): P2[] => Array.from({ length: n + 1 }, (_, i) => [x + r * Math.cos(a + ((b - a) * i) / n), y + r * Math.sin(a + ((b - a) * i) / n)] as P2);
+/** maria-chiquinha caída ao lado do rosto: em cima da cabeça lia como orelha de urso */
+const rabo = (s: number): P2[] => volta(0, 0, 1, 0, 6.2832, 14).map(([x, y]) => [LI[0] + s * (0.142 - 0.022 * y) + x * 0.032, LI[1] - 0.05 + y * 0.078]);
 const RISCOS: P2[][] = [volta(TIR[0], TIR[1], TR, 1.9, 1.9 + 6.2), [[0.34, -0.08], [0.335, -0.17], [0.34, -0.26]], [[0.27, -0.43], [0.34, -0.26], [0.42, -0.43]], [[0.17, -0.2], [0.34, -0.13], [0.52, -0.23]],
-  volta(LI[0], LI[1], LR, 0.4, 0.4 + 6.2), volta(LI[0] - 0.13, LI[1] + 0.07, 0.036, 0, 6.2, 12), volta(LI[0] + 0.13, LI[1] + 0.07, 0.036, 0, 6.2, 12), [[0.7, -0.205], [0.62, -0.35], [0.78, -0.35], [0.7, -0.205]], [[0.66, -0.35], [0.655, -0.43]], [[0.74, -0.35], [0.75, -0.43]], [[0.52, -0.23], [0.7, -0.25], [0.83, -0.17]],
+  volta(LI[0], LI[1], LR, 0.4, 0.4 + 6.2), rabo(-1), rabo(1), [[0.7, -0.205], [0.62, -0.35], [0.78, -0.35], [0.7, -0.205]], [[0.66, -0.35], [0.655, -0.43]], [[0.74, -0.35], [0.75, -0.43]], [[0.52, -0.23], [0.7, -0.25], [0.83, -0.17]],
   [[LI[0] - 0.036, LI[1] + 0.015], [LI[0] - 0.036, LI[1] - 0.005]], [[LI[0] + 0.036, LI[1] + 0.015], [LI[0] + 0.036, LI[1] - 0.005]], volta(LI[0], LI[1] - 0.022, 0.05, 3.6, 5.82, 8)];
 const CARA_DELE: P2[][] = [[[TIR[0] - 0.045, TIR[1] + 0.03], [TIR[0] - 0.045, TIR[1]]], [[TIR[0] + 0.045, TIR[1] + 0.03], [TIR[0] + 0.045, TIR[1]]], volta(TIR[0], TIR[1] - 0.02, 0.066, 3.55, 5.87, 10)], TOPO: P2[] = TOPETE.map(([x, y]) => [TIR[0] + x * TK, TIR[1] + TR + y * TK] as P2);
 /** ponto do topete em u (0..1): onde está o dedo dela */

@@ -29,12 +29,12 @@ export const ROTA: Parada[] = [
   { t: 20.6 + E, em: [21.6, 1.5, 24.4], olha: [49, 6.2, 39], nota: "o teatro inteiro" },
   { t: 20.8 + E, em: [31.4, 4.2, 30.2], olha: [48, 11.4, 40], nota: "o avô e a neta; o balde" },
   { t: 21.04 + E, em: [39.2, 11.8, 35.4], olha: [51.5, 15.4, 39.4], fov: 54 },
-  { t: 21.3 + E, em: [45.4, 16.0, 37.8], olha: [56, 16.2, 38.2], nota: "as seis notas" },
-  { t: 21.58 + E, em: [51.8, 16.4, 36.8], olha: [57, 16.1, 34.8], fov: 58, nota: "por dentro do ensaio" },
-  { t: 21.84 + E, em: [56.4, 15.7, 32.2], olha: [66, 13.6, 22.7], nota: "sai pela parede que falta" },
-  { t: 22.22 + E, em: [66.8, 11.2, 23.8], olha: [84, 5.4, 14.0], fov: 54, nota: "embaixo da estrela" },
-  { t: 22.62 + E, em: [79.2, 6.5, 16.6], olha: [100, 3.4, 5.5], nota: "os balões" },
-  { t: 23.0 + E, em: [92, 6, 12], olha: [140, 2, -16], fov: 52, nota: "avenida leste" },
+  { t: 21.32 + E, em: [45.4, 16.0, 37.8], olha: [56, 16.2, 38.2], nota: "as seis notas" },
+  { t: 21.76 + E, em: [51.8, 16.4, 36.8], olha: [57, 16.1, 34.8], fov: 58, nota: "por dentro do ensaio" },
+  { t: 22.2 + E, em: [56.4, 15.7, 32.2], olha: [66, 13.6, 22.7], nota: "sai pela parede que falta" },
+  { t: 22.62 + E, em: [66.8, 11.2, 23.8], olha: [84, 5.4, 14.0], fov: 54, nota: "embaixo da estrela" },
+  { t: 23.02 + E, em: [79.2, 6.5, 16.6], olha: [100, 3.4, 5.5], nota: "os balões" },
+  { t: 23.4 + E, em: [92, 6, 12], olha: [140, 2, -16], fov: 52, nota: "avenida leste" },
 ];
 /** quem age e quando. `dist` = a câmera chegou a tantos metros */
 export const DEIXAS: Deixa[] = [
