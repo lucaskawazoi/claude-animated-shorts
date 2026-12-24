@@ -9,6 +9,8 @@ import { CasaBebe as Casa } from "../pecas/servico/bebe";
 import { BebeSentado, CaraBebe } from "../pecas/servico/bebe-gente";
 import { Gente10 } from "./gente10";
 export const RB = ancora([84, 0.02, -60], 0);
+/** a mesma rua com o zero em cima da travessia elevada e da calçada (0,145): cenas 8 e 17, em que todo mundo está de pé na travessia (x até 1). No asfalto (x > 1), y = −0,125 */
+export const RB8 = ancora([84, 0.145, -60], 0);
 /** bocejo: olho fecha, boca em pé */
 export const BOC = { o0: 0.04, o1: 0.04, fe: 0, mo: 1, mr: 1, mc: 0, mw: 0.5, te: 0, b0: 0.95, b1: 0.95, a0: 0.5, a1: 0.5, np: -0.2 };
 export const ZF = -4.0, JB: V3 = [0, 2.0, ZF], SENTA: V3 = [0, 1.52, ZF + 0.12];

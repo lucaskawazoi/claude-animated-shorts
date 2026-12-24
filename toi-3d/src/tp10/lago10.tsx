@@ -1,6 +1,7 @@
 // A BEIRA DO LAGO no TP10: os dois no banco. Cenas 4, 10, 11e, 14 e 15 usam daqui.
 //   const eu = no("neto", (u) => seq(u, […])), vo = no("vo", (u) => seq(u, […]));   → `at` já sentado, com o pé no chão (o dele balança)
 //   nos: <><BeiraLago …/><Dupla c={c} cam={cam} eu={eu} vo={vo} /></>
+import { largo } from "./gente10";
 import React from "react";
 import { Cx, TM } from "./pecas10";
 import * as THREE from "three";
@@ -30,7 +31,7 @@ export const no = (quem: "vo" | "neto", pose: (u: number) => Pose, o: { x?: numb
   const pe = (i: 0 | 1): [V3, number] => { const s = i ? 1 : -1; if (quem === "vo") { const q = frente(s, 0.4 + 0.03 * i, 0); return [[q[0], chao(q[2]) + 0.005, q[2]], 1]; } const q = frente(s, 0.36 + bal * Math.sin(u * 2.1 + i * 2.2), 0); return [[q[0], TAMPO - 0.26 + 0.02 * Math.cos(u * 2.1 + i * 2.2), q[2]], 1]; };
   return { p: { ...p, f0: [0.02, 0.4, 0.5], f1: [0.02, 0.4, 0.5], pp: p.pp - 0.06 }, w: { pos: [x, TAMPO + 0.085 - quadril, ZQ], ry, k, wf0: pe(0), wf1: pe(1), ...(o.w?.(u) ?? {}) } }; };
 export const Dupla: React.FC<{ c: Ctx; cam: Cam; eu?: At10; vo?: At10; q?: [number, number]; dizEu?: [number, number]; dizVo?: [number, number]; cabecaEu?: React.ReactNode; /** voltas de cachecol: [dele, sua] */ cach?: [number, number] }> = ({ c, cam, eu, vo, q = [1400, 1400], dizEu, dizVo, cabecaEu, cach = [0, 0] }) => { const T = c.t - c.tt, fx = (a: At10): At10 => (t) => a(t - T); return (<>
-  {vo ? <Vivo d={VELHO} at={fx(vo)} t={c.t} t0={T} cam={cam.p} q={q[1]} seed={3} diz={dizVo} /> : null}{eu ? <Vivo d={HEROI} at={fx(eu)} t={c.t} t0={T} cam={cam.p} q={q[0]} seed={1} diz={dizEu} cabeca={cabecaEu} /> : null}{vo && cach[0] > 0 ? <Voltas10 s={vo(c.tt)} d={VELHO} v={cach[0]} /> : null}{eu && cach[1] > 0 ? <Voltas10 s={eu(c.tt)} v={cach[1]} /> : null}</>); };
+  {vo ? <Vivo d={VELHO} at={(t) => largo(fx(vo)(t), t, dizVo)} t={c.t} t0={T} cam={cam.p} q={q[1]} seed={3} /> : null}{eu ? <Vivo d={HEROI} at={(t) => largo(fx(eu)(t), t, dizEu)} t={c.t} t0={T} cam={cam.p} q={q[0]} seed={1} cabeca={cabecaEu} /> : null}{vo && cach[0] > 0 ? <Voltas10 s={vo(c.tt)} d={VELHO} v={cach[0]} /> : null}{eu && cach[1] > 0 ? <Voltas10 s={eu(c.tt)} v={cach[1]} /> : null}</>); };
 /** mão i de quem está em `s`, no mundo */
 export const maoDe = (d: Def, s: S10, i: 0 | 1): V3 => mundo(solve(d, s.p, s.w), i, 0.02);
 
@@ -51,7 +52,7 @@ export const Voltas10: React.FC<{ s: S10; d?: Def; v: number }> = ({ s, d = HERO
 /** o avô na bicicleta, em qualquer ponto: `s` = metros andados (pedal), saco de pão no guidão */
 export const Vem: React.FC<{ c: Ctx; cam: V3; /** saco de pão no guidão */ pao?: boolean; /** outra cara, outro corpo (memória) */ d?: Def; cara?: (u: number) => PoseP; /** a mão 1 vai a este ponto (mundo) */ mao?: V3; lanterna?: number; p: V3; ry: number; s: number; acena?: number; q?: number; diz?: [number, number] }> = ({ c, cam, p, ry, s, acena = 0, q = 900, diz, pao, d = VELHO, cara, mao, lanterna }) => { const a = s * 3.2, r = (x: number, y: number, z: number): V3 => [p[0] + x * Math.cos(ry) + z * Math.sin(ry), p[1] + y, p[2] - x * Math.sin(ry) + z * Math.cos(ry)], T = c.t - c.tt, W = corpoVo(r, s, ry, d);
   const at = (t: number) => { const u = t - T, k = acena * (0.5 + 0.5 * Math.sin(u * 9)); return { p: seq(u, [[0, [F.alegre, { fe: 0, o0: 0.9, o1: 0.9, mo: 0.1, cp: 0.24, np: -0.16 }, cara?.(u) ?? {}]]]), w: { ...W, w1: mao ? ([mao, 1] as [V3, number]) : acena > 0.5 ? ([[p[0] + 0.5, p[1] + 1.8 + 0.12 * k, p[2] + 0.1], 1] as [V3, number]) : W.w1 } }; };
-  return (<><BiciVo p={p} ry={ry} s={s} acesa={lanterna} />{pao ? <group position={r(0.3, 0.7, 0.36)} rotation={[0, ry, 0.06 * Math.sin(a)]}><Cx s={[0.2, 0.3, 0.14]} c="#e2b57c" rd={0.04} />{[-0.05, 0.02, 0.07].map((x, i) => <TM key={i} geo={GEO.capo} c="#e8a24a" p={[x, 0.2 + 0.03 * i, 0]} r={[0, 0, 0.2 * (i - 1)]} s={[0.07, 0.2, 0.07]} />)}</group> : null}<Vivo d={d} at={at} t={c.t} t0={T} cam={cam} q={q} seed={3} diz={diz} /></>); };
+  return (<><BiciVo p={p} ry={ry} s={s} acesa={lanterna} />{pao ? <group position={r(0.3, 0.7, 0.36)} rotation={[0, ry, 0.06 * Math.sin(a)]}><Cx s={[0.2, 0.3, 0.14]} c="#e2b57c" rd={0.04} />{[-0.05, 0.02, 0.07].map((x, i) => <TM key={i} geo={GEO.capo} c="#e8a24a" p={[x, 0.2 + 0.03 * i, 0]} r={[0, 0, 0.2 * (i - 1)]} s={[0.07, 0.2, 0.07]} />)}</group> : null}<Vivo d={d} at={(t) => largo(at(t), t, diz)} t={c.t} t0={T} cam={cam} q={q} seed={3} /></>); };
 // ---------------- o quadro ----------------
 export type Q10 = { cam: Cam; nos?: React.ReactNode; hora?: HoraLago; beira?: Partial<BeiraP>; luz?: React.ReactNode; k?: number; foco?: V3; faixa?: number; boke?: number; tremor?: [number, number, number]; vin?: number; sat?: number };
 /** uma `Saida` na beira do lago, com a arte nova, a luz e a névoa da hora */

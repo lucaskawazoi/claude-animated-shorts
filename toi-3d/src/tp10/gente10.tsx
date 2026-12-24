@@ -4,8 +4,8 @@ import type { Ctx, Cam } from "../v4/palco";
 import { MaletaMedico, MesinhaMedico, PlantaVizinha } from "../pecas/lojas/medico";
 import { Chapeu } from "../pecas/comida/chapeus";
 import { Sala } from "../pecas/casa/sala";
-import { Vivo } from "../v4/palco";
-import { Def, F, Pose, PoseP, World, solve } from "../v4/atuar";
+import { Vivo, voz } from "../v4/palco";
+import { Def, F, Pose, PoseP, World, fala as falaMotor, solve } from "../v4/atuar";
 import { V3, mix, sm } from "../v4/num";
 import { PADEIRO } from "../cidade/moradores";
 import { GIL } from "../v4/elenco";
@@ -21,8 +21,10 @@ export const MEDICO: Def = { ...PADEIRO, id: "medico10", pessoa: corpoTurma("med
 /** senta quem quiser onde quiser: `y` = altura do assento, `ry` = para onde olha (0 = câmera). Pé: no chão se alcança; senão balança */
 export const senta10 = (d: Def, pos: V3, ry: number, pose: Pose, o: { pe?: number; t?: number; w?: Partial<World>; chao?: number; k?: number } = {}): A10 => { const k = o.k ?? d.k, [x, y, z] = pos, q = (d.foot + d.leg * 0.985) * k, L = o.pe ?? 0.3, ch = o.chao ?? 0, t = o.t ?? 0, f = (s: number, i: number): [V3, number] => { const a = s * d.hip * 1.1 * k, b = 0.03 * Math.sin(t * 2.1 + i * 2.2), yy = Math.max(ch + d.foot * k, y - 0.27); return [[x + a * Math.cos(ry) + (L + b * (yy > ch + d.foot * k ? 1 : 0)) * Math.sin(ry), yy, z - a * Math.sin(ry) + (L + b) * Math.cos(ry)], 1]; };
   return { p: { ...pose, f0: [0.02, 0.4, 0.5], f1: [0.02, 0.4, 0.5], pp: pose.pp - 0.06 }, w: { pos: [x, y + 0.085 - q, z], ry, k, wf0: f(-1, 0), wf1: f(1, 1), ...(o.w ?? {}) } }; };
+/** quem fala (`t` e `diz` no relógio do filme): a boca do motor abre alta e estreita, sobe até o nariz e grita numa fala mansa. Aqui a voz abre até a metade, a boca fica mais larga e o canto cai menos. O `Vivo` não recebe `diz` */
+export const largo = (s: A10, t: number, diz?: [number, number]): A10 => { if (!diz || t < diz[0] || t > diz[1]) return s; const p = s.p, k = sm(0, 0.12, t - diz[0]) * sm(0, 0.12, diz[1] - t), v = voz(t); return { ...s, p: falaMotor({ ...p, mw: mix(p.mw, Math.max(p.mw, 0.8), k), mc: mix(p.mc, Math.max(p.mc, -0.3), k), mr: mix(p.mr, Math.min(p.mr, 0) - 0.2, k) }, v < 0.04 ? 0 : 0.05 + 0.42 * Math.min(1, v), t * 21) }; };
 /** mais curto: mesma assinatura do `Vivo`, com o relógio do plano */
-export const Ator: React.FC<{ d: Def; at: (u: number) => A10; c: Ctx; cam: Cam; q?: number; seed?: number; diz?: [number, number]; cabeca?: React.ReactNode }> = ({ d, at, c, cam, q = 1200, seed = 1, diz, cabeca }) => { const T = c.t - c.tt; return <Vivo d={d} at={(t) => at(t - T)} t={c.t} t0={T} cam={cam.p} q={q} seed={seed} diz={diz} cabeca={cabeca} />; };
+export const Ator: React.FC<{ d: Def; at: (u: number) => A10; c: Ctx; cam: Cam; q?: number; seed?: number; diz?: [number, number]; cabeca?: React.ReactNode }> = ({ d, at, c, cam, q = 1200, seed = 1, diz, cabeca }) => { const T = c.t - c.tt; return <Vivo d={d} at={(t) => largo(at(t - T), t, diz)} t={c.t} t0={T} cam={cam.p} q={q} seed={seed} cabeca={cabeca} />; };
 export { AVO, F, HEROI };
 export type { PoseP };
 

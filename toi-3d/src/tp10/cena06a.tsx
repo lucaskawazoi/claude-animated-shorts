@@ -93,7 +93,7 @@ const HX = -96.7, HZ = 22.0, SENTO: V3 = [HX, 0.45, HZ], OP: V3 = [-97.95, Y0, H
 const CARA = (bags: number, o: PoseP = {}): PoseP => ({ ...F.neutro, o0: 0.92, o1: 0.92, la: 0.25, b0: -0.2, b1: 0.12, a0: -0.28, a1: -0.12, mc: 0.15, ms: 0.6, mw: 0.5, bags, tu: 0, m0: [0.04, -0.72, 0.46], m1: [0.04, -0.72, 0.46], ...o });
 const eu = (c: Ctx, cam: Cam, pose: (u: number) => Pose, q = 1500, cabeca?: React.ReactNode): React.ReactNode => <Firme key="eu" c={c} cam={cam} q={q} d={HEROI} cabeca={cabeca} at={(u) => senta10(HEROI, SENTO, -PI / 2, pose(u), { t: u, chao: Y0 })} />;
 const FILA: Def[] = [PASSANTES[4], CARTEIRO, PASSANTES[6], TURMA[7], VARAL_ELA, DORRY, PINTOR, TURMA[0], PASSANTES[3], BROGY, CORREDORA, TURMA[8], PASSANTES[7], TURMA[4], PASSANTES[2]];
-const TRILHO: [number, number][] = [[-99.35, 22.0], [-101.3, 22.05], [-101.95, 21.3], [-101.95, 8.0], [-101.2, 6.9], [-86, 6.5]];
+const TRILHO: [number, number][] = [[-99.35, 22.0], [-101.3, 22.05], [-101.95, 21.3], [-101.95, 8.0], [-101.2, 6.4], [-98, 5.7], [-86, 5.6]];
 /** ponto `s` metros atrás do primeiro da fila, e para onde ele olha (o da frente) */
 const naFila = (s: number): [V3, number] => { let r = s; for (let i = 0; i + 1 < TRILHO.length; i++) { const [a, b] = [TRILHO[i], TRILHO[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (r <= L || i + 2 === TRILHO.length) { const k = r / L; return [[mix(a[0], b[0], k), Y0, mix(a[1], b[1], k)], Math.atan2(a[0] - b[0], a[1] - b[1])]; } r -= L; } return [[0, 0, 0], 0]; };
 /** gente esperando a vez: cada um espia, boceja engolido, troca o pé; longe da câmera o boneco se simplifica */

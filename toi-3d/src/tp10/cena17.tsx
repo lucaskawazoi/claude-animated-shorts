@@ -24,7 +24,7 @@ import type { SaidaC } from "../cidade/cena";
 import { POSTURA_RIVAL, TADEU } from "../elenco/rivais";
 import { RelogioXadrez } from "../pecas/roupa/rivais";
 import { BOMBEIROS, CARTEIRO, PADEIRO, VARAL_ELA } from "../cidade/moradores";
-import { CasaBebe, RB } from "./rua10";
+import { CasaBebe, RB8 } from "./rua10";
 import { BATENTE, Lapis10, LuzVao, NoBatente } from "./coisas10";
 import { maoDe } from "./lago10";
 import { BolinhoChuva } from "./miudos10";
@@ -46,7 +46,7 @@ const LP: V3 = [0.06, 0, -0.52];
 const atras = (i: number, sopro: number) => (u: number): A10 => { const q = cl((u - sopro) / 0.3), X = [-0.72, 0.78, 1.25][i]; return { p: soma(seq(u, [[0, [F.sorriso, { ny: -0.2 * Math.sign(X), gx: -0.4 * Math.sign(X), gy: -0.4 }]], [sopro + 0.05, [F.susto, { sweat: 0, shk: 0, np: -0.2, mo: 0.4, sh: 0.4 }], 0.08], [sopro + 0.5, [F.alegre, { np: -0.05 }], 0.25]]), { np: -0.18 * q * (1 - cl((u - sopro - 0.4) / 0.4)) }), w: { pos: [X, 0, [-1.0, -0.95, -1.35][i]], ry: -0.35 * Math.sign(X) } }; };
 const Povo17: React.FC<{ c: Ctx; cam: Saida["cam"]; sopro: number }> = ({ c, cam, sopro }) => { const v = Math.max(0, c.tt - sopro - 0.04) * 0.9; return <><Ator d={VELHO} at={atras(0, sopro)} c={c} cam={cam} q={900} seed={3} cabeca={<Chapeu17 c="#2f8fe0" voa={v} lado={-1} />} /><Ator d={MEDICO} at={atras(1, sopro)} c={c} cam={cam} q={900} seed={7} cabeca={<Chapeu17 c="#ffc52e" voa={v * 0.9} />} /><Ator d={TEO} at={(u) => { const a = atras(2, sopro)(u); return { ...a, w: { ...a.w, pos: [1.35, 0, -0.35], ry: -0.9 } }; }} c={c} cam={cam} q={900} seed={4} cabeca={<Chapeu17 c="#38a05a" voa={v * 1.1} lado={-1} />} /></>; };
 // ================ A RUA (17n) · a MESMA rua, as MESMAS lentes da cena 8 em que todos passaram reto por ele (`cena08.tsx`), agora de manhã. `E8` = onde ele abriu os braços à toa; `H` = um passo para o lado ================
-const E8: V3 = [-1.6, 0, -0.5], H: V3 = [-1.6, 0, 0.5], DE_DIA = { cidade: true, hora: 8.4, sem: ["transito", "passeio", "avenida"], lugar: RB };
+const E8: V3 = [-1.6, 0, -0.5], H: V3 = [-1.6, 0, 0.5], DE_DIA = { cidade: true, hora: 8.4, sem: ["transito", "passeio", "avenida"], lugar: RB8 };
 const rua17 = (c: Ctx, cam: Saida["cam"], nos: React.ReactNode, o: Partial<SaidaC> = {}): SaidaC => ({ arte: 2, cam, foco: 3.5, faixa: 2, boke: 1, ...o, nos: <>{nos}<CasaBebe c={c} cam={cam} luz={0} q={500} bebe={() => ({ ri: 0.8, gy: -0.4 })} mae={() => seq(0, [[0, [F.sorriso, { gy: -0.4, gx: -0.2 }]]])} /></> });
 const POVO: any[] = [TEO, LIA, NoraE, PADEIRO, DUDA, GilE, CARTEIRO, BOMBEIROS[0], VARAL_ELA, BOMBEIROS[2]];
 /** a mesma gente da cena 8; a cara é que é outra: dormiram */
