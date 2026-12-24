@@ -2,5 +2,7 @@
 import React from "react";
 import { FIM3, TODOS3 } from "./Ep3";
 import { Filme3, emCena } from "./palco3";
+import { ACUSA } from "../cidade/ar";
 const seg = (x: string) => { const [id, u] = x.split("@"), i = TODOS3.findIndex((p) => p.id === id); if (i >= 0) return TODOS3[i].t0 + ((TODOS3[i + 1]?.t0 ?? FIM3) - TODOS3[i].t0) * Number(u ?? 0.5); const n = Number(id); if (Number.isNaN(n)) throw new Error("plano não existe: " + id); return n; };
-export const estudio = (ids: string[], o: { arte?: 1 | 2; hoje?: number }) => ids.flatMap((x) => (o.hoje ? [1, 2] : [o.arte ?? 2]).map((v) => { const arte = v as 1 | 2, t = seg(x), id = `${emCena(TODOS3, t)[0].id} ${t.toFixed(1)} a${v}`; return { id, s: () => { throw new Error("o filme tem tela própria"); }, tela: (_w: number, _h: number, leve: boolean) => <Filme3 planos={TODOS3} lista={[t]} arte={arte} leve={leve} /> }; }));
+/** `peso:01b@0.6` escreve no registro quantos triângulos cada grupo põe na tela e na sombra */
+export const estudio = (ids: string[], o: { arte?: 1 | 2; hoje?: number }) => ids.map((x) => (x.startsWith("peso:") ? ((ACUSA.v = 2), x.slice(5)) : x)).flatMap((x) => (o.hoje ? [1, 2] : [o.arte ?? 2]).map((v) => { const arte = v as 1 | 2, t = seg(x), id = `${emCena(TODOS3, t)[0].id} ${t.toFixed(1)} a${v}`; return { id, s: () => { throw new Error("o filme tem tela própria"); }, tela: (_w: number, _h: number, leve: boolean) => <Filme3 planos={TODOS3} lista={[t]} arte={arte} leve={leve} /> }; }));
