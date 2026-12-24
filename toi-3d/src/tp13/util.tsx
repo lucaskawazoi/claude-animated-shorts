@@ -7,6 +7,7 @@ import { LuzQuarto } from "../v4/quarto";
 import { Dir } from "../v4/luz";
 import { V3, mix } from "../v4/num";
 import { Ambiente } from "../pecas/luz";
+import { LUME, PELE } from "../pecas/materia";
 import { Quarto, QuartoP } from "../pecas/quarto/quarto";
 import { LuzSala, LuzSalaDia, Sala, SalaP } from "../pecas/casa/sala";
 import { Cozinha } from "../pecas/cozinha/sala";
@@ -18,12 +19,14 @@ export const FIM13 = TEMPOS.fim + 4;
 /** plano do filme: o de sempre ou, com `cidade`, o da cidade (hora, lugar, sem, semGente, some, deixas: `src/cidade/USO.md`) */
 export type Plano13 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; some?: string[]; deixas?: Record<string, number>; marcas?: string[]; fr: [number, number][] };
 /** `[id, f, opções]`: o começo do plano vem da voz (`tempos.json`, gerado por linha/tp13/tempos-planos.py). Um id com ponto (`06d.2`) é um corte a mais dentro do plano: diga `em` = segundos depois do começo dele */
-export const cena = (L: [string, (c: Ctx) => SaidaC, (Partial<Plano13> & { em?: number })?][]): Plano13[] => L.map(([id, f, o = {}]) => { const { em = 0, ...r } = o, b = id.split(".")[0]; if (T0[b] === undefined) throw new Error("plano sem tempo: " + id); return { id, t0: T0[b] + em, f, fr: frases(b), ...r }; });
+export const cena = (L: [string, (c: Ctx) => SaidaC, (Partial<Plano13> & { em?: number })?][]): Plano13[] => L.map(([id, f, o = {}]) => { const { em = 0, ...r } = o, b = id.split(".")[0]; if (T0[b] === undefined) throw new Error("plano sem tempo: " + id); if (r.sem?.includes("passeio")) r.semGente = [...(r.semGente ?? []), "passeio-leste", "passeio-oeste"]; /* gente solta que a cidade ganhou depois: passava colada na câmera */ return { id, t0: T0[b] + em, f, fr: frases(b), ...r }; });
 /** as frases do plano, em segundos desde o começo dele: `frases("02i")[1][0]` = quando a segunda frase começa */
 export const frases = (id: string): [number, number][] => (FR[id] ?? []).map(([a, b]) => [a - T0[id], b - T0[id]]);
 /** começo da frase `i` do plano, em segundos do plano */
 export const fala = (id: string, i = 0) => frases(id)[i][0];
 
+/** segundos entre o começo de dois planos da voz */
+export const entre = (a: string, b: string) => T0[b] - T0[a];
 /** começo da palavra, em segundos do plano: `dito("03d", "pedra")`; a segunda vez que ela aparece, `dito("03d", "pedra", 1)` */
 export const dito = (id: string, palavra: string, n = 0) => { const L = (TEMPOS.p as unknown as Record<string, [number, string][]>)[id].filter(([, w]) => w === palavra.toLowerCase()); if (!L[n]) throw new Error(`«${palavra}» não está em ${id}`); return L[n][0] - T0[id]; };
 
@@ -35,9 +38,11 @@ export const K8 = 0.86, K11 = 1;
 export const PRACA = ancora([-56, 0.11, 56], Math.PI / 2);
 
 type O = Partial<Saida> & { alvo?: V3; r?: number };
+/** a exposição do rosto e de onde vem a luz dele: sem isto, na luz forte a pele estoura em branco de papel */
+export const Pele: React.FC<{ x: number; q?: number; de: V3 }> = ({ x, q = 1, de }) => { PELE.value.set(x, 1, q); LUME.value.set(...de, 1); return null; };
 /** a sala deles (planta em pecas/casa/planta-sala.ts); `ab` = abajur 0..1; `dia` = manhã */
 export const naSala = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { sala?: Partial<SalaP>; dia?: boolean; ab?: number } = {}): Saida => { const { sala, dia, ab = 1, alvo, r = 2.6, ...s } = o, L = dia ? LuzSalaDia : LuzSala; return { arte: 2, vin: 0.3, ao: 0.25, cam, luz: <L alvo={alvo ?? cam.l} r={r} {...(dia ? {} : { ab })} />, nos: <><Sala t={c.t} cam={cam.p} dia={dia} ab={dia ? 0 : ab} chuva={0} semPolt semCesta semCao {...sala} />{nos}</>, ...s } as Saida; };
 /** a cozinha; planta em pecas/cozinha/planta.ts */
-export const naCozinha = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { coz?: Partial<React.ComponentProps<typeof Cozinha>>; dia?: number } = {}): Saida => { const { coz, dia = 1, alvo, r = 2.8, ...s } = o; return { arte: 2, vin: 0.25, ao: 0.25, cam, luz: <><hemisphereLight args={["#fff0dc", "#d8906c", 1.25]} /><Dir dir={[-0.35, 0.9, 0.7]} alvo={alvo ?? cam.l} c="#ffe9c4" i={1.7} r={r} far={16} sombra mole={0.3} /><Ambiente a={dia ? "manha" : "neutro"} i={0.4} /></>, nos: <><Cozinha t={c.t} dia={dia} hora={6} semVapor {...coz} />{nos}</>, ...s }; };
+export const naCozinha = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { coz?: Partial<React.ComponentProps<typeof Cozinha>>; dia?: number } = {}): Saida => { const { coz, dia = 1, alvo, r = 2.8, ...s } = o; return { arte: 2, vin: 0.25, ao: 0.25, cam, luz: <><Pele x={0.86} q={0.5} de={[-0.6, 2.6, 4.5]} /><hemisphereLight args={["#ffeedd", "#d8906c", 0.92]} /><Dir dir={[-0.35, 0.9, 0.7]} alvo={alvo ?? cam.l} c="#ffe0b0" i={1.4} r={r} far={16} sombra mole={0.3} /><Ambiente a={dia ? "manha" : "neutro"} i={0.4} /></>, nos: <><Cozinha t={c.t} dia={dia} hora={6} semVapor {...coz} />{nos}</>, ...s }; };
 /** o quarto dos dois; medidas em pecas/quarto/medidas.ts */
-export const noQuarto = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { q?: Partial<QuartoP>; hora?: "manha" | "noite" } = {}): Saida => { const { q, hora = "noite", alvo, r = 2.6, ...s } = o; return { arte: 2, vin: 0.3, ao: 0.3, cam, luz: <><LuzQuarto hora={hora} alvo={alvo ?? cam.l} r={r} /><Ambiente a={hora === "manha" ? "neutro" : "noite"} /></>, nos: <><Quarto t={c.t} hora={hora} {...q} />{nos}</>, ...s }; };
+export const noQuarto = (c: Ctx, cam: Cam, nos: React.ReactNode, o: O & { q?: Partial<QuartoP>; hora?: "manha" | "noite" } = {}): Saida => { const { q, hora = "noite", alvo, r = 2.6, ...s } = o; return { arte: 2, vin: 0.3, ao: 0.3, cam, luz: <>{hora === "noite" ? <><Pele x={0.9} de={[-2.6, 1.9, 1.6]} /><hemisphereLight args={["#8f98ee", "#8a6496", 0.8]} /><Dir dir={[-0.35, 0.9, 0.95]} alvo={alvo ?? cam.l} c="#ffd6ac" i={1.0} r={r} far={16} sombra mole={0.3} /></> : <LuzQuarto hora={hora} alvo={alvo ?? cam.l} r={r} />}<Ambiente a={hora === "manha" ? "neutro" : "noite"} /></>, nos: <><Quarto t={c.t} hora={hora} {...q} />{nos}</>, ...s }; };

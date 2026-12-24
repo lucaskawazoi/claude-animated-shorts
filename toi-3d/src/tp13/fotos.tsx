@@ -4,8 +4,9 @@ import { fonteVoz, type Plano } from "../v4/palco";
 import { FilmeCidade, PlanoC } from "../cidade/cena";
 import { FIM13, TODOS13 } from "./Ep";
 import type { Plano13 } from "./util";
-export const fotosDe = (T: Plano13[]) => (ids: string[], o: { arte?: 1 | 2 } = {}) => ids.map((x) => { const [id, u = "0.5"] = x.split("@"), i = T.findIndex((p) => p.id === id), p = T[i]; if (!p) throw new Error("plano não existe: " + id); const d = (T[i + 1]?.t0 ?? p.t0 + 2) - p.t0, tt = u[0] === "s" ? Number(u.slice(1)) : d * Number(u); fonteVoz.v = [];
+export const fotosDe = (T: Plano13[]) => (ids: string[], o: { arte?: 1 | 2 } = {}) => ids.map((x) => { const [id, u = "0.5"] = x.split("@"), i = T.findIndex((p) => p.id === id), p = T[i]; if (!p) throw new Error("plano não existe: " + id); const d = (T[i + 1]?.t0 ?? p.t0 + 2) - p.t0, tt = u[0] === "s" ? Number(u.slice(1)) : Math.min(6, d) * Number(u); /* a fração conta 6 s no máximo, como no modo filme */ fonteVoz.v = [];
   if (!p.cidade) return { id: x, s: () => ({ ...p.f({ t: p.t0 + tt, tt, d, f: Math.round(tt * 25) }), arte: o.arte ?? 2 }) };
   return { id: x, s: () => { throw new Error("a cidade tem tela própria"); }, tela: (_w: number, _h: number, leve: boolean) => <FilmeCidade planos={T as unknown as PlanoC[]} fim={FIM13} leve={leve} lista={[p.t0 + tt]} hora={9} /> }; }) as any;
+(globalThis as any).__planos = TODOS13.map((p) => [p.id, p.t0]); // o modo filme pergunta à página
 export const estudio = fotosDe(TODOS13);
 void (0 as unknown as Plano);

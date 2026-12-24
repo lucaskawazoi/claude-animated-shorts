@@ -16,7 +16,7 @@ import { MochilaLia } from "../elenco/objetos";
 import { Confete } from "../pecas/festa/festa";
 import { PataQ, QUASE, Quase as Cao } from "../pecas/cachorro/quase";
 import { mat } from "../pecas/materia";
-import { P } from "../pecas/formas";
+import { Caixa, P } from "../pecas/formas";
 import { GEO } from "../v4/malha";
 import { Povo, Quase, Quem, feliz, seco } from "./capa";
 import { Colo } from "./colo";
@@ -34,7 +34,7 @@ const Gil: React.FC<{ t: number; cam: V3; keys: any[]; w?: any; q?: number }> = 
 export const ESCREVE = { m0: [0.02, -0.28, 0.6] as V3, h0: "aberta" as const, m1: [-0.02, -0.18, 0.62] as V3, h1: "pinca" as const, np: 0.25, gy: -0.6 };
 /** o lápis no papel, em cheio: folha deitada na prancheta */
 export const papel = (c: Ctx, risca: number, alto: number, nos?: React.ReactNode, quebra = 0): Saida => { const q = pontaRisco(risca), cam: Cam = { p: [q[0] + 0.03, 0.17, q[2] + 0.2], l: [q[0] - 0.005, 0.012, q[2] - 0.005], fov: 26 };
-  return { arte: 2, vin: 0.35, ao: 0.3, cam, foco: [q[0], 0.01, q[2]], faixa: 0.05, boke: 1.4, fundo: "#f4d9a8", luz: <><hemisphereLight args={["#fff2dc", "#d8a06c", 1.3]} /><Dir dir={[-0.5, 0.75, 0.3]} alvo={[0, 0, 0]} c="#ffe9c4" i={2.2} r={0.4} far={4} sombra mole={0.3} /><Ambiente a="manha" i={0.4} /></>, nos: <><Pagina risca={risca} /><LapisP p={[q[0], q[1] + alto, q[2]]} r={[-0.5 + 0.05 * Math.sin(c.t * 31) * (risca > 0 ? 0 : 1), 0, -0.45]} />{quebra ? <P geo={GEO.sphL} p={[q[0] + 0.012 * quebra, 0.012 + 0.03 * quebra - 0.03 * quebra * quebra, q[2] - 0.02 * quebra]} s={[0.004, 0.003, 0.003]} m="borracha" c="#2b2a38" /> : null}{nos}</> } as Saida; };
+  return { arte: 2, vin: 0.35, ao: 0.3, cam, foco: [q[0], 0.01, q[2]], faixa: 0.05, boke: 1.4, fundo: "#f4d9a8", luz: <><hemisphereLight args={["#fff2dc", "#d8a06c", 1.3]} /><Dir dir={[-0.5, 0.75, 0.3]} alvo={[0, 0, 0]} c="#ffe9c4" i={2.2} r={0.4} far={4} sombra mole={0.3} /><Ambiente a="manha" i={0.4} /></>, nos: <><Caixa p={[q[0], -0.2, q[2]]} s={[3, 0.04, 3]} m="concreto" c="#b9a79c" /><Pagina risca={risca} /><LapisP p={[q[0], q[1] + alto, q[2]]} r={[-0.5 + 0.05 * Math.sin(c.t * 31) * (risca > 0 ? 0 : 1), 0, -0.45]} />{quebra ? <P geo={GEO.sphL} p={[q[0] + 0.012 * quebra, 0.012 + 0.03 * quebra - 0.03 * quebra * quebra, q[2] - 0.02 * quebra]} s={[0.004, 0.003, 0.003]} m="borracha" c="#2b2a38" /> : null}{nos}</> } as Saida; };
 const cima = { ...F.espanto, ...seco, np: -0.35, gy: 0.75 };
 
 const p10b1 = (c: Ctx): SaidaC => { const cam: Cam = { p: [0.62 - 0.03 * c.tt, 0.32, 1.65], l: [0.02, 0.32, 0.5], fov: 24 }; return praca(c, cam, COM_COLO(c, cam.p, {}, { ag: 0.24 + 0.02 * Math.sin(c.tt * 31) }), { foco: [0.1, 0.3, 0.6], faixa: 0.6, boke: 2 }); };
