@@ -21,7 +21,7 @@ export const A = (id: string) => FR[id].a, Z = (id: string) => FR[id].b;
 /** começo da palavra dentro da frase: W("1.4", "dezesseis"); `n` = a n-ésima vez que ela aparece (de 0) */
 export const W = (id: string, pal: string, n = 0) => { const lim = (s: string) => s.toLowerCase().replace(/[^\p{L}]/gu, ""), L = FR[id].p.filter((x) => lim(x[0]) === lim(pal)); if (!L[n]) throw new Error(`palavra «${pal}» não está na frase ${id}`); return L[n][1]; };
 /** plano do filme: o de sempre ou, com `cidade`, o da cidade (hora, lugar, sem, semGente, some, deixas: `src/cidade/USO.md`). `t0` é absoluto, no relógio do filme */
-export type Plano11 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; some?: string[]; deixas?: Record<string, number>; marcas?: string[] };
+export type Plano11 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; some?: string[]; deixas?: Record<string, number>; marcas?: string[]; /** segundos a mais no relógio da rua, para ninguém atravessar o boneco (pedestres.tsx) */ atraso?: number };
 /** `[id, t0, f, opções]` */
 export const cena = (L: [string, number, (c: Ctx) => SaidaC, Partial<Plano11>?][]): Plano11[] => L.map(([id, t0, f, o = {}]) => ({ id, t0, f, ...o }));
 
