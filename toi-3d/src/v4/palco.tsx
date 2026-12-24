@@ -17,6 +17,7 @@ import { ARTE, poeArte } from "../pecas/arte";
 import { Magro } from "../pecas/magro";
 import { Ambiente } from "../pecas/luz";
 import { LUME, PELE, TETO, useTexturas } from "../pecas/materia";
+import { CABELO } from "../pecas/cabelo";
 import { Limpa } from "../cidade/ar";
 
 export type Cam = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
@@ -47,7 +48,7 @@ const Curva: React.FC<{ a: number }> = ({ a }) => { const fx = React.useMemo(() 
 const rebate = (p: any) => { if (!p || p.comRebate) return; p.comRebate = true; const faz = p.configureEffectCompositer.bind(p), troca = () => { const m = p.effectCompositerQuad.material; m.fragmentShader = m.fragmentShader.replace("void main() {", "vec3 rebate(float a, vec3 c) { c = clamp(c * 1.3, 0., 1.); return max(vec3(a), ((a * (2.0404 * c - .3324) - 4.7951 * c + .6417) * a + 2.7552 * c + .6903) * a); }\n    void main() {").replace(/mix\(sceneTexel\.rgb, aoApplied, 1\.0 - finalAo\)/g, "mix(aoApplied, sceneTexel.rgb, rebate(finalAo, sceneTexel.rgb))"); m.needsUpdate = true; };
   p.configureEffectCompositer = (...a: any[]) => { faz(...a); troca(); }; troca(); };
 /** começa cada plano sem luz própria de rosto. Só ao montar: a luz do lugar pode ser constante (`const luz = <LuzX />`) e o React não a refaz; zerar a cada quadro apagava o tom do rosto do 2º quadro em diante */
-const Zera: React.FC = () => { React.useMemo(() => { PELE.value.set(1, 0, 0); LUME.value.w = 0; }, []); return null; };
+const Zera: React.FC = () => { React.useMemo(() => { PELE.value.set(1, 0, 0); LUME.value.w = 0; CABELO.value.set(1, 0); }, []); return null; };
 /** `leve` = prévia: sem oclusão nem desfoque. `fixa` = a mesma tela para todos os planos (o navegador não recompila tudo a cada corte): só para conferência */
 export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: boolean; w: number; h: number }> = ({ s, chave, leve, fixa, w, h }) => {
   const temTx = useTexturas(s.arte === 2); poeArte(s.arte ?? 1); const a2 = s.arte === 2; TETO.value = a2 ? 1 : 0; chave = `${chave}|${ARTE.v}`;
