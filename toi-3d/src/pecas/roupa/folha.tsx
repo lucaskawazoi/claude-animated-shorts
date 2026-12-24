@@ -18,7 +18,7 @@ export const quat = (e: { lado: THREE.Vector3; cima: THREE.Vector3; fora: THREE.
 // ---------------- relevo em metros ----------------
 const pronto = new WeakSet<THREE.Material>(), CHAO = THREE.ShaderChunk.bumpmap_pars_fragment.replace("normalize( dFdx( surf_pos.xyz ) )", "dFdx( surf_pos.xyz )").replace("normalize( dFdy( surf_pos.xyz ) )", "dFdy( surf_pos.xyz )");
 /** `alto` = quanto o branco do desenho de relevo fica acima do preto, em metros do filme; `pelo` = [força, cor] da penugem (o padrão é branco, e lava a cor) */
-export const relevo = (m: THREE.MeshPhysicalMaterial, alto: number, pelo?: [number, string]) => { if (pronto.has(m)) return m; pronto.add(m); m.bumpScale = alto; if (pelo) { m.sheen = pelo[0]; m.sheenColor.set(pelo[1]); m.sheenRoughness = 0.55; }
+export const relevo = (m: THREE.MeshPhysicalMaterial, alto: number, pelo?: [number, string]) => { if (pronto.has(m)) return m; pronto.add(m); m.bumpScale = alto; if (pelo) { m.sheen = pelo[0]; m.sheenColor.set(pelo[1]); m.sheenRoughness = 0.55; m.specularIntensity = 0.3; } // pano não brilha
   const a = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (s, r) => { a.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("#include <bumpmap_pars_fragment>", CHAO); }; m.customProgramCacheKey = () => `${k()}|rl`; return m; };
 /** cor e relevo do mesmo desenho; `max` = maior lado em pontos */
 export const dupla = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void, max = 2048) => { const a = desenho(`fl-${k}`, w, h, ppu, f(false), max), b = desenho(`flr-${k}`, w, h, ppu, f(true), max); b.colorSpace = THREE.NoColorSpace; for (const t of [a, b]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; } return { map: a, bump: b }; };

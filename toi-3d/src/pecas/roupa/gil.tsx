@@ -1,6 +1,6 @@
 // A ROUPA DO PROFESSOR GIL (arte 2). Quarenta anos o mesmo paletó: tweed espinha de peixe de fio misturado (verde, musgo, azulado, com ferrugem, ocre e cru aqui e ali), lapela grossa que rola e desce até o botão,
 // cotoveleira de couro costurada à mão, botão de couro trançado, colete de lã laranja canelado, camisa engomada, gravata de tricô torta. Giz na manga direita, no punho, na tampa do bolso e nas costas.
-// Escondido (ninguém fala): o caderno mais velho faz volume no peito e a quina dele aparece · 37, 38, 39 riscados e o 40 no punho · a caneta azul, sem tampa, vazou no bolso · o segundo botão, o cerzido do joelho e o
+// Escondido (ninguém fala): o caderno mais velho faz volume no peito e a quina dele aparece · quarenta risquinhos no punho da camisa, um por ano, e o último é vermelho, de hoje · a caneta azul, sem tampa, vazou no bolso · o segundo botão, o cerzido do joelho e o
 // cadarço são lã puxada da beirada da gravata, e dá para ver de onde ela saiu · nas costas, o giz da lousa em que ele se encostou: cinco risquinhos ao contrário.
 import React from "react";
 import * as THREE from "three";
@@ -28,7 +28,7 @@ const tweed = (g: G, W: number, H: number, rel: boolean, col: number, passo: num
   for (let i = 0; i < W * H * 2600; i++) { const x = W * (rnd(i * 3 + sem + 5) - 0.5), y = H * (rnd(i * 7 + sem + 5) - 0.5), a = 6.283 * rnd(i * 11), l = passo * (0.6 + 1.3 * rnd(i * 13)); g.globalAlpha = rel ? 0.5 : 0.4; linha(g, [[x, y], [x + Math.cos(a) * l * 0.5, y + Math.sin(a) * l * 0.4], [x + Math.cos(a + 0.7) * l, y + Math.sin(a + 0.7) * l]], rel ? "#ffffff" : rnd(i) > 0.45 ? "#a9d3a0" : "#123f28", passo * 0.13); } g.globalAlpha = 1;
   // o caroço de lã crua que o tear não penteou
   for (let i = 0; i < W * H * 60; i++) { const x = W * (rnd(i * 3 + sem) - 0.5), y = H * (rnd(i * 7 + sem) - 0.5); g.fillStyle = rel ? "#ffffff" : ["#e98a3a", "#e6e6bf", "#e2b450", "#8f5aa8", "#1d5a38", "#7cc08d"][i % 6]; g.beginPath(); ell(g, x, y, passo * (0.5 + 0.4 * rnd(i)), passo * 0.36, 6 * rnd(i * 5)); g.fill(); } };
-const LA = { gasto: 0, m: 0.09, cf: 0.45, nf: 0.95 }, PELO: [number, string] = [0.34, "#8fc79a"];
+const LA = { gasto: 0, m: 0.09, cf: 0.45, nf: 0.95 }, PELO: [number, string] = [0.12, "#7fb58a"];
 const costuraT = (g: G, P: [number, number][], rel: boolean, w0 = 0.006, c = "#6fb583") => { const w = w0 * 0.72; linha(g, P, rel ? "#000000" : "rgba(10,40,22,0.55)", w * 2.2); linha(g, P, rel ? "#ffffff" : c, w, [w * 3.2, w * 2.2]); };
 const giz = (g: G, n: number, x: number, y: number, w: number, h: number, s: number, a = 0.5) => { for (let i = 0; i < n; i++) { const q = Math.sqrt(rnd(i * 3 + s)), t = 6.283 * rnd(i * 7 + s), r = 0.002 + 0.006 * rnd(i * 11 + s); g.fillStyle = `rgba(255,255,255,${a * (0.35 + 0.65 * rnd(i * 5 + s)) * (1.1 - q)})`; g.beginPath(); ell(g, x + w * q * Math.cos(t), y + h * q * Math.sin(t), r, r * 0.8); g.fill(); } };
 
@@ -72,8 +72,8 @@ const faixaM = (k: string, W: number, H: number, n: number, c = "#d96a1e", vale 
 const GRAVATA = (rel: boolean) => (g: G) => { canelaV(g, 0.2, -0.3, 0.3, 11, 0.0125, (y, k) => tom((y > -0.12 && y < -0.075) || (y > 0.045 && y < 0.09) || (y > 0.21 && y < 0.255) ? CREME : "#ff9434", k, 0.06), "#a8480c", rel); };
 const gravataM = () => relevo(mat("malha", "#ffffff", { ...dupla("gil-gravata2", 0.2, 0.6, 2600, GRAVATA), uv: [0.12, 0.36], gasto: 0, m: 0.07, cf: 0.3, nf: 0.4 }), 0.0042, [0.3, "#ffb070"]);
 const camisaM = (k = 0) => relevo(mat("algodao", BRANCO, { uv: [0.3, 0.5], m: 0.055, cf: 0.35, nf: 0.5, gasto: 0, sem: k }), 0.002, [0.15, "#ffffff"]);
-/** o punho engomado, onde ele anota */
-const PUNHO = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : BRANCO; g.fillRect(-0.5, -0.1, 1, 0.2); for (const y of [-0.078]) { linha(g, [[-0.5, y], [0.5, y]], rel ? "#303030" : "rgba(150,140,200,0.35)", 0.006); linha(g, [[-0.5, y], [0.5, y]], rel ? "#ffffff" : "#ffffff", 0.0035, [0.011, 0.007]); } if (!rel) { mancha(g, 0.25, -0.1, 0.12, "120,110,160", 0.28); g.fillStyle = g.strokeStyle = TINTA; g.font = "700 0.088px 'Comic Neue', 'Patrick Hand', cursive"; g.textAlign = "center"; g.textBaseline = "middle"; for (const x0 of [-0.5, 0, 0.5]) [37, 38, 39, 40].forEach((n, i) => { const x = x0 - 0.17 + i * 0.112; g.fillText(String(n), x, -0.018); if (i < 3) linha(g, [[x - 0.05, 0.002], [x + 0.05, -0.036]], TINTA, 0.008); }); } };
+/** o punho engomado, onde ele conta os anos de escola: oito feixes de cinco; o último risco é de hoje, em vermelho */
+const PUNHO = (rel: boolean) => (g: G) => { g.fillStyle = rel ? "#808080" : BRANCO; g.fillRect(-0.5, -0.1, 1, 0.2); for (const y of [-0.078]) { linha(g, [[-0.5, y], [0.5, y]], rel ? "#303030" : "rgba(150,140,200,0.35)", 0.006); linha(g, [[-0.5, y], [0.5, y]], rel ? "#ffffff" : "#ffffff", 0.0035, [0.011, 0.007]); } if (!rel) { mancha(g, 0.25, -0.1, 0.12, "120,110,160", 0.28); for (const x0 of [-0.5, 0, 0.5]) for (let b = 0; b < 8; b++) { const x = x0 - 0.2 + b * 0.055, q = (n: number) => 0.006 * (rnd(n + b * 7) - 0.5); for (let n = 0; n < 4; n++) linha(g, [[x + n * 0.0098 + q(n), -0.042 + q(n + 3)], [x + n * 0.0098 + q(n + 5), 0.008 + q(n + 9)]], TINTA, 0.0046); linha(g, [[x - 0.008, 0.002 + q(1)], [x + 0.037, -0.034 + q(2)]], b === 7 ? "#e2352f" : TINTA, b === 7 ? 0.006 : 0.0046); } } };
 const punhoM = () => relevo(mat("algodao", "#ffffff", { ...dupla("gil-punho2", 1, 0.2, 1400, PUNHO), uv: [0.36, 0.07], m: 0.055, cf: 0.3, nf: 0.4, gasto: 0 }), 0.002, [0.1, "#ffffff"]);
 
 // ---------------- lapela, gola, tampa ----------------

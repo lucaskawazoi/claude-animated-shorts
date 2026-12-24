@@ -3,7 +3,7 @@
 import { F, M, PoseP, seq, soma } from "../v4/atuar";
 import { NORA } from "./adultos";
 import { PI, V3, cl, mix, sm } from "../v4/num";
-import { Gesto, Jeito, dois, pulso, volta } from "./jeito";
+import { mentindo, Gesto, Jeito, dois, pulso, volta } from "./jeito";
 /** tampo do balcão dela (m), na altura em que `espera` esfrega */
 export const TAMPO_NORA = 0.46;
 /** lugar do pé no passo de lado: planta e fica, depois busca. ± metade da passada, em pernas */
@@ -36,7 +36,7 @@ const pote: Gesto = (u) => { const T = volta(u, 3.2); return seq(T, [[0, [F.tedi
 /** guarda a casquinha queimada: olha para um lado, para o outro, bolso do avental, e dois tapinhas */
 export const GUARDA = 1.35;
 const casquinha: Gesto = (u) => { const T = volta(u, 3.2), b = pulso(T, 1.75, 0.1) + pulso(T, 2.0, 0.1); return soma(seq(T, [[0, [F.sorriso, RETA, { m0: [-0.24, -0.1, 0.62], h0: "punho", gy: -0.3, np: 0.08, m1: [-0.1, -0.52, 0.52] }]], [0.3, [F.sagaz, { fg: 0, ny: -0.45, gx: -0.8, gy: 0 }], 0.12], [0.75, [{ ny: 0.45, gx: 0.8 }], 0.14], [1.15, [F.sorriso, { ny: 0, gx: 0, gy: -0.7, np: 0.18, m0: [0.06, -0.68, 0.46] }], 0.2], [1.55, [F.alegre, { mo: 0, mc: 1, mw: 0.56, blush: 0.6, np: -0.04, m0: [0.06, -0.6, 0.56], h0: "aberta" }], 0.16], [2.7, [F.sorriso, { m0: [-0.24, -0.1, 0.62], h0: "punho", gy: -0.3, np: 0.08, blush: 0 }], 0.28]]), { m0: [0, 0, -0.1 * b], np: 0.05 * b }); };
-export const CANTINA: Jeito = { d: NORA, passo: 25.8, anda: passo, espera, ouve, ri, mente, vergonha, orgulho, mania: { dedo, pote, casquinha } };
+export const CANTINA: Jeito = { d: NORA, passo: 25.8, anda: passo, espera, ouve, ri, mente: mentindo(mente), vergonha, orgulho, mania: { dedo, pote, casquinha } };
 /** `pano`: no ombro (padrão), na mão 0 (`mao`) ou fora (`nada`: a cena desenha); `coque` [achata, gira]; `moedas` na palma 0 + uma na pinça; `casca` 1 = a casquinha na mão; `balcao` = a peça do balcão na folha */
 export type AdNora = { vida?: number; pano?: "ombro" | "mao" | "nada"; coque?: [number, number]; moedas?: [number, boolean]; casca?: number };
 export const AD_NORA: Record<string, (u: number) => AdNora> = {

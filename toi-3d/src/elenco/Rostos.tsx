@@ -10,9 +10,13 @@ import * as G from "./gente";
 import * as A from "./adultos";
 import { PROFA } from "../tp2b/gente";
 import { corpoTurma } from "./turma-corpo";
+import * as M from "../cidade/moradores";
+import { morador } from "./rosto/povo";
 import { ARTE, poeArte } from "../pecas/arte";
 /** as seis caras de cada pessoa */
 export const SEIS: [string, PoseP][] = [["neutro", F.neutro], ["sorriso", F.sorriso], ["susto", { ...F.susto, sweat: 0 }], ["raiva", F.bravo], ["mentira", F.mentira], ["vergonha", F.vergonha]];
+/** todas as caras prontas do motor, para ver se nenhuma quebra no rosto próprio */
+export const TODAS = Object.keys(F);
 export type Cel = { d: Def; p?: PoseP; ry?: number; nu?: boolean };
 const Nada = () => null;
 /** sem cabelo, sem óculos, sem nada na cabeça */
@@ -22,9 +26,14 @@ export const folha = (cels: Cel[], cols: number, fundo = "#8fd3c8", passo = 1.32
 const T = (i: number): [Def, Def] => [{ ...G.TURMA_ANTES[i], id: `${G.TURMA_ANTES[i].id}-antes` }, G.TURMA[i]];
 export const PARES: Record<string, [Def, Def]> = { heroi: [{ ...G.HEROI, id: "heroi-antes" }, G.HEROI], avo: [A.AVO_ANTES, A.AVO], gil: [A.GIL_ANTES, A.GIL], mae: [A.MAE_ANTES, A.MAE], nora: [A.NORA_ANTES, A.NORA], lia: [G.LIA_ANTES, G.LIA], teo: [G.TEO_ANTES, G.TEO], duda: [G.DUDA_ANTES, G.DUDA],
   bia: T(0), davi: T(1), ravi: T(3), cora: T(4), leo: T(5), mel: T(6), gui: T(7), yuki: T(8), beto: T(9), profa: [{ ...PROFA, id: "profa-antes", pessoa: corpoTurma("profa"), face: { ...PROFA.face, proprio: undefined } }, PROFA] };
-/** folhas de uma pessoa: 0 as seis caras · 1 voltas · 2 sem cabelo · 3 de perto. `tudo` = todas as pessoas em fila, na ordem de `PARES`, e no fim `nus` */
+const Z: Def = morador("zeladora", { ...PROFA, id: "zeladora", top: "#38a06a", topD: "#237048", legs: "#4b5b8a", hair: "coque", hairC: "#5a3018", hairD: "#3b1d0d", band: "#ffd23f" });
+const sem = (d: Def): [Def, Def] => [{ ...d, id: `${d.id}-antes`, pessoa: corpoTurma(d.id.replace(/^m-/, "")), face: { ...d.face, ...(d.face.antes ?? {}), antes: undefined, proprio: undefined } }, d];
+/** quem mora na cidade (`cidade/moradores.ts`): [com o rosto de antes, com o seu] */
+export const POVO: Record<string, [Def, Def]> = Object.fromEntries(([["padeiro", M.PADEIRO], ["dorry", M.DORRY], ["brogy", M.BROGY], ["mae-teo", M.MAE_TEO], ["motorista", M.MOTORISTA], ["maquinista", M.MAQUINISTA], ["prefeito", M.PREFEITO], ["pintor", M.PINTOR], ["mae-bebe", M.MAE_BEBE], ["dona-gato", M.DONA_GATO], ["pipoqueiro", M.PIPOQUEIRO], ["magico", M.MAGICO], ["pedalinho", M.DONA_PEDALINHO], ["carteiro", M.CARTEIRO], ["corredora", M.CORREDORA], ["velhinho", M.VELHINHO], ["varal-ela", M.VARAL_ELA], ["varal-ele", M.VARAL_ELE], ["goleiro", M.GOLEIRO], ["zeladora", Z], ["velho", morador("velho", { ...G.HEROI, id: "m-velho", hairC: "#eceefa", hairD: "#b4bad6" })]] as [string, Def][]).map(([k, d]) => [k, sem(d)]));
+/** folhas de uma pessoa: 0 as seis caras · 1 voltas · 2 sem cabelo · 3 de perto · 4 todas as caras do motor · 5 o cabelo em volta (frente, lado, costas). `tudo` = todas as pessoas em fila, na ordem de `PARES`, e no fim `nus` */
 export const planos = (quem: string, asp: number): Plano[] => { if (quem === "tudo") return [...Object.keys(PARES), "nus"].flatMap((q) => planos(q, asp)).map((p, i) => ({ ...p, t0: i })); const L: ((c: Ctx) => Saida)[] = [];
-  if (PARES[quem]) { const [a, b] = PARES[quem]; L.push(folha([a, b].flatMap((d) => SEIS.map(([, p]) => ({ d, p }))), 6, undefined, 1.32, asp), folha([a, b].flatMap((d) => [0, 0.6, 1.57, -0.9].map((ry, i) => ({ d, ry, p: i === 1 ? F.alegre : i === 3 ? F.tedio : F.neutro }))), 4, undefined, 1.4, asp), folha([a, b].flatMap((d) => [0, 0.6, 1.57].map((ry) => ({ d: nu(d), ry }))), 3, undefined, 1.32, asp), folha([{ d: a }, { d: b }], 2, undefined, 1.32, asp)); }
-  else for (const f of [nu, (d: Def) => d]) for (const k of [1, 0]) L.push(folha([...Object.values(PARES).map((x) => x[k])].map((d) => ({ d: f(d) })), 6, undefined, 1.36, asp)); // nus: 0 sem cabelo, hoje · 1 sem cabelo, antes · 2 e 3 com cabelo
+  if (quem.startsWith("so:")) { const [, q, cara = "neutro", v = "1"] = quem.split(":"); L.push(folha([{ d: (PARES[q] ?? POVO[q])[Number(v)], p: { ...F[cara], sweat: 0 } }], 1, undefined, 1.36, asp)); } // um retrato só: so:<quem>[:<cara>[:0 = antes]]
+  else if (PARES[quem] ?? POVO[quem]) { const [a, b] = PARES[quem] ?? POVO[quem]; L.push(folha([a, b].flatMap((d) => SEIS.map(([, p]) => ({ d, p }))), 6, undefined, 1.32, asp), folha([a, b].flatMap((d) => [0, 0.6, 1.57, -0.9].map((ry, i) => ({ d, ry, p: i === 1 ? F.alegre : i === 3 ? F.tedio : F.neutro }))), 4, undefined, 1.4, asp), folha([a, b].flatMap((d) => [0, 0.6, 1.57].map((ry) => ({ d: nu(d), ry }))), 3, undefined, 1.32, asp), folha([{ d: a }, { d: b }], 2, undefined, 1.32, asp), folha(TODAS.map((k) => ({ d: b, p: { ...F[k], sweat: 0 } })), 9, undefined, 1.32, asp), folha([0, 0.7, 1.57, 2.4, 3.14, -1.57].map((ry) => ({ d: b, ry })), 3, undefined, 1.36, asp)); }
+  else for (const f of [nu, (d: Def) => d]) for (const k of [1, 0]) L.push(folha([...Object.values(quem === "povo" ? POVO : PARES).map((x) => x[k])].map((d) => ({ d: f(d) })), quem === "povo" ? 7 : 6, undefined, 1.36, asp)); // nus (os 18) ou povo (os moradores): 0 sem cabelo, hoje · 1 sem cabelo, antes · 2 e 3 com cabelo
   return L.map((f, i) => ({ id: `rosto-${quem}-${i}`, t0: i, f })); };
 export const Rostos: React.FC<{ quem: string; leve?: boolean; lista?: number[]; arte?: 1 | 2 }> = ({ quem, arte = 1, ...p }) => { poeArte(arte); const { width, height } = useVideoConfig(), L = React.useMemo(() => planos(quem, width / height), [quem, width, height]); return <Filme planos={L} fim={L.length} {...p} />; };
