@@ -12,14 +12,15 @@ import { Abacaxi, Alface, Fruta, Melancia as MelanciaN, Pilha, Tomate as TomateN
 import * as THREE from "three";
 import { Alguem } from "../cidade/gente";
 import { Multidao, Passo } from "../cidade/gente";
-import { Bandeiras, Fumaca, Linha } from "../cidade/lugares/casa-coisas";
+import { Fumaca, Linha } from "../cidade/lugares/casa-coisas";
+import { Baloes, Bandeiras, PanoVento } from "../pecas/festa/festa";
 import { LUGAR as MERCADO } from "../cidade/lugares/mercado";
-import { PanoVento, Tipo, barraca } from "../cidade/lugares/mercado-coisas";
+import { Tipo, barraca } from "../cidade/lugares/mercado-coisas";
 import { Fixo, Repete } from "../cidade/malhas";
 import { ancora } from "../cidade/mapa";
 import { CARTEIRO, CORREDORA, MAE_BEBE, PASSANTES, PINTOR, PIPOQUEIRO, VELHINHO } from "../cidade/moradores";
 import { M as MT, Obra } from "../cidade/obra";
-import { Baloes } from "../v4/cena3";
+
 import { F, M, Pose, PoseP, World, seq, soma } from "../v4/atuar";
 import type { Def } from "../v4/atuar";
 import { Poeira } from "../v4/efeitos";
