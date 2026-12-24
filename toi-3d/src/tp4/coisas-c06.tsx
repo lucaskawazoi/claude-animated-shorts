@@ -3,6 +3,9 @@
 export { ChapeuFlor } from "../pecas/miudos/miudos";
 import { ChapeuFlor } from "../pecas/miudos/miudos";
 import React from "react";
+import { Copias } from "../pecas/formas";
+import { MargaridaNova } from "../pecas/noite/coisas";
+import { bloco } from "../pecas/sino/torre";
 import { arte2 } from "../pecas/arte";
 import { BancaNova, Caixote } from "../pecas/feira/banca";
 import { Abacaxi, Alface, Fruta, Melancia as MelanciaN, Pilha, Tomate as TomateN } from "../pecas/feira/fruta";
@@ -84,13 +87,15 @@ export const Tomates: React.FC<{ t: number; treme?: number; u?: number; semTopo?
 // ---------------------------------------------------------------- paralelepípedo que levanta
 const pedra = (o: Obra) => o.cx([0, 0, 0], [0.36, 0.085, 0.3], "#ffefcd", { m: MT.pedra, ol: 0.011 });
 /** pedras que saltam numa onda: `de` → `ate` em z a partir de x; `f(i)` = [altura, giro] */
-export const Pedras: React.FC<{ n: number; onde: (i: number) => { p: V3; h: number; g: number } | null }> = ({ n, onde }) => <Repete nome="pedra-c6" f={pedra} n={n} onde={(i) => { const q = onde(i); if (!q || q.h < 0.004) return null; return { p: [q.p[0], q.p[1] - 0.07 + q.h, q.p[2]], ry: rnd(i * 3) * 0.6 - 0.3 + q.g * (rnd(i) - 0.5), rx: q.g * (rnd(i * 5) - 0.4) * 2.2, rz: q.g * (rnd(i * 7) - 0.5) * 2 }; }} />;
+const Pedras1: React.FC<{ n: number; onde: (i: number) => { p: V3; h: number; g: number } | null }> = ({ n, onde }) => <Repete nome="pedra-c6" f={pedra} n={n} onde={(i) => { const q = onde(i); if (!q || q.h < 0.004) return null; return { p: [q.p[0], q.p[1] - 0.07 + q.h, q.p[2]], ry: rnd(i * 3) * 0.6 - 0.3 + q.g * (rnd(i) - 0.5), rx: q.g * (rnd(i * 5) - 0.4) * 2.2, rz: q.g * (rnd(i * 7) - 0.5) * 2 }; }} />;
+export const Pedras: React.FC<{ n: number; onde: (i: number) => { p: V3; h: number; g: number } | null }> = (p) => arte2() ? <Copias geo={bloco([0.36, 0.085, 0.3], 0.014)} m="pedra" o={{ m: 0.7, cf: 0.5, gasto: 0.8 }} ms={Array.from({ length: p.n }, (_, i) => p.onde(i)).flatMap((q, i) => !q || q.h < 0.004 ? [] : [[[q.p[0], q.p[1] - 0.07 + q.h, q.p[2]], [q.g * (rnd(i * 5) - 0.4) * 2.2, rnd(i * 3) * 0.6 - 0.3 + q.g * (rnd(i) - 0.5), q.g * (rnd(i * 7) - 0.5) * 2], 1, ["#e6d2ac", "#d8c098", "#f0dfbc"][i % 3]] as [V3, V3, number, string]])} /> : <Pedras1 {...p} />;
 
 // ---------------------------------------------------------------- melancia no colo
 const melG = (o: Obra) => { o.esf([0, 0, 0], [0.62, 0.44, 0.46], "#6fcf5a", { ol: 0.018 }, true); for (let i = 0; i < 7; i++) { const a = (i * 2 * PI) / 7; o.esf([0, 0.198 * Math.cos(a), 0.206 * Math.sin(a)], [0.55, 0.058, 0.058], "#1f6a35", { ol: 0 }); } o.barra([0.3, 0.02, 0], [0.38, 0.07, 0], 0.018, "#8a5a34", { ol: 0.006 }, 6); };
 export const Melancia: React.FC<{ p: V3; ry?: number; rz?: number; rx?: number; k?: number }> = ({ p, ry = 0, rz = 0, rx = 0, k = 1 }) => arte2() ? <MelanciaN p={p} r={[rx, ry, rz]} s={k} sem={0} /> : <Repete nome="melancia-c6" f={melG} n={1} onde={() => ({ p, ry, rz, rx, k })} />;
 /** chapéu de palha com margaridas: `n` = quantas flores sobraram. Origem no centro da cabeça (raio 0,5) */
-export const Flor: React.FC<{ p: V3; ry?: number; r?: V3; s?: number; c?: string; cabo?: number }> = ({ p, ry = 0, r, s = 0.2, c = "#ffffff", cabo = 0 }) => <group position={p} rotation={r ?? [0, ry, 0]} scale={s}>{Array.from({ length: 8 }, (_, i) => { const a = (i * PI) / 4; return <TM key={i} geo={GEO.sphL} c={c} p={[0.3 * Math.cos(a), 0.3 * Math.sin(a), 0]} r={[0, 0, a]} s={[0.42, 0.24, 0.12]} ol={0.7} />; })}<TM geo={GEO.sphM} c="#ffb52e" s={[0.34, 0.34, 0.24]} ol={0.7} />{cabo ? <Seg a={[0, -0.1, -0.05]} b={[0.05, -cabo, -0.1]} r={0.04} c="#4fae52" /> : null}</group>;
+const Flor1: React.FC<{ p: V3; ry?: number; r?: V3; s?: number; c?: string; cabo?: number }> = ({ p, ry = 0, r, s = 0.2, c = "#ffffff", cabo = 0 }) => <group position={p} rotation={r ?? [0, ry, 0]} scale={s}>{Array.from({ length: 8 }, (_, i) => { const a = (i * PI) / 4; return <TM key={i} geo={GEO.sphL} c={c} p={[0.3 * Math.cos(a), 0.3 * Math.sin(a), 0]} r={[0, 0, a]} s={[0.42, 0.24, 0.12]} ol={0.7} />; })}<TM geo={GEO.sphM} c="#ffb52e" s={[0.34, 0.34, 0.24]} ol={0.7} />{cabo ? <Seg a={[0, -0.1, -0.05]} b={[0.05, -cabo, -0.1]} r={0.04} c="#4fae52" /> : null}</group>;
+export const Flor: React.FC<{ p: V3; ry?: number; r?: V3; s?: number; c?: string; cabo?: number }> = (p) => arte2() ? <MargaridaNova {...p} /> : <Flor1 {...p} />;
 
 // ---------------------------------------------------------------- quem faz a feira
 /** o assunto de cada um: `calma(t)` = o que faz quando nada acontece; `foge` = para onde pula */
