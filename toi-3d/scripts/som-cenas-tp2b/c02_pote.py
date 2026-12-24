@@ -30,3 +30,6 @@ B(69.44, "37738498f2", -3, pico_em=0.22, heroi=True); poe(69.95, sopro(0.4), -17
 agua(70.45, 74.05, -13, ent=0.12, sai=0.03); poe(71.3, faixa(tum(130, 0.25), 60, 900), -14, nome="senta no chão"); poe(72.5, respira(0.5, 2.2), -9, nome="uma respiração"); poe(73.02, faixa(respira(0.35, 3.0), 200, 1600), -12, nome="soluço")
 # trilha de pizzicato: anda com a piada e para antes de cada batida
 trilha("d2bae705d0", 39.9, 42.28, 0.0, M + 8, 0.1, 0.03); trilha("d2bae705d0", 42.8, 44.3, 8.0, M + 8, 0.05, 0.02); trilha("d2bae705d0", 44.9, 45.78, 24.0, M + 7, 0.05, 0.02); trilha("7079b8db22", 46.6, 48.05, 4.0, M + 8, 0.03, 0.05); trilha("6bf2554c6e", 55.62, 58.2, 0.0, M + 7, 0.05, 0.02)
+
+# a aranha do banheiro: desce no fio, assusta com o soluço, oferece o lencinho (quase nada)
+poe(71.4, apito(1500, 820, 0.42, vib=0.01), -25, pan=0.4, nome="a aranha desce"); poe(72.4, mola(900, 0.16), -23, pan=0.4, nome="a aranha se assusta"); poe(73.0, sininho(NOTA(24), 0.35), -23, pan=0.3, nome="o lencinho")
