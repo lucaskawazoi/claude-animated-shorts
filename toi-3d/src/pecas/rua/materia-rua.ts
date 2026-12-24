@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { CEU_GLSL, FRAG, UC } from "../../cidade/materia";
 import { JOELHO, SOMBRA, comTexturas, tx } from "../materia";
 
-const CAM = ["reboco", "barro", "madeira", "asfalto", "concreto", "grama", "pedra", "terra", "riscado", "casca", "folha", "ferrugem", "tecido"] as const, LN = 10;
+const CAM = ["reboco", "barro", "madeira", "asfalto", "concreto", "grama", "pedra", "terra", "riscado", "casca", "folha", "ferrugem", "tecido"] as const, LN = 16;
 let AR: [THREE.DataArrayTexture, THREE.DataArrayTexture] | undefined;
 /** as texturas da gestora empilhadas em duas pilhas: cor + altura, normal + aspereza + fresta */
 const arranjo = () => { if (AR) return AR; comTexturas(); const N = 1024, n = CAM.length, A = new Uint8Array(N * N * 4 * n), B = new Uint8Array(N * N * 4 * n), cv = document.createElement("canvas"); cv.width = cv.height = N; const g = cv.getContext("2d", { willReadFrequently: true })!;
@@ -14,9 +14,10 @@ const arranjo = () => { if (AR) return AR; comTexturas(); const N = 1024, n = CA
 
 /** as lâmpadas de rua mais perto da câmera: iluminam parede, calçada e poça de verdade. `noite.tsx` preenche */
 export const LAMP = { uLam: { value: Array.from({ length: LN }, () => new THREE.Vector4(0, -99, 0, 0)) } };
-const MAX = 46;
-export const acendePerto = (L: readonly (readonly [number, number, number, number?])[], cam: readonly number[]) => { const P = L.map((l) => ({ l, d: Math.hypot(l[0] - cam[0], l[1] - cam[1], l[2] - cam[2]) })).filter((q) => q.d < MAX).sort((a, b) => a.d - b.d).slice(0, LN); LAMP.uLam.value.forEach((v, i) => { const q = P[i]; if (q) v.set(q.l[0], q.l[1], q.l[2], Math.min(1, (MAX - q.d) / 12)); else v.set(0, -99, 0, 0); }); };
-
+const MAX = 46, LV = 6; type Ls = readonly (readonly [number, number, number, number?])[];
+const maisPerto = (L: Ls, cam: readonly number[], n: number, de: number) => { const P = L.map((l) => ({ l, d: Math.hypot(l[0] - cam[0], l[1] - cam[1], l[2] - cam[2]) })).filter((q) => q.d < MAX).sort((a, b) => a.d - b.d).slice(0, n); for (let i = 0; i < n; i++) { const q = P[i], v = LAMP.uLam.value[de + i]; if (q) v.set(q.l[0], q.l[1], q.l[2], Math.min(1, (MAX - q.d) / 12)); else v.set(0, -99, 0, 0); } };
+/** 10 lâmpadas de rua e 6 frentes de loja */
+export const acendePerto = (lamp: Ls, vit: Ls, cam: readonly number[]) => { maisPerto(lamp, cam, LN - LV, 0); maisPerto(vit, cam, LV, LN - LV); };
 /** folhagem num cartão (0..1): folhas de verdade, com ponta e nervura. Devolve x = distância à folha (< 0 dentro), y = qual folha, z = nervura, w = ao longo da folha */
 const FOLHA = /* glsl */ `
 vec4 folhas(vec2 u, float s) { vec4 r = vec4(9., 0., 0., 0.); vec2 p = u - .5; for (int k = 0; k < 7; k++) { float fk = float(k), h1 = fract(s * 91.7 + fk * .3819), h2 = fract(s * 57.3 + fk * .7548), a = fk * .8976 + h1 * .9; vec2 e = vec2(cos(a), sin(a)), c = e * (.06 + .10 * h2); float L = .30 + .09 * h1, W = .095 + .035 * h2; vec2 q = p - c; vec2 l = vec2(dot(q, e), dot(q, vec2(-e.y, e.x))); l.y += .10 * l.x * (h1 - .5); float x = l.x / L, w = W * sqrt(max(0., x * (1. - x))) * 2.1 * (1.15 - .45 * x); float d = x < 0. || x > 1. ? .1 : abs(l.y) - w; if (d < 0. || d < r.x) if (d < 0. || r.x > 0.) r = vec4(d, h2, abs(l.y), x); } return r; }`;
@@ -152,7 +153,7 @@ const FIM = /* glsl */ `
     reflectedLight.directDiffuse *= gSol; reflectedLight.directSpecular *= gSol; reflectedLight.indirectDiffuse *= gOc; reflectedLight.indirectSpecular *= gOc;
     reflectedLight.indirectDiffuse += alb * uSolC * solY * .075 * exp(-max(vW.y, 0.) / 7.) * (1. - max(nW.y, 0.)) * gOc; // o chão devolve o sol
     if (gTra > .001) reflectedLight.indirectDiffuse += alb * uSolC * min(uSolI, 3.4) * (1. - .8 * uNoite) * gTra * (.10 + .55 * pow(max(dot(V_, uSolD), 0.), 3.)) * max(gOc, .3);
-    if (uNoite > .02) for (int i = 0; i < ${LN}; i++) { vec4 l = uLam[i]; if (l.w <= 0.) continue; vec3 q = l.xyz - vW; float d2 = dot(q, q); if (d2 > 520.) continue; float D = sqrt(d2); vec3 Lm = q / D; float ace = smoothstep(uAcesa * 1.6 + .05, uAcesa * 1.6 - .05, .05 + .3 * fract(sin(dot(l.xz, vec2(12.98, 78.2))) * 43758.5)), at = l.w * uNoite * ace * 30. / (d2 + 3.) * smoothstep(.02, .45, Lm.y) * smoothstep(520., 120., d2), nl_ = max(dot(nW, Lm), 0.); vec3 cl_ = vec3(1., .70, .36); reflectedLight.directDiffuse += alb * cl_ * at * (nl_ + gTra * .3) * gOc; vec3 h = normalize(Lm - V_); float a2 = pow(max(gRug, .09), 4.), nh = max(dot(nW, h), 0.), lh = max(dot(Lm, h), .0), dd = nh * nh * (a2 - 1.) + 1.; reflectedLight.directSpecular += cl_ * at * nl_ * min(a2 / (dd * dd * max(.1, lh * lh) * (gRug + .5)) * .012, 6.); } }
+    if (uNoite > .02) for (int i = 0; i < ${LN}; i++) { vec4 l = uLam[i]; if (l.w <= 0.) continue; vec3 q = l.xyz - vW; float d2 = dot(q, q); if (d2 > 520.) continue; float D = sqrt(d2); vec3 Lm = q / D; float ace = smoothstep(uAcesa * 1.6 + .05, uAcesa * 1.6 - .05, .05 + .3 * fract(sin(dot(l.xz, vec2(12.98, 78.2))) * 43758.5)), at = i < 10 ? l.w * uNoite * ace * 30. / (d2 + 3.) * smoothstep(.02, .45, Lm.y) * smoothstep(520., 120., d2) : l.w * uNoite * uJan * 2.6 / (d2 + 1.6) * smoothstep(60., 12., d2), nl_ = max(dot(nW, Lm), 0.); vec3 cl_ = vec3(1., .70, .36); reflectedLight.directDiffuse += alb * cl_ * at * (nl_ + gTra * .3) * gOc; vec3 h = normalize(Lm - V_); float a2 = pow(max(gRug, .09), 4.), nh = max(dot(nW, h), 0.), lh = max(dot(Lm, h), .0), dd = nh * nh * (a2 - 1.) + 1.; reflectedLight.directSpecular += cl_ * at * nl_ * min(a2 / (dd * dd * max(.1, lh * lh) * (gRug + .5)) * .012, 6.); } }
 #include <aomap_fragment>`;
 const REF = /* glsl */ `
   vec3 V_ = normalize(vW - cameraPosition), nW = normalize(gN + gNo); vec3 R_ = reflect(V_, nW); float fr = pow(1. - clamp(dot(-V_, nW), 0., 1.), 4.);
