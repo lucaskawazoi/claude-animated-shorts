@@ -3,14 +3,15 @@
 // Quem chama é `serra-vida.tsx` e `serra.tsx`, sempre com `o.v2`. Mesmo lugar, medida e origem do desenho antigo; o que varia sai da semente. O miúdo é `perto`.
 import * as THREE from "three";
 import { V3, mix, sm } from "../../v4/num";
-import { M, Obra, Op, guarda, mescla, rnd } from "../../cidade/obra";
+import { M, Obra, Op, cor3, guarda, mescla, rnd } from "../../cidade/obra";
 import { PICO, fbm, topete } from "../../cidade/terreno";
 import { nata, seixo, touceira } from "./agua";
 import { P2, PT, canto, cumeeira, de, estrela, guarnicao, leque, leque2, mancha, prende, ripado, tabeira, telhas, vaso2 } from "./casas";
 import { mochila } from "./esquina";
+import { chaoEm, relva } from "./serra";
 import { Massa, poe } from "./fachada";
 import { inc } from "./fruta";
-import { torroes, trancada } from "./lago-coisas";
+import { chaoQ, torroes, trancada } from "./lago-coisas";
 import { florSolta } from "./mobilia";
 import { girassol, lamina } from "./quintal";
 
@@ -120,3 +121,9 @@ export const redeAlp2 = (o: Obra) => { const h: V3 = [0, 6.4, 0.8], P = (a: numb
   // panela preta de fogo, com alça e cabo; bota pelo cadarço; meia no varal
   o.em([-2.2, 0, 2.0], 0.4, () => { p(o, new Massa().cano([[0, 0.3, 0], [0.02, -1.0, 0.02], [0, -2.0, 0]], 0.022, 5), "#fff2d0", PANO); p(o, new Massa().torno([[0, -2.9], [0.3, -2.89], [0.37, -2.82], [0.38, -2.35], [0.41, -2.32], [0.38, -2.3], [0.35, -2.34], [0.34, -2.8], [0, -2.84]], 20), "#79b4d6", LATA, (_, y) => (y < -2.65 ? 0.36 : 0.95)); p(o, new Massa().cano([[0.37, -2.36, 0], [0.32, -2.12, 0], [0, -2.0, 0], [-0.32, -2.12, 0], [-0.37, -2.36, 0]], 0.018, 5, 0.1).cano([[0.37, -2.45, 0.02], [0.85, -2.4, 0.05]], 0.035, 7), "#3d3a5c", LATA); });
   for (const [x, l, k] of [[1.7, 1.1, 0], [1.95, 1.35, 1]]) o.em([x, 0, 2.55], 0.7 + k, () => { p(o, new Massa().cano([[0, 0.0, 0], [0, -l, 0]], 0.014, 4), "#ffd23f", PANOP); p(o, new Massa().malha(12, 6, (i, j) => { const a = (i / 12) * TAU, v = j / 6, r = [0.13, 0.13, 0.135, 0.15, 0.15, 0.13, 0][j], z = [0, 0, 0.02, 0.09, 0.14, 0.13, 0.12][j], q = [1, 1, 1, 1.5, 1.9, 1.8, 0][j]; return { p: [-cos(a) * r, -l - 0.5 * v, z - sen(a) * r * q] }; }, true), "#8a5a3a", PANO); p(o, new Massa().malha(12, 2, (i, j) => { const a = (i / 12) * TAU; return { p: [cos(a) * 0.16, -l - 0.42 - 0.05 * j, 0.14 - sen(a) * 0.3] }; }, true), "#2f2740", PANOP); }); };
+
+// ---------------------------------------------------------------- riacho
+/** a beira do riacho da garganta: terra molhada que entra na água em língua torta, seixo, capim e musgo; some na relva. `L` e `larg` são os da fita de água */
+export const margemRiacho2 = (o: Obra, L: V3[], larg: (i: number) => number) => { const S = 4, n = (L.length - 1) * S, NN = L.map((_, i): P2 => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1; return [-(b[2] - a[2]) / l, (b[0] - a[0]) / l]; }), D = [-0.6, -0.2, 0.06, 0.42, 1.25], COR = ["#6b5a42", "#8a7050", "#a98c5e", "#8f9a55"].map(cor3), at = (q: number) => { const i = Math.min(L.length - 2, Math.floor(q / S)), f = q / S - i; return { p: [0, 1, 2].map((e) => mix(L[i][e], L[i + 1][e], f)) as V3, n: [mix(NN[i][0], NN[i + 1][0], f), mix(NN[i][1], NN[i + 1][1], f)] as P2, w: mix(larg(i), larg(i + 1), f) / 2 }; }, pt = (q: number, k: number, j: number): [V3, V3] => { const { p: c, n: N, w } = at(q), d = D[j] + (j < 4 ? 0.95 * (fbm(q * 0.31 + k * 9 + j * 0.25, 3.3 + k) - 0.5) + 0.2 * (rnd(q * 3.1 + j * 7 + k * 2) - 0.5) : 0), x = c[0] + N[0] * (w + d) * k, z = c[2] + N[1] * (w + d) * k, g = chaoEm(x, z)[0], y = [c[1] - 0.1, Math.max(c[1] + 0.045, g + 0.04), Math.max(c[1] + 0.1, g + 0.07), Math.max(g + 0.09, mix(c[1], g, 0.7) + 0.06), g - 0.03][j], R = relva(x, y, z), m = 0.86 + 0.28 * fbm(x * 0.8, z * 0.8), f = [0, 0, 0.16 + 0.3 * fbm(x * 0.5, z * 0.5), 0.74, 1][j]; return [[x, y, z], [0, 1, 2].map((e) => mix((COR[j] ?? COR[3])[e] * m, R[e], f)) as V3]; };
+  for (const k of [-1, 1]) { for (let q = 0; q < n; q++) for (let j = 0; j < 4; j++) { const A = pt(q, k, j), B = pt(q + 1, k, j), C = pt(q + 1, k, j + 1), E = pt(q, k, j + 1); chaoQ(o, [A[0], B[0], C[0], E[0]], [A[1], B[1], C[1], E[1]], { m: j > 2 ? M.grama : M.terra }); }
+    for (let i = 0; i < n; i += 2) { const r = (a: number) => rnd(i * 1.7 + a + k * 31), { p: c, n: N, w } = at(i + r(1)), em = (d: number): V3 => { const x = c[0] + N[0] * (w + d) * k, z = c[2] + N[1] * (w + d) * k; return [x, Math.max(c[1], chaoEm(x, z)[0]), z]; }; if (r(2) > 0.35) { const q = em(-0.25 + 0.7 * r(3)), s = 0.1 + 0.24 * r(4) ** 2; seixo(o, q, [s * 1.4, s, s * 1.1], ["#aab0c6", "#8f86a4", "#c3b6bd"][Math.floor(r(5) * 3)], i * 1.3 + k); } if (r(6) > 0.5) { const q = em(0.45 + 0.7 * r(7)); touceira(o, q[0], q[1] - 0.02, q[2], 0.26 + 0.4 * r(8), i + k * 7); } } } };
