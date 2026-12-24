@@ -2,7 +2,7 @@
 import { B, F, M, anda, seq, soma } from "../v4/atuar";
 import { V3, PI, cl, sm } from "../v4/num";
 import { LIA } from "./gente";
-import { Gesto, Jeito, dois, pulso, volta } from "./jeito";
+import { mentindo, Gesto, Jeito, dois, pulso, volta } from "./jeito";
 const ALCA: V3 = [-0.2, -0.36, 0.46];
 /** bate o pé, inclinada para a frente contra o peso da mochila; `leve` = sem mochila: quica */
 const passo: Jeito["anda"] = (ph, o = {}) => { const l = o.leve ?? 0, b = anda(ph, 0.95 + 0.2 * l), bate = Math.pow(Math.abs(Math.cos(ph)), 6); return { ...b, pit: 0.24 * (1 - l), cp: 0.05, np: -0.16 * (1 - l) - 0.05, nr: 0.13 * Math.sin(ph), cr: 0.07 * Math.sin(ph) * (1 - l), sq: -0.05 * bate, y: 0.13 * l * Math.abs(Math.sin(ph)), ...(l > 0.5 ? { m0: [0.4, -0.8, -0.4 * Math.cos(ph)] as V3, m1: [0.4, -0.8, 0.4 * Math.cos(ph)] as V3 } : dois(ALCA, "punho")) }; };
@@ -23,5 +23,5 @@ const orgulho: Gesto = (u) => soma(seq(u, [[0, [F.sorriso]], [0.06, [F.determina
 const encara: Gesto = (u) => soma(seq(u, [[0, [F.desconfia, { ...dois(ALCA, "punho"), pit: 0.1 }]], [0.5, [{ np: 0.08, nr: 0.16, pit: 0.2 }], 0.2]]), {});
 /** canta: as chiquinhas sobem (a cena passa a mola) */
 const canta: Gesto = (u) => soma(seq(u, [[0, [F.alegre, { o0: 0, o1: 0, mr: 0.8, mo: 0.5, mw: 0.6, ...dois([-0.3, -0.3, 0.66], "aberta"), np: -0.12 }]]]), { mo: 0.22 * Math.sin(u * 7.5), nr: 0.08 * Math.sin(u * 3.7), y: 0.02 * Math.abs(Math.sin(u * 3.7)) });
-export const IRMA: Jeito = { d: LIA, passo: 9, anda: passo, espera, ouve, ri, mente, vergonha, orgulho, mania: { encara, canta } };
+export const IRMA: Jeito = { d: LIA, passo: 9, anda: passo, espera, ouve, ri, mente: mentindo(mente), vergonha, orgulho, mania: { encara, canta } };
 void PI; void cl;
