@@ -36,7 +36,7 @@ const forca = (u: number, k: any[] = [], f = 1): { p: Pose; w: World } => ({ p: 
 const CARA0 = (() => { const s = forca(0, [], 0); return naCabeca(HEROI, solve(HEROI, s.p, { ...s.w }), [0, 0, 0]); })();
 const p1 = (c: Ctx) => { const { tt } = c, e = ease("io", (tt - 0.12) / 1.25), D0 = 0.56 / (0.45 * 2 * Math.tan((17 * PI) / 180)); const l = mix3(CARA0, [0.36, 0.86, -0.2], e), d = mix(D0, 3.02, e) - 0.16 * sm(1.3, 2.6, tt);
   const cam: Cam = { p: [mix(l[0], 0.12, e), l[1] + 0.16 * e, l[2] + d], l, fov: 34 }, r = mix(250, 1500, ease("in", cl((tt - 0.04) / 0.62))), op = 1 - sm(0.5, 0.72, tt);
-  return S(cam, <><Cantina c={c} cam={cam} /><Eu c={c} cam={cam.p} q={1500} seed={1} at={(u) => forca(u, [[1.42, [F.furia, { nr: -0.1, blush: 0.9, sh: 0.9 }], 0.14], [1.95, [F.vesgo, { nr: 0.02, np: 0.26, blush: 0.9, sh: 0.5 }], 0.16], [2.3, [F.forcaUm, { nr: 0.12, np: 0, sh: 0.9 }], 0.12]])} /></>, { luz: <LuzCantina alvo={[0.3, 0.7, -0.2]} r={mix(1.4, 3, e)} />, foco: [0, 1, -0.1], faixa: 1.6, boke: 1.8, ao: 0.2,
+  return S(cam, <><Cantina c={c} cam={cam} /><Eu c={c} cam={cam.p} q={1500} seed={1} at={(u) => forca(u, [[1.42, [F.furia, { nr: -0.1, blush: 0.9, sh: 0.9 }], 0.14], [1.95, [F.vesgo, { nr: 0.02, np: 0.26, blush: 0.9, sh: 0.5 }], 0.16], [2.3, [F.forcaUm, { nr: 0.12, np: 0, sh: 0.9 }], 0.12]])} /></>, { luz: <LuzCantina alvo={[0.3, 0.7, -0.2]} r={Math.max(2.2, mix(1.4, 3, e))} />, foco: [0, 1, -0.1], faixa: 1.6, boke: 1.8, ao: 0.2,
     dom: op <= 0.01 ? null : <AbsoluteFill style={{ opacity: op, background: `radial-gradient(circle at 50% 50%, rgba(24,22,92,0) ${r}px, rgba(24,22,92,0.96) ${r * 1.42}px, rgb(20,18,80) ${r * 1.9}px)` }} /> }); };
 
 // b2.2 · «Tentativa quarenta.» o Gil risca sem levantar os olhos
