@@ -18,7 +18,7 @@ poe(677.45, vento(0.35, 260, 2100), -13, nome="os braços sobem"); poe(679.85, x
 # 680,6 a 683: nada
 poe(683.28, faixa(esfrega(0.85, 1.4, (500, 3800)), 400, 5000), -6, heroi=True, nome="e risca a final")
 # a roda-gigante na televisão
-trilha("2f07adb31a", 684.55, 689.09, 7.0, M + 15, 0.03, 0.005); B(684.6, "545f8f5e9f", -8, corta=4.45, some=0.005); poe(684.75, faixa(borracha(55, 95, 1.7), 40, 900), -8, nome="a roda sobe"); poe(686.55, panela(120, 0.9), -11, nome="o ferro geme")
+trilha("2f07adb31a", 684.55, 689.09, 7.0, M + 11, 0.03, 0.005); B(684.6, "545f8f5e9f", -13, corta=4.45, some=0.005); poe(684.75, faixa(borracha(55, 95, 1.7), 40, 900), -8, nome="a roda sobe"); poe(686.55, panela(120, 0.9), -11, nome="o ferro geme")
 for k in range(14): poe(685.0 + 0.28 * k, xilo(NOTA((0, 4, 7, 12)[k % 4] + 12), 0.18), -16, pan=0.5 * (-1) ** k, nome="lampadinhas")
 # corta seco: o campo com um a menos
 cama("5863e28e52", 689.09, 697.0, -17, 90, 4000, ent=0.005, sai=0.5)

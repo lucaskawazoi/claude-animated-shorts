@@ -1,15 +1,15 @@
 # Cena 11 (619,06–651,56 s): o topete no batente, a fila com potes, a conta do prefeito, três luzes que se apagam e o jantar de quatro pratos.
 CRU[0] = 2
 trilha("8ddcbf40ac", 619.0, 631.2, 0.0, M + 8, 0.3, 0.3); poe(619.0, faixa(borracha(120, 170, 0.18), 80, 1500), -16, nome="o topete dobra")
-for k, a in enumerate((619.3, 619.9, 620.4, 620.9)): poe(a, tum(170 - 14 * k, 0.12, 0.035, 0.5), -8 + 0.5 * k, pan=-0.1, nome="cabelo no batente"); poe(a + 0.01, mola(300 + 40 * k, 0.25), -13, pan=-0.1, nome="cabelo no batente")
+for k, a in enumerate((619.3, 619.9, 620.4, 620.9)): poe(a, tum(170 - 14 * k, 0.12, 0.035, 0.5), -11 + 0.5 * k, pan=-0.1, nome="cabelo no batente"); poe(a + 0.01, mola(300 + 40 * k, 0.25), -13, pan=-0.1, nome="cabelo no batente")
 poe(621.2, faixa(esfrega(0.4, 5, (300, 2400)), 250, 3000), -13, nome="a Lia baixa com o rodo"); poe(621.6, vento(0.4, 260, 1900), -13, nome="ele passa")
-poe(622.3, mola(420, 0.5, 0.6), -7, heroi=True, nome="o topete sobe de volta"); poe(622.36, faixa(sininho(1720, 0.7), 500, 6000), -11, pan=0.2, nome="o lustre")
+poe(622.3, mola(420, 0.5, 0.6), -9, heroi=True, nome="o topete sobe de volta"); poe(622.36, faixa(sininho(1720, 0.7), 500, 6000), -14, pan=0.2, nome="o lustre")
 for k in range(4): poe(622.6 + 0.24 * k, sininho(1500 + 120 * (k % 2), 0.25), -18 - 2 * k, pan=0.3 * (-1) ** k, nome="o lustre balança")
 # a fila
 cama("3c4163c922", 622.95, 629.4, -24, ent=0.2, sai=0.1); cama("d73036a5fb", 622.95, 629.4, -26, 200, 4000, ent=0.2, sai=0.1)
 for k in range(6): poe(623.3 + 0.55 * k, estalo(0.05, 500, 4200, 0.009), -12 - 0.5 * (k % 2), pan=-0.3, nome="mais uma tampa"); poe(623.32 + 0.55 * k, xilo(NOTA((0, 2, 4, 5, 7, 9)[k]), 0.2), -17, pan=-0.3, nome="mais uma tampa")
 for k in range(5): poe(625.25 + 0.3 * k, toc(500 + 160 * (k % 3), 0.07, 0.6), -15, pan=-0.6 + 0.3 * k, nome="o que cada um trouxe")
-poe(626.95, borracha(130, 240, 0.8), -13, nome="o homem forte e a banana"); poe(628.15, estalo(0.09, 500, 4500, 0.02), -7, heroi=True, nome="a banana abre"); poe(628.3, ohh(0.75, 280, 380, 420, 7), -13, nome="ohhh")
+poe(626.95, borracha(130, 240, 0.8), -13, nome="o homem forte e a banana"); poe(628.15, estalo(0.09, 500, 4500, 0.02), -7, heroi=True, nome="a banana abre"); poe(628.3, ohh(0.75, 280, 380, 420, 7), -16, nome="ohhh")
 # a conta do prefeito: a música para
 for k in range(5): poe(629.5 + 0.17 * k, toc(1300 + 90 * k, 0.06, 0.6), -8 - 0.4 * k, pan=0.3 - 0.1 * k, nome="o ábaco")
 poe(630.4, faixa(tum(210, 0.1, 0.03, 0.4), 90, 2000), -14, nome="bonequinho na mesa"); poe(630.75, faixa(tum(230, 0.1, 0.03, 0.4), 90, 2000), -14, nome="bonequinho na mesa"); trilha("7079b8db22", 631.2, 634.05, 0.0, M + 7, 0.1, 0.1)
