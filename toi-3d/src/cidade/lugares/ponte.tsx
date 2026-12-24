@@ -8,7 +8,6 @@ import { GEO, Seg, TM, Traco } from "../../v4/malha";
 import { PI, V3, cl, kick, mix, sm } from "../../v4/num";
 import { MAE } from "../../tp2b/gente";
 import { Pombo } from "../../v4/coisas-l1";
-import { PomboVoa } from "../../v4/lugar-rua";
 import { Alguem, At } from "../gente";
 import { arte2 } from "../../pecas/arte";
 import { Repete } from "../malhas";
@@ -20,6 +19,7 @@ import { Brilhos, PeixeSalta, Peca, ReflexoPonte, barco, disco, rb, rebocador, t
 import * as THREE from "three";
 import { escorrido } from "../../pecas/rua/agua";
 import { cunhal, passarela2, pilar2, pista2, rebiteG, trelica2 } from "../../pecas/rua/ponte2";
+import { PomboVoaB as PomboVoa } from "../../pecas/rua/bichos-cidade";
 
 const Y = -3, VIGA = 9.2 + Y, PISO = 8.03 + Y, PISTA = 9.96 + Y, ZF = -0.36, ZT = -5.2, TOPO = 13.2 + Y;
 /** uma lanterna na frente e outra atrás do pilar (duas viram olhos): à noite a pedra não vira um bloco preto */

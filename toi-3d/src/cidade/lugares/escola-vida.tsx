@@ -5,7 +5,6 @@ import { Def, F, P, PoseP, World, anda, corre, crianca, seq, soma, viva } from "
 import type { Key } from "../../v4/cena-util";
 import { Bola, Cx, Mochila } from "../../v4/mundo";
 import { Cao } from "../../v4/coisas-l2";
-import { Gato, Passarinho } from "../../v4/coisas";
 import { Poeira } from "../poeira";
 import { Facho } from "../../v4/cabine";
 import { Rosquinha } from "../../v4/coisas-l5";
@@ -21,6 +20,7 @@ import type { PV } from "../lugar";
 import { CANT, DELE, Y, YL } from "./escola-coisas";
 import { JB, JC, Pele } from "./escola-uso";
 import { Gaviao, Movel, OvoCurativo } from "./serra-coisas";
+import { GatoB as Gato, PassarinhoB as Passarinho } from "../../pecas/rua/bichos-cidade";
 
 type Gp = { t: number; cam: V3 };
 const muda = (d: Def, id: string, o: Partial<Def>): Def => ({ ...d, id: `e-${id}`, ...(d.paint === "goleiro" ? { paint: "listras" } : {}), ...o });
