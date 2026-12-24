@@ -4,6 +4,7 @@
 // neta-pipa.gira (na praça da prefeitura, o avô segura pela cordinha a neta que a pipa levou, e toma sorvete; o vento da câmera faz a menina rodopiar)
 // patins.puxa (a senhora de patins, puxada por três cachorros, na beira do lago) · vo-pula.sobe (a avó na cama elástica, sem parar o tricô) · bolo-vao.passa (duas vizinhas passam o bolo de uma janela à outra, por cima do vão) · gato-telhado.mia (o gato preso no telhado… do quartel, com os bombeiros no café).
 import React from "react";
+import { terraBatida } from "../../pecas/rua/feira-chao";
 import { Def, F, M as MAO, seq, soma } from "../../v4/atuar";
 import { TURMA } from "../../v4/elenco";
 import { Poeira } from "../poeira";
@@ -36,7 +37,7 @@ const pipaF = (o: Obra) => { if (o.v2) return pipa2(o); const q = 0.62, R: V3 = 
 const BAL: V3 = [-150.7, 5.5, -44.0], /* o poste de globos é de `passeio-oeste-lago.tsx` */ LP: V3 = [-143, 4.5, -124.5], YP = 2.97;
 export const vidaF = (o: Obra) => {
   // a árvore do balanço, com o galho comprido
-  arvore(o, -147.7, -43.8, 1.9, 1); if (o.v2) galhoBalanco2(o); else o.barra([-147.9, 5.0, -43.8], [-151.3, 5.6, -44.0], 0.13, "#8a5a34", { m: M.madeira, ol: 0.03 }, 10); for (let i = 0; i < 4; i++) o.esf([-151.3 + 0.7 * i, 5.75, -44 + 0.2 * (i % 2)], [1.1, 0.6, 0.9], "#5fb548", { m: M.folha, ol: 0.03 }); o.cil([-150.7, 0.03, -44], 1.0, 1.0, 0.02, "#c9a877", { m: M.terra, ol: 0 }, 20);
+  arvore(o, -147.7, -43.8, 1.9, 1); if (o.v2) galhoBalanco2(o); else o.barra([-147.9, 5.0, -43.8], [-151.3, 5.6, -44.0], 0.13, "#8a5a34", { m: M.madeira, ol: 0.03 }, 10); for (let i = 0; i < 4; i++) o.esf([-151.3 + 0.7 * i, 5.75, -44 + 0.2 * (i % 2)], [1.1, 0.6, 0.9], "#5fb548", { m: M.folha, ol: 0.03 }); if (o.v2) terraBatida(o, [-150.7, -44], [1.35, 0.85], 0.03, 3); else o.cil([-150.7, 0.03, -44], 1.0, 1.0, 0.02, "#c9a877", { m: M.terra, ol: 0 }, 20);
   // cama elástica: aro, molas, lona gasta no meio, escadinha, chinelos esperando
   o.em(CAMA, 0, () => { if (o.v2) return camaElastica2(o); for (let i = 0; i < 24; i++) { const a = (i / 24) * 2 * PI, b = ((i + 1) / 24) * 2 * PI; o.barra([2.1 * Math.cos(a), 0.85, 2.1 * Math.sin(a)], [2.1 * Math.cos(b), 0.85, 2.1 * Math.sin(b)], 0.09, i % 2 ? "#2f9df0" : "#ffd23f", { ol: 0.02 }); o.barra([1.7 * Math.cos(a), 0.83, 1.7 * Math.sin(a)], [2.05 * Math.cos(a), 0.85, 2.05 * Math.sin(a)], 0.02, "#c6cde6", { m: M.metal, ol: 0 }, 4); } o.cil([0, 0.8, 0], 1.75, 1.75, 0.04, "#33305a", { ol: 0.012 }, 28); o.cil([0, 0.842, 0], 0.7, 0.7, 0.006, "#4d4a7c", { ol: 0 }, 20); for (let i = 0; i < 6; i++) { const a = (i / 6) * 2 * PI; o.barra([2.05 * Math.cos(a), 0.85, 2.05 * Math.sin(a)], [2.15 * Math.cos(a), 0, 2.15 * Math.sin(a)], 0.05, "#c6cde6", { m: M.metal, ol: 0.012 }); } for (const x of [-0.12, 0.12]) rb(o, [2.6 + x, 0.05, 0.6], [0.16, 0.07, 0.36], "#ff7ab8", 0.03, { m: M.liso, ol: 0.012 }); o.esf([3.0, 0.18, -0.8], 0.36, "#e8453b", { ol: 0.014 }); });
   // janelas das duas vizinhas, uma de cada lado do vão
