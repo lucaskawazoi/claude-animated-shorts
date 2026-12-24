@@ -20,6 +20,7 @@ import { PECAS as torre } from "./torre/bancada";
 import { PECAS as sino } from "./sino/bancada";
 import { PECAS as praca } from "./praca/bancada";
 import { PECAS as abajur } from "./abajur/bancada";
+import { PECAS as noite } from "./noite/bancada";
 import { PECAS as oficio } from "./oficio/bancada";
 import { PECAS as lojas } from "./lojas/bancada";
 import { PECAS as rua } from "./rua/bancada";
@@ -46,6 +47,7 @@ export const PECAS: Peca[] = [
   ...sino,
   ...praca,
   ...abajur,
+  ...noite,
   ...oficio,
   ...lojas,
   ...rua,
