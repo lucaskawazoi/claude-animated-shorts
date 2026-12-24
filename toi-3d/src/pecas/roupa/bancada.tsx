@@ -1,7 +1,7 @@
 import React from "react";
 import type { Peca } from "../Bancada";
 import type { Def } from "../../v4/atuar";
-import { HEROI, TURMA } from "../../elenco/gente";
+import { AVO, DUDA, GIL, HEROI, LIA, MAE, NORA, TEO, TURMA } from "../../elenco/gente";
 import * as M from "../../cidade/moradores";
 import { PECAS as mae } from "./bancada-mae";
 import { Boneco, DOBRA, Dobras, Fila } from "./boneco";
@@ -23,6 +23,7 @@ export const PECAS: Peca[] = [
   { nome: "moletom", cx: [0.62, 0.6, 0.5], c: [0, 0.52, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={HEROI} t={t} />, hoje: ({ t }) => <Boneco d={HEROI} t={t} /> },
   { nome: "moletom-dobra", cx: [1.9, 1.3, 0.6], c: [0, 0.68, 0], ry: 0.12, alto: 0.1, nova: ({ t }) => <Dobras d={HEROI} t={t} />, hoje: ({ t }) => <Dobras d={HEROI} t={t} /> },
   ...([["festa", 0], ["agacha", 1], ["torce", 2]] as [string, number][]).map(([n, i]): Peca => ({ nome: `moletom-${n}`, cx: [0.8, 0.9, 0.5], c: [0, i ? 0.52 : 0.72, 0], ry: 0.2, alto: 0.1, nova: ({ t }) => <Boneco d={HEROI} p={DOBRA[i]} t={t} />, hoje: ({ t }) => <Boneco d={HEROI} p={DOBRA[i]} t={t} /> })),
+  { nome: "os-oito", cx: [1.5, 0.8, 0.6], c: [0, 0.6, 0], ry: 0.06, alto: 0.08, nova: ({ t }) => <Fila ds={[GIL, NORA, MAE, HEROI, LIA, AVO, DUDA, TEO]} t={t} passo={0.6} />, hoje: ({ t }) => <Fila ds={[GIL, NORA, MAE, HEROI, LIA, AVO, DUDA, TEO]} t={t} passo={0.6} /> },
   { nome: "pijama", cx: [0.62, 0.6, 0.5], c: [0, 0.46, 0], ry: 0.3, alto: 0.12, nova: ({ t }) => <Boneco d={HEROI_PIJAMA} t={t} />, hoje: ({ t }) => <Boneco d={HEROI} t={t} /> },
   ...teo,
   { nome: "turma-1", cx: [1.9, 1.1, 0.6], c: [0, 0.62, 0], ry: 0.12, alto: 0.08, nova: ({ t }) => <Fila ds={[TURMA[0], TURMA[1], TURMA[3], TURMA[4], TURMA[5]]} t={t} />, hoje: ({ t }) => <Fila ds={[TURMA[0], TURMA[1], TURMA[3], TURMA[4], TURMA[5]]} t={t} /> },
