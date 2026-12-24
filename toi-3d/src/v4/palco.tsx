@@ -17,6 +17,7 @@ import { ARTE, poeArte } from "../pecas/arte";
 import { Magro } from "../pecas/magro";
 import { Ambiente } from "../pecas/luz";
 import { LUME, PELE, TETO, useTexturas } from "../pecas/materia";
+import { Limpa } from "../cidade/ar";
 
 export type Cam = { p: V3; l: V3; fov: number; roll?: number; near?: number; far?: number };
 export type Ctx = { t: number; /** segundos desde o corte */ tt: number; /** duração do plano */ d: number; f: number };
@@ -56,6 +57,7 @@ export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: bo
     <div style={{ position: "absolute", inset: 0, filter: s.filtro }}><ThreeCanvas key={fixa ? "fixa" : chave} frameloop={(globalThis as any).__umaVez ? "demand" : undefined} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true }} camera={{ fov: s.cam.fov, position: s.cam.p, near: 0.01, far: 900 }}>
       <Lente c={s.cam} tr={s.tremor} nevoa={s.nevoa} /><PlanoId.Provider key={chave} value={chave.split("|")[0]}><Zera />{a2 ? <><Ambiente />{(globalThis as any).__gordo ? null : <Magro />}</> : null}{s.luz}{s.nos}</PlanoId.Provider>
       {leve ? null : <EffectComposer multisampling={(globalThis as any).__ms ?? ((globalThis as any).__rapido ? 0 : 4)}>
+        {a2 ? <Limpa /> : <></>}
         <N8AO key={a2 ? "a2" : "a1"} ref={a2 ? rebate : undefined} denoiseSamples={a2 ? 8 : 4} aoRadius={(s.ao ?? foco * 0.12) * (a2 ? 0.5 : 0.62)} distanceFalloff={0.8} intensity={a2 ? 2.2 : 0.95} color={a2 ? "#4a1f1c" : "#4a3a86"} halfRes={!a2 || !!(globalThis as any).__rapido} />
         <DepthOfField worldFocusDistance={foco} worldFocusRange={s.faixa ?? foco * 0.7} bokehScale={(s.boke ?? 1.6) * (h / 1080)} />
         <MotionBlur ca={s.ca ?? 0} dir={s.borra?.dir} zoom={s.borra?.zoom} />

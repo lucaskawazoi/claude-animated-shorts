@@ -25,7 +25,7 @@ export type Rosto = { /** quanto o olho cresce no susto grande (padrão 1,24; me
 
 const S2 = (u: number) => cl(u);
 /** que cara é esta? pesos contínuos, tirados dos números que toda cena já usa */
-export const pesos = (f: Face): Pesos => { const a = (f.a0 + f.a1) / 2, ra = sm(0.35, 0.75, f.la) * sm(-0.35, -0.8, a) * (1 - 0.7 * S2(f.mc)), ve = sm(0.45, 0.9, f.blush) * (1 - sm(0.5, 1, f.puff)), su = Math.max(sm(0.4, 0.9, f.shk), sm(1.08, 1.22, Math.min(f.o0, f.o1)) * sm(0.35, 0.8, f.mr)), me = S2(f.me);
+export const pesos = (f: Face): Pesos => { const a = (f.a0 + f.a1) / 2, ra = sm(0.35, 0.75, f.la) * sm(-0.35, -0.8, a) * (1 - 0.7 * S2(f.mc)), ve = sm(0.45, 0.9, f.blush) * (1 - sm(0.5, 1, f.puff)), su = Math.max(sm(0.14, 0.36, f.shk), /* o susto de todos parou em 0,4: olho com íris */ sm(1.08, 1.22, Math.min(f.o0, f.o1)) * sm(0.35, 0.8, f.mr)), me = S2(f.me);
   return { ra, ve, su, me, ri: S2(f.mc) * (1 - 0.7 * ra) * (1 - me), gar: S2(f.mc) * sm(0.35, 0.8, f.mo) * (1 - ra), tr: S2(-f.mc) * sm(0.35, 0.8, a) * (1 - su), te: sm(0.75, 0.45, Math.max(f.o0, f.o1)) * sm(0.1, 0.3, Math.min(f.o0, f.o1)) * (1 - ra) }; };
 
 const lado = <T extends { e?: Partial<T>; d?: Partial<T> }>(o: T, s: number): T => ({ ...o, ...((s < 0 ? o.e : o.d) ?? {}) });

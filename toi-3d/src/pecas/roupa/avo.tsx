@@ -3,7 +3,7 @@
 // Segredos: um leque das costas foi refeito com a lã verde do moletom dele · os três botões do casaquinho não combinam, e o creme de linha laranja é o que falta no pijama dele · os quatro forrados são retalho de quatro roupas de criança.
 import React from "react";
 import * as THREE from "three";
-import { G, ell, txt } from "../../paint";
+import { G, ell } from "../../paint";
 import { PI, V3, cl, mix, rnd, sm } from "../../v4/num";
 import type { Pessoa, Pose } from "../../v4/atuar";
 import { GEO, TM, dobra, useTubo } from "../../v4/malha";
@@ -105,7 +105,7 @@ const forroM = (k: number) => algodao(`forro${k}`, 1, 1, 160, (g, rel) => { cons
 
 // ---------------- fita métrica ----------------
 /** a frente é a face inteira da fita. Do lado dela gastou: sem número nos centímetros em que ela mede criança */
-const FL = 1.9, fitaM = (k: "f" | "t", L: number) => mat("plastico", "#ffffff", { ...dois(`avo-fita-${k}`, 0.09, L, 1050, (rel) => (g) => { lava(g, 0.09, L, rel, AMAR); if (rel) return; g.fillStyle = "#efb92a"; g.fillRect(-0.045, -L / 2, 0.004, L); g.fillRect(0.041, -L / 2, 0.004, L); g.fillStyle = TINTA; const N = Math.round(L * 40); for (let i = 0; i < N; i++) { const y = -L / 2 + (i + 0.5) * 0.025, l = i % 5 ? 0.013 : 0.026; g.fillRect(-0.041, y, l, 0.0042); g.fillRect(0.041 - l * 0.7, y, l * 0.7, 0.0042); } for (let i = 0; i < Math.floor(N / 5); i++) { const y = -L / 2 + (i * 5 + 3) * 0.025, vira = k === "t" || i <= 7; g.save(); g.translate(0.004, y); if (vira) g.rotate(PI); txt(g, String((k === "f" && i > 7 ? 15 - i : i + 1) * 10), 0, 0, 0.042, { color: TINTA }); g.restore(); }
+const FL = 1.9, fitaM = (k: "f" | "t", L: number) => mat("plastico", "#ffffff", { ...dois(`avo-fita-${k}`, 0.09, L, 1050, (rel) => (g) => { lava(g, 0.09, L, rel, AMAR); if (rel) return; g.fillStyle = "#efb92a"; g.fillRect(-0.045, -L / 2, 0.004, L); g.fillRect(0.041, -L / 2, 0.004, L); g.fillStyle = TINTA; const N = Math.round(L * 40); for (let i = 0; i < N; i++) { const y = -L / 2 + (i + 0.5) * 0.025, l = i % 5 ? 0.013 : 0.026; g.fillRect(-0.041, y, l, 0.0042); g.fillRect(0.041 - l * 0.7, y, l * 0.7, 0.0042); } for (let i = 0; i < Math.floor(N / 5); i++) { const y = -L / 2 + (i * 5 + 3) * 0.025, vira = k === "t" || i <= 7; g.save(); g.translate(0.004, y); if (vira) g.rotate(PI); g.fillRect(-0.02, -0.0045, 0.04, 0.009); g.restore(); }
   if (k === "f") for (const [y, h, a] of [[-0.62, 0.17, 0.93], [0.64, 0.1, 0.8]] as const) { const r = g.createLinearGradient(0, y - h, 0, y + h); r.addColorStop(0, "rgba(255,232,150,0)"); r.addColorStop(0.3, `rgba(255,232,150,${a})`); r.addColorStop(0.7, `rgba(255,232,150,${a})`); r.addColorStop(1, "rgba(255,232,150,0)"); g.fillStyle = r; g.fillRect(-0.045, y - h, 0.09, 2 * h); } for (let i = 0; i < 40; i++) { const y = (rnd(i * 3) - 0.5) * L; traca(g, [[-0.045, y], [0.045, y + 0.01 * (rnd(i) - 0.5)]], "rgba(255,246,206,0.35)", 0.0016); } }), uv: [0.045, L * 0.53], m: 0.12, gasto: 0.2 });
 
 // ---------------- meia ----------------
