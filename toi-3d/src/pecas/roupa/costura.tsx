@@ -1,0 +1,69 @@
+// COSTURA: o que as roupas do Teo e da Duda têm em comum. Retalho de pano recortado (feltro, remendo, joelheira), ponto de linha em 3D, tira que dá a volta, perna de calça que acaba antes do pé
+// e o `relevo` com altura de verdade (em metros), que não some de perto nem estoura de longe.
+import React from "react";
+import * as THREE from "three";
+import type { Def, J, Pessoa, Pose } from "../../v4/atuar";
+import { cl, rnd } from "../../v4/num";
+import { TM, dobra } from "../../v4/malha";
+import type { G } from "../../paint";
+import { arte2 } from "../arte";
+import { Materia, OpM, mat } from "../materia";
+import { Pano, dobraMembro } from "./pano";
+import { par } from "./moletom";
+
+const TAU = Math.PI * 2;
+export type V2 = [number, number];
+// ---------------- relevo em metros ----------------
+// o `bumpMap` do three normaliza a escala da tela: de perto o relevo desaparece. Aqui a altura do desenho (0..1) vale `alto` metros, em qualquer distância.
+const CHUNK = THREE.ShaderChunk.bumpmap_pars_fragment.replace("normalize( dFdx( surf_pos.xyz ) )", "dFdx( surf_pos.xyz )").replace("normalize( dFdy( surf_pos.xyz ) )", "dFdy( surf_pos.xyz )");
+const FEITO = new WeakSet<THREE.Material>();
+export const relevo = (m: THREE.MeshPhysicalMaterial, alto: number) => { if (FEITO.has(m)) return m; FEITO.add(m); m.bumpScale = alto; const antes = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (s, r) => { antes.call(m, s, r); s.fragmentShader = s.fragmentShader.replace("#include <bumpmap_pars_fragment>", CHUNK); }; m.customProgramCacheKey = () => `${k()}|alt`; return m; };
+/** pano com desenho e relevo próprios: `f(false)` = cor, `f(true)` = altura */
+export const pano = (k: string, w: number, h: number, ppu: number, f: (rel: boolean) => (g: G) => void, nome: Materia, alto: number, o: OpM) => relevo(mat(nome, "#ffffff", { ...par(k, w, h, ppu, f), gasto: 0, ...o }), alto);
+
+// ---------------- prender coisa no pano ----------------
+type Onde = { p: THREE.Vector3; lado: THREE.Vector3; cima: THREE.Vector3; fora: THREE.Vector3 };
+export const quat = (e: Onde) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(e.lado, e.cima, e.fora));
+/** grupo preso na superfície: x = volta, u = altura no eixo; `giro` no plano do pano */
+export const Preso: React.FC<{ q: Pano; x: number; u: number; off?: number; r?: [number, number, number]; children?: React.ReactNode }> = ({ q, x, u, off = 0, r = [0, 0, 0], children }) => { const e = q.em(u, x, off); return <group position={e.p} quaternion={quat(e)}><group rotation={r}>{children}</group></group>; };
+/** ponto de linha: [x da volta, u do eixo, giro (0 = deitado na volta), comprimento em unidades] */
+export type Ponto = [number, number, number, number];
+const FIO = new THREE.CapsuleGeometry(0.5, 1, 3, 8), GRAO = new THREE.IcosahedronGeometry(0.5, 1), MB = new THREE.Matrix4(), QB = new THREE.Quaternion(), SB = new THREE.Vector3(), DX = new THREE.Vector3(), DY = new THREE.Vector3();
+const useVarios = (geo: THREE.BufferGeometry, n: number) => React.useMemo(() => { const m = new THREE.InstancedMesh(geo, undefined as any, Math.max(1, n)); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; return m; }, [geo, n]);
+/** linha costurada: cada ponto é um fio com volume, meio enterrado no pano */
+export const Pontos: React.FC<{ q: Pano; pts: Ponto[]; c: string; w?: number; off?: number; m?: Materia }> = ({ q, pts, c, w = 0.011, off = 0.004, m = "algodao" }) => { const im = useVarios(FIO, pts.length); pts.forEach(([x, u, a, L], i) => { const e = q.em(u, x, off); DY.copy(e.lado).multiplyScalar(Math.cos(a)).addScaledVector(e.cima, Math.sin(a)); DX.crossVectors(DY, e.fora); MB.makeBasis(DX, DY, e.fora); QB.setFromRotationMatrix(MB); im.setMatrixAt(i, MB.compose(e.p, QB, SB.set(w, L / 2, w * 0.85))); }); im.count = pts.length; im.instanceMatrix.needsUpdate = true; im.material = mat(m, c, { m: 0.04, gasto: 0 }); return pts.length ? <primitive object={im} /> : null; };
+/** grão espalhado: farelo, poeira grossa. [x, u, tamanho] */
+export const Graos: React.FC<{ q: Pano; pts: [number, number, number][]; c: string; m: Materia; off?: number }> = ({ q, pts, c, m, off = 0.006 }) => { const im = useVarios(GRAO, pts.length); pts.forEach(([x, u, s], i) => { const e = q.em(u, x, off); im.setMatrixAt(i, MB.compose(e.p, QB.setFromEuler(new THREE.Euler(i * 1.7, i * 2.3, i)), SB.set(s, s * (0.6 + 0.4 * rnd(i)), s * 0.75))); }); im.instanceMatrix.needsUpdate = true; im.material = mat(m, c, { m: 0.05 }); return <primitive object={im} />; };
+
+// ---------------- retalho recortado ----------------
+/** pano recortado em qualquer contorno (estrelado em volta do centro), com espessura, que segue o corpo. Contorno em unidades do boneco, no sentido anti-horário */
+export class Recorte { g = new THREE.BufferGeometry(); P: Float32Array; static S = [0.3, 0.58, 0.8, 0.93, 1, 1.004];
+  constructor(public C: V2[]) { const n = C.length, K = Recorte.S.length, uv = new Float32Array((1 + n * K) * 2), ix: number[] = [], R = Math.max(...C.map(([a, b]) => Math.hypot(a, b))); this.P = new Float32Array((1 + n * K) * 3); uv[0] = uv[1] = 0.5; for (let k = 0; k < K; k++) for (let i = 0; i < n; i++) { const v = 1 + k * n + i, w = 1 + k * n + ((i + 1) % n); uv[v * 2] = 0.5 + (C[i][0] * Recorte.S[k]) / (2 * R); uv[v * 2 + 1] = 0.5 + (C[i][1] * Recorte.S[k]) / (2 * R); if (!k) ix.push(0, v, w); else ix.push(v - n, v, w, v - n, w, w - n); }
+    this.g.setAttribute("position", new THREE.BufferAttribute(this.P, 3)); this.g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); this.g.setIndex(ix); this.g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); }
+  /** `med` = [comprimento da volta, comprimento do eixo] em unidades (negativos na perna e na manga, onde o eixo desce); `alto` = altura do pano em cada ponto do recorte */
+  set(q: Pano, [x0, u0]: V2, med: V2, giro: number, alto: (px: number, py: number) => number) { const { C, P } = this, n = C.length, c = Math.cos(giro), s = Math.sin(giro); const poe = (k: number, px: number, py: number, h: number) => { const e = q.em(u0 + (px * s + py * c) / med[1], x0 + (px * c - py * s) / med[0], h); P[k] = e.p.x; P[k + 1] = e.p.y; P[k + 2] = e.p.z; }; poe(0, 0, 0, alto(0, 0)); Recorte.S.forEach((f, k) => C.forEach(([a, b], i) => poe((1 + k * n + i) * 3, a * f, b * f, k === Recorte.S.length - 1 ? -0.006 : alto(a * f, b * f) - (f === 1 ? 0.0035 : 0)))); this.g.attributes.position.needsUpdate = true; this.g.computeVertexNormals(); return this.g; } }
+/** contorno com pontos a cada `passo`, e a direção da beirada em cada um */
+export const adensa = (C: V2[], passo: number): V2[] => C.flatMap(([x, y], i) => { const [a, b] = C[(i + 1) % C.length], n = Math.max(1, Math.round(Math.hypot(a - x, b - y) / passo)); return Array.from({ length: n }, (_, k) => [x + ((a - x) * k) / n, y + ((b - y) * k) / n] as V2); });
+export const circulo = (R: number, n = 48, f: (a: number) => number = () => 1): V2[] => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU; return [Math.cos(a) * R * f(a), Math.sin(a) * R * f(a)]; });
+export const quadro = (w: number, h: number, r: number, torto = 0): V2[] => { const o: V2[] = []; for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let k = 0; k <= 4; k++) { const a = (a0 + k / 4) * (Math.PI / 2); o.push([sx * (w / 2 - r) + Math.cos(a) * r + torto * (rnd(a0 * 7 + 1) - 0.5) * w, sy * (h / 2 - r) + Math.sin(a) * r + torto * (rnd(a0 * 5 + 3) - 0.5) * h]); } return adensa(o, 0.02); };
+export const Retalho: React.FC<{ q: Pano; C: V2[]; em: V2; med: V2; giro?: number; alto?: (px: number, py: number) => number; c: string; mat: THREE.Material; ol?: number; pz?: number }> = ({ q, C, em, med, giro = 0, alto = () => 0.012, c, mat: M, ol = 0.4, pz = -1 }) => { const r = React.useMemo(() => new Recorte(C), [C]); return <TM geo={r.set(q, em, med, giro, alto)} c={c} mat={M} ol={ol} rs pz={pz} />; };
+/** pontos caseados em volta de um contorno: do pano para dentro do retalho. `pula(px, py)` = onde a linha arrebentou */
+export const caseado = (C: V2[], em: V2, med: V2, giro: number, passo: number, L: number, pula: (px: number, py: number) => boolean = () => false, dentro = 0.5): Ponto[] => { const n = Math.max(3, Math.round(C.reduce((s, [x, y], i) => { const [a, b] = C[(i + 1) % C.length]; return s + Math.hypot(a - x, b - y); }, 0) / passo)), c = Math.cos(giro), s = Math.sin(giro), o: Ponto[] = []; const D = adensa(C, 0.004); for (let i = 0; i < n; i++) { const k = Math.floor(((i + 0.3 * (rnd(i) - 0.5)) / n) * D.length + D.length) % D.length, [x, y] = D[k], [a, b] = D[(k + 3) % D.length], l = Math.hypot(a - x, b - y) || 1, nx = -(b - y) / l, ny = (a - x) / l, px = x + nx * L * (dentro - 0.5), py = y + ny * L * (dentro - 0.5); if (pula(px, py)) continue; o.push([em[0] + (px * c - py * s) / med[0], em[1] + (px * s + py * c) / med[1], Math.atan2(ny * Math.sign(med[1]), nx * Math.sign(med[0])) + giro + 0.35 * (rnd(i * 3) - 0.5), L * (0.85 + 0.3 * rnd(i * 5))]); } return o; };
+
+// ---------------- superfície por função, e o Peito antigo ----------------
+export const casca = (nu: number, nv: number, f: (u: number, v: number) => [number, number, number], volta = true) => { const P: number[] = [], U: number[] = [], I: number[] = []; for (let i = 0; i <= nv; i++) for (let j = 0; j <= nu; j++) { P.push(...f(j / nu, i / nv)); U.push(j / nu, i / nv); if (i && j < nu) { const b = i * (nu + 1) + j, a = b - nu - 1; I.push(a, a + 1, b, b, a + 1, b + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
+  if (volta) { const N = g.attributes.normal; for (let i = 0; i <= nv; i++) { const a = i * (nu + 1), b = a + nu, n = new THREE.Vector3(N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)).normalize(); N.setXYZ(a, n.x, n.y, n.z); N.setXYZ(b, n.x, n.y, n.z); } } return g; };
+const VESTIU = new WeakSet<Pose>();
+/** a roupa nova avisa que vestiu esta pose… */
+export const vestiu = (p: Pose) => { VESTIU.add(p); };
+/** …e o que era do `Peito` antigo some (senão aparecem os dois). Filme que troca a blusa continua com o Peito dele */
+export const peitoAntigo = (C: NonNullable<Pessoa["Peito"]>): NonNullable<Pessoa["Peito"]> => (q) => (arte2() && q.p && VESTIU.has(q.p) ? null : <C {...q} />);
+
+// ---------------- membro que acaba onde a peça manda ----------------
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+export const corta = (A: THREE.Vector3[], u0: number, u1: number, n: number) => Array.from({ length: n }, (_, i) => { const x = (u0 + ((u1 - u0) * i) / (n - 1)) * (A.length - 1), a = Math.min(A.length - 2, Math.floor(x)); return A[a].clone().lerp(A[a + 1], x - a); });
+/** refaz a perna de pano para acabar em `fim` (0 quadril, 1 tornozelo) e devolve o caminho da canela dali para baixo. `r(u)` = raio em unidades, u ao longo da calça */
+export const encurta = (P: Pano, j: J, d: Def, i: number, fim: number, r: (u: number) => number, sobra: number, fina = 1.25) => { const todo = dobra(j.hipJ[i], j.kne[i], j.ank[i], 80, 0.42), b = cl((1 - j.hipJ[i].distanceTo(j.ank[i]) / (d.leg * 1.02)) * 2.1), dD = j.hipJ[i].clone().add(j.ank[i]).multiplyScalar(0.5).sub(j.kne[i]), T = j.ank[i].clone().sub(j.kne[i]).normalize(), ju = 0.5 / fim; P.eixo(corta(todo, 0, fim, P.n), V(0, 0, 1)); const meio = Math.round((P.n - 1) * ju);
+  P.pele((u) => { const q = r(u); return [q, q]; }, dobraMembro({ b, dentro: P.lado(dD.lengthSq() > 1e-6 ? dD : V(0, 0, -1), meio), cai: P.lado(V(0, -1, 0), meio), deita: Math.abs(T.z) * 0.6, sobra, r: d.lR, sem: 31 + i * 7 + d.id.length, de: Math.min(0.85, 0.7 / fim), ju, fina }), 0.022); return corta(todo, fim - 0.05, 1, 16); };
+/** a direção e o lugar da ponta de um membro: Y sai pela ponta */
+export const ponta = (P: Pano, i = P.n - 1) => { const k = i * 3, v = (A: Float32Array) => new THREE.Vector3(A[k], A[k + 1], A[k + 2]); return { p: v(P.C), q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v(P.B), v(P.T), v(P.A))) }; };
