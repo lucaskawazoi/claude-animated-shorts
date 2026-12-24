@@ -18,6 +18,7 @@ import { Corredor } from "../pecas/casa/corredor";
 import { Sacola } from "../pecas/papel/miudos";
 import { PaoFrances } from "../pecas/cozinha/mesa";
 import { TapeteQ } from "../pecas/quarto/chao";
+import { CortinaQ } from "../pecas/quarto/janela";
 import { BoloAniversario } from "../pecas/comida/bolo";
 import { PanelaGrande } from "../pecas/cozinha/fogao";
 import { Caixa, Cano, P, superficie } from "../pecas/formas";
@@ -73,7 +74,9 @@ const p02h = (c: Ctx): Saida => { const { tt, t } = c, cv = Math.sin(tt * 22), c
 export const GRAMA: V3 = [7.6, 0, -4];
 export const digno: Partial<QuaseP> = { pose: "senta", rabo: 0, f: { sorri: -0.25, arreg: 0.15 } as any };
 export const Digno: React.FC<{ t: number; ry?: number; p?: V3; cab?: V3 }> = ({ t, ry = 0.2, p = GRAMA, cab = [-0.12, 0, 0] }) => <Quase p={[p[0], 0.1 + 0.004 * Math.sin(t * 46), p[2]]} r={[-0.12, ry, 0]} s={SQ} t={t} {...digno} cab={cab} />;
-const p02i1 = (c: Ctx): SaidaC => { const cam: Cam = { p: [7.7, 0.85, 0.5], l: [6.35, 0.66, -3.4], fov: 38 }; return { arte: 2, cam, foco: [6.5, 0.7, -3.3], faixa: 1.6, nos: <><Digno t={c.t} p={[6.95, 0, -3.4]} ry={-0.05} cab={[-0.1, -0.35, 0]} /><Ele c={c} cam={cam} L={[[0, [F.tedio, { m0: M.lado, ny: 0.5 }]], [0.9, [F.vergonha, { ny: 0.6, np: 0 }], 0.2]]} pos={[5.9, 0, -3.5]} ry={0.35} /></> }; };
+/** a janela da cozinha vista do gramado: cortina quase fechada, senão o vão mostra a parede lisa de dentro */
+const CortinaCozinha: React.FC<{ t: number }> = ({ t }) => <group position={[3.4, 2.32, -5.5]} rotation={[0, PI / 2, 0]}>{([-1, 1] as const).map((k) => <group key={k} position={[k * 1.2, 0, 0]}><CortinaQ k={k} t={t} w={1.2} h={1.46} vento={0.1} abre={0.93} hora="tarde" janela={null} /></group>)}</group>;
+const p02i1 = (c: Ctx): SaidaC => { const cam: Cam = { p: [7.7, 0.85, 0.5], l: [6.35, 0.66, -3.4], fov: 38 }; return { arte: 2, cam, foco: [6.5, 0.7, -3.3], faixa: 1.6, nos: <><CortinaCozinha t={c.t} /><Digno t={c.t} p={[6.95, 0, -3.4]} ry={-0.05} cab={[-0.1, -0.35, 0]} /><Ele c={c} cam={cam} L={[[0, [F.tedio, { m0: M.lado, ny: 0.5 }]], [0.9, [F.vergonha, { ny: 0.6, np: 0 }], 0.2]]} pos={[5.9, 0, -3.5]} ry={0.35} /></> }; };
 export const p02i2 = (c: Ctx): SaidaC => { const cam: Cam = { p: [7.72, 1.02, -2.3 - 0.05 * c.tt], l: [7.62, 0.98, -4], fov: 30 }; return { arte: 2, cam, foco: [7.62, 0.82, -3.6], faixa: 0.5, boke: 2, nos: <Digno t={c.t} ry={0.08} /> }; };
 /** a nuvem tem forma de osso */
 export const NuvemOsso: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => <group position={p} scale={s} rotation={[0, 0, 0.18]}>{([[-1.5, 0.35, 0.62], [-1.5, -0.35, 0.58], [1.5, 0.35, 0.6], [1.5, -0.35, 0.62], [-0.8, 0, 0.46], [-0.3, 0.03, 0.48], [0.25, -0.02, 0.46], [0.8, 0, 0.47]] as V3[]).map(([x, y, r], i) => <mesh key={i} geometry={GEO.sph} position={[x, y, 0]} scale={[2 * r, 2 * r, 1.2 * r]}><meshLambertMaterial color="#ffffff" emissive="#dfe9ff" emissiveIntensity={0.45} /></mesh>)}</group>;
