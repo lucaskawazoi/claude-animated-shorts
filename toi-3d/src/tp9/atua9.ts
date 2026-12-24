@@ -1,5 +1,5 @@
 // OS GESTOS QUE SE REPETEM NO TP9. Cada um é uma função do segundo do plano. Use estes: a mesma cara séria, a mesma pergunta e as mesmas três tentativas da Lia têm de ser reconhecidas quando voltam na 11 e na 12.
-import { F, Key, M, Pose, PoseP, seq, soma } from "../v4/atuar";
+import { F, Key, M, Pose, PoseP, blend, seq, soma } from "../v4/atuar";
 import { cl, sm } from "../v4/num";
 const SECO: PoseP = { sweat: 0, tears: 0, shk: 0 };
 /** SÉRIO: a cara dele do primeiro quadro ao noivo de açúcar. Nunca um canto de boca. */
@@ -31,3 +31,10 @@ export const serioPovo = (i: number, o: PoseP = {}) => (u: number): Pose => soma
 /** andar FURIOSO (5): o passo é de quem anda, a cara é de quem corre. Cotovelo a 90°, nada balança acima do ombro. `ph` = metros × passo do boneco */
 export const andaFurioso = (andar: PoseP, o: PoseP = {}): PoseP => ({ ...andar, ...F.furia, ...SECO, vein: 1, mo: 0, te: 0, mc: -0.5, mw: 0.5, cp: 0.24, np: 0.1, h0: "punho", h1: "punho", ...o });
 export { SECO };
+
+// ---------------- nenhuma cara muda seca (Lucas, 24/12 10h10) ----------------
+const CARA = ["o0", "o1", "mo", "mc", "mw", "mr", "mv", "b0", "b1", "a0", "a1", "puff", "te", "fe"], Q = 1 / 25;
+/** troca seca entre dois quadros: três traços do rosto (ou a careta) saltam de uma vez, parados antes e depois */
+export const seca = (a2: any, a: any, b: any, c: any): boolean => ((a.ct ?? "") !== (b.ct ?? "") && Math.max(a.ct ? a.cf ?? 0 : 0, b.ct ? b.cf ?? 0 : 0) > 0.5) || CARA.filter((k) => { const s = Math.abs((b[k] ?? 0) - (a[k] ?? 0)); return s > 0.35 && Math.abs((a[k] ?? 0) - (a2[k] ?? 0)) < 0.1 * s && Math.abs((c[k] ?? 0) - (b[k] ?? 0)) < 0.35 * s; }).length >= 3;
+/** onde a pose troca por condição de tempo (`u < q ? A : B`), a passagem leva 5 quadros. `seq` já faz a dele. */
+export const suave = (at0: (u: number) => Pose) => { const G = new Map<number, Pose>(), at = (u: number): Pose => { const k = Math.round(u * 2000); let p = G.get(k); if (!p) G.set(k, (p = at0(u))); return p; }; return (u: number): Pose => { const p = at(u); let c = at(u + Q), b: Pose = p; for (let k = 1; k <= 5; k++) { const a = at(u - k * Q), a2 = at(u - (k + 1) * Q); if (seca(a2, a, b, c)) { const w = sm(0, 1, k / 6), r: any = blend(a, p, w), A = a as any, B = p as any; if (A.ct !== B.ct) { r.ct = A.ct && B.ct ? (w < 0.5 ? A.ct : B.ct) : A.ct || B.ct; r.cf = A.ct && B.ct ? Math.abs(1 - 2 * w) : A.ct ? (A.cf ?? 0) * (1 - w) : (B.cf ?? 0) * w; } return r; } c = b; b = a; } return p; }; };

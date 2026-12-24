@@ -1,6 +1,6 @@
 // Varre os planos da v4 sem renderizar e aponta mão abaixo da sola (braço que «some no chão») e mão tapando o próprio rosto.
 // Uso: EP=tp11 bun scripts/maos.tsx [de] [ate]   (segundos do filme; EP=tpN lê src/tpN/Ep.tsx: TODOSN e FIMN). Também acha a pose incompleta, que trava o render.
-import * as THREE from "three";
+import * as THREE from "three"; console.error = () => {};
 const ctx: any = new Proxy({}, { get: (_t, k) => (k === "canvas" ? cv : k === "measureText" ? () => ({ width: 10 }) : k === "createRadialGradient" || k === "createLinearGradient" || k === "createPattern" ? () => ({ addColorStop() {} }) : k === "getImageData" ? (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }) : () => {}), set: () => true });
 const falso = (base: any): any => new Proxy(base, { get: (t, k) => (k in t ? t[k] : k === "getContext" ? () => ctx : typeof k === "symbol" ? undefined : () => cv), has: () => true, set: (t, k, v) => { t[k] = v; return true; } });
 const cv: any = falso({ width: 1, height: 1, style: {}, nodeType: 1, ownerDocument: null, toDataURL: () => "" });
@@ -8,7 +8,9 @@ const cv: any = falso({ width: 1, height: 1, style: {}, nodeType: 1, ownerDocume
 (globalThis as any).window ??= globalThis; (globalThis as any).FontFace ??= class { load() { return Promise.resolve(this); } };
 const { solve, W3 } = await import("../src/v4/atuar"), { TODOS: EP, EP_FIM } = process.env.EP === "porta" ? await import("../src/elenco/porta").then((m: any) => ({ TODOS: m.PLANOSP })) : process.env.EP === "tp2b" ? await import("../src/tp2b/Ep").then((m: any) => ({ TODOS: m.TODOSB, EP_FIM: m.FIMB })) : /^tp\d+$/.test(process.env.EP ?? "") ? await import(`../src/${process.env.EP}/Ep`).then((m: any) => { const n = process.env.EP!.slice(2); return { TODOS: m["TODOS" + n], EP_FIM: m["FIM" + n] ?? m["FIM_" + n] }; }) : await import("../src/v4/Ep") as any, { mundo } = await import("../src/v4/util-l2");
 const de = Number(process.argv[2] ?? 0), ate = Number(process.argv[3] ?? 1e9), fim = (EP_FIM as number) ?? 1026.6, achou = new Map<string, string[]>();
-const anda = (e: any, f: (p: any, tipo: any) => void) => { if (!e || typeof e !== "object") return; if (Array.isArray(e)) { e.forEach((x) => anda(x, f)); return; } if (!e.props) return; f(e.props, e.type); for (const v of Object.values(e.props)) if (v && typeof v === "object") anda(v, f); };
+/** abre também os componentes sem gancho do filme (`<Gente G={[…]} />`, `<Ri/>`…): sem isto quem está dentro deles não é visto */
+const FORA = /^(Vivo|Ator|Cidade|Sala|Quarto|Cozinha|Corredor|SalaAr|Escada|P|Copias|Chapa|Caixa|Cano|Torno)$/;
+const anda = (e: any, f: (p: any, tipo: any) => void, n = 0) => { if (!e || typeof e !== "object" || n > 40) return; if (Array.isArray(e)) { e.forEach((x) => anda(x, f, n + 1)); return; } if (!e.props) return; f(e.props, e.type); if (typeof e.type === "function" && !FORA.test(e.type.name)) { let r: any; try { r = e.type(e.props); } catch { r = null; } if (r) { anda(r, f, n + 1); return; } } for (const v of Object.values(e.props)) if (v && typeof v === "object") anda(v, f, n + 1); };
 for (let i = 0; i < EP.length; i++) { const pl = EP[i], t1 = EP[i + 1]?.t0 ?? fim, d = t1 - pl.t0; if (t1 < de || pl.t0 > ate) continue;
   for (const u of [0.08, 0.3, 0.5, 0.7, 0.94]) { const tt = d * u; let s: any; try { s = pl.f({ t: pl.t0 + tt, tt, d, f: Math.round((pl.t0 + tt) * 25) }); } catch (e) { const k = `${pl.id} ERRO ${(e as Error).message.slice(0, 80)}`; achou.set(k, [...(achou.get(k) ?? []), (pl.t0 + tt).toFixed(2)]); continue; }
     const cam = s.cam, C = new THREE.Vector3(...cam.p), dir = new THREE.Vector3(...cam.l).sub(C).normalize();
