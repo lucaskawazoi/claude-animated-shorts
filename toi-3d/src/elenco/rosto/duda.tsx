@@ -48,7 +48,7 @@ const ambar = (g: G, o: Olho, s: number, f: Cara, x: number, y: number, c: numbe
   g.fillStyle = "#ffffff"; g.beginPath(); ell(g, hx - rx * 0.27, hy - ry * 0.3, rx * 0.38, ry * 0.26, -0.35); g.fill(); g.beginPath(); ell(g, hx + rx * 0.36, hy + ry * 0.24, rx * 0.16, rx * 0.16); g.fill(); g.fillStyle = "rgba(255,240,190,0.5)"; g.beginPath(); ell(g, hx * 0.6, hy + ry * 0.74, rx * 0.46, ry * 0.1); g.fill();
   if (f.tears > 0.05) { g.fillStyle = `rgba(150,215,255,${0.75 * f.tears})`; g.beginPath(); ell(g, 0, bot(0), w * 1.1, h * 0.55); g.fill(); g.fillStyle = "rgba(255,255,255,0.95)"; g.beginPath(); ell(g, w * 0.2, bot(0) - h * 0.2, w * 0.2, w * 0.1); g.fill(); }
   g.restore(); };
-const desenho: Proprio = { jeito,
+const desenho: Proprio = { cores: [ROSTO.olho.cor, ROSTO.sobr.cor], jeito,
   olhos: (g, d, f0, t, S) => { const f = f0 as Cara, boch = f.boch, eyeY = d.ey - f.gy * 0.03, ox = f.gx * 0.05;
     g.save(); g.globalCompositeOperation = "destination-over"; for (const s of [-1, 1]) { const y = 0.19 - 0.025 * boch, q = S(s * 0.6, y), k = 0.38 * (1 + 0.35 * boch + 0.7 * f.blush) * (1 - 0.6 * f.gloom); g.save(); g.translate(q.x + ox * 0.4, y); g.scale(q.c * 0.125 * (1 + 0.12 * boch), 0.072); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, `rgba(255,118,142,${k})`); r.addColorStop(0.45, `rgba(255,128,150,${k * 0.72})`); r.addColorStop(1, "rgba(255,140,160,0)"); g.fillStyle = r; g.beginPath(); ell(g, 0, 0, 1, 1); g.fill(); g.restore(); } g.restore();
     proprio(agora(f)).olhos(g, d, f, t, S);

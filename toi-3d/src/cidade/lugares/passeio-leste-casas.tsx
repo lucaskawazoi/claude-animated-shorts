@@ -3,8 +3,7 @@
 import React from "react";
 import * as THREE from "three";
 import { F, M as MAO, Pose, seq, soma } from "../../v4/atuar";
-import { Gato, Passarinho } from "../../v4/coisas";
-import { Poeira } from "../../v4/efeitos";
+import { Poeira } from "../poeira";
 import { TURMA, crianca } from "../../v4/elenco";
 import { V3, cl, mix, sm } from "../../v4/num";
 import { P0, SENTA } from "../../v4/util-l2";
@@ -19,6 +18,7 @@ import { casaDe } from "../mapa";
 import { M, Obra, Op, mescla, rnd } from "../obra";
 import { casinha, predio } from "../quarteirao";
 import { ABERTO, Um, VaralR, arbusto, correio, mira, sebe, vaso } from "./casa-coisas";
+import { GatoB as Gato, PassarinhoB as Passarinho } from "../../pecas/rua/bichos-cidade";
 const PI = Math.PI, CLA = "#fbf3e4";
 /** acende à noite, sempre (semente baixa); de dia é matéria comum */
 const lz = (k: number, o: Op = {}): Op => ({ m: M.luz, k: [1, k], semente: 0.03, ol: 0, ...o });
