@@ -42,7 +42,8 @@ float h21F(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32)
 float vnF(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21F(i), h21F(i + vec2(1., 0.)), f.x), mix(h21F(i + vec2(0., 1.)), h21F(i + vec2(1., 1.)), f.x), f.y); }
 float fbF(vec2 p) { return .5 * vnF(p) + .27 * vnF(p * 2.1 + 7.) + .15 * vnF(p * 4.3 + 3.) + .08 * vnF(p * 8.9 + 1.); }
 // três tamanhos de lasca (pano grande, tira, farelo); a zona deixa áreas inteiras boas
-float cascaF(vec2 f, float d) { float zona = smoothstep(.37, .63, fbF(f * vec2(.62, .5) + 9.)), e = d + (zona - .55) * .36; return min(min((fbF(f * vec2(4.2, .95) + 21.) - .5) * 1.5 + .44 - 1.6 * e, (fbF(f * vec2(15., 3.4)) - .5) * 1.2 + .34 - 1.1 * e), (vnF(f * vec2(64., 17.)) - .5) * .6 + (vnF(f * vec2(9., 3.)) - .5) * .25 + .36 - 1.05 * e); }
+float zonaF(vec2 f, float d) { return d + (smoothstep(.37, .63, fbF(f * vec2(.62, .5) + 9.)) - .55) * .36; }
+float cascaF(vec2 f, float e) { return min(min((fbF(f * vec2(4.2, .95) + 21.) - .5) * 1.5 + .44 - 1.6 * e, (fbF(f * vec2(15., 3.4)) - .5) * 1.2 + .34 - 1.1 * e), (vnF(f * vec2(64., 17.)) - .5) * .6 + (vnF(f * vec2(9., 3.)) - .5) * .25 + .36 - 1.05 * e); }
 vec3 nivelF(float h, vec2 f, float w) { float a = .17 * smoothstep(.38, .85, vnF(f * 2.3 + 5.)), b = vnF(f * vec2(2.9, 1.3) + 11.); return vec3(smoothstep(-w, w, h), smoothstep(-w, w, h + .006 + a), smoothstep(-w, w, h + .012 + 1.2 * a + .16 * b * b)); }`;
 const PLANO: Record<number, string> = { 1: "an.z > .6 ? vOP.xy : an.x > .6 ? vOP.zy : vOP.xz", 0: "an.z > .6 ? vOP.yx : an.y > .6 ? vOP.zx : vOP.zy", 2: "an.x > .6 ? vOP.yz : an.y > .6 ? vOP.xz : vOP.xy" };
 type Tin = { /** 0 nova .. 0.4 quase madeira */ d?: number; /** raios pintados: segunda cor de cima */ raio?: string; /** usa o atributo `fac` (posição na fachada + tipo de face) */ fac?: boolean; eixo?: 0 | 1 | 2; sem?: number; vida?: number };
@@ -56,7 +57,7 @@ const tintaM = (c: [string, string, string], { d = 0.08, raio, fac, eixo = 1, se
   ${fac ? `float cimo = ${TX.toFixed(2)} + 1.5 * cos(f.x * .392699) - f.y, bx = (f.x + 3.91) / ${BW.toFixed(5)}, tb = floor(bx), fx = fract(bx) - .5, prot = smoothstep(-1.35, -1.0, f.x + .12 * sin(f.y * 2.));
   vec2 pg = vec2((abs(fx) - .27) * ${BW.toFixed(5)}, 0.); for (int q = 0; q < 3; q++) { float dq = f.y - (q == 0 ? .5 : q == 1 ? 2.05 : f.y + cimo - .42); dd += .30 * exp(-abs(pg.x) * 55.) * smoothstep(.03, -.01, dq) * exp(min(dq, 0.) * 7.) * step(.35, h21F(vec2(tb, float(q) + 2.))); }
   dd += .30 * (1. - smoothstep(.05, .85, f.y)) + .06 * (1. - smoothstep(.2, .7, cimo)) + .08 * smoothstep(.40, .5, abs(fx)) + .14 * (h21F(vec2(tb, 3.)) - .5) - .07 * prot + .20 * exp(-pow(length((f - vec2(-1.75, 1.2)) / vec2(.3, .5)), 2.));` : "dd += .16 * (1. - smoothstep(0., .6, vWP.y));"}
-  float h = cascaF(f, dd), w = max(fwidth(h) * .7, .002); vec3 L = nivelF(h, f, w), S = nivelF(cascaF(f + vec2(-.0035, .007), dd), f, w); float som = clamp(dot(S - L, vec3(1.)), 0., 1.) * pertoF;
+  dd = zonaF(f, dd); float h = cascaF(f, dd), w = max(fwidth(h) * .7, .002), som = 0.; vec3 L = nivelF(h, f, w); if (pertoF > .02) { vec3 S = nivelF(cascaF(f + vec2(-.0035, .007), dd), f, w); som = clamp(dot(S - L, vec3(1.)), 0., 1.) * pertoF; }
   vec3 tw = texture2D(tC, vec2(f.x * 2.1 + floor(f.x * 6.5) * .37, f.y * .8)).rgb, fibra = pow(clamp(tw * 2., .05, 2.6), vec3(1.7)), crua = kMa * fibra * (.8 + .4 * vnF(f * vec2(3., .5)));
   vec3 cima = k1; ${raio ? "float an2 = atan(f.x, f.y - 1.0), rr = sin(an2 * 9. + .25 * (vnF(f * 3.) - .5)), wr = max(fwidth(rr), .01); cima = mix(k1, kR, smoothstep(-wr, wr, rr));" : ""}
   cima = mix(cima, vec3(dot(cima, vec3(.36, .5, .14))) * 1.12 + .02, (.06 + .30 * fbF(f * .9 + 4.)) * vF${fac ? " * (1. - .6 * prot)" : ""});
