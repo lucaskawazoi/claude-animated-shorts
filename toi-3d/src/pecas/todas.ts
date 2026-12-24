@@ -16,6 +16,7 @@ import { PECAS as ferro } from "./ferro/bancada";
 import { PECAS as comida } from "./comida/bancada";
 import { PECAS as papel } from "./papel/bancada";
 import { PECAS as torre } from "./torre/bancada";
+import { PECAS as sino } from "./sino/bancada";
 import { PECAS as oficio } from "./oficio/bancada";
 import { PECAS as lojas } from "./lojas/bancada";
 import { PECAS as rua } from "./rua/bancada";
@@ -39,6 +40,7 @@ export const PECAS: Peca[] = [
   ...comida,
   ...papel,
   ...torre,
+  ...sino,
   ...oficio,
   ...lojas,
   ...rua,
