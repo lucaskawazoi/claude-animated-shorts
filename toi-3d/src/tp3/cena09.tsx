@@ -8,7 +8,8 @@ import { F, Pose, PoseP, World, anda, blend, seq, solve } from "../v4/atuar";
 import { Gato } from "../v4/coisas";
 import { Copo } from "../v4/lugar-sala";
 import { GEO, Seg, TM, Traco, desenho, toonM } from "../v4/malha";
-import { Cx, GuardaSol, Vaso } from "../v4/mundo";
+import { Cx, GuardaSol, Vaso as Vaso1 } from "../v4/mundo";
+import { VasoFora, arte2 } from "./novo";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import { mundo } from "../v4/util-l2";
 import { Bon, C3, Plano3, Quem, S3, bate, entre, mao } from "./palco3";
@@ -47,6 +48,7 @@ const sombraT = () => (sb ??= desenho("tp3-nuvem-sombra", 1, 1, 256, (g) => { co
 const SombraNuvem: React.FC<{ x: number; z?: number; s?: number; op?: number }> = ({ x, z = -58.2, s = 13, op = 0.8 }) => <mesh position={[x, 1.25, z]} rotation={[-PI / 2, 0, 0]} scale={[s * 1.4, s, 1]} renderOrder={5}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={sombraT()} transparent opacity={op} depthWrite={false} toneMapped={false} /></mesh>;
 const FIO = (x: number): V3 => { const u = cl((x + 175.3) / 6.35); return [x, 5.95 + 0.2 * u - 0.3 * 4 * u * (1 - u), -68.3]; };
 /** o estrado de tábuas encostado no telhado (as telhas sobem a 45° por trás dele): é nele que a ponte pousa e a rua inteira vive. Topo em y 3,6, de z −66,78 à beira */
+const Vaso: typeof Vaso1 = (q) => arte2() ? <VasoFora {...q} /> : <Vaso1 {...q} />;
 const Estrado: React.FC = () => <Traco.Provider value={0.011}>{Array.from({ length: 4 }, (_, i) => Array.from({ length: 5 }, (_, k) => { const L = 6.75 / 5, d = 0.35 * rnd(i * 5) - 0.17, x0 = Math.max(-175.5, -175.5 + k * L + (k ? d : 0)), x1 = k === 4 ? -168.75 : -175.5 + (k + 1) * L + d, q = rnd(i * 7.3 + k * 3.1); return <Cx key={`${i}-${k}`} s={[x1 - x0 - 0.015, 0.06, 0.25]} p={[(x0 + x1) / 2, Y - 0.03, BEIRA - 0.13 - 0.264 * i]} r={[0.012 * (q - 0.5), 0.006 * (q - 0.5), 0]} c={q > 0.9 ? "#5fa2d8" : ["#c98d56", "#b97a45", "#d9a066", "#c2a184"][Math.floor(q * 997) % 4]} rd={0.012} mk="body" />; }))}<Cx s={[6.8, 0.1, 0.07]} p={[-172.12, Y - 0.11, BEIRA - 0.05]} c="#a96c3c" rd={0.02} mk="body" />{Array.from({ length: 6 }, (_, i) => <Seg key={i} a={[-175.2 + i * 1.24, Y - 0.12, BEIRA - 0.06]} b={[-175.2 + i * 1.24, 2.95, -65.98]} r={0.04} c="#8a5a34" />)}</Traco.Provider>;
 /** o gato do fio: dorme até o ronco; aí abre os olhos e o rabo engrossa, sem levantar */
 const GatoFio: React.FC<{ t: number }> = ({ t }) => { const q = t - T.ronco - 0.32, ac = q > 0 && q < 3.5, p = FIO(-172.9); return <><Traco.Provider value={0.012}>{Array.from({ length: 11 }, (_, i) => <Seg key={i} a={FIO(-175.3 + i * 0.577)} b={FIO(-175.3 + (i + 1) * 0.577)} r={0.018} c="#4a3f6e" ol={0.6} />)}{[-175.3, -168.95].map((x) => <Seg key={x} a={[x, 3.3, -68.3]} b={[x, FIO(x)[1] + 0.12, -68.3]} r={0.05} c="#9a6237" />)}</Traco.Provider><Gato p={[p[0], p[1] - 0.02 + (ac ? 0.02 * Math.sin(t * 40) * Math.exp(-q * 3) : 0), p[2]]} ry={0.25} s={1.15} t={ac ? t : t * 0.4} dorme={!ac} sus={ac && q < 0.7 ? 0.35 : 0} /></>; };

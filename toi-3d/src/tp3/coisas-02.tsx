@@ -3,10 +3,11 @@ import React from "react";
 import { GEO, INK, Seg, TM, Traco, toonM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
 import { V3, mix, rnd } from "../v4/num";
+import { AlcapaoFora, arte2 } from "./novo";
 const PI = Math.PI;
 
 /** a porta da frente, deitada no telhado. `p` = centro do vão, no nível da laje; `u` 0 fechada … 1 aberta (dobradiça ao norte) */
-export const PortaTelhado: React.FC<{ p: V3; u: number }> = ({ p, u }) => (<Traco.Provider value={0.012}><group position={p}>
+export const PortaTelhado: React.FC<{ p: V3; u: number; t?: number }> = ({ p, u, t = 0 }) => arte2() ? <AlcapaoFora p={p} u={u} t={t} /> : (<Traco.Provider value={0.012}><group position={p}>
   <Cx s={[0.98, 0.012, 1.2]} p={[0, 0.02, 0]} c="#5a3a2a" rd={0.004} noOl /><Cx s={[0.7, 0.014, 0.8]} p={[0, 0.022, 0.1]} c="#ffc56a" rd={0.004} noOl />
   {([[0, 0.68, 1.24, 0.12], [0, -0.68, 1.24, 0.12]] as const).map(([x, z, a, b], i) => <Cx key={i} s={[a, 0.12, b]} p={[x, 0.05, z]} c="#fff0cc" rd={0.02} mk="body" />)}{[-0.56, 0.56].map((x) => <Cx key={x} s={[0.12, 0.12, 1.3]} p={[x, 0.05, 0]} c="#fff0cc" rd={0.02} mk="body" />)}
   <group position={[0, 0.12, -0.62]} rotation={[-1.92 * u, 0, 0]}><Cx s={[1.0, 0.07, 1.24]} p={[0, 0, 0.62]} c="#e8453b" rd={0.02} mk="body" />{[0.36, 0.9].map((z) => <Cx key={z} s={[0.7, 0.02, 0.4]} p={[0, 0.036, z]} c="#ff7466" rd={0.01} />)}{[0.36, 0.9].map((z) => <Cx key={z} s={[0.7, 0.02, 0.4]} p={[0, -0.036, z]} c="#c93a30" rd={0.01} />)}<TM geo={GEO.sph} c="#ffd23f" p={[0.38, 0.08, 0.64]} s={0.1} /><TM geo={GEO.sph} c="#ffd23f" p={[0.38, -0.08, 0.64]} s={0.1} /><Cx s={[0.26, 0.022, 0.06]} p={[0, 0.045, 0.63]} c="#ffd23f" rd={0.008} /></group>

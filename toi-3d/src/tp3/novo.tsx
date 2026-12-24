@@ -7,6 +7,8 @@ import { CaboAco, PassarelaFora, PassarelasLonge, PosteFora } from "../pecas/for
 import { RoupaFora, VaralFora } from "../pecas/fora/varal";
 export { EscadaCordaFora } from "../pecas/fora/varal";
 export { PeNuFora } from "../pecas/fora/pe";
+export { AlcapaoFora } from "../pecas/fora/alcapao";
+export { VasoFora } from "../pecas/fora/plantas";
 export { arte2 } from "../pecas/arte";
 
 export const CasaN: React.FC<{ p: V3; t: number }> = ({ p, t }) => <group position={p}><CasaFora t={t} hera semCorreio terraco={5} /></group>;
@@ -14,12 +16,12 @@ export const EscadaVoN: React.FC<{ p: V3; t: number }> = ({ p, t }) => <group po
 /** cabo entre dois postes, preso com laço nos dois */
 export const CaboN: React.FC<{ no: (u: number) => V3; /** corda fina de roupa, sem laço */ varal?: boolean }> = ({ no, varal }) => { const pts = Array.from({ length: 27 }, (_, i) => no(i / 26)); return varal ? <CaboAco pts={pts} d={0.034} c="#f3efe2" farpas={0} /> : <CaboAco pts={pts} laco="dois" desce={0.17} fita={[0.22, 0.71]} />; };
 export const PostesN: React.FC<{ ps: V3[] }> = ({ ps }) => <>{ps.map((p, k) => <group key={k} position={[p[0], 0, p[2]]}><PosteFora h={p[1]} sem={k} /></group>)}</>;
-/** as pontes da cidade: as duas mais perto da câmera inteiras, o resto na versão de horizonte */
+/** as pontes da cidade: as duas mais perto da câmera inteiras, o resto na versão de horizonte. `perto2` diz quais são; `pula` = quantas das mais próximas somem (as que cruzariam a frente do plano) */
 type Q = { a: V3; b: V3; l: number; s: number };
-export const PontesN: React.FC<{ qs: Q[]; cam: V3; t: number; perto?: number }> = ({ qs, cam, t, perto = 13 }) => { const D = qs.map((q, i) => { const x = q.b[0] - q.a[0], y = q.b[1] - q.a[1], z = q.b[2] - q.a[2], u = Math.max(0, Math.min(1, ((cam[0] - q.a[0]) * x + (cam[1] - q.a[1]) * y + (cam[2] - q.a[2]) * z) / (x * x + y * y + z * z))); return { q, i, d: Math.hypot(q.a[0] + u * x - cam[0], q.a[1] + u * y - cam[1], q.a[2] + u * z - cam[2]) }; }).sort((a, b) => a.d - b.d), P = D.slice(0, 2).filter((v) => v.d < perto), L = D.slice(P.length).filter((v) => v.d < 170).map((v) => v.i).sort((a, b) => a - b), pq = (q: Q) => ({ a: q.a, b: q.b, largura: q.l, sem: q.s });
-  return <>{P.map(({ q, i }) => <PassarelaFora key={i} {...pq(q)} t={t} />)}<PassarelasLonge qs={L.map((i) => pq(qs[i]))} /></>; };
+export const perto2 = (qs: Q[], cam: V3, pula = 0, perto = 13) => { const D = qs.map((q, i) => { const x = q.b[0] - q.a[0], y = q.b[1] - q.a[1], z = q.b[2] - q.a[2], u = Math.max(0, Math.min(1, ((cam[0] - q.a[0]) * x + (cam[1] - q.a[1]) * y + (cam[2] - q.a[2]) * z) / (x * x + y * y + z * z))); return { q, i, d: Math.hypot(q.a[0] + u * x - cam[0], q.a[1] + u * y - cam[1], q.a[2] + u * z - cam[2]) }; }).sort((a, b) => a.d - b.d).slice(pula), P = D.slice(0, 2).filter((v) => v.d < perto); return { P: P.map((v) => v.q), L: D.slice(P.length).filter((v) => v.d < 170).sort((a, b) => a.i - b.i).map((v) => v.q) }; };
+export const PontesN: React.FC<{ P: Q[]; L: Q[]; t: number }> = ({ P, L, t }) => { const pq = (q: Q) => ({ a: q.a, b: q.b, largura: q.l, sem: q.s }); return <>{P.map((q) => <PassarelaFora key={q.s} {...pq(q)} t={t} />)}<PassarelasLonge qs={L.map(pq)} /></>; };
 /** roupa pendurada num fio qualquer: `no(u)` = o ponto do fio; peças entre `de` e `ate` */
 const K: RoupaFora["k"][] = ["camisa", "calca", "lencol", "meia", "avental", "pijama", "toalha"];
-export const VaralN: React.FC<{ no: (u: number) => V3; de: number; ate: number; n: number; t: number; sacode: number; cores: string[] }> = ({ no, de, ate, n, t, sacode, cores }) => { const a = no(de), b = no(ate), L = Math.hypot(b[0] - a[0], b[2] - a[2]); return <VaralFora a={a} b={b} corda={false} t={t} sopro={Math.min(1, sacode)} pecas={Array.from({ length: n }, (_, i) => ({ k: K[(i * 3) % 7], c: cores[i % cores.length], z: mix(0, L, (i + 0.5) / n) + 0.1 * (rnd(i) - 0.5) }))} />; };
-/** o tabuado da cena 11 (21 m retos, com os postes por baixo): três pontes sem barriga, uma depois da outra */
-export const TabuadoN: React.FC<{ t: number }> = ({ t }) => <>{[-9.8, -2.8, 4.2].map((x, i) => <PassarelaFora key={x} a={[x, -0.075, 0]} b={[x + 7, -0.075, 0]} largura={2.1} barriga={0} vento={0} t={t} sem={i * 7} tudo={i === 1} />)}</>;
+export const VaralN: React.FC<{ no: (u: number) => V3; de: number; ate: number; n: number; t: number; sacode: number; cores: string[]; corda?: boolean }> = ({ no, de, ate, n, t, sacode, cores, corda = false }) => { const a = no(de), b = no(ate), L = Math.hypot(b[0] - a[0], b[2] - a[2]); return <VaralFora a={a} b={b} corda={corda} t={t} sopro={Math.min(1, sacode)} pecas={Array.from({ length: n }, (_, i) => ({ k: K[(i * 3) % 7], c: cores[i % cores.length], z: mix(0, L, (i + 0.5) / n) + 0.1 * (rnd(i) - 0.5) }))} />; };
+/** o tabuado da cena 11 (21 m retos, com os postes por baixo): três pontes sem barriga e sem corda, uma depois da outra */
+export const TabuadoN: React.FC<{ t: number }> = ({ t }) => <>{[-9.8, -2.8, 4.2].map((x, i) => <PassarelaFora key={x} a={[x, -0.075, 0]} b={[x + 7, -0.075, 0]} largura={2.1} barriga={0} vento={0} t={t} sem={i * 7} tudo={i === 1} lados={[]} />)}</>;
