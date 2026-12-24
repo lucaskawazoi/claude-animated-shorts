@@ -8,7 +8,7 @@ import { ancora, pisoAv } from "../cidade/mapa";
 import { Ambiente } from "../pecas/luz";
 import { LuzSala, LuzSalaDia, Sala } from "../pecas/casa/sala";
 import { Sofa } from "../pecas/dobro/sofa";
-import { Corredor } from "../pecas/casa/corredor";
+import { Corredor, ParedeCorredor, QuadroFamilia, Tabuas2 } from "../pecas/casa/corredor";
 import { Escada, degrau } from "../pecas/casa/escada";
 import { Cozinha } from "../pecas/cozinha/sala";
 import { MesaCozinha } from "../pecas/cozinha/mesa";
@@ -32,9 +32,13 @@ export const noQuarto = (cam: Cam, nos: React.ReactNode, o: Mais<{ hora?: HoraQ;
 /** A SALA de casa: x ±2,4, z ±1,7. Porta da rua em x 0,95 na parede sul (z 1,7); passagem da cozinha em x −2,4. O sofá (`sofa`) fica encostado na cortina, no meio; sem ele, sobra a marca dele no chão. `sem` tira paredes: câmera em +z pede `sem: "S"` */
 export const SOFA: V3 = [-0.05, 0, -1.14], SENTA_SOFA = (x: number): V3 => [-0.05 + x, 0.386, -0.95];
 export const naSala = (cam: Cam, nos: React.ReactNode, o: Mais<{ dia?: boolean; sofa?: boolean; tv?: boolean; sala?: Partial<React.ComponentProps<typeof Sala>>; k?: number }> = {}): Saida => { const { dia = true, sofa = true, tv = true, sala, k = 1, ...r } = o; return base(cam, <><Sala t={sala?.t ?? 0} cam={cam.p} sem={cam.p[2] > 1.6 ? "S" : ""} dia={dia} chuva={0} semPolt semMesinha semCao semAbajur={dia} tv={tv} {...sala} />{sofa ? <Sofa p={SOFA} /> : null}{nos}</>, dia ? <LuzSalaDia alvo={cam.l} k={k} /> : <LuzSala alvo={cam.l} k={k} />, r); };
-/** A ESCADA (4 e 6): sobe para −z a partir de [0, 0, 0]; pise em `degrau(i)`. `levou` = os degraus que a Lia já riu ficam faltando (`LEVOU`; na cena 4 em diante, até a 15). ESBOÇO: parede e chão são caixas */
+/** o vão da escada: o papel de parede, o lambri e as tábuas do corredor de cima, em dois andares, com os retratos subindo junto */
+const VaoEscada: React.FC = () => <>{[0, 2.45].map((y) => <React.Fragment key={y}><group position={[0.51, y, -5.8]}><ParedeCorredor k={-1} /></group><group position={[0.51, y, -0.3]}><ParedeCorredor k={-1} /></group><group position={[4.1, y, -5.8]}><ParedeCorredor k={1} /></group><group position={[4.1, y, -0.3]}><ParedeCorredor k={1} /></group><group position={[7.32, y, -2.59]} rotation={[0, -Math.PI / 2, 0]}><ParedeCorredor k={-1} /></group></React.Fragment>)}
+  {[0, 1, 2].flatMap((i) => [-5.8, -0.3].map((z) => <group key={`${i}${z}`} position={[0.49 + 1.86 * i, -0.004, z]}><Tabuas2 /></group>))}
+  {([[0, 1.62, -0.55], [1, 2.05, -1.2], [2, 2.6, -1.95]] as [0 | 1 | 2, number, number][]).map(([n, y, z]) => <group key={n} position={[-0.438, y, z]} rotation={[0, Math.PI / 2, 0]}><QuadroFamilia n={n} p={[0, 0, 0]} rz={0.02 * (n - 1)} /></group>)}</>;
+/** A ESCADA (4 e 6): sobe para −z a partir de [0, 0, 0]; pise em `degrau(i)`. `levou` = os degraus que a Lia já riu ficam faltando (`LEVOU`; na cena 4 em diante, até a 15). */
 export const LEVOU = [5, 6, 7, 8, 9, 10];
-export const naEscada = (cam: Cam, nos: React.ReactNode, o: Mais<{ k?: number; semCorrimao?: boolean; levou?: boolean | number[] }> = {}): Saida => { const { k = 1, semCorrimao, levou, ...r } = o; return base(cam, <><P geo={BX} m="tabua" c="#c98a52" p={[1, -0.05, 0]} s={[7, 0.1, 9]} /><P geo={BX} m="parede" c="#9fd4c4" p={[-0.5, 2.2, -1]} s={[0.12, 4.6, 9]} /><P geo={BX} m="parede" c="#f2cf9c" p={[1, 2.2, -3.6]} s={[7, 4.6, 0.12]} /><Escada semCorrimao={semCorrimao} sem={Array.isArray(levou) ? levou : levou ? LEVOU : []} />{nos}</>, <LuzSalaDia alvo={cam.l} k={k} />, r); };
+export const naEscada = (cam: Cam, nos: React.ReactNode, o: Mais<{ k?: number; semCorrimao?: boolean; levou?: boolean | number[] }> = {}): Saida => { const { k = 1, semCorrimao, levou, ...r } = o; return base(cam, <><VaoEscada /><Escada semCorrimao={semCorrimao} sem={Array.isArray(levou) ? levou : levou ? LEVOU : []} />{nos}</>, <LuzSalaDia alvo={cam.l} k={k} />, r); };
 export { degrau };
 /** A COZINHA: mesa em [0, 0, 0,03] (tampo 0,52), janela atrás em −z, cadeiras na planta `LUGAR` (eu, vo, avo, lia, mae). `semCadeira` = as que o cobrador já levou (a dele, desde a 4) */
 export const naCozinha = (cam: Cam, nos: React.ReactNode, o: Mais<{ dia?: number; hora?: number; semCadeira?: QuemC[]; semPao?: boolean; t?: number }> = {}): Saida => { const { dia = 1, hora = 8, semCadeira = ["eu"], semPao, t = 0, ...r } = o; return base(cam, <><Cozinha t={t} dia={dia} hora={hora} semFrente={cam.p[2] > 4} luz={dia ? 0.2 : 1} /><MesaCozinha t={t} quem={["eu", "vo", "lia", "mae"]} semCadeira={semCadeira} semPao={semPao} />{nos}</>, <LuzCozinha alvo={cam.l} dia={dia} />, r); };
