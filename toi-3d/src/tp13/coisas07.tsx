@@ -4,7 +4,7 @@ import React from "react";
 import * as THREE from "three";
 import { Cam, Ctx, Vivo } from "../v4/palco";
 import { Def, F, M, PoseP, seq } from "../v4/cena-util";
-import { PI, V3, cl, ease, kick, mix, rnd, sm } from "../v4/num";
+import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { At, P0, both } from "../v4/util-l2";
 import { GEO, Seg, TM, Traco, desenho, useTubo } from "../v4/malha";
 import { CordaF } from "../v4/coisas-l6";
@@ -154,13 +154,4 @@ export const Festa: React.FC<FestaP> = ({ cam, t, tt, escorre = 0, corre = 0, me
 export const MorroFesta: React.FC<Omit<FestaP, "cam"> & { s: number; cam: V3; acorda?: number; rabo?: number; f?: any; ergue?: number; rz?: number; gente?: number; semFesta?: boolean }> = ({ s, cam, acorda = 0, rabo = 0, f, ergue = 0, rz = 0, gente = 90, semFesta, ...o }) => { const y = ergue * 0.34 * s; return <><group position={[0, y, 0]} rotation={[0, 0, rz]}><CaoMorro s={s} t={o.t} acorda={acorda} rabo={rabo} f={f} /></group>
   {semFesta ? null : <Em p={[-0.05 * s, y + YM * s, -0.06 * s]} r={[0, 0, rz]} cam={cam}>{(cL) => <Festa cam={cL} {...o} />}</Em>}
   <Em p={[0, y, 0]} r={[0, 0, rz]} cam={cam}>{(cL) => <Turba n={gente} t={o.t} cam={cL} pula={0} onde={(i) => { const a = rnd(i * 7.7) * PI * 2, r = mix(0.56, 0.95, Math.sqrt(rnd(i * 3.3))), x = Math.cos(a) * r * 1.22 * s, z = Math.sin(a) * r * 0.94 * s; if (Math.abs(x + 0.05 * s) < 2.9 && Math.abs(z + 0.06 * s) < 3.6) return null; if (z > 0.62 * s && x > 0.1 * s) return null; return [noLombo(x, z, s), Math.atan2(-x, -z)]; }} />}</Em></>; };
-void ease; void kick;
 
-// batedor: quatro fotos para achar o lugar antes de escrever as cenas
-const c0 = (t: number): Ctx => ({ t: 331 + t, tt: t, d: 3, f: 0 } as Ctx);
-export const BATEDOR: Record<string, [Partial<{ lugar: any; hora: number; sem: string[]; semGente: string[] }>, (c: Ctx) => SaidaC]> = {
-  av: [{ lugar: AV, hora: 8.4, semGente: ["avenida", "transito"] }, (c) => rua7({ p: [9, 1.5, 2.4], l: [0, 1.9, 0], fov: 40 }, <><Quase p={[0, 0, -0.5]} ry={PI / 2 - 0.1} s={2.15} t={c.t} pose="quatro" passo={[1, 0.4]} f={{ sorri: 1, abre: 0.4 }} /><Gente13 d={HEROI} at={() => ({ p: P0(F.sorriso), w: { pos: [2.6, 0, 1.9] as V3, ry: PI / 2, k: HK(500) } })} c={c} cam={[9, 1.5, 2.4]} /></>)],
-  fila: [{ lugar: AV, hora: 8.4, semGente: ["avenida", "transito"] }, (c) => { const cam: V3 = [4, 2.6, 5.5]; return rua7({ p: cam, l: [-6, 1.2, -1.5], fov: 58 }, <><PosteSolto p={[-1, 0.2, -1]} r={[0, 0, 0.5]} /><BancoDamas p={[-4.5, 0, -0.5]} cam={cam} t={c.t} tt={c.tt} come={1.4} /><PontoCheio p={[-9, 0, -1]} r={[0, 0.5, 0]} cam={cam} t={c.t} tt={c.tt} susto={1} /><Busao p={[-17, 0, -1]} t={c.t} /><PomboF p={[0.6, 2.4, 2]} ry={0.8} t={c.t} /></>); }],
-  quintal: [{ lugar: QL, hora: 9 }, (c) => quintal({ p: [8, 15, 31], l: [0, 2, 4], fov: 40 }, <CaoMorro s={5} t={c.t} ry={PI} />)],
-  festa: [{ lugar: QL, hora: 16 }, (c) => { const cam: V3 = [3.5, 8.6, 13]; return quintal({ p: cam, l: [0, 4.6, 0], fov: 46 }, <MorroFesta s={5.4} cam={cam} t={c.t} tt={c.tt} />); }],
-};

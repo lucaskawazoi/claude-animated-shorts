@@ -3,7 +3,7 @@ import React from "react";
 import * as THREE from "three";
 import { Cam, Ctx, Vivo } from "../v4/palco";
 import { Def, F, M, PoseP, solve } from "../v4/cena-util";
-import { PI, V3, cl, ease, kf, kf3, kick, mix, rnd, sm } from "../v4/num";
+import { PI, V3, cl, ease, kf3, kick, mix, rnd, sm } from "../v4/num";
 import { At, P0, both, mundo } from "../v4/util-l2";
 import { GEO, TM, Traco, desenho, useTubo } from "../v4/malha";
 import { Poeira, tremor } from "../v4/efeitos";
@@ -18,7 +18,7 @@ import { Membro, PataQ, QUASE, Quase, pernaT } from "../pecas/cachorro/quase";
 import { Escala } from "../pecas/cachorro/pelo";
 import { Colo } from "./colo";
 import { feliz, seco } from "./capa";
-import { AV, BancoDamas, Barbante, Busao, COLEIRA_Q, COLEIRA_S, Carro13, Galope, Gente13, HK, PomboF, PontoCheio, PosteSolto, Rastro, Turba, boca, calcadas, faz, noCao, rua7 } from "./coisas07";
+import { AV, BancoDamas, Barbante, Busao, COLEIRA_Q, Carro13, Galope, Gente13, HK, PomboF, PontoCheio, PosteSolto, Rastro, Turba, boca, calcadas, faz, noCao, rua7 } from "./coisas07";
 import { Plano13, TAM, cena, fala } from "./util";
 
 const S = TAM(500), K = HK(500), CID: Partial<Plano13> = { cidade: true, hora: 8.4, lugar: AV, semGente: ["avenida", "transito"] }, LESTE = PI / 2, ZC = -6.4 /* calçada do norte */;
@@ -162,4 +162,4 @@ const p07o2 = (c: Ctx): SaidaC => { const x = andaColo(c.tt + 2.35), as = sm(0.5
 const d1 = fala("07d", 1), PR: Partial<Plano13> = { ...CID, lugar: PRAC };
 export const CENA07: Plano13[] = cena([["07a", p07a, CID], ["07b", p07b, CID], ["07b.2", p07b2, { ...CID, em: 1.66 }], ["07b.3", p07b3, { ...CID, em: 3.95 }], ["07c", p07c, CID], ["07c.2", p07c2, { ...CID, em: 2.05 }], ["07d", p07d, CID], ["07d.2", p07d2, { ...CID, em: d1 - 1.94 }], ["07d.3", p07d3, { ...CID, em: d1 }], ["07e", p07e, CID], ["07f", p07f, CID], ["07f.2", p07f2, { ...CID, em: 0.63 }], ["07f.3", p07f3, { ...CID, em: 1.26 }], ["07f.4", p07f4, { ...CID, em: 1.89 }], ["07g", p07g, CID], ["07g.2", p07g2, { ...CID, em: 3.55 }],
   ["07h", p07h, PR], ["07h.2", p07h2, { ...CID, em: 1.95 }], ["07i", p07i, CID], ["07i.2", p07i2, { ...CID, em: 1.95 }], ["07j", p07j, CID], ["07k", p07k, CID], ["07k.2", p07k2, { ...CID, em: 1.6 }], ["07k.3", p07k3, { ...CID, em: 2.6 }], ["07l", p07l, CID], ["07m", p07m, CID], ["07m.2", p07m2, { ...CID, em: 0.85 }], ["07n", p07n, CID], ["07n.2", p07n2, { ...CID, em: 2.3 }], ["07n.3", p07n3, { ...CID, em: fala("07n", 1) }], ["07n.4", p07n4, { ...CID, em: fala("07n", 1) + 2.0 }], ["07o", p07o, CID], ["07o.2", p07o2, { ...CID, em: 2.35 }]]);
-void kf; void COLEIRA_S;
+
