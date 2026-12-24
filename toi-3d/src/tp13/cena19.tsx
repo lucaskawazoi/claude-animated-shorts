@@ -23,7 +23,7 @@ import { Plano13, cena, dito, fala } from "./util";
 
 const R = Object.values(RACAS), AVE = { cidade: true, lugar: AV, sem: ["transito", "passeio"], semGente: ["avenida"] } as Partial<Plano13>;
 /** a fila: um morro atrás do outro, no meio da avenida, cada um esperando a vez */
-const p19a = (c: Ctx): SaidaC => { const u = c.tt, cam: Cam = { p: [mix(-4.6, -3.8, cl(u / 2.4)), 2.1, 6.2], l: [7, 1.7, 0.4], fov: 42 };
+const p19a = (c: Ctx): SaidaC => { const u = c.tt, cam: Cam = { p: [mix(-4.2, -3.4, cl(u / 2.4)), 2.1, 5.9], l: [7, 1.7, 0.4], fov: 42 };
   return rua7(cam, <>{Array.from({ length: 9 }, (_, i) => <CaoMorro key={i} p={[1.6 + 5.9 * i, 0, i % 2 ? 0.5 : -0.4]} ry={-PI / 2 + 0.75 + 0.3 * Math.sin(i * 2.3)} s={1.7 + 0.5 * rnd(i * 5)} t={c.t + i} raca={R[(i * 3 + 1) % R.length]} acorda={1} rabo={0.9} seed={i} f={{ sorri: 1, abre: i % 2 ? 0.45 : 0.1, gx: -0.5, palp: i === 2 ? 0.3 : 0 }} />)}<Gente t={c.tt} cam={cam.p} L={[{ d: PADEIRO, p: [-1.1, 0, 2.3], ry: 1.2, q: 900, ks: [[0, [F.sorriso, seco, { np: -0.25, gy: 0.5, ...both(M.quadril) }]]] }, { d: LIA, p: [0.2, 0, 3.0], ry: 0.6, q: 900, seed: 3, ks: [[0, [F.determinado, seco, { m1: M.aponta ?? [0.4, 0.2, 0.8], h1: "aberta", ny: 0.4 }]], [1.2, [F.sagaz, seco, { ny: -0.5 }], 0.3]] }]} /></>, { foco: [2, 1.4, 1], faixa: 6 }); };
 /** do ar: em volta da cidade, um monte de morro novo */
 const ANEL: [number, number, number, number][] = [[-250, -150, 26, 1.4], [-205, -205, 30, 1.0], [-140, -225, 25, 0.5], [-70, -235, 32, 0.2], [10, -238, 27, -0.1], [85, -232, 31, -0.3], [160, -215, 26, -0.7], [225, -170, 30, -1.1], [262, -95, 27, -1.4], [270, -15, 30, -1.7], [-268, -70, 29, 1.6], [-272, 15, 27, 1.8], [250, 65, 27, -2.0], [-245, 90, 29, 2.2]];
