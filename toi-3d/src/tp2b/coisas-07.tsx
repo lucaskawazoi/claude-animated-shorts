@@ -5,7 +5,7 @@ import { PI, V3, cl, mix, rnd } from "../v4/num";
 import { GEO, Seg, TM, Traco, desenho } from "../v4/malha";
 
 import { G } from "../paint";
-import { Cano, Copias, P, Torno } from "../pecas/formas";
+import { Caixa, Cano, Copias, P, Torno } from "../pecas/formas";
 import { Foco } from "../pecas/cozinha/luz";
 import { CasaSolta } from "../cidade/lugares/casa-dele";
 import { VaralR } from "../cidade/lugares/casa-coisas";
@@ -19,13 +19,15 @@ export const naCasa = (th: number, [x, y, z]: V3): V3 => { const c = Math.cos(th
 export const daRua = (th: number, [x, y, z]: V3): V3 => { const c = Math.cos(th), s = Math.sin(th), dx = x - EIXO[0], dz = z - EIXO[2]; return [dx * c - dz * s, y, dx * s + dz * c - RECUA]; };
 const cubo = new THREE.BoxGeometry(1, 1, 1), bola = new THREE.IcosahedronGeometry(0.5, 2);
 /** torrões presos no fundo e raízes penduradas */
-const TORROES = Array.from({ length: 150 }, (_, i) => { const x = -3.3 + 6.7 * rnd(i * 3.1), z = -7.2 + 7.1 * rnd(i * 5.7), k = 0.35 + 0.75 * rnd(i * 7.9) ** 2; return [[x, -0.1 - 0.1 * k, z], [rnd(i) * 3, rnd(i * 2) * 3, 0], [k * 1.2, 0.34 * k + 0.12, k], ["#7a5136", "#8a5f3e", "#6a452e", "#94683f"][i % 4]] as [V3, V3, V3, string]; });
+const TORROES = Array.from({ length: 340 }, (_, i) => { const beira = i % 3 !== 0, lado = i % 4, e = rnd(i * 5.7), k = 0.12 + 0.3 * rnd(i * 7.9) ** 2, d = 0.3 * rnd(i * 2.3);
+  const x = !beira ? -3.2 + 6.5 * rnd(i * 3.1) : lado === 0 ? 3.36 - d : lado === 1 ? -3.3 + d : -3.3 + 6.7 * rnd(i * 3.1), z = !beira ? -7 + 6.8 * e : lado === 2 ? -0.08 - d : lado === 3 ? -7.2 + d : -7.2 + 7.1 * e;
+  return [[x, -0.15 - 0.14 * rnd(i * 4.3), z], [rnd(i) * 3, rnd(i * 2) * 3, rnd(i * 6) * 3], [k * 1.15, 0.62 * k, k], ["#7a5136", "#8a5f3e", "#6a452e", "#94683f"][i % 4]] as [V3, V3, V3, string]; });
 const RAIZES = Array.from({ length: 13 }, (_, i) => { const a = i * 2.4, x = [3.3, 3.35, 3.2, 1.2, -0.6, -2.6, 2.4, 3.3, 3.3, 0.2, -1.8, 2.9, 3.4][i], z = [-0.6, -2.2, -4.4, -0.1, -0.15, -0.1, -0.1, -6.2, -3.3, -0.2, -0.1, -7.2, -1.4][i], L = 0.24 + 0.3 * rnd(i * 9); return [[x, -0.12, z], [x + 0.05 * Math.cos(a), -0.14 - L * 0.5, z + 0.06], [x + 0.13 * Math.cos(a), -0.14 - L, z + 0.03 * Math.sin(a)]] as V3[]; });
 /** a casa inteira, `sobe` metros acima do chão, girada de `th`; `dentro` = o que anda junto com ela sem sair do chão (ele, empurrando) */
 export const CasaGira: React.FC<{ t: number; th: number; sobe?: number; inc?: number; bal?: number; aberta?: number; varal?: boolean; filhos?: React.ReactNode; dentro?: React.ReactNode; acesa?: number }> = ({ t, th, sobe = 0, inc = 0, bal = 0, aberta = 1, varal = true, filhos, dentro, acesa = 0 }) => (<group position={EIXO} rotation={[0, th, 0]}>
   <group position={[0, 0, RECUA]}>{dentro}</group>
   <group position={[0, sobe, 0]} rotation={[-inc * 1.1, 0, inc + 0.012 * bal]}><group position={[0, 0, RECUA]}><CasaSolta t={t} aberta={aberta} acesa={acesa} semCapacho />
-    {sobe > 0.02 ? <><Copias geo={bola} ms={TORROES} m="terra" />{RAIZES.map((q, i) => <Cano key={i} pts={q} d={0.022 + 0.012 * (i % 3)} m="madeiraCrua" c={i % 2 ? "#a97b4e" : "#8d6340"} />)}
+    {sobe > 0.02 ? <><Caixa s={[6.66, 0.2, 7.1]} p={[0.03, -0.12, -3.64]} rd={0.09} m="terra" c="#6a452e" /><Copias geo={bola} ms={TORROES} m="terra" />{RAIZES.map((q, i) => <Cano key={i} pts={q} d={0.022 + 0.012 * (i % 3)} m="madeiraCrua" c={i % 2 ? "#a97b4e" : "#8d6340"} />)}
       {/* o cano d'água que veio junto */}<Cano pts={[[1.0, -0.05, -0.35], [1.0, -0.42, -0.35], [1.12, -0.5, -0.25]]} d={0.07} m="metalPintado" c="#9aa3bd" />{[0, 1, 2].map((k) => { const u = (t * 1.5 + k / 3) % 1; return <mesh key={k} geometry={GEO.sphL} position={[1.16, -0.52 - 0.9 * u * u * Math.max(0.3, sobe * 2.4), -0.23]} scale={[0.05, 0.075, 0.05]}><meshBasicMaterial color="#bfe6ff" /></mesh>; })}</> : null}
     {varal ? <VaralR a={[0.7, 2.5, -7.72]} b={[-3.1, 2.42, -7.72]} t={t} sopro={0.4 + 1.6 * Math.abs(bal)} lado={-1} pecas={[{ z: 0.16, k: "avental", c: "#e8574c" }, { z: 0.4, k: "meia", c: "#ffd23f" }, { z: 0.62, k: "camisa", c: "#8fd3ff" }, { z: 0.85, k: "pijama", c: "#57b06a" }] as any} /> : null}
     {filhos}</group></group></group>);
