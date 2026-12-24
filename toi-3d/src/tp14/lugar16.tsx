@@ -1,21 +1,21 @@
 // CENA 16 do TP14 · segunda de novo: as trinta cadeiras com gente, o bilhete da Duda aberto, o adesivo nas costas dele, o professor de xícara cheia, o ninho no teto, o bebê na janela.
 import React from "react";
 import * as THREE from "three";
-import type { Cam, Ctx } from "../v4/palco";
-import { Def, F, Pose, PoseP, World, seq, solve, viva } from "../v4/atuar";
-import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
+import { type Ctx, voz } from "../v4/palco";
+import { Def, F, J, Pose, PoseP, World, fala as mexeBoca, solve, viva } from "../v4/atuar";
+import { PI, V3, cl, mix, rnd } from "../v4/num";
 import { GEO, Seg, Traco, desenho } from "../v4/malha";
 import type { G } from "../paint";
-import { P0, W, both, loc, olha } from "../v4/util-l2";
+import { P0, W, loc, olha } from "../v4/util-l2";
 import { NaMao } from "../pecas/arte";
-import { Caixa, Cano, Copias, P, Torno, geo, superficie } from "../pecas/formas";
+import { P, Torno, superficie } from "../pecas/formas";
 import { ColherNova } from "../pecas/comida/talher";
 import { Xicara } from "../pecas/comida/servir";
-import { FilhoteB, PomboB } from "../pecas/rua/bichos-mais";
+import { FilhoteB } from "../pecas/rua/bichos-mais";
 import { MochilaPendurada } from "../pecas/aula/detalhes";
 import { BebeSentado } from "../pecas/servico/bebe-gente";
-import { MaoGigante } from "../v4/mao-gigante";
-import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
+import { MAO, MaoGigante, qMao } from "../v4/mao-gigante";
+import { HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { GIL } from "../elenco/adultos";
 import { GilE, NoraE, Preso, naRoupa, palma } from "../elenco/objetos-adultos";
 import { CAIO, POSTURA_RIVAL } from "../elenco/rivais";
@@ -23,7 +23,6 @@ import { MAE_BEBE, PADEIRO, PREFEITO } from "../cidade/moradores";
 import { BENTO, COLEGAS, quem } from "./salao";
 import { BIA, DELA_C } from "./lugar06";
 import { CadeiraPano, MOCA, Moca } from "./lugar02";
-import { maoFecha } from "./lugar10";
 import { AMARELA, Adulto, Gente, L, NaNuca, NasCostas, S } from "./util14";
 
 const DS = THREE.DoubleSide, TAU = PI * 2;
@@ -37,7 +36,7 @@ export const trilho = (t: number, K: [number, V3][]): V3 => { const n = K.length
 // ---------------- bochecha cheia de ar ----------------
 const sino = (x: number, s: number) => Math.exp(-((x / s) ** 2));
 /** `puff` da pose passa a encher a bochecha de verdade (era só o risco): ele e o Teo, iguais */
-const comBochecha = (d: Def): Def => { const f0 = d.pessoa!.forma!; return { ...d, id: d.id, pessoa: { ...d.pessoa!, forma: (x, y, z, p, o) => { f0(x, y, z, p, o); const k = cl(p.puff ?? 0); if (k < 0.01) return; const az = Math.atan2(x, z), el = Math.asin(cl(y, -1, 1)), b = 0.17 * k * (sino(az - 0.74, 0.42) + sino(az + 0.74, 0.42)) * sino(el + 0.42, 0.34); o[0] *= 1 + 1.25 * b; o[1] *= 1 + 0.35 * b; o[2] *= 1 + 0.8 * b; } } }; };
+const comBochecha = (d: Def): Def => { const f0 = d.pessoa!.forma!; return { ...d, id: d.id, pessoa: { ...d.pessoa!, forma: (x, y, z, p, o) => { f0(x, y, z, p, o); const k = cl(p.puff ?? 0); if (k < 0.01) return; const az = Math.atan2(x, z), el = Math.asin(cl(y, -1, 1)), b = 0.3 * k * (sino(az - 0.9, 0.5) + sino(az + 0.9, 0.5)) * sino(el + 0.36, 0.36); o[0] *= 1 + 1.3 * b; o[1] *= 1 + 0.3 * b; o[2] *= 1 + 0.75 * b; } } }; };
 export const HEROI16 = comBochecha(HEROI), TEO16 = comBochecha(TEO);
 /** a cara de quem enche a bochecha para não contar */
 export const CHEIA: PoseP = { ...F.neutro, puff: 1, mo: 0.06, mr: 1, mw: 0.2, mc: 0, blush: 0.55, b0: 0.55, b1: 0.55, o0: 1.08, o1: 1.08 };
@@ -79,30 +78,30 @@ const bilheteT = () => desenho("tp14-bilhete-duda", PW, PH, 6400, (g) => { g.fil
   // o amassado de quem dormiu com ele na mão
   for (let i = 0; i < 26; i++) { const a = rnd(i * 3.1) * TAU, x = (rnd(i) - 0.5) * PW, y = (rnd(i * 7) - 0.5) * PH, l = 0.018 + 0.04 * rnd(i * 5), q: XY[] = [[x, y], [x + l * 0.5 * Math.cos(a), y + l * 0.5 * Math.sin(a) + 0.002], [x + l * Math.cos(a + 0.2), y + l * Math.sin(a + 0.2)]]; g.lineCap = "round"; for (const [d, c, w] of [[0, "rgba(52,96,150,0.22)", 0.0011], [0.0011, "rgba(255,255,255,0.6)", 0.0008]] as const) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); q.forEach(([m, n], k) => (k ? g.lineTo(m, n + d) : g.moveTo(m, n + d))); g.stroke(); } } });
 /** papel: de bolinha amassada (0) a folha aberta (1), sempre com as dobras */
-const folhaG = (k: number, seg = 26) => superficie(`tp14-bd${k.toFixed(3)}`, (u, v) => { const x = (u - 0.5) * PW, y = (v - 0.5) * PH, a = (u * 1.7 + 0.13 * Math.sin(v * 9)) * TAU, b = (v * 0.94 + 0.03) * PI, r = 0.031 * (0.78 + 0.24 * Math.sin(u * 23 + v * 9) * Math.sin(v * 17 - u * 6) + 0.2 * Math.sin(u * 41 + v * 31)), rg = (q: number) => Math.abs(((q % 1) + 1) % 1 - 0.5) * 2, h = 0.0052 * (rg(u * 2.7 + v * 1.3) + rg(v * 3.1 - u * 1.9 + 0.3) + rg(u * 1.1 - v * 4.3)) - 0.008, am = 1 + 2.2 * (1 - k), f = k * k * (3 - 2 * k);
+const folhaG = (k: number, verso = false, seg = 26) => superficie(`tp14-bd${k.toFixed(3)}${verso}`, (u0, v) => { const u = verso ? 1 - u0 : u0; const x = (u - 0.5) * PW, y = (v - 0.5) * PH, a = (u * 1.7 + 0.13 * Math.sin(v * 9)) * TAU, b = (v * 0.94 + 0.03) * PI, r = 0.031 * (0.78 + 0.24 * Math.sin(u * 23 + v * 9) * Math.sin(v * 17 - u * 6) + 0.2 * Math.sin(u * 41 + v * 31)), rg = (q: number) => Math.abs(((q % 1) + 1) % 1 - 0.5) * 2, h = 0.0052 * (rg(u * 2.7 + v * 1.3) + rg(v * 3.1 - u * 1.9 + 0.3) + rg(u * 1.1 - v * 4.3)) - 0.008, am = 1 + 2.2 * (1 - k), f = k * k * (3 - 2 * k);
   return [mix(r * 1.25 * Math.sin(b) * Math.cos(a), x * (0.8 + 0.2 * f), f), mix(r * Math.cos(b), y * (0.8 + 0.2 * f), f), mix(r * Math.sin(b) * Math.sin(a), h * am + 0.55 * (1 - f) * x * x * 9 - 0.35 * x * x, f)]; }, seg, 20);
 /** o bilhete dela, aberto: desenho para +z, de pé (+y). `abre` 0..1 */
-export const PapelDuda: React.FC<{ p?: V3; r?: V3; q?: THREE.Quaternion; s?: number; abre?: number }> = ({ p, r, q, s = 1, abre = 1 }) => { const g = folhaG(Math.round(cl(abre) * 14) / 14); return <group position={p} {...(q ? { quaternion: q } : { rotation: r })} scale={s}><Traco.Provider value={0.0032}><P geo={g} m="papel" o={{ map: bilheteT(), lado: THREE.FrontSide, gasto: 0 }} traco={0.5} /><P geo={g} m="papel" c={DELA_C} o={{ lado: THREE.BackSide, gasto: 0.1 }} traco={false} /></Traco.Provider></group>; };
-/** mão dele de close, segurando a beira do papel: `lado` −1 = a da esquerda da tela */
-export const MaoPapel: React.FC<{ lado: 1 | -1; p: V3; q: THREE.Quaternion; s?: number; cot: V3; k?: [number, number, number, number] }> = ({ lado, p, q, s = 0.112, cot, k = [0.7, 0.72, 0.75, 0.55] }) => { const at = (u: number): V3 => [mix(p[0], cot[0], u), mix(p[1], cot[1], u), mix(p[2], cot[2], u)]; return <><MaoGigante pose={maoFecha(k)} p={p} q={q} s={s} lado={lado} semManga semUnha h={0.036} /><Traco.Provider value={0.02 * s}><Seg a={p} b={at(0.3)} r={0.31 * s} r2={0.36 * s} c="#ffffff" /><Seg a={at(0.18)} b={cot} r={0.42 * s} r2={0.5 * s} c="#17a38f" /><Seg a={at(0.17)} b={at(0.25)} r={0.44 * s} c="#0e7a6b" /></Traco.Provider></>; };
+export const PapelDuda: React.FC<{ p?: V3; r?: V3; q?: THREE.Quaternion; s?: number; abre?: number }> = ({ p, r, q, s = 1, abre = 1 }) => { const n = Math.round(cl(abre) * 14) / 14; return <group position={p} {...(q ? { quaternion: q } : { rotation: r })} scale={s}><Traco.Provider value={0.0032}><P geo={folhaG(n)} m="papel" o={{ map: bilheteT(), gasto: 0 }} traco={0.5} /><P geo={folhaG(n, true)} m="papel" c={DELA_C} o={{ gasto: 0.1 }} p={[0, 0, -0.0012]} traco={false} /></Traco.Provider></group>; };
+/** mão dele de close segurando o papel (`p`, `q` do papel, já na escala `s`): dedos atrás, polegar na frente. `lado` −1 = a da esquerda da tela */
+export const MaoPapel: React.FC<{ lado: 1 | -1; p: V3; q: THREE.Quaternion; s?: number; cot: V3 }> = ({ lado, p: o, q: qp, s = 0.098, cot }) => { const v = new THREE.Vector3(lado * 0.165, -0.128, -0.05).applyQuaternion(qp), p: V3 = [o[0] + v.x, o[1] + v.y, o[2] + v.z], q = qp.clone().multiply(qMao([-lado * 0.55, 1, 0.1], [0, 0, -1])), at = (u: number): V3 => [mix(p[0], cot[0], u), mix(p[1], cot[1], u), mix(p[2], cot[2], u)]; return <><MaoGigante pose={MAO.tigela} p={p} q={q} s={s} lado={-lado as 1 | -1} semManga semUnha h={0.036} /><Traco.Provider value={0.02 * s}><Seg a={p} b={at(0.3)} r={0.31 * s} r2={0.36 * s} c="#ffffff" /><Seg a={at(0.18)} b={cot} r={0.42 * s} r2={0.5 * s} c="#17a38f" /><Seg a={at(0.17)} b={at(0.25)} r={0.44 * s} c="#0e7a6b" /></Traco.Provider></>; };
 
 // ---------------- a mochila que guardava o lugar ----------------
 export const MochilaDuda: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1.15 }) => <group position={p} rotation={r} scale={s}><NaMao><MochilaPendurada c="#ff9fc4" i={1} /></NaMao></group>;
 
 // ---------------- as trinta cadeiras, cada uma com quem segura ----------------
 /** x, z, giro (a frente aponta para a mesa), quem, onda (0 = as 2 de terça, 1 = as 9 de quarta, 2 = o resto) */
-export type Cad = { x: number; z: number; ry: number; d: Def; onda: 0 | 1 | 2; ad?: "gil" | "nora" | "moca"; dist?: number };
+export type Cad = { x: number; z: number; ry: number; d: Def; onda: 0 | 1 | 2; ad?: "gil" | "nora" | "moca"; dist?: number; /** quem é menor que o encosto fica ao lado da cadeira, com uma mão em cima dele: + = para a direita local */ lado?: 1 | -1 };
 const veste = (d: Def, top: string, topD: string, k = d.k): Def => ({ ...d, top, topD, k }), E = PI / 2;
 const PEQ: Def[] = [veste(COLEGAS[4], "#6cc06a", "#3a8a3f", 0.42), veste(COLEGAS[7], "#e07fd0", "#a84a98", 0.44)];
 export const TRINTA: Cad[] = [
   { x: -1.74, z: 0.35, ry: E, d: TEO16, onda: 0 }, { x: 1.74, z: 0.35, ry: -E, d: CAIO, onda: 0, dist: 0.56 },
-  { x: -0.78, z: 1.52, ry: PI - 0.12, d: LIA, onda: 1 }, { x: 0.78, z: 1.52, ry: PI + 0.12, d: BENTO, onda: 1 }, { x: -1.5, z: 1.66, ry: 2.55, d: PEQ[0], onda: 1 }, { x: 1.5, z: 1.66, ry: -2.55, d: PEQ[1], onda: 1 }, { x: -1.8, z: 1.0, ry: E + 0.12, d: BIA, onda: 1 }, { x: 1.8, z: 1.0, ry: -E - 0.12, d: TURMA[1], onda: 1 }, { x: -1.76, z: -0.3, ry: E - 0.1, d: COLEGAS[8], onda: 1 },
+  { x: -1.06, z: 1.6, ry: PI - 0.16, d: LIA, onda: 1, lado: -1 }, { x: 1.06, z: 1.6, ry: PI + 0.16, d: BENTO, onda: 1, lado: 1 }, { x: -1.78, z: 1.86, ry: 2.55, d: PEQ[0], onda: 1, lado: -1 }, { x: 1.78, z: 1.86, ry: -2.55, d: PEQ[1], onda: 1, lado: 1 }, { x: -1.8, z: 1.0, ry: E + 0.12, d: BIA, onda: 1 }, { x: 1.8, z: 1.0, ry: -E - 0.12, d: TURMA[1], onda: 1 }, { x: -1.76, z: -0.3, ry: E - 0.1, d: COLEGAS[8], onda: 1 },
   { x: 1.76, z: -0.3, ry: -E + 0.1, d: GIL, onda: 2, ad: "gil", dist: 0.56 },
   ...([[-2.9, -0.3], [-2.95, 0.35], [-2.9, 1.0], [-2.75, 1.62], [2.9, -0.3], [2.95, 0.35], [2.9, 1.0], [2.75, 1.62]] as [number, number][]).map(([x, z], i): Cad => ({ x, z, ry: x < 0 ? E + 0.05 * i : -E - 0.05 * (i - 4), d: quem(9 + i), onda: 2 })),
   ...([[-1.24, 1], [-0.62, 3], [0, 4], [0.62, 5], [1.24, 6]] as [number, number][]).map(([x, k]): Cad => ({ x, z: -0.98, ry: 0.06 * x, d: COLEGAS[k], onda: 2 })),
   { x: -1.62, z: -2.05, ry: 0.1, d: quem(17), onda: 2 }, { x: -1.08, z: -2.08, ry: 0.05, d: PREFEITO, onda: 2 }, { x: -0.54, z: -2.05, ry: 0, d: MOCA, onda: 2, ad: "moca" }, { x: 0, z: -2.1, ry: 0, d: PADEIRO, onda: 2 }, { x: 0.54, z: -2.05, ry: 0, d: quem(18), onda: 2 }, { x: 1.08, z: -2.08, ry: -0.05, d: BIA, onda: 2, ad: "nora" }, { x: 1.62, z: -2.05, ry: -0.1, d: COLEGAS[2], onda: 2 }];
 /** onde fica em pé quem segura a cadeira `k` e as duas mãos no encosto */
-export const atras = (k: Cad, y = 0): World => { const D = k.dist ?? 0.5, s = Math.sin(k.ry), c = Math.cos(k.ry), m = (l: number): V3 => { const q = loc(k.x, k.z, k.ry, [l, 0.845 + y, -0.21]); return q; }; return { pos: [k.x - s * D, y, k.z - c * D], ry: k.ry, w0: [m(-0.13), 1], w1: [m(0.13), 1], pl0: [-0.95, -0.5, 0.1], pl1: [0.95, -0.5, 0.1] }; };
+export const atras = (k: Cad, y = 0): World => { const D = k.dist ?? 0.5, s = Math.sin(k.ry), c = Math.cos(k.ry), m = (l: number): V3 => { const q = loc(k.x, k.z, k.ry, [l, 0.845 + y, -0.21]); return q; }; if (k.lado) { const l = k.lado, [x, , z] = loc(k.x, k.z, k.ry, [l * 0.42, 0, -0.3]), h = m(l * 0.15), o = { pl0: [-0.95, -0.5, 0.1] as V3, pl1: [0.95, -0.5, 0.1] as V3 }; return l > 0 ? { pos: [x, y, z], ry: k.ry, w0: [h, 1], ...o } : { pos: [x, y, z], ry: k.ry, w1: [h, 1], ...o }; } return { pos: [k.x - s * D, y, k.z - c * D], ry: k.ry, w0: [m(-0.13), 1], w1: [m(0.13), 1], pl0: [-0.95, -0.5, 0.1], pl1: [0.95, -0.5, 0.1] }; };
 /** quem segura, com a cadeira. `v` 0..1 = chegou (vem de trás correndo, num pulo); `pose` por cima da de quem olha para `alvo` */
 export const ComCadeira: React.FC<{ c: Ctx; cam: V3; i: number; v?: (u: number) => number; alvo: V3; q?: number; pose?: (i: number, u: number, base: PoseP) => PoseP; semCadeira?: boolean; lod?: 0 | 1 }> = ({ c, cam, i, v = () => 1, alvo, q = 384, pose, semCadeira, lod = 1 }) => { const k = TRINTA[i], v0 = v(c.tt); if (v0 <= 0.001) return null; const fora = (u: number): [number, number] => { const e = cl(v(u)), d = 0.95 * (1 - e) ** 1.6; return [d, 0.24 * Math.sin(PI * cl(e)) * (e < 1 ? 1 : 0)]; }, em = (u: number): Cad => { const [d] = fora(u); return { ...k, x: k.x - Math.sin(k.ry) * d, z: k.z - Math.cos(k.ry) * d }; };
   const f = (u: number): S => { const w = atras(em(u), fora(u)[1]), [x, , z] = w.pos, b = olha(x, z, k.ry, 1, alvo), base: PoseP = { ...[F.sorriso, F.alegre, F.sorriso, F.esperanca, F.sorriso][i % 5], ...b, h0: "punho", h1: "punho", mo: i % 5 === 1 ? 0.4 : 0, ...(k.d === CAIO ? { ...POSTURA_RIVAL.caio, ...b, h0: "punho", h1: "punho" } : {}) }, e = v(u); return { p: { ...P0(pose ? { ...base, ...pose(i, u, base) } : base), sq: 0.16 * Math.sin(cl((e - 1) * 2.2) * PI) * -1, nr: 0.05 * Math.sin(u * 3 + i) } as Pose, w }; };
@@ -116,20 +115,20 @@ const VG = 0.2;
 /** palma do professor no mundo, com a vida dele (a xícara não pode escorregar da mão) */
 const palmaGil = (c: Ctx, s: S, i: 0 | 1): V3 => { const p = viva(s.p, c.t, 5, VG), j = solve(GIL, p, s.w), v = palma(j, i).applyMatrix4(j.root); return [v.x, v.y, v.z]; };
 /** o ponto das costas onde a colher gruda, no mundo */
-export const costasGil = (s: S, u = 0.58): V3 => { const j = solve(GIL, s.p, s.w), v = naRoupa(GIL, j, u, PI, 0.05).p.applyMatrix4(j.root); return [v.x, v.y, v.z]; };
+export const costasGil = (s: S): V3 => { const j = solve(GIL, s.p, s.w), v = grudada(j).p.applyMatrix4(j.root); return [v.x, v.y, v.z]; };
+/** a colher grudada, no corpo dele: a concha encosta no paletó e o cabo sobe para fora, para ler de costas */
+const grudada = (j: J) => { const g = naRoupa(GIL, j, 0.6, PI + 0.06, 0.1); return { p: g.p, q: g.q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.95 + PI))).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(PI / 2, 0, -0.28))) }; };
+/** a mesma pose no mundo, para o voo acabar exatamente nela */
+export const colherNoGil = (s: S): THREE.Quaternion => { const j = solve(GIL, s.p, s.w); return new THREE.Quaternion().setFromRotationMatrix(j.root).multiply(grudada(j).q); };
+export const COLHER_GIL = 3.0 * GIL.k;
 /** `colher` = grudada nas costas (número = quanto tilinta). A xícara vai na mão 0, sempre na mesma altura */
-export const Gil16: React.FC<{ c: Ctx; cam: V3; f: (u: number) => S; q?: number; diz?: [number, number]; colher?: number | null; xicara?: boolean }> = ({ c, cam, f, q = 1400, diz, colher = null, xicara = true }) => { const s = f(c.tt), m = palmaGil(c, s, 0), fr = s.w.ry ?? 0; return <>
-  <Adulto de={GilE as any} c={c} cam={cam} f={f} seed={5} q={q} a={SEM} {...({ diz } as any)} />
+export const Gil16: React.FC<{ c: Ctx; cam: V3; f: (u: number) => S; q?: number; diz?: [number, number]; colher?: number | null; xicara?: boolean }> = ({ c, cam, f, q = 1400, diz, colher = null, xicara = true }) => { const s = f(c.tt), m = palmaGil(c, s, 0), fr = s.w.ry ?? 0, T0 = c.t - c.tt, g = (u: number): S => { const a = f(u), t = T0 + u; return diz && t >= diz[0] && t <= diz[1] ? { ...a, p: mexeBoca(a.p, voz(t), t * 21) } : a; }; return <>
+  <Adulto de={GilE as any} c={c} cam={cam} f={g} seed={5} q={q} a={SEM} />
   {xicara ? <Traco.Provider value={0.006}><NaMao><Xicara p={[m[0] + 0.05 * Math.sin(fr), m[1] - 0.02, m[2] + 0.05 * Math.cos(fr)]} ry={fr + 2.4} s={1.5} pires={false} c="#2f7fd0" t={c.t} fumaca /></NaMao></Traco.Provider> : null}
-  {colher === null ? null : <Preso d={GIL} at={L(c, f)} t={c.t} seed={5} vida={VG}>{(j) => { const g = naRoupa(GIL, j, 0.58, PI, 0.05), tr = colher * 0.16 * Math.sin(c.t * 47); return <group position={g.p} quaternion={g.q}><group rotation={[0, 0, 0.95 + PI + tr]}><group rotation={[0, 0.34, 0]}><ColherNova r={[PI / 2, 0, 0]} s={3.0} cor={AMARELA} /></group></group></group>; }}</Preso>}</>; };
+  {colher === null ? null : <Preso d={GIL} at={L(c, f)} t={c.t} seed={5} vida={VG}>{(j) => { const g = grudada(j), tr = colher * 0.16 * Math.sin(c.t * 47); return <group position={g.p} quaternion={g.q}><group rotation={[0, tr, 0]}><ColherNova s={3.0} cor={AMARELA} /></group></group>; }}</Preso>}</>; };
 
-// ---------------- o ninho na viga ----------------
-const gravetos = (() => { let m: [V3, V3, V3, string][] | null = null; return () => (m ??= Array.from({ length: 74 }, (_, i) => { const a = rnd(i) * TAU, r = 0.1 + 0.045 * rnd(i * 3), y = 0.075 * rnd(i * 5); return [[r * Math.cos(a), y, r * Math.sin(a)], [0.35 * (rnd(i * 11) - 0.5), -a + 0.5 * (rnd(i * 7) - 0.5), PI / 2 + 0.3 * (rnd(i * 9) - 0.5)], [0.011, 0.1 + 0.08 * rnd(i * 13), 0.011], ["#b07a48", "#8f5c34", "#caa06a", "#a06b3c"][i % 4]] as [V3, V3, V3, string]; })); })();
-/** o ninho do pombo no alto da cantina, com o filhote de topetinho. `sai` 0..1 = ele levanta a cabeça da borda; `inc` = quanto o ninho se inclina para a câmera; `enche` = bochecha */
-export const Ninho16: React.FC<{ p: V3; ry?: number; inc?: number; s?: number; t: number; sai?: number; cab?: V3; bico?: number; enche?: number; mae?: V3 | null; maeCab?: V3 }> = ({ p, ry = 0, inc = 0, s = 1, t, sai = 1, cab = [0, 0, 0], bico = 0, enche = 0, mae = [-0.27, 0.0, 0.02], maeCab = [0, 0, 0] }) => <group position={p} rotation={[inc, ry, 0, "YXZ"]} scale={s}><Copias geo={GEO.cyl} m="madeiraCrua" c="#ffffff" ms={gravetos()} />
-  <P geo={geo("tp14-ninho", () => new THREE.LatheGeometry([[0.0, 0.012], [0.08, 0.016], [0.118, 0.045], [0.132, 0.07], [0.142, 0.05], [0.12, 0.0]].map(([a, b]) => new THREE.Vector2(a, b)), 36))} m="corda" c="#9a6a3e" o={{ lado: DS, m: 0.06 }} />
-  <group position={[0.085, 0.075, 0.06]} rotation={[0.5, 0.4, 0.3]}><P geo={geo("tp14-casca", () => { const g = new THREE.SphereGeometry(0.044, 26, 14, 0, TAU, PI * 0.45, PI * 0.55), a = g.attributes.position; for (let i = 0; i < a.count; i++) if (a.getY(i) > 0) a.setY(i, a.getY(i) + 0.012 * (i % 2)); g.computeVertexNormals(); return g; })} m="louca" c="#fff6e2" o={{ lado: DS }} /></group>
-  <FilhoteB p={[0, mix(-0.13, 0.02, sai), 0]} s={0.2 * (1 + 0.12 * enche)} fase={0} a={0} cab={cab} bico={bico} tufo={1} asa={0.25 * enche} sq={0.03 * Math.sin(t * 9) * (sai < 1 ? 1 : 0.3)} c="#ffd84a" />{mae ? <PomboB p={mae} ry={0.5} s={0.72} t={t} cab={maeCab} palp={0.2} /> : null}</group>;
+/** o filhote do pombo fez casa no cabelo do professor, e ninguém conta. `sai` 0..1 = a cabeça sobe do meio dos fios; `enche` = ele também enche a bochecha */
+export const FilhoteNoCabelo: React.FC<{ c: Ctx; f: (u: number) => S; sai?: number; cab?: V3; bico?: number; enche?: number; ry?: number }> = ({ c, f, sai = 1, cab = [0, 0, 0], bico = 0, enche = 0, ry = 0 }) => <Preso d={GIL} at={L(c, f)} t={c.t} seed={5} vida={VG}>{(j) => { const v = new THREE.Vector3(0, mix(0.3, 0.47, sai) * GIL.headK, -0.04).applyQuaternion(j.qh).add(j.head); return <group position={v} quaternion={j.qh}><FilhoteB p={[0, 0, 0]} ry={ry} s={0.36 * (1 + 0.1 * enche)} fase={0} a={0} cab={cab} bico={bico} tufo={1} asa={0.25 * enche} sq={0.03 * Math.sin(c.t * 9) * (1 - sai) + 0.06 * enche} c="#ffd84a" /></group>; }}</Preso>;
 
 // ---------------- a janela: o bebê diz a palavra, e ninguém corre ----------------
 /** a mãe dele e o bebê, sentado no peitoril de dentro. `diz` 0..1 = boca aberta, os dois braços para cima */
@@ -139,8 +138,5 @@ export const BebeNaJanela: React.FC<{ c: Ctx; cam: V3; x?: number; diz?: number;
 // ---------------- a sopa da Lia ----------------
 /** tigela de sopa. Origem no fundo */
 export const Sopa: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => <group position={p} scale={s}><Traco.Provider value={0.006}><NaMao><Torno pts={[[0, 0], [0.045, 0], [0.05, 0.012], [0.095, 0.05], [0.112, 0.09], [0.106, 0.092], [0.088, 0.055], [0.044, 0.02], [0, 0.018]]} rd={0.004} m="louca" c="#4fc3ad" o={{ lado: DS }} /></NaMao><P geo={GEO.cyl} p={[0, 0.074, 0]} s={[0.196, 0.008, 0.196]} m="comida" c="#ff9a3c" />{[[0.03, 0.02], [-0.04, 0.01], [0.0, -0.045], [-0.02, 0.05]].map(([x, z], i) => <P key={i} geo={GEO.sphL} p={[x, 0.08, z]} s={[0.022, 0.01, 0.022]} m="comida" c={i % 2 ? "#7ccf5a" : "#ffd23f"} />)}</Traco.Provider></group>;
-/** a viga do teto que passa no canto do último quadro */
-export const Viga16: React.FC<{ p: V3; r?: V3; l?: number }> = ({ p, r, l = 1.6 }) => <Caixa s={[l, 0.12, 0.16]} p={p} r={r} rd={0.012} m="madeira" c="#c8824a" o={{ sem: 0.4, gasto: 0.7 }} />;
 /** o que a `ve` da cena 3 faz: olhar de [x, z] para um ponto */
 export const ve = (x: number, z: number, ry: number, alvo: V3, y = 0.95): PoseP => olha(x, z, ry, y, alvo);
-void both; void sm; void Cano; void ((_: Cam) => 0); void DUDA;
