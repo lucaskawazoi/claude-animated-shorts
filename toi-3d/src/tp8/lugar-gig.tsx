@@ -1,4 +1,6 @@
 // O gigante como LUGAR: onde ele fica em pé na avenida, e como prender gente na cara, no cabelo e na roupa dele (cenas 12 a 14). 1 unidade da cabeça = 33,6 m.
+import { MergulhoArte } from "./campo-arte";
+import { arte2 } from "../pecas/arte";
 import React from "react";
 import * as THREE from "three";
 import { naRoupa } from "../elenco/objetos-adultos";
@@ -32,6 +34,6 @@ export const NoMoletom: React.FC<{ s: S; t: number; k?: number; n?: number; fora
 /** o ponto do ouvido esquerdo dele (a orelha do boneco nasce quando a câmera está de lado) */
 export const OUVIDO: V3 = [0.545, -0.05, 0.0];
 /** a água que sobe quando o pé cai: coroa de gotas e espuma. `r` = raio do buraco, em metros; `u` = segundos desde a batida */
-export const Mergulho: React.FC<{ p: V3; u: number; r?: number; h?: number }> = ({ p, u, r = 9, h = 13 }) => u < 0 || u > 2.6 ? null : <Traco.Provider value={0.05}><group position={p}>{Array.from({ length: 64 }, (_, i) => { const k = i % 2, a = (i / 64) * 2 * PI + 0.1 * rnd(i), v = (k ? 0.62 : 1) * (0.75 + 0.5 * rnd(i * 3)), T = 2.2 * Math.sqrt(v), w = (u - 0.05 * rnd(i * 5)) / T; if (w < 0 || w > 1) return null; const y = h * v * 4 * w * (1 - w), R = r * (0.95 + (k ? 0.5 : 0.85) * w), e = (0.9 + 1.1 * rnd(i * 7)) * Math.sin((Math.min(1, w * 6 + 0.2) * PI) / 2) * (1 - 0.5 * w), dy = 4 * h * v * (1 - 2 * w); return <TM key={i} geo={GEO.sphL} c={i % 3 ? "#bfeaff" : "#ffffff"} mk="skin" p={[Math.cos(a) * R, y, Math.sin(a) * R]} r={[0, -a, -0.2 * Math.sign(dy)]} s={[e, e * (1 + 0.05 * Math.abs(dy)), e]} ol={0.8} />; })}
+export const Mergulho: React.FC<{ p: V3; u: number; r?: number; h?: number }> = ({ p, u, r = 9, h = 13 }) => arte2() ? <MergulhoArte p={p} u={u} r={r} h={h} /> : u < 0 || u > 2.6 ? null : <Traco.Provider value={0.05}><group position={p}>{Array.from({ length: 64 }, (_, i) => { const k = i % 2, a = (i / 64) * 2 * PI + 0.1 * rnd(i), v = (k ? 0.62 : 1) * (0.75 + 0.5 * rnd(i * 3)), T = 2.2 * Math.sqrt(v), w = (u - 0.05 * rnd(i * 5)) / T; if (w < 0 || w > 1) return null; const y = h * v * 4 * w * (1 - w), R = r * (0.95 + (k ? 0.5 : 0.85) * w), e = (0.9 + 1.1 * rnd(i * 7)) * Math.sin((Math.min(1, w * 6 + 0.2) * PI) / 2) * (1 - 0.5 * w), dy = 4 * h * v * (1 - 2 * w); return <TM key={i} geo={GEO.sphL} c={i % 3 ? "#bfeaff" : "#ffffff"} mk="skin" p={[Math.cos(a) * R, y, Math.sin(a) * R]} r={[0, -a, -0.2 * Math.sign(dy)]} s={[e, e * (1 + 0.05 * Math.abs(dy)), e]} ol={0.8} />; })}
   {[0, 0.22, 0.5].map((d, i) => { const w = cl((u - d) / 1.6); return w <= 0 || w >= 1 ? null : <TM key={i} geo={GEO.tor} c="#eafaff" mk="skin" p={[0, 0.15, 0]} r={[PI / 2, 0, 0]} s={[r * (1.9 + 3.4 * w), r * (1.9 + 3.4 * w), 5 * (1 - w)]} ol={0.6} />; })}</group></Traco.Provider>;
 export { GIG };

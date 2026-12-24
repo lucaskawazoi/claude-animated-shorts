@@ -1,4 +1,5 @@
 // CENAS 10, 16 e 17 · objetos simples de cena: o espelho que reflete de verdade, escova e espuma, o band-aid do pãozinho, o chinelo verde de bolinha, a lâmpada nova, a escada, a malinha da mariposa e a marca de quem sentou no morro.
+import { MarcaArte } from "./campo-arte";
 import React from "react";
 import * as THREE from "three";
 import { PI, V3, mix3, rnd } from "../v4/num";
@@ -53,5 +54,5 @@ export const Mariposa: React.FC<{ p: V3; ry?: number; t: number; s?: number; mal
 
 // ---------------- onde ficava a montanha ----------------
 /** a marca redonda de quem sentou ali: grama amassada, a beirada fofa e mato novo no meio. `r` = raio em metros */
-export const MarcaMorro: React.FC<{ p: V3; r?: number }> = ({ p, r = 20 }) => <group position={p}><Traco.Provider value={0.16}><TM geo={GEO.sph} c="#6f9a4a" p={[0, 0, 0]} s={[2.24 * r, 0.075 * r, 2.24 * r]} /><TM geo={GEO.cyl} c="#cdbb7a" p={[0, 0.04 * r, 0]} s={[1.86 * r, 0.012 * r, 1.86 * r]} noOl />
+export const MarcaMorro: React.FC<{ p: V3; r?: number }> = ({ p, r = 20 }) => arte2() ? <MarcaArte p={p} r={r} /> : <group position={p}><Traco.Provider value={0.16}><TM geo={GEO.sph} c="#6f9a4a" p={[0, 0, 0]} s={[2.24 * r, 0.075 * r, 2.24 * r]} /><TM geo={GEO.cyl} c="#cdbb7a" p={[0, 0.04 * r, 0]} s={[1.86 * r, 0.012 * r, 1.86 * r]} noOl />
   {([[-0.34, 0.12], [0.34, 0.12]] as const).map(([z, x]) => <TM key={z} geo={GEO.sph} c="#b7a465" p={[x * r, 0.047 * r, z * r]} s={[0.9 * r, 0.014 * r, 0.62 * r]} noOl />)}{Array.from({ length: 74 }, (_, i) => { const a = i * 2.399, q = i < 40 ? 0.96 + 0.16 * rnd(i) : 0.86 * Math.sqrt(rnd(i * 3)), h = (i < 40 ? 0.12 : 0.085) * r * (0.7 + 0.7 * rnd(i * 7)); return <group key={i} position={[q * r * Math.cos(a), 0.045 * r, q * r * Math.sin(a)]}>{[-1, 0, 1].map((k) => <TM key={k} geo={GEO.mecha} c={["#8fd64a", "#6fc24a", "#b4e65a"][(i + k + 3) % 3]} p={[0, h * 0.4, k * 0.022 * r]} r={[k * 0.45, a, 0]} s={[0.035 * r, h, 0.035 * r]} ol={0.6} />)}</group>; })}</Traco.Provider></group>;

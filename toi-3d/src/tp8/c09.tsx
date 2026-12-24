@@ -1,5 +1,6 @@
 // CENA 9 · o desfile. Avenida, cinco da tarde. Quarenta de mãos dadas; um ganso que não é medo; um rato que só tem olhos para a dona Nora; a mão da Lia que o último da fila não vê.
 // A fila anda para o oeste (−x), de cara para o sol. Ninguém comenta a montanha.
+import { arte2 } from "../pecas/arte";
 import { Gota8 } from "./agua-arte";
 import React from "react";
 import { REST, anda, soma, seq } from "../v4/atuar";
@@ -130,7 +131,7 @@ const h15 = (c: Ctx): SaidaC => { const f = em(c, "9.10", "enxerga"), H: V3 = [C
 
 // ---------------- 9.11 · a montanha. Só mato e casinhas: ninguém comenta
 /** o morro visto da avenida: de costas para a cidade, tapa metade do céu */
-export const Montanha9: React.FC<{ t: number; s?: number }> = ({ t, s = 6.8 }) => <group position={[-328, -8, -14]} rotation={[0, PI / 2, 0]}><MorroDia p={[0, 0, 0]} t={t} s={s} /><group scale={s}><Traco.Provider value={0.07}>{([[-9, 7.6, 9.2], [-3.5, 8.3, 10.4], [9.5, 6.9, 9.4]] as V3[]).map(([x, y, z], i) => <TM key={i} geo={GEO.sph} c={i % 2 ? "#5cb562" : "#55ad5c"} mk="soft" p={[x, y - 2.6, z - 1.8]} s={[8, 5.4, 7.6]} ol={0.6} />)}</Traco.Provider></group></group>;
+export const Montanha9: React.FC<{ t: number; s?: number }> = ({ t, s = 6.8 }) => <group position={[-328, -8, -14]} rotation={[0, PI / 2, 0]}><MorroDia p={[0, 0, 0]} t={t} s={s} casas={false} />{arte2() ? null : <group scale={s}><Traco.Provider value={0.07}>{([[-9, 7.6, 9.2], [-3.5, 8.3, 10.4], [9.5, 6.9, 9.4]] as V3[]).map(([x, y, z], i) => <TM key={i} geo={GEO.sph} c={i % 2 ? "#5cb562" : "#55ad5c"} mk="soft" p={[x, y - 2.6, z - 1.8]} s={[8, 5.4, 7.6]} ol={0.6} />)}</Traco.Provider></group>}</group>;
 const h16 = (c: Ctx): SaidaC => { const k = sm(0.1, 1.5, c.tt), cam: Cam = { p: [-188.5 + 0.35 * c.tt, mix(0.8, 1.25, k), 1.1], l: [-206, mix(1.6, 7.0, k), -3.4], fov: 53 }, x = -232.5 - 1.3 * c.tt; return { cam, foco: 20, faixa: 900, boke: 0, sombra: { p: [-196, 0, -3], r: 14 }, nos: <><Montanha9 t={c.t} /><Apoio p={[-189.5, 3.2, 0.5]} k={12} d={10} /><Povo c={c} cam={cam} n={[[-230, -193.5]]} s={[[-230, -193]]} passa={() => x + 30} /><Desfile c={c} x={x} semEscuro ry={O + 0.35} some={(q) => q < -231 || q > -190.5} />
   <Gente d={PREFEITO} c={c} cam={cam} q={700} seed={7} f={prefeito} />{(() => { const s = prefeito(c.tt), a = mao(PREFEITO, s, 1, 0.05), b = mao(PREFEITO, s, 0, 0); return <><Tesoura8 p={[a[0], a[1] + 0.12, a[2] + 0.04]} r={[0.1, s.w.ry ?? 0, -0.25]} s={0.9} abre={0.22 + 0.16 * Math.sin(c.t * 7)} /><Fita8 a={b} d={[-0.9, -0.04, -0.3]} L={1.8} t={c.t} /></>; })()}</> }; };
 const prefeito = (u: number): S => ({ p: P0(F.sorriso, { cp: -0.12, np: -0.08, m1: [0.3, 0.5 + 0.1 * Math.sin(u * 6), 0.45], h1: "punho", m0: [0.25, -0.2, 0.55], h0: "punho", nr: 0.06 * Math.sin(u * 5) }), w: { pos: [-195.4, Y, -5.9], ry: 0.75 } });

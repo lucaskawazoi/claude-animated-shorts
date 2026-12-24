@@ -45,7 +45,7 @@ void main() { float v = 1. - vU.y, x = vU.x * 5.; vec3 N = normalize(vN); vec3 V
 #include <colorspace_fragment>
 }`;
 /** torrão de espuma: bolha grande com bolhinha em volta, de tamanhos bem diferentes */
-const espumaG = (k: number) => geo(`tp8-espuma${k}`, () => mergeGeometries(Array.from({ length: 17 }, (_, i) => { const r = i < 2 ? 0.36 : 0.13 + 0.14 * rnd(i * 7 + k) ** 1.6, g = new THREE.IcosahedronGeometry(r, i < 2 ? 4 : 3), a = i * 2.4 + k, y = 1 - (2 * (i + 0.5)) / 17, q = Math.sqrt(1 - y * y), R = i < 2 ? 0.16 : 0.4; g.translate(R * q * Math.cos(a), R * y * 0.8, R * q * Math.sin(a)); return g; })));
+export const espumaG = (k: number) => geo(`tp8-espuma${k}`, () => mergeGeometries(Array.from({ length: 17 }, (_, i) => { const r = i < 2 ? 0.36 : 0.13 + 0.14 * rnd(i * 7 + k) ** 1.6, g = new THREE.IcosahedronGeometry(r, i < 2 ? 4 : 3), a = i * 2.4 + k, y = 1 - (2 * (i + 0.5)) / 17, q = Math.sqrt(1 - y * y), R = i < 2 ? 0.16 : 0.4; g.translate(R * q * Math.cos(a), R * y * 0.8, R * q * Math.sin(a)); return g; })));
 /** a matéria da espuma: a borda desfia, o relevo é um só (corre por cima das bolas e apaga a emenda entre elas) e a bolha miúda aparece de perto */
 const ESPUMA_V = /* glsl */ `varying vec3 vP, vN, vW; void main() { vec4 q = vec4(position, 1.); vec3 n = normal;
 #ifdef USE_INSTANCING
@@ -65,7 +65,7 @@ void main() { vec3 V = normalize(cameraPosition - vW), N = normalize(vN), q = vP
   gl_FragColor = vec4(c, 1.);
 #include <colorspace_fragment>
 }`;
-const EM = new Map<number, THREE.ShaderMaterial>(); const espumaM = (t: number, h: number) => { const k = Math.max(0.2, Math.round(h * 4) / 4); let m = EM.get(k); if (!m) EM.set(k, (m = new THREE.ShaderMaterial({ vertexShader: ESPUMA_V, fragmentShader: ESPUMA_F, uniforms: { t: { value: 0 }, e: { value: k } } }))); m.uniforms.t.value = t; return m; };
+const EM = new Map<number, THREE.ShaderMaterial>(); export const espumaM = (t: number, h: number) => { const k = Math.max(0.2, Math.round(h * 4) / 4); let m = EM.get(k); if (!m) EM.set(k, (m = new THREE.ShaderMaterial({ vertexShader: ESPUMA_V, fragmentShader: ESPUMA_F, uniforms: { t: { value: 0 }, e: { value: k } } }))); m.uniforms.t.value = t; return m; };
 const perfil = (c: number, n: number) => new THREE.CatmullRomCurve3([[-1.7, 0], [-1.05, 0.2], [-0.55, 0.66], [-0.1, 0.98], [0.1 + 0.28 * c, 1.04 - 0.03 * c], [0.12 + 0.62 * c, 0.9 - 0.12 * c], [0.13 + 0.56 * c, 0.78 - 0.16 * c], [0.12 + 0.1 * c, 0.6], [0.06, 0.34], [0.2, 0.1], [0.6, 0]].map(([z, y]) => new THREE.Vector3(0, y, z))).getPoints(n);
 const N1 = 96, M1 = 60;
 /** mesmas propriedades e mesma forma da `Onda8` velha. `carona` = a boia e os patinhos que ela arrancou */
