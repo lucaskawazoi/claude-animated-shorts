@@ -44,9 +44,10 @@ const Extras: NonNullable<Pessoa["Extras"]> = ({ d, p, lod, az }) => { const c =
 
 // ---------------- cabelo: penugem rente e a mecha ----------------
 const semCabelo: { d?: Def } = {};
-const Cabelo: NonNullable<Pessoa["Cabelo"]> = ({ sx, sz, tu, lod }) => { const d = semCabelo.d!, S = pele(d), b: V3 = [sx * 0.16, 0.07 * cl(tu, -0.3, 1.2), sz * 0.12]; return (<>
-  <Couro g={cascoG("bebe", S, { polo: [2.8, 0.95], linha: linhaCurta({ testa: 0.86, bico: 0.05, costeleta: 0.3, nuca: -0.18 }), n: 24, torce: 0.8, alto: 0.03, relevo: 0.01, ponta: 0.045, sem: 9 })} c={LOIRO} lod={lod} />
-  <Tufo S={S} P={[[-0.12, 1.2, -0.03], [-0.1, 1.2, 0.1], [0.1, 1.1, 0.185], [0.36, 0.98, 0.16], [0.4, 0.9, 0.085], [0.24, 0.94, 0.07]]} w={0.145} th={0.055} c={LOIRO} lod={lod} bal={b} ponta="fina" /></>); };
+const cabeloDe = (cor: string): NonNullable<Pessoa["Cabelo"]> => ({ sx, sz, tu, lod }) => { const d = semCabelo.d!, S = pele(d), b: V3 = [sx * 0.16, 0.07 * cl(tu, -0.3, 1.2), sz * 0.12]; return (<>
+  <Couro g={cascoG("bebe", S, { polo: [2.8, 0.95], linha: linhaCurta({ testa: 0.86, bico: 0.05, costeleta: 0.3, nuca: -0.18 }), n: 24, torce: 0.8, alto: 0.03, relevo: 0.01, ponta: 0.045, sem: 9 })} c={cor} lod={lod} />
+  <Tufo S={S} P={[[-0.12, 1.2, -0.03], [-0.1, 1.2, 0.1], [0.1, 1.1, 0.185], [0.36, 0.98, 0.16], [0.4, 0.9, 0.085], [0.24, 0.94, 0.07]]} w={0.145} th={0.055} c={cor} lod={lod} bal={b} ponta="fina" /></>); };
+const Cabelo = cabeloDe(LOIRO);
 
 // ---------------- roupa: macacão amarelo com pezinho ----------------
 const AM = "#ffd98a", AM_E = "#f2a65a", MAC = { ...pijamaDe({ k: "bebe-rua", c: AM, c2: "#fff3d6", e: AM_E, d: "#fff6e8", estampa: "nuvem", bt: "#ffffff" }), Sobre: undefined, dobra: [0.2, 0.55, 0.6] as [number, number, number] };
@@ -55,6 +56,8 @@ export const BEBE_RUA: Def = { ...HEROI, id: "bebe-rua", k: 0.44, leg: 0.24, tor
   face: { ...HEROI.face, ey: 0.055, my: 0.262, plaster: false, blush: 0, lashes: false, bags: 0, pesada: undefined, wr: false, nose: undefined, brow: "#c08a58", proprio: proprio(ROSTO) } };
 semCabelo.d = BEBE_RUA;
 const BEBE_ENROLADO: Def = { ...BEBE_RUA, id: ENROLADO };
+/** o herói recém-nascido: cabelo roxo e olho verde, os dele */
+const BEBE_HEROI: Def = { ...BEBE_ENROLADO, id: ENROLADO + "-heroi", hairC: HEROI.hairC, hairD: HEROI.hairD, pessoa: { ...BEBE_ENROLADO.pessoa!, Cabelo: cabeloDe(HEROI.hairC) }, face: { ...BEBE_ENROLADO.face, brow: HEROI.hairC, proprio: proprio({ ...ROSTO, olho: { ...ROSTO.olho, cor: "#1f9c8c" }, sobr: { ...ROSTO.sobr, cor: HEROI.hairC } }) } };
 
 // ---------------- a cara em números ----------------
 export type CaraBebe = { /** pálpebra: 0 dorme, 0,5 pesa, 1 encara, 1,2 arregala */ olho?: number; /** para onde olha, −1..1 (gy + = para cima) */ gx?: number; gy?: number; /** 0..1 cada um; o choro ganha do bocejo */ bocejo?: number; choro?: number; ri?: number; /** 0..1 prende o ar, bochecha de balão */ enche?: number; /** 0..1 a mais de vermelho */ bochecha?: number; /** 0..1 a cabeça pende de sono */ pende?: number };
@@ -82,7 +85,7 @@ const aberto = (f: number) => { const c = Math.cos(f), s = Math.abs(Math.sin(f))
 const capuz = (f: number, w: number, fora = 0): V3 => { const th = mix(aberto(f), PI, w), R = 0.735 + 0.03 * Math.exp(-(((w - 0.03) / 0.05) ** 2)) + 0.012 * Math.sin(f * 7 + w * 9) * sm(0, 0.2, w) * (1 - w) + 0.035 * sm(0.2, 0.7, w) * Math.max(0, Math.cos(f)) + fora, s = Math.sin(th); return [Math.sin(f) * s * R, Math.cos(f) * s * R * 0.99, Math.cos(th) * R]; };
 const MANTA = "#8fd0ff", BARRA = "#fff6e8";
 /** `cam` no mundo; `giro` do grupo entra na conta para o perfil sair certo */
-export const BebeManta: React.FC<BP & { r?: V3; c?: string; barra?: string }> = ({ p = [0, 0, 0], r = [0, 0, 0], s = 1, cara: a = {}, pose, t = 0, cam = [0, 1, 4], q = 1200, seed = 3, c = MANTA, barra = BARRA }) => { const d = BEBE_ENROLADO, k = S * s, olha = new THREE.Vector3(...cam).applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(k, k, k)).invert()).toArray() as V3, res = 1 + 0.008 * Math.sin(t * 2.1), pano = mat("moletom", c, { nf: 1.1, cf: 0.5, m: 0.5, gasto: 0 }), fita = mat("moletom", barra, { m: 0.4, gasto: 0 });
+export const BebeManta: React.FC<BP & { r?: V3; c?: string; barra?: string; /** com o cabelo e o olho do herói */ heroi?: boolean }> = ({ p = [0, 0, 0], r = [0, 0, 0], s = 1, cara: a = {}, pose, t = 0, cam = [0, 1, 4], q = 1200, seed = 3, c = MANTA, barra = BARRA, heroi }) => { const d = heroi ? BEBE_HEROI : BEBE_ENROLADO, k = S * s, olha = new THREE.Vector3(...cam).applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(k, k, k)).invert()).toArray() as V3, res = 1 + 0.008 * Math.sin(t * 2.1), pano = mat("moletom", c, { nf: 1.1, cf: 0.5, m: 0.5, gasto: 0 }), fita = mat("moletom", barra, { m: 0.4, gasto: 0 });
   return (<group position={p} rotation={r} scale={k}>
     <Vivo d={d} soCabeca at={() => ({ p: P0(caraBebe({ ...a, pende: 0.5 * (a.pende ?? 0) }), pose ?? {}), w: { pos: [0, -(d.foot + d.leg * 0.95 + d.torso + 0.48 * d.headK + d.neck), 0], ry: 0, k: 1 } })} t={t} t0={0} cam={olha} q={q} seed={seed} vida={(a.olho ?? 1) > 0.6 ? 0.5 : 0} semMola />
     <group scale={[res, 1, res]}><P geo={superficie("bebe-trouxa", (u, v) => trouxa((u - 0.5) * TAU, v), 140, 70)} m={pano} traco={0.6} /><P geo={superficie("bebe-capuz", (u, w) => capuz((1 - u) * TAU, w), 72, 26, 0.03)} m={pano} traco={0.9} />
