@@ -18,13 +18,13 @@ import { BolaNova } from "../pecas/oficio/bola";
 import { Lixeira } from "../pecas/aula/detalhes";
 import { Caixa } from "../pecas/formas";
 import { A, Plano11, W, Z, cena } from "./util";
-import { BANCO, BRENO_B, BRENO_TOCA, BancoComprido, Banana, BolaQ, Bolas, Bochecha, BracoSai, BrenoB, CanudoBoca, Casaco, Gente, HJ, LIXO, LuzCara, Mosca, PadariaSolta, PatioSolto, SOLTO, luzPatio, N_BOLAS, Nota, Pentinho, RB, S, SALA, T_BOLA, Violao, YG, YQ, bola, bolaMonte, ginga, lanca, leva, mao, naCara, noChao, senta } from "./coisas-04";
+import { BANCO, BRENO_B, BRENO_TOCA, BancoComprido, Banana, BolaQ, Bolas, Bochecha, BracoSai, BrenoB, CanudoBoca, Casaco, Gente, HJ, LIXO, LuzCara, Mosca, N_BOLAS, Nota, Pentinho, RB, S, SALA, T_BOLA, Violao, YG, YQ, bola, bolaMonte, ginga, lanca, leva, mao, naCara, noChao, senta } from "./coisas-04";
 
 const [, DAVI, , , CORA, LEO, MEL, GUI, YUKI, BETO] = TURMA;
-/** o pátio da cidade às dez, vazio de quem mora nele e sem os bairros que daqui não se veem (só com `SOLTO` desligado) */
-const NO_PATIO: Partial<Plano11> = SOLTO ? {} : { cidade: true, hora: 10, lugar: "patio", semGente: ["escola", "passeio-leste"], sem: ["transito", "passeio", "avenida", "lago", "casa", "casa-dele", "mercado", "ponte", "teatro", "praca", "soltos", "estacao-plataforma", "passeio-oeste", "vida"] };
+/** o pátio da cidade às dez, vazio de quem mora nele e sem os bairros que daqui não se veem */
+const NO_PATIO: Partial<Plano11> = { cidade: true, hora: 10, lugar: "patio", semGente: ["escola", "passeio-leste"], sem: ["transito", "passeio", "avenida", "lago", "casa", "casa-dele", "mercado", "ponte", "teatro", "praca", "soltos", "estacao-plataforma", "passeio-oeste", "vida"] };
 const quadro = (cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> = {}): SaidaC => ({ arte: 2, vin: 0.25, ao: 0.2, cam, nos, ...o });
-const pat = (id: string, t0: number, f: (c: Ctx) => SaidaC, r = 4.5): [string, number, (c: Ctx) => SaidaC, Partial<Plano11>] => [id, t0, SOLTO ? (c) => { const s = f(c), q = Array.isArray(s.foco) ? s.foco : s.cam.l, a: V3 = [q[0], 0.5, q[2]]; return { ...s, luz: <>{luzPatio(a, r)}{s.luz}</>, nos: <><PatioSolto t={c.t} />{s.nos}</>, nevoa: ["#cfe8ff", 34, 260] }; } : f, NO_PATIO];
+const pat = (id: string, t0: number, f: (c: Ctx) => SaidaC, o = NO_PATIO): [string, number, (c: Ctx) => SaidaC, Partial<Plano11>] => [id, t0, f, o];
 const COLO: PoseP = { m0: [-0.14, -0.52, 0.56], m1: [-0.14, -0.52, 0.56], h0: "solta", h1: "solta" };
 const dq = (u: number, a: number, w = 24, d = 8) => kick(u - a, w, d);
 
@@ -211,7 +211,7 @@ const p4o2 = (c: Ctx): SaidaC => { const cam: Cam = { p: [2.32 - 0.05 * c.tt, 1.
 
 // ================================================================ A PADARIA ================================================================
 // zero no meio da padaria; frente em z 7, calçada depois; o balcão da manhã fica do lado de fora, debaixo do toldo
-const NA_PADARIA: Partial<Plano11> = SOLTO ? {} : { cidade: true, hora: 10, lugar: "padaria", semGente: ["mercado"], sem: ["transito", "passeio", "lago", "casa", "casa-dele", "escola", "ponte", "teatro", "passeio-leste", "soltos", "estacao-plataforma", "vida"] };
+const NA_PADARIA: Partial<Plano11> = { cidade: true, hora: 10, lugar: "padaria", semGente: ["mercado"], sem: ["transito", "passeio", "lago", "casa", "casa-dele", "escola", "ponte", "teatro", "passeio-leste", "soltos", "estacao-plataforma", "vida"] };
 const BP: V3 = [-1.2, 0.03, 9.0], YP = 0.03, FILA_P: [Def, number][] = [[CARTEIRO, 0.05], [DONA_GATO, -0.06], [PASSANTES[3], 0.07], [PASSANTES[0], -0.04]];
 const T4p = A("4.15") - 0.05, T4q = A("4.16") - 0.05, DA = W("4.15", "comprando") - T4p + 0.05;
 const maePega = (u: number): S => { const x = BP[0], z = mix(10.6, 9.68, sm(0, 0.75, u)), an = u < 0.75, q = sm(DA - 0.14, DA + 0.02, u) * (1 - sm(DA + 0.36, DA + 0.6, u)), st: S = { p: seq(u, [[0, [F.neutro, { bags: 0.4, o0: 0.8, o1: 0.8, mc: 0.3, ...(an ? ANDA_H(z * 7) : {}) }]], [0.72, [F.sorriso, { bags: 0.4, o0: 0.75, o1: 0.75, f0: [0.04, 0, 0], f1: [0.04, 0, 0], m0: [0.1, -0.7, 0.3], m1: [0.1, -0.4, 0.6], ny: -0.2 }], 0.2], [DA - 0.1, [F.sagaz, { bags: 0.35, m1: [0.0, -0.02, 0.86], h1: "aberta", mc: 0.7, ny: -0.12 }], 0.18], [DA + 0.42, [{ m1: [-0.12, 0.0, 0.6], h1: "punho", np: 0.08, gy: -0.3 }], 0.2]]), w: { pos: [x, YP, z], ry: PI } }; return leva(MAE, st, 1, ENTREGA(0.09), q); };
@@ -225,11 +225,10 @@ const p4p = (c: Ctx): SaidaC => { const u = c.tt, cam: Cam = { p: [1.85, 1.46, 8
 // 4q · pela oitava vez: corte seco, ela no fim da mesma fila. Respira
 const p4q = (c: Ctx): SaidaC => { const u = c.tt, z = 13.6, cam: Cam = { p: [2.0, 1.4, 13.3 - 0.06 * u], l: [-1.2, 1.2, 12.55], fov: 40 }, f = (q: number): S => ({ p: soma(seq(q, [[0, [F.neutro, { bags: 0.5, o0: 0.72, o1: 0.72, m0: [0.1, -0.85, 0.12], m1: [0.1, -0.85, 0.12], ny: -0.4, gx: -0.2, np: 0, mc: 0 }]], [0.3, [{ o0: 0.3, o1: 0.3, np: -0.1, cp: -0.12, sh: 0.7 }], 0.3, "sm"], [0.78, [{ o0: 0.6, o1: 0.6, np: 0.14, cp: 0.12, sh: -0.4, mr: 0.9, mo: 0.14, mw: 0.3 }], 0.34, "sm"], [1.2, [F.sagaz, { bags: 0.5, o0: 0.6, o1: 0.6, mo: 0, ny: -0.1, gx: 0.1, np: 0.04 }], 0.18]]), { br: 0.1 * (sm(0.25, 0.6, q) - sm(0.75, 1.1, q)) }), w: { pos: [BP[0], YP, z], ry: PI } }); return quadro(cam, <><Loja c={c} cam={cam.p} /><Mae at={(T) => f(T - (c.t - u))} t={c.t} t0={c.t - u} cam={cam.p} q={1700} seed={2} vida={0.4} /><FilaP c={c} cam={cam.p} z0={10.1} /></>, { foco: [-1.1, 1.4, 13.5], faixa: 0.9, boke: 1.8, luz: <LuzCara de={[4, 3, 15]} a={[-1.2, 1.2, 13]} k={0.5} /> }); };
 
-const rua = (id: string, t0: number, f: (c: Ctx) => SaidaC): [string, number, (c: Ctx) => SaidaC, Partial<Plano11>] => [id, t0, SOLTO ? (c) => { const s = f(c); return { ...s, luz: <>{luzPatio([-1.2, 0.5, 10.8], 5.5)}{s.luz}</>, nos: <><PadariaSolta t={c.t} />{s.nos}</>, nevoa: ["#d8ecff", 30, 240] }; } : f, NA_PADARIA];
 export const CENA04: Plano11[] = cena([
   pat("4a", T4, p4a), pat("4b", A("4.2") - 0.04, p4b), pat("4b.2", T4b2, p4b2), pat("4b.3", T4b3, p4b3), pat("4b.4", T4b4, p4b4),
   pat("4c", T4c, p4c), pat("4c.2", T4c2, p4c2), pat("4d", T4d, p4d), pat("4e", T4e, p4e), pat("4e.2", T4e2, p4e2),
-  pat("4f", T4f, p4f, 8.5), pat("4f.2", T4f2, p4f2, 8.5), pat("4g", T4g, p4g, 8.5), pat("4h", T4h, p4h), pat("4h.2", T4h2, p4h2), pat("4i", T4i, p4i), pat("4j", T4j, p4j, 8.5),
+  pat("4f", T4f, p4f), pat("4f.2", T4f2, p4f2), pat("4g", T4g, p4g), pat("4h", T4h, p4h), pat("4h.2", T4h2, p4h2), pat("4i", T4i, p4i), pat("4j", T4j, p4j),
   pat("4k", T4k, p4k), pat("4k.2", T4k2, p4k2), pat("4l", T4l, p4l), pat("4l.2", T4l2, p4l2), pat("4m", T4m, p4m), pat("4n", T4n, p4n), pat("4n.2", T4n2, p4n2), pat("4n.3", T4n3, p4n3),
-  pat("4o", T4o, p4o, 6), pat("4o.2", T4o2, p4o2), rua("4p", T4p, p4p), rua("4q", T4q, p4q),
+  pat("4o", T4o, p4o), pat("4o.2", T4o2, p4o2), pat("4p", T4p, p4p, NA_PADARIA), pat("4q", T4q, p4q, NA_PADARIA),
 ]);

@@ -9,21 +9,11 @@ import { PI, V3, add3, cl, kf, kick, len3, mix, mix3, rnd, sm, sub3 } from "../v
 import { GEO, Placa, TM, desenho } from "../v4/malha";
 import { P0, mundo, qY } from "../v4/util-l2";
 import { DUDA, HEROI, TURMA } from "../elenco/gente";
-import { Arbusto, Arvore, Casa, Ceu, Gol, Morro, NuvemFofa, Patio, Vaso, chaoM } from "../v4/mundo";
-import { CestoPao } from "../pecas/lojas/padaria";
-import { Sol } from "../v4/luz";
-import { Ambiente } from "../pecas/luz";
 import { Caixa, Cano, Chapa, Copias, P, Torno, geo, superficie } from "../pecas/formas";
 
 export type S = { p: Pose; w: World };
 /** chão da quadra e da grama */
-/** SOLTO = o `Patio` da v4 e a padaria de papelão, 30 s de processador por quadro, para o dia em que a cidade não couber. `false` = a cidade: `lugar: "patio"` e `"padaria"`, nas mesmas coordenadas */
-export const SOLTO = false;
-export const YQ = 0.072, YG = SOLTO ? YQ : 0.045;
-
-/** o pátio solto: a mesma quadra, com o banco encostado na abertura da cerca e a escola atrás */
-export const PatioSolto: React.FC<{ t: number }> = ({ t }) => <group position={[0, YQ, -1.3]}><Patio t={t} semBanco gol={<Gol s={1} />} /></group>;
-export const luzPatio = (alvo: V3, r: number) => <><Sol alvo={alvo} r={r} dir={[0.42, 1, 0.8]} far={60} /><Ambiente a="manha" /></>;
+export const YQ = 0.072, YG = 0.045;
 
 // ================================================================ gente ================================================================
 /** o olho chega 3 quadros antes da cabeça e a sobrancelha 1,5 */
@@ -195,16 +185,3 @@ export const ginga = (s: number): S => { const fz = 2 * PI * sm(1.89, 2.23, s), 
   ]);
   const dz = kf(s, [[1.46, 0], [1.6, -0.16], [1.7, -0.16], [1.8, 0.18], [1.9, 0.12], [2.1, 0]]), dx = kf(s, [[0.5, 0], [0.72, 0.18], [0.95, 0.12], [1.15, 0]]);
   return { p: { ...p, fz, yaw: p.yaw + yaw }, w: { pos: [HJ[0] + dx, HJ[1], HJ[2] + dz], ry: PI / 2 } }; };
-
-// ================================================================ a padaria solta ================================================================
-/** a calçada da padaria sem a cidade em volta: a frente em z 7 (parede rosa, saia de tijolo, toldo listrado, vitrine), a calçada até z 15,6, a rua e o bairro a oeste. Mesmas coordenadas de `lugar: "padaria"` */
-const LAJES = () => geo("tp11-laje", () => new THREE.BoxGeometry(0.985, 0.06, 0.985));
-export const PadariaSolta: React.FC<{ t: number }> = ({ t }) => { const X = -3.4, L = 14.6; return <><Ceu t={t} nuvens={false} /><NuvemFofa p={[-40, 15, 4]} s={2.6} n={1} /><NuvemFofa p={[-48, 19, 24]} s={3.2} n={2} />
-  <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.06, 0]} material={chaoM("#8f93a3")} receiveShadow><planeGeometry args={[240, 240, 24, 24]} /></mesh>
-  <Copias geo={LAJES()} ms={Array.from({ length: 9 * 18 }, (_, i): [V3, V3] => [[-13.5 + (i % 18), -0.003 + 0.006 * rnd(i), 7.1 + Math.floor(i / 18)], [0.006 * (rnd(i * 3) - 0.5), 0, 0.006 * (rnd(i * 5) - 0.5)]])} m="concreto" c="#e2d3bf" o={{ gasto: 0.7, mancha: 0.6 }} /><Caixa s={[18.4, 0.15, 0.22]} p={[-5, -0.045, 15.72]} m="concreto" c="#cfc3b4" o={{ gasto: 1 }} />
-  <Caixa s={[L, 3.9, 0.3]} p={[X, 1.95, 6.85]} m="parede" c="#ffc3d2" o={{ gasto: 0.4 }} /><Caixa s={[L + 0.05, 0.62, 0.36]} p={[X, 0.31, 6.85]} m="tijolo" c="#d6765a" /><Caixa s={[L + 0.1, 0.07, 0.42]} p={[X, 0.65, 6.87]} rd={0.02} m="madeiraPintada" c="#fff6e8" /><Caixa s={[L + 0.2, 0.24, 0.5]} p={[X, 3.95, 6.9]} rd={0.05} m="madeiraPintada" c="#fff6e8" />
-  {[-3.9, -7.2].map((x, i) => <group key={x} position={[x, 1.62, 7.02]}><Caixa s={[2.3, 1.62, 0.1]} m="madeiraPintada" c="#2f9c94" rd={0.02} /><Caixa s={[2.08, 1.4, 0.03]} p={[0, 0, 0.05]} m="esmalte" c="#7a4a2a" rd={0.01} />{[-0.52, 0, 0.52].map((q, k) => <P key={k} geo={geo("tp11-paov", () => new THREE.SphereGeometry(0.5, 20, 14))} s={[0.5, 0.3, 0.12]} p={[q, -0.42 + (k % 2) * 0.03, 0.09]} m="pao" c={["#e8a04a", "#d98a38", "#f0b25e"][(k + i) % 3]} />)}<Caixa s={[2.08, 0.05, 0.12]} p={[0, -0.6, 0.09]} m="madeira" c="#c98a4a" /><Caixa s={[0.05, 1.4, 0.05]} p={[0, 0, 0.09]} m="madeiraPintada" c="#2f9c94" /></group>)}
-  <group position={[-3.2, 2.98, 7]} rotation={[0.36, 0, 0]}>{Array.from({ length: 24 }, (_, i) => { const x = -6.9 + i * 0.6, c = i % 2 ? "#fff9f2" : "#ff8fae", b = 0.02 * Math.sin(t * 1.7 + i * 0.5); return <React.Fragment key={i}><Caixa s={[0.6, 0.03, 1.95]} p={[x, 0, 0.97]} rd={0.008} m="algodao" c={c} traco={false} /><Caixa s={[0.58, 0.24, 0.025]} p={[x, -0.1, 1.95 + b]} r={[-0.36 + b * 2, 0, 0]} rd={0.012} torta={1} m="algodao" c={c} traco={0.4} /></React.Fragment>; })}</group>
-  <CestoPao p={[-1.98, 1.13, 8.92]} ry={0.35} /><Vaso p={[-2.75, 0.03, 7.6]} s={1.1} flor="#ffd23f" /><Vaso p={[-5.6, 0.03, 7.6]} s={1.1} flor="#ff7fae" />
-  <Arvore p={[-10.4, 0, 14.4]} s={1.25} n={2} t={t} /><Arvore p={[-15, 0, 9.6]} s={1.5} n={5} t={t} c="#58b33f" /><Arbusto p={[-11.6, 0, 8.2]} s={1.2} flor="#ff8fc0" /><Arbusto p={[-13.4, 0, 12.2]} s={1.4} flor="#ffffff" />
-  {[["#ffe98f", 5.2, 0], ["#bfe3ff", 10.6, 1], ["#ffb3a1", 16, 0], ["#c9f0c4", 21.4, 1]].map(([c, z, k], i) => <Casa key={i} p={[-23 - 1.4 * (k as number), 0, z as number]} s={1.5} c={c as string} tel={k ? "#c9553c" : "#e8694a"} ry={PI / 2 - 0.1 * i} />)}<Morro p={[-120, -8, 30]} s={1.1} seed={3} casas={10} /></>; };
