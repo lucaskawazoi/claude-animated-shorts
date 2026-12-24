@@ -178,4 +178,5 @@ export const Planta: React.FC<{ p?: V3; u?: number; t: number }> = (p) => (arte2
 export const EspadaPedra: React.FC<{ p: V3 }> = (p) => (arte2() ? <EspadaPedraNova {...p} /> : <EspadaPedraVelho {...p} />);
 export const MesaGilC: React.FC = (p) => (arte2() ? <MesaGilNova {...p} /> : <MesaGilCVelho {...p} />);
 export const Frente: React.FC = (p) => (arte2() ? <FrenteNova {...p} /> : <FrenteVelho {...p} />);
-export const LuzCantina: React.FC<LuzP> = (p) => (arte2() ? <LuzNova {...p} /> : <LuzCantinaVelho {...p} />);
+/** no TP2 a cantina tem um sol só, o da manhã: o do recreio (#ffcf8c) amarelava a pele e escurecia o cabelo de um corte para o outro (Central, 24/12 12h48) */
+export const LuzCantina: React.FC<LuzP> = (p) => (arte2() ? <LuzNova {...p} hora="manha" /> : <LuzCantinaVelho {...p} />);
