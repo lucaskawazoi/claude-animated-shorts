@@ -15,6 +15,7 @@ import { Chapeu, QualChapeu } from "./chapeus";
 import { MesinhaAr, PredioAr } from "./ar-predio";
 import { ColherNova, FacaNova, GarfoNovo } from "./talher";
 import { BoloAniversario, BoloCasamento, BoloNaCabeca, FatiaNova, NoivoAcucar } from "./bolo";
+import { BoloCaido, BoloPiquenique } from "./feio";
 import { GEO } from "../../v4/malha";
 import { BandejaAluminio, BuleNovo, CanecaNova, CopoTermica, GarrafaTermica, JarraNova, TigelaNova, TravessaAgata, Xicara } from "./servir";
 import { BuleVelho } from "./servir-velho";
@@ -38,6 +39,9 @@ export const PECAS: Peca[] = [
   { nome: "noivo", cx: [0.05, 0.11, 0.05], alto: 0.12, ry: 0.3, nova: () => <NoivoAcucar /> },
   { nome: "bolonacabeca", cx: [0.44, 0.52, 0.44], c: [0, 0.42, 0], alto: 0.16, ry: 0.3, nova: () => <><P geo={GEO.esf} p={[0, 0.17, 0]} s={0.34} m="pele" c="#ffffff" />{[-1, 1].map((k) => <P key={k} geo={GEO.sph} p={[k * 0.052, 0.184, 0.158]} s={[0.05, 0.08, 0.02]} m="plasticoBrilho" c="#17122b" />)}<BoloNaCabeca p={[0, 0.34, 0]} /></> },
   { nome: "bolocabecatras", cx: [0.44, 0.52, 0.44], c: [0, 0.42, 0], alto: 0.16, ry: 0.3, nova: () => <group rotation={[0, Math.PI, 0]}><P geo={GEO.esf} p={[0, 0.17, 0]} s={0.34} m="pele" c="#ffffff" />{[-1, 1].map((k) => <P key={k} geo={GEO.sph} p={[k * 0.052, 0.184, 0.158]} s={[0.05, 0.08, 0.02]} m="plasticoBrilho" c="#17122b" />)}<BoloNaCabeca p={[0, 0.34, 0]} /></group> },
+  { nome: "bolopiquenique", cx: [0.36, 0.21, 0.36], alto: 0.42, ry: 0.3, nova: () => <BoloPiquenique p={[0, 0, 0]} s={1.35} /> },
+  { nome: "bolofeio", cx: [0.37, 0.18, 0.37], alto: 0.42, ry: 0.35, nova: ({ t }) => <BoloCaido t={t} /> },
+  { nome: "bolofeiovela", cx: [0.37, 0.3, 0.37], alto: 0.3, ry: -0.35, nova: ({ t }) => <BoloCaido t={t} vela={1} f={1} /> },
   { nome: "boloaniversario", cx: [0.34, 0.24, 0.34], alto: 0.42, nova: ({ t }) => <BoloAniversario p={[0, 0, 0]} f={(i) => (i < 5 ? 1 : 0)} t={t} />, hoje: ({ t }) => <Bolo p={[0, 0, 0]} f={(i) => (i < 5 ? 1 : 0)} t={t} /> },
   { nome: "fatiabolo", cx: [0.1, 0.09, 0.12], c: [0, 0.045, -0.05], alto: 0.4, ry: 0.75, nova: ({ t }) => <FatiaNova p={[0, 0, 0]} f={1} t={t} migalha />, hoje: ({ t }) => <FatiaBolo p={[0, 0, 0]} f={1} t={t} /> },
   { nome: "pudiminteiro", cx: [0.26, 0.075, 0.26], alto: 0.5, nova: () => <PudimNovo /> },

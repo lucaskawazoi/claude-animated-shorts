@@ -11,8 +11,8 @@ import { POSVELA, Vela } from "../../v4/festa-l2";
 import { Assento, DONO, cl, dA, mix, nuvem, rnd, tornoAlto } from "./base";
 import { Migalhas } from "./pao";
 
-type M3 = [V3, V3, V3 | number, string?];
-const T2 = PI * 2, s01 = (x: number) => { const t = cl(x); return t * t * (3 - 2 * t); }, sino = (x: number, w: number) => Math.exp(-((x / w) ** 2));
+export type M3 = [V3, V3, V3 | number, string?];
+export const T2 = PI * 2, s01 = (x: number) => { const t = cl(x); return t * t * (3 - 2 * t); }, sino = (x: number, w: number) => Math.exp(-((x / w) ** 2));
 /** guarda a conta de cada ângulo (a coluna da malha repete o mesmo) */
 const porAngulo = <R,>(f: (a: number) => R) => { const m = new Map<number, R>(); return (a: number): R => { let v = m.get(a); if (v === undefined) m.set(a, (v = f(a))); return v; }; };
 const v3 = (a: V3) => new THREE.Vector3(...a);
@@ -23,21 +23,21 @@ const GLACE: OpM = { gasto: 0, mancha: 0, varia: 0.035, r: [0.36, 0.6], nf: 0.22
 const feita = new WeakSet<THREE.Material>();
 /** a luz atravessa um pouco e a dobra fica menos escura (glacê branco não faz ruga cinza) */
 const macia = (m: THREE.MeshPhysicalMaterial) => { if (!feita.has(m)) { feita.add(m); const a = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (s, g) => { a.call(m, s, g); s.fragmentShader = s.fragmentShader.replace("- .38 * ca", "- .13 * ca").replace("(1. - .5 * ca)", "(1. - .2 * ca)"); }; m.customProgramCacheKey = () => `creme|${k()}`; } return m; };
-const creme = (c = BRANCO, o: OpM = {}) => macia(mat("cera", c, { ...GLACE, em: c, ei: 0.1, ...o, sem: (o.sem ?? 0) + 0.0137 }));
+export const creme = (c = BRANCO, o: OpM = {}) => macia(mat("cera", c, { ...GLACE, em: c, ei: 0.1, ...o, sem: (o.sem ?? 0) + 0.0137 }));
 /** pão de ló cortado: fofo, amarelo, fosco */
-const paoDeLo = (map: THREE.Texture) => macia(mat("pao", "#ffffff", { map, gasto: 0, cf: 0.12, nf: 0.55, m: 0.05, r: [0.82, 1], vz: [0, 1], varia: 0.05, em: "#ffb648", ei: 0.13, lado: THREE.DoubleSide, sem: 0.0137 }));
+export const paoDeLo = (map: THREE.Texture) => macia(mat("pao", "#ffffff", { map, gasto: 0, cf: 0.12, nf: 0.55, m: 0.05, r: [0.82, 1], vz: [0, 1], varia: 0.05, em: "#ffb648", ei: 0.13, lado: THREE.DoubleSide, sem: 0.0137 }));
 
 // ---------------- ferramentas de confeiteiro ----------------
 /** fecha a costura do torno: a primeira e a última coluna ficam com a mesma normal */
 const solda = (g: THREE.BufferGeometry, nu: number, nv: number, eU = true) => { const n = g.attributes.normal; if (eU) for (let j = 0; j <= nv; j++) { const a = j * (nu + 1), b = a + nu, x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z) || 1; n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l); } return g; };
-const volta = (k: string, f: (u: number, v: number) => V3, nu: number, nv: number) => geo(`vo${k}|${nu}|${nv}`, () => solda(superficie(`v${k}`, f, nu, nv), nu, nv));
+export const volta = (k: string, f: (u: number, v: number) => V3, nu: number, nv: number) => geo(`vo${k}|${nu}|${nv}`, () => solda(superficie(`v${k}`, f, nu, nv), nu, nv));
 /** grão de miolo (−1..1): acaso de verdade numa malha, sem listra. `x` e `y` já na escala do grão */
-const grao = (x0: number, y0: number, s: number) => { const x = 0.8 * x0 + 0.6 * y0 + 0.5 * Math.sin(y0 * 0.7 + s), y = 0.8 * y0 - 0.6 * x0 + 0.5 * Math.sin(x0 * 0.6 + s * 2), i = Math.floor(x), j = Math.floor(y), u = s01(x - i), v = s01(y - j), h = (a: number, b: number) => rnd(a * 12.9898 + b * 78.233 + s * 37.719); return 2 * mix(mix(h(i, j), h(i + 1, j), u), mix(h(i, j + 1), h(i + 1, j + 1), u), v) - 1; };
+export const grao = (x0: number, y0: number, s: number) => { const x = 0.8 * x0 + 0.6 * y0 + 0.5 * Math.sin(y0 * 0.7 + s), y = 0.8 * y0 - 0.6 * x0 + 0.5 * Math.sin(x0 * 0.6 + s * 2), i = Math.floor(x), j = Math.floor(y), u = s01(x - i), v = s01(y - j), h = (a: number, b: number) => rnd(a * 12.9898 + b * 78.233 + s * 37.719); return 2 * mix(mix(h(i, j), h(i + 1, j), u), mix(h(i, j + 1), h(i + 1, j + 1), u), v) - 1; };
 /** o alisado de casa (m): poucas ondas largas e rasas de espátula, quase deitadas, que andam devagar em volta do bolo. `per` = volta inteira */
-const espatula = (per: number, s: number, forca = 1) => (X: number, Y: number) => { const a = (X / per) * T2, c = Math.cos(a), z = Math.sin(a), w1 = Math.sin((Y * T2) / 0.036 + 2.1 * nuvem(c * 1.5, z * 1.5 + Y * 5, s) + s * 1.7 + 0.5 * Math.sin(a * 2 + s)), w2 = Math.sin((Y * T2) / 0.061 - 1.4 * nuvem(c * 1.9 + 4, z * 1.9, s + 3) + s), g = 0.55 + 0.5 * nuvem(c * 1.8, z * 1.8 + Y * 9, s + 7); return forca * (0.00095 * w1 * g + 0.00065 * w2 + 0.0005 * nuvem(c * 3, z * 3 + Y * 10, s + 11)); };
+export const espatula = (per: number, s: number, forca = 1) => (X: number, Y: number) => { const a = (X / per) * T2, c = Math.cos(a), z = Math.sin(a), w1 = Math.sin((Y * T2) / 0.036 + 2.1 * nuvem(c * 1.5, z * 1.5 + Y * 5, s) + s * 1.7 + 0.5 * Math.sin(a * 2 + s)), w2 = Math.sin((Y * T2) / 0.061 - 1.4 * nuvem(c * 1.9 + 4, z * 1.9, s + 3) + s), g = 0.55 + 0.5 * nuvem(c * 1.8, z * 1.8 + Y * 9, s + 7); return forca * (0.00095 * w1 * g + 0.00065 * w2 + 0.0005 * nuvem(c * 3, z * 3 + Y * 10, s + 11)); };
 
 /** ângulo a: 0 = +z, π/2 = +x */
-const anel = (a: number, r: number, y: number): V3 => [Math.sin(a) * r, y, Math.cos(a) * r];
+export const anel = (a: number, r: number, y: number): V3 => [Math.sin(a) * r, y, Math.cos(a) * r];
 type Dedo = { a: number; y: number };
 /** o andar: lado de espátula, quina macia, tampo com o giro da bailarina. `dedo` = onde um dedo roubou glacê */
 const andarG = (R: number, H: number, s: number, dedo?: Dedo) => { const per = R * T2, E = espatula(per, s, 1.45), rc = 0.0085, nu = Math.round(per / 0.0022), nv = 118;
@@ -52,11 +52,11 @@ const andarG = (R: number, H: number, s: number, dedo?: Dedo) => { const per = R
 const conchaG = (s: number) => geo(`concha${s}`, () => { const nu = 48, nv = 16, n = 8; return solda(superficie(`conc${s}`, (u, v) => { const a = -u * T2, rho = v < 0.3 ? Math.sin((v / 0.3) * PI * 0.5) ** 0.62 : Math.max(0.0001, 1 - ((v - 0.3) / 0.7) ** (1.35 + 0.3 * rnd(s))) ** 0.95, z = Math.abs((((a / T2) * n + 50 + 0.35 * v * (rnd(s + 4) - 0.5)) % 1) * 2 - 1), est = 0.81 + 0.21 * z ** 1.1, r = rho * est, cy = 0.02 + 0.27 * rho + 0.05 * Math.sin(v * PI); const y = cy + 0.33 * r * Math.sin(a) + 0.05 * sino(v - 0.12, 0.1) * Math.max(0, Math.sin(a)); return [v * 1.0 - 0.1 - 0.05 * rho * Math.sin(a), Math.max(y, 0.0), (0.4 * r * Math.cos(a) + 0.06 * (rnd(s + 7) - 0.5) * v * v) * (1 + 0.04 * Math.sin(v * 9 + s))]; }, nu, nv), nu, nv); });
 const CONCHAS = [1, 2, 3, 4];
 /** base (T = +x, N = +y) → posição, giro, escala para `Copias` */
-const poe = (p: V3, T: THREE.Vector3, N: THREE.Vector3, s: V3 | number, c?: string): M3 => { const X = T.clone().normalize(), Y = N.clone().addScaledVector(X, -N.dot(X)).normalize(), e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, X.clone().cross(Y))); return [p, [e.x, e.y, e.z], s, c]; };
+export const poe = (p: V3, T: THREE.Vector3, N: THREE.Vector3, s: V3 | number, c?: string): M3 => { const X = T.clone().normalize(), Y = N.clone().addScaledVector(X, -N.dot(X)).normalize(), e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, X.clone().cross(Y))); return [p, [e.x, e.y, e.z], s, c]; };
 /** um cordão de conchas em volta: raio, altura, quantas, quanto deita para fora (0 = em pé no tampo, π/2 = na parede) */
-const cordaoConchas = (R: number, y: number, n: number, deita: number, s: number, larg = 0.0155, pula: (a: number) => boolean = () => false) => { const L: M3[][] = CONCHAS.map(() => []), passo = (T2 * R) / n; let a = rnd(s) * 0.3; const w = Array.from({ length: n }, (_, i) => 0.86 + 0.28 * rnd(i * 3.7 + s)), tot = w.reduce((q, x) => q + x, 0);
+export const cordaoConchas = (R: number, y: number, n: number, deita: number, s: number, larg = 0.0155, pula: (a: number) => boolean = () => false) => { const L: M3[][] = CONCHAS.map(() => []), passo = (T2 * R) / n; let a = rnd(s) * 0.3; const w = Array.from({ length: n }, (_, i) => 0.86 + 0.28 * rnd(i * 3.7 + s)), tot = w.reduce((q, x) => q + x, 0);
   w.forEach((k, i) => { const r = (j: number) => rnd(i * 5.3 + j * 11.1 + s * 1.7) - 0.5; if (!pula(a)) { const T = new THREE.Vector3(Math.cos(a), 0.12 * r(1), -Math.sin(a)), O = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), N = O.clone().multiplyScalar(Math.sin(deita + 0.16 * r(2))).add(new THREE.Vector3(0, Math.cos(deita + 0.16 * r(2)), 0)); T.addScaledVector(O, 0.24 * r(3)); const q = 0.9 + 0.24 * (r(4) + 0.5), l = passo * k * 1.52; L[Math.floor((r(5) + 0.5) * 3.99)].push(poe(anel(a, R + 0.0016 * r(6), y + 0.0011 * r(7)), T, N, [l, larg * 1.5 * q, larg * 1.32 * q], ["#ffffff", "#fffdf9", "#ffffff", "#fffaf4"][i % 4])); } a += (k / tot) * T2; }); return L; };
-const Conchas: React.FC<{ L: M3[][]; c?: string }> = ({ L, c = BRANCO }) => <>{L.map((ms, i) => (ms.length ? <Copias key={i} geo={conchaG(CONCHAS[i])} ms={ms as any} m={creme(c, { ei: 0.15 })} /> : null))}</>;
+export const Conchas: React.FC<{ L: M3[][]; c?: string }> = ({ L, c = BRANCO }) => <>{L.map((ms, i) => (ms.length ? <Copias key={i} geo={conchaG(CONCHAS[i])} ms={ms as any} m={creme(c, { ei: 0.15 })} /> : null))}</>;
 
 /** cordão de glacê do bico estrela (torcido) por uma curva; raio `d/2` */
 const cordaG = (k: string, f: (t: number) => V3, d: number, n = 90, giro = 26, gomos = 5) => geo(`corda${k}`, () => { const cv = new THREE.CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => v3(f(i / 24)))), fr = cv.computeFrenetFrames(n, false); return superficie(`cord${k}`, (u, v) => { const i = Math.round(v * n), p = cv.getPointAt(v), a = u * T2, z = Math.abs((((a / T2) * gomos + 60 + v * giro) % 1) * 2 - 1), r = (d / 2) * (0.85 + 0.2 * z) * Math.sqrt(cl(Math.min(v, 1 - v) * 40)) * (1 + 0.1 * Math.sin(v * 23 + d * 900)), q = p.clone().addScaledVector(fr.normals[i], Math.cos(a) * r).addScaledVector(fr.binormals[i], Math.sin(a) * r); return [q.x, q.y, q.z]; }, 25, n); });
@@ -76,18 +76,18 @@ const rosaG = (s: number) => geo(`rosa${s}`, () => { const L: THREE.BufferGeomet
 /** florzinha de cinco pétalas, cavada com bolinha */
 const florG = (s: number) => geo(`flor5${s}`, () => junta(Array.from({ length: 5 }, (_, i) => { const a = (i / 5) * T2 + 0.16 * (rnd(i + s * 5) - 0.5), k = 0.92 + 0.2 * rnd(i + s * 3); return superficie(`f5${s}-${i}`, (u, v) => { const x = u * 2 - 1, w = Math.sin(PI * (0.1 + 0.62 * v)) ** 0.9 * 0.0078 * k, L = 0.0155 * k * v * (1 - 0.14 * x * x * v + 0.07 * sino(x, 0.22) * -v), y = 0.001 + 0.0052 * v ** 1.6 + 0.0034 * x * x * v - 0.0022 * cl((v - 0.8) / 0.2) + 0.0006 * Math.sin(x * 5 + i); return [Math.sin(a) * L + Math.cos(a) * x * w, y, Math.cos(a) * L - Math.sin(a) * x * w]; }, 12, 10, 0.0005); })));
 const folhaG = (s: number) => superficie(`folhab${s}`, (u, v) => { const x = u * 2 - 1, w = 0.0105 * Math.sin(PI * v ** 0.72) ** 0.85 * (1 + 0.05 * Math.sin(v * 46 + s)), d = Math.abs(x); return [x * w, 0.003 * Math.sin(v * PI) - 0.008 * v * v + 0.0035 * d ** 0.8 + 0.0007 * Math.sin(v * 34 - d * 5) * d, v * 0.034]; }, 14, 26, 0.0006);
-const bolinha = (n = 14) => geo(`bolinha${n}`, () => new THREE.SphereGeometry(1, n, Math.round(n * 0.7)));
+export const bolinha = (n = 14) => geo(`bolinha${n}`, () => new THREE.SphereGeometry(1, n, Math.round(n * 0.7)));
 type Flor = { t: "rosa" | "flor" | "folha"; p: V3; n: V3; g?: number; s?: number; c?: [string, string] };
 const COR: Record<string, [string, string]> = { coral: ["#f5324a", "#ff7468"], rosa: ["#ff4f8a", "#ff9dbb"], pessego: ["#ff7a35", "#ffb676"], creme: ["#ffc65c", "#ffecc0"], uva: ["#8a3fd0", "#c48cf0"], folha: ["#1f8f5f", "#46b57c"] };
 const paraN = (n: V3, giro = 0) => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v3(n).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), giro));
-const UmaFlor: React.FC<Flor & { i: number }> = ({ t, p, n, g = 0, s = 1, c, i }) => { const q = paraN(n, g), [a, b] = c ?? (t === "folha" ? COR.folha : COR.coral), o: OpM = { map: petalaT(a, b), lado: THREE.DoubleSide, gasto: 0, mancha: 0, varia: 0.05, cf: 0.05, nf: 0.18, r: [0.6, 0.82], vz: [0.05, 0.5], sem: i * 0.13 };
+export const UmaFlor: React.FC<Flor & { i: number }> = ({ t, p, n, g = 0, s = 1, c, i }) => { const q = paraN(n, g), [a, b] = c ?? (t === "folha" ? COR.folha : COR.coral), o: OpM = { map: petalaT(a, b), lado: THREE.DoubleSide, gasto: 0, mancha: 0, varia: 0.05, cf: 0.05, nf: 0.18, r: [0.6, 0.82], vz: [0.05, 0.5], sem: i * 0.13 };
   if (t === "folha") return <P geo={folhaG(i % 3)} p={p} q={q} s={s} m="cera" o={{ ...o, r: [0.45, 0.7], vz: [0.15, 0.4] }} />;
   if (t === "rosa") return <P geo={rosaG(1 + (i % 3))} p={p} q={q} s={s} m="cera" o={o} />;
   return <group position={p} quaternion={q} scale={s}><P geo={florG(1 + (i % 3))} m="cera" o={o} /><Copias geo={bolinha(10)} m="cera" c="#ffffff" o={{ gasto: 0 }} ms={Array.from({ length: 7 }, (_, j) => [[j ? 0.0021 * Math.sin(j * 1.05) : 0, 0.0026 + (j ? 0 : 0.0009), j ? 0.0021 * Math.cos(j * 1.05) : 0], [0, 0, 0], 0.00125 + 0.0003 * rnd(j + i), j % 2 ? "#ffc83c" : "#ffb01e"]) as any} /></group>; };
 
 // ---------------- o noivo de açúcar ----------------
 /** bola de massa apertada na mão: nunca redonda. Raio 1 */
-const massinha = (s: number, k = 0.05) => volta(`mass${s}|${k}`, (u, v) => { const a = u * T2, f = (v - 0.5) * PI, x = Math.sin(a) * Math.cos(f), y = Math.sin(f), z = Math.cos(a) * Math.cos(f), r = 1 + k * nuvem(x * 1.6 + z, y * 1.7 - z * 0.8, s); return [x * r, y * r, z * r]; }, 40, 28);
+export const massinha = (s: number, k = 0.05) => volta(`mass${s}|${k}`, (u, v) => { const a = u * T2, f = (v - 0.5) * PI, x = Math.sin(a) * Math.cos(f), y = Math.sin(f), z = Math.cos(a) * Math.cos(f), r = 1 + k * nuvem(x * 1.6 + z, y * 1.7 - z * 0.8, s); return [x * r, y * r, z * r]; }, 40, 28);
 const TOPETE: [number, number, number, number][] = [[0, 0, 0.0088, 0.0092], [-0.0012, 0.0075, 0.0092, 0.0082], [-0.0052, 0.0135, 0.0086, 0.0068], [-0.0015, 0.0162, 0.0076, 0.0062], [0.0062, 0.0205, 0.0058, 0.005], [0.0118, 0.0268, 0.0034, 0.0034], [0.0146, 0.0318, 0.0012, 0.0014]];
 /** o topete dele: um rolinho de pasta dobrado em raio pelo dedo do confeiteiro */
 const topeteG = () => volta("topeteA", (u, v) => { const a = u * T2, L = TOPETE.length - 1, f = v * L * 0.9999, i = Math.floor(f), t = f - i, q = (j: number) => { const w = j === 1 ? t : mix(t, s01(t), 0.75); return mix(TOPETE[i][j], TOPETE[i + 1][j], w); }, ris = 1 - 0.09 * Math.max(0, Math.sin(a * 7 + v * 3)) ** 3 * (1 - v), pt = Math.sqrt(cl((1 - v) * 14)); return [q(0) + Math.sin(a) * q(2) * ris * pt, q(1), Math.cos(a) * q(3) * ris * pt]; }, 56, 44);
@@ -184,7 +184,7 @@ const perfilC = (i: number, m = 0) => { const [, , , , , yb, yt, s] = PEDACOS[i]
 const rasgo = (r: number, y: number, s: number) => 0.05 * nuvem(r * 34, y * 40, s) + 0.022 * grao(r * 95, y * 95, s + 5);
 const fora = (r: number) => cl((r - 0.15) / 0.02);
 /** miolo de dois recheios, visto no corte. u = raio (0,06 a 0,2), v = altura (−0,09 a 0,055) */
-const mioloC = (roda = false) => { const x = desenho(roda ? "pc-miolo-roda" : "pc-miolo-bolo", 1, 1, 1300, (g: G) => { g.fillStyle = "#ffd27a"; g.fillRect(-0.5, -0.5, 1, 1); for (let i = 0; i < 2600; i++) { const x = rnd(i) - 0.5, y = rnd(i + 3000) - 0.5, R = 0.0022 + 0.011 * rnd(i + 6000) ** 5; g.fillStyle = "#ffe6ab"; g.beginPath(); g.ellipse(x + R * 0.25, y + R * 0.35, R * 1.35, R, 0, 0, 7); g.fill(); g.fillStyle = R > 0.006 ? "#d6963f" : "#efb95f"; g.beginPath(); g.ellipse(x, y, R, R * 0.68, rnd(i + 7) * 3, 0, 7); g.fill(); }
+export const mioloC = (roda = false) => { const x = desenho(roda ? "pc-miolo-roda" : "pc-miolo-bolo", 1, 1, 1300, (g: G) => { g.fillStyle = "#ffd27a"; g.fillRect(-0.5, -0.5, 1, 1); for (let i = 0; i < 2600; i++) { const x = rnd(i) - 0.5, y = rnd(i + 3000) - 0.5, R = 0.0022 + 0.011 * rnd(i + 6000) ** 5; g.fillStyle = "#ffe6ab"; g.beginPath(); g.ellipse(x + R * 0.25, y + R * 0.35, R * 1.35, R, 0, 0, 7); g.fill(); g.fillStyle = R > 0.006 ? "#d6963f" : "#efb95f"; g.beginPath(); g.ellipse(x, y, R, R * 0.68, rnd(i + 7) * 3, 0, 7); g.fill(); }
   for (const [y, c, h] of [[0.2, "#f0405f", 0.062], [-0.16, "#f0405f", 0.056], [0.02, "#fff1dc", 0.05]] as [number, string, number][]) { g.fillStyle = c; g.beginPath(); g.moveTo(-0.5, y); for (let i = 0; i <= 80; i++) g.lineTo(-0.5 + i / 80, y - h * (0.5 + 0.22 * nuvem(i * 0.22, y * 30, 1))); for (let i = 80; i >= 0; i--) g.lineTo(-0.5 + i / 80, y + h * (0.5 + 0.25 * nuvem(i * 0.27, y * 30, 3))); g.closePath(); g.fill(); } }, 1300); if (roda) { x.wrapS = THREE.RepeatWrapping; x.needsUpdate = true; } return x; };
 const Pedaco: React.FC<{ i: number }> = ({ i }) => { const [a0, a1, abre, sai, cai, yb, yt, s] = PEDACOS[i], am = (a0 + a1) / 2, C: [number, number] = [0.152, (yt + yb) / 2 + 0.008], F = perfilC(i), M = perfilC(i, 0.0062);
   const E = espatula(0.19 * T2, s + 40, 1.4), casca = (w: number, u: number): V3 => { let [r, y] = F(w); const j0 = rasgo(r, y, s), j1 = rasgo(r, y, s + 9), a = mix(a0 + j0, a1 - j1, u), k = fora(r) * cl((y - yb + 0.004) / 0.012) * cl((yt - y) / 0.016); r += k * (amasso(a, y, s) + E(a * 0.19, y + 0.09)); if (y > yt - 0.014 && r < 0.176) y += 0.0022 * nuvem(r * 40, a * 5, s); return anel(a, r, y); };
@@ -214,11 +214,12 @@ export const BoloNaCabeca: React.FC<{ R?: number; p?: V3; r?: V3; noivo?: boolea
 </group>;
 
 // ---------------- bolo de aniversário ----------------
-const HB = 0.0685, RM = 0.1385, CALDAC = "#ff6b9f";
+const HB = 0.0685, RM = 0.1385;
+export const CALDAC = "#ff6b9f";
 /** chantili de bico: uma corda estriada que dá três voltas e acaba em ponta. 1 de largura, ≈ 0,86 de altura */
-const chantiG = (s: number) => geo(`chan${s}`, () => { const n = 270, C = (t: number): V3 => { const a = t * T2 * 2.75 + s, q = 0.3 * (1 - t) ** 0.72; return [Math.sin(a) * q + 0.05 * t ** 4 * (rnd(s) - 0.5) * 2, 0.17 + 0.52 * t ** 1.12, Math.cos(a) * q + 0.05 * t ** 4 * (rnd(s + 2) - 0.5) * 2]; }, cv = new THREE.CatmullRomCurve3(Array.from({ length: 60 }, (_, i) => v3(C(i / 59)))), fr = cv.computeFrenetFrames(n, false), pt = Array.from({ length: n + 1 }, (_, i) => cv.getPointAt(i / n));
+export const chantiG = (s: number) => geo(`chan${s}`, () => { const n = 270, C = (t: number): V3 => { const a = t * T2 * 2.75 + s, q = 0.3 * (1 - t) ** 0.72; return [Math.sin(a) * q + 0.05 * t ** 4 * (rnd(s) - 0.5) * 2, 0.17 + 0.52 * t ** 1.12, Math.cos(a) * q + 0.05 * t ** 4 * (rnd(s + 2) - 0.5) * 2]; }, cv = new THREE.CatmullRomCurve3(Array.from({ length: 60 }, (_, i) => v3(C(i / 59)))), fr = cv.computeFrenetFrames(n, false), pt = Array.from({ length: n + 1 }, (_, i) => cv.getPointAt(i / n));
   return superficie(`chans${s}`, (u, v) => { const i = Math.round(v * n), p = pt[i], a = u * T2, z = Math.abs((((a / T2) * 6 + 60 + v * 3) % 1) * 2 - 1), r = 0.205 * (1 - 0.86 * v ** 2.4) * (0.76 + 0.3 * z) * Math.sqrt(cl((1 - v) * 12)) * (0.25 + 0.75 * s01(v * 7)) * Math.sqrt(cl(v * 40)), q = p.clone().addScaledVector(fr.normals[i], Math.cos(a) * r).addScaledVector(fr.binormals[i], Math.sin(a) * r); return [q.x, Math.max(0, q.y), q.z]; }, 60, n); });
-const CHANTI: OpM = { gasto: 0, mancha: 0, varia: 0.03, r: [0.34, 0.55], nf: 0.12, cf: 0.03, vz: [0.24, 0.32] };
+export const CHANTI: OpM = { gasto: 0, mancha: 0, varia: 0.03, r: [0.34, 0.55], nf: 0.12, cf: 0.03, vz: [0.24, 0.32] };
 /** onde a calda parou, em volta: 18 pingos, cada um no seu tempo; um chegou ao prato */
 const PINGOS = Array.from({ length: 18 }, (_, i) => ({ a: (i / 18) * T2 + 0.1 * rnd(i), y: i === 2 ? 0.004 : 0.082 - 0.88 * (0.03 + 0.034 * rnd(i + 7)), w: 0.0072 + 0.0042 * rnd(i + 31) }));
 const caldaY = porAngulo((a) => { const b = 0.0895 + 0.0022 * nuvem(Math.sin(a) * 5, Math.cos(a) * 5, 3); let g = 0; for (const p of PINGOS) g = Math.max(g, Math.exp(-(((dA(a, p.a) * 0.14) / (p.w * 1.5)) ** 2))); return b - 0.0085 * g; });
