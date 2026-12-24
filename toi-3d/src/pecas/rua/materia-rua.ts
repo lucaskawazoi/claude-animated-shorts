@@ -131,7 +131,7 @@ vec3 materia2(vec3 cor, float dist) { int id = int(vK.x + .5); float s = floor(v
   if (id == 21) { vec4 f = folhas(u, vK.y); vec3 c = cor * (.62 + .75 * f.y) * mix(vec3(1.), vec3(1.12, 1.06, .70), f.y * f.y); c *= .72 + .42 * f.w; c = mix(c, c * 1.35, smoothstep(.006, .002, f.z) * (1. - smoothstep(.01, .03, gPx))); poe(c, 10., w, .5, .5, .5, vec2(.42, .7)); gNo += gT * (f.y - .5) * .7 + gB * (fract(f.y * 7.3) - .5) * .7; gOc *= mix(.42, 1., vK.z); gTra = .55 * vK.z; return c * uTin; }
   if (id == 20) { vec3 c = vec3(.30, .20, .145) * (.8 + .4 * s); poe(c, 9., vec2(u.x, u.y), .9, 1., 1.4, vec2(.85, 1.)); c = mix(c, c * vec3(.62, .95, .50), .6 * smoothstep(.45, .7, vn(vL.xz * 3. + vL.y * .8)) * smoothstep(1.6, .2, vL.y)); gOc *= mix(.6, 1., vK.z); return c * uTin; }
   if (id == 22) { vec3 c = cor; poe(c, 8., w, .9, .08, .06, vec2(.14, .34)); float su = smoothstep(.55, .0, vW.y) * (.35 + .65 * fbm(w * 3.)); c = mix(c, vec3(.34, .27, .21), su * .45); gVid = .15 * (1. - su); gRug = mix(gRug, .85, su); return c * uTin; }
-  if (id == 23) { vec3 c = cor * .30; poe(c, 8., w, .5, .2, .10, vec2(.08, .30)); float ox = smoothstep(.62, .80, fbm(w * 5. + s * 20.)); c = mix(c, cor * .5, ox * .5); gVid = .80 - .4 * ox; gTin = mix(vec3(1.), cor, .75); return c * uTin; }
+  if (id == 23) { vec3 c = cor * .30; poe(c, 8., w, .5, .2, .10, vec2(.08, .30)); float ox = smoothstep(.62, .80, fbm(vL.xy * 5. + vL.z * vec2(3.1, 3.9) + s * 20.)); c = mix(c, cor * .5, ox * .5); gVid = .80 - .4 * ox; gTin = mix(vec3(1.), cor, .75); return c * uTin; }
   if (id == 24) { vec3 c = cor; poe(c, 8., w, .5, .3, .3, vec2(.62, .9)); c = mix(c, vec3(.30, .26, .23), .35 * smoothstep(.40, .75, fbm(w * 4. + s * 9.))); return c * uTin; }
   if (id == 2) return muro(cor, u, s, .1) * uTin;
   if (id == 1) return muro(cor, w, s, .5) * uTin;
@@ -151,7 +151,7 @@ vec3 materia2(vec3 cor, float dist) { int id = int(vK.x + .5); float s = floor(v
   else if (id == 11) { poe(base, 6., w, 7., .8, 1.1, vec2(.75, 1.)); if (gPx < .12) poe(base, 6., w + 3., 1.3, .5, .8, vec2(.75, 1.)); }
   else if (id == 12) { poe(base, 10., w, .7, .8, 1., vec2(.5, .8)); }
   else if (id == 13) { poe(base, 7., w, 1.5, 1., 1.2, vec2(.86, 1.)); }
-  else if (id == 14) { float fe = smoothstep(.70, .78, fbm(w * 2.6 + s * 40.)) * .8; vec3 c = base; poe(c, 8., w, .8, .2, .22, vec2(.30, .55)); if (fe > .01) { vec3 q = vec3(.34, .15, .07); poe(q, 11., w, .7, 1., .9, vec2(.8, 1.)); c = mix(c, q, fe * .75); } base = c; gVid = .10 * (1. - fe); }
+  else if (id == 14) { float fe = smoothstep(.70, .78, fbm(vL.xy * 2.6 + vL.z * vec2(1.7, 2.1) + s * 40.)) * .8; vec3 c = base; poe(c, 8., w, .8, .2, .22, vec2(.30, .55)); if (fe > .01) { vec3 q = vec3(.34, .15, .07); poe(q, 11., w, .7, 1., .9, vec2(.8, 1.)); c = mix(c, q, fe * .75); } base = c; gVid = .10 * (1. - fe); }
   else if (id == 15) { poe(base, 12., w, .20, .5, .7, vec2(.86, 1.)); base *= .90 + .14 * vn(w * vec2(3., 1.)); gTra = .30; }
   else if (id == 18) gRug = .7; else if (id == 19) { poe(base, 0., w, 1.7, .5, .8, vec2(.82, 1.)); }
   return base * uTin; }`;
