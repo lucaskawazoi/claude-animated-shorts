@@ -50,7 +50,7 @@ export const Quarto2: React.FC<Quarto8P> = ({ t, hora: h0 = "noite", corpo, colc
     <group position={[0, 0, ZF]}><ParedeQ x0={-MW} x1={MW} vao={[jx, jy, jw, jh]} hora={hora} /></group>
     <group position={[-MW, 0, 0]} rotation={[0, PI / 2, 0]}><ParedeQ x0={-ZP} x1={-ZF} hora={hora} /></group><group position={[MW, 0, 0]} rotation={[0, -PI / 2, 0]}><ParedeQ x0={ZF} x1={ZP} hora={hora} /></group>
     <JanelaQ p={[jx, jy, ZF]} w={jw} h={jh} hora={h0} t={t} aberta={janela} cortina={0} vazada />{fora ?? <group position={[jx - JN.x, 0, ZF - S6.z]}><VistaQ hora={hora} /></group>}
-    {cortina > 0.01 ? <group position={[jx, jy, ZF]}><VaraoQ w={jw} /><group position={[0, 0.82, 0.15]}>{[-1, 1].map((k) => <CortinaQ key={k} k={k as 1 | -1} w={jw} t={t} vento={0.25 * janela} abre={0.42} hora={hora} janela={{ w: jw, h: jh, aberta: janela }} />)}</group></group> : null}
+    {cortina > 0.01 ? <group position={[jx, jy, ZF]}><VaraoQ w={jw} /><group position={[0, 0.82, 0.15]}>{[-1, 1].map((k) => <group key={k} position={[k * (jw / 2 + 0.26), 0, 0]}><CortinaQ k={k as 1 | -1} w={jw} t={t} vento={0.25 * janela} abre={0.42} hora={hora} janela={{ w: jw, h: jh, aberta: janela }} /></group>)}</group></group> : null}
     {semCama ? null : <group position={[EU8[0] - CE.p[0], EU8[1], EU8[2] - CE.p[2]]}><CamaDele semCob={semEdre} /></group>}
     {semLia ? null : <CamaLia8 corpo={corpo} colcha={colcha} />}
     <group position={[-1.22, 1.8, ZF + 0.13]}><PrateleiraQ /></group><group position={[-0.42, -0.006, 0.2]} scale={[1, 0.7, 1]}><TapeteQ /></group>

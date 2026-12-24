@@ -16,6 +16,7 @@ import { ENCOLHIDO, GIG, Gigante, KGIG } from "./gigante";
 import { Pano8 } from "./coisas-c08";
 import { arte2 } from "../pecas/arte";
 import { CobertaJogada2, CopoCanudo2 } from "./miudos-arte2";
+import { Janela112, JanelaDuda2 } from "./lugares-arte2";
 import { DUDA, S } from "./util8";
 
 // ---------------- o gigante se levanta: a mesma pose da 1.1 (de costas para a cidade)
@@ -29,7 +30,7 @@ const GIG_SOMBRA: Def = { ...GIG, id: "gigante-sombra", skin: "#3f4a86" };
 export const Go11: React.FC<{ c: Ctx; cam: Cam; f: (u: number) => S; cai?: number; mato?: number; casas?: number }> = ({ c, cam, f, ...r }) => <Gigante c={c} cam={cam.p} d={GIG_SOMBRA} at={(t) => { const s = f(t - (c.t - c.tt)); return { ...s, p: { ...s.p, np: s.p.np + 0.16, sh: s.p.sh + 0.3 } }; }} {...r} />;
 
 // ---------------- a janela do seu quarto (a mesma da 13.16), presa à lente
-export const Janela11: React.FC<{ cam: Cam }> = ({ cam }) => { const g = [cam.l[0] - cam.p[0], cam.l[1] - cam.p[1], cam.l[2] - cam.p[2]], ry = Math.atan2(-g[0], -g[2]), rx = Math.atan2(g[1], Math.hypot(g[0], g[2])); return <Traco.Provider value={0.012}><group position={cam.p} rotation={[rx, ry, 0, "YXZ"]}><group position={[0, 0, -2]}><pointLight position={[0.4, 0.4, 1.2]} color="#b9c4ff" intensity={1.3} distance={4} />
+export const Janela11: React.FC<{ cam: Cam }> = ({ cam }) => { const g = [cam.l[0] - cam.p[0], cam.l[1] - cam.p[1], cam.l[2] - cam.p[2]], ry = Math.atan2(-g[0], -g[2]), rx = Math.atan2(g[1], Math.hypot(g[0], g[2])); if (arte2()) return <Janela112 p={cam.p} r={[rx, ry, 0, "YXZ"]} />; return <Traco.Provider value={0.012}><group position={cam.p} rotation={[rx, ry, 0, "YXZ"]}><group position={[0, 0, -2]}><pointLight position={[0.4, 0.4, 1.2]} color="#b9c4ff" intensity={1.3} distance={4} />
   {[-1, 1].map((k) => <Cx key={k} s={[0.09, 1.5, 0.09]} p={[k * 0.83, 0, 0]} c="#fff4e2" rd={0.015} />)}<Cx s={[1.8, 0.09, 0.09]} p={[0, 0.52, 0]} c="#fff4e2" rd={0.015} /><Cx s={[0.045, 1.2, 0.05]} p={[0.2, 0, 0]} c="#fff4e2" rd={0.01} /><Cx s={[1.9, 0.07, 0.3]} p={[0, -0.53, 0.05]} c="#fff4e2" rd={0.015} />{[-1, 1].map((k) => [0, 1, 2].map((i) => <TM key={`${k}${i}`} geo={GEO.capo} c={i % 2 ? "#ff8f7a" : "#e8604f"} p={[k * (0.93 + 0.1 * i), 0.02, 0.12]} s={[0.12, 0.62, 0.1]} />))}
   <group position={[0.56, -0.43, 0.08]} rotation={[0, -0.6, 0]}><TM geo={GEO.sph} c="#ffd23f" p={[0, 0, 0]} s={[0.17, 0.12, 0.2]} /><TM geo={GEO.sph} c="#ffd23f" p={[0, 0.1, 0.06]} s={0.12} /><TM geo={GEO.cone} c="#ff8a2a" p={[0, 0.095, 0.14]} r={[PI / 2, 0, 0]} s={[0.06, 0.06, 0.03]} />{[-1, 1].map((k) => <TM key={k} geo={GEO.sphL} c="#2a1b3d" p={[k * 0.032, 0.12, 0.11]} s={0.018} noOl />)}</group></group></group></Traco.Provider>; };
 
@@ -55,7 +56,7 @@ export const telha = (x: number): number => { for (const [a, b, ya, yb, H] of SA
 
 // ---------------- a janela da Duda, na empena oeste da casa ao lado. `luz` 0..1. Origem no meio do vão, a frente em +z
 export const JD: { p: V3; ry: number } = { p: [-160.62, 11.72, -13.2], ry: O };
-export const JanelaDuda: React.FC<{ luz: number; t: number; perto?: boolean }> = ({ luz, t, perto }) => { const w = 1.24, h = 1.3; return <group position={JD.p} rotation={[0, JD.ry, 0]}><Traco.Provider value={0.012}>
+export const JanelaDuda: React.FC<{ luz: number; t: number; perto?: boolean }> = ({ luz, t, perto }) => { if (arte2()) return <JanelaDuda2 luz={luz} t={t} perto={perto} p={JD.p} ry={JD.ry} />; const w = 1.24, h = 1.3; return <group position={JD.p} rotation={[0, JD.ry, 0]}><Traco.Provider value={0.012}>
   <Cx s={[w + 0.5, h + 0.5, 0.1]} p={[0, 0.02, -0.06]} c="#ffe9c9" rd={0.02} mk="body" /><mesh position={[0, 0, 0.0]}><planeGeometry args={[w, h]} /><meshBasicMaterial color={luz > 0.5 ? "#ffcf6a" : "#2b2768"} toneMapped={false} /></mesh>
   {luz > 0.5 ? <><mesh position={[-0.32, 0.26, 0.004]} rotation={[0, 0, 0.05]}><planeGeometry args={[0.34, 0.42]} /><meshBasicMaterial color="#ff9f6e" toneMapped={false} /></mesh><mesh position={[0.36, 0.16, 0.004]}><planeGeometry args={[0.36, 0.72]} /><meshBasicMaterial color="#f2b04c" toneMapped={false} /></mesh></> : null}
   {[-1, 1].map((k) => <React.Fragment key={k}><Cx s={[0.09, h + 0.12, 0.24]} p={[k * (w / 2 + 0.03), 0, 0.08]} c="#ffffff" rd={0.02} />{[0, 1].map((i) => <TM key={i} geo={GEO.capo} c={i ? "#7fd6a2" : "#53c07a"} p={[k * (w / 2 - 0.08 - 0.11 * i), 0.06 + 0.01 * Math.sin(t * 1.7 + i), 0.04]} s={[0.13, 0.54, 0.07]} />)}</React.Fragment>)}<Cx s={[w + 0.24, 0.1, 0.26]} p={[0, h / 2 + 0.04, 0.09]} c="#ffffff" rd={0.02} />

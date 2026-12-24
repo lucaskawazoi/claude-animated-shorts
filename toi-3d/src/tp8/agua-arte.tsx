@@ -45,8 +45,27 @@ void main() { float v = 1. - vU.y, x = vU.x * 5.; vec3 N = normalize(vN); vec3 V
 #include <colorspace_fragment>
 }`;
 /** torrão de espuma: bolha grande com bolhinha em volta, de tamanhos bem diferentes */
-const espumaG = (k: number) => geo(`tp8-espuma${k}`, () => mergeGeometries(Array.from({ length: 17 }, (_, i) => { const r = i < 2 ? 0.34 : 0.07 + 0.17 * rnd(i * 7 + k) ** 2.2, g = new THREE.IcosahedronGeometry(r, i < 2 ? 3 : 2), a = i * 2.4 + k, y = 1 - (2 * (i + 0.5)) / 17, q = Math.sqrt(1 - y * y), R = i < 2 ? 0.16 : 0.4; g.translate(R * q * Math.cos(a), R * y * 0.8, R * q * Math.sin(a)); return g; })));
-const espumaM = () => mat("cera", "#ffffff", { gasto: 0, mancha: 0, varia: 0.03, em: "#bfeaf6", ei: 0.2 });
+const espumaG = (k: number) => geo(`tp8-espuma${k}`, () => mergeGeometries(Array.from({ length: 17 }, (_, i) => { const r = i < 2 ? 0.36 : 0.13 + 0.14 * rnd(i * 7 + k) ** 1.6, g = new THREE.IcosahedronGeometry(r, i < 2 ? 4 : 3), a = i * 2.4 + k, y = 1 - (2 * (i + 0.5)) / 17, q = Math.sqrt(1 - y * y), R = i < 2 ? 0.16 : 0.4; g.translate(R * q * Math.cos(a), R * y * 0.8, R * q * Math.sin(a)); return g; })));
+/** a matéria da espuma: a borda desfia, o relevo é um só (corre por cima das bolas e apaga a emenda entre elas) e a bolha miúda aparece de perto */
+const ESPUMA_V = /* glsl */ `varying vec3 vP, vN, vW; void main() { vec4 q = vec4(position, 1.); vec3 n = normal;
+#ifdef USE_INSTANCING
+  q = instanceMatrix * q; n = mat3(instanceMatrix) * n;
+#endif
+  vP = q.xyz; vec4 w = modelMatrix * q; vW = w.xyz; vN = normalize(mat3(modelMatrix) * n); gl_Position = projectionMatrix * viewMatrix * w; }`;
+const ESPUMA_F = /* glsl */ `varying vec3 vP, vN, vW; uniform float t, e;
+float h3(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+vec3 h33(vec3 p) { return fract(sin(vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)))) * 43758.5453); }
+float vn3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+float fb(vec3 p) { return .5 * vn3(p) + .3 * vn3(p * 2.17 + 3.7) + .2 * vn3(p * 4.6 + 9.1); }
+float bolha(vec3 x) { vec3 n = floor(x), f = fract(x); float a = 8.; for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec3 g = vec3(float(i), float(j), float(k)); a = min(a, length(g + h33(n + g) - f) / (.45 + .5 * h3(n + g + 7.))); } return a; }
+void main() { vec3 V = normalize(cameraPosition - vW), N = normalize(vN), q = vP * 5.4 / e + vec3(0., -t * .9, t * .5); float f = dot(N, V), d = fb(q); if (f < .03 + .5 * smoothstep(.3, .75, d)) discard;
+  vec3 g = vec3(fb(q + vec3(.14, 0, 0)), fb(q + vec3(0, .14, 0)), fb(q + vec3(0, 0, .14))) - d; float b = bolha(vP * 26. / e + vec3(0., -t * 2., 0.)), w = fwidth(vP.x) + fwidth(vP.y); float perto = 1. - smoothstep(.2, .7, w * 26. / e);
+  vec3 n = normalize(N * .62 - 3.6 * g); float l = smoothstep(-.35, .8, dot(n, normalize(vec3(.45, .9, .6)))); l *= mix(.7, 1.08, d + .2); l = mix(l, l * mix(1.06, .72, smoothstep(.55, 1., b)), perto);
+  vec3 c = mix(vec3(.30, .66, .82), vec3(.80, .95, .99), smoothstep(.0, .5, l)); c = mix(c, vec3(1.), smoothstep(.38, .8, l)); c += .12 * perto * smoothstep(.24, .1, b); c = mix(c, vec3(.62, .90, .97), .35 * pow(1. - clamp(f, 0., 1.), 2.));
+  gl_FragColor = vec4(c, 1.);
+#include <colorspace_fragment>
+}`;
+const EM = new Map<number, THREE.ShaderMaterial>(); const espumaM = (t: number, h: number) => { const k = Math.max(0.2, Math.round(h * 4) / 4); let m = EM.get(k); if (!m) EM.set(k, (m = new THREE.ShaderMaterial({ vertexShader: ESPUMA_V, fragmentShader: ESPUMA_F, uniforms: { t: { value: 0 }, e: { value: k } } }))); m.uniforms.t.value = t; return m; };
 const perfil = (c: number, n: number) => new THREE.CatmullRomCurve3([[-1.7, 0], [-1.05, 0.2], [-0.55, 0.66], [-0.1, 0.98], [0.1 + 0.28 * c, 1.04 - 0.03 * c], [0.12 + 0.62 * c, 0.9 - 0.12 * c], [0.13 + 0.56 * c, 0.78 - 0.16 * c], [0.12 + 0.1 * c, 0.6], [0.06, 0.34], [0.2, 0.1], [0.6, 0]].map(([z, y]) => new THREE.Vector3(0, y, z))).getPoints(n);
 const N1 = 96, M1 = 60;
 /** mesmas propriedades e mesma forma da `Onda8` velha. `carona` = a boia e os patinhos que ela arrancou */
@@ -61,7 +80,7 @@ export const OndaArte: React.FC<{ p: V3; ry?: number; w?: number; h: number; cur
   const pe: [V3, V3, V3][] = corta ? [] : Array.from({ length: n2 }, (_, i) => { const a = q((i + 0.5) / n2, 0.965), s = h * (0.07 + 0.12 * rnd(i * 7)) * (0.9 + 0.2 * Math.sin(t * 8 + i * 3)); return [[a[0], 0.02 * h, a[2] + 0.09 * h * (rnd(i * 3) - 0.3)], [0, i * 1.7, 0], [s * 1.7, s, s * 1.5]]; });
   const onde = (u: number, v: number): { p: V3; r: V3 } => { const a = q(u, v), b = q(u, v + 0.03); return { p: [a[0], a[1] + 0.05 * h, a[2]], r: [-Math.atan2(b[1] - a[1], b[2] - a[2]), 0, 0.14 * Math.sin(t * 5 + u * 20)] }; };
   return <group position={p} rotation={[0, ry, 0]}><mesh geometry={g} material={m} castShadow receiveShadow frustumCulled={false} />
-    {[0, 1, 2].map((k) => <Copias key={k} geo={espumaG(k)} ms={crista.filter((_, i) => i % 3 === k)} m={espumaM()} rs={false} />)}{pe.length ? <Copias geo={espumaG(1)} ms={pe} m={espumaM()} rs={false} /> : null}
+    {[0, 1, 2].map((k) => <Copias key={k} geo={espumaG(k)} ms={crista.filter((_, i) => i % 3 === k)} m={espumaM(t, h)} rs={false} />)}{pe.length ? <Copias geo={espumaG(1)} ms={pe} m={espumaM(t, h)} rs={false} /> : null}
     {Array.from({ length: n3 }, (_, i) => { const u = rnd(i * 5 + 2), x = (t * 1.9 + rnd(i)) % 1, a = q(u, 0.5); return <GotaArte key={i} p={[a[0] + 0.4 * (rnd(i * 9) - 0.5), a[1] + h * (0.55 * x - 0.85 * x * x), a[2] + h * 0.7 * x]} s={(i % 5 ? 0.022 : 0.045) * h * (1 - 0.7 * x) * espuma} v={[0, 0.55 - 1.7 * x, 0.7]} />; })}
     {carona && h > 1.2 ? (() => { const b = onde(0.27 + 0.02 * Math.sin(t * 2), 0.36), S = Math.min(1, (h - 1.2) / 1.2); return <><group position={b.p} rotation={b.r}><Boia p={[0, 0, 0]} t={t} k={0} s={1.05 * S} /></group>{[0.62, 0.7, 0.785].map((u, i) => { const d = onde(u + 0.012 * Math.sin(t * 2.4 + i), 0.375 - 0.02 * i); return <group key={i} position={d.p} rotation={d.r}><PatoBanho p={[0, -0.04, 0]} r={[0, -PI / 2 + 0.3 * Math.sin(t * 3 + i * 2), 0]} s={(2.6 - 0.3 * i) * S} /></group>; })}</>; })() : null}</group>; };
 
