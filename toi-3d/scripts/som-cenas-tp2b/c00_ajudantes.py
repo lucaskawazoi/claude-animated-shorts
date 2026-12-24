@@ -20,3 +20,9 @@ def cama(i, a, b, db, lo=90, hi=9000, de=0.0, ent=0.2, sai=0.2):
     y = bib(i)[int(de * SR) :]; k = int(0.5 * SR); n = int((b - a) * SR); o = np.zeros(n + len(y)); e = np.ones(len(y)); e[:k] = np.linspace(0, 1, k); e[-k:] = np.linspace(1, 0, k); j = 0
     while j < n: o[j : j + len(y)] += y * e; j += len(y) - k
     poe(a, borda(faixa(o[:n], lo, hi), ent, sai), db, nome="cama " + i)
+
+# A linha do filme: a cena 2 ganhou 16,3 s em 46,6 (o campeão, a tampa do ônibus, a chamada). As cenas escrevem no tempo antigo, como a imagem (`anda` em Ep.tsx). CRU[0] = 2 escreve no tempo do filme.
+_anda_t = anda_t
+def anda_t(t):
+    if CRU[0] == 2: return t
+    t = _anda_t(t); return t if t < 46.6 else 62.9 + (t - 46.6) / 0.7212 if t < 48.05 else t + 16.88

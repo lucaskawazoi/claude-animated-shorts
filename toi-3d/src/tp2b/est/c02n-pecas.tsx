@@ -1,0 +1,23 @@
+// prova de peças do trecho novo da cena 2: o campeão de perto e a tampa do ônibus por dentro e por fora
+import React from "react";
+import { Ctx } from "../../v4/palco";
+import { F, M, P } from "../../v4/cena-util";
+import { P0, S, V, W, both } from "../../v4/l1-util";
+import { V3 } from "../../v4/num";
+import { Sol } from "../../v4/luz";
+import { toonM } from "../../v4/malha";
+import { P as Peca, geo } from "../../pecas/formas";
+import * as THREE from "three";
+import { Ambiente } from "../../pecas/luz";
+import { Pote } from "../coisas";
+import { CAMPEAO } from "../campeao";
+import { TampaOnibus } from "../tampa-onibus";
+import { PlanoR, estudioDe } from "../tela";
+const chao = <mesh rotation={[-Math.PI / 2, 0, 0]} material={toonM("#f3dcb4", "soft")} receiveShadow><planeGeometry args={[30, 30]} /></mesh>, luz = (l: V3) => <><Sol alvo={l} r={2.4} dir={[-0.55, 0.9, 0.75]} /><Ambiente /></>;
+const corpo = (c: Ctx) => { const k = { p: [0, 1.25, 5.2] as V3, l: [0, 1.12, 0] as V3, fov: 32 }; return S(k, <>{chao}{([[-1.5, 0, F.sorriso], [0.1, 0.75, F.triste], [1.6, 3.14, F.neutro]] as const).map(([x, ry, f], i) => <V key={i} c={c} d={CAMPEAO} cam={k.p} q={900} seed={i} vida={0} at={() => ({ p: P0(P(f), i ? {} : both(M.quadril, "punho")), w: W(x, 0, ry) })} />)}</>, { luz: luz(k.l), foco: 5.2, faixa: 6, boke: 0.2 }); };
+const rosto = (c: Ctx) => { const k = { p: [0, 1.98, 2.6] as V3, l: [0, 1.88, 0] as V3, fov: 30 }; return S(k, <>{chao}{([[-0.62, 0.1, F.alegre], [0.62, -0.35, P(F.triste, { tears: 0 })]] as const).map(([x, ry, f], i) => <V key={i} c={c} d={CAMPEAO} cam={k.p} q={1500} seed={i} vida={0} at={() => ({ p: P0(P(f as any), { m0: [0.1, -0.9, 0], m1: [0.1, -0.9, 0] }), w: W(x, 0, ry, 0.72) })} />)}</>, { luz: luz(k.l), foco: 2.6, faixa: 4, boke: 0.2 }); };
+const teto = geo("pr-teto", () => { const s = new THREE.Shape(); s.moveTo(-2, -2); s.lineTo(2, -2); s.lineTo(2, 2); s.lineTo(-2, 2); const h = new THREE.Path(); h.absarc(0, 0, 0.236, 0, Math.PI * 2, true); s.holes.push(h); const g = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: false, curveSegments: 60 }); g.rotateX(-Math.PI / 2); g.translate(0, -0.05, 0); return g; });
+const fora = (g: number) => (c: Ctx) => { const k = { p: [0.55, 0.85, 1.15] as V3, l: [0.05, 0.05, 0] as V3, fov: 38 }; return S(k, <><Peca geo={teto} m="metalPintado" c="#e8604e" /><TampaOnibus fora gira={g} /><Pote p={[0.62, 0, 0.2]} s={0.8} /></>, { luz: luz(k.l), foco: k.l, faixa: 2, boke: 0.6 }); };
+const dentro = (g: number) => (c: Ctx) => { const k = { p: [0.3, -0.72, 1.35] as V3, l: [0, -0.2, 0] as V3, fov: 40 }; return S(k, <><mesh position={[0, 0.002, 0]} rotation={[Math.PI / 2, 0, 0]} material={toonM("#fff1d6", "soft")}><planeGeometry args={[4, 4]} /></mesh><TampaOnibus gira={g} /></>, { luz: <><Sol alvo={k.l} r={2.4} dir={[-0.55, 0.3, 0.9]} /><Ambiente /></>, foco: k.l, faixa: 2, boke: 0.6 }); };
+const L: PlanoR[] = [{ id: "corpo", t0: 0, f: corpo }, { id: "rosto", t0: 1, f: rosto }, { id: "fora0", t0: 2, f: fora(0) }, { id: "fora1", t0: 3, f: fora(9) }, { id: "dentro0", t0: 4, f: dentro(1) }, { id: "dentro1", t0: 5, f: dentro(15) }];
+export const estudio = estudioDe(L);

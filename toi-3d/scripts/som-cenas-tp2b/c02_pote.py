@@ -4,7 +4,7 @@ B(35.6, "0a17feefc2", -30, corta=0.1); poe(35.62, vento(0.8, 300, 2600, 0.35), -
 range_(36.9, 0.5, -11, "bdae4c79b6", 1.7, 0.2); poe(36.2, borracha(170, 400, 1.6), -17, nome="força"); poe(37.75, sopro(0.3), -14, nome="solta o ar")
 B(38.94, "fb31fe4723", -12, corta=0.35, some=0.1); poe(39.3, toc(900, 0.06), -14, nome="ponto")
 for k in range(12): poe(40.04 + 0.186 * k, toc(700 + 60 * (k % 3), 0.05, 0.8), -9, pan=0.5 * (-1) ** k, nome="um ano"); poe(40.05 + 0.186 * k, vento(0.12, 600, 3000), -17, nome="um ano")
-poe(42.3, sininho(NOTA(7), 0.5), -18, nome="o pote igual"); cama(CANT, 42.76, 48.08, -27, ent=0.05, sai=0.05)
+poe(42.3, sininho(NOTA(7), 0.5), -18, nome="o pote igual"); cama(CANT, 42.76, 46.6, -27, ent=0.05, sai=0.03); cama(CANT, 46.6, 48.62, -27, ent=0.03, sai=0.05)
 poe(42.95, apito(2300, 2350, 0.12, vib=0.05), -13, nome="apito"); poe(43.12, apito(2300, 2350, 0.3, vib=0.05), -12, nome="apito"); B(43.3, "60791619e7", -8, corta=1.0, some=0.1, tom=0.8); poe(43.4, borracha(130, 260, 0.9), -14, nome="a professora puxa"); poe(44.36, tum(62, 0.5, 0.14, 0.35), 0, heroi=True, nome="a pedra volta"); B(44.36, "c54bf9c99d", -6, corta=0.6)
 poe(45.4, sininho(NOTA(2), 0.5), -20, nome="xadrez"); poe(45.84, toc(780, 0.14), -8, heroi=True, nome="o peão cai"); poe(45.96, toc(700, 0.1), -14, nome="rola"); poe(46.05, toc(660, 0.1), -18, nome="rola"); B(46.05, "eface3c1db", -15, de=0.3, corta=0.45, some=0.1)
 poe(46.62, esfrega(0.42, 8, (700, 4000)), -11, nome="pano"); poe(47.1, mola(320, 0.4), -10, nome="ponta-cabeça"); poe(47.6, borracha(260, 900, 0.42), -10, nome="o Teo puxa"); poe(48.0, borracha(900, 300, 0.12), -13, nome="volta")
