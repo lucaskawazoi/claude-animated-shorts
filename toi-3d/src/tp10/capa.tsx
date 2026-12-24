@@ -1,6 +1,8 @@
 // Capas do TP10 «Nesta cidade, é PROIBIDO DORMIR… e só você tem SONO»: ele dorme em pé, em paz, e a cidade inteira grita na cara dele. O filme abre neste quadro.
 import React, { useEffect, useState } from "react";
 import * as THREE from "three";
+import { Cano, P, Torno, geo } from "../pecas/formas";
+import { mat } from "../pecas/materia";
 import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Cam, Ctx, Saida, Tela, Vivo } from "../v4/palco";
 import { F, solve } from "../v4/cena-util";
@@ -19,10 +21,12 @@ const Povo: React.FC<{ G: Quem[]; cam: V3; t: number }> = ({ G, cam, t }) => <>{
 const seco: PoseP = { sweat: 0, tears: 0, shk: 0 };
 const berra = (gx: number, o: PoseP = {}): PoseP => ({ ...F.grito, ...seco, gx, gy: 0, sh: 0.45, cp: 0.16, ...both([0.34, 0.34, 0.5], "aberta"), ...o });
 
-const SINO = new THREE.LatheGeometry([[0.001, -0.42], [0.44, -0.5], [0.54, -0.5], [0.52, -0.44], [0.42, -0.32], [0.33, -0.1], [0.3, 0.2], [0.26, 0.42], [0.16, 0.5], [0.001, 0.5]].map(([x, y]) => new THREE.Vector2(x, y)), 40);
 /** sino de mão: zero no cabo, boca para baixo */
 export const SinoMao: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => (<group position={p} rotation={r} scale={s}>
-  <Seg a={[0, 0.12, 0]} b={[0, -0.16, 0]} r={0.045} c="#a8632f" /><TM geo={SINO} c="#ffc52e" p={[0, -0.42, 0]} s={[0.56, 0.56, 0.56]} /><TM geo={GEO.tor} c="#e08a12" p={[0, -0.62, 0]} r={[Math.PI / 2, 0, 0]} s={[0.5, 0.5, 0.5]} /><TM geo={GEO.sph} c="#7a4a1a" p={[0.06, -0.74, 0]} s={0.14} /></group>);
+  <Torno pts={[[0, -0.17], [0.05, -0.17], [0.056, -0.13], [0.036, -0.09], [0.044, -0.02], [0.046, 0.04], [0.034, 0.1], [0.05, 0.13], [0.042, 0.17], [0, 0.182]]} rd={0.006} m="madeira" c="#a8602f" o={{ gasto: 1 }} /><Torno pts={[[0, -0.2], [0.075, -0.2], [0.07, -0.165], [0.05, -0.15], [0, -0.15]]} rd={0.006} m="latao" c="#e2ad42" />
+  <P geo={sinoMaoG()} m={mat("cobre", "#ffbe52", { lado: THREE.DoubleSide, gasto: 0.8, mancha: 1, sob: "#ffe7a2", m: 0.3, varia: 0.2 })} />{[[-0.6, 0.262, 0.009], [-0.57, 0.244, 0.006], [-0.32, 0.158, 0.006]].map(([y, q, e]) => <P key={y} geo={geo(`sm-friso${y}`, () => new THREE.TorusGeometry(q, e, 10, 72).rotateX(Math.PI / 2))} p={[0, y, 0]} m="cobre" c="#ffd67a" />)}
+  <Cano pts={[[0, -0.2, 0], [0.01, -0.45, 0], [0.035, -0.64, 0]]} d={0.02} m="ferro" c="#6a6272" /><P geo={GEO.sph} p={[0.04, -0.68, 0]} s={0.095} m="ferro" c="#6a6272" /></group>);
+const sinoMaoG = () => geo("p10-sinomao", () => new THREE.LatheGeometry(new THREE.CatmullRomCurve3([[0.001, -0.18], [0.07, -0.185], [0.115, -0.22], [0.146, -0.29], [0.166, -0.38], [0.19, -0.47], [0.222, -0.55], [0.27, -0.625], [0.284, -0.65], [0.272, -0.655], [0.24, -0.6]].map(([x, y]) => new THREE.Vector3(x, y, 0))).getPoints(80).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), 72));
 /** bolha de sono que sai do nariz */
 export const Bolha: React.FC<{ p: V3; s: number }> = ({ p, s }) => (<group position={p}><mesh geometry={GEO.esf} material={toonM("#a9e4ff", "skin", undefined, { op: 0.62 })} scale={s} renderOrder={6} /><mesh geometry={GEO.torF} material={toonM("#1a1530")} scale={[s * 1.0, s * 1.0, s * 0.3]} renderOrder={7} /><TM geo={GEO.sph} c="#ffffff" noOl p={[-s * 0.2, s * 0.24, s * 0.4]} s={[s * 0.2, s * 0.13, s * 0.06]} /></group>);
 

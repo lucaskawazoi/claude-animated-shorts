@@ -1,10 +1,14 @@
 // CENA 9 · Cozinha · a virada. Uma luz só, em cima da mesa. Aqui a câmera para de correr: planos longos, a avó de perto. A mentira da cidade inteira nasceu de um lenço.
 import React from "react";
+import * as THREE from "three";
 import type { Ctx, Saida } from "../v4/palco";
 import { F, M, PoseP, seq, soma } from "../v4/atuar";
 import { V3, cl, ease, mix, sm } from "../v4/num";
 import { GEO, TM } from "../v4/malha";
 import { Cx } from "../v4/mundo";
+import { Cano, P, superficie } from "../pecas/formas";
+import { PratoNovo } from "../pecas/comida/louca";
+import { CanecaNova } from "../pecas/comida/servir";
 import { LuzCozinha } from "../pecas/cozinha/luz";
 import { TAMPO as MESA } from "../pecas/cozinha/planta";
 import { AvoE, NoraE } from "../elenco/objetos-adultos";
@@ -26,9 +30,9 @@ const EX = 0.4, AX = -0.4, SZ = -0.76, RE = -0.32, RA = 0.42;
 const REPOUSA: PoseP = { m0: [-0.12, -0.42, 0.62], m1: [-0.12, -0.42, 0.62], h0: "solta", h1: "solta" };
 const mesaMao = (x: number, z = -0.34, y = MESA + 0.03): [V3, number] => [[x, y, z], 1];
 /** o bolinho de sempre */
-export const Bolinho: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (<group position={p} scale={s}><TM geo={GEO.cone} c="#fff3dc" p={[0, 0.022, 0]} r={[Math.PI, 0, 0]} s={[0.1, 0.09, 0.1]} /><TM geo={GEO.sph} c="#c9803c" p={[0, 0.062, 0]} s={[0.105, 0.075, 0.105]} /><TM geo={GEO.sph} c="#e8443c" p={[0, 0.102, 0]} s={0.026} /></group>);
-const Prato: React.FC<{ p: V3; n?: number }> = ({ p, n = 4 }) => (<group position={p}><TM geo={GEO.cyl} c="#ffffff" p={[0, 0.01, 0]} s={[0.34, 0.018, 0.34]} /><TM geo={GEO.torF} c="#3f7fe0" p={[0, 0.02, 0]} r={[Math.PI / 2, 0, 0]} s={[0.31, 0.31, 0.12]} />{Array.from({ length: n }, (_, i) => <Bolinho key={i} p={[0.085 * Math.cos(i * 1.7), 0.02, 0.085 * Math.sin(i * 1.7)]} />)}</group>);
-export const Caneca: React.FC<{ p: V3; c?: string; t?: number }> = ({ p, c = "#e2583c", t = 0 }) => (<group position={p}><TM geo={GEO.cyl} c={c} p={[0, 0.05, 0]} s={[0.09, 0.1, 0.09]} /><TM geo={GEO.torF} c={c} p={[0.055, 0.05, 0]} s={[0.07, 0.07, 0.3]} />{[0, 1].map((i) => <mesh key={i} position={[0.012 * Math.sin(t * 2 + i * 3), 0.14 + 0.05 * ((t * 0.7 + i * 0.5) % 1), 0]} scale={[0.03, 0.05, 0.01]}><sphereGeometry args={[0.5, 12, 10]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.28 * (1 - ((t * 0.7 + i * 0.5) % 1))} /></mesh>)}</group>);
+export const Bolinho: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (<group position={p} scale={s}><P geo={superficie("p10-forminha", (u, v) => { const a = u * 2 * Math.PI, r = mix(0.034, 0.05, v) * (1 + 0.05 * v * Math.cos(a * 24)); return [r * Math.cos(a), 0.05 * v, r * Math.sin(a)]; }, 144, 4)} m="papel" c="#fff0cf" o={{ lado: THREE.DoubleSide }} /><P geo={superficie("p10-bolinho", (u, v) => { const a = u * 2 * Math.PI, b = v * Math.PI * 0.62, r = 0.058 * Math.sin(b) * (1 + 0.03 * Math.sin(a * 3) + 0.02 * Math.sin(a * 7)); return [r * Math.cos(a), 0.052 + 0.045 * Math.cos(b) + 0.004 * Math.sin(a * 2) * Math.sin(b), r * Math.sin(a)]; }, 48, 20)} m="pao" c="#d08a45" o={{ m: 0.08, lado: THREE.DoubleSide }} /><P geo={GEO.sph} p={[0.004, 0.102, 0]} s={0.026} m="cera" c="#e8303a" o={{ vz: [1, 0.06] }} /><Cano pts={[[0.004, 0.112, 0], [0.01, 0.13, 0.004], [0.022, 0.14, 0.006]]} d={0.0026} m="casca" c="#7a5a34" /></group>);
+const Prato: React.FC<{ p: V3; n?: number }> = ({ p, n = 4 }) => (<group position={p}><PratoNovo s={1.6} />{Array.from({ length: n }, (_, i) => <Bolinho key={i} p={[0.085 * Math.cos(i * 1.7), 0.018, 0.085 * Math.sin(i * 1.7)]} />)}</group>);
+export const Caneca: React.FC<{ p: V3; c?: string; t?: number }> = ({ p, c = "#e2583c", t = 0 }) => <CanecaNova p={p} s={1.2} c={c} f="#fff3dc" fumaca t={t} />;
 /** a cozinha com uma luz só. `avo`, `eu` = quem está sentado */
 const mesa = (c: Ctx, cam: Saida["cam"], o: { avo?: (u: number) => A10; eu?: (u: number) => A10; q?: [number, number]; foco?: V3; faixa?: number; boke?: number; dizA?: [number, number]; dizE?: [number, number]; nos?: React.ReactNode; r?: number; bol?: number; hora?: "noite" }): Saida => { const T = c.t - c.tt, q = o.q ?? [1500, 1300]; return { arte: 2, cam: { near: 0.05, far: 500, ...cam }, foco: o.foco ?? [0, 0.92, -0.6], faixa: o.faixa ?? 0.8, boke: o.boke ?? 1.5, ao: 0.2, vin: 0.26, luz: <LuzCozinha alvo={[0, 0.8, -0.5]} k={0.9} frio={0.8} />, nos: <><Coz10 t={c.t} hora={22} min={15} bal={0.02 * Math.sin(c.t * 1.2)} /><Prato p={[-0.02, MESA, 0.06]} n={o.bol ?? 4} />{o.avo ? <AvoE at={(t: number) => o.avo!(t - T)} t={c.t} t0={T} cam={cam.p} q={q[0]} seed={3} {...(o.dizA ? { diz: o.dizA } : {})} /> : null}{o.eu ? <Ator d={HEROI} at={o.eu} c={c} cam={cam} q={q[1]} diz={o.dizE} /> : null}{o.nos}</> }; };
 const avo = (pose: (u: number) => ReturnType<typeof seq>, w?: (u: number) => Partial<A10["w"]>) => (u: number) => senta10(AVO, [AX, 0.36, SZ], RA, pose(u), { t: u, w: w?.(u) });

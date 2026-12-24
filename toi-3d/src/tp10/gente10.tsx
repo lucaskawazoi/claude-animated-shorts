@@ -1,6 +1,7 @@
 // Gente do TP10 que não é do elenco comum, e como se senta alguém em qualquer lugar. ESBOÇO: a cara boa do médico vem da diretora com o mesmo nome (é o mesmo homem que fez o parto do menino no TP5).
 import React from "react";
 import type { Ctx, Cam } from "../v4/palco";
+import { MaletaMedico } from "../pecas/lojas/medico";
 import { Vivo } from "../v4/palco";
 import { Def, F, Pose, PoseP, World, solve } from "../v4/atuar";
 import { V3, mix, sm } from "../v4/num";
@@ -31,7 +32,7 @@ export type { PoseP };
 const BX = new THREE.BoxGeometry(1, 1, 1);
 /** folha da planta que cresceu até o ombro dele */
 const Planta: React.FC<{ p: V3; t: number }> = ({ p, t }) => (<group position={p}><TM geo={GEO.cyl} c="#c9683c" p={[0, 0.15, 0]} s={[0.3, 0.3, 0.3]} /><TM geo={GEO.cyl} c="#5a3a2a" p={[0, 0.3, 0]} s={[0.27, 0.02, 0.27]} />{Array.from({ length: 11 }, (_, i) => { const a = i * 2.4, h = 0.45 + 0.075 * i, r = 0.24 - 0.008 * i, b = 0.03 * Math.sin(t * 1.1 + i); return <group key={i} rotation={[0, a, 0]}><TM geo={GEO.sph} c={i % 2 ? "#3f9f55" : "#58b868"} p={[r, h + 0.3, 0]} r={[0.2, 0, -0.6 + b]} s={[0.34, 0.03, 0.2]} /><TM geo={GEO.cyl} c="#4a8f4f" p={[r * 0.5, h * 0.5 + 0.32, 0]} r={[0, 0, -0.35]} s={[0.016, h + 0.1, 0.016]} /></group>; })}</group>);
-export const Maleta10: React.FC<{ p: V3; ry?: number }> = ({ p, ry = 0 }) => (<group position={p} rotation={[0, ry, 0]}><Cx s={[0.42, 0.26, 0.2]} p={[0, 0.13, 0]} c="#6b3f2a" rd={0.06} /><Cx s={[0.4, 0.03, 0.06]} p={[0, 0.27, 0]} c="#d9a441" rd={0.01} /><TM geo={GEO.torF} c="#4a2a1c" p={[0, 0.3, 0]} s={[0.16, 0.12, 0.3]} /></group>);
+export const Maleta10: React.FC<{ p: V3; ry?: number; abre?: number }> = ({ p, ry = 0, abre = 0 }) => <MaletaMedico p={p} ry={ry} abre={abre} />;
 /** sala vista de frente: sofá em (0, −0.9), assento a 0,40; quem senta nele usa `ASSENTO_SOFA` */
 export const ASSENTO_SOFA: V3 = [0, 0.42, -0.78];
 export const Sala10: React.FC<{ t: number; noite?: number; semSofa?: boolean; children?: React.ReactNode }> = ({ t, noite = 0, semSofa, children }) => (<><mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 8]} /><meshStandardMaterial color="#b9774a" roughness={0.75} /></mesh><P geo={BX} m="parede" c="#f2c98a" p={[0, 1.6, -1.6]} s={[9, 3.4, 0.14]} /><P geo={BX} m="madeiraPintada" c="#fff0d6" p={[0, 0.1, -1.51]} s={[9, 0.2, 0.05]} />

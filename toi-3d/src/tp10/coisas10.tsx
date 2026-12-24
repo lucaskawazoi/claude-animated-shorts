@@ -6,6 +6,7 @@ import { Cozinha } from "../pecas/cozinha/sala";
 import { LapisUsado } from "../pecas/aula/mesa";
 import { Enfeites } from "../pecas/festa/festa";
 import { BatenteCozinha, LuzBatente } from "../pecas/lojas/batente";
+import { ApitoVigia, BaldeVigia, CornetaVigia, PlacarPedras } from "../pecas/lojas/vigia";
 import * as THREE from "three";
 import { V3, cl, mix, rnd, sm } from "../v4/num";
 import { GEO, Seg, TM, toonM } from "../v4/malha";
@@ -22,19 +23,15 @@ export const Janela10: React.FC<{ p: V3; acesa?: number; quem?: "dente" | "conta
     {([[0, 0.62, 1.12, 0.09], [0, -0.64, 1.2, 0.12], [-0.52, 0, 0.09, 1.24], [0.52, 0, 0.09, 1.24], [0, 0, 0.04, 1.16], [0, 0.12, 0.96, 0.04]] as const).map(([x, y, w, h], i) => <Cx key={i} s={[w, h, i === 1 ? 0.2 : 0.1]} p={[x, y, i === 1 ? 0.09 : 0.05]} c={i === 1 ? "#ffffff" : "#e9f0ff"} rd={0.02} />)}</group>); };
 
 /** o balde que ele nunca usou: três peixinhos dando a volta. Zero no chão */
-export const Balde10: React.FC<{ p: V3; t: number; s?: number }> = ({ p, t, s = 1 }) => { const g = React.useMemo(() => new THREE.CylinderGeometry(0.2, 0.15, 0.32, 36, 1, true), []); return (<group position={p} scale={s}><mesh geometry={g} material={React.useMemo(() => new THREE.MeshStandardMaterial({ color: "#b8c4d8", metalness: 0.35, roughness: 0.45, side: THREE.DoubleSide }), [])} position={[0, 0.16, 0]} castShadow /><TM geo={GEO.torF} c="#dbe4f2" p={[0, 0.32, 0]} r={[Math.PI / 2, 0, 0]} s={[0.41, 0.41, 0.2]} /><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.265, 0]}><circleGeometry args={[0.185, 40]} /><meshStandardMaterial color="#4fb8e8" transparent opacity={0.55} roughness={0.08} /></mesh><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.06, 0]}><circleGeometry args={[0.16, 32]} /><meshStandardMaterial color="#2f7fb0" /></mesh>
-  {[0, 1, 2].map((i) => { const a = -t * (0.9 + 0.12 * i) + i * 2.1, R = 0.105 - 0.018 * i, y = 0.225 - 0.022 * i; return <group key={i} position={[R * Math.cos(a), y, R * Math.sin(a)]} rotation={[0, -a - Math.PI / 2 + Math.PI, 0.0]}><TM geo={GEO.sph} c={["#ff8a2e", "#ffb02e", "#ff6a3c"][i]} noOl p={[0, 0, 0]} s={[0.034, 0.036, 0.085]} /><TM geo={GEO.cone} c="#ffd08a" noOl p={[0.012 * Math.sin(t * 11 + i), 0, -0.055]} r={[Math.PI / 2, 0, 0]} s={[0.012, 0.045, 0.05]} /></group>; })}</group>); };
+export const Balde10: React.FC<{ p: V3; t: number; s?: number }> = ({ p, t, s = 1 }) => <BaldeVigia p={p} t={t} s={s * 1.1} alca={0} />;
 
 /** placar de pedrinhas: `vo` 0..1 = o morro do avô (com a plantinha) · o do neto é só o lugar alisado. Zero no chão */
-const PEDRA = ["#c9c2d4", "#a9a6c0", "#e0d6cc", "#8f93b0", "#d6b8a8"];
-export const Placar10: React.FC<{ p: V3; ry?: number }> = ({ p, ry = 0 }) => (<group position={p} rotation={[0, ry, 0]}>{Array.from({ length: 74 }, (_, i) => { const n = Math.floor(Math.sqrt(i)), v = i * 2.399, k = 1 - i / 74, R = 0.17 * Math.sqrt(1 - k * k * 0.92) * (0.75 + 0.35 * Math.abs(Math.sin(i * 5.1))); void n; return <TM key={i} geo={GEO.sph} c={PEDRA[i % 5]} p={[-0.24 + R * Math.cos(v), 0.02 + 0.17 * k * k, R * Math.sin(v)]} r={[0, v, 0.3 * Math.sin(i)]} s={[0.066, 0.042, 0.052]} />; })}
-  <Seg a={[-0.24, 0.18, 0]} b={[-0.235, 0.29, 0.01]} r={0.007} c="#4fa84a" />{[-1, 1].map((k) => <TM key={k} geo={GEO.sph} c="#6cc65a" p={[-0.235 + 0.035 * k, 0.29 + 0.01 * k, 0.01]} r={[0, 0, 0.5 * k]} s={[0.075, 0.018, 0.04]} />)}<Seg a={[0.02, 0.012, -0.2]} b={[0.0, 0.012, 0.2]} r={0.011} r2={0.008} c="#8a5a34" /><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.24, 0.006, 0]}><circleGeometry args={[0.15, 36]} /><meshStandardMaterial color="#c9a274" roughness={1} /></mesh></group>);
+export const Placar10: React.FC<{ p: V3; ry?: number }> = ({ p, ry = 0 }) => <PlacarPedras p={p} r={[0, ry, 0]} s={1.1} />;
 
 /** apito de latão com cordão. Zero no bocal, corpo para −z */
-export const Apito10: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => (<group position={p} rotation={r} scale={s}><Cx s={[0.026, 0.016, 0.04]} p={[0, 0, -0.02]} c="#ffcf4a" rd={0.006} /><TM geo={GEO.cyl} c="#f2b52e" p={[0, -0.008, -0.052]} r={[0, 0, Math.PI / 2]} s={[0.042, 0.03, 0.042]} /><TM geo={GEO.torF} c="#d99a1c" p={[0, -0.03, -0.064]} s={[0.016, 0.016, 0.02]} /></group>);
+export const Apito10: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <group position={p} rotation={r} scale={s}><ApitoVigia p={[0, 0, -0.037]} r={[0, -Math.PI / 2, 0]} s={1.35} cordao={false} /></group>;
 /** corneta: zero no bocal, boca para −z (0,42) */
-const SINO_C = new THREE.LatheGeometry([[0.012, 0], [0.012, 0.2], [0.018, 0.28], [0.036, 0.35], [0.075, 0.41], [0.082, 0.42]].map(([x, y]) => new THREE.Vector2(x, y)), 32);
-export const Corneta10: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => (<group position={p} rotation={r} scale={s}><TM geo={SINO_C} c="#ffc53a" r={[-Math.PI / 2, 0, 0]} /><TM geo={GEO.torF} c="#ffc53a" p={[0, -0.05, -0.16]} r={[0, Math.PI / 2, 0]} s={[0.17, 0.11, 0.17]} /><TM geo={GEO.torF} c="#e08a12" p={[0, 0, -0.42]} s={[0.165, 0.165, 0.1]} /></group>);
+export const Corneta10: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 0, 0], s = 1 }) => <group position={p} rotation={r} scale={s}><CornetaVigia p={[-0.02, -0.04, -0.215]} /></group>;
 /** o batente do TP10 por cima do de sempre: madeira lisa e um risco só, grosso, preto, de um ano no mesmo lugar. `novo` 0..1 = o risco fino da quarta-feira, um dedo acima */
 export const BATENTE: V3 = [0.85, 1.235, -1.876];
 /** o batente fica onde a cozinha acaba (z 4,2 dela). As cenas foram marcadas com o risco em z −1,876; aqui é a cozinha que anda, e a marcação não muda. A câmera está no corredor e vê a cozinha pelo vão */
