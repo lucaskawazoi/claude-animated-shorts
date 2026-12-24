@@ -38,7 +38,7 @@ export type { PoseP };
 export const Maleta10: React.FC<{ p: V3; ry?: number; abre?: number }> = ({ p, ry = 0, abre = 0 }) => <MaletaMedico p={p} ry={ry} abre={abre} />;
 /** a sala da casa (a mesma do TP5), com o sofá dele no lugar da poltrona: sofá em (0, −0.95); quem senta nele usa `ASSENTO_SOFA`. Sem a parede da rua e sem teto: a câmera filma dali */
 export const ASSENTO_SOFA: V3 = [0, 0.42, -0.78];
-export const Sala10: React.FC<{ t: number; cam?: V3; semSofa?: boolean; children?: React.ReactNode }> = ({ t, cam = [0, 1.1, 2.4], semSofa, children }) => (<><group position={[0, 0, -0.2]}><Sala t={t} cam={[cam[0], cam[1], cam[2] + 0.2]} sem="ST" semPolt semCesta semCao semMesinha /></group>
+export const Sala10: React.FC<{ t: number; cam?: V3; semSofa?: boolean; children?: React.ReactNode }> = ({ t, cam = [0, 1.1, 2.4], semSofa, children }) => (<><group position={[0, 0, -0.2]}><Sala t={t} cam={[cam[0], cam[1], cam[2] + 0.2]} sem="S" semPolt semCesta semCao semMesinha /></group>
   {semSofa ? null : <><Sofa p={[0, 0, -0.95]} s={1.12} /><PlantaVizinha p={[1.24, 0, -0.98]} t={t} altura={1.3} /><MesinhaMedico p={[-1.55, 0, -0.95]} t={t} /></>}{children}</>);
 export { sm };
 // ---------------- gente em roda, para cena de rua ----------------

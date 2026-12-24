@@ -36,7 +36,7 @@ export const Corneta10: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r = [0, 
 export const BATENTE: V3 = [0.85, 1.235, -1.876];
 /** o batente fica onde a cozinha acaba (z 4,2 dela). As cenas foram marcadas com o risco em z −1,876; aqui é a cozinha que anda, e a marcação não muda. A câmera está no corredor e vê a cozinha pelo vão */
 const VAO10: V3 = [0.33, 0, -1.951];
-export const LuzVao: React.FC<{ dia?: boolean; k?: number }> = ({ dia, k }) => <LuzBatente p={VAO10} hora={dia ? "dia" : "noite"} k={k} />;
+export const LuzVao: React.FC<{ dia?: boolean; k?: number; cor?: string }> = ({ dia, k, cor }) => <LuzBatente p={VAO10} hora={dia ? "dia" : "noite"} k={k} cor={cor} />;
 export const NoBatente: React.FC<{ t: number; novo?: number; dia?: boolean }> = ({ t, novo = 0, dia }) => <><group position={[0, 0, VAO10[2] - 4.2]}><Cozinha t={t} dia={dia ? 1 : 0} luz={dia ? 0 : 0.12} semFrente semVapor aceso={0} /><MesaCozinha t={t} semPao semCadeira={["mae"]} />{dia ? <Enfeites t={t} /> : null}</group><BatenteCozinha p={VAO10} parede={[2.93, 2.27]} chao={4} novo={novo} /></>;
 /** a cozinha de casa, inteira, com a mesa nua e as cadeiras de `quem`. Geladeira à DIREITA (x 1,98 · z −1,56, frente em −1,25), fogão à esquerda, janela no meio */
 export const Coz10: React.FC<Omit<React.ComponentProps<typeof Cozinha>, "semVapor"> & { quem?: Quem[]; mesa?: boolean }> = ({ dia = 0, luz = 1, aceso = 0, quem = ["eu", "vo"], mesa = true, ...o }) => <><Cozinha {...o} dia={dia} luz={dia ? 0 : luz} aceso={aceso} semVapor />{mesa ? <MesaNua /> : null}{quem.map((q) => <CadeiraCozinha key={q} q={q} />)}</>;

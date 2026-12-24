@@ -30,6 +30,7 @@ import type { Plano10 } from "./ep10";
 import { corta } from "./ep10";
 import { boca, em, ln, palavra } from "./tempo";
 import { A10, ASSENTO_SOFA, Ator, MEDICO, Maleta10, Sala10, senta10 } from "./gente10";
+import { Pele10 } from "./lago10";
 
 
 const aqui = (c: Ctx, s: number) => s - (c.t - c.tt);
@@ -58,7 +59,7 @@ const a209 = (c: Ctx): Saida => { const { tt, d } = c, k = sm(0.15, 0.8, tt), ca
 const b09 = (c: Ctx): Saida => { const { tt, d } = c, L = ln(9, 4), a = aqui(c, L.a), b = aqui(c, L.b), cam = { p: [mix(0.32, 0.26, tt / d), 1.02, mix(0.52, 0.42, tt / d)] as V3, l: [AX + 0.02, 0.94, SZ] as V3, fov: 34 }; return mesa(c, cam, { q: [2000, 500], foco: [AX, 0.96, -0.55], faixa: 0.45, boke: 1.9, avo: avo((v) => soma(seq(v, [[0, [F.neutro, { gy: -0.7, np: 0.14, ny: 0.15, a0: 0.45, a1: 0.45 }]], [a + 2.2, [F.neutro, OLHA_NETO, { a0: 0.55, a1: 0.55, np: 0.04 }], 0.4]]), fala(v, a, b)), (u) => ({ w0: mesaMao(-0.16 + 0.05 * Math.sin(u * 1.9)), w1: mesaMao(-0.36) })) }); };
 // 09b2 · «O homem do sofá.» · pela porta: na sala, no círculo do abajur, ele percebe que olharam e acena com educação, mão aberta, de boca cheia. A planta do lado parece acenar também.
 const sofa = (u: number, p: ReturnType<typeof seq>, w?: Partial<A10["w"]>) => senta10(MEDICO, ASSENTO_SOFA, 0, p, { t: 0, w });
-export const luzSala = (k = 1): React.ReactNode => <LuzSala alvo={[0, 0.8, -0.6]} k={k} />;
+export const luzSala = (k = 1): React.ReactNode => <><LuzSala alvo={[0, 0.8, -0.6]} k={k} /><Pele10 p={[0.3, 1.8, 1.9]} e={1.15} i={1.9} /></>;
 const b209 = (c: Ctx): Saida => { const { tt } = c, cam = { p: [0.1, 1.12, 2.5] as V3, l: [0.02, 0.9, -0.9] as V3, fov: 34 }; return { arte: 2, cam: { near: 0.05, far: 500, ...cam }, foco: [0, 0.95, -0.7], faixa: 1, boke: 1.2, vin: 0.3, luz: luzSala(0.8), nos: <><Sala10 t={c.t} cam={cam.p} /><Maleta10 p={[0.0, 0.44, -0.34]} /><Cx s={[0.5, 3.4, 0.3]} p={[-1.35, 1.6, 1.0]} c="#3a2a3a" rd={0.02} /><Cx s={[0.5, 3.4, 0.3]} p={[1.42, 1.6, 1.0]} c="#3a2a3a" rd={0.02} /><Ator d={MEDICO} c={c} cam={cam} at={(u) => sofa(u, soma(seq(u, [[0, [F.neutro, { m0: M.barriga, m1: M.barriga, mw: 0.42, mc: 0.3 }]], [0.35, [F.sorriso, { m1: [0.42, 0.42, 0.4], h1: "aberta", nr: 0.12, mc: 0.7 }], 0.25]]), { w1: tt > 0.6 ? 0.35 * Math.sin((u - 0.6) * 11) : 0, hs: 0.02 * Math.sin(u * 13) }))} /></> }; };
 // 09c · «Eu fui buscar um lenço. Quando eu voltei, ele estava de costas. E eu ouvi.» · um ano atrás, por cima do ombro dela, do corredor: o lenço branco na mão dela, que sobe até a boca no «eu ouvi»; no fundo escuro, as costas do médico, e uma luz amarela, fraca, que vem da frente dele. (Não mostrar de onde. É a geladeira: ver a 16c.) No «eu ouvi», a mão aperta o lenço.
 const lenco = (p: V3, r: V3, s = 1) => <group position={p} rotation={r} scale={s}><Cx s={[0.2, 0.008, 0.2]} c="#ffffff" rd={0.003} /><Cx s={[0.13, 0.03, 0.12]} p={[0.02, 0.012, 0]} r={[0.2, 0.5, 0.1]} c="#f3f6ff" rd={0.012} /></group>;

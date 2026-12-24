@@ -13,6 +13,7 @@ import { mundo } from "../v4/util-l2";
 import { BiciVo, corpoVo } from "./bicivo";
 import { HEROI } from "../elenco/gente";
 import { VELHO } from "../tp7/velho-corpo";
+import { PELE } from "../pecas/materia";
 import { P, geo } from "../pecas/formas";
 import { BANCO, BeiraLago, BeiraP, LuzBeira, neblina } from "../pecas/lojas/beira";
 import { altoMargem } from "../pecas/lojas/margem";
@@ -55,6 +56,8 @@ export const Vem: React.FC<{ c: Ctx; cam: V3; /** saco de pão no guidão */ pao
   return (<><BiciVo p={p} ry={ry} s={s} acesa={lanterna} />{pao ? <group position={r(0.3, 0.7, 0.36)} rotation={[0, ry, 0.06 * Math.sin(a)]}><Cx s={[0.2, 0.3, 0.14]} c="#e2b57c" rd={0.04} />{[-0.05, 0.02, 0.07].map((x, i) => <TM key={i} geo={GEO.capo} c="#e8a24a" p={[x, 0.2 + 0.03 * i, 0]} r={[0, 0, 0.2 * (i - 1)]} s={[0.07, 0.2, 0.07]} />)}</group> : null}<Vivo d={d} at={(t) => largo(macioA(at)(t), t, diz)} t={c.t} t0={T} cam={cam} q={q} seed={3} /></>); };
 // ---------------- o quadro ----------------
 export type Q10 = { cam: Cam; nos?: React.ReactNode; hora?: HoraLago; beira?: Partial<BeiraP>; luz?: React.ReactNode; k?: number; foco?: V3; faixa?: number; boke?: number; tremor?: [number, number, number]; vin?: number; sat?: number };
+/** a luz do lugar não pinta a pele: um banho quase frio de frente para o rosto, e a pele sem o calor da lâmpada (`e` = exposição) */
+export const Pele10: React.FC<{ p: V3; e?: number; i?: number; c?: string }> = ({ p, e = 1.1, i = 1.4, c = "#dbe6ff" }) => { PELE.value.set(e, 1, 0); return <pointLight position={p} color={c} intensity={i} distance={9} decay={1} />; };
 /** uma `Saida` na beira do lago, com a arte nova, a luz e a névoa da hora */
-export const naBeira = (c: Ctx, q: Q10): Saida => { const hora = q.hora ?? "noite", lz = q.beira?.acesas === 0 && hora === "noite" ? "estrelas" : hora, poste = q.beira?.poste ?? (hora === "noite" ? 1 : 0); return { arte: 2, cam: { near: 0.05, far: 260, ...q.cam }, foco: q.foco, faixa: q.faixa ?? 1.6, boke: q.boke ?? 1, ao: 0.3, vin: q.vin ?? 0.08, sat: q.sat, tremor: q.tremor, nevoa: neblina(lz), luz: <><LuzBeira hora={lz} poste={poste} k={q.k} />{q.luz}</>, nos: <><BeiraLago t={c.t} hora={hora} {...q.beira} poste={poste} luz={false} />{q.nos}</> }; };
+export const naBeira = (c: Ctx, q: Q10): Saida => { const hora = q.hora ?? "noite", lz = q.beira?.acesas === 0 && hora === "noite" ? "estrelas" : hora, poste = q.beira?.poste ?? (hora === "noite" ? 1 : 0); return { arte: 2, cam: { near: 0.05, far: 260, ...q.cam }, foco: q.foco, faixa: q.faixa ?? 1.6, boke: q.boke ?? 1, ao: 0.3, vin: q.vin ?? 0.08, sat: q.sat, tremor: q.tremor, nevoa: neblina(lz), luz: <><LuzBeira hora={lz} poste={poste} k={q.k} />{lz === "tarde" || lz === "manha" || lz === "dia" ? <Pele10 p={[0, 2, -1.3]} /> : null}{q.luz}</>, nos: <><BeiraLago t={c.t} hora={hora} {...q.beira} poste={poste} luz={false} />{q.nos}</> }; };
 export { sm };
