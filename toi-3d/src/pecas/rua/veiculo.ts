@@ -22,7 +22,10 @@ export const grade = (L: V3[][], k: { anel?: boolean; pula?: (i: number, j: numb
   I.length = 0; const vira = v < 0 !== !!k.dentro, g = new THREE.BufferGeometry(); for (let t = 0; t < T.length; t += 3) I.push(T[t], T[t + (vira ? 2 : 1)], T[t + (vira ? 1 : 2)]);
   // só sobe o vértice que alguma face usa
   const mapa = new Map<number, number>(), Q: number[] = []; for (let t = 0; t < I.length; t++) { let j = mapa.get(I[t]); if (j === undefined) { j = Q.length / 3; mapa.set(I[t], j); Q.push(P[I[t] * 3], P[I[t] * 3 + 1], P[I[t] * 3 + 2]); } I[t] = j; }
-  g.setAttribute("position", new THREE.Float32BufferAttribute(Q, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((Q.length / 3) * 2).fill(0), 2)); g.setIndex(I); g.computeVertexNormals(); return g; };
+  g.setAttribute("position", new THREE.Float32BufferAttribute(Q, 3));
+  // `fio`: o uv que só a madeira usa, com o veio pelo lado mais comprido (com uv zerado caía na emenda da tábua: pau quase preto)
+  { const a = [0, 0, 0].map((_, e) => { let m = 1e9, x = -1e9; for (let i = e; i < Q.length; i += 3) { m = Math.min(m, Q[i]); x = Math.max(x, Q[i]); } return x - m; }), e0 = a.indexOf(Math.max(...a)), e1 = (e0 + 1) % 3, e2 = (e0 + 2) % 3, W: number[] = []; for (let i = 0; i < Q.length; i += 3) W.push(Q[i + e0], Q[i + e1] + Q[i + e2]); g.setAttribute("fio", new THREE.Float32BufferAttribute(W, 2)); g.setAttribute("uv", new THREE.Float32BufferAttribute(new Array(W.length).fill(0), 2)); }
+  g.setIndex(I); g.computeVertexNormals(); return g; };
 export const poe = (o: Obra, g: THREE.BufferGeometry, cor: string, op: Op = {}) => o.geo(g, [0, 0, 0], 1, cor, mt(cor, op));
 const Y0 = new THREE.Vector3(0, 1, 0), giro = (e: V3): V3 => { const q = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(Y0, new THREE.Vector3(...e).normalize())); return [q.x, q.y, q.z]; };
 /** peça torneada: perfil [raio, altura ao longo do eixo], de fora para a ponta */
