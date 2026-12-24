@@ -53,7 +53,7 @@ const QuaseVelho: React.FC<QuaseP> = ({ p = [0, 0, 0], ry = 0, r, s = 1, t, f = 
   </group></Traco.Provider>);
 };
 /** arte 2: o cachorro da peça (src/pecas/cachorro), mesmas poses e medidas */
-export const Quase: React.FC<QuaseP> = (q) => (arte2() ? <QuaseNovo {...q} /> : <QuaseVelho {...q} />);
+export const Quase: React.FC<QuaseP> = (q) => ((globalThis as any).__semQuase ? null : arte2() ? <QuaseNovo {...q} /> : <QuaseVelho {...q} />);
 /** topo da cabeça no mundo (pose «quatro» ou «senta»): onde o pombo pousa */
 export const topoQ = (p: V3, ry: number, s: number, cabP: V3 = [0, 0, 0], pose: "quatro" | "senta" = "quatro"): V3 => { const y = (pose === "senta" ? 1.24 : 1.08) + cabP[1] + 0.4, z = (pose === "senta" ? 0.13 : 0.66) + cabP[2]; return [p[0] + Math.sin(ry) * z * s, p[1] + y * s, p[2] + Math.cos(ry) * z * s]; };
 void INK; void Tubo; void dobra;

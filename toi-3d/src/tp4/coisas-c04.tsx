@@ -1,4 +1,7 @@
 // Objetos da CENA 4 (a regra): a prova de bolinhas, a estrela dourada, o avião de papel, a calha da lousa (o lugar da explicação), a gangorra de régua, o corredor e A BOLHA DO GIL.
+import { arte2 } from "../pecas/arte";
+import { SalaNova } from "../pecas/aula/sala";
+import { Sala as SalaVelha, SalaP as SalaV } from "../v4/lugar-sala";
 import React from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -103,3 +106,5 @@ export const Corredor4: React.FC<{ fecha?: number }> = ({ fecha = 0 }) => { cons
   <group position={[5.1, 0, Z + 0.57]} rotation={[0, 1.9 * (1 - fecha), 0]}><Cx s={[0.06, 2.18, 1.12]} p={[0, 1.1, -0.56]} c="#4aa3df" rd={0.02} /><Cx s={[0.07, 0.5, 0.5]} p={[0, 1.6, -0.56]} c="#d8f1ff" rd={0.02} ol={0.7} /><TM geo={GEO.sph} c="#ffd76a" p={[0.06, 1.0, -1.0]} s={0.09} /></group>
   {[0.45, 0.97, 1.49, 4.05, 4.57, 5.09].map((z, i) => <Armario key={z} z={z} i={i} c={["#ff7d6e", "#ffc93c", "#38b089", "#ff7d6e", "#4d8df0", "#ffc93c"][i]} />)}</>); };
 void sm;
+/** arte 2: a sala de aula das peças, mesmos parâmetros */
+export const Sala: React.FC<SalaV> = (q) => (arte2() ? <SalaNova {...q} /> : <SalaVelha {...q} />);
