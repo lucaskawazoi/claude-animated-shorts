@@ -18,6 +18,7 @@ export const PECAS: Peca[] = [
   { nome: "banca-tampo", cx: [1.5, 0.5, 1], c: [-0.12, 0.92, -0.05], ry: 0.3, alto: 0.62, luz: "rua", nova: banca, hoje: BancaVelha },
   { nome: "banca-dela", cx: [2, 1, 1], c: [0, 0.72, 0.15], ry: 0.4, alto: 0.5, luz: "rua", nova: (x) => <group rotation={[0, Math.PI, 0]}>{banca(x)}</group>, hoje: (x) => <group rotation={[0, Math.PI, 0]}><BancaVelha {...x} /></group> },
   { nome: "banca-vizinhas", cx: [5.6, 2.8, 2.3], c: [0, 1.38, 0.1], ry: 0.2, alto: 0.2, luz: "rua", nova: ({ t }) => <><BancaNova p={[-1.55, 0, 0]} t={t} sem={0} /><BancaNova p={[1.75, 0, 0]} t={t} sem={3} c="#3f8f4a" saia="#e0862c" /><BancaNova p={[0.2, 0, -3.4]} t={t} sem={2} c="#3f7fd6" saia="#c8506a" simples /></> },
+  { nome: "banca-saia", cx: [3.4, 3.4, 2.8], c: [0, 1.7, 0.1], ry: 0.42, alto: 0.15, luz: "rua", nova: ({ t }) => <BancaNova t={t} toldo={{ saia: 0.8, semPeso: true }} noCaixote={noCx}><Cheia /></BancaNova> },
   { nome: "caixote", cx: [0.62, 0.24, 0.44], ry: 0.45, nova: () => <Caixote s={[0.62, 0.19, 0.44]}><Tomate p={[0.1, 0.01, 0.02]} naMesa /></Caixote>, hoje: () => <Cx s={[0.7, 0.34, 0.5]} p={[0, 0.17, 0]} c="#e0a24e" rd={0.03} /> },
   { nome: "toldo", cx: [3.3, 2.9, 2.3], c: [0, 1.6, 0.2], ry: 0.45, alto: 0.34, luz: "rua", nova: ({ t }) => <ToldoLona t={t} />, hoje: ToldoVelho },
   { nome: "balanca", cx: [0.4, 0.88, 0.36], c: [0, 0.46, 0], ry: 0.3, alto: 0.16, nova: ({ t }) => <Balanca p={[0, 0.88, 0]} t={t} peso={0.22}><Laranja p={[0, 0.0, 0]} naMesa s={0.8} /></Balanca> },
