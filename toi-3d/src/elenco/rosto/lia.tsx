@@ -19,7 +19,7 @@ export const ROSTO: Rosto = {
   jeito: (c, w) => { const cru = c.mc, mo0 = c.mo, medo = w.su * sm(-0.25, -0.5, cru), su = w.su - medo, grande = su * sm(0.4, 0.9, c.shk), bravo = w.ra * (1 - sm(0.1, 0.45, cru)), beico = bravo * (1 - sm(0.05, 0.25, mo0)); // pânico não é susto; determinado não é bravo; quem fala com raiva mexe a boca
     const calma = (1 - w.ri) * (1 - w.su) * (1 - w.ra) * (1 - w.tr) * (1 - w.me) * (1 - w.ve) * (1 - w.te) * sm(0.2, 0.5, Math.max(c.o0, c.o1)) * (1 - sm(0.2, 0.6, c.mr)) * (1 - sm(0.15, 0.5, c.mv));
     // parada: já decidiu. Boca firme, cantos para cima
-    c.mc += 0.46 * calma; c.a0 -= 0.12 * calma; c.a1 -= 0.06 * calma; c.b1 += 0.1 * calma;
+    c.mc += 0.34 * calma; c.a0 -= 0.5 * calma; c.a1 -= 0.42 * calma; c.b0 -= 0.22 * calma; c.b1 -= 0.12 * calma; c.gy += 0.12 * calma; c.la += 0.12 * calma;
     // sorriso com o rosto inteiro: a bochecha fecha o olho e a boca abre com dente, vão e gengiva
     const tudo = sm(0.62, 0.86, w.ri) * (1 - sm(1.08, 1.2, c.o0)); vai(c, "o0", 0, tudo); vai(c, "o1", 0, tudo); vai(c, "fe", 1, sm(0.3, 0.8, tudo)); c.mo += 0.5 * tudo * (1 - c.mo) ** 1.5; c.te = Math.max(c.te, 0.6 * tudo); c.mw *= 1 + 0.3 * tudo * (1 - 1.1 * w.gar); c.my += 0.2 * w.gar; c.b0 += 0.2 * tudo; c.b1 += 0.2 * tudo;
     // susto: a boca maior do mundo, e adorando

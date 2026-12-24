@@ -18,8 +18,17 @@
 | A turma (Bia, Davi, Ravi, Cora, Léo, Mel, Gui, Yuki, Beto) | `TURMA[i]` | sem jeito próprio ainda: `seq` + `F` | uma coisa na cabeça de cada um | pronto 23/12 |
 
 **Trocar a cor de alguém da turma:** `{ ...TURMA[4], top: "#…", topD: "#…" }`: o tecido acompanha. **Dona Nora mais nova:** `<NoraJovem.Provider value="#a8653c">` tinge o cabelo; `top` muda o cardigã.
-**Extra ou figurante novo:** `pessoa: corpoTurma("nome")` (`turma-corpo.tsx`) já dá orelha, nariz, tricô e sarja a qualquer ficha da v4.
+**Extra ou figurante novo:** `pessoa: corpoTurma("nome")` (`turma-corpo.tsx`) já dá orelha, nariz, tricô e sarja a qualquer ficha da v4; rosto próprio, veja abaixo.
 **Roupa que sai do corpo** (saia, avental): `folga(u)` na pessoa diz onde a mão para; sem isso ela afunda no pano.
+
+## O rosto e o cabelo de cada um (24/12, só com `arte: 2` no plano)
+Nome exportado, altura do olho, tamanho da cabeça, poses e `F.*` são os mesmos: **cena já escrita ganha o rosto novo sem ninguém mexer nela**. Sem `arte: 2`, tudo é ponto a ponto como era.
+- **Rosto:** `rosto/<nome>.tsx`, um arquivo por pessoa: cabeça (`volume.tsx`), olho, sobrancelha, boca, linhas (`traco.ts`) e `jeito(c, w)` = o que só ela faz em cada cara. Turma, Lia, Teo, Duda e professora: `rosto/quem.ts`; mãe, avó, Gil e Nora: `adultos.ts`; quem mora na cidade: `rosto/povo/`.
+- **Cara nova:** `F.mentira`. O `mente(u)` de cada jeito já a usa.
+- **Cabelo:** por estilo (`Def.hair`), em `cabelo/<estilo>.tsx`; o nome da pessoa escolhe o corte. Vale para qualquer figurante. Peça da cor do cabelo dentro da cabeça ganha fio e brilho sozinha (`src/pecas/cabelo.ts`).
+- **Figurante com rosto:** `morador("zeladora", { …sua ficha })` (`rosto/povo`). Nomes: padeiro, dorry, brogy, motorista, maquinista, prefeito, pintor, mae-teo, mae-bebe, dona-gato, pedalinho, corredora, varal-ela, zeladora, pipoqueiro, magico, carteiro, velhinho, varal-ele, goleiro e velho (o herói setenta anos depois).
+- **Foto:** `ALVO=src/elenco/estudio.ts src/pecas/estudio/ver.sh gil.0,gil.5 folha.jpg` com `W=1800 H=900`. Folhas: 0 seis caras · 1 voltas · 2 sem cabelo · 3 de perto · 4 todas as caras · 5 cabelo em volta; `nus.0` e `povo.0` = todos sem cabelo, `.2` = com cabelo.
+- **Criança não tem maquiagem.** Ninguém é retrato: cada um mistura três ou quatro pessoas reais, e um leitor limpo não pode reconhecer nenhuma.
 
 ## Como cada um atua
 - Todo `Jeito` tem `anda(fase)`, `espera(u)`, `ouve(u)`, `ri(u)`, `mente(u)`, `vergonha(u)`, `orgulho(u)` e `mania`. `u` = segundos desde o começo do gesto; `fase = metros andados × Jeito.passo` (assim o pé não escorrega). **Nunca use `anda()` puro num personagem com nome.**
