@@ -79,6 +79,14 @@ def pacote(c, a, b, ent, D, abas):
     cg = f"{L}/{c}/placa/congelado"; m = modulo(c); os.makedirs(D, exist_ok=True)
     if roda([AP, "node_modules/.bin/esbuild", "src/pecas/estudio/pagina.tsx", "--bundle", "--minify-syntax", "--minify-whitespace", "--format=iife", "--jsx=automatic", f"--alias:@alvo=./{os.path.relpath(m, cg)}", '--define:process.env.NODE_ENV="production"', "--define:process.env={}", "--resolve-extensions=.ts,.tsx,.mjs,.js,.json", "--loader:.png=dataurl", "--loader:.svg=dataurl", "--log-level=error", f"--outfile={D}/a.js"], cwd=cg): return 9
     json.dump({"filme": [a, b], "passo": 1, "so": None, "o": {"hoje": 0, "arte": 2}, "w": 1920, "h": 1080, "cheio": 1, "leve": 0, "n": abas, "qual": 96, "flags": json.loads(os.environ.get("FLAGS_APOIO") or (open(f"{G}/igual/{c}.flags").read() if os.path.exists(f"{G}/igual/{c}.flags") else '{"__ms": 0, "__aa": 2}'))}, open(D + "/q.json", "w"))
+def completa(D, a, b, diz):
+    """quadros que faltam entre a e b; se 1 ou 2 falharam em duas tentativas (o 1º do plano que nunca fica pronto, TP5 07j), entra o vizinho: 0,04 s no corte ninguém vê, e cada nova tentativa custa 13 min de máquina"""
+    q = lambda f: f"{D}/q{f:05d}.jpg"; tem = lambda f: a <= f < b and os.path.exists(q(f)) and os.path.getsize(q(f)) > 9000; falta = [f for f in range(a, b) if not tem(f)]
+    if 0 < len(falta) <= 2 and os.path.exists(D + "/faltou"):
+        for f in falta: v = next((g for g in (f + 1, f - 1) if tem(g)), None); v is not None and shutil.copy(q(v), q(f))
+        diz(f"quadro {falta} falhou duas vezes: entrou o vizinho"); falta = [f for f in falta if not tem(f)]
+    if falta: open(D + "/faltou", "w").close(); diz(f"faltaram {len(falta)} quadros")
+    return falta
 def no_apoio(c, comp, a, b, ent, p, maq, abas):
     cg = f"{L}/{c}/placa/congelado"; cpu = f"{L}/{c}/placa/cpu"; D = p + ".cpu"; os.makedirs(D, exist_ok=True); os.makedirs(cpu, exist_ok=True); shutil.copy(F + "/../filme/foto.mjs", cpu + "/filme.mjs")
     for de, para in ((cg + "/public", cpu + "/public"), (PW, cpu + "/node_modules")):
@@ -93,8 +101,7 @@ def no_apoio(c, comp, a, b, ent, p, maq, abas):
         if S:
             r = desenha("a"); log(c, os.path.basename(p), f"{len(S)} quadros suspeitos redesenhados, {len(suspeitos(D))} ainda parecidos")
             if r: return r
-    falta = [f for f in range(round(a * 25), round(b * 25)) if not (os.path.exists(f"{D}/q{f:05d}.jpg") and os.path.getsize(f"{D}/q{f:05d}.jpg") > 9000)]
-    if falta: log(c, os.path.basename(p), f"faltaram {len(falta)} quadros"); return 8
+    if completa(D, round(a * 25), round(b * 25), lambda m: log(c, os.path.basename(p), m)): return 8
     r = junta(D, a, b, p); r or shutil.rmtree(D); return r
 def confere(c, comp, a, b, ent, p, refaz=True):
     """quadro com pedaço estourado: refaz só ele, uma vez; no curto, deixa os quadros em quadros/placa"""
@@ -174,6 +181,9 @@ def teste_noite():
     with as_(28, 8): assert not cede("placa") and not livre()
     with as_(28, 9): assert cede("placa") and livre()
     print("noite ok")
+def teste_falta():
+    import tempfile; D = tempfile.mkdtemp(); [open(f"{D}/q{f:05d}.jpg", "w").write("x" * 9500) for f in range(10, 20) if f != 10]; m = []
+    assert completa(D, 10, 20, m.append) == [10] and completa(D, 10, 20, m.append) == [] and os.path.exists(D + "/q00010.jpg") and "vizinho" in m[1]; print("falta ok")
 def teste():
     global G, L; import tempfile; G = tempfile.mkdtemp(); L = G + "/l"
     for d in ("pedidos", "feitos", "passou", "l/tp3/placa/trechos", "l/tp9/placa/congelado/src/tp9"): os.makedirs(f"{G}/{d}")
