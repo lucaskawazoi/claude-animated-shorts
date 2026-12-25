@@ -6,7 +6,7 @@ import type { Cam, Ctx } from "../v4/palco";
 import { F, seq } from "../v4/cena-util";
 import type { Def, PoseP, World } from "../v4/cena-util";
 import { solve } from "../v4/atuar";
-import { GEO, TM } from "../v4/malha";
+import { GEO, TM, inkM, toonM } from "../v4/malha";
 import { Dir } from "../v4/luz";
 import { Mochila } from "../v4/mundo";
 import { MAO } from "../v4/mao-gigante";
@@ -25,8 +25,8 @@ export const seco: PoseP = { sweat: 0, tears: 0, shk: 0 }, KM = MAE.k ?? 0.58;
 export type At7 = (u: number) => { p: any; w: World };
 
 // ---------------- ela, com a bochecha
-/** inchada de dentista: um volume só, da maçã do rosto ao queixo, com o quentinho por cima */
-const Inchaco: React.FC<{ k: number }> = ({ k }) => <><TM geo={GEO.sph} c="#fff4ec" mk="skin" p={[-0.25 - 0.03 * (k - 1), -0.2, 0.08]} s={[0.6 * k, 0.52 * k, 0.58 * k]} ol={0.7} sh={false} /></>;
+/** inchada de dentista: um volume só, da maçã do rosto ao queixo, na pele e no traço do elenco (com `TM` saía em outra matéria e sem contorno, uma bola colada no rosto) */
+const Inchaco: React.FC<{ k: number }> = ({ k }) => <group position={[-0.25 - 0.03 * (k - 1), -0.2, 0.08]} scale={[0.6 * k, 0.52 * k, 0.58 * k]}><mesh geometry={GEO.sph} material={toonM(MAE.skin, "skin")} /><mesh geometry={GEO.sph} material={inkM(0.007)} /></group>;
 /** a mãe; `inch` = quanto a bochecha está inchada (1 = na saída do dentista; 0 = três anos antes); do lado direito dela */
 export const Ela7: React.FC<{ c: Ctx; cam: V3; at: At7; q?: number; inch?: number | ((t: number) => number); diz?: [number, number]; solta?: number }> = ({ c, cam, at, q = 1600, inch = 1, diz, solta = 0.45 }) => { const f = diz ? comFala(at, diz[0], diz[1]) : at, k = typeof inch === "number" ? inch : inch(c.t); return <><Mae at={f as any} t={c.t} t0={0} cam={cam} q={q} seed={2} vida={0.6} a={() => ({ vida: 0.6, solta })} />
   {k > 0.05 ? <Preso d={MAE} at={f as any} t={c.t} seed={2} vida={0.6}>{(j: any) => <group position={j.head} quaternion={j.qh} scale={MAE.headK}><Inchaco k={k} /></group>}</Preso> : null}</>; };
