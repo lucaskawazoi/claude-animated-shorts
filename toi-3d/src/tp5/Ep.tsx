@@ -20,9 +20,9 @@ const cartao = (n: number): Plano5 => ({ id: `vazia-${n}`, t0: INI[n], f: () => 
 const ATRASOS: Record<string, number> = {"05a": 28.5, "05b": 27.5, "05c": 21.5, "05d": 20, "05e": 18.5, "05f": 17.5, "05g": 15, "05h": 13, "05i": 11, "05j": 3, "05k": 7, "05l": 5, "05m": 39.5, "05v": 7.5, "05w": 3.5, "05x": 2, "18a": 283, "18b": 8, "18b2": 61.5, "18m": 19};
 // a lente (ou alguém) está na pista: sem os veículos e pedestres da avenida, senão um carro passa por dentro (conferência carros.tsx)
 const NA_PISTA = new Set(["05b", "05j", "05p", "05q", "05r", "05u", "05v", "05w", "18a", "18b", "18b2"]);
-// a lente dá um tranco de um ou dois quadros (toque, tropeço, olho que cai): com o borrão da cidade, só esses quadros saem borrados e na tela parece perda de foco. Aqui o tranco fica nítido (`linha/tp5/trancos.tsx` acha quem precisa)
-const SEM_BORRAO = new Set(["S3c2", "S3i", "S3j", "S3k", "07c5", "07j", "S10a", "16v", "16w", "17g"]);
-const olho5 = (p: Plano5): Plano5 => ({ ...p, ...(NA_PISTA.has(p.id) ? { semGente: ["avenida"] } : {}), atraso: p.atraso ?? ATRASOS[p.id], f: (c: any) => { comeco.t0 = c.t - c.tt; const s = p.f(c); return { ...s, ...(SEM_BORRAO.has(p.id) ? { rastro: 0 } : {}), sat: (s.sat ?? 0.08) - 0.12, contraste: (s.contraste ?? 0.03) - 0.07 }; } });
+// a lente dá um tranco de um ou dois quadros (toque, tropeço, olho que cai): com o borrão da cidade, só esses quadros saem borrados e na tela parece perda de foco. Aqui o tranco fica nítido, e tremor de impacto também (dez quadros seguidos borrados em S14c) (`linha/tp5/trancos.tsx` acha quem precisa)
+const SEM_BORRAO = new Set(["S3c2", "S3i", "S3j", "S3k", "07c5", "07j", "S10a", "16v", "16w", "17f", "17g"]);
+const olho5 = (p: Plano5): Plano5 => ({ ...p, ...(NA_PISTA.has(p.id) ? { semGente: ["avenida"] } : {}), atraso: p.atraso ?? ATRASOS[p.id], f: (c: any) => { comeco.t0 = c.t - c.tt; const s = p.f(c); return { ...s, ...(SEM_BORRAO.has(p.id) ? { rastro: 0 } : p.cidade && s.tremor?.some((x) => Math.abs(x) > 0.004) ? { rastro: 0.12 } : {}), sat: (s.sat ?? 0.08) - 0.12, contraste: (s.contraste ?? 0.03) - 0.07 }; } });
 export const TODOS5: Plano5[] = comArte(L.flatMap((l, i) => (l.length ? l : [cartao(i)])).sort((a, b) => a.t0 - b.t0).map(olho5));
 { const ids = new Set<string>(); for (const p of TODOS5) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
 /** plano de cidade (`cidade: true`) é filmado por `FilmeCidade`, com a cidade em volta; os outros, por `Filme`. Os dois recebem a lista inteira: a duração de cada plano é a mesma nos dois */
