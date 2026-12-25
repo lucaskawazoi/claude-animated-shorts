@@ -122,6 +122,8 @@ export const viva = (p: Pose, t: number, seed = 0, a = 1): Pose => {
     if (b > 0) { const c = 1 - Math.min(1, b * 1.6); o.o0 *= c; o.o1 *= c; }
     const st = Math.floor(t * 1.4 + s); o.gx += 0.12 * a * (Math.abs(Math.sin(st * 12.9 + s)) - 0.5); o.gy += 0.08 * a * (Math.abs(Math.sin(st * 7.1 + s)) - 0.5);
   }
+  /* grito e gargalhada parados mais de 1 s leem como foto (boca.tsx achou 70 planos no TP13): a boca bem aberta pulsa de leve, cada um no seu compasso */
+  if (o.mo > 0.38) o.mo = Math.min(1, o.mo * (1 + a * sm(0.38, 0.5, o.mo) * (0.1 * Math.sin(t * 8.3 + s) + 0.07 * Math.sin(t * 13.1 + 2 * s))));
   return o;
 };
 /** fala: a boca abre pela energia da voz (0..1), por cima da cara */
