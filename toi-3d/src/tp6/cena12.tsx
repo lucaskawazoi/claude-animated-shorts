@@ -97,7 +97,7 @@ const p12d4 = (c: C6): Saida => { const { tt, t } = c, pis = Math.max(0, 1 - Mat
 /** 12e · ele abaixa o chinelo um pouquinho. Quase ri */
 const p12e = (c: C6): Saida => { const { tt } = c, cam: Cam = { p: [1.35, 1.36, -1.1], l: [0.92, 1.42, -2.2], fov: 36 }, tp = T0();
   const at: At = (u) => ({ p: seq(u, [[0, [F.susto, { mo: 0.08, m1: [0.4, 0.9, 0.12], h1: "punho", sh: 0.6, ny: 0.15, gx: 0.3, gy: -0.3 }]], [0.35, [F.neutro, { b0: 0.5, b1: 0.5, m1: [0.4, 0.62, 0.3], sh: 0.1, gx: 0.3, gy: -0.3 }], 0.45], [0.95, [F.sorriso, { ms: 0.5, mw: 0.46, m1: [0.4, 0.5, 0.36] }], 0.25]]), w: { pos: [0.93, 0.42, S6.z - 0.36], ry: 0.25, w0: [[0.7, 1.14, S6.z - 0.02], 1] } });
-  return dentro(cam, (<><Quarto6 t={tp} hora="madruga" janela={0} vento={0} abreCort={0.2} fora={<ForaVoo t={tp} v={0} />} camaLia={null} /><Ele at={at} c={c} cam={cam} q={1536} chin={{ i: 1 }} vida={0.5} /></>), { foco: [0.92, 1.4, -2.2], faixa: 0.8, boke: 1.3, alvo: [1.0, 1.2, -2.0], r: 1.2, dir: [0.3, 0.7, 0.9] }); };
+  /* o vidro fica só com a poeira e a fita: com a lâmina, o cabelo dele saía cinza */ return dentro(cam, (<><group ref={(g) => { g?.traverse((o: any) => { if (o.material?.transparent && o.material.opacity === 0.12) o.visible = false; }); }}><Quarto6 t={tp} hora="madruga" janela={0} vento={0} abreCort={0.2} fora={<ForaVoo t={tp} v={0} />} camaLia={null} /></group><Ele at={at} c={c} cam={cam} q={1536} chin={{ i: 1 }} vida={0.5} /></>), { foco: [0.92, 1.4, -2.2], faixa: 0.8, boke: 1.3, alvo: [1.0, 1.2, -2.0], r: 1.2, dir: [0.3, 0.7, 0.9] }); };
 
 void LI2; void B; void rnd; void JN; void ForaVoo;
 const L = (id: string, d = 0) => A(id) + d;
