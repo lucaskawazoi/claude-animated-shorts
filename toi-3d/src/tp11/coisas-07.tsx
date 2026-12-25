@@ -28,7 +28,9 @@ export type At7 = (u: number) => { p: any; w: World };
 /** inchada de dentista: um volume só, da maçã do rosto ao queixo, na pele e no traço do elenco (com `TM` saía em outra matéria e sem contorno, uma bola colada no rosto) */
 const Inchaco: React.FC<{ k: number }> = ({ k }) => <group position={[-0.25 - 0.03 * (k - 1), -0.2, 0.08]} scale={[0.6 * k, 0.52 * k, 0.58 * k]}><mesh geometry={GEO.sph} material={toonM(MAE.skin, "skin")} /><mesh geometry={GEO.sph} material={inkM(0.007)} /></group>;
 /** a mãe; `inch` = quanto a bochecha está inchada (1 = na saída do dentista; 0 = três anos antes); do lado direito dela */
-export const Ela7: React.FC<{ c: Ctx; cam: V3; at: At7; q?: number; inch?: number | ((t: number) => number); diz?: [number, number]; solta?: number }> = ({ c, cam, at, q = 1600, inch = 1, diz, solta = 0.45 }) => { const f = diz ? comFala(at, diz[0], diz[1]) : at, k = typeof inch === "number" ? inch : inch(c.t); return <><Mae at={f as any} t={c.t} t0={0} cam={cam} q={q} seed={2} vida={0.6} a={() => ({ vida: 0.6, solta })} />
+/** ela com o punho livre: `h1: "nenhuma"` tira a mão do boneco e a <MaoFecha semManga> entra na ponta do braço dela */
+export const SEM_MAO_M: Def = { ...MAE, id: "mae-sem-mao", pessoa: { ...MAE.pessoa!, Mao: (x: any) => { const M = MAE.pessoa!.Mao as any; return x.h === "nenhuma" ? null : <M {...x} />; } } } as any;
+export const Ela7: React.FC<{ c: Ctx; cam: V3; at: At7; q?: number; d?: Def; inch?: number | ((t: number) => number); diz?: [number, number]; solta?: number }> = ({ c, cam, at, q = 1600, inch = 1, diz, solta = 0.45, d }) => { const f = diz ? comFala(at, diz[0], diz[1]) : at, k = typeof inch === "number" ? inch : inch(c.t); return <><Mae d={d} at={f as any} t={c.t} t0={0} cam={cam} q={q} seed={2} vida={0.6} a={() => ({ vida: 0.6, solta })} />
   {k > 0.05 ? <Preso d={MAE} at={f as any} t={c.t} seed={2} vida={0.6}>{(j: any) => <group position={j.head} quaternion={j.qh} scale={MAE.headK}><Inchaco k={k} /></group>}</Preso> : null}</>; };
 
 // ---------------- ele: hoje e com oito anos
