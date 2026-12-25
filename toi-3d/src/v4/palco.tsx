@@ -71,7 +71,7 @@ export const Tela: React.FC<{ s: Saida; chave: string; leve?: boolean; fixa?: bo
 };
 /** ar entre as coisas: o que está longe clareia um pouco (perspectiva do ar). `ids` = só estes planos; sem lista, todos */
 export const comAr = (ps: Plano[], ids: string[] | null, nevoa: [string, number, number] = ["#cfe8ff", 10, 120]): Plano[] => ps.map((p) => (ids && !ids.includes(p.id) ? p : { ...p, f: (c: Ctx) => { const s = p.f(c); return s.nevoa === undefined ? { ...s, nevoa } : s; } }));
-export const planoEm = (ps: Plano[], t: number, fim: number): [Plano, Ctx] => { let i = ps.length - 1; while (i > 0 && t < ps[i].t0 - 1e-6) i--; const p = ps[i], t1 = ps[i + 1]?.t0 ?? fim; return [p, { t, tt: t - p.t0, d: t1 - p.t0, f: 0 }]; };
+export const planoEm = (ps: Plano[], t: number, fim: number): [Plano, Ctx] => { let i = ps.length - 1; while (i > 0 && t < ps[i].t0 - 1e-6) i--; const p = ps[i], t1 = ps[i + 1]?.t0 ?? fim; return [p, { t, tt: Math.max(0, t - p.t0), d: t1 - p.t0, f: 0 }]; };
 /** `lista` = segundos avulsos, um por quadro (fotos de conferência) */
 export const Filme: React.FC<{ planos: Plano[]; de?: number; fim: number; leve?: boolean; lista?: number[] }> = ({ planos, de = 0, fim, leve, lista }) => {
   const fr = useCurrentFrame(), { fps, width, height } = useVideoConfig(), ok = useFonts(), t = lista ? lista[Math.min(fr, lista.length - 1)] : de + fr / fps, [p, c] = planoEm(planos, t, fim); c.f = Math.round(t * 25);
