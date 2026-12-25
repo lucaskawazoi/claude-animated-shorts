@@ -94,7 +94,7 @@ const p4n6 = (c: C6): Saida => { const { tt, t } = c, cam: Cam = leva(cl(tt / c.
   return cor(cam, (<><CorredorBanho t={t} cam={cam.p} semPorta vivo={null} dentro={false} /><EscuroN /><BordaN /><Ele d={TEO4} at={teoVe} c={c} cam={cam} q={1536} seed={2} /><Luazinha p={[T6[0], 0.3, T6[2] + 0.235]} r={[0, 0, -0.1]} s={0.17} luz={1} /><Poeira p={[0, 1.7, -0.4]} t={tt + 0.15} s={0.1} n={10} dur={1.5} c="#ffe9c4" dir={[0, -0.14, 0]} /></>), { foco: [0, 0.5, -0.9], faixa: 0.9, alvo: [0, 0.4, -0.8], r: 1.4 }); };
 
 // ---------------- 4n7 · o melhor amigo ----------------
-const andaX = (u: number) => 2.7 + 1.05 * u, desvia = (u: number) => kf(u, [[0, 1.3], [0.55, 1.02], [1.05, 1.42], [2.4, 1.36]]);
+const andaX = (u: number) => 3.2 + 1.05 * u, desvia = (u: number) => kf(u, [[0, 1.3], [0.55, 1.02], [1.05, 1.42], [2.4, 1.36]]);
 export const ursoVai: At = (u) => ({ p: soma(parado(F.dormindo, { np: 0.22, cp: 0.08, sh: -0.3, m0: [0.14, -0.9, 0.05], h0: "solta", m1: [0.12, -0.9, 0.05], h1: "punho", mc: 0.4 }), { ...passo(u * 9.5, 1), nr: 0.12 * Math.sin(u * 4.7) + 0.22 * ring(u - 0.72, 7, 3), ny: 0.1 * Math.sin(u * 2.2) }), w: { pos: [andaX(u), 0, desvia(u)], ry: PI / 2 + kf(u, [[0, 0.3], [0.5, 0.32], [0.95, -0.3], [1.3, 0]]), k: K4N } });
 /** o ombro dele do lado do Teo, no mundo */
 const ombroU = (u: number): V3 => { const s = ursoVai(u), j = solve(EU3, s.p, s.w) as J, q = j.sho[1].clone().applyMatrix4(j.root); return [q.x + 0.02, q.y + 0.05, q.z]; };
