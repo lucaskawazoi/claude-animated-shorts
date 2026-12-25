@@ -30,7 +30,7 @@ import { BebeAcordada } from "./cena12";
 export const MANHA = { ...NAPEDRA, hora: 6.15 }, SOL: [number, number] = [84, 5];
 export const fora = (cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> = {}): SaidaC => ({ cam, nos, faixa: 3, boke: 0.9, exp: 1.15, ar: 0.6, sol: SOL, rastro: 0, ...o }) as SaidaC;
 type OL = Partial<Saida> & { alvo?: V3; r?: number; k?: number; dir?: V3; hora?: "noite" | "manha" | "tarde" };
-export const dentro = (cam: Cam, nos: React.ReactNode, o: OL = {}): Saida => { const { alvo = [cam.l[0], 0.8, cam.l[2]], r = 2.4, k = 1.05, dir = [0.75, 0.7, 0.9], hora = "manha", ...s } = o; return { cam, nos, luz: <Luz6 hora={hora} alvo={alvo} r={r} k={k} dir={dir} porta={0} />, faixa: 2.2, boke: 1.1, ao: 0.16, sat: 0.12, vin: 0.26, ...s }; };
+export const dentro = (cam: Cam, nos: React.ReactNode, o: OL = {}): Saida => { const { alvo = [cam.l[0], 0.8, cam.l[2]], r = 2.4, k = 1.05, dir = [0.75, 0.7, 0.9], hora = "manha", ...s } = o; return { cam, nos, luz: <Luz6 hora={hora} alvo={alvo} r={r} k={k} dir={dir} porta={0} {...(hora === "tarde" ? { clareia: 0.75, pele: [1.05, 0.85, 0] as V3 } : {})} />, faixa: 2.2, boke: 1.1, ao: 0.16, sat: 0.12, vin: 0.26, ...s }; };
 
 // ---------------- 14a · um na frente do outro ----------------
 const EU14 = senta(EU, 0.02, -1.7, -0.4, -PI / 2);
