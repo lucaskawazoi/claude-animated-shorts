@@ -48,7 +48,7 @@ export const PREL: V3 = [-0.075, MV[1] + 0.006, -1.4], PGOM: V3 = [0.185, MV[1] 
 // ---------------- jeitos do corpo ----------------
 /** de joelhos, sentado nos calcanhares */
 export const AJOELHA: PoseP = { y: -0.3, f0: [0.06, 0.05, -0.42], f1: [0.06, 0.05, -0.42], p0: 1.0, p1: 1.0 };
-const DEITA: PoseP = { ...F.dormindo, fx: -PI / 2, np: 0.2, tu: 1.9, ag: 0, m0: [0.2, -0.9, 0.1], m1: [0.2, -0.9, 0.1], h0: "solta", h1: "solta", f0: [0.06, 0, 0.05], f1: [0.06, 0, 0.05], p0: 0.5, p1: 0.5 }, SOBE: PoseP = { fx: -0.42, y: -0.22, f0: [0.1, 0.5, 0.86], f1: [0.1, 0.5, 0.86], p0: -1.0, p1: -1.0, tu: 0.1, np: 0 };
+const DEITA: PoseP = { ...F.dormindo, fx: -PI / 2, np: 0.2, tu: 1.9, ag: 0, m0: [0.06, -0.92, -0.32], m1: [0.06, -0.92, -0.32], h0: "solta", h1: "solta", f0: [0.06, 0, 0.05], f1: [0.06, 0, 0.05], p0: 0.5, p1: 0.5 }, SOBE: PoseP = { fx: -0.42, y: -0.22, f0: [0.1, 0.5, 0.86], f1: [0.1, 0.5, 0.86], p0: -1.0, p1: -1.0, tu: 0.1, np: 0 };
 /** onde fica o quadril dele quando está na cama dele, cabeça no travesseiro (−x) */
 export const NACAMA: V3 = [CE.p[0] + 0.06, CE.y + 0.2 - 0.56 * EU.k, CE.p[2]];
 /** deitado na cama dele; `keys` como em `seq`, por cima de «dormindo» */
