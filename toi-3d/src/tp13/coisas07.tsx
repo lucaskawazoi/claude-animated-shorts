@@ -105,7 +105,7 @@ const afasta = (n: number, onde: (i: number) => [V3, number] | null, D = 0.52): 
   return A.map((q, i) => { if (!q) return null; const p = P[i]!, dx = p[0] - q[0][0], dz = p[2] - q[0][2], k = Math.min(1, 0.35 / (Math.hypot(dx, dz) || 1)); return [[q[0][0] + dx * k, q[0][1], q[0][2] + dz * k], q[1]]; }); };
 export const Turba: React.FC<{ n: number; t: number; cam: V3; onde: (i: number) => [V3, number] | null; pula?: number; semente?: number; perto?: number; caras?: any[] }> = ({ n, t, cam, onde: onde0, pula = 0, semente = 3, perto = 0, caras }) => { const L = afasta(n, onde0), onde = (i: number) => L[i]; return <Multidao caras={caras} n={n} t={t} cam={cam} v={0.01} ate={260} perto={perto} semente={semente} anda={(i, tt) => { const q = onde(i); return q ? { p: [q[0][0], q[0][1] + pula * Math.abs(Math.sin(tt * 8 + i * 1.7)), q[0][2]], ry: q[1], fase: 0, anda: 0 } : null; }} />; };
 /** as duas calçadas da avenida cheias, todo mundo virado para `x` */
-export const calcadas = (n: number, de: number, ate: number, x: number, z = 0) => (i: number): [V3, number] => { const lado = i % 2 ? 1 : -1, px = mix(de, ate, (i + 0.5 * rnd(i)) / n), pz = lado * (5.7 + 2.1 * rnd(i * 3.1)); return [[px, 0.14, pz], Math.atan2(x - px, z - pz)]; };
+export const calcadas = (n: number, de: number, ate: number, x: number, z = 0) => (i: number): [V3, number] => { const lado = i % 2 ? 1 : -1, px = mix(de, ate, (i + 0.5 * rnd(i)) / n), pz = lado * (5.7 + 1.6 * rnd(i * 3.1)); return [[px, 0.14, pz], Math.atan2(x - px, z - pz)]; };
 
 // ---------------- o morro
 /** altura do lombo do `CaoMorro` de tamanho `s`, no espaço dele (zero no meio, no chão) */
