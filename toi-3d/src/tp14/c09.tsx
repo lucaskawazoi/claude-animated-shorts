@@ -20,7 +20,7 @@ import { CABINE } from "../pecas/campo/planta";
 import { Caixa } from "../pecas/formas";
 import type { Plano14, Saida14 } from "./Ep";
 import { C02 } from "./c02";
-import { C03B } from "./c03b";
+import { C03B, rachaMesa } from "./c03b";
 import { C04 } from "./c04";
 import { C05 } from "./c05";
 import { Bola14 } from "./lugar-patio";
@@ -120,7 +120,7 @@ const b2 = (c: Ctx): Saida14 => lembra(C04, "4.7b", c, dobra(P8, c.t));
 /** ele não ri por educação desta vez: escuta, e olha para o chão */
 const b3 = (c: Ctx): Saida14 => { const t0 = T("4.7", "e", 1) - 0.08, ob = T("4.7", "obedece") - t0; return lembra(C04, "4.7c", c, dobra(P8, c.t), { some: 0.74, cabeca: false, f: (f) => (u) => { const s = f(u), k = sm(ob - 0.1, ob + 0.35, u); return { ...s, p: soma(s.p, { np: 0.16 * k, gy: -0.7 * k, a0: 1 * k, a1: 1 * k, b0: 0.3 * k, b1: 0.3 * k, mc: -0.45 * k }) }; }, chao: [0.9, 0, 1.6] }); };
 const T9A = T("9.9") - 0.1, T9B = T("9.9", "a", 1) - 0.1, T9C = T("9.9", "os") - 0.1, T10 = T("9.10") - 0.1, T10B = T("9.10", "nao", 1) - 0.08, T11 = T("9.11") - 0.1, T12 = T("9.12") - 0.12, RAC = T("3.22", "racha"), MAIS = T("5.11", "mais") - 0.08;
-const b4 = (c: Ctx): Saida14 => lembra(C03B, "3.22", c, dobra([[T9A, RAC - 0.16], [T9B, RAC + 0.74]], c.t), { some: 0.64, luz: 1.2, cabeca: false });
+const b4 = (c: Ctx): Saida14 => lembra(C03B.map((p) => p.id === "q3.22" ? { ...p, f: rachaMesa([0, 1, 8]) } : p), "3.22", c, dobra([[T9A, RAC - 0.16], [T9B, RAC + 0.74]], c.t), { some: 0.64, luz: 1.2, cabeca: false });
 const b5 = (c: Ctx): Saida14 => lembra(C05, "5.11", c, dobra([[T9B, MAIS - 0.12], [T9C, MAIS + 0.62]], c.t), { some: 0.54, luz: 1.2, cabeca: false, frio: 1.6 });
 // 9.9c · os quatro gols, vistos de dentro da rede: quatro vezes ele, cada vez menos
 const GOLS: [number, number, number, number][] = [[-1.7, -1.35, 1.7, 0.86], [1.5, 1.2, 0.62, 0.72], [-0.5, -0.35, 1.25, 0.6], [0.75, 0.55, 0.95, 0.5]], PASSO9 = 0.265, chute = (p: PoseP = {}): PoseP => e(F.determinado, MOLHA, { te: 0, f1: [0.04, 0.42, 0.72], p1: 0.5, f0: [0.04, 0.04, -0.06], p0: 0.5, pit: -0.16, cp: 0.1, cy: -0.25, m0: [0.7, -0.1, 0.4], m1: [0.62, -0.3, -0.45], h0: "aberta", h1: "aberta", np: 0.06 }, p);
