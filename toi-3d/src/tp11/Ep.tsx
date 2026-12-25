@@ -32,4 +32,4 @@ const T0 = TEMPOS.cenas as Record<string, number>, tem = new Set(FEITOS.map((p) 
 export const TODOS11: Plano11[] = [...FEITOS, ...Object.keys(T0).filter((n) => !tem.has(+n)).map((n) => cartao(n, T0[n]))].sort((a, b) => a.t0 - b.t0);
 { const ids = new Set<string>(); for (const p of TODOS11) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
 export const Ep11: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { fonteVoz.v = VOZ11; const fr = useCurrentFrame(), { fps } = useVideoConfig(), t = lista ? lista[Math.min(fr, lista.length - 1)] : fr / fps; let i = TODOS11.length - 1; while (i > 0 && t < TODOS11[i].t0 - 1e-6) i--;
-  return TODOS11[i].cidade ? <FilmeCidade planos={TODOS11 as unknown as PlanoC[]} fim={FIM11} leve={leve} lista={lista} hora={10.25} base={40 + (TODOS11[i].atraso ?? 0)} /> : <Filme planos={TODOS11 as Plano[]} fim={FIM11} leve={leve} lista={lista} />; };
+  return TODOS11[i].cidade ? <FilmeCidade planos={TODOS11 as unknown as PlanoC[]} fim={FIM11} leve={leve} lista={lista} hora={10.25} base={40} /> : <Filme planos={TODOS11 as Plano[]} fim={FIM11} leve={leve} lista={lista} />; };
