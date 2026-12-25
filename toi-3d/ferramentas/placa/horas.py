@@ -2,7 +2,7 @@
 """horas.py [filme=segundos …]: a hora em que o desenho de cada filme inteiro deve acabar, pela fila de agora. Os ritmos (quadros por minuto) foram medidos em 24/12 à noite; ajuste quando mudarem.
 MENOS=tp2:8900 tira quadros que uma temporária ainda vai levar. FIM=AAAA-MM-DDTHH:MM = até quando as máquinas de apoio ficam ligadas."""
 import datetime as D, os, sys, fila
-PLACA, PARTE = 87, float(os.environ.get("PARTE", 0.25))  # o notebook sozinho faz 87; PARTE = fração fora da janela das 3h às 9h, em que os outros canais pedem
+PLACA, PARTE = 72, float(os.environ.get("PARTE", 0.25))  # o notebook sozinho faz 72 (medido em 25/12, 3h às 8h); PARTE = fração fora da janela das 3h às 9h, em que os outros canais pedem
 FIM = D.datetime.fromisoformat(os.environ.get("FIM", "2026-12-25T23:45")); NOSSAS = D.datetime(2026, 12, 25, 8)
 def ritmo(t):
     h, fds = t.strftime("%H%M"), t.weekday() > 4

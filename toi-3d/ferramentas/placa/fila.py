@@ -46,12 +46,20 @@ def na_placa(c, comp, a, b, ent, p):
     return r
 def suspeitos(Q, quais=("branco", "agulha")):
     s = "".join(subprocess.run([AP, PY, f"{F}/../filme/{m}.py", Q], capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout for m in quais); return sorted({int(x) for x in re.findall(r"^q(\d{5})", s, re.M)})
+def frente(marca):
+    """pedidos vivos com o arquivo <marca><nome> em pede-placa/ passam para o começo da fila (a ordem é a data do arquivo)"""
+    V = [x for x in os.listdir(PEDE) if re.search(r"\.\d+$", x) and os.path.exists("/proc/" + x.rsplit(".", 1)[-1]) and os.path.exists(f"{PEDE}/{marca}{x.rsplit('.', 1)[0]}")]
+    for x in V: os.utime(f"{PEDE}/{x}", (1, 1))
+    return V
 NOITE = None  # a trava do notebook, segurada das 3h às 9h
 def noite():
     """das 3h às 9h o notebook é só do TOPETE (Central, 25/12 0h52): segura a trava a janela inteira, para nenhum pedido entrar entre dois trechos"""
     global NOITE; dentro = 3 <= time.gmtime(time.time() - 10800).tm_hour < 9
+    if dentro and frente("liberado-"):  # exceção da Central: entra já, na frente dos que esperam as 9h; depois a noite volta a ser nossa
+        if NOITE: NOITE.close(); NOITE = None; log("placa: a vez é de um pedido liberado pela Central")
+        return False
     if dentro and not NOITE: f = open(PEDE + "/em-uso.lock", "w"); fcntl.flock(f, fcntl.LOCK_EX); NOITE = f; log("placa: notebook só nosso até as 9h")
-    if not dentro and NOITE: NOITE.close(); NOITE = None; toca("topete-fim")
+    if not dentro and NOITE: frente("primeiro-"); NOITE.close(); NOITE = None; toca("topete-fim")
     return dentro
 def com_trava(t):
     if NOITE: return na_placa(*t)
@@ -71,6 +79,14 @@ def pacote(c, a, b, ent, D, abas):
     cg = f"{L}/{c}/placa/congelado"; m = modulo(c); os.makedirs(D, exist_ok=True)
     if roda([AP, "node_modules/.bin/esbuild", "src/pecas/estudio/pagina.tsx", "--bundle", "--minify-syntax", "--minify-whitespace", "--format=iife", "--jsx=automatic", f"--alias:@alvo=./{os.path.relpath(m, cg)}", '--define:process.env.NODE_ENV="production"', "--define:process.env={}", "--resolve-extensions=.ts,.tsx,.mjs,.js,.json", "--loader:.png=dataurl", "--loader:.svg=dataurl", "--log-level=error", f"--outfile={D}/a.js"], cwd=cg): return 9
     json.dump({"filme": [a, b], "passo": 1, "so": None, "o": {"hoje": 0, "arte": 2}, "w": 1920, "h": 1080, "cheio": 1, "leve": 0, "n": abas, "qual": 96, "flags": json.loads(os.environ.get("FLAGS_APOIO") or (open(f"{G}/igual/{c}.flags").read() if os.path.exists(f"{G}/igual/{c}.flags") else '{"__ms": 0, "__aa": 2}'))}, open(D + "/q.json", "w"))
+def completa(D, a, b, diz):
+    """quadros que faltam entre a e b; se 1 ou 2 falharam em duas tentativas (o 1º do plano que nunca fica pronto, TP5 07j), entra o vizinho: 0,04 s no corte ninguém vê, e cada nova tentativa custa 13 min de máquina"""
+    q = lambda f: f"{D}/q{f:05d}.jpg"; tem = lambda f: a <= f < b and os.path.exists(q(f)) and os.path.getsize(q(f)) > 9000; falta = [f for f in range(a, b) if not tem(f)]
+    if 0 < len(falta) <= 2 and os.path.exists(D + "/faltou"):
+        for f in falta: v = next((g for g in (f + 1, f - 1) if tem(g)), None); v is not None and shutil.copy(q(v), q(f))
+        diz(f"quadro {falta} falhou duas vezes: entrou o vizinho"); falta = [f for f in falta if not tem(f)]
+    if falta: open(D + "/faltou", "w").close(); diz(f"faltaram {len(falta)} quadros")
+    return falta
 def no_apoio(c, comp, a, b, ent, p, maq, abas):
     cg = f"{L}/{c}/placa/congelado"; cpu = f"{L}/{c}/placa/cpu"; D = p + ".cpu"; os.makedirs(D, exist_ok=True); os.makedirs(cpu, exist_ok=True); shutil.copy(F + "/../filme/foto.mjs", cpu + "/filme.mjs")
     for de, para in ((cg + "/public", cpu + "/public"), (PW, cpu + "/node_modules")):
@@ -85,8 +101,7 @@ def no_apoio(c, comp, a, b, ent, p, maq, abas):
         if S:
             r = desenha("a"); log(c, os.path.basename(p), f"{len(S)} quadros suspeitos redesenhados, {len(suspeitos(D))} ainda parecidos")
             if r: return r
-    falta = [f for f in range(round(a * 25), round(b * 25)) if not (os.path.exists(f"{D}/q{f:05d}.jpg") and os.path.getsize(f"{D}/q{f:05d}.jpg") > 9000)]
-    if falta: log(c, os.path.basename(p), f"faltaram {len(falta)} quadros"); return 8
+    if completa(D, round(a * 25), round(b * 25), lambda m: log(c, os.path.basename(p), m)): return 8
     r = junta(D, a, b, p); r or shutil.rmtree(D); return r
 def confere(c, comp, a, b, ent, p, refaz=True):
     """quadro com pedaço estourado: refaz só ele, uma vez; no curto, deixa os quadros em quadros/placa"""
@@ -110,6 +125,7 @@ def fecha(c):
 PEDE = os.path.expanduser("~/.local/share/my-hub/pede-placa")
 NOSSAS = ("apoio-1224-083241", "apoio-1224-091002")  # só do TOPETE até sex 25/12 8h (Central, 24/12 23h23): lá, 7 abas e sem ceder; nas outras três, 3 abas e a vez é dos outros canais
 def so_nossa(m): return m in NOSSAS and time.time() < 1798196400  # 25/12 8h de Brasília
+SUSPENSA = [f"2512{h:02d}" for h in range(9, 21)]  # sex 25/12, 9h às 21h (Central, 1h35): nove filmes de sábado com mesa às 22h15; o TOPETE só entra com a fila de pedidos vazia
 def pedem():
     """outro canal pediu o notebook (pede-placa/pede-placa.sh): nome do arquivo = <nome>.<pid>; pedido de processo morto não vale"""
     return any(os.path.exists("/proc/" + x.rsplit(".", 1)[-1]) for x in os.listdir(PEDE) if re.search(r"\.\d+$", x)) if os.path.isdir(PEDE) else False
@@ -117,8 +133,11 @@ def cede(quem):
     """até as 22h (Central, 24/12 11h12) os filmes com hora passam na frente: a placa espera se outro trabalho tem vaga no notebook; o apoio, se a máquina está com 6 trabalhos ou mais"""
     if quem == "placa" and os.path.exists(G + "/placa-espera"): return True  # Central, 24/12 15h53: o notebook é dos filmes de amanhã até ela avisar; apagar o arquivo devolve
     a = time.gmtime(time.time() - 10800); de, ate = ("1400", "2100") if a.tm_wday >= 5 else ("0900", "2015")
-    if quem == "placa" and de <= time.strftime("%H%M", a) < ate: return True  # o notebook é dos três por dia dos outros canais: dia útil 9h às 20h15; sábado e domingo 14h às 21h, e de manhã só com as vagas livres, o que a linha do ssh já mede (Central, 24/12 18h53 e 19h)
-    if quem == "placa" and noite(): return False
+    nossa = quem == "placa" and noite()  # antes de tudo: é aqui que a trava da noite se devolve às 9h
+    if quem == "placa" and 3 <= a.tm_hour < 9 and not nossa: return True
+    if quem == "placa" and time.strftime("%d%m%H", a) in SUSPENSA and pedem(): return True
+    if quem == "placa" and time.strftime("%d%m%H", a) not in SUSPENSA and de <= time.strftime("%H%M", a) < ate: return True  # o notebook é dos três por dia dos outros canais: dia útil 9h às 20h15; sábado e domingo 14h às 21h, e de manhã só com as vagas livres, o que a linha do ssh já mede (Central, 24/12 18h53 e 19h)
+    if nossa: return False
     if quem == "placa" and pedem(): return not minha_vez()
     if so_nossa(quem): return False
     try:
@@ -144,6 +163,27 @@ def trabalha(quem, abas):
             if os.path.exists(p + ".vez"): os.remove(p + ".vez")
         fecha(c)
         if r: time.sleep(45)
+def teste_noite():
+    """de mentira: 3h com pedido liberado, sem ele, e a troca das 9h"""
+    global PEDE, G, NOITE; import tempfile; from unittest import mock; PEDE = tempfile.mkdtemp(); G = PEDE + "/g"; os.makedirs(G); me = os.getpid(); vaga = mock.Mock(stdout=""); livre = lambda: subprocess.run(["flock", "-n", PEDE + "/em-uso.lock", "true"]).returncode == 0
+    def as_(dia, h, m=0): return mock.patch.object(time, "time", lambda: 1798167600 + (dia - 25) * 86400 + h * 3600 + m * 60)  # 25/12/2026 0h de Brasília
+    for x in ("nmc23r", "zeus", "qp"): open(f"{PEDE}/{x}.{me}", "w").close(); time.sleep(0.02)
+    ordem_ = lambda: [x.split(".")[0] for x in sorted((x for x in os.listdir(PEDE) if x.endswith(str(me))), key=lambda x: os.path.getmtime(PEDE + "/" + x))]
+    open(PEDE + "/liberado-zeus", "w").close(); open(PEDE + "/primeiro-qp", "w").close()
+    with as_(25, 3): assert cede("placa") and livre() and ordem_()[0] == "zeus"
+    os.remove(f"{PEDE}/zeus.{me}")
+    with as_(25, 3, 20): assert not cede("placa") and not livre()
+    open(f"{PEDE}/zeus.{me}", "w").close()
+    with as_(25, 5): assert cede("placa") and livre()
+    os.remove(f"{PEDE}/zeus.{me}")
+    with as_(25, 8, 59): assert not cede("placa") and not livre()
+    with as_(25, 9): assert cede("placa") and livre() and ordem_()[0] == "qp"
+    with as_(28, 8): assert not cede("placa") and not livre()
+    with as_(28, 9): assert cede("placa") and livre()
+    print("noite ok")
+def teste_falta():
+    import tempfile; D = tempfile.mkdtemp(); [open(f"{D}/q{f:05d}.jpg", "w").write("x" * 9500) for f in range(10, 20) if f != 10]; m = []
+    assert completa(D, 10, 20, m.append) == [10] and completa(D, 10, 20, m.append) == [] and os.path.exists(D + "/q00010.jpg") and "vizinho" in m[1]; print("falta ok")
 def teste():
     global G, L; import tempfile; G = tempfile.mkdtemp(); L = G + "/l"
     for d in ("pedidos", "feitos", "passou", "l/tp3/placa/trechos", "l/tp9/placa/congelado/src/tp9"): os.makedirs(f"{G}/{d}")
