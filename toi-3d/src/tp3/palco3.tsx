@@ -16,7 +16,7 @@ import { poeArte } from "../pecas/arte";
 export type C3 = { t: number; /** segundos desde o corte */ tt: number; /** duração */ d: number; /** 0..1 no plano */ u: number };
 export type S3 = Partial<Omit<Quadro, "cam" | "nos" | "antes" | "t">> & { cam: Olho; nos: React.ReactNode; /** ajustes da cidade em volta; null = sem cidade */ cidade?: Partial<SuspensaP> | null };
 export type Plano3 = { id: string; t0: number; f: (c: C3) => S3; v4?: undefined } | { id: string; t0: number; v4: (c: C3) => Saida; f?: undefined };
-const ctx = (p: Plano3, t: number, t1: number): C3 => ({ t, tt: t - p.t0, d: t1 - p.t0, u: cl((t - p.t0) / (t1 - p.t0)) });
+export const ctx = (p: Plano3, t: number, t1: number): C3 => ({ t, tt: Math.max(0, t - p.t0), d: t1 - p.t0, u: cl((t - p.t0) / (t1 - p.t0)) });
 export const emCena = (ps: Plano3[], t: number, fim = FIM3): [Plano3, number] => { let i = ps.length - 1; while (i > 0 && t < ps[i].t0 - 1e-6) i--; return [ps[i], ps[i + 1]?.t0 ?? fim]; };
 /** `lista` = segundos avulsos (fotos) */
 export const Filme3: React.FC<{ planos: Plano3[]; de?: number; leve?: boolean; lista?: number[]; /** 2 = peças novas (src/pecas) */ arte?: 1 | 2 }> = ({ planos, de = 0, leve, lista, arte = 1 }) => {

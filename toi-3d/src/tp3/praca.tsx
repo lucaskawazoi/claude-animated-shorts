@@ -44,7 +44,7 @@ export type Lugar = "padeiro" | "gil" | "nora" | "teo" | "duda" | "prefeito" | "
 export const LUG: Record<Lugar, { d: Quem; x: number }> = { padeiro: { d: PADEIRO, x: -168.95 }, gil: { d: GilE, x: -167.75 }, nora: { d: NoraE, x: -166.6 }, teo: { d: TEO, x: -165.45 }, duda: { d: DUDA, x: -164.45 }, prefeito: { d: PREF_PIJ, x: -163.25 }, bebe: { d: MAE_BEBE, x: -162.0 }, beto: { d: TURMA[9 % TURMA.length], x: -160.95 }, yuki: { d: TURMA[7 % TURMA.length], x: -160.05 } };
 export const lugar = (n: Lugar): V3 => [LUG[n].x, yTab(LUG[n].x), BEIRA_Z];
 /** a turma na beira do telhado da casa */
-const TELHA: [number, number][] = [[0, -170.9], [2, -171.9], [4, -172.85], [5, -173.8]];
+const TELHA: [number, number][] = [[0, -170.9], [6, -171.9], [4, -172.85], [5, -173.8]];
 export type Ator14 = { at?: (t: number) => any; a?: Pe2; b?: Pe2; diz?: [number, number]; some?: boolean; q?: number; [k: string]: unknown };
 /** em pé na tábua, um passo atrás da beira, com a mão na boca */
 export const empe = (d: Quem, p: V3, pose: (t: number) => PoseP = () => ({})) => (t: number) => { const s = p[0] * 5; return { p: seq(1, [[0, [F.espanto, { ag: 0.04, m1: [-0.36, 0.27, 0.66], h1: "aberta", e1: 0.3, m0: [0.1, -0.8, 0.3], mo: 0.08, np: 0.26, gy: -0.8, cr: 0.05 * Math.sin(t * 1.1 + s), hx: 0.03 * Math.sin(t * 1.1 + s) }, pose(t)]]]), w: { pos: [p[0], p[1] + 0.01, p[2] - 0.42] as V3, ry: 0.06 * Math.sin(s) } }; };
