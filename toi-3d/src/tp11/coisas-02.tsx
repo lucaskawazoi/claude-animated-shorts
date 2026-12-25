@@ -13,6 +13,9 @@ import { AVO } from "../elenco/adultos";
 import { P, superficie } from "../pecas/formas";
 import { mat } from "../pecas/materia";
 import { MOLETOM } from "../pecas/roupa/moletom";
+import { Mao } from "../v4/ator";
+import type { Def } from "../v4/cena-util";
+import { HEROI } from "../elenco/gente";
 
 const dotF = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 // ================= A MÃO QUE FECHA =================
@@ -37,6 +40,8 @@ export const dedos = (po: PoseMao & { pol?: number }, s: number): Dedo[] => { co
 export const palmaG = (s: number, co: number) => { const L: Gota[] = []; for (const [x, y, z, r] of [[-0.24, 0.62, 0, 0.18], [0, 0.66, 0.015, 0.18], [0.24, 0.6, 0, 0.17], [-0.2, 0.4, 0, 0.19], [0.02, 0.42, 0.02, 0.18], [0.23, 0.4, 0, 0.175], [-0.13, 0.2, 0, 0.19], [0.11, 0.2, 0, 0.185], [0, 0.05, 0, 0.2], [0, 0.72, 0, 0.17], [-0.27, 0.3, -0.05, 0.17], [0.26, 0.28, -0.05, 0.14], [-0.14, 0.72, 0, 0.165], [0.14, 0.7, 0, 0.165]]) L.push([x * s, y, z - co * 0.12 * (Math.abs(x) > 0.1 ? 1 : 0), r]); return L; };
 const usaMalha = (L: Gota[], h: number, k: number) => { const ch = L.map((b) => b.map((x) => x.toFixed(3)).join()).join("|"), g = React.useMemo(() => derrete(L, h, k), [ch, h, k]); React.useEffect(() => () => g.dispose(), [g]); return g; };
 const Carne: React.FC<{ L: Gota[]; h: number; k: number; w: number; rs: boolean }> = ({ L, h, k, w, rs }) => { const g = usaMalha(L, h, k); return <><mesh geometry={g} material={toonM("#ffffff", "skin")} castShadow={rs} receiveShadow={rs} /><mesh geometry={g} material={inkM(w)} /></>; };
+/** ele sem a mão desenhada quando a pose diz h0/h1 "nenhuma": o braço dele vai até o ponto (`w0`) e a <MaoFecha semManga> é a ponta. Sem isto a mão grande vira um terceiro braço */
+export const SEM_MAO_H: Def = { ...HEROI, id: "heroi-sem-mao", pessoa: { ...HEROI.pessoa!, Mao: ({ s, h, k, lod }: any) => (h === "nenhuma" ? null : <Mao h={h} s={s} c={HEROI.skin} k={k} lod={lod} />) } } as any;
 export const MaoFecha: React.FC<MaoFechaP> = ({ u, p = [0, 0, 0], q, r, s = 0.112, lado = 1, estala = 0, braco = [0, 0, 0], abre, ol = 1, semRisco, semSombra, mae, manga, semManga, children }) => {
   const ap = estala > 0 ? 0.05 * Math.sin(PI * cl(estala)) : 0, D = dedos(dedoADedo(u, abre), lado), w = 0.0021 * ol * (s / 0.112), QU = (d: V3, n: V3) => { const y = new THREE.Vector3(...d), z = new THREE.Vector3(...n), x = new THREE.Vector3().crossVectors(y, z); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
   return (<group position={p} quaternion={q ?? new THREE.Quaternion().setFromEuler(new THREE.Euler(...(r ?? [0, 0, 0])))} scale={[s * (1 + ap), s * (1 - ap), s * (1 + ap)]}>

@@ -17,7 +17,7 @@ import { Mae } from "../elenco/objetos-adultos";
 import { Pombo } from "../pecas/bichos/pombos";
 import { CanecaBombeiro } from "../pecas/lojas/quartel";
 import { SacoPipoca } from "../pecas/servico/miudezas";
-import { MaoFecha } from "./coisas-02";
+import { MaoFecha, SEM_MAO_H } from "./coisas-02";
 import { BANCO, BRENO_B, BancoComprido, Gente, senta } from "./coisas-04";
 import { BIA } from "./coisas-05";
 import { ELE, Mostrador, via } from "./cena01";
@@ -36,7 +36,6 @@ const praca = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> & { so
 
 // ---------------- 17a a 17d: os dois de mão fechada, o nó, o tique
 const a = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [5.4, 4.6, 19.2], [-3.4, 2.9, 7.2], 45], [2.6, [4.6, 4.9, 18.2], [-3.0, 3.4, 6.6], 44, "io"]]); return praca(c, cam, <NoPalco t={c.t} cam={cam.p} q={600} k={[[-8, { m0: [0.02, 0.0, 0.62], h0: "punho" }, 0.1]]} />, { mk: { v: 1, k: [[-8, { m1: [0.05, 0.0, 0.62], h1: "punho" }, 0.1]] }, foco: [-3, 3, 7], faixa: 18, boke: 0.5, sombra: { p: [-2, 3, 8], r: 13 } }); };
-const SEM_MAO_H: Def = { ...HEROI, id: "heroi-sem-mao", pessoa: { ...HEROI.pessoa!, Mao: ({ s, h, k, lod }: any) => (h === "nenhuma" ? null : <Mao h={h} s={s} c={HEROI.skin} k={k} lod={lod} />) } } as any;
 /* `ao: 0.08` nos closes com microfone: com 0,2 a sombra de contato virava uma mancha cinza no queixo */
 /** as duas mãos se abrem: vazias */
 const b = (c: Ctx): SaidaC => { const t1 = W("17.2", "nada") - 0.55, u = 1 - ease("io", cl((c.t - t1) / 0.55)), P: V3 = add3(XIS, [0.5, 0.5, 0.2]) /* abaixo do queixo: nunca na frente do rosto */, cam: Cam = { p: add3(XIS, [1.75 - 0.06 * c.tt, 1.15, 0.75]), l: add3(XIS, [0.1, 0.8, 0.02]), fov: 42 }; return praca(c, cam, <><Vivo d={SEM_MAO_H} at={(x) => ({ p: seq(x, [[-9, [F.neutro, seco, { np: 0.35, gy: -0.7, m0: [0.1, -0.7, 0.2], m1: [0.2, -0.8, 0.2], h0: "nenhuma" as any, h1: "solta" }]]]), w: { pos: XIS, ry: PARA_LA, w0: [P, 1] as [V3, number] } })} t={c.t} t0={0} cam={cam.p} q={2048} seed={1} /><MaoFecha semManga u={u} semRisco p={P} q={qMao([0.35, 0.55, -0.5], [0.45, -0.9, 0])} s={0.1} /></>, { so: true, semMae: true, foco: add3(XIS, [0.25, 0.8, 0.1]), faixa: 0.7, boke: 1.6, sombra: { p: P, r: 2 } }); };

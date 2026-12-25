@@ -20,7 +20,7 @@ import { Ave, PATO } from "../pecas/bichos/aves";
 import { SacoPipoca } from "../pecas/servico/miudezas";
 import { CaminhaoBombeiro } from "../pecas/lojas/bombeiro";
 import { qMao } from "../v4/mao-gigante";
-import { MaoFecha, fecha } from "./coisas-02";
+import { MaoFecha, SEM_MAO_H, fecha } from "./coisas-02";
 import { A, NA_TORRE, REL, RR, W, Z, cena, comFala } from "./util";
 
 const seco: PoseP = { sweat: 0, tears: 0, shk: 0 };
@@ -85,7 +85,7 @@ export const Largo: React.FC<{ t: number; s: number; cam: V3; sem?: string[]; q?
 </group>);
 /** ele: olho lá em cima, a mão direita pronta na frente do peito */
 export const PRONTO: PoseP = { ...F.determinado, ...seco, mc: 0.1, ms: 0.2, np: -0.44, gy: 0.9, m0: [0.02, 0.02, 0.66], h0: "aberta", m1: [0.24, -0.72, 0.2], h1: "solta", sh: 0.2, cp: 0.04 };
-export const Ele: React.FC<{ t: number; cam: V3; q?: number; k?: any[]; ry?: number; mao1?: React.ReactNode }> = ({ t, cam, q = 1400, k = [], ry = PI, mao1 }) => <Vivo d={HEROI} at={(u) => ({ p: seq(u, [[-9, [PRONTO]], ...k]), w: { pos: ELE, ry } })} t={t} t0={0} cam={cam} q={q} seed={1} mao1={mao1} />;
+export const Ele: React.FC<{ t: number; cam: V3; q?: number; k?: any[]; ry?: number; mao1?: React.ReactNode; /** a mão direita vira a <MaoFecha semManga> neste ponto */ alvo?: V3 }> = ({ t, cam, q = 1400, k = [], ry = PI, mao1, alvo }) => <Vivo d={alvo ? SEM_MAO_H : HEROI} at={(u) => { const p = seq(u, [[-9, [PRONTO]], ...k]); return alvo ? { p: { ...p, h0: "nenhuma" as any }, w: { pos: ELE, ry, w0: [alvo, 1] as [V3, number], pl0: [0.6, -0.8, 0.1] as V3 } } : { p, w: { pos: ELE, ry } }; }} t={t} t0={0} cam={cam} q={q} seed={1} mao1={mao1} />;
 
 /** o conjunto: relógio, ela, andaime, pombos, praça */
 export const quadro = (c: Ctx, cam: Cam, nos: React.ReactNode, o: Partial<SaidaC> & { semTorre?: boolean; semLargo?: boolean; sem?: string[]; mae?: Partial<M1>; largo?: any; livre?: number; perto?: number; furo?: [number, number, number]; soPombo?: boolean; sem0?: boolean; Sf?: (t: number) => number; gira?: boolean; portinha?: number; /** o palco e o andaime caído já vêm; false tira */ chao?: boolean } = {}): SaidaC => { const { semTorre, semLargo, sem, mae, largo, livre, perto, furo, soPombo, sem0, Sf = S, gira, portinha, chao = true, ...r } = o, s = Sf(c.t);
@@ -111,9 +111,9 @@ const g = (c: Ctx): SaidaC => { const cam = via(c.tt, DE_CIMA); return quadro(c,
 /** o punho dele na frente do peito: a mesma mão da macro e a que enche o quadro na passagem para a cena 2 */
 export const PUNHO: V3 = [0.13, 0.9, 10.38], QP = qMao([-0.1, 1, 0.06], [0.22, 0.05, 1]);
 /** do lado do rosto, nunca na frente dele; e a câmera que vê os dois */
-export const AO_LADO: V3 = [0.4, 0.88, 10.38], CAM_H = (c: Ctx): Cam => via(c.tt, [[0, [0.05, 1.0, 9.42], [0.1, 1.0, 10.6], 33], [1.2, [0.05, 0.99, 9.55], [0.1, 0.99, 10.6], 32, "io"]]);
+export const AO_LADO: V3 = [0.42, 0.84, 10.56], CAM_H = (c: Ctx): Cam => via(c.tt, [[0, [0.05, 1.0, 9.42], [0.1, 1.0, 10.6], 33], [1.2, [0.05, 0.99, 9.55], [0.1, 0.99, 10.6], 32, "io"]]);
 /** a mão fecha, palma para nós, a cara dele ao lado */
-const h = (c: Ctx): SaidaC => { const u = fecha(c.t, W("1.6", "mão")), cam = CAM_H(c); return quadro(c, cam, <><Ele t={c.t} cam={cam.p} q={2048} k={[[-8, { m0: [0.2, -0.8, 0.1] }, 0.1], [FECHA - 0.16, { ag: 0.06, sh: 0.45, b0: -0.4, b1: -0.4, o0: 0.55, o1: 0.55 }, 0.16, "in"]]} /><MaoFecha u={u.u} estala={u.est} p={AO_LADO} q={QP} s={0.095} /></>, { semTorre: true, livre: 2.2, perto: 5, foco: [0.2, 1, 10.6], faixa: 0.5, boke: 1.8, sombra: { p: [0, 0.9, 10.6], r: 2 } }); };
+const h = (c: Ctx): SaidaC => { const u = fecha(c.t, W("1.6", "mão")), cam = CAM_H(c); return quadro(c, cam, <><Ele alvo={AO_LADO} t={c.t} cam={cam.p} q={2048} k={[[-8, { m0: [0.2, -0.8, 0.1] }, 0.1], [FECHA - 0.16, { ag: 0.06, sh: 0.45, b0: -0.4, b1: -0.4, o0: 0.55, o1: 0.55 }, 0.16, "in"]]} /><MaoFecha semManga u={u.u} estala={u.est} p={AO_LADO} q={QP} s={0.105} /></>, { semTorre: true, livre: 2.2, perto: 5, foco: [0.2, 1, 10.6], faixa: 0.5, boke: 1.8, sombra: { p: [0, 0.9, 10.6], r: 2 } }); };
 /** a praça de cima, de trás para a frente: a chave sobe, os pombos voltam de ré, a câmera refaz o caminho e para no relógio */
 const i1 = (c: Ctx): SaidaC => { const u = c.t, ini = 1.4, cam = u < VOLTA[0] ? via(ini, DE_CIMA) : via(u - VOLTA[0], [[0, DE_CIMA[1][1], DE_CIMA[1][2], 54], [0.72, DE_CIMA[0][1], DE_CIMA[0][2], 50, "io"], [1.42, [0.35, 9.0, 6.0], [0.05, 8.98, 0], 40, "io"]]); return quadro(c, cam, <Ele t={c.t} cam={cam.p} q={400} />, { foco: [0.9, 8, 1], faixa: 12, mae: { q: 1200 }, rastro: 0.9, sombra: { p: [0.8, 6, 3], r: 7 } }); };
 const j = (c: Ctx): SaidaC => { const cam = FRENTE(c), k = Z("1.7") - 0.1; return quadro(c, cam, null, { semLargo: true, foco: [0.6, 9, 0.4], faixa: 3, sombra: { p: [0.3, 8.8, 0.3], r: 4 }, mae: { q: 1400, k: [[A("1.7") + 0.5, { puff: 0.9, sh: 0.5, gy: 0.5 }, 0.3], [k, { puff: 0, sh: 0, gy: -0.3, o0: 0.4, o1: 0.45, mo: 0.2, np: 0.14 }, 0.3]] } }); };
