@@ -23,7 +23,7 @@ export const W = (id: string, pal: string, n = 0) => { const lim = (s: string) =
 /** plano do filme: o de sempre ou, com `cidade`, o da cidade (hora, lugar, sem, semGente, some, deixas: `src/cidade/USO.md`). `t0` é absoluto, no relógio do filme */
 export type Plano11 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; some?: string[]; deixas?: Record<string, number>; marcas?: string[]; /** segundos a mais no relógio da rua, para ninguém atravessar o boneco (pedestres.tsx) */ atraso?: number };
 /** `[id, t0, f, opções]` */
-export const cena = (L: [string, number, (c: Ctx) => SaidaC, Partial<Plano11>?][]): Plano11[] => L.map(([id, t0, f, o = {}]) => ({ id, t0, f, ...o }));
+export const cena = (L: [string, number, (c: Ctx) => SaidaC, Partial<Plano11>?][]): Plano11[] => L.map(([id, t0, f, o = {}]) => ({ id, t0, f, ...o, some: ["mae", ...(o.some ?? [])] })); // a cidade tem uma mãe consertando a ponte; aqui ela está sempre noutro lugar
 
 // ---------------- a torre: o largo da escola, a leste do rio. Zero no chão, no pé da torre; +z é a praça e a avenida; −z é a escola
 export const TORRE = ancora([150, 0, -33.95], 0);
