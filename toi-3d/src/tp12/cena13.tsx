@@ -51,7 +51,7 @@ const costas = (k: 0 | 1) => (c: Ctx): Saida => { const cam: Cam = k === 0 ? { p
 /** no escuro: do tapete, a cama e ele dormindo */
 const p13m3 = (c: Ctx): Saida => { const cam: Cam = { p: [-0.55 - 0.03 * c.tt, 0.62, 0.75], l: [-1.5, 0.62, -1.2], fov: 38 }; return noQuarto(c, cam, naCama(c, cam), { hora: "noite", dorme: true, foco: [-1.5, 0.6, -1.2], faixa: 1.4, boke: 2 }); };
 const p13n = plano((c) => ({ ...deleP, p: [0.3, 0.76, 0.5 - 0.02 * c.tt] }), [[0, [F.nervoso]], [0.8, [F.triste, { np: 0.2, tears: 0.8 }], 0.5]], undefined, { foco: [1.25, 0.75, 0] });
-const p13o = plano(() => caoP, [[0, F.panico]], () => ({ rabo: 0 }), { foco: [0.4, 0.72, 0] });
+const p13o = plano(() => caoP, [[0, F.panico], [0.8, [F.panico, { mo: 0.22 }], 0.2], [1.5, F.panico, 0.2]], () => ({ rabo: 0 }), { foco: [0.4, 0.72, 0] });
 const p13p = plano(() => ({ ...deleP, p: [0.28, 0.76, 0.5] }), [[0, [F.triste, { tears: 1 }]], [0.7, [F.desconfia, { tears: 1, nr: 0.12 }], 0.2]], undefined, { foco: [1.25, 0.75, 0] });
 const p13s = plano((c) => ({ ...deleP, p: [0.3 + 0.02 * c.tt, 0.76, 0.52 - 0.02 * c.tt] }), [[0, [F.triste, { tears: 0.6, np: 0, gy: 0.05 }]], [1.2, [F.esperanca, { tears: 0.6 }], 0.4]], undefined, { diz: [623.5, 628], foco: [1.25, 0.75, 0] });
 const p13t = plano(() => dois(0.8), [[0, [F.esperanca, { tears: 0.5 }]]], () => ({ rabo: 0 }));
