@@ -7,7 +7,7 @@ import * as THREE from "three";
 import type { Cam, Ctx, Saida } from "../v4/palco";
 import { PI, V3, cl, mix, rnd, sm } from "../v4/num";
 import { Sol } from "../v4/luz";
-import { amacia } from "../pecas/materia";
+import { PELE, PELE_K, amacia } from "../pecas/materia";
 import { CaoMorro, Comprido } from "../pecas/cachorro/morro";
 import { Capricho, Escala, Pelo } from "../pecas/cachorro/pelo";
 import { Quase as CaoRaca, Raca, corpoT } from "../pecas/cachorro/quase";
@@ -136,6 +136,8 @@ export const Vale: React.FC<ValeP> = ({ t, cam, mira, autoPerto, clareira, hora 
 export const deitaCanudo = (pts: V3[], cab?: V3): V3[] => { const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, "centripetal"), S = CANUDO_S; return Array.from({ length: 25 }, (_, i) => { const u = i / 24, q = c.getPoint(u), y = chaoVale(q.x, q.z) - 0.13 * S; return [q.x, cab ? mix(cab[1] - (ALTO_C + 0.56) * S, y, sm(0, 0.16, u)) : y, q.z] as V3; }); };
 /** a luz do vale: o sol baixo por trás, a sombra comprida na direção de quem olha, e um claro de frente no rosto */
 export const LuzVale: React.FC<{ hora?: number; alvo: V3; r?: number; frente?: V3; sol?: Partial<React.ComponentProps<typeof Sol>> }> = ({ hora = 6.3, alvo, r = 26, frente, sol }) => { const q = horaVale(hora), d = dirSol(Math.max(q.el + 0.16, 0.24)); return <Sol alvo={alvo} r={r} far={Math.max(90, r * 5)} dir={d} cor={q.luz} i={q.li} amb={q.amb} ceu={q.ceu} chao={q.chao} frente={frente} {...sol} />; };
+/** o sol nascendo deixava o rosto creme: a pele guarda o branco dela */
+const PeleVale: React.FC = () => { PELE.value.x = 1.1; PELE_K.value = 0.62; return null; };
 type NoValeO = Partial<Saida> & { hora?: number; alvo?: V3; /** meio quadro de sombra, em metros */ r?: number; vale?: Partial<ValeP>; /** claro a mais no rosto */ sol?: Partial<React.ComponentProps<typeof Sol>> };
 /** o plano no vale: câmera, gente, hora e o que os cachorros fazem */
-export const noVale = (c: Ctx, cam: Cam, nos: React.ReactNode, o: NoValeO = {}): Saida => { const { hora = 6.3, alvo, r = 24, vale, sol, ...s } = o, q = horaVale(hora), a = alvo ?? cam.l, f: V3 = [cam.p[0] - cam.l[0], Math.abs(cam.p[1] - cam.l[1]) + 0.5 * Math.hypot(cam.p[0] - cam.l[0], cam.p[2] - cam.l[2]), cam.p[2] - cam.l[2]]; return { arte: 2, vin: 0.22, ao: 0.3, sat: 0.12, contraste: 0.05, nevoa: [q.nev, 60, 860], cam: { far: 1500, ...cam }, luz: <LuzVale hora={hora} alvo={a} r={r} frente={f} sol={sol} />, nos: <><Vale t={c.t} cam={cam.p} mira={cam.l} hora={hora} foco={[a[0], a[2]]} {...vale} />{nos}</>, ...s } as Saida; };
+export const noVale = (c: Ctx, cam: Cam, nos: React.ReactNode, o: NoValeO = {}): Saida => { const { hora = 6.3, alvo, r = 24, vale, sol, ...s } = o, q = horaVale(hora), a = alvo ?? cam.l, f: V3 = [cam.p[0] - cam.l[0], Math.abs(cam.p[1] - cam.l[1]) + 0.5 * Math.hypot(cam.p[0] - cam.l[0], cam.p[2] - cam.l[2]), cam.p[2] - cam.l[2]]; return { arte: 2, vin: 0.22, ao: 0.3, sat: 0.12, contraste: 0.05, nevoa: [q.nev, 60, 860], cam: { far: 1500, ...cam }, luz: <><LuzVale hora={hora} alvo={a} r={r} frente={f} sol={sol} /><PeleVale /></>, nos: <><Vale t={c.t} cam={cam.p} mira={cam.l} hora={hora} foco={[a[0], a[2]]} {...vale} />{nos}</>, ...s } as Saida; };
