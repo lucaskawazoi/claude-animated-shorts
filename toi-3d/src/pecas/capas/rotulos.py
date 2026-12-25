@@ -20,7 +20,7 @@ def seta(p0, p1, p2, larg, cab):
 def poe(num, un, cor, x, y, tam, rot, flecha):
     """(x, y) = canto de cima à esquerda, em px de 1920"""
     global im
-    f1, f2 = ImageFont.truetype(F, int(tam*E)), ImageFont.truetype(F, int(tam*0.72*E)); c = Image.new("RGBA", (int(tam*4.2*E), int(tam*2.2*E)), (0,)*4); d = ImageDraw.Draw(c); x0, y0 = int(tam*0.5*E), int(tam*0.35*E); base = y0+f1.getmetrics()[0]
+    f1, f2 = ImageFont.truetype(F, int(tam*E)), ImageFont.truetype(F, int(tam*0.82*E)); c = Image.new("RGBA", (int(tam*4.2*E), int(tam*2.2*E)), (0,)*4); d = ImageDraw.Draw(c); x0, y0 = int(tam*0.5*E), int(tam*0.35*E); base = y0+f1.getmetrics()[0]
     n = d.textlength(num, font=f1)+tam*0.1*E
     for k, dx, dy, cc in ((int(tam*0.115*E), tam*0.02*E, tam*0.045*E, PRETO), (int(tam*0.085*E), 0, 0, PRETO), (0, 0, 0, cor)):
         for s, f, xx in ((num, f1, x0), (un, f2, x0+n)): d.text((xx+dx, base+dy), s, font=f, fill=cc, stroke_width=k, stroke_fill=cc, anchor="ls")
@@ -30,8 +30,8 @@ def poe(num, un, cor, x, y, tam, rot, flecha):
     for q in pol: d.ellipse([q[0]-13*E, q[1]-13*E, q[0]+13*E, q[1]+13*E], fill=PRETO)
     d.polygon(pol, fill=cor)
 QUAL = sys.argv[3] if len(sys.argv) > 3 else "susto"
-DOIS = (("2", "cm", BRANCO, 640, 0, 225, 0, ((716, 332), (652, 352), (574, 318), 42, 58)), ("30", "m", AMARELO, 650, 372, 225, 0, ((872, 706), (955, 752), (1064, 712), 44, 62)))
-S2 = (("2", "cm", BRANCO, 700, 0, 225, 0, ((742, 330), (672, 330), (596, 262), 42, 58)), DOIS[1])
-POS = {"susto": S2, "piscada": DOIS}
+DOIS = (("2", "cm", BRANCO, 640, 0, 225, 0, ((716, 332), (652, 352), (574, 318), 42, 58)), ("30", "m", AMARELO, 622, 372, 225, 0, ((872, 706), (955, 752), (1064, 712), 44, 62)))
+S2 = (("2", "cm", BRANCO, 690, 0, 225, 0, ((742, 330), (672, 330), (596, 262), 42, 58)), DOIS[1])
+POS = {"susto": S2, "piscada": S2}
 for r in POS[QUAL]: poe(*r)
 im.convert("RGB").resize((1920, 1080), Image.LANCZOS).save(sys.argv[2], quality=92, subsampling=0)

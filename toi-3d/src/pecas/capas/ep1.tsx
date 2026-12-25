@@ -38,6 +38,7 @@ const capa = (o: Op) => (c: Ctx): SaidaC => {
 const olhaPara = (x: number, y: number, ny: number, np = 0.08): PoseP => ({ gx: x, gy: y, ny, np });
 const sagaz: PoseP = { ...F.sagaz, o0: 0.85, o1: 0.95, b1: 0.75, mc: 0.95, mw: 0.78 };
 const QUADRO = { olha: [-6.8, 0.9, 0] as V3, fov: 35 }, /** dedos um pouco fechados para cima e inteiros no quadro: de longe tem de ler como mão, não como braço */ PALMA = { mao: { ...mixMao(MAO.plataforma, MAO.tigela, 0.5), d: [[0.4, 0.35, 0.25, -0.26], [0.42, 0.4, 0.28, 0], [0.42, 0.4, 0.25, 0.3]] } as PoseMao, pulso: [2.7, -0.9, 0.3] as V3, dedos: [-0.92, 0.12, 0.16] as V3, costas: [-0.1, -1, -0.45] as V3, s: 4.1, pulsoDobra: -0.24 };
+/** só a mão e o punho no quadro: a manga desce reto e não lê como um bloco solto na frente do peito */ const SO_MAO = { pulso: [2.5, -1.0, 0.3] as V3, dedos: [-0.92, 0.2, 0.16] as V3, s: 3.9, pulsoDobra: -1.15 };
 const LIVRE = { pe: [-34, 0, 74] as V3, giro: 0.32, ar: 1.7, sem: ["praca"], cam: [-8.3, -2.2, 30] as V3, olha: [-8.3, 0.9, 0] as V3, fov: 35 };
 const ID: [string, Op][] = [
   // 1 · a piscada: o pequeno comemora na mão; ele pisca para nós, com a roda-gigante e os prédios embaixo
@@ -47,8 +48,8 @@ const ID: [string, Op][] = [
   // 3 · o susto no fim da tarde, com as janelas acendendo
   ["tarde", { pe: [-34, 0, 74], giro: 0.32, hora: 17.8, g: { ...sagaz, ...olhaPara(-0.75, -0.25, -0.34), nr: 0.07, sh: 0.1, mo: 0.35, te: 0.6 }, m: { ...F.espanto, ...both([0.78, 0.6, 0.25], "aberta"), ny: 0.25, np: -0.12, gx: 0.5, gy: 0.3 }, cam: [-6.8, -2.2, 30], ...QUADRO, em: [-13.2, -5.3, 9], k: 3.5, ...PALMA }],
   // 4 e 5 · com «2 cm» e «30 m» no meio (entram depois, por `rotulos.py`): o pequeno 20% maior, à esquerda; ele à direita; céu e névoa atrás dos rótulos
-  ["susto2", { ...LIVRE, g: { ...sagaz, ...olhaPara(-0.8, -0.1, -0.32), nr: 0.07, sh: 0.1, mo: 0.35, te: 0.6 }, m: { ...F.espanto, sweat: 1, mo: 0.58, mw: 0.56, a0: 0.55, a1: 0.55, ...both([0.6, 0.68, 0.2], "aberta"), ny: 0.14, np: -0.06, gx: 0.3, gy: 0.15 }, em: [-16, -5.2, 9], k: 3.95, ...PALMA, pulso: [2.8, -1.05, 0.3] }],
-  ["piscada2", { ...LIVRE, g: { ...sagaz, ...olhaPara(-0.15, -0.05, -0.2), nr: 0.08, sh: 0.1, o0: 1.05, o1: 0, b0: 0.5, b1: -0.1 }, m: { ...F.esperanca, mo: 0.55, mw: 0.9, te: 0.6, ...both([0.4, 0.88, 0.12], "aberta"), ny: 0.08, gx: 0.1 }, em: [-16, -5.1, 9], k: 3.6, ...PALMA, pulso: [2.7, -1.0, 0.3] }],
+  ["susto2", { ...LIVRE, g: { ...sagaz, ...olhaPara(-0.8, -0.1, -0.32), nr: 0.07, sh: 0.1, o0: 1, o1: 1.05, b0: 0.1, b1: 0.85 }, m: { ...F.espanto, sweat: 1, mo: 0.58, mw: 0.56, a0: 0.55, a1: 0.55, ...both([0.6, 0.68, 0.2], "aberta"), ny: 0.14, np: -0.06, gx: 0.3, gy: 0.15 }, em: [-15.8, -5.1, 9], k: 3.85, ...PALMA, ...SO_MAO }],
+  ["piscada2", { ...LIVRE, g: { ...sagaz, ...olhaPara(-0.15, -0.05, -0.2), nr: 0.08, sh: 0.1, o0: 1.05, o1: 0, b0: 0.5, b1: -0.1 }, m: { ...F.esperanca, mo: 0.55, mw: 0.9, te: 0.6, ...both([0.4, 0.88, 0.12], "aberta"), ny: 0.08, gx: 0.1 }, em: [-15.8, -5.0, 9], k: 3.7, ...PALMA, ...SO_MAO }],
 ];
 const SEM = ["mercado", "lago", "escola", "casa", "casa-dele", "estacao-plataforma", "passeio-oeste"];
 export const CAPAS1: PlanoC[] = ID.map(([id, o], i) => ({ id, t0: i * 4, f: capa(o), lugar: ancora(o.pe, o.giro ?? 0), hora: o.hora ?? 10, sem: [...SEM, ...(o.sem ?? [])] }));
