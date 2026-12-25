@@ -1,14 +1,17 @@
 // 18 · Degrau, segunda, seis da manhã: a bolsa sobe dois dedos, ela conta das trezentas e doze vezes, e o minuto em que não acontece nada.
 import React from "react";
+import * as THREE from "three";
 import type { Cam, Ctx, Saida } from "../v4/palco";
 import { Vivo } from "../v4/palco";
 import { Mao } from "../v4/ator";
 import { HEROI } from "../v4/elenco";
 import { F, seq } from "../v4/cena-util";
 import type { Def, PoseP } from "../v4/cena-util";
-import { GEO } from "../v4/malha";
-import { MAO, qMao } from "../v4/mao-gigante";
-import { PI, V3, add3, cl, ease, mix, ns, sm } from "../v4/num";
+import { GEO, inkM, toonM } from "../v4/malha";
+
+import { MAO, mixMao, qMao } from "../v4/mao-gigante";
+import type { PoseMao } from "../v4/mao-gigante";
+import { PI, V3, add3, cl, ease, mix, ns, sm, sub3 } from "../v4/num";
 import type { SaidaC } from "../cidade/cena";
 import { MAE } from "../elenco/adultos";
 import { Mae } from "../elenco/objetos-adultos";
@@ -62,24 +65,30 @@ const HOJE: V3 = [0.12, 0.5, 0.86];
 const e2 = (c: Ctx): SaidaC => { const cam = via(c.tt, [[0, [0.5, 0.92, 1.6], HOJE, 25], [2, [0.42, 0.86, 1.42], HOJE, 22, "io"]]); return deg(c, cam, <><EleSenta t={c.t} cam={cam.p} q={2048} livre={{ np: 0.3, gy: -0.8, h0: "aberta" }} k={[[W("18.10", "fechou") - 0.05, { h0: "punho" }, 0.35]]} w={{ w0: [HOJE, 1] as [V3, number] }} /></>, { sol: [62, 34], foco: HOJE, faixa: 0.35, boke: 1.7, sombra: { p: HOJE, r: 1.2 } }); };
 
 // ---------------- a maternidade: luz de leite; o mesmo minuto, outra vez e outra vez
-const NOVA: Def = { ...MAE, id: "mae-parto", kind: "pj", top: "#cfe9e1", topD: "#9cc9bd", legs: "#cfe9e1", manga: undefined, pessoa: { ...(MAE as any).pessoa, roupa2: undefined, blusa: undefined, perna: undefined, manga: undefined, Extras: undefined, Gola: undefined, Barra: undefined, Peito: undefined } } as any;
+const MaoDela = (MAE as any).pessoa.Mao as React.FC<any>;
+const NOVA: Def = { ...MAE, id: "mae-parto", kind: "pj", top: "#cfe9e1", topD: "#9cc9bd", legs: "#cfe9e1", manga: undefined, pessoa: { ...(MAE as any).pessoa, roupa2: undefined, blusa: undefined, perna: undefined, manga: undefined, Extras: undefined, Gola: undefined, Barra: undefined, Peito: undefined, Mao: (q: any) => (q.h === "nenhuma" ? null : <MaoDela {...q} />) } } as any;
 const CP: V3 = [0.02, 0.62, -2.45], COLO: V3 = [0.27, 1.06, -1.95], MB: V3 = [0.1, 1.0, -1.72];
 const LuzLeite: React.FC = () => <><hemisphereLight args={["#fff3e2", "#f3c3a6", 0.85]} /><directionalLight position={[-3, 3.4, 2.2]} color="#ffeccf" intensity={1.25} castShadow shadow-mapSize={[2048, 2048]} shadow-radius={5} /><pointLight position={[-1.6, 2.1, -2.0]} color="#ffdcae" intensity={5} distance={5} decay={1.4} /></>;
+/** a mão dela chega pela esquerda e o indicador deita na palma dele; `solta` 0 = o dedo dentro da mão dele */
+const DD: V3 = [1, 0.22, 0], DB: V3 = [-0.55, 0.8, 0.1], PB: V3 = add3(MB, [0.12, 0.0, 0.05]), DEDO: PoseMao = mixMao(MAO.solta, MAO.aponta, 0.22);
+const OMBRO: V3 = [-0.15, 1.35, -2.35];
+const dela = (solta: number): V3 => add3(MB, [-0.045 - 0.26 * solta, 0.0 - 0.05 * solta, 0.095 + 0.01 * solta]);
 /** `f` 0..1 a mãozinha fechada; `s` o sorriso dela; `rel` os segundos do relógio; `solta` a mão dela se afasta */
 const Parto: React.FC<{ c: Ctx; cam: V3; f: number; s: number; rel: number; solta?: number; choro?: number; q?: number; bebe?: any }> = ({ c, cam, f, s, rel, solta = 0, choro = 0, q = 1800, bebe = {} }) => <><SalaParto t={c.t} tt={rel} /><CamaParto />
-  <Mae d={NOVA} at={(u) => ({ p: seq(u, [[-9, [choro > 0.5 ? F.gargalha : F.alegre, seco, { mo: choro > 0.5 ? 0.35 : 0.05 + 0.2 * s, mc: mix(0.35, 1, s), bags: 0.45, blush: 0.3 + 0.2 * s, tears: choro, np: 0.3, ny: 0.3, gx: 0.35, gy: -0.7, cp: -0.12, f0: [0.05, 0.05, 0.95], f1: [0.05, 0.05, 0.95], h0: "solta", h1: "aberta" }]]]), w: { pos: [CP[0], CP[1] - 0.52, CP[2]], ry: 0.06, k: KM * 0.98, w1: [[COLO[0] + 0.12, COLO[1] - 0.2, COLO[2] + 0.08], 1], w0: [[MB[0] - 0.42, MB[1] - 0.3, MB[2] - 0.15], 1] } as any })} t={c.t} t0={0} cam={cam} q={q} seed={2} vida={0.4} a={() => ({ vida: 0.4, solta: 0.9 })} />
+  <Mae d={NOVA} at={(u) => ({ p: seq(u, [[-9, [choro > 0.5 ? F.gargalha : F.alegre, seco, { mo: choro > 0.5 ? 0.35 : 0.05 + 0.2 * s, mc: mix(0.35, 1, s), bags: 0.45, blush: 0.3 + 0.2 * s, tears: choro, np: 0.3, ny: 0.3, gx: 0.35, gy: -0.7, cp: -0.12, f0: [0.05, 0.05, 0.95], f1: [0.05, 0.05, 0.95], h0: "nenhuma" as any, h1: "aberta" }]]]), w: { pos: [CP[0], CP[1] - 0.52, CP[2]], ry: 0.06, k: KM * 0.98, w1: [[COLO[0] + 0.12, COLO[1] - 0.2, COLO[2] + 0.08], 1], w0: [add3(dela(solta), [-0.004, -0.028, 0.012]), 1] } as any })} t={c.t} t0={0} cam={cam} q={q} seed={2} vida={0.4} a={() => ({ vida: 0.4, solta: 0.9 })} />
   <group position={COLO} rotation={[-0.25, -0.35, 0.72]}><BebeManta heroi s={0.64} cam={cam} t={c.t} q={1200} cara={{ olho: 0.75, gx: -0.3, gy: 0.1, ri: 0.5 * f, bochecha: 0.5, ...bebe }} />{[[-0.037, 0.19, 0.037, 0.35], [0.015, 0.205, 0.03, 0.1], [0.055, 0.186, 0.037, -0.25]].map(([x, y, z, r], i) => <P key={i} geo={GEO.cone} m="malha" c="#2b2764" p={[x, y, z]} r={[0.2, 0, r]} s={[0.045, 0.1, 0.045]} />)}</group>
-  <MaoFecha manga={["#ffffff", "#cfe9e1"]} u={0.12} abre={MAO.solta} semRisco p={add3(MB, [-0.22 - 0.2 * solta, -0.06 - 0.1 * solta, 0.04])} q={qMao([1, 0.35 + 0.2 * solta, 0], [-0.2, 0.5, 0.8])} s={0.1} lado={-1} />
-  <MaoFecha manga={["#fff6e8", "#8fd0ff"]} u={f * 0.92} abre={MAO.aberta} semRisco p={add3(MB, [0.1, 0.0 + 0.006 * Math.sin(c.t * 3), 0.05])} q={qMao([-1, 0.25, 0.1], [0.2, 0.6, 0.75])} s={0.045} /></>;
+  {/* o pulso e o forro: sem eles a boca da manga aparece vazada */}<group position={dela(solta)} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...sub3(dela(solta), OMBRO)).normalize())}><mesh geometry={GEO.sph} position={[-0.004, -0.004, -0.088]} scale={[0.108, 0.108, 0.09]} material={toonM("#8dbcaf", "soft")} receiveShadow /><mesh geometry={GEO.sph} position={[0, 0, -0.045]} scale={[0.074, 0.074, 0.17]} material={toonM("#ffffff", "skin")} castShadow receiveShadow /><mesh geometry={GEO.sph} position={[0, 0, -0.045]} scale={[0.074, 0.074, 0.17]} material={inkM(0.0019)} /></group>
+  <MaoFecha semManga u={0} abre={DEDO} semRisco p={dela(solta)} q={qMao(DD, [-0.2, 0.55, 0.8])} s={0.1}></MaoFecha>
+  <MaoFecha manga={["#fff6e8", "#8fd0ff"]} braco={[0, 0, -0.75]} u={f * 0.8} abre={MAO.aberta} semRisco p={add3(PB, [0, 0.004 * Math.sin(c.t * 3), 0])} q={qMao(DB, [-0.28, -0.32, -0.79])} s={0.05} /></>;
 const parto = (c: Ctx, cam: Cam, x: Omit<React.ComponentProps<typeof Parto>, "c" | "cam">, o: Partial<Saida> = {}): Saida => ({ arte: 2, cam, ao: 0.2, vin: 0.2, foco: [0.15, 1.3, -1.9], faixa: 1, boke: 1.3, luz: <LuzLeite />, nos: <Parto c={c} cam={cam.p} {...x} />, ...o });
 const LEITO = (z = 0): Cam => ({ p: [0.75, 1.62, 0.35 - z], l: [0.1, 1.3, -2.1], fov: 37 });
 /** o relógio anda, a mão fecha, e tudo volta: `R` = quantas vezes num plano de `D` s */
-const volta = (tt: number, D: number, R: number) => { const x = tt / (D / R), i = Math.min(R - 1, Math.floor(x)), u = x - i, v = u < 0.72 ? u / 0.72 : 1 - ease("io", (u - 0.72) / 0.28); return { i, f: sm(0.45, 0.72, v), rel: 0.2 + 13 * v }; };
-const f0 = (c: Ctx): Saida => { const cam = via(c.tt, [[0, [0.66, 1.56, -0.2], [0.1, 1.28, -2.0], 34], [2, [0.52, 1.5, -0.45], [0.1, 1.26, -2.0], 32, "io"]]); return parto(c, cam, { f: 0, s: 0.2, rel: 1 + c.tt, bebe: { bocejo: sm(0.3, 0.8, c.tt) * (1 - sm(1.2, 1.6, c.tt)) } }, { foco: [0.2, 1.2, -1.9], faixa: 0.6 }); };
-const f1 = (c: Ctx): Saida => { const t1 = W("18.12", "fechou") - 0.1, cam: Cam = { p: [0.36 - 0.03 * c.tt, 1.34, -0.95], l: [0.08, 1.02, -1.74], fov: 27 }, f = c.t < Z("18.12") + 0.4 ? sm(t1, t1 + 0.35, c.t) : 1 - sm(Z("18.12") + 0.5, Z("18.12") + 1.3, c.t); return parto(c, cam, { f, s: 0.4, rel: 4 + c.tt }, { foco: MB, faixa: 0.4, boke: 1.7 }); };
+const volta = (tt: number, D: number, R: number) => { const x = tt / (D / R), i = Math.min(R - 1, Math.floor(x)), u = x - i, v = u < 0.72 ? u / 0.72 : 1 - ease("io", (u - 0.72) / 0.28); return { i, f: sm(0.45, 0.72, v), solta: 0.55 * (1 - sm(0.12, 0.4, v)), rel: 0.2 + 13 * v }; };
+const f0 = (c: Ctx): Saida => { const cam = via(c.tt, [[0, [0.66, 1.56, -0.2], [0.1, 1.28, -2.0], 34], [2, [0.52, 1.5, -0.45], [0.1, 1.26, -2.0], 32, "io"]]); return parto(c, cam, { f: 0, s: 0.2, solta: 0.55, rel: 1 + c.tt, bebe: { bocejo: sm(0.3, 0.8, c.tt) * (1 - sm(1.2, 1.6, c.tt)) } }, { foco: [0.2, 1.2, -1.9], faixa: 0.6 }); };
+const f1 = (c: Ctx): Saida => { const t1 = W("18.12", "fechou") - 0.1, cam: Cam = { p: [0.36 - 0.03 * c.tt, 1.34, -0.95], l: [0.08, 1.02, -1.74], fov: 27 }, f = c.t < Z("18.12") + 0.4 ? sm(t1, t1 + 0.35, c.t) : 1 - sm(Z("18.12") + 0.5, Z("18.12") + 1.3, c.t); return parto(c, cam, { f, s: 0.4, solta: 0.55 * (1 - ease("io", cl((c.t - W("18.12", "encostou") + 0.15) / 0.45))), rel: 4 + c.tt }, { foco: MB, faixa: 0.4, boke: 1.7 }); };
 const reloginho = (c: Ctx, v: number): Saida => { const cam: Cam = { p: [1.2, 2.16, -1.75], l: [1.7, 2.27, -2.98], fov: 27 }; return parto(c, cam, { f: 1, s: 0.5, rel: v, q: 600 }, { foco: [1.75, 2.28, -2.95], faixa: 0.8, boke: 1 }); };
 const f2 = (c: Ctx): Saida => reloginho(c, 13 - 11 * ease("io", cl((c.tt - 0.2) / 1.5)));
-const g = (c: Ctx): Saida => { const v = volta(c.tt, A("18.14") - A("18.13"), 3); return parto(c, LEITO(0.12 * v.i), { f: v.f, s: 0.25 + 0.35 * v.i, rel: v.rel }); };
+const g = (c: Ctx): Saida => { const v = volta(c.tt, A("18.14") - A("18.13"), 3); return parto(c, LEITO(0.12 * v.i), { f: v.f, solta: v.solta, s: 0.25 + 0.35 * v.i, rel: v.rel }); };
 const h = (c: Ctx): Saida => reloginho(c, 1 + 11 * Math.abs(((c.tt * 1.5) % 2) - 1));
 /** dois minutos de idade: a mão dela se afasta, a dele fica aberta; o relógio passa do risco; ela chora rindo */
 const n1 = (c: Ctx): Saida => { const t1 = A("18.25"), s = ease("io", cl((c.t - t1 - 0.1) / 0.9)), cam = via(c.tt, [[0, [0.42, 1.36, -0.8], [0.06, 1.06, -1.8], 31], [1.4, [0.75, 1.6, -0.1], [0.1, 1.28, -2.0], 34, "io"]]); return parto(c, cam, { f: 1 - s, s: 1, rel: 12 + 1.5 * c.tt, solta: s, choro: sm(0.9, 1.4, c.tt) > 0.5 ? 0.8 : 0.2, bebe: { olho: 1, gx: -0.6 } }); };
