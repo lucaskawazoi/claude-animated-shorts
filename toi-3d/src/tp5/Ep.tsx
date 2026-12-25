@@ -24,7 +24,9 @@ const NA_PISTA = new Set(["05b", "05j", "05p", "05q", "05r", "05u", "05v", "05w"
 const SEM_BORRAO = new Set(["S3c2", "S3i", "S3j", "S3k", "07c5", "07j", "S10a", "16v", "16w", "17f", "17g"]);
 /** a mão da Lia perto do queixo: a sombra de contato larga sujava o rosto dela de cinza */
 const AO_FINO = new Set(["16a", "16c", "16f", "16h", "16j", "16k", "17f", "17g"]);
-const olho5 = (p: Plano5): Plano5 => ({ ...p, ...(NA_PISTA.has(p.id) ? { semGente: ["avenida"] } : {}), atraso: p.atraso ?? ATRASOS[p.id], f: (c: any) => { comeco.t0 = c.t - c.tt; const s = p.f(c); return { ...s, ...(AO_FINO.has(p.id) ? { ao: 0.08 } : {}), ...(SEM_BORRAO.has(p.id) ? { rastro: 0 } : p.cidade && s.tremor?.some((x) => Math.abs(x) > 0.004) ? { rastro: 0.12 } : {}), sat: (s.sat ?? 0.08) - 0.12, contraste: (s.contraste ?? 0.03) - 0.07 }; } });
+/** o tremor é fração da meia altura do quadro: 0,3 pulava 400 pixels de um quadro para o outro e lia como defeito. Aqui nenhum passa de 30 pixels por eixo; os pequenos ficam como estavam */
+const manso = (x: number) => 0.055 * Math.tanh(x / 0.055);
+const olho5 = (p: Plano5): Plano5 => ({ ...p, ...(NA_PISTA.has(p.id) ? { semGente: ["avenida"] } : {}), atraso: p.atraso ?? ATRASOS[p.id], f: (c: any) => { comeco.t0 = c.t - c.tt; const s = p.f(c), tremor = s.tremor?.map(manso) as typeof s.tremor; return { ...s, tremor, ...(AO_FINO.has(p.id) ? { ao: 0.08 } : {}), ...(SEM_BORRAO.has(p.id) ? { rastro: 0 } : p.cidade && s.tremor?.some((x) => Math.abs(x) > 0.004) ? { rastro: 0.12 } : {}), sat: (s.sat ?? 0.08) - 0.12, contraste: (s.contraste ?? 0.03) - 0.07 }; } });
 export const TODOS5: Plano5[] = comArte(L.flatMap((l, i) => (l.length ? l : [cartao(i)])).sort((a, b) => a.t0 - b.t0).map(olho5));
 { const ids = new Set<string>(); for (const p of TODOS5) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
 /** plano de cidade (`cidade: true`) é filmado por `FilmeCidade`, com a cidade em volta; os outros, por `Filme`. Os dois recebem a lista inteira: a duração de cada plano é a mesma nos dois */
