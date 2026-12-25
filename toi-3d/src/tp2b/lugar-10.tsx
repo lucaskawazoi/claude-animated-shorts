@@ -56,7 +56,7 @@ export const FimDaLinha: React.FC<{ t: number; bal?: number; treme?: number }> =
 // ---------------- a estação cheia ----------------
 const PL = 1.1, CORES = ["#a8623c", "#e8453b", "#38a0a8", "#ffb52e", "#8a55dd", "#3d7be0", "#d98ab0"];
 /** lugar de espera de cada um nas duas plataformas (mundo). Pares a oeste, ímpares a leste, os primeiros perto do para-choque */
-export const ESPERA = (i: number): V3 => { const l = i % 2 ? 1 : -1, k = Math.floor(i / 2), fila = Math.floor(k / 5), c = k % 5; return [-72 + l * (2.75 + c * 1.12 + 0.5 * (rnd(i * 3.3) - 0.5)), PL, -113.4 - fila * 1.75 - 0.9 * rnd(i * 5.7) - (c % 2) * 0.6]; };
+export const ESPERA = (i: number): V3 => { const l = i % 2 ? 1 : -1, k = Math.floor(i / 2), fila = Math.floor(k / 5), c = k % 5; return [-72 + l * (2.75 + c * 1.12 + 0.5 * (rnd(i * 3.3) - 0.5)), PL, -113.4 - fila * 1.75 - 0.9 * rnd(i * 5.7) - (c % 2) * 0.6 - (i === 8 ? 1.1 : 0)]; };
 /** correm para a saída (sul), depois de `ti` cada um; `t` = segundos desde o alarme */
 export const foge = (i: number, t: number, v = 3.6): ReturnType<Passo> => { const a = ESPERA(i), u = Math.max(0, t - 0.4 * rnd(i * 2.7)), an = sm(0, 0.35, u), z = a[2] + v * (0.85 + 0.3 * rnd(i * 4.1)) * u, x = a[0] + 0.25 * Math.sin(u * 2 + i); return { p: [x, PL, z], ry: mix((a[0] < -72 ? 1 : -1) * 1.5, 0.12 * Math.cos(u * 2 + i), an), fase: z * 5.5, anda: 1.15 * an }; };
 /** quem está a menos de `perto` metros é boneco inteiro, com o rosto que a cena pede (`humor`), e não o sorriso de passeio da cidade. Mesma blusa e mesmo cabelo da malha simples */
