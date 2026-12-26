@@ -4,6 +4,7 @@ import React from "react";
 import * as THREE from "three";
 import { Cam, Ctx, Saida } from "../v4/palco";
 import { Def, F, M, Pose, World, naCabeca, seq, solve } from "../v4/cena-util";
+import { naMao } from "../v4/coisas-l1";
 import { viva } from "../v4/atuar";
 import { PI, V3, cl, ease, kf, mix, mix3, rnd, sm } from "../v4/num";
 import { S, V, W } from "../v4/l1-util";
@@ -128,9 +129,10 @@ const p14 = (c: Ctx): SaidaR => { const { tt } = c, TV = 0.95, cam: Cam = { p: [
 const p15 = (c: Ctx): SaidaR => { const { tt } = c, at = (u: number): St => teoM(u, [[0, [F.esperanca, { ny: -0.45, gx: -0.5, gy: 0.35, h0: "punho", h1: "punho" }]], [0.4, [F.neutro, { ny: -0.2, gx: -0.2, gy: -0.2, h0: "punho", h1: "punho", b0: 0.3, b1: 0.3 }], 0.4], [0.95, [F.neutro, { ny: 0.05, gx: 0.05, gy: -0.62, np: 0.16, h0: "punho", h1: "punho", b0: 0.4, b1: 0.4, mw: 0.26, mc: -0.05, o0: 0.78, o1: 0.78 }], 0.4], [1.9, [F.neutro, { ny: 0.05, gx: 0.05, gy: -0.62, np: 0.18, h0: "punho", h1: "punho", b0: 0.5, b1: 0.5, mw: 0.22, mc: -0.14, o0: 0.7, o1: 0.7 }], 0.35]], { w0: [MP0, 1], w1: [M1P, 1] } as any), cam = rosto(TEO, at(1.2), 0.22, 1.42 - 0.07 * tt, { y: -0.06, sobe: -0.06, fov: 40 });
   return sai(c, cam, <><Muro11 /><TeoC c={c} cam={cam} at={at} /></>, { foco: [TX, 1.15, ZM + 0.35], faixa: 0.5, boke: 1.5, sr: 3 }); };
 /** e risca a final */
-const p16 = (c: Ctx): SaidaR => { const { tt } = c, r = sm(0.12, 1.02, tt), Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...PRR)), pt = pontaRisco(r), k = 1.15, m = new THREE.Vector3(...pt).multiplyScalar(k).applyQuaternion(Q).add(new THREE.Vector3(...PRA)), n = new THREE.Vector3(0, 0, 1).applyQuaternion(Q), cima = new THREE.Vector3(0, 1, 0).applyQuaternion(Q), C = new THREE.Vector3(...PRA).addScaledVector(n, 0.62).addScaledVector(cima, -0.2), cam: Cam = { p: [C.x - 0.3, C.y + 0.1, C.z - 0.04], l: [PRA[0] - 0.02, PRA[1] - 0.01, PRA[2]], fov: 36, near: 0.02 }, base = m.clone().addScaledVector(n, 0.13).addScaledVector(cima, -0.07).add(new THREE.Vector3(0.075, 0, 0)), d = base.clone().sub(m).normalize();
-  const at = (u: number): St => teoM(u, [[0, [F.neutro, { gy: -0.7, np: 0.2, h0: "punho", h1: "pinca" }]]], { w0: [MP0, 1], w1: [[base.x + 0.05, base.y - 0.01, base.z + 0.02], 1] } as any);
-  return sai(c, cam, <><Muro11 /><TeoC c={c} cam={cam} at={at} q={1600} pra={<Prancheta p={PRA} r={PRR} s={k} risca={r} />} /><Caneta p={[m.x, m.y, m.z]} q={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d)} s={1.25} c="#ffc42e" /></>, { foco: [m.x, m.y, m.z], faixa: 0.3, boke: 1.1, sr: 1.6, sp: PRA }); };
+const p16 = (c: Ctx): SaidaR => { const { tt } = c, r = sm(0.12, 1.02, tt), Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...PRR)), pt = pontaRisco(r), k = 1.15, m = new THREE.Vector3(...pt).multiplyScalar(k).applyQuaternion(Q).add(new THREE.Vector3(...PRA)), n = new THREE.Vector3(0, 0, 1).applyQuaternion(Q), cima = new THREE.Vector3(0, 1, 0).applyQuaternion(Q), C = new THREE.Vector3(...PRA).addScaledVector(n, 0.62).addScaledVector(cima, -0.2), cam: Cam = { p: [C.x - 0.3, C.y + 0.1, C.z - 0.04], l: [PRA[0] - 0.02, PRA[1] - 0.01, PRA[2]], fov: 36, near: 0.02 }, base = m.clone().addScaledVector(n, 0.07).addScaledVector(cima, -0.075).add(new THREE.Vector3(0.15, 0, 0)), d = base.clone().sub(m).normalize();
+  /* o meio da mão (não o pulso) vai ao corpo da caneta: anda o pulso até bater */const pega = base.clone(), pul = pega.clone(), com = (u: number): St => teoM(u, [[0, [F.neutro, { gy: -0.7, np: 0.2, h0: "punho", h1: "pinca" }]]], { w0: [MP0, 1], w1: [[pul.x, pul.y, pul.z], 1] } as any);
+  for (let i = 0; i < 6; i++) { const s = com(tt), h = naMao(solve(TEO, s.p, s.w), 1, 0.12); pul.add(pega.clone().sub(new THREE.Vector3(...h))); } const at = com;
+  return sai(c, cam, <><Muro11 /><TeoC c={c} cam={cam} at={at} q={1600} pra={<Prancheta p={PRA} r={PRR} s={k} risca={r} />} /><Caneta p={[m.x, m.y, m.z]} q={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d)} s={1.45} c="#ffc42e" /></>, { foco: [m.x, m.y, m.z], faixa: 0.3, boke: 1.1, sr: 1.6, sp: PRA }); };
 
 // ================= 10 · A RODA E O CÍRCULO =================
 /** mesma hora nos dois lados do corte */
