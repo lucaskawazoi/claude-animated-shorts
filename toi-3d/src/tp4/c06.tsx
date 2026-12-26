@@ -51,7 +51,7 @@ const Vaca: React.FC<Omit<QuatroP, "e" | "s">> = (r) => <Quatro e={VACA} s={VS} 
 const MEDO: Cara = { arreg: 0.9, iris: 0.74, sb: 1, si: -0.7, abre: 0.55 };
 
 // ---------------------------------------------------------------- você, com a melancia no colo
-const MELP: PoseP = { m0: [0.13, -0.52, 0.66], m1: [0.13, -0.52, 0.66], h0: "aberta", h1: "aberta", cp: -0.08 };
+const MELP: PoseP = { m0: [0.15, -0.44, 0.72], m1: [0.15, -0.44, 0.72], h0: "solta", h1: "solta", cp: -0.08 };
 const MelNoColo: React.FC<{ s: S; dy?: number; giro?: number }> = ({ s, dy = 0, giro = 0 }) => { const j = solve(HEROI, s.p, s.w), a = mundo(j, 0), b = mundo(j, 1), ry = s.w.ry ?? 0; return <Melancia p={[(a[0] + b[0]) / 2 + 0.05 * Math.sin(ry), (a[1] + b[1]) / 2 + 0.08 + dy, (a[2] + b[2]) / 2 + 0.05 * Math.cos(ry)]} ry={ry} rz={giro} k={0.72} />; };
 const Eu: React.FC<{ c: Ctx; cam: Cam; f: (u: number) => S; q?: number; diz?: [number, number]; seed?: number; mel?: number; giro?: number; vida?: number }> = ({ c, cam, f, q = 1200, diz, seed = 1, mel, giro, vida }) => <><Vivo d={HEROI} at={L(c, f)} t={c.t} t0={c.t - c.tt} cam={cam.p} q={q} seed={seed} diz={diz} vida={vida} />{mel === undefined ? null : <MelNoColo s={f(c.tt)} dy={mel} giro={giro} />}</>;
 
