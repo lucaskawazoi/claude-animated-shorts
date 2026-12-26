@@ -156,7 +156,11 @@ for arq in sorted((Path(__file__).parent / PASTA).glob("c*.py")): exec(compile(a
 en = np.convolve(narr ** 2, np.ones(4800) / 4800, "same"); g = np.clip(np.sqrt(en) / (REF * 0.35), 0, 1); k = int(0.12 * SR); g = np.convolve(g, np.ones(k) / k, "same"); mus *= (10 ** (-5 * g / 20))[:, None]
 fx[:N] *= (10 ** (-(2 + 4.5 * g) / 20))[:, None]  # detalhe cede à palavra; no respiro ele aparece
 
-mix = np.stack([narr, narr], 1) * 1.0 + (fx[:N] + fxh[:N]) * 0.9 + mus
+VOZ, RES = np.stack([narr, narr], 1).astype(np.float32), ((fx[:N] + fxh[:N]) * 0.9 + mus).astype(np.float32)
+if "frases" in OPT:  # --frases=narracao.json ([[a, b, cena, texto], …] no tempo do filme): música e efeito cedem à fala, frase por frase, e sai a medida de cada uma
+    sys.path.insert(0, str(Path.home() / ".local/share/my-hub/topete-ep2/arte-primeiro/ferramentas/som")); from cede import cede, mede
+    FR = {t[:34]: {"a": a - DE, "b": b - DE} for a, b, _, t in json.loads(Path(OPT["frases"]).read_text()) if a >= DE and b <= ATE}; mede(VOZ, RES, FR); RES = cede(VOZ, RES); mede(VOZ, RES, FR)
+mix = VOZ + RES
 # limite macio só no que passa de −1,5 dB depois do ganho
 out = Path(ARGS[0]); tmp = out.with_suffix(".bruto.wav")
 def grava(p, y): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_f32le", str(p)], input=y.astype(np.float32).tobytes(), check=True)

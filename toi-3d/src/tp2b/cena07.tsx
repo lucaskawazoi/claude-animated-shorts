@@ -205,8 +205,8 @@ const p7d = (c: Ctx): SaidaR => { const u = c.tt, t = c.t, cam: Cam = { p: [1.18
   const at = (x: number) => dorme(x, [[0, [F.dormindo, DEITA, { ny: 0.8, np: 0.1, b0: -0.6, b1: -0.6, mr: -0.3 } as any]], [0.1, [F.tedio, DEITA, { ny: -0.5, np: 0.1, o0: 0, o1: 0, mr: -0.4 }], 0.4], [0.75, [F.tedio, DEITA, { ny: 0.75, np: 0.12, o0: 0, o1: 0, mr: -0.5, b0: -0.8, b1: -0.8 } as any], 0.3]]);
   return S(cam, <><QuartoMae t={t}><MaeV c={c} cam={cam} at={at} q={1700} a={() => ({ solta: 0.9 })} /></QuartoMae></>, { luz: <><LuzMae alvo={[0.05, 0.75, -0.7]} luz={0.35} /><SolQ a={[0.03 - 0.16 * k + 0.16 * sm(0.6, 0.9, u), 0.76, -0.84]} f={0.35} i={7} /></>, foco: [0.05, 0.78, -0.8], faixa: 1, boke: 1, vin: 0.5 }); };
 /** 7e · «dormia»: um olho só */
-const p7e = (c: Ctx): SaidaR => { const u = c.tt, t = c.t, cam: Cam = { p: [mix(0.82, 0.78, u), 1.06, -0.52], l: [0.06, 0.755, -0.84], fov: 30 };
-  const at = (x: number) => dorme(x, [[0, [F.tedio, DEITA, { ny: 0.9, np: 0.06, o0: 0, o1: 0, mo: 0, mr: -0.3, bags: 0.6 }]], [0.16, [F.desconfia, DEITA, { ny: 0.92, np: 0.04, o0: 0, o1: 0.62, gx: 0.1, gy: 0.2, mo: 0, mr: -0.35, bags: 0.8 }], 0.12]]);
+const p7e = (c: Ctx): SaidaR => { const u = c.tt, t = c.t, cam: Cam = { p: [mix(0.82, 0.78, u), 1.06, -0.52], l: [0.06, 0.732, -0.835], fov: 30 };
+  const at = (x: number) => dorme(x, [[0, [F.tedio, DEITA, { ny: 1.2, np: 0.06, o0: 0, o1: 0, mo: 0, mr: -0.3, bags: 0.6 }]], [0.16, [F.desconfia, DEITA, { ny: 1.22, np: 0.04, o0: 0, o1: 0.62, gx: 0.1, gy: 0.2, mo: 0, mr: -0.35, bags: 0.8 }], 0.12]]);
   return S(cam, <><QuartoMae t={t}><MaeV c={c} cam={cam} at={at} q={2000} vida={0.2} a={() => ({ solta: 0.95 })} /></QuartoMae></>, { luz: <><LuzMae alvo={[0.05, 0.78, -0.8]} luz={0.4} /><SolQ a={[0.05, 0.78, -0.84]} f={0.2} i={6} /></>, foco: [0.12, 0.8, -0.8], faixa: 0.5, boke: 1.3, vin: 0.45 }); };
 /** 7f · ela pendura o cobertor, prende com a chave inglesa e volta; da porta, ele viu tudo */
 const VARAO: V3 = [-1.33, 2.05, -0.25], CX = 0.4;
