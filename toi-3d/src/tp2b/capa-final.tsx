@@ -28,7 +28,7 @@ const E = (c: Ctx): Saida => {
 };
 const K = 1.2, sD = { p: P0(F.sagaz, both([0.5, 0.9, 0.02], "aberta"), { np: -0.06, ny: -0.1, sh: 0.4, f0: [0.3, 0, 0], f1: [0.3, 0, 0], ag: 0.05 } as any), w: { pos: [0, VIGA - 2.2, 0.12], ry: 0, k: K, w0: [[-0.9, VIGA - 0.07, -0.36], 1], w1: [[0.9, VIGA - 0.07, -0.36], 1], al0: 1.22, al1: 1.22, pa0: 1, pa1: 1 } as World };
 const D = (c: Ctx): Saida => {
-  const cam: Cam = { p: [0, 8.5, 5.0], l: [0, 9.62, 0], fov: 38 }, T = naCabeca(HEROI, solve(HEROI, sD.p, sD.w), [0.03, 0.9, 0.1]), L = F900().map((f) => ({ ...f, b: T }));
-  return N(c, cam, <><EuG c={c} cam={cam.p} q={1400} seed={1} vida={0} at={() => sD} top={{ k: 0.86 }} /><Fitas L={leque(260, [[-16, 8, -16], [16, 20, -8]], T, [0.01, 0.034], 1.4, 0.05)} cam={cam.p} c={OURO} op={0.4} afina={0.8} /><Halo p={T} s={2.2} cam={cam.p} op={0.4} o={2} /></>, { r: 3.4, brilho: 1.6, fios: L, op: 0.4, halo: 0, semAv: true, bus: { q: 420 }, foco: [0, 9, 0.5], faixa: 5, boke: 0.6, vin: 0.05, sat: 0.3, semPulso: false });
+  const cam: Cam = { p: [0, 8.5, 5.0], l: [0, 9.62, 0], fov: 38 }, T = naCabeca(HEROI, solve(HEROI, sD.p, sD.w), [0.03, 0.9, 0.1]), L = F900().filter((_, i) => i % 6 === 0).map((f) => ({ ...f, b: T }));
+  return N(c, cam, <><EuG c={c} cam={cam.p} q={1400} seed={1} vida={0} at={() => sD} top={{ k: 0.86 }} /><Fitas L={leque(110, [[-16, 8, -16], [16, 20, -8]], T, [0.012, 0.034], 1.4, 0.05)} cam={cam.p} c={OURO} op={0.5} afina={0.9} /><Halo p={T} s={1.5} cam={cam.p} op={0.25} o={2} /></>, { r: 3.4, brilho: 0.8, fios: L, op: 0.35, halo: 0, semAv: true, bus: { q: 420 }, foco: [0, 9, 0.5], faixa: 5, boke: 0.6, vin: 0.05, sat: 0.3, semPulso: true });
 };
 export const CAPA: PlanoR[] = [{ id: "capaE", t0: 5, f: E as any }, { id: "capaD", t0: 12, f: D as any }, { id: "fim", t0: 14, f: D as any }];
