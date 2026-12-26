@@ -172,9 +172,9 @@ const p21 = (c: Ctx): SaidaR => { const { t, tt } = c, e = ease("io", (t - 959.9
   return noite(c, cam, <><FioAvo cam={cam} t={t} />{e < 0.5 ? <Ele c={c} cam={cam} q={1100} aceso={0.5} at={(u) => eF(u, [[0, [F.dor, POSEF]], [0.7, [F.esperanca, POSEF, { gy: 0.8, gx: -0.4, ny: -0.2, np: -0.24, sweat: 0.6 }], 0.2]])} /> : null}<Atras c={c} cam={cam} /><AvoE d={AVO_X} at={(u) => avo(u, [[0, [F.nervoso, AV0]]])} t={tt} t0={0} cam={cam.p} q={1300} seed={3} vida={0.6} /><pointLight position={[AV[0] + 0.7, AY + 0.85, AV[2] + 0.2]} color="#ffc64a" intensity={0.8} distance={2.2} /></>,
     { ...semF, r: 2, alvo: e > 0.55 ? La : [0, 9.2, 0.2], foco: e > 0.6 ? La : NO, faixa: mix(1.1, 16, Math.sin(PI * e)), boke: 1.7, borra: { zoom: 0.03 * Math.sin(PI * e) }, ouro: 0.45, bus: e > 0.3 ? null : { q: 500 } }); };
 const AV0: any = { ...both([-0.3, -0.22, 0.5], "punho"), mv: 0.4, gx: 0, sweat: 0, tears: 0, np: 0.02 };
-const OLHOS = (() => { let P: [V3, V3] | null = null; return (): [V3, V3] => (P ??= ((): [V3, V3] => { const s = avo(0, [[0, [F.nervoso, { np: 0.14, cp: 0.09, sh: 0.7 }]]]), J = solve(AVO_X, s.p, s.w), q = (x: number) => naCabeca(AVO_X, J, [x, 0.02, 0.44]); return [q(-0.13), q(0.13)]; })()); })();
+const OLHOS = (() => { let P: [V3, V3] | null = null; return (): [V3, V3] => (P ??= ((): [V3, V3] => { const s = avo(0, [[0, [F.nervoso, { np: 0.14, cp: 0.09, sh: 0.7 }]]]), J = solve(AVO_X, s.p, s.w), q = (x: number) => naCabeca(AVO_X, J, [x, -0.07, 0.47]); return [q(-0.15), q(0.15)]; })()); })();
 /** `k` 0 = mãos no peito, 1 = nos olhos */
-const tampa = (k: number): Partial<World> => { const [a, b] = OLHOS(); return k < 0.02 ? {} : { w0: [a, k], w1: [b, k], pl0: [0.2, 0.1, -0.97], pl1: [-0.2, 0.1, -0.97] }; };
+const tampa = (k: number): Partial<World> => { const [a, b] = OLHOS(); return k < 0.02 ? {} : { w0: [a, k], w1: [b, k], pl0: [-0.8, -0.35, 0.5], pl1: [0.8, -0.35, 0.5] }; };
 const Atras: React.FC<{ c: Ctx; cam: Cam }> = ({ c, cam }) => <group position={[0, SF, 0]}><Margem16 c={c} cam={{ ...cam, p: add3(cam.p, [0, -SF, 0]) }} baixo={() => 1} quem={[12, 19]} q={300} massa={50} /></group>;
 const avo = (u: number, ks: any[], w: Partial<World> = {}): St => ({ p: seq(u, ks), w: { pos: AV, ry: 1.75, ...ABERTO, ...w } });
 /** b16.22 · o que ela vê: os braços dele tremendo */
