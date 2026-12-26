@@ -16,6 +16,10 @@ ACABS = {   # acabamento por época (ep3): 3º campo do pedido
     'tubo1900': (' A genuine-looking antique photograph, warm sepia-toned silver gelatin print, heavy film grain, soft focus, soft vignette, scratches; the only color that is not sepia is the faint blue-white '
                  'glow of the glass tube, like a hand-tinted print. Natural documentary composition, period-accurate clothing. No text, no captions, no watermark, no border.'),
     'gravura': (' A genuine 19th-century wood engraving printed in black ink on aged off-white paper, fine cross-hatching, dramatic light, no color, no text, no caption, no border.'),
+    'pb36': (' A genuine-looking black-and-white documentary photograph from the summer of 1936, printed on matte fiber paper: neutral to slightly warm grey tones, medium film grain, slightly soft, available light, '
+             'plain honest composition, period-accurate American clothing and objects. No text, no captions, no watermark, no border.'),
+    'anos90': (' A genuine-looking ordinary color snapshot from the late 1990s, consumer 35 mm film, slightly faded and warm, a little soft, visible grain, available light. No text, no captions, no watermark, no border, no date stamp.'),
+    'hoje': (' Plain documentary photograph, muted warm sepia-leaning colors, visible film grain, soft vignette, shallow depth of field, available light. No readable text, no captions, no watermark, no border.'),
     'puro': '',
 }
 M = 'the same young woman as in the reference photo (same face, dark hair pinned up, white high-collared shirtwaist blouse)'
@@ -77,5 +81,5 @@ def um(n):
                        env={**__import__('os').environ, 'TAMANHO': '1536x1024', 'MODELO': 'gpt-image-2.5-sunburst'})
     return n, (r.stdout + r.stderr).strip()[-200:]
 
-with ThreadPoolExecutor(4) as ex:
+with ThreadPoolExecutor(6) as ex:
     for n, s in ex.map(um, nomes): print(n, s)

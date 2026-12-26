@@ -7,7 +7,7 @@ D = Path.cwd(); ep = sys.argv[1]; E = D / os.environ.get('ENVIO', 'envio')
 P = json.loads((D / 'plano.json').read_text())
 usados = set()
 for p in P['planos']:
-    for k in ('img',):
+    for k in ('img', 'sprite'):
         if p.get(k): usados.add(p[k])
     usados.update(p.get('viz', []))
     if p.get('acende'): usados.add(p['acende'][1])
@@ -18,7 +18,7 @@ for g in P['segs']:
         usados.add(f"apres/{s['clipe']}.mp4")
         usados.update(s[k] for k in ('dividida', 'janela') if s.get(k))
 if any(g['id'] == 'VINHETA' for g in P['segs']): usados.add('vinheta/vinheta.mp4')
-for f in ['filme.py', ep, 'roteiro.txt', 'plano.json', 'fontes/Montserrat.ttf', 'fontes/PlayfairDisplay.ttf', *sorted(usados)]:
+for f in ['filme.py', ep, 'roteiro.txt', 'plano.json', 'fontes/Montserrat.ttf', 'fontes/PlayfairDisplay.ttf', 'fontes/Kalam-Bold.ttf', 'giz.py', *sorted(usados)]:
     (E / f).parent.mkdir(parents=True, exist_ok=True)
     if not (E / f).exists() or os.path.getmtime(D / f) > os.path.getmtime(E / f): shutil.copy2(D / f, E / f)
 (E / 'som').mkdir(exist_ok=True)

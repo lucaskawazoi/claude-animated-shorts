@@ -10,6 +10,7 @@ Imagem: colagem de arquivo sobre papel bege ou lousa escura, corte seco, zoom le
 import json, math, re, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
+import giz
 
 D = Path(__file__).resolve().parent
 W, H, FPS = 1920, 1080, 30
@@ -135,8 +136,18 @@ def plano():
         for i, (fr, molde, kw) in enumerate(lst):
             kw = dict(kw)
             if 'acende' in kw: kw['acende'] = (acha(kw['acende'][0]) - cortes[i] / FPS, kw['acende'][1])
+            for ch_ in ('passos', 'ang', 'tig'):   # giz e gira: (frase, atraso, …) → segundos absolutos do filme
+                if ch_ in kw: kw[ch_] = [[round(acha(x_[0]) + x_[1], 3), *x_[2:]] for x_ in kw[ch_]]
             if molde in ('numeros', 'grafico'): kw['itens'] = [(acha(it[0]) - cortes[i] / FPS, *it[1:]) for it in kw['itens']]
             planos.append(dict(id=g['id'], molde=molde, a=cortes[i], b=cortes[i + 1], frase=fr, **kw))
+    # a mesma lousa (ou a mesma tigela) em vários planos: cada plano leva a soma dos passos de todos
+    somas = {}
+    for p in planos:
+        for ch_ in ('passos', 'ang', 'tig'):
+            if p.get('nome_q') and ch_ in p: somas.setdefault((p['nome_q'], ch_), []).extend(p[ch_])
+    for p in planos:
+        for ch_ in ('passos', 'ang', 'tig'):
+            if (p.get('nome_q'), ch_) in somas: p[ch_] = sorted(somas[p['nome_q'], ch_], key=lambda x_: x_[0])
     # trilha: take c + a + c emendados (3 s de cruzamento), 18 dB abaixo da voz; mestre a −14 LUFS
     som = D / 'som'
     pecas_m, tot = [], 0.0   # alterna as faixas da pasta som/ (trilha-*.flac) até cobrir o filme, 3 s de cruzamento
@@ -394,6 +405,31 @@ def moldar(p, n):
         q = camera(cache['b'], u, dur, 1.0, 1.03); d = ImageDraw.Draw(q, 'RGBA'); al = int(255 * min(1, u / 0.3))
         d.text((W / 2, H / 2), p['texto'], font=FS(500, 84), fill=(240, 234, 222, al), anchor='mm')
         return q
+    if m == 'giz':         # desenho a giz na lousa, no tempo da fala (recurso novo do ep4); foco = (x, y, zoom inicial, zoom final)
+        q = giz.desenho(p['passos'], p['a'] / FPS + u); fx, fy, z0, z1 = p.get('foco', (0.5, 0.5, 1.0, 1.05)); z = z0 + (z1 - z0) * u / max(dur, 1e-3)
+        w, h = W / z, H / z; x0, y0 = min(max(fx * W - w / 2, 0), W - w), min(max(fy * H - h / 2, 0), H - h)
+        return q.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h))
+    if m == 'gira':        # a chave sobre a rolha, vista de cima, girando de verdade: ang/tig = [(t, graus)] da chave e da tigela
+        if 'b' not in cache:
+            im = img(p['img']); k = p.get('zoom', 1.0) * max(BW / im.width, BH / im.height); cx, cy, r = p['centro']; im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+            X, Y = cx * im.width, cy * im.height; x0, y0 = int(min(max(X - BW / 2, 0), im.width - BW)), int(min(max(Y - BH / 2, 0), im.height - BH)); cache['b'] = im; cache['o'] = (x0, y0); cache['c'] = (X, Y, r * im.width)
+            sp = Image.open(D / p['sprite']).convert('RGBA'); L = cache['c'][2] * p.get('tam', 1.25); sp = sp.resize((round(L), round(L * sp.height / sp.width)), Image.LANCZOS); lado = int(math.hypot(*sp.size)) + 40
+            c = Image.new('RGBA', (lado, lado), (0, 0, 0, 0)); c.alpha_composite(sp, ((lado - sp.width) // 2, (lado - sp.height) // 2)); cache['s'] = c
+        t = p['a'] / FPS + u
+        def valor(ks):
+            if t <= ks[0][0]: return ks[0][1]
+            for (t0, a0), (t1, a1) in zip(ks, ks[1:]):
+                if t < t1: e = (t - t0) / max(t1 - t0, 1e-3); return a0 + (a1 - a0) * e * e * (3 - 2 * e)
+            return ks[-1][1]
+        X, Y, R = cache['c']; b = cache['b'].copy(); at = valor(p['tig']) if p.get('tig') else 0.0
+        if at:   # só a tigela gira: recorte redondo na borda
+            q_ = (int(X - R), int(Y - R), int(X + R), int(Y + R)); d_ = b.crop(q_); g_ = d_.rotate(at, Image.BICUBIC); mk = Image.new('L', d_.size, 0); ImageDraw.Draw(mk).ellipse((3, 3, d_.width - 3, d_.height - 3), fill=255); b.paste(g_, q_[:2], mk.filter(ImageFilter.GaussianBlur(2)))
+        x0, y0 = cache['o']; b = b.crop((x0, y0, x0 + BW, y0 + BH)); X -= x0; Y -= y0
+        a = valor(p['ang']) + 1.3 * math.sin(t * 1.9) + 0.6 * math.sin(t * 3.7 + 1); s_ = cache['s'].rotate(a, Image.BICUBIC)
+        X += R * 0.03 * math.sin(t * 0.8); Y += R * 0.025 * math.cos(t * 0.63); b = b.convert('RGBA')
+        so = Image.new('RGBA', s_.size, (0, 0, 0, 0)); so.putalpha(s_.getchannel('A').filter(ImageFilter.GaussianBlur(R * 0.03)).point(lambda v: int(v * p.get('sombra_f', 0.42))))
+        b.alpha_composite(so, (int(X - s_.width / 2 + R * 0.05), int(Y - s_.height / 2 + R * 0.08))); b.alpha_composite(s_, (int(X - s_.width / 2), int(Y - s_.height / 2)))
+        return camera(vinheta(b.convert('RGB'), 0.4), u, dur, 1.0, p.get('z1', 1.05))
     if m == 'grafico':     # estudo simples: barras que crescem na palavra
         if 'b' not in cache: cache['b'] = vinheta(papel(), 0.18)
         q = camera(cache['b'], u, dur, 1.0, 1.02); d = ImageDraw.Draw(q, 'RGBA')

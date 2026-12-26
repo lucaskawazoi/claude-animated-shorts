@@ -1,5 +1,6 @@
 // Chamado por studio.sh (que abre a janela, o túnel e segura a trava).
 //   studio.sh canal.mjs ler
+//   studio.sh canal.mjs listar   (vídeos do canal, com id, visibilidade e data)
 //   studio.sh canal.mjs renomear "<nome>" "<handle sem @>" <arquivo-descricao.txt>
 //   studio.sh canal.mjs nao-listar
 //   studio.sh canal.mjs avatar|faixa <imagem no notebook> [--ensaio]   (copie a imagem antes para o MESMO caminho no notebook)
@@ -20,10 +21,15 @@ const dorme = (p, ms) => p.waitForTimeout(ms);
 async function canais(para) {
   const p = await ctx.newPage();
   try {
-    await p.goto('https://www.youtube.com/account', { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await p.click('button#avatar-btn', { timeout: 30000 });
-    await p.locator('ytd-compact-link-renderer, yt-list-item-view-model', { hasText: /Switch account|Trocar de conta/ }).first().click({ timeout: 15000 });
-    await p.waitForSelector('ytd-account-item-renderer', { timeout: 20000 });
+    for (let i = 1; ; i++) {   // o menu às vezes não abre (22/12 19h51): até aqui nada mudou, repetir é seguro
+      try {
+        await p.goto('https://www.youtube.com/account', { waitUntil: 'domcontentloaded', timeout: 60000 });
+        await p.click('button#avatar-btn', { timeout: 30000 });
+        await p.locator('ytd-compact-link-renderer, yt-list-item-view-model', { hasText: /Switch account|Trocar de conta/ }).first().click({ timeout: 15000 });
+        await p.waitForSelector('ytd-account-item-renderer', { timeout: 20000 });
+        break;
+      } catch (e) { console.log(`menu da conta, tentativa ${i}:`, linha(e)); if (i === 8) throw e; await dorme(p, 5000); }
+    }
     await dorme(p, 1500);
     const lista = await p.evaluate(() => [...document.querySelectorAll('ytd-account-item-renderer')].map((e) => ({
       arroba: (e.innerText.match(/@\S+/) || [''])[0], nome: e.innerText.split('\n')[0], ativo: !!(e.data && e.data.isSelected) })));
@@ -36,6 +42,17 @@ async function canais(para) {
   } finally { await p.close().catch(() => {}); }
 }
 const ativo = async () => (await canais()).find((c) => c.ativo)?.arroba;
+
+// {titulo, id} dos vídeos do canal, nas abas de longos e de Shorts (22/12: só a de Shorts era lida, e o longo «não existia»)
+async function videos(p) {
+  const achados = [];
+  for (const aba of ['upload', 'short']) {
+    await p.goto(`https://studio.youtube.com/channel/${CANAL}/videos/${aba}`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await dorme(p, 10000);
+    achados.push(...await p.evaluate(() => [...document.querySelectorAll('ytcp-video-row')].map((r) => ({
+      titulo: r.innerText.replace(/\s+/g, ' '), id: (r.querySelector('a#video-title')?.href || '').match(/video\/([\w-]{11})/)?.[1] }))));
+  }
+  return achados;
+}
 
 async function campos(p) {
   return p.evaluate(() => [...document.querySelectorAll('input, textarea, [contenteditable="true"]')].filter((e) => e.offsetParent)
@@ -67,6 +84,7 @@ try {
       console.log('url:', p.url());
       console.log('campos:', JSON.stringify(await campos(p), null, 1));
     }
+    if (modo === 'listar') for (const v of await videos(p)) console.log('VIDEO', v.id, v.titulo.slice(0, 260));
     if (modo === 'renomear') {
       const [nome, handle, arqDesc] = resto;
       const desc = readFileSync(arqDesc, 'utf8').trim();
@@ -221,9 +239,9 @@ try {
     if (modo === 'enviar') {   // studio.sh canal.mjs enviar <arquivo NO NOTEBOOK> <título> <descrição.txt> <HH:MM de Brasília | agora> [--ensaio]
       const [arq, titulo, arqDesc, hora, ensaio] = resto;
       const desc = readFileSync(arqDesc, 'utf8').trim();
-      await p.goto(`https://studio.youtube.com/channel/${CANAL}/videos/short`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await dorme(p, 10000);
-      const linhas = await p.evaluate(() => [...document.querySelectorAll('ytcp-video-row')].map((r) => r.innerText.replace(/\s+/g, ' ')));
-      if (linhas.some((l) => l.includes(titulo.slice(0, 35)))) throw new Error('o Studio já tem um vídeo com este título; não envio outro');
+      const jaTem = await videos(p);
+      console.log('vídeos no Studio:', jaTem.length, JSON.stringify(jaTem.slice(0, 3).map((v) => [v.id, v.titulo.slice(0, 60)])));
+      if (jaTem.some((v) => v.titulo.includes(titulo.slice(0, 35)))) throw new Error('o Studio já tem um vídeo com este título; não envio outro');
       await p.goto(`https://studio.youtube.com/channel/${CANAL}/videos/upload?d=ud`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await dorme(p, 9000);
       const cdp = await ctx.newCDPSession(p);
       const { root } = await cdp.send('DOM.getDocument', { depth: 1 });
@@ -273,8 +291,7 @@ try {
         if (ensaio) { console.log('ENSAIO: parei antes de Schedule (rascunho fica no Studio)'); }
         else { await p.locator('#done-button').click(); await p.waitForFunction(() => /Video scheduled/.test(document.body.innerText), null, { timeout: 90000 }); console.log('PROGRAMADO'); }
       }
-      await p.goto(`https://studio.youtube.com/channel/${CANAL}/videos/short`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await dorme(p, 10000);
-      const id = await p.evaluate((t) => ([...document.querySelectorAll('ytcp-video-row')].find((r) => r.innerText.replace(/\s+/g, ' ').includes(t))?.querySelector('a#video-title')?.href || '').match(/video\/([\w-]{11})/)?.[1], titulo.slice(0, 35));
+      const id = (await videos(p)).find((v) => v.titulo.includes(titulo.slice(0, 35)))?.id;
       console.log('ID_YOUTUBE=' + (id || '?'));
     }
     codigo = 0;
