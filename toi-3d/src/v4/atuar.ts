@@ -192,12 +192,16 @@ export const solve = (d: Def, p: Pose, w: World): J => {
     // mão na frente da barriga ou do peito: o cotovelo abre para fora e um pouco para a frente, senão o braço some dentro da roupa («boneco sem braço»)
     const fr = pl ? 0 : cl((m[2] - 0.2) / 0.25) * cl((0.12 - m[0]) / 0.3) * cl((0.5 - m[1]) / 0.4), pole = (pl ? V(...pl) : V(s * (0.55 + e), -0.75 + 0.35 * e, -0.45).lerp(V(s * 0.95, -0.42, 0.3), fr)).applyQuaternion(qc); let [E, Wd] = ik2(S, H, br, br, pole); H = H.clone();
     // a mão nunca entra na cabeça nem no tronco: escorrega para fora da superfície (era o «boneco sem mão»)
-    for (let it = 0; it < 4; it++) {
+    const solta = (b: number, po: THREE.Vector3) => { for (let it = 0; it < 4; it++) {
       const hk = d.hand ?? 1, palm = Wd.clone().addScaledVector(Wd.clone().sub(E).normalize(), 0.09 * hk), D = palm.clone().sub(head), R = 0.5 * d.headK + 0.085 * hk, L = D.length(); let ps = 0, dir = D;
       if (L < R - 2e-3) { dir = D.addScaledVector(V(0, 0, 1).applyQuaternion(qh), 0.3 * R).normalize(); ps = R - L; }
       else { const ax = neck.clone().sub(pel), u = Math.max(0, Math.min(1, palm.clone().sub(pel).dot(ax) / ax.lengthSq())), rr = d.girth * (u < 0.55 ? 0.425 : 0.425 - 0.42 * (u - 0.55)) * (1 + (d.pessoa?.folga?.(u) ?? 0)), Dt = palm.clone().sub(pel.clone().addScaledVector(ax, u)).applyQuaternion(qc.clone().invert()), e = Math.hypot(Dt.x / rr, Dt.z / (rr * d.depth)); if (Math.abs(Dt.y) < 0.12 && e < 1) { ps = (1 - e) * rr * (Math.abs(Dt.z) > Math.abs(Dt.x) ? d.depth : 1) + 0.01; dir = V(Dt.x, 0, Dt.z + (Dt.z >= -0.02 ? 0.12 : -0.12) * rr).normalize().applyQuaternion(qc); } }
-      if (ps <= 0) break; H.addScaledVector(dir, ps); [E, Wd] = ik2(S, H, br, br, pole);
-    } sho.push(S); elb.push(E); wri.push(Wd);
+      if (ps <= 0) break; H.addScaledVector(dir, ps); [E, Wd] = ik2(S, H, b, b, po);
+    } };
+    solta(br, pole);
+    // o braço curto atravessava a cabeça grande e a manga saía pela bochecha ou pela testa: quanto mais fundo ele entra, mais comprido e aberto para o lado fica, e dá a volta na cabeça (26/12)
+    if (!pl && !(i ? w.al1 : w.al0)) { const P = V(0, 0, 0); let e = 0; for (let q = 3; q < 16; q++) { if (q < 8) P.lerpVectors(S, E, q / 8); else P.lerpVectors(E, Wd, q / 8 - 1); e = Math.max(e, (0.5 * d.headK - P.distanceTo(head)) / d.aR); } const k = sm(0.2, 1.3, e); if (k > 0) { const b = br * (1 + 0.5 * k), po = pole.clone().lerp(V(s * 0.8, -0.59, -0.13).applyQuaternion(qc), k); [E, Wd] = ik2(S, H, b, b, po); solta(b, po); } }
+    sho.push(S); elb.push(E); wri.push(Wd);
     const f = i ? p.f1 : p.f0, ko = i ? p.k1 : p.k0, wf = i ? w.wf1 : w.wf0, HJ = pel.clone().add(V(s * d.hip, 0.02, 0).applyQuaternion(qp));
     let A = V(s * (d.hip * 1.06 + f[0] * d.leg), d.foot + f[1] * d.leg, f[2] * d.leg); if (wf && wf[1] > 0) A = A.lerp(V(...wf[0]).applyMatrix4(inv), wf[1]);
     const [K, Ad] = ik2(HJ, A, d.leg * 0.51, d.leg * 0.51, V(s * ko, 0.12, 1).applyQuaternion(Q(0, p.py * 0.5, 0))); hipJ.push(HJ); kne.push(K); ank.push(Ad);
