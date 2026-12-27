@@ -13,8 +13,8 @@ from pathlib import Path
 EP = Path('/home/lucaskawazoi/.local/share/my-hub/sacred-signal/ep4')
 MOTOR = EP / 'ferramentas'   # cópia de studio.sh + canal.mjs (o worktree da sessão pode ser apagado antes de terça)
 CAL = Path('/home/lucaskawazoi/.local/share/my-hub/fourthwatch-producao/calendario.md')
-VIDEO, CAPA, CORTE, DESC = EP / 'tfw4.mp4', EP / 'capa-ep4.jpg', EP / 'tfw4-corte-revisao.mp4', EP / 'descricao-ep4.txt'
-TITULO = 'Nikola Tesla Said The Years You Wasted Are Not Gone — And Explained How God Gives Them Back'
+VIDEO, CAPA, CORTE, DESC = EP / 'tfw4.mp4', EP / 'capa-ep4-nova.jpg', EP / 'tfw4-corte-revisao.mp4', EP / 'descricao-ep4-nova.txt'   # título, capa e descrição novos: Lucas na Ilha TFW4, 27/12, «Sim: capa e título novos»
+TITULO = 'Nikola Tesla Said God Restores The Years You Wasted — Do This As 2027 Begins'
 SAI = '2026-12-29T21:00:00-03:00'
 DONA, ORQ = 'f269e818', ''   # 23/12 01h01, Lucas «Sim 1»: a Central f269e818 ficou com o canal; ORQ vazio para ela não receber em dobro
 NB = ['ssh', '-i', str(Path.home() / '.ssh/id_canais_notebook'), '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15',
@@ -22,6 +22,7 @@ NB = ['ssh', '-i', str(Path.home() / '.ssh/id_canais_notebook'), '-o', 'BatchMod
 os.environ['CLAUDE_CODE_SESSION_ID'] = 'f269e818-8cbf-5f70-81bc-5d8f4a6d154e'   # comentário do Lucas na mesa vai à Central
 os.environ['PATH'] = f"{Path.home()}/.bun/bin:{Path.home()}/.local/bin:/usr/local/bin:/usr/bin:/bin"
 SECO = bool(os.environ.get('SECO'))
+HUB = Path('/home/lucaskawazoi/development/my-hub')
 ILHA = ['ilha', 'postar', '--codigo', 'TFW4', '--canal', 'the-fourth-watch', '--titulo', TITULO]
 
 
@@ -41,7 +42,7 @@ def mesa():
     r = sh(*ILHA, '--arquivo', CORTE, '--rotulo', 'Corte de revisão', '--arquivo', CAPA, '--rotulo', 'Capa', '--mesa', '--sai', SAI,
            '--etapa', 'programado', '--texto', 'Sai amanhã, terça, às 21h00, no The Fourth Watch. O corte tem 2 min 42 s, só com partes que você ainda não viu do filme '
            'de 17 min: os dois na varanda, a virada da chave, os quatro homens na neblina, a volta para casa, a conta dos anos e o fim, que diz o que é fato e o que é inventado. '
-           'Conferido no filme inteiro: a fala bate com o roteiro, nada trava e o volume está no padrão. Se estiver bom, não precisa fazer nada.')
+           'Conferido no filme inteiro: a fala bate com o roteiro, nada trava e o volume está no padrão. Capa e título são os novos, que você escolheu no domingo. Se estiver bom, não precisa fazer nada.')
     print(r.stdout[-300:], r.stderr[-300:])
     if r.returncode: avisar(DONA, f'👉 preciso de: resolver. TFW4: a mesa FALHOU ({r.stderr[-150:]}); sem mesa o envio de terça não sai. Postar à mão.'); return 2
     if not SECO: (EP / 'mesa-feita.txt').write_text(f'{datetime.now()}')
@@ -128,10 +129,17 @@ def conferir():
         avisar(DONA, f'👉 preciso de: resolver. TFW4 não está público às 21h10 ({url or "sem id"}). Conferir o Studio.'); return 7
     t = CAL.read_text()
     t2 = re.sub(r'^\| 4 \| ter 29/12 21h00 \|.*$',
-                f'| 4 | ter 29/12 21h00 | sáb 26/12 (sessão 985b2589) | The Years You Wasted Are Not Gone (prometeu no fim o ep5: three, six and nine) | {url} |', t, flags=re.M)
+                f'| 4 | ter 29/12 21h00 | sáb 26/12 (sessão 985b2589) | God Restores The Years You Wasted (prometeu no fim o ep5: three, six and nine) | {url} |', t, flags=re.M)
     if SECO: print('SECO calendário:', t2 != t)
     else: CAL.write_text(t2)
     sh(*ILHA, '--silencioso', '--etapa', 'no-ar', '--texto', f'No ar: {url}')
+    # como os episódios 1 a 3 (sessão 765e3790, 27/12): idioma, etiquetas, playlist e tela final com o ep1 nos últimos 9 s
+    r = sh('bun', EP / 'depois.ts', vid, ler=True) if not SECO else sh('bun', EP / 'depois.ts', vid)
+    print(r.stdout[-300:], r.stderr[-300:]); faltou = [] if r.returncode == 0 else ['idioma, etiquetas e playlist (bun depois.ts)']
+    r = sh('env', 'INICIO=17:21:00', HUB / 'scripts/tela-final-youtube.sh', '@FourthWatchStories', vid, 'Waking Up At 3 AM', timeout=1500)
+    print(r.stdout[-400:], r.stderr[-300:])
+    if r.returncode or ('SALVO' not in r.stdout and not SECO): faltou.append('tela final (INICIO=17:21:00 scripts/tela-final-youtube.sh)')
+    if faltou: avisar(DONA, f'👉 preciso de: resolver. TFW4 está no ar, mas faltou: {"; ".join(faltou)}. Pasta {EP}, vídeo {vid}.')
     avisar(DONA, f'ℹ️ só para saber: TFW4 no ar: {url} (calendário atualizado).'); avisar(ORQ, f'The Fourth Watch, episódio 4 no ar: {url}')
     return 0
 

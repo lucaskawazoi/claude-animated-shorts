@@ -14,3 +14,6 @@ Relógios: `tfw4-mesa` (seg 28/12 21h), `tfw4-enviar` (ter 29/12 19h45 e 20h15),
 Segurar: vetar na Ilha ou `systemctl --user stop tfw4-enviar.timer`. Código no ramo `fourthwatch/tfw4` do claude-animated-shorts (`grace/sacred/` e `ep4-apoio/`).
 
 «Joel» no trecho p58 do Nathan: o Kling disse «Joyal»; a palavra foi trocada pela da narração (373,58 s do `voz/voz.mp3`, mesma voz). O som sem a troca está em `apres/p58-eric-original.mp3`.
+
+**Pacote final (Lucas, Ilha TFW4, 27/12: «Sim: capa e título novos»):** «Nikola Tesla Said God Restores The Years You Wasted — Do This As 2027 Begins», `capa-ep4-nova.jpg`, `descricao-ep4-nova.txt`. A capa e a descrição antigas ficam só de registro.
+Depois de público, `tfw4.py conferir` roda `depois.ts` (idioma, etiquetas, playlist) e a tela final apontando para o ep1. Mudou a duração do filme: troque o `INICIO=17:21:00` e os capítulos.
