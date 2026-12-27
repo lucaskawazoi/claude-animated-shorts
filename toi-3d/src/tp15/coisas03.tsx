@@ -1,11 +1,11 @@
 // Coisas da cena 3 (e da 10): maçanetas, a bolsa da avó, a porta da padaria, presente, convite, boné, poste.
 import React from "react";
 import * as THREE from "three";
-import { Caixa, Cano, Copias, P, Torno, geo, superficie } from "../pecas/formas";
+import { Caixa, Cano, P, Torno, geo, superficie } from "../pecas/formas";
 import { PaoFrances } from "../pecas/lojas/padaria";
 import { ChapeuFesta } from "../v4/festa-l2";
 import { desenho } from "../v4/malha";
-import { PI, V3, mix, rnd } from "../v4/num";
+import { PI, V3, rnd } from "../v4/num";
 export const esf = () => geo("tp15-esf", () => new THREE.SphereGeometry(0.5, 40, 28));
 type L = { p?: V3; r?: V3; s?: number };
 /** chapéu de papel na cabeça (vai em `cabeca`): um pouco à frente do cabelo, torto */
@@ -34,4 +34,3 @@ export const Bone15: React.FC<L & { c?: string }> = ({ p, r, s = 1, c = "#e8453b
 export const Poste15: React.FC<{ p: V3; k?: number; bal?: number }> = ({ p, k = 0, bal = 0 }) => <group position={p} rotation={[k * 0.6, 0, k]}><Torno pts={[[0, 0], [0.16, 0], [0.16, 0.1], [0.1, 0.16], [0.075, 0.5], [0.05, 0.6], [0.045, 3.1], [0, 3.1]]} rd={0.02} m="ferro" c="#3f6a72" o={{ gasto: 0.7 }} /><Cano pts={[[0, 2.9, 0], [0, 3.35, 0.02], [0, 3.5, 0.3], [0, 3.38, 0.55]]} d={0.05} m="ferro" c="#3f6a72" /><group position={[0, 3.38, 0.55]} rotation={[bal, 0, bal]}><Torno pts={[[0, 0], [0.05, 0], [0.06, -0.05], [0.2, -0.17], [0.21, -0.2], [0, -0.17]]} rd={0.01} m="esmalte" c="#3f6a72" /><P geo={esf()} p={[0, -0.2, 0]} s={0.16} m="vidroFosco" c="#fff6d8" /></group></group>;
 /** saco de pão com as bisnagas de fora. Zero no fundo; 0,34 de altura */
 export const SacoPao15: React.FC<L> = ({ p, r, s = 1 }) => <group position={p} rotation={r} scale={s}><P geo={superficie("tp15-saco", (u, v) => { const a = u * 2 * PI, q = (x: number) => Math.sign(x) * Math.abs(x) ** 0.55, k = 0.94 + 0.08 * v + 0.018 * Math.sin(a * 5 + v * 6); return [0.095 * k * q(Math.cos(a)), 0.27 * v + (v > 0.95 ? 0.012 * Math.sin(a * 22) : 0), 0.065 * k * q(Math.sin(a))]; }, 90, 18)} m="papel" c="#e2b27a" traco o={{ lado: THREE.DoubleSide }} />{[0, 1, 2, 3].map((i) => <group key={i} position={[-0.05 + 0.034 * i, 0.26 + 0.03 * (i % 2), 0.012 * (i % 2 ? 1 : -1)]} rotation={[0.08 * (i - 1.5), 0, PI / 2 + 0.12 * (i - 1.5)]}><PaoFrances s={1.25} /></group>)}</group>;
-void Copias; void mix;

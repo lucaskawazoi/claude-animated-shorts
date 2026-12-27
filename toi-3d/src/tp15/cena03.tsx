@@ -5,7 +5,7 @@ import type { SaidaC } from "../cidade/cena";
 import { ancora } from "../cidade/mapa";
 import { CasaSolta } from "../cidade/lugares/casa-dele";
 import { PADEIRO } from "../cidade/moradores";
-import { AVO, DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
+import { DUDA, HEROI, LIA, TEO, TURMA } from "../elenco/gente";
 import { VOCE } from "../elenco/heroi";
 import { IRMA } from "../elenco/lia";
 import { AvoE } from "../elenco/objetos-adultos";
@@ -22,14 +22,10 @@ import { IDADE, raizDe } from "./familia";
 import { BoloVinte, CABECEIRA, CADEIRAS, CAM_G, CHAO_Q, CadeirasFerro, ChapeusQ, MESA_Q, QUINTAL, SOL_Q, noQuintal } from "./quintal";
 import { RUAP, naRua } from "./rua";
 import { cena, dito, fala } from "./tempo";
-import { Eu, P0, SENTA, TAMPO, jantar, maoDe, type Cam, type Ctx } from "./util";
+import { Eu, P0, SENTA, jantar, maoDe, type Cam, type Ctx } from "./util";
 
 type AtW = { p: any; w: any };
 const golpe = (u: number, em: number, d = 0.5, f = 30) => (u < em ? 0 : Math.exp(-(u - em) / (d / 3)) * Math.sin((u - em) * f));
-/** a avó andando: passinho curto */
-const andaAvo = (ph: number): PoseP => ({ f0: [0, -0.02, 0.05 * Math.sin(ph)], f1: [0, -0.02, -0.05 * Math.sin(ph)] } as any);
-void andaAvo;
-
 /** os três saem de casa; atrás, o ferro bate: a luz do vão no chão fecha, e o poste treme */
 const a = (c: Ctx): SaidaC => { const u = c.tt, bate = dito("03a", "quebra") + 0.05, x = 1.95 + 0.52 * u, t = golpe(u, bate, 0.9, 38), pulo = u > bate ? 0.05 * Math.max(0, Math.sin(PI * cl((u - bate) / 0.22))) : 0, fecha = ease("in", cl((u - bate + 0.7) / 0.7)), cam: Cam = { p: [6.1 + 0.2 * u, 0.94, 0.8], l: [2.6 + 0.4 * u, 0.92 + 0.02 * t, 1.12], fov: 33 };
   const viu = sm(bate + 0.35, bate + 0.6, u);
@@ -101,7 +97,6 @@ const lq = (c: Ctx): SaidaC => { const u = c.tt, entra = ease("out", cl((u - 0.1
     <BoloVinte p={[0.17, Y, z - 0.42]} s={0.66} ry={2.16} falta={4} aceso={0} velas={0} /><AvoE t={u} t0={0} cam={cam.p} seed={3} at={() => ({ p: P0(F.sorriso, { mc: 0.15, h0: "aberta", h1: "aberta", np: 0.1, cp: 0.14 * entra * (1 - sm(1.0, 1.4, u)), gy: -0.2 }), w: { pos: [-0.17, 0, mix(1.5, 0.66, entra)], ry: PI, w0: [[0.4, Y + 0.03, z - 0.3], 1 - sm(1.0, 1.3, u)], w1: [[-0.07, Y + 0.03, z - 0.3], 1 - sm(1.0, 1.3, u)] } as any })} />
     {/* pote, ovo e garrafa, para a geladeira ter dono */}<P geo={esf()} p={[-0.42, Y + 0.05, -0.2]} s={[0.1, 0.12, 0.1]} m="louca" c="#ffe9c4" /><P geo={esf()} p={[-0.43, Y + 0.05, -0.34]} s={[0.1, 0.12, 0.1]} m="louca" c="#ffd9b0" /><Cano pts={[[0.45, Y, -0.24], [0.45, Y + 0.24, -0.24]]} d={0.09} m="vidro" c="#ffffff" /><Cano pts={[[0.45, Y + 0.22, -0.24], [0.45, Y + 0.33, -0.24]]} d={0.045} m="esmalte" c="#5a83f2" />
     {/* a porta, que fecha */}<group position={[0.6, 0, -0.06]} rotation={[0, -mix(1.75, 0, fecha), 0]}><Caixa s={[1.2, 1.7, 0.07]} p={[-0.6, 0.85, 0.04]} m="plastico" c={BR} />{[0.35, 0.8, 1.2].map((y) => <Caixa key={y} s={[1.0, 0.1, 0.1]} p={[-0.6, y, -0.04]} m="plastico" c="#d8ecf5" />)}</group></group>, { semMesa: false, cadeiras: ["avo", "vo"], foco: [0, 0.95, mix(1.2, 0.0, entra)], faixa: 0.7, exp: 1 - 0.97 * sm(0.8, 1, fecha), k: 1 - 0.95 * sm(0.7, 1, fecha) } as any); };
-void AVO; void TAMPO;
 /** a calçada da padaria: a nossa porta na frente da dela, que olha para o oeste */
 const PADARIA = { cidade: true, hora: 15.5, lugar: ancora([-94.3, 0.14, 24], -PI / 2), sem: ["passeio"], semGente: ["mercado"] };
 const PAD = { ...RUAP, hora: 9.5 };
