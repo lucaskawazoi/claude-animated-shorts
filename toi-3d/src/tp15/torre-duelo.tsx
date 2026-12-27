@@ -15,7 +15,8 @@ import { VO, XICARA, type Joga } from "./familia";
 import { C2, atP } from "./duelo-patio";
 import { FRENTE, JANELA15, MESA15, PAT, RAIZ_P, TAMPO_P, TOMBO, naTorre, noPatio } from "./patio";
 import { AVO } from "../elenco/gente";
-import { Eu, FORCA, P0, SENTA, maoDe, punho, semSombra, type At, type Cam, type Ctx } from "./util";
+import { NaMao } from "../pecas/arte";
+import { Eu, FORCA, P0, SENTA, maoDe, punho, type At, type Cam, type Ctx } from "./util";
 
 /** do desenho do pátio (direita = +x, lente em +z) para este (direita = a torre, −z; lente em +x) */
 export const gira = (p: V3): V3 => [p[2], p[1], -p[0]];
@@ -37,7 +38,7 @@ export const punhoT = (cai = 0): V3 => gira(punho(OL, cai));
 export const EleT: React.FC<{ c: Ctx; cam: Cam; cai?: number; j?: J; forca?: number }> = ({ c, cam, cai = 0, j = {}, forca = 1 }) => <Eu d={HEROI} c={c} cam={cam} seed={1} at={atT(cai, { ...j, pose: { ...FORCA(c.tt, forca), h0: "punho", ...j.pose } })} />;
 
 /** a mão da torre dentro da dele, como a da avó: os três dedos dobram pela ponta do peitoril, do lado da lente, e o polegar passa por cima. `cai` = tombo da torre 0..1 */
-export const DedosT: React.FC<{ cai?: number; s?: number; c?: string }> = ({ cai = 1, s = 1, c = "#fff4ea" }) => { const a = TOMBO * cai, x = JANELA15.x - 152.2 + (JANELA15.w + 0.28) / 2 + 0.012, q = (dentro: number, alto: number): V3 => naTorre(x, JANELA15.peitoril + alto, a, JANELA15.fora - dentro); return <Traco.Provider value={0.013 * s}><group ref={(g) => semSombra(g)}>{[-1, 0, 1].map((i) => <TM key={i} geo={GEO.sphL} c={c} mk="skin" p={q(0.012 - 0.01 * Math.abs(i), i * 0.044 - 0.012)} r={[a - 0.05 * i, -0.1, 0]} s={[0.056, 0.048, 0.15]} />)}<TM geo={GEO.sphL} c={c} mk="skin" p={[x - 0.045, ...(q(0.0, 0.088).slice(1) as [number, number])]} r={[a, 0.5, 0]} s={[0.05, 0.044, 0.12]} /></group></Traco.Provider>; };
+export const DedosT: React.FC<{ cai?: number; s?: number; c?: string }> = ({ cai = 1, s = 1, c = "#fff4ea" }) => { const a = TOMBO * cai, x = JANELA15.x - 152.2 + (JANELA15.w + 0.28) / 2 + 0.012, q = (dentro: number, alto: number): V3 => naTorre(x, JANELA15.peitoril + alto, a, JANELA15.fora - dentro); return <NaMao><Traco.Provider value={0.0085 * s}><group>{[-1, 0, 1].map((i) => <TM key={i} geo={GEO.sphL} c={c} mk="skin" p={q(0.012 - 0.01 * Math.abs(i), i * 0.044 - 0.012)} r={[a - 0.05 * i, -0.1, 0]} s={[0.056, 0.048, 0.15]} />)}<TM geo={GEO.sphL} c={c} mk="skin" p={[x - 0.045, ...(q(0.0, 0.088).slice(1) as [number, number])]} r={[a, 0.5, 0]} s={[0.05, 0.044, 0.12]} /></group></Traco.Provider></NaMao>; };
 /** o gato largado no antebraço, junto do cotovelo */
 export const GatoT: React.FC<{ t: number; s?: number } & Partial<React.ComponentProps<typeof GatoDorme>>> = ({ t, s = 0.17, ...r }) => <GatoDorme p={[0.2, TAMPO_P + 0.1, 0.4]} r={[0, PI / 2, 0]} s={s} t={t} {...r} />;
 /** a avó no banco dela, atrás dele, de xícara na mão */

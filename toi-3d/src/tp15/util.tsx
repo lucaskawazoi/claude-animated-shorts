@@ -6,14 +6,15 @@ import { GEO, TM, Traco, desenho } from "../v4/malha";
 import type { Cam, Ctx, Saida } from "../v4/palco";
 import { Vivo } from "../v4/palco";
 import type { Def, PoseP, World } from "../v4/atuar";
-import { solve } from "../v4/atuar";
+import { REST, solve } from "../v4/atuar";
 import { P0, SENTA, mundo, type At } from "../v4/util-l2";
-import { PI, V3, sm } from "../v4/num";
+import { PI, V3, mix, sm } from "../v4/num";
 import { LuzCozinha } from "../pecas/cozinha/luz";
 import { Cozinha } from "../pecas/cozinha/sala";
 import { CadeiraCozinha, MesaNua } from "../pecas/cozinha/mesa";
 import { TAMPO } from "../pecas/cozinha/planta";
 import { P, superficie } from "../pecas/formas";
+import { NaMao } from "../pecas/arte";
 export { P0, SENTA, TAMPO, PI };
 export type { At, V3, Cam, Ctx, Saida };
 
@@ -30,12 +31,11 @@ export const joga = (lado: 1 | -1, o: V3, cai: number, y: number, m: { dx?: numb
 export const JOGA = (lado: 1 | -1): PoseP => ({ ...SENTA, pit: QUEDA.pit, [lado < 0 ? "h1" : "h0"]: "punho" });
 /** a cara de quem faz força: boca fechada e torta, gota, topete em pé; sem dente em grade (gestora, 27/12). `k` 0..1 = quanto */
 export const FORCA = (u: number, k = 1): PoseP => ({ ...F.determinado, o0: 0.62, o1: 0.44, la: 0.75, mc: -0.28, ms: 0.55, mw: 0.5, a0: -0.75, a1: -0.55, b0: -0.4, b1: -0.15, blush: 0.75 * k, sweat: 0.8 * k, sh: 0.45 * k, tu: -0.3 * k, np: -0.1, nr: 0.05 * k * Math.sin(u * 23), hx: 0.007 * k * Math.sin(u * 41) });
-/** dedo desenhado por fora do boneco: a pele do boneco não pega sombra, a peça solta pega e fica cinza ao lado dela */
-export const semSombra = (g: THREE.Group | null) => { g?.traverse((o) => { o.receiveShadow = false; }); };
 /** os dedos de um por cima da mão do outro, para as duas mãos não lerem como um punho só: quatro dedos de quem está à esquerda (`c1`) passam pela frente; o polegar de quem está à direita (`c2`) fecha por cima */
 export const Aperto: React.FC<{ o: V3; cai: number; c1?: string; c2?: string; anel?: boolean; s?: number }> = ({ o, cai, c1 = "#ffece4", c2 = "#fff4ea", anel, s = 1 }) => { const q = punho(o, cai), d = new THREE.Vector3(q[0] - o[0], q[1] - o[1], q[2] - o[2]).normalize(), Q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
   const f = s * (1 - sm(0.35, 0.6, Math.abs(cai))); if (f < 0.02) return null; // deitadas, a de quem ganha já fica por cima
-  return <Traco.Provider value={0.013 * s}><group position={[q[0], q[1], q[2]]} quaternion={Q} scale={f}><group ref={(g) => semSombra(g)} position={[0, 0.05, 0.012]}>{[0, 1, 2, 3].map((i) => <TM key={i} geo={GEO.sphL} c={c1} mk="skin" p={[0.022 - 0.004 * i, 0.044 - 0.0275 * i, 0.066 - 0.004 * Math.abs(i - 1.5)]} r={[0, 0.25, -0.12]} s={[0.092, 0.034, 0.046]} />)}{anel ? <TM geo={GEO.tor} c="#ffc83a" p={[-0.012, 0.044 - 0.0275 * 2, 0.07]} r={[0, PI / 2, 0]} s={[0.046, 0.036, 0.05]} ol={0.5} /> : null}<TM geo={GEO.sphL} c={c2} mk="skin" p={[-0.004, 0.078, 0.046]} r={[0.35, 0, 1.15]} s={[0.044, 0.094, 0.046]} /></group></group></Traco.Provider>; };
+  // `NaMao`: a pele e o contorno do boneco; peça solta sem isso sai como cenário (bege, com sombra e sem traço), e os dedos leem como pedrinhas
+  return <NaMao><Traco.Provider value={0.0085 * s}><group position={[q[0], q[1], q[2]]} quaternion={Q} scale={f}><group position={[0, 0.03, 0.012]}>{[0, 1, 2, 3].map((i) => <TM key={i} geo={GEO.capo} c={c1} mk="skin" p={[0.018 - 0.005 * i, 0.044 - 0.0285 * i, 0.062 - 0.003 * Math.abs(i - 1.5)]} r={[0, 0.3, PI / 2 - 0.1 - 0.04 * i]} s={[0.034, 0.047 - 0.003 * i, 0.04]} />)}{anel ? <TM geo={GEO.tor} c="#ffc83a" p={[-0.012, 0.044 - 0.0285 * 2, 0.064]} r={[0, PI / 2 + 0.3, 0]} s={[0.046, 0.038, 0.06]} ol={0.6} /> : null}<TM geo={GEO.capo} c={c2} mk="skin" p={[-0.002, 0.082, 0.04]} r={[0.35, 0, 1.15]} s={[0.036, 0.044, 0.038]} /></group></group></Traco.Provider></NaMao>; };
 const xadrez = (c: string) => desenho("tp15-xadrez" + c, 0.46, 0.3, 900, (g) => { g.fillStyle = "#fff8ec"; g.fillRect(-0.3, -0.2, 0.6, 0.4); g.fillStyle = c; g.globalAlpha = 0.55; for (let i = -6; i < 7; i++) { g.fillRect(i * 0.05, -0.2, 0.025, 0.4); g.fillRect(-0.3, i * 0.05, 0.6, 0.025); } g.globalAlpha = 1; g.strokeStyle = c; g.lineWidth = 0.008; g.strokeRect(-0.222, -0.142, 0.444, 0.284); });
 /** o pano de prato embaixo das mãos, xadrez como a cortina da pia */
 export const Pano: React.FC<{ p: V3; ry?: number; c?: string }> = ({ p, ry = 0, c = "#d8344a" }) => <P geo={superficie("tp15-pano", (u, v) => { const x = (u - 0.5) * 0.46, z = (v - 0.5) * 0.3; return [x + 0.012 * Math.sin(v * 9), 0.006 + 0.004 * Math.sin(u * 17 + v * 5) + 0.004 * Math.cos(v * 13), z + 0.01 * Math.sin(u * 7)]; }, 48, 32, 0.004)} p={p} r={[0, ry, 0]} m="toalha" o={{ map: xadrez(c) }} />;
@@ -44,3 +44,5 @@ export const Eu: React.FC<{ d: Def; at: At; c: Ctx; cam: Cam; q?: number; seed?:
 /** onde está a mão `i` */
 export const maoDe = (d: Def, s: { p: any; w: World }, i: 0 | 1, dy = 0): V3 => mundo(solve(d, s.p, s.w), i, dy);
 export const junto = (...ps: PoseP[]) => P0(...ps);
+/** de uma cara para a outra sem estalo: `w` 0..1 (use `sm(t0, t0 + 0.2, u)`), o que faltar num dos lados vem de `base` (no duelo, `FORCA(u)`), senão do repouso. Troca seca com `k > 0.9 ? A : B` o conferidor `caras.tsx` pega. */
+export const muda = (w: number, A: PoseP, B: PoseP, base: PoseP = {}): PoseP => { const r: any = {}, a = A as any, b = B as any, z = { ...REST, ...base } as any; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[k] ?? z[k], y = b[k] ?? z[k]; r[k] = typeof x === "number" && typeof y === "number" ? mix(x, y, w) : Array.isArray(x) && Array.isArray(y) ? x.map((v, i) => mix(v, y[i], w)) : w < 0.5 ? x : y; if (r[k] === undefined) delete r[k]; } return r; };
