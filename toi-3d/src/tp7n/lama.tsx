@@ -24,7 +24,7 @@ type S = { p: Pose; w: World };
 const L = 103, AV = VOS.dia, LANE = -1.2, TZ = TABUA[2];
 const aqui = (c: Ctx, x: number) => x - c.t + c.tt, pal = (c: Ctx, n: number, p: string, d = 0) => aqui(c, palavra(L, n, p)) + d;
 /** boca na voz: `n` linha, da palavra `a` até o começo da palavra `b` (ou o fim) */
-const diz = (at: (u: number) => S, c: Ctx, n: number, a?: string, b?: string) => fala(at, c, [a ? palavra(L, n, a) : ln(L, n).a, b ? palavra(L, n, b) : ln(L, n).b]);
+const diz = (at: (u: number) => S, c: Ctx & { mudo?: boolean }, n: number, a?: string, b?: string) => fala(at, c, c.mudo ? undefined : [a ? palavra(L, n, a) : ln(L, n).a, b ? palavra(L, n, b) : ln(L, n).b]);
 /** o ponto do capuz, atrás do pescoço */
 const capuz = (s: S): V3 => { const j = solve(EU, s.p, s.w); return W3(j, j.neck.clone().add(new THREE.Vector3(0, 0.02, -0.27).applyQuaternion(j.qc))); };
 /** ele pendurado pelo capuz: o corpo inteiro anda até o capuz cair em `H` */
@@ -187,3 +187,5 @@ export const LAMA: Plano7[] = [
   { ...lamaSeca, id: "c17", t0: em(L, 17, 0, -0.14), f: c17 }, { ...lamaSeca, id: "c18", t0: em(L, 18, 0, -0.06), f: c18 }, { ...lamaSeca, id: "c19", t0: em(L, 19, 0, -0.08), f: c19 }, { ...lamaSeca, id: "c20a", t0: em(L, 20, 0, -0.12), f: c20a }, { ...lamaSeca, id: "c20b", t0: em(L, 20, 1, 0.32), f: c20b },
 ];
 void CAMPO; void p02h1; void p02r3; void Poeira;
+/** o mesmo plano com outra voz por cima: a cena de 24/12 redirigida (tp7/lama-velha.tsx) */
+export const PLANO = Object.fromEntries(LAMA.map((p) => [p.id, p])) as Record<string, Plano7>;
