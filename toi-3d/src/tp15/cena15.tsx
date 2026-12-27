@@ -14,7 +14,7 @@ import { C1, Duelo, IDADE, LiaConta, MAO_XIC, VO } from "./familia";
 import { JANELA15 } from "./patio";
 import { cena, dito, entre, fala, type Plano15 } from "./tempo";
 import { AvoT, BANCO_T, BANCO_VO, BOLSO, C2G, DedosT, EleT, GatoT, PATT, atVo, naMesa, naTorreEmPe } from "./torre-duelo";
-import { Eu, FORCA, P0, TAMPO, jantar, maoDe, type At, type Cam, type Ctx } from "./util";
+import { Eu, FORCA, P0, TAMPO, jantar, maoDe, muda, type At, type Cam, type Ctx } from "./util";
 import { FORA } from "./torre-fora";
 void raizChao; void CHAO; void HEROI; void LIA; void GatoDorme; void PI;
 
@@ -51,7 +51,7 @@ const NOITES = [3, 5, 8, 11];
 const quatro = (c: Ctx, n = 4) => { const dd = c.d / n, i = Math.min(n - 1, Math.floor(c.tt / dd)); return { i, u: c.tt - i * dd, dd }; };
 const tac = (u: number, em: number, dd = 0.13) => ease("in", cl((u - em) / dd));
 /** o braço dela deitando o dele, noite após noite */
-const ii = (c: Ctx): SaidaC => { const { i, u, dd } = quatro(c), k = tac(u, dd * 0.42), an = NOITES[i], cam: Cam = { p: [0.02, 0.98, 0.86 - 0.05 * u], l: [0.02, 0.86, -0.42], fov: 42 }; return jantar(c, cam, <><Duelo c={c} cam={cam} cai={k} dir={{ f: IDADE(an), seed: i + 2, pose: k > 0.9 ? { ...F.murcha, tu: 0.5 } : [FORCA(c.t), F.determinado, FORCA(c.t), { ...F.sagaz }][i] as any }} /></>, { foco: [0, 0.88, -0.35], faixa: 0.9, k: [1, 0.9, 1, 0.94][i], coz: { chuva: i === 1 ? 1 : 0 } }); };
+const ii = (c: Ctx): SaidaC => { const { i, u, dd } = quatro(c), k = tac(u, dd * 0.42), an = NOITES[i], cam: Cam = { p: [0.02, 0.98, 0.86 - 0.05 * u], l: [0.02, 0.86, -0.42], fov: 42 }; return jantar(c, cam, <><Duelo c={c} cam={cam} cai={k} dir={{ f: IDADE(an), seed: i + 2, pose: muda(sm(dd * 0.42 + 0.09, dd * 0.42 + 0.23, u), [FORCA(c.t), F.determinado, FORCA(c.t), { ...F.sagaz }][i], { ...F.murcha, tu: 0.5 }, FORCA(c.tt)) }} /></>, { foco: [0, 0.88, -0.35], faixa: 0.9, k: [1, 0.9, 1, 0.94][i], coz: { chuva: i === 1 ? 1 : 0 } }); };
 /** a outra mão, a xícara: três anos, cinco, oito, onze. Sempre ali */
 const jj = (c: Ctx): SaidaC => { const { i, u, dd } = quatro(c), k = tac(u, dd * 0.42), cam: Cam = { p: [-0.52, 0.98, 0.52 - 0.05 * u], l: [XC[0] + 0.03, XC[1] - 0.01, -0.25], fov: 34 }; return jantar(c, cam, <><Duelo c={c} cam={cam} cai={k} dir={{ f: IDADE(NOITES[i]), seed: i + 2 }} /></>, { foco: XC, faixa: 0.35, boke: 1.3, k: [1, 0.9, 1, 0.94][i], coz: { chuva: i === 1 ? 1 : 0 } }); };
 /** pequeno, de olho no braço da força; e o foco passa para a frente */

@@ -8,7 +8,7 @@ import { F, type Def, type PoseP } from "../v4/atuar";
 import { PI, cl, mix, rnd, type V3 } from "../v4/num";
 import { VELHINHA } from "./coisas06";
 import { G } from "./coisas14f";
-import { Eu, P0, maoDe, type Cam, type Ctx } from "./util";
+import { Eu, P0, maoDe, muda, type Cam, type Ctx } from "./util";
 import * as THREE from "three";
 
 /** z do muro no pátio, e o vão do portão (x) */
@@ -33,7 +33,7 @@ const MUS = (n: number, i: number): Def => ({ ...PASSANTES[n], id: `tp15-mus${i}
 const MU = [MUS(0, 0), MUS(3, 1), MUS(1, 2)];
 /** a banda da festa: bumbo, tuba e pratos. `toca` 1 = tocando; `pose` = a cara de todos */
 export const Banda15: React.FC<{ c: Ctx; cam: Cam; p: V3; ry?: number; toca?: number; pose?: PoseP }> = ({ c, cam, p, ry = 0, toca = 1, pose = {} }) => <group>{MU.map((d, i) => { const u = c.t * 2.2, b = Math.max(0, Math.sin(u * PI + i)) * toca, x = (i - 1) * 0.86, X: V3 = [p[0] + x * Math.cos(ry), 0, p[2] - x * Math.sin(ry)], em = (a: number, y: number, z: number): V3 => [X[0] + a * Math.cos(ry) + z * Math.sin(ry), y, X[2] - a * Math.sin(ry) + z * Math.cos(ry)], m0 = i === 0 ? em(-0.42, 0.78 + 0.1 * b, 0.36) : i === 1 ? em(-0.16, 0.72, 0.3) : em(-0.14 - 0.12 * b, 0.95, 0.42), m1 = i === 0 ? em(0.42, 0.88 - 0.1 * b, 0.36) : i === 1 ? em(0.16, 0.8, 0.28) : em(0.14 + 0.12 * b, 0.95, 0.42);
-  return <React.Fragment key={i}><Eu d={d} c={c} cam={cam} q={640} lod={1} seed={i} cabeca={<BarretinaNova t={c.t} i={i} />} at={() => ({ p: P0(toca > 0.5 ? F.shh : F.espanto, { h0: "punho", h1: "punho", cp: -0.08, y: 0.03 * b, nr: 0.08 * Math.sin(u + i) * toca }, pose), w: { pos: X, ry, w0: [m0, 1], w1: [m1, 1], al0: 1.1, al1: 1.1 } as any })} />
+  return <React.Fragment key={i}><Eu d={d} c={c} cam={cam} q={640} lod={1} seed={i} cabeca={<BarretinaNova t={c.t} i={i} />} at={() => ({ p: P0(muda(1 - toca, F.shh, F.espanto), { h0: "punho", h1: "punho", cp: -0.08, y: 0.03 * b, nr: 0.08 * Math.sin(u + i) * toca }, pose), w: { pos: X, ry, w0: [m0, 1], w1: [m1, 1], al0: 1.1, al1: 1.1 } as any })} />
     <group position={X} rotation={[0, ry, 0]}>{i === 0 ? <><BumboNovo p={[0, 0.66, 0.36]} s={0.78} bate={b} /><Baqueta a={[-0.42, 0.78 + 0.1 * b, 0.36]} b={[-0.24, 0.72, 0.4]} /></> : i === 1 ? <TubaNova p={[0.02, 0.66, 0.2]} s={0.9} sopra={b} /> : <><PratoNovo p={[-0.1 - 0.12 * b, 0.95, 0.44]} r={[0, 0, PI / 2]} s={0.8} lado={1} /><PratoNovo p={[0.1 + 0.12 * b, 0.95, 0.44]} r={[0, 0, -PI / 2]} s={0.8} lado={-1} /></>}</group></React.Fragment>; })}</group>;
 
 /** o meio da roda da cena 9, em cima da rachadura */
