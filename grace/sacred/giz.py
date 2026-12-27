@@ -101,9 +101,9 @@ def desenho(passos, t):
         if 'solta' in P:   # solto: gira e treme; depois do norte, para apontando para a direita, um por um
             v = min(e('solta'), 1.2) / 1.2; w = t - P['solta'][0]; a = SORTE[i] + v * (150 * math.sin(w * (1.7 + 0.31 * (i % 5)) + i) + 40 * math.sin(w * 7 + i * 2))
         if 'vira' in P:
-            q = e('vira') - 0.16 * i
+            passo = (P['vira'][1] or [0.16])[0]; q = e('vira') - passo * i   # ('vira',) uma a cada 0,16 s; ('vira', 0.07) mais ligeiro
             if q > 0: a0 = ((a + 180) % 360) - 180; k = suave(min(1, q / 0.8)); a = a0 * (1 - k) + 7 * math.sin(q * 6) * math.exp(-q * 1.6) * k
-        for s_ in seta(x, y, a): T.traco(s_, cor=NORTE if 'vira' in P and e('vira') - 0.16 * i > 0.5 else GIZ, larg=7, k=(e('imas') - i * 0.11) / 0.25, seed=40 + i, amp=0.8)
+        for s_ in seta(x, y, a): T.traco(s_, cor=NORTE if 'vira' in P and q > 0.5 else GIZ, larg=7, k=(e('imas') - i * 0.11) / 0.25, seed=40 + i, amp=0.8)
     if 'fogo' in P:
         al = 255 * (1 - min(1, max(0, e('esfria') / 1.6))) if 'esfria' in P else 255
         for i, (x, dy) in enumerate(CHAMAS): T.traco(chama(x, dy, t * 5 + i * 1.9 if e('fogo') > 1.6 else 0), cor=FOGO, larg=10, k=(e('fogo') - i * 0.1) / 0.6, seed=70 + i, alfa=al)

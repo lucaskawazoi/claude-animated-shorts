@@ -39,10 +39,9 @@ def avisar(quem, texto):
 def mesa():
     for f in (VIDEO, CAPA, CORTE): assert f.exists(), f'falta {f}'
     r = sh(*ILHA, '--arquivo', CORTE, '--rotulo', 'Corte de revisão', '--arquivo', CAPA, '--rotulo', 'Capa', '--mesa', '--sai', SAI,
-           '--etapa', 'programado', '--texto', 'Sai amanhã, terça, às 21h00, no The Fourth Watch. Corte de 3 min do filme de 17 min '
-           '(abertura, a virada desenhada a giz, a chave que aponta o norte na neblina e o fim com a declaração do que é inventado), a capa e o título acima. '
-           'O filme inteiro foi conferido: fala igual ao roteiro, sem quadro preto ou parado, volume no padrão. '
-           '')
+           '--etapa', 'programado', '--texto', 'Sai amanhã, terça, às 21h00, no The Fourth Watch. O corte tem 2 min 42 s, só com partes que você ainda não viu do filme '
+           'de 17 min: os dois na varanda, a virada da chave, os quatro homens na neblina, a volta para casa, a conta dos anos e o fim, que diz o que é fato e o que é inventado. '
+           'Conferido no filme inteiro: a fala bate com o roteiro, nada trava e o volume está no padrão. Se estiver bom, não precisa fazer nada.')
     print(r.stdout[-300:], r.stderr[-300:])
     if r.returncode: avisar(DONA, f'👉 preciso de: resolver. TFW4: a mesa FALHOU ({r.stderr[-150:]}); sem mesa o envio de terça não sai. Postar à mão.'); return 2
     if not SECO: (EP / 'mesa-feita.txt').write_text(f'{datetime.now()}')

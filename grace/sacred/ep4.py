@@ -22,7 +22,7 @@ BALDE = dict(img=X('balde_cima'), centro=(0.4955, 0.4625, 0.2655), sprite='img/c
 def Gi(nome, base, ang=(), tig=(), **k): return ('gira', dict(nome_q=nome, **base, ang=list(ang), tig=list(tig), **k))   # (frase, atraso, graus)
 AP = lambda clipe, **k: dict(tipo='apres', clipe=clipe, **k)
 JOEL, TPAES, COLHE = A + 'joel-michelangelo.jpg', A + 'tissotpaes-0.jpg', A + 'colhedoras-0.jpg'
-SW, NS = (0.496, 0.4055), (0.580, 0.2595)               # sudoeste de Minnesota e margem norte do lago no mapa de 1877
+SW, NS = (0.496, 0.4055), (0.563, 0.2805)               # sudoeste de Minnesota e margem norte do lago no mapa de 1877
 J225 = 'And I will restore to you the years that the locust hath eaten, the cankerworm, and the caterpiller, and the palmerworm, my great army which I sent among you.'
 
 S = [
@@ -48,7 +48,7 @@ S = [
   ("One night that", *C('ellen_conta')), ("Twenty-two years", *G('conta22', ("Twenty-two years", 0.0, 'conta', 22, 270, 430, 200, 2.2), foco=(0.5, 0.5, 1.0, 1.05))),
   ("she could put", *C('ellen_conta', cy=0.2))],
  # ── o incêndio ──
- [("That was the", *C('jornal1895')), ("On the thirteenth", *R('incendio_ny', 'SOUTH FIFTH AVENUE, NEW YORK', 'March 13, 1895')), ("went up like", *C('fogo_escritorio')), ("Nikola Tesla's laboratory", *Pa(A + 'twain-lab.jpg', nome='IN THE LABORATORY, 1894')),
+ [("That was the", *C('jornal1895')), ("On the thirteenth", *R('incendio_ny', 'SOUTH FIFTH AVENUE, NEW YORK', 'March 13, 1895')), ("went up like", *C('fogo_escritorio')), ("Nikola Tesla's laboratory", *Pa(A + 'twain-lab.jpg', nome='MARK TWAIN IN THE LABORATORY, 1894')),
   ("He was thirty-eight", *Pa(A + 'tesla1890-2.jpg')), ("I am in", *V('NIKOLA TESLA · MARCH 1895', '“I am in too much grief to talk … The work of half my lifetime … swept away in a fire that lasted only an hour or two.”')),
   ("Everything is gone", *F('I MUST BEGIN OVER AGAIN', 'ruinas'))],
  [("One reporter watched", *C('ruinas')), ("He saw Tesla", *C('ajoelha')), ("He blew the", *C('roda')), ("And then he threw", *C('arremessa')), ("You can still", *Pa('jornal1895')),
@@ -115,7 +115,7 @@ S = [
  [("And before the", *C('g_joel')), ("Turn ye even", *V('JOEL 2:12', 'Turn ye even to me with all your heart')), ("He does not", *C('virada')), ("He says, turn", *F('TURN', 'virada'))],
  [("You asked me", *C('ellen_janela')), ("They do not", *C('tesla_mesa')), ("They are in", *F('THEY ARE IN THE IRON', 'chave_dedos')), ("And I will", *V('JOEL 2:25', J225.split(', the canker')[0])), ("He does not", *C('g_volta')),
   ("He says, the", *F('THE YEARS', 'g_volta')), ("The fire is", *C('ruinas_neve')), ("and everything that", *C('chave_rolha')), ("waiting to see", *Gi('tigela2', dict(TIGELA, zoom=1.42), [("waiting to see", 0.0, -30), ("which way you", 0.8, 84), ("That is how", 0.0, 75)], [("waiting to see", 0.0, 0)])),
-  ("That is how", *C('tesla_mesa', cy=0.3)), ("He takes the", *C('fragmentos')), ("and he makes", *G('virada2', ("and he makes", -9.0, 'chave'), ("and he makes", -9.0, 'imas'), ("and he makes", -3.0, 'norte'), ("and he makes", 0.0, 'vira'), foco=(0.5, 0.48, 1.0, 1.08)))],
+  ("That is how", *C('tesla_mesa', cy=0.3)), ("He takes the", *C('fragmentos')), ("and he makes", *G('virada2', ("and he makes", -9.0, 'chave'), ("and he makes", -9.0, 'imas'), ("and he makes", -3.0, 'norte'), ("and he makes", 0.0, 'vira', 0.07), foco=(0.5, 0.48, 1.0, 1.08)))],
  # ── clímax: a neblina ──
  [("The night that", *C('ellen_porta82')), ("Then she put", *C('maos_chave')), ("Keep it, she", *C('ellen_mao_porta')), ("I know where", *F('I KNOW WHERE I AM', 'ellen_mao_porta', fy=0.8))],
  [("Eleven days later", *C('pescadores', sombra=True)), ("so he took", *C('barco_sai')), ("It was a", *C('lago_calmo')), ("But the water", *C('remos', cy=0.8)), ("And where all", *C('vapor_lago')), ("It came across", *C('neblina_parede')), ("In two minutes", *C('neblina_proa'))],
@@ -160,6 +160,7 @@ DIVIDIDA = {f'p{i + 1}': s['dividida'] for i, s in enumerate(S) if isinstance(s,
 JANELA = {f'p{i + 1}': s['janela'] for i, s in enumerate(S) if isinstance(s, dict) and s.get('janela')}
 PLANOS = {f'p{i + 1}': s for i, s in enumerate(S) if isinstance(s, list)}
 FALA = {}
+RESPIRO = {'p45': 1.3, 'p54': 0.8, 'p56': 0.6}   # os três pontos altos: as setas viradas, «so that is what they were for», «I will restore to you the years»
 SALTO = 0
 ROTEIRO = '\n\n'.join(_txt) + '\n'
 APRES_TEXTO = {CLIPE[f'p{i + 1}']: _txt[i] for i, s in enumerate(S) if isinstance(s, dict)}

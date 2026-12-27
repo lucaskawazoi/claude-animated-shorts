@@ -110,7 +110,7 @@ def plano():
                                        capture_output=True, text=True).stdout)
             ff('-i', D / 'vinheta/vinheta.wav', '-af', 'volume=-6dB', '-ar', 44100, '-ac', 1, pecas / f'{s}-bruto.wav')
         else:
-            a, b = sec[s]['start'], sec[s]['end']; dur = b - a + PAUSA
+            a, b = sec[s]['start'], sec[s]['end']; dur = b - a + PAUSA + globals().get('RESPIRO', {}).get(s, 0)   # RESPIRO: silêncio a mais depois do parágrafo (episódio)
             ff('-ss', a, '-t', b - a, '-i', D / 'voz/voz.mp3', '-ac', 1, '-ar', 44100, pecas / f'{s}-bruto.wav')
         n = round(dur * FPS)
         if s != 'SALTO':
@@ -362,12 +362,13 @@ def moldar(p, n):
             alt = 520 * (1 - k * k); salto = 14 * max(0, 1 - abs((u - t0 - 0.36) / 0.08)) if u > t0 + 0.28 else 0; yb = Y - alt - salto
             som_ = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(som_).ellipse((X - 4 + alt * 0.3, Y - 6, X + 54 + alt * 0.3, Y + 12), fill=(0, 0, 0, int(150 * k)))
             q = Image.alpha_composite(q, som_.filter(ImageFilter.GaussianBlur(6)))
-            d.line((X, yb, X + 12, yb - 78), fill=(206, 204, 198, 255), width=6)
-            d.ellipse((X + 14 - 31, yb - 104 - 31, X + 14 + 31, yb - 104 + 31), fill=(184, 30, 26, 255)); d.ellipse((X + 1, yb - 122, X + 15, yb - 108), fill=(248, 150, 140, 230))
+            if k == 1: r = 15 + 5 * max(0, 1 - (u - t0 - 0.28) / 0.5); d.ellipse((X - r, Y - r, X + r, Y + r), outline=(184, 30, 26, 255), width=5)   # anel no ponto exato: a bola do alfinete fica acima dele e lia outro lugar (ep4)
+            d.line((X, yb, X + 10, yb - 50), fill=(58, 48, 42, 255), width=7)
+            d.ellipse((X + 12 - 27, yb - 70 - 27, X + 12 + 27, yb - 70 + 27), fill=(184, 30, 26, 255)); d.ellipse((X + 1, yb - 87, X + 13, yb - 75), fill=(248, 150, 140, 230))
             al = max(0, min(1, (u - t0 - 0.45) / 0.3))
             if al > 0:
                 f_ = FN(700, 46); larg = sum(d.textlength(ch, font=f_) + 9 for ch in p['lugar']) - 9; fa = FS(400, 40)
-                bx, by = X + 78, Y - 150; bw = max(larg, fa.getlength(p['ano'])) + 64
+                bx, by = X + 70, Y - 120; bw = max(larg, fa.getlength(p['ano'])) + 64
                 if bx + bw > W - 60: bx = X - 60 - bw
                 d.rectangle((bx, by, bx + bw, by + 138), fill=(244, 236, 216, int(245 * al)), outline=(120, 92, 60, int(255 * al)), width=2)
                 espacado(d, (bx + 32, by + 22), p['lugar'], f_, (52, 36, 22, int(255 * al)), 9); d.text((bx + 32, by + 80), p['ano'], font=fa, fill=(176, 72, 30, int(255 * al)))
