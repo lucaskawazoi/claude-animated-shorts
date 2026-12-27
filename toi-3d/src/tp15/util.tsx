@@ -17,9 +17,9 @@ import { P, superficie } from "../pecas/formas";
 export { P0, SENTA, TAMPO, PI };
 export type { At, V3, Cam, Ctx, Saida };
 
-type O = Partial<Saida> & { alvo?: V3; cadeiras?: ("eu" | "vo" | "avo" | "lia" | "mae")[]; coz?: Partial<React.ComponentProps<typeof Cozinha>>; k?: number };
+type O = Partial<Saida> & { alvo?: V3; cadeiras?: ("eu" | "vo" | "avo" | "lia" | "mae")[]; coz?: Partial<React.ComponentProps<typeof Cozinha>>; k?: number; /** 0 noite .. 1 manhã */ dia?: number; semMesa?: boolean };
 /** o jantar: cozinha de noite, lustre aceso */
-export const jantar = (c: Ctx, cam: Cam, nos: React.ReactNode, { alvo, cadeiras = ["avo", "lia"], coz, k = 1, ...s }: O = {}): Saida => ({ arte: 2, vin: 0.3, ao: 0.25, cam, luz: <LuzCozinha alvo={alvo ?? cam.l} k={k} />, nos: <><Cozinha t={c.t} hora={19} semVapor {...coz} /><MesaNua />{cadeiras.map((q) => <CadeiraCozinha key={q} q={q} livros={q === "lia"} />)}{nos}</>, ...s }) as Saida;
+export const jantar = (c: Ctx, cam: Cam, nos: React.ReactNode, { alvo, cadeiras = ["avo", "lia"], coz, k = 1, dia = 0, semMesa, ...s }: O = {}): Saida => ({ arte: 2, vin: 0.3, ao: 0.25, cam, luz: <LuzCozinha alvo={alvo ?? cam.l} k={k} dia={dia} />, nos: <><Cozinha t={c.t} hora={19} dia={dia} semVapor {...coz} />{semMesa ? null : <MesaNua />}{(semMesa ? [] : cadeiras).map((q) => <CadeiraCozinha key={q} q={q} livros={q === "lia"} />)}{nos}</>, ...s }) as Saida;
 
 /** A QUEDA DE BRAÇO, medida em `medir.tsx`: cotovelo no tampo, mão com mão, os dois inclinados para a mesa e de três quartos para a câmera (que fica em +z).
  *  `o` = ponto do tampo no meio dos dois; `cai` de −1 a 1: 1 deita no pano a mão de quem está à DIREITA da tela, −1 a de quem está à esquerda. Caem para a frente, na direção da câmera, e a de quem ganha fica por cima. */
