@@ -12,3 +12,5 @@ Filme `tfw4.mp4` (17 min 30 s), corte da mesa `tfw4-corte-revisao.mp4`, capa `ca
 
 Relógios: `tfw4-mesa` (seg 28/12 21h), `tfw4-enviar` (ter 29/12 19h45 e 20h15), `tfw4-conferir` (ter 21h10), `tfw4-comentario`. O envio copia o `tfw4.mp4` que estiver aqui.
 Segurar: vetar na Ilha ou `systemctl --user stop tfw4-enviar.timer`. Código no ramo `fourthwatch/tfw4` do claude-animated-shorts (`grace/sacred/` e `ep4-apoio/`).
+
+«Joel» no trecho p58 do Nathan: o Kling disse «Joyal»; a palavra foi trocada pela da narração (373,58 s do `voz/voz.mp3`, mesma voz). O som sem a troca está em `apres/p58-eric-original.mp3`.
