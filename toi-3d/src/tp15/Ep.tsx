@@ -1,0 +1,34 @@
+// TP15 · o filme na linha do tempo da voz. Cada cena mora no seu `cenaNN.tsx`; plano da direção ainda sem desenho vira um cartão com o código.
+import React from "react";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { Filme, Plano, fonteVoz } from "../v4/palco";
+import { FilmeCidade, PlanoC } from "../cidade/cena";
+import { FIM15, Plano15, cena } from "./tempo";
+import TEMPOS from "./tempos.json";
+import { CENA01 } from "./cena01";
+import { CENA02 } from "./cena02";
+import { CENA03 } from "./cena03";
+import { CENA04 } from "./cena04";
+import { CENA05 } from "./cena05";
+import { CENA06 } from "./cena06";
+import { CENA07 } from "./cena07";
+import { CENA08 } from "./cena08";
+import { CENA09 } from "./cena09";
+import { CENA10 } from "./cena10";
+import { CENA11 } from "./cena11";
+import { CENA12 } from "./cena12";
+import { CENA13 } from "./cena13";
+import { CENA14 } from "./cena14";
+import { CENA15 } from "./cena15";
+import { CENA16 } from "./cena16";
+import { CENA17 } from "./cena17";
+import { CENA18 } from "./cena18";
+import { CENA19 } from "./cena19";
+export { FIM15 };
+const FEITOS: Plano15[] = [...CENA01, ...CENA02, ...CENA03, ...CENA04, ...CENA05, ...CENA06, ...CENA07, ...CENA08, ...CENA09, ...CENA10, ...CENA11, ...CENA12, ...CENA13, ...CENA14, ...CENA15, ...CENA16, ...CENA17, ...CENA18, ...CENA19];
+const tem = new Set(FEITOS.map((p) => p.id));
+const cartao = (id: string) => cena([[id, () => ({ cam: { p: [0, 0, 5], l: [0, 0, 0], fov: 30 }, nos: null, dom: <AbsoluteFill style={{ background: "#fff6e6", alignItems: "center", justifyContent: "center", fontSize: 220, color: "#2a2356", fontWeight: 800 }}>{id}</AbsoluteFill> })]])[0];
+export const TODOS15: Plano15[] = [...FEITOS, ...Object.keys(TEMPOS.t0).filter((id) => !tem.has(id)).map(cartao)].sort((a, b) => a.t0 - b.t0);
+{ const ids = new Set<string>(); for (const p of TODOS15) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
+export const Ep15: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { fonteVoz.v = []; const fr = useCurrentFrame(), { fps } = useVideoConfig(), t = lista ? lista[Math.min(fr, lista.length - 1)] : fr / fps; let i = TODOS15.length - 1; while (i > 0 && t < TODOS15[i].t0 - 1e-6) i--;
+  return TODOS15[i].cidade ? <FilmeCidade planos={TODOS15 as unknown as PlanoC[]} fim={FIM15} leve={leve} lista={lista} hora={9} /> : <Filme planos={TODOS15 as Plano[]} fim={FIM15} leve={leve} lista={lista} />; };

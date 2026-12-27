@@ -45,7 +45,7 @@ const moita = (o: Obra, x: number, z: number, s: number, f: string) => { for (co
 /** só o corpo da torre (arte 2), nas medidas do mundo: serve também para quem a arranca do lugar */
 export const corpoTorre = (o: Obra) => { o.geo(corpoG()[0], [150, 0, -39.95], [1, 1, 5.9 / 5.95], CREME, { m: M.liso }); o.geo(arcoG(2.02, 2.5, 0.1, PI - 0.1, 6.5), [150, REL_T[1], -40.2], 1, AZUL, { m: M.telha }); torreEsc2(o, CREME); for (const k of [-1, 1]) muroTorre(o, k, CREME); };
 /** a torre inteira da arte 2, sem o que se mexe (relógio e sino): corpo, lampiões, galo, entrada */
-export const torre2 = (o: Obra) => { corpoTorre(o); for (const k of [-1, 1]) lampiao2(o, 150 + k * 2.36, 2.95, -33.55, -34); galoTorre(o, [150, REL_T[1] + 2.4, -37]); entradaEsc(o, PORTA, Y); };
+export const torre2 = (o: Obra, lampioes = [-1, 1]) => { corpoTorre(o); for (const k of lampioes) lampiao2(o, 150 + k * 2.36, 2.95, -33.55, -34); galoTorre(o, [150, REL_T[1] + 2.4, -37]); entradaEsc(o, PORTA, Y); };
 export const fixo = (o: Obra) => {
   // ---------- largo ----------
   for (let x = 128; x < 172; x += 11) for (let z = -34; z < -11; z += 11.5) o.quad([x, YL, z + 11.5], [x + 11, YL, z + 11.5], [x + 11, YL, z], [x, YL, z], "#f0dcc8", { m: M.calcada }, [0, 0, 11, 11.5]);
