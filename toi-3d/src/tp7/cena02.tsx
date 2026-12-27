@@ -308,3 +308,5 @@ export const C02: Plano7[] = [
   { id: "02n1", t0: em(2, 15, 0, -0.16), f: p02n1 }, { id: "02n2", t0: em(2, 16, 0, -0.1), f: p02n2 }, { id: "02o", t0: em(2, 17, 0, -0.16), f: p02o }, { id: "02p", t0: em(2, 18, 0, -0.14), f: p02p },
 ];
 void G2;
+// peças da corrida usadas pela cena refeita (src/tp7n/lama.tsx, 27/12)
+export { CAMPO, campo, lamaSeca, DEZ, LM, ESTRELA, tomba, Festa7, Segredo7, TABUA, noChao, SENTADO, MONTADO, RODA, Marcas7, olhaPara, p02h1, p02i1, p02i2, p02r3, p02l, aqui };
