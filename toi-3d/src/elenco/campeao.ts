@@ -1,4 +1,4 @@
-// O CAMPEÃO DO TP15 · «Bigorna» no pátio (com a luva), «Valdir» na cozinha (sem ela). É o mesmo homem do TP13 (`CAMPEAO` de lá): silhueta, cabelo, bigode e cores iguais; o rosto agora é dele.
+// O CAMPEÃO DO TP15 · «Bigorna» no pátio (com a luva), «Valdir» na cozinha (sem ela). É o mesmo homem do TP13 (`CAMPEAO` de lá): silhueta, cabelo e camiseta iguais; o rosto agora é dele, e a calça é roxa como a luva (de jeans ele lembrava de leve um encanador de videogame). O cinturão de ouro (`oficios.tsx`, `campeao`) vem só no Bigorna.
 //   <Vivo d={CAMPEAO} at={(u) => ({ p: seq(u, [[0, [F.neutro, POSTURA_CAMPEAO]], [1, [POSES_CAMPEAO.deboche], 0.15]]), w })} … />
 // Careta `urso`: 6 a 10 quadros de cara séria, salto em 2, segura até 20, volta em 4. Na Lia: `URSO_DA_LIA` (a mesma, maior).
 import type { Def, PoseP } from "../v4/atuar";
@@ -9,8 +9,8 @@ import { morador } from "./rosto/povo";
 import { maosDele } from "./campeao-luva";
 import { dois } from "./jeito";
 const corpo = corpoTurma("campeao");
-const FICHA: Def = { ...PADEIRO, id: "m-campeao", pessoa: corpo, k: 0.76, leg: 0.8, torso: 1.05, girth: 1.62, depth: 0.92, sh: 0.5, arm: 1.12, aR: 0.15, lR: 0.15, neck: 0, headK: PADEIRO.headK * 0.86, hand: 1.25, top: "#d8344a", topD: "#8f2030", legs: "#2b2b55", shoe: "#ffffff", hair: "topo", hairC: "#3a2418", hairD: "#1f120a", band: undefined, paint: "liso", kind: "shirt", face: { ...PADEIRO.face, antes: undefined, proprio: undefined, stache: "#3a2418", blush: 0.2, brow: "#2c1a10" } };
-const calcado = (luva: boolean): Def => { const d = morador("campeao", FICHA); return { ...d, pessoa: { ...d.pessoa!, Mao: maosDele(luva) } }; };
+const FICHA: Def = { ...PADEIRO, id: "m-campeao", pessoa: corpo, k: 0.76, leg: 0.8, torso: 1.05, girth: 1.62, depth: 0.92, sh: 0.5, arm: 1.12, aR: 0.15, lR: 0.15, neck: 0, headK: PADEIRO.headK * 0.86, hand: 1.25, top: "#d8344a", topD: "#8f2030", legs: "#43237a", shoe: "#ffffff", shoeD: "#f2b632", hair: "topo", hairC: "#3a2418", hairD: "#1f120a", band: undefined, paint: "liso", kind: "shirt", face: { ...PADEIRO.face, antes: undefined, proprio: undefined, stache: "#3a2418", blush: 0.2, brow: "#2c1a10" } };
+const calcado = (luva: boolean): Def => { const d = { ...morador("campeao", FICHA), ...(luva ? {} : { id: "m-valdir" }) }; return { ...d, pessoa: { ...d.pessoa!, Mao: maosDele(luva) } }; };
 /** Bigorna: luva de veludo na mão direita, a da queda de braço */
 export const CAMPEAO: Def = calcado(true);
 /** Valdir: o mesmo homem depois da sopa, sem a luva */
