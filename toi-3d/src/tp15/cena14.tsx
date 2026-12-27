@@ -24,6 +24,7 @@ import { RAIZ_P, TAMPO_P, naTorre } from "./patio";
 import { cena, dito, entre, fala, type Plano15 } from "./tempo";
 import { AvoT, Areia, BANCO_T, BANCO_VO, C2G, DedosT, EleT, GatoT, PATT, anel, atT, atVo, bate, maoT, naMesa } from "./torre-duelo";
 import { Eu, FORCA, P0, SENTA, maoDe, type At, type Cam, type Ctx } from "./util";
+import { FORA } from "./torre-fora";
 void HEROI; void SENTA; void RAIZ_P; void P;
 
 const fal = (u: number, a: number, b: number, k = 0.4) => k * Math.abs(Math.sin((u - a) * 12)) * sm(a, a + 0.08, u) * (1 - sm(b - 0.08, b, u));
@@ -103,4 +104,6 @@ const zg14 = (c: Ctx): SaidaC => { const u = c.tt, k = 1 - sm(0.8, 2.6, u), cam 
 const zh14 = (c: Ctx): SaidaC => { const u = c.tt, v2 = fala("14zh", 1), k = sm(1.5, v2 + 0.35, u), cam = trilho([[0, C2G(0.35, -0.05).p, C2G(0.35, -0.05).l, 42], [c.d, C2G(0.85, -0.12).p, C2G(0.85, -0.12).l, 40]])(u), a = FORCA(0, 1) as any, b = FICA as any, pose: any = { ...a, ...b }; for (const q of Object.keys(pose)) if (typeof a[q] === "number" && typeof b[q] === "number") pose[q] = mix(a[q], b[q], k); return naMesa(c, cam, <>{tudo(c, cam, { cai: mix(-0.14, 0, k), ele: { pose: { ...pose, gx: 0.2, blush: mix(0.75, 0.2, k) } } })}<AvoT c={c} cam={cam} /><GatoT t={c.t} /></>, { cai: mix(1.024, 1, k), treme: 0.5 * (1 - k), areia: 0.4 * (1 - k), bancos: DOIS, foco: [0.1, 1.1, 0.6], faixa: 1.2 }); };
 void B; void maoT; void atT; void Areia; void VOCE;
 const L: any[] = [["14k", k14, PATT], ["14l", l14, PATT], ["14m", m14, PATT], ["14n", n14, PATT], ["14o", o14, PATT], ["14r", r14, PATT], ["14s", s14, PATT], ["14t", t14, PATT], ["14u", uu14, PATT], ["14v", v14, PATT], ["14w", w14, PATT], ["14x", x14, PATT], ["14y", y14, PATT], ["14z", z14, PATT], ["14za", za14, PATT], ["14za.2", zaB, { em: dito("14za", "não") - 0.12 }], ["14zb", zb14, PATT], ["14zc", zc14, PATT], ["14zd", zd14, PATT], ["14ze", ze14, PATT], ["14zf", zf14, PATT], ["14zg", zg14, PATT], ["14zh", zh14, PATT]];
-export const CENA14 = cena(L as any);
+/** a torre de fora e a cantina: `torre-fora.tsx` */
+const DE_FORA = Object.entries(FORA).filter(([id]) => id.startsWith("14")).map(([id, v]) => [id, ...v]);
+export const CENA14 = cena([...L, ...DE_FORA] as any).sort((a, b) => a.t0 - b.t0);

@@ -11,17 +11,17 @@ import type { PoseP } from "../v4/atuar";
 import { PI, type V3 } from "../v4/num";
 import { NaCabeca, Presente15 } from "./coisas03";
 import { SucoDuda, VELHINHA } from "./coisas06";
-import { VINTE } from "./coisas14f";
+import { VINTE, pesDe } from "./coisas14f";
 import { CHAO_Q, CadeirasFerro } from "./quintal";
 import { Eu, P0, maoDe, type Cam, type Ctx } from "./util";
 
 const PAPEL = [["#5a83f2", "#ffd23f"], ["#ef4a4a", "#ffffff"], ["#46b95c", "#ffe08a"], ["#ff9a3c", "#5a83f2"], ["#9a63e0", "#ffc8dc"], ["#35c4b0", "#ff5f9a"], ["#ffc62e", "#ef4a4a"]];
 /** convidado de chapéu de papel, com um presente na mão. `punho` 0..1 = a mão direita fechada, parada no ar, onde seria a porta; `bate` 0..1 = o toque */
 export const Conv: React.FC<{ d: Def; c: Ctx; cam: Cam; p: V3; ry: number; i: number; pose?: PoseP; punho?: number; bate?: number; tam?: number; semPresente?: boolean; amassa?: number; q?: number; lod?: 0 | 1 | 2 }> = ({ d, c, cam, p, ry, i, pose = {}, punho = 0, bate = 0, tam = 1, semPresente, amassa = 0, q = 600, lod = 1 }) => {
-  const alto = (d.k ?? 0.6) > 0.62, so = punho > 0.5, st: any = { p: P0(F.neutro, { mc: 0.35, b0: 0.25, b1: 0.25 }, so ? { m0: [0.06, 0.24 + 0.03 * (i % 3), 0.7 + 0.16 * bate] as V3, h0: "punho", m1: [-0.12, -0.45, 0.45] as V3, h1: "aberta" } : { m0: [-0.05, -0.42, 0.5] as V3, m1: [-0.05, -0.42, 0.5] as V3, h0: "aberta", h1: "aberta" }, pose), w: { pos: p, ry } };
+  const alto = (d.k ?? 0.6) > 0.62, so = punho > 0.5, F_ = (i === 0 ? 0.74 : alto ? 0.66 : 0.54) + 0.07 * bate, st: any = { p: P0(F.neutro, { mc: 0.35, b0: 0.25, b1: 0.25 }, so ? { m0: [0.06, 0.24 + 0.03 * (i % 3), 0.7 + 0.16 * bate] as V3, h0: "punho", m1: [-0.12, -0.45, 0.45] as V3, h1: "aberta" } : { m0: [-0.05, -0.42, 0.5] as V3, m1: [-0.05, -0.42, 0.5] as V3, h0: "aberta", h1: "aberta" }, pose), w: { pos: p, ry, ...(so ? { w0: [[p[0] + F_ * Math.sin(ry) - 0.06 * Math.cos(ry), p[1] + (i === 0 ? 1.44 : d === DUDA ? 0.8 : alto ? 1.26 : 0.98) + 0.02 * (i % 3), p[2] + F_ * Math.cos(ry) + 0.06 * Math.sin(ry)], 1], pl0: [0.2, -1, 0], al0: 1.35 } : {}) } };
   if (semPresente && !so) st.p = P0(F.neutro, { mc: 0.35 }, { m0: M.baixo, m1: M.baixo }, pose);
   const a = maoDe(d, st, 0, 0), b = maoDe(d, st, 1, 0), m: V3 = so ? b : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], [c1, c2] = PAPEL[i % 7];
-  return <><Eu d={d} c={c} cam={cam} q={q} lod={lod} seed={i + 2} cabeca={<NaCabeca i={i} />} at={() => st} />{semPresente ? null : <Presente15 p={[m[0] + (so ? 0.02 : 0.04) * Math.sin(ry), m[1] + 0.075 * tam, m[2] + (so ? 0.02 : 0.04) * Math.cos(ry)]} r={[0, ry + 0.2 * Math.sin(i * 2.3), 0]} s={(alto ? 1.15 : 0.95) * tam} c={c1} fita={c2} amassa={amassa} />}</>;
+  return <><Eu d={d} c={c} cam={cam} q={q} lod={lod} pes={pesDe(d, 1)} seed={i + 2} cabeca={<NaCabeca i={i} />} at={() => st} />{semPresente ? null : <Presente15 p={[m[0] + (so ? 0.02 : 0.04) * Math.sin(ry), m[1] + 0.075 * tam, m[2] + (so ? 0.02 : 0.04) * Math.cos(ry)]} r={[0, ry + 0.2 * Math.sin(i * 2.3), 0]} s={(alto ? 1.15 : 0.95) * tam} c={c1} fita={c2} amassa={amassa} />}</>;
 };
 /** quem está na calçada, do vão para trás: [quem, x, z]. O Gil é o 0 (na frente, no meio); o Teo é o 3, com o presente amassado de sempre */
 export const CALCADA: [Def, number, number][] = [

@@ -7,9 +7,10 @@ import { Ambiente } from "../pecas/luz";
 import { ParedeEscada } from "../pecas/sino/escada";
 import type { Def, PoseP } from "../v4/atuar";
 import { F } from "../v4/atuar";
-import { GEO } from "../v4/malha";
+import { GEO, TM } from "../v4/malha";
 import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
 import type { Cam } from "../v4/palco";
+import { G as G06 } from "./coisas06";
 
 // ---------------- marcar o lugar pela câmera ----------------
 const dirDe = (cam: Cam): [number, number] => { const x = cam.l[0] - cam.p[0], z = cam.l[2] - cam.p[2], n = Math.hypot(x, z) || 1; return [x / n, z / n]; };
@@ -47,8 +48,8 @@ export const LanceT: React.FC<{ t: number; ate?: number; cai?: (i: number) => Ca
     {Array.from({ length: 26 }, (_, i) => { const u = (t * (0.05 + 0.05 * rnd(i * 7)) + rnd(i)) % 1; return <mesh key={i} geometry={GEO.sphM} position={[L * rnd(i * 3), 0.4 + 4.4 * rnd(i * 3) * 0.55 + 2.4 * (1 - u), -0.4 + 1.2 * rnd(i * 7)]} scale={0.013}><meshBasicMaterial color="#ffe6a8" transparent opacity={0.75} toneMapped={false} /></mesh>; })}</>; };
 let lM: THREE.Material | undefined; const lustre = () => (lM ??= new THREE.MeshStandardMaterial({ color: "#f2bd84", transparent: true, opacity: 0.28, roughness: 0.25, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
 /** o dia que entra na escada: sol pela janelinha, claridade da porta de baixo. `porta` 0..1 */
-export const LuzEsc: React.FC<{ alvo: V3; porta?: number }> = ({ alvo, porta = 0.4 }) => { const L0 = React.useMemo(() => { const l = new THREE.DirectionalLight("#ffe2ac", 3); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); const c = l.shadow.camera; c.left = c.bottom = -4; c.right = c.top = 4; c.near = 0.1; c.far = 18; l.shadow.bias = -0.0008; l.shadow.normalBias = 0.03; l.shadow.radius = 4; return l; }, []); L0.intensity = 2.6; L0.position.set(alvo[0] - 3.4, alvo[1] + 5.2, alvo[2] + 5.0); L0.target.position.set(...alvo); L0.target.updateMatrixWorld();
-  return <><primitive object={L0} /><primitive object={L0.target} /><pointLight position={[-2.2, 1.5, 0.5]} color="#ffe09a" intensity={26 * porta} distance={9} decay={1.3} /><Ambiente a={{ ceu: "#b9a2a6", meio: "#c0a090", chao: "#8a6458", luzes: [[[-1, 0.25, 0.4], [1.2, 1.2], "#ffe7b0", 5], [[0.4, 0.7, 1], [1, 1], "#ffe4cc", 2.4], [[0.6, 0.4, -1], [0.6, 0.9], "#a8c8ff", 1.6]], i: 0.62 }} /></>; };
+export const LuzEsc: React.FC<{ alvo: V3; porta?: number }> = ({ alvo, porta = 0.4 }) => { const L0 = React.useMemo(() => { const l = new THREE.DirectionalLight("#ffeacb", 3); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); const c = l.shadow.camera; c.left = c.bottom = -4; c.right = c.top = 4; c.near = 0.1; c.far = 18; l.shadow.bias = -0.0008; l.shadow.normalBias = 0.03; l.shadow.radius = 4; return l; }, []); L0.intensity = 1.25; L0.position.set(alvo[0] - 3.4, alvo[1] + 5.2, alvo[2] + 5.0); L0.target.position.set(...alvo); L0.target.updateMatrixWorld();
+  return <><primitive object={L0} /><primitive object={L0.target} /><pointLight position={[-2.2, 1.5, 0.5]} color="#ffe09a" intensity={15 * porta} distance={9} decay={1.3} /><Ambiente a={{ ceu: "#a9a4bc", meio: "#a89aa4", chao: "#7a5e58", luzes: [[[-1, 0.25, 0.4], [1.2, 1.2], "#ffe7b0", 3], [[0.4, 0.7, 1], [1, 1], "#ffe4cc", 2.4], [[0.6, 0.4, -1], [0.6, 0.9], "#a8c8ff", 1.6]], i: 0.42 }} /></>; };
 
 // ---------------- a pia da cantina ----------------
 /** pia de cozinha grande, de inox, embaixo do janelão: altura de adulto (tampo a 0,93). Zero = chão, no meio; a frente em +z */
@@ -69,3 +70,8 @@ export const ATENTA = (i: number): PoseP => ({ ...F.neutro, o0: 0.88, o1: 0.88, 
 void ease; void mix;
 /** a louça da festa: pratos de cor empilhados, um copo no alto. `n` pratos */
 export const PilhaFesta: React.FC<{ p: V3; n?: number; de?: number; bal?: number }> = ({ p, n = 14, de = 0, bal = 0 }) => { const C = ["#f3c64d", "#f08a6c", "#7cc7b8", "#f7efe0", "#9fb7ea", "#e8709a"]; return <group position={p}>{Array.from({ length: n }, (_, i) => <Torno key={i} pts={[[0, 0], [0.075, 0], [0.082, 0.004], [0.118, 0.022], [0.126, 0.026], [0.126, 0.034], [0.114, 0.032], [0.078, 0.014], [0, 0.012]]} rd={0.003} p={[0.016 * (rnd(i * 3.1 + de) - 0.5) + bal * (i / n) ** 1.7, i * 0.0265, 0.016 * (rnd(i * 5.7 + de) - 0.5)]} m="louca" c={C[Math.floor(6 * rnd(i * 4.7 + de))]} />)}<Torno pts={[[0, 0], [0.034, 0], [0.042, 0.1], [0.046, 0.102], [0.038, 0.012], [0, 0.01]]} p={[bal + 0.02, n * 0.0265 + 0.012, 0]} m="louca" c="#ffd9e2" /></group>; };
+/** o tênis de quem está longe: três bolas em vez de 100 mil triângulos (o TenisNovo custa isso em qualquer `lod`). Vai em `pes` */
+const peLeve = (d: Def): [React.ReactNode, React.ReactNode] => { const k = d.lR / 0.095, P1 = <group scale={k}><TM geo={GEO.sphM} c={d.shoe} p={[0, -0.015, 0.075]} s={[0.21, 0.17, 0.36]} /><TM geo={GEO.sphM} c={d.shoeD} p={[0, -0.075, 0.08]} s={[0.235, 0.075, 0.4]} ol={0.8} /></group>; return [P1, P1]; };
+export const pesDe = (d: Def, lod = 1) => (lod < 1 || d.pessoa?.Pe ? undefined : peLeve(d));
+/** o `G` da cena 6, com o tênis leve em quem está em `lod` 1 ou 2 */
+export const G: typeof G06 = (q) => <G06 pes={pesDe(q.d, q.lod)} {...q} />;

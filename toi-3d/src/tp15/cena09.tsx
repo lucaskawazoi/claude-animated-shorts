@@ -69,5 +69,5 @@ const h9 = (c: Ctx): SaidaC => { const u = c.tt, bolso = sm(dito("09h", "sua") -
     <Eu d={HEROI} c={c} cam={cam} q={1500} at={() => ({ p: P0(w > 0 ? VOCE.anda(an * VOCE.passo) : {}, F.murcha, { mo: 0.22 * fala1, mr: 0.6, tu: mix(0.3, 0.9, bolso), gx: mix(0.5, -0.2, bolso), gy: -0.4, np: 0.12 + 0.1 * vira, ny: 0.15, h0: "solta", h1: bolso > 0.6 ? "punho" : "aberta", cp: 0.12 }), w: { pos, ry, w1: [mix3(add3(ESTENDE, [-0.17, -0.12, 0.13]), B(1), bolso), 1], pl1: [1, -0.5, -0.3], al1: mix(1, 0.85, bolso) } as any })} /></>, { foco: R(0.4, 0.9, 0), faixa: 1.4 }); };
 
 const SEM = { ...PAT, sem: [...PAT.sem, "transito", "vida"], semGente: [...PAT.semGente, "transito", "vida"] };
-export const CENA09 = cena([["09a", a, PAT], ["09b", b, SEM], ["09c", cc, SEM], ["09d", d9, PAT], ["09e", e9, PAT], ["09f", f9, PAT], ["09g", g9, PAT], ["09h", h9, PAT]]);
+export const CENA09 = cena([["09a", a, PAT], ["09b", b, { ...SEM, atraso: 1.5 }], ["09c", cc, SEM], ["09d", d9, PAT], ["09e", e9, PAT], ["09f", f9, PAT], ["09g", g9, PAT], ["09h", h9, PAT]]);
 void ease;

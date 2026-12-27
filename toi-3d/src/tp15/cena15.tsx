@@ -15,6 +15,7 @@ import { JANELA15 } from "./patio";
 import { cena, dito, entre, fala, type Plano15 } from "./tempo";
 import { AvoT, BANCO_T, BANCO_VO, BOLSO, C2G, DedosT, EleT, GatoT, PATT, atVo, naMesa, naTorreEmPe } from "./torre-duelo";
 import { Eu, FORCA, P0, TAMPO, jantar, maoDe, type At, type Cam, type Ctx } from "./util";
+import { FORA } from "./torre-fora";
 void raizChao; void CHAO; void HEROI; void LIA; void GatoDorme; void PI;
 
 /** o banco que sobrou, do outro lado da mesa: é nele que ela pisa */
@@ -74,4 +75,5 @@ void maoDe; void TAMPO; void ColherFe; type _A = At;
 export const MESA15PL: any[] = [["15c", cc, PATT], ["15d", d, PATT], ["15e", e, PATT], ["15e.2", teo, { ...P09, id: undefined, f: undefined, t0: undefined, fr: undefined, em: dito("15e", "jogou") - 0.15 }], ["15e.3", e2(), { ...PATT, em: fala("15e", 1) - 0.2 }], ["15f", f15, PATT], ["15g", g, PATT], ["15h", h], ["15i", ii], ["15j", jj], ["15k", kk], ["15l", l, PATT], ["15m", m, PATT], ["15n", n, PATT], ["15o", o, PATT]];
 /** o terceiro corte da 15e volta para o rosto dele no tempo do plano */
 function e2() { const em = fala("15e", 1) - 0.2; return (c: Ctx): SaidaC => e({ ...c, tt: c.tt + em, d: entre("15e", "15f") }); }
-export const CENA15 = cena(MESA15PL.map(([id, f, o]) => { if (!o) return [id, f]; const { id: _i, f: _f, t0: _t, fr: _r, ...r } = o; return [id, f, r]; }) as any);
+const MESA15 = MESA15PL.map(([id, f, o]) => { if (!o) return [id, f]; const { id: _i, f: _f, t0: _t, fr: _r, ...r } = o; return [id, f, r]; });
+export const CENA15 = cena([...MESA15, ...Object.entries(FORA).filter(([id]) => id.startsWith("15")).map(([id, v]) => [id, ...v])] as any).sort((a, b) => a.t0 - b.t0);
