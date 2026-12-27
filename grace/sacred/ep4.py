@@ -33,8 +33,8 @@ S = [
   ("And forty years", *C('neblina')), ("that key brought", *F('FOUR MEN HOME', 'neblina', fy=0.80))],
  [("Most people think", *C('carta_queima')), ("the kindest thing", *C('cinzas')), ("But that is", *Pa(JOEL, nome='THE PROPHET JOEL')), ("God does not", *C('g_joel')),
   ("He says that", *F('HE WILL RESTORE THEM', 'campo_volta'))],
- [("Tonight, you are", *C('caneta')), ("the years that", *G('conta0', ("the years that", 0.1, 'conta', 13, 450, 390, 260, 2.0), foco=(0.5, 0.5, 1.04, 1.12))),
-  ("Then one question", *G('pergunta0', ("Then one question", 0.1, 'palavra', 'What is left?', 960, 420, 190), ("asked for seven", 0.2, 'conta', 7, 700, 640, 150, 1.5), foco=(0.5, 0.52, 1.0, 1.06))),
+ [("Tonight, you are", *C('caneta')), ("the years that", *G('conta0', ("the years that", 0.1, 'conta', 13, 450, 390, 260, 1.6), foco=(0.5, 0.5, 1.04, 1.12))),
+  ("Then one question", *G('pergunta0', ("Then one question", 0.1, 'palavra', 'What is left?', 960, 420, 190), ("asked for seven", 0.0, 'conta', 7, 770, 640, 150, 0.9), foco=(0.5, 0.52, 1.0, 1.06))),
   ("By the seventh", *C('cartao_biblia'))],
  [("But why would", *C('tesla_janela')), ("about grasshoppers", *Pa(A + 'gaf-um.jpg')), ("And how does", *C('chave_mesa'))],
  AP('p7'),                                                                                         # «I'm Nathan Cole»

@@ -90,6 +90,7 @@ def plano():
     sec = {s['secao']: s for s in json.loads((D / 'voz/secoes.json').read_text())}
     pal = json.loads((D / 'voz/palavras.json').read_text())
     pecas = D / 'voz/pecas'; pecas.mkdir(exist_ok=True)
+    med = lambda p: float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-hide_banner', '-i', str(p), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1])
     segs, f = [], 0
     for s in SEQ:
         if s == 'SALTO':
@@ -103,7 +104,7 @@ def plano():
             total = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', clipe],
                                          capture_output=True, text=True).stdout)
             dur = min(fala / VEL + PAUSA, total / VEL - 0.05)
-            ff('-i', D / f'apres/{clip(s)}-eric.mp3', '-af', f'atrim=0:{fala},atempo={VEL},aresample=44100', '-ac', 1, pecas / f'{s}-bruto.wav')
+            ff('-i', D / f'apres/{clip(s)}-eric.mp3', '-af', f'atrim=0:{fala},atempo={VEL},aresample=44100,volume={med(D / "voz/voz.mp3") - med(D / f"apres/{clip(s)}-eric.mp3"):.2f}dB', '-ac', 1, pecas / f'{s}-bruto.wav')   # o apresentador no volume da narração (ep4: vinha 2 LU abaixo)
         elif s == 'VINHETA':   # vinheta da marca (vinheta.py): quadros e som prontos, duração exata do arquivo
             dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', D / 'vinheta/vinheta.mp4'],
                                        capture_output=True, text=True).stdout)

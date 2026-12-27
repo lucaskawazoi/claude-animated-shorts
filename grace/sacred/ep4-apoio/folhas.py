@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 D = Path(__file__).parent; (D / 'folhas').mkdir(exist_ok=True)
 w = lambda s: ['ia/' + x for x in s.split()]
-F = {'tesla': ['arquivo/tesla1890-0.jpg', 'arquivo/tesla1890-2.jpg', 'arquivo/tesla1896-1.jpg', 'arquivo/twain-lab.jpg'] + w('carta_escreve ruinas ajoelha roda arremessa bolso tesla_mesa tesla_janela tesla_maos vala_tesla maos_brancas mestre cartas bolsos mae_notas fragmentos'),
+F = {'tesla': ['arquivo/tesla1890-0.jpg', 'arquivo/tesla1890-2.jpg', 'arquivo/tesla-perfil.jpg', 'arquivo/twain-lab.jpg'] + w('carta_escreve ruinas ajoelha roda arremessa bolso tesla_mesa tesla_janela tesla_maos vala_tesla maos_brancas mestre cartas bolsos mae_notas fragmentos'),
      'ellen-1873-1896': w('ellen ellen_longe trigo_ellen casal1873 colcha ellen_conta ellen_jornal ellen_escreve ellen_janela envelope_porta chave_dedos ellen_fogao pagina_fogo cinzas ellen_tigela mao_sai tigela_enche trigo_velha'),
      'ellen-1936': w('ellen82 ellen_tela ellen_prato dois_degrau ellen_volta pagina_mao mesa_cheia ellen_porta82 maos_chave ellen_mao_porta porta_luz mao_casaco ellen_olhos cicatriz'),
      'emmett': w('emmett bate_porta estaleiro bar_mao colete rolha conserta degrau_escuro dois_degrau emmett_agua emmett_le prato_porta mesa_cheia maos_chave barco_sai balde chave_barco colete_barco rolha_balde quatro_balde emmett_rumo porta_luz emmett_barco'),
