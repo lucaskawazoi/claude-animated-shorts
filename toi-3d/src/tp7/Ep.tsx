@@ -21,6 +21,9 @@ export const naEstacao = (p: Plano7) => !!p.cidade && Number(p.id.slice(0, 2)) >
 export const Estacao7: React.FC<{ t: number }> = ({ t }) => <group position={MUNDO}><Plataforma t={t} /></group>;
 const veste = (p: Plano7): Plano7 => ({ ...p, sem: naEstacao(p) && ARTE7 === 2 ? [...(p.sem ?? []), "estacao-plataforma"] : p.sem, f: (c: any) => { const s = p.f(c); return { arte: ARTE7, ...s, nos: naEstacao(p) ? <>{s.nos}<Banco7 />{ARTE7 === 2 ? <Estacao7 t={c.t} /> : null}</> : s.nos }; } });
 export const TODOS7: Plano7[] = L.flatMap((l, i) => (l.length ? l.map(veste) : [cartao(i)])).sort((a, b) => a.t0 - b.t0);
+/** a cidade também tem a vó no quintal e a Duda e o Teo no passeio: onde a cena traz os dela, a cidade esconde os seus (gestora, 25/12) */
+const SOME7: Record<string, string[]> = { "01b3": ["avo"], "02e": ["duda", "teo"], "19d2": ["avo"], "19i4": ["avo"] };
+for (const p of TODOS7) if (SOME7[p.id]) (p as any).some = [...((p as any).some ?? []), ...SOME7[p.id]];
 { const ids = new Set<string>(); for (const p of TODOS7) { if (ids.has(p.id)) throw new Error("plano repetido: " + p.id); ids.add(p.id); } }
 /** plano de cidade (`cidade: true`) é filmado por `FilmeCidade`, com a cidade em volta; os outros, por `Filme`. Os dois recebem a lista inteira: a duração de cada plano é a mesma nos dois */
 export const Ep7: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { fonteVoz.v = VOZ7 as number[]; const fr = useCurrentFrame(), { fps } = useVideoConfig(), t = lista ? lista[Math.min(fr, lista.length - 1)] : fr / fps; let i = TODOS7.length - 1; while (i > 0 && t < TODOS7[i].t0 - 1e-6) i--;
