@@ -6,7 +6,8 @@ import { Caixa, Cano, Copias, Torno, geo } from "../pecas/formas";
 import { BarretinaNova, BumboNovo, Baqueta, PratoNovo, TubaNova } from "../pecas/ladeira/banda";
 import { F, type Def, type PoseP } from "../v4/atuar";
 import { PI, cl, mix, rnd, type V3 } from "../v4/num";
-import { G, VELHINHA } from "./coisas06";
+import { VELHINHA } from "./coisas06";
+import { G } from "./coisas14f";
 import { Eu, P0, maoDe, type Cam, type Ctx } from "./util";
 import * as THREE from "three";
 
