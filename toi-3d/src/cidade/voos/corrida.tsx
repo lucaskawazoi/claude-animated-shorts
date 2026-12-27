@@ -6,7 +6,7 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { HEROI } from "../../tp2b/gente";
 import { Clarao, Estrelas, Riscos, tremor } from "../../v4/efeitos";
 import { F } from "../../v4/atuar";
-import { TM } from "../../v4/malha";
+import { P } from "../../pecas/formas";
 import { Cx } from "../../v4/mundo";
 import { V3, add3, sm } from "../../v4/num";
 import { TelaCidade } from "../ar";
@@ -29,8 +29,8 @@ export const olho = camera(C, [
 export const Muro: React.FC = () => (<group position={[-142.4, 0, 22]}>{Array.from({ length: 9 }, (_, i) => <Cx key={i} p={[0, 1.08, (i - 4) * 1.6]} s={[0.5, 2.16, 1.56]} c={i % 2 ? "#f6e3c4" : "#fbeed6"} />)}</group>);
 /** ele e o que é da corrida, para os dois voos vizinhos emendarem: `t` = segundo do mundo da corrida (negativo = antes de ela começar) */
 export const Ele: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => (<><Muro />{t > -0.7 && <Alguem d={HEROI} at={C.at} t={t} cam={cam} seed={1} lod={0} q={1024} />}<Parafuso u={t - 7.72} /></>);
-/** o parafuso que pula no terceiro passo */
-const B0: V3 = [26.3, TR + 0.1, ZV - 0.12], Parafuso: React.FC<{ u: number }> = ({ u }) => { if (u < 0) return null; const p: V3 = [B0[0] + 0.5 * u, B0[1] + 4.6 * u - 4.2 * u * u, B0[2] - 1.9 * u]; return (<group position={p} rotation={[u * 9, 0.4, u * 13]} scale={0.62}><TM geo={CABECA} p={[0, 0.2, 0]} c="#ffcf4a" /><TM geo={ROSCA} p={[0, -0.12, 0]} c="#d8dcea" /></group>); };
+/** o parafuso que pula no terceiro passo: para trás dele, senão cruza o pescoço e parece espetado */
+const B0: V3 = [26.3, TR + 0.1, ZV - 0.12], Parafuso: React.FC<{ u: number }> = ({ u }) => { if (u < 0) return null; const p: V3 = [B0[0] - 0.35 - 1.9 * u, B0[1] + 4.6 * u - 4.2 * u * u, B0[2] - 1.9 * u]; return (<group position={p} rotation={[u * 9, 0.4, u * 13]} scale={0.62}><P geo={CABECA} p={[0, 0.2, 0]} m="latao" c="#ffcf4a" /><P geo={ROSCA} p={[0, -0.12, 0]} m="aluminio" c="#d8dcea" /></group>); };
 export const CorridaFilme: React.FC<{ leve?: boolean; lista?: number[] }> = ({ leve, lista }) => { const q = useCurrentFrame(), { width: w, height: h, fps } = useVideoConfig(), f = lista ? lista[Math.min(q, lista.length - 1)] : q / fps, t = RELOGIO(f), v = Math.hypot(...C.vel(t)), hh = 16.6;
   const treme = tremor(t, C.batidas.map((b) => [b.t, 0.05 + 0.09 * b.f] as [number, number])), ver = (x: number) => olho(RELOGIO(x), Math.max(0, x)), cam0 = ver(f), cam = { ...cam0, p: add3(cam0.p, [treme[0], treme[1], 0]), roll: (cam0.roll ?? 0) + treme[2], near: 0.06 }, antes = { ...ver(f - 0.018), near: 0.06 };
   const risco = sm(15, 24, v) * (C.pos(t)[1] > 4 ? 1 : 0.5), ub = t - 7.72, flash = Math.exp(-Math.max(0, f - 8.18) * 26) * (f >= 8.18 ? 0.5 : 0);
