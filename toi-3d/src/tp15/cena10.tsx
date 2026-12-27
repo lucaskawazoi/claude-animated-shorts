@@ -1,3 +1,62 @@
-// TP15 · cena 10 (linha/tp15/direcao.md). Um item por plano: ["10a", (c) => …, opções]
-import { cena } from "./tempo";
-export const CENA10 = cena([]);
+// TP15 · cena 10 (linha/tp15/direcao.md): A REVELAÇÃO. Zero = calçada, no meio do portão (`rua.tsx`); +z = rua, −z = quintal. A folha vai de x −1,35 a 1,35; as mãos de x −1,2 a 1,2, y 0,46 a 1,3.
+import React from "react";
+import type { SaidaC } from "../cidade/cena";
+import { CAMPEAO, POSES_CAMPEAO, POSTURA_CAMPEAO } from "../elenco/campeao";
+import { DUDA, HEROI, TEO, TURMA } from "../elenco/gente";
+import { VOCE } from "../elenco/heroi";
+import { Suco } from "../elenco/objetos";
+import { Balao } from "../pecas/festa/festa";
+import { FOLHA, MAO_TEO, MURO } from "../pecas/portao/portao";
+import { F, M, seq } from "../v4/cena-util";
+import { Poeira } from "../v4/efeitos";
+import { PI, V3, cl, ease, mix, rnd, sm } from "../v4/num";
+import type { Def, PoseP } from "../v4/atuar";
+import { CaminhaoBigorna } from "./caminhao";
+import { trilho } from "./cena01";
+import { Bone15, NaCabeca, Presente15, SacoPao15 } from "./coisas03";
+import { Folha3, Fumaca15, Somem, Telha15 } from "./coisas10";
+import { IDADE } from "./familia";
+import { RUAP, naRua } from "./rua";
+import { cena, dito, fala } from "./tempo";
+import { Eu, P0, maoDe, type Cam, type Ctx } from "./util";
+
+const golpe = (u: number, em: number, d = 0.5, f = 30) => (u < em ? 0 : Math.exp(-(u - em) / (d / 3)) * Math.sin((u - em) * f));
+/** passo do Bigorna: pesado e largo */
+const andaB = (ph: number): PoseP => ({ f0: [0.12, 0.09 * Math.max(0, Math.cos(ph)), 0.3 * Math.sin(ph)], f1: [0.12, 0.09 * Math.max(0, -Math.cos(ph)), -0.3 * Math.sin(ph)], bob: 0.03 * Math.cos(2 * ph), cr: 0.05 * Math.sin(ph) });
+/** ele com o saco de pão preso no cotovelo esquerdo, a mão (a que não dá para usar) solta */
+const comPao = (pos: V3, ry: number, pose: PoseP, k = 1) => { const S = Math.sin(ry), C = Math.cos(ry), L = (x: number, y: number, z: number): V3 => [pos[0] + x * C + z * S, pos[1] + y, pos[2] - x * S + z * C]; return { saco: L(0.17 * k, 0.4, 0.17 * k), ry, at: () => ({ p: P0(pose, { h0: "aberta", h1: "aberta" }), w: { pos, ry, w0: [L(-0.08, 0.5, 0.31), 1], w1: [L(0.3, 0.5, 0.29), 1], pl1: [0.7, -0.6, 0] } as any }) }; };
+const Ele: React.FC<{ c: Ctx; cam: Cam; pos: V3; ry: number; pose: PoseP; q?: number }> = ({ c, cam, pos, ry, pose, q }) => { const e = comPao(pos, ry, pose); return <><Eu d={HEROI} c={c} cam={cam} q={q} at={e.at} /><SacoPao15 p={e.saco} r={[0, ry, 0.08]} s={1.05} /></>; };
+const RUAF = { ...RUAP, hora: 17.1 };
+/** o sol do fim da tarde, vindo da rua (sul-oeste): varre a frente do muro */
+const SOLF: [number, number] = [128, 24];
+
+/** a rua comprida; a sombra dele, mais comprida */
+const a = (c: Ctx): SaidaC => { const u = c.tt, x = -11.6 + 0.62 * u, cam = trilho([[0, [-7.2, 0.82, 2.35], [-11.2, 0.86, 1.35], 34], [c.d, [-6.4, 0.78, 2.3], [-10.0, 0.86, 1.35], 36]])(u); return naRua(c, cam, <Ele c={c} cam={cam} pos={[x, 0, 1.4]} ry={PI / 2 + 0.05} pose={{ ...VOCE.anda(x * VOCE.passo), ...F.tedio, tu: 0.3, np: 0.14, gy: -0.4 } as any} />, { sol: [186, 13], foco: [x, 0.9, 1.4], faixa: 2.2 }); };
+/** o caminhão tentando ser discreto: ele olha, o caminhão para, o Bigorna olha para uma árvore */
+const b = (c: Ctx): SaidaC => { const u = c.tt, vira = sm(0.75, 0.95, u) * (1 - sm(1.6, 1.8, u)), para = Math.min(u, 0.95), xe = -5.4 + 0.6 * (u < 0.8 ? u : u < 1.65 ? 0.8 : u - 0.85), xc = -11.4 + 0.9 * para, cam = trilho([[0, [-1.9, 1.12, 2.0], [-7.2, 1.62, 2.6], 44], [c.d, [-1.7, 1.12, 2.0], [-7.0, 1.7, 2.6], 44]])(u), freia = golpe(u, 0.95, 0.7, 14);
+  return naRua(c, cam, <><Ele c={c} cam={cam} pos={[xe, 0, 1.25]} ry={PI / 2 + 0.1} pose={{ ...VOCE.anda(xe * VOCE.passo), ...F.desconfia, ny: 1.15 * vira, gx: 0.8 * vira } as any} /><CaminhaoBigorna p={[xc, -0.14, 4.3]} ry={0} gira={(xc + 12) / 0.45} pende={0.03 * freia + 0.02} nariz={-0.012 * freia} /><Eu d={CAMPEAO} c={c} cam={cam} seed={4} at={() => ({ p: P0(seq(u, [[0, [F.desconfia, POSTURA_CAMPEAO]], [0.92, [F.fofo ?? F.sorriso, { ny: -0.9, np: -0.35, gx: -0.8, gy: 0.7, mr: 0.6, mo: 0.08, mw: 0.25, m0: M.tras, m1: M.tras, h0: "punho", h1: "solta" }], 0.1]])), w: { pos: [-8.3 + 0.7 * para, -0.14, 2.75], ry: PI / 2 + 0.1 } })} /></>, { sol: [150, 22], foco: [-6.5, 1.2, 2.2], faixa: 5 }); };
+/** lado a lado; o caminhão sozinho, em ponto morto, atrás */
+const cc = (c: Ctx): SaidaC => { const u = c.tt, ng = fala("10c", 1), la = dito("10c", "lá"), x = -6.6 + 0.55 * u, cam: Cam = { p: [x + 2.9, 1.18, 2.7], l: [x + 0.05, 1.12, 1.5], fov: 38 }; return naRua(c, cam, <><Ele c={c} cam={cam} pos={[x, 0, 1.1]} ry={PI / 2 + 0.05} pose={{ ...VOCE.anda(x * VOCE.passo), ...seq(u, [[0, [F.neutro, { gy: -0.3 }]], [ng, [F.tedio, { mo: 0.18, gy: -0.7, np: 0.14 }], 0.12], [ng + 0.4, [F.tedio, { mo: 0.02, gy: -0.7, np: 0.16 }], 0.1], [la, [F.tedio, { mo: 0.16, gy: -0.7, np: 0.16 }], 0.12], [la + 1.3, [F.vergonha, { mo: 0, gy: -0.8, np: 0.18 }], 0.2]]) } as any} />
+  <Eu d={CAMPEAO} c={c} cam={cam} seed={4} at={() => ({ p: P0(andaB(x * 4.4 + 1), seq(u, [[0, [F.prosa ?? F.neutro, { mo: 0.2, ny: 0.55, np: 0.22, gy: -0.5 }]], [0.8, [F.neutro, { mo: 0, ny: 0.55, np: 0.24, gy: -0.5 }], 0.12], [la + 1.3, [F.espanto, { ny: 0.5, np: 0.1, gy: -0.4, mo: 0.14 }], 0.12]]), { h0: "punho", h1: "aberta", m0: M.quadril, m1: M.barriga }), w: { pos: [x - 0.1, 0, 1.98], ry: PI / 2 + 0.1 } })} /><CaminhaoBigorna p={[x - 5.6, -0.14, 3.6]} ry={-0.04} gira={x / 0.45} balanca={0.02 * Math.sin(u * 5)} pende={0.03 * Math.sin(u * 3)} /></>, { sol: [150, 22], foco: [x, 1, 1.5], faixa: 2 }); };
+
+/** ângulo da folha e o ponto dela (coordenada da folha: x do meio, y, para dentro) no mundo */
+const L0 = FOLHA.w / 2 + 0.05, naFolha = (abre: number, x: number, y: number, z = -0.1): V3 => { const t = abre * 1.5, X = x + FOLHA.w / 2; return [-L0 + 0.05 + X * Math.cos(t) + z * Math.sin(t), y + FOLHA.y, -X * Math.sin(t) + z * Math.cos(t)]; };
+/** de costas, com as mãos cheias. A câmera fica do lado da dobradiça: vê-se ele empurrar, e a folha só de raspão */
+const d = (c: Ctx): SaidaC => { const u = c.tt, enc = dito("10d", "costas") - 0.75, emp = enc + 0.45, ab = 0.62 * ease("sm", cl((u - emp) / 1.5)), en = sm(0, enc, u), enc0 = naFolha(ab, 0.55, 0, 0.3), pos: V3 = [mix(0.9, enc0[0], en), 0.05 * sm(0.4, 0.8, en), mix(1.5, enc0[2], en)], anda = u < enc || (u > emp && u < emp + 1.5), cam = trilho([[0, [-2.75, 1.05, 2.05], [0.3, 0.92, 0.5], 40], [c.d, [-2.5, 1.05, 1.75], [0.5, 0.92, -0.2], 38]])(u), geme = u > emp && u < emp + 1.4 ? 0.004 * Math.sin(u * 70) : 0;
+  return naRua(c, cam, <><Ele c={c} cam={cam} pos={pos} ry={mix(-PI / 2 - 0.2, -0.45, sm(0.1, enc - 0.1, u)) - 0.3 * ab} pose={{ ...(anda ? VOCE.anda(u * 6) : {}), ...seq(u, [[0, [F.neutro]], [emp - 0.1, [F.tedio, { mc: 0.1, gx: 0.4 }], 0.15]]), cp: -0.12 * sm(enc - 0.1, enc + 0.2, u), tu: 0.2 } as any} /></>, { portao: { abre: ab, treme: geme }, sol: [250, 30], foco: pos, faixa: 1.4 }); };
+/** a batida: o boné de velho, a telha, e a voz atrás do ferro */
+const eq = (c: Ctx): SaidaC => { const u = c.tt, ba = dito("10e", "bate"), t = golpe(u, ba, 0.7, 34), cai = cl((u - ba - 0.05) / 0.5), tel = cl((u - ba - 0.25) / 0.45), cam: Cam = { p: [3.35, 1.25, 3.6 - 0.06 * u], l: [1.55, 1.2 + 0.03 * t, 0.6], fov: 40 }, viu = sm(1.7, 1.95, u);
+  return naRua(c, cam, <><Eu d={CAMPEAO} c={c} cam={cam} seed={4} at={() => ({ p: P0(seq(u, [[0, [F.neutro, POSTURA_CAMPEAO, { ny: -0.3 }]], [ba + 0.04, [F.susto, { m0: M.ombros, m1: M.ombros, h0: "punho", h1: "aberta", sh: 0.5 }], 0.07], [1.75, [F.desconfia, POSTURA_CAMPEAO, { ny: -0.7, gx: -0.5 }], 0.2], [3.4, [F.sorriso, POSTURA_CAMPEAO, { ny: -0.7 }], 0.2]])), w: { pos: [2.35, 0.05 * Math.sin(PI * cl((u - ba) / 0.2)), 1.15], ry: -0.05 + 0.1 * viu } })} />
+    <Bone15 c="#d8344a" s={1.35} p={[2.35 + 0.42 * cai, u < ba ? 1.93 : mix(1.98 + 0.3 * Math.sin(PI * cai), 0.03, cai * cai), 1.15 + 0.5 * cai]} r={[0.5 * cai, 0.3 + 3 * cai, 0]} /><Telha15 p={[1.72, tel < 1 ? mix(2.95, 0.03, tel * tel) : 0.03, 0.75]} r={[0.3, 0.6 + 4 * tel, tel < 1 ? 5 * tel : 0]} quebra={sm(0.98, 1, tel)} t={u - ba - 0.7} />{u > ba ? <><Poeira p={[1.35, 0.15, 0.4]} s={0.9} dur={1.2} t={u - ba} /><Poeira p={[1.5, 2.3, 0.3]} s={0.6} dur={1.0} t={u - ba} /></> : null}</>, { portao: { abre: u < ba ? 0.35 * (1 - ease("in", cl(u / ba))) : 0, treme: 0.02 * t }, sol: SOLF, foco: [2.3, 1.2, 1.1], faixa: 1.6, tremor: u > ba && u < ba + 0.35 ? [0.02, 0.03, 0] : undefined }); };
+/** com a mão, sorrindo; com o ombro, sem sorrir */
+const f = (c: Ctx): SaidaC => { const u = c.tt, om = dito("10f", "empurra", 1) - 0.1, k = sm(om, om + 0.25, u), cava = 0.1 * k * cl((u - om - 0.3) / 0.9), esc = (i: number) => (u > om + 0.3 ? 0.14 * (((u * 2.2 + 0.5 * i) % 1) * (((u * 2.2 + 0.5 * i) % 1) < 0.8 ? 1 : 0)) : 0), cam = trilho([[0, [3.9, 1.05, 2.15], [1.0, 0.98, 0.6], 38], [c.d, [3.4, 0.95, 2.0], [0.85, 0.92, 0.62], 38]])(u), pos: V3 = [mix(0.95, 0.86, k), 0, mix(0.98, 0.72, k) + cava * 0.4], ry = mix(PI + 0.35, PI + 1.0, k);
+  return naRua(c, cam, <><Eu d={CAMPEAO} c={c} cam={cam} seed={4} at={() => ({ p: P0(seq(u, [[0, [F.sorriso, { li: 0.5, ny: 0.5 }]], [om - 0.15, [F.neutro, { ny: 0.3 }], 0.1], [om + 0.15, [F.determinado, { mc: -0.3, sweat: 0.7, blush: 0.6, ny: 0.35, np: 0.1 }], 0.12]]), { pit: 0.42 * k, cp: 0.1 * k, h0: "aberta", h1: k > 0.5 ? "punho" : "solta", f0: [0.1, 0.0, -0.12 - 0.34 * k - esc(0)], f1: [0.16, 0.0, 0.16 - 0.3 * k - esc(1)] } as any), w: { pos, ry, w0: [[mix(0.72, 0.62, k), mix(1.12, 1.2, k), 0.13], 1] } as any })} />{k > 0.9 ? <><Poeira p={[1.1, 0.05, 1.35]} s={0.4} dur={0.7} t={(u - om - 0.3) % 0.7} /></> : null}</>, { portao: { treme: k > 0.6 ? 0.0015 * Math.sin(u * 60) : 0 }, sol: [40, 30], foco: pos, faixa: 1.3 }); };
+/** com o caminhão */
+const g = (c: Ctx): SaidaC => { const u = c.tt, ch = ease("in", cl(u / 0.42)), z = mix(4.9, 2.72, ch), t = golpe(u, 0.42, 0.6, 26), gira = u < 0.42 ? (4.9 - z) / 0.45 : 4 + (u - 0.42) * 26, cam = trilho([[0, [5.6, 1.35, 4.6], [0.6, 1.75, 2.2], 50], [0.5, [4.9, 0.95, 4.2], [0.5, 1.5, 2.0], 50], [c.d, [4.2, 0.62, 3.9], [0.6, 1.2, 2.2], 50]])(u);
+  return naRua(c, cam, <><CaminhaoBigorna p={[0.05, 0, z]} ry={PI / 2} gira={gira} treme={0.02 + 0.012 * Math.sin(u * 47)} nariz={-0.03 * sm(0.42, 0.6, u)} pende={0.1 * sm(0.42, 0.7, u) + 0.05 * t + 0.02 * Math.sin(u * 40)} /><Fumaca15 p={[0.98, 0.1, z + 1.75]} t={u - 0.42} dir={[0.35, 0.3, 1]} /><Fumaca15 p={[-0.95, 0.1, z + 1.75]} t={u - 0.5} dir={[-0.3, 0.3, 1]} seed={9} /><Fumaca15 p={[0.98, 0.1, z - 1.3]} t={u - 0.6} dir={[1, 0.3, 0.4]} seed={5} n={10} /><Eu d={CAMPEAO} c={c} cam={cam} seed={4} at={() => ({ p: P0(F.determinado, { sweat: 0.8, blush: 0.7, mc: -0.3, pit: 0.45, ny: 0.65, h0: "aberta", h1: "aberta", f0: [0.1, 0, -0.45 - 0.1 * ((u * 2) % 1)], f1: [0.12, 0, -0.1 - 0.1 * ((u * 2 + 0.5) % 1)] } as any), w: { pos: [1.55, 0, z + 0.95], ry: PI + 0.35, w0: [[1.08, 1.05, z + 0.42], 1], w1: [[1.08, 0.95, z + 0.62], 1] } as any })} /></>, { portao: { treme: 0.002 * Math.sin(u * 55) }, sol: SOLF, foco: [0.9, 1, 2.6], faixa: 3, tremor: u > 0.42 ? [0.006, 0.01, 0] : undefined }); };
+/** de dentro: ele, com o pão na boca, para de mastigar */
+const h = (c: Ctx): SaidaC => { const u = c.tt, tres = dito("10h", "três"), mast = u < tres ? 0.5 + 0.5 * Math.sin(u * 11) : 0, cam: Cam = { p: [0.55, 1.02, -3.3 + 0.05 * u], l: [0.12, 1.02, -1.0], fov: 34 };
+  return naRua(c, cam, <><Eu d={HEROI} c={c} cam={cam} at={() => ({ p: P0(seq(u, [[0, [F.neutro, { gx: 0.5 }]], [tres + 0.12, [F.espanto, { o0: 1.2, o1: 1.2, tu: -0.5, gx: 0 }], 0.1]]), { mo: 0.1 + 0.07 * mast, mw: 0.34, mr: 0.7, h0: "pinca", h1: "aberta", ny: 0.35 * (1 - sm(tres + 0.1, tres + 0.25, u)), np: 0.03 * mast }), w: { pos: [0.15, -0.04, -1.25], ry: PI + 0.12, w0: [[0.3, 0.72, -1.62], 1], w1: [[-0.12, 0.46, -1.52], 1] } as any })} /><SacoPao15 p={[-0.02, 0.36, -1.45]} r={[0, 0.2, -0.08]} s={1.05} /><Folha3 mordida={mast} p={[0.27, 0.84, -1.6]} /></>, { sem: undefined, sol: [-60, 40], foco: [0.15, 1, -1.3], faixa: 0.8 } as any); };
+/** abre com um dedo dobrado; o sol na cara */
+const iq = (c: Ctx): SaidaC => { const u = c.tt, ab0 = dito("10i", "sai") - 0.75, ab = 0.72 * ease("out", cl((u - ab0) / 0.8)), sai = sm(ab0 + 0.35, ab0 + 1.1, u), pux = naFolha(ab, 1.22, 0.98, -0.12), pos: V3 = [0.82, 0.0, mix(-1.0, -0.42, sai)], cam: Cam = trilho([[0, [2.0, 1.12, 2.7], [0.95, 1.05, 0], 34], [c.d, [1.9, 1.08, 2.3], [0.85, 1.0, -0.3], 34]])(u);
+  return naRua(c, cam, <><Eu d={HEROI} c={c} cam={cam} at={() => ({ p: P0(seq(u, [[0, [F.neutro]], [ab0 + 0.35, [F.desconfia, { o0: 0.5, o1: 0.4, b0: -0.2 }], 0.12], [ab0 + 0.8, [F.neutro, { gy: 0.3, gx: 0.3 }], 0.15]]), { h0: "aberta", h1: "punho", np: -0.05 }), w: { pos, ry: 0.35, w1: [pux, 1 - sm(ab0 + 0.7, ab0 + 1, u)] } as any })} /></>, { portao: { abre: ab }, sol: [118, 26], foco: pos, faixa: 1.2 }); };
