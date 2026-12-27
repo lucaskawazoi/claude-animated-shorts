@@ -43,7 +43,7 @@ const RachaParede: React.FC<{ k: number; w?: number }> = ({ k, w = 0.03 }) => <g
 
 // ---------------- a torre deste filme ----------------
 /** a janela baixa, bem em cima da mesa: é por ela que a Duda sai. Coordenada do mundo, na frente da torre em pé. O peitoril dela é onde a mão dele encosta (`PEGA`) */
-export const JANELA15 = { x: 152.2, y: 2.3, w: 0.56, h: 0.86, peitoril: 1.74, fora: 0.36 };
+export const JANELA15 = { x: 152.0, y: 2.3, w: 0.56, h: 0.86, peitoril: 1.74, fora: 0.36 };
 /** o meio da frente do peitoril com a torre tombada em `cai` (0..1): a «mão» da torre. `dx` anda para o lado */
 export const PEGA = (cai = 1, dx = 0): V3 => naTorre(JANELA15.x - MESA15[0] + dx, JANELA15.peitoril, TOMBO * cai, JANELA15.fora);
 /** quem segura a torre: raiz, giro e braço. `sobe` 0..1 a mão vai do tampo até o peitoril; a cabeça fica fora da parede (sem inclinar o corpo) */

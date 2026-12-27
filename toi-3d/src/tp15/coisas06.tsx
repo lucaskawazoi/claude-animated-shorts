@@ -9,11 +9,8 @@ import { Caixa, Cano, P, geo, superficie } from "../pecas/formas";
 import { naCabeca, solve, type Def, type PoseP } from "../v4/atuar";
 import { GEO, Traco, desenho } from "../v4/malha";
 import { PI, mix, rnd, sm, type V3 } from "../v4/num";
-import { PanelaFe } from "./coisas";
 import { Eu, P0, type Cam, type Ctx } from "./util";
 
-/** a panela da cantina, do tamanho de uma banheira (Ø 1,5) */
-export const Panelao: React.FC<{ p: V3; r?: V3; s?: number }> = ({ p, r, s = 1 }) => <PanelaFe p={p} r={r} s={3.1 * s} c="#aeb6c6" traco={0.35} />;
 /** o papel do lanche aberto no tampo, com meio pão */
 export const PapelLanche: React.FC<{ p: V3; ry?: number; pula?: number }> = ({ p, ry = 0, pula = 0 }) => <group position={[p[0], p[1] + 0.05 * pula, p[2]]} rotation={[0, ry, 0.1 * pula]}><P geo={superficie("tp15-lanche", (u, v) => { const x = (u - 0.5) * 0.34, z = (v - 0.5) * 0.24, b = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2; return [x, 0.004 + 0.022 * b ** 4 * (0.5 + 0.5 * Math.sin(u * 13 + v * 9)) + 0.004 * Math.abs(Math.sin(u * 23 + v * 17)), z]; }, 40, 30, 0.002)} m="liso" o={{ map: desenho("tp15-papel-lanche", 0.34, 0.24, 1200, (g) => { g.fillStyle = "#fff6e2"; g.fillRect(-0.2, -0.2, 0.4, 0.4); g.fillStyle = "#ff8f6b"; for (let i = -4; i < 5; i++) for (let j = -3; j < 4; j++) { g.beginPath(); g.arc(i * 0.05 + (j % 2 ? 0.025 : 0), j * 0.045, 0.009, 0, 7); g.fill(); } }), lado: THREE.DoubleSide }} /></group>;
 /** a lição de casa: caderno aberto e o lápis na mão dele. `mao` = a mão; o lápis risca */

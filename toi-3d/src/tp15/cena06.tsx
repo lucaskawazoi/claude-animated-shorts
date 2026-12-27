@@ -10,11 +10,12 @@ import { F, M, seq } from "../v4/cena-util";
 import type { PoseP } from "../v4/atuar";
 import { PI, cl, ease, mix, sm, type V3 } from "../v4/num";
 import { Poeira } from "../v4/efeitos";
-import { Almofada, CHAO, FILA15, Farinha, G, Licao, Panelao, PanoEsticado, PapelLanche, SucoDuda, VELHINHA, bocaDe, naFila, raizChao } from "./coisas06";
+import { Almofada, CHAO, FILA15, Farinha, G, Licao, PanoEsticado, PapelLanche, SucoDuda, VELHINHA, bocaDe, naFila, raizChao } from "./coisas06";
 import { C2, CALMA, FORCA_D, DueloPatio, FundoPatio, MAO_LIC, atP, maoP, raizP } from "./duelo-patio";
 import { FRENTE, O_PATIO, PAT, TAMPO_P, noPatio } from "./patio";
 import { IRIS } from "../elenco/rivais";
 import { trilho } from "./cena01";
+import { Panelona } from "./coisas05";
 import { MuroEscola } from "./coisas09";
 import { Eu, FORCA, JOGA, P0, maoDe, type Cam, type Ctx } from "./util";
 import { cena, dito, fala } from "./tempo";
@@ -30,7 +31,7 @@ const a = (c: Ctx): SaidaC => { const u = c.tt, cam = trilho([[0, [-0.35, 1.3, 4
   const esconde = sm(lava, lava + 0.35, u), H: V3 = [0.0, 0, 2.65], T: V3 = [1.05, 0, 3.55];
   return { arte: 2, vin: 0.25, cam, foco: u < 0.9 ? [1, 1.1, 3.5] : [0.4, 1, 3], faixa: 1.6, boke: 1, luz: <LuzCantina alvo={[0.4, 0.9, 3]} r={3.4} hora="recreio" facho={0} />, nos: <><Cantina c={c} cam={cam} hora="recreio" q={420} cheia={0.4} semGil />
     <Eu d={HEROI} c={c} cam={cam} seed={2} at={() => ({ p: P0(seq(u, [[0, [F.susto, { sweat: 0.5, gx: 0.7, ny: 0.35, tu: 0.2 }]], [qd, [F.nervoso, { gx: 0.6, ny: 0.4, tu: 0.4 }], 0.2], [lava + 0.1, [F.mentira, { ny: 0.15, gx: -0.4, tu: 0.5, sweat: 0.7 }], 0.15]]), { m0: M.tras, m1: M.tras, h0: "punho", h1: "punho", cp: -0.1, sh: 0.4 }), w: { pos: H, ry: 0.35 } })} />
-    <group position={[H[0] + 0.12 + 0.02 * Math.sin(u * 30) * esconde * (1 - sm(lava + 0.4, lava + 0.9, u)), 0.8 - 0.06 * esconde, H[2] - 0.2]} rotation={[0, -0.34, 0.06 * esconde]}><Panelao p={[0, 0, 0]} r={[-PI / 2, 0, 0]} s={0.86} /></group>
+    <group position={[H[0] + 0.12 + 0.02 * Math.sin(u * 30) * esconde * (1 - sm(lava + 0.4, lava + 0.9, u)), 0.8 - 0.06 * esconde, H[2] - 0.2]} rotation={[0, -0.34, 0.06 * esconde]}><Panelona p={[0, 0, 0]} r={[-PI / 2, 0, 0]} s={0.84} /></group>
     <Eu d={TEO} c={c} cam={cam} seed={4} at={() => ({ p: P0(seq(u, [[0, [F.esperanca, { h0: "aberta", h1: "aberta", m0: [0.5, 0.3, 0.3], m1: [0.5, 0.3, 0.3], cp: -0.05, y: 0.02 }]], [dito("06a", "queda"), [F.convencido ?? F.sagaz, F.sagaz, { m0: [-0.05, -0.05, 0.62], h0: "punho", m1: M.quadril, h1: "punho", mo: 0.3 }], 0.16], [eu, [F.sagaz, { m0: [-0.05, 0.05, 0.9], h0: "aberta", m1: M.peito, h1: "aberta", mo: 0.35 }], 0.14], [qd + 0.25, [F.sagaz, { m0: [0.1, 0.4, 0.8], h0: "aberta", mo: 0.4, b1: 0.9 }], 0.16], [lava, [F.alegre, { m0: M.quadril, m1: M.quadril, h0: "punho", h1: "punho", mo: 0.3 }], 0.16]]), { sq: 0.02 * Math.sin(u * 7), ny: u < 0.75 ? 0.1 : 0.45 }), w: { pos: T, ry: -1.45 } })} /></> } as SaidaC; };
 
 // ---------------- a torre, a janela, a mesa ----------------

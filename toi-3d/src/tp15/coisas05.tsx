@@ -10,7 +10,7 @@ import { PanelaFe } from "./coisas";
 
 /** diâmetro ≈ 1,5 m, altura ≈ 0,96 m: uma banheira. `p` = meio do fundo; `gira` = volta em torno do próprio eixo; `r` = tombo */
 export const ESC_P = 3.2, RAIO_P = 0.244 * ESC_P, ALT_P = 0.3 * ESC_P;
-export const Panelona: React.FC<{ p: V3; r?: V3; gira?: number; s?: number }> = ({ p, r = [0, 0, 0], gira = 0, s = 1 }) => <group position={p} rotation={r}><group rotation={[0, gira, 0]}><PanelaFe s={ESC_P * s} c="#6f7f9c" /></group></group>;
+export const Panelona: React.FC<{ p: V3; r?: V3; gira?: number; s?: number }> = ({ p, r = [0, 0, 0], gira = 0, s = 1 }) => <group position={p} rotation={r}><group rotation={[0, gira, 0]}><PanelaFe s={ESC_P * s} c="#a3b3cf" /></group></group>;
 
 /** a prateleira das canecas: dois pés, a tábua com canecas em cima e os ganchos embaixo. `curva` 0..1 = quanto ela cede. Zero = chão, no meio; o gancho grande fica em `GANCHO` */
 export const LARG = 2.7, ALTO = 2.28;
@@ -22,7 +22,7 @@ export const Prateleira: React.FC<{ p: V3; curva?: number; treme?: number; t?: n
   {[-1.05, -0.78, -0.5].map((x, i) => <group key={x} position={[x, ALTO - 0.06 + cede(x), 0.1]}><Cano pts={[[0, 0.04, 0], [0, -0.03, 0], [0.03, -0.06, 0], [0.05, -0.03, 0]]} d={0.014} m="latao" c="#e0a83a" /><group position={[0.04, -0.17, 0]} rotation={[0, 0, 0.1 + 0.2 * treme * Math.sin(t * 13 + i)]}><CanecaNova p={[0, 0, 0]} ry={0} s={1.7} c={CO[(i + 1) % 6]} cheio={0} /></group></group>)}
   <group position={[GANCHO()[0], ALTO + cede(GANCHO()[0]), 0.1]}><Cano pts={[[0, 0.05, 0], [0, -0.1, 0.02], [0, -0.2, 0.05], [0, -0.23, 0.1], [0, -0.16, 0.14]]} d={0.034} m="latao" c="#e0a83a" traco={0.6} /></group></group>; };
 /** a panelona no gancho, de boca para o público, pendurada pela alça. `p` = pé da prateleira */
-export const NoGancho: React.FC<{ p: V3; curva: number; bal?: number }> = ({ p, curva, bal = 0 }) => { const g = GANCHO(curva); return <group position={[p[0] + g[0], p[1] + g[1] - 0.02, p[2] + g[2] + 0.06]} rotation={[0, 0, bal]}><group position={[0, -RAIO_P - 0.16, 0.02]} rotation={[PI / 2, 0, 0]}><group rotation={[0, PI / 2, 0]}><PanelaFe s={ESC_P} c="#6f7f9c" p={[0, 0, 0]} /></group></group></group>; };
+export const NoGancho: React.FC<{ p: V3; curva: number; bal?: number }> = ({ p, curva, bal = 0 }) => { const g = GANCHO(curva); return <group position={[p[0] + g[0], p[1] + g[1] - 0.02, p[2] + g[2] + 0.06]} rotation={[0, 0, bal]}><group position={[0, -RAIO_P - 0.16, 0.02]} rotation={[PI / 2, 0, 0]}><group rotation={[0, PI / 2, 0]}><PanelaFe s={ESC_P} c="#a3b3cf" p={[0, 0, 0]} /></group></group></group>; };
 
 /** a touca de plástico da dona Nora, na cabeça de quem está na pose `s`, ou solta em `p` */
 const forma = () => superficie("tp15-touca", (u, v) => { const a = u * 2 * PI, f = v * PI * 0.62, r = Math.sin(f) * (1 + 0.035 * Math.sin(a * 16) * v), ab = v > 0.93 ? 1.1 : 1; return [0.5 * r * ab * Math.cos(a), 0.46 * Math.cos(f), 0.5 * r * ab * Math.sin(a)]; }, 96, 30, 0.004);
