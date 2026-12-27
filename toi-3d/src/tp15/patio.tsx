@@ -43,7 +43,7 @@ const RachaParede: React.FC<{ k: number; w?: number }> = ({ k, w = 0.03 }) => <g
 
 // ---------------- a torre deste filme ----------------
 /** a janela baixa, bem em cima da mesa: é por ela que a Duda sai. Coordenada do mundo, na frente da torre em pé. O peitoril dela é onde a mão dele encosta (`PEGA`) */
-export const JANELA15 = { x: 152.0, y: 2.3, w: 0.56, h: 0.86, peitoril: 1.74, fora: 0.36 };
+export const JANELA15 = { x: 152.0, y: 2.5, w: 0.6, h: 1.26, peitoril: 1.74, fora: 0.36 };
 /** o meio da frente do peitoril com a torre tombada em `cai` (0..1): a «mão» da torre. `dx` anda para o lado */
 export const PEGA = (cai = 1, dx = 0): V3 => naTorre(JANELA15.x - MESA15[0] + dx, JANELA15.peitoril, TOMBO * cai, JANELA15.fora);
 /** quem segura a torre: raiz, giro e braço. `sobe` 0..1 a mão vai do tampo até o peitoril; a cabeça fica fora da parede (sem inclinar o corpo) */
@@ -56,7 +56,7 @@ const Toco: React.FC<{ k: number }> = ({ k }) => { const L: [V3, V3, V3 | number
   for (let i = 0; i < 54; i++) { const a = rnd(i * 1.7) * 6.28, r = 0.3 + 1.1 * rnd(i * 3.1), lado = i % 3; L.push([[lado === 0 ? -3.1 - r * 0.7 : lado === 1 ? 3.0 + r * 0.5 : mix(-2.6, 2.6, rnd(i * 5.1)), 0.05 + 0.04 * rnd(i), lado === 2 ? -5.9 - r * 0.4 : -0.4 - 4.6 * rnd(i * 9.1)], [rnd(i) * 0.8, a, rnd(i * 2) * 0.7], (0.7 + 0.7 * rnd(i * 11)) * sm(0, 0.35, k), C[i % 4]]); }
   return k < 0.02 ? null : <group position={[150 - MESA15[0], -MESA15[1], FRENTE]}><Copias geo={geo("tp15-tijolo", () => new THREE.BoxGeometry(0.17, 0.1, 0.27))} ms={L} m="tijolo" o={{ gasto: 0.8, varia: 0.3 }} /><mesh position={[0, 0.03, -3]} rotation={[-PI / 2, 0, 0]} receiveShadow><planeGeometry args={[5.4, 5.8]} /><meshStandardMaterial color="#5a4336" roughness={1} /></mesh></group>; };
 /** a torre: `cai` 0..1 (1 = `TOMBO`), `treme` em rad, `racha` 0..1 na parede, `janela` 0..1 aberta */
-export const Torre15: React.FC<{ t: number; cai?: number; treme?: number; racha?: number; janela?: number; hora?: [number, number]; toca?: number; children?: React.ReactNode }> = ({ t, cai = 0, treme = 0, racha = 0, janela = 0, hora = [14, 0], toca, children }) => <><group position={[-MESA15[0], -MESA15[1], -MESA15[2]]}><TorreSolta t={t} cai={cai * TOMBO + treme} lado={0.5 * treme} h={hora[0]} m={hora[1]} toca={toca} lampioes={[-1]}><Janela abre={janela} /><RachaParede k={racha} />{children}</TorreSolta></group><Toco k={cai} /></>;
+export const Torre15: React.FC<{ t: number; cai?: number; treme?: number; racha?: number; janela?: number; hora?: [number, number]; toca?: number; /** torta para o lado (rad, + = leste): de frente, só isto se vê */ lado?: number; children?: React.ReactNode }> = ({ t, lado = 0, cai = 0, treme = 0, racha = 0, janela = 0, hora = [14, 0], toca, children }) => <><group position={[-MESA15[0], -MESA15[1], -MESA15[2]]}><TorreSolta t={t} cai={cai * TOMBO + treme} lado={0.5 * treme + lado} h={hora[0]} m={hora[1]} toca={toca} lampioes={[-1]}><Janela abre={janela} /><RachaParede k={racha} />{children}</TorreSolta></group><Toco k={cai} /></>;
 
 /** banco de pedra redondo, o mesmo da mesa do recreio */
 export const Banco15: React.FC<{ p: V3 }> = ({ p }) => <Torno pts={[[0, 0], [0.17, 0], [0.165, 0.03], [0.1, 0.07], [0.085, 0.3], [0.14, 0.38], [0.215, 0.392], [0.222, 0.41], [0.215, 0.436], [0.19, 0.442], [0, 0.434]]} rd={0.012} p={p} s={[1, BANCO_P / 0.44, 1]} m="concreto" c="#d3c7b6" o={{ gasto: 1, mancha: 1 }} />;

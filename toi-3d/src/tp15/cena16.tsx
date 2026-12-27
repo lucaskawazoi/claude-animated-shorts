@@ -1,3 +1,56 @@
-// TP15 · cena 16 (linha/tp15/direcao.md). Um item por plano: ["16a", (c) => …, opções]
-import { cena } from "./tempo";
-export const CENA16 = cena([]);
+// TP15 · cena 16 (linha/tp15/direcao.md): ganhar. A Duda não solta a mão dele em nenhum plano, e ninguém comenta: é a 17c.
+import React from "react";
+import type { SaidaC } from "../cidade/cena";
+import { CARTEIRO, DONA_GATO, MAE_BEBE, PINTOR, PIPOQUEIRO, PREFEITO, VELHINHO } from "../cidade/moradores";
+import { DUDA, HEROI, TURMA } from "../elenco/gente";
+import { AvoE, GilE } from "../elenco/objetos-adultos";
+import { Bicho, GATO } from "../pecas/bichos/bichos";
+import { Xicara } from "../pecas/comida/servir";
+import { AVO } from "../elenco/gente";
+import { F, anda, seq } from "../v4/cena-util";
+import { RelogioBolso } from "../v4/coisas";
+import { Poeira } from "../v4/efeitos";
+import type { PoseP } from "../v4/atuar";
+import { PI, add3, cl, ease, mix, mix3, rnd, sm, type V3 } from "../v4/num";
+import { trilho } from "./cena01";
+import { FICA } from "./cena13";
+import { DudaD, TRES, descida } from "./cena15";
+import { C1, Duelo, IDADE, VO, XICARA } from "./familia";
+import { G } from "./coisas06";
+import { JANELA15, TOMBO, naTorre } from "./patio";
+import { cena, dito, entre, fala } from "./tempo";
+import { AvoT, Areia, C2G, DedosT, EleT, GatoT, PATT, bate, naMesa } from "./torre-duelo";
+import { Eu, FORCA, P0, jantar, maoDe, type At, type Cam, type Ctx } from "./util";
+void Areia; void HEROI;
+
+const tac = (u: number, em: number, dd = 0.13) => ease("in", cl((u - em) / dd));
+/** onde a Duda fica depois de descer: do lado da lente, um passo para trás, de mão dada com ele */
+const LADO: V3 = [0.95, 0, 1.12];
+const ELO: V3 = [0.6, 0.72, 0.92];
+const DudaLado: React.FC<{ c: Ctx; cam: Cam; pose?: PoseP; p?: V3; ry?: number; mao?: V3; anda?: number }> = ({ c, cam, pose = {}, p = LADO, ry = 2.6, mao = ELO, anda: an = 0 }) => <Eu d={DUDA} c={c} cam={cam} seed={8} q={1300} at={() => ({ p: P0(an ? anda(c.tt * 6, 0.35 * an) : {}, F.sorriso, { h1: "solta", h0: "solta" }, pose), w: { pos: p, ry, w1: [add3(mao, [0.03, 0.02, 0.03]), 1], pl1: [0.4, -1, 0] } as any })} />;
+/** a avó leva o gato e a xícara para o lado; a Duda desce do banco; ele olha a torre */
+const a = (c: Ctx): SaidaC => { const u = c.tt, v2 = fala("16a", 1), k = sm(0.5, 2.0, u), pega = sm(0.15, 0.6, u), D = descida(1), pd = mix3(D.pos, LADO, sm(0.7, 1.7, u)), cam = trilho([[0, C2G(-0.95, -0.35).p, C2G(-0.95, -0.35).l, 42], [v2, C2G(-0.85, -0.2).p, C2G(-0.85, -0.2).l, 42], [c.d, C2G(-0.75, -0.25).p, C2G(-0.75, -0.25).l, 42]])(u), z = mix(1.62, 2.75, k), at: At = (q) => ({ p: P0(anda(q * 5, 0.5 * (k > 0 && k < 1 ? 1 : 0)), VO, { np: 0, h1: "solta", fe: 0, o0: 0.8, o1: 0.8, gx: 0.4 }), w: { pos: [mix(0.12, 0.45, k), 0, z], ry: PI - 0.9, w0: [[mix(0.12, 0.45, k) + 0.4, 0.72, z - 0.22], 1], w1: [[mix(0.12, 0.45, k) + 0.02, 0.6, z - 0.42], 1] } as any }), m = maoDe(AVO, at(u) as any, 0, 0.02), mc: V3 = [mix(0.12, 0.45, k) + 0.08, 0.6, z - 0.45], gat = mix3([0.2, 0.84, 0.4], mc, pega), mao = mix3(D.mao, ELO, sm(0.7, 1.7, u));
+  return naMesa(c, cam, <><EleT c={c} cam={cam} j={{ outra: mao, pose: { ...(seq(u, [[0, [FICA, { gx: 0.4 }]], [v2 - 0.1, [F.sagaz, { gx: 0.35, gy: 0.75, np: -0.12, mc: 0.6 }], 0.25]]) as any), h0: "solta" } }} /><DedosT />{pega < 1 ? <GatoT t={c.t} p={gat} ergue={pega} f={{ palp: 1, sorri: 0.6 }} /> : <GatoT t={c.t} p={gat} r={[0, 0.7, 0]} />}<AvoE at={at} t={u} t0={0} cam={cam.p} q={1300} seed={3} /><Xicara p={[m[0] + 0.03, m[1] - 0.05, m[2] - 0.05]} ry={PI / 2} s={1.15} pires={false} c={XICARA} t={c.t} fumaca /><DudaLado c={c} cam={cam} p={[pd[0], pd[1] * (1 - sm(0.7, 1.0, u)) + 0.12 * Math.sin(PI * sm(0.7, 1.2, u)), pd[2]]} mao={mao} anda={u > 1 && u < 1.8 ? 1 : 0} ry={mix(0.8, 2.6, sm(0.7, 1.7, u))} pose={{ gy: 0.4 * sm(v2, v2 + 0.4, u) }} /></>, { janela: 1, areia: 0.15, treme: 0.2, bancos: TRES, foco: [0.1, 1.05, 0.8], faixa: 3 }); };
+/** C1: três noites, três derrotas; e a mão dele na pedra */
+const b = (c: Ctx): SaidaC => { const T = fala("16b", 1) - 0.1, n = 4, dd = T / n, i = Math.min(n - 1, Math.floor(c.tt / dd)), u = c.tt - i * dd, k = tac(u, dd * 0.4), cam = C1(0.12); return jantar(c, cam, <><Duelo c={c} cam={cam} cai={k} dir={{ f: IDADE([4, 6, 9, 11][i]), seed: i + 3, pose: k > 0.9 ? { ...F.murcha, tu: 0.55 } : [FORCA(c.t), FORCA(c.t), { ...F.sagaz }, FORCA(c.t)][i] as any }} /></>, { foco: [0, 0.88, -0.4], faixa: 1, k: [1, 0.92, 0.96, 1][i], coz: { chuva: i === 2 ? 1 : 0 } }); };
+const bB = (c: Ctx): SaidaC => { const cam = trilho([[0, [1.0, 1.08, 0.46], [0.16, 1.0, 0.22], 30], [c.d, [0.9, 1.06, 0.42], [0.16, 1.02, 0.2], 28]])(c.tt); return naMesa(c, cam, <><EleT c={c} cam={cam} j={{ outra: ELO, pose: { h0: "solta" } }} /><DedosT /></>, { janela: 1, treme: 0.1, areia: 0.1, bancos: TRES, foco: [0.18, 1.02, 0.2], faixa: 0.4, boke: 1.2 }); };
+/** a mão empurra o peitoril enquanto a torre sobe: `q` = tombo que falta (1 = na mesa). De 1 a 0,86 o cotovelo não sai do lugar; daí ele sobe no banco */
+const nariz = (q: number): V3 => { const n = naTorre(JANELA15.x - 152.2 + 0.4, JANELA15.peitoril, TOMBO * q, JANELA15.fora); return [0.2, n[1] - 0.03, n[2] + 0.03]; };
+const EleSobe: React.FC<{ c: Ctx; cam: Cam; q: number; pose?: PoseP; mao?: V3 }> = ({ c, cam, q, pose = {}, mao = ELO }) => { const k = sm(1, 0.72, q), z2 = cl((1 - q) / 0.2), N = nariz(Math.max(q, 0.6)); return <Eu d={HEROI} c={c} cam={cam} seed={1} q={1500} at={() => ({ p: P0(FORCA(c.tt, 1), { h1: "aberta", h0: "solta", f0: [0.08, 0.5 * (1 - k), 0.5 * (1 - k)], f1: [0.08, 0.5 * (1 - k), 0.5 * (1 - k)], pit: 0.3 }, pose), w: { pos: [-0.02, mix(0.33, 0.56, k), mix(0.77, 0.5, z2)], ry: PI - 0.5, w1: [N, 1], pl1: [0, -1, 0.3], al1: 1.45, w0: [mix3(mao, [mao[0], mao[1] + 0.3, mao[2] - 0.05], k), 1], pl0: [-0.6, -1, 0], al0: 1.3 } as any })} />; };
+const Pombo: React.FC<{ t: number; i: number }> = ({ t, i }) => { const v = 1.4 + 0.5 * rnd(i), p: V3 = [mix(-3.5, 0.4, rnd(i * 3.1)) + 0.9 * t * (rnd(i * 5) - 0.3), 2.2 + 1.5 * rnd(i * 7) + v * t, 1.2 + 1.3 * rnd(i * 2) + 0.8 * t]; return t < 0 ? null : <group position={p} rotation={[0, -0.6 + i, 0.2]}>{[-1, 1].map((k) => <mesh key={k} position={[0, 0, k * 0.09]} rotation={[k * (0.7 * Math.sin(t * 26 + i)), 0, 0]} scale={[0.1, 0.012, 0.2]}><sphereGeometry args={[0.5, 12, 8]} /><meshStandardMaterial color="#e9edf5" roughness={0.9} /></mesh>)}<mesh scale={[0.2, 0.1, 0.09]}><sphereGeometry args={[0.5, 14, 10]} /><meshStandardMaterial color="#c9d2e4" roughness={0.9} /></mesh></group>; };
+/** a maior força da sua vida: a mesma mão em cheio da 01a, e a câmera recua */
+const d16 = (c: Ctx): SaidaC => { const u = c.tt, vai = dito("16c", "força") - 0.1, q = mix(1, 0.8, ease("io", cl((u - vai) / (c.d - vai)))), cam = bate(trilho([[0.2, [0.95, 1.08, 0.45], [0.16, 1.02, 0.2], 32], [vai + 0.6, C2G(-0.35, -0.02).p, C2G(-0.35, -0.02).l, 42], [c.d, [2.75, 0.95, 0.35], [0.0, 1.35, 0.2], 46]])(u), u, [[vai, 0.02], [vai + 0.9, 0.02], [vai + 1.7, 0.025]]);
+  return naMesa(c, cam, <><EleSobe c={c} cam={cam} q={q} pose={{ tu: -1, gx: 0.15, gy: 0.5, blush: 1, sweat: 1 }} />{q > 0.97 ? <DedosT cai={q} /> : null}<DudaLado c={c} cam={cam} pose={{ gy: 0.7, np: -0.15, mo: 0.08, mc: 0.3 }} />{[0, 1, 2, 3, 4, 5].map((i) => <Pombo key={i} i={i} t={u - vai - 0.2 - 0.08 * i} />)}</>, { cai: q, janela: 1, treme: 1.6 * sm(vai - 0.2, vai + 0.2, u), areia: 0.9, bancos: TRES, foco: [0.1, 1.1, 0.5], faixa: 2.5, torre: { toca: c.t - Math.max(0, u - vai - 0.8) } }); };
+/** de lado, inteira: o antebraço de pedra volta */
+export const TORTA = 0.045, LADO_T = 0.075;
+const e16 = (c: Ctx): SaidaC => { const u = c.tt, k = ease("in", cl(u / 1.5)), b1 = u - 1.5, q = b1 < 0 ? mix(0.8, TORTA, k) : TORTA - 0.05 * Math.exp(-b1 * 3.5) * Math.sin(b1 * 9), cam = bate(trilho([[0, [6.9, 0.5, 2.5], [-0.3, 4.2, 0.6], 80], [1.5, [7.3, 0.6, 2.7], [-0.4, 4.9, -0.8], 80], [c.d, [7.4, 0.65, 2.8], [-0.4, 5.0, -1.0], 80]])(u), u, [[1.5, 0.12]]);
+  return naMesa(c, cam, <><EleSobe c={c} cam={cam} q={q} pose={{ gy: 0.7 }} /><DudaLado c={c} cam={cam} pose={{ gy: 0.8 }} />{b1 > 0 ? Array.from({ length: 9 }, (_, i) => <Poeira key={i} p={[-5.2 + 0.7 * i, 0.25, -1.0 + 0.4 * (i % 2)]} t={b1 - 0.03 * i} s={1.1} n={12} dur={1.6} abre={1.6} />) : null}</>, { cai: q, treme: u < 1.5 ? 0.8 : 0, janela: 1, areia: u < 1.5 ? 0.7 : 0, bancos: TRES, foco: [0, 2, 0], faixa: 14, sombra: { p: [0, 2, 1], r: 13 }, torre: { toca: c.t - Math.max(0, b1 - 0.05), hora: [15, 0], lado: LADO_T * sm(1.3, 1.6, u) } }); };
+/** em pé, um pouco torta; o Gil escuta o relógio dele e acerta pelo dela */
+const f16 = (c: Ctx): SaidaC => { const u = c.tt, v2 = fala("16e", 1), gil = u > v2 - 0.25, cam = gil ? trilho([[v2 - 0.25, [1.8, 1.2, 6.9], [0.4, 1.28, 5.2], 42], [c.d, [1.6, 1.2, 6.75], [0.4, 1.3, 5.2], 40]])(u) : trilho([[0, [1.1, 0.7, 9.8], [-2.0, 5.2, -1.2], 60], [v2, [0.7, 0.75, 9.4], [-2.0, 5.3, -1.2], 60]])(u), P: V3 = [0.35, 0, 5.2], ouve = sm(v2 - 0.1, v2 + 0.2, u) * (1 - sm(v2 + 1.0, v2 + 1.3, u)), M: V3 = mix3([0.68, 0.98, 5.5], [0.72, 1.32, 5.32], ouve);
+  return naMesa(c, cam, <>{gil ? <><GilE at={() => ({ p: P0(seq(u, [[0, [F.neutro, { fe: 1, o0: 0, o1: 0, mc: 0.5, nr: 0.22, h0: "pinca", h1: "solta" }]], [v2 + 1.15, [F.sorriso, { gy: -0.6, np: 0.15, mc: 0.7, h0: "pinca", h1: "pinca" }], 0.25]])), w: { pos: P, ry: 0.55, w0: [M, 1], w1: [mix3([0.2, 0.6, 5.5], [0.6, 0.98, 5.56], sm(v2 + 1.1, v2 + 1.4, u)), 1] } as any })} t={u} t0={0} cam={cam.p} q={1300} /><RelogioBolso p={[M[0], M[1] - 0.06, M[2] + 0.07]} r={[0, 0.75, 0]} s={0.065} t={0.2} corrente={[-3.6, -5.5, -1.4]} /></> : null}{Array.from({ length: 12 }, (_, i) => <Poeira key={i} p={[-6 + 0.9 * i, 0.3, 0.6 + 0.6 * (i % 3)]} t={u + 0.5 + 0.05 * i} s={1.5} n={12} dur={2.6} abre={1.7} />)}</>, { cai: TORTA, janela: 1, bancos: TRES, foco: gil ? [0.4, 1.2, 5.3] : [-2, 4, -1], faixa: gil ? 0.9 : 16, sombra: { p: gil ? [0.4, 1, 5.2] : [-1, 2, 1], r: gil ? 4 : 13 }, torre: { hora: [15, 0], toca: c.t - u - 1.4, lado: LADO_T } }); };
+/** para ver as horas, a cidade inteira inclina a cabeça */
+const OLHAM: any[] = [CARTEIRO, PREFEITO, MAE_BEBE, TURMA[1], PIPOQUEIRO, TURMA[8], DONA_GATO, VELHINHO, PINTOR];
+const g16 = (c: Ctx): SaidaC => { const u = c.tt, inc = dito("16f", "inclina") - 0.2, cam = trilho([[0, [-1.9, 1.15, 5.0], [-2.6, 1.15, 8.6], 48], [c.d, [-0.4, 1.15, 5.0], [-0.9, 1.15, 8.6], 48]])(u);
+  return naMesa(c, cam, <>{OLHAM.map((d, i) => { const em = i % 3 === 0 ? -1 : i < 5 ? 0.5 + 0.28 * i : inc + 0.09 * (i - 5), k = sm(em, em + 0.22, u); return <G key={i} d={d} c={c} cam={cam} lod={0} q={800} k={i} p={[-5.0 + 0.82 * i + 0.1 * rnd(i), 0, 8.3 + 0.55 * (i % 2)]} ry={PI + 0.12 * (4 - i) / 4} pose={[[F.sorriso, F.neutro, F.sagaz, F.sorriso][i % 4], { fe: 0, gy: 0.75, np: -0.32, nr: -0.42 * k + 0.02 * Math.sin(u * 2 + i), cr: -0.1 * k, h0: i % 3 === 1 ? "punho" : "solta", ...(i % 3 === 1 ? { m0: [-0.05, -0.1, 0.55] as V3 } : {}) }]} />; })}<Bicho e={GATO} p={[-1.0, 0, 7.5]} ry={PI} s={0.24} t={c.t} cab={[-0.35, 0, -0.42 * sm(inc + 0.3, inc + 0.5, u)]} f={{ palp: 0.2, sorri: 0.4, gy: 0.5 }} rabo={0.8} /></>, { cai: TORTA, bancos: TRES, foco: [-1.6, 1.1, 8.3], faixa: 3, sombra: { p: [-1.6, 1, 8.3], r: 6 }, torre: { hora: [8, 0], lado: LADO_T } }); };
+void AvoT; void entre;
+export const CENA16 = cena([["16a", a, PATT], ["16b", b], ["16b.2", bB, { ...PATT, em: fala("16b", 1) - 0.1 }], ["16c", d16, PATT], ["16d", e16, PATT], ["16e", f16, PATT], ["16f", g16, PATT]] as any);

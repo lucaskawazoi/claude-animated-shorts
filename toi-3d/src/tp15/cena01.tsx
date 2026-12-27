@@ -15,6 +15,8 @@ import { C1, Duelo, IDADE, LiaConta, MAO_XIC, MaeDorme, O1 } from "./familia";
 import { BANCO15, PAT, PEGA, noPatio, seguraW } from "./patio";
 import { Eu, FORCA, P0, SENTA, TAMPO, jantar, type Cam, type Ctx } from "./util";
 import { cena, dito, fala } from "./tempo";
+import { relance01n } from "./cena04";
+import { MUR } from "./coisas04";
 
 const lerp3 = (a: V3, b: V3, u: number): V3 => [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)];
 /** câmera que passa por pontos: `[segundo, p, l, fov]` */
@@ -53,5 +55,5 @@ const p = (c: Ctx): SaidaC => pq(c, 0.92 * cl(c.tt / c.d), c.tt);
 const q = (c: Ctx): SaidaC => pq(c, 0.92 + 0.6 * cl(c.tt / 0.3), 2.4 + 0.3 * c.tt);
 /** o mesmo braço, no mesmo lugar do quadro: a pedra virou o fundo da panela */
 const r = (c: Ctx): SaidaC => { const u = c.tt, esf = 0.07 * Math.sin(u * 13), P1: V3 = [0.16, 1.06, -1.42], cam = trilho([[0, [1.35, 1.12, -1.3], [0.12, 1.12, -1.22], 34], [c.d, [1.62, 1.2, -1.1], [0.06, 0.98, -1.18], 40]])(u); return jantar(c, cam, <><Eu d={HEROI} c={c} cam={cam} at={() => ({ p: P0(seq(u, [[0, [FORCA(u, 0.7)]], [1.1, [F.tedio, { tu: 0.3, sweat: 0 }], 0.2]]), { ny: 0.45, h0: "aberta", h1: "punho", cp: 0.05 }), w: { pos: [0.1, 0, -1.02], ry: PI - 0.85, w0: [[P1[0] + 0.02, P1[1] + 0.02, P1[2] + 0.06], 1], w1: [[-0.05 + esf, 1.16, -1.4], 1], al0: 1.1, al1: 1.2 } as any })} /><PanelaFe p={[P1[0] + 0.02, P1[1] + 0.3, P1[2] + 0.03]} r={[PI - 0.35, 0, 0.12]} s={0.8} /><EspumaL p={[0.02, 1.2, -1.36]} s={[0.26, 0.08, 0.14]} n={26} t={c.t} /><EspumaL p={[0.1, 0.83, -1.6]} s={[0.6, 0.1, 0.32]} t={c.t} seed={4} /><PilhaFe n={11} p={[-0.6, 0.825, -1.62]} /><Bolha p={[0.3 + 0.05 * Math.sin(u * 2), 1.1 + 0.2 * u, -1.05]} s={0.085} t={c.t} cam={cam.p} /></>, { cadeiras: ["lia"], foco: [0.1, 1.05, -1.3], faixa: 0.8, alvo: [0.1, 0.95, -1.35] }); };
-export const CENA01 = cena([["01a", a], ["01b", b], ["01c", cc], ["01d", d], ["01e", e], ["01f", f], ["01g", g], ["01h", h], ["01i", i], ["01j", j], ["01k", kk], ["01l", l], ["01m", m], ["01o", o, PAT], ["01p", p, PAT], ["01q", q, PAT], ["01r", r]]);
+export const CENA01 = cena([["01a", a], ["01b", b], ["01c", cc], ["01d", d], ["01e", e], ["01f", f], ["01g", g], ["01h", h], ["01i", i], ["01j", j], ["01k", kk], ["01l", l], ["01m", m], ["01n", relance01n, MUR], ["01o", o, PAT], ["01p", p, PAT], ["01q", q, PAT], ["01r", r]]);
 void O1; void MesaPedra;
