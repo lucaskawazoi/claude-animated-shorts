@@ -14,6 +14,7 @@ import { PlanoId } from "../v4/palco";
 import { CEU_GLSL, UC, ceuM, poeHora } from "./materia";
 import { type Hora, hora } from "./horas";
 import { ARTE, poeArte } from "../pecas/arte";
+import { frio } from "../pecas/gelo/gelo";
 import { ceu2M } from "../pecas/rua/ceu";
 import { audita, cacaPreto, pesa } from "./ferramentas/peso";
 
@@ -63,7 +64,7 @@ export const LuzCidade: React.FC<{ H: Hora; alvo: V3; r: number; k?: number; map
   return <><hemisphereLight args={[H.hs, H.hc, H.hi * k]} /><primitive object={L} /><primitive object={L.target} />{frente ? <directionalLight position={frente} intensity={0.35} /> : null}{rosto && H.noite > 0.02 ? <directionalLight position={rosto} color="#ffd9ae" intensity={1.5 * H.noite} /> : null}</>; };
 export type Quadro = { /** 2 = arte nova (matéria, janela funda, folha, sem contorno no cenário) */ arte?: 1 | 2; /** outro lugar para o sol, em graus: [do leste para o sul, altura] */ sol?: [number, number]; /** multiplica a névoa da hora */ nevoa?: number; cam: Olho; /** a câmera meio obturador antes: dá o borrão */ antes?: Olho; hora: number; t: number; nos: React.ReactNode; sombra?: { p: V3; r: number }; foco?: number; faixa?: number; boke?: number; borra?: number; ao?: number; sat?: number; con?: number; vin?: number; exp0?: number; acesa?: number; molha?: number; nuvens?: number; dom?: React.ReactNode };
 /** o que vidro, metal e roupa das peças refletem na rua: o céu da hora */
-const reflexo = (h: number): Amb => { const H = hora(h); return { ceu: H.zen, meio: H.hor, chao: H.hc, luzes: [[H.dir, [0.22, 0.22], H.sol, 9 * H.si]], i: 0.42 - 0.2 * H.noite }; };
+const reflexo = (h: number): Amb => { const H = frio(hora(h)); return { ceu: H.zen, meio: H.hor, chao: H.hc, luzes: [[H.dir, [0.22, 0.22], H.sol, 9 * H.si]], i: 0.42 - 0.2 * H.noite }; };
 /** a tela da cidade: `leve` = sem oclusão, desfoque nem brilho (conferência rápida) */
 export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: number; chave?: string }> = ({ q, leve, w, h, chave = "cidade" }) => { const temTx = useTexturas(q.arte === 2), seg = React.useMemo(() => ((window as any).pintando = true, delayRender)("primeiro desenho da cidade", { timeoutInMilliseconds: 270000 }), [q.arte === 2]); poeArte(q.arte ?? 1); const a2 = q.arte === 2; LUME.value.w = 0; TETO.value = a2 ? 1 : 0; const H = poeHora(q.hora, q.t, { acesa: q.acesa, molha: q.molha, nuvens: q.nuvens, sol: q.sol, nevoa: (q.nevoa ?? 1) * (a2 ? 0.6 : 1) }), s = q.sombra ?? { p: q.cam.l, r: Math.max(14, dist3(q.cam.p, q.cam.l) * 1.3) }; PELE.value.set(a2 ? 1 + 0.28 * H.noite : 1, 0, a2 ? H.noite : 0);
   if (!temTx) return <AbsoluteFill />;

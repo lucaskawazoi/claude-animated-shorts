@@ -9,6 +9,9 @@ import { edreT } from "../../v4/quarto";
 import { P } from "../formas";
 import { Almofada, Manta, Biscoito, Bilhete, Botao, ChapeuFlor, Cone, Lata, Novelo, PeMeia, Queijo, Sardinha } from "./miudos";
 import { Ninho } from "./ninho";
+import { CaixaGato, Ovo, Travesseiro } from "./chegar";
+import { Laranja } from "../feira/fruta";
+const PI = Math.PI;
 /** a mesma peça dos dois lados: a casca escolhe a velha ou a nova pela arte do quadro */
 const so = (nome: string, cx: V3, F: React.FC<{ t: number }>, x: Partial<Peca> = {}): Peca => ({ nome, cx, nova: F, hoje: F, ...x });
 export const PECAS: Peca[] = [
@@ -32,4 +35,7 @@ export const PECAS: Peca[] = [
   so("almofada-aperta", [0.46, 0.34, 0.2], () => <Almofada p={[0, 0.17, 0]} r={[-0.12, 0, 0]} s={0.42} aperta={1} />, { c: [0, 0.165, 0], ry: 0.15, alto: 0.22, luz: "abajur" }),
   so("manta", [0.8, 0.42, 0.9], ({ t }) => <><P geo={GEO.sph} s={[0.38, 0.75, 0.34]} p={[0, 0.3, -0.03]} m="moletom" c="#8b5cf0" /><Manta p={[0, 0, 0]} s={0.9} mapa={edreT()} sobe={0} t={t} /></>, { c: [0, 0.2, 0.1], ry: 0.25, alto: 0.38, luz: "abajur" }),
   so("manta-queixo", [0.8, 0.6, 0.9], ({ t }) => <Manta p={[0, 0, 0]} s={0.9} mapa={edreT()} sobe={1} t={t} />, { c: [0, 0.28, 0.1], ry: 0.4, alto: 0.3, luz: "noite" }),
+  { nome: "ovo", cx: [0.75, 0.2, 0.34], c: [0.05, 0.07, 0.03], ry: 0.15, alto: 0.4, luz: "rua", nova: () => <><Ovo p={[-0.3, 0.058, 0]} r={[PI / 2 - 0.1, 0, 0.7]} /><Ovo p={[-0.05, 0, 0.02]} quebra={0.3} sem={1} /><Ovo p={[0.33, 0, 0]} quebra={1} sem={2} /></> },
+  { nome: "travesseiro", cx: [1.3, 0.3, 0.6], c: [0, 0.12, 0], ry: 0.25, alto: 0.4, luz: "rua", nova: () => <><Travesseiro p={[-0.38, 0, 0]} r={[0, 0.2, 0]} /><Travesseiro p={[0.38, 0, 0.05]} r={[0, -0.3, 0]} amassa={0.9} sem={2} vies="#3f7fd0" c="#eef4ff" /><Ovo p={[0.38, 0.16, 0.05]} r={[PI / 2, 0, 0.5]} /></> },
+  { nome: "caixa-gato", cx: [1.2, 0.6, 1], c: [0, 0.22, 0], ry: 0.45, alto: 0.5, luz: "rua", nova: () => <><CaixaGato /><Laranja p={[0.55, 0, 0.42]} naMesa sem={1} /></> },
 ];
