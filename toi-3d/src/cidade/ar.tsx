@@ -14,7 +14,7 @@ import { PlanoId } from "../v4/palco";
 import { CEU_GLSL, UC, ceuM, poeHora } from "./materia";
 import { type Hora, hora } from "./horas";
 import { ARTE, poeArte } from "../pecas/arte";
-import { frio } from "../pecas/gelo/gelo";
+import { GELO, frio } from "../pecas/gelo/gelo";
 import { ceu2M } from "../pecas/rua/ceu";
 import { audita, cacaPreto, pesa } from "./ferramentas/peso";
 
@@ -66,7 +66,7 @@ export type Quadro = { /** 2 = arte nova (matéria, janela funda, folha, sem con
 /** o que vidro, metal e roupa das peças refletem na rua: o céu da hora */
 const reflexo = (h: number): Amb => { const H = frio(hora(h)); return { ceu: H.zen, meio: H.hor, chao: H.hc, luzes: [[H.dir, [0.22, 0.22], H.sol, 9 * H.si]], i: 0.42 - 0.2 * H.noite }; };
 /** a tela da cidade: `leve` = sem oclusão, desfoque nem brilho (conferência rápida) */
-export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: number; chave?: string }> = ({ q, leve, w, h, chave = "cidade" }) => { const temTx = useTexturas(q.arte === 2), seg = React.useMemo(() => ((window as any).pintando = true, delayRender)("primeiro desenho da cidade", { timeoutInMilliseconds: 270000 }), [q.arte === 2]); poeArte(q.arte ?? 1); const a2 = q.arte === 2; LUME.value.w = 0; TETO.value = a2 ? 1 : 0; const H = poeHora(q.hora, q.t, { acesa: q.acesa, molha: q.molha, nuvens: q.nuvens, sol: q.sol, nevoa: (q.nevoa ?? 1) * (a2 ? 0.6 : 1) }), s = q.sombra ?? { p: q.cam.l, r: Math.max(14, dist3(q.cam.p, q.cam.l) * 1.3) }; PELE.value.set(a2 ? 1 + 0.28 * H.noite : 1, 0, a2 ? H.noite : 0);
+export const TelaCidade: React.FC<{ q: Quadro; leve?: boolean; w: number; h: number; chave?: string }> = ({ q, leve, w, h, chave = "cidade" }) => { const temTx = useTexturas(q.arte === 2), seg = React.useMemo(() => ((window as any).pintando = true, delayRender)("primeiro desenho da cidade", { timeoutInMilliseconds: 270000 }), [q.arte === 2]); poeArte(q.arte ?? 1); const a2 = q.arte === 2; LUME.value.w = 0; TETO.value = a2 ? 1 : 0; const H = poeHora(q.hora, q.t, { acesa: q.acesa, molha: q.molha, nuvens: q.nuvens, sol: q.sol, nevoa: (q.nevoa ?? 1) * (a2 ? 0.6 : 1) }), s = q.sombra ?? { p: q.cam.l, r: Math.max(14, dist3(q.cam.p, q.cam.l) * 1.3) }; PELE.value.set(a2 ? (1 + 0.28 * H.noite) * (1 - 0.16 * GELO.value) : 1, 0, a2 ? Math.max(H.noite, 0.9 * GELO.value) : 0);
   if (!temTx) return <AbsoluteFill />;
   return (<AbsoluteFill style={{ background: H.hor, overflow: "hidden" }}><ThreeCanvas key={ARTE.v} frameloop={(globalThis as any).__umaVez ? "demand" : undefined} width={w} height={h} shadows flat linear={false} gl={{ antialias: !!leve, stencil: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }} camera={{ fov: q.cam.fov, position: q.cam.p, near: 0.08, far: 2600 }}>
     <Lente c={q.cam} asp={w / h} /><CeuCidade /><LuzCidade H={H} alvo={s.p} r={s.r} map={leve ? 2048 : 4096} rosto={a2 ? [q.cam.p[0] - q.cam.l[0], Math.max(2, q.cam.p[1] - q.cam.l[1]) + 0.5 * dist3(q.cam.p, q.cam.l), q.cam.p[2] - q.cam.l[2]] : undefined} /><PlanoId.Provider value={chave}>{q.nos}</PlanoId.Provider>
