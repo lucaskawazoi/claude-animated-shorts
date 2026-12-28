@@ -86,8 +86,8 @@ CARETAS["mae-dormindo"] = {
 /** quem mexeu na minha chave: sorriso doce, a sombra desce, e um olho só abre um risco de luz */
 CARETAS["mae-chave"] = {
   grupo: (k, t) => ({ p: [0, -0.02 * k, 0.14 * k], r: [0.14 * k, 0, 0.06 * k], s: [1 + 0.05 * k + 0.004 * S(t * 9), 1 + 0.05 * k, 1] }),
-  pele: (g, d, k) => { sombraDeCima(g, cl(k), 0.03); },
-  casca: (g, d, k, t) => { const { I, p } = cores(d), L = 0.88 + 0.12 * S(t * 7); for (const s of [-1, 1]) arcoB(g, s * 0.19, -0.045, 0.115, 0.1, s, I, 0.05); par(g, [[0.07, -0.19], [0.19, -0.245], [0.32, -0.195]], 0.042, p, I); faisca(g, 0.255, -0.075, 0.115 * L, I, "#fff4c4"); for (const s of [-1, 1]) corado(g, s * 0.33, 0.13, 0.11, 1);
+  pele: (g, d, k) => { sombraDeCima(g, cl(k), 0.03); for (const s of [-1, 1]) corado(g, s * 0.33, 0.13, 0.11, cl(k)); }, // o rubor fica na pele: na casca ele pintava a ponta do cabelo de vermelho (TP6, 4:37)
+  casca: (g, d, k, t) => { const { I, p } = cores(d), L = 0.88 + 0.12 * S(t * 7); for (const s of [-1, 1]) arcoB(g, s * 0.19, -0.045, 0.115, 0.1, s, I, 0.05); par(g, [[0.07, -0.19], [0.19, -0.245], [0.32, -0.195]], 0.042, p, I); faisca(g, 0.255, -0.075, 0.115 * L, I, "#fff4c4");
     bocaB(g, [[-0.17, 0.2], [-0.08, 0.232], [0, 0.238], [0.08, 0.232], [0.17, 0.2], [0.12, 0.29], [0, 0.325], [-0.12, 0.29]], I, { cor: "#ffffff" }); risco(g, [[-0.145, 0.248], [0, 0.284], [0.145, 0.248]], 0.011, I, 0.3, 0.3); } };
 
 // ================ AVÓ ================

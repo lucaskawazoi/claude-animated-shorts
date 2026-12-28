@@ -1,0 +1,16 @@
+#!/bin/bash
+# pedir.sh <tpN> <COMP> <de s> <até s>            filme ou bloco inteiro, em trechos de 30 s (trecho pronto não se refaz; TUDO=1 refaz)
+# pedir.sh <tpN> <COMP> 12.4-15 40-44.2 …         só esses pedaços, sempre refeitos (planos do susto, consertos)
+# Rode de dentro do seu `toi-3d`. Congela o código agora e entra na fila. ENTRADA=src/tpN/index.tsx (padrão). Pedaço (a-b) soma ao pedido que já está na fila e sai antes; «de até» troca o pedido inteiro.
+set -euo pipefail; C=$1; COMP=$2; shift 2; ENT=${ENTRADA:-src/$C/index.tsx}; [ -f "$ENT" ] || ENT=src/$C/index.ts; F=$HOME/.local/share/my-hub/topete-ep2/arte-primeiro/ferramentas/placa; L=$HOME/.local/share/my-hub/topete-ep2/linha/$C/placa
+[[ $C =~ ^tp[0-9]+$ && $COMP =~ ^[A-Za-z0-9]+$ && $# -ge 1 ]] || { echo "uso: pedir.sh tp3 TP3 0 125   ou   pedir.sh tp3 TP3 12.4-15 40-44.2"; exit 1; }
+if [[ $1 == *-* ]]; then P=("$@"); else P=("$1-$2"); fi; for x in "${P[@]}"; do [[ $x =~ ^[0-9.]+-[0-9.]+$ ]] || { echo "pedaço inválido: $x"; exit 1; }; done
+[ -f src/pecas/placa.sh ] && [ -f "$ENT" ] || { echo "rode de dentro do toi-3d; falta $ENT (copie o de src/tp11/index.tsx e troque o filme: só o seu, nunca src/index.ts)"; exit 1; }
+grep -rqE "id=[\"{\`]*$COMP\b" "src/$C" || echo "aviso: não achei id=\"$COMP\" em src/$C; confira o nome da composição"
+[ -f src/pecas/guarda.ts ] && grep -q "max(vH" src/pecas/bichos/pelo.tsx || { echo "puxe pecas/materia (c6074d30 ou depois) antes: sem ela a cidade some na volta à rua e o pelo estoura em branco"; exit 1; }
+mkdir -p "$L/trechos"; [ -z "${TUDO:-}" ] || rm -f "$L"/trechos/*.mp4; [[ $1 == *-* ]] && for x in "${P[@]}"; do x=$(python3 -c 'import sys; print("-".join(f"{round(float(v), 3):g}" for v in sys.argv[1].split("-")))' "$x"); rm -f "$L/trechos/$x.mp4"; find "$L/trechos" -path "*/$x.cpu*" -delete; done  # só o de mesmo nome: apagar por começo refazia 30 s à toa (TP14); na emenda vale o arquivo mais novo
+[[ $1 == *-* ]] || find "$L/trechos" -path '*.cpu*' -delete  # quadros meio desenhados com o código de antes
+rsync -a --delete --exclude=node_modules --exclude=.git --exclude='.env*' --exclude=/540 --exclude=/1 --exclude=/out ./ "$L/congelado/"; ln -sfn "$(realpath node_modules)" "$L/congelado/node_modules"
+# filme com mais de 4 min: os trechos emendam em troca de plano (a placa e as de apoio desenham quase igual, não idêntico); com trecho já pronto, os cortes antigos valem
+if [[ $1 != *-* ]] && ! ls "$L"/trechos/*.mp4 >/dev/null 2>&1; then rm -f "$L/cortes.json"; cp ~/development/my-hub/repos/claude-animated-shorts--pecas/toi-3d/src/pecas/estudio/caras.tsx "$L/congelado/src/pecas/estudio/cortes.tsx"; (cd "$L/congelado" && EP=$(basename "$(dirname "$ENT")") CORTES=1 ~/.local/bin/apoio bun src/pecas/estudio/cortes.tsx | tail -1 > "$L/cortes.tmp" && python3 -c 'import json,sys; assert len(json.load(open(sys.argv[1])))>20' "$L/cortes.tmp" && mv "$L/cortes.tmp" "$L/cortes.json") || echo "aviso: sem os cortes, os trechos saem de 30 em 30 s"; fi
+{ for x in "${P[@]}"; do echo "$COMP ${x%-*} ${x#*-} $ENT"; done; [[ $1 == *-* ]] && cat "$F/pedidos/$C" 2>/dev/null || true; } | awk '!v[$0]++' > "$F/pedidos/$C.tmp"; mv "$F/pedidos/$C.tmp" "$F/pedidos/$C"; echo "na fila: $C ${P[*]} ($(git log --oneline -1 | cut -c1-60)). Sai em $L/trechos e quadros/placa."
