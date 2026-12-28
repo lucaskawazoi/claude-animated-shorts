@@ -334,6 +334,9 @@ Feito por `catalogo.py` a partir das listas de cada dona. **338 prontas · 44 co
 |---|---|---|---|
 | casaco da vó | 0,95 × 0,95 × 0,3 | **pronta** |  |
 | touca da vó | 1,9 × 1,2 na bancada, encaixa na cabeça dela | **pronta** |  |
+| ovo (`Ovo`, miudos/chegar) | 0,15 m; `quebra` 0 inteiro, 0,35 aberto, 1 clara espalhada; inteiro `p` = centro, quebrado `p` = chão | **pronta** |  |
+| travesseiro (`Travesseiro`, miudos/chegar) | 0,66 × 0,2 × 0,44; `amassa` 0..1, `c`, `vies` | **pronta** |  |
+| caixa do gato (`CaixaGato`, miudos/chegar) | 0,8 × 0,34 × 0,6; manta no fundo a 0,07 do chão | **pronta** |  |
 | poste fino da feira | 3,5 de alto | **pronta** |  |
 | lanterna | 0,26 × 0,5 | **pronta** |  |
 | pote de água do cachorro | 0,6 × 0,12 | **pronta** |  |
