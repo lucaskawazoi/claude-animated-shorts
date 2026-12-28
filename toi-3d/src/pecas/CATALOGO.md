@@ -520,6 +520,7 @@ Feito por `catalogo.py` a partir das listas de cada dona. **338 prontas · 44 co
 | cozinha da avó, trem por dentro, debaixo da ponte, corredor da escola, gato e pombos, passeio oeste solto, feira inteira com chão e portal | PRONTOS | **pronta** |  |
 | serra e encosta | PRONTAS (cidade/arte/serra/serra-relva-2.jpg) | **pronta** |  |
 | murais das empenas com refletor, janelas da noite, costas da escola, ônibus sem número | PRONTOS | **pronta** |  |
+| cidade congelada (neve, geada, rio de gelo, onda que congela e que derrete) | ramo `pecas/gelo`, `src/pecas/gelo/LEIA.md`; feita para o TP16, fora deste ramo até ele estrear | **pronta** | linha/tp16/degelo-na-ponte.jpg |
 | plataforma da Estação e frente do quartel | PRONTAS | **pronta** |  |
 | quartos da Duda e do menino da janela, sala do Gil, frente da estação, gol, espiadas | PRONTOS (vistos no voo 3 à noite) | **pronta** |  |
 | soltas da praça, motoristas, carga dos carros, efeitos rápidos, caminhão, gato pintado | PRONTOS (cidade/arte/miudeza) | **pronta** |  |
