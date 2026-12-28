@@ -269,6 +269,7 @@ Feito por `catalogo.py` a partir das listas de cada dona. **338 prontas · 44 co
 | Família GIZ | src/pecas/giz | forma |  |
 | calha | lousa em z = −1,55, chão em y = 0, desenho de 11 × 5,5 m que | **pronta** |  |
 | gizgrande | o mesmo L e r do velho, topo em 2r, ponta de escrever para + | **pronta** |  |
+| risco de giz (`RiscoGiz`, giz/risco) | `de`→`ate` no chão, `u` 0..1 desenha, `apaga` 0..1 borra; a mão segue `pontaRisco(de, ate, u)`; toco = `GizGrande` L 0,12 r 0,03 `po={false}` | **pronta** |  |
 | apagador | 1,25 × 0,51 × 0,62 m, sola em y = 0 | **pronta** |  |
 | gangorra | régua 3,3 × 0,05 × 0,3 m em GY, tampas de 0,86 × 0,70 m com  | **pronta** |  |
 | estrela | raio 1 × escala, olha para +z, ponta solta sobe 0,55 do raio | **pronta** |  |
