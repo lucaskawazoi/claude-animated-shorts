@@ -1,0 +1,368 @@
+# TP15 v9 · direção do filme inteiro (27/12 à noite, antes do «sim»; nada desenhado)
+Cada plano: **fala** · quem faz o quê → a cara. Objeto só se alguém pega nele ou se ele prova o tamanho. Câmera só quando muda o que a gente entende. A cena 1 (01a a 02i) está pronta em `direcao.md`.
+Entre colchetes, o cenário que já existe em `toi-3d/src/tp15/`.
+
+## CENA 2 · A XÍCARA · cozinha, noite [cena01, cena02, cena05]
+- QUER: que a avó largue a xícara. Ela ganha dele tomando café, com uma mão só.
+- ATRAPALHA: a avó, sem maldade. Ela nem precisa da outra mão, e sempre faz maior.
+- FAZ: perde → conta que ganhou de um homem → mostra a frigideira → ela a guarda com dois dedos → traz o panelão → ela ergue o sofá → não mostra nada, só joga: dois.
+- CARA: ele, confiante → murcho → orgulhoso → de boca aberta → explode de alegria. Ela, calma → susto (a mão do homem) → alívio → riso escondido.
+- QUEM VÊ: a Lia conta e vê tudo. Só nós vemos a avó rir.
+- MUDOU: de um para dois. PUXA: por que a mão do homem a assustou? Por que só ela lava a xícara?
+- 03a **«Hoje a senhora larga essa xícara, vó.»** · ele senta de lado, cotovelo batido, mão aberta, meio sorriso de quem treinou no espelho.
+- 03b **A sua avó põe o cotovelo na mesa. / Com a outra mão, ela continua tomando café.** · ela nem olha para ele; sopra a xícara; ele olha a xícara, não o braço.
+- 03c **«Um», conta a Lia, a sua irmã.** · a Lia, de boca cheia de pão, sem tirar o olho do pão.
+- 03d **E acabou. / Não caiu nem uma gota.** · o braço dele já está no pano; ele ainda está com a cara de quem ia começar → murcha.
+- 03e **«Mas hoje eu ganhei de um homem!», você diz.** · ele levanta de novo, da derrota para o orgulho num salto.
+- 03f **A xícara para no ar.** · perto dela: o olho sobe por cima da borda. Primeira vez que ela para.
+- 03g **«E a mão dele?», pergunta a sua avó. / «Ficou inteira?»** · séria de verdade, inclina para ele.
+- 03h **«Ficou.» / Ela respira. / E toma mais um gole.** · ele, sem entender a pergunta; ela solta o ombro.
+- 03i **«Quem perde, lava», ela diz.** · empurra a pilha com um dedo dobrado; a pilha é três vezes ele.
+- 03j **Quem inventou de perder foi você.** · ele olha a pilha, e a pilha vira a de oito anos atrás (casa no corte: mesma pilha, ele encolhe).
+- 03k **Você tinha três anos. / Toda noite, a sua mãe lavava a louça, morta de sono, e saía para trabalhar.** · a mãe lava dormindo em pé, a testa encosta no armário; ele, da altura da pia, olha para ela, preocupado.
+- 03l **«Aqui, só lava quem perde», disse a sua avó. / «Então eu quero perder», você disse.** · ele, de três anos, sobe na cadeira e oferece a mãozinha, decidido. A avó olha para a mãe, entende.
+- 03m **Naquela noite, a sua mãe dormiu dez minutos.** · a mãe no sofá, de avental, sorriso; ele põe um pano de prato nela como cobertor.
+- 03n **Perder foi fácil. / Difícil foi a louça.** · ele diante da pia, de costas, do tamanho de um copo.
+- 03o **Na sua casa, tudo é de ferro. / Você não levantou nem a colher.** · puxa a colher de sobremesa com os dois braços e cai sentado; a colher fica. (É a colher da cena 1.)
+- 03p **Hoje, com as duas mãos, tremendo, você levanta a frigideira.** · hoje: joelho dobrado, língua de fora, a frigideira sobe um palmo.
+- 03q **«Olha, vó! Olha!»** · a cara mais orgulhosa do filme até aqui.
+- 03r **Ela olha. / Pega a frigideira com dois dedos, e guarda na prateleira.** · ela passa por ele sem parar o gole → a cara dele desce junto com os braços vazios.
+- 03s **O gato, que dorme lá dentro, nem acorda.** · o gato já estava dentro o tempo todo; ele olha para o gato, ofendido.
+- 04a **Então você treina.** · ele aperta o cadarço, decidido. [cantina]
+- 04b **Na cantina da escola, tem uma panela do tamanho de uma banheira. / A dona Nora lava por dentro, com uma escada.** · a dona Nora some dentro da panela; sai uma escova.
+- 04c **Você lava com uma mão só, e pendura do lado das canecas.** · ele pendura sem olhar, já pegando a próxima; atrás, a dona Nora com a escada na mão.
+- 04d **«Milagre!», diz a dona Nora. / «É leve», você diz. / «Se até eu levanto…»** · ela olha para cima, para o céu; ele procura o milagre também.
+- 04e **E, de noite, você entra na cozinha carregando o panelão de casa, na altura da cintura.** · de lado, tremendo, a porta se abre com o quadril; o chão range.
+- 04f **«Olha, vó!»** · suor, sorriso inteiro.
+- 04g **«Que bom, você está aí», diz a sua avó. / «Segura isso um minutinho, que eu vou varrer.»** · ela põe a vassoura pequena em cima do panelão e vira as costas; ele afunda dois dedos.
+- 04h **E ela levanta o sofá. / Com a sua mãe dormindo em cima.** · uma mão no alto, a outra varre; a mãe vira de lado, no ar. A cara dele: o queixo cai devagar.
+- 04i **«Olha a sua bola», ela diz.** · a bola rola debaixo do sofá até o pé dele. Ele não pode nem pegar.
+- 04j **Então, na outra noite, você não mostra nada. / Você só põe o cotovelo na mesa.** · sem sorriso; quieto; olha para o braço dela, não para a xícara.
+- 04k **Você faz a maior força da sua vida.** · ombro, topete, gota de suor. Boca fechada.
+- 04l **«Um», conta a Lia.** · ela parou de mastigar.
+- 04m · mudo, 0,8 s: as duas mãos, no meio. Paradas. Ninguém respira.
+- 04n **«Dois.» / E acabou.** · a Lia arregala; a mão dele deita.
+- 04o **«Dois!», você grita. / Você beija o gato.** · corre em volta da mesa como quem ganhou a copa; o gato aceita.
+- 04p **«Foi bom, vó?»** · para na frente dela, sem ar, esperando.
+- 04q **«Foi dois», ela diz. / «A louça está ali.»** · ela, seríssima, olha para a parede.
+- 04r **Você estende a mão, para levar a xícara também. / «Essa, não», ela diz. / «Essa, só eu lavo.»** · ela afasta a xícara, com cuidado, um palmo. Ele recolhe a mão, sem dar importância.
+- 04s **E você vai para a pia, cantando.** · de costas, dançando com o prato de ferro.
+- 04t **Atrás de você, a sua avó está rindo, escondida na xícara.** · foco dela para ele: o olho dela brilha por cima da borda. A Lia vê. Ele não.
+
+## CENA 3 · A COLHER · pátio da escola [patio, torre-fora]
+- QUER: o Bigorna quer devolver a colher, para saber de que casa ela veio.
+- ATRAPALHA: a colher. FAZ: duas mãos → corda → caminhão.
+- CARA: sorriso → bigode torto → vitória → «o que foi esse barulho?». QUEM VÊ: só uma pomba.
+- MUDOU: a colher saiu, e o chão rachou. PUXA: a rachadura sobe na torre.
+- 05a **E, no pátio da escola, o Bigorna ainda está puxando a colher. / Com as duas mãos.** · sozinho no pátio vazio, pôr do sol, o pé na mesa.
+- 05b **Com uma corda.** · mesmo quadro: corda no ombro, dentes não, bochecha cheia.
+- 05c **Com o caminhão.** · mesmo quadro: só a corda esticada, saindo do quadro; o ronco.
+- 05d **A colher sai.** · passa voando por cima da pomba; o Bigorna, no volante, comemora sozinho.
+- 05e **E, do pé da mesa, sai uma rachadura.** · perto do chão: um risco fino anda, para, anda.
+- 05f **Ela atravessa o pátio, e sobe na torre do relógio.** · O VOO (≤ 10 s): junto da rachadura, por entre dois baldes esquecidos, sobe pedra por pedra, até o relógio.
+- 05g **O relógio para. / Um segundo. / E volta.** · o ponteiro engasga.
+- 05h **Ninguém percebe. / Só uma pomba.** · a pomba no ponteiro olha para o ponteiro, e troca de lugar.
+
+## CENA 4 · O ANIVERSÁRIO · escola, depois casa [duelo-patio, cena06, cena01, moveis]
+- QUER: que, este ano, alguém venha.
+- ATRAPALHA: um portão que ele não sabe que pesa; e a avó, que ouve e diz «é o vento».
+- FAZ: escreve na testa do dia «eles vêm» → vence a fila inteira → convida um por um → com a Duda, ninguém empurra → põe vinte pratos → corre à porta → ouve a buzina → acredita na avó → guarda os pratos.
+- CARA: certeza → riso → sossego (a Duda) → esperança → dúvida → solidão. A avó: a xícara para; ela desvia o olho.
+- QUEM VÊ: nós ouvimos a buzina. A avó também.
+- MUDOU: ele tinha uma esperança e perdeu. PUXA: quem buzinou?
+- 06a **«Esse ano, eles vêm», você diz.** · pendura a bandeirinha torta no portão de casa, por dentro; o gato segura a outra ponta.
+- 06b **Sábado é o seu aniversário. / Nos outros sete, não veio ninguém.** · sete fotos na parede: ele, o bolo, o gato; cada ano ele maior e a cadeira ao lado vazia. (Sem número.)
+- 06c **Mas, esse ano, você ganhou do Bigorna. / Na escola, tem até fila na mesa de pedra.** · a fila dá a volta no pátio.
+- 06d **O primeiro é o Teo. / Roxo, com os dois pés na parede, puxando com o corpo inteiro.** · o Teo na horizontal; ele, sentado, comendo uma maçã.
+- 06e **«Pode começar», você diz. / «Eu já estou acabando!», ele grita.** · ele levanta a sobrancelha, com pena.
+- 06f **Todo mundo dura um segundo. / E ganha um convite. / «Você vem?»** · mão desce, convite; mão desce, convite; cada criança sai olhando o convite, contente.
+- 06g **«Eu vou todo ano», diz o Teo. / «Ninguém abre.»** · o Teo, sem drama, dobrando o convite no bolso.
+- 06h **Você acha que ele fala isso para você não ficar triste.** · ele sorri de lado e aperta o ombro do Teo: «obrigado» sem dizer.
+- 06i **A última da fila é a Duda, mordendo o canudo do suquinho. / Ela morde todos os canudos.** · ela senta, põe o suquinho de lado: o canudo já é outra coisa.
+- 06j **Ela segura a sua mão. / Você não faz força. / Ela também não.** · as duas mãos, paradas no alto; ele olha para a mão, surpreso.
+- 06k **E vocês ficam assim, de mão dada, até tocar o sinal.** · de longe: a fila já foi embora, a sombra da torre andou; os dois ali.
+- 06l **«Empate», diz o Teo.** · o Teo entre os dois, juiz, sem entender nada. Os dois soltam depressa.
+- 07a **Sábado, três horas. / Vinte pratos. / Um bolo para vinte pessoas.** · a sala enfeitada; ele, topete penteado com água, na ponta da mesa, de olho na porta.
+- 07b **Três e meia. / O gato espirra, e você corre para a porta.** · escorrega no tapete, abre: quintal vazio. Fecha devagar.
+- 07c **Quatro horas. / O gato já está sentado no lugar do Teo.** · de chapeuzinho. Ele aceita: põe um guardanapo no gato.
+- 07d **E, bem longe, você escuta.** · a cabeça dele levanta antes do som. Fóm.
+- 07e **«Vó! / A senhora ouviu? / É a buzina do Teo!»** · ele em pé na cadeira, a cara inteira acesa.
+- 07f **A xícara da sua avó para no ar.** · de perto, como em 03f. O olho dela vai para o portão. Volta.
+- 07g **«É o vento», ela diz.** · ela não olha para ele.
+- 07h **Você senta.** · a cara apaga devagar; ele acredita nela.
+- 07i **Às seis, a vela acaba sozinha.** · a chama vira fumaça; ele ainda de frente para a porta.
+- 07j **Você guarda os pratos. / Um por um. / Os vinte.** · de costas, na pia; a pilha; a avó no fundo, sem conseguir beber.
+- 07k **«Eles descobriram», você fala para o gato, no escuro. / «Ninguém vai em festa de menino que perde para o gato.»** · na cama, o gato em cima do braço dele, dormindo. Ele tenta tirar o braço. Não tira.
+
+## CENA 5 · TOCA AQUI · porta da escola, manhã [rua, cena04, cena09]
+- QUER: saber por que ninguém foi; por baixo, o amigo de volta.
+- ATRAPALHA: ele acha que o Teo mente. Depois, a própria mão.
+- FAZ: pergunta → não acredita → o Teo perdoa → toca → o Teo voa → todos recuam → ele quer se esconder e arranca a porta → a Duda estende a mão → ele põe a dele no bolso.
+- CARA: ferido → aliviado, feliz → riso → percebe → susto da própria mão → vergonha. O Teo: magoado → bravo por dez segundos → sorriso.
+- QUEM VÊ: a turma. Só a Duda não recua.
+- MUDOU: perdeu todos no mesmo minuto em que fez as pazes. PUXA: ele vai se esconder para sempre?
+- 08a **Na segunda, você só quer saber por quê. / «Por que ninguém foi?», você pergunta.** · ele na frente do Teo, sem raiva, olho no chão.
+- 08b **«A gente foi!», diz o Teo. / «Eu buzinei uma hora! / Ninguém abriu!»** · o Teo mostra o dedão, inchado de buzinar (mão inteira aberta).
+- 08c **«Não precisa mentir, Teo», você diz.** · baixinho, tentando ser gentil. É o que mais dói.
+- 08d **O Teo fecha a boca. / Os olhos dele enchem.** · perto; o boné desce um dedo.
+- 08e **Só que o Teo não sabe ficar bravo. / Ele aguenta dez segundos.** · de braço cruzado, bico, bufa; o pé batendo desacelera; espia; desiste.
+- 08f **«Tá bom», ele diz, e levanta a mão. / «Toca aqui, e pronto.»** · sorriso torto, mão bem alta.
+- 08g **E você toca. / Sem pensar, de tão feliz.** · o braço dele vem lá de trás. A cara é pura alegria. PLÁ.
+- 08h **O Teo voa por cima do muro. / E cai sentado no caminhão de colchões.** · um plano só: sobe, passa o muro, afunda no colchão, o boné chega depois.
+- 08i **«De novo!», ele grita, lá longe.** · braços para cima.
+- 08j **Você ri. / E vira para rir com todo mundo.** · gargalhada, a mão ainda no ar.
+- 08k **Ninguém está rindo. / Todos olham para a sua mão.** · a turma, imóvel; o olho de cada um na mão dele. O riso dele vai morrendo.
+- 08l **«Foi sem querer», você diz. / E dá um passo para a frente.** · a mão estendida, pedindo.
+- 08m **E a turma inteira dá um passo para trás.** · só os pés, juntos.
+- 08n · mudo, 0,8 s: ele olha para a mão, como se fosse de outra pessoa.
+- 09a **Você puxa a porta da escola, para se esconder lá dentro. / E a porta vem. / Inteira.** · de costas para todos, puxa sem olhar; o batente fica vazio.
+- 09b **«Estava solta», você diz.** · a porta de pé ao lado dele, segura por dois dedos; sorriso amarelo.
+- 09c **Mais um passo.** · pés de novo.
+- 09d **«Bate antes de entrar», diz o professor Gil, lá de dentro, sem levantar os olhos.** · o Gil corrigindo prova, no corredor, enquadrado pelo buraco da porta.
+- 09e **Você bate. / Na porta. / Que está na sua mão.** · educado, dois toques. Espera.
+- 09f **Só a Duda não sai do lugar.** · a turma recuada; ela, sozinha, na linha onde todos estavam.
+- 09g **«Parabéns atrasado», ela diz. / E estende a mão.** · um embrulho amassado de sábado na outra mão.
+- 09h **É uma mão tão pequena.** · o que ele vê: a mão dela; a dele entra no quadro, enorme; recua.
+- 09i **Você põe a sua no bolso. / «Melhor não», você diz.** · ele queria; vira o rosto. A mão dela fica no ar um segundo a mais.
+
+## CENA 6 · O PORTÃO · fim de tarde [cena10, provas-portao, caminhao]
+- QUER: entrar em casa e não sair nunca mais. O Bigorna quer ver quem é mais forte que ele.
+- ATRAPALHA: o portão, que só abre para quem é da casa.
+- FAZ: o Bigorna empurra com a mão, o ombro, o caminhão → ele abre com as costas → o Bigorna senta → chama: «vem ver uma coisa» → ele olha pela primeira vez → põe a mão na marca do Teo.
+- CARA: ele, fechado → sem entender → o chão some → vergonha do que disse. O Bigorna: curioso → suado → rendido → com pena.
+- QUEM VÊ: o Bigorna descobre antes dele, e não fala: mostra.
+- MUDOU: eles vieram; quem mentiu foi outra pessoa. PUXA: «é o vento».
+- 10a **Você volta para casa com as duas mãos no bolso. / Você quer entrar, e não sair nunca mais.** · desvia de um cachorro que vinha pedir carinho.
+- 10b **Só que, no seu portão, tem um caminhão.** · levanta o olho.
+- 10c **«Menino!», chama o Bigorna, todo suado. / «A sua colher.» / Do pátio até aqui, de caminhão, ele levou quatro dias.** · atrás, na rua inteira, o risco que a colher fez no asfalto.
+- 10d **«Agora me mostra», ele diz. / «Quem é que ganha de você?»** · animado como criança.
+- 10e **«Todo mundo», você diz. / «Pode entrar. / É só empurrar.»** · sem olhar, triste demais para explicar.
+- 10f **O Bigorna empurra com a mão. / Empurra com o ombro. / Empurra com o caminhão.** · três quadros iguais, cada vez mais atrás; o pneu patina, fumaça.
+- 10g **«Ele emperra um pouco», você diz.** · gentil.
+- 10h **E empurra com as costas, como todo dia. / O portão abre. / A boca do Bigorna também.** · ele de costas, mochila no ferro; por cima do ombro dele, a cara do Bigorna.
+- 10i **«Menino», ele diz. / «Esse portão pesa três toneladas.» / «Não pesa», você diz. / «A minha irmã tem oito anos. / E abre com o ombro.»** · ele acha que é brincadeira; vê que não é.
+- 10j **O Bigorna senta na calçada.** · senta de uma vez; a calçada afunda.
+- 10k **«E quem é que vem aqui todo ano?», ele pergunta. / «Ninguém», você diz.** · o Bigorna, sentado, está na altura do ferro; o olho dele já parou em alguma coisa.
+- 10l **«Então vem ver uma coisa.»** · a voz muda. Dá um tapinha no chão, ao lado dele.
+- 11a **Você sempre entrou de costas. / Nunca olhou para esse portão por fora.** · ele vira. Pela primeira vez, de frente.
+- 11b **Ele está todo enferrujado. / Menos onde tem mãos de criança.** · a luz da tarde bate, e o metal limpo acende. Oito alturas, marca em cima de marca, quatro dedos.
+- 11c **Embaixo, as de quatro anos. / Um pouco acima, as de cinco. / As de seis. / Cada ano, um pouco mais alto.** · ele se abaixa e vai subindo junto com as marcas, até ficar de pé.
+- 11d **As mais novas são de sábado.** · uma ainda tem glacê.
+- 11e **Você põe a mão em cima da maior. / Essa, você conhece. / É a mão do Teo.** · encaixa, um palmo acima da dele.
+- 11f **«Não precisa mentir, Teo.» / Foi você que disse.** · só o rosto: fecha o olho.
+- 11g **E, no canto do muro, atrás do capim, tem oito canudos mordidos. / Um para cada aniversário.** · ele afasta o capim; o último ainda tem cor.
+- 11h **Eles vieram. / Todo ano.** · de longe: ele, pequeno, o portão inteiro de mãos; o Bigorna tira o chapéu.
+
+## CENA 7 · O PASSO · cozinha, noite [cena01, cena13]
+- QUER: a verdade. Por baixo: que ela não tenha feito de propósito.
+- ATRAPALHA: ela, que muda de assunto; depois, o medo dela.
+- FAZ: pergunta → «a louça está ali» → «não» → ela bebe da xícara vazia → ele estende a mão para a xícara → ela grita e recua → ele vê o ferro amassado → ela conta → pede desculpa → larga a xícara → ele não vai → ela vai.
+- CARA: ele, raiva → espanto do passo → medo da própria mão → choro sem barulho → bravo e abraçado. Ela, desvio → pânico → vergonha → coragem.
+- QUEM VÊ: a Lia, da escada, com o gato. O Bigorna, da porta.
+- MUDOU: os dois sabem. Ela largou a xícara. PUXA: dá para aprender a não quebrar?
+- 12a **«Não era o vento, era, vó?»** · ele na porta da cozinha, a ferrugem ainda na palma.
+- 12b **A sua avó está na mesa, com a xícara na mão. / «A louça está ali», ela diz.** · ela não vira.
+- 12c **«Não.» / É a primeira vez que você fala não para a sua avó.** · ele se assusta com a própria voz. O ombro dela para.
+- 12d **«A senhora ouviu a buzina. / Todo ano. / Por que a senhora não abriu?»** · chega mais perto a cada frase; a mão esquerda no encosto da cadeira.
+- 12e **Ela toma um gole. / Só que a xícara está vazia.** · por cima: o fundo limpo da xícara.
+- 12f **E você fica com tanta raiva, que estende a mão para a xícara.** · a mão dele entra pela mesa, rápida.
+- 12g **«Não!», ela grita. / E dá um passo para trás.** · a cadeira cai; a xícara no peito dela, protegida com as duas mãos. É o primeiro grito do filme.
+- 12h **Você conhece esse passo.** · os pés dela. O rosto dele: o mesmo da porta da escola.
+- 12i **Você olha para a cadeira, na sua outra mão. / O ferro amassou, feito pão.** · quatro dedos fundos no ferro. Solta devagar.
+- 12j **«Eu não sou fraco», você diz. / «Não», ela diz. / «Você nunca foi.»** · não é orgulho: é medo.
+- 12k **E ela conta.** · ela olha para dentro da xícara vazia; entramos por ela.
+- 12l **Quando ela tinha a sua idade, ela tinha uma melhor amiga, a Nina. / E as duas tinham xícaras iguais, finas como bolha de sabão.** · quintal antigo, luz de tarde; duas meninas num pano no chão, brindam de leve.
+- 12m **Um dia, a Nina levantou a mão. / «Toca aqui!»** · a Nina, a mesma pose do Teo.
+- 12n **E ela tocou. / Sem pensar, de tão feliz.** · a mesma cara de alegria dele. Crec, fora do quadro: só o rosto dela muda.
+- 12o **A mão da Nina sarou, em um mês. / Só que a Nina deu um passo para trás. / E nunca mais voltou.** · a Nina de mão enfaixada, já sem dor; olha para a mão da amiga; os pés recuam. Fica uma xícara no pano.
+- 13a **«Eu não queria que você visse esse passo», ela diz. / «E quem deu fui eu.»** · de volta: ela ainda está um passo atrás, olha para os próprios pés.
+- 13b **«Me desculpa», diz a sua avó.** · avó nenhuma pede desculpa assim. Ele não sabe o que fazer com o rosto.
+- 13c **E ela larga a xícara.** · o pires toca a mesa. Só isso, no quadro. É o que ele quis o filme inteiro.
+- 13d **Ela abre os dois braços.** · pela primeira vez vazia, sem saber o que fazer com a mão.
+- 13e **E você não vai. / Você está olhando para a sua mão.** · ele quer ir.
+- 13f **Então quem dá o passo é ela. / Para a frente.** · os pés dela.
+- 13g **E ela te abraça, como quem segura uma xícara.** · os braços dele abertos, no ar, com medo; vão descendo.
+- 13h **Não quebra nada.** · a mão dele pousa nas costas dela. A Lia e o gato, na escada, soltam o ar.
+- 13i **«Me ensina», você diz. / «A não quebrar. / Mas eu ainda estou bravo.» / «Eu sei», ela diz.** · abafado, dentro do abraço; bico. Ela quase ri.
+- 13j **Alguém funga, na porta. / É o Bigorna, chorando, com a corda da colher no ombro. / «Eu só vim devolver», ele diz.** · enxuga o olho com a corda; os três olham para ele.
+
+## CENA 8 · O TREINO · cozinha, quatro noites [cena11, cena13, cena05]
+- QUER: apertar a mão do Teo sem ele voar, na festa de sexta.
+- ATRAPALHA: a mão dele; e, na quarta noite, o medo: ele faz com o Teo o que a avó fez com ele.
+- FAZ: farelo → gato (ficar) → dez → a mesa levanta quando ele senta → o Teo buzina, o ferro amassa, «é o vento» → um → quarenta inteiras, a bolha → sessenta.
+- CARA: determinado → paciente → feliz (dez) → sozinho → apavorado → vergonha → sereno.
+- QUEM VÊ: a avó fecha os olhos: reconhece o próprio erro. O Bigorna vira gente da casa. Só nós e a Lia vemos a xícara tremer.
+- MUDOU: aprendeu a ficar e a segurar. Deve um portão aberto ao Teo. PUXA: por que a xícara treme? Para quem é o convite?
+- 14a **Você tem quatro noites. / Na sexta, tem a festa da torre do relógio, e a cidade inteira vai.** · ele treina o aperto de mão com o cabo da vassoura.
+- 14b **Você quer apertar a mão do Teo, e pedir desculpa. / Sem ele voar.** · o cabo da vassoura racha. Ele esconde.
+- 14c **«Passa manteiga», diz a sua avó. / Ela te dá uma bolacha.** · ela põe a bolacha na palma dele como quem dá um passarinho.
+- 14d **A bolacha vira farelo. / «Outra.» / Farelo.** · mesmo quadro, dois cortes; ele sopra o farelo do nariz.
+- 14e **São quarenta bolachas. / O Bigorna come os farelos.** · guardanapo no pescoço, contente.
+- 14f **«E como é o seu nome, meu filho?», pergunta a sua avó. / «Bigorna.» / «O nome.»** · ela serve sopa sem olhar; na segunda vez, olha.
+- 14g **«Valdir», ele diz. / Fazia quinze anos que ninguém perguntava.** · o homem enorme encolhe, tímido.
+- 14h **O Valdir põe o cotovelo na mesa. / Contra a Lia, um segundo. / Contra a sua mãe, dormindo, um segundo.** · três quadros iguais, a cara dele cada vez mais admirada.
+- 14i **E lava a frigideira no chão, porque não consegue levantar.** · de avental, de joelhos, cantarolando.
+- 14j **«Não aperta», diz a sua avó para você. / «Segura.»** · ela fecha a mão dele em volta de outra bolacha, com a dela por fora.
+- 14k **Na segunda noite, o gato deita no seu braço, e dorme. / «Tira ele», você cochicha.** · ele imóvel, só o olho mexe.
+- 14l **«Ninguém tira um gato que está dormindo», ela diz. / «Não empurra. / Fica.»** · ela passa um café, de costas.
+- 14m **Você fica. / Uma hora. / Duas. / Três.** · a janela escurece; o Valdir dorme sentado; a gota de suor dele seca.
+- 14n **O gato acorda, olha para você, e muda de lado.** · para o outro braço.
+- 14o **Então você põe o cotovelo na mesa. / E não empurra a sua avó. / Só fica.** · a cara do gato: a mesma calma no rosto dele.
+- 14p **«Um», conta a Lia. / «Dois. / Três.» / A sua avó levanta os olhos.** · do braço dele para o rosto dele.
+- 14q **«Dez!» / A Lia esquece de mastigar.** · o pão cai da boca dela.
+- 14r **«Foi bom, vó?» / «Foi dez», ela diz. / «A louça está ali.»** · igual a 04q. Mas, agora, o canto da boca dela mexe.
+- 15a **Só que, na cantina, no dia seguinte, você senta, e a mesa inteira levanta. / Com educação.** · bandejas sobem todas juntas; sorrisos sem graça.
+- 15b **Só a Duda senta do seu lado. / E aí quem levanta é você.** · ele pega a bandeja; ela fica com os dois canudos na mão.
+- 15c **E, de noite, você escuta. / É a buzina do Teo. / No portão.** · fóm; a cabeça levanta, como em 07d.
+- 15d **Você corre, e põe a mão no ferro. / É só empurrar.** · sorrindo, a mão espalmada por dentro do portão.
+- 15e **«Tem alguém aí?», grita o Teo, do outro lado.** · o Teo, pequeno, na rua vazia, de bicicleta, com um embrulho.
+- 15f **E, debaixo da sua mão, o ferro amassa.** · a mão afunda como em massa de pão. O sorriso some.
+- 15g **Você tira a mão, bem depressa.** · a marca, funda; ele esconde a mão nas costas, de ninguém.
+- 15h **«Quem é?», pergunta a Lia, da cozinha. / Você demora.** · fóm. O olho dele no portão.
+- 15i **«É o vento», você diz.** · baixinho. Ele ouve o que disse.
+- 15j **A sua avó fecha os olhos.** · na janela, a xícara para no ar, como em 07f.
+- 15k **E, naquela noite, você aperta. / «Um», conta a Lia. / E acabou. / Ontem, eram dez.** · ele nem olha para a mesa.
+- 15l **A sua avó não fala da louça. / Ela põe outra bolacha na sua frente.** · sem sermão.
+- 15m **E você passa manteiga, até de madrugada. / Trinta e nove. / Quarenta.** · uma torre de bolachas inteiras, certinha.
+- 15n **Nenhuma quebrou. / O Valdir vai dormir com fome.** · o Valdir procura um farelo com o garfo.
+- 15o **E uma bolha de sabão sai voando da pia, e pousa na sua mão. / E não estoura.** · ele não respira; o rosto dele redondo na bolha.
+- 16a **Então chega a última noite. / Cotovelo na mesa.** · como 03a, mas quieto, e a avó olha para ele.
+- 16b **«Um. / Dois. / Três.» / Você nem pisca.** · perto do olho.
+- 16c **Dez. / Trinta. / O Valdir para de lavar.** · a espuma escorre do prato parado.
+- 16d **A Lia sobe na cadeira. / «Cinquenta e nove. / Sessenta!»** · em volta da mesa, ninguém respira.
+- 16e **E, no silêncio, um barulhinho. / É a xícara, batendo no pires.** · tlec, tlec, tlec: a mão dela.
+- 16f **«É a mesa que está bamba», diz a sua avó. / E deita a sua mão no pano.** · ela sorri depressa demais.
+- 16g **No pano, tem uma gota de café. / «Uma gota!», você grita. / «Eu derrubei uma gota!»** · ele aponta com a mão aberta, em êxtase.
+- 16h **O Valdir te joga para cima.** · quase no teto.
+- 16i **E, naquela noite, a Lia escreve um convite. / Um só. / E não mostra para ninguém.** · debaixo da mesa, de lanterna, língua de fora; ela olha para a xícara, sozinha no armário.
+
+## CENA 9 · A TORRE · pátio, sexta [cena14, torre-duelo, provas-torre]
+- QUER: que ninguém se machuque. Antes disso: pedir desculpa ao Teo.
+- ATRAPALHA: a torre; 180 segundos, e ele só tem 60; e a avó, que não pode mais.
+- FAZ: treina a frase → corre para o lado errado → põe o cotovelo na mesa → segura → chega no sessenta → pede à avó → entende a xícara → fica.
+- CARA: nervoso → decidido → esforço → medo do sessenta → alívio (vó!) → queda → calmo, com o gato.
+- QUEM VÊ: a cidade inteira, do outro lado da rua.
+- MUDOU: agora o mais forte da casa é ele. E está sozinho com o peso. PUXA: falta uma.
+- 17a **Sexta-feira. / A torre do relógio faz cem anos.** · bandeirinhas, banda, a cidade.
+- 17b **A sua turma está lá em cima, no sino, para cantar parabéns. / A Lia foi junto, para contar as cem badaladas.** · as cabeças na janela do sino; a Lia de papel e lápis.
+- 17c **E você está aqui embaixo, com a mão no bolso, treinando. / «Desculpa, Teo. / Desculpa, Teo.»** · ensaia para um poste. Muda a cara a cada vez.
+- 17d **Na porta da torre, o professor Gil confere o relógio. / «Hoje cedo, eram dois segundos de atraso», ele diz. / «Agora, são trinta.»** · dois relógios de bolso, o olho de um para o outro.
+- 17e **Ele segue a rachadura com o sapato. / Da torre, até a mesa de pedra. / Até o buraco da colher.** · passo miúdo; a rachadura abre atrás dele.
+- 17f **«Ih», diz o Valdir.** · com a colher na mão.
+- 17g **«Desce todo mundo!», grita o professor Gil. / Só que a banda está tocando.** · a boca dele grita; só se ouve a tuba.
+- 17h **E a torre entorta.** · as bandeirinhas esticam e arrebentam, uma por uma.
+- 17i **O pátio inteiro corre para a rua. / Só você corre para o outro lado.** · contra a corrente.
+- 17j **A torre vem caindo devagar, como um braço. / Bem em cima da mesa de pedra.** · a sombra cobre a mesa.
+- 17k **Você senta. / Põe o cotovelo na mesa.** · do mesmo jeito que em casa.
+- 17l **E segura a torre, com uma mão só. / A outra continua no bolso.** · de lado: mesa, braço, torre. O banco afunda um palmo; poeira.
+- 17m **«Quanto tempo para todo mundo descer?», você grita. / «Três minutos!», diz o professor Gil. / «E não balança!»** · o Gil, com o relógio, não foi embora.
+- 17n **Cento e oitenta segundos. / O seu recorde é sessenta.** · só o olho dele faz a conta.
+- 17o **Lá em cima, a Lia escuta. / E faz o que ela faz toda noite. / «Um», ela conta.** · a Lia para de tremer quando começa a contar.
+- 17p **E a sua turma inteira desce um degrau. / «Dois.»** · os pés juntos: os mesmos do passo para trás, agora descendo.
+- 17q **Dez. / A porta da torre começa a fechar. / O Valdir entra embaixo, e segura a porta com as costas.** · o Valdir, como a colher: não sai mais dali.
+- 17r **Cinquenta e nove. / Sessenta. / É aqui que o seu braço acaba.** · ele fecha o olho, espera cair.
+- 17s **«Sessenta e um», conta a Lia.** · ele abre um olho, como em 01r.
+- 18a **Oitenta. / O braço começa a tremer. / E, no meio da poeira, vem vindo um chinelo.** · do chão: o chinelo, a barra do avental, a xícara.
+- 18b **«Vó! / Segura aqui!»** · o alívio inteiro no rosto dele.
+- 18c **A sua avó olha para a torre. / Olha para você. / E não se mexe.** · ela, parada.
+- 18d **E essa mesa é de pedra.** · tlec, tlec, tlec. Ele olha para a mesa; olha para a xícara. Entende.
+- 18e **«Eu não aguento mais», ela diz. / «Agora, o mais forte da casa é você.»** · sem desculpa e sem mentira.
+- 18f **Você esperou a vida inteira para ouvir isso. / E queria que fosse mentira.** · só o rosto dele.
+- 18g **Ela puxa um banco, e senta do seu lado, como toda noite. / «Não empurra», ela diz. / «Fica.»** · os dois lado a lado, a torre em cima.
+- 18h **Cem. / O braço quer ir embora.** · o ombro; o cotovelo escorrega um dedo.
+- 18i **E, na mesa, sobe o gato. / Ele olha a torre. / Olha o braço que segura a torre.** · o gato avalia.
+- 18j **Deita nele. / E dorme.** · o ronrom cobre o barulho da pedra.
+- 18k **E ninguém tira um gato que está dormindo. / Você fica.** · a mesma cara de 14o. O braço para de tremer.
+- 18l **Cento e quarenta. / Cento e setenta. / O Teo sai pela porta. / Sai todo mundo. / A Lia sai, e segura a porta com o Valdir.** · passam correndo por baixo do braço do Valdir; a Lia dá meia-volta e encosta as costas na porta.
+- 18m **Falta uma.** · o Teo olha em volta, conta com a boca, e olha para cima.
+
+## CENA 10 · A OUTRA MÃO · torre [cena15, cena16]
+- QUER: a Duda quer descer. Ele quer que ela desça sem a mão dele.
+- ATRAPALHA: o medo dele. Só há uma mão livre.
+- FAZ: «eu vou te machucar» → ela estende a mão mesmo assim → a avó levanta a xícara → ele vê → tira a mão do bolso → segura → empurra a torre.
+- CARA: pânico → vê a xícara → calma → não respira → força → espanto. A Duda: medo → confiança.
+- QUEM VÊ: a avó vê ele fazer o que ela levou cinquenta anos para fazer.
+- MUDOU: as duas mãos servem. PUXA: e agora, vão dar um passo para trás?
+- 19a **A Duda deixou todo mundo passar na frente. / E, na frente dela, a escada cai.** · ela com o pé no ar; o degrau some.
+- 19b **Ela corre para a janela. / A torre está tão torta, que a janela fica em cima da sua mesa.** · os dois se olham, a dois metros.
+- 19c **É só alguém dar a mão, para ela descer.** · ela olha em volta.
+- 19d **O Valdir e a Lia estão com a porta nas costas. / A mão da sua avó treme.** · um relance para cada um.
+- 19e **Só sobra uma mão: a que está no seu bolso.** · o bolso.
+- 19f **«Eu vou te machucar», você diz. / A Duda estende a mão.** · igual a 09g. Ela não pensa.
+- 19g **E, do seu lado, a sua avó levanta a xícara.** · sem dizer nada, na altura do olho dele.
+- 19h **Toda noite, um braço na mesa, com a maior força do mundo. / E, na outra mão, uma xícara.** · a cozinha de todas as noites, enfim inteira no quadro: até aqui só mostramos um lado de cada vez.
+- 19i **Você passou a vida olhando para o braço errado.** · o olho dele vai do braço para a xícara.
+- 19j **«Não aperta», ela diz. / «Segura», você diz.** · ele termina a frase dela.
+- 19k **Você tira a mão do bolso. / E abre, como quem espera uma bolha.** · palma para cima.
+- 19l **A mão da Duda pousa. / E você fecha.** · as duas mãos, como no empate.
+- 19m **Não quebrou nada. / «Cento e oitenta!», conta a Lia.** · ela já está em pé na mesa; ele respira pela primeira vez.
+- 19n **Não tem mais ninguém lá dentro. / O gato acorda, e desce, na hora que ele quer.** · espreguiça. Todo mundo espera o gato.
+- 19o **Agora, sim, você pode empurrar.** · ele olha para a avó; ela faz que sim.
+- 19p **Você faz a maior força da sua vida. / E a torre sobe.** · um plano só: do cotovelo ao sino, a pedra geme, os pombos voltam. Blém.
+- 19q **Um pouco torta. / Desde esse dia, para ver as horas, a cidade inteira inclina a cabeça.** · todos, juntos, de cabeça de lado.
+
+## CENA 11 · O PEDIDO · pátio [cena17]
+- QUER: que não deem o passo. Depois, pedir uma coisa que dá vergonha.
+- ATRAPALHA: ele mesmo, que recua antes.
+- FAZ: «desculpa» → recua → a Duda não soltou → confessa ao Teo → o Teo já sabia → toca → «fraquinho» → pede.
+- CARA: encolhido → puxado de volta → culpado → sem acreditar → ri → vermelho. O Teo: muito sério → sorriso.
+- QUEM VÊ: a cidade inteira. O motorista dos colchões.
+- MUDOU: tem amigos, e disse a verdade antes de pedir. PUXA: quem vai abrir?
+- 20a **Ninguém fala nada. / «Desculpa», você diz, bem baixinho.** · poeira baixando; todos olham para a mão dele.
+- 20b **A cidade inteira está olhando para a sua mão. / Então você dá o passo para trás, antes deles.** · os pés dele, sozinhos.
+- 20c **Só que a mão não vem junto. / A Duda não soltou.** · o braço estica; ele olha a mão; ela olha para a frente, como se não fosse nada.
+- 20d **E o Teo vem vindo, muito sério.** · a multidão abre.
+- 20e **«Desculpa, Teo», você diz. / «Naquela noite, eu ouvi a buzina. / Eu estava atrás do portão. / E não abri.»** · olha no olho dele, até o fim.
+- 20f **«Eu sei», diz o Teo. / «Apareceu a sua mão no portão.»** · a rua, de noite: a mão nasce no ferro, na frente do nariz do Teo.
+- 20g **«Eu fiquei tão feliz», ele diz. / «Todo ano eu buzino. / E, dessa vez, tinha alguém em casa.»** · na rua, o Teo encosta a mão dele na marca. De volta: sorriso.
+- 20h **E ele levanta a mão. / «Toca aqui.»** · alta, como sempre.
+- 20i **A cidade inteira prende a respiração. / O motorista dos colchões liga o caminhão.** · e engata a ré, posicionando.
+- 20j **O Teo não sai do lugar.** · plaf. As duas mãos, no alto, paradas.
+- 20k **«Fraquinho», ele diz.** · decepcionado, de brincadeira.
+- 20l **E você ri. / E, desta vez, todo mundo ri junto.** · 08j, agora com todos.
+- 20m **Então você pede: / «Vocês ainda querem vir?» / «Vir onde?», pergunta a Duda. / «No meu aniversário. / Foi sábado.»** · vermelho, chutando uma pedrinha.
+- 20n **«Só se alguém abrir», diz o Teo.** · todos olham para a avó.
+
+## CENA 12 · A MESA · portão e quintal, tarde [cena10, cena18, quintal]
+- QUER: a avó quer a amiga de volta, e nunca disse. Ele quer a mesa cheia.
+- ATRAPALHA: cinquenta anos.
+- FAZ: ela abre → olha as mãos → «dá uma mesa boa» → ele deita o portão → cada um acha a sua → a dele também está lá → a Nina chega → a avó não vai → a Nina dá o passo.
+- CARA: a avó, culpa → decisão → medo → não acredita. Ele, feliz → vê a avó.
+- QUEM VÊ: a Lia, que não tira o olho da calçada desde o começo da festa.
+- MUDOU: a avó também tem lugar. PUXA: falta a louça.
+- 21a **Quem abre é a sua avó.** · por fora: o portão se move; ela, pequena, atrás.
+- 21b **Ela olha para as mãos na ferrugem. / Uma por uma.** · passa a mão por cima delas, sem encostar.
+- 21c **«Esse portão», ela diz, «dá uma mesa boa.»** · vira para ele, seca o olho no avental.
+- 21d **Você tira o portão do lugar, e deita no meio do quintal.** · um plano: três toneladas, como quem estende uma toalha.
+- 21e **E cada um procura a marca da própria mão, e senta na frente dela.** · mãos encaixando, risada.
+- 21f **A sua também está lá.** · a mão dele, funda, do avesso, no meio das outras. Ele senta. Entre o Teo e a Duda.
+- 21g **Ninguém consegue levantar o garfo. / Todo mundo come o bolo com a mão.** · o Gil tenta com as duas; desiste, põe glacê no bigode.
+- 21h **A Duda te dá um suquinho com dois canudos. / Um já está mordido.** · ele escolhe o mordido.
+- 21i **E, no lugar onde era o portão, tem uma senhora, parada na calçada.** · a Lia cutuca o gato: chegou.
+- 21j **Numa mão, ela traz um convite, com a letra da Lia. / Na outra, uma xícara, fina como bolha de sabão. / Igual.** · a xícara; o rosto da avó.
+- 21k **«Nina?», diz a sua avó.** · voz de menina.
+- 21l **E ela não chega perto.** · esconde a mão no avental. Ele vê: é o gesto dele.
+- 21m **A Nina olha para a mão dela. / E dá um passo.** · os pés da Nina.
+- 21n **Para a frente.** · as duas mãos; duas xícaras tremem juntas: tlec, tlec.
+
+## CENA 13 · A MAIOR FORÇA · cozinha, noite [cena19]
+- QUER: que ela ganhe.
+- ATRAPALHA: ele já é mais forte, e os dois sabem.
+- FAZ: senta → brinca → segura a mão dela → percebe que é pequena → podia ganhar → faz força para perder → «deixei nada» → ela lhe dá a xícara.
+- CARA: brincalhão → repara → decide → esforço ao contrário → inocente. Ela: calma → percebe → lembra → sorri.
+- QUEM VÊ: ninguém. O gato.
+- MUDOU: o segredo de amor agora é dele. Fim.
+- 22a **De noite, fica a louça de vinte pessoas. / E fica a sua avó, com o cotovelo na mesa.** · enfeites caídos; a segunda xícara, da Nina, ao lado da pia.
+- 22b **«Hoje a senhora larga essa xícara, vó», você diz. / «Hoje, não», ela diz.** · 03a de novo; agora é brincadeira dos dois.
+- 22c **Você segura a mão dela. / É pequena. / Você nunca tinha reparado.** · a mão dela some na dele.
+- 22d **A sua mãe dorme no sofá. / A Lia dorme na cadeira. / Ninguém conta.** · a Lia com o pão na mão.
+- 22e **O braço dela treme. / O seu, não.** · tlec, tlec.
+- 22f **Hoje, você podia ganhar. / É só empurrar.** · o olho dele, no pano, do lado dela.
+- 22g **Você olha para ela.** · ela toma café, de olho fechado, feliz.
+- 22h **E faz a maior força da sua vida.** · topete, ombro, gota de suor: tudo igual a 04k.
+- 22i **Para perder.** · a mão dele desce, devagar, e deita no pano.
+- 22j **Ela toma um gole. / «Você deixou», ela diz.** · sem abrir o olho.
+- 22k **«Deixei nada», você diz.** · olha para o teto.
+- 22l **«Deixei nada», ela repete. / «Foi isso que eu falei para a minha avó.»** · os dois quase riem.
+- 22m **E ela te dá a xícara.** · nas duas mãos dele, abertas. Pela primeira vez, a xícara sai da mão dela para a de outra pessoa.
+- 22n **«Quem perde, lava.»** · ele na pia, de costas, como em 03n, do tamanho certo; a xícara na mão mais forte do mundo; uma bolha sobe. Fim.
