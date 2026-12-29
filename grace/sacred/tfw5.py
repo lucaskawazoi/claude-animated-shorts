@@ -133,7 +133,7 @@ def conferir():
     # como os episódios 1 a 4: idioma, etiquetas, playlist e tela final com o ep1 nos últimos 9 s
     r = sh('bun', EP / 'depois.ts', vid, ler=True) if not SECO else sh('bun', EP / 'depois.ts', vid)
     print(r.stdout[-300:], r.stderr[-300:]); faltou = [] if r.returncode == 0 else ['idioma, etiquetas e playlist (bun depois.ts)']
-    r = sh('env', 'INICIO=' + (EP / 'inicio-tela-final.txt').read_text().strip(), HUB / 'scripts/tela-final-youtube.sh', '@FourthWatchStories', vid, 'Waking Up At 3 AM', timeout=1500)
+    r = sh('env', 'INICIO=' + (EP / 'inicio-tela-final.txt').read_text().strip(), HUB / 'scripts/tela-final-youtube.sh', '@FourthWatchStories', vid, 'Wakes You At 3 AM', timeout=1500)
     print(r.stdout[-400:], r.stderr[-300:])
     if r.returncode or ('SALVO' not in r.stdout and not SECO): faltou.append('tela final (INICIO em inicio-tela-final.txt, scripts/tela-final-youtube.sh)')
     if faltou: avisar(DONA, f'👉 preciso de: resolver. TFW5 está no ar, mas faltou: {"; ".join(faltou)}. Pasta {EP}, vídeo {vid}.')
