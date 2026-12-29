@@ -1,0 +1,10 @@
+"""Quinta leva (29/12, 11h55): o perfil do Tesla na janela aparecia 9 vezes no filme; quatro jeitos novos de mostrá-lo sem o rosto, as línguas de fogo e o enterro. Lido por pedidos.py."""
+Q = 'Photograph, January 1938, a plain 1930s New York hotel room high above the city, iron-framed single bed, white hotel blanket: '
+R = {
+ 'tesla_palma': (Q + 'very close, one very long thin old hand, dark robe sleeve, lifted a little above the blanket with the palm open and all five fingers relaxed, as if explaining something, pale light from the window. The face is not in the picture, nobody else.', [], 'pb38'),
+ 'tesla_nuca': (Q + 'very close from behind, the back of an old man\'s head with thin silver hair resting on a white pillow, the collar of a dark robe, beyond him the tall window out of focus with snow falling. His face cannot be seen at all.', [], 'pb38'),
+ 'tesla_parede': (Q + 'the low winter sun throws the long shadow of a very thin old man sitting up in bed onto the bare plaster wall, the shadow is the main subject, the iron bars of the bed also draw their shadows; at the lower edge only the blanket and a pillow. The man himself is not in the picture.', [], 'pb38'),
+ 'tesla_vidro': ('Photograph, January 1938, taken from outside through the glass of a high hotel window, frost at the corners of the pane, a wide empty stone ledge in the foreground with a little snow; inside, dim and out of focus, a very thin old man lies in an iron bed, too blurred for his features to be seen.', [], 'pb38'),
+ 'g_linguas': ('Engraving in the style of Gustave Doré, close view: seven men and women in ancient robes standing close together in a dark upper room, faces lifted, a single small tongue of flame resting above each head, their light falling on hair and hands.', [], 'gravura'),
+ 'cortejo': ('Photograph, about 1890: a poor village in winter, a small procession of people in black coats and shawls seen from behind, walking along a snowy road toward a little wooden church, bare trees. No faces, no lettering.', [], 'sepia'),
+}

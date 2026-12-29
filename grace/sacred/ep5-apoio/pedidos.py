@@ -193,7 +193,8 @@ for n_, fin in (('ben38', 'pb38'), ('ruth38', 'pb38'), ('lucy', 'cor77'), ('dann
 from refaz import R as R2
 from refaz2 import R as R3
 from refaz3 import R as R4
-P['carmen_joelhos_0'] = P['carmen_joelhos']; P['tres_vela_0'] = P['tres_vela']; P.update(R2); P.update(R3); P.update({k + '_v1': P[k] for k in R4}); P.update(R4)
+from refaz4 import R as R5
+P['carmen_joelhos_0'] = P['carmen_joelhos']; P['tres_vela_0'] = P['tres_vela']; P.update(R2); P.update(R3); P.update({k + '_v1': P[k] for k in R4}); P.update(R4); P.update(R5)
 json.dump({k: list(v) for k, v in P.items()}, open('pedidos-ia.json', 'w'), ensure_ascii=False, indent=0)
 refs = {r for v in P.values() for r in v[1]}
 assert all(r in P for r in refs), refs - set(P)
