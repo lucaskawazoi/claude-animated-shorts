@@ -59,7 +59,7 @@ S = [
  [("It was the", *R('rua_calor', 'JULY 13, 1977', 'Over ninety degrees')), ("A little after", *('cheia', dict(img=X('cozinha_acesa'), apaga=("turned brown", X('cozinha_marrom'))))), ("Then the street", *C('rua_escura')), ("Then the whole", *C('horizonte_escuro')),
   ("And in the", *C('parede', sombra=True)), ("Ben heard the", *F('THE MACHINE STOPPED', 'maquina_parada', fy=0.82))],
  # ── nove da manhã ──
- [("But go back", *R('quarto', 'ROOM 3327', 'January, 1938 · the first morning')), ("At nine o'clock", *C('mao_alpiste')), ("Nothing came", *C('peitoril_vazio')), ("And behind him", *C('tesla_vidro')), ("He had known", *C('livros'))],
+ [("But go back", *R('quarto', 'ROOM 3327', 'January, 1938')), ("At nine o'clock", *C('mao_alpiste')), ("Nothing came", *C('peitoril_vazio')), ("And behind him", *C('tesla_vidro')), ("He had known", *C('livros'))],
  [("And it was", *Ci(MC, ("And it was", 0.35, (395, 1496, 815, 1536)), chega=0.8))],
  [("That is nine", *C('g_calvario')), ("Mark wrote down", *C('g_marcos')), ("The worst thing", *Pa(VEUCRUZ)), ("with the shops", *C('g_loja')), ("If you had", *C('g_discipulos')), ("what would you", *C('ben_janela')), ("I'd stay out", *C('armario_porta')),
   ("Yes, said Tesla", *C('maos_cobertor')), ("Now listen to", *C('tesla_palma'))],
@@ -72,8 +72,8 @@ S = [
  [("By the third", *C('peitoril_neve')), ("Ben brushed it", *C('mao_neve')), ("There's nobody coming", *C('peitoril_vazio', cy=0.2)), ("Then there will", *C('maos_cobertor'))],
  [("Now from the", *Ci(MT, ("the sixth hour", 0.1, (634, 1738, 845, 1770)), chega=0.7))],
  [("Noon, said Tesla", *C('g_trevas')), ("I think that", *C('tesla_parede')), ("Some people's dark", *C('ben_teto')), ("And some people's", *C('ruth_sol')), ("and everybody else", *C('almoco'))],
- [("And then he", *C('tesla_palma', z=1.3)), ("Peter was in", *C('g_terraco')), ("about the sixth", *Ci(A10, ("the sixth hour", 0.0, (342, 2159, 744, 2191)), chega=0.5)), ("The Bible says", *C('g_cozinha')), ("And it says", *Ci(A10, ("he saw heaven", 0.1, (380, 2291, 631, 2323)), chega=0.7)), ("The hour when", *C('g_trevas', cy=0.2)), ("is the hour", *C('g_ceu_aberto'))],
- [("So that is", *C('sanduiche')), ("Lord, show me", *Li('tres_celular', feitas=1, marca=[("Lord, show me", 0.1)])), ("You can say", *C('sanduiche', cy=0.7))],
+ [("And then he", *C('tesla_palma', z=1.3)), ("Peter was in", *C('g_terraco')), ("about the sixth", *Ci(A10, ("the sixth hour", 0.0, (342, 2159, 744, 2191)), chega=0.5)), ("The Bible says", *C('g_cozinha')), ("And it says", *Ci(A10, ("he saw heaven", 0.1, (380, 2291, 722, 2323)), chega=0.7)), ("The hour when", *C('g_trevas', cy=0.2)), ("is the hour", *C('g_ceu_aberto'))],
+ [("So that is", *Li('tres_celular', feitas=1, marca=[("Lord, show me", 0.0)], entra=True)), ("You can say", *C('sanduiche', cy=0.7))],
  [("God hears you", *C('igreja_noite')), ("The hours were", *C('biblia_mesa')), ("Christians kept those", *C('g_horas')), ("And somewhere along", *Pa(POSTER)), ("and we forgot", *Ci(A3, ("that they were", 0.0, (709, 360, 1103, 401)), chega=0.5, cx=780))],
  # ── o apagão ──
  [("Carmen Ortega did", *C('porta_fresta')), ("When Ben pushed", *C('carmen_joelhos')), ("squeezing a rubber", *C('maos_bolsa')), ("She had called", *C('telefone77')), ("There were more", *C('incendios')), ("It might be", *C('carmen_joelhos', cy=0.1)), ("It might be morning", *C('vela_curta'))],
@@ -102,7 +102,7 @@ S = [
  [("So look at", *C('quarto_dois', cy=0.2)), ("The third hour", *Ci(MC, ("The third hour", 0.0, (395, 1496, 815, 1536)), chega=0.5)), ("One is not", *G('tres', foco=(0.28, 0.42, 1.3, 1.25))),
   ("At nine, he", *N('biblia_mesa', ("At nine, he", '3', 'HE FILLS'), ("At noon, he", '6', 'HE SHOWS'), ("And at three", '9', 'THE OTHER WAY'))), ("at the worst", *C(TERREM)), ("The other way", *C('g_porta'))],
  [("And he took", *Ci(A3, ("by the right", 0.1, (621, 960, 1168, 1003)), chega=0.8, cx=780)), ("and immediately his", *C('g_levanta'))],
- [("A hand, said", *C('g_mao')), ("At the ninth", *F('AT THE NINTH HOUR', 'g_mao')), ("It was Peter's", *Pa(POUSSIN)), ("God did not", *C('g_porta')), ("He lifted a", *C('g_anda')), ("So those are", *C('mao_pedra')), ("Lord, lift me", *Li('g_mao', feitas=2, marca=[("Lord, lift me", 0.1)]))],
+ [("A hand, said", *C('g_mao')), ("At the ninth", *F('AT THE NINTH HOUR', 'g_mao')), ("It was Peter's", *Pa(POUSSIN)), ("God did not", *C('g_porta')), ("He lifted a", *C('g_anda')), ("So those are", *Li('g_mao', feitas=2, marca=[("Lord, lift me", 0.0)], entra=True))],
  # ── o pombo ──
  [("And something moved", *C('pombo')), ("It walked along", *C('pombo_come')), ("And Ben Harlan", *C('ben_ri')), ("You got your", *C('pombo_come', cy=0.3)), ("And Tesla closed", *C('maos_cobertor')), ("You were the", *F('YOU WERE THE ONE WHO HAD STOPPED', 'ben_janela')), ("There is a", *C('rodinha')),
   ("That kind can't", *Re(("That kind can't", 0, 3.0), zoom=(1.3, 1.4))), ("It only needs", *C('rodinha', cy=0.6))],
@@ -147,7 +147,7 @@ JANELA = {f'p{i + 1}': s['janela'] for i, s in enumerate(S) if isinstance(s, dic
 HORAS_LADO = {f'p{i + 1}': s['horas'] for i, s in enumerate(S) if isinstance(s, dict) and s.get('horas')}
 PLANOS = {f'p{i + 1}': s for i, s in enumerate(S) if isinstance(s, list)}
 FALA = {}
-RESPIRO = {'p18': 0.7, 'p42': 1.4, 'p49': 0.8, 'p53': 1.6, 'p56': 1.1}   # a máquina para; a roda levanta; Ruth de pé; o zumbido; três horas
+RESPIRO = {'p18': 0.7, 'p42': 1.4, 'p46': 0.7, 'p49': 0.8, 'p53': 1.6, 'p56': 1.1}   # a máquina para; a roda levanta; Ruth de pé; o zumbido; três horas
 ZUMBIDO = [('p3', 'You could hear', -0.1, 5.5), ('p13', 'It hums he', -0.2, 3.2), ('p40', 'That is the', -0.2, 3.0), ('p53', 'something began to', 0.3, 7.5)]   # o zumbido de 60 Hz, onde o texto fala dele
 SALTO = 0
 ROTEIRO = '\n\n'.join(_txt) + '\n'
