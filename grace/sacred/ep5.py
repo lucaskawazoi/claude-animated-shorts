@@ -92,7 +92,7 @@ S = [
  [("What you hear", *G('uma', ("It goes up", 0.0, 'onda', 0, 2.35), ("And if a", 0.1, 'roda'), ("already turning", 0.2, 'embala'), ("But if the wheel", 0.9, 'para'), ("It pushes, and", 0.1, 'empurra', 2.4), foco=(0.40, 0.5, 1.12, 1.0))),
   ("But if the", *G('uma', foco=(0.62, 0.5, 1.0, 1.12))), ("It pushes, and", *G('uma', foco=(0.80, 0.46, 1.45, 1.6))), ("That is the", *Re(("That is the", 0, 3.0), zoom=(1.6, 1.75))), ("It has all", *C('tomada')), ("It wants to", *Re(("It wants to", 0, 3.0), zoom=(1.0, 1.06))),
   ("And he looked", *C('quarto_dois', cy=0.3)), ("Every night", *C('ben_reza')), ("All of it", *F('ALL OF IT AT ONCE', 'ben_reza'))],
- [("There are only", *C('tesla_palma')), ("Tesla had found", *Pa(NT)), ("He had been", *C('doente')), ("that he could", *C('relogio_bolso')), ("And when he", *R('parque', 'BUDAPEST', 'February, 1882')), ("And he picked", *C('graveto'))],
+ [("There are only", *C('tesla_palma')), ("Tesla had found", *Pa(A + 'tesla-1885.jpg')), ("He had been", *C('doente')), ("that he could", *C('relogio_bolso')), ("And when he", *R('parque', 'BUDAPEST', 'February, 1882')), ("And he picked", *C('graveto'))],
  [("Do not send", *C('graveto', sombra=True)),
   ("Let one rise", *G('tres', ("Let one rise", 0.0, 'onda', 0, 4.4, True), ("let a second", 0.3, 'onda', 1, 4.4, True), ("a third", 0.0, 'onda', 2, 4.4, True), ("Evenly spaced", 0.1, 'palavra', '3', 280, 270, 120), ("Evenly spaced", 0.5, 'palavra', '6', 493, 270, 120, FOGO),
     ("Evenly spaced", 0.9, 'palavra', '9', 706, 270, 120, NORTE), ("The push goes", 0.0, 'campo'), ("And you can", 0.5, 'roda'), ("It gets up", 0.1, 'levanta'), foco=(0.32, 0.5, 1.3, 1.2))),
