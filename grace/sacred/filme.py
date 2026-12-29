@@ -127,28 +127,43 @@ def plano():
         s = sec[g['id']]
         ws = [dict(w, t=g['t0'] + w['start'] - s['start']) for w in pal if s['start'] - 0.01 <= w['start'] < s['end']]
         nw = [norm(w['text']) for w in ws]
-        def acha(frase):
+        def acha(frase, desde=0.0):   # a 1ª ocorrência a partir de `desde` (o corte do próprio plano): «Noon» já aparecia antes, em «six times at noon» (ep5)
             k = [norm(x) for x in frase.split()]
-            for i in range(len(nw) - len(k) + 1):
-                if nw[i:i + len(k)] == k: return ws[i]['t']
-            sys.exit(f'frase não achada em {g["id"]}: {frase}')
-        lst = PLANOS[g['id']]
-        cortes = [g['f0']] + [max(g['f0'] + 1, round((acha(fr) - 0.06) * FPS)) for fr, _, _ in lst[1:]] + [g['f1']]
+            oc = [ws[i]['t'] for i in range(len(nw) - len(k) + 1) if nw[i:i + len(k)] == k]
+            if not oc: sys.exit(f'frase não achada em {g["id"]}: {frase}')
+            r = next((x for x in oc if x >= desde - 0.1), oc[0])
+            if r != oc[0] or r < desde - 0.1: print(f'  {g["id"]}: «{frase}» aparece {len(oc)}×; usei {r:.1f} s, a 1ª é {oc[0]:.1f} s')
+            return r
+        lst = PLANOS[g['id']]; cortes = [g['f0']]
+        for fr, _, _ in lst[1:]: cortes.append(max(g['f0'] + 1, round((acha(fr, cortes[-1] / FPS + 0.2) - 0.06) * FPS)))
+        cortes.append(g['f1'])
         for i, (fr, molde, kw) in enumerate(lst):
-            kw = dict(kw)
-            if 'acende' in kw: kw['acende'] = (acha(kw['acende'][0]) - cortes[i] / FPS, kw['acende'][1])
-            for ch_ in ('passos', 'ang', 'tig'):   # giz e gira: (frase, atraso, …) → segundos absolutos do filme
-                if ch_ in kw: kw[ch_] = [[round(acha(x_[0]) + x_[1], 3), *x_[2:]] for x_ in kw[ch_]]
-            if molde in ('numeros', 'grafico'): kw['itens'] = [(acha(it[0]) - cortes[i] / FPS, *it[1:]) for it in kw['itens']]
+            kw = dict(kw); ini = cortes[i] / FPS
+            if 'acende' in kw: kw['acende'] = (acha(kw['acende'][0], ini) - cortes[i] / FPS, kw['acende'][1])
+            if 'apaga' in kw: kw['apaga'] = (acha(kw['apaga'][0], ini) - cortes[i] / FPS, kw['apaga'][1])
+            for ch_ in ('passos', 'ang', 'tig', 'riscos', 'hora', 'parte', 'linhas', 'marca', 'rodape'):   # giz e gira: (frase, atraso, …) → segundos absolutos do filme
+                if ch_ in kw: kw[ch_] = [[round(acha(x_[0], ini) + x_[1], 3), *x_[2:]] for x_ in kw[ch_]]
+            if molde in ('numeros', 'grafico'): kw['itens'] = [(acha(it[0], ini) - cortes[i] / FPS, *it[1:]) for it in kw['itens']]
             planos.append(dict(id=g['id'], molde=molde, a=cortes[i], b=cortes[i + 1], frase=fr, **kw))
     # a mesma lousa (ou a mesma tigela) em vários planos: cada plano leva a soma dos passos de todos
     somas = {}
     for p in planos:
-        for ch_ in ('passos', 'ang', 'tig'):
+        for ch_ in ('passos', 'ang', 'tig', 'riscos', 'hora', 'parte'):
             if p.get('nome_q') and ch_ in p: somas.setdefault((p['nome_q'], ch_), []).extend(p[ch_])
     for p in planos:
-        for ch_ in ('passos', 'ang', 'tig'):
+        for ch_ in ('passos', 'ang', 'tig', 'riscos', 'hora', 'parte'):
             if (p.get('nome_q'), ch_) in somas: p[ch_] = sorted(somas[p['nome_q'], ch_], key=lambda x_: x_[0])
+    zumb = []
+    for sid, fr, atr, dur_z in globals().get('ZUMBIDO', []):
+        g = next((x for x in segs if x['id'] == sid), None)
+        if not g: continue
+        s = sec[sid]; ws = [(norm(w['text']), g['t0'] + w['start'] - s['start']) for w in pal if s['start'] - 0.01 <= w['start'] < s['end']]; k = [norm(x) for x in fr.split()]
+        zumb.append((next(ws[i][1] for i in range(len(ws)) if [w for w, _ in ws[i:i + len(k)]] == k) + atr, dur_z))
+    if zumb:
+        ex = '+'.join(f"between(t\\,{a:.2f}\\,{a + d:.2f})*min(1\\,(t-{a:.2f})/0.35)*min(1\\,({a + d:.2f}-t)/0.5)" for a, d in zumb)
+        ff('-f', 'lavfi', '-i', f"aevalsrc=0.030*({ex})*(sin(2*PI*120*t)+0.55*sin(2*PI*240*t+1)+0.35*sin(2*PI*360*t)+0.12*sin(2*PI*600*t))*(1+0.10*sin(2*PI*1.3*t)):s=44100:d={N / FPS}", '-ac', 1, D / 'som/zumbido.wav')
+        ff('-i', D / 'voz/voz-final.wav', '-i', D / 'som/zumbido.wav', '-filter_complex', '[0:a][1:a]amix=inputs=2:normalize=0:duration=first[o]', '-map', '[o]', D / 'voz/voz-zumbido.wav')
+        (D / 'voz/voz-zumbido.wav').replace(D / 'voz/voz-final.wav'); print('zumbido em', [round(a, 1) for a, _ in zumb])
     # trilha: take c + a + c emendados (3 s de cruzamento), 18 dB abaixo da voz; mestre a −14 LUFS
     som = D / 'som'
     pecas_m, tot = [], 0.0   # alterna as faixas da pasta som/ (trilha-*.flac) até cobrir o filme, 3 s de cruzamento
@@ -259,7 +274,10 @@ def moldar(p, n):
             if 'b2' not in cache: cache['b2'] = vinheta(ImageOps.fit(img(p['acende'][1]), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))), 0.35)
             v = u - p['acende'][0]; k = [0.55, 0.1, 0.75, 0.25, 0.9][int(v / 0.08)] if v < 0.4 else 0.94 + 0.06 * math.sin(v * 23) * math.sin(v * 7.3)
             base = Image.blend(cache['b'], cache['b2'], k)
-        q = camera(base, u, dur, *( (1.0, None) if sentido == 0 else (min(1.08, 1 + 0.012 * dur), 1.0) ), dx=0.02)
+        if p.get('apaga') and u >= p['apaga'][0]:   # queda de tensão: a mesma cozinha afunda para o marrom, tremendo (o apagão do ep5)
+            if 'b2' not in cache: cache['b2'] = vinheta(ImageOps.fit(img(p['apaga'][1]), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))), 0.35)
+            v = u - p['apaga'][0]; k = min(1, v / 1.1); base = Image.blend(cache['b'], cache['b2'], max(0, min(1, k + 0.10 * math.sin(v * 26) * (1 - k))))
+        z_ = p.get('z', 1.0); zf = min(1.08, 1 + 0.012 * dur); q = camera(base, u, dur, *((z_, z_ * zf) if sentido == 0 else (z_ * zf, z_)), dx=0.02)   # z: a mesma foto mais de perto
         if p.get('sombra'):   # sombra escura difusa varrendo o quadro
             if 'som' not in _fundo:
                 s = Image.new('L', (W * 2, H), 0); ImageDraw.Draw(s).ellipse((int(W * 0.6), -H // 3, int(W * 1.4), H + H // 3), fill=150)
@@ -337,13 +355,21 @@ def moldar(p, n):
         q = camera(cache['b'], u, dur, 1.0, 1.02)
         lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
         for i, (t, num, txt) in enumerate(p['itens']):
-            k = max(0, min(1, (u - t + 0.1) / 0.25))
+            k = max(0, min(1, (u - t + 0.1) / 0.25)); kn = 1 if p.get('ja') else k   # ja: os números esperam na tela, só o texto entra na fala
+            if kn <= 0: continue
+            y, x = 330 + i * 150, 150 - 40 * (1 - kn)
+            d.rounded_rectangle((x, y, x + 96, y + 70), 6, fill=(190, 44, 40, int(255 * kn)))
+            d.text((x + 48, y + 36), num, font=FN(700, 40), fill=(255, 255, 255, int(255 * kn)), anchor='mm')
             if k <= 0: continue
-            y, x = 330 + i * 150, 150 - 40 * (1 - k)
-            d.rounded_rectangle((x, y, x + 96, y + 70), 6, fill=(190, 44, 40, int(255 * k)))
-            d.text((x + 48, y + 36), num, font=FN(700, 40), fill=(255, 255, 255, int(255 * k)), anchor='mm')
             espacado(d, (x + 128, y + 14), txt, FN(600, 44), (44, 34, 26, int(255 * k)), 6)
         return Image.alpha_composite(q.convert('RGBA'), lay).convert('RGB')
+    if m == 'lista':   # o papel dos três alarmes sobre a foto escurecida (ep5): volta a cada hora revelada, com uma caixinha a mais
+        if 'b' not in cache:
+            b = ImageOps.fit(img(p['img']), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))); cache['b'] = vinheta(Image.blend(b, Image.new('RGB', b.size, (10, 8, 6)), 0.42), 0.35)
+        q = camera(cache['b'], u, dur).convert('RGBA'); T = p['a'] / FPS + u; ja = p.get('feitas', 0); ln = p.get('linhas'); mc = p.get('marca'); rd = p.get('rodape')
+        L_ = [(T - x[0]) / 0.25 for x in ln] if ln else [1, 1, 1]
+        c = cartao_lista(L_, [1 if i < ja else (T - mc[0][0]) / 0.9 if mc and i == ja else 0 for i in range(3)], (T - rd[0][0]) / 0.25 if rd else 1); c = c.resize((960, 840), Image.LANCZOS)
+        k = 1 - (1 - min(1, u / 0.35)) ** 3 if p.get('entra') else 1; colar(q, c, W * p.get('cx', 0.5), H * 0.5 + 60 * (1 - k), -1.2, alfa=k); return q.convert('RGB')
     if m == 'mapa':        # mapa antigo: aproxima do estado até o lugar, o alfinete cai e o nome aparece (recurso novo do ep3)
         if 'b' not in cache:
             im = Image.open(D / p['img']).convert('RGB'); px, py = p['ponto']; k = max(W / im.width, H / im.height) * p.get('z1', 2.6)
@@ -432,6 +458,42 @@ def moldar(p, n):
         so = Image.new('RGBA', s_.size, (0, 0, 0, 0)); so.putalpha(s_.getchannel('A').filter(ImageFilter.GaussianBlur(R * 0.03)).point(lambda v: int(v * p.get('sombra_f', 0.42))))
         b.alpha_composite(so, (int(X - s_.width / 2 + R * 0.05), int(Y - s_.height / 2 + R * 0.08))); b.alpha_composite(s_, (int(X - s_.width / 2), int(Y - s_.height / 2)))
         return camera(vinheta(b.convert('RGB'), 0.4), u, dur, 1.0, p.get('z1', 1.05))
+    if m == 'circula':     # página de época: a câmera desce até a frase e um lápis vermelho a circula na palavra (recurso novo do ep5)
+        if 'b' not in cache: cache['b'] = Image.blend(Image.open(D / p['img']).convert('RGB'), ImageOps.colorize(ImageOps.grayscale(Image.open(D / p['img'])), (34, 24, 16), (240, 228, 202)), 0.6)
+        im = cache['b']; (ax, ay, aw), (bx, by, bw) = p['de'], p['para']; e = min(1, u / min(p.get('chega', 1.4), dur)); e = e * e * (3 - 2 * e); w = aw * (bw / aw) ** e * (1 - 0.010 * u); cx, cy = ax + (bx - ax) * e, ay + (by - ay) * e; h = w * H / W
+        x0, y0 = min(max(cx - w / 2, 0), im.width - w), min(max(cy - h / 2, 0), im.height - h); q = im.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h)); k_ = W / w
+        if 'v' not in cache: cache['v'] = vinheta(Image.new('RGB', (W, H), (255, 255, 255)), 0.55)
+        q = ImageChops.multiply(q, cache['v'])
+        for j, (t0, (rx0, ry0, rx1, ry1)) in enumerate(p['riscos']):   # elipse de mão: 1,15 volta, a segunda passada por fora da primeira
+            f = min(1, (p['a'] / FPS + u - t0) / 0.55)
+            if f <= 0: continue
+            mx, my, sx, sy = (rx0 + rx1) / 2, (ry0 + ry1) / 2, (rx1 - rx0) * 0.57, (ry1 - ry0) * 0.70; pts = []
+            for i in range(int(112 * f) + 1):
+                b = math.radians(-150 + i * 3.7); s_ = 1 + 0.05 * i / 112 + 0.012 * math.sin(i * 0.31 + j); g_ = lambda v: math.copysign(abs(v) ** 0.62, v); pts.append(((mx + sx * s_ * g_(math.cos(b)) - x0) * k_, (my + sy * s_ * g_(math.sin(b)) + sx * 0.015 * math.sin(b * 0.5) - y0) * k_))   # cantos cheios: passa entre as linhas do texto sem riscá-las
+            mk = Image.new('L', (W, H), 0); ImageDraw.Draw(mk).line(pts, fill=255, width=max(6, int(9 * (k_ / 1.5) ** 0.5)), joint='curve'); mk = ImageChops.multiply(mk.filter(ImageFilter.GaussianBlur(0.9)), giz.grao().point(lambda v: min(255, 150 + v // 2)))
+            q = Image.composite(ImageChops.multiply(q, Image.new('RGB', (W, H), (214, 40, 42))), q, mk)
+        return q
+    if m == 'relogio':     # o relógio da cozinha com ponteiros desenhados: hora certa, tremor de quem quer andar e a partida na palavra
+        S = 2; (cx, cy, r) = p['centro']; t = p['a'] / FPS + u
+        if 'b' not in cache:
+            im = img(p['img']); k = max(BW / im.width, BH / im.height); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); y0 = int(min(max(cy * im.height - BH / 2, 0), im.height - BH)); cache['b'] = im.crop((0, y0, BW, y0 + BH)); cache['c'] = (cx * im.width, cy * im.height - y0, r * im.width)
+        X, Y, R = cache['c']; hs = p['hora']; v = hs[0][1]
+        for (t0, a0), (t1, a1) in zip(hs, hs[1:]):
+            if t >= t0: f = min(1, (t - t0) / max(t1 - t0, 1e-3)); v = a0 + (a1 - a0) * f * f * (3 - 2 * f)
+        if t >= hs[-1][0]: v = hs[-1][1]
+        tp = p['parte'][0][0] if p.get('parte') else None; anda = max(0, t - tp) if tp is not None else 0
+        if anda or p.get('morto'): j1 = j2 = 0
+        else: j1, j2 = 1.5 * math.sin(t * 29) + 0.9 * math.sin(t * 43 + 1), 0.22 * math.sin(t * 29) + 0.15 * math.sin(t * 43)   # treme no lugar
+        seg_ = p.get('seg', 0) + (6 * (anda - 0.5 * min(anda, 1)) if anda else j1); v += anda / 3600; mi, ho = 360 * (v % 1) + j2, 30 * (v % 12)
+        lado = int(R * 1.1); lay = Image.new('RGBA', (2 * lado * S, 2 * lado * S), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); O = lado * S; escuro = p.get('tinta', (26, 25, 25))
+        def pont(graus, comp, lb, lp, cauda, cor):
+            a_ = math.radians(graus - 90); c_, s_ = math.cos(a_), math.sin(a_); P_ = lambda l, w_: (O + (l * c_ - w_ * s_) * R * S, O + (l * s_ + w_ * c_) * R * S)
+            d.polygon([P_(-cauda, -lb), P_(comp * 0.96, -lp), P_(comp, 0), P_(comp * 0.96, lp), P_(-cauda, lb)], fill=(*cor, 255))
+        pont(ho, 0.56, 0.030, 0.020, 0.13, escuro); pont(mi, 0.86, 0.024, 0.013, 0.15, escuro); pont(seg_, 0.88, 0.007, 0.005, 0.22, p.get('verm', (70, 68, 66))); d.ellipse((O - 0.045 * R * S, O - 0.045 * R * S, O + 0.045 * R * S, O + 0.045 * R * S), fill=(*escuro, 255))
+        lay = lay.resize((2 * lado, 2 * lado), Image.LANCZOS); b = cache['b'].convert('RGBA'); so = Image.new('RGBA', lay.size, (0, 0, 0, 0)); so.putalpha(lay.getchannel('A').filter(ImageFilter.GaussianBlur(R * 0.016)).point(lambda q_: int(q_ * 0.42)))
+        b.alpha_composite(so, (int(X - lado + R * 0.022), int(Y - lado + R * 0.036))); b.alpha_composite(lay.filter(ImageFilter.GaussianBlur(0.7)), (int(X - lado), int(Y - lado)))
+        z0, z1 = p.get('zoom', (1.0, 1.06)); z = z0 + (z1 - z0) * u / max(dur, 1e-3); w, h = BW / z, BH / z; x0, y0 = min(max(X - w / 2, 0), BW - w), min(max(Y - h / 2, 0), BH - h)
+        return vinheta(b.convert('RGB').resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h)), 0.35)
     if m == 'grafico':     # estudo simples: barras que crescem na palavra
         if 'b' not in cache: cache['b'] = vinheta(papel(), 0.18)
         q = camera(cache['b'], u, dur, 1.0, 1.02); d = ImageDraw.Draw(q, 'RGBA')
@@ -460,9 +522,57 @@ class Apres:
         if len(b) == W * H * 3: s.ult = Image.frombytes('RGB', (W, H), b)
         return s.ult
 
+HORAS_L = (('9 AM', 'Lord, fill me'), ('NOON', 'Lord, show me'), ('3 PM', 'Lord, lift me'))
+def cartao_lista(linhas, marcas, rod=0.0):
+    """O papel dos três alarmes: caixinha, hora e as três palavras em branco, que o lápis preenche quando cada hora é revelada.
+    linhas/marcas: 3 valores 0..1 (linha aparecida; caixinha marcada e palavras escritas); rod: 0..1 do carimbo «FOR 9 DAYS»."""
+    cw, ch = 800, 700; c = Image.new('RGBA', (cw, ch), (244, 239, 226, 255)); d = ImageDraw.Draw(c); tinta, verm = (46, 38, 30), (176, 34, 30)
+    espacado(d, (cw / 2, 52), '3 ALARMS', FN(800, 54), tinta, 10, centro=True); d.line((60, 138, cw - 60, 138), fill=(196, 180, 150), width=3)
+    kal = ImageFont.truetype(str(D / 'fontes/Kalam-Bold.ttf'), 60)
+    for i, (h, w_) in enumerate(HORAS_L):
+        k = max(0, min(1, linhas[i])); y = 178 + i * 132
+        if k <= 0: continue
+        lay = Image.new('RGBA', (cw, 132), (0, 0, 0, 0)); e = ImageDraw.Draw(lay)
+        e.rounded_rectangle((60, 34, 120, 94), 8, outline=tinta + (255,), width=5); e.text((152, 64), h, font=FN(700, 56), fill=tinta + (255,), anchor='lm')
+        x0, x1 = 372, cw - 56; e.line((x0, 98, x1, 98), fill=(150, 134, 108, 255), width=3)
+        m = max(0, min(1, marcas[i]))
+        if m > 0:
+            a = min(1, m / 0.35); pts = [(72, 62), (88, 84), (128, 22)]; e.line((pts[0], (pts[0][0] + (pts[1][0] - pts[0][0]) * min(1, a * 2.2), pts[0][1] + (pts[1][1] - pts[0][1]) * min(1, a * 2.2))), fill=verm + (255,), width=10)
+            if a > 0.45: z = (a - 0.45) / 0.55; e.line((pts[1], (pts[1][0] + (pts[2][0] - pts[1][0]) * z, pts[1][1] + (pts[2][1] - pts[1][1]) * z)), fill=verm + (255,), width=10)
+            tx_ = Image.new('RGBA', lay.size, (0, 0, 0, 0)); ImageDraw.Draw(tx_).text((x0 + 4, 60), w_, font=kal, fill=verm + (255,), anchor='lm'); r = x0 + (x1 + 20 - x0) * max(0, (m - 0.25) / 0.75)
+            lay.alpha_composite(tx_.crop((0, 0, int(r), lay.height)))
+        if k < 1: lay.putalpha(lay.getchannel('A').point(lambda v: int(v * k)))
+        c.alpha_composite(lay, (0, y))
+    if rod > 0:
+        r_ = max(0, min(1, rod)); f = FN(800, 46); lb = Image.new('RGBA', (440, 92), (0, 0, 0, 0)); q_ = ImageDraw.Draw(lb); q_.rounded_rectangle((0, 0, 439, 91), 8, fill=(190, 32, 28, 255)); espacado(q_, (220, 18), 'FOR 9 DAYS', f, (255, 255, 255, 255), 5, centro=True)
+        z = 1.35 - 0.35 * (1 - (1 - r_) ** 3); lb = lb.resize((int(440 * z), int(92 * z)), Image.LANCZOS)
+        if r_ < 1: lb.putalpha(lb.getchannel('A').point(lambda v: int(v * r_)))
+        c.alpha_composite(lb, ((cw - lb.width) // 2, 628 - lb.height // 2))
+    return c
+
+def horas_ao_lado(q, itens, u):
+    """As três horas acesas ao lado dele, uma por número falado (ep5, abertura): mostradores apagados que acendem na palavra."""
+    b = q.convert('RGBA'); R_, cx = 100, 156; ent = max(0, min(1, u / 0.35))
+    for i, (t_, num) in enumerate(itens):
+        cy = 222 + i * 292; k = max(0, min(1, (u - t_) / 0.22)); br = k * (1 + 0.55 * max(0, 1 - (u - t_) / 0.7)) if u >= t_ else 0
+        if k > 0:
+            g = Image.new('L', (620, 620), 0); ImageDraw.Draw(g).ellipse((160, 160, 460, 460), fill=int(min(255, 150 * br))); g = g.filter(ImageFilter.GaussianBlur(52))
+            x0, y0 = cx - 310, cy - 310; g = g.crop((max(0, -x0), max(0, -y0), 620, 620)); b.paste((255, 196, 84, 255), (max(0, x0), max(0, y0)), g)
+        S_ = 3; m = Image.new('RGBA', ((2 * R_ + 12) * S_,) * 2, (0, 0, 0, 0)); d = ImageDraw.Draw(m); o = (R_ + 6) * S_; mix = lambda a, z: tuple(int(a[j] + (z[j] - a[j]) * k) for j in range(3))
+        d.ellipse((o - R_ * S_, o - R_ * S_, o + R_ * S_, o + R_ * S_), fill=mix((22, 19, 17), (62, 40, 12)) + (225,), outline=mix((120, 110, 96), (255, 214, 120)) + (255,), width=6 * S_)
+        for h in range(12):
+            a = math.radians(h * 30); d.line((o + (R_ - 11) * S_ * math.sin(a), o - (R_ - 11) * S_ * math.cos(a), o + (R_ - 23) * S_ * math.sin(a), o - (R_ - 23) * S_ * math.cos(a)), fill=mix((120, 110, 96), (255, 214, 120)) + (255,), width=4 * S_)
+        d.text((o, o + 2 * S_), num, font=FN(800, 112 * S_), fill=mix((128, 118, 104), (255, 240, 200)) + (255,), anchor='mm')
+        m = m.resize((2 * R_ + 12,) * 2, Image.LANCZOS)
+        if ent < 1: m.putalpha(m.getchannel('A').point(lambda v: int(v * ent)))
+        b.alpha_composite(m, (cx - R_ - 6, cy - R_ - 6))
+    return b.convert('RGB')
+
 def dividida(q, fundo, u):
-    b = lousa().convert('RGB').resize((W, H))
-    colar_rgba = b.convert('RGBA'); colar(colar_rgba, copia(img(fundo), 760, 700), W * 0.78, H * 0.5, 1.0)
+    b = lousa().convert('RGB').resize((W, H)); colar_rgba = b.convert('RGBA')
+    if isinstance(fundo, tuple):   # ('lista', quantas já marcadas, segundo do clipe em que marca a próxima)
+        _, ja, t_ = fundo; colar(colar_rgba, cartao_lista([1, 1, 1], [1 if i < ja else (u - t_ / VEL) / 0.9 if i == ja else 0 for i in range(3)], 1), W * 0.78, H * 0.5, 1.0)
+    else: colar(colar_rgba, copia(img(fundo), 760, 700), W * 0.78, H * 0.5, 1.0)
     b = colar_rgba.convert('RGB')
     esq = q.crop((W // 2 - 540, 0, W // 2 + 535, H)); b.paste(esq, (0, 0))
     ImageDraw.Draw(b).rectangle((1075, 0, 1079, H), fill=(20, 20, 20))
@@ -487,6 +597,7 @@ def quadros(n0=0, n1=None):
         if p['molde'] == 'apres':
             if p['id'] not in vivos: vivos[p['id']] = Apres(p['id'], n - p['a'])
             q = vivos[p['id']].ler() or ImageOps.fit(img('img/apresentador-edit.png'), (W, H))
+            if p['id'] in globals().get('HORAS_LADO', {}): q = horas_ao_lado(q, [(t_ / VEL, x_) for t_, x_ in HORAS_LADO[p['id']]], (n - p['a']) / FPS)
             if p['id'] in DIVIDIDA: q = dividida(q, DIVIDIDA[p['id']], (n - p['a']) / FPS)
             if p['id'] in JANELA: q = janelinha(q, JANELA[p['id']], (n - p['a']) / FPS, (p['b'] - p['a']) / FPS)
             yield q; continue

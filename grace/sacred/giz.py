@@ -89,10 +89,53 @@ def contagem(T, n, x0, y0, alt, dur, k, por_linha=25, cor=GIZ):
         if r < 4: T.traco([(x + 3, y), (x - 3 + (i * 7) % 9, y + alt)], cor=cor, larg=larg, k=q, seed=200 + i, amp=min(2.2, alt / 60))
         else: T.traco([(x0 + c * g - pa * 0.55, y + alt * 0.86), (x0 + c * g + pa * 3.6, y + alt * 0.12)], cor=cor, larg=larg, k=q, seed=200 + i, amp=min(2.2, alt / 60))
 
+# ── ep5: uma corrente só faz a roda tremer; três, em turnos, levantam ──
+OX, OY, OA = 120, 560, 200; RX, RY, RR = 1500, 560, 215; COR = [GIZ, FOGO, NORTE]
+def onda(i, lam, tres):
+    x0 = OX + (i * lam / 3 if tres else 0); return [(x0 + d, OY - OA * math.sin(2 * math.pi * d / lam)) for d in range(0, int(OX + 960 - x0), 8)]
+def motor(T, P, E, t, passos):
+    """ops: onda(i, segundos por ciclo, tres?) · roda · empurra(período) · embala · para · levanta · campo · torre · fios(n)"""
+    for t0, op, *a in passos:
+        if op == 'onda' and t0 <= t:
+            i, per, tres = a[0], a[1], len(a) > 2 and a[2]; lam = 640 if tres else 480; q = onda(i, lam, tres)
+            T.traco(q, cor=COR[i], larg=11, k=(t - t0) / (per * len(q) * 8 / lam), seed=20 + i, amp=1.4)
+    if any(op == 'onda' and t0 <= t for t0, op, *_ in passos): T.traco([(OX - 20, OY), (OX + 980, OY)], larg=4, seed=8, alfa=120)
+    if 'roda' in P:
+        ang = 0.0
+        if 'embala' in P:
+            d = E('embala'); fim = P['para'][0] - P['embala'][0] if 'para' in P else 1e9; ang = 95 * min(d, fim)
+            if d > fim: q = min(d - fim, 0.9); ang += 95 * (q - q * q / 1.8)
+        if 'empurra' in P and 'levanta' not in P: ang += 2.6 * math.sin(t * 31) + 1.4 * math.sin(t * 47)
+        if 'levanta' in P: d = E('levanta'); ang += 130 * (d * d / 4 if d < 2 else d - 1)
+        k = E('roda') / 1.1
+        T.traco(arco(RX, RY, RR, 0, 362), larg=12, k=k, seed=31); T.traco(arco(RX, RY, 34, 0, 362, 20), larg=9, k=k * 2 - 1, seed=32)
+        for j in range(6):
+            b = math.radians(ang + j * 60); T.traco([(RX + 36 * math.cos(b), RY + 36 * math.sin(b)), (RX + (RR - 8) * math.cos(b), RY + (RR - 8) * math.sin(b))], larg=8 if j else 16, cor=GIZ if j else NORTE, k=k * 2 - 1, seed=33 + j, amp=0.8)
+    if 'empurra' in P and 'levanta' not in P:   # empurra e puxa por cima da roda: a soma é zero
+        v = math.sin(2 * math.pi * E('empurra') / P['empurra'][1][0]); c = 250 * v
+        if abs(c) > 40:
+            y = RY - RR - 70; x0, x1 = RX - c / 2, RX + c / 2; s = 1 if c > 0 else -1
+            T.traco([(x0, y), (x1, y)], cor=FOGO, larg=13, seed=51, amp=0.8); T.traco([(x1 - s * 34, y - 28), (x1, y), (x1 - s * 34, y + 28)], cor=FOGO, larg=13, seed=52, amp=0.5)
+    if 'campo' in P:   # o empurrão dá a volta: três setas curvas, uma de cada corrente, correndo em roda
+        g = E('campo') * 130; al = 255 * min(1, E('campo') / 0.5)
+        for j in range(3):
+            f = g + j * 120; T.traco(arco(RX, RY, RR + 62, f - 78, f, 24), cor=COR[j], larg=12, seed=61 + j, alfa=al, amp=0.8); b = math.radians(f); X, Y = RX + (RR + 62) * math.cos(b), RY + (RR + 62) * math.sin(b)
+            asa = lambda w: (X + 38 * math.cos(b + math.pi / 2 + w), Y + 38 * math.sin(b + math.pi / 2 + w)); T.traco([asa(math.radians(152)), (X, Y), asa(math.radians(-152))], cor=COR[j], larg=12, seed=71 + j, alfa=al, amp=0.5)
+    if 'torre' in P:   # torre de transmissão vista de frente: três braços; os fios correm para a torre do fundo
+        k = E('torre') / 1.6; X = 760; ps = [[(X - 190, 1000), (X - 34, 330), (X, 110), (X + 34, 330), (X + 190, 1000)]] + [[(X - w, y), (X, y - 46), (X + w, y), (X - w, y)] for w, y in ((230, 330), (290, 480), (230, 630))]
+        ps += [[(X - 60 - (y - 420) * .23, y + 110), (X + 38 + (y - 420) * .2, y)] for y in range(400, 900, 125)] + [[(X + 60 + (y - 420) * .23, y + 110), (X - 38 - (y - 420) * .2, y)] for y in range(400, 900, 125)]
+        for i, c in enumerate(ps): T.traco(c, larg=9, k=min(1, max(0, k * 3 - i * 0.16)), seed=100 + i)
+        n = max([0] + [a[0] for t0, op, *a in passos if op == 'fios' and t0 <= t]); tn = max([-9] + [t0 for t0, op, *a in passos if op == 'fios' and t0 <= t])
+        pontos = [(X - w, y) for w, y in ((230, 330), (290, 480), (230, 630))] + [(X + w, y) for w, y in ((230, 330), (290, 480), (230, 630))] + [(X + 120, y) for y in (330, 480, 630)]
+        for i, (x, y) in enumerate(pontos[:n]):
+            q = min(1, max(0, (t - tn - (i % 3) * 0.12) / 0.4)) if i >= n - 3 else 1; T.traco([(x, y), (x, y + 44)], larg=9, k=q * 2, cor=COR[i // 3], seed=130 + i, amp=0.6)
+            fx, fy = 1880, 300 + (i % 3) * 200 + (i // 3) * 62; m = [(x + (fx - x) * j / 20, y + 46 + (fy - y - 46) * j / 20 + 60 * math.sin(math.pi * j / 20)) for j in range(21)]; T.traco(m, larg=6, k=q, cor=COR[i // 3], seed=150 + i, amp=0.8)
+        if n: T.texto(str(n), 270, 330, 330, (t - tn) / 0.35, COR[n // 3 - 1])
+
 suave = lambda k: k * k * (3 - 2 * k)
 def desenho(passos, t):
     """O quadro no instante t. ops: chave · imas · fogo · solta · esfria · norte · vira · palavra(txt, x, y, tam) · risco(x0, y0, x1, y1) · conta(n, x, y, alt, dur, [por linha])"""
-    P = {op: (t0, a) for t0, op, *a in passos if op not in ('palavra', 'risco', 'conta') and t0 <= t}; T = Tela(); e = lambda op: t - P[op][0] if op in P else -1.0
+    P = {op: (t0, a) for t0, op, *a in passos if op not in ('palavra', 'risco', 'conta', 'onda', 'fios') and t0 <= t}; T = Tela(); e = lambda op: t - P[op][0] if op in P else -1.0
     if 'chave' in P:
         k = e('chave') / 2.0
         for i, c in enumerate(CHAVE): T.traco(c, larg=11, k=min(1, max(0, k * 2.2 - i * 0.55)), seed=i + 3)
@@ -112,16 +155,19 @@ def desenho(passos, t):
     if 'norte' in P:
         for i, y in enumerate((150, 236, 830, 916) if 'esfria' in P else (150, 236)): T.traco([(300, y), (1600, y)], cor=NORTE, larg=5, k=(e('norte') - i * 0.12) / 1.3, seed=90 + i, alfa=150)
         T.texto('N', 1730, CY, 230, (e('norte') - 0.5) / 0.5, NORTE)
+    motor(T, P, e, t, passos)
     for t0, op, *a in passos:
         if t0 > t: continue
         if op == 'conta': contagem(T, a[0], a[1], a[2], a[3], a[4], t - t0, *(a[5:6] or [25]))
-        if op == 'palavra': T.texto(a[0], a[1], a[2], a[3], (t - t0) / (0.055 * len(a[0]) + 0.25))
+        if op == 'palavra': T.texto(a[0], a[1], a[2], a[3], (t - t0) / (0.055 * len(a[0]) + 0.25), tuple(a[4]) if len(a) > 4 else GIZ)   # 5º campo: cor
         if op == 'risco': T.traco([(a[0], a[1]), (a[2], a[3])], cor=NORTE, larg=9, k=(t - t0) / 0.45, seed=int(a[0]))
     return T.pronta()
 
 if __name__ == '__main__':
-    A = [[0, 'chave'], [2.4, 'imas'], [6, 'fogo'], [8, 'solta'], [12, 'esfria'], [14, 'norte'], [17, 'vira']]
-    B = [[0, 'palavra', 'REMANENCE', 960, 330, 210], [2, 'palavra', 'what remains', 960, 520, 110], [4, 'palavra', 'REMNANT', 960, 760, 210], [6, 'risco', 560, 880, 1360, 880]]
+    A = [[0, 'onda', 0, 2.4], [3, 'roda'], [4.5, 'embala'], [7, 'para'], [8, 'empurra', 2.4]]
+    B = [[0, 'onda', 0, 2.4, True], [1, 'onda', 1, 2.4, True], [2, 'onda', 2, 2.4, True], [3, 'palavra', '3', 280, 270, 110], [3.2, 'palavra', '6', 493, 270, 110, FOGO], [3.4, 'palavra', '9', 706, 270, 110, NORTE], [4, 'roda'], [5, 'campo'], [7, 'levanta']]
+    C = [[0, 'torre'], [2, 'fios', 3], [4, 'fios', 6], [6, 'fios', 9]]
+    casos = [(A, 1.3), (A, 6), (A, 8.6), (A, 9.8), (B, 1.6), (B, 4.2), (B, 6), (B, 9), (C, 2.6), (C, 7)]
     F = Image.new('RGB', (1280, 360 * 5))
-    for i, (p, t) in enumerate([(A, 1.2), (A, 5), (A, 7.2), (A, 10), (A, 13), (A, 16), (A, 18.2), (A, 22), (B, 3.4), (B, 8)]): F.paste(desenho(p, t).resize((640, 360), Image.LANCZOS), (640 * (i % 2), 360 * (i // 2)))
+    for i, (p, t) in enumerate(casos): F.paste(desenho(p, t).resize((640, 360), Image.LANCZOS), (640 * (i % 2), 360 * (i // 2)))
     F.save(D / 'giz-prova.jpg', quality=90); print('giz-prova.jpg')

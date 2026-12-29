@@ -20,6 +20,10 @@ ACABS = {   # acabamento por época (ep3): 3º campo do pedido
              'plain honest composition, period-accurate American clothing and objects. No text, no captions, no watermark, no border.'),
     'anos90': (' A genuine-looking ordinary color snapshot from the late 1990s, consumer 35 mm film, slightly faded and warm, a little soft, visible grain, available light. No text, no captions, no watermark, no border, no date stamp.'),
     'hoje': (' Plain documentary photograph, muted warm sepia-leaning colors, visible film grain, soft vignette, shallow depth of field, available light. No readable text, no captions, no watermark, no border.'),
+    'pb38': (' A genuine-looking black-and-white press photograph from the late 1930s, large-format negative, neutral grey tones with deep blacks, fine film grain, slightly soft, available light, honest documentary composition, '
+             'period-accurate American clothing and objects. No signs, no lettering, no clocks or watches other than one the description asks for, no captions, no watermark, no border.'),
+    'cor77': (' A genuine-looking color snapshot from 1977 on consumer 35 mm film, faded warm colors, slightly green shadows, visible grain, a little soft, available light only, honest documentary composition, period-accurate New York '
+              'clothing and objects. No signs, no lettering, no clocks or watches other than one the description asks for, no captions, no watermark, no border, no date stamp.'),
     'puro': '',
 }
 M = 'the same young woman as in the reference photo (same face, dark hair pinned up, white high-collared shirtwaist blouse)'
