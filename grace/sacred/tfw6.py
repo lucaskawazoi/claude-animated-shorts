@@ -126,7 +126,7 @@ def conferir():
     if not publico:
         avisar(DONA, f'👉 preciso de: resolver. TFW6 não está público às 21h10 ({url or "sem id"}). Conferir o Studio.'); return 7
     t = CAL.read_text()
-    t2 = re.sub(r'^(\| 6 \| ter 05/01 21h00 \|.*\|)[^|\n]*\|$', lambda m: f'{m[1]} {url} |', t, flags=re.M)
+    t2 = re.sub(r'^(\| 6 \| ter 05/01 21h00[^|\n]*\|.*\|)[^|\n]*\|$', lambda m: f'{m[1]} {url} |', t, flags=re.M)
     if SECO: print('SECO calendário:', t2 != t)
     else: CAL.write_text(t2)
     sh(*ILHA, '--silencioso', '--etapa', 'no-ar', '--texto', f'No ar: {url}')
