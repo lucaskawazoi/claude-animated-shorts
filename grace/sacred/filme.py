@@ -623,6 +623,8 @@ def quadros(n0=0, n1=None):
             q = vivos[p['id']].ler() or ImageOps.fit(img('img/apresentador-edit.png'), (W, H))
             if p['id'] in globals().get('HORAS_LADO', {}): q = horas_ao_lado(q, [(t_ / VEL, x_) for t_, x_ in HORAS_LADO[p['id']]], (n - p['a']) / FPS)
             if p['id'] in globals().get('FOTO_LADO', {}): q = foto_ao_lado(q, FOTO_LADO[p['id']][1], (n - p['a']) / FPS, FOTO_LADO[p['id']][0] / VEL)
+            c = globals().get('CORTA', {}).get(p['id']); r = (n - p['a']) / FPS * VEL   # imagem em tela cheia sobre a fala: (início, fim, arquivo) em segundos do clipe
+            if c and c[0] <= r < c[1]: q = moldar(vivos.setdefault('corta' + p['id'], dict(molde='cheia', img=c[2], a=0, b=round((c[1] - c[0]) / VEL * FPS))), round((r - c[0]) / VEL * FPS))
             if p['id'] in DIVIDIDA: q = dividida(q, DIVIDIDA[p['id']], (n - p['a']) / FPS)
             if p['id'] in JANELA: q = janelinha(q, JANELA[p['id']], (n - p['a']) / FPS, (p['b'] - p['a']) / FPS)
             yield q; continue

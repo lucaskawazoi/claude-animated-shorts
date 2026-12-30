@@ -8,7 +8,7 @@
 | Roteiro (69 parágrafos; o p5 virou p5 + p6 em 29/12, e tudo depois andou um número) | pronto, conferido |
 | Voz inteira, 19 min 12 s (`voz/`) | pronta; transcrição 0,998 |
 | **1ª aprovação**, Ilha `TFW6`: trecho de 1 min 52 s + roteiro inteiro (`postar1.py`) | postada 29/12 23h12, esperando a resposta |
-| Amostra: `ep6.py` com 12 trechos, 3 min 31 s, imagens em `ia/`, bilhete em `bilhete.py` | pronta menos o Nathan (p1 e p5): `python3 apresentador.py gravar p1 p5` depois do sim |
+| Amostra: `ep6.py` com 12 trechos, 3 min 33 s → `tfw6-amostra.mp4` | feita, conferida e na Ilha (qua 30/12, 0h30, `postar2.py`); espera o sim para o filme inteiro |
 | **2ª aprovação**: a amostra na Ilha | meta da Central: qua 30/12, 14h |
 | Resto do filme: decupagem de p13 a p69, folhas de personagem, Nathan (p40, p52, p67) | só depois do sim à amostra |
 | Mesa seg 4/01 22h30 · no ar ter 5/01 21h00 | |
@@ -25,6 +25,9 @@ O último parágrafo (próximo episódio) é o único que depende de o canal seg
 - Termômetro de Herschel (p31): faixa de cor real na mesa, o termômetro desce onde não há cor.
 
 ## O que os críticos disseram e o que mudou
+
+- **Nathan (p5):** o gesto dele em «put your hand on it» deixava um dedo sozinho no quadro (1:02). Resolvido com `corta=(5.6, 7.75, imagem)` no `AP`: imagem em tela cheia sobre a fala. Vale para as falas p40, p52 e p67 também.
+- Render da amostra na nuvem: 5 min, US$ 0,11 (`rodar-na-nuvem.sh envio-amostra`). Apagar `envio-*/ep6.mp4` antes de reenviar, senão sobe junto.
 
 - **Imagens da amostra (29/12, 23h30, crítico de contexto limpo): 12 apontamentos, 9 consertados** (coleira cortada, poltrona que «perdia» a mulher, janela de dia, cena de 1935 sem rótulo, silhueta parada 7 s, imagens repetidas). Mantidos: vinheta de 2 s já aprovada, cadela sentada (é o que a frase diz), cachorro de costas.
 - Leitor frio da abertura: entendeu o que ganha e ficaria; reclamou que nada falava de Bíblia antes das capas com Jesus. Entrou na 4ª frase da promessa.

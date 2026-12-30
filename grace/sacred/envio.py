@@ -17,7 +17,7 @@ for g in P['segs']:
     s = S[int(g['id'][1:]) - 1] if g['id'].startswith('p') else None
     if isinstance(s, dict):
         usados.add(f"apres/{s['clipe']}.mp4")
-        usados.update(s[k] for k in ('dividida', 'janela', 'lado') if isinstance(s.get(k), str)); usados.update([s['foto'][1]] if s.get('foto') else [])
+        usados.update(s[k] for k in ('dividida', 'janela', 'lado') if isinstance(s.get(k), str)); usados.update(s[k][-1] for k in ('foto', 'corta') if s.get(k))
 if any(g['id'] == 'VINHETA' for g in P['segs']): usados.add('vinheta/vinheta.mp4')
 for f in ['filme.py', ep, 'roteiro.txt', 'plano.json', 'fontes/Montserrat.ttf', 'fontes/PlayfairDisplay.ttf', 'fontes/Kalam-Bold.ttf', 'giz.py', *(['bilhete.py', 'ia/alicate-corte.png', 'ia/alicate-ponta.json'] if (D / 'bilhete.py').exists() else []), *sorted(usados)]:
     (E / f).parent.mkdir(parents=True, exist_ok=True)

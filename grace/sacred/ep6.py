@@ -23,7 +23,7 @@ S = [
   ("The fifth is", *B('porta_vagao', [("The fifth is", 0, 0), ("The fifth is", 0.05, 5)], contorna=[("fifth is", 0.35, 5)], dog=False)), ("when they stare", *C('cao_porta', z=1.25)), ("and it's not", *F('NOT A GHOST', 'porta_vazia')),
   ("The sixth is", *B('porta_vagao', [("The sixth is", 0, 5), ("The sixth is", 0.0, 6)], contorna=[("sixth is", 0.3, 6)], dog=False)), ("And the seventh", *B('pombo_peitoril', [("And the seventh", 0, 6), ("And the seventh", 0.0, 7)], contorna=[("seventh", 0.2, 7)], dog=False)),
   ("from the eyes", *C('pombo_olho')), ("on the night", *C('pombo_peitoril'))],
- AP('p5'),                                                                                         # «I'm Nathan Cole»
+ AP('p5', corta=(5.6, 7.75, 'ia/mao_cao.png')),                                                                                         # «I'm Nathan Cole»
  [("And if there's", *C('tapete_vazio', cy=1.0)), ("where one used", *C('coleira'))],
  # ── Scranton ──
  [("It was February", *C('ny_gelo')), ("Her name was", *Pa('eleanor', nome='ELEANOR PIKE')), ("and a little", *R(SCR, 'SCRANTON, PENNSYLVANIA', 'Lackawanna Station')), ("with a suitcase", *C('maos_mala')), ("She was fifty-one", *C('embarque')), ("She had taught", *C('sala_aula')),
@@ -50,6 +50,7 @@ _ap = {f'p{i + 1}': s for i, s in enumerate(S) if isinstance(s, dict)}
 APRES, CLIPE = set(_ap), {k: s['clipe'] for k, s in _ap.items()}
 DIVIDIDA = {k: s['dividida'] for k, s in _ap.items() if s.get('dividida')}
 JANELA = {k: s['janela'] for k, s in _ap.items() if s.get('janela')}
+CORTA = {k: s['corta'] for k, s in _ap.items() if s.get('corta')}
 FOTO_LADO = {k: s['foto'] for k, s in _ap.items() if s.get('foto')}
 PLANOS = {f'p{i + 1}': s for i, s in enumerate(S) if isinstance(s, list)}
 FALA, SALTO = {}, 0
