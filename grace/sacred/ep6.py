@@ -19,7 +19,7 @@ S = [
  AP('p1', foto=(1.35, 'ia/cao_ergue.png')),                                                   # título falado; o cachorro entra em «your dog»
  [("You know the", *C('cao_olhar')), ("It's late, the", *C('casa_noite')), ("and your dog", *C('cao_chao')), ("and stares at", *C('cao_porta')), ("The ears go", *C('orelhas')), ("You turn around", *C('pessoa_vira')), ("and there's nobody", *C('vao')), ("And your dog", *C('cao_olhar', z=1.35))],
  [("One night in", *R('trem_neve', 'THE MOUNTAINS OF PENNSYLVANIA', 'February, 1934')), ("a blind woman's", *C('bess_porta')), ("for more than", *F('MORE THAN AN HOUR', 'porta_vagao')), ("Nobody in that", *C('passageiros')), ("And by morning", *C('amanhecer_pelo'))],
- [("There are seven", *B('trem_neve', [("There are seven", 0, 0)], linhas=[("There are seven", 0.25)], dog=False, entra=True)), ("and the Bible", *C(BALAAO, cy=0.45)), ("every one of", *C(DANIEL, cy=0.62)),
+ [("There are seven", *B('trem_neve', [("There are seven", 0, 0)], linhas=[("There are seven", 0.25)], dog=False, entra=True)), ("and the Bible", *C(BALAAO, cy=0.45)), ("every one of", *C(DANIEL, cy=0.50)),
   ("The fifth is", *B('porta_vagao', [("The fifth is", 0, 0), ("The fifth is", 0.05, 5)], contorna=[("fifth is", 0.35, 5)], dog=False)), ("when they stare", *C('cao_porta', z=1.25)), ("and it's not", *F('NOT A GHOST', 'porta_vazia')),
   ("The sixth is", *B('porta_vagao', [("The sixth is", 0, 5), ("The sixth is", 0.0, 6)], contorna=[("sixth is", 0.3, 6)], dog=False)), ("And the seventh", *B('pombo_peitoril', [("And the seventh", 0, 6), ("And the seventh", 0.0, 7)], contorna=[("seventh", 0.2, 7)], dog=False)),
   ("from the eyes", *C('pombo_olho')), ("on the night", *C('pombo_peitoril'))],
