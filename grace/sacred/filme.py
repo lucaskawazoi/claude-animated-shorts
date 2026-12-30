@@ -10,7 +10,7 @@ Imagem: colagem de arquivo sobre papel bege ou lousa escura, corte seco, zoom le
 import json, math, re, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
-import bilhete, giz
+import bilhete, giz, prisma
 
 D = Path(__file__).resolve().parent
 W, H, FPS = 1920, 1080, 30
@@ -141,7 +141,7 @@ def plano():
             kw = dict(kw); ini = cortes[i] / FPS
             if 'acende' in kw: kw['acende'] = (acha(kw['acende'][0], ini) - cortes[i] / FPS, kw['acende'][1])
             if 'apaga' in kw: kw['apaga'] = (acha(kw['apaga'][0], ini) - cortes[i] / FPS, kw['apaga'][1])
-            for ch_ in ('passos', 'ang', 'tig', 'riscos', 'hora', 'parte', 'linhas', 'marca', 'rodape', 'foco_b', 'contorna', 'furos', 'escreve'):   # giz e gira: (frase, atraso, …) → segundos absolutos do filme
+            for ch_ in ('passos', 'ang', 'tig', 'riscos', 'hora', 'parte', 'linhas', 'marca', 'rodape', 'foco_b', 'contorna', 'furos', 'escreve', 'volta', 'carimbo'):   # giz e gira: (frase, atraso, …) → segundos absolutos do filme
                 if ch_ in kw: kw[ch_] = [[round(acha(x_[0], ini) + x_[1], 3), *x_[2:]] for x_ in kw[ch_]]
             if molde in ('numeros', 'grafico'): kw['itens'] = [(acha(it[0], ini) - cortes[i] / FPS, *it[1:]) for it in kw['itens']]
             planos.append(dict(id=g['id'], molde=molde, a=cortes[i], b=cortes[i + 1], frase=fr, **kw))
@@ -194,9 +194,17 @@ def plano():
         return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
     gv, gm = lufs(D / 'voz/voz-final.wav'), lufs(som / 'trilha-longa.wav')
     ganho_m = (gv - 18) - gm
+    cala = []
+    for sid, fr, atr, dur_c in globals().get('SILENCIO', []):   # a trilha some por inteiro num trecho (ep6: a queda da mala)
+        g = next((x for x in segs if x['id'] == sid), None)
+        if not g: continue
+        s = sec[sid]; ws = [(norm(w['text']), g['t0'] + w['start'] - s['start']) for w in pal if s['start'] - 0.01 <= w['start'] < s['end']]; k = [norm(x) for x in fr.split()]
+        a_ = next(ws[i][1] for i in range(len(ws)) if [w for w, _ in ws[i:i + len(k)]] == k) + atr; cala.append((a_, a_ + dur_c))
+    vol_m = f'{10 ** (ganho_m / 20):.5f}' + ''.join(f'*(1-min(1,max(0,(t-{a_:.2f})/0.9))*min(1,max(0,({b_:.2f}-t)/2.5)))' for a_, b_ in cala)
+    if cala: print('trilha calada em', [(round(a_, 1), round(b_, 1)) for a_, b_ in cala])
     T = N / FPS
     ff('-i', D / 'voz/voz-final.wav', '-i', som / 'trilha-longa.wav', '-filter_complex',
-       f'[0:a]aformat=channel_layouts=stereo[v];[1:a]atrim=0:{T},volume={ganho_m:.2f}dB,afade=t=in:d=1.5,afade=t=out:st={T - 2.5}:d=2.5[m];'
+       f'[0:a]aformat=channel_layouts=stereo[v];[1:a]atrim=0:{T},volume=\'{vol_m}\':eval=frame,afade=t=in:d=1.5,afade=t=out:st={T - 2.5}:d=2.5[m];'
        f'[v][m]amix=inputs=2:normalize=0:duration=first[o]', '-map', '[o]', som / 'mix-bruto.wav')
     g = -14 - lufs(som / 'mix-bruto.wav')
     ff('-i', som / 'mix-bruto.wav', '-af', f'volume={g:.2f}dB,alimiter=limit=0.84:level=false', '-ar', 48000, som / 'mix.flac')
@@ -430,7 +438,7 @@ def moldar(p, n):
         return Image.blend(papel().resize((W, H)), q, min(1, u / 0.25)) if u < 0.25 else q
     if m == 'faixa':       # palavra-chave em faixa vermelha sobre a imagem escurecida
         if 'b' not in cache:
-            cache['b'] = Image.blend(ImageOps.fit(img(p['img']), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))), Image.new('RGB', (BW, BH), 0), 0.6)
+            cache['b'] = Image.blend(ImageOps.fit(img(p['img']), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))), Image.new('RGB', (BW, BH), 0), p.get('esc', 0.6))
         q = camera(cache['b'], u, dur, 1.0, 1.04); d = ImageDraw.Draw(q, 'RGBA'); f = FN(800, 62)
         larg = sum(d.textlength(ch, font=f) + 10 for ch in p['texto']) - 10; k = min(1, u / 0.22)
         x1 = W / 2 - larg / 2 - 40; x2 = x1 + (larg + 80) * k
@@ -507,10 +515,14 @@ def moldar(p, n):
         b.alpha_composite(so, (int(X - lado + R * 0.022), int(Y - lado + R * 0.036))); b.alpha_composite(lay.filter(ImageFilter.GaussianBlur(0.7)), (int(X - lado), int(Y - lado)))
         z0, z1 = p.get('zoom', (1.0, 1.06)); z = z0 + (z1 - z0) * u / max(dur, 1e-3); w, h = BW / z, BH / z; x0, y0 = min(max(X - w / 2, 0), BW - w), min(max(Y - h / 2, 0), BH - h)
         return vinheta(b.convert('RGB').resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h)), 0.35)
+    if m == 'prisma': q = prisma.quadro(p['passos'], p['a'] / FPS + u, img(p['img'])); fx, fy, z0, z1 = p.get('foco', (0.5, 0.5, 1.0, 1.04)); z = z0 + (z1 - z0) * u / max(dur, 1e-3); w, h = W / z, H / z; x0, y0 = min(max(fx * W - w / 2, 0), W - w), min(max(fy * H - h / 2, 0), H - h); return q.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h))
     if m == 'bilhete':     # o bilhete da cadela, com um furo por sinal (recurso novo do ep6): bilhete.py
         if 'b' not in cache:
             b = ImageOps.fit(img(p['img']), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))); cache['b'] = vinheta(Image.blend(b, Image.new('RGB', b.size, (10, 9, 9)), 0.55).filter(ImageFilter.GaussianBlur(5)), 0.4)
         return bilhete.quadro({**p, 'foco': p.get('foco_b')}, p['a'] / FPS + u, u, camera(cache['b'], u, dur))
+    if m == 'dois':        # os dois bilhetes, o da ida e o da volta
+        if 'b' not in cache: cache['b'] = vinheta(Image.blend(ImageOps.fit(img(p['img']), (BW, BH), Image.LANCZOS), Image.new('RGB', (BW, BH), (10, 9, 9)), 0.55).filter(ImageFilter.GaussianBlur(5)), 0.4)
+        return bilhete.dois(p, p['a'] / FPS + u, u, camera(cache['b'], u, dur))
     if m == 'grafico':     # estudo simples: barras que crescem na palavra
         if 'b' not in cache: cache['b'] = vinheta(papel(), 0.18)
         q = camera(cache['b'], u, dur, 1.0, 1.02); d = ImageDraw.Draw(q, 'RGBA')
@@ -609,6 +621,12 @@ def janelinha(q, fundo, u, dur, cache={}):
     colar(b, copia(j, 620 + 20, 465 + 20, borda=10), W - 390, H - 300, 0)
     return b.convert('RGB')
 
+def tremer(q, u, forca=26, dura=1.3):
+    k = max(0, 1 - u / dura) ** 1.6 * forca
+    if k < 0.6: return q
+    dx, dy = k * math.sin(u * 61), k * 0.7 * math.sin(u * 47 + 1); z = 1 + 2.4 * k / W * 2; w, h = W / z, H / z; x0, y0 = min(max((W - w) / 2 + dx, 0), W - w), min(max((H - h) / 2 + dy, 0), H - h)
+    return q.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + w, y0 + h))
+
 def quadros(n0=0, n1=None):
     P = json.loads((D / 'plano.json').read_text()); n1 = n1 or P['N']
     vivos = {}
@@ -628,7 +646,7 @@ def quadros(n0=0, n1=None):
             if p['id'] in DIVIDIDA: q = dividida(q, DIVIDIDA[p['id']], (n - p['a']) / FPS)
             if p['id'] in JANELA: q = janelinha(q, JANELA[p['id']], (n - p['a']) / FPS, (p['b'] - p['a']) / FPS)
             yield q; continue
-        yield moldar(p, n - p['a'])
+        q = moldar(p, n - p['a']); yield tremer(q, (n - p['a']) / FPS, p['treme']) if p.get('treme') else q
 
 def prova():
     P = json.loads((D / 'plano.json').read_text()); fol = []

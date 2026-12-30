@@ -118,6 +118,35 @@ def quadro(p, t, u, fundo):
                 bx, by = X + ox_, Y + oy_; x0, y0 = max(0, -bx), max(0, -by)
                 if bx < W and by < H and x0 < im.width and y0 < im.height: q.alpha_composite(im.crop((x0, y0, min(im.width, W - bx), min(im.height, H - by))), (max(0, bx), max(0, by)))
     return q.convert('RGB')
+def _passagem(volta):
+    """Uma passagem comum deitada (ida ou volta), com a palavra a lápis: o par que Eleanor descobre no bolso."""
+    if ('pas', volta) in _c: return _c['pas', volta]
+    s = 2; w, h = 1080 * s, 430 * s; rnd = random.Random(11 + volta); c = Image.new('RGB', (w, h), (224, 198, 146) if not volta else (230, 206, 156))
+    n = Image.effect_noise((w // 8, h // 8), 60).resize((w, h), Image.BICUBIC); c = Image.composite(c, ImageChops.multiply(c, Image.new('RGB', (w, h), (214, 190, 150))), n)
+    for _ in range(9): x, y, r = rnd.randrange(w), rnd.randrange(h), rnd.randrange(60, 200); m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).ellipse((x - r, y - r, x + r, y + r), fill=26); c = Image.composite(Image.new('RGB', (w, h), (150, 110, 60)), c, m.filter(ImageFilter.GaussianBlur(40)))
+    d = ImageDraw.Draw(c); d.rectangle((24 * s, 24 * s, w - 24 * s, h - 24 * s), outline=TINTA, width=4 * s); d.rectangle((33 * s, 33 * s, w - 33 * s, h - 33 * s), outline=TINTA, width=s)
+    f = _f('PlayfairDisplay', 700, 40); a_, b_ = ('SCRANTON, PA.', 'MORRISTOWN, N. J.') if not volta else ('MORRISTOWN, N. J.', 'SCRANTON, PA.')
+    _esp(d, w / 2, 228 * s, f'{a_}  TO  {b_}', f, TINTA, 1.5, True); d.line((90 * s, 272 * s, w - 90 * s, 272 * s), fill=TINTA, width=2 * s)
+    _esp(d, w / 2, 314 * s, 'HALF FARE  ·  ONE WAY' if not volta else 'HALF FARE  ·  RETURN', _f('Montserrat', 700, 34), VERM, 6, True); _esp(d, w / 2, 366 * s, 'FEBRUARY, 1934', _f('Montserrat', 600, 24), TINTA, 6, True)
+    m = _dog(1.0).resize((int(440 * s * 0.92), int(_c['dog'].height / S * s * 0.92) + 40)); c.paste(LAPIS, (int(w / 2 - 145 * s), 44 * s), m)
+    a = Image.new('L', (w, h), 255); e = ImageDraw.Draw(a)
+    for y in range(0, 430, 26): e.ellipse((-7 * s, (y + 6) * s, 7 * s, (y + 20) * s), fill=0); e.ellipse((w - 7 * s, (y + 6) * s, w + 7 * s, (y + 20) * s), fill=0)
+    v = Image.new('L', (w, h), 0); ImageDraw.Draw(v).line((w * 0.5, 0, w * 0.503, h), fill=120, width=6 * s); c = Image.composite(Image.blend(c, Image.new('RGB', (w, h), (120, 90, 50)), 0.45), c, v.filter(ImageFilter.GaussianBlur(3 * s)))
+    c = c.convert('RGBA'); c.putalpha(a); _c['pas', volta] = c.resize((1080, 430), Image.LANCZOS); return _c['pas', volta]
+def dois(p, t, u, fundo):
+    """Os dois bilhetes: o da ida já na mesa; o da volta sai de trás dele na palavra (p['volta']); p['carimbo'] = o carimbo «PAID BOTH WAYS»."""
+    q = fundo.convert('RGBA'); suave = lambda k: (lambda k: k * k * (3 - 2 * k))(max(0, min(1, k))); z = 1 + 0.010 * u
+    tv = p['volta'][0][0] if p.get('volta') else -9; k = suave((t - tv) / 0.8); so = 1 if p.get('volta') is None or not p['volta'] else k
+    def poe(c, cx, cy, ang):
+        c = c.resize((int(c.width * z), int(c.height * z)), Image.LANCZOS).rotate(ang, Image.BICUBIC, expand=True); s_ = Image.new('RGBA', (c.width + 80, c.height + 80), (0, 0, 0, 0)); m = Image.new('L', s_.size, 0); m.paste(c.getchannel('A'), (40, 40)); s_.putalpha(m.filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * 0.6)))
+        for im, dx, dy in ((s_, 14 - 40, 22 - 40), (c, 0, 0)): q.alpha_composite(im, (max(0, int(cx - c.width / 2 + dx)), max(0, int(cy - c.height / 2 + dy))))
+    if so > 0: poe(_passagem(1), W / 2 + 60 * so, H / 2 - 30 + 270 * so, -2.0 * so)
+    poe(_passagem(0), W / 2 - 50 * so, H / 2 - 30 - 200 * so, 1.6)
+    if p.get('carimbo') and t >= p['carimbo'][0][0]:
+        k = suave((t - p['carimbo'][0][0]) / 0.18); f = _f('Montserrat', 800, 46); im = Image.new('RGBA', (900, 170), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((6, 6, 893, 163), 12, outline=(176, 28, 26, 235), width=10)
+        _esp(d, 450, 85, 'PAID BOTH WAYS', _f('Montserrat', 800, 36), (176, 28, 26, 240), 4, True); g = 1.5 - 0.5 * k; im = im.resize((int(900 * g), int(170 * g)), Image.LANCZOS).rotate(7, Image.BICUBIC, expand=True); im.putalpha(im.getchannel('A').point(lambda v: int(v * k)))
+        q.alpha_composite(im, (int(W / 2 + 20 - im.width / 2), int(H / 2 + 20 - im.height / 2)))
+    return q.convert('RGB')
 PONTA = (60, 300)   # ponta da mandíbula no recorte (refeito por alicate_corte)
 _pt = D / 'ia/alicate-ponta.json'
 if _pt.exists(): PONTA = tuple(__import__('json').loads(_pt.read_text()))

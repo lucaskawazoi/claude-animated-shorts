@@ -7,6 +7,10 @@ E = Path(__file__).parent; TXT = [' '.join(b.split()) for b in re.split(r'\n\s*\
 G = {  # gesto e duração (s): ≤ 25 palavras em 10 s, 26–27 em 12 s, 37 em 15 s
     'p1': ('with quiet conviction, both hands resting low, a small nod on the words your dog, then leaning in slightly on the words what it is', 10),
     'p5': ('with a small nod as he introduces himself, then warm and personal, one open hand lowering gently as if resting it on a sleeping dog on the words put your hand on it, a soft half smile on the words stay with me', 12),
+    'p40': ('honest and gentle, a tiny shake of the head on the words I am not Tesla, then warmer, his hands stay low and completely out of the picture the whole time', 15),
+    'p54': ('very quiet and close, as if praying together with one person, he slowly lowers his eyes on the word Lord and keeps them almost closed, his hands stay low and completely out of the picture the whole time', 15),
+    'p70': ('warm and personal, a small smile on the words tell me the name, then softer on the words still miss, his hands stay low and completely out of the picture the whole time', 12),
+    'p72': ('quieter and more serious, leaning in a little, he holds the look into the camera after the last word, his hands stay low and completely out of the picture the whole time', 12),
 }
 BASE = ('Static webcam shot of a YouTube presenter in his home office; the camera does not move. The man looks straight '
         'into the camera and speaks in English, calm and warm, at a steady storytelling pace, {g}. He says: "{t}" Only his voice in a quiet room, no music.')

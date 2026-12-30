@@ -19,7 +19,7 @@ for g in P['segs']:
         usados.add(f"apres/{s['clipe']}.mp4")
         usados.update(s[k] for k in ('dividida', 'janela', 'lado') if isinstance(s.get(k), str)); usados.update(s[k][-1] for k in ('foto', 'corta') if s.get(k))
 if any(g['id'] == 'VINHETA' for g in P['segs']): usados.add('vinheta/vinheta.mp4')
-for f in ['filme.py', ep, 'roteiro.txt', 'plano.json', 'fontes/Montserrat.ttf', 'fontes/PlayfairDisplay.ttf', 'fontes/Kalam-Bold.ttf', 'giz.py', *(['bilhete.py', 'ia/alicate-corte.png', 'ia/alicate-ponta.json'] if (D / 'bilhete.py').exists() else []), *sorted(usados)]:
+for f in ['filme.py', ep, 'roteiro.txt', 'plano.json', 'fontes/Montserrat.ttf', 'fontes/PlayfairDisplay.ttf', 'fontes/Kalam-Bold.ttf', 'giz.py', *(['prisma.py'] if (D / 'prisma.py').exists() else []), *(['bilhete.py', 'ia/alicate-corte.png', 'ia/alicate-ponta.json'] if (D / 'bilhete.py').exists() else []), *sorted(usados)]:
     (E / f).parent.mkdir(parents=True, exist_ok=True)
     if not (E / f).exists() or os.path.getmtime(D / f) > os.path.getmtime(E / f): shutil.copy2(D / f, E / f)
 falta = [f for f in set(re.findall(r'"((?:ia|arquivo|vinheta|apres)/[^"]+\.\w+)"', (D / 'plano.json').read_text())) if not (E / f).exists()]

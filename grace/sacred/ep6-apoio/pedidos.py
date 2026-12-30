@@ -81,4 +81,6 @@ P = {
  'cobrador_pergunta': (f'Photograph, 1934, inside a railroad coach at night, seen from below, from a seat: {CO}, serious and tired, looks down past the camera, a short pencil ready over a long narrow cardboard ticket, waiting for an answer, black window with frost beside him. The camera angle is completely different from the reference photos.', ['cobrador', 'vagao'], 'pb34'),
  'mao_cao': (f'Photograph, late at night, a dark cozy living room: {CH}, curled up asleep on the braided rug, eyes closed, and the open hand of an older woman in a cardigan sleeve resting flat and gently on the side of its chest, all five fingers together and relaxed on the fur. Only her hand and forearm are visible, coming in from the right edge. Warm lamp light from the left. Close view from the side at floor level.', ['cao', 'casa_noite'], 'hoje'),
 }
+from pedidos_b import lote
+P |= lote(EL, BE, CO, TE, SR, VG, CH)
 if __name__ == '__main__': print(len(P), 'pedidos')

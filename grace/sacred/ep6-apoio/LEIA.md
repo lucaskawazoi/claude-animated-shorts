@@ -9,8 +9,8 @@
 | Voz inteira, 19 min 12 s (`voz/`) | pronta; transcrição 0,998 |
 | **1ª aprovação**, Ilha `TFW6`: trecho de 1 min 52 s + roteiro inteiro (`postar1.py`) | **sim do Lucas 29/12 23h47** («Sim: grava o Nathan e faz os 2 min») |
 | Amostra: `ep6.py` com 12 trechos, 3 min 33 s → `tfw6-amostra.mp4` | feita, conferida e na Ilha (qua 30/12, 0h30, `postar2.py`); espera o sim para o filme inteiro |
-| **2ª aprovação**: a amostra na Ilha | postada qua 30/12 0h30, fio TFW6 m/6422; sem resposta, repetir a pergunta qui 31/12 10h |
-| Resto do filme: decupagem de p13 a p69, folhas de personagem, Nathan (p40, p52, p67) | só depois do sim à amostra |
+| **2ª aprovação**: a amostra na Ilha | **sim do Lucas 30/12 0h37** («Sim: faz o filme inteiro») |
+| Resto do filme: decupagem de p13 a p72 (72 parágrafos: `dividir.py` partiu três), 170 imagens novas (`pedidos_b.py`), `prisma.py` (a mesa de Herschel), `bilhete.dois`, `sons.py` (vento, gelo, freio), Nathan p40, p54, p70 e p72 | feito em 30/12 de madrugada; falta: folhas, crítico, render, conferência |
 | Mesa seg 4/01 22h30 · no ar ter 5/01 21h00 | |
 
 Rascunho sem o Nathan: `EP=ep6.py ATE=12 RASCUNHO=1 NA_VM=1 uv run --with pillow --with numpy python filme.py plano` e `prova`. Imagem: `python3 gera.py <nome>` (assinatura, custo zero).
