@@ -25,6 +25,8 @@ O último parágrafo (próximo episódio) é o único que depende de o canal seg
 - Termômetro de Herschel (p31): faixa de cor real na mesa, o termômetro desce onde não há cor.
 
 ## O que os críticos disseram e o que mudou
+
+- **Imagens da amostra (29/12, 23h30, crítico de contexto limpo): 12 apontamentos, 9 consertados** (coleira cortada, poltrona que «perdia» a mulher, janela de dia, cena de 1935 sem rótulo, silhueta parada 7 s, imagens repetidas). Mantidos: vinheta de 2 s já aprovada, cadela sentada (é o que a frase diz), cachorro de costas.
 - Leitor frio da abertura: entendeu o que ganha e ficaria; reclamou que nada falava de Bíblia antes das capas com Jesus. Entrou na 4ª frase da promessa.
 - Capas: a A é a mais clara para ele; a B perde o homem dormindo no tamanho do celular; a C parece vídeo de luto.
 - Ritmo: resposta do título estava vaga («the rest of the room»). Virou uma resposta concreta, tirada de 2 Reis 6:16 (texto final na p39). Saíram os sapos da Itália e a contagem repetida da jumenta; os sinais 1 a 4 perderam o molde igual.
