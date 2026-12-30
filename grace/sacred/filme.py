@@ -10,7 +10,7 @@ Imagem: colagem de arquivo sobre papel bege ou lousa escura, corte seco, zoom le
 import json, math, re, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
-import giz
+import bilhete, giz
 
 D = Path(__file__).resolve().parent
 W, H, FPS = 1920, 1080, 30
@@ -141,7 +141,7 @@ def plano():
             kw = dict(kw); ini = cortes[i] / FPS
             if 'acende' in kw: kw['acende'] = (acha(kw['acende'][0], ini) - cortes[i] / FPS, kw['acende'][1])
             if 'apaga' in kw: kw['apaga'] = (acha(kw['apaga'][0], ini) - cortes[i] / FPS, kw['apaga'][1])
-            for ch_ in ('passos', 'ang', 'tig', 'riscos', 'hora', 'parte', 'linhas', 'marca', 'rodape'):   # giz e gira: (frase, atraso, …) → segundos absolutos do filme
+            for ch_ in ('passos', 'ang', 'tig', 'riscos', 'hora', 'parte', 'linhas', 'marca', 'rodape', 'foco_b', 'contorna', 'furos', 'escreve'):   # giz e gira: (frase, atraso, …) → segundos absolutos do filme
                 if ch_ in kw: kw[ch_] = [[round(acha(x_[0], ini) + x_[1], 3), *x_[2:]] for x_ in kw[ch_]]
             if molde in ('numeros', 'grafico'): kw['itens'] = [(acha(it[0], ini) - cortes[i] / FPS, *it[1:]) for it in kw['itens']]
             planos.append(dict(id=g['id'], molde=molde, a=cortes[i], b=cortes[i + 1], frase=fr, **kw))
@@ -153,6 +153,9 @@ def plano():
     for p in planos:
         for ch_ in ('passos', 'ang', 'tig', 'riscos', 'hora', 'parte'):
             if (p.get('nome_q'), ch_) in somas: p[ch_] = sorted(somas[p['nome_q'], ch_], key=lambda x_: x_[0])
+    feitos = 0
+    for p in planos:   # bilhete: os furos dos planos anteriores já estão no papel
+        if p['molde'] == 'bilhete': p.setdefault('feitos', feitos); feitos = max([feitos, *(n for _, n in p.get('furos', []))])
     zumb = []
     for sid, fr, atr, dur_z in globals().get('ZUMBIDO', []):
         g = next((x for x in segs if x['id'] == sid), None)
@@ -164,6 +167,16 @@ def plano():
         ff('-f', 'lavfi', '-i', f"aevalsrc=0.030*({ex})*(sin(2*PI*120*t)+0.55*sin(2*PI*240*t+1)+0.35*sin(2*PI*360*t)+0.12*sin(2*PI*600*t))*(1+0.10*sin(2*PI*1.3*t)):s=44100:d={N / FPS}", '-ac', 1, D / 'som/zumbido.wav')
         ff('-i', D / 'voz/voz-final.wav', '-i', D / 'som/zumbido.wav', '-filter_complex', '[0:a][1:a]amix=inputs=2:normalize=0:duration=first[o]', '-map', '[o]', D / 'voz/voz-zumbido.wav')
         (D / 'voz/voz-zumbido.wav').replace(D / 'voz/voz-final.wav'); print('zumbido em', [round(a, 1) for a, _ in zumb])
+    efs = []   # efeitos soltos: (parágrafo, frase, atraso, arquivo, dB) — ep6: o estalo do alicate
+    for sid, fr, atr, arq, db in globals().get('EFEITOS', []):
+        g = next((x for x in segs if x['id'] == sid), None)
+        if not g: continue
+        s = sec[sid]; ws = [(norm(w['text']), g['t0'] + w['start'] - s['start']) for w in pal if s['start'] - 0.01 <= w['start'] < s['end']]; k = [norm(x) for x in fr.split()]
+        efs.append((next(ws[i][1] for i in range(len(ws)) if [w for w, _ in ws[i:i + len(k)]] == k) + atr, arq, db))
+    if efs:
+        fc = ''.join(f'[{i + 1}:a]aresample=44100,aformat=channel_layouts=mono,volume={db}dB,adelay={round(t_ * 1000)}[e{i}];' for i, (t_, _, db) in enumerate(efs))
+        ff('-i', D / 'voz/voz-final.wav', *sum((['-i', D / a_] for _, a_, _ in efs), []), '-filter_complex', fc + '[0:a]' + ''.join(f'[e{i}]' for i in range(len(efs))) + f'amix=inputs={len(efs) + 1}:normalize=0:duration=first[o]', '-map', '[o]', D / 'voz/voz-efeitos.wav')
+        (D / 'voz/voz-efeitos.wav').replace(D / 'voz/voz-final.wav'); print('efeitos em', [round(x[0], 1) for x in efs])
     # trilha: take c + a + c emendados (3 s de cruzamento), 18 dB abaixo da voz; mestre a −14 LUFS
     som = D / 'som'
     pecas_m, tot = [], 0.0   # alterna as faixas da pasta som/ (trilha-*.flac) até cobrir o filme, 3 s de cruzamento
@@ -276,7 +289,7 @@ def moldar(p, n):
             base = Image.blend(cache['b'], cache['b2'], k)
         if p.get('apaga') and u >= p['apaga'][0]:   # queda de tensão: a mesma cozinha afunda para o marrom, tremendo (o apagão do ep5)
             if 'b2' not in cache: cache['b2'] = vinheta(ImageOps.fit(img(p['apaga'][1]), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))), 0.35)
-            v = u - p['apaga'][0]; k = min(1, v / 1.1); base = Image.blend(cache['b'], cache['b2'], max(0, min(1, k + 0.10 * math.sin(v * 26) * (1 - k))))
+            v = u - p['apaga'][0]; k = min(1, v / p.get('apaga_d', 1.1)); base = Image.blend(cache['b'], cache['b2'], max(0, min(1, k + 0.10 * math.sin(v * 26) * (1 - k))))
         z_ = p.get('z', 1.0); zf = min(1.08, 1 + 0.012 * dur); q = camera(base, u, dur, *((z_, z_ * zf) if sentido == 0 else (z_ * zf, z_)), dx=0.02)   # z: a mesma foto mais de perto
         if p.get('sombra'):   # sombra escura difusa varrendo o quadro
             if 'som' not in _fundo:
@@ -494,6 +507,10 @@ def moldar(p, n):
         b.alpha_composite(so, (int(X - lado + R * 0.022), int(Y - lado + R * 0.036))); b.alpha_composite(lay.filter(ImageFilter.GaussianBlur(0.7)), (int(X - lado), int(Y - lado)))
         z0, z1 = p.get('zoom', (1.0, 1.06)); z = z0 + (z1 - z0) * u / max(dur, 1e-3); w, h = BW / z, BH / z; x0, y0 = min(max(X - w / 2, 0), BW - w), min(max(Y - h / 2, 0), BH - h)
         return vinheta(b.convert('RGB').resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h)), 0.35)
+    if m == 'bilhete':     # o bilhete da cadela, com um furo por sinal (recurso novo do ep6): bilhete.py
+        if 'b' not in cache:
+            b = ImageOps.fit(img(p['img']), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))); cache['b'] = vinheta(Image.blend(b, Image.new('RGB', b.size, (10, 9, 9)), 0.55).filter(ImageFilter.GaussianBlur(5)), 0.4)
+        return bilhete.quadro({**p, 'foco': p.get('foco_b')}, p['a'] / FPS + u, u, camera(cache['b'], u, dur))
     if m == 'grafico':     # estudo simples: barras que crescem na palavra
         if 'b' not in cache: cache['b'] = vinheta(papel(), 0.18)
         q = camera(cache['b'], u, dur, 1.0, 1.02); d = ImageDraw.Draw(q, 'RGBA')
@@ -568,6 +585,13 @@ def horas_ao_lado(q, itens, u):
         b.alpha_composite(m, (cx - R_ - 6, cy - R_ - 6))
     return b.convert('RGB')
 
+def foto_ao_lado(q, arq, u, t_):
+    """A promessa do título em imagem ao lado dele (ep6): uma foto impressa que entra pela esquerda na palavra e fica."""
+    if u < t_: return q
+    if ('lado', arq) not in _fundo: _fundo['lado', arq] = copia(ImageOps.fit(img(arq), (1040, 1240), Image.LANCZOS, centering=(0.70, 0.4)).resize((520, 620), Image.LANCZOS), 520 + 28, 620 + 28, borda=14)
+    k = 1 - (1 - min(1, (u - t_) / 0.45)) ** 3; b = q.convert('RGBA'); c = _fundo['lado', arq]; z = 1 + 0.012 * (u - t_); c = c.resize((int(c.width * z), int(c.height * z)), Image.BICUBIC)
+    colar(b, c, 330 - 700 * (1 - k), 420, 2.2 + 5 * (1 - k)); return b.convert('RGB')
+
 def dividida(q, fundo, u):
     b = lousa().convert('RGB').resize((W, H)); colar_rgba = b.convert('RGBA')
     if isinstance(fundo, tuple):   # ('lista', quantas já marcadas, segundo do clipe em que marca a próxima)
@@ -598,6 +622,7 @@ def quadros(n0=0, n1=None):
             if p['id'] not in vivos: vivos[p['id']] = Apres(p['id'], n - p['a'])
             q = vivos[p['id']].ler() or ImageOps.fit(img('img/apresentador-edit.png'), (W, H))
             if p['id'] in globals().get('HORAS_LADO', {}): q = horas_ao_lado(q, [(t_ / VEL, x_) for t_, x_ in HORAS_LADO[p['id']]], (n - p['a']) / FPS)
+            if p['id'] in globals().get('FOTO_LADO', {}): q = foto_ao_lado(q, FOTO_LADO[p['id']][1], (n - p['a']) / FPS, FOTO_LADO[p['id']][0] / VEL)
             if p['id'] in DIVIDIDA: q = dividida(q, DIVIDIDA[p['id']], (n - p['a']) / FPS)
             if p['id'] in JANELA: q = janelinha(q, JANELA[p['id']], (n - p['a']) / FPS, (p['b'] - p['a']) / FPS)
             yield q; continue
