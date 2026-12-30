@@ -16,7 +16,7 @@ AP = lambda clipe, **k: dict(tipo='apres', clipe=clipe, **k)
 DANIEL, BALAAO, SCR = A + 'dore-daniel.jpg', A + 'dore-balaao.jpg', A + 'scranton-1914.jpg'
 
 S = [
- AP('p1', foto=(1.35, 'ia/cao_ergue.png')),                                                   # título falado; o cachorro entra em «your dog»
+ AP('p1', foto=(1.65, 'ia/cao_ergue.png')),                                                   # título falado; o cachorro entra em «your dog»
  [("You know the", *C('cao_olhar')), ("It's late, the", *C('casa_noite')), ("and your dog", *C('cao_chao')), ("and stares at", *C('cao_porta')), ("The ears go", *C('orelhas')), ("You turn around", *C('pessoa_vira')), ("and there's nobody", *C('vao')), ("And your dog", *C('cao_olhar', z=1.35))],
  [("One night in", *R('trem_neve', 'THE MOUNTAINS OF PENNSYLVANIA', 'February, 1934')), ("a blind woman's", *C('bess_porta')), ("for more than", *F('MORE THAN AN HOUR', 'porta_vagao')), ("Nobody in that", *C('passageiros')), ("And by morning", *C('amanhecer_pelo'))],
  [("There are seven", *B('trem_neve', [("There are seven", 0, 0)], linhas=[("There are seven", 0.25)], dog=False, entra=True)), ("and the Bible", *C(BALAAO, cy=0.45)), ("every one of", *C(DANIEL, cy=0.50)),
