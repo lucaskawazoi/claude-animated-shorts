@@ -484,7 +484,7 @@ def moldar(p, n):
         tp = p['parte'][0][0] if p.get('parte') else None; anda = max(0, t - tp) if tp is not None else 0
         if anda or p.get('morto'): j1 = j2 = 0
         else: j1, j2 = 1.5 * math.sin(t * 29) + 0.9 * math.sin(t * 43 + 1), 0.22 * math.sin(t * 29) + 0.15 * math.sin(t * 43)   # treme no lugar
-        seg_ = p.get('seg', 0) + (6 * (anda - 0.5 * min(anda, 1)) if anda else j1); v += anda / 3600; mi, ho = 360 * (v % 1) + j2, 30 * (v % 12)
+        seg_ = p.get('seg', 0) + (6 * (anda - 0.5 * min(anda, 1)) if anda else j1); v += anda / 3600 + p.get('corre', 0) * max(0, anda - 0.2) ** 2 / 60; mi, ho = 360 * (v % 1) + j2, 30 * (v % 12)
         lado = int(R * 1.1); lay = Image.new('RGBA', (2 * lado * S, 2 * lado * S), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); O = lado * S; escuro = p.get('tinta', (26, 25, 25))
         def pont(graus, comp, lb, lp, cauda, cor):
             a_ = math.radians(graus - 90); c_, s_ = math.cos(a_), math.sin(a_); P_ = lambda l, w_: (O + (l * c_ - w_ * s_) * R * S, O + (l * s_ + w_ * c_) * R * S)
