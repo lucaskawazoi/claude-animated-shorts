@@ -288,7 +288,8 @@ def moldar(p, n):
     m = p['molde']; cache = p.setdefault('_c', {})
     if m == 'cheia':
         if 'b' not in cache:
-            cache['b'] = vinheta(ImageOps.fit(img(p['img'], p.get('pb', False)), (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))), 0.35)   # cy: onde cortar a altura (0 = topo)
+            i0 = img(p['img'], p.get('pb', False)); r0 = p.get('rec', (0, 0, 1, 1)); i0 = i0.crop([int(v * i0.size[j % 2]) for j, v in enumerate(r0)])   # rec: recorte (x0, y0, x1, y1) em frações da foto
+            cache['b'] = vinheta(ImageOps.fit(i0, (BW, BH), Image.LANCZOS, centering=(0.5, p.get('cy', 0.5))), 0.35)   # cy: onde cortar a altura (0 = topo)
         sentido = (p['a'] // 7) % 2
         base = cache['b']
         if p.get('acende') and u >= p['acende'][0]:   # a mesma foto com a luz acesa: pisca 3 vezes como lâmpada velha, firma e continua tremendo de leve
