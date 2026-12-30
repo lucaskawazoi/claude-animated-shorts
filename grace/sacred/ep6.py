@@ -137,7 +137,7 @@ _P = lambda frase: next(f'p{i + 1}' for i, x in enumerate(_txt) if frase in x)  
 RESPIRO = {'p12': 0.4, 'p28': 0.5, 'p32': 0.7, 'p39': 0.6, 'p48': 0.5, 'p49': 2.4, 'p50': 1.8, 'p58': 0.8, 'p60': 0.6, 'p67': 1.0}   # a mala cai: 2,4 s só de vento
 _FURO = [('p12', 'That is the'), ('p16', 'That is the'), ('p20', 'That is the'), ('p25', 'that is the'), ('p39', 'That is the'), ('p53', 'That is the'), ('p61', 'That is the')]
 EFEITOS = [(s, f, 0.25 if s in ('p39', 'p61') else 0.10, 'som/furo.mp3', -9) for s, f in _FURO] + [('p15', 'the brakes took', 0.0, 'som/freio.wav', -13), ('p43', 'And then there', 0.0, 'som/freio.wav', -15),
-    ('p49', 'And the handle', -0.6, 'som/vento.wav', -8), ('p50', 'through the ice', 0.55, 'som/gelo.wav', -3)]                    # o estalo do alicate junto do furo; vento e gelo na ponte
+    ('p49', 'And the handle', -0.6, 'som/vento.wav', -8), ('p50', 'river ice', 0.72, 'som/gelo.wav', -3)]                    # o estalo do alicate junto do furo; vento e gelo na ponte
 SILENCIO = [('p49', 'And the handle', -0.3, 16.7)]                                                 # a trilha some da mala ao gelo
 ROTEIRO = '\n\n'.join(_txt) + '\n'
 APRES_TEXTO = {s['clipe']: _txt[int(k[1:]) - 1] for k, s in _ap.items()}

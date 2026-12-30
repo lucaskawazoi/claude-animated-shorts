@@ -8,10 +8,12 @@
 | Roteiro (69 parágrafos; o p5 virou p5 + p6 em 29/12, e tudo depois andou um número) | pronto, conferido |
 | Voz inteira, 19 min 12 s (`voz/`) | pronta; transcrição 0,998 |
 | **1ª aprovação**, Ilha `TFW6`: trecho de 1 min 52 s + roteiro inteiro (`postar1.py`) | **sim do Lucas 29/12 23h47** («Sim: grava o Nathan e faz os 2 min») |
-| Amostra: `ep6.py` com 12 trechos, 3 min 33 s → `tfw6-amostra.mp4` | feita, conferida e na Ilha (qua 30/12, 0h30, `postar2.py`); espera o sim para o filme inteiro |
-| **2ª aprovação**: a amostra na Ilha | **sim do Lucas 30/12 0h37** («Sim: faz o filme inteiro») |
-| Resto do filme: decupagem de p13 a p72 (72 parágrafos: `dividir.py` partiu três), 170 imagens novas (`pedidos_b.py`), `prisma.py` (a mesa de Herschel), `bilhete.dois`, `sons.py` (vento, gelo, freio), Nathan p40, p54, p70 e p72 | feito em 30/12 de madrugada; falta: folhas, crítico, render, conferência |
-| Mesa seg 4/01 22h30 · no ar ter 5/01 21h00 | |
+| **2ª aprovação**: amostra de 3 min 33 s (`postar2.py`) | **sim do Lucas 30/12 0h37** («Sim: faz o filme inteiro») |
+| Filme inteiro, 19 min 36 s, 391 planos → `tfw6.mp4` (`filme-inteiro.sh`, nuvem, 12 min, US$ 0,28) | feito 30/12 2h35; conferência em `conferencia/` |
+| Crítico das folhas (30/12 1h45, `pesquisa/prova/`): 25 apontamentos, 16 consertados | luz do vagão, montanha de fogo, a mala que cai, Bess aos pés, sementes, sapato, Nova York |
+| Leitura «vem ou fica» (`pesquisa/vemfica-r1.txt` e `r2.txt`) | 10 de 10 «fica»; risco 5 → 2 a 4 com a frase nova da p68 («stay») |
+| Texto que mudou depois do sim dele | p68 (última frase) e p50 («the river ice»); está dito no texto da mesa |
+| Mesa seg 4/01 21h00 · envio ter 5/01 19h45 (e 20h15) · conferência 21h10 | relógios armados e ensaiados em seco 30/12 2h43 (`arma.sh`, `tfw6.py`); comentário do Lucas avisa a Central |
 
 Rascunho sem o Nathan: `EP=ep6.py ATE=12 RASCUNHO=1 NA_VM=1 uv run --with pillow --with numpy python filme.py plano` e `prova`. Imagem: `python3 gera.py <nome>` (assinatura, custo zero).
 O último parágrafo (próximo episódio) é o único que depende de o canal seguir: dá para regravar só ele.
