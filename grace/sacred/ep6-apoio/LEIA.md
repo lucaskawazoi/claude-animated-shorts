@@ -7,9 +7,9 @@
 |--|--|
 | Roteiro (69 parágrafos; o p5 virou p5 + p6 em 29/12, e tudo depois andou um número) | pronto, conferido |
 | Voz inteira, 19 min 12 s (`voz/`) | pronta; transcrição 0,998 |
-| **1ª aprovação**, Ilha `TFW6`: trecho de 1 min 52 s + roteiro inteiro (`postar1.py`) | postada 29/12 23h12, esperando a resposta |
+| **1ª aprovação**, Ilha `TFW6`: trecho de 1 min 52 s + roteiro inteiro (`postar1.py`) | **sim do Lucas 29/12 23h47** («Sim: grava o Nathan e faz os 2 min») |
 | Amostra: `ep6.py` com 12 trechos, 3 min 33 s → `tfw6-amostra.mp4` | feita, conferida e na Ilha (qua 30/12, 0h30, `postar2.py`); espera o sim para o filme inteiro |
-| **2ª aprovação**: a amostra na Ilha | meta da Central: qua 30/12, 14h |
+| **2ª aprovação**: a amostra na Ilha | postada qua 30/12 0h30, fio TFW6 m/6422; sem resposta, repetir a pergunta qui 31/12 10h |
 | Resto do filme: decupagem de p13 a p69, folhas de personagem, Nathan (p40, p52, p67) | só depois do sim à amostra |
 | Mesa seg 4/01 22h30 · no ar ter 5/01 21h00 | |
 
