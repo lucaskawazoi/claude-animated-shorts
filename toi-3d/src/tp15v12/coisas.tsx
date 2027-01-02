@@ -7,12 +7,13 @@ import { IRIS } from "../elenco/rivais";
 import { BOMBEIROS, CORREDORA, GOLEIRO, PADEIRO, PASSANTES, PIPOQUEIRO, VELHINHO } from "../cidade/moradores";
 import { Bicicleta } from "../pecas/dobro/bicicleta";
 import { Caixa, P, Torno, geo } from "../pecas/formas";
+import { Multidao } from "../cidade/gente";
 import { F } from "../v4/cena-util";
 import type { PoseP } from "../v4/atuar";
 import { Poeira } from "../v4/efeitos";
 import { PI, mix, mix3, rnd, sm, type V3 } from "../v4/num";
 import { ColherFe } from "../tp15/coisas";
-import { FORCA_B, LARGO, POVO, Povao8, Queda8, Torcida, atB, type Alguem } from "../tp15/coisas08";
+import { FORCA_B, LARGO, POVO, Queda8, Torcida, atB, type Alguem } from "../tp15/coisas08";
 import { DudaB, type Reage } from "../tp15/cena08";
 import { FundoPatio, MAO_LIC } from "../tp15/duelo-patio";
 import { O_PATIO, TAMPO_P } from "../tp15/patio";
@@ -57,7 +58,7 @@ export const FRENTE12: Alguem[] = [{ d: BOMBEIROS[1], x: -2.5, z: 3.7 }, { d: TU
 export const LADOS: Alguem[] = [[3.3, 1.5, 10], [3.9, 0.7, 24], [3.5, 2.5, 21], [4.2, 1.7, 17], [-3.5, 0.5, 13], [-3.6, 1.7, 25], [-3.1, 2.7, 22], [-4.2, 1.1, 28], [4.0, 3.3, 29], [-4.0, 3.5, 30]].map(([x, z, i]) => ({ d: POVO[i], x, z }));
 /** a multidão de longe, em volta: bonecos simples */
 export const LONGE = LARGO.map(([x, z]) => ({ x, z })).filter(({ x, z }) => Math.hypot(x, z) > 5.2 || (Math.abs(x) > 4 && z > 0.5));
-export const Longe: React.FC<{ c: Ctx; cam: Cam }> = ({ c, cam }) => <Povao8 c={c} cam={cam} g={LONGE} />;
+export const Longe: React.FC<{ c: Ctx; cam: Cam; /** até quantos metros a pessoa é inteira: simples de perto lê como peão de jogo */ perto?: number; quieto?: boolean; /** por onde a câmera passa no plano: quem ela chega perto fica fora do plano inteiro, senão some ou troca de corpo no meio */ trilha?: V3[] }> = ({ c, cam, perto = 6.5, quieto, trilha }) => { const g = trilha ? LONGE.filter((q) => trilha.every((v) => Math.hypot(v[0] - q.x, v[1] - 0.8, v[2] - q.z) > 6.5)) : LONGE; return <Multidao n={g.length} t={c.t} cam={cam.p} perto={trilha ? 0 : perto} simples={!!trilha} v={40} semente={15} anda={(i) => ({ p: [g[i].x, quieto ? 0 : 0.1 * Math.abs(Math.sin(c.t * 6.4 + i * 1.7)), g[i].z], ry: Math.atan2(-g[i].x, 0.15 - g[i].z), anda: 0, fase: 0 }) as any} />; };
 /** gente com lanche na mão: `boca(k)` 0..1 leva à boca; `masca(k)` 0..1 */
 export const Comendo: React.FC<{ c: Ctx; cam: Cam; g: Alguem[]; pose: Reage; boca: (k: number) => number; masca: (k: number) => number; q?: number; lod?: 0 | 1 | 2 }> = ({ c, cam, g, pose, boca, masca, q = 700, lod = 0 }) => <>{g.map(({ d, x, z, ry }, k) => { const m = masca(k), b = boca(k), s = { p: P0(pose(k), { puff: 0.7, h0: "punho", m0: mix3([-0.2, -0.42, 0.62], [-0.3, 0.16, 0.66], b), h1: "solta", m1: [0.16, -0.95, 0.08], nr: 0.03 * m * Math.sin(c.t * 10 + k) }, m > 0.3 ? { mo: 0.08 * m * (1 + Math.sin(c.t * 10 + k)) } : {}), w: { pos: [x, 0, z], ry: ry ?? Math.atan2(-x, 0.15 - z) } as any }, h = maoDe(d, s, 0, 0.03); return <React.Fragment key={k}><Eu d={d} c={c} cam={cam} q={q} lod={lod} seed={k + 2} at={() => s} /><Sandu p={[h[0], h[1] + 0.045, h[2] - 0.05]} r={[0.15, (ry ?? 0) + 0.2, 0.1]} s={0.95} falta={0.3 + 0.4 * rnd(k)} /></React.Fragment>; })}</>;
 
