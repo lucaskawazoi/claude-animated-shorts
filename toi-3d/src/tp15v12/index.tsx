@@ -1,4 +1,4 @@
-// Entrada só da cena 1 do TP15 v12, para a placa do notebook: ENTRADA=src/tp15v12/index.tsx src/pecas/placa.sh filme TP1512 0 83.8 <saida.mp4>
+// Entrada das cenas 1 e 2 do TP15 v12 (0 a 122,2 s), para a placa do notebook: ENTRADA=src/tp15v12/index.tsx src/pecas/placa.sh filme TP1512 0 122.2 <saida.mp4>
 import "../limpa-props";
 import React from "react";
 import { Composition, registerRoot, useCurrentFrame, useVideoConfig } from "remotion";

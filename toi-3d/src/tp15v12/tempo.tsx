@@ -7,6 +7,8 @@ import TEMPOS from "./tempos.json";
 const T0 = TEMPOS.t0 as Record<string, number>, FR = TEMPOS.f as unknown as Record<string, [number, number, string][]>;
 /** depois da última palavra, a xícara na mão dele e a luz do lustre descendo */
 export const FIM15 = TEMPOS.fim;
+/** segundos do filme em que um som da mistura toca */
+export const SOM = TEMPOS.som as Record<string, number>;
 /** plano do filme: o de sempre ou, com `cidade`, o da cidade (hora, lugar, sem, semGente, some, deixas: `src/cidade/USO.md`) */
 export type Plano15 = { id: string; t0: number; f: (c: Ctx) => SaidaC; cidade?: boolean; hora?: number | ((tt: number) => number); lugar?: any; sem?: string[]; semGente?: string[]; some?: string[]; deixas?: Record<string, number>; marcas?: string[]; atraso?: number; quieta?: boolean; fr: [number, number][] };
 /** câmera parada nunca fica parada: quem não escreveu movimento ganha uma aproximação lenta com um passo de lado (`tela-viva`: 34 dos 118 s estavam abaixo de 35%). Começa um pouco mais aberta e termina um pouco mais perto; `quieta` desliga */
