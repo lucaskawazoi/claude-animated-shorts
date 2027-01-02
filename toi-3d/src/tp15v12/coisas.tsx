@@ -51,7 +51,7 @@ export const Ganho: React.FC = () => <><Bicicleta p={BICI} r={[0, 1.2, 0.07]} s=
 // ---------------- a cidade ----------------
 export const T_TEO: V3 = [-1.3, 0, -0.42], PAD: V3 = [-2.02, 0, -0.7], IR: V3 = [-1.35, 0, -0.82];
 /** quem está atrás da mesa. O Teo e a Duda entram pela cena; o vão do meio fica livre para as mãos, e a bicicleta livre à direita */
-export const FUNDO: Alguem[] = [{ d: PADEIRO, x: -2.02, z: -0.92 }, { d: BOMBEIROS[0], x: -2.75, z: -0.62 }, { d: TURMA[8], x: -0.78, z: -0.98 }, { d: IRIS, x: -1.28, z: -1.02 }, { d: GOLEIRO, x: 3.6, z: -0.75 }, { d: TURMA[3], x: 1.66, z: -0.95 }, { d: VELHINHO, x: 3.35, z: 0.3 }, { d: CORREDORA, x: 4.1, z: -0.2 }];
+export const FUNDO: Alguem[] = [{ d: PADEIRO, x: -2.02, z: -0.92 }, { d: BOMBEIROS[0], x: -2.75, z: -0.62 }, { d: TURMA[8], x: -3.35, z: -0.5 }, { d: IRIS, x: -1.28, z: -1.02 }, { d: GOLEIRO, x: 3.6, z: -0.75 }, { d: TURMA[3], x: 1.66, z: -0.95 }, { d: VELHINHO, x: 3.35, z: 0.3 }, { d: CORREDORA, x: 4.1, z: -0.2 }];
 /** a fileira do outro lado da mesa, de frente para quem joga */
 export const FRENTE12: Alguem[] = [{ d: BOMBEIROS[1], x: -2.5, z: 3.7 }, { d: TURMA[4], x: -1.75, z: 3.3 }, { d: PASSANTES[0], x: -1.05, z: 3.75 }, { d: TURMA[1], x: -0.35, z: 3.3 }, { d: PIPOQUEIRO, x: 0.42, z: 3.75 }, { d: TURMA[9], x: 1.1, z: 3.3 }, { d: PASSANTES[2], x: 1.8, z: 3.75 }, { d: TURMA[7], x: 2.5, z: 3.4 }, { d: PASSANTES[3], x: -3.2, z: 4.2 }, { d: TURMA[0], x: 3.2, z: 4.1 }, { d: PASSANTES[1], x: 0.1, z: 4.7 }, { d: TURMA[6], x: -1.4, z: 4.7 }, { d: BOMBEIROS[2], x: 1.6, z: 4.8 }].map((g) => ({ ...g, ry: PI }));
 /** os dois lados da roda, para a cidade fechar o círculo */
